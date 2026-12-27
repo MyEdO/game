@@ -83,9 +83,9 @@ describe('compendium', () => {
       const level = index + 1;
       return {
         id: `${carriere.id}-${level}`, label: `Traceur au rang ${level}`, type: 'careerLevels' as const,
-        career: referenceDeCarriere, level, characteristics: [...characteristics],
+        carriere: referenceDeCarriere, level, characteristics: [...characteristics],
         skills: level === 1 || level === 4 ? [{ id: competence.id }] : [], talents: [], trappings: [],
-        status: { tier: 'bronze' as const, standing: 1 }, source,
+        statut: { tier: 'bronze' as const, standing: 1 }, source,
       };
     });
     setDataset('careerLevels', [...datasetArray('careerLevels'), ...niveaux]);

@@ -209,7 +209,7 @@ describe('nuit — la validation du repos (`refusDeLaValidationNommee`, LDB 66)'
 });
 
 describe('dialogue — le refus d’une réponse est un TEXTE, dit par le choix `dialogue.reponse`', () => {
-  const dlg: Dialogue = { id: 'dlg-l7', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Alors ?', choices: [{ id: 'payer', label: 'Payer', prix: { montant: { brass: 12000 }, payeur: 'groupe' }, next: { id: 'n1' } }] }] } as Dialogue;
+  const dlg: Dialogue = { id: 'dlg-l7', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Alors ?', choices: [{ id: 'payer', label: 'Payer', price: { montant: { brass: 12000 }, payeur: 'groupe' }, next: { id: 'n1' } }] }] } as Dialogue;
 
   it('bourse trop courte : l’écran et le geste disent le même texte', () => {
     const [a] = heros(1);

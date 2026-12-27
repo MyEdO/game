@@ -2043,7 +2043,7 @@ export const entreeSansObjet = (c: Combatant, raison: RaisonSansObjet | FaitDeDu
   'genre' in raison ? entreeDeFait(c, raison) : entreeDeSansObjet(nomDe(c), raison);
 
 /** L'op `wounds` inflige-t-elle des Dégâts, et non une perte de Blessures ? LDB 43 l.107, l.115 ; CRB 067 l.288 */
-export const estUnDegat = (o: Extract<GameOp, { op: 'wounds' }>): boolean => o.ignoreTB === false || !!o.degats;
+export const estUnDegat = (o: Extract<GameOp, { op: 'wounds' }>): boolean => o.ignoreTB === false || !!o.damage;
 
 /** Ce que l'objet `id` a produit : tout ce qui vient de lui, ou, s'il a plusieurs préparations, de celles qui sont un
  *  poison. ZI 13 l.549 ; MSRC 04 l.77-93 */
@@ -2195,7 +2195,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'objetPerdu': return o.tirage !== 'vise' || (o.cibleObjet ? objetsDissous(c, o.cibleObjet, cat) : []).length || [ctx.objet ?? []].flat().length ? null : { op: 'objetPerdu' };
     case 'reparerUnObjet': {
       const uids = ctx.objet === undefined ? undefined : [ctx.objet].flat();
-      return !uids || c.items?.some((it) => uids.includes(it.uid) && (!!o.qualite || !!it.destroyed || degatsSubis(it) > 0)) ? null : { op: 'reparerUnObjet' };
+      return !uids || c.items?.some((it) => uids.includes(it.uid) && (!!o.quality || !!it.destroyed || degatsSubis(it) > 0)) ? null : { op: 'reparerUnObjet' };
     }
     case 'prixFeint': case 'horsDuMonde':
       return (o.op === 'horsDuMonde' && o.reprendre ? c.items?.some((i) => i.horsDuMonde?.sort === ctx.sourceSpellId) : [ctx.objet ?? []].flat().length) ? null : { op: o.op };
@@ -2973,9 +2973,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'reparerUnObjet': {
         // Sans objet en jeu, l'op est celle de l'intermède (`jouerLesOpsDuMonde`).
         for (const objet of objetsEnJeu()) {
-          const issue = reprendreLObjet(objet, o.qualite, cat);
+          const issue = reprendreLObjet(objet, o.quality, cat);
           if (issue === 'reparee') emettre(target, faitDObjet(target, objetTenu(objet), 'reparee'));
-          else if (issue && o.qualite) appliquer({ op: 'poserDesQualites', qualites: [o.qualite] }, undefined, objetTenu(objet));
+          else if (issue && o.quality) appliquer({ op: 'poserDesQualites', qualities: [o.quality] }, undefined, objetTenu(objet));
         }
         recomputeLoadout(target, cat);
         break;
@@ -3092,7 +3092,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const sorte = munitionDesQualites(o, enJeu[0], ctx.resolveTrapping, cat);
         if (sorte && ctx.sansMunitions) break;
         const munitions = sorte && { ...itemFromGive({ trappingId: sorte }, ctx.idNeuf, source, ctx.resolveTrapping, undefined, cat), qty: Math.max(1, Math.round(formuleDuCtx(o.enMunitions!.count, sujets, ctx))), ...(enJeu[0].identified === false ? { identified: false as const } : {}) };
-        const nommees = o.qualites ?? [];
+        const nommees = o.qualities ?? [];
         const tirees = o.cible ? ciblesTombees(tablesDuTirage(o), lecteurDe(iOp, desDeclaresDe(o, target, ctx)), cat).map((arg) => ({ ...nommees[0], arg })) : nommees;
         const jusquA = o.jours === undefined ? ctx.defaultUntilTime : garanti(ctx.now, o.op, 'heure de jeu') + formuleDuCtx(o.jours, sujets, ctx) * MINUTES_PER_DAY;
         for (const objet of munitions ? [munitions] : enJeu) {
@@ -3108,7 +3108,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
             recevoirLObjet(target, munitions, cat);
             emettre(target, faitDePossession(target, objetPossede(munitions), unitesDeLObjet(munitions)));
           } else recomputeLoadout(target, cat);
-          appliquer({ op: o.op, qualites: objet.identified === false ? [] : posees }, undefined, objetTenu(objet)); // ADE II 04 l.154
+          appliquer({ op: o.op, qualities: objet.identified === false ? [] : posees }, undefined, objetTenu(objet)); // ADE II 04 l.154
         }
         break;
       }
@@ -3837,11 +3837,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // CRB 040 l.7 ; CRB 039 l.197
         const duree = dureePortee(o, ctx, sujets);
         const origine = sourceDuCtx(ctx);
-        const memeOrigine = (e: ActiveEffect) => e.grantedSymptom?.symptomId === o.symptom.id && e.source?.kind === origine?.kind && e.source?.id === origine?.id;
+        const memeOrigine = (e: ActiveEffect) => e.grantedSymptom?.symptom === o.symptom.id && e.source?.kind === origine?.kind && e.source?.id === origine?.id;
         if ((target.activeEffects ?? []).some(memeOrigine)) break;
         target.activeEffects = [...(target.activeEffects ?? []), {
           label: nomDeSource(ctx), bonus: 0, duration: duree,
-          grantedSymptom: { symptomId: o.symptom.id, ...(o.severity ? { severity: o.severity } : {}) },
+          grantedSymptom: { symptom: o.symptom.id, ...(o.severity ? { severity: o.severity } : {}) },
         }];
         appliquer(sansDuree(o), duree);
         break;
@@ -4227,7 +4227,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (poussee.parcourus > 0) appliquer({ op: 'push', meters: poussee.parcourus });
         // LDB 47 l.479 ; VDM 07 l.465 ; LDB 13 l.159
         if (o.impact && (poussee.heurte === 'obstacle' || (poussee.heurte === 'occupant' && o.impact.personnages))) {
-          const degats = o.impact.degats === 'distance' ? poussee.parcourus : formuleDuCtx(o.impact.degats, sujets, ctx);
+          const degats = o.impact.damage === 'distance' ? poussee.parcourus : formuleDuCtx(o.impact.damage, sujets, ctx);
           absorber(applyOps(target, [{ op: 'wounds', amount: degats, ignoreTB: false, ignoreAP: false, min: 1 }], ctx));
         }
         break;
@@ -4775,7 +4775,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           appliquer(o, duree);
           break;
         }
-        for (const id of o.origine ? [o.origine.id] : new Set(objetsMagiques(target, cat).filter((it) => !o.qualites || o.qualites.some((q) => hasQuality(it, q, cat))).flatMap((it) => it.trappingId ?? []))) {
+        for (const id of o.origine ? [o.origine.id] : new Set(objetsMagiques(target, cat).filter((it) => !o.qualities || o.qualities.some((q) => hasQuality(it, q, cat))).flatMap((it) => it.trappingId ?? []))) {
           suspendSource(target, { category: 'trappings', id }, duree, nomDeSource(ctx), `suspension/${id}`);
           appliquer({ op: 'suspendreLObjet', origine: { id: id as Id<'trapping'> } }, duree);
         }

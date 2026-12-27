@@ -38,8 +38,8 @@ const armure = (id: string, pa: number): Armure => ({
 
 const niveau = (level: number, trappings: Niveau['trappings']): Niveau => ({
   id: `${CARRIERE}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source: SOURCE,
-  career: { id: CARRIERE }, level, skills: [], talents: [], characteristics: [],
-  status: { tier: 'argent', standing: 1 }, trappings,
+  carriere: { id: CARRIERE }, level, skills: [], talents: [], characteristics: [],
+  statut: { tier: 'argent', standing: 1 }, trappings,
 });
 
 const mainsNues: Objet = {

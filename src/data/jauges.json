@@ -3718,7 +3718,7 @@
         "pays": {
           "richesse": 0,
           "habitants": 100,
-          "prix": 0
+          "price": 0
         },
         "adapteDe": {
           "book": "empire-en-ruine-compagnon",
@@ -3735,7 +3735,7 @@
         "pays": {
           "richesse": 1,
           "habitants": 85,
-          "prix": 10
+          "price": 10
         },
         "adapteDe": {
           "book": "empire-en-ruine-compagnon",
@@ -3752,7 +3752,7 @@
         "pays": {
           "richesse": 2,
           "habitants": 60,
-          "prix": 25
+          "price": 25
         },
         "adapteDe": {
           "book": "empire-en-ruine-compagnon",
@@ -3769,7 +3769,7 @@
         "pays": {
           "richesse": 3,
           "habitants": 30,
-          "prix": 50
+          "price": 50
         },
         "adapteDe": {
           "book": "empire-en-ruine",

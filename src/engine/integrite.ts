@@ -23,7 +23,7 @@ export const palierDuLieu = ({ paliers }: Integrite, score: number): Integrite['
 /** La ligne que lit le geste, la première qui le vise ; `undefined` : il ne risque rien. LSS 38 l.106-118 */
 export const risqueDe = ({ risques }: Integrite, { actes, taille, porteLaQualite }: GesteRisque): RisqueDIntegrite | undefined =>
   risques.find((r) => r.actes.some((a) => actes.includes(a))
-    && (!r.qualites || r.qualites.some((id) => porteLaQualite?.(id)))
+    && (!r.qualities || r.qualities.some((id) => porteLaQualite?.(id)))
     && (!r.tailles || taille === undefined || r.tailles.includes(taille)));
 
 /** Les plages du total de `risque`, chacune à son issue, les colonnes voisines de même issue réunies. LSS 38 l.108-118 */

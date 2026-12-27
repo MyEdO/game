@@ -27,7 +27,7 @@ describe('naissance d’un objet sous le catalogue reçu', () => {
     const op = jugerSousCatalogue<GameOp>(a, () => ({
       op: 'giveTrapping',
       objet: { id: idDe('trapping').parse(OBJET) },
-      apparence: { id: idDe('apparence').parse(VARIANTE) },
+      appearance: { id: idDe('apparence').parse(VARIANTE) },
     }));
 
     const porteur = combattantDeTest({ items: [] });

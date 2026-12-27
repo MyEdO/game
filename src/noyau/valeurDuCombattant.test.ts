@@ -114,8 +114,8 @@ const cat = catalogueDeTest({
   'classes.json': [{ id: CLASSE, type: 'classes', label: 'Classe de test', desc: 'Classe de test.', source, trappings: [] }],
   'careers.json': CARRIERES.map((id) => ({ id, type: 'careers' as const, label: id, desc: 'Carrière de test.', class: { id: CLASSE }, source })),
   'careerLevels.json': ([[CARRIERES[0], 1], [CARRIERES[0], 2], [CARRIERES[1], 1]] as const).map(([career, level]) => ({
-    id: `${career}-${level}`, type: 'careerLevels' as const, label: `${career} ${level}`, career: { id: career }, level,
-    skills: [], talents: [], trappings: [], characteristics: [], status: { tier: 'bronze' as const, standing: 1 }, source,
+    id: `${career}-${level}`, type: 'careerLevels' as const, label: `${career} ${level}`, carriere: { id: career }, level,
+    skills: [], talents: [], trappings: [], characteristics: [], statut: { tier: 'bronze' as const, standing: 1 }, source,
   })),
 });
 

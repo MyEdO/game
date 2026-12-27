@@ -221,7 +221,7 @@ describe('l’identité d’emprunt', () => {
   it('à qui tient le Talent en propre, chaque Carrière choisie prête son Statut partout, à son Niveau', () => {
     const [carriere] = catalogueSpecs('talent', TALENT, CATALOGUE);
     const h = { ...de(ouvert()), careerLevel: 2, talents: [{ talentId: TALENT, spec: carriere, times: 1 }] };
-    const attendu = levelsForCareer(carriere, CATALOGUE).find((l) => l.level === 2)!.status;
+    const attendu = levelsForCareer(carriere, CATALOGUE).find((l) => l.level === 2)!.statut;
     expect([identitesDEmprunt(h, [], CATALOGUE), identitesDEmprunt({ ...h, talents: [] }, [], CATALOGUE)]).toEqual([[attendu], []]);
   });
 
@@ -253,7 +253,7 @@ describe('l’identité d’emprunt', () => {
   it('en 5e, le Talent vaut à la banque et aux Revenus : Test Intermédiaire, au Statut prêté ; en 4e, non', () => {
     const essai = (coeur: '4e' | '5e') => {
       const catalogue = composer(livreDe(CATALOGUE), { coeur, regles: {} });
-      const riche = catalogueSpecs('talent', TALENT, catalogue).find((c) => levelsForCareer(c, catalogue)[0].status.tier === 'or')!;
+      const riche = catalogueSpecs('talent', TALENT, catalogue).find((c) => levelsForCareer(c, catalogue)[0].statut.tier === 'or')!;
       const banc = ouvert({ catalogue, plus: { progression: coeur === '5e' ? coeur : undefined, careerLevel: 1, talents: [{ talentId: TALENT, spec: riche, times: 1 }] } });
       const [identite] = identitesDuTalent(de(banc), catalogue);
       const revenus = activiteDeLEdition(de(banc), 'income', catalogue);
@@ -273,7 +273,7 @@ describe('l’identité d’emprunt', () => {
       runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'charme' }, difficulty: 'intermediaire', vsStatus: { tier: 'argent', standing: 5 } }, EMPTY_FLOW, EMPTY_FLOW));
       return banc.getState().pendingTest!.skillValue;
     };
-    const statutDe = (c: string) => levelsForCareer(c, CATALOGUE)[0].status;
+    const statutDe = (c: string) => levelsForCareer(c, CATALOGUE)[0].statut;
     const offertes = catalogueSpecs('talent', TALENT, CATALOGUE);
     const [riche, pauvre] = [offertes.find((c) => statutDe(c).tier === 'or')!, offertes.find((c) => statutDe(c).tier === 'bronze' && statutDe(c).standing === 0)!];
     expect(valeur(riche)).toBeGreaterThan(valeur());

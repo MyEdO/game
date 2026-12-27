@@ -32,7 +32,7 @@ export function sheetAlarms(
     out.push({ key: `maladie-${d.id}`, label: refLabel('maladies', { id: d.id }, undefined, cat) });
   }
   for (const { inst, origine } of activeSymptoms(hero)) {
-    if ('effet' in origine) out.push({ key: `symptome-${inst.symptomId}`, label: refLabel('symptoms', { id: inst.symptomId }, undefined, cat) });
+    if ('effet' in origine) out.push({ key: `symptome-${inst.symptom}`, label: refLabel('symptoms', { id: inst.symptom }, undefined, cat) });
   }
 
   const mutationList = mutationsComptees(hero);

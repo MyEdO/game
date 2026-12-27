@@ -37,7 +37,7 @@ function refusDeDepot(s: EtatDInterlude, heroId: string, kind: GenreDeDepot, mon
   if (refus || !h) return refus;
   const cat = catalogueDu(s);
   if (!regleActive('operations-bancaires', cat)) return { motif: 'regleEteinte', regle: { id: 'operations-bancaires' } };
-  const admises = [{ carriere: h.career, statut: actorStatus(h, cat) }, ...identitesDuTalent(h, cat, true).map((n) => ({ carriere: n.career.id, statut: n.status }))]
+  const admises = [{ carriere: h.career, statut: actorStatus(h, cat) }, ...identitesDuTalent(h, cat, true).map((n) => ({ carriere: n.carriere.id, statut: n.statut }))]
     .filter(({ carriere }) => depotPermis(s, dansLaCarriere(h, carriere), kind));
   if (!admises.length) return { motif: 'depotRestreint', qui: nomDe(h) };
   if (kind === 'investir' && admises.every(({ statut }) => statut.tier === 'bronze')) return { motif: 'bankTierKo', qui: nomDe(h) };

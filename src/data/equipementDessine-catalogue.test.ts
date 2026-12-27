@@ -23,7 +23,7 @@ import { objetDuNarratif } from '../noyau/monde/resolveursDuNarratif';
 import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 const porteur = (over: Partial<Combatant>): Combatant => ({ weapons: [], items: [], armour: emptyArmour(0), ...over }) as unknown as Combatant;
-const porte = (trappingId: string, apparence?: string): ItemInstance => ({ ...itemFromGive({ trappingId, ...(apparence ? { apparence: { id: apparence } } : {}) }, idsDeTest, undefined, undefined, undefined, catalogueDuProcessus()), equipped: true });
+const porte = (trappingId: string, apparence?: string): ItemInstance => ({ ...itemFromGive({ trappingId, ...(apparence ? { appearance: { id: apparence } } : {}) }, idsDeTest, undefined, undefined, undefined, catalogueDuProcessus()), equipped: true });
 /** Les candidats de la première arme tenue de `c`. */
 const candidatsTenus = (c: Combatant) => apparencesCandidates(armesDuCombattant(c, catalogueDuProcessus()).tenues[0].arme, catalogueDuProcessus());
 const candidatsDe = (armes: readonly Weapon[]) => armes.map((w) => apparencesCandidates(w, catalogueDuProcessus()));

@@ -175,7 +175,7 @@ export function commanderLaPiece(get: Get, set: Ecrire): void {
   const prix = fromBrass(garanti(prixDeLArtefactCommande(client, def, ouvrage, cat), ouvrage.id, 'prix de la pièce'));
   if (!payerALEchoppe(get, set, m, contexteDAchat(s, m, cat), prix, { entite: { kind: 'activite', id: def.id } })) return void refuserGeste(get, set, garanti(refusDeLaPiece(s, m, cat), m.entityId, 'refus de la pièce impayée'));
   conclureLaPrise(get, set, {
-    offre: { ...def, prix: undefined }, flow: flowDeLActivite(def, undefined, undefined, { ouvrage }), nom: undefined, libelle: dataLabel(def.label), clotures: [], preneur: { heroId: client.id, activite: def.id },
+    offre: { ...def, price: undefined }, flow: flowDeLActivite(def, undefined, undefined, { ouvrage }), nom: undefined, libelle: dataLabel(def.label), clotures: [], preneur: { heroId: client.id, activite: def.id },
   }, 0);
   set((x) => ({ merchant: x.merchant && { ...x.merchant, piece: undefined } }));
 }

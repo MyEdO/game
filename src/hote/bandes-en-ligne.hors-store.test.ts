@@ -1479,7 +1479,7 @@ describe('la semaine d’une bande se vit en ligne comme en solo', () => {
       garanti(jeuBranche(), 'jeu', 'partie branchée').set((s: Jeu) => ({
         compagnies: s.compagnies.map((c) => (c.id === bande ? { ...c, reserve: c.reserve.map((m) => ({ ...m, heros: m.heros.id === 'garde'
           ? { ...m.heros, skills: [...(m.heros.skills ?? []), { id: 'guerison', advances: 30, characteristic: 'intelligence' } as never] }
-          : { ...m.heros, diseases: [{ id: 'colique', phase: 'active', symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 20 * MINUTES_PER_DAY, durationMinutes: 20 * MINUTES_PER_DAY } as never] } })) } : c)),
+          : { ...m.heros, diseases: [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 20 * MINUTES_PER_DAY, durationMinutes: 20 * MINUTES_PER_DAY } as never] } })) } : c)),
       }));
     }],
   ];
@@ -1532,8 +1532,8 @@ describe('la semaine d’une bande se vit en ligne comme en solo', () => {
     }],
     ['une maladie au Test quotidien, une autre à sa fin de Durée', 'maladie-persistance', (o, id) => changer(o, id, {
       diseases: [
-        { id: 'infection-mineure', phase: 'active', symptoms: [{ symptomId: 'blesse' }], minutesLeft: 20 * MINUTES_PER_DAY, durationMinutes: 20 * MINUTES_PER_DAY },
-        { id: 'blessure-purulente', phase: 'active', symptoms: [{ symptomId: 'persistant' }], minutesLeft: 4 * MINUTES_PER_DAY, durationMinutes: 4 * MINUTES_PER_DAY, persistDifficulty: 'intermediaire' },
+        { id: 'infection-mineure', phase: 'active', symptoms: [{ symptom: 'blesse' }], minutesLeft: 20 * MINUTES_PER_DAY, durationMinutes: 20 * MINUTES_PER_DAY },
+        { id: 'blessure-purulente', phase: 'active', symptoms: [{ symptom: 'persistant' }], minutesLeft: 4 * MINUTES_PER_DAY, durationMinutes: 4 * MINUTES_PER_DAY, persistDifficulty: 'intermediaire' },
       ],
     })],
     ['un poison', null, (o, id) => changer(o, id, { conditions: [{ id: 'empoisonne', value: 2, roundsLeft: 30 }] })],

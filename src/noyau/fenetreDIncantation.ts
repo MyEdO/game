@@ -473,7 +473,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
     options: groupes.some((g) => g.options.length)
       ? {
           geste: gesteDuReglage('incantation', 'optionsDeSurincantation'), libelle: libelleDuReglage('incantation', 'optionsDeSurincantation', cat), choisies: [...prises],
-          options: groupes.flatMap(({ prix, options }) => options.flatMap((o) => lignesDeLOption(o, prises, prix, lanceur, cat)))
+          options: groupes.flatMap(({ price: prix, options }) => options.flatMap((o) => lignesDeLOption(o, prises, prix, lanceur, cat)))
             .map((ligne) => ({ ...ligne, refus: refusDesOptionsDeSurincantation(s, ligne.valeur) })),
         }
       : null,

@@ -304,5 +304,5 @@ function resoudre(ref: BrancheDeDotation, chemin: readonly number[], choices: Ch
   }
   const { qualities } = combinaisonChoisie(e, choices, cat);
   if ('lot' in e.ref) return e.ref.lot.map((membre, k) => ({ adresse: adresseDeCreation.dotation([...chemin, k]), ref: { ...membre, qualities } }));
-  return [{ adresse, ref: { id: e.ref.id, spec: e.ref.spec, count: e.ref.count, ...(e.ref.valeur ? { valeur: e.ref.valeur } : {}), ...(e.ref.apparence ? { apparence: e.ref.apparence } : {}), qualities } }];
+  return [{ adresse, ref: { id: e.ref.id, spec: e.ref.spec, count: e.ref.count, ...(e.ref.valeur ? { valeur: e.ref.valeur } : {}), ...(e.ref.appearance ? { appearance: e.ref.appearance } : {}), qualities } }];
 }

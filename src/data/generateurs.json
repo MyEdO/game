@@ -100,7 +100,7 @@
     ],
     "sortie": {
       "genre": "pnj",
-      "espece": {
+      "race": {
         "id": "espece"
       },
       "carriere": {
@@ -117,7 +117,7 @@
           "pnj-niveau-4": 4
         }
       },
-      "sexe": {
+      "sex": {
         "etape": {
           "id": "sexe"
         },
@@ -1055,7 +1055,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 2
             },
@@ -1077,7 +1077,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 2
             },
@@ -1099,7 +1099,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 3
             },
@@ -1121,7 +1121,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 3
             },
@@ -1143,7 +1143,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 5
             },
@@ -1165,7 +1165,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 9
             },
@@ -1187,7 +1187,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 2
             },
@@ -1209,7 +1209,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 4
             },
@@ -1231,7 +1231,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 24
             },
@@ -1253,7 +1253,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 8
             },
@@ -1275,7 +1275,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 4
             },
@@ -1297,7 +1297,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 8
             },
@@ -1319,7 +1319,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 48
             },
@@ -1341,7 +1341,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 2
             },
@@ -1363,7 +1363,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 4
             },
@@ -1385,7 +1385,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 10
             },
@@ -1407,7 +1407,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 12
             },
@@ -1429,7 +1429,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 4
             },
@@ -1451,7 +1451,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 8
             },
@@ -1473,7 +1473,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 24
             },
@@ -1495,7 +1495,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 36
             },
@@ -1517,7 +1517,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 1
             },
@@ -1539,7 +1539,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 2
             },
@@ -1561,7 +1561,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 5
             },
@@ -1583,7 +1583,7 @@
           "temps": {
             "minutes": 0
           },
-          "prix": {
+          "price": {
             "montant": {
               "brass": 6
             },
@@ -3584,11 +3584,11 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 2
                     },
                     "risque": {
-                      "maladie": {
+                      "disease": {
                         "id": "courante-galopante"
                       },
                       "pourcent": 10
@@ -3610,7 +3610,7 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 4
                     },
                     "source": {
@@ -3630,7 +3630,7 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 4
                     },
                     "source": {
@@ -3650,11 +3650,11 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 5
                     },
                     "risque": {
-                      "maladie": {
+                      "disease": {
                         "id": "courante-galopante"
                       },
                       "pourcent": 10
@@ -3676,7 +3676,7 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 10
                     },
                     "source": {
@@ -3701,7 +3701,7 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 4
                     },
                     "source": {
@@ -3721,11 +3721,11 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 5
                     },
                     "risque": {
-                      "maladie": {
+                      "disease": {
                         "id": "courante-galopante"
                       },
                       "pourcent": 10
@@ -3747,7 +3747,7 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 10
                     },
                     "source": {
@@ -3767,7 +3767,7 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 10
                     },
                     "source": {
@@ -3787,11 +3787,11 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 6
                     },
                     "risque": {
-                      "maladie": {
+                      "disease": {
                         "id": "courante-galopante"
                       },
                       "pourcent": 10
@@ -3813,7 +3813,7 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 12
                     },
                     "source": {
@@ -3833,7 +3833,7 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 12
                     },
                     "source": {
@@ -3855,7 +3855,7 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 12
                     },
                     "source": {
@@ -3877,7 +3877,7 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 12
                     },
                     "source": {
@@ -3902,7 +3902,7 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 12
                     },
                     "source": {
@@ -3924,7 +3924,7 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 12
                     },
                     "source": {
@@ -3946,7 +3946,7 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 12
                     },
                     "source": {
@@ -3968,7 +3968,7 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 12
                     },
                     "source": {
@@ -3990,7 +3990,7 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 24
                     },
                     "source": {
@@ -4012,7 +4012,7 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 24
                     },
                     "source": {
@@ -4034,7 +4034,7 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 24
                     },
                     "source": {
@@ -4056,7 +4056,7 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 36
                     },
                     "source": {
@@ -4078,7 +4078,7 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 36
                     },
                     "source": {
@@ -4113,11 +4113,11 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 2
                     },
                     "risque": {
-                      "maladie": {
+                      "disease": {
                         "id": "courante-galopante"
                       },
                       "pourcent": 10
@@ -4139,11 +4139,11 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 2
                     },
                     "risque": {
-                      "maladie": {
+                      "disease": {
                         "id": "courante-galopante"
                       },
                       "pourcent": 10
@@ -4165,11 +4165,11 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 2
                     },
                     "risque": {
-                      "maladie": {
+                      "disease": {
                         "id": "courante-galopante"
                       },
                       "pourcent": 10
@@ -4191,11 +4191,11 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 5
                     },
                     "risque": {
-                      "maladie": {
+                      "disease": {
                         "id": "courante-galopante"
                       },
                       "pourcent": 10
@@ -4217,11 +4217,11 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 5
                     },
                     "risque": {
-                      "maladie": {
+                      "disease": {
                         "id": "courante-galopante"
                       },
                       "pourcent": 10
@@ -4248,11 +4248,11 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 2
                     },
                     "risque": {
-                      "maladie": {
+                      "disease": {
                         "id": "courante-galopante"
                       },
                       "pourcent": 10
@@ -4274,11 +4274,11 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 5
                     },
                     "risque": {
-                      "maladie": {
+                      "disease": {
                         "id": "courante-galopante"
                       },
                       "pourcent": 10
@@ -4300,11 +4300,11 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 5
                     },
                     "risque": {
-                      "maladie": {
+                      "disease": {
                         "id": "courante-galopante"
                       },
                       "pourcent": 10
@@ -4326,11 +4326,11 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 5
                     },
                     "risque": {
-                      "maladie": {
+                      "disease": {
                         "id": "courante-galopante"
                       },
                       "pourcent": 10
@@ -4352,11 +4352,11 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 6
                     },
                     "risque": {
-                      "maladie": {
+                      "disease": {
                         "id": "courante-galopante"
                       },
                       "pourcent": 10
@@ -4378,11 +4378,11 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 6
                     },
                     "risque": {
-                      "maladie": {
+                      "disease": {
                         "id": "courante-galopante"
                       },
                       "pourcent": 10
@@ -4404,11 +4404,11 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 6
                     },
                     "risque": {
-                      "maladie": {
+                      "disease": {
                         "id": "courante-galopante"
                       },
                       "pourcent": 10
@@ -4432,11 +4432,11 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 6
                     },
                     "risque": {
-                      "maladie": {
+                      "disease": {
                         "id": "courante-galopante"
                       },
                       "pourcent": 10
@@ -4460,11 +4460,11 @@
                 "couchages": [
                   {
                     "id": "repas",
-                    "prix": {
+                    "price": {
                       "brass": 6
                     },
                     "risque": {
-                      "maladie": {
+                      "disease": {
                         "id": "courante-galopante"
                       },
                       "pourcent": 10
@@ -4771,11 +4771,11 @@
                 "couchages": [
                   {
                     "id": "commune",
-                    "prix": {
+                    "price": {
                       "brass": 5
                     },
                     "risque": {
-                      "maladie": {
+                      "disease": {
                         "id": "verole-urticante"
                       },
                       "pourcent": 10
@@ -4794,7 +4794,7 @@
                 "couchages": [
                   {
                     "id": "commune",
-                    "prix": {
+                    "price": {
                       "brass": 10
                     },
                     "source": {
@@ -4811,11 +4811,11 @@
                 "couchages": [
                   {
                     "id": "commune",
-                    "prix": {
+                    "price": {
                       "brass": 5
                     },
                     "risque": {
-                      "maladie": {
+                      "disease": {
                         "id": "verole-urticante"
                       },
                       "pourcent": 10
@@ -4834,7 +4834,7 @@
                 "couchages": [
                   {
                     "id": "commune",
-                    "prix": {
+                    "price": {
                       "brass": 10
                     },
                     "source": {
@@ -4851,7 +4851,7 @@
                 "couchages": [
                   {
                     "id": "commune",
-                    "prix": {
+                    "price": {
                       "brass": 10
                     },
                     "source": {
@@ -4862,11 +4862,11 @@
                   },
                   {
                     "id": "chambre",
-                    "prix": {
+                    "price": {
                       "brass": 60
                     },
                     "risque": {
-                      "maladie": {
+                      "disease": {
                         "id": "verole-urticante"
                       },
                       "pourcent": 10
@@ -4885,7 +4885,7 @@
                 "couchages": [
                   {
                     "id": "commune",
-                    "prix": {
+                    "price": {
                       "brass": 10
                     },
                     "source": {
@@ -4896,7 +4896,7 @@
                   },
                   {
                     "id": "chambre",
-                    "prix": {
+                    "price": {
                       "brass": 120
                     },
                     "source": {
@@ -4918,7 +4918,7 @@
                 "couchages": [
                   {
                     "id": "commune",
-                    "prix": {
+                    "price": {
                       "brass": 10
                     },
                     "source": {
@@ -4935,7 +4935,7 @@
                 "couchages": [
                   {
                     "id": "commune",
-                    "prix": {
+                    "price": {
                       "brass": 10
                     },
                     "source": {
@@ -4952,7 +4952,7 @@
                 "couchages": [
                   {
                     "id": "commune",
-                    "prix": {
+                    "price": {
                       "brass": 10
                     },
                     "source": {
@@ -4963,7 +4963,7 @@
                   },
                   {
                     "id": "chambre",
-                    "prix": {
+                    "price": {
                       "brass": 120
                     },
                     "source": {
@@ -4980,7 +4980,7 @@
                 "couchages": [
                   {
                     "id": "commune",
-                    "prix": {
+                    "price": {
                       "brass": 10
                     },
                     "source": {
@@ -4991,7 +4991,7 @@
                   },
                   {
                     "id": "chambre",
-                    "prix": {
+                    "price": {
                       "brass": 120
                     },
                     "source": {
@@ -5008,7 +5008,7 @@
                 "couchages": [
                   {
                     "id": "commune",
-                    "prix": {
+                    "price": {
                       "brass": 10
                     },
                     "source": {
@@ -5019,7 +5019,7 @@
                   },
                   {
                     "id": "chambre",
-                    "prix": {
+                    "price": {
                       "brass": 120
                     },
                     "source": {
@@ -5030,7 +5030,7 @@
                   },
                   {
                     "id": "grande",
-                    "prix": {
+                    "price": {
                       "brass": 168
                     },
                     "source": {
@@ -5047,7 +5047,7 @@
                 "couchages": [
                   {
                     "id": "commune",
-                    "prix": {
+                    "price": {
                       "brass": 10
                     },
                     "source": {
@@ -5058,7 +5058,7 @@
                   },
                   {
                     "id": "chambre",
-                    "prix": {
+                    "price": {
                       "brass": 120
                     },
                     "source": {
@@ -5069,7 +5069,7 @@
                   },
                   {
                     "id": "grande",
-                    "prix": {
+                    "price": {
                       "brass": 168
                     },
                     "source": {
@@ -5086,7 +5086,7 @@
                 "couchages": [
                   {
                     "id": "chambre",
-                    "prix": {
+                    "price": {
                       "brass": 120
                     },
                     "source": {
@@ -5097,7 +5097,7 @@
                   },
                   {
                     "id": "grande",
-                    "prix": {
+                    "price": {
                       "brass": 168
                     },
                     "source": {
@@ -5114,7 +5114,7 @@
                 "couchages": [
                   {
                     "id": "chambre",
-                    "prix": {
+                    "price": {
                       "brass": 120
                     },
                     "source": {
@@ -5125,7 +5125,7 @@
                   },
                   {
                     "id": "grande",
-                    "prix": {
+                    "price": {
                       "brass": 168
                     },
                     "source": {
@@ -5142,7 +5142,7 @@
                 "couchages": [
                   {
                     "id": "chambre",
-                    "prix": {
+                    "price": {
                       "brass": 120
                     },
                     "source": {
@@ -5153,7 +5153,7 @@
                   },
                   {
                     "id": "grande",
-                    "prix": {
+                    "price": {
                       "brass": 168
                     },
                     "source": {
@@ -5164,7 +5164,7 @@
                   },
                   {
                     "id": "belle",
-                    "prix": {
+                    "price": {
                       "brass": 240
                     },
                     "source": {
@@ -5191,7 +5191,7 @@
                 "couchages": [
                   {
                     "id": "chambre",
-                    "prix": {
+                    "price": {
                       "brass": 120
                     },
                     "source": {
@@ -5202,7 +5202,7 @@
                   },
                   {
                     "id": "grande",
-                    "prix": {
+                    "price": {
                       "brass": 168
                     },
                     "source": {
@@ -5219,7 +5219,7 @@
                 "couchages": [
                   {
                     "id": "chambre",
-                    "prix": {
+                    "price": {
                       "brass": 120
                     },
                     "source": {
@@ -5230,7 +5230,7 @@
                   },
                   {
                     "id": "grande",
-                    "prix": {
+                    "price": {
                       "brass": 168
                     },
                     "source": {
@@ -5247,7 +5247,7 @@
                 "couchages": [
                   {
                     "id": "chambre",
-                    "prix": {
+                    "price": {
                       "brass": 120
                     },
                     "source": {
@@ -5258,7 +5258,7 @@
                   },
                   {
                     "id": "grande",
-                    "prix": {
+                    "price": {
                       "brass": 168
                     },
                     "source": {
@@ -5269,7 +5269,7 @@
                   },
                   {
                     "id": "belle",
-                    "prix": {
+                    "price": {
                       "brass": 240
                     },
                     "source": {
@@ -5286,7 +5286,7 @@
                 "couchages": [
                   {
                     "id": "belle",
-                    "prix": {
+                    "price": {
                       "brass": 240
                     },
                     "source": {
@@ -5303,7 +5303,7 @@
                 "couchages": [
                   {
                     "id": "belle",
-                    "prix": {
+                    "price": {
                       "brass": 240
                     },
                     "source": {
@@ -5320,7 +5320,7 @@
                 "couchages": [
                   {
                     "id": "belle",
-                    "prix": {
+                    "price": {
                       "brass": 240
                     },
                     "source": {
@@ -5337,7 +5337,7 @@
                 "couchages": [
                   {
                     "id": "belle",
-                    "prix": {
+                    "price": {
                       "brass": 240
                     },
                     "source": {
@@ -5354,7 +5354,7 @@
                 "couchages": [
                   {
                     "id": "belle",
-                    "prix": {
+                    "price": {
                       "brass": 240
                     },
                     "source": {

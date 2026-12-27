@@ -57,7 +57,7 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
 
   it('un `habille` d’un type hors objet/tenue, ou à clé en trop, est refusé', () => {
     for (const type of ['prop', 'apparence']) expect(refus(avec('trapping-bottes', { habille: { id: 'bottes', type } }))).toMatch(/type de référence absent ou inconnu/);
-    refus(avec('trapping-bottes', { habille: { id: 'bottes', type: 'trapping', apparence: 'bottes' } }));
+    refus(avec('trapping-bottes', { habille: { id: 'bottes', type: 'trapping', appearance: 'bottes' } }));
   });
 
   it('un `habille` de tenue résout dans la sous-liste `tenue` de la garde-robe, et elle seule', () => {

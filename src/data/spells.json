@@ -7013,7 +7013,7 @@
                   "de": "option"
                 },
                 "impact": {
-                  "degats": "distance"
+                  "damage": "distance"
                 }
               },
               {
@@ -7419,7 +7419,7 @@
       "indice": {
         "bonusOf": "endurance"
       },
-      "portee": {
+      "range": {
         "sum": [
           20,
           {
@@ -7432,7 +7432,7 @@
           "type": {
             "id": "feu"
           },
-          "degats": 0,
+          "damage": 0,
           "domaines": [],
           "dieux": [
             "tzeentch"
@@ -7442,7 +7442,7 @@
           "type": {
             "id": "poison"
           },
-          "degats": 0,
+          "damage": 0,
           "domaines": [
             "dhar"
           ],
@@ -7486,7 +7486,7 @@
           "indice": {
             "bonusOf": "force-mentale"
           },
-          "portee": {
+          "range": {
             "sum": [
               20,
               {
@@ -7505,7 +7505,7 @@
               "type": {
                 "id": "corrosif"
               },
-              "degats": 4,
+              "damage": 4,
               "domaines": [
                 "metal"
               ]
@@ -7514,7 +7514,7 @@
               "type": {
                 "id": "froid"
               },
-              "degats": 2,
+              "damage": 2,
               "domaines": [
                 "bete",
                 "lumiere",
@@ -7525,7 +7525,7 @@
               "type": {
                 "id": "electrique"
               },
-              "degats": 2,
+              "damage": 2,
               "domaines": [
                 "cieux"
               ]
@@ -7534,7 +7534,7 @@
               "type": {
                 "id": "feu"
               },
-              "degats": 5,
+              "damage": 5,
               "domaines": [
                 "feu",
                 "demonologie",
@@ -7549,7 +7549,7 @@
               "type": {
                 "id": "poison"
               },
-              "degats": 2,
+              "damage": 2,
               "domaines": [
                 "mort",
                 "vie",
@@ -12264,7 +12264,7 @@
                   "magique",
                   "percutante"
                 ],
-                "form": {
+                "objet": {
                   "id": "arme-simple"
                 },
                 "teinte": {
@@ -13657,7 +13657,7 @@
                     {
                       "id": "vivres",
                       "label": "Manger ses vivres",
-                      "prix": {
+                      "price": {
                         "objets": [
                           {
                             "objet": {
@@ -13672,7 +13672,7 @@
                     {
                       "id": "repas",
                       "label": "Manger un repas d’auberge",
-                      "prix": {
+                      "price": {
                         "objets": [
                           {
                             "objet": {
@@ -13730,7 +13730,7 @@
                   {
                     "id": "vivres",
                     "label": "Manger ses vivres",
-                    "prix": {
+                    "price": {
                       "objets": [
                         {
                           "objet": {
@@ -13745,7 +13745,7 @@
                   {
                     "id": "repas",
                     "label": "Manger un repas d’auberge",
-                    "prix": {
+                    "price": {
                       "objets": [
                         {
                           "objet": {
@@ -16413,7 +16413,7 @@
                   "ops": [
                     {
                       "op": "poserDesQualites",
-                      "qualites": [
+                      "qualities": [
                         {
                           "id": "peu-fiable"
                         }
@@ -16434,7 +16434,7 @@
                   "ops": [
                     {
                       "op": "poserDesQualites",
-                      "qualites": [
+                      "qualities": [
                         {
                           "id": "volumineux"
                         }
@@ -16522,7 +16522,7 @@
                       "ops": [
                         {
                           "op": "poserDesQualites",
-                          "qualites": [
+                          "qualities": [
                             {
                               "id": "peu-fiable"
                             }
@@ -16543,7 +16543,7 @@
                       "ops": [
                         {
                           "op": "poserDesQualites",
-                          "qualites": [
+                          "qualities": [
                             {
                               "id": "volumineux"
                             }
@@ -17575,7 +17575,7 @@
                 "qualities": [
                   "magique"
                 ],
-                "form": {
+                "objet": {
                   "id": "serpe-de-guerre"
                 },
                 "teinte": {
@@ -17685,7 +17685,7 @@
                       "taille",
                       "empaleuse"
                     ],
-                    "form": {
+                    "objet": {
                       "id": "serpe-de-guerre"
                     },
                     "teinte": {
@@ -25836,7 +25836,7 @@
                       "amount": {
                         "bonusOf": "force-mentale"
                       },
-                      "degats": true
+                      "damage": true
                     }
                   ]
                 }
@@ -29115,7 +29115,7 @@
       "indice": {
         "bonusOf": "endurance"
       },
-      "portee": {
+      "range": {
         "sum": [
           20,
           {
@@ -29161,7 +29161,7 @@
           "indice": {
             "bonusOf": "endurance"
           },
-          "portee": {
+          "range": {
             "sum": [
               20,
               {
@@ -36669,7 +36669,7 @@
                           },
                           "ignoreTB": true,
                           "ignoreAP": true,
-                          "degats": true
+                          "damage": true
                         }
                       ]
                     }
@@ -36735,7 +36735,7 @@
                           },
                           "ignoreTB": true,
                           "ignoreAP": true,
-                          "degats": true
+                          "damage": true
                         }
                       ]
                     }
@@ -36833,7 +36833,7 @@
                                   },
                                   "ignoreTB": true,
                                   "ignoreAP": true,
-                                  "degats": true
+                                  "damage": true
                                 }
                               ]
                             }
@@ -36899,7 +36899,7 @@
                                   },
                                   "ignoreTB": true,
                                   "ignoreAP": true,
-                                  "degats": true
+                                  "damage": true
                                 }
                               ]
                             }
@@ -37658,7 +37658,7 @@
                   "typeDeDegats": {
                     "id": "feu"
                   },
-                  "degats": true
+                  "damage": true
                 },
                 {
                   "op": "condition",
@@ -37812,7 +37812,7 @@
                 "typeDeDegats": {
                   "id": "feu"
                 },
-                "degats": true
+                "damage": true
               },
               {
                 "op": "condition",
@@ -37872,7 +37872,7 @@
                     "typeDeDegats": {
                       "id": "feu"
                     },
-                    "degats": true
+                    "damage": true
                   }
                 ]
               }
@@ -37935,7 +37935,7 @@
                     "typeDeDegats": {
                       "id": "feu"
                     },
-                    "degats": true
+                    "damage": true
                   },
                   {
                     "op": "condition",
@@ -37980,7 +37980,7 @@
                       "typeDeDegats": {
                         "id": "feu"
                       },
-                      "degats": true
+                      "damage": true
                     }
                   ]
                 }
@@ -39888,7 +39888,7 @@
                       "sides": 10
                     }
                   },
-                  "degats": true
+                  "damage": true
                 }
               ]
             }
@@ -39909,7 +39909,7 @@
                       "sides": 10
                     }
                   },
-                  "degats": true
+                  "damage": true
                 }
               ]
             }
@@ -40015,7 +40015,7 @@
                         "every": 1,
                         "amount": 1
                       },
-                      "degats": true
+                      "damage": true
                     }
                   ]
                 }
@@ -40040,7 +40040,7 @@
                         "every": 1,
                         "amount": 1
                       },
-                      "degats": true
+                      "damage": true
                     }
                   ]
                 }
@@ -41499,7 +41499,7 @@
                   "amount": 1,
                   "de": "option"
                 },
-                "degats": true
+                "damage": true
               },
               {
                 "op": "testMod",
@@ -47445,7 +47445,7 @@
               "ops": [
                 {
                   "op": "poserDesQualites",
-                  "qualites": [
+                  "qualities": [
                     {
                       "id": "peu-fiable"
                     },
@@ -51802,7 +51802,7 @@
                   "de": "option"
                 },
                 "impact": {
-                  "degats": 7,
+                  "damage": 7,
                   "personnages": true
                 }
               },
@@ -59314,7 +59314,7 @@
                     "diametre": {
                       "bonusOf": "force-mentale"
                     },
-                    "degats": 4,
+                    "damage": 4,
                     "effets": {
                       "kind": "effet",
                       "effet": {
@@ -59808,7 +59808,7 @@
                                           "meters": 8,
                                           "direction": "auHasard",
                                           "impact": {
-                                            "degats": "distance",
+                                            "damage": "distance",
                                             "attaque": true
                                           }
                                         },
@@ -65620,7 +65620,7 @@
                   },
                   "ignoreTB": true,
                   "ignoreAP": true,
-                  "degats": true
+                  "damage": true
                 }
               ]
             }
@@ -66652,7 +66652,7 @@
                         "amount": 1,
                         "ignoreTB": true,
                         "ignoreAP": true,
-                        "degats": true
+                        "damage": true
                       },
                       {
                         "op": "augmentWeapon",
@@ -75913,7 +75913,7 @@
                   },
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "raffine",
                         "value": 1
@@ -75971,7 +75971,7 @@
                   },
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "raffine",
                         "value": 1
@@ -82543,7 +82543,7 @@
         ]
       },
       {
-        "prix": [
+        "price": [
           {
             "op": "jauge",
             "jauge": {
@@ -83234,7 +83234,7 @@
         ]
       },
       {
-        "prix": [
+        "price": [
           {
             "op": "jauge",
             "jauge": {
@@ -85100,7 +85100,7 @@
                   },
                   "ignoreTB": true,
                   "ignoreAP": true,
-                  "degats": true
+                  "damage": true
                 }
               ]
             }
@@ -90320,7 +90320,7 @@
                   }
                 ]
               },
-              "prix": {
+              "price": {
                 "montant": {
                   "brass": 12
                 },
@@ -90363,7 +90363,7 @@
                   }
                 ]
               },
-              "prix": {
+              "price": {
                 "montant": {
                   "brass": 240
                 },
@@ -90689,7 +90689,7 @@
                 "qualities": [
                   "inoffensive"
                 ],
-                "form": {
+                "objet": {
                   "id": "arme-improvisee"
                 },
                 "onHitEffects": [
@@ -90770,7 +90770,7 @@
                     "factor": 3
                   }
                 },
-                "form": {
+                "objet": {
                   "id": "rocher"
                 },
                 "onHitEffects": [
@@ -90876,7 +90876,7 @@
                       "desequilibree",
                       "inoffensive"
                     ],
-                    "form": {
+                    "objet": {
                       "id": "arme-improvisee"
                     },
                     "onHitEffects": [
@@ -90960,7 +90960,7 @@
                     "qualities": [
                       "inoffensive"
                     ],
-                    "form": {
+                    "objet": {
                       "id": "rocher"
                     },
                     "onHitEffects": [
@@ -93395,7 +93395,7 @@
           {
             "op": "ouvrageEnCours",
             "sur": "ordinaire",
-            "qualites": [
+            "qualities": [
               "raffine"
             ]
           }
@@ -93514,7 +93514,7 @@
               "distance",
               "armor"
             ],
-            "qualites": [
+            "qualities": [
               "leger"
             ]
           }
@@ -94127,7 +94127,7 @@
             }
           ]
         },
-        "prix": [
+        "price": [
           {
             "op": "jauge",
             "jauge": {
@@ -95078,7 +95078,7 @@
           "op": ">=",
           "value": 1
         },
-        "prix": [
+        "price": [
           {
             "op": "condition",
             "id": {
@@ -95222,7 +95222,7 @@
           "op": ">=",
           "value": 1
         },
-        "prix": [
+        "price": [
           {
             "op": "condition",
             "id": {
@@ -95386,7 +95386,7 @@
           "op": ">=",
           "value": 1
         },
-        "prix": [
+        "price": [
           {
             "op": "condition",
             "id": {
@@ -95549,7 +95549,7 @@
           "op": ">=",
           "value": 1
         },
-        "prix": [
+        "price": [
           {
             "op": "condition",
             "id": {
@@ -95704,7 +95704,7 @@
           "op": ">=",
           "value": 1
         },
-        "prix": [
+        "price": [
           {
             "op": "condition",
             "id": {
@@ -95864,7 +95864,7 @@
           "op": ">=",
           "value": 1
         },
-        "prix": [
+        "price": [
           {
             "op": "condition",
             "id": {
@@ -96519,7 +96519,7 @@
                     "categories": [
                       "melee"
                     ],
-                    "qualites": [
+                    "qualities": [
                       "rapide"
                     ]
                   },
@@ -96948,7 +96948,7 @@
                             ],
                             "ignoreTB": true,
                             "ignoreAP": true,
-                            "degats": true
+                            "damage": true
                           }
                         ]
                       }
@@ -97363,7 +97363,7 @@
     },
     "surincantation": [
       {
-        "prix": [
+        "price": [
           {
             "op": "jauge",
             "jauge": {
@@ -98068,7 +98068,7 @@
     },
     "surincantation": [
       {
-        "prix": [
+        "price": [
           {
             "op": "jauge",
             "jauge": {
@@ -98283,7 +98283,7 @@
     },
     "surincantation": [
       {
-        "prix": [
+        "price": [
           {
             "op": "jauge",
             "jauge": {
@@ -98548,7 +98548,7 @@
         ]
       },
       {
-        "prix": [
+        "price": [
           {
             "op": "jauge",
             "jauge": {
@@ -98855,7 +98855,7 @@
     },
     "surincantation": [
       {
-        "prix": [
+        "price": [
           {
             "op": "jauge",
             "jauge": {
@@ -99449,7 +99449,7 @@
                     {
                       "op": "suspendreLObjet",
                       "magiques": true,
-                      "qualites": [
+                      "qualities": [
                         "maudit"
                       ]
                     }
@@ -99461,7 +99461,7 @@
         ]
       },
       {
-        "prix": [
+        "price": [
           {
             "op": "jauge",
             "jauge": {
@@ -99893,7 +99893,7 @@
         ]
       },
       {
-        "prix": [
+        "price": [
           {
             "op": "jauge",
             "jauge": {
@@ -100201,7 +100201,7 @@
         ]
       },
       {
-        "prix": [
+        "price": [
           {
             "op": "jauge",
             "jauge": {
@@ -102311,7 +102311,7 @@
           "count": {
             "bonusOf": "force-mentale"
           },
-          "portee": {
+          "range": {
             "bonusOf": "force-mentale"
           },
           "autourDeLaCible": true

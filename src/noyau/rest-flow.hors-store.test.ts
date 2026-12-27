@@ -217,18 +217,18 @@ describe('ouvrirLeRepos / choix par héros', () => {
     const bande = (id: string) => cascadeDeTest([
       { id, kind: 'maladie-test-quotidien', label: fixtureText('Fièvre (Pneumonie)'), aggregate: 'none',
         participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: h.id, interactive: true, label: 'Résistance', base: 30, target: 30,
-          meta: { source: { kind: 'maladie', id: 'pneumonie' }, symptomId: 'fievre', opsEchec: onFail },
+          meta: { source: { kind: 'maladie', id: 'pneumonie' }, symptom: 'fievre', opsEchec: onFail },
           result: { roll: 99, target: 30, sl: drFixe(-6), success: verdictFixe(false) } }] },
     ], { title: 'Entretien', purpose: 'night' });
 
     banc.setState({ pendingCascade: bande('bande-dz1') });
     banc.getState().jetValider('cascade');
-    const fievre = () => banc.getState().party[0].diseases![0].symptoms.find((s) => s.symptomId === 'fievre');
+    const fievre = () => banc.getState().party[0].diseases![0].symptoms.find((s) => s.symptom === 'fievre');
     expect(fievre()!.severity, '1er échec : la Fièvre passe Grave').toBe('grave');
 
     banc.setState({ pendingCascade: bande('bande-dz2') });
     banc.getState().jetValider('cascade');
-    const symptomes = banc.getState().party[0].diseases![0].symptoms.map((s) => s.symptomId);
+    const symptomes = banc.getState().party[0].diseases![0].symptoms.map((s) => s.symptom);
     expect(symptomes, '2ᵉ échec, Fièvre DÉJÀ Grave : l’échelon suivant tombe').toContain('toxine');
   });
 
@@ -280,7 +280,7 @@ describe('régression T-bourse (#531, buildNightCascade) — gages débités CET
     poserLEtat(solo, 'extenue', 1, catalogueDuProcessus());
     banc.setState({
       party: [solo], battle: null, pendingRest: null, scene: emptyScene('scene-test', 10, 10),
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 1 }] },
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 1 }] },
       gameTime: 7 * MINUTES_PER_DAY + 6 * 60, lastUpkeepDay: 7, // veille d'un franchissement de semaine (MDG 14)
     });
     creditBourse(banc.getState, banc.setState, 'h1', { gold: 10, silver: 0, brass: 0 }); // couvre largement le gage du Mousse (288 sc)
@@ -460,7 +460,7 @@ describe('restPlacesHere — offre paramétrable sur la ZONE', () => {
   it('zone de repos prioritaire sur la scène ; scène sans rien = camp ; tout à false = interdit', () => {
     const sc = emptyScene('scene-test', 10, 10);
     sc.rest = { camp: true };
-    sc.restZones = [{ rect: { x: 0, y: 0, w: 3, h: 3 }, places: { auberge: true }, quality: 'pietre' }];
+    sc.restZones = [{ rect: { x: 0, y: 0, w: 3, h: 3 }, places: { auberge: true }, qualiteDuRepos: 'pietre' }];
     // Dans la zone (0-2) : l'auberge piètre du quartier.
     let here = restPlacesHere({ scene: sc, partyPos: { x: 1, y: 1 } } as never);
     expect(here).toEqual({ places: { auberge: true }, quality: 'pietre' });
@@ -474,14 +474,14 @@ describe('restPlacesHere — offre paramétrable sur la ZONE', () => {
 
   it('les lieux de repos sont ceux de l’offre, sans sa qualité ni ses couchages d’auberge (#5149)', () => {
     const sc = emptyScene('scene-test', 10, 10);
-    sc.rest = { auberge: true, quality: 'pietre', couchages: [{ id: 'repas', prix: { brass: 0 }, source: { book: 'livre-de-base', page: 302 } }] };
+    sc.rest = { auberge: true, qualiteDuRepos: 'pietre', couchages: [{ id: 'repas', price: { brass: 0 }, source: { book: 'livre-de-base', page: 302 } }] };
     expect(restPlacesHere({ scene: sc, partyPos: { x: 5, y: 5 } } as never)?.places).toStrictEqual({ auberge: true });
   });
 
   it('#803 — zone de repos au rez (z absent/0) inactive quand le groupe campe à l’étage 1', () => {
     const sc = emptyScene('scene-test', 10, 10);
     sc.rest = { camp: true };
-    sc.restZones = [{ rect: { x: 0, y: 0, w: 3, h: 3 }, places: { auberge: true }, quality: 'pietre' }];
+    sc.restZones = [{ rect: { x: 0, y: 0, w: 3, h: 3 }, places: { auberge: true }, qualiteDuRepos: 'pietre' }];
     const rez = restPlacesHere({ scene: sc, partyPos: { x: 1, y: 1, z: 0 } } as never);
     expect(rez).toEqual({ places: { auberge: true }, quality: 'pietre' });
     // Même case (x,y) mais à l'étage 1 : la zone du rez ne s'applique plus → repli sur l'offre de scène.
@@ -516,7 +516,7 @@ describe('effet `rest` (éditeur)', () => {
   });
 
   it('trois qualités : la nuit à l’auberge porte la qualité de l’effet, et le schéma refuse une autre', () => {
-    applyEffects(banc.getState, banc.setState, [{ type: 'rest', lodging: 'auberge', quality: 'grande' }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'rest', lodging: 'auberge', qualiteDuRepos: 'grande' }]);
     expect(banc.getState().pendingRest!.quality).toBe('grande');
     expect(restSchema.safeParse({ type: 'rest', quality: 'grande' }).success).toBe(true);
     expect(restSchema.safeParse({ type: 'rest', quality: 'luxe' }).success).toBe(false);
@@ -558,7 +558,7 @@ describe('CHEMIN RÉEL — la règle d’une étape de maladie est celle du SYMP
     expect(p, 'la cascade de nuit s’ouvre').toBeTruthy();
     const step = p!.participants.find((s) => s.kind === 'maladie-test-quotidien');
     expect(step, 'la nuit d’un malade porte le Test de cycle du symptôme').toBeTruthy();
-    expect(step!.meta?.symptomId, 'le symptôme voyage jusqu’à l’étape').toBe('blesse');
+    expect(step!.meta?.symptom, 'le symptôme voyage jusqu’à l’étape').toBe('blesse');
     const stake = step?.stake;
     if (!stake || !('key' in stake)) throw new Error('Clé d’enjeu du symptôme absente');
     expect({
@@ -666,7 +666,7 @@ describe('Contagion de proximité (LDB 20 l.206 ; MDG 14 l.208)', () => {
   function dormirABord(party: Combatant[], places: { bord?: boolean; camp?: boolean }, equipage?: { diseases: ReturnType<typeof verole>[] }): void {
     banc.setState({
       party, scene: emptyScene('scene-test', 6, 6),
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }], porteurDeLEquipage: equipage },
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 15 }], porteurDeLEquipage: equipage },
     } as never);
     ouvrirLeCouchage(places, 61);
     banc.getState().fenetreValider('repos');

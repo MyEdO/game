@@ -1328,7 +1328,7 @@ const STATUT_SANS_NIVEAU: Status = { tier: 'bronze', standing: 0 };
 /** Le Statut du niveau `niveau` de la carrière choisie, le premier par défaut, ou `STATUT_SANS_NIVEAU`. */
 export function draftStatus(d: CreatorDraft, niveau = 1, cat: Catalogue = catalogueDuProcessus()): Status {
   const lvl = draftLevel(d, niveau, cat);
-  return lvl ? lvl.status : STATUT_SANS_NIVEAU;
+  return lvl ? lvl.statut : STATUT_SANS_NIVEAU;
 }
 /** La bourse au Statut du niveau `niveau` (le premier par défaut ; le niveau atteint d'un héros qui entre au-delà,
  *  ZI 14 l.57-62) : les premières faces tombées (`facesDeLaBourse`), autant que ce Statut a de dés, et leur montant, terme

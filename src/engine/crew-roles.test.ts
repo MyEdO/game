@@ -67,13 +67,13 @@ describe('Barème d’embauche (MDG 14 l.293-302) — porté par le profil du be
 
   it('weeklyCrewWageBrass = Σ count × coût hebdomadaire (sous de cuivre) ; roster absent/inconnu = 0', () => {
     // Mousse hebdo = 1 CO 4/– = 240 + 48 = 288 sc ; Capitaine hebdo = 5 CO = 1200 sc.
-    expect(weeklyCrewWageBrass([{ roleId: 'mousse', count: 1 }])).toBe(288);
-    expect(weeklyCrewWageBrass([{ roleId: 'capitaine', count: 1 }])).toBe(1200);
-    expect(weeklyCrewWageBrass([{ roleId: 'mousse', count: 2 }, { roleId: 'capitaine', count: 1 }])).toBe(288 * 2 + 1200);
-    expect(weeklyCrewWageBrass([{ roleId: 'mousse', count: 1 }])).toBe(toBrass(priceToMoney(soldeDuRole(findCrewRoleById('mousse')!)!.weekly)));
+    expect(weeklyCrewWageBrass([{ role: 'mousse', count: 1 }])).toBe(288);
+    expect(weeklyCrewWageBrass([{ role: 'capitaine', count: 1 }])).toBe(1200);
+    expect(weeklyCrewWageBrass([{ role: 'mousse', count: 2 }, { role: 'capitaine', count: 1 }])).toBe(288 * 2 + 1200);
+    expect(weeklyCrewWageBrass([{ role: 'mousse', count: 1 }])).toBe(toBrass(priceToMoney(soldeDuRole(findCrewRoleById('mousse')!)!.weekly)));
     expect(weeklyCrewWageBrass(undefined)).toBe(0);
     expect(weeklyCrewWageBrass([])).toBe(0);
-    expect(weeklyCrewWageBrass([{ roleId: 'inexistant', count: 3 }])).toBe(0);
+    expect(weeklyCrewWageBrass([{ role: 'inexistant', count: 3 }])).toBe(0);
   });
 });
 

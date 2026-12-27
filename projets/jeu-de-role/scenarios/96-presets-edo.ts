@@ -23,7 +23,7 @@ function construireNarratif(): NarratifBlock {
       id: 'edo-josef-quartjin',
       base: { id: 'humain' },
       source: { book: 'mort-sur-le-reik', page: 141 },
-      apparence: { tenue: 'batelier' },
+      appearance: { tenue: 'batelier' },
       profil: {
         label: 'Josef Quartjin',
         optionals: [],

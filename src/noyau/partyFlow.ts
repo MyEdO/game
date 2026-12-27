@@ -1066,7 +1066,7 @@ export function offresDeTrait(s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPart
   const cat = catalogueDu(s);
   return levelsForCareer(c.career ?? '', cat).filter((l) => l.level <= (c.careerLevel ?? 1)).flatMap(({ level, traits = [] }) => traits.flatMap((trait) => {
     const entree = garanti(entreeDe('traits', trait, cat), trait, 'Trait de carrière');
-    if (entree.especes && !entree.especes.some((e) => e === c.species)) return [];
+    if (entree.species && !entree.species.some((e) => e === c.species)) return [];
     const owned = (c.traits ?? []).some((x) => x.id === trait);
     return [{
       geste: { verbe: 'acheterLeTrait', args: [c.id, trait] }, trait, label: refLabel('traits', { id: trait }, undefined, cat), level, cost: PX_DU_TRAIT, owned,
@@ -1185,7 +1185,7 @@ const COMPOSANT_D_INCANTATION = 'composant-d-incantation';
  *  LDB 49 l.5 ; CRB 070 l.45 ; CRB 072 l.11, l.81 */
 function coutDuComposant(hero: Combatant, sp: EntreeDuDataset<'spells'>, cat: Catalogue): Money {
   const composant = entreeDe('domains', domaineDuLancement(hero, sp, cat), cat)?.composant;
-  if (composant?.prix !== undefined) return toMoney({ brass: composant.prix });
+  if (composant?.price !== undefined) return toMoney({ brass: composant.price });
   const ni = garanti(sp.cn, sp.id, 'NI du Sort à composant');
   if (composant?.prixAuNi) return toMoney({ brass: ni });
   const { prixSansNi = 0, partDuNi } = politiqueDIncantation('composant', cat);

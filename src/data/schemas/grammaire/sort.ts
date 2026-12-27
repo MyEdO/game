@@ -368,7 +368,7 @@ const seLitSurLeLanceur = (f: Condition): boolean => {
  *  toute autre Surincantation du lancer. TOS 28 l.5 ; TT 11 l.124 */
 const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
   condition: conditionSchema.optional(),
-  prix: executeesDe().optional(),
+  price: executeesDe().optional(),
   echelle: z.literal(true).optional(),
   marge: z.number().int().min(1).optional(),
   siDegats: z.literal(true).optional(),
@@ -382,11 +382,11 @@ const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
     if (!seLitSurLeLanceur(f)) ctx.addIssue({ code: 'custom', path: ['condition'], message: `la condition d’une option se juge sur le lanceur : « ${f.kind} » doit le nommer (« who: caster »), ou dire la relation de la cible au lanceur, jamais la scène.` });
   });
   // HEPG 42 l.35 : une option qui remplace l'effet du sort en reprend l'échelle
-  if (!opsRetenues([v.prix, v.options?.map((o) => (o.remplace ? { ...o, effects: undefined } : o))], (n) => n.de === 'option' || n.sl === 'option', (n) => n.de === 'objetsDeLaCible').next().done)
+  if (!opsRetenues([v.price, v.options?.map((o) => (o.remplace ? { ...o, effects: undefined } : o))], (n) => n.de === 'option' || n.sl === 'option', (n) => n.de === 'objetsDeLaCible').next().done)
     ctx.addIssue({ code: 'custom', message: 'une option a un prix fixe : « de: option » appartient à l’échelle, dans les effets du sort ou de l’option qui les remplace.' });
 }), {
   condition: { label: 'Condition', hint: 'Lue sur le lanceur, ou sur la relation de la cible au lanceur' },
-  prix: { label: 'Prix', hint: 'Opérations subies une fois par le lanceur dès qu’une option du groupe est prise' },
+  price: { label: 'Prix', hint: 'Opérations subies une fois par le lanceur dès qu’une option du groupe est prise' },
   echelle: { label: 'Gouverne l’échelle du sort', hint: 'Condition et prix valent aussi pour l’option « par +N DR » écrite dans les effets du sort' },
   marge: { label: 'DR au-delà du NI', hint: 'Une seule des options ouvertes par une marge joue par lancer' },
   siDegats: { label: 'Si le sort inflige des Dégâts' },

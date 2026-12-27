@@ -8,7 +8,7 @@ import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
  * (`.../activities.ts`) : aucun champ de l'interface n'est ABSENT du JSON.
  *
  * Une entrée est l'UNION d'une entrée À RÉSOLVEUR (Tests, bandes d'issues, résolveur) et d'une entrée D'OFFRE (`flow`,
- * `temps.activites`, `prix` : la forme de l'offre, `grammaire/offre.ts`), qui ne partagent que l'identité,
+ * `temps.activites`, `price` : la forme de l'offre, `grammaire/offre.ts`), qui ne partagent que l'identité,
  * l'affichage, `contexts`, `service`, `blocked`, `consultationLibre`, l'enjeu et sa règle, et l'accès (`when`/`refus`). `docs/plans/2026-12-01-lieu-unique.md`
  * § 7.4-7.5
  */
@@ -47,7 +47,7 @@ export type TestDOption = TestFixe & (
 const designeSaVoie = (t: TestFixe): t is TestDOption => (t.skill === undefined) !== (t.characteristic === undefined);
 
 /** Les champs propres à l'entrée d'offre. */
-const CHAMPS_D_OFFRE = ['flow', 'temps', 'prix', 'armeAuChoix', 'enCommun'] as const;
+const CHAMPS_D_OFFRE = ['flow', 'temps', 'price', 'armeAuChoix', 'enCommun'] as const;
 /** Les champs que l'entrée d'offre partage avec l'entrée à résolveur, hors enveloppe. */
 const CHAMPS_PARTAGES = ['contexts', 'gatedByRule', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole', 'pasApresLaBanque', 'where', 'designe'] as const;
 const ADMIS_A_L_OFFRE: ReadonlySet<string> = new Set([...CLES_ENVELOPPE, 'variants', ...CHAMPS_PARTAGES, ...CHAMPS_D_OFFRE]);
@@ -280,7 +280,7 @@ const doc = document(
     ...champsDuPrixEtDeLAcces,
     /** Jugée sur le héros qui prend l'Activité (`ccDuHeros`) : ce qu'il a (`has`) s'y lit aussi. HEPG 17 l.48 */
     when: conditionAuxKinds(new Set([...CONDITION_KINDS_CARTE, 'has']), (hors) => `Condition : « ${hors.join(' », « ')} » n’est pas évaluable sur le héros qui prend l’Activité : elle serait FAUSSE en silence.`).optional(),
-    prix: prixDActiviteSchema.optional(),
+    price: prixDActiviteSchema.optional(),
   },
   {
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’Activité n’est proposée que si cette règle optionnelle est active' },
@@ -386,7 +386,7 @@ const doc = document(
     armeAuChoix: { label: 'Arme au choix', hint: 'Présent : le héros choisit une arme de son sac, que vise l’enchaînement' },
     flow: { label: 'Enchaînement', hint: 'Ce que joue l’Activité, portée par le héros qui la pratique' },
     temps: { label: 'Temps', hint: 'Les Activités d’interlude que coûte l’Activité' },
-    prix: { label: 'Prix', hint: 'Ce que coûte l’Activité en bourse' },
+    price: { label: 'Prix', hint: 'Ce que coûte l’Activité en bourse' },
     when: { label: 'Condition', hint: 'Ce qui ouvre l’Activité au héros' },
     refus: { label: 'Refus', hint: 'Ce que lit le joueur quand la condition la lui ferme' },
   },

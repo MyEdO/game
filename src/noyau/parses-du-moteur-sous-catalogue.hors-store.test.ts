@@ -33,7 +33,7 @@ describe('parses du moteur — chaque id jugé sous le catalogue passé', () => 
   });
 
   it('opsDeRetourDEquipage : le rôle débité', () => {
-    const avant = { crew: [{ roleId: ROLE, count: 1 }] } as unknown as CampaignVessel;
+    const avant = { crew: [{ role: ROLE, count: 1 }] } as unknown as CampaignVessel;
     const apres = { crew: [] } as unknown as CampaignVessel;
     expect(opsDeRetourDEquipage(avant, apres, 1, 0, CAT)).toEqual([{ op: 'equipage', delta: 1, role: { id: ROLE } }]);
     expect(opsDeRetourDEquipage(avant, apres, 1, 0, catalogueDuProcessus())).toEqual([{ op: 'equipage', delta: 1 }]);

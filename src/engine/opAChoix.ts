@@ -107,7 +107,7 @@ export function resoudreLeChoixDOp(o: OpAChoix, cle: string, cat: Catalogue = ca
   }
   if (o.op === 'poserDesQualites') {
     const { auChoix: _auChoix, ...pose } = o;
-    return { ...pose, qualites: fabricationAtoutQuality(cle, 1, cat) };
+    return { ...pose, qualities: fabricationAtoutQuality(cle, 1, cat) };
   }
   if (o.op === 'augmentWeapon') {
     const { auChoix, ...enchant } = o;

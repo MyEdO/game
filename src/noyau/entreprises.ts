@@ -149,7 +149,7 @@ export interface NiveauACredit {
 
 /** Le niveau `niveau` de la sorte `sorte` à crédit (`NiveauACredit`) ; `undefined` sans crédit ou sans coût littéral. PUR. */
 export function niveauACredit(sorte: EntreeDuDataset<'lieuxServices'>, niveau: NiveauDEtablissement | undefined): NiveauACredit | undefined {
-  const cout = niveau?.cout.montant.brass;
+  const cout = niveau?.price.montant.brass;
   return niveau?.credit && typeof cout === 'number' ? {
     cout, credit: niveau.credit, creanciers: sorte.creanciers ?? [], ...(niveau.apporte?.atelier ? { atelier: niveau.apporte.atelier } : {}),
   } : undefined;
@@ -581,7 +581,7 @@ export const dernierCout = (s: EtatDesEntreprises, ref: RefDeLieu): number => et
  *  du coût de son dernier niveau réel. PUR. ADE3 09 l.39, l.131, l.139 */
 export function coutDeReference(s: EtatDesEntreprises, ref: RefDeLieu): number {
   const { niveaux, reel } = niveauxDe(s, ref);
-  const cout = (n: NiveauDEtablissement | undefined) => (typeof n?.cout.montant.brass === 'number' ? n.cout.montant.brass : 0);
+  const cout = (n: NiveauDEtablissement | undefined) => (typeof n?.price.montant.brass === 'number' ? n.price.montant.brass : 0);
   return Math.max(cout(niveaux[0]), cout(niveaux[Math.max(1, reel) - 1]));
 }
 

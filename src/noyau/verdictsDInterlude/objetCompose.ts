@@ -97,7 +97,7 @@ export const sortsEnCommande = (cat: Catalogue): EntreeDuDataset<'spells'>[] =>
 export function prixDeLArtefactCommande(h: Combatant, def: Pick<ActivityDef, 'flow'>, { id, spec, capacites }: NonNullable<ChoixDuFlow['ouvrage']>, cat: Catalogue): number | undefined {
   const t = findTrappingEnVente(id, cat);
   const cote = t && ouvrageDArtisanat(t, { atouts: capacites, defauts: [], sort: porteUnSort(t) ? spec : undefined }, h.size, cat);
-  const prix = cote && cote.priceBrass !== null && prixDeLaFiche({ price: fromBrass(cote.priceBrass), qualities: commandeDOuvrage(def)?.qualites }, undefined, cat);
+  const prix = cote && cote.priceBrass !== null && prixDeLaFiche({ price: fromBrass(cote.priceBrass), qualities: commandeDOuvrage(def)?.qualities }, undefined, cat);
   return prix ? toBrass(prix) : undefined;
 }
 

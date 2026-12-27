@@ -84,7 +84,7 @@ describe('reponsesDuNoeud — le RANG est celui de la liste VISIBLE', () => {
 
 describe('reponsesDuNoeud — l’OFFRE, verdict partagé par le clic et par la touche', () => {
   it('bourse trop courte : la réponse payante est VISIBLE mais FERMÉE, avec sa raison', () => {
-    const dlg = noeud([{ id: 'payer', label: 'Payer', prix: { montant: { brass: 60 }, payeur: 'groupe' } }] as DialogueNode['choices']);
+    const dlg = noeud([{ id: 'payer', label: 'Payer', price: { montant: { brass: 60 }, payeur: 'groupe' } }] as DialogueNode['choices']);
     const pauvre = reponsesDuNoeud(etat(dlg))[0];
     expect(pauvre.refus).toEqual({ motif: 'bourseInsuffisante', cout: pauvre.prix! });
     const riche = reponsesDuNoeud(etat(dlg, { party: [hero(240)] }))[0];
@@ -194,7 +194,7 @@ describe('ouvrirDialogue — une conversation naît avec sa SESSION', () => {
 });
 
 describe('conversationEnVue — la conversation en données (#4574)', () => {
-  const dlg = noeud([{ id: 'sonder', label: 'Le sonder', flow: testDIntuition }, { id: 'payer', label: 'Payer', prix: { montant: { brass: 60 }, payeur: 'groupe' } }] as DialogueNode['choices']);
+  const dlg = noeud([{ id: 'sonder', label: 'Le sonder', flow: testDIntuition }, { id: 'payer', label: 'Payer', price: { montant: { brass: 60 }, payeur: 'groupe' } }] as DialogueNode['choices']);
   const avec = (entities: object[]) => etat(dlg, { scene: { entities } as never, dialogue: { dialogue: dlg, nodeId: 'n1', speakerId: 'gustav', session: 1 } });
 
   it('l’orateur par son id et son nom ; chaque réponse porte son Test en ids, son coût en Money, sans annonce composée', () => {

@@ -109,7 +109,7 @@ const CHEMINS: Chemin[] = [
     lancer: (h, programme = []) => {
       const banc = auDepart(h, { km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }, programme);
       const { getState: get, setState: set } = banc;
-      set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }] } });
+      set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 15 }] } });
       const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], { cadence: 'jourParJour' })!;
       set({ travelPlan: { ...plan, sea: { ...plan.sea, tempsEnMer: { fin: DEPART + 600 } } } });
       continuerLeTempsEnMer(get, set);

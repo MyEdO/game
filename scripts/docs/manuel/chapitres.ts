@@ -150,7 +150,7 @@ export function chapitresDeLaCampagne({ scenes, worldMap, narratif }: Paquet, ca
   const titresDesAffaires = new Map(ouvertures.flatMap(({ flow }) => effetsDe(flow).flatMap((e) => (e.type === 'setObjective' ? [[e.id as string, e.titre] as const] : []))));
 
   const reponseEnLigne = (r: Reponse, rangs: ReadonlyMap<string, number>, chez: string): string => {
-    const prix = r.prix?.montant && 'brass' in r.prix.montant ? `coûte ${formatMoney(fromBrass(r.prix.montant.brass as number))}` : null;
+    const prix = r.price?.montant && 'brass' in r.price.montant ? `coûte ${formatMoney(fromBrass(r.price.montant.brass as number))}` : null;
     const offre = r.offre && lieux.flatMap((l) => l.services ?? []).find((x) => x.id === r.offre!.etablissement.id);
     const suites = [
       ...(r.flow ? consequences(r.flow, chez) : []),

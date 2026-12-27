@@ -97,13 +97,13 @@ function specialisationDeTest() {
   const niveau = {
     ...fiche('careerLevels', 'niveau'),
     id: `${carriere.id}-1`,
-    career: { id: carriere.id },
+    carriere: { id: carriere.id },
     level: 1,
     skills: [{ id: competence.id, spec: arc.id }],
     talents: [],
     trappings: [],
     characteristics: ['capacite-de-tir', 'agilite', 'dexterite'],
-    status: { tier: 'bronze', standing: 1 },
+    statut: { tier: 'bronze', standing: 1 },
     source,
   };
   ajouter('careerLevels', niveau,
@@ -152,7 +152,7 @@ describe('les qualifications entre catalogues à la frontière d’écriture du 
     const aspect = { ...qualite, aspect: true };
     const forme = fiche('apparences', 'forme');
     ajouter('qualities', aspect);
-    ajouter('apparences', forme, { ...fiche('apparences', 'variante'), forme: { id: forme.id }, qualites: [qualite.id] });
+    ajouter('apparences', forme, { ...fiche('apparences', 'variante'), shape: { id: forme.id }, qualities: [qualite.id] });
 
     verifierRefusPuisEdition('qualities', aspect, qualite, 'apparences.json', qualite.id, { ...aspect, label: 'Qualité renommée' });
   });

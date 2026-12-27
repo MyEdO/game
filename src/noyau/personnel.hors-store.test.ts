@@ -87,7 +87,7 @@ describe('la perte d’un niveau (ADE3 09 l.11)', () => {
 });
 
 /** L'Événement qui atteint un des gens, faute de biens. ADE3 09 l.27 */
-const ABIMER = { op: 'bienDeLEntreprise', geste: 'degrader', qualites: ['peu-fiable'] };
+const ABIMER = { op: 'bienDeLEntreprise', geste: 'degrader', qualities: ['peu-fiable'] };
 
 describe('les Événements', () => {
   it('l’un s’absente et revient à l’interlude suivant (ADE3 09 l.27)', () => {

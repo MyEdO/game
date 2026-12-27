@@ -253,7 +253,7 @@
     "facteurs": {
       "grande": {
         "enc": 2,
-        "prix": 2
+        "price": 2
       }
     },
     "sauf": [
@@ -266,7 +266,7 @@
     ],
     "armureParCran": {
       "enc": 1,
-      "prix": 2
+      "price": 2
     },
     "impossiblesHorsDeTaille": [
       "pistolet-a-repetition"

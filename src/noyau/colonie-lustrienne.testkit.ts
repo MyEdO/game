@@ -51,8 +51,8 @@ const gain = (factor: number) => [{ op: 'money', montant: { brass: { times: { of
 const LIVRE = {
   'careers.json': [{ id: CARRIERE, type: 'careers', label: 'Colon de fixture', desc: 'Carrière de fixture.', class: { id: 'citadins' }, source }],
   'careerLevels.json': ([[1, 'bronze', 1], [2, 'or', 1]] as const).map(([level, tier, standing]) => ({
-    id: `${CARRIERE}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source, career: { id: CARRIERE }, level,
-    skills: [], talents: [], characteristics: ['sociabilite'], status: { tier, standing }, trappings: [],
+    id: `${CARRIERE}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source, carriere: { id: CARRIERE }, level,
+    skills: [], talents: [], characteristics: ['sociabilite'], statut: { tier, standing }, trappings: [],
   })),
   'lieux-services.json': [SALLE, SIEGE, CHANTIER, GRENIER].map((id) => ({ id, type: 'lieux-services', label: id, niveaux: [{ cout: { montant: { brass: 0 }, payeur: 'groupe' }, source }] })),
   'cargoes.json': [{ id: BOIS, type: 'cargoes', label: 'Bois de fixture', voie: 'mer', price: { printemps: 1, ete: 1, automne: 1, hiver: 1 }, source }],
@@ -80,7 +80,7 @@ const LIVRE = {
     },
     {
       type: 'activities', id: CONSTRUCTION, label: 'Construction de fixture', contexts: ['interlude'], source, temps: { activites: 1 },
-      flow: { kind: 'effet', effet: { type: 'givePossession', nature: 'navire', parmi: [{ id: BARQUE, type: 'vehicle' }, { id: ESQUIF, type: 'vehicle' }], auLieu: true, fretEnRabais: { fret: { id: BOIS }, parUnite: { gold: 2 } } } },
+      flow: { kind: 'effet', effet: { type: 'givePossession', nature: 'navire', parmi: [{ id: BARQUE, type: 'vehicle' }, { id: ESQUIF, type: 'vehicle' }], auLieu: true, fretEnRabais: { cargo: { id: BOIS }, parUnite: { gold: 2 } } } },
       when: ici(CHANTIER), refus: { texte: 'Fixture : sans chantier.' },
     },
     {

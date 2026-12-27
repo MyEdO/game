@@ -1061,7 +1061,7 @@ export function ouvrageAmeliore(ouvrage: OuvrageEnCours, o: OpDeLOuvrage): Ouvra
     ...ouvrage, ...(o.drDivise ? { cible: Math.ceil(ouvrage.cible / o.drDivise) } : {}),
     objet: {
       ...objet, sort: 'pris',
-      atouts: [...new Set([...objet.atouts, ...(o.qualites ?? [])])],
+      atouts: [...new Set([...objet.atouts, ...(o.qualities ?? [])])],
       ...(o.enc ? { enc: (objet.enc ?? 0) + o.enc } : {}),
       ...(o.sansAleas ? { sansAleas: true } : {}),
     },

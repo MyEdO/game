@@ -327,7 +327,7 @@ describe('Objet porté en combat : présence et re-test de la Haine (#3045)', ()
 
   it('le Round reconnaît l’arme tenue, ignore le set inactif et maintient la Haine tant que l’arme reste visible', () => {
     const { H: [h], E: [e] } = setup();
-    const sceau = objetDeCampagne({ id: 'lame-assermentee', label: 'Lame assermentée', groups: [groupe] }, CAT);
+    const sceau = objetDeCampagne({ id: 'lame-assermentee', label: 'Lame assermentée', groupes: [groupe] }, CAT);
     const narratif = { ...emptyNarratif(), objets: [sceau] };
     const porteur = lu(e);
     const arme = itemFromTrappingById(sceau.id, idsDeTest, objetDuNarratif(narratif))!;
@@ -387,7 +387,7 @@ describe('Effrayé par un objet : nom conservé au Test de fin du Round (#3045)'
         label: 'Sceau de la vigie',
         categorie: 'trapping',
         subType: { id: 'vetements-et-accessoires' },
-        groups: [groupe],
+        groupes: [groupe],
       }, CAT);
       const narratif = { ...emptyNarratif(), objets: [sceau] };
       const objet = { ...itemFromTrappingById(sceau.id, idsDeTest, objetDuNarratif(narratif))!, equipped: true };

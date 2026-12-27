@@ -150,7 +150,7 @@ describe('un figurant né sans dé', () => {
     const carte: WorldMap = {
       id: 'm', label: 'Carte', places: [{ id: a, label: 'A', pos: { x: 0, y: 0 }, scene: { id: scene.id } }, { id: b, label: 'B', pos: { x: 9, y: 0 }, scene: { id: scene.id } }],
       routes: [{ id: 'r', a: { id: a }, b: { id: b }, km: 100, modes: ['diligence'], billets: { diligence: {
-        prix: { exterieur: 48, interieur: 96 }, depuis: { id: a }, maison: 'test', marchandage: { presetId: 'vendeur', paliers: [{ seuil: 0, prix: { exterieur: 36, interieur: 72 } }] },
+        price: { exterieur: 48, interieur: 96 }, depuis: { id: a }, maison: 'test', marchandage: { presetId: 'vendeur', paliers: [{ seuil: 0, price: { exterieur: 36, interieur: 72 } }] },
       } } }],
     };
     const narratif = { ...emptyNarratif(), presetsPnj: [{ id: 'vendeur', base: { id: 'homme-du-guet' }, profil: {} }] } as never;

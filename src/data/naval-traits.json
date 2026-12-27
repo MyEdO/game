@@ -291,7 +291,7 @@
     "icon": "objet/arme",
     "kind": "amelioration",
     "choc": {
-      "qualites": [
+      "qualities": [
         {
           "id": "percutante"
         }

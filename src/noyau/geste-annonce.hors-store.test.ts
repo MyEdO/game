@@ -378,7 +378,7 @@ describe('un déplacement forcé par une op se dit par le fait `effet` de l’op
     runCombatFlow({ get: g, set: banc.setState, target: f, caster: h, label: 'Poussée (fixture)' }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } });
     return () => [...g().battle!.log.slice(n).map((l) => l.entree), ...g().pendingLogQueue.map((q) => q.entree)];
   };
-  const POUSSEE: GameOp = { op: 'push', meters: 4, direction: 'E', impact: { degats: 3, personnages: true } };
+  const POUSSEE: GameOp = { op: 'push', meters: 4, direction: 'E', impact: { damage: 3, personnages: true } };
 
   it('arrêtée par un occupant à 1 m : l’op au mètre parcouru, puis les Blessures du choc', () => {
     const tranche = jouer(POUSSEE, [combattant({ id: 'o', label: 'Otto', kind: 'ennemi', pos: { x: 5, y: 4 } })]);

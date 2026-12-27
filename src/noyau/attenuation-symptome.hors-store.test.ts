@@ -38,12 +38,12 @@ const fievreux = (): Combatant => {
     diseases: [contractDisease('pneumonie', { incubation: 'instant', duration: enJours(40) })!],
   }) as unknown as Combatant;
   const dz = c.diseases![0];
-  dz.symptoms = dz.symptoms.map((s) => (s.symptomId === 'fievre' ? { ...s, severity: 'grave' as const } : s));
+  dz.symptoms = dz.symptoms.map((s) => (s.symptom === 'fievre' ? { ...s, severity: 'grave' as const } : s));
   syncDerivedConditions(c);
   return c;
 };
 
-const fievre = (c: Combatant) => c.diseases![0].symptoms.find((s) => s.symptomId === 'fievre')!;
+const fievre = (c: Combatant) => c.diseases![0].symptoms.find((s) => s.symptom === 'fievre')!;
 
 describe('l’atténuation dure une JOURNÉE, puis l’échelon revient (LDB 20 l.159)', () => {
   beforeEach(() => {
@@ -91,8 +91,8 @@ describe('l’atténuation dure une JOURNÉE, puis l’échelon revient (LDB 20 
     // Toxine (Grave) : cycle Accessible (LDB 20 l.215). Atténuée → le cycle du palier Modéré (Facile).
     const h = fievreux();
     const dz = h.diseases![0];
-    dz.symptoms = [...dz.symptoms, { symptomId: 'toxine', severity: 'grave' as const }];
-    const toxine = () => dz.symptoms.find((x) => x.symptomId === 'toxine')!;
+    dz.symptoms = [...dz.symptoms, { symptom: 'toxine', severity: 'grave' as const }];
+    const toxine = () => dz.symptoms.find((x) => x.symptom === 'toxine')!;
     const graveDiff = symptomOnTick({ ...toxine(), severity: severiteEffective(h, 'pneumonie', toxine()) })!.difficulty;
     applyOps(h, [{ op: 'attenuateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'toxine' } }], { auteurId: null, idNeuf: idsDeTest, defaultUntilTime: MINUTES_PER_DAY, label: 'Mélange alchimique' });
     const attenueDiff = symptomOnTick({ ...toxine(), severity: severiteEffective(h, 'pneumonie', toxine()) })!.difficulty;
@@ -106,7 +106,7 @@ describe('l’atténuation dure une JOURNÉE, puis l’échelon revient (LDB 20 
     const catalogue = catalogueDeTest({ 'symptoms.json': [findSymptomById('convulsions')!] });
     const h = fievreux();
     projeterLesEtats(h, []);
-    h.diseases![0].symptoms = [{ symptomId: 'convulsions', severity: 'moderee' }];
+    h.diseases![0].symptoms = [{ symptom: 'convulsions', severity: 'moderee' }];
     banc.setState({ mode: 'exploration', party: [h], gameTime: 0, catalogue } as never);
     const penalites = (c: Combatant) => passiveTestModParts(c, 'endurance', {}, catalogue)
       .flatMap((m) => m.op.op === 'testMod' ? [m.op.amount] : []);

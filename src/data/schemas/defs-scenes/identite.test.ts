@@ -19,8 +19,8 @@ const identite = (): Identite => ({
   ancres: ['Kastor', 'Lieberung'],
   reperes: [{ id: 'complet', fragment: 'Kastor Lieberung' }, { id: 'nom', fragment: 'Lieberung' }],
   lignes: [
-    { espece: 'humain', sexe: 'M', valeurs: [{ repere: 'complet', valeur: 'Kastor Lieberung', source: P27 }, { repere: 'nom', valeur: 'Lieberung', source: P27 }] },
-    { espece: 'nain', sexe: 'F', valeurs: [{ repere: 'complet', valeur: 'Kallar Linkassniz', source: P27 }, { repere: 'nom', valeur: 'Linkassniz', adapteDe: L127 }] },
+    { race: 'humain', sex: 'M', valeurs: [{ repere: 'complet', valeur: 'Kastor Lieberung', source: P27 }, { repere: 'nom', valeur: 'Lieberung', source: P27 }] },
+    { race: 'nain', sex: 'F', valeurs: [{ repere: 'complet', valeur: 'Kallar Linkassniz', source: P27 }, { repere: 'nom', valeur: 'Linkassniz', adapteDe: L127 }] },
   ],
 });
 const narratif = (id: Identite): NarratifBlock => ({
@@ -94,8 +94,8 @@ describe('identité d’un état `heros` — la porte refuse chaque faute à sa 
 
   it('un couple espèce × sexe en double est refusé', () => {
     const id = identite();
-    (id.lignes as { espece: string }[])[1].espece = 'humain';
-    (id.lignes as { sexe: string }[])[1].sexe = 'M';
+    (id.lignes as { race: string }[])[1].race = 'humain';
+    (id.lignes as { sex: string }[])[1].sex = 'M';
     expect(fautes(id).some((f) => f.startsWith('lignes') && f.includes('humain M'))).toBe(true);
   });
 

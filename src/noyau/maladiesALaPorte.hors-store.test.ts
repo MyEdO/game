@@ -38,7 +38,7 @@ const CATALOGUE = catalogueDeTest({
   'maladies.json': [
     ...(base['maladies.json'] ?? []),
     maladie(MALADIE),
-    maladie(PHASEE, { suite: [{ symptoms: ['fievre'], duree: JOURS }], dailyTest: { test: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } }, symptomId: 'fievre' }, symptoms: [{ symptomId: 'fievre' }] }),
+    maladie(PHASEE, { suite: [{ symptoms: ['fievre'], duree: JOURS }], dailyTest: { test: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } }, symptom: 'fievre' }, symptoms: [{ symptom: 'fievre' }] }),
   ],
 });
 

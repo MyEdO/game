@@ -170,11 +170,11 @@ export const peurInfligeeSchema = structureDuDomaine(nommerChamps(z.strictObject
  *  CRB 039 l.207-215 ; CRB 097 l.15-17 */
 export const groupeDeSymptomesSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string(),
-  prix: moneySchema,
+  price: moneySchema,
   difficulty: difficultySchema,
 }), {
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
-  prix: { label: 'Prix d’un remède' },
+  price: { label: 'Prix d’un remède' },
   difficulty: { label: 'Difficulté du remède' },
 }), { raison: 'les groupes de symptômes des remèdes du commerce : seul le def des Règles les compose', ticket: 7292 });
 

@@ -16,12 +16,12 @@ import { structureDuDomaine } from './interne/domaine';
 /** Le Type de Souffle que donne le Domaine qui sert au lancer. CRB 070 l.445-453 */
 const typeDuSouffleDuDomaineSchema = structureDuDomaine(nommerChamps(z.strictObject({
   type: ref('breathType'),
-  degats: z.number().int().optional(),
+  damage: z.number().int().optional(),
   domaines: refs('domain'),
   dieux: refs('god').optional(),
 }), {
   type: { label: 'Type' },
-  degats: { label: 'Dégâts en plus', hint: 'Absents, le Souffle de ce Type n’inflige aucun Dégât' },
+  damage: { label: 'Dégâts en plus', hint: 'Absents, le Souffle de ce Type n’inflige aucun Dégât' },
   domaines: { label: 'Domaines qui le lancent' },
   dieux: { label: 'Domaines du Chaos qui le lancent' },
 }), { raison: 'la rangée Domaine vers Type du Sort Souffle, que seul le def des Sorts compose', ticket: 7377 });
@@ -29,14 +29,14 @@ const typeDuSouffleDuDomaineSchema = structureDuDomaine(nommerChamps(z.strictObj
 /** L'attaque de Souffle qu'un Sort déclenche. LDB 47 l.509 ; LDB 51 l.17 ; CRB 070 l.441-453 ; CRB 074 l.33 */
 export const souffleDuSortSchema = structureDuDomaine(nommerChamps(z.strictObject({
   indice: formuleSansTirageSchema,
-  portee: formuleSansTirageSchema.optional(),
+  range: formuleSansTirageSchema.optional(),
   rayon: formuleSansTirageSchema.optional(),
   sansOpposition: z.literal(true).optional(),
   fumee: formuleSansTirageSchema.optional(),
   types: z.array(typeDuSouffleDuDomaineSchema).optional(),
 }), {
   indice: { label: 'Dégâts', hint: 'Les Dégâts du Souffle, avant ceux que tout Projectile magique ajoute' },
-  portee: { label: 'Portée de la cible visée, en mètres', hint: 'Absente : la Portée du Sort' },
+  range: { label: 'Portée de la cible visée, en mètres', hint: 'Absente : la Portée du Sort' },
   rayon: { label: 'Rayon autour de la cible visée, en mètres', hint: 'Absent : celui du Trait Souffle' },
   sansOpposition: { label: 'Sans Test opposé', hint: 'Le Souffle touche sans jet du lanceur ni Esquive' },
   fumee: { label: 'Rounds de fumée', hint: 'Ce que dure la fumée d’un Souffle de Fumée ; absents : ceux du Trait Souffle' },

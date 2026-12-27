@@ -58,7 +58,7 @@ const CAT = catalogueAvec({
   ],
   'careers.json': [ORDINAIRE, AFFILIEE, MENDIANTE, COURTISANE].map((id) => ({ id, type: 'careers', label: id, desc: 'Carrière de test.', class: { id: id === COURTISANE ? 'courtisans' : 'citadins' }, source, ...(id === MENDIANTE ? { mendicite: true } : {}) })),
   'careerLevels.json': [ORDINAIRE, AFFILIEE, MENDIANTE, COURTISANE].flatMap((career) => [1, 2].map((level) => ({
-    id: `${career}-${level}`, type: 'careerLevels', label: `${career} ${level}`, career: { id: career }, level, status: { tier: 'or', standing: level }, source, characteristics: [], trappings: [],
+    id: `${career}-${level}`, type: 'careerLevels', label: `${career} ${level}`, carriere: { id: career }, level, statut: { tier: 'or', standing: level }, source, characteristics: [], trappings: [],
     skills: [{ id: 'charme' }], ...(level === 1 ? { gain: { id: 'charme' } } : {}), talents: career === AFFILIEE && level === 2 ? [{ id: AFFILIE }] : [],
   }))),
   'trappings.json': [objet(REMEDE, 'herbes-et-potions'), objet(OUTIL, null)],

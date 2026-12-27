@@ -77,8 +77,8 @@ export function voiesDeGain(h: Combatant, cat: Catalogue = catalogueDuProcessus(
 
 /** Les voies du Test de gain de `h` sous l'identité `niveau` : jouer la comédie, ou la Compétence de gain de la Carrière
  *  d'emprunt, à Difficulté Intermédiaire. CRB 021 l.576 */
-const voiesSousLIdentite = (h: Combatant, niveau: Pick<NiveauDeCarriere, 'career'>, cat: Catalogue): VoieDActivite[] =>
-  [{ skill: { id: 'divertissement', spec: 'interpretation' } }, ...voiesDeGain({ ...h, career: niveau.career.id }, cat)].map((test) => ({ test, difficulty: 'intermediaire' }));
+const voiesSousLIdentite = (h: Combatant, niveau: Pick<NiveauDeCarriere, 'carriere'>, cat: Catalogue): VoieDActivite[] =>
+  [{ skill: { id: 'divertissement', spec: 'interpretation' } }, ...voiesDeGain({ ...h, career: niveau.carriere.id }, cat)].map((test) => ({ test, difficulty: 'intermediaire' }));
 
 /** Les Talents auxquels `h` peut recourir pour l'Activité `def` aux cibles qu'il compose : ses Revenus par une autre Compétence
  *  (`voiesDeGainParTalent`), ou l'ouvrage à engager sans atelier (`concoctionsDe`). CRB 021 l.149, l.236, l.576 */
@@ -90,7 +90,7 @@ export function talentsAuRecours(s: EtatDInterlude, h: Combatant, def: ActivityD
 
 /** La Carrière dont `h` tire ses Revenus : celle de l'identité d'emprunt `identite`, sinon la sienne. CRB 021 l.576 */
 export const carriereDesRevenus = (h: Pick<Combatant, 'career'>, identite: string | undefined, cat: Catalogue): string | undefined =>
-  (identite === undefined ? h.career : garanti(entreeDe('careerLevels', identite, cat)?.career, identite, 'Carrière d’emprunt').id);
+  (identite === undefined ? h.career : garanti(entreeDe('careerLevels', identite, cat)?.carriere, identite, 'Carrière d’emprunt').id);
 
 /** Le contexte du Test de gain de la Carrière `careerId`. CRB 021 l.460 */
 const contexteDuGain = (careerId: string | undefined, cat: Catalogue): { contexte?: ContexteDeTest } =>
@@ -208,7 +208,7 @@ function voiesDuTest(
       if (def.tests?.length) return {};
       if (cibles.identite !== undefined) {
         const niveau = identitesDuTalent(h, cat, true).find((n) => n.id === cibles.identite);
-        return niveau && { voies: voiesParTalent(h, cibles.parTalent, 'intermediaire', cat) ?? voiesSousLIdentite(h, niveau, cat), ...contexteDuGain(niveau.career.id, cat) };
+        return niveau && { voies: voiesParTalent(h, cibles.parTalent, 'intermediaire', cat) ?? voiesSousLIdentite(h, niveau, cat), ...contexteDuGain(niveau.carriere.id, cat) };
       }
       if (cibles.sourceId === undefined) {
         const siennes = voiesDeGain(h, cat).map((test) => ({ test }));

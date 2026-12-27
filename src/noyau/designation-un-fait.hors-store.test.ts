@@ -25,9 +25,9 @@ const CATALOGUE = catalogueDeTest({
   'talents.json': [{ id: 'sens-aiguise', type: 'talents', label: 'Sens aiguisé', source, max: null, test: null, specs: [{ id: 'gout', label: 'Goût' }] }],
   'careers.json': [{ id: CARRIERE, type: 'careers', label: 'Carrière du banc', class: { id: idDeFixtureSousCatalogue('classe', 'classe-du-banc', undefined, vide) }, source }],
   'careerLevels.json': [{
-    id: `${CARRIERE}-1`, type: 'careerLevels', label: 'Niveau 1', career: { id: CARRIERE }, level: 1,
+    id: `${CARRIERE}-1`, type: 'careerLevels', label: 'Niveau 1', carriere: { id: CARRIERE }, level: 1,
     skills: [{ id: 'metier', choix: true }], talents: [{ id: 'sens-aiguise', choix: true }], trappings: [],
-    characteristics: ['dexterite'], status: { tier: 'bronze', standing: 1 }, source,
+    characteristics: ['dexterite'], statut: { tier: 'bronze', standing: 1 }, source,
   }],
   'spells.json': [{ id: SORT, type: 'spells', label: 'Sort du banc', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 5, range: null, target: null, duration: null, desc: 'Sort de test.', source }],
   'trappings.json': [MAINS_NUES_DE_TEST, {

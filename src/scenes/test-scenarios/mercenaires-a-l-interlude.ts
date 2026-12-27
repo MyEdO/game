@@ -11,12 +11,12 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 const aLInterlude = (flow: FlowDeScene): FlowDeScene => flowFromEffects([{ type: 'delayedEffect', auProchainInterlude: true, flow }]);
 /** L'offre de mener une Activité, au prix d'une journée. LDB 75 l.5 */
 const mener = (id: string, label: string, brass: number, confiee: Omit<ConfierUneActivite, 'type'>) => ({
-  id, label, prix: { montant: { brass }, payeur: 'heros' as const }, flow: aLInterlude(flowFromEffects([{ type: 'confierUneActivite', ...confiee }])),
+  id, label, price: { montant: { brass }, payeur: 'heros' as const }, flow: aLInterlude(flowFromEffects([{ type: 'confierUneActivite', ...confiee }])),
 });
 
 /** L'offre d'aider à une Activité. HOW 02 l.17 */
 const aider = (id: string, label: string, brass: number, carriere: string, aide: Extract<EffectOp['ops'][number], { op: 'modificateurDActivite' }>) => ({
-  id, label, prix: { montant: { brass }, payeur: 'heros' as const },
+  id, label, price: { montant: { brass }, payeur: 'heros' as const },
   flow: aLInterlude(flowFromEffects([{ type: 'seFaireAider', carriere: { id: carriere }, aide: flowFromEffects([{ type: 'ops', on: 'heros', ops: [aide] }]) }])),
 });
 

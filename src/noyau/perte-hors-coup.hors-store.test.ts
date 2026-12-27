@@ -40,7 +40,7 @@ const critiques = (c: Combatant): number => c.criticalWounds ?? 0;
 
 interface Famille { nom: string; porteur?: object; combat?: true; avant?: (b: Banc) => void; jouer: (b: Banc) => void }
 const VERS_DU_REIK = {
-  id: 'colique', phase: 'active', symptoms: [{ symptomId: 'vers-du-reik' }], activeDaysElapsed: 6, minutesLeft: 1e5, durationMinutes: 1e5,
+  id: 'colique', phase: 'active', symptoms: [{ symptom: 'vers-du-reik' }], activeDaysElapsed: 6, minutesLeft: 1e5, durationMinutes: 1e5,
 };
 const FAMILLES: Famille[] = [
   {

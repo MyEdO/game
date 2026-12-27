@@ -76,7 +76,7 @@ const signaler = (ctx: z.RefinementCtx, fautes: readonly FauteDApparence[]): voi
 
 /** OBJET DONNÉ (Effet et GameOp `giveTrapping`) : l'apparence d'un objet du catalogue ou `custom` se juge au catalogue ;
  *  celle d'un objet de la campagne, sous `OBJETS_DU_PROJET` (`controlerSousPortee`). */
-export function avecApparenceDObjetDonne<N extends z.ZodType<{ apparence?: { id: string } }>>(
+export function avecApparenceDObjetDonne<N extends z.ZodType<{ appearance?: { id: string } }>>(
   noeud: N,
   refObjet: (valeur: Record<string, unknown>) => unknown = (valeur) => valeur.objet,
 ): N {
@@ -86,13 +86,13 @@ export function avecApparenceDObjetDonne<N extends z.ZodType<{ apparence?: { id:
     const objet: TrappingResolver = (id) => entreeDe('trappings', id, cat());
     return (v, ctx) => {
       const id = estObjet(v) ? idDeLaReference(refObjet(v)) : undefined;
-      if (v.apparence && (id === undefined || objet(id))) signaler(ctx, fautesDApparence(id, v.apparence.id, objet, cat(), ['apparence', 'id']));
+      if (v.appearance && (id === undefined || objet(id))) signaler(ctx, fautesDApparence(id, v.appearance.id, objet, cat(), ['appearance', 'id']));
     };
   });
   return controlerSousPortee(jugee, OBJETS_DU_PROJET, (valeur, entree) => {
     const id = idDeLaReference(refObjet(valeur));
-    const apparence = idDeLaReference(valeur.apparence);
-    return id === undefined || apparence === undefined || entree(id) === undefined ? [] : fautesDApparence(id, apparence, resolveurDObjet(entree), cat(), ['apparence', 'id']);
+    const apparence = idDeLaReference(valeur.appearance);
+    return id === undefined || apparence === undefined || entree(id) === undefined ? [] : fautesDApparence(id, apparence, resolveurDObjet(entree), cat(), ['appearance', 'id']);
   });
 }
 

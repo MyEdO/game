@@ -82,7 +82,7 @@ const cat = catalogueDeTest({
     {
       ...aeronef(ZEPPELIN), manoeuvre: 0, ship: { crew: 1, lengthM: 10, capacity: 100, traits: [], savoirDuPilote: { skill: FORGE, dr: -2 } },
       propulsions: [
-        { propulsion: { id: CHAUFFERIE }, m: 5, crew: 1, carburant: { heures: 4, cargaison: { cargaison: { id: TOURBE }, enc: 3 } } },
+        { propulsion: { id: CHAUFFERIE }, m: 5, crew: 1, carburant: { heures: 4, cargo: { cargo: { id: TOURBE }, enc: 3 } } },
         { propulsion: { id: MEMBRANES }, m: 1, crew: 1 },
       ],
     },

@@ -23,7 +23,7 @@ const plaie: SymptomeDuBanc = {
 };
 const maladie: MaladieDuBanc = {
   type: 'maladies', id: 'mal-du-banc', label: 'Mal du banc', source, contractDifficulty: 'intermediaire',
-  incubation: { dice: { n: 1, sides: 10 }, unit: 'days' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [{ symptomId: symptome }],
+  incubation: { dice: { n: 1, sides: 10 }, unit: 'days' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [{ symptom: symptome }],
 };
 const catalogue = composer({
   ...base,

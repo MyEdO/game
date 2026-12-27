@@ -178,7 +178,7 @@ describe('Modificateurs de situation d’un Test de flux (LDB 09 l.97 : discours
     const h = heros(45);
     h.diseases = [{
       id: 'vers-du-reik', phase: 'active', minutesLeft: 4320, durationMinutes: 4320,
-      localisation: loc, symptoms: [{ symptomId: 'vers-du-reik' }],
+      localisation: loc, symptoms: [{ symptom: 'vers-du-reik' }],
     }];
     return h;
   }
@@ -454,7 +454,7 @@ describe('Vue d’acteur — `visiblePassive` ne balaie qu’à la LECTURE, et u
     const malade = heros(45);
     malade.diseases = [{
       id: 'vers-du-reik', phase: 'active', minutesLeft: 4320, durationMinutes: 4320,
-      localisation: 'tete', symptoms: [{ symptomId: 'vers-du-reik' }],
+      localisation: 'tete', symptoms: [{ symptom: 'vers-du-reik' }],
     }];
     expect(buildActorView(malade)!.visiblePassive).toBe(true);
     expect({ ...buildActorView(malade)! }.visiblePassive, '`enumerable` : la copie à plat garde le champ').toBe(true);

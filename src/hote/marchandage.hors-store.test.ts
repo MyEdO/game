@@ -165,8 +165,8 @@ it('billet : les prix par voyageur des deux classes et leurs paliers, sans total
         { id: b, label: 'B', pos: { x: 9, y: 0 }, scene: { id: 'b' } },
       ],
       routes: [{ id: 'r', a: { id: a }, b: { id: b }, km: 100, modes: ['diligence'], billets: { diligence: {
-        prix: { exterieur: 48, interieur: 96 }, depuis: { id: a }, maison: 'test',
-        marchandage: { presetId: 'vendeur', paliers: [{ seuil: 0, prix: { exterieur: 36, interieur: 72 } }] },
+        price: { exterieur: 48, interieur: 96 }, depuis: { id: a }, maison: 'test',
+        marchandage: { presetId: 'vendeur', paliers: [{ seuil: 0, price: { exterieur: 36, interieur: 72 } }] },
       } } }],
     },
   });

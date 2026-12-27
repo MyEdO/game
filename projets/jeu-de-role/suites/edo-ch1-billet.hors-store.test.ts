@@ -259,7 +259,7 @@ describe('(f) validation du billet au chargement', () => {
   it('une route que la suite d’un billet couvre déjà, dans le même sens, ne porte pas son propre billet', () => {
     const d = doc();
     const t2 = d.worldMap!.routes.find((r) => r.id === T2)!;
-    t2.billets = { diligence: { prix: { exterieur: 10 }, maison: 'second billet' } };
+    t2.billets = { diligence: { price: { exterieur: 10 }, maison: 'second billet' } };
     expect(refus(d)).toMatch(/par deux billets/);
     delete t2.from;
     t2.billets.diligence!.depuis = { id: lieuDeTest('auberge-des-sept-rayons') };
@@ -284,7 +284,7 @@ describe('(f) validation du billet au chargement', () => {
   });
   it('une classe que le véhicule n’a pas est refusée', () => {
     const d = doc();
-    billet(d).prix = { ...billet(d).prix, cabine: 10 };
+    billet(d).price = { ...billet(d).price, cabine: 10 };
     expect(refus(d)).toMatch(/classe « cabine » inconnue/);
   });
 });

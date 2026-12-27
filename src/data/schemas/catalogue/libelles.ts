@@ -115,7 +115,7 @@ export function libelleDAuteur(entree: { readonly label: string; readonly source
 export function entryKey(e: Record<string, unknown>, cat: Catalogue): PlayerText {
   const remplaces = Array.isArray(e.alternatifA) ? e.alternatifA.map((id: string) => entreeDe('careerLevels', id, cat)) : [];
   const places = [e, ...remplaces].flatMap((n) => {
-    const carriere = estObjet(n?.career) ? n.career.id : undefined;
+    const carriere = estObjet(n?.carriere) ? n.carriere.id : undefined;
     return typeof carriere === 'string' && typeof n?.level === 'number' ? [`${entreeDe('careers', carriere, cat)?.label ?? carriere} · N${n.level}`] : [];
   });
   if (places.length) return dataLabel([ouListe(places), e.label].join(' ').trim());

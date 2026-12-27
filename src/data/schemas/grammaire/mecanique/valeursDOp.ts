@@ -284,7 +284,7 @@ export const sautAuMouvementSchema = structureDuDomaine(nommerChamps(z.strictObj
 /** Le retrait de l'État par un Test de soin, de soi ou d'autrui. LDB 09 l.261 ; LDB 16 l.76, l.107 ; LDB 62 l.250 ; LDB 74 l.41 ;
  *  AA 07 l.9 ; CRB 042 l.57, l.105 ; TOS 19 l.60 */
 export const retireParSoinsSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  libelle: z.string(),
+  label: z.string(),
   difficulty: difficultySchema,
   perSL: perSLSchema.optional(),
   intBonus: z.literal(true).optional(),
@@ -292,7 +292,7 @@ export const retireParSoinsSchema = structureDuDomaine(nommerChamps(z.strictObje
   soinAuxAnimaux: z.literal(true).optional(),
   blessures: z.number().int().positive().optional(),
 }), {
-  libelle: { label: 'nom de l’acte', texte: { regime: 'designation' } },
+  label: { label: 'nom de l’acte', texte: { regime: 'designation' } },
   difficulty: { label: 'difficulté', hint: 'Celle que la source de l’État lui a posée prime' },
   perSL: { label: 'pions en plus, par DR', hint: 'Absent : un pion de plus par DR' },
   intBonus: { label: 'Bonus d’Intelligence + DR', hint: 'Le Test retire le Bonus d’Intelligence du soigneur + DR pions, sans le premier' },
@@ -809,12 +809,12 @@ export const montantSansTirageSchema = nommerChamps(z.strictObject({ brass: form
  *  de toute la compagnie (`resoudreLePrix`). MyEdO/game#5468 */
 export const payeurSchema = enumNomme({ groupe: 'Groupe', heros: 'Héros', compagnie: 'Compagnie' });
 
-/** Des objets d'un prix : `count` unités du trapping `objet`, ou `enc` points d'Encombrement de la marchandise `fret`
+/** Des objets d'un prix : `count` unités du trapping `objet`, ou `enc` points d'Encombrement de la marchandise `cargo`
  *  pris au fret du lieu où se tient le groupe (`EtatDeJeu.fretDesLieux`). `docs/plans/2026-12-01-lieu-unique.md` § 7.4 ;
  *  Lustria 86 l.40 */
 export const objetsDuPrixSchema = listeSansCle(z.array(z.union([
   nommerChamps(z.strictObject({ objet: objetDonneSchema, count: z.number().int().min(1) }), { objet: { label: 'objet' }, count: { label: 'nombre' } }),
-  nommerChamps(z.strictObject({ fret: ref('cargo'), enc: z.number().int().min(1) }), { fret: { label: 'fret' }, enc: { label: 'Encombrement' } }),
+  nommerChamps(z.strictObject({ cargo: ref('cargo'), enc: z.number().int().min(1) }), { cargo: { label: 'fret' }, enc: { label: 'Encombrement' } }),
 ])).min(1));
 
 const metaDesChampsDuPrix = { montant: { label: 'montant' }, objets: { label: 'objets' }, payeur: { label: 'payeur' } } as const;
@@ -826,8 +826,8 @@ export type PrixSansTirage = z.output<typeof prixSchema>;
 export const executantSchema = nommerNoeud(nommerChamps(z.strictObject({ profil: ref('creature'), carriere: ref('career'), niveau: z.number().int().min(1).max(4) }), { profil: { label: 'profil' }, carriere: { label: 'carrière' }, niveau: { label: 'niveau' } }), { label: 'personne' });
 /** L'expert qu'un héros connaît (`Combatant.expertConnu`) : la personne (`executantSchema`), son nom, son sexe, et l'id du
  *  héros qu'elle est une fois engagée (`engage`) ; `trompeur`, le beau parleur. LDB 23 l.118, l.126 ; CRB 048 l.88 ; MyEdO/game#7489 */
-export const expertConnuSchema = nommerChamps(z.strictObject({ ...executantSchema.shape, nom: z.string().min(1), sexe: sexeSchema, engage: z.string().min(1).optional(), trompeur: z.literal(true).optional() }), {
-  ...metaDesChamps(executantSchema, { exigees: true }), nom: { label: 'nom', texte: { regime: 'designation' } }, sexe: { label: 'sexe' }, engage: { label: 'héros engagé', texte: { regime: 'technique' } }, trompeur: { label: 'beau parleur' },
+export const expertConnuSchema = nommerChamps(z.strictObject({ ...executantSchema.shape, nom: z.string().min(1), sex: sexeSchema, engage: z.string().min(1).optional(), trompeur: z.literal(true).optional() }), {
+  ...metaDesChamps(executantSchema, { exigees: true }), nom: { label: 'nom', texte: { regime: 'designation' } }, sex: { label: 'sexe' }, engage: { label: 'héros engagé', texte: { regime: 'technique' } }, trompeur: { label: 'beau parleur' },
 });
 export type ExpertConnu = z.output<typeof expertConnuSchema>;
 /** Le montant d'un prix lu sur l'Entreprise du héros qui le paie, ou sur l'établissement de la sorte `sorte` qu'il tient

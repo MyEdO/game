@@ -198,7 +198,7 @@ describe('humanizeOp — grantTrait à Portée (LDB 85 l.209 ; LDB 79 l.145)', (
   it('une Cible tirée dit sa table (EDOC 12 l.217)', () => {
     expect(humanizeOp({ op: 'grantTrait', trait: { id: 'haine' }, cible: { pick: 1, table: { id: 'obsessions' } } }, CAT))
       .toBe('gagne le Trait Haine (Cible tirée sur le Tableau des Obsessions)');
-    expect(humanizeOp({ op: 'poserDesQualites', qualites: [{ id: 'solide' }], cible: { pick: 2, table: { id: 'creature-aleatoire' } } }, CAT))
+    expect(humanizeOp({ op: 'poserDesQualites', qualities: [{ id: 'solide' }], cible: { pick: 2, table: { id: 'creature-aleatoire' } } }, CAT))
       .toContain('(Cible tirée sur le Tableau de créature aléatoire, 2 fois)');
   });
 });
@@ -349,9 +349,9 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
       .toBe('projette une aura à 8 mètres à la ronde sur les autres (Groupes : mort-vivant) : gagne +10 aux Tests');
     expect(dit({ op: 'aura', rayonRunique: 2, affects: 'allies', groupes: ['nain'], porteurCompris: true, passive: [{ op: 'testMod', amount: 10 }] }))
       .toBe('projette une aura de rayon égal à 2 fois celui de sa rune sur les alliés (Groupes : Nain) et lui-même : gagne +10 aux Tests');
-    expect(dit({ op: 'aura', rangeChar: 'force-mentale', siEngage: true, passive: [{ op: 'confereDesQualites', qualites: [{ id: 'perforante' }], genre: 'melee' }] }))
+    expect(dit({ op: 'aura', rangeChar: 'force-mentale', siEngage: true, passive: [{ op: 'confereDesQualites', qualities: [{ id: 'perforante' }], genre: 'melee' }] }))
       .toBe('projette, quand il est Engagé, une aura de rayon égal à son Bonus de Force Mentale en mètres sur les autres : donne Perforante à l’arme de corps à corps');
-    expect(dit({ op: 'confereDesQualites', qualites: [{ id: 'percutante' }], envers: { id: 'peau-verte' } })).toBe('donne Percutante à l’arme contre une cible du Groupe Peau-Verte');
+    expect(dit({ op: 'confereDesQualites', qualities: [{ id: 'percutante' }], envers: { id: 'peau-verte' } })).toBe('donne Percutante à l’arme contre une cible du Groupe Peau-Verte');
     expect(dit({ op: 'multiplieLesBlessures', facteur: 2, plus: 4 })).toBe('inflige 2 fois les Blessures, plus 4');
     expect(dit({ op: 'avantageCompte', amount: 2, envers: { id: 'demon' } })).toBe('compte 2 Avantage de plus face à une créature Instable, contre une cible du Groupe Démon');
     expect(dit({ op: 'avantageCompte', amount: 2, attaque: 'melee' })).toBe('compte 2 Avantage de plus à ses Tests de Corps à corps');

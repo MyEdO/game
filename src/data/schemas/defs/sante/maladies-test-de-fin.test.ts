@@ -28,20 +28,20 @@ const catalogue = catalogueDeTest({
 const unJour = { dice: { n: 0, sides: 0, plus: 1 }, unit: 'days' } as const;
 const maladie = (details: Partial<MaladieDuBanc>): MaladieDuBanc => ({
   type: 'maladies', id: 'roulis-du-banc', label: 'Roulis du banc', desc: 'Texte du banc.', source, contractDifficulty: 'intermediaire', incubation: unJour, duration: unJour,
-  symptoms: [{ symptomId: nausee }], ...details,
+  symptoms: [{ symptom: nausee }], ...details,
 });
 const messages = (r: ReturnType<typeof parserSousCatalogue>): string => (r.success ? '' : r.error.issues.map((i) => i.message).join(' '));
 
 describe('un seul déclarant du Test de fin de Durée', () => {
   it.each([
     ['la maladie seule', maladie({ endTestDifficulty: 'intermediaire' })],
-    ['le symptôme Persistant seul', maladie({ symptoms: [{ symptomId: persistant, difficulty: 'intermediaire' }] })],
+    ['le symptôme Persistant seul', maladie({ symptoms: [{ symptom: persistant, difficulty: 'intermediaire' }] })],
   ])('%s : admis', (_cas, entree) => {
     expect(messages(parserSousCatalogue(schema, [entree], catalogue))).toBe('');
   });
 
   it.each([
-    ['dans ses symptômes', maladie({ endTestDifficulty: 'intermediaire', symptoms: [{ symptomId: persistant, difficulty: 'intermediaire' }] })],
+    ['dans ses symptômes', maladie({ endTestDifficulty: 'intermediaire', symptoms: [{ symptom: persistant, difficulty: 'intermediaire' }] })],
     ['dans une phase suivante', maladie({ endTestDifficulty: 'intermediaire', suite: [{ duree: unJour, symptoms: [persistant] }] })],
   ])('la maladie et un symptôme Persistant %s : refusé, le symptôme nommé', (_cas, entree) => {
     expect(messages(parserSousCatalogue(schema, [entree], catalogue))).toContain(`le symptôme « ${persistant} » déclare déjà le Test de fin de Durée.`);
@@ -59,8 +59,8 @@ describe('l’épreuve tirée déclare seule les Tests de la maladie (Lustria 79
   it.each([
     ['avec une Difficulté de contraction', tiree({ contractDifficulty: 'facile' }), 'ou de l’Épreuve tirée seule'],
     ['avec un Test de fin déclaré', tiree({ endTestDifficulty: 'facile' }), 'ou de l’Épreuve tirée seule'],
-    ['avec un symptôme Persistant', tiree({ symptoms: [{ symptomId: persistant, difficulty: 'facile' }] }), 'déclare déjà le Test de fin de Durée'],
-    ['avec un symptôme contagieux', tiree({ symptoms: [{ symptomId: toux }] }), 'est contagieux'],
+    ['avec un symptôme Persistant', tiree({ symptoms: [{ symptom: persistant, difficulty: 'facile' }] }), 'déclare déjà le Test de fin de Durée'],
+    ['avec un symptôme contagieux', tiree({ symptoms: [{ symptom: toux }] }), 'est contagieux'],
     ['absente, sans Difficulté de contraction', tiree({ epreuveTiree: undefined }), 'ou de l’Épreuve tirée seule'],
   ])('%s : refusée', (_cas, entree, message) => {
     expect(messages(parserSousCatalogue(schema, [entree], catalogue))).toContain(message);
@@ -70,7 +70,7 @@ describe('l’épreuve tirée déclare seule les Tests de la maladie (Lustria 79
 describe('la contagion par contact est la seule cadence de la maladie (MSR 08 l.72 ; LDB 20 l.206)', () => {
   const contact = { contagionParContact: true } as const;
   const epreuveTiree: MaladieDuBanc['epreuveTiree'] = { die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, test: { skill: { id: resistance }, difficulty: 'difficile' } }] };
-  const symptoms = [{ symptomId: toux }];
+  const symptoms = [{ symptom: toux }];
   const absents = tableTotale([
     'epreuveTiree', 'aggravationInfection', 'testDeContraction', 'apresGuerison', 'infectionPassive', 'contaminatesWaterBarrel', 'dailyTest', 'mutation',
     'dureeAuFrais', 'reExposition', 'neToucheQue', 'epargne', 'suite', 'endTestDifficulty', 'traitement',

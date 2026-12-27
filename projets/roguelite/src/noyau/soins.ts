@@ -53,7 +53,7 @@ export const nomDeMaladie = (id: string): string => diseaseLabel(id);
 export const maladies = (c: Combatant): { id: string; label: string; phase: NonNullable<Combatant['diseases']>[number]['phase']; reste?: string; symptomes: string[] }[] =>
   (c.diseases ?? []).map((d) => ({
     id: d.id, label: diseaseLabel(d.id), phase: d.phase, ...(d.phase === 'sequelle' || d.tempsDus ? {} : { reste: d.phase === 'active' && sansEcheance(d) ? formatDiseaseTime('jusquAuTraitement') : clockLabel(d.minutesLeft) }),
-    symptomes: d.symptoms.map((s) => symptomLabel(s.symptomId)),
+    symptomes: d.symptoms.map((s) => symptomLabel(s.symptom)),
   }));
 
 /** La Corruption portée face à son seuil (`corruptionThreshold`, LDB 19 l.80), et les mutations subies par libellé. */

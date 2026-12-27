@@ -140,7 +140,7 @@
       {
         "id": "offrande-a-la-nature",
         "label": "Faire une offrande à Rhya et aux dieux de la nature",
-        "prix": {
+        "price": {
           "montant": {
             "brass": 12
           },
@@ -1325,13 +1325,13 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
           "objets": [
             {
-              "fret": {
+              "cargo": {
                 "id": "bois-mer"
               },
               "enc": 100
@@ -1363,13 +1363,13 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
           "objets": [
             {
-              "fret": {
+              "cargo": {
                 "id": "bois-mer"
               },
               "enc": 80
@@ -1400,13 +1400,13 @@
     "maison": "Imports et exports (Lustria 86 l.36-40) : par lots de 10 Bois (10 CO l’import, 10 s l’export), toutes les quantités de Bois du livre étant des multiples de 10 ; à l’interlude seulement, l’encadré relevant de « Between Expeditions » ; les « boats » de l’export sont les coques du groupe à flot au lieu (son navire à quai et ses navires laissés au lieu), les bateaux des colons n’étant pas modélisés. Timber : la marchandise Bois (`bois-mer`).",
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
           "objets": [
             {
-              "fret": {
+              "cargo": {
                 "id": "bois-mer"
               },
               "enc": 150
@@ -1450,7 +1450,7 @@
             ]
           }
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 2400
           },
@@ -1480,7 +1480,7 @@
             ]
           }
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 2400
           },
@@ -1513,13 +1513,13 @@
             ]
           }
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 0
           },
           "objets": [
             {
-              "fret": {
+              "cargo": {
                 "id": "bois-mer"
               },
               "enc": 10
@@ -1613,13 +1613,13 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
           "objets": [
             {
-              "fret": {
+              "cargo": {
                 "id": "bois-mer"
               },
               "enc": 150
@@ -1671,13 +1671,13 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
           "objets": [
             {
-              "fret": {
+              "cargo": {
                 "id": "bois-mer"
               },
               "enc": 150
@@ -1733,13 +1733,13 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
           "objets": [
             {
-              "fret": {
+              "cargo": {
                 "id": "bois-mer"
               },
               "enc": 200
@@ -1813,7 +1813,7 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 2400
           },
@@ -2003,7 +2003,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 24000
           },
@@ -2037,7 +2037,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 24000
           },
@@ -2073,7 +2073,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 72000
           },
@@ -2171,7 +2171,7 @@
             {
               "id": "oui",
               "label": "Oui",
-              "prix": {
+              "price": {
                 "montant": {
                   "deLEntreprise": {
                     "base": "interet",
@@ -2272,7 +2272,7 @@
               "type": "vehicle",
               "id": "chariot-moyen"
             },
-            "qualite": {
+            "quality": {
               "id": "peu-fiable"
             }
           }
@@ -2287,7 +2287,7 @@
               "type": "vehicle",
               "id": "barge-fluviale"
             },
-            "qualite": {
+            "quality": {
               "id": "peu-fiable"
             }
           }
@@ -2583,7 +2583,7 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 3600
           },
@@ -2658,7 +2658,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 1200
           },
@@ -2694,7 +2694,7 @@
         }
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 24000
           },
@@ -2742,7 +2742,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 48000
           },
@@ -3022,7 +3022,7 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 1200
           },
@@ -3118,7 +3118,7 @@
         }
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 2400
           },
@@ -3168,7 +3168,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 24000
           },
@@ -3233,7 +3233,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 96000
           },
@@ -3728,7 +3728,7 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 1200
           },
@@ -4010,7 +4010,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 2400
           },
@@ -4046,7 +4046,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 24000
           },
@@ -4107,7 +4107,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 96000
           },
@@ -4339,7 +4339,7 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 12000
           },
@@ -4455,7 +4455,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 24000
           },
@@ -4505,7 +4505,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 72000
           },
@@ -4566,7 +4566,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 96000
           },
@@ -4917,7 +4917,7 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 1200
           },
@@ -5005,7 +5005,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 12000
           },
@@ -5053,7 +5053,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 24000
           },
@@ -5085,7 +5085,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 48000
           },
@@ -5441,7 +5441,7 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 1200
           },
@@ -5531,7 +5531,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 12000
           },
@@ -5569,7 +5569,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 24000
           },
@@ -5608,7 +5608,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 48000
           },
@@ -5781,7 +5781,7 @@
         "label": "Logement au-dessus de la boutique",
         "apporte": {
           "rest": {
-            "quality": "normale"
+            "qualiteDuRepos": "normale"
           }
         }
       },
@@ -6033,7 +6033,7 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 1200
           },
@@ -6125,7 +6125,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 12000
           },
@@ -6192,7 +6192,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 72000
           },
@@ -6253,7 +6253,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 120000
           },
@@ -6335,7 +6335,7 @@
             {
               "id": "oui",
               "label": "Oui",
-              "prix": {
+              "price": {
                 "montant": {
                   "deLEntreprise": {
                     "base": "interet",
@@ -6623,7 +6623,7 @@
     "maison": "Personnel (ADE3 18 l.21) : l’Assistance se donne dans la ville de l’établissement, à chacun de ses investisseurs, aux Tests de son art. L’art de la Troupe (ADE3 18 l.19) se choisit une fois par héros. La scène spectaculaire donne +20, les coulisses +10 et leurs costumes raffinés, aux Tests de Divertissement, de Représentation et de Musicien faits dans la salle ; les trois bêtes dressées sont un chien, un singe et un ours. Le chariot qui se déplie en scène (l.23) est de l’histoire. Valeurs maison révisables.",
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 1200
           },
@@ -6717,7 +6717,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 12000
           },
@@ -6766,7 +6766,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 48000
           },
@@ -6820,7 +6820,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 72000
           },
@@ -6973,7 +6973,7 @@
               "type": "trapping",
               "id": "costume"
             },
-            "qualite": {
+            "quality": {
               "id": "laid"
             }
           },
@@ -6982,7 +6982,7 @@
               "type": "trapping",
               "id": "instrument"
             },
-            "qualite": {
+            "quality": {
               "id": "peu-fiable"
             }
           }
@@ -7071,7 +7071,7 @@
               "id": "costume"
             },
             "count": 3,
-            "qualite": {
+            "quality": {
               "id": "raffine"
             }
           },
@@ -7081,7 +7081,7 @@
               "id": "instrument"
             },
             "count": 2,
-            "qualite": {
+            "quality": {
               "id": "raffine"
             }
           }
@@ -7264,7 +7264,7 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 2400
           },
@@ -7409,7 +7409,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 12000
           },
@@ -7479,7 +7479,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 24000
           },
@@ -7538,7 +7538,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 24000
           },
@@ -7971,7 +7971,7 @@
     "maison": "Le livre ne compte pas les hommes d’un gang, il tire ceux qui répondent (DSLF 059 l.33). Chaque niveau en a autant que ce dé peut en donner, 2, 10, 20 ou 40, et de quoi envoyer en ville une équipe de deux hommes par niveau en gardant autant d’hommes au repaire. Un homme qui manque ne répond pas à l’appel ; la clôture d’un interlude où le chef a organisé le crime le remplace pour l’interlude suivant, et le nouveau ne répond qu’après le prochain appel (DSLF 060 l.49).",
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 120
           },
@@ -7996,7 +7996,7 @@
         }
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 240
           },
@@ -8023,7 +8023,7 @@
         }
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 2400
           },
@@ -8051,7 +8051,7 @@
         }
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 24000
           },
@@ -8306,7 +8306,7 @@
     "maison": "Une bande ne coûte rien à former ni à étendre : le livre n’en chiffre pas le prix. Son niveau 1 est la bande, son niveau 2 le fief de deux bandes. Un membre reçoit ou verse ce que vaut un gang, une pièce de son Échelon par niveau et par mois. Un interlude sans chef lui coûte un niveau, et la dissout au premier (« if a band is left without leadership they may find a new chief », DSLF 099 l.45 ; MyEdO/game#7467). La bande loge et nourrit les siens (MyEdO/game#7616). Une bande compte quatre hommes, pour en envoyer deux sur les routes et en garder deux, le moins qui fasse une bande ; un fief en compte huit (DSLF 099 l.43 ; DSLF 100 l.5 ; MyEdO/game#7728).",
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
@@ -8325,7 +8325,7 @@
         }
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
@@ -8404,7 +8404,7 @@
     "maison": "Un membre doit ce que vaut un gang, une pièce de son Échelon par niveau et par mois : le livre ne chiffre pas l’appartenance. La guilde se réserve la prise d’un avis placardé, là où le livre réserve la prime ; un mandat non placardé reste ouvert à l’indépendant, que le livre laisse enchérir (DSLF 104 l.39 ; MyEdO/game#7467).",
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
@@ -8446,7 +8446,7 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
@@ -8460,7 +8460,7 @@
         }
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
@@ -8474,7 +8474,7 @@
         }
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
@@ -8488,7 +8488,7 @@
         }
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
@@ -8666,7 +8666,7 @@
         "temps": {
           "minutes": 60
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 360
           },
@@ -8696,7 +8696,7 @@
         "temps": {
           "minutes": 60
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 1800
           },
@@ -8897,7 +8897,7 @@
         "temps": {
           "minutes": 60
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 4800
           },
@@ -8943,7 +8943,7 @@
         "temps": {
           "minutes": 60
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 240
           },
@@ -8989,7 +8989,7 @@
         "temps": {
           "minutes": 60
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 4800
           },
@@ -9035,7 +9035,7 @@
         "temps": {
           "minutes": 60
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 9600
           },
@@ -9081,7 +9081,7 @@
         "temps": {
           "minutes": 60
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 9600
           },
@@ -9162,7 +9162,7 @@
         "temps": {
           "minutes": 60
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 4800
           },
@@ -9208,7 +9208,7 @@
         "temps": {
           "minutes": 60
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 4800
           },
@@ -10851,7 +10851,7 @@
     "icon": "objet/marteau",
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },

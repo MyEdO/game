@@ -70,7 +70,7 @@ export const incisionSchema = structureDuDomaine(nommerChamps(porteurDeTestFixe(
 
 /** LDB 20 */
 export const diseaseSymptomSchema = nommerChamps(z.strictObject({
-  symptomId: idDe('symptome'),
+  symptom: idDe('symptome'),
   severity: symptomSeveritySchema.optional(),
   difficulty: difficultySchema.optional(),
   spec: z.string().optional(),
@@ -79,7 +79,7 @@ export const diseaseSymptomSchema = nommerChamps(z.strictObject({
   /** LSS 61 l.109 */
   epargne: hasConditionSchema.optional(),
 }), {
-  symptomId: { label: 'symptôme' },
+  symptom: { label: 'symptôme' },
   severity: { label: 'gravité' },
   difficulty: { label: 'difficulté' },
   spec: { label: 'spécialisation' },
@@ -120,9 +120,9 @@ export const prolongationSchema = structureDuDomaine(nommerChamps(z.strictObject
 export const lassitudeDuVivreSchema = nommerChamps(z.strictObject({
   apresJours: z.number().int().min(1),
   chance: z.number().int().min(1).max(100),
-  maladie: ref('maladie'),
+  disease: ref('maladie'),
 }), {
   apresJours: { label: 'Jours de suite sans risque' },
   chance: { label: 'Chance (%)', hint: 'Tirée le jour suivant' },
-  maladie: { label: 'Maladie' },
+  disease: { label: 'Maladie' },
 });

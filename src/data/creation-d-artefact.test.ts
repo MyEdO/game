@@ -16,7 +16,7 @@ import {
 } from './index';
 
 type Rangee = (typeof effectTables)[number]['entries'][number];
-const poseesPar = (ops: readonly GameOp[]): string[] => ops.flatMap((o) => (o.op === 'poserDesQualites' ? (o.qualites ?? []).map((q) => q.id)
+const poseesPar = (ops: readonly GameOp[]): string[] => ops.flatMap((o) => (o.op === 'poserDesQualites' ? (o.qualities ?? []).map((q) => q.id)
   : o.op === 'rollTable' && o.entries ? [...new Set(o.entries.flatMap((r) => poseesPar(r.ops)))] : []));
 const posees = (r: Rangee) => poseesPar(r.ops);
 const table = effectTables.find((t) => t.id === 'particularites-et-maledictions')!;

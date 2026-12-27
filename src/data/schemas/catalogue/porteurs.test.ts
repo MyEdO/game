@@ -17,10 +17,10 @@ describe('niveaux d’une carrière', () => {
   });
 
   it('un alternatif de deux carrières se lit dans chacune, à la carrière, au rang et aux Caractéristiques du niveau remplacé', () => {
-    const vue = (c: string) => alternatifsDe(c, cat).map(({ id, career, level, characteristics }) => ({ id, career: career.id, level, characteristics }));
+    const vue = (c: string) => alternatifsDe(c, cat).map(({ id, carriere: career, level, characteristics }) => ({ id, carriere: career.id, level, characteristics }));
     const { characteristics } = levelsForCareer(etude, cat)[1];
-    expect(vue(etude)).toEqual([{ id: variante, career: etude, level: 2, characteristics }]);
-    expect(vue(autre)).toEqual([{ id: variante, career: autre, level: 2, characteristics }]);
+    expect(vue(etude)).toEqual([{ id: variante, carriere: etude, level: 2, characteristics }]);
+    expect(vue(autre)).toEqual([{ id: variante, carriere: autre, level: 2, characteristics }]);
     expect(vue(suite)).toEqual([]);
   });
 

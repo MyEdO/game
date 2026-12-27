@@ -47,7 +47,7 @@ const livre = (regles: LivreDeTest['regles'] = {}): LivreDeTest => {
     'symptoms.json': [...(base['symptoms.json'] ?? []), { type: 'symptoms', id: SYMPTOME, label: 'Symptôme de test', source: LDB }],
     'maladies.json': [...(base['maladies.json'] ?? []), maladieDeTest(MALADIE), maladieDeTest(QUOTIDIENNE, {
       dailyTest: {
-        symptomId: SYMPTOME,
+        symptom: SYMPTOME,
         test: {
           kind: 'test', test: { skill: { id: RESISTANCE }, difficulty: 'intermediaire' },
           reussite: { kind: 'sequence', etapes: [] },
@@ -126,7 +126,7 @@ describe('maladie d’une bête possédée, jour après jour (LDB 20 l.10-14)', 
     const appeles = steps.filter((s) => s.kind === 'maladie-test-quotidien').flatMap((s) => s.participants?.map((r) => r.id) ?? [s.actorId]);
     expect(appeles).toEqual(['mule']);
     lesDesA(5, ECHEC, () => runCascadeImmediate(b.getState, b.setState, steps));
-    expect(maladies(b, 'mule')[0].symptoms).toMatchObject([{ symptomId: SYMPTOME }]);
+    expect(maladies(b, 'mule')[0].symptoms).toMatchObject([{ symptom: SYMPTOME }]);
   });
 });
 

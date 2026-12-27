@@ -82,7 +82,7 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
       objet.equipped = true;
       objet.qualities.push({ id: 'solide', value: 2 });
       const c = porteur([objet], [{ id: 'arme', arg: 'fleuret', value: 9, profilDArme: {
-        allonge: 'Courte', removeQualities: ['empaleuse'], qualites: [{ id: 'defensive' }],
+        reach: 'Courte', removeQualities: ['empaleuse'], qualities: [{ id: 'defensive' }],
       } }]);
 
       ajusterTraitsDuProfil(c, [objet], [], { armureDecriteParLeTrait: false, traitsImprimes: c.traits ?? [] }, catalogueDuProcessus());
@@ -102,7 +102,7 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
 
   it('la Recharge suit l’Indice posé sur l’attaque, sans changer l’entrée du catalogue', () => {
     const arme = weaponFromTrait(t({ id: 'a-distance', arg: 'arbalete', value: 9, profilDArme: {
-      qualites: [{ id: 'recharge', value: 2 }],
+      qualities: [{ id: 'recharge', value: 2 }],
     } }), undefined, undefined, catalogueDuProcessus())!;
     expect(arme.qualities.filter((q) => q.id === 'recharge')).toEqual([{ id: 'recharge', value: 2 }]);
     expect(arme.reload).toBe(2);
@@ -112,7 +112,7 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
   it('une arme de prothèse reçoit le profil du Trait qui désigne la possession', () => {
     const crochet = { ...itemFromTrappingById('crochet', idsDeTest, undefined, undefined, catalogueDuProcessus())!, equipped: true };
     const c = porteur([crochet], [{ id: 'arme', arg: 'crochet', value: 8, profilDArme: {
-      qualites: [{ id: 'defensive' }],
+      qualities: [{ id: 'defensive' }],
     } }]);
     ajusterTraitsDuProfil(c, [crochet], [], { armureDecriteParLeTrait: false, traitsImprimes: c.traits ?? [] }, catalogueDuProcessus());
     recomputeLoadout(c, catalogueDuProcessus());

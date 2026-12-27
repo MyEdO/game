@@ -60,7 +60,7 @@ function depotJouet(label: string, flow: unknown = fluxDeTest(), brass?: number)
   fs.mkdirSync(path.join(racine, 'src/scenes/jouet'), { recursive: true });
   fs.writeFileSync(path.join(racine, 'src/data/skills.json'), JSON.stringify([{ id: 'crochetage', label: 'Crochetage' }]));
   const doc = {
-    dialogues: [{ id: 'd', start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choices: [{ id: 'choix', label, flow, ...(brass ? { prix: { montant: { brass }, payeur: 'groupe' } } : {}) }] }] }],
+    dialogues: [{ id: 'd', start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choices: [{ id: 'choix', label, flow, ...(brass ? { price: { montant: { brass }, payeur: 'groupe' } } : {}) }] }] }],
   };
   fs.writeFileSync(path.join(racine, JOUET), JSON.stringify(doc, null, 1));
   return racine;
@@ -167,7 +167,7 @@ describe('#1869 — le MÊME masque à la validation de scène rendue à l’éd
   it('un libellé qui répète le COÛT de sa réponse sort en AVERTISSEMENT, terme nommé', () => {
     const [scene] = projet('Repas chaud pour le groupe — 4 pa.');
     const choix = scene.dialogues[0].nodes[0].choices[0];
-    const w = validateScene([{ ...scene, dialogues: [{ ...scene.dialogues[0], nodes: [{ ...scene.dialogues[0].nodes[0], choices: [{ id: choix.id, label: choix.label, prix: { montant: { brass: 48 }, payeur: 'groupe' } }] }] }] }])
+    const w = validateScene([{ ...scene, dialogues: [{ ...scene.dialogues[0], nodes: [{ ...scene.dialogues[0].nodes[0], choices: [{ id: choix.id, label: choix.label, price: { montant: { brass: 48 }, payeur: 'groupe' } }] }] }] }])
       .filter((x) => x.scope === 'dialogue' && x.level === 'warn');
     expect(w.map((x) => x.message)).toEqual([avisLibelleRecopie('d', 'Repas chaud pour le groupe — 4 pa.', '4 pa')]);
   });

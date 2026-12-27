@@ -46,8 +46,8 @@ const livre = (coeur: '4e' | '5e'): Catalogue => catalogueDeTest({
   'regles.json': [{
     id: 'remedes-du-commerce', type: 'regles', label: 'Remèdes de test', desc: 'Remèdes de fixture.', source: CRB,
     groupesDeSymptomes: [
-      { id: LEGER, prix: { gold: 0, silver: 2, brass: 0 }, difficulty: 'accessible' },
-      { id: LOURD, prix: { gold: 0, silver: 3, brass: 0 }, difficulty: 'complexe' },
+      { id: LEGER, price: { gold: 0, silver: 2, brass: 0 }, difficulty: 'accessible' },
+      { id: LOURD, price: { gold: 0, silver: 3, brass: 0 }, difficulty: 'complexe' },
     ],
   }],
   'symptoms.json': [
@@ -58,8 +58,8 @@ const livre = (coeur: '4e' | '5e'): Catalogue => catalogueDeTest({
   'trappings.json': [remede],
   'careers.json': [{ id: HERBORISTE, type: 'careers', label: 'Herboriste de test', class: { id: idDeFixtureSousCatalogue('classe', 'classe-de-test', undefined, vide) }, source: CRB }],
   'careerLevels.json': [{
-    id: 'herboriste-de-test-1', type: 'careerLevels', label: 'Cueilleur de test', career: { id: HERBORISTE }, level: 1,
-    skills: [], talents: [], characteristics: [], status: { tier: 'bronze', standing: 2 }, source: CRB,
+    id: 'herboriste-de-test-1', type: 'careerLevels', label: 'Cueilleur de test', carriere: { id: HERBORISTE }, level: 1,
+    skills: [], talents: [], characteristics: [], statut: { tier: 'bronze', standing: 2 }, source: CRB,
     trappings: [{ id: REMEDE, choix: true }, { id: REMEDE, choix: true }],
   }],
 });

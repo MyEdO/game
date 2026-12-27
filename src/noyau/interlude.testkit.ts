@@ -200,7 +200,7 @@ export function confirmerLeTestDuFlow(banc: Banc, success: boolean, sl: number, 
 
 /** Un expert connu de fixture (`Combatant.expertConnu`), `pour` par-dessus. */
 export const expertDeTest = (pour: Partial<ExpertConnu> = {}): ExpertConnu =>
-  ({ profil: { id: 'humain' }, carriere: { id: 'erudit' }, niveau: 3, nom: 'Ilse Kessler', sexe: 'F', ...pour });
+  ({ profil: { id: 'humain' }, carriere: { id: 'erudit' }, niveau: 3, nom: 'Ilse Kessler', sex: 'F', ...pour });
 
 /** Le héros `heroId` cherche un expert par l'Activité `activite`, son Test secret réussi (d100 à 1) ou raté (99), le dé de la
  *  table des experts posé à `de` ; rend les étapes jouées. */
@@ -263,7 +263,7 @@ export function auMercenaire(flow: FlowDeScene, coeur: '4e' | '5e' = '4e'): Banc
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 2, y: 2 } });
   scene.entities.push({
     id: 'mercenaire', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 3, y: 2 }, label: MERCENAIRE,
-    usable: { actions: [{ id: 'engager', label: 'Engager', flow, prix: { montant: { brass: PRIX }, payeur: 'heros' } }] },
+    usable: { actions: [{ id: 'engager', label: 'Engager', flow, price: { montant: { brass: PRIX }, payeur: 'heros' } }] },
   });
   g().chargerLeProjet({ scenes: [scene], entryId: 'taverne', projet: null });
   banc.setState((s) => ({ meneurChoisi: 'b', ...ecrireActeur(s, ['a', 'b'], (h) => withBourseMoney(h, fromBrass(BOURSE), idsDeTest)) }));

@@ -3866,7 +3866,7 @@
             },
             "direction": "N",
             "impact": {
-              "degats": 7,
+              "damage": 7,
               "personnages": true
             }
           }
@@ -3906,7 +3906,7 @@
             },
             "direction": "NE",
             "impact": {
-              "degats": 7,
+              "damage": 7,
               "personnages": true
             }
           }
@@ -3946,7 +3946,7 @@
             },
             "direction": "E",
             "impact": {
-              "degats": 7,
+              "damage": 7,
               "personnages": true
             }
           }
@@ -3994,7 +3994,7 @@
             },
             "direction": "SE",
             "impact": {
-              "degats": 7,
+              "damage": 7,
               "personnages": true
             }
           }
@@ -4034,7 +4034,7 @@
             },
             "direction": "S",
             "impact": {
-              "degats": 7,
+              "damage": 7,
               "personnages": true
             }
           }
@@ -4074,7 +4074,7 @@
             },
             "direction": "SO",
             "impact": {
-              "degats": 7,
+              "damage": 7,
               "personnages": true
             }
           }
@@ -4114,7 +4114,7 @@
             },
             "direction": "O",
             "impact": {
-              "degats": 7,
+              "damage": 7,
               "personnages": true
             }
           }
@@ -4154,7 +4154,7 @@
             },
             "direction": "NO",
             "impact": {
-              "degats": 7,
+              "damage": 7,
               "personnages": true
             }
           }
@@ -4681,7 +4681,7 @@
             {
               "id": "oui",
               "label": "Oui",
-              "prix": {
+              "price": {
                 "montant": {
                   "brass": 2400
                 },
@@ -5430,7 +5430,7 @@
             {
               "id": "oui",
               "label": "Oui",
-              "prix": {
+              "price": {
                 "montant": {
                   "brass": 3
                 },
@@ -7805,7 +7805,7 @@
             {
               "id": "oui",
               "label": "Oui",
-              "prix": {
+              "price": {
                 "montant": {
                   "brass": 6
                 },
@@ -7899,7 +7899,7 @@
             {
               "id": "oui",
               "label": "Oui",
-              "prix": {
+              "price": {
                 "montant": {
                   "brass": 12
                 },
@@ -7978,7 +7978,7 @@
             {
               "id": "oui",
               "label": "Oui",
-              "prix": {
+              "price": {
                 "montant": {
                   "brass": 480
                 },
@@ -8761,7 +8761,7 @@
             {
               "id": "payer",
               "label": "Les payer",
-              "prix": {
+              "price": {
                 "montant": {
                   "brass": 4800
                 },
@@ -8778,7 +8778,7 @@
                   {
                     "id": "oui",
                     "label": "Payer la moitié",
-                    "prix": {
+                    "price": {
                       "montant": {
                         "brass": 2400
                       },
@@ -13561,7 +13561,7 @@
           {
             "op": "bienDeLEntreprise",
             "geste": "degrader",
-            "qualites": [
+            "qualities": [
               "peu-fiable"
             ]
           }
@@ -13686,7 +13686,7 @@
               {
                 "id": "oui",
                 "label": "Oui",
-                "prix": {
+                "price": {
                   "montant": {
                     "deLEntreprise": {
                       "base": "cout",
@@ -14216,7 +14216,7 @@
           {
             "op": "bienDeLEntreprise",
             "geste": "ameliorer",
-            "qualites": [
+            "qualities": [
               "pratique",
               "solide"
             ]
@@ -15714,7 +15714,7 @@
                   {
                     "id": "oui",
                     "label": "Oui",
-                    "prix": {
+                    "price": {
                       "montant": {
                         "deLEntreprise": {
                           "base": "dernierCout",
@@ -19418,7 +19418,7 @@
             {
               "id": "oui",
               "label": "Oui",
-              "prix": {
+              "price": {
                 "montant": {
                   "brass": {
                     "tire": "tribut",
@@ -21641,7 +21641,7 @@
             {
               "id": "oui",
               "label": "Oui",
-              "prix": {
+              "price": {
                 "montant": {
                   "brass": {
                     "tire": "potDeVin",
@@ -21900,7 +21900,7 @@
               {
                 "id": "oui",
                 "label": "Oui",
-                "prix": {
+                "price": {
                   "montant": {
                     "brass": {
                       "tire": "potDeVin",
@@ -21979,7 +21979,7 @@
             {
               "id": "oui",
               "label": "Oui",
-              "prix": {
+              "price": {
                 "montant": {
                   "brass": {
                     "tire": "potDeVin",
@@ -22942,7 +22942,7 @@
                 {
                   "id": "oui",
                   "label": "Oui",
-                  "prix": {
+                  "price": {
                     "montant": {
                       "brass": {
                         "parTranche": 10,
@@ -23326,7 +23326,7 @@
                 {
                   "id": "oui",
                   "label": "Oui",
-                  "prix": {
+                  "price": {
                     "montant": {
                       "brass": 960
                     },
@@ -23473,7 +23473,7 @@
                 {
                   "id": "oui",
                   "label": "Oui",
-                  "prix": {
+                  "price": {
                     "montant": {
                       "brass": 960
                     },
@@ -25515,7 +25515,7 @@
             {
               "id": "oui",
               "label": "Oui",
-              "prix": {
+              "price": {
                 "montant": {
                   "brass": 120
                 },
@@ -28355,7 +28355,7 @@
             {
               "id": "oui",
               "label": "Oui",
-              "prix": {
+              "price": {
                 "montant": {
                   "brass": {
                     "tire": "potDeVin",
@@ -29162,7 +29162,7 @@
                             "amount": 3,
                             "ignoreTB": true,
                             "ignoreAP": true,
-                            "degats": true
+                            "damage": true
                           },
                           {
                             "op": "leverLEffetDurable",
@@ -29217,7 +29217,7 @@
               {
                 "id": "oui",
                 "label": "Oui",
-                "prix": {
+                "price": {
                   "montant": {
                     "brass": {
                       "times": {
@@ -29268,7 +29268,7 @@
                 {
                   "id": "oui",
                   "label": "Oui",
-                  "prix": {
+                  "price": {
                     "montant": {
                       "brass": {
                         "times": {
@@ -29309,7 +29309,7 @@
                 {
                   "id": "oui",
                   "label": "Oui",
-                  "prix": {
+                  "price": {
                     "montant": {
                       "brass": {
                         "times": {
@@ -30344,7 +30344,7 @@
         "ops": [
           {
             "op": "reparerUnObjet",
-            "qualite": {
+            "quality": {
               "id": "solide",
               "value": 1
             }
@@ -32987,7 +32987,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "rites-miraculeux",
                         "arg": "manann"
@@ -33002,7 +33002,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "rites-miraculeux",
                         "arg": "morr"
@@ -33017,7 +33017,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "rites-miraculeux",
                         "arg": "myrmidia"
@@ -33032,7 +33032,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "rites-miraculeux",
                         "arg": "ranald"
@@ -33047,7 +33047,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "rites-miraculeux",
                         "arg": "rhya"
@@ -33062,7 +33062,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "rites-miraculeux",
                         "arg": "sigmar"
@@ -33077,7 +33077,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "rites-miraculeux",
                         "arg": "taal"
@@ -33092,7 +33092,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "rites-miraculeux",
                         "arg": "ulric"
@@ -33107,7 +33107,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "rites-miraculeux",
                         "arg": "verena"
@@ -33143,7 +33143,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "solide",
                 "value": 1
@@ -33180,7 +33180,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "mot-de-commande"
               }
@@ -33210,7 +33210,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "vents-etroitement-lies"
               }
@@ -33240,7 +33240,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "magie-ephemere"
               }
@@ -33276,7 +33276,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "faim-anormale"
               }
@@ -33306,7 +33306,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "laid"
               }
@@ -33336,7 +33336,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "poussiere-de-malepierre"
               }
@@ -33377,7 +33377,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "puissance-d-un-astre",
                         "arg": "soleil"
@@ -33392,7 +33392,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "puissance-d-un-astre",
                         "arg": "mannslieb"
@@ -33407,7 +33407,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "puissance-d-un-astre",
                         "arg": "morrslieb"
@@ -33442,7 +33442,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "nature-solitaire"
               }
@@ -33472,7 +33472,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "vitalite-puisee"
               }
@@ -33502,7 +33502,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "peu-fiable"
               }
@@ -33532,7 +33532,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "phare-des-vents"
               }
@@ -33562,7 +33562,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "objet-vampirique"
               }
@@ -33592,7 +33592,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "farfadet-captif"
               }
@@ -33622,7 +33622,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "magie-faiblement-liee"
               }
@@ -33652,7 +33652,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "vents-tourbillonnants"
               }
@@ -33682,7 +33682,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "magie-a-peine-liee"
               }
@@ -33712,7 +33712,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "morceau-de-malepierre"
               }
@@ -35458,7 +35458,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "armure-trop-grande"
               }
@@ -35475,7 +35475,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "armure-trop-grande"
               }
@@ -35522,7 +35522,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "armure-magique"
               }
@@ -35552,7 +35552,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "armure-en-gromril"
               }
@@ -35582,7 +35582,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "armure-en-ithilmar"
               }
@@ -35613,7 +35613,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "armure-en-gromril"
               },
@@ -35646,7 +35646,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "armure-de-soulagement"
               }
@@ -35676,7 +35676,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "armure-sans-faille"
               }
@@ -35707,7 +35707,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "armure-en-ecailles-de-dragon"
               }
@@ -35737,7 +35737,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "armure-argentee-scintillante"
               }
@@ -35767,7 +35767,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "armure-du-farceur"
               }
@@ -35797,7 +35797,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "armure-de-resilience"
               }
@@ -35827,7 +35827,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "armure-de-chance"
               }
@@ -35967,7 +35967,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "bouclier-magique"
               }
@@ -35997,7 +35997,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "bouclier-en-ithilmar"
               }
@@ -36027,7 +36027,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "bouclier-en-gromril"
               }
@@ -36057,7 +36057,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "bouclier-de-ptolos"
               }
@@ -36087,7 +36087,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "bouclier-de-sort"
               }
@@ -36117,7 +36117,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "bouclier-enchante"
               }
@@ -36864,7 +36864,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "magique"
               }
@@ -36894,7 +36894,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "dissimulee-dans-l-ombre"
               }
@@ -36924,7 +36924,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "embrasee"
               }
@@ -36954,7 +36954,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "funeste"
               }
@@ -36984,7 +36984,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "d-argent-vif"
               }
@@ -37014,7 +37014,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "taillee-dans-la-rage"
               }
@@ -37044,7 +37044,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "robuste-de-ghyran"
               }
@@ -37074,7 +37074,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "liee-au-destin"
               }
@@ -37104,7 +37104,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "de-colere-implacable"
               }
@@ -37134,7 +37134,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "de-sorcellerie-inflexible"
               }
@@ -37164,7 +37164,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "deroutante"
               }
@@ -37194,7 +37194,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "d-aplomb"
               }
@@ -37224,7 +37224,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "de-l-immense-gueule-du-loup"
               }
@@ -37254,7 +37254,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "d-habilite-et-de-ruse"
               }
@@ -37284,7 +37284,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "de-sel-et-de-saumure"
               }
@@ -37314,7 +37314,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "de-plaies-atroces"
               }
@@ -37344,7 +37344,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "de-crocs-et-de-griffes"
               }
@@ -37374,7 +37374,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "du-bannissement-le-plus-profond"
               }
@@ -37404,7 +37404,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "de-matiere-excessive"
               }
@@ -37434,7 +37434,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "de-mort-languissante"
               }
@@ -37464,7 +37464,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "du-bord-le-plus-tranchant"
               }
@@ -37494,7 +37494,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "de-fleau"
               }
@@ -37530,7 +37530,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "de-coupure-infinie"
               }
@@ -37560,7 +37560,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "d-or-vif"
               }
@@ -37590,7 +37590,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "de-blessure-grave"
               }
@@ -37620,7 +37620,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "d-apparence-evolutive"
               }
@@ -37650,7 +37650,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "lame-du-givre"
               }
@@ -37745,7 +37745,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "fleche-magique"
               }
@@ -37775,7 +37775,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "fleche-de-puissance"
               }
@@ -37805,7 +37805,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "fleche-de-vol-infaillible"
               }
@@ -37835,7 +37835,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "fleches-de-grele-funeste"
               }
@@ -37915,7 +37915,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "bacle"
                       }
@@ -37929,7 +37929,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "laid"
                       }
@@ -37943,7 +37943,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "peu-fiable"
                       }
@@ -37989,7 +37989,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "leger"
                       }
@@ -38003,7 +38003,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "pratique"
                       }
@@ -38017,7 +38017,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "raffine"
                       }
@@ -38031,7 +38031,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "solide",
                         "value": 1
@@ -38066,7 +38066,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "brandie-par-un-tyran"
               }
@@ -38108,7 +38108,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "heretique",
                         "arg": "sigmarite"
@@ -38123,7 +38123,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "heretique",
                         "arg": "ulricain"
@@ -38169,7 +38169,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "source-de-corruption-mineure"
                       }
@@ -38196,7 +38196,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "ensorcelee"
                       }
@@ -38230,7 +38230,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "prete-au-combat"
               }
@@ -38272,7 +38272,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "tristement-celebre",
                         "arg": "fimir"
@@ -38287,7 +38287,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "tristement-celebre",
                         "arg": "elfe-noir"
@@ -38302,7 +38302,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "tristement-celebre",
                         "arg": "dragons"
@@ -38317,7 +38317,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "tristement-celebre",
                         "arg": "demon"
@@ -38343,7 +38343,7 @@
                         "ops": [
                           {
                             "op": "poserDesQualites",
-                            "qualites": [
+                            "qualities": [
                               {
                                 "id": "tristement-celebre",
                                 "arg": "fideles-mortels-de-khorne"
@@ -38358,7 +38358,7 @@
                         "ops": [
                           {
                             "op": "poserDesQualites",
-                            "qualites": [
+                            "qualities": [
                               {
                                 "id": "tristement-celebre",
                                 "arg": "fideles-mortels-de-nurgle"
@@ -38373,7 +38373,7 @@
                         "ops": [
                           {
                             "op": "poserDesQualites",
-                            "qualites": [
+                            "qualities": [
                               {
                                 "id": "tristement-celebre",
                                 "arg": "fideles-mortels-de-slaanesh"
@@ -38388,7 +38388,7 @@
                         "ops": [
                           {
                             "op": "poserDesQualites",
-                            "qualites": [
+                            "qualities": [
                               {
                                 "id": "tristement-celebre",
                                 "arg": "fideles-mortels-de-tzeentch"
@@ -38407,7 +38407,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "tristement-celebre",
                         "arg": "vampires-et-necromanciens"
@@ -38422,7 +38422,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "tristement-celebre",
                         "arg": "nain"
@@ -38457,7 +38457,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "heritage"
               }
@@ -38487,7 +38487,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "recherchee"
               }

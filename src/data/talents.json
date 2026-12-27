@@ -1788,7 +1788,7 @@
         {
           "canal": "melee",
           "circonstance": "charge",
-          "degats": 1
+          "damage": 1
         }
       ]
     },
@@ -1822,7 +1822,7 @@
             {
               "canal": "melee",
               "circonstance": "charge",
-              "degats": 2
+              "damage": 2
             }
           ]
         },
@@ -2209,7 +2209,7 @@
           "groupe": {
             "id": "bagarre"
           },
-          "degats": 1
+          "damage": 1
         }
       ]
     },
@@ -3097,7 +3097,7 @@
       "degatsEnPlus": [
         {
           "canal": "melee",
-          "degats": 1
+          "damage": 1
         }
       ]
     },
@@ -3129,12 +3129,12 @@
           "degatsEnPlus": [
             {
               "canal": "melee",
-              "degats": 1
+              "damage": 1
             },
             {
               "canal": "melee",
               "circonstance": "avantage",
-              "degats": 1
+              "damage": 1
             }
           ]
         },
@@ -3615,7 +3615,7 @@
         {
           "canal": "melee",
           "circonstance": "charge",
-          "degats": 1
+          "damage": 1
         }
       ]
     },
@@ -3954,7 +3954,7 @@
             "contre": {
               "id": "perception"
             },
-            "portee": 2
+            "range": 2
           }
         },
         "effects": [
@@ -14540,7 +14540,7 @@
       "degatsEnPlus": [
         {
           "canal": "distance",
-          "degats": 1
+          "damage": 1
         }
       ]
     },
@@ -14572,12 +14572,12 @@
           "degatsEnPlus": [
             {
               "canal": "distance",
-              "degats": 1
+              "damage": 1
             },
             {
               "canal": "distance",
               "circonstance": "visee",
-              "degats": 1
+              "damage": 1
             }
           ]
         },
@@ -14684,7 +14684,7 @@
           "degatsEnPlus": [
             {
               "canal": "distance",
-              "degats": 1
+              "damage": 1
             }
           ],
           "defautsIgnores": [
@@ -17643,7 +17643,7 @@
         "passive": [
           {
             "op": "confereDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "perforante"
               }
@@ -18647,7 +18647,7 @@
                     "qui": {
                       "auChoix": {
                         "count": 3,
-                        "portee": {
+                        "range": {
                           "bonusOf": "force-mentale"
                         }
                       }
@@ -18733,7 +18733,7 @@
                     "qui": {
                       "auChoix": {
                         "count": 1,
-                        "portee": {
+                        "range": {
                           "bonusOf": "force-mentale"
                         }
                       }

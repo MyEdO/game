@@ -363,7 +363,7 @@ function fautesDuBillet(route: { a: RefDuLieu; b: RefDuLieu; from?: RefDuLieu; m
   const fautes: string[] = [];
   if (!route.modes.includes(mode)) fautes.push(`le billet « ${mode} » est posé sur une route qui n'offre pas ce mode.`);
   const classes = new Set(travel.classes.map((c) => c.id));
-  const posees = [billet.prix, ...(billet.marchandage?.paliers ?? []).map((p) => p.prix)].flatMap((p) => Object.keys(p));
+  const posees = [billet.price, ...(billet.marchandage?.paliers ?? []).map((p) => p.price)].flatMap((p) => Object.keys(p));
   for (const c of new Set(posees)) if (!classes.has(c)) fautes.push(`classe « ${c} » inconnue du véhicule « ${mode} » (classes : ${[...classes].join(', ')}).`);
   if (route.from == null && billet.depuis == null) fautes.push('route à double sens : « depuis » doit dire de quel lieu part le billet.');
   const depuis = billet.depuis?.id;

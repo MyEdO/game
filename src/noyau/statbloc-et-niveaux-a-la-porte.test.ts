@@ -24,8 +24,8 @@ const QUADRUPEDE = espece('espece-quadrupede-de-la-fixture-niveaux');
 const CARRIERE = idDeFixtureSousCatalogue('career', 'carriere-de-la-fixture-niveaux', undefined, catalogueDeTest({}));
 
 const niveau = (level: number) => ({
-  id: `${CARRIERE}-${level}`, type: 'careerLevels' as const, label: `Niveau ${level}`, source, career: { id: CARRIERE }, level,
-  skills: [], talents: [], characteristics: [], status: { tier: 'bronze' as const, standing: level }, trappings: [],
+  id: `${CARRIERE}-${level}`, type: 'careerLevels' as const, label: `Niveau ${level}`, source, carriere: { id: CARRIERE }, level,
+  skills: [], talents: [], characteristics: [], statut: { tier: 'bronze' as const, standing: level }, trappings: [],
 });
 
 const livre = catalogueDeTest({

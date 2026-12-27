@@ -456,8 +456,8 @@ const SENS: CibleDeLaComposition<SensDuStatut> = {
   lue: (d) => viseUnStatut(d), liste: () => ['relever', 'rabaisser'], valeur: (x) => x, libelle: (x) => garanti(libelleDuLitteral(x, 'sens'), x, 'sens du changement de Statut'),
 };
 /** Le nom d'une identité d'emprunt : son Niveau, sa Carrière et son Statut. */
-const nomDeLIdentite = (n: Pick<NiveauDeCarriere, 'label' | 'career' | 'status'>, cat: Catalogue): string =>
-  t('valeur.identite', { niveau: n.label, carriere: garanti(entreeDe('careers', n.career.id, cat), n.career.id, 'carrière').label, statut: libelleDuStatut(n.status) });
+const nomDeLIdentite = (n: Pick<NiveauDeCarriere, 'label' | 'carriere' | 'statut'>, cat: Catalogue): string =>
+  t('valeur.identite', { niveau: n.label, carriere: garanti(entreeDe('careers', n.carriere.id, cat), n.carriere.id, 'carrière').label, statut: libelleDuStatut(n.statut) });
 /** Les identités sous lesquelles le héros `pid` peut prendre ses Revenus (`identitesDuTalent`), ou `null`. CRB 021 l.576 */
 const identitesAuxRevenus = (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue) => {
   const lu = composee(s, pid, () => true, cat);
@@ -1083,7 +1083,7 @@ const coutsDesActivites = (s: Jeu & Partial<CatalogueDeLaPartie>, pid: IdDeHeros
   const cat = catalogueDu(s);
   const h = membreParId(s, pid);
   return new Map(collectionDuCatalogue('activities', cat).flatMap((def) => {
-    if (def.prix) return [[def.id, { prix: resoudreLePrix(s, def.prix, pid).montant }] as const];
+    if (def.price) return [[def.id, { prix: resoudreLePrix(s, def.price, pid).montant }] as const];
     if (h && def.resolver === 'reputation') return [[def.id, { prix: fromBrass(coutDeReputation(s, h, def.id)) }] as const];
     const engages: PersonneAEngager[] = [];
     if (def.flow) walkFlow(def.flow, (n) => {

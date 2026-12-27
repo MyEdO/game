@@ -30,7 +30,7 @@ const temps = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
 const maladie = (id: string, idDuSymptome: string, apresGuerison?: 'immunite'): MaladiesDuBanc[number] => ({
   id, type: 'maladies', label: id, desc: 'Maladie du banc', source, contractDifficulty: 'accessible',
   incubation: temps, duration: temps, ...(apresGuerison ? { apresGuerison } : {}),
-  symptoms: [{ symptomId: idDeFixtureSousCatalogue('symptome', idDuSymptome, undefined, refs) }],
+  symptoms: [{ symptom: idDeFixtureSousCatalogue('symptome', idDuSymptome, undefined, refs) }],
 });
 
 const physiques = ['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'agilite', 'dexterite'] as const;
@@ -84,7 +84,7 @@ describe('Corpus LDB 20 — les 9 maladies de la Litanie de la Pestilence', () =
     }
   });
   it('Fièvre du Rongeur : symptômes du verbatim (l.55)', () => {
-    expect(diseaseDefs(catalogueDu({}))['fievre-du-rongeur'].symptoms.map((s) => s.symptomId).sort()).toEqual(
+    expect(diseaseDefs(catalogueDu({}))['fievre-du-rongeur'].symptoms.map((s) => s.symptom).sort()).toEqual(
       ['blesse', 'convulsions', 'demangeaisons', 'fievre', 'malaise', 'persistant'].sort(),
     );
   });

@@ -71,8 +71,8 @@ export const LIVRE_DU_CONVIVE = {
   'careers.json': [{ id: carriere, type: 'careers', label: 'Carrière du convive', desc: 'Carrière de test.', class: { id: classe }, source }],
   'careerLevels.json': [{
     id: `${carriere}-1`, type: 'careerLevels', label: 'Premier niveau du convive', source,
-    career: { id: carriere }, level: 1, skills: [], talents: [], characteristics: [],
-    status: { tier: 'argent', standing: 1 }, trappings: [],
+    carriere: { id: carriere }, level: 1, skills: [], talents: [], characteristics: [],
+    statut: { tier: 'argent', standing: 1 }, trappings: [],
   }],
   'motivations.json': [{ id: 'curieux', type: 'motivations', label: 'Curieux', reconnue: [], source }],
   'pregens.json': [{

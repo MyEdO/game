@@ -39,7 +39,7 @@ const catalogue = catalogueDeTest({
     { type: 'symptoms', id: pousse, label: 'Poussée du banc', source, onTick: { ops: [{ op: 'aggravateSymptom', disease: { id: febrile }, symptom: { id: toux }, severity: 'grave', sinon: [{ op: 'grantSymptom', disease: { id: febrile }, symptom: { id: rale }, severity: 'grave' }] }] } },
   ],
   'maladies.json': [
-    maladie(febrile, { symptoms: [{ symptomId: toux, severity: 'moderee' }] }),
+    maladie(febrile, { symptoms: [{ symptom: toux, severity: 'moderee' }] }),
     maladie(fievre, { reExposition: { prolonge: unDixJours }, apresGuerison: 'immunite' }),
     maladie('infection-mineure', { apresGuerison: 'immunite' }),
   ],
@@ -115,7 +115,7 @@ describe('symptôme gagné, aggravé ou atténué : le fait `effet` de son op, �
   const sourceMaladie = { source: { kind: 'maladie' as const, id: febrile } };
   const { sinon: _echelon, ...aggravation } = toussePlus;
   const effetDe = (op: unknown, duree?: unknown) => ({ genre: 'effet', cible: 'h', camp: 'groupe', op, valeur: 1, ...(duree ? { duree } : {}) });
-  const febrileDe = (severity: 'moderee' | 'grave') => portee(febrile, 5, { symptoms: [{ symptomId: toux, severity }] });
+  const febrileDe = (severity: 'moderee' | 'grave') => portee(febrile, 5, { symptoms: [{ symptom: toux, severity }] });
 
   it('applyOps : l’aggravation se dit par son op sans échelon suivant, à la source de la maladie', () => {
     const c = heros({ diseases: [febrileDe('moderee')] });
@@ -144,7 +144,7 @@ describe('symptôme gagné, aggravé ou atténué : le fait `effet` de son op, �
 describe('symptôme poussé sans jet par la journée de la maladie : le même fait que par `applyOps` (LDB 20 l.145)', () => {
   const { sinon: _echelon, ...aggravation } = toussePlus;
   const effetDe = (op: unknown) => ({ genre: 'effet', cible: 'h', camp: 'groupe', op, valeur: 1 });
-  const febrileDe = (severity: 'moderee' | 'grave') => portee(febrile, 5, { symptoms: [{ symptomId: toux, severity }, { symptomId: pousse }] });
+  const febrileDe = (severity: 'moderee' | 'grave') => portee(febrile, 5, { symptoms: [{ symptom: toux, severity }, { symptom: pousse }] });
   const uneJournee = (c: Combatant) => tickDisease(c, MINUTES_PER_DAY, auxDes(desDuTest, catalogue), () => {}, undefined, catalogue).filter((e) => e.sorte === 'fait' && e.fait.genre === 'effet');
 
   it('l’aggravation, à la source de la maladie', () => {

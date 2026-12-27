@@ -92,20 +92,20 @@ describe('le catalogue de la partie', () => {
     });
     const a = catalogueDuNavire(coque.crew + 2);
     const b = catalogueDuNavire(coque.crew + 1);
-    const recueillisSansSolde = [{ roleId: 'navigateur', count: 1 }];
+    const recueillisSansSolde = [{ role: 'navigateur', count: 1 }];
     banc.setState({
       ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('quai') }), worldMap: {
         id: 'mer-du-banc', label: 'Mer du banc', places: [{ id: lieuDeTest('quai'), label: 'Quai', pos: { x: 0, y: 0 }, scene: { id: 'quai' } }], routes: [],
       },
       vessel: {
         uid: 'navire-1', vehicleId: profil.id, escale: lieuDeTest('quai'), jauges: moralDeTest(),
-        crew: [{ roleId: 'mousse', count: coque.crew - 1 }], recueillisSansSolde,
+        crew: [{ role: 'mousse', count: coque.crew - 1 }], recueillisSansSolde,
       },
     });
     const get: typeof banc.getState = () => ({ ...banc.getState(), catalogue: a });
     expect(entreeDe('vehicles', profil.id, catalogueDuProcessus())?.ship?.crew).toBe(coque.crew);
     recruterLEquipage(get, banc.setState, 'timonier', 5);
-    const crew = [{ roleId: 'mousse', count: coque.crew - 1 }, { roleId: 'timonier', count: 2 }];
+    const crew = [{ role: 'mousse', count: coque.crew - 1 }, { role: 'timonier', count: 2 }];
     expect(get().vessel).toMatchObject({ crew, recueillisSansSolde });
 
     const fichier = exporterLaSauvegarde(snapshotSave(get(), '2026-12-01T00:00:00Z'));

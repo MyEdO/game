@@ -136,7 +136,7 @@ describe('le statbloc de scène à `@id` (EDOC 11 l.648), jusqu’à la rencontr
     const scene = emptyScene('s', 6, 6);
     scene.entities.push(
       { id: 'pnj', kind: 'personnage', pos: { x: 1, y: 1 }, statblock: { type: 'statblock', label: 'PNJ', char: {}, traits: [pose('@p')] } },
-      { id: 'p', kind: 'personnage', pos: { x: 2, y: 1 }, statblock: { type: 'statblock', label: 'Nommé', char: {}, groups: [groupe.id] } },
+      { id: 'p', kind: 'personnage', pos: { x: 2, y: 1 }, statblock: { type: 'statblock', label: 'Nommé', char: {}, groupes: [groupe.id] } },
     );
     const presetDe = presetDuNarratif(undefined);
     const pnj = ficheDEntite(scene.entities[0], presetDe, sourceDeLaGraine);

@@ -57,7 +57,7 @@ const EFFETS_DE_LA_PAROLE: ReadonlySet<unknown> = new Set(['setFlag', 'poserEtat
 /** Le dialogue `d` tel qu'il se tient de loin : les réponses sans prix ni effet sur le lieu ; un nœud qui n'en garde aucune offre de se taire. */
 function aDistance(d: Dialogue): Dialogue {
   return { ...d, nodes: d.nodes.map((n) => {
-    const choices = n.choices.filter((c) => !c.prix && opsRetenues(c.flow, (x) => typeof x.type === 'string' && !EFFETS_DE_LA_PAROLE.has(x.type)).next().done);
+    const choices = n.choices.filter((c) => !c.price && opsRetenues(c.flow, (x) => typeof x.type === 'string' && !EFFETS_DE_LA_PAROLE.has(x.type)).next().done);
     return { ...n, choices: choices.length || !n.choices.length ? choices : [{ id: 'se-taire', label: t('dlg.seTaire') }] };
   }) };
 }
@@ -193,10 +193,10 @@ export function devisDeReponse(s: Jeu, choix: DialogueChoice): { prix?: PrixReso
   if (choix.offre) {
     const offre = offreDeLaReponse(s, choix);
     const refus = refusDeLOffreDuService(s, choix.offre.etablissement.id, choix.offre.offre);
-    return { ...(offre?.prix ? { prix: prixHorsChoix(s, offre.prix) } : {}), ...(refus ? { refus } : {}) };
+    return { ...(offre?.price ? { prix: prixHorsChoix(s, offre.price) } : {}), ...(refus ? { refus } : {}) };
   }
-  if (!choix.prix) return {};
-  const nominal = prixHorsChoix(s, choix.prix);
+  if (!choix.price) return {};
+  const nominal = prixHorsChoix(s, choix.price);
   const cuivre = toBrass(nominal.montant);
   const alimentPayant = choix.aliment && cuivre > 0;
   const facteur = alimentPayant ? facteurDuPrixDesAliments(s) : 1;

@@ -41,8 +41,8 @@ const prixParClasseSchema = marquerCollection(z.partialRecord(z.string(), z.numb
 /** `PalierDeBillet` (`engine/travel.ts`) — prix d'un billet marchandé, palier (`palierSchema`) de DR net gagné. */
 export const palierDeBilletSchema = nommerChamps(z.strictObject({
   ...palierSchema.shape,
-  prix: prixParClasseSchema,
-}).refine((p) => p.seuil >= 0, { path: ['seuil'], message: 'le DR net minimal d’un palier de billet est ≥ 0' }), { seuil: { label: "DR net minimal" }, prix: { label: "prix par classe" , texte: { regime: "technique"} } });
+  price: prixParClasseSchema,
+}).refine((p) => p.seuil >= 0, { path: ['seuil'], message: 'le DR net minimal d’un palier de billet est ≥ 0' }), { seuil: { label: "DR net minimal" }, price: { label: "prix par classe" , texte: { regime: "technique"} } });
 
 /** Marchandage d'un billet : le vendeur (preset PNJ) et ses paliers. */
 export const marchandageDeBilletSchema = nommerChamps(z.strictObject({
@@ -53,14 +53,14 @@ export const marchandageDeBilletSchema = nommerChamps(z.strictObject({
 /** `RouteBillet` (`noyau/worldMap.ts`) — billet d'auteur d'un passage payant (`EDO 01 l.142`). La
  *  contiguïté de `suite` se valide à la carte (`worldMapSchema`), les classes et `depuis` à la route. */
 export const routeBilletSchema = nommerChamps(z.strictObject({
-  prix: prixParClasseSchema,
+  price: prixParClasseSchema,
   suite: refs(ROUTES_DE_LA_CARTE).optional(),
   depuis: ref(LIEUX_DE_LA_CARTE).optional(),
   marchandage: marchandageDeBilletSchema.optional(),
   source: sourceRefSchema.optional(),
   maison: maisonSchema.optional(),
 })
-  .superRefine((billet, ctx) => refuserSansProvenance(billet, ctx, 'du billet')), { prix: { label: "prix par classe" , texte: { regime: "technique"} }, suite: { label: "routes suivantes couvertes" , texte: { regime: "technique"} }, depuis: { label: "lieu de départ" , texte: { regime: "technique"} }, marchandage: { label: "marchandage" }, source: { label: "source" }, maison: { label: "maison" , texte: { regime: "technique"} } });
+  .superRefine((billet, ctx) => refuserSansProvenance(billet, ctx, 'du billet')), { price: { label: "prix par classe" , texte: { regime: "technique"} }, suite: { label: "routes suivantes couvertes" , texte: { regime: "technique"} }, depuis: { label: "lieu de départ" , texte: { regime: "technique"} }, marchandage: { label: "marchandage" }, source: { label: "source" }, maison: { label: "maison" , texte: { regime: "technique"} } });
 
 /** Provenance d'une VALEUR d'auteur de route : `source` ou `maison`, jamais ni l'un ni l'autre. */
 export const provenanceDeValeurSchema = nommerChamps(z.strictObject({

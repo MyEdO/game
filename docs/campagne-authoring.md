@@ -48,7 +48,7 @@ Câblé par des **Effects** (`src/data/schemas/defs-scenes/effets.ts`), jamais e
   déplace par la même op sur un héros (`on: 'heros'`).
 - `saboteurDR` (dans `[-5,0]`) — malus discret aux Tests d'équipage de COMBAT ; s'authore SUR le
   `setVessel`. Effet de combat SEULEMENT : le pipeline de voyage ne lit aucun `GameOp`.
-- `crew` — roster SALARIÉ (`{ roleId, count }`, barème `wage`). `roleId` ∈ ids RÉELS de
+- `crew` — roster SALARIÉ (`{ role, count }`, barème `wage`). `role` ∈ ids RÉELS de
   `src/data/crew-roles.json` : `capitaine` · `timonier` · `vigie` · `mousse` · `navigateur` · `artilleur` ·
   `cuisinier` · `chirurgien` · `chansonnier`. **Aucun id `matelot`** : le rang-et-fichier (marin de base) est
   le `mousse` — ne pas inventer de rôle générique, prendre l'id existant.
@@ -79,9 +79,9 @@ persistance — chaque combat spawn une coque fraîche.
   (voir « Régions » plus bas) : ses haltes s'y tiennent (tarif d'un repas au relais, `src/noyau/opsDIntermede.ts`) et
   son jet de météo d'étape prend le décalage de cette région. Sans région, la halte n'en a pas.
 - `billets[véhicule]` (`RouteBillet`) — BILLET d'auteur d'un passage payant, posé sur la PREMIÈRE route du
-  trajet : `prix` par classe du véhicule (sous par place, forfait du trajet), `suite` (routes suivantes
+  trajet : `price` par classe du véhicule (sous par place, forfait du trajet), `suite` (routes suivantes
   couvertes, contiguës, dans le mode), `depuis` (exigé si la route n'a pas de `from`), `marchandage`
-  (`presetId` du vendeur au narratif, `paliers` `{ seuil, prix }` (`palierSchema`) du Test gagné), provenance `source` ∨
+  (`presetId` du vendeur au narratif, `paliers` `{ seuil, price }` (`palierSchema`) du Test gagné), provenance `source` ∨
   `maison`. Payé une fois au départ (`src/noyau/billetFlow.ts`), il couvre sa suite sans débit et
   s'abandonne si le groupe part ailleurs ou autrement. Sans billet d'auteur, le passage se paie au km
   de la classe (`billetImplicite`, LDB 51 l.178). Validation au chargement : `worldmap.ts`.
@@ -138,10 +138,10 @@ persistance — chaque combat spawn une coque fraîche.
   ou la route de son trajet. Une sous-scène (zone, intérieur, épilogue) n'a pas de région propre : le groupe garde celle
   de son lieu. `worldMap.depart` pose le lieu du groupe à l'ouverture d'une partie sur la carte, et au lancement quand
   la scène d'entrée n'est la scène d'aucun lieu ; les compagnies de départ s'y posent une fois (`poserLeDepart`).
-- La faction d'une compagnie de départ (`places[].compagnies`) dit qui elle engage : `especes`, ses races, et `effectifMax`,
-  ses vivants au plus (`refusDeLaBande`, `src/engine/factions.ts`), jugés à toute porte d'entrée et à l'ouverture ; `sexe`, celui
+- La faction d'une compagnie de départ (`places[].compagnies`) dit qui elle engage : `races`, ses races, et `effectifMax`,
+  ses vivants au plus (`refusDeLaBande`, `src/engine/factions.ts`), jugés à toute porte d'entrée et à l'ouverture ; `sex`, celui
   de ses recrues (`withFaction`), et `tenues`, leur tenue par carrière (`porteeDuCombattant`), qu'une recrue de son profil
-  remplace par son `apparence` (`RecrueDeCarriere`). Un joueur
+  remplace par son `appearance` (`RecrueDeCarriere`). Un joueur
   qui prend cette faction y remplace l'IA (`humaines`, `ouvrirAuGroupe`), et le groupe part de ce lieu. La Condition
   `factionDuGroupe` réserve une offre au groupe d'une faction.
 - Une portée régionale (un modificateur du marché tiré « dans la région », LDB 22 l.64) touche la région du tirage et
@@ -239,7 +239,7 @@ pour les scènes de TRAVERSÉE ; réserver le modèle navire-unité au jour où 
 
 Sept formes (`VictoryCondition`, `src/noyau/monde/scene.ts`), défaut `allEnemiesDead` :
 `allEnemiesDead` · `destroyStructure` (arête) · `surviveRounds` · `reachZone` (`arrivees` : par camp, un rect et le
-`nombre` de ses membres debout qui le gagnent, borné à la moitié de son effectif ; sous `avecLObjet`, porteurs d'un objet
+`count` de ses membres debout qui le gagnent, borné à la moitié de son effectif ; sous `avecLObjet`, porteurs d'un objet
 du scénario de la rencontre, `ScenarioDeBataille.objets`) · `tenirLesZones` (`zones` : des
 `effectZones` nommées de la scène ; à la fin du Round `auRound`, le camp qui en tient le plus gagne, `egalite` à
 égalité) · `woundsThreshold`
@@ -298,7 +298,7 @@ L'état narratif d'une partie se partitionne par la FORME de ce que le récit re
   pas le nom), désigné à la fouille du cadavre de Kastor ; son identité porte les 14 lignes espèce × sexe.
   **Identité** (`forme.identite`, EDO 02 l.112-127) : des `ancres` (les noms du paquet), des `reperes`
   (`{ id, fragment }`, chaque fragment est un passage VERBATIM du paquet qui contient une ancre) et des
-  `lignes` (`{ espece, sexe, valeurs }`, `espece` l'id d'une race du catalogue (`idDe('race')`), un couple unique, `valeurs` une liste keyée par `repere`
+  `lignes` (`{ race, sex, valeurs }`, `race` l'id d'une race du catalogue (`idDe('race')`), un couple unique, `valeurs` une liste keyée par `repere`
   (l'id d'un repère, une valeur par repère), chacune `{ repere, valeur, source | adapteDe }`, sans métacaractère Markdown ; `adapteDe` cite les passages adaptés, la
   prose qui porte le repère et la ligne de table de l'espèce). Chaque repère doit être EFFECTIVEMENT substitué
   quelque part dans le paquet : un repère toujours masqué par un plus long est refusé par la garde des paquets. La prose STOCKÉE reste verbatim :
@@ -350,7 +350,7 @@ chaîne de nom dupliquée dans la donnée.
 - **Reprise** — `Dialogue.reprises` (`{ when, noeud }`, dans l'ordre) dit où la conversation s'ouvre : au nœud de la
   première reprise vraie, sinon à `start` (MyEdO/game#7827). À l'intérieur d'un nœud, `DialogueChoice.when` garde ou
   retire une réponse (`src/scenes/test-scenarios/dialogue-multi.ts`).
-- **Réponse qui coûte** — `DialogueChoice.prix` (`{ montant, payeur }`) et `note`, ce qu'on y risque ou y gagne, écrit
+- **Réponse qui coûte** — `DialogueChoice.price` (`{ montant, payeur }`) et `note`, ce qu'on y risque ou y gagne, écrit
   sous la réponse.
 - **Coop** — un dialogue est une décision de GROUPE (jeton d'exploration unique) : le choix `dialogue.reponse` et
   `cliquerLaCase` sont réservés au siège hôte/MJ (`netOwnership.intentAllowedFor`), les
@@ -360,7 +360,7 @@ chaîne de nom dupliquée dans la donnée.
   « `N. [Compétence — Difficulté] libellé (coût)` » : le NUMÉRO est le rang de la réponse dans la
   liste VISIBLE (une réponse masquée par son `when` ne prend pas de numéro, et la touche 1-9 adresse
   ce rang-là), le TAG vient du `flow` de la réponse (`testAnnonce`, `src/noyau/dialogue.ts` : nœud
-  `test`, ou effet `extendedTest` — qui ajoute son DR cumulé), et la PUCE de coût vient de son `prix`
+  `test`, ou effet `extendedTest` — qui ajoute son DR cumulé), et la PUCE de coût vient de son `price`
   (`Coins`). **N'écris JAMAIS la Compétence, « (Test de …) » ni le coût (« — 4 pa », « (4 sous) »)
   dans le `label`** : la mention ment au premier changement de flux ou de prix, et le joueur la lit
   deux fois. Garde ABSOLUE : `src/scenes/dialogue-label-sans-test.test.ts`. Le `label` du
@@ -457,18 +457,18 @@ Réponse à « je fais quoi maintenant ? » (#238) : une PILE d’objectifs (`Je
 `id`) (`memeCleDObjectif`). Le porteur est la compagnie du héros qui porte le Flow (`porteurDuFlow`) ; la compagnie du
 groupe, ou un Flow sans porteur, pose pour la partie. La vue de la partie est `objectifsDeLaPartie`.
 
-- `setObjective { id, titre, desc, vers?, quand?, poseur?, montantAuSolde?, auSolde?, pendantJours? } & ScheduleSpec` — pose OU met
+- `setObjective { id, titre, desc, vers?, when?, poseur?, montantAuSolde?, auSolde?, pendantJours? } & ScheduleSpec` — pose OU met
   à jour (re-poser la même clé remplace l’objectif et le remonte en fin de pile). `titre` = nom court de l’affaire, que
   le rail du carnet affiche (`Objective.titre`) ; `desc` = consigne joueur verbatim, son récit (`Prose`-safe : pas d'id de
   code ni de réf RAW brute). `vers` : le lieu et la personne (`{ lieu, qui? }`) où il mène, que l'écran propose de rejoindre
-  puis d'aborder. `quand` : soldé, atteint, dès que vraie au contexte de son porteur. Une `ScheduleSpec`
+  puis d'aborder. `when` : soldé, atteint, dès que vraie au contexte de son porteur. Une `ScheduleSpec`
   optionnelle (#668) pose `Objective.deadline` (minute absolue) : passée, l’objectif échoue. `poseur` (`{ faction }`,
   résolu quand l’Effet s’applique en la compagnie de cette faction qui se tient au lieu de la compagnie du porteur,
   `compagnieDeLaFactionAuLieu` ; sans elle, l’Effet se refuse et ne pose rien) et `montantAuSolde` (formule sans tirage,
   résolue au même moment) : ce que le porteur reçoit au solde atteint, débité du poseur à hauteur de ce qu’il a
-  (CRB 101 l.5, maison) ; sans poseur, crédité sans débit. `pendantJours` (refusé sans `quand`) : `quand` doit être
+  (CRB 101 l.5, maison) ; sans poseur, crédité sans débit. `pendantJours` (refusé sans `when`) : `when` doit être
   vrai à chaque relecture depuis au moins ces jours avant le solde ; une relecture fausse, ou re-poser l’objectif,
-  remet la tenue à zéro (`Objective.tenue`). Une compagnie de l’IA dont l’objectif a pour `quand` une `position` y
+  remet la tenue à zéro (`Objective.tenue`). Une compagnie de l’IA dont l’objectif a pour `when` une `position` y
   marche et y reste (but `defendre`).
 - `clearObjective { id? }` — solde l’objectif `id` du porteur du Flow (`porteurDuFlow`, la partie pour le groupe), ou
   tous les siens si `id` absent ; ceux d’un autre porteur restent.
@@ -537,7 +537,7 @@ jouent, une Condition la lit. Exemple joué : `src/scenes/test-scenarios/intrigu
 ```json
 {
   "type": "setObjective", "id": "laissez-passer", "titre": "Le laissez-passer", "desc": "Convaincre l’intendant de signer.",
-  "quand": { "kind": "intrigue", "objectif": "laissez-passer", "adhesion": { "id": "interet-passager" } },
+  "when": { "kind": "intrigue", "objectif": "laissez-passer", "adhesion": { "id": "interet-passager" } },
   "auSolde": { "kind": "effet", "effet": { "type": "setFlag", "flag": "laissez-passer-obtenu" } },
   "intrigue": {
     "methode": { "id": "intrigue" }, "cible": { "presetId": "intendant" }, "complexite": { "id": "mineure" },
@@ -554,7 +554,7 @@ jouent, une Condition la lit. Exemple joué : `src/scenes/test-scenarios/intrigu
 - `leviers` : ce qui touche la cible, inconnu du joueur jusqu’à un acte qui le révèle ; son DR joue de toute façon.
   `inverse` : le levier agace, son DR se retranche.
 - `cadres` : un DR sous une Condition, pour toutes les tactiques ou les siennes.
-- `quand` : l’adhésion qui solde. Sans lui, l’intrigue se conclut sans que l’objectif se solde.
+- `when` : l’adhésion qui solde. Sans lui, l’intrigue se conclut sans que l’objectif se solde.
 - `demasque` : joué sur l’intrigant quand la cible le démasque ; l’objectif échoue, puis la méthode joue ses propres
   `demasque` (celle du livre entache la réputation).
 
@@ -598,7 +598,7 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   avancé atteint, jamais un recul, et un stade antérieur lu après coup s'ajoute à son historique
   (`revealClue`, `src/noyau/monde/clues.ts`) ; un stade (`IndiceStade`) porte sa `prose` (verbatim quand `source` est posé, maison sans), un `documentId` (id d'un
   `narratif.documents`, #679), ou les deux — au moins l'un ; **`presetsPnj`** (`PresetPnj`) — PNJ
-  pré-composés (`base` = `ref('creature')`, la créature globale surchargée par `profil`/`apparence`) ; **`objets`**
+  pré-composés (`base` = `ref('creature')`, la créature globale surchargée par `profil`/`appearance`) ; **`objets`**
   — possessions propres à la campagne, chacune avec un profil fixe. L’entrée embarquée de
   `src/data/schemas/defs/objets/trappings.ts` conserve son enveloppe, sa source et ses affinages dans la portée du projet.
   Le catalogue global porte les variantes réglées et les Atouts au choix. **`documents`** (`DocumentNarratif`,
@@ -607,7 +607,7 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   (§ 9), provenance `source` (le passage qui pose l'état) OU `maison` (sa raison), exigée comme celle
   d'un billet (`refuserSansProvenance`), `forme` ∈ `heros { identite? }` | `enum { valeurs }`.
 - **Ambitions** (`Ambition`) — chacune a sa `sorte` (`sortesDAmbition.json`), sa `cible` quand la sorte fait tenir un
-  Trait, et ses `etapes`, franchies dès que leur Condition `quand` est vraie. `heritiers` (`{ quand, cible }`, dans
+  Trait, et ses `etapes`, franchies dès que leur Condition `when` est vraie. `heritiers` (`{ when, cible }`, dans
   l'ordre) dit qui succède à la Cible. La Condition `abattu { cible, min? }` compte les adversaires que le groupe a mis
   hors de combat ; quand une étape l'attend de la Cible, chaque héritier doit avoir la sienne. Les ops
   `accorderUneAmbition` et `accomplirUneAmbition` donnent une place de plus au carnet et règlent la plus ancienne.
@@ -836,17 +836,17 @@ variantes que chaque type admet sont déclarées dans `psychology.json` (`cibles
 - **Portée** : le personnage est une entité de la MÊME scène, `validateScene` refuse un id qu'aucune ne porte.
   Le Trait posé du catalogue `src/data` et la péripétie de route (`worldMap.routes[].perils`) refusent `@id`.
 - **Affichage** : le nom de l'individu, à défaut « une personne de la scène », jamais son id.
-- **Groupes du lieu** : `Scene.groups` (ids de `groups.json` qu'un porteur déclare, champ « Groupes du lieu » du
+- **Groupes du lieu** : `Scene.groupes` (ids de `groups.json` qu'un porteur déclare, champ « Groupes du lieu » du
   pli Scène de l'Inspector) fait de la scène la source de ces Groupes pour tout Trait psy qui les vise, en combat
   comme hors combat (`etiquetteDeScene`, `src/noyau/monde/porteurs.ts`).
 - **Groupes d’une possession** : renseigner « Groupes de l’objet » sur sa fiche de catalogue ou dans les objets
-  du narratif (`narratif.objets[].groups`). Pour montrer une possession d’auteur sur un PNJ, la déclarer portée
+  du narratif (`narratif.objets[].groupes`). Pour montrer une possession d’auteur sur un PNJ, la déclarer portée
   dans son inventaire. Quand la possession est en vue, ses Groupes sont une source de Psychologie dont les
   effets n’ajoutent aucun Groupe à son porteur (#3045, Q4).
 
 ## 11. Règles d'or
 
-- **IDS partout** — `creature`/`skill`/`spell`/`inventaire`/`species`/`tenue`/`trappingId`/`factorId`/`roleId` sont
+- **IDS partout** — `creature`/`skill`/`spell`/`inventaire`/`species`/`tenue`/`trappingId`/`factorId`/`role` sont
   des ids STABLES. Un libellé est un défaut silencieux (poison). Doctrine : AGENTS.md, encadré « id STABLE ».
 - **Personne ne lit le journal** — tout dénouement pertinent est une surface VISIBLE au moment (dialogue,
   modale, effet à l'écran), le `journal` ne fait que rappeler.

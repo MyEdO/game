@@ -34,7 +34,7 @@ const regle = (id: string) => ({ id, type: 'reglesOptionnelles' as const, label:
 
 const signe = (id: string, min: number, max: number, o: Partial<Signe> = {}): Signe => ({
   id, label: id, min, max, source, desc: 'Signe de test.', signe: 'Signe', classique: 'Classique', ascendant: 'Ascendant',
-  dates: 'Dates', dieux: 'Dieux', apparence: 'Apparence', ...o,
+  dates: 'Dates', dieux: 'Dieux', appearance: 'Apparence', ...o,
 });
 
 /** Une variante d'une rangée à sous-tirage : sa plage, son sous-tirage et ses effets, sans les champs imprimés de la rangée. */

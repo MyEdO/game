@@ -227,7 +227,7 @@ describe('l’établissement d’un lieu', () => {
 
   it('ne s’offrent que les générateurs de sa sorte ; tirer réécrit son nom, son repos et ses offres d’un cran, et garde le reste', () => {
     const gardes = { scene: { id: 'atelier' }, bienDeHeros: true } as const;
-    const s = surLeLieu({ ...gardes, label: 'Ancien nom', rest: { quality: 'grande' } });
+    const s = surLeLieu({ ...gardes, label: 'Ancien nom', rest: { qualiteDuRepos: 'grande' } });
     expect(elements(s, SOUS)).toEqual([`${SOUS}/tirer/${TAVERNE.id}`, `${SOUS}/imposer/${TAVERNE.id}`]);
     expect(elements(s, `lieu/etablissement/${LA}/tirage`)).toEqual([`lieu/etablissement/${LA}/tirage/tirer/${BOUTIQUE.id}`, `lieu/etablissement/${LA}/tirage/imposer/${BOUTIQUE.id}`]);
     const tire = jouer(s, TIRER_ICI);

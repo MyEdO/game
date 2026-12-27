@@ -111,7 +111,7 @@ describe('applyRecoveryDay — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l
     const c = combattantDeTest({
       kind: 'heros', characteristics: { endurance: 40 }, wounds: blessuresDeBase(12, 4), advantage: elanFixe(3),
       diseases: [{
-        id: 'mal-de-repos', phase: 'active', symptoms: [{ symptomId: 'malaise' }],
+        id: 'mal-de-repos', phase: 'active', symptoms: [{ symptom: 'malaise' }],
         minutesLeft: MINUTES_PER_DAY, durationMinutes: MINUTES_PER_DAY,
       }],
     });

@@ -145,13 +145,13 @@ export function prixDeLaComposition(
   s: EtatDInterlude, heroId: string, def: ActivityDef, c: Pick<CompositionDActivite, 'batiment' | 'contact' | 'possession' | 'montant' | 'apports' | 'ouvrage' | 'atouts' | 'cibles'>,
 ): PrixSansTirage | AllocationDeLaComposition | undefined {
   const cat = catalogueDu(s);
-  if (def.prix) return prixDeLActivite(s, heroId, def.prix);
+  if (def.price) return prixDeLActivite(s, heroId, def.price);
   if (niveauAFinancer(s, heroId, def, c)) return { debits: Object.fromEntries(Object.entries(apportsDeLaComposition(heroId, c)).filter(([, n]) => n > 0)) };
-  if (c.batiment !== undefined) return niveauQuiSuit({}, entreeDe('lieuxServices', c.batiment, cat)?.niveaux)?.cout;
+  if (c.batiment !== undefined) return niveauQuiSuit({}, entreeDe('lieuxServices', c.batiment, cat)?.niveaux)?.price;
   if (c.contact !== undefined) return { montant: { brass: coutDuContact(c.contact, cat) }, payeur: 'heros' };
   const ref = etablissementADevelopper(s, heroId, def);
   const developpe = ref && etablissementDe(s.worldMap, ref);
-  if (developpe) return niveauQuiSuit(developpe, entreeDe('lieuxServices', developpe.kind.id, cat)?.niveaux)?.cout;
+  if (developpe) return niveauQuiSuit(developpe, entreeDe('lieuxServices', developpe.kind.id, cat)?.niveaux)?.price;
   const commande = ouvrageACommander(def, c, cat);
   if (commande) {
     const brass = prixDeLArtefactCommande(garanti(herosDe(s, heroId), heroId, 'héros qui commande'), def, commande, cat);
@@ -169,7 +169,7 @@ export function prixDeLaComposition(
   const pris = rabais ? c.montant ?? 0 : 0;
   return {
     montant: { brass: prixDuNavire(c.possession, cat) - pris * (rabais ? toBrass(toMoney(rabais.parUnite)) : 0) },
-    ...(rabais && pris > 0 ? { objets: [{ fret: rabais.fret, enc: pris }] } : {}),
+    ...(rabais && pris > 0 ? { objets: [{ cargo: rabais.cargo, enc: pris }] } : {}),
     payeur: 'heros',
   };
 }

@@ -269,7 +269,7 @@ export const REGIMES_DE_MANOEUVRE = {
   'grantFreeAttack.surLeJetDeLAuteur': 'admis',
   'grantFreeAttack.aLaRonde': 'admis',
   'grantFreeAttack.nue': 'admis',
-  'grantFreeAttack.qualites': 'admis',
+  'grantFreeAttack.qualities': 'admis',
   oupsDeLAuteur: 'admis',
 } as const satisfies Regimes;
 

@@ -39,21 +39,21 @@ const sous = (regles: NonNullable<LivreDeTest['regles']> = {}, coeur: '4e' | '5e
   'etats.json': [
     etat('hemorragique', {
       aLaSortie: [{ op: 'condition', id: { id: 'extenue' } }],
-      retireParSoins: { libelle: 'Arrêter l’Hémorragie', difficulty: 'intermediaire', bandage: true, soinAuxAnimaux: true },
+      retireParSoins: { label: 'Arrêter l’Hémorragie', difficulty: 'intermediaire', bandage: true, soinAuxAnimaux: true },
       variants: [
-        variante({ coeur: '5e', blessures: 'coeur' }, { aLaSortie: [{ op: 'condition', id: { id: 'extenue' } }], retireParSoins: { libelle: 'Arrêter l’Hémorragie', difficulty: 'intermediaire', intBonus: true, bandage: true } }),
-        variante({ blessures: 'aa' }, { aLaSortie: [{ op: 'condition', id: { id: 'extenue' } }], retireParSoins: { libelle: 'Arrêter l’Hémorragie', difficulty: 'accessible', bandage: true, soinAuxAnimaux: true } }),
+        variante({ coeur: '5e', blessures: 'coeur' }, { aLaSortie: [{ op: 'condition', id: { id: 'extenue' } }], retireParSoins: { label: 'Arrêter l’Hémorragie', difficulty: 'intermediaire', intBonus: true, bandage: true } }),
+        variante({ blessures: 'aa' }, { aLaSortie: [{ op: 'condition', id: { id: 'extenue' } }], retireParSoins: { label: 'Arrêter l’Hémorragie', difficulty: 'accessible', bandage: true, soinAuxAnimaux: true } }),
       ],
     }),
     etat('empoisonne', {
-      retireParSoins: { libelle: 'Traiter l’Empoisonnement', difficulty: 'intermediaire' },
-      variants: [variante({ coeur: '5e' }, { retireParSoins: { libelle: 'Traiter l’Empoisonnement', difficulty: 'intermediaire', perSL: { every: 1, amount: 1, apresLePremier: true } } })],
+      retireParSoins: { label: 'Traiter l’Empoisonnement', difficulty: 'intermediaire' },
+      variants: [variante({ coeur: '5e' }, { retireParSoins: { label: 'Traiter l’Empoisonnement', difficulty: 'intermediaire', perSL: { every: 1, amount: 1, apresLePremier: true } } })],
     }),
     etat('inconscient', { nonCumulable: true, aLaSortie: [{ op: 'condition', id: { id: 'a-terre' } }, { op: 'condition', id: { id: 'extenue' } }] }),
     etat('a-terre', { nonCumulable: true }),
     etat('extenue'),
-    etat('munition-logee', { blessureRetenueParPion: true, retireParSoins: { libelle: 'Retirer une munition', difficulty: 'intermediaire', perSL: { every: 1, amount: 0 } } }),
-    etat('harpon-barbele', { retireParSoins: { libelle: 'Arracher un harpon barbelé', difficulty: 'difficile', perSL: { every: 1, amount: 0 }, blessures: 1 } }),
+    etat('munition-logee', { blessureRetenueParPion: true, retireParSoins: { label: 'Retirer une munition', difficulty: 'intermediaire', perSL: { every: 1, amount: 0 } } }),
+    etat('harpon-barbele', { retireParSoins: { label: 'Arracher un harpon barbelé', difficulty: 'difficile', perSL: { every: 1, amount: 0 }, blessures: 1 } }),
   ],
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
     type: 'reglesOptionnelles', id: 'structure-soin-magique', label: 'Soin magique d’une Structure', ref: 'AA 10 l.134',

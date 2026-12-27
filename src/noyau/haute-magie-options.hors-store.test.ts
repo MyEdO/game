@@ -37,7 +37,7 @@ const COMMUN = sortEnCombat('commun', feuilleDOps('target', { op: 'charMod', cha
 const MALEFICE = sortEnCombat('malefice-gene', feuilleDOps('target', { op: 'grantTrait', trait: { id: 'ethere' } }), { domainId: { id: 'dhar' } });
 const FAVEUR = sortEnCombat('faveur-genee', feuilleDOps('target', car('force', 10)), { domainId: { id: 'feu' } });
 const SUSPEND = sortEnCombat('suspend', feuilleDOps('target', { op: 'suspendreLObjet', auChoix: true }), { domainId: HAUTE });
-const SUSPEND_LE_MAUDIT = sortEnCombat('suspend-le-maudit', feuilleDOps('target', { op: 'suspendreLObjet', magiques: true, qualites: ['maudit'] }));
+const SUSPEND_LE_MAUDIT = sortEnCombat('suspend-le-maudit', feuilleDOps('target', { op: 'suspendreLObjet', magiques: true, qualities: ['maudit'] }));
 const ESSAI = sortEnCombat('essai', feuilleDOps('target', { op: 'dissiper', sorts: 'tous', domaines: ['dhar'], essai: true }), { domainId: HAUTE });
 const RELEVE = sortEnCombat('releve', feuilleDOps('target', { op: 'heal', amount: 1 }), surincantation(option('mort', 4, {
   sort: { target: { kind: 'count', n: 1, morts: true }, duration: { kind: 'clock', value: 4, unit: 'minutes' } },

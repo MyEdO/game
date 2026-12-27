@@ -391,7 +391,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le `skillMod` que porte chaqu
 
 describe('la Désorientation : −1 DR à tout Test d’Agilité, de Dextérité ou d’Intelligence (Lustria 79 l.140)', () => {
   const malade = (skill: string, coeur: Coeur, de: number, atteint: boolean) => {
-    const h = porteur(0, atteint ? { diseases: [{ id: 'thought-fog', phase: 'active', symptoms: [{ symptomId: 'desorientation-lustria' }] }] as never } : {});
+    const h = porteur(0, atteint ? { diseases: [{ id: 'thought-fog', phase: 'active', symptoms: [{ symptom: 'desorientation-lustria' }] }] as never } : {});
     banqueAvec([h], coeur);
     const { success, sl } = jeterLeDe({ porteur: 'h', teste: { skill: { id: skill } } }, de, cibleDuTest(43));
     return { success, sl };

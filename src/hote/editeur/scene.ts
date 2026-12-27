@@ -205,7 +205,7 @@ function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (C
     ...reglette('scene/toiture/pente', t('ecran.editeur.toiture.pente', { v: toit.pitchDeg }), toit.pitchDeg, PAS_DE_PENTE, (v) => sur({ toiture: { pitchDeg: v } })),
     ...reglette('scene/toiture/comble', t('ecran.editeur.toiture.comble', { v: toit.riseMaxStoreys }), toit.riseMaxStoreys, PAS_D_ETAGE, (v) => sur({ toiture: { riseMaxStoreys: v } })),
     choix('scene/repos', t('ecran.editeur.scene.repos'), LIEUX.map((l) => boutonDEdition(`scene/repos/${l}`, t(`ecran.editeur.zone.lieu.${l}`), sur({ repos: { lieux: { [l]: !repos[l] } } }), !!repos[l]))),
-    choix('scene/repos/qualite', t('ecran.editeur.zone.qualite'), QUALITES_DE_REPOS.map(([q, libelle]) => boutonDEdition(`scene/repos/qualite/${q}`, libelle, sur({ repos: { qualite: q } }), (repos.quality ?? 'normale') === q))),
+    choix('scene/repos/qualite', t('ecran.editeur.zone.qualite'), QUALITES_DE_REPOS.map(([q, libelle]) => boutonDEdition(`scene/repos/qualite/${q}`, libelle, sur({ repos: { qualite: q } }), (repos.qualiteDuRepos ?? 'normale') === q))),
     ...(aubergeDeScene ? boutonsDesCouchages('scene/repos', couchagesAuChoix(aubergeDeScene, s.catalogue), (couchage) => sur({ repos: { couchage } })) : []),
     ...(scene.rest?.couchages === undefined ? [] : [boutonDEdition('scene/repos/couchages/retirer', t('ecran.editeur.couchage.retirerDeclarees'), sur({ repos: { couchages: null } }))]),
     ...(Object.keys(scene.flags).length ? [

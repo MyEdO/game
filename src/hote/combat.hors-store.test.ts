@@ -173,8 +173,8 @@ describe('MyEdO/game#5786 — deux camps d’entités personnage sans héros, ch
   }]);
   poserLeDataset('careers', (livre) => [...livre, { id: CARRIERE, type: 'careers', label: 'Carrière de la fixture', class: { id: 'citadins' }, source }]);
   poserLeDataset('careerLevels', (livre) => [...livre, {
-    id: `${CARRIERE}-1`, type: 'careerLevels', label: 'Niveau 1', source, career: { id: CARRIERE }, level: 1,
-    skills: [], talents: [], characteristics: [], status: { tier: 'bronze', standing: 1 }, trappings: [],
+    id: `${CARRIERE}-1`, type: 'careerLevels', label: 'Niveau 1', source, carriere: { id: CARRIERE }, level: 1,
+    skills: [], talents: [], characteristics: [], statut: { tier: 'bronze', standing: 1 }, trappings: [],
   }]);
 
   /** Un adversaire de chaque porteur : créature, statbloc, PNJ de carrière, PNJ façon PJ. */

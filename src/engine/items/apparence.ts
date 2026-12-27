@@ -13,7 +13,7 @@ export type SourceDeForme = Pick<Weapon, 'shape' | 'apparence' | 'natural' | 'tr
 export function apparencesCandidates(x: SourceDeForme, cat: Catalogue = catalogueDuProcessus()): string[] {
   if (x.natural || !x.shape) return [];
   const apparence = entreeDe('apparences', x.apparence, cat);
-  const racine = apparence?.forme?.id ?? apparence?.id;
+  const racine = apparence?.shape?.id ?? apparence?.id;
   return apparence && racine === x.shape.id && apparence.id !== racine
     ? [apparence.id, x.shape.id] : [x.shape.id];
 }

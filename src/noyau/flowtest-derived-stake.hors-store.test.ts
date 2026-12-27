@@ -113,7 +113,7 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   'profils-de-voyage.json': () => profilsDeVoyage.flatMap((p) => noeudsTestDe(p.orientation).map((n) => ({ entryId: p.id, stake: n.test.stake }))),
   // `siForcee.prix` d'une séquelle de monte (EDOC 07 l.159) : le foyer est l'INCIDENT, que l'enjeu authoré nomme ;
   // `payerLePrixDuJour` (`journeeEnSelle.ts`) le passe tel quel à `routeTriggeredTest`.
-  'incidents-monture.json': () => catalogueNaval['incidents-monture.json'].entries.flatMap((i) => noeudsTestDe(i.mount?.siForcee?.prix).map((n) => ({ entryId: i.id, stake: n.test.stake }))),
+  'incidents-monture.json': () => catalogueNaval['incidents-monture.json'].entries.flatMap((i) => noeudsTestDe(i.mount?.siForcee?.price).map((n) => ({ entryId: i.id, stake: n.test.stake }))),
   // `epreuve` et `consequence` d'un temps d'Étape (EDOC 08 l.86 ; LSS 35 l.65 ; Lustria 83 l.56) : le foyer est le TEMPS, que
   // l'enjeu authoré nomme ; `etapeEpreuve` et `etapeSuiteDuTemps` (`travelPostes.ts`) les passent tels quels à `runFlow`.
   'weather.json': () => catalogueNaval['weather.json'].conditions.flatMap((c) => [c.epreuve, c.consequence].flatMap((f) => noeudsTestDe(f)).map((n) => ({ entryId: c.id, stake: n.test.stake }))),

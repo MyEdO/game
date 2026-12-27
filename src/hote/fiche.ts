@@ -937,7 +937,7 @@ const ICONE_DE_CONTACT = iconeDe('social/accord');
 /** L'expert que connaît `f`, en page : son nom et son métier ; `undefined` : aucun. LDB 23 l.126 ; CRB 048 l.88 */
 const pageDeLExpert = (etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur): Entite | undefined => {
   const expert = membreParId(etat, f.id)?.expertConnu;
-  return expert && entite('expert', expert.nom, [ICONE_DE_CONTACT, puce('metier', t('ecran.expert.metier'), metierDeLaPersonne(expert, expert.sexe, catalogueDu(etat)))]);
+  return expert && entite('expert', expert.nom, [ICONE_DE_CONTACT, puce('metier', t('ecran.expert.metier'), metierDeLaPersonne(expert, expert.sex, catalogueDu(etat)))]);
 };
 /** Le dessin d'une Faveur. */
 const ICONE_DE_FAVEUR = iconeDe('fichier/document');

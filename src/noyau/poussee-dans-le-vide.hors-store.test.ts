@@ -43,7 +43,7 @@ const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const SORT = {
   id: 'poussee-de-fixture', type: 'spells', label: 'Poussée de fixture', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
   range: { kind: 'self' }, target: { kind: 'area', span: 'radius', meters: 4, excludesCaster: true }, duration: { kind: 'instant' }, desc: 'Texte.', source: SOURCE,
-  effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'push', meters: 4, impact: { degats: 30 } }] } },
+  effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'push', meters: 4, impact: { damage: 30 } }] } },
 };
 /** La Langue préhensile et le Trait qui la porte. LDB 85 l.213 */
 const LANGUE = {
@@ -267,7 +267,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
     const { H, E, T } = auBord({ ennemis: 2 });
     poserEn(T, { x: BORD + 1, y: 10 });
     sousLesDes(() => runCombatFlow({ get: banc.getState, set: banc.setState, target: relu(E), caster: relu(H), label: 'Poussée' },
-      { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ ...POUSSE, impact: { degats: 30, personnages: true } }] } }));
+      { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ ...POUSSE, impact: { damage: 30, personnages: true } }] } }));
     finir();
     expect([relu(E).pos, perdues(E), perdues(T)]).toMatchObject([{ x: BORD, y: 10 }, 0, 0]);
   });
@@ -336,7 +336,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
   it('l’op `push` : l’impact ne frappe que l’obstacle, et l’op qui la suit attend les dés de la chute', () => {
     const { H, E } = auBord();
     sousLesDes(() => runCombatFlow({ get: banc.getState, set: banc.setState, target: relu(E), caster: relu(H), label: 'Poussée' }, { kind: 'sequence', etapes: [
-      { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ ...POUSSE, impact: { degats: 30 } }] } },
+      { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ ...POUSSE, impact: { damage: 30 } }] } },
       { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'aveugle' }, value: 1 }] } },
     ] } as never));
     expect(hasCondition(relu(E), 'aveugle'), 'la suite attend').toBe(false);

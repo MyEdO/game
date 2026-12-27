@@ -7132,8 +7132,8 @@
         "crew": 2,
         "carburant": {
           "heures": 6,
-          "cargaison": {
-            "cargaison": {
+          "cargo": {
+            "cargo": {
               "id": "charbon"
             },
             "enc": 7
@@ -7255,8 +7255,8 @@
         "crew": 3,
         "carburant": {
           "heures": 6,
-          "cargaison": {
-            "cargaison": {
+          "cargo": {
+            "cargo": {
               "id": "charbon"
             },
             "enc": 10
@@ -7359,8 +7359,8 @@
         "crew": 10,
         "carburant": {
           "heures": 6,
-          "cargaison": {
-            "cargaison": {
+          "cargo": {
+            "cargo": {
               "id": "charbon"
             },
             "enc": 14

@@ -51,7 +51,7 @@ const PROLONGEANT = symptome('prolongeant-de-fixture', { onTick: { test: { ...TE
 const jours = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unit: 'days' });
 const MALADIE = {
   id: 'maladie-de-fixture', type: 'maladies', label: 'Maladie de fixture', desc: 'Maladie de fixture.', source: sourceDuCoeur('4e'),
-  contractDifficulty: 'accessible', incubation: jours(0), duration: jours(5), symptoms: [{ symptomId: 'octroye-de-fixture' }],
+  contractDifficulty: 'accessible', incubation: jours(0), duration: jours(5), symptoms: [{ symptom: 'octroye-de-fixture' }],
 } as unknown as Maladie;
 
 const cat = catalogueAvec({ 'symptoms.json': [OCTROYE, CERTAIN, CONTAGIEUX, VISIBLE, TARDIF, PROLONGEANT], 'maladies.json': [MALADIE] });
@@ -70,8 +70,8 @@ const passifs = (c: Combatant) => diseasePassiveOps(c, cat).map(({ op }) => op);
 describe('porte des symptômes actifs : l’octroi sans maladie', () => {
   it('pose un effet à durée qui porte le symptôme, lu par chaque lecteur de la porte, puis retiré avec lui', () => {
     const c = empoisonne();
-    expect(c.activeEffects?.map((e) => [e.grantedSymptom, e.duration, e.source])).toEqual([[{ symptomId: OCTROYE.id }, { scale: 'clock', until: 120 }, POISON]]);
-    expect(activeSymptoms(c).map((s) => s.inst.symptomId)).toEqual([OCTROYE.id]);
+    expect(c.activeEffects?.map((e) => [e.grantedSymptom, e.duration, e.source])).toEqual([[{ symptom: OCTROYE.id }, { scale: 'clock', until: 120 }, POISON]]);
+    expect(activeSymptoms(c).map((s) => s.inst.symptom)).toEqual([OCTROYE.id]);
     expect(passifs(c)).toEqual([{ op: 'testMod', amount: -10, characteristic: 'sociabilite' }]);
     expect(hasActiveCapability(c, 'nausea', cat)).toBe(true);
     expect(symptomeALaCapacite(c, 'nausea', cat)).toEqual({ kind: 'symptome', id: OCTROYE.id });
@@ -94,7 +94,7 @@ describe('porte des symptômes actifs : l’octroi sans maladie', () => {
   it('s’aggrave sans maladie : l’effet porte la sévérité, ses passifs la suivent', () => {
     const c = empoisonne();
     const faits = faitsDe(applyOps(c, [{ op: 'aggravateSymptom', symptom: { id: OCTROYE.id }, severity: 'grave' } as GameOp], ctx()));
-    expect(c.activeEffects?.[0].grantedSymptom).toEqual({ symptomId: OCTROYE.id, severity: 'grave' });
+    expect(c.activeEffects?.[0].grantedSymptom).toEqual({ symptom: OCTROYE.id, severity: 'grave' });
     expect(passifs(c)).toEqual([{ op: 'testMod', amount: -30, characteristic: 'sociabilite' }]);
     expect(faits.some((f) => f.genre === 'effet' && 'op' in f && f.op.op === 'aggravateSymptom')).toBe(true);
   });
@@ -122,7 +122,7 @@ describe('cycle quotidien d’un symptôme octroyé', () => {
     vivreUnJour(c, auxDes(aucunDe, cat), defer, false, undefined, cat);
     expect(specs.map((s) => [s.kind, s.difficulty, s.test, s.meta])).toEqual([[
       'maladie-test-quotidien', 'accessible', { skill: { id: 'resistance' }, contexte: 'etat' },
-      { source: POISON, symptomId: OCTROYE.id, opsEchec: [{ op: 'condition', id: { id: 'extenue' } }] },
+      { source: POISON, symptom: OCTROYE.id, opsEchec: [{ op: 'condition', id: { id: 'extenue' } }] },
     ]]);
   });
 

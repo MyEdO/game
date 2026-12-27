@@ -149,7 +149,7 @@ describe('l’argument d’une Qualité (ADE II 04 l.118-133, l.167, #738)', () 
     expect(juge(schema, [q('avec-source-738', { ...lit, specsSource: 'remedes' })])).toEqual([]);
   });
   it('`poserDesQualites` tire la Cible d’une seule Qualité, sans argument posé, dont la source admet toute la table', () => {
-    const pose = (qualites: object[]) => ({ op: 'poserDesQualites', qualites, cible: { pick: 1, table: { id: 'creature-aleatoire' } } });
+    const pose = (qualities: object[]) => ({ op: 'poserDesQualites', qualities, cible: { pick: 1, table: { id: 'creature-aleatoire' } } });
     expect(juge(gameOpSchema, pose([{ id: 'tueuse-738' }]), 'nain')).toEqual([]);
     expect(juge(gameOpSchema, pose([{ id: 'tueuse-738' }]), 'nain', 'inconnu-738')).toEqual(['cible']);
     expect(juge(gameOpSchema, pose([{ id: 'nue-738' }]), 'nain')).toEqual(['cible']);

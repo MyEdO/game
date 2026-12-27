@@ -153,7 +153,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const gain = { carriere: carriereDesRevenus(h, pa.identite, cat), reussi: pa.success, parTalent: pa.parTalent };
       if (def.statut) return compteCommeLesRevenus(def, h) ? prendreLesRevenus(get, set, h, pct, { statut: def.statut, gain }) : gagnerLesRevenus(get, set, h, pct, { statut: def.statut });
       const source = sourceDuHeros(get(), h.id, pa.sourceId);
-      const emprunt = pa.identite === undefined ? undefined : { ...garanti(entreeDe('careerLevels', pa.identite, cat), pa.identite, 'identité').status, impose: true } as const;
+      const emprunt = pa.identite === undefined ? undefined : { ...garanti(entreeDe('careerLevels', pa.identite, cat), pa.identite, 'identité').statut, impose: true } as const;
       const revenus = prendreLesRevenus(get, set, h, pct, source ? { statut: source.statut, sourceId: source.id } : { statut: emprunt, gain });
       if (!source) return revenus;
       return { ...revenus, lines: [...revenus.lines, ...jouerLesSuitesDuGain(get, set, h, source.id)], patch: { ...revenus.patch, sourcesDeRevenus: [...st.sourcesDeRevenus ?? [], source.id] } };

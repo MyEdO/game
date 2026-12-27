@@ -1210,7 +1210,7 @@ function designerLesAdversaires(ctx: ExecCtx, auteur: Combatant, qui: AuChoixDeL
   const { battle, scene, catalogue: cat } = ctx.get();
   const quantite = (f: FormuleAuDR): number => Math.max(0, Math.round(valeurAuDR(f, auteur, oc, cat)));
   const candidats = !battle ? [] : parValeurAttendue(faire as Parameters<typeof parValeurAttendue>[0], auteur, adversairesADesigner(
-    { scene, combatants: battle.combatants, voile: voileDuLieu(ctx.get(), auteur) }, auteur, { ...qui, portee: qui.portee === undefined ? undefined : quantite(qui.portee) }, ctx.target, cat,
+    { scene, combatants: battle.combatants, voile: voileDuLieu(ctx.get(), auteur) }, auteur, { ...qui, portee: qui.range === undefined ? undefined : quantite(qui.range) }, ctx.target, cat,
   ), { catalogue: cat, combatants: battle.combatants, scene, lieu: faitsDuLieu(ctx.get) });
   const nombre = quantite(qui.count);
   const centre = qui.autourDeLaCible && ctx.target ? [ctx.target] : [];

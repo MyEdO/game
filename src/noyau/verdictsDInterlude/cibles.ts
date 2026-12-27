@@ -241,9 +241,9 @@ export function flowDeLActivite(
       if (o.op === 'blessureCritique' && o.severite === 'prixDeLObjet' && objet) return { ...o, severite: objet.prix };
       if (o.op === 'rembourser' && o.montant === undefined && montant !== undefined) return { ...o, montant };
       if (o.op === 'adherer' && !o.etablissement && rejoint?.etablissement !== undefined) return { ...o, etablissement: { lieu: { id: rejoint.lieu }, etablissement: { id: rejoint.etablissement } } };
-      if (o.op === 'commanderUnOuvrage' && o.qualites && commande) {
-        const { qualites, ...termes } = o;
-        return { ...termes, ouvrage: { id: commande.id, ...(commande.spec === undefined ? {} : { spec: commande.spec }), qualites: [...commande.capacites.map((id) => ({ id })), ...qualites] } };
+      if (o.op === 'commanderUnOuvrage' && o.qualities && commande) {
+        const { qualities: qualites, ...termes } = o;
+        return { ...termes, ouvrage: { id: commande.id, ...(commande.spec === undefined ? {} : { spec: commande.spec }), qualities: [...commande.capacites.map((id) => ({ id })), ...qualites] } };
       }
       if (o.op === 'etablirUnContact' && contact !== undefined) return { ...o, sortes: o.sortes.filter((x) => x === contact) };
       if (o.op !== 'financerUneExpedition' || !o.bornes || montant === undefined) return o;

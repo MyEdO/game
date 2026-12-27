@@ -33,7 +33,7 @@ export function effectiveWeaponDamage(
   const flat = 'flat' in d ? d.flat : 0;
   const dt = effectiveDamageTaken(w, cat);
   const reduced = flat >= 0 ? Math.max(0, flat - dt) : flat;
-  const salve = qualiteACapacite(appliquerAtoutOptionnel(w, undefined, cat), 'salvo', cat)?.qualite.caps?.salvo?.degats ?? 0;
+  const salve = qualiteACapacite(appliquerAtoutOptionnel(w, undefined, cat), 'salvo', cat)?.qualite.caps?.salvo?.damage ?? 0;
   return Math.max(0, (usesBF ? force.bf : 0) + passif + reduced + salve);
 }
 
@@ -197,8 +197,8 @@ export function retraitsDits(
  *  quel sans conséquence. Le DR de `c` pèse sur le Test (`attackModifiers`). AA 08 l.190 ; AA 08 l.314 ; AA 08 l.343 ;
  *  AA 10 l.148 ; ZI 13 l.193 ; LDB 62 l.139 ; CRB 086 l.19 ; CRB 086 l.98 */
 export function armeSousLaConsequence(w: Weapon, c: ConsequenceDeManiement | undefined): Weapon {
-  if (!c || (!c.qualites?.length && !c.removeQualities?.length && !c.removeType && !c.damageBonus)) return w;
-  const remplacees = c.qualites ?? [];
+  if (!c || (!c.qualities?.length && !c.removeQualities?.length && !c.removeType && !c.damageBonus)) return w;
+  const remplacees = c.qualities ?? [];
   return {
     ...w,
     ...(remplacees.length ? { qualities: [...w.qualities.filter((q) => !remplacees.some((r) => r.id === q.id)), ...remplacees.map(qualityInstance)] } : {}),
@@ -210,9 +210,9 @@ export function armeSousLaConsequence(w: Weapon, c: ConsequenceDeManiement | und
 
 /** Ce que l'attaque gratuite `op` d'`auteur` ajoute à son arme (`armeSousLaConsequence`) : ses Dégâts et ses Qualités. TOS 29 ;
  *  HEPG 30 l.33 */
-export const supplementDeLaFrappe = ({ bonusDegats, qualites }: Pick<Extract<GameOp, { op: 'grantFreeAttack' }>, 'bonusDegats' | 'qualites'>, auteur: Combatant, cat: Catalogue): ConsequenceDeManiement => ({
+export const supplementDeLaFrappe = ({ bonusDegats, qualities: qualites }: Pick<Extract<GameOp, { op: 'grantFreeAttack' }>, 'bonusDegats' | 'qualities'>, auteur: Combatant, cat: Catalogue): ConsequenceDeManiement => ({
   ...(bonusDegats === undefined ? {} : { damageBonus: valeurSansTirage(bonusDegats, auteur, cat) }),
-  ...(qualites ? { qualites: qualites.map((id) => ({ id })) } : {}),
+  ...(qualites ? { qualities: qualites.map((id) => ({ id })) } : {}),
 });
 
 /** L'arme `w` s'emploie-t-elle comme improvisée dans le contexte `ctx`. LDB 62 l.58, l.135, l.176 ; AA 08 l.212 ;
@@ -233,7 +233,7 @@ export function effectiveWeapon(arme: Weapon, ctx: WeaponContext | undefined, ca
   const improvisee = !!ctx?.atoutsDesImprovisees?.length && (employee.improvisee || !!entreeDe('trappings', arme.trappingId, cat)?.improvised);
   const gagnees = [...(ctx?.qualitesConferees ?? []), ...(improvisee ? ctx.atoutsDesImprovisees!.map((id) => ({ id })) : []), ...(ctx?.atoutsReleves ?? [])];
   const w = armeSousLaConsequence(employee.arme, {
-    ...(gagnees.length ? { qualites: gagnees } : {}),
+    ...(gagnees.length ? { qualities: gagnees } : {}),
     ...(ctx?.defautsIgnores?.length ? { removeQualities: [...ctx.defautsIgnores] } : {}),
   });
   return ctx?.passifsConferes?.length ? { ...w, passive: [...(w.passive ?? []), ...ctx.passifsConferes] } : w;

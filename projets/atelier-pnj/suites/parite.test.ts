@@ -63,9 +63,9 @@ poserLeDataset('species', (livre) => [...livre, ...[ESPECE, AUTRE_ESPECE].map((i
 }))]);
 poserLeDataset('careers', (livre) => [...livre, { id: carriere, type: 'careers', label: 'Carrière de la fixture', class: { id: 'citadins' }, races: [RACE], source }]);
 poserLeDataset('careerLevels', (livre) => [...livre, ...[1, 2, 3, 4].map((level) => ({
-  id: `${carriere}-${level}`, type: 'careerLevels' as const, label: `Niveau ${level} de la fixture`, career: { id: carriere }, level,
+  id: `${carriere}-${level}`, type: 'careerLevels' as const, label: `Niveau ${level} de la fixture`, carriere: { id: carriere }, level,
   skills: [{ id: 'charme' as const }, { id: 'calme' as const }], gain: { id: 'charme' as const }, talents: [{ id: 'affable' as const }, { id: 'sociable' as const }], trappings: [],
-  characteristics: ['force' as const], status: { tier: 'bronze' as const, standing: level }, source,
+  characteristics: ['force' as const], statut: { tier: 'bronze' as const, standing: level }, source,
 }))]);
 poserLeDataset('creatures', (livre) => [...livre,
   profilDeFixture(profilDEspece),
@@ -386,7 +386,7 @@ describe('Profil, identité et sources des Modif.', () => {
     choisir(racine, 'carriere', carriere);
     const niveau = levelsForCareer(carriere, catalogue())[0];
     expect(sousTitreMontre(racine)).toContain(`${niveau.label} (`);
-    expect(sousTitreMontre(racine)!.endsWith(`— ${libelleDuStatut(niveau.status)}`)).toBe(true);
+    expect(sousTitreMontre(racine)!.endsWith(`— ${libelleDuStatut(niveau.statut)}`)).toBe(true);
     choisir(racine, 'sousTitre', 'Sous-titre de test');
     expect(sousTitreMontre(racine)).toBe('Sous-titre de test');
     garder(racine);

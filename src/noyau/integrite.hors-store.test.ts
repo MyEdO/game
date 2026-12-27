@@ -44,7 +44,7 @@ const CAT = catalogueAvec({
       colonnes: [50, 100],
       risques: [
         { id: 'secousse', label: 'Secousse', actes: ['secousse'], issues: ['degradation', 'eboulement', 'effondrement'] },
-        { id: 'lourde', label: 'Arme lourde', actes: ['attaque'], qualites: ['lourde-du-banc' as never], issues: ['effondrement', 'effondrement', 'effondrement'] },
+        { id: 'lourde', label: 'Arme lourde', actes: ['attaque'], qualities: ['lourde-du-banc' as never], issues: ['effondrement', 'effondrement', 'effondrement'] },
         { id: 'geste', label: 'Geste', actes: ['maladresse', 'course', 'renversement'], tailles: ['moyenne'], issues: ['aucune', 'degradation', 'eboulement'] },
       ],
       eboulement: { rayonM: 2, flow: { kind: 'test', test: { skill: { id: 'esquive' }, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: coup(5) } },

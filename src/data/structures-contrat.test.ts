@@ -521,7 +521,7 @@ describe('la référence est ANCRÉE sur l’index des ids (contrats positifs)',
     ['careerLevels.json', 'skills', 'id,spec', 'skills.json'],
     ['careerLevels.json', 'skills', 'choix,id', 'skills.json'],
     ['criticals.json', 'id', 'id', 'etats.json'],
-    ['maladies.json', 'symptoms', 'symptomId', 'symptoms.json'],
+    ['maladies.json', 'symptoms', 'symptom', 'symptoms.json'],
     ['activities.json', 'table', 'id', 'tables.json'],
     [PAQUET_DE_TEST, 'ambush', 'encounter,scene', PAQUET_DE_TEST],
   ])('%s › %s {%s} est une occurrence de référence dont la cible résout vers %s', (dataset, champ, sig, cible) => {
@@ -635,9 +635,9 @@ describe('les concepts de VALEUR sont reconnus à leur noyau (contrats positifs)
   });
 
   it('un service à `prix` n’est ni une offre d’auberge ni un billet hors de leur pose (MyEdO/game#5468)', () => {
-    const service = { id: 'offrir', label: 'Offrir', prix: {} };
+    const service = { id: 'offrir', label: 'Offrir', price: {} };
     expect(classement(service, 'actions', PAQUET_DE_TEST), 'la clé `prix` seule ne nomme aucun concept.').toBeNull();
-    expect(classement({ prix: {} }, 'choices', PAQUET_DE_TEST)).toBeNull();
+    expect(classement({ price: {} }, 'choices', PAQUET_DE_TEST)).toBeNull();
     expect(classerValeur('id,prix,source', ['id', 'prix', 'source'], { dataset: PAQUET_DE_TEST, champ: 'couchages', poses: new Set(['offre-d-auberge']) })).toMatchObject({ concept: 'offre-d-auberge', statut: 'cible' });
   });
 

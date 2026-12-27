@@ -135,7 +135,7 @@ describe('le Trait posé (`traitInstanceSchema`) se lit dans le catalogue passé
   });
 
   it('un Trait à distance du seul catalogue refuse l’Allonge de son profil d’arme', () => {
-    expect(messages(traitInstanceSchema, { id: TRAIT_A_DISTANCE, profilDArme: { allonge: 'Longue' } })).toContain('L’Allonge se pose sur un profil de mêlée.');
+    expect(messages(traitInstanceSchema, { id: TRAIT_A_DISTANCE, profilDArme: { reach: 'Longue' } })).toContain('L’Allonge se pose sur un profil de mêlée.');
   });
 
   it('l’alignement d’une pose ne s’admet que sur un Trait qui tire ses mutations (EDOC 12 l.58 ; TT 10 l.153)', () => {
@@ -157,7 +157,7 @@ describe('la forme d’un Trait d’arme (`traitInstanceSchema.shape`) se lit da
     ],
     'apparences.json': [
       { id: RACINE, type: 'apparences', label: 'Forme d’arme du livre de test' },
-      { id: VARIANTE, type: 'apparences', label: 'Variante d’arme du livre de test', forme: { id: idDeFixture('apparence', RACINE) } },
+      { id: VARIANTE, type: 'apparences', label: 'Variante d’arme du livre de test', shape: { id: idDeFixture('apparence', RACINE) } },
     ],
     'trappings.json': [{ id: ARME, type: 'trappings', label: 'Arme du catalogue du livre de test', accord: 'feminin', categorie: 'melee', subType: null, availability: null, qualities: [], price: null, source: SOURCE }],
   });
@@ -210,7 +210,7 @@ describe('la prose d’un livre extrait (`refineProse`) se lit dans le registre 
 describe('l’apparence d’un objet se lit dans le catalogue passé', () => {
   const refus = `L’objet « ${OBJET} » n’admet pas l’apparence « ${APPARENCE} ».`;
   it('un objet donné du seul catalogue refuse une apparence qu’il n’admet pas', () => {
-    expect(messages(gameOpSchema, { op: 'giveTrapping', objet: { id: OBJET }, apparence: { id: APPARENCE } })).toContain(`GameOp « giveTrapping » : ${refus}`);
+    expect(messages(gameOpSchema, { op: 'giveTrapping', objet: { id: OBJET }, appearance: { id: APPARENCE } })).toContain(`GameOp « giveTrapping » : ${refus}`);
   });
 
   it('une apparence par objet porté, sur un objet du seul catalogue, refuse une apparence qu’il n’admet pas', () => {
@@ -226,13 +226,13 @@ describe('l’apparence d’un objet se lit dans le catalogue passé', () => {
     'books.json': LIVRES,
     'apparences.json': [
       { id: RACINE, type: 'apparences', label: 'Racine du livre de test' },
-      { id: VARIANTE, type: 'apparences', label: 'Variante du livre de test', forme: { id: idDeFixture('apparence', RACINE) } },
+      { id: VARIANTE, type: 'apparences', label: 'Variante du livre de test', shape: { id: idDeFixture('apparence', RACINE) } },
     ],
     'trappings.json': [objetDeLaRacine(OBJET_A_FORME)],
   });
 
   it('un objet donné du seul catalogue admet la variante de sa forme, du seul catalogue', () => {
-    expect(messages(gameOpSchema, { op: 'giveTrapping', objet: { id: OBJET_A_FORME }, apparence: { id: VARIANTE } }, CAT_DES_FORMES)).toEqual([]);
+    expect(messages(gameOpSchema, { op: 'giveTrapping', objet: { id: OBJET_A_FORME }, appearance: { id: VARIANTE } }, CAT_DES_FORMES)).toEqual([]);
   });
 
   it('une apparence par objet porté admet la forme de l’objet, du seul catalogue', () => {
@@ -249,7 +249,7 @@ describe('l’apparence d’un objet se lit dans le catalogue passé', () => {
     };
 
     it('objet donné (`giveTrapping`)', () => {
-      expect(sousLesObjets(gameOpSchema, { op: 'giveTrapping', objet: { id: OBJET_DE_CAMPAGNE }, apparence: { id: VARIANTE } })).toEqual([]);
+      expect(sousLesObjets(gameOpSchema, { op: 'giveTrapping', objet: { id: OBJET_DE_CAMPAGNE }, appearance: { id: VARIANTE } })).toEqual([]);
     });
 
     it('apparence par objet porté', () => {

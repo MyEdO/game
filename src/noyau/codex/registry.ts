@@ -406,14 +406,14 @@ const amenagementEnClair = ({ count: nombre = 1, parmi, consacre }: Amenagements
 /** Un niveau d'une sorte d'établissement en clair : son coût (montant et objets), son prérequis, ses choix d'aménagement
  *  parmi les `marques` de la sorte, et ce qu'il apporte. */
 function niveauEnClair(n: NiveauDEtablissement, marques: readonly MarqueDeSorte[], cat: Catalogue): string {
-  const brass = n.cout.montant.brass;
+  const brass = n.price.montant.brass;
   return [
     tr('codex.fiche.coutDuNiveau', { cout: typeof brass === 'number' ? formatMoney(fromBrass(brass)) : humanizeFormula(brass, cat) }),
-    ...(n.cout.objets ?? []).map((o) => ('objet' in o
+    ...(n.price.objets ?? []).map((o) => ('objet' in o
       ? tr('codex.fiche.objetsDuNiveau', { n: o.count, objet: entreeDe('trappings', o.objet.id, cat)?.label ?? o.objet.id })
-      : tr('codex.fiche.fretDuNiveau', { enc: o.enc, cargo: entreeDe('cargoes', o.fret.id, cat)?.label ?? o.fret.id }))),
+      : tr('codex.fiche.fretDuNiveau', { enc: o.enc, cargo: entreeDe('cargoes', o.cargo.id, cat)?.label ?? o.cargo.id }))),
     ...(n.prerequis ? [tr('codex.fiche.prerequisDuNiveau', { condition: humanizeCondition(n.prerequis, [], false, cat) })] : []),
-    ...(n.apporte?.rest ? [tr('codex.fiche.reposDuNiveau', { qualite: libelleDeValeur(qualiteDeReposSchema, n.apporte.rest.quality) })] : []),
+    ...(n.apporte?.rest ? [tr('codex.fiche.reposDuNiveau', { qualite: libelleDeValeur(qualiteDeReposSchema, n.apporte.rest.qualiteDuRepos) })] : []),
     ...(n.apporte?.ravitaillement !== undefined ? [tr('codex.fiche.ravitaillementDuNiveau', { n: avecSigne(n.apporte.ravitaillement) })] : []),
     ...(n.apporte?.atelier ? [tr('codex.fiche.atelierDuNiveau', { competences: nomsDesCompetences(n.apporte.atelier.skills, cat), mod: avecSigne(n.apporte.atelier.mod ?? 0) })] : []),
     ...(n.apporte?.atelier?.materiauxOfferts ? [tr('codex.fiche.materiauxDuNiveau', { competences: nomsDesCompetences(n.apporte.atelier.materiauxOfferts, cat) })] : []),
@@ -560,7 +560,7 @@ const prixParSujetSection = (t: TrappingData, cat: Catalogue): CodexSection | nu
     return sujet ? [[sujet.id, sujet] as const] : [];
   }));
   return sujets.size
-    ? { title: tr('codex.fiche.prixParSujet'), layout: 'list', rows: [...sujets.values()].map((g): CodexRow => ({ t: 'kv', k: libelleDuGroupeDeRemedes(g, cat), v: priceLabel(g.prix) ?? '' })) }
+    ? { title: tr('codex.fiche.prixParSujet'), layout: 'list', rows: [...sujets.values()].map((g): CodexRow => ({ t: 'kv', k: libelleDuGroupeDeRemedes(g, cat), v: priceLabel(g.price) ?? '' })) }
     : null;
 };
 
@@ -570,7 +570,7 @@ const remedeDuSymptomeSection = (symptomId: string, cat: Catalogue): CodexSectio
   const g = groupeDeRemedeDe(symptomId, cat);
   return g ? {
     title: tr('codex.fiche.groupeDeRemedes'), layout: 'list',
-    rows: [{ t: 'kv', k: libelleDuGroupeDeRemedes(g, cat), v: join(priceLabel(g.prix) ?? undefined, libelleDeDifficulte(g.difficulty, coeurDeLaPartie(cat))) ?? '' }],
+    rows: [{ t: 'kv', k: libelleDuGroupeDeRemedes(g, cat), v: join(priceLabel(g.price) ?? undefined, libelleDeDifficulte(g.difficulty, coeurDeLaPartie(cat))) ?? '' }],
   } : null;
 };
 
@@ -817,8 +817,8 @@ const reverseSections = (category: string, id: string | readonly string[] | unde
  *  (« Bronze 1 → Or 1 »). Un seul échelon ⇒ statut simple ; aucune donnée ⇒ null (fait omis). */
 const careerStatusRange = (levels: readonly NiveauDeCarriere[]): string | null => {
   if (!levels.length) return null;
-  const first = levels[0].status;
-  const last = levels[levels.length - 1].status;
+  const first = levels[0].statut;
+  const last = levels[levels.length - 1].statut;
   return memeStatut(first, last) ? libelleDuStatut(first) : `${libelleDuStatut(first)} → ${libelleDuStatut(last)}`;
 };
 
@@ -1035,7 +1035,7 @@ const traitItem = (t: EntreeDuDataset<'traits'>, bibliotheque: BibliothequeDuCod
     sections: sections(
       chips(tr('codex.fiche.competence'), (chasse?.specialisations ?? []).map((spec) => idRefRow('skills', 'dressage', spec, undefined, cat))),
       chips(tr('codex.fiche.manoeuvresConferees'), (t.grantsManeuvers ?? []).map((r) => idRefRow('maneuvers', r.id, undefined, undefined, cat))),
-      chips(tr('codex.fiche.especes'), (t.especes ?? []).map((id) => idRefRow('especes', id, undefined, undefined, cat))),
+      chips(tr('codex.fiche.especes'), (t.species ?? []).map((id) => idRefRow('especes', id, undefined, undefined, cat))),
       chips(tr('codex.fiche.traitConfere'), t.confereTrait ? [idRefRow('traits', t.confereTrait.id, undefined, undefined, cat)] : []),
       passiveSection(t.passive, undefined, cat), passiveSection(t.aura && [{ op: 'aura', ...t.aura }], tr('codex.fiche.aura'), cat), effectsSection(t.effects, ETATS_DU_CODEX, undefined, cat),
       ...reverseSections('traits', t.id, bibliotheque, cat), // Créatures ayant ce trait · Mutations le conférant
@@ -1679,7 +1679,7 @@ function faitsDeLaTouche(s: SortDuCodex, cat: Catalogue): (CodexFact | null)[] {
     }) : null),
     fact(tr('codex.fiche.degatsDuSouffle'), souffle ? humanizeFormula(souffle.indice, cat) : null),
     ...(souffle?.types ?? []).map((l) => fact(refLabelAuCatalogue('breathTypes', l.type, undefined, cat), join(
-      l.degats === undefined ? tr('codex.fiche.sansDegats') : avecSigne(l.degats),
+      l.damage === undefined ? tr('codex.fiche.sansDegats') : avecSigne(l.damage),
       [...l.domaines.map((id) => refLabelAuCatalogue('domains', { id }, undefined, cat)), ...(l.dieux ?? []).map((id) => refLabelAuCatalogue('gods', { id }, undefined, cat))].join(', '),
     ))),
   ];
@@ -2074,7 +2074,7 @@ const CODEX_SPECS = {
       const className = libelleOuAbsence(entreeDe('classes', c.class.id, cat), 'classe', c.class.id);
       // Les échelons réunis en UN onglet « Progression », chacun suivi de ses alternatifs.
       const levelSections: CodexSection[] = entreesDeNiveau(c.id, cat).map((lv) => ({
-        title: tr('codex.fiche.niveau', { level: lv.level, label: lv.label, status: libelleDuStatut(lv.status) }),
+        title: tr('codex.fiche.niveau', { level: lv.level, label: lv.label, status: libelleDuStatut(lv.statut) }),
         layout: 'chips' as const,
         rows: [
           // Les Caractéristiques avancées sont des IDS (`CharKey` = id de `characteristics.json`) :
@@ -2424,7 +2424,7 @@ const CODEX_SPECS = {
   maladies: {
     label: 'codex.fiche.maladies', genre: 'codex.genre.maladies', group: 'effets',
     build: (_bibliotheque, cat) => collectionDuCatalogue('maladies', cat).map((m) => depuisEnveloppe(m, {
-      sub: m.symptoms.map((s) => refLabelAuCatalogue('symptoms', { id: s.symptomId }, undefined, cat)).join(', '),
+      sub: m.symptoms.map((s) => refLabelAuCatalogue('symptoms', { id: s.symptom }, undefined, cat)).join(', '),
       meta: facts(
         fact(tr('codex.fiche.contraction'), m.contractDifficulty ? epreuveDite(sujetDeContraction(m.id, cat), m.contractDifficulty, cat) : null),
         fact(tr('codex.fiche.epreuveTiree'), m.epreuveTiree?.entries.map((r) => tr('codex.fiche.rangeeDEpreuve', {
@@ -2453,7 +2453,7 @@ const CODEX_SPECS = {
         title: titre, layout: 'list' as const,
         rows: symptoms.map((s) => ({
           // `spec` = localisation/précision imprimée de l'instance (« Gonflement (Visage et tête) », EDO 11 l.119).
-          t: 'kv', k: `${refLabelAuCatalogue('symptoms', { id: s.symptomId }, undefined, cat)}${s.spec ? ` (${s.spec})` : ''}`,
+          t: 'kv', k: `${refLabelAuCatalogue('symptoms', { id: s.symptom }, undefined, cat)}${s.spec ? ` (${s.spec})` : ''}`,
           v: [s.severity ? libelleDeValeur(symptomSeveritySchema, s.severity) : null, s.difficulty ? tr('codex.fiche.test2', { v: libelleDeDifficulte(s.difficulty, coeurDeLaPartie(cat)) }) : null, s.epargne ? tr('codex.fiche.epargneDe', { v: humanizeCondition(s.epargne, [], false, cat) }) : null].filter(Boolean).join(' · ') || '—',
         } as CodexRow)),
       }))),
@@ -2966,7 +2966,7 @@ const CODEX_SPECS = {
       const caracteristiques = [...new Set(places.flatMap(({ characteristics }) => characteristics))];
       return depuisEnveloppe(lv, {
         label: entryKey(lv, cat),
-        sub: libelleDuStatut(lv.status), group: ouListe([...new Set(places.map(({ career }) => entreeDe('careers', career.id, cat)?.label ?? career.id))]),
+        sub: libelleDuStatut(lv.statut), group: ouListe([...new Set(places.map(({ carriere: career }) => entreeDe('careers', career.id, cat)?.label ?? career.id))]),
         sections: sections(
           caracteristiques.length ? { title: tr('codex.fiche.caracteristiquesAvancees'), layout: 'chips', rows: charRefRows(caracteristiques) } : null,
           chips(tr('codex.fiche.competences'), lv.skills.map((a) => advancementRow('skills', a, cat))),
@@ -3380,8 +3380,8 @@ const CODEX_SPECS = {
           title: tr('codex.vehicule.carburant'), layout: 'list',
           rows: (v.propulsions ?? []).flatMap((p) => ('carburant' in p && p.carburant ? [{
             t: 'kv', k: refLabelAuCatalogue('propulsions', p.propulsion, undefined, cat),
-            v: p.carburant.cargaison
-              ? tr('codex.vehicule.cargaisonBrulee', { enc: p.carburant.cargaison.enc, cargaison: refLabelAuCatalogue('cargoes', p.carburant.cargaison.cargaison, undefined, cat), heures: p.carburant.heures })
+            v: p.carburant.cargo
+              ? tr('codex.vehicule.cargaisonBrulee', { enc: p.carburant.cargo.enc, cargaison: refLabelAuCatalogue('cargoes', p.carburant.cargo.cargo, undefined, cat), heures: p.carburant.heures })
               : p.carburant.vapeurDUnePiece
                 ? tr('codex.vehicule.reservoirALaVapeur', { heures: p.carburant.heures, moins: p.carburant.vapeurDUnePiece.heures, piece: libelleDUnEnginAuCodex(p.carburant.vapeurDUnePiece.engin.id, cat) })
                 : tr('codex.vehicule.reservoir', { heures: p.carburant.heures }),
@@ -3469,7 +3469,7 @@ const CODEX_SPECS = {
         signedFact(tr('codex.fiche.testDeNavigation'), t.navTestMod),
         fact(tr('codex.fiche.belier'), t.ram && tr('codex.fiche.belierValeur', { ic: avecSigne(t.ram.ic), ap: avecSigne(t.ram.ap) })),
         fact(tr('codex.fiche.choc'), t.choc ? [
-          ...(t.choc.qualites ?? []).map((q) => qualityRefLabel(q, cat)),
+          ...(t.choc.qualities ?? []).map((q) => qualityRefLabel(q, cat)),
           ...(t.choc.removeQualities?.length ? [tr('codex.fiche.choc.sans', { qualites: t.choc.removeQualities.map((id) => qualityRefLabel({ id }, cat)).join(', ') })] : []),
           ...(t.choc.drDuConducteur ? [tr('codex.fiche.choc.dr', { dr: avecSigne(t.choc.drDuConducteur) })] : []),
         ].join(', ') : null),
@@ -3933,7 +3933,7 @@ const CODEX_SPECS = {
       const { recherche, generateur, marchandage, charme, rumeurs } = c;
       const coeur = coeurDeLaPartie(cat);
       const competence = (id: 'ragot' | 'charme') => refLabelAuCatalogue('skills', { id }, undefined, cat);
-      const cargaisons = (biens: (typeof generateur.entries)[number]['cargaisons']): CodexRow[] => biens.map(({ cargaison, nature }) => ({
+      const cargaisons = (biens: (typeof generateur.entries)[number]['cargaisons']): CodexRow[] => biens.map(({ cargo: cargaison, nature }) => ({
         ...cargoRow(cargaison.id, undefined, cat),
         badge: garanti(c.natures.find((n) => n.id === nature.id), nature.id, 'nature de contrebande').label,
       }));

@@ -27,5 +27,5 @@ export const MANIEMENTS: readonly Maniement[] = maniementSchema.options;
  *  variante (`forme`), aucun sans déclaration. */
 export function maniementDeLaForme(forme: string, cat: Catalogue = catalogueDuProcessus()): Maniement | undefined {
   const apparence = entreeDe('apparences', forme, cat);
-  return (apparence?.forme ? entreeDe('apparences', apparence.forme.id, cat) : apparence)?.maniement;
+  return (apparence?.shape ? entreeDe('apparences', apparence.shape.id, cat) : apparence)?.maniement;
 }

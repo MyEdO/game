@@ -55,7 +55,7 @@ const PSYS = [
     { resolution: 'etendu', pasDeGainDElan: true, passive: [{ op: 'incomingAttackMod', mode: 'melee', amount: 1, unite: 'avantage', vs: 'source' }] }),
   psy('terreur', { resolution: 'terreur', failCondition: { id: 'brise' }, failAmount: { base: 'indice', perDegreeOfFailure: 1 }, becomes: { id: 'peur' } },
     { resolution: 'terreur', failCondition: { id: 'brise' }, failAmount: { base: 'indice', perDegreeOfFailure: 1, apresLePremier: true }, becomes: { id: 'peur' } }),
-  psy('frenesie', { psychImmune: true, passive: [{ op: 'sbBonus', amount: 1 }] }, { psychImmune: true, combat: { degatsEnPlus: [{ canal: 'melee', degats: 1 }] } }),
+  psy('frenesie', { psychImmune: true, passive: [{ op: 'sbBonus', amount: 1 }] }, { psychImmune: true, combat: { degatsEnPlus: [{ canal: 'melee', damage: 1 }] } }),
   psy('haine', { ...CIBLEE, immuneToFromTarget: ['peur'], attackDR: { amount: 1, vs: 'group' }, attaqueSaCible: true, aucunTestSocialEnvers: true },
     { ...CIBLEE, immuneToFromTarget: ['peur'], enversLaCibleToujours: true, attackDR: { amount: 1, vs: 'group' }, attaqueSaCible: true, aucunTestSocialEnvers: true }),
   psy('animosite', { ...CIBLEE, endedByOtherPsych: true, attackDR: { amount: 1, vs: 'group' }, attaqueSaCible: true, containedSocialMod: -20 },

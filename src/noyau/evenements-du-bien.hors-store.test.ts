@@ -66,7 +66,7 @@ const RANGEES = {
   aide: [{ op: 'modificateurDActivite', mod: 10, dr: 1 }],
   aideUneFois: [{ op: 'modificateurDActivite', activites: [METIER], mod: 10, uneFois: true }],
   horsClasse: [{ op: 'modificateurDActivite', sansMalusDeClasse: true, uneFois: true }],
-  amende: { kind: 'choix', invite: 'Payer ?', options: [{ id: 'oui', label: 'Oui', prix: { montant: { deLEntreprise: { base: 'dernierCout', pct: 10, sorte } }, payeur: 'heros' }, flow: RIEN }, { id: 'non', label: 'Non', flow: ops({ op: 'activitesDIntermede', delta: -1 }) }] },
+  amende: { kind: 'choix', invite: 'Payer ?', options: [{ id: 'oui', label: 'Oui', price: { montant: { deLEntreprise: { base: 'dernierCout', pct: 10, sorte } }, payeur: 'heros' }, flow: RIEN }, { id: 'non', label: 'Non', flow: ops({ op: 'activitesDIntermede', delta: -1 }) }] },
   guerre: { kind: 'sequence', etapes: [
     ops(marquer('guerre')),
     { kind: 'test', test: { skill: { id: 'intimidation' }, difficulty: 'intermediaire', difficultyBy: [{ when: marque('levable'), difficulty: 'difficile' }], opposed: {
@@ -98,7 +98,7 @@ const CATALOGUE = catalogueAvec({
     ] } as never],
   'activities.json': [
     activite(TENIR, { when: bien(), flow: ops({ op: 'money', montant: { brass: 1 } }) }),
-    activite(RACHETER, { when: marque('compte'), prix: { montant: { deLEntreprise: { base: 'cout', pct: 50, sorte } }, payeur: 'heros' }, flow: ops({ op: 'demarquer', sorte, marques: ['compte'] }) }),
+    activite(RACHETER, { when: marque('compte'), price: { montant: { deLEntreprise: { base: 'cout', pct: 50, sorte } }, payeur: 'heros' }, flow: ops({ op: 'demarquer', sorte, marques: ['compte'] }) }),
     activite(OUVRIR, { when: bien({ niveau: 2, pour: { id: TENIR } }), flow: RIEN }),
     activite(METIER, { flow: { kind: 'test', test: { ...TEST, difficultyBy: [{ when: { kind: 'not', of: { kind: 'classeDeCarriere', classes: ['roublards'] } }, crans: -1 }] }, reussite: RIEN, echec: RIEN } }),
   ] as never,

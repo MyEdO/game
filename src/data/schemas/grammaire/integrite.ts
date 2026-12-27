@@ -31,14 +31,14 @@ const risqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string().min(1),
   actes: z.array(acteDeRisqueSchema).min(1),
-  qualites: refs('quality', { min: 1 }).optional(),
+  qualities: refs('quality', { min: 1 }).optional(),
   tailles: z.array(sizeCategorySchema).min(1).optional(),
   issues: z.array(issueDuRisqueSchema).min(1),
 }), {
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
   label: { label: 'Libellé', texte: { regime: 'designation' } },
   actes: { label: 'Actes' },
-  qualites: { label: 'Atouts et Défauts de l’arme', hint: 'L’attaque n’en relève que si son arme porte l’un d’eux ; absent : toute arme' },
+  qualities: { label: 'Atouts et Défauts de l’arme', hint: 'L’attaque n’en relève que si son arme porte l’un d’eux ; absent : toute arme' },
   tailles: { label: 'Tailles', hint: 'Les Tailles de l’auteur de l’acte ; absent : toutes' },
   issues: { label: 'Issues', hint: 'Une par colonne de la table' },
 }), { raison: 'une ligne de la table des actes qui mettent un lieu en péril', ticket: TICKET });

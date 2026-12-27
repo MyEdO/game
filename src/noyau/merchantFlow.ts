@@ -240,7 +240,7 @@ const qualitesDeLOffre = (t: TrappingData | undefined, offre: OffreDuMarchand | 
   const q = offre?.qualitesMinimales;
   if (!t || !q || t.service) return [];
   if (q.saufCategories?.includes(t.categorie) || q.saufSubTypes?.some((id) => id === t.subType?.id) || q.saufObjets?.some((id) => id === t.id)) return [];
-  return q.qualites.flatMap((m) => {
+  return q.qualities.flatMap((m) => {
     const id = entreeDe('qualities', m.id, cat)?.id;
     return id === undefined || t.qualities?.some((x) => x.id === id) ? [] : [{ ...m, id }];
   });
@@ -483,7 +483,7 @@ export function contexteDAchat(s: Jeu, m: MerchantState, cat: Catalogue = catalo
   const position = positionDuMarche(s, m.compagnie);
   const facteurAliments = facteurDuPrixDesAliments(s, position);
   const lieu = ouSeTient(s, m.compagnie);
-  const facteurDuMonde = facteurDuNouveauMonde(s, position.region, cat) * (1 + (lieu && 'lieu' in lieu ? paysDuLieu(s, lieu.lieu).prix : 0) / 100);
+  const facteurDuMonde = facteurDuNouveauMonde(s, position.region, cat) * (1 + (lieu && 'lieu' in lieu ? paysDuLieu(s, lieu.lieu).price : 0) / 100);
   const refusAliments = refusDuPrixDesAliments(s, position);
   const contrepartie = contrepartieDeLEtal(s, m);
   return {

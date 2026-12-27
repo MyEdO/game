@@ -1379,7 +1379,7 @@
         },
         "manieAussi": {
           "base": {
-            "qualites": [
+            "qualities": [
               {
                 "id": "epuisante"
               },
@@ -1407,7 +1407,7 @@
         },
         "manieAussi": {
           "base": {
-            "qualites": [
+            "qualities": [
               {
                 "id": "desequilibree"
               }
@@ -9653,7 +9653,7 @@
       "book": "livre-de-base",
       "page": 302
     },
-    "groups": [
+    "groupes": [
       "figures-symboles-religieux"
     ]
   },
@@ -9888,7 +9888,7 @@
       "page": 59,
       "note": "LDB 08 l.541"
     },
-    "groups": [
+    "groupes": [
       "figures-symboles-d-autorite"
     ]
   },
@@ -22126,7 +22126,7 @@
     "bladed": true,
     "manieAussi": {
       "base": {
-        "qualites": [
+        "qualities": [
           {
             "id": "taillade",
             "value": 2
@@ -26244,7 +26244,7 @@
                             "amount": 5,
                             "ignoreTB": true,
                             "ignoreAP": true,
-                            "degats": true
+                            "damage": true
                           }
                         ]
                       }
@@ -34525,7 +34525,7 @@
                   "amount": 1,
                   "ignoreTB": true,
                   "ignoreAP": true,
-                  "degats": true
+                  "damage": true
                 }
               ]
             }
@@ -40639,7 +40639,7 @@
       "onlyGroups": [
         "skaven"
       ],
-      "qualites": [
+      "qualities": [
         {
           "id": "percutante"
         }
@@ -43427,7 +43427,7 @@
           {
             "id": "alcool",
             "label": "Un alcool fort",
-            "prix": {
+            "price": {
               "montant": {
                 "brass": 0
               },
@@ -43522,7 +43522,7 @@
           {
             "id": "alcool",
             "label": "Un alcool fort",
-            "prix": {
+            "price": {
               "montant": {
                 "brass": 0
               },
@@ -48785,7 +48785,7 @@
                         },
                         "ignoreTB": true,
                         "ignoreAP": true,
-                        "degats": true
+                        "damage": true
                       },
                       {
                         "op": "condition",
@@ -49768,7 +49768,7 @@
     "lassitude": {
       "apresJours": 3,
       "chance": 20,
-      "maladie": {
+      "disease": {
         "id": "courante-galopante"
       }
     },

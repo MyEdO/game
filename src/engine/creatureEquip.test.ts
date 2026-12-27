@@ -163,7 +163,7 @@ describe('matière de l’arme d’un Trait d’arme (LDB 48 l.134 ; LRCC 23 l.2
 
 describe('profil d’arme dans le Trait posé', () => {
   it('admet références de qualités et Allonge canoniques sur les Traits d’arme', () => {
-    const melee = { id: 'arme', profilDArme: { qualites: [{ id: 'defensive' }], removeQualities: ['percutante'], allonge: 'Moyenne' } };
+    const melee = { id: 'arme', profilDArme: { qualities: [{ id: 'defensive' }], removeQualities: ['percutante'], reach: 'Moyenne' } };
     expect(jugerSousCatalogue(cat, () => traitInstanceSchema.parse(melee))).toEqual(melee);
     expect(parserSousCatalogue(traitInstanceSchema, { id: 'a-distance', profilDArme: { removeQualities: ['imprecise'] } }, cat).success).toBe(true);
     expect(parserSousCatalogue(traitInstanceSchema, { ...melee, id: 'a-distance' }, cat).success).toBe(false);

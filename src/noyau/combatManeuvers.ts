@@ -1316,7 +1316,7 @@ export function battementFoes(attacker: Combatant, battle: BattleState, cat: Cat
  *  en mètres de `scene`) — SOURCE UNIQUE : gate de la hotbar, défaut de l'ouverture, picker de la modale, IA. LDB 10 l.364 ;
  *  AA 13 l.51 ; CRB 021 l.199. Pur. */
 export function distraireFoes(scene: Scene | null, mover: Combatant, battle: BattleState, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
-  const portee = distraireDe(mover, cat)?.portee;
+  const portee = distraireDe(mover, cat)?.range;
   return battle.combatants.filter((c) => distraireEligible(mover, c, cat) && !!c.pos
     && (portee === undefined || distanceDeContact(scene, mover, c, cat) * sceneMetresPerTile(scene) <= portee));
 }

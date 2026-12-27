@@ -88,7 +88,7 @@ describe('le niveau d’un établissement, monté par l’offre qui le développ
   it('au niveau 0, l’établissement offre de développer au coût du niveau 1 ; pris, il y monte et le niveau apporte sa qualité de repos', () => {
     const banc = monter(0);
     expect([niveauDe(banc.getState(), REF), relais(banc).rest?.quality]).toEqual([0, 'normale']);
-    expect(relais(banc).offres.find((o) => o.id === OFFRE_QUI_DEVELOPPE)?.prix).toEqual({ montant: { brass: 100 }, payeur: 'groupe' });
+    expect(relais(banc).offres.find((o) => o.id === OFFRE_QUI_DEVELOPPE)?.price).toEqual({ montant: { brass: 100 }, payeur: 'groupe' });
     developper(banc);
     expect([niveauDe(banc.getState(), REF), relais(banc).rest?.quality, bourse(banc)]).toEqual([1, 'grande', 380]);
   });

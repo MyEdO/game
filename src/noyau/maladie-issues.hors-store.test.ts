@@ -88,10 +88,10 @@ const catalogue = catalogueDeTest({
     shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 89, loc: 'corps' }, { min: 90, max: 100, loc: 'jambeD' }] },
   },
   'maladies.json': [
-    maladie('tenace-du-banc', { symptoms: [{ symptomId: persistant, difficulty: 'intermediaire' }] }),
+    maladie('tenace-du-banc', { symptoms: [{ symptom: persistant, difficulty: 'intermediaire' }] }),
     maladie('roulis-du-banc', { duration: { dice: { n: 0, sides: 0, plus: 1 }, unit: 'hours' }, endTestDifficulty: 'intermediaire' }),
-    maladie('pourriture-du-banc', { symptoms: [{ symptomId: perte, localisation: 'jambe' }] }),
-    maladie('gangrene-du-banc', { symptoms: [{ symptomId: perte }] }),
+    maladie('pourriture-du-banc', { symptoms: [{ symptom: perte, localisation: 'jambe' }] }),
+    maladie('gangrene-du-banc', { symptoms: [{ symptom: perte }] }),
     maladie(septicemie),
     maladie(purulence),
     maladie('mue-du-banc', { mutation: { afterDays: 1, into: suite } }),

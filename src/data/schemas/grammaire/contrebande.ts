@@ -16,9 +16,9 @@ const ADMISSION = { raison: 'le barème de la contrebande : seul `contrebande.js
 
 /** Des cargaisons illicites, au moins une, chacune à la nature de son délit. */
 const cargaisonsIllicitesSchema = listeSansCle(z.array(nommerChamps(z.strictObject({
-  cargaison: ref('cargo', undefined, 'terre'),
+  cargo: ref('cargo', undefined, 'terre'),
   nature: ref('natureDeContrebande'),
-}), { cargaison: { label: 'cargaison' }, nature: { label: 'nature' } })).min(1));
+}), { cargo: { label: 'cargaison' }, nature: { label: 'nature' } })).min(1));
 
 /** Les cargaisons d'un statut : l'offre d'une rumeur, le trafic d'un lieu. */
 export const traficSchema = nommerChamps(z.strictObject({

@@ -125,7 +125,7 @@ describe('Fièvre : pénalité aux TESTS, jamais une baisse de Caractéristique 
     }],
   };
   const catalogue = catalogueDeTest({ ...donnees, 'regles.json': REGLES_DE_FAIM_ET_SOIF });
-  const fievreux = () => mk([], 40, { diseases: [{ phase: 'active', symptoms: [{ symptomId: 'fievre' }] }] as never });
+  const fievreux = () => mk([], 40, { diseases: [{ phase: 'active', symptoms: [{ symptom: 'fievre' }] }] as never });
   it('la Force effective (donc BF, dégâts, Blessures) reste intacte', () => {
     expect(effectiveChar(fievreux(), 'force', catalogue)).toBe(40);
   });
@@ -133,7 +133,7 @@ describe('Fièvre : pénalité aux TESTS, jamais une baisse de Caractéristique 
     expect(testValue(fievreux(), { characteristic: 'force' }, undefined, catalogue)).toBe(30);
   });
   it('faim + fièvre : la Force effective porte la Faim seule, le Test de Force la Faim et la Fièvre (LDB 18 l.342, LDB 20 l.170)', () => {
-    const affame = mk([], 40, { hunger: { days: 4, tests: 1, failures: 1 }, diseases: [{ phase: 'active', symptoms: [{ symptomId: 'fievre' }] }] as never });
+    const affame = mk([], 40, { hunger: { days: 4, tests: 1, failures: 1 }, diseases: [{ phase: 'active', symptoms: [{ symptom: 'fievre' }] }] as never });
     expect(volatileCharLines(affame, 'force', catalogue).map((l) => [l.ref, l.value])).toEqual([[refDeRegle('faim-et-soif'), -10]]);
     expect(effectiveChar(affame, 'force', catalogue)).toBe(30);
     expect(testValue(affame, { characteristic: 'force' }, undefined, catalogue)).toBe(20);

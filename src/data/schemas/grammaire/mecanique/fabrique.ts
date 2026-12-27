@@ -314,13 +314,13 @@ function refuserLaZoneIncomplete(flow: Flow<unknown>, ctx: z.RefinementCtx): voi
 
 /** Chaque option d'un `choix` a son id. La dernière est celle qui se joue quand les autres se ferment ou se refusent
  *  (`optionDOffice`, `engine/flowCore.ts`) : elle reste toujours ouverte. */
-function refuserLesOptions(options: { id: string; parmi?: SourceDOptions; when?: unknown; cout?: unknown; prix?: unknown }[], ctx: z.RefinementCtx): void {
+function refuserLesOptions(options: { id: string; parmi?: SourceDOptions; when?: unknown; cout?: unknown; price?: unknown }[], ctx: z.RefinementCtx): void {
   if (options.length < 2 && !options[0]?.parmi) ctx.addIssue({ code: 'custom', message: 'un choix offre au moins deux options.' });
   options.forEach(({ id }, i) => {
     if (options.findIndex((o) => o.id === id) !== i) ctx.addIssue({ code: 'custom', path: [i, 'id'], message: `« ${id} » dupliqué : l’id identifie l’option dans son choix, il y est unique.` });
   });
   const derniere = options.length - 1;
-  const fermante = (['when', 'cout', 'prix'] as const).find((cle) => options[derniere]?.[cle] !== undefined);
+  const fermante = (['when', 'cout', 'price'] as const).find((cle) => options[derniere]?.[cle] !== undefined);
   const source = options[derniere]?.parmi?.de;
   if (source === 'objetsPerdus') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : le groupe peut n’avoir rien perdu.' });
   if (source === 'personnesConnues') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : le groupe peut ne connaître personne de tel.' });
@@ -348,7 +348,7 @@ const sourceDOptionsSchema = z.discriminatedUnion('de', [
 ]);
 export type SourceDOptions = z.output<typeof sourceDOptionsSchema>;
 
-/** Les options d'un nœud `choix`, deux au moins ou une source (`parmi`) : chacune, offerte sous `quand` et payée par `cout` et `prix`,
+/** Les options d'un nœud `choix`, deux au moins ou une source (`parmi`) : chacune, offerte sous `quand` et payée par `cout` et `price`,
  *  joue `flow` ; sans lui, rien. */
 function optionsDeChoix<C, D, R>(condition: z.ZodType<D>, cout: z.ZodType<C>, renvoi: z.ZodType<R>) {
   const option = marquerProduit(nommerNoeud(nommerChamps(z.strictObject({
@@ -357,11 +357,11 @@ function optionsDeChoix<C, D, R>(condition: z.ZodType<D>, cout: z.ZodType<C>, re
     parmi: sourceDOptionsSchema.optional(),
     when: condition.optional(),
     cout: cout.optional(),
-    prix: prixDuChoixSchema.optional(),
+    price: prixDuChoixSchema.optional(),
     flow: renvoi.optional(),
   }), {
     id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parmi: { label: 'une option par' }, when: { label: 'offerte si' },
-    cout: { label: 'coût' }, prix: { label: 'prix' }, flow: { label: 'effets', transparent: true },
+    cout: { label: 'coût' }, price: { label: 'prix' }, flow: { label: 'effets', transparent: true },
   }), { element: 'option' }), 'arbreDeFlow', 'flow.choix.option');
   return listeSansCle(z.array(option).min(1, 'un choix offre au moins deux options.').superRefine(refuserLesOptions));
 }
@@ -371,13 +371,13 @@ function optionsDeChoix<C, D, R>(condition: z.ZodType<D>, cout: z.ZodType<C>, re
  *  HEPG 30 l.29-33, l.65-69 ; TOS 28 l.180 ; TOS 29 ; SWC 04 l.147 */
 const auChoixDeLAuteurSchema = nommerChamps(z.strictObject({
   count: formuleAuDRSchema,
-  portee: formuleAuDRSchema.optional(),
+  range: formuleAuDRSchema.optional(),
   engages: z.literal(true).optional(),
   enVue: z.literal(true).optional(),
   autourDeLaCible: z.literal(true).optional(),
 }), {
   count: { label: 'nombre', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
-  portee: { label: 'portée (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+  range: { label: 'portée (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
   engages: { label: 'Engagés avec l’auteur' },
   enVue: { label: 'en Ligne de Vue' },
   autourDeLaCible: { label: 'La cible et ceux qui l’entourent' },
@@ -418,12 +418,12 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
       if (v.par !== undefined) {
         if (v.unanime !== undefined) refuse(['unanime'], 'choix de la cible : `par` exclut `unanime`, que vote l’auteur.');
         if (v.chacunParmi) refuse(['chacunParmi'], 'choix de la cible : `par` exclut `chacunParmi`.');
-        v.options.forEach((o, i) => { for (const champ of ['cout', 'prix'] as const) if (o[champ] !== undefined && !(champ === 'cout' && deSaReserve(o.cout as CoutDuChoix | undefined))) refuse(['options', i, champ], `choix de la cible : \`par\` exclut \`${champ}\`, que paie l’auteur.`); });
+        v.options.forEach((o, i) => { for (const champ of ['cout', 'price'] as const) if (o[champ] !== undefined && !(champ === 'cout' && deSaReserve(o.cout as CoutDuChoix | undefined))) refuse(['options', i, champ], `choix de la cible : \`par\` exclut \`${champ}\`, que paie l’auteur.`); });
       }
       if (!v.chacunParmi) return;
       if (v.unanime !== undefined) refuse(['unanime'], 'choix de chacun : `chacunParmi` exclut `unanime`.');
       v.options.forEach((option, i) => {
-        for (const champ of ['cout', 'prix'] as const)
+        for (const champ of ['cout', 'price'] as const)
           if (option[champ] !== undefined) refuse(['options', i, champ], `choix de chacun : \`chacunParmi\` exclut \`${champ}\`.`);
       });
     }), { kind: { label: "type"  }, icon: { label: "icône" , texte: { regime: "technique"} }, unanime: { label: "à l’unanimité de" }, ...metaDuDecideur, chacunParmi: { label: "à chacun, parmi les Groupes", texte: { regime: "technique" } }, auJoueur: { label: "au joueur seul" }, options: { label: "options", neuve: [{ id: 'oui', label: 'Oui' }, { id: 'non', label: 'Non' }] } }), 'flow.choice.invite')),

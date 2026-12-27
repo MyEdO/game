@@ -3453,7 +3453,7 @@
         {
          "id": "r3",
          "label": "Le payer.",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 12
           },
@@ -4064,7 +4064,7 @@
         {
          "id": "r1",
          "label": "« À moi. Tenez, pour le dérangement. »",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 6
           },
@@ -4566,7 +4566,7 @@
         {
          "id": "r2",
          "label": "« Personne. » Et lui tendre quelques pièces.",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 18
           },
@@ -21272,7 +21272,7 @@
          "id": "r1",
          "label": "Payer dix couronnes.",
          "note": "Vous serez libre",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 2400
           },
@@ -23747,7 +23747,7 @@
         {
          "id": "r3",
          "label": "Leur acheter leurs lances et les laisser partir.",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 60
           },
@@ -25838,7 +25838,7 @@
          "next": {
           "id": "paye"
          },
-         "prix": {
+         "price": {
           "montant": {
            "brass": 60
           },
@@ -25852,7 +25852,7 @@
           "kind": "flag",
           "expr": "deserteur_mefiant"
          },
-         "prix": {
+         "price": {
           "montant": {
            "brass": 240
           },
@@ -29382,7 +29382,7 @@
           "kind": "flag",
           "expr": "!gisella_vexee"
          },
-         "prix": {
+         "price": {
           "montant": {
            "brass": 480
           },
@@ -29817,7 +29817,7 @@
           "kind": "flag",
           "expr": "gisella_vexee"
          },
-         "prix": {
+         "price": {
           "montant": {
            "brass": 960
           },
@@ -30029,7 +30029,7 @@
         {
          "id": "r1",
          "label": "Payer quatre couronnes.",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 960
           },
@@ -30141,7 +30141,7 @@
         {
          "id": "r1",
          "label": "Lui payer dix couronnes.",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 2400
           },
@@ -38917,7 +38917,7 @@
         {
          "id": "r1",
          "label": "La lui donner.",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 12
           },
@@ -40153,7 +40153,7 @@
          "next": {
           "id": "bu"
          },
-         "prix": {
+         "price": {
           "montant": {
            "brass": 12
           },
@@ -43152,7 +43152,7 @@
           "kind": "flag",
           "expr": "regret_vendeur,!approche_trouvee,!regret_choisi"
          },
-         "prix": {
+         "price": {
           "montant": {
            "brass": 480
           },
@@ -43315,7 +43315,7 @@
           "kind": "flag",
           "expr": "regret_vendeur,!approche_trouvee,!regret_choisi"
          },
-         "prix": {
+         "price": {
           "montant": {
            "brass": 480
           },
@@ -43631,7 +43631,7 @@
           "kind": "flag",
           "expr": "regret_vendeur,!approche_trouvee,!regret_choisi"
          },
-         "prix": {
+         "price": {
           "montant": {
            "brass": 480
           },
@@ -43894,7 +43894,7 @@
         {
          "id": "r1",
          "label": "Payer dix couronnes.",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 2400
           },
@@ -48492,7 +48492,7 @@
          "id": "r1",
          "label": "« Je vous paie un hangar. »",
          "note": "Les cochons s’en vont",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 480
           },
@@ -50087,7 +50087,7 @@
         {
          "id": "e2",
          "label": "« Je paie votre chambre, et vous me racontez votre rêve. »",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 240
           },
@@ -50578,7 +50578,7 @@
         {
          "id": "r2",
          "label": "Payer pour les nombres seulement.",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 480
           },
@@ -52564,7 +52564,7 @@
         {
          "id": "b",
          "label": "Payer pour qu’il se taise.",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 4320
           },
@@ -55933,7 +55933,7 @@
         {
          "id": "r1",
          "label": "Acheter l’équipement.",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 108
           },
@@ -56037,7 +56037,7 @@
         {
          "id": "r1",
          "label": "Acheter l’équipement.",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 84
           },
@@ -56482,7 +56482,7 @@
          "next": {
           "id": "metier-delai"
          },
-         "prix": {
+         "price": {
           "montant": {
            "brass": 120
           },
@@ -60343,7 +60343,7 @@
         {
          "id": "b2",
          "label": "Lui donner une couronne.",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 240
           },
@@ -63717,7 +63717,7 @@
         {
          "id": "r1",
          "label": "« D’accord. »",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 3
           },
@@ -66545,7 +66545,7 @@
         {
          "id": "r1",
          "label": "En prendre pour trois jours.",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 18
           },
@@ -66568,7 +66568,7 @@
         {
          "id": "r2",
          "label": "En prendre pour une semaine.",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 38
           },
@@ -66686,7 +66686,7 @@
           "kind": "flag",
           "expr": "!gamin_paye"
          },
-         "prix": {
+         "price": {
           "montant": {
            "brass": 2
           },
@@ -69768,7 +69768,7 @@
           "kind": "flag",
           "expr": "!cle_ratee"
          },
-         "prix": {
+         "price": {
           "montant": {
            "brass": 240
           },
@@ -69819,7 +69819,7 @@
           "kind": "flag",
           "expr": "cle_ratee"
          },
-         "prix": {
+         "price": {
           "montant": {
            "brass": 480
           },
@@ -70009,7 +70009,7 @@
         {
          "id": "r1",
          "label": "En acheter une et la lancer.",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 1
           },
@@ -70026,7 +70026,7 @@
           "kind": "flag",
           "expr": "!panier_achete"
          },
-         "prix": {
+         "price": {
           "montant": {
            "brass": 18
           },
@@ -73460,7 +73460,7 @@
           "kind": "flag",
           "expr": "!solveig_volee"
          },
-         "prix": {
+         "price": {
           "montant": {
            "brass": 1200
           },
@@ -73548,7 +73548,7 @@
           "kind": "flag",
           "expr": "!solveig_volee"
          },
-         "prix": {
+         "price": {
           "montant": {
            "brass": 240
           },
@@ -73808,7 +73808,7 @@
           "kind": "flag",
           "expr": "solveig_volee"
          },
-         "prix": {
+         "price": {
           "montant": {
            "brass": 1920
           },
@@ -74280,7 +74280,7 @@
         {
          "id": "r2",
          "label": "Lui donner dix couronnes tout de suite.",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 2400
           },
@@ -74464,7 +74464,7 @@
         {
          "id": "r2",
          "label": "Lui donner dix couronnes pour sa sœur.",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 2400
           },
@@ -76297,7 +76297,7 @@
         {
          "id": "r1",
          "label": "« Qui vole les gens, en ce moment ? »",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 3
           },
@@ -76317,7 +76317,7 @@
         {
          "id": "r2",
          "label": "« Comment faire libérer quelqu’un de la Pierre aux Chaînes ? »",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 3
           },
@@ -76330,7 +76330,7 @@
         {
          "id": "r3",
          "label": "« Qu’y a-t-il après les fermes ? »",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 3
           },
@@ -76546,7 +76546,7 @@
         {
          "id": "k2",
          "label": "Lui donner une couronne.",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 240
           },
@@ -77065,7 +77065,7 @@
           "kind": "flag",
           "expr": "!hild_payee"
          },
-         "prix": {
+         "price": {
           "montant": {
            "brass": 3
           },
@@ -77452,7 +77452,7 @@
           "kind": "flag",
           "expr": "!os_lus"
          },
-         "prix": {
+         "price": {
           "montant": {
            "brass": 12
           },
@@ -77547,7 +77547,7 @@
         {
          "id": "r1",
          "label": "Prendre le pot.",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 30
           },
@@ -80244,7 +80244,7 @@
           "kind": "flag",
           "expr": "!thrund_paye"
          },
-         "prix": {
+         "price": {
           "montant": {
            "brass": 960
           },
@@ -93013,7 +93013,7 @@
        {
         "id": "ravitailler-le-cast-away",
         "label": "Porter des marchandises au Naufragé",
-        "prix": {
+        "price": {
          "montant": {
           "brass": 720
          },
@@ -93768,7 +93768,7 @@
           }
          ]
         },
-        "prix": {
+        "price": {
          "montant": {
           "brass": 4320
          },
@@ -93810,7 +93810,7 @@
           }
          }
         },
-        "prix": {
+        "price": {
          "montant": {
           "brass": 8640
          },
@@ -94691,7 +94691,7 @@
       "depuis": {
        "id": "pahuax"
       },
-      "prix": {
+      "price": {
        "a-bord": 0
       },
       "maison": "Le rameur du Cast Away attend sa troupe et la ramène : le retour est compris dans le prix de l’aller ; valeur d’adaptation MyEdO/game#7321."
@@ -95099,7 +95099,7 @@
       "depuis": {
        "id": "ruines-de-la-rive"
       },
-      "prix": {
+      "price": {
        "a-bord": 0
       },
       "maison": "Le rameur du Cast Away attend sa troupe et la ramène : le retour est compris dans le prix de l’aller ; valeur d’adaptation MyEdO/game#7128."

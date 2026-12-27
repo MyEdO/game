@@ -444,7 +444,7 @@ function groupesDeLaNuit(get: Get, set: Set, p: PendingRest): GroupeExpose[] {
 /** Symptôme JOUÉ par un Test d'entretien différé, quand le producteur en nomme un — l'ENTRÉE que la
  *  clé d'enjeu doit nommer pour que le renvoi descende à SA fiche (et non à l'intro du chapitre). */
 function symptomOf(meta: CascadeStepMeta | undefined): string | undefined {
-  return typeof meta?.symptomId === 'string' ? meta.symptomId : undefined;
+  return typeof meta?.symptom === 'string' ? meta.symptom : undefined;
 }
 
 /** Les campeurs vivants d'ids `ids`, relus dans l'état courant ; ni qui attend son Destin (`attendSonDestin`). */
@@ -906,7 +906,7 @@ const SERVICES_DU_REPOS: Record<CouchageDuRepos['id'], { id: string; multiplicat
 
 /** LDB 66 l.5 */
 export function prixDuCouchage(couchage: CouchageDuRepos, qualite: QualiteDeRepos, facteur = 1, cat: Catalogue = catalogueDuProcessus()): Money {
-  if (couchage.prix) return fromBrass(toBrass(toMoney(couchage.prix)) * facteur);
+  if (couchage.price) return fromBrass(toBrass(toMoney(couchage.price)) * facteur);
   const service = SERVICES_DU_REPOS[couchage.id];
   const prix = serviceBrass(service.id, cat) * service.multiplicateur;
   return fromBrass(Math.ceil(prix * QUALITE_DU_REPOS[qualite].prix * facteur));
@@ -1158,7 +1158,7 @@ export function ouvrirLeRepos(get: Get, set: Set, opts: OpenRestOpts): void {
     places,
     couchages: repasRefuse ? couchages.filter((couchage) => couchage !== repas)
       : facteurAliments === 1 ? couchages
-      : couchages.map((couchage) => couchage === repas ? { ...couchage, prix: prixDuCouchage(couchage, quality, facteurAliments, st.catalogue) } : couchage),
+      : couchages.map((couchage) => couchage === repas ? { ...couchage, price: prixDuCouchage(couchage, quality, facteurAliments, st.catalogue) } : couchage),
   };
   const days = Math.max(1, opts.days ?? 1);
   const perHero = nuitParDefaut(st, { ...nuit, quality, days });
@@ -1208,7 +1208,7 @@ export function risquesDesCouchages(p: Pick<PendingRest, 'couchages' | 'quality'
 }
 
 function risqueDuCouchage(c: CouchageDuRepos, qualite: QualiteDeRepos): { maladie: string; pourcent: number }[] {
-  if (c.risque) return [{ maladie: c.risque.maladie.id, pourcent: c.risque.pourcent }];
+  if (c.risque) return [{ maladie: c.risque.disease.id, pourcent: c.risque.pourcent }];
   const courante = SERVICES_DU_REPOS[c.id].risqueDuRepas ? QUALITE_DU_REPOS[qualite].courante : 0;
   return courante > 0 ? [{ maladie: 'courante-galopante', pourcent: courante }] : [];
 }
@@ -1655,7 +1655,7 @@ export const TABLES = {
     // LDB 20 l.163 ; CRB 039 l.197
     'maladie-fin-de-symptome': bandeDeNuit((get, set, _band, row, hero) => {
       const { catalogue } = get();
-      const symptome = String(row.meta?.symptomId);
+      const symptome = String(row.meta?.symptom);
       const noeud = garanti(entreeDe('symptoms', symptome, catalogue)?.aLaFin, symptome, 'Test à la fin du symptôme');
       const jet = garanti(estJete(row.result) ? row.result : undefined, row.id, 'jet de fin du symptôme');
       if (jet.success) return {};

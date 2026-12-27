@@ -137,8 +137,8 @@ const RANGEES_D_ENTREPRISE: readonly (readonly [string, object[], object?])[] = 
   ['penurie-de-fixture', [{ op: 'revenusInterdits', parLEntreprise: true, investisseurs: true }, { op: 'suiteDEvenement', rangee: 'approvisionnement-de-fixture', moment: 'interludeSuivant' }]],
   ['gros-coup-de-fixture', [{ op: 'revenusDIntermede', pct: 50, parLEntreprise: true }, { op: 'revenusInterdits', parLEntreprise: true, uneFois: true }, { op: 'suiteDEvenement', rangee: 'oubli-de-fixture', moment: 'interludeSuivant', duTireur: true }]],
   ['admirateur-de-fixture', [{ op: 'suiteDEvenement', rangee: 'mecene-suite-de-fixture', apres: { id: EVENEMENTS } }]],
-  ['auditeurs-de-fixture', [], { kind: 'choix', invite: 'Payer ?', options: [{ id: 'oui', label: 'Oui', prix: { montant: { deLEntreprise: { base: 'cout', pct: 10 } }, payeur: 'heros' } }, { id: 'non', label: 'Non', flow: auHeros({ op: 'activitesDIntermede', delta: -1 }) }] }],
-  ['charite-de-fixture', [], { kind: 'choix', invite: 'Secourir ?', options: [{ id: 'oui', label: 'Oui', prix: { montant: { deLEntreprise: { base: 'interet', pct: 100 } }, payeur: 'heros' }, flow: auHeros({ op: 'penalitesDeStatutIgnorees', pourLaProchaineAventure: 'jusquALaFin' }) }, { id: 'non', label: 'Non' }] }],
+  ['auditeurs-de-fixture', [], { kind: 'choix', invite: 'Payer ?', options: [{ id: 'oui', label: 'Oui', price: { montant: { deLEntreprise: { base: 'cout', pct: 10 } }, payeur: 'heros' } }, { id: 'non', label: 'Non', flow: auHeros({ op: 'activitesDIntermede', delta: -1 }) }] }],
+  ['charite-de-fixture', [], { kind: 'choix', invite: 'Secourir ?', options: [{ id: 'oui', label: 'Oui', price: { montant: { deLEntreprise: { base: 'interet', pct: 100 } }, payeur: 'heros' }, flow: auHeros({ op: 'penalitesDeStatutIgnorees', pourLaProchaineAventure: 'jusquALaFin' }) }, { id: 'non', label: 'Non' }] }],
   ['maitre-absent-de-fixture', [{ op: 'sourceInventee', deNiveauSuivant: true, jusqua: 'cloture' }]],
   ['tournoi-de-fixture', [{ op: 'sourceInventee', source: { id: S_TOURNOI, label: 'Tournoi de fixture', tests: [{ skill: { id: 'corps-a-corps', spec: 'cavalerie' } }], statut: statut('or', 2) }, jusqua: 'aventure' }]],
   ['client-exigeant-de-fixture', [], { kind: 'si', condition: { kind: 'not', of: { kind: 'devoirDIntermede' } }, alors: { kind: 'choix', invite: 'Accepter ?', options: [{ id: 'oui', label: 'Oui', flow: auHeros({ op: 'revenusObliges', toutes: true }, { op: 'activiteOfferte', activites: ['revenus', 'revenus-5e'] }) }, { id: 'non', label: 'Non' }] } }],
@@ -175,8 +175,8 @@ const LIVRE = {
   ],
   'careers.json': [{ id: RENTIER, type: 'careers', label: 'Rentier de fixture', desc: 'Carrière de fixture.', class: { id: 'citadins' }, source }],
   'careerLevels.json': ([[1, 'bronze', 1], [2, 'or', 3]] as const).map(([level, tier, standing]) => ({
-    id: `${RENTIER}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source, career: { id: RENTIER }, level,
-    skills: [{ id: 'ragot' }], talents: [], characteristics: ['sociabilite'], status: { tier, standing }, trappings: [], ...(level === 1 ? { gain: { id: 'ragot' } } : {}),
+    id: `${RENTIER}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source, carriere: { id: RENTIER }, level,
+    skills: [{ id: 'ragot' }], talents: [], characteristics: ['sociabilite'], statut: { tier, standing }, trappings: [], ...(level === 1 ? { gain: { id: 'ragot' } } : {}),
   })),
   'activities.json': [
     activite(FONDER, { kind: 'effet', effet: { type: 'batir', sortes: [ENTREPRISE, BANDE, SOURCEE, RAVITAILLEUSE] } }),

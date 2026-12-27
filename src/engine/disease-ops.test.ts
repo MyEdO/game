@@ -33,12 +33,12 @@ const maladie = (
 });
 const catalogue = catalogueDeTest({
   'maladies.json': [
-    maladie('infection-mineure', 'Infection Mineure', { symptoms: [{ symptomId: malaise }] }),
-    maladie('blessure-purulente', 'Blessure Purulente', { symptoms: [{ symptomId: malaise }] }),
+    maladie('infection-mineure', 'Infection Mineure', { symptoms: [{ symptom: malaise }] }),
+    maladie('blessure-purulente', 'Blessure Purulente', { symptoms: [{ symptom: malaise }] }),
     maladie('verole-urticante', 'Vérole Urticante', { apresGuerison: 'immunite' }),
     maladie(tanneur, 'Vérole du Tanneur'),
-    maladie('couvee-du-banc', 'Couvée du banc', { symptoms: [{ symptomId: couveur }] }),
-    maladie('couvee-instantanee-du-banc', 'Couvée instantanée du banc', { symptoms: [{ symptomId: couveurInstantane }] }),
+    maladie('couvee-du-banc', 'Couvée du banc', { symptoms: [{ symptom: couveur }] }),
+    maladie('couvee-instantanee-du-banc', 'Couvée instantanée du banc', { symptoms: [{ symptom: couveurInstantane }] }),
   ],
   'symptoms.json': [{
     type: 'symptoms', id: malaise, label: 'Malaise', source,
@@ -114,7 +114,7 @@ describe('contractDisease — les temps de la maladie, sauf ceux que porte l’o
     const malade = dummy({ diseases: [sick('couvee-du-banc', 5)] });
     tickDisease(malade, MINUTES_PER_DAY, ouvrir, () => {}, undefined, catalogue);
     expect(malade.diseases).toContainEqual(attendue);
-    const empoisonne = dummy({ activeEffects: [{ label: 'Effet du banc', bonus: 0, duration: { scale: 'permanent' }, grantedSymptom: { symptomId: couveur } }] });
+    const empoisonne = dummy({ activeEffects: [{ label: 'Effet du banc', bonus: 0, duration: { scale: 'permanent' }, grantedSymptom: { symptom: couveur } }] });
     vivreUnJour(empoisonne, ouvrir, () => {}, false, undefined, catalogue);
     expect(empoisonne.diseases).toEqual([attendue]);
   });

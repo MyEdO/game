@@ -97,7 +97,7 @@ export function fautesDeLActiviteConfiee({ activite, cible, revers }: Pick<Confi
   const simple = confie && !confie.test.opposed && !('chacun' in confie.test) && !confie.test.crewTestType && !confie.test.ou && !porteUnTest(confie.reussite) && !porteUnTest(confie.echec);
   return [
     ...(!def ? ['Activité inexistante'] : !flow ? ['cette Activité n’a pas de Flow à confier'] : !simple ? ['le Flow de cette Activité n’est pas un Test simple']
-      : def.prix ? ['cette Activité a son propre prix, que l’offre ne prend pas']
+      : def.price ? ['cette Activité a son propre prix, que l’offre ne prend pas']
       : demandeUnChoix({ ...def, flow }, cat) ? ['la composition de cette Activité demande un choix à son preneur'] : []),
     ...(def?.designe && !cible ? ['cette Activité demande une cible, que l’offre ne désigne pas']
       : cible && !def?.designe?.some((n) => n in cible) ? ['la cible désignée n’est pas de celles de cette Activité'] : []),

@@ -269,8 +269,8 @@ describe('dotations de carrière couvertes (CRB 018 l.25 ; #4208)', () => {
     const CLASSE = idDeFixtureSousCatalogue('classe', 'classe-de-fixture', undefined, vide);
     const niveau = (level: number, trappings: { id: string }[]) => ({
       id: `${CARRIERE}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source: LDB,
-      career: { id: CARRIERE }, level, skills: [], talents: [], characteristics: [],
-      status: { tier: 'argent', standing: 1 }, trappings,
+      carriere: { id: CARRIERE }, level, skills: [], talents: [], characteristics: [],
+      statut: { tier: 'argent', standing: 1 }, trappings,
     });
     const cat = catalogueDeTest({
       ...livreDe(C5),

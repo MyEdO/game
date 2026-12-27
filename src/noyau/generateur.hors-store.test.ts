@@ -185,7 +185,7 @@ describe('l’établissement que rend un générateur', () => {
     if ('fautes' in r) throw new Error(JSON.stringify(r.fautes));
     return r.service;
   };
-  const prixDe = ({ offres }: PlaceService) => (offres ?? []).map((o) => [o.id, o.prix?.montant.brass]);
+  const prixDe = ({ offres }: PlaceService) => (offres ?? []).map((o) => [o.id, o.price?.montant.brass]);
   /** `TAVERNE` à l'apport `parRangee` de la cuisine. */
   const aLaCuisine = (parRangee: Gen['sortie']['apports'][number]['parRangee']): Gen =>
     ({ ...TAVERNE, sortie: { ...TAVERNE.sortie, apports: TAVERNE.sortie.apports.map((a) => (a.etape.id === 'cuisine' ? { ...a, parRangee } : a)) } });
@@ -227,7 +227,7 @@ describe('l’établissement que rend un générateur', () => {
     expect(prixDe(rendu(TAVERNE, relais))).toEqual([['ragot', undefined], ['roti', 39]]);
     const enBas = rendu(TAVERNE, { ...relais, rang: 3, cuisine: REDUIT, lit: SECOND_LIT });
     expect(prixDe(enBas)).toEqual([['ragot', undefined], ['mauvais-ragout', 8]]);
-    expect(enBas.rest?.couchages?.map((c) => c.prix)).toEqual([{ brass: 10 }]);
+    expect(enBas.rest?.couchages?.map((c) => c.price)).toEqual([{ brass: 10 }]);
     expect(prixDe(rendu(aLaCuisine({ complet: { prixPct: -130 } }), DES))).toEqual([['ragout', 0]]);
     const formule = { rule: 'regle-de-fixture' } as never;
     const aFormule: Gen = { ...TAVERNE, sortie: { ...TAVERNE.sortie, offres: TAVERNE.sortie.offres.map((o) => ({ ...o, prix: { montant: { brass: formule }, payeur: 'groupe' } })) } };
@@ -246,7 +246,7 @@ describe('l’établissement que rend un générateur', () => {
   it('il réécrit le nom, le repos, les offres et le tirage ; tout autre champ de l’auteur reste', () => {
     const gardes = { tenant: { faction: { id: 'faction-de-fixture' as never } }, presences: ['faction-de-fixture' as never], scene: { id: 'salle' }, niveau: 1 } satisfies Partial<PlaceService>;
     const ancien = service(BOUTIQUE, {
-      ...gardes, label: 'Ancien nom', rest: { quality: 'grande' }, offres: [{ ...BOUTIQUE.sortie.offres[0], id: 'ancienne' }], tirage: { generateur: { id: TAVERNE.id }, des: DES },
+      ...gardes, label: 'Ancien nom', rest: { qualiteDuRepos: 'grande' }, offres: [{ ...BOUTIQUE.sortie.offres[0], id: 'ancienne' }], tirage: { generateur: { id: TAVERNE.id }, des: DES },
     });
     expect(rendu(BOUTIQUE, { nom: 3, etal: 3 }, ancien)).toEqual(service(BOUTIQUE, {
       ...gardes, label: 'Rangée 1', offres: [BOUTIQUE.sortie.offres[1], BOUTIQUE.sortie.offres[0]], tirage: { generateur: { id: BOUTIQUE.id }, des: { nom: 3, etal: 3 } },

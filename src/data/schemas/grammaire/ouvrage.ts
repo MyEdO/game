@@ -45,7 +45,7 @@ const valeurDOptionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   label: z.string().min(1).optional(),
   dr: z.number().int().optional(),
   moitie: z.literal(true).optional(),
-  qualite: ref('quality').optional(),
+  quality: ref('quality').optional(),
   specialisation: z.string().min(1).optional(),
   donne: donDOuvrageSchema.optional(),
   materiaux: moneyPartialSchema.optional(),
@@ -55,14 +55,14 @@ const valeurDOptionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ...champsDAcces,
 }).superRefine((v, ctx) => {
   if (v.dr !== undefined && v.moitie) ctx.addIssue({ code: 'custom', path: ['moitie'], message: `option « ${v.id} » : elle ajoute des DR ou les divise par deux, jamais les deux.` });
-  if (!v.label && !v.qualite && !v.specialisation && !v.donne) ctx.addIssue({ code: 'custom', path: ['label'], message: `option « ${v.id} » : sans Qualité, spécialisation ni objet qui la nomme, elle porte son libellé.` });
+  if (!v.label && !v.quality && !v.specialisation && !v.donne) ctx.addIssue({ code: 'custom', path: ['label'], message: `option « ${v.id} » : sans Qualité, spécialisation ni objet qui la nomme, elle porte son libellé.` });
   refuserLAccesMuet(v, ctx, 'une option d’ouvrage');
 }), {
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
   label: { label: 'Libellé', texte: { regime: 'designation' }, hint: 'Absent : celui de sa Qualité, de sa spécialisation ou de son objet' },
   dr: { label: 'DR', hint: 'Ajoutés aux DR à réunir, ou retranchés' },
   moitie: { label: 'DR divisés par deux', hint: 'Arrondis au supérieur' },
-  qualite: { label: 'Qualité donnée', hint: 'Que porte l’objet achevé' },
+  quality: { label: 'Qualité donnée', hint: 'Que porte l’objet achevé' },
   specialisation: { label: 'Spécialisation donnée', hint: 'De l’objet achevé, dans le registre que déclare sa fiche', texte: { regime: 'technique' } },
   donne: { label: 'Objet achevé', hint: 'À la place de celui de l’ouvrage' },
   materiaux: { label: 'Matériaux', hint: 'Payés à l’engagement, en plus de ceux de l’ouvrage' },
@@ -124,7 +124,7 @@ const ouvrageFixeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   if (o.dr === undefined && o.prealable) ctx.addIssue({ code: 'custom', path: ['prealable'], message: 'un Test préalable précède des DR à réunir (« dr »).' });
   options?.forEach((g, i) => g.valeurs.forEach((v, j) => {
     if (o.dr === undefined && (v.dr !== undefined || v.moitie)) ctx.addIssue({ code: 'custom', path: ['options', i, 'valeurs', j], message: `option « ${v.id} » : un seul Test achève cet ouvrage, qui ne réunit aucun DR.` });
-    if (!donne && !v.donne && (v.qualite || v.specialisation !== undefined)) ctx.addIssue({ code: 'custom', path: ['options', i, 'valeurs', j], message: `option « ${v.id} » : une Qualité ou une spécialisation se donne à l’objet achevé (« donne »).` });
+    if (!donne && !v.donne && (v.quality || v.specialisation !== undefined)) ctx.addIssue({ code: 'custom', path: ['options', i, 'valeurs', j], message: `option « ${v.id} » : une Qualité ou une spécialisation se donne à l’objet achevé (« donne »).` });
   }));
 }), {
   cote: { label: 'Cote', hint: 'Les DR de l’Activité et de ses options' },

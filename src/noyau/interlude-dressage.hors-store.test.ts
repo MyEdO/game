@@ -317,7 +317,7 @@ describe('Apprivoisement d’un animal doué (ADE3 70 l.5)', () => {
   });
 
   it('sans Spécialisation de Dressage, la bête du groupe n’apprend que Dompté', () => {
-    const { banc, h } = unMaitreEtSaBete({ semaines: 3, ref: { custom: { type: 'statblock', label: 'Lynx doué', char: {}, groups: [DOUEES], traits: [{ id: BESTIAL }] } } });
+    const { banc, h } = unMaitreEtSaBete({ semaines: 3, ref: { custom: { type: 'statblock', label: 'Lynx doué', char: {}, groupes: [DOUEES], traits: [{ id: BESTIAL }] } } });
     banc.actions.fenetreChoisir('interlude', 'activite', ACTIVITE, h.id);
     banc.actions.fenetreChoisir('interlude', 'animal', 'pos-bete', h.id);
     expect(reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'discipline', h.id).valeurs).toEqual([expect.objectContaining({ valeur: APPRIVOISE, refus: null })]);
@@ -366,7 +366,7 @@ describe('Disciplines de chasse (DSLF 126 l.45 ; DSLF 127 l.33)', () => {
   });
 
   it('une bête sauvage d’un Groupe passe la plus dure des deux Difficultés', () => {
-    const doue = (specialisationDeDressage: string): Bete['ref'] => ({ custom: { type: 'statblock', label: 'Bête douée', char: {}, groups: [DOUEES], specialisationDeDressage, traits: [{ id: BESTIAL }] } });
+    const doue = (specialisationDeDressage: string): Bete['ref'] => ({ custom: { type: 'statblock', label: 'Bête douée', char: {}, groupes: [DOUEES], specialisationDeDressage, traits: [{ id: BESTIAL }] } });
     const difficulte = (spec: string, disciplineId: string, jeune?: true) => {
       const { banc, h } = unMaitreEtSaBete({ semaines: 3, ref: doue(spec), jeune, competences: dresseurDe(spec) });
       pratiquer(banc.getState, h.id, ACTIVITE, { ...dompter, disciplineId });

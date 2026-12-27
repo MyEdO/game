@@ -27,7 +27,7 @@ const FRAIS = idDeFixtureSousCatalogue('trapping', 'nourriture-courses-journee',
 const BISCUITS = idDeFixtureSousCatalogue('trapping', 'ration-biscuits-de-mer', undefined, vide);
 const pneumonie = idDeFixtureSousCatalogue('maladie', 'pneumonie', undefined, vide);
 const symptome = (id: string) => idDeFixtureSousCatalogue('symptome', id, undefined, vide);
-const symptomes = (...ids: string[]) => ids.map((id) => ({ symptomId: symptome(id) }));
+const symptomes = (...ids: string[]) => ids.map((id) => ({ symptom: symptome(id) }));
 const ldb = { book: 'livre-de-base', page: 188 };
 const mdg = { book: 'mer-des-griffes', page: 125 };
 const edoc = { book: 'ennemi-dans-l-ombre-compagnon', page: 33 };

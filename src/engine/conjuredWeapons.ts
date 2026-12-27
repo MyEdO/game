@@ -39,7 +39,7 @@ export function specDArmeInvoquee(
   uid: string,
   cat: Catalogue = catalogueDuProcessus(),
 ): WeaponSpec & { conjured: true } {
-  const modele = form ? resolveTrapping(form) : op.form ? resolveTrapping(op.form.id) : undefined;
+  const modele = form ? resolveTrapping(form) : op.objet ? resolveTrapping(op.objet.id) : undefined;
   const subType = form ? modele?.subType?.id : op.subType?.id;
   const groupe = subType ? entreeDe('weaponGroups', subType, cat) : undefined;
   return {

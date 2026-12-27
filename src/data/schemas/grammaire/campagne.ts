@@ -202,16 +202,16 @@ export const valeurDIdentiteSchema = nommerChamps(z.strictObject({
 
 /** Une ligne d'identité : la valeur de chaque repère pour une race et un sexe. */
 export const ligneDIdentiteSchema = nommerChamps(z.strictObject({
-  espece: idDe('race', undefined, { nue: true }),
-  sexe: sexeSchema,
+  race: idDe('race', undefined, { nue: true }),
+  sex: sexeSchema,
   valeurs: listeCle(valeurDIdentiteSchema, 'repere'),
-}), { espece: { label: "espèce" }, sexe: { label: "sexe" }, valeurs: { label: "valeurs" } });
+}), { race: { label: "espèce" }, sex: { label: "sexe" }, valeurs: { label: "valeurs" } });
 
 /** IDENTITÉ d'un état `heros` (EDO 02 l.112-127) : les repères du paquet et leur forme par espèce et sexe du héros désigné. */
 export const identiteSchema = nommerChamps(z.strictObject({
   ancres: z.array(sansMarkdown('ancre')).min(1, 'aucune ancre : une identité en déclare au moins une.'),
   reperes: listeCle(repereDIdentiteSchema, 'id', { min: { taille: 1, message: 'aucun repère : une identité en déclare au moins un.' } }),
-  lignes: listeCle(ligneDIdentiteSchema, { nom: 'espèce et sexe', de: (l) => (l.espece && l.sexe ? `${l.espece} ${l.sexe}` : undefined) }),
+  lignes: listeCle(ligneDIdentiteSchema, { nom: 'espèce et sexe', de: (l) => (l.race && l.sex ? `${l.race} ${l.sex}` : undefined) }),
 })
   .superRefine((id, ctx) => {
     const ancres = motifEnMot(id.ancres);

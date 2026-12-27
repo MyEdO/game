@@ -104,7 +104,7 @@ const ecurieDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({ po
  *  (`auGain`), le seuil du d100 où se trouve une planque de ses investisseurs (`planque`), si ses biens sont à l'abri du vol (`sousGarde`) et réparés à chaque interlude (`entretien`), et l'écurie qu'il ouvre (`ecurie`). Lustria 86 l.30, l.82, l.90,
  *  l.100 ; ADE3 06 l.40, l.46 ; ADE3 10 l.25 ; ADE3 11 l.19-23 ; ADE3 16 l.25 */
 const apportDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  rest: structureDuDomaine(nommerChamps(z.strictObject({ quality: qualiteDeReposSchema }), { quality: { label: 'qualité' } }), ADMISSION).optional(),
+  rest: structureDuDomaine(nommerChamps(z.strictObject({ qualiteDuRepos: qualiteDeReposSchema }), { qualiteDuRepos: { label: 'qualité' } }), ADMISSION).optional(),
   ravitaillement: z.number().int().optional(),
   auSejour: sejourSchema.optional(),
   sources: listeCle(sourceDeRevenuSchema, 'id', { min: { taille: 1, message: 'un niveau qui déclare des Sources en déclare au moins une.' } }).optional(),
@@ -163,7 +163,7 @@ export type AmenagementsDuNiveau = z.output<typeof amenagementsDuNiveauSchema>;
  *  gens qu'il emploie (`personnel`), les choix qu'il ouvre (`amenagements`), et sa provenance, `source` ou `maison`. Un crédit exige un coût littéral qu'il ne
  *  dépasse pas. `docs/plans/2026-12-01-lieu-unique.md` § 3.3 ; ADE3 06 l.24 ; DSLF 066 l.31-35 */
 const niveauDEtablissementSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  cout: prixSchema,
+  price: prixSchema,
   prerequis: conditionCondCtxSchema.optional(),
   apporte: apportDuNiveauSchema.optional(),
   credit: creditDuNiveauSchema.optional(),
@@ -177,11 +177,11 @@ const niveauDEtablissementSchema = structureDuDomaine(nommerChamps(z.strictObjec
   maison: maisonSchema.optional(),
 }).superRefine((niveau, ctx) => {
   refuserSansProvenance(niveau, ctx, 'du niveau');
-  const cout = niveau.cout.montant.brass;
+  const cout = niveau.price.montant.brass;
   if (niveau.credit && (typeof cout !== 'number' || niveau.credit.minimum > cout)) {
     ctx.addIssue({ code: 'custom', path: ['credit', 'minimum'], message: 'crédit : l’apport minimal exige un coût littéral qu’il ne dépasse pas' });
   }
-}), { cout: { label: 'coût' }, prerequis: { label: 'prérequis' }, apporte: { label: 'apporte' }, credit: { label: 'crédit' }, recel: { label: 'recel par mois (sous de cuivre)' }, places: { label: 'places' }, contacts: { label: 'Contacts présentés', texte: { regime: 'technique' } }, avocat: { label: 'avocat jusqu’au délit' }, personnel: { label: 'personnel' }, amenagements: { label: 'aménagements' }, source: { label: 'source' }, maison: { label: 'maison', texte: { regime: 'technique' } } }), ADMISSION);
+}), { price: { label: 'coût' }, prerequis: { label: 'prérequis' }, apporte: { label: 'apporte' }, credit: { label: 'crédit' }, recel: { label: 'recel par mois (sous de cuivre)' }, places: { label: 'places' }, contacts: { label: 'Contacts présentés', texte: { regime: 'technique' } }, avocat: { label: 'avocat jusqu’au délit' }, personnel: { label: 'personnel' }, amenagements: { label: 'aménagements' }, source: { label: 'source' }, maison: { label: 'maison', texte: { regime: 'technique' } } }), ADMISSION);
 export type NiveauDEtablissement = z.output<typeof niveauDEtablissementSchema>;
 
 /** Les niveaux d'une sorte d'établissement, du premier au dernier : une Source neuve ne reprend pas l'`id` d'un niveau
@@ -239,10 +239,10 @@ const bienDeMarqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
   count: z.number().int().min(2).optional(),
   parInvestisseur: z.literal(true).optional(),
   porte: refs('trapping', { min: 1 }).optional(),
-  qualite: ref('quality').optional(),
+  quality: ref('quality').optional(),
   dresse: refs('trait', { min: 1 }).optional(),
 }), {
-  modele: { label: 'modèle' }, count: { label: 'nombre' }, parInvestisseur: { label: 'pour chaque investisseur' }, porte: { label: 'harnachement' }, qualite: { label: 'Qualité' }, dresse: { label: 'Dressages' },
+  modele: { label: 'modèle' }, count: { label: 'nombre' }, parInvestisseur: { label: 'pour chaque investisseur' }, porte: { label: 'harnachement' }, quality: { label: 'Qualité' }, dresse: { label: 'Dressages' },
 }), ADMISSION);
 export type BienDeMarque = z.output<typeof bienDeMarqueSchema>;
 

@@ -806,7 +806,7 @@ function journeeDuHeros(
   );
   const lignes: EntreeDuJournal[] = [...r.log];
   const lassitude = regle('maladie-mode', cat) !== 'off' ? lassitudeDuJour(h, cat) : undefined;
-  if (lassitude) defer({ kind: 'risque-de-maladie', label: refLabel('maladies', lassitude.maladie, undefined, cat), pourcent: lassitude.chance, meta: { diseaseName: lassitude.maladie.id } });
+  if (lassitude) defer({ kind: 'risque-de-maladie', label: refLabel('maladies', lassitude.disease, undefined, cat), pourcent: lassitude.chance, meta: { diseaseName: lassitude.disease.id } });
   // LDB 18 l.340
   const w = dailyWaterUpkeep(
     h, service.hasWater, testValue(h, RESISTANCE, undefined, cat), defer, cat,

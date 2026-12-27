@@ -40,8 +40,8 @@ const CATALOGUE = catalogueAvec({
   'careerLevels.json': ([CHOISIE, FERMEE] as const).flatMap((career) => ([
     [1, ['capacite-de-combat', 'endurance', 'force-mentale']], [2, ['capacite-de-tir']], [3, ['initiative']], [4, ['sociabilite']],
   ] as const).map(([level, characteristics]) => ({
-    id: `${career}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source: SOURCE, career: { id: career }, level,
-    skills: level === 1 ? COMPETENCES : [], talents: level === 1 ? TALENTS : [], characteristics, status: { tier: 'argent', standing: level }, trappings: [],
+    id: `${career}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source: SOURCE, carriere: { id: career }, level,
+    skills: level === 1 ? COMPETENCES : [], talents: level === 1 ? TALENTS : [], characteristics, statut: { tier: 'argent', standing: level }, trappings: [],
   }))),
   'plans-de-carriere.json': ([[PLAN_DU_MAGE, ['magie-mineure']], [PLAN_DU_TIREUR, ['tireur-de-precision']], [PLAN_DU_GUERRIER, ['guerrier-ne', 'infatigable']]] as const).map(([id, talents]) => ({
     id, type: 'plans-de-carriere', label: id, maison: 'plan de test', carriere: { id: CHOISIE },

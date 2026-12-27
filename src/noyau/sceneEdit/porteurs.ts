@@ -262,5 +262,5 @@ export function setSceneMusic(scene: Scene, piste: keyof NonNullable<Scene['musi
 /** Patche l'offre de repos de la scène entière, à partir de l'offre effective (`reposDeScene`). */
 export function setSceneRest(scene: Scene, patch: Partial<NonNullable<Scene['rest']>>): Scene {
   const rest = { ...reposDeScene(scene), ...patch };
-  return { ...scene, rest: patch.quality ? champ(rest, 'quality', qualiteEcrite(patch.quality)) : rest };
+  return { ...scene, rest: patch.qualiteDuRepos ? champ(rest, 'qualiteDuRepos', qualiteEcrite(patch.qualiteDuRepos)) : rest };
 }

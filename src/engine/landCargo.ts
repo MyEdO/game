@@ -229,7 +229,7 @@ export function rangeeDeRumeur<T extends TableDeRumeurs>(id: string, table: T, c
 /** Les biens que la rangée `rangee` annonce dans le sens `sens` ; `undefined` si elle n'en dit rien. PUR. */
 export function biensDeLaRumeur(rangee: RangeeDeRumeur, sens: SensDeRumeur): readonly string[] | undefined {
   if ('biens' in rangee) return sens === 'demande' ? rangee.biens : undefined;
-  return sens === 'demande' ? rangee.demande : rangee.offre?.cargaisons.map((c) => c.cargaison.id);
+  return sens === 'demande' ? rangee.demande : rangee.offre?.cargaisons.map((c) => c.cargo.id);
 }
 
 /** Le multiplicateur du prix de base que paie l'acheteur d'une rumeur de chaque table. MSRC 13 l.180 ; Salzenmund 71 l.81 */

@@ -272,7 +272,7 @@ export const epreuveDeContraction = (id: string, porteur: PorteurDeMaladies, cat
 /** Le symptôme de `symptoms` qui déclare une `persistance`, et ce champ. LDB 20 l.200 */
 function persistanceDe(symptoms: readonly DiseaseSymptom[], cat: Catalogue) {
   for (const inst of symptoms) {
-    const persistance = entreeDe('symptoms', inst.symptomId, cat)?.persistance;
+    const persistance = entreeDe('symptoms', inst.symptom, cat)?.persistance;
     if (persistance) return { inst, persistance };
   }
   return undefined;
@@ -453,13 +453,13 @@ export function symptomOnTick(
   inst: DiseaseSymptom,
   cat: Catalogue = catalogueDuProcessus(),
 ): CycleQuotidien | undefined {
-  const tick = structuredClone(entreeDe('symptoms', inst.symptomId, cat)?.onTick); // #2097
+  const tick = structuredClone(entreeDe('symptoms', inst.symptom, cat)?.onTick); // #2097
   if (!tick) return undefined;
   const cadence = {
     ...(tick.afterDays !== undefined ? { afterDays: dureeEnJours(tick.afterDays, cat) } : {}),
     ...(tick.once !== undefined ? { once: tick.once } : {}),
   };
-  if (!tick.test) return { onFail: enOpsCertaines(tick.ops ?? [], inst.symptomId), ...cadence };
+  if (!tick.test) return { onFail: enOpsCertaines(tick.ops ?? [], inst.symptom), ...cadence };
   const bySeverity = inst.severity && tick.difficultyBySeverity?.[inst.severity];
   const difficulty = bySeverity || tick.test.test.difficulty;
   return { difficulty, test: idsDuNoeud(tick.test, cat), onFail: opsDeLEchec(tick.test), ...cadence };
@@ -572,9 +572,9 @@ const entreeDeSymptome = (c: Combatant, op: OpAppliquee, source: SourceDuFait | 
 /** L'instance que vise l'op `o` : celle de sa maladie `disease`, sinon la première instance active de `c` qui porte le
  *  symptôme. */
 function instanceVisee(c: Combatant, o: Extract<GameOp, { op: 'aggravateSymptom' }>): SymptomeActif | undefined {
-  if (!o.disease) return activeSymptoms(c).find((s) => s.inst.symptomId === o.symptom.id);
+  if (!o.disease) return activeSymptoms(c).find((s) => s.inst.symptom === o.symptom.id);
   const maladie = (c.diseases ?? []).find((d) => d.id === o.disease!.id);
-  const inst = maladie?.symptoms.find((s) => s.symptomId === o.symptom.id);
+  const inst = maladie?.symptoms.find((s) => s.symptom === o.symptom.id);
   return maladie && inst && { inst, origine: { maladie } };
 }
 
@@ -597,12 +597,12 @@ export function aggravateDiseaseSymptom(
 /** LDB 20 l.159 */
 export function attenuateDiseaseSymptom(c: Combatant, diseaseId: string, symptomId: string, duration: Duration, label: string): IssueAggravation {
   const dz = (c.diseases ?? []).find((d) => d.id === diseaseId);
-  const inst = dz?.symptoms.find((s) => s.symptomId === symptomId);
+  const inst = dz?.symptoms.find((s) => s.symptom === symptomId);
   if (!dz || !inst) return 'absent';
   if (!severiteEffective(c, diseaseId, inst)) return 'deja';
   c.activeEffects = [
-    ...(c.activeEffects ?? []).filter((e) => !(e.attenuatedSymptom?.disease === diseaseId && e.attenuatedSymptom?.symptomId === symptomId)),
-    { label, bonus: 0, duration, attenuatedSymptom: { disease: diseaseId, symptomId } },
+    ...(c.activeEffects ?? []).filter((e) => !(e.attenuatedSymptom?.disease === diseaseId && e.attenuatedSymptom?.symptom === symptomId)),
+    { label, bonus: 0, duration, attenuatedSymptom: { disease: diseaseId, symptom: symptomId } },
   ];
   return 'bouge';
 }
@@ -611,13 +611,13 @@ export function attenuateDiseaseSymptom(c: Combatant, diseaseId: string, symptom
  *  laisse un Round d'atténuation de plus. FOH 48 l.23 */
 export function revenirParPalier(c: Combatant, symptomId: string, rounds: number, label: string): void {
   for (const dz of (c.diseases ?? []).filter(maladieDeclaree)) {
-    const inst = dz.symptoms.find((s) => s.symptomId === symptomId);
+    const inst = dz.symptoms.find((s) => s.symptom === symptomId);
     if (!inst) continue;
-    c.activeEffects = (c.activeEffects ?? []).filter((e) => !(e.duration.scale === 'rounds' && e.attenuatedSymptom?.disease === dz.id && e.attenuatedSymptom.symptomId === symptomId));
+    c.activeEffects = (c.activeEffects ?? []).filter((e) => !(e.duration.scale === 'rounds' && e.attenuatedSymptom?.disease === dz.id && e.attenuatedSymptom.symptom === symptomId));
     const gravite = severiteEffective(c, dz.id, inst);
     const paliers = gravite === 'grave' ? 2 : gravite === 'moderee' ? 1 : 0;
     for (let n = 1; n <= paliers; n++) {
-      c.activeEffects = [...(c.activeEffects ?? []), { label, bonus: 0, duration: { scale: 'rounds', left: rounds + n }, attenuatedSymptom: { disease: dz.id, symptomId } }];
+      c.activeEffects = [...(c.activeEffects ?? []), { label, bonus: 0, duration: { scale: 'rounds', left: rounds + n }, attenuatedSymptom: { disease: dz.id, symptom: symptomId } }];
     }
   }
 }
@@ -627,8 +627,8 @@ export function grantDiseaseSymptom(
   c: Combatant, o: Extract<GameOp, { op: 'grantSymptom' }> & { disease: NonNullable<Extract<GameOp, { op: 'grantSymptom' }>['disease']> }, source: SourceDuFait | undefined,
 ): Applique {
   const dz = (c.diseases ?? []).find((d) => d.id === o.disease.id);
-  if (!dz || dz.symptoms.some((s) => s.symptomId === o.symptom.id && !s.incise)) return [];
-  dz.symptoms = [...dz.symptoms.filter((s) => s.symptomId !== o.symptom.id), { symptomId: o.symptom.id, ...(o.severity ? { severity: o.severity } : {}) }];
+  if (!dz || dz.symptoms.some((s) => s.symptom === o.symptom.id && !s.incise)) return [];
+  dz.symptoms = [...dz.symptoms.filter((s) => s.symptom !== o.symptom.id), { symptom: o.symptom.id, ...(o.severity ? { severity: o.severity } : {}) }];
   const { durationMinutes: _sansDureePropre, durationHours: _ni, ...pose } = o;
   return [entreeDeSymptome(c, pose, source)];
 }
@@ -639,7 +639,7 @@ function symptomHasCapability(symptomId: string, cap: keyof SymptomCapabilities,
 }
 /** Une maladie porte-t-elle un symptôme à la capacité `cap` ? */
 export function diseaseHasCapability(dz: Disease, cap: keyof SymptomCapabilities, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return dz.symptoms.some((s) => symptomHasCapability(s.symptomId, cap, cat));
+  return dz.symptoms.some((s) => symptomHasCapability(s.symptom, cap, cat));
 }
 /** Les minutes de vie commune qui valent un Test de Contraction à qui côtoie le porteur de `dz` : l'heure d'un symptôme
  *  contagieux, la règle `maladie-contact-heures` d'une maladie qui passe par contact ; `undefined` : elle ne se transmet pas
@@ -655,8 +655,8 @@ export function hasActiveCapability(c: Combatant, cap: keyof SymptomCapabilities
 
 /** Le symptôme actif de `c` qui porte la capacité `cap`, en entité source ; aucun sans lui. */
 export function symptomeALaCapacite(c: Combatant, cap: keyof SymptomCapabilities, cat: Catalogue = catalogueDuProcessus()): EffectSource | undefined {
-  const s = activeSymptoms(c).find((x) => symptomHasCapability(x.inst.symptomId, cap, cat));
-  return s && { kind: 'symptome', id: s.inst.symptomId };
+  const s = activeSymptoms(c).find((x) => symptomHasCapability(x.inst.symptom, cap, cat));
+  return s && { kind: 'symptome', id: s.inst.symptom };
 }
 
 /** Pourquoi un Test de Contraction de `diseaseName` ne tomberait pas pour `c` : il la porte déjà, il en est immunisé, ou
@@ -754,7 +754,7 @@ export function applyContraction(
 
 /** LDB 20 l.145, l.176 */
 export function diseaseBlesseCount(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  const origines = activeSymptoms(c).filter((s) => symptomHasCapability(s.inst.symptomId, 'blocksHealing', cat)).map((s) => ('maladie' in s.origine ? s.origine.maladie : s.origine.effet));
+  const origines = activeSymptoms(c).filter((s) => symptomHasCapability(s.inst.symptom, 'blocksHealing', cat)).map((s) => ('maladie' in s.origine ? s.origine.maladie : s.origine.effet));
   return new Set(origines).size;
 }
 
@@ -825,7 +825,7 @@ export function declareDisease(c: PorteurDeMaladies, dz: Disease): EntreeDuJourn
 /** Le symptôme de `dz` qui déclare une `perteLocalisee`, et ce champ. LDB 20 l.176 ; CRB 039 l.179-181 */
 function perteDe(dz: Disease, cat: Catalogue) {
   for (const inst of dz.symptoms) {
-    const perte = entreeDe('symptoms', inst.symptomId, cat)?.perteLocalisee;
+    const perte = entreeDe('symptoms', inst.symptom, cat)?.perteLocalisee;
     if (perte) return { inst, perte };
   }
   return undefined;
@@ -839,7 +839,7 @@ const opsSansTest = (flow: Parameters<typeof flattenFlow>[0], ctx: { location?: 
  *  `perteLocalisee`). MSRC 16 l.140 ; LDB 20 l.176 */
 function localisationDue(dz: Disease, cat: Catalogue): boolean {
   return maladieDeclaree(dz) && !dz.localisation && dz.symptoms.some((s) => {
-    const def = entreeDe('symptoms', s.symptomId, cat);
+    const def = entreeDe('symptoms', s.symptom, cat);
     return !s.localisation && (!!def?.visiblePassive?.length || !!def?.perteLocalisee);
   });
 }
@@ -853,7 +853,7 @@ export function localiserLaMaladie(c: PorteurDeMaladies, maladieId: string, loc:
   const de = perteDe(dz, cat);
   if (!de) return [];
   if (!opsSansTest(de.perte.aLaPerte, { location: loc }, cat).length) dz.symptoms = dz.symptoms.filter((s) => s !== de.inst);
-  else dz.symptoms = [...dz.symptoms, ...(de.perte.symptomesDeLaLocalisation ?? []).map((s) => ({ symptomId: s.symptomId, deLaLocalisation: true as const }))];
+  else dz.symptoms = [...dz.symptoms, ...(de.perte.symptomesDeLaLocalisation ?? []).map((s) => ({ symptom: s.symptom, deLaLocalisation: true as const }))];
   return de.perte.aLaLocalisation ? dansLaMaladie(opsSansTest(de.perte.aLaLocalisation, { location: loc }, cat), dz.id) : [];
 }
 
@@ -906,11 +906,11 @@ const accoutumer = (p: PorteurDeMaladies, id: string, cat: Catalogue): void => m
  *  fiche comprises ; `source`, ce qui la cause. Mute `p`. LDB 20 l.13, l.127-129, l.163 ; CRB 039 l.197 */
 export function guerison(p: PorteurDeMaladies, dz: Disease, cat: Catalogue, source?: SourceDuFait): EntreeDuJournal {
   marquerLaSurvie(p, dz.id, ['immunite', 'testQuotidienAvecAvantage'], cat);
-  const fins = 'characteristics' in p && maladieDeclaree(dz) ? dz.symptoms.filter((s) => entreeDe('symptoms', s.symptomId, cat)?.aLaFin) : [];
-  if (fins.length) p.finsDeSymptome = [...(p.finsDeSymptome ?? []), ...fins.map((s) => ({ source: { kind: 'maladie' as const, id: dz.id }, symptome: s.symptomId }))];
+  const fins = 'characteristics' in p && maladieDeclaree(dz) ? dz.symptoms.filter((s) => entreeDe('symptoms', s.symptom, cat)?.aLaFin) : [];
+  if (fins.length) p.finsDeSymptome = [...(p.finsDeSymptome ?? []), ...fins.map((s) => ({ source: { kind: 'maladie' as const, id: dz.id }, symptome: s.symptom }))];
   // LDB 20 l.176
-  const restent = new Set<string>((perteDe(dz, cat)?.perte.symptomesDeLaLocalisation ?? []).filter((s) => s.jusquALaPerte).map((s) => s.symptomId));
-  const sequelle = dz.symptoms.filter((s) => s.deLaLocalisation && restent.has(s.symptomId));
+  const restent = new Set<string>((perteDe(dz, cat)?.perte.symptomesDeLaLocalisation ?? []).filter((s) => s.jusquALaPerte).map((s) => s.symptom));
+  const sequelle = dz.symptoms.filter((s) => s.deLaLocalisation && restent.has(s.symptom));
   if (sequelle.length) {
     dz.phase = 'sequelle';
     dz.symptoms = sequelle;
@@ -939,7 +939,7 @@ export function traiterLaMaladie(c: Combatant, reussi: boolean, cat: Catalogue):
 /** Le premier symptôme actif de `c`, porté par une maladie, qui se laisse inciser. CRB 039 l.153 */
 export function symptomeAInciser(c: Combatant, cat: Catalogue) {
   for (const s of activeSymptoms(c)) {
-    const incision = entreeDe('symptoms', s.inst.symptomId, cat)?.incision;
+    const incision = entreeDe('symptoms', s.inst.symptom, cat)?.incision;
     if (incision && 'maladie' in s.origine) return { inst: s.inst, maladie: s.origine.maladie, incision };
   }
   return undefined;
@@ -952,7 +952,7 @@ export function inciserLeSymptome(c: Combatant, reussi: boolean, ouvrir: Ouvreur
   if (!vise) return [];
   if (!reussi) return contractDiseaseOnce(c, vise.incision.contracteSiRate.id, ouvrir, { incubation: 'instant' }, cat);
   vise.maladie.symptoms = vise.maladie.symptoms.map((s) => (s === vise.inst ? { ...s, incise: true as const } : s));
-  return [entreeDeMaladie(c, vise.maladie.id, { issue: 'incisee', valeur: -1, symptome: vise.inst.symptomId })];
+  return [entreeDeMaladie(c, vise.maladie.id, { issue: 'incisee', valeur: -1, symptome: vise.inst.symptom })];
 }
 
 /** La maladie `id` déclare-t-elle elle-même son Test de fin de Durée ? MDG 14 l.220 ; Lustria 79 l.126 */
@@ -1033,7 +1033,7 @@ export function muerLaMaladie(c: Combatant, de: string, vers: string, cat: Catal
   dz.id = vers;
   const portes = dz.symptoms;
   dz.symptoms = symptomesChez(vers, c, cat).map((s) => {
-    const porte = portes.find((p) => p.symptomId === s.symptomId);
+    const porte = portes.find((p) => p.symptom === s.symptom);
     const severity = plusGrave(s.severity, porte?.severity);
     return { ...porte, ...s, ...(severity ? { severity } : {}) };
   });
@@ -1247,7 +1247,7 @@ function vieDesMaladies(p: PorteurDeMaladies, fiche: CycleDeFiche | undefined, c
     const phase = dz.fin === 'echeance' ? undefined : entreeDe('maladies', dz.id, cat)?.suite?.[dz.etape ?? 0];
     if (phase) {
       dz.etape = (dz.etape ?? 0) + 1;
-      dz.symptoms = phase.symptoms.map((symptomId) => ({ symptomId }));
+      dz.symptoms = phase.symptoms.map((symptom) => ({ symptom }));
       dz.persistDifficulty = difficulteDePersistance(dz.id, dz.symptoms, cat);
       dz.durationMinutes = 0;
       inscrireLeTemps(dz, { sur: 'duree', temps: phase.duree }, cat);
@@ -1316,7 +1316,7 @@ export function cycleDeFiche(
       }
       for (const s of activeSymptoms(c)) if ('maladie' in s.origine && s.origine.maladie === dz) cycleDuSymptome(c, s, contractOnce, log, defer, cat, perdre);
       // CRB 039 l.153
-      for (const { symptomId, incise } of dz.symptoms) {
+      for (const { symptom: symptomId, incise } of dz.symptoms) {
         const test = incise && structuredClone(entreeDe('symptoms', symptomId, cat)?.incision?.test); // #2097
         if (!test || symptomSuppressed(c, symptomId)) continue;
         defer({
@@ -1325,33 +1325,33 @@ export function cycleDeFiche(
           test: { skill: test.skill },
           difficulty: test.difficulty,
           ...mods,
-          meta: { source: { kind: 'maladie', id: dz.id }, symptomId, opsEchec: [{ op: 'grantSymptom', symptom: { id: symptomId as Id<'symptome'> }, disease: { id: dz.id as Id<'maladie'> } }] },
+          meta: { source: { kind: 'maladie', id: dz.id }, symptom: symptomId, opsEchec: [{ op: 'grantSymptom', symptom: { id: symptomId as Id<'symptome'> }, disease: { id: dz.id as Id<'maladie'> } }] },
         });
       }
       // LDB 20 l.176 ; CRB 039 l.181
       const de = perteDe(dz, cat);
-      if (de && dz.localisation && !symptomSuppressed(c, de.inst.symptomId)) {
+      if (de && dz.localisation && !symptomSuppressed(c, de.inst.symptom)) {
         defer({
           kind: 'maladie-perte-localisee',
-          label: t('step.sujetPrecision', { sujet: symptomLabel(de.inst.symptomId, cat), precision: diseaseLabel(dz.id, cat) }),
+          label: t('step.sujetPrecision', { sujet: symptomLabel(de.inst.symptom, cat), precision: diseaseLabel(dz.id, cat) }),
           test: idsDuNoeud(de.perte.test, cat),
           difficulty: de.perte.test.test.difficulty,
           ...mods,
-          meta: { diseaseName: dz.id, symptomId: de.inst.symptomId, be: bonusDEndurance(), localisation: dz.localisation },
+          meta: { diseaseName: dz.id, symptom: de.inst.symptom, be: bonusDEndurance(), localisation: dz.localisation },
         });
       }
       // EDOC 08 l.104-108 ; #674
       const daily = dz.phase === 'active' ? structuredClone(entreeDe('maladies', dz.id, cat)?.dailyTest) : undefined; // #2097
-      if (daily && !symptomSuppressed(c, daily.symptomId)) {
+      if (daily && !symptomSuppressed(c, daily.symptom)) {
         const difficulty = daily.test.test.difficulty;
         const onFail = opsDeLEchec(daily.test);
         defer({
           kind: 'maladie-test-quotidien',
-          label: t('step.sujetPrecision', { sujet: symptomLabel(daily.symptomId, cat), precision: diseaseLabel(dz.id, cat) }),
+          label: t('step.sujetPrecision', { sujet: symptomLabel(daily.symptom, cat), precision: diseaseLabel(dz.id, cat) }),
           test: idsDuNoeud(daily.test, cat),
           difficulty,
           ...mods,
-          meta: { source: { kind: 'maladie', id: dz.id }, symptomId: daily.symptomId, opsEchec: dansLaMaladie(onFail, dz.id) },
+          meta: { source: { kind: 'maladie', id: dz.id }, symptom: daily.symptom, opsEchec: dansLaMaladie(onFail, dz.id) },
         });
       }
     },
@@ -1393,13 +1393,13 @@ export function cycleDuSymptome(
   defer({
     kind: 'maladie-test-quotidien',
     label: t('step.sujetPrecision', {
-      sujet: symptomLabel(s.inst.symptomId, cat),
+      sujet: symptomLabel(s.inst.symptom, cat),
       precision: 'maladie' in origine ? diseaseLabel(origine.maladie.id, cat) : dataLabel(origine.effet.label),
     }),
     test: tick.test,
     difficulty: tick.difficulty,
     ...('maladie' in origine ? diseaseTestModLines(c, origine.maladie.id, cat) : {}),
-    meta: { ...(entite ? { source: entite } : {}), symptomId: s.inst.symptomId, opsEchec: opsDeLOrigine(tick.onFail, origine) },
+    meta: { ...(entite ? { source: entite } : {}), symptom: s.inst.symptom, opsEchec: opsDeLOrigine(tick.onFail, origine) },
   });
 }
 
@@ -1419,7 +1419,7 @@ function differerLeTestDeFin(c: Combatant, dz: Disease, defer: UpkeepDeferTest, 
     test: TEST_RESISTANCE,
     difficulty: garanti(dz.persistDifficulty, dz.id, 'difficulté du Test de fin de Durée'),
     ...diseaseTestModLines(c, dz.id, cat),
-    meta: declare ? { diseaseName: dz.id } : { diseaseName: dz.id, symptomId: garanti(persistanceDe(dz.symptoms, cat), dz.id, 'symptôme à persistance').inst.symptomId },
+    meta: declare ? { diseaseName: dz.id } : { diseaseName: dz.id, symptom: garanti(persistanceDe(dz.symptoms, cat), dz.id, 'symptôme à persistance').inst.symptom },
   });
 }
 
@@ -1439,7 +1439,7 @@ export function differerLeTestDeFinTire(c: Combatant, maladieId: string, total: 
 export function infectionsActives(c: Combatant, cat: Catalogue): number {
   if (!plaiesOuvertesActives(cat)) return 0;
   let nombre = infectionsDePlaie(c);
-  for (const s of activeSymptoms(c)) if (symptomHasCapability(s.inst.symptomId, 'infectionDePlaie', cat)) nombre++;
+  for (const s of activeSymptoms(c)) if (symptomHasCapability(s.inst.symptom, 'infectionDePlaie', cat)) nombre++;
   return nombre;
 }
 
@@ -1466,7 +1466,7 @@ export function aggravationDeLInfection(c: Combatant, cat: Catalogue): string | 
 export function issueDeLInfection(c: Combatant, ouvrir: OuvreurDeTemps, cat: Catalogue): Applique {
   if (c.dead || !infectionsActives(c, cat)) return [];
   const aggravation = aggravationDeLInfection(c, cat);
-  const symptomes = [...activeSymptoms(c).map((s) => entreeDe('symptoms', s.inst.symptomId, cat)), ...collectionDuCatalogue('symptoms', cat)];
+  const symptomes = [...activeSymptoms(c).map((s) => entreeDe('symptoms', s.inst.symptom, cat)), ...collectionDuCatalogue('symptoms', cat)];
   const formee = aggravation ?? garanti(symptomes.find((s) => s?.capabilities?.infectionDePlaie)?.capabilities?.infectionDePlaie, 'infectionDePlaie', 'maladie que forme l’Infection').id;
   const sortie = contracter(c, formee, ouvrir, { incubation: 'instant' }, cat);
   if (sortie.length && aggravation == null && c.infectionsDePlaie) c.infectionsDePlaie--;

@@ -597,8 +597,8 @@ export const CONCEPTS: readonly Concept[] = [
     id: 'ligne-d-identite',
     label: 'ligne d’identité (espèce × sexe → valeurs des repères)',
     strate: 'Valeur',
-    signatures: [{ sig: 'espece,sexe,valeurs', statut: 'cible' }],
-    noyau: ['espece', 'sexe', 'valeurs'],
+    signatures: [{ sig: 'race,sex,valeurs', statut: 'cible' }],
+    noyau: ['race', 'sex', 'valeurs'],
   },
   {
     id: 'valeur-d-identite',
@@ -607,27 +607,27 @@ export const CONCEPTS: readonly Concept[] = [
     signatures: [{ sig: 'repere,valeur+…', statut: 'cible', note: '`source` ⊕ `adapteDe`, l’un des deux REQUIS au schéma' }],
     noyau: ['repere', 'valeur'],
   },
-  // Porte : `couchageDAubergeSchema` (`src/data/schemas/grammaire/hebergement.ts`), reconnue à sa POSE : `prix` est la
+  // Porte : `couchageDAubergeSchema` (`src/data/schemas/grammaire/hebergement.ts`), reconnue à sa POSE : `price` est la
   // clé de tout service payant (MyEdO/game#5468). LDB 66 l.12-16 ; LDB 66 l.28 ; ACE 04 l.247. #4277.
   {
     id: 'offre-d-auberge',
     label: 'couchage d’auberge d’un établissement (`CouchageDAuberge`)',
     strate: 'Valeur',
     signatures: [
-      { sig: 'id,prix,source', statut: 'cible' },
-      { sig: 'id,prix,risque,source', statut: 'cible', note: '`risque` OPTIONNEL au schéma' },
+      { sig: 'id,price,source', statut: 'cible' },
+      { sig: 'id,price,risque,source', statut: 'cible', note: '`risque` OPTIONNEL au schéma' },
       { sig: 'id,source', statut: 'cible', note: '`prix` OPTIONNEL au schéma' },
     ],
   },
-  // Porte : `routeBilletSchema` (`src/data/schemas/grammaire/route.ts`), reconnu à sa POSE : `prix` est la clé de
+  // Porte : `routeBilletSchema` (`src/data/schemas/grammaire/route.ts`), reconnu à sa POSE : `price` est la clé de
   // tout service payant (MyEdO/game#5468). EDO 01 l.142.
   {
     id: 'billet-de-route',
     label: 'billet d’auteur d’une route (`RouteBillet`)',
     strate: 'Valeur',
     signatures: [
-      { sig: 'prix', statut: 'cible' },
-      { sig: 'prix+…', statut: 'cible', note: '`suite`, `depuis`, `marchandage`, `source` et `maison` sont OPTIONNELS au schéma' },
+      { sig: 'price', statut: 'cible' },
+      { sig: 'price+…', statut: 'cible', note: '`suite`, `depuis`, `marchandage`, `source` et `maison` sont OPTIONNELS au schéma' },
     ],
   },
   // Porte : `provenanceDeValeurSchema` de #2533 (`src/data/schemas/grammaire/route.ts`), `source` OU `maison` ; déclaré

@@ -169,7 +169,7 @@ export function poursuivreLaChargeDeChoc(get: Get, set: Set, c: ChargeDeChoc): v
 
 /** Les Dégâts d'une créature renversée, lus sur la monture qui la renverse et qu'elle ralentit. AA 09 l.86-88 ; LDB 13 l.137-145 */
 const renversement = (cat: Catalogue): Flow =>
-  flowFromEffects<Effect>([{ type: 'ops', on: 'target', ops: [{ op: 'ralentirLaCharge' }, { op: 'wounds', amount: ficheDe(cat).degats, ignoreTB: false, ignoreAP: false, localisationAuHasard: true }] }]);
+  flowFromEffects<Effect>([{ type: 'ops', on: 'target', ops: [{ op: 'ralentirLaCharge' }, { op: 'wounds', amount: ficheDe(cat).damage, ignoreTB: false, ignoreAP: false, localisationAuHasard: true }] }]);
 
 /** L'arme en main dont `victime` peut frapper `corps`, à l'Allonge ; aucune si elle a déjà agi ce Round ou ne peut agir. AA 09 l.90 */
 const armeDeLaRiposte = (get: Get, victime: Combatant, corps: Combatant): Weapon | undefined => {

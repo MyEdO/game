@@ -1317,7 +1317,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
  *  LDB 66 l.12-16 */
 const AUBERGE_PAYANTE = etablissementDeTest('auberge-payante');
 const SOURCE_DES_PRIX = { book: 'livre-de-base', page: 302 } as const;
-const couchageAPrix = (id: 'commune' | 'chambre' | 'repas', brass: number) => ({ id, prix: { gold: 0, silver: 0, brass }, source: SOURCE_DES_PRIX });
+const couchageAPrix = (id: 'commune' | 'chambre' | 'repas', brass: number) => ({ id, price: { gold: 0, silver: 0, brass }, source: SOURCE_DES_PRIX });
 /** La chaîne X-Y de `carteDuChemin` (12 km), l'auberge payante au lieu `ou`, la compagnie de départ de la guilde en X
  *  sous les conquérants si `depart`. */
 const carteAAuberge = (ou: string, depart: boolean): WorldMap => {
@@ -2887,7 +2887,7 @@ describe('les modes de voyage des compagnies (MyEdO/game#5894 ; plan § 3.18 ; L
     const sceneDe = (id: string) => scenes.find((x) => x.id === id);
     const avecLeBillet = (suite: readonly string[]): WorldMap => {
       const carte = carteAuxModes(12, ['pied', COCHE]);
-      const billet = { prix: { [`place-de-${COCHE}`]: 10 }, ...(suite.length ? { suite } : {}), maison: 'fixture' };
+      const billet = { price: { [`place-de-${COCHE}`]: 10 }, ...(suite.length ? { suite } : {}), maison: 'fixture' };
       return { ...carte, routes: carte.routes.map((r) => ({ ...r, billets: { [COCHE]: billet } as never })) };
     };
     expect(refusDuReglageDuTour(REGLAGE, { worldMap: avecLeBillet(['route-suivante']), profilsDeCompagnie: {} }, sceneDe), 'billet à suite')

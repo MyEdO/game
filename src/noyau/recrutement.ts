@@ -85,7 +85,7 @@ export const metiersDuPoste = memoParIdentite((cat: Catalogue) => memoParIdentit
 
 /** Les niveaux de la carrière `carriere` que son Statut paie. LDB 75 l.5 */
 const niveauxPayes = (carriere: string, cat: Catalogue): MetierDuPoste[] =>
-  levelsForCareer(carriere, cat).map(({ level, status }) => ({ carriere, niveau: level, gages: toBrass(gagesHebdo(status, cat)) })).filter(({ gages }) => gages > 0);
+  levelsForCareer(carriere, cat).map(({ level, statut: status }) => ({ carriere, niveau: level, gages: toBrass(gagesHebdo(status, cat)) })).filter(({ gages }) => gages > 0);
 
 /** Les métiers du poste `poste`, du moins au plus payé, au plus haut niveau que rencontre un recruteur
  *  (`NIVEAU_DES_CANDIDATS`) : ceux qui tiennent son Activité (`metiersDuPoste`), ou celui que cherche la compagnie. */
@@ -199,7 +199,7 @@ export function candidatEnVue(s: EtatDuRecrutement, compagnie: IdDeCompagnie, c:
   const heros = futurHeros(cat)(c.engagement);
   const spec = 'activite' in c.poste ? travelActivitySpec(heros, activiteDuPoste(c.poste.activite, cat), {}, cat) : null;
   const niveau = garanti(levelsForCareer(heros.career ?? '', cat).find((l) => l.level === (heros.careerLevel ?? 1)), c.id, 'niveau du candidat');
-  const { semaine: gages, avance } = contratDe(heros, niveau.status, cat, c.promis);
+  const { semaine: gages, avance } = contratDe(heros, niveau.statut, cat, c.promis);
   return {
     id: c.id, heros, metier: niveau.label, trait: caractereDe(heros, cat)[0]?.libelle ?? null, competence: spec?.test?.skill, valeur: spec?.value ?? 0, cible: spec?.refus ? 0 : spec?.target ?? 0, gages, avance,
     refus: refusDeRecruter(s, c.engagement, compagnie, optionsDuCandidat(c)),

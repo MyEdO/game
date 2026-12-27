@@ -385,7 +385,7 @@ function produireUnPetit(get: Get, set: SetFn, parent: ZoneVortex, petits: NonNu
   const { perRound: _perRound, onCross: _onCross, ...zone } = parent;
   const petit: ZoneVortex = {
     ...structuredClone(zone), id: get().forgerUnId('zone'), tiles: clampZoneTiles(discTiles(parent.vortex.centre, rayon, parent.vortex.centre.z, echelleDe(get().scene)), get().scene?.dimensions), // #2097
-    vortex: structuredClone({ ...mobile, rayon, ephemere: true as const, mouvement: { mouvements }, lancer: { ...lancer, spell: { ...lancer.spell, damage: petits.degats, effects: petits.effets as SpellData['effects'] } } }), // #2097
+    vortex: structuredClone({ ...mobile, rayon, ephemere: true as const, mouvement: { mouvements }, lancer: { ...lancer, spell: { ...lancer.spell, damage: petits.damage, effects: petits.effets as SpellData['effects'] } } }), // #2097
   };
   const battle = garanti(get().battle, petit.id, 'combat du vortex');
   battle.zones = [...(battle.zones ?? []), petit];

@@ -432,7 +432,7 @@ describe('`slotCovers` et `wildcardSpecs` lisent le catalogue passé (#5256)', (
 describe('`competenceDeGain` : l’emplacement que désigne le `gain` du Niveau 1 de la carrière (LDB 07 l.82 ; CRB 018 l.65)', () => {
   const career = { id: idDeFixture('career', 'cs-carriere-de-gain') };
   const competence = (id: string) => ({ id: idDeFixture('skill', id) });
-  const niveau = (level: number, skills: NiveauDeCarriere['skills'], gain?: NiveauDeCarriere['gain']): NiveauDeCarriere => ({ ...careerLevels[0], characteristics: [], career, level, skills, gain });
+  const niveau = (level: number, skills: NiveauDeCarriere['skills'], gain?: NiveauDeCarriere['gain']): NiveauDeCarriere => ({ ...careerLevels[0], characteristics: [], carriere: career, level, skills, gain });
   const sousLesNiveaux = (niveaux: NiveauDeCarriere[]) =>
     catalogueDeTest({ ...livre, 'careerLevels.json': [...careerLevels, ...niveaux] });
 

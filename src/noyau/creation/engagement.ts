@@ -185,13 +185,13 @@ export const metierDeLaPersonne = (p: PersonneAEngager, sexe: Sexe | undefined, 
  *  son métier. LDB 23 l.126 ; CRB 048 l.88 */
 export function expertNomme(p: PersonneAEngager, id: string, des: SourceDeDes, cat: Catalogue): ExpertConnu {
   const sexe = individuDuProfil(p.profil.id, cat)?.sexe ?? 'M';
-  return { ...structuredClone(p), nom: nomDeLaPersonne(p.profil.id, id, des, cat) ?? metierDeLaPersonne(p, sexe, cat), sexe };
+  return { ...structuredClone(p), nom: nomDeLaPersonne(p.profil.id, id, des, cat) ?? metierDeLaPersonne(p, sexe, cat), sex: sexe };
 }
 
 /** L'engagement de l'expert `e`, sous son nom, son sexe et l'id du héros qu'il est déjà devenu (`ExpertConnu.engage`).
  *  LDB 75 l.5-7 ; CRB 101 l.13 */
 export const engagementDeLExpert = (e: ExpertConnu, cat: Catalogue): EngagementDUneFiche =>
-  ({ fiche: { ...engagementDeLaPersonne(e, cat).fiche, nom: e.nom, sexe: e.sexe }, ...(e.engage === undefined ? {} : { id: e.engage }) });
+  ({ fiche: { ...engagementDeLaPersonne(e, cat).fiche, nom: e.nom, sexe: e.sex }, ...(e.engage === undefined ? {} : { id: e.engage }) });
 
 /** Une fiche engagée, sous l'id du héros qu'elle est déjà devenue (`id`, absent : un id neuf). */
 interface EngagementDUneFiche { fiche: HorsDesignation<FicheDeCreature>; id?: HorsDesignation<string> }

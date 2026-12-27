@@ -44,7 +44,7 @@ function installerLesFixtures(): void {
       id, type: 'apparences' as const, label: id,
       ...(id !== ARME.shape.id ? { formeFixeeALaNaissance: true as const } : {}),
     })),
-    { id: 'pertuisane_lance_test', type: 'apparences', label: 'Variante de test', forme: { id: 'pertuisane_lance' } },
+    { id: 'pertuisane_lance_test', type: 'apparences', label: 'Variante de test', shape: { id: 'pertuisane_lance' } },
   ]);
   setDataset('spells', [...sortsInitiaux, MIRACLE]);
   setDataset('talents', [...talentsInitiaux, {
@@ -71,7 +71,7 @@ describe('Invocation et forme d’arme fixée à la naissance', () => {
     banc.setState({ party: [pretre], campaignNarratif: { ...emptyNarratif(), objets: [ARME] } });
     applyEffects(getState, setState, [{
       type: 'giveTrapping', objet: { id: ARME.id }, heroId: pretre.id,
-      ...(forme === 'pertuisane' ? {} : { apparence: { id: forme } }),
+      ...(forme === 'pertuisane' ? {} : { appearance: { id: forme } }),
     }]);
     const heros = () => getState().party[0];
     const uid = heros().items!.find((i) => i.trappingId === ARME.id)!.uid;

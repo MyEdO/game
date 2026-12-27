@@ -311,9 +311,9 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
         if (!sceneDuRepos) continue;
         const nom = hebergement.label ?? hebergement.id;
         const addScene = (message: string) => out.push({ level: 'error', sceneId: sceneDuRepos.id, scope: 'scene', refId: sceneDuRepos.id, message });
-        if (sceneDuRepos.rest?.quality) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : la qualité du repos se règle sur l’établissement, retire-la de la scène`);
+        if (sceneDuRepos.rest?.qualiteDuRepos) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : la qualité du repos se règle sur l’établissement, retire-la de la scène`);
         if (sceneDuRepos.rest?.couchages) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : les couchages d’auberge se règlent sur l’établissement, retire-les de la scène`);
-        if ((sceneDuRepos.restZones ?? []).some((z) => z.quality)) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : la qualité du repos se règle sur l’établissement, retire-la des zones de repos`);
+        if ((sceneDuRepos.restZones ?? []).some((z) => z.qualiteDuRepos)) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : la qualité du repos se règle sur l’établissement, retire-la des zones de repos`);
         if (sceneAubergeOffer(sceneDuRepos)) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : l’auberge est celle de l’établissement, retire-la de la scène`);
       }
       const resolus = placeServices(p, sceneDuLieu, cat);

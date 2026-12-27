@@ -239,15 +239,15 @@
          "hullMax": 120,
          "crew": [
           {
-           "roleId": "vigie",
+           "role": "vigie",
            "count": 1
           },
           {
-           "roleId": "artilleur",
+           "role": "artilleur",
            "count": 2
           },
           {
-           "roleId": "mousse",
+           "role": "mousse",
            "count": 27
           }
          ]

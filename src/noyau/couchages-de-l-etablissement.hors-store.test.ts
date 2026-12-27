@@ -19,8 +19,8 @@ import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 const ACE = { book: 'altdorf-couronne-de-l-empire', page: 50, note: 'ACE 04 l.247' };
 /** L'asile de nuit de Miriam : chambre commune 5 sc (vérole urticante 5 %), repas 3 sc (courante galopante 5 %). ACE 04 l.247 */
 const ASILE: CouchageDAuberge[] = [
-  { id: 'commune', prix: { brass: 5 }, risque: { maladie: { id: 'verole-urticante' }, pourcent: 5 }, source: ACE },
-  { id: 'repas', prix: { brass: 3 }, risque: { maladie: { id: 'courante-galopante' }, pourcent: 5 }, source: ACE },
+  { id: 'commune', price: { brass: 5 }, risque: { disease: { id: 'verole-urticante' }, pourcent: 5 }, source: ACE },
+  { id: 'repas', price: { brass: 3 }, risque: { disease: { id: 'courante-galopante' }, pourcent: 5 }, source: ACE },
 ];
 
 let banc: Banc;
@@ -51,7 +51,7 @@ describe('l’asile de nuit (ACE 04 l.247)', () => {
   });
 
   it('chaque couchage se paie à son prix, sans facteur de qualité', () => {
-    reposA({ id: etablissementDeTest('asile'), kind: { id: 'auberge' }, rest: { quality: 'grande', couchages: ASILE } });
+    reposA({ id: etablissementDeTest('asile'), kind: { id: 'auberge' }, rest: { qualiteDuRepos: 'grande', couchages: ASILE } });
     const [h] = vivants();
     g().fenetreChoisir('repos', 'pitance', 'repas', h.id);
     expect(toBrass(partsDuRepos(nuit(), g().party)[h.id])).toBe(5 + 3);
@@ -107,7 +107,7 @@ describe('le couchage par défaut d’un établissement (#4277)', () => {
 
 describe('une auberge de grande qualité (LDB 66 l.5)', () => {
   it('chambre et repas au double du livre', () => {
-    reposA({ id: etablissementDeTest('auberge'), kind: { id: 'auberge' }, rest: { quality: 'grande' } });
+    reposA({ id: etablissementDeTest('auberge'), kind: { id: 'auberge' }, rest: { qualiteDuRepos: 'grande' } });
     const [a, b] = vivants();
     for (const h of [a, b]) g().fenetreChoisir('repos', 'pitance', 'repas', h.id);
     expect(nuit().perHero[a.id].lodging).toBe(nuit().perHero[b.id].lodging);

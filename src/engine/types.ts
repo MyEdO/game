@@ -1306,7 +1306,7 @@ export interface ActiveEffect {
   /** Symptôme ATTÉNUÉ d'un échelon (op `attenuateSymptom` — LDB 20 l.159, « pendant une journée ») :
    *  sa sévérité EFFECTIVE redescend tant que l'effet dure (`severiteEffective`), l'instance de
    *  symptôme n'est jamais mutée. Miroir de `suppressedSource`, nommé par instance de MALADIE. */
-  attenuatedSymptom?: { disease: string; symptomId: string };
+  attenuatedSymptom?: { disease: string; symptom: string };
   /** Le Test qui ouvre au porteur son tour (`resolveActGates`), ou avec `contre` son acte hostile (`testAvantLHostilite`), op
    *  `testDAgir`. LDB 71 l.35 ; TOS 28 l.13, l.89, l.190 */
   testDAgir?: TestDAgir;

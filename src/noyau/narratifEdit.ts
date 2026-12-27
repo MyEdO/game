@@ -153,9 +153,9 @@ function lieuLisible(l: LieuDeSite): string {
 }
 
 /** Une ligne d'identité, lisible par l'auteur : « Humain homme », l'individu de sa race lu au document de race sous `cat`. */
-export const libelleDeLigne = (l: { espece: string; sexe: Sexe }, cat: Catalogue): string => {
-  const race = entreeDe('races', l.espece, cat);
-  return `${libelleOuAbsence(race && { label: race.individu }, 'race', l.espece)} ${libelleDeValeur(sexeSchema, l.sexe).toLowerCase()}`;
+export const libelleDeLigne = (l: { race: string; sex: Sexe }, cat: Catalogue): string => {
+  const race = entreeDe('races', l.race, cat);
+  return `${libelleOuAbsence(race && { label: race.individu }, 'race', l.race)} ${libelleDeValeur(sexeSchema, l.sex).toLowerCase()}`;
 };
 
 /** Les lignes de l'identité de l'état `cible` où une valeur du repère `cible.sous` est saisie, lisibles ; aucune hors

@@ -50,7 +50,7 @@ const assourdi = { trigger: 'onHit', on: 'victime', flow: ops({ op: 'condition',
 const souffleDeSort = sortDeTest('souffle-de-fixture', {
   family: 'arcane', commun: true, missile: true, effects: { kind: 'sequence', etapes: [] },
   range: { kind: 'special', text: 'Spécial' }, target: { kind: 'special', text: 'Spécial' },
-  breathAttack: { indice: { bonusOf: 'endurance' }, portee: { sum: [20, { bonusOf: 'endurance' }] } },
+  breathAttack: { indice: { bonusOf: 'endurance' }, range: { sum: [20, { bonusOf: 'endurance' }] } },
 } as Partial<SpellData>) as SpellData;
 const TRAIT_MAGIQUE = sortDeTest('trait-de-fixture', { missile: true, damage: 8 }) as SpellData;
 const AJOUTS: Parameters<typeof catalogueAvec>[0] = {

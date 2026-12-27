@@ -70,7 +70,7 @@ const CATALOGUE = catalogueAvec({
   'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Échoppe de test', merchantArchetype: { id: ARCHETYPE }, offres: [{ id: 'entrer', label: 'Entrer', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ouvrirLEtablissement', ecran: 'boutique' } } }] }, {
     id: COMPTOIR, type: 'lieux-services', label: 'Comptoir de test', offres: [
       { id: 'a-prix-groupe', label: 'À prix du groupe', temps: { minutes: 0 }, prix: PRIX, flow: poser('pris') },
-      { id: 'a-prix-heros', label: 'À prix du héros', temps: { minutes: 0 }, prix: { ...PRIX, payeur: 'heros' }, flow: poser('pris') },
+      { id: 'a-prix-heros', label: 'À prix du héros', temps: { minutes: 0 }, price: { ...PRIX, payeur: 'heros' }, flow: poser('pris') },
       { id: 'choix-a-prix', label: 'Choix à prix', temps: { minutes: 0 }, flow: { kind: 'choix', invite: 'Payer ?', options: [{ id: 'oui', label: 'Oui', prix: PRIX, flow: poser('paye') }, { id: 'non', label: 'Non' }] } },
       { id: 'recette', label: 'Recette', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: 120 }, groupe: true }] } } },
       { id: 'recette-de-force', label: 'Recette de force', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: { charOf: 'force' } }, groupe: true }] } } },

@@ -890,10 +890,10 @@
       },
       "symptomesDeLaLocalisation": [
         {
-          "symptomId": "blesse"
+          "symptom": "blesse"
         },
         {
-          "symptomId": "toxine",
+          "symptom": "toxine",
           "jusquALaPerte": true
         }
       ]

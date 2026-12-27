@@ -73,7 +73,7 @@
         "coutPct": 50,
         "cargaisons": [
           {
-            "cargaison": {
+            "cargo": {
               "id": "laine-terre"
             },
             "nature": {
@@ -81,7 +81,7 @@
             }
           },
           {
-            "cargaison": {
+            "cargo": {
               "id": "vivres"
             },
             "nature": {
@@ -89,7 +89,7 @@
             }
           },
           {
-            "cargaison": {
+            "cargo": {
               "id": "metal"
             },
             "nature": {
@@ -97,7 +97,7 @@
             }
           },
           {
-            "cargaison": {
+            "cargo": {
               "id": "bois-terre"
             },
             "nature": {
@@ -114,7 +114,7 @@
         "coutPct": 60,
         "cargaisons": [
           {
-            "cargaison": {
+            "cargo": {
               "id": "vin-eau-de-vie"
             },
             "nature": {
@@ -122,7 +122,7 @@
             }
           },
           {
-            "cargaison": {
+            "cargo": {
               "id": "produits-de-luxe-terre"
             },
             "nature": {
@@ -139,7 +139,7 @@
         "coutPct": 70,
         "cargaisons": [
           {
-            "cargaison": {
+            "cargo": {
               "id": "vin-eau-de-vie"
             },
             "nature": {
@@ -147,7 +147,7 @@
             }
           },
           {
-            "cargaison": {
+            "cargo": {
               "id": "produits-de-luxe-terre"
             },
             "nature": {
@@ -155,7 +155,7 @@
             }
           },
           {
-            "cargaison": {
+            "cargo": {
               "id": "laine-terre"
             },
             "nature": {
@@ -172,7 +172,7 @@
         "coutPct": 80,
         "cargaisons": [
           {
-            "cargaison": {
+            "cargo": {
               "id": "armement"
             },
             "nature": {
@@ -180,7 +180,7 @@
             }
           },
           {
-            "cargaison": {
+            "cargo": {
               "id": "produits-de-luxe-terre"
             },
             "nature": {
@@ -188,7 +188,7 @@
             }
           },
           {
-            "cargaison": {
+            "cargo": {
               "id": "ecrits-defendus"
             },
             "nature": {
@@ -206,7 +206,7 @@
         "sansMarchandage": true,
         "cargaisons": [
           {
-            "cargaison": {
+            "cargo": {
               "id": "ingredients-impies"
             },
             "nature": {
@@ -214,7 +214,7 @@
             }
           },
           {
-            "cargaison": {
+            "cargo": {
               "id": "ecrits-defendus"
             },
             "nature": {
@@ -309,7 +309,7 @@
           },
           "cargaisons": [
             {
-              "cargaison": {
+              "cargo": {
                 "id": "metal"
               },
               "nature": {
@@ -330,7 +330,7 @@
           },
           "cargaisons": [
             {
-              "cargaison": {
+              "cargo": {
                 "id": "produits-de-luxe-terre"
               },
               "nature": {
@@ -360,7 +360,7 @@
           },
           "cargaisons": [
             {
-              "cargaison": {
+              "cargo": {
                 "id": "produits-de-luxe-terre"
               },
               "nature": {

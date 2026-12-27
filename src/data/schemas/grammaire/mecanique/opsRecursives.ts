@@ -278,17 +278,17 @@ const champsDeLArmeInvoquee = () => ({
   qualities: refs('quality').optional(),
   hands: z.union([z.literal(1), z.literal(2)]).optional(),
   teinte: ref('material', undefined, 'objet').optional(),
-  form: objetDonneSchema.optional(),
+  objet: objetDonneSchema.optional(),
 });
-const metaDeLArmeInvoquee = { op: { label: "opération"  }, damage: { label: "dégâts" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, damagePlus: { label: "dégâts supplémentaires" }, plusBF: { label: "ajouter le Bonus de Force" }, qualities: { label: "qualités" , texte: { regime: "technique"} }, subType: { label: "sous-type" , texte: { regime: "technique"} }, hands: { label: "mains" }, onHitEffects: { label: "à la touche" }, teinte: { label: "teinte" }, form: { label: "forme" , texte: { regime: "technique"} } } as const;
+const metaDeLArmeInvoquee = { op: { label: "opération"  }, damage: { label: "dégâts" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, damagePlus: { label: "dégâts supplémentaires" }, plusBF: { label: "ajouter le Bonus de Force" }, qualities: { label: "qualités" , texte: { regime: "technique"} }, subType: { label: "sous-type" , texte: { regime: "technique"} }, hands: { label: "mains" }, onHitEffects: { label: "à la touche" }, teinte: { label: "teinte" }, objet: { label: "forme" , texte: { regime: "technique"} } } as const;
 
 /** La forme fixe de campagne d'une arme invoquée doit déclarer une forme, et exclut le choix de la forme. */
 const controleDeLaFormeInvoquee: ControleSousPortee = (valeur, entree) => {
-  if (!estObjet(valeur.form) || typeof valeur.form.id !== 'string') return [];
-  const modele = entree(valeur.form.id);
+  if (!estObjet(valeur.objet) || typeof valeur.objet.id !== 'string') return [];
+  const modele = entree(valeur.objet.id);
   if (!estObjet(modele)) return [];
-  if (valeur.chooseForm === true) return [{ path: ['form', 'id'], message: 'Une forme fixe de campagne est incompatible avec le choix de la forme.' }];
-  return estObjet(modele.shape) ? [] : [{ path: ['form', 'id'], message: 'L’objet de campagne choisi doit déclarer une forme.' }];
+  if (valeur.chooseForm === true) return [{ path: ['objet', 'id'], message: 'Une forme fixe de campagne est incompatible avec le choix de la forme.' }];
+  return estObjet(modele.shape) ? [] : [{ path: ['objet', 'id'], message: 'L’objet de campagne choisi doit déclarer une forme.' }];
 };
 
 /** Refuse les rangées en ligne qui ne couvrent pas d'un seul tenant leur dé, décalé de `mod` ; les DR négatifs ajoutés
@@ -654,12 +654,12 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
         max: z.number().int().min(1),
         jusquA: z.number().min(0),
         diametre: formuleSansTirageSchema,
-        degats: z.number(),
+        damage: z.number(),
         effets: liens.flow(),
       }), {
         count: { label: "nombre par DR" }, max: { label: "nombre au plus" }, jusquA: { label: "après un déplacement d’au plus (m)" },
         diametre: { label: "diamètre en mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
-        degats: { label: "Dégâts (projectile magique)" }, effets: { label: "effets sur la cible touchée" },
+        damage: { label: "Dégâts (projectile magique)" }, effets: { label: "effets sur la cible touchée" },
       }), 'declarationsDOpsRecursives', 'zone.vortex.petits').optional(),
       maison: maisonSchema.optional(),
     }).refine((v) => v.mouvements !== undefined || (v.dirige !== undefined && !v.count && !v.duree && !v.coeur && !v.petits), 'Nommer le Tableau de mouvements, ou les seuls mètres dont le lanceur dirige la zone.')

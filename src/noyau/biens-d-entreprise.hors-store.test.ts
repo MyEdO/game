@@ -161,8 +161,8 @@ describe('les Événements d’un bien (ADE3 09)', () => {
   const dote = (id: string) => amenage(ouvrir([niveau({ amenagements: [choix('dotation', [id])] })], MARQUES));
   const qualites = (banc: Banc) => banc.getState().possessions.flatMap((p) => ('qualities' in p ? p.qualities ?? [] : [])).map((q) => q.id);
   const voler = { op: 'bienDeLEntreprise', geste: 'voler' };
-  const degrader = { op: 'bienDeLEntreprise', geste: 'degrader', qualites: [DEFAUT] };
-  const ameliorer = { op: 'bienDeLEntreprise', geste: 'ameliorer', qualites: ['pratique', 'solide'] };
+  const degrader = { op: 'bienDeLEntreprise', geste: 'degrader', qualities: [DEFAUT] };
+  const ameliorer = { op: 'bienDeLEntreprise', geste: 'ameliorer', qualities: ['pratique', 'solide'] };
   it('un vol prend le plus cher des biens qui s’emportent, rien sous garde (l.19)', () => {
     expect([biens(opSur(dote('fonds'), voler)), biens(opSur(dote('coffre'), voler))]).toEqual([[['bete', PATRON], ['vehicule', PATRON]], [[OUTIL, PATRON]]]);
   });

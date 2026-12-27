@@ -57,13 +57,13 @@ const ECHELON_INFERIEUR: Record<'moderee' | 'grave', 'moderee' | undefined> = { 
 /** Nombre d'ÉCHELONS d'atténuation ACTIFS sur l'instance `symptomId` de `diseaseId` — un par effet
  *  `attenuatedSymptom` en cours (op `attenuateSymptom`, dose UNIQUE : 0 ou 1). Miroir de `symptomSuppressed`. */
 export function attenuationEchelons(c: PorteurDEffets, diseaseId: string, symptomId: string): number {
-  return effetsAgissants(c).filter((e) => !!e.attenuatedSymptom && e.attenuatedSymptom.disease === diseaseId && e.attenuatedSymptom.symptomId === symptomId).length;
+  return effetsAgissants(c).filter((e) => !!e.attenuatedSymptom && e.attenuatedSymptom.disease === diseaseId && e.attenuatedSymptom.symptom === symptomId).length;
 }
 
 /** LDB 20 l.159 */
 export function severiteEffective(c: PorteurDEffets, diseaseId: string, inst: DiseaseSymptom): 'moderee' | 'grave' | undefined {
   let sev = inst.severity;
-  for (let n = attenuationEchelons(c, diseaseId, inst.symptomId); n > 0 && sev; n--) sev = ECHELON_INFERIEUR[sev];
+  for (let n = attenuationEchelons(c, diseaseId, inst.symptom); n > 0 && sev; n--) sev = ECHELON_INFERIEUR[sev];
   return sev;
 }
 
@@ -82,7 +82,7 @@ export function activeSymptoms(c: PorteurDeSymptomes): SymptomeActif[] {
   if ((!c.diseases?.length && !c.activeEffects?.length) || hasActiveFlag(c, 'sansEffetDEtat')) return [];
   const deMaladies = (c.diseases ?? []).filter(maladieDeclaree).flatMap((maladie) => maladie.symptoms.filter((inst) => !inst.incise).map((inst) => ({ inst, origine: { maladie } })));
   const dEffets = effetsAgissants(c).flatMap((effet) => (effet.grantedSymptom ? [{ inst: effet.grantedSymptom, origine: { effet } }] : []));
-  return [...deMaladies, ...dEffets].filter((s) => !symptomSuppressed(c, s.inst.symptomId));
+  return [...deMaladies, ...dEffets].filter((s) => !symptomSuppressed(c, s.inst.symptom));
 }
 
 /** La sévérité que joue l'instance `s`, l'atténuation de sa maladie comprise. LDB 20 l.159 */
@@ -94,9 +94,9 @@ export function severiteDuSymptome(c: PorteurDEffets, s: SymptomeActif): Disease
 export function diseasePassiveOps(c: PorteurDeSymptomes, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   const out: PassiveMod[] = [];
   for (const s of activeSymptoms(c)) {
-    const sd = entreeDe('symptoms', s.inst.symptomId, cat);
+    const sd = entreeDe('symptoms', s.inst.symptom, cat);
     if (!sd) continue;
-    const src = srcSymptome(s.inst.symptomId);
+    const src = srcSymptome(s.inst.symptom);
     for (const op of symptomPassive(sd, severiteDuSymptome(c, s))) out.push({ op, kind: 'maladie', src });
     const lesion = 'maladie' in s.origine ? s.origine.maladie.localisation : undefined;
     if (sd.visiblePassive?.length && lesion && (sd.visibleLocations ?? []).includes(lesion)) {

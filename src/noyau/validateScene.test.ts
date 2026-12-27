@@ -83,7 +83,7 @@ const CAT = catalogueDeTest({
   'apparences.json': [
     { id: 'epee', type: 'apparences', label: 'Épée' },
     { id: 'hache', type: 'apparences', label: 'Hache' },
-    { id: 'hache_naine', type: 'apparences', label: 'Hache naine', forme: { id: 'hache' } },
+    { id: 'hache_naine', type: 'apparences', label: 'Hache naine', shape: { id: 'hache' } },
   ],
   'weaponGroups.json': [{ id: 'base', type: 'weaponGroups', label: 'Groupe de test', kind: 'weapon', source }],
   'activities.json': [{
@@ -984,13 +984,13 @@ describe('validateScene — l’offre de repos d’un lieu à hébergement a un 
   const erreurs = (scene: Scene, services: MapPlace['services']) => msgs(validateScene([scene], carte(services), undefined, CAT).filter((w) => w.level === 'error'));
 
   it('la qualité du repos de la scène du lieu est refusée, à la scène', () => {
-    const s = { ...base(), rest: { quality: 'grande' as const } };
+    const s = { ...base(), rest: { qualiteDuRepos: 'grande' as const } };
     const w = validateScene([s], carte(asile), undefined, CAT).filter((x) => x.level === 'error');
     expect(w.map((x) => [x.scope, x.sceneId, x.message])).toEqual([['scene', s.id, `Scène « ${s.label} » → le lieu « Lieu » déclare l’hébergement « L’asile » : la qualité du repos se règle sur l’établissement, retire-la de la scène`]]);
   });
 
   it('les couchages d’auberge de la scène du lieu sont refusées, à la scène (#5149)', () => {
-    const s = { ...base(), rest: { couchages: [{ id: 'repas' as const, prix: { brass: 0 }, source }] } };
+    const s = { ...base(), rest: { couchages: [{ id: 'repas' as const, price: { brass: 0 }, source }] } };
     const w = validateScene([s], carte(asile), undefined, CAT).filter((x) => x.level === 'error');
     expect(w.map((x) => [x.scope, x.sceneId, x.message])).toEqual([['scene', s.id, `Scène « ${s.label} » → le lieu « Lieu » déclare l’hébergement « L’asile » : les couchages d’auberge se règlent sur l’établissement, retire-les de la scène`]]);
   });
@@ -1006,17 +1006,17 @@ describe('validateScene — l’offre de repos d’un lieu à hébergement a un 
   });
 
   it('la qualité d’une zone de repos de la scène du lieu est refusée, à la scène', () => {
-    const s: Scene = { ...base(), restZones: [{ rect: { x: 0, y: 0, w: 1, h: 1 }, places: { camp: true }, quality: 'pietre' }] };
+    const s: Scene = { ...base(), restZones: [{ rect: { x: 0, y: 0, w: 1, h: 1 }, places: { camp: true }, qualiteDuRepos: 'pietre' }] };
     expect(erreurs(s, asile)).toEqual([`Scène « ${s.label} » → le lieu « Lieu » déclare l’hébergement « L’asile » : la qualité du repos se règle sur l’établissement, retire-la des zones de repos`]);
   });
 
   it('deux couchages de même id dans un établissement sont refusées', () => {
-    const doublon: MapPlace['services'] = [{ ...asile[0], rest: { couchages: [{ id: 'commune', source }, { id: 'commune', prix: { brass: 5 }, source }] } }];
+    const doublon: MapPlace['services'] = [{ ...asile[0], rest: { couchages: [{ id: 'commune', source }, { id: 'commune', price: { brass: 5 }, source }] } }];
     expect(erreurs(base(), doublon)).toEqual(['lieux « Lieu » › services « L’asile » › repos › couchages « commune » : « commune » dupliqué : « id » identifie l’élément dans sa liste, il y est unique.']);
   });
 
   it('la qualité du repos de la scène d’un hébergement (`PlaceService.scene`) est refusée, à cette scène (MyEdO/game#5474)', () => {
-    const chambre: Scene = { ...emptyScene('scene-test', 5, 5, CAT), id: 'B', label: 'Chambre', rest: { quality: 'grande' } };
+    const chambre: Scene = { ...emptyScene('scene-test', 5, 5, CAT), id: 'B', label: 'Chambre', rest: { qualiteDuRepos: 'grande' } };
     const w = validateScene([base(), chambre], carte([{ ...asile[0], scene: { id: 'B' } }]), undefined, CAT).filter((x) => x.level === 'error');
     expect(w.map((x) => [x.scope, x.sceneId, x.message])).toEqual([['scene', 'B', 'Scène « Chambre » → le lieu « Lieu » déclare l’hébergement « L’asile » : la qualité du repos se règle sur l’établissement, retire-la de la scène']]);
   });
@@ -1026,8 +1026,8 @@ describe('validateScene — l’offre de repos d’un lieu à hébergement a un 
   });
 
   it('témoin : sans hébergement au lieu, la scène porte sa qualité et son auberge', () => {
-    const zones: Scene['restZones'] = [{ rect: { x: 0, y: 0, w: 1, h: 1 }, places: { auberge: true }, quality: 'pietre' }];
-    expect(erreurs({ ...base(), rest: { auberge: true, quality: 'grande' }, restZones: zones }, [{ id: etablissementDeTest('temple'), kind: { id: 'temple' } }])).toEqual([]);
+    const zones: Scene['restZones'] = [{ rect: { x: 0, y: 0, w: 1, h: 1 }, places: { auberge: true }, qualiteDuRepos: 'pietre' }];
+    expect(erreurs({ ...base(), rest: { auberge: true, qualiteDuRepos: 'grande' }, restZones: zones }, [{ id: etablissementDeTest('temple'), kind: { id: 'temple' } }])).toEqual([]);
   });
 });
 

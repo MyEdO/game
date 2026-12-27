@@ -507,27 +507,27 @@
              "waterLitres": 516,
              "crew": [
               {
-               "roleId": "navigateur",
+               "role": "navigateur",
                "count": 1
               },
               {
-               "roleId": "chirurgien",
+               "role": "chirurgien",
                "count": 1
               },
               {
-               "roleId": "cuisinier",
+               "role": "cuisinier",
                "count": 1
               },
               {
-               "roleId": "chansonnier",
+               "role": "chansonnier",
                "count": 1
               },
               {
-               "roleId": "vigie",
+               "role": "vigie",
                "count": 1
               },
               {
-               "roleId": "mousse",
+               "role": "mousse",
                "count": 25
               }
              ]

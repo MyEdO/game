@@ -134,7 +134,7 @@ const sourcesDesReferences = SCHEMA_DEFS.flatMap(({ file, famille, schema, meta 
 /** Les référents de l'entrée `entree` : un par carrière d'un Niveau (`projectionsDuNiveau`), elle-même ailleurs. */
 function referantsDe(categorie: string, entree: EntreeNommee, cat: Catalogue): Referrer[] {
   if (categorie === 'careerLevels')
-    return projectionsDuNiveau(entree as EntreeDuDataset<'careerLevels'>, cat).flatMap(({ career, level }) => {
+    return projectionsDuNiveau(entree as EntreeDuDataset<'careerLevels'>, cat).flatMap(({ carriere: career, level }) => {
       const carriere = entreeDe('careers', career.id, cat);
       return carriere ? [{ category: 'careers', id: carriere.id, label: carriere.label, detail: `N${level}` }] : [];
     });
@@ -148,7 +148,7 @@ const conditionIdsInFlow = (flow: Flow | undefined): string[] =>
   spellEffectOps(flow).flatMap((o) => (o.op === 'condition' ? [o.id.id] : o.op === 'summon' ? o.etats ?? [] : []));
 /** Ceux des options de Surincantation, prix compris. LDB 47 l.17 */
 const conditionIdsInSurincantation = (groupes: EntreeDuDataset<'spells'>['surincantation']): string[] =>
-  (groupes ?? []).flatMap(({ prix, options }) => [
+  (groupes ?? []).flatMap(({ price: prix, options }) => [
     ...(prix ? conditionIdsInFlow(flowFromEffects([{ type: 'ops', on: 'caster', ops: prix }])) : []),
     ...(options ?? []).flatMap((o) => [...conditionIdsInFlow(o.effects), ...conditionIdsInFlow(o.epreuve?.effects), ...conditionIdsInFlow(o.epreuve?.echec)]),
   ]);

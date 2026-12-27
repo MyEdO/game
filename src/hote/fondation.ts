@@ -84,7 +84,7 @@ export function zonesDeLaFondation(etat: EtatDeLaFondation): ZonesDeLaFondation 
   const cat = catalogueDu(etat);
   const idDeFaction = compagnieParId(etat, etat.compagnieDuGroupe)?.faction;
   const faction = idDeFaction && entreeDe('factions', idDeFaction, cat);
-  const dominante = faction?.especes?.[0];
+  const dominante = faction?.races?.[0];
   const membres = membresDeLaCompagnieDuGroupe(etat).filter((h) => !h.dead);
   const chef = chefDeBande(etat, etat.compagnieDuGroupe);
   const creer: Bouton = { ...bouton('creation', t('ecran.fondation.creerUnChef'), { creation: { geste: 'ouvrir', args: [] } }), focus: true };

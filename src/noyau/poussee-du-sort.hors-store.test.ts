@@ -26,9 +26,9 @@ const sortQuiPousse = (id: string, push: Record<string, unknown>, missile = fals
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'push', meters: BFM, ...push }] } as Effet },
 });
 
-const REPOUSSE = sortQuiPousse('repousse-de-test', { perSL: { every: 2, formule: BFM, de: 'option' }, impact: { degats: 'distance' } });
+const REPOUSSE = sortQuiPousse('repousse-de-test', { perSL: { every: 2, formule: BFM, de: 'option' }, impact: { damage: 'distance' } });
 const PROJETTE = sortQuiPousse('projette-de-test', { direction: 'auChoix' }, true);
-const BOUSCULE = sortQuiPousse('bouscule-de-test', { impact: { degats: 7, personnages: true } });
+const BOUSCULE = sortQuiPousse('bouscule-de-test', { impact: { damage: 7, personnages: true } });
 
 type Table = NonNullable<LivreDeTest['tables.json']>[number];
 const ENJEU_DE_PROJECTION = { id: 'projection-de-test', type: 'stakes', label: 'Projection de test', cascade: 'combat', template: 'Un d10 : la direction de la projection.', form: 'descripteur', entryFromSource: true, source: SOURCE } as const;

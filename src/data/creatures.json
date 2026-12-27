@@ -115,7 +115,7 @@
               "id": "arc"
             },
             "profilDArme": {
-              "qualites": [
+              "qualities": [
                 {
                   "id": "empaleuse"
                 }
@@ -326,7 +326,7 @@
               "id": "arbalete"
             },
             "profilDArme": {
-              "qualites": [
+              "qualities": [
                 {
                   "id": "empaleuse"
                 },
@@ -511,7 +511,7 @@
               "id": "fronde"
             },
             "profilDArme": {
-              "qualites": [
+              "qualities": [
                 {
                   "id": "assommante"
                 }
@@ -700,7 +700,7 @@
               "id": "arc_long"
             },
             "profilDArme": {
-              "qualites": [
+              "qualities": [
                 {
                   "id": "empaleuse"
                 }
@@ -936,7 +936,7 @@
             "arg": "poing-de-fer",
             "value": 7,
             "profilDArme": {
-              "qualites": [
+              "qualities": [
                 {
                   "id": "protectrice",
                   "value": 2
@@ -1767,7 +1767,7 @@
             "value": 8,
             "natural": true,
             "profilDArme": {
-              "qualites": [
+              "qualities": [
                 {
                   "id": "assommante"
                 }
@@ -3661,7 +3661,7 @@
             "id": "morsure",
             "value": 8,
             "profilDArme": {
-              "qualites": [
+              "qualities": [
                 {
                   "id": "perforante"
                 }
@@ -4344,7 +4344,7 @@
             "value": 9,
             "natural": true,
             "profilDArme": {
-              "qualites": [
+              "qualities": [
                 {
                   "id": "rapide"
                 }
@@ -4355,7 +4355,7 @@
             "id": "morsure",
             "value": 8,
             "profilDArme": {
-              "qualites": [
+              "qualities": [
                 {
                   "id": "perforante"
                 }
@@ -5275,7 +5275,7 @@
             "value": 8,
             "natural": true,
             "profilDArme": {
-              "qualites": [
+              "qualities": [
                 {
                   "id": "assommante"
                 }
@@ -6289,7 +6289,7 @@
               "id": "arc"
             },
             "profilDArme": {
-              "qualites": [
+              "qualities": [
                 {
                   "id": "empaleuse"
                 }
@@ -6534,7 +6534,7 @@
               "id": "arc_court"
             },
             "profilDArme": {
-              "qualites": [
+              "qualities": [
                 {
                   "id": "empaleuse"
                 }
@@ -6776,7 +6776,7 @@
               "id": "rocher"
             },
             "profilDArme": {
-              "qualites": [
+              "qualities": [
                 {
                   "id": "inoffensive"
                 }
@@ -8210,7 +8210,7 @@
             },
             "matiere": "metal",
             "profilDArme": {
-              "qualites": [
+              "qualities": [
                 {
                   "id": "empaleuse"
                 },
@@ -9774,7 +9774,7 @@
               "id": "arc_court"
             },
             "profilDArme": {
-              "qualites": [
+              "qualities": [
                 {
                   "id": "empaleuse"
                 }
@@ -9969,7 +9969,7 @@
               "id": "arc"
             },
             "profilDArme": {
-              "qualites": [
+              "qualities": [
                 {
                   "id": "empaleuse"
                 }
@@ -10733,7 +10733,7 @@
             },
             "matiere": "metal",
             "profilDArme": {
-              "qualites": [
+              "qualities": [
                 {
                   "id": "devastatrice"
                 }
@@ -10942,7 +10942,7 @@
             "value": 9,
             "natural": true,
             "profilDArme": {
-              "qualites": [
+              "qualities": [
                 {
                   "id": "perforante"
                 },
@@ -16762,7 +16762,7 @@
         "id": "cornes",
         "value": 8,
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "empaleuse"
             },
@@ -16882,7 +16882,7 @@
             "arg": "Sabots",
             "natural": true,
             "profilDArme": {
-              "qualites": [
+              "qualities": [
                 {
                   "id": "assommante"
                 }
@@ -16893,7 +16893,7 @@
             "id": "cornes",
             "value": 8,
             "profilDArme": {
-              "qualites": [
+              "qualities": [
                 {
                   "id": "empaleuse"
                 },
@@ -17217,7 +17217,7 @@
         "arg": "Serres",
         "natural": true,
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "rapide"
             },
@@ -17232,7 +17232,7 @@
         "value": 9,
         "arg": "Bec",
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "rapide"
             },
@@ -19483,7 +19483,7 @@
         "arg": "Griffes",
         "natural": true,
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "rapide"
             },
@@ -19497,7 +19497,7 @@
         "id": "morsure",
         "value": 9,
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "rapide"
             },
@@ -19641,7 +19641,7 @@
             "arg": "Griffes",
             "natural": true,
             "profilDArme": {
-              "qualites": [
+              "qualities": [
                 {
                   "id": "rapide"
                 },
@@ -19655,7 +19655,7 @@
             "id": "morsure",
             "value": 9,
             "profilDArme": {
-              "qualites": [
+              "qualities": [
                 {
                   "id": "rapide"
                 },
@@ -20860,7 +20860,7 @@
         "value": 9,
         "arg": "arme-simple",
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "empaleuse"
             }
@@ -21123,7 +21123,7 @@
         "value": 12,
         "arg": "Poing à pistons",
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "assommante"
             },
@@ -42593,7 +42593,7 @@
             "desequilibree",
             "inoffensive"
           ],
-          "allonge": "Courte"
+          "reach": "Courte"
         }
       }
     ],
@@ -42770,7 +42770,7 @@
             "desequilibree",
             "inoffensive"
           ],
-          "allonge": "Courte"
+          "reach": "Courte"
         }
       }
     ],
@@ -48687,7 +48687,7 @@
             "desequilibree",
             "inoffensive"
           ],
-          "allonge": "Courte"
+          "reach": "Courte"
         }
       }
     ],
@@ -48882,7 +48882,7 @@
             "desequilibree",
             "inoffensive"
           ],
-          "allonge": "Courte"
+          "reach": "Courte"
         }
       }
     ],
@@ -49076,12 +49076,12 @@
         "value": 8,
         "arg": "arme-simple",
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "inoffensive"
             }
           ],
-          "allonge": "Courte",
+          "reach": "Courte",
           "groupesDeManiement": [
             "bagarre"
           ]
@@ -49247,12 +49247,12 @@
         "value": 9,
         "arg": "arme-simple",
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "inoffensive"
             }
           ],
-          "allonge": "Courte",
+          "reach": "Courte",
           "groupesDeManiement": [
             "bagarre"
           ]
@@ -49456,7 +49456,7 @@
           "removeQualities": [
             "empaleuse"
           ],
-          "allonge": "Longue"
+          "reach": "Longue"
         }
       },
       {
@@ -49667,7 +49667,7 @@
         "value": 7,
         "arg": "lance",
         "profilDArme": {
-          "allonge": "Longue"
+          "reach": "Longue"
         }
       },
       {
@@ -52099,7 +52099,7 @@
         "value": 7,
         "arg": "lance",
         "profilDArme": {
-          "allonge": "Moyenne",
+          "reach": "Moyenne",
           "groupesDeManiement": [
             "base"
           ]
@@ -52274,7 +52274,7 @@
         "value": 7,
         "arg": "lance",
         "profilDArme": {
-          "allonge": "Moyenne",
+          "reach": "Moyenne",
           "groupesDeManiement": [
             "base"
           ]
@@ -63219,7 +63219,7 @@
         "value": 11,
         "arg": "grande-hache",
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "devastatrice"
             }
@@ -63426,7 +63426,7 @@
         "value": 15,
         "arg": "grande-hache",
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "devastatrice"
             },
@@ -63656,7 +63656,7 @@
         "value": 16,
         "arg": "grande-hache",
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "devastatrice"
             },
@@ -68110,7 +68110,7 @@
         "value": 10,
         "arg": "arme-simple",
         "profilDArme": {
-          "allonge": "Longue",
+          "reach": "Longue",
           "ajusteeAuPorteur": true
         }
       }
@@ -68272,7 +68272,7 @@
         "value": 12,
         "arg": "arme-simple",
         "profilDArme": {
-          "allonge": "Très longue",
+          "reach": "Très longue",
           "ajusteeAuPorteur": true,
           "sansSpecialisation": true
         }
@@ -75642,7 +75642,7 @@
         "arg": "rocher",
         "range": 6,
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "inoffensive"
             }
@@ -75811,7 +75811,7 @@
         "arg": "rocher",
         "range": 9,
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "inoffensive"
             }
@@ -78353,7 +78353,7 @@
         "arg": "rocher",
         "range": 4,
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "inoffensive"
             }
@@ -78542,7 +78542,7 @@
         "arg": "rocher",
         "range": 9,
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "inoffensive"
             }
@@ -79282,7 +79282,7 @@
         "value": 11,
         "arg": "arme-simple",
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "devastatrice"
             },
@@ -79290,7 +79290,7 @@
               "id": "taille"
             }
           ],
-          "allonge": "Longue"
+          "reach": "Longue"
         }
       }
     ],
@@ -79528,7 +79528,7 @@
         "value": 12,
         "arg": "arme-simple",
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "devastatrice"
             },
@@ -79536,7 +79536,7 @@
               "id": "taille"
             }
           ],
-          "allonge": "Longue"
+          "reach": "Longue"
         }
       }
     ],
@@ -95233,7 +95233,7 @@
         "arg": "Dents à mâcher",
         "natural": true,
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "taille"
             }
@@ -97932,7 +97932,7 @@
         "arg": "Épines",
         "natural": true,
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "empaleuse"
             }
@@ -99722,7 +99722,7 @@
         "arg": "Morsure",
         "natural": true,
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "devastatrice"
             },
@@ -112015,7 +112015,7 @@
         "count": 2,
         "natural": true,
         "profilDArme": {
-          "allonge": "Longue"
+          "reach": "Longue"
         }
       },
       {
@@ -118944,7 +118944,7 @@
         "arg": "Griffes",
         "natural": true,
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "empaleuse"
             }
@@ -119169,7 +119169,7 @@
         "arg": "Griffes d’obsidienne",
         "natural": true,
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "taille"
             },
@@ -119294,7 +119294,7 @@
         "arg": "Poings",
         "natural": true,
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "assommante"
             }
@@ -120517,7 +120517,7 @@
         "arg": "Sabots",
         "natural": true,
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "assommante"
             }
@@ -121563,7 +121563,7 @@
           "id": "arc_court"
         },
         "profilDArme": {
-          "qualites": [
+          "qualities": [
             {
               "id": "empaleuse"
             }

@@ -1181,7 +1181,7 @@ function branchesAttendues(n: Exclude<NoeudABranches, { kind: 'pourChaque' | 're
       const points = option.cout?.points ?? 0;
       const payeur = n.par ? cible : auteur;
       const reserve = deSaReserve(option.cout) ? reserveDuCout(payeur, option.cout) : elan;
-      return !option.prix && typeof points === 'number'
+      return !option.price && typeof points === 'number'
         && (option.cout?.en === 'fortune' ? vautSaChance(option, optionDOffice(n.options), points, auteur, cible, elan, plateau, cat) : points <= reserve);
     };
     return [{ flow: optionsAdmises(n.options, auteur, cible, cat, plateau.lieu).find(payable)?.flow, poids: 1 }];
@@ -1240,7 +1240,7 @@ type PlateauDeLIA = Pick<OpEvalCtx, 'combatants' | 'scene' | 'lieu' | 'touche'>;
  *  (`parValeurAttendue`), au DR médian. HEPG 30 */
 function visesParLeNoeud(n: Extract<Flow, { kind: 'pourChaque' }>, auteur: Combatant, cible: Combatant, { combatants = [], scene = null, lieu }: PlateauDeLIA, cat: Catalogue): Combatant[] {
   if (typeof n.qui !== 'object') return adversairesEngages({ active: auteur, battle: { combatants } }, cat).filter((c) => !isOutOfAction(c, cat));
-  const { count: nombre, portee, ...qui } = n.qui.auChoix;
+  const { count: nombre, range: portee, ...qui } = n.qui.auChoix;
   const quantite = (f: Formula): number => Math.max(0, Math.round(valeurAuxDes(f, auteur, deMoyen, cat, undefined, undefined, undefined, undefined, drsMedians(cat))));
   const designables = adversairesADesigner({ scene, combatants, voile: SANS_VOILE }, auteur, { ...qui, portee: portee === undefined ? undefined : quantite(portee) }, cible, cat);
   return [...(qui.autourDeLaCible ? [cible] : []), ...parValeurAttendue(n.faire, auteur, designables, { catalogue: cat, combatants, scene, lieu }).slice(0, quantite(nombre))];

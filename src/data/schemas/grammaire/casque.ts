@@ -10,10 +10,10 @@ import { difficultySchema } from './valeurs/difficulte';
 
 /** Ce que gagne et ce que coûte une pièce visière ouverte. ADE3 25 l.34 */
 export const visiereSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  qualites: refs('quality'),
+  qualities: refs('quality'),
   penalitesDePort: z.array(penaliteDePortSchema).min(1),
 }), {
-  qualites: { label: 'Qualités gagnées visière ouverte' },
+  qualities: { label: 'Qualités gagnées visière ouverte' },
   penalitesDePort: { label: 'Pénalités de port visière ouverte', hint: 'À la place de celles de la pièce pour les mêmes Compétences' },
 }), { raison: 'la visière d’un casque : seul le def des Qualités la compose', ticket: 7468 });
 

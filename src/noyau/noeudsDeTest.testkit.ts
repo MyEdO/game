@@ -160,18 +160,18 @@ export function decorHorsCombat(): Partial<Jeu> {
 /** La PORTE MALADIE d'un nœud, lue à son CHAMP porteur : la maladie à contracter, le symptôme dont
  *  l'étape `maladie-test-quotidien` porte le jet, et les jours de phase active avant qu'il ne tombe. `undefined`
  *  pour tout autre nœud. Un symptôme qu'aucune maladie ne porte LÈVE (nœud injouable, nommé). */
-export function porteDeMaladie(n: Noeud): { maladie: string; symptomId: string; jours: number } | undefined {
+export function porteDeMaladie(n: Noeud): { maladie: string; symptom: string; jours: number } | undefined {
   if (n.fichier === 'maladies.json' && n.chemin === '.dailyTest.test') {
     const quotidien = findDiseaseById(n.entryId)?.dailyTest;
     if (!quotidien) throw new Error(`maladie « ${n.entryId} » : aucun Test quotidien (\`dailyTest\`) dans maladies.json`);
-    return { maladie: n.entryId, symptomId: quotidien.symptomId, jours: 0 };
+    return { maladie: n.entryId, symptom: quotidien.symptom, jours: 0 };
   }
   if (n.fichier === 'symptoms.json' && n.chemin === '.onTick.test') {
-    const porteuse = maladies.find((m) => m.symptoms.some((x) => x.symptomId === n.entryId));
+    const porteuse = maladies.find((m) => m.symptoms.some((x) => x.symptom === n.entryId));
     if (!porteuse) throw new Error(`symptôme « ${n.entryId} » : aucune maladie de maladies.json ne le porte`);
     const cycle = findSymptomById(n.entryId)?.onTick;
     if (!cycle) throw new Error(`symptôme « ${n.entryId} » : aucun cycle (\`onTick\`) dans symptoms.json`);
-    return { maladie: porteuse.id, symptomId: n.entryId, jours: dureeEnJours(cycle.afterDays ?? 0) };
+    return { maladie: porteuse.id, symptom: n.entryId, jours: dureeEnJours(cycle.afterDays ?? 0) };
   }
   return undefined;
 }
@@ -193,12 +193,12 @@ export function rendreMalade(c: Combatant, n: Noeud): Combatant {
  *  un dé POSÉ (« Dés fixés », `draineCascade`) — 1 pour une réussite, 100 pour un échec —, toute autre
  *  rangée un 1. Aucun dé tiré : deux nuits de même décor ne divergent que par l'issue du jet du nœud. */
 export function nuitDuMalade(get: Get, n: Noeud, sujetId: string, reussite: boolean): void {
-  const { symptomId } = porteDeMaladie(n)!;
+  const { symptom: symptomId } = porteDeMaladie(n)!;
   get().offrirLeRepos({ lieu: sceneLieu(get) });
   get().fenetreValider('repos');
   const p = get().pendingCascade;
-  const vise = (s: CascadeStep): boolean => s.kind === 'maladie-test-quotidien' && s.meta?.symptomId === symptomId
+  const vise = (s: CascadeStep): boolean => s.kind === 'maladie-test-quotidien' && s.meta?.symptom === symptomId
     && (s.participants ? s.participants.some((r) => r.id === sujetId) : s.actorId === sujetId);
-  if (!p?.participants.some(vise)) throw new Error(`${n.entryId} : la nuit n’a posé aucune étape \`maladie-test-quotidien\` de « ${symptomId} » chez ${sujetId} (nuit : ${(p?.participants ?? []).map((s) => `${s.kind}:${String(s.meta?.symptomId ?? '')}`).join(' ') || 'aucune cascade'} ; jour ${dayIndex(get().gameTime)}, entretien ${get().lastUpkeepDay})`);
+  if (!p?.participants.some(vise)) throw new Error(`${n.entryId} : la nuit n’a posé aucune étape \`maladie-test-quotidien\` de « ${symptomId} » chez ${sujetId} (nuit : ${(p?.participants ?? []).map((s) => `${s.kind}:${String(s.meta?.symptom ?? '')}`).join(' ') || 'aucune cascade'} ; jour ${dayIndex(get().gameTime)}, entretien ${get().lastUpkeepDay})`);
   draineCascade(get, 200, (etape, rangee) => (vise(etape) && (rangee ? rangee.id === sujetId : true) && !reussite ? 100 : 1));
 }

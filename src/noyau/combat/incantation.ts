@@ -863,7 +863,7 @@ export function openCastOppositionStep(get: Get, set: SetFn): boolean {
 /** La portée en cases d'un Sort que son champ Portée ne chiffre pas : celle de son Souffle ; `null` sinon. LDB 47 l.509 ;
  *  CRB 070 l.443 */
 export const porteePropreDuSort = (caster: Combatant, spell: SortJoue, echelle: Echelle, cat: Catalogue): number | null =>
-  spell.breathAttack?.portee !== undefined ? porteeEnCases(valeurSansTirage(spell.breathAttack.portee, caster, cat), echelle) : null;
+  spell.breathAttack?.range !== undefined ? porteeEnCases(valeurSansTirage(spell.breathAttack.range, caster, cat), echelle) : null;
 
 /** La portée en cases du Sort tel qu'il se joue, `null` non chiffrée. */
 export const porteeDuSort = (caster: Combatant, spell: SortJoue, echelle: Echelle, cat: Catalogue): number | null =>
@@ -1362,7 +1362,7 @@ export function aiOvercastPlan(
   const sousOptions = (prises: readonly OptionDuLancement[]): SortJoue => (prises.length ? choixDuLanceur(spell, {}, prises) : spell);
   const clesDe = (prises: readonly OptionDuLancement[]) => prises.map((o) => o.cle);
   const survitAuPrix = (prises: readonly OptionDuLancement[], drDOption = 0): boolean => {
-    const prix = groupesPris(groupes, clesDe(prises), drDOption).flatMap((g) => g.prix ?? []);
+    const prix = groupesPris(groupes, clesDe(prises), drDOption).flatMap((g) => g.price ?? []);
     return !prix.length || cloneSousLesOps(caster, prix, undefined, cat, {}, (de) => plageNaturelle(de).max).wounds.current > 0;
   };
   const valeurDuSort = (sort: SortJoue, extras: readonly Combatant[], drDOption?: number): number => {
@@ -1378,7 +1378,7 @@ export function aiOvercastPlan(
     return [...(cible && !(extras.length && viseAutrui(sort)) ? [cible] : []), ...extras]
       .reduce((n, c) => n + sens * spellActionValue(caster, sort, c.id === caster.id ? { kind: 'self' } : { kind: 'unit', subject: c }, ctx), 0);
   };
-  const coutDe = (dus: readonly GroupeDuLancement[]): number => dus.reduce((n, g) => n + harmOfOps(caster, caster, g.prix ?? [], cat, lieu), 0);
+  const coutDe = (dus: readonly GroupeDuLancement[]): number => dus.reduce((n, g) => n + harmOfOps(caster, caster, g.price ?? [], cat, lieu), 0);
   const valeur = (prises: readonly OptionDuLancement[]): number => {
     const sort = sousOptions(prises);
     return valeurDuSort(sort, pc.zone ? [] : retenues(sort, 0, capaciteDeCibles(sort, 0, caster, cat))) - coutDe(groupesPris(groupes, clesDe(prises)));
@@ -1413,7 +1413,7 @@ export function aiOvercastPlan(
   const echelle = groupes.find((g) => g.echelle);
   const echelleOuverte = axes.includes('option') && (!echelle || (echelle.ouvert && survitAuPrix(prises, 1)));
   const cran = echelleOuverte ? Math.max(0, ...cransDOption(sort, reste, cat)) : 0;
-  const due = echelle?.prix && !groupesPris(groupes, clesDe(prises)).includes(echelle) ? echelle : undefined;
+  const due = echelle?.price && !groupesPris(groupes, clesDe(prises)).includes(echelle) ? echelle : undefined;
   const option = !due || valeurDuSort(sort, plan.extras, cran) - valeurDuSort(sort, plan.extras, 0) > coutDe([due]) ? cran : 0;
   const reliquat = Math.floor((reste - option) / coutDuPas);
   const damage = axes.includes('damage') ? reliquat : 0;

@@ -152,7 +152,7 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
     const exigeSonEntreprise = (c: Offre['when'], sorte: string): boolean =>
       c?.kind === 'gereUneEntreprise' ? c.sorte?.id === sorte : c?.kind === 'all' && c.of.some((x) => exigeSonEntreprise(x, sorte));
     const surPlace = (o: Offre) => /"kind":"test"|"chacunParmi"/.test(JSON.stringify(o.flow));
-    const sansPreneur = (s: Sorte) => !s.bienDeHeros && (s.offres ?? []).some((o) => !ecran(o) && !(o.when && exigeLInterlude(o.when)) && !exigeSonEntreprise(o.when, s.id) && !surPlace(o) && o.prix?.payeur !== 'heros');
+    const sansPreneur = (s: Sorte) => !s.bienDeHeros && (s.offres ?? []).some((o) => !ecran(o) && !(o.when && exigeLInterlude(o.when)) && !exigeSonEntreprise(o.when, s.id) && !surPlace(o) && o.price?.payeur !== 'heros');
     expect(lieuxServices.find((s) => s.id === 'chantier')!.offres!.flatMap((o) => (ecran(o) ? [`${o.id}:${ecran(o)}`] : []))).toEqual(['entrer:port']);
     expect(lieuxServices.filter(sansPreneur).map((s) => s.id), 'une offre de sorte ouvre son écran, attend l’interlude, joue ses Tests ou la branche de chacun, sert le tenant, ou se paie par le héros qui la prend').toEqual([]);
   });
@@ -180,7 +180,7 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
     expect(porteuses((m) => m.halfWalkPace)).toEqual(['boiteux']);                        // l.159
     expect(porteuses((m) => m.preventsLoad)).toEqual(['boiteux']);                        // l.159
     expect(porteuses((m) => m.etapeDePlus)).toEqual(['boiteux']);                         // l.159
-    expect(porteuses((m) => m.siForcee?.prix)).toEqual(['boiteux']);                      // l.159
+    expect(porteuses((m) => m.siForcee?.price)).toEqual(['boiteux']);                      // l.159
     expect(porteuses((m) => m.siForcee?.devient)).toEqual(['perte-d-un-fer']);            // l.167
     // Toute entrée de la table porte une suite (aucun incident muet), et les valeurs sont celles du RAW.
     expect(incidents.filter((e) => !e.mount)).toEqual([]);

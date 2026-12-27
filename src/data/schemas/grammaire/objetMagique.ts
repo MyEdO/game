@@ -49,11 +49,11 @@ export const severiteDesCritiquesSchema = structureDuDomaine(nommerChamps(z.stri
 
 /** DPG 34 l.395 */
 export const baisseDIndiceSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  qualite: ref('quality'),
+  quality: ref('quality'),
   de: z.number().int().positive(),
   jamaisAZeroAvec: ref('quality').optional(),
 }), {
-  qualite: { label: 'Qualité indicée' },
+  quality: { label: 'Qualité indicée' },
   de: { label: 'Baisse', hint: 'À 0 ou moins, l’objet perd la Qualité' },
   jamaisAZeroAvec: { label: 'Jamais sous 1 avec', hint: 'L’objet qui a cette autre Qualité garde un Indice d’au moins 1' },
 }), admission('ce qu’une Qualité retire à l’Indice d’une autre : seule la capacité d’une Qualité le déclare', 7464));
@@ -68,13 +68,13 @@ export const donsDeLaQualite = () => ({
 /** DPG 34 l.91 */
 export const armeDeJetSchema = structureDuDomaine(nommerChamps(z.strictObject({
   groupe: ref('weaponGroup'),
-  portee: weaponRangeSpecSchema,
-  qualites: listeSansCle(z.array(qualityRefSchema).min(1)),
+  range: weaponRangeSpecSchema,
+  qualities: listeSansCle(z.array(qualityRefSchema).min(1)),
   revient: z.literal(true).optional(),
 }), {
   groupe: { label: 'Groupe', hint: 'Celui de l’arme lancée' },
-  portee: { label: 'Portée' },
-  qualites: { label: 'Qualités de l’arme lancée' },
+  range: { label: 'Portée' },
+  qualities: { label: 'Qualités de l’arme lancée' },
   revient: { label: 'Revient en main', hint: 'Après une touche' },
 }), admission('l’arme tenue qui se lance aussi : seule la capacité d’une Qualité la déclare', 7464));
 
@@ -82,12 +82,12 @@ export const armeDeJetSchema = structureDuDomaine(nommerChamps(z.strictObject({
 export const projectionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   jet: charKeySchema,
   porteeDuBonus: charKeySchema,
-  qualites: listeSansCle(z.array(qualityRefSchema).min(1)),
+  qualities: listeSansCle(z.array(qualityRefSchema).min(1)),
   effects: donsDeLaQualite().effects.unwrap(),
 }), {
   jet: { label: 'Caractéristique du Test' },
   porteeDuBonus: { label: 'Portée (Bonus de)' },
-  qualites: { label: 'Qualités du tir' },
+  qualities: { label: 'Qualités du tir' },
   effects: { label: 'Effets déclenchés' },
 }), admission('le tir sans Dégâts que projette l’arme tenue : seule la capacité d’une Qualité le déclare', 7464));
 

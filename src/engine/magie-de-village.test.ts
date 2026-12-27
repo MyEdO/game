@@ -25,7 +25,7 @@ import { effectiveWeapon } from './weaponDamage';
 
 const source = { book: 'livre-du-banc', page: 1 };
 const contre = (id: string, gain: 'magique' | 'devastatrice') => ({
-  id, type: 'qualities' as const, label: id, polarite: 'atout' as const, subType: 'arme' as const, source, contre: { onlyGroups: ['spectres-du-banc' as never], qualites: [{ id: gain }] },
+  id, type: 'qualities' as const, label: id, polarite: 'atout' as const, subType: 'arme' as const, source, contre: { onlyGroups: ['spectres-du-banc' as never], qualities: [{ id: gain }] },
 });
 const cat = catalogueAvec({
   'groups.json': [{ id: 'spectres-du-banc', type: 'groups', label: 'Spectres' }],

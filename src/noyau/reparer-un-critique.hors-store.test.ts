@@ -188,7 +188,7 @@ describe('réparer à l’heure (MDG 13 l.692 ; MDG 14 l.116)', () => {
 
   it('un inscrit ou un homme de troupe ne remplace pas l’expert s’il ne sait pas le Métier ; un grand navire, si : l’équipage s’y met aux mêmes heures', () => {
     const grand = garanti(collectionDuCatalogue('vehicles', CAT).find((v) => v.ship && v.ship.lengthM > 40 && v.voies.some((x) => x.voie.id === 'maritime')), 'grand', 'grand navire').id;
-    ouvrir('escale', { vehicleId: grand, criticals: ['vergue-brisee'], crew: [{ roleId: 'mousse', count: 30 }] });
+    ouvrir('escale', { vehicleId: grand, criticals: ['vergue-brisee'], crew: [{ role: 'mousse', count: 30 }] });
     expect(reparer('vergue-brisee')).toBe(540);
     expect(criticals()).toEqual([]);
   });
@@ -304,7 +304,7 @@ describe('un navire percé en mer (MDG 13 l.670-676)', () => {
   };
 
   it('dont l’équipage rebouche et écope à temps ne coule pas', () => {
-    const bord = garanti(vivre(200, CHARPENTIERS, { crew: [{ roleId: 'mousse', count: 12 }] }), 'cogue', 'navire à flot');
+    const bord = garanti(vivre(200, CHARPENTIERS, { crew: [{ role: 'mousse', count: 12 }] }), 'cogue', 'navire à flot');
     expect([stacks(bord, 'voie-d-eau', CAT), stacks(bord, 'naufrage', CAT), criticals()]).toEqual([0, 0, []]);
   });
 
@@ -315,7 +315,7 @@ describe('un navire percé en mer (MDG 13 l.670-676)', () => {
   });
 
   it('le jour en mer s’arrête à la coque qui sombre malgré l’équipage', () => {
-    ouvrir('route', { crew: [{ roleId: 'mousse', count: 12 }] }, CHARPENTIERS);
+    ouvrir('route', { crew: [{ role: 'mousse', count: 12 }] }, CHARPENTIERS);
     frapper('coque', 8);
     runSeaDay(get, banc.setState);
     const joues: [string | undefined, boolean][] = [];
@@ -327,7 +327,7 @@ describe('un navire percé en mer (MDG 13 l.670-676)', () => {
   });
 
   it('les jets de la manche se résument au journal', () => {
-    vivre(200, CHARPENTIERS, { crew: [{ roleId: 'mousse', count: 12 }] });
+    vivre(200, CHARPENTIERS, { crew: [{ role: 'mousse', count: 12 }] });
     expect(journal().filter((e) => e.sorte === 'etendu' && e.test === 'reparation').length).toBeLessThanOrEqual(1);
   });
 });

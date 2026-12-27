@@ -61,7 +61,7 @@ const LIVRE: LivreDeTest = {
         { when: C5, source: SOURCE, manieAussi: { base: PERD_SES_ATOUTS } },
       ],
     }),
-    groupe('fleau', 'melee', { sansAugmentation: { qualites: [{ id: 'dangereuse' }], removeType: 'atout' } }),
+    groupe('fleau', 'melee', { sansAugmentation: { qualities: [{ id: 'dangereuse' }], removeType: 'atout' } }),
     groupe('arc', 'distance'),
     groupe('arbalete', 'distance', { sansAugmentation: PERD_SES_ATOUTS, variants: [{ when: C5, source: SOURCE, sansAugmentation: { dr: -1 } }] }),
     groupe('poudre-noire', 'distance', { manieAussi: { ingenierie: {} } }),

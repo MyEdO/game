@@ -125,7 +125,7 @@ function etatFrais(): void {
     scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     battle: null, worldMap: carte, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), travelPlan: null, pendingCascade: null, suspendedCascades: [],
     flags: {}, journal: [],
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }] },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 15 }] },
   });
 }
 
@@ -623,7 +623,7 @@ describe('Ressources de bord en grammaire (#1652 lot 3 — MDG 15)', () => {
     expect(get().vessel!.escale).toBe('B');
     const role = rolesRecrutables()[0]!.id;
     recruterLEquipage(get, set, role);
-    expect(get().vessel!.crew).toEqual([{ roleId: role, count: 1 }]);
+    expect(get().vessel!.crew).toEqual([{ role: role, count: 1 }]);
   });
 
   it('setVessel hors d’un lieu portuaire pose le navire hors de tout quai (MDG 15 l.129)', () => {
@@ -673,7 +673,7 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
   const consequence = (id: string, table: 'boardEvents' | 'portEvents' = 'boardEvents') => (table === 'boardEvents' ? seaEvents.boardEvents.entries : seaEvents.portEvents.entries).find((e) => e.id === id)?.consequence;
   const surLeNavire = (ops: unknown[]): Effect => ({ type: 'ops', on: 'navire', ops } as never);
   /** La cogue de départ (15 inscrits) moins `n` inscrits. */
-  const perdus = (n: number) => set({ vessel: { ...get().vessel!, crew: n < 15 ? [{ roleId: 'mousse', count: 15 - n }] : [] } });
+  const perdus = (n: number) => set({ vessel: { ...get().vessel!, crew: n < 15 ? [{ role: 'mousse', count: 15 - n }] : [] } });
   const inscrits = () => nombreDInscrits(get().vessel!);
   /** La cale de la cogue à son plafond dur (Contenance 300 × 150 %). */
   const calePleine = () => set({ vessel: { ...get().vessel!, cargo: [{ uid: 'plein', cargoId: 'bois-mer', enc: 450, basePriceGold: 1 }] } });
@@ -713,7 +713,7 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
     // 3 héros et 15 inscrits occupent les 15 places et 18 Enc de cale ; 270 Enc de cargaison.
     set({ vessel: { ...get().vessel!, cargo: [{ uid: 'l', cargoId: 'bois-mer', enc: 270, basePriceGold: 1 }] } });
     applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: 3, sansSolde: 'jusquAuPort' }])]);
-    expect(get().vessel!.recueillisSansSolde).toEqual([{ roleId: 'mousse', count: 3 }]);
+    expect(get().vessel!.recueillisSansSolde).toEqual([{ role: 'mousse', count: 3 }]);
     expect(chargeDuNavireDeCampagne(get(), get().catalogue)).toBe(306);
   });
 
@@ -721,7 +721,7 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
     perdus(4); // 3 héros et 11 inscrits : une place d’Équipage, la cale à son plafond dur
     calePleine();
     applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: 3, role: { id: 'navigateur' }, sansSolde: 'jusquAuPort' }])]);
-    expect(get().vessel).toMatchObject({ crew: [{ roleId: 'mousse', count: 11 }], recueillisSansSolde: [{ roleId: 'navigateur', count: 1 }] });
+    expect(get().vessel).toMatchObject({ crew: [{ role: 'mousse', count: 11 }], recueillisSansSolde: [{ role: 'navigateur', count: 1 }] });
     expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: nomDuNavire(get().vessel!), raison: { op: 'equipage', role: 'navigateur' } }]);
   });
 
@@ -731,17 +731,17 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
   });
 
   it('une perte tirée entre deux postes : le dé du nombre, puis celui des postes, l’op suivante après eux (MDG 15 l.161, l.245 ; #7587)', () => {
-    set({ vessel: { ...get().vessel!, crew: [{ roleId: 'mousse', count: 3 }, { roleId: 'navigateur', count: 3 }] } });
+    set({ vessel: { ...get().vessel!, crew: [{ role: 'mousse', count: 3 }, { role: 'navigateur', count: 3 }] } });
     applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: { times: { of: { dice: { n: 1, sides: 4 } }, factor: -1 } } }, { op: 'equipage', delta: -1 }])]);
     expect(inscrits()).toBe(6);
     const faces = [2, 1, 4];
     expect(draineEtapes(get, 10, () => faces.shift()).map((e) => e.de?.spec)).toEqual([{ n: 1, sides: 4 }, { n: 1, sides: 6 }, { n: 1, sides: 4 }]);
-    expect(get().vessel!.crew).toEqual([{ roleId: 'mousse', count: 2 }, { roleId: 'navigateur', count: 1 }]);
+    expect(get().vessel!.crew).toEqual([{ role: 'mousse', count: 2 }, { role: 'navigateur', count: 1 }]);
   });
 
   it('la perte des derniers marins vide les deux registres et annule la solde', () => {
     set({ vessel: { ...get().vessel!,
-      crew: [{ roleId: 'timonier', count: 2 }], recueillisSansSolde: [{ roleId: 'navigateur', count: 1 }],
+      crew: [{ role: 'timonier', count: 2 }], recueillisSansSolde: [{ role: 'navigateur', count: 1 }],
     } });
     applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: -3 }])]);
     expect(get().vessel).toMatchObject({ crew: [], recueillisSansSolde: [] });
@@ -767,11 +767,11 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
   it('Canot : le rescapé au rôle sert sans solde jusqu’au prochain port, puis rejoint l’équipage payé (l.216-217)', () => {
     perdus(15);
     applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: 1, role: { id: 'navigateur' }, sansSolde: 'jusquAuPort' }])]);
-    expect(get().vessel!.recueillisSansSolde).toEqual([{ roleId: 'navigateur', count: 1 }]);
+    expect(get().vessel!.recueillisSansSolde).toEqual([{ role: 'navigateur', count: 1 }]);
     expect(weeklyCrewWageBrass(get().vessel!.crew)).toBe(0);
     finalizePortArrivalTo(get, set, carte.places[1], true);
     expect(get().vessel!.recueillisSansSolde).toBeUndefined();
-    expect(get().vessel!.crew).toEqual([{ roleId: 'navigateur', count: 1 }]);
+    expect(get().vessel!.crew).toEqual([{ role: 'navigateur', count: 1 }]);
     expect(weeklyCrewWageBrass(get().vessel!.crew)).toBeGreaterThan(0);
   });
 
@@ -780,34 +780,34 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
     const jusqua = get().gameTime + daysPerYear(get().catalogue) * MINUTES_PER_DAY;
     applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: 1, role: { id: 'vigie' }, sansSolde: { ans: 1 } }])]);
     applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: 1, role: { id: 'vigie' }, sansSolde: 'jusquAuPort' }])]);
-    expect(get().vessel!.recueillisSansSolde).toEqual([{ roleId: 'vigie', count: 1, jusqua }, { roleId: 'vigie', count: 1 }]);
+    expect(get().vessel!.recueillisSansSolde).toEqual([{ role: 'vigie', count: 1, jusqua }, { role: 'vigie', count: 1 }]);
     finalizePortArrivalTo(get, set, carte.places[1], true);
-    expect(get().vessel).toMatchObject({ crew: [{ roleId: 'vigie', count: 1 }], recueillisSansSolde: [{ roleId: 'vigie', count: 1, jusqua }] });
+    expect(get().vessel).toMatchObject({ crew: [{ role: 'vigie', count: 1 }], recueillisSansSolde: [{ role: 'vigie', count: 1, jusqua }] });
   });
 
   it('au terme de son service sans solde, le recueilli rejoint l’équipage payé, et le journal le dit (MDG 15 l.161, l.165)', () => {
     perdus(15);
     applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: 2, role: { id: 'vigie' }, sansSolde: 3 }])]);
     get().avancerLHorloge(3 * MINUTES_PER_DAY - 1);
-    expect(get().vessel!.recueillisSansSolde).toEqual([{ roleId: 'vigie', count: 2, jusqua: expect.any(Number) }]);
+    expect(get().vessel!.recueillisSansSolde).toEqual([{ role: 'vigie', count: 2, jusqua: expect.any(Number) }]);
     expect(weeklyCrewWageBrass(get().vessel!.crew)).toBe(0);
     get().avancerLHorloge(1);
     expect(get().vessel!.recueillisSansSolde).toBeUndefined();
-    expect(get().vessel!.crew).toEqual([{ roleId: 'vigie', count: 2 }]);
+    expect(get().vessel!.crew).toEqual([{ role: 'vigie', count: 2 }]);
     expect(faitsDe(get().journal)).toContainEqual(expect.objectContaining({ genre: 'equipage', raison: 'engage', valeur: 2 }));
   });
 
   it('la mort d’un recueilli à terme retire sa ligne, pas celle du recueilli jusqu’au port au même rôle (MDG 15 l.161, l.165)', () => {
     perdus(15);
-    set({ vessel: { ...get().vessel!, recueillisSansSolde: [{ roleId: 'vigie', count: 1, jusqua: 9 * MINUTES_PER_DAY }, { roleId: 'vigie', count: 2 }] } });
+    set({ vessel: { ...get().vessel!, recueillisSansSolde: [{ role: 'vigie', count: 1, jusqua: 9 * MINUTES_PER_DAY }, { role: 'vigie', count: 2 }] } });
     const poste = posteDuMembre(get(), 0);
-    expect(poste).toEqual({ roleId: 'vigie', registre: 'recueillisSansSolde', jusqua: 9 * MINUTES_PER_DAY });
+    expect(poste).toEqual({ role: 'vigie', registre: 'recueillisSansSolde', jusqua: 9 * MINUTES_PER_DAY });
     perdreUnMembreDuBord(get, set, poste);
-    expect(get().vessel!.recueillisSansSolde).toEqual([{ roleId: 'vigie', count: 2 }]);
+    expect(get().vessel!.recueillisSansSolde).toEqual([{ role: 'vigie', count: 2 }]);
   });
 
   it('un recueilli à terme enlevé revient pour les jours qui lui restent (MDG 15 l.161, l.245)', () => {
-    const avant = { recueillisSansSolde: [{ roleId: 'vigie', count: 1, jusqua: 10 * MINUTES_PER_DAY }, { roleId: 'vigie', count: 1 }] };
+    const avant = { recueillisSansSolde: [{ role: 'vigie', count: 1, jusqua: 10 * MINUTES_PER_DAY }, { role: 'vigie', count: 1 }] };
     expect(opsDeRetourDEquipage(avant, { recueillisSansSolde: [] }, 2, 4 * MINUTES_PER_DAY, get().catalogue)).toEqual([
       { op: 'equipage', delta: 1, role: { id: 'vigie' }, sansSolde: 6 },
       { op: 'equipage', delta: 1, role: { id: 'vigie' }, sansSolde: 'jusquAuPort' },
@@ -821,7 +821,7 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
   });
 
   it('un recueilli racheté à 399 jours et 1 heure de son terme se lit pour 400 jours entiers (MDG 15 l.161, l.245)', () => {
-    const avant = { recueillisSansSolde: [{ roleId: 'vigie', count: 1, jusqua: 399 * MINUTES_PER_DAY + 60 }] };
+    const avant = { recueillisSansSolde: [{ role: 'vigie', count: 1, jusqua: 399 * MINUTES_PER_DAY + 60 }] };
     const retour = opsDeRetourDEquipage(avant, { recueillisSansSolde: [] }, 1, 0, get().catalogue);
     expect(humanizeFlow({ kind: 'effet', effet: surLeNavire(retour) }, []))
       .toContain(t('codex.op.equipage.sansSolde', { terme: t('codex.op.pendantJours', { n: 400, s: 's' }) }));
@@ -1095,7 +1095,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
   const surLeGroupe = (ops: unknown[]): Effect => ({ type: 'ops', on: 'groupe', ops } as never);
   const surLeNavire = (ops: unknown[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'navire', ops } as never });
   const RIEN: Flow = { kind: 'sequence', etapes: [] };
-  const prixAuGroupe = (brass: unknown) => ({ montant: { brass }, payeur: 'groupe' }) as Extract<Flow, { kind: 'choix' }>['options'][number]['prix'];
+  const prixAuGroupe = (brass: unknown) => ({ montant: { brass }, payeur: 'groupe' }) as Extract<Flow, { kind: 'choix' }>['options'][number]['price'];
   const test = (skill: string, difficulty: Difficulty, reussite: Flow, echec: Flow): Flow =>
     ({ kind: 'test', test: { skill: { id: skill }, difficulty }, reussite, echec } as never);
   const perdUnD10: Flow = surLeNavire([{ op: 'equipage', delta: { times: { of: { dice: { n: 1, sides: 10 } }, factor: -1 } } }]);
@@ -1103,14 +1103,14 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
   /** Des marins enlevés (2d10, liés), à racheter (2d10 × 240 sc) ou libérer en douce. */
   const ENLEVEMENT: Flow = { kind: 'sequence', etapes: [
     surLeNavire([{ op: 'equipage', delta: { times: { of: { tire: 'enleves', de: { dice: { n: 2, sides: 10 } } }, factor: -1 } } }]),
-    { kind: 'choix', invite: 'Tenter de récupérer l’équipage enlevé', options: [{ id: 'oui', label: 'Oui', flow: test('ragot', 'intermediaire', { kind: 'choix', invite: 'Payer la rançon', options: [{ id: 'oui', label: 'Oui', prix: prixAuGroupe({ tire: 'rancon', de: { times: { of: { dice: { n: 2, sides: 10 } }, factor: 240 } } }), flow: rendLesEnleves }, { id: 'non', label: 'Non', flow: { kind: 'choix', invite: 'Les libérer en douce', options: [{ id: 'oui', label: 'Oui', flow: test('discretion', 'complexe', rendLesEnleves, perdUnD10) }, { id: 'non', label: 'Non' }] } }] }, perdUnD10) }, { id: 'non', label: 'Non' }] },
+    { kind: 'choix', invite: 'Tenter de récupérer l’équipage enlevé', options: [{ id: 'oui', label: 'Oui', flow: test('ragot', 'intermediaire', { kind: 'choix', invite: 'Payer la rançon', options: [{ id: 'oui', label: 'Oui', price: prixAuGroupe({ tire: 'rancon', de: { times: { of: { dice: { n: 2, sides: 10 } }, factor: 240 } } }), flow: rendLesEnleves }, { id: 'non', label: 'Non', flow: { kind: 'choix', invite: 'Les libérer en douce', options: [{ id: 'oui', label: 'Oui', flow: test('discretion', 'complexe', rendLesEnleves, perdUnD10) }, { id: 'non', label: 'Non' }] } }] }, perdUnD10) }, { id: 'non', label: 'Non' }] },
   ] };
   /** Une bénédiction à 1d10 CO plus la Taille du navire en pistoles, sinon l'Humeur de Manann −4d10. */
-  const BENEDICTION: Flow = { kind: 'choix', invite: 'Payer la bénédiction', options: [{ id: 'oui', label: 'Oui', prix: prixAuGroupe({ tire: 'benediction', de: { sum: [{ times: { of: { dice: { n: 1, sides: 10 } }, factor: 240 } }, { times: { of: { tailleDuNavire: true }, factor: 12 } }] } }), flow: RIEN }, { id: 'non', label: 'Non', flow: surLeNavire([{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: -1, dice: { n: 4, sides: 10 } } }]) }] };
+  const BENEDICTION: Flow = { kind: 'choix', invite: 'Payer la bénédiction', options: [{ id: 'oui', label: 'Oui', price: prixAuGroupe({ tire: 'benediction', de: { sum: [{ times: { of: { dice: { n: 1, sides: 10 } }, factor: 240 } }, { times: { of: { tailleDuNavire: true }, factor: 12 } }] } }), flow: RIEN }, { id: 'non', label: 'Non', flow: surLeNavire([{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: -1, dice: { n: 4, sides: 10 } } }]) }] };
   /** Des droits à 10 % de la valeur de la cargaison, sans tirage, sinon la cale saisie. */
-  const DROITS: Flow = { kind: 'choix', invite: 'Payer les droits de douane', options: [{ id: 'oui', label: 'Oui', prix: prixAuGroupe({ parTranche: 10, of: { valeurCargaison: true } }), flow: RIEN }, { id: 'non', label: 'Non', flow: surLeNavire([{ op: 'cargaison', perduePct: 100 }]) }] };
+  const DROITS: Flow = { kind: 'choix', invite: 'Payer les droits de douane', options: [{ id: 'oui', label: 'Oui', price: prixAuGroupe({ parTranche: 10, of: { valeurCargaison: true } }), flow: RIEN }, { id: 'non', label: 'Non', flow: surLeNavire([{ op: 'cargaison', perduePct: 100 }]) }] };
   /** Un pot-de-vin de 2d10 CO, offert à la Subornation réussie, sinon les droits. */
-  const CONTROLE: Flow = test('subornation', 'difficile', { kind: 'choix', invite: 'Verser le pot-de-vin', options: [{ id: 'oui', label: 'Oui', prix: prixAuGroupe({ tire: 'potDeVin', de: { times: { of: { dice: { n: 2, sides: 10 } }, factor: 240 } } }), flow: RIEN }, { id: 'non', label: 'Non', flow: DROITS }] }, DROITS);
+  const CONTROLE: Flow = test('subornation', 'difficile', { kind: 'choix', invite: 'Verser le pot-de-vin', options: [{ id: 'oui', label: 'Oui', price: prixAuGroupe({ tire: 'potDeVin', de: { times: { of: { dice: { n: 2, sides: 10 } }, factor: 240 } } }), flow: RIEN }, { id: 'non', label: 'Non', flow: DROITS }] }, DROITS);
   /** Accoste avec la seule rangée d'escale `consequence`, liée aux marins `liaisonEquipage`. */
   const escale = (consequence: Flow, liaisonEquipage?: string) => {
     poserLesEvenements('portEvents', [{ min: 1, max: 21, id: 'escale', label: 'Escale', desc: 'Escale.', source: { book: 'mer-des-griffes', page: 133 }, consequence, ...(liaisonEquipage ? { liaisonEquipage } : {}) }]);
@@ -1200,7 +1200,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
 
   it('la rançon payée ramène les MÊMES marins enlevés', () => {
     finance(30);
-    const crew = [{ roleId: 'mousse', count: 14 }, { roleId: 'timonier', count: 1 }];
+    const crew = [{ role: 'mousse', count: 14 }, { role: 'timonier', count: 1 }];
     set({ vessel: { ...get().vessel!, crew } });
     escale(ENLEVEMENT, 'enleves');
     valeurs(5);
@@ -1212,12 +1212,12 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
     tranche('Tenter de récupérer l’équipage enlevé', true);
     joueLeTest(true);
     tranche('Payer la rançon', true);
-    expect([...get().vessel!.crew!].sort((a, b) => a.roleId.localeCompare(b.roleId))).toEqual(crew);
+    expect([...get().vessel!.crew!].sort((a, b) => a.role.localeCompare(b.role))).toEqual(crew);
     expect(30 * 240 - enSous()).toBe(4 * 240);
   });
 
   it('une liaison inconnue est refusée avant de retirer l’équipage', () => {
-    set({ vessel: { ...get().vessel!, crew: [{ roleId: 'mousse', count: 10 }] } });
+    set({ vessel: { ...get().vessel!, crew: [{ role: 'mousse', count: 10 }] } });
     const avant = get().vessel!;
     expect(() => escale(ENLEVEMENT, 'enlevés-introuvables')).toThrow(/enlevés-introuvables/);
     expect(get().vessel).toMatchObject({ crew: avant.crew });
@@ -1235,7 +1235,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
 
   it('la rançon refusée, la Discrétion réussie les libère tous', () => {
     finance(30);
-    const crew = [{ roleId: 'mousse', count: 1 }, { roleId: 'timonier', count: 1 }];
+    const crew = [{ role: 'mousse', count: 1 }, { role: 'timonier', count: 1 }];
     set({ vessel: { ...get().vessel!, crew } });
     escale(ENLEVEMENT, 'enleves');
     valeurs(5, 4);
@@ -1246,7 +1246,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
     tranche('Les libérer en douce', true);
     joueLeTest(true);
     expect([nombreDInscrits(get().vessel!), enSous()]).toEqual([2, 30 * 240]);
-    expect([...get().vessel!.crew!].sort((a, b) => a.roleId.localeCompare(b.roleId))).toEqual(crew);
+    expect([...get().vessel!.crew!].sort((a, b) => a.role.localeCompare(b.role))).toEqual(crew);
   });
 
   it('la rançon hors de portée de la bourse offre d’emblée la branche « non », dont la Discrétion échouée coûte 1d10 marins de plus', () => {
@@ -1270,12 +1270,12 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
   });
 
   it('renoncer ne coûte que les enlevés', () => {
-    set({ vessel: { ...get().vessel!, crew: [{ roleId: 'mousse', count: 15 }] } });
+    set({ vessel: { ...get().vessel!, crew: [{ role: 'mousse', count: 15 }] } });
     escale(ENLEVEMENT, 'enleves');
     valeurs(5, 4);
     tranche('Tenter de récupérer l’équipage enlevé', false);
     expect(nombreDInscrits(get().vessel!)).toBe(10);
-    expect(weeklyCrewWageBrass(get().vessel!.crew)).toBe((15 - 5) * weeklyCrewWageBrass([{ roleId: 'mousse', count: 1 }]));
+    expect(weeklyCrewWageBrass(get().vessel!.crew)).toBe((15 - 5) * weeklyCrewWageBrass([{ role: 'mousse', count: 1 }]));
     expect(get().pendingCascade).toBeNull();
   });
 

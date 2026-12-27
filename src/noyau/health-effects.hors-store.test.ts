@@ -326,7 +326,7 @@ describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ 
         wounds: { current: 10, max: 30 },
         jauges: { ...moralDeTest({ score: 60, semaine: 2, notes: ['maladie-fait-rage'] }), 'humeur-de-manann': { score: 5, appliques: { 'petit-sacrifice': 5 } } },
         saboteurDR: -2,
-        crew: [{ roleId: 'timonier', count: 1 }],
+        crew: [{ role: 'timonier', count: 1 }],
       },
     });
     applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel', saboteurDR: 0 }]);
@@ -335,7 +335,7 @@ describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ 
     expect(v.label).toBe('Le Cormoran');
     expect(v.wounds).toEqual({ current: 10, max: 30 });
     expect(v.jauges).toEqual({ ...moralDeTest({ score: 60, semaine: 2, notes: ['maladie-fait-rage'] }), 'humeur-de-manann': { score: 5, appliques: { 'petit-sacrifice': 5 } } });
-    expect(v.crew).toEqual([{ roleId: 'timonier', count: 1 }]);
+    expect(v.crew).toEqual([{ role: 'timonier', count: 1 }]);
   });
 
   it('saboteurDR hors [-5,0] → clampé (MDG 14 l.45-47)', () => {

@@ -20,7 +20,7 @@ const catalogue = catalogueDeTest({
   'maladies.json': [{
     id: A_PHASES, type: 'maladies', label: 'Maladie à phases de fixture', source: { book: 'lustria', page: 186 },
     contractDifficulty: 'facile', incubation: { dice: { n: 2, sides: 10 }, unit: 'minutes' },
-    duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [{ symptomId: NAUSEE }],
+    duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [{ symptom: NAUSEE }],
     suite: [
       { duree: { dice: { n: 2, sides: 10 }, unit: 'hours' }, symptoms: [FIEVRE] },
       { duree: { dice: { n: 2, sides: 10 }, unit: 'days' }, symptoms: [MALAISE] },
@@ -32,7 +32,7 @@ describe('la maladie à phases (Lustria 79 l.17-19)', () => {
   it('Nausée pour sa Durée, puis Fièvre pour 2d10 heures, puis Malaise pour 2d10 jours, puis guérison', () => {
     const porteur: PorteurDeMaladies = { id: 'porteur', label: fixtureText('Porteur'), kind: 'heros', diseases: [] };
     porteur.diseases = [contractDisease(A_PHASES, { incubation: 'instant', duration: enJours(1) }, catalogue)!];
-    const etat = () => (porteur.diseases ?? []).map((d) => [d.symptoms.map((s) => s.symptomId), d.minutesLeft]);
+    const etat = () => (porteur.diseases ?? []).map((d) => [d.symptoms.map((s) => s.symptom), d.minutesLeft]);
     const releves = [etat()];
     ecouler(porteur, MINUTES_PER_DAY, auxDes(desEnSuite([3, 4]), catalogue), catalogue);
     releves.push(etat());

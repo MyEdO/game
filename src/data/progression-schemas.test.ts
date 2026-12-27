@@ -58,7 +58,7 @@ function auditDeFixture(lignes: string[], { page = 76, niveaux = NIVEAUX } = {})
   return auditProgressionSchemas({
     schemas: schemasDuChapitre(parseChapitre(lignes.join('\n')), { book: LIVRE, fichier: FICHIER }),
     careers: [{ id: 'arpenteur', label: 'Arpenteur', source: lieu }],
-    careerLevels: niveaux.map((characteristics, i) => ({ career: { id: 'arpenteur' }, level: i + 1, source: lieu, characteristics })),
+    careerLevels: niveaux.map((characteristics, i) => ({ carriere: { id: 'arpenteur' }, level: i + 1, source: lieu, characteristics })),
   });
 }
 
@@ -95,7 +95,7 @@ const table = duForge.schemas.find((s) => s.titres.includes('ARPENTEUR'))!;
 function donneeDeFixture({ page = table.page!, niveaux = {} as Record<number, string[]> } = {}) {
   const career = { id: 'carriere-de-fixture', label: table.titres[0], source: { book: table.book, page } };
   const careerLevels = ([1, 2, 3, 4] as const).map((level) => ({
-    career: { id: career.id },
+    carriere: { id: career.id },
     level,
     source: career.source,
     characteristics: niveaux[level] ?? table.lv[level].map((m) => m.characteristic),
@@ -154,7 +154,7 @@ describe('schémas de progression (Source/ -> careerLevels.json)', () => {
       return auditProgressionSchemas({
         schemas: schemasDuChapitre(parseChapitre(lignes.join('\n')), { book: LIVRE, fichier: FICHIER }),
         careers: ['Arpenteur', 'Géomètre'].map((label) => ({ id: label, label, source: lieu })),
-        careerLevels: ['Arpenteur', 'Géomètre'].flatMap((id) => NIVEAUX.map((characteristics, i) => ({ career: { id }, level: i + 1, source: lieu, characteristics }))),
+        careerLevels: ['Arpenteur', 'Géomètre'].flatMap((id) => NIVEAUX.map((characteristics, i) => ({ carriere: { id }, level: i + 1, source: lieu, characteristics }))),
       });
     };
     const nommees = lu('Schéma de progression du Géomètre');
@@ -195,7 +195,7 @@ describe('schémas de progression (Source/ -> careerLevels.json)', () => {
       schemas: [{ ...schema, lv: { ...schema.lv, 5: [marque('dexterite')] } }],
       careers: [{ id: 'arpenteur', label: 'Arpenteur', source: lieu }],
       careerLevels: [
-        ...[...NIVEAUX, [cinquieme]].map((characteristics, i) => ({ career: { id: 'arpenteur' }, level: i + 1, source: lieu, characteristics })),
+        ...[...NIVEAUX, [cinquieme]].map((characteristics, i) => ({ carriere: { id: 'arpenteur' }, level: i + 1, source: lieu, characteristics })),
         { id: 'variante', alternatifA: ['arpenteur-2'], source: { book: 'autre-livre', page: 3 }, characteristics: ['sociabilite'] },
       ],
     }).violations.map((v) => `${v.career} ${v.level} ${v.motif}`);
@@ -268,7 +268,7 @@ describe('schémas de progression (Source/ -> careerLevels.json)', () => {
         careers: lieux.map(([id, page, secOcc]) => ({
           id, label: id, source: { book: LIVRE, page }, descRef: { book: LIVRE, ch, parts: [{ kind: 'blocs', sec: 'haut-elfe', secOcc, b0: 0, b1: 0, sum: '' }] },
         })),
-        careerLevels: lieux.flatMap(([id, page]) => NIVEAUX.map((characteristics, i) => ({ career: { id }, level: i + 1, source: { book: LIVRE, page }, characteristics }))),
+        careerLevels: lieux.flatMap(([id, page]) => NIVEAUX.map((characteristics, i) => ({ carriere: { id }, level: i + 1, source: { book: LIVRE, page }, characteristics }))),
         lecteur: deuxCarrieres.lecteur,
       });
       expect({ couvertes: a.couvertes, ambigus: a.ambigus, folioEcarts: a.folioEcarts }).toEqual({ couvertes: 2, ambigus: [], folioEcarts: [] });
@@ -300,13 +300,13 @@ describe('schémas de progression (Source/ -> careerLevels.json)', () => {
   it('chaque niveau déclare le folio de la Carrière qu’il prolonge (careers.json ⇄ careerLevels.json)', () => {
     // Un niveau porte SON `source.{book,page}` : rien ne l'arrime à celui de sa Carrière tant qu'une
     // garde ne le tient — un folio corrigé d'un côté seul se rétablit en silence. Jointure par id :
-    // `careerLevels[].career` -> `careers[].id`, à l'emplacement de la Carrière dans le livre du niveau
+    // `careerLevels[].carriere` -> `careers[].id`, à l'emplacement de la Carrière dans le livre du niveau
     // (son ancre `source`, ou un `alsoIn` : une Carrière CRB ancre sa prose dans le livre de sa jumelle).
     const parId = new Map(careers.map((c) => [c.id, c]));
     const desaccords = careerLevels.flatMap((l) => {
-      if (!l.career) return [];
-      const c = parId.get(l.career.id);
-      if (!c) return [`${l.id} : aucune Carrière « ${l.career.id} » dans careers.json`];
+      if (!l.carriere) return [];
+      const c = parId.get(l.carriere.id);
+      if (!c) return [`${l.id} : aucune Carrière « ${l.carriere.id} » dans careers.json`];
       const emplacements = [c.source, ...('alsoIn' in c ? (c.alsoIn ?? []) : [])];
       if (emplacements.some((e) => e.book === l.source.book && e.page === l.source.page)) return [];
       return [

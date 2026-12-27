@@ -55,7 +55,7 @@ describe('#5892 — un document de race ajouté par un livre', () => {
 
   it('reçoit ses lignes neuves d’identité, une par sexe', () => {
     const races = collectionDuCatalogue('races', cat).map((r) => r.id);
-    const lignes = lignesNeuves({ ancres: ['ancre'], reperes: [], lignes: [] }, races).filter((l) => l.espece === RACE);
-    expect(lignes.map((l) => l.sexe)).toEqual(sexeSchema.options);
+    const lignes = lignesNeuves({ ancres: ['ancre'], reperes: [], lignes: [] }, races).filter((l) => l.race === RACE);
+    expect(lignes.map((l) => l.sex)).toEqual(sexeSchema.options);
   });
 });

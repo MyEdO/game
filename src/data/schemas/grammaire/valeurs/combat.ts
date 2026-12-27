@@ -42,8 +42,8 @@ export const pointageDeLArmeSchema = structureDuDomaine(nommerChamps(z.strictObj
 export const distraireSchema = structureDuDomaine(nommerChamps(z.strictObject({
   tests: z.array(refOuSpec('skill')).min(1),
   contre: refOuSpec('skill'),
-  portee: z.number().positive().optional(),
-}), { tests: { label: 'Compétences du porteur' }, contre: { label: 'Compétence de la cible' }, portee: { label: 'portée (m)' } }),
+  range: z.number().positive().optional(),
+}), { tests: { label: 'Compétences du porteur' }, contre: { label: 'Compétence de la cible' }, range: { label: 'portée (m)' } }),
 { raison: 'le Test opposé de Distraire, que seul le talent qui le porte déclare', ticket: 6163 });
 
 /** L'Indice de Peur que cause le porteur d'un Talent : `indice`, ou celui de sa Taille effective (`parTaille`).
@@ -62,8 +62,8 @@ export const degatsEnPlusSchema = nommerChamps(z.strictObject({
   canal: genreDArmeSchema,
   groupe: ref('weaponGroup').optional(),
   circonstance: enumNomme({ charge: 'En Charge', visee: 'En ayant visé', avantage: 'Attaque faite avec l’Avantage' }).optional(),
-  degats: z.number().int().min(1),
-}), { canal: { label: 'arme' }, groupe: { label: 'Groupe d’armes' }, circonstance: { label: 'circonstance' }, degats: { label: 'Dégâts par niveau' } });
+  damage: z.number().int().min(1),
+}), { canal: { label: 'arme' }, groupe: { label: 'Groupe d’armes' }, circonstance: { label: 'circonstance' }, damage: { label: 'Dégâts par niveau' } });
 
 /** La pénalité de Localisation visée du porteur au `canal` : ramenée à `dr`, effacée sans lui, et effacée quand l'attaque
  *  tient `sansPenaliteSi`. LDB 10 « Tir mortel » ; CRB 021 l.101, l.175 */

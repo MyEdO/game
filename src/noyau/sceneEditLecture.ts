@@ -1184,7 +1184,7 @@ const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOff
     ...(apportDuNiveau(sv, catalogue) > 0 ? [['services', i, 'ravitaillementEnPlus']] : []),
     ...(litLaBenediction(sv.kind.id, catalogue) ? [['services', i, 'benediction'], ['services', i, 'dieu']] : entreeDe('lieuxServices', sv.kind.id, catalogue)?.consacre ? [['services', i, 'dieu']] : []),
     ...(['prison', 'maitre'].includes(entreeDe('lieuxServices', sv.kind.id, catalogue)?.geole ?? '') ? [['services', i, 'evasion']] : []),
-    ...(estUnHebergement(sv, catalogue) ? [['services', i, 'rest', 'quality'], ...champsDesCouchages(['services', i, 'rest'], sv.rest?.couchages)] : []),
+    ...(estUnHebergement(sv, catalogue) ? [['services', i, 'rest', 'qualiteDuRepos'], ...champsDesCouchages(['services', i, 'rest'], sv.rest?.couchages)] : []),
   ]),
   ...(lieu.poi ?? []).flatMap((p, i) => [...(p.sceneId ? [['poi', i, 'label']] : []), ['poi', i, 'icon']]),
 ];

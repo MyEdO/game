@@ -791,7 +791,7 @@ describe('applyOps — opérations unitaires', () => {
       c.loadouts = [{ id: 'l1', main: 'epee' }];
       c.activeLoadoutId = 'l1';
       recomputeLoadout(c, cat);
-      applyOps(c, [{ op: 'damageWornGear' }, { op: 'poserDesQualites', qualites: [{ id: 'laid' }] }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Matière' });
+      applyOps(c, [{ op: 'damageWornGear' }, { op: 'poserDesQualites', qualities: [{ id: 'laid' }] }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Matière' });
       return c.items!.filter((i) => i.qualities?.some((q) => q.id === 'laid')).map((i) => i.uid);
     };
     expect(defauts(arme('epee', {}), arme('rangee', { equipped: false }))).toEqual(['epee']);

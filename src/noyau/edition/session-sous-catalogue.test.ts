@@ -405,7 +405,7 @@ describe('les fiches qu’un personnage nomme se lisent sous le catalogue de la 
     const s = ouverteSous(undefined, bassin({ id: 'h', kind: 'personnage', pos: { x: 1, y: 1 }, heros: FICHE_DE_HEROS_DE_TEST }), 'h');
     const statut = inspecteurDeLaSession(s).find((el) => el.id === 'profil/statut');
     const atteint = levelsForCareer(id).find((l) => l.level === niveau)!;
-    expect(statut && 'texte' in statut ? statut.texte : undefined).toBe(t('ecran.editeur.profil.statut', { niveau: atteint.label, statut: libelleDuStatut(atteint.status) }));
+    expect(statut && 'texte' in statut ? statut.texte : undefined).toBe(t('ecran.editeur.profil.statut', { niveau: atteint.label, statut: libelleDuStatut(atteint.statut) }));
   });
 
   it('une option offre les notes de la fiche du seul catalogue de la session ; sous le processus, la courante seule', () => {

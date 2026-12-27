@@ -36,7 +36,7 @@ const sousArmement = (active: boolean) => catalogueAvec({
     cape('masque', { qualities: [{ id: effroyable }] }),
     cape('restreint', { passive: [{ op: 'grantTrait', trait: { id: 'regeneration' }, onlyGroups: ['mort-vivant'] }] }),
     cape('rancune', { passive: [{ op: 'grantTrait', trait: { id: 'haine', arg: 'mort-vivant' } }] }),
-    lame('batarde', { hands: 2, subType: { id: 'deux-mains' }, variants: [{ when: { rule: 'combat-aa-armement', coeur: '4e' }, source, manieAussi: { base: { qualites: [], mains: 1 } } }] }),
+    lame('batarde', { hands: 2, subType: { id: 'deux-mains' }, variants: [{ when: { rule: 'combat-aa-armement', coeur: '4e' }, source, manieAussi: { base: { qualities: [], mains: 1 } } }] }),
     lame('lame', { passive: PEUR }),
   ],
 }, { regles: active ? { 'combat-aa-armement': true } : {} });

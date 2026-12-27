@@ -515,7 +515,7 @@ const battre: ValeurDuGeste = (x) => {
 const distraire: ValeurDuGeste = (x) => {
   const skill = meilleurTestDuDistraire(x.moi, x.cat);
   if (!skill) return [];
-  const aPortee = (c: Combatant): boolean => distraireDe(x.moi, x.cat)?.portee !== undefined || auContact(x.s.scene, x.moi, c, x.cat);
+  const aPortee = (c: Combatant): boolean => distraireDe(x.moi, x.cat)?.range !== undefined || auContact(x.s.scene, x.moi, c, x.cat);
   return distraireFoes(x.s.scene, x.moi, x.battle, x.cat).filter((c) => !estDistrait(c) && spendableAdvantage(x.battle, c) > 0 && aPortee(c)).map((c) => ({
     cible: c, geste: { verbe: 'tenterDeDistraire', args: [c.id] },
     valeur: chanceDeLOppose(testValue(x.moi, { skill }, undefined, x.cat), testValue(c, CALME, undefined, x.cat)) * -gainDuClone(x, c, 1, sansElan(elanDe(c))),

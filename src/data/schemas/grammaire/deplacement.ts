@@ -113,15 +113,15 @@ export const propulsionApporteeSchema = structureDuDomaine(nommerChamps(z.strict
  *  EER 014 l.43 ; DPG 29 l.52, l.66 */
 const carburantSchema = nommerChamps(z.strictObject({
   heures: z.number().positive(),
-  cargaison: nommerChamps(z.strictObject({ cargaison: ref('cargo'), enc: z.number().positive() }), {
-    cargaison: { label: 'marchandise' },
+  cargo: nommerChamps(z.strictObject({ cargo: ref('cargo'), enc: z.number().positive() }), {
+    cargo: { label: 'marchandise' },
     enc: { label: 'Encombrement brûlé' },
   }).optional(),
   vapeurDUnePiece: nommerChamps(z.strictObject({ engin: ref(idDe('engin', undefined, { nue: true })), heures: z.number().positive() }), {
     engin: { label: 'pièce' },
     heures: { label: 'heures de marche à l’usage répété' },
   }).optional(),
-}), { heures: { label: 'heures de marche' }, cargaison: { label: 'prise dans la cale' }, vapeurDUnePiece: { label: 'pièce qui tire sa vapeur' } });
+}), { heures: { label: 'heures de marche' }, cargo: { label: 'prise dans la cale' }, vapeurDUnePiece: { label: 'pièce qui tire sa vapeur' } });
 
 /** La Spécialisation que le véhicule fixe à la Compétence de sa propulsion. MDG 13 l.18 ; LDB 09 l.571 */
 const refuserLaSpecDeLaPropulsion = raffinementDeCatalogue<{ propulsion: { id: string }; spec?: string }>((lire) => {
@@ -295,10 +295,10 @@ export const remorquageSchema = structureDuDomaine(nommerChamps(z.strictObject({
 /** Ce qu'une Amélioration change à l'arme de choc du véhicule (`armeDeChoc`), au vocabulaire de `ConsequenceDeManiement` ;
  *  `drDuConducteur` : ce que gagne le jet gardé du conducteur (`attackerBonusSL`). SWC 05 l.81-83 */
 export const chocAmelioreSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  ...consequenceDeManiementSchema.pick({ qualites: true, removeQualities: true }).shape,
+  ...consequenceDeManiementSchema.pick({ qualities: true, removeQualities: true }).shape,
   drDuConducteur: z.number().int().optional(),
 }), {
-  qualites: { label: 'Atouts et Défauts', hint: 'Remplacent ceux de même id du choc' },
+  qualities: { label: 'Atouts et Défauts', hint: 'Remplacent ceux de même id du choc' },
   removeQualities: { label: 'Atouts et Défauts ôtés' },
   drDuConducteur: { label: 'DR du conducteur', hint: 'Ajoutés au jet gardé du conducteur qui piétine' },
 }), { raison: 'ce qu’une Amélioration change au choc d’un véhicule', ticket: 7491 });

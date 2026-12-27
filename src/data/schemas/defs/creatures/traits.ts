@@ -310,7 +310,7 @@ const doc = document(
     suppressesCapabilities: z.array(capaciteDeTraitSchema).optional(),
     aura: champsDAura(passifsDe()).optional(),
     /** ADE3 71 l.15 */
-    especes: refs('species').optional(),
+    species: refs('species').optional(),
     standard: z.boolean().optional(),
     /** Jugé sur chaque créature (`affinerEntree` de `creatures`). CRB 115 l.174 */
     incompatible: incompatibleSchema.optional(),
@@ -375,7 +375,7 @@ const doc = document(
     },
     suppressesCapabilities: { label: 'Capacités supprimées' },
     aura: { label: 'Aura', inverseCodex: { type: 'talent' }, hint: 'Effet passif diffusé à portée aux alliés, aux ennemis, à tous ou au maître lié' },
-    especes: { label: 'Espèces', hint: 'Seules espèces de familier à qui ce Trait est offert' },
+    species: { label: 'Espèces', hint: 'Seules espèces de familier à qui ce Trait est offert' },
     standard: { label: 'Trait standard' },
     incompatible: metaDIncompatible,
     rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },

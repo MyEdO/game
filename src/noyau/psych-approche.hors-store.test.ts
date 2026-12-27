@@ -53,7 +53,7 @@ describe('Approche sous Peur (store)', () => {
     const groupe = 'figures-symboles-religieux';
     const sceau = objetDeCampagne({
       id: 'sceau-de-cendre', label: 'Sceau de cendre', categorie: 'trapping',
-      subType: { id: 'vetements-et-accessoires' }, groups: [groupe],
+      subType: { id: 'vetements-et-accessoires' }, groupes: [groupe],
     }, CAT);
     const narratif = { ...emptyNarratif(), objets: [sceau] };
     const item = { ...itemFromTrappingById(sceau.id, idsDeTest, objetDuNarratif(narratif))!, equipped: true };

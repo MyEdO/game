@@ -10,7 +10,7 @@ const etat = (id: string, label: string) => ({ id, type: 'etats', label, source,
 const poser = (id: string) => ({ op: 'condition', id: { id }, value: 1 });
 const effet = (id: string) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [poser(id)] } });
 const groupes = (option: object) => [
-  { condition: { kind: 'compare', subject: { who: 'caster', condition: 'aveugle' }, op: '>=', value: 1 }, prix: [poser('extenue')], echelle: true,
+  { condition: { kind: 'compare', subject: { who: 'caster', condition: 'aveugle' }, op: '>=', value: 1 }, price: [poser('extenue')], echelle: true,
     options: [{ id: 'a', label: 'Éblouir', dr: 3, remplace: true, effects: effet('sonne'), ...option }] },
 ];
 const GROUPES = groupes({ sort: { range: { kind: 'touch' }, damage: 4 } });

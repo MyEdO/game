@@ -807,7 +807,7 @@ describe('la conversation à l’écran (`Projection.conversation`, #4574)', () 
     const sonder = { kind: 'test', test: { skill: { id: 'intuition' }, difficulty: 'difficile', label: 'Quelque chose cloche' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } };
     const dialogue = { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Une chambre ?', choices: [
       { id: 'sonder', label: 'La sonder', flow: sonder },
-      { id: 'chambre', label: 'Prendre une chambre', prix: { montant: { brass: 60 }, payeur: 'groupe' } },
+      { id: 'chambre', label: 'Prendre une chambre', price: { montant: { brass: 60 }, payeur: 'groupe' } },
       { id: 'partir', label: 'Partir' },
     ] }] } as unknown as Dialogue;
     banc.setState({ dialogue: ouvrirDialogue(banc.getState(), dialogue, 'aubergiste') });

@@ -35,7 +35,7 @@ it.each([
       testDeContraction: { characteristic: cas.characteristic },
       incubation: heures(cas.incubation),
       duration: heures(cas.duree),
-      symptoms: [{ symptomId: symptome }],
+      symptoms: [{ symptom: symptome }],
     }],
     'symptoms.json': [{ ...signe, capabilities: { ...signe.capabilities, contagious: true } }],
   });

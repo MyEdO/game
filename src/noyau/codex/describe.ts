@@ -223,7 +223,7 @@ export const prixDeLOption = (prix: GameOp[], etats: readonly EtatDeclare[], cat
  *  DR, ce qu'elle change et ce qu'elle joue. LDB 47 l.17 */
 export function surincantationSection(groupes: EntreeDuDataset<'spells'>['surincantation'], etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): CodexSection | null {
   if (!groupes?.length) return null;
-  const rows = groupes.flatMap(({ condition, prix, echelle, marge, siDegats, exclusif, options }): CodexRow[] => [
+  const rows = groupes.flatMap(({ condition, price: prix, echelle, marge, siDegats, exclusif, options }): CodexRow[] => [
     ...(condition ? [{ t: 'sub', label: t('codex.describe.si', { v: humanizeCondition(condition, etats, false, cat) }) } as const] : []),
     ...(marge ? [{ t: 'text', text: t(siDegats ? 'codex.surincantation.margeEtDegats' : 'codex.surincantation.marge', { dr: marge }) } as const] : []),
     ...(exclusif ? [{ t: 'text', text: t('codex.surincantation.exclusif') } as const] : []),

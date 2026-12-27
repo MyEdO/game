@@ -45,16 +45,16 @@ describe('Fièvre Cérébrale Pourpre — EDO App.2 p.145', () => {
 
   it("symptômes requis (6) : convulsions, delire, fievre, gonflement, persistant, toxine", () => {
     const dz = maladieAuxDes('fievre-cerebrale-pourpre', makeRNG(1))!;
-    expect(dz.symptoms.map((s) => s.symptomId).sort()).toEqual([
+    expect(dz.symptoms.map((s) => s.symptom).sort()).toEqual([
       'convulsions', 'delire', 'fievre', 'gonflement', 'persistant', 'toxine',
     ]);
   });
 
   it("fièvre porte severity 'grave' ; persistant porte difficulty 'difficile'", () => {
     const dz = maladieAuxDes('fievre-cerebrale-pourpre', makeRNG(1))!;
-    const fievre = dz.symptoms.find((s) => s.symptomId === 'fievre');
+    const fievre = dz.symptoms.find((s) => s.symptom === 'fievre');
     expect(fievre?.severity).toBe('grave');
-    const persistant = dz.symptoms.find((s) => s.symptomId === 'persistant');
+    const persistant = dz.symptoms.find((s) => s.symptom === 'persistant');
     expect(persistant?.difficulty).toBe('difficile');
     expect(dz.persistDifficulty).toBe('difficile');
   });

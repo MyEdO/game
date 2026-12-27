@@ -338,7 +338,7 @@
                   },
                   "ignoreTB": true,
                   "ignoreAP": true,
-                  "degats": true
+                  "damage": true
                 }
               ]
             }
@@ -949,7 +949,7 @@
                   },
                   "ignoreTB": true,
                   "ignoreAP": true,
-                  "degats": true
+                  "damage": true
                 }
               ]
             }
@@ -1218,7 +1218,7 @@
                       },
                       "ignoreTB": true,
                       "ignoreAP": true,
-                      "degats": true
+                      "damage": true
                     }
                   ]
                 }
@@ -2370,7 +2370,7 @@
                   "ignoreTB": true,
                   "ignoreAP": true,
                   "localisation": "corps",
-                  "degats": true
+                  "damage": true
                 }
               ]
             }
@@ -2634,7 +2634,7 @@
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Élus tirent leurs composants des herbes et des plantes (LDB 48 l.796). Rendu (#5929) : celui de la Vie, les Élus tirant leurs composants des herbes et des plantes (LDB 48 l.796). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465. Le composant obligatoire (LDB 48 l.794 ; CRB 072 l.9) ne se refuse qu’à un héros : la fiche d’un PNJ ne note pas ses possessions, le jeu l’en tient pour muni.",
     "composant": {
       "requis": true,
-      "prix": 5
+      "price": 5
     }
   },
   {

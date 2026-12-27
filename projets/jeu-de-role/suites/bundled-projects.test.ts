@@ -162,8 +162,8 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
       if (eff.type === 'setVessel') {
         if (!findVehicleById(eff.navire.id)) fautifs.push(`${sceneId} : setVessel « ${eff.navire.id} » absent de vehicles.json`);
         for (const hire of eff.crew ?? []) {
-          if (!findCrewRoleById(hire.roleId)) fautifs.push(`${sceneId} : rôle d’équipage « ${hire.roleId} » absent de crew-roles.json`);
-          if (hire.count <= 0) fautifs.push(`${sceneId} : rôle d’équipage « ${hire.roleId} » embauché à ${hire.count}`);
+          if (!findCrewRoleById(hire.role)) fautifs.push(`${sceneId} : rôle d’équipage « ${hire.role} » absent de crew-roles.json`);
+          if (hire.count <= 0) fautifs.push(`${sceneId} : rôle d’équipage « ${hire.role} » embauché à ${hire.count}`);
         }
       }
       if (eff.type === 'setObjective' && !eff.id) fautifs.push(`${sceneId} : setObjective sans id stable`);
@@ -366,7 +366,7 @@ describe('identité d’un état `heros` dans les paquets livrés (EDO 02 l.112-
   it('chaque valeur `source` est contenue À L’OCTET dans son livre', () => {
     const citations = identites.flatMap(({ f, etat, identite }) => identite.lignes.flatMap((l) => l.valeurs
       .flatMap((v): Citation[] => (v.source
-        ? [{ book: v.source.book, texte: v.valeur, manque: `${f} ${etat} ${l.espece} ${l.sexe} ${v.repere} : « ${v.valeur} » absent de ${v.source.book}` }]
+        ? [{ book: v.source.book, texte: v.valeur, manque: `${f} ${etat} ${l.race} ${l.sex} ${v.repere} : « ${v.valeur} » absent de ${v.source.book}` }]
         : []))));
     expect(absentsDeLeurLivre(citations)).toEqual([]);
   });
@@ -400,7 +400,7 @@ describe('identité d’un état `heros` dans les paquets livrés (EDO 02 l.112-
 
   it('chaque identité couvre la totalité race du catalogue × sexe', () => {
     const manquants = identites.flatMap(({ f, etat, identite }) => races.map((r) => r.id).flatMap((espece) => sexeSchema.options
-      .filter((sexe) => !identite.lignes.some((l) => l.espece === espece && l.sexe === sexe))
+      .filter((sexe) => !identite.lignes.some((l) => l.race === espece && l.sex === sexe))
       .map((sexe) => `${f} ${etat} : ${espece} ${sexe}`)));
     expect(manquants).toEqual([]);
   });

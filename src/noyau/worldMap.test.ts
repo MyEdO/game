@@ -106,7 +106,7 @@ describe('parseProject — modes et tarifs du trajet', () => {
 
   it('admet les modes réservés et les véhicules du catalogue avec des records partiels', () => {
     const speed = { pied: 4, [BARQUE.id]: 7 };
-    const billets = { [COCHE]: { prix: { interieur: 4 }, ...provenance } };
+    const billets = { [COCHE]: { price: { interieur: 4 }, ...provenance } };
     const projet = trajet({ modes, speed, provenances: { speed: provenance }, billets });
     expect(parseProject(projet, CAT).worldMap!.routes[0]).toMatchObject({ modes, speed, billets });
     expect(parseProject(trajet({ modes, speed: {}, billets: {} }), CAT).worldMap!.routes[0]).toMatchObject({ speed: {}, billets: {} });
@@ -121,16 +121,16 @@ describe('parseProject — modes et tarifs du trajet', () => {
   });
 
   it('refuse un billet sur une réserve ou un véhicule sans passage et un prix de classe inconnue', () => {
-    const billet = { prix: { interieur: 4 }, ...provenance };
+    const billet = { price: { interieur: 4 }, ...provenance };
     expect(() => parseProject(trajet({ modes, billets: { mer: billet } }), CAT)).toThrow(/« mer »/);
     expect(() => parseProject(trajet({ modes, billets: { [BARQUE.id]: billet } }), CAT)).toThrow(/pas un véhicule à passage payant/);
-    expect(() => parseProject(trajet({ modes, billets: { [COCHE]: { ...billet, prix: { cabine: 4 } } } }), CAT)).toThrow(/classe « cabine » inconnue/);
+    expect(() => parseProject(trajet({ modes, billets: { [COCHE]: { ...billet, price: { cabine: 4 } } } }), CAT)).toThrow(/classe « cabine » inconnue/);
   });
 
   it('distingue une absence de clé d’une valeur explicitement undefined avant la sérialisation', () => {
     expect(() => parseProject(trajet({ modes, speed: { pied: undefined } }), CAT)).toThrow();
     expect(() => parseProject(trajet({ modes, billets: { [COCHE]: undefined } }), CAT)).toThrow();
-    expect(() => parseProject(trajet({ modes, billets: { [COCHE]: { prix: { interieur: undefined }, ...provenance } } }), CAT)).toThrow();
+    expect(() => parseProject(trajet({ modes, billets: { [COCHE]: { price: { interieur: undefined }, ...provenance } } }), CAT)).toThrow();
   });
 
   it('exige un libellé de transition, y compris pour un POI qui porte la valeur undefined', () => {
@@ -407,7 +407,7 @@ describe('placeServices — vocabulaire unique des services de lieu (#343)', () 
     const port = { taille: 4, richesse: 5, production: [PLAQUE] };
     const market: NonNullable<MapPlace['market']> = { produits: [CIDRE] };
     const couchages = [{ id: 'repas' as const, source: { book: 'livre-de-base', page: 302 } }];
-    const p = place({ port, market, services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' }, rest: { quality: 'grande', couchages } }] });
+    const p = place({ port, market, services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' }, rest: { qualiteDuRepos: 'grande', couchages } }] });
     const svc = placeServices(p, undefined, CAT);
     expect(svc.map((s) => s.category)).toEqual(['port', 'marche', 'auberge']);
     expect(svc[0].port).toBe(p.port); // référence, pas une copie
@@ -440,7 +440,7 @@ describe('placeServices — vocabulaire unique des services de lieu (#343)', () 
   });
 
   it('l\'établissement d\'hébergement l\'emporte : pas de doublon avec l\'offre de la scène, ni de ses lieux ou de sa qualité', () => {
-    const scene = { id: 's1', rest: { auberge: true, maison: true, quality: 'pietre' } } as Scene;
+    const scene = { id: 's1', rest: { auberge: true, maison: true, qualiteDuRepos: 'pietre' } } as Scene;
     const svc = placeServices(place({ services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }] }), scene, CAT);
     expect(svc.filter((s) => s.category === 'auberge')).toHaveLength(1);
     expect(svc[0].rest).toEqual({ places: { auberge: true }, quality: 'normale', couchages: couchagesDeLAubergeDeScene(CAT) });

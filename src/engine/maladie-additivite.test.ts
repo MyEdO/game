@@ -32,7 +32,7 @@ const cat = catalogueDeTest({
     maladie(FILLE, { duration: enMinutes(9000) }),
     maladie(FRAICHE, { dureeAuFrais: true }),
     maladie(PHASEE, { duration: enMinutes(700), suite: [{ symptoms: [], duree: { dice: { n: 1, sides: 10 }, unit: 'days' } }] }),
-    maladie(TENACE, { duration: enMinutes(700), endTestDifficulty: 'intermediaire', symptoms: [{ symptomId: 'toxine' }] }),
+    maladie(TENACE, { duration: enMinutes(700), endTestDifficulty: 'intermediaire', symptoms: [{ symptom: 'toxine' }] }),
   ],
 });
 const DECOUPAGES = [[1470], [30, 1440], [600, 870], [59, 1, 1, 1409], Array.from({ length: 147 }, () => 10)];

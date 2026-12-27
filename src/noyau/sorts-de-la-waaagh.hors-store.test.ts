@@ -218,7 +218,7 @@ describe('Toute touche d’un Groupe fait un Coup critique (TT 11 l.200)', () =>
 });
 
 describe('Tout effet des États et des Maladies ignoré (TT 11 l.310)', () => {
-  const ATTEINT = { conditions: [{ id: 'aveugle', value: 1 }, { id: 'empoisonne', value: 1 }, { id: 'surpris', value: 1 }], diseases: [{ phase: 'active', symptoms: [{ symptomId: 'fievre' }] }] } as never;
+  const ATTEINT = { conditions: [{ id: 'aveugle', value: 1 }, { id: 'empoisonne', value: 1 }, { id: 'surpris', value: 1 }], diseases: [{ phase: 'active', symptoms: [{ symptom: 'fievre' }] }] } as never;
   const lu = (c: Combatant) => ({ gating: conditionGating(c, CAT).cannotDefend, blesse: effectSourcesOf(c, () => undefined, undefined, CAT).filter((s) => s.key === 'cond:empoisonne').flatMap((s) => s.effects.map((e) => JSON.stringify(e.flow).includes('"wounds"'))).includes(true), fievre: activeSymptoms(c).length, portes: c.conditions?.length });
   it('elle les porte encore, sans rien en subir ; ignorer les seules pénalités ne lève ni blocage ni Maladie', () => {
     expect(lu(apres(DUR, { cible: ATTEINT }).visee)).toEqual({ gating: false, blesse: false, fievre: 0, portes: 3 });

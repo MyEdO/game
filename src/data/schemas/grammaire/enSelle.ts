@@ -21,8 +21,8 @@ export const elanEnSelleSchema = structureDuDomaine(nommerChamps(z.strictObject(
 
 /** Ce qu'une Charge de cavalerie de choc fait aux créatures qu'elle renverse : les Dégâts, lus sur la monture, et le Mouvement
  *  que lui coûte chacune qui en subit. AA 09 l.86-88 */
-export const renversementSchema = structureDuDomaine(nommerChamps(z.strictObject({ degats: formulaSchema, ralentissement: z.number().positive() }), {
-  degats: { label: 'Dégâts', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+export const renversementSchema = structureDuDomaine(nommerChamps(z.strictObject({ damage: formulaSchema, ralentissement: z.number().positive() }), {
+  damage: { label: 'Dégâts', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
   ralentissement: { label: 'Mouvement perdu (m)', hint: 'Par créature blessée' },
 }), { raison: 'ce que subit une créature renversée par une Charge, que seule la fiche de la cavalerie de choc compose', ticket: 6388 });
 

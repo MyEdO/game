@@ -88,7 +88,7 @@
     },
     "maison": "Aucun livre ne donne la liste des armes contondantes : est contondant le coup d’une arme à l’Atout Assommante (AA 08 l.69 ; VDM 06 l.315) ou d’une forme écrasante. Mains nues et attaques naturelles n’en sont pas.",
     "coups": {
-      "qualites": [
+      "qualities": [
         "assommante"
       ],
       "formes": [
@@ -125,7 +125,7 @@
     },
     "maison": "Le livre ne dit pas ce que couvre l’argument : l’Immunité annule le coup entier d’une arme Empaleuse, et non son seul Coup Critique (LDB 62 l.248 ; LDB 85 l.174).",
     "coups": {
-      "qualites": [
+      "qualities": [
         "empaleuse"
       ]
     }

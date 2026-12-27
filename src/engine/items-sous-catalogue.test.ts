@@ -92,7 +92,7 @@ describe('naissance d’un objet sous le catalogue reçu', () => {
 
   it('admet la variante privée dans son livre et refuse sa racine étrangère dans l’autre', () => {
     const donner = (cat: Catalogue) =>
-      itemFromGive({ trappingId: OBJET, apparence: { id: VARIANTE } }, idsDeTest, undefined, undefined, undefined, cat);
+      itemFromGive({ trappingId: OBJET, appearance: { id: VARIANTE } }, idsDeTest, undefined, undefined, undefined, cat);
 
     const premier = donner(a);
     expect(premier).toMatchObject(attendu);

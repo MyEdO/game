@@ -97,7 +97,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     const jetee = testValue(h, { characteristic: 'endurance' });
 
     const steps = dort();
-    const tick = steps.find((s) => s.kind === 'maladie-test-quotidien' && (s.meta as { symptomId?: string })?.symptomId === 'vers-de-carie');
+    const tick = steps.find((s) => s.kind === 'maladie-test-quotidien' && (s.meta as { symptom?: string })?.symptom === 'vers-de-carie');
     expect(tick, 'le Test de cycle du ver est une ÉTAPE de la nuit (pas un jet du moteur)').toBeTruthy();
 
     const r = rangee(tick!, 'h1');
@@ -118,7 +118,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     const h = rendMalade('h1', 'pneumonie', 0);
 
     const steps = dort();
-    const tick = steps.find((s) => s.kind === 'maladie-test-quotidien' && (s.meta as { symptomId?: string })?.symptomId === 'fievre');
+    const tick = steps.find((s) => s.kind === 'maladie-test-quotidien' && (s.meta as { symptom?: string })?.symptom === 'fievre');
     expect(tick, 'la pneumonie pose SON Test quotidien en étape').toBeTruthy();
 
     const r = rangee(tick!, 'h1');
@@ -146,7 +146,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     });
     banc.getState().jetValider('cascade');
 
-    const fievre = banc.getState().party[0].diseases![0].symptoms.find((s) => s.symptomId === 'fievre');
+    const fievre = banc.getState().party[0].diseases![0].symptoms.find((s) => s.symptom === 'fievre');
     expect(fievre?.severity, 'échec du Test quotidien → la Fièvre passe Grave (EDOC 08 l.104-108)').toBe('grave');
   });
 
@@ -164,7 +164,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
       const { participants, cursor } = banc.getState().pendingCascade!;
       const { kind, meta, participants: rangees } = participants[cursor];
       const rangee = rangees?.find((r) => r.id === 'h1');
-      if (kind === 'maladie-test-quotidien' && rangee && (meta as { symptomId?: string }).symptomId === 'fievre') cibles.push(rangee.target!);
+      if (kind === 'maladie-test-quotidien' && rangee && (meta as { symptom?: string }).symptom === 'fievre') cibles.push(rangee.target!);
       avanceEtapeCascade(banc.getState);
     }
     expect(banc.getState().party[0].diseases?.[0]?.activeDaysElapsed, 'trois journées de cycle traitées').toBe(3);
@@ -180,7 +180,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
   ])('contagion de la nuit : dé $jet contre Endurance 40 + Difficulté 40 + effet 7', ({ jet, contamination }) => {
     const rng = battleRng();
     const courante = contractDisease('courante-galopante', { incubation: 'instant', duration: enJours(3) })!;
-    courante.symptoms.push({ symptomId: 'touxEternuements' });
+    courante.symptoms.push({ symptom: 'touxEternuements' });
     const malade = hero({ id: 'h2', label: 'Hans', diseases: [courante] });
     const expose = hero({
       activeEffects: [{

@@ -36,8 +36,8 @@ const catalogueDeLaMatrice = catalogueDeTest({
   ...LIVRE_DE_LA_PSYCHOLOGIE,
   'reglesOptionnelles.json': [...LIVRE_DE_CREATION['reglesOptionnelles.json'], ...LIVRE_DE_LA_PSYCHOLOGIE['reglesOptionnelles.json']],
   'careerLevels.json': [{
-    id: 'soldat-1', type: 'careerLevels', label: 'Niveau de la matrice', career: { id: 'soldat' }, level: 1,
-    characteristics: [], skills: [], talents: [], status: { tier: 'bronze', standing: 1 }, trappings: [{ id: armeDeTest }], source,
+    id: 'soldat-1', type: 'careerLevels', label: 'Niveau de la matrice', carriere: { id: 'soldat' }, level: 1,
+    characteristics: [], skills: [], talents: [], statut: { tier: 'bronze', standing: 1 }, trappings: [{ id: armeDeTest }], source,
   }],
   'trappings.json': [{
     id: armeDeTest, type: 'trappings', label: 'Lame de la matrice', accord: 'feminin', categorie: 'melee', subType: null,

@@ -140,7 +140,7 @@ describe('l’équipage collectif avance avec l’horloge (#4243)', () => {
   function navire(equipage: CampaignVessel['porteurDeLEquipage'], escale?: string): void {
     set({
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 1), scene: emptyScene('scene-test', 10, 10), gameTime: campaignStart(),
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }], porteurDeLEquipage: equipage, ...(escale ? { escale: lieuDeTest(escale) } : {}) },
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 15 }], porteurDeLEquipage: equipage, ...(escale ? { escale: lieuDeTest(escale) } : {}) },
     });
   }
 

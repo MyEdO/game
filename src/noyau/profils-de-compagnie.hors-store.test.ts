@@ -60,8 +60,8 @@ const LIVRE_A_CARRIERE_FERMEE = {
   'careerLevels.json': ([
     [1, ['capacite-de-combat', 'endurance', 'force-mentale']], [2, ['capacite-de-tir']], [3, ['initiative']], [4, ['sociabilite']],
   ] as const).map(([level, characteristics]) => ({
-    id: `${CARRIERE_FERMEE}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source: SOURCE, career: { id: CARRIERE_FERMEE }, level,
-    skills: [], talents: [], characteristics, status: { tier: 'argent', standing: level }, trappings: [],
+    id: `${CARRIERE_FERMEE}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source: SOURCE, carriere: { id: CARRIERE_FERMEE }, level,
+    skills: [], talents: [], characteristics, statut: { tier: 'argent', standing: level }, trappings: [],
   })),
 } as const;
 
@@ -251,8 +251,8 @@ describe('la fiche d’un PNJ, engagée sous le cœur de la partie (CRB 116 l.7,
     ...LIVRE_DE_SCENE, ...LIVRE_DE_LA_BETE, coeur: '5e', 'trappings.json': [MAINS_NUES_DE_TEST],
     'careers.json': [{ id: 'chasseur', type: 'careers', label: 'chasseur', class: { id: 'citadins' }, source: SOURCE }],
     'careerLevels.json': [{
-      id: 'chasseur-1', type: 'careerLevels', label: 'Niveau 1', source: SOURCE, career: { id: 'chasseur' }, level: 1,
-      skills: [], talents: [], characteristics: ['endurance'], status: { tier: 'argent', standing: 1 }, trappings: [],
+      id: 'chasseur-1', type: 'careerLevels', label: 'Niveau 1', source: SOURCE, carriere: { id: 'chasseur' }, level: 1,
+      skills: [], talents: [], characteristics: ['endurance'], statut: { tier: 'argent', standing: 1 }, trappings: [],
     }],
     'reglesOptionnelles.json': [
       ...LIVRE_DE_SCENE['reglesOptionnelles.json'],

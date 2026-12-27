@@ -48,7 +48,7 @@ describe('recruterLEquipage / renvoyerLEquipage (#228)', () => {
     const before = toBrass(partyMoneyTotal(get));
     recruterLEquipage(get, set, 'timonier', 1);
     const v = read().vessel!;
-    expect(v.crew).toEqual([{ roleId: 'timonier', count: 1 }]);
+    expect(v.crew).toEqual([{ role: 'timonier', count: 1 }]);
     // Timonier : 3 CO 12 PA/semaine = 3×240 + 12×12 = 864 sous de cuivre (crew-roles.json).
     expect(weeklyCrewWageBrass(v.crew)).toBe(864);
     expect(toBrass(partyMoneyTotal(get))).toBe(before); // le moteur ne débite qu'à la paie
@@ -59,7 +59,7 @@ describe('recruterLEquipage / renvoyerLEquipage (#228)', () => {
     const { get, set, read } = mkStore(baseVessel());
     recruterLEquipage(get, set, 'mousse', 2);
     recruterLEquipage(get, set, 'mousse', 1);
-    expect(read().vessel!.crew).toEqual([{ roleId: 'mousse', count: 3 }]);
+    expect(read().vessel!.crew).toEqual([{ role: 'mousse', count: 3 }]);
   });
 
   it('rôles distincts → entrées distinctes ; solde = somme des barèmes', () => {
@@ -67,7 +67,7 @@ describe('recruterLEquipage / renvoyerLEquipage (#228)', () => {
     recruterLEquipage(get, set, 'timonier', 1);
     recruterLEquipage(get, set, 'mousse', 1);
     const v = read().vessel!;
-    expect(v.crew).toEqual([{ roleId: 'timonier', count: 1 }, { roleId: 'mousse', count: 1 }]);
+    expect(v.crew).toEqual([{ role: 'timonier', count: 1 }, { role: 'mousse', count: 1 }]);
     // Mousse : 1 CO 4 PA = 240 + 48 = 288 ; total 864 + 288 = 1152.
     expect(weeklyCrewWageBrass(v.crew)).toBe(1152);
   });
@@ -76,28 +76,28 @@ describe('recruterLEquipage / renvoyerLEquipage (#228)', () => {
     // Cogue (Équipage 15, Contenance 300, plafond dur 450) : 1 héros et 13 inscrits laissent 1 place ; 438 Enc de cale en
     // laissent 12 sous le plafond, soit 2.
     const { get, set, read } = mkStore({
-      ...baseVessel([{ roleId: 'mousse', count: 12 }]),
-      recueillisSansSolde: [{ roleId: 'navigateur', count: 1 }],
+      ...baseVessel([{ role: 'mousse', count: 12 }]),
+      recueillisSansSolde: [{ role: 'navigateur', count: 1 }],
       cargo: [{ uid: 'lot-1', cargoId: 'sel', enc: 438, basePriceGold: 1 }],
     });
     recruterLEquipage(get, set, 'timonier', 5);
     expect(read().vessel).toMatchObject({
-      crew: [{ roleId: 'mousse', count: 12 }, { roleId: 'timonier', count: 3 }],
-      recueillisSansSolde: [{ roleId: 'navigateur', count: 1 }],
+      crew: [{ role: 'mousse', count: 12 }, { role: 'timonier', count: 3 }],
+      recueillisSansSolde: [{ role: 'navigateur', count: 1 }],
     });
     recruterLEquipage(get, set, 'timonier', 1);
-    expect(read().vessel!.crew).toEqual([{ roleId: 'mousse', count: 12 }, { roleId: 'timonier', count: 3 }]);
+    expect(read().vessel!.crew).toEqual([{ role: 'mousse', count: 12 }, { role: 'timonier', count: 3 }]);
     renvoyerLEquipage(get, set, 'timonier', 5);
     expect(read().vessel).toMatchObject({
-      crew: [{ roleId: 'mousse', count: 12 }],
-      recueillisSansSolde: [{ roleId: 'navigateur', count: 1 }],
+      crew: [{ role: 'mousse', count: 12 }],
+      recueillisSansSolde: [{ role: 'navigateur', count: 1 }],
     });
   });
 
   it('débarquement décrémente puis SUPPRIME le poste à 0', () => {
-    const { get, set, read } = mkStore(baseVessel([{ roleId: 'timonier', count: 2 }]));
+    const { get, set, read } = mkStore(baseVessel([{ role: 'timonier', count: 2 }]));
     renvoyerLEquipage(get, set, 'timonier', 1);
-    expect(read().vessel!.crew).toEqual([{ roleId: 'timonier', count: 1 }]);
+    expect(read().vessel!.crew).toEqual([{ role: 'timonier', count: 1 }]);
     renvoyerLEquipage(get, set, 'timonier', 1);
     expect(read().vessel!.crew).toEqual([]);
   });

@@ -173,7 +173,7 @@ type CompteDuVol = Pick<AirVoyageState, 'altitude' | 'minutesDeMarche' | 'minute
 const AU_DEPART: CompteDuVol = { altitude: 0, minutesDeMarche: 0 };
 
 /** Le moteur du navire de campagne, dont la cargaison chauffe aussi le ballon ; `undefined` sans lui. EER 014 l.45 */
-const moteurDuVol = (s: EtatDuVol): PropulsionDuNavire | undefined => propulsionsDuVol(s).find((p) => p.carburant?.cargaison);
+const moteurDuVol = (s: EtatDuVol): PropulsionDuNavire | undefined => propulsionsDuVol(s).find((p) => p.carburant?.cargo);
 
 /** Ce que brûle l'altitude du vol, quelle que soit la propulsion en marche. EER 014 l.45 */
 const feuDAltitude = (s: EtatDuVol, { altitude, minutesEnAltitude = 0 }: CompteDuVol): Consommation | undefined =>
@@ -517,7 +517,7 @@ function choisirLAltitude(get: Get, set: Set): SuiteDeVol {
   const { altitudeVoulue = 0 } = leVol(get);
   const charbon = (pieds: number): PlayerText => {
     const feu = feuDAltitude(get(), { ...leVol(get), altitude: pieds });
-    return feu ? t('air.altitudeACarburant', { enc: encBrule([{ ...feu, deja: 0 }], 60), cargaison: refLabel('cargoes', feu.carburant!.cargaison!.cargaison, undefined, get().catalogue) }) : t('air.altitudeSansCarburant');
+    return feu ? t('air.altitudeACarburant', { enc: encBrule([{ ...feu, deja: 0 }], 60), cargaison: refLabel('cargoes', feu.carburant!.cargo!.cargo, undefined, get().catalogue) }) : t('air.altitudeSansCarburant');
   };
   return suspendre(garanti(choiceStep({
     id: idDEtape(get, 'volAltitude'), kind: 'volAltitude', icon: 'nautique/vent', actorId: decideur(get), label: t('air.altitude'),
@@ -581,7 +581,7 @@ function cloreLaTranche(get: Get, set: Set, { minutes, km, propulsion, facteur =
 /** Brûle `enc` de la cargaison que consomme `propulsion` dans la cale du navire de campagne : seul écrivain du carburant, qui
  *  tient aussi le compte du jour et la charge de la coque. EER 014 l.43 */
 function brulerDansLaCale(get: Get, set: Set, { propulsion, carburant }: PropulsionDuNavire, enc: number): Applique {
-  const cargaison = carburant?.cargaison?.cargaison.id;
+  const cargaison = carburant?.cargo?.cargo.id;
   if (!cargaison) return [];
   const { jour } = leVol(get);
   if (jour) patchJour(get, set, { carburant: { cargaison, brule: (jour.carburant?.brule ?? 0) + enc } });
@@ -599,7 +599,7 @@ export function brulerAuCombat(get: Get, set: Set, coque: Combatant): Applique {
   const { battle, travelPlan, vessel, catalogue } = get();
   if (!battle || battle.carburantBrule || !travelPlan?.air || !vessel || !estLeNavireDeCampagne(coque, vessel)) return [];
   const propulsion = propulsionEnJeu(get, coque);
-  const cargaison = propulsion.carburant?.cargaison?.cargaison.id;
+  const cargaison = propulsion.carburant?.cargo?.cargo.id;
   if (!cargaison || propulsion.avarie.bloque) return [];
   set({ battle: { ...battle, carburantBrule: true } });
   return brulerDansLaCale(get, set, propulsion, Math.min(navigationAerienne(catalogue).carburantAuCombat.encParRound, cargoTotalEnc(vessel.cargo ?? [], cargaison)));

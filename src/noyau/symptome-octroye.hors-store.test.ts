@@ -79,7 +79,7 @@ describe('le symptôme octroyé dans le noyau', () => {
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     const courante = () => garanti(banc.getState().pendingCascade, 'maladie-fin-de-symptome', 'fenêtre de l’entretien');
     while (courante().participants[courante().cursor].kind !== 'maladie-fin-de-symptome') avanceEtapeCascade(banc.getState, () => 100);
-    expect(courante().participants[courante().cursor].meta).toMatchObject({ source: POISON, symptomId: POX.id });
+    expect(courante().participants[courante().cursor].meta).toMatchObject({ source: POISON, symptom: POX.id });
     const journal = capterLesEntrees(banc);
     avanceEtapeCascade(banc.getState, () => 90);
     expect([faitsDe(journal).find((f) => f.genre === 'localisation')?.valeur, sociabilite - heros().characteristics.sociabilite]).toEqual(['tete', 1]);
@@ -103,7 +103,7 @@ describe('le symptôme octroyé dans le noyau', () => {
     banc.setState({ pendingCascade: cascadeDeTest([
       { id: 'bande-pox', kind: 'maladie-test-quotidien', label: fixtureText('Pox (Poison de fixture)'), aggregate: 'none',
         participants: [{ difficulty: 'accessible', teste: TESTE_DE_TEST, id: 'h', interactive: true, label: 'Résistance', base: 30, target: 30,
-          meta: { source: POISON, symptomId: POX.id, opsEchec: [{ op: 'condition', id: { id: 'sonne' } }] },
+          meta: { source: POISON, symptom: POX.id, opsEchec: [{ op: 'condition', id: { id: 'sonne' } }] },
           result: { roll: 99, target: 30, sl: drFixe(-6), success: verdictFixe(false) } }] },
     ], { title: 'Entretien', purpose: 'night' }) });
     banc.getState().jetValider('cascade');

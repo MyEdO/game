@@ -329,7 +329,7 @@ function genererLeMilieu(s: EtatDeLEtal, _lot: object, tirer: TirerAuLot): Rendu
   const tire = tirerLeStatut(s, st, tirer, cat);
   const offres = tire ? [tire].flatMap(({ statut, cargaisons }): LandOffer[] => {
     const rang = cargaisons.length > 1 ? tirer({ id: 'cargaison', label: t('lm.de.cargaison', { statut: statut.label }), spec: { n: 1, sides: cargaisons.length } }) : 1;
-    const { cargaison, nature } = cargaisons[rang - 1];
+    const { cargo: cargaison, nature } = cargaisons[rang - 1];
     const cargo = garanti(findCargoById(cargaison.id, cat), cargaison.id, 'cargaison de contrebande');
     const offre = tirerLOffre(`${statut.id}:${cargo.id}`, cargo, currentSeason(s.gameTime, cat), st.market, tirer, cat);
     return offre ? [{ ...offre, statut: statut.id, nature: nature.id }] : [];

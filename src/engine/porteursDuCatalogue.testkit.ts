@@ -35,7 +35,7 @@ export const PORTEURS_DU_CATALOGUE: readonly Porteur[] = [
   ['Trait appliqué', 'liveTraits', (c) => { c.liveTraits = [{ id: ID_DE_PORTEUR } as never]; }],
   ['État', 'conditions', (c) => { projeterLesEtats(c, [{ id: ID_DE_PORTEUR, value: 1 } as never]); }],
   ['État psychologique', 'psychState', (c) => { c.psychState = [{ type: ID_DE_PORTEUR, active: true } as never]; }],
-  ['symptôme', 'diseases', (c) => { c.diseases = [{ id: 'maladie-de-test', phase: 'active', symptoms: [{ symptomId: ID_DE_PORTEUR }] } as never]; }],
+  ['symptôme', 'diseases', (c) => { c.diseases = [{ id: 'maladie-de-test', phase: 'active', symptoms: [{ symptom: ID_DE_PORTEUR }] } as never]; }],
   ['talent', 'talents', (c) => { c.talents = [{ talentId: ID_DE_PORTEUR, times: 1 }]; }],
 ];
 

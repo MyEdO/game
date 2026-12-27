@@ -2582,7 +2582,7 @@
                     "magique",
                     "percutante"
                   ],
-                  "form": {
+                  "objet": {
                     "id": "arme-simple"
                   },
                   "teinte": {
@@ -3278,7 +3278,7 @@
                       {
                         "id": "vivres",
                         "label": "Manger ses vivres",
-                        "prix": {
+                        "price": {
                           "objets": [
                             {
                               "objet": {
@@ -3293,7 +3293,7 @@
                       {
                         "id": "repas",
                         "label": "Manger un repas d’auberge",
-                        "prix": {
+                        "price": {
                           "objets": [
                             {
                               "objet": {
@@ -3351,7 +3351,7 @@
                     {
                       "id": "vivres",
                       "label": "Manger ses vivres",
-                      "prix": {
+                      "price": {
                         "objets": [
                           {
                             "objet": {
@@ -3366,7 +3366,7 @@
                     {
                       "id": "repas",
                       "label": "Manger un repas d’auberge",
-                      "prix": {
+                      "price": {
                         "objets": [
                           {
                             "objet": {
@@ -4121,7 +4121,7 @@
                     "ops": [
                       {
                         "op": "poserDesQualites",
-                        "qualites": [
+                        "qualities": [
                           {
                             "id": "peu-fiable"
                           }
@@ -4142,7 +4142,7 @@
                     "ops": [
                       {
                         "op": "poserDesQualites",
-                        "qualites": [
+                        "qualities": [
                           {
                             "id": "volumineux"
                           }
@@ -4370,7 +4370,7 @@
                   "qualities": [
                     "magique"
                   ],
-                  "form": {
+                  "objet": {
                     "id": "serpe-de-guerre"
                   },
                   "teinte": {
@@ -7360,7 +7360,7 @@
                         "amount": {
                           "bonusOf": "force-mentale"
                         },
-                        "degats": true
+                        "damage": true
                       }
                     ]
                   }
@@ -11005,7 +11005,7 @@
                             },
                             "ignoreTB": true,
                             "ignoreAP": true,
-                            "degats": true
+                            "damage": true
                           }
                         ]
                       }
@@ -11071,7 +11071,7 @@
                             },
                             "ignoreTB": true,
                             "ignoreAP": true,
-                            "degats": true
+                            "damage": true
                           }
                         ]
                       }
@@ -11376,7 +11376,7 @@
                     "typeDeDegats": {
                       "id": "feu"
                     },
-                    "degats": true
+                    "damage": true
                   },
                   {
                     "op": "condition",
@@ -11420,7 +11420,7 @@
                   "typeDeDegats": {
                     "id": "feu"
                   },
-                  "degats": true
+                  "damage": true
                 },
                 {
                   "op": "condition",
@@ -11924,7 +11924,7 @@
                         "sides": 10
                       }
                     },
-                    "degats": true
+                    "damage": true
                   }
                 ]
               }
@@ -11945,7 +11945,7 @@
                         "sides": 10
                       }
                     },
-                    "degats": true
+                    "damage": true
                   }
                 ]
               }
@@ -15458,7 +15458,7 @@
                 "ops": [
                   {
                     "op": "poserDesQualites",
-                    "qualites": [
+                    "qualities": [
                       {
                         "id": "peu-fiable"
                       },
@@ -18032,7 +18032,7 @@
                     "de": "option"
                   },
                   "impact": {
-                    "degats": 7,
+                    "damage": 7,
                     "personnages": true
                   }
                 },
@@ -22525,7 +22525,7 @@
                       "diametre": {
                         "bonusOf": "force-mentale"
                       },
-                      "degats": 4,
+                      "damage": 4,
                       "effets": {
                         "kind": "effet",
                         "effet": {
@@ -22909,7 +22909,7 @@
                                             "meters": 8,
                                             "direction": "auHasard",
                                             "impact": {
-                                              "degats": "distance",
+                                              "damage": "distance",
                                               "attaque": true
                                             }
                                           },

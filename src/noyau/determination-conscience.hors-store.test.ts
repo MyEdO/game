@@ -64,7 +64,7 @@ const malade = (): Combatant => {
   }) as unknown as Combatant;
   // Chemin RAW : le Test quotidien raté fait passer la Fièvre en (Grave) → EDOC 08 l.104.
   const dz = c.diseases![0];
-  dz.symptoms = dz.symptoms.map((s) => (s.symptomId === 'fievre' ? { ...s, severity: 'grave' as const } : s));
+  dz.symptoms = dz.symptoms.map((s) => (s.symptom === 'fievre' ? { ...s, severity: 'grave' as const } : s));
   vivreUnJour(c, auxDes(seq([])), () => {});
   syncDerivedConditions(c);
   return c;

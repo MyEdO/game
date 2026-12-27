@@ -86,7 +86,7 @@ export interface CreatureAttack {
   /** Nombre porté EN TÊTE du trait (« 8 Tentacules +9 » → 8). */
   count?: number;
   /** Les Atouts et Défauts que l'instance donne à l'attaque (`profilDArme.qualites`). ZI 05 l.358 ; SWC 06 l.19 */
-  qualites?: NonNullable<TraitInstance['profilDArme']>['qualites'];
+  qualites?: NonNullable<TraitInstance['profilDArme']>['qualities'];
   /** La valeur de Test que l'instance imprime pour l'attaque (`profilDArme.valeur`). TOS 15 l.57, l.157-159 */
   valeur?: number;
   /** Aspect/Type entre parenthèses (Souffle : Feu/Froid/… ; affiché au feed). */
@@ -232,7 +232,7 @@ export function creatureAttacks(traits: TraitList, cat: Catalogue = catalogueDuP
         ...(inst.count != null ? { count: inst.count } : {}),
         ...(def.ciblage === 'zone' ? { aoe: true } : {}), ...(def.magic ? { magic: true } : {}),
         ...(def.kind === 'tentacules' ? { perTentacle: true } : {}),
-        ...(inst.profilDArme?.qualites ? { qualites: inst.profilDArme.qualites } : {}),
+        ...(inst.profilDArme?.qualities ? { qualites: inst.profilDArme.qualities } : {}),
         ...(inst.profilDArme?.valeur !== undefined ? { valeur: inst.profilDArme.valeur } : {}),
         ...(inst.value != null && trait.bfInclus ? { bfInclus: true as const } : {}),
         ...(inst.talentsInclus ? { talentsInclus: inst.talentsInclus } : {}),
@@ -310,7 +310,7 @@ export function armeDesTentacules(c: Pick<Combatant, 'weapons'>, a: CreatureAtta
 export function selfManeuversOf(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ManeuverDef[] {
   const octrois = [
     ...traitsPortes(c, cat).flatMap((tr) => entreeDe('traits', tr.id, cat)?.grantsManeuvers ?? []),
-    ...activeSymptoms(c).flatMap((s) => entreeDe('symptoms', s.inst.symptomId, cat)?.grantsManeuvers ?? []),
+    ...activeSymptoms(c).flatMap((s) => entreeDe('symptoms', s.inst.symptom, cat)?.grantsManeuvers ?? []),
   ];
   return [...new Set(octrois.map((r) => r.id))].flatMap((id) => entreeDe('maneuvers', id, cat) ?? []).filter((def) => def.ciblage === 'soi');
 }

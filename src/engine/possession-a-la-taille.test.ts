@@ -51,7 +51,7 @@ const livre = (coeur: '4e' | '5e'): LivreDeTest => ({
     id: 'sizes', type: 'sizes', label: 'Barèmes de la fixture', source, valeur: {}, provenanceDeLaValeur: { maison: 'fixture' },
     blessures: BLESSURES_DU_BANC, cranCRB: CRANS, compteAuSurnombre: barre(() => 1), shipboardEnc: barre((_, i) => i), vehicleEnc: barre((_, i) => i), footprintSide: barre(() => 1),
     versionDePossession: {
-      facteurs: { grande: { enc: 2, prix: 2 } }, sauf: ['nourriture-boisson-et-hebergement'], armureParCran: { enc: 1, prix: 2 },
+      facteurs: { grande: { enc: 2, price: 2 } }, sauf: ['nourriture-boisson-et-hebergement'], armureParCran: { enc: 1, price: 2 },
       impossiblesHorsDeTaille: ['pistolet-a-repetition'], groupesImpossiblesTropPetits: [],
     },
   },

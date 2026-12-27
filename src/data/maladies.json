@@ -34,13 +34,13 @@
     },
     "symptoms": [
       {
-        "symptomId": "blesse"
+        "symptom": "blesse"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "facile"
       }
     ],
@@ -88,17 +88,17 @@
     },
     "symptoms": [
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "intermediaire"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "blesse"
+        "symptom": "blesse"
       }
     ],
     "source": {
@@ -145,10 +145,10 @@
         "duration": "jusquAuTraitement",
         "symptoms": [
           {
-            "symptomId": "fievre"
+            "symptom": "fievre"
           },
           {
-            "symptomId": "malaise"
+            "symptom": "malaise"
           }
         ],
         "apresGuerison": null,
@@ -193,14 +193,14 @@
     },
     "symptoms": [
       {
-        "symptomId": "fievre",
+        "symptom": "fievre",
         "severity": "grave"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "toxine"
+        "symptom": "toxine"
       }
     ],
     "source": {
@@ -251,13 +251,13 @@
         },
         "symptoms": [
           {
-            "symptomId": "toxine"
+            "symptom": "toxine"
           },
           {
-            "symptomId": "fievre"
+            "symptom": "fievre"
           },
           {
-            "symptomId": "malaise"
+            "symptom": "malaise"
           }
         ],
         "apresGuerison": null,
@@ -319,14 +319,14 @@
     },
     "symptoms": [
       {
-        "symptomId": "intoxication",
+        "symptom": "intoxication",
         "severity": "moderee"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "nausee"
+        "symptom": "nausee"
       }
     ],
     "source": {
@@ -377,13 +377,13 @@
         },
         "symptoms": [
           {
-            "symptomId": "intoxication"
+            "symptom": "intoxication"
           },
           {
-            "symptomId": "malaise"
+            "symptom": "malaise"
           },
           {
-            "symptomId": "nausee"
+            "symptom": "nausee"
           }
         ],
         "apresGuerison": null,
@@ -442,22 +442,22 @@
     },
     "symptoms": [
       {
-        "symptomId": "blesse"
+        "symptom": "blesse"
       },
       {
-        "symptomId": "convulsions"
+        "symptom": "convulsions"
       },
       {
-        "symptomId": "demangeaisons"
+        "symptom": "demangeaisons"
       },
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "accessible"
       }
     ],
@@ -511,13 +511,13 @@
         },
         "symptoms": [
           {
-            "symptomId": "fievre"
+            "symptom": "fievre"
           },
           {
-            "symptomId": "malaise"
+            "symptom": "malaise"
           },
           {
-            "symptomId": "demangeaisons"
+            "symptom": "demangeaisons"
           }
         ],
         "apresGuerison": null,
@@ -578,20 +578,20 @@
     },
     "symptoms": [
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "intoxication",
+        "symptom": "intoxication",
         "severity": "grave"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "nausee"
+        "symptom": "nausee"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "intermediaire"
       }
     ],
@@ -643,13 +643,13 @@
         },
         "symptoms": [
           {
-            "symptomId": "fievre"
+            "symptom": "fievre"
           },
           {
-            "symptomId": "intoxication"
+            "symptom": "intoxication"
           },
           {
-            "symptomId": "malaise"
+            "symptom": "malaise"
           }
         ],
         "apresGuerison": null,
@@ -707,19 +707,19 @@
     },
     "symptoms": [
       {
-        "symptomId": "bubons"
+        "symptom": "bubons"
       },
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "gangrene"
+        "symptom": "gangrene"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "toxine",
+        "symptom": "toxine",
         "severity": "moderee"
       }
     ],
@@ -771,13 +771,13 @@
         },
         "symptoms": [
           {
-            "symptomId": "toxine"
+            "symptom": "toxine"
           },
           {
-            "symptomId": "bubons"
+            "symptom": "bubons"
           },
           {
-            "symptomId": "fievre"
+            "symptom": "fievre"
           }
         ],
         "apresGuerison": "testQuotidienAvecAvantage",
@@ -834,10 +834,10 @@
     },
     "symptoms": [
       {
-        "symptomId": "demangeaisons"
+        "symptom": "demangeaisons"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "intermediaire"
       }
     ],
@@ -889,10 +889,10 @@
         },
         "symptoms": [
           {
-            "symptomId": "demangeaisons"
+            "symptom": "demangeaisons"
           },
           {
-            "symptomId": "blesse"
+            "symptom": "blesse"
           }
         ],
         "apresGuerison": null,
@@ -951,10 +951,10 @@
     },
     "symptoms": [
       {
-        "symptomId": "demangeaisons"
+        "symptom": "demangeaisons"
       },
       {
-        "symptomId": "touxEternuements"
+        "symptom": "touxEternuements"
       }
     ],
     "apresGuerison": "immunite",
@@ -1007,7 +1007,7 @@
         },
         "symptoms": [
           {
-            "symptomId": "demangeaisons"
+            "symptom": "demangeaisons"
           }
         ],
         "apresGuerison": "immunite",
@@ -1064,10 +1064,10 @@
     },
     "symptoms": [
       {
-        "symptomId": "touxEternuements"
+        "symptom": "touxEternuements"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       }
     ],
     "source": {
@@ -1118,10 +1118,10 @@
         },
         "symptoms": [
           {
-            "symptomId": "touxEternuements"
+            "symptom": "touxEternuements"
           },
           {
-            "symptomId": "malaise"
+            "symptom": "malaise"
           }
         ],
         "apresGuerison": null,
@@ -1179,10 +1179,10 @@
     },
     "symptoms": [
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "nausee"
+        "symptom": "nausee"
       }
     ],
     "endTestDifficulty": "intermediaire",
@@ -1236,7 +1236,7 @@
         },
         "symptoms": [
           {
-            "symptomId": "nausee"
+            "symptom": "nausee"
           }
         ],
         "apresGuerison": "accoutumance",
@@ -1294,10 +1294,10 @@
     },
     "symptoms": [
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "nausee"
+        "symptom": "nausee"
       }
     ],
     "endTestDifficulty": "intermediaire",
@@ -1350,7 +1350,7 @@
         },
         "symptoms": [
           {
-            "symptomId": "nausee"
+            "symptom": "nausee"
           }
         ],
         "apresGuerison": null,
@@ -1408,16 +1408,16 @@
     "dureeAuFrais": true,
     "symptoms": [
       {
-        "symptomId": "blesse"
+        "symptom": "blesse"
       },
       {
-        "symptomId": "intoxication"
+        "symptom": "intoxication"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "nausee"
+        "symptom": "nausee"
       }
     ],
     "source": {
@@ -1449,16 +1449,16 @@
     },
     "symptoms": [
       {
-        "symptomId": "crampes-abdominales"
+        "symptom": "crampes-abdominales"
       },
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "nausee"
+        "symptom": "nausee"
       },
       {
-        "symptomId": "intoxication",
+        "symptom": "intoxication",
         "severity": "moderee"
       }
     ],
@@ -1491,7 +1491,7 @@
     },
     "symptoms": [
       {
-        "symptomId": "vers-de-carie"
+        "symptom": "vers-de-carie"
       }
     ],
     "source": {
@@ -1523,7 +1523,7 @@
     },
     "symptoms": [
       {
-        "symptomId": "vers-du-reik"
+        "symptom": "vers-du-reik"
       }
     ],
     "infectionPassive": [
@@ -1572,25 +1572,25 @@
     },
     "symptoms": [
       {
-        "symptomId": "convulsions"
+        "symptom": "convulsions"
       },
       {
-        "symptomId": "delire"
+        "symptom": "delire"
       },
       {
-        "symptomId": "fievre",
+        "symptom": "fievre",
         "severity": "grave"
       },
       {
-        "symptomId": "gonflement",
+        "symptom": "gonflement",
         "spec": "Visage et tête"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "difficile"
       },
       {
-        "symptomId": "toxine"
+        "symptom": "toxine"
       }
     ],
     "source": {
@@ -1636,20 +1636,20 @@
     },
     "symptoms": [
       {
-        "symptomId": "bubons"
+        "symptom": "bubons"
       },
       {
-        "symptomId": "convulsions"
+        "symptom": "convulsions"
       },
       {
-        "symptomId": "demangeaisons"
+        "symptom": "demangeaisons"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "accessible"
       },
       {
-        "symptomId": "rage-meurtriere"
+        "symptom": "rage-meurtriere"
       }
     ],
     "source": {
@@ -1692,13 +1692,13 @@
     },
     "symptoms": [
       {
-        "symptomId": "touxEternuements"
+        "symptom": "touxEternuements"
       },
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       }
     ],
     "dailyTest": {
@@ -1745,7 +1745,7 @@
           }
         }
       },
-      "symptomId": "fievre"
+      "symptom": "fievre"
     },
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -1789,10 +1789,10 @@
     },
     "symptoms": [
       {
-        "symptomId": "touxEternuements"
+        "symptom": "touxEternuements"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       }
     ],
     "mutation": {
@@ -1854,14 +1854,14 @@
     },
     "symptoms": [
       {
-        "symptomId": "blesse"
+        "symptom": "blesse"
       },
       {
-        "symptomId": "defaillance-d-un-organe",
+        "symptom": "defaillance-d-un-organe",
         "spec": "Yeux"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "intermediaire"
       }
     ],
@@ -1906,13 +1906,13 @@
     },
     "symptoms": [
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "demangeaisons"
+        "symptom": "demangeaisons"
       }
     ],
     "source": {
@@ -1964,13 +1964,13 @@
     },
     "symptoms": [
       {
-        "symptomId": "toxine"
+        "symptom": "toxine"
       },
       {
-        "symptomId": "convulsions"
+        "symptom": "convulsions"
       },
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       }
     ],
     "source": {
@@ -2028,17 +2028,17 @@
     },
     "symptoms": [
       {
-        "symptomId": "bubons"
+        "symptom": "bubons"
       },
       {
-        "symptomId": "gangrene",
+        "symptom": "gangrene",
         "localisation": "jambe"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "blesse"
+        "symptom": "blesse"
       }
     ],
     "source": {
@@ -2092,13 +2092,13 @@
     },
     "symptoms": [
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "intoxication",
+        "symptom": "intoxication",
         "severity": "moderee"
       }
     ],
@@ -2138,10 +2138,10 @@
     "duration": "jusquAuTraitement",
     "symptoms": [
       {
-        "symptomId": "demangeaisons"
+        "symptom": "demangeaisons"
       },
       {
-        "symptomId": "honte"
+        "symptom": "honte"
       }
     ],
     "source": {
@@ -2191,7 +2191,7 @@
     },
     "symptoms": [
       {
-        "symptomId": "nausee"
+        "symptom": "nausee"
       }
     ],
     "suite": [
@@ -2262,16 +2262,16 @@
     },
     "symptoms": [
       {
-        "symptomId": "touxEternuements"
+        "symptom": "touxEternuements"
       },
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "persistant"
+        "symptom": "persistant"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       }
     ],
     "epargne": {
@@ -2323,13 +2323,13 @@
     },
     "symptoms": [
       {
-        "symptomId": "convulsions"
+        "symptom": "convulsions"
       },
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "persistant"
+        "symptom": "persistant"
       }
     ],
     "neToucheQue": {
@@ -2452,7 +2452,7 @@
     },
     "symptoms": [
       {
-        "symptomId": "desorientation-lustria"
+        "symptom": "desorientation-lustria"
       }
     ],
     "epargne": {
@@ -2504,21 +2504,21 @@
     },
     "symptoms": [
       {
-        "symptomId": "toxine",
+        "symptom": "toxine",
         "severity": "grave"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "intermediaire"
       },
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "nausee"
+        "symptom": "nausee"
       }
     ],
     "contaminatesWaterBarrel": true,
@@ -2565,17 +2565,17 @@
     },
     "symptoms": [
       {
-        "symptomId": "touxEternuements"
+        "symptom": "touxEternuements"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "intermediaire"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "blesse",
+        "symptom": "blesse",
         "epargne": {
           "kind": "has",
           "who": "target",
@@ -2626,14 +2626,14 @@
     },
     "symptoms": [
       {
-        "symptomId": "ecoulement-oculaire",
+        "symptom": "ecoulement-oculaire",
         "severity": "moderee"
       },
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "accessible"
       }
     ],
@@ -2650,18 +2650,18 @@
         "contractDifficulty": "intermediaire",
         "symptoms": [
           {
-            "symptomId": "ecoulement-oculaire",
+            "symptom": "ecoulement-oculaire",
             "severity": "grave"
           },
           {
-            "symptomId": "fievre"
+            "symptom": "fievre"
           },
           {
-            "symptomId": "persistant",
+            "symptom": "persistant",
             "difficulty": "intermediaire"
           },
           {
-            "symptomId": "toxine",
+            "symptom": "toxine",
             "severity": "moderee"
           }
         ]
@@ -2678,10 +2678,10 @@
         "contractDifficulty": "facile",
         "symptoms": [
           {
-            "symptomId": "ecoulement-oculaire"
+            "symptom": "ecoulement-oculaire"
           },
           {
-            "symptomId": "persistant",
+            "symptom": "persistant",
             "difficulty": "facile"
           }
         ]
@@ -2751,18 +2751,18 @@
     },
     "symptoms": [
       {
-        "symptomId": "ecoulement-oculaire",
+        "symptom": "ecoulement-oculaire",
         "severity": "moderee"
       },
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "accessible"
       },
       {
-        "symptomId": "rancoeur-bilieuse"
+        "symptom": "rancoeur-bilieuse"
       }
     ],
     "selonLePorteur": [
@@ -2778,22 +2778,22 @@
         "contractDifficulty": "intermediaire",
         "symptoms": [
           {
-            "symptomId": "ecoulement-oculaire",
+            "symptom": "ecoulement-oculaire",
             "severity": "grave"
           },
           {
-            "symptomId": "fievre"
+            "symptom": "fievre"
           },
           {
-            "symptomId": "persistant",
+            "symptom": "persistant",
             "difficulty": "intermediaire"
           },
           {
-            "symptomId": "toxine",
+            "symptom": "toxine",
             "severity": "moderee"
           },
           {
-            "symptomId": "rancoeur-bilieuse"
+            "symptom": "rancoeur-bilieuse"
           }
         ]
       },
@@ -2809,14 +2809,14 @@
         "contractDifficulty": "facile",
         "symptoms": [
           {
-            "symptomId": "ecoulement-oculaire"
+            "symptom": "ecoulement-oculaire"
           },
           {
-            "symptomId": "persistant",
+            "symptom": "persistant",
             "difficulty": "facile"
           },
           {
-            "symptomId": "rancoeur-bilieuse"
+            "symptom": "rancoeur-bilieuse"
           }
         ]
       }

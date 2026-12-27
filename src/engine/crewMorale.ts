@@ -59,7 +59,7 @@ export const facteursDuConstat = (retenu: (fait: ConstatDuBord) => boolean, cat:
 export function facteursDeLEncadrement(inscrits: readonly CrewHire[], personnages: readonly Combatant[], cat: Catalogue): string[] {
   const encadrement = cat['crew-morale.json']?.encadrement;
   if (!encadrement) return [];
-  const compter = (officier: boolean) => inscrits.reduce((n, h) => n + ((entreeDe('crewRoles', h.roleId, cat)?.profil.id === encadrement.officier.id) === officier ? h.count : 0), 0);
+  const compter = (officier: boolean) => inscrits.reduce((n, h) => n + ((entreeDe('crewRoles', h.role, cat)?.profil.id === encadrement.officier.id) === officier ? h.count : 0), 0);
   const membres = compter(false);
   if (!membres) return [];
   const officiers = compter(true) + (regle('mer-moral-heros-officiers', cat) ? personnages.filter((p) => !p.dead).length : 0);
@@ -160,7 +160,7 @@ export function undercrewPenalty(minimum: number, present: number, grandNavire: 
 /** Un poste d'équipage SALARIÉ embauché (barème `crew-roles.json`) — `count` PNJ payés à ce rôle, et ce qu'il reste de Blessures à
  *  chacun de ses blessés. #216 ; LDB 18 l.294-296 */
 export interface CrewHire {
-  roleId: string;
+  role: string;
   count: number;
   blessures?: number[];
 }
@@ -174,12 +174,12 @@ export function ajouterAuRoster(
   roster: readonly CrewHireATerme[] | undefined, roleId: string, n: number, jusqua?: number, blesses: { sorti?: number; entres?: readonly number[] } = {},
 ): CrewHireATerme[] {
   const lignes = roster ?? [];
-  const meme = (h: CrewHireATerme) => h.roleId === roleId && h.jusqua === jusqua;
+  const meme = (h: CrewHireATerme) => h.role === roleId && h.jusqua === jusqua;
   const premiere = lignes.findIndex(meme);
-  if (premiere < 0) return [...lignes, { roleId, count: n, ...(jusqua === undefined ? {} : { jusqua }), ...blessesDUneLigne(undefined, n, undefined, blesses.entres) }];
+  if (premiere < 0) return [...lignes, { role: roleId, count: n, ...(jusqua === undefined ? {} : { jusqua }), ...blessesDUneLigne(undefined, n, undefined, blesses.entres) }];
   const count = lignes.reduce((total, h) => total + (meme(h) ? h.count : 0), n);
   const blessures = blessesDUneLigne(lignes.flatMap((h) => (meme(h) ? h.blessures ?? [] : [])), count, blesses.sorti, blesses.entres);
-  return lignes.flatMap((h, i) => i === premiere ? [{ roleId, count, ...(jusqua === undefined ? {} : { jusqua }), ...blessures }] : meme(h) ? [] : [h]);
+  return lignes.flatMap((h, i) => i === premiere ? [{ role: roleId, count, ...(jusqua === undefined ? {} : { jusqua }), ...blessures }] : meme(h) ? [] : [h]);
 }
 
 /** Barème d'embauche du rôle : celui de son profil du bestiaire (`embauche`). MDG 14 l.293-302 #216 */
@@ -192,7 +192,7 @@ export function soldeDuRole(role: CrewRoleData, cat: Catalogue = catalogueDuProc
  *  cuivre (MDG 14 l.293-302). Un rôle sans barème ne coûte rien. PUR. #216 */
 export function weeklyCrewWageBrass(crew: CrewHire[] | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return (crew ?? []).reduce((s, h) => {
-    const role = entreeDe('crewRoles', h.roleId, cat);
+    const role = entreeDe('crewRoles', h.role, cat);
     const w = role && soldeDuRole(role, cat)?.weekly;
     return s + (w ? toBrass(priceToMoney(w)) * Math.max(0, h.count) : 0);
   }, 0);

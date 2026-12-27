@@ -22,8 +22,8 @@ const DE_FEU = garanti(DOMAINES.find((d) => d.arcane?.id === 'feu'), 'feu', 'dom
 
 const indice = { bonusOf: 'endurance' };
 const types = (feu: number, poison: number) => [
-  { type: { id: 'feu' }, degats: feu, domaines: [], dieux: ['tzeentch'] },
-  { type: { id: 'poison' }, degats: poison, domaines: [DU_CHAOS.id], dieux: ['nurgle', 'slaanesh'] },
+  { type: { id: 'feu' }, damage: feu, domaines: [], dieux: ['tzeentch'] },
+  { type: { id: 'poison' }, damage: poison, domaines: [DU_CHAOS.id], dieux: ['nurgle', 'slaanesh'] },
 ];
 const souffle = (nom: string, champs: object) => sortDeTest(nom, { family: 'arcane', commun: true, missile: true, ...champs } as Partial<SpellData>);
 const AVEC = souffle('souffle-a-table', { breathAttack: { indice, types: types(0, 0) }, variants: [{ when: { coeur: '5e' }, breathAttack: { indice, types: types(5, 2) } }] });

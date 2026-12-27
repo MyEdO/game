@@ -62,7 +62,7 @@ const livre = (regles: LivreDeTest['regles'] = {}): LivreDeTest => {
         { min: 1, max: 5, test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' } },
         { min: 6, max: 10, test: { skill: { id: 'calme' }, difficulty: 'complexe' } },
       ] } }),
-      maladieDeTest(CONTAGIEUSE, { contractDifficulty: 'accessible', symptoms: [{ symptomId: CONTAGION }] }),
+      maladieDeTest(CONTAGIEUSE, { contractDifficulty: 'accessible', symptoms: [{ symptom: CONTAGION }] }),
     ],
   };
 };

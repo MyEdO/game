@@ -14,7 +14,7 @@ type Paquet = Parameters<typeof chapitresDeLaCampagne>[0];
 const poser = (flag: string) => ({ kind: 'effet', effet: { type: 'setFlag', flag, value: true } });
 const REPONSES = [
   { id: 'demander', label: '« Que cherchez-vous ? »', next: { id: 'suite' }, flow: poser('interroge') },
-  { id: 'insister', label: '« Encore ? »', when: { kind: 'flag', expr: 'interroge' }, prix: { montant: { brass: 24 }, payeur: 'groupe' } },
+  { id: 'insister', label: '« Encore ? »', when: { kind: 'flag', expr: 'interroge' }, price: { montant: { brass: 24 }, payeur: 'groupe' } },
 ];
 
 /** Un Bourg où Ada tient conversation, et la piste du Fort. */

@@ -6830,7 +6830,7 @@
           "note": "HEPG 26 l.11, l.15-17, l.25, l.31, l.68-74, l.86, l.106-110, l.138"
         },
         "maison": "Le livre propose la Feinte du Gladiateur et les Compétences du Marin des plus beaux navires : elles sont au choix du joueur. Le patronage, la position à la cour et la charte sont des titres, sans prix imprimé.",
-        "especes": [
+        "species": [
           "hauts-elfes-caledor",
           "hauts-elfes-ellyrion",
           "hauts-elfes-avelorn",
@@ -7186,7 +7186,7 @@
           "page": 61,
           "note": "HEPG 26 l.62"
         },
-        "especes": [
+        "species": [
           "hauts-elfes-tiranoc",
           "hauts-elfes-nagarythe",
           "hauts-elfes-chrace",

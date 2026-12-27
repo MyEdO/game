@@ -589,7 +589,7 @@ describe('hors combat', () => {
 
   const auNiveauDeForce = () => {
     const carriere = CAT['careerLevels.json'].find((n) => n.level === 1 && n.characteristics?.some((c) => c === 'force') && n.characteristics.length > 1)!;
-    aLaFiche('stromfels', [], { career: carriere.career!.id, careerLevel: 1, xp: 1000, charAdvances: {} } as never);
+    aLaFiche('stromfels', [], { career: carriere.carriere!.id, careerLevel: 1, xp: 1000, charAdvances: {} } as never);
     return carriere.characteristics!.find((c) => c !== 'force')!;
   };
 

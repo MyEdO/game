@@ -2809,7 +2809,7 @@
                         {
                           "id": "rancon",
                           "label": "Payer la rançon",
-                          "prix": {
+                          "price": {
                             "montant": {
                               "brass": {
                                 "tire": "rancon",
@@ -2975,7 +2975,7 @@
             {
               "id": "oui",
               "label": "Oui",
-              "prix": {
+              "price": {
                 "montant": {
                   "brass": {
                     "tire": "benediction",
@@ -3084,7 +3084,7 @@
               {
                 "id": "potDeVin",
                 "label": "Verser le pot-de-vin",
-                "prix": {
+                "price": {
                   "montant": {
                     "brass": {
                       "tire": "potDeVin",
@@ -3108,7 +3108,7 @@
               {
                 "id": "droits",
                 "label": "Payer les droits de douane",
-                "prix": {
+                "price": {
                   "montant": {
                     "brass": {
                       "parTranche": 10,
@@ -3146,7 +3146,7 @@
               {
                 "id": "oui",
                 "label": "Oui",
-                "prix": {
+                "price": {
                   "montant": {
                     "brass": {
                       "parTranche": 10,

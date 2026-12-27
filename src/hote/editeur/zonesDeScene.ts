@@ -122,7 +122,7 @@ export function inspecteurDeZone(s: SessionDEdition, zone: ZoneLue, branches?: r
     const repos = scene.restZones![sel.idx];
     propre.push(
       choix('zone/lieux', t('ecran.editeur.zone.lieux'), LIEUX.map((l) => boutonDEdition(`zone/lieux/${l}`, t(`ecran.editeur.zone.lieu.${l}`), sur({ lieux: { [l]: !repos.places[l] } }), !!repos.places[l]))),
-      choix('zone/qualite', t('ecran.editeur.zone.qualite'), QUALITES_DE_REPOS.map(([q, libelle]) => boutonDEdition(`zone/qualite/${q}`, libelle, sur({ qualite: q }), (repos.quality ?? 'normale') === q))),
+      choix('zone/qualite', t('ecran.editeur.zone.qualite'), QUALITES_DE_REPOS.map(([q, libelle]) => boutonDEdition(`zone/qualite/${q}`, libelle, sur({ qualite: q }), (repos.qualiteDuRepos ?? 'normale') === q))),
     );
   }
   return [ligne('zone/poignee', t('ecran.editeur.zone.poignee')), ...propre, boutonDEdition('zone/supprimer', t('ecran.editeur.inspecteur.supprimer'), { geste: 'supprimer' })];

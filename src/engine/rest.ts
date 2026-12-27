@@ -128,7 +128,7 @@ export function vivreLesMaladiesDeLaFiche(
       label: t('step.sujetPrecision', { sujet: refLabel('symptoms', { id: fin.symptome }, undefined, cat), precision: refLabel(CATEGORY_BY_SOURCE_KIND[fin.source.kind], { id: fin.source.id }, undefined, cat) }),
       test: idsDuNoeud(noeud, cat),
       difficulty: noeud.test.difficulty,
-      meta: { source: fin.source, symptomId: fin.symptome },
+      meta: { source: fin.source, symptom: fin.symptome },
     });
   }
   return log;

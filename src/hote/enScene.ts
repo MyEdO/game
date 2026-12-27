@@ -226,7 +226,7 @@ export function conversationParSujet(c: NonNullable<EnScene['conversation']>, ou
 /** Les recrues présentées au groupe à son lieu (`recruesParMetier`), chacune en réponse qui l'engage. MyEdO/game#7875 */
 function recruesEnScene(s: Partie, cat: Catalogue): ReponseEnScene[] {
   const faction = entreeDe('factions', compagnieParId(s, s.compagnieDuGroupe)?.faction, cat);
-  return recruesParMetier(s, faction?.especes?.[0], cat).map(({ nom, offre, cout, offertes }) => ({
+  return recruesParMetier(s, faction?.races?.[0], cat).map(({ nom, offre, cout, offertes }) => ({
     id: `engager/${offre.id}`, texte: t('ecran.enScene.engager', { metier: nom }), marques: [{ genre: 'prix', texte: cout }],
     note: offertes.length > 1 ? t('ecran.fondation.aRecruter', { n: offertes.length }) : null, refus: humanizeRefus(offre.refus, cat), jeu: offre.engagement, sujet: 'recrues',
   }));

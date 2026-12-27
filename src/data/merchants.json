@@ -306,7 +306,7 @@
     },
     "resaleRate": 0.5,
     "qualitesMinimales": {
-      "qualites": [
+      "qualities": [
         {
           "id": "solide",
           "value": 1

@@ -45,8 +45,8 @@ const maladie = {
   contractDifficulty: 'intermediaire',
   incubation: { dice: { n: 0, sides: 0 }, unit: 'hours' },
   duration: { dice: { n: 3, sides: 10 }, unit: 'days' },
-  symptoms: [{ symptomId: fievre }],
-  dailyTest: { symptomId: fievre, test: noeud('intermediaire', aggravation) },
+  symptoms: [{ symptom: fievre }],
+  dailyTest: { symptom: fievre, test: noeud('intermediaire', aggravation) },
 } satisfies NonNullable<LivreDeTest['maladies.json']>[number];
 const cat = catalogueDeTest({
   'books.json': collectionDuCatalogue('books', catalogueDu({})).filter(({ id }) => id === ldb.book || id === edoc.book),
@@ -162,7 +162,7 @@ describe('le moteur diffère l’épreuve écrite dans le nœud', () => {
     { severity: 'moderee', difficulty: 'facile' },
     { severity: 'grave', difficulty: 'accessible' },
   ] as const)('le cycle Toxine transmet $difficulty et sa branche d’échec', ({ severity, difficulty }) => {
-    const inst = { symptomId: toxine, severity };
+    const inst = { symptom: toxine, severity };
     const opsEchec = [{ op: 'kill' }];
     expect(symptomOnTick(inst, cat)).toEqual({ difficulty, test, onFail: opsEchec });
 
@@ -174,7 +174,7 @@ describe('le moteur diffère l’épreuve écrite dans le nœud', () => {
     tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), defer, undefined, cat);
     expect(specs).toMatchObject([{
       kind: 'maladie-test-quotidien', difficulty, test,
-      meta: { source: { kind: 'maladie', id: 'toxine-aigue-du-banc' }, symptomId: toxine, opsEchec },
+      meta: { source: { kind: 'maladie', id: 'toxine-aigue-du-banc' }, symptom: toxine, opsEchec },
     }]);
   });
 
@@ -186,7 +186,7 @@ describe('le moteur diffère l’épreuve écrite dans le nœud', () => {
     tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), defer, undefined, cat);
     expect(specs).toMatchObject([{
       kind: 'maladie-test-quotidien', difficulty: 'intermediaire', test,
-      meta: { source: { kind: 'maladie', id: maladieId }, symptomId: fievre, opsEchec: [aggravation] },
+      meta: { source: { kind: 'maladie', id: maladieId }, symptom: fievre, opsEchec: [aggravation] },
     }]);
   });
 });

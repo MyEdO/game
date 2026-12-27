@@ -48,7 +48,7 @@ const SOURCE_DES_PRIX = { book: 'livre-de-base', page: 302 } as const;
 /** Le Marché, où se tient le groupe ; le Fort, tenu par la guilde ; la Lande, à personne ; le Bourg,
  *  agglomération à personne, son auberge payante (LDB 66 l.12-16), son comptoir et sa halle. Sans route. */
 const carte = (): WorldMap => {
-  const prix = (id: 'commune' | 'repas', brass: number) => ({ id, prix: { gold: 0, silver: 0, brass }, source: SOURCE_DES_PRIX });
+  const prix = (id: 'commune' | 'repas', brass: number) => ({ id, price: { gold: 0, silver: 0, brass }, source: SOURCE_DES_PRIX });
   const etablissement = (id: string) => ({ id, kind: { id: 'auberge' as never }, rest: { couchages: [prix('commune', 8), prix('repas', 3)] } });
   const lieu = (id: string, x: number, champs: object = {}) => ({ id, label: id.replace('oubli-', ''), pos: { x, y: 0 }, scene: { id: `scene-${id}` }, ...champs });
   return {

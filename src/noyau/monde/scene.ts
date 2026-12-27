@@ -555,7 +555,7 @@ export function reposDeLaScene(scene: Pick<Scene, 'rest'>, zone?: NonNullable<Sc
   const places: ReposDeLaScene['places'] = {};
   for (const lieu of LIEUX_DE_REPOS) if (source[lieu] !== undefined) places[lieu] = source[lieu];
   const couchages = scene.rest?.couchages;
-  return { places, quality: zone?.quality ?? scene.rest?.quality ?? 'normale', ...(couchages ? { couchages } : {}) };
+  return { places, quality: zone?.qualiteDuRepos ?? scene.rest?.qualiteDuRepos ?? 'normale', ...(couchages ? { couchages } : {}) };
 }
 
 /** Les lieux de repos d'une offre de scène. */

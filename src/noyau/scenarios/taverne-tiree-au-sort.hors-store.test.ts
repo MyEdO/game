@@ -57,7 +57,7 @@ function tirerLaTaverne(): CascadeStep[] {
 }
 const taverne = () => garanti(servicesDuLieu(s())[0], 'taverne', 'établissement tiré');
 const offre = (id: string) => garanti(taverne().offres.find((o) => o.id === id), id, 'offre de la taverne');
-const prix = (id: string) => Number(garanti(offre(id).prix, id, 'prix de l’offre').montant.brass);
+const prix = (id: string) => Number(garanti(offre(id).price, id, 'prix de l’offre').montant.brass);
 const prendre = (id: string, d10?: number, d100?: number) => jouer(() => s().prendreLOffre(taverne().id, id), d10, d100);
 const heros = (id: string) => garanti(s().party.find((h) => h.id === id), id, 'héros');
 const objets = (id: string, trapping: string) => (heros(id).items ?? []).filter((i) => i.trappingId === trapping);

@@ -24,12 +24,12 @@ export const composantSchema = structureDuDomaine(nommerChamps(z.strictObject({
  *  l'Incantation Imparfaite. LDB 49 l.5 ; CRB 072 l.9-11, l.81 */
 export const composantDuDomaineSchema = structureDuDomaine(nommerChamps(z.strictObject({
   requis: z.literal(true).optional(),
-  prix: z.number().int().positive().optional(),
+  price: z.number().int().positive().optional(),
   prixAuNi: z.literal(true).optional(),
   jetMax: z.number().int().min(1).max(100).optional(),
 }), {
   requis: { label: 'requis', hint: 'Sans composant, aucun Sort du Domaine ne se lance' },
-  prix: { label: 'prix (sous de cuivre)', hint: 'Absent : le prix de la règle d’incantation' },
+  price: { label: 'prix (sous de cuivre)', hint: 'Absent : le prix de la règle d’incantation' },
   prixAuNi: { label: 'le NI en sous de cuivre', hint: 'Le composant coûte le NI du Sort, en sous de cuivre' },
   jetMax: { label: 'jet le plus haut qu’il réduit', hint: 'Au-delà de ce jet sur la table, le composant ne réduit pas l’Incantation Imparfaite' },
 }), { raison: 'le composant propre à un Domaine : seul le def des Domaines le compose', ticket: 7377 });

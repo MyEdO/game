@@ -46,11 +46,11 @@ const sort = (nom: string, surincantation: object[], champs: object = {}): Entre
 } as Partial<SpellData>);
 
 const PAYANT = sort('payant', [
-  { prix: [perdre(5)], options: [option('aveugle', 1, { effects: ops('target', etat('aveugle')) }), option('assourdi', 2, { effects: ops('target', etat('assourdi')) })] },
+  { price: [perdre(5)], options: [option('aveugle', 1, { effects: ops('target', etat('aveugle')) }), option('assourdi', 2, { effects: ops('target', etat('assourdi')) })] },
   { condition: AVEUGLE_AU_LANCEUR, options: [option('ferme', 1, { effects: ops('target', etat('sonne')) })] },
 ], { effects: { kind: 'sequence', etapes: [ops('target', etat('extenue')), ops('caster', { op: 'heal', amount: 3 })] } });
 const A_ECHELLE = sort('a-echelle', [
-  { condition: AVEUGLE_AU_LANCEUR, echelle: true, prix: [perdre(5)] },
+  { condition: AVEUGLE_AU_LANCEUR, echelle: true, price: [perdre(5)] },
   { options: [option('remplace', 2, { remplace: true, effects: ops('target', etat('assourdi')) }), option('plus', 2, { effects: ops('target', etat('sonne')) })] },
 ], { duration: { kind: 'rounds', value: 3 }, effects: ops('target', etat('aveugle', { valuePerSL: { every: 1, amount: 1, de: 'option' } })) });
 const CHANGEANT = sort('changeant', [{ options: [
@@ -73,7 +73,7 @@ const SANS_OPTION = sort('sans-option', []);
 const EXCLUSIF = sort('exclusif', [{ exclusif: true, options: [option('seule', 1, { effects: ops('target', etat('sonne')) })] }, { options: [option('autre', 1, { effects: ops('target', etat('assourdi')) })] }]);
 const ROUNDS = { duration: { kind: 'rounds', value: 3 } };
 const FORCE = { op: 'charMod', characteristic: 'force', mod: 10 };
-const REPETE = sort('repete', [{ prix: [perdre(5)], options: [
+const REPETE = sort('repete', [{ price: [perdre(5)], options: [
   option('frapper', 1, { chaque: true, effects: ops('target', perdre(3)) }),
   option('assourdir', 2, { chaque: true, max: { bonusOf: 'agilite' }, effects: ops('target', etat('assourdi')) }),
   option('aveugler', 1, { effects: ops('target', etat('aveugle')) }),
@@ -101,7 +101,7 @@ function poserLesFixtures(): void {
   poserLesSorts(...SORTS);
   poserLeDataset('talents', (livre) => [...livre, {
     id: TALENT, type: 'talents', label: 'Pacte de fixture', max: 1, test: null, specs: [], source: { book: 'livre-de-base', page: 1 },
-    surincantation: { domaine: { id: 'feu' }, groupes: [{ prix: [perdre(1)], options: [option('brasier', 1, { remplace: true, effects: ops('caster', ZONE) })] }] },
+    surincantation: { domaine: { id: 'feu' }, groupes: [{ price: [perdre(1)], options: [option('brasier', 1, { remplace: true, effects: ops('caster', ZONE) })] }] },
   } as unknown as (typeof livre)[number]]);
 }
 
@@ -519,7 +519,7 @@ describe('Le moteur prend l’option qui gagne le plus par DR (aiOvercastPlan)',
   const CLES = (...ids: string[]) => cle(sort('ia', []), ...ids);
 
   it('prend l’option payable, écarte celle dont le prix le met à 0 Blessure', () => {
-    const groupes = [{ prix: [perdre(5)], options: [FRAPPE(2, 20)] }];
+    const groupes = [{ price: [perdre(5)], options: [FRAPPE(2, 20)] }];
     expect([plan(12, groupes), plan(5, groupes)]).toEqual([{ optionsDeSurincantation: CLES('frappe') }, {}]);
   });
 
@@ -528,19 +528,19 @@ describe('Le moteur prend l’option qui gagne le plus par DR (aiOvercastPlan)',
   });
 
   it('juge sa survie au pire des dés du prix', () => {
-    const groupes = [{ prix: [{ ...perdre(1), amount: { dice: { n: 1, sides: 10 } } }], options: [FRAPPE(2, 30)] }];
+    const groupes = [{ price: [{ ...perdre(1), amount: { dice: { n: 1, sides: 10 } } }], options: [FRAPPE(2, 30)] }];
     expect([plan(11, groupes), plan(10, groupes)]).toEqual([{ optionsDeSurincantation: CLES('frappe') }, {}]);
   });
 
   it('n’alloue l’échelle à prix que si elle gagne plus qu’elle ne coûte, sauf prix déjà dû par une option prise', () => {
-    const echelle = (parPalier: number, groupe: object = {}, prix = 11) => plan(60, [{ echelle: true, prix: [perdre(prix)], ...groupe }],
+    const echelle = (parPalier: number, groupe: object = {}, prix = 11) => plan(60, [{ echelle: true, price: [perdre(prix)], ...groupe }],
       { effects: ops('target', { ...perdre(1), perSL: { every: 1, amount: parPalier, de: 'option' } }) });
     expect([echelle(1), echelle(3), echelle(1, {}, 4)].map((p) => p.overcast?.option ?? 0)).toEqual([0, 5, 5]);
     expect(echelle(1, { options: [FRAPPE(1, 30)] })).toMatchObject({ optionsDeSurincantation: CLES('frappe'), overcast: { option: 4 } });
   });
 
   it('écarte l’option dont le prix passe le gain, la condition non tenue et l’option hors de portée', () => {
-    expect(plan(60, [{ prix: [perdre(30)], options: [FRAPPE(2, 8)] }])).toEqual({});
+    expect(plan(60, [{ price: [perdre(30)], options: [FRAPPE(2, 8)] }])).toEqual({});
     expect(plan(60, [{ condition: AVEUGLE_AU_LANCEUR, options: [FRAPPE(2, 8)] }])).toEqual({});
     expect(plan(60, [{ options: [FRAPPE(6, 20)] }])).toEqual({});
   });

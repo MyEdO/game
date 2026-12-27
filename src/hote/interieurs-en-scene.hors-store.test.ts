@@ -26,7 +26,7 @@ import { departEnScene, enScene, jourDeRoute } from './enScene';
 
 const [BOURG, FORT] = ['bourg-aux-portes', 'fort-aux-portes'].map((id) => lieuDeTest(id));
 const [ATELIER, PANNEAU] = ['atelier-aux-portes', 'panneau-aux-portes'].map((id) => etablissementDeTest(id));
-const graver = { id: 'graver', label: 'Faire graver', prix: { montant: { brass: 24 }, payeur: 'groupe' }, flow: { kind: 'effet', effet: { type: 'setFlag', flag: 'grave' } }, when: { kind: 'flag', expr: '!grave' }, refus: { texte: 'C’est déjà gravé.' } };
+const graver = { id: 'graver', label: 'Faire graver', price: { montant: { brass: 24 }, payeur: 'groupe' }, flow: { kind: 'effet', effet: { type: 'setFlag', flag: 'grave' } }, when: { kind: 'flag', expr: '!grave' }, refus: { texte: 'C’est déjà gravé.' } };
 const carte = {
   id: 'carte', label: 'Carte', routes: [{ id: 'piste', a: { id: BOURG }, b: { id: FORT }, km: 60, modes: ['pied'] }],
   places: [

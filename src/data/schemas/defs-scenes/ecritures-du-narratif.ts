@@ -92,7 +92,7 @@ export const identiteCouverte = (identite: Identite): Identite => ({
 
 /** Les lignes neuves de l'identité `identite` : une par race de `races` et sexe qu'aucune de ses lignes ne porte, sans valeur. */
 export const lignesNeuves = (identite: Identite, races: readonly string[]): Identite['lignes'] =>
-  races.flatMap((espece) => sexeSchema.options.flatMap((sexe) => (identite.lignes.some((l) => l.espece === espece && l.sexe === sexe) ? [] : [{ espece, sexe, valeurs: [] }])));
+  races.flatMap((espece) => sexeSchema.options.flatMap((sexe) => (identite.lignes.some((l) => l.race === espece && l.sex === sexe) ? [] : [{ race: espece, sex: sexe, valeurs: [] }])));
 
 /** L'identité `identite` où le repère `de` prend l'identifiant `vers`, dans chaque ligne aussi. */
 export const repereRenomme = (identite: Identite, de: string, vers: string): Identite => ({

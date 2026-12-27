@@ -283,7 +283,7 @@ export function actesDeSoin(cat: Catalogue): HealMode[] {
 
 /** Le nom de l'acte `mode` : celui d'un acte du corps, ou celui que l'État déclare (`retireParSoins.libelle`). */
 export function libelleDeLActe(mode: HealMode, cat: Catalogue): string {
-  return estActeDuCorps(mode) ? t(`valeur.${mode}`) : garanti(retraitParSoins(mode, cat), mode, 'acte de soin d’un État').libelle;
+  return estActeDuCorps(mode) ? t(`valeur.${mode}`) : garanti(retraitParSoins(mode, cat), mode, 'acte de soin d’un État').label;
 }
 
 export function actesDeSoinOfferts(cat: Catalogue): readonly HealMode[] {

@@ -6787,7 +6787,7 @@
                 },
                 "ignoreTB": true,
                 "ignoreAP": true,
-                "degats": true
+                "damage": true
               }
             ]
           }
@@ -9446,7 +9446,7 @@
         }
       ]
     },
-    "especes": [
+    "species": [
       "renards"
     ]
   },
@@ -9499,7 +9499,7 @@
         }
       ]
     },
-    "especes": [
+    "species": [
       "hiboux"
     ]
   },
@@ -9552,7 +9552,7 @@
         }
       ]
     },
-    "especes": [
+    "species": [
       "hermines"
     ]
   },
@@ -9605,7 +9605,7 @@
         }
       ]
     },
-    "especes": [
+    "species": [
       "blaireaux"
     ]
   },
@@ -9658,7 +9658,7 @@
         }
       ]
     },
-    "especes": [
+    "species": [
       "chats"
     ]
   },
@@ -9711,7 +9711,7 @@
         }
       ]
     },
-    "especes": [
+    "species": [
       "corbeaux"
     ]
   },
@@ -9947,7 +9947,7 @@
                   },
                   "ignoreTB": true,
                   "ignoreAP": true,
-                  "degats": true
+                  "damage": true
                 }
               ]
             }
@@ -9985,7 +9985,7 @@
                   },
                   "ignoreTB": true,
                   "ignoreAP": true,
-                  "degats": true
+                  "damage": true
                 }
               ]
             }

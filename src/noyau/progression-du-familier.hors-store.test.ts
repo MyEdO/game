@@ -291,8 +291,8 @@ function engager({ b, g }: Joueur): void {
 }
 
 describe('le Trait qu’ouvre un Niveau de carrière (ADE3 71 l.5, l.15 ; ADE3 72)', () => {
-  const SIEN = (j: Joueur) => collectionDuCatalogue('traits', j.cat).find((t) => t.especes?.some((e) => e === j.bete().species))!;
-  const AUTRUI = (j: Joueur) => collectionDuCatalogue('traits', j.cat).find((t) => t.especes && !t.especes.some((e) => e === j.bete().species))!;
+  const SIEN = (j: Joueur) => collectionDuCatalogue('traits', j.cat).find((t) => t.species?.some((e) => e === j.bete().species))!;
+  const AUTRUI = (j: Joueur) => collectionDuCatalogue('traits', j.cat).find((t) => t.species && !t.species.some((e) => e === j.bete().species))!;
 
   it('l’offre suit les Niveaux atteints, sans le Trait d’une autre espèce, et dit ceux qui n’ont aucun effet en jeu', () => {
     const lues = (careerLevel: number) => { const j = banc({ careerLevel }); return { sien: SIEN(j).id, offres: j.vue().traits.map((o) => [o.trait, o.level, o.cost, o.sansEffetEnJeu, o.refus]) }; };

@@ -8,7 +8,7 @@ import type { AdaptationDeCarriere } from '../grammaire/documentDeRace';
 import { entreeDe, ouvertParSaRegle, type Catalogue, type EntreeDuDataset } from './catalogue';
 import type { PorteurDEchange } from './echanges';
 
-type Niveau = Pick<EntreeDuDataset<'careerLevels'>, 'id' | 'label' | 'labelF' | 'skills' | 'talents' | 'trappings' | 'status'>;
+type Niveau = Pick<EntreeDuDataset<'careerLevels'>, 'id' | 'label' | 'labelF' | 'skills' | 'talents' | 'trappings' | 'statut'>;
 type Ligne = AdaptationDeCarriere['lignes'][number];
 
 /** `refs`, chaque emplacement que vise un échange tenu par son remplaçant, ou retiré s'il n'en a pas. */
@@ -24,14 +24,14 @@ const adapter = <N extends Niveau>(n: N, l: Ligne): N => ({
   skills: remplacer(n.skills, l.skills),
   talents: remplacer(n.talents, l.talents),
   trappings: remplacer(n.trappings, l.trappings),
-  status: { ...n.status, standing: n.status.standing + (l.standing ?? 0) },
+  statut: { ...n.statut, standing: n.statut.standing + (l.standing ?? 0) },
 });
 
 /** Le Niveau `n` tel que l'adapte l'espèce du porteur `p`. */
 export function niveauAdapte<N extends Niveau>(n: N, p: PorteurDEchange, cat: Catalogue): N {
   const blocs = entreeDe('races', entreeDe('species', p.species, cat)?.refChar, cat)?.adaptations ?? [];
   return blocs
-    .filter((b) => ouvertParSaRegle(b, cat) && b.especes.some((id) => id === p.species))
+    .filter((b) => ouvertParSaRegle(b, cat) && b.species.some((id) => id === p.species))
     .flatMap((b) => b.lignes.filter((l) => l.niveaux.some((id) => id === n.id)))
     .reduce(adapter, n);
 }

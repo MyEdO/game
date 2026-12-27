@@ -60,7 +60,7 @@ const DIALOGUE = {
   reprises: [{ when: { kind: 'flag', expr: 'deja-vue' }, noeud: { id: 'encore' } }],
   nodes: [
     { id: 'bonjour', desc: 'Que voulez-vous ?', choices: [
-      { id: 'payer', label: 'Payer.', prix: { montant: { brass: 24 }, payeur: 'groupe' }, next: { id: 'encore' } },
+      { id: 'payer', label: 'Payer.', price: { montant: { brass: 24 }, payeur: 'groupe' }, next: { id: 'encore' } },
       { id: 'mentir', label: 'Mentir.', flow: { kind: 'test', test: { skill: { id: 'charme' }, difficulty: 'intermediaire', label: 'Mentir' }, reussite: effet(drapeau('cru')), echec: effet(drapeau('demasque')) } },
       { id: 'engager', label: 'Venez avec moi.', flow: effet({ type: 'engagerAGages', personne: { entite: { id: 'ada' } } } as Effect), next: { id: 'encore' } },
       { id: 'partir', label: 'Au revoir.' },

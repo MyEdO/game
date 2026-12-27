@@ -47,7 +47,7 @@ type OpsDuCycle = Extract<FeuilleDOp, { type: 'ops' }>['ops'];
 const unDix = { n: 1, sides: 10 } as const;
 const unDixJours = { dice: unDix, unit: 'days' } as const;
 const fixe = (plus: number, unit: MaladieDuBanc['incubation']['unit']): MaladieDuBanc['incubation'] => ({ dice: { n: 0, sides: 1, plus }, unit });
-const manifestation = (id: string, difficulty?: MaladieDuBanc['symptoms'][number]['difficulty']) => ({ symptomId: symptomeId(id), difficulty });
+const manifestation = (id: string, difficulty?: MaladieDuBanc['symptoms'][number]['difficulty']) => ({ symptom: symptomeId(id), difficulty });
 const maladie = (
   id: string, symptoms: MaladieDuBanc['symptoms'], surcharges: Partial<MaladieDuBanc> = {},
 ): MaladieDuBanc => ({
@@ -161,7 +161,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     expect(dz.minutesLeft).toBe(3 * MINUTES_PER_DAY);
     expect(dz.durationMinutes).toBe(5 * MINUTES_PER_DAY);
     expect(dz.persistDifficulty).toBe('facile');
-    expect(dz.symptoms.map((s) => s.symptomId).sort()).toEqual(['blesse', 'malaise', 'persistant']);
+    expect(dz.symptoms.map((s) => s.symptom).sort()).toEqual(['blesse', 'malaise', 'persistant']);
   });
 
   it('contractDisease(nom inconnu) → null', () => {
@@ -362,7 +362,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     const c = sick({ diseases: [contracter('infection-mineure', seq([]), { incubation: 'instant', duration: enJours(1) })!] });
     const specs: { kind: string; meta?: Record<string, unknown> }[] = [];
     avancer(c, MINUTES_PER_DAY, seq([]), (spec) => specs.push(spec));
-    const bySymptom = Object.fromEntries(specs.map((s) => [s.kind, s.meta?.symptomId]));
+    const bySymptom = Object.fromEntries(specs.map((s) => [s.kind, s.meta?.symptom]));
     expect(bySymptom['maladie-test-quotidien'], 'le cycle quotidien nomme SON symptôme').toBe('blesse');
     expect(bySymptom['maladie-persistance'], 'la fin de Durée nomme le symptôme Persistant').toBe('persistant');
   });
@@ -437,19 +437,19 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
 
   describe('Toxine (LDB 20 l.211-215) — Test de Résistance quotidien indexé sur la sévérité, mort à l’échec', () => {
     it('difficulté par défaut Très Facile (+60), onFail = kill', () => {
-      const tick = symptomOnTick({ symptomId: 'toxine' }, catalogue)!;
+      const tick = symptomOnTick({ symptom: 'toxine' }, catalogue)!;
       expect(tick.difficulty).toBe('tresFacile');
       expect(tick.onFail).toEqual([{ op: 'kill' }]);
     });
 
     it('« Toxine (Modéré) » → Facile (+40)', () => {
-      const tick = symptomOnTick({ symptomId: 'toxine', severity: 'moderee' }, catalogue)!;
+      const tick = symptomOnTick({ symptom: 'toxine', severity: 'moderee' }, catalogue)!;
       expect(tick.difficulty).toBe('facile');
       expect(tick.onFail).toEqual([{ op: 'kill' }]);
     });
 
     it('« Toxine (Grave) » → Accessible (+20)', () => {
-      const tick = symptomOnTick({ symptomId: 'toxine', severity: 'grave' }, catalogue)!;
+      const tick = symptomOnTick({ symptom: 'toxine', severity: 'grave' }, catalogue)!;
       expect(tick.difficulty).toBe('accessible');
     });
 
@@ -458,7 +458,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
       const c = sick({ diseases: [contracter('infection-du-sang', seq([]), { incubation: 'instant', duration: enJours(5) })!], ...over });
       const { specs, defer } = porteEntretien();
       avancer(c, MINUTES_PER_DAY, seq([]), defer);
-      const tick = specs.find((s) => s.kind === 'maladie-test-quotidien' && s.meta?.symptomId === 'toxine')!;
+      const tick = specs.find((s) => s.kind === 'maladie-test-quotidien' && s.meta?.symptom === 'toxine')!;
       expect(tick, 'la Toxine doit poser SON Test à la porte').toBeTruthy();
       return { c, tick };
     };
@@ -550,7 +550,7 @@ const fullSick = (over: Partial<Combatant> = {}): Combatant => combattantDeTest(
 });
 
 const activeDisease = (symptomId: string, extra: Partial<import('./disease').Disease> = {}) => ({
-  id: `dz-${symptomId}`, phase: 'active' as const, symptoms: [{ symptomId }],
+  id: `dz-${symptomId}`, phase: 'active' as const, symptoms: [{ symptom: symptomId }],
   minutesLeft: 40 * MINUTES_PER_DAY, durationMinutes: 40 * MINUTES_PER_DAY, ...extra,
 });
 
@@ -723,7 +723,7 @@ describe('fin d’un symptôme à Test de fin (LDB 20 l.163 ; CRB 039 l.197)', (
     const { specs, defer } = porteEntretien();
     vivreUnJour(c, auxDes(desDuTest, catalogue), defer, false, undefined, catalogue);
     expect([specs.map((r) => [r.kind, r.meta, r.test, r.difficulty]), c.finsDeSymptome]).toEqual([
-      [['maladie-fin-de-symptome', { source: { kind: 'maladie', id: 'pustules-du-banc' }, symptomId: 'cicatrisant' }, { skill: resistance }, 'accessible']],
+      [['maladie-fin-de-symptome', { source: { kind: 'maladie', id: 'pustules-du-banc' }, symptom: 'cicatrisant' }, { skill: resistance }, 'accessible']],
       undefined,
     ]);
   });

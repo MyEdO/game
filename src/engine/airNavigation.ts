@@ -64,26 +64,26 @@ export const tempeteEnVue = (force: string, dir: RiverWindDirId, cat: Catalogue)
 export const kmDeLaTranche = (m: number, heures: number, pourcentage = 0): number => Math.max(0, m * heures * (1 + pourcentage / 100));
 
 /** L'Enc brûlé depuis le plein après `minutes` de marche, toute unité entamée comptée. EER 014 l.43 */
-const brule = (cargaison: NonNullable<NonNullable<Carburant>['cargaison']>, heures: number, minutes: number): number =>
+const brule = (cargaison: NonNullable<NonNullable<Carburant>['cargo']>, heures: number, minutes: number): number =>
   Math.ceil((cargaison.enc * minutes) / (heures * 60));
 
 /** L'Enc que brûlent `minutes` de marche après `deja` minutes : le total de la marche ne dépend pas de son découpage ; 0
  *  sans cargaison à brûler. EER 014 l.43. PUR. */
 export const carburantBrule = (carburant: Carburant, deja: number, minutes: number): number =>
-  (carburant?.cargaison ? brule(carburant.cargaison, carburant.heures, deja + minutes) - brule(carburant.cargaison, carburant.heures, deja) : 0);
+  (carburant?.cargo ? brule(carburant.cargo, carburant.heures, deja + minutes) - brule(carburant.cargo, carburant.heures, deja) : 0);
 
 /** Les minutes de marche qui restent après `deja`, `soute` Enc de carburant en cale, ou le réservoir ; sans borne pour une
  *  propulsion sans carburant. EER 014 l.43 ; DPG 29 l.52, l.66. PUR. */
 export function autonomie(carburant: Carburant, deja: number, soute: number): number {
   if (!carburant) return Infinity;
-  const { heures, cargaison } = carburant;
+  const { heures, cargo: cargaison } = carburant;
   const total = cargaison ? Math.floor(((brule(cargaison, heures, deja) + soute) * heures * 60) / cargaison.enc) : heures * 60;
   return Math.max(0, total - deja);
 }
 
 /** `autonomie` sur la cale `cale` : ce qui y reste de la cargaison brûlée. EER 014 l.43. PUR. */
 export const autonomieDeLaCale = (carburant: Carburant, deja: number, cale: readonly CargoLot[] | undefined): number =>
-  autonomie(carburant, deja, carburant?.cargaison ? cargoTotalEnc(cale ?? [], carburant.cargaison.cargaison.id) : 0);
+  autonomie(carburant, deja, carburant?.cargo ? cargoTotalEnc(cale ?? [], carburant.cargo.cargo.id) : 0);
 
 /** Un feu qui brûle en vol : son carburant, les minutes qu'il a déjà comptées, et combien lui en compte une minute de vol. */
 export interface Consommation { carburant: Carburant; deja: number; facteur: number }
@@ -92,8 +92,8 @@ export interface Consommation { carburant: Carburant; deja: number; facteur: num
  *  par tranche ; `undefined` sans cargaison brûlée, ou assez bas. EER 014 l.45. PUR. */
 export function consommationDAltitude(carburant: Carburant, altitude: number, deja: number, cat: Catalogue): Consommation | undefined {
   const { audelaDe, tranche, encParHeure } = navigationAerienne(cat).hauteAltitude;
-  if (!carburant?.cargaison || altitude <= audelaDe) return undefined;
-  return { carburant: { heures: 1, cargaison: { cargaison: carburant.cargaison.cargaison, enc: encParHeure } }, deja, facteur: Math.ceil((altitude - audelaDe) / tranche) };
+  if (!carburant?.cargo || altitude <= audelaDe) return undefined;
+  return { carburant: { heures: 1, cargo: { cargo: carburant.cargo.cargo, enc: encParHeure } }, deja, facteur: Math.ceil((altitude - audelaDe) / tranche) };
 }
 
 /** L'Enc que `minutes` de vol brûlent aux feux `feux`. EER 014 l.43-45. PUR. */
@@ -103,7 +103,7 @@ export const encBrule = (feux: readonly Consommation[], minutes: number): number
 /** Les minutes de vol que tiennent ensemble les feux `feux`, qui brûlent la même marchandise de la cale `cale`. EER 014 l.43-45. PUR. */
 export function minutesDeVol(feux: readonly Consommation[], cale: readonly CargoLot[] | undefined): number {
   let max = Math.min(...feux.map(({ carburant, deja, facteur }) => Math.floor(autonomieDeLaCale(carburant, deja, cale) / facteur)));
-  const cargaison = feux.find((f) => f.carburant?.cargaison)?.carburant?.cargaison?.cargaison.id;
+  const cargaison = feux.find((f) => f.carburant?.cargo)?.carburant?.cargo?.cargo.id;
   if (!cargaison) return max;
   const soute = cargoTotalEnc(cale ?? [], cargaison);
   let min = 0;

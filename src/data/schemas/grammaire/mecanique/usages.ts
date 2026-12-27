@@ -58,9 +58,9 @@ export const perteLocaliseeSchema = structureDuDomaine(nommerChamps(z.strictObje
   aLaLocalisation: luSansStore(flowDuSymptomeSchema).optional(),
   aLaPerte: luSansStore(flowDuSymptomeSchema),
   symptomesDeLaLocalisation: z.array(structureDuDomaine(nommerChamps(z.strictObject({
-    symptomId: idDe('symptome'),
+    symptom: idDe('symptome'),
     jusquALaPerte: z.literal(true).optional(),
-  }), { symptomId: { label: 'symptôme' }, jusquALaPerte: { label: 'Jusqu’à la perte' } }), { raison: 'les symptômes que pose la Localisation d’une perte localisée : seul le def des symptômes la compose', ticket: 7310 })).optional(),
+  }), { symptom: { label: 'symptôme' }, jusquALaPerte: { label: 'Jusqu’à la perte' } }), { raison: 'les symptômes que pose la Localisation d’une perte localisée : seul le def des symptômes la compose', ticket: 7310 })).optional(),
 }), {
   test: { label: 'Test quotidien' },
   aLaLocalisation: { label: 'À la Localisation', hint: 'Joué une fois, quand la Localisation tombe' },

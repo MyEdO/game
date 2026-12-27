@@ -700,15 +700,15 @@ export function souffleDuSort(caster: Combatant, spell: SortJoue, souffle: Souff
   const { type, ligne } = typeDuSouffleDuSort(caster, spell, souffle, cat);
   const composee = souffleDuType(garanti(entreeDe('maneuvers', 'souffle', cat), 'souffle', 'manœuvre du Trait Souffle'), type, undefined, cat);
   const mesure = (f: FormuleSansTirage): number => valeurSansTirage(f, caster, cat);
-  const sansDegats = ligne !== undefined && ligne.degats === undefined;
+  const sansDegats = ligne !== undefined && ligne.damage === undefined;
   const { defense, ...sansDefense } = composee;
   return {
     type,
-    indice: mesure(souffle.indice) + (ligne?.degats ?? 0) + slBonus(drs, spell.damagePerSL),
+    indice: mesure(souffle.indice) + (ligne?.damage ?? 0) + slBonus(drs, spell.damagePerSL),
     def: {
       ...sansDefense,
       ...(souffle.sansOpposition || sansDegats || !defense ? {} : { defense }),
-      ...(souffle.portee !== undefined ? { range: { plus: mesure(souffle.portee) } } : {}),
+      ...(souffle.range !== undefined ? { range: { plus: mesure(souffle.range) } } : {}),
       ...(souffle.rayon !== undefined ? { blast: { plus: mesure(souffle.rayon) } } : {}),
       ...(souffle.fumee !== undefined ? { roundsDeFumee: mesure(souffle.fumee) } : {}),
       ...(sansDegats ? { effects: [] } : {}),

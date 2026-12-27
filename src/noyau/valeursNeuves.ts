@@ -216,7 +216,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'recommencerLOuvrage': return { op: 'recommencerLOuvrage' };
     case 'avancerLOuvrage': return { op: 'avancerLOuvrage', dr: 1 };
     case 'commanderUnOuvrage': return {
-      op: 'commanderUnOuvrage', facteurDeDelai: 1, qualites: [{ id: '' }],
+      op: 'commanderUnOuvrage', facteurDeDelai: 1, qualities: [{ id: '' }],
       artisans: { savant: { profil: { id: '' }, carriere: { id: '' }, niveau: 1 }, artisan: { profil: { id: '' }, carriere: { id: '' }, niveau: 1 } },
     };
     case 'tirageCommun': return { op: 'tirageCommun', table: { id: collectionDuCatalogue('effectTables', cat)[0]?.id ?? '' } };
@@ -238,7 +238,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'leverDesCompagnies': return { op: 'leverDesCompagnies', faction: { id: collectionDuCatalogue('factions', cat)[0]?.id ?? '' }, count: 1 };
     case 'rangeeDeTable': return { op: 'rangeeDeTable', table: { id: '' }, valeur: 1 };
     case 'emprisonner': return { op: 'emprisonner', geole: 'poste' };
-    case 'poserDesQualites': return { op: 'poserDesQualites', qualites: [{ id: '' }] };
+    case 'poserDesQualites': return { op: 'poserDesQualites', qualities: [{ id: '' }] };
     case 'revelerLeDefaut': return { op: 'revelerLeDefaut', issue: 'dissipee' };
     case 'scheduleRespawn': return { op: 'scheduleRespawn', creature: { id: '' }, delayDays: 1 };
     case 'taillerLObjet': return { op: 'taillerLObjet', pour: 'moyenne' };
@@ -458,7 +458,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'armourPierce': return { op: 'armourPierce', amount: 1 };
     case 'parerLesTirs': return { op: 'parerLesTirs' };
     case 'multiplieLesBlessures': return { op: 'multiplieLesBlessures', facteur: 2 };
-    case 'confereDesQualites': return { op: 'confereDesQualites', qualites: [{ id: '' }] };
+    case 'confereDesQualites': return { op: 'confereDesQualites', qualities: [{ id: '' }] };
     case 'critOnRoll': return { op: 'critOnRoll', mod: 10, equals: 0 };
     case 'spendAdvantage': return { op: 'spendAdvantage', amount: 1 };
     case 'rollThreshold': return { op: 'rollThreshold', sides: 10, thresholds: [] };

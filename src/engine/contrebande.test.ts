@@ -3,7 +3,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { natureAuLieu, natureIllicite, type Trafic } from './contrebande';
 
 const cat = catalogueDuProcessus();
-const trafic = [{ statut: { id: 'interdite-courante' }, cargaisons: [{ cargaison: { id: 'vin-eau-de-vie' }, nature: { id: 'interdite' } }] }] as Trafic[];
+const trafic = [{ statut: { id: 'interdite-courante' }, cargaisons: [{ cargo: { id: 'vin-eau-de-vie' }, nature: { id: 'interdite' } }] }] as Trafic[];
 
 describe('la nature illicite d’un lot (Salzenmund 69 l.35-46)', () => {
   it('un lot légal ailleurs devient illicite au lieu qui interdit son bien, et reste licite sinon', () => {

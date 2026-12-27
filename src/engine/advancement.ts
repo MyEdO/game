@@ -462,7 +462,7 @@ export const passageOuvert = (hero: Pick<Combatant, 'career' | 'careerLevel' | '
 
 /** Inscrit à `Combatant.niveauxPris` l'entrée `niveau` que prend `hero`, la dernière prise en fin de liste ; un rang que son
  *  niveau d'origine tient seul n'y entre pas, et ce niveau s'inscrit d'abord quand il était tenu (`dejaAtteint`). #7492 */
-function inscrireLeNiveauPris(hero: Combatant, { id, level, alternatifA, career }: NiveauDeCarriere, dejaAtteint: boolean, cat: Catalogue): void {
+function inscrireLeNiveauPris(hero: Combatant, { id, level, alternatifA, carriere: career }: NiveauDeCarriere, dejaAtteint: boolean, cat: Catalogue): void {
   const pris = hero.niveauxPris?.[career.id] ?? [];
   const rangTenu = pris.some((x) => niveauVise(career.id, level, x, cat));
   if (!alternatifA && !rangTenu) return;

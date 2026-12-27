@@ -413,7 +413,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
  *  rang, son nom, son Statut, et si c'est un `alternatif`. #7492 */
 export function niveauxDeLaCarriere(hero: Combatant, career: string, cat: Catalogue) {
   const sex = sexeDuPorteur(hero, cat);
-  return entreesDeNiveau(career, cat).filter((l) => !l.alternatifA || !niveauFerme(hero, l, cat)).map((n) => niveauDuPorteur(n, hero, cat)).map((l) => ({ id: l.id, level: l.level, alternatif: l.alternatifA !== undefined, label: displayLabelForSex(sex, l.label, l.labelF), statut: libelleDuStatut(l.status) }));
+  return entreesDeNiveau(career, cat).filter((l) => !l.alternatifA || !niveauFerme(hero, l, cat)).map((n) => niveauDuPorteur(n, hero, cat)).map((l) => ({ id: l.id, level: l.level, alternatif: l.alternatifA !== undefined, label: displayLabelForSex(sex, l.label, l.labelF), statut: libelleDuStatut(l.statut) }));
 }
 
 /** Le changement du héros vers le niveau `level` de la carrière `career`, à l'entrée `alternatif` s'il est donné : son coût (`validateCareerChange`), son geste

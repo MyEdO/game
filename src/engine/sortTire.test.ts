@@ -67,7 +67,7 @@ describe('l’objet que donne une rangée est celui que la suite de ses ops qual
     'trappings.json': [{ id: 'baton-de-test', type: 'trappings', accord: 'masculin', availability: null, price: null, label: 'Bâton', categorie: 'trapping', subType: null, qualities: [], source: SOURCE } as never],
     'qualities.json': [{ id: 'marque', type: 'qualities', label: 'Marque', polarite: 'defaut', subType: 'objet', source: SOURCE } as never],
     'tables.json': [{ id: 'marques', type: 'tables', kind: 'tiree', label: 'Marques', die: { n: 1, sides: 100 }, source: SOURCE, entries: [
-      { min: 1, max: 40, ops: [] }, { min: 41, max: 140, ops: [{ op: 'poserDesQualites', qualites: [{ id: 'marque' }] }] },
+      { min: 1, max: 40, ops: [] }, { min: 41, max: 140, ops: [{ op: 'poserDesQualites', qualities: [{ id: 'marque' }] }] },
     ] } as never],
   });
   it('la Malédiction tirée à +40 frappe l’objet neuf, pas celui que le héros portait', () => {

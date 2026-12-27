@@ -85,17 +85,17 @@ const apportDeRangeeSchema = structureDuDomaine(nommerChamps(z.strictObject({
 export const sortieDuGenerateurSchema = z.discriminatedUnion('genre', [
   structureDuDomaine(nommerChamps(z.strictObject({
     genre: z.literal('pnj'),
-    espece: ref(ETAPES_DU_GENERATEUR),
+    race: ref(ETAPES_DU_GENERATEUR),
     carriere: ref(ETAPES_DU_GENERATEUR),
     niveau: lectureDEtape(z.number().int().min(1).max(4)),
-    sexe: lectureDEtape(sexeSchema),
+    sex: lectureDEtape(sexeSchema),
     vues: refs(ETAPES_DU_GENERATEUR).optional(),
   }), {
     genre: { label: 'Sorte' },
-    espece: { label: 'Étape de l’espèce', texte: { regime: 'technique' } },
+    race: { label: 'Étape de l’espèce', texte: { regime: 'technique' } },
     carriere: { label: 'Étape de la carrière', texte: { regime: 'technique' } },
     niveau: { label: 'Niveau' },
-    sexe: { label: 'Sexe' },
+    sex: { label: 'Sexe' },
     vues: { label: 'Étapes vues', hint: 'Les étapes dont la fiche du PNJ montre la rangée à tous ; le meneur lit aussi les autres', texte: { regime: 'technique' } },
   }, { label: 'PNJ' }), DU_GENERATEUR),
   structureDuDomaine(nommerChamps(z.strictObject({ genre: z.literal('affaire') }), { genre: { label: 'Sorte' } }, { label: 'Affaire' }), DU_GENERATEUR),

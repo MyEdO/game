@@ -11,7 +11,7 @@ const deux = { id: 'deux', label: 'Deux' };
 const FERMETURES = {
   when: { kind: 'compare', subject: { who: 'target', condition: 'extenue' }, op: '>=', value: 1 },
   cout: { en: 'avantage', points: 1 },
-  prix: { montant: { brass: 1 }, payeur: 'heros' },
+  price: { montant: { brass: 1 }, payeur: 'heros' },
 };
 
 describe('les options d’un `choix`', () => {

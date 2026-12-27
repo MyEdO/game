@@ -768,7 +768,7 @@ export function sousTitreDOffice(ent: SceneEntity): string {
     actuelle ? `${niveau?.label ?? carriere(actuelle[0])} (${carriere(actuelle[0])} ${actuelle[1]})` : f?.carriere?.libelle,
     ...etapes.slice(0, -1).map(([id]) => `ex-${carriere(id)}`),
   ].filter((x) => x).join(', ');
-  return niveau ? `${tete} — ${libelleDuStatut(niveau.status)}` : tete;
+  return niveau ? `${tete} — ${libelleDuStatut(niveau.statut)}` : tete;
 }
 
 /** Le Bonus d'Endurance de la fiche de `ent` (`bonusDe`), `undefined` s'il est refusé. MyEdO/game#5817 */

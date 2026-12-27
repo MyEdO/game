@@ -2794,7 +2794,7 @@
     },
     "capabilities": {
       "visiere": {
-        "qualites": [
+        "qualities": [
           "partielle"
         ],
         "penalitesDePort": [
@@ -4605,7 +4605,7 @@
                   },
                   "ignoreTB": true,
                   "ignoreAP": true,
-                  "degats": true
+                  "damage": true
                 }
               ]
             }
@@ -5098,7 +5098,7 @@
     },
     "capabilities": {
       "salvo": {
-        "degats": -4
+        "damage": -4
       }
     }
   },
@@ -5112,7 +5112,7 @@
       "onlyGroups": [
         "peau-verte"
       ],
-      "qualites": [
+      "qualities": [
         {
           "id": "percutante"
         }
@@ -5150,7 +5150,7 @@
     "passive": [
       {
         "op": "confereDesQualites",
-        "qualites": [
+        "qualities": [
           {
             "id": "percutante"
           }
@@ -5245,7 +5245,7 @@
           "projection": {
             "jet": "capacite-de-tir",
             "porteeDuBonus": "force-mentale",
-            "qualites": [
+            "qualities": [
               {
                 "id": "a-explosion",
                 "value": 4
@@ -5282,7 +5282,7 @@
           "projection": {
             "jet": "capacite-de-tir",
             "porteeDuBonus": "force-mentale",
-            "qualites": [
+            "qualities": [
               {
                 "id": "a-explosion",
                 "value": 4
@@ -8317,7 +8317,7 @@
       "onlyGroups": [
         "morts-vivants-de-chair"
       ],
-      "qualites": [
+      "qualities": [
         {
           "id": "devastatrice"
         }
@@ -8353,7 +8353,7 @@
       "onlyGroups": [
         "morts-vivants-etheres"
       ],
-      "qualites": [
+      "qualities": [
         {
           "id": "magique"
         }
@@ -8389,7 +8389,7 @@
       "onlyGroups": [
         "morts-vivants-etheres"
       ],
-      "qualites": [
+      "qualities": [
         {
           "id": "devastatrice"
         }
@@ -9306,10 +9306,10 @@
         "groupe": {
           "id": "lancer"
         },
-        "portee": {
+        "range": {
           "bf": 3
         },
-        "qualites": [
+        "qualities": [
           {
             "id": "precise"
           }
@@ -11930,7 +11930,7 @@
       "objetMagique": true,
       "repetable": true,
       "baisseDIndice": {
-        "qualite": {
+        "quality": {
           "id": "recharge"
         },
         "de": 2,

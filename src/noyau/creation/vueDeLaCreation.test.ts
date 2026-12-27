@@ -580,7 +580,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
         genre: 'carriere', id: 'soldat', nom: careerLabelFor({ career: 'soldat', appearance: { sex: d.apparence.sex } }, cat), renvoi: { categorie: 'careers', id: 'soldat' },
         carriere: {
           classe: dataLabel(entreeDe('classes', carriere.class.id, cat)!.label), niveau: displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF),
-          statut: niveau.status, dotations: niveau.trappings.map((r) => ({ libelle: trappingRefLabel(r, cat), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null })), augmentations: careerCharKeys(d, cat),
+          statut: niveau.statut, dotations: niveau.trappings.map((r) => ({ libelle: trappingRefLabel(r, cat), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null })), augmentations: careerCharKeys(d, cat),
           competences: niveau.skills.map((a) => enVue('skills', a)), talents: niveau.talents.map((a) => enVue('talents', a)),
         },
       },
@@ -619,7 +619,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     const { montant, faces } = draftWealth(d, undefined, cat)!;
     expect(faces.length).toBeGreaterThan(0);
     const { jet } = du(rubriquesDeLaPage(d, 'trappings', undefined, cat), 'bourse', 'jet');
-    expect(jet).toMatchObject({ tirage: 'bourse', montant, faces, statut: draftLevel(d, 1, cat)!.status, de: { n: faces.length, sides: 10 } });
+    expect(jet).toMatchObject({ tirage: 'bourse', montant, faces, statut: draftLevel(d, 1, cat)!.statut, de: { n: faces.length, sides: 10 } });
   });
 
   it('le tirage s’offre tant qu’il manque un dé, au seul niveau 1 ; la bourse ne se dit tombée que tous ses dés et ceux des dotations tombés (LDB 05 l.552, l.574-580)', () => {

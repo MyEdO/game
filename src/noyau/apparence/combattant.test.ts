@@ -219,7 +219,7 @@ describe('porteeDuCombattant', () => {
   });
 
   it('dessine les variantes du catalogue privé des armes tenues et rangées', () => {
-    const variante = { id: 'combattant-arme-damas', type: 'apparences', label: 'Arme damassée', forme: { id: FORME } } as const;
+    const variante = { id: 'combattant-arme-damas', type: 'apparences', label: 'Arme damassée', shape: { id: FORME } } as const;
     const prive = catalogueDeTest({ ...livreDe(cat), 'apparences.json': [...cat['apparences.json'], variante] });
     const aspect = { shape: { id: FORME }, apparence: variante.id };
     const tenue = buildWeapon({ label: 'Arme tenue', uid: ARME, trappingId: ARME, type: 'melee', hand: 'main', damage: { aucun: true }, ...aspect });

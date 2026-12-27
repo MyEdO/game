@@ -41,7 +41,7 @@ const CAT = catalogueAvec({
 const scene = (groupe: string): Scene => ({ ...emptyScene('scene-des-portes', 3, 3), label: 'Scène des portes', groups: [groupe] });
 
 /** Un PNJ à statbloc qui porte le groupe `groupe`. */
-const pnj = (groupe: string): SceneEntity => ({ kind: 'personnage', id: 'pnj-des-portes', pos: { x: 1, y: 1 }, statblock: { ...emptyStatblock('PNJ des portes'), groups: [groupe] } }) as SceneEntity;
+const pnj = (groupe: string): SceneEntity => ({ kind: 'personnage', id: 'pnj-des-portes', pos: { x: 1, y: 1 }, statblock: { ...emptyStatblock('PNJ des portes'), groupes: [groupe] } }) as SceneEntity;
 
 /** Un document de projet d'une scène. */
 const projet = (s: Scene) => ({ type: 'projet', id: 'projet-des-portes', label: 'Projet des portes', versionContenu: 1, maison: 'fixture de test', narratif: emptyNarratif(), scenes: [s] });

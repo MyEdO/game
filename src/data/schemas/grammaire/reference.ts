@@ -247,9 +247,9 @@ export const penaliteDePortSchema = nommerChamps(
 
 /** ADE II 02 l.753 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
 const ajustementsDArmeSchema = nommerChamps(z.strictObject({
-  qualites: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
+  qualities: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
   removeQualities: refs('quality', { min: 1 }).optional(),
-  allonge: reachSchema.optional(),
+  reach: reachSchema.optional(),
   ajusteeAuPorteur: z.literal(true).optional(),
   groupesDeManiement: refs('weaponGroup', { sousListe: 'melee', min: 1 }).optional(),
   sansSpecialisation: z.literal(true).optional(),
@@ -257,9 +257,9 @@ const ajustementsDArmeSchema = nommerChamps(z.strictObject({
 }).refine((p) => Object.values(p).some((v) => v !== undefined), {
   message: 'Indiquer au moins un écart au profil de l’arme.',
 }), {
-  qualites: { label: 'Atouts et Défauts', hint: 'Remplacent ceux de même id de l’arme' },
+  qualities: { label: 'Atouts et Défauts', hint: 'Remplacent ceux de même id de l’arme' },
   removeQualities: { label: 'Atouts et Défauts ôtés' },
-  allonge: { label: 'Allonge' },
+  reach: { label: 'Allonge' },
   ajusteeAuPorteur: { label: 'Ajustée au porteur' },
   groupesDeManiement: { label: 'Groupes de maniement alternatifs' },
   sansSpecialisation: { label: 'Compétence sans spécialisation imprimée' },
@@ -300,8 +300,8 @@ function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
       if (!armant && !entreeDe('traits', t.id, cat())?.attaque)
         ctx.addIssue({ code: 'custom', path: ['profilDArme'], message: 'Ce Trait ne définit pas de profil d’arme.' });
       else if (source === 'weaponsRanged') {
-        if (t.profilDArme.allonge !== undefined)
-          ctx.addIssue({ code: 'custom', path: ['profilDArme', 'allonge'], message: 'L’Allonge se pose sur un profil de mêlée.' });
+        if (t.profilDArme.reach !== undefined)
+          ctx.addIssue({ code: 'custom', path: ['profilDArme', 'reach'], message: 'L’Allonge se pose sur un profil de mêlée.' });
         if (t.profilDArme.groupesDeManiement !== undefined)
           ctx.addIssue({ code: 'custom', path: ['profilDArme', 'groupesDeManiement'], message: 'Les Groupes de maniement alternatifs se posent sur un profil de mêlée.' });
       }
@@ -471,13 +471,13 @@ export type QualiteDObjetRef = (QualityRef & { majoration?: never }) | (z.infer<
  *  (`perteSansEquipe`). LDB 62 l.139 ; LDB 62 l.147 ; LDB 62 l.184-188 ; CRB 086 l.19 ; CRB 086 l.98 ; CRB 086 l.114-118 ;
  *  AA 10 l.148 ; ZI 13 l.193 */
 export const consequenceDeManiementSchema = nommerChamps(z.strictObject({
-  qualites: listeSansCle(z.array(qualityRefSchema)).optional(),
+  qualities: listeSansCle(z.array(qualityRefSchema)).optional(),
   removeQualities: refs('quality').optional(),
   removeType: z.literal('atout').optional(),
   dr: z.number().int().negative().optional(),
   damageBonus: z.number().int().optional(),
 }), {
-  qualites: { label: 'Atouts et Défauts', hint: 'Remplacent ceux de même id de l’arme' },
+  qualities: { label: 'Atouts et Défauts', hint: 'Remplacent ceux de même id de l’arme' },
   removeQualities: { label: 'Atouts et Défauts ôtés', hint: 'Ôtés de l’arme et de son Groupe' },
   removeType: { label: 'Perd tous ses Atouts' },
   dr: { label: 'DR du Test', hint: 'Modificateur de DR du Test d’attaque' },
@@ -501,10 +501,10 @@ export const manieAussiSchema = recordDIds('weaponGroup', nommerChamps(z.strictO
  *  repliés par `effectiveWeapon`. EER 010 l.539 ; EER 010 l.579 ; EER 093 l.33 */
 export const contreSchema = nommerChamps(z.strictObject({
   onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }),
-  ...consequenceDeManiementSchema.pick({ qualites: true, damageBonus: true }).shape,
+  ...consequenceDeManiementSchema.pick({ qualities: true, damageBonus: true }).shape,
 }), {
   onlyGroups: { label: 'Groupes visés', hint: 'La cible appartient à l’un d’eux' },
-  qualites: { label: 'Atouts et Défauts', hint: 'Remplacent ceux de même id de l’arme' },
+  qualities: { label: 'Atouts et Défauts', hint: 'Remplacent ceux de même id de l’arme' },
   damageBonus: { label: 'Dégâts', hint: 'Ajoutés aux Dégâts de l’arme, ôtés s’ils sont négatifs' },
 });
 
@@ -566,12 +566,12 @@ const objetDeCatalogueSansApparence = nommerNoeud(nommerChamps(marquerProduit(z.
   id: { label: 'identifiant' }, spec: { label: 'précision' }, count: { label: 'nombre' }, qualities: { label: 'qualités' }, valeur: { label: 'valeur' },
 }), { label: 'objet du catalogue' });
 
-const avecApparenceDeDotation = <N extends z.ZodType<{ apparence?: { id: string } }>>(noeud: N): N =>
+const avecApparenceDeDotation = <N extends z.ZodType<{ appearance?: { id: string } }>>(noeud: N): N =>
   avecApparenceDObjetDonne(noeud, (valeur) => valeur);
 
 export const objetDeCatalogueSchema = nommerNoeud(nommerChamps(avecApparenceDeDotation(
-  objetDeCatalogueSansApparence.extend({ apparence: ref('apparence').optional() }),
-), { ...metaDesChamps(objetDeCatalogueSansApparence, { exigees: true }), apparence: { label: 'apparence' } }), { label: 'objet du catalogue' });
+  objetDeCatalogueSansApparence.extend({ appearance: ref('apparence').optional() }),
+), { ...metaDesChamps(objetDeCatalogueSansApparence, { exigees: true }), appearance: { label: 'apparence' } }), { label: 'objet du catalogue' });
 
 /** HCVM p.265 ; LDB 84 l.7 ; #4053. */
 export const armureDecriteParLeTraitSchema = nommerNoeud(ref('trapping', {

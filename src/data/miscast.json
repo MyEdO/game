@@ -467,7 +467,7 @@
             },
             "ignoreTB": true,
             "ignoreAP": true,
-            "degats": true
+            "damage": true
           }
         ],
         "test": {
@@ -1268,7 +1268,7 @@
             },
             "ignoreTB": true,
             "ignoreAP": true,
-            "degats": true
+            "damage": true
           }
         ],
         "test": {
@@ -2645,7 +2645,7 @@
             },
             "ignoreTB": true,
             "ignoreAP": true,
-            "degats": true
+            "damage": true
           }
         ],
         "test": {
@@ -3295,7 +3295,7 @@
             },
             "ignoreTB": true,
             "ignoreAP": true,
-            "degats": true
+            "damage": true
           },
           {
             "op": "condition",
@@ -3682,7 +3682,7 @@
             },
             "ignoreTB": true,
             "ignoreAP": true,
-            "degats": true
+            "damage": true
           }
         ],
         "test": {
@@ -4055,7 +4055,7 @@
             },
             "ignoreTB": true,
             "ignoreAP": true,
-            "degats": true
+            "damage": true
           }
         ],
         "test": {
@@ -4133,7 +4133,7 @@
             },
             "ignoreTB": true,
             "ignoreAP": true,
-            "degats": true
+            "damage": true
           }
         ],
         "test": {
@@ -5048,7 +5048,7 @@
                 },
                 "ignoreTB": true,
                 "ignoreAP": true,
-                "degats": true
+                "damage": true
               }
             ],
             "test": {
@@ -5443,7 +5443,7 @@
                 },
                 "ignoreTB": true,
                 "ignoreAP": true,
-                "degats": true
+                "damage": true
               }
             ],
             "test": {
@@ -5521,7 +5521,7 @@
                 },
                 "ignoreTB": true,
                 "ignoreAP": true,
-                "degats": true
+                "damage": true
               }
             ],
             "test": {
@@ -5998,7 +5998,7 @@
                   "ops": [
                     {
                       "op": "poserDesQualites",
-                      "qualites": [
+                      "qualities": [
                         {
                           "id": "laid"
                         }
@@ -6012,7 +6012,7 @@
                   "ops": [
                     {
                       "op": "poserDesQualites",
-                      "qualites": [
+                      "qualities": [
                         {
                           "id": "bacle"
                         }
@@ -6026,7 +6026,7 @@
                   "ops": [
                     {
                       "op": "poserDesQualites",
-                      "qualites": [
+                      "qualities": [
                         {
                           "id": "peu-fiable"
                         }
@@ -6656,7 +6656,7 @@
             "amount": 2,
             "ignoreTB": true,
             "ignoreAP": true,
-            "degats": true
+            "damage": true
           }
         ],
         "test": {
@@ -6816,7 +6816,7 @@
               "amount": 3,
               "ignoreTB": true,
               "ignoreAP": true,
-              "degats": true
+              "damage": true
             }
           ]
         },
@@ -6833,7 +6833,7 @@
               "amount": 1,
               "ignoreTB": true,
               "ignoreAP": true,
-              "degats": true
+              "damage": true
             },
             {
               "op": "beginPsych",
@@ -6891,7 +6891,7 @@
               },
               "ignoreTB": true,
               "ignoreAP": true,
-              "degats": true
+              "damage": true
             }
           ]
         },
@@ -7009,7 +7009,7 @@
             },
             "ignoreTB": true,
             "ignoreAP": true,
-            "degats": true
+            "damage": true
           },
           {
             "op": "condition",
@@ -7157,7 +7157,7 @@
             "ignoreTB": true,
             "ignoreAP": true,
             "localisation": "tete",
-            "degats": true
+            "damage": true
           }
         ],
         "descRef": {

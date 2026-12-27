@@ -25,7 +25,7 @@ const TIREE: MaladieDuBanc['duration'] = { dice: { n: 1, sides: 10 }, unit: 'day
 const SUIVIES = {
   'un Test de fin': { endTestDifficulty: 'facile' },
   'une phase suivante': { suite: [{ duree: TIREE, symptoms: [] }] },
-  'un symptôme toujours actif': { symptoms: [{ symptomId: actif }] },
+  'un symptôme toujours actif': { symptoms: [{ symptom: actif }] },
   'des vivres frais': { dureeAuFrais: true },
 } satisfies Record<string, Partial<MaladieDuBanc>>;
 const suivies = Object.entries(SUIVIES).map(([nom, champs], i) => ({ nom, champs, id: idDeFixtureSousCatalogue('maladie', `suivie-fixture-${i}`, undefined, vide) }));

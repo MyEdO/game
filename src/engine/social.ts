@@ -32,7 +32,7 @@ const STATUT_SANS_CARRIERE: Status = { tier: 'bronze', standing: 1 };
 export function statutTenu(c: PorteurDeStatut | Combatant, cat: Catalogue = catalogueDuProcessus()): Status {
   const sous = entreeDe('careers', c.career, cat)?.statutSous;
   if (sous && 'skills' in c && evalCondition(sous.when, { flags: {}, gameTime: 0, party: [c] }, cat)) return sous.statut;
-  return niveauTenu(c, cat)?.status ?? STATUT_SANS_CARRIERE;
+  return niveauTenu(c, cat)?.statut ?? STATUT_SANS_CARRIERE;
 }
 
 /** L'entrée que la ligne de `c` (`ligneDuHeros`) porte à son niveau, la dernière prise de ce rang, au plus proche
@@ -119,7 +119,7 @@ export const identitesDuTalent = (c: Pick<Combatant, 'talents' | 'careerLevel'>,
 export function identitesDEmprunt(c: Pick<Combatant, 'activeEffects' | 'talents' | 'careerLevel'>, ici: readonly IdDeRegion[], cat: Catalogue): Status[] {
   const partout = talentsDIdentite(c, cat).length > 0;
   return [
-    ...identitesDuTalent(c, cat).map((n) => n.status),
+    ...identitesDuTalent(c, cat).map((n) => n.statut),
     ...effetsAgissants(c).flatMap(({ identite }) => (identite && (partout || (identite.region === undefined ? !ici.length : ici.includes(identite.region))) ? [identite.statut] : [])),
   ];
 }

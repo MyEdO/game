@@ -611,7 +611,7 @@ const DIALOGUE: Dialogue = {
   id: 'd',
   start: { id: 'a' },
   nodes: [
-    { id: 'a', choices: [{ id: 'suivre', label: 'Suivre', when: { kind: 'flag', expr: 'x' }, prix: { montant: { brass: 240 }, payeur: 'groupe' }, flow: { kind: 'effet', effet: { type: 'fall', target: 'groupe', metres: 4 } }, next: { id: 'b' } }] },
+    { id: 'a', choices: [{ id: 'suivre', label: 'Suivre', when: { kind: 'flag', expr: 'x' }, price: { montant: { brass: 240 }, payeur: 'groupe' }, flow: { kind: 'effet', effet: { type: 'fall', target: 'groupe', metres: 4 } }, next: { id: 'b' } }] },
     { id: 'b', choices: [] },
   ],
 };
@@ -678,7 +678,7 @@ describe('le formulaire d’un dialogue (#3606 M3b1a)', () => {
         start: { id: 'n3' },
         couvre: ['EDO-01#beat1'],
         nodes: [
-          { id: 'a', choices: [{ ...DIALOGUE.nodes[0].choices[0], when: { kind: 'flag', expr: 'y' }, prix: { montant: { brass: 36 }, payeur: 'groupe' } }] },
+          { id: 'a', choices: [{ ...DIALOGUE.nodes[0].choices[0], when: { kind: 'flag', expr: 'y' }, price: { montant: { brass: 36 }, payeur: 'groupe' } }] },
           DIALOGUE.nodes[1],
           { id: 'n3', speakerId: { id: 'pnj' }, choices: [{ id: 'choix-0', label: 'Partir', next: { id: 'a' } }] },
         ],
@@ -1152,7 +1152,7 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
   });
 
   it('les choix d’un porteur restreignent ceux d’une référence locale : le départ d’un billet d’une route à sens unique, son seul lieu de départ, parmi les lieux de la carte', () => {
-    const sensUnique = { ...CARTE.routes[0], from: { id: lieuDeTest('y') }, modes: ['pied', 'diligence'], billets: { diligence: { prix: {}, depuis: { id: lieuDeTest('y') } } } };
+    const sensUnique = { ...CARTE.routes[0], from: { id: lieuDeTest('y') }, modes: ['pied', 'diligence'], billets: { diligence: { price: {}, depuis: { id: lieuDeTest('y') } } } };
     expect(choixDuChamp('route', sensUnique, ['billets', 'diligence', 'depuis'], cadre)?.map((c) => [c.valeur, c.libelle])).toEqual([[{ id: 'y' }, 'Y']]);
     const horsCarte = { ...sensUnique, from: { id: lieuDeTest('w') } };
     expect(choixDuChamp('route', horsCarte, ['billets', 'diligence', 'depuis'], cadre), 'un départ que la carte n’a pas ne s’offre pas').toEqual([]);

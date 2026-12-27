@@ -53,7 +53,7 @@ describe('schéma des options d’un Sort', () => {
 
   it('admet un groupe à prix, un groupe à condition et un groupe qui gouverne l’échelle', () => {
     expect(lire([
-      { prix: [EPUISE], options: [option('a'), option('b', { sort: { range: { kind: 'touch' }, damage: 4 } })] },
+      { price: [EPUISE], options: [option('a'), option('b', { sort: { range: { kind: 'touch' }, damage: 4 } })] },
       { condition: AVEUGLE_AU_LANCEUR, echelle: true },
       { options: [option('c', { remplace: true, effects: ops('caster', SOIN) })] },
     ], { effects: ops('target', ECHELLE), missile: true })).toEqual([]);
@@ -65,7 +65,7 @@ describe('schéma des options d’un Sort', () => {
 
   it('refuse un groupe vide, une option sans objet, un coût négatif ou fractionnaire, une gratuite sous « chaque »', () => {
     refuse([{}], 'au moins une option');
-    refuse([{ prix: [EPUISE], options: [] }], 'au moins une option');
+    refuse([{ price: [EPUISE], options: [] }], 'au moins une option');
     refuse([{ options: [option('a', {})] }], 'une option change le sort');
     refuse([{ options: [option('a', { sort: {} })] }], 'retirer « sort »');
     for (const dr of [-1, 1.5]) expect(lire([{ options: [{ ...option('a'), dr }] }])).toHaveLength(1);
@@ -92,7 +92,7 @@ describe('schéma des options d’un Sort', () => {
   });
 
   it('refuse deux échelles, une échelle sans clause, une clause « de: option » et un cap au choix dans une option', () => {
-    refuse([{ echelle: true }, { echelle: true, prix: [EPUISE] }], 'qu’une échelle', { effects: ops('target', ECHELLE) });
+    refuse([{ echelle: true }, { echelle: true, price: [EPUISE] }], 'qu’une échelle', { effects: ops('target', ECHELLE) });
     refuse([{ echelle: true }], 'écrire sa clause');
     refuse([{ options: [option('a', { effects: ops('target', ECHELLE) })] }], 'prix fixe');
     refuse([{ options: [option('a', { effects: ops('target', { op: 'push', meters: 2, direction: 'auChoix' }) })] }], 'aucun cap');
@@ -206,7 +206,7 @@ describe('optionsDuLancement', () => {
     surincantation: { domaine: { id: 'feu' }, groupes: [{ options: [option('a')] }] } };
   const avecPacte = livre({ 'talents.json': [PACTE] });
   const DEUX_GROUPES = donnee({ domainId: { id: 'feu' }, surincantation: [
-    { prix: [EPUISE], options: [option('a'), option('b')] },
+    { price: [EPUISE], options: [option('a'), option('b')] },
     { condition: AVEUGLE_AU_LANCEUR, echelle: true, options: [option('c')] },
   ] });
   const lanceur = (champs: object = {}) => combattantDeTest({ id: 'l', ...champs });

@@ -70,7 +70,7 @@ describe('Corruption personnelle au combat (#4096)', () => {
     const { membre, heros } = origine === 'campagne'
       ? commencerUneRencontre({ pos, side: 'allie', presetId }, {
         ...emptyNarratif(),
-        presetsPnj: [{ id: presetId, base: { id: fiche.id }, apparence: { species: 'humain' } }],
+        presetsPnj: [{ id: presetId, base: { id: fiche.id }, appearance: { species: 'humain' } }],
       })
       : commencerUneRencontre({ pos, side: 'allie', creature: { id: fiche.id }, appearance: { species: 'humain' } });
     expect(membre).toMatchObject({ kind: 'heros', species: 'humain', creatureId: fiche.id });

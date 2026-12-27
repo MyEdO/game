@@ -60,7 +60,7 @@ const table = (id: string, rangees: readonly string[]) => ({
 const etape = (id: string, laTable: string) => ({ id, label: id, tirage: { sur: 'table' as const, table: { id: tableId(laTable), type: 'table' as const } } });
 /** Les apports de `GENERATEUR`, par leur étape. */
 const APPORTS: Extract<EntreeDuDataset<'generateurs'>['sortie'], { genre: 'etablissement' }>['apports'] = [
-  { etape: { id: 'lit' }, parRangee: { aucun: { offres: ['attendre'], rest: { couchages: [] } }, commune: { offres: ['attendre'], rest: { couchages: [{ id: 'commune' as const, prix: { brass: 10 }, source: { book: 'livre-de-base', page: 1 } }] } } } },
+  { etape: { id: 'lit' }, parRangee: { aucun: { offres: ['attendre'], rest: { couchages: [] } }, commune: { offres: ['attendre'], rest: { couchages: [{ id: 'commune' as const, price: { brass: 10 }, source: { book: 'livre-de-base', page: 1 } }] } } } },
   { etape: { id: 'hote' }, parRangee: { geant: { offres: ['parler-geant', 'engager-geant'] } } },
   { etape: { id: 'premiers' }, parRangee: CLIENTS },
   { etape: { id: 'seconds' }, parRangee: CLIENTS },

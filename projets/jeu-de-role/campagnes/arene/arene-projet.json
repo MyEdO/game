@@ -4817,7 +4817,7 @@
          "id": "repas-chaud",
          "label": "Repas chaud pour le groupe.",
          "icon": "repos/ragout",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 48
           },
@@ -5080,7 +5080,7 @@
          "id": "faire-don",
          "label": "Faire un don au tronc.",
          "icon": "ressource/bourse",
-         "prix": {
+         "price": {
           "montant": {
            "brass": 240
           },

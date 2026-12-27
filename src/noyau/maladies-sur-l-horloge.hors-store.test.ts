@@ -44,11 +44,11 @@ const catalogueDe = (coeur: Coeur, regles: Record<string, unknown> = {}): Catalo
     regles: { ...base.regles, 'maladie-mode': 'full', ...regles } as never,
     'maladies.json': [...(base['maladies.json'] ?? []),
       maladie(HEURES, {}),
-      maladie(TENACE, { duration: temps(30, 'days'), endTestDifficulty: 'intermediaire', symptoms: [{ symptomId: 'toxine' }] }),
+      maladie(TENACE, { duration: temps(30, 'days'), endTestDifficulty: 'intermediaire', symptoms: [{ symptom: 'toxine' }] }),
       maladie(SOURDE, { duration: temps(30, 'days') }),
-      maladie(BLESSANTE, { duration: temps(30, 'days'), symptoms: [{ symptomId: 'blesse' }] }),
-      maladie(PRURIGINEUSE, { duration: temps(30, 'days'), symptoms: [{ symptomId: 'demangeaisons' }] }),
-      maladie(LOCALE, { duration: temps(30, 'days'), symptoms: [{ symptomId: 'gangrene' }] }),
+      maladie(BLESSANTE, { duration: temps(30, 'days'), symptoms: [{ symptom: 'blesse' }] }),
+      maladie(PRURIGINEUSE, { duration: temps(30, 'days'), symptoms: [{ symptom: 'demangeaisons' }] }),
+      maladie(LOCALE, { duration: temps(30, 'days'), symptoms: [{ symptom: 'gangrene' }] }),
     ],
   });
 };
@@ -102,7 +102,7 @@ describe('hors bataille', () => {
     set({
       scene: { ...emptyScene('port-a', 2, 2), layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
       worldMap: { ...carteDeMer, routes: [{ ...carteDeMer.routes[0], km: 1500 }] }, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }),
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }], daysToEvent: 40 },
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 15 }], daysToEvent: 40 },
     });
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
     const nees = new Map<string, number>();

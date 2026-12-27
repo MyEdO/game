@@ -55,7 +55,7 @@ const heros = (label: string, seed: number, valeur: number): Combatant => {
   };
 };
 const familier = (ownerId: string, uid: string): Bete => {
-  const [espece] = collectionDuCatalogue('traits', cat()).find((t) => t.especes)!.especes!;
+  const [espece] = collectionDuCatalogue('traits', cat()).find((t) => t.species)!.species!;
   const f = collectionDuCatalogue('creatures', cat()).find((c) => c.especeDeNaissance?.id === espece)!;
   const lien = collectionDuCatalogue('traits', cat()).find((t) => t.capabilities?.lienDeVie)!.id;
   const bete: Bete = { uid, nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: f.id }, learnedTraits: [lien] };

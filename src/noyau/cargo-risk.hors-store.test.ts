@@ -160,7 +160,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     seedBattleRng(5);
     banc.setState({
       party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 })],
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), cargo: [lot('vin', 30), lot('sel', 20)], crew: [{ roleId: 'mousse', count: 15 }] } as never,
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), cargo: [lot('vin', 30), lot('sel', 20)], crew: [{ role: 'mousse', count: 15 }] } as never,
       worldMap: null, scene: null, battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       travelPlan: { interrupted: true, vehicle: coque('cogue'), sea: { lines: [], heading: 'est', weather: { vent: 'brise-fraiche', visibilite: 'degage' }, windFrom: 'ouest' } },
     } as never);
@@ -184,11 +184,11 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     // Livrer un marin : un inscrit de moins.
     get().jetRegler('cascade', 'choix', 'livrer', 'merPiratesTribut');
     get().jetValider('cascade');
-    expect(get().vessel!.crew).toEqual([{ roleId: 'mousse', count: 14 }]);
+    expect(get().vessel!.crew).toEqual([{ role: 'mousse', count: 14 }]);
   });
 
   it('tribut entre plusieurs postes : le dé des inscrits désigne le marin livré, retiré quand il tombe (#7587)', () => {
-    set((s) => ({ vessel: { ...s.vessel!, crew: [{ roleId: 'mousse', count: 3 }, { roleId: 'navigateur', count: 2 }] } as never }));
+    set((s) => ({ vessel: { ...s.vessel!, crew: [{ role: 'mousse', count: 3 }, { role: 'navigateur', count: 2 }] } as never }));
     startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
     get().jetRegler('cascade', 'choix', 'soumettre', 'merPiratesSommation');
     get().jetValider('cascade');
@@ -196,7 +196,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     get().jetValider('cascade');
     expect(get().vessel!.crew!.map((h) => h.count)).toEqual([3, 2]);
     draineEtapes(get, 5, (e) => (e.kind === 'merPiratesMarin' ? (expect(e.de?.spec).toEqual({ n: 1, sides: 5 }), 4) : undefined));
-    expect(get().vessel!.crew!.map((h) => [h.roleId, h.count])).toEqual([['mousse', 3], ['navigateur', 1]]);
+    expect(get().vessel!.crew!.map((h) => [h.role, h.count])).toEqual([['mousse', 3], ['navigateur', 1]]);
   });
 
   /** MUTATION : rétablir la ligne de texte de la soumission (`merPiratesSommation`, `voyageEnMer/`) — l'entrée typée manque. */

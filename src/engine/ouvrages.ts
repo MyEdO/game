@@ -94,7 +94,7 @@ export const unitesRendues = (unites: number, rendement: OuvrageFixe['rendement'
 /** Le nom de l'option `v` d'un ouvrage `o` : le sien, sinon celui de sa Qualité, de l'objet ou de la spécialisation qu'elle donne. */
 export function nomDeLOption(o: OuvrageFixe, v: ValeurDOption, cat: Catalogue): string {
   if (v.label !== undefined) return v.label;
-  if (v.qualite) return garanti(entreeDe('qualities', v.qualite.id, cat), v.id, 'Qualité de l’option').label;
+  if (v.quality) return garanti(entreeDe('qualities', v.quality.id, cat), v.id, 'Qualité de l’option').label;
   if (v.donne) return garanti(entreeDe('trappings', v.donne.objet.id, cat), v.id, 'objet de l’option').label;
   const source = entreeDe('trappings', o.donne?.objet.id, cat)?.specsSource;
   return source && v.specialisation !== undefined ? libelleDeSpecSource(source, v.specialisation, cat) : v.id;

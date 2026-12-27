@@ -148,7 +148,7 @@ describe('une Compétence incompatible avec une déjà tenue ne se pose pas (VDM
     const livre = livreDe(cat);
     const sous = catalogueDeTest({
       ...livre,
-      'careerLevels.json': collectionDuCatalogue('careerLevels', cat).map((l) => (l.career?.id === 'astromancien' && l.level === 1
+      'careerLevels.json': collectionDuCatalogue('careerLevels', cat).map((l) => (l.carriere?.id === 'astromancien' && l.level === 1
         ? { ...l, skills: l.skills.map((s) => ('id' in s && s.id === 'augure' ? { pick: 1, of: [s, { id: 'natation' }] } : s)) } : l)),
     });
     const tirages = (carrieres: ParcoursDeCarriere['carrieres']) => new Set(Array.from({ length: 20 }, (_, i) => {

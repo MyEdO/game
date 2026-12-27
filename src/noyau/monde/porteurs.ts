@@ -58,7 +58,7 @@ export function etiquettesDesObjetsPortes(porteur: Combatant, resolveTrapping: T
     if (objet.inside || objet.destroyed) return [];
     const expose = isWeaponActive(porteur, objet.uid) || (!!objet.equipped && isWearable(objet, cat));
     if (!expose) return [];
-    const groups = ficheDObjetPorte(objet, resolveTrapping)?.groups;
+    const groups = ficheDObjetPorte(objet, resolveTrapping)?.groupes;
     return groups?.length ? [{ genre: 'etiquette', id: idDEtiquetteDObjet(porteur.id, objet.uid), label: itemLabel(objet, cat), groups }] : [];
   });
 }

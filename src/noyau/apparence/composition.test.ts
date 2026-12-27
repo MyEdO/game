@@ -204,7 +204,7 @@ describe('porteeDeComposition', () => {
   });
 
   it('parse, projette et range la variante d’un objet sous le catalogue qui la déclare', () => {
-    const variante = { id: 'composition-dague-damas', type: 'apparences', label: 'Dague damassée', forme: { id: FORME } } as const;
+    const variante = { id: 'composition-dague-damas', type: 'apparences', label: 'Dague damassée', shape: { id: FORME } } as const;
     const porteur: Composition = { ...composition, apparencesObjets: { [DAGUE]: { id: variante.id } } };
     const prive = catalogueDeTest({
       ...livreDe(cat),

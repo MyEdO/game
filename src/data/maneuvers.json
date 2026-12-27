@@ -906,7 +906,7 @@
                     },
                     "ignoreTB": true,
                     "ignoreAP": true,
-                    "degats": true
+                    "damage": true
                   }
                 ]
               }
@@ -1006,7 +1006,7 @@
                         },
                         "ignoreTB": true,
                         "ignoreAP": true,
-                        "degats": true
+                        "damage": true
                       }
                     ]
                   }
@@ -3197,7 +3197,7 @@
             "qui": {
               "auChoix": {
                 "count": 1,
-                "portee": {
+                "range": {
                   "sum": [
                     {
                       "bonusOf": "force"
@@ -3224,7 +3224,7 @@
                     "weapon": "held",
                     "when": "immediate",
                     "surLeJetDeLAuteur": true,
-                    "qualites": [
+                    "qualities": [
                       "perforante"
                     ]
                   }
@@ -4472,7 +4472,7 @@
                     }
                   ]
                 },
-                "portee": {
+                "range": {
                   "sum": [
                     {
                       "bonusOf": "force-mentale"

@@ -93,10 +93,10 @@ const auGroupe = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', o
 const DIX_CO = { montant: { brass: 2400 }, payeur: 'groupe' };
 const DIX_SOUS = { op: 'money', montant: { brass: 120 }, groupe: true };
 const OFFRES_DU_PORT = [
-  { id: 'importer-du-bois', label: 'Importer', negoce: 'achat', flow: auGroupe({ op: 'apporterDuFret', cargo: { id: BOIS }, enc: 10 }), prix: DIX_CO, when: A_L_INTERLUDE, refus: { texte: REFUS_DU_COMMERCE } },
-  { id: 'importer-du-ravitaillement', label: 'Importer', negoce: 'achat', flow: auGroupe({ op: 'echangerDuRavitaillement', n: 1 }), prix: DIX_CO, when: A_L_INTERLUDE, refus: { texte: REFUS_DU_COMMERCE } },
+  { id: 'importer-du-bois', label: 'Importer', negoce: 'achat', flow: auGroupe({ op: 'apporterDuFret', cargo: { id: BOIS }, enc: 10 }), price: DIX_CO, when: A_L_INTERLUDE, refus: { texte: REFUS_DU_COMMERCE } },
+  { id: 'importer-du-ravitaillement', label: 'Importer', negoce: 'achat', flow: auGroupe({ op: 'echangerDuRavitaillement', n: 1 }), price: DIX_CO, when: A_L_INTERLUDE, refus: { texte: REFUS_DU_COMMERCE } },
   {
-    id: 'exporter-du-bois', label: 'Exporter', negoce: 'vente', flow: auGroupe(DIX_SOUS), prix: { montant: { brass: 0 }, objets: [{ fret: { id: BOIS }, enc: 10 }], payeur: 'groupe' },
+    id: 'exporter-du-bois', label: 'Exporter', negoce: 'vente', flow: auGroupe(DIX_SOUS), price: { montant: { brass: 0 }, objets: [{ cargo: { id: BOIS }, enc: 10 }], payeur: 'groupe' },
     when: { kind: 'all', of: [A_L_INTERLUDE, A_FLOT] }, refus: { texte: REFUS_DU_COMMERCE },
   },
   {
@@ -105,7 +105,7 @@ const OFFRES_DU_PORT = [
   },
 ];
 const niveau = (enc: number, ravitaillement?: number, prerequis?: object) => ({
-  cout: { montant: { brass: 0 }, objets: [{ fret: { id: BOIS }, enc }], payeur: 'groupe' },
+  cout: { montant: { brass: 0 }, objets: [{ cargo: { id: BOIS }, enc }], payeur: 'groupe' },
   ...(prerequis ? { prerequis } : {}), ...(ravitaillement === undefined ? {} : { apporte: { ravitaillement } }), source,
 });
 const LIVRE = {
@@ -212,7 +212,7 @@ describe('le fret d’un lieu (Lustria 86 l.40)', () => {
   });
 
   it('un prix en fret se refuse sur un Encombrement insuffisant sans rien prendre ; couvert, il se prend tout entier', () => {
-    const prix: PrixSansTirage = { montant: { brass: 0 }, objets: [{ fret: { id: BOIS_DE_FIXTURE }, enc: 60 }, { fret: { id: BOIS_DE_FIXTURE }, enc: 20 }], payeur: 'groupe' };
+    const prix: PrixSansTirage = { montant: { brass: 0 }, objets: [{ cargo: { id: BOIS_DE_FIXTURE }, enc: 60 }, { cargo: { id: BOIS_DE_FIXTURE }, enc: 20 }], payeur: 'groupe' };
     const court = monter({ bois: 70 });
     const refus = { motif: 'fretInsuffisant', cargo: { id: BOIS_DE_FIXTURE }, n: 80, stock: 70 };
     expect(refusDuPrix(court.getState(), prixHorsChoix(court.getState(), prix))).toEqual(refus);
@@ -749,12 +749,12 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
     const offre = svc.offres.find((o) => o.id === 'importer-du-bois')!;
     const heure = banc.getState().gameTime;
     conclureLaPrise(banc.getState, banc.setState, { offre, flow: offre.flow, nom: svc.label, libelle: offre.id, clotures: [] }, 0);
-    expect([boisIci(banc), banc.getState().gameTime, banc.getState().refus?.raison]).toEqual([30, heure, refusDuPrix(banc.getState(), prixHorsChoix(banc.getState(), offre.prix!))]);
+    expect([boisIci(banc), banc.getState().gameTime, banc.getState().refus?.raison]).toEqual([30, heure, refusDuPrix(banc.getState(), prixHorsChoix(banc.getState(), offre.price!))]);
   });
 
   it('le schéma refuse un Marchandage sur un montant non littéral : le prix d’un achat, un `money` d’une vente', () => {
     const offre = (negoce: 'achat' | 'vente', brass: unknown) => parserSousCatalogue(offreDEtablissementSchema, {
-      id: 'offre-de-fixture', label: 'Fixture', negoce, flow: auGroupe({ op: 'money', montant: { brass }, groupe: true }), prix: { montant: { brass }, payeur: 'groupe' },
+      id: 'offre-de-fixture', label: 'Fixture', negoce, flow: auGroupe({ op: 'money', montant: { brass }, groupe: true }), price: { montant: { brass }, payeur: 'groupe' },
     }, catalogueDuProcessus()).success;
     const formule = { sum: [60, 60] };
     expect([offre('achat', 120), offre('achat', formule), offre('vente', 120), offre('vente', formule)]).toEqual([true, false, true, false]);

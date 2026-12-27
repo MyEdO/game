@@ -101,7 +101,7 @@ describe('campaignData — câblage giveTrapping campagne-d’abord par le chemi
 
 describe('#4257 — références d’objet de campagne jouées par les GameOps', () => {
   const don: GameOp = { op: 'giveTrapping', objet: { id: LAME_CAMPAGNE } };
-  const invocation: GameOp = { op: 'grantWeapon', label: 'Lame invoquée', damage: 3, form: { id: LAME_CAMPAGNE } };
+  const invocation: GameOp = { op: 'grantWeapon', label: 'Lame invoquée', damage: 3, objet: { id: LAME_CAMPAGNE } };
   const jouer = (ops: GameOp[]) => applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: 'a', ops }]);
   const objetRecu = () => banc.getState().party[0].items?.find((it) => it.trappingId === LAME_CAMPAGNE);
   const attendreLame = () => expect(objetRecu()).toMatchObject({ label: 'Lame maudite', kind: 'melee' });
@@ -163,7 +163,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
     const op = jugerSousCatalogue<DonPrive>(a, () => ({
       op: 'giveTrapping',
       objet: { id: idDe('trapping').parse(objet) },
-      apparence: { id: idDe('apparence').parse(variante) },
+      appearance: { id: idDe('apparence').parse(variante) },
     }));
 
     const ambiant = ouvrirLeBanc({ catalogue: CAT });
@@ -180,7 +180,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
     const journal = capterLesEntrees(banc);
     ouvrirLeBanc({ catalogue: CAT });
     const effet = jugerSousCatalogue(a, () => giveTrappingSchema.parse({
-      type: 'giveTrapping', heroId: 'a', objet: { id: objet }, apparence: { id: variante }, price: { silver: 3 },
+      type: 'giveTrapping', heroId: 'a', objet: { id: objet }, appearance: { id: variante }, price: { silver: 3 },
     }));
     const donner = () => applyEffects(banc.getState, banc.setState, [effet]);
     const porteur = () => banc.getState().party[0];
@@ -189,7 +189,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
 
     banc.recomposer(a);
     verifierLesCatalogues(a);
-    expect(entreeDe('apparences', variante, a)?.forme?.id).toBe(racine);
+    expect(entreeDe('apparences', variante, a)?.shape?.id).toBe(racine);
     donner();
     const premiers = objetsRecus();
     expect(premiers).toMatchObject([objetAttendu]);
@@ -201,7 +201,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
     banc.recomposer(b);
     verifierLesCatalogues(b);
     expect(racineEtrangere).not.toBe(racine);
-    expect(entreeDe('apparences', variante, b)?.forme?.id).toBe(racineEtrangere);
+    expect(entreeDe('apparences', variante, b)?.shape?.id).toBe(racineEtrangere);
     expect(() => donner()).toThrow(refus);
     expect(porteur()).toEqual(apresLeDon);
     expect(journal).toHaveLength(nombreDEntrees);

@@ -59,7 +59,7 @@ function apportsJouables({ sorte, offres, apports }: Extract<Sortie, { genre: 'e
       for (const [j, id] of (apport.offres ?? []).entries()) poser(id, [...chemin, 'offres', j]);
       if (!apport.rest) continue;
       if (type && !type.hebergement) dire([...chemin, 'rest'], `la sorte « ${sorte.id} » n’est pas un hébergement : elle n’a pas de repos`);
-      if (apport.rest.quality) ecrire('quality', [...chemin, 'rest', 'quality'], 'qualité du repos');
+      if (apport.rest.qualiteDuRepos) ecrire('quality', [...chemin, 'rest', 'quality'], 'qualité du repos');
       for (const [j, { id }] of (apport.rest.couchages ?? []).entries()) ecrire(`couchages/${id}`, [...chemin, 'rest', 'couchages', j], `couchage « ${id} »`);
     }
     for (const id of siennes) posables.add(id);
@@ -134,11 +134,11 @@ function etapesJouables({ etapes, sortie }: Document, dire: Dire, cat: Catalogue
     return apportsJouables(sortie, dire, cat);
   }
   if (sortie.genre !== 'pnj') return;
-  const sansProfil = especesDe(sortie.espece.id, ['sortie', 'espece']).find((sp) => !sp.profilStandard);
-  if (sansProfil) dire(['sortie', 'espece'], `espèce « ${sansProfil.id} » sans profil standard : un PNJ part du profil du Bestiaire de son espèce`);
+  const sansProfil = especesDe(sortie.race.id, ['sortie', 'race']).find((sp) => !sp.profilStandard);
+  if (sansProfil) dire(['sortie', 'race'], `espèce « ${sansProfil.id} » sans profil standard : un PNJ part du profil du Bestiaire de son espèce`);
   const horsCarriere = [...(lire(sortie.carriere.id, ['sortie', 'carriere']) ?? [])].find((id) => !entreeDe('careers', id, cat));
   if (horsCarriere !== undefined) dire(['sortie', 'carriere'], `l’étape « ${sortie.carriere.id} » ne tire pas une carrière : sa rangée « ${horsCarriere} » n’en désigne aucune`);
-  for (const champ of ['niveau', 'sexe'] as const) couvrir(sortie[champ].etape.id, sortie[champ].parRangee, ['sortie', champ], 'parRangee');
+  for (const champ of ['niveau', 'sex'] as const) couvrir(sortie[champ].etape.id, sortie[champ].parRangee, ['sortie', champ], 'parRangee');
 }
 
 const doc = document(

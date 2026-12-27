@@ -57,7 +57,7 @@ function hospice(e: PartieDuRoguelite, pour?: string): Place {
     label: 'Hospice',
     entites: [soeurDeShallya(SOEUR_DE_L_HOSPICE, [
       { id: 'soigner', label: 'Soigner', flow: { kind: 'effet', effet: soinVendu(e, ID_DE_LA_SOEUR) } },
-      ...(larmes && prix ? [{ id: 'larmes', label: 'Larmes de Shallya', prix: prixALaCompagnie(toBrass(prix)), flow: larmes }] : []),
+      ...(larmes && prix ? [{ id: 'larmes', label: 'Larmes de Shallya', price: prixALaCompagnie(toBrass(prix)), flow: larmes }] : []),
     ]), ...(tarifDeLActe(e, 'chirurgie') == null ? [] : [chirurgienDeLHospice(CHIRURGIEN_DE_L_HOSPICE, [
       { id: 'soigner', label: 'Opérer', flow: { kind: 'effet', effet: soinVendu(e, ID_DU_CHIRURGIEN) } },
     ])])],

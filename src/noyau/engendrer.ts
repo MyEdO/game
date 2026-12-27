@@ -168,7 +168,7 @@ export function rangeesDuTirage(gen: Generateur, { des }: TirageDuGenerateur, mo
 
 /** Les étapes que la sortie d'un PNJ lit dans son profil ; aucune pour une autre sortie. */
 export const etapesLues = (sortie: Generateur['sortie']): ReadonlySet<string> =>
-  new Set(sortie.genre === 'pnj' ? [sortie.espece.id, sortie.carriere.id, sortie.niveau.etape.id, sortie.sexe.etape.id] : []);
+  new Set(sortie.genre === 'pnj' ? [sortie.race.id, sortie.carriere.id, sortie.niveau.etape.id, sortie.sex.etape.id] : []);
 
 /** La sortie tait-elle l'étape `etape` aux joueurs : d'un PNJ, celle que son profil ne lit pas et qu'elle ne déclare pas vue ?
  *  GMI 01 l.38-64 */

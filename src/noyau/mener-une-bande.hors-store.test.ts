@@ -43,7 +43,7 @@ const CATALOGUE = catalogueAvec({
     { id: HONNETE, type: 'careers', label: 'Honnête', desc: 'Carrière de fixture.', class: { id: 'guerriers' }, source, races: ['humain'] },
   ],
   'careerLevels.json': [BRIGAND, HONNETE].flatMap((career) => [1, 2].map((level) => ({
-    id: `${career}-${level}`, type: 'careerLevels', label: `${career} ${level}`, source, career: { id: career }, level, trappings: [], status: { tier: 'argent', standing: level },
+    id: `${career}-${level}`, type: 'careerLevels', label: `${career} ${level}`, source, carriere: { id: career }, level, trappings: [], statut: { tier: 'argent', standing: level },
     skills: level === 1 ? COMPETENCES : [], talents: level === 1 ? [{ id: 'infatigable' }] : [], characteristics: level === 1 ? CARACTERISTIQUES_DU_N1 : ['initiative'], ...(level === 1 ? { gain: { id: 'charme' } } : {}),
     ...(career === BRIGAND && level === 2 ? { when: partout, refus: { texte: REFUS, adapteDe: { book: source.book, page: source.page } } } : {}),
   }))),

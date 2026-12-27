@@ -113,7 +113,7 @@ describe('Marché elfique (HEPG 09 l.5-20, l.99-120)', () => {
   });
 
   it('la surcharge de scène remplace les qualités minimales de l’archétype', () => {
-    expect(ouvrir({ qualitesMinimales: { qualites: [{ id: 'raffine' }] } }).prix('arme-simple')).toEqual(co(2));
+    expect(ouvrir({ qualitesMinimales: { qualities: [{ id: 'raffine' }] } }).prix('arme-simple')).toEqual(co(2));
   });
 
   it('l’objet acheté porte les qualités de l’offre', () => {

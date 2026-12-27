@@ -249,7 +249,7 @@ function auDepartDuBillet(groupe: Combatant[]): void {
   const carte: WorldMap = {
     id: 'carte-billet', label: 'Carte', params: { perilDie: 0 },
     places: [{ id: lieuDeTest('A'), label: 'A', pos: { x: 0, y: 0 }, scene: { id: depart.id } }, { id: lieuDeTest('B'), label: 'B', pos: { x: 5, y: 5 }, scene: { id: arrivee.id } }],
-    routes: [{ id: 'r', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 100, modes: ['diligence'], billets: { diligence: { prix: { exterieur: 48, interieur: 96 }, depuis: { id: lieuDeTest('A') }, maison: 'test' } } }],
+    routes: [{ id: 'r', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 100, modes: ['diligence'], billets: { diligence: { price: { exterieur: 48, interieur: 96 }, depuis: { id: lieuDeTest('A') }, maison: 'test' } } }],
   };
   get().fixerLeGroupe(groupe);
   const identite = { type: 'projet', id: 'billet', label: 'Billet', versionContenu: 1, maison: 'Banc du billet.' } as const;

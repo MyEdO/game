@@ -760,7 +760,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, des: Sourc
     ...parsePsychTraits(traits, cat), // Peur/Terreur/Immunité (Nuée, Fabriqué compris) + traits ciblés depuis les traits (LDB 21+85)
     ...(swarm ? { swarm: true } : {}), // LDB 85 l.253
     ...(sb.spells?.length ? { spells: sb.spells } : {}), // ids d'auteur, prouvés par le schéma de scène (`refs('spell')`) : au parse, et à `validateScene` pour une scène vivante
-    groups: groupsFor({ extras: sb.groups }, cat), // Groupes déclarés du statbloc ; Traits et culte lus en direct (`groupesDe`). LDB 21
+    groups: groupsFor({ extras: sb.groupes }, cat), // Groupes déclarés du statbloc ; Traits et culte lus en direct (`groupesDe`). LDB 21
     traits, // structurés → attaques gratuites + lecture sans re-parsing
     skills,
     talents,

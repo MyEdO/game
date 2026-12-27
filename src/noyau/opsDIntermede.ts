@@ -239,7 +239,7 @@ export const idDeLArtisan = (objet: Pick<ItemInstance, 'uid'>, role: keyof Comma
  *  commande (`ouvrirLesNaissancesPuis`), qui en garde les faces. ADE II 04 l.79, l.83 ; #7589 */
 function commanderUnOuvrage(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'commanderUnOuvrage' }>, heroIds: readonly string[]): EntreeDuJournal[] {
   const { catalogue, forgerUnId } = get();
-  const { id: vise, spec, qualites } = garanti(o.ouvrage, o.op, 'ouvrage posé par la composition (`flowDeLActivite`)');
+  const { id: vise, spec, qualities: qualites } = garanti(o.ouvrage, o.op, 'ouvrage posé par la composition (`flowDeLActivite`)');
   const { id } = garanti(entreeDe('trappings', vise, catalogue), vise, 'Possession commandée');
   const semaines = semainesDeCreation(id, catalogue) * o.facteurDeDelai;
   return heroIds.map((heroId) => {
@@ -321,7 +321,7 @@ export function poserLaRune(get: Get, set: Set, { proprietaire: h, ouvrage }: Ch
   const { id, spec, phrase, defaut, objet: { uid } } = garanti(ouvrage.rune, ouvrage.uid, 'rune gravée');
   const def = garanti(activityById(ouvrage.activite, cat), ouvrage.activite, 'Activité de l’ouvrage');
   const poser = (c: Combatant): EntreeDuJournal[] => applyOpsDeLActivite(get, set, c, def, [{
-    op: 'poserDesQualites', qualites: [spec === undefined ? { id } : { id, arg: spec }], ...(defaut ? { defaut: 'latent' as const } : {}),
+    op: 'poserDesQualites', qualities: [spec === undefined ? { id } : { id, arg: spec }], ...(defaut ? { defaut: 'latent' as const } : {}),
   }], undefined, { objet: uid, gravure: { par: h.id, ...(phrase === undefined ? {} : { phrase }) } });
   ecrireLOuvrage(h, ouvrage.uid, undefined);
   const porteurId = porteurDeLObjet(get(), uid);
@@ -445,9 +445,9 @@ const objetsAAmeliorer = (h: Combatant, cat: Catalogue): ItemInstance[] => (h.it
 function choisirUnObjet(get: Get, set: Set, heroId: string, o: Extract<OpDIntermede, { op: 'reparerUnObjet' }>): [] {
   const cat = get().catalogue;
   const h = membreParId(get(), heroId);
-  const objets = h ? objetsAAmeliorer(h, cat).filter((it) => o.qualite || degatsSubis(it) > 0) : [];
+  const objets = h ? objetsAAmeliorer(h, cat).filter((it) => o.quality || degatsSubis(it) > 0) : [];
   if (!objets.length) return [];
-  const qualite = o.qualite ? dataLabel(refLabel('qualities', o.qualite, undefined, cat)) : undefined;
+  const qualite = o.quality ? dataLabel(refLabel('qualities', o.quality, undefined, cat)) : undefined;
   const step = choiceStep({
     id: `${CHOIX_D_UN_OBJET}-${heroId}`, kind: CHOIX_D_UN_OBJET, actorId: heroId, icon: 'voyage/reparer', label: t('step.choixDUnObjet'),
     options: objets.map((it) => ({
@@ -465,7 +465,7 @@ function choisirUnObjet(get: Get, set: Set, heroId: string, o: Extract<OpDInterm
  *  déjà quand elle a un Indice. LSS 41 l.113 ; LDB 60 l.26 */
 export function appliquerLeChoixDUnObjet(get: Get, set: Set, step: CascadeStep, heros: Combatant | undefined): ReturnType<CascadeApplier> {
   const cat = get().catalogue;
-  const qualite = step.meta?.reparerUnObjet?.[0].qualite;
+  const qualite = step.meta?.reparerUnObjet?.[0].quality;
   const objet = heros && objetsAAmeliorer(heros, cat).find((it) => it.uid === step.chosen);
   if (!heros || !objet) return;
   const abime = degatsSubis(objet) > 0 || !!objet.destroyed;

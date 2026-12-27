@@ -2811,8 +2811,8 @@
       ],
       "lignes": [
        {
-        "espece": "humain",
-        "sexe": "M",
+        "race": "humain",
+        "sex": "M",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -2871,8 +2871,8 @@
         ]
        },
        {
-        "espece": "humain",
-        "sexe": "F",
+        "race": "humain",
+        "sex": "F",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -2931,8 +2931,8 @@
         ]
        },
        {
-        "espece": "halfling",
-        "sexe": "M",
+        "race": "halfling",
+        "sex": "M",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -2991,8 +2991,8 @@
         ]
        },
        {
-        "espece": "halfling",
-        "sexe": "F",
+        "race": "halfling",
+        "sex": "F",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -3051,8 +3051,8 @@
         ]
        },
        {
-        "espece": "nain",
-        "sexe": "M",
+        "race": "nain",
+        "sex": "M",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -3111,8 +3111,8 @@
         ]
        },
        {
-        "espece": "nain",
-        "sexe": "F",
+        "race": "nain",
+        "sex": "F",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -3171,8 +3171,8 @@
         ]
        },
        {
-        "espece": "gnome",
-        "sexe": "M",
+        "race": "gnome",
+        "sex": "M",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -3231,8 +3231,8 @@
         ]
        },
        {
-        "espece": "gnome",
-        "sexe": "F",
+        "race": "gnome",
+        "sex": "F",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -3291,8 +3291,8 @@
         ]
        },
        {
-        "espece": "ogre",
-        "sexe": "M",
+        "race": "ogre",
+        "sex": "M",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -3351,8 +3351,8 @@
         ]
        },
        {
-        "espece": "ogre",
-        "sexe": "F",
+        "race": "ogre",
+        "sex": "F",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -3411,8 +3411,8 @@
         ]
        },
        {
-        "espece": "haut-elfe",
-        "sexe": "M",
+        "race": "haut-elfe",
+        "sex": "M",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -3471,8 +3471,8 @@
         ]
        },
        {
-        "espece": "haut-elfe",
-        "sexe": "F",
+        "race": "haut-elfe",
+        "sex": "F",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -3531,8 +3531,8 @@
         ]
        },
        {
-        "espece": "elfe-sylvain",
-        "sexe": "M",
+        "race": "elfe-sylvain",
+        "sex": "M",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -3591,8 +3591,8 @@
         ]
        },
        {
-        "espece": "elfe-sylvain",
-        "sexe": "F",
+        "race": "elfe-sylvain",
+        "sex": "F",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -3651,8 +3651,8 @@
         ]
        },
        {
-        "espece": "gobelin",
-        "sexe": "M",
+        "race": "gobelin",
+        "sex": "M",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -3711,8 +3711,8 @@
         ]
        },
        {
-        "espece": "gobelin",
-        "sexe": "F",
+        "race": "gobelin",
+        "sex": "F",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -3771,8 +3771,8 @@
         ]
        },
        {
-        "espece": "orc",
-        "sexe": "M",
+        "race": "orc",
+        "sex": "M",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -3831,8 +3831,8 @@
         ]
        },
        {
-        "espece": "orc",
-        "sexe": "F",
+        "race": "orc",
+        "sex": "F",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -3891,8 +3891,8 @@
         ]
        },
        {
-        "espece": "homme-bete",
-        "sexe": "M",
+        "race": "homme-bete",
+        "sex": "M",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -3951,8 +3951,8 @@
         ]
        },
        {
-        "espece": "homme-bete",
-        "sexe": "F",
+        "race": "homme-bete",
+        "sex": "F",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -4011,8 +4011,8 @@
         ]
        },
        {
-        "espece": "goule",
-        "sexe": "M",
+        "race": "goule",
+        "sex": "M",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -4071,8 +4071,8 @@
         ]
        },
        {
-        "espece": "goule",
-        "sexe": "F",
+        "race": "goule",
+        "sex": "F",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -4131,8 +4131,8 @@
         ]
        },
        {
-        "espece": "skaven",
-        "sexe": "M",
+        "race": "skaven",
+        "sex": "M",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -4191,8 +4191,8 @@
         ]
        },
        {
-        "espece": "skaven",
-        "sexe": "F",
+        "race": "skaven",
+        "sex": "F",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -4251,8 +4251,8 @@
         ]
        },
        {
-        "espece": "elfe-noir",
-        "sexe": "M",
+        "race": "elfe-noir",
+        "sex": "M",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -4311,8 +4311,8 @@
         ]
        },
        {
-        "espece": "elfe-noir",
-        "sexe": "F",
+        "race": "elfe-noir",
+        "sex": "F",
         "valeurs": [
          {
           "repere": "nom-complet",
@@ -28245,7 +28245,7 @@
     "w": 32,
     "h": 38
    },
-   "groups": [
+   "groupes": [
     "bonheur"
    ]
   },
@@ -51101,7 +51101,7 @@
     },
     "billets": {
      "diligence": {
-      "prix": {
+      "price": {
        "exterieur": 48,
        "interieur": 96
       },
@@ -51113,14 +51113,14 @@
        "paliers": [
         {
          "seuil": 0,
-         "prix": {
+         "price": {
           "exterieur": 36,
           "interieur": 72
          }
         },
         {
          "seuil": 6,
-         "prix": {
+         "price": {
           "exterieur": 24,
           "interieur": 48
          }

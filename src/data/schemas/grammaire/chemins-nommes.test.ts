@@ -130,7 +130,7 @@ describe('chemins nommés par leur schéma', () => {
       [detailRecipeSchema, ['courses'], 'rangs'],
       [restPlacesSchema, ['maison'], 'chez soi'],
       [sceneSchema, ['rest', 'maison'], 'repos › chez soi'],
-      [placeServiceSchema, ['rest', 'quality'], 'repos › qualité'],
+      [placeServiceSchema, ['rest', 'qualiteDuRepos'], 'repos › qualité'],
     ] as const) expect(cheminLisible(lieuDe(schema, {}, chemin, cat))).toBe(nom);
     for (const cle of ['focusNoMiscastOnDouble', 'castNoMiscastOnDouble']) {
       expect(cheminLisible(lieuDe(combatFeatureSchema, {}, [cle], cat))).toMatch(/^aucune Imparfaite sur un double réussi /);

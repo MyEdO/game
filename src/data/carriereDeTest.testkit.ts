@@ -17,14 +17,14 @@ const SOURCE = { book: 'livre-de-base', page: 1 };
  *  Standing de son rang. */
 export const niveauxDeTest = (carriere: Id<'career'>, premier: number, dernier: number): NiveauDeTest[] =>
   Array.from({ length: dernier - premier + 1 }, (_, i) => premier + i).map((level) => ({
-    id: `${carriere}-${level}`, type: 'careerLevels', label: `Rang ${level}`, career: { id: carriere }, level, skills: [], talents: [], trappings: [],
-    characteristics: level === premier ? CHAR_KEYS.slice(0, premier + 2) : [CHAR_KEYS[level + 1]], status: { tier: 'bronze', standing: level }, source: SOURCE,
+    id: `${carriere}-${level}`, type: 'careerLevels', label: `Rang ${level}`, carriere: { id: carriere }, level, skills: [], talents: [], trappings: [],
+    characteristics: level === premier ? CHAR_KEYS.slice(0, premier + 2) : [CHAR_KEYS[level + 1]], statut: { tier: 'bronze', standing: level }, source: SOURCE,
   }));
 
 /** Un niveau alternatif des niveaux `alternatifA`, sans contenu. */
 export const alternatifDeTest = (id: string, alternatifA: readonly string[], champs: Partial<NiveauDeTest> = {}): NiveauDeTest => ({
   id, type: 'careerLevels', label: 'Variante', alternatifA: [...alternatifA], skills: [], talents: [], trappings: [],
-  status: { tier: 'argent', standing: 1 }, source: SOURCE, ...champs,
+  statut: { tier: 'argent', standing: 1 }, source: SOURCE, ...champs,
 } as NiveauDeTest);
 
 /** Trois carrières de fixture : `etude` aux niveaux 1 à 5, `suite` aux niveaux 3 à 5 qui la prolonge, `autre` aux niveaux 1 à 4 ;
@@ -83,8 +83,8 @@ export function poserLaCarriereDeTest(nom: string, statuts: readonly Status[] = 
   poserLeDataset('talents', (livre) => [...livre, { id: talent, type: 'talents', label: `${nom} talent`, max: 1, test: null, specs: [], source: SOURCE }]);
   poserLeDataset('careers', (livre) => [...livre, { id: carriere, type: 'careers', label: nom, class: { id: livre[0].class.id }, source: SOURCE }]);
   poserLeDataset('careerLevels', (livre) => [...livre, ...statuts.map((status, i) => ({
-    id: `${carriere}-${i + 1}`, type: 'careerLevels' as const, label: nom, career: { id: carriere }, level: i + 1, skills: [{ id: competence }], talents: [{ id: talent }],
-    trappings: [], characteristics: ['sociabilite' as const], status, source: SOURCE, ...(i === 0 ? { gain: { id: competence } } : {}),
+    id: `${carriere}-${i + 1}`, type: 'careerLevels' as const, label: nom, carriere: { id: carriere }, level: i + 1, skills: [{ id: competence }], talents: [{ id: talent }],
+    trappings: [], characteristics: ['sociabilite' as const], statut: status, source: SOURCE, ...(i === 0 ? { gain: { id: competence } } : {}),
   }))]);
   return { carriere, talent };
 }

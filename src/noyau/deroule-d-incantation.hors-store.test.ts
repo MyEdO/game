@@ -115,7 +115,7 @@ const CAT = catalogueDeTest({
     }),
     projectile(SP, { cn: 4, damage: 8 }),
     sort(SF, { domainId: { id: FEU } as never }),
-    projectile(SB, { breathAttack: { indice: { bonusOf: 'endurance' }, portee: { sum: [20, { bonusOf: 'endurance' }] } } }),
+    projectile(SB, { breathAttack: { indice: { bonusOf: 'endurance' }, range: { sum: [20, { bonusOf: 'endurance' }] } } }),
     sort(P, { family: 'invocation', ecole: 'Invocation' }),
     projectile(PP, { family: 'invocation', ecole: 'Invocation', damage: 4 }),
   ],

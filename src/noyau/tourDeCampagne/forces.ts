@@ -119,7 +119,7 @@ export function contratsRetenus(s: Jeu & CatalogueDeLaPartie, lieu: IdDeLieu, c:
   if (min === undefined || !ouverts.length) return ouverts;
   const porteur = effectifDeLaCompagnie(s, c.id).find((h) => !h.dead)?.id;
   return ouverts.filter(({ offre }) => !walkFlow(offre.flow, (n) =>
-    (n.kind === 'effet' && n.effet.type === 'setObjective' && (montantAuSoldeDeLObjectif(s, n.effet, porteur) ?? 0) - (offre.prix ? toBrass(prixHorsChoix(s, offre.prix, porteur).montant) : 0) >= min ? 'stop' : undefined)));
+    (n.kind === 'effet' && n.effet.type === 'setObjective' && (montantAuSoldeDeLObjectif(s, n.effet, porteur) ?? 0) - (offre.price ? toBrass(prixHorsChoix(s, offre.price, porteur).montant) : 0) >= min ? 'stop' : undefined)));
 }
 
 /** Un contrat que la compagnie `c` retient au lieu `lieu` (`contratsRetenus`) l'y attend-il : tous comptent, sauf l'exclusif qu'une

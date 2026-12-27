@@ -34,7 +34,7 @@ function catalogueDeLaTaille(): Catalogue {
   return composer({
     ...biblio,
     'trappings.json': [...biblio['trappings.json'], epee],
-    'sizes.json': { ...biblio['sizes.json'], versionDePossession: { facteurs: { grande: { enc: 2, prix: 2 } }, sauf: [], armureParCran: { enc: 1, prix: 2 }, impossiblesHorsDeTaille: [], groupesImpossiblesTropPetits: [] } },
+    'sizes.json': { ...biblio['sizes.json'], versionDePossession: { facteurs: { grande: { enc: 2, price: 2 } }, sauf: [], armureParCran: { enc: 1, price: 2 }, impossiblesHorsDeTaille: [], groupesImpossiblesTropPetits: [] } },
   }, socle.composition);
 }
 

@@ -97,7 +97,7 @@ describe('l’aéronef se pose en tout lieu', () => {
 describe('l’équipage à l’escale (MDG 14 l.230-232)', () => {
   it.each([[COGUE, 0], [CHALAND, 5], [ZEPPELIN, 5]])('%s : après un jour, %i jours sans vivre frais', (vehicleId, jours) => {
     const { getState, setState } = pose(vehicleId);
-    setState({ vessel: { ...getState().vessel!, crew: [{ roleId: 'marin', count: 1 }], porteurDeLEquipage: { regimeDeBord: { joursSansVivreFrais: 5, joursDeSoupe: 0 } } } });
+    setState({ vessel: { ...getState().vessel!, crew: [{ role: 'marin', count: 1 }], porteurDeLEquipage: { regimeDeBord: { joursSansVivreFrais: 5, joursDeSoupe: 0 } } } });
     getState().avancerLHorloge(MINUTES_PER_DAY);
     expect(getState().vessel!.porteurDeLEquipage?.regimeDeBord?.joursSansVivreFrais).toBe(jours);
   });

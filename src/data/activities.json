@@ -6522,7 +6522,7 @@
                     "niveau": 3
                   }
                 },
-                "qualites": [
+                "qualities": [
                   {
                     "id": "raffine"
                   },
@@ -6623,7 +6623,7 @@
                     "niveau": 3
                   }
                 },
-                "qualites": [
+                "qualities": [
                   {
                     "id": "raffine"
                   },
@@ -13440,7 +13440,7 @@
         ],
         "auLieu": true,
         "fretEnRabais": {
-          "fret": {
+          "cargo": {
             "id": "bois-mer"
           },
           "parUnite": {
@@ -15028,7 +15028,7 @@
     "temps": {
       "activites": 1
     },
-    "prix": {
+    "price": {
       "montant": {
         "deLEntreprise": {
           "base": "cout",
@@ -18685,7 +18685,7 @@
       "page": 66,
       "note": "LSS 42 l.75-79"
     },
-    "prix": {
+    "price": {
       "montant": {
         "brass": 24
       },
@@ -19519,7 +19519,7 @@
             "ops": [
               {
                 "op": "poserDesQualites",
-                "qualites": [
+                "qualities": [
                   {
                     "id": "incassable"
                   }
@@ -19775,7 +19775,7 @@
     "temps": {
       "activites": 1
     },
-    "prix": {
+    "price": {
       "montant": {
         "brass": 720
       },
@@ -19843,7 +19843,7 @@
     "temps": {
       "activites": 1
     },
-    "prix": {
+    "price": {
       "montant": {
         "brass": 960
       },
@@ -20118,7 +20118,7 @@
     "temps": {
       "activites": 1
     },
-    "prix": {
+    "price": {
       "montant": {
         "brass": 240
       },
@@ -20907,63 +20907,63 @@
             {
               "id": "exaltante",
               "dr": 2,
-              "qualite": {
+              "quality": {
                 "id": "brassee-exaltante"
               }
             },
             {
               "id": "reparatrice",
               "dr": 4,
-              "qualite": {
+              "quality": {
                 "id": "brassee-reparatrice"
               }
             },
             {
               "id": "fortifiante",
               "dr": 6,
-              "qualite": {
+              "quality": {
                 "id": "brassee-fortifiante"
               }
             },
             {
               "id": "vivifiante",
               "dr": 2,
-              "qualite": {
+              "quality": {
                 "id": "brassee-vivifiante"
               }
             },
             {
               "id": "stabilisante",
               "dr": 2,
-              "qualite": {
+              "quality": {
                 "id": "brassee-stabilisante"
               }
             },
             {
               "id": "clemente",
               "dr": 4,
-              "qualite": {
+              "quality": {
                 "id": "brassee-clemente"
               }
             },
             {
               "id": "punitive",
               "dr": -4,
-              "qualite": {
+              "quality": {
                 "id": "brassee-punitive"
               }
             },
             {
               "id": "indigeste",
               "dr": -4,
-              "qualite": {
+              "quality": {
                 "id": "brassee-indigeste"
               }
             },
             {
               "id": "ruineuse",
               "dr": -4,
-              "qualite": {
+              "quality": {
                 "id": "brassee-ruineuse"
               }
             }

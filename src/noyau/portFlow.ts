@@ -695,7 +695,7 @@ export function refusDEmbauche(roleId: string, refusDuQuai: RaisonDuRefus | null
 /** Refus de débarquer un membre du rôle `roleId` : `refusDuQuai` (`refusDeGesteAQuai`), ou aucun membre de ce rôle
  *  à bord ; `null` sinon. Tombe dans `renvoyerLEquipage`, lu par l'écran d'escale. */
 export function refusDeDebarquement(vessel: Jeu['vessel'], roleId: string, refusDuQuai: RaisonDuRefus | null): RaisonDuRefus | null {
-  return refusDuQuai ?? (vessel?.crew?.some((h) => h.roleId === roleId && h.count > 0) ? null : { motif: 'aucunABord', role: { id: roleId } });
+  return refusDuQuai ?? (vessel?.crew?.some((h) => h.role === roleId && h.count > 0) ? null : { motif: 'aucunABord', role: { id: roleId } });
 }
 
 /** RECRUTEMENT à quai (#228, escale-hub) : embauche `count` PNJ salariés au rôle `roleId` — fusionné
@@ -729,9 +729,9 @@ export function renvoyerLEquipage(get: Get, set: Set, roleId: string, count = 1)
   const refus = refusDeDebarquement(etat.vessel, roleId, refusDeGesteAQuai(etat));
   if (refus) { refuserGeste(get, set, refus); return []; }
   const vessel = garanti(get().vessel, 'vessel', 'navire du débarquement');
-  const inscrits = (vessel.crew ?? []).reduce((n, h) => n + (h.roleId === roleId ? h.count : 0), 0);
+  const inscrits = (vessel.crew ?? []).reduce((n, h) => n + (h.role === roleId ? h.count : 0), 0);
   const demandes = Math.max(0, Math.min(Math.floor(count), inscrits));
-  const { applique } = applyVesselCrewLoss(get, set, demandes, { roleId, registre: 'crew' }, 'congedie');
+  const { applique } = applyVesselCrewLoss(get, set, demandes, { role: roleId, registre: 'crew' }, 'congedie');
   log(get, set, applique);
   return applique;
 }
@@ -754,7 +754,7 @@ export function vivresAchetables(vessel: CampaignVessel, facteurAliments = 1, ca
 function carburantsAchetables(s: Jeu, vessel: CampaignVessel, cat: Catalogue): { id: Id<'cargo'>; prixGold: number }[] {
   const saison = currentSeason(s.gameTime, cat);
   const brulees = propulsionsDuNavire(vessel.vehicleId, vessel.upgrades, premiereVoie(vessel.vehicleId, cat), cat)
-    .flatMap(({ carburant }) => (carburant?.cargaison ? [carburant.cargaison.cargaison.id] : []));
+    .flatMap(({ carburant }) => (carburant?.cargo ? [carburant.cargo.cargo.id] : []));
   return [...new Set(brulees)].flatMap((id) => {
     const cargo = garanti(findCargoById(id, cat), id, 'marchandise que brûle le navire');
     return 'dice' in cargo.price ? [] : [{ id, prixGold: prixParPointDEnc(cargo.price[saison], cargo.voie, cat) }];

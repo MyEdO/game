@@ -54,7 +54,7 @@ describe('la guerre appauvrit un lieu', () => {
     const lu = (regles: Sous['regles'], n?: number) => {
       const neuve = partie({ [A]: garnison(100) }, { sous: SEMAINE, tenants: { [A]: GUILDE }, gouvernements: { [A]: G }, regles });
       const o = rouverte(neuve, (s) => ({ ...(n === undefined ? {} : auPays(s, { [A]: n })), worldMap: { ...s.worldMap!, places: s.worldMap!.places.map((p) => (p.id === A ? { ...p, taille: 3, richesse: 3 } : p)) } }));
-      return fermer(o, () => [richesseDuLieu(place(o, A), conditionCtxDe(etat(o))), paysDuLieu(etat(o), A as never).prix, impotLeve(etat(o), A as never, G) / recettes(etat(o), G)]);
+      return fermer(o, () => [richesseDuLieu(place(o, A), conditionCtxDe(etat(o))), paysDuLieu(etat(o), A as never).price, impotLeve(etat(o), A as never, G) / recettes(etat(o), G)]);
     };
     expect([undefined, 76, 60, 30, 5].map((n) => lu({}, n))).toEqual([[3, 0, 1], [3, 0, 1], [2, 10, expect.closeTo(0.85, 3)], [1, 25, expect.closeTo(0.6, 3)], [1, 50, expect.closeTo(0.3, 3)]]);
     expect(lu({ 'pays-qui-souffre': false }, 5)).toEqual([3, 0, 1]);

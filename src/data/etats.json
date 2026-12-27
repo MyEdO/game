@@ -1090,7 +1090,7 @@
     "perStack": true,
     "bloqueLeSoinAZero": true,
     "retireParSoins": {
-      "libelle": "Traiter l’Empoisonnement",
+      "label": "Traiter l’Empoisonnement",
       "difficulty": "intermediaire"
     },
     "effects": [
@@ -1463,7 +1463,7 @@
         "bloqueLeSoinAZero": true,
         "blessureRetenueParPion": null,
         "retireParSoins": {
-          "libelle": "Traiter l’Empoisonnement",
+          "label": "Traiter l’Empoisonnement",
           "difficulty": "intermediaire",
           "perSL": {
             "every": 1,
@@ -1825,7 +1825,7 @@
     ],
     "perStack": true,
     "retireParSoins": {
-      "libelle": "Arrêter l’Hémorragie",
+      "label": "Arrêter l’Hémorragie",
       "difficulty": "intermediaire",
       "bandage": true,
       "soinAuxAnimaux": true
@@ -1925,7 +1925,7 @@
         "resolveHeals": null,
         "bloqueLeSoinAZero": null,
         "retireParSoins": {
-          "libelle": "Arrêter l’Hémorragie",
+          "label": "Arrêter l’Hémorragie",
           "difficulty": "intermediaire",
           "intBonus": true,
           "bandage": true
@@ -2007,7 +2007,7 @@
         "resolveHeals": null,
         "bloqueLeSoinAZero": null,
         "retireParSoins": {
-          "libelle": "Arrêter l’Hémorragie",
+          "label": "Arrêter l’Hémorragie",
           "difficulty": "accessible",
           "bandage": true,
           "soinAuxAnimaux": true
@@ -4482,7 +4482,7 @@
     "maison": "Une arme de jet à Empaleuse (Javelot, LDB 62 l.88) ne loge aucune munition : LDB 62 l.250 ne nomme que flèches, carreaux et balles (lecture A54 de #6165).",
     "persistsAfterCombat": true,
     "retireParSoins": {
-      "libelle": "Retirer une munition",
+      "label": "Retirer une munition",
       "difficulty": "intermediaire",
       "perSL": {
         "every": 1,
@@ -4531,7 +4531,7 @@
         "bloqueLeSoinAZero": null,
         "blessureRetenueParPion": true,
         "retireParSoins": {
-          "libelle": "Retirer une munition",
+          "label": "Retirer une munition",
           "difficulty": "intermediaire",
           "perSL": {
             "every": 1,
@@ -4578,7 +4578,7 @@
     },
     "persistsAfterCombat": true,
     "retireParSoins": {
-      "libelle": "Retirer une munition",
+      "label": "Retirer une munition",
       "difficulty": "intermediaire",
       "perSL": {
         "every": 1,
@@ -4801,7 +4801,7 @@
     },
     "persistsAfterCombat": true,
     "retireParSoins": {
-      "libelle": "Arracher un harpon barbelé",
+      "label": "Arracher un harpon barbelé",
       "difficulty": "difficile",
       "perSL": {
         "every": 1,

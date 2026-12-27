@@ -677,7 +677,7 @@ describe('les couchages d’auberge de la scène (#5149)', () => {
     const porteur = porteurDeLaSel(revendu.sel, 'scene', idDeLaSceneEditee(revendu))!;
     const prix = (...cle: string[]) => ['rest', 'couchages', 3, 'prix', ...cle];
     const note = jouer(revendu, { geste: 'valeur', porteur, chemin: prix(), valeur: {} }, { geste: 'valeur', porteur, chemin: prix('brass'), valeur: 0 });
-    expect(sceneEditee(note).rest?.couchages?.[3].prix).toEqual({ brass: 0 });
+    expect(sceneEditee(note).rest?.couchages?.[3].price).toEqual({ brass: 0 });
     expect(refusDeLaValeur(revendu, { geste: 'valeur', porteur, chemin: ['rest', 'couchages', 3, 'id'], valeur: 'commune' }), 'son identifiant ne s’écrit que par son écrivain').toBe('nonOffert');
   });
 });
@@ -725,7 +725,7 @@ describe('les couchages déclarées de la scène se retirent dès qu’elles exi
 
   it('les couchages écrites survivent à la qualité changée puis au camp basculé', () => {
     const s = jouer(ouvrirSur(BOURG, monde()), auberge(true), retirer('repas'), sur({ repos: { qualite: 'pietre' } }), sur({ repos: { lieux: { camp: false } } }));
-    expect([couchages(s), sceneEditee(s).rest?.quality, sceneEditee(s).rest?.camp]).toEqual([['commune', 'chambre', 'grande'], 'pietre', false]);
+    expect([couchages(s), sceneEditee(s).rest?.qualiteDuRepos, sceneEditee(s).rest?.camp]).toEqual([['commune', 'chambre', 'grande'], 'pietre', false]);
   });
 });
 
@@ -1350,7 +1350,7 @@ describe('les actions d’un décor au formulaire tiré du schéma (#3606 M1e)',
   it('le prix d’une action se crée, se modifie et se supprime ; un montant à dé est refusé (MyEdO/game#5468)', () => {
     const brasero = poser('brasero');
     const une = jouer(brasero, valeur(brasero, ['usable'], { actions: [fouille('fouiller')] }));
-    const prix = (s: SessionDEdition) => decor(s).usable?.actions?.[0].prix;
+    const prix = (s: SessionDEdition) => decor(s).usable?.actions?.[0].price;
     const pose = jouer(une, valeur(une, ['usable', 'actions', 0, 'prix'], valeurNeuveDe(prixSchema)));
     expect(prix(pose), 'le prix absent se pose vide').toEqual(valeurNeuveDe(prixSchema));
     const cree = jouer(pose, valeur(pose, ['usable', 'actions', 0, 'prix', 'montant', 'brass'], 12));
@@ -1997,7 +1997,7 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
   const RELIEE: WorldMap = {
     ...emptyWorldMap('monde'),
     places: [{ id: lieuDeTest('x'), label: 'X', pos: { x: 20, y: 20 }, scene: { id: 'bourg' } }, { id: lieuDeTest('y'), label: 'Y', pos: { x: 60, y: 20 }, scene: { id: 'val' } }],
-    routes: [{ id: 'r', a: { id: lieuDeTest('x') }, b: { id: lieuDeTest('y') }, km: 12, modes: ['pied', 'diligence'], billets: { diligence: { prix: {}, depuis: { id: lieuDeTest('x') } } } }],
+    routes: [{ id: 'r', a: { id: lieuDeTest('x') }, b: { id: lieuDeTest('y') }, km: 12, modes: ['pied', 'diligence'], billets: { diligence: { price: {}, depuis: { id: lieuDeTest('x') } } } }],
   };
 
   it('ouvrir la carte d’un projet qui n’en a pas la crée vide sur un cran, son singulier édité sans sélection ; annuler la retire et rend la scène ; rouvrir le document ouvert est sans objet', () => {
@@ -2166,7 +2166,7 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
     const catalogue = catalogueDeTest({ ...livreDe(CAT), 'vehicles.json': [vehicule] });
     const route = {
       ...RELIEE.routes[0], modes: ['pied', vehicule.id],
-      billets: { [vehicule.id]: { prix: {}, depuis: RELIEE.routes[0].a, maison: 'Fixture' } },
+      billets: { [vehicule.id]: { price: {}, depuis: RELIEE.routes[0].a, maison: 'Fixture' } },
     };
     const projet = parseProject({
       type: 'projet', id: 'projet-cartographique', label: 'Projet cartographique', versionContenu: 1, maison: 'Fixture',
@@ -2421,7 +2421,7 @@ describe('les points d’intérêt d’un lieu, sur le plan du lieu de la carte 
       jouer(revendu, { geste: 'retirerCouchage', etablissement: 'absent', couchage: 'repas' }),
     ], 'un couchage déjà vendu, un établissement qui n’héberge pas ou absent : sans objet').toEqual([revendu, revendu, revendu]);
     const prix = jouer(revendu, { geste: 'valeur', porteur: { sorte: 'lieu', id: 'x' }, chemin: ['services', 0, 'rest', 'couchages', 3, 'prix'], valeur: {} });
-    expect(carte(prix).places[0].services?.[0].rest?.couchages?.[3].prix).toEqual({});
+    expect(carte(prix).places[0].services?.[0].rest?.couchages?.[3].price).toEqual({});
     expect(refusDeLaValeur(revendu, { geste: 'valeur', porteur: { sorte: 'lieu', id: 'x' }, chemin: ['services', 0, 'rest', 'couchages', 3, 'id'], valeur: 'commune' }), 'son identifiant ne s’écrit que par ses écrivains').toBe('nonOffert');
     expect(refusDeLaValeur(revendu, { geste: 'valeur', porteur: { sorte: 'lieu', id: 'x' }, chemin: ['services', 1, 'rest'], valeur: {} }), 'un forgeron n’héberge pas').toBe('nonOffert');
     const erreurs = (m: WorldMap) => validateScene(projetEdite(revendu).scenes, m, NARRATIF_VIDE).filter((w) => w.level === 'error').map((w) => w.message);
@@ -2708,7 +2708,7 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
     const autres = apparencesAdmissiblesDObjet({ trappingId: 'arme-simple' }).filter((a) => a.id !== findTrappingById('arme-simple')!.shape!.id);
     expect(choixDuChamp('presetsPnj', preset(), ['apparence', 'apparencesObjets', 'arme-simple'], cadreDeLaSession(s))?.map((c) => c.valeur)).toEqual(autres.map((a) => ({ id: a.id })));
     const choisie = jouer(s, valeur('presetsPnj', 'pnj-guet', ['apparence'], {}), valeur('presetsPnj', 'pnj-guet', ['apparence', 'apparencesObjets'], {}), valeur('presetsPnj', 'pnj-guet', ['apparence', 'apparencesObjets', 'arme-simple'], { id: autres[0].id }));
-    expect(narratif(choisie).presetsPnj[0].apparence).toEqual({ apparencesObjets: { 'arme-simple': { id: autres[0].id } } });
+    expect(narratif(choisie).presetsPnj[0].appearance).toEqual({ apparencesObjets: { 'arme-simple': { id: autres[0].id } } });
     expect(refusDeLaValeur(choisie, valeur('presetsPnj', 'pnj-guet', ['apparence', 'apparencesObjets', 'dague'], { id: autres[0].id })), 'un objet hors de ses armes').toBe('nonOffert');
   });
 
@@ -2752,7 +2752,7 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
     narratif: {
       ...emptyNarratif(),
       objets: [OBJET],
-      presetsPnj: [{ id: 'pnj-de-sonde', base: { id: 'gobelin' }, apparence: { apparencesObjets: apparencesVers(OBJET.id) } }],
+      presetsPnj: [{ id: 'pnj-de-sonde', base: { id: 'gobelin' }, appearance: { apparencesObjets: apparencesVers(OBJET.id) } }],
       etats: [{ id: 'etat-1', label: 'Nouvel état', forme: { kind: 'heros' } }],
     },
     scenes: [{ ...emptyScene('relais', 4, 4), label: 'Le relais', entities: [
@@ -2776,8 +2776,8 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
       { appearance: { apparencesObjets: Record<string, unknown> } },
     ];
     const [fouiller, ouvrir] = coffre.usable.actions.map((a) => a.flow.effet);
-    const preset = narratif(s).presetsPnj[0] as { apparence: { apparencesObjets: Record<string, unknown> } };
-    return [fouiller.objet?.id, ouvrir.ops![0].objet.id, pnj.appearance.apparencesObjets, preset.apparence.apparencesObjets];
+    const preset = narratif(s).presetsPnj[0] as { appearance: { apparencesObjets: Record<string, unknown> } };
+    return [fouiller.objet?.id, ouvrir.ops![0].objet.id, pnj.appearance.apparencesObjets, preset.appearance.apparencesObjets];
   };
 
   it('un objet de campagne référencé aux quatre positions (#4171) : le retrait est refusé, ses lieux nommés ; le renommage réécrit les deux valeurs et les deux clés sur un cran, le projet fautif, sans autre faute que la sienne ; annuler le rend', () => {

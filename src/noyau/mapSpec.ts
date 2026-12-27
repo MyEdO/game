@@ -297,7 +297,7 @@ export interface MapSpec {
   entryPoints?: Record<string, [number, number]>;
   restZones?: ({
     rect: { x: number; y: number; w: number; h: number };
-  } & Partial<Pick<NonNullable<Scene['restZones']>[number], 'places' | 'quality'>>)[];
+  } & Partial<Pick<NonNullable<Scene['restZones']>[number], 'places' | 'qualiteDuRepos'>>)[];
   effectZones?: SceneEffectZone[];
   /** Calque de ZONES DESCRIPTIVES par étage : grille de chars aux dimensions de l'étage (` `/`.` = aucune
    *  zone), compilée en `SceneEffectZone` purement descriptives (nom de pièce, sans effet mécanique). Recale
@@ -959,11 +959,11 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
   for (const rz of spec.restZones ?? []) {
     const added = addRestZone(s, rz.rect);
     s = added.scene;
-    if (rz.places || rz.quality) {
+    if (rz.places || rz.qualiteDuRepos) {
       s = {
         ...s,
         restZones: (s.restZones ?? []).map((z, i) =>
-          i === added.idx ? { ...z, ...(rz.places ? { places: rz.places } : {}), ...(rz.quality ? { quality: rz.quality } : {}) } : z,
+          i === added.idx ? { ...z, ...(rz.places ? { places: rz.places } : {}), ...(rz.qualiteDuRepos ? { qualiteDuRepos: rz.qualiteDuRepos } : {}) } : z,
         ),
       };
     }

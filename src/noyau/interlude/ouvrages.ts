@@ -342,7 +342,7 @@ export function acheverLOuvrageFixe(get: Get, { proprietaire: h, ouvrage }: Chan
   const { objet: modele } = don;
   const unites = don.unites === undefined ? undefined : unitesRendues(don.unites, o.rendement, sl);
   const spec = prises.flatMap((v) => v.specialisation ?? [])[0];
-  const qualities = qualitesALaNaissance(prises.flatMap((v) => v.qualite?.id ?? []), cat);
+  const qualities = qualitesALaNaissance(prises.flatMap((v) => v.quality?.id ?? []), cat);
   const objet = garanti(objetDeLOuvrage({ id: modele.id, spec, qualities }, h, get().forgerUnId, cat), modele.id, 'objet du travail');
   return { lines: [recevoirLOuvrage(h, unites === undefined ? objet : { ...objet, qty: unites }, activite, cat)], flows };
 }

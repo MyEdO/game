@@ -428,7 +428,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
   });
 
   it('lever le Symptôme qui aveugle vaut', () => {
-    const maladie = garanti(collectionDuCatalogue('maladies', CATALOGUES[coeur]).find((m) => m.symptoms?.some((y) => y.symptomId === 'ecoulement-oculaire')), 'ecoulement-oculaire', 'maladie');
+    const maladie = garanti(collectionDuCatalogue('maladies', CATALOGUES[coeur]).find((m) => m.symptoms?.some((y) => y.symptom === 'ecoulement-oculaire')), 'ecoulement-oculaire', 'maladie');
     const malade = { auteurEst: { diseases: [{ ...garanti(contractDisease(maladie.id, undefined, CATALOGUES[coeur]), maladie.id, 'maladie'), phase: 'active' as const }] } };
     const essuyer: GameOp[] = [{ op: 'suppressSymptom', symptom: { id: 'ecoulement-oculaire' }, durationRounds: 3 }] as GameOp[];
     const atteint = face(coeur, malade);

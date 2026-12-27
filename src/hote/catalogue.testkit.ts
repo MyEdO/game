@@ -128,8 +128,8 @@ export const LIVRE_D_UNE_RECRUE = {
     [1, ['capacite-de-combat', 'endurance', 'force-mentale']], [2, ['capacite-de-tir']], [3, ['initiative']], [4, ['sociabilite']],
   ] as const).map(([level, characteristics]) => ({
     id: `${CARRIERE_DE_LA_RECRUE}-${level}`, type: 'careerLevels', label: `Niveau ${level} de la recrue`, source: SOURCE_DE_LA_RECRUE,
-    career: { id: CARRIERE_DE_LA_RECRUE }, level, skills: level === 1 ? COMPETENCES_DE_LA_RECRUE : [], talents: level === 1 ? TALENTS_DE_LA_RECRUE : [],
-    characteristics, status: { tier: 'argent', standing: level }, trappings: [],
+    carriere: { id: CARRIERE_DE_LA_RECRUE }, level, skills: level === 1 ? COMPETENCES_DE_LA_RECRUE : [], talents: level === 1 ? TALENTS_DE_LA_RECRUE : [],
+    characteristics, statut: { tier: 'argent', standing: level }, trappings: [],
   } as const)),
   'species.json': [{
     id: ESPECE_DE_LA_RECRUE, type: 'species', label: 'Espèce de la recrue', source: SOURCE_DE_LA_RECRUE, refChar: 'humain',

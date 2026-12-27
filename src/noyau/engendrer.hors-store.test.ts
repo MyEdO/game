@@ -256,7 +256,7 @@ describe('la sortie « établissement »', () => {
   /** La ville, le bronze, le cerf, la cuisine complète, le ragoût, le lit commun ; aucun second plat. */
   const DES = { situation: 1, rang: 1, nom: 3, cuisine: 1, plat: 1, lit: 3 };
   const AVEC_SECOND = { ...DES, plat: 3, second: 1 };
-  const DE_L_AUTEUR: PlaceService = { id: ENSEIGNE, kind: { id: AUBERGE }, label: 'Ancien nom', scene: { id: 'relais' }, rest: { quality: 'grande' } };
+  const DE_L_AUTEUR: PlaceService = { id: ENSEIGNE, kind: { id: AUBERGE }, label: 'Ancien nom', scene: { id: 'relais' }, rest: { qualiteDuRepos: 'grande' } };
   const REECRIRE = { ...TIRER_LA_TAVERNE, lieu: { lieu: { id: BOURG }, etablissement: { id: ENSEIGNE } } } as const satisfies Effect;
   const ETABLISSEMENT = (des: Readonly<Record<string, number>>) => ({
     kind: { id: AUBERGE }, label: 'Rangée 1', rest: { quality: 'pietre', couchages: [expect.objectContaining({ id: 'commune', prix: { brass: 10 } })] },

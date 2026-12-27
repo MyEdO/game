@@ -385,7 +385,7 @@ const variationDEquipage = (s: Jeu, coque: Combatant, o: Extract<OpABord, { op: 
 function changerLEquipage(get: Get, set: Set, coque: Combatant, delta: number, roleId: string | undefined, sansSolde: 'jusquAuPort' | DureeEnJours | undefined, faceDuPoste: number | undefined, source: SourceDuFait | undefined, cat: Catalogue): EntreeDuJournal[] {
   const terme = sansSolde === undefined || sansSolde === 'jusquAuPort' ? {} : { jusqua: Math.round(get().gameTime + dureeEnJours(sansSolde, cat) * MINUTES_PER_DAY) };
   const { applique, variation } = applyVesselCrewLoss(get, set, -delta, delta <= 0 ? { postes: postesPerdus(get(), -delta, faceDuPoste) } : {
-    roleId: roleId ?? garanti(roleParDefaut(get().catalogue), 'parDefaut', 'rôle d’équipage par défaut').id, registre: sansSolde ? 'recueillisSansSolde' : 'crew', ...terme,
+    role: roleId ?? garanti(roleParDefaut(get().catalogue), 'parDefaut', 'rôle d’équipage par défaut').id, registre: sansSolde ? 'recueillisSansSolde' : 'crew', ...terme,
   }, delta <= 0 ? 'perte' : sansSolde ? 'recueilli' : 'recrue', source);
   if (delta <= 0 || -variation >= delta) return applique;
   return [...applique, entreeSansObjet(coque, { op: 'equipage', ...(roleId !== undefined ? { role: roleId } : {}) })];
@@ -447,12 +447,12 @@ export function opsDeRetourDEquipage(avant: RegistresDuRetour | null, apres: Reg
   for (const registre of REGISTRES_DU_BORD) {
     const pertes = new Map<string, Omit<CrewHireATerme, 'count'> & { perdus: number }>();
     for (const [lignes, signe] of [[avant?.[registre], 1], [apres?.[registre], -1]] as const) {
-      for (const { roleId, jusqua, count } of (lignes ?? []) as readonly CrewHireATerme[]) {
+      for (const { role: roleId, jusqua, count } of (lignes ?? []) as readonly CrewHireATerme[]) {
         const cle = `${roleId}@${jusqua ?? ''}`;
-        pertes.set(cle, { roleId, jusqua, perdus: (pertes.get(cle)?.perdus ?? 0) + signe * count });
+        pertes.set(cle, { role: roleId, jusqua, perdus: (pertes.get(cle)?.perdus ?? 0) + signe * count });
       }
     }
-    for (const { roleId, jusqua, perdus } of pertes.values()) {
+    for (const { role: roleId, jusqua, perdus } of pertes.values()) {
       const id = parserSousCatalogue(idDeRoleABord, roleId, cat);
       if (!id.success) continue;
       const delta = Math.min(restants, perdus);

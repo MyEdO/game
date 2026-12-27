@@ -24,13 +24,13 @@ import {
 export const file = 'maladies.json';
 export const famille = 'entite';
 
-type TestsDeFin = { id: string; endTestDifficulty?: unknown; epreuveTiree?: unknown; symptoms: { symptomId: string }[]; selonLePorteur?: { symptoms: { symptomId: string }[] }[]; suite?: { symptoms: string[] }[] };
+type TestsDeFin = { id: string; endTestDifficulty?: unknown; epreuveTiree?: unknown; symptoms: { symptom: string }[]; selonLePorteur?: { symptoms: { symptom: string }[] }[]; suite?: { symptoms: string[] }[] };
 type SymptomesDeMaladie = { [C in 'symptoms' | 'selonLePorteur' | 'suite']?: TestsDeFin[C] | null };
 type VoiesDeContagion = SymptomesDeMaladie & { contagionParContact?: unknown; epreuveTiree?: unknown };
 
 /** Les symptômes que déclare une maladie, à tout porteur et à toute phase. FOH 48 l.15 ; Lustria 79 l.17-19 */
 const symptomesDeclares = ({ symptoms, selonLePorteur, suite }: SymptomesDeMaladie): string[] => [
-  ...[symptoms ?? [], ...(selonLePorteur ?? []).map((r) => r.symptoms)].flatMap((l) => l.map((s) => s.symptomId)),
+  ...[symptoms ?? [], ...(selonLePorteur ?? []).map((r) => r.symptoms)].flatMap((l) => l.map((s) => s.symptom)),
   ...(suite ?? []).flatMap((p) => p.symptoms),
 ];
 
@@ -90,7 +90,7 @@ const champs = {
   /** MSR 08 l.72 ; EDO 11 l.113 ; Lustria 79 l.13, l.134 ; CRB 039 l.85. */
   contagionParContact: z.boolean().optional(),
   /** EDOC 08 l.104-108. */
-  dailyTest: nommerChamps(z.strictObject({ test: noeudTestFixe(flowDuSymptomeSchema, { echecSeulServi: 'plat' }), symptomId: idDe('symptome') }), { test: { label: 'Test' }, symptomId: { label: 'symptôme' } }).optional(),
+  dailyTest: nommerChamps(z.strictObject({ test: noeudTestFixe(flowDuSymptomeSchema, { echecSeulServi: 'plat' }), symptom: idDe('symptome') }), { test: { label: 'Test' }, symptom: { label: 'symptôme' } }).optional(),
   /** EDOC 08 l.122. */
   mutation: nommerChamps(z.strictObject({ afterDays: z.number(), into: idDe('maladie') }), { afterDays: { label: 'délai en jours' }, into: { label: 'maladie résultante' } }).optional(),
   /** MDG 14 l.232. */
