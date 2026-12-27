@@ -242,10 +242,10 @@ export interface Blason { champ?: string; embleme?: string; place?: { x: number;
 /** Un verbe de la partie et ses arguments. */
 export interface Appel { type: string; args: unknown[] }
 
-/** La fiche qu'un hôte montre, en statbloc : le porteur qu'elle décrit (`ficheDuPorteur`), par son id, et la
- *  possession qu'il a choisie (`objet`, l'`uid` de l'instance qui la désigne, `PossessionDeLaFiche`). Un état de
- *  l'hôte, jamais de la partie. */
-export interface FicheOuverte { porteur: string; objet?: string }
+/** La fiche qu'un hôte montre, en statbloc : le porteur qu'elle décrit (`ficheDuPorteur`), par son id, la
+ *  possession qu'il a choisie (`objet`, l'`uid` de l'instance qui la désigne, `PossessionDeLaFiche`), et combien il en donne ou en
+ *  pose à la fois (`nombre`, une sans lui). Un état de l'hôte, jamais de la partie. */
+export interface FicheOuverte { porteur: string; objet?: string; nombre?: number }
 
 /** La création d'un héros qu'un hôte montre : la page ouverte de la création en cours de son siège (`Jeu.creation`,
  *  `creationDuSiege`), `null` pour la première, que `zonesDeLaCreation` lit au brouillon quand il arrive. Un état de

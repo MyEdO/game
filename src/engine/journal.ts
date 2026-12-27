@@ -680,7 +680,7 @@ export type RaisonDuRefus =
   | { motif: 'domainCap'; cap: number }
   | { motif: 'prevDomain'; domain: { id: string }; advances: number; known: number; sorts: number; augmentations: number }
   | { motif: 'protectionInterdite'; qui: NomDeDonnee; carriere: { id: string } }
-  | { motif: 'campSansCompagnie' | 'groupeEngage' }
+  | { motif: 'campSansCompagnie' | 'groupeEngage' | 'personneTropCharge' | 'chargeSansPreneur' }
   | { motif: 'sansBienDePrix' | 'sansAllie' }
   | { motif: 'reserveInsuffisante'; qui: NomDeDonnee; reserve: ReserveVariee; n: number; stock: number }
   | { motif: 'membresTropCharges'; membres: readonly { qui: NomDeDonnee; porte: number; max: number }[] }
@@ -1431,6 +1431,8 @@ export type GesteJoue =
   | { verbe: 'inscrire'; sort: { id: string }; objet: ObjetTenu }
   | { verbe: 'sortir'; objet: ObjetTenu }
   | { verbe: 'transmettre'; objet: ObjetTenu; a: Designe }
+  /** Combien d'objets changent de sac dans le groupe, et qui déborde encore, de combien. MyEdO/game#7875 */
+  | { verbe: 'repartir'; objets: number; restent: readonly { qui: NomDeDonnee; de: number }[] }
   | { verbe: 'presenterLeBillet'; mode: TravelMode }
   | { verbe: 'accorderLaRelache'; accordee: boolean }
   /** `levee` : la pause au prochain Round demandée, sinon retirée. */

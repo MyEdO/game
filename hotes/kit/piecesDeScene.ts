@@ -1,8 +1,9 @@
 /**
  * LES PIÈCES D'UN ÉCRAN EN SCÈNE (MyEdO/game#7875) : la page et sa tête, le panneau, l'appel, l'outil, la ligne qui se choisit,
- * les onglets, les modes, la tuile, les scores, les puces, la bourse, la barre de Blessures, le membre en rond ou en pied. Chaînes HTML que dessine `piecesDeScene.css`,
+ * les onglets, les modes, la tuile, les scores, les puces, la bourse, la barre de Blessures, la mesure et la charge, le membre en rond ou en pied. Chaînes HTML que dessine `piecesDeScene.css`,
  * aux teintes `--gs-*` du thème ; un texte s'y donne nu, un `corps`, un `pied` ou une `sous` en HTML.
  */
+import type { ChargeDuMembre } from '../../src/hote/charge';
 import type { MarcheurEnScene } from '../../src/hote/enScene';
 import type { DessinsDeLHote } from './elements';
 import { esc, picto } from './kit';
@@ -58,9 +59,9 @@ export const ongletsDeScene = (onglets: readonly ValeurDeScene[]): string => val
 /** Un choix en segments. */
 export const modesDeScene = (modes: readonly ValeurDeScene[]): string => valeurs('gs-modes', modes);
 
-/** Un chiffre et ce qu'il compte ; avec `attrs`, il se presse. */
-export interface ScoreDeScene { valeur: string; nom: string; attrs?: string; tenue?: boolean }
-const unScore = ({ valeur, nom, attrs, tenue }: ScoreDeScene): string => (attrs === undefined ? `<span>${esc(valeur)}<small>${esc(nom)}</small></span>`
+/** Un chiffre et ce qu'il compte ; avec `attrs`, il se presse ; `mal` : il dessert. */
+export interface ScoreDeScene { valeur: string; nom: string; attrs?: string; tenue?: boolean; mal?: boolean; bulle?: string }
+const unScore = ({ valeur, nom, attrs, tenue, mal, bulle: dit }: ScoreDeScene): string => (attrs === undefined ? `<span${mal ? ' class="mal"' : ''}${bulle(dit)}>${esc(valeur)}<small>${esc(nom)}</small></span>`
   : `<button type="button" aria-pressed="${!!tenue}" ${attrs}>${esc(valeur)}<small>${esc(nom)}</small></button>`);
 /** Des chiffres côte à côte, `parRang` à la ligne. */
 export const scoresDeScene = (scores: readonly ScoreDeScene[], parRang: number): string =>
@@ -91,6 +92,15 @@ export function vieDeScene([courant, max]: MarcheurEnScene['vie']): string {
   return `<span class="gs-vie${courant <= 0 ? ' perdue' : 2 * courant < max ? ' blesse' : ''}"><i style="width:${part}%"></i></span>`;
 }
 
+/** Une mesure : son `nom`, sa `valeur` et sa barre ; avec `attrs`, son nom se presse ; `passee` : au-delà de sa limite, à la couleur de ce qui dessert, `cout` dessous. */
+export const mesureDeScene = ({ nom, valeur, barre, attrs, passee, cout, bulle: dit }: { nom: string; valeur: string; barre: string; attrs?: string; passee?: boolean; cout?: string | null; bulle?: string }): string =>
+  `<span class="gs-mesure${passee ? ' passee' : ''}"${bulle(dit)}>${attrs === undefined ? `<b>${esc(nom)}</b>` : `<button type="button" ${attrs}>${esc(nom)}</button>`}<em>${esc(valeur)}</em>${barre}${dessous(cout)}</span>`;
+/** La barre de `courant` sur `max`. */
+export const jaugeDeScene = (courant: number, max: number): string => `<span class="gs-jauge"><i style="width:${Math.min(100, Math.round((100 * Math.max(0, courant)) / Math.max(1, max)))}%"></i></span>`;
+/** L'Encombrement d'un membre sur sa limite, ce que sa charge lui coûte dessous quand elle la dépasse, en bulle sinon. */
+export const chargeDeScene = ({ porte, limite, cout, bulle: dit }: Omit<ChargeDuMembre, 'immobile'>): string =>
+  mesureDeScene({ nom: 'Encombrement', valeur: `${porte} / ${limite}`, barre: jaugeDeScene(porte, limite), passee: porte > limite, cout, bulle: dit });
+
 const INSIGNES = { chef: 'objet/couronne', lieutenant: 'interface/etoile' } as const;
 /** L'insigne du rang `rang` dans la bande, vide sans rang. */
 export const insigneDeScene = (rang: Rang, d: DessinsDeLHote): string => (rang ? `<i class="gs-insigne ${rang}">${picto(d.icone(INSIGNES[rang]))}</i>` : '');
@@ -100,9 +110,9 @@ export const rondDeScene = (id: string, rang: Rang, d: DessinsDeLHote): string =
 /** La figurine en pied du combattant `id`, à son insigne. */
 export const piedDeScene = (id: string, rang: Rang, d: DessinsDeLHote): string => `<span class="gs-pied">${d.figurine?.(id) ?? ''}${insigneDeScene(rang, d)}</span>`;
 
-/** La page d'un écran en scène, de classe `classe` : son titre, son `insigne` devant lui, et la ligne `sous`, ce qui vient d'y être refusé, ses outils, puis son corps. */
-export const pageDeScene = ({ classe, titre, insigne = '', sous = '', outils = [], refus, corps }: { classe: string; titre: string; insigne?: string; sous?: string; outils?: readonly GesteDeScene[]; refus: string | null; corps: string }): string =>
+/** La page d'un écran en scène, de classe `classe` : son titre, son `insigne` devant lui, et la ligne `sous`, ce qui vient d'y être refusé ou fait (`dit`), ses outils, puis son corps. */
+export const pageDeScene = ({ classe, titre, insigne = '', sous = '', outils = [], refus, dit, corps }: { classe: string; titre: string; insigne?: string; sous?: string; outils?: readonly GesteDeScene[]; refus: string | null; dit?: string | null; corps: string }): string =>
   `<div class="gs-chrome gs-ecran ${classe}">
-    <header><h1>${insigne}${esc(titre)}</h1>${sous}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}${outilsDeScene(outils)}</header>
+    <header><h1>${insigne}${esc(titre)}</h1>${sous}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : dit ? `<p class="gs-dit" role="status">${esc(dit)}</p>` : ''}${outilsDeScene(outils)}</header>
     ${corps}
   </div>`;

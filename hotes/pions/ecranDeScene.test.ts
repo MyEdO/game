@@ -211,7 +211,7 @@ it('Échap referme la fenêtre ouverte sur la scène, même quand elle tient le 
 it('la page du groupe se pose devant la scène assombrie : ses membres debout, ce que porte celui que l’on a choisi, ses rôles au départ d’un voyage', () => {
   const { racine, ecran } = aLEcran();
   const membre = (id: string, nom: string): VueDeLaCompagnie['membres'][number] => ({
-    id, nom, qui: null, caractere: null, vie: [9, 9], etats: [], troupe: null, renvoi: { jeu: { type: 'fenetreFermer', args: ['carte'] }, refus: null },
+    id, nom, qui: null, caractere: null, vie: [9, 9], etats: [], charge: { porte: 3, limite: 9, cout: null, bulle: 'Au-delà de 9', immobile: false }, troupe: null, renvoi: { jeu: { type: 'fenetreFermer', args: ['carte'] }, refus: null },
     roles: [
       { id: 'guetter', libelle: `Guet de ${nom}`, famille: 'marche', effet: 'Voir venir', competence: null, tenu: true, refus: null, jeu: { type: 'fenetreFermer', args: ['carte'] } },
       { id: 'pister', libelle: 'Pister', famille: 'vivres', effet: 'Du gibier', competence: null, tenu: false, refus: 'Aucun gibier ici', jeu: { type: 'fenetreFermer', args: ['carte'] } },
@@ -225,7 +225,7 @@ it('la page du groupe se pose devant la scène assombrie : ses membres debout, c
   ecran.enFond({ compagnie: { ...page, membres: page.membres.map((m) => ({ ...m, caractere: `Humeur de ${m.nom}` })) } });
   expect(racine.querySelector('.gs-corps > p')?.textContent, 'son caractère sous son nom').toBe('Humeur de Bruno');
   ecran.enFond({ compagnie: page });
-  expect([...racine.querySelectorAll('.gs-corps > :not(h3)')].map((e) => e.textContent), 'hors du départ, ce que l’on vaut, ce que l’on porte et le rôle que l’on tient').toEqual(['45Mêlée', 'Dague45 au Test', 'Corde', 'Guet de BrunoVoir venir', 'Robuste']);
+  expect([...racine.querySelectorAll('.gs-corps > :not(h3)')].map((e) => e.textContent), 'hors du départ, ce que l’on vaut, ce que l’on porte et le rôle que l’on tient').toEqual(['45Mêlée', 'Encombrement3 / 9', 'Dague45 au Test', 'Corde', 'Guet de BrunoVoir venir', 'Robuste']);
   ecran.enFond({ compagnie: { ...page, route: true } });
   expect(racine.classList.contains('en-fond')).toBe(true);
   expect([...racine.querySelectorAll<HTMLElement>('.gs-compagnon')].map((el) => [el.dataset.membreEnScene, el.getAttribute('aria-pressed')])).toEqual([['h1', 'false'], ['h2', 'true']]);

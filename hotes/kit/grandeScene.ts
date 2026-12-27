@@ -7,7 +7,7 @@ import type { EnScene, MarcheurEnScene, MarqueDeReponse, ReponseEnScene } from '
 import { joue, type DessinsDeLHote } from './elements';
 import { esc } from './kit';
 import { enLigne } from './pages';
-import { appelDeScene, ligneDeScene, outilsDeScene, panneauDeScene, rondDeScene, vieDeScene, type OutilDeScene } from './piecesDeScene';
+import { appelDeScene, ligneDeScene, outilsDeScene, panneauDeScene, rondDeScene, vieDeScene, type GesteDeScene, type OutilDeScene } from './piecesDeScene';
 
 /** Un membre du groupe au pied de l'écran : son visage, sa santé, ses États, l'attribut qui ouvre sa fiche. */
 export interface MembreEnScene extends Pick<MarcheurEnScene, 'id' | 'nom' | 'vie' | 'rang'> { etats: readonly string[]; attrs: string }
@@ -27,6 +27,8 @@ export interface VueDeLaGrandeScene {
   /** Ce qui vient d'arriver, la plus neuve en dernier. */
   nouvelles: readonly string[];
   refus: string | null;
+  /** Le geste qui répond à ce refus. */
+  remede?: GesteDeScene | null;
 }
 
 /** Le gabarit de la grande scène. */
@@ -73,7 +75,7 @@ export function grandeScene(v: VueDeLaGrandeScene, d: DessinsDeLHote): string {
   const parle = scene.conversation;
   if (v.chapitre) return `<div class="gs-chrome parle">${finDeChapitre(scene, v.chapitre, d)}</div>`;
   const libre = !parle && !v.fenetre;
-  const recentes = `<div class="gs-nouvelles" role="status">${nouvelles.map((n) => `<p>${esc(n)}</p>`).join('')}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}</div>`;
+  const recentes = `<div class="gs-nouvelles" role="status">${nouvelles.map((n) => `<p>${esc(n)}</p>`).join('')}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}${refus && v.remede ? outilsDeScene([v.remede]) : ''}</div>`;
   return `<div class="gs-chrome${parle ? ' parle' : ''}">
     ${v.fenetre ? '' : filDeLHistoire(scene, libre ? v.mener : null)}
     ${libre ? outilsDeScene(outils) : ''}

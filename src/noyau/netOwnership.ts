@@ -730,6 +730,7 @@ const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   pivoterLeGroupe: null,
   designerLeMeneur: PAR_ARG0.sujets,
   fixerLaDestinee: PAR_ARG0.sujets,
+  repartirLaCharge: null,
   entrerAuSite: null,
   quitterLeSite: null,
   affronterLaGarde: null,
