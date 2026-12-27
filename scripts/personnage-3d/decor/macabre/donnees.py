@@ -37,6 +37,8 @@ pour sa crinière, le `crin` que la recette donne à sa queue ; les pierres du c
 palette ne nomme la peau, la terre, la terre cuite, l'os ni la pierre : ils prennent `corps` ; le sang, le crin, la
 corne, les cheveux et la rune, `accent` ; le drap, `vet1`."""
 
+REFERENCES = ("aucune illustration au corpus",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 PEAU = {"peau": ("corps", "peau-morte")}
 SANG = {"sang": ("accent", "sang-repandu")}

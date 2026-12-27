@@ -1,0 +1,41 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "lit-double-a-colonnettes"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    },
+    {
+      "nom": "ecru",
+      "palette": "vet2",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "nuit",
+      "palette": "vet1",
+      "matiere": "prop--toile-bleue"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--or-fin"
+    },
+    {
+      "nom": "drap",
+      "palette": "vet2",
+      "matiere": "prop--soie"
+    }
+  ],
+  "glb": {
+    "sha256": "4be8bf419b1a9accff2deb65ae6d3392a2ce4ec0d6bfcb87a6f72b66cfd24b1e",
+    "octets": 110432
+  }
+}

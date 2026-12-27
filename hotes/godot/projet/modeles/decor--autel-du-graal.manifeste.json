@@ -1,0 +1,61 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "autel-du-graal"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "granit",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
+    },
+    {
+      "nom": "pierre",
+      "palette": "corps",
+      "matiere": "prop--albatre"
+    },
+    {
+      "nom": "rouille",
+      "palette": "accent",
+      "matiere": "prop--pigment-rouille"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--or-fin"
+    },
+    {
+      "nom": "ambree",
+      "palette": "cuir",
+      "matiere": "prop--cire-ambree"
+    },
+    {
+      "nom": "flamme",
+      "palette": "accent",
+      "matiere": "prop--braises"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "noir",
+      "palette": "corne",
+      "matiere": "prop--encre-noire"
+    },
+    {
+      "nom": "vegetal",
+      "palette": "vegetal",
+      "matiere": "prop--feuillage"
+    }
+  ],
+  "glb": {
+    "sha256": "8bab626a076378f27a824dc9f40530d37fc92a32b3a6f057456435ba13ebc05d",
+    "octets": 244024
+  }
+}

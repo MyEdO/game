@@ -11,6 +11,11 @@ describe('les feux autour de l’œil', () => {
     expect(feuxUtiles(feux, oeil, 0, true, 0).map((f) => f.feu.place.x)).toEqual([4, 2, 6, 9]);
   });
 
+  it('éclairent d’abord ceux dont la portée couvre le mieux l’œil : la grande flamme d’un temple passe avant un brasero plus proche', () => {
+    const feux = [{ ...feu(4), porteeM: 8 }, { ...feu(7), porteeM: 18 }];
+    expect(feuxUtiles(feux, oeil, 0, true, 0).map((f) => f.feu.place.x)).toEqual([7, 4]);
+  });
+
   it('dehors, attendent la nuit ; ceux d’une maison n’en passent que les fenêtres', () => {
     const feux = [feu(2, false), feu(3)];
     expect(feuxUtiles(feux, oeil, 0, false, 0)).toEqual([]);

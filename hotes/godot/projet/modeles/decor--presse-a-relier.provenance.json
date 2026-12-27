@@ -1,0 +1,13 @@
+{
+  "model": "decor--presse-a-relier.glb",
+  "model_sha256": "ea6962d1468e7fce554cd58f350f2061b4cafdf4a1b0a097a3794dfa5f8dd6d6",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

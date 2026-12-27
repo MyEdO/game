@@ -60,7 +60,9 @@ await recette('lustrie', async (navigateur) => {
       const options = p.locator('.vue :is([data-zone="fenetre.reglages"],#evenement .choix,[data-place^="fenetre/carte"],#jet .cartes) [data-jeu]:visible:enabled:not([aria-pressed=true])');
       // La page se redessine après le geste : le suivant s'attend.
       await gestes.or(options).first().waitFor().catch(async () => assert.fail((await vue()).slice(0, 380)));
-      const suivant = await arme.count() ? arme : await gestes.count() ? gestes : options;
+      // La carte armée du carton est celle que le pilote joue, la paie recommandée au Conseil de bord. MyEdO/game#7289
+      const recommandee = options.and(p.locator('#evenement .armee'));
+      const suivant = await arme.count() ? arme : await gestes.count() ? gestes : await recommandee.count() ? recommandee : options;
       await suivant.first().click();
     }
     assert.fail(await vue());

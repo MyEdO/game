@@ -34,6 +34,7 @@ import { coqueDuSansTour } from '../monde/shipPostes';
 import { inBattleId, tientLeTour } from '../monde/combatants';
 import { voileDuLieu } from '../meteoDuLieu';
 import { cibleDegagee, makeLosMemo, pointDeVueDe } from '../monde/lineOfSight';
+import { drQuiBatLIncantation } from '../../engine/flowCore';
 import { reperagesOuverts, reperer } from '../../engine/perception';
 import { rangeeDeRegle } from '../../engine/reglesChiffrees';
 import { applyOps, incomingTestLines } from '../../engine/ops';
@@ -342,7 +343,7 @@ function etapeDeReperage(get: Get, c: Combatant, cible: Combatant): BuiltCascade
     id: `reperage-${c.id}-${cible.id}-${battle.round}`, kind: 'reperage', icon: 'etat/surpris', label: t('turn.reperage'),
     actor: c, ligne: { test: { ...teste, contexte: 'localiser', adversaire: cible }, ...incomingTestLines(cible, { ...teste, contexte: 'localiser' }, scene?.environment, cat) }, difficulty: voie.difficulty,
     stake: enjeuDeCombatSousCatalogue('embuscade-reperer', undefined, cat),
-    ...(voie.contre === 'incantation' && voie.effet?.drDIncantation !== undefined ? { requireSL: voie.effet.drDIncantation + 1 } : {}),
+    ...(voie.contre === 'incantation' && voie.effet?.drDIncantation !== undefined ? { requireSL: drQuiBatLIncantation(voie.effet.drDIncantation) } : {}),
     meta: {
       cibleId: cible.id, ...(voie.surprend ? { surprend: true } : {}),
       ...(lanceur ? { opposed: { aT: rollFrozenOpposedAttacker(lanceur, teste, voie.difficulty, conditionsTenues(etat), cat), attackerId: lanceur.id, attackerName: nomDe(lanceur), test: teste, difficulty: voie.difficulty, defenderMustWin: true } } : {}),

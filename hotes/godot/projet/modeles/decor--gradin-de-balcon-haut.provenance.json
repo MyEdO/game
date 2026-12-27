@@ -1,0 +1,13 @@
+{
+  "model": "decor--gradin-de-balcon-haut.glb",
+  "model_sha256": "47ecf9fc6e90881458f8e909deb14c14849a7ae45f01f817279a773bd9c7260f",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

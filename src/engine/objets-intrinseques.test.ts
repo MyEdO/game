@@ -3,6 +3,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { afterEach, describe, expect, it } from 'vitest';
 import { findTrappingById, trappings } from '../data';
 import { setDataset } from '../data/overrides';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { porteurDObjetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import * as objets from './items';
 import { shieldAdvantageLevel } from './combatFeatures/dispatch';
@@ -133,5 +134,17 @@ describe('propriétés intrinsèques de l’objet (#2967)', () => {
     expect(item.capabilities).not.toBe(objet.capabilities);
     setDataset('trappings', [...catalogue, { ...objet, capabilities: {} }]);
     expect(itemCapability(item, 'isRations')).toBe(true);
+  });
+});
+
+describe('l’arme simple porte une lame selon sa forme (LDB 62 l.127, l.278)', () => {
+  it.each([['epee', true], ['hache', true], ['masse', false], ['marteau_guerre', false], ['demi_lance', false]] as const)('%s : %s', (forme, lame) => {
+    const objet = objets.itemFromTrappingById('arme-simple', idsDeTest, undefined, undefined, CAT)!;
+    expect(objets.choisirApparenceDObjet(objet, forme, (id) => entreeDe('trappings', id, CAT), CAT)).toBe(true);
+    expect([objets.porteUneLame(objet), objets.porteUneLame(objets.weaponFromItem(objet))]).toEqual([lame, lame]);
+  });
+
+  it('l’Épée du CRB porte une lame', () => {
+    expect(objets.porteUneLame(objets.itemFromTrappingById('epee', idsDeTest, undefined, undefined, CAT)!)).toBe(true);
   });
 });

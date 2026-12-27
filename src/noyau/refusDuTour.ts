@@ -2,7 +2,7 @@
  * Les REFUS ÉLÉMENTAIRES du tour, purs : chacun rend `null` (ouvert) ou sa raison. Les gates du registre
  * (`actionRegistry.ts`) et les verdicts de geste (`refusDeCourse`, `combat/desengagement.ts`) les composent :
  * chaque condition n'a qu'un site. Purs, ils ne lisent que l'acteur, son combat et sa scène ; imports du noyau :
- * `infraction.ts` (ce que le dieu d'un combattant lui interdit), `mount.ts` (`mountMovement`, `isControlledMount`, l'Action de la monture), `monde/combatants.ts` (`inBattleId`), `combat/surnombre.ts`
+ * `infraction.ts` (ce que le dieu d'un combattant lui interdit), `mount.ts` (`mountMovement`, `mountOf`, `sansTourPropre`, l'Action de la monture), `monde/combatants.ts` (`inBattleId`), `combat/surnombre.ts`
  * (`bouclierDuBinome`), `monde/porteurs.ts` et `monde/lineOfSight.ts` (qui est en vue, à quelle distance).
  */
 import { vehiculeDeBord } from './monde/shipPostes';
@@ -29,11 +29,11 @@ import { castInfoIsPrayer, prayerForActionBy, type SpellLike } from '../engine/m
 import { niDIncantationLibre } from '../engine/combatFeatures/dispatch';
 import { spendableAdvantage } from './combat/advantagePool';
 import {
-  isControlledMount,
   mountMovement,
+  refusDuMouvement,
+  sansTourPropre,
   actionDeLaMonturePrise,
   courtSansAction,
-  refusDuMouvement,
 } from './mount';
 import { corpsDuCouple, inBattleId } from './monde/combatants';
 import { nomDe } from '../engine/nom';
@@ -82,16 +82,16 @@ export function refusDAttaquer(c: Combatant, portee: PorteeDAssaut, cat: Catalog
   return source ? { motif: 'attaqueInterdite', qui: nomDe(c), portee, source } : null;
 }
 
-/** La cible que son tour impose à `c` (`attaqueImposee`) : la plus proche en Ligne de Vue, à distance égale celle que son dieu ne
+/** La cible que son tour impose à `c` (`attaqueImposee`) : celle que son invocateur désigne, ou la plus proche en Ligne de Vue, à distance égale celle que son dieu ne
  *  protège pas (`enfreint`), puis la plus blessée,
- *  parmi ses adversaires, ou toutes les créatures hors de son couple ; `null` sans contrainte, ou sans personne en vue. Un
- *  État qui impose la fuite (`doitFuir`) passe avant l'effet ; celle dont il est détourné (`detourneDe`) ne l'est jamais. LDB 09 l.219 ; LDB 21 l.33 ; LDB 40 l.25-31 ; LDB 16 l.52 ; AA 06 l.531 ; VDM 08 l.346 */
+ *  parmi ses adversaires, ses alliés, ou toutes les créatures hors de son couple ; `null` sans contrainte, ou sans personne en vue. Un
+ *  État qui impose la fuite (`doitFuir`) passe avant l'effet ; celle dont il est détourné (`detourneDe`) ne l'est jamais. LDB 09 l.219 ; LDB 21 l.33 ; LDB 40 l.25-31 ; LDB 16 l.52 ; AA 06 l.531 ; VDM 08 l.346 ; CRB 074 l.91 */
 export function cibleImposee({ scene, battle, gameTime }: Pick<Jeu, 'scene' | 'battle' | 'gameTime'>, voile: () => VoileDeVue, c: Combatant, cat: Catalogue): Combatant | null {
-  const imposee = attaqueImposee(c, cat);
+  const imposee = attaqueImposee(c, cat, battle?.combatants);
   if (!battle || !scene || !imposee || !c.pos || (!isFrenzied(c) && doitFuir(battle, c, cat))) return null;
   const couple = corpsDuCouple(battle, c);
   const enVue = [...sourcesEnVue(battle, scene, voile(), c, (e) => !isOutOfAction(e, cat) && !detourneDe(c, e, battle.combatants, cat)
-    && (imposee.parmi === 'tous' ? !isInanimate(e) && !couple.includes(e) : campOf(e) !== campOf(c)), cat)];
+    && (imposee.parmi === 'designee' ? e.id === imposee.designee : imposee.parmi === 'tous' ? !isInanimate(e) && !couple.includes(e) : imposee.parmi === 'allies' ? !isInanimate(e) && !couple.includes(e) && campOf(e) === campOf(c) : campOf(e) !== campOf(c)), cat)];
   const protegee = (e: Combatant): number => Number(enfreint(c, [agressionDe(e)], gameTime, cat));
   return enVue.sort((a, b) => distanceDeCombat(scene, c, a, cat) - distanceDeCombat(scene, c, b, cat) || protegee(a) - protegee(b) || a.wounds.current - b.wounds.current)[0] ?? null;
 }
@@ -190,18 +190,18 @@ export function refusSansMouvement(scene: Scene | null, battle: BattleState, c: 
   return mountMovement(battle, c, echelleDe(scene), cat) <= 0 ? { motif: 'cannotMove' } : refusDeLaMontureEmportee(battle, c, cat);
 }
 
-/** La monture du cavalier `c`, qui joue son propre tour (`isControlledMount`), est sous un État qui lui impose de fuir
+/** La monture du cavalier `c`, qui joue son propre tour (`sansTourPropre`), est sous un État qui lui impose de fuir
  *  (`isActionLocked`) : le cavalier ne mène pas le couple. CRB 032 l.55 ; CRB 042 l.67 ; #6793 */
 export function refusDeLaMontureEmportee(battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const monture = inBattleId(battle, c.mountId);
-  return monture && !isControlledMount(monture, cat) && isActionLocked(monture, cat) ? { motif: 'montureEmportee', qui: nomDe(c) } : null;
+  return monture && !sansTourPropre(battle.combatants, monture, cat) && isActionLocked(monture, cat) ? { motif: 'montureEmportee', qui: nomDe(c) } : null;
 }
 
-/** `c`, ou la monture qui partage son tour (`isControlledMount`), est sous un État qui lui impose de fuir (`isActionLocked`).
+/** `c`, ou la monture qui partage son tour (`sansTourPropre`), est sous un État qui lui impose de fuir (`isActionLocked`).
  *  LDB 16 l.52 ; AA 09 l.63 */
 export function doitFuir(battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue): boolean {
   const monture = inBattleId(battle, c.mountId);
-  return isActionLocked(c, cat) || (!!monture && isControlledMount(monture, cat) && isActionLocked(monture, cat));
+  return isActionLocked(c, cat) || (!!monture && sansTourPropre(battle.combatants, monture, cat) && isActionLocked(monture, cat));
 }
 
 /** Le porteur ne peut pas marcher maintenant : à bord (`refusABord`), emporté par sa monture (`refusDeLaMontureEmportee`), ou
@@ -268,7 +268,7 @@ function refusDeLActionDeLaMonture(battle: Pick<BattleState, 'combatants'>, c: C
 export function refusDeDirigerLaMonture(battle: BattleState, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
   const monture = inBattleId(battle, c.mountId);
   if (!monture) return { motif: 'notMounted' };
-  if (!isControlledMount(monture, cat)) return { motif: 'montureASonTour', qui: nomDe(monture) };
+  if (!sansTourPropre(battle.combatants, monture, cat)) return { motif: 'montureASonTour', qui: nomDe(monture) };
   return refusDeLActionDeLaMonture(battle, c) ?? refusHorsDEtatDAgir(monture, cat) ?? refusVerrouDAction(monture, cat);
 }
 

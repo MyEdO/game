@@ -11,7 +11,6 @@ import { bonus, bonusDeForce, effectiveChar, effectiveArmourAt, forceDuPorteur }
 import { effectiveWeaponDamage } from './weaponDamage';
 import { bypassedAP, ignoreLArmure, paIrreductiblesA } from './armourBypass';
 import {
-  estMagique,
   qualityArmourBypasses,
   weaponPassiveOps,
   reductionDArmure,
@@ -20,11 +19,13 @@ import type { GameOp } from './ops';
 import type { MitigationDesBlessures } from './faits';
 import { immuniteAuCoup } from './immunites';
 import {
+  attenuationsSubies,
   blessuresInfligeesPar,
   incomingDamageNullified,
   degatsReduits,
+  joueContre,
 } from './mitigation';
-import { degatsAttenues, paContreLesTypes, typesDeLArme } from './typesDeDegats';
+import { degatsAttenues, paContreLesTypes, sourceDuCoup } from './typesDeDegats';
 import { isStructure, structureImmune, siegeMultiplier, structureEnduranceMult } from './structures';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -48,6 +49,7 @@ export function mitigationDuCoup(weapon: Weapon | undefined, target: Combatant, 
  * Siège AVANT le Bonus d'Endurance (RAW « le double des dégâts »), et le plancher passe à 0 (un coup trop
  * faible ne raye pas la structure — comme une coque). Sans PA, l'`effectiveArmour` d'une structure vaut 0.
  *
+ * `dr` : le DR du coup, tout ce qu'en laisse une atténuation de mode `drSeul` ; un coup sans Test n'en a pas.
  * `attaquant` : sa Taille compte le Bonus d'Endurance d'une STRUCTURE (`structureEnduranceMult`, `AA 10 l.98`), ses
  * Groupes ce qu'un objet de la cible divise (`blessuresInfligeesPar`, ADE II 04 l.468). REQUIS (jamais omis à l'appel) :
  * `undefined` est une valeur qui se PASSE, et `effectiveSize` la rabat alors sur Moyenne (`LDB 14 l.128`).
@@ -55,25 +57,27 @@ export function mitigationDuCoup(weapon: Weapon | undefined, target: Combatant, 
 export function woundsFromHit(
   weapon: Weapon | undefined, target: Combatant, location: HitLocation | undefined, totalDamage: number,
   extraAP = 0, minWounds = 1, attaquant: Combatant | undefined, cat: Catalogue = catalogueDuProcessus(),
-  paMagiquesDuCoup = 0,
+  paMagiquesDuCoup = 0, dr = 0,
 ): number {
   // Engin de siège INERTE (AA 10 l.136-193) : le RAW ne lui donne aucune Blessure → NON-DESTRUCTIBLE (immune).
   // On le neutralise en tuant son équipage, jamais en le frappant. (≠ structure/véhicule, qui NE sont PAS `inert`.)
   if (target.inert) return 0;
-  if (incomingDamageNullified(target, attaquant, estMagique(weapon, cat), cat)) return 0; // LDB 85 l.134
+  const source = sourceDuCoup(weapon, attaquant, cat);
+  if (incomingDamageNullified(target, source, cat)) return 0; // LDB 85 l.134
   if (immuniteAuCoup(target, weapon, cat)) return 0; // LDB 85 l.174 ; CRB 115 l.142
   if (isStructure(target)) {
     if (weapon && structureImmune(weapon, target, cat)) return 0;
     if (weapon) totalDamage *= siegeMultiplier(weapon, target, cat);
     minWounds = 0;
   }
+  if (attenuationsSubies(target, 'drSeul', cat).some(({ op }) => joueContre(op.contre, source, cat))) return blessuresInfligeesPar(attaquant, target, Math.max(0, dr), cat); // VDM 04 l.495
   // LDB 62 l.327 ; CRB 086 l.304
   const passifs = weaponPassiveOps(weapon, cat, { attaquant, cible: target });
   const dommages = passifs.filter((op): op is Extract<GameOp, { op: 'weaponDamageMod' }> => op.op === 'weaponDamageMod');
   if (dommages.some((op) => op.sansMinimumDeBlessure)) minWounds = 0;
-  const types = weapon ? typesDeLArme(weapon, cat) : [];
+  const { types } = source;
   if (location) totalDamage = degatsAttenues(target, location, types, totalDamage, cat);
-  const { degats, sansBlessure } = degatsReduits(target, totalDamage, { types, distanceOuSort: weapon?.type === 'distance' }, cat);
+  const { degats, sansBlessure } = degatsReduits(target, totalDamage, source, cat);
   if (sansBlessure) return 0;
   totalDamage = degats;
   // `AA 10 l.98` — le BE d'une Structure se compte une fois de plus par catégorie de Taille au-dessus de
@@ -82,7 +86,7 @@ export function woundsFromHit(
   // PA bruts = armure portée/naturelle + PA temporisés de sort + PA conférés par l'arme d'opposition
   // (`extraAP`). `location` ABSENTE (STRUCTURE inanimée, ADE II 8 : pas de Localisation) → aucune armure
   // de pièce (une structure a 0 PA partout) : le terme d'armure vaut 0.
-  const portes = location ? effectiveArmourAt(target, location, cat, weapon?.type) : 0;
+  const portes = location ? effectiveArmourAt(target, location, cat, weapon) : 0;
   const irreductibles = location ? paIrreductiblesA(target, location, cat) : 0; // DPG 34 l.167
   const reduits = (avant: number, apres: number): number => Math.max(0, Math.min(avant, irreductibles), apres);
   const rawAP = extraAP < 0 ? Math.max(Math.min(portes, irreductibles), portes + extraAP) : portes + extraAP;
@@ -92,7 +96,7 @@ export function woundsFromHit(
   if (location && weapon) {
     const ignorees = [weapon.bypass, ...qualityArmourBypasses(weapon, cat)];
     const sansNonMetal = ignorees.includes('nonMetal');
-    for (const b of ignorees) if (!sansNonMetal || typeof b !== 'object') ap = reduits(ignoreLArmure(b) ? 0 : ap, ap - bypassedAP(target, location, b, ap, cat, weapon.type, paMagiquesDuCoup));
+    for (const b of ignorees) if (!sansNonMetal || typeof b !== 'object') ap = reduits(ignoreLArmure(b) ? 0 : ap, ap - bypassedAP(target, location, b, ap, cat, weapon, paMagiquesDuCoup));
   }
   if (weapon) ap = reduits(ap, ap - reductionDArmure(weapon, cat));
   if (location) ap = paContreLesTypes(target, location, { bruts: rawAP, restants: ap }, types, cat); // HEPG 09 l.82-85

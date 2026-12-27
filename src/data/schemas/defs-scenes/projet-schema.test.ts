@@ -500,7 +500,7 @@ describe('références de campagne dans la scène, les dotations et les objets e
     expect(parserSousCatalogue(projetSchema, porteur({ characteristic: 'endurance', stake: { authored: 'Frapper juste.' } }), catalogueDuProcessus()).success).toBe(true);
   });
 
-  it('un Test imbriqué reste hors portée pour un effet d’objet en fin de Round', () => {
+  it('un Test imbriqué se refuse à un effet d’objet en fin de Round (#5172)', () => {
     const test = {
       kind: 'test', test: { characteristic: 'endurance', stake: { authored: 'Obtenir l’arme promise.' } },
       reussite: feuille(ops(don(objet.id))), echec: { kind: 'sequence', etapes: [] },
@@ -511,7 +511,7 @@ describe('références de campagne dans la scène, les dotations et les objets e
     expect(parserSousCatalogue(projetSchema, withRoundEnd(test), catalogueDuProcessus()).success).toBe(true);
     const r = parserSousCatalogue(projetSchema, withRoundEnd({ kind: 'sequence', etapes: [test] }), catalogueDuProcessus());
     expect(r.success ? [] : r.error.issues.map((issue) => [issue.path.join('.'), issue.message])).toEqual([
-      ['narratif.objets.1.effects.0.flow.etapes.0.reussite.effet.ops.0.objet.id', expect.stringContaining('Test à la racine')],
+      ['narratif.objets.1.effects.0.flow', expect.stringContaining('à la racine du flux')],
     ]);
   });
 

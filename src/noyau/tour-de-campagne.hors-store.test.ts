@@ -160,7 +160,7 @@ const VEHICULES = [
     id: BATEAU, type: 'vehicles', label: 'Bateau de fixture', source: SOURCE_DE_FIXTURE,
     travel: { movement: 8, classes: [{ id: 'cabine-de-fixture', label: 'Cabine', brassPerKm: 5 }, { id: 'pont-de-fixture', label: 'Pont', brassPerKm: 2 }] },
     hull: { char: { endurance: 45, B: 60 }, bodyShape: 'vehicule', footprint: 2 }, voies: [{ voie: { id: 'fluvial' }, m: 8 }],
-    ship: { crew: 4, manoeuvre: 0, lengthM: 20 }, propulsions: [{ propulsion: { id: 'voile' }, m: 3, crew: 3, spec: 'chaland' }, { propulsion: { id: 'avirons' }, m: 3, crew: 4 }],
+    manoeuvre: 0, ship: { crew: 4, lengthM: 20 }, propulsions: [{ propulsion: { id: 'voile' }, m: 3, crew: 3, spec: 'chaland' }, { propulsion: { id: 'avirons' }, m: 3, crew: 4 }],
   },
   routier(COCHE, 'Coche de fixture', 1),
   routier(CARROSSE, 'Carrosse de fixture', 3),

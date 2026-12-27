@@ -57,7 +57,7 @@ function input(enemy: Combatant, heroes: Combatant[], extra: Partial<EnemyTurnIn
 // ════════════════════════════════════════════════════════════════════════════════════════════════
 // 1. BUFF de combat = bénéfice MARGINAL réel (op charMod), pas une liste de carac
 // ════════════════════════════════════════════════════════════════════════════════════════════════
-describe('opValue — un buff de combat vaut son bénéfice marginal (armé > 0, désarmé ≈ 0)', () => {
+describe('opValue — un buff de combat vaut son bénéfice marginal (armé > 0, désarmé : sa seule parade)', () => {
   const buff = { op: 'charMod', characteristic: 'capacite-de-combat', mod: 10 } as never;
   it('combattant ARMÉ : +10 CC améliore l’EV d’attaque → valeur > 0', () => {
     const e = caster('e', { x: 0, y: 0 });
@@ -65,11 +65,13 @@ describe('opValue — un buff de combat vaut son bénéfice marginal (armé > 0,
     const ref = foeAt('h', 2, 0);
     expect(opValue(buff, e, armed, { refEnemy: ref, horizon: 3 })).toBeGreaterThan(0);
   });
-  it('combattant SANS arme : +10 CC n’améliore aucune attaque → valeur ≈ 0', () => {
+  it('combattant SANS arme : +10 CC ne lui sert qu’à parer → moins qu’armé, et rien contre un adversaire désarmé', () => {
     const e = caster('e', { x: 0, y: 0 });
     const unarmed = caster('u', { x: 1, y: 0 }, { weapons: [] });
+    const armed = caster('a', { x: 1, y: 0 }, { weapons: [MELEE] });
     const ref = foeAt('h', 2, 0);
-    expect(opValue(buff, e, unarmed, { refEnemy: ref, horizon: 3 })).toBe(0);
+    expect(opValue(buff, e, unarmed, { refEnemy: ref, horizon: 3 })).toBeLessThan(opValue(buff, e, armed, { refEnemy: ref, horizon: 3 }));
+    expect(opValue(buff, e, unarmed, { refEnemy: { ...ref, weapons: [] }, horizon: 3 })).toBe(0);
   });
 });
 
@@ -147,19 +149,19 @@ describe('spellIsOffensive — une op à montant signé se classe par son signe 
     expect(spellIsOffensive(spellData({ effects: doOps([positif]) }))).toBe(false);
   });
 
-  it('un malus aux Tests de maladie, derrière l’échec du Test de la cible, est lancé sur un ENNEMI', () => {
+  it('un malus aux Tests, derrière l’échec du Test de la cible, est lancé sur un ENNEMI', () => {
     const malus = castable({
-      id: 'malus-de-maladie', shape: 'single', range: 20,
-      data: spellData({ id: idDeFixture('spell', 'malus-de-maladie'), effects: {
+      id: 'malus-aux-tests', shape: 'single', range: 20,
+      data: spellData({ id: idDeFixture('spell', 'malus-aux-tests'), effects: {
         kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' },
         reussite: { kind: 'sequence', etapes: [] },
-        echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'diseaseTestMod', amount: -20 }] } },
+        echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'testMod', amount: -20 }] } },
       } }),
     });
     const e = caster('e', { x: 5, y: 5 }, { weapons: [] });
     const h = foeAt('h', 5, 10);
     const a = chooseEnemyAction(input(e, [h], { spells: [malus] }));
-    expect(a).toEqual({ kind: 'incantation', targetId: 'h', spell: 'malus-de-maladie' });
+    expect(a).toEqual({ kind: 'incantation', targetId: 'h', spell: 'malus-aux-tests' });
   });
 });
 

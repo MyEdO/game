@@ -16,7 +16,6 @@
  *   `ailes-grises`             VDM 08 l.257      `choix` posé au lanceur               `si` adversaire : Esquive, sinon téléport
  *   `pont-des-ombres`          VDM 08 l.496      téléport de toute cible               téléport des seules non adversaires
  *
- * Chaque narratif réécrit recopie la `desc` VERBATIM (règle 5 d'`AGENTS.md`).
  * GARDE D'ENTRÉE : chaque Sort porte exactement la forme d'avant (empreinte `AVANT`) ou celle d'après ; un fichier hors
  * de son formatage (`serializeDataset`), un Sort absent ou d'une troisième forme : ARRÊT nominatif (exit 1), AUCUNE écriture.
  * IDEMPOTENT : un Sort déjà à sa forme d'après est laissé intact ; rejouée sur l'arbre migré, 0 geste, rien ne s'écrit.
@@ -31,7 +30,6 @@ const CIBLE = fileURLToPath(new URL('../../src/data/spells.json', import.meta.ur
 const ADVERSAIRE = { kind: 'relation', who: 'target', is: 'adversaire' };
 const RETICENT = 'Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035.';
 const opsSur = (on, ops) => ({ kind: 'effet', effet: { type: 'ops', on, ops } });
-const narratif = (text) => ({ op: 'narrative', text });
 const OPPOSITION_GARDEE = { characteristic: 'force-mentale', garde: ADVERSAIRE };
 
 /** Champs que la migration réécrit, par Sort : la forme d'APRÈS. Tout autre champ reste tel quel. */
@@ -111,12 +109,9 @@ const APRES = {
   'pont-des-ombres': {
     maison: 'Cible volontaire = cible non adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035.',
     effects: {
-      kind: 'sequence',
-      etapes: [{
-        kind: 'si',
-        condition: { kind: 'not', of: ADVERSAIRE },
-        alors: opsSur('target', [{ op: 'teleport', meters: { charOf: 'force-mentale' }, auRoundSuivant: true }]),
-      }, opsSur('caster', [narratif('Pont des ombres : Les cibles ne peuvent pas passer au travers d\'objets solides, mais survoler des obstacles situés à une hauteur maximale égale à votre Force Mentale en mètres.')])],
+      kind: 'si',
+      condition: { kind: 'not', of: ADVERSAIRE },
+      alors: opsSur('target', [{ op: 'teleport', meters: { charOf: 'force-mentale' }, auRoundSuivant: true, survolM: { charOf: 'force-mentale' } }]),
     },
   },
 };

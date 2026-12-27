@@ -732,6 +732,9 @@ def par_noeuds(D, id_, noeuds, batir):
     mats = habillage.materiaux(D["MATERIAUX"][id_])
     pieces = {noeud: Maille([mats[nom] for nom in noms]) for noeud, noms in noeuds.items()}
     batir(D, G, pieces, tirage(id_))
+    vides = [noeud for noeud, maille in pieces.items() if not maille.v]
+    if vides:
+        raise SystemExit(f"{id_} : matériaux déclarés et jamais employés : {', '.join(vides)}")
     objets = []
     for noeud, maille in pieces.items():
         maille.v = [tuple(p) for p in G.rentrer(maille.v, D["RETRAIT"])]

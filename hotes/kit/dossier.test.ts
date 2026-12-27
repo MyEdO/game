@@ -174,6 +174,19 @@ describe('le dossier d’une possession', () => {
     expect(jeuDuClic(page.querySelector('.quantite .plaque'))).toEqual({ type: 'embarquer', args: ['p1', 'n1'] });
   });
 
+  it('la liste d’attelage pressée dit les véhicules où la bête a sa place ; l’attelage dit chaque bête, sa charge, son palier et le geste qui la dételle', () => {
+    const liste: Choix = { type: 'liste', id: 'attelage', ton: 'neutre', libelle: 'Atteler', focus: false, refus: null, valeurs: [
+      { ...bouton('attelage/0', 'La Patache', { type: 'attelerLaBete', args: ['p1', 'v1'] }), page: entite('vehicule', 'La Patache', [figure('vehicule'), puce('modele', 'Modèle', 'Charrette'), jauge('charge', 'Charge (Enc.)', 4, 25)]) }] };
+    const attelage = entite('attelage', 'Attelage', [entite('bete/0', 'Grisette', [figure('bete'), puce('modele', 'Modèle', 'Mule'), jauge('charge', 'Charge (Enc.)', 17, 14), puce('palier', 'Surcharge, palier', '1'),
+      bouton('deteler/0', 'Dételer', { type: 'detelerLaBete', args: ['b1'] })])]);
+    const page = poser(sterne('etat', [puce('vitesse/pas', 'Pas', '4,5 km/h'), attelage], [liste]), 'attelage');
+    expect(textes(page, '.etat-n')).toEqual(['Pas4,5 km/h']);
+    expect(textes(page, '.embarquee .sous-titre')).toEqual(['Mule · 17 / 14 Enc · Surcharge, palier 1']);
+    expect(jeuDuClic(page.querySelector('.embarquee .plaque'))).toEqual({ type: 'detelerLaBete', args: ['b1'] });
+    expect([textes(page, '.quantite .rubrique'), page.querySelector('.quantite .plaque')?.textContent]).toEqual([['La Sterne'], 'Atteler à La Patache']);
+    expect(jeuDuClic(page.querySelector('.quantite .plaque'))).toEqual({ type: 'attelerLaBete', args: ['p1', 'v1'] });
+  });
+
   it('dit les lots d’une charrette chargée et les porteurs de leur transfert aux mots de tout bien, sans cale ni navire', () => {
     const { page } = charretteChargee();
     expect(textes(page, '#f-sections .rub')).toEqual(['Lots au chargement', 'Déplacer vers les porteurs qui sont là où est le bien']);

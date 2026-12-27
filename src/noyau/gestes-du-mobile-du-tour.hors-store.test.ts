@@ -84,6 +84,7 @@ function plateauALEchelle(): Scene {
 }
 const SAUTER = t('arete.sauterEnBas', { m: 4 });
 const DESCENDRE = t('arete.descendreEnEscalade');
+const DESCENDRE_AU_TOUR = t('arete.echelle', { geste: t('arete.descendreEnEscalade'), gravis: 0, reste: 4 });
 const PIED = { x: 2, y: 1, z: 0 };
 
 describe('le haut d’une échelle : la chute à dessein ET la descente en escalade, deux gestes (#6634)', () => {
@@ -101,9 +102,9 @@ describe('le haut d’une échelle : la chute à dessein ET la descente en escal
     placeCombatant(H, scene, { x: 2, y: 0, z: 0 });
     banc.setState({ scene, journal: [], refus: null });
     donnerUnTourNeuf(banc, H.id, { movedPreAction: false, reachable: new Map(), preview: null });
-    expect(gestesDuMobileDuTour(g()).filter((x) => x.libelle === SAUTER || x.libelle === DESCENDRE)).toEqual([
+    expect(gestesDuMobileDuTour(g()).filter((x) => x.libelle === SAUTER || x.libelle === DESCENDRE_AU_TOUR)).toEqual([
       { libelle: SAUTER, gestes: [{ verbe: 'franchirLArete', args: [PIED, 'chute'] }] },
-      { libelle: DESCENDRE, gestes: [{ verbe: 'franchirLArete', args: [PIED, 'escalade'] }] },
+      { libelle: DESCENDRE_AU_TOUR, gestes: [{ verbe: 'franchirLArete', args: [PIED, 'escalade'] }] },
     ]);
   });
 

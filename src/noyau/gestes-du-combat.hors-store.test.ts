@@ -35,7 +35,7 @@ import { fixtureText } from '../i18n/fixtureText';
 /** Les fixtures du catalogue : une action de libération, un trait qui fait perdre son tour à l'échec d'un Test
  *  d'Intelligence au début du Round, un talent qui accorde une attaque gratuite quand son porteur touche, un trait qui
  *  fait de son porteur une monture. */
-const LIBERATION = 'liberation-de-la-fixture-5876';
+const LIBERATION = 'liberation';
 const TRAIT = 'trait-de-la-fixture-5876';
 const TALENT = 'talent-de-la-fixture-5876';
 const MONTURE = 'monture-de-la-fixture-5876';
@@ -124,7 +124,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     seedBattleRng(1);
     const arme = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] as never;
     const src = combattant({ id: 'h', pos: { x: 9, y: 9 }, weapons: arme });
-    const foe = combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, movement: 0, weapons: arme, conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }] as never });
+    const foe = combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, weapons: arme, conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }] as never });
     poser(banc, [foe, src], 'e');
     runEnemyAI(g, banc.setState, 'e');
     banc.abandonner();

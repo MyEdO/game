@@ -1,0 +1,13 @@
+{
+  "model": "decor--caisse-a-claire-voie.glb",
+  "model_sha256": "56b9a61ecf376b21f87d759222383172af079bf0c43e0423bcb03a94d11222e8",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

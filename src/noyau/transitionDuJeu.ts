@@ -1,6 +1,5 @@
 /** Transition du jeu (#2817 D7) : ce que le propriétaire de l'état applique après CHAQUE écriture,
  *  par sa seule observation de l'état avant/après. */
-import { francTireur } from '../engine/gages';
 import { blessuresReconciliees } from '../engine/characteristics';
 import { synchroniserLesPiecesRecoltees } from '../engine/harvest';
 import { synchroniserLaChanceDesObjets } from '../engine/fortune';
@@ -16,7 +15,7 @@ import { faitsDuLieu } from './faitsDuLieu';
 import { combatConditionCtx } from './combat/flowEval';
 import { evalCondition } from '../engine/flowCore';
 import { syncDerivedConditions } from '../engine/conditions';
-import { passiveMods } from '../engine/trauma';
+import { altitudeDe, passiveMods } from '../engine/trauma';
 import { synchroniserLesTraitsConferes } from '../engine/traitsConferes';
 import { circonstancesDuGroupe } from './meteoDuLieu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -33,7 +32,7 @@ import {
   objetsPoses,
 } from './monde/auras';
 import { avecLesZonesPosees, sansLesSortis, sceneApresLeCombat, zonesEnJeu } from './monde/zones';
-import { altitudeDe, positionPosee } from './monde/spawn';
+import { positionPosee } from './monde/spawn';
 import { porteParLaScene } from './monde/footprint';
 import { isStructure } from '../engine/structures';
 import { passifsDesPassages } from './monde/passages';
@@ -48,10 +47,7 @@ import {
   placeDuHeros,
   possessionLaOuEstLeGroupe,
 } from './compagnies';
-import { lieutenantsDe } from './lieutenants';
-import { groupesDe, groupMatch } from '../engine/groups';
-import { estUnAnimal } from '../engine/healing';
-import { isMindless, isStupid } from '../engine/traits/dispatch';
+import { lieutenantsDe, sansCommandement } from './lieutenants';
 import { maxBy } from '../engine/pick';
 import { sansSesGages } from '../engine/gages';
 import { testValue } from '../engine/skills';
@@ -95,7 +91,7 @@ import type { Pt } from './monde/path';
  * (`blessuresSuivies`),
  * l'occupation des sièges (`chaisesLevees`), les zones d'un combat fini (`zonesDuCombatRendues`) et les sols qu'elles tiennent (`solsRendus`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
  * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
- * Blessures réconciliées), les Ambitions prises par un héros sorti (`prisesSansPorteur`), les passifs projetés (`passifsProjetesSuivis`) sur le combat et les héros que ces écritures rendent,
+ * Blessures réconciliées), les Ambitions prises par un héros sorti (`prisesSansPorteur`), les passifs projetés (`passifsProjetesSuivis`) sur le combat et les héros que ces écritures rendent, puis les objets que ces passifs endorment (`objetsSuivis`, ADE3 47 l.67),
  * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les huit premières rendent : la vision qu'elles changent est celle que le
  * propriétaire va poser ; enfin le brouillon du soin de l'infirmerie (`brouillonTenu`), sur les Blessures réconciliées.
  */
@@ -105,7 +101,9 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogu
   const scene = solsRendus({ ...s, scene: zonesDuCombatRendues(prev, chaisesLevees(prev, s), s) ?? s.scene });
   const ecriture = { ...objets, ...blessuresSuivies(prev, { ...s, ...objets }), ...(scene !== s.scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s), ...prisesSansPorteur(prev, s) };
   Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
-  Object.assign(ecriture, passifsProjetesSuivis(prev, { ...s, ...ecriture }));
+  const projetes = passifsProjetesSuivis(prev, { ...s, ...ecriture });
+  Object.assign(ecriture, projetes);
+  if (Object.keys(projetes).length) Object.assign(ecriture, objetsSuivis(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, memoireDeLaVue(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, brouillonTenu({ ...s, ...ecriture }));
   return Object.keys(ecriture).length ? ecriture : null;
@@ -117,7 +115,7 @@ function zonesDuCombatRendues(prev: EtatDeJeu, scene: EtatDeJeu['scene'], s: Eta
   const enJeu = scene ?? s.scene;
   if (s.battle?.zones && enJeu?.zonesPosees) return avecLesZonesPosees(enJeu, []);
   if (!prev.battle?.zones || s.battle || !enJeu || enJeu.id !== prev.scene?.id) return scene;
-  const rendue = sceneApresLeCombat(enJeu, prev.battle.zones, s.gameTime);
+  const rendue = sceneApresLeCombat(enJeu, prev.battle, s.gameTime);
   return rendue === enJeu ? scene : rendue;
 }
 
@@ -375,11 +373,6 @@ function payeurParti(prev: EtatDeJeu, s: EtatDeJeu): Pick<EtatDeJeu, 'merchant'>
   const memes = s.party === prev.party && s.compagnies === prev.compagnies && s.compagnieDuGroupe === prev.compagnieDuGroupe;
   return memes || !m?.payeur || membresDeLaCompagnieDuGroupe(s).some((h) => h.id === m.payeur) ? null : { merchant: { ...m, payeur: undefined } };
 }
-
-/** `h` ne commande personne : un animal (`estUnAnimal`), une créature du Groupe `sans-raison`, ou un porteur du Trait Fabriqué ou Stupide.
- *  LDB 09 l.535 ; LDB 85 l.59, l.142, l.335 */
-const sansCommandement = (h: Combatant, cat: Catalogue): boolean =>
-  francTireur(h, cat) !== undefined || estUnAnimal(h, cat) || groupMatch('sans-raison', groupesDe(h, cat), cat) || isMindless(h.traits, cat) || isStupid(h.traits, cat);
 
 /** L'AMBITION PRISE PAR UN HÉROS QUI N'A PLUS DE PLACE (`placeDuHeros`) S'OUBLIE (`Jeu.ambitionsPrises`), comme la place
  *  d'Ambition qu'il a reçue (`Jeu.placesDAmbition`), par la même observation que `meneurParti` : renvoyé, remplacé, à la

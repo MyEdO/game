@@ -40,7 +40,7 @@ describe('lireSalveMisfire (AA 10 l.270-277)', () => {
   it('10 : Tir perdu — 0 hit direct à l’équipe, pièce NON détruite', () => {
     const r = lireSalveMisfire(10, 4, cat);
     expect(r.id).toBe('tir-perdu');
-    expect(r.entry.strayFire).toBe(true);
+    expect(r.entry.strayFire).toEqual({ distance: { n: 1, sides: 100 }, esquive: 'tresDifficile' });
     expect(r.hits).toBe(0);
     expect(r.destroyed).toBe(false);
     expect(r.note).toContain('Esquive Très Difficile');

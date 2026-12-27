@@ -17,13 +17,15 @@ import { t, type MsgKey } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { nomDuMembre, nomEnVue } from './visionDuGroupe';
+import { refusDEquiperLHomme, tientSaBourse } from './lieutenants';
+import { piloteIAAgit } from './netOwnership';
 import { compagnieParId, effectifDeLaCompagnie, estDetenu, herosDeLInterlude, membreParId } from './compagnies';
 import { porteursDeLaCotisation } from './bourseFlow';
 import { fateSaveOptions } from '../engine/fortune';
 import { refusDuPatient } from './acteDeSoin';
 import { nomDIndividu } from './monde/sceneNpc';
 import { porteurParId, porteursDuGroupe, possessionEnJeu } from './monde/combatants';
-import { facteursDuConstat, jaugeDuMoral, payChoiceCostBrass, payChoices, type PayChoice } from '../engine/crewMorale';
+import { facteursDuConstat, jaugeDuMoral, payChoiceCostBrass, payChoices, recommendedPayChoiceId, type PayChoice } from '../engine/crewMorale';
 import { facteurDeLaJauge } from '../engine/jauges';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
@@ -239,12 +241,12 @@ function deLaRelache(s: Jeu, accordee: boolean, cat: Catalogue): ValeurDuReglage
   return { ...ouverte(accordee, libelle), detail: [...moral, ...(seuil ? [t('relache.desertion', { seuil })] : [])].join(t('ecran.separateur')) };
 }
 
-/** Un choix de paie du Conseil de bord, et ce qu'il engage : le Moral du prochain recalcul, la solde de tout le bloc.
- *  MDG 14 l.151-177 */
+/** Un choix de paie du Conseil de bord, et ce qu'il engage : le Moral du prochain recalcul, la solde de tout le bloc ;
+ *  recommandé si la donnée le désigne (`recommendedPayChoiceId`). MDG 14 l.151-177 */
 function deLaPaie(s: Jeu, { factorId }: PayChoice, cat: Catalogue): ValeurDuReglage {
   const { label, effect } = facteurDeLaJauge(jaugeDuMoral(cat), factorId);
   const solde = semainesDuConseil(s) * payChoiceCostBrass(s.pendingCouncil?.wageBrass ?? 0, factorId, cat);
-  return { ...ouverte(factorId, label, refusDeChoixDePaie(s, factorId)), detail: [t('relache.moral', { effet: formatEffetSigne(effect) }), ...(solde ? [formatMoney(fromBrass(solde))] : [])].join(t('ecran.separateur')) };
+  return { ...ouverte(factorId, label, refusDeChoixDePaie(s, factorId)), ...(factorId === recommendedPayChoiceId(cat) ? { recommandee: true } : {}), detail: [t('relache.moral', { effet: formatEffetSigne(effect) }), ...(solde ? [formatMoney(fromBrass(solde))] : [])].join(t('ecran.separateur')) };
 }
 
 /** Le héros `pid` de la semaine en mer : un héros du groupe qui tient encore une Activité (MDG 15 l.268). */
@@ -283,6 +285,17 @@ const baissesDe = (m: MerchantState, it: ItemInstance): number => m.sellHalvings
 const enVente = (m: MerchantState, it: ItemInstance): boolean => (m.sellCart ?? []).some((c) => c.uid === it.uid);
 /** Le héros `pid` d'une rangée, hors de toute rangée tout héros : un héros du groupe. */
 const duGroupe = (s: Jeu, pid: IdDeHeros | undefined): boolean => pid === undefined || s.party.some((h) => h.id === pid);
+/** Ce qui empêche de remettre une ligne de butin au héros `pid` de la rangée (`refusDEquiperLHomme`) ; `null` : rien. */
+const refusDuButin = (s: Jeu, pid: IdDeHeros | undefined): RaisonDuRefus | null => {
+  const heros = pid === undefined ? undefined : membreParId(s, pid);
+  return heros ? refusDEquiperLHomme(s, heros) : null;
+};
+/** Qui peut payer seul le panier de l'échoppe `m` : les porteurs de sa compagnie, et le membre à gages qui achète pour lui
+ *  (`tientSaBourse`, `piloteIAAgit`). MyEdO/game#7875 */
+const payeursDuPanier = (s: Jeu, m: MerchantState): Combatant[] => [
+  ...porteursDeLaCotisation(s, { compagnie: m.compagnie }),
+  ...effectifDeLaCompagnie(s, m.compagnie).filter((h) => piloteIAAgit(h.id) && tientSaBourse(s, h)),
+];
 /** Le héros `pid` est-il du camp que la bataille finie donne vainqueur : du groupe à sa victoire, ou l'un de ses combattants. */
 function estDesVainqueurs(s: Jeu, pid: IdDeHeros | undefined): boolean {
   const vainqueur = !s.battle?.over || s.battle.over === 'victoire' ? 'groupe' : 'hostile';
@@ -718,13 +731,14 @@ export const OUVERTS_DU_CHOIX = {
       if (!m || (pid !== undefined && !receveursDesAchats(s, m, cat).some((h) => h.id === pid))) return [];
       return (m.pendingDistribution ?? []).map((d) => {
         const objet = libelleDeLaRepartition(d, cat), porteur = membreParId(s, d.heroId);
-        return ouverte(d.uid, porteur ? t('valeur.repartition.pour', { objet, heros: nomDuMembre(s, porteur) }) : objet);
+        const receveur = pid === undefined ? undefined : membreParId(s, pid);
+        return ouverte(d.uid, porteur ? t('valeur.repartition.pour', { objet, heros: nomDuMembre(s, porteur) }) : objet, receveur && 'item' in d ? refusDEquiperLHomme(s, receveur, [d.item]) : null);
       });
     })),
     payeur: aLEchoppe('payeur', (s, m, cat) => {
       const contexte = contexteDAchat(s, m, cat);
       const { total } = devisDuPanier(m, contexte, cat);
-      return [ouverte(null, t(contexte.cotisation === undefined ? 'valeur.payeur.groupe' : 'valeur.payeur.compagnie')), ...porteursDeLaCotisation(s, { compagnie: m.compagnie }).map((h) => ouverte(h.id, nomDuMembre(s, h), refusDuPayeur(h, total)))];
+      return [ouverte(null, t(contexte.cotisation === undefined ? 'valeur.payeur.groupe' : 'valeur.payeur.compagnie')), ...payeursDuPanier(s, m).map((h) => ouverte(h.id, nomDuMembre(s, h), refusDuPayeur(h, total)))];
     }, (s) => s.merchant?.payeur ?? null),
     beneficiaireDuRabais: aLEchoppe('beneficiaireDuRabais', (s, m) => {
       const titulaires = titulairesDuRabaisDIntermede(s, m);
@@ -752,11 +766,11 @@ export const OUVERTS_DU_CHOIX = {
     // LDB 59 l.64-76
     trocCeder: aLEchoppe('trocCeder', (s, m, cat) => optionsDeTroc(s, m, objetDuNarratif(s.campaignNarratif, cat), cat).map((o) => {
       const hero = garanti(membreParId(s, o.heroId), o.heroId, 'héros cédant');
-      return ouverte(exemplaireCede(hero, o.article, s.gameTime, cat), `${o.label} ×${o.count} (${nomDuMembre(s, hero)})`, o.refus);
+      return ouverte(exemplaireCede(hero, o.article, s, cat), `${o.label} ×${o.count} (${nomDuMembre(s, hero)})`, o.refus);
     }), (s: Jeu & Partial<CatalogueDeLaPartie>) => {
       const cede = s.merchant?.troc?.cede;
       const hero = cede && membreParId(s, cede.heroId);
-      return hero && cede ? exemplaireCede(hero, cede.article, s.gameTime, catalogueDu(s)) : null;
+      return hero && cede ? exemplaireCede(hero, cede.article, s, catalogueDu(s)) : null;
     }),
     trocRecevoir: aLEchoppe('trocRecevoir', (s, m, cat) => m.stock.filter((l) => l.qty > 0)
       .map((l) => ({ ...article(l.id, cat), refus: refusDuBienDeTroc(ficheDeLArticle(l.id, cat), { s, m }, cat) })), (s) => s.merchant?.troc?.recu ?? null),
@@ -774,10 +788,10 @@ export const OUVERTS_DU_CHOIX = {
       return demande ? [ouverte(true, libelleDuChoix('marchand', 'troquer'), devisDeTroc(m, s, demande, objetDuNarratif(s.campaignNarratif, cat), cat).refus)] : [];
     }),
   },
-  butin: { ligne: reglage('butin', 'ligne', (s, pid) => (duGroupe(s, pid) ? (s.pendingLoot?.gear ?? []).map((g) => ouverte(g.uid, g.label)) : [])) },
+  butin: { ligne: reglage('butin', 'ligne', (s, pid) => (duGroupe(s, pid) ? (s.pendingLoot?.gear ?? []).map((g) => ouverte(g.uid, g.label, refusDuButin(s, pid))) : [])) },
   // ZI 13
   victoire: {
-    ligne: reglage('victoire', 'ligne', (s, pid) => (estDesVainqueurs(s, pid) ? (s.pendingVictory?.gear ?? []).map((g) => ouverte(g.uid, g.label)) : [])),
+    ligne: reglage('victoire', 'ligne', (s, pid) => (estDesVainqueurs(s, pid) ? (s.pendingVictory?.gear ?? []).map((g) => ouverte(g.uid, g.label, refusDuButin(s, pid))) : [])),
     depecer: reglage('victoire', 'depecer', (s, _pid, cat) => {
       const nom = DESIGNATIONS.IdDeCreatureADepecer.nom(s);
       return creaturesDeLaRecolte(s, cat).map((id) => ouverte(id, garanti(nom(id), id, 'créature à dépecer'), refusDeDepecer(s, id)));

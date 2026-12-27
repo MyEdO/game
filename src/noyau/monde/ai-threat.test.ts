@@ -99,7 +99,7 @@ describe('Lot 3 — overkill : ignore la cible neutralisée', () => {
 
 describe('Lot 3 — valeur de CONTRÔLE : un sort qui inflige un État (op:condition) est offensif et jouable', () => {
   // Sort de Projectile portant EN PLUS une op `condition` (Étourdi) sur la cible : `spellIsOffensive` le
-  // voit (op hostile), `spellActionValue` somme dégâts + CONDITION_THREAT['etourdi']. La valeur de l'État
+  // voit (op hostile), `spellActionValue` somme dégâts et État. La valeur de l'État
   // vient des `GameOp` de `data.effects` (Flow `do/ops`), JAMAIS d'un champ de catégorie.
   const controlSpell: CastableSpell = {
     id: 'choc-mental', range: 20, shape: 'single', landProb: () => 1, focusState: 'none',

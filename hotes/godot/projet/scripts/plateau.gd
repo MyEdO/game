@@ -331,7 +331,7 @@ func _lieu(pos: Array) -> Vector3:
 	return _monde.lieu(Vector2i(int(pos[0]), int(pos[1])), int(pos[2]))
 
 
-## Les cases peintes (`Monde.peindre`) : celles de la vue, les cibles, l'aperçu, les entités nommées de l'exploration, puis
+## Les cases peintes (`Monde.peindre`) : celles de la vue, le trajet de l'aperçu en pointillé, les cibles, l'aperçu, les entités nommées de l'exploration, puis
 ## la case sous le pointeur, chacune à la place de celle qu'elle portait ; et les cases jouables qui se voient hors de
 ## l'immersion (`Monde.poser_les_cases_jouables`) : celle de chaque combattant dessiné et chaque case peinte en cible.
 ## Les cases des cibles de combat offertes sont prioritaires au clic gauche (`Monde.case_sous`).
@@ -352,6 +352,9 @@ func _peindre() -> void:
 	for c in _vue.get("cases", []):
 		surligner.call([c.case.x, c.case.y, c.case.get("z", 0)], Monde.ITEM_ATTEIGNABLE)
 	var combat: Variant = projection.get("combat")
+	if combat != null and combat.apercu != null:
+		for case: Array in combat.apercu.chemin:
+			surligner.call(case, Monde.ITEM_TRAJET)
 	if combat != null:
 		for id: Variant in combat.cibles.liste:
 			if id == null:
@@ -478,7 +481,7 @@ func _survoler(case: Variant) -> void:
 ## `Modeles` (`MontageDesModeles`), comme un véhicule nu : peint de ses `surfaces` (`MontageDeVehicule.peindre_l_element`,
 ## une `matiere` sans texture au projet gardant la couleur du GLB), sa scène nue à l'échelle métrique du plateau, le +Z
 ## de son repère, le front de sa recette, tourné vers son `cap` puis de son `biaisDeg` (`MiseEnPage.lacet_de_la_pose` :
-## au cap `S` sans biais, la recette telle qu'authorée), son origine au point de la carte `ancre`, à la hauteur `piedM` ; la lecture
+## au cap `S` sans biais, la recette telle qu'authorée), agrandie de son `echelle`, son origine au point de la carte `ancre`, à la hauteur `piedM` ; la lecture
 ## d'un GLB sert toutes les poses de son décor. Le monde ne peint ni n'ombre plus les surfaces de ce décor
 ## (`VolumeDeScene.peindre_sans`), dès que la vue le sert, le rayon du pointeur les touchant toujours ; le modèle porte
 ## sa propre ombre, sur la couche des luminaires si la pose porte `luminaire` (`VolumeDeScene.COUCHE_DES_LUMINAIRES`),

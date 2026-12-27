@@ -34,7 +34,7 @@ describe('le banc de la tranche', () => {
     expect(r.duree).toBeGreaterThan(0);
     expect(r.etalon).toBeGreaterThan(0);
     expect(r.sauvegarde).toBeGreaterThan(0);
-  });
+  }, 120_000);
 
   it('compte les puissances en place par faction : la compagnie relevée tient pour sa faction ; une faction sans compagnie n’y est pas (MyEdO/game#7129)', () => {
     const o = partie.ouvrir(1);

@@ -504,6 +504,19 @@ export function mesurerChampsDeSchema(root, { definitions = SCHEMA_DEFS, program
     }
     const cleDesTypes = types => types.map(type => type.id).sort((x, y) => x - y).join(',')
     const branche = () => ({ enfants: new Map(), preuves: [], lu: false })
+    // Le schéma au chemin de `departs`, lu une fois par suite de nœuds, et la clé de ses nœuds.
+    const chemins = new Map()
+    const cheminDe = departs => {
+      const question = departs.map(noeud => noeud ? idDe(noeud) : '').join()
+      if (!chemins.has(question)) {
+        const ici = auChemin(departs)
+        chemins.set(question, { ...ici, cle: [...ici.noeuds].map(idDe).sort((x, y) => x - y).join() })
+      }
+      return chemins.get(question)
+    }
+    // Les états sans vue ni lecture à leur chemin qu'un dataset sans champ absent a visités : leur descente, qui ne dépend
+    // plus du dataset, n'en trouve aucun.
+    const acquittes = new Set()
     for (const d of definitions) {
       // Les vues TS et les lectures du dataset, rattachées à leur chemin.
       const racine = branche()
@@ -515,13 +528,18 @@ export function mesurerChampsDeSchema(root, { definitions = SCHEMA_DEFS, program
       // lectures, les types hérités des preuves (initiales, ou projetées par une variante), ceux de l'enveloppe au chemin, et
       // les types initiaux des deux chemins parents (base d'une projection de variante). Deux chemins au même état ont le
       // même verdict : un champ absent se nomme au premier chemin qui atteint son état.
-      const etats = new Set()
+      const etats = new Set(), sansBranche = []
       let declares = 0, manquants = 0
       const visiter = ({ departs, chemin, b, heritees, ancetres, declare, exactes }) => {
-        const { noeuds, pas: suites } = auChemin(departs)
-        const etat = [[...noeuds].map(idDe).sort((x, y) => x - y).join(), b ? idDe(b) : '', cleDesTypes(heritees.initiaux), cleDesTypes(heritees.projetes), cleDesTypes(exactes), ...ancetres.map(cleDesTypes), declare, chemin.at(-1)].join('|')
+        const { noeuds, pas: suites, cle: noeudsVus } = cheminDe(departs)
+        const etat = [noeudsVus, b ? idDe(b) : '', cleDesTypes(heritees.initiaux), cleDesTypes(heritees.projetes), cleDesTypes(exactes), ...ancetres.map(cleDesTypes), declare, chemin.at(-1)].join('|')
         if (etats.has(etat)) return
         etats.add(etat)
+        if (declare) declares++
+        if (!b) {
+          if (acquittes.has(etat)) return
+          sansBranche.push(etat)
+        }
         // Typent le champ : une preuve au-delà de son rattachement, ou rattachée au chemin par existence (grammaire partagée,
         // enveloppe de document).
         let typant = heritees.initiaux.length > 0 || heritees.projetes.length > 0 || exactes.length > 0
@@ -543,12 +561,9 @@ export function mesurerChampsDeSchema(root, { definitions = SCHEMA_DEFS, program
         }
         // Les projections d'une variante se lisent dans les types initiaux de sa base, deux pas plus haut.
         const projetes = variante ? [...heritees.projetes, ...(ancetres[0] ?? initiaux)] : heritees.projetes
-        if (declare) {
-          declares++
-          if (!b?.lu && !typant) {
-            absent.push(`${d.file}:${chemin.join('.').replaceAll('.[]', '[]').replaceAll('.{}', '{}')}`)
-            manquants++
-          }
+        if (declare && !b?.lu && !typant) {
+          absent.push(`${d.file}:${chemin.join('.').replaceAll('.[]', '[]').replaceAll('.{}', '{}')}`)
+          manquants++
         }
         const suivants = [...ancetres, uniques(initiaux)].slice(-2)
         for (const [cle, suite] of suites) {
@@ -560,6 +575,7 @@ export function mesurerChampsDeSchema(root, { definitions = SCHEMA_DEFS, program
         }
       }
       visiter({ departs: [d.schema], chemin: [], b: racine, heritees: { initiaux: [], projetes: [] }, ancetres: [], declare: false, exactes: [] })
+      if (!manquants) for (const etat of sansBranche) acquittes.add(etat)
       counts.push({ file: d.file, declares, absents: manquants })
     }
     return { absents: absent.sort(), datasets: counts, chargementsNonResolus: [...unresolved].sort() }

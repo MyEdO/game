@@ -182,9 +182,9 @@ describe('la portée d’une cible en vol', () => {
     const navire = { ...lu('ballon'), id: 'navire', kind: 'heros', creatureId: 'cogue', altitude: undefined, crewIds: [hero.id], postes: [poste], pos: { x: 31, y: 5 } } as unknown as Combatant;
     tous().push(navire);
     banc.setState({ battle: { ...g().battle! }, facing: { ...g().facing, navire: 'S' } });
-    expect(batteryBlock(banc.getState, navire, lu('ballon'))?.reason).toBe('range');
+    expect(batteryBlock(banc.getState, navire, lu('ballon'))).toMatchObject({ reason: 'range' });
     poserLAltitude(tous(), lu('ballon'), 0);
-    expect(batteryBlock(banc.getState, navire, lu('ballon'))).toBeNull();
+    expect(batteryBlock(banc.getState, navire, lu('ballon'))).toHaveProperty('postes');
   });
 });
 
@@ -256,7 +256,7 @@ describe('les aires et l’altitude', () => {
     lancer(90);
     const souffle = entreeDe('maneuvers', 'souffle', cat())!;
     const def = { ...souffle, ciblage: 'zone', range: { plus: 40 }, blast: { plus: 4 } } as never;
-    const vises = () => ciblesDeManoeuvre(g().scene, g().battle!, voileDuLieu(g(), lu(g().party[0].id)), { ...lu(g().party[0].id), pos: { x: 8, y: 5 } }, def, lu('p'), cat());
+    const vises = () => ciblesDeManoeuvre(g().scene, g().battle!, voileDuLieu(g(), lu(g().party[0].id)), g().possessions, { ...lu(g().party[0].id), pos: { x: 8, y: 5 } }, def, lu('p'), cat());
     expect([vises().center?.id, vises().affected.map((c) => c.id)]).toEqual(['s', ['s']]);
     poserLAltitude(tous(), lu('ballon'), 0);
     expect(vises().center?.id).toBe('p');
@@ -421,7 +421,7 @@ describe('les Sorts et l’altitude (LDB 85 l.437 ; LDB 47 l.28)', () => {
     expect(genres).not.toContain('localisationDeNavire');
     const entrees = g().battle!.log.map((l) => l.entree);
     expect(critiquesDeNavireDe(entrees).map((c) => c.localisation)).toEqual([lieu]);
-    expect(entrees.flatMap((e) => (e.sorte === 'coup' && 'chiffres' in e ? [e.chiffres.emplacement] : []))).toEqual([lieu]);
+    expect(entrees.flatMap((e) => (e.sorte === 'coup' && 'chiffres' in e ? [e.chiffres.emplacement] : []))).toEqual([{ id: lieu }]);
     expect(entrees.filter((e) => e.sorte === 'coup').map((e) => redigerLEntree(e)).join('\n')).toMatch(new RegExp(`\\(${lieu}\\)`, 'i'));
     expect(altitudes('ballon', 'p')).toEqual([85, 85]);
   });
@@ -529,7 +529,7 @@ describe('une aura vaut à l’altitude de son porteur', () => {
     const couverts = (porteur: string) => {
       for (const c of tous()) c.activeEffects = [];
       lu(porteur).activeEffects = [{ label: 'Aura', bonus: 0, duration: { scale: 'rounds', left: 5 }, castWard: { radiusMeters: 8, mod: -20 }, arrowWard: { radiusMeters: 8 } }] as Combatant['activeEffects'];
-      return ['p', 'q', 's'].map((id) => [!!castWardLine(g(), lu(id), TRAIT), wardedAgainst(tous(), hero, lu(id), 'arrowWard', g().scene)]);
+      return ['p', 'q', 's'].map((id) => [!!castWardLine(g(), lu(id), TRAIT), wardedAgainst(tous(), hero, lu(id), { ...ARC, organicProjectile: true }, g().scene, cat())]);
     };
     const [oui, non] = [[true, true], [false, false]];
     expect(couverts('s')).toEqual([non, non, oui]);

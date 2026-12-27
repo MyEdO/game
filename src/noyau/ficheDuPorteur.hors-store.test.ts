@@ -1,11 +1,13 @@
 /**
  * L'EN-TÊTE DE LA FICHE (#3975) : `enTeteDuPorteur` a le domaine de `ficheDuPorteur` (le porteur par `porteurParId`,
- * `null` sans lui ou pour une coque) et en rend les mêmes champs. LA FICHE EN DONNÉES (#4574) : bourse et argent en
+ * `null` sans lui ou pour un engin de siège) et en rend les mêmes champs. LA FICHE EN DONNÉES (#4574) : bourse et argent en
  * `Money`, contenant et localisation par id, Compétence par id et Spécialisation, possessions comptées ensemble
  * seulement quand leurs instances sont égales.
  */
 import { describe, it, expect } from 'vitest';
 import { enTeteDuPorteur, ficheDuCombattant, ficheDuPorteur } from './index';
+import { isVehicle } from '../engine/coque';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById, itemLabel, recomputeLoadout } from '../engine/items';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { lancerLeScenario } from './lancementDeScenario';
@@ -44,10 +46,19 @@ describe('l’en-tête de la fiche est celui de la fiche (#3975)', () => {
     expect(lus.some((l) => l.fiche !== null), `${scenario} : aucun porteur à fiche`).toBe(true);
   });
 
-  it('une coque n’a ni fiche ni en-tête', () => {
-    const coques = auLancement('duel-naval', (etat) => (etat.battle?.combatants ?? []).filter((c) => ficheDuPorteur(etat, c.id) === null).map((c) => enTeteDuPorteur(etat, c.id)));
+  it('une coque a sa fiche : ses Blessures, son Endurance seule, ses pièces comptées', () => {
+    const coques = auLancement('duel-naval', (etat) => (etat.battle?.combatants ?? []).filter((c) => isVehicle(c)).map((c) => ({ c, f: ficheDuPorteur(etat, c.id) })));
     expect(coques.length, 'duel-naval : aucune coque en bataille').toBeGreaterThan(0);
-    expect(coques.every((e) => e === null)).toBe(true);
+    for (const { c, f } of coques) {
+      expect(f?.blessures).toEqual([c.wounds.current, c.wounds.max]);
+      expect(f?.caracteristiques.map((x) => [x.cle, x.valeur])).toEqual([['endurance', c.characteristics.endurance]]);
+      expect(f?.pieces?.reduce((n, p) => n + p.nombre, 0)).toBe(c.postes?.length ?? 0);
+    }
+  });
+
+  it('un engin de siège n’a ni fiche ni en-tête', () => {
+    const engin = { ...combattantDeTest({ id: 'affut' }), bodyShape: 'engin' as const };
+    expect(ficheDuCombattant(engin, () => undefined, cat)).toBeNull();
   });
 });
 

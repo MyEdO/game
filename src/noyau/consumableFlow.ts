@@ -42,7 +42,7 @@ import type { Applique } from '../engine/faits';
 import { entiteDAction } from './combatLog';
 import { catalogueDu } from '../engine/catalogueDu';
 import { testDeSoinDe } from '../engine/healing';
-import type { GesteOffertPorte } from '../engine/gesteOffert';
+import { consignerLInspection, type GesteOffertPorte } from '../engine/gesteOffert';
 import { ficheDObjetPorte, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
@@ -259,27 +259,35 @@ function jouerSurSonPorteur(
   }
 }
 
-/** `porteur` joue le geste que lui offre `effet` (`refusDuGesteOffert` l'admet), sur `cible` quand le geste en vise une,
+/** `porteur` joue le geste que lui offre `effet` (`refusDuGesteOffert` l'admet), sur `cible` quand le geste en vise une, sur la coque qui l'offre à son équipage,
  *  sur lui-même sinon : ce que le geste pose tient ses minutes, sans survivre à l'effet, et son résultat, quel qu'il soit,
  *  le ferme d'autant (op `fermerLeGesteOffert`) ; sans minutes, il se rejoue aussitôt ;
- *  un geste à cumul passe ses minutes à l'horloge. MSRC 04 l.211 ; ZI 13 l.973 ; VDM 10 l.398 ; RM 48 l.83 */
-export function lancerLeGesteOffert(get: Get, set: SetFn, porteur: Combatant, { effet }: GesteOffertPorte, cible: Combatant | undefined): void {
-  const { gesteOffert: { flow: geste, minutes, cumul }, duration, label, source, sourceSpellId } = effet;
+ *  l'être qu'il inspecte se consigne pour l'heure (`consignerLInspection`) ;
+ *  un geste à cumul ajoute son DR au total de l'effet, et passe ses minutes à l'horloge ; celui d'une zone ou d'une
+ *  aura se joue au nom de qui la tient (`de`). VDM 06 l.391 ; MSRC 04 l.211 ; ZI 13 l.973 ; VDM 10 l.398 ; RM 48 l.83 */
+export function lancerLeGesteOffert(get: Get, set: SetFn, porteur: Combatant, { effet, de, coque }: GesteOffertPorte, cible: Combatant | undefined): void {
+  const { gesteOffert: { flow: geste, minutes, cumul }, duration, label, source, sourceSpellId, spell } = effet;
   const { battle, gameTime } = get();
+  if (effet.gesteOffert.viseUnEtre && cible) consignerLInspection(porteur, cible.id, effet, gameTime);
+  const tenant = de === undefined ? undefined : actorIn(get(), de);
   const echeance = Math.min(minutes === undefined ? Infinity : gameTime + minutes, duration.scale === 'clock' ? duration.until : Infinity);
   const untilTime = Number.isFinite(echeance) ? echeance : undefined;
-  const resolu = (suite: FlowDuMoteur): FlowDuMoteur => ({ kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'fermerLeGesteOffert' }] } }, suite] });
-  const flow = minutes === undefined ? geste : geste.kind === 'test' ? { ...geste, reussite: resolu(geste.reussite), echec: resolu(geste.echec) } : resolu(geste);
-  if (!battle && !cible) {
+  const resolu = (suite: FlowDuMoteur): FlowDuMoteur => {
+    if (suite.kind === 'si') return { ...suite, alors: resolu(suite.alors), sinon: resolu(suite.sinon ?? EMPTY_FLOW) };
+    const ferme: FlowDuMoteur = { kind: 'effet', effet: { type: 'ops', on: coque ? 'target' : 'caster', ops: [{ op: 'fermerLeGesteOffert' }] } };
+    return suite.kind === 'test' ? { ...suite, reussite: { kind: 'sequence', etapes: [ferme, suite.reussite] }, echec: { kind: 'sequence', etapes: [ferme, suite.echec] } } : { kind: 'sequence', etapes: [ferme, suite] };
+  };
+  const flow = minutes === undefined && !cumul ? geste : resolu(geste);
+  if (!battle && !cible && !tenant) {
     const avant = comptePorteursDeSuite(get());
     jouerSurSonPorteur(get, set, porteur, flow, { untilTime, label, source });
     if (cumul && minutes !== undefined) cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes }]);
     return;
   }
   runCombatFlow({
-    get, set, target: cible ?? porteur, caster: porteur, label, groupe: drinkerCtx(get(), porteur).party,
+    get, set, target: cible ?? coque ?? porteur, caster: tenant ?? porteur, label, groupe: drinkerCtx(get(), porteur).party,
     opsCtx: {
-      now: gameTime, ...(battle ? { round: battle.round } : {}), label, ...(source ? { source } : {}), ...(sourceSpellId ? { sourceSpellId } : {}), ...(cible ? { victime: cible } : {}),
+      now: gameTime, ...(battle ? { round: battle.round } : {}), label, ...(source ? { source } : {}), ...(sourceSpellId ? { sourceSpellId } : {}), ...(spell ? { sourceSpell: spell } : {}), ...(cible ? { victime: cible } : {}),
       ...(untilTime !== undefined ? { defaultUntilTime: untilTime } : duration.scale === 'rounds' ? { defaultDurationRounds: duration.left } : {}),
     },
   }, flow);

@@ -33,6 +33,8 @@ corolle ; les lamelles, la collerette et les verrues du champignon prennent la `
 champignons luisants, que leur recette fait de `chair-champignon`, sont de `malepierre`, verts comme au dessin : ils
 portent le nœud `emet` (`NOEUD_EMISSIF` de `gabarit.py`), qui luit de sa couleur."""
 
+REFERENCES = ("dessin `svg` de la fiche dans `src/data/props.json`", "aucune illustration au corpus")
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 SOIE = {"soie": ("corps", "soie")}
 MATERIAUX = {

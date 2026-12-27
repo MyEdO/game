@@ -27,6 +27,8 @@ const doc = document(
     /** CRB 032 l.89-95 */
     couvert: enumNomme({ dense: 'Dense', ouvert: 'Découvert' }).optional(),
     voie: ref('voieDeDeplacement').optional(),
+    /** LDB 48 l.702 */
+    bati: z.literal(true).optional(),
   },
   {
     parent: { label: 'Milieu parent', inverseCodex: true, hint: 'Le milieu plus large qui contient celui-ci : une herbe de ce parent s’y trouve aussi' },
@@ -34,6 +36,7 @@ const doc = document(
     portee: { label: 'Portée (km)', hint: 'La distance où l’eau dessinée est encore celle d’un lieu ou d’une route. Absente : seul le terrain qui les couvre compte' },
     couvert: { label: 'Couvert', hint: 'Dense, plein de cachettes, il sert un camp poursuivi ; découvert, un camp poursuivant. Absent : celui de son parent, ou aucun' },
     voie: { label: 'Voie', hint: 'La voie des routes qui portent ce milieu, et des lieux où elles finissent' },
+    bati: { label: 'Bâti', hint: 'Fait de main d’homme : aucune carte des caractéristiques naturelles ne le montre' },
   },
   {
     codex: { keys: ['milieux'] },

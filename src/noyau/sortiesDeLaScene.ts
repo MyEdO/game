@@ -10,7 +10,7 @@ import { sceneDuRegistre } from './monde/registreDesScenes';
 import { rectJouable, startOf, type Scene, type SceneEntity } from './monde/scene';
 import { memoByRefDeps } from './monde/sceneMemo';
 import { entityBlockedAt } from './monde/sceneRules';
-import { lieuDeLaScene, lieuDuGroupe, otherEnd, routesCliquables, type MapPlace } from './worldMap';
+import { lieuDeLaScene, lieuDuGroupe, otherEnd, routesCliquables, type EtatDuLieuDuGroupe, type MapPlace } from './worldMap';
 import { catalogueDu } from '../engine/catalogueDu';
 import { chebyshev } from '../engine/grid';
 import { DIR8_DELTA } from '../geometry/dir8';
@@ -79,7 +79,7 @@ const interieurDe = (ici: MapPlace | undefined, scene: string | undefined) =>
   ici?.services?.find((x) => x.scene !== undefined && x.scene.id === scene);
 
 /** Le groupe se tient-il à l'intérieur d'un établissement de son lieu ? */
-export const aLInterieur = (s: EtatDesSorties): boolean => interieurDe(lieuDuGroupe(s), s.scene?.id) !== undefined;
+export const aLInterieur = (s: EtatDuLieuDuGroupe & Pick<Jeu, 'scene'>): boolean => interieurDe(lieuDuGroupe(s), s.scene?.id) !== undefined;
 
 /** Les sorties de la scène où se tient le groupe : vers les voisins dans la scène de son lieu, vers ce lieu à l'intérieur
  *  d'un de ses établissements, là où l'on y entre ; aucune ailleurs. */

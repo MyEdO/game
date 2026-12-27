@@ -22,8 +22,8 @@ const NAVIRE: Omit<VehicleData, 'id'> & { id: string } = {
   icon: 'voyage/navire-a-voile',
   source: { book: 'mer-des-griffes', page: 93 },
   hull: { char: { endurance: 45, B: 50 }, bodyShape: 'vehicule', footprint: 3 }, voies: [{ voie: { id: 'maritime' } }],
-  ship: {
-    crew: 15, manoeuvre: 0, lengthM: 25, capacity: 300,
+  manoeuvre: 0, ship: {
+    crew: 15, lengthM: 25, capacity: 300,
     traits: [],
   }, propulsions: [{ propulsion: { id: 'voile' }, m: 5, crew: 8, spec: 'cogue' }],
 };

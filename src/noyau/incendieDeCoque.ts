@@ -207,8 +207,8 @@ function eteindre(get: Get, set: Set, step: CascadeStep, i: Incendie & { geste: 
   return [];
 }
 
-/** L'`usure` du matériel de bord ou des pièces, écrite au navire de campagne. EER 014 l.79 ; MDG 12 l.412-426 */
-export function fixerLUsureDuMateriel(get: Get, set: Set, usure: Pick<CampaignVessel, 'materielUse' | 'pieces'>): void {
+/** L'`usure` du matériel de bord, des pièces ou de la coque, écrite au navire de campagne. EER 014 l.79 ; MDG 12 l.412-426 ; MDG 13 l.692 */
+export function fixerLUsureDuMateriel(get: Get, set: Set, usure: Pick<CampaignVessel, 'materielUse' | 'pieces' | 'criticals' | 'reparationsEnCours'>): void {
   const { vessel } = get();
   if (vessel) set({ vessel: { ...vessel, ...usure } });
 }
@@ -242,7 +242,7 @@ function jouerLeFoyer(get: Get, set: Set, i: Incendie): Applique {
 }
 
 const gaterLaCale = (get: Get, set: Set, coque: Combatant, perdueEnc: number): Applique =>
-  appliquerOpDuNavire(get, set, coque, { op: 'cargaison', perdueEnc, auFeu: true }, contexte(get), undefined);
+  appliquerOpDuNavire(get, set, coque, { op: 'cargaison', perdueEnc, auFeu: true }, contexte(get), undefined, undefined);
 
 /** Le dé d'intensité du foyer en tête. MDG 13 l.594-601 ; EER 014 l.70-77, l.95, l.105 */
 function eprouver(get: Get, set: Set, i: Incendie, coque: Combatant): Applique {

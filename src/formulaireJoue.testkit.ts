@@ -20,6 +20,8 @@ import {
   recordDuNoeud,
   unionDuNoeud,
   varianteCourante,
+  type UnionDuNoeud,
+  type VarianteDuNoeud,
   videDuNoeud,
 } from './noyau/codex/editFields';
 import { defDe, noeudsAuChemin, ouverts, pasDeDonnee } from './data/schemas/grammaire/descente';
@@ -71,6 +73,15 @@ function parNoeud<T>(lire: (noeud: unknown) => T): (noeud: unknown) => T {
 
 export const union = parNoeud(unionDuNoeud);
 
+/** La variante courante (`varianteCourante`) d'une valeur, retenue par union et par valeur : une donnée de session ne se mute pas. */
+const variantesParUnion = memoParIdentite((u: UnionDuNoeud) => ({ objets: memoParIdentite((valeur: object) => varianteCourante(u, valeur)), scalaires: new Map<unknown, VarianteDuNoeud | undefined>() }));
+function varianteLue(u: UnionDuNoeud, valeur: unknown): VarianteDuNoeud | undefined {
+  const { objets, scalaires } = variantesParUnion(u);
+  if (valeur !== null && typeof valeur === 'object') return objets(valeur);
+  if (!scalaires.has(valeur)) scalaires.set(valeur, varianteCourante(u, valeur));
+  return scalaires.get(valeur);
+}
+
 /** Les formes concrètes de la fermeture du nœud : objets, listes et records (`ouverts`, `estTransparent`). */
 export const formesConcretes = parNoeud((noeud: unknown): unknown[] =>
   ouverts([noeud]).filter((n) => !estTransparent(n) && ['object', 'array', 'tuple', 'record'].includes(defDe(n)?.type ?? '')));
@@ -93,7 +104,7 @@ export const idDuChamp = (forme: object, cle: string): string => `${rangDu(forme
 export const idDuDiscriminant = (u: { noeud: unknown; discriminant: string }, cle: string): string => `${rangDu(u.noeud as object)}${pasDeVariante(u.discriminant, cle)}`;
 
 /** Le pas `pas` de la donnée `valeur` du nœud `noeud` : chaque union traversée par la variante courante de la donnée
- *  (`varianteCourante`), puis, parmi les formes concrètes du nœud, l'élément d'une liste ou d'un tuple à son rang, le champ déclaré d'un objet,
+ *  (`varianteLue`), puis, parmi les formes concrètes du nœud, l'élément d'une liste ou d'un tuple à son rang, le champ déclaré d'un objet,
  *  ou la valeur d'un record ; le nœud de l'enfant, et le champ que le pas désigne (`idDuChamp`, celui de sa variante
  *  pour un discriminant tenu, `idDuDiscriminant`), aucun pour un rang ou une clé de record ouverte ; `undefined` si le
  *  schéma n'y mène pas. Chaque variante traversée s'ajoute à `cas`. */
@@ -101,7 +112,7 @@ export function pasDuNoeud(noeud: unknown, valeur: unknown, pas: Segment, cas?: 
   let n = noeud;
   const tenus: Record<string, string> = {};
   for (let u = union(n); u; u = union(n)) {
-    const courante = varianteCourante(u, valeur);
+    const courante = varianteLue(u, valeur);
     if (courante?.noeud === undefined) return undefined;
     const variante = idDuDiscriminant(u, courante.cle);
     cas?.add(variante);
@@ -226,7 +237,7 @@ export function zonesRetenues<S extends object, Z>(dessiner: (s: S, branches: re
 
 /** L'union que choisit le choix de dernier pas `discriminant` (`forme` d'une union sans discriminant) au chemin
  *  `chemin` de la donnée de nœud de l'`ancre` : le rang du nœud de l'union (`rangDu`), parmi celles qu'ouvre la donnée
- *  à son chemin (`varianteCourante`) ; le champ que le choix pose (`champEcrit`) si aucune union ne porte ce
+ *  à son chemin (`varianteLue`) ; le champ que le choix pose (`champEcrit`) si aucune union ne porte ce
  *  discriminant ; `undefined` hors du schéma. */
 function unionDuChoix(ancre: { noeud: unknown; donnee: unknown } | undefined, chemin: readonly Segment[], discriminant: string, explore?: (noeud: unknown) => boolean): string | undefined {
   if (!ancre) return undefined;
@@ -239,7 +250,7 @@ function unionDuChoix(ancre: { noeud: unknown; donnee: unknown } | undefined, ch
     if (u.discriminant === discriminant || (u.discriminant === '' && discriminant === 'forme')) {
       return !explore || explore(u.noeud) ? String(rangDu(u.noeud as object)) : undefined;
     }
-    n = varianteCourante(u, valeur)?.noeud;
+    n = varianteLue(u, valeur)?.noeud;
   }
 }
 
@@ -565,12 +576,21 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
   /** Ce qui marque l'offre `o` jouée : son id, et les clés d'un record à part de l'« Ajouter » de même id qui l'a posé. */
   const marqueDe = (o: Offre): string => (o.ajoutsDeCles ? `${o.id}/cles` : o.id);
 
+  /** Les offres `offres` dans l'ordre où elles se jouent : le choix d'une variante d'union, le moins profond d'abord ;
+   *  celles qui n'emportent ni ne retirent rien ; les autres, la plus profonde d'abord. */
+  function dansLOrdre(offres: readonly Offre[]): Offre[] {
+    const rang = (o: Offre): [number, number] =>
+      explore && o.saisie === 'saisieChoix' && o.emporte && estLeChoixDUneVariante(o.id, o.chemin) ? [0, o.chemin.length]
+        : !o.emporte && !o.retrait ? [1, 0] : [2, -o.chemin.length];
+    return offres.map((offre) => ({ offre, rang: rang(offre) })).sort((a, b) => a.rang[0] - b.rang[0] || a.rang[1] - b.rang[1]).map(({ offre }) => offre);
+  }
+
   function jouerLInspecteur(depart: S, out: EcritureJouee[], branches: readonly string[] = [''], jouees = new Set<string>(), tronquee: { oui: boolean; avant?: number } = { oui: false }): S {
     let s = depart;
     const deja = deLaPartie(empreintesJouees, out);
     const rejoueLesStructures = !fort && branches.some(Boolean);
     const ouvreDesChamps = (valeur: unknown) => estObjet(valeur) || Array.isArray(valeur);
-    for (let n = 0; n < GESTES_AU_PLUS; n++) {
+    tour: for (let n = 0; n < GESTES_AU_PLUS; n++) {
       const zones = banc.zones(s, branches);
       const offertes = offres(banc, banc.elements(zones)).filter((o) => branches.some((b) => o.id.startsWith(b)));
       const restantes = offertes.filter((o) => {
@@ -579,17 +599,12 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
         if (repetition < (tronquee.avant ?? Infinity)) tronquee.oui = true;
         return false;
       });
-      for (;;) {
-        const libres = restantes.filter((o) => !jouees.has(marqueDe(o)));
-        const variantes = explore ? libres.filter((o) => o.saisie === 'saisieChoix' && o.emporte && estLeChoixDUneVariante(o.id, o.chemin)) : [];
-        const offre = variantes.reduce<Offre | undefined>((a, o) => (a && a.chemin.length <= o.chemin.length ? a : o), undefined)
-          ?? libres.find((o) => !o.emporte && !o.retrait)
-          ?? libres.reduce((a, o) => (o.chemin.length > a.chemin.length ? o : a), libres[0]);
-        if (!offre) return s;
+      for (const offre of dansLOrdre(restantes.filter((o) => !jouees.has(marqueDe(o))))) {
+        if (jouees.has(marqueDe(offre))) continue;
         jouees.add(marqueDe(offre));
         if (offre.ajoutsDeCles) {
           s = jouerLesClesDuRecord(s, zones, offre, offre.ajoutsDeCles, out);
-          break;
+          continue tour;
         }
         // L'élément posé au rang d'une liste est un autre champ que la liste écrite vide à son choix.
         const duChemin = explore ? champDe(s, offre.jeu, offre.chemin) : undefined;
@@ -637,8 +652,9 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
         if ((refusee && !exemplaire) || (inchangee && offre.rang && offre.emporte)) deja.delete(cle);
         if (offre.retrait && !inchangee) jouees.delete(marqueDe(offre));
         s = exemplaire ? ecrireLExemplaire(s, offre, geste, exemplaire, out) : relue;
-        break;
+        continue tour;
       }
+      return s;
     }
     throw new Error(`plus de ${GESTES_AU_PLUS} offres du geste valeur`);
   }

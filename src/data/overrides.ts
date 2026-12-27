@@ -108,7 +108,6 @@ import {
   NAVAL_TRAITS,
   WATER_EXPOSURE,
   navalPorts,
-  STEAM_BREAKDOWNS,
   seaNavigation,
   seaPerils,
   seaWeather,
@@ -134,6 +133,7 @@ import {
   croissances,
   affairesDeVille,
   accords,
+  etatsDObjet,
   artefacts,
   astres,
   jauges,
@@ -241,7 +241,7 @@ const FAST_VOYAGE_PALIERS = collectionVivanteDeVoyage('seaFastVoyage');
 const ARRAYS = {
   siegeEngines: catalogueDesEngins,
   characteristics, species, classes, careers, careerLevels, skills, talents, etats, maladies, traits,
-  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, terrainsDElection, propulsions, voiesDeDeplacement, localisationsDeCoque, tablesDeCoque, critiquesDeCoque, lisieres, profilsDeVoyage, reseauRoutier, generateurs, croissances, affairesDeVille, accords, artefacts, astres, jauges, contacts, motivations, sortesDAmbition, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures, methodesDIntrigue,
+  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, etatsDObjet, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, terrainsDElection, propulsions, voiesDeDeplacement, localisationsDeCoque, tablesDeCoque, critiquesDeCoque, lisieres, profilsDeVoyage, reseauRoutier, generateurs, croissances, affairesDeVille, accords, artefacts, astres, jauges, contacts, motivations, sortesDAmbition, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures, methodesDIntrigue,
   // Matières du monde (#1686) : UN document, le domaine PORTÉ par l'entrée. Ce binding EST le seam de
   // mutation en place, et c'est lui qui rend vivante la lecture des vues par domaine (`matieresDe`,
   // `src/data/index.ts`) : une matière retouchée se voit au rendu sans rechargement. Son def déclare
@@ -288,7 +288,6 @@ const ARRAYS = {
   // du dataset perdrait les marqueurs. Le Compendium, lui, n'affiche que les marchandises (filtre à la
   // VUE, `noyau/codex/registry.ts`).
   cargoes: CARGO_ENTRIES, riverPerils: RIVER_PERILS,
-  steamBreakdowns: STEAM_BREAKDOWNS,
   criticalsTete, criticalsBras, criticalsCorps, criticalsJambe,
   aaCriticalsTete, aaCriticalsBras, aaCriticalsCorps, aaCriticalsJambe,
   crbCriticalsTete, crbCriticalsBras, crbCriticalsCorps, crbCriticalsJambe,

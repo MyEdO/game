@@ -46,6 +46,8 @@ import {
   spells,
   lieuxServices,
   massBattleHazards,
+  etatsDObjet,
+  trappings,
 } from '../data';
 import { avecLEtablissement } from './lieuFlow';
 import { avecLePorteurDeLOffre } from './interactionsDExploration';
@@ -57,9 +59,10 @@ import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { documentsDeCritiques } from '../data/schemas/catalogue/shipCriticals';
 import { resolveCritique } from '../engine/critical';
 import { miscastRowSource } from '../engine/miscast';
-import { lireCritiqueDeNavire } from '../engine/shipCritical';
+import { coupALaMontee, coupDeRangee, lireCritiqueDeNavire } from '../engine/shipCritical';
 import { applyOps, type GameOp } from '../engine/ops';
-import { recomputeLoadout } from '../engine/items';
+import { flowDUsage } from '../engine/consumables';
+import { itemFromTrappingById, recomputeLoadout, trappingDuCatalogue } from '../engine/items';
 import type { FaitsDuLieu, TriggeredEffect } from '../engine/flowCore';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant, type HitLocation, type ItemInstance } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -88,6 +91,9 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // — le foyer est la RANGÉE (`greement-fluvial`, `canon-detache`), qui vit dans la catégorie Codex des
   // rangées de coque, jamais le document-table.
   'critiques-de-coque.json': () => enjeuxDesCoupsAEquipage(),
+  // Coup aux gens d'un véhicule accidenté : le foyer est la RANGÉE de la table des Problèmes.
+  'problemes-vehicule.json': () => catalogueNaval['problemes-vehicule.json'].entries.flatMap(({ id, victimes }) => (victimes ?? []).flatMap((v) =>
+    (v.test ? [{ entryId: id, stake: coupDeRangee(v, { category: 'problemesVehicule', id }, 'vehicule-coup-aux-siens', catalogueNaval).test?.test.stake }] : []))),
   // `consequence` d'un événement de bord ou d'escale : le document est la TABLE (`sea-events`), le foyer est la
   // RANGÉE, que l'enjeu authoré nomme (`entryId`) ; `runFlow` le passe tel quel à la porte du Test.
   'sea-events.json': () => [...evenementsMaritimes.boardEvents.entries, ...evenementsMaritimes.portEvents.entries].flatMap((e) => noeudsTestDe(e.consequence).map((n) => ({ entryId: e.id, stake: n.test.stake }))),
@@ -143,6 +149,13 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
     ...(h.occupants ?? []).flatMap((o) => (o.passive ?? []).flatMap((op) => (op.op === 'effetsDeclenches' ? op.effects.flatMap((e) => noeudsTestDe(e.flow as Flow)) : []))),
     ...noeudsTestDe(h.finDeRound),
   ].map((n) => ({ entryId: h.id, stake: withDerivedStake(n.test, { kind: 'aleaDeBataille', id: h.id }).stake }))),
+  // `repas` d'un état d'objet (RM 48 l.179 ; VDM 10 l.465) : `flowDUsage` le compose à l'usage du vivre qui porte l'état, source de ses effets.
+  'etats-d-objet.json': () => {
+    const cat = catalogueDuBanc(), vivre = trappings.find((x) => x.capabilities?.isRations && x.consumable)!;
+    return etatsDObjet.filter((e) => e.repas).flatMap((e) => noeudsTestDe(flowDUsage({ ...itemFromTrappingById(vivre.id, idsDeTest)!, etat: { id: e.id } }, trappingDuCatalogue(cat), cat) as Flow)
+      .filter((n) => noeudsTestDe(e.repas as Flow).some((m) => m.test === n.test))
+      .map((n) => ({ entryId: vivre.id, stake: withDerivedStake(n.test, { kind: 'objet', id: vivre.id }).stake })));
+  },
   // Effets déclenchés posés par une rangée de contrecoup (`effetsDeclenches`) : le document est la TABLE, la source des
   // effets est la RANGÉE tirée (`miscastRowSource`), dont la porte dérive l'enjeu. CRB 065 l.56
   'miscast.json': () => (JSON.parse(readFileSync(fileURLToPath(new URL('../data/miscast.json', import.meta.url)), 'utf8')) as TableDeContrecoupLue[]).flatMap((t) =>
@@ -199,18 +212,21 @@ function noeudsTestDe(f: Flow | undefined): Extract<Flow, { kind: 'test' }>[] {
     case 'repartition': return noeudsTestDe(f.effets);
     case 'pourChaque':
     case 'repeter': return noeudsTestDe(f.faire);
+    case 'quantite': return noeudsTestDe(f.puis);
     case 'effet': return [];
   }
 }
 
 /** Les enjeux RÉELLEMENT posés par `lireCritiqueDeNavire` sur les nœuds `test` d'un jeu de Critiques de
- *  coque : un par rangée portant un coup à l'équipage À ÉPREUVE (un coup CERTAIN — `ops`,
+ *  coque : un par rangée portant un coup à l'équipage ou à qui grimpe À ÉPREUVE (un coup CERTAIN — `ops`,
  *  MSRC 07 l.82 — n'a pas de nœud, donc rien à nommer). Dé FORCÉ sur le `min` de la rangée → c'est bien SA
  *  ligne qui sort. */
 function enjeuxDesCoupsAEquipage(): { entryId: string; stake: StakeRef | undefined }[] {
   const out: { entryId: string; stake: StakeRef | undefined }[] = [];
   for (const critiques of documentsDeCritiques(catalogueNaval)) {
     for (const e of critiques.document.entries) {
+      const montee = coupALaMontee(e, catalogueNaval);
+      if (montee?.test) out.push({ entryId: e.id, stake: montee.test.test.stake });
       if (!e.crewHit?.test) continue;
       const resolu = lireCritiqueDeNavire(critiques, e.min ?? null, catalogueNaval);
       out.push({ entryId: e.id, stake: resolu.crewHit?.test?.test.stake });
@@ -254,7 +270,7 @@ function enjeuxDesRangeesDeCritique(): { entryId: string; stake: StakeRef | unde
 }
 
 /** Un lieu nu : aucun fait n'y tient. */
-const LIEU_NU = { monde: undefined, duCorps: (): FaitsDuLieu => ({ eclairage: undefined, terrain: undefined, pleinAir: false, milieux: [], enEspaceClos: false, foeInLoS: false, hiddenFromFoes: false, engaged: false, nearestFoeDist: Infinity, regarde: () => false }) };
+const LIEU_NU = { monde: undefined, entreesDuMonde: () => () => [], duCorps: (): FaitsDuLieu => ({ eclairage: undefined, terrain: undefined, pleinAir: false, calculDHumeur: false, milieux: [], enEspaceClos: false, foeInLoS: false, hiddenFromFoes: false, engaged: false, nearestFoeDist: Infinity, regarde: () => false, jaugesDuBord: {} }) };
 
 const hero = (): Combatant => (blessuresSurLeProfil({
   id: 'H1', label: 'Sonde', kind: 'heros',

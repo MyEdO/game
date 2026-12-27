@@ -2,6 +2,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../../noyau/battleRng';
+import { lesDesA } from '../battleRng.testkit';
 import { cleDeTour, type BattleState } from '../etat';
 import { scenario } from '../../scenes/test-scenarios/duel-naval';
 import { targetArc, headingToBear } from '../../noyau/monde/fireArc';
@@ -114,7 +115,8 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
     const cogue0 = ship('cogue-duel').wounds.current;
     const acts: string[] = [];
     for (let round = 0; round < 24 && !banc.getState().battle!.over; round++) {
-      acts.push('G:' + shipAct('grimm-duel', 'cogue-duel'));
+      const leGrimm = () => { acts.push('G:' + shipAct('grimm-duel', 'cogue-duel')); };
+      if (acts.includes('C:fire')) lesDesA(5, 12, leGrimm); else leGrimm();
       if (banc.getState().battle!.over) break;
       acts.push('C:' + shipAct('cogue-duel', 'grimm-duel'));
     }

@@ -847,6 +847,12 @@ async function parcoursCombat() {
   assert.equal(second.camp, 'heros')
   const vers = v.cases.find((c) => c.zone === 'marche' && c.cout === 1).case
   noter(`fin du tour de ${heros.nom} à Espace ; actif ${second.nom}`)
+  const loin = v.cases.filter((c) => c.zone === 'marche').sort((a, b) => b.cout - a.cout)[0].case
+  await cliquerCase(loin)
+  v = await vue()
+  assert.ok(v.projection.combat.apercu.chemin.length > 1, 'l’aperçu porte chaque case du trajet')
+  noter(`trajet vers (${loin.x}, ${loin.y}) : ${v.projection.combat.apercu.chemin.length} cases`)
+  await capturer('7491-trajet-apercu')
   await cliquerCase(vers)
   v = await vue()
   assert.deepEqual([v.projection.combat.apercu?.genre, v.projection.combat.apercu?.case], ['deplacement', [vers.x, vers.y, vers.z ?? 0]], 'le premier clic montre l’aperçu')
@@ -3198,8 +3204,9 @@ async function parcoursEditeur() {
   await capturer('3508-l3-2-decor-colle')
   await cliquerAuPanneau({ element: 'bouton/lumiere' })
   await waitFor(session, `(globalThis.wfrpEcran?.editeur?.zones['editeur.inspecteur'] ?? []).some((l) => l.id === 'lumiere/rayon')`)
+  const rayonDuModele = Number(inspecte(await editeur(), 'lumiere/rayon').texte.match(/(\d+) m$/)[1])
   await cliquerAuPanneau({ element: 'bouton/lumiere/plus' })
-  await waitFor(session, `globalThis.wfrpEcran?.editeur?.zones['editeur.inspecteur'].find((l) => l.id === 'lumiere/rayon')?.texte.includes('7 m')`)
+  await waitFor(session, `globalThis.wfrpEcran?.editeur?.zones['editeur.inspecteur'].find((l) => l.id === 'lumiere/rayon')?.texte.endsWith(' ${rayonDuModele + 1} m')`)
   e = await editeur()
   noter(`« Source de lumière », « Rayon +1 m » : ${inspecte(e, 'lumiere/rayon').texte}`)
   await capturer('3508-l3b-1-lumiere')

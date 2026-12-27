@@ -71,6 +71,17 @@ describe('le geste d’édition du jeu d’un hôte (`gesteDuJeuDeLEdition`, #65
       expect(posee?.id).not.toBe(venue.id);
     });
 
+    it('le ton seul garde le rayon du modèle dans l’inspecteur, puis revient au modèle', () => {
+      const entite = { id: 'lampe', kind: 'prop', decor: { id: 'chandelier' }, pos: { x: 0, y: 0 }, light: { tone: 'flamme-argentee' } };
+      const s = jouerDansLEdition(pointee(), { edition: { geste: 'coller', entite } });
+      const inspecteur = zonesDeLEditeur(s)['editeur.inspecteur'];
+      expect(inspecteur.find((el) => el.id === 'lumiere/rayon')).toMatchObject({ texte: t('ecran.editeur.lumiere.rayon', { m: 10 }) });
+      const choix = inspecteur.find((el) => el.id === 'lumiere/ton');
+      if (choix?.type !== 'liste') throw new Error('Choix du ton absent');
+      const retour = jouerDansLEdition(s, choix.valeurs.find((b) => b.id === 'lumiere/ton/herite')!.jeu);
+      expect(entiteDeLaSelection(sceneEditee(retour), retour.sel)?.light).toBeUndefined();
+    });
+
     it('fautive, se refuse en règle de sa faute', () => {
       expect(refus(() => gesteDuJeuDeLEdition(pointee(), { edition: { geste: 'coller', entite: { ...venue, creature: { id: 'creature-absente' } } } })))
         .toEqual({ categorie: 'regle', message: expect.stringContaining('creature') });

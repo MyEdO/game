@@ -421,9 +421,9 @@ describe('navalTraitsDe — foyer UNIQUE de la concaténation type + instance', 
     const attendu = [...findVehicleById('barge-fluviale')!.ship!.traits, ...upgrades];
     expect(hullNavalTraits(hull)).toEqual(attendu);
     expect(vesselNavalTraits({ vehicleId: 'barge-fluviale', upgrades })).toEqual(attendu);
-    expect(navalTraitsDe('barge-fluviale', upgrades)).toEqual(attendu);
+    expect(navalTraitsDe('barge-fluviale', upgrades, undefined)).toEqual(attendu);
     // Porteur inconnu / absent : liste vide, jamais une exception.
-    expect(navalTraitsDe(undefined, undefined)).toEqual([]);
+    expect(navalTraitsDe(undefined, undefined, undefined)).toEqual([]);
     expect(vesselNavalTraits(null)).toEqual([]);
   });
 });

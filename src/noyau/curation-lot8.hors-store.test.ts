@@ -43,12 +43,9 @@ describe('désambiguïsation et classification', () => {
     const lumiere = findSpellById('lumiere')!;
     // LDB 47 l.192 : la luminosité au choix du lanceur, son Test de Focalisation compris.
     expect(spellSupportOf(lumiere)).toBe('mecanique');
-    // Cautériser : mécanique (heal/removeCondition/preventInfection/Inconscient sur −6 DR) + un volet
-    // « arbitrage MJ » (le hurlement de douleur). Le Test interne est un nœud Flow `test` :
-    // sa narration vit dans la branche `fail`, visible par `spellEffectOps` → la classification reflète
-    // ce volet → « partiel ».
+    // LDB 48 : le hurlement de douleur est un bruit (`bruit`) de l'échec au Test de Calme.
     const cauteriser = findSpellById('cauteriser')!;
-    expect(spellSupportOf(cauteriser)).toBe('partiel');
+    expect(spellSupportOf(cauteriser)).toBe('mecanique');
     const couronne = findSpellById('couronne-de-flammes')!;
     expect(spellSupportOf(couronne)).toBe('mecanique');
   });

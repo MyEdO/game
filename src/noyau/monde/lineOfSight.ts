@@ -14,6 +14,8 @@ import {
   tileAt,
   hauteurDe,
   heightAt,
+  normalizeAmbiance,
+  plafondDe,
   plancherPresent,
   edgeOf,
   structureIsDown,
@@ -48,7 +50,7 @@ import {
 import { coteDuPied, espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
 import { ancreDePart, casesCouvrent, partsOpaquesA, voilesDe, type PartDeZone } from './zones';
 import { pointDeCase, type Pt } from './path';
-import { RAYON_DE_L_OEIL_M, verticalTiles } from './relief';
+import { METRES_PER_LEVEL, RAYON_DE_L_OEIL_M, verticalTiles } from './relief';
 import type { Combatant, CoverClass } from '../../engine/types';
 import { effectiveSize, type SizeCategory } from '../../engine/size';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur, cranDeCouvertEnMoins } from '../../engine/cover';
@@ -354,12 +356,33 @@ export function lineOfSightCover(
   return { blocked: false, cover };
 }
 
+/** Le ciel (m) que laisse la case `p` : son plancher du dessus (`plafondDe`), ou, dans un bâtiment ou une scène d'intérieur, le toit
+ *  à un étage de son sol. */
+function cielDe(scene: Scene, p: Pt, cat: Catalogue): number {
+  const { x, y } = { x: Math.round(p.x), y: Math.round(p.y) };
+  const abrite = normalizeAmbiance(scene.ambiance) === 'interieur'
+    || !!scene.architecture?.some((corps) => corps.storeys.some((etage) => etage.z === (p.z ?? 0) && etage.parts.some(({ foot }) => x >= foot.x && x < foot.x + foot.w && y >= foot.y && y < foot.y + foot.h)));
+  return Math.min(plafondDe(scene, { x, y, z: p.z }, cat), abrite ? hauteurDe(scene, p) + METRES_PER_LEVEL : Infinity);
+}
+
+/** Un corps volant de `de` à `vers`, à `monteeM` mètres de haut au plus, ne traverse-t-il rien de solide : son trajet passe au plus haut
+ *  que `cielDe` lui laisse aux deux bouts. VDM 08 l.486 */
+export function trajetDegage(scene: Scene, de: PiedPose, vers: PiedPose, monteeM: number, cat: Catalogue): boolean {
+  const h = Math.min(hauteurDe(scene, de) + monteeM, cielDe(scene, de, cat) - PIEDS_VISES_M, cielDe(scene, vers, cat) - PIEDS_VISES_M);
+  return scene.deplacement === 'libre' ? !espaceDeLaScene(scene, cat).regard({ ...de, h }, { ...vers, cotes: [h, h, h] }).blocked
+    : !regardSurLaGrille(scene, cat, buildOpaque(scene, cat), de, vers, h, [h], true).arrete;
+}
+
 /** Ligne de Vue DÉGAGÉE de `from` vers `to` (voile compris) ? Wrapper bas-niveau UNIQUE du
  *  `!lineOfSightCover(...).blocked` — la directionnalité EST le couple `from→to` (le couvert d'adjacence
  *  rend `blocked` non symétrique). Toutes les itérations de LdV (visibilité, `tileSeenByFoe`)
  *  s'y branchent au lieu de recopier le `!...blocked`. */
 export const losClear = (scene: Scene, from: PointVu, to: PointVu, voile: VoileDeVue = SANS_VOILE, cat: Catalogue = catalogueDuProcessus()): boolean =>
   !lineOfSightCover(scene, from, to, [], voile, cat).blocked;
+
+/** `c` est-il à couvert total du point `p` : aucune Ligne de Vue de `p` vers lui, voile exclu ? VDM 10 l.280 */
+export const aCouvertDuPoint = (scene: Scene, c: Combatant, p: PointVu, cat: Catalogue): boolean =>
+  !!c.pos && !losClear(scene, p, pointDeVueDe(c, c.pos), undefined, cat);
 
 /** Une cible posée (`pos`), telle que `pointVise` la lit. */
 export type CibleVisee = Pick<Combatant, 'pos' | 'bodyShape' | 'structureEdge' | 'surSesPonts' | 'size' | 'footprint' | 'altitude'>;

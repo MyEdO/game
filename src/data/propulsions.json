@@ -71,7 +71,57 @@
       "spec": "ingenieur"
     },
     "colonne": "avirons",
-    "localisations": []
+    "localisations": [],
+    "moteur": {
+      "id": "moteur",
+      "competence": {
+        "id": "metier",
+        "spec": "ingenieur"
+      }
+    }
+  },
+  {
+    "id": "attelage",
+    "type": "propulsions",
+    "label": "Attelage",
+    "icon": "voyage/fer-a-cheval",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 27,
+      "note": "EDOC 07 l.229-243 ; SWC 05 l.161"
+    },
+    "competence": {
+      "id": "conduite-d-attelage"
+    },
+    "localisations": [
+      "harnachement"
+    ],
+    "station": {
+      "id": "attelage"
+    }
+  },
+  {
+    "id": "bete-captive",
+    "type": "propulsions",
+    "label": "Bête captive",
+    "icon": "voyage/dresse",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 60,
+      "note": "TOS 24 l.7-11, l.41-47 ; MDG 13 l.274"
+    },
+    "maison": "TOS 24 l.11 ne donne ni colonne de Localisation ni emplacement à la bête : le navire lit la colonne Avirons, celle d’un bateau sans gréement, et ses bêtes tiennent le harnachement (EDOC 07 l.336-338). #7491",
+    "competence": {
+      "id": "dressage"
+    },
+    "vent": "autres",
+    "colonne": "avirons",
+    "localisations": [
+      "harnachement"
+    ],
+    "station": {
+      "id": "attelage"
+    }
   },
   {
     "id": "turbine-aeronautique",
@@ -136,12 +186,43 @@
       "page": 112,
       "note": "DPG 30 l.27, l.37"
     },
-    "maison": "DPG 30 l.27 affranchit ces bateaux du vent, et l.37 les barre à la Voile, chacun sa Spécialisation. Le livre n’imprime pas de table de Localisation : ils lisent la colonne Avirons, celle d’un bateau sans gréement.",
+    "maison": "DPG 30 l.27 affranchit ces bateaux du vent, et l.37 les barre à la Voile, chacun sa Spécialisation. Le livre n’imprime pas de table de Localisation : ils lisent la colonne Avirons, celle d’un bateau sans gréement. DPG 28 l.27 renvoie ces bateaux à MDG, dont l.313 donne au moteur la Compétence de son ingénieur : ses pannes suivent les Critiques à la Coque, jamais un Test de Voile. #7581",
     "competence": {
       "id": "voile"
     },
     "colonne": "avirons",
-    "localisations": []
+    "localisations": [],
+    "moteur": {
+      "id": "moteur",
+      "competence": {
+        "id": "metier",
+        "spec": "ingenieur"
+      }
+    }
+  },
+  {
+    "id": "helices",
+    "type": "propulsions",
+    "label": "Hélices",
+    "icon": "feu/flamme",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 112,
+      "note": "DPG 30 l.27, l.37, l.109"
+    },
+    "maison": "Le livre n’imprime pas de table de Localisation : la colonne Avirons, celle d’un bateau sans gréement, comme pour les roues à aubes. MDG 12 l.315 donne au moteur la Compétence de son ingénieur. #7491",
+    "competence": {
+      "id": "voile"
+    },
+    "colonne": "avirons",
+    "localisations": [],
+    "moteur": {
+      "id": "moteur",
+      "competence": {
+        "id": "metier",
+        "spec": "ingenieur"
+      }
+    }
   },
   {
     "id": "machine-a-vapeur-roulante",
@@ -159,5 +240,78 @@
     },
     "colonne": "avirons",
     "localisations": []
+  },
+  {
+    "id": "machine-a-vapeur-imperiale",
+    "type": "propulsions",
+    "label": "Machine à vapeur impériale",
+    "icon": "feu/flamme",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 21,
+      "note": "EW 16 l.35-41"
+    },
+    "maison": "Nom français maison. Une heure poussée se paie de son propre Test et ne compte pas dans les douze heures. Un engin qui s’emballe en route s’arrête : son conducteur le reprend par le Test de Conduite de l’État, et chaque Test manqué coûte une heure. « Light foliage » (EW 16 l.41) : prairies et clairières.",
+    "competence": {
+      "id": "conduite-d-attelage"
+    },
+    "localisations": [],
+    "forcerLeRythme": [
+      {
+        "bonusM": 1,
+        "difficulty": "complexe"
+      },
+      {
+        "bonusM": 2,
+        "difficulty": "complexe"
+      },
+      {
+        "bonusM": 3,
+        "difficulty": "difficile"
+      },
+      {
+        "bonusM": 4,
+        "difficulty": "difficile"
+      },
+      {
+        "bonusM": 5,
+        "difficulty": "tresDifficile"
+      },
+      {
+        "bonusM": 6,
+        "difficulty": "tresDifficile"
+      }
+    ],
+    "periodeDeTravail": 12,
+    "machiniste": {
+      "competence": {
+        "id": "metier",
+        "spec": "ingenieur"
+      },
+      "station": {
+        "id": "chaudiere"
+      },
+      "difficulty": "intermediaire",
+      "seul": [
+        {
+          "bonusM": 1,
+          "difficulty": "complexe"
+        },
+        {
+          "bonusM": 2,
+          "difficulty": "difficile"
+        },
+        {
+          "bonusM": 3,
+          "difficulty": "tresDifficile"
+        }
+      ]
+    },
+    "passageLibre": [
+      "prairie",
+      "prairie-temperee",
+      "clairiere",
+      "ruines"
+    ]
   }
 ]

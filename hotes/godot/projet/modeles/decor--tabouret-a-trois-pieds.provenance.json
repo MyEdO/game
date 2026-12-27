@@ -1,0 +1,13 @@
+{
+  "model": "decor--tabouret-a-trois-pieds.glb",
+  "model_sha256": "791dc84c89c603d1384a55c8a31bc74cfc85f376b9e17e386f4c182eceb7e4b7",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

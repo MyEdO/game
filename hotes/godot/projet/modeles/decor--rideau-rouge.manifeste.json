@@ -1,0 +1,36 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "rideau-rouge"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "rouge",
+      "palette": "accent",
+      "matiere": "prop--toile-ecarlate"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--or-fin"
+    },
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    },
+    {
+      "nom": "velours",
+      "palette": "accent",
+      "matiere": "prop--velours"
+    }
+  ],
+  "glb": {
+    "sha256": "a62c0f366265cf6ae9daa453696844ad64ca2aa25c973bebd56a9232bdb31044",
+    "octets": 397108
+  }
+}

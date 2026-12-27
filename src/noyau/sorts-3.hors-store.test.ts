@@ -7,13 +7,18 @@ import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrir
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { advanceTurn, applyCast, castTargetBlock, effectiveSpellOf, etatDeTourNeuf, refusDIncanter } from './combatFlow';
+import { advanceTurn, applyCast, castTargetBlock, effectiveSpellOf, etatDeTourNeuf, refusDIncanter, sortsDissipables } from './combatFlow';
+import { applyZoneCrossings, purgerLesZonesPosees } from './combatPlacement';
+import { crochetDuFeu } from './feuDuDecor';
+import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
+import type { Dir8 } from '../geometry/dir8';
 import { avecLaPosition } from './compagnies';
+import { lancerLeGesteOffert } from './consumableFlow';
 import { moveEnv } from './monde/combatGeometry';
 import { decorVise } from './monde/decorVise';
 import { emptyScene, leFeuBrule, type Scene, type SceneEntity } from './monde/scene';
 import { reachable } from './monde/path';
-import { discTiles, zonesEnJeu } from './monde/zones';
+import { discTiles, sceneApresLeCombat, zonesEnJeu } from './monde/zones';
 import { echelleDe } from '../geometry/grid';
 import { mountMovement } from './mount';
 import { ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
@@ -23,6 +28,7 @@ import { carteEcrite } from './worldMap';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { effectiveChar } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { gestesDesEffets } from '../engine/gesteOffert';
 import { drDesEffets, drPassifs, hasCondition, inattaquable, stacks, testStatePenaltyParts } from '../engine/conditions';
 import { severiteDuPorteur } from '../engine/critical';
 import { effectiveMovement } from '../engine/encumbrance';
@@ -153,7 +159,7 @@ describe('Aqshy, le Domaine du Feu', () => {
     expect(brulent(b, 'a', 'hors')).toEqual([pris, false]);
   });
   it('Cognat de l’âtre : il se bat comme l’esprit du lanceur, rien ne le blesse, et il se fige quand le lanceur incante encore (VDM 10 l.314)', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9)]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9)], { entities: [prop('camp', 'feu-camp', 6)] });
     lancer(b, 'cognat-de-l-atre');
     const [cognat] = invoques(b);
     expect([effectiveChar(cognat, 'capacite-de-combat', cat(b)), cognat.traits!.find((t) => t.id === 'arme')?.value, perdues(b, 'mage')]).toEqual([FM, 6, 3]);
@@ -195,11 +201,46 @@ describe('Aqshy, le Domaine du Feu', () => {
     expect(agit()).toBe(false);
   });
   it('Flamme fascinante : attaquer l’hypnotisé le délivre (VDM 10 l.413)', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9)]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9)], { entities: [prop('t', 'torche-plantee', 12)] });
     lancer(b, 'flamme-fascinante', { sur: ['e'], de: RATE });
     expect(stacks(lu(b, 'e'), 'sonne')).toBe(3);
     evenement(b, 'e', 'onAttacked', { victim: lu(b, 'mage') });
     expect(stacks(lu(b, 'e'), 'sonne')).toBe(0);
+  });
+  const fascine = (feu: string | undefined, plus: Partial<Combatant> = {}, facing: Record<string, Dir8> = {}) => {
+    const b = ouvrir('4e', [mage(plus), pion('e', 'ennemi', 9)], feu ? { entities: [prop('f', feu, 12)] } : {});
+    b.setState({ facing });
+    const admis = refus(b, 'flamme-fascinante', 'e') === undefined;
+    lancer(b, 'flamme-fascinante', { sur: ['e'], de: RATE });
+    return [admis, stacks(lu(b, 'e'), 'sonne') > 0];
+  };
+  it('Flamme fascinante : qui regarde une torche, ou, par une option, un plus grand feu (VDM 10 l.413-415)', () => {
+    expect([fascine('torche-plantee'), fascine('feu-camp'), fascine(undefined), fascine('torche-plantee', {}, { e: 'O' })]).toEqual([[true, true], [true, false], [false, false], [false, false]]);
+    const torche = { ...itemFromTrappingById('torche', idsDeTest)!, equipped: true };
+    expect(fascine(undefined, { items: [torche], weapons: [{ uid: torche.uid }] } as unknown as Partial<Combatant>)).toEqual([true, true]);
+  });
+  it('Flamme inextinguible : ni vent ni autre Sort n’éteint le feu qu’elle tient, qu’elle seule éteint ; échue, il redevient ordinaire (VDM 10 l.429-433)', () => {
+    const b = ouvrir('4e', [mage(), loin()], { entities: [prop('camp', 'feu-camp', 7), prop('libre', 'feu-camp', 8), prop('grand', 'feu-camp', 9, { light: { radiusM: 20 } })] });
+    const souffler = (x = 7) => applyOps(lu(b, 'mage'), [{ op: 'feuDuDecor', geste: 'eteindre' }], { catalogue: cat(b), idNeuf: b.getState().forgerUnId, auteurId: null, ...crochetDuFeu(b.getState, b.setState), casesDeZone: [{ x, y: 5 }, { x: x + 1, y: 5 }, { x: x + 2, y: 5 }] } as never);
+    for (const d of ['camp', 'grand']) lancer(b, 'flamme-inextinguible', { decor: d, choix: 'entretenir' });
+    souffler();
+    expect(brulent(b, 'camp', 'libre', 'grand')).toEqual([true, false, false]);
+    expect(sortsDissipables(b.getState())).toEqual([]);
+    const relue = lireSave(exporterLaSauvegarde(snapshotSave({ ...b.getState(), battle: null, scene: sceneApresLeCombat(b.getState().scene!, b.getState().battle, b.getState().gameTime) }, '2026-12-26T00:00:00Z')), null, cat(b));
+    if (typeof relue === 'string') throw new Error(relue);
+    b.setState({ battle: null, mode: 'exploration', scene: chargerLaSave(relue, cat(b)).etat.scene! });
+    souffler();
+    expect(brulent(b, 'camp')).toEqual([true]);
+    b.setState((s) => ({ gameTime: s.gameTime + 4 * 60 }));
+    purgerLesZonesPosees(b.getState, b.setState);
+    expect(brulent(b, 'camp')).toEqual([true]);
+    souffler();
+    expect(brulent(b, 'camp')).toEqual([false]);
+  });
+  it('Flamme inextinguible lancée pour éteindre vient à bout de celle qu’elle tenait (VDM 10 l.433)', () => {
+    const b = ouvrir('4e', [mage(), loin()], { entities: [prop('camp', 'feu-camp', 7)] });
+    for (const choix of ['entretenir', 'eteindre']) lancer(b, 'flamme-inextinguible', { decor: 'camp', choix });
+    expect([brulent(b, 'camp'), zonesEnJeu(b.getState())]).toEqual([[false], []]);
   });
   it('Flamme inextinguible éteint un feu de camp, jamais plus grand (VDM 10 l.429)', () => {
     const b = ouvrir('4e', [mage(), loin()], { entities: [prop('camp', 'feu-camp', 7), prop('grand', 'feu-camp', 9, { light: { radiusM: 20 } })] });
@@ -227,6 +268,25 @@ describe('Aqshy, la forge, la fournaise et la tête', () => {
     const metier = (id: string, spec: string) => skillDRBonus(lu(b, id), { id: 'metier', spec }, {}, cat(b));
     expect([metier('h', 'forgeron'), metier('h', 'armurier'), metier('h', 'cuisinier'), metier('hors', 'forgeron')]).toEqual([1, 1, 0, 0]);
   });
+  it('Fournaise flétrissante : qui entre après le lancer reçoit le feu et le geste de se dévêtir, une fois, jusqu’à la fin du Sort (VDM 10 l.451-453)', () => {
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 7), pion('tard', 'ennemi', 14)]);
+    lancer(b, 'fournaise-fletrissante', { sur: ['e'], centre: { x: 5, y: 5 }, rayon: 4, dr: 4 });
+    const gestes = () => gestesDesEffets(lu(b, 'tard')).map((g) => g.id);
+    const vers = (x: number) => { const de = lu(b, 'tard').pos!; const path = [{ x, y: 5 }]; deplacer(b, 'tard', x); applyZoneCrossings(b.getState, b.setState, lu(b, 'tard'), de, path); draineCascade(b.getState, 40); };
+    expect(gestes()).toEqual([]);
+    vers(7);
+    expect(gestes()).toEqual(['spells/fournaise-fletrissante']);
+    expect(lu(b, 'tard').activeEffects!.map((e) => e.duration)).toEqual(lu(b, 'e').activeEffects!.map((e) => e.duration));
+    const avant = perdues(b, 'tard');
+    evenement(b, 'tard', 'onWoundLoss', { woundsDealt: 1, typesDesDegats: ['feu'] } as Partial<TriggerCtx>);
+    expect([perdues(b, 'tard') - avant, stacks(lu(b, 'tard'), 'en-flammes')]).toEqual([4, 1]);
+    lancerLeGesteOffert(b.getState, b.setState, lu(b, 'tard'), gestesDesEffets(lu(b, 'tard'))[0], undefined);
+    draineCascade(b.getState, 40);
+    expect(gestes()).toEqual([]);
+    vers(14);
+    vers(7);
+    expect(gestes()).toEqual([]);
+  });
   it('Fournaise flétrissante : l’ennemi s’Exténue à chaque Round, et le feu qui le blesse l’enflamme et le brûle du DR (VDM 10 l.453)', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 7), pion('h', 'heros', 6)]);
     lancer(b, 'fournaise-fletrissante', { sur: ['e'], centre: { x: 5, y: 5 }, rayon: 20, dr: 4 });
@@ -240,8 +300,8 @@ describe('Aqshy, la forge, la fournaise et la tête', () => {
     finDuRound(b);
     expect([stacks(lu(b, 'e'), 'extenue'), stacks(lu(b, 'h'), 'extenue')]).toEqual([1, 0]);
   });
-  it('Goût du feu : la cruche devient alcool fort (VDM 10 l.469)', () => {
-    const b = ouvrir('4e', [mage(), loin()]);
+  it('Goût du feu : la cruche devient alcool fort (VDM 10 l.468)', () => {
+    const b = ouvrir('4e', [mage({ items: [{ ...itemFromTrappingById('biere-tonnelet', idsDeTest)!, uid: 'cruche' }] }), loin()]);
     lancer(b, 'gout-du-feu', { choix: 'alcool' });
     expect(lu(b, 'mage').items!.filter((i) => i.trappingId === 'alcool-rude-verre').reduce((n, i) => n + (i.qty ?? 1), 0)).toBe(10);
   });

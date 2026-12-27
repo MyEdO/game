@@ -2,6 +2,8 @@
   "4e": [
     { "cle": "combat", "titre": "Combat" },
     { "cle": "combat-naval", "titre": "Combat naval (La Mer des Griffes)" },
+    { "cle": "chars", "titre": "Chars et véhicules attelés en combat (Sea Wardens of Cothique)" },
+    { "cle": "tank-a-vapeur", "titre": "Tank à vapeur (The Emperor's Wrath)" },
     { "cle": "tests", "titre": "Tests & Degrés de Réussite" },
     { "cle": "etats", "titre": "États" },
     { "cle": "deplacement", "titre": "Déplacement & Voyage (hors combat)" },
@@ -37,6 +39,7 @@
     { "cle": "hors-la-loi", "titre": "Hors-la-loi et chasseurs de primes (Deft Steps, Light Fingers)" },
     { "cle": "batiments", "titre": "Bâtiments : murs, étages et usages" },
     { "cle": "forteresses-naines", "titre": "Forteresses naines (Lords of Stone and Steel)" },
+    { "cle": "submersible", "titre": "Submersible (Dwarf Player's Guide)" },
     { "cle": "elfes", "titre": "Elfes : Ulthuan, Cothique et corsaires" },
     { "cle": "aeronefs", "titre": "Aéronefs (L'Empire en Ruine, Dwarf Player's Guide)" },
     { "cle": "runes-naines", "titre": "Runes naines (Dwarf Player's Guide, Lords of Stone and Steel)" }

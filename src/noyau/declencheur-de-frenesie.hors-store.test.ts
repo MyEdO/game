@@ -7,6 +7,7 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { deDeCombat, jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
+import { jouerPourLIA } from './cascade';
 import { draineCascade } from './cascade.testkit';
 import { offresDeLActif } from './actionRegistry';
 import { cliquerSurLeCombattant } from './combatOrParty';
@@ -80,12 +81,14 @@ describe('Déclencheur de Frénésie (EERC 024 l.21)', () => {
     expect(toucher(99, 1)).toEqual({ frenetique: false, perdues: 0, acted: true, porteurFrenetique: false });
   });
 
-  /** L'IA porteuse touche le héros, dont la défense est perdue et le Test de Force Mentale tombe à `test`. */
-  it.each([[1, false], [99, true]])('l’IA porteuse touche le héros : Test à %i, Frénésie = %s, aucune Blessure', (test, frenetique) => {
+  /** L'adversaire porteur touche le héros, dont la défense est perdue et le Test de Force Mentale tombe à `test`. */
+  it.each([[1, false], [99, true]])('l’adversaire porteur touche le héros : Test à %i, Frénésie = %s, aucune Blessure', (test, frenetique) => {
     const { H, E } = duel('E');
     const avant = perdues(H);
+    const b = g().battle!;
+    banc.setState({ battle: { ...b, turn: b.order.indexOf(E.id), acted: false, action: null, movementUsed: 0 } });
     deDeCombat(1);
-    jouerLeTourDeLIA(banc, H.id, E.id);
+    jouerPourLIA(g, E.id, (a) => { a.armerLAttaque(TOUCHER); a.cliquerLaCase({ ...H.pos! }, H.id, { confirm: true }); });
     const joues = draineCascade(g, 200, (e) => (e.kind === 'defenseDeManoeuvre' ? 99 : e.kind === 'testDeclenche' ? test : undefined));
     expect(joues.slice(-2)).toEqual(['defenseDeManoeuvre', 'testDeclenche']);
     expect(isFrenzied(reluDans(g, H))).toBe(frenetique);
@@ -93,10 +96,10 @@ describe('Déclencheur de Frénésie (EERC 024 l.21)', () => {
     expect(tientLeTour(g().battle, H.id)).toBe(false);
   });
 
-  it('sa cible déjà en Frénésie, l’IA porteuse la frappe de son arme', () => {
+  it.each([['calme, que la Frénésie rendrait plus fort', false], ['déjà en Frénésie', true]])('sa cible %s, l’IA porteuse la frappe de son arme (LDB 21 l.33)', (_cas, frenetique) => {
     const { H, E } = duel('E');
-    H.psychState = [{ type: 'frenesie' }] as never;
-    expect(isFrenzied(H)).toBe(true);
+    if (frenetique) H.psychState = [{ type: 'frenesie' }] as never;
+    expect(isFrenzied(H)).toBe(frenetique);
     jouerLeTourDeLIA(banc, H.id, E.id);
     expect(g().pendingDefense?.attackerId, 'sa frappe attend la défense du héros').toBe(E.id);
     expect(g().pendingCascade?.participants.some((p) => p.kind === 'defenseDeManoeuvre') ?? false).toBe(false);

@@ -120,6 +120,7 @@
     "label": "Combat naval tactique",
     "modules": [
       "src/engine/shipBuild.ts",
+      "src/engine/critiquesAuRegistre.ts",
       "src/engine/shipCritical.ts",
       "src/engine/shipMelee.ts",
       "src/noyau/shipManeuver.ts",
@@ -152,7 +153,10 @@
     "modules": [
       "src/engine/structures.ts",
       "src/engine/structureCritical.ts",
-      "src/noyau/monde/siegeEmplacement.ts"
+      "src/noyau/monde/siegeEmplacement.ts",
+      "src/noyau/monde/moyensDOuverture.ts",
+      "src/noyau/verrous.ts",
+      "src/noyau/porteDuDecor.ts"
     ],
     "etat": "complet",
     "ticket": null,

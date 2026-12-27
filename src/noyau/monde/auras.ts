@@ -9,6 +9,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { bonusDe } from '../../engine/characteristics';
 import { isOutOfAction } from '../../engine/conditions';
 import { engagesDe, isEngagedWith } from '../../engine/engagement';
+import { surFichesFigees } from '../../engine/fichesFigees';
 import { valeurSansTirage } from '../../engine/formule';
 import { groupesDe, groupMatch } from '../../engine/groups';
 import type { OpPassive, PassiveMod } from '../../engine/ops';
@@ -58,7 +59,7 @@ const subitUnEtat = (c: Combatant, cat: Catalogue): boolean =>
 
 /** Les auras qu'émet `c` de lui-même : celles de ses Traits, de ses Talents effectifs, de ses effets actifs, puis de ses passifs, sans
  *  celles que ses États suspendent (`horsDesEtats`) ; celles de ses objets, `aurasDeLObjet`. */
-function aurasDeLActeur(c: Combatant, cat: Catalogue): AuraEmise[] {
+export function aurasDeLActeur(c: Combatant, cat: Catalogue): AuraEmise[] {
   const de = (aura: AuraPortee, src: AuraEmise['src'], kind?: PassiveMod['kind']): AuraEmise => ({ aura, src, kind, de: c.id, porteeM: PORTEE_D_UN_ACTEUR(c, aura, cat) });
   const auras = [
     ...traitAuras(c.traits?.filter((t) => !traitSuspendu(c, t.id)), cat).map(({ traitId, aura }) => de(aura, { category: 'traits', id: traitId })),
@@ -105,7 +106,11 @@ const aurasDeLaPiece = (c: Combatant, cat: Catalogue): (AuraEmise & { cle: unkno
  *  propriétaire et ses bêtes liées sont ensemble. Une aura `sourceUnique` ne se reçoit que d'un porteur de sa source ; une rune que
  *  plusieurs objets à portée portent joue pour le seul qui en a le plus d'exemplaires (`donsRetenus`) ; un objet de `poses` émet
  *  pour le camp des héros. ADE3 70 l.27 ; ADE3 71 l.15 ; VDM 13 l.469 ; DPG 33 l.19 ; DPG 34 l.265 */
-export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatant[], possessions: readonly Possession[], poses: readonly ObjetPose[] = [], cat: Catalogue = catalogueDuProcessus()): Map<string, PassiveMod[]> {
+export const aurasDuCombat = (scene: Scene | null, combatants: readonly Combatant[], possessions: readonly Possession[], poses: readonly ObjetPose[] = [], cat: Catalogue = catalogueDuProcessus()): Map<string, PassiveMod[]> =>
+  surFichesFigees(combatants, () => projeterLesAuras(scene, combatants, possessions, poses, cat));
+
+/** `aurasDuCombat` sur des fiches figées. */
+function projeterLesAuras(scene: Scene | null, combatants: readonly Combatant[], possessions: readonly Possession[], poses: readonly ObjetPose[], cat: Catalogue): Map<string, PassiveMod[]> {
   const mpt = sceneMetresPerTile(scene);
   const sources: { de: Pick<Combatant, 'pos' | 'kind' | 'size' | 'footprint'>; porteur?: Combatant; auras: AuraEmise[]; objets: (AuraEmise & { cle: unknown })[][] }[] = [
     ...combatants.map((c) => ({
@@ -125,6 +130,7 @@ export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatan
       return ({ aura, porteeM, servants }: AuraEmise): boolean => {
         if (aura.affects === 'servants' ? !servants?.includes(c.id) : porteur?.id === c.id ? !aura.porteurCompris : aura.affects === 'ennemis' || aura.affects === 'engages' ? campOf(c) === campOf(de) : aura.affects === 'allies' && campOf(c) !== campOf(de)) return false;
         if (aura.affects === 'maitre' && !(porteur && maitres.get(porteur.id) === c.id)) return false;
+        if (aura.affects === 'cavalier' && porteur?.riderId !== c.id) return false; // LDB 48 l.605
         if (aura.affects === 'engages' && !(porteur && isEngagedWith(porteur, c, cat))) return false; // LDB 48 l.530
         if (aura.cibleVivante && !vivante(c, cat)) return false; // CRB 115 l.96
         if (aura.groupes && !aura.groupes.some((g) => groupMatch(g, groupesDe(c, cat), cat))) return false;
@@ -155,7 +161,7 @@ export function passifsDesZones(scene: Scene | null, combatants: readonly Combat
       if (isOutOfAction(c, cat) || !zoneCovers(zone, c, scene, cat) || !zoneTargets(zone, c, caster, cat) || zoneSansEffetSur(zone, c, cat)) continue;
       const recus = out.get(c.id) ?? [];
       const neufs = [...(zone.passive ?? []), ...(zone.pris?.includes(c.id) ? zone.passiveDesPris ?? [] : [])].filter((op) => !recus.some((m) => memeSource(m.src, src) && JSON.stringify(m.op) === JSON.stringify(op)));
-      out.set(c.id, [...recus, ...structuredClone(neufs).map((op) => ({ op, kind: 'magique' as const, ...(src ? { src } : {}), ...(zone.casterId ? { de: zone.casterId } : {}) }))]);
+      out.set(c.id, [...recus, ...structuredClone(neufs).map((op) => ({ op, kind: 'magique' as const, label: zone.label, duration: { ...zone.duration }, ...(src ? { src } : {}), ...(zone.casterId ? { de: zone.casterId } : {}) }))]);
     }
   }
   return out;

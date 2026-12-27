@@ -47,8 +47,8 @@ import {
   raffinementDeCatalogue,
   recordDIds,
   ref,
-  refOuSpec,
   refs,
+  refOuSpec,
   refTypee,
   specDe,
   type LecturesDuRaffinement,
@@ -461,6 +461,9 @@ export const traitPoseDeSceneSchema = poseDeTrait('scene');
  *  créature aux navires. */
 export const navalTraitRefSchema = ref('navalTrait', { value: magnitude() });
 
+/** Le Trait d'un véhicule, et son Indice. EW 19 l.114 */
+export const traitDeVehiculeSchema = ref('trait', { value: magnitude() });
+
 /** Qualité MAJORÉE d'une munition (« Explosion +1 », « Tir de zone +3 ») : `majoration` s'ajoute à l'Indice de la même
  *  qualité de l'arme, exclusive de `value` ; négative, elle le réduit. Résolue par `weaponWithAmmo` (`engine/items.ts`). LDB 62 l.123 ;
  *  AA 08 l.496-497 ; VDM 03 l.718 ; #4346 */
@@ -528,6 +531,8 @@ export const weaponSchema = nommerChamps(z.strictObject({
   indirect: z.boolean().optional(),
   /** LDB 62 l.278 */
   bladed: z.boolean().optional(),
+  /** VDM 06 l.315, l.484 */
+  typesDeDegats: refs('damageType', { min: 1 }).optional(),
   /** LDB 47 */
   organicProjectile: z.boolean().optional(),
   /** LDB 48 l.134 ; LRCC 23 l.245 */
@@ -545,6 +550,7 @@ export const weaponSchema = nommerChamps(z.strictObject({
   perteSansEquipe: { label: 'Perte sans équipe' },
   indirect: { label: 'Tir indirect' },
   bladed: { label: 'Arme à lame' },
+  typesDeDegats: { label: 'Types de ses Dégâts', texte: { regime: 'technique' } },
   organicProjectile: { label: 'Projectile organique' },
   matiere: { label: 'Matière' },
   hands: { label: 'Mains' },

@@ -79,6 +79,19 @@ export function appliquerLAvantage(get: Get, faits: readonly (FaitDAvantage | nu
   }
 }
 
+/** Le coup que `victime` évite n'a pas porté : l'Avantage `faits` qu'il a déplacé se défait, celui que `victime` tient étant déjà
+ *  rendu ; l'issue d'un coup qui n'avait pas touché (`touche` faux) reste acquise, celle de `victime` comprise. LDB 17 l.32 ;
+ *  LDB 14 l.3, l.219 */
+export function defaireLAvantage(get: Get, faits: readonly FaitDAvantage[], victime: string, touche: boolean, porteurs: readonly Combatant[]): void {
+  const enReserve = !!reserveDe(get().battle);
+  for (const f of faits) {
+    const c = porteurs.find((p) => p.id === f.cible);
+    if (!c || (enReserve ? !touche : touche === (f.cible === victime))) continue;
+    const avant = reserveDe(get().battle)?.[advantageCampOf(c)] ?? elanDe(c);
+    appliquerLAvantage(get, [{ ...f, total: Math.max(0, avant + (touche ? -f.valeur : f.valeur)) }], [c]);
+  }
+}
+
 /**
  * SEUL point de GAIN d'Avantage en combat (`gainDeCamp`, appliqué), par la règle `regle` ; rend son fait, et un gain marque
  * `c` d'Avantage gagné ce Round. Sans bataille (tests unitaires du moteur), le gain est celui du combattant. LDB 14 l.219

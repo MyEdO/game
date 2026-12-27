@@ -252,7 +252,7 @@ describe('`Effect` EST composé des infers (aucun n’est retombé à `any`)', (
   it('le Flow de scène DÉRIVE de son schéma : son Test est la sortie de `testDeSceneSchema`, son coût un nombre (#841, #4056)', () => {
     expectTypeOf<Extract<FlowDeScene, { kind: 'test' }>['test']>().toEqualTypeOf<z.output<typeof testDeSceneSchema>>();
     expectTypeOf<TestDeScene>().toEqualTypeOf<z.output<typeof testDeSceneSchema>>();
-    expectTypeOf<Extract<FlowDeScene, { kind: 'choix' }>['options'][number]['cout']>().toEqualTypeOf<{ en: 'avantage' | 'fortune' | 'determination'; points: number } | undefined>();
+    expectTypeOf<Extract<FlowDeScene, { kind: 'choix' }>['options'][number]['cout']>().toEqualTypeOf<{ en: 'avantage' | 'fortune' | 'determination' | 'fate'; points: number } | undefined>();
   });
 
   it('un Flow de scène est un `Flow<Effect>` jouable ; un `Flow<Effect>` (enjeu de catalogue, `$indice`) n’est pas un Flow de scène', () => {

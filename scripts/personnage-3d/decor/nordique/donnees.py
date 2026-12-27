@@ -20,6 +20,8 @@ Matières : celles des recettes. Les deux maisons prennent `ombre`, que la recet
 ouvertures ; le drakkar `toile-rouge` et `fer-noirci` pour ses boucliers et `corde` pour ses manœuvres ; le
 poisson séché, `peau-morte`, là où sa recette nomme `ecaille`."""
 
+REFERENCES = ("aucune illustration au corpus",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 BOIS, VIEUX = {"bois": ("bois", "bois-chene")}, {"vieux": ("bois", "bois-mort")}
 TOIT, OMBRE = {"chaume": ("corps", "paille")}, {"ombre": ("accent", "ombre")}

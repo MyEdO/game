@@ -29,7 +29,7 @@ const cat = catalogueDeTest({
     { id: 'magique', type: 'traits', label: 'Magique', source, passive: [{ op: 'attackKeyword', keyword: 'magic' }] },
     { id: 'demoniaque', type: 'traits', label: 'Démoniaque', source, indice: { label: 'Indice' }, passive: [{ op: 'attackKeyword', keyword: 'magic' }] },
     { id: 'fabrique', type: 'traits', label: 'Fabriqué', source, passive: [{ op: 'attackKeyword', keyword: 'magic' }] },
-    { id: 'ethere', type: 'traits', label: 'Éthéré', source, passive: [{ op: 'mitigateIncoming', mode: 'nullify', unlessKeyword: 'magic' }] },
+    { id: 'ethere', type: 'traits', label: 'Éthéré', source, passive: [{ op: 'mitigateIncoming', mode: 'nullify', contre: { magique: false } }] },
   ],
 });
 
@@ -144,10 +144,11 @@ describe('attackKeyword / mitigateIncoming — Magique & Éthéré (LDB 85)', ()
   });
   it('Éthéré : nullifie les Dégâts non magiques, laisse passer les attaques magiques', () => {
     const ethere = mk({ traits: [{ id: 'ethere' }] });
-    expect(incomingDamageNullified(ethere, mk(), false, cat)).toBe(true);
-    expect(incomingDamageNullified(ethere, mk({ traits: [{ id: 'magique' }] }), false, cat)).toBe(false);
-    expect(incomingDamageNullified(ethere, mk(), true, cat)).toBe(false);
-    expect(incomingDamageNullified(mk(), mk(), false, cat)).toBe(false);
+    const griffe = (attaquant: Combatant, magique = false) => ({ types: [], magique, provenance: 'melee' as const, attaquant });
+    expect(incomingDamageNullified(ethere, griffe(mk()), cat)).toBe(true);
+    expect(incomingDamageNullified(ethere, griffe(mk({ traits: [{ id: 'magique' }] })), cat)).toBe(false);
+    expect(incomingDamageNullified(ethere, griffe(mk(), true), cat)).toBe(false);
+    expect(incomingDamageNullified(mk(), griffe(mk()), cat)).toBe(false);
   });
 });
 

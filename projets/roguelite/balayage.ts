@@ -8,9 +8,13 @@
 // Mode `paliers` : chaque rencontre de chaque destination contre le groupe complet attendu à son palier (`attendu`) :
 // un front, un tireur, un soigneur et un lanceur des carrières que le relais du palier ouvre, portés par le plan
 // conseillé au niveau attendu, son équipement acheté aux échoppes du palier, leur voie apprise (`apprendreLaVoie`).
+// Mode `ia` : ce que l'IA fait des deux camps sous le cœur nommé, sur N combats des rencontres tournantes contre le
+// groupe attendu au palier : tours, soins, tours d'un soigneur dont un compagnon est à mi-Blessures ou Hémorragique,
+// focalisations, incantations, sorts distincts, et durée de décision (la reprise la plus longue de chaque tour).
 // Usage : npx tsx projets/roguelite/balayage.ts <graines> [destination]
 //         npx tsx projets/roguelite/balayage.ts paliers <graines> [destination]
 //         npx tsx projets/roguelite/balayage.ts sorts <graines> [essai,essai…]
+//         npx tsx projets/roguelite/balayage.ts ia <4e|5e> <combats> [premier combat]
 import {
   DESTINATIONS,
   suivreLePlanDuHeros,
@@ -30,9 +34,11 @@ import {
   type Profil,
 } from './src/jeu';
 import { poserLaBourse, poserLesTrophees } from './src/jeu/bourse.testkit';
-import { bilanDesCombats } from '../../src/hote/combat';
+import { areneDuCombat, bilanDesCombats, combatParReprise, RENCONTRE_DE_L_ARENE, type IssueDuCombat } from '../../src/hote/combat';
+import { ouvrirLeLancement } from '../../src/hote/partie';
+import { choisirSansJoueur } from '../../src/hote/rencontre';
 import { combattreEnAuto, JEU_DU_ROGUELITE, nomDeCreature, porterAuNiveau, refLabel, sourceDeLaGraine, type Catalogue, type Combatant } from './src/noyau';
-import { levelsForCareer } from '../../src/noyau';
+import { COND, levelsForCareer, type Coeur } from '../../src/noyau';
 import { composerLeJeu } from '../../src/hote/catalogue';
 /** Le héros `h` apprend à la Salle d'armes le Talent de sa voie et les sorts qu'elle lui propose, s'il en a une. */
 export function apprendreLaVoie(e: PartieDuRoguelite, h: Heros): void {
@@ -47,6 +53,8 @@ export function apprendreLaVoie(e: PartieDuRoguelite, h: Heros): void {
 export const attendu = (palier: number): { niveau: number; forge: number } => ({ niveau: palier + 1, forge: palier });
 /** Les rôles d'un groupe complet (#4947, « Roster »). */
 const ROLES_DU_GROUPE: readonly Role[] = ['front', 'tireur', 'soigneur', 'lanceur'];
+/** Chaque rencontre de chaque destination, et son lieu. */
+const RENCONTRES = DESTINATIONS.flatMap((d) => [...d.meutes, ...d.elites, d.boss].map((ennemis) => ({ ennemis, lieu: d })));
 
 /** Le groupe complet attendu à la destination `d`, la `i`-ième carrière de chaque rôle que le relais du palier ouvre. */
 function groupeAttendu(d: Destination, i: number): Combatant[] {
@@ -127,11 +135,10 @@ const cellule = (l: Lancers, combats: number): string => `${l.tentes} (${(l.tent
 /** Mesure les lancers de chaque voie du roster, niveau par niveau, sur `N` combats, puis par sort,
  *  tous niveaux confondus ; imprime deux tableaux Markdown. */
 function mesurerLesSorts(N: number, essais: readonly string[]): void {
-  const rencontres = DESTINATIONS.flatMap((d) => [...d.meutes, ...d.elites, d.boss].map((ennemis) => ({ ennemis, lieu: d })));
   const voies = [...PROFILS.filter((p) => p.voie).map((p) => ({ p, dieu: undefined as string | undefined, spec: p.voie!.spec })),
     ...profil('pretre-guerrier').dieux!.map((dieu) => ({ p: profil('pretre-guerrier'), dieu, spec: dieu }))];
   const parSort = new Map<string, Map<string, Lancers>>();
-  console.log(`${N} combats par case, rencontres tournantes parmi ${rencontres.length} ; case : tentatives (par combat) · réussis · avec effet\n`);
+  console.log(`${N} combats par case, rencontres tournantes parmi ${RENCONTRES.length} ; case : tentatives (par combat) · réussis · avec effet\n`);
   console.log('| Voie | Niveau | Avec magie-vdm-incantation | Sans |\n|---|---|---|---|');
   const base = composerLeJeu(JEU_DU_ROGUELITE.composition);
   for (const { p, dieu, spec } of voies) {
@@ -144,7 +151,7 @@ function mesurerLesSorts(N: number, essais: readonly string[]): void {
           poserLaBourse(e, 1e6); poserLesTrophees(e, 99); while (!ameliorer(e, 'salle'));
           const h = lanceur(e, p, niveau, dieu, essais);
           const groupe = [h.c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, Math.min(niveau, ...levelsForCareer(c, base).slice(-1).map((l) => l.level)), e.etat.forgerUnId, sourceDeLaGraine))];
-          const { ennemis, lieu } = rencontres[i % rencontres.length];
+          const { ennemis, lieu } = RENCONTRES[i % RENCONTRES.length];
           compter(h.c.id, groupe, ennemis, 9000 + i, lieu, cat, par);
         }
         const cle = `${spec} ${vdm ? 'avec' : 'sans'}`;
@@ -162,8 +169,76 @@ function mesurerLesSorts(N: number, essais: readonly string[]): void {
   }
 }
 
+/** Ce que l'IA des deux camps a fait d'un combat ; `decisions`, la reprise la plus longue de chaque tour, en ms. */
+interface ConduiteDeLIA { tours: number; soins: number; toursDuSoigneur: number; focalisations: number; incantations: number; sorts: Set<string>; decisions: number[] }
+
+/** Joue le combat du `groupe`, dont `soigneurs` tient le rôle, contre `ennemis` au `lieu`, et relève la conduite de l'IA. */
+function releverLIA(groupe: readonly Combatant[], soigneurs: ReadonlySet<string>, ennemis: readonly string[], graine: number, lieu: Destination, coeur: Coeur): { issue: IssueDuCombat; conduite: ConduiteDeLIA } {
+  const scene = areneDuCombat({ effectif: groupe.length, adversaires: ennemis.map((id) => ({ creature: { id } })), lumiere: lieu.lumiere, terrain: lieu.terrain, lisiere: lieu.lisiere });
+  const o = ouvrirLeLancement({ graine, regles: JEU_DU_ROGUELITE.composition.regles, coeur, cadence: 'auto', desFixes: false }, { ...JEU_DU_ROGUELITE, formatDuContenu: null },
+    () => ({ party: structuredClone([...groupe]), scene, projet: null, combatDirect: RENCONTRE_DE_L_ARENE }), () => {});
+  const conduite: ConduiteDeLIA = { tours: 0, soins: 0, toursDuSoigneur: 0, focalisations: 0, incantations: 0, sorts: new Set(), decisions: [] };
+  const lignes = new Set<unknown>();
+  const blessures = new Map<string, number>();
+  let tour = '';
+  try {
+    const combat = combatParReprise(o, [o.lancement], { choisir: choisirSansJoueur });
+    for (;;) {
+      const debut = performance.now();
+      const pas = combat.next();
+      const duree = performance.now() - debut;
+      if (pas.done) return { issue: pas.value, conduite };
+      const b = o.partie.etat().battle;
+      if (!b) continue;
+      const actif = b.order[b.turn];
+      if (tour !== `${b.round}:${actif}`) {
+        tour = `${b.round}:${actif}`;
+        conduite.tours++;
+        conduite.decisions.push(0);
+        if (soigneurs.has(actif) && b.combatants.some((c) => c.kind === 'heros' && c.id !== actif && !c.dead && (c.wounds.current * 2 <= c.wounds.max || c.conditions.some((e) => e.id === COND.hemorragique)))) conduite.toursDuSoigneur++;
+      }
+      conduite.decisions.push(Math.max(conduite.decisions.pop()!, duree));
+      for (const c of b.combatants) {
+        if (c.wounds.current > (blessures.get(c.id) ?? Infinity)) conduite.soins++;
+        blessures.set(c.id, c.wounds.current);
+      }
+      for (const { entree } of b.log) {
+        if (lignes.has(entree)) continue;
+        lignes.add(entree);
+        if (entree.sorte === 'focalisation') conduite.focalisations++;
+        if (entree.sorte === 'incantation') { conduite.incantations++; conduite.sorts.add(entree.sort.id); }
+      }
+    }
+  } finally {
+    o.partie.fermer();
+  }
+}
+
+const mediane = (l: readonly number[]): number => [...l].sort((a, b) => a - b)[Math.floor(l.length / 2)] ?? 0;
+
+/** Mesure la conduite de l'IA sous le cœur `coeur` sur `N` combats dès le `premier` ; imprime un tableau Markdown. */
+function mesurerLIA(coeur: Coeur, N: number, premier: number): void {
+  const releves: ReturnType<typeof releverLIA>[] = [];
+  const ligne = (nom: string, r: readonly ReturnType<typeof releverLIA>[]) => {
+    const somme = (champ: 'tours' | 'soins' | 'toursDuSoigneur' | 'focalisations' | 'incantations') => r.reduce((n, { conduite }) => n + conduite[champ], 0);
+    const decisions = r.flatMap(({ conduite }) => conduite.decisions);
+    const { victoires } = bilanDesCombats(r.map(({ issue }) => issue));
+    console.log(`| ${nom} | ${victoires} | ${somme('tours')} | ${somme('soins')} | ${somme('toursDuSoigneur')} | ${somme('focalisations')} | ${somme('incantations')} | ${new Set(r.flatMap(({ conduite }) => [...conduite.sorts])).size} | ${mediane(decisions).toFixed(0)} | ${Math.max(...decisions).toFixed(0)} |`);
+  };
+  console.log(`| Combat (${coeur}) | Victoires | Tours | Soins | Tours du soigneur, compagnon en danger | Focalisations | Incantations | Sorts distincts | Décision médiane (ms) | Décision maximale (ms) |\n|---|---|---|---|---|---|---|---|---|---|`);
+  for (let i = premier; i < premier + N; i++) {
+    const { ennemis, lieu } = RENCONTRES[i % RENCONTRES.length];
+    const groupe = groupeAttendu(lieu, i);
+    const r = releverLIA(groupe, new Set([groupe[ROLES_DU_GROUPE.indexOf('soigneur')].id]), ennemis, 9000 + i, lieu, coeur);
+    releves.push(r);
+    ligne(`${i} ${lieu.id} ${ennemis.join('+')} ${r.issue.issue}`, [r]);
+  }
+  ligne('Total', releves);
+}
+
 if (import.meta.main) {
-  if (process.argv[2] === 'sorts') mesurerLesSorts(Number(process.argv[3] ?? 10), process.argv[4]?.split(',') ?? []);
+  if (process.argv[2] === 'ia') mesurerLIA(process.argv[3] as Coeur, Number(process.argv[4] ?? 26), Number(process.argv[5] ?? 0));
+  else if (process.argv[2] === 'sorts') mesurerLesSorts(Number(process.argv[3] ?? 10), process.argv[4]?.split(',') ?? []);
   else if (process.argv[2] === 'paliers') balayer(Number(process.argv[3] ?? 10), process.argv[4], true);
   else balayer(Number(process.argv[2] ?? 10), process.argv[3], false);
 }

@@ -18,6 +18,8 @@ enduit, le conduit descend jusque dans la voûte. `comptoir-de-boutique` : la co
 Matières ajoutées à celles des recettes : `terre-battue` pour l'enduit de la voûte, `cire-a-cacheter`, d'un rouge
 sombre, pour les fruits cuits des tourtes."""
 
+REFERENCES = ("aucune illustration au corpus",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 BOIS = {"bois": ("bois", "bois-chene")}
 FOURNEE = {"croute": ("accent", "croute"), "terre-cuite": ("corps", "terre-cuite"), "fruits": ("accent", "cire-a-cacheter")}

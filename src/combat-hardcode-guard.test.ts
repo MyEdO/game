@@ -15,7 +15,7 @@ import { estFichierVitest, estKitDeTest } from '../scripts/guards/lib/fichierVit
  * QUESTION : un fichier de production de `PORTEE_HARDCODE` nomme-t-il une entité dans une réaction ? →
  * marqueurs par-nom (`hardcode.mjs`) : `hasTraitKey`/`hasTalent`/`hasQuality`/`qualityIndice` à 2ᵉ argument
  * LITTÉRAL, `hasCondition`/`stacks` à `COND.*` ou à littéral hors machinerie d'arène (`MACHINERY_RX`),
- * marqueurs nus `isBestial`/`isUnstable` → compte par fichier confronté à `BASELINES`.
+ * marqueur nu `isUnstable` → compte par fichier confronté à `BASELINES`.
  *
  * PRIMITIVE : `scanHardcode` (`scripts/guards/lib/hardcode.mjs`, partagée avec le hook pre-commit), scan
  * LIGNE par ligne, commentaires et imports retirés.
@@ -34,9 +34,6 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const EXCLUDED = (rel: string) => estFichierVitest(rel) || estKitDeTest(rel);
 
 const BASELINES: Record<string, number> = {
-  'src/engine/traits/dispatch.ts': 1, // isBestial
-  'src/noyau/monde/ai.ts': 4,
-  'src/noyau/combatManeuvers.ts': 1, // isBestial
   'src/engine/rest.ts': 2,
   'src/engine/combat.ts': 1,
   // `determination: { category: 'characteristics', id: 'determination' }` matche la signature textuelle

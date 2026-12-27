@@ -865,6 +865,31 @@
     "maison": "Groupe dérivé (Q13 A, #3045) : tout combattant monté le porte. Lecture révisable."
   },
   {
+    "id": "taille-superieure-a-grande",
+    "type": "groups",
+    "label": "Taille supérieure à Grande",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 185,
+      "note": "VDM 13 l.430"
+    },
+    "maison": "Groupe dérivé (#2062) : tout combattant de Taille Énorme ou Monstrueuse le porte, sa Taille du moment comprise. Lecture révisable."
+  },
+  {
+    "id": "taille-grande-ou-plus-petite",
+    "type": "groups",
+    "label": "Taille Grande ou plus petite",
+    "matchesAll": true,
+    "exceptGroups": [
+      "taille-superieure-a-grande"
+    ],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 185,
+      "note": "VDM 13 l.430"
+    }
+  },
+  {
     "id": "grandes-betes",
     "type": "groups",
     "label": "Grandes bêtes",
@@ -1756,5 +1781,16 @@
       "page": 95,
       "note": "TT 11 l.47-51"
     }
+  },
+  {
+    "id": "chevaux",
+    "type": "groups",
+    "label": "Chevaux",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 63,
+      "note": "VDM 04 l.339"
+    },
+    "maison": "Porté par les créatures que leur nom ou leur dossier dit cheval ; ni l’âne, ni la mule, ni le pégase. Lecture révisable."
   }
 ]

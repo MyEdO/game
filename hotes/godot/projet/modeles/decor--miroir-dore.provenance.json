@@ -1,0 +1,13 @@
+{
+  "model": "decor--miroir-dore.glb",
+  "model_sha256": "5ef90d1886c4a2032104b4f7bed1c1ff46be0b916b6e7e0c10f754fedb698d44",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

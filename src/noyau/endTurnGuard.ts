@@ -55,8 +55,8 @@ export const ouvrirLActionDePlus = (active: Combatant, battle: BattleState, cat:
 
 /** L'Action de `active` prise, et non perdue, un passif lui en offre-t-il une de plus à ce Round ? ADE II 04 l.238 ; LDB 41 l.76 ; LDB 50 l.81 */
 export function actionDePlusOfferte(active: Combatant, battle: BattleState, cat: Catalogue): boolean {
-  const offertes = passiveMods(active, cat).filter(({ op }) => op.op === 'actionSupplementaire' && !op.quoi && (op.round ?? battle.round) === battle.round).length;
-  return battle.acted && !battle.actionPerdue && offertes > (battle.actionsDePlus ?? 0) && canTakeAction(active, cat);
+  const offertes = passiveMods(active, cat).filter(({ op }) => op.op === 'actionSupplementaire' && !op.quoi && !op.immediate && (op.round ?? battle.round) === battle.round).length;
+  return battle.acted && !battle.actionPerdue && battle.actionsImmediates?.reprise === undefined && offertes > (battle.actionsDePlus ?? 0) && canTakeAction(active, cat);
 }
 
 /** Finir le tour MAINTENANT gâcherait-il l'Action ? (elle est intacte et l'acteur peut encore agir, ou il en a une de plus à prendre) —

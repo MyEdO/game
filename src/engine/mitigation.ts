@@ -1,5 +1,5 @@
 /**
- * L'ATTÉNUATION des Dégâts subis (op passive `mitigateIncoming`), par les Traits du porteur comme par ses objets portés :
+ * L'ATTÉNUATION des Dégâts subis (op passive `mitigateIncoming`), par les Traits du porteur, ses objets portés et ses effets actifs :
  * SEULE lecture, partagée par le coup d'arme (`woundsFromHit`), le Projectile magique (`evaluateMissile`), l'op `wounds`,
  * l'attaque annulée (`incomingDamageNullified`) et l'absorption d'une touche (`hitModifiers`). Module FEUILLE : aucune
  * dépendance vers `ops`/`combat`. LDB 85 l.134 ; ADE II 04 l.468, l.481, l.483
@@ -11,25 +11,32 @@ import { featuresOf, talentDamageReduction } from './combatFeatures/dispatch';
 import { groupesDe, groupMatch } from './groups';
 import type { OpPassive } from './ops';
 import { passifsDesObjetsPortes } from './passifsDObjet';
-import type { Combatant, ItemInstance } from './types';
+import { traitsSansTirage, type TraitList } from './statEntry';
+import { indiceSurLeProfil, resolveFormula } from './formule';
+import { passifsPosesSur } from './suspension';
+import { immunityTypes } from './traits/dispatch';
+import type { Combatant, ItemInstance, Weapon } from './types';
 
 type OpDAttenuation = Extract<OpPassive, { op: 'mitigateIncoming' }>;
 type Mode = OpDAttenuation['mode'];
 
-/** Une atténuation de mode `M`, et l'objet porté qui la donne (absent : un Trait ou une aura). */
+/** Une atténuation de mode `M`, et l'objet porté qui la donne (absent : un Trait, un effet actif ou une aura). */
 export interface Attenuation<M extends Mode> {
   op: Extract<OpDAttenuation, { mode: M }>;
   objet?: ItemInstance;
 }
 
-/** Les atténuations de mode `mode` que portent les Traits et les objets portés ou tenus de `c`, ou que projettent sur lui les auras
- *  subies (`passifsProjetes`). MDG 10 l.278 */
+/** Une atténuation de Dégâts qu'un Test du porteur obtient. VDM 11 l.288 */
+export type AmortiParTest = Attenuation<'degats'>['op'] & { test: object };
+
+/** Les atténuations de mode `mode` que portent les Traits et les objets portés ou tenus de `c`, ou que posent sur lui ses effets
+ *  actifs et les auras subies (`passifsPosesSur`). MDG 10 l.278 ; VDM 06 l.315 */
 export function attenuationsSubies<M extends Mode>(c: Combatant, mode: M, cat: Catalogue = catalogueDuProcessus()): Attenuation<M>[] {
   const estDuMode = (op: OpPassive): op is Extract<OpDAttenuation, { mode: M }> => op.op === 'mitigateIncoming' && op.mode === mode;
   return [
     ...(c.traits ?? []).flatMap((t) => (entreeDe('traits', t.id, cat)?.passive ?? []).filter(estDuMode).map((op) => ({ op }))),
     ...passifsDesObjetsPortes(c, cat).flatMap(({ objet, ops }) => ops.filter(estDuMode).map((op) => ({ op, objet }))),
-    ...(c.passifsProjetes ?? []).flatMap(({ op }) => (estDuMode(op) ? [{ op }] : [])),
+    ...passifsPosesSur(c).flatMap((op) => (estDuMode(op as OpPassive) ? [{ op: op as Extract<OpDAttenuation, { mode: M }> }] : [])),
   ];
 }
 
@@ -40,16 +47,46 @@ export function attackHasKeyword(c: Combatant, keyword: 'magic', cat: Catalogue 
   return false;
 }
 
-/** Les Dégâts entrants sur `defender` sont-ils NULLIFIÉS (`attenuationsSubies` de mode `nullify`) ?
- *  `unlessKeyword:'magic'` laisse passer ceux d'une source magique : l'`attacker` porte le mot-clé, ou `magique` (son
- *  arme, son Sort). LDB 85 l.134 */
-export function incomingDamageNullified(defender: Combatant, attacker: Combatant | undefined, magique: boolean, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return attenuationsSubies(defender, 'nullify', cat)
-    .some(({ op }) => !(op.unlessKeyword === 'magic' && (magique || (!!attacker && attackHasKeyword(attacker, 'magic', cat)))));
+/** Ce que l'atténuation juge de ce qui blesse : les Types de ses Dégâts, s'il est magique, d'où il vient, et qui frappe. */
+export interface SourceDeDegats { types: readonly string[]; magique: boolean; provenance: Weapon['type'] | 'sort' | 'priere' | 'autre'; attaquant?: Combatant }
+
+type Portee = NonNullable<Extract<OpDAttenuation, { mode: 'degats' }>['contre']>;
+
+/** Les provenances d'une source que nomme chaque valeur de `contre.provenance`. DPG 34 l.149 ; VDM 04 l.495 */
+const PROVENANCES: Record<NonNullable<Portee['provenance']>, readonly SourceDeDegats['provenance'][]> = {
+  coup: ['melee', 'distance'], distanceOuSort: ['distance', 'sort'], autre: ['autre'],
+};
+
+/** L'atténuation de portée `contre` joue-t-elle contre `source` ? Sans portée, contre tout ; contre une source inconnue, elle
+ *  seule. L'attaque d'un porteur du Trait Magique est magique (`attackHasKeyword`). LDB 85 l.134 */
+export function joueContre(contre: Portee | undefined, source: SourceDeDegats | undefined, cat: Catalogue): boolean {
+  if (!contre || !source) return !contre;
+  const magique = source.magique || (!!source.attaquant && attackHasKeyword(source.attaquant, 'magic', cat));
+  return (!contre.types || contre.types.some((t) => source.types.includes(t)))
+    && !contre.saufTypes?.some((t) => source.types.includes(t))
+    && (contre.magique === undefined || contre.magique === magique)
+    && (!contre.provenance || PROVENANCES[contre.provenance].includes(source.provenance));
 }
 
-/** Ce que l'atténuation juge de ce qui blesse : les Types de ses Dégâts, et s'il vient de loin ou d'un Sort (hors Prière). */
-export interface SourceDeDegats { types: readonly string[]; distanceOuSort: boolean }
+/** Les Types par lesquels une Immunité juge `source` : aucun pour un coup d'arme ; ceux de son Domaine pour un Sort qui en a,
+ *  à défaut les siens ; et `magique` pour ce qui l'est. LDB 85 l.174 ; ZI 08 l.28 ; VDM 10 l.153 */
+function typesJugesParLImmunite(source: SourceDeDegats, cat: Catalogue): readonly string[] {
+  if (PROVENANCES.coup.includes(source.provenance)) return [];
+  const duDomaine = source.types.filter((t) => entreeDe('damageTypes', t, cat)?.domaine);
+  return [...(duDomaine.length ? duDomaine : source.types), ...(source.magique ? ['magique'] : [])];
+}
+
+/** Les Dégâts de `source` sur `defender` sont-ils NULLIFIÉS, par une atténuation (`attenuationsSubies` de mode `nullify`) ou,
+ *  hors d'un coup d'arme, par une Immunité à leur Type (`immunityTypes`) ? `source` inconnue : par ce qui annule tout.
+ *  LDB 85 l.134, l.174 ; VDM 11 l.509 */
+export function incomingDamageNullified(defender: Combatant, source: SourceDeDegats | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return attenuationsSubies(defender, 'nullify', cat).some(({ op }) => joueContre(op.contre, source, cat))
+    || (!!source && typesJugesParLImmunite(source, cat).some((t) => immunityTypes(defender.traits, cat).includes(t)));
+}
+
+/** Les Traits de sauvegarde que ses effets donnent à `c` contre `source`. LDB 48 l.262 ; CRB 071 l.153 */
+export const traitsContre = (c: Combatant, source: SourceDeDegats, cat: Catalogue): TraitList =>
+  attenuationsSubies(c, 'sauvegarde', cat).flatMap(({ op }) => (joueContre(op.contre, source, cat) ? traitsSansTirage([op.trait], { id: c.id, indice: indiceSurLeProfil(c, cat) }, cat) : []));
 
 /** Le Sort `sort` est-il un Sort, non une Prière ? DPG 34 l.149 */
 export const vientDUnSort = (sort: string | undefined, cat: Catalogue): boolean => {
@@ -57,19 +94,18 @@ export const vientDUnSort = (sort: string | undefined, cat: Catalogue): boolean 
   return !!fiche && !isPrayerFamily(fiche.family);
 };
 
-/** Ces atténuations de mode `degats` jouent contre `source` ; `designees` : les seules qui visent un Type ou une provenance. */
-const contre = (c: Combatant, source: SourceDeDegats, designees: boolean, cat: Catalogue): Attenuation<'degats'>[] =>
-  attenuationsSubies(c, 'degats', cat).filter(({ op }) => (!op.contre || source.distanceOuSort) && (!op.typeDeDegats || source.types.includes(op.typeDeDegats.id))
-    && (!designees || !!op.contre || !!op.typeDeDegats));
-
 /** Les Dégâts `degats` de `source` que `c` subit : d'une attaque, moins Robuste et ses atténuations de mode `degats` ; d'une
  *  autre perte (`horsAttaque`), moins celles qui la désignent. `sansBlessure` : à 0, ils ne blessent pas. LDB 10 l.1043 ;
  *  ADE II 04 l.483 ; LSS 05 l.53 ; DPG 34 l.149, l.201 */
 export function degatsReduits(c: Combatant, degats: number, source: SourceDeDegats, cat: Catalogue, horsAttaque = false): { degats: number; sansBlessure: boolean } {
-  const jouent = contre(c, source, horsAttaque, cat);
-  const reste = jouent.reduce((n, { op }) => n - op.amount, degats - (horsAttaque ? 0 : talentDamageReduction(c, cat)));
+  const jouent = attenuationsSubies(c, 'degats', cat).filter(({ op }) => !op.test && (!horsAttaque || !!op.contre) && joueContre(op.contre, source, cat));
+  const reste = jouent.reduce((n, { op }) => n - resolveFormula(op.amount, c, undefined, undefined, undefined, undefined, undefined, {}, cat), degats - (horsAttaque ? 0 : talentDamageReduction(c, cat)));
   return { degats: reste, sansBlessure: reste <= 0 && jouent.some(({ op }) => op.coupNulSansBlessure) };
 }
+
+/** Ce qu'un Test de `c` retranche des Dégâts d'un coup de `source`, à jouer par la porte des jets. VDM 11 l.288 */
+export const amortiParTestDe = (c: Combatant, source: SourceDeDegats, cat: Catalogue): AmortiParTest | undefined =>
+  attenuationsSubies(c, 'degats', cat).flatMap(({ op }) => (op.test && joueContre(op.contre, source, cat) ? [{ ...op, test: op.test }] : []))[0];
 
 /** Les `blessures` que `auteur` inflige à `c`, divisées par la plus forte de ses atténuations qui visent un Groupe de
  *  l'auteur, arrondies au supérieur, puis bornées à son plafond ; un Miracle `sort` qui blesse en inflige

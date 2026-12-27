@@ -31,9 +31,10 @@ const FICHIER = 'critiques-de-coque.json';
  * CIBLE est devenue REQUISE (`crewTarget` = `crewHit`) ; puis B3-2b-c a donné le sien aux 5 rangées
  * du GRÉEMENT (MDG 13 l.711/l.714/l.715/l.717/l.718 — +5 épreuves à l'Athlétisme, donc +5 `skill`,
  * dont l'échec fait TOMBER : op `fall`, hauteur au livre MDG 13 l.684) ; puis #7491 les 3 coups certains des véhicules
- * routiers (EDOC 07 l.343, l.347) ; puis #7421 l'épreuve du pont d'un aéronef (EER 014 l.83).
+ * routiers (EDOC 07 l.343, l.347), et la fuite et l'explosion de chaque moteur (MDG 12 l.328-351 ; MSRC 12 l.261-265),
+ * puis les 5 coups certains des incidents d'un engin à vapeur (EW 17 l.24-40) ; puis #7421 l'épreuve du pont d'un aéronef (EER 014 l.83).
  */
-const CARDINAUX = { crewHit: 20, epreuves: 15, certains: 5, crewTarget: 20, characteristic: 2, skill: 13 };
+const CARDINAUX = { crewHit: 29, epreuves: 17, certains: 12, crewTarget: 29, characteristic: 4, skill: 13 };
 
 const lire = (f: string) => readFileSync(join(RACINE, 'src', 'data', f), 'utf8');
 const canonique = (v: unknown) => JSON.stringify(v, null, 2);

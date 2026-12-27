@@ -70,9 +70,9 @@ const ici = (id: string) => g().battle!.combatants.find((c) => c.id === id)!;
 
 /** Un ennemi `e` sous la Peur du héros `h` (LDB 21 l.27), sa Force Mentale `fm`. */
 function sousLaPeur(heroX: number, fm: number): { e: Combatant; h: Combatant } {
-  const e = C('ennemi', 'e', 2, { psychState: [{ type: 'peur', sourceId: 'h', indice: 1, calmeDR: 0 }] });
+  const e = C('ennemi', 'e', 2, { psychState: [{ type: 'peur', sourceId: 'h', indice: 1, calmeDR: 0 }], influencesDeRencontre: { charmer: 'sansIncidence' } });
   e.characteristics['force-mentale'] = fm;
-  const h = C('heros', 'h', heroX);
+  const h = C('heros', 'h', heroX, { psychImmune: true }); // ni l'Intimidation ni le Charme n'ouvrent sa défense
   poser([e, h], ['e', 'h']);
   return { e, h };
 }
@@ -108,7 +108,7 @@ describe('cadence manuelle : le geste de l’IA ne bloque jamais son tour (Cours
 });
 
 describe('#5046 — le cavalier de l’IA prend le chemin et l’empreinte de sa monture (LDB 14 l.179 ; LDB 15 l.12)', () => {
-  it('une brèche d’une case, trop étroite pour la monture : le couple ne la franchit pas', () => {
+  it('une brèche d’une case, trop étroite pour la monture : il met pied à terre devant elle', () => {
     const mur = Array.from({ length: 21 }, (_, y) => y).filter((y) => y !== 10).map((y) => `6,${y}`);
     const cavalier = C('ennemi', 'c', 2, { mountId: 'm' });
     const monture = C('ennemi', 'm', 2, { riderId: 'c', footprint: 2, movement: 8, weapons: [] });
@@ -118,8 +118,8 @@ describe('#5046 — le cavalier de l’IA prend le chemin et l’empreinte de sa
     const auDela = [...reachable(g().scene!, ici('c').pos!, entree.movement, entree.env).keys()].filter((k) => tileFromKey(k).x > 6);
     expect([entree.env.foot, auDela], 'la décision lit l’empreinte de la monture : rien au-delà de la brèche').toEqual([2, []]);
     tourDe('c', 1);
-    expect(ici('c').pos!.x + 1, 'le couple reste en deçà du mur').toBeLessThan(6);
-    expect(ici('m').pos).toEqual(ici('c').pos);
+    expect(ici('c').mountId, 'il descend pour la passer').toBeUndefined();
+    expect(ici('m').pos!.x + 1, 'la monture reste en deçà du mur').toBeLessThan(6);
   });
 });
 

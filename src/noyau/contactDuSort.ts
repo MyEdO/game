@@ -187,7 +187,7 @@ function etapeDeLObjet(get: Get, pc: LancerRetenu, caster: Combatant, cible: Com
  *  `undefined` sans choix dû. CRB 071 l.65, l.444 */
 function choixDu(get: Get, pc: LancerRetenu, caster: Combatant, cible: Combatant, spell: SortEffectif, res: CastResult): BuiltCascadeStep | undefined {
   if (spell.localisationAuChoix && !pc.localisations?.[cible.id]) return etapeDeLocalisation(get, pc, caster, cible, spell);
-  return pc.objetsVises?.[cible.id] === undefined ? etapeDeLObjet(get, pc, caster, cible, spell, res) : undefined;
+  return pc.objetsVises?.[cible.id] === undefined && spell.cibleObjet?.nombre !== 'tous' ? etapeDeLObjet(get, pc, caster, cible, spell, res) : undefined;
 }
 
 /** JOUE l'incantation figée `pc`, son hôte clos : le contact de chaque cible qu'elle doit toucher, l'un après l'autre, les

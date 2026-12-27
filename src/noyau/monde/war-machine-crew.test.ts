@@ -1,5 +1,6 @@
 import { elanFixe } from '../../engine/elan.testkit';
 import { findTrappingById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { applyShipPostes } from './shipPostes';
@@ -45,7 +46,7 @@ const groundScene = (): Scene =>
     layers: [{ z: 0, tiles: new Array(20 * 20).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;
 
 const mkGet = (sc: Scene, combatants: Combatant[]): (() => JeuDuNoyau) =>
-  (() => ({ scene: sc, battle: { combatants, movementUsed: 0 }, facing: {}, gameTime: 0, ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
+  (() => ({ catalogue: catalogueDuProcessus(), scene: sc, battle: { combatants, movementUsed: 0 }, facing: {}, gameTime: 0, ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
 
 describe('firedWeapon — bélier ADE II (Équipe 6) : −20 plat en sous-effectif, RIEN d’autre touché', () => {
   it('Équipe au complet (6/6) : arme nette (Équipe non marquée incomplète, Qualités/Recharge intactes)', () => {

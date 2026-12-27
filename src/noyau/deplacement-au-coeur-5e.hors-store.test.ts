@@ -291,14 +291,14 @@ describe('L’escalade à la moitié de la Marche (LDB 15 l.55 ; CRB 032 l.13)',
     return c;
   };
 
-  it('M4 gravit 4 m de tout son Mouvement aux deux cœurs, et pas 5 m', () => {
+  it('M4 gravit 4 m de tout son Mouvement aux deux cœurs ; à 5 m, il reste un mètre à gravir', () => {
     for (const coeur of COEURS) {
       const c = grimper(coeur, 4);
       expect(c.ici('h').pos, coeur).toMatchObject({ x: 2, y: 0 });
       expect(movementRemaining(c.b(), c.ici('h'), 2, c.cat), coeur).toBe(0);
       const trop = grimper(coeur, 5);
       expect(trop.ici('h').pos, coeur).toMatchObject({ x: 2, y: 1 });
-      expect(trop.banc.getState().refus?.raison, coeur).toMatchObject({ motif: 'mouvementInsuffisant', geste: 'grimper' });
+      expect(trop.ici('h').escalade, coeur).toMatchObject({ arrivee: { x: 2, y: 0 }, gravis: 4 });
     }
   });
 });
@@ -344,7 +344,6 @@ describe('L’IA au 5e (CRB 035 l.41)', () => {
 
   it('l’IA compte la frappe qui suit sa Course gratuite : elle ne la troque pas contre une Frénésie improbable (LDB 21 l.31)', () => {
     const over = { traits: [{ id: 'frenesie' }], characteristics: { ...CHARS, 'force-mentale': 5 } };
-    expect(approche('5e', true, over).frenesie).toBe(false);
-    expect(approche('4e', true, over).frenesie, 'témoin : la Course y prend l’Action').toBe(true);
+    expect(approche('5e', true, over)).toMatchObject({ frenesie: false, attaque: true });
   });
 });

@@ -23,6 +23,7 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { avecLesZonesPosees } from '../monde/zones';
 import { pruneSeatAssignments } from '../monde/seating';
 import { rencontreEngagee } from '../monde/combatants';
+import { servantsALeurPiece } from '../monde/shipPostes';
 import { narratifDuPaquet } from '../monde/registreDesScenes';
 import { combattantsReecrits } from '../combattantsDeLEtat';
 import { competencesDeLAtelier, refusDeLEntrepriseDeDepart } from '../entreprises';
@@ -74,7 +75,7 @@ import { chefsDuLieuSchema, effectifDuLieuSchema, guetDuLieuSchema, posteDuLieuS
 import {
   coeurSchema,
   essaiDArmureSchema,
-  etatDeLaTerreSchema,
+  etatPoseAuLieuSchema,
   sizeCategorySchema,
   statutSchema,
   meteoImposeeSchema,
@@ -253,18 +254,19 @@ function successionValide(valeur: unknown, nombreParticipants: number): boolean 
     && Object.entries(retires ?? {}).every(([id, retire]) => !('fate' in retire) || successeurs.has(id));
 }
 
+const sourceDeLaCauseSchema = z.strictObject({
+  kind: z.enum(Object.keys(CATEGORY_BY_SOURCE_KIND)), id: z.string().min(1),
+  lancer: z.strictObject({ parId: z.string().min(1), dr: z.number() }).optional(),
+});
 const causeDuDecesSchema = z.discriminatedUnion('genre', [
-  z.strictObject({ genre: z.literal('coup'), assaillantId: idHerosDeSuccession.optional() }),
+  z.strictObject({ genre: z.literal('coup'), assaillantId: idHerosDeSuccession.optional(), source: sourceDeLaCauseSchema.optional() }),
   z.strictObject({ genre: z.literal('agonie') }),
   z.strictObject({ genre: z.literal('hemorragie') }),
   z.strictObject({ genre: z.literal('maladie'), maladieId: z.string().min(1).optional() }),
-  z.strictObject({
-    genre: z.literal('effet'),
-    source: z.strictObject({ kind: z.enum(Object.keys(CATEGORY_BY_SOURCE_KIND)), id: z.string().min(1) }).optional(),
-  }),
+  z.strictObject({ genre: z.literal('effet'), source: sourceDeLaCauseSchema.optional() }),
   z.strictObject({ genre: z.literal('noyade') }),
   z.strictObject({ genre: z.literal('suffocation') }),
-  z.strictObject({ genre: z.literal('bannissement') }),
+  z.strictObject({ genre: z.literal('bannissement'), source: sourceDeLaCauseSchema.optional() }),
   z.strictObject({ genre: z.literal('dissolution') }),
 ]);
 
@@ -389,7 +391,7 @@ const ventesSchema = z.strictObject({ semaine: z.int().nonnegative(), nombres: z
 /** Les captifs qu'une compagnie laisse à régler au monde (`Compagnie.captifsARegler`) à la frontière de la save. MyEdO/game#5325 */
 const captifsAReglerSchema = z.array(z.union([
   z.strictObject({ captif: z.string().min(1), sort: z.enum(['rancon', 'liberation', 'justice']) }),
-  z.strictObject({ captif: z.string().min(1), sort: z.literal('rachat'), montant: z.int().positive(), lieu: idDeLieuSchema }),
+  z.strictObject({ captif: z.string().min(1), sort: z.literal('rachat'), montant: z.int().positive() }),
   z.strictObject({ captif: z.string().min(1), sort: z.literal('enrolement'), hommes: z.int().nonnegative(), essai: z.number() }),
   z.strictObject({ captif: z.string().min(1), sort: z.literal('echange'), contre: z.string().min(1) }),
   z.strictObject({ verse: z.int().positive(), lieu: idDeLieuSchema, gardien: z.string().min(1).optional() }),
@@ -422,6 +424,7 @@ const tenueDuNoeudSchema = z.object({ tenant: tenantDeFactionSchema.optional(), 
 /** L'état d'une jauge (`EtatDeJauge`, `engine/jauges.ts`) à la frontière de la save. */
 const etatDeJaugeSchema = z.strictObject({
   score: z.int(), appliques: z.record(z.string(), z.int()).optional(), notes: z.array(z.string()).optional(), depuis: z.number().optional(),
+  tenue: z.strictObject({ score: z.int(), jusqua: z.number() }).optional(),
 });
 
 /** Les accords en cours et les pourparlers (`engine/accords.ts`) à la frontière de la save. MyEdO/game#7712 */
@@ -612,9 +615,9 @@ function lotsAdmis(lots: unknown, cat: Catalogue): boolean {
 const cargaisonsRefusees = (data: DonneesDeSave, cat: Catalogue): boolean =>
   [data.vessel?.cargo, ...(data.possessions ?? []).map((p) => p.cargo)].some((lots) => lots !== undefined && !lotsAdmis(lots, cat));
 
-/** Une pièce du navire de campagne de `data` est-elle d'un engin, ou son coffre d'une munition, que le catalogue ne porte
+/** Une pièce du navire de campagne ou d'un véhicule possédé de `data` est-elle d'un engin, ou son coffre d'une munition, que le catalogue ne porte
  *  pas, ou en quantité qui n'est pas un entier positif ? MDG 12 l.412-426 */
-const piecesRefusees = ({ vessel }: DonneesDeSave, cat: Catalogue): boolean => (vessel?.pieces ?? []).some(({ item, ammo }) =>
+const piecesRefusees = ({ vessel, possessions }: DonneesDeSave, cat: Catalogue): boolean => [vessel, ...(possessions ?? [])].flatMap((x) => (x && 'pieces' in x && x.pieces) || []).some(({ item, ammo }) =>
   !entreeDe('siegeEngines', item.trappingId, cat) || (ammo ?? []).some((m) => !entreeDe('trappings', m.trappingId, cat) || !z.int().positive().safeParse(m.qty).success));
 
 /** L'échange de ravitaillement d'un lieu (`EtatDeJeu.ravitaillementEchange`) à la frontière de la save : un entier non
@@ -626,12 +629,12 @@ const echangeDuLieuSchema = z.int().refine((n) => n !== 0);
 const meceneDuLieuSchema = z.strictObject({ faveur: z.string().min(1) });
 
 /** L'état de la terre d'un lieu (`EtatDeJeu.terre`) à la frontière de la save : la minute où finit chacun. RM 48 l.67 */
-const terreDuLieuSchema = z.partialRecord(etatDeLaTerreSchema, z.int().nonnegative());
+const etatsPosesDuLieuSchema = z.partialRecord(etatPoseAuLieuSchema, z.int().nonnegative());
 
 /** Les états tenus par lieu de `data` sont-ils refusés : un lieu absent de la carte de l'état, ou une valeur refusée par
  *  sa porte : un lot du fret par la porte des lots (`lotsAdmis`), un échange
  *  de ravitaillement (`echangeDuLieuSchema`), un mécène (`meceneDuLieuSchema`) dont la Faveur est de la partie, une ruine
- *  annoncée, un blocus ou un Guet renforcé autre que `true`, une recherche de contrebande d'un jour à venir, une jungle qui n'est pas un entier positif, une terre (`terreDuLieuSchema`) ; ou une Faveur contractée en un
+ *  annoncée, un blocus ou un Guet renforcé autre que `true`, une recherche de contrebande d'un jour à venir, une jungle qui n'est pas un entier positif, une terre (`etatsPosesDuLieuSchema`) ; ou une Faveur contractée en un
  *  lieu absent de la carte ? Lustria 87 l.15, l.75, l.83, l.91 ; DSLF 084 l.18 */
 function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
   const lieux = data.worldMap?.places ?? [];
@@ -651,7 +654,7 @@ function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
       .some((siege) => !lieux.find((p) => p.id === lieu)?.gouvernement?.sieges.some((x) => x.id === siege))
       || Object.values(v?.percees ?? {}).some((x) => !findEffectTableById(INTEGRITE, cat).entries.some((r) => r.id === x.integrite)))
     || refuse(data.recherchesDuMilieu, (jour) => jourSchema.safeParse(jour).success && jour <= dayIndex(data.gameTime))
-    || refuse(data.terresDesLieux, (e) => terreDuLieuSchema.safeParse(e).success)
+    || refuse(data.etatsPosesDesLieux, (e) => etatsPosesDuLieuSchema.safeParse(e).success)
     || refuse(data.jungle, (n) => z.int().positive().safeParse(n).success);
 }
 
@@ -879,7 +882,7 @@ const expertsRefuses = (data: DonneesDeSave, cat: Catalogue): boolean =>
 const faitsDuTourSchema = z.array(z.strictObject({
   rang: z.int().nonnegative(),
   fait: z.looseObject({
-    genre: z.enum({ ordre: 'ordre', approche: 'approche', 'siege-d-une-place': 'siege-d-une-place', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', croisement: 'croisement', piste: 'piste', 'plans-suivis': 'plans-suivis', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', rumeur: 'rumeur', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', delit: 'delit', chasse: 'chasse', embuscade: 'embuscade', rapport: 'rapport', pertes: 'pertes', 'garnison-repliee': 'garnison-repliee', 'garnison-rejointe': 'garnison-rejointe', 'equipe-rentree': 'equipe-rentree', 'poste-vacant': 'poste-vacant', 'poste-pris': 'poste-pris', releve: 'releve', aguerris: 'aguerris', 'recrues-formees': 'recrues-formees', 'travail-fini': 'travail-fini', 'humeur-du-lieu': 'humeur-du-lieu', entente: 'entente', 'loyaute-d-un-chef': 'loyaute-d-un-chef', defection: 'defection', accord: 'accord', franche: 'franche', 'affaire-tranchee': 'affaire-tranchee', 'siege-de-ville': 'siege-de-ville', prisonniers: 'prisonniers', solde: 'solde', 'troupe-partie': 'troupe-partie', 'pays-du-lieu': 'pays-du-lieu', refugies: 'refugies', deserteurs: 'deserteurs', 'bande-partie': 'bande-partie' } satisfies { [G in FaitDuTour['genre']]: G }),
+    genre: z.enum({ ordre: 'ordre', approche: 'approche', 'siege-d-une-place': 'siege-d-une-place', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', croisement: 'croisement', piste: 'piste', 'plans-suivis': 'plans-suivis', 'hommes-equipes': 'hommes-equipes', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', rumeur: 'rumeur', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', delit: 'delit', chasse: 'chasse', embuscade: 'embuscade', rapport: 'rapport', pertes: 'pertes', 'garnison-repliee': 'garnison-repliee', 'garnison-rejointe': 'garnison-rejointe', 'equipe-rentree': 'equipe-rentree', 'poste-vacant': 'poste-vacant', 'poste-pris': 'poste-pris', releve: 'releve', aguerris: 'aguerris', 'recrues-formees': 'recrues-formees', 'travail-fini': 'travail-fini', 'humeur-du-lieu': 'humeur-du-lieu', entente: 'entente', 'loyaute-d-un-chef': 'loyaute-d-un-chef', defection: 'defection', accord: 'accord', franche: 'franche', 'affaire-tranchee': 'affaire-tranchee', 'siege-de-ville': 'siege-de-ville', prisonniers: 'prisonniers', solde: 'solde', 'troupe-partie': 'troupe-partie', 'pays-du-lieu': 'pays-du-lieu', refugies: 'refugies', deserteurs: 'deserteurs', 'bande-partie': 'bande-partie' } satisfies { [G in FaitDuTour['genre']]: G }),
     numero: z.int().positive(),
     origine: z.int().nonnegative().optional(),
     grief: z.strictObject({ objet: designeSchema, poursuite: designeSchema }).optional(),
@@ -1141,6 +1144,7 @@ export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcess
     ...etatInitialDuJeu(save.gameTime),
     ...data,
     ...(scene ? { scene } : {}),
+    ...(data.battle ? { battle: servantsALeurPiece(data.battle) } : {}),
     vessel: data.vessel ?? null,
     pendingCouncil: data.pendingCouncil ?? null,
     screen: 'campaign',

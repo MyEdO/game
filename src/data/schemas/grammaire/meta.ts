@@ -118,20 +118,32 @@ export function noyauEnum(noeud: unknown): NoeudEnum | undefined {
   return derouleEnum(noeud)?.noyau;
 }
 
+type EnumDeroule = { readonly noyau: NoeudEnum; readonly liste: boolean };
+
+/** Le déroulé de chaque nœud (`derouleEnum`) : un schéma construit ne change plus. Celui qu'arrête un `lazy` dont le
+ *  getter lève encore (`enfantsDe`) n'est pas retenu. */
+const DEROULES = new WeakMap<object, { readonly deroule: EnumDeroule | undefined }>();
+
 /** Le déroulé lui-même : le noyau d'enum, et `liste` quand un élément de liste (segment `[]`) a été
  *  traversé — le champ porte alors PLUSIEURS valeurs de l'enum, jamais une seule. */
-export function derouleEnum(noeud: unknown): { noyau: NoeudEnum; liste: boolean } | undefined {
+export function derouleEnum(noeud: unknown): EnumDeroule | undefined {
+  if (noeud === null || typeof noeud !== 'object') return undefined;
+  const connu = DEROULES.get(noeud);
+  if (connu) return connu.deroule;
+  const retenir = (deroule?: EnumDeroule): EnumDeroule | undefined => (DEROULES.set(noeud, { deroule }), deroule);
   const traverses = new Set<unknown>();
   let liste = false;
-  for (let n = noeud; n && !traverses.has(n); ) {
-    if (defDe(n)?.type === 'enum') return { noyau: n as NoeudEnum, liste };
+  for (let n: unknown = noeud; n && !traverses.has(n); ) {
+    const type = defDe(n)?.type;
+    if (type === 'enum') return retenir({ noyau: n as NoeudEnum, liste });
     traverses.add(n);
     const enfants = enfantsDe(n);
-    if (enfants.length !== 1 || (enfants[0].segment !== '' && enfants[0].segment !== '[]')) return undefined;
+    if (type === 'lazy' && !enfants.length) return undefined;
+    if (enfants.length !== 1 || (enfants[0].segment !== '' && enfants[0].segment !== '[]')) return retenir();
     if (enfants[0].segment === '[]') liste = true;
     n = enfants[0].noeud;
   }
-  return undefined;
+  return retenir();
 }
 
 /**

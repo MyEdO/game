@@ -138,7 +138,7 @@ const surLeSegment = (a: Sommet, b: Sommet, c: Sommet): boolean =>
 export function dansLeContour(p: Sommet, sommets: readonly Sommet[]): boolean {
   let dedans = false;
   for (let i = 0, j = sommets.length - 1; i < sommets.length; j = i++) {
-    const [a, b] = [sommets[i], sommets[j]];
+    const a = sommets[i], b = sommets[j];
     if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) dedans = !dedans;
   }
   return dedans;

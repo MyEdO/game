@@ -14,6 +14,9 @@ export const ENERGIE_EN_THREE = Math.PI;
 export const PRES_DE_L_OEIL = 0.065;
 export const LOIN_DE_L_OEIL = 3980;
 
+/** La part du ciel que reçoit un œil sous un toit, de jour puis de nuit, et la part du chemin vers elle que fait une seconde. */
+const CIEL_SOUS_UN_TOIT = [0.8, 0.5] as const, PAR_SECONDE = 3;
+
 /** Les demi-côtés du sol que l'ombre couvre, en mètres. */
 const RAYONS_DE_L_OMBRE = [54, 94, 196, 350, 640];
 
@@ -83,7 +86,8 @@ export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosph
   if (surface) scene.add(surface.miroir);
 
   const ton = new Color();
-  let minute = NaN, resserrement = 1;
+  let minute = NaN, resserrement = 1, partDuCiel = 1, avant = performance.now();
+  const pleinCiel = { reflets: 1, hemi: 1 };
   let temps: InstantDuCiel['fx']['temps'], visibilite: InstantDuCiel['fx']['visibilite'];
   function actualiserLeTemps(instant: InstantDuCiel) {
     const { fx } = instant;
@@ -127,16 +131,22 @@ export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosph
     }
     ciel.voile.value = 1 - transmission * resserrement;
     ciel.voute.material.color.multiplyScalar(0.125 + 0.933 * jour);
-    scene.environmentIntensity = (0.17 + 0.74 * jour) * transmission;
-    hemi.intensity = (0.50 + 1.26 * jour) * (0.6 + 0.4 * transmission);
+    pleinCiel.reflets = (0.17 + 0.74 * jour) * transmission;
+    pleinCiel.hemi = (0.50 + 1.26 * jour) * (0.6 + 0.4 * transmission);
     soleil.intensity = 6.255 * jour * transmission ** 2;
     if (surface) surface.lumiere.value = (0.14 + jour) * transmission;
   }
 
   return {
     reflets,
-    actualiser(camera: PerspectiveCamera, instant: InstantDuCiel) {
+    /** `abrite` : l'œil est sous un toit, que le ciel n'éclaire que par ses jours. */
+    actualiser(camera: PerspectiveCamera, instant: InstantDuCiel, abrite = false) {
       actualiserLeTemps(instant);
+      const [deJour, deNuit] = CIEL_SOUS_UN_TOIT, maintenant = performance.now(), nuit = MathUtils.clamp(atmosphere.night.value - 0.16, 0, 1);
+      partDuCiel += ((abrite ? MathUtils.lerp(deJour, deNuit, nuit) : 1) - partDuCiel) * Math.min(1, PAR_SECONDE * (maintenant - avant) / 1000);
+      avant = maintenant;
+      scene.environmentIntensity = pleinCiel.reflets * partDuCiel;
+      hemi.intensity = pleinCiel.hemi * partDuCiel;
       const plan = camera.projectionMatrix.elements[15] === 1;
       const hauteur = Math.max(0, camera.position.y);
       const densite = 0.00139 / Math.max(1, 1 + (hauteur - 45) / 135);

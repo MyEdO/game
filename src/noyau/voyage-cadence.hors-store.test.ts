@@ -201,7 +201,7 @@ describe('traversée COMMANDÉE (mer) — routine auto-résolue, PV du jour, auc
     // rejoint le tableau du jour, aux côtés des bandes Progression/Orientation.
     // Un barreur qui peut tenter la Voile (LDB 09 l.30) : aucun prétiré ne l'a.
     banc.setState({ party: get().party.map((h, i) => (i === 0 ? { ...h, skills: [...h.skills, { id: 'voile', characteristic: 'agilite' as const, advances: 10 }] } : h)) });
-    get().partirEnVoyage('r1', 'mer', { cadence: 'commande', seaPace: 1 });
+    get().partirEnVoyage('r1', 'mer', { cadence: 'commande', rythme: 1 });
     const day = get().travelPlan!.log!.slice(-1)[0]!;
     const jets = get().journal.flatMap((e) => (e.sorte === 'jet' ? [e] : []));
     const dit = JSON.stringify(get().journal);

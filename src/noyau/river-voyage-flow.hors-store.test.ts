@@ -1,4 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { bourseOf, withBourseMoney } from '../engine/bourse';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   entreeDeDonnee,
   entreeDeJalon,
@@ -33,7 +36,7 @@ import {
 import { hasCondition, stacks } from '../engine/conditions';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
-import { devisDeChantier, voyageShip } from './seaVoyageFlow';
+import { devisDeChantier, reparationTemporaireTient, voyageShip } from './seaVoyageFlow';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { findRiverPeril } from '../engine/riverNavigation';
 import { applierDe } from './cascade';
@@ -1948,7 +1951,7 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
       embarquer();
       expect(coque().critEntriesSuffered).toEqual([]);
       expect(stacks(coque(), 'voie-d-eau', get().catalogue)).toBe(0);
-      expect(get().vessel!.reparationTemporaire).toBe(true);
+      expect(reparationTemporaireTient(get().vessel!)).toBe(true);
     });
 
     it('la commande réparée oublie le Critique qui l’avait ôtée, et lui seul', () => {
@@ -1983,9 +1986,9 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
       expect(ouvrirLesCritiques(get, set, { coqueId: coque().id, file: [{ id: 'superstructure' }] }).filter((e) => e.sorte === 'critiqueDeNavire')).toHaveLength(1);
       set({ pendingCascade: null });
       expect(get().vessel!.criticals ?? []).toEqual([]);
-      expect(devisDeChantier(get().vessel!, null, get().party, get().catalogue).refusReparation).toEqual({ motif: 'hullIntact' });
+      expect(devisDeChantier(get().vessel!, null, get().party, get().party, get().catalogue).refusReparation).toEqual({ motif: 'hullIntact' });
       subir('coque');
-      expect(devisDeChantier(get().vessel!, null, get().party, get().catalogue).refusReparation).not.toEqual({ motif: 'hullIntact' });
+      expect(devisDeChantier(get().vessel!, null, get().party, get().party, get().catalogue).refusReparation).not.toEqual({ motif: 'hullIntact' });
     });
   });
 
@@ -2122,6 +2125,18 @@ describe('les écluses de la route (MSRC 06 l.53-85 ; MyEdO/game#7624)', () => {
     expect(get().travelPlan!.river!.porteAbimee).toBeUndefined();
   });
 
+  it('l’amende prend ce que porte le pot, jamais la bourse d’un membre à gages (MyEdO/game#7875)', () => {
+    const { composition } = catalogueDuProcessus();
+    banc = ouvrirLeBanc({ catalogue: catalogueAvec({}, { ...composition, regles: { ...composition.regles, 'solde-des-hommes-de-main': true } }) });
+    embarquer(1);
+    set({
+      travelPlan: { ...get().travelPlan!, river: { ...get().travelPlan!.river!, porteAbimee: 12 } },
+      party: get().party.map((h, i) => withBourseMoney(i ? { ...h, gages: { payeeJusqua: 9999 } } : h, fromBrass(i ? 24000 : 100), idsDeTest)),
+    });
+    tomber('fleuve-ecluse-amende', 3);
+    expect(get().party.map((h) => toBrass(bourseOf(h)))).toEqual(get().party.map((_, i) => (i ? 24000 : 0)));
+  });
+
   it('la porte détruite, dehors, se remplace d’abord ; l’amende payée, le bateau se représente', () => {
     embarquer(1);
     set({ travelPlan: { ...get().travelPlan!, river: { ...get().travelPlan!.river!, porteAbimee: 12 } } });
@@ -2173,7 +2188,7 @@ describe('les périls subis d’une table du jour', () => {
         { id: HAUT_FOND, label: 'Haut-fond', kind: 'certain', echouage: true, ref: 'SYL 09 l.139', source },
         { id: ECUEIL, label: 'Écueil', kind: 'navigation', difficulty: 'complexe', manoeuvre: true, onFail: { hullHits: 1, damagePerHit: 12, plusDR: true, echouageChancePct: 20 }, ref: 'SYL 09 l.138', source },
       ] },
-      'vehicles.json': fond['vehicles.json'].map((v) => (v.id === 'barge-fluviale' && v.ship ? { ...v, ship: { ...v.ship, manoeuvre: 2 } } : v)),
+      'vehicles.json': fond['vehicles.json'].map((v) => (v.id === 'barge-fluviale' ? { ...v, manoeuvre: 2 } : v)),
     }));
     set({ travelPlan: planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), reik(), 'barge-fluviale')! });
     return garanti(buildRiverDayCascade(get, set, reik()).steps.find((s) => s.kind === 'fleuveTestDePeril'), perilId, 'péril');
@@ -2188,6 +2203,16 @@ describe('les périls subis d’une table du jour', () => {
     expect(vitesseDeDescente(reik(), 'barge-fluviale', coque(), get().catalogue)).toBe(avant - 1);
     const barre = garanti(buildRiverDayCascade(get, set, reik()).steps.find((s) => s.kind === 'fleuveNavigation'), 'barre', 'Navigation');
     expect(barre.modsDR).toContainEqual(expect.objectContaining({ label: 'Alourdi', dr: -1 }));
+  });
+
+  it('une route qui pose la vitesse du bateau la perd comme la sienne : une avarie la réduit de même (MDG 13 l.710-718)', () => {
+    devant(ALGUES);
+    const coque = structuredClone(get().travelPlan!.vehicle!);
+    const vitesse = (route: MapRoute) => vitesseDeDescente(route, 'barge-fluviale', coque, get().catalogue);
+    const sienne = vitesse(reik()), posee: MapRoute = { ...reik(), speed: { 'barge-fluviale': sienne } };
+    expect(vitesse(posee), 'témoin : intacte').toBe(sienne);
+    coque.critEntriesSuffered = ['vergue-detachee'];
+    expect([vitesse(reik()), vitesse(posee)]).toEqual([sienne / 2, sienne / 2]);
   });
 
   it('l’échouage subi blesse la coque et ouvre le renflouage (SYL 09 l.139)', () => {

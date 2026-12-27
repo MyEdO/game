@@ -38,6 +38,8 @@ export interface AncrageVolume {
   facing: Dir4;
   /** Les degrés horaires dont il tourne au-delà de ce cap. */
   biaisDeg?: number;
+  /** Combien de fois la taille de la recette il prend, depuis son pied. */
+  echelle?: number;
   /** Altitude métrique du PIED de la recette (surface de la case + surélévation déclarée). */
   baseHeightM: number;
   entId?: string;
@@ -55,14 +57,14 @@ export interface AncrageVolume {
  * de la scène n'en fait pas partie.
  */
 export function buildPropVolumes(prop: PropData, ancrage: AncrageVolume, mpt: number): Face[] {
-  const { ancre, baseHeightM, entId } = ancrage;
+  const { ancre, baseHeightM, entId, echelle = 1 } = ancrage;
   const out: Face[] = [];
   for (const primitive of prop.volume.primitives) {
     const material = { domain: 'prop' as const, id: primitive.material };
     for (const poly of polygonesDePrimitive(primitive)) {
       const monde: GP[] = poly.map((p) => {
-        const [rx, ry] = rotatePropLocal(p.xM / mpt, p.yM / mpt, ancrage);
-        return { x: ancre.x + rx, y: ancre.y + ry, h: baseHeightM + p.hM };
+        const [rx, ry] = rotatePropLocal(echelle * p.xM / mpt, echelle * p.yM / mpt, ancrage);
+        return { x: ancre.x + rx, y: ancre.y + ry, h: baseHeightM + echelle * p.hM };
       });
       out.push({ poly: monde, material, oriented: true, ...(entId ? { entId } : {}) });
     }

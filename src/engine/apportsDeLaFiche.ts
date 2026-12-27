@@ -52,12 +52,12 @@ export interface PartsDeDR { readonly toute: LigneDeDR[]; readonly reussite: Lig
  *  aucun jet ne les compose. Seule lecture du dé (`apportsDeLaFiche`) et de son annonce. LDB 10 l.19 ; MDG 16 l.17 ;
  *  MDG 09 l.236 ; CRB 024 l.58-63 ; CRB 042 l.13 ; CRB 087 l.85 */
 export function drDuPorteur(
-  c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'contexte' | 'psych' | 'domaine' | 'menace' | 'vsGroups' | 'composeSonDR'>, combat: boolean,
+  c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'contexte' | 'psych' | 'domaine' | 'menace' | 'vsGroups' | 'vsStatus' | 'composeSonDR'>, combat: boolean,
   { whenHolds = () => false, milieux = () => [], aLaReussite = [] }: Omit<PartieDuPorteur, 'monture'>, cat: Catalogue,
   { carac, sequelles } = lectureDuJet(c, jet, combat, cat),
 ): PartsDeDR {
-  const { teste, contexte, psych, domaine, menace } = jet;
-  const ctx = { skill: teste.skill?.id, characteristic: carac, contexte, psych, domaine, menace };
+  const { teste, contexte, psych, domaine, menace, vsGroups, vsStatus } = jet;
+  const ctx = { skill: teste.skill?.id, characteristic: carac, contexte, psych, domaine, menace, vsGroups, vsStatus };
   const nus = [
     ...drDesTestsBruts(c, teste), ...drDeForceOpposee(c, { ...teste, contexte }, cat), ...(sequelles?.drs ?? []), ...(sequelles ? activeDRDuBras(c, sequelles.prise) : []),
     ...(combat ? [] : [...drDesEtats(c, ctx, cat), ...drPassifs(c, ctx, cat, milieux)]),
@@ -68,7 +68,7 @@ export function drDuPorteur(
     ...(teste.skill ? skillDRBonusLines(c, teste.skill, { domaine, contexte, psych, milieux, surReussite }, cat) : []), ...charDRBonusOf(c, carac, cat, surReussite),
   ];
   const toute = [...nus, ...bonus(false), ...offTerrainTestDRLines(c, cat)];
-  const reussite = [...niveauxAuDR(c, { ...teste, contexte, menace }, whenHolds, cat), ...bonus(true), ...aLaReussite];
+  const reussite = [...niveauxAuDR(c, { ...teste, contexte, menace }, whenHolds, cat), ...bonus(true), ...drPassifs(c, ctx, cat, milieux, true), ...aLaReussite];
   return dansLaCible ? { toute: [...toute, ...reussite], reussite: [] } : { toute, reussite };
 }
 

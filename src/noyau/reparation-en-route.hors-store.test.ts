@@ -37,7 +37,7 @@ const get = () => banc.getState();
 const coque = (): Combatant => garanti(navireVise(get()), 'aéronef', 'coque').coque;
 const restants = () => materielDeBord(coque(), get().catalogue).find((m) => m.objet === LOT)?.restants;
 const plafond = () => plafondEnVigueur(coque(), get().catalogue);
-const vitesse = () => avarieDeLaPropulsion(garanti(entreeDe('propulsions', 'turbine-aeronautique', get().catalogue), 'turbine', 'propulsion') as never, coque().critEntriesSuffered, get().catalogue).facteur;
+const vitesse = () => avarieDeLaPropulsion(garanti(entreeDe('propulsions', 'turbine-aeronautique', get().catalogue), 'turbine', 'propulsion') as never, coque(), get().catalogue).facteur;
 const etape = () => garanti(get().pendingCascade, 'réparation', 'séquence').participants[get().pendingCascade!.cursor];
 
 function heros(i: number, outils: boolean): Combatant {

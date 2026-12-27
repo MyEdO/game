@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 /** Le sol d'une scène en image (`solEnImage.ts`, MyEdO/game#7827) : ses morceaux, peints l'un sur l'autre, redonnent le dessin. */
 import { expect, it } from 'vitest';
+import { props } from '../../src/data';
 import { morceauxDuSol } from './solEnImage';
 
 const LONG = 'M0,0L1,1'.repeat(12_000);
@@ -19,4 +20,10 @@ it('chaque morceau garde l’ordre du dessin et n’emporte que les définitions
     [['deux'], ['plateau-voile'], '0 0 9 9'],
     [['trois'], ['plateau-lueur'], '0 0 9 9'],
   ]);
+});
+
+it('le dessin de chaque décor se lit en XML : un seul qui ne s’y lit pas, et la scène où il se dresse n’a plus de sol (MyEdO/game#7875)', () => {
+  const dessines = props.filter((p) => p.svg);
+  expect(dessines.length, 'témoin').toBeGreaterThan(100);
+  expect(dessines.filter((p) => new DOMParser().parseFromString(p.svg!, 'image/svg+xml').querySelector('parsererror')).map((p) => p.id)).toEqual([]);
 });

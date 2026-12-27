@@ -70,7 +70,7 @@ function toucher(porteur: Combatant, cible: Combatant, avecArme: boolean, def: M
 
 /** Ce qui écarte `cible` de la Langue `def` de `porteur`. */
 const refus = (porteur: string, cible: string, def: ManeuverDef) =>
-  refusDeCibleDeManoeuvre(banc.getState().scene, banc.getState().battle!, voileDuLieu(banc.getState(), vif(porteur)), vif(porteur), def, vif(cible), banc.getState().catalogue);
+  refusDeCibleDeManoeuvre(banc.getState().scene, banc.getState().battle!, voileDuLieu(banc.getState(), vif(porteur)), banc.getState().possessions, vif(porteur), def, vif(cible), banc.getState().catalogue);
 
 const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 const empetre = (id: string) => vif(id).conditions.find((c) => c.id === 'empetre')?.value ?? 0;

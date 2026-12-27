@@ -23,9 +23,13 @@ import {
   type ChoixDeNaissance,
 } from '../engine/naissanceDuFamilier';
 import { damageString } from '../engine/items';
+import { removeActiveEffects, sortirDeLaRencontre } from '../engine/conditions';
+import { entreeDeFait, faitDePossession } from '../engine/faits';
+import { carryOverState } from '../engine/persistence';
+import { effetAgissant } from '../engine/suspension';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
-import { idDuCatalogue, possessionLabel, type Possession } from '../engine/possession';
+import { ecrireLeCorpsDeLaBete, encDePortage, idDuCatalogue, possessionLabel, type Possession } from '../engine/possession';
 import { SIZE_LABEL, sizeFromTraits, type SizeCategory } from '../engine/size';
 import { valeurDeLaReserve } from '../engine/talentEffects';
 import type { Combatant } from '../engine/types';
@@ -36,11 +40,13 @@ import { revealPurpose } from './combatEffects';
 import { devoirLaSemaine } from './dressageDInterlude';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
+import { bulkCarriers, persistCarriersCargo } from './carriers';
 import { membreParId } from './compagnies';
-import { ecrireActeur } from './monde/combatants';
+import { lotDeLObjet, patchDuTransfert } from './monde/carrier';
+import { ecrireActeur, inBattleId } from './monde/combatants';
 import { ouvrirLesNaissancesPuis } from './naissances';
 import type { CascadeStep, Cloture, NaissanceEnCours } from './pendings';
-import { apprendreLeTrait, desapprendreLeTrait, inscrireLaPossession } from './possessionsFlow';
+import { apprendreLeTrait, desapprendreLeTrait, detruireLaPossession, inscrireLaPossession } from './possessionsFlow';
 import { choiceStep, idDansLaSequence, openSequence, sourceAuxFaces, type ChoiceSpec } from './rollSeam';
 import { tenuParUnHumain } from './sieges';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -204,12 +210,69 @@ function creer(get: Get, set: Set, maitre: Combatant, { creation }: Extract<Game
   return [];
 }
 
+/** Emmène avec son lanceur chaque bête de `sorties` qu'un Sort a mise à porter (op `allegeance.portage`) et qui n'est encore à
+ *  personne : une possession, sous son corps au sortir de la rencontre. Rend ses entrées et les ids emmenés. ADE3 34 l.29 */
+export function emmenerLesBetesDeCharge(get: Get, set: Set, sorties: readonly Combatant[]): { emmenees: string[]; applique: EntreeDuJournal[] } {
+  const emmenees: string[] = [];
+  const applique: EntreeDuJournal[] = [];
+  for (const c of sorties) {
+    const { catalogue, scene, party, possessions } = get();
+    const profil = scene?.entities.find((e) => e.id === c.id)?.statblock;
+    const ref = c.creatureId ? { id: c.creatureId } : profil && { custom: profil };
+    const conducteur = effetAgissant(c, 'allegeance')?.allegeance?.conducteur;
+    const maitre = party.find((h) => h.id === conducteur && !h.dead);
+    if (encDePortage(c) === undefined || c.dead || !ref || !maitre || possessions.some((p) => p.uid === c.id)) continue;
+    const uid = inscrireLaPossession(get, set, { nature: 'bete', ownerId: maitre.id, location: { kind: 'avec-son-proprietaire' }, items: [], ref, label: nomDe(c) });
+    set((s) => ({ possessions: s.possessions.map((p) => (p.uid === uid && p.nature === 'bete' ? ecrireLeCorpsDeLaBete(p, { ...c, ...carryOverState(c, [], catalogue) }, catalogue) : p)) }));
+    emmenees.push(c.id);
+    applique.push(entreeDeFait(maitre, faitDePossession(maitre, { possession: { id: uid, nom: nomDe(c) } }, 1)));
+  }
+  return { emmenees, applique };
+}
+
+/** Rend à la vie sauvage les bêtes de charge `betes` : leurs objets à leur maître, leur vrac à un autre porteur du groupe ; sans
+ *  autre porteur, celle qui tient du vrac reste. ADE3 34 l.29 */
+function libererLesBetesDeCharge(get: Get, set: Set, betes: readonly Possession[]): EntreeDuJournal[] {
+  return betes.flatMap((p) => {
+    const { catalogue } = get();
+    const autre = bulkCarriers(get(), catalogue).find((x) => x.id !== p.uid);
+    if (p.cargo?.length && !autre) return [];
+    if (p.cargo?.length && autre) set((s) => persistCarriersCargo(s, [{ carrierId: autre.id, cargo: [...autre.cargo, ...p.cargo!] }, { carrierId: p.uid, cargo: [] }]));
+    const racines = p.items.filter((i) => i.inside === undefined);
+    const { patch, faits } = patchDuTransfert(get(), racines.map((i) => ({ de: p.uid, vers: p.ownerId, lot: lotDeLObjet(p.items, i.uid) })), catalogue);
+    set(patch);
+    const engagee = inBattleId(get().battle, p.uid);
+    const sortie: EntreeDuJournal[] = [];
+    if (engagee) sortirDeLaRencontre(engagee, 'finDInvocation', null, sortie, catalogue);
+    return [...faits, ...sortie, ...detruireLaPossession(get, set, p.uid, { libelle: t('tf.beteRendueALaNature') })];
+  });
+}
+
+const betesDeCharge = (s: Pick<Jeu, 'possessions'>, siennes: (p: Bete) => boolean): Bete[] =>
+  s.possessions.filter((p): p is Bete => p.nature === 'bete' && !p.destroyed && encDePortage(p.corps) !== undefined && siennes(p));
+
+/** Le voyage du groupe fini, ses bêtes de charge repartent (`libererLesBetesDeCharge`). ADE3 34 l.29 */
+export const finirLePortage = (get: Get, set: Set): EntreeDuJournal[] =>
+  libererLesBetesDeCharge(get, set, betesDeCharge(get(), (p) => get().party.some((h) => h.id === p.ownerId)));
+
+/** Une bête à la fois : `cible` mise à porter par `lanceur`, celles qu'il tenait repartent, possédées ou de la rencontre.
+ *  ADE3 34 l.29 */
+function neTenirQuUneBeteDeCharge(get: Get, set: Set, cible: Combatant, lanceur: string): EntreeDuJournal[] {
+  const lignes = libererLesBetesDeCharge(get, set, betesDeCharge(get(), (p) => p.ownerId === lanceur && p.uid !== cible.id));
+  for (const c of get().battle?.combatants ?? []) {
+    const tenue = c.id !== cible.id && encDePortage(c) !== undefined ? c.activeEffects?.find((e) => e.allegeance?.conducteur === lanceur) : undefined;
+    if (tenue) removeActiveEffects(c, (e) => e.sourceSpellId === tenue.sourceSpellId && e.spell?.casterId === lanceur, lignes, get().catalogue);
+  }
+  return lignes;
+}
+
 /** Branche les ops de la bête possédée (`OpsCtx.onBetePossedee`) : un maître que tient un siège choisit sa naissance, un autre
  *  garde les choix proposés. Un Trait que l'harmonie apprend, perdu entre deux aventures, attend la semaine de l'Activité
  *  (`devoirLaSemaine`). ADE3 70 l.19 */
 export function crochetDuLien(get: Get, set: Set): Required<Pick<OpsCtx, 'onBetePossedee'>> {
   return {
-    onBetePossedee: (cible, op) => {
+    onBetePossedee: (cible, op, ctx) => {
+      if (op.op === 'allegeance') return neTenirQuUneBeteDeCharge(get, set, cible, garanti(ctx.caster, cible.id, 'lanceur du portage').id);
       if (op.op === 'naitreLeFamilier') return creer(get, set, cible, op);
       const bete = beteVivante(get(), cible.id);
       if (!bete) return [];

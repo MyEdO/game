@@ -7,8 +7,9 @@ import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
 import { jouerLesGestesAttendus } from '../../../src/hote/rencontre';
 import { enScene } from '../../../src/hote/enScene';
 import type { Jeu } from '../../../src/hote/elements';
-import { entreeDe, flowFromEffects, intentionDuClicDExploration, paquetDuJeu, porteursEnVue } from '../../../src/noyau';
+import { entreeDe, flowFromEffects, idDeLieuSchema, intentionDuClicDExploration, paquetDuJeu, porteursEnVue } from '../../../src/noyau';
 import { echoppesDuLieu, servicesDuLieu } from '../../../src/noyau/lieuFlow';
+import { cheminVers } from '../../../src/noyau/tourDeCampagne';
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
 import { bourseOf } from '../../../src/engine/bourse';
 import { toBrass } from '../../../src/engine/money';
@@ -28,9 +29,21 @@ const PAS = 80;
 
 type JoueurDeSkeggi = ReturnType<typeof ouvrirLaPartieJoueur>;
 
+/** La partie neuve à la graine `graine`, ses compagnies de départ levées, telle que la reprend chaque héros. */
+const neuves = new Map<number, ReturnType<typeof partie.sauver>>();
+function neuve(graine: number) {
+  let lue = neuves.get(graine);
+  if (!lue) {
+    const { o } = ouvrirLaPartieJoueur(partie, { depart: DEPART, graine });
+    neuves.set(graine, (lue = partie.sauver(o, '2026-12-26')));
+    o.partie.fermer();
+  }
+  return lue;
+}
+
 /** La partie neuve du héros prêt `id`, à la graine `graine`, fermée après `jouer`. */
 function avec<R>(id: string, jouer: (j: JoueurDeSkeggi, s: JoueurDeSkeggi['o']['partie']['etat']) => R, graine = 1): R {
-  const j = ouvrirLaPartieJoueur(partie, { depart: DEPART, graine });
+  const j = ouvrirLaPartieJoueur(partie, { depart: DEPART, reprise: neuve(graine) });
   try {
     j.prendre(id, null);
     return jouer(j, j.o.partie.etat);
@@ -75,9 +88,9 @@ function pageDuHeros(id: string) {
 /** La touche que presse un joueur pressé : la première réponse ouverte sans combat ni prix, sinon la première ouverte, sinon son
  *  objectif (`A`) ; `null` quand rien n'y mène. */
 function prochaineTouche(page: HTMLElement): string | null {
-  const reponses = [...page.querySelectorAll<HTMLElement>('.gs-reponse:not([aria-disabled])')];
+  const reponses = [...page.querySelectorAll<HTMLElement>('[data-reponse]:not([aria-disabled])')];
   const reponse = reponses.find((r) => !r.querySelector('.gs-marque-combat, .gs-marque-prix')) ?? reponses[0];
-  return reponse?.dataset.touche ?? page.querySelector<HTMLElement>('.gs-aller:not([aria-disabled])')?.dataset.touche ?? null;
+  return reponse?.dataset.touche ?? page.querySelector<HTMLElement>('.gs-fil .gs-appel:not([aria-disabled])')?.dataset.touche ?? null;
 }
 
 describe('la première heure à Skeggi', () => {
@@ -131,12 +144,12 @@ describe('la première heure à Skeggi', () => {
   it('un personnage se compose sur un seul écran : son peuple, son métier, son sexe et son nom, puis l’histoire commence avec lui', () => {
     const { page, presser, touche } = devantLesHeros();
     const champ = () => page.querySelector<HTMLInputElement>('[data-champ="nom-du-heros"]')!;
-    const qui = () => page.querySelector('.gs-qui > span')!.textContent!;
+    const qui = () => page.querySelector('.gs-qui small')!.textContent!;
     try {
       presser('[data-geste="creer"]');
       const tire = champ().value;
       expect(tire, 'un nom tiré').not.toBe('');
-      presser('[data-choix="classe"]:not(.choisi)');
+      presser('[data-choix="classe"][aria-pressed="false"]');
       expect(champ().value, 'une classe ouverte ne change pas le héros').toBe(tire);
       presser('[data-geste="autre-nom"]');
       expect([champ().value !== tire, champ().value.length > 0], 'un autre nom').toEqual([true, true]);
@@ -145,12 +158,12 @@ describe('la première heure à Skeggi', () => {
       metier.click();
       expect(qui()).toContain(nomDuMetier);
       presser('[data-volet-du-heros="peuple"]');
-      const peuple = page.querySelector<HTMLElement>('[data-choix="espece"]:not(.choisi)')!.dataset.choisi!;
+      const peuple = page.querySelector<HTMLElement>('[data-choix="espece"][aria-pressed="false"]')!.dataset.choisi!;
       presser(`[data-choisi="${peuple}"]`);
       expect(page.querySelector('.gs-refus')?.textContent ?? null).toBeNull();
       champ().value = 'Brunhilde';
       champ().dispatchEvent(new Event('change', { bubbles: true }));
-      const autre = page.querySelector<HTMLElement>('[data-choix="sexe"]:not(.choisi)')!.dataset.choisi!;
+      const autre = page.querySelector<HTMLElement>('[data-choix="sexe"][aria-pressed="false"]')!.dataset.choisi!;
       presser(`[data-choix="sexe"][data-choisi="${autre}"]`);
       expect(champ().value, 'le nom écrit reste').toBe('Brunhilde');
       presser('[data-origine-dite]:not([data-origine-dite=""])');
@@ -188,7 +201,7 @@ describe('la première heure à Skeggi', () => {
   it('une sortie pressée mène à pied au lieu voisin, d’où une autre ramène ; le groupe y entre de ce côté', () => {
     const { page, touche } = pageDuHeros(PRETS[0].id);
     try {
-      for (let pas = 0; pas < PAS && page.querySelector('.gs-reponse'); pas++) touche([...page.querySelectorAll<HTMLElement>('.gs-reponse:not([aria-disabled])')].pop()!.dataset.touche!);
+      for (let pas = 0; pas < PAS && page.querySelector('[data-reponse]'); pas++) touche([...page.querySelectorAll<HTMLElement>('[data-reponse]:not([aria-disabled])')].pop()!.dataset.touche!);
       const lieu = () => page.querySelector('.gs-lieu h1')!.textContent;
       const sorties = () => [...page.querySelectorAll<HTMLElement>('.gs-sortie:not([aria-disabled])')];
       const depart = lieu();
@@ -317,6 +330,35 @@ describe('la première heure à Skeggi', () => {
     flow({ type: 'setFlag', flag: 'connu_a_skeggi' }, { type: 'setFlag', flag: envie }, { type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: 9600 }, groupe: true }] });
     return { flow, parler, repondre, clore, franchies: (ambition: string) => s().etapesFranchies.filter((e) => e.id.startsWith(`${ambition}-`)).length };
   }
+
+  it('à la Playa, Grete dit le travail, le lieu, qui vient et la paie ; Matteo ramené des ruines, elle paie (MyEdO/game#7939)', () => avec(PRETS[0].id, (j, s) => {
+    const { parler, clore } = conteur(j, s, 'envie_riche');
+    const bourse = () => s().party.reduce((n, h) => n + toBrass(bourseOf(h)), 0);
+    const but = () => s().objectives.find((o) => o.id === 'les-disparus')?.vers;
+    const ruines = () => cheminVers(s(), s().compagnieDuGroupe, idDeLieuSchema.parse('playa'), idDeLieuSchema.parse('ruines-de-la-rive'), undefined).length > 0;
+    expect(ruines(), 'nul n’en a encore parlé').toBe(false);
+    parler('skeggi-playa', 'grete', 'r2', 'r1', 'r1');
+    clore();
+    expect([s().party.map((h) => [h.label, h.gages]).slice(1), but()?.lieu.id, ruines()]).toEqual([[['Jost', undefined]], 'ruines-de-la-rive', true]);
+    parler('skeggi-ruines-de-la-rive', 'matteo', 'r3');
+    clore();
+    expect([but()?.lieu.id, enScene(s())!.porteurs.some((p) => p.id === 'matteo')]).toEqual(['playa', false]);
+    const avant = bourse();
+    parler('skeggi-playa', 'grete', 'r1');
+    clore();
+    expect([bourse() - avant, but()]).toEqual([5 * 240, undefined]);
+  }), 120000);
+
+  it('au Naufragé, Berta et Otto Klug partent avec le groupe pour Pahuax, sans gages, avec de quoi faire la route (MyEdO/game#7939)', () => avec(PRETS[0].id, (j, s) => {
+    const { parler, clore } = conteur(j, s, 'envie_riche');
+    parler('skeggi-cast-away', 'berta', 'r1', 'r1');
+    clore();
+    expect(s().party.map((h) => [h.label, h.gages]).slice(1)).toEqual([['Otto Klug', undefined], ['Berta Klug', undefined]]);
+    expect(enScene(s())!.porteurs.map((p) => p.id).filter((id) => ['berta', 'otto'].includes(id)), 'ils ne sont plus sur la place').toEqual([]);
+    expect(s().objectives.find((o) => o.id === 'la-cite')?.vers?.lieu.id).toBe('pahuax');
+    const [rations, tentes] = ['ration', 'tente'].map((id) => s().party.flatMap((h) => h.items ?? []).filter((x) => x.trappingId === id).reduce((n, x) => n + (x.qty ?? 1), 0));
+    expect([rations >= 54, tentes >= 1]).toEqual([true, true]);
+  }), 120000);
 
   it.each(PRETS.flatMap((p) => (['a', 'b'] as const).map((choix) => [p.nom, choix, p.id] as const)))('%s, réponse %s : l’affaire de son métier se confie, se règle et se dit, puis le niveau suivant de sa Carrière s’ouvre', (_, choix, id) => {
     avec(id, (j, s) => {

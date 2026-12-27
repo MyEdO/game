@@ -46,6 +46,7 @@ import {
   journeeDesMaladies,
   maladieDeclaree,
   poserLeTemps,
+  regagnerLesCaracteristiques,
   rejouerLAttente,
   sansEcheance,
   vivreLesMaladies,
@@ -65,7 +66,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { nomDe } from './nom';
-import { tempsSuspendu } from './suspension';
+import { passifsPosesSur, tempsSuspendu } from './suspension';
 import { garanti } from '../lib/garanti';
 import { entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from './journal';
 
@@ -190,17 +191,17 @@ export function applyDiseaseEnd(
 
 /** Les maladies portées que guérirait `cureDiseases`, la seule `disease` quand elle est nommée ; une séquelle a déjà guéri.
  *  LDB 20 l.176 */
-export const maladiesAGuerir = (c: Combatant, disease: string | undefined): Disease[] =>
-  (c.diseases ?? []).filter((d) => d.phase !== 'sequelle' && (!disease || d.id === disease));
+export const maladiesAGuerir = (c: Combatant, disease: string | undefined, saufMagiques: true | undefined = undefined): Disease[] =>
+  (c.diseases ?? []).filter((d) => d.phase !== 'sequelle' && (!disease || d.id === disease) && !(saufMagiques && d.magique));
 
 /** Retire jusqu'à `n` maladies de `c`, la seule `disease` quand elle est nommée, actives d'abord, l'immunité après
  *  guérison et les États que portaient leurs symptômes compris. Mute `c`, renvoie le journal. LDB 43 l.54-60 ;
  *  LDB 20 l.127-129 ; MSR 08 l.70 */
 export function cureDiseases(
-  c: Combatant, n: number, disease: string | undefined, source: SourceDuFait | undefined, cat: Catalogue = catalogueDuProcessus(),
+  c: Combatant, n: number, disease: string | undefined, source: SourceDuFait | undefined, cat: Catalogue = catalogueDuProcessus(), saufMagiques: true | undefined = undefined,
 ): EntreeDuJournal[] {
   if (!c.diseases?.length || n <= 0) return [];
-  const order = maladiesAGuerir(c, disease).sort((a, b) => (maladieDeclaree(a) ? 0 : 1) - (maladieDeclaree(b) ? 0 : 1));
+  const order = maladiesAGuerir(c, disease, saufMagiques).sort((a, b) => (maladieDeclaree(a) ? 0 : 1) - (maladieDeclaree(b) ? 0 : 1));
   const removed = new Set(order.slice(0, n));
   c.diseases = c.diseases.filter((d) => !removed.has(d));
   const log = [...removed].map((d) => guerison(c, d, cat, source));
@@ -289,6 +290,21 @@ function rendreLesBlessures(c: Combatant, roll: { sl: number; success: boolean }
   if (montant > 0) applyHealWounds(c, montant, a, { wake: jour.blessuresARecuperer !== undefined }, cat);
 }
 
+/** Les pions Exténué dont une nuit délasserait `c`. LDB 18 l.338 ; LDB 20 l.145, l.188 */
+const fatigueADelasser = (c: Combatant, cat: Catalogue): number => (isDeprived(c) ? 0 : Math.max(0, stacks(c, 'extenue', cat) - derivedStacks(c, 'extenue', cat)));
+
+/** Le repos ôte sa fatigue à `c` (`fatigueADelasser`), le Test d'un État tenace réussi sous `parLeReposEprouve`. LDB 16 l.95 ; MDG 11 l.205 */
+export function seDelasser(c: Combatant, cat: Catalogue, portee: 'parLeRepos' | 'parLeReposEprouve'): Applique {
+  const pions = fatigueADelasser(c, cat);
+  return pions > 0 ? retirerLEtat(c, 'extenue', pions, cat, undefined, portee) : [];
+}
+
+/** Le Test par lequel `c` rend l'État `etat` au repos (`etatTenace.test`) : aucun si un autre passif le tient sans Test. MDG 11 l.205 */
+function testDeLEtatTenace(c: Combatant, etat: string): NonNullable<Extract<GameOp, { op: 'etatTenace' }>['test']> | undefined {
+  const tenaces = passifsPosesSur(c).flatMap((op) => (op.op === 'etatTenace' && op.etat.id === etat ? [op] : []));
+  return tenaces.every((op) => op.test && !op.verrou) ? tenaces[0]?.test : undefined;
+}
+
 /**
  * En 5e, un `jour` à `blessuresARecuperer` applique les PB à la validation du Test de fin de journée (CRB 038 l.13). Sans
  * elles, seule la nuit fait son œuvre (CRB 042 l.93-95, l.135). En 4e, le sommeil comprend le Test de récupération — ou
@@ -303,13 +319,8 @@ export function applyRecoveryDay(
   const be = bonus(effectiveChar(c, 'endurance', cat));
   // CRB 038 l.13. La clôture ne joue aucun des effets du sommeil (CRB 042 l.93-95).
   if (jour.blessuresARecuperer !== undefined) return rendreLesBlessures(c, recoveryRoll, be, a, cat, jour);
-  // LDB 18 l.338
-  const starving = isDeprived(c);
-  // LDB 20 l.145, l.188
-  const derives = derivedStacks(c, 'extenue', cat);
-  const fat = stacks(c, 'extenue', cat);
-  const removable = starving ? 0 : Math.max(0, fat - derives);
-  if (removable > 0) a.push(...retirerLEtat(c, 'extenue', removable, cat, undefined, 'parLeRepos'));
+  a.push(...regagnerLesCaracteristiques(c, (regain) => (regain.parJourDeRepos ?? 0) * jour.journeesDeRepos));
+  a.push(...seDelasser(c, cat, 'parLeRepos'));
   // LDB 18 l.296 ; LDB 62 l.250 ; LDB 20 l.145 ; LDB 18 l.28 ; CRB 042 l.135
   if (momentDeLaRecuperation(cat) === 'finDuJour') reprendreConnaissance(c, a, undefined, cat);
   else {
@@ -340,6 +351,8 @@ export function nuitDuDormeur(c: Combatant, jet: UpkeepDeferTest, journee: Journ
     applyRecoveryDay(c, null, lignes, cat, { journeesDeRepos: journeesDeRepos(c, journee, cat) });
     if (sans) lignes.push(sans);
   }
+  const eprouve = !c.outOfRencontre && fatigueADelasser(c, cat) > 0 ? testDeLEtatTenace(c, 'extenue') : undefined;
+  if (eprouve) jet({ kind: 'extenue-tenace', label: t('step.extenueTenace'), test: { ...(eprouve.skill ? { skill: eprouve.skill } : { characteristic: garanti(eprouve.characteristic, 'extenue-tenace', 'sujet du Test') }), contexte: 'etat' }, difficulty: eprouve.difficulty });
   if (c.nightmares) jet({ kind: 'cauchemar', label: t('step.cauchemars'), test: { ...TEST_DES_CAUCHEMARS, contexte: 'etat' }, difficulty: 'facile' });
   return lignes;
 }

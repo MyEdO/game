@@ -1,0 +1,13 @@
+{
+  "model": "decor--bureau-a-caissons.glb",
+  "model_sha256": "b78037f5b33c28e28d75b9b49bba2fbeefbf51880b970acdd73b4ebaf1bfbe50",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -299,8 +299,8 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
   it('isRation : capacité intrinsèque par-OBJET `isRations`, indépendante du libellé', () => {
     expect(isRation(ration('r'))).toBe(true);
     // Objet non-ration (autre trapping) et objet custom (sans trappingId) → false.
-    expect(isRation({ ...itemFromTrappingById('grimoire', idsDeTest, undefined, undefined, catalogue)!, uid: 'g', enc: 1 })).toBe(false);
-    expect(isRation({ uid: 'x', label: 'Caillou', kind: 'misc', qualities: [], enc: 0, equipped: false })).toBe(false);
+    expect(isRation(itemFromTrappingById('grimoire', idsDeTest, undefined, undefined, catalogue)!)).toBe(false);
+    expect(isRation({})).toBe(false);
   });
 
   it('deferTest (cascade de nuit) : un Test de Faim DÛ est DIFFÉRÉ, pas roulé ici', () => {

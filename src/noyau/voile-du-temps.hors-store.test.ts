@@ -58,9 +58,10 @@ beforeEach(() => {
 /** Un tireur du camp `camp` en (0, 0), l'arme `arme` chargée en main, sous le temps `temps` à l'heure `heure`, à deux
  *  mètres par case ; `pres` à six mètres, `loin` à dix, `geant` à six de son empreinte (quatre cases), et le combat ouvert
  *  sous ce temps, que porte la scène ou, `enVoyage`, le jour de voyage. */
-function combatSous(temps: string, { heure = 6, arme = CORDE, camp = 'heros', geant = false, enVoyage = false }: { heure?: number; arme?: string; camp?: 'heros' | 'ennemi'; geant?: boolean; enVoyage?: boolean } = {}) {
+function combatSous(temps: string, { heure = 6, arme = CORDE, camp = 'heros', geant = false, enVoyage = false, etat }: { etat?: string; heure?: number; arme?: string; camp?: 'heros' | 'ennemi'; geant?: boolean; enVoyage?: boolean } = {}) {
   const adverse = camp === 'heros' ? 'ennemi' : 'heros';
   const [main, munition] = [arme, CHARGE].map((id) => itemFromTrappingById(id, idsDeTest)!);
+  if (etat) main.etat = { id: etat };
   const tireur = combattantDeTest({
     id: 'tireur', kind: camp, pos: { x: 0, y: 0 }, items: [main, munition], loadouts: [{ id: 'tir', main: main.uid }], activeLoadoutId: 'tir', ...(camp === 'ennemi' ? { porteurDeFiche: FICHE_DE_TEST } : {}),
   });
@@ -145,6 +146,13 @@ describe('un temps qui réduit la visibilité borne la vue du combat', () => {
   });
 });
 
+describe('un objet préservé échappe au temps qu’il fait (ISS 14 l.19)', () => {
+  it('la pluie diluvienne ne mouille pas sa poudre, ni à l’ouverture ni au tir ; le blizzard l’empêche toujours de tirer', () => {
+    const sous = (temps: string, etat?: string) => { const s = combatSous(temps, { arme: POUDRE, etat }); return [s.chargee(), previewAttack(s.banc.getState, s.c('tireur'), s.c('pres')).blocked === 'temps']; };
+    expect([sous('pluie-diluvienne'), sous('pluie-diluvienne', 'conserve'), sous('blizzard', 'conserve')]).toEqual([[false, true], [true, false], [true, true]]);
+  });
+});
+
 describe('la bordée subit le temps du lieu', () => {
   /** Deux coques à `cases` cases de dix mètres, une pièce de poudre à tribord de `tireuse`, du camp `camp`, au cap
    *  `cap`, `baliste` à bâbord, `fumee` entre elles, le chef de pièce au bord de la cible en `vigie`,
@@ -168,7 +176,8 @@ describe('la bordée subit le temps du lieu', () => {
   function bordeeSous(...args: Parameters<typeof coquesSous>) {
     const { banc, c } = coquesSous(...args);
     const [a, b] = [c('tireuse'), c('cible')];
-    return { bloc: batteryBlock(banc.getState, a, b)?.reason ?? null, tire: tirerLaBordeeDeLIA(banc.getState, banc.setState, a, a, b.id) };
+    const feu = batteryBlock(banc.getState, a, b);
+    return { bloc: 'reason' in feu ? feu.reason : null, tire: tirerLaBordeeDeLIA(banc.getState, banc.setState, a, a, b.id) };
   }
   it('au-delà de la portée de la vue, ou la poudre mouillée, aucune pièce ne tire', () => {
     expect(bordeeSous('neige', 5)).toEqual({ bloc: null, tire: true });

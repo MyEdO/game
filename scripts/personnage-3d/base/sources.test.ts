@@ -74,7 +74,7 @@ describe('tirerSources', { timeout: 120_000 }, () => {
     expect(tirages.filter((t) => t.code !== 0).map((t) => t.stderr)).toEqual([])
     const chemins = await tirerSources({ archives, cache, provenance, telecharger: telechargement(octets).telecharger, journal: silence })
     expect(readFileSync(join(chemins.mpfb.source, 'cibles', '9999.target'), 'utf8')).toBe('cible 9999')
-  })
+  }, 120_000)
 
   it('ROUGE : une archive dont la somme diffère est refusée', async () => {
     const { racine, octets, archives, provenance } = fabriquer()

@@ -8,12 +8,11 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { afterEach, beforeEach, describe, it, expect } from 'vitest';
 import { chooseEnemyAction, type EnemyTurnInput, type CastableSpell } from './ai';
 import { oppositionDiscount, spellActionValue } from './aiSpellValue';
-import { sortDansSaZone, spellIsOffensive } from '../../engine/polariteDesOps';
-import { spellAffinity } from '../targetingModes';
+import { sortDansSaZone, spellAffinity, spellIsOffensive } from '../../engine/polariteDesOps';
 import { emptyScene } from './scene';
 import { doctrines } from '../../data';
 import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, MAINS_NUES_DE_TEST } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
 import { brancherLeCatalogue, catalogueBranche } from '../../engine/policy';
 import { LIVRE_DE_LA_PSYCHOLOGIE } from '../../engine/psychologieDeTest.testkit';
@@ -26,6 +25,7 @@ type SpellData = EntreeDuDataset<'spells'>;
 const CAT = catalogueDeTest({
   ...LIVRE_D_AMBIANCE,
   'doctrines.json': doctrines,
+  'trappings.json': [...LIVRE_D_AMBIANCE['trappings.json'], MAINS_NUES_DE_TEST],
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT, {
     id: 'priere-repetee-peche', type: 'reglesOptionnelles', label: 'Prière répétée du test',
@@ -33,7 +33,8 @@ const CAT = catalogueDeTest({
   }],
   'etats.json': [...ETATS_DU_COMBAT, ...LIVRE_DE_LA_PSYCHOLOGIE['etats.json']],
   'traits.json': LIVRE_DE_LA_PSYCHOLOGIE['traits.json'],
-  'psychology.json': LIVRE_DE_LA_PSYCHOLOGIE['psychology.json'],
+  'psychology.json': LIVRE_DE_LA_PSYCHOLOGIE['psychology.json'].map((p) => (p.id === 'frenesie' ? { ...p, passive: [{ op: 'grantFreeAttack', weapon: 'held', when: 'available' }] }
+    : p.id === 'peur' ? { ...p, attackDR: { amount: -1, vs: 'source' } } : p)),
 });
 let avant: Catalogue | null = null;
 beforeEach(() => { avant = catalogueBranche(); brancherLeCatalogue(() => CAT); });
@@ -178,9 +179,9 @@ describe('IA : une op hostile sur son propre camp n’est jamais un gain', () =>
     expect(chooseEnemyAction(tour(e, [h], { spells: [surSoi(MALUS_SUR_SOI)] }))).not.toMatchObject({ kind: 'incantation' });
   });
 
-  it('sort sur soi dont la cible perd son tour (forme Danse du désespoir) : valeur 0 sur le lanceur', () => {
+  it('sort sur soi dont la cible perd son tour (forme Danse du désespoir) : un coût pour le lanceur', () => {
     const tourPerdu = sort('tour-perdu-sur-soi', { effects: surLaCible([{ op: 'loseTurn', what: 'action' }]) });
-    expect(spellActionValue(lanceur(), tourPerdu, { kind: 'self' }, { landProb: 1, refEnemy: herosLointain(), horizon: 1, catalogue: CAT })).toBe(0);
+    expect(spellActionValue(lanceur(), tourPerdu, { kind: 'self' }, { landProb: 1, refEnemy: herosLointain(), horizon: 1, catalogue: CAT })).toBeLessThan(0);
   });
 
   it('manœuvre sur soi qui ne fait que coûter l’Action (forme Reprendre forme humaine), héros au loin : jamais choisie', () => {

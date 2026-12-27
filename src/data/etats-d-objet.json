@@ -1,0 +1,137 @@
+[
+  {
+    "id": "gate",
+    "type": "etats-d-objet",
+    "label": "Gâté",
+    "repas": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 10
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "exposeDisease",
+                    "disease": {
+                      "id": "courante-galopante"
+                    }
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 10,
+                "ops": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "maison": "Le livre ne dit pas ce que fait un vivre gâté : il expose comme un mauvais repas d’auberge (TAV 17 l.7-11). Valeur maison révisable (#6255).",
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 123,
+      "note": "RM 48 l.179"
+    }
+  },
+  {
+    "id": "sain",
+    "type": "etats-d-objet",
+    "label": "Sain",
+    "sansMaladie": true,
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 121,
+      "note": "RM 48 l.119"
+    },
+    "alsoIn": [
+      {
+        "book": "archives-de-l-empire-3",
+        "page": 74,
+        "note": "ADE3 64 l.11"
+      }
+    ]
+  },
+  {
+    "id": "conserve",
+    "type": "etats-d-objet",
+    "label": "Préservé",
+    "passager": true,
+    "aLAbri": true,
+    "empeche": [
+      "gate"
+    ],
+    "source": {
+      "book": "livre-de-base",
+      "page": 240,
+      "note": "LDB 47 l.97"
+    },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 11,
+        "note": "ISS 14 l.19",
+        "quote": "le protégez contre le pourrissement"
+      }
+    ]
+  },
+  {
+    "id": "epice",
+    "type": "etats-d-objet",
+    "label": "Épicé",
+    "repas": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "facile"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "extenue"
+              },
+              "durationHours": 24
+            }
+          ]
+        }
+      }
+    },
+    "maison": "La digestion difficile vaut 1 État Exténué pour un jour, que le livre ne chiffre pas (VDM 10 l.467). Valeur maison révisable (#6255).",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 136,
+      "note": "VDM 10 l.465"
+    }
+  },
+  {
+    "id": "degrade",
+    "type": "etats-d-objet",
+    "label": "Dégradé",
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 7,
+      "note": "ISS 10 l.35"
+    }
+  }
+]

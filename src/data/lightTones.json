@@ -15,6 +15,21 @@
     }
   },
   {
+    "id": "flamme-argentee",
+    "type": "lightTones",
+    "label": "Flamme argentée",
+    "color": "#c4e3ff",
+    "intensity": 1,
+    "flicker": {
+      "amplitude": 0.35,
+      "hz": 2.4
+    },
+    "visuel": "feu",
+    "son": {
+      "id": "crepitement"
+    }
+  },
+  {
     "id": "lanterne",
     "type": "lightTones",
     "label": "Lanterne",

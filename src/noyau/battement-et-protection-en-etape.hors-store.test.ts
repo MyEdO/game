@@ -146,7 +146,9 @@ describe('Battement, étape de la cascade (LDB 10 l.103)', () => {
 
   it('Auto-combat : le héros conduit par l’IA bat le fer sans fenêtre, par la même étape', () => {
     banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'auto' });
-    bataille(heros(), ennemi('e', 3));
+    const coriace = ennemi('e', 3);
+    coriace.characteristics = { ...coriace.characteristics, force: 80 };
+    bataille(heros(), coriace);
     deDeCombat(20);
     runEnemyAI(banc.getState, banc.setState, 'h');
     banc.jusquA((st) => elanDe(st.battle!.combatants.find((c) => c.id === 'e')!) < 3 || st.battle!.turn !== 0);
@@ -157,6 +159,7 @@ describe('Battement, étape de la cascade (LDB 10 l.103)', () => {
   it('l’IA bat le fer par le verbe du joueur : l’Avantage du héros armé chute (LDB 10 l.103)', () => {
     const E = combattant({ id: 'e', kind: 'ennemi', pos: { x: 2, y: 2 }, talents: [{ talentId: TALENT, times: 1 }] as Combatant['talents'] });
     const H = combattant({ id: 'h', pos: { x: 3, y: 2 }, advantage: elanFixe(3) });
+    H.characteristics = { ...H.characteristics, force: 80 };
     bataille(E, H);
     engage(E, H);
     deDeCombat(20);

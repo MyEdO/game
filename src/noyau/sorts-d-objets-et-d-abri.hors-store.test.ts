@@ -10,8 +10,13 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { isWeatherWarded } from '../engine/exposure';
 import { damageArmour, endommagerLArmeTenue, itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { auCombat, CAT, jeter, prendre, repondre, valider } from './optionsDeSurincantation.testkit';
+import { auCombat, CAT, incanter, jeter, poserUnDecor, prendre, repondre, valider } from './optionsDeSurincantation.testkit';
+import { plusGrandeDimensionM } from './monde/decorVise';
+import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import type { Banc } from './banc.testkit';
+import { findTrappingById } from '../data';
+import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
+import { optionsDeTroc, sellRefusal } from './merchantFlow';
 
 const objet = (id: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...plus });
 const porteur = (...items: ItemInstance[]): Partial<Combatant> => ({ items });
@@ -101,6 +106,25 @@ describe('Reproduction de Levorg (VDM 05 l.502-508)', () => {
     expect(banc.getState().party[0].items?.filter((i) => i.trappingId === 'epee')).toEqual([]);
   });
 
+  it('le marchand dont c’est la marchandise reconnaît la réplique, à la vente comme au Troc ; un autre la prend, et le premier prend l’original', () => {
+    const { banc, qui } = lance(0);
+    repondre(banc, 'objet/epee');
+    const l: Combatant = { ...qui('l'), loadouts: [], weapons: [], items: qui('l').items!.map((i) => ({ ...i, equipped: false })) };
+    const chez = (archetype: string) => {
+      banc.setState({ battle: null, mode: 'exploration', party: [l], merchant: { entityId: 'p', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype, settlement: 'ville', resaleRate: 0.5, stock: [], cart: [], bargainLocked: false } });
+      const s = banc.getState();
+      return [
+        sellRefusal(s.party[0].items![0], findTrappingById, { s, m: s.merchant! }, s.catalogue)?.motif,
+        optionsDeTroc(s, s.merchant!, findTrappingById, s.catalogue).map((o) => o.refus?.motif),
+        gainDuPanier(banc),
+      ];
+    };
+    const gainDuPanier = (b: Banc) => { b.getState().fenetreChoisir('marchand', 'ajouterALaVente', b.getState().party[0].items![0].uid); return b.getState().merchant!.sellCart?.length ?? 0; };
+    expect([chez('armurier'), chez('taverniere')]).toEqual([['repliqueReconnue', ['repliqueReconnue'], 0], [undefined, [undefined], 1]]);
+    delete l.items![0].replique;
+    expect(chez('armurier')).toEqual([undefined, [undefined], 1]);
+  });
+
   it('1d10 Couronnes, 1d10 de plus tous les 2 DR, versées à la bourse du lanceur et reprises au terme', () => {
     const { banc, qui } = lance(6);
     repondre(banc, 'couronnes');
@@ -114,16 +138,39 @@ describe('Reproduction de Levorg (VDM 05 l.502-508)', () => {
 });
 
 describe('Croissance vitale (VDM 06 l.347)', () => {
+  const pousser = (fiche: string, ...prises: string[]) => {
+    const { banc, qui } = auCombat({ id: 'c', x: 9 });
+    poserUnDecor(banc, 'plante', fiche);
+    jeter({ banc, qui }, 'croissance-vitale', 'plante');
+    prendre(banc, 'croissance-vitale', ...prises);
+    valider(banc);
+    return { banc, qui };
+  };
+  const plante = (banc: Banc) => banc.getState().scene!.entities.find((e) => e.id === 'plante')!;
+
   it('doubler, tripler, quadrupler prennent l’Action de 1, 2, 3 Rounds de plus', () => {
-    const rounds = (...prises: string[]) => {
-      const { banc, qui } = auCombat({ id: 'c', x: 3 });
-      jeter({ banc, qui }, 'croissance-vitale', 'c');
-      prendre(banc, 'croissance-vitale', ...prises);
-      valider(banc);
-      return (qui('l').activeEffects ?? []).filter((e) => e.opsPerRound).map((e) => [e.duration, e.opsPerRound]);
-    };
+    const rounds = (...prises: string[]) => (pousser('buisson', ...prises).qui('l').activeEffects ?? []).filter((e) => e.opsPerRound).map((e) => [e.duration, e.opsPerRound]);
     const perdue = [{ op: 'loseTurn', what: 'action', cause: 'prise' }];
     expect([rounds(), rounds('doubler'), rounds('quadrupler')]).toEqual([[], [[{ scale: 'rounds', left: 1 }, perdue]], [[{ scale: 'rounds', left: 3 }, perdue]]]);
+  });
+
+  it('la plante visée garde sa taille accrue, rendue à cette échelle, après la sauvegarde', () => {
+    const { banc } = pousser('buisson', 'tripler');
+    expect(plante(banc).echelle).toBe(3);
+    const taille = () => plusGrandeDimensionM(banc.getState().scene!, 'plante', CAT);
+    const accrue = taille();
+    banc.setState((s) => ({ scene: { ...s.scene!, entities: s.scene!.entities.map((e) => ({ ...e, echelle: undefined })) } }));
+    expect(accrue).toBeCloseTo(3 * taille());
+    const relue = lireSave(exporterLaSauvegarde(snapshotSave({ ...pousser('buisson', 'tripler').banc.getState(), battle: null, mode: 'exploration' }, '2026-12-26T00:00:00Z')), null, CAT);
+    if (typeof relue === 'string') throw new Error(relue);
+    expect(chargerLaSave(relue, CAT).etat.scene!.entities.find((e) => e.id === 'plante')?.echelle).toBe(3);
+  });
+
+  it('ne fait pousser qu’une plante', () => {
+    const { banc, qui } = auCombat({ id: 'c', x: 9 });
+    poserUnDecor(banc, 'plante', 'tonneau');
+    expect(incanter({ banc, qui }, 'croissance-vitale', 'plante')).toBe(0);
+    expect(banc.getState().pendingCast).toBeNull();
   });
 });
 

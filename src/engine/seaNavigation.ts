@@ -218,10 +218,8 @@ export function pursuitLowMPenalty(m: number, cat: Catalogue = catalogueDuProces
   return penalites.find((r) => r.m === m)?.dr ?? (m >= 4 ? 0 : penalites[penalites.length - 1].dr);
 }
 
-/** Distance parcourue ce Round de Poursuite (tableau MDG 13 l.378-397) : mètres normaux du résultat du Test
- *  (Progression du navire × `metresParPoint` de sa voie, cf. VITESSES DE MOUVEMENT MDG 13 l.47-60) ÷ 10 arrondi à l'inférieur,
- *  min 1, puis +1 (DR ≥ 4) / −1 (DR −1 à −3) / −2 (DR ≤ −4). Peut être négatif après malus (le bateau
- *  perd du terrain). PUR. */
+/** Les mètres d'un Round de Poursuite : la Progression du navire × `metresParPoint` de sa voie, puis ce que le DR y change ;
+ *  négatif, il perd du terrain. PUR. MDG 13 l.47-60, l.378-397 */
 export function pursuitDistanceGain(baseM: number, dr: number, metresParPoint: number, cat: Catalogue = catalogueDuProcessus()): number {
   const seaNavigation = navigationMaritime(cat);
   const metres = progressionMovement(baseM, dr) * metresParPoint;

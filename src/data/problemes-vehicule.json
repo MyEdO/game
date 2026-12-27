@@ -31,7 +31,24 @@
         ]
       },
       "nonMaitrise": "accident",
-      "nonMaitriseAuPas": "endommage"
+      "nonMaitriseAuPas": "endommage",
+      "vehicleOps": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "vehicule-incontrolable"
+          },
+          "durationRounds": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          },
+          "unlessCondition": {
+            "id": "vehicule-incontrolable"
+          }
+        }
+      ]
     },
     {
       "min": 51,
@@ -101,13 +118,56 @@
           }
         }
       ],
-      "occupantOps": [
+      "arrete": true,
+      "victimes": [
         {
-          "op": "wounds",
-          "amount": 1,
-          "ignoreTB": true,
-          "ignoreAP": true,
-          "degats": true
+          "crewTarget": {
+            "stations": [
+              "conduite"
+            ]
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "fall",
+                    "hauteur": {
+                      "metres": 2
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "crewTarget": {
+            "occupants": "tous"
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": 1,
+              "ignoreTB": true,
+              "ignoreAP": true,
+              "degats": true
+            }
+          ]
         }
       ]
     },
@@ -150,18 +210,247 @@
           }
         }
       ],
-      "occupantOps": [
+      "arrete": true,
+      "victimes": [
         {
-          "op": "wounds",
-          "amount": {
-            "dice": {
-              "n": 2,
-              "sides": 10
-            }
+          "crewTarget": {
+            "occupants": "tous"
           },
-          "ignoreTB": false,
-          "ignoreAP": false,
-          "min": 1
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "dice": {
+                  "n": 2,
+                  "sides": 10
+                }
+              },
+              "ignoreTB": false,
+              "ignoreAP": false,
+              "min": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "renverse",
+      "label": "Renversé",
+      "source": {
+        "book": "sea-wardens-of-cothique",
+        "page": 78,
+        "note": "SWC 05 l.95, l.174"
+      },
+      "descRef": {
+        "book": "sea-wardens-of-cothique",
+        "ch": "05",
+        "parts": [
+          {
+            "kind": "cellule",
+            "sec": "manoeuvre-test-results",
+            "secOcc": 1,
+            "row": "–6 SL or less",
+            "col": "Result",
+            "sum": "df4db470eb0f33c3"
+          }
+        ]
+      },
+      "vehicleOps": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "vehicule-hors-d-usage"
+          }
+        },
+        {
+          "op": "condition",
+          "id": {
+            "id": "vehicule-renverse"
+          }
+        }
+      ],
+      "arrete": true,
+      "victimes": [
+        {
+          "crewTarget": {
+            "occupants": "attelageCompris"
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "dice": {
+                  "n": 2,
+                  "sides": 10
+                }
+              },
+              "ignoreTB": false,
+              "ignoreAP": false,
+              "min": 1,
+              "localisationAuHasard": true
+            }
+          ],
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "tresDifficile"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "a-terre"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "arret-en-cahots",
+      "label": "Arrêt en cahots",
+      "source": {
+        "book": "sea-wardens-of-cothique",
+        "page": 80,
+        "note": "SWC 05 l.173"
+      },
+      "descRef": {
+        "book": "sea-wardens-of-cothique",
+        "ch": "05",
+        "parts": [
+          {
+            "kind": "cellule",
+            "sec": "death-of-draft-animal-table",
+            "secOcc": 1,
+            "row": "–0 to –2 SL",
+            "col": "Result",
+            "sum": "ffc2e09ca7eadf29"
+          }
+        ]
+      },
+      "arrete": true,
+      "victimes": [
+        {
+          "crewTarget": {
+            "occupants": "attelageCompris"
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              },
+              "ignoreTB": false,
+              "ignoreAP": false,
+              "min": 1,
+              "localisationAuHasard": true
+            }
+          ],
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "complexe"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "a-terre"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "arret-brusque",
+      "label": "Arrêt brusque",
+      "source": {
+        "book": "sea-wardens-of-cothique",
+        "page": 80,
+        "note": "SWC 05 l.172"
+      },
+      "descRef": {
+        "book": "sea-wardens-of-cothique",
+        "ch": "05",
+        "parts": [
+          {
+            "kind": "cellule",
+            "sec": "death-of-draft-animal-table",
+            "secOcc": 1,
+            "row": "+0 to +2 SL",
+            "col": "Result",
+            "sum": "7a3baef45f75ac0b"
+          }
+        ]
+      },
+      "arrete": true,
+      "victimes": [
+        {
+          "crewTarget": {
+            "occupants": "attelageCompris"
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "a-terre"
+                    }
+                  }
+                ]
+              }
+            }
+          }
         }
       ]
     }

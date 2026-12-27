@@ -210,7 +210,7 @@ const navire = (nom: string, mesures: Element[]): Entite => avecIcone(entite('na
 function chantier(etat: Partie, { nom, chantier: c }: Escale, { choisi, voie }: TenueAuCommerce): Pick<Entite, 'elements' | 'page'> {
   const cat = catalogueDu(etat);
   const pose = c.ameliorations.find((a) => `pose/${a.id}` === choisi) ?? c.ameliorations.find((a) => !a.refus) ?? c.ameliorations[0];
-  const poser = pose ? { id: 'poser', nom: t('ecran.commerce.poser', { nom: pose.nom }), dessin: 'interface/ajouter', exige: pose.enc ? t('ecran.commerce.amelioration', { enc: enc(pose.enc) }) : t('ecran.commerce.ameliorationSansEnc'), detail: t('ecran.commerce.aidePoser'), prix: pose.prix, verbe: NOM_DE_VERBE.installerLAmelioration, args: [pose.id, 1], refus: pose.refus } : null;
+  const poser = pose ? { id: 'poser', nom: t('ecran.commerce.poser', { nom: pose.nom }), dessin: 'interface/ajouter', exige: pose.enc ? t('ecran.commerce.amelioration', { enc: enc(pose.enc) }) : t('ecran.commerce.ameliorationSansEnc'), detail: t('ecran.commerce.aidePoser'), prix: pose.prix, verbe: NOM_DE_VERBE.installerLAmelioration, args: [...pose.args], refus: pose.refus } : null;
   const travaux = [
     { id: 'reparer', nom: t('ecran.commerce.reparer'), dessin: 'objet/marteau', exige: t('ecran.commerce.blessures', { n: c.max - c.coque }), detail: t('ecran.commerce.aideReparer'), prix: c.reparation.prix, verbe: NOM_DE_VERBE.reparerLeNavire, args: [], refus: c.reparation.refus },
     { id: 'groupe', nom: t('port.reparationAutonome'), dessin: 'voyage/reparer', exige: t('ecran.commerce.sansOuvrier'), detail: null, prix: null, verbe: NOM_DE_VERBE.reparerParLeGroupe, args: [], refus: c.groupe },
@@ -222,7 +222,7 @@ function chantier(etat: Partie, { nom, chantier: c }: Escale, { choisi, voie }: 
     elements: [
       avecIcone(entite('constructeur', t('ecran.commerce.constructeur'), [ligne('sous', t('ecran.commerce.ameliorations')), ...c.ameliorations.map((a) => entite(`pose/${a.id}`, a.nom, [
         ...(a.enc ? [puce('enc', t('ecran.escale.enc'), enc(a.enc))] : []), ...(a.prix ? [puce('prix', t('ecran.escale.cout'), formatMoney(a.prix))] : []),
-        bouton('poser', a.nom, { type: NOM_DE_VERBE.installerLAmelioration, args: [a.id, 1] }, false, humanizeRefus(a.refus, cat)),
+        bouton('poser', a.nom, { type: NOM_DE_VERBE.installerLAmelioration, args: [...a.args] }, false, humanizeRefus(a.refus, cat)),
       ]))]), 'objet/marteau'),
       navire(nom, [jauge('coque', t('ecran.escale.coque'), [c.coque, c.max]), puce('salissures', t('ecran.escale.salissures'), t('ecran.commerce.niveau', { niveau: c.salissures }))]),
     ],

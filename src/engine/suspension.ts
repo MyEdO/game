@@ -15,7 +15,7 @@
  * LIMITE MESURÉE : seules les sources qui s'ANNONCENT (`PassiveMod.src`) sont suspendables. Les
  * séquelles émettent SANS `src` (`engine/trauma.ts`) — rien ne les suspend par ce canal.
  */
-import { effectRef, type Combatant, type ActiveEffect, type ConditionInstance } from './types';
+import { effectRef, type Combatant, type ActiveEffect, type CharKey, type ConditionInstance } from './types';
 import type { Duration } from './duration';
 import type { GameOp } from './ops';
 import type { CodexTarget } from './ruleRefs';
@@ -65,6 +65,15 @@ export type EffetSuspendable = Partial<Pick<ActiveEffect, 'suppressedSource' | '
 /** L'effet `e` agit-il où se tient `c` : partout, ou sur la seule case où il fut posé (`surPlace`). DPG 26 l.31 */
 export const effetEnPlace = (c: { readonly pos?: ActiveEffect['surPlace'] }, e: Pick<ActiveEffect, 'surPlace'>): boolean =>
   !e.surPlace || (!!c.pos && c.pos.x === e.surPlace.x && c.pos.y === e.surPlace.y && (c.pos.z ?? 0) === (e.surPlace.z ?? 0));
+
+/** Les Caractéristiques des pensées. LDB 48 l.329 (maison) */
+const DES_PENSEES: readonly CharKey[] = ['intelligence', 'force-mentale', 'sociabilite'];
+
+/** Un effet de `c` tait-il le modificateur `valeur` au Test de la Caractéristique `key` : un malus, sur ses pensées (op
+ *  `ignoreStatePenalties.pensees`) ? LDB 48 l.329 */
+export const malusTu = (c: Pick<Combatant, 'activeEffects' | 'pos'>, key: CharKey | undefined, valeur: number): boolean =>
+  valeur < 0 && key !== undefined && DES_PENSEES.includes(key)
+  && effetsAgissants(c).some((e) => e.passive?.some((o) => o.op === 'ignoreStatePenalties' && o.pensees));
 
 /** Les effets actifs de `c` qui agissent : tous, hors ceux qui ne sont plus en place (`effetEnPlace`) et ceux dont la
  *  source est suspendue (`sourceSuspended`) ; l'effet qui porte la suspension agit. Porte UNIQUE de ce qu'un effet donne au porteur, chiffre, État ou capacité ; seuls les lecteurs de
@@ -141,7 +150,20 @@ export function leverLaSuspension(c: Combatant, effectId: string): void {
   c.activeEffects = c.activeEffects?.filter((e) => e.effectId !== effectId);
 }
 
+type PorteurDePassifsPoses = { readonly [K in 'activeEffects' | 'passifsProjetes']?: Readonly<Combatant[K]> };
+
 /** Les ops passives que posent sur `c` les effets qu'il porte (`ActiveEffect.passive`) et d'autres porteurs
  *  (`passifsProjetes`). Salzenmund 65 l.90 ; ADE3 17 l.19 */
-export const passifsPosesSur = (c: Pick<Combatant, 'activeEffects' | 'passifsProjetes'>): GameOp[] =>
+export const passifsPosesSur = (c: PorteurDePassifsPoses): GameOp[] =>
   [...effetsAgissants(c).flatMap((e) => e.passive ?? []), ...passifsRecus(c).map((m) => m.op)];
+
+const suspendLesObjets = (o: GameOp, quoi: 'magiques' | 'armure'): boolean => o.op === 'suspendreLObjet' && !!o[quoi] && !o.qualites;
+
+/** `c` a-t-il ôté l'armure qu'il porte (op `suspendreLObjet`, `armure`) ? VDM 10 l.453 */
+export const armureOtee = (c: PorteurDePassifsPoses): boolean =>
+  passifsPosesSur(c).some((o) => suspendLesObjets(o, 'armure'));
+
+/** Ce qui endort la magie de tous les objets de `c` (op `suspendreLObjet`, `magiques`), porté par lui ou reçu d'une zone. ADE3 47 l.67 */
+export const sommeilDesObjetsMagiques = (c: Pick<Combatant, 'activeEffects' | 'passifsProjetes'>): CodexTarget | undefined =>
+  effetsAgissants(c).filter((e) => e.passive?.some((o) => suspendLesObjets(o, 'magiques'))).map(effectRef)
+    .concat(passifsRecus(c).filter(({ op }) => suspendLesObjets(op, 'magiques')).map((m) => m.src)).find((src) => src !== undefined);

@@ -309,8 +309,8 @@ function entreesOffertes(s: SessionDuCompendium, c: CodexCategory): CodexItem[] 
   return offertes;
 }
 
-/** La catégorie `c` est-elle montrée sous l'édition de `s` : vide, ou l'une de ses entrées offerte. */
-const categorieMontree = (s: SessionDuCompendium, c: CodexCategory): boolean => !c.items.length || entreesOffertes(s, c).length > 0;
+/** La catégorie `c` est-elle montrée sous l'édition de `s` : l'une de ses entrées offerte, ou vide et éditable. */
+const categorieMontree = (s: SessionDuCompendium, c: CodexCategory): boolean => (c.items.length ? entreesOffertes(s, c).length > 0 : isEditableCategory(c.key));
 
 /** Une catégorie montrée de `s` (`categorieMontree`), et ses entrées offertes. */
 export interface CategorieOfferte { categorie: CodexCategory; entrees: CodexItem[] }

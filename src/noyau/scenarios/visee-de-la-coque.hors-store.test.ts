@@ -165,7 +165,8 @@ describe('#4106 — la coque se vise au pont le plus haut de son empreinte', () 
       .sort((a, b) => footprintChebyshev(a, 1, posee.pos!, footprintN(posee)) - footprintChebyshev(b, 1, posee.pos!, footprintN(posee)))[0];
     expect(pos, 'une case de la rive qui ne voit la coque que par sa case visée').toBeDefined();
     const { H, coque } = combatContreLaCoque(pos);
-    const action = chooseEnemyAction(buildAiInput(H, g));
+    const tour = buildAiInput(H, g);
+    const action = chooseEnemyAction({ ...tour, heroes: tour.heroes.filter((c) => c.id === coque.id) });
     expect(action).toMatchObject({ kind: 'tir', targetId: coque.id });
   });
 

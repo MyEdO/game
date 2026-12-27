@@ -1,0 +1,13 @@
+{
+  "model": "decor--fresque-au-destrier.glb",
+  "model_sha256": "fb1a3df810ce2882db1718b083524268282793af42a3af40a2725be756af9c80",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

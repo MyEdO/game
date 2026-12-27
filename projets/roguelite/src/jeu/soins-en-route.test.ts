@@ -68,6 +68,8 @@ describe('la Guérison entre deux salles', () => {
       expect(avancer(e)).toBeNull();
       recit(agirDansLaSalle(e, 'passer'));
       expect(refusDuPatient(soigneur(), soldat(), e)).toBe(DEJA_SOIGNE);
+      // Indemne, il ne reçoit aucun soin au combat suivant.
+      soldat().c.wounds.current = soldat().c.wounds.max;
 
       expect(recit(avancerEnAuto(e)!).combat?.issue, `graine ${graine}`).toBe('victoire');
       soldat().c.wounds.current = 2;

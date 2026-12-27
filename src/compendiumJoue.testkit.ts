@@ -438,13 +438,15 @@ function ajoutDe(s: SessionDuCompendium, liste: readonly Segment[]): Jeu | undef
 }
 
 /** L'atelier neuf `s`, d'entrée de nœud `noeud`, où chaque collection vide d'une portée que l'entrée ouvre
- *  (`porteesOuvertes`) a reçu un élément nommé, comme l'auteur l'ajoute puis le nomme : ses références ont un choix. */
+ *  (`porteesOuvertes`) a reçu deux éléments nommés, comme l'auteur les ajoute puis les nomme : ses références ont un choix. */
 function nommerLesPortees(s: SessionDuCompendium, noeud: unknown): SessionDuCompendium {
   let x = s;
   for (const { collection } of ouverts([noeud]).flatMap((n) => porteesOuvertes(n))) {
     const liste = collection.split('.');
-    const jeu = ajoutDe(x, liste);
-    if (jeu) x = jouerLeJeu(jouerLeJeu(x, jeu), { type: 'identifier', args: [[...liste, 0], 'element-joue'] });
+    for (const [rang, id] of ['element-joue', 'autre-element-joue'].entries()) {
+      const jeu = ajoutDe(x, liste);
+      if (jeu) x = jouerLeJeu(jouerLeJeu(x, jeu), { type: 'identifier', args: [[...liste, rang], id] });
+    }
   }
   return x;
 }
@@ -651,9 +653,9 @@ function poserLesEntreesDuBanc(): void {
 /** Les catégories éditables du Compendium : ses datasets-listes, puis ses datasets-objets. */
 const CATEGORIES_EDITABLES: readonly string[] = [...Object.keys(CATEGORY_DATASET_DERIVE), ...Object.keys(OBJECT_CATEGORY_DERIVE)];
 
-/** Le délai de la mesure d'une catégorie (`mesurerLaCategorie`), le double de la plus lente mesurée en CI (`activities`,
- *  60,7 s, #2349) ; une catégorie qui le dépasse se nomme à son `it`. */
-const DELAI_D_UNE_CATEGORIE = 120_000;
+/** Le délai de la mesure d'une catégorie (`mesurerLaCategorie`), le double de la plus lente en CI (`activities`, qui
+ *  joue la première toutes les opérations, #6255) ; une catégorie qui le dépasse se nomme à son `it`. */
+const DELAI_D_UNE_CATEGORIE = 300_000;
 
 /** La garde #841 du porteur COMPENDIUM : chaque catégorie éditable mesurée (`mesurerLaCategorie`) n'a aucun orphelin
  *  (`orphelinsDe`), aucune panne ; le rapport (périmètre, crédités, orphelins) s'imprime en fin de fichier. */

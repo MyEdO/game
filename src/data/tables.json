@@ -18530,6 +18530,434 @@
     ]
   },
   {
+    "id": "manies-d-une-victime",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Les manies d’une victime",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 29,
+      "note": "DSLF 027 l.70-91"
+    },
+    "die": {
+      "n": 2,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "manie-deja-connu",
+        "min": 2,
+        "max": 2,
+        "label": "Une vieille connaissance",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "0e0f4084860d40ad"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-don-troublant",
+        "min": 3,
+        "max": 3,
+        "label": "Un don troublant",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Result",
+              "sum": "d14e8ac05c24d201"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-amis-peu-recommandables",
+        "min": 4,
+        "max": 4,
+        "label": "Des amis peu recommandables",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Result",
+              "sum": "da8a82cdfbae2efc"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-partie-amputee",
+        "min": 5,
+        "max": 5,
+        "label": "Une partie du corps perdue",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "c0bfa524c38b01c5"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-fausse-bourse",
+        "min": 6,
+        "max": 6,
+        "label": "Une fausse bourse",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "e6539e90bfb4b0c1"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-sans-mefiance",
+        "min": 7,
+        "max": 7,
+        "label": "Sans méfiance",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "394e9706e520d405"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-ivre",
+        "min": 8,
+        "max": 8,
+        "label": "Ivre",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Result",
+              "sum": "2b1b160e61936667"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-ancien-soldat",
+        "min": 9,
+        "max": 9,
+        "label": "Un ancien soldat",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Result",
+              "sum": "b8a36e7a6e27cb93"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-dur-a-cuire",
+        "min": 10,
+        "max": 10,
+        "label": "Un dur à cuire",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Result",
+              "sum": "3cfbcf4fdb805ea0"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-prudent",
+        "min": 11,
+        "max": 11,
+        "label": "Prudent",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "11",
+              "col": "Result",
+              "sum": "e2f8a7a7fa54b088"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-esprit-vif",
+        "min": 12,
+        "max": 12,
+        "label": "L’esprit vif",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "12",
+              "col": "Result",
+              "sum": "7e2bccab978663fa"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-fievreux",
+        "min": 13,
+        "max": 13,
+        "label": "Patraque",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "13",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "1204b674b59c9367"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-futur-mecene",
+        "min": 14,
+        "max": 14,
+        "label": "Un futur mécène",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "14",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "075bcf0e60d1d315"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-nerveux",
+        "min": 15,
+        "max": 15,
+        "label": "Sur le qui-vive",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "15",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "344986dc95e3e5bb"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-coupe-bourse",
+        "min": 16,
+        "max": 16,
+        "label": "Un coupe-bourse",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "16",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "936a4f89ec074f44"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-amis-haut-places",
+        "min": 17,
+        "max": 17,
+        "label": "Des amis haut placés",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "17",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "1490f710083df3b5"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-rancunier",
+        "min": 18,
+        "max": 18,
+        "label": "Rancunier",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "18",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "4d9405cd00fe8b5a"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-malade",
+        "min": 19,
+        "max": 19,
+        "label": "Malade",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "19",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "8c96efdd8bebb160"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-mutant",
+        "min": 20,
+        "max": 20,
+        "label": "Un mutant",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "20",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "4bc3fc53950ea0fe"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
     "id": "objet-compromettant",
     "type": "tables",
     "kind": "tiree",
@@ -48549,10 +48977,16 @@
             },
             "count": 1,
             "camp": "neutre",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48590,10 +49024,16 @@
             },
             "count": 1,
             "camp": "adverse",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48612,10 +49052,16 @@
             },
             "count": 1,
             "camp": "adverse",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48634,10 +49080,16 @@
             },
             "count": 1,
             "camp": "adverse",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48656,10 +49108,16 @@
             },
             "count": 1,
             "camp": "adverse",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48696,10 +49154,16 @@
             },
             "count": 1,
             "camp": "neutre",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48718,10 +49182,16 @@
             },
             "count": 1,
             "camp": "neutre",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48740,10 +49210,16 @@
             },
             "count": 1,
             "camp": "neutre",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48762,10 +49238,16 @@
             },
             "count": 1,
             "camp": "neutre",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48802,10 +49284,16 @@
             },
             "count": 1,
             "camp": "lanceur",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48824,10 +49312,16 @@
             },
             "count": 1,
             "camp": "lanceur",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48846,10 +49340,16 @@
             },
             "count": 1,
             "camp": "lanceur",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48868,10 +49368,16 @@
             },
             "count": 1,
             "camp": "lanceur",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }

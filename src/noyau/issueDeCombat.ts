@@ -90,8 +90,9 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
       // de Puissance ennemie (l.139 : ennemis neutralisés), puis on reprend la vue de bataille.
       const kills = (pv?.defeated ?? []).reduce((n, d) => n + d.count, 0);
       const inMassBattleCombat = !!get().massBattle?.combatScene;
+      const corps = get().battle?.combatants;
       set({ pendingVictory: null, battle: null, mode: 'exploration' });
-      livrerLeButin(get, set, gear, pv?.destinataires);
+      livrerLeButin(get, set, gear, pv?.destinataires, corps);
       // #9 : téléport/dialogue de onVictory APRÈS la sortie de la victoire. S'il ouvre un dé (#1508), le teardown de combat
       // (couture UNIVERSELLE, noyau/cascade.ts) est la CLÔTURE qui le suit.
       const issue = cont?.length ? applyEffects(get, set, cont) : undefined;
@@ -139,7 +140,7 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
       const pl = get().pendingLoot;
       const leftover = pl?.gear ?? [];
       set({ pendingLoot: null });
-      livrerLeButin(get, set, leftover, {}, pl?.title);
+      livrerLeButin(get, set, leftover, {}, [], pl?.title);
     },
   } satisfies Partial<SortiesDeFenetre>;
 }

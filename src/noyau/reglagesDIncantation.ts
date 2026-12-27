@@ -90,8 +90,9 @@ export function choixDeCiblesRetenu(options: ReturnType<typeof choixDeCiblesDuSo
   return options.find((option) => option.id === id) ?? options[0];
 }
 
-/** Le filtre de la Zone d'Effet et celui de l'option retenue. */
+/** Le filtre de la Zone d'Effet et celui de l'option retenue, ou celui des cibles désignées. */
 export function filtreDeCiblesDuSort(cible: SpellData['target'], choix?: string): Condition | undefined {
+  if (cible?.kind === 'count') return cible.affects;
   if (cible?.kind !== 'area') return undefined;
   const filtreDuChoix = choixDeCiblesRetenu(choixDeCiblesDuSort(cible), choix)?.affects;
   if (cible.affects && filtreDuChoix) return { kind: 'all', of: [cible.affects, filtreDuChoix] };
@@ -156,7 +157,7 @@ export function optionsDeSurincantationEnAttente(s: Jeu & Partial<CatalogueDeLaP
   const cat = catalogueDu(s);
   const sort = sortARegler(s.pendingCast, cat);
   const lanceur = s.pendingCast && actorIn(s, s.pendingCast.casterId);
-  return s.pendingCast && sort && sort.inscription === undefined && lanceur && !surincantationFermee(s.pendingCast, cat) ? optionsDuLancement(lanceur, sort, cat, s.pendingCast.formeChoisie) : [];
+  return s.pendingCast && sort && sort.inscription === undefined && lanceur && !surincantationFermee(s.pendingCast, cat) ? optionsDuLancement(lanceur, sort, cat, s.pendingCast.formeChoisie, actorIn(s, s.pendingCast.targetId)) : [];
 }
 
 /** Les formes que le sort en attente laisse au choix de son lanceur (`formesAuChoix`). LDB 47 l.321 ; LDB 48 l.23 */

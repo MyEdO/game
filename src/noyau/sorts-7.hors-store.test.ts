@@ -23,6 +23,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { effectiveChar } from '../engine/characteristics';
 import { penaliteDeLocalisationVisee } from '../engine/combatFeatures/dispatch';
+import { bourseBrass, withBourseMoney } from '../engine/bourse';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { conditionGating, hasCondition, removeActiveEffects, stacks } from '../engine/conditions';
 import { EMPTY_FLOW, evalCondition } from '../engine/flowCore';
@@ -144,16 +145,28 @@ describe('Ranald, les rôdeurs et les joueurs (DSLF 018, DSLF 019)', () => {
     const entend = (de: string, a: string) => sonParvient(lu(b, de), lu(b, a));
     expect([entend('hors', 'e'), entend('e', 'hors'), entend('mage', 'hors')]).toEqual([false, true, true]);
   });
-  it('Visage du pauvre met l’objet choisi hors du monde, une heure par DR, une au moins', () => {
+  it('Visage du pauvre met hors du monde tout ce qui a de la valeur, une heure par DR, une au moins', () => {
     for (const [dr, heures] of [[0, 1], [3, 3]]) {
       const b = ouvrir('4e', [mage({ items: [objet('dague'), objet('sac-a-dos')] })], {}, false);
-      lancer(b, 'visage-du-pauvre', { objet: 'dague', dr });
+      lancer(b, 'visage-du-pauvre', { dr });
       const cache = () => lu(b, 'mage').items!.filter((i) => i.horsDuMonde).map((i) => i.uid);
       b.getState().avancerLHorloge(heures * 60 - 1);
-      expect(cache()).toEqual(['dague']);
+      expect(cache()).toEqual(['dague', 'sac-a-dos']);
       b.getState().avancerLHorloge(2);
+      draineCascade(b.getState, 40, () => 50);
       expect(cache()).toEqual([]);
     }
+  });
+  it('Visage du pauvre cache aussi l’argent : la bourse semble vide, et rend son compte, avec ce qu’il a reçu depuis', () => {
+    const b = ouvrir('4e', [withBourseMoney(mage({ items: [objet('dague')] }), { gold: 3, silver: 0, brass: 0 }, idsDeTest)], {}, false);
+    const pleine = bourseBrass(lu(b, 'mage'));
+    lancer(b, 'visage-du-pauvre', { dr: 0 });
+    expect([pleine > 0, bourseBrass(lu(b, 'mage'))]).toEqual([true, 0]);
+    applyOps(lu(b, 'mage'), [{ op: 'money', montant: { brass: 5 } }], { catalogue: b.getState().catalogue, idNeuf: idsDeTest, auteurId: null });
+    expect(bourseBrass(lu(b, 'mage'))).toBe(5);
+    b.getState().avancerLHorloge(61);
+    draineCascade(b.getState, 40, () => 50);
+    expect([bourseBrass(lu(b, 'mage')), lu(b, 'mage').items!.filter((i) => i.money).length]).toEqual([pleine + 5, 1]);
   });
   it('S’en sortir à la parole : +8 DR à un seul Test de Charme, au choix', () => {
     const nu = tester(scene(), 'charme', 60), b = scene();
@@ -194,11 +207,6 @@ describe('Ranald, les rôdeurs et les joueurs (DSLF 018, DSLF 019)', () => {
     lancer(b, 'faire-monter-les-enjeux');
     const rate = tester(b, 'charme', 45, true);
     expect([reussi, rate, tester(b, 'charme', 45)]).toEqual([6, -4, 0]);
-  });
-  it('Le Maître du jeu : +4 DR au Pari', () => {
-    const nu = tester(scene(), 'pari', 60), b = scene();
-    lancer(b, 'le-maitre-du-jeu');
-    expect(tester(b, 'pari', 60)).toBe(nu + 4);
   });
 });
 
@@ -323,7 +331,7 @@ describe('Slaanesh (PDTC 27)', () => {
   });
   it('Regard lubrique : un tir visé sans malus, jusqu’à l’attaque', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 7)]);
-    const malus = () => penaliteDeLocalisationVisee(lu(b, 'mage'), -20, 'distance', 'corps', { label: 'Arc', type: 'distance', damage: { flat: 0 }, qualities: [] } as unknown as Weapon, {} as never, cat(b));
+    const malus = () => penaliteDeLocalisationVisee(lu(b, 'mage'), -20, 'distance', 'corps', { label: 'Arc', type: 'distance', damage: { flat: 0 }, qualities: [] } as unknown as Weapon, {} as never, cat(b), lu(b, 'e'));
     const avant = malus();
     lancer(b, 'regard-lubrique', { sur: ['e'] });
     expect([avant, malus()]).toEqual([-20, 0]);

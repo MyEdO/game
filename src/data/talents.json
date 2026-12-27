@@ -8429,7 +8429,58 @@
           }
         }
       }
-    ]
+    ],
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "attackType": "melee",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "has",
+                "who": "caster",
+                "what": "sort",
+                "ref": {
+                  "id": "la-main-pourpre"
+                }
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "meche-de-cheveux"
+                  },
+                  "provenance": "target"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "meche-de-cheveux"
+                  },
+                  "provenance": "target"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null,
+    "maison": "Qui connaît La Main Pourpre arrache une mèche à qui il touche au corps à corps, une par victime ; elle ne s’use pas (EDOC 13 l.493). Valeur maison révisable (#6255)."
   },
   {
     "id": "magie-mineure",
@@ -10864,7 +10915,25 @@
               "donne": "avantage"
             }
           ]
-        }
+        },
+        "passive": []
+      }
+    ],
+    "passive": [
+      {
+        "op": "sensDeLaMagie",
+        "champs": [
+          "sorcier",
+          "specialisation"
+        ],
+        "test": {
+          "skill": {
+            "id": "intuition"
+          },
+          "difficulty": "accessible"
+        },
+        "seuil": 6,
+        "cout": "gratuit"
       }
     ]
   },
@@ -13308,7 +13377,24 @@
         "max": 1,
         "test": null
       }
-    ]
+    ],
+    "passive": [
+      {
+        "op": "sensDeLaMagie",
+        "champs": [
+          "magie",
+          "sorts"
+        ],
+        "test": {
+          "skill": {
+            "id": "intuition"
+          },
+          "difficulty": "intermediaire"
+        },
+        "seuil": 2
+      }
+    ],
+    "maison": "Inspecter un être en vue coûte l’Action et un Test d’Intuition Intermédiaire (+0), une fois par heure : réussi, il dit les Vents et si un sort tient ; à +2 DR, lequel. Valeur maison révisable (LDB 46 l.5-15)."
   },
   {
     "id": "seigneur-de-guerre",

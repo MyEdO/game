@@ -170,7 +170,7 @@ describe('Artillerie jouable — 2 héros SERVENT un poste de pierrier (pas d’
     const cogue = all.find((c) => c.id === COGUE)!; // plein est de la barge
     const barge = all.find((c) => c.id === BARGE)!;
     // `orienterLesCombattants` applique le cap authoré (Nord) ; la cogue plein EST tombe dans l'arc TRIBORD.
-    const get = (() => ({ battle: { combatants: all }, facing: { [barge.id]: 'N' }, ecrireAuJournal: () => {} })) as never;
+    const get = (() => ({ catalogue: CAT, battle: { combatants: all }, facing: { [barge.id]: 'N' }, ecrireAuJournal: () => {} })) as never;
     // null = le tir PART : dans l'arc (cap Nord) + munition compatible + chargé. (Un cap 'E' le mettrait en
     // proue → motif `tirHorsArc` ; sans munition → `sansMunition`.) → garde-fou contre les deux régressions.
     expect(firedAttackBlock(get, gunner, cogue, gunner.mannedPoste!.item.uid)).toBeNull();

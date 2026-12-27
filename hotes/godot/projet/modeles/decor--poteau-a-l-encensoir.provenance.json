@@ -1,0 +1,13 @@
+{
+  "model": "decor--poteau-a-l-encensoir.glb",
+  "model_sha256": "58f2849de4afc21aa9cd87db1408df1ee0c2b5b127adda273805d8d7761cdce6",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

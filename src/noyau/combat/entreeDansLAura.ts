@@ -6,9 +6,10 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { isOutOfAction } from '../../engine/conditions';
 import { entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
 import { nomDe } from '../../engine/nom';
-import type { PassiveMod } from '../../engine/ops';
+import type { OpsCtx, PassiveMod } from '../../engine/ops';
 import { effectiveSize, SIZE_ORDER } from '../../engine/size';
-import { passiveMods, passivePartLine } from '../../engine/trauma';
+import { passifsRecus } from '../../engine/suspension';
+import { passivePartLine } from '../../engine/trauma';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../../engine/types';
@@ -18,16 +19,27 @@ import { drainPendingLog } from '../combatEffects';
 import { emitCombatEvent } from '../combatEvents';
 import { ev, prolonger } from '../combatLog';
 import type { Get, Set as SetFn } from '../flowTypes';
-import { aurasDuCombat, objetsPoses } from '../monde/auras';
+import { aurasDuCombat, objetsPoses, passifsDesZones } from '../monde/auras';
+import { zonesEnJeu } from '../monde/zones';
 import { inBattleId, porteurParId } from '../monde/combatants';
 import type { Pt } from '../monde/path';
 import { applyTriggeredEffects, effetsDuPassif } from '../triggeredEffects';
 import { reveiller } from './reveil';
 
-/** Un bruit fort de `emetteur` effraie chaque combattant en état à qui il parvient (`sonParvient`) : son `onStartled`, cause `noise` ; il
+/** Le crochet d'`applyOps` qui JOUE l'op `bruit` (`OpsCtx.onBruit`). LDB 48 l.219 */
+export function crochetDuBruit(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onBruit'>> {
+  return { onBruit: (emetteur) => {
+    const entrees: EntreeDuJournal[] = [];
+    effrayerDuBruit(get, set, emetteur, (entree) => entrees.push(entree));
+    return entrees;
+  } };
+}
+
+/** Un bruit fort de `emetteur`, lu par ses propres effets (`onBruit`), effraie chaque combattant en état à qui il parvient (`sonParvient`) : son `onStartled`, cause `noise` ; il
  *  réveille les dormeurs (`reveiller`). LDB 85 l.249 ; CRB 115 l.274 ; LDB 47 l.277 */
-export function effrayerDuBruit(get: Get, set: SetFn, emetteur: Parameters<typeof sonParvient>[0], sink: (entree: EntreeDuJournal, id: string) => void): void {
+export function effrayerDuBruit(get: Get, set: SetFn, emetteur: Parameters<typeof sonParvient>[0] | Combatant, sink: (entree: EntreeDuJournal, id: string) => void): void {
   const { battle, catalogue } = get();
+  if ('id' in emetteur) emitCombatEvent('onBruit', { get, set, battle, self: emetteur, sink: (entree) => sink(entree, emetteur.id) });
   for (const c of battle?.combatants ?? []) {
     if (!sonParvient(emetteur, c)) continue;
     if (!isOutOfAction(c, catalogue)) emitCombatEvent('onStartled', { get, set, battle, self: c, sink: (entree) => sink(entree, c.id), triggerCtx: { startleCause: 'noise' } });
@@ -36,8 +48,8 @@ export function effrayerDuBruit(get: Get, set: SetFn, emetteur: Parameters<typeo
 }
 
 /** L'alerte qu'un objet donne d'une présence : sous grand bruit, avec la phrase que ses runes retiennent, et jusqu'à leurs graveurs ;
- *  `porteur` : le combattant qui porte l'objet, d'où part le bruit. DPG 34 l.271, l.295 */
-interface Alerte { objet: PlayerText; bruyante: boolean; porteur?: string; phrase?: PlayerText; graveurs: readonly string[] }
+ *  `nombre` : combien ils sont, quand la veille les compte ; `porteur` : le combattant qui porte l'objet, d'où part le bruit. DPG 34 l.271, l.295 */
+interface Alerte { objet: PlayerText; bruyante: boolean; nombre?: number; porteur?: string; phrase?: PlayerText; graveurs: readonly string[] }
 
 /** Les alertes que les passifs `mods` donnent de la présence de `c`, une par veille sans Test qu'atteint sa Taille : les
  *  exemplaires d'une même rune (`rune.message`) lui font dire sa phrase et prévenir son graveur. DPG 34 l.271, l.295 */
@@ -55,16 +67,17 @@ function alertesDe(c: Combatant, mods: readonly PassiveMod[], cat: Catalogue): A
     const gravures = donnees.flatMap((m) => m.gravure ?? []);
     const phrase = message && donnees.length >= message.phrase ? gravures.find((g) => g.phrase)?.phrase : undefined;
     return {
-      objet: dataLabel(passivePartLine(donnees[0], 0, cat).label), bruyante: donnees.some(({ op }) => op.op === 'sentinelle' && op.bruyante), ...(donnees[0].de === undefined ? {} : { porteur: donnees[0].de }), ...(phrase ? { phrase: dataLabel(phrase) } : {}),
+      objet: dataLabel(passivePartLine(donnees[0], 0, cat).label), bruyante: donnees.some(({ op }) => op.op === 'sentinelle' && op.bruyante), ...(donnees.some(({ op }) => op.op === 'sentinelle' && op.nombre) ? { nombre: 1 } : {}), ...(donnees[0].de === undefined ? {} : { porteur: donnees[0].de }), ...(phrase ? { phrase: dataLabel(phrase) } : {}),
       graveurs: message && donnees.length >= message.graveur ? [...new Set(gravures.map((g) => g.par))] : [],
     };
   });
 }
 
-/** La première alerte que la veille donne de l'un des `rodeurs`, déjà dans son aura. DPG 34 l.271, l.295 */
+/** La première alerte que la veille donne de l'un des `rodeurs`, déjà dans son aura ou sa zone, et leur nombre quand elle compte. DPG 34 l.271, l.295 */
 export function signalDUnRodeur(rodeurs: readonly Combatant[], cat: Catalogue): Alerte | undefined {
-  const signaux = rodeurs.flatMap((c) => alertesDe(c, passiveMods(c, cat), cat));
-  return signaux.find((s) => s.bruyante) ?? signaux[0];
+  const signaux = rodeurs.flatMap((c) => alertesDe(c, passifsRecus(c), cat));
+  const donne = signaux.find((s) => s.bruyante) ?? signaux[0];
+  return donne && (donne.nombre === undefined ? donne : { ...donne, nombre: signaux.filter((s) => s.nombre !== undefined && s.objet === donne.objet).length });
 }
 
 /** L'alerte atteint chaque graveur vivant de ses runes, où qu'il soit : une entrée du journal à son nom. DPG 34 l.271 */
@@ -81,19 +94,24 @@ export function sonnerLAlerte(get: Get, set: SetFn, { bruyante, porteur }: Alert
   if (bruyante) effrayerDuBruit(get, set, (battle && porteur !== undefined && inBattleId(battle, porteur)) || {}, sink);
 }
 
-/** Joue ce que `mover`, passé de `depart` aux cases de `path`, fait entrer dans une aura : lui dans celles des autres, et les
+/** Joue ce que `mover`, passé de `depart` aux cases de `path`, fait entrer dans une aura ou une zone : lui dans celles des autres, et les
  *  autres dans la sienne ; chacune une fois par déplacement. DPG 34 l.271, l.295, l.331 */
 export function franchirLesAuras(get: Get, set: SetFn, mover: Combatant, depart: Pt, path: readonly Pt[]): void {
   const { battle, scene, objetsAuSol, possessions } = get();
   if (!battle) return;
   const cat = catalogueDu(get());
   const poses = objetsPoses(scene, objetsAuSol, cat);
-  const recues = (pos: Pt): Map<string, Map<string, PassiveMod[]>> =>
-    new Map([...aurasDuCombat(scene, battle.combatants.map((c) => (c.id === mover.id ? { ...c, pos } : c)), possessions, poses, cat)].map(([id, mods]) => {
+  const zones = zonesEnJeu({ battle });
+  const recues = (pos: Pt): Map<string, Map<string, PassiveMod[]>> => {
+    const corps = battle.combatants.map((c) => (c.id === mover.id ? { ...c, pos } : c));
+    const desZones = passifsDesZones(scene, corps, zones, cat), desAuras = aurasDuCombat(scene, corps, possessions, poses, cat);
+    return new Map(corps.map(({ id }) => {
+      const mods = [...(desAuras.get(id) ?? []), ...(desZones.get(id) ?? [])];
       const parCle = new Map<string, PassiveMod[]>();
       for (const m of mods) if (m.op.op === 'sentinelle' || m.op.op === 'effetsDeclenches') parCle.set(JSON.stringify(m), [...(parCle.get(JSON.stringify(m)) ?? []), m]);
       return [id, parCle];
     }));
+  };
   const entrees = new Map<string, Map<string, PassiveMod[]>>();
   let avant = recues(depart);
   for (const pos of path) {

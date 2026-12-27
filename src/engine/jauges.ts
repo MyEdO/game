@@ -8,6 +8,7 @@ import { totalDuDe, totalSigne, type DiceSpec } from './dice';
 import { groupesDe, groupMatch, type PorteurDeGroupes } from './groups';
 import type { OpPassive, PassiveMod } from './ops';
 import { findTableEntry, tableOuverte } from './tables';
+import { opsDuPorteur } from './trauma';
 import type { Combatant } from './types';
 
 export type Jauge = EntreeDuDataset<'jauges'>;
@@ -24,6 +25,19 @@ export interface EtatDeJauge {
   /** Minute de `gameTime` du dernier recalcul d'une jauge à `cadence`, ou de sa naissance ; absente d'une jauge née sans
    *  horloge, dont `reglerLesJauges` ouvre la première période. */
   depuis?: number;
+  /** Le score auquel un Sort la tient, jusqu'à cette minute de `gameTime` ; `score` varie dessous. MDG 11 l.168 */
+  tenue?: { score: number; jusqua: number };
+}
+
+/** Le score que se lit de `etat` : celui auquel il est tenu, sinon le sien. MDG 11 l.168 */
+export const scoreLu = ({ score, tenue }: EtatDeJauge): number => tenue?.score ?? score;
+
+/** Les jauges `portees`, celles dont la tenue est échue à `now` rendues à leur score ; les mêmes sans aucune. MDG 11 l.168 */
+export function relacherLesTenues(portees: JaugesPortees, now: number): JaugesPortees {
+  const echue = ({ tenue }: EtatDeJauge) => tenue !== undefined && tenue.jusqua <= now;
+  return Object.values(portees).some(echue)
+    ? Object.fromEntries(Object.entries(portees).map(([id, etat]) => { const { tenue: _echue, ...libre } = etat; return [id, echue(etat) ? libre : etat]; }))
+    : portees;
 }
 
 /** Les jauges d'un porteur, par id ; une jauge absente vaut sa base. */
@@ -50,16 +64,28 @@ export const etatDeLaJauge = (portees: JaugesPortees | undefined, jauge: Jauge, 
 /** Les jauges du catalogue que tient un `porteur`. */
 export const jaugesDuPorteur = (porteur: Jauge['porteur'], cat: Catalogue): readonly Jauge[] => collectionDuCatalogue('jauges', cat).filter((j) => j.porteur === porteur);
 
-/** Le personnage `c` tient-il `jauge` : ouverte par sa règle, et réservée à aucun Groupe ou à l'un des siens. */
-export const tientLaJauge = (c: PorteurDeGroupes, jauge: Jauge, cat: Catalogue): boolean => {
+/** Ce qui dit les jauges d'un combattant : ses Groupes, et le véhicule qu'il est (`vehicles.json`). */
+type TenantDeJauge = PorteurDeGroupes & Pick<Combatant, 'creatureId'>;
+
+/** Le combattant `c` tient-il `jauge` : celle d'un véhicule, s'il la déclare (`reserve`) ; une autre, si sa règle l'ouvre et que nul
+ *  Groupe ou l'un des siens se la réserve. EW 18 l.7-15 */
+export const tientLaJauge = (c: TenantDeJauge, jauge: Jauge, cat: Catalogue): boolean => {
+  if (jauge.porteur === 'vehicule') return entreeDe('vehicles', c.creatureId, cat)?.reserve?.id === jauge.id;
   if (!ouvertParSaRegle(jauge, cat)) return false;
   if (!jauge.onlyGroups) return true;
   const siens = groupesDe(c, cat);
   return jauge.onlyGroups.some((g) => groupMatch(g, siens, cat));
 };
 
-/** Les jauges que tient le personnage `c` (`tientLaJauge`). */
-export const jaugesTenues = (c: PorteurDeGroupes, cat: Catalogue): Jauge[] => jaugesDuPorteur('personnage', cat).filter((j) => tientLaJauge(c, j, cat));
+/** Les jauges de personnage et de véhicule que tient le combattant `c` (`tientLaJauge`). */
+export const jaugesTenues = (c: TenantDeJauge, cat: Catalogue): Jauge[] => [...jaugesDuPorteur('personnage', cat), ...jaugesDuPorteur('vehicule', cat)].filter((j) => tientLaJauge(c, j, cat));
+
+/** La plage sûre de la `jauge` que tient le véhicule `coque`, son maximum varié par ses passives `jaugeSurete` ; `undefined` d'une
+ *  jauge sans plage. EW 17 l.28 ; EW 18 l.11-15 */
+export function sureteDe(coque: Combatant, jauge: Jauge, cat: Catalogue): { min: number; max: number } | undefined {
+  const { surete } = jauge;
+  return surete && { min: surete.min, max: opsDuPorteur(coque, 'jaugeSurete', cat).reduce((max, o) => (o.jauge.id === jauge.id ? max + o.amount : max), surete.max) };
+}
 
 /** Les jauges d'un `porteur` qui naît à `now` : ses jauges à `cadence`, à leur base, leur première période ouverte. */
 export function jaugesNeuves(porteur: Jauge['porteur'], now: number, cat: Catalogue): JaugesPortees {
@@ -81,7 +107,7 @@ export function palierAtteint(jauge: Jauge, avant: number, apres: number): Palie
 
 /** Les paliers que tiennent les jauges d'un `porteur`, chacune à son score courant parmi `portees`. */
 const paliersTenus = (porteur: Jauge['porteur'], portees: JaugesPortees | undefined, cat: Catalogue): PalierDeJauge[] =>
-  jaugesDuPorteur(porteur, cat).flatMap((j) => palierDeLaJauge(j, etatDeLaJauge(portees, j).score) ?? []);
+  jaugesDuPorteur(porteur, cat).flatMap((j) => palierDeLaJauge(j, scoreLu(etatDeLaJauge(portees, j))) ?? []);
 
 /** Les effets passifs des paliers que tient un `porteur`. MDG 14 l.187-202 */
 export const passifsDesJauges = (porteur: Jauge['porteur'], portees: JaugesPortees | undefined, cat: Catalogue): OpPassive[] =>
@@ -92,7 +118,7 @@ export const passifsDesJauges = (porteur: Jauge['porteur'], portees: JaugesPorte
 export function passifsDesRoles(porteur: Jauge['porteur'], portees: JaugesPortees | undefined, cat: Catalogue): Map<string, PassiveMod[]> {
   const parRole = new Map<string, PassiveMod[]>();
   for (const jauge of jaugesDuPorteur(porteur, cat)) {
-    const palier = palierDeLaJauge(jauge, etatDeLaJauge(portees, jauge).score);
+    const palier = palierDeLaJauge(jauge, scoreLu(etatDeLaJauge(portees, jauge)));
     for (const { role, passive } of palier?.parRole ?? [])
       parRole.set(role.id, [...(parRole.get(role.id) ?? []), ...structuredClone(passive).map((op) => ({ op, src: { category: 'jauges', id: jauge.id } as const, label: palier!.label }))]);
   }

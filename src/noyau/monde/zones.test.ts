@@ -78,6 +78,8 @@ describe('decayZones — durée en Rounds', () => {
       { label: 'Mur (fixture)', source: SRC, tiles: [{ x: 2, y: 2 }], duration: { scale: 'rounds', left: 1 } },
     ], 0)).toEqual({
       zones: [{ label: 'Fumée', tiles: [{ x: 1, y: 1 }], duration: { scale: 'rounds', left: 1 } }],
+      finies: [{ label: 'Mur (fixture)', source: SRC, tiles: [{ x: 2, y: 2 }], duration: { scale: 'rounds', left: 0 } }],
+      sols: [],
       journal: [{ sorte: 'zone', zone: { entite: SRC, libelle: 'Mur (fixture)' }, issue: 'dissipee' }],
     });
   });

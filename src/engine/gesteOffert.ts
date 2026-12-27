@@ -2,7 +2,7 @@
  * GESTE qu'un effet offre à son porteur tant qu'il dure : un Flow joué à son gré pour une Action, un Mouvement ou un geste
  * gratuit (`ActiveEffect.gesteOffert`, op `gesteOffert`), offert par source. MSRC 04 l.211 ; LDB 47 l.192 ; LDB 48 l.100 ; VDM 10 l.398 ; RM 48 l.83
  */
-import { walkFlow, type Flow } from './flowCore';
+import { EMPTY_FLOW, walkFlow, type Flow } from './flowCore';
 import type { RaisonDuRefus } from './journal';
 import { castBlockedBy, TEST_DE_PRIERE } from './magic';
 import { nomDe } from './nom';
@@ -12,13 +12,18 @@ import type { IssueDeTest } from './issueDeTest';
 import { viseLeTest } from './talentsPossedes';
 import { getTestPolicy } from './testPolicy';
 import { extendedTestStep } from './tests';
+import type { GameOp, PassiveMod } from './ops';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { passifsSubis, passiveMods } from './trauma';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { effectRef, type ActiveEffect, type Combatant } from './types';
+import { effectRef, sourceDuCodex, type ActiveEffect, type Combatant } from './types';
 
 /** Un geste porté : sa source (`ref`), l'id qui la désigne (`<catégorie>/<id>`), l'effet qui le porte et la minute de jeu où un
- *  geste résolu le laisse rejouer (`rouvre`). */
-export interface GesteOffertPorte { id: string; ref: CodexTarget; effet: ActiveEffect & Required<Pick<ActiveEffect, 'gesteOffert'>>; rouvre?: number }
+ *  geste résolu le laisse rejouer (`rouvre`) ; `de` : l'id de qui le lui offre par une zone ou une aura ;
+ *  `coque` : la coque dont l'effet l'offre à son équipage. VDM 06 l.391 ; MDG 02 l.205 */
+export interface GesteOffertPorte { id: string; ref: CodexTarget; de?: string; effet: ActiveEffect & Required<Pick<ActiveEffect, 'gesteOffert'>>; rouvre?: number; coque?: Combatant }
 
 /** Le Flow `flow` d'un geste agit-il sur les cibles du Sort qui l'offre (`on: 'ciblesDuSort'`) ? LDB 49 l.43 */
 export const viseLesCiblesDuSort = (flow: Flow): boolean =>
@@ -32,24 +37,59 @@ const dureAutant = (a: ActiveEffect, b: ActiveEffect): boolean => {
   return ea === eb ? ra >= rb : ea > eb;
 };
 
-/** Les gestes qu'offrent les effets de `c`, un par source : celui de l'effet qui dure le plus longtemps. */
-export function gestesDesEffets(c: Pick<Combatant, 'activeEffects'>): GesteOffertPorte[] {
+/** Le geste du passif `m`, d'un objet porté, d'une zone ou d'une aura, porté comme par un effet de sa source, au nom de qui la tient. VDM 06 l.391 ; ADE I 04 l.125 */
+function gesteRecu({ op, src, de, label = '', duration = { scale: 'permanent' } }: PassiveMod): GesteOffertPorte[] {
+  if (op.op !== 'gesteOffert' || !src) return [];
+  const { op: _op, cumul: _cumul, sansEcheance: _sansEcheance, ...geste } = op, source = sourceDuCodex(src);
+  return [{ id: `${src.category}/${src.id}`, ref: src, ...(de === undefined ? {} : { de }), effet: {
+    label, bonus: 0, duration, gesteOffert: geste, ...(source ? { source } : {}),
+    ...(src.category === 'spells' ? { sourceSpellId: src.id, ...(de === undefined ? {} : { spell: { spellId: src.id, casterId: de, label } }) } : {}),
+  } }];
+}
+
+/** La tête de l'`effectId` de l'essai d'inspection que `c` a fait d'un être, dont l'id la suit. */
+const ESSAI_DU_SENS = 'sens-de-la-magie:';
+/** `porteur` a-t-il déjà inspecté l'être `id` dans l'heure ? */
+export const dejaInspecte = (porteur: Pick<Combatant, 'activeEffects'>, id: string): boolean => !!porteur.activeEffects?.some((e) => e.effectId === `${ESSAI_DU_SENS}${id}`);
+/** Consigne pour soixante minutes que `porteur` inspecte l'être `id`, à la minute `now`, par le geste d'`effet`. */
+export function consignerLInspection(porteur: Combatant, id: string, { label, source }: Pick<ActiveEffect, 'label' | 'source'>, now: number): void {
+  porteur.activeEffects = [...(porteur.activeEffects ?? []), { effectId: `${ESSAI_DU_SENS}${id}`, label, bonus: 0, duration: { scale: 'clock', until: now + 60 }, ...(source ? { source } : {}) }];
+}
+
+/** Le geste d'inspecter un être en vue que chaque passif `sensDeLaMagie` de `c` lui offre, un par source. LDB 46 l.5-15 ; LDB 10 l.917-923 */
+const gestesDuSensDeLaMagie = (c: Combatant, cat: Catalogue): GesteOffertPorte[] => passiveMods(c, cat).flatMap(({ op, src }) => {
+  if (op.op !== 'sensDeLaMagie' || !src) return [];
+  const { champs: [premier, ...suite], vents, test: { contre: _contre, talent: _talent, ...test }, seuil = 0, cout } = op, source = sourceDuCodex(src);
+  const dire = (champs: typeof op.champs): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'reveler', quoi: 'personne', champs, sensMagique: true, ...(vents ? { vents } : {}) } satisfies GameOp] } });
+  return [{ id: `${src.category}/${src.id}`, ref: src, effet: {
+    label: refLabel(src.category, src, undefined, cat), bonus: 0, duration: { scale: 'permanent' }, ...(source ? { source } : {}),
+    gesteOffert: { viseUnEtre: true, ...(cout ? { cout } : {}), flow: { kind: 'test', test, echec: EMPTY_FLOW, reussite: suite.length
+      ? { kind: 'sequence', etapes: [dire([premier]), { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: seuil }, alors: dire(suite) }] } : dire([premier]) } },
+  } }];
+});
+
+/** Les gestes qu'offrent à `c` ses effets, un par source, celui de l'effet qui dure le plus longtemps, aucun d'une séquelle qu'il n'a plus
+ *  (`gesteOffert.sequelle`), puis ceux de ses passifs et de ceux qu'on lui projette (`passifsSubis`), et ceux de ses sens magiques (`gestesDuSensDeLaMagie`). */
+export function gestesDesEffets(c: Combatant, cat: Catalogue = catalogueDuProcessus()): GesteOffertPorte[] {
   const parSource = new Map<string, GesteOffertPorte>();
   for (const e of c.activeEffects ?? []) {
     const ref = effectRef(e);
     if (!e.gesteOffert || !ref) continue;
+    const { sequelle } = e.gesteOffert;
+    if (sequelle && !c.traumas?.some((x) => x.traumaId === sequelle.id)) continue;
     const id = `${ref.category}/${ref.id}`;
     const deja = parSource.get(id);
     const rouvre = Math.max(deja?.rouvre ?? -Infinity, e.gesteOffert.rouvre ?? -Infinity);
     const retenu = deja && dureAutant(deja.effet, e) ? deja : { id, ref, effet: { ...e, gesteOffert: e.gesteOffert } };
     parSource.set(id, { ...retenu, ...(rouvre > -Infinity ? { rouvre } : {}) });
   }
+  for (const geste of [...passifsSubis(c, cat).flatMap(gesteRecu), ...gestesDuSensDeLaMagie(c, cat)]) if (!parSource.has(geste.id)) parSource.set(geste.id, geste);
   return [...parSource.values()];
 }
 
 /** Consigne sur `c` que le geste de `ref` est résolu : aucun autre avant la minute `rouvre`. MSRC 04 l.211 */
 export function fermerLeGesteOffert(c: Pick<Combatant, 'activeEffects'>, ref: CodexTarget, rouvre: number): void {
-  for (const e of c.activeEffects ?? []) if (e.gesteOffert && memeSource(effectRef(e), ref)) e.gesteOffert = { ...e.gesteOffert, rouvre };
+  for (const e of c.activeEffects ?? []) if (e.gesteOffert?.minutes !== undefined && memeSource(effectRef(e), ref)) e.gesteOffert = { ...e.gesteOffert, rouvre };
 }
 
 /** Ajoute au total des gestes à cumul de `ref` le pas du Test étendu d'issue `issue` (`extendedTestStep`), sans échec sous 0 ; un geste
@@ -66,15 +106,15 @@ export function cumulerLeGesteOffert(c: Pick<Combatant, 'activeEffects'>, ref: C
   });
 }
 
-/** Consigne sur `c` que le geste gratuit de `ref` est joué au Round `round` : un par Round. LDB 13 l.106 */
+/** Consigne sur `c` que le geste gratuit de `ref`, ou celui d'un équipage, est joué au Round `round` : un par Round. LDB 13 l.106 */
 export function consignerLeGesteGratuit(c: Pick<Combatant, 'activeEffects'>, ref: CodexTarget, round: number): void {
   for (const e of c.activeEffects ?? []) if (e.gesteOffert && memeSource(effectRef(e), ref)) e.gesteOffert = { ...e.gesteOffert, joueAuRound: round };
 }
 
-/** Pourquoi `c` ne peut pas jouer à la minute `now`, au Round `round` d'un combat, le geste de la source `id` ; `undefined` s'il
- *  le peut. MSRC 04 l.211 ; LDB 13 l.106 ; LDB 40 l.60-65 */
-export function refusDuGesteOffert(c: Combatant, id: string | undefined, now: number, cat: Catalogue, round?: number): RaisonDuRefus | undefined {
-  const porte = gestesDesEffets(c).find((r) => r.id === id);
+/** Pourquoi `c` ne peut pas jouer à la minute `now`, au Round `round` d'un combat, le geste de la source `id`, parmi `portes` ; `undefined`
+ *  s'il le peut. MSRC 04 l.211 ; LDB 13 l.106 ; LDB 40 l.60-65 */
+export function refusDuGesteOffert(c: Combatant, portes: readonly GesteOffertPorte[], id: string | undefined, now: number, cat: Catalogue, round?: number): RaisonDuRefus | undefined {
+  const porte = portes.find((r) => r.id === id);
   if (!porte) return { motif: 'effetSansGesteOffert' };
   const { rouvre, effet: { gesteOffert: { flow, joueAuRound } } } = porte;
   if (rouvre !== undefined && rouvre > now) return { motif: 'gesteOffertFerme', rouvre };

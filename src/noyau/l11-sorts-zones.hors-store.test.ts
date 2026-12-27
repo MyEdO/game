@@ -89,12 +89,13 @@ describe('L11 — zones persistantes posées par les sorts', () => {
     // Géométrie : héros adjacent au porteur = couvert vs un tireur lointain…
     const ally = { ...caster, id: 'ally', activeEffects: [], pos: { x: 6, y: 10 } } as Combatant;
     const combatants = [caster, ally, T];
+    const ARC = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, qualities: [], organicProjectile: true } as unknown as Weapon;
     const terre = banc.getState().scene;
     const mer = { ...terre!, metresPerTile: 10 };
-    expect(wardedAgainst(combatants, T, ally, 'arrowWard', terre)).toBe(true);
+    expect(wardedAgainst(combatants, T, ally, ARC, terre, banc.getState().catalogue)).toBe(true);
     // …mais un attaquant DANS la zone n'est pas gêné (le projectile n'« entre » pas).
     const inside = { ...T, id: 'in', pos: { x: 5, y: 11 } } as Combatant;
-    expect(wardedAgainst([caster, ally, inside], inside, ally, 'arrowWard', terre)).toBe(false);
+    expect(wardedAgainst([caster, ally, inside], inside, ally, ARC, terre, banc.getState().catalogue)).toBe(false);
     // ÉCHELLE DE LA SCÈNE (#1507) : l'aura reste chiffrée en MÈTRES, et sa conversion en cases est la
     // primitive partagée (`porteeEnCases`, plancher d'UNE case — formule verrouillée par
     // `echelle-de-scene.test.ts`). Avec la ZdE du RAW (4 m de DIAMÈTRE → 2 m de rayon), ce rayon tient
@@ -102,10 +103,10 @@ describe('L11 — zones persistantes posées par les sorts', () => {
     // contraste « couvert à terre, découvert en mer » que ces lignes montraient tenait à un rayon de
     // 4 m — la zone DOUBLÉE que ce lot corrige (LDB 47 l.28 : une ZdE est un diamètre).
     const loin = { ...caster, id: 'loin', activeEffects: [], pos: { x: 7, y: 10 } } as Combatant;
-    expect(wardedAgainst([caster, loin, T], T, loin, 'arrowWard', terre)).toBe(false);
-    expect(wardedAgainst([caster, loin, T], T, loin, 'arrowWard', mer)).toBe(false);
+    expect(wardedAgainst([caster, loin, T], T, loin, ARC, terre, banc.getState().catalogue)).toBe(false);
+    expect(wardedAgainst([caster, loin, T], T, loin, ARC, mer, banc.getState().catalogue)).toBe(false);
     // …et la case ADJACENTE au porteur reste couverte à toute échelle (plancher d'UNE case).
-    expect(wardedAgainst(combatants, T, ally, 'arrowWard', mer)).toBe(true);
+    expect(wardedAgainst(combatants, T, ally, ARC, mer, banc.getState().catalogue)).toBe(true);
   });
 
   it('gabarit de zone : 4 m de rayon = 2 cases à 2 m/case, 0 case à 10 m/case', () => {

@@ -366,7 +366,7 @@ describe('Bête indomptée', () => {
     const combat = auCombat({ id: 'c', x: 10 }, { id: 'v', x: 10 });
     combat.qui('c').riderId = 'v';
     combat.qui('v').mountId = 'c';
-    jouer(combat, opsDeLAnimal().filter((op) => op.op !== 'auCavalier'));
+    jouer(combat, opsDeLAnimal().filter((op) => op.op !== 'aLAutreEnSelle'));
     expect([stacks(combat.qui('c'), 'brise'), campOf(combat.qui('c')), combat.qui('v').mountId]).toEqual([1, 'hostile', 'c']);
     dissipateSpell([combat.qui('c')], 'bete-indomptee', 'l', [], CAT);
     expect(stacks(combat.qui('c'), 'brise')).toBe(0);
@@ -398,7 +398,7 @@ describe('Bête indomptée', () => {
     combat.qui('c').riderId = 'v';
     combat.qui('v').mountId = 'c';
     combat.qui('v').characteristics.agilite = 1;
-    const [op] = opsDeLAnimal() as Extract<GameOp, { op: 'auCavalier' }>[];
+    const [op] = opsDeLAnimal() as Extract<GameOp, { op: 'aLAutreEnSelle' }>[];
     crochetDuCavalier(combat.banc.getState, combat.banc.setState).onCavalier(op, combat.qui('c'), { rng: makeRNG(1), idNeuf: idsDeTest, auteurId: 'l', catalogue: CAT, label: 'Bête indomptée', source: { kind: 'sort', id: 'bete-indomptee' } } as never);
     jeterTout(combat, 99);
     expect([combat.qui('v').mountId, combat.qui('c').riderId]).toEqual([undefined, undefined]);

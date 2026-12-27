@@ -91,13 +91,13 @@ describe('les CINQ rangées du gréement jouent leur Test (MDG 13, règle 7 : pl
   it('les 5 sont exactement celles dont la prose dit « Si un Personnage se TROUVE dans le gréement »', () => {
     const table = critiquesDe('navire', 'greement').tirage!.rows;
     const avecCoup = table.filter((e) => e.crewHit).map((e) => e.id);
-    const presenceImmediate = table.filter((e) => /se trouve dans le gréement/.test(e.note)).map((e) => e.id);
+    const presenceImmediate = table.filter((e) => /se trouve dans le gréement/.test(e.note ?? '')).map((e) => e.id);
     expect(avecCoup).toEqual(ATTENDU.map(([, id]) => id));
     expect(avecCoup, 'la prose et la mécanique disent la MÊME chose').toEqual(presenceImmediate);
     // `cordages-rompus` (l.709) dit AUSSI « sous peine de tomber du gréement », mais sa condition est
     // un GESTE À VENIR (« Si un membre d'équipage GRIMPE au gréement », 25 %) : ce n'est pas un coup à
     // l'équipage du Critique, et le moteur n'a pas de Trigger de changement de station (inventaire #1657).
-    const grimpe = table.filter((e) => /grimpe au gréement/.test(e.note)).map((e) => e.id);
+    const grimpe = table.filter((e) => /grimpe au gréement/.test(e.note ?? '')).map((e) => e.id);
     expect(grimpe).toEqual(['cordages-rompus']);
     expect(avecCoup).not.toContain('cordages-rompus');
   });

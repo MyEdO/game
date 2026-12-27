@@ -67,6 +67,7 @@ import {
   type FieldDesc,
 } from '../codex/editFields';
 import { ouverts } from '../../data/schemas/grammaire/descente';
+import { profilDePropulsionSchema, profilDeTractionSchema } from '../../data/schemas/grammaire/deplacement';
 import { listeCle } from '../../data/schemas/grammaire/collection-cle';
 import { tableTotale } from '../../lib/tableTotale';
 import { editer, ouvrirLEdition, refusDeLaValeur, sceneEditee, type GesteDEdition, type SessionDEdition } from './session';
@@ -106,7 +107,7 @@ import { dialogueNodeSchema, dialogueSchema, encounterDefSchema, victoryConditio
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
-import { nommerChamps } from '../../data/schemas/grammaire/meta';
+import { nommerChamps, nommerNoeud } from '../../data/schemas/grammaire/meta';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -245,6 +246,14 @@ describe('la description du formulaire d’une zone d’effet', () => {
     expect(champ(formulaire, z, 'onCross', 0, 'amount')).toMatchObject({ kind: 'number' });
   });
 
+  it('une saisie en cours au fond de la valeur garde sa variante à l’union sans discriminant', () => {
+    const noeud = z.union([nommerNoeud(profilDePropulsionSchema, { label: 'Par un équipage' }), nommerNoeud(profilDeTractionSchema, { label: 'Par des bêtes' })]);
+    const enCours = { propulsion: { id: 'attelage' }, betes: { min: 1, max: 1 }, m: 6, crew: 2, perte: [{ op: 'condition', id: { id: '' }, value: 'x' }] };
+    expect(parserSousCatalogue(noeud, enCours, catalogueDuProcessus()).success).toBe(false);
+    expect(varianteCourante(unionDuNoeud(noeud)!, enCours)?.libelle).toBe('Par des bêtes');
+    expect(varianteCourante(unionDuNoeud(noeud)!, { inconnue: 1 })).toBeUndefined();
+  });
+
   it('conserve les formes des opérations de jauge et de tirage sur table', () => {
     for (const [noeud, formes] of [[OP_DEFS.jauge, 3], [OP_DEFS.rollTable, 2]] as const) {
       const variantes = unionDuNoeud(noeud)?.variantes;
@@ -301,7 +310,7 @@ describe('la description de la condition d’entrée d’un déclencheur', () =>
     const interne = varianteCourante(unionDuNoeud(noeud)!, has)!.noeud;
     const u = unionDuNoeud(interne)!;
     expect(u.discriminant).toBe('what');
-    expect(u.variantes.map((v) => v.cle)).toEqual(['group', 'talent', 'trait', 'psych', 'immunity', 'arme', 'skill', 'possession', 'objet', 'sequelle', 'effet']);
+    expect(u.variantes.map((v) => v.cle)).toEqual(['group', 'talent', 'trait', 'psych', 'immunity', 'arme', 'skill', 'possession', 'objet', 'sort', 'sequelle', 'effet']);
     expect(u.variantes.every((v) => v.libelle.length > 0)).toBe(true);
     const forme = formeAuPoint(noeud, has)!;
     expect(forme.tenus).toEqual(['kind', 'what']);
@@ -912,18 +921,20 @@ const PORTEURS: { readonly [S in SorteDePorteur]: readonly DonneeDuPorteur[S][] 
 
 describe('chaque feuille des formulaires tirés du schéma a un contrôle typé (#3606 M2e)', () => {
   const saisies = saisiesDesFormulaires();
+  /** La saisie du premier chemin qui finit par `fin` : le parcours ne garde qu'un chemin d'un nœud partagé. */
+  const saisieDe = (fin: string) => [...saisies].find(([chemin]) => chemin.endsWith(fin))?.[1];
 
   it('le sélecteur de héros, la fenêtre de Détermination, l’échéance d’un modificateur de navire, la cible d’un effet et d’un effet déclenché se choisissent par variante nommée, les fragments d’une adresse de prose s’ajoutent et se choisissent de même', () => {
     const effets = ['setObjective', 'journal', 'grantFavor'].map((type) => `declencheur/flow<kind=effet>/effet<type=${type}>/descRef/parts`);
     const attendues: Record<string, string> = Object.fromEntries([
       ...['partyDead', 'skill', 'talent', 'career', 'species', 'status'].map((kind) => [`zone/crossTest/gate<kind=${kind}>/who`, 'variantes']),
       ['zone/onCross/0<op=condition>/resolveWindow', 'variantes'],
-      ...['ops/0<op=navireMod>/jusqua', 'on'].map((cle) => [`declencheur/flow<kind=effet>/effet<type=ops>/${cle}`, 'variantes']),
+      ...['<op=navireMod>/jusqua', '<kind=effet>/effet/on'].map((fin) => [fin, 'variantes']),
       ['objets/onHitEffects/0/on', 'variantes'],
       ...effets.flatMap((parts) => [[parts, 'ajouter'], [`${parts}/0`, 'variantes']]),
     ]);
     expect(Object.keys(attendues)).toHaveLength(16);
-    expect(tableTotale(Object.keys(attendues), (c) => saisies.get(c))).toEqual(attendues);
+    expect(tableTotale(Object.keys(attendues), saisieDe)).toEqual(attendues);
     // Le parcours global ne garde que le premier chemin d’une charge partagée avec les passifs.
     const onHitEffects = [
       { trigger: 'onHit', on: 'victime', flow: { kind: 'sequence', etapes: [] } },
@@ -935,11 +946,11 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
     for (const arme of armes) {
       const cible = champ(formulaireDe('zone', arme, CADRE_VIDE), arme, 'onCross', 0, 'onHitEffects', 0, 'on');
       const variantes = unionDuNoeud(cible.noeud)?.variantes;
-      expect(variantes).toHaveLength(3);
+      expect(variantes).toHaveLength(4);
       expect(choixDuNoeud(variantes?.find((v) => v.libelle === 'Cible désignée')?.noeud)?.map((c) => c.valeur)).toContain('victime');
     }
-    const horsObjet = ['zone/onCross/0<op=condition>/resolveWindow', 'declencheur/flow<kind=effet>/effet<type=ops>/ops/0<op=navireMod>/jusqua'];
-    expect(horsObjet.map((c) => saisies.get(`${c}<forme=0>`)), 'la variante hors objet se choisit parmi ses valeurs').toEqual(horsObjet.map(() => 'choix'));
+    const horsObjet = ['zone/onCross/0<op=condition>/resolveWindow', '<op=navireMod>/jusqua'];
+    expect(horsObjet.map((c) => saisieDe(`${c}<forme=0>`)), 'la variante hors objet se choisit parmi ses valeurs').toEqual(horsObjet.map(() => 'choix'));
     const donnee = zone({ crossTest: { characteristic: 'force', gate: { kind: 'partyDead', who: 'any' } } });
     const selecteur = champ(formulaireDe('zone', donnee, CADRE_VIDE), donnee, 'crossTest', 'gate', 'who');
     const scalaire = unionDuNoeud(selecteur.noeud)?.variantes.find((v) => v.cle === '0');
@@ -960,12 +971,12 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
       'route/speed/pied': 'nombre',
       'presetsPnj/profil/appearance/apparencesObjets': 'aucune',
       'presetsPnj/profil/trappings': 'ajouter',
-      'declencheur/flow<kind=effet>/effet<type=givePossession>/ref<forme=1>/custom/trappings/0': 'variantes',
-      'declencheur/flow<kind=effet>/effet<type=givePossession>/ref<forme=1>/custom/trappings/0<forme=0>/of/0': 'variantes',
+      '/trappings/0': 'variantes',
+      '/trappings/0<forme=0>/of/0': 'variantes',
       'presetsPnj/profil/skills/0/choix': 'variantes',
       'presetsPnj/profil/skills/0/choix<forme=1>': 'ajouter',
     };
-    expect(tableTotale(Object.keys(attendues), (c) => saisies.get(c))).toEqual(attendues);
+    expect(tableTotale(Object.keys(attendues), saisieDe)).toEqual(attendues);
     expect(unionDuNoeud(trappingRefSchema)?.variantes.map((v) => v.libelle)).toEqual(['une parmi', 'objet du catalogue', 'ligne de texte', 'mention', 'possession', 'somme d’argent', 'arme au choix', 'lot gravé']);
   });
 
@@ -1121,7 +1132,7 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
   });
 
   it('la route offre chaque champ de son schéma hors de son identifiant, de ses extrémités et de son sens, sa région parmi celles de la carte ; la carte, son libellé, ses réglages et son lieu de départ', () => {
-    expect(cles(formulaireDe('route', CARTE.routes[0], cadre))).toEqual(['km', 'etapes', 'modes', 'billets', 'speed', 'perilDie', 'perils', 'ambush', 'inns', 'region', 'voie', 'seaHeading', 'peage', 'ecluses', 'horsPiste', 'riverPerils', 'when', 'refus', 'riverExposure', 'couvre', 'provenances']);
+    expect(cles(formulaireDe('route', CARTE.routes[0], cadre))).toEqual(['km', 'etapes', 'modes', 'billets', 'speed', 'perilDie', 'perils', 'ambush', 'inns', 'region', 'voie', 'seaHeading', 'detroit', 'courantDuDetroit', 'peage', 'ecluses', 'horsPiste', 'riverPerils', 'when', 'refus', 'riverExposure', 'couvre', 'provenances']);
     expect(cles(formulaireDe('carte', CARTE, cadre))).toEqual(['label', 'params', 'depart']);
 
     const route = CARTE.routes[0];

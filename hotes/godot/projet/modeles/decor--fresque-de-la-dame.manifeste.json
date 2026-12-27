@@ -1,0 +1,66 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "fresque-de-la-dame"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "blanchi",
+      "palette": "bois",
+      "matiere": "prop--bois-blanchi"
+    },
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    },
+    {
+      "nom": "rouille",
+      "palette": "accent",
+      "matiere": "prop--pigment-rouille"
+    },
+    {
+      "nom": "pbleu",
+      "palette": "vet1",
+      "matiere": "prop--pigment-bleu"
+    },
+    {
+      "nom": "por",
+      "palette": "cuir",
+      "matiere": "prop--pigment-or"
+    },
+    {
+      "nom": "pvert",
+      "palette": "vegetal",
+      "matiere": "prop--pigment-vert"
+    },
+    {
+      "nom": "pbrun",
+      "palette": "cuir",
+      "matiere": "prop--pigment-brun"
+    },
+    {
+      "nom": "noir",
+      "palette": "corne",
+      "matiere": "prop--encre-noire"
+    },
+    {
+      "nom": "acier",
+      "palette": "metal",
+      "matiere": "prop--acier-battu"
+    },
+    {
+      "nom": "bronze",
+      "palette": "metal2",
+      "matiere": "prop--bronze-patine"
+    }
+  ],
+  "glb": {
+    "sha256": "42b26339f0e18f887b2167f5599b385c71e04680c239550d300542b3cd7664a7",
+    "octets": 566664
+  }
+}

@@ -23,7 +23,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { estMagique } from '../engine/qualities/dispatch';
 import { isConsumable, usagesCuratifs } from '../engine/consumables';
 import { resolveMelee, resolveRanged } from '../engine/combat';
-import { weaponFromItem } from '../engine/items';
+import { isRation, weaponFromItem } from '../engine/items';
 import type { RNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
@@ -171,7 +171,7 @@ describe('attaque magique sans objet magique : qualité `capabilities.magic` (LR
   poserLeDataset('qualities', (livre) => [...livre, qualite(ATTAQUE_MAGIQUE, { magic: true }), qualite(OBJET_MAGIQUE, { objetMagique: true })]);
   poserLeDataset('traits', (livre) => [...livre, {
     id: IMMATERIEL, type: 'traits', label: IMMATERIEL, desc: 'Trait de fixture.', source: SOURCE,
-    passive: [{ op: 'mitigateIncoming', mode: 'nullify', unlessKeyword: 'magic' }],
+    passive: [{ op: 'mitigateIncoming', mode: 'nullify', contre: { magique: false } }],
   }]);
   poserLeDataset('trappings', (livre) => [...livre, armeDeFixture(ARME_DE_JET, 'distance', ATTAQUE_MAGIQUE), armeDeFixture(ARME_DE_MELEE, 'melee', OBJET_MAGIQUE)]);
 
@@ -257,9 +257,9 @@ describe('arme au choix — réservée à un peuple (arbitrage #4110, 2026-11-16
 });
 
 describe('consommables du catalogue livré', () => {
-  it('chaque objet à `consumable` offre un usage (Flow non vide), à qui le prend ou à qui l’administre', () => {
+  it('chaque objet à `consumable` offre un usage (Flow non vide), à qui le prend ou à qui l’administre, ou se mange de la réserve (`isRation`)', () => {
     const vides = trappings
-      .filter((t) => t.consumable)
+      .filter((t) => t.consumable && !isRation(t))
       .filter((t) => !isConsumable({ trappingId: t.id }, findTrappingById) && !usagesCuratifs(t).length)
       .map((t) => t.id);
     expect(vides).toEqual([]);

@@ -58,7 +58,7 @@ const sort = (id: string, sol: object, duration: object = { kind: 'rounds', valu
   range: { kind: 'self' }, target: { kind: 'area', span: 'radius', meters: 2, anchor: 'caster' }, duration,
   effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', sol }] } },
 } as unknown as Partial<SpellData>);
-const TERTRE = sort('sol-tertre', { hauteurM: 5 }), BUTTE = sort('sol-butte', { hauteurM: 5, permanent: true }), FOSSE = sort('sol-fosse', { hauteurM: -4 });
+const TERTRE = sort('sol-tertre', { hauteurM: { metres: 5 } }), BUTTE = sort('sol-butte', { hauteurM: { metres: 5 }, permanent: true }), FOSSE = sort('sol-fosse', { hauteurM: { metres: -4 } });
 const MARE = sort('sol-mare', { terrain: { id: 'eau' } }, { kind: 'rounds', value: 3 });
 poserLesSorts(TERTRE, BUTTE, FOSSE, MARE);
 
@@ -150,6 +150,6 @@ describe('`zone.sol`', () => {
   });
   it('« sol » change le terrain ou la hauteur', () => {
     const lu = (sol: object) => jugerSousCatalogue(cat, () => effetsDeSortSchema.safeParse({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', sol }] } }).success);
-    expect([lu({ hauteurM: 2 }), lu({ terrain: { id: 'eau' } }), lu({ permanent: true }), lu({})]).toEqual([true, true, false, false]);
+    expect([lu({ hauteurM: { metres: 2 } }), lu({ terrain: { id: 'eau' } }), lu({ permanent: true }), lu({})]).toEqual([true, true, false, false]);
   });
 });

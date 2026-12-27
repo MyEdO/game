@@ -51,6 +51,7 @@ const SIGNAUX_STRUCTURELS = [
   { nom: 'clé `scope:` (portée d’un avertissement)', re: /\bscope:/ },
   { nom: 'ligne de membres d’une union de type', re: /^\s*(?:\|\s*'[^'\n]*'\s*)+;?\s*$/ },
   { nom: 'tableau de clés d’un type (`satisfies readonly (keyof X)[]`)', re: /\]\s*as\s+const\s+satisfies\s+readonly\s+\(keyof\s+\w+\)\[\]/ },
+  { nom: 'genre d’un verrou, comparé', re: /\bgenre\s*[!=]==/ },
 ] as const;
 
 /** Les signaux structurels, en une seule passe. */
@@ -221,7 +222,8 @@ const blanchitLesMots = (code: string, mots: Set<string>) =>
  *  - UNE entrée par CHAMP dont le vocabulaire n'est pas celui des sols (`neutraliseursDeChamp`, la
  *    même fabrique que le bras des matières) — `key` (clé de récap / d'IU), `kind` (type de
  *    SÉLECTION d'un éditeur, `route`) :
- *    chacun a un homonyme au registre des terrains, et chacun rougit SEUL quand son site meurt.
+ *    chacun a un homonyme au registre des terrains, et chacun rougit SEUL quand son site meurt ;
+ *  - la lecture d'une liste `quoi`, le décor que vise un Sort (`porte`).
  */
 const NEUTRALISEURS_TERRAIN: readonly {
   nom: string;
@@ -237,7 +239,9 @@ const NEUTRALISEURS_TERRAIN: readonly {
   ...neutraliseursDeChamp({
     key: 'clé de récap / d’IU',
     kind: 'type de sélection d’un éditeur',
+    de: 'd’où se prend un objet',
   }),
+  { nom: 'liste `quoi` (décor que vise un Sort)', applique: (code) => code.replace(/\bquoi\.includes\((['"`])[^'"`]*\1\)/g, '_') },
 ];
 
 /** Le code d'une couche SANS ses commentaires ni ses homonymes de terrain, lignes préservées. `sauf` en

@@ -1,0 +1,21 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "tabouret-a-trois-pieds"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "clair",
+      "palette": "bois",
+      "matiere": "prop--bois-blond"
+    }
+  ],
+  "glb": {
+    "sha256": "791dc84c89c603d1384a55c8a31bc74cfc85f376b9e17e386f4c182eceb7e4b7",
+    "octets": 11296
+  }
+}

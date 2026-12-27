@@ -1,0 +1,13 @@
+{
+  "model": "decor--comptoir-a-balance.glb",
+  "model_sha256": "46b308312de7360629493bd302bee89b6c68d745c6ba1a1c4f7353c8f75baa67",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

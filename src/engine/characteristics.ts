@@ -1,7 +1,7 @@
 /**
  * Calculs dérivés des Caractéristiques — Livre de base, chapitre Personnage.
  */
-import { CHAR_KEYS, CharKey, Characteristics, Combatant, effectRef, type ActiveEffect, type MaximumDesBlessures, type Weapon } from './types';
+import { CHAR_KEYS, CharKey, Characteristics, Combatant, effectRef, type ActiveEffect, type MaximumDesBlessures } from './types';
 import { isPrayerFamily } from './combatFeatures/types';
 import type { CodexTarget } from './ruleRefs';
 import { volatilsDeCarac, passiveCharLines, sommeCharModsAdditifs, passiveMods, sommeAttrMods } from './trauma';
@@ -13,11 +13,16 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
 import type { TraitList } from './statEntry';
-import { armourPhysiqueAt, effetsDArmureContre, excedentDePA } from './armourBypass';
+import {
+  armourPhysiqueAt,
+  effetsDArmureContre,
+  type ArmeMitigee,
+  excedentDePA,
+} from './armourBypass';
 import { encumbrancePenalties, palierAtteint } from './encumbrance';
 import { refDeRegle } from './reglesChiffrees';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { effetsAgissants, parLancement } from './suspension';
+import { effetsAgissants, malusTu, parLancement } from './suspension';
 import { tableTotale } from '../lib/tableTotale';
 
 /** Le malus `mod` (≤ 0) borné pour que `base + mod` ne descende pas sous `plancher`, sans relever une `base` déjà en
@@ -43,6 +48,18 @@ export function caracDeProfil(
   c: Pick<Combatant, 'characteristics'> & Partial<Pick<Combatant, 'liveTraits' | 'talents'>>, key: CharKey, cat: Catalogue = catalogueDuProcessus(),
 ): number {
   return c.characteristics[key] + (traitCharMods(c.liveTraits, cat)[key] ?? 0) + (apportsDesTalents(c.talents ?? [], cat).caracteristiques[key] ?? 0);
+}
+
+/** `rendu` points de `key` revenus à `c` se retirent de ce que ses pertes ont encore à regagner. Mute `c`. LRCC 23 l.303 */
+export function solderLesPertes(c: Combatant, key: CharKey, rendu: number): void {
+  let solde = rendu;
+  const restantes = (c.caracteristiquesPerdues ?? []).flatMap((perte) => {
+    const pris = perte.characteristic === key ? Math.min(perte.reste, Math.max(0, solde)) : 0;
+    solde -= pris;
+    return perte.reste > pris ? [{ ...perte, reste: perte.reste - pris }] : [];
+  });
+  if (restantes.length) c.caracteristiquesPerdues = restantes;
+  else delete c.caracteristiquesPerdues;
 }
 
 /** La Caractéristique initiale de `c` : celle de son profil (`caracDeProfil`), ses Augmentations (`charAdvances`) ôtées.
@@ -85,7 +102,7 @@ function volatileCharEntries(c: Combatant, key: CharKey, retenu: (e: ActiveEffec
 /** `volatileCharEntries` sans le malus d'Encombrement. */
 function volatilesHorsCharge(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue, mods: readonly PassiveMod[]): VolatileEntry[] {
   // Effet actif : son `label` propre + son renvoi (`effectRef`) — MÊME règle que les passifs (#1153).
-  const entries: VolatileEntry[] = effetsAgissants(c).filter((e) => e.characteristic === key && retenu(e))
+  const entries: VolatileEntry[] = effetsAgissants(c).filter((e) => e.characteristic === key && retenu(e) && !malusTu(c, key, e.bonus))
     .map((e) => ({ label: e.label, value: e.bonus, ref: effectRef(e), pool: effectPool(e, cat), lancement: e.lancement }));
   entries.push(...volatilsDeCarac(mods, key, cat).map((p) => ({ label: p.label, value: p.mod, ref: p.ref, pool: poolDeNonCumul(p.src, cat) })));
   return retenirParPool(entries);
@@ -210,10 +227,10 @@ export function charModLines(c: Combatant, key: CharKey, cat: Catalogue = catalo
   return [...passiveCharLines(c, key, cat), ...volatileCharLines(c, key, cat)];
 }
 
-/** `attaque` : le type de l'attaque mitigée, qui retient les PA d'effet réservés à ce type (`apContre`) ; absent, hors
+/** `attaque` : l'arme de l'attaque mitigée, qui retient les PA d'effet réservés à son type ou à sa matière (`apContre`) ; absent, hors
  *  attaque d'arme, ils ne comptent pas. LDB 47 ; VDM 05 ; LDB 85 l.39 ; LDB 48 l.134. */
 export function effectiveArmourAt(
-  c: Combatant, location: keyof Combatant['armour'], cat: Catalogue = catalogueDuProcessus(), attaque?: Weapon['type'],
+  c: Combatant, location: keyof Combatant['armour'], cat: Catalogue = catalogueDuProcessus(), attaque?: ArmeMitigee,
 ): number {
   let ap = armourPhysiqueAt(c, location, cat);
   for (const e of effetsDArmureContre(c, attaque)) if (!e.apNonCumules) ap += (e.apAll ?? 0) + (e.apAt?.[location] ?? 0);

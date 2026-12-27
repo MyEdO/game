@@ -101,9 +101,10 @@ const auRepos = (o: PartieAuGroupe) => {
 let fondees: SaveGame;
 beforeAll(() => { fondees = troisBandesFondees(QUAND); }, 240_000);
 
-/** `save`, où nulle bande de joueur ne rompt au Test de déroute, où chacun tient vingt Blessures de plus, et où le premier de chacune connaît un Sort et sait le lancer. */
+/** `save`, où nulle bande de joueur ne rompt au Test de déroute, où chacun tient vingt Blessures de plus, et où le premier de chacune connaît un Sort et sait le lancer ; à la première
+ *  graine de tour où chaque vaincu laisse un mort. */
 const avecUnSorcier = (save: SaveGame): SaveGame => {
-  const { party, compagnies } = save.data;
+  const { party, compagnies, tourDeCampagne } = save.data;
   const tenace = (h: Combatant): Combatant => {
     const porteur = { ...h, characteristics: { ...h.characteristics, sociabilite: 99 } };
     return { ...porteur, wounds: blessuresPosees(porteur, h.wounds.max + 20) };
@@ -113,6 +114,7 @@ const avecUnSorcier = (save: SaveGame): SaveGame => {
     skills: [...h.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }],
   } as Combatant);
   return { ...save, data: { ...save.data,
+    tourDeCampagne: { ...tourDeCampagne!, graine: 1 },
     party: party.map((h, i) => (i ? tenace : sorcier)(h)),
     compagnies: compagnies.map((c) => (c.participant ? { ...c, reserve: c.reserve.map((m, i) => ({ ...m, heros: (i ? tenace : sorcier)(m.heros) })) } : c)),
   } };

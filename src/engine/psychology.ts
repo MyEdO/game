@@ -29,6 +29,7 @@ import { nomDe } from './nom';
 import { estUneDesCreatures } from '../data/schemas/catalogue/porteurs';
 import type { Relatif } from '../data/schemas/defs/groups';
 import { isEngagedWith } from './engagement';
+import { isVehicle } from './coque';
 import type { PlayerText } from '../i18n/playerText';
 import { ciblePsy, ciblePsyLue, estCibleType, identiteDeCiblage, selonCible, varianteDe, type CiblePsy } from './psych/ciblage';
 import { opPsy, traitsPsyProjetes } from './psych/opsPsy';
@@ -233,15 +234,18 @@ const effraie = (o: Extract<OpPassive, { op: 'peurInspiree' }>, self: Combatant,
   && !(o.saufTalent && porteLeTalent(self, o.saufTalent, cat));
 
 /** Source de Peur/Terreur que la source `s` représente pour `self` — TROIS portes distinctes : la Taille
- *  (LDB 85 l.381-383), l'Indice inspiré au statbloc (`causesPeur`/`causesTerreur`, Trait « Peur (Indice) »
- *  LDB 85 l.264-266 : « engendre de la Peur surnaturelle chez les autres créatures »), et le Trait psy CIBLÉ de
+ *  (LDB 85 l.381-383), l'Indice inspiré au statbloc (`causesPeur`/`causesTerreur`, LDB 85 l.264-266), et le Trait psy CIBLÉ de
  *  `self` déclaré `targetCauses` (Phobie, LDB 21 l.87). Elles DIFFÈRENT : le Trait de statbloc ne connaît ni
- *  camp ni condition, la Taille et le Talent Effrayant (LDB 10 l.398 ; CRB 021 l.290) passent par `agressifEnvers`, la Phobie vit sur l'OBSERVATEUR et matche le
+ *  camp ni condition, sauf d'une coque, la Taille d'un corps et le Talent Effrayant (LDB 10 l.398 ; CRB 021 l.290) passent par `agressifEnvers`, la Phobie vit sur l'OBSERVATEUR et matche le
  *  Groupe de `s`. Terreur prime ; sinon le plus haut Indice. Pur. Sans Peur se lit au Test (`sansPeurVs`). LDB 10 l.1051 */
 export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: SizeCategory | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): { kind: string; indice: number } | null {
   const inspire = psyInspiree(self, s, selfSizeForSize, cat);
   return inspire && canalSubi(self, s, inspire, cat);
 }
+
+/** La Peur qu'inspire la source `s` passe-t-elle l'immunité de `self` (op `peurInspiree` à `malgreLImmunite`) ? CRB 067 l.69 */
+export const forceLImmunite = (self: Combatant, s: SourcePsy, cat: Catalogue): boolean =>
+  s.genre === 'combattant' && passifsSubis(s.c, cat).some(({ op }) => op.op === 'peurInspiree' && !!op.malgreLImmunite && effraie(op, self, cat));
 
 /** Ce que `self` subit du canal `inspire` par la source `s` : un canal immunisé cède à ce qu'il devient, au même Indice
  *  (Terreur → Peur), sinon à rien. LDB 21 l.41, l.75 ; CRB 041 l.43, l.45 ; VDM 09 l.352 ; A56 de #6165 */
@@ -265,11 +269,12 @@ function psyInspiree(self: Combatant, s: SourcePsy, selfSizeForSize: SizeCategor
   if (s.genre === 'combattant') {
     const foe = s.c;
     // AA 13 l.25
-    const agressif = agressifEnvers(foe, self);
+    // LDB 85 l.383 ; EW 19 l.114
+    const agressif = agressifEnvers(foe, self), coque = isVehicle(foe);
     const size = agressif && !isInanimate(foe) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
     if (size) cands.push(size);
     const inspire = foe.traits?.some((t) => traitSuspendu(foe, t.id)) ? parsePsychTraits(foe.traits.filter((t) => !traitSuspendu(foe, t.id)), cat) : foe;
-    if (inspire.causesTerreur) cands.push({ kind: PSY.terreur, indice: inspire.causesTerreur });
+    if (inspire.causesTerreur && (agressif || !coque)) cands.push({ kind: PSY.terreur, indice: inspire.causesTerreur });
     const peur = Math.max(inspire.causesPeur ?? 0, agressif ? talentFearIndice(foe, cat) : 0, ...passifsSubis(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && effraie(op, self, cat) ? op.indice : 0))) // ZI 13 l.934 ; VDM 11 l.275
       + (foe.traits ?? []).reduce((n, t) => (t.sAjoute && entreeDe('traits', t.id, cat)?.capabilities?.psychType === PSY.peur ? n + (t.value ?? 0) : n), 0); // DPG 34 l.33
     if (peur) cands.push({ kind: PSY.peur, indice: peur });
@@ -317,6 +322,7 @@ export function isPsychAfflictionActive(p: PsychAffliction, cat: Catalogue = cat
  *  Une entrée `enversLaCibleToujours` (Haine au cœur 5e, CRB 041 l.39) immunise dès que le Trait est possédé.
  *  Data-driven : aucune entité nommée, aucun canal codé. */
 export function psychImmuneToFrom(self: Combatant, s: SourcePsy, channel: Id<'psychology'>, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (channel === PSY.peur && forceLImmunite(self, s, cat)) return false;
   for (const p of self.psychState ?? []) {
     if (p.active !== true) continue;
     const d = entreeDe('psychologies', p.type, cat);

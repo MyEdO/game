@@ -111,6 +111,23 @@
     "form": "descripteur"
   },
   {
+    "id": "extenue-tenace",
+    "type": "stakes",
+    "label": "Repos sans délassement",
+    "cascade": "nuit",
+    "template": "Échec : l’État *Exténué* persiste.",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 91,
+      "note": "MDG 11 l.205"
+    },
+    "rule": {
+      "id": "extenue",
+      "type": "etat"
+    },
+    "form": "descripteur"
+  },
+  {
     "id": "abri-de-fortune",
     "type": "stakes",
     "label": "Abri de fortune",
@@ -1087,23 +1104,6 @@
     }
   },
   {
-    "id": "mer-degagement-debris",
-    "type": "stakes",
-    "label": "Dégagement des Débris marins",
-    "cascade": "voyage",
-    "template": "Test étendu : tant que le total de {drCible} DR n'est pas atteint, le navire reste empêtré.",
-    "form": "descripteur",
-    "rule": {
-      "id": "degagement-debris-marins",
-      "type": "regle"
-    },
-    "source": {
-      "book": "mer-des-griffes",
-      "page": 112,
-      "note": "MDG 13 l.487-491"
-    }
-  },
-  {
     "id": "equipage-progression",
     "type": "stakes",
     "label": "Progression du bateau",
@@ -1764,6 +1764,40 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 28,
       "note": "MAISON (#270) : EDOC 07 l.284-286 ne nomme aucun Test — « s'il ne prend pas des mesures pour l'arrêter » en 1d10 rounds. L'enjeu énonce la conséquence CODÉE (Accident, l.255), pas une règle de la Source."
+    }
+  },
+  {
+    "id": "route-machine",
+    "type": "stakes",
+    "label": "Machine sous pression",
+    "cascade": "voyage",
+    "template": "Échec : un incident est tiré sur la table de l’engin.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "emperors-wrath",
+      "page": 21,
+      "note": "EW 16 l.35-39 (Test toutes les douze heures, ou chaque heure à l’allure forcée)"
+    }
+  },
+  {
+    "id": "route-machine-reprise",
+    "type": "stakes",
+    "label": "Engin emballé",
+    "cascade": "voyage",
+    "template": "Échec : une heure de route est perdue, puis le conducteur essaie encore.",
+    "form": "descripteur",
+    "rule": {
+      "id": "conduite-d-attelage",
+      "type": "skill"
+    },
+    "source": {
+      "book": "emperors-wrath",
+      "page": 22,
+      "note": "EW 17 l.20 (Test de Conduite Intermédiaire)"
     }
   },
   {
@@ -2478,57 +2512,6 @@
     }
   },
   {
-    "id": "mer-panne-de-vapeur",
-    "type": "stakes",
-    "label": "Panne de Vapeur",
-    "cascade": "voyage",
-    "template": "Le moteur se dérègle : la table dit ce qui lui arrive et ce que la journée y perd.",
-    "form": "descripteur",
-    "rule": {
-      "id": "propulsion-a-vapeur",
-      "type": "navalTrait"
-    },
-    "source": {
-      "book": "mer-des-griffes",
-      "page": 99,
-      "note": "Panne de Vapeur, MDG 12 l.315-354"
-    }
-  },
-  {
-    "id": "mer-redemarrage",
-    "type": "stakes",
-    "label": "Relancer le moteur",
-    "cascade": "voyage",
-    "template": "Réussite : le moteur repart après 5–DR Rounds de mise en pression. Échec : un Round passe, l’essai reprend.",
-    "form": "descripteur",
-    "rule": {
-      "id": "propulsion-a-vapeur",
-      "type": "navalTrait"
-    },
-    "source": {
-      "book": "mer-des-griffes",
-      "page": 99,
-      "note": "Panne de Vapeur, MDG 12 l.331-350"
-    }
-  },
-  {
-    "id": "mer-redemarrage-etendu",
-    "type": "stakes",
-    "label": "Vider le foyer",
-    "cascade": "voyage",
-    "template": "Test étendu : {drCible} DR cumulés retirent le charbon du foyer. Chaque Test prend un Round.",
-    "form": "descripteur",
-    "rule": {
-      "id": "propulsion-a-vapeur",
-      "type": "navalTrait"
-    },
-    "source": {
-      "book": "mer-des-griffes",
-      "page": 99,
-      "note": "Panne de Vapeur, MDG 12 l.336-344"
-    }
-  },
-  {
     "id": "mer-reparation-au-port",
     "type": "stakes",
     "label": "Réparations au port",
@@ -2560,23 +2543,6 @@
       "book": "mer-des-griffes",
       "page": 116,
       "note": "MDG 13 l.641-643 ; MDG 15 l.254"
-    }
-  },
-  {
-    "id": "mer-fuite-de-vapeur",
-    "type": "stakes",
-    "label": "Fuite de vapeur — sauvegarde d’Initiative",
-    "cascade": "voyage",
-    "template": "Raté : ébouillanté — 1d10−5 Dégâts (1 minimum), qui ignorent l’Armure.",
-    "form": "descripteur",
-    "rule": {
-      "id": "fuite-de-vapeur",
-      "type": "steamBreakdown"
-    },
-    "source": {
-      "book": "mer-des-griffes",
-      "page": 99,
-      "note": "Panne de Vapeur, MDG 12 l.326-351"
     }
   },
   {
@@ -2764,6 +2730,23 @@
       "book": "livre-de-base",
       "page": 299,
       "note": "LDB 62 l.335"
+    }
+  },
+  {
+    "id": "desamorcage-test",
+    "type": "stakes",
+    "label": "Désamorçage",
+    "cascade": "flux",
+    "template": "Réussi, le servant éjecte le coup coincé ou en arrête la minuterie ; sinon il éclate dans la pièce, dans {rounds} Rounds.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 116,
+      "note": "DPG 30 l.167"
     }
   },
   {
@@ -2998,6 +2981,23 @@
       "book": "livre-de-base",
       "page": 128,
       "note": "LDB 10 l.336"
+    }
+  },
+  {
+    "id": "marchand-inspecter",
+    "type": "stakes",
+    "label": "Inspection par le marchand",
+    "cascade": "flux",
+    "template": "Réussi : le marchand reconnaît l’enchantement et ne paie que la vraie valeur de l’objet. Raté : il paie ce que l’objet paraît valoir.",
+    "form": "descripteur",
+    "rule": {
+      "id": "intuition",
+      "type": "skill"
+    },
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 10,
+      "note": "ISS 13 l.41"
     }
   },
   {
@@ -3436,6 +3436,37 @@
     }
   },
   {
+    "id": "combat-objet-retenu",
+    "type": "stakes",
+    "label": "Objet retenu",
+    "cascade": "combat",
+    "template": "Réussite : l’objet reste où il est. Échec : le sort le déplace.",
+    "form": "descripteur",
+    "entryFromSource": true,
+    "source": {
+      "book": "livre-de-base",
+      "page": 243,
+      "note": "LDB 47 l.400"
+    }
+  },
+  {
+    "id": "combat-coup-amorti",
+    "type": "stakes",
+    "label": "Coup amorti",
+    "cascade": "combat",
+    "template": "Réussite : les Dégâts du coup sont réduits.",
+    "form": "descripteur",
+    "rule": {
+      "id": "calme",
+      "type": "skill"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 146,
+      "note": "VDM 11 l.288"
+    }
+  },
+  {
     "id": "combat-deroute",
     "type": "stakes",
     "label": "Déroute",
@@ -3566,6 +3597,23 @@
     }
   },
   {
+    "id": "limite-de-profondeur",
+    "type": "stakes",
+    "label": "Sentir la limite de la coque",
+    "cascade": "combat",
+    "template": "Réussis à la barre et à la machine : l’équipage connaît la limite de la coque et peut remonter avant qu’elle ne craque.",
+    "form": "descripteur",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 115,
+      "note": "DPG 30 l.119"
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    }
+  },
+  {
     "id": "esquive-du-jet",
     "type": "stakes",
     "label": "Esquive d’un jet",
@@ -3614,6 +3662,40 @@
       "book": "guide-des-nains",
       "page": 110,
       "note": "DPG 29 l.58"
+    }
+  },
+  {
+    "id": "tourbillon-manoeuvre",
+    "type": "stakes",
+    "label": "Manœuvre dans un Tourbillon",
+    "cascade": "combat",
+    "template": "Réussi : le navire continue sa route. Raté, il est entraîné vers le centre du Tourbillon.",
+    "form": "descripteur",
+    "rule": {
+      "id": "test-equipage-manoeuvre",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 113,
+      "note": "MDG 13 l.522-526"
+    }
+  },
+  {
+    "id": "tourbillon-evasion",
+    "type": "stakes",
+    "label": "Évasion d’un Tourbillon",
+    "cascade": "combat",
+    "template": "Les DR s’accumulent jusqu’au seuil d’Évasion ; d’ici là, la coque encaisse les Dégâts du centre à chaque Round.",
+    "form": "descripteur",
+    "rule": {
+      "id": "test-equipage-manoeuvre",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 113,
+      "note": "MDG 13 l.528-537"
     }
   },
   {
@@ -3857,6 +3939,21 @@
     }
   },
   {
+    "id": "vehicule-coup-aux-siens",
+    "type": "stakes",
+    "label": "Problème de véhicule — coup à ceux qu’il porte ou qui le tirent",
+    "cascade": "combat",
+    "rule": {
+      "id": "conduite-de-coque",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 78,
+      "note": "SWC 05 l.95, l.165"
+    }
+  },
+  {
     "id": "navire-localisation",
     "type": "stakes",
     "label": "Localisation d’un Critique de véhicule",
@@ -3973,6 +4070,57 @@
       "book": "guide-des-nains",
       "page": 105,
       "note": "DPG 28 l.25"
+    }
+  },
+  {
+    "id": "reperage-de-critique",
+    "type": "stakes",
+    "label": "Repérer les dégâts",
+    "cascade": "voyage",
+    "template": "Réussite : les dégâts sont trouvés, la réparation peut commencer. Échec : ils restent à chercher.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 117,
+      "note": "MDG 13 l.692"
+    }
+  },
+  {
+    "id": "ouvrage-de-critique",
+    "type": "stakes",
+    "label": "Réparer un Critique du navire",
+    "cascade": "voyage",
+    "template": "Chaque Round de travail ajoute ses DR à l’ouvrage. À {dr} DR, le Critique est réparé.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 117,
+      "note": "MDG 13 l.692"
+    }
+  },
+  {
+    "id": "ouvrage-simple-de-critique",
+    "type": "stakes",
+    "label": "Réparer un Critique du navire",
+    "cascade": "voyage",
+    "template": "Réussite : le Critique est réparé. Échec : il reste à réparer.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 117,
+      "note": "MDG 13 l.692"
     }
   },
   {
@@ -4412,6 +4560,40 @@
       "book": "livre-de-base",
       "page": 165,
       "note": "LDB 15 l.53-57 (Escalade) · arbitrage #4188 du 2026-11-22 (règle maison)"
+    }
+  },
+  {
+    "id": "escalade-du-tour",
+    "type": "stakes",
+    "label": "Escalade d’un Tour",
+    "cascade": "combat",
+    "template": "Une réussite vous fait gagner {gain} m, et 1 m de plus par DR, sur les {reste} m qui restent. Un échec à −4 DR ou moins ou une Maladresse entraîne {metres} m de chute. Sur les autres échecs, vous ne bougez pas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "escalade",
+      "type": "skill"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 165,
+      "note": "LDB 15 l.53-57 (Escalade) · CRB 032 l.13-15 · LDB 15 l.80-84 (dégâts de chute) · arbitrage #4188 du 2026-11-22 (règle maison)"
+    }
+  },
+  {
+    "id": "escalade-du-tour-sans-chute",
+    "type": "stakes",
+    "label": "Escalade d’un Tour",
+    "cascade": "combat",
+    "template": "Une réussite vous fait gagner {gain} m, et 1 m de plus par DR, sur les {reste} m qui restent. Sur un échec, vous ne bougez pas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "escalade",
+      "type": "skill"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 165,
+      "note": "LDB 15 l.53-57 (Escalade) · CRB 032 l.13-15 · LDB 15 l.80-84 (dégâts de chute) · arbitrage #4188 du 2026-11-22 (règle maison)"
     }
   },
   {

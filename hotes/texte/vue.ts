@@ -60,10 +60,11 @@ import {
   lieuEnVue,
   type EngagementDeLOffre,
   type IntrigueEnVue,
-  terreDuLieu,
+  etatsPosesDuLieu,
   formatImperial,
   ficheDuPorteur,
   refLabelSousCatalogue,
+  type Catalogue,
 } from '../../src/noyau/index';
 import type { LigneNumerotee } from './partieTexte';
 import { t } from '../../src/i18n';
@@ -77,8 +78,9 @@ import {
   detailDeLEntree,
 } from '../../src/hote/journal';
 import { elementsDeLaFoi } from '../../src/hote/fiche';
-import { detailDeLAccueil, libelleDuMode } from '../../src/hote/ecran';
+import { conduiteDuMode, detailDeLAccueil, libelleDuMode } from '../../src/hote/ecran';
 import { avecCout } from '../../src/hote/elements';
+import { libelleDAltitude } from '../../src/hote/fiche';
 import {
   apercuDe,
   combattantsTries,
@@ -210,7 +212,7 @@ export function ligneDeCombattant(c: CombattantProjete): string {
   if (c.engage) parts.push('engagé');
   if (c.horsCombat) parts.push('hors combat');
   if (c.inapercu) parts.push(t(`ecran.inapercu.${c.inapercu}`));
-  if (c.altitude) parts.push(t('ecran.enVol', { altitude: c.altitude }));
+  if (c.altitude) parts.push(libelleDAltitude(c.altitude));
   if (c.etats.length) parts.push(`[${c.etats.map((e) => etatEcrit(e.id, e.valeur)).join(', ')}]`);
   if (c.critiques.length) parts.push(`critiques : ${c.critiques.join(', ')}`);
   return parts.join(' · ');
@@ -239,17 +241,18 @@ const ligneDeFenetre = (f: FenetreTexte): string => {
 
 const ligneDOption = ({ key, label, detail }: OptionTexte): string => `${key} = ${[label, ...(detail ? [detail] : [])].join(' · ').replace(/\s+/g, ' ').trim()}`;
 
-/** Un texte replié à la largeur, au mot, jamais coupé : une ligne de plus (en retrait) quand la largeur est atteinte ;
+/** Un texte replié à la largeur, au mot, jamais coupé, son retrait gardé : une ligne de plus (en retrait) quand la largeur est atteinte ;
  *  un saut de ligne interne commence une ligne. Un mot plus large que la ligne reste entier, `borner` le coupe. */
 export function replier(texte: string): string[] {
   return texte.split('\n').flatMap((paragraphe) => {
     const lignes: string[] = [];
-    let ligne = '';
-    for (const mot of paragraphe.split(' ')) {
-      const suite = ligne ? `${ligne} ${mot}` : mot;
+    const [retrait] = /^ */.exec(paragraphe)!;
+    let ligne = retrait;
+    for (const mot of paragraphe.slice(retrait.length).split(' ')) {
+      const suite = ligne.trim() ? `${ligne} ${mot}` : `${ligne}${mot}`;
       if (suite.length > BORNES.largeur && ligne.trim()) {
         lignes.push(ligne);
-        ligne = `  ${mot}`;
+        ligne = `${retrait}  ${mot}`;
       } else ligne = suite;
     }
     return [...lignes, ligne];
@@ -319,7 +322,7 @@ function texteDuDeDeLigne(l: LigneDeJet): string {
       if (!l.jet) return `${sujet} à jeter${l.cible === null ? '' : ` (cible ${l.cible})`}${sources}`;
       const dr = l.jet.dr === null ? '' : ` DR ${avecSigne(l.jet.dr)}`;
       const verdict = l.jet.sansDe ? t('jet.reussiteDOffice') : l.jet.stupefiant ? libelleDuStupefiant(l.jet.verdict) : l.jet.verdict === 'reussite' ? 'réussi' : 'raté';
-      return `${sujet} ${l.jet.d100}/${l.cible ?? '—'}${dr} ${verdict}${sources}`;
+      return `${sujet} ${l.jet.d100}/${l.cible ?? '—'}${dr} ${verdict}${l.jet.ecarte === undefined ? '' : ` ${t('ecran.jet.deEcarte')} : ${l.jet.ecarte}`}${sources}`;
     }
     case 'table': return `${qui}${l.table} ${l.jet ? `${l.jet.d100} (${l.jet.effectif}) : ${l.jet.ligne}` : 'à tirer'}`;
     case 'de': return `${qui}${l.de} ${l.jet ? `${l.jet.naturel} → ${l.jet.total}${l.jet.lecture ? ` : ${l.jet.lecture}` : ''}` : 'à jeter'}`;
@@ -607,10 +610,10 @@ function lignesDuChoix(libelle: string, { geste, refus, donne }: Pick<TrajetEnVu
 }
 
 /** Un trajet, puis ses modes avec le devis, et les ordres qui s'y donnent sans partir, chacun avec son geste ou son refus. */
-function lignesDuTrajet(trajet: TrajetEnVue): string[] {
+function lignesDuTrajet(trajet: TrajetEnVue, cat: Catalogue): string[] {
   return [
     `${trajet.route} · ${trajet.vers} (${trajet.destination}) · ${libelleDeDistance(trajet.distance)}`,
-    ...trajet.modes.flatMap((mode) => lignesDuChoix(`${mode.mode.id} · ${libelleDuMode(mode)}`, mode)),
+    ...trajet.modes.flatMap((mode) => lignesDuChoix(`${[mode.mode.id, conduiteDuMode(mode)].filter(Boolean).join(' ')} · ${libelleDuMode(mode, cat)}`, mode)),
     ...trajet.ordres.flatMap((o) => lignesDuChoix(`${o.ordre} · ${t(`ecran.carte.${o.ordre}`)}`, o)),
   ];
 }
@@ -630,9 +633,9 @@ function lignesDeLaTenue(etat: Jeu, lieu: WorldMap['places'][number]): string[] 
   return [`Tenant de ${lieu.label} : ${ligneDuTenant(tenue.tenant)}`, `Factions présentes : ${presentes.length ? presentes.join(' · ') : 'aucune'}`];
 }
 
-/** Les états de la terre du lieu `lieu` en cours, chacun jusqu'à sa date. RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21 */
-const lignesDeLaTerre = (etat: EtatPourLaProjection, lieu: WorldMap['places'][number]): string[] =>
-  terreDuLieu(etat, lieu.id).map(({ nom, jusqua }) => `Terre de ${lieu.label} : ${nom} jusqu’au ${formatImperial(jusqua, catalogueDu(etat))}`);
+/** Les états posés au lieu `lieu` en cours, chacun jusqu'à sa date. RM 48 l.67 ; LDB 48 l.712 ; LDB 49 l.20 ; ADE3 64 l.21 */
+const lignesDesEtatsPoses = (etat: EtatPourLaProjection, lieu: WorldMap['places'][number]): string[] =>
+  etatsPosesDuLieu(etat, lieu.id).map(({ nom, jusqua }) => `État de ${lieu.label} : ${nom} jusqu’au ${formatImperial(jusqua, catalogueDu(etat))}`);
 
 /** L'accueil que chaque établissement du lieu `lieu` réserve aux héros du groupe selon leur Statut (`visiteursEnVue`). */
 const lignesDeLAccueil = (etat: EtatPourLaProjection, lieu: WorldMap['places'][number]): string[] =>
@@ -653,12 +656,12 @@ export function rendreLaCarte(etat: EtatPourLaProjection, p: Projection, depuis?
     const ici = lieuDuGroupe(etat);
     if (etat.worldMap && ici) {
       const trajets = trajetsDepuis(etat, etat.worldMap, ici);
-      const depart = [...lignesDeLaTenue(etat, ici), ...lignesDeLaTerre(etat, ici), ...lignesDeLAccueil(etat, ici), `Trajets depuis ${ici.label} (${ici.id}) · devis et refus aux réglages par défaut`];
+      const depart = [...lignesDeLaTenue(etat, ici), ...lignesDesEtatsPoses(etat, ici), ...lignesDeLAccueil(etat, ici), `Trajets depuis ${ici.label} (${ici.id}) · devis et refus aux réglages par défaut`];
       if (cadenceAUnEffet(etat)) {
         const cadences = CADENCES_AU_CHOIX.map((id) => `${t(`ecran.cadence.${id}`)} (${id}${id === DEFAULT_VOYAGE_ORDERS.cadence ? ', par défaut' : ''})`);
         depart.push(`Cadence de voyage (champ cadence du 3ᵉ argument) : ${cadences.join(' · ')}`);
       }
-      const lignes = [...depart, ...(trajets.length ? trajets.flatMap(lignesDuTrajet) : ['aucun trajet']), ...tete, ...scene]
+      const lignes = [...depart, ...(trajets.length ? trajets.flatMap((x) => lignesDuTrajet(x, catalogueDu(etat))) : ['aucun trajet']), ...tete, ...scene]
         .flatMap((ligne) => ligne.split('\n'))
         .flatMap((ligne) => ligne.length > BORNES.largeur ? replier(ligne) : [ligne]);
       const { elements, suite } = page(lignes, depuis, 'debut', suiteDeLaCarte);

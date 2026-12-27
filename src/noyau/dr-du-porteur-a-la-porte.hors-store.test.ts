@@ -166,7 +166,7 @@ describe('chaque jet d’un coup, au 4e', () => {
     expect([dr(false), dr(true)]).toEqual([[65, 4], [65, 2]]);
   });
 
-  it.each([['melee', 23, 3], ['distance', 23, 9], ['melee', 78, 0], ['distance', 78, 6]] as const)('cible sans défense, %s au dé %i : DR %i (LDB 16 l.113)', (portee, de, dr) => {
+  it.each([['melee', 23, 3], ['distance', 23, 3], ['melee', 78, 0], ['distance', 78, 0]] as const)('cible sans défense, %s au dé %i : DR %i (LDB 16 l.113)', (portee, de, dr) => {
     const d = adversaire({ conditions: [{ id: 'inconscient', value: 1 }] });
     const t = jeterLAttaque(JET_DE_TEST, de, cibleDuTest(50), 50, d, portee, []);
     expect([t.success, t.sl, t.isDouble]).toEqual([true, dr, true]);
@@ -243,8 +243,8 @@ describe('le marin d’un Test d’équipage (MDG 09 l.54)', () => {
   it('forcé sous une avarie de −9 DR, il garde un DR d’au moins 1 (LDB 17 l.68)', () => {
     const cle = 'voiles-trouees'; // MDG 13 l.710-714
     const barreur = combattantDeTest({ id: 'T', label: 'T', kind: 'heros', characteristics: { agilite: 30 }, skills: [{ ...NAVIGATION, characteristic: 'agilite', advances: 5 }] });
-    const force = (n: number) => forceCrewRole(barreur, 'timonier', NAVIGATION, false, undefined, Array.from({ length: n }, () => cle))!;
-    const parAvarie = drDuCritiqueDeNavire([cle], 'voile');
+    const force = (n: number) => forceCrewRole(barreur, 'timonier', NAVIGATION, false, undefined, { critEntriesSuffered: Array.from({ length: n }, () => cle), conditions: [] })!;
+    const parAvarie = drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: 'voile' });
     expect([force(0).sl, force(9).sl], `${parAvarie} DR par avarie`).toEqual([3, 1]);
   });
 

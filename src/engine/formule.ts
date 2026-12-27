@@ -9,11 +9,15 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { sizeGap, type SizeCategory } from './size';
 import { actorStatus } from './social';
+import { etatDeLaJauge, jaugesTenues, sureteDe } from './jauges';
+import { garanti } from '../lib/garanti';
 import { niveauDuTalent } from './talentsPossedes';
 import { formatDice, type DiceSpec } from './dice';
 import type { CharKey, Combatant } from './types';
 import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
+import type { z } from 'zod';
 import type { FormuleParDR } from '../data/schemas/grammaire/mecanique';
+import type { sinPointsSchema } from '../data/schemas/grammaire/valeurs';
 import type { DesAuDR, Formula, FormuleAuDR, FormuleDe, FormuleLiee, FormuleSansTirage, OpsCtx, PerSL, TermeDeDR, TermeDeJet, TermeLie } from './ops';
 
 /** Le champ du contexte où se lit chaque DR du lancer qu'une échelle ou un palier nomme. LRCC 23 l.235 ; LDB 47 l.17 */
@@ -29,14 +33,14 @@ export type LectureDeCarac = (k: CharKey) => number;
 /** Le RÉFÉRENT d'une formule : ses Caractéristiques (`charOf`), leurs Bonus (`bonusOf`) et, pour un combattant,
  *  ses Blessures maximales (`blessuresMax`), ceux qu'il a mis hors de combat (`misHorsDeCombat`), son barème de
  *  récompense (`bareme`), sa Corruption (`corruption`), ses mutations (`mutations`), ses doses du jour (`dosesDuJour`), ses PA portés (`paPortes`) et ceux de son bouclier (`paDuBouclier`), son Mouvement (`mouvement`),
- *  ses crans de Taille sous une autre (`cransSousLaTaille`), le niveau de ses Talents (`niveauDuTalent`), son Standing (`standing`), ses pions d'un État (`condition`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
+ *  ses crans de Taille sous une autre (`cransSousLaTaille`), le niveau de ses Talents (`niveauDuTalent`), son Standing (`standing`), ses pions d'un État (`condition`), pour un véhicule sa réserve (`reserve`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
  *  la valeur de sa cargaison (`valeurCargaison`), ou, au groupe aussi, celle de ses seuls lots illicites ; pour une op, les Dégâts du coup
  *  qui la cause (`degatsDuCoup`). `cible` est le référent de la cible de l'op (`surLaCible`). */
 export interface Referent {
   carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; misHorsDeCombat?: (victime: string | undefined) => number;
   bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: (lots: true | 'illicite') => number; corruption?: () => number; mutations?: () => number; dosesDuJour?: (objet: string) => number; paPortes?: () => number; paDuBouclier?: () => number; mouvement?: () => number;
   cransSousLaTaille?: (taille: SizeCategory) => number; niveauDuTalent?: (id: string) => number; standing?: () => number; condition?: (etat: string) => number;
-  degatsDuCoup?: () => number;
+  degatsDuCoup?: () => number; reserve?: (quoi: 'score' | 'marge') => number;
   cible?: Referent;
 }
 
@@ -62,6 +66,12 @@ export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuPr
   cransSousLaTaille: (taille) => Math.max(0, sizeGap(taille, ref.size, cat)),
   niveauDuTalent: (id) => niveauDuTalent(ref, id, cat),
   standing: () => actorStatus(ref, cat).standing,
+  reserve: (quoi) => {
+    const jauge = jaugesTenues(ref, cat).find((j) => j.porteur === 'vehicule');
+    if (!jauge) return 0;
+    const { score } = etatDeLaJauge(ref.jauges, jauge);
+    return quoi === 'score' ? score : garanti(sureteDe(ref, jauge, cat), jauge.id, 'plage sûre d’une réserve').max - score;
+  },
   condition: (etat) => ref.conditions.find((x) => x.id === etat)?.value ?? 0,
 });
 
@@ -108,7 +118,8 @@ export function evaluer<J>(
   if ('mouvement' in f) return ref.mouvement?.() ?? 0;
   if ('cransSousLaTaille' in f) return ref.cransSousLaTaille?.(f.cransSousLaTaille) ?? 0;
   if ('niveauDuTalent' in f) return ref.niveauDuTalent?.(f.niveauDuTalent.id) ?? 0;
-  if ('tailleDuLieu' in f || 'mise' in f) return 0;
+  if ('tailleDuLieu' in f || 'presents' in f || 'mise' in f) return 0;
+  if ('reserve' in f) return ref.reserve?.(f.reserve) ?? 0;
   if ('standing' in f) return ref.standing?.() ?? 0;
   if ('condition' in f) return ref.condition?.(f.condition) ?? 0;
   if ('surLaCible' in f) return evaluer((f as { surLaCible: FormuleDe<J> }).surLaCible, ref.cible ?? cibleNonLiee(), jet, indice, stacks, gap, woundsDealt, cat);
@@ -206,6 +217,13 @@ export function cibleNonLiee(): never {
 /** Une valeur liée atteint l'évaluation sans avoir été tirée : anomalie de portée, jamais un 0 muet. */
 export function valeurNonLiee(t: TermeLie): never {
   throw new Error(`#1652 — valeur liée « ${t.tire} » évaluée hors de la portée d'un Flow qui la tire (lierLesTirages).`);
+}
+
+/** Le nombre `v`, ses Points de Péché déjà liés au lancer (`lierLePeche`, `engine/miscast.ts`) ; non liés, anomalie de portée.
+ *  MDG 10 l.284 */
+export function nombreLie(v: number | z.output<typeof sinPointsSchema>): number {
+  if (typeof v === 'number') return v;
+  throw new Error('MyEdO/game#6255 — Points de Péché évalués hors du lancer qui les lie (lierLePeche).');
 }
 
 /** Valeur d'une quantité lue avant tout jet, contre son référent : aucun RNG, aucun terme de jet. */

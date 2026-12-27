@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { recomputeLoadout } from '../engine/items';
+import { elanDe } from '../engine/elan';
 import { applyOps, type GameOp } from '../engine/ops';
 import { combatSubstitute } from '../engine/skillCombatApps';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -18,7 +19,8 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { buildAirPlan, piloteQuiSOppose, type AirVoyageState } from './airVoyageFlow';
+import { buildAirPlan, type AirVoyageState } from './airVoyageFlow';
+import { quiDefend } from './conduiteDeCoque';
 import { applyEffects } from './combatEffects';
 import { doAttack, runEnemyAI, tirerLaBordeeDeLIA } from './combatFlow';
 import { cliquerSurLeCombattant } from './combatOrParty';
@@ -156,8 +158,8 @@ describe('le pilote d’une coque en marche jette sa Voile (DPG 28 l.23)', () =>
     lancer();
     manoeuvrer(PILOTE_ADVERSE, ADVERSE);
     const abordeur = lu(GUERRIER_AMI);
-    expect(piloteQuiSOppose(g(), abordeur, lu(ADVERSE))?.id).toBe(PILOTE_ADVERSE);
-    expect(piloteQuiSOppose(g(), lu(GUERRIER_ADVERSE), lu(ADVERSE)), 'l’équipier').toBeUndefined();
+    expect(quiDefend(g(), abordeur, lu(ADVERSE))?.id).toBe(PILOTE_ADVERSE);
+    expect(quiDefend(g(), lu(GUERRIER_ADVERSE), lu(ADVERSE)), 'l’équipier').toBeUndefined();
     abordeur.pos = { ...lu(ADVERSE).pos! };
     lu(AMIE).crewIds = [PILOTE_AMI];
     lu(ADVERSE).crewIds = [...lu(ADVERSE).crewIds!, GUERRIER_AMI];
@@ -187,13 +189,13 @@ describe('le pilote d’une coque en marche jette sa Voile (DPG 28 l.23)', () =>
     manoeuvrer(PILOTE_ADVERSE, ADVERSE);
     roundSuivant(GUERRIER_AMI);
     expect(g().battle!.survolees).toEqual({});
-    expect(piloteQuiSOppose(g(), lu(GUERRIER_AMI), lu(ADVERSE))?.id).toBe(PILOTE_ADVERSE);
+    expect(quiDefend(g(), lu(GUERRIER_AMI), lu(ADVERSE))?.id).toBe(PILOTE_ADVERSE);
     expect(frapper(GUERRIER_AMI, ADVERSE, 31).opposant).toBe(PILOTE_ADVERSE);
     g().jetAnnuler('attaque');
     manoeuvrer(PILOTE_ADVERSE, ADVERSE, 0);
-    expect(piloteQuiSOppose(g(), lu(GUERRIER_AMI), lu(ADVERSE)), 'il s’est arrêté').toBeUndefined();
+    expect(quiDefend(g(), lu(GUERRIER_AMI), lu(ADVERSE)), 'il s’est arrêté').toBeUndefined();
     roundSuivant(GUERRIER_AMI);
-    expect(piloteQuiSOppose(g(), lu(GUERRIER_AMI), lu(ADVERSE)), 'le Round d’après').toBeUndefined();
+    expect(quiDefend(g(), lu(GUERRIER_AMI), lu(ADVERSE)), 'le Round d’après').toBeUndefined();
   });
 
   it('4. l’attaquant qui a peur du pilote : l’Intimidation ne s’offre pas, sa Voile seule, que rien ne remplace', () => {
@@ -467,19 +469,21 @@ describe('13. l’IA y vient', () => {
     expect([accoles(), camps.map(({ coque }) => !!g().battle!.survolees?.[coque]?.length || !!g().battle!.enMarche?.includes(coque))]).toEqual([true, [true, true]]);
     for (const [i, { guerrier }] of camps.entries()) {
       const { pilote, coque } = camps[1 - i];
+      const avant = elanDe(lu(pilote));
       aLui(guerrier);
       imposerLesD100(47, 21);
       doAttack(banc.getState, banc.setState, PASSE, lu(guerrier), lu(coque));
       vi.restoreAllMocks();
       lesDesA(5, 42, () => { draineCascade(g); });
-      expect(lu(pilote).advantage, `${pilote} s’oppose et l’emporte`).toBe(1);
+      expect(elanDe(lu(pilote)), `${pilote} s’oppose et l’emporte`).toBe(avant + 1);
     }
     roundSuivant(PILOTE_ADVERSE);
     const debut = g().battle!.log.length;
     for (const { pilote, guerrier } of camps) for (const id of [pilote, guerrier]) jouer(id);
     const suite = g().battle!.log.slice(debut);
-    const frappes = suite.flatMap(({ entree, actorId }) => (entree.sorte === 'coup' ? [[actorId, 'cible' in entree.issue && entree.issue.cible]] : []));
-    expect(frappes, 'l’équipage adverse, d’un bord à l’autre').toEqual(camps.flatMap(({ pilote, guerrier }) => [[pilote, 'Aérostier'], [guerrier, 'Aérostier']]));
+    const bordDe = (id: string | undefined) => camps.findIndex(({ pilote, guerrier, coque }) => id === pilote || id === guerrier || id === coque);
+    const frappes = suite.flatMap(({ entree, actorId, targetId }) => (entree.sorte === 'coup' ? [[actorId, bordDe(targetId)]] : []));
+    expect(frappes, 'l’appareil adverse ou son équipage, d’un bord à l’autre').toEqual(camps.flatMap(({ pilote, guerrier }, i) => [[pilote, 1 - i], [guerrier, 1 - i]]));
     expect(suite.filter(({ entree }) => entree.sorte === 'geste'), 'accolés, les pilotes ne manœuvrent plus').toEqual([]);
   });
 

@@ -123,7 +123,7 @@ import {
   tablesDeCiblesDe,
 } from '../../engine/corruption';
 import { heroDeFiche } from '../../engine/heroDeFiche';
-import { opsDuPorteur } from '../../engine/trauma';
+import { altitudeDe } from '../../engine/trauma';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { partDeLaFiche, possessionsAuxDes, quantiteImprimee, type FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 import { groupsFor } from '../../engine/groups';
@@ -146,9 +146,6 @@ export function positionPosee(scene: Scene | null | undefined, p: { x: number; y
   return { x: p.x, y: p.y, ...(z ? { z } : {}), ...(h ? { h } : {}) };
 }
 
-/** La hauteur (m) où `c` se tient au-dessus du sol : la plus grande de ses ops `altitude`. VDM 06 l.391 ; VDM 04 l.316 */
-export const altitudeDe = (c: Parameters<typeof opsDuPorteur>[0], cat: Catalogue): number => Math.max(0, ...opsDuPorteur(c, 'altitude', cat).map((o) => o.m));
-
 /**
  * Pose la position d'un combattant (`positionPosee`) et re-dérive ses drapeaux positionnels — SOURCE UNIQUE de la
  * cohérence position↔scène. À appeler au SPAWN et à CHAQUE déplacement (combat, poussée/traction, course, téléport,
@@ -161,6 +158,7 @@ export function placeCombatant(c: Combatant, scene: Scene | null | undefined, p:
   const ancre = entite ? { ...entite.pos, z: entite.z ?? 0 } : porte ? c.pos : undefined;
   const pose = ancre ?? p;
   const z = pose.z ?? 0;
+  if (c.escalade && (c.pos?.x !== pose.x || c.pos.y !== pose.y || (c.pos.z ?? 0) !== z)) c.escalade = undefined;
   c.pos = positionPosee(scene, pose, cat, altitudeDe(c, cat));
   // HEPG 40 l.15
   if (c.activeEffects?.some((e) => e.aPorteeDeBras)) {

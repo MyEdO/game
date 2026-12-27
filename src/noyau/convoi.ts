@@ -31,7 +31,7 @@ export function livraisonDe(quand: ConditionCondCtx | undefined): Livraison | un
   if (quand?.kind !== 'all') return undefined;
   const objet = quand.of.find((c) => c.kind === 'hasItem');
   const position = quand.of.find((c) => c.kind === 'position');
-  return objet && position ? { objet: objet.objet.id, nombre: objet.count ?? 1, vers: refDeLieuDe(position.lieu).lieu } : undefined;
+  return objet?.objet && position ? { objet: objet.objet.id, nombre: objet.count ?? 1, vers: refDeLieuDe(position.lieu).lieu } : undefined;
 }
 
 /** Les livraisons en cours de la compagnie `id`. PUR. */
@@ -54,7 +54,7 @@ function vehiculesCharges(s: Jeu, id: IdDeCompagnie, cat: Catalogue): { atteles:
   for (const p of partyLandPossessions(vueDeLaCompagnie(s, id))) {
     if (p.nature !== 'vehicule' || !p.cargo?.length) continue;
     const fiche = entreeDe('vehicles', p.vehicleId, cat);
-    if (fiche?.traction?.part === undefined) { total.atteles++; continue; }
+    if (fiche?.traction?.par !== 'porteurs') { total.atteles++; continue; }
     total.porteurs += fiche.traction.min;
     total.charge += fiche.traction.part * ((fiche.enc ?? 0) + cargoTotalEnc(p.cargo));
   }

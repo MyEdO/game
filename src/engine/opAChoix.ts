@@ -25,7 +25,7 @@ type Poussee = Extract<GameOp, { op: 'push' }>;
 /** Les ops qui laissent un choix : à leur cible, le Domaine ou le dieu d'un Trait octroyé, la Qualité qu'un objet gagne, le Sort ouvert, l'acquis perdu,
  *  le Trait psychologique qu'elle garde ; à leur auteur (`choixDeLAuteur`), l'objet ou le Sort suspendu, l'objet perdu, le cap des
  *  poussées `auChoix` d'effets déclenchés, celui d'une poussée `auChoixAChaqueFois`, le Trait psychologique accordé envers qui il désigne ou projeté,
- *  l'axe d'une météo. EDOC 13 l.245 ; ADE II 04 l.109, l.113, l.249 ; LDB 40 l.83 ; HEPG 42 l.35, l.79, l.137 ; EDOC 13 l.295, l.416 ; TOS 28 l.107 */
+ *  l'axe d'une météo ; l'objet de ses biens qu'une op touche. EDOC 13 l.245 ; ADE II 04 l.109, l.113, l.249 ; LDB 40 l.83 ; HEPG 42 l.35, l.79, l.137 ; EDOC 13 l.295, l.416 ; TOS 28 l.107 */
 export type OpAChoix =
   | (OctroiDeTrait & { choix: true })
   | (Enchantement & { auChoix: NonNullable<Enchantement['auChoix']> })
@@ -38,7 +38,12 @@ export type OpAChoix =
   | Aura
   | (Meteo & { auChoix: NonNullable<Meteo['auChoix']> })
   | (Poussee & { direction: 'auChoixAChaqueFois' })
-  | EffetsDeclenches;
+  | EffetsDeclenches
+  | OpSurUnObjet;
+/** Une op dont la cible choisit l'objet parmi ses biens (`cibleObjet`). LDB 47 l.97 ; VDM 10 l.465 */
+export type OpSurUnObjet = Extract<GameOp, { op: (typeof OPS_SUR_UN_OBJET)[number] }>;
+const OPS_SUR_UN_OBJET = ['poserLEtatDeLObjet', 'transformerLObjet', 'prendreEnMain', 'inapercu'] as const satisfies readonly GameOp['op'][];
+const estOpSurUnObjet = (o: GameOp): o is OpSurUnObjet => (OPS_SUR_UN_OBJET as readonly string[]).includes(o.op);
 
 export interface ChoixDOp {
   key: string;
@@ -70,13 +75,18 @@ export const estOpAChoix = (o: GameOp): o is OpAChoix => (o.op === 'grantTrait' 
   || (o.op === 'push' && o.direction === 'auChoixAChaqueFois')
   || octroiPsyAuChoix(o) !== undefined
   || (o.op === 'meteoImposee' && !!o.auChoix?.length)
-  || (o.op === 'effetsDeclenches' && o.effects.some((e) => flowPorteUneOp(e.flow, pousseeAuChoix)));
+  || (o.op === 'effetsDeclenches' && o.effects.some((e) => flowPorteUneOp(e.flow, pousseeAuChoix)))
+  || (estOpSurUnObjet(o) && o.cibleObjet !== undefined && o.cibleObjet.nombre === undefined);
 
 /** Le choix d'une poussée `auChoixAChaqueFois` qui laisse la cible sur place. TOS 28 l.107 */
 export const SUR_PLACE = 'surPlace';
 
 /** `o`, le choix `cle` tranché. */
 export function resoudreLeChoixDOp(o: OpAChoix, cle: string, cat: Catalogue = catalogueDuProcessus()): GameOp {
+  if (estOpSurUnObjet(o)) {
+    const { cibleObjet: _cibleObjet, ...sur } = o;
+    return { ...sur, objet: cle };
+  }
   if (o.op === 'effetsDeclenches') return { ...o, effects: o.effects.map((e) => ({ ...e, flow: reecrireLesOps(e.flow, (x) => (x.op === 'push' && x.direction === 'auChoix' ? { ...x, direction: cle as Dir8 } : x)) })) };
   if (o.op === 'push') return cle === SUR_PLACE ? { ...o, meters: 0, direction: undefined } : { ...o, direction: cle as Dir8 };
   if (o.op === 'meteoImposee') {

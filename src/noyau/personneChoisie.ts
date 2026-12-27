@@ -9,7 +9,7 @@ import { nomDe } from '../engine/nom';
 import { isInanimate } from '../engine/structures';
 import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
-import { EMPTY_FLOW, type EffectOp } from '../engine/flowCore';
+import { EMPTY_FLOW, evalCondition, type EffectOp } from '../engine/flowCore';
 import type { GameOp } from '../engine/ops';
 import { campOf, relationBetween, type Camp } from '../engine/relations';
 import { distanceEntre, type GridPt } from '../engine/grid';
@@ -21,6 +21,13 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { inBattleId } from './monde/combatants';
 import type { EtatDeJeu } from './etat';
+import type { SourceDOptions } from '../data/schemas/grammaire/mecanique';
+import { buildActorView } from '../engine/actorView';
+import { valeurSansTirage } from '../engine/formule';
+import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
+import { lieuxALaRonde } from './milieuxDeLaCarte';
+import { sceneOuLOnEntre } from './monde/registreDesScenes';
+import { lieuDeLaScene, lieuDuGroupe } from './worldMap';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Scene, SceneEntity } from './monde/scene';
 import { combattantEnVue, enEmbuscade, entiteConnue, nomDejaVu, nomObserve, personneDejaVue, type EntreesDeLaConnaissance } from './visionDuGroupe';
@@ -74,6 +81,31 @@ export function personnesConnues(s: EtatDesPersonnes, cible: Combatant): Personn
     const nom = enVue ? nomObserve(c) : nomDejaVu(s, c.id);
     return nom === undefined ? undefined : personneDe(c, nom, enVue ? c.pos : undefined);
   }, (e, enVue) => enVue || personneDejaVue(s, e.id));
+}
+
+/** Une personne que le groupe a rencontrée : sa scène, son entité et l'id de celle-ci, et le nom qu'il lui connaît. */
+export interface PersonneRencontree { readonly id: string; readonly label: PlayerText; readonly scene: Scene; readonly entite: SceneEntity; readonly fiche: Combatant }
+
+/** Les personnes que le groupe a déjà vues (`personnesVues`), où qu'elles soient, hors les siens : les vivantes, ou les mortes (`morts`),
+ *  que retient `parmi`, à `rangeKm` km au plus de `lanceur` sur la carte. VDM 07 l.382 ; EDOC 13 l.380 ; ADE I 04 l.125 */
+export function personnesRencontrees(
+  s: EtatDesConditions & EtatDesPersonnes & Pick<EtatDeJeu, 'sceneInstances' | 'worldMap'>, { rangeKm, parmi, morts }: Omit<Extract<SourceDOptions, { de: 'personnesConnues' }>, 'de'>, lanceur?: Combatant,
+): PersonneRencontree[] {
+  const cat = catalogueDu(s), ici = lieuDuGroupe(s)?.id, cc = conditionCtxDe(s);
+  const km = rangeKm === undefined || !lanceur ? undefined : valeurSansTirage(rangeKm, lanceur, cat);
+  const alentour = km !== undefined && s.worldMap && ici ? new Set(lieuxALaRonde(s.worldMap, ici, km).map((p) => p.id)) : undefined;
+  return Object.entries(s.personnesVues).flatMap(([sceneId, noms]) => {
+    const jouee = s.scene?.id === sceneId, scene = jouee ? s.scene : sceneOuLOnEntre(s, sceneId);
+    const lieu = lieuDeLaScene(s.worldMap, sceneId)?.id;
+    if (!scene || (km !== undefined && !jouee && !(lieu !== undefined && alentour?.has(lieu)))) return [];
+    return scene.entities.flatMap((entite) => {
+      const label = entite.kind === 'personnage' ? noms[entite.id] : undefined;
+      const fiche = label === undefined ? undefined : ficheDuPnjDeScene({ ...s, scene }, entite.id, null);
+      if (label === undefined || !fiche || s.party.some((h) => h.id === fiche.id) || !!fiche.dead !== !!morts) return [];
+      const retenue = !parmi || evalCondition(parmi, { ...cc, target: buildActorView(fiche, cat), caster: buildActorView(lanceur, cat) }, cat);
+      return retenue ? [{ id: entite.id, label, scene, entite, fiche }] : [];
+    });
+  });
 }
 
 /** Le choix connu par défaut quand un joueur délègue sa désignation (#4017). */

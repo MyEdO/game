@@ -302,7 +302,7 @@
      },
      {
       "id": "rentrer-riche-or",
-      "desc": "Rapporter de l’or de Pahuax, la cité abandonnée de l’autre côté du lac.",
+      "desc": "Rapporter de l’or de Pahuax, la cité abandonnée de l’autre côté du lac. Au Naufragé, Berta Klug prépare une expédition là-bas.",
       "quand": {
        "kind": "grief",
        "lese": {
@@ -365,7 +365,7 @@
      },
      {
       "id": "percer-le-secret-site-atteint",
-      "desc": "Aller voir Pahuax de vos propres yeux.",
+      "desc": "Aller voir Pahuax de vos propres yeux. Au Naufragé, Berta Klug prépare une expédition là-bas.",
       "quand": {
        "kind": "position",
        "lieu": {
@@ -3227,6 +3227,52 @@
      },
      "dialogueId": {
       "id": "crieur"
+     }
+    },
+    {
+     "id": "grete",
+     "kind": "personnage",
+     "pos": {
+      "x": 20,
+      "y": 12
+     },
+     "label": "Grete, des Défricheurs du Cap",
+     "facing": "O",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "intendant-5e": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F"
+     },
+     "dialogueId": {
+      "id": "grete"
+     }
+    },
+    {
+     "id": "jost",
+     "kind": "personnage",
+     "pos": {
+      "x": 21,
+      "y": 12
+     },
+     "label": "Jost",
+     "facing": "O",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "garde-5e": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M"
+     },
+     "dialogueId": {
+      "id": "jost"
      }
     }
    ],
@@ -6332,6 +6378,442 @@
         {
          "id": "r1",
          "label": "Finir la nuit."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "grete",
+     "start": {
+      "id": "accueil"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "disparus_payes"
+       },
+       "noeud": {
+        "id": "apres"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "matteo_ramene"
+       },
+       "noeud": {
+        "id": "retour"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "disparus_confies"
+       },
+       "noeud": {
+        "id": "attente"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "*Une femme coche des noms sur une liste.*\n\n« Vous cherchez du travail ? Les Défricheurs du Cap embauchent. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« C’est qui, les Défricheurs ? »",
+         "next": {
+          "id": "qui"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Quel travail ? »",
+         "next": {
+          "id": "travail"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "qui",
+       "desc": "« Des colons, comme moi. On monte des expéditions dans la jungle. On fouille les ruines, et on revend ici ce qu’on y trouve. Quand il nous manque du monde, on embauche. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Et là, il vous manque du monde ? »",
+         "next": {
+          "id": "travail"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "travail",
+       "desc": "« Cinq des nôtres sont partis fouiller des ruines de l’autre côté du lac. Ils devaient rentrer il y a trois semaines. Allez voir ce qui leur est arrivé, et revenez me le dire. C’est à cinq jours d’ici, en passant par le Naufragé. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Vous payez combien ? »",
+         "next": {
+          "id": "paie"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Et s’ils sont morts ? »",
+         "next": {
+          "id": "morts"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "morts",
+       "desc": "« Alors je veux le savoir. Leurs familles aussi. Et s’il en reste un en vie, ramenez-le. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Vous payez combien ? »",
+         "next": {
+          "id": "paie"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "paie",
+       "desc": "« Cinq couronnes, à votre retour. Je vous donne une tente, trois semaines de vivres, et de quoi payer la barque et l’auberge. Et Jost part avec vous. Il sait se battre, et c’est moi qui le paie. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« C’est d’accord. »",
+         "note": "Jost, garde, rejoint votre groupe. Vous gardez la main : c’est vous qui décidez quand partir",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "engagerAGages",
+             "personne": {
+              "entite": {
+               "id": "jost"
+              },
+              "sansGages": true
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "tente"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "ration"
+             },
+             "qty": 40
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "bandages"
+             },
+             "qty": 6
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "boussole"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 960
+               },
+               "groupe": true
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "disparus_confies"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "les-disparus",
+             "titre": "Retrouver les Défricheurs disparus",
+             "desc": "Cinq Défricheurs du Cap ont disparu dans les ruines de la rive. Allez au Naufragé, prenez la barque jusqu’aux ruines, et cherchez ce qui leur est arrivé. Grete vous paie cinq couronnes à votre retour.",
+             "vers": {
+              "lieu": {
+               "id": "ruines-de-la-rive"
+              },
+              "qui": "matteo"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "pret"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« C’est d’accord, mais j’y vais sans lui. »",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "tente"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "ration"
+             },
+             "qty": 40
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "bandages"
+             },
+             "qty": 6
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "boussole"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 960
+               },
+               "groupe": true
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "disparus_confies"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "les-disparus",
+             "titre": "Retrouver les Défricheurs disparus",
+             "desc": "Cinq Défricheurs du Cap ont disparu dans les ruines de la rive. Allez au Naufragé, prenez la barque jusqu’aux ruines, et cherchez ce qui leur est arrivé. Grete vous paie cinq couronnes à votre retour.",
+             "vers": {
+              "lieu": {
+               "id": "ruines-de-la-rive"
+              },
+              "qui": "matteo"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "pret"
+         }
+        },
+        {
+         "id": "r3",
+         "label": "« Je vais y réfléchir. »"
+        }
+       ]
+      },
+      {
+       "id": "pret",
+       "desc": "*Elle vous donne une tente, des sacs de vivres et une bourse.*\n\n« Passez d’abord au Naufragé, c’est là qu’on prend la barque. Et revenez entiers. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« On y va. »"
+        }
+       ]
+      },
+      {
+       "id": "attente",
+       "desc": "« Alors, vous les avez trouvés ? »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Pas encore. Où sont ces ruines ? »",
+         "next": {
+          "id": "rappel"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Pas encore. »"
+        }
+       ]
+      },
+      {
+       "id": "rappel",
+       "desc": "« De l’autre côté du lac. Allez au Naufragé, et demandez la barque. Le rameur connaît la rive. »",
+       "choices": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "retour",
+       "desc": "*Matteo est derrière vous, avec les sacs. Grete le regarde.*\n\n« Et les autres ? »\n\n*Matteo secoue la tête. Elle raye quatre noms sur sa liste.*\n\n« Merci de l’avoir ramené. Voilà vos cinq couronnes. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "Prendre l’argent.",
+         "note": "5 couronnes",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 1200
+               },
+               "groupe": true
+              },
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "disparus_payes"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "les-disparus"
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "apres"
+         }
+        }
+       ]
+      },
+      {
+       "id": "apres",
+       "desc": "« Je n’ai rien d’autre pour l’instant. Mais Berta Klug, au Naufragé, cherche du monde pour aller à Pahuax. »",
+       "choices": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "jost",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« Si vous cherchez du travail, voyez avec Grete. C’est elle qui tient la liste. »",
+       "choices": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
         }
        ]
       }
@@ -23049,6 +23531,52 @@
        "manie": 13
       }
      }
+    },
+    {
+     "id": "berta",
+     "kind": "personnage",
+     "pos": {
+      "x": 11,
+      "y": 13
+     },
+     "label": "Berta Klug",
+     "facing": "E",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "medecin-5e": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F"
+     },
+     "dialogueId": {
+      "id": "berta"
+     }
+    },
+    {
+     "id": "otto",
+     "kind": "personnage",
+     "pos": {
+      "x": 10,
+      "y": 13
+     },
+     "label": "Otto Klug",
+     "facing": "E",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "garde-5e": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M"
+     },
+     "dialogueId": {
+      "id": "otto"
+     }
     }
    ],
    "dialogues": [
@@ -23420,6 +23948,253 @@
         {
          "id": "r1",
          "label": "« Réfléchissez-y. »"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "berta",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "*Une femme compte des sacs, puis recommence.*\n\n« Vous n’iriez pas à Pahuax, par hasard ? »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Si, justement. »",
+         "next": {
+          "id": "ensemble"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Qu’est-ce que vous allez chercher là-bas ? »",
+         "next": {
+          "id": "pourquoi"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "pourquoi",
+       "desc": "« De l’or, comme tout le monde. Je suis médecin, mon frère Otto sait se battre, et on en a assez d’être pauvres. Mais à deux, on n’ira pas loin. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Vous avez de quoi partir ? »",
+         "next": {
+          "id": "ensemble"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« J’ai déjà du monde avec moi. »",
+         "next": {
+          "id": "tant-pis"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "ensemble",
+       "desc": "« On a une tente, des bandages, une boussole, et trois semaines de vivres pour trois. J’ai tout vendu pour les acheter. Il nous manque quelqu’un pour marcher devant. L’or qu’on trouve, on le partage. Vous venez ? »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Je viens avec vous. »",
+         "note": "Berta, médecin, et Otto, garde, rejoignent votre groupe avec leurs vivres et leur matériel. Ils ne demandent pas de gages : ils veulent leur part de l’or",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "engagerAGages",
+             "personne": {
+              "entite": {
+               "id": "otto"
+              },
+              "nom": "Otto Klug",
+              "sansGages": true
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "engagerAGages",
+             "personne": {
+              "entite": {
+               "id": "berta"
+              },
+              "nom": "Berta Klug",
+              "sansGages": true
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "tente"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "ration"
+             },
+             "qty": 60
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "bandages"
+             },
+             "qty": 6
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "boussole"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 1200
+               },
+               "groupe": true
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "berta_engagee"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "la-cite",
+             "titre": "Pahuax",
+             "desc": "Traverser le lac, quatre nuits de barque. Entrer dans la cité, trouver de l’or, et revenir.",
+             "quand": {
+              "kind": "grief",
+              "lese": {
+               "id": "reseau-skink-d-hexoatl"
+              },
+              "detenu": true
+             },
+             "auSolde": {
+              "kind": "effet",
+              "effet": {
+               "type": "setObjective",
+               "id": "le-retour",
+               "titre": "Rentrer à Skeggi",
+               "desc": "Vous avez de l’or de Pahuax. Le montrer à Hilda Trois-Cordes, au quartier des Explorateurs : elle avait parié sur votre retour.",
+               "vers": {
+                "lieu": {
+                 "id": "quartier-des-explorateurs"
+                },
+                "qui": "hilda"
+               }
+              }
+             },
+             "vers": {
+              "lieu": {
+               "id": "pahuax"
+              }
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "pret"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Non, j’ai déjà du monde avec moi. »",
+         "next": {
+          "id": "tant-pis"
+         }
+        },
+        {
+         "id": "r3",
+         "label": "« Je vais y réfléchir. »"
+        }
+       ]
+      },
+      {
+       "id": "tant-pis",
+       "desc": "« Dommage. Si vous changez d’avis, on est là. »",
+       "choices": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "pret",
+       "desc": "*Elle vous tend une bourse.*\n\n« Voilà ce qu’il me reste. Il y a de quoi payer la barque. On part quand vous voulez. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Allons-y. »"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "otto",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Il a la bouche pleine. Il montre sa sœur du doigt.*\n\n« C’est elle qui décide. »",
+       "choices": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
         }
        ]
       }
@@ -24492,7 +25267,7 @@
       },
       {
        "id": "barque",
-       "desc": "« C’est quatre nuits pour traverser. La rameuse vous dépose, elle attend, et elle vous ramène. »\n\n*Il baisse la voix.*\n\n« Un conseil. L’or qui traîne par terre, vous pouvez le prendre. Mais ne touchez pas à ce qui est posé sur un autel. Les hommes-lézards tuent pour ça. »",
+       "desc": "« C’est quatre nuits pour traverser. La rameuse vous dépose, elle attend, et elle vous ramène. N’y allez pas sans compagnie : Berta Klug, dehors, cherche justement du monde. »\n\n*Il baisse la voix.*\n\n« Un conseil. L’or qui traîne par terre, vous pouvez le prendre. Mais ne touchez pas à ce qui est posé sur un autel. Les hommes-lézards tuent pour ça. »",
        "choices": [
         {
          "id": "r1",
@@ -24792,7 +25567,7 @@
                  "type": "setObjective",
                  "id": "le-reve",
                  "titre": "L’escalier du rêve",
-                 "desc": "Vous avez tous les nombres. L’escalier est à Pahuax, de l’autre côté du lac. Demander sur place où il descend.",
+                 "desc": "Vous avez tous les nombres. L’escalier est à Pahuax, de l’autre côté du lac. Au Naufragé, sur le chemin, Berta Klug cherche du monde pour y aller. Demander sur place où il descend.",
                  "vers": {
                   "lieu": {
                    "id": "pahuax"
@@ -24967,7 +25742,7 @@
               "type": "setObjective",
               "id": "le-reve",
               "titre": "L’escalier du rêve",
-              "desc": "Vous avez tous les nombres. L’escalier est à Pahuax, de l’autre côté du lac. Demander sur place où il descend.",
+              "desc": "Vous avez tous les nombres. L’escalier est à Pahuax, de l’autre côté du lac. Au Naufragé, sur le chemin, Berta Klug cherche du monde pour y aller. Demander sur place où il descend.",
               "vers": {
                "lieu": {
                 "id": "pahuax"
@@ -25118,7 +25893,7 @@
               "type": "setObjective",
               "id": "le-reve",
               "titre": "L’escalier du rêve",
-              "desc": "Vous avez tous les nombres. L’escalier est à Pahuax, de l’autre côté du lac. Demander sur place où il descend.",
+              "desc": "Vous avez tous les nombres. L’escalier est à Pahuax, de l’autre côté du lac. Au Naufragé, sur le chemin, Berta Klug cherche du monde pour y aller. Demander sur place où il descend.",
               "vers": {
                "lieu": {
                 "id": "pahuax"
@@ -49176,7 +49951,7 @@
                  "type": "setObjective",
                  "id": "le-reve",
                  "titre": "L’escalier du rêve",
-                 "desc": "Vous avez tous les nombres. L’escalier est à Pahuax, de l’autre côté du lac. Demander sur place où il descend.",
+                 "desc": "Vous avez tous les nombres. L’escalier est à Pahuax, de l’autre côté du lac. Au Naufragé, sur le chemin, Berta Klug cherche du monde pour y aller. Demander sur place où il descend.",
                  "vers": {
                   "lieu": {
                    "id": "pahuax"
@@ -49353,7 +50128,7 @@
               "type": "setObjective",
               "id": "le-reve",
               "titre": "L’escalier du rêve",
-              "desc": "Vous avez tous les nombres. L’escalier est à Pahuax, de l’autre côté du lac. Demander sur place où il descend.",
+              "desc": "Vous avez tous les nombres. L’escalier est à Pahuax, de l’autre côté du lac. Au Naufragé, sur le chemin, Berta Klug cherche du monde pour y aller. Demander sur place où il descend.",
               "vers": {
                "lieu": {
                 "id": "pahuax"
@@ -49701,7 +50476,7 @@
                 "type": "setObjective",
                 "id": "le-reve",
                 "titre": "L’escalier du rêve",
-                "desc": "Vous avez tous les nombres. L’escalier est à Pahuax, de l’autre côté du lac. Demander sur place où il descend.",
+                "desc": "Vous avez tous les nombres. L’escalier est à Pahuax, de l’autre côté du lac. Au Naufragé, sur le chemin, Berta Klug cherche du monde pour y aller. Demander sur place où il descend.",
                 "vers": {
                  "lieu": {
                   "id": "pahuax"
@@ -49845,7 +50620,7 @@
               "type": "setObjective",
               "id": "le-reve",
               "titre": "L’escalier du rêve",
-              "desc": "Vous avez tous les nombres. L’escalier est à Pahuax, de l’autre côté du lac. Demander sur place où il descend.",
+              "desc": "Vous avez tous les nombres. L’escalier est à Pahuax, de l’autre côté du lac. Au Naufragé, sur le chemin, Berta Klug cherche du monde pour y aller. Demander sur place où il descend.",
               "vers": {
                "lieu": {
                 "id": "pahuax"
@@ -72750,7 +73525,7 @@
               "type": "setObjective",
               "id": "le-fourreau",
               "titre": "Le morceau de Pahuax",
-              "desc": "Le dernier morceau du fourreau est à Pahuax, de l’autre côté du lac. Demander autour de vous, sur place.",
+              "desc": "Le dernier morceau du fourreau est à Pahuax, de l’autre côté du lac. Au Naufragé, sur le chemin, Berta Klug cherche du monde pour y aller. Demander autour de vous, sur place.",
               "vers": {
                "lieu": {
                 "id": "pahuax"
@@ -72853,7 +73628,7 @@
                  "type": "setObjective",
                  "id": "le-fourreau",
                  "titre": "Le morceau de Pahuax",
-                 "desc": "Le dernier morceau du fourreau est à Pahuax, de l’autre côté du lac. Demander autour de vous, sur place.",
+                 "desc": "Le dernier morceau du fourreau est à Pahuax, de l’autre côté du lac. Au Naufragé, sur le chemin, Berta Klug cherche du monde pour y aller. Demander autour de vous, sur place.",
                  "vers": {
                   "lieu": {
                    "id": "pahuax"
@@ -72974,7 +73749,7 @@
                  "type": "setObjective",
                  "id": "le-fourreau",
                  "titre": "Le morceau de Pahuax",
-                 "desc": "Le dernier morceau du fourreau est à Pahuax, de l’autre côté du lac. Demander autour de vous, sur place.",
+                 "desc": "Le dernier morceau du fourreau est à Pahuax, de l’autre côté du lac. Au Naufragé, sur le chemin, Berta Klug cherche du monde pour y aller. Demander autour de vous, sur place.",
                  "vers": {
                   "lieu": {
                    "id": "pahuax"
@@ -73099,7 +73874,7 @@
               "type": "setObjective",
               "id": "le-fourreau",
               "titre": "Le morceau de Pahuax",
-              "desc": "Le dernier morceau du fourreau est à Pahuax, de l’autre côté du lac. Demander autour de vous, sur place.",
+              "desc": "Le dernier morceau du fourreau est à Pahuax, de l’autre côté du lac. Au Naufragé, sur le chemin, Berta Klug cherche du monde pour y aller. Demander autour de vous, sur place.",
               "vers": {
                "lieu": {
                 "id": "pahuax"
@@ -73192,7 +73967,7 @@
                 "type": "setObjective",
                 "id": "le-fourreau",
                 "titre": "Le morceau de Pahuax",
-                "desc": "Le dernier morceau du fourreau est à Pahuax, de l’autre côté du lac. Demander autour de vous, sur place.",
+                "desc": "Le dernier morceau du fourreau est à Pahuax, de l’autre côté du lac. Au Naufragé, sur le chemin, Berta Klug cherche du monde pour y aller. Demander autour de vous, sur place.",
                 "vers": {
                  "lieu": {
                   "id": "pahuax"
@@ -75669,7 +76444,7 @@
                 "type": "setObjective",
                 "id": "le-reve",
                 "titre": "L’escalier du rêve",
-                "desc": "Vous avez tous les nombres. L’escalier est à Pahuax, de l’autre côté du lac. Demander sur place où il descend.",
+                "desc": "Vous avez tous les nombres. L’escalier est à Pahuax, de l’autre côté du lac. Au Naufragé, sur le chemin, Berta Klug cherche du monde pour y aller. Demander sur place où il descend.",
                 "vers": {
                  "lieu": {
                   "id": "pahuax"
@@ -75812,7 +76587,7 @@
               "type": "setObjective",
               "id": "le-reve",
               "titre": "L’escalier du rêve",
-              "desc": "Vous avez tous les nombres. L’escalier est à Pahuax, de l’autre côté du lac. Demander sur place où il descend.",
+              "desc": "Vous avez tous les nombres. L’escalier est à Pahuax, de l’autre côté du lac. Au Naufragé, sur le chemin, Berta Klug cherche du monde pour y aller. Demander sur place où il descend.",
               "vers": {
                "lieu": {
                 "id": "pahuax"
@@ -75958,7 +76733,7 @@
                 "type": "setObjective",
                 "id": "le-reve",
                 "titre": "L’escalier du rêve",
-                "desc": "Vous avez tous les nombres. L’escalier est à Pahuax, de l’autre côté du lac. Demander sur place où il descend.",
+                "desc": "Vous avez tous les nombres. L’escalier est à Pahuax, de l’autre côté du lac. Au Naufragé, sur le chemin, Berta Klug cherche du monde pour y aller. Demander sur place où il descend.",
                 "vers": {
                  "lieu": {
                   "id": "pahuax"
@@ -89701,6 +90476,55 @@
          }
         },
         {
+         "id": "r3",
+         "label": "« C’est Grete qui m’envoie. On rentre à la Playa. »",
+         "when": {
+          "kind": "flag",
+          "expr": "disparus_confies,!matteo_ramene"
+         },
+         "note": "Matteo vous attend dans la barque",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "matteo_ramene"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "matteo"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "les-disparus",
+             "titre": "Rentrer voir Grete",
+             "desc": "Matteo est le seul Défricheur encore en vie. Il rentre avec vous. Reprenez la barque jusqu’au Naufragé, puis allez voir Grete à la Playa : elle vous doit cinq couronnes.",
+             "vers": {
+              "lieu": {
+               "id": "playa"
+              },
+              "qui": "grete"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "rentre"
+         }
+        },
+        {
          "id": "r9",
          "label": "S’éloigner."
         }
@@ -89710,6 +90534,55 @@
        "id": "autres",
        "desc": "« Morts, je crois. Le chef est entré dans la salle du milieu. J’ai entendu un bruit d’eau, et il a crié. Les autres sont allés le chercher. Moi, je gardais les sacs. »",
        "choices": [
+        {
+         "id": "r3",
+         "label": "« C’est Grete qui m’envoie. On rentre à la Playa. »",
+         "when": {
+          "kind": "flag",
+          "expr": "disparus_confies,!matteo_ramene"
+         },
+         "note": "Matteo vous attend dans la barque",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "matteo_ramene"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "matteo"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "les-disparus",
+             "titre": "Rentrer voir Grete",
+             "desc": "Matteo est le seul Défricheur encore en vie. Il rentre avec vous. Reprenez la barque jusqu’au Naufragé, puis allez voir Grete à la Playa : elle vous doit cinq couronnes.",
+             "vers": {
+              "lieu": {
+               "id": "playa"
+              },
+              "qui": "grete"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "rentre"
+         }
+        },
         {
          "id": "r9",
          "label": "S’éloigner."
@@ -89740,8 +90613,67 @@
        "desc": "« Je pars demain. Je dis ça tous les jours. Mais je ne sais pas par où passer. »",
        "choices": [
         {
+         "id": "r3",
+         "label": "« C’est Grete qui m’envoie. On rentre à la Playa. »",
+         "when": {
+          "kind": "flag",
+          "expr": "disparus_confies,!matteo_ramene"
+         },
+         "note": "Matteo vous attend dans la barque",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "matteo_ramene"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "matteo"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "les-disparus",
+             "titre": "Rentrer voir Grete",
+             "desc": "Matteo est le seul Défricheur encore en vie. Il rentre avec vous. Reprenez la barque jusqu’au Naufragé, puis allez voir Grete à la Playa : elle vous doit cinq couronnes.",
+             "vers": {
+              "lieu": {
+               "id": "playa"
+              },
+              "qui": "grete"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "rentre"
+         }
+        },
+        {
          "id": "r9",
          "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "rentre",
+       "desc": "*Il se lève d’un coup.*\n\n« Grete ? Elle a envoyé quelqu’un ? Moi, c’est Matteo. »\n\n*Il attrape les sacs et court vers la barque.*",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Attendez-moi. »"
         }
        ]
       }
@@ -93009,7 +93941,7 @@
      {
       "id": "trois-cordes",
       "kind": {
-       "id": "fournitures-d-expedition"
+       "id": "materiel-d-explorateur"
       },
       "label": "Aux Trois Cordes",
       "scene": {
@@ -93616,10 +94548,8 @@
     },
     "motif": "lieu/ruine",
     "when": {
-     "kind": "not",
-     "of": {
-      "kind": "always"
-     }
+     "kind": "flag",
+     "expr": "disparus_confies"
     },
     "region": {
      "id": "lustrie"

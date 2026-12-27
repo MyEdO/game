@@ -3,7 +3,7 @@
  * celles du noyau (`noyau/preferences.ts`) ; seules les valeurs qui s'écartent de leur défaut s'écrivent. Un stockage
  * absent (`null`) ou qui lève : la valeur reste effective pour la session.
  */
-import { poserLesPreferencesPersistees, preferenceDef, preferencesAPersister, valeurDEntree, type Preference } from '../noyau/index';
+import { choisirLaPreference, poserLesPreferencesPersistees, preferenceDef, preferencesAPersister, valeurDEntree, type Preference } from '../noyau/index';
 import { lireDictionnaire, type Stockage } from '../lib/stockage';
 import type { SonDEffet } from '../data/schemas/sons/registre';
 
@@ -15,13 +15,13 @@ export function chargerLesPreferences(stockage: Stockage | null): void {
   if (persiste) poserLesPreferencesPersistees(persiste);
 }
 
-/** Écrit `valeur` dans la préférence `id` et persiste la table dans `stockage` ; rend son entrée, `undefined` pour un
+/** Écrit `valeur` dans la préférence `id`, pour toute partie ouverte (`choisirLaPreference`), et persiste la table dans `stockage` ; rend son entrée, `undefined` pour un
  *  id inconnu ou une valeur que la forme de l'entrée refuse (`valeurDEntree`) : rien n'est alors écrit. */
 export function reglerUnePreference(stockage: Stockage | null, id: string, valeur: unknown): Preference | undefined {
   const def = preferenceDef(id);
   const conforme = def && valeur !== undefined ? valeurDEntree(def.id, valeur) : undefined;
   if (!def || conforme === undefined) return undefined;
-  def.set(conforme);
+  choisirLaPreference(def.id, conforme);
   const persistees = preferencesAPersister();
   try {
     if (Object.keys(persistees).length) stockage?.setItem(CLE, JSON.stringify(persistees));

@@ -1306,9 +1306,20 @@ describe('les actions d’un décor au formulaire tiré du schéma (#3606 M1e)',
   const choixDuDecor = (s: SessionDEdition, chemin: Segment[]) => choixDuChamp('entite', decor(s), chemin, cadreDeLaSession(s))?.map((c) => c.valeur);
   const fouille = (id: string) => ({ id, flow: { kind: 'sequence', etapes: [] }, unique: true });
 
+  it('la surélévation du décor se relit après réouverture, se corrige et s’efface', () => {
+    const pose = poser('brasero');
+    const haut = jouer(pose, valeur(pose, ['sureleveM'], 1.25));
+    const rouvert = jouer(ouverteSur(sceneEditee(haut)), { geste: 'selectionner', porteur: { sorte: 'entite', id: decor(haut).id } });
+    expect(decor(rouvert).sureleveM).toBe(1.25);
+    expect(refusDeLaValeur(rouvert, valeur(rouvert, ['sureleveM'], -1))).not.toBeNull();
+    const corrige = jouer(rouvert, valeur(rouvert, ['sureleveM'], 0.8));
+    expect(decor(corrige).sureleveM).toBe(0.8);
+    expect(decor(jouer(corrige, valeur(corrige, ['sureleveM'])))).not.toHaveProperty('sureleveM');
+  });
+
   it('une action s’ajoute sous le premier identifiant libre, s’écrit champ par champ, se renomme par son geste dédié sous un identifiant libre seulement ; la dernière retirée, l’utilisable part', () => {
     const pose = poser('brasero');
-    expect(formulaireDe('entite', decor(pose), cadreDeLaSession(pose)).map((f) => f.key)).toEqual(['biaisDeg', 'usable']);
+    expect(formulaireDe('entite', decor(pose), cadreDeLaSession(pose)).map((f) => f.key)).toEqual(['biaisDeg', 'echelle', 'sureleveM', 'verrous', 'usable']);
     expect(decor(jouer(pose, valeur(pose, ['biaisDeg'], 20))).biaisDeg, 'le biais au-delà du cap s’écrit').toBe(20);
     expect(refusDeLaValeur(pose, valeur(pose, ['biaisDeg'], 45)), 'un demi-cran se dit par le cap').not.toBeNull();
     expect(choixDuDecor(pose, ['usable']), 'l’utilisable absent se pose avec sa première action').toEqual([{ actions: [fouille('fouiller')] }]);
@@ -1629,13 +1640,13 @@ describe('les rencontres de la scène éditée, par la table d’écriture de le
   describe('#4227 — désignation du navire de campagne', () => {
     const fiche = vehiculeDuLivreDeTest('navire-du-quai');
     const routier = vehiculeDuLivreDeTest('charrette');
-    const ship = { crew: 1, manoeuvre: 0, lengthM: 5, capacity: 1, oars: { m: 2, crew: 1 }, traits: [] };
+    const ship = { crew: 1, lengthM: 5, capacity: 1, oars: { m: 2, crew: 1 }, traits: [] };
     const catA = catalogueDeTest({
       'terrains.json': [...CAT['terrains.json'].filter((t) => t.id !== eauDuBassin.id), eauDuBassin],
       'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du quai', abbr: 'QUAI', language: 'VF', folder: null }],
-      'vehicles.json': [{ ...fiche, ship }, routier],
+      'vehicles.json': [{ ...fiche, manoeuvre: 0, ship }, routier],
     });
-    const catB = catalogueDeTest({ ...livreDe(catA), 'vehicles.json': [{ ...fiche, hull: undefined, ship }, routier] });
+    const catB = catalogueDeTest({ ...livreDe(catA), 'vehicles.json': [{ ...fiche, hull: undefined, manoeuvre: 0, ship }, routier] });
     const scene: Scene = {
       ...emptyScene('quai', 18, 18, CAT),
       entities: [

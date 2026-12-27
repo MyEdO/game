@@ -30,10 +30,11 @@ export const runesALEveil = (it: ItemInstance, eveil: EveilDeRune, cat: Catalogu
  *  porteur l'a payée, sinon jusqu'au bout de l'Action `action` qui en a révélé le défaut. DPG 33 l.51, l.60 */
 export interface RuneReveillee { objet: string; rune: string; action?: string }
 
-type MomentDuCombat = { round: number; turn: number; actionsDePlus?: number; runesReveillees?: readonly RuneReveillee[] };
+type MomentDuCombat = { round: number; turn: number; actionsDePlus?: number; actionsImmediates?: { readonly reprise?: string | null }; runesReveillees?: readonly RuneReveillee[] };
 
-/** L'Action en cours : son Round, son Tour et son rang dans le Tour. ADE II 04 l.238 */
-export const actionEnCours = ({ round, turn, actionsDePlus = 0 }: MomentDuCombat): string => `${round}/${turn}/${actionsDePlus}`;
+/** L'Action en cours : son Round, son Tour et son rang dans le Tour, ou hors du tour. ADE II 04 l.238 ; VDM 04 l.349 */
+export const actionEnCours = ({ round, turn, actionsDePlus = 0, actionsImmediates }: MomentDuCombat): string =>
+  `${round}/${turn}/${actionsImmediates?.reprise === undefined ? actionsDePlus : 'immediate'}`;
 
 /** Les runes capricieuses éveillées à ce moment du combat ; aucune hors combat. DPG 33 l.60 */
 export const runesReveilleesDe = (combat: MomentDuCombat | null): readonly RuneReveillee[] =>

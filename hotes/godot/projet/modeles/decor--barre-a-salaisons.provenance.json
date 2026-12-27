@@ -1,0 +1,13 @@
+{
+  "model": "decor--barre-a-salaisons.glb",
+  "model_sha256": "50a585cbed98f1665457d2c0675262574de1c86395dd4221e291604bfd736bbb",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

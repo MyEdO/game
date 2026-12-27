@@ -13,6 +13,7 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { stacks } from '../engine/conditions';
 import type { Flow } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import type { CastResult } from '../engine/magic';
 import type { RuleValue } from '../engine/policy';
 import { drFixe } from '../engine/tests.testkit';
@@ -248,7 +249,7 @@ describe('Le moteur alloue le reliquat à l’option (aiOvercastPlan)', () => {
   poserLesSorts(...SORTS);
   const jet = (sl: number): CastResult => ({ cast: true, sl: drFixe(sl), niRequired: 2, roll: 10, target: 85, isCritical: false, isFumble: false });
   const lanceur = combattantDeTest({ id: 'ia', label: 'IA', kind: 'ennemi', pos: { x: 0, y: 0 }, characteristics: { 'force-mentale': 40 } });
-  const heros = (id: string, x: number) => combattantDeTest({ id, label: id, kind: 'heros', pos: { x, y: 0 } });
+  const heros = (id: string, x: number) => combattantDeTest({ id, label: id, kind: 'heros', pos: { x, y: 0 }, weapons: [armeDeTest('dague')] });
   const plan = (s: EntreeVivante<SpellData>, sl: number, ...cibles: ReturnType<typeof heros>[]) =>
     aiOvercastPlan(null, lanceur, { targetId: 'h1' }, s as SpellData, jet(sl), [lanceur, ...cibles]);
 

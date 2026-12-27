@@ -39,7 +39,7 @@ describe('#1318 E4/C4-δ2 — parité « le moteur ne nomme plus d’id, l’ent
       'runes-des-cadai', 'coup-final-du-maitre', 'envol-du-phenix', 'ombres-de-loec', 'voie-de-la-pluie', 'voie-de-la-tempete', 'voie-des-eaux-vives', 'voie-du-faucon', 'voie-du-givre', 'voie-du-soleil',
       'cri-de-guerre-de-khaine', 'dague-de-khaine', 'danse-funeste-de-khaine', 'dard-de-khaine', 'lame-cachee-de-khaine', 'main-de-khaine', 'toucher-de-khaine', 'tourment-eternel-de-khaine',
       'sang-verse-pour-khaine', 'mise-a-mort-pour-khaine', 'don-de-khaine-invoque', 'etreinte-etouffante',
-      'etreinte-gluante', 'flammes-vives', 'guide-ses-lames', 'indestructible', 'ombre-insaisissable',
+      'etreinte-gluante', 'flammes-vives', 'guide-son-invocation', 'indestructible', 'ombre-insaisissable',
       'tir-parfait-de-fanmaris', 'defense-de-leitdorf',
     ].sort());
   });
@@ -143,16 +143,16 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
     expect(porteuses[0].difficultyFrom).toEqual({ gap: 'armyMight', roundTo: 10 });
   });
 
-  it('SERVICES DE LIEU — chaque offre de sorte ouvre l’écran de son établissement, ne se prend qu’à l’interlude, joue ses Tests ou la branche de chacun sur place, ou sert le héros dont il est le bien ou l’Entreprise ; le chantier naval ouvre celui du port (#369, #5476, Lustria 86 l.34-40 ; ADE3 12 l.19 ; ADE3 18 l.19 ; HEPG 49 l.45)', () => {
+  it('SERVICES DE LIEU — chaque offre de sorte ouvre l’écran de son établissement, ne se prend qu’à l’interlude, joue ses Tests ou la branche de chacun sur place, sert le héros dont il est le bien ou l’Entreprise, ou celui qui la paie ; le chantier naval ouvre celui du port (#369, #5476, Lustria 86 l.34-40 ; ADE3 12 l.19 ; ADE3 18 l.19 ; HEPG 49 l.45)', () => {
     type Sorte = (typeof lieuxServices)[number];
     type Offre = NonNullable<Sorte['offres']>[number];
     const ecran = (o: Offre) => (o.flow.kind === 'effet' && o.flow.effet.type === 'ouvrirLEtablissement' ? o.flow.effet.ecran : undefined);
     const exigeSonEntreprise = (c: Offre['when'], sorte: string): boolean =>
       c?.kind === 'gereUneEntreprise' ? c.sorte?.id === sorte : c?.kind === 'all' && c.of.some((x) => exigeSonEntreprise(x, sorte));
     const surPlace = (o: Offre) => /"kind":"test"|"chacunParmi"/.test(JSON.stringify(o.flow));
-    const sansPreneur = (s: Sorte) => !s.bienDeHeros && (s.offres ?? []).some((o) => !ecran(o) && !(o.when && exigeLInterlude(o.when)) && !exigeSonEntreprise(o.when, s.id) && !surPlace(o));
+    const sansPreneur = (s: Sorte) => !s.bienDeHeros && (s.offres ?? []).some((o) => !ecran(o) && !(o.when && exigeLInterlude(o.when)) && !exigeSonEntreprise(o.when, s.id) && !surPlace(o) && o.prix?.payeur !== 'heros');
     expect(lieuxServices.find((s) => s.id === 'chantier')!.offres!.flatMap((o) => (ecran(o) ? [`${o.id}:${ecran(o)}`] : []))).toEqual(['entrer:port']);
-    expect(lieuxServices.filter(sansPreneur).map((s) => s.id), 'une offre de sorte ouvre son écran, attend l’interlude, joue ses Tests ou la branche de chacun, ou sert le tenant').toEqual([]);
+    expect(lieuxServices.filter(sansPreneur).map((s) => s.id), 'une offre de sorte ouvre son écran, attend l’interlude, joue ses Tests ou la branche de chacun, sert le tenant, ou se paie par le héros qui la prend').toEqual([]);
   });
 
   it('toute entrée du catalogue lieux-services.json porte une icône (source unique des icônes de service)', () => {

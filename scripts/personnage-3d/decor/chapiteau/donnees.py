@@ -6,6 +6,8 @@ milieu du marché aux bestiaux : un toit rond en cône, un mât au centre, huit 
   festons pendu à l'égout ;
 - la charpente : le mât et sa boule, un poteau et un hauban tendu vers son piquet à chaque arête du cercle."""
 
+REFERENCES = ("plan de ville du Livre d’Ubersreik : marché aux bestiaux",)
+
 BOIS = ("bois", "bois-chene")
 MATERIAUX = {"chapiteau-de-marche": {"bois": BOIS, "rayure": ("vet1", "toile-rouge"), "fond": ("vet2", "toile-ecrue"),
                                      "corde": ("accent", "corde")}}

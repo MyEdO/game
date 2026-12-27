@@ -91,6 +91,7 @@
     "id": "cimetiere",
     "type": "milieux",
     "label": "Cimetières",
+    "bati": true,
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 9,
@@ -191,6 +192,7 @@
     "id": "village",
     "type": "milieux",
     "label": "Villages",
+    "bati": true,
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 71,
@@ -202,6 +204,7 @@
     "id": "ville",
     "type": "milieux",
     "label": "Villes",
+    "bati": true,
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 71,
@@ -213,6 +216,7 @@
     "id": "route",
     "type": "milieux",
     "label": "Routes",
+    "bati": true,
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 32,
@@ -283,6 +287,7 @@
     "id": "egouts",
     "type": "milieux",
     "label": "Égouts",
+    "bati": true,
     "source": {
       "book": "livre-de-base",
       "page": 336,
@@ -294,6 +299,7 @@
     "id": "ruines",
     "type": "milieux",
     "label": "Ruines",
+    "bati": true,
     "source": {
       "book": "livre-de-base",
       "page": 320,
@@ -317,6 +323,7 @@
     "id": "ungdrin-ankor",
     "type": "milieux",
     "label": "Ungdrin Ankor",
+    "bati": true,
     "source": {
       "book": "lords-of-stone-and-steel",
       "page": 53,
@@ -330,6 +337,7 @@
     "id": "frontiere-naine",
     "type": "milieux",
     "label": "Frontière naine",
+    "bati": true,
     "source": {
       "book": "lords-of-stone-and-steel",
       "page": 53,

@@ -17,7 +17,7 @@ import { garanti } from '../../lib/garanti';
  *  sur la `voie`, après avarie ; Bélier lu dans les Traits du TYPE + Améliorations d'INSTANCE (`belierRam`) ; `struck`, où elle
  *  est frappée. PUR. */
 function toCollisionShip(hull: Combatant, voie: string | undefined, struck?: CollisionShip['struck']): CollisionShip {
-  const { m: conception, avarie } = garanti(propulsionAvarieeDuNavire(hull.creatureId, hull.upgrades, voie, hull.critEntriesSuffered), hull.creatureId, 'propulsion du navire');
+  const { m: conception, avarie } = garanti(propulsionAvarieeDuNavire(hull.creatureId, hull.upgrades, voie, hull), hull.creatureId, 'propulsion du navire');
   const m = mApresAvarie(conception, avarie);
   return { ic: collisionIndex(hull), m, belier: belierRam(hullNavalTraits(hull)), ...(struck ? { struck } : {}) };
 }

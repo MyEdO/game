@@ -113,6 +113,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
         case 'naufrage': return j.moment === 'cloture' ? [...j.rescapes, j.rivage].map((d) => d.nom).join(' ') : '';
         case 'jeuDeTaverne': return j.moment === 'arret' && j.cause === 'sousLaTable' ? j.joueur.nom : '';
         case 'tourbillon': return j.tourbillon.nom;
+        case 'detroit': return j.detroit.nom;
         case 'batailleDeMasse': return `${j.allie.nom} ${j.ennemi.nom}`;
         case 'corruption': return j.porteur.nom;
         case 'combat': return j.moment === 'bilan' ? [...j.adversaires, ...j.morts, ...j.horsDeCombat].map((d) => d.nom).join(' ') : '';

@@ -5,6 +5,7 @@ import {
   candidatsOfferts, compagnieParId, effectifDeLaCompagnie, exporterLaSauvegarde, fenetreDuJeu, flowFromEffects, gesteDeResoudreLeTour, lieuEnVue, lireSave, type SaveGame,
 } from '../../../src/noyau';
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
+import { neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { rangeesDesSites } from '../../../src/data/schemas/catalogue/sites';
 import type { GameOp } from '../../../src/engine/ops';
 import { jeuBranche } from '../../../src/noyau/branchement';
@@ -30,7 +31,7 @@ import { jouerLeTourDeCampagne, ouvrirLaRencontre, rendreLeRapport } from '../..
 import { REGLAGE_DU_TOUR } from '../contenu';
 import { COMPOSITION, type Bande } from '../livre';
 import { brouillonLeve, JEU, leverLaBande, leverLeMembre } from '../partie';
-import { ouvrirLaCampagne, recharger, sauver } from './bandes.testkit';
+import { IA_EN_LIGNE, ouvrirLaCampagne, recharger, sauver } from './bandes.testkit';
 import { attaquerAuCroisement, draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 
 const QUAND = '2026-01-01T00:00:00.000Z';
@@ -134,6 +135,7 @@ describe('une bande de Malepierre chez son joueur', () => {
     expect([gesteDeResoudreLeTour(etat(o)).refus, ordresDAnna()], 'présente, le tour l’attend').toEqual([{ motif: 'ordresAttendus', sieges: ['Anna'] }, []]);
     etat(o).poserLeReseau(fermerLeSiege(net, 1));
     tenirLeGroupe(o);
+    neGarderQue(o.partie, { factions: ['soeurs-de-sigmar', 'peaux-vertes'], ...IA_EN_LIGNE });
     jouerLeTourDeCampagne(o, JEU);
     expect([ordresDAnna(), etat(o).tourDeCampagne!.numero]).toEqual([[tourDeCampagne!.numero], tourDeCampagne!.numero + 1]);
     expect([compagnieParId(etat(o), bande)!.pilotage, compagnieParId(etat(o), bande)!.participant]).toEqual([undefined, 1]);

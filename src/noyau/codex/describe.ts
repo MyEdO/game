@@ -29,6 +29,7 @@ import { t } from '../../i18n';
 import {
   humanizeFlow,
   humanizeFlowSentence,
+  humanizeFormula,
   humanizeOp,
   humanizeCondition,
   dureeDeLaFeuille,
@@ -39,7 +40,6 @@ import {
   optionsDites,
   repartitionDite,
   formuleSignee,
-  humanizeFormula,
 } from './humanize';
 
 /** Octrois de carrière (`grantCareerSkill`/`grantCareerTalent`) — affichés à part (cross-réf cliquable),
@@ -74,7 +74,7 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
       return f.sinon ? `${base}${t('codex.tech.sinon', { sinon: flowSummary(f.sinon, etats, cat) })}` : base;
     }
     case 'test': {
-      const sujet = `${testSkillLabel(f.test, cat) ?? ''}${precisionsDuJet(f.test, cat)}`;
+      const sujet = `${testSkillLabel(f.test, cat) ?? ''}${precisionsDuJet(f.test, etats, cat)}`;
       const oppose = f.test.opposed ? t('codex.tech.oppose', { attaquant: f.test.opposed.attackerLabel ?? f.test.opposed.attacker }) : '';
       return t(f.test.interlocuteur ? 'codex.tech.jetDeLInterlocuteur' : f.test.chacun ? `codex.tech.jetChacun.${f.test.chacun}` as const : 'codex.tech.jet', { oppose, sujet, ok: flowSummary(f.reussite, etats, cat), ko: flowSummary(f.echec, etats, cat) });
     }
@@ -91,6 +91,7 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
       const faire = flowSummary(f.faire, etats, cat);
       return typeof f.qui === 'object' ? t('codex.tech.pourChaque.auChoix', { qui: adversairesAuChoixDits(f.qui.auChoix, cat), faire }) : t(f.aPortee ? 'codex.tech.pourChaque.aPortee' : 'codex.tech.pourChaque', { faire });
     }
+    case 'quantite': return t('codex.tech.quantite', { tire: f.tire, min: humanizeFormula(f.min, cat), max: humanizeFormula(f.max, cat), puis: flowSummary(f.puis, etats, cat) });
     case 'repeter': return t('codex.tech.repeter', { n: humanizeFormula(f.fois, cat), faire: flowSummary(f.faire, etats, cat) });
   }
 }
@@ -161,6 +162,7 @@ function flowOpRows(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): Cod
     case 'repartition': return f.effets ? flowOpRows(f.effets, etats, cat) : [];
     case 'pourChaque':
     case 'repeter': return flowOpRows(f.faire, etats, cat);
+    case 'quantite': return flowOpRows(f.puis, etats, cat);
   }
 }
 
@@ -198,6 +200,9 @@ export const effetDeLOption = ({ remplace, sort, ajoute, effects, epargne, attri
   sort?.degatsContre && t('codex.surincantation.degats', { v: degatsContreDits(sort.degatsContre, etats, cat) }),
   ajoute?.zone !== undefined && t('codex.surincantation.ajoutDeZone', { v: formuleSignee(ajoute.zone, cat) }),
   ajoute?.cibles !== undefined && t('codex.surincantation.ajoutDeCibles', { v: formuleSignee(ajoute.cibles, cat) }),
+  ajoute?.lengthMeters !== undefined && t('codex.surincantation.ajoutDeLongueur', { v: formuleSignee(ajoute.lengthMeters, cat) }),
+  ajoute?.largeurM !== undefined && t('codex.surincantation.ajoutDeLargeur', { v: formuleSignee(ajoute.largeurM, cat) }),
+  ajoute?.hauteurM !== undefined && t('codex.surincantation.ajoutDeHauteur', { v: formuleSignee(ajoute.hauteurM, cat) }),
   ajoute?.duree !== undefined && t('codex.surincantation.duree', { v: formuleSignee(ajoute.duree, cat) }),
   effects && humanizeFlow(effects, etats, cat),
   epargne && (epargne === 'tout' ? t('codex.surincantation.epargneTout') : t('codex.surincantation.epargne', { n: epargne })),

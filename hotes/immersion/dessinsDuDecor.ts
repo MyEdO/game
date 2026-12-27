@@ -4,6 +4,7 @@ import type { Atmosphere } from './atmosphere';
 import { ebaucheDe } from './ebauche';
 import { massesSousLesRameaux, matiereDesRameaux, OMBRE_DES_MASSES, rameauxDe } from './feuillages';
 import type { DessinDuDecor } from './portee';
+import { faireTourner } from './rouages';
 
 /** En multiples du rayon d'un modèle : où finit son dessin plein, puis son ébauche, soit deux pixels et demi de rayon au champ de la
  *  marche. */
@@ -29,6 +30,7 @@ export async function dessinsDuDecor(maillage: InstancedMesh, atmosphere: Atmosp
     m.instanceMatrix.copy(maillage.instanceMatrix);
     return m;
   };
+  if (maillage.userData.tourne) for (const m of [material].flat()) faireTourner(m, atmosphere);
   if (!enFeuilles) return [{ dessin: maillage, deM: 0, aM: fin }, ...(reduite ? [{ dessin: comme(reduite, material, true), deM: fin, aM: loin }] : [])];
   const pleine = material as MeshStandardMaterial, lointaine = reduite ?? geometry, { map, color, side } = pleine;
   const mate = (part: number) => new MeshLambertMaterial({ name: FEUILLAGE, map, color: color.clone().multiplyScalar(part), side });

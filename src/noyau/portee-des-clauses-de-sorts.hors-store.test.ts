@@ -282,10 +282,10 @@ describe('« +1 Talent » ajoute un niveau à qui l’a déjà', () => {
 describe('Caresse de Rhya : dix minutes à se manifester (LDB 43 l.20)', () => {
   const caresser = () => {
     const combat = auCombat({ id: 'c', x: 3, kind: 'heros', plus: { characteristics: { sociabilite: 90 } as Combatant['characteristics'], wounds: { ...blessuresDeBase(60), current: 10 }, diseases: [contractDisease('fievre-du-rongeur', { incubation: 'instant' })!] } as Partial<Combatant> }, { id: 'e', x: 7 });
-    incanter(combat, 'caresse-de-rhya', 'c');
+    incanter(combat, 'caresse-de-rhya', 'c', 'blessures');
     prendre(combat.banc, 'caresse-de-rhya', 'effet');
     valider(combat.banc);
-    repondre(combat.banc, 'blessures', 'maladie');
+    repondre(combat.banc, 'maladie');
     expect([combat.qui('c').wounds.current, combat.qui('c').diseases?.length]).toEqual([10, 1]);
     return combat;
   };

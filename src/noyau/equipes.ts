@@ -17,6 +17,7 @@ import { creditBourse, faitsDuMouvement, payWithAllocation } from './bourseFlow'
 import { avecLaCompagnie, effectifDeLaCompagnie, equipesDe, placeDuHeros } from './compagnies';
 import type { IdDeCompagnie, IdDeProfil } from './designations';
 import { biensTenus, niveauDe } from './developpement';
+import { tientSaBourse } from './lieutenants';
 import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { demarquer, marquer } from './marques';
@@ -71,14 +72,14 @@ export function rentrerAuRepaire(get: Get, set: Set, c: Compagnie): number {
   return compte;
 }
 
-/** Chaque équipe remet à son chef vivant sa part de sa bourse (`PART_DU_CHEF`), dite au journal. */
+/** Chaque équipe remet à son chef vivant sa part des bourses de ses membres (`PART_DU_CHEF`), hors de qui tient la sienne (`tientSaBourse`), dite au journal. */
 export function remettreLesParts(get: Get, set: Set): void {
   for (const { ref, heroId } of biensTenus(get())) {
     const chef = placeDuHeros(get(), heroId)?.heros;
     if (!chef || chef.dead) continue;
     const debits = Object.fromEntries(equipesDe(get(), ref).flatMap(({ id }) => effectifDeLaCompagnie(get(), id)).flatMap((h) => {
       const part = Math.floor(toBrass(bourseOf(h)) * PART_DU_CHEF);
-      return part > 0 && !h.dead ? [[h.id, fromBrass(part)] as const] : [];
+      return part > 0 && !h.dead && !tientSaBourse(get(), h) ? [[h.id, fromBrass(part)] as const] : [];
     }));
     const total = Object.values(debits).reduce((n, m) => n + toBrass(m), 0);
     if (total === 0 || !payWithAllocation(get, set, { debits, motif: 'gages' })) continue;

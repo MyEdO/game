@@ -12,9 +12,13 @@ type CompagnieDeDepart = NonNullable<SaveGame['data']['compagnies']>[number];
  *  compagnies assaillantes puis celles qui défendent, toutes amenées au lieu. */
 interface AssautDeTest { lieu: IdDeLieu; graine: number; camps: (save: SaveGame) => readonly [CompagnieDeDepart[], CompagnieDeDepart[]] }
 
-/** L'assaut `assaut` d'une partie neuve de `jeu`, joué jusqu'à la chute d'une porte, ou la fin de la bataille : son issue,
- *  son round, celui où une porte n'a plus de Blessures (`porteAZero`), sa scène, et l'effectif de chaque camp. */
-export function jouerUnAssaut({ contenu, ouvrir, sauver, recharger }: PartieDeCampagne, { lieu, graine, camps }: AssautDeTest) {
+/** Où en est la porte d'un assaut : le round en cours, et celui où elle n'a plus eu de Blessures. */
+interface EtatDeLaPorte { round: number; porteAZero: number | undefined }
+
+/** L'assaut `assaut` d'une partie neuve de `jeu`, joué jusqu'à la chute d'une porte, la fin de la bataille, ou ce que
+ *  `prouve` attend de sa porte (issue `prouvee`) : son issue, son round, celui où une porte n'a plus de Blessures
+ *  (`porteAZero`), sa scène, et l'effectif de chaque camp. */
+export function jouerUnAssaut({ contenu, ouvrir, sauver, recharger }: PartieDeCampagne, { lieu, graine, camps }: AssautDeTest, prouve: (p: EtatDeLaPorte) => boolean = () => false) {
   const neuve = ouvrir(1);
   const save = JSON.parse(exporterLaSauvegarde(sauver(neuve, '2026-01-01T00:00:00.000Z'))) as SaveGame;
   neuve.partie.fermer();
@@ -33,7 +37,8 @@ export function jouerUnAssaut({ contenu, ouvrir, sauver, recharger }: PartieDeCa
       if (e.battle && portes(e).some((c) => c.wounds.current <= 0)) porteAZero ??= e.battle.round;
       return !!e.battle && !e.battle.over && portes(e).length < intactes;
     };
-    const arret = jouerLesGestesAttendus(derivee, [derivee.lancement], {}, (e) => (forcee(e) ? { issue: 'porteForcee' } : e.battle?.over ? { issue: e.battle.over } : null), forcee);
+    const finie = (e: Jeu) => (forcee(e) ? 'porteForcee' : e.battle?.over ? e.battle.over : e.battle && prouve({ round: e.battle.round, porteAZero }) ? 'prouvee' : null);
+    const arret = jouerLesGestesAttendus(derivee, [derivee.lancement], {}, (e) => { const issue = finie(e); return issue && { issue }; }, (e) => finie(e) !== null);
     const { battle, scene } = derivee.partie.etat();
     return { round: battle?.round, porteAZero, scene: scene!.id, effectifs: enPresence.map((camp) => camp.reduce((n, c) => n + c.reserve.length, 0)), issue: 'fin' in arret ? arret.fin.issue : arret };
   } finally {

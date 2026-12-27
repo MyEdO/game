@@ -8,6 +8,7 @@ import { arriverAuLieu } from './lieuFlow';
 import { designeLeLieu, lieuDuGroupe, placeById, visiblePlaces, type WorldMap, type MapPlace } from './worldMap';
 import { condCtx } from './bourseFlow';
 import { testValue, type TestDesigne } from '../engine/skills';
+import { tireLaCoque } from '../engine/shipCritical';
 import { hasCondition, isOutOfAction, rentrerDansLaRencontre } from '../engine/conditions';
 import { fateSaveOrDie } from '../engine/fortune';
 import { coeurDeLaPartie, regle } from '../data/schemas/catalogue/catalogue';
@@ -20,6 +21,7 @@ import { humanControlled } from './netOwnership';
 import { EMBARK_CHILD_NATURES } from '../engine/possession';
 import { detruireLaPossession, perdreLeNavireDeCampagne } from './possessionsFlow';
 import { appliquerAuNavire, navireVise } from './navireOps';
+import { ecrireLePorteur } from './monde/combatants';
 import type { CascadeStep } from './pendings';
 import type { Get, Set } from './flowTypes';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -118,10 +120,12 @@ function sombrerAvecLeNavire(get: Get, set: Set): Applique {
 }
 
 /** Les possessions qui accompagnent `proprietaires` sombrent avec le navire, leurs bêtes noyées : chacune quand le sort de son
- *  propriétaire est joué, pour qu'un lien de vie n'éprouve que les vivants. MDG 13 l.674 ; ADE3 70 l.49 ; #6877 */
+ *  propriétaire est joué, pour qu'un lien de vie n'éprouve que les vivants ; celles qui le tiraient (`tireLaCoque`) n'étaient pas à
+ *  son bord. MDG 13 l.674 ; ADE3 70 l.49 ; TOS 24 l.9 ; #6877 */
 function coulerLesPossessions(get: Get, set: Set, proprietaires: readonly string[]): Applique {
   return get().possessions.filter((p) => !p.destroyed && p.location.kind === 'avec-son-proprietaire'
-    && EMBARK_CHILD_NATURES.has(p.nature) && proprietaires.includes(p.ownerId))
+    && EMBARK_CHILD_NATURES.has(p.nature) && proprietaires.includes(p.ownerId)
+    && !(p.nature === 'bete' && tireLaCoque({ station: p.corps?.station }, get().catalogue)))
     .flatMap((p) => detruireLaPossession(get, set, p.uid, { libelle: t('wreck.title') }, { genre: 'noyade' }));
 }
 
@@ -228,6 +232,7 @@ function finishShipwreck(get: Get, set: Set, naufrage: NaufrageEnCours, nages: N
   });
   const rescapes = heros.filter((h) => h.issue === 'nage').map(({ id, nom }) => ({ id, nom }));
   const lines: EntreeDuJournal[] = [];
+  set((s) => ecrireLePorteur(s, s.possessions.flatMap((p) => (p.nature === 'bete' && tireLaCoque({ station: p.corps?.station }, get().catalogue) ? [p.uid] : [])), (c) => ({ ...c, station: undefined })));
   if (shore) lines.push(entreeDeJalon({ flux: 'naufrage', moment: 'cloture', rescapes, rivage: designeLeLieu(get().worldMap, shore.id) }));
   // #686
   if (rescapes.length && shore) arriverAuLieu(get, set, shore);

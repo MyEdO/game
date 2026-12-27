@@ -18,7 +18,7 @@ import {
   type ActionOfferte,
   type CapaciteId,
 } from './monde/usable';
-import { ramasserHorsCombat } from './objetsAuSol';
+import { aPorteeDuGroupe, ramasserHorsCombat } from './objetsAuSol';
 import { type SceneEntity, Scene, dialoguesDeLaScene } from './monde/scene';
 import { ouvrirDialogue } from './dialogue';
 import { placesJouables, RANG_MENEUR, seatPoseOf, releaseSeat, memeCase, type SeatPose, assignSeat } from './monde/seating';
@@ -40,7 +40,7 @@ import type { PorteurDuFlow, Suite } from './pendings';
 import { EMPTY_FLOW, flowEffects, reecrireFlow, refusDAcces, walkFlow, type FlowTest } from '../engine/flowCore';
 import { peutTenter, refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { removeEntity } from './combatPlacement';
-import { aPorteeDe, cheminsDuGroupe, corpsSolideEn, exploreMovePlan, exploreSeatPlan, type ExploreMovePlan } from './monde/exploreNav';
+import { cheminsDuGroupe, corpsSolideEn, exploreMovePlan, exploreSeatPlan, type ExploreMovePlan } from './monde/exploreNav';
 import { ficheExigeeDuPnjDeScene, nomDEntite } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
@@ -70,6 +70,8 @@ import type { Jeu, PendingInteract } from './etat';
 import type { Combatant, EffectSource } from '../engine/types';
 import type { RoomFocus } from './monde/rooms';
 import type { Pt } from './monde/path';
+import { ouvrirParMoyen } from './verrous';
+import { estMoyenDOuverture } from './monde/moyensDOuverture';
 import { sourceDeLaGraine } from './rollSeam';
 
 type JeuDExploration = Jeu & Partial<CatalogueDeLaPartie>;
@@ -189,7 +191,7 @@ export function offresDesHeros(s: JeuDExploration): { heroId: string; actionId: 
 
 /** Pourquoi l'offre `actionId` de l'entité `entityId` ne se joue pas (`jouerAction`), dans l'ordre : une fenêtre tient
  *  la main, le combat, l'offre absente (hors des offres d'`actionsDe`, d'une entité en embuscade, ou pendant un dialogue),
- *  hors de portée (`aPorteeDe`, sauf l'assise, mesurée à l'abord de sa place), puis le refus d'ouverture du Flow que
+ *  hors de portée (`aPorteeDuGroupe`, sauf l'assise, mesurée à l'abord de sa place), puis le refus d'ouverture du Flow que
  *  l'action authorée joue (`refusDOuvrirLeFlow`), puis son prix que les bourses ne couvrent pas (`refusDuPrix`), ou, pour
  *  une capacité, un personnage qui refuse d'interagir avec chaque héros présent (`refusDInteragir`, LDB 21 l.39) ;
  *  `null` : elle se joue. Verdict UNIQUE du verbe et de son offre
@@ -213,7 +215,7 @@ function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: stri
     if (refus) return refus;
   }
   if (!ent || !offre) return { motif: 'offreAbsente', action: nomDeLOffreVisee(ent?.usable?.actions ?? [], actionId) };
-  if (offre.origine !== 'assise' && !aPorteeDe(s.scene, s.partyPos, ent)) return { motif: 'actionHorsDePortee', action: dataLabel(offre.label) };
+  if (offre.origine !== 'assise' && !aPorteeDuGroupe(s, ent)) return { motif: 'actionHorsDePortee', action: dataLabel(offre.label) };
   const action = offre.origine === 'authoree' ? ent.usable?.actions?.find((a) => a.id === actionId) : undefined;
   if (action) return refusDeLOffre(s, action, flowRestant(ent.id, action, s.flags));
   return offre.origine === 'capacite' ? refusDInteragir(s, ent.id) : null;
@@ -349,7 +351,7 @@ function decouverteDesOffres(s: JeuDExploration) {
   const { scene } = s;
   if (!scene || s.dialogue) return [];
   return scene.entities.flatMap((ent) => {
-    if (enEmbuscade(ent) || !aPorteeDe(s.scene, s.partyPos, ent)) return [];
+    if (enEmbuscade(ent) || !aPorteeDuGroupe(s, ent)) return [];
     const offres = offresDe(s, scene, ent);
     if (!offres.length) return [];
     const connu = entiteConnue(s, ent);
@@ -441,11 +443,11 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
     // Les offres OUVERTES à l'assise (`porteDOffre`) : UNE se joue, et le verbe dit son refus ; N se servent à la pastille.
     const offres = offresServies(s, sc, ent).filter((o) => porteDOffre(sc, ent, o.origine, cat).ok);
     const seule = offres.length === 1 ? offres[0] : null;
-    if (aPorteeDe(s.scene, s.partyPos, ent)) return seule ? { kind: 'jouer', id: ent.id, actionId: seule.id } : null;
+    if (aPorteeDuGroupe(s, ent)) return seule ? { kind: 'jouer', id: ent.id, actionId: seule.id } : null;
     return plan ? { kind: 'rejoindre', plan, pending: { id: ent.id, ...(seule ? { actionId: seule.id } : null), at: plan.dest } } : null;
   }
   if (ent?.kind === 'personnage' && connue(ent)) {
-    if (aPorteeDe(s.scene, s.partyPos, ent)) return { kind: 'refus', raison: { motif: 'figurantMuet', qui: nomDe(ficheExigeeDuPnjDeScene(s, ent, null)) } };
+    if (aPorteeDuGroupe(s, ent)) return { kind: 'refus', raison: { motif: 'figurantMuet', qui: nomDe(ficheExigeeDuPnjDeScene(s, ent, null)) } };
     return marcherOu(sansChemin);
   }
   // DÉCOR qui OCCUPE sa case (`corpsSolideEn`) : on s'en approche, sinon on le dit. Un décor
@@ -544,7 +546,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       }
     },
     interagirAvecLEntite: (entityId) => {
-      const { scene, partyPos, catalogue } = get();
+      const { scene, catalogue } = get();
       if (!scene) return;
       const ent = scene.entities.find((e) => e.id === entityId);
       if (!ent || enEmbuscade(ent)) return;
@@ -564,8 +566,8 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       // (#1687, `placesJouables`) — le clic y reste inerte au lieu de servir une raison de refus.
       const places = placesDe(scene, entityId, catalogue);
       if (seLeverDe(get, set, entityId)) return;
-      const horsPortee = !aPorteeDe(scene, partyPos, ent);
-      // Trop loin ou autre étage : la portée se lit à la SOURCE UNIQUE (`exploreNav.aPorteeDe`, qui
+      const horsPortee = !aPorteeDuGroupe(get(), ent);
+      // Trop loin ou autre étage : la portée se lit à la SOURCE UNIQUE (`aPorteeDuGroupe`, qui
       // compte l'étage). Ici, aucune des affordances de proximité ne s'ouvre ; le déplacement-puis-fouille
       // est armé par l'UI (poserLInteraction).
       if (!horsPortee) {
@@ -608,6 +610,10 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       }
       if (offre.origine === 'assise') {
         if (!seLeverDe(get, set, entityId)) sasseoirA(get, set, entityId);
+        return;
+      }
+      if (offre.origine === 'verrou') {
+        if (estMoyenDOuverture(actionId)) ouvrirParMoyen(get, set, entityId, actionId, get().party);
         return;
       }
       if (offre.origine === 'objet-pose') {

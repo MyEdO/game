@@ -25,6 +25,7 @@ import { echelleDe, estContinue, sceneMetresPerTile } from '../../geometry/grid'
 import { reachTiles } from '../../engine/engagement';
 import { isStructure } from '../../engine/structures';
 import { estCoqueTerrestre, isVehicle } from '../../engine/coque';
+import { estDansLEau } from '../../engine/ops';
 import { chebyshev, distanceEntre, porteeEnCases } from '../../engine/grid';
 import { verticalTiles } from './relief';
 import { espaceDeLaScene, type CorpsEnPlace, type PiedPose } from './espaceDeLaScene';
@@ -291,13 +292,20 @@ function empreinteSeparee(scene: Scene, p: Pt, n: number, hHaut: number, cat: Ca
   return footprintTiles(p, n).every((t) => solSepare(scene, { ...t, z: p.z ?? 0 }, hHaut, cat));
 }
 
+/** Se touche-t-on de `a` à `b` : à la même altitude, ou d'une coque en plongée à un corps qui vit sous l'eau (`estDansLEau`).
+ *  LDB 85 l.437 ; DPG 30 l.115 */
+export function aMemeAltitude(a: Combatant, b: Combatant, cat: Catalogue): boolean {
+  const [bas, haut] = (a.altitude ?? 0) <= (b.altitude ?? 0) ? [a, b] : [b, a];
+  return (a.altitude ?? 0) === (b.altitude ?? 0) || (!haut.altitude && isVehicle(bas) && estDansLEau(haut, cat));
+}
+
 /** Distance de CONTACT, dans l'unité du plan : celle de tout ce qui dit « au contact » (Allonge, adjacence, Surnombre).
- *  `Infinity` entre deux altitudes (`Combatant.altitude`, LDB 85 l.437), quand un plancher sépare l'empreinte du plus bas du sol du plus haut (`empreinteSeparee`, lu à la
+ *  `Infinity` entre deux altitudes (`aMemeAltitude`), quand un plancher sépare l'empreinte du plus bas du sol du plus haut (`empreinteSeparee`, lu à la
  *  scène), ou quand une arête les sépare pour le coup (`horizontalDeContact`). La séparation verticale se lit à
  *  l'échelle `sceneMetresPerTile` de `scene`. Au déplacement libre, `ecartDesCorps`, `Infinity` quand le bâti les sépare
  *  (`Espace.separe`). Sans scène, ni plafond ni arête. LDB 13 l.114 ; LDB 15 l.12. */
 export function distanceDeContact(scene: Scene | null, a: Combatant, b: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  if (!a.pos || !b.pos || (a.altitude ?? 0) !== (b.altitude ?? 0)) return Infinity;
+  if (!a.pos || !b.pos || !aMemeAltitude(a, b, cat)) return Infinity;
   if (scene?.deplacement === 'libre') return espaceDeLaScene(scene, cat).separe(a.pos, b.pos) ? Infinity : ecartDesCorps(scene, { ...a, pos: a.pos }, { ...b, pos: b.pos }, cat);
   const [bas, posBas, posHaut] = (a.pos.h ?? 0) <= (b.pos.h ?? 0) ? [a, a.pos, b.pos] : [b, b.pos, a.pos];
   if (scene && empreinteSeparee(scene, posBas, footprintN(bas, cat), posHaut.h ?? 0, cat)) return Infinity;

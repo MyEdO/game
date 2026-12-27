@@ -11,16 +11,25 @@ import { findTableEntryIndex, tableOuverte } from './tables';
 type ShipSize = EntreeDuDataset<'shipHullSizes'>['size'];
 
 /** Ce qui dit la voie d'une coque : son véhicule et la voie qu'elle suit. */
-export type CoqueEnVoie = Pick<CombatantEnVoie, 'creatureId' | 'voie'>;
+export type CoqueEnVoie = Pick<CombatantEnVoie, 'creatureId' | 'voie' | 'altitude'>;
 /** Ce qu'un trajet dit de sa voie : celle de la coque qu'il mène (`CombatantEnVoie.voie`). */
 export type TrajetEnVoie = { readonly vehicle?: Pick<CombatantEnVoie, 'voie'> } | null;
 
-/** La voie en vigueur d'une coque : celle du trajet, sinon la sienne, sinon la première de son véhicule.
- *  MSRC 07 l.48-58, l.172-178 ; MDG 13 l.9, l.568-582 */
+/** La voie sous la surface du véhicule `vehiculeId`, s'il plonge. DPG 30 l.107-119 */
+export const voieDePlongee = (vehiculeId: string | undefined, cat: Catalogue): string | undefined =>
+  entreeDe('vehicles', vehiculeId, cat)?.voies.find(({ voie }) => procedureDeLaVoie(voie.id, cat) === 'plongee')?.voie.id;
+
+/** Les pieds dont la coque `c` dépasse la profondeur sûre de son véhicule (`vehicles.json › profondeurSure`), 0 au-dessus.
+ *  DPG 30 l.115, l.119 */
+export const excesDeProfondeur = ({ creatureId, altitude = 0 }: Pick<Combatant, 'creatureId' | 'altitude'>, cat: Catalogue): number =>
+  Math.max(0, -altitude - (entreeDe('vehicles', creatureId, cat)?.profondeurSure ?? Infinity));
+
+/** La voie en vigueur d'une coque : sous la surface, celle où elle plonge ; sinon celle du trajet, sinon la sienne, sinon la première de son véhicule.
+ *  MSRC 07 l.48-58, l.172-178 ; MDG 13 l.9, l.568-582 ; DPG 30 l.115 */
 export function voieEnVigueur(
   coque: CoqueEnVoie, trajet: TrajetEnVoie | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): string | undefined {
-  return trajet?.vehicle?.voie ?? coque.voie ?? premiereVoie(coque.creatureId, cat);
+  return ((coque.altitude ?? 0) < 0 ? voieDePlongee(coque.creatureId, cat) : undefined) ?? trajet?.vehicle?.voie ?? coque.voie ?? premiereVoie(coque.creatureId, cat);
 }
 
 /** La première voie du véhicule `vehiculeId`. */
@@ -55,6 +64,20 @@ export const ligneDeSurcharge = (surcharge: CargoOverload, ref: LigneDeDR['ref']
 export function isVehicle(c: Pick<Combatant, 'bodyShape'>): boolean {
   return c.bodyShape === 'vehicule';
 }
+
+/** `c` est-il un véhicule attelé, ou une monture, en marche ? SWC 05 l.49, l.101 ; EDOC 07 l.314, l.330 */
+export const seDeplace = (c: Pick<Combatant, 'conduite'> | undefined): boolean => !!c?.conduite?.allure;
+
+/** Ce que contient le véhicule `v`, en Points d'Encombrement : son chargement, sinon la somme de ceux de ses bords. EDOC 07 l.231-243 ;
+ *  EW 16 l.17 */
+export function chargementDuVehicule(v: Pick<VehicleData, 'chargement' | 'bords'> | undefined): number | undefined {
+  const bords = v?.bords?.flatMap((b) => b.chargement ?? []) ?? [];
+  return v?.chargement ?? (bords.length ? bords.reduce((n, enc) => n + enc, 0) : undefined);
+}
+
+/** Comment le véhicule `c` se défend en mêlée (`vehicles.json › defense`) ; `undefined` : il ne se défend pas. EW 19 l.116 */
+export const defenseDuVehicule = (c: Pick<Combatant, 'bodyShape' | 'creatureId'>, cat: Catalogue): VehicleData['defense'] =>
+  (isVehicle(c) ? entreeDe('vehicles', c.creatureId, cat)?.defense : undefined);
 
 /** EDOC 07 l.184-186 */
 export const estCoqueTerrestre = (vehiculeId: string | undefined, cat: Catalogue = catalogueDuProcessus()): boolean =>

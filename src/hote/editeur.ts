@@ -18,9 +18,9 @@ import { GENRES_DU_TERRAIN, LISTES_DU_TERRAIN, type ListeDuTerrain } from '../da
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { environnementDeSceneSchema } from '../data/schemas/grammaire/valeurs';
 import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue } from '../data/schemas/catalogue/libelles';
+import { VERROUS_AU_PLUS, verrouSchema } from '../data/schemas/grammaire/arete';
 import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
 import { carriereOuverteA } from '../data/schemas/catalogue/carrieresAleatoires';
-import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { levelsForCareer, premierNiveau } from '../data/schemas/catalogue/porteurs';
 import { matieresDuCatalogue } from '../data/schemas/catalogue/matieres';
 import {
@@ -65,6 +65,8 @@ import {
   projetEdite,
   sceneEditee,
   secretAuteur,
+  verrousAuteur,
+  type Verrou,
   segmentDeLaSelection,
   apparencesCrenelables,
   structuresDeLArete,
@@ -568,7 +570,7 @@ export interface ZonesDeLEditeur {
    * marchand (`merchant`), son jeu de taverne (`tavernGame`), sa veille des malades (`veilleLesMalades`), son
    * importance (`important`), son apparence (`appearance`), sans tenue pour un PNJ de carrière, ses couleurs par
    * emplacement de palette, son animation (`anim`) et, d'une coque, son véhicule (`vehicule`), ses Améliorations
-   * (`upgrades`), ses postes (`postes`) et, d'un aéronef, son altitude (`altitude`), et, d'un membre d'équipage, sa station (`station`),
+   * (`upgrades`), ses postes (`postes`) et, d'un aéronef ou d'un véhicule qui plonge, son altitude (`altitude`), et, d'un membre d'équipage, sa station (`station`),
    * au contexte de sa fiche (`choixDuChamp`) : un preset, chacun de ceux que le narratif déclare, par son nom (toute référence narrative
    * offre les entrées du registre qu'elle désigne, `entreesNarratives`) ; un dialogue, chacun de ceux que sa scène
    * déclare (`dialoguesDeLaScene`) ; un poste neuf ou la pièce d'un poste, chaque engin de siège (`siegeEngines`), un
@@ -1020,7 +1022,7 @@ function libelleDeLaRangeeTiree({ id, tirage }: EntreeDuDataset<'generateurs'>['
   if (tirage.sur === 'carrieres') return garanti(entreeDe('careers', rangee, cat), rangee, 'carrière tirée').label;
   const table = tirage.sur === 'table' ? tirage.table : tirage.tables[rangees[tirage.etape.id]];
   if (table.type === 'especesAleatoires') return garanti(entreeDe('species', rangee, cat), rangee, 'espèce tirée').label;
-  return rangeesNommees(cat).find((r) => r.table.id === table.id && r.rangee.id === rangee)?.rangee.label ?? rangee;
+  return entreeDe('effectTables', table.id, cat)?.entries.find((r) => r.id === rangee)?.label ?? rangee;
 }
 
 /** Le formulaire qui tire du générateur `gen` en imposant la rangée de certaines étapes (`{ type: 'tirer', args:
@@ -1158,7 +1160,7 @@ function inspecteurDEntite(s: SessionDEdition, ent: Scene['entities'][number], b
       types.map((o) => boutonDEdition(`entite/type/${o.id}`, o.label, { geste: 'entite', patch: { ref: o.id } }, idDuCorps(ent) === o.id)), 'liste')] : []),
     choix('entite/cap', t('ecran.editeur.entite.cap'), caps),
     choixDeLaCouche(s, 'entite/couche', ent.z ?? 0, (z) => ({ geste: 'entite', patch: { z } })),
-    ...(ent.kind === 'prop' ? [...lumiere(ent), ...places(s, ent), ...identifiantsDesActions(ent)] : []),
+    ...(ent.kind === 'prop' ? [...lumiere(ent, s.catalogue), ...places(s, ent), ...identifiantsDesActions(ent)] : []),
     ...(ent.postes?.length ? poste(s, ent, ent.postes[0]) : []),
     ...(ent.postes?.length || ent.vehicule
       ? equipe(s, ent, 'equipage', ent.crewIds ?? [], (crewIds) => ({ geste: 'entite', patch: { crewIds } }))
@@ -1174,10 +1176,11 @@ function inspecteurDEntite(s: SessionDEdition, ent: Scene['entities'][number], b
 const PAS_DE_RAYON = 1;
 
 /** La lumière du décor `ent` : l'allumer ou l'éteindre ; allumée, son rayon et son ton. */
-function lumiere(ent: Scene['entities'][number]): (Choix | Ligne | Bouton)[] {
-  const allumer = boutonDEdition('lumiere', t('ecran.editeur.lumiere'), { geste: 'entite', patch: { light: ent.light ? null : lumiereAllumee(ent) } }, !!ent.light);
-  const l = ent.light;
-  if (!l) return [allumer];
+function lumiere(ent: Scene['entities'][number], cat: Catalogue): (Choix | Ligne | Bouton)[] {
+  const l = lumiereAllumee(ent, cat);
+  const allumer = boutonDEdition('lumiere', t('ecran.editeur.lumiere'), { geste: 'entite', patch: { light: ent.light ? null : l } }, !!ent.light);
+  if (!ent.light) return [allumer];
+  const heritee = ent.light.radiusM === undefined ? null : { radiusM: ent.light.radiusM };
   const rayon = (r: number) => ({ geste: 'entite' as const, patch: { light: { ...l, radiusM: r } } });
   return [
     allumer,
@@ -1185,8 +1188,8 @@ function lumiere(ent: Scene['entities'][number]): (Choix | Ligne | Bouton)[] {
     boutonDEdition('lumiere/moins', t('ecran.editeur.lumiere.moins'), rayon(l.radiusM - PAS_DE_RAYON), false, l.radiusM - PAS_DE_RAYON < PAS_DE_RAYON ? t('ecran.editeur.lumiere.plancher') : null),
     boutonDEdition('lumiere/plus', t('ecran.editeur.lumiere.plus'), rayon(l.radiusM + PAS_DE_RAYON)),
     choix('lumiere/ton', t('ecran.editeur.lumiere.ton'), [
-      boutonDEdition('lumiere/ton/herite', t('ecran.editeur.lumiere.ton.herite'), { geste: 'entite', patch: { light: { radiusM: l.radiusM } } }, l.tone === undefined),
-      ...lightTones.map((ton) => boutonDEdition(`lumiere/ton/${ton.id}`, ton.label, { geste: 'entite', patch: { light: { ...l, tone: ton.id } } }, l.tone === ton.id)),
+      boutonDEdition('lumiere/ton/herite', t('ecran.editeur.lumiere.ton.herite'), { geste: 'entite', patch: { light: heritee } }, l.tone === undefined),
+      ...lightTones.map((ton) => boutonDEdition(`lumiere/ton/${ton.id}`, ton.label, { geste: 'entite', patch: { light: { ...ent.light, tone: ton.id } } }, l.tone === ton.id)),
     ], 'liste'),
   ];
 }
@@ -1773,8 +1776,40 @@ const arrondi = (m: number) => Math.round(m * 100) / 100;
 const surLArete = (patch: PatchDArete | null, brouillon?: BrouillonDArete | null): GesteDEdition =>
   ({ geste: 'arete', ...(patch ? { patch } : {}), ...(brouillon !== undefined ? { brouillon } : {}) });
 
+/** Les verrous `verrous` de la porte sélectionnée : de chacun, son genre, sa qualité hors d'une corde, d'une serrure sa clé
+ *  parmi les objets du projet et si elle est magique, le retirer ; en ajouter un, une serrure de porte classique. */
+function verrousDeLInspecteur(s: SessionDEdition, verrous: readonly Verrou[]): (Choix | Bouton)[] {
+  const ecrire = (suite: readonly Verrou[]) => surLArete({ verrous: suite.length ? [...suite] : null, ...(suite.length ? { closed: true } : {}) });
+  const { genre: genres, qualite: qualites } = verrouSchema.shape;
+  const objets = objetsInstanciablesDuProjet(projetEdite(s).narratif, s.catalogue);
+  return [
+    ...verrous.flatMap((v, rang) => {
+      const id = `arete/verrou/${rang}`;
+      const avec = (suite: Verrou) => ecrire(verrous.map((x, i) => (i === rang ? suite : x)));
+      const { qualite = 'classique', cle, genre: _genre, ...reste } = v;
+      return [
+        choix(`${id}/genre`, t('ecran.editeur.inspecteur.verrou', { n: rang + 1 }), [
+          ...genres.options.map((g) => boutonDEdition(`${id}/genre/${g}`, libelleDeValeur(genres, g),
+            avec({ ...reste, genre: g, ...(g === 'corde' ? {} : { qualite }), ...(g === 'serrure' && cle ? { cle } : {}) }), v.genre === g)),
+          boutonDEdition(`${id}/magique`, t('ecran.editeur.inspecteur.verrou.magique'), avec(v.magique ? sansMagie(v) : { ...v, magique: true }), !!v.magique),
+          boutonDEdition(`${id}/retirer`, t('ecran.editeur.inspecteur.verrou.retirer'), ecrire(verrous.filter((_, i) => i !== rang))),
+        ]),
+        ...(v.genre === 'corde' ? [] : [choix(`${id}/qualite`, t('ecran.editeur.inspecteur.verrou.qualite'),
+          qualites.unwrap().options.map((q) => boutonDEdition(`${id}/qualite/${q}`, libelleDeValeur(qualites.unwrap(), q), avec({ ...v, qualite: q }), v.qualite === q)))]),
+        ...(v.genre === 'serrure' ? [choix(`${id}/cle`, t('ecran.editeur.inspecteur.verrou.cle'), [
+          boutonDEdition(`${id}/cle/aucune`, t('ecran.editeur.inspecteur.verrou.cle.aucune'), avec(sansCle(v)), !cle),
+          ...objets.map((o) => boutonDEdition(`${id}/cle/${o.id}`, o.label, avec({ ...v, cle: { id: o.id } }), cle?.id === o.id)),
+        ], 'liste')] : []),
+      ];
+    }),
+    ...(verrous.length < VERROUS_AU_PLUS ? [boutonDEdition('arete/verrou/ajouter', t('ecran.editeur.inspecteur.verrou.ajouter'), ecrire([...verrous, { genre: 'serrure', qualite: 'classique' }]))] : []),
+  ];
+}
+const sansCle = ({ cle: _cle, ...reste }: Verrou): Verrou => reste;
+const sansMagie = ({ magique: _magique, ...reste }: Verrou): Verrou => reste;
+
 /** L'inspecteur de l'arête sélectionnée de la session `s` (vide sans elle) : cloison ou porte ; d'une porte, fermée au
- *  départ et secrète, la difficulté de Perception et la face d'où elle se découvre ; d'une cloison, fenêtre, volets
+ *  départ et secrète, la difficulté de Perception et la face d'où elle se découvre, et ses verrous ; d'une cloison, fenêtre, volets
  *  clos ; d'une fenêtre ou d'une cloison à Structure, franchissable, la hauteur d'allège et la chute suspendue ; son matériau, son apparence, son escalade (échelle,
  *  paroi : difficulté, Grimpeur requis) ; la supprimer. Ce que le schéma exige sans valeur par défaut (la difficulté et
  *  la face d'une porte secrète, l'allège d'une croisée franchissable) attend au brouillon de la session, dit en alerte. */
@@ -1812,6 +1847,7 @@ function inspecteurDArete(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
         ...(secret.difficulty && secret.face ? [] : [ligne('arete/secreteIncomplete', t('ecran.editeur.inspecteur.secrete.incomplete'), 'alerte')]),
       );
     }
+    elements.push(...verrousDeLInspecteur(s, verrousAuteur(seg)));
   } else {
     elements.push(bascule('fenetre', !!seg.window, seg.window ? surLArete({ window: null }, seg.structure ? undefined : sans('crossable')) : surLArete({ window: true })));
     if (seg.window) elements.push(bascule('volets', !!seg.shuttered, surLArete({ shuttered: seg.shuttered ? null : true })));

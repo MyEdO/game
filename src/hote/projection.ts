@@ -15,7 +15,9 @@ import type { WallPart } from '../data/schemas/structureAppearance.types';
 import { coqueDesPonts } from '../data/schemas/grammaire/carte-ascii';
 import { depuisBase64 } from '../lib/base64';
 import { garanti } from '../lib/garanti';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { listeEt, t } from '../i18n';
+import { texteDeLaRevelation } from './journal';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
 import type { PlayerText } from '../i18n/playerText';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
@@ -34,10 +36,14 @@ import {
   CLIC_DU_CHAMP,
   coupe,
   enTeteDuPorteur,
-  interlocuteursEnScene,
+  etatDeLaJauge,
+  jaugesTenues,
+  sureteDe,
   isEngagedWith,
   offreArmee,
   mouvementDuTour,
+  corpsQuiPorte,
+  pointsDuCorps,
   echelleDe,
   sceneMetresPerTile,
   fenetreDuJeu,
@@ -215,6 +221,7 @@ import {
   type PresenceRevelee,
   couperLeTrajet,
   type EndroitDeLaCarte,
+  interlocuteursEnScene,
 } from '../noyau/index';
 
 /** La boîte `b` du plan `monde`, au repère de son cadre, ne coupe-t-elle aucun nom montré au niveau d'indice `niveau`,
@@ -362,7 +369,7 @@ export interface CombattantProjete {
   engage: boolean;
   /** Ses États (`conditions`), chacun avec sa valeur. */
   etats: { id: string; valeur: number }[];
-  /** La hauteur de son vol, en pieds (`Combatant.altitude`) ; 0 au sol. */
+  /** La hauteur de son vol, en pieds (`Combatant.altitude`) ; 0 au sol, négative sous la surface de l'eau. */
   altitude: number;
   /** D'une coque (`isVehicle`), l'id de la rangée de chacun de ses Critiques en vigueur (`critEntriesSuffered`) ; vide pour un corps. */
   critiques: string[];
@@ -384,6 +391,8 @@ export interface CombattantProjete {
   /** Le dessin du véhicule entier qu'il est, à son cap, et son sommet (`vueDuVehicule`) ; `null` : ni véhicule, ni
    *  dessin. */
   vue: (VueDuVehicule & { sommet: number }) | null;
+  /** La réserve du véhicule qu'il est (`VehicleData.reserve`) : son score et sa plage sûre ; absente sans réserve. EW 18 l.7-15 */
+  reserve?: { id: string; libelle: string; score: number; surete: [min: number, max: number] };
   /** Le côté de l'empreinte de son corps, en cases (`footprintN` : 2 pour un Grand). */
   empreinte: number;
   /** Le rayon (m) de son corps (`rayonDuCorps`), sur une scène au déplacement libre. */
@@ -707,12 +716,14 @@ export interface Projection {
   journal: number;
 }
 
-/** L'aperçu du premier clic : son genre, sa cible ou sa case, son coût, et le couvert de sa cible que l'attaque aperçue
+/** L'aperçu du premier clic : son genre, sa cible ou sa case, les cases que couvre en chemin le corps qui se déplace
+ *  (`casesDuTrajet`, vide sans déplacement), son coût, et le couvert de sa cible que l'attaque aperçue
  *  applique (`couvertDeLApercu`), `null` sans couvert ou sans attaque. */
 export interface Apercu {
   genre: string;
   cible: string | null;
   case: [x: number, y: number, z: number] | null;
+  chemin: [x: number, y: number, z: number][];
   cout: number | null;
   couvert: ModLine | null;
 }
@@ -808,6 +819,8 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
   const d = actif ? distanceDeCombat(etat.scene, actif, c, cat) : Infinity;
   const corps = etat.battle ? garanti(actorIn(etat, c.id), c.id, 'corps du combattant projeté') : c;
   const vehicule = vehiculeDuCombattant(c, capEnCombat(etat, c.id), cat);
+  const reserve = jaugesTenues(corps, cat).find((j) => j.surete);
+  const surete = reserve && sureteDe(corps, reserve, cat);
   return {
     id: c.id,
     nom,
@@ -828,6 +841,7 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
     ...apparenceDuCombattant(corps, cat, !!etat.battle),
     vehicule,
     vue: vehicule && vueDuVehicule(vehicule, cat),
+    ...(surete && { reserve: { id: reserve.id, libelle: reserve.label, score: etatDeLaJauge(corps.jauges, reserve).score, surete: [surete.min, surete.max] as [number, number] } }),
     empreinte: footprintN(c, cat),
     ...(etat.scene?.deplacement === 'libre' && { rayonM: rayonDuCorps(c, sceneMetresPerTile(etat.scene), cat) }),
     creature: c.creatureId ?? null,
@@ -966,7 +980,7 @@ function formesBaties(scene: Scene, cat: Catalogue) {
   const poses = posesDesDecors(scene, cat);
   const idDeLaPose = (pose: (typeof poses)[number]) => pose.entId ?? pose.cle;
   const faces = new Map(poses.flatMap((pose) => {
-    const volume = facesDuDecor(pose.prop, { ancre: pose.ancre, facing: pose.cap, biaisDeg: pose.biaisDeg, baseHeightM: pose.piedM }, metresParCase, cat);
+    const volume = facesDuDecor(pose.prop, { ancre: pose.ancre, facing: pose.cap, biaisDeg: pose.biaisDeg, echelle: pose.echelle, baseHeightM: pose.piedM }, metresParCase, cat);
     return volume ? [[idDeLaPose(pose), volume.map((f) => faceEnVue(f, cat))] as const] : [];
   }));
   const toits = buildRoofs(scene, undefined, cat).map((r) => ({
@@ -1228,17 +1242,29 @@ const herosMeneurDAbord = (etat: Jeu): Combatant[] => {
 
 const tranche = <T>(liste: readonly T[], n: number): { liste: T[]; enPlus: number } => ({ liste: liste.slice(0, n), enPlus: Math.max(0, liste.length - n) });
 
+/** Les cases que couvre, chacune une fois et jusqu'à son arrivée, le corps qui suit le déplacement de l'aperçu de `b` : celui
+ *  de l'actif, ou celui qui le porte (`corpsQuiPorte`, `pointsDuCorps`). */
+function casesDuTrajet(etat: EtatPourLaProjection, b: NonNullable<Jeu['battle']>): Apercu['chemin'] {
+  const a = b.preview, actif = activeCombatant(b);
+  if (!a || !actif || !('path' in a)) return [];
+  const cat = catalogueDu(etat);
+  const fin = 'dest' in a ? a.dest : a.tile, corps = corpsQuiPorte(b.combatants, actif);
+  const arrivee = a.path.findIndex((p) => p.x === fin.x && p.y === fin.y && (p.z ?? 0) === (fin.z ?? 0));
+  const cases = a.path.slice(0, arrivee < 0 ? undefined : arrivee + 1).flatMap((p) => pointsDuCorps(etat.scene, corps, p, cat));
+  return [...new Map(cases.map(({ x, y, z = 0 }) => [cleDeLaCase(x, y, z), [x, y, z] as Apercu['chemin'][number]])).values()];
+}
+
 /** L'aperçu du premier clic (`battle.preview`), `null` sans aperçu ou pour une cible hors de vue pendant
  *  `personneChoisie` ; son couvert, celui de l'aperçu d'attaque (`apercuDuPreview`). */
-export function apercuDe(etat: Jeu): Apercu | null {
+export function apercuDe(etat: EtatPourLaProjection): Apercu | null {
   const a = etat.battle?.preview;
   if (!a) return null;
   if ('targetId' in a) {
     if (fenetreDuJeu(etat)?.etape?.kind === 'personneChoisie' && !porteurEnVue(etat, a.targetId)) return null;
     const attaque = apercuDuPreview(() => etat);
-    return { genre: a.kind, cible: a.targetId, case: null, cout: 'cost' in a ? a.cost : null, couvert: attaque ? couvertDeLApercu(attaque) : null };
+    return { genre: a.kind, cible: a.targetId, case: null, chemin: casesDuTrajet(etat, etat.battle!), cout: 'cost' in a ? a.cost : null, couvert: attaque ? couvertDeLApercu(attaque) : null };
   }
-  return { genre: a.kind, cible: null, case: [a.tile.x, a.tile.y, a.tile.z ?? 0], cout: 'cost' in a ? a.cost : null, couvert: null };
+  return { genre: a.kind, cible: null, case: [a.tile.x, a.tile.y, a.tile.z ?? 0], chemin: casesDuTrajet(etat, etat.battle!), cout: 'cost' in a ? a.cost : null, couvert: null };
 }
 
 /** Une case que le champ peint au tour de l'actif : sa zone (`porteesDuTour`, `pose` sous une zone en pose), la case, son coût. */
@@ -1439,7 +1465,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
         }
       : null,
     gestes: b ? null : tranche(gestesDExploration(etat), bornes.gestes),
-    presences: presencesRevelees({ ...etat, catalogue: cat }),
+    presences: presencesRevelees({ ...etat, catalogue: cat }).map(({ faits, ...p }) => (faits ? { ...p, nom: dataLabel(faits.map(texteDeLaRevelation).join(' ')) } : p)),
     exploration: b || !etat.scene
       ? null
       : {

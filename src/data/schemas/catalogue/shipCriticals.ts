@@ -6,8 +6,8 @@ import { deDeLaTableTiree, type DeDeTable } from '../../../engine/tables';
 type DocumentDeCritiques = EntreeDuDataset<'critiquesDeCoque'>;
 
 export type ShipCritEntry = DocumentDeCritiques['entries'][number];
-/** Ce qu'un Critique de coque fait à l'ÉQUIPAGE (`crewHit`) : QUI encaisse (`crewTarget`), et une épreuve (`test`) ou des
- *  ops certaines (`ops`). MDG 13 l.763 ; MSRC 07 l.78, l.82, l.86, l.94 */
+/** Ce qu'un Critique de coque (`crewHit`) ou un Problème de véhicule (`victimes`) fait à ceux que la coque porte : QUI
+ *  encaisse (`crewTarget`), des ops certaines (`ops`) et une épreuve (`test`). MDG 13 l.763 ; MSRC 07 l.78-94 ; SWC 05 l.95 */
 export type ShipCrewHit = NonNullable<ShipCritEntry['crewHit']>;
 export type CrewTarget = ShipCrewHit['crewTarget'];
 

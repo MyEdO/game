@@ -21,7 +21,8 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { t } from '../i18n';
 import type { TableStepDef } from './cascade';
-import { refusDOuvrirLeFlow } from './combatEffects';
+import { entreesDeLEmission, refusDOuvrirLeFlow } from './combatEffects';
+import { emitCombatEvent } from './combatEvents';
 import { noteEvent } from './evenementDuJour';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -250,6 +251,7 @@ function jouerLaRencontre(get: Get, set: Set, table: TableDeRencontre, id: strin
   const jouee = refus === null ? rangee : { ...rangee, consequence: undefined };
   // La rangée tirée se journalise avant sa conséquence, que `runFlow` journalise en la jouant.
   get().ecrireAuJournal(entreeDeDonnee({ category: 'effectTableRows', id }, { nature: 'rangeeCommune', jet: jet.naturel, libelle: dataLabel(label) }), referent);
+  get().ecrireAuJournal(entreesDeLEmission(get, set, (sink) => emitCombatEvent('onRencontre', { get, set, battle: null, audience: heros, sink }))); // DSLF 079 l.69
   return { applique: [...(refus === null ? [] : [entreeDeRefus(refus)]), ...jouerLaRangee(get, set, jouee, heros, { referent })] };
 }
 

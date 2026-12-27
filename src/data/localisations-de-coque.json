@@ -38,7 +38,8 @@
       "book": "mer-des-griffes",
       "page": 115,
       "note": "MDG 13 l.573-582"
-    }
+    },
+    "ebranleLeMoteur": true
   },
   {
     "id": "equipements",
@@ -111,6 +112,47 @@
     }
   },
   {
+    "id": "rouages",
+    "type": "localisations-de-coque",
+    "label": "rouages",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 27,
+      "note": "EW 19 l.120-124"
+    },
+    "nonVisable": true
+  },
+  {
+    "id": "piece",
+    "type": "localisations-de-coque",
+    "label": "pièce",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 27,
+      "note": "EW 19 l.129"
+    }
+  },
+  {
+    "id": "chaudiere",
+    "type": "localisations-de-coque",
+    "label": "chaudière",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 27,
+      "note": "EW 19 l.130"
+    }
+  },
+  {
+    "id": "acces",
+    "type": "localisations-de-coque",
+    "label": "accès",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 27,
+      "note": "EW 19 l.131"
+    }
+  },
+  {
     "id": "pont",
     "type": "localisations-de-coque",
     "label": "pont",
@@ -125,10 +167,20 @@
     "type": "localisations-de-coque",
     "label": "moteur",
     "source": {
-      "book": "empire-en-ruine",
-      "page": 38,
-      "note": "EER 014 l.53-58"
-    }
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.315-351 ; MSRC 12 l.255-265 ; EER 014 l.53-58"
+    },
+    "alsoIn": [
+      {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 69
+      },
+      {
+        "book": "empire-en-ruine",
+        "page": 38
+      }
+    ]
   },
   {
     "id": "ballon",

@@ -14,6 +14,8 @@ primitive qui la porte (son rang dans la recette). Des losanges à deux gradins,
 
 Écart à la recette, tenu dans son enveloppe : les quatre gradins de la hotte de `foyer-central` sont un seul rampant."""
 
+REFERENCES = ("aucune illustration au corpus",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 PIERRE = {"pierre": ("corps", "pierre-atre")}
 MATERIAUX = {

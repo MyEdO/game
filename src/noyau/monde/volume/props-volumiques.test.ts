@@ -217,7 +217,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'feu-camp', 'brasero', 'chandelier', 'lampadaire', 'lanterne-de-poupe', 'marmite', 'foyer-de-forge',
       'barriere', 'cloture', 'palissade', 'balustrade-loge', 'bastingage', 'escalier-bois', 'escalier-loge',
       'gargouille', 'menhir', 'rocher', 'stalagmite', 'autel', 'arche-ruine', 'fontaine', 'puits',
-      'sarcophage', 'tombe', 'gibet', 'pilori', 'cage', 'cercle-runique', 'gravats',
+      'sarcophage', 'cercueil-ouvert', 'tombe', 'gibet', 'pilori', 'cage', 'cercle-runique', 'gravats',
       'arbre', 'grand-chene', 'grand-hetre', 'tilleul', 'bouleau', 'pommier', 'saule', 'haie-de-buis', 'if-taille', 'massif-de-fleurs', 'hetre', 'orme', 'pin', 'arbre-mort', 'souche', 'buisson', 'champignon', 'roseaux', 'nenuphars', 'tas-foin', 'terrier',
       'cocon', 'toile', 'oeuf-dragon', 'cadavre', 'ossements', 'crane-monstre', 'trophee-cranes', 'mare-sang',
       'detritus', 'banniere-chaos', 'etendard', 'rack-lances', 'tas-or', 'bourse', 'cle', 'lettre', 'panneau',
@@ -249,7 +249,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'bac-de-trempe', 'meule-de-remouleur', 'outils-muraux', 'presentoir-de-lames', 'bas-fourneau',
       // #7260 — les tavernes et les auberges d'Ubersreik.
       'lustre-a-bougies', 'vaisselier', 'table-de-cuisine', 'diable-de-debardeur', 'crochets-de-debardeur',
-      'tableau-des-equipes', 'casiers-a-lettres', 'lits-superposes', 'paillasse',
+      'tableau-des-equipes', 'casiers-a-lettres', 'lits-superposes', 'paillasse', 'nid-de-chiffons',
       'guichet-de-poste', 'harnais-au-mur', 'table-de-jeu', 'latrines', 'soue-a-cochons',
       'alcove-a-banquettes', 'table-de-des', 'oratoire-de-ranald', 'table-de-comptable', 'butin-recele', 'jambons-pendus',
       // #7260 — l'Enclos à Chiens, les Ratiers de Wahlund et les Ailes du Pégase.
@@ -273,12 +273,14 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'chien', 'chat', 'rat', 'cochon', 'mouton', 'ours',
       // #7264 — le chevalet des tables de Morgenseite et des quais, les éventaires du Chemin du Magicien.
       'chevalet-de-menu', 'eventaire-de-livres', 'eventaire-d-herbes', 'eventaire-de-curiosites',
+      // #7264 — les tapis qui tiennent dans une case.
+      'natte-de-jonc', 'peau-d-ours',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
     // #3198 — les grands décors gardent, par leur corps, les cases que leur billboard déclarait.
-    ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'cheval', 'cheval-de-selle', 'boeuf', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'grande-tablee', 'grande-table-dressee', 'lit-double', 'tapis', 'appentis-a-chevaux', 'portail-de-cour', 'atre-a-chaudron', 'atre-a-broche', 'comptoir-de-soupe', 'engrenage-geant',
+    ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'cheval', 'cheval-de-selle', 'boeuf', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'grande-tablee', 'grande-table-dressee', 'lit-double', 'tapis', 'tapis-d-arabie', 'tapis-aux-etoiles', 'chemin-de-couloir', 'tapis-raye', 'appentis-a-chevaux', 'portail-de-cour', 'atre-a-chaudron', 'atre-a-broche', 'comptoir-de-soupe', 'engrenage-geant',
       'pan-de-mur-gothique', 'pan-de-mur-gothique-brise', 'pan-de-mur-a-etages', 'pan-de-mur-ecroule', 'pan-de-bibliotheque',
       'maitre-autel-de-sigmar', 'portail-gothique', 'estrade', 'charpente-tombee'], () => ({ ns: [2, 1], eo: [1, 2] })),
-    ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'table-ronde-2-bancs', 'statue-de-chien', 'tete-monolithique', 'racines-etrangleuses', 'cabane-sur-pilotis', 'masure-de-bois-flotte', 'chaines-au-roc', 'voute-tombee', 'beffroi'], () => ({ ns: [2, 2], eo: [2, 2] })),
+    ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'hutte-de-peaux', 'table-ronde-2-bancs', 'statue-de-chien', 'tete-monolithique', 'racines-etrangleuses', 'cabane-sur-pilotis', 'masure-de-bois-flotte', 'chaines-au-roc', 'voute-tombee', 'beffroi'], () => ({ ns: [2, 2], eo: [2, 2] })),
     ...tableTotale(['portique-a-fronton'], () => ({ ns: [3, 2], eo: [2, 3] })),
     ...tableTotale(['tribune', 'balustrade-bois', 'drakkar'], () => ({ ns: [3, 1], eo: [1, 3] })),
     ...tableTotale(['cadran-d-horloge'], () => ({ ns: [3, 3], eo: [3, 3] })),
@@ -347,6 +349,42 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'lanterne-fermee', 'seaux-a-incendie', 'table-des-plaques', 'tableau-des-plaques',
       'enseigne-des-meuniers', 'comptoir-a-farine', 'pateres-aux-blouses', 'restes-de-la-fete',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
+    // #7264 — le mobilier des intérieurs d'Ubersreik, en versions pauvre et riche.
+    ...tableTotale(['lit-de-planches', 'lit-a-colonnettes', 'lit-double-a-colonnettes'], () => ({ ns: [2, 1], eo: [1, 2] })),
+    ...tableTotale([
+      'coffre-de-planches', 'coffre-peint', 'coffre-sculpte', 'armoire-de-planches', 'armoire-a-corniche', 'etagere-de-planches', 'bibliotheque-a-fronton',
+      'chaise-paillee', 'chaise-a-haut-dossier', 'tabouret-a-trois-pieds', 'tabouret-de-velours', 'banc-de-rondin', 'banc-a-dossier',
+      'table-a-treteaux', 'table-a-balustres', 'bureau-de-planches', 'bureau-a-caissons', 'roue-aux-bougies', 'lustre-de-laiton',
+      'chandelle-au-clou', 'applique-au-miroir', 'miroir-dore', 'caisse-a-claire-voie', 'tonneau-ouvert',
+      'portrait-de-dame', 'portrait-d-ancien', 'paysage-au-mur', 'nature-morte-au-mur',
+    ], () => ({ ns: [1, 1], eo: [1, 1] })),
+    // #7264 — le Chemin du Magicien, le Théâtre des Variétés, la charcuterie de Satrioli, la Chapelle du Graal et le temple d'Ulric d'Ubersreik.
+    ...tableTotale([
+      'rayonnage-a-echelle', 'comptoir-du-bouquiniste', 'table-de-livres', 'sechoir-a-simples', 'rayonnage-de-simples', 'claies-a-simples', 'grande-armille',
+      'ciel-etoile-au-mur', 'rayonnage-de-globes', 'casier-a-plis', 'table-de-copiste', 'panier-de-rouleaux', 'modeles-d-ecriture', 'meuble-a-tiroirs',
+      'comptoir-a-balance', 'mur-de-charmes', 'table-de-cristaux', 'presse-a-relier', 'cousoir', 'cuirs-pendus', 'mur-de-couronnes', 'gradins-de-bouquets',
+      'etabli-de-tresseuse', 'chassis-de-coulisse', 'loge-d-apparat', 'guichet-du-theatre', 'affiches-de-theatre', 'barre-a-salaisons',
+      'enseigne-des-salaisons', 'billot-de-charcutier', 'saloir', 'autel-de-myrmidia', 'fresque-de-la-dame', 'fresque-du-chevalier', 'fresque-au-destrier',
+      'fresque-du-serment', 'poteau-aux-ecussons', 'poteau-a-l-encensoir', 'pilier-du-graal', 'autel-du-graal', 'ecu-aux-fleches', 'cierge-sur-socle',
+      'table-aux-cierges', 'ecu-a-l-epee', 'casque-aux-offrandes', 'fresque-au-navire', 'fresque-au-cerf', 'fresque-au-siege', 'frise-aux-lys',
+      'panneau-sculpte', 'volets-du-graal', 'gobelet-terni', 'cierge-eteint', 'colonne-de-balcon', 'tableau-des-varietes', 'masque-dore',
+      'tete-de-loup-de-pierre', 'depouille-de-loup-blanc', 'marteaux-du-loup-blanc',
+    ], () => ({ ns: [1, 1], eo: [1, 1] })),
+    ...tableTotale(['gradin-de-balcon', 'gradin-de-balcon-haut'], () => ({ ns: [2, 1], eo: [1, 2] })),
+    ...tableTotale(['cadre-de-scene'], () => ({ ns: [4, 1], eo: [1, 4] })),
+    ...tableTotale(['flamme-d-ulric'], () => ({ ns: [2, 2], eo: [2, 2] })),
+    ...tableTotale([
+      'rose-des-vents',
+    ], () => ({ ns: [2, 2], eo: [2, 2] })),
+    ...tableTotale([
+      'plateau-de-scene',
+    ], () => ({ ns: [3, 2], eo: [2, 3] })),
+    ...tableTotale([
+      'rampe-de-chandelles', 'rideau-rouge', 'toile-de-fond',
+    ], () => ({ ns: [3, 1], eo: [1, 3] })),
+    ...tableTotale([
+      'rang-de-fauteuils', 'appui-de-velours', 'comptoir-du-charcutier', 'rayon-des-salaisons', 'ossuaire-des-prisonniers',
+    ], () => ({ ns: [2, 1], eo: [1, 2] })),
   };
 
   it('la liste des empreintes attendues couvre EXACTEMENT le catalogue des recettes', () => {
