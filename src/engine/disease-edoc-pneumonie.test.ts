@@ -52,7 +52,7 @@ const cat = catalogueDeTest({
           reussite: { kind: 'sequence', etapes: [] },
           echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{
             op: 'aggravateSymptom', disease: { id: pneumonie }, symptom: { id: symptome('fievre') }, severity: 'grave',
-            otherwise: [{ op: 'grantSymptom', disease: { id: pneumonie }, symptom: { id: symptome('toxine') } }],
+            sinon: [{ op: 'grantSymptom', disease: { id: pneumonie }, symptom: { id: symptome('toxine') } }],
           }] } },
         },
       },

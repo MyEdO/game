@@ -99,7 +99,7 @@ describe('des marins aux rangs, et retour (MyEdO/game#7672)', () => {
   const rangs = (o: PartieAuGroupe) => nombreDHommes(compagnieParId(o.partie.etat(), groupe(o))!.effectif);
 
   it('des marins débarquent tenir une place, des hommes de la place embarquent au même métier ; nul ne naît ni ne se perd', () => {
-    const o = partie({ [A]: { garnison: [{ id: SOLDAT, nombre: 3 }, { id: MARIN, nombre: 2 }] } }, { sous: RESUMEES, party: [heros('meneur', 40, [])] });
+    const o = partie({ [A]: { garnison: [{ id: SOLDAT, count: 3 }, { id: MARIN, count: 2 }] } }, { sous: RESUMEES, party: [heros('meneur', 40, [])] });
     try {
       const refus = (profil: typeof SOLDAT, nombre: number, de: Affectation['de'], vers: Affectation['vers']) => refusDAffecter(o.partie.etat(), groupe(o), { profil, nombre, de, vers })?.motif;
       const affecter = (nombre: number, de: Affectation['de'], vers: Affectation['vers']) => auSiege(o, 'affecterDesHommes', [groupe(o), { profil: MARIN, nombre, de, vers }]);

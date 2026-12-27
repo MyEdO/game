@@ -606,7 +606,7 @@ export const avecLeGabarit = (ent: SceneEntity, id: string): SceneEntity => auxG
 /** `ent` sans son `rang`-ième gabarit. */
 export const sansLeGabarit = (ent: SceneEntity, rang: number): SceneEntity => auxGabarits(ent, gabaritsDe(ent).filter((_, i) => i !== rang));
 
-/** Un choix d'un gabarit appliqué : sa clé (`competences:<rang>`, `talents:<rang>`, `options:<id>` ou l'adresse d'une
+/** Un choix d'un gabarit appliqué : sa clé (`skills:<rang>`, `talents:<rang>`, `options:<id>` ou l'adresse d'une
  *  dotation), son nom, ses valeurs et celle retenue. */
 export interface ChoixDuGabarit { cle: string; libelle: string; valeurs: Choix[]; valeur: string | undefined }
 /** Un gabarit que le personnage applique : son rang, son id, son nom et ses choix. */
@@ -622,11 +622,10 @@ export function gabaritsDuPersonnage(ent: SceneEntity): GabaritDuPersonnage[] {
   return gabaritsDe(ent).map((g, rang) => {
     const gabarit = entreeDe('creatureTemplates', g.id, catalogue())!;
     const avancement = choixOuvertsDuGabarit(g.id, catalogue(), porteurDe(ent).groups).map(({ sorte, rang: r, options }) => {
-      const ds = sorte === 'competences' ? 'skills' : 'talents';
       const retenu = g.choix?.[sorte]?.[r];
       return {
-        cle: `${sorte}:${r}`, libelle: sorte === 'competences' ? 'Compétence' : 'Talent',
-        valeurs: options.map((o) => ({ id: refKey(o.id, o.spec), label: libelleDeDesignation(ds, o) })), valeur: retenu && refKey(retenu.id, retenu.spec),
+        cle: `${sorte}:${r}`, libelle: sorte === 'skills' ? 'Compétence' : 'Talent',
+        valeurs: options.map((o) => ({ id: refKey(o.id, o.spec), label: libelleDeDesignation(sorte, o) })), valeur: retenu && refKey(retenu.id, retenu.spec),
       };
     });
     const choisis = (g.choix?.dotations ?? {}) as ChoixDeDotation;
@@ -650,7 +649,7 @@ export function auChoixDuGabarit(ent: SceneEntity, rang: number, cle: string, va
   return auxGabarits(ent, gabaritsDe(ent).map((g, i) => {
     if (i !== rang) return g;
     const [sorte, r] = cle.split(':');
-    if (sorte === 'competences' || sorte === 'talents') {
+    if (sorte === 'skills' || sorte === 'talents') {
       const liste = [...(g.choix?.[sorte] ?? [])];
       const { id, spec } = parseRefKey(valeur);
       liste[Number(r)] = { id, ...(spec ? { spec } : {}) };
@@ -1089,7 +1088,7 @@ function aLObjet(ent: SceneEntity, id: string, changer: (v: ObjetDAuteur | undef
 /** L'objet d'auteur `v` à `nombre` exemplaires (unités d'une munition), son port et sa somme gardés. */
 function auNombre(v: ObjetDAuteur | undefined, nombre: number): ObjetDAuteur {
   const objet = typeof v === 'object' ? v : { ...(v ? { porte: true as const } : {}) };
-  return { ...objet, nombre };
+  return { ...objet, count: nombre };
 }
 
 /** Une possession du PNJ telle que sa fiche la compte (`ficheDuCombattant`) : l'objet du catalogue (`id`) ou le texte
@@ -1143,7 +1142,7 @@ export function avecLaPossession(ent: SceneEntity, p: Pick<PossessionDuPersonnag
 export function sansLaPossession(ent: SceneEntity, { id, texte }: Pick<PossessionDuPersonnage, 'id' | 'texte'>): SceneEntity {
   if (!id) return auxObjetsLibres(ent, (ent.objetsLibres ?? []).filter((l) => l.text !== texte));
   const sans = aLObjet(ent, id, () => undefined);
-  return possessionsDuPersonnage(sans).some((x) => x.id === id) ? aLObjet(sans, id, () => ({ nombre: 0 })) : sans;
+  return possessionsDuPersonnage(sans).some((x) => x.id === id) ? aLObjet(sans, id, () => ({ count: 0 })) : sans;
 }
 
 /** La bourse de `ent` : la somme que son auteur y écrit (`inventaire`, objet `BOURSE_TRAPPING_ID`), et celle de sa

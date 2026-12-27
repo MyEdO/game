@@ -202,7 +202,7 @@ describe('la clôture se CONSOMME : « Terminer la séance » ferme le chapitre 
     get().creerLaCompagnie('Bande');
     get().recruterLeHeros(engage('b1'), get().compagnies[get().compagnies.length - 1]!.id);
     runFlow(get, set, { kind: 'sequence', etapes: [
-      { kind: 'effet', effet: { type: 'setObjective', id: 'porte', titre: 'Porté', desc: 'Porté', quand: { kind: 'flag', expr: 'fait' } } },
+      { kind: 'effet', effet: { type: 'setObjective', id: 'porte', titre: 'Porté', desc: 'Porté', when: { kind: 'flag', expr: 'fait' } } },
       { kind: 'effet', effet: poser('fait') },
     ] }, 'porté', { heroId: 'b1' });
     const partie = ouvrirLaPartie({ campaignNarratif: narratifClos });

@@ -185,10 +185,10 @@ function objectifDuScenario({ scenario: { fin }, defenseur, lieux }: ScenarioTir
   if (!fin) return enc.victoryCondition;
   if (fin.genre === 'lieux') return { type: 'tenirLesZones', zones: lieux.map(({ id }) => id), auRound: fin.auRound, egalite: CAMPS[defenseur] };
   const bords = bordsDuDeploiement(scene, enc);
-  if (fin.genre === 'rapporter') return { type: 'reachZone', arrivees: ([0, 1] as const).map((camp) => ({ camp: CAMPS[camp], rect: bords[camp], nombre: 1, avecLObjet: true })) };
+  if (fin.genre === 'rapporter') return { type: 'reachZone', arrivees: ([0, 1] as const).map((camp) => ({ camp: CAMPS[camp], rect: bords[camp], count: 1, avecLObjet: true })) };
   return {
     type: 'reachZone',
-    arrivees: ([0, 1] as const).filter((camp) => fin.pour === 'tous' || camp !== defenseur).map((camp) => ({ camp: CAMPS[camp], rect: bords[1 - camp], nombre: fin.nombre })),
+    arrivees: ([0, 1] as const).filter((camp) => fin.pour === 'tous' || camp !== defenseur).map((camp) => ({ camp: CAMPS[camp], rect: bords[1 - camp], count: fin.nombre })),
   };
 }
 

@@ -419,7 +419,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
   });
 
   it.each([['renoncer', ['e', 'e'], 0], ['persister', ['e', 'e2', 'e'], 2]] as const)('la volée : chaque cible désignée passe la porte ; %s', (cle, tirs, peche) => {
-    const cat = catalogueAvec({ 'qualities.json': [{ ...qualiteDeFixture('volee-fx', {}), subType: 'arme', capabilities: { objetMagique: true, volee: { nombre: { n: 1, sides: 10 }, rayonMeters: 1.5 } } }] } as never, { regles: SANS_DEROUTE });
+    const cat = catalogueAvec({ 'qualities.json': [{ ...qualiteDeFixture('volee-fx', {}), subType: 'arme', capabilities: { objetMagique: true, volee: { count: { n: 1, sides: 10 }, rayonMeters: 1.5 } } }] } as never, { regles: SANS_DEROUTE });
     banc = ouvrirLeBanc({ catalogue: cat });
     const volee = arme({ id: 'volee-fx' });
     melee(pretre('shallya', { weapons: volee, characteristics: TIREUR }), ennemi({ pos: { x: 6, y: 2 }, wounds: blessuresDeBase(90) }), ennemi({ id: 'e2', pos: { x: 6, y: 3 }, conditions: SURPRIS, wounds: blessuresDeBase(90) }));

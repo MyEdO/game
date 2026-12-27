@@ -497,7 +497,7 @@ export function groupeEnScene(s: Partie): { repartir: { jeu: JeuDeLHote; refus: 
 
 /** L'Ambition tenue, sans lieu où aller pour elle, dont il ne reste que la dernière étape, que rien en jeu ne franchit (sans `quand`), et ses étapes faites. */
 function chapitreClos({ ambition, enPile, soldees }: ReturnType<typeof ambitionsDuPorteur>[number]): EnScene['chapitre'] {
-  return soldees.length && enPile.length === 1 && !enPile[0].quand ? { id: ambition.id, faites: soldees.flatMap((e) => e.desc ?? []) } : null;
+  return soldees.length && enPile.length === 1 && !enPile[0].when ? { id: ambition.id, faites: soldees.flatMap((e) => e.desc ?? []) } : null;
 }
 
 /** Le groupe dans sa scène, face à `aborde` quand il a abordé une compagnie de passage ou un établissement ; `null` hors de

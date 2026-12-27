@@ -31,7 +31,7 @@ export interface MaterielDeBord { objet: Id<'trapping'>; extinction?: TrappingDa
 
 /** Le matériel de bord de `coque` (`vehicles.json › materiel`), à l'usure `materielUse`. EER 014 l.79, l.115 */
 export const materielDeBord = ({ creatureId, materielUse }: Pick<Combatant, 'creatureId' | 'materielUse'>, cat: Catalogue): MaterielDeBord[] =>
-  (entreeDe('vehicles', creatureId, cat)?.materiel ?? []).map(({ objet, nombre }) => {
+  (entreeDe('vehicles', creatureId, cat)?.materiel ?? []).map(({ objet, count: nombre }) => {
     const { extinction } = garanti(entreeDe('trappings', objet.id, cat), objet.id, 'matériel de bord');
     const usages = extinction?.usages ?? 1;
     const total = nombre * usages;

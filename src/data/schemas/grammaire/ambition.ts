@@ -148,7 +148,7 @@ export function refuserLesAmbitionsFautives(
     if (heritiers.length && !cible) faute(['heritiers'], 'Un héritier succède à une Cible : elle manque.');
     if (cible && !traits.length) faute(['cible'], 'Cible sans effet : sa sorte ne fait tenir aucun Trait à Cible.');
     if (cible && nonVisee(cible)) faute(['cible'], NON_VISEE);
-    const abattues = new Set(ambition.etapes.flatMap((e) => (e.quand ? ciblesAbattues(e.quand) : [])));
+    const abattues = new Set(ambition.etapes.flatMap((e) => (e.when ? ciblesAbattues(e.when) : [])));
     heritiers.forEach((h, j) => {
       if (nonVisee(h.cible)) faute(['heritiers', j, 'cible'], NON_VISEE);
       if (cible && abattues.has(cibleDeRef(cible)) && !abattues.has(cibleDeRef(h.cible))) faute(['heritiers', j, 'cible'], 'Aucune étape ne se franchit quand cet héritier est abattu, alors qu’une le fait pour la Cible.');

@@ -139,6 +139,6 @@ export const LIVRE_D_UNE_RECRUE = {
   }],
   'plans-de-carriere.json': [{
     id: PLAN_DE_LA_RECRUE, type: 'plans-de-carriere', label: 'Plan de la recrue', maison: 'plan de test', carriere: { id: CARRIERE_DE_LA_RECRUE },
-    talents: {}, competences: {}, caracteristiques: { 1: ['endurance'] }, equipement: {},
+    talents: {}, skills: {}, characteristics: { 1: ['endurance'] }, equipement: {},
   }],
 } as const satisfies Livre;

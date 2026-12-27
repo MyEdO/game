@@ -254,7 +254,7 @@ export interface RebondDeChaine {
   /** La ligne droite du lanceur à la première cible, que suit un Projectile qui traverse (`chain.enLigne`). LDB 48 l.43 */
   ligne?: PartDeZone[];
   /** Ce que la cible touchée doit vérifier pour que le Projectile la quitte. LDB 47 l.340 ; CRB 070 l.467 */
-  si: Condition;
+  when: Condition;
   /** Ce que chaque saut ajoute aux Dégâts du précédent. CRB 070 l.467 */
   degatsParSaut?: number;
   res: CastResult & Partial<MissileResult>;

@@ -181,7 +181,7 @@ function ordonnerAuxInvoques(get: Get, set: SetFn, op: Extract<GameOp, { op: 'do
   }
   const ordre = surLElu([{ op: 'tourImpose', geste: 'attaquer', parmi: 'designee' },
     ...(op.uneFois ? [{ op: 'effetsDeclenches', effects: [{ trigger: 'onAttackResolved', on: 'soi', flow: surLElu([{ op: 'banish' }]) }] } as GameOp] : [])]);
-  const total = op.nombre === undefined ? invoques.length : Math.min(invoques.length, valeurSansTirage(op.nombre, auteur, cat));
+  const total = op.count === undefined ? invoques.length : Math.min(invoques.length, valeurSansTirage(op.count, auteur, cat));
   const vers: ExecCtx = { ...ici, opsCtx: { ...ctx, victime: cible } };
   const libres = invoques.filter((c) => !c.activeEffects?.some((e) => e.cibleDesignee !== undefined)), elus = libres.length === total ? libres : invoques;
   if (siege && elus.length > 1) jouerLaRepartition(vers, { noeud: { kind: 'repartition', distinctes: true, effets: ordre }, rang: 1, total, ids: elus.map((c) => c.id) }, EMPTY_FLOW);

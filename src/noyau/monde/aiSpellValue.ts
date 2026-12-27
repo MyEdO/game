@@ -1061,7 +1061,7 @@ function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, c
   const drs = drsAttendus(ctx);
   const parDR = op.countPerSL && { ...op.countPerSL, amount: valeurAuDR(op.countPerSL.amount, caster, drs, cat) };
   const count = Math.max(1, Math.round(finite(valeurAuxDes(op.count, caster, deMoyen, cat, undefined, undefined, undefined, undefined, drs), 1)) + slBonus(drs, parDR));
-  const caracteristiquesFixees = Object.fromEntries(Object.entries(op.caracteristiques ?? {}).map(([k, f]) => [k, valeurSansTirage(f, caster, cat)]));
+  const caracteristiquesFixees = Object.fromEntries(Object.entries(op.characteristics ?? {}).map(([k, f]) => [k, valeurSansTirage(f, caster, cat)]));
   try {
     const c = spawnEnemy({ ref: op.creature.id }, '__ai-eval__', { x: 0, y: 0 }, sourceSansDe, { caracteristiquesFixees }, cat);
     return count * ((c.wounds?.max ?? 6) + 0.5 * bestAttackEV(c, ctx.refEnemy, cat));
@@ -1240,7 +1240,7 @@ type PlateauDeLIA = Pick<OpEvalCtx, 'combatants' | 'scene' | 'lieu' | 'touche'>;
  *  (`parValeurAttendue`), au DR médian. HEPG 30 */
 function visesParLeNoeud(n: Extract<Flow, { kind: 'pourChaque' }>, auteur: Combatant, cible: Combatant, { combatants = [], scene = null, lieu }: PlateauDeLIA, cat: Catalogue): Combatant[] {
   if (typeof n.qui !== 'object') return adversairesEngages({ active: auteur, battle: { combatants } }, cat).filter((c) => !isOutOfAction(c, cat));
-  const { nombre, portee, ...qui } = n.qui.auChoix;
+  const { count: nombre, portee, ...qui } = n.qui.auChoix;
   const quantite = (f: Formula): number => Math.max(0, Math.round(valeurAuxDes(f, auteur, deMoyen, cat, undefined, undefined, undefined, undefined, drsMedians(cat))));
   const designables = adversairesADesigner({ scene, combatants, voile: SANS_VOILE }, auteur, { ...qui, portee: portee === undefined ? undefined : quantite(portee) }, cible, cat);
   return [...(qui.autourDeLaCible ? [cible] : []), ...parValeurAttendue(n.faire, auteur, designables, { catalogue: cat, combatants, scene, lieu }).slice(0, quantite(nombre))];
@@ -1366,7 +1366,7 @@ function valeurDesSuites(caster: Combatant, spell: SpellData, subject: Combatant
   for (let i = 0, de = subject, sort = spell; i < sauts; i++) {
     const blessuresRecues = Math.round(expectedSpellOutput(caster, de, sort, cat));
     const apres = { ...de, wounds: { ...de.wounds, current: Math.max(0, de.wounds.current - blessuresRecues) } };
-    if (!evalCondition(chaine.si, combatConditionCtx(apres, { caster, blessuresRecues, catalogue: cat }, lieu), cat)) break;
+    if (!evalCondition(chaine.when, combatConditionCtx(apres, { caster, blessuresRecues, catalogue: cat }, lieu), cat)) break;
     const suivante = suites.rebond(de, touchees);
     if (!suivante) break;
     sort = { ...sort, damage: valeurSansTirage(sort.damage ?? 0, caster, cat) + (chaine.degatsParSaut ?? 0) };
@@ -1427,9 +1427,9 @@ export function meilleureCible(caster: Combatant, flow: FlowDeSort, cibles: read
 }
 
 /** Combien de fois `lanceur` désigne, à la répartition `n` d'un lancer de DR `drs`. VDM 06 l.427 */
-export function nombreDeDesignations(n: Pick<NoeudDeRepartition<unknown>, 'nombre' | 'parDR'>, drs: DrsDuCtx, lanceur: Combatant, cat: Catalogue): number {
+export function nombreDeDesignations(n: Pick<NoeudDeRepartition<unknown>, 'count' | 'parDR'>, drs: DrsDuCtx, lanceur: Combatant, cat: Catalogue): number {
   const referent = caracDuCombattant(lanceur, cat);
-  return Math.floor(formulaExpectation(n.nombre ?? 0, lanceur, cat) + quantiteParDR(n.parDR, drs, referent, cat));
+  return Math.floor(formulaExpectation(n.count ?? 0, lanceur, cat) + quantiteParDR(n.parDR, drs, referent, cat));
 }
 
 /** Valeur des désignations d'une répartition parmi `sujets` : la somme des meilleures valeurs marginales, chacune jugée sur la

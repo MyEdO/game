@@ -52,7 +52,7 @@ const affaires: readonly { offre: string; flag: string; pose: Affaire }[] = [
     flag: 'laissez-passer-demande',
     pose: {
       type: 'setObjective', id: LAISSEZ_PASSER, titre: 'Le laissez-passer', desc: 'Convaincre l’intendant Reuss de signer un laissez-passer pour le port.',
-      quand: { kind: 'intrigue', objectif: LAISSEZ_PASSER, adhesion: { id: 'interet-passager' } },
+      when: { kind: 'intrigue', objectif: LAISSEZ_PASSER, adhesion: { id: 'interet-passager' } },
       montantAuSolde: { brass: 240 },
       auSolde: flowFromEffects([
         { type: 'setFlag', flag: 'laissez-passer-obtenu' },
@@ -69,7 +69,7 @@ const affaires: readonly { offre: string; flag: string; pose: Affaire }[] = [
     flag: 'escorte-demandee',
     pose: {
       type: 'setObjective', id: ESCORTE, titre: 'Le contrat d’escorte', desc: 'Amener dame von Grau à confier son escorte à votre compagnie plutôt qu’à une autre.',
-      quand: { kind: 'intrigue', objectif: ESCORTE, adhesion: { id: 'interet-passager' } },
+      when: { kind: 'intrigue', objectif: ESCORTE, adhesion: { id: 'interet-passager' } },
       montantAuSolde: { brass: 1200 },
       auSolde: flowFromEffects([
         { type: 'setFlag', flag: 'escorte-obtenue' },

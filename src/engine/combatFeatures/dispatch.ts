@@ -129,7 +129,7 @@ export function talentDamageBonus(c: Parameters<typeof featuresOf>[0], weapon: W
   const groupe = groupeDeLArme(weapon, cat);
   const inclus = ('talentsInclus' in weapon.damage && weapon.damage.talentsInclus) || 0;
   return featuresOf(c, cat).reduce((total, { def, ctx }) => (def.degatsEnPlus ?? []).reduce((n, d) => (
-    d.canal === weapon.type && (!d.groupe || d.groupe.id === groupe) && (!d.quand || du[d.quand]) ? n + d.degats * ctx.level : n
+    d.canal === weapon.type && (!d.groupe || d.groupe.id === groupe) && (!d.circonstance || du[d.circonstance]) ? n + d.degats * ctx.level : n
   ), total), 0) - inclus;
 }
 

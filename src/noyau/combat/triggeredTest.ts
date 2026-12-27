@@ -1212,7 +1212,7 @@ function designerLesAdversaires(ctx: ExecCtx, auteur: Combatant, qui: AuChoixDeL
   const candidats = !battle ? [] : parValeurAttendue(faire as Parameters<typeof parValeurAttendue>[0], auteur, adversairesADesigner(
     { scene, combatants: battle.combatants, voile: voileDuLieu(ctx.get(), auteur) }, auteur, { ...qui, portee: qui.portee === undefined ? undefined : quantite(qui.portee) }, ctx.target, cat,
   ), { catalogue: cat, combatants: battle.combatants, scene, lieu: faitsDuLieu(ctx.get) });
-  const nombre = quantite(qui.nombre);
+  const nombre = quantite(qui.count);
   const centre = qui.autourDeLaCible && ctx.target ? [ctx.target] : [];
   const facultatif = !!centre.length && !!candidats.length;
   if ((candidats.length <= nombre && !facultatif) || nombre === 0 || !surfaceDuChoix(ctx.get, auteur.id)) { jouerContreLesDesignes(ctx, [...centre, ...candidats.slice(0, nombre)], faire, oc, after); return; }
@@ -1507,7 +1507,7 @@ export function resolveFlowChoice(ctx: ExecCtx, choix: NoeudDeChoix, after: Flow
   const { acte, ...suite } = ctx;
   const jouer = (flow: Flow | undefined): void => runCombatFlow({ ...suite }, { kind: 'sequence', etapes: [flow ?? EMPTY_FLOW, after] });
   const ouvertes = optionsOuvertes(ctx.get(), node, decider?.id, (o) => o === derniere || (
-    (!o.quand || evalCondition(o.quand, cc, cat))
+    (!o.when || evalCondition(o.when, cc, cat))
     && !(o.cout && ((horsCombat && !deSaReserve(o.cout)) || !coutChiffre(o.cout)))
     && !(o.flow && entameUneEmpoignadeTenue(ctx, o.flow))
     && !(o.flow?.kind === 'test' && ctx.target && !resoudreFlowTest(o.flow.test, { cc, sujet: jeteurDuTest(o.flow.test, ctx.target, ctx.caster), catalogue: cat }).joue)));

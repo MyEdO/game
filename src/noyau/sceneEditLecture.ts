@@ -869,16 +869,15 @@ function choixDesGabarits(ent: SceneEntity, chemin: readonly Segment[], cat: Cat
   if (!actuel) return undefined;
   if (champ === 'id' && sorte === undefined) return tous.map((d) => ({ valeur: d.id, libelle: d.label, refus: refus({ ...actuel, id: d.id }) }));
   if (champ !== 'choix') return undefined;
-  if ((sorte === 'competences' || sorte === 'talents') && typeof cle === 'number') {
+  if ((sorte === 'skills' || sorte === 'talents') && typeof cle === 'number') {
     const options = choixOuvertsDuGabarit(actuel.id, cat, porteur.groups).filter((o) => o.sorte === sorte)[cle]?.options ?? [];
-    const ds = sorte === 'competences' ? 'skills' : 'talents';
     const retenu = actuel.choix?.[sorte]?.[cle];
     const refusDe = (o: { id: string; spec?: string }) => {
       const liste = [...(actuel.choix?.[sorte] ?? [])];
       liste[cle] = o;
       return refus({ ...actuel, choix: { ...actuel.choix, [sorte]: liste } });
     };
-    const label = (id: string) => entreeDe(ds, id, cat)?.label ?? id;
+    const label = (id: string) => entreeDe(sorte, id, cat)?.label ?? id;
     if (sous === undefined) return options.map((o) => ({ valeur: o, libelle: o.spec ? `${label(o.id)} (${o.spec})` : label(o.id), refus: refusDe(o) }));
     if (sous === 'id') return [...new Set(options.map((o) => o.id))].map((id) => ({ valeur: id, libelle: label(id), refus: refusDe({ ...retenu, id }) }));
     if (sous !== 'spec' || !retenu) return undefined;

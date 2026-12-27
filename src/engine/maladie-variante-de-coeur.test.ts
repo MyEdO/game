@@ -105,7 +105,7 @@ it('le jour veillé raccourcit la Durée jusqu’au plancher de la règle du cœ
 /** Un symptôme partagé dont la variante 5e porte le Test quotidien, sur une maladie SANS variante : l'échec aggrave le
  *  symptôme dans la maladie du cycle, qu'il ne nomme pas. CRB 039 l.145-147 ; #7047 */
 describe('symptôme partagé dont l’échec aggrave sans nommer sa maladie', () => {
-  const echec = { op: 'aggravateSymptom', symptom: { id: 'toxine-de-fixture' }, severity: 'grave', otherwise: [{ op: 'kill' }] };
+  const echec = { op: 'aggravateSymptom', symptom: { id: 'toxine-de-fixture' }, severity: 'grave', sinon: [{ op: 'kill' }] };
   const nulles = { passive: null, effects: null, aLaFin: null, visiblePassive: null, visibleLocations: null, capabilities: null };
   const inconscient = { grave: [{ op: 'condition', id: { id: 'inconscient' }, resolveWindow: 'none' }] };
   const TOXINE = {

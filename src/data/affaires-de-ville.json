@@ -3,7 +3,7 @@
     "id": "habitants-mecontents",
     "type": "affaires-de-ville",
     "label": "Des habitants manifestent",
-    "quand": {
+    "when": {
       "humeur": {
         "jauge": {
           "id": "popularite"
@@ -85,7 +85,7 @@
     "id": "impot-conteste",
     "type": "affaires-de-ville",
     "label": "L’impôt est contesté",
-    "quand": {
+    "when": {
       "humeur": {
         "jauge": {
           "id": "popularite"
@@ -134,7 +134,7 @@
     "id": "caisse-vide",
     "type": "affaires-de-ville",
     "label": "La caisse est vide",
-    "quand": {
+    "when": {
       "caisseAuPlus": 0.5,
       "impot": [
         "bas",
@@ -186,7 +186,7 @@
     "id": "caisse-pleine",
     "type": "affaires-de-ville",
     "label": "La caisse déborde",
-    "quand": {
+    "when": {
       "caisseAuMoins": 16
     },
     "delai": 16,
@@ -258,7 +258,7 @@
     "id": "ennemi-en-vue",
     "type": "affaires-de-ville",
     "label": "L’ennemi approche",
-    "quand": {
+    "when": {
       "menace": true
     },
     "delai": 0,
@@ -298,7 +298,7 @@
     "id": "refugies-aux-portes",
     "type": "affaires-de-ville",
     "label": "Des réfugiés aux portes",
-    "quand": {
+    "when": {
       "refugies": true
     },
     "delai": 4,
@@ -367,7 +367,7 @@
     "id": "prime-aux-rats",
     "type": "affaires-de-ville",
     "label": "Les rats pullulent",
-    "quand": {
+    "when": {
       "caisseAuMoins": 4
     },
     "delai": 8,

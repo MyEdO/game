@@ -197,7 +197,7 @@ describe('guerisonDuJour (MSRC 04 l.279, l.303)', () => {
   };
 
   it('change la Difficulté du Test de récupération de sa journée, pas de la suivante', () => {
-    const c = blesse({ op: 'guerisonDuJour', difficulte: 'tresFacile' });
+    const c = blesse({ op: 'guerisonDuJour', difficulty: 'tresFacile' });
     expect([3, 4].map((jour) => testDeRecuperation(c, jour).difficulty)).toEqual(['tresFacile', 'accessible']);
   });
 

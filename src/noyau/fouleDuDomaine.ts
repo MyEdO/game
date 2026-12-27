@@ -52,7 +52,7 @@ function autresPresents(s: Jeu, lanceur: Combatant, cat: Catalogue): { c: Combat
 /** Ce que `lanceur` compte pour sa magie au-delà de la scène. TT 11 l.92, l.112, l.276 */
 const foulesComptees = (lanceur: Combatant, cat: Catalogue): FouleComptee[] =>
   passifsAvecLesTraits(lanceur, cat).flatMap(({ op }) => (op.op === 'fouleComptee' ? [op] : []));
-const nombreCompte = (f: FouleComptee, lanceur: Combatant, cat: Catalogue): number => resolveFormula(f.nombre ?? 0, lanceur, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+const nombreCompte = (f: FouleComptee, lanceur: Combatant, cat: Catalogue): number => resolveFormula(f.count ?? 0, lanceur, undefined, undefined, undefined, undefined, undefined, undefined, cat);
 
 /** Les membres de chaque Groupe que compte `foule` à `rayon` mètres de `lanceur`, ceux de `comptees` en plus ; aucun s'il compte
  *  pour isolé. TT 11 l.22-23, l.92, l.112 */

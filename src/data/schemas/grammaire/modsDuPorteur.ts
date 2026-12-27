@@ -65,7 +65,7 @@ export const modDAttributExecuteSchema = z.discriminatedUnion('attr', [...autres
 
 /** Une perte de Caractéristique, définitive sauf `regain` (`Combatant.caracteristiquesPerdues`). MSRC 16 l.94-103 ; LRCC 23 l.303 */
 export const perteDeCaracteristiqueSchema = nommerChamps(z.strictObject({ op: z.literal('charDamage'), characteristic: charKeySchema, amount: formulaSchema, regain: regainDeCaracteristiqueSchema.optional() }), { op: { label: "opération"  }, characteristic: { label: "caractéristique" }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, regain: { label: 'ce qu’elle regagne' } });
-export const sorteDAcquisSchema = enumNomme({ talent: 'un Talent', competence: 'une Compétence' });
+export const sorteDAcquisSchema = enumNomme({ talent: 'un Talent', skill: 'une Compétence' });
 export const metaDuModDeMouvement = { op: { label: 'opération' }, mod: { label: 'Mouvement (±)' } } as const;
 /** Passif de trait, mutation, talent, État ou d'effet posé : un nombre déjà résolu, qui n'abaisse pas le Mouvement sous
  *  `plancher`. DPG 21 l.109 */

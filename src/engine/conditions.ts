@@ -379,7 +379,7 @@ function difficulteParDefaut(id: string, cat: Catalogue): Difficulty | undefined
 /** La Difficulté que les poses de l'État `inst` dictent aux Tests qui l'éliminent : la plus dure de ses pions, un pion
  *  sans Difficulté valant le défaut du Test (`difficulteParDefaut`) ; `undefined` quand ce défaut l'emporte. LDB 16 l.70 ; #3060 */
 export function difficulteDeLEtat(inst: ConditionInstance, cat: Catalogue): Difficulty | undefined {
-  const dictees = (inst.pionsLies ?? []).flatMap((p) => (p.difficulte ? [p.difficulte] : []));
+  const dictees = (inst.pionsLies ?? []).flatMap((p) => (p.difficulty ? [p.difficulty] : []));
   if (!dictees.length) return undefined;
   const defaut = dictees.length < inst.value ? difficulteParDefaut(inst.id, cat) : undefined;
   const rang = (d: Difficulty | undefined) => (d ? DIFFICULTY_LADDER.indexOf(d) : -1);
@@ -387,7 +387,7 @@ export function difficulteDeLEtat(inst: ConditionInstance, cat: Catalogue): Diff
   return rang(pire) > rang(defaut) ? pire : undefined;
 }
 
-export type PoseDEtat = Pick<ConditionInstance, 'derivedFrom'> & Omit<Entrave, 'sourceId'> & Pick<PionLie, 'armeQuiEntrave' | 'difficulte' | 'blesse' | 'emplacement'> & ConditionLocks & {
+export type PoseDEtat = Pick<ConditionInstance, 'derivedFrom'> & Omit<Entrave, 'sourceId'> & Pick<PionLie, 'armeQuiEntrave' | 'difficulty' | 'blesse' | 'emplacement'> & ConditionLocks & {
   critiqueId?: string;
   regenerable?: string;
   pionDistinct?: true;
@@ -521,7 +521,7 @@ function entraveDeLaPose({ escapeStrength, escapeThreshold, entangleOnFail, stru
 function poserLesPions(
   c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, dureeDeLaPose: DureeDeLaPose | undefined, cat: Catalogue, suites: Applique,
 ): void {
-  const { armeQuiEntrave, difficulte, derivedFrom, source, blesse, magique, emplacement, regenerable } = pose;
+  const { armeQuiEntrave, difficulty: difficulte, derivedFrom, source, blesse, magique, emplacement, regenerable } = pose;
   const etats = inscriptible(c).conditions;
   const existing = etats.find((x) => x.id === id);
   // CRB 038 l.111+114+117+155 ; LDB 18 l.74
@@ -571,7 +571,7 @@ function poserLesPions(
     const fin = natifs(inst);
     for (let rang = fin - value + 1; rang <= fin; rang++) {
       (inst.pionsLies ??= []).push({ rang, ...(pose.critiqueId && { critiqueId: pose.critiqueId }), ...verrou, ...echeance,
-        ...(armeQuiEntrave != null && { armeQuiEntrave }), ...(source && { source: structuredClone(source) }), ...(magique && { magique }), ...(entrave && { entrave }), ...(difficulte && { difficulte }), ...(blesse && { blesse }), ...(emplacement && { emplacement }), ...(regenerable && { regenerable }) });
+        ...(armeQuiEntrave != null && { armeQuiEntrave }), ...(source && { source: structuredClone(source) }), ...(magique && { magique }), ...(entrave && { entrave }), ...(difficulte && { difficulty: difficulte }), ...(blesse && { blesse }), ...(emplacement && { emplacement }), ...(regenerable && { regenerable }) });
     }
   }
   if (id === COND.hemorragique || id === COND.inconscient) {
@@ -1596,7 +1596,7 @@ function etatScopeApplies(c: Combatant, op: Extract<OpPassive, { op: 'testMod' }
 }
 
 /** La portée d'un passif, usage à part : celle d'un `testMod`, dont `issueDuTest` prend une part. */
-type PorteeDUnPassif = PorteeDuModificateur & Pick<Extract<GameOp, { op: 'testMod' }>, 'movementOnly' | 'sense' | 'skills' | 'exceptSkills' | 'characteristic' | 'attaque' | 'diseases' | 'quand'>;
+type PorteeDUnPassif = PorteeDuModificateur & Pick<Extract<GameOp, { op: 'testMod' }>, 'movementOnly' | 'sense' | 'skills' | 'exceptSkills' | 'characteristic' | 'attaque' | 'diseases' | 'when'>;
 
 /** La portée `op` d'un passif de `c` atteint-elle le Test `ctx`. */
 function porteeAtteinte(c: Combatant, op: PorteeDUnPassif, ctx: EtatTestCtx, cat: Catalogue): boolean {
@@ -1607,7 +1607,7 @@ function porteeAtteinte(c: Combatant, op: PorteeDUnPassif, ctx: EtatTestCtx, cat
   if (op.characteristic && op.characteristic !== caracteristiqueDuTest(ctx, cat)) return false;
   if (op.attaque && !(ctx.attaque && (op.attaque === 'all' || op.attaque === ctx.attaque))) return false;
   if (op.diseases && !op.diseases.some((id) => id === ctx.disease)) return false;
-  return !op.quand || evalCondition(op.quand, contexteDuTesteur(c, ctx, cat), cat);
+  return !op.when || evalCondition(op.when, contexteDuTesteur(c, ctx, cat), cat);
 }
 
 /** Ce que la portée d'un `testMod` de `c` lit de son jet `jet` ; `null` : un jet qui n'est pas un Test. */
@@ -1782,7 +1782,7 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
     if (g.sansCouvertDeStructure) sansCouvertDeStructure = true;
     if (g.movement && RANG_DU_MOUVEMENT[g.movement] > RANG_DU_MOUVEMENT[movement]) movement = g.movement;
     for (const p of g.interdit ?? []) for (const x of p === 'all' ? ['melee', 'distance'] as const : [p]) if (!interdit.has(x)) interdit.set(x, source);
-    for (const skill of g.competences ?? []) competences.push({ skill, source });
+    for (const skill of g.skills ?? []) competences.push({ skill, source });
     if (g.augmentations) augmentationsIgnorees = true;
     if (g.determination) determination ??= source;
     if (g.vol) volInterdit = true;

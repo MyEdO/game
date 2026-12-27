@@ -55,7 +55,7 @@ export const membresDe = (battle: BattleState, camp: Camp): Combatant[] => enBat
 /** La morale de la bande `camp` : celle de la rencontre pour ses adversaires du groupe, sinon celle des règles
  *  optionnelles. MSRC 14 l.163-165 ; #5222 */
 const moraleDe = (battle: BattleState, camp: Camp): NonNullable<BattleState['deroute']> => (camp !== 'groupe' ? battle.deroute : undefined)
-  ?? { premierTest: rule('deroute-seuil-premier-test'), difficulte: rule('deroute-difficulte'), fuite: rule('deroute-seuil-fuite') };
+  ?? { premierTest: rule('deroute-seuil-premier-test'), difficulty: rule('deroute-difficulte'), fuite: rule('deroute-seuil-fuite') };
 
 /** Relève, pour chaque bande, ses membres posés sur le pont d'une coque d'un autre camp (ses abordeurs, cumulés), et la
  *  passe à l'abordage quand une coque de son camp touche une coque adverse (`pontsAuContact`). MSRC 14 l.165 */
@@ -121,7 +121,7 @@ function peserLaBande(get: Get, set: Set, battle: BattleState, camp: Camp): Entr
   const chef = chefDe(get(), camp, debout);
   if (!chef) return [];
   pushMono(set, (index) => ({
-    id: `${DEROUTE}-${index}`, kind: DEROUTE, actor: chef, ligne: { test: { ...COMMANDEMENT, ...contexteDeBord(battle.combatants, chef.id, (debout.find((c) => c.id !== chef.id) ?? chef).id, 'equipage') }, whenHolds: conditionsTenues(get()) }, difficulty: abordage?.difficulte ?? morale.difficulte,
+    id: `${DEROUTE}-${index}`, kind: DEROUTE, actor: chef, ligne: { test: { ...COMMANDEMENT, ...contexteDeBord(battle.combatants, chef.id, (debout.find((c) => c.id !== chef.id) ?? chef).id, 'equipage') }, whenHolds: conditionsTenues(get()) }, difficulty: abordage?.difficulty ?? morale.difficulty,
     label: t('deroute.test'), meta: { bande: camp }, stake: combatStakeRef('combat-deroute'),
   }));
   return [];

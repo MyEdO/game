@@ -44,8 +44,8 @@ import { sourceDeLaGraine } from '../rollSeam';
 const planDeTest = (carriere: string): PlanDeCarriere => ({
   id: carriere, type: 'plans-de-carriere', label: 'Chasseur de test', maison: 'Plan de test.', carriere: { id: carriere },
   talents: { 1: [{ id: 'trappeur' }], 2: [{ id: 'tir-precis' }], 3: [{ id: 'tir-mortel' }], 4: [{ id: 'tir-rapide' }] },
-  competences: { 1: [{ id: 'perception' }, { id: 'escalade' }], 2: [{ id: 'calme' }, { id: 'perception' }], 3: [{ id: 'natation' }] },
-  caracteristiques: { 1: ['endurance', 'agilite'], 2: ['capacite-de-tir'], 3: ['initiative'] },
+  skills: { 1: [{ id: 'perception' }, { id: 'escalade' }], 2: [{ id: 'calme' }, { id: 'perception' }], 3: [{ id: 'natation' }] },
+  characteristics: { 1: ['endurance', 'agilite'], 2: ['capacite-de-tir'], 3: ['initiative'] },
   equipement: {},
 } as PlanDeCarriere);
 
@@ -122,7 +122,7 @@ describe('plan de carrière hors partie', () => {
 
 describe('rangDansLePlan', () => {
   it('un pas sans spécialisation nomme toute spécialisation, un pas spécialisé la sienne seule', () => {
-    const plan = { ...planDeTest('chasseur'), competences: { 1: [{ id: 'projectiles' }, { id: 'savoir', spec: 'betes-sauvages' }] } } as PlanDeCarriere;
+    const plan = { ...planDeTest('chasseur'), skills: { 1: [{ id: 'projectiles' }, { id: 'savoir', spec: 'betes-sauvages' }] } } as PlanDeCarriere;
     expect(rangDansLePlan(plan, { genre: 'competence', ref: { id: 'projectiles', spec: 'fronde' } })).toBe(1);
     expect(rangDansLePlan(plan, { genre: 'competence', ref: { id: 'savoir', spec: 'betes-sauvages' } })).toBe(2);
     expect(rangDansLePlan(plan, { genre: 'competence', ref: { id: 'savoir', spec: 'loi' } })).toBeUndefined();

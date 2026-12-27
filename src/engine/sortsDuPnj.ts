@@ -68,7 +68,7 @@ function quotaDuTalent(c: Combatant, ct: CasterTalent, cat: Catalogue, quotas: Q
   const { kind, spec, apprentissage } = ct;
   if (quotas && kind === 'mineure') return quotas.mineure;
   const nomme = kind === 'arcane' ? quotas?.parDomaine?.find((q) => q.domaine.id === spec) : undefined;
-  if (nomme) return nomme.nombre;
+  if (nomme) return nomme.count;
   if (quotas && !apprentissage?.domaines && (kind === 'arcane' || kind === 'chaos')) return quotas.domaine;
   return offertsDuTalent(c, ct, cat);
 }

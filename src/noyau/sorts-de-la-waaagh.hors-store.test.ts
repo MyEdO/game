@@ -36,7 +36,7 @@ const PARLE = surLaCible('parle', { op: 'competenceDeBase', skill: { id: 'langue
 const VOLE = surLaCible('vole', { op: 'objetPerdu', tirage: 'auChoix', aLaTire: true });
 const PORTE = surLaCible('porte', { op: 'teleport', meters: 6, depuisLeLanceur: true });
 const DEPLACE = surLaCible('deplace', { op: 'teleport', meters: 6 });
-const FAUCHE = sortEnCombat('fauche', { kind: 'repartition', nombre: { tire: 'cibles', de: { dice: { n: 1, sides: 10 } } }, distinctes: true, dispersion: 6,
+const FAUCHE = sortEnCombat('fauche', { kind: 'repartition', count: { tire: 'cibles', de: { dice: { n: 1, sides: 10 } } }, distinctes: true, dispersion: 6,
   effets: feuilleDOps('target', { op: 'condition', id: { id: 'a-terre' } }) }, { target: { kind: 'special', text: 'Spécial' } });
 const EN_MELEE = surLaCible('en-melee', { op: 'avantageCompte', amount: 2, attaque: 'melee' });
 const PARTOUT = surLaCible('partout', { op: 'avantageCompte', amount: 1, attaque: 'all' });

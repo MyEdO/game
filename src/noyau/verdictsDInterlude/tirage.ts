@@ -114,7 +114,7 @@ export function tablesOffertes(h: Combatant, s: EtatDesConditions & EtatDesEntre
     const tiree = id === h.id ? undefined : s.interlude?.perHero[id]?.evenement?.tableId;
     return tiree !== undefined && auChoix.some((table) => table.id === tiree);
   });
-  const offertes = dejaTiree ? [] : auChoix.filter((table) => table.auChoix!.tables.some((id) => id === modele || id === sienne) && evalCondition(table.auChoix!.quand, ctx, cat));
+  const offertes = dejaTiree ? [] : auChoix.filter((table) => table.auChoix!.tables.some((id) => id === modele || id === sienne) && evalCondition(table.auChoix!.when, ctx, cat));
   return [sienne, ...offertes.map((table) => table.id)];
 }
 
@@ -133,7 +133,7 @@ export function inversionOfferte(s: Pick<Jeu, 'interlude'>, heroId: string, tabl
 export function tablesDuGroupe(s: Jeu & Partial<CatalogueDeLaPartie>): { tableId: string; mod: number }[] {
   const cat = catalogueDu(s);
   return collectionDuCatalogue('effectTables', cat).flatMap(({ id, tirageDuGroupe }) => {
-    if (!tirageDuGroupe || s.interlude?.tablesTirees?.includes(id) || !evalCondition(tirageDuGroupe.quand, conditionCtxDe(s), cat)) return [];
+    if (!tirageDuGroupe || s.interlude?.tablesTirees?.includes(id) || !evalCondition(tirageDuGroupe.when, conditionCtxDe(s), cat)) return [];
     const { modDesAmbitions } = tirageDuGroupe;
     if (!modDesAmbitions) return [{ tableId: id, mod: 0 }];
     const siennes = s.ambitionsSoldees.filter((x) => modDesAmbitions.sortes.some((sorte) => sorte === x.sorte));

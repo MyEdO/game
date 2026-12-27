@@ -216,7 +216,7 @@ describe('les contrecoups, les complications et les rivaux', () => {
   });
 
   it('conclue, l’intrigue ne se complique plus, même quand l’objectif attend encore autre chose', () => {
-    poser('pacte', {}, { quand: { kind: 'flag', expr: 'jamais-pose' } });
+    poser('pacte', {}, { when: { kind: 'flag', expr: 'jamais-pose' } });
     persuader(4);
     expect(denouement()).toEqual([]);
     expect([etatDe(), intrigue()?.adhesion?.id]).toEqual(['en-cours', 'engagement-solide']);
@@ -373,7 +373,7 @@ describe.each([['4e', 'emissaire', 'soldat', 'revenus', 0], ['5e', 'emissaire-5e
 });
 
 describe('une seconde méthode, par la seule donnée', () => {
-  const rumeur = (complexite: string) => poser('pacte', { methode: { id: RUMEUR.id }, complexite: { id: complexite }, leviers: [] } as Partial<Intrigue>, { quand: { kind: 'intrigue', objectif: 'pacte', adhesion: { id: 'vive' } } });
+  const rumeur = (complexite: string) => poser('pacte', { methode: { id: RUMEUR.id }, complexite: { id: complexite }, leviers: [] } as Partial<Intrigue>, { when: { kind: 'intrigue', objectif: 'pacte', adhesion: { id: 'vive' } } });
 
   it('ses tactiques, ses bandes et ses délais : l’une abaisse la complexité, l’autre conclut', () => {
     rumeur('palais');

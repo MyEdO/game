@@ -452,7 +452,7 @@
           }
         },
         "aBord": {
-          "quand": {
+          "when": {
             "kind": "all",
             "of": [
               {
@@ -494,7 +494,7 @@
           }
         },
         "aBord": {
-          "quand": {
+          "when": {
             "kind": "has",
             "who": "caster",
             "what": "group",

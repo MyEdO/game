@@ -1728,7 +1728,7 @@
                   "id": "fievre"
                 },
                 "severity": "grave",
-                "otherwise": [
+                "sinon": [
                   {
                     "op": "grantSymptom",
                     "disease": {

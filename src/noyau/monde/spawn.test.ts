@@ -220,12 +220,12 @@ describe('le PNJ joue l’Armure que son livre imprime, pièces comprises (LDB 8
   });
 
   it('une pièce que l’auteur retire emporte ses PA, et une arme retirée son Trait (#7800)', () => {
-    expect(paDuCombattant(ne(['cotte-de-mailles'], 4, { 'cotte-de-mailles': { nombre: 0 } }))).toEqual({ tete: 4, brasG: 2, brasD: 2, corps: 2, jambeG: 4, jambeD: 4 });
-    const arme = (inventaire?: Record<string, { nombre: number }>) => spawnEnemy({
+    expect(paDuCombattant(ne(['cotte-de-mailles'], 4, { 'cotte-de-mailles': { count: 0 } }))).toEqual({ tete: 4, brasG: 2, brasD: 2, corps: 2, jambeG: 4, jambeD: 4 });
+    const arme = (inventaire?: Record<string, { count: number }>) => spawnEnemy({
       presetCreature: { ...base, traits: [{ id: 'arme', arg: 'epee', value: 7 }], trappings: [{ id: 'epee' }] } as CreatureData, presetId: 'pnj',
     }, 'pnj', undefined, sourceDeLaGraine, inventaire && { inventaire }, cat);
     expect(arme().weapons.map((w) => w.trappingId)).toEqual(['epee']);
-    const desarme = arme({ epee: { nombre: 0 } });
+    const desarme = arme({ epee: { count: 0 } });
     expect([desarme.items, desarme.traits, desarme.weapons.map((w) => w.trappingId)]).toEqual([[], [], [undefined]]);
   });
 
@@ -323,7 +323,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     const armes = c.weapons.filter((w) => w.trappingId === 'massue');
     expect(armes).toHaveLength(1);
     expect(armes[0]).toMatchObject({ uid: massue?.uid, damage: { flat: 7 } });
-    expect(c.mentions).toEqual([{ label: 'Grandes ambitions', nature: 'intangible', nombre: 1 }]);
+    expect(c.mentions).toEqual([{ label: 'Grandes ambitions', nature: 'intangible', count: 1 }]);
   });
 
   it.each([false, true])('Middenheim 02 l.85-89 : Wolfgard conserve 2 PA à la tête et au torse (heaume d’auteur %s)', (heaume) => {
@@ -944,13 +944,13 @@ describe('spawnEnemy — le nombre d’un objet d’auteur et ses objets hors ca
   const pnj = (extra: Partial<SceneEntity>): SceneEntity => ({ id: 'pnj-du-banc', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' }, ...extra });
 
   it('un objet d’auteur à 3 exemplaires en donne trois ; une munition à 7, sept unités ; deux armures portées de même couche, une seule portée', () => {
-    const c = ficheDEntite(pnj({ inventaire: { dague: { porte: true, nombre: 3 }, fleche: { nombre: 7 }, 'cotte-de-mailles': { porte: true, nombre: 2 } } }), sansPreset, sourceDeLaGraine, undefined, cat);
+    const c = ficheDEntite(pnj({ inventaire: { dague: { porte: true, count: 3 }, fleche: { count: 7 }, 'cotte-de-mailles': { porte: true, count: 2 } } }), sansPreset, sourceDeLaGraine, undefined, cat);
     expect([unites(c, 'dague'), unites(c, 'fleche'), unites(c, 'cotte-de-mailles')]).toEqual([3, 7, 2]);
     expect((c.items ?? []).filter((i) => i.trappingId === 'cotte-de-mailles' && i.equipped)).toHaveLength(1);
   });
 
   it('un objet d’auteur que sa fiche de héros tient déjà le redéfinit, à son nombre', () => {
-    const c = ficheDEntite(pnj({ creature: undefined, heros: FICHE_DE_HEROS_DE_TEST, inventaire: { dague: { nombre: 2 } } }), sansPreset, sourceDeLaGraine, undefined, cat);
+    const c = ficheDEntite(pnj({ creature: undefined, heros: FICHE_DE_HEROS_DE_TEST, inventaire: { dague: { count: 2 } } }), sansPreset, sourceDeLaGraine, undefined, cat);
     expect(unites(c, 'dague')).toBe(2);
   });
 

@@ -79,7 +79,7 @@ describe('la relance gardée, dans la fenêtre du jet', () => {
 
   it('ne sert ni un autre genre de jet, ni une autre Compétence', () => {
     expect(lice({ jets: ['defense'] }).jeter('attaque', 97).gratuite).toBe(false);
-    expect(lice({ jets: ['attaque'], competences: ['esquive'] }).jeter('attaque', 97).gratuite).toBe(false);
+    expect(lice({ jets: ['attaque'], skills: ['esquive'] }).jeter('attaque', 97).gratuite).toBe(false);
   });
 
   it.each([[true, 60, 5], [true, 97, 97], [false, 60, 60]])('le lanceur que conduit le moteur (gardée : %s), au dé %i, retient %i', (garde, de, retenu) => {

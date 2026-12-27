@@ -75,7 +75,7 @@ const CATALOGUE = catalogueAvec({
   'lieux-services.json': [{ id: BANDE, type: 'lieux-services', label: 'Bande de fixture', icon: 'objet/dague', source, bienDeHeros: true, quotaParNiveau: 1,
     niveaux: [{ contacts: [FOURGUE], avocat: 'modere' }, { contacts: [FOURGUE, MOUCHE], avocat: 'grave' }].map((n) => ({ cout: { montant: { brass: 100 }, payeur: 'heros' }, ...n, source })) } as never],
   'activities.json': [{ type: 'activities', id: ETABLIR, label: ETABLIR, contexts: ['interlude'], source, temps: { activites: 1 },
-    flow: { kind: 'test', test: { skill: { id: 'ragot' }, difficulty: 'complexe', difficultyBy: [{ cond: { kind: 'soutien', contacts: [FOURGUE, MOUCHE] }, crans: 2 }, { cond: { kind: 'contact', sortes: [MOUCHE], service: 'correct' }, crans: 1 }] },
+    flow: { kind: 'test', test: { skill: { id: 'ragot' }, difficulty: 'complexe', difficultyBy: [{ when: { kind: 'soutien', contacts: [FOURGUE, MOUCHE] }, crans: 2 }, { when: { kind: 'contact', sortes: [MOUCHE], service: 'correct' }, crans: 1 }] },
       reussite: etabli, echec: RIEN } },
   { type: 'activities', id: PROTECTEUR, label: PROTECTEUR, contexts: ['interlude'], source, temps: { activites: 1 }, when: { kind: 'contact', sortes: [FOURGUE], relation: 'solide' }, refus: { texte: 'Nul protecteur.' },
     enGeole: { seulement: true, graviteMax: 'grave' }, flow: ops({ op: 'liberer' }) }] as never,

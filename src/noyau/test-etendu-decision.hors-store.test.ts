@@ -62,7 +62,7 @@ describe('Test étendu — la décision de `resoudreFlowTest`', () => {
   });
 
   it('`difficultyBy` : la première Condition vraie décide, à l’annonce comme au jeu', () => {
-    const dynamique = etendu({ difficultyBy: [{ cond: { kind: 'flag', expr: 'rouillee' }, difficulty: 'tresDifficile' }] });
+    const dynamique = etendu({ difficultyBy: [{ when: { kind: 'flag', expr: 'rouillee' }, difficulty: 'tresDifficile' }] });
     banc.setState({ flags: { rouillee: true } });
     expect(annonce(dynamique)?.difficulty).toBe('tresDifficile');
     expect(cibleOuverte(dynamique)).toBe(cibleOuverte(etendu({ difficulty: 'tresDifficile' })));

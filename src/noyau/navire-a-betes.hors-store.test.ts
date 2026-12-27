@@ -498,7 +498,7 @@ describe('la bête en bataille (TOS 24 l.9-31)', () => {
   it('au contact d’un pont, elle n’entre pas dans l’abordage ; à la bataille suivante, elle est devant la proue', () => {
     armer(NEF, [jeune()]);
     appareiller();
-    combattreEnMer(get, set, { op: 'combatEnMer', adversaire: { id: 'gobelin', nombre: 1 } }, 'Assaut');
+    combattreEnMer(get, set, { op: 'combatEnMer', adversaire: { id: 'gobelin', count: 1 } }, 'Assaut');
     checkBattleOver(get, set);
     const surLePont = get().battle!.combatants;
     expect([surLePont.map((c) => c.id).includes('b1'), surLePont.filter((c) => c.conditions.some((e) => e.id === 'betes-perdues')), get().possessions.map((p) => laBeteEnJeu(get(), garanti(p.nature === 'bete' ? p : null, p.uid, 'bête')).station)]).toEqual([false, [], ['attelage']]);

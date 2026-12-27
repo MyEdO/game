@@ -80,7 +80,7 @@ export function livrerLeBien(get: Get, set: Set, ref: RefDeLieu, bien: BienDeMar
   const { type, id: modele } = bien.modele;
   const marque: BienDEntreprise = { etablissement: cleDuNoeud(ref), ...(niveau === undefined ? {} : { niveau }) };
   const qualities = bien.qualite ? [bien.qualite.id] : [];
-  return Array.from({ length: bien.nombre ?? 1 }, () => {
+  return Array.from({ length: bien.count ?? 1 }, () => {
     const hero = garanti(membreParId(get(), heroId), heroId, 'héros qui reçoit le bien');
     const naitre = (trappingId: string) => itemFromGive({ trappingId, qualities }, get().forgerUnId, undefined, undefined, contexteDeNaissanceDObjet(hero, cat), cat);
     if (type === 'trapping') {

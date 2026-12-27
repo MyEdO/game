@@ -723,14 +723,14 @@ describe('Traits conférés par une attaque, Difficulté portée par l’État',
   });
   it('l’op `condition` fige sa Difficulté sur l’État posé', () => {
     const cible = mk({ id: 'ci' });
-    applyOps(cible, [{ op: 'condition', id: { id: 'empoisonne' }, difficulte: 'difficile' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
-    expect(cible.conditions.find((x) => x.id === 'empoisonne')?.pionsLies?.[0].difficulte).toBe('difficile');
+    applyOps(cible, [{ op: 'condition', id: { id: 'empoisonne' }, difficulty: 'difficile' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
+    expect(cible.conditions.find((x) => x.id === 'empoisonne')?.pionsLies?.[0].difficulty).toBe('difficile');
   });
   // (#3060 ; LDB 16 l.70) Difficulté la plus dure des poisons cumulés.
   it('des poisons de Difficultés différentes laissent à l’État la plus dure, dans les deux ordres', () => {
     for (const ordre of [['facile', 'difficile'], ['difficile', 'facile']] as const) {
       const cible = mk({ id: 'ci' });
-      for (const difficulte of ordre) applyOps(cible, [{ op: 'condition', id: { id: 'empoisonne' }, difficulte }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
+      for (const difficulte of ordre) applyOps(cible, [{ op: 'condition', id: { id: 'empoisonne' }, difficulty: difficulte }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
       const poison = cible.conditions.find((x) => x.id === 'empoisonne')!;
       expect([poison.value, difficulteDeLEtat(poison, cat)], ordre.join(' puis ')).toEqual([2, 'difficile']);
     }
@@ -744,7 +744,7 @@ describe('Traits conférés par une attaque, Difficulté portée par l’État',
   it('le Test qui élimine Empoisonné prend la Difficulté que l’État porte', () => {
     const difficulteDuTest = (c: Combatant) => effectSourcesOf(c, objetDuTest, undefined, cat).find((s) => s.key === 'cond:empoisonne')!.effects
       .map((e) => e.flow).find((f): f is Extract<Flow, { kind: 'test' }> => f.kind === 'test')!.test.difficulty;
-    expect(difficulteDuTest(mk({ conditions: [{ id: 'empoisonne', value: 1, pionsLies: [{ rang: 1, difficulte: 'tresDifficile' }] }] }))).toBe('tresDifficile');
+    expect(difficulteDuTest(mk({ conditions: [{ id: 'empoisonne', value: 1, pionsLies: [{ rang: 1, difficulty: 'tresDifficile' }] }] }))).toBe('tresDifficile');
     const sansDifficulte = mk({ conditions: [{ id: 'empoisonne', value: 1 }] });
     const auteur = entreeDe('etats', 'empoisonne', cat)!.effects!.map((e) => e.flow).find((f) => f.kind === 'test')!.test.difficulty;
     expect(difficulteDuTest(sansDifficulte)).toBe(auteur);

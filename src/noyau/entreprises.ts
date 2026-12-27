@@ -96,8 +96,8 @@ export interface SourcePrise { heroId: IdDeHeros; source: IdDeSource }
  *  ou après chaque tirage de la table `apres` par l'un de ses investisseurs. ADE3 09 l.31 ; ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ;
  *  ADE3 16 l.29 ; ADE3 18 l.31 ; ADE3 19 l.33 */
 export type SuiteDEntreprise =
-  | { rangee: string; heroId: IdDeHeros; quand: 'interludeSuivant'; duTireur?: true }
-  | { rangee: string; heroId: IdDeHeros; quand: 'chaqueInterlude' }
+  | { rangee: string; heroId: IdDeHeros; moment: 'interludeSuivant'; duTireur?: true }
+  | { rangee: string; heroId: IdDeHeros; moment: 'chaqueInterlude' }
   | { rangee: string; apres: string };
 
 /** Les biens que l'Entreprise compte à la clôture d'un interlude (`pieces`), et ceux qu'elle a perdus d'une aventure à l'autre
@@ -168,7 +168,7 @@ export function refusDesApports(niveau: NiveauACredit, somme: number, creancier:
 /** Les Compétences que peut choisir l'atelier `atelier` : chaque Spécialisation (`poolDeSpecs`) de celles qu'il laisse au
  *  choix. PUR. ADE3 11 l.19 */
 export const competencesDeLAtelier = (atelier: NiveauACredit['atelier'], cat: Catalogue): RefDesignee[] =>
-  (atelier?.competences ?? []).flatMap((id) => { const skill = entreeDe('skills', id, cat); return skill ? poolDeSpecs(skill, cat).map((spec) => ({ id, spec })) : []; });
+  (atelier?.skills ?? []).flatMap((id) => { const skill = entreeDe('skills', id, cat); return skill ? poolDeSpecs(skill, cat).map((spec) => ({ id, spec })) : []; });
 
 /** Refus de la Compétence `competence` que choisit la fondation du niveau à crédit `niveau`, quand il ouvre un atelier :
  *  à choisir (`conclus`) parmi celles qu'il laisse au choix (`competencesDeLAtelier`). PUR. ADE3 11 l.19 */
@@ -707,7 +707,7 @@ export const entrepriseInnovante = (e: Entreprise, source: SourceInventee): Entr
 
 /** La suite `suite` est-elle celle de `x` : même rangée, même déclencheur ? PUR. */
 const memeSuite = (x: SuiteDEntreprise, suite: SuiteDEntreprise): boolean =>
-  x.rangee === suite.rangee && ('apres' in x ? 'apres' in suite && x.apres === suite.apres : 'quand' in suite);
+  x.rangee === suite.rangee && ('apres' in x ? 'apres' in suite && x.apres === suite.apres : 'moment' in suite);
 
 /** L'Entreprise `e` qui garde la suite `suite`, sauf si elle la garde déjà (même rangée, même déclencheur). PUR.
  *  ADE3 18 l.31 */

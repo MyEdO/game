@@ -262,7 +262,7 @@ describe('le tour d’une compagnie de l’IA', () => {
     const CHAMPION = 'champion-de-test';
     const catalogue = catalogueAvec({
       ...LIVRE_DE_LA_BETE, 'creatures.json': [bete, { ...bete, id: EXCLUE, label: 'Bête exclue' }],
-      'creatureTemplates.json': [{ id: CHAMPION, type: 'creatureTemplates', label: 'Champion', source: { book: 'core-rulebook-5e', page: 353 }, caracteristiques: { force: 20 }, exclut: [EXCLUE] }],
+      'creatureTemplates.json': [{ id: CHAMPION, type: 'creatureTemplates', label: 'Champion', source: { book: 'core-rulebook-5e', page: 353 }, characteristics: { force: 20 }, exclut: [EXCLUE] }],
     } as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
     const gabarits = [{ id: CHAMPION }] as never;
     const profil: ProfilDeCompagnie<Livre> = { effectif: 2, periode: PERIODE, recompense: { bareme: 'seance/bonne' }, recrues: [{ fiche: { ref: BETE_DE_FIXTURE, gabarits } }, { fiche: { ref: BETE_DE_FIXTURE } }] };

@@ -965,10 +965,10 @@ export function cibleLue(cond: Condition): 'corps' | 'case' | undefined {
  *  vraie sous `ctx` (`remplace`), puis celle qui la remplace, jusqu'à épuisement, chacune une fois. Les tables `levees` ne remplacent rien.
  *  Lustria 87 l.7 ; Lustria 86 l.5 ; VDM 02 l.218, l.243 */
 export function tableQuiRemplace(
-  tables: readonly { readonly id: string; readonly remplace?: { readonly tables: readonly string[]; readonly quand: Condition } }[],
+  tables: readonly { readonly id: string; readonly remplace?: { readonly tables: readonly string[]; readonly when: Condition } }[],
   tableId: string, ctx: ConditionCtx, cat: Catalogue, levees: readonly string[] = [],
 ): string | undefined {
-  const remplacante = tables.find(({ id, remplace }) => !levees.includes(id) && remplace?.tables.includes(tableId) && evalCondition(remplace.quand, ctx, cat));
+  const remplacante = tables.find(({ id, remplace }) => !levees.includes(id) && remplace?.tables.includes(tableId) && evalCondition(remplace.when, ctx, cat));
   return remplacante && (tableQuiRemplace(tables, remplacante.id, ctx, cat, [...levees, remplacante.id]) ?? remplacante.id);
 }
 
@@ -1660,10 +1660,10 @@ export function reecrireLesOps<E = EffectOp>(flow: Flow<E>, f: (op: GameOp) => G
 export interface ArgumentDInstance {
   readonly arg?: string;
   readonly valeur?: number;
-  readonly difficulte?: Difficulty;
+  readonly difficulty?: Difficulty;
   /** Le Domaine de Magie que désigne l'argument (Condition `domaineDeLObjet`), `undefined` sans Domaine. */
   readonly domaine?: string;
-  /** L'objet porteur (`uid`), dont un dé tiré une fois pour toutes garde sa valeur (`fouleComptee.nombre`). TT 11 l.112 */
+  /** L'objet porteur (`uid`), dont un dé tiré une fois pour toutes garde sa valeur (`fouleComptee.count`). TT 11 l.112 */
   readonly exemplaire?: string;
 }
 
@@ -1674,7 +1674,7 @@ export const designeLArgument = (r: { readonly id: string }): boolean => r.id ==
  *  Difficulté résolue ; `null` quand un gabarit requis reste sans valeur. Immuable. LDB 85 l.423-425 ; VDM 12 l.48 */
 export function opAvecLArgument<O extends GameOp>(op: O, instance: ArgumentDInstance): O | null;
 export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp | null {
-  const { arg, valeur, difficulte } = instance;
+  const { arg, valeur, difficulty: difficulte } = instance;
   const remplir = <I extends string>(ids: readonly I[]): I[] => ids.flatMap((id) => (id !== ARG_TEMPLATE ? [id] : arg === undefined ? [] : [arg as I]));
   if (op.op === 'condition' && Object.is(op.escapeStrength, INDICE_TEMPLATE)) {
     return valeur === undefined ? null : opAvecLArgument({ ...op, escapeStrength: valeur }, instance);
@@ -1682,7 +1682,7 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'condition' && op.argDifficulty) {
     const pose = { ...op };
     delete pose.argDifficulty;
-    return difficulte ? { ...pose, difficulte } : pose;
+    return difficulte ? { ...pose, difficulty: difficulte } : pose;
   }
   if (op.op === 'grantTrait' && op.indice) {
     if (valeur === undefined) return null;
@@ -1704,18 +1704,18 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'mitigateIncoming' && op.mode === 'diviser' && designeLArgument(op.groupe)) {
     return arg === undefined ? null : { ...op, groupe: { id: arg } };
   }
-  if ('quand' in op && attendLaPersonne(op.quand)) return arg === undefined ? null : { ...op, quand: { ...op.quand, cibleDuSort: arg } } as GameOp;
+  if ('when' in op && attendLaPersonne(op.when)) return arg === undefined ? null : { ...op, when: { ...op.when, cibleDuSort: arg } } as GameOp;
   if (op.op === 'castingNumberMod' && op.modificateur.scope?.domains?.includes(ARG_TEMPLATE)) {
     if (arg === undefined) return null;
     return { ...op, modificateur: { ...op.modificateur, scope: { ...op.modificateur.scope, domains: op.modificateur.scope.domains.map((d) => (d === ARG_TEMPLATE ? arg : d)) } } };
   }
-  if (op.op === 'fouleComptee' && instance.exemplaire !== undefined && typeof op.nombre === 'object' && 'dice' in op.nombre && !estAuDR(op.nombre.dice)) {
-    return { ...op, nombre: valeurDeLExemplaire(op.nombre.dice, instance.exemplaire) };
+  if (op.op === 'fouleComptee' && instance.exemplaire !== undefined && typeof op.count === 'object' && 'dice' in op.count && !estAuDR(op.count.dice)) {
+    return { ...op, count: valeurDeLExemplaire(op.count.dice, instance.exemplaire) };
   }
   if (op.op === 'aura' && op.groupes?.includes(ARG_TEMPLATE)) {
     return arg === undefined ? null : { ...op, groupes: op.groupes.map((g) => (g === ARG_TEMPLATE ? arg as Id<'groupe'> : g)) };
   }
-  if (op.op === 'freeReroll' && op.competences?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, competences: remplir(op.competences) };
+  if (op.op === 'freeReroll' && op.skills?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, skills: remplir(op.skills) };
   if (op.op === 'objetPerdu' && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg };
   if (op.op === 'giveTrapping' && op.aChoisir && arg !== undefined) {
     const { aChoisir: _choisi, ...don } = op;
@@ -1754,7 +1754,7 @@ const attendLaPersonne = (cond: unknown): cond is Extract<Condition, { kind: 'in
 
 /** L'op attend-elle l'argument d'une option : le gabarit `ARG_TEMPLATE`, ou la spécialisation au choix d'un Talent ? */
 export const attendUnArgument = (op: GameOp): boolean =>
-  ('quand' in op && attendLaPersonne(op.quand)) || (op.op === 'freeReroll' ? !!op.competences?.includes(ARG_TEMPLATE)
+  ('when' in op && attendLaPersonne(op.when)) || (op.op === 'freeReroll' ? !!op.skills?.includes(ARG_TEMPLATE)
       : op.op === 'augmentWeapon' ? op.objet === ARG_TEMPLATE || [op.addQualities, op.removeQualities].some((ids) => ids?.includes(ARG_TEMPLATE))
       : op.op === 'reveler' ? op.objet === ARG_TEMPLATE || op.connu === ARG_TEMPLATE
       : op.op === 'detourneDeLAuteur' ? op.connu === ARG_TEMPLATE
@@ -1765,7 +1765,7 @@ export const attendUnArgument = (op: GameOp): boolean =>
 
 /** Les Conditions que le nœud `n` juge lui-même : celle d'un `si`, celle de chaque option, celle d'une répartition. */
 const conditionsDuNoeud = <E>(n: Flow<E>): Condition[] =>
-  n.kind === 'si' ? [n.condition] : n.kind === 'choix' ? n.options.flatMap((o) => o.quand ?? []) : n.kind === 'repartition' && n.parmi ? [n.parmi] : [];
+  n.kind === 'si' ? [n.condition] : n.kind === 'choix' ? n.options.flatMap((o) => o.when ?? []) : n.kind === 'repartition' && n.parmi ? [n.parmi] : [];
 
 /** Une Condition du nœud `n` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix ? */
 export function conditionAttendUnArgument<E>(n: Flow<E>): boolean {
@@ -1789,7 +1789,7 @@ function conditionRemplie(c: Condition, arg: string): Condition {
  *  Test et État `argDifficulty` la Difficulté résolue, chaque Test `argGroup` le Groupe qui le tente ; un gabarit de champ requis sans sa valeur omet son op. Immuable.
  *  LDB 85 l.423-425 ; AA 08 l.87 ; CRB 097 l.37 ; ADE II 04 l.245, l.267 */
 export function avecLArgument<E = EffectOp>(flow: Flow<E>, instance: ArgumentDInstance): Flow<E> {
-  const { arg, valeur, difficulte, domaine } = instance;
+  const { arg, valeur, difficulty: difficulte, domaine } = instance;
   const visit = (f: Flow<E>): Flow<E> => {
     if (f.kind === 'test') {
       const parDifficulte = f.test.argDifficulty && difficulte ? { difficulty: difficulte } : undefined;
@@ -1801,7 +1801,7 @@ export function avecLArgument<E = EffectOp>(flow: Flow<E>, instance: ArgumentDIn
     if (f.kind === 'choix') return { ...f, options: f.options.map((o) => ({
       ...o,
       ...(valeur !== undefined && o.cout?.points === INDICE_TEMPLATE ? { cout: { ...o.cout, points: valeur } } : {}),
-      ...(arg !== undefined && o.quand ? { quand: conditionRemplie(o.quand, arg) } : {}),
+      ...(arg !== undefined && o.when ? { when: conditionRemplie(o.when, arg) } : {}),
     })) };
     return f;
   };

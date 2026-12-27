@@ -137,7 +137,7 @@ describe('Le nœud `test` sous un sujet imposé : la décision se juge sur le te
   /** Ragot durci pour qui n'est pas Mendiant : décidé sur le groupe, le Mendiant B l'adoucirait pour A. */
   const DURCI: Flow = {
     kind: 'test',
-    test: { skill: { id: 'ragot' }, difficulty: 'intermediaire', difficultyBy: [{ cond: { kind: 'not', of: { kind: 'career', id: 'mendiant' } }, difficulty: 'difficile' }] },
+    test: { skill: { id: 'ragot' }, difficulty: 'intermediaire', difficultyBy: [{ when: { kind: 'not', of: { kind: 'career', id: 'mendiant' } }, difficulty: 'difficile' }] },
     reussite: { kind: 'sequence', etapes: [] },
     echec: { kind: 'sequence', etapes: [] },
   };

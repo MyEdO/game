@@ -91,10 +91,10 @@ export const etapesDesCiblesARenommer = (get: Get, participants: readonly Combat
  *  ADE3 16 l.29 ; ADE3 19 l.33 */
 export function etapesDesSuites(get: Get, set: Set, participants: readonly Combatant[]): CascadeStep[] {
   return etablissementsDEntreprise(get()).flatMap((ref) => {
-    const suites = (entrepriseDe(get(), ref)?.suites ?? []).flatMap((x) => ('quand' in x ? [x] : []));
+    const suites = (entrepriseDe(get(), ref)?.suites ?? []).flatMap((x) => ('moment' in x ? [x] : []));
     if (!suites.length) return [];
     const palier = participants.find((h) => h.id === porteurDuPalier(get(), ref, participants));
-    ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (e) => entrepriseSansSuites(e, (x) => 'quand' in x && x.quand === 'interludeSuivant')));
+    ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (e) => entrepriseSansSuites(e, (x) => 'moment' in x && x.moment === 'interludeSuivant')));
     return suites.flatMap((x) => {
       const porteur = participants.find((h) => h.id === x.heroId) ?? ('duTireur' in x ? undefined : palier);
       return porteur ? [etapeDeLaSuite(porteur, x.rangee)] : [];

@@ -648,7 +648,7 @@ describe('le Test d’un réserviste d’un autre siège (MyEdO/game#6356)', () 
 
 describe('les minuteries d’une session', () => {
   const minuterie = (minutes: number, flow: object, plus: object = {}) => ({ type: 'delayedEffect', afterMinutes: minutes, flow, ...plus } as unknown as Effect);
-  const quete = { type: 'setObjective', id: 'quete', titre: 'Quête', desc: 'Quête', quand: { kind: 'flag', expr: 'fini' } };
+  const quete = { type: 'setObjective', id: 'quete', titre: 'Quête', desc: 'Quête', when: { kind: 'flag', expr: 'fini' } };
   const px = (o: PartieAuGroupe, id: string) => effectifDeLaCompagnie(o.partie.etat(), id).filter((h) => ['anna', 'garde', 'meneur'].includes(h.id)).map((h) => h.xp ?? 0);
   const participants = (o: PartieAuGroupe) => o.partie.etat().scheduledEffects.map((e) => e.participant);
 
@@ -842,7 +842,7 @@ describe('les fins, une par bande (MyEdO/game#5325)', () => {
     const { o, bande, groupe, anna } = sessionAuxFins();
     poser('de-marc');
     poser('d-anna', 'anna');
-    effet({ type: 'setObjective', id: 'quete', titre: 'Quête', desc: 'Quête', quand: { kind: 'flag', expr: 'fini' } } as unknown as Effect);
+    effet({ type: 'setObjective', id: 'quete', titre: 'Quête', desc: 'Quête', when: { kind: 'flag', expr: 'fini' } } as unknown as Effect);
     aLaBande({ op: 'px', amount: 500 } as GameOp, 'anna');
     tuer(o, 'meneur', 'second', 'tiers');
     expect([recap(o), mondeAuRepos(o.partie)], 'sa fin attend sa lecture, le monde ne se garde pas').toEqual(['Plus personne', false]);
@@ -1009,7 +1009,7 @@ describe('les fins, une par bande (MyEdO/game#5325)', () => {
 
   it('le départ d’une bande perdue se dit au journal, sans oubli ni dissolution ; ses objectifs partent avec elle', () => {
     const { o, bande } = sessionAuxFins();
-    effet({ type: 'setObjective', id: 'quete', titre: 'Quête', desc: 'Quête', quand: { kind: 'flag', expr: 'fini' } } as unknown as Effect, 'anna');
+    effet({ type: 'setObjective', id: 'quete', titre: 'Quête', desc: 'Quête', when: { kind: 'flag', expr: 'fini' } } as unknown as Effect, 'anna');
     expect(o.partie.etat().objectives.map((x) => x.porteur)).toEqual([{ compagnie: bande }]);
     tuer(o, 'anna', 'garde');
     valider(o);
@@ -1095,7 +1095,7 @@ function chezElle(o: PartieAuGroupe, compagnie: string): { save: SaveGame; chez:
 }
 /** La partie `chez` telle que son joueur la renvoie. */
 const renvoyee = (chez: PartieAuGroupe): SaveGame => JSON.parse(JSON.stringify(snapshotSave(chez.partie.etat(), QUAND))) as SaveGame;
-const objectif = (id: string) => ({ type: 'setObjective', id, titre: `Titre ${id}`, desc: `Récit ${id}`, quand: { kind: 'flag', expr: `fini-${id}` } }) as unknown as Effect;
+const objectif = (id: string) => ({ type: 'setObjective', id, titre: `Titre ${id}`, desc: `Récit ${id}`, when: { kind: 'flag', expr: `fini-${id}` } }) as unknown as Effect;
 /** L'état du monde de `o`, hors des dés. */
 const monde = (o: PartieAuGroupe) => snapshotSave(o.partie.etat(), QUAND).data;
 

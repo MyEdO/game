@@ -21,7 +21,7 @@ import type { Combatant } from '../../engine/types';
 
 const FIXEES = ['intelligence', 'force-mentale', 'sociabilite'] as const;
 const STATUE = { id: 'statue-animee-en-pierre' } as const;
-const ELITE: NonNullable<SpawnExtras['gabarits']>[number] = { id: 'elite', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'corps-a-corps', spec: 'deux-mains' }] } };
+const ELITE: NonNullable<SpawnExtras['gabarits']>[number] = { id: 'elite', choix: { skills: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'corps-a-corps', spec: 'deux-mains' }] } };
 
 describe.each(['4e', '5e'] as const)('Les signes des temps, %s', (coeur) => {
   const cat = composerLeJeu({ coeur, regles: {} });
@@ -83,7 +83,7 @@ describe.each(['4e', '5e'] as const)('Les signes des temps, %s', (coeur) => {
   });
 
   it('le schéma refuse une Caractéristique fixée et augmentée', () => {
-    const gabarit = (caracteristiques: object) => parserSousCatalogue(schemaDesGabarits, [{ id: 'g', type: 'creatureTemplates', label: 'G', source: { book: 'empire-en-ruine-compagnon', page: 23 }, caracteristiques, caracteristiquesFixees: { intelligence: 0 } }], cat);
+    const gabarit = (caracteristiques: object) => parserSousCatalogue(schemaDesGabarits, [{ id: 'g', type: 'creatureTemplates', label: 'G', source: { book: 'empire-en-ruine-compagnon', page: 23 }, characteristics: caracteristiques, caracteristiquesFixees: { intelligence: 0 } }], cat);
     expect(gabarit({ force: 5 }).success).toBe(true);
     expect(gabarit({ intelligence: 5 }).error?.issues.map((i) => i.path.join('.'))).toEqual(['0.caracteristiquesFixees.intelligence']);
   });

@@ -22,13 +22,13 @@ const modificateurSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string().min(1),
   dr: z.number().int(),
-  si: conditionSchema,
+  when: conditionSchema,
   prealable: prealableSchema.optional(),
 }), {
   id: { label: 'Identifiant' },
   label: { label: 'Libellé' },
   dr: { label: 'DR' },
-  si: { label: 'Condition du navigateur' },
+  when: { label: 'Condition du navigateur' },
   prealable: { label: 'Test combiné préalable' },
 }), ADMISSION);
 

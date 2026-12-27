@@ -72,7 +72,7 @@ const PERSONNE = { id: 'ada', kind: 'personnage', pos: { x: 4, y: 2 }, label: 'A
 
 const AMBITION = (id: string): Ambition => ({
   id, titre: `Titre de ${id}`, desc: 'Le récit.', sorte: { id: 'ambition-longue' },
-  etapes: [{ id: `${id}-fin`, desc: 'La fin.', quand: { kind: 'flag', expr: `${id}-fin` } }],
+  etapes: [{ id: `${id}-fin`, desc: 'La fin.', when: { kind: 'flag', expr: `${id}-fin` } }],
 });
 const ORIGINES = [
   { id: 'ouverte', titre: 'Ouverte', desc: 'Le récit.', selonLePersonnage: [{ when: { kind: 'flag', expr: 'jamais' }, desc: 'Non.' }, { when: { kind: 'flag', expr: '!jamais' }, desc: 'Pour vous.' }] },

@@ -124,7 +124,7 @@ const LIVRE = {
     ] },
     {
       id: LUSTRIE, type: 'tables', kind: 'tiree', label: 'Lustrie de fixture', die: { n: 1, sides: 100 }, source, enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
-      remplace: { tables: ['tableau-des-evenements', 'evenements-de-personnage', 'evenements-regionaux'], quand: { kind: 'croissance', croissance: { id: CROISSANCE } } },
+      remplace: { tables: ['tableau-des-evenements', 'evenements-de-personnage', 'evenements-regionaux'], when: { kind: 'croissance', croissance: { id: CROISSANCE } } },
       entries: [
         { id: SANS_EFFET, min: 1, max: 50, label: 'Sans effet', ops: [] },
         { id: REVENUS, min: 51, max: 100, label: 'Revenus', ops: [{ op: 'revenusDIntermede', pct: 50, classes: ['guerriers'], groupe: true }] },

@@ -5812,7 +5812,7 @@
               "learn"
             ],
             "pctDuTuteur": -20,
-            "competences": [
+            "skills": [
               "corps-a-corps",
               "projectiles",
               "esquive"
@@ -5946,7 +5946,7 @@
               "learn-5e"
             ],
             "pctDuTuteur": -20,
-            "competences": [
+            "skills": [
               "corps-a-corps",
               "projectiles",
               "esquive"
@@ -8581,7 +8581,7 @@
         "evenements-de-personnage",
         "evenements-regionaux"
       ],
-      "quand": {
+      "when": {
         "kind": "croissance",
         "croissance": {
           "id": "colonie"
@@ -13398,7 +13398,7 @@
         "tableau-des-evenements",
         "evenements-de-personnage"
       ],
-      "quand": {
+      "when": {
         "kind": "gereUneEntreprise"
       }
     },
@@ -13604,7 +13604,7 @@
           {
             "op": "suiteDEvenement",
             "rangee": "entreprise-rival-debauche",
-            "quand": "chaqueInterlude"
+            "moment": "chaqueInterlude"
           }
         ],
         "maison": "« The rival business remains an ongoing threat » (ADE3 09 l.31) : le concurrent est un établissement de la même sorte, ouvert dans la ville au niveau de l’Entreprise, avec ses gens ; tiré de nouveau, l’Événement le fait monter d’un niveau. Il ne ferme que réduit à rien."
@@ -17005,7 +17005,7 @@
                   "difficulty": "intermediaire",
                   "difficultyBy": [
                     {
-                      "cond": {
+                      "when": {
                         "kind": "etablissements",
                         "sortes": [
                           "gang"
@@ -17396,7 +17396,7 @@
                         "difficulty": "intermediaire",
                         "difficultyBy": [
                           {
-                            "cond": {
+                            "when": {
                               "kind": "etablissements",
                               "sortes": [
                                 "gang"
@@ -17649,7 +17649,7 @@
                   "difficulty": "intermediaire",
                   "difficultyBy": [
                     {
-                      "cond": {
+                      "when": {
                         "kind": "etablissements",
                         "sortes": [
                           "gang"
@@ -22765,7 +22765,7 @@
                         "difficulty": "intermediaire",
                         "difficultyBy": [
                           {
-                            "cond": {
+                            "when": {
                               "kind": "lotsIllicites",
                               "nature": {
                                 "id": "subversive"
@@ -22774,7 +22774,7 @@
                             "difficulty": "tresDifficile"
                           },
                           {
-                            "cond": {
+                            "when": {
                               "kind": "lotsIllicites",
                               "nature": {
                                 "id": "interdite"
@@ -22783,7 +22783,7 @@
                             "difficulty": "difficile"
                           },
                           {
-                            "cond": {
+                            "when": {
                               "kind": "lotsIllicites",
                               "nature": {
                                 "id": "taxee-de-luxe"
@@ -22873,7 +22873,7 @@
             "difficulty": "intermediaire",
             "difficultyBy": [
               {
-                "cond": {
+                "when": {
                   "kind": "lotsIllicites",
                   "nature": {
                     "id": "subversive"
@@ -22882,7 +22882,7 @@
                 "difficulty": "tresDifficile"
               },
               {
-                "cond": {
+                "when": {
                   "kind": "lotsIllicites",
                   "nature": {
                     "id": "interdite"
@@ -22891,7 +22891,7 @@
                 "difficulty": "difficile"
               },
               {
-                "cond": {
+                "when": {
                   "kind": "lotsIllicites",
                   "nature": {
                     "id": "taxee-de-luxe"
@@ -25203,7 +25203,7 @@
               },
               "difficultyBy": [
                 {
-                  "cond": {
+                  "when": {
                     "kind": "contact",
                     "sortes": [
                       "faussaire",
@@ -28685,7 +28685,7 @@
         "evenements-de-personnage",
         "evenements-regionaux"
       ],
-      "quand": {
+      "when": {
         "kind": "tenant",
         "tenant": {
           "faction": {
@@ -30038,7 +30038,7 @@
           },
           {
             "op": "freeReroll",
-            "competences": [
+            "skills": [
               "savoir"
             ],
             "pourLaProchaineAventure": "jusquALaFin"
@@ -30230,7 +30230,7 @@
           {
             "op": "revenusDIntermede",
             "pct": 30,
-            "competences": [
+            "skills": [
               "resistance",
               "metier"
             ]
@@ -30539,7 +30539,7 @@
       }
     },
     "tirageDuGroupe": {
-      "quand": {
+      "when": {
         "kind": "all",
         "of": [
           {
@@ -30824,7 +30824,7 @@
         "ops": [
           {
             "op": "copierCaracteristique",
-            "caracteristiques": [
+            "characteristics": [
               "intelligence",
               "force-mentale"
             ]
@@ -37656,7 +37656,7 @@
               }
             ],
             "enMunitions": {
-              "nombre": {
+              "count": {
                 "dice": {
                   "n": 1,
                   "sides": 10

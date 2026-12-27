@@ -14,10 +14,10 @@ const DU_LIVRE = {
     { id: 'noir-temoin', label: 'Noir', type: 'domains', contrecoup: CONTRECOUP_DE_DHAR,
       variants: [{ when: { coeur: '5e' }, contrecoup: {
         toutesMajeuresSauf: ['diction-instinctive'], composantSansEffet: true,
-        chiffres: [{ quand: { unites: 8 }, ops: [{ op: 'corruption', amount: 1 }], imparfaite: 'majeure' }],
+        chiffres: [{ resultat: { unites: 8 }, ops: [{ op: 'corruption', amount: 1 }], imparfaite: 'majeure' }],
       } }] },
     { id: 'sorcier-temoin', label: 'Sorcier', type: 'domains', contrecoup: CONTRECOUP_DE_SORCELLERIE },
-    { id: 'trois-temoin', label: 'Trois', type: 'domains', contrecoup: { toutSortCanalise: true, chiffres: [{ quand: { contient: 3 }, imparfaite: 'mineure' }] } },
+    { id: 'trois-temoin', label: 'Trois', type: 'domains', contrecoup: { toutSortCanalise: true, chiffres: [{ resultat: { contient: 3 }, imparfaite: 'mineure' }] } },
     { id: 'feu-temoin', label: 'Feu', type: 'domains' },
   ],
 } as unknown as LivreDeTest;

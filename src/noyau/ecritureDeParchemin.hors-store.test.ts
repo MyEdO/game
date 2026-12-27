@@ -33,7 +33,7 @@ const CAT = catalogueAvec({
     objet(VIERGE), objet(PLUME),
     objet(TELLURIQUE, { categorie: 'melee', subType: { id: 'base' }, damage: { plusBF: true, flat: 1 }, enMainPrincipale: true, recharge: { heures: 24 }, passive: [{ op: 'imparfaiteMineureIgnoree' }] }),
     objet(ECRIT, {
-      specsSource: 'sorts', lecture: { talent: { id: LIT }, langue: 'magick', difficulte: 'intermediaire', difficulteDesAutresLangues: 'difficile' },
+      specsSource: 'sorts', lecture: { talent: { id: LIT }, langue: 'magick', difficulty: 'intermediaire', difficulteDesAutresLangues: 'difficile' },
       ecriture: { talent: { id: LIT }, outil: { id: PLUME }, supports: [{ id: VIERGE }], test: { skill: { id: 'savoir', spec: 'magie' }, difficulty: 'intermediaire' }, drCible: DR, minutesParTest: MINUTES },
     }),
   ],

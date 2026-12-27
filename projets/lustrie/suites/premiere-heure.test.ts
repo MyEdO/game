@@ -389,7 +389,7 @@ describe('la première heure à Skeggi', () => {
       if (x?.type === 'setFlag') poses.add(x.flag);
       return x;
     });
-    const attendus = PAQUET.narratif!.ambitions.flatMap((a) => a.etapes.flatMap((e) => (e.quand?.kind === 'flag' ? e.quand.expr.split(',').map((f) => [e.id, f]) : [])));
+    const attendus = PAQUET.narratif!.ambitions.flatMap((a) => a.etapes.flatMap((e) => (e.when?.kind === 'flag' ? e.when.expr.split(',').map((f) => [e.id, f]) : [])));
     expect(attendus.length).toBeGreaterThan(1);
     expect(attendus.filter(([, f]) => !poses.has(f))).toEqual([]);
   });

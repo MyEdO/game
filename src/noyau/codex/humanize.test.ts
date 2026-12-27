@@ -51,7 +51,7 @@ describe('humanize — registre JOUEUR', () => {
     expect(jet({ characteristic: 'force', difficulty: 'accessible' })).toBe(`Jet de Force ${accessible}`);
     expect(jet({ characteristic: 'force', difficulty: 'accessible', ou: [{ characteristic: 'agilite', difficulty: 'complexe' }] })).toBe(`Jet de Force ou Agilité ${accessible} (Agilité : ${complexe})`);
     const cond: Condition = { kind: 'compare', subject: { who: 'target', condition: 'extenue' }, op: '>=', value: 1 };
-    expect(jet({ characteristic: 'force', difficultyBy: [{ cond, difficulty: 'complexe' }, { cond, crans: 1 }, { cond, crans: -2 }] })).toMatch(/^Jet de Force \(.* si .*\) \(1 cran plus facile si .*\) \(2 crans plus difficile si .*\)$/);
+    expect(jet({ characteristic: 'force', difficultyBy: [{ when: cond, difficulty: 'complexe' }, { when: cond, crans: 1 }, { when: cond, crans: -2 }] })).toMatch(/^Jet de Force \(.* si .*\) \(1 cran plus facile si .*\) \(2 crans plus difficile si .*\)$/);
   });
 
   it('humanizeCondition : négation NATURELLE poussée dans la feuille (pas de « NON( … ) »)', () => {
@@ -374,7 +374,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'aura', rayonRunique: 1, affects: 'ennemis', groupes: ['$arg'], passive: [{ op: 'sentinelle', tailleMin: 'minuscule' }] }))
       .toBe('projette une aura de rayon égal à celui de sa rune sur les ennemis (Groupes : le type gravé) : est signalé dès la Taille Minuscule, sans surprise possible');
     expect(dit({ op: 'effetDurable', effet: 'accuse-de-sorcellerie' })).toBe('est sous l’effet durable « Accusé de sorcellerie »');
-    expect(dit({ op: 'freeReroll', competences: ['calme', 'athletisme'], pourLaProchaineAventure: 'pendant' })).toBe('peut relancer un Test (Calme, Athlétisme) pour la prochaine aventure');
+    expect(dit({ op: 'freeReroll', skills: ['calme', 'athletisme'], pourLaProchaineAventure: 'pendant' })).toBe('peut relancer un Test (Calme, Athlétisme) pour la prochaine aventure');
     expect(dit({ op: 'freeReroll', surEchecSeulement: true })).toBe('peut relancer son prochain Test raté');
     expect(dit({ op: 'skillDRBonus', testType: { id: 'affaler' }, bonus: 1 })).toBe('gagne +1 DR au Test d’équipage « Affaler les voiles »');
     expect(dit({ op: 'castPenalty', skill: { id: 'athletisme' }, mod: -10 })).toBe('subit −10 aux Tests d’Athlétisme');

@@ -105,7 +105,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     expect(gameOpSchema.safeParse({ op: 'narrative', text: 'un récit' }).success).toBe(true);
     expect(parserSousCatalogue(gameOpSchema, { op: 'narrative', text: 'un récit', source: { book: 'ennemi-dans-l-ombre', page: 12 } }, catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(gameOpSchema, { op: 'narrative', text: 'un récit', adapteDe: { book: 'ennemi-dans-l-ombre', page: 14 } }, catalogueDuProcessus()).success).toBe(true);
-    expect(gameOpSchema.safeParse({ op: 'narrative', text: 'un récit', nombre: { dice: { n: 1, sides: 10 } } }).success).toBe(true);
+    expect(gameOpSchema.safeParse({ op: 'narrative', text: 'un récit', count: { dice: { n: 1, sides: 10 } } }).success).toBe(true);
     expect(gameOpSchema.safeParse({ op: 'narrative', text: 'un récit', quoiQueCeSoit: 3 }).success).toBe(false);
   });
 

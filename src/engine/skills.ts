@@ -137,7 +137,7 @@ export function reussiteDOfficeDe(c: Combatant, sujet: SujetDuJet, cat: Catalogu
   const reussite = entreeDe('traits', trait, cat)?.capabilities?.reussiteDOffice;
   if (!reussite) return null;
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
-  if (!reussite.caracteristiques.includes(ck)) return null;
+  if (!reussite.characteristics.includes(ck)) return null;
   const profil = profilDuPorteur(c.porteurDeFiche, cat);
   if (profil?.traits?.some((t) => t.id === trait) && (profil.char[ck] ?? 0) > 0) return null;
   return reussite.dr ?? 0;

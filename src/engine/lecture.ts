@@ -31,7 +31,7 @@ type Position = NonNullable<Combatant['pos']>;
 /** L'objet (`uid`) dont un porteur lance le Sort : la spécialisation de Langue de ses mots de commande et la Difficulté de
  *  leur Test (parchemin), ou `sansTest` (anneau de sort), avec l'Incantation Imparfaite que coûte chaque usage ; ou l'objet posé à la
  *  case `pos` où il frappe une rune, d'un Test de `skill`. ADE II 04 l.420, l.465 ; SHP 06 l.23 ; DPG 34 l.441-443 */
-export type LectureDeSort = { uid: string; langue: string; difficulte: Difficulty } | { uid: string; sansTest: true; imparfaite?: 'mineure' } | { uid: string; skill: { id: string }; difficulte: Difficulty; pos: Position };
+export type LectureDeSort = { uid: string; langue: string; difficulty: Difficulty } | { uid: string; sansTest: true; imparfaite?: 'mineure' } | { uid: string; skill: { id: string }; difficulty: Difficulty; pos: Position };
 
 /** Le Sort que la fiche `t` porte elle-même, `undefined` sans lui. ADE II 04 l.467 */
 export const sortDeLaFiche = (t: Pick<TrappingData, 'lecture'> | undefined): string | undefined =>
@@ -73,12 +73,12 @@ export function lectureDe(
     return { lecture: { uid: item.uid, sansTest: true, ...(imparfaite ? { imparfaite } : {}) } };
   }
   if ('famille' in p.lecture) return { refus: { motif: 'supportSansCeSort', qui: nomDe(c), sort: { id: sort } } };
-  const { talent, langue: magique, difficulte, difficulteDesAutresLangues } = p.lecture;
+  const { talent, langue: magique, difficulty: difficulte, difficulteDesAutresLangues } = p.lecture;
   if (!hasTalent(c, talent.id, cat)) return { refus: { motif: 'talentManquant', qui: nomDe(c), talent } };
   const langue = item.langue ?? magique;
   const skill = { id: 'langue', spec: langue };
   if (!possesses(c, skill, cat)) return { refus: refusNePeutTenter(c, { skill }) };
-  return { lecture: { uid: item.uid, langue, difficulte: langue === magique ? difficulte : difficulteDesAutresLangues } };
+  return { lecture: { uid: item.uid, langue, difficulty: langue === magique ? difficulte : difficulteDesAutresLangues } };
 }
 
 /** Les runes que `c` sait frapper sur l'objet posé `objet`, vides sans leur Talent. DPG 34 l.443 */
@@ -92,11 +92,11 @@ export function runesAFrapper(c: Combatant, { trappingId }: Pick<ItemInstance, '
 export function frappeDe(c: Combatant, objet: ItemInstance, pos: Position, sort: string, cat: Catalogue): { lecture: LectureDeSort } | { refus: RaisonDuRefus } {
   const lecture = entreeDe('trappings', objet.trappingId, cat)?.lecture;
   if (!lecture || !('famille' in lecture) || entreeDe('spells', sort, cat)?.family !== lecture.famille) return { refus: { motif: 'supportSansCeSort', qui: nomDe(c), sort: { id: sort } } };
-  const { talent, skill, difficulte, outillage: { role, metiers } } = lecture;
+  const { talent, skill, difficulty: difficulte, outillage: { role, metiers } } = lecture;
   if (!hasTalent(c, talent.id, cat)) return { refus: { motif: 'talentManquant', qui: nomDe(c), talent } };
   if (!possesses(c, skill, cat)) return { refus: refusNePeutTenter(c, { skill }) };
   const metier = metiers?.find((spec) => !(c.items ?? []).some((i) => !i.destroyed && sertLeMetier({ id: i.trappingId, spec: i.spec }, role, { id: 'metier', spec }, cat)));
-  return metier === undefined ? { lecture: { uid: objet.uid, skill: { ...skill }, difficulte, pos: { ...pos } } } : { refus: { motif: 'sansOutils', qui: nomDe(c), metier: { id: 'metier', spec: metier } } };
+  return metier === undefined ? { lecture: { uid: objet.uid, skill: { ...skill }, difficulty: difficulte, pos: { ...pos } } } : { refus: { motif: 'sansOutils', qui: nomDe(c), metier: { id: 'metier', spec: metier } } };
 }
 
 /** Ce que l'usage réussi du parchemin `item` fait à son lecteur, `undefined` sans effet. ADE II 04 l.418 ; VDM 12 l.61 */

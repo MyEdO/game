@@ -2336,7 +2336,7 @@
       },
       "chiffres": [
         {
-          "quand": {
+          "resultat": {
             "valeur": 99
           },
           "ops": [
@@ -2352,7 +2352,7 @@
           "imparfaite": "majeure"
         },
         {
-          "quand": {
+          "resultat": {
             "contient": 9
           },
           "ops": [

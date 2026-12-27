@@ -5119,7 +5119,7 @@
         "discipline": {
           "id": "dresse-dompte"
         },
-        "competence": {
+        "skill": {
           "id": "emprise-sur-les-animaux"
         },
         "talent": {
@@ -5194,7 +5194,7 @@
           "difficulty": "intermediaire",
           "difficultyBy": [
             {
-              "cond": {
+              "when": {
                 "kind": "not",
                 "of": {
                   "kind": "classeDeCarriere",
@@ -5521,7 +5521,7 @@
         "ops": [
           {
             "op": "freeReroll",
-            "competences": [
+            "skills": [
               "corps-a-corps",
               "projectiles"
             ],
@@ -5649,7 +5649,7 @@
             "ops": [
               {
                 "op": "freeReroll",
-                "competences": [
+                "skills": [
                   "savoir"
                 ],
                 "trompeuse": true,
@@ -5666,7 +5666,7 @@
             "ops": [
               {
                 "op": "freeReroll",
-                "competences": [
+                "skills": [
                   "savoir"
                 ],
                 "pourLaProchaineAventure": "jusquALaFin"
@@ -5717,7 +5717,7 @@
             "ops": [
               {
                 "op": "freeReroll",
-                "competences": [
+                "skills": [
                   "savoir"
                 ],
                 "pourLaProchaineAventure": "jusquALaFin"
@@ -5736,7 +5736,7 @@
             "ops": [
               {
                 "op": "freeReroll",
-                "competences": [
+                "skills": [
                   "savoir"
                 ],
                 "trompeuse": true,
@@ -5857,7 +5857,7 @@
           "ops": [
             {
               "op": "freeReroll",
-              "competences": [
+              "skills": [
                 "savoir"
               ],
               "pourLaProchaineAventure": "jusquALaFin"
@@ -5876,7 +5876,7 @@
           "ops": [
             {
               "op": "freeReroll",
-              "competences": [
+              "skills": [
                 "savoir"
               ],
               "trompeuse": true,
@@ -6004,7 +6004,7 @@
                 "ops": [
                   {
                     "op": "freeReroll",
-                    "competences": [
+                    "skills": [
                       "savoir"
                     ],
                     "trompeuse": true,
@@ -6021,7 +6021,7 @@
                 "ops": [
                   {
                     "op": "freeReroll",
-                    "competences": [
+                    "skills": [
                       "savoir"
                     ],
                     "pourLaProchaineAventure": "jusquALaFin"
@@ -6090,7 +6090,7 @@
                 "ops": [
                   {
                     "op": "freeReroll",
-                    "competences": [
+                    "skills": [
                       "savoir"
                     ],
                     "pourLaProchaineAventure": "jusquALaFin"
@@ -6127,7 +6127,7 @@
                 "ops": [
                   {
                     "op": "freeReroll",
-                    "competences": [
+                    "skills": [
                       "savoir"
                     ],
                     "trompeuse": true,
@@ -6265,7 +6265,7 @@
               "ops": [
                 {
                   "op": "freeReroll",
-                  "competences": [
+                  "skills": [
                     "savoir"
                   ],
                   "pourLaProchaineAventure": "jusquALaFin"
@@ -6302,7 +6302,7 @@
               "ops": [
                 {
                   "op": "freeReroll",
-                  "competences": [
+                  "skills": [
                     "savoir"
                   ],
                   "trompeuse": true,
@@ -6835,7 +6835,7 @@
         "discipline": {
           "id": "dresse-dompte"
         },
-        "competence": {
+        "skill": {
           "id": "emprise-sur-les-animaux"
         },
         "talent": {
@@ -7028,7 +7028,7 @@
         "difficulty": "intermediaire",
         "difficultyBy": [
           {
-            "cond": {
+            "when": {
               "kind": "not",
               "of": {
                 "kind": "classeDeCarriere",
@@ -7858,7 +7858,7 @@
         "difficulty": "complexe",
         "difficultyBy": [
           {
-            "cond": {
+            "when": {
               "kind": "not",
               "of": {
                 "kind": "classeDeCarriere",
@@ -7946,7 +7946,7 @@
         "difficulty": "complexe",
         "difficultyBy": [
           {
-            "cond": {
+            "when": {
               "kind": "not",
               "of": {
                 "kind": "classeDeCarriere",
@@ -8059,7 +8059,7 @@
         "difficulty": "complexe",
         "difficultyBy": [
           {
-            "cond": {
+            "when": {
               "kind": "not",
               "of": {
                 "kind": "classeDeCarriere",
@@ -8212,7 +8212,7 @@
         "difficulty": "intermediaire",
         "difficultyBy": [
           {
-            "cond": {
+            "when": {
               "kind": "not",
               "of": {
                 "kind": "classeDeCarriere",
@@ -8272,7 +8272,7 @@
               "difficulty": "complexe",
               "difficultyBy": [
                 {
-                  "cond": {
+                  "when": {
                     "kind": "not",
                     "of": {
                       "kind": "classeDeCarriere",
@@ -11586,7 +11586,7 @@
         "difficulty": "complexe",
         "difficultyBy": [
           {
-            "cond": {
+            "when": {
               "kind": "soutien",
               "contacts": [
                 "entremetteur",
@@ -11600,7 +11600,7 @@
             "crans": 2
           },
           {
-            "cond": {
+            "when": {
               "kind": "contact",
               "sortes": [
                 "entremetteur"
@@ -11710,7 +11710,7 @@
         "id": "evasion-d-un-captif"
       },
       "tentativesMax": 5,
-      "difficultes": {
+      "difficulties": {
         "mineur": "intermediaire",
         "modere": "intermediaire",
         "grave": "complexe",
@@ -11936,7 +11936,7 @@
         "difficulty": "intermediaire",
         "difficultyBy": [
           {
-            "cond": {
+            "when": {
               "kind": "contact",
               "sortes": [
                 "racketteur"
@@ -11946,7 +11946,7 @@
             "crans": 2
           },
           {
-            "cond": {
+            "when": {
               "kind": "contact",
               "sortes": [
                 "racketteur"
@@ -16371,7 +16371,7 @@
                   "ops": [
                     {
                       "op": "freeReroll",
-                      "competences": [
+                      "skills": [
                         "ragot",
                         "subornation",
                         "marchandage",
@@ -16403,7 +16403,7 @@
                     "ops": [
                       {
                         "op": "freeReroll",
-                        "competences": [
+                        "skills": [
                           "ragot",
                           "subornation",
                           "marchandage",
@@ -16433,7 +16433,7 @@
                       "ops": [
                         {
                           "op": "freeReroll",
-                          "competences": [
+                          "skills": [
                             "ragot",
                             "subornation",
                             "marchandage"
@@ -16451,7 +16451,7 @@
                       "ops": [
                         {
                           "op": "freeReroll",
-                          "competences": [
+                          "skills": [
                             "ragot",
                             "subornation"
                           ],
@@ -16787,11 +16787,11 @@
     "adversaires": [
       {
         "id": "saurus",
-        "nombre": 6
+        "count": 6
       },
       {
         "id": "skinks",
-        "nombre": 6
+        "count": 6
       }
     ]
   },
@@ -16841,7 +16841,7 @@
     "adversaires": [
       {
         "id": "cameleons",
-        "nombre": 6
+        "count": 6
       }
     ]
   },
@@ -16892,11 +16892,11 @@
     "adversaires": [
       {
         "id": "saurus",
-        "nombre": 10
+        "count": 10
       },
       {
         "id": "skinks",
-        "nombre": 10
+        "count": 10
       }
     ]
   },
@@ -17036,11 +17036,11 @@
     "adversaires": [
       {
         "id": "skinks",
-        "nombre": 18
+        "count": 18
       },
       {
         "id": "kroxigor",
-        "nombre": 1
+        "count": 1
       }
     ]
   },
@@ -17086,11 +17086,11 @@
     "adversaires": [
       {
         "id": "guerrier-des-clans",
-        "nombre": 8
+        "count": 8
       },
       {
         "id": "vermine-de-choc",
-        "nombre": 2
+        "count": 2
       }
     ]
   },
@@ -17136,11 +17136,11 @@
     "adversaires": [
       {
         "id": "saurus",
-        "nombre": 20
+        "count": 20
       },
       {
         "id": "skinks",
-        "nombre": 6
+        "count": 6
       }
     ]
   },
@@ -17186,7 +17186,7 @@
     "adversaires": [
       {
         "id": "terradons",
-        "nombre": 5
+        "count": 5
       }
     ]
   },
@@ -17232,7 +17232,7 @@
     "adversaires": [
       {
         "id": "skinks",
-        "nombre": 12
+        "count": 12
       }
     ]
   },
@@ -17278,7 +17278,7 @@
     "adversaires": [
       {
         "id": "saurus",
-        "nombre": 6
+        "count": 6
       }
     ]
   },
@@ -17324,7 +17324,7 @@
     "adversaires": [
       {
         "id": "kroxigor",
-        "nombre": 3
+        "count": 3
       }
     ]
   },
@@ -17370,7 +17370,7 @@
     "adversaires": [
       {
         "id": "stegadon",
-        "nombre": 2
+        "count": 2
       }
     ]
   },
@@ -20193,7 +20193,7 @@
     ],
     "ouvrage": {
       "cote": "rune",
-      "difficultes": {
+      "difficulties": {
         "ordinaire": "intermediaire",
         "majeure": "difficile"
       },
@@ -20290,7 +20290,7 @@
         "difficulty": "intermediaire",
         "difficultyBy": [
           {
-            "cond": {
+            "when": {
               "kind": "compare",
               "subject": {
                 "who": "target",

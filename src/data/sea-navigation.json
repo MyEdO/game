@@ -500,7 +500,7 @@
           "id": "sans-seconde-vue",
           "label": "Sans Seconde vue",
           "dr": -2,
-          "si": {
+          "when": {
             "kind": "not",
             "of": {
               "kind": "talent",
@@ -512,7 +512,7 @@
           "id": "carte-magique",
           "label": "Carte marine magique",
           "dr": 2,
-          "si": {
+          "when": {
             "kind": "all",
             "of": [
               {
@@ -550,7 +550,7 @@
           "id": "eclat-de-voie",
           "label": "Éclat de voie",
           "dr": 1,
-          "si": {
+          "when": {
             "kind": "hasItem",
             "objet": {
               "id": "eclat-de-voie"

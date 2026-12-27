@@ -362,7 +362,7 @@ export function risquerLaMontee(get: Get, set: Set, coque: Combatant, marin: Com
 function mecanicienDOffice(coque: Combatant, equipage: Combatant[], localisation: string, cat: Catalogue): Combatant | undefined {
   const moteur = moteursDuNavire(coque, cat).find((m) => m.id === localisation);
   const aptes = equipageApte(equipage);
-  return moteur && (testeurDOffice({ membres: aptes, sansSoutien: true }, { skill: moteur.competence }, 'role', cat)?.actor ?? aptes[0]);
+  return moteur && (testeurDOffice({ membres: aptes, sansSoutien: true }, { skill: moteur.skill }, 'role', cat)?.actor ?? aptes[0]);
 }
 
 /** Le Test de la Compétence `teste` sur la coque `coqueId`, manqué sur un double ou un Échec Stupéfiant, tire un Critique à
@@ -371,7 +371,7 @@ function eprouverLeMoteur(get: Get, set: Set, coqueId: string, teste: RefDesigne
   const { catalogue: cat } = get();
   const coque = coqueParId(get(), coqueId);
   if (!coque || reussi || !(isDoubleRoll(roll) || isAstoundingFailure(reussi, sl, getTestPolicy(cat).paliers))) return [];
-  return ouvrirLesCritiques(get, set, { coqueId, file: moteursDuNavire(coque, cat).flatMap(({ id, competence }) => (refCouvre(competence, teste) ? [{ id }] : [])) });
+  return ouvrirLesCritiques(get, set, { coqueId, file: moteursDuNavire(coque, cat).flatMap(({ id, skill: competence }) => (refCouvre(competence, teste) ? [{ id }] : [])) });
 }
 
 /** La file `f` dont la tête est appliquée : le coup qui l'a causée ne vaut que pour elle. */

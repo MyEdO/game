@@ -232,7 +232,7 @@ export function crewTestModOf(c: Combatant): number {
 /** `ref` est-elle la Compétence d'une propulsion à équipage du catalogue, Spécialisation comprise quand la propulsion la fixe ?
  *  MDG 13 l.17-19 ; MDG 12 l.313. PUR. */
 export const estCompetenceDePropulsion = (ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean =>
-  collectionDuCatalogue('propulsions', cat).some((p) => !p.station && refCouvre(p.competence, ref));
+  collectionDuCatalogue('propulsions', cat).some((p) => !p.station && refCouvre(p.skill, ref));
 
 /** Compétences du rôle `role` à bord d'un navire de Compétence de Navigation `navigation`
  *  (`PropulsionDuNavire.competence`) : un rôle à une seule Compétence de propulsion teste `navigation` ; un rôle qui en a

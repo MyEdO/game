@@ -48,8 +48,8 @@ const decorDeVoie = { relief: [], avant: [] };
 /** Les propulsions, les voies et leurs tables de coque que lit tout navire ou véhicule d'un catalogue privé. */
 export const NAVIGATION_DE_TEST = {
   'propulsions.json': [
-    { id: 'voile', type: 'propulsions', label: 'Voile', source: SOURCE_DE_NAVIRE, competence: { id: 'voile' }, vent: 'voiles', colonne: 'voile', localisations: ['greement'], forcerLeRythme: [{ bonusM: 1, difficulty: 'tresDifficile' }], periodeDeTravail: 8 },
-    { id: 'avirons', type: 'propulsions', label: 'Avirons', source: SOURCE_DE_NAVIRE, competence: { id: 'ramer' }, vent: 'autres', colonne: 'avirons', localisations: ['avirons'], forcerLeRythme: [{ bonusM: 1, difficulty: 'difficile' }, { bonusM: 2, difficulty: 'tresDifficile' }], periodeDeTravail: 2 },
+    { id: 'voile', type: 'propulsions', label: 'Voile', source: SOURCE_DE_NAVIRE, skill: { id: 'voile' }, vent: 'voiles', colonne: 'voile', localisations: ['greement'], forcerLeRythme: [{ bonusM: 1, difficulty: 'tresDifficile' }], periodeDeTravail: 8 },
+    { id: 'avirons', type: 'propulsions', label: 'Avirons', source: SOURCE_DE_NAVIRE, skill: { id: 'ramer' }, vent: 'autres', colonne: 'avirons', localisations: ['avirons'], forcerLeRythme: [{ bonusM: 1, difficulty: 'difficile' }, { bonusM: 2, difficulty: 'tresDifficile' }], periodeDeTravail: 2 },
   ],
   'tables-de-coque.json': [
     { id: 'navire', type: 'tables-de-coque', label: 'Navire', source: SOURCE_DE_NAVIRE, critiqueAZero: 'toutCoup', comparaisonDesTailles: true },
@@ -155,10 +155,10 @@ const DU_CRB = { book: 'core-rulebook-5e', page: 235 } as const;
 export const REGLES_DE_MAGIE: NonNullable<LivreDeTest['regles.json']> = [
   { id: 'incantation', type: 'regles', label: "Test d'Incantation", desc: 'Incantation de fixture.', source: { book: 'livre-de-base', page: 234 },
     puissanceTotale: 'lance', forceIneluctableExigeLeNi: true, magieMineureSimple: false, composant: { partDuNi: 1 }, malepierreEpuisable: false,
-    drApresContreSort: 'net', grimoireSurincante: true, influenceCorruptrice: { chiffres: [{ quand: { unites: 8 }, imparfaite: 'mineure', aggrave: true }], lanceurCompris: true },
+    drApresContreSort: 'net', grimoireSurincante: true, influenceCorruptrice: { chiffres: [{ resultat: { unites: 8 }, imparfaite: 'mineure', aggrave: true }], lanceurCompris: true },
     niDuGrimoire: [{ ...AU_GRIMOIRE, multiply: 2, scope: { kinds: ['sort'] } }, { ...AU_GRIMOIRE, multiply: 4, scope: { kinds: ['rituel'] } }],
     variants: [
-      { when: SOUS_VDM, source: DE_VDM, puissanceTotale: 'lanceEtDizaines', forceIneluctableExigeLeNi: false, malepierreEpuisable: true, influenceCorruptrice: { chiffres: [{ quand: { echec: true }, imparfaite: 'mineure', aggrave: true }] } },
+      { when: SOUS_VDM, source: DE_VDM, puissanceTotale: 'lanceEtDizaines', forceIneluctableExigeLeNi: false, malepierreEpuisable: true, influenceCorruptrice: { chiffres: [{ resultat: { echec: true }, imparfaite: 'mineure', aggrave: true }] } },
       { when: { coeur: '5e' }, source: DU_CRB, puissanceTotale: 'lanceEtDizaines', forceIneluctableExigeLeNi: false, magieMineureSimple: true, composant: { prixSansNi: 10, partDuNi: 0.5 },
         malepierreEpuisable: true, drApresContreSort: 'incantation', niDuGrimoire: [], grimoireSurincante: false, influenceCorruptrice: { tableRelevee: true } },
     ] },

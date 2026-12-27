@@ -30,10 +30,10 @@ export const sangleDeBouclierSchema = structureDuDomaine(nommerChamps(z.strictOb
 /** Le Test que joue le tireur pour pointer l'arme avant de tirer : raté, chaque DR d'écart ajoute `parDR` au Test du tir.
  *  DPG 27 l.133 */
 export const pointageDeLArmeSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  competence: refOuSpec('skill'),
+  skill: refOuSpec('skill'),
   difficulty: z.lazy(() => difficultySchema),
   parDR: z.number().int().negative(),
-}), { competence: { label: 'Compétence du pointage' }, difficulty: { label: 'Difficulté' }, parDR: { label: 'Modificateur du tir par DR d’échec' } }),
+}), { skill: { label: 'Compétence du pointage' }, difficulty: { label: 'Difficulté' }, parDR: { label: 'Modificateur du tir par DR d’échec' } }),
 { raison: 'le Test de pointage, que seule la qualité d’une arme déclare', ticket: 7493 });
 
 /** Le Distraire d'un Talent : les Compétences que le porteur teste, au choix, celle que la cible lui oppose et la portée
@@ -61,9 +61,9 @@ export const peurDuPorteurSchema = structureDuDomaine(nommerChamps(z.strictObjec
 export const degatsEnPlusSchema = nommerChamps(z.strictObject({
   canal: genreDArmeSchema,
   groupe: ref('weaponGroup').optional(),
-  quand: enumNomme({ charge: 'En Charge', visee: 'En ayant visé', avantage: 'Attaque faite avec l’Avantage' }).optional(),
+  circonstance: enumNomme({ charge: 'En Charge', visee: 'En ayant visé', avantage: 'Attaque faite avec l’Avantage' }).optional(),
   degats: z.number().int().min(1),
-}), { canal: { label: 'arme' }, groupe: { label: 'Groupe d’armes' }, quand: { label: 'circonstance' }, degats: { label: 'Dégâts par niveau' } });
+}), { canal: { label: 'arme' }, groupe: { label: 'Groupe d’armes' }, circonstance: { label: 'circonstance' }, degats: { label: 'Dégâts par niveau' } });
 
 /** La pénalité de Localisation visée du porteur au `canal` : ramenée à `dr`, effacée sans lui, et effacée quand l'attaque
  *  tient `sansPenaliteSi`. LDB 10 « Tir mortel » ; CRB 021 l.101, l.175 */

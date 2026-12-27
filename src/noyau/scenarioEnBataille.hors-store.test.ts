@@ -64,8 +64,8 @@ function ouverte(pose: Partial<PoseDuScenario>, victoryCondition?: VictoryCondit
 const eclat = (ou: ObjetTire['ou']): ObjetTire => ({ objet: ECLAT, contenu: [], ou });
 const TRESOR: Partial<PoseDuScenario> = { objets: [{ objet: COFFRE, contenu: [JOYAU, JOYAU], ou: { cache: 'etal' } }], aFouiller: ['puits', 'etal'] };
 const RETOUR: VictoryCondition = { type: 'reachZone', arrivees: [
-  { camp: 'groupe', rect: { x: 0, y: 0, w: 2, h: 12 }, nombre: 1, avecLObjet: true },
-  { camp: 'ennemis', rect: { x: 22, y: 0, w: 2, h: 12 }, nombre: 1, avecLObjet: true },
+  { camp: 'groupe', rect: { x: 0, y: 0, w: 2, h: 12 }, count: 1, avecLObjet: true },
+  { camp: 'ennemis', rect: { x: 22, y: 0, w: 2, h: 12 }, count: 1, avecLObjet: true },
 ] };
 
 describe('les objets du scénario (MyEdO/game#5215)', () => {

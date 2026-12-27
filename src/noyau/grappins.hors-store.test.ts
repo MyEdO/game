@@ -280,7 +280,7 @@ describe('pontsAuContact', () => {
 });
 
 describe('la morale de l’attaque pirate (MSRC 14 l.163-165)', () => {
-  const MORALE = { premierTest: 0, difficulte: 'accessible', abordage: { difficulte: 'intermediaire', fuiteDesAbordeurs: 50 } } as const;
+  const MORALE = { premierTest: 0, difficulty: 'accessible', abordage: { difficulty: 'intermediaire', fuiteDesAbordeurs: 50 } } as const;
   const CAT_AA = catalogueAvec({ 'vehicles.json': [bargeDuLivreDeTest()] }, { ...CAT.composition, regles: { 'combat-aa-blessures': 'aa' } });
   const GRIFFES = { label: 'Griffes', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;
 

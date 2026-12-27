@@ -262,9 +262,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'horsDuMonde': return { op: 'horsDuMonde' };
     case 'prendreEnMain': return { op: 'prendreEnMain', cibleObjet: { dans: 'possessions' } };
     case 'poserLEtatDeLObjet': return { op: 'poserLEtatDeLObjet', etat: { id: '' } };
-    case 'transformerLObjet': return { op: 'transformerLObjet', en: { memeObjet: true }, quantite: 2 };
+    case 'transformerLObjet': return { op: 'transformerLObjet', en: { memeObjet: true }, count: 2 };
     case 'vent': return { op: 'vent', cran: 1 };
-    case 'tantQue': return { op: 'tantQue', si: { kind: 'pleinAir' }, passive: [] };
+    case 'tantQue': return { op: 'tantQue', when: { kind: 'pleinAir' }, passive: [] };
     case 'arrowWard': return { op: 'arrowWard' };
     // L'Indice naît à 1 : le 6 du Dôme est la valeur RAW de CE sort (`LDB 47 l.410`), pas un défaut de
     // l'op — et le Trait `protection` déclare son Indice sans valeur (`traits.json`, `indice.label`).
@@ -387,7 +387,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'teleport': return { op: 'teleport', meters: { bonusOf: 'force-mentale' } };
     case 'gainFocus': return { op: 'gainFocus', amount: 1 };
     case 'frappeEnDernier': return { op: 'frappeEnDernier', tantQue: { id: '' }, drAdverse: 1 };
-    case 'chain': return { op: 'chain', si: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, maxBounces: { bonusOf: 'force-mentale' }, hopMeters: { bonusOf: 'force-mentale' } };
+    case 'chain': return { op: 'chain', when: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, maxBounces: { bonusOf: 'force-mentale' }, hopMeters: { bonusOf: 'force-mentale' } };
     case 'polymorph': return { op: 'polymorph', creatures: [''], remplace: ['force', 'endurance', 'agilite', 'dexterite'] };
     case 'transform': return { op: 'transform', tag: 'forme', ops: [] };
     case 'endTransform': return { op: 'endTransform', tag: 'forme' };
@@ -425,7 +425,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'reussiteDOffice': return { op: 'reussiteDOffice', skills: [''] };
     case 'decalageDeMeteo': return { op: 'decalageDeMeteo', mod: 1 };
     case 'determinationAuTestEtendu': return { op: 'determinationAuTestEtendu' };
-    case 'statutAuxTests': return { op: 'statutAuxTests', competences: [''], echelons: 1 };
+    case 'statutAuxTests': return { op: 'statutAuxTests', skills: [''], echelons: 1 };
     case 'issueDeSeance': return { op: 'issueDeSeance', issues: ['reussite'], moment: 'avantLeJet', contexte: 'psych' };
     case 'traitSuspendu': return { op: 'traitSuspendu', trait: { id: '' } };
     case 'issueDuTest': return { op: 'issueDuTest', plancher: 0 };
@@ -478,13 +478,13 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     }
     case 'equipage': return { op: 'equipage', delta: 1 };
     case 'perilDeMer': return { op: 'perilDeMer', collision: { id: '' } };
-    case 'navireHostile': return { op: 'navireHostile', navire: { id: '' }, equipage: { id: '', nombre: 1 } };
+    case 'navireHostile': return { op: 'navireHostile', navire: { id: '' }, equipage: { id: '', count: 1 } };
     case 'commission': return { op: 'commission', montant: { brass: 48000 } };
-    case 'constructeurDEscale': return { op: 'constructeurDEscale', competence: 68, duree: { dice: { n: 1, sides: 10 } } };
+    case 'constructeurDEscale': return { op: 'constructeurDEscale', valeur: 68, duree: { dice: { n: 1, sides: 10 } } };
     // L'op exige l'une de ses deux variations (`pct` ou `standing`) : la neuve naît par la première.
     case 'revenusDIntermede': return { op: 'revenusDIntermede', pct: -10 };
     case 'statutDeSource': return { op: 'statutDeSource', standing: 1, jusqua: 'cloture' };
-    case 'suiteDEvenement': return { op: 'suiteDEvenement', rangee: rangeeSemee(cat) ?? '', quand: 'interludeSuivant' };
+    case 'suiteDEvenement': return { op: 'suiteDEvenement', rangee: rangeeSemee(cat) ?? '', moment: 'interludeSuivant' };
     case 'suiteLevee': return { op: 'suiteLevee', rangee: rangeeSemee(cat) ?? '' };
     case 'marquer': return { op: 'marquer', sorte: { id: marqueSemee(cat)?.sorte ?? '' }, marque: marqueSemee(cat)?.marque ?? '' };
     case 'demarquer': return { op: 'demarquer', sorte: { id: marqueSemee(cat)?.sorte ?? '' }, marques: [marqueSemee(cat)?.marque ?? ''] };
@@ -505,7 +505,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'drDeFocalisationDouble': return { op: 'drDeFocalisationDouble', domaines: [''] };
     case 'partagerLesTraitsPsy': return { op: 'partagerLesTraitsPsy' };
     case 'perdreUnAcquis': return { op: 'perdreUnAcquis', parmi: ['talent'], auHasard: true };
-    case 'copierCaracteristique': return { op: 'copierCaracteristique', caracteristiques: ['force'] };
+    case 'copierCaracteristique': return { op: 'copierCaracteristique', characteristics: ['force'] };
     case 'entrerEnCarriere': return { op: 'entrerEnCarriere', carrieres: [''] };
     case 'ouvrirLePassage': return { op: 'ouvrirLePassage' };
     case 'reparerUnObjet': return { op: 'reparerUnObjet', qualite: { id: '' } };

@@ -314,13 +314,13 @@ function refuserLaZoneIncomplete(flow: Flow<unknown>, ctx: z.RefinementCtx): voi
 
 /** Chaque option d'un `choix` a son id. La dernière est celle qui se joue quand les autres se ferment ou se refusent
  *  (`optionDOffice`, `engine/flowCore.ts`) : elle reste toujours ouverte. */
-function refuserLesOptions(options: { id: string; parmi?: SourceDOptions; quand?: unknown; cout?: unknown; prix?: unknown }[], ctx: z.RefinementCtx): void {
+function refuserLesOptions(options: { id: string; parmi?: SourceDOptions; when?: unknown; cout?: unknown; prix?: unknown }[], ctx: z.RefinementCtx): void {
   if (options.length < 2 && !options[0]?.parmi) ctx.addIssue({ code: 'custom', message: 'un choix offre au moins deux options.' });
   options.forEach(({ id }, i) => {
     if (options.findIndex((o) => o.id === id) !== i) ctx.addIssue({ code: 'custom', path: [i, 'id'], message: `« ${id} » dupliqué : l’id identifie l’option dans son choix, il y est unique.` });
   });
   const derniere = options.length - 1;
-  const fermante = (['quand', 'cout', 'prix'] as const).find((cle) => options[derniere]?.[cle] !== undefined);
+  const fermante = (['when', 'cout', 'prix'] as const).find((cle) => options[derniere]?.[cle] !== undefined);
   const source = options[derniere]?.parmi?.de;
   if (source === 'objetsPerdus') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : le groupe peut n’avoir rien perdu.' });
   if (source === 'personnesConnues') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : le groupe peut ne connaître personne de tel.' });
@@ -355,12 +355,12 @@ function optionsDeChoix<C, D, R>(condition: z.ZodType<D>, cout: z.ZodType<C>, re
     id: z.string().min(1),
     label: z.string().regex(/\S/, 'libellé vide.'),
     parmi: sourceDOptionsSchema.optional(),
-    quand: condition.optional(),
+    when: condition.optional(),
     cout: cout.optional(),
     prix: prixDuChoixSchema.optional(),
     flow: renvoi.optional(),
   }), {
-    id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parmi: { label: 'une option par' }, quand: { label: 'offerte si' },
+    id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parmi: { label: 'une option par' }, when: { label: 'offerte si' },
     cout: { label: 'coût' }, prix: { label: 'prix' }, flow: { label: 'effets', transparent: true },
   }), { element: 'option' }), 'arbreDeFlow', 'flow.choix.option');
   return listeSansCle(z.array(option).min(1, 'un choix offre au moins deux options.').superRefine(refuserLesOptions));
@@ -370,13 +370,13 @@ function optionsDeChoix<C, D, R>(condition: z.ZodType<D>, cout: z.ZodType<C>, re
  *  Ligne de Vue. `autourDeLaCible` : la cible du Flow d'abord, puis au plus `nombre` autres, mesurés d'elle, qu'il laisse s'il veut.
  *  HEPG 30 l.29-33, l.65-69 ; TOS 28 l.180 ; TOS 29 ; SWC 04 l.147 */
 const auChoixDeLAuteurSchema = nommerChamps(z.strictObject({
-  nombre: formuleAuDRSchema,
+  count: formuleAuDRSchema,
   portee: formuleAuDRSchema.optional(),
   engages: z.literal(true).optional(),
   enVue: z.literal(true).optional(),
   autourDeLaCible: z.literal(true).optional(),
 }), {
-  nombre: { label: 'nombre', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+  count: { label: 'nombre', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
   portee: { label: 'portée (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
   engages: { label: 'Engagés avec l’auteur' },
   enVue: { label: 'en Ligne de Vue' },
@@ -430,7 +430,7 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
   ] as const;
   const repartition = () => variante('Répartition', marquerProduit(nommerChamps(z.strictObject({
     kind: z.literal('repartition'),
-    nombre: formuleLieeSchema.optional(),
+    count: formuleLieeSchema.optional(),
     parDR: formuleParDRSchema.optional(),
     distinctes: z.literal(true).optional(),
     /** Les mètres qui séparent au plus deux cibles désignées, là où elles se tiennent quand on les désigne. TT 11 l.418 */
@@ -443,7 +443,7 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
     effets: renvoi.optional(),
   }), {
     kind: { label: 'type' },
-    nombre: { label: 'désignations de base', hint: 'Absent : aucune sans DR', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+    count: { label: 'désignations de base', hint: 'Absent : aucune sans DR', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     parDR: { label: 'désignations par DR', hint: 'Absent : le nombre de base seul' },
     distinctes: { label: 'cibles distinctes', hint: 'Absent : la même cible se désigne plusieurs fois' },
     dispersion: { label: 'mètres entre deux cibles, au plus', hint: 'Absent : nulle limite', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },

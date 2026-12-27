@@ -142,7 +142,7 @@ export function lignesPareilles(lignes: readonly LootGear[]): LootGear[][] {
   const groupes = new Map<string, LootGear[]>();
   for (const g of lignes) {
     const qualites = (g.transfert ? g.transfert.lot[0].qualities : g.effect.qualities) ?? [];
-    const cle = g.magic || (g.transfert && g.transfert.lot.length > 1) ? g.uid : jsonCanonique([g.label, g.transfert?.lot[0].qty ?? g.effect?.qty ?? 1, qualites]);
+    const cle = g.magic || (g.transfert && g.transfert.lot.length > 1) ? g.uid : jsonCanonique([g.label, g.transfert?.lot[0].qty ?? g.effect?.count ?? 1, qualites]);
     groupes.set(cle, [...(groupes.get(cle) ?? []), g]);
   }
   return [...groupes.values()];

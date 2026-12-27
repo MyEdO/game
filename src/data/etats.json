@@ -628,13 +628,13 @@
             },
             "difficultyBy": [
               {
-                "cond": {
+                "when": {
                   "kind": "hiddenFromFoes"
                 },
                 "difficulty": "accessible"
               },
               {
-                "cond": {
+                "when": {
                   "kind": "nearestFoe",
                   "op": "<=",
                   "value": 3

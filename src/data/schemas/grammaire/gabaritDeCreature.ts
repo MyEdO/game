@@ -32,8 +32,8 @@ export const talentDeGabaritSchema = unionDeFormes([
 /** Les sorts de seuls Domaines nommés, chacun à son nombre. TNP 07 l.19 ; TT 11 l.57 */
 const sortsParDomaineSchema = listeSansCle(z.array(structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({
   domaine: ref('domain'),
-  nombre: z.number().int().positive(),
-}), { domaine: { label: 'Domaine' }, nombre: { label: 'sorts' } }), { label: 'sorts d’un Domaine' }), DU_GABARIT)).min(1));
+  count: z.number().int().positive(),
+}), { domaine: { label: 'Domaine' }, count: { label: 'sorts' } }), { label: 'sorts d’un Domaine' }), DU_GABARIT)).min(1));
 
 /** Les quotas de sorts d'un gabarit : Magie mineure, sorts du Domaine et sorts d'Arcane communs, et sorts des seuls Domaines
  *  `parDomaine`. CRB 113 l.119 ; TT 03 l.465, l.483 ; TNP 07 l.19 ; TNP 08 l.19 */
@@ -56,9 +56,9 @@ export const admissionDeGabaritSchema = structureDuDomaine(nommerNoeud(nommerCha
 /** Ce qu'un gabarit réduit de moitié, arrondi à l'inférieur : des Caractéristiques, l'Indice de Traits. TNP 12 l.7 ;
  *  TNP 14 l.5 */
 export const moitieDeGabaritSchema = structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({
-  caracteristiques: listeSansCle(z.array(charKeySchema)).optional(),
+  characteristics: listeSansCle(z.array(charKeySchema)).optional(),
   traits: refs('trait', { min: 1 }).optional(),
-}), { caracteristiques: { label: 'Caractéristiques' }, traits: { label: 'Indices de Traits', texte: { regime: 'technique' } } }), { label: 'réduit de moitié' }), DU_GABARIT);
+}), { characteristics: { label: 'Caractéristiques' }, traits: { label: 'Indices de Traits', texte: { regime: 'technique' } } }), { label: 'réduit de moitié' }), DU_GABARIT);
 
 /** Les dotations d'un gabarit, forme d'un Niveau de Carrière. TT 03 l.341 */
 export const dotationsDeGabaritSchema = listeSansCle(z.array(trappingRefSchema));
@@ -70,7 +70,7 @@ export const dotationsDeGabaritSchema = listeSansCle(z.array(trappingRefSchema))
 export const optionDeGabaritSchema = structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({
   id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   dotations: dotationsDeGabaritSchema.optional(),
-  competences: competencesDeGabaritSchema.optional(),
+  skills: competencesDeGabaritSchema.optional(),
   talents: listeSansCle(z.array(talentDeGabaritSchema)).optional(),
   parDomaine: sortsParDomaineSchema.optional(),
   ajouteTraits: listeSansCle(z.array(traitInstanceSchema)).optional(),
@@ -80,7 +80,7 @@ export const optionDeGabaritSchema = structureDuDomaine(nommerNoeud(nommerChamps
 }), {
   id: { label: 'option', texte: { regime: 'technique' } },
   dotations: { label: 'Dotations' },
-  competences: { label: 'Compétences' },
+  skills: { label: 'Compétences' },
   talents: { label: 'Talents' },
   parDomaine: { label: 'sorts par Domaine', hint: 'En plus des sorts du gabarit' },
   ajouteTraits: { label: 'Traits' },
@@ -92,11 +92,11 @@ export const optionDeGabaritSchema = structureDuDomaine(nommerNoeud(nommerChamps
 /** Ce que l'auteur désigne aux emplacements à choix d'un gabarit : les Compétences et Talents retenus, la branche de
  *  chaque dotation au choix par son adresse (`adresseDeCreation.dotation`), les options prises par leur `id`. */
 export const choixDeGabaritSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  competences: listeSansCle(z.array(refOuSpec('skill'))).optional(),
+  skills: listeSansCle(z.array(refOuSpec('skill'))).optional(),
   talents: listeSansCle(z.array(refOuSpec('talent'))).optional(),
   dotations: champsDeChoix.trappingChoices,
   options: listeSansCle(z.array(z.string())).optional(),
-}), { competences: { label: 'Compétences retenues' }, talents: { label: 'Talents retenus' }, dotations: { label: 'dotations retenues' }, options: { label: 'options prises', texte: { regime: 'technique' } } }), DU_GABARIT);
+}), { skills: { label: 'Compétences retenues' }, talents: { label: 'Talents retenus' }, dotations: { label: 'dotations retenues' }, options: { label: 'options prises', texte: { regime: 'technique' } } }), DU_GABARIT);
 export type ChoixDeGabarit = z.output<typeof choixDeGabaritSchema>;
 
 /** Un gabarit qu'une entité de scène applique, et ses choix. */

@@ -47,7 +47,7 @@ const TOUT_POSITIONNE: Scene = {
   }],
   encounters: [
     { id: 'siege', members: [], victoryCondition: { type: 'destroyStructure', edge: { x: 3, y: 1, side: 'E' } } },
-    { id: 'course', members: [], victoryCondition: { type: 'reachZone', arrivees: [{ camp: 'groupe', rect: { x: 8, y: 2, w: 2, h: 2 }, nombre: 1 }] } },
+    { id: 'course', members: [], victoryCondition: { type: 'reachZone', arrivees: [{ camp: 'groupe', rect: { x: 8, y: 2, w: 2, h: 2 }, count: 1 }] } },
   ],
   architecture: [{
     id: 'maison',

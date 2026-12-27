@@ -102,7 +102,7 @@ export interface Mesurage {
   /** La chance que `jeteur` joue la réussite du Test `test` de l'auteur, sa décision prise (`resoudreFlowTest`). */
   reussiteDuFlow: (test: FlowTest, jeteur: Combatant) => number;
   /** La Condition `si` tient-elle sur `qui`, à défaut le sujet ? */
-  tient: (si: Extract<GameOp, { op: 'tantQue' }>['si'], qui?: Combatant) => boolean;
+  tient: (si: Extract<GameOp, { op: 'tantQue' }>['when'], qui?: Combatant) => boolean;
   /** Le sujet est-il dans le noir ? */
   dansLeNoir: () => boolean;
   /** Ce que vaut l'invocation que joue l'op, pour son auteur. */
@@ -288,9 +288,9 @@ function abriDeLaZone(op: OpDe<'zone'>, m: Mesurage): number {
   const aDistance = (de: Combatant, sur: Combatant): number => Math.max(m.coup(de, sur, 'distance'), magie(m, de, 1));
   const assaut = m.sujet.engagedWith?.includes(m.adverse.id) ? 0 : m.coup(m.adverse, m.sujet, 'melee');
   const test = barriere?.test;
-  const retenu = barriere && !barriere.deuxSens && (!qui || m.tient(qui, m.adverse)) && (!barriere.si || m.tient(barriere.si, m.adverse))
+  const retenu = barriere && !barriere.deuxSens && (!qui || m.tient(qui, m.adverse)) && (!barriere.when || m.tient(barriere.when, m.adverse))
     ? assaut * (test ? 1 - m.reussiteDuFlow(test, m.adverse) : 1) : 0;
-  const ralenti = entreeDe('terrains', op.sol?.terrain?.id, m.cat)?.difficulte ? assaut - m.coup(m.sujet, m.adverse, 'melee') : 0;
+  const ralenti = entreeDe('terrains', op.sol?.terrain?.id, m.cat)?.terrainDifficile ? assaut - m.coup(m.sujet, m.adverse, 'melee') : 0;
   const masque = op.blocksLoS || op.vueMaxM !== undefined ? aDistance(m.adverse, m.sujet) - aDistance(m.sujet, m.adverse) : 0;
   const noirci = op.lumiere === 'tenebres' && !m.dansLeNoir() ? m.coup(m.adverse, m.sujet) : 0;
   return PART_DUNE_GARDE * m.rounds * (retenu + Math.max(0, ralenti) + Math.max(0, masque) + noirci) + (typeof op.lumiere === 'object' ? voirDansLeNoir(m) : 0);
@@ -457,8 +457,8 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   manoeuvreOfferte: (_op, m) => PART_DUNE_GARDE * m.action('melee'),
   grantFreeAttack: (op, m) => (op.when === 'available' ? m.rounds : 1) * m.coup(m.sujet, m.adverse),
   gainResource: (op, m) => POIDS_DUNE_RESSOURCE * m.attendu(op.amount, op.perSL),
-  relanceTenue: (op, m) => m.rounds * relance(op.competences, m),
-  freeReroll: (op, m) => (op.cadence === 'illimitee' ? m.rounds : 1) * relance(op.competences, m),
+  relanceTenue: (op, m) => m.rounds * relance(op.skills, m),
+  freeReroll: (op, m) => (op.cadence === 'illimitee' ? m.rounds : 1) * relance(op.skills, m),
   grantReverseToken: (op, m) => (op.illimite ? m.rounds : 1) * relance(op.skill && [op.skill.id], m),
   relanceImposee: (_op, m) => -m.rounds * relance(undefined, m),
   reserveDeChance: () => PART_DUNE_GARDE * POIDS_DUNE_RESSOURCE,
@@ -484,7 +484,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   aLAutreEnSelle: (op, m) => ((op.qui === 'cavalier' ? m.sujet.riderId : m.sujet.mountId) ? -menaceDeLEtat(COND.aTerre, m) : 0),
   // Porteuses : la mesure de ce qu'elles portent.
   aura: auraPosee,
-  tantQue: (op, m) => (m.tient(op.si) ? m.desPassifs(op.passive) : 0),
+  tantQue: (op, m) => (m.tient(op.when) ? m.desPassifs(op.passive) : 0),
   effetDurable: (op, m) => (op.passive ? m.desPassifs(op.passive) : 0),
   perRound: (op, m) => m.rounds * m.desOps(op.ops, m.sujet, Math.max(1, m.rounds)),
   // Une échéance d'horloge, en minutes au moins, tombe après le combat.

@@ -18,9 +18,9 @@ export const visiereSchema = structureDuDomaine(nommerChamps(z.strictObject({
 }), { raison: 'la visière d’un casque : seul le def des Qualités la compose', ticket: 7468 });
 
 /** Ce que demande à un héros le déblocage du mécanisme d'un casque. ADE3 27 l.28 */
-const deblocageDuMecanismeSchema = nommerChamps(z.strictObject({ metier: refOuSpec('skill'), difficulte: difficultySchema, ...champsDAcces })
+const deblocageDuMecanismeSchema = nommerChamps(z.strictObject({ metier: refOuSpec('skill'), difficulty: difficultySchema, ...champsDAcces })
   .superRefine((d, ctx) => refuserLAccesMuet(d, ctx, 'un déblocage')), {
-  metier: { label: 'Métier' }, difficulte: { label: 'Difficulté' }, ...META_DE_L_ACCES,
+  metier: { label: 'Métier' }, difficulty: { label: 'Difficulté' }, ...META_DE_L_ACCES,
 });
 
 /** Le dé que tire chaque PA qu'un casque va perdre. ADE3 27 l.21-28 */

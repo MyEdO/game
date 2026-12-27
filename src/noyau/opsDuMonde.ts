@@ -262,10 +262,10 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
       const fuyards = ctx.heros().flatMap((id) => membreParId(get(), id) ?? []);
       const route = trajetTerrestre(get())?.land && worldMap?.routes.find((r) => r.id === travelPlan?.routeId);
       startGroundPursuit(get, set, {
-        distance: o.distance + slBonus(ctx, o.perSL), skill: o.competence.id,
-        foes: Array.from({ length: o.poursuivants.nombre }, () => ({ id: o.poursuivants.id })),
+        distance: o.distance + slBonus(ctx, o.perSL), skill: o.skill.id,
+        foes: Array.from({ length: o.poursuivants.count }, () => ({ id: o.poursuivants.id })),
         suite: route && route.ambush?.scene.id && route.ambush.encounter
-          ? { verbe: 'rejoindreLEmbuscade', route: route.id, bande: [{ profil: o.poursuivants.id, effectif: o.poursuivants.nombre }] }
+          ? { verbe: 'rejoindreLEmbuscade', route: route.id, bande: [{ profil: o.poursuivants.id, effectif: o.poursuivants.count }] }
           : { verbe: 'subirLeRattrapage', flow: o.rattrape, label: refLabel('creatures', { id: o.poursuivants.id }, undefined, cat) },
       }, fuyards);
       return [];
@@ -544,8 +544,8 @@ function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: s
       return o.deNiveauSuivant ? choisirUneSourceDuNiveauSuivant(get, set, ref, heroId, o.jusqua) : choisirUneInnovation(get, set, ref, heroId);
     case 'suiteDEvenement':
       ecrire((x) => entrepriseAvecSuite(x, o.apres ? { rangee: o.rangee, apres: o.apres.id }
-        : o.quand === 'chaqueInterlude' ? { rangee: o.rangee, heroId, quand: o.quand }
-          : { rangee: o.rangee, heroId, quand: 'interludeSuivant', ...(o.duTireur ? { duTireur: true } : {}) }));
+        : o.moment === 'chaqueInterlude' ? { rangee: o.rangee, heroId, moment: o.moment }
+          : { rangee: o.rangee, heroId, moment: 'interludeSuivant', ...(o.duTireur ? { duTireur: true } : {}) }));
       return [];
     case 'suiteLevee':
       ecrire((x) => entrepriseSansSuites(x, (suite) => suite.rangee === o.rangee));
@@ -616,7 +616,7 @@ function accorderPourLAventure(get: Get, set: Set, heroId: string, sorte: string
 /** Le choix, par le héros `heroId`, de la Spécialisation que l'op `o` ajoute à sa Carrière. ADE3 18 l.19 */
 function choisirUneSpecialisation(get: Get, set: Set, heroId: string, o: Extract<OpDeLEntreprise, { op: 'competenceAuChoix' }>): [] {
   const cat = catalogueDu(get());
-  const options = competencesDeLAtelier({ competences: o.skills }, cat).map((x) => ({ key: refKey(x.id, x.spec), label: dataLabel(refLabel('skills', x, undefined, cat)) }));
+  const options = competencesDeLAtelier({ skills: o.skills }, cat).map((x) => ({ key: refKey(x.id, x.spec), label: dataLabel(refLabel('skills', x, undefined, cat)) }));
   return pousserLeChoixDeLEntreprise(set, heroId, t('entreprise.choisirSpecialisation'), options, { effet: o.effet });
 }
 

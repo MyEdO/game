@@ -122,7 +122,7 @@ export function dissiperLeVortex(get: Get, set: SetFn, id: string): EntreeDuJour
 export function invoquerLesVortex(get: Get, set: SetFn, lanceur: Combatant, zone: BattleZone, vortex: VortexDeZone): EntreeDuJournal[] {
   const lignes: EntreeDuJournal[] = [];
   const pilote = tenuParUnHumain(get(), lanceur.id);
-  for (let n = 0; n < (vortex.mouvement.nombre ?? 1); n++) {
+  for (let n = 0; n < (vortex.mouvement.count ?? 1); n++) {
     const id = get().forgerUnId('zone');
     const neuve: ZoneVortex = { ...structuredClone(zone), id, vortex: structuredClone(vortex) }; // #2097
     const battle = garanti(get().battle, id, 'combat du vortex');
@@ -262,7 +262,7 @@ function deplacer(get: Get, set: SetFn, zoneId: string, cap: Dir8 | null, metres
   if (!demeure) lignes.push(...changerLaZone(get, set, arrivee, null));
   const petits = mouvement.petits;
   if (petits && cap && metres <= petits.jusquA && tiles.length) {
-    const nombre = Math.min(petits.max, quantiteParDR(petits.nombre, { drDIncantation: lancer.res.sl, drDOption: lancer.drDOption }, lanceur, cat));
+    const nombre = Math.min(petits.max, quantiteParDR(petits.count, { drDIncantation: lancer.res.sl, drDOption: lancer.drDOption }, lanceur, cat));
     for (let n = 0; n < nombre; n++) produireUnPetit(get, set, arrivee, petits, rayonDuDisque('diameter', valeurSansTirage(petits.diametre, lanceur, cat), echelle));
   }
   set(touchActors(get()));

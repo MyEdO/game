@@ -1787,7 +1787,7 @@
       "degatsEnPlus": [
         {
           "canal": "melee",
-          "quand": "charge",
+          "circonstance": "charge",
           "degats": 1
         }
       ]
@@ -1821,7 +1821,7 @@
           "degatsEnPlus": [
             {
               "canal": "melee",
-              "quand": "charge",
+              "circonstance": "charge",
               "degats": 2
             }
           ]
@@ -3133,7 +3133,7 @@
             },
             {
               "canal": "melee",
-              "quand": "avantage",
+              "circonstance": "avantage",
               "degats": 1
             }
           ]
@@ -3216,7 +3216,7 @@
         "race": {
           "id": "nain"
         },
-        "quand": {
+        "when": {
           "kind": "tenant",
           "tenant": {
             "faction": {
@@ -3614,7 +3614,7 @@
       "degatsEnPlus": [
         {
           "canal": "melee",
-          "quand": "charge",
+          "circonstance": "charge",
           "degats": 1
         }
       ]
@@ -14576,7 +14576,7 @@
             },
             {
               "canal": "distance",
-              "quand": "visee",
+              "circonstance": "visee",
               "degats": 1
             }
           ]
@@ -18646,7 +18646,7 @@
                     "kind": "pourChaque",
                     "qui": {
                       "auChoix": {
-                        "nombre": 3,
+                        "count": 3,
                         "portee": {
                           "bonusOf": "force-mentale"
                         }
@@ -18732,7 +18732,7 @@
                     "kind": "pourChaque",
                     "qui": {
                       "auChoix": {
-                        "nombre": 1,
+                        "count": 1,
                         "portee": {
                           "bonusOf": "force-mentale"
                         }
@@ -19070,7 +19070,7 @@
               "difficulty": "intermediaire",
               "difficultyBy": [
                 {
-                  "cond": {
+                  "when": {
                     "kind": "has",
                     "who": "target",
                     "what": "talent",
@@ -19082,7 +19082,7 @@
                   "difficulty": "facile"
                 },
                 {
-                  "cond": {
+                  "when": {
                     "kind": "has",
                     "who": "target",
                     "what": "talent",
@@ -19094,7 +19094,7 @@
                   "difficulty": "accessible"
                 },
                 {
-                  "cond": {
+                  "when": {
                     "kind": "has",
                     "who": "target",
                     "what": "talent",
@@ -19106,7 +19106,7 @@
                   "difficulty": "complexe"
                 },
                 {
-                  "cond": {
+                  "when": {
                     "kind": "has",
                     "who": "target",
                     "what": "talent",

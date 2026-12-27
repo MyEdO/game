@@ -24,7 +24,7 @@ describe('la sauvegarde automatique de la colonie', () => {
     const rats = (p: PartieDeLHote) => p.partie.jouerLeFlowDeScene({
       label: 'Rats',
       flow: flowFromEffects([{ type: 'ops', on: 'membreAuHasard', ops: [jugerSousCatalogue(p.partie.etat().catalogue, () => mecaniqueDe(REGIMES_DE_SCENE).gameOp.parse({
-        op: 'attaquesSubies', nombre: { dice: { n: 1, sides: 10 } },
+        op: 'attaquesSubies', count: { dice: { n: 1, sides: 10 } },
         assaillant: { statblock: { type: 'statblock', label: 'Rats géants', char: { 'capacite-de-combat': 35 }, traits: [{ id: 'arme', value: 5 }] } },
       }))] }]),
     });

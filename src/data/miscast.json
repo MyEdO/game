@@ -815,7 +815,7 @@
       "tables": [
         "miscast-mineure"
       ],
-      "quand": {
+      "when": {
         "kind": "regle",
         "regle": {
           "id": "magie-vdm-incantation"
@@ -1218,7 +1218,7 @@
       "tables": [
         "miscast-majeure"
       ],
-      "quand": {
+      "when": {
         "kind": "regle",
         "regle": {
           "id": "magie-vdm-incantation"

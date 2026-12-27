@@ -111,7 +111,7 @@ function pointerLArme(get: Get, set: SetFn, tireur: Combatant, coup: Extract<Cou
   if (!test || !uid) return false;
   jouerAvantLeCoup(get, set, coup, () => monoStep({
     id: idDansLaSequence(get, 'pointage'), kind: 'pointage', label: tr('fenetre.visee', { weapon: arme.label }), actor: tireur,
-    ligne: { test: { skill: test.competence } }, difficulty: test.difficulty,
+    ligne: { test: { skill: test.skill } }, difficulty: test.difficulty,
     stake: stakeRef('flux', 'pointage-test', undefined, cat),
     meta: { source: entiteDAction('attaque'), armePointee: uid, malusParDR: test.parDR, coupRetenu: coup },
     annulable: {},
@@ -226,7 +226,7 @@ export function ouvrirLeNombreDAttaquesSubies(set: SetFn, op: Extract<GameOp, { 
     kind: 'nombreDAttaquesSubies',
     label: tr('step.nombreDAttaquesSubies'),
     icon: 'action/attaquer',
-    spec: op.nombre.dice,
+    spec: op.count.dice,
     ...('heros' in cible ? { actorId: cible.heros.id } : { worldOwner: true }),
     meta: { differeLaSuite: true, attaquesSubies: [op], ...('poste' in cible ? { posteDuMembre: cible.poste } : {}) },
   }, revealPurpose('sequence', false));

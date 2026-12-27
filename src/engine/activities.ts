@@ -364,7 +364,7 @@ export function classGatedDifficulty(
 /** L'entrée `d` de `difficultyBy` durcit-elle le Test pour la seule Classe de l'acteur ? */
 function durcitHorsClasse(d: NonNullable<FlowTest['difficultyBy']>[number]): boolean {
   const lues = new Set<string>();
-  walkConditionLeaves(d.cond, (c) => { lues.add(c.kind); });
+  walkConditionLeaves(d.when, (c) => { lues.add(c.kind); });
   return lues.size === 1 && lues.has('classeDeCarriere') && 'crans' in d && d.crans < 0;
 }
 
@@ -375,7 +375,7 @@ export function subitLeMalusDeClasse(def: ActivityDef, hero: Combatant, cat: Cat
   let subi = false;
   if (def.flow) walkFlow(def.flow, (n) => {
     // lecture déclarée : la donnée de l'Activité, dont le malus de Classe se lit avant la décision du Test
-    if (n.kind === 'test') subi ||= (n.test.difficultyBy ?? []).some((d) => durcitHorsClasse(d) && evalCondition(d.cond, { flags: {}, gameTime: 0, party: [hero] }, cat));
+    if (n.kind === 'test') subi ||= (n.test.difficultyBy ?? []).some((d) => durcitHorsClasse(d) && evalCondition(d.when, { flags: {}, gameTime: 0, party: [hero] }, cat));
   });
   return subi;
 }
@@ -1122,7 +1122,7 @@ export function ouvrageDArtisanat(
       ...defauts.map(() => ({ moitie: true as const })),
       ...Array.from({ length: spec.atouts + atouts.filter((id) => !horsDesDR.some((x) => x === id)).length }, () => ({ dr: bareme.drParAtout })),
     ]),
-    difficulty: bareme.difficultes[spec.avail],
+    difficulty: bareme.difficulties[spec.avail],
   };
 }
 

@@ -17,10 +17,10 @@ describe('quantiteParDR', () => {
 });
 
 describe('narrative : base, par DR, au plus', () => {
-  const RECIT = { op: 'narrative', text: 'Des corbeaux', nombre: 2, perSL: { every: 2, formule: 3, de: 'option' } } as const satisfies GameOp;
+  const RECIT = { op: 'narrative', text: 'Des corbeaux', count: 2, perSL: { every: 2, formule: 3, de: 'option' } } as const satisfies GameOp;
   const nombre = (op: GameOp, drDOption: number) => {
     const [entree] = applyOps(LANCEUR, [op], { idNeuf: idsDeTest, caster: LANCEUR, auteurId: 'l', drDOption });
-    return 'nombre' in entree ? entree.nombre : undefined;
+    return 'count' in entree ? entree.count : undefined;
   };
   it('à +4 DR, 2 + 2 × 3', () => expect(nombre(RECIT, 4)).toBe(8));
   it('le plafond, une Formule, borne le total', () => expect(nombre({ ...RECIT, max: { bonusOf: 'force-mentale' } }, 4)).toBe(4));

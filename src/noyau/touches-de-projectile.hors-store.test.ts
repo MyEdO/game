@@ -37,9 +37,9 @@ const projectile = (nom: string, champs: Partial<SpellData>) => sortDeTest(nom, 
 const AU_DELA_DU_BE = { kind: 'compare', subject: { who: 'target', field: 'blessuresRecues' }, op: '>', value: { who: 'target', characteristic: 'endurance', bonus: true } };
 const A_ZERO = { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 };
 
-const CHAINE = projectile('chaine-au-dela-du-be', { damage: 12, effects: suite(ops('caster', { op: 'chain', si: AU_DELA_DU_BE, maxBounces: 2, hopMeters: FM, degatsParSaut: -1, ciblesParDR: { every: 2, amount: 1, de: 'option' } })) });
-const CHAINE_A_ZERO = projectile('chaine-a-zero', { effects: suite(ops('caster', { op: 'chain', si: A_ZERO, maxBounces: 2, hopMeters: FM, dansLaPortee: true })) });
-const CHAINE_PAR_DR = projectile('chaine-par-dr', { damage: 12, effects: suite(ops('caster', { op: 'chain', si: AU_DELA_DU_BE, maxBounces: 1, hopMeters: FM, ciblesParDR: { every: 2, amount: 1, de: 'option' } })) });
+const CHAINE = projectile('chaine-au-dela-du-be', { damage: 12, effects: suite(ops('caster', { op: 'chain', when: AU_DELA_DU_BE, maxBounces: 2, hopMeters: FM, degatsParSaut: -1, ciblesParDR: { every: 2, amount: 1, de: 'option' } })) });
+const CHAINE_A_ZERO = projectile('chaine-a-zero', { effects: suite(ops('caster', { op: 'chain', when: A_ZERO, maxBounces: 2, hopMeters: FM, dansLaPortee: true })) });
+const CHAINE_PAR_DR = projectile('chaine-par-dr', { damage: 12, effects: suite(ops('caster', { op: 'chain', when: AU_DELA_DU_BE, maxBounces: 1, hopMeters: FM, ciblesParDR: { every: 2, amount: 1, de: 'option' } })) });
 const VORTEX = projectile('vortex', { missileContre: { kind: 'has', who: 'target', what: 'trait', ref: { id: 'mort-vivant' } } as never, effects: suite(ops('target', { op: 'condition', id: { id: 'aveugle' } })) });
 const BRASIER = projectile('brasier', { damage: 10, bypass: 'all', voisins: { damage: 5, bypass: 'all' }, target: { kind: 'area', span: 'diameter', meters: 6, anchor: 'target' } as never });
 const BRASIER_ESQUIVE = projectile('brasier-esquive', {

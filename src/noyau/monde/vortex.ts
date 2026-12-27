@@ -62,7 +62,7 @@ export function meilleurePose(
     const vortex = vortexDuSort(sort.effects);
     if (vortex) {
       const { valeur, cases } = meilleurCap(caster, sort, vortex, rayon, presents, scene, ctx, cat);
-      return { valeur: valeur * (vortex.nombre ?? 1), cases };
+      return { valeur: valeur * (vortex.count ?? 1), cases };
     }
     const noeud = groupesDuSort(sort.effects);
     if (!noeud) return { valeur: 0, cases: [] };

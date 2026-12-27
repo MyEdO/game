@@ -93,7 +93,7 @@ describe('le contexte que pose chaque site', () => {
 });
 
 describe('le bonus contre la cible du Sort (VDM 08 l.548)', () => {
-  const OP = { op: 'testMod', amount: 20, characteristic: 'capacite-de-combat', quand: { kind: 'interlocuteur', cibleDuSort: true } };
+  const OP = { op: 'testMod', amount: 20, characteristic: 'capacite-de-combat', when: { kind: 'interlocuteur', cibleDuSort: true } };
   const e2 = () => s().battle!.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.id)[1];
   const contre = (id: string) => attackModifiers(lu('h1'), lu(id), MELEE, { kind: 'melee' }, s().catalogue).mods.reduce((n, l) => n + l.value, 0);
 

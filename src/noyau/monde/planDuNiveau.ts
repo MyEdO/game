@@ -296,7 +296,7 @@ function cibleDuPas(achat: AchatDuPlan, fois: number): number {
  *  `PAS` d'une Compétence ou d'une Caractéristique ; un sort vise d'être connu. */
 export function pasDuPlan(plan: PlanDeCarriere, jusquA = Infinity): PasDuPlan[] {
   const sorts = plan.sorts ?? {};
-  const niveaux = [...new Set([plan.talents, sorts, plan.competences, plan.caracteristiques].flatMap((r) => Object.keys(r).map(Number)))]
+  const niveaux = [...new Set([plan.talents, sorts, plan.skills, plan.characteristics].flatMap((r) => Object.keys(r).map(Number)))]
     .filter((n) => n <= jusquA).sort((a, b) => a - b);
   const vus = new Map<string, number>();
   return niveaux.flatMap((n) => {
@@ -304,8 +304,8 @@ export function pasDuPlan(plan: PlanDeCarriere, jusquA = Infinity): PasDuPlan[] 
     const achats: AchatDuPlan[] = [
       ...(plan.talents[cle] ?? []).map((ref): AchatDuPlan => ({ genre: 'talent', ref })),
       ...(sorts[cle] ?? []).map(({ id }): AchatDuPlan => ({ genre: 'sort', id })),
-      ...(plan.competences[cle] ?? []).map((ref): AchatDuPlan => ({ genre: 'competence', ref })),
-      ...(plan.caracteristiques[cle] ?? []).map((id): AchatDuPlan => ({ genre: 'carac', id })),
+      ...(plan.skills[cle] ?? []).map((ref): AchatDuPlan => ({ genre: 'competence', ref })),
+      ...(plan.characteristics[cle] ?? []).map((id): AchatDuPlan => ({ genre: 'carac', id })),
     ];
     return achats.map((achat) => {
       const k = achat.genre === 'carac' || achat.genre === 'sort' ? `${achat.genre}:${achat.id}` : `${achat.genre}:${refKey(achat.ref.id, achat.ref.spec)}`;

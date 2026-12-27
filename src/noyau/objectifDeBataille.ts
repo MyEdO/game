@@ -125,7 +125,7 @@ export function butsAuSol(s: Pick<Jeu, 'battle' | 'objetsAuSol' | 'possessions'>
   const arrivees = vc?.type === 'reachZone' ? vc.arrivees : [];
   return [
     ...(vc?.type === 'tenirLesZones' ? vc.zones.map(lieu) : []),
-    ...arrivees.map(({ camp, rect, nombre, avecLObjet }) => ({
+    ...arrivees.map(({ camp, rect, count: nombre, avecLObjet }) => ({
       cases: scene.layers.flatMap(({ z }) => Array.from({ length: rect.w * rect.h }, (_, i) => pointDeCase(rect.x + (i % rect.w), rect.y + Math.floor(i / rect.w), z))),
       debout: debout((p, c) => inRect(p, rect) && (!avecLObjet || objetsDuScenarioPortes(battle, c).length > 0)),
       arrivee: { camp, ...(avecLObjet ? { avecLObjet } : {}), nombre: nombreDArrivees(nombre, battle.combatants.filter((c) => estEngageDuCamp(s, c, CAMPS[camp].camp, cat)).length) },

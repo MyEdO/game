@@ -192,7 +192,7 @@ export function proposerLesReprises(get: Get, set: Set): void {
     if (!heros) continue;
     set({ succession: { ...s.succession, droits: s.succession.droits.map((d) => (d === droit ? { ...droit, offerte: true as const } : d)) } });
     const cc = contexteDuPorteur(s, { heros: heros.id });
-    const ambitions = droit.ambitions.map((id) => garanti(ambitionsDeLaPartie(s.campaignNarratif, cat).get(id), id, 'Ambition de la partie')).filter((a) => sorteOuverte(sorteDe(a, s, { heros: heros.id }), coeur, cc, cat) && !!cc && !a.etapes.every((e) => e.quand && evalCondition(e.quand, cc, cat)));
+    const ambitions = droit.ambitions.map((id) => garanti(ambitionsDeLaPartie(s.campaignNarratif, cat).get(id), id, 'Ambition de la partie')).filter((a) => sorteOuverte(sorteDe(a, s, { heros: heros.id }), coeur, cc, cat) && !!cc && !a.etapes.every((e) => e.when && evalCondition(e.when, cc, cat)));
     if (!ambitions.length) continue;
     const heritage = flowFromEffects(ambitions.map((a) => ({ type: 'poserAmbition' as const, ambitionId: a.id })));
     jouerFlowEntier(runFlow(get, set, {

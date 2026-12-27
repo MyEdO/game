@@ -26,12 +26,12 @@ const gammeDArtisanatSchema = structureDuDomaine(nommerChamps(z.strictObject({ g
 /** Ce que cote un ouvrage d'Artisanat. LDB 23 l.76-95 ; CRB 048 l.100-127 */
 export const baremeDArtisanatSchema = structureDuDomaine(nommerChamps(z.strictObject({
   gammes: listeCle(gammeDArtisanatSchema, 'gamme', { min: { taille: 1, message: 'le barème cote chaque gamme de prix' } }),
-  difficultes: z.record(availabilitySchema, difficultySchema),
+  difficulties: z.record(availabilitySchema, difficultySchema),
   drParAtout: z.number().int().positive(),
   partDuPrix: z.number().int().positive(),
 }), {
   gammes: { label: 'Gammes de prix' },
-  difficultes: { label: 'Difficultés', hint: 'Par Disponibilité de l’objet' },
+  difficulties: { label: 'Difficultés', hint: 'Par Disponibilité de l’objet' },
   drParAtout: { label: 'DR par Atout' },
   partDuPrix: { label: 'Matériaux', hint: 'La part du prix de l’objet, en pour cent' },
 }), admission('le barème d’Artisanat : seule sa fiche de `regles.json` le déclare'));
@@ -148,14 +148,14 @@ const ouvrageDuCatalogueSchema = structureDuDomaine(nommerChamps(z.strictObject(
 
 const ouvrageDeRuneSchema = structureDuDomaine(nommerChamps(z.strictObject({
   cote: z.literal('rune'),
-  difficultes: z.record(enumNomme({ ordinaire: 'Ordinaire', majeure: 'Maîtresse' }), difficultySchema),
+  difficulties: z.record(enumNomme({ ordinaire: 'Ordinaire', majeure: 'Maîtresse' }), difficultySchema),
   /** DPG 33 l.19 */
   outilsDe: refOuSpec('skill'),
   /** DPG 33 l.7 */
   faveur: favorLevelSchema.optional(),
 }), {
   cote: { label: 'Cote', hint: 'Une rune que l’artisan a apprise, sur un objet possédé : les DR de sa fiche' },
-  difficultes: { label: 'Difficultés', hint: 'D’une rune ordinaire, ou maîtresse' },
+  difficulties: { label: 'Difficultés', hint: 'D’une rune ordinaire, ou maîtresse' },
   outilsDe: { label: 'Métier des outils', hint: 'Le Métier dont il faut les outils et l’atelier' },
   faveur: { label: 'Faveur due', hint: 'Une par ouvrage engagé dans l’atelier d’autrui' },
 }), { raison: 'la gravure d’une rune : seule l’Activité qui la mène la déclare', ticket: 7464 });

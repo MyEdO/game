@@ -341,7 +341,7 @@ describe('la bombe d’acide : ses Dégâts tirés sont ceux du coup déjà jug�
 
 describe('le rebond d’« Attaques en chaîne » est un autre coup (LDB 47 l.340 ; LDB 85 l.98 ; CRB 025 l.25)', () => {
   const CHAINE = sortDeTest('chaine-de-fixture', { missile: true, damage: 8, effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [
-    { op: 'chain', si: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, dansLaPortee: true, maxBounces: 3, hopMeters: 6 },
+    { op: 'chain', when: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, dansLaPortee: true, maxBounces: 3, hopMeters: 6 },
   ] } }] } } as Partial<SpellData>) as SpellData;
   const enchainer = (premier: Combatant, second: Fiche, catalogue: Catalogue = CAT) => {
     const b = monter([corps('l', 1, { kind: 'ennemi', characteristics: { 'force-mentale': 90, endurance: 30 } }), premier, corps('t1', 7, second)], catalogue);

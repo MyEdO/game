@@ -69,7 +69,7 @@ const RANGEES = {
   amende: { kind: 'choix', invite: 'Payer ?', options: [{ id: 'oui', label: 'Oui', prix: { montant: { deLEntreprise: { base: 'dernierCout', pct: 10, sorte } }, payeur: 'heros' }, flow: RIEN }, { id: 'non', label: 'Non', flow: ops({ op: 'activitesDIntermede', delta: -1 }) }] },
   guerre: { kind: 'sequence', etapes: [
     ops(marquer('guerre')),
-    { kind: 'test', test: { skill: { id: 'intimidation' }, difficulty: 'intermediaire', difficultyBy: [{ cond: marque('levable'), difficulty: 'difficile' }], opposed: {
+    { kind: 'test', test: { skill: { id: 'intimidation' }, difficulty: 'intermediaire', difficultyBy: [{ when: marque('levable'), difficulty: 'difficile' }], opposed: {
       attacker: 'force', attackerSkill: { id: 'intimidation' }, adversaire: { id: RIVAL }, modificateurs: [{ when: marque('compte'), mod: 10, label: 'Rival averti' }] },
       bonusSL: [{ dr: 1, label: 'Repaire' }, { when: bien({ niveau: 3 }), dr: 2, label: 'Grand repaire' }] },
     reussite: ops(marquer('gagne', 'dr')), echec: ops(marquer('perdu', 'dr')) },
@@ -100,7 +100,7 @@ const CATALOGUE = catalogueAvec({
     activite(TENIR, { when: bien(), flow: ops({ op: 'money', montant: { brass: 1 } }) }),
     activite(RACHETER, { when: marque('compte'), prix: { montant: { deLEntreprise: { base: 'cout', pct: 50, sorte } }, payeur: 'heros' }, flow: ops({ op: 'demarquer', sorte, marques: ['compte'] }) }),
     activite(OUVRIR, { when: bien({ niveau: 2, pour: { id: TENIR } }), flow: RIEN }),
-    activite(METIER, { flow: { kind: 'test', test: { ...TEST, difficultyBy: [{ cond: { kind: 'not', of: { kind: 'classeDeCarriere', classes: ['roublards'] } }, crans: -1 }] }, reussite: RIEN, echec: RIEN } }),
+    activite(METIER, { flow: { kind: 'test', test: { ...TEST, difficultyBy: [{ when: { kind: 'not', of: { kind: 'classeDeCarriere', classes: ['roublards'] } }, crans: -1 }] }, reussite: RIEN, echec: RIEN } }),
   ] as never,
 }); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 

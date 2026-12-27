@@ -107,7 +107,7 @@ export const contexteDeQuiSOppose = ({ skill }: SujetDuJet, cat: Catalogue, jete
 export function resoudreFlowTest(ft: TestAResoudre, ctx: ContexteDuTest): DecisionDuTest {
   const cat = catalogueDu(ctx);
   const declaree = ft.difficulty ?? DIFFICULTE_PAR_DEFAUT;
-  const ligne = ft.difficultyBy?.find((d) => evalCondition(d.cond, ctx.cc, cat));
+  const ligne = ft.difficultyBy?.find((d) => evalCondition(d.when, ctx.cc, cat));
   const doses = dosesResistees(ft, ctx.sujet, cat);
   const parLigne = !ligne ? declaree : 'crans' in ligne ? easeDifficulty(declaree, ligne.crans) : ligne.difficulty;
   const dynamique = doses > 1 ? easeDifficulty(parLigne, 1 - doses) : parLigne;

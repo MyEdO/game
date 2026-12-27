@@ -64,7 +64,7 @@ poserLeDataset('siegeEngines', (l) => [...l, ...pieces(l)]);
 poserLeDataset('stations', (l) => [...l, ...[BANC, TOIT].map((id) => ({ id, type: 'stations' as const, label: id, desc: 'Fixture.', source: SOURCE }))]);
 poserLeDataset('vehicles', (l) => {
   const { vues: _vues, sommetDesVues: _sommet, traction: _traction, manoeuvre: _manoeuvre, propulsions: _propulsions, ...charrette } = l.find((v) => v.id === 'charrette')!;
-  const place = (id: Station, nombre: number, bord: string) => ({ station: { id }, nombre, bord: { id: bord } });
+  const place = (id: Station, nombre: number, bord: string) => ({ station: { id }, count: nombre, bord: { id: bord } });
   const engin = (id: string, reserve: string) => ({ ...charrette, id, label: id, reserve: { id: reserve as typeof VAPEUR }, tableDeCoque: { id: 'engin-a-vapeur' as const }, hull: { char: { endurance: 25, B: 90 }, bodyShape: 'vehicule' as const },
     bords: [{ id: 'dedans', places: 5, ferme: true as const, ouvertPar: { id: 'acces-detruit' as const } }, { id: 'dessus', places: 2 }], stations: [place('tir', 2, 'dedans'), place(BANC, 3, 'dedans'), place(TOIT, 2, 'dessus')] });
   return [...l, engin('blinde-de-test', VAPEUR), engin('manege-de-test', RESSORT)];

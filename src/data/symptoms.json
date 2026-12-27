@@ -1305,7 +1305,7 @@
                       "id": "toxine"
                     },
                     "severity": "grave",
-                    "otherwise": [
+                    "sinon": [
                       {
                         "op": "kill"
                       }

@@ -44,8 +44,8 @@ function catalogueDeLEchoppe(): Catalogue {
   const regle: Regle = {
     id: 'remedes-du-commerce', type: 'regles', label: 'Remèdes de l’échoppe', desc: 'Remèdes de fixture.', source: CRB,
     groupesDeSymptomes: [
-      { id: LEGER, prix: { gold: 0, silver: 2, brass: 0 }, difficulte: 'accessible' },
-      { id: LOURD, prix: { gold: 0, silver: 3, brass: 0 }, difficulte: 'complexe' },
+      { id: LEGER, prix: { gold: 0, silver: 2, brass: 0 }, difficulty: 'accessible' },
+      { id: LOURD, prix: { gold: 0, silver: 3, brass: 0 }, difficulty: 'complexe' },
     ],
   };
   return catalogueDeTest({

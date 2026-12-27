@@ -228,7 +228,7 @@ export function refusDePrendreLAir(s: EtatDuVol, route: MapRoute, fromId: IdDeLi
   const aBord = equipageApte(s.party).length + inscrits;
   const minimum = fiche.ship?.crew ?? 0;
   if (aBord < minimum) return { motif: 'equipageSousLeMinimum', n: aBord, minimum };
-  const places = (fiche.stations ?? []).reduce((n, { nombre }) => n + (nombre ?? Infinity), 0);
+  const places = (fiche.stations ?? []).reduce((n, { count: nombre }) => n + (nombre ?? Infinity), 0);
   if (places > 0 && s.party.filter((h) => !h.dead).length + inscrits > places) return { motif: 'equipageComplet' };
   const surcharge = surchargeDuNavireDeCampagne(s, cat);
   if (!surcharge.canSail) return { motif: 'caleSurchargee', pct: Math.round(surcharge.ratioPct) };
@@ -881,7 +881,7 @@ export function piloteQuiSOppose(s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaP
  *  EW 19 l.116 */
 export function defenseDuPilote(s: Pick<Jeu, 'travelPlan'> & Partial<CatalogueDeLaPartie>, pilote: Combatant, coque: Combatant): SubstitutionJetee {
   const cat = catalogueDu(s);
-  const conduite = defenseDuVehicule(coque, cat)?.competence;
+  const conduite = defenseDuVehicule(coque, cat)?.skill;
   if (conduite) return { ...substitutionJetee(pilote, conduite, cat), par: pilote };
   const competence = competenceDePilotage({ ...coque, vehicleId: coque.creatureId }, cat);
   return { ...substitutionJetee(pilote, competence, cat), par: pilote, modsDR: lignesDeDRDuPilote(pilote, coque, competence.id, surchargeEnBataille(coque, s.travelPlan, cat), cat) };

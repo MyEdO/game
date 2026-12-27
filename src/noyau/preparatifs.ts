@@ -150,7 +150,7 @@ function cartesDeLaRoute(s: Pick<Jeu, 'worldMap'>, voyageurs: readonly Combatant
   };
   for (const test of testsAuDepart(profil)) {
     // lecture déclarée : l'objet que nomme chaque Condition s'emporte avant que le Test ne se décide
-    for (const d of test.difficultyBy ?? []) lire(d.cond, 'crans' in d ? { crans: d.crans } : { difficulte: d.difficulty });
+    for (const d of test.difficultyBy ?? []) lire(d.when, 'crans' in d ? { crans: d.crans } : { difficulte: d.difficulty });
     for (const { when, mod } of test.modificateurs ?? []) lire(when, typeof mod === 'number' ? { mod } : null);
   }
   const regions = lignee(s.worldMap, regionDe(s.worldMap, { route })).map((r) => r.id);

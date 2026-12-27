@@ -51,7 +51,7 @@ const SITES: Record<keyof typeof PROSES_NOMMEES, { schema: z.ZodType; nu: Record
   'narratif.ouverture.sousTitre.texte': { schema: sousTitreOuvertureSchema, nu: { texte: 'Texte.' } },
   'narratif.clotures[].sousTitre.texte': { schema: sousTitreClotureSchema, nu: { texte: 'Texte.' } },
   'narratif.ambitions[].desc': { schema: ambitionSchema, nu: { id: 'ambition', titre: 'Titre.', sorte: { id: 'ambition-longue' }, etapes: [], desc: 'Texte.' } },
-  'narratif.ambitions[].etapes[].desc': { schema: etapeDAmbitionSchema, nu: { id: 'etape', quand: { kind: 'always' }, desc: 'Texte.' } },
+  'narratif.ambitions[].etapes[].desc': { schema: etapeDAmbitionSchema, nu: { id: 'etape', when: { kind: 'always' }, desc: 'Texte.' } },
   'narratif.origines[].desc': { schema: origineSchema, nu: { id: 'origine', titre: 'Titre.', desc: 'Texte.' } },
   'narratif.origines[].sousTitre.texte': { schema: sousTitreDOrigineSchema, nu: { texte: 'Texte.' } },
   'narratif.origines[].selonLePersonnage[].desc': { schema: varianteDOrigineSchema, nu: { when: { kind: 'always' }, desc: 'Texte.' } },

@@ -297,7 +297,7 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
     enExploration('sigmar');
     banc.setState({ enSceneDepuis: null });
     appeler();
-    const scene = sceneAuxAdversaires(emptyScene('embuscade', 40, 40), { x: 30, y: 30 }, [{ id: 'guet-apens', adversaires: [{ id: 'brigand', nombre: 1 }] }], CAT);
+    const scene = sceneAuxAdversaires(emptyScene('embuscade', 40, 40), { x: 30, y: 30 }, [{ id: 'guet-apens', adversaires: [{ id: 'brigand', count: 1 }] }], CAT);
     parLaPartie((p) => p.entrer({ scene, combat: { rencontre: 'guet-apens' } }));
     draineEtapes(g);
     expect(renforts().map((c) => c.creatureId)).toEqual(['brigand']);

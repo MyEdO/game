@@ -49,7 +49,7 @@ const MUR = sort('mur-a-option', ops('caster', { op: 'zone', shape: 'wall', leng
 const DANS_L_ECHEC = sort('option-dans-l-echec', {
   kind: 'test', test: { characteristic: 'endurance', difficulty: 'intermediaire' }, reussite: ops('target', AVEUGLE), echec: ops('target', AVEUGLE),
 });
-const palier = (value: number, difficulty: string) => ({ cond: { kind: 'slThreshold', op: '>=', value, de: 'option' }, difficulty });
+const palier = (value: number, difficulty: string) => ({ when: { kind: 'slThreshold', op: '>=', value, de: 'option' }, difficulty });
 const TEST_DURCI = sort('test-durci', {
   kind: 'test', test: { characteristic: 'dexterite', difficulty: 'intermediaire', difficultyBy: [palier(4, 'difficile'), palier(2, 'complexe')] },
   reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] },

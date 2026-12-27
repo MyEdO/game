@@ -15,7 +15,7 @@ const cat = catalogueDeTest({
   'traits.json': [
     { ...trait, id: 'armure', label: 'Armure', indice, parLocalisation: true, specsOpen: true },
     { ...trait, id: 'arme', label: 'Arme', indice, attaque: true, specsOpen: true },
-    { ...trait, id: 'souffle', label: 'Souffle', indice, difficulte: true, specsOpen: true },
+    { ...trait, id: 'souffle', label: 'Souffle', indice, difficulty: true, specsOpen: true },
     { ...trait, id: 'haine', label: 'Aversion', specsSource: 'ciblesPsy' },
     { ...trait, id: 'peur', label: 'Peur', indice },
   ],
@@ -92,8 +92,8 @@ describe('saisie et validation des Traits au format livre', () => {
     ['Arme (BF +4)', { id: 'arme', value: { sum: [{ bonusOf: 'force' }, 4] } }],
     ['Arme (Crocs) +10 (Peur)', { id: 'arme', value: 10, arg: 'Crocs', confere: [{ id: 'peur' }] }],
     ['Arme +11 (Aversion (Artisans))', { id: 'arme', value: 11, confere: [{ id: 'haine', arg: 'guilde' }] }],
-    ['Souffle +10 (Vapeur, Difficulté Difficile (–20))', { id: 'souffle', value: 10, arg: 'Vapeur', difficulte: 'difficile' }],
-    ['Souffle +10 (Difficulté Cran de fixture)', { id: 'souffle', value: 10, difficulte: 'presqueImpossible' }],
+    ['Souffle +10 (Vapeur, Difficulté Difficile (–20))', { id: 'souffle', value: 10, arg: 'Vapeur', difficulty: 'difficile' }],
+    ['Souffle +10 (Difficulté Cran de fixture)', { id: 'souffle', value: 10, difficulty: 'presqueImpossible' }],
     ['Souffle +10 (Vapeur, Difficulté Inconnue (–20))', { id: 'souffle', value: 10, arg: 'Vapeur, Difficulté Inconnue (–20)' }],
   ];
   it.each(poses)('%s', (texte, pose) => {
@@ -108,7 +108,7 @@ describe('saisie et validation des Traits au format livre', () => {
       { id: 'peur', plage: { min: 2, max: 1 } },
       { id: 'armure', arg: 'Peau', parLocalisation: { ...zones, tete: 1 } },
       { id: 'peur', value: 60, confere: [{ id: 'haine' }] },
-      { id: 'arme', value: 6, difficulte: 'difficile' },
+      { id: 'arme', value: 6, difficulty: 'difficile' },
       { id: 'arme', value: { dice: { n: 1, sides: 10 } } },
     ]) expect(parserSousCatalogue(traitInstanceSchema, pose, cat).success, JSON.stringify(pose)).toBe(false);
     expect(parserSousCatalogue(traitInstanceSchema, { id: 'armure', value: 2, matiere: 'metal' }, cat).success).toBe(true);

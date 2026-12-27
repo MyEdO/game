@@ -37,7 +37,7 @@ type Rangee = ReturnType<typeof evenementDuJet>;
 type OpDeRangee = Rangee['ops'][number];
 
 const FACTION = collectionDuCatalogue('factions', catalogueDuProcessus()).find((f) => f.accueil)!;
-const KARAK = collectionDuCatalogue('effectTables', catalogueDuProcessus()).find((t) => t.kind === 'tiree' && t.remplace?.quand.kind === 'tenant')!.id;
+const KARAK = collectionDuCatalogue('effectTables', catalogueDuProcessus()).find((t) => t.kind === 'tiree' && t.remplace?.when.kind === 'tenant')!.id;
 const RANGEES = tableDIntermede(KARAK).entries as Rangee[];
 const rangee = (forme: (r: Rangee) => boolean): Rangee => {
   const r = RANGEES.find(forme);

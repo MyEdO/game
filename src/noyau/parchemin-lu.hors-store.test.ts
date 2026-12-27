@@ -55,7 +55,7 @@ const AJOUTS: Parameters<typeof catalogueAvec>[0] = {
     id: PARCHEMIN, type: 'trappings', accord: 'masculin', availability: null, price: null, label: 'Parchemin de test', categorie: 'trapping', subType: null,
     specsSource: 'sorts', qualities: [], source: LIVRE,
     lecture: {
-      talent: { id: LIT }, langue: 'magick', difficulte: 'intermediaire', difficulteDesAutresLangues: 'difficile',
+      talent: { id: LIT }, langue: 'magick', difficulty: 'intermediaire', difficulteDesAutresLangues: 'difficile',
       effets: { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [NOIR.id] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'moderee', nature: 'physique' }] } } },
     } as never,
   }],

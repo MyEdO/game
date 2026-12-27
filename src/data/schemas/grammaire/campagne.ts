@@ -62,11 +62,11 @@ export const statutSousConditionSchema = structureDuDomaine(
 /** La Condition hors combat, telle qu'un document la porte. */
 export type ConditionCondCtx = z.output<typeof conditionCondCtxSchema>;
 
-/** Les tables de son document qu'une table remplace (`tables`), quand sa Condition est vraie (`quand`), lu par
+/** Les tables de son document qu'une table remplace (`tables`), quand sa Condition est vraie (`when`), lu par
  *  `tableQuiRemplace` (`src/engine/flowCore.ts`) : chaque document pose sa liste et les Conditions que son lecteur nourrit.
  *  Lustria 87 l.7 ; Lustria 86 l.5 ; VDM 02 l.218, l.243 */
-export const remplacementDeTableSchema = <T extends z.ZodType<readonly string[]>, C extends z.ZodType<Condition>>(tables: T, quand: C) =>
-  structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({ tables, quand }), { tables: { label: 'tables remplacées' }, quand: { label: 'quand' } }), 'remplacementDeTableSchema', 'remplacement', { tables, quand }), {
+export const remplacementDeTableSchema = <T extends z.ZodType<readonly string[]>, C extends z.ZodType<Condition>>(tables: T, when: C) =>
+  structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({ tables, when }), { tables: { label: 'tables remplacées' }, when: { label: 'quand' } }), 'remplacementDeTableSchema', 'remplacement', { tables, when }), {
     raison: 'le remplacement d’une table par une autre, que seul le document des deux tables compose', ticket: 5480,
   });
 
@@ -97,9 +97,9 @@ const modDesAmbitionsSchema = structureDuDomaine(nommerChamps(z.strictObject({
 
 /** Le tirage d'une table par le groupe (`tirageDuGroupe`). LSS 48 l.39-48 */
 export const tirageDuGroupeSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  quand: conditionCondCtxSchema,
+  when: conditionCondCtxSchema,
   modDesAmbitions: modDesAmbitionsSchema.optional(),
-}), { quand: { label: 'quand' }, modDesAmbitions: { label: 'solde des Ambitions', hint: 'Une de plus par Ambition accomplie depuis le dernier intermède, une de moins par Ambition perdue' } }), {
+}), { when: { label: 'quand' }, modDesAmbitions: { label: 'solde des Ambitions', hint: 'Une de plus par Ambition accomplie depuis le dernier intermède, une de moins par Ambition perdue' } }), {
   raison: 'le tirage d’une table d’intermède par le groupe, que seul le document des tables compose', ticket: 7490,
 });
 
@@ -119,16 +119,16 @@ export const conduiteSchema = nommerChamps(z.strictObject({
  *  seul la ferme ; et ce qu'en fait un acteur conduit (`conduite`). MyEdO/game#7019 ; MyEdO/game#7020 ; HEPG 18 l.11 */
 export const etapeDAmbitionSchema = proseNommee(nommerChamps(z.strictObject({
   id: z.string().min(1, 'id vide.'),
-  quand: conditionCondCtxSchema.optional(),
+  when: conditionCondCtxSchema.optional(),
   declaree: z.literal(true).optional(),
   conduite: conduiteSchema.optional(),
-}).refine((e) => !e.declaree || e.quand === undefined, { path: ['declaree'], message: 'Une étape se solde par sa condition ou par la parole du joueur, jamais les deux.' }), { id: { label: "identifiant" , texte: { regime: "technique"} }, quand: { label: "condition de solde", hint: 'Absente, le joueur la déclare ou un effet la ferme' }, declaree: { label: 'déclarée par le joueur' }, conduite: { label: 'conduite' } }), 'narratif.ambitions[].etapes[].desc');
+}).refine((e) => !e.declaree || e.when === undefined, { path: ['declaree'], message: 'Une étape se solde par sa condition ou par la parole du joueur, jamais les deux.' }), { id: { label: "identifiant" , texte: { regime: "technique"} }, when: { label: "condition de solde", hint: 'Absente, le joueur la déclare ou un effet la ferme' }, declaree: { label: 'déclarée par le joueur' }, conduite: { label: 'conduite' } }), 'narratif.ambitions[].etapes[].desc');
 
 /** Celui qui répond d'une Ambition à la place de sa Cible (`ambitionSchema`, `cible`) dès que `quand` est vraie. DPG 22 l.53 */
 const heritierDeLaCibleSchema = nommerChamps(z.strictObject({
-  quand: conditionCondCtxSchema,
+  when: conditionCondCtxSchema,
   cible: ciblePsyExecutee,
-}), { quand: { label: 'Dès que' }, cible: { label: 'Cible' } });
+}), { when: { label: 'Dès que' }, cible: { label: 'Cible' } });
 
 const champsDAmbition = {
   id: z.string().min(1, 'id vide.'),

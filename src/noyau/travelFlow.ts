@@ -1426,7 +1426,7 @@ function entrerDansLEmbuscade(get: Get, then: EmbuscadeDeRoute, bande: Bande): v
   const plateau = garanti(sceneAuteurDuRegistre(then.scene), then.scene, 'scène de l’embuscade');
   const place = garanti(placeDeLAdversaire(plateau, garanti(plateau.encounters.find((e) => e.id === then.encounter), then.encounter, 'rencontre de l’embuscade')), then.encounter, 'place de l’adversaire');
   const scene = sceneAuxAdversaires({ ...plateau, id: get().forgerUnId('scene'), triggers: [], dialogues: [] }, place,
-    [{ id: then.encounter, surprise: 'groupe', adversaires: bande.map((b) => ({ id: b.profil, nombre: b.effectif })) }], get().catalogue);
+    [{ id: then.encounter, surprise: 'groupe', adversaires: bande.map((b) => ({ id: b.profil, count: b.effectif })) }], get().catalogue);
   get().entrerDansLaScene(scene, [then.encounter, undefined, { noSurprise: then.noSurprise, convoi: true, ...(then.poursuite && { poursuite: then.poursuite }) }], then.entry);
 }
 

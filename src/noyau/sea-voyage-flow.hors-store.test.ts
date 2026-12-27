@@ -5983,7 +5983,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   });
 
   /** Un combat sur le pont (`combatEnMer`) : une créature de fixture, posée au registre le temps du test. */
-  const combatSurLePont: Effect = { type: 'ops', on: 'navire', ops: [{ op: 'combatEnMer', adversaire: { id: 'monstre-de-fixture', nombre: 1 } }] } as never;
+  const combatSurLePont: Effect = { type: 'ops', on: 'navire', ops: [{ op: 'combatEnMer', adversaire: { id: 'monstre-de-fixture', count: 1 } }] } as never;
   const monstreDeFixture: CreatureData = {
     id: 'monstre-de-fixture', type: 'creatures', label: 'Monstre de fixture', title: null, folder: null,
     char: { 'capacite-de-combat': 30, force: 30, endurance: 30, agilite: 30, initiative: 30 }, traits: [],

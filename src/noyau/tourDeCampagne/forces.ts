@@ -105,7 +105,7 @@ export function forcesHostiles(s: Jeu, c: Compagnie): ForcesHostiles {
  *  (`placeDansLesSacs`), ou elle recrute là de quoi le porter (`lieuDeRecrutement`). PUR. LDB 61 l.5 ; MyEdO/game#7625 */
 function convoiTenable(s: Jeu & CatalogueDeLaPartie, lieu: IdDeLieu, id: IdDeCompagnie, offre: OffreDEtablissement): boolean {
   const donnes: { objet: string; qty: number }[] = [];
-  walkFlow(offre.flow, (n) => { if (n.kind === 'effet' && n.effet.type === 'giveTrapping' && n.effet.objet) donnes.push({ objet: n.effet.objet.id, qty: n.effet.qty ?? 1 }); });
+  walkFlow(offre.flow, (n) => { if (n.kind === 'effet' && n.effet.type === 'giveTrapping' && n.effet.objet) donnes.push({ objet: n.effet.objet.id, qty: n.effet.count ?? 1 }); });
   const enc = donnes.reduce((n, { objet, qty }) => n + qty * (gabaritDObjet(objet, trappingDuCatalogue(s.catalogue))?.enc ?? 0), 0);
   return enc <= placeDansLesSacs(s, id) || lieuDeRecrutement(s, lieu) !== undefined;
 }
@@ -274,7 +274,7 @@ export function ordreDeLIA(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, 
   const conduites = objectifsEnCours(s, { compagnie: id }).flatMap(({ objectif, conduite }) => {
     const cible = lieuxDeLaCible(s, objectif);
     const d: { but: ButDeCampagne; lieux?: IdDeLieu[] } | undefined = conduite ? { but: conduite.but, ...(conduite.lieu ? { lieux: [conduite.lieu.id] } : {}) }
-      : cible ? { but: 'chasser', lieux: cible } : conduiteDuQuand(s, id, objectif.quand);
+      : cible ? { but: 'chasser', lieux: cible } : conduiteDuQuand(s, id, objectif.when);
     return d ? [d] : [];
   });
   const butsDesObjectifs = tableTotale(conduites.map(({ but }) => but), () => 1);

@@ -82626,13 +82626,13 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 1000
+       "count": 1000
       }
      ],
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 14
+       "count": 14
       }
      ]
     },
@@ -82673,7 +82673,7 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 3
+       "count": 3
       }
      ]
     },
@@ -82780,7 +82780,7 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 4
+       "count": 4
       }
      ]
     },
@@ -82957,7 +82957,7 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 5
+       "count": 5
       }
      ]
     },
@@ -83071,7 +83071,7 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 2
+       "count": 2
       }
      ]
     },
@@ -83154,7 +83154,7 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 3
+       "count": 3
       }
      ]
     },
@@ -83338,7 +83338,7 @@
           "id": "appui-du-bourgmestre",
           "titre": "L’appui du bourgmestre",
           "desc": "Un aspirant Maître de Guilde paie 5 couronnes d’or si Ernst Maler, le bourgmestre, soutient sa candidature. Observez le bourgmestre, faites parler les habitués du Cochon qui Explose, puis plaidez sa cause sur le parvis.",
-          "quand": {
+          "when": {
            "kind": "intrigue",
            "objectif": "appui-du-bourgmestre",
            "adhesion": {
@@ -83524,7 +83524,7 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 10
+       "count": 10
       }
      ]
     },
@@ -83660,7 +83660,7 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 5
+       "count": 5
       }
      ]
     },
@@ -83762,7 +83762,7 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 5
+       "count": 5
       }
      ]
     },
@@ -83807,7 +83807,7 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 4
+       "count": 4
       }
      ]
     },
@@ -83855,7 +83855,7 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 2
+       "count": 2
       }
      ]
     },
@@ -83900,7 +83900,7 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 2
+       "count": 2
       }
      ]
     },
@@ -83961,7 +83961,7 @@
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
-       "nombre": 15
+       "count": 15
       }
      ]
     },
@@ -84013,7 +84013,7 @@
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
-       "nombre": 10
+       "count": 10
       }
      ]
     },
@@ -84073,7 +84073,7 @@
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
-       "nombre": 10
+       "count": 10
       }
      ]
     },
@@ -84143,7 +84143,7 @@
      "milice": [
       {
        "id": "garde-du-village",
-       "nombre": 20
+       "count": 20
       }
      ]
     },
@@ -84251,13 +84251,13 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 50
+       "count": 50
       }
      ],
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
-       "nombre": 75
+       "count": 75
       }
      ]
     },
@@ -84430,7 +84430,7 @@
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
-       "nombre": 15
+       "count": 15
       }
      ]
     },
@@ -84511,7 +84511,7 @@
       "hommes": [
        {
         "id": "soldat-mercenaire-aguerri",
-        "nombre": 80
+        "count": 80
        }
       ]
      },
@@ -84522,7 +84522,7 @@
       "hommes": [
        {
         "id": "soldat-mercenaire-aguerri",
-        "nombre": 40
+        "count": 40
        }
       ]
      }
@@ -84708,13 +84708,13 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 1000
+       "count": 1000
       }
      ],
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 15
+       "count": 15
       }
      ]
     },
@@ -84896,13 +84896,13 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 300
+       "count": 300
       }
      ],
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 15
+       "count": 15
       }
      ]
     },
@@ -85284,7 +85284,7 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 150
+       "count": 150
       }
      ]
     },
@@ -85562,13 +85562,13 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 150
+       "count": 150
       }
      ],
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 15
+       "count": 15
       }
      ]
     },
@@ -85869,13 +85869,13 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 1000
+       "count": 1000
       }
      ],
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 15
+       "count": 15
       }
      ]
     },
@@ -86100,7 +86100,7 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 200
+       "count": 200
       }
      ]
     },
@@ -86304,7 +86304,7 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 150
+       "count": 150
       }
      ]
     },
@@ -86549,7 +86549,7 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 400
+       "count": 400
       }
      ]
     },

@@ -1752,7 +1752,7 @@ function jouerLaVolee(get: Get, set: SetFn, attacker: Combatant, target: Combata
   if (!q.suite.volee) {
     pushDie(set, {
       id: `nombreDeLaVolee-${attacker.id}`, kind: 'nombreDeLaVolee', label: tr('step.nombreDeLaVolee'), icon: 'action/attaquer',
-      spec: structuredClone(volee.nombre), actorId: attacker.id, meta: { differeLaSuite: true, volee: reprise },
+      spec: structuredClone(volee.count), actorId: attacker.id, meta: { differeLaSuite: true, volee: reprise },
     }, revealPurpose('sequence', false));
     return true;
   }
@@ -3281,7 +3281,7 @@ function jouerLeRebond(get: Get, set: SetFn, touche: ToucheDeProjectile, blessur
     if (!caster?.pos || !prev) break;
     if (confierALaFenetre(get, set, (p) => p.heroId === prev.id && auteurDeLaCause(p.cause) === caster.id, { genre: 'rebond', touche: { ...touche, spell, targetId: prev.id, rebond: { ...rebond, bounce, hitIds } }, blessures: recues })) break;
     const touchee = prev.dead ? { ...prev, wounds: { ...prev.wounds, current: 0 } } : prev;
-    if (!evalCondition(rebond.si, combatConditionCtx(touchee, { caster, now: get().gameTime, blessuresRecues: recues, catalogue: get().catalogue }), get().catalogue)) break;
+    if (!evalCondition(rebond.when, combatConditionCtx(touchee, { caster, now: get().gameTime, blessuresRecues: recues, catalogue: get().catalogue }), get().catalogue)) break;
     const next = prochainRebond(get, caster, prev, hitIds, rebond, spell);
     if (!next) break;
     // « infligeant de nouveau les mêmes Dégâts » : le jet ORIGINAL du lancement, ré-évalué CONTRE cette
@@ -3607,7 +3607,7 @@ export function applyCast(
       ? {
         hitIds: targets.map((t) => t.id), bounce: 0,
         maxBounces: Math.max(0, valeurSansTirage(chainOp.maxBounces, caster, get().catalogue)) + slBonus({ issue: issueDeMarge(res.sl), drDOption }, chainOp.ciblesParDR),
-        si: structuredClone(chainOp.si), ...(chainOp.degatsParSaut ? { degatsParSaut: chainOp.degatsParSaut } : {}),
+        when: structuredClone(chainOp.when), ...(chainOp.degatsParSaut ? { degatsParSaut: chainOp.degatsParSaut } : {}),
         ...mesuresDuRebond(get, caster, spell, chainOp, premiere), res,
       }
       : undefined;

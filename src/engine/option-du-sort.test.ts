@@ -82,7 +82,7 @@ describe('Option du Sort — chaque canal lit les DR alloués', () => {
   });
 
   it.each([[0, 'intermediaire'], [2, 'complexe'], [3, 'complexe'], [4, 'difficile']])('slThreshold d’un difficultyBy : %i DR, %s (LDB 47 l.390)', (dr, difficulte) => {
-    const palier = (value: number, difficulty: string) => ({ cond: { kind: 'slThreshold', op: '>=', value, de: 'option' }, difficulty });
+    const palier = (value: number, difficulty: string) => ({ when: { kind: 'slThreshold', op: '>=', value, de: 'option' }, difficulty });
     const test = { characteristic: 'dexterite', difficulty: 'intermediaire', difficultyBy: [palier(4, 'difficile'), palier(2, 'complexe')] } as FlowTest;
     const c = porteur();
     expect(resoudreFlowTest(test, { cc: combatConditionCtx(c, ctx(dr)), sujet: c, catalogue: cat })).toMatchObject({ difficulty: difficulte });

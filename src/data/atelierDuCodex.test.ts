@@ -411,7 +411,7 @@ describe('enregistrerEntree — les tables tirées s’éditent et le lecteur su
     const index = datasetArray('imparfaites').findIndex((t) => t.id === 'miscast-mineure-vdm');
     const table = datasetArray('imparfaites')[index];
     expect(miscastTableId('mineure', catalogueDuProcessus())).toBe('miscast-mineure');
-    const avec = (tables: string[]) => ({ ...table, gravite: 'mineure', remplace: { tables, quand: { ...table.remplace!.quand, valeur: false } } });
+    const avec = (tables: string[]) => ({ ...table, gravite: 'mineure', remplace: { tables, when: { ...table.remplace!.when, valeur: false } } });
     for (const [tables, motif] of [[['table-inconnue'], 'table-inconnue'], [['miscast-colere'], 'ne se remplace pas']] as const) {
       const refus = enregistrer('imparfaites', avec([...tables]), index);
       expect(refus.ok, motif).toBe(false);

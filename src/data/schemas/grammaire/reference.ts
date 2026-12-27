@@ -59,8 +59,8 @@ export function refusDArgDeTrait(id: string, arg: string, lireForme: (id: string
 /** Capacité que la def d'un Trait DÉCLARE pour admettre un champ d'instance : une fourchette fixe un
  *  Indice (`indice`), l'Indice par Localisation et la matière de l'armure ont la leur (`parLocalisation`), un
  *  Trait d'attaque confère des Traits à ses touches (`attaque`), la Difficulté de l'État qu'un Trait inflige a
- *  la sienne (`difficulte`). */
-const CAPACITES_DE_TRAIT = { plage: 'indice', parLocalisation: 'parLocalisation', matiere: 'parLocalisation', confere: 'attaque', difficulte: 'difficulte' } as const;
+ *  la sienne (`difficulty`). */
+const CAPACITES_DE_TRAIT = { plage: 'indice', parLocalisation: 'parLocalisation', matiere: 'parLocalisation', confere: 'attaque', difficulty: 'difficulty' } as const;
 type CapaciteDuTrait = keyof typeof CAPACITES_DE_TRAIT;
 const CHAMPS_A_CAPACITE = Object.keys(CAPACITES_DE_TRAIT) as CapaciteDuTrait[];
 
@@ -236,12 +236,12 @@ export const embaucheSchema = z.union([
  *  en DR (`dr`). LDB 63 l.12, l.92 ; CRB 087 l.15, l.85 */
 export const penaliteDePortSchema = nommerChamps(
   z.strictObject({
-    competence: ref('skill'),
+    skill: ref('skill'),
     valeur: z.number().int().negative().optional(),
     dr: z.number().int().negative().optional(),
   }).refine((p) => (p.valeur === undefined) !== (p.dr === undefined), { message: 'une pénalité de port porte une valeur ou un DR, un seul des deux' }),
   {
-    competence: { label: 'Compétence' }, valeur: { label: 'Pénalité', hint: 'En pourcentage' }, dr: { label: 'Pénalité en DR' },
+    skill: { label: 'Compétence' }, valeur: { label: 'Pénalité', hint: 'En pourcentage' }, dr: { label: 'Pénalité en DR' },
   },
 );
 
@@ -270,7 +270,7 @@ const ajustementsDArmeSchema = nommerChamps(z.strictObject({
 export const CLES_DE_VALEUR_DU_TRAIT = ['value', 'plage', 'parLocalisation'] as const;
 
 /** Les libellés des champs du Trait posé. */
-const CHAMPS_DU_TRAIT_POSE = { id: { label: "identifiant" }, value: { label: "valeur" }, arg: { label: "argument" }, count: { label: "nombre" }, range: { label: "portée" }, plage: { label: "fourchette" }, parLocalisation: { label: "par Localisation" }, matiere: { label: "matière" }, difficulte: { label: "Difficulté" }, alignement: { label: "alignement" }, confere: { label: "Traits conférés" }, profilDArme: { label: "Profil d’arme" }, shape: { label: "forme" }, natural: { label: "naturel" }, hidden: { label: "caché" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, maison: { label: "arbitrage maison" } } as const;
+const CHAMPS_DU_TRAIT_POSE = { id: { label: "identifiant" }, value: { label: "valeur" }, arg: { label: "argument" }, count: { label: "nombre" }, range: { label: "portée" }, plage: { label: "fourchette" }, parLocalisation: { label: "par Localisation" }, matiere: { label: "matière" }, difficulty: { label: "Difficulté" }, alignement: { label: "alignement" }, confere: { label: "Traits conférés" }, profilDArme: { label: "Profil d’arme" }, shape: { label: "forme" }, natural: { label: "naturel" }, hidden: { label: "caché" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, maison: { label: "arbitrage maison" } } as const;
 
 /** Les refus du Trait posé : une seule clé de valeur, la capacité de la def, l'`arg` (un individu, hors du
  *  registre, n'est admis que dans une scène, `regime`). EDOC 11 l.648 ; #3045 */
@@ -341,7 +341,7 @@ const champsDuTraitPose = {
   matiere: matiereDArmureSchema.optional(),
   /** Difficulté des Tests qui éliminent l'État que le Trait inflige (MDG 16 l.226 ; LDB 16 l.70) ; admise
    *  si la def la déclare. */
-  difficulte: difficultySchema.optional(),
+  difficulty: difficultySchema.optional(),
   /** Puissance dont la colonne tire les mutations du Trait sous la règle `corruption-tables-edoc` ; admise si la def
    *  déclare `mutationAtSpawn`. EDOC 12 l.58, l.63 ; TT 10 l.153 */
   alignement: chaosAlignSchema.optional(),
@@ -643,8 +643,8 @@ export const dotationDeTexteSchema = nommerNoeud(nommerChamps(z.strictObject({ t
  *  compte ses unités. MyEdO/game#5816 */
 export const objetDAuteurSchema = z.union([
   nommerNoeud(z.boolean(), { nom: 'porté', label: 'porté seulement' }),
-  structureDuDomaine(nommerChamps(z.strictObject({ porte: z.literal(true).optional(), nombre: z.number().int().nonnegative().optional(), money: moneySchema.optional() }), {
-    porte: { label: 'porté' }, nombre: { label: 'nombre d’exemplaires' }, money: { label: 'somme tenue' },
+  structureDuDomaine(nommerChamps(z.strictObject({ porte: z.literal(true).optional(), count: z.number().int().nonnegative().optional(), money: moneySchema.optional() }), {
+    porte: { label: 'porté' }, count: { label: 'nombre d’exemplaires' }, money: { label: 'somme tenue' },
   }, { label: 'avec nombre ou somme' }), { raison: 'l’objet tenu par un personnage de scène, dont seul l’inventaire d’auteur de l’entité porte le port, le nombre et la somme', ticket: 5816 }),
 ]);
 

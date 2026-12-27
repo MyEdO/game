@@ -523,7 +523,7 @@ function applyOnFailInline(
     if (c.dead) return;
     switch (op.op) {
       case 'aggravateSymptom':
-        if (aggravateDiseaseSymptom(c, op, source, sortie) === 'deja' && op.otherwise?.length) applyOnFailInline(c, origine, op.otherwise, contractOnce, sortie, cat, perdre);
+        if (aggravateDiseaseSymptom(c, op, source, sortie) === 'deja' && op.sinon?.length) applyOnFailInline(c, origine, op.sinon, contractOnce, sortie, cat, perdre);
         break;
       case 'grantSymptom': sortie.push(...grantDiseaseSymptom(c, op, source)); break;
       case 'contractDisease': contractOnce(op.disease.id, op); break;
@@ -589,7 +589,7 @@ export function aggravateDiseaseSymptom(
   const { origine } = visee;
   if ('effet' in origine) origine.effet.grantedSymptom = aggravee;
   else origine.maladie.symptoms = origine.maladie.symptoms.map((s) => (s === visee.inst ? aggravee : s));
-  const { otherwise: _echelonSuivant, ...op } = 'maladie' in origine ? { ...o, disease: { id: origine.maladie.id as Id<'maladie'> } } : o;
+  const { sinon: _echelonSuivant, ...op } = 'maladie' in origine ? { ...o, disease: { id: origine.maladie.id as Id<'maladie'> } } : o;
   a.push(entreeDeSymptome(c, op, source));
   return 'bouge';
 }

@@ -59,7 +59,7 @@ describe('l’odorat d’un Test', () => {
 });
 
 describe('`testMod.quand` juge l’autre partie (VDM 08 l.548 ; ADE3 34 l.55)', () => {
-  const OP = { op: 'testMod', amount: 20, skills: [{ id: 'charme' }], quand: { kind: 'interlocuteur', cibleDuSort: true } };
+  const OP = { op: 'testMod', amount: 20, skills: [{ id: 'charme' }], when: { kind: 'interlocuteur', cibleDuSort: true } };
   const face = (c: Combatant, autre?: string) => testValue(c, { skill: { id: 'charme' }, ...(autre ? { adversaire: hero(autre) } : {}) }, undefined, cat);
 
   it('le bonus vaut contre la cible du Sort, pas contre un tiers ni sans autre partie', () => {
@@ -74,7 +74,7 @@ describe('`testMod.quand` juge l’autre partie (VDM 08 l.548 ; ADE3 34 l.55)', 
   });
 
   it('le sens d’une combinaison est gardé, et une pose sans cible lève', () => {
-    const c = poser(hero(), { ...OP, quand: { kind: 'not', of: OP.quand } }, SORT_A, { victime: hero('cible') });
+    const c = poser(hero(), { ...OP, when: { kind: 'not', of: OP.when } }, SORT_A, { victime: hero('cible') });
     expect(face(c, 'tiers') - face(c, 'cible')).toBe(20);
     expect(() => poser(hero(), OP)).toThrow(/cibleDuSort/);
   });

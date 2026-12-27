@@ -124,7 +124,7 @@ export const champsDePorteeDuTest = {
   skills: listeSansCle(z.array(ref('skill')).min(1)).optional(),
   characteristic: charKeySchema.optional(),
   contexte: contexteDeTestSchema.optional(),
-  quand: z.lazy((): z.ZodType<ConditionDuTest> => conditionDuTestSchema).optional(),
+  when: z.lazy((): z.ZodType<ConditionDuTest> => conditionDuTestSchema).optional(),
 };
 
 /** La capacité Chef de guerre d'un Talent, sous l'une de ses deux formes : un allié qu'il a commandé résiste à la
@@ -171,11 +171,11 @@ export const peurInfligeeSchema = structureDuDomaine(nommerChamps(z.strictObject
 export const groupeDeSymptomesSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string(),
   prix: moneySchema,
-  difficulte: difficultySchema,
+  difficulty: difficultySchema,
 }), {
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
   prix: { label: 'Prix d’un remède' },
-  difficulte: { label: 'Difficulté du remède' },
+  difficulty: { label: 'Difficulté du remède' },
 }), { raison: 'les groupes de symptômes des remèdes du commerce : seul le def des Règles les compose', ticket: 7292 });
 
 /** `CatalogStake` (`src/data/index.ts`) — RÉFÉRENCE d'enjeu vers un DATASET, à sa forme AUTHORÉE : la
@@ -270,8 +270,8 @@ export const decisionDuTestSchema = nommerChamps(z.strictObject({
   /** La première ligne dont la Condition est vraie fixe la Difficulté (`difficulty`), ou la décale de `crans` depuis la
    *  déclarée, au signe d'`easeDifficulty` (négatif : plus dure). LDB 16 l.54 ; LDB 23 l.197 */
   difficultyBy: z.array(z.union([
-    nommerChamps(z.strictObject({ cond: conditionSchema, difficulty: difficultySchema }), { cond: { label: "condition" }, difficulty: { label: "difficulté"  } }),
-    nommerChamps(z.strictObject({ cond: conditionSchema, crans: z.number().int().refine((n) => n !== 0, 'un décalage de zéro cran ne change rien.') }), { cond: { label: "condition" }, crans: { label: "crans de Difficulté" } }),
+    nommerChamps(z.strictObject({ when: conditionSchema, difficulty: difficultySchema }), { when: { label: "condition" }, difficulty: { label: "difficulté"  } }),
+    nommerChamps(z.strictObject({ when: conditionSchema, crans: z.number().int().refine((n) => n !== 0, 'un décalage de zéro cran ne change rien.') }), { when: { label: "condition" }, crans: { label: "crans de Difficulté" } }),
   ])).optional(),
   onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional(),
   exceptGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional(),
@@ -279,7 +279,7 @@ export const decisionDuTestSchema = nommerChamps(z.strictObject({
 
 type ConditionAuteur = z.output<typeof conditionSchema>;
 type AvecConditionDuMoteur<V> = V extends ConditionAuteur ? Condition
-  : V extends (infer Ligne extends { cond: ConditionAuteur })[] ? { [K in keyof Ligne]: AvecConditionDuMoteur<Ligne[K]> }[]
+  : V extends (infer Ligne extends { when: ConditionAuteur })[] ? { [K in keyof Ligne]: AvecConditionDuMoteur<Ligne[K]> }[]
   : V;
 type DecisionDuMoteur<S> = { [K in keyof S]: AvecConditionDuMoteur<S[K]> };
 

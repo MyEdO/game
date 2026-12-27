@@ -88,7 +88,7 @@ const CAT = catalogueAvec({
     {
       id: ENTREPRISE, type: 'lieux-services', label: 'Atelier d’Entreprise de fixture', creanciers: [PRETEUR], niveaux: [
         niveau({
-          atelier: { competences: ['art', 'metier'], mod: 20, materiauxOfferts: ['metier'] },
+          atelier: { skills: ['art', 'metier'], mod: 20, materiauxOfferts: ['metier'] },
           sources: [{ id: SOURCE, label: 'Source de fixture', tests: [{ skill: { id: 'metier' } }, { skill: { id: 'charme' } }], statut: { tier: 'argent', standing: 2 } }],
         }),
         niveau(),

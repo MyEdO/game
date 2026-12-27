@@ -48,7 +48,7 @@ const CATALOGUE = catalogueDeTest({
       dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
   }],
   'plans-de-carriere.json': (['chasseur', 'alchimiste'] as const).map((id) => ({
-    id, type: 'plans-de-carriere' as const, label: id, maison: 'plan de test', carriere: { id }, talents: {}, competences: {}, caracteristiques: {}, equipement: {},
+    id, type: 'plans-de-carriere' as const, label: id, maison: 'plan de test', carriere: { id }, talents: {}, skills: {}, characteristics: {}, equipement: {},
   })),
 });
 

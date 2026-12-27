@@ -840,7 +840,7 @@ function equiperDeLInventaire(
 
   const retire = (o: ItemInstance): boolean => {
     const v = inventaire[o.trappingId ?? ''];
-    return typeof v === 'object' && v.nombre === 0;
+    return typeof v === 'object' && v.count === 0;
   };
   const carriere = (c.items ?? []).filter((o) => !retire(o));
   const duProfil = fiche.items.filter((o) => !retire(o));

@@ -2251,7 +2251,7 @@
       "pasDeSurincantation": 1,
       "chiffres": [
         {
-          "quand": {
+          "resultat": {
             "valeur": 88
           },
           "zone": {
@@ -2272,7 +2272,7 @@
           "imparfaite": "majeure"
         },
         {
-          "quand": {
+          "resultat": {
             "contient": 8
           },
           "zone": {
@@ -2293,7 +2293,7 @@
           "imparfaite": "mineure"
         },
         {
-          "quand": {
+          "resultat": {
             "double": true
           },
           "ops": [
@@ -2409,7 +2409,7 @@
           "composantSansEffet": true,
           "chiffres": [
             {
-              "quand": {
+              "resultat": {
                 "unites": 8
               },
               "ops": [

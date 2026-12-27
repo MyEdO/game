@@ -195,9 +195,9 @@ export function seaDecider(get: Get): string {
  *  maison) ; sinon il passe son chemin. Rend les lignes. MDG 15 l.142, l.148 */
 export function navireHostileEnVue(get: Get, set: Set, coque: Combatant, o: Extract<GameOp, { op: 'navireHostile' }>, label: string): EntreeDuJournal[] {
   const ames = shipboardSouls(get()).total;
-  const vulnerable = o.equipage.nombre * 100 >= ames * regle('cible-vulnerable-pct', get().catalogue) || (o.grandsCanons ?? 0) > (coque.postes?.length ?? 0);
+  const vulnerable = o.equipage.count * 100 >= ames * regle('cible-vulnerable-pct', get().catalogue) || (o.grandsCanons ?? 0) > (coque.postes?.length ?? 0);
   if (!vulnerable) return [entreeDeSansObjet(dataLabel(label), { op: 'navireHostile' })];
-  openPirateHail(get, set, { shipRef: o.navire.id, crewRef: o.equipage.id, ...(o.chef ? { chefRef: o.chef.id } : {}), nombre: o.equipage.nombre, label, ...(o.tributLivre ? { tributLivre: o.tributLivre } : {}) }, o.exigence === 'fouille');
+  openPirateHail(get, set, { shipRef: o.navire.id, crewRef: o.equipage.id, ...(o.chef ? { chefRef: o.chef.id } : {}), nombre: o.equipage.count, label, ...(o.tributLivre ? { tributLivre: o.tributLivre } : {}) }, o.exigence === 'fouille');
   return [];
 }
 

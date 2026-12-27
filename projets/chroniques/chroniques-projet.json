@@ -89225,9 +89225,9 @@
      ],
      "deroute": {
       "premierTest": 0,
-      "difficulte": "accessible",
+      "difficulty": "accessible",
       "abordage": {
-       "difficulte": "intermediaire",
+       "difficulty": "intermediaire",
        "fuiteDesAbordeurs": 50
       }
      }
@@ -89510,19 +89510,19 @@
      "garnison": [
       {
        "id": "soldat-mercenaire-aguerri",
-       "nombre": 1800
+       "count": 1800
       }
      ],
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 1000
+       "count": 1000
       }
      ],
      "milice": [
       {
        "id": "garde-du-village",
-       "nombre": 26000
+       "count": 26000
       }
      ]
     },
@@ -89738,11 +89738,11 @@
      "garnison": [
       {
        "id": "nain",
-       "nombre": 50
+       "count": 50
       },
       {
        "id": "soldat",
-       "nombre": 50
+       "count": 50
       }
      ]
     },
@@ -89813,19 +89813,19 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 25
+       "count": 25
       }
      ],
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 20
+       "count": 20
       }
      ],
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
-       "nombre": 125
+       "count": 125
       }
      ]
     },
@@ -89902,7 +89902,7 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 50
+       "count": 50
       }
      ]
     },
@@ -89976,7 +89976,7 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 1000
+       "count": 1000
       }
      ]
     },
@@ -90062,13 +90062,13 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 70
+       "count": 70
       }
      ],
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
-       "nombre": 500
+       "count": 500
       }
      ]
     },
@@ -90407,19 +90407,19 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 25
+       "count": 25
       }
      ],
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 20
+       "count": 20
       }
      ],
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
-       "nombre": 100
+       "count": 100
       }
      ]
     },
@@ -90508,19 +90508,19 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 50
+       "count": 50
       }
      ],
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 35
+       "count": 35
       }
      ],
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
-       "nombre": 400
+       "count": 400
       }
      ]
     },
@@ -90651,19 +90651,19 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 40
+       "count": 40
       }
      ],
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 50
+       "count": 50
       }
      ],
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
-       "nombre": 500
+       "count": 500
       }
      ]
     },
@@ -90926,19 +90926,19 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 20
+       "count": 20
       }
      ],
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 60
+       "count": 60
       }
      ],
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
-       "nombre": 150
+       "count": 150
       }
      ]
     },
@@ -91043,19 +91043,19 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 20
+       "count": 20
       }
      ],
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 65
+       "count": 65
       }
      ],
      "milice": [
       {
        "id": "garde-du-village",
-       "nombre": 500
+       "count": 500
       }
      ]
     },
@@ -92306,13 +92306,13 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 3
+       "count": 3
       }
      ],
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
-       "nombre": 25
+       "count": 25
       }
      ]
     },
@@ -92612,11 +92612,11 @@
      "garnison": [
       {
        "id": "soldat-mercenaire-aguerri",
-       "nombre": 50
+       "count": 50
       },
       {
        "id": "soldat",
-       "nombre": 100
+       "count": 100
       }
      ]
     },
@@ -92715,7 +92715,7 @@
      "garnison": [
       {
        "id": "jeune-recrue-soldats-mercenaires",
-       "nombre": 200
+       "count": 200
       }
      ]
     },
@@ -92748,15 +92748,15 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 25
+       "count": 25
       },
       {
        "id": "squelette",
-       "nombre": 4
+       "count": 4
       },
       {
        "id": "guerrier-du-chaos",
-       "nombre": 1
+       "count": 1
       }
      ]
     },
@@ -92814,11 +92814,11 @@
      "garnison": [
       {
        "id": "squelette",
-       "nombre": 30
+       "count": 30
       },
       {
        "id": "zombie",
-       "nombre": 50
+       "count": 50
       }
      ]
     },
@@ -92875,7 +92875,7 @@
      "garnison": [
       {
        "id": "squelette",
-       "nombre": 200
+       "count": 200
       }
      ]
     },
@@ -93172,13 +93172,13 @@
      "garnison": [
       {
        "id": "nain",
-       "nombre": 180
+       "count": 180
       }
      ],
      "milice": [
       {
        "id": "nain",
-       "nombre": 2800
+       "count": 2800
       }
      ]
     },
@@ -93308,13 +93308,13 @@
      "garnison": [
       {
        "id": "nain",
-       "nombre": 200
+       "count": 200
       }
      ],
      "milice": [
       {
        "id": "nain",
-       "nombre": 3200
+       "count": 3200
       }
      ]
     },

@@ -521,7 +521,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   StructureData: ['enc', 'encLimit'],
   TalentData: ['codexOnly', 'editionExclusive', 'grantSpecGroups', 'specsOpen'],
   TerrainDef: ['bordDuMonde', 'coqueDeNavire'],
-  TraitData: ['difficulte', 'grantSpecGroups', 'provenanceDeLaValeur', 'specsOpen'],
+  TraitData: ['difficulty', 'grantSpecGroups', 'provenanceDeLaValeur', 'specsOpen'],
   TrappingData: ['container'],
   WeaponGroupData: ['lancee', 'manieLesDefensives', 'opposeSansMainSecondaire', 'poudre', 'siege', 'uneMainMonte'],
 };

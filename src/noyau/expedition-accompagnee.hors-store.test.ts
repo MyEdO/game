@@ -56,7 +56,7 @@ poserLeDataset('creatures', (livre) => [...livre, ...LIVRE_DE_LA_GARDE['creature
 poserLeDataset('planDeBestiaire', (livre) => [...livre, ...LIVRE_DE_LA_GARDE['planDeBestiaire.json']!]);
 /** Les bêtes qui gardent la rangée ensevelie et poursuivent l'or de la profanée. */
 let betes = 2;
-poserLeDataset('activities', (livre) => livre.map((a) => ([FOUILLES.defense, FOUILLES.poursuite].includes(a.id as never) ? { ...a, get adversaires() { return [{ id: BETE_DE_FIXTURE, nombre: betes }]; } } : a)) as typeof livre);
+poserLeDataset('activities', (livre) => livre.map((a) => ([FOUILLES.defense, FOUILLES.poursuite].includes(a.id as never) ? { ...a, get adversaires() { return [{ id: BETE_DE_FIXTURE, count: betes }]; } } : a)) as typeof livre);
 
 const JEU = jeuAccompagne();
 

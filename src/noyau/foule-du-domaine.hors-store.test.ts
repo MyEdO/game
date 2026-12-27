@@ -56,7 +56,7 @@ const colifichet = (id: string, champs: object) => ({ id, type: 'trappings', lab
 const OBJETS = [
   colifichet('os-de-test', {}),
   colifichet('galet-de-test', { energie: undefined }),
-  colifichet('hochet-de-test', { passive: [{ op: 'fouleComptee', groupe: { id: 'orcs' }, nombre: { dice: { n: 1, sides: 10 } } }] }),
+  colifichet('hochet-de-test', { passive: [{ op: 'fouleComptee', groupe: { id: 'orcs' }, count: { dice: { n: 1, sides: 10 } } }] }),
   colifichet('breloque-de-test', { effects: [{ trigger: 'onSortSubi', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [etat('a-terre')] } } }] }),
 ];
 
@@ -265,14 +265,14 @@ describe('ce que le lanceur compte au-delà de la scène (TT 11 l.92, l.112, l.2
   });
 
   it('les membres comptés s’ajoutent à ceux de la scène, aux Tests comme à l’Imparfaite, et rompent l’isolement', () => {
-    const c = quiCompte({ groupe: { id: 'orcs' }, nombre: 3 });
+    const c = quiCompte({ groupe: { id: 'orcs' }, count: 3 });
     expect(auxTests(poser([], c))).toMatchObject({ focalisation: [['3 × Orcs', 3]], incantation: [] });
     expect(auxTests(poser([orc('o1')], c)).focalisation).toEqual([['4 × Orcs', 4]]);
     expect(imparfaite()).toBe(8);
   });
 
   it('le nombre brut s’ajoute tel quel à l’Imparfaite, sans compter deux fois', () => {
-    const c = quiCompte({ groupe: { id: 'gobelins' }, nombre: 7, brutAuxImparfaites: true });
+    const c = quiCompte({ groupe: { id: 'gobelins' }, count: 7, brutAuxImparfaites: true });
     expect(auxTests(poser([orc('o1'), gobelin('g1')], c)).focalisation).toEqual([['1 × Orcs', 1], ['8 × Gobelins', 4]]);
     expect(imparfaite()).toBe(2 + 7);
   });

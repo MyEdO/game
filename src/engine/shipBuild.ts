@@ -123,13 +123,13 @@ export function propulsionsDuNavire(
     const carburant = 'carburant' in p ? p.carburant : undefined;
     if (m === undefined || crew === undefined) return [];
     const propulsion = garanti(entreeDe('propulsions', id, cat), id, 'propulsion');
-    return [{ propulsion, m: mDeLaVoie ?? m, competence: { ...propulsion.competence, ...(spec ? { spec } : {}) }, rig, crew, ...(pointe === undefined ? {} : { pointe }), ...(carburant ? { carburant } : {}) }];
+    return [{ propulsion, m: mDeLaVoie ?? m, competence: { ...propulsion.skill, ...(spec ? { spec } : {}) }, rig, crew, ...(pointe === undefined ? {} : { pointe }), ...(carburant ? { carburant } : {}) }];
   });
   const apportees = navalTraitsDe(vehicleId, upgrades, undefined, cat).flatMap((ref): PropulsionDuNavire[] => {
     const apport = entreeDe('navalTraits', ref.id, cat)?.apporte;
     if (!apport) return [];
     const propulsion = garanti(entreeDe('propulsions', apport.propulsion.id, cat), apport.propulsion.id, 'propulsion');
-    return [{ propulsion, m: Object.entries(apport.m ?? {}).find(([id]) => id === voie)?.[1] ?? conception[0].m, competence: { ...propulsion.competence }, rig, crew: conception[0].crew }];
+    return [{ propulsion, m: Object.entries(apport.m ?? {}).find(([id]) => id === voie)?.[1] ?? conception[0].m, competence: { ...propulsion.skill }, rig, crew: conception[0].crew }];
   });
   return [...apportees, ...conception];
 }

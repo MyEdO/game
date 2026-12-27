@@ -895,7 +895,7 @@ function entrerDansLEcluse(get: Get, set: Set, id: string, pilote: Combatant | u
   }
   const test = monoStep({
     id: `${id}-manoeuvre`, kind: 'fleuveManoeuvreDEcluse', actor: pilote, icon: 'nautique/coque', label: stepDetail(dataLabel(label), t('step.manoeuvreDEcluse')),
-    rollLabel: t('char.agilite'), difficulty: ecluse.difficulte, ligne: { test: AGILITE },
+    rollLabel: t('char.agilite'), difficulty: ecluse.difficulty, ligne: { test: AGILITE },
     stake: stakeRef('voyage', 'fleuve-ecluse', undefined, catalogue),
   }, catalogue);
   return test ? { applique: [], insert: [test] } : { applique: franchirLEcluse(get, set), insert: [] };
@@ -944,7 +944,7 @@ function travauxDeLaPorte(get: Get, id: string, meta: CascadeStepMeta = {}): Bui
   const { travaux } = ecluseDuFleuve(catalogue).ecluse;
   return garanti(monoStep({
     monde: t('fleuve.leCharpentier'), ligne: { test: CHARPENTIER, valeur: travaux.charpentier },
-    id: `${id}-travaux`, kind: TRAVAUX_DE_LA_PORTE, icon: 'voyage/reparer', difficulty: travaux.difficulte, meta,
+    id: `${id}-travaux`, kind: TRAVAUX_DE_LA_PORTE, icon: 'voyage/reparer', difficulty: travaux.difficulty, meta,
     label: composeRollLabel(undefined, t('fleuve.heuresDesTravaux'), CHARPENTIER, catalogue),
     stake: stakeRef('voyage', TRAVAUX_DE_LA_PORTE, { values: { heures: formatDice(travaux.heures.dice), blessures: formatDice(travaux.blessures.dice) } }, catalogue),
   }, catalogue), id, 'Test du charpentier de l’écluse');

@@ -14,11 +14,11 @@ import { structureDuDomaine } from './interne/domaine';
 /** Ce que subit qui se tient là, sous la Condition jugée sur lui (`si`) : dans un passage, ou sur le champ d'une bataille
  *  (`mass-battle.json › hazards`). LSS 38 l.13-27 ; ADE II 08 l.311-322 */
 export const occupantSchema = nommerChamps(z.strictObject({
-  si: conditionSurLaVue('Occupant').optional(),
+  when: conditionSurLaVue('Occupant').optional(),
   passive: passifsDe().optional(),
   maladresse: executeesDe().optional(),
 }), {
-  si: { label: 'Occupants visés', hint: 'Absente : tous' },
+  when: { label: 'Occupants visés', hint: 'Absente : tous' },
   passive: { label: 'Effets passifs', hint: 'Ce que subit l’occupant tant qu’il s’y tient' },
   maladresse: { label: 'Maladresse', hint: 'Ce que subit l’occupant sur une Maladresse' },
 });

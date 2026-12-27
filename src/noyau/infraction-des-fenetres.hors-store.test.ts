@@ -631,7 +631,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
   });
 
   it.each(CAS)('la volée : %o', ({ ia, protege, de }) => {
-    const livre = { 'qualities.json': [{ ...qualiteDeFixture('volee-fx', {}), subType: 'arme', capabilities: { objetMagique: true, volee: { nombre: { n: 1, sides: 10 }, rayonMeters: 1.5 } } }] } as never;
+    const livre = { 'qualities.json': [{ ...qualiteDeFixture('volee-fx', {}), subType: 'arme', capabilities: { objetMagique: true, volee: { count: { n: 1, sides: 10 }, rayonMeters: 1.5 } } }] } as never;
     banc = ouvrirLeBanc({ catalogue: catalogueAvec(livre, { regles: SANS_DEROUTE }) });
     const n = cible(ia, protege, { pos: { x: 6, y: 2 } });
     champ(ia, de, { weapons: [{ ...ARC, qualities: [{ id: 'volee-fx' }] } as never] }, n, loin());
@@ -831,7 +831,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
   });
 
   it.each([[false, 1, 0], [true, 1, 1]])('renoncer à une cible de la volée vaut pour la volée entière : une autre à portée %s (ADE II 04 l.287 ; LDB 40 l.29-31)', (autre, avertis, choisis) => {
-    const livre = { 'qualities.json': [{ ...qualiteDeFixture('volee-fx', {}), subType: 'arme', capabilities: { objetMagique: true, volee: { nombre: { n: 1, sides: 10 }, rayonMeters: 1.5 } } }] } as never;
+    const livre = { 'qualities.json': [{ ...qualiteDeFixture('volee-fx', {}), subType: 'arme', capabilities: { objetMagique: true, volee: { count: { n: 1, sides: 10 }, rayonMeters: 1.5 } } }] } as never;
     banc = ouvrirLeBanc({ catalogue: catalogueAvec(livre, { regles: SANS_DEROUTE }) });
     bataille(tenuPar('sigmar', 'pretre', { weapons: [{ ...ARC, qualities: [{ id: 'volee-fx' }] } as never] }), cible(false, true, { pos: { x: 6, y: 2 } }), ...(autre ? [cible(false, false, { id: 'autre', pos: { x: 6, y: 3 } })] : []), loin());
     deDeCombat(5);
@@ -877,7 +877,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     });
 
     it('la volée épargne la principale protégée tant qu’une autre est à portée (ADE II 04 l.287)', () => {
-      const livre = { 'qualities.json': [{ ...qualiteDeFixture('volee-fx', {}), subType: 'arme', capabilities: { objetMagique: true, volee: { nombre: { n: 1, sides: 10 }, rayonMeters: 1.5 } } }] } as never;
+      const livre = { 'qualities.json': [{ ...qualiteDeFixture('volee-fx', {}), subType: 'arme', capabilities: { objetMagique: true, volee: { count: { n: 1, sides: 10 }, rayonMeters: 1.5 } } }] } as never;
       banc = ouvrirLeBanc({ catalogue: catalogueAvec(livre, { regles: SANS_DEROUTE }) });
       poser(pretre({ weapons: [{ ...ARC, qualities: [{ id: 'volee-fx' }] } as never] }), cible(true, true, { pos: { x: 8, y: 2 } }), permis({ pos: { x: 8, y: 3 } }));
       jouerLApresCoup(banc.getState, banc.setState, { attackerId: 'h', targetId: 'nain', weapon: vif().weapons[0], res: TOUCHE, depuis: 'volee', suite: { ...SUITE, volee: { restantes: 2 } } });
@@ -886,7 +886,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     });
 
     it('la volée dont la principale est tombée ne se détourne pas sur une protégée (ADE II 04 l.287)', () => {
-      const livre = { 'qualities.json': [{ ...qualiteDeFixture('volee-fx', {}), subType: 'arme', capabilities: { objetMagique: true, volee: { nombre: { n: 1, sides: 10 }, rayonMeters: 1.5 } } }] } as never;
+      const livre = { 'qualities.json': [{ ...qualiteDeFixture('volee-fx', {}), subType: 'arme', capabilities: { objetMagique: true, volee: { count: { n: 1, sides: 10 }, rayonMeters: 1.5 } } }] } as never;
       banc = ouvrirLeBanc({ catalogue: catalogueAvec(livre, { regles: SANS_DEROUTE }) });
       const tombe = combattant({ id: 'tombe', pos: { x: 8, y: 2 }, dead: true });
       bataille(pretre({ weapons: [{ ...ARC, qualities: [{ id: 'volee-fx' }] } as never] }), tombe, cible(true, true, { pos: { x: 8, y: 1 } }), ...(autre ? [permis({ pos: { x: 8, y: 3 } })] : []), loin());
@@ -1233,7 +1233,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     });
 
     it.each(CAS)('la volée : %o', ({ ia, protege, de }) => {
-      const livre = { 'qualities.json': [{ ...qualiteDeFixture('volee-fx', {}), subType: 'arme', capabilities: { objetMagique: true, volee: { nombre: { n: 1, sides: 10 }, rayonMeters: 1.5 } } }] } as never;
+      const livre = { 'qualities.json': [{ ...qualiteDeFixture('volee-fx', {}), subType: 'arme', capabilities: { objetMagique: true, volee: { count: { n: 1, sides: 10 }, rayonMeters: 1.5 } } }] } as never;
       banc = ouvrirLeBanc({ catalogue: catalogueAvec(livre, { regles: SANS_DEROUTE }) });
       champ(ia, de, { weapons: [{ ...ARC, qualities: [{ id: 'volee-fx' }] } as never] }, cible(ia, protege, { pos: { x: 6, y: 2 } }), loin());
       aSonTour();

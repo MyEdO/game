@@ -113,7 +113,7 @@ describe('Codex — les tables d’Incantations Imparfaites et de Colère des di
     const [mineure] = base['miscast.json'];
     const ajoutee = {
       ...mineure, id: 'table-de-fixture', label: 'Table de fixture', gravite: undefined,
-      remplace: { tables: ['miscast-mineure' as const], quand: { kind: 'regle' as const, regle: { id: 'magie-vdm-incantation' as const }, valeur: true } },
+      remplace: { tables: ['miscast-mineure' as const], when: { kind: 'regle' as const, regle: { id: 'magie-vdm-incantation' as const }, valeur: true } },
       entries: [{ id: 'rangee-de-fixture', label: 'Rangée de fixture', min: 1, max: 100, source: mineure.source }],
     };
     const cat = catalogueDeTest({ ...livreDe(base), 'miscast.json': [...base['miscast.json'], ajoutee] });

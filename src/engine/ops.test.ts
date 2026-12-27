@@ -1154,7 +1154,7 @@ describe('op `narrative` : une entrée `narration`, la prose de la donnée telle
     const ctx = { auteurId: null, idNeuf: idsDeTest };
     expect(applyOps(c, [{ op: 'narrative', text: 'Une prose d’auteur.' }], ctx)).toEqual([{ sorte: 'narration', texte: 'Une prose d’auteur.' }]);
     for (let graine = 1; graine <= 10; graine++) {
-      const [e, ...reste] = opsAuxDes(c, [{ op: 'narrative', text: 'combien', nombre: { dice: { n: 1, sides: 10 } } }], { ...ctx }, makeRNG(graine));
+      const [e, ...reste] = opsAuxDes(c, [{ op: 'narrative', text: 'combien', count: { dice: { n: 1, sides: 10 } } }], { ...ctx }, makeRNG(graine));
       expect(reste).toEqual([]);
       expect(e).toEqual({ sorte: 'narration', texte: 'combien', nombre: expect.any(Number) });
       const { nombre } = e as { nombre: number };

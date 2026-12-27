@@ -32,7 +32,7 @@ const ICI = lieuDeTest('karak');
 const KARAK = 'evenements-de-karak';
 const HUMEUR = 'humeur-des-nains';
 const SERMENT = garanti(activityById('jurer-un-serment'), 'jurer-un-serment', 'Activité');
-const ambition = (id: string, sorte: string): Ambition => ({ id, titre: id, desc: 'x', sorte: { id: sorte }, etapes: [{ id: `${id}-reglee`, desc: 'x', quand: { kind: 'flag', expr: `${id}-reglee` } }] }) as Ambition;
+const ambition = (id: string, sorte: string): Ambition => ({ id, titre: id, desc: 'x', sorte: { id: sorte }, etapes: [{ id: `${id}-reglee`, desc: 'x', when: { kind: 'flag', expr: `${id}-reglee` } }] }) as Ambition;
 const AMBITIONS = [
   ...['r1', 'r2', 'r3', 'r4'].map((id) => ambition(id, 'rancune')), ambition('sang', 'rancune-de-sang'), ambition('gloire', 'ambition-longue'),
   ambition('commune', 'rancune-de-groupe'), ambition('fortune', 'ambition-de-groupe-longue'),

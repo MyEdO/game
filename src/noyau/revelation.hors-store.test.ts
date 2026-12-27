@@ -47,8 +47,8 @@ const PISTER = sortQui('pister', { op: 'reveler', quoi: 'indice' });
 const VEILLER = sortQui('veiller', { op: 'reveler', quoi: 'presences', radiusMeters: 6 }, { duration: { kind: 'rounds', n: 2 } });
 const VEILLER_LES_BETES = sortQui('veiller-les-betes', { op: 'reveler', quoi: 'presences', radiusMeters: 6, parmi: { kind: 'has', who: 'target', what: 'trait', ref: { id: 'bestial' } } });
 const GOUTER = sortQui('gouter', { op: 'reveler', quoi: 'mort', champs: ['cause', 'date'] });
-const EXHUMER = sortQui('exhumer', { op: 'reveler', quoi: 'mort', champs: ['date', 'espece'], radiusMeters: 6, nombre: 1 });
-const GIROUETTE = sortQui('girouette-de-test', { op: 'reveler', quoi: 'meteo', nombre: 2 });
+const EXHUMER = sortQui('exhumer', { op: 'reveler', quoi: 'mort', champs: ['date', 'espece'], radiusMeters: 6, count: 1 });
+const GIROUETTE = sortQui('girouette-de-test', { op: 'reveler', quoi: 'meteo', count: 2 });
 poserLesSorts(GOUTER, EXHUMER, GIROUETTE, DORER, TERNIR, RANGER, SONDER, TOUT_DIRE, PISTER, VEILLER, VEILLER_LES_BETES);
 
 const jet = (over: Partial<CastResult> = {}): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0, ...over });
@@ -293,7 +293,7 @@ describe('`mort` et `meteo` : ADE II 02 l.829 ; VDM 09 l.465 ; ISS 12 l.33-35', 
     const lu5 = (op: object) => jugerSousCatalogue(catalogueDuJeu5e(), () => effetsDeSortSchema.safeParse(surLaCible(op)).success);
     const passifsLus = (op: object) => jugerSousCatalogue(catalogueDuJeu5e(), () => passifsDe(mecaniqueDe({ opsDuWalkerDeCombat: 'admis' }).gameOp).safeParse([op]).success);
     const mort = { op: 'reveler', quoi: 'mort', champs: ['cause'] }, presences = { op: 'reveler', quoi: 'presences', radiusMeters: 6 };
-    expect([lu5(mort), lu5({ ...mort, champs: ['corruption'] }), lu5({ ...mort, nombre: 1 }), lu5({ op: 'reveler', quoi: 'meteo' }), lu5({ op: 'reveler', quoi: 'personne', champs: ['date'] })]).toEqual([true, false, false, false, false]);
+    expect([lu5(mort), lu5({ ...mort, champs: ['corruption'] }), lu5({ ...mort, count: 1 }), lu5({ op: 'reveler', quoi: 'meteo' }), lu5({ op: 'reveler', quoi: 'personne', champs: ['date'] })]).toEqual([true, false, false, false, false]);
     const passifs = [presences, { op: 'reveler', quoi: 'indice' }, mort].map((op) => passifsLus(op));
     expect(passifs).toEqual([true, false, false]);
   });

@@ -12,7 +12,7 @@ import { seedBattleRng } from './battleRng';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
 
-const cat = catalogueAvec({ 'vehicles.json': [{ ...entreeDe('vehicles', 'cogue', catalogueDuProcessus())!, id: idDeFixture('vehicle', 'cogue-de-fixture'), postes: [{ engin: { id: 'canon-moyen' }, side: 'poupe', nombre: 2, ammo: { 'boulet-et-poudre': 3 } }] }] }, catalogueDuProcessus().composition);
+const cat = catalogueAvec({ 'vehicles.json': [{ ...entreeDe('vehicles', 'cogue', catalogueDuProcessus())!, id: idDeFixture('vehicle', 'cogue-de-fixture'), postes: [{ engin: { id: 'canon-moyen' }, side: 'poupe', count: 2, ammo: { 'boulet-et-poudre': 3 } }] }] }, catalogueDuProcessus().composition);
 const navire = (vehicule: string, opts?: Parameters<typeof spawnEnemy>[4]) => spawnEnemy({ vehicule }, 'nav', { x: 5, y: 5 }, sourceDeLaGraine, opts, cat);
 const bords = (vehicule: string) => {
   const compte: Partial<Record<FireArc, number>> = {};

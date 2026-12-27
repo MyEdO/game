@@ -131,7 +131,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
   });
 
   it('un effet sous Condition de lieu se mesure au lieu de la cible', () => {
-    const ops: GameOp[] = [{ op: 'tantQue', si: { kind: 'eclairage', who: 'target', est: ['noir'] }, passive: [{ op: 'testMod', amount: -20 }] }] as GameOp[];
+    const ops: GameOp[] = [{ op: 'tantQue', when: { kind: 'eclairage', who: 'target', est: ['noir'] }, passive: [{ op: 'testMod', amount: -20 }] }] as GameOp[];
     const { auteur, adverse, cat, lieu } = face(coeur, { nuit: true });
     expect(harmOfOps(auteur, adverse, ops, cat, lieu())).toBeGreaterThan(0);
     const deJour = face(coeur);
@@ -512,7 +512,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
       for (const sur of [allie, adverse]) expect(spellTargetHarm(auteur, sur, s, cat, undefined, lieu()), `${s.id} sur ${sur.id}`).toBeGreaterThanOrEqual(0);
       expect(valeurNetteDeZone(auteur, s, [adverse], [auteur, allie], ctx()), s.id).toEqual(expect.any(Number));
     }
-    const designe: Flow = { kind: 'repartition', nombre: 1, effets: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 5 }] } } } as unknown as Flow;
+    const designe: Flow = { kind: 'repartition', count: 1, effets: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 5 }] } } } as unknown as Flow;
     const mal = (sur: Combatant): number => spellTargetHarm(auteur, sur, { ...sortDe([]), effects: designe } as unknown as SpellData, cat, undefined, lieu());
     expect(mal(adverse)).toBeCloseTo(5);
     expect(mal(allie)).toBe(0);

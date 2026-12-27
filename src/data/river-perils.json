@@ -96,7 +96,7 @@
       "label": "Écluse",
       "kind": "ecluse",
       "ecluse": {
-        "difficulte": "accessible",
+        "difficulty": "accessible",
         "paliers": [
           {
             "drMin": -1,
@@ -148,7 +148,7 @@
         },
         "travaux": {
           "charpentier": 50,
-          "difficulte": "difficile",
+          "difficulty": "difficile",
           "heures": {
             "dice": {
               "n": 1,

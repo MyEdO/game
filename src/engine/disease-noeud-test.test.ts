@@ -38,7 +38,7 @@ const symptome = {
 } satisfies NonNullable<LivreDeTest['symptoms.json']>[number];
 const aggravation = {
   op: 'aggravateSymptom', disease: { id: maladieId }, symptom: { id: fievre }, severity: 'grave',
-  otherwise: [{ op: 'grantSymptom', disease: { id: maladieId }, symptom: { id: toxine } }],
+  sinon: [{ op: 'grantSymptom', disease: { id: maladieId }, symptom: { id: toxine } }],
 } satisfies OpDAuteur;
 const maladie = {
   id: maladieId, type: 'maladies', label: 'Pneumonie du banc', source: edoc, desc: 'Fixture.',

@@ -5,7 +5,7 @@ import { apresLesPertes, avecLesHommes, effectifEnArmes, nombreDHommes, presence
 import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 
 const [X, Y] = creatures.map((c) => c.id) as NonNullable<EffectifDuLieu['garnison']>[number]['id'][];
-const VILLE: EffectifDuLieu = { garnison: [{ id: X, nombre: 7 }, { id: Y, nombre: 2 }], milice: [{ id: X, nombre: 91 }] };
+const VILLE: EffectifDuLieu = { garnison: [{ id: X, count: 7 }, { id: Y, count: 2 }], milice: [{ id: X, count: 91 }] };
 
 describe('les effectifs (MyEdO/game#7672)', () => {
   it('la milice ne prend les armes que hors des semailles et des moissons (MSRC 13 l.276), la garnison toute l’année', () => {
@@ -31,7 +31,7 @@ describe('les effectifs (MyEdO/game#7672)', () => {
   });
 
   it('le Guet compté veille selon ses hommes : trait seul à son complet, moins en sous-nombre, rien sans personne', () => {
-    const avec = (nombre: number) => presenceDuGuet({ presenceDuGuet: 2, guet: { complet: 10 }, effectif: { guet: [{ id: X, nombre }] } });
+    const avec = (nombre: number) => presenceDuGuet({ presenceDuGuet: 2, guet: { complet: 10 }, effectif: { guet: [{ id: X, count: nombre }] } });
     expect([20, 15, 14, 10, 9, 5, 4, 1].map(avec)).toEqual([3, 3, 2, 2, 1, 1, 0, 0]);
     expect(presenceDuGuet({ presenceDuGuet: 2, guet: { complet: 10 }, effectif: { guet: [] } })).toBeUndefined();
     expect(presenceDuGuet({ presenceDuGuet: 2 })).toBe(2);

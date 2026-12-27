@@ -2021,7 +2021,7 @@
         "personnel": [
           {
             "id": "coursiers",
-            "nombre": 2
+            "count": 2
           }
         ],
         "amenagements": [
@@ -2064,11 +2064,11 @@
         "personnel": [
           {
             "id": "coursiers",
-            "nombre": 2
+            "count": 2
           },
           {
             "id": "employes-du-depot",
-            "nombre": 2
+            "count": 2
           }
         ]
       },
@@ -2110,11 +2110,11 @@
         "personnel": [
           {
             "id": "coursiers",
-            "nombre": 8
+            "count": 8
           },
           {
             "id": "employes-du-depot",
-            "nombre": 2
+            "count": 2
           }
         ],
         "amenagements": [
@@ -2628,7 +2628,7 @@
             }
           ],
           "atelier": {
-            "competences": [
+            "skills": [
               "art",
               "metier"
             ],
@@ -2676,7 +2676,7 @@
         "personnel": [
           {
             "id": "apprentis",
-            "nombre": 1,
+            "count": 1,
             "parInvestisseur": true
           }
         ],
@@ -2712,7 +2712,7 @@
         "personnel": [
           {
             "id": "artisans",
-            "nombre": 1,
+            "count": 1,
             "parInvestisseur": true
           }
         ],
@@ -2779,12 +2779,12 @@
         "personnel": [
           {
             "id": "artisans",
-            "nombre": 1,
+            "count": 1,
             "parInvestisseur": true
           },
           {
             "id": "apprentis",
-            "nombre": 6
+            "count": 6
           }
         ],
         "amenagements": [
@@ -2836,7 +2836,7 @@
           {
             "op": "suiteDEvenement",
             "rangee": "atelier-nouvel-approvisionnement",
-            "quand": "interludeSuivant"
+            "moment": "interludeSuivant"
           }
         ]
       },
@@ -2967,7 +2967,7 @@
         "label": "Atelier d’un nouveau Métier",
         "apporte": {
           "atelier": {
-            "competences": [
+            "skills": [
               "metier"
             ],
             "mod": 20,
@@ -3163,7 +3163,7 @@
         "personnel": [
           {
             "id": "recrues",
-            "nombre": 12
+            "count": 12
           }
         ]
       },
@@ -3213,11 +3213,11 @@
         "personnel": [
           {
             "id": "membres",
-            "nombre": 12
+            "count": 12
           },
           {
             "id": "recrues",
-            "nombre": 12
+            "count": 12
           }
         ],
         "amenagements": [
@@ -3270,19 +3270,19 @@
         "personnel": [
           {
             "id": "membres",
-            "nombre": 12
+            "count": 12
           },
           {
             "id": "recrues",
-            "nombre": 12
+            "count": 12
           },
           {
             "id": "chefs",
-            "nombre": 3
+            "count": 3
           },
           {
             "id": "informateurs",
-            "nombre": 5
+            "count": 5
           }
         ],
         "amenagements": [
@@ -3380,7 +3380,7 @@
                               {
                                 "op": "suiteDEvenement",
                                 "rangee": "entreprise-rival-debauche",
-                                "quand": "chaqueInterlude"
+                                "moment": "chaqueInterlude"
                               }
                             ]
                           }
@@ -3450,7 +3450,7 @@
           {
             "op": "suiteDEvenement",
             "rangee": "bande-se-faire-oublier",
-            "quand": "interludeSuivant",
+            "moment": "interludeSuivant",
             "duTireur": true
           }
         ]
@@ -3534,7 +3534,7 @@
         "gens": [
           {
             "id": "gardes",
-            "nombre": 2
+            "count": 2
           }
         ]
       },
@@ -4088,7 +4088,7 @@
         "personnel": [
           {
             "id": "pretres",
-            "nombre": 5
+            "count": 5
           }
         ],
         "amenagements": [
@@ -4311,7 +4311,7 @@
         "label": "Atelier d’un Métier",
         "apporte": {
           "atelier": {
-            "competences": [
+            "skills": [
               "metier"
             ]
           }
@@ -4492,7 +4492,7 @@
         "personnel": [
           {
             "id": "chevaliers",
-            "nombre": 3
+            "count": 3
           }
         ],
         "amenagements": [
@@ -4550,7 +4550,7 @@
         "personnel": [
           {
             "id": "chevaliers",
-            "nombre": 9
+            "count": 9
           }
         ],
         "amenagements": [
@@ -4591,7 +4591,7 @@
         "personnel": [
           {
             "id": "chevaliers",
-            "nombre": 21
+            "count": 21
           }
         ],
         "amenagements": [
@@ -4829,7 +4829,7 @@
               "type": "creature",
               "id": "destrier-cheval-de-guerre-lourd"
             },
-            "nombre": 2,
+            "count": 2,
             "porte": [
               "selle-et-harnais",
               "barde"
@@ -4861,7 +4861,7 @@
         "label": "Atelier d’un Métier",
         "apporte": {
           "atelier": {
-            "competences": [
+            "skills": [
               "metier"
             ]
           }
@@ -4883,7 +4883,7 @@
         "gens": [
           {
             "id": "hommes-d-armes",
-            "nombre": 20
+            "count": 20
           }
         ]
       },
@@ -5032,15 +5032,15 @@
         "personnel": [
           {
             "id": "serveurs",
-            "nombre": 2
+            "count": 2
           },
           {
             "id": "videur",
-            "nombre": 1
+            "count": 1
           },
           {
             "id": "palefrenier",
-            "nombre": 1
+            "count": 1
           }
         ],
         "amenagements": [
@@ -5122,19 +5122,19 @@
         "personnel": [
           {
             "id": "serveurs",
-            "nombre": 2
+            "count": 2
           },
           {
             "id": "videur",
-            "nombre": 1
+            "count": 1
           },
           {
             "id": "palefrenier",
-            "nombre": 1
+            "count": 1
           },
           {
             "id": "cocher",
-            "nombre": 1
+            "count": 1
           }
         ],
         "amenagements": [
@@ -5178,7 +5178,7 @@
           {
             "op": "suiteDEvenement",
             "rangee": "taverne-fournisseur",
-            "quand": "interludeSuivant"
+            "moment": "interludeSuivant"
           }
         ]
       },
@@ -5294,7 +5294,7 @@
               "type": "creature",
               "id": "cheval-de-trait"
             },
-            "nombre": 2
+            "count": 2
           }
         ]
       },
@@ -5555,7 +5555,7 @@
         "personnel": [
           {
             "id": "commis",
-            "nombre": 2
+            "count": 2
           }
         ],
         "amenagements": [
@@ -5593,7 +5593,7 @@
         "personnel": [
           {
             "id": "commis",
-            "nombre": 7
+            "count": 7
           }
         ],
         "amenagements": [
@@ -5646,11 +5646,11 @@
         "personnel": [
           {
             "id": "commis",
-            "nombre": 7
+            "count": 7
           },
           {
             "id": "gardes",
-            "nombre": 5
+            "count": 5
           }
         ],
         "amenagements": [
@@ -5701,7 +5701,7 @@
           {
             "op": "suiteDEvenement",
             "rangee": "etal-demande-accumulee",
-            "quand": "interludeSuivant"
+            "moment": "interludeSuivant"
           }
         ]
       },
@@ -5813,7 +5813,7 @@
         "label": "Atelier d’un Métier",
         "apporte": {
           "atelier": {
-            "competences": [
+            "skills": [
               "metier"
             ]
           }
@@ -5849,7 +5849,7 @@
         "gens": [
           {
             "id": "gardes",
-            "nombre": 1
+            "count": 1
           }
         ]
       },
@@ -6179,7 +6179,7 @@
         "personnel": [
           {
             "id": "voisins",
-            "nombre": 5
+            "count": 5
           }
         ],
         "amenagements": [
@@ -6229,17 +6229,17 @@
         "personnel": [
           {
             "id": "voisins",
-            "nombre": 5
+            "count": 5
           },
           {
             "id": "serfs",
-            "nombre": 200
+            "count": 200
           }
         ],
         "amenagements": [
           {
             "id": "train-de-vie",
-            "nombre": 3,
+            "count": 3,
             "parmi": [
               "bibliotheque",
               "atelier",
@@ -6282,7 +6282,7 @@
         "amenagements": [
           {
             "id": "faste",
-            "nombre": 2,
+            "count": 2,
             "parmi": [
               "bibliotheque",
               "atelier",
@@ -6487,7 +6487,7 @@
         "label": "Atelier d’un Métier",
         "apporte": {
           "atelier": {
-            "competences": [
+            "skills": [
               "metier"
             ]
           }
@@ -6502,13 +6502,13 @@
               "type": "trapping",
               "id": "costume-de-cour"
             },
-            "nombre": 3
+            "count": 3
           }
         ],
         "gens": [
           {
             "id": "tailleur",
-            "nombre": 1
+            "count": 1
           }
         ]
       },
@@ -6521,7 +6521,7 @@
               "type": "creature",
               "id": "cheval-de-monte"
             },
-            "nombre": 6,
+            "count": 6,
             "porte": [
               "selle-et-harnais"
             ]
@@ -6537,20 +6537,20 @@
               "type": "vehicle",
               "id": "diligence"
             },
-            "nombre": 2
+            "count": 2
           },
           {
             "modele": {
               "type": "creature",
               "id": "cheval-de-trait"
             },
-            "nombre": 4
+            "count": 4
           }
         ],
         "gens": [
           {
             "id": "valets",
-            "nombre": 2
+            "count": 2
           }
         ]
       },
@@ -6575,11 +6575,11 @@
         "gens": [
           {
             "id": "hommes-d-armes",
-            "nombre": 50
+            "count": 50
           },
           {
             "id": "capitaine",
-            "nombre": 1
+            "count": 1
           }
         ]
       },
@@ -6761,7 +6761,7 @@
         "personnel": [
           {
             "id": "artistes",
-            "nombre": 5
+            "count": 5
           }
         ]
       },
@@ -6803,11 +6803,11 @@
         "personnel": [
           {
             "id": "artistes",
-            "nombre": 5
+            "count": 5
           },
           {
             "id": "doublures",
-            "nombre": 5
+            "count": 5
           }
         ],
         "amenagements": [
@@ -6997,7 +6997,7 @@
               "type": "trapping",
               "id": "costume"
             },
-            "nombre": 2
+            "count": 2
           },
           {
             "modele": {
@@ -7070,7 +7070,7 @@
               "type": "trapping",
               "id": "costume"
             },
-            "nombre": 3,
+            "count": 3,
             "qualite": {
               "id": "raffine"
             }
@@ -7080,7 +7080,7 @@
               "type": "trapping",
               "id": "instrument"
             },
-            "nombre": 2,
+            "count": 2,
             "qualite": {
               "id": "raffine"
             }
@@ -7092,7 +7092,7 @@
         "label": "Atelier d’accessoires",
         "apporte": {
           "atelier": {
-            "competences": [
+            "skills": [
               "metier"
             ]
           }
@@ -7466,7 +7466,7 @@
         "personnel": [
           {
             "id": "commis",
-            "nombre": 3
+            "count": 3
           }
         ],
         "amenagements": [
@@ -7521,11 +7521,11 @@
         "personnel": [
           {
             "id": "commis",
-            "nombre": 3
+            "count": 3
           },
           {
             "id": "informateurs",
-            "nombre": 5
+            "count": 5
           }
         ],
         "amenagements": [
@@ -7581,15 +7581,15 @@
         "personnel": [
           {
             "id": "commis",
-            "nombre": 3
+            "count": 3
           },
           {
             "id": "informateurs",
-            "nombre": 5
+            "count": 5
           },
           {
             "id": "ecrivains",
-            "nombre": 12
+            "count": 12
           }
         ]
       }
@@ -7726,7 +7726,7 @@
                       {
                         "op": "suiteDEvenement",
                         "rangee": "edition-reimpression",
-                        "quand": "interludeSuivant",
+                        "moment": "interludeSuivant",
                         "duTireur": true
                       }
                     ]
@@ -7986,7 +7986,7 @@
         "personnel": [
           {
             "id": "gros-bras",
-            "nombre": 4
+            "count": 4
           }
         ],
         "source": {
@@ -8013,7 +8013,7 @@
         "personnel": [
           {
             "id": "gros-bras",
-            "nombre": 14
+            "count": 14
           }
         ],
         "source": {
@@ -8041,7 +8041,7 @@
         "personnel": [
           {
             "id": "gros-bras",
-            "nombre": 26
+            "count": 26
           }
         ],
         "source": {
@@ -8070,7 +8070,7 @@
         "personnel": [
           {
             "id": "gros-bras",
-            "nombre": 48
+            "count": 48
           }
         ],
         "source": {
@@ -8315,7 +8315,7 @@
         "personnel": [
           {
             "id": "hors-la-loi",
-            "nombre": 4
+            "count": 4
           }
         ],
         "source": {
@@ -8334,7 +8334,7 @@
         "personnel": [
           {
             "id": "hors-la-loi",
-            "nombre": 8
+            "count": 8
           }
         ],
         "source": {
@@ -9127,7 +9127,7 @@
                 "passive": [
                   {
                     "op": "statutAuxTests",
-                    "competences": [
+                    "skills": [
                       "charme",
                       "ragot"
                     ],

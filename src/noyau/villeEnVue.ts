@@ -164,7 +164,7 @@ function laVille(conseil: AuConseil, compose: CompositionAuConseil) {
   const { s, place, g, miens, electeurs } = conseil;
   const cat = catalogueDu(s);
   const { caisse, impot = 'ordinaire', rues = 'tenues', corvee, affaires } = villeDe(s, place.id, g);
-  const regles = collectionDuCatalogue('affairesDeVille', cat).filter((a) => !a.quand).map((a) => ({ id: a.id, nom: a.label, touche: a.issues.flatMap((i) => Object.keys(i.effets ?? {}))[0] ?? null, ouverte: affaires?.[a.id] !== undefined }));
+  const regles = collectionDuCatalogue('affairesDeVille', cat).filter((a) => !a.when).map((a) => ({ id: a.id, nom: a.label, touche: a.issues.flatMap((i) => Object.keys(i.effets ?? {}))[0] ?? null, ouverte: affaires?.[a.id] !== undefined }));
   const vue = regles.find((r) => r.id === compose.affaire) ?? regles[0];
   const deliberation = vue && deliberationDe(s, place.id, g, vue.id, { echeance: s.gameTime });
   const qui = electeurs.find((h) => refusDeProposer(s, s.compagnieDuGroupe, h.id, vue?.id ?? '', vue ? deliberation!.sinon : '') === null) ?? electeurs[0] ?? miens[0];

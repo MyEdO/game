@@ -74,7 +74,7 @@ const BOULE = sortDeTest('boule', { range: { kind: 'distance', value: 60, unit: 
 const TOUCHER = sortDeTest('toucher', { range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, effects: BLESSE });
 const TRAIT = sortDeTest('trait', { missile: true, damage: 12, range: { kind: 'distance', value: 30, unit: 'm' }, target: { kind: 'count', n: 1 }, effects: { kind: 'sequence', etapes: [] } });
 const CHAINE = sortDeTest('chaine', {
-  missile: TRAIT.missile, damage: TRAIT.damage, range: TRAIT.range, target: TRAIT.target, effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', si: { kind: 'always' }, maxBounces: 3, hopMeters: 8 }] } } as never,
+  missile: TRAIT.missile, damage: TRAIT.damage, range: TRAIT.range, target: TRAIT.target, effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', when: { kind: 'always' }, maxBounces: 3, hopMeters: 8 }] } } as never,
 });
 const BRULURE = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }] } };
 const NUAGE = sortDeTest('nuage', {

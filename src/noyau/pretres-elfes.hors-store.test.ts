@@ -63,7 +63,7 @@ const TROUBLE = idDeFixture('jauge', 'trouble-du-banc');
 poserLeDataset('jauges', (livre) => [...livre, { id: TROUBLE, type: 'jauges', label: 'Trouble', porteur: 'personnage', base: 0, source, paliers: [{ id: 'trouble', label: 'Trouble', min: 1, max: 1, passive: [{ op: 'testMod', amount: -2, unite: 'dr' }], source }] } as unknown as (typeof livre)[number]]);
 const FAVEUR = idDeFixture('jauge', 'faveur-du-banc');
 poserLeDataset('jauges', (livre) => [...livre, { id: FAVEUR, type: 'jauges', label: 'Faveur', porteur: 'navire', base: 0, uneFois: true, source,
-  facteurs: [{ id: 'veilleur', label: 'Un veilleur à bord', effect: { sign: 1, dice: { n: 1, sides: 10, plus: 5 } }, aBord: { quand: { kind: 'career', id: 'soldat' }, min: 1 }, source }] } as unknown as (typeof livre)[number]]);
+  facteurs: [{ id: 'veilleur', label: 'Un veilleur à bord', effect: { sign: 1, dice: { n: 1, sides: 10, plus: 5 } }, aBord: { when: { kind: 'career', id: 'soldat' }, min: 1 }, source }] } as unknown as (typeof livre)[number]]);
 const CLAIR = { kind: 'compare', subject: { who: 'caster', jauge: { id: CLARTE } }, op: '>=', value: 1 };
 const SACRIFICE = { kind: 'any', of: [{ kind: 'has', who: 'caster', what: 'effet', effet: OFFRANDE }, { kind: 'has', who: 'caster', what: 'sequelle', ref: { id: 'cecite' } }] };
 const portee = { range: { kind: 'distance', value: 40, unit: 'm' } };

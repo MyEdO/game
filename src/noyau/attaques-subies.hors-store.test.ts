@@ -71,7 +71,7 @@ afterEach(() => {
 });
 
 const rats = { type: 'statblock', label: 'Rats géants', char: { 'capacite-de-combat': 35 }, traits: [{ id: 'arme', value: 5 }] };
-const op = jugerSousCatalogue(catalogueDuProcessus(), () => mecaniqueDe(REGIMES_DE_SCENE).gameOp.parse({ op: 'attaquesSubies', assaillant: { statblock: rats }, nombre: { dice: { n: 1, sides: 10 } } }));
+const op = jugerSousCatalogue(catalogueDuProcessus(), () => mecaniqueDe(REGIMES_DE_SCENE).gameOp.parse({ op: 'attaquesSubies', assaillant: { statblock: rats }, count: { dice: { n: 1, sides: 10 } } }));
 const attaques = (on: 'heros' | 'groupe', heroId?: string, o = op): Effect => ({ type: 'ops', on, ...(heroId ? { heroId } : {}), ops: [o] });
 
 /** Trois Blessures au héros `heroId` : l'Effet authoré qui SUIT l'op dans la liste. */
@@ -600,7 +600,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const briseEpee = { label: 'Brise-épée', type: 'melee' as const, damage: { plusBF: true, flat: 3 }, qualities: [{ id: 'piege-lame' }], bladed: true, uid: 'brise-epee' };
     banc.setState({ party: [{ ...H, weapons: [briseEpee, ...H.weapons] }] });
     const coupeJarret = { type: 'statblock', label: 'Coupe-jarret', char: { 'capacite-de-combat': 35 }, traits: [{ id: 'arme', value: 5, arg: 'dague' }] };
-    const opDague = jugerSousCatalogue(catalogueDuProcessus(), () => mecaniqueDe(REGIMES_DE_SCENE).gameOp.parse({ op: 'attaquesSubies', assaillant: { statblock: coupeJarret }, nombre: { dice: { n: 1, sides: 10 } } }));
+    const opDague = jugerSousCatalogue(catalogueDuProcessus(), () => mecaniqueDe(REGIMES_DE_SCENE).gameOp.parse({ op: 'attaquesSubies', assaillant: { statblock: coupeJarret }, count: { dice: { n: 1, sides: 10 } } }));
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: H.id, ops: [opDague] }]);
     imposerLesD100(65, 23);
     banc.getState().jetImposerLeResultat('cascadeTirage', 2, banc.getState().pendingCascade!.participants[0].id);
@@ -660,7 +660,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   function assommanteALaTete() {
     const { banc, H } = horsBataille(testScene());
     const brute = { type: 'statblock', label: 'Brute', char: { 'capacite-de-combat': 35, force: 60 }, skills: [{ id: 'corps-a-corps', spec: 'cavalerie', value: 35 }], traits: [{ id: 'arme', value: 5, arg: 'marteau-a-bec-de-corbin' }] };
-    const opBrute = jugerSousCatalogue(catalogueDuProcessus(), () => mecaniqueDe(REGIMES_DE_SCENE).gameOp.parse({ op: 'attaquesSubies', assaillant: { statblock: brute }, nombre: { dice: { n: 1, sides: 10 } } }));
+    const opBrute = jugerSousCatalogue(catalogueDuProcessus(), () => mecaniqueDe(REGIMES_DE_SCENE).gameOp.parse({ op: 'attaquesSubies', assaillant: { statblock: brute }, count: { dice: { n: 1, sides: 10 } } }));
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: H.id, ops: [opBrute] }]);
     imposerLesD100(20, 23, 20, 23, 20);
     banc.getState().jetImposerLeResultat('cascadeTirage', 2, banc.getState().pendingCascade!.participants[0].id);
@@ -912,7 +912,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
 
 describe('série d’attaques subies sur un membre de l’équipage tiré au hasard (#4458)', () => {
   const ratsGeants = jugerSousCatalogue(catalogueDuProcessus(), () => mecaniqueDe(REGIMES_DE_SCENE).gameOp.parse({
-    op: 'attaquesSubies', nombre: { dice: { n: 1, sides: 10 } },
+    op: 'attaquesSubies', count: { dice: { n: 1, sides: 10 } },
     assaillant: { statblock: { ...rats, traits: [...rats.traits, { id: 'maladie', arg: 'fievre-du-rongeur' }] } },
   }));
   const voiles = (c: Combatant) => c.skills.filter((x) => x.id === 'voile').map((x) => x.spec);

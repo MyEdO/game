@@ -245,7 +245,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
   const [feu] = borne?.autour === 'feu' ? feuxDuDecor(scene, discTiles(lieu.centre, 1, lieu.centre.z, echelleDe(scene)), true, cat) : [];
   if (borne?.autour === 'feu' && !feu) return personne(entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase', ...echelleDuFait(scene) }));
   const kind = kindDeLInvoque(caster, summon.camp);
-  const caracteristiquesFixees = Object.fromEntries(Object.entries(summon.caracteristiques ?? {}).map(([k, f]) => [k, valeurSansTirage(f, caster, cat)]));
+  const caracteristiquesFixees = Object.fromEntries(Object.entries(summon.characteristics ?? {}).map(([k, f]) => [k, valeurSansTirage(f, caster, cat)]));
   const ajoutes = traitsAjoutes(get, caster, summon, opts);
   const invoquer = (i: number): Combatant => {
     const revient = i === 0 ? defunt : undefined;

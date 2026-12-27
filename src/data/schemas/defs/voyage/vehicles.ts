@@ -313,7 +313,7 @@ const doc = document(
             if (entree?.station && m !== undefined && !entree.localisations.length)
               ctx.addIssue({ code: 'custom', path: ['propulsions', i, 'propulsion'], message: `${id} : la propulsion « ${propulsion.id} » meut un navire sans Localisation qui l’arrête` });
             // MDG 13 l.18 ; LDB 09 l.571
-            const competence = entree?.competence;
+            const competence = entree?.skill;
             if (spec === undefined && competence && competence.spec === undefined && competences.estSpecialisable(competence.id))
               ctx.addIssue({ code: 'custom', path: ['propulsions', i, 'spec'], message: `${id} : la propulsion « ${propulsion.id} » exige la Spécialisation de sa Compétence` });
           });

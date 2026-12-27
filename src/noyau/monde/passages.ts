@@ -59,7 +59,7 @@ function passagesSous(scene: Scene, c: Combatant, cat: Catalogue): PassageDeRegl
 /** Celles des lignes `occupants` dont la Condition tient sur `c`. */
 export function occupantsVises(occupants: readonly Occupant[], c: Combatant, cat: Catalogue): Occupant[] {
   const vue = conditionLockCtx(c, cat);
-  return occupants.filter(({ si }) => !si || evalCondition(si, vue, cat));
+  return occupants.filter(({ when: si }) => !si || evalCondition(si, vue, cat));
 }
 
 /** Les passifs que chaque passage projette sur qui s'y tient, par id : ceux de ses lignes, l'Esquive fermée à qui

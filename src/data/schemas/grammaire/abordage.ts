@@ -31,15 +31,15 @@ export const grappinsDeRencontreSchema = structureDuDomaine(nommerChamps(z.stric
 
 /** La morale de la bande à l'abordage : la Difficulté de son Test et la part de ses abordeurs tués qui la fait fuir.
  *  MSRC 14 l.165 */
-const moraleALAbordageSchema = structureDuDomaine(nommerChamps(z.strictObject({ difficulte: difficultySchema, fuiteDesAbordeurs: pourcentageSchema }),
-  { difficulte: { label: 'Difficulté à l’abordage' }, fuiteDesAbordeurs: { label: 'fuite à ce pourcentage d’abordeurs tués' } }), DE_LA_RENCONTRE);
+const moraleALAbordageSchema = structureDuDomaine(nommerChamps(z.strictObject({ difficulty: difficultySchema, fuiteDesAbordeurs: pourcentageSchema }),
+  { difficulty: { label: 'Difficulté à l’abordage' }, fuiteDesAbordeurs: { label: 'fuite à ce pourcentage d’abordeurs tués' } }), DE_LA_RENCONTRE);
 
 /** La morale que le texte d'une rencontre chiffre, qui remplace les règles optionnelles `deroute-*` : le seuil du premier
  *  Test de Commandement et sa Difficulté, le seuil de la fuite sans Test (absent, aucune), et, la coque de la bande au
  *  contact d'une coque adverse, sa morale à l'abordage. MSRC 14 l.163-165 */
 export const moraleDeRencontreSchema = structureDuDomaine(nommerChamps(z.strictObject({
   premierTest: pourcentageSchema,
-  difficulte: difficultySchema,
+  difficulty: difficultySchema,
   fuite: pourcentageSchema.optional(),
   abordage: moraleALAbordageSchema.optional(),
-}), { premierTest: { label: 'premier Test à ce pourcentage de pertes' }, difficulte: { label: 'Difficulté du Test' }, fuite: { label: 'fuite à ce pourcentage de pertes' }, abordage: { label: 'à l’abordage' } }), DE_LA_RENCONTRE);
+}), { premierTest: { label: 'premier Test à ce pourcentage de pertes' }, difficulty: { label: 'Difficulté du Test' }, fuite: { label: 'fuite à ce pourcentage de pertes' }, abordage: { label: 'à l’abordage' } }), DE_LA_RENCONTRE);

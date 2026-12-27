@@ -200,7 +200,7 @@ function voiesDuTest(
       const difficulty = sauvage && !bete.jeune ? maxBy([apprentissage, sauvage.mature], (d) => DIFFICULTY_LADDER.indexOf(d))?.item : apprentissage;
       return { voies: [
         ...(spec === undefined ? [] : [{ test: { skill: { id: 'dressage', spec } }, difficulty }]),
-        ...(duGroupe ? [{ test: { skill: duGroupe.competence }, difficulty }] : []),
+        ...(duGroupe ? [{ test: { skill: duGroupe.skill }, difficulty }] : []),
       ] };
     }
     case 'income':

@@ -55,7 +55,7 @@ poserLeDataset('siegeEngines', (l) => {
 });
 poserLeDataset('vehicles', (l) => {
   const { vues: _vues, sommetDesVues: _sommet, traction: _traction, manoeuvre: _manoeuvre, propulsions: _propulsions, reserve: _reserve, ...charrette } = l.find((v) => v.id === 'charrette')!;
-  const place = (id: Station, nombre: number, bord: string) => ({ station: { id }, nombre, bord: { id: bord } });
+  const place = (id: Station, nombre: number, bord: string) => ({ station: { id }, count: nombre, bord: { id: bord } });
   const engin = (id: string, table: Table, ouvertPar: Etat) => ({ ...charrette, id, label: id, hull: { char: { endurance: 80, B: 80 }, bodyShape: 'vehicule' as const }, bords: [{ id: 'dedans', places: 9, ferme: true as const, ouvertPar: { id: ouvertPar } }, { id: 'dessus', places: 3 }],
     stations: [place('locomotion', 1, 'dedans'), place('chaudiere', 1, 'dedans'), place('tir', 3, 'dedans'), place('trappe', 2, 'dessus')], tableDeCoque: { id: table } });
   return [...l, engin('tank-de-test', 'engin-a-vapeur', 'acces-detruit'), engin('manege-de-test', MANEGE as Table, 'fuite-de-vapeur')];

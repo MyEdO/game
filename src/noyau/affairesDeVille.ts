@@ -44,7 +44,7 @@ import { designeLeLieu, ecrireLaCarte, placeById, type MapPlace } from './worldM
 type EffetsDIssue = NonNullable<Affaire['issues'][number]['effets']>;
 
 /** L'affaire `affaire` naît-elle à la ville `lieu` : tout ce que dit `quand` y est vrai ; sans `quand`, jamais d'elle-même. PUR. */
-function nait(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, { quand }: Affaire, menacee: boolean): boolean {
+function nait(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, { when: quand }: Affaire, menacee: boolean): boolean {
   if (!quand) return false;
   const { caisse, impot = 'ordinaire', corvee } = villeDe(s, lieu, g);
   const parSemaine = recettes(s, g);

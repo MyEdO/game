@@ -109,7 +109,7 @@ describe('en scène', () => {
 
   it('la bête placée reçoit ce que le lieu tient, et le rend', () => {
     const maitre = heros('Maître', 1);
-    const effet = { label: 'sort', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'tantQue', si: { kind: 'eclairage', who: 'target', est: ['noir'] }, passive: [{ op: 'grantTrait', trait: { id: 'peur', value: 2 } }] }] };
+    const effet = { label: 'sort', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'tantQue', when: { kind: 'eclairage', who: 'target', est: ['noir'] }, passive: [{ op: 'grantTrait', trait: { id: 'peur', value: 2 } }] }] };
     banc.setState({ scene: testScene(), lightLevel: 0 });
     poser(maitre, familier(maitre.id, { corps: { activeEffects: [effet] } } as never));
     const peur = () => lu('pos-a').traits?.some((t) => t.id === 'peur' && t.value === 2) ?? false;

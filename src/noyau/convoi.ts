@@ -38,7 +38,7 @@ export function livraisonDe(quand: ConditionCondCtx | undefined): Livraison | un
 
 /** Les livraisons en cours de la compagnie `id`. PUR. */
 export const livraisonsDe = (s: Jeu, id: IdDeCompagnie): Livraison[] =>
-  objectifsEnCours(s, porteurDeLaCompagnie(s, id)).flatMap(({ objectif }) => livraisonDe(objectif.quand) ?? []);
+  objectifsEnCours(s, porteurDeLaCompagnie(s, id)).flatMap(({ objectif }) => livraisonDe(objectif.when) ?? []);
 
 /** Les objets de `h` que demandent les `livraisons`. */
 export const ballotsDe = (h: Combatant, livraisons: readonly Livraison[]): ItemInstance[] =>

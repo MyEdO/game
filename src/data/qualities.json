@@ -2799,7 +2799,7 @@
         ],
         "penalitesDePort": [
           {
-            "competence": {
+            "skill": {
               "id": "perception"
             },
             "valeur": -10
@@ -4687,7 +4687,7 @@
     "capabilities": {
       "objetMagique": true,
       "volee": {
-        "nombre": {
+        "count": {
           "n": 1,
           "sides": 10
         },
@@ -5536,7 +5536,7 @@
     },
     "capabilities": {
       "pointage": {
-        "competence": {
+        "skill": {
           "id": "metier",
           "spec": "ingenierie"
         },

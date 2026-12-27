@@ -111,7 +111,7 @@ export function stageCount(
   const base = trajet.etapes ?? Math.min(profil.etapesMax ?? Infinity, Math.max(1, Math.ceil(trajet.km / valeurSansActeur(profil.kmParEtape, cat))));
   const stages = base + (regle('voyage-etapes-supplementaires', cat) ? Math.floor(regle('voyage-etapes-supplementaires-nombre', cat)) : 0);
   const ctx: ConditionCtx = { flags: {}, gameTime: 0, ...(groupe ? { enRoute: { groupe } } : {}) };
-  const modifie = profil.modificateurs.reduce((n, { quand, effet }) => {
+  const modifie = profil.modificateurs.reduce((n, { when: quand, effet }) => {
     if (!evalCondition(quand, ctx, cat)) return n;
     return 'ajoute' in effet ? n + Math.floor(valeurSansActeur(effet.ajoute, cat)) : Math.floor(n / effet.divise);
   }, stages);

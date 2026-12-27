@@ -76,7 +76,7 @@ describe('le but que l’IA donne à chacun (`butDeLIA`, MyEdO/game#5215)', () =
   });
 
   it('à une arrivée, le nombre borné du seul camp qui la gagne', () => {
-    const arrivees = [{ camp: 'ennemis' as const, rect: { x: 0, y: 0, w: 2, h: 12 }, nombre: 2 }];
+    const arrivees = [{ camp: 'ennemis' as const, rect: { x: 0, y: 0, w: 2, h: 12 }, count: 2 }];
     const b = bataille([mk('a', 'ennemi', 9, 5), mk('b', 'ennemi', 10, 5), mk('c', 'ennemi', 11, 5), mk('h', 'heros', 4, 5)], 2, { type: 'reachZone', arrivees });
     expect(qui(b)).toEqual({ a: 0, b: 0, c: null, h: null });
   });
@@ -101,7 +101,7 @@ describe('le but que l’IA donne à chacun (`butDeLIA`, MyEdO/game#5215)', () =
   });
 
   it('le retour au bord ne prend que le porteur, et n’est atteint que par lui', () => {
-    const vc: VictoryCondition = { type: 'reachZone', arrivees: [{ camp: 'ennemis', rect: { x: 18, y: 0, w: 2, h: 12 }, nombre: 1, avecLObjet: true }] };
+    const vc: VictoryCondition = { type: 'reachZone', arrivees: [{ camp: 'ennemis', rect: { x: 18, y: 0, w: 2, h: 12 }, count: 1, avecLObjet: true }] };
     const b = (x: number) => ({ ...bataille([porteur('p', 'ennemi', x), mk('q', 'ennemi', 18, 5), mk('h', 'heros', 4, 5)], 2, vc), scenario: scenario() } as BattleState);
     expect(qui(b(9))).toEqual({ p: 18, q: null, h: null });
     expect([issue(b(9)), issue(b(18))]).toEqual([null, 'defaite']);

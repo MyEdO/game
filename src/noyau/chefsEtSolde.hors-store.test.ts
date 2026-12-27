@@ -220,7 +220,7 @@ describe('la relève des morts (MyEdO/game#7672)', () => {
     expect([jamais.garnison, jamais.manquants]).toEqual([jamais.entame, 100 - jamais.entame]);
     const releves = apresLaPrise(100, {}, 1);
     expect([releves.garnison, releves.manquants]).toEqual([100, 0]);
-    const epuisee = apresLaPrise(100, { milice: [{ id: SOLDAT, nombre: 1 }] }, 2);
+    const epuisee = apresLaPrise(100, { milice: [{ id: SOLDAT, count: 1 }] }, 2);
     expect(epuisee.garnison - epuisee.entame, 'une milice d’un homme n’en donne qu’un').toBeLessThanOrEqual(1);
     expect([epuisee.milice, epuisee.manquants > 0]).toEqual([0, true]);
   });
@@ -228,12 +228,12 @@ describe('la relève des morts (MyEdO/game#7672)', () => {
 
 describe('des troupes qui s’aguerrissent (MyEdO/game#7709)', () => {
   const RECRUE = 'jeune-recrue-soldats-mercenaires' as typeof SOLDAT, SERGENT = 'sergent' as typeof SOLDAT;
-  const recrues = (nombre: number): EffectifDuLieu => ({ garnison: [{ id: RECRUE, nombre }, { id: SOLDAT, nombre: 10 }] });
-  const rang = (o: PartieAuGroupe, lieu: string) => Object.fromEntries((o.partie.etat().worldMap!.places.find((p) => p.id === lieu)?.effectif?.garnison ?? []).map((t) => [t.id, t.nombre]));
+  const recrues = (nombre: number): EffectifDuLieu => ({ garnison: [{ id: RECRUE, count: nombre }, { id: SOLDAT, count: 10 }] });
+  const rang = (o: PartieAuGroupe, lieu: string) => Object.fromEntries((o.partie.etat().worldMap!.places.find((p) => p.id === lieu)?.effectif?.garnison ?? []).map((t) => [t.id, t.count]));
 
   const puissance = (garnison: EffectifDuLieu['garnison']) => {
     const vues = (effectif: EffectifDuLieu) => hommesEnNombre({ compagnies: [{ id: 'x', effectif } as never] }, ['x' as never], CAT).flatMap(({ homme, nombre }) => Array(nombre).fill(buildActorView(homme, CAT)!));
-    return puissancesDeDepart(vues({ garnison }), vues({ garnison: [{ id: RECRUE, nombre: 100 }] }), CAT).allie;
+    return puissancesDeDepart(vues({ garnison }), vues({ garnison: [{ id: RECRUE, count: 100 }] }), CAT).allie;
   };
 
   it('après la bataille, une part des survivants monte d’un niveau, et leurs morts sont remplacés par des recrues', () => {
@@ -270,12 +270,12 @@ describe('des troupes qui s’aguerrissent (MyEdO/game#7709)', () => {
   });
 
   it('une garnison d’élite décimée puis relevée en recrues ne vaut plus qu’une troupe ordinaire (ADE II 08 l.41-42)', () => {
-    const [vieille, relevee] = [[{ id: SOLDAT, nombre: 90 }, { id: SERGENT, nombre: 10 }], [{ id: SOLDAT, nombre: 54 }, { id: SERGENT, nombre: 6 }, { id: RECRUE, nombre: 40 }]].map(puissance);
-    expect([vieille - relevee, relevee]).toEqual([30, puissance([{ id: RECRUE, nombre: 100 }])]);
+    const [vieille, relevee] = [[{ id: SOLDAT, count: 90 }, { id: SERGENT, count: 10 }], [{ id: SOLDAT, count: 54 }, { id: SERGENT, count: 6 }, { id: RECRUE, count: 40 }]].map(puissance);
+    expect([vieille - relevee, relevee]).toEqual([30, puissance([{ id: RECRUE, count: 100 }])]);
   });
 
   it('un poste forme ses recrues de semaine en semaine sous son chef, et s’arrête quand il n’en a plus ; sans chef, il n’en forme pas ; la milice non plus (LDB 08 l.1332)', () => {
-    const o = partie({ [A]: { ...recrues(10), milice: [{ id: RECRUE, nombre: 10 }] } }, { sous: deJours(8), regles: { 'entrainement-pct': 30 }, chefs: { [A]: KURT } });
+    const o = partie({ [A]: { ...recrues(10), milice: [{ id: RECRUE, count: 10 }] } }, { sous: deJours(8), regles: { 'entrainement-pct': 30 }, chefs: { [A]: KURT } });
     fermer(o, () => {
       const vus = [1, 2].map(() => { tour(o); return rang(o, A); });
       expect(vus).toEqual([{ [RECRUE]: 4, [SOLDAT]: 16 }, { [SOLDAT]: 20 }]);

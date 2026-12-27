@@ -1459,7 +1459,7 @@ export const montantDuTestMod = (m: PassiveMod): number => (m.op as Extract<OpPa
 /** Le `testMod` `op` se borne-t-il à certains Tests que seul leur contexte désigne (`etatScopeApplies`, conditions.ts) : un sens,
  *  des Compétences, une attaque, une maladie, un déplacement, une Condition, un seul usage ? LDB 16 l.29, l.35, l.52, l.105 ; CRB 036 l.169 */
 export const testModRestreint = (op: Extract<GameOp, { op: 'testMod' }>): boolean =>
-  !!(op.sense ?? op.contexte ?? op.skills ?? op.exceptSkills ?? op.attaque ?? op.diseases ?? op.quand ?? op.usage ?? op.surReussite) || !!op.movementOnly;
+  !!(op.sense ?? op.contexte ?? op.skills ?? op.exceptSkills ?? op.attaque ?? op.diseases ?? op.when ?? op.usage ?? op.surReussite) || !!op.movementOnly;
 
 /** Modificateurs de TEST char-qualifiés PASSIFS en pourcentage (`testMod{characteristic}` sans `unite` ni autre borne, `testModRestreint`) pour la Caractéristique `charKey` — mutation
  *  (Visage inversé −20 Soc), objet (Laid), symptôme (Fièvre, LDB 20 l.170), séquelle (Cécité, LDB 18 l.273).

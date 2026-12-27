@@ -56,7 +56,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
         ...[...LANCEURS, ...TIREURS].map((id) => ({ entityId: { id } })),
       ],
       grappins: [{ coque: { id: 'barge-pirate' }, cible: { id: 'barge-du-groupe' }, lanceurs: LANCEURS.map((id) => ({ id })), BE: 3, B: 8 }],
-      deroute: { premierTest: 0, difficulte: 'accessible', abordage: { difficulte: 'intermediaire', fuiteDesAbordeurs: 50 } },
+      deroute: { premierTest: 0, difficulty: 'accessible', abordage: { difficulty: 'intermediaire', fuiteDesAbordeurs: 50 } },
     },
   ],
 }, cat);

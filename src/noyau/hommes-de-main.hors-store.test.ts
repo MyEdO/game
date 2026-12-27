@@ -230,12 +230,12 @@ const gagner = (banc: Banc, ...effets: Effect[]) => applyEffects(banc.getState, 
 const faitsDePx = (e: readonly EntreeDuJournal[]) => e.flatMap((x) => (x.sorte === 'fait' && x.fait.genre === 'px' ? [[x.fait.cible, x.fait.valeur, x.nom, x.source]] : []));
 /** L'Ambition `id` de la sorte `sorte` : une étape `<id>-faite`, au drapeau `id`, et `apres`. */
 const ambition = (id: string, sorte: Ambition['sorte']['id'], apres: Ambition['etapes'] = []): Ambition =>
-  ({ id, titre: id, desc: id, sorte: { id: sorte }, etapes: [{ id: `${id}-faite`, desc: id, quand: { kind: 'flag', expr: id } }, ...apres] });
+  ({ id, titre: id, desc: id, sorte: { id: sorte }, etapes: [{ id: `${id}-faite`, desc: id, when: { kind: 'flag', expr: id } }, ...apres] });
 /** Le banc `banc` au narratif de trois Ambitions : `affaire`, du groupe, et `dette`, personnelle, à court terme ;
  *  `voyage`, à long terme, dont la seconde étape ne se solde pas. */
 const avecDesAmbitions = (banc: Banc): void => banc.setState({ campaignNarratif: { ...emptyNarratif(), ambitions: [
   ambition('affaire', 'ambition-de-groupe-courte'), ambition('dette', 'ambition-courte'),
-  ambition('voyage', 'ambition-longue', [{ id: 'voyage-fini', desc: 'voyage', quand: { kind: 'flag', expr: 'jamais' } }]),
+  ambition('voyage', 'ambition-longue', [{ id: 'voyage-fini', desc: 'voyage', when: { kind: 'flag', expr: 'jamais' } }]),
 ] } });
 /** Pose l'Ambition `id` au héros `heroId`, ou au groupe, et solde sa première étape. */
 function accomplir(banc: Banc, id: string, heroId?: string): void {

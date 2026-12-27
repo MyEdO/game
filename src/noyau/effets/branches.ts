@@ -211,7 +211,7 @@ export function ouvrirLeChoixDuFlow(get: Get, set: SetFn, choix: Extract<Flow, {
   if (!decideur) return false;
   const { catalogue } = get();
   const derniere = optionDOffice(node.options);
-  const ouvertes = optionsOuvertes(get(), node, decideur.id, (o) => o === derniere || (o.cout === undefined && (!o.quand || evalCondition(o.quand, cc, catalogue))));
+  const ouvertes = optionsOuvertes(get(), node, decideur.id, (o) => o === derniere || (o.cout === undefined && (!o.when || evalCondition(o.when, cc, catalogue))));
   if (ouvertes.length < 2) return false;
   const { options, optionsDuChoix, defaultChoice } = offreAuDecideur(ouvertes, decideur, alliesDuHeros(get(), decideur.id), catalogue);
   openChoice(get, set, {

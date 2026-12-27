@@ -73,8 +73,8 @@ const catalogue = (coeur: Coeur, allumee = true): Catalogue => catalogueAvec({
   'reglesOptionnelles.json': [{ type: 'reglesOptionnelles', id: REGLE, label: REGLE, ref: 'HEPG 17 l.9', group: 'Psychologie', kind: 'flag', default: false }], 'jauges.json': [JAUGE], 'traits.json': [TRAIT], 'sortesDAmbition.json': SORTES, 'activities.json': [ACTIVITE],
 } as never, { regles: { [REGLE]: allumee }, coeur });
 
-const GLOIRE = { ...exemple('gloire', { quand: { kind: 'flag', expr: 'gloire' } }), sorte: longue } as Ambition;
-const FORTUNE = { ...exemple('fortune', { quand: { kind: 'flag', expr: 'fortune' } }), sorte: longue } as Ambition;
+const GLOIRE = { ...exemple('gloire', { when: { kind: 'flag', expr: 'gloire' } }), sorte: longue } as Ambition;
+const FORTUNE = { ...exemple('fortune', { when: { kind: 'flag', expr: 'fortune' } }), sorte: longue } as Ambition;
 
 /** Le banc au cœur `coeur`, règle `allumee` : le haut-elfe `e1` et l'humain `h1`, `ambitions` au narratif. */
 function ouvrir(coeur: Coeur = '4e', { allumee = true, ambitions = [GLOIRE, FORTUNE] }: { allumee?: boolean; ambitions?: Ambition[] } = {}): Banc {
@@ -123,7 +123,7 @@ describe('la grammaire', () => {
 
   it('une étape à la fois jugée et déclarée, un id d’Ambition ou d’étape déjà pris par un exemple : refusés', () => {
     const [fixee, songee] = SORTES;
-    const deux = { ...fixee, exemples: [exemple('collection', { declaree: true, quand: { kind: 'always' } })] };
+    const deux = { ...fixee, exemples: [exemple('collection', { declaree: true, when: { kind: 'always' } })] };
     expect(fautes(sortesSchema, [deux])).toEqual(['0.exemples.0.etapes.0.declaree']);
     expect(fautes(sortesSchema, [fixee, { ...songee, exemples: [exemple('collection', { declaree: true })] }])?.every((p) => p.startsWith('1.exemples.0'))).toBe(true);
     const narratif = (a: object) => fautes(narratifSchema, { ...emptyNarratif(), ambitions: [{ ...a, sorte: longue }] });

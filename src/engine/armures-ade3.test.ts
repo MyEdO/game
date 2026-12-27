@@ -57,7 +57,7 @@ const neuve = { source: ADE3, gatedByRule: { id: REGLE } } as Partial<Armure>;
 const bande = (id: string, groupe: Type, pa: number, remplace: Type[], qualities: Qualites): Armure =>
   piece(id, groupe, 'Tous', pa, qualities, { gatedByRule: { id: RAPIDES }, remplace } as Partial<Armure>);
 
-const PERCEPTION = [{ competence: { id: 'perception' }, valeur: -20 }] as Armure['penalitesDePort'];
+const PERCEPTION = [{ skill: { id: 'perception' }, valeur: -20 }] as Armure['penalitesDePort'];
 const PLATE_LDB = q('impenetrable', 'points-faibles');
 const livre: LivreDeTest = {
   'reglesOptionnelles.json': [

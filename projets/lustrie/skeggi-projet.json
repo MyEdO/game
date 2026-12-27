@@ -275,7 +275,7 @@
      {
       "id": "une-carte-en-main",
       "desc": "Un membre de la compagnie porte une carte de Huatl.",
-      "quand": {
+      "when": {
        "kind": "hasItem",
        "objet": {
         "id": "carte-de-huatl"
@@ -295,7 +295,7 @@
      {
       "id": "rentrer-riche-connu",
       "desc": "Rendre service à quelqu’un à Skeggi, pour qu’on parle de vous.",
-      "quand": {
+      "when": {
        "kind": "flag",
        "expr": "connu_a_skeggi"
       }
@@ -303,7 +303,7 @@
      {
       "id": "rentrer-riche-or",
       "desc": "Rapporter de l’or de Pahuax, la cité abandonnée de l’autre côté du lac. Au Naufragé, Berta Klug prépare une expédition là-bas.",
-      "quand": {
+      "when": {
        "kind": "grief",
        "lese": {
         "id": "reseau-skink-d-hexoatl"
@@ -328,7 +328,7 @@
      {
       "id": "laisser-un-nom-connu",
       "desc": "Rendre service à quelqu’un à Skeggi, pour qu’on parle de vous.",
-      "quand": {
+      "when": {
        "kind": "flag",
        "expr": "connu_a_skeggi"
       }
@@ -336,7 +336,7 @@
      {
       "id": "laisser-un-nom-oiseau",
       "desc": "Rapporter un oiseau de l’Escarpe, comme tous les grands guerriers norses.",
-      "quand": {
+      "when": {
        "kind": "flag",
        "expr": "oiseau_rapporte"
       }
@@ -358,7 +358,7 @@
      {
       "id": "percer-le-secret-connu",
       "desc": "Rendre service à quelqu’un à Skeggi, pour qu’on parle de vous.",
-      "quand": {
+      "when": {
        "kind": "flag",
        "expr": "connu_a_skeggi"
       }
@@ -366,7 +366,7 @@
      {
       "id": "percer-le-secret-site-atteint",
       "desc": "Aller voir Pahuax de vos propres yeux. Au Naufragé, Berta Klug prépare une expédition là-bas.",
-      "quand": {
+      "when": {
        "kind": "position",
        "lieu": {
         "lieu": {
@@ -392,7 +392,7 @@
      {
       "id": "rentrer-chez-soi-connu",
       "desc": "Rendre service à quelqu’un à Skeggi, pour qu’on parle de vous.",
-      "quand": {
+      "when": {
        "kind": "flag",
        "expr": "connu_a_skeggi"
       }
@@ -411,7 +411,7 @@
      {
       "id": "le-cimeterre-gage",
       "desc": "Récupérer le morceau du fourreau laissé en gage à la Dent d’Or.",
-      "quand": {
+      "when": {
        "kind": "flag",
        "expr": "fourreau_gage"
       }
@@ -419,7 +419,7 @@
      {
       "id": "le-cimeterre-pahuax",
       "desc": "Trouver le morceau resté à Pahuax.",
-      "quand": {
+      "when": {
        "kind": "flag",
        "expr": "fourreau_pahuax"
       }
@@ -427,7 +427,7 @@
      {
       "id": "le-cimeterre-lecture",
       "desc": "Faire lire le fourreau par Anselm Vogelsang.",
-      "quand": {
+      "when": {
        "kind": "flag",
        "expr": "fourreau_lu"
       }
@@ -435,7 +435,7 @@
      {
       "id": "le-cimeterre-choix",
       "desc": "Décider à qui donner le fourreau.",
-      "quand": {
+      "when": {
        "kind": "flag",
        "expr": "fourreau_choisi"
       }
@@ -457,7 +457,7 @@
      {
       "id": "le-culte-capuches",
       "desc": "Demander à Silemon qui monte au palais la nuit.",
-      "quand": {
+      "when": {
        "kind": "flag",
        "expr": "capuches_vues"
       }
@@ -465,7 +465,7 @@
      {
       "id": "le-culte-conseiller",
       "desc": "Trouver quel conseiller porte une capuche.",
-      "quand": {
+      "when": {
        "kind": "flag",
        "expr": "harl_nomme"
       }
@@ -473,7 +473,7 @@
      {
       "id": "le-culte-preuve",
       "desc": "Prendre une preuve à Harl.",
-      "quand": {
+      "when": {
        "kind": "flag",
        "expr": "medaille_prise"
       }
@@ -481,7 +481,7 @@
      {
       "id": "le-culte-lecture",
       "desc": "Montrer la médaille à Ása, dans les taudis.",
-      "quand": {
+      "when": {
        "kind": "flag",
        "expr": "culte_lu"
       }
@@ -489,7 +489,7 @@
      {
       "id": "le-culte-choix",
       "desc": "Décider quoi faire de la médaille.",
-      "quand": {
+      "when": {
        "kind": "flag",
        "expr": "culte_choisi"
       }
@@ -511,7 +511,7 @@
      {
       "id": "la-source-pensionnaire",
       "desc": "Apprendre ce que rêve le pensionnaire de Gudrun.",
-      "quand": {
+      "when": {
        "kind": "flag",
        "expr": "nombres_emil"
       }
@@ -519,7 +519,7 @@
      {
       "id": "la-source-kari",
       "desc": "Apprendre ce que rêve Kári, dans les taudis.",
-      "quand": {
+      "when": {
        "kind": "flag",
        "expr": "nombres_kari"
       }
@@ -527,7 +527,7 @@
      {
       "id": "la-source-deserteur",
       "desc": "Apprendre ce que rêve l’homme sans bottes, au Naufragé.",
-      "quand": {
+      "when": {
        "kind": "flag",
        "expr": "nombres_deserteur"
       }
@@ -535,7 +535,7 @@
      {
       "id": "la-source-escalier",
       "desc": "Descendre l’escalier du rêve, à Pahuax, et répondre à la voix.",
-      "quand": {
+      "when": {
        "kind": "flag",
        "expr": "voix_choisie"
       }
@@ -557,7 +557,7 @@
      {
       "id": "la-coque-noire-temoin",
       "desc": "Apprendre ce qu’Eirik a vu à bord.",
-      "quand": {
+      "when": {
        "kind": "flag",
        "expr": "regret_temoin"
       }
@@ -565,7 +565,7 @@
      {
       "id": "la-coque-noire-vendeur",
       "desc": "Découvrir qui vend des prisonniers au navire noir.",
-      "quand": {
+      "when": {
        "kind": "flag",
        "expr": "regret_vendeur"
       }
@@ -573,7 +573,7 @@
      {
       "id": "la-coque-noire-approche",
       "desc": "Trouver comment monter à bord.",
-      "quand": {
+      "when": {
        "kind": "flag",
        "expr": "approche_trouvee"
       }
@@ -581,7 +581,7 @@
      {
       "id": "la-coque-noire-choix",
       "desc": "Monter sur le Regret, la nuit où il vient.",
-      "quand": {
+      "when": {
        "kind": "flag",
        "expr": "regret_choisi"
       }
@@ -3349,7 +3349,7 @@
                "objet": {
                 "id": "ration"
                },
-               "qty": 2
+               "count": 2
               }
              },
              {
@@ -3359,7 +3359,7 @@
                "objet": {
                 "id": "torche"
                },
-               "qty": 2
+               "count": 2
               }
              },
              {
@@ -3424,7 +3424,7 @@
              "objet": {
               "id": "ration"
              },
-             "qty": 2
+             "count": 2
             }
            },
            {
@@ -3434,7 +3434,7 @@
              "objet": {
               "id": "torche"
              },
-             "qty": 2
+             "count": 2
             }
            },
            {
@@ -3485,7 +3485,7 @@
              "objet": {
               "id": "ration"
              },
-             "qty": 2
+             "count": 2
             }
            },
            {
@@ -3495,7 +3495,7 @@
              "objet": {
               "id": "torche"
              },
-             "qty": 2
+             "count": 2
             }
            },
            {
@@ -3555,7 +3555,7 @@
                 "objet": {
                  "id": "ration"
                 },
-                "qty": 2
+                "count": 2
                }
               },
               {
@@ -3565,7 +3565,7 @@
                 "objet": {
                  "id": "torche"
                 },
-                "qty": 2
+                "count": 2
                }
               },
               {
@@ -3745,7 +3745,7 @@
                "objet": {
                 "id": "ration"
                },
-               "qty": 2
+               "count": 2
               }
              },
              {
@@ -3755,7 +3755,7 @@
                "objet": {
                 "id": "torche"
                },
-               "qty": 2
+               "count": 2
               }
              },
              {
@@ -3813,7 +3813,7 @@
              "objet": {
               "id": "ration"
              },
-             "qty": 2
+             "count": 2
             }
            },
            {
@@ -3823,7 +3823,7 @@
              "objet": {
               "id": "torche"
              },
-             "qty": 2
+             "count": 2
             }
            },
            {
@@ -3886,7 +3886,7 @@
              "objet": {
               "id": "ration"
              },
-             "qty": 2
+             "count": 2
             }
            },
            {
@@ -3896,7 +3896,7 @@
              "objet": {
               "id": "torche"
              },
-             "qty": 2
+             "count": 2
             }
            },
            {
@@ -4096,7 +4096,7 @@
              "objet": {
               "id": "ration"
              },
-             "qty": 2
+             "count": 2
             }
            },
            {
@@ -4106,7 +4106,7 @@
              "objet": {
               "id": "torche"
              },
-             "qty": 2
+             "count": 2
             }
            },
            {
@@ -4166,7 +4166,7 @@
                 "objet": {
                  "id": "ration"
                 },
-                "qty": 2
+                "count": 2
                }
               },
               {
@@ -4176,7 +4176,7 @@
                 "objet": {
                  "id": "torche"
                 },
-                "qty": 2
+                "count": 2
                }
               },
               {
@@ -4231,7 +4231,7 @@
                 "objet": {
                  "id": "ration"
                 },
-                "qty": 2
+                "count": 2
                }
               },
               {
@@ -4241,7 +4241,7 @@
                 "objet": {
                  "id": "torche"
                 },
-                "qty": 2
+                "count": 2
                }
               },
               {
@@ -6539,7 +6539,7 @@
              "objet": {
               "id": "ration"
              },
-             "qty": 40
+             "count": 40
             }
            },
            {
@@ -6549,7 +6549,7 @@
              "objet": {
               "id": "bandages"
              },
-             "qty": 6
+             "count": 6
             }
            },
            {
@@ -6627,7 +6627,7 @@
              "objet": {
               "id": "ration"
              },
-             "qty": 40
+             "count": 40
             }
            },
            {
@@ -6637,7 +6637,7 @@
              "objet": {
               "id": "bandages"
              },
-             "qty": 6
+             "count": 6
             }
            },
            {
@@ -24060,7 +24060,7 @@
              "objet": {
               "id": "ration"
              },
-             "qty": 60
+             "count": 60
             }
            },
            {
@@ -24070,7 +24070,7 @@
              "objet": {
               "id": "bandages"
              },
-             "qty": 6
+             "count": 6
             }
            },
            {
@@ -24112,7 +24112,7 @@
              "id": "la-cite",
              "titre": "Pahuax",
              "desc": "Traverser le lac, quatre nuits de barque. Entrer dans la cité, trouver de l’or, et revenir.",
-             "quand": {
+             "when": {
               "kind": "grief",
               "lese": {
                "id": "reseau-skink-d-hexoatl"
@@ -25290,7 +25290,7 @@
              "id": "la-cite",
              "titre": "Pahuax",
              "desc": "Traverser le lac, quatre nuits de barque. Entrer dans la cité, trouver de l’or, et revenir.",
-             "quand": {
+             "when": {
               "kind": "grief",
               "lese": {
                "id": "reseau-skink-d-hexoatl"
@@ -38743,7 +38743,7 @@
               "objet": {
                "id": "ration"
               },
-              "qty": 3
+              "count": 3
              }
             },
             {
@@ -38805,7 +38805,7 @@
               "objet": {
                "id": "ration"
               },
-              "qty": 1
+              "count": 1
              }
             },
             {
@@ -38899,7 +38899,7 @@
              "objet": {
               "id": "ration"
              },
-             "qty": 2
+             "count": 2
             }
            }
           ]
@@ -38961,7 +38961,7 @@
              "objet": {
               "id": "ration"
              },
-             "qty": 2
+             "count": 2
             }
            }
           ]
@@ -39022,7 +39022,7 @@
              "objet": {
               "id": "ration"
              },
-             "qty": 1
+             "count": 1
             }
            }
           ]
@@ -39076,7 +39076,7 @@
              "objet": {
               "id": "ration"
              },
-             "qty": 1
+             "count": 1
             }
            },
            {
@@ -55950,7 +55950,7 @@
              "objet": {
               "id": "ration"
              },
-             "qty": 20
+             "count": 20
             }
            },
            {
@@ -56054,7 +56054,7 @@
              "objet": {
               "id": "ration"
              },
-             "qty": 20
+             "count": 20
             }
            },
            {
@@ -56218,7 +56218,7 @@
                "id": "la-carte",
                "titre": "La carte de Huatl",
                "desc": "Anselm Vogelsang, au quartier des Étrangers, peut dessiner la route de Huatl. Il demande dix-huit couronnes et une preuve de votre passage à Pahuax. Aldegonde Brask, à la Playa, achète l’or.",
-               "quand": {
+               "when": {
                 "kind": "hasItem",
                 "objet": {
                  "id": "carte-de-huatl"
@@ -66558,7 +66558,7 @@
            "objet": {
             "id": "ration"
            },
-           "qty": 3
+           "count": 3
           }
          },
          "next": {
@@ -66581,7 +66581,7 @@
            "objet": {
             "id": "ration"
            },
-           "qty": 7
+           "count": 7
           }
          },
          "next": {
@@ -70050,7 +70050,7 @@
              "objet": {
               "id": "ration"
              },
-             "qty": 1
+             "count": 1
             }
            }
           ]
@@ -85030,7 +85030,7 @@
              "objet": {
               "id": "ration"
              },
-             "qty": 2
+             "count": 2
             }
            }
           ]
@@ -87764,7 +87764,7 @@
            "objet": {
             "id": "ration"
            },
-           "qty": 2
+           "count": 2
           }
          }
         },
@@ -93029,7 +93029,7 @@
             "objet": {
              "id": "marchandises"
             },
-            "qty": 5,
+            "count": 5,
             "price": {
              "gold": 0,
              "silver": 0,
@@ -93044,7 +93044,7 @@
             "objet": {
              "id": "marchandises"
             },
-            "qty": 5,
+            "count": 5,
             "price": {
              "gold": 0,
              "silver": 0,
@@ -93059,7 +93059,7 @@
             "objet": {
              "id": "marchandises"
             },
-            "qty": 5,
+            "count": 5,
             "price": {
              "gold": 0,
              "silver": 0,
@@ -93074,7 +93074,7 @@
             "objet": {
              "id": "marchandises"
             },
-            "qty": 5,
+            "count": 5,
             "price": {
              "gold": 0,
              "silver": 0,
@@ -93113,7 +93113,7 @@
             "titre": "Ravitailler le Naufragé",
             "desc": "Porter vingt charges de marchandises au Naufragé, à une journée de marche de la Playa : le négociant de la Playa rend la caution de 3 couronnes d’or et en paie 2 de plus.",
             "afterDays": 16,
-            "quand": {
+            "when": {
              "kind": "all",
              "of": [
               {
@@ -93237,7 +93237,7 @@
      "garnison": [
       {
        "id": "humain-guet",
-       "nombre": 8
+       "count": 8
       }
      ]
     },
@@ -93278,7 +93278,7 @@
           "titre": "Tenir la Palissade",
           "desc": "Tenir la Palissade sept jours aux côtés de la Dodvakt, qui renforce sa garde depuis qu’un pillage de la cité-temple de Pahuax est connu : la Dodvakt paie 2 couronnes d’or.",
           "afterDays": 24,
-          "quand": {
+          "when": {
            "kind": "position",
            "lieu": {
             "lieu": {
@@ -93387,7 +93387,7 @@
      "guet": [
       {
        "id": "humain-guet",
-       "nombre": 20
+       "count": 20
       }
      ]
     },
@@ -93428,7 +93428,7 @@
           "titre": "Le butin de Pahuax",
           "desc": "Détenir un objet pris à la cité-temple de Pahuax, repris à d’autres ou pillé soi-même : la Bande du sterk paie 5 couronnes d’or.",
           "afterDays": 64,
-          "quand": {
+          "when": {
            "kind": "grief",
            "lese": {
             "id": "reseau-skink-d-hexoatl"
@@ -93665,7 +93665,7 @@
      "garnison": [
       {
        "id": "humain-guet",
-       "nombre": 8
+       "count": 8
       }
      ]
     },
@@ -93713,7 +93713,7 @@
      "garnison": [
       {
        "id": "humain-guet",
-       "nombre": 12
+       "count": 12
       }
      ]
     },
@@ -93891,7 +93891,7 @@
      "guet": [
       {
        "id": "humain-guet",
-       "nombre": 12
+       "count": 12
       }
      ]
     },
@@ -93928,7 +93928,7 @@
      "guet": [
       {
        "id": "humain-guet",
-       "nombre": 12
+       "count": 12
       }
      ]
     },
@@ -94008,7 +94008,7 @@
           "id": "garde-de-la-montee",
           "titre": "La garde de la montée",
           "desc": "Chaque matin, les conseillers du roi Adella montent au Highholt en courant, au milieu des pièges. Elle cherche quelqu’un pour garder la montée et paie 2 couronnes d’or. Observez la course, renseignez-vous sur le roi au Naufragé, puis présentez votre demande.",
-          "quand": {
+          "when": {
            "kind": "intrigue",
            "objectif": "garde-de-la-montee",
            "adhesion": {
@@ -94155,7 +94155,7 @@
      "guet": [
       {
        "id": "humain-guet",
-       "nombre": 30
+       "count": 30
       }
      ]
     },
@@ -94194,7 +94194,7 @@
      "garnison": [
       {
        "id": "humain-guet",
-       "nombre": 8
+       "count": 8
       }
      ]
     },
@@ -94231,7 +94231,7 @@
      "guet": [
       {
        "id": "humain-guet",
-       "nombre": 12
+       "count": 12
       }
      ]
     },
@@ -94283,7 +94283,7 @@
      "guet": [
       {
        "id": "humain-guet",
-       "nombre": 20
+       "count": 20
       }
      ]
     },
@@ -94326,7 +94326,7 @@
      "guet": [
       {
        "id": "humain-guet",
-       "nombre": 12
+       "count": 12
       }
      ]
     },
@@ -94376,7 +94376,7 @@
      "guet": [
       {
        "id": "humain-guet",
-       "nombre": 8
+       "count": 8
       }
      ]
     },
@@ -94425,7 +94425,7 @@
      "guet": [
       {
        "id": "humain-guet",
-       "nombre": 20
+       "count": 20
       }
      ]
     },
@@ -94475,7 +94475,7 @@
      "guet": [
       {
        "id": "humain-guet",
-       "nombre": 8
+       "count": 8
       }
      ]
     },
@@ -94526,7 +94526,7 @@
      "garnison": [
       {
        "id": "skinks",
-       "nombre": 24
+       "count": 24
       }
      ]
     },

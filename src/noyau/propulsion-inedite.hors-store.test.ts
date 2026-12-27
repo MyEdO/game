@@ -40,8 +40,8 @@ const CAT = (() => {
   return catalogueDeTest({
     ...base,
     'propulsions.json': [...base['propulsions.json']!,
-      { id: CERF_VOLANT, type: 'propulsions', label: 'Cerf-volant', source: SOURCE, competence: { id: 'escalade' }, vent: 'voiles', colonne: 'voile', localisations: ['greement'] },
-      { id: PEDALES, type: 'propulsions', label: 'Pédales', source: SOURCE, competence: { id: 'athletisme' }, colonne: 'avirons', localisations: ['avirons'] },
+      { id: CERF_VOLANT, type: 'propulsions', label: 'Cerf-volant', source: SOURCE, skill: { id: 'escalade' }, vent: 'voiles', colonne: 'voile', localisations: ['greement'] },
+      { id: PEDALES, type: 'propulsions', label: 'Pédales', source: SOURCE, skill: { id: 'athletisme' }, colonne: 'avirons', localisations: ['avirons'] },
     ],
     'voies-de-deplacement.json': [...base['voies-de-deplacement.json']!,
       { id: CANAL, type: 'voies-de-deplacement', label: 'Canal', source: SOURCE, procedure: 'mer', metresParPoint: 2, tableDeCoque: { id: 'navire' }, decor: { relief: ['relief-fleuve'], avant: [], equipage: 'barge' } },

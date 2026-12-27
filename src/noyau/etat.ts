@@ -451,7 +451,7 @@ export interface Objective {
    *  (`relireLesConditionsDEtat`). MyEdO/game#7017 */
   deadline?: number;
   /** Soldé dès que vraie, relue au contexte de son porteur (`solderLesObjectifsAtteints`, #5213). */
-  quand?: ConditionCondCtx;
+  when?: ConditionCondCtx;
   porteur?: PorteurDObjectif;
   poseur?: IdDeCompagnie;
   montantAuSolde?: number;
@@ -629,7 +629,7 @@ export interface CampaignVessel {
   /** Constructeur de navires de l'escale (op `constructeurDEscale`) : la Compétence de son Test de réparation et la
    *  durée en jours de chacun de ses travaux, tirée à chaque réparation ou Amélioration ; levé à l'appareillage.
    *  MDG 15 l.254 */
-  constructeurDEscale?: { competence: number; duree: Formula };
+  constructeurDEscale?: { valeur: number; duree: Formula };
   /** Prix de la ration-jour de vivres frais à l'escale (op `rationsDEscale`), en sous de cuivre ; levé à l'appareillage.
    *  MDG 15 l.261 */
   rationsDEscale?: number;

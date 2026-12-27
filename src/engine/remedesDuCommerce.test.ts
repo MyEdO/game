@@ -46,8 +46,8 @@ const livre = (coeur: '4e' | '5e'): Catalogue => catalogueDeTest({
   'regles.json': [{
     id: 'remedes-du-commerce', type: 'regles', label: 'Remèdes de test', desc: 'Remèdes de fixture.', source: CRB,
     groupesDeSymptomes: [
-      { id: LEGER, prix: { gold: 0, silver: 2, brass: 0 }, difficulte: 'accessible' },
-      { id: LOURD, prix: { gold: 0, silver: 3, brass: 0 }, difficulte: 'complexe' },
+      { id: LEGER, prix: { gold: 0, silver: 2, brass: 0 }, difficulty: 'accessible' },
+      { id: LOURD, prix: { gold: 0, silver: 3, brass: 0 }, difficulty: 'complexe' },
     ],
   }],
   'symptoms.json': [
@@ -75,7 +75,7 @@ const opsDeLaReussite = (flow: Flow | undefined) => {
 describe('avecLArgument : l’argument d’une instance dans ses gabarits', () => {
   it('pose le symptôme de l’argument et la Difficulté résolue ; sans argument, l’op au gabarit s’omet', () => {
     const flow = entreeDe('trappings', REMEDE, cat5e)!.consumable!;
-    const pose = avecLArgument(flow, { arg: FIEVRE, difficulte: 'complexe' });
+    const pose = avecLArgument(flow, { arg: FIEVRE, difficulty: 'complexe' });
     expect(testDe(pose)?.test).toMatchObject({ skill: { id: 'resistance' }, difficulty: 'complexe' });
     expect(opsDeLaReussite(pose)).toEqual([{ op: 'suppressSymptom', symptom: { id: FIEVRE } }]);
     expect(opsDeLaReussite(avecLArgument(flow, {}))).toEqual([]);

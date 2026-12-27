@@ -56,7 +56,7 @@ const LIVRE: LivreDeTest = {
   'careerLevels.json': [...niveaux, { ...niveaux[0]!, id: NIVEAU, skills: [{ id: 'corps-a-corps', spec: LU }] }],
   'creatureTemplates.json': [
     ...((DOCUMENTS['creatureTemplates.json'] as LivreDeTest['creatureTemplates.json']) ?? []),
-    { id: GABARIT, type: 'creatureTemplates', label: 'Gabarit de test', source, competences: [{ plus: 10, emplacements: [{ pick: 1, of: [{ id: 'corps-a-corps', spec: LU }, { id: 'corps-a-corps', spec: CIBLE }, { id: 'corps-a-corps', spec: 'base' }] }] }] },
+    { id: GABARIT, type: 'creatureTemplates', label: 'Gabarit de test', source, skills: [{ plus: 10, emplacements: [{ pick: 1, of: [{ id: 'corps-a-corps', spec: LU }, { id: 'corps-a-corps', spec: CIBLE }, { id: 'corps-a-corps', spec: 'base' }] }] }] },
   ] as unknown as LivreDeTest['creatureTemplates.json'],
 };
 

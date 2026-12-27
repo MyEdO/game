@@ -234,7 +234,7 @@ function passifsProjetesSuivis(prev: EtatDeJeu & Partial<CatalogueDeLaPartie>, s
   const portes = [passifsDesRolesABord(s), passifsDuVoyage(s), passifsDuSeulPorteur(s), passifsDeLAlea(s), desAvantages];
   const lieu = faitsDuLieu(() => s);
   const tenu = (c: Combatant, { op, de }: PassiveMod): boolean => op.op === 'tantQue'
-    && evalCondition(op.si, combatConditionCtx(c, { caster: inBattleId(battle, de) ?? c, now: s.gameTime, catalogue: cat }, lieu), cat);
+    && evalCondition(op.when, combatConditionCtx(c, { caster: inBattleId(battle, de) ?? c, now: s.gameTime, catalogue: cat }, lieu), cat);
   const surPlace = battle?.combatants ?? s.party.map((h) => ({ ...h, pos: s.partyPos }));
   const enJeu = zonesEnJeu(s), zones = sansLesSortis(enJeu, surPlace, s.scene, cat);
   const suivies = zones === enJeu ? {} : battle ? { battle: { ...battle, zones } } : s.scene ? { scene: avecLesZonesPosees(s.scene, zones) } : {};
@@ -243,7 +243,7 @@ function passifsProjetesSuivis(prev: EtatDeJeu & Partial<CatalogueDeLaPartie>, s
     const recus = [...places, ...portes].flatMap((x) => x.get(c.id) ?? []);
     const projetes = [
       ...recus.flatMap((m) => (m.op.op !== 'tantQue' ? [m] : tenu(c, m) ? m.op.passive.map((op) => ({ ...m, op })) : [])),
-      ...(desZones.get(c.id) ?? []).flatMap((m): PassiveMod[] => (m.op.op !== 'tantQue' ? [{ ...m, op: { op: 'tantQue', si: { kind: 'always' }, passive: [m.op] } }] : tenu(c, m) ? [m] : [])),
+      ...(desZones.get(c.id) ?? []).flatMap((m): PassiveMod[] => (m.op.op !== 'tantQue' ? [{ ...m, op: { op: 'tantQue', when: { kind: 'always' }, passive: [m.op] } }] : tenu(c, m) ? [m] : [])),
       ...structuredClone(passiveMods(c, cat).filter((m) => tenu(c, m))), // #2097
     ];
     return projetes.length ? projetes : undefined;

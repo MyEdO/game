@@ -28,8 +28,8 @@ export const LIVRE = {
     id: FORGE, type: 'lieux-services', label: 'Forge de fixture', icon: 'objet/dague', source, creanciers: ['Prêteur de fixture'],
     niveaux: [
       niveau({}),
-      niveau({ personnel: [{ id: 'arpetes', nombre: 1, parInvestisseur: true }, { id: 'veilleurs', nombre: 2 }], apporte: { assistance: { poste: 'arpetes', tests: [RAGOT] } } }),
-      niveau({ personnel: [{ id: 'maitres', nombre: 1, parInvestisseur: true }, { id: 'arpetes', nombre: 1 }, { id: 'veilleurs', nombre: 2 }], apporte: { assistance: { poste: 'maitres', tests: [RAGOT], bonus: 20 } } }),
+      niveau({ personnel: [{ id: 'arpetes', count: 1, parInvestisseur: true }, { id: 'veilleurs', count: 2 }], apporte: { assistance: { poste: 'arpetes', tests: [RAGOT] } } }),
+      niveau({ personnel: [{ id: 'maitres', count: 1, parInvestisseur: true }, { id: 'arpetes', count: 1 }, { id: 'veilleurs', count: 2 }], apporte: { assistance: { poste: 'maitres', tests: [RAGOT], bonus: 20 } } }),
     ],
     marques: [
       { id: 'arpetes', label: 'Arpètes', poste: { conscience: true } },
@@ -38,7 +38,7 @@ export const LIVRE = {
     ],
   }, {
     id: CLAN, type: 'lieux-services', label: 'Clan de fixture', icon: 'objet/dague', source, creanciers: ['Prêteur de fixture'],
-    niveaux: [niveau({ personnel: [{ id: 'novices', nombre: 6 }], apporte: { assistance: { poste: 'novices', aidants: 1, tests: [RAGOT] } } }), niveau({ personnel: [{ id: 'freres', nombre: 6 }, { id: 'novices', nombre: 6 }] })],
+    niveaux: [niveau({ personnel: [{ id: 'novices', count: 6 }], apporte: { assistance: { poste: 'novices', aidants: 1, tests: [RAGOT] } } }), niveau({ personnel: [{ id: 'freres', count: 6 }, { id: 'novices', count: 6 }] })],
     marques: [{ id: 'novices', label: 'Novices', poste: {} }, { id: 'freres', label: 'Frères', poste: { promu: 'novices' } }],
   }] as never, // ids de fixture hors de l'index des ids (`catalogueAvec`)
 };

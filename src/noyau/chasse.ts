@@ -270,7 +270,7 @@ function remplirLeMandat(get: Get, set: SetFn, c: Chasse, chasseur: IdDeCompagni
   if (prime === undefined) return journaliser(get, c, chasseur, { issue: 'perdu', ...justice });
   const { mandat: _mandat, ...reste } = objectif;
   poserLObjectif(get, set, {
-    ...reste, titre: t('mandat.toucher', { nom: nomDe(cible) }), montantAuSolde: prime, quand: { kind: 'position', lieu: { lieu: { id: mandat.lieu } } },
+    ...reste, titre: t('mandat.toucher', { nom: nomDe(cible) }), montantAuSolde: prime, when: { kind: 'position', lieu: { lieu: { id: mandat.lieu } } },
     text: t('mandat.toucher.recit', { nom: nomDe(cible), montant: formatMoney(fromBrass(prime)), lieu: designeLeLieu(s.worldMap, mandat.lieu).nom }),
   });
   journaliser(get, c, chasseur, cible.dead ? { issue: 'mort' } : { issue: 'pris', ...justice });

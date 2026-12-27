@@ -59,7 +59,7 @@ const aeronef = (id: string) => ({
   hull: { char: { endurance: 30, B: 20 }, bodyShape: 'vehicule' as const },
 });
 const propulsion = (id: string) => ({
-  id, type: 'propulsions' as const, label: id, source, competence: VOILE_D_AERONEF, vent: 'voiles' as const, localisations: [],
+  id, type: 'propulsions' as const, label: id, source, skill: VOILE_D_AERONEF, vent: 'voiles' as const, localisations: [],
 });
 
 const cat = catalogueDeTest({
@@ -80,7 +80,7 @@ const cat = catalogueDeTest({
   ],
   'vehicles.json': [
     {
-      ...aeronef(ZEPPELIN), manoeuvre: 0, ship: { crew: 1, lengthM: 10, capacity: 100, traits: [], savoirDuPilote: { competence: FORGE, dr: -2 } },
+      ...aeronef(ZEPPELIN), manoeuvre: 0, ship: { crew: 1, lengthM: 10, capacity: 100, traits: [], savoirDuPilote: { skill: FORGE, dr: -2 } },
       propulsions: [
         { propulsion: { id: CHAUFFERIE }, m: 5, crew: 1, carburant: { heures: 4, cargaison: { cargaison: { id: TOURBE }, enc: 3 } } },
         { propulsion: { id: MEMBRANES }, m: 1, crew: 1 },

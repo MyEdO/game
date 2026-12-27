@@ -293,7 +293,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
       ['Attaque caudale +12 (Venin)', { id: 'attaque-caudale', value: 12, confere: [{ id: 'venin' }] }], // ZI 03 l.77
       ['Arme (Crocs) +10 (Infecté)', { id: 'arme', value: 10, arg: 'Crocs', confere: [{ id: 'infecte' }] }], // ZI 03 l.75
       ['Morsure +11 (Venin (Complexe))', { id: 'morsure', value: 11, confere: [{ id: 'venin', arg: 'complexe' }] }], // ZI 13 l.61
-      ['Souffle (Poison, Difficulté Difficile (–20)) +10', { id: 'souffle', value: 10, arg: 'poison', difficulte: 'difficile' }], // MDG 16 l.226
+      ['Souffle (Poison, Difficulté Difficile (–20)) +10', { id: 'souffle', value: 10, arg: 'poison', difficulty: 'difficile' }], // MDG 16 l.226
     ];
     for (const [texte, pose] of lus) {
       expect(lire(texte), texte).toEqual(pose);

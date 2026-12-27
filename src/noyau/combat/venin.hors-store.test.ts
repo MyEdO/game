@@ -61,7 +61,7 @@ describe('Venin — la touche qui blesse pose Empoisonné à la Difficulté du V
     serpent.traits = [...(serpent.traits ?? []), { id: 'venin' }];
     touche(serpent, proie, 4);
     expect(empoisonne(proie)).toBeDefined();
-    expect(empoisonne(proie)!.pionsLies?.[0].difficulte).toBeUndefined();
+    expect(empoisonne(proie)!.pionsLies?.[0].difficulty).toBeUndefined();
   });
 
   it('une touche sans Point de Blessure infligé ne pose rien', () => {

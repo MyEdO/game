@@ -50,7 +50,7 @@ const DECLENCHE = sort('dard-declenche', {
   missile: true, damage: 6, effects: ops('target'),
   declenches: [{ trigger: 'onDeath', on: { near: 'soi', radiusMeters: 4 }, flow: { kind: 'si', condition: { kind: 'parCeSort' }, alors: ops('target', projectile(6, { localisationAuHasard: true })) } }],
 });
-const TRAVERSE = sort('lance-de-test', { missile: true, damage: 6, effects: ops('caster', { op: 'chain', si: { kind: 'compare', subject: { who: 'target', field: 'blessuresRecues' }, op: '>', value: 0 }, maxBounces: 5, hopMeters: 40, enLigne: true, degatsParSaut: -1 }) });
+const TRAVERSE = sort('lance-de-test', { missile: true, damage: 6, effects: ops('caster', { op: 'chain', when: { kind: 'compare', subject: { who: 'target', field: 'blessuresRecues' }, op: '>', value: 0 }, maxBounces: 5, hopMeters: 40, enLigne: true, degatsParSaut: -1 }) });
 const METAL = sort('dard-de-metal', { missile: true, damage: 6, bypass: 'all', bonusFromBypass: true });
 const EVEIL = sort('eveil-de-test', { target: { kind: 'area', span: 'radius', meters: 4, morts: true }, effects: ops('target', { op: 'ranimer', depuis: { minutes: 1 }, blessures: 3 }) });
 const SORTS = [FIXE, FORMULE, EMIS, PUIS_ETAT, DE_BRANCHE, DECLENCHE, TRAVERSE, METAL, EVEIL];
@@ -229,7 +229,7 @@ describe('Ramener un mort à la vie (VDM 06 l.268-270)', () => {
 });
 
 describe('Mourir d’une Caractéristique à 0 (LRCC 23 l.301)', () => {
-  const FLETRIR = [{ op: 'charDamage', characteristic: 'endurance', amount: 90 }, { op: 'kill', survie: { caracteristique: 'endurance', valeur: 1, blessures: 0 } }];
+  const FLETRIR = [{ op: 'charDamage', characteristic: 'endurance', amount: 90 }, { op: 'kill', survie: { characteristic: 'endurance', valeur: 1, blessures: 0 } }];
 
   it.each<[string, Partial<Combatant>, unknown[]]>([
     ['un PNJ meurt', {}, [true, 0]],

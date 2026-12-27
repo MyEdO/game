@@ -226,7 +226,7 @@ describe('l’écurie d’une Entreprise de la compagnie (AA 09 l.15 ; ADE3 15 l
   const [RELAIS, RELAIS_VORACE] = ['relais-de-fixture', 'relais-vorace-de-fixture'];
   const source = { book: 'archives-de-l-empire-3', page: 21 };
   const niveau = (plus: object) => ({ cout: { montant: { brass: 100 }, payeur: 'heros' }, source, ...plus });
-  const PERSONNEL = [{ id: 'valets', nombre: 1 }];
+  const PERSONNEL = [{ id: 'valets', count: 1 }];
   const catalogue = catalogueAvec({
     'lieux-services.json': [{
       id: RELAIS, type: 'lieux-services', label: 'Relais de fixture', source,

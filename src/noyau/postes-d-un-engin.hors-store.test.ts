@@ -46,7 +46,7 @@ poserLeDataset('siegeEngines', (l) => {
   const piece = (id: string, qualities: object[]) => ({ ...pierrier, id, label: id, range: 60, qualities });
   return [...l, piece('canon-de-test', [{ id: 'recharge', value: 4 }]), piece('salve-de-test', [{ id: 'recharge', value: 4 }, { id: 'salve', value: 3 }])] as never;
 });
-const ligne = (id: string, nombre: number, bord: string) => ({ station: { id }, nombre, bord: { id: bord } });
+const ligne = (id: string, nombre: number, bord: string) => ({ station: { id }, count: nombre, bord: { id: bord } });
 poserLeDataset('stations', (l) => [...l, ...['banc-de-test', 'toit-de-test'].map((id) => ({ id, type: 'stations', label: id, desc: 'Fixture.', source: SOURCE })),
   { id: 'vanne-de-test', type: 'stations', label: 'Vanne', desc: 'Fixture.', source: SOURCE, passive: [{ op: 'grantTrait', trait: { id: 'vanne-de-test' } }] }] as never);
 poserLeDataset('traits', (l) => [...l, { id: 'vanne-de-test', type: 'traits', label: 'Vanne', grantsManeuvers: [{ id: 'depenser-de-test' }], source: SOURCE }] as never);

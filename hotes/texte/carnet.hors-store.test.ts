@@ -26,8 +26,8 @@ const MONTANT = 30;
 const VENGEANCE: Ambition = {
   id: 'vengeance', titre: 'Venger les siens.', desc: 'Le récit.', sorte: { id: 'ambition-longue' },
   etapes: [
-    { id: 'premier', desc: 'Réunir la prime.', quand: { kind: 'money', atLeast: { brass: 0 } } },
-    { id: 'second', desc: 'Abattre le dernier.', quand: { kind: 'flag', expr: 'second' } },
+    { id: 'premier', desc: 'Réunir la prime.', when: { kind: 'money', atLeast: { brass: 0 } } },
+    { id: 'second', desc: 'Abattre le dernier.', when: { kind: 'flag', expr: 'second' } },
   ],
 };
 

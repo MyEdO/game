@@ -32,16 +32,16 @@ const palierDEchecSchema = structureDuDomaine(nommerChamps(z.strictObject({
 
 export const ecluseSchema = structureDuDomaine(nommerChamps(z.strictObject({
   /** La Difficulté du Test d'Agilité de qui n'a pas augmenté la Navigation du bateau. MSRC 06 l.71 */
-  difficulte: difficultySchema,
+  difficulty: difficultySchema,
   /** Du DR le plus haut au plus bas. */
   paliers: listeSansCle(z.array(palierDEchecSchema).min(1)),
   /** Une porte de l'écluse : son Bonus d'Endurance et ses Blessures. MSRC 06 l.73 */
   bonusDEndurance: z.number().int(),
   blessuresDeLaPorte: tirageSchema,
   /** Les travaux d'une porte abîmée : le Test du charpentier et sa valeur, ses heures, les Blessures qu'il rend, le prix d'un point, l'amende. MSRC 06 l.73 */
-  travaux: structureDuDomaine(nommerChamps(z.strictObject({ charpentier: z.number().int(), difficulte: difficultySchema, heures: tirageSchema, blessures: tirageSchema, brassParPoint: z.number(), amendeOr: tirageSchema }), {
-    charpentier: { label: 'Métier du charpentier' }, difficulte: { label: 'Difficulté' }, heures: { label: 'Heures' }, blessures: { label: 'Blessures rendues' }, brassParPoint: { label: 'Prix du point (sous de cuivre)' }, amendeOr: { label: 'Amende (couronnes)' },
+  travaux: structureDuDomaine(nommerChamps(z.strictObject({ charpentier: z.number().int(), difficulty: difficultySchema, heures: tirageSchema, blessures: tirageSchema, brassParPoint: z.number(), amendeOr: tirageSchema }), {
+    charpentier: { label: 'Métier du charpentier' }, difficulty: { label: 'Difficulté' }, heures: { label: 'Heures' }, blessures: { label: 'Blessures rendues' }, brassParPoint: { label: 'Prix du point (sous de cuivre)' }, amendeOr: { label: 'Amende (couronnes)' },
   }), DE_L_ECLUSE),
 }), {
-  difficulte: { label: 'Difficulté' }, paliers: { label: 'Échecs' }, bonusDEndurance: { label: 'Bonus d’Endurance de la porte' }, blessuresDeLaPorte: { label: 'Blessures de la porte' }, travaux: { label: 'Travaux' },
+  difficulty: { label: 'Difficulté' }, paliers: { label: 'Échecs' }, bonusDEndurance: { label: 'Bonus d’Endurance de la porte' }, blessuresDeLaPorte: { label: 'Blessures de la porte' }, travaux: { label: 'Travaux' },
 }), DE_L_ECLUSE);

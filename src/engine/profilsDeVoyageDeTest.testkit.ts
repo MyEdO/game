@@ -113,11 +113,11 @@ export function avecLesTablesDuJour(cat: Catalogue, tables: readonly TableDuJour
 }
 
 type Modificateur = ProfilDeVoyage['modificateurs'][number];
-const lent: Modificateur['quand'] = { kind: 'mouvementDuGroupe', op: '<=', value: 3 };
-const ajoutDuGroupeLent: Modificateur = { quand: lent, effet: { ajoute: { rule: 'voyage-etapes-groupe-lent' } } };
-const moitie: Modificateur = { quand: { kind: 'all', of: [{ kind: 'groupeEnSelle' }, { kind: 'mouvementDuGroupe', op: '>=', value: 6 }] }, effet: { divise: 2 } };
-const unEnSelle: Modificateur = { quand: { kind: 'groupeEnSelle' }, effet: { ajoute: 1 } };
-const moitieEnSelle: Modificateur = { quand: { kind: 'groupeEnSelle' }, effet: { divise: 2 } };
+const lent: Modificateur['when'] = { kind: 'mouvementDuGroupe', op: '<=', value: 3 };
+const ajoutDuGroupeLent: Modificateur = { when: lent, effet: { ajoute: { rule: 'voyage-etapes-groupe-lent' } } };
+const moitie: Modificateur = { when: { kind: 'all', of: [{ kind: 'groupeEnSelle' }, { kind: 'mouvementDuGroupe', op: '>=', value: 6 }] }, effet: { divise: 2 } };
+const unEnSelle: Modificateur = { when: { kind: 'groupeEnSelle' }, effet: { ajoute: 1 } };
+const moitieEnSelle: Modificateur = { when: { kind: 'groupeEnSelle' }, effet: { divise: 2 } };
 /** Le Test au départ de la Compétence `skill` à la Difficulté `difficulty` : une Étape de moins à sa réussite, rien à son
  *  échec. */
 const orientation = (difficulty: 'intermediaire' | 'difficile', skill = 'orientation'): NonNullable<ProfilDeVoyage['orientation']> => ({
@@ -131,8 +131,8 @@ export const LIVRE_DES_PROFILS = {
   'profils-de-voyage.json': [
     { type: 'profils-de-voyage', id: EMPIRE, label: 'Empire', source, parDefaut: true, modificateurs: [ajoutDuGroupeLent, moitie], saisons, decalageDeLatitude: true, ...COMMUN },
     { type: 'profils-de-voyage', id: JUNGLE, label: 'Jungle', source, saisons, modificateurs: [
-      { quand: lent, effet: { ajoute: 1 } },
-      { quand: { kind: 'mouvementDuGroupe', op: '>=', value: 6 }, effet: { ajoute: -1 } },
+      { when: lent, effet: { ajoute: 1 } },
+      { when: { kind: 'mouvementDuGroupe', op: '>=', value: 6 }, effet: { ajoute: -1 } },
     ], ...COMMUN },
     { type: 'profils-de-voyage', id: AJOUT_D_ABORD, label: 'Ajout d’abord', source, saisons, modificateurs: [unEnSelle, moitieEnSelle], ...COMMUN },
     { type: 'profils-de-voyage', id: MOITIE_D_ABORD, label: 'Moitié d’abord', source, saisons, modificateurs: [moitieEnSelle, unEnSelle], ...COMMUN },
@@ -198,7 +198,7 @@ export const LIVRE_DE_LA_CARTE = {
   profil: {
     type: 'profils-de-voyage', id: ORIENTATION_A_LA_CARTE, label: 'Orientation à la carte', source, saisons, modificateurs: [],
     orientation: {
-      kind: 'test', test: { skill: { id: 'orientation' }, ou: [{ skill: { id: 'savoir' }, duTrajet: true }], difficulty: 'intermediaire', difficultyBy: [{ cond: { kind: 'hasItem', objet: { id: CARTE_DE_FIXTURE }, duTrajet: true }, difficulty: 'accessible' }] },
+      kind: 'test', test: { skill: { id: 'orientation' }, ou: [{ skill: { id: 'savoir' }, duTrajet: true }], difficulty: 'intermediaire', difficultyBy: [{ when: { kind: 'hasItem', objet: { id: CARTE_DE_FIXTURE }, duTrajet: true }, difficulty: 'accessible' }] },
       reussite: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'etapes', n: -1 }] } },
       echec: { kind: 'sequence', etapes: [] },
     },

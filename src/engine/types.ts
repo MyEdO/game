@@ -611,9 +611,9 @@ export interface ConditionInstance {
     magique?: true;
     /** Ce que la source de ce pion oppose à qui s'en libère ; sans suite propre. LDB 16 l.66 */
     entrave?: Entrave;
-    /** Difficulté des Tests qui éliminent ce pion, dictée par sa pose (op `condition.difficulte`), lue par
+    /** Difficulté des Tests qui éliminent ce pion, dictée par sa pose (op `condition.difficulty`), lue par
      *  `difficulteDeLEtat` ; sans suite propre. LDB 16 l.70 ; MDG 16 l.226 */
-    difficulte?: Difficulty;
+    difficulty?: Difficulty;
     /** Ce pion inflige ses Dégâts au porteur que l'État ne blesse pas (`etatSansDegats`) : sa source est magique, hors du
      *  Domaine admis. VDM 13 l.510 */
     blesse?: true;
@@ -2339,7 +2339,7 @@ export interface Combatant {
   etapeDeRepos?: { du: number; au?: number };
   /** Ce qu'un remède change à la guérison de la journée `jour` (op `guerisonDuJour`) : la Difficulté du Test de récupération,
    *  et une journée de repos de plus (`journeesDeRepos`). MSRC 04 l.279, l.303 */
-  guerisonDuJour?: { jour: number; difficulte?: Difficulty; repos?: true };
+  guerisonDuJour?: { jour: number; difficulty?: Difficulty; repos?: true };
   /** Blessures relevées à chaque défaillance d'Exposition, par genre ; se lit borné (`blessuresDExposition`). MSRC 04 l.213 */
   blessuresDExposition?: Partial<Record<import('./exposure').ExposureKind, number>>;
   /** Maladies et infections en cours (LDB 20) — incubation/durée décomptées au repos ; symptômes =

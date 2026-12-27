@@ -38,13 +38,13 @@ const LIVRE = {
       maison: 'plan du magus de la Main pourpre des compagnies de Chroniques, MyEdO/game#6002', carriere: { id: 'magus-du-culte-de-tzeentch' },
       talents: { 1: [{ id: 'magie-mineure' }], 2: [{ id: 'magie-du-chaos', spec: 'tzeentch' }], 3: [{ id: 'magie-du-chaos', spec: 'tzeentch' }], 4: [{ id: 'effrayant' }] },
       sorts: { 1: SORTS_MINEURS, 2: [{ id: 'feu-rose-de-tzeentch' }], 3: [{ id: 'feu-bleu-de-tzeentch' }] },
-      competences: {
+      skills: {
         1: [{ id: 'focalisation', spec: 'dhar' }, { id: 'langue', spec: 'magick' }, { id: 'perception' }],
         2: [{ id: 'focalisation', spec: 'dhar' }, { id: 'langue', spec: 'magick' }, { id: 'esquive' }],
         3: [{ id: 'focalisation', spec: 'dhar' }, { id: 'langue', spec: 'magick' }, { id: 'corps-a-corps', spec: 'base' }],
         4: [{ id: 'focalisation', spec: 'dhar' }, { id: 'langue', spec: 'magick' }, { id: 'esquive' }],
       },
-      caracteristiques: { 1: ['force-mentale', 'intelligence'], 2: ['force-mentale', 'intelligence'], 3: ['force-mentale', 'agilite'], 4: ['force-mentale', 'endurance'] },
+      characteristics: { 1: ['force-mentale', 'intelligence'], 2: ['force-mentale', 'intelligence'], 3: ['force-mentale', 'agilite'], 4: ['force-mentale', 'endurance'] },
       equipement: { 1: RATIONS },
     },
     {
@@ -52,13 +52,13 @@ const LIVRE = {
       maison: 'plan du guerrier de la Couronne rouge des compagnies de Chroniques, MyEdO/game#6002', carriere: { id: 'guerrier-de-tzeentch' },
       talents: { 1: [{ id: 'corruption-choisie' }, { id: 'coup-puissant' }], 2: [{ id: 'magie-mineure' }], 3: [{ id: 'magie-du-chaos', spec: 'tzeentch' }], 4: [{ id: 'tueur' }] },
       sorts: { 2: SORTS_MINEURS, 3: [{ id: 'feu-rose-de-tzeentch' }] },
-      competences: {
+      skills: {
         1: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'athletisme' }, { id: 'perception' }],
         2: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'esquive' }, { id: 'resistance' }],
         3: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'focalisation', spec: 'dhar' }, { id: 'langue', spec: 'magick' }],
         4: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'esquive' }, { id: 'calme' }],
       },
-      caracteristiques: { 1: ['capacite-de-combat', 'endurance'], 2: ['capacite-de-combat', 'force-mentale'], 3: ['capacite-de-combat', 'agilite'], 4: ['capacite-de-combat', 'force'] },
+      characteristics: { 1: ['capacite-de-combat', 'endurance'], 2: ['capacite-de-combat', 'force-mentale'], 3: ['capacite-de-combat', 'agilite'], 4: ['capacite-de-combat', 'force'] },
       equipement: { 1: RATIONS },
     },
   ],
@@ -99,8 +99,8 @@ const creatures = (n: number, ref: FicheDeRecrue['ref'], individu: Pick<FicheDeR
   Array.from({ length: n }, () => ({ fiche: { ref, ...individu } }));
 
 /** Le revenant et le champion revenant à l'arme simple et au bouclier. TNP 09 l.7-17 ; TNP 10 l.7-17 */
-const REVENANT = [{ id: 'revenant', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }], dotations: { [adresseDeCreation.dotation([4])]: 0 } } }] satisfies FicheDeRecrue['gabarits'];
-const CHAMPION_REVENANT = [{ id: 'champion-revenant', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }], dotations: { [adresseDeCreation.dotation([1])]: 0 } } }] satisfies FicheDeRecrue['gabarits'];
+const REVENANT = [{ id: 'revenant', choix: { skills: [{ id: 'corps-a-corps', spec: 'base' }], dotations: { [adresseDeCreation.dotation([4])]: 0 } } }] satisfies FicheDeRecrue['gabarits'];
+const CHAMPION_REVENANT = [{ id: 'champion-revenant', choix: { skills: [{ id: 'corps-a-corps', spec: 'base' }], dotations: { [adresseDeCreation.dotation([1])]: 0 } } }] satisfies FicheDeRecrue['gabarits'];
 
 /** Les ordres d'un profil. */
 type Ordres = NonNullable<ProfilsDeCompagnie[string]['ordres']>;

@@ -66,7 +66,7 @@ export function ciblesDeDressage(s: EtatDesBetesDInterlude, h: Combatant, def: P
     const { groups = [] } = laBeteHorsRencontre(bete, cat);
     const voie = def.voiesParGroupe?.find((v) => groupMatch(v.groupe.id, groups, cat));
     const libres = disciplinesLibres(bete, cat, voie?.discipline.id);
-    const dOffice = !!voie && hasTalent(h, voie.talent.id, cat) && peutTenter(h, { skill: voie.competence }, cat);
+    const dOffice = !!voie && hasTalent(h, voie.talent.id, cat) && peutTenter(h, { skill: voie.skill }, cat);
     return libres.length === 0 ? [] : [{ bete, spec, voie, dOffice, disciplines: libres }];
   });
 }

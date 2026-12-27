@@ -29,7 +29,7 @@ const INSTANT = { duration: { kind: 'instant' } };
 const surLaCible = (...ops: object[]) => feuilleDOps('target', ...ops);
 const AVEUGLE = { op: 'condition', id: { id: 'aveugle' } };
 
-const AUTOUR = sortEnCombat('autour', { kind: 'pourChaque', qui: { auChoix: { nombre: 2, portee: 4, autourDeLaCible: true } }, faire: surLaCible(AVEUGLE) });
+const AUTOUR = sortEnCombat('autour', { kind: 'pourChaque', qui: { auChoix: { count: 2, portee: 4, autourDeLaCible: true } }, faire: surLaCible(AVEUGLE) });
 const ENTRAVE = sortEnCombat('entrave', surLaCible({ op: 'condition', id: { id: 'empetre' }, value: 3 }, { op: 'effetsDeclenches', sansEcheance: true, effects: [{ trigger: 'onTurnStart', on: 'soi',
   flow: { kind: 'test', test: { characteristic: 'force', difficulty: 'intermediaire', parPion: { id: 'empetre' } }, reussite: surLaCible({ op: 'removeCondition', id: { id: 'empetre' }, value: 1 }), echec: RIEN } }] }));
 const MARCHE = sortEnCombat('marche', surLaCible({ op: 'effetsDeclenches', sansEcheance: true, effects: [{ trigger: 'onTurnStart', on: 'soi',
@@ -39,7 +39,7 @@ const PERTE_AU_TOUR = sortEnCombat('perte-au-tour', surLaCible({ op: 'effetsDecl
 const PORTES = sortEnCombat('portes', feuilleDOps('caster', { op: 'zone', shape: 'disc', jumelle: true }), { target: { kind: 'area', span: 'diameter', meters: 4 } });
 const POUSSE = sortEnCombat('pousse', surLaCible({ op: 'push', meters: 4, direction: 'O' }), INSTANT);
 const SPASME = sortEnCombat('spasme', surLaCible({ op: 'grantFreeAttack', weapon: 'mainHand', when: 'immediate', aLaRonde: 1, nue: true }), INSTANT);
-const VIDE = sortEnCombat('vide', surLaCible({ op: 'perdreUnAcquis', parmi: ['competence'], auHasard: true, aNu: true, ouvreALAuteur: true }), INSTANT);
+const VIDE = sortEnCombat('vide', surLaCible({ op: 'perdreUnAcquis', parmi: ['skill'], auHasard: true, aNu: true, ouvreALAuteur: true }), INSTANT);
 const hantise = (autre: string) => ({ op: 'grantPsychTrait', auChoix: ['haine', autre].map((id) => ({ psychType: { id } })) });
 const HANTE = sortEnCombat('hante', surLaCible({ op: 'aura', rangeMeters: 8, affects: 'tous', passive: [{ ...hantise('phobie'), envers: 'porteur' }] }));
 const RAGE = sortEnCombat('rage', surLaCible({ ...hantise('frenesie'), envers: 'personneChoisie', durationRounds: 2 }), INSTANT);

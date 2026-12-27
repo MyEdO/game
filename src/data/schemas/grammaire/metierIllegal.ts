@@ -13,10 +13,10 @@ export const metierIllegalSchema = structureDuDomaine(nommerChamps(z.strictObjec
   auChoixChezLesSiens: structureDuDomaine(nommerChamps(z.strictObject({
     regle: ref('regleOptionnelle'),
     race: ref('race'),
-    quand: conditionSchema,
+    when: conditionSchema,
     aupresDe: refs('groupe', { min: 1 }),
   }), {
-    regle: { label: 'règle optionnelle requise' }, race: { label: 'race du porteur' }, quand: { label: 'lieu où il s’en garde' }, aupresDe: { label: 'public devant qui il s’en garde' },
+    regle: { label: 'règle optionnelle requise' }, race: { label: 'race du porteur' }, when: { label: 'lieu où il s’en garde' }, aupresDe: { label: 'public devant qui il s’en garde' },
   }), { raison: 'la réserve d’une race chez les siens, que seul ce métier déclare', ticket: 7493 }),
 }), {
   revenus: { label: 'Revenus en plus', hint: 'Par Niveau de carrière et par fois où le Talent est pris ; au-delà du dernier, le dernier' },

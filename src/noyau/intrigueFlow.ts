@@ -94,8 +94,8 @@ const contexteDe = (s: Jeu): ContexteDIntrigue => (s.interlude ? 'interlude' : '
 
 /** L'objectif `o` de l'intrigue est-il encore à atteindre : non démasquée, sa condition de solde fausse ? */
 function aEncoreASolder(s: Etat, o: Objective): boolean {
-  const cc = o.quand && contexteDuPorteur(s, o.porteur);
-  return !o.intrigue?.demasquee && !(o.quand && cc && evalCondition(o.quand, cc, catalogueDu(s)));
+  const cc = o.when && contexteDuPorteur(s, o.porteur);
+  return !o.intrigue?.demasquee && !(o.when && cc && evalCondition(o.when, cc, catalogueDu(s)));
 }
 
 /** Réécrit l'état de l'intrigue `cle`. */

@@ -322,7 +322,7 @@ describe('Les indispensables sorts de Sullasara (ISS)', () => {
     const b = seul(), dits: number[] = [];
     const lire = (f: Flow): void => {
       if (f.kind === 'si') { const suite = evalCondition(f.condition, { issue: { sl: drFixe(dr) } } as never, cat(b)) ? f.alors : f.sinon; if (suite) lire(suite); }
-      else if (f.kind === 'effet' && f.effet.type === 'ops') for (const o of f.effet.ops) if (o.op === 'reveler' && o.quoi === 'meteo') dits.push(Number(o.nombre));
+      else if (f.kind === 'effet' && f.effet.type === 'ops') for (const o of f.effet.ops) if (o.op === 'reveler' && o.quoi === 'meteo') dits.push(Number(o.count));
     };
     lire(sort(b, 'girouette').effects!);
     lancer(b, 'girouette', { dr });

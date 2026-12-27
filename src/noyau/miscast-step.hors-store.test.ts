@@ -139,7 +139,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     const [mineure] = miscastTables(cat);
     const remplacante = {
       ...mineure, id: 'table-de-remplacement', gravite: undefined,
-      remplace: { tables: miscastTables(cat).filter((t) => t.gravite !== 'colere').map((t) => t.id), quand: JAMAIS_FAUSSE },
+      remplace: { tables: miscastTables(cat).filter((t) => t.gravite !== 'colere').map((t) => t.id), when: JAMAIS_FAUSSE },
     };
     for (const vdm of [false, true]) {
       for (const tables of [[...miscastTables(cat), remplacante], [remplacante, ...miscastTables(cat)], [...miscastTables(cat), remplacante].reverse()]) {
@@ -158,7 +158,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
       const cat = banc.getState().catalogue;
       const remplacante = 'miscast-majeure-vdm';
       const tables = miscastTables(cat).map((t) => t.id === remplacante ? {
-        ...t, gravite: undefined, remplace: { tables: ['miscast-mineure' as const, 'miscast-majeure' as const], quand: JAMAIS_FAUSSE },
+        ...t, gravite: undefined, remplace: { tables: ['miscast-mineure' as const, 'miscast-majeure' as const], when: JAMAIS_FAUSSE },
         entries: [{ id: 'relance-normale', label: 'Relance normale', min: 1, max: 100, relance: { fois: 2, sansRemplacement: true as const } }],
       } : t);
       banc.recomposer(catalogueDeTest({ ...livreDe(cat), 'miscast.json': tables }));

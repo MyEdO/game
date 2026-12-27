@@ -170,7 +170,7 @@ export function zoneDeLOp(get: Get, caster: Combatant, pz: Extract<GameOp, { op:
   const domaine = domaineLance ?? (sort && domaineDuLancement(caster, sort, get().catalogue));
   return {
     label, tiles: pose.tiles, ...(pose.altitude ? { altitude: pose.altitude } : {}), duration: dureeDeLOp(get, caster, pz, duration), casterId: caster.id,
-    ...(pz.barriere?.test || pz.passiveDesPris || pz.nombre !== undefined || pz.structure || (pz.sol && !pz.sol.permanent) || pz.tourbillon ? { id: get().forgerUnId('zone') } : {}),
+    ...(pz.barriere?.test || pz.passiveDesPris || pz.count !== undefined || pz.structure || (pz.sol && !pz.sol.permanent) || pz.tourbillon ? { id: get().forgerUnId('zone') } : {}),
     ...(pz.sol && !pz.sol.permanent ? { sol: solDeLOp(pz.sol, caster, drs, get().catalogue) } : {}),
     ...(pz.sol?.apresRounds === undefined ? {} : { solAVenir: { sol: solDeLOp(pz.sol, caster, drs, get().catalogue), apresRounds: pz.sol.apresRounds, tenus: 0 } }),
     ...(drs.drDIncantation !== undefined ? { drDIncantation: drs.drDIncantation } : {}),

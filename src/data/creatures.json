@@ -28705,7 +28705,7 @@
         "id": "souffle",
         "value": 10,
         "arg": "poison",
-        "difficulte": "difficile"
+        "difficulty": "difficile"
       }
     ],
     "optionals": [],

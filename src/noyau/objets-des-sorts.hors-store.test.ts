@@ -41,7 +41,7 @@ const ROUILLE = auContact('rouille', {
 });
 const REMISE = auContact('remise', { cibleObjet: { dans: 'possessions' }, effects: surLaCible({ op: 'reparerUnObjet' }) });
 const FEINTE = (filtre: object) => auContact('feinte', { cibleObjet: { dans: 'possessions', ...filtre }, effects: surLaCible({ op: 'prixFeint', facteur: 2 }) });
-const TOUTES_LES_FEINTES = FEINTE({ deValeur: true, nombre: 'tous' });
+const TOUTES_LES_FEINTES = FEINTE({ deValeur: true, count: 'tous' });
 poserLesSorts(ROUILLE, REMISE, TOUTES_LES_FEINTES);
 
 const jet = (over: Partial<CastResult> = {}): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0, ...over });

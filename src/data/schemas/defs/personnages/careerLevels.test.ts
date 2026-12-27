@@ -181,7 +181,7 @@ describe('careerLevels — lignes de fixture : 1 à 5, 3 à 5, un alternatif de 
   it('un plan de carrière vise les niveaux déclarés de sa carrière, eux seuls', () => {
     const plan = (carriere: string, niveau: string) => validateDataset('plans-de-carriere.json', [{
       id: 'plan-de-test', type: 'plans-de-carriere', label: 'Plan de test', maison: 'Plan de test.', carriere: { id: carriere },
-      talents: {}, competences: {}, caracteristiques: { [niveau]: ['force'] }, equipement: {},
+      talents: {}, skills: {}, characteristics: { [niveau]: ['force'] }, equipement: {},
     }], cat);
     expect([plan(etude, '5'), plan(suite, '3')]).toEqual([null, null]);
     expect(plan(autre, '5')).toContain(`la carrière « ${autre} » n’a pas de niveau 5 — ses niveaux : 1, 2, 3, 4.`);

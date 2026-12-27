@@ -73,7 +73,7 @@ export function marcherALaMachine(get: Get, set: Set, marche: MarcheALaMachine):
   return { marche: suivante, ...(eprouvee ? { etape: monoStep({
     id: `machine-${Math.round(suivante.hours * 60)}`, kind: 'rythmeForceATerreMachine', icon: 'feu/flamme', label: t('step.machineEnRoute'),
     difficulty: pousse?.difficulty ?? machine.machiniste.difficulty, stake: stakeRef('voyage', 'route-machine', undefined, cat),
-    groupe: { membres: machinistes }, test: { skill: machine.machiniste.competence }, ligne: { temps }, meta: { ...suivante },
+    groupe: { membres: machinistes }, test: { skill: machine.machiniste.skill }, ligne: { temps }, meta: { ...suivante },
   }, cat) } : {}) };
 }
 
@@ -102,15 +102,15 @@ export function prendreLesStations(s: Jeu & CatalogueDeLaPartie, p: VehiculePoss
   const fiche = entreeDe('vehicles', p.vehicleId, cat), machine = machineDeRoute(p.vehicleId, cat);
   if (!machine || !fiche?.stations) return party;
   const { machinistes, conducteurs } = equipeDeLaMachine(s, machine, cat);
-  const meilleur = (membres: readonly Combatant[], skill: typeof machine.competence) => testeurDOffice({ membres, sansSoutien: true }, { skill }, 'role', cat)?.actor.id;
-  const aLaMachine = meilleur(machinistes, machine.machiniste.competence);
-  const aLaConduite = meilleur(conducteurs.filter((h) => h.id !== aLaMachine), machine.competence);
+  const meilleur = (membres: readonly Combatant[], skill: typeof machine.skill) => testeurDOffice({ membres, sansSoutien: true }, { skill }, 'role', cat)?.actor.id;
+  const aLaMachine = meilleur(machinistes, machine.machiniste.skill);
+  const aLaConduite = meilleur(conducteurs.filter((h) => h.id !== aLaMachine), machine.skill);
   const tenues: Record<string, string | undefined> = {
     ...(aLaMachine ? { [aLaMachine]: machine.machiniste.station.id } : {}), ...(aLaConduite ? { [aLaConduite]: fiche.defense?.station.id } : {}),
   };
   const bordDe = (station: string | undefined) => fiche.stations?.find((x) => x.station.id === station)?.bord?.id;
   const places = [...(fiche.bords ?? [])].sort((a, b) => Number(!!b.ferme) - Number(!!a.ferme)).flatMap(({ id, places: n }) => {
-    const libre = fiche.stations?.find((x) => x.bord?.id === id && !x.unParRound && !x.nombre)?.station.id;
+    const libre = fiche.stations?.find((x) => x.bord?.id === id && !x.unParRound && !x.count)?.station.id;
     return libre ? Array.from({ length: Math.max(0, n - Object.values(tenues).filter((x) => bordDe(x) === id).length) }, () => libre) : [];
   });
   return party.map((h) => ({ ...h, station: tenues[h.id] ?? (h.dead || h.outOfRencontre ? undefined : places.shift()) }));

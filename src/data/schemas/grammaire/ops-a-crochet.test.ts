@@ -93,7 +93,7 @@ const NAISSANCE = { op: 'naitreLeFamilier' };
 const DESAPPRENTISSAGE = { op: 'desapprendreLeTrait', trait: { id: 'dresse-magie' } };
 const POUSSEE = { op: 'push', meters: 2 };
 const TELEPORTATION = { op: 'teleport', meters: 2 };
-const REBOND = { op: 'chain', si: { kind: 'always' }, maxBounces: 1, hopMeters: 2 };
+const REBOND = { op: 'chain', when: { kind: 'always' }, maxBounces: 1, hopMeters: 2 };
 
 const feuille = (ops: readonly unknown[], on = 'caster') => ({ type: 'ops', on, ops });
 const effet = (ops: readonly unknown[], on?: string) => ({ kind: 'effet', effet: feuille(ops, on) });

@@ -125,7 +125,7 @@ export function chapitresDeLaCampagne({ scenes, worldMap, narratif }: Paquet, ca
       case 'setFlag': case 'sessionEnd': return [];
       case 'setObjective': return [`l’affaire *${e.titre}* s’écrit au carnet`];
       case 'clearObjective': { const t = e.id && titresDesAffaires.get(e.id); return t ? [`l’affaire *${t}* est close`] : []; }
-      case 'giveTrapping': return [`on reçoit ${e.qty && e.qty > 1 ? `${e.qty} × ` : ''}${'custom' in e && e.custom ? e.custom : refLabel('trappings', e.objet!, undefined, cat)}`];
+      case 'giveTrapping': return [`on reçoit ${e.count && e.count > 1 ? `${e.count} × ` : ''}${'custom' in e && e.custom ? e.custom : refLabel('trappings', e.objet!, undefined, cat)}`];
       case 'startDialogue': return [`la suite se dit avec ${e.speakerId ? nomDe(e.speakerId.id) : chez ?? 'lui'}`];
       case 'startCombat': return ['**un combat**'];
       case 'openTavernGames': return ['une partie de dés'];

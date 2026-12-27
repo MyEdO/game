@@ -3097,7 +3097,7 @@ const carteDeLAmbition = (ambitionId: string | undefined, profil = 'conquerants'
 const deGroupe = (id: string, etapes: Ambition['etapes']): Ambition => ({ id, titre: `Ambition ${id}`, desc: `Ambition ${id}.`, sorte: { id: 'ambition-de-groupe-longue' }, etapes });
 /** Une étape `id` qui ne se solde pas, à la conduite `conduite`. */
 const etape = (id: string, conduite?: Ambition['etapes'][number]['conduite']): Ambition['etapes'][number] =>
-  ({ id, desc: `Étape ${id}.`, quand: { kind: 'flag', expr: 'jamais' }, ...(conduite ? { conduite } : {}) });
+  ({ id, desc: `Étape ${id}.`, when: { kind: 'flag', expr: 'jamais' }, ...(conduite ? { conduite } : {}) });
 /** La partie lancée sur la carte `worldMap` sous le jeu `jeuOuvert`, son narratif portant les Ambitions `ambitions`. */
 function lancerAuNarratif(worldMap: WorldMap, ambitions: readonly Ambition[], jeuOuvert: JeuOuvert = JEU): PartieAuGroupe {
   const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
@@ -3134,7 +3134,7 @@ describe('l’Ambition de groupe d’une compagnie de l’IA fixe son but (MyEdO
 
   it('deux étapes de même but, à cibles C puis B : la première soldée en marche, le motif gardé suit B', () => {
     const o = lancerAuNarratif(carteDeLAmbition('deux-lieux'), [deGroupe('deux-lieux', [
-      { ...etape('vers-c', { but: 'conquerir', lieu: { id: C } }), quand: { kind: 'position', lieu: { lieu: { id: D } } } },
+      { ...etape('vers-c', { but: 'conquerir', lieu: { id: C } }), when: { kind: 'position', lieu: { lieu: { id: D } } } },
       etape('vers-b', { but: 'conquerir', lieu: { id: B } }),
     ])]);
     try {
@@ -3202,7 +3202,7 @@ describe('un objectif en cours d’une compagnie de l’IA fixe son but (MyEdO/g
   });
 
   it('une Ambition à deux étapes : l’étape en cours, à sa conduite, fixe le but ; la suivante, d’un objet grevé, ne pèse pas', () => {
-    const ambition = deGroupe('reprendre', [etape('e1', { but: 'conquerir', lieu: { id: A } }), { id: 'e2', desc: 'Étape e2.', quand: GRIEF_DETENU }]);
+    const ambition = deGroupe('reprendre', [etape('e1', { but: 'conquerir', lieu: { id: A } }), { id: 'e2', desc: 'Étape e2.', when: GRIEF_DETENU }]);
     const o = lancerAuNarratif(carteDeLAmbition('reprendre', 'marchands', { [C]: JALOUSE }, [A, C]), [ambition], jeuAuxProfils({ marchands: MARCHANDS }));
     try {
       const ligue = laLigue(o);

@@ -208,7 +208,7 @@ export function effetsDuPassif({ op, src }: PassiveMod): TriggeredEffect[] {
 /** PARAMÈTRE un effet de Trait ou de Qualité par l'ARGUMENT d'instance du porteur (`avecLArgument`), la Difficulté de ses Tests et
  *  États `argDifficulty` étant celle que désigne l'arg (`difficulteDeLArg`). Immuable. LDB 85 l.423-425 */
 function withArg(effects: TriggeredEffect[], arg?: string, value?: number): TriggeredEffect[] {
-  return paramettre(effects, { arg, valeur: value, ...(arg ? { difficulte: difficulteDeLArg(arg) } : {}) });
+  return paramettre(effects, { arg, valeur: value, ...(arg ? { difficulty: difficulteDeLArg(arg) } : {}) });
 }
 
 const paramettre = (effects: TriggeredEffect[], instance: ArgumentDInstance): TriggeredEffect[] =>

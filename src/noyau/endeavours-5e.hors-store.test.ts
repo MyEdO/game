@@ -144,7 +144,7 @@ describe('Change Career et Advance Career : des Endeavours, à l’intermède se
 });
 
 describe('Combat Training et Levy : une relance d’un Test de combat pour l’aventure suivante (CRB 048 l.74-76 ; CRB 046 l.47-49)', () => {
-  const COMBAT = entree5e((a) => !!opsDeReussite(a)?.some((o) => o.op === 'freeReroll' && o.competences?.includes('corps-a-corps')));
+  const COMBAT = entree5e((a) => !!opsDeReussite(a)?.some((o) => o.op === 'freeReroll' && o.skills?.includes('corps-a-corps')));
 
   it('sans Test : un Endeavour, et la relance vaut pour un Test de Corps à corps après la clôture, pas pour un autre Test ni à l’intermède', () => {
     const banc = bancDe(heros('soldat-5e', '5e'));

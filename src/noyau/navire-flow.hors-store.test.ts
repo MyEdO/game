@@ -885,9 +885,9 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, vale
   it('la donnée porte la RAW : tourbillons, Rocher, équipages et grands canons, Vents favorables M +1, Marsouin 1d10 jours', () => {
     expect(consequence('maelstrom')).toEqual(surLeNavire([{ op: 'perilDeMer', tourbillon: { id: 'maelstrom' } }])); // l.140-141
     expect(consequence('puissant-vortex')).toEqual(surLeNavire([{ op: 'perilDeMer', tourbillon: { id: 'puissant-vortex' } }])); // l.146
-    expect(consequence('langskip-skaeling')).toEqual(surLeNavire([{ op: 'navireHostile', navire: { id: 'langskip' }, equipage: { id: 'humain', nombre: 45 } }])); // l.150-151
+    expect(consequence('langskip-skaeling')).toEqual(surLeNavire([{ op: 'navireHostile', navire: { id: 'langskip' }, equipage: { id: 'humain', count: 45 } }])); // l.150-151
     expect(consequence('cogue-pirate')).toEqual(surLeNavire([{ // l.171-173
-      op: 'navireHostile', navire: { id: 'cogue' }, equipage: { id: 'humain', nombre: 25 }, chef: { id: 'jaego-roth' }, grandsCanons: 6, exigence: 'fouille',
+      op: 'navireHostile', navire: { id: 'cogue' }, equipage: { id: 'humain', count: 25 }, chef: { id: 'jaego-roth' }, grandsCanons: 6, exigence: 'fouille',
       tributLivre: { // MDG 14 l.170, valeur maison
         kind: 'si', condition: { kind: 'regle', regle: { id: 'mer-moral-deplaisir-de-manann-au-tribut' }, valeur: true },
         alors: surLeNavire([{ op: 'jauge', jauge: { id: 'moral-d-equipage' }, facteur: { id: 'deplaisir-de-manann' } }]),
@@ -957,7 +957,7 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, vale
   it('C17 — navire hostile moins nombreux et moins armé : il passe son chemin, une entrée sans objet à son nom (seuil `cible-vulnerable-pct`, maison ; #7051)', () => {
     const cat = get().catalogue;
     const doc = cat['sea-events.json'];
-    const hostile = { op: 'navireHostile', navire: { id: NAVIRE_A_PORTE }, equipage: { id: BETE_DE_FIXTURE, nombre: 1 } };
+    const hostile = { op: 'navireHostile', navire: { id: NAVIRE_A_PORTE }, equipage: { id: BETE_DE_FIXTURE, count: 1 } };
     const langskip = { min: -200, max: -199, id: 'langskip-de-fixture', label: 'Langskip (fixture)', desc: 'Fixture.', consequence: surLeNavire([hostile]), source: { book: 'livre-de-base', page: 1 } };
     banc.recomposer(catalogueDeTest({
       ...livreDe(cat),
@@ -1006,7 +1006,7 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, vale
     banc.recomposer(catalogueDuBanc({ 'abordage-taille-de-vague': 2, 'cible-vulnerable-pct': 300 }));
     const cat = get().catalogue;
     const doc = cat['sea-events.json'];
-    const hostile = { op: 'navireHostile', navire: { id: NAVIRE_A_PORTE }, equipage: { id: BETE_DE_FIXTURE, nombre: 5 }, grandsCanons: 6, exigence: 'fouille' };
+    const hostile = { op: 'navireHostile', navire: { id: NAVIRE_A_PORTE }, equipage: { id: BETE_DE_FIXTURE, count: 5 }, grandsCanons: 6, exigence: 'fouille' };
     const pirate = { min: -200, max: -199, id: 'pirate-a-ponts-de-fixture', label: 'Pirate à ponts de fixture', desc: 'Fixture.', consequence: surLeNavire([hostile]), source: { book: 'livre-de-base', page: 1 } };
     banc.recomposer(catalogueDeTest({
       ...livreDe(cat),
@@ -1573,9 +1573,9 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136, l.138, l.146)', 
   const retraits = () => faitsDuJournal(get().battle!.log, 'presence');
 
   it('la donnée porte la RAW : Triton et son issue au 1d10, les monstres du livre repoussés à la moitié de leurs Blessures', () => {
-    const combat = (id: string, nombre = 1, extra: object = {}) => ({ op: 'combatEnMer', adversaire: { id, nombre, ...extra }, repousseAPct: 50 });
+    const combat = (id: string, nombre = 1, extra: object = {}) => ({ op: 'combatEnMer', adversaire: { id, count: nombre, ...extra }, repousseAPct: 50 });
     expect(consequence('triton')).toEqual(surLeNavire([{ // l.136-139
-      op: 'combatEnMer', adversaire: { id: 'triton', nombre: 1 },
+      op: 'combatEnMer', adversaire: { id: 'triton', count: 1 },
       victoire: surLeNavire([{ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [
         { min: 1, max: 5, ops: [{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: 1, ...d(2, 10) } }] },
         { min: 6, max: 10, ops: [{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: -1, ...d(2, 10) } }] },
@@ -1651,7 +1651,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136, l.138, l.146)', 
 
   it('3 syrènes bleues : chacune est repoussée à la moitié de ses Blessures, la victoire vient quand aucune ne reste (l.166-168)', () => {
     enMer();
-    jouerFlowEntier(runFlow(get, set, surLeNavire([{ op: 'combatEnMer', adversaire: { id: 'syrene-bleue', nombre: 3 }, repousseAPct: 50 }]), 'Monstre marin'));
+    jouerFlowEntier(runFlow(get, set, surLeNavire([{ op: 'combatEnMer', adversaire: { id: 'syrene-bleue', count: 3 }, repousseAPct: 50 }]), 'Monstre marin'));
     draineEtapes(get);
     const [a, b, c] = ennemis();
     expect([a, b, c].map((x) => x.creatureId)).toEqual(['syrene-bleue', 'syrene-bleue', 'syrene-bleue']);
@@ -1670,7 +1670,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136, l.138, l.146)', 
 
   it('une créature au-dessus de la moitié de ses Blessures reste au combat', () => {
     enMer();
-    jouerFlowEntier(runFlow(get, set, surLeNavire([{ op: 'combatEnMer', adversaire: { id: 'kharibde', nombre: 1 }, repousseAPct: 50 }]), 'Monstre marin'));
+    jouerFlowEntier(runFlow(get, set, surLeNavire([{ op: 'combatEnMer', adversaire: { id: 'kharibde', count: 1 }, repousseAPct: 50 }]), 'Monstre marin'));
     const [k] = ennemis();
     k.wounds = { ...k.wounds, current: Math.floor(k.wounds.max / 2) + 1 };
     expect(checkBattleOver(get, set)).toBe(false);
@@ -1679,13 +1679,13 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136, l.138, l.146)', 
 
   it('nuée d’anguilles mâcheprises : le Trait facultatif Nuée est posé (l.166 ; MDG 16 l.67)', () => {
     enMer();
-    jouerFlowEntier(runFlow(get, set, surLeNavire([{ op: 'combatEnMer', adversaire: { id: 'anguille-macheprise', nombre: 1, optionals: [{ id: 'nuee' }] } }]), 'Monstre marin'));
+    jouerFlowEntier(runFlow(get, set, surLeNavire([{ op: 'combatEnMer', adversaire: { id: 'anguille-macheprise', count: 1, optionals: [{ id: 'nuee' }] } }]), 'Monstre marin'));
     const [anguille] = ennemis();
     expect(anguille.traits?.some((x) => x.id === 'nuee')).toBe(true);
   });
 
   it('sans navire de campagne en mer, aucun combat ne s’ouvre et la conséquence perdue se dit, navire absent', () => {
-    jouerFlowEntier(runFlow(get, set, surLeNavire([{ op: 'combatEnMer', adversaire: { id: 'kharibde', nombre: 1 } }]), 'Monstre marin'));
+    jouerFlowEntier(runFlow(get, set, surLeNavire([{ op: 'combatEnMer', adversaire: { id: 'kharibde', count: 1 } }]), 'Monstre marin'));
     expect(get().battle).toBeNull();
     expect(get().journal).toContainEqual({ sorte: 'consequencePerdue', source: { libelle: 'Monstre marin' }, absent: 'navire' });
   });
@@ -1699,7 +1699,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136, l.138, l.146)', 
 
   it('la fiche Codex dit le combat, le repli et la suite de la victoire', () => {
     const triton = humanizeFlow(consequence('triton')!, []);
-    expect(triton).toContain(t('codex.op.combatEnMer', { nombre: 1, adversaire: 'Triton' }));
+    expect(triton).toContain(t('codex.op.combatEnMer', { count: 1, adversaire: 'Triton' }));
     expect(triton).toContain(t('codex.op.combatEnMer.victoire', { victoire: '' }).trim());
     const monstre = humanizeFlow(consequence('monstre-marin')!, []);
     expect(monstre).toContain(t('codex.op.combatEnMer.repousse', { pct: 50, s: '' }));
@@ -1708,7 +1708,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136, l.138, l.146)', 
 
   it('`combatEnMer` est inerte dans `applyOps` (op de navire)', () => {
     const h = get().party[0];
-    expect(applyOps(h, [{ op: 'combatEnMer', adversaire: { id: 'kharibde', nombre: 1 } }], { auteurId: null, idNeuf: idsDeTest }).map((e) => texteRedige(e))).toEqual([]);
+    expect(applyOps(h, [{ op: 'combatEnMer', adversaire: { id: 'kharibde', count: 1 } }], { auteurId: null, idNeuf: idsDeTest }).map((e) => texteRedige(e))).toEqual([]);
   });
 });
 

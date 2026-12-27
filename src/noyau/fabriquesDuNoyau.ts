@@ -648,6 +648,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'couchage'
   | 'coucher'
   | 'coup'
+  | 'count'
   | 'coupable'
   | 'coups'
   | 'courant'

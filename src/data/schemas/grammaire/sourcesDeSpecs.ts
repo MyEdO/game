@@ -81,7 +81,7 @@ export const SOURCES_DE_SPECS = {
   lieuxDeLaCarte: { lieuxDeLaCarte: true },
   groupesDAppartenance: { univers: cleFiltree('groups.json', CIBLE_D_APPARTENANCE), libelle: LIBELLE_AU_LABEL },
   creatures: { univers: 'creatures.json', pool: 'creatures.json?harvest', libelle: LIBELLE_AU_LABEL },
-  difficulties: { univers: 'vocabulaire:difficultes', libelle: { vocabulaire: 'difficultes' } },
+  difficulties: { univers: 'vocabulaire:difficulties', libelle: { vocabulaire: 'difficulties' } },
 } as const satisfies Record<SpecsSource, SourceDeSpecs>;
 
 /** Les sources dont l'univers est un espace du catalogue. */

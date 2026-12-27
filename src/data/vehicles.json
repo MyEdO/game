@@ -115,7 +115,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -126,13 +126,13 @@
         "station": {
           "id": "passager"
         },
-        "nombre": 6
+        "count": 6
       },
       {
         "station": {
           "id": "toit"
         },
-        "nombre": 4
+        "count": 4
       }
     ],
     "manoeuvre": -2,
@@ -920,7 +920,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -931,7 +931,7 @@
         "station": {
           "id": "passager"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "manoeuvre": -2,
@@ -1093,7 +1093,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -1198,7 +1198,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -1300,7 +1300,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -5246,7 +5246,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -5345,7 +5345,7 @@
         "engin": {
           "id": "oeil-d-aigle"
         },
-        "nombre": 1,
+        "count": 1,
         "ammo": {
           "carreau-de-baliste": 12
         }
@@ -5356,7 +5356,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -5461,7 +5461,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -5565,7 +5565,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -5659,7 +5659,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -5758,7 +5758,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -5857,7 +5857,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -5946,7 +5946,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -6035,7 +6035,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -6240,7 +6240,7 @@
           "id": "baliste-faucheuse"
         },
         "side": "babord",
-        "nombre": 1,
+        "count": 1,
         "ammo": {
           "carreau-de-baliste": 12
         }
@@ -6250,7 +6250,7 @@
           "id": "baliste-faucheuse"
         },
         "side": "tribord",
-        "nombre": 1,
+        "count": 1,
         "ammo": {
           "carreau-de-baliste": 12
         }
@@ -6260,7 +6260,7 @@
           "id": "baliste-faucheuse"
         },
         "side": "poupe",
-        "nombre": 1,
+        "count": 1,
         "ammo": {
           "carreau-de-baliste": 12
         }
@@ -6407,7 +6407,7 @@
         "station": {
           "id": "pont"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "postes": [
@@ -6415,7 +6415,7 @@
         "engin": {
           "id": "ratelier-de-bombes-aeriennes"
         },
-        "nombre": 1,
+        "count": 1,
         "ammo": {
           "bombe-aerienne": 4
         }
@@ -6424,7 +6424,7 @@
         "engin": {
           "id": "canon-a-vapeur-nain"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "hull": {
@@ -6493,7 +6493,7 @@
         "station": {
           "id": "pont"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "postes": [
@@ -6501,7 +6501,7 @@
         "engin": {
           "id": "ratelier-de-bombes-vengeresses"
         },
-        "nombre": 1,
+        "count": 1,
         "ammo": {
           "bombe-vengeresse": 8
         }
@@ -6510,7 +6510,7 @@
         "engin": {
           "id": "crepiteuse"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "hull": {
@@ -6579,7 +6579,7 @@
         "station": {
           "id": "pont"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "postes": [
@@ -6587,7 +6587,7 @@
         "engin": {
           "id": "ratelier-de-bombes-aeriennes"
         },
-        "nombre": 1,
+        "count": 1,
         "ammo": {
           "bombe-aerienne": 4
         }
@@ -6596,7 +6596,7 @@
         "engin": {
           "id": "canon-a-soufre"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "hull": {
@@ -6665,7 +6665,7 @@
         "station": {
           "id": "pont"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "postes": [
@@ -6673,7 +6673,7 @@
         "engin": {
           "id": "ratelier-de-bombes-aeriennes"
         },
-        "nombre": 1,
+        "count": 1,
         "ammo": {
           "bombe-aerienne": 4
         }
@@ -6745,7 +6745,7 @@
         "station": {
           "id": "pont"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "hull": {
@@ -6814,7 +6814,7 @@
         "station": {
           "id": "pont"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "hull": {
@@ -6889,7 +6889,7 @@
         "station": {
           "id": "pont"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "postes": [
@@ -6897,7 +6897,7 @@
         "engin": {
           "id": "canon-a-vapeur-nain"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "hull": {
@@ -6966,7 +6966,7 @@
         "station": {
           "id": "pont"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "postes": [
@@ -6974,7 +6974,7 @@
         "engin": {
           "id": "crepiteuse"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "hull": {
@@ -7060,19 +7060,19 @@
         "objet": {
           "id": "bidon-d-eau-pressurise"
         },
-        "nombre": 2
+        "count": 2
       },
       {
         "objet": {
           "id": "bache-humide"
         },
-        "nombre": 2
+        "count": 2
       },
       {
         "objet": {
           "id": "lot-de-materiaux-d-aeronef"
         },
-        "nombre": 3
+        "count": 3
       }
     ],
     "hull": {
@@ -7161,19 +7161,19 @@
         "objet": {
           "id": "bidon-d-eau-pressurise"
         },
-        "nombre": 2
+        "count": 2
       },
       {
         "objet": {
           "id": "bache-humide"
         },
-        "nombre": 2
+        "count": 2
       },
       {
         "objet": {
           "id": "lot-de-materiaux-d-aeronef"
         },
-        "nombre": 3
+        "count": 3
       }
     ],
     "postes": [
@@ -7182,7 +7182,7 @@
           "id": "canon-briseur"
         },
         "side": "proue",
-        "nombre": 2,
+        "count": 2,
         "ammo": {
           "boulet-et-poudre": 10
         }
@@ -7204,7 +7204,7 @@
       "capacity": 60,
       "traits": [],
       "savoirDuPilote": {
-        "competence": {
+        "skill": {
           "id": "savoir",
           "spec": "ingenierie"
         },
@@ -7284,19 +7284,19 @@
         "objet": {
           "id": "bidon-d-eau-pressurise"
         },
-        "nombre": 2
+        "count": 2
       },
       {
         "objet": {
           "id": "bache-humide"
         },
-        "nombre": 2
+        "count": 2
       },
       {
         "objet": {
           "id": "lot-de-materiaux-d-aeronef"
         },
-        "nombre": 3
+        "count": 3
       }
     ],
     "hull": {
@@ -7315,7 +7315,7 @@
       "capacity": 120,
       "traits": [],
       "savoirDuPilote": {
-        "competence": {
+        "skill": {
           "id": "savoir",
           "spec": "ingenierie"
         },
@@ -7388,19 +7388,19 @@
         "objet": {
           "id": "bidon-d-eau-pressurise"
         },
-        "nombre": 2
+        "count": 2
       },
       {
         "objet": {
           "id": "bache-humide"
         },
-        "nombre": 2
+        "count": 2
       },
       {
         "objet": {
           "id": "lot-de-materiaux-d-aeronef"
         },
-        "nombre": 3
+        "count": 3
       }
     ],
     "postes": [
@@ -7409,14 +7409,14 @@
           "id": "canon-orgue-nain"
         },
         "side": "babord",
-        "nombre": 1
+        "count": 1
       },
       {
         "engin": {
           "id": "canon-orgue-nain"
         },
         "side": "tribord",
-        "nombre": 1
+        "count": 1
       }
     ],
     "hull": {
@@ -7435,7 +7435,7 @@
       "capacity": 180,
       "traits": [],
       "savoirDuPilote": {
-        "competence": {
+        "skill": {
           "id": "savoir",
           "spec": "ingenierie"
         },
@@ -8039,7 +8039,7 @@
           "id": "canon-briseur"
         },
         "side": "proue",
-        "nombre": 1,
+        "count": 1,
         "ammo": {
           "boulet-et-poudre": 10
         }
@@ -8049,7 +8049,7 @@
           "id": "canon-briseur"
         },
         "side": "poupe",
-        "nombre": 1,
+        "count": 1,
         "ammo": {
           "boulet-et-poudre": 10
         }
@@ -8059,7 +8059,7 @@
           "id": "tube-lance-torpilles"
         },
         "side": "proue",
-        "nombre": 2,
+        "count": 2,
         "ammo": {
           "torpille-du-nautilus": 2
         }
@@ -8318,7 +8318,7 @@
         "engin": {
           "id": "triple-canon-feu-d-enfer"
         },
-        "nombre": 1,
+        "count": 1,
         "station": {
           "id": "tir"
         },
@@ -8338,7 +8338,7 @@
         "engin": {
           "id": "lance-vapeur"
         },
-        "nombre": 1,
+        "count": 1,
         "station": {
           "id": "tir"
         },
@@ -8385,7 +8385,7 @@
         "station": {
           "id": "trappe"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -8434,7 +8434,7 @@
     },
     "choc": 10,
     "defense": {
-      "competence": {
+      "skill": {
         "id": "conduite-d-attelage"
       },
       "station": {
@@ -8507,7 +8507,7 @@
         "engin": {
           "id": "canon-a-vapeur"
         },
-        "nombre": 1,
+        "count": 1,
         "station": {
           "id": "tir"
         },
@@ -8528,7 +8528,7 @@
         "engin": {
           "id": "lance-vapeur"
         },
-        "nombre": 1,
+        "count": 1,
         "station": {
           "id": "tir"
         },
@@ -8575,7 +8575,7 @@
         "station": {
           "id": "trappe"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -8624,7 +8624,7 @@
     },
     "choc": 10,
     "defense": {
-      "competence": {
+      "skill": {
         "id": "conduite-d-attelage"
       },
       "station": {
@@ -8911,7 +8911,7 @@
           "id": "serre-d-aigle"
         },
         "side": "proue",
-        "nombre": 2,
+        "count": 2,
         "ammo": {
           "carreau-de-baliste": 12
         }
@@ -8921,7 +8921,7 @@
           "id": "serre-d-aigle"
         },
         "side": "babord",
-        "nombre": 2,
+        "count": 2,
         "ammo": {
           "carreau-de-baliste": 12
         }
@@ -8931,7 +8931,7 @@
           "id": "serre-d-aigle"
         },
         "side": "tribord",
-        "nombre": 2,
+        "count": 2,
         "ammo": {
           "carreau-de-baliste": 12
         }
@@ -9020,7 +9020,7 @@
           "id": "serre-d-aigle"
         },
         "side": "babord",
-        "nombre": 3,
+        "count": 3,
         "ammo": {
           "carreau-de-baliste": 12
         }
@@ -9030,7 +9030,7 @@
           "id": "serre-d-aigle"
         },
         "side": "tribord",
-        "nombre": 3,
+        "count": 3,
         "ammo": {
           "carreau-de-baliste": 12
         }
@@ -9119,7 +9119,7 @@
           "id": "serre-d-aigle"
         },
         "side": "proue",
-        "nombre": 2,
+        "count": 2,
         "ammo": {
           "carreau-de-baliste": 12
         }
@@ -9205,7 +9205,7 @@
           "id": "serre-d-aigle"
         },
         "side": "proue",
-        "nombre": 2,
+        "count": 2,
         "ammo": {
           "carreau-de-baliste": 12
         }
@@ -9291,7 +9291,7 @@
           "id": "serre-d-aigle"
         },
         "side": "proue",
-        "nombre": 1,
+        "count": 1,
         "ammo": {
           "carreau-de-baliste": 12
         }
@@ -9373,7 +9373,7 @@
           "id": "serre-d-aigle"
         },
         "side": "proue",
-        "nombre": 1,
+        "count": 1,
         "ammo": {
           "carreau-de-baliste": 12
         }
@@ -9383,7 +9383,7 @@
           "id": "serre-d-aigle"
         },
         "side": "babord",
-        "nombre": 2,
+        "count": 2,
         "ammo": {
           "carreau-de-baliste": 12
         }
@@ -9393,7 +9393,7 @@
           "id": "serre-d-aigle"
         },
         "side": "tribord",
-        "nombre": 2,
+        "count": 2,
         "ammo": {
           "carreau-de-baliste": 12
         }
@@ -9475,7 +9475,7 @@
           "id": "serre-d-aigle"
         },
         "side": "babord",
-        "nombre": 1,
+        "count": 1,
         "ammo": {
           "carreau-de-baliste": 12
         }
@@ -9485,7 +9485,7 @@
           "id": "serre-d-aigle"
         },
         "side": "tribord",
-        "nombre": 1,
+        "count": 1,
         "ammo": {
           "carreau-de-baliste": 12
         }
@@ -9835,7 +9835,7 @@
           "id": "baliste-faucheuse"
         },
         "side": "babord",
-        "nombre": 6,
+        "count": 6,
         "ammo": {
           "carreau-de-baliste": 12
         }
@@ -9845,7 +9845,7 @@
           "id": "baliste-faucheuse"
         },
         "side": "tribord",
-        "nombre": 6,
+        "count": 6,
         "ammo": {
           "carreau-de-baliste": 12
         }
@@ -9934,7 +9934,7 @@
           "id": "baliste-faucheuse"
         },
         "side": "babord",
-        "nombre": 9,
+        "count": 9,
         "ammo": {
           "carreau-de-baliste": 12
         }
@@ -9944,7 +9944,7 @@
           "id": "baliste-faucheuse"
         },
         "side": "tribord",
-        "nombre": 9,
+        "count": 9,
         "ammo": {
           "carreau-de-baliste": 12
         }
@@ -10038,7 +10038,7 @@
           "id": "baliste-faucheuse"
         },
         "side": "proue",
-        "nombre": 1,
+        "count": 1,
         "ammo": {
           "carreau-de-baliste": 12
         }
@@ -10048,7 +10048,7 @@
           "id": "baliste-faucheuse"
         },
         "side": "poupe",
-        "nombre": 1,
+        "count": 1,
         "ammo": {
           "carreau-de-baliste": 12
         }

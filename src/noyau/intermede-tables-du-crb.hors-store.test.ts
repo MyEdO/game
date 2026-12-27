@@ -322,7 +322,7 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
     const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'modificateurDActivite' && o.pctDuTuteur !== undefined));
     const o = opDe(r, 'modificateurDActivite')!;
     const { s } = unHeros5e(r);
-    expect(pctDuTuteur(s(), 'A', o.activites![0], { skill: o.competences![0] })).toBe(o.pctDuTuteur);
+    expect(pctDuTuteur(s(), 'A', o.activites![0], { skill: o.skills![0] })).toBe(o.pctDuTuteur);
     expect(pctDuTuteur(s(), 'A', o.activites![0], { skill: 'charme' })).toBe(0);
     expect(pctDuTuteur(s(), 'A', o.activites![0], { talent: o.talents![0] })).toBe(o.pctDuTuteur);
   });

@@ -39,7 +39,7 @@ const BOULET = 'boulet-de-tank-et-poudre';
 
 poserLeDataset('vehicles', (l) => {
   const tank = l.find((v) => v.id === AU_CANON)!;
-  const piece = (engin: 'mortier-a-vapeur' | 'pierrier-de-tank' | 'triple-canon-feu-d-enfer', ammo: Record<string, number>, plus: object = {}) => ({ engin: { id: engin }, nombre: 1, station: { id: 'tir' as const }, ammo, ...plus });
+  const piece = (engin: 'mortier-a-vapeur' | 'pierrier-de-tank' | 'triple-canon-feu-d-enfer', ammo: Record<string, number>, plus: object = {}) => ({ engin: { id: engin }, count: 1, station: { id: 'tir' as const }, ammo, ...plus });
   return [...l,
     { ...tank, id: 'tank-au-mortier-de-test', label: 'Tank au mortier', postes: [piece('mortier-a-vapeur', { 'bombe-de-mortier': 2, 'bombe-incendiaire-mortier': 2 }, { cout: { ...VAPEUR, points: 4 }, unParRound: true }), piece('pierrier-de-tank', { 'balles-et-poudre-pierrier': 5, 'petites-munitions-et-poudre-pierrier': 5 })] },
     // La même pièce sans son tir unique : sa Salve s'enchaîne au même Tour. EW 19 l.104

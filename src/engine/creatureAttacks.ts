@@ -106,7 +106,7 @@ const typesAppliques = (t: BreathTypeData, cat: Catalogue): BreathTypeData[] =>
 function opsDeLaRegle(r: BreathTypeData, difficulte: Difficulty | undefined): OpDeManoeuvre[] {
   const value = r.trancheDeBlessures ? { value: { minimum: 1, of: { parTranche: r.trancheDeBlessures, of: { woundsDealt: true as const } } } } : {};
   return [
-    ...(r.etat ? [{ op: 'condition' as const, id: { id: r.etat }, ...value, ...(difficulte ? { difficulte } : {}) }] : []),
+    ...(r.etat ? [{ op: 'condition' as const, id: { id: r.etat }, ...value, ...(difficulte ? { difficulty: difficulte } : {}) }] : []),
     ...(r.endommageLEquipement ? [{ op: 'damageWornGear' as const }] : []),
   ];
 }
@@ -206,7 +206,7 @@ export function souffleDuType(
 function manoeuvreDeLInstance(id: string, inst: TraitInstance, trait: TraitData, cat: Catalogue): ManoeuvreComposee | undefined {
   const def = entreeDe('maneuvers', id, cat);
   if (!def) return undefined;
-  const typee = trait.specsSource === 'breathTypes' ? souffleDuType(def, inst.arg, inst.difficulte, cat) : def;
+  const typee = trait.specsSource === 'breathTypes' ? souffleDuType(def, inst.arg, inst.difficulty, cat) : def;
   const portee = trait.range && inst.range != null ? { ...typee, range: { plus: inst.range } } : typee;
   return inst.confere?.length ? { ...portee, confere: inst.confere } : portee;
 }

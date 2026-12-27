@@ -80,7 +80,7 @@ const DECISION_VALIDE: Record<ChampDeDecision, unknown> = {
   gate: { kind: 'always' },
   onlyGroups: ['nain'],
   exceptGroups: ['nain'],
-  difficultyBy: [{ cond: { kind: 'always' }, difficulty: 'facile' }],
+  difficultyBy: [{ when: { kind: 'always' }, difficulty: 'facile' }],
   easierIf: { hasSkill: { id: 'athletisme' } },
 };
 const TEST_MINIMAL = { skill: { id: 'athletisme' }, difficulty: 'intermediaire' };

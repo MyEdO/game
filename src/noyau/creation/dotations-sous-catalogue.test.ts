@@ -116,7 +116,7 @@ it('remet et porte l’équipement d’un plan que seul le catalogue de la parti
     ...livre,
     'plans-de-carriere.json': [{
       id, type: 'plans-de-carriere', label: 'Plan privé', maison: 'Plan de test.',
-      carriere: { id: CARRIERE }, talents: {}, competences: {}, caracteristiques: {},
+      carriere: { id: CARRIERE }, talents: {}, skills: {}, characteristics: {},
       equipement: { 2: [{ id: CUIRASSE }] },
     }],
   });

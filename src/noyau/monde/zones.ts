@@ -604,7 +604,7 @@ const MARGE_DU_BORD = 1e-3;
 
 /** La barrière de `z` tient-elle `c` : à son altitude, la zone le concerne, et la Condition `si` de sa barrière tient ? LDB 50 l.57 ; LDB 85 l.437 */
 const barriereConcerne = (z: BattleZone, c: Combatant, caster: Combatant | undefined, cat: Catalogue): boolean =>
-  (z.altitude ?? 0) === (c.altitude ?? 0) && zoneTargets(z, c, caster, cat) && tientSur(z.barriere?.si, c, caster, cat);
+  (z.altitude ?? 0) === (c.altitude ?? 0) && zoneTargets(z, c, caster, cat) && tientSur(z.barriere?.when, c, caster, cat);
 
 /** Les cases que les barrières de `zones` ferment à `mover` : celles de la zone à qui est dehors, toutes les autres du plan de
  *  `scene` à qui y est retenu. Injectées dans `occupied()` : marche, saut, vol, poussée et téléport les respectent.

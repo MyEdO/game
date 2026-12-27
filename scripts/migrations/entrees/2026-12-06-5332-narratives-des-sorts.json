@@ -203,7 +203,7 @@
                   "etat": {
                     "id": "conserve"
                   },
-                  "nombre": 1,
+                  "count": 1,
                   "cibleObjet": {
                     "dans": "possessions",
                     "nature": "aliment"
@@ -260,7 +260,7 @@
           {
             "id": "lapin",
             "label": "Lapin",
-            "quand": {
+            "when": {
               "kind": "milieu",
               "est": [
                 "prairie",
@@ -290,7 +290,7 @@
           {
             "id": "pigeon",
             "label": "Pigeon",
-            "quand": {
+            "when": {
               "kind": "milieu",
               "est": [
                 "village",
@@ -319,7 +319,7 @@
           {
             "id": "ecureuil",
             "label": "Écureuil",
-            "quand": {
+            "when": {
               "kind": "milieu",
               "est": [
                 "foret"
@@ -347,7 +347,7 @@
           {
             "id": "grenouille",
             "label": "Grenouille",
-            "quand": {
+            "when": {
               "kind": "milieu",
               "est": [
                 "marais"
@@ -434,7 +434,7 @@
                         "id": "lanterne"
                       }
                     },
-                    "nombre": {
+                    "count": {
                       "bonusOf": "intelligence"
                     }
                   },
@@ -490,7 +490,7 @@
                         "id": "flamme"
                       }
                     },
-                    "nombre": {
+                    "count": {
                       "bonusOf": "intelligence"
                     }
                   },
@@ -945,7 +945,7 @@
                 {
                   "op": "porteDuDecor",
                   "geste": "deverrouiller",
-                  "nombre": 1,
+                  "count": 1,
                   "genres": [
                     "serrure"
                   ],
@@ -1206,7 +1206,7 @@
               "difficulty": "intermediaire",
               "difficultyBy": [
                 {
-                  "cond": {
+                  "when": {
                     "kind": "slThreshold",
                     "op": ">=",
                     "value": 10,
@@ -1215,7 +1215,7 @@
                   "difficulty": "impossible"
                 },
                 {
-                  "cond": {
+                  "when": {
                     "kind": "slThreshold",
                     "op": ">=",
                     "value": 8,
@@ -1224,7 +1224,7 @@
                   "difficulty": "presqueImpossible"
                 },
                 {
-                  "cond": {
+                  "when": {
                     "kind": "slThreshold",
                     "op": ">=",
                     "value": 6,
@@ -1233,7 +1233,7 @@
                   "difficulty": "tresDifficile"
                 },
                 {
-                  "cond": {
+                  "when": {
                     "kind": "slThreshold",
                     "op": ">=",
                     "value": 4,
@@ -1242,7 +1242,7 @@
                   "difficulty": "difficile"
                 },
                 {
-                  "cond": {
+                  "when": {
                     "kind": "slThreshold",
                     "op": ">=",
                     "value": 2,
@@ -1415,7 +1415,7 @@
                 {
                   "op": "restriction",
                   "gating": {
-                    "competences": [
+                    "skills": [
                       {
                         "id": "langue"
                       },
@@ -1471,7 +1471,7 @@
                 {
                   "op": "chain",
                   "enLigne": true,
-                  "si": {
+                  "when": {
                     "kind": "compare",
                     "subject": {
                       "who": "target",
@@ -4510,7 +4510,7 @@
                                         }
                                       ],
                                       "amount": 20,
-                                      "quand": {
+                                      "when": {
                                         "kind": "has",
                                         "who": "target",
                                         "what": "talent",
@@ -4528,7 +4528,7 @@
                                         }
                                       ],
                                       "amount": -20,
-                                      "quand": {
+                                      "when": {
                                         "kind": "not",
                                         "of": {
                                           "kind": "has",
@@ -4545,7 +4545,7 @@
                                 },
                                 {
                                   "op": "tantQue",
-                                  "si": {
+                                  "when": {
                                     "kind": "not",
                                     "of": {
                                       "kind": "astreVisible",
@@ -5967,7 +5967,7 @@
               "camp": "lanceur",
               "conduite": "lanceur",
               "mouvement": true,
-              "caracteristiques": {
+              "characteristics": {
                 "initiative": {
                   "charOf": "initiative"
                 },
@@ -7236,7 +7236,7 @@
                       },
                       {
                         "op": "donnerUnOrdre",
-                        "nombre": 1
+                        "count": 1
                       }
                     ]
                   }
@@ -7267,7 +7267,7 @@
                       },
                       {
                         "op": "donnerUnOrdre",
-                        "nombre": 1
+                        "count": 1
                       }
                     ]
                   }
@@ -7298,7 +7298,7 @@
                       },
                       {
                         "op": "donnerUnOrdre",
-                        "nombre": 1
+                        "count": 1
                       }
                     ]
                   }
@@ -7777,7 +7777,7 @@
                     }
                   },
                   "barriere": {
-                    "si": {
+                    "when": {
                       "kind": "compare",
                       "subject": {
                         "who": "target",
@@ -8266,28 +8266,28 @@
                           "difficulty": "accessible",
                           "difficultyBy": [
                             {
-                              "cond": {
+                              "when": {
                                 "kind": "effetDurable",
                                 "id": "obsession-4"
                               },
                               "difficulty": "tresDifficile"
                             },
                             {
-                              "cond": {
+                              "when": {
                                 "kind": "effetDurable",
                                 "id": "obsession-3"
                               },
                               "difficulty": "difficile"
                             },
                             {
-                              "cond": {
+                              "when": {
                                 "kind": "effetDurable",
                                 "id": "obsession-2"
                               },
                               "difficulty": "complexe"
                             },
                             {
-                              "cond": {
+                              "when": {
                                 "kind": "effetDurable",
                                 "id": "obsession-1"
                               },
@@ -10225,7 +10225,7 @@
             },
             {
               "op": "freeReroll",
-              "competences": [
+              "skills": [
                 "corps-a-corps"
               ],
               "cadence": "illimitee"
@@ -10291,7 +10291,7 @@
                 {
                   "op": "porteDuDecor",
                   "geste": "deverrouiller",
-                  "nombre": 1,
+                  "count": 1,
                   "perSL": {
                     "every": 2,
                     "formule": 1,
@@ -10946,7 +10946,7 @@
               {
                 "id": "poison",
                 "label": "Un poison",
-                "quand": {
+                "when": {
                   "kind": "compare",
                   "subject": {
                     "who": "target",
@@ -11016,7 +11016,7 @@
               {
                 "id": "maladie",
                 "label": "Une maladie",
-                "quand": {
+                "when": {
                   "kind": "has",
                   "who": "target",
                   "what": "group",
@@ -11721,7 +11721,7 @@
                         "id": "pistage"
                       }
                     ],
-                    "quand": {
+                    "when": {
                       "kind": "interlocuteur",
                       "cibleDuSort": "$arg"
                     }
@@ -11729,7 +11729,7 @@
                   {
                     "op": "testMod",
                     "amount": 10,
-                    "quand": {
+                    "when": {
                       "kind": "interlocuteur",
                       "cibleDuSort": "$arg"
                     }
@@ -12295,7 +12295,7 @@
                   {
                     "op": "reveler",
                     "quoi": "indice",
-                    "nombre": 1
+                    "count": 1
                   }
                 ]
               }
@@ -12623,7 +12623,7 @@
                   "passive": [
                     {
                       "op": "tantQue",
-                      "si": {
+                      "when": {
                         "kind": "any",
                         "of": [
                           {
@@ -14083,7 +14083,7 @@
                         "id": "mains-surgies-de-karkora"
                       },
                       "count": 1,
-                      "caracteristiques": {
+                      "characteristics": {
                         "force": {
                           "charOf": "force-mentale"
                         }
@@ -14124,7 +14124,7 @@
                         "id": "mains-surgies-de-karkora"
                       },
                       "count": 1,
-                      "caracteristiques": {
+                      "characteristics": {
                         "force": {
                           "charOf": "force-mentale"
                         }
@@ -14159,7 +14159,7 @@
             {
               "op": "restriction",
               "gating": {
-                "competences": [
+                "skills": [
                   {
                     "id": "discretion"
                   }
@@ -14819,7 +14819,7 @@
                         "champs": [
                           "danger"
                         ],
-                        "nombre": 0,
+                        "count": 0,
                         "perSL": {
                           "every": 2,
                           "formule": 1,
@@ -14853,7 +14853,7 @@
                         "champs": [
                           "traits"
                         ],
-                        "nombre": 0,
+                        "count": 0,
                         "perSL": {
                           "every": 2,
                           "formule": 1,
@@ -15289,7 +15289,7 @@
                       "ops": [
                         {
                           "op": "freeReroll",
-                          "competences": [
+                          "skills": [
                             "$arg"
                           ]
                         }
@@ -16072,7 +16072,7 @@
               "passive": [
                 {
                   "op": "tantQue",
-                  "si": {
+                  "when": {
                     "kind": "not",
                     "of": {
                       "kind": "effetDurable",
@@ -17649,7 +17649,7 @@
             "ops": [
               {
                 "op": "freeReroll",
-                "competences": [
+                "skills": [
                   "langue",
                   "focalisation"
                 ],
@@ -17703,7 +17703,7 @@
                         {
                           "op": "reveler",
                           "quoi": "meteo",
-                          "nombre": 1
+                          "count": 1
                         }
                       ]
                     }
@@ -17832,7 +17832,7 @@
               "camp": "lanceur",
               "conduite": "lanceur",
               "mouvement": true,
-              "caracteristiques": {
+              "characteristics": {
                 "initiative": {
                   "charOf": "initiative"
                 },
@@ -18065,7 +18065,7 @@
                           "mouvements": {
                             "id": "vdm-mouvements-du-vortex"
                           },
-                          "nombre": 4,
+                          "count": 4,
                           "maison": "Les quatre vortex font un déplacement, puis disparaissent : le Sort est Instantané."
                         }
                       }
@@ -18078,7 +18078,7 @@
                 "label": "Choisissez 4 groupes d'ennemis à portée",
                 "flow": {
                   "kind": "repartition",
-                  "nombre": 4,
+                  "count": 4,
                   "distinctes": true,
                   "parmi": {
                     "kind": "relation",
@@ -18109,7 +18109,7 @@
               "etapes": [
                 {
                   "kind": "repartition",
-                  "nombre": {
+                  "count": {
                     "times": {
                       "of": {
                         "bonusOf": "initiative"
@@ -18203,7 +18203,7 @@
             "label": "(Bonus d’Initiative) éclairs",
             "flow": {
               "kind": "repartition",
-              "nombre": {
+              "count": {
                 "bonusOf": "initiative"
               },
               "distinctes": true,
@@ -18314,7 +18314,7 @@
               "passive": [
                 {
                   "op": "tantQue",
-                  "si": {
+                  "when": {
                     "kind": "eclairage",
                     "who": "target",
                     "est": [
@@ -19593,7 +19593,7 @@
                     "amount": 2,
                     "unite": "dr",
                     "characteristic": "sociabilite",
-                    "quand": {
+                    "when": {
                       "kind": "interlocuteur",
                       "cibleDuSort": true
                     }
@@ -20992,7 +20992,7 @@
               {
                 "id": "creature",
                 "label": "Vieillir la créature",
-                "quand": {
+                "when": {
                   "kind": "slThreshold",
                   "op": ">=",
                   "value": 4
@@ -21084,7 +21084,7 @@
                       "factor": 0.5
                     }
                   },
-                  "nombre": 1,
+                  "count": 1,
                   "perSL": {
                     "every": 1,
                     "formule": 1,
@@ -21139,7 +21139,7 @@
           {
             "id": "relayer",
             "label": "Passer par l’âme emprisonnée pour joindre",
-            "quand": {
+            "when": {
               "kind": "effetDurable",
               "sort": {
                 "id": "ame-emprisonnee"
@@ -21486,7 +21486,7 @@
                     "id": "elementaire-de-l-atre"
                   },
                   "count": 1,
-                  "caracteristiques": {
+                  "characteristics": {
                     "capacite-de-combat": {
                       "charOf": "force-mentale"
                     }
@@ -21743,7 +21743,7 @@
             },
             {
               "kind": "repartition",
-              "nombre": 3,
+              "count": 3,
               "autour": {
                 "de": "cible",
                 "metres": 2
@@ -22286,7 +22286,7 @@
                     "etat": {
                       "id": "epice"
                     },
-                    "nombre": 1,
+                    "count": 1,
                     "cibleObjet": {
                       "dans": "possessions",
                       "nature": "aliment"
@@ -22312,7 +22312,7 @@
                         "id": "alcool-rude-verre"
                       }
                     },
-                    "quantite": 10,
+                    "count": 10,
                     "cibleObjet": {
                       "dans": "possessions",
                       "nature": "liquide"
@@ -22515,7 +22515,7 @@
                       "id": "vdm-mouvements-du-vortex"
                     },
                     "petits": {
-                      "nombre": {
+                      "count": {
                         "every": 2,
                         "formule": 1,
                         "de": "option"
@@ -24953,7 +24953,7 @@
               "difficulty": "intermediaire",
               "difficultyBy": [
                 {
-                  "cond": {
+                  "when": {
                     "kind": "slThreshold",
                     "op": ">=",
                     "value": 3,
@@ -24962,7 +24962,7 @@
                   "crans": -3
                 },
                 {
-                  "cond": {
+                  "when": {
                     "kind": "slThreshold",
                     "op": ">=",
                     "value": 2,
@@ -24971,7 +24971,7 @@
                   "crans": -2
                 },
                 {
-                  "cond": {
+                  "when": {
                     "kind": "slThreshold",
                     "op": ">=",
                     "value": 1,
@@ -25882,7 +25882,7 @@
                     "charme",
                     "commandement"
                   ],
-                  "quand": {
+                  "when": {
                     "kind": "ecartAvecLInterlocuteur",
                     "ecart": "statut",
                     "op": "<=",

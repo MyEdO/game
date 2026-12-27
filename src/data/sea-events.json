@@ -48,7 +48,7 @@
                 "op": "combatEnMer",
                 "adversaire": {
                   "id": "triton",
-                  "nombre": 1
+                  "count": 1
                 },
                 "victoire": {
                   "kind": "effet",
@@ -196,7 +196,7 @@
                         "op": "combatEnMer",
                         "adversaire": {
                           "id": "hydre-d-os",
-                          "nombre": 1
+                          "count": 1
                         },
                         "repousseAPct": 50
                       }
@@ -210,7 +210,7 @@
                         "op": "combatEnMer",
                         "adversaire": {
                           "id": "sangsue-des-abysses",
-                          "nombre": 1
+                          "count": 1
                         },
                         "repousseAPct": 50
                       }
@@ -224,7 +224,7 @@
                         "op": "combatEnMer",
                         "adversaire": {
                           "id": "gargantuan",
-                          "nombre": 1
+                          "count": 1
                         },
                         "repousseAPct": 50
                       }
@@ -238,7 +238,7 @@
                         "op": "combatEnMer",
                         "adversaire": {
                           "id": "leviathan-noir",
-                          "nombre": 1
+                          "count": 1
                         },
                         "repousseAPct": 50
                       }
@@ -414,7 +414,7 @@
                 },
                 "equipage": {
                   "id": "humain",
-                  "nombre": 45
+                  "count": 45
                 }
               }
             ]
@@ -542,7 +542,7 @@
               {
                 "op": "narrative",
                 "text": "combien d'initiés sensibles à ses paroles il a rassemblés",
-                "nombre": {
+                "count": {
                   "dice": {
                     "n": 1,
                     "sides": 10
@@ -684,7 +684,7 @@
                             ]
                           }
                         },
-                        "nombre": {
+                        "count": {
                           "dice": {
                             "n": 1,
                             "sides": 10
@@ -744,7 +744,7 @@
                         "op": "combatEnMer",
                         "adversaire": {
                           "id": "kharibde",
-                          "nombre": 1
+                          "count": 1
                         },
                         "repousseAPct": 50
                       }
@@ -758,7 +758,7 @@
                         "op": "combatEnMer",
                         "adversaire": {
                           "id": "anguille-macheprise",
-                          "nombre": 1,
+                          "count": 1,
                           "optionals": [
                             {
                               "id": "nuee"
@@ -777,7 +777,7 @@
                         "op": "combatEnMer",
                         "adversaire": {
                           "id": "syrene-bleue",
-                          "nombre": 3
+                          "count": 3
                         },
                         "repousseAPct": 50
                       }
@@ -791,7 +791,7 @@
                         "op": "combatEnMer",
                         "adversaire": {
                           "id": "wyrm-des-mers",
-                          "nombre": 1
+                          "count": 1
                         },
                         "repousseAPct": 50
                       }
@@ -879,7 +879,7 @@
                 },
                 "equipage": {
                   "id": "humain",
-                  "nombre": 25
+                  "count": 25
                 },
                 "chef": {
                   "id": "jaego-roth"
@@ -1042,7 +1042,7 @@
                             ]
                           }
                         },
-                        "nombre": {
+                        "count": {
                           "dice": {
                             "n": 1,
                             "sides": 10
@@ -3496,7 +3496,7 @@
             "ops": [
               {
                 "op": "constructeurDEscale",
-                "competence": 68,
+                "valeur": 68,
                 "duree": {
                   "dice": {
                     "n": 1,

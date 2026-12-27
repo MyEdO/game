@@ -114,7 +114,7 @@ export const fenetreDeDeterminationSchema = z.union([
  *  réconciliation appelle NU. */
 export const CHAMPS_EXCLUS_DE_CARRIED = [
   'finDeRencontre', 'perRound', 'lockedUntil', 'unlockBy',
-  'escapeStrength', 'escapeThreshold', 'entangleOnFail', 'struggleDamage', 'difficulte', 'argDifficulty', 'grapple',
+  'escapeStrength', 'escapeThreshold', 'entangleOnFail', 'struggleDamage', 'difficulty', 'argDifficulty', 'grapple',
 ] as const;
 
 /** Refus du payload `condition` : `perRound` + durée d'HORLOGE, mot pour mot comme `applyOps` le lève
@@ -222,7 +222,7 @@ export const cibleObjetSchema = nommerChamps(z.strictObject({
   deValeur: z.literal(true).optional(),
   encMax: formuleAuDRSchema.optional(),
   unePartie: z.literal(true).optional(),
-  nombre: enumNomme({ tous: 'tous' }).optional(),
+  count: enumNomme({ tous: 'tous' }).optional(),
   sol: z.literal(true).optional(),
   decor: z.literal(true).optional(),
   groupe: ref('weaponGroup').optional(),
@@ -230,7 +230,7 @@ export const cibleObjetSchema = nommerChamps(z.strictObject({
   dans: { label: 'Où' },
   nature: { label: 'Nature' },
   deValeur: { label: 'De valeur', hint: 'Seulement ce qui a un prix' },
-  nombre: { label: 'Nombre', hint: 'Vide : un seul, au choix du lanceur' },
+  count: { label: 'Nombre', hint: 'Vide : un seul, au choix du lanceur' },
   matiere: { label: 'Matière' },
   magique: { label: 'Magique', hint: 'Non : jamais un objet magique' },
   encMax: { label: 'Encombrement maximal' },
@@ -332,10 +332,10 @@ export const substitutionDeCaracteristiqueSchema = structureDuDomaine(nommerCham
 /** Les Caractéristiques dont le porteur réussit d'office tout Test, Compétences comprises (`reussiteDOfficeDe`), au DR `dr`
  *  (absent : +0). LDB 85 l.142 ; CRB 115 l.70 */
 export const reussiteDOfficeSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  caracteristiques: listeSansCle(z.array(charKeySchema).min(1)),
+  characteristics: listeSansCle(z.array(charKeySchema).min(1)),
   dr: z.number().int().min(0).optional(),
 }), {
-  caracteristiques: { label: 'Caractéristiques réussies d’office' },
+  characteristics: { label: 'Caractéristiques réussies d’office' },
   dr: { label: 'DR de la réussite', hint: 'Absent : +0 DR' },
 }), { raison: 'la réussite d’office aux Tests d’un porteur : seules les capacités des Traits la composent', ticket: 7422 });
 /** La quantité `formule` gagnée à chaque tranche de `every` DR (`quantiteParDR`, `engine/formule.ts`) : les mètres d'une
@@ -677,7 +677,7 @@ export const usageDeModificateurSchema = enumNomme(AU_PROCHAIN);
 export const usageDeTestModSchema = enumNomme({ ...AU_PROCHAIN, auChoix: 'à un jet de sa portée, au choix du porteur' });
 export const META_DE_PORTEE_DU_TEST = {
   skills: { label: 'Compétences visées', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, characteristic: { label: 'caractéristique' },
-  contexte: { label: 'contexte du Test', hint: 'Absent : tout Test' }, quand: { label: 'quand', hint: 'Absent : à tout Test de sa portée' },
+  contexte: { label: 'contexte du Test', hint: 'Absent : tout Test' }, when: { label: 'quand', hint: 'Absent : à tout Test de sa portée' },
 } as const;
 
 /** Les bornes d'un `testMod` : les Groupes s'y nomment ou s'y lisent à l'événement, `psych` n'y borne que le contexte `psych`,

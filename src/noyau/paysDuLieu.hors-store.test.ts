@@ -44,7 +44,7 @@ const auPays = (s: Jeu, scores: Record<string, number>): Partial<Jeu> => ({ post
   const { jauges, ...e }: EtatDesPostes = s.postesDesLieux[lieu as never] ?? {};
   return [lieu, { ...e, jauges: { ...jauges, prosperite: { score: n, depuis: s.gameTime } } }];
 })) } });
-const abrites = (o: PartieAuGroupe, lieu: string) => refugiesDuLieu(etat(o), lieu as never).map(([origine, e]) => [origine, e.milice?.[0].nombre]);
+const abrites = (o: PartieAuGroupe, lieu: string) => refugiesDuLieu(etat(o), lieu as never).map(([origine, e]) => [origine, e.milice?.[0].count]);
 const milices = (o: PartieAuGroupe) => [A, B, C, D].map((l) => auLieu(o, l, 'milice'));
 type Sous = NonNullable<Parameters<typeof partie>[1]>;
 
@@ -182,7 +182,7 @@ describe('ses soldats sans maître se font brigands', () => {
     const id = poserSous(o, 'Perdus', ['p'], B, GUILDE, 'conquerants');
     return rouverte(o, (s) => ({ compagnies: s.compagnies.map((c) => (c.id === id ? { ...c, effectif: garnison(n) as never, reserve: c.reserve.map((m) => ({ ...m, heros: { ...m.heros, dead: true } })) } : c)) }), sous(de));
   };
-  const bandes = (o: PartieAuGroupe) => etat(o).compagnies.filter((c) => c.faction === BELLIGERANTE).map((c) => [c.reserve.length, c.effectif?.garnison?.[0].nombre ?? 0]);
+  const bandes = (o: PartieAuGroupe) => etat(o).compagnies.filter((c) => c.faction === BELLIGERANTE).map((c) => [c.reserve.length, c.effectif?.garnison?.[0].count ?? 0]);
 
   it('ils forment une bande où ils se sont dispersés, ses membres pris parmi eux ; les suivants la rejoignent', () => {
     const o = sansMaitre(10);

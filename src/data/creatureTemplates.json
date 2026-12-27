@@ -8,7 +8,7 @@
       "page": 353,
       "note": "CRB 113 l.11-25"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 15,
       "capacite-de-tir": 15,
       "force": 15,
@@ -18,7 +18,7 @@
       "force-mentale": 15,
       "sociabilite": 5
     },
-    "competences": [
+    "skills": [
       {
         "plus": 15,
         "emplacements": [
@@ -112,7 +112,7 @@
       "page": 353,
       "note": "CRB 113 l.31-45 ; l’exemple d’Ungrakk imprime Commandement 50 (CRB 114 l.81), contre Soc 25 + 30 = 55 à la table du Commander"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 20,
       "capacite-de-tir": 20,
       "force": 20,
@@ -122,7 +122,7 @@
       "force-mentale": 20,
       "sociabilite": 15
     },
-    "competences": [
+    "skills": [
       {
         "plus": 20,
         "emplacements": [
@@ -222,13 +222,13 @@
       "page": 353,
       "note": "CRB 113 l.51-61"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 10,
       "force": 10,
       "endurance": 10,
       "force-mentale": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 10,
         "emplacements": [
@@ -258,13 +258,13 @@
       "page": 353,
       "note": "CRB 113 l.67-77"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-tir": 10,
       "initiative": 10,
       "agilite": 10,
       "force-mentale": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 10,
         "emplacements": [
@@ -299,14 +299,14 @@
       "page": 353,
       "note": "CRB 113 l.83-97"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 15,
       "force": 15,
       "endurance": 15,
       "initiative": 15,
       "force-mentale": 15
     },
-    "competences": [
+    "skills": [
       {
         "plus": 15,
         "emplacements": [
@@ -392,12 +392,12 @@
       "page": 354,
       "note": "CRB 113 l.103-121"
     },
-    "caracteristiques": {
+    "characteristics": {
       "initiative": 10,
       "intelligence": 10,
       "force-mentale": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 10,
         "emplacements": [
@@ -482,7 +482,7 @@
       "page": 354,
       "note": "CRB 113 l.127-145"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 10,
       "initiative": 20,
       "agilite": 15,
@@ -490,7 +490,7 @@
       "force-mentale": 20,
       "sociabilite": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 20,
         "emplacements": [
@@ -586,14 +586,14 @@
       "page": 16,
       "note": "TT 03 l.365-375, Soldier"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 5,
       "force": 5,
       "endurance": 5,
       "initiative": 10,
       "force-mentale": 5
     },
-    "competences": [
+    "skills": [
       {
         "plus": 10,
         "emplacements": [
@@ -638,7 +638,7 @@
     "options": [
       {
         "id": "monture-sanglier-de-guerre",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -659,7 +659,7 @@
       },
       {
         "id": "monture-loup-geant",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -680,7 +680,7 @@
       },
       {
         "id": "monture-araignee-geante-tt",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -700,7 +700,7 @@
       },
       {
         "id": "monture-squig-bondissant",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -733,13 +733,13 @@
       "page": 16,
       "note": "TT 03 l.381-391, Skirmisher"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-tir": 5,
       "initiative": 10,
       "agilite": 10,
       "force-mentale": 5
     },
-    "competences": [
+    "skills": [
       {
         "plus": 10,
         "emplacements": [
@@ -833,7 +833,7 @@
     "options": [
       {
         "id": "monture-sanglier-de-guerre",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -854,7 +854,7 @@
       },
       {
         "id": "monture-loup-geant",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -875,7 +875,7 @@
       },
       {
         "id": "monture-araignee-geante-tt",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -909,7 +909,7 @@
       "page": 16,
       "note": "TT 03 l.397-407, Elite"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 10,
       "force": 10,
       "endurance": 10,
@@ -917,7 +917,7 @@
       "agilite": 10,
       "force-mentale": 15
     },
-    "competences": [
+    "skills": [
       {
         "plus": 15,
         "emplacements": [
@@ -1001,7 +1001,7 @@
     "options": [
       {
         "id": "monture-sanglier-de-guerre",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -1022,7 +1022,7 @@
       },
       {
         "id": "monture-loup-geant",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -1043,7 +1043,7 @@
       },
       {
         "id": "monture-araignee-geante-tt",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -1063,7 +1063,7 @@
       },
       {
         "id": "monture-squig-bondissant",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -1097,7 +1097,7 @@
       "page": 17,
       "note": "TT 03 l.413-425, Chief ; l’exemple du Chef Gobelin de la Nuit (TT 03 l.347-359) donne Force Mentale +15 et Corps à corps +20, contre +25 et +15 à la table du Chief"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 25,
       "capacite-de-tir": 10,
       "force": 15,
@@ -1108,7 +1108,7 @@
       "force-mentale": 25,
       "sociabilite": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 15,
         "emplacements": [
@@ -1262,7 +1262,7 @@
       },
       {
         "id": "projectiles-arc",
-        "competences": [
+        "skills": [
           {
             "plus": 10,
             "emplacements": [
@@ -1277,7 +1277,7 @@
       },
       {
         "id": "monture-sanglier-de-guerre",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -1299,7 +1299,7 @@
       },
       {
         "id": "monture-loup-geant",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -1320,7 +1320,7 @@
       },
       {
         "id": "monture-araignee-geante-tt",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -1340,7 +1340,7 @@
       },
       {
         "id": "monture-squig-geant",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -1374,14 +1374,14 @@
       "page": 17,
       "note": "TT 03 l.453-465, Shaman ; Shamans and Armour (TT 03 l.485-487) ; Domaines par peuple (TT 11 l.25-57)"
     },
-    "caracteristiques": {
+    "characteristics": {
       "endurance": 5,
       "initiative": 15,
       "dexterite": 10,
       "intelligence": 15,
       "force-mentale": 15
     },
-    "competences": [
+    "skills": [
       {
         "plus": 5,
         "emplacements": [
@@ -1477,7 +1477,7 @@
     "options": [
       {
         "id": "monture-sanglier-de-guerre",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -1498,7 +1498,7 @@
       },
       {
         "id": "monture-loup-geant",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -1519,7 +1519,7 @@
       },
       {
         "id": "monture-araignee-geante-tt",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -1539,7 +1539,7 @@
       },
       {
         "id": "monture-squig-geant",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -1575,7 +1575,7 @@
       "page": 17,
       "note": "TT 03 l.431-443, Warlord"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 35,
       "capacite-de-tir": 10,
       "force": 25,
@@ -1586,7 +1586,7 @@
       "force-mentale": 35,
       "sociabilite": 15
     },
-    "competences": [
+    "skills": [
       {
         "plus": 25,
         "emplacements": [
@@ -1756,7 +1756,7 @@
       },
       {
         "id": "projectiles-arc",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -1771,7 +1771,7 @@
       },
       {
         "id": "monture-sanglier-de-guerre",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -1793,7 +1793,7 @@
       },
       {
         "id": "monture-loup-geant",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -1814,7 +1814,7 @@
       },
       {
         "id": "monture-araignee-geante-tt",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -1834,7 +1834,7 @@
       },
       {
         "id": "monture-squig-geant",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -1869,7 +1869,7 @@
       "page": 17,
       "note": "TT 03 l.471-483, Shaman Lord ; Shamans and Armour (TT 03 l.485-487) ; Domaines par peuple (TT 11 l.25-57)"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 10,
       "force": 5,
       "endurance": 15,
@@ -1880,7 +1880,7 @@
       "force-mentale": 30,
       "sociabilite": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 20,
         "emplacements": [
@@ -2007,7 +2007,7 @@
     "options": [
       {
         "id": "monture-sanglier-de-guerre",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -2028,7 +2028,7 @@
       },
       {
         "id": "monture-loup-geant",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -2049,7 +2049,7 @@
       },
       {
         "id": "monture-araignee-geante-tt",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -2069,7 +2069,7 @@
       },
       {
         "id": "monture-squig-geant",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -2089,7 +2089,7 @@
       },
       {
         "id": "grande-waaagh-en-second",
-        "competences": [
+        "skills": [
           {
             "plus": 20,
             "emplacements": [
@@ -2111,7 +2111,7 @@
             "domaine": {
               "id": "waaagh-majeure"
             },
-            "nombre": 2
+            "count": 2
           }
         ],
         "pour": [
@@ -2120,7 +2120,7 @@
       },
       {
         "id": "petite-waaagh-en-second",
-        "competences": [
+        "skills": [
           {
             "plus": 20,
             "emplacements": [
@@ -2142,7 +2142,7 @@
             "domaine": {
               "id": "waaagh-mineure"
             },
-            "nombre": 2
+            "count": 2
           }
         ],
         "pour": [
@@ -2168,7 +2168,7 @@
       "page": 88,
       "note": "TT 10 l.133-139, River Troll Type Template"
     },
-    "caracteristiques": {
+    "characteristics": {
       "initiative": 5
     },
     "ajouteTraits": [
@@ -2202,10 +2202,10 @@
       "page": 88,
       "note": "TT 10 l.117-127, Stone Troll Type Template"
     },
-    "caracteristiques": {
+    "characteristics": {
       "endurance": 5
     },
-    "competences": [
+    "skills": [
       {
         "plus": 10,
         "emplacements": [
@@ -2251,7 +2251,7 @@
       "page": 88,
       "note": "TT 10 l.145-153, Chaos Troll Type Template"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 10,
       "force": 5,
       "initiative": 5,
@@ -2290,7 +2290,7 @@
       "page": 88,
       "note": "TT 10 l.159-169, Bile Troll Type Template"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": -10,
       "endurance": 10,
       "initiative": 5,
@@ -2336,7 +2336,7 @@
       "page": 89,
       "note": "TT 10 l.175-183, Old Troll Character Template"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 10,
       "force": 10,
       "endurance": 10,
@@ -2378,7 +2378,7 @@
       "page": 89,
       "note": "TT 10 l.189-195, Hungry Troll Character Template"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 10,
       "initiative": 10,
       "agilite": 5,
@@ -2407,7 +2407,7 @@
       "page": 89,
       "note": "TT 10 l.201-207, Hulking Troll Character Template"
     },
-    "caracteristiques": {
+    "characteristics": {
       "force": 5,
       "endurance": 5,
       "initiative": -3,
@@ -2436,14 +2436,14 @@
       "page": 89,
       "note": "TT 10 l.217-227, River Troll Hag Template"
     },
-    "caracteristiques": {
+    "characteristics": {
       "force": 10,
       "endurance": 10,
       "initiative": 5,
       "intelligence": 30,
       "force-mentale": 20
     },
-    "competences": [
+    "skills": [
       {
         "plus": 20,
         "emplacements": [
@@ -2524,14 +2524,14 @@
       "page": 16,
       "note": "TT 03 l.365-375, Soldier ; Ogres and Templates : Ironfist compté comme Buckler (Bouclier (Targe)) (TT 09 l.42)"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 5,
       "force": 5,
       "endurance": 5,
       "initiative": 10,
       "force-mentale": 5
     },
-    "competences": [
+    "skills": [
       {
         "plus": 10,
         "emplacements": [
@@ -2586,13 +2586,13 @@
       "page": 16,
       "note": "TT 03 l.381-391, Skirmisher ; TT 09 l.44, Ogres and Templates : Hunter : Projectiles (Lancer) et trois javelots"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-tir": 5,
       "initiative": 10,
       "agilite": 10,
       "force-mentale": 5
     },
-    "competences": [
+    "skills": [
       {
         "plus": 10,
         "emplacements": [
@@ -2648,7 +2648,7 @@
       "page": 16,
       "note": "TT 03 l.397-407, Elite ; TT 09 l.46, Ogres and Templates : Ironguts ; Ironfist compté comme Buckler (Bouclier (Targe)) (TT 09 l.42)"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 10,
       "force": 10,
       "endurance": 10,
@@ -2656,7 +2656,7 @@
       "agilite": 10,
       "force-mentale": 15
     },
-    "competences": [
+    "skills": [
       {
         "plus": 15,
         "emplacements": [
@@ -2740,7 +2740,7 @@
     "options": [
       {
         "id": "monture-mournfang",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -2772,7 +2772,7 @@
       "page": 17,
       "note": "TT 03 l.413-425, Chief ; l’exemple du Chef Gobelin de la Nuit (TT 03 l.347-359) donne Force Mentale +15 et Corps à corps +20, contre +25 et +15 à la table du Chief ; TT 09 l.52, Ogres and Templates : Bruiser ; Ironfist compté comme Buckler (Bouclier (Targe)) (TT 09 l.42)"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 25,
       "capacite-de-tir": 10,
       "force": 15,
@@ -2783,7 +2783,7 @@
       "force-mentale": 25,
       "sociabilite": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 15,
         "emplacements": [
@@ -2937,7 +2937,7 @@
       },
       {
         "id": "projectiles-arc",
-        "competences": [
+        "skills": [
           {
             "plus": 10,
             "emplacements": [
@@ -2952,7 +2952,7 @@
       },
       {
         "id": "monture-mournfang",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -2984,7 +2984,7 @@
       "page": 17,
       "note": "TT 03 l.431-443, Warlord ; TT 09 l.52, Ogres and Templates : Tyrant ; Ironfist compté comme Buckler (Bouclier (Targe)) (TT 09 l.42)"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 35,
       "capacite-de-tir": 10,
       "force": 25,
@@ -2995,7 +2995,7 @@
       "force-mentale": 35,
       "sociabilite": 15
     },
-    "competences": [
+    "skills": [
       {
         "plus": 25,
         "emplacements": [
@@ -3165,7 +3165,7 @@
       },
       {
         "id": "projectiles-arc",
-        "competences": [
+        "skills": [
           {
             "plus": 15,
             "emplacements": [
@@ -3192,14 +3192,14 @@
       "page": 17,
       "note": "TT 03 l.453-465, Shaman ; Shamans and Armour (TT 03 l.485-487) ; TT 09 l.48-50, Ogres and Templates : Butcher : bonus d’Intelligence et d’Endurance échangés, Domaine de la Gueule (ADE II 2 l.776)"
     },
-    "caracteristiques": {
+    "characteristics": {
       "endurance": 15,
       "initiative": 15,
       "dexterite": 10,
       "intelligence": 5,
       "force-mentale": 15
     },
-    "competences": [
+    "skills": [
       {
         "plus": 5,
         "emplacements": [
@@ -3299,7 +3299,7 @@
       "page": 17,
       "note": "TT 03 l.471-483, Shaman Lord ; Shamans and Armour (TT 03 l.485-487) ; TT 09 l.48-50, Ogres and Templates : Slaughtermaster : bonus d’Intelligence et d’Endurance échangés, Domaine de la Gueule (ADE II 2 l.776)"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 10,
       "force": 5,
       "endurance": 35,
@@ -3310,7 +3310,7 @@
       "force-mentale": 30,
       "sociabilite": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 20,
         "emplacements": [
@@ -3441,14 +3441,14 @@
       "page": 17,
       "note": "TT 03 l.453-465, Shaman ; Shamans and Armour (TT 03 l.485-487) ; TT 09 l.48-50, Ogres and Templates : Firebelly : bonus d’Intelligence et d’Endurance échangés, Domaine du Feu"
     },
-    "caracteristiques": {
+    "characteristics": {
       "endurance": 15,
       "initiative": 15,
       "dexterite": 10,
       "intelligence": 5,
       "force-mentale": 15
     },
-    "competences": [
+    "skills": [
       {
         "plus": 5,
         "emplacements": [
@@ -3562,7 +3562,7 @@
       "page": 23,
       "note": "EERC 027 l.17"
     },
-    "caracteristiques": {},
+    "characteristics": {},
     "caracteristiquesFixees": {
       "intelligence": 0,
       "force-mentale": 0,
@@ -3612,7 +3612,7 @@
       "page": 23,
       "note": "EERC 027 l.17"
     },
-    "caracteristiques": {},
+    "characteristics": {},
     "caracteristiquesFixees": {
       "intelligence": 0,
       "force-mentale": 0,
@@ -3667,7 +3667,7 @@
       "page": 23,
       "note": "EERC 027 l.17"
     },
-    "caracteristiques": {},
+    "characteristics": {},
     "caracteristiquesFixees": {
       "intelligence": 0,
       "force-mentale": 0,
@@ -3707,7 +3707,7 @@
       "page": 8,
       "note": "TNP 06 l.7-19, Mass Grave Dead"
     },
-    "caracteristiques": {
+    "characteristics": {
       "force": 20,
       "endurance": 20,
       "agilite": -5,
@@ -3780,7 +3780,7 @@
       "page": 8,
       "note": "TNP 07 l.7-21, Liche Corpsemaster ; TNP 12 l.5, Ride (Corpse Cart) ; Focalisation au Dhar de la Magie noire (LDB 45 l.109)"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 10,
       "capacite-de-tir": 20,
       "endurance": 10,
@@ -3789,7 +3789,7 @@
       "force-mentale": 45,
       "sociabilite": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 10,
         "emplacements": [
@@ -3880,14 +3880,14 @@
           "domaine": {
             "id": "necromancie"
           },
-          "nombre": 1
+          "count": 1
         }
       ]
     },
     "options": [
       {
         "id": "charrette-a-cadavres",
-        "competences": [
+        "skills": [
           {
             "plus": 20,
             "emplacements": [
@@ -3916,7 +3916,7 @@
       "page": 8,
       "note": "TNP 08 l.7-21, Liche Lord ; TNP 12 l.5, Ride (Corpse Cart)"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 20,
       "capacite-de-tir": 20,
       "endurance": 20,
@@ -3926,7 +3926,7 @@
       "force-mentale": 70,
       "sociabilite": 20
     },
-    "competences": [
+    "skills": [
       {
         "plus": 20,
         "emplacements": [
@@ -4049,14 +4049,14 @@
           "domaine": {
             "id": "necromancie"
           },
-          "nombre": 3
+          "count": 3
         }
       ]
     },
     "options": [
       {
         "id": "charrette-a-cadavres",
-        "competences": [
+        "skills": [
           {
             "plus": 20,
             "emplacements": [
@@ -4085,7 +4085,7 @@
       "page": 9,
       "note": "TNP 09 l.7-17, Wight"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 15,
       "capacite-de-tir": 10,
       "force": 10,
@@ -4095,7 +4095,7 @@
       "force-mentale": 10,
       "sociabilite": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 10,
         "emplacements": [
@@ -4179,7 +4179,7 @@
       "page": 9,
       "note": "TNP 10 l.7-17, Wight Champion ; Plate Armour à l’Armure 3 de l’exemple, Mheava (TNP 18 l.23)"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 30,
       "capacite-de-tir": 20,
       "force": 20,
@@ -4189,7 +4189,7 @@
       "force-mentale": 40,
       "sociabilite": 30
     },
-    "competences": [
+    "skills": [
       {
         "plus": 20,
         "emplacements": [
@@ -4293,7 +4293,7 @@
       "page": 10,
       "note": "TNP 13, Skeletal Steed ; TNP 12 l.7"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": -10,
       "capacite-de-tir": -10,
       "initiative": -10,
@@ -4376,7 +4376,7 @@
       "page": 10,
       "note": "TNP 14, Rotting Mount ; TNP 12 l.7"
     },
-    "caracteristiques": {
+    "characteristics": {
       "initiative": -25,
       "agilite": -20
     },
@@ -4386,7 +4386,7 @@
       "sociabilite": 0
     },
     "moitie": {
-      "caracteristiques": [
+      "characteristics": [
         "capacite-de-combat"
       ],
       "traits": [
@@ -4474,11 +4474,11 @@
       "page": 10,
       "note": "TNP 12 l.5, Undead Mounts"
     },
-    "caracteristiques": {},
+    "characteristics": {},
     "options": [
       {
         "id": "monture-decharne",
-        "competences": [
+        "skills": [
           {
             "plus": 20,
             "emplacements": [
@@ -4500,7 +4500,7 @@
       },
       {
         "id": "destrier-squelettique",
-        "competences": [
+        "skills": [
           {
             "plus": 20,
             "emplacements": [
@@ -4522,7 +4522,7 @@
       },
       {
         "id": "charrette-a-cadavres",
-        "competences": [
+        "skills": [
           {
             "plus": 20,
             "emplacements": [
@@ -4559,13 +4559,13 @@
       "page": 8,
       "note": "WBM 08 l.7-17, Chosen ; Full Plate Armour à l’Armure 5 des exemples (WBM 19 l.17 ; WBM 21 l.17)"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 10,
       "force": 5,
       "endurance": 5,
       "initiative": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 10,
         "emplacements": [
@@ -4681,13 +4681,13 @@
       "page": 8,
       "note": "WBM 09 l.7-17, Chaos Knight ; Full Plate Armour à l’Armure 5 des exemples (WBM 19 l.17 ; WBM 21 l.17)"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 10,
       "force": 5,
       "initiative": 5,
       "agilite": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 10,
         "emplacements": [
@@ -4764,7 +4764,7 @@
       "page": 8,
       "note": "WBM 10 l.7-19, Forsaken ; Full Plate Armour à l’Armure 5 des exemples (WBM 19 l.17 ; WBM 21 l.17) ; Beweaponed Extremities tenues pour un Coup-de-poing (WBM 10 l.19)"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": -15,
       "capacite-de-tir": -30,
       "initiative": -10,
@@ -4773,7 +4773,7 @@
       "force-mentale": 15,
       "sociabilite": -20
     },
-    "competences": [
+    "skills": [
       {
         "plus": 10,
         "emplacements": [
@@ -4827,7 +4827,7 @@
       "page": 9,
       "note": "WBM 11 l.7-19, Exalted Hero ; Full Plate Armour à l’Armure 5 des exemples (WBM 19 l.17 ; WBM 21 l.17)"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 25,
       "capacite-de-tir": 10,
       "force": 15,
@@ -4838,7 +4838,7 @@
       "force-mentale": 25,
       "sociabilite": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 15,
         "emplacements": [
@@ -4972,7 +4972,7 @@
     "options": [
       {
         "id": "destrier-du-chaos",
-        "competences": [
+        "skills": [
           {
             "plus": 20,
             "emplacements": [
@@ -4998,7 +4998,7 @@
       "page": 9,
       "note": "WBM 12 l.7-19, Chaos Lord ; Full Plate Armour à l’Armure 5 des exemples (WBM 19 l.17 ; WBM 21 l.17)"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 35,
       "capacite-de-tir": 10,
       "force": 25,
@@ -5009,7 +5009,7 @@
       "force-mentale": 35,
       "sociabilite": 15
     },
-    "competences": [
+    "skills": [
       {
         "plus": 25,
         "emplacements": [
@@ -5154,7 +5154,7 @@
     "options": [
       {
         "id": "destrier-du-chaos",
-        "competences": [
+        "skills": [
           {
             "plus": 20,
             "emplacements": [
@@ -5180,7 +5180,7 @@
       "page": 9,
       "note": "WBM 15 l.7-21, Chaos Sorcerer ; WBM 13 l.5, Spell Lists ; WBM 14 l.5, Chaos Sorcerers and Armour"
     },
-    "caracteristiques": {
+    "characteristics": {
       "endurance": 10,
       "initiative": 15,
       "dexterite": 10,
@@ -5188,7 +5188,7 @@
       "force-mentale": 20,
       "sociabilite": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 5,
         "emplacements": [
@@ -5305,7 +5305,7 @@
     "options": [
       {
         "id": "destrier-du-chaos",
-        "competences": [
+        "skills": [
           {
             "plus": 20,
             "emplacements": [
@@ -5351,7 +5351,7 @@
       "page": 9,
       "note": "WBM 16 l.7-21, Chaos Sorcerer Lord ; WBM 13 l.5, Spell Lists ; WBM 14 l.5, Chaos Sorcerers and Armour"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 10,
       "force": 5,
       "endurance": 15,
@@ -5362,7 +5362,7 @@
       "force-mentale": 30,
       "sociabilite": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 20,
         "emplacements": [
@@ -5510,7 +5510,7 @@
     "options": [
       {
         "id": "destrier-du-chaos",
-        "competences": [
+        "skills": [
           {
             "plus": 20,
             "emplacements": [
@@ -5556,7 +5556,7 @@
       "page": 115,
       "note": "Salzenmund 59 l.39-41"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 10,
       "capacite-de-tir": 5,
       "endurance": 5,
@@ -5565,7 +5565,7 @@
       "intelligence": -5,
       "sociabilite": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 8,
         "emplacements": [
@@ -5624,14 +5624,14 @@
       "page": 115,
       "note": "Salzenmund 59 l.51-59 ; Focalisation 56 imprimée sous la Force Mentale : l’Avance au plus bas"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 10,
       "initiative": 10,
       "intelligence": 20,
       "force-mentale": 10,
       "sociabilite": 15
     },
-    "competences": [
+    "skills": [
       {
         "plus": 6,
         "emplacements": [
@@ -5700,7 +5700,7 @@
       "page": 115,
       "note": "Salzenmund 59 l.69-75"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 5,
       "force": -15,
       "initiative": 20,
@@ -5708,7 +5708,7 @@
       "force-mentale": 10,
       "sociabilite": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 60,
         "emplacements": [
@@ -5761,7 +5761,7 @@
       "page": 116,
       "note": "Salzenmund 59 l.85-95 ; Charme 47 et Focalisation 60 imprimés sous leur Caractéristique : l’Avance au plus bas ; Protection sans Indice imprimé : 9"
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": -10,
       "capacite-de-tir": -10,
       "endurance": 15,
@@ -5771,7 +5771,7 @@
       "force-mentale": 10,
       "sociabilite": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 20,
         "emplacements": [
@@ -5868,7 +5868,7 @@
         }
       ]
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 20,
       "capacite-de-tir": 20,
       "force": 10,
@@ -5880,7 +5880,7 @@
       "force-mentale": 20,
       "sociabilite": 20
     },
-    "competences": [
+    "skills": [
       {
         "plus": 5,
         "emplacements": [
@@ -6124,7 +6124,7 @@
           ]
         },
         "maison": "Armure légère, moyenne ou lourde : cuir, cuir et mailles, cuir, mailles et plates (CRB 087 l.89), tête nue, le livre donnant le heaume à part (TOS 15 l.91).",
-        "caracteristiques": {
+        "characteristics": {
           "capacite-de-combat": 20,
           "capacite-de-tir": 20,
           "force": 10,
@@ -6230,7 +6230,7 @@
         }
       ]
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 15,
       "capacite-de-tir": 10,
       "force": 10,
@@ -6242,7 +6242,7 @@
       "force-mentale": 10,
       "sociabilite": 15
     },
-    "competences": [
+    "skills": [
       {
         "plus": 5,
         "emplacements": [
@@ -6520,7 +6520,7 @@
         }
       ]
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 10,
       "capacite-de-tir": 5,
       "force": 5,
@@ -6531,7 +6531,7 @@
       "force-mentale": 5,
       "sociabilite": 5
     },
-    "competences": [
+    "skills": [
       {
         "plus": 5,
         "emplacements": [
@@ -6690,7 +6690,7 @@
           ]
         },
         "maison": "Armure légère, moyenne ou lourde : cuir, cuir et mailles, cuir, mailles et plates (CRB 087 l.89), tête nue, le livre donnant le heaume à part (TOS 15 l.91).",
-        "caracteristiques": {
+        "characteristics": {
           "capacite-de-combat": 10,
           "capacite-de-tir": 5,
           "force": 5,
@@ -6698,7 +6698,7 @@
           "agilite": 10,
           "force-mentale": 10
         },
-        "competences": [
+        "skills": [
           {
             "plus": 5,
             "emplacements": [
@@ -6822,8 +6822,8 @@
         }
       ]
     },
-    "caracteristiques": {},
-    "competences": [
+    "characteristics": {},
+    "skills": [
       {
         "plus": 5,
         "emplacements": [
@@ -6925,12 +6925,12 @@
         }
       ]
     },
-    "caracteristiques": {
+    "characteristics": {
       "force": 10,
       "endurance": 5,
       "sociabilite": 5
     },
-    "competences": [
+    "skills": [
       {
         "plus": 5,
         "emplacements": [
@@ -7005,12 +7005,12 @@
         }
       ]
     },
-    "caracteristiques": {
+    "characteristics": {
       "initiative": 10,
       "agilite": 5,
       "dexterite": 5
     },
-    "competences": [
+    "skills": [
       {
         "plus": 5,
         "emplacements": [
@@ -7126,7 +7126,7 @@
         }
       ]
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 5,
       "capacite-de-tir": 10,
       "initiative": 5,
@@ -7134,7 +7134,7 @@
       "intelligence": 5,
       "force-mentale": 5
     },
-    "competences": [
+    "skills": [
       {
         "plus": 5,
         "emplacements": [
@@ -7288,7 +7288,7 @@
         }
       ]
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 5,
       "initiative": 10,
       "agilite": 5,
@@ -7297,7 +7297,7 @@
       "force-mentale": 20,
       "sociabilite": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 10,
         "emplacements": [
@@ -7420,13 +7420,13 @@
           ]
         },
         "maison": "Le gabarit tire ses Sorts d’un seul Domaine au choix ; le livre permet d’en mêler plusieurs. Le Talent Pacte d’âme (TOS 17 l.265) relève de la Magie noire (TOS 27).",
-        "caracteristiques": {
+        "characteristics": {
           "initiative": 10,
           "intelligence": 15,
           "force-mentale": 15,
           "sociabilite": 10
         },
-        "competences": [
+        "skills": [
           {
             "plus": 5,
             "emplacements": [
@@ -7515,7 +7515,7 @@
         }
       ]
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 5,
       "initiative": 20,
       "agilite": 10,
@@ -7524,7 +7524,7 @@
       "force-mentale": 30,
       "sociabilite": 20
     },
-    "competences": [
+    "skills": [
       {
         "plus": 10,
         "emplacements": [
@@ -7654,7 +7654,7 @@
         }
       ]
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 10,
       "capacite-de-tir": 10,
       "force": 5,
@@ -7662,7 +7662,7 @@
       "agilite": 10,
       "force-mentale": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 5,
         "emplacements": [
@@ -7796,7 +7796,7 @@
         }
       ]
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 25,
       "capacite-de-tir": 20,
       "force": 10,
@@ -7805,7 +7805,7 @@
       "force-mentale": 15,
       "sociabilite": 20
     },
-    "competences": [
+    "skills": [
       {
         "plus": 10,
         "emplacements": [
@@ -7975,7 +7975,7 @@
         }
       ]
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 15,
       "capacite-de-tir": 10,
       "force": 15,
@@ -7983,7 +7983,7 @@
       "agilite": 10,
       "force-mentale": 15
     },
-    "competences": [
+    "skills": [
       {
         "plus": 10,
         "emplacements": [
@@ -8133,7 +8133,7 @@
             "id": "vrasha"
           }
         ],
-        "competences": [
+        "skills": [
           {
             "plus": 10,
             "emplacements": [
@@ -8190,13 +8190,13 @@
         }
       ]
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-tir": 15,
       "initiative": 10,
       "agilite": 15,
       "force-mentale": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 5,
         "emplacements": [
@@ -8331,7 +8331,7 @@
             "id": "lance"
           }
         ],
-        "competences": [
+        "skills": [
           {
             "plus": 10,
             "emplacements": [
@@ -8361,7 +8361,7 @@
       },
       {
         "id": "ombre",
-        "competences": [
+        "skills": [
           {
             "plus": 10,
             "emplacements": [
@@ -8425,7 +8425,7 @@
         }
       ]
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 10,
       "capacite-de-tir": 20,
       "force": 10,
@@ -8434,7 +8434,7 @@
       "force-mentale": 15,
       "sociabilite": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 5,
         "emplacements": [
@@ -8606,7 +8606,7 @@
         }
       ]
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 30,
       "capacite-de-tir": 20,
       "force": 10,
@@ -8617,7 +8617,7 @@
       "force-mentale": 20,
       "sociabilite": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 10,
         "emplacements": [
@@ -8844,14 +8844,14 @@
         }
       ]
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 10,
       "force": 10,
       "initiative": 10,
       "agilite": 10,
       "force-mentale": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 10,
         "emplacements": [
@@ -8981,7 +8981,7 @@
         }
       ]
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 20,
       "force": 10,
       "initiative": 20,
@@ -8990,7 +8990,7 @@
       "force-mentale": 20,
       "sociabilite": 10
     },
-    "competences": [
+    "skills": [
       {
         "plus": 10,
         "emplacements": [
@@ -9175,7 +9175,7 @@
         }
       ]
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 10,
       "capacite-de-tir": 5,
       "initiative": 10,
@@ -9184,7 +9184,7 @@
       "intelligence": 10,
       "sociabilite": 15
     },
-    "competences": [
+    "skills": [
       {
         "plus": 5,
         "emplacements": [
@@ -9304,7 +9304,7 @@
         }
       ]
     },
-    "caracteristiques": {
+    "characteristics": {
       "capacite-de-combat": 5,
       "force": 5,
       "endurance": 5,
@@ -9314,7 +9314,7 @@
       "intelligence": 5,
       "sociabilite": 15
     },
-    "competences": [
+    "skills": [
       {
         "plus": 5,
         "emplacements": [
@@ -9419,7 +9419,7 @@
         }
       ]
     },
-    "caracteristiques": {},
+    "characteristics": {},
     "options": [
       {
         "id": "legere",
@@ -9505,7 +9505,7 @@
         }
       ]
     },
-    "caracteristiques": {},
+    "characteristics": {},
     "options": [
       {
         "id": "legere",

@@ -192,7 +192,7 @@ function refuserLaRepartitionHorsDuLancer(flow: Flow<unknown>, ctx: z.Refinement
     }
     if (noeud.kind !== 'repartition') return;
     const sous = sousLeChoixDuLancement(flow, ici);
-    if (noeud.nombre === undefined && !noeud.parDR) ctx.addIssue({ code: 'custom', path: [...chemin, ...ici, 'nombre'], message: 'une répartition porte son nombre de désignations, par DR ou de base.' });
+    if (noeud.count === undefined && !noeud.parDR) ctx.addIssue({ code: 'custom', path: [...chemin, ...ici, 'count'], message: 'une répartition porte son nombre de désignations, par DR ou de base.' });
     if (chemin.length || sous.some((cle) => ['reussite', 'echec', 'options', 'effets'].includes(String(cle))))
       ctx.addIssue({ code: 'custom', path: [...chemin, ...ici], message: 'une répartition se joue une fois par lancer : l’écrire hors de tout Test, choix par cible, autre répartition ou effet différé.' });
   });
@@ -468,7 +468,7 @@ export const surmenageSchema = structureDuDomaine(nommerChamps(z.strictObject({
 /** Ce que coûtent certains résultats du dé d'un Test d'Incantation ou de Focalisation, au d100 lu de 01 à 00 : la première
  *  rangée qui vaut joue seule. EDOC 13 l.230-232, l.258 ; LDB 46 l.89 ; VDM 02 l.157 ; TOS 27 l.13 */
 export const chiffresDuTestSchema = listeSansCle(z.array(nommerChamps(z.strictObject({
-  quand: z.union([
+  resultat: z.union([
     nommerChamps(z.strictObject({ double: z.literal(true) }), { double: { label: 'double' } }),
     nommerChamps(z.strictObject({ contient: z.number().int().min(0).max(9) }), { contient: { label: 'l’un des deux dés' } }),
     nommerChamps(z.strictObject({ unites: z.number().int().min(0).max(9) }), { unites: { label: 'dé des unités' } }),
@@ -486,7 +486,7 @@ export const chiffresDuTestSchema = listeSansCle(z.array(nommerChamps(z.strictOb
   if (!v.ops && !v.imparfaite) ctx.addIssue({ code: 'custom', message: 'une rangée de chiffres joue des opérations, tire une Incantation Imparfaite, ou les deux.' });
   if (v.aggrave && !v.imparfaite) ctx.addIssue({ code: 'custom', path: ['aggrave'], message: '« aggrave » relève une Incantation Imparfaite Mineure déjà due : nommer celle que tire la rangée à défaut.' });
 }), {
-  quand: { label: 'Quand le dé donne' },
+  resultat: { label: 'Quand le dé donne' },
   zone: { label: 'Autour du lanceur', hint: 'Lui compris : chacun subit les opérations et le même tirage ; vide : le lanceur seul' },
   ops: { label: 'Opérations' },
   imparfaite: { label: 'Incantation Imparfaite' },

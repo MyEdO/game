@@ -26,7 +26,7 @@ const auSoi = (trigger: string, flow: object = ops('target', COMPLICATION)) => (
 const DOMAINE = {
   ...DOMAINE_A,
   effects: [auSoi('onSonSortDissipe'), auSoi('onRituelRompu'), auSoi('onCastResolved', { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: 5 }, alors: ops('target', COMPLICATION) })],
-  contrecoup: { chiffres: [{ quand: { unites: 8 }, ops: [{ op: 'corruption', amount: 1 }], imparfaite: 'majeure' }] },
+  contrecoup: { chiffres: [{ resultat: { unites: 8 }, ops: [{ op: 'corruption', amount: 1 }], imparfaite: 'majeure' }] },
 };
 /** Un Projectile de NI 3, sans effet propre, du Domaine de fixture. */
 const TRAIT = { ...SORT_A, id: 'trait-de-fixture', label: 'Trait', cn: 3, missile: true, damage: 6, effects: { kind: 'sequence', etapes: [] } };
@@ -45,7 +45,7 @@ const TALENT = {
       { id: 'coup', label: 'Coup', dr: 0, attribut: [{ trigger: 'onHit', on: 'victime', flow: ops('target', { op: 'wounds', amount: { indiceOf: true }, ignoreTB: true, ignoreAP: true, localisation: 'corps' }) }] },
       { id: 'siphon', label: 'Siphon', dr: 0, epargne: 'tout' }),
     auPacte('b', { id: 'forme', label: 'Forme', dr: 0, attribut: [auSoi('onCastResolved', ops('target', { op: 'grantTrait', trait: { id: 'demoniaque', value: 8 }, durationRounds: 1 }))] }),
-    auPacte('c', { id: 'torsion', label: 'Torsion', dr: 0, attribut: [auSoi('onCastResolved', { kind: 'pourChaque', qui: { auChoix: { nombre: 1, portee: 10 } }, faire: ops('target', { op: 'incantationImparfaite', gravite: 'mineure' }) })] }),
+    auPacte('c', { id: 'torsion', label: 'Torsion', dr: 0, attribut: [auSoi('onCastResolved', { kind: 'pourChaque', qui: { auChoix: { count: 1, portee: 10 } }, faire: ops('target', { op: 'incantationImparfaite', gravite: 'mineure' }) })] }),
   ] },
 };
 /** Une rangée qui éprouve les vivants à 10 m du centre, l'échec dur à la place du simple. TOS 27 l.40 */

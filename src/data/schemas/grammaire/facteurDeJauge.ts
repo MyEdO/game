@@ -12,8 +12,8 @@ export const facteurDeJaugeSchema = structureDuDomaine(nommerChamps(z.strictObje
   effect: effetSigneSchema,
   groupe: z.string().min(1).optional(),
   /** SWC 03 l.418 ; HEPG 46 l.83 */
-  aBord: structureDuDomaine(nommerChamps(z.strictObject({ quand: conditionDuPorteurSchema, min: z.number().int().min(1) }), {
-    quand: { label: 'Condition de l’occupant' },
+  aBord: structureDuDomaine(nommerChamps(z.strictObject({ when: conditionDuPorteurSchema, min: z.number().int().min(1) }), {
+    when: { label: 'Condition de l’occupant' },
     min: { label: 'Effectif minimal' },
   }), { raison: 'les occupants comptés à bord : seul un facteur de jauge le demande', ticket: 7492 }).optional(),
   source: sourceRefSchema,

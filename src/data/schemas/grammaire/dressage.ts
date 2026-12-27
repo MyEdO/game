@@ -19,13 +19,13 @@ import { structureDuDomaine } from './interne/domaine';
 export const voieDeGroupeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   groupe: ref('groupe', undefined, CIBLE_D_APPARTENANCE),
   discipline: ref('trait'),
-  competence: refOuSpec('skill'),
+  skill: refOuSpec('skill'),
   talent: ref('talent'),
   mature: difficultySchema,
 }), {
   groupe: { label: 'groupe de bêtes' },
   discipline: { label: 'discipline apprise' },
-  competence: { label: 'compétence' },
+  skill: { label: 'compétence' },
   talent: { label: 'talent qui réussit d’office' },
   mature: { label: 'difficulté pour une bête mature' },
 }), { raison: 'la voie d’un groupe de bêtes : seules les Activités de Dressage la composent', ticket: 7465 });

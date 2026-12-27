@@ -281,7 +281,7 @@ const doc = document(
     /** LDB 85 l.35, l.47, l.83, l.237, l.405 */
     bfInclus: z.literal(true).optional(),
     /** LDB 16 l.70 ; MDG 16 l.226 */
-    difficulte: z.boolean().optional(),
+    difficulty: z.boolean().optional(),
     specsSource: specsSourceSchema.optional(),
     /** LDB 79 l.73 ; LDB 50 l.9 ; #3045 */
     grantSpecGroups: z.literal(true).optional(),
@@ -343,9 +343,9 @@ const doc = document(
       label: 'Indice BF inclus',
       hint: 'L’Indice de Dégâts du Trait inclut déjà le Bonus de Force : une hausse passive du BF s’y ajoute (`bfInclus` des Dégâts)',
     },
-    difficulte: {
+    difficulty: {
       label: 'Porte une Difficulté',
-      hint: 'Une instance peut fixer la Difficulté des Tests qui éliminent l’État que le Trait inflige (`difficulte`)',
+      hint: 'Une instance peut fixer la Difficulté des Tests qui éliminent l’État que le Trait inflige (`difficulty`)',
     },
     specsSource: {
       label: 'Registre de spécialisations',
@@ -389,7 +389,7 @@ const doc = document(
   },
   /** LDB 85 l.94 ; LDB 85 l.209 ; LDB 85 */
   {
-    exiges: ['desc', 'source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['indice', 'parLocalisation', 'range', 'specsOpen', 'attaque', 'bfInclus', 'difficulte'] },
+    exiges: ['desc', 'source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['indice', 'parLocalisation', 'range', 'specsOpen', 'attaque', 'bfInclus', 'difficulty'] },
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
         exigerLeRenduDuGeste(v as EntreeAGeste, ctx);

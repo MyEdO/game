@@ -58,7 +58,7 @@ export function regimeDeLImparfaite(c: Pick<Combatant, 'talents'>, contrecoups: 
   };
 }
 
-const vaut = (quand: RangeeDeChiffres['quand'], roll: number, reussi: boolean): boolean => {
+const vaut = (quand: RangeeDeChiffres['resultat'], roll: number, reussi: boolean): boolean => {
   if ('double' in quand) return isDoubleRoll(roll);
   if ('echec' in quand) return !reussi;
   if ('valeur' in quand) return roll === quand.valeur;
@@ -84,7 +84,7 @@ export function suitesDuDe(
   const due = test.propre ?? (test.composant ? undefined : contrecoups.find((x) => x.contrecoup.sansComposant)?.contrecoup.sansComposant);
   const tirages: TirageDu[] = test.impose ? [{ severite: due === 'majeure' ? due : test.impose, sansRemede: true }] : due ? [{ severite: due }] : [];
   const rangees = porteurs.flatMap(({ chiffres, source }) => {
-    const rangee = chiffres.find((r) => vaut(r.quand, test.roll, test.reussi));
+    const rangee = chiffres.find((r) => vaut(r.resultat, test.roll, test.reussi));
     return rangee ? [{ ...rangee, source }] : [];
   });
   for (const { imparfaite, aggrave, zone } of rangees) if (imparfaite && !aggrave) tirages.push({ severite: imparfaite, ...(zone ? { zone } : {}) });

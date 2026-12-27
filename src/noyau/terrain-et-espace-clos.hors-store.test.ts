@@ -38,8 +38,8 @@ const avecPorteurs = (composition: Composition) => catalogueAvec({
   'terrains.json': [
     terrainDeTest('muraille-du-banc', { walkable: false, opaque: true }),
     terrainDeTest('dalle-du-banc'),
-    terrainDeTest('bourbier-du-banc', { difficulte: 'boue' }),
-    terrainDeTest('fondriere-du-banc', { difficulte: 'profond' }),
+    terrainDeTest('bourbier-du-banc', { terrainDifficile: 'boue' }),
+    terrainDeTest('fondriere-du-banc', { terrainDifficile: 'profond' }),
   ],
   'talents.json': [talentDeTest('aguerri-du-banc', 'espace-clos'), talentDeTest('tireur-du-banc', 'taille-cible-au-tir')],
 }, composition);

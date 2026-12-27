@@ -46,7 +46,7 @@ poserLeDataset('siegeEngines', (l) => {
 });
 poserLeDataset('vehicles', (l) => {
   const { vues: _vues, sommetDesVues: _sommet, traction: _traction, manoeuvre: _manoeuvre, propulsions: _propulsions, choc: _choc, ...charrette } = l.find((v) => v.id === 'charrette')!;
-  const place = (id: Station, nombre: number, plus: object = {}) => ({ station: { id }, nombre, bord: { id: 'dedans' }, ...plus });
+  const place = (id: Station, nombre: number, plus: object = {}) => ({ station: { id }, count: nombre, bord: { id: 'dedans' }, ...plus });
   const coque = { ...charrette, hull: { char: { endurance: 80, B: 80 }, bodyShape: 'vehicule' as const, footprint: 2 }, bords: [{ id: 'dedans', places: 6, ferme: true as const }] };
   const un = { unParRound: true as const };
   return [...l,

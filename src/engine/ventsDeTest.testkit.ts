@@ -40,9 +40,9 @@ export const CONTRECOUP_DE_SORCELLERIE = { gatedByRule: { id: 'magie-sorcellerie
 export const CONTRECOUP_DE_DHAR = {
   toutSortCanalise: true, pasDeSurincantation: 1,
   chiffres: [
-    { quand: { valeur: 88 }, zone: { rayon: { charOf: 'force-mentale' }, onlyGroups: ['vivant'] }, ops: [{ op: 'corruptionExposure', level: 'majeure', nature: 'physique' }], imparfaite: 'majeure' },
-    { quand: { contient: 8 }, zone: { rayon: { charOf: 'force-mentale' }, onlyGroups: ['vivant'] }, ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }], imparfaite: 'mineure' },
-    { quand: { double: true }, ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] },
+    { resultat: { valeur: 88 }, zone: { rayon: { charOf: 'force-mentale' }, onlyGroups: ['vivant'] }, ops: [{ op: 'corruptionExposure', level: 'majeure', nature: 'physique' }], imparfaite: 'majeure' },
+    { resultat: { contient: 8 }, zone: { rayon: { charOf: 'force-mentale' }, onlyGroups: ['vivant'] }, ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }], imparfaite: 'mineure' },
+    { resultat: { double: true }, ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] },
   ],
 } satisfies Domaine['contrecoup'];
 

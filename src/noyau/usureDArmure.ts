@@ -69,7 +69,7 @@ export function refusDeReparerLeMecanisme(s: EtatDuMecanisme, uid: string): Rais
   const porte = objetATravailler(s, uid);
   if ('refus' in porte) return porte.refus;
   if (!refusDuMecanisme(porte.item, cat)) return mecanismeLibre(porte.item, cat);
-  const { metier, difficulte, ...acces } = deblocageDe(porte.item, cat);
+  const { metier, difficulty: difficulte, ...acces } = deblocageDe(porte.item, cat);
   if (!candidatsDuTest({ membres: s.party }, { skill: metier }, { difficulty: difficulte, contexte: 'reparation' }, cat)) return refusPersonneNePeutTenter({ skill: metier });
   return refusDAcces(acces, conditionCtxDe(s));
 }
@@ -107,7 +107,7 @@ export function creerActionsDuMecanisme(get: Get, set: Set) {
       if (refus) return void refuserGeste(get, set, refus);
       const cat = s.catalogue;
       const { item } = garanti(objetPorte(s, uid), uid, 'pièce bloquée');
-      const { metier, difficulte } = deblocageDe(item, cat);
+      const { metier, difficulty: difficulte } = deblocageDe(item, cat);
       openPartyTest(get, set, {
         skill: metier, actionLabel: t('mecanisme.titre', { objet: itemLabel(item, cat) }), difficulty: difficulte, contexte: 'reparation',
         stake: stakeRef('flux', 'deblocage-du-mecanisme', undefined, cat),

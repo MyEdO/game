@@ -423,13 +423,13 @@ function plateauDeLaBataille(s: Jeu & CatalogueDeLaPartie, r: Extract<RencontreD
   const adversaires = r.camps[1].flatMap((c) => troupesDe(compagnieParId(s, c)?.effectif)).flatMap((troupe) => {
     const nombre = Math.min(reste, troupe.nombre);
     reste -= nombre;
-    return nombre ? [{ id: troupe.id, nombre }] : [];
+    return nombre ? [{ id: troupe.id, count: nombre }] : [];
   });
   if (!adversaires.length) return undefined;
   const chef = chefAdverse(s, r);
   return sceneAuxAdversaires({ ...auteur, id, triggers: [], dialogues: [], startMessage: undefined }, place, [
     { id: RENCONTRE_CONTRE.troupe, adversaires },
-    ...(chef ? [{ id: RENCONTRE_CONTRE.chef, adversaires: [{ id: chef.profil, nombre: 1 }] }] : []),
+    ...(chef ? [{ id: RENCONTRE_CONTRE.chef, adversaires: [{ id: chef.profil, count: 1 }] }] : []),
   ], s.catalogue);
 }
 

@@ -328,7 +328,7 @@ describe('les Éclats sont pour tout le bord (MDG 13 l.664-668)', () => {
     banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, effectif: garnison(4) } : c)) }));
     expect(vergue('route', 1)).toEqual({ des: [], heros: 4 });
     const { compagnies, compagnieDuGroupe } = get();
-    expect(compagnieParId({ compagnies }, compagnieDuGroupe)?.effectif?.garnison?.map((l) => [l.nombre, l.blessures?.length])).toEqual([[4, 4]]);
+    expect(compagnieParId({ compagnies }, compagnieDuGroupe)?.effectif?.garnison?.map((l) => [l.count, l.blessures?.length])).toEqual([[4, 4]]);
   });
 
   it('plus d’Éclats que de gens : tous touchés, sans dé', () => {

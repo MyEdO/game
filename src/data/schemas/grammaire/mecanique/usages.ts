@@ -95,13 +95,13 @@ const metaDesEffetsDeLaLecture = { effets: { label: 'Effets à l’usage réussi
 export const lectureDeSortSchema = z.union([variante('Lu par un Test', nommerChamps(z.strictObject({
   talent: ref('talent'),
   langue: specDe('skill', 'langue'),
-  difficulte: difficultySchema,
+  difficulty: difficultySchema,
   difficulteDesAutresLangues: difficultySchema,
   effets: effetsDeLaLectureSchema,
 }), {
   talent: { label: 'Talent requis', hint: 'Talent sans lequel personne ne lit l’objet' },
   langue: { label: 'Langue des mots de commande', texte: { regime: 'technique' }, hint: 'Spécialisation de Langue de l’objet qui n’en nomme pas une autre' },
-  difficulte: { label: 'Difficulté du Test' },
+  difficulty: { label: 'Difficulté du Test' },
   difficulteDesAutresLangues: { label: 'Difficulté dans une autre langue', hint: 'Quand l’exemplaire est écrit dans une autre langue' },
   ...metaDesEffetsDeLaLecture,
 })), variante('Lancé sans Test', nommerChamps(z.strictObject({
@@ -120,13 +120,13 @@ export const lectureDeSortSchema = z.union([variante('Lu par un Test', nommerCha
   famille: z.literal('runique'),
   talent: ref('talent'),
   skill: ref('skill'),
-  difficulte: difficultySchema,
+  difficulty: difficultySchema,
   outillage: outillageSchema,
 }), {
   famille: { label: 'Famille', hint: 'Les runes de cette famille se frappent toutes sur l’objet, posé dans la scène' },
   talent: { label: 'Talent requis', hint: 'Talent sans lequel personne ne frappe l’objet' },
   skill: { label: 'Compétence' },
-  difficulte: { label: 'Difficulté du Test' },
+  difficulty: { label: 'Difficulté du Test' },
   outillage: { label: 'Outils en possession' },
 }))]);
 /** Un usage du prisme de pouvoir posé au lieu : le Test étendu de son porteur, et le Vent qu'il isole ; sans lui, il échange

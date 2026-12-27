@@ -56,28 +56,28 @@ export const marcheDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictOb
 /** La défense d'un véhicule en mêlée : la Compétence de qui tient la station qui le conduit. Sans conducteur : le DR de sa table
  *  de coque (`drDuDefenseurImmobile`). EW 19 l.116 */
 export const defenseDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  competence: ref('skill'),
+  skill: ref('skill'),
   station: ref('station'),
 }), {
-  competence: { label: 'Compétence' },
+  skill: { label: 'Compétence' },
   station: { label: 'station du conducteur' },
 }), { raison: 'la défense d’un véhicule du catalogue', ticket: 7491 });
 
 /** Une station à bord d'un véhicule, et combien s'y tiennent. */
 export const stationDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   station: ref('station'),
-  nombre: z.number().int().positive().optional(),
+  count: z.number().int().positive().optional(),
   /** EW 16 l.17-31 */
   unParRound: z.literal(true).optional(),
   /** EW 16 l.11-15 */
   bord: ref(BORDS_DU_VEHICULE).optional(),
-}), { station: { label: 'station' }, nombre: { label: 'nombre de places' }, unParRound: { label: 'un seul geste par Round' }, bord: { label: 'bord' } }), { raison: 'les stations à bord d’un véhicule du catalogue', ticket: 7491 });
+}), { station: { label: 'station' }, count: { label: 'nombre de places' }, unParRound: { label: 'un seul geste par Round' }, bord: { label: 'bord' } }), { raison: 'les stations à bord d’un véhicule du catalogue', ticket: 7491 });
 
 /** Ce qu'un véhicule garde à bord, à l'état neuf. EER 014 l.79, l.115 */
 export const materielDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   objet: ref('trapping'),
-  nombre: z.number().int().positive(),
-}), { objet: { label: 'objet' }, nombre: { label: 'nombre' } }), { raison: 'le matériel de bord d’un véhicule du catalogue', ticket: 7421 });
+  count: z.number().int().positive(),
+}), { objet: { label: 'objet' }, count: { label: 'nombre' } }), { raison: 'le matériel de bord d’un véhicule du catalogue', ticket: 7421 });
 
 /** Une pièce d'artillerie montée : l'engin, son bord, son coffre, ce que coûte son tir et où on la sert. MDG 12-13 ; EW 19 l.5-9 */
 export const pieceMonteeSchema = nommerChamps(z.strictObject({
@@ -99,8 +99,8 @@ export type PieceMontee = z.output<typeof pieceMonteeSchema>;
  *  TOS 23 l.9-17 ; DPG 29 l.40, l.52-56 */
 export const posteDeSerieSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ...pieceMonteeSchema.shape,
-  nombre: z.number().int().min(1),
-}), { ...metaDesChamps(pieceMonteeSchema, { exigees: true }), nombre: { label: 'nombre' } }), { raison: 'les pièces de conception, qu’un seul document porte : le véhicule est seul à avoir des bords à armer', ticket: 7494 });
+  count: z.number().int().min(1),
+}), { ...metaDesChamps(pieceMonteeSchema, { exigees: true }), count: { label: 'nombre' } }), { raison: 'les pièces de conception, qu’un seul document porte : le véhicule est seul à avoir des bords à armer', ticket: 7494 });
 
 /** La propulsion qu'une Amélioration ajoute au bateau. MDG 12 l.313 ; MSRC 12 l.255 */
 export const propulsionApporteeSchema = structureDuDomaine(nommerChamps(z.strictObject({
@@ -128,7 +128,7 @@ const refuserLaSpecDeLaPropulsion = raffinementDeCatalogue<{ propulsion: { id: s
   const cat = lire.catalogueLu('propulsion');
   const competences = lire.specialisations('skill');
   return ({ propulsion, spec }, ctx) => {
-    const competence = entreeDe('propulsions', propulsion.id, cat())?.competence;
+    const competence = entreeDe('propulsions', propulsion.id, cat())?.skill;
     if (spec === undefined || !competence) return;
     const refus = competences.refus(competence.id, spec);
     if (competence.spec !== undefined) ctx.addIssue({ code: 'custom', path: ['spec'], message: `la propulsion « ${propulsion.id} » fixe déjà la Spécialisation de sa Compétence` });
@@ -194,8 +194,8 @@ export const baremeDeSurchargeSchema = nommerChamps(z.strictObject({
 });
 
 /** La Compétence sans laquelle le pilote d'un véhicule subit `dr`. EER 014 l.7 */
-export const savoirDuPiloteSchema = structureDuDomaine(nommerChamps(z.strictObject({ competence: refOuSpec('skill'), dr: z.number().int().negative() }), {
-  competence: { label: 'Compétence' }, dr: { label: 'DR sans elle' },
+export const savoirDuPiloteSchema = structureDuDomaine(nommerChamps(z.strictObject({ skill: refOuSpec('skill'), dr: z.number().int().negative() }), {
+  skill: { label: 'Compétence' }, dr: { label: 'DR sans elle' },
 }), { raison: 'le savoir qu’un véhicule demande à son pilote', ticket: 7421 });
 
 /** Une cellule du tableau des vents en vol. EER 014 l.17-23 */
@@ -312,7 +312,7 @@ export const rythmeForceSchema = structureDuDomaine(nommerChamps(z.strictObject(
 /** Le moteur d'une propulsion : la localisation dont les Critiques sont ses pannes, et la Compétence de son mécanicien. MDG 12 l.313-354 ;
  *  MSRC 12 l.255-265 ; DPG 28 l.27 */
 export const moteurDePropulsionSchema = structureDuDomaine(
-  ref('localisationDeCoque', { competence: nommerNoeud(refOuSpec('skill'), { nom: 'Compétence du mécanicien' }) }),
+  ref('localisationDeCoque', { skill: nommerNoeud(refOuSpec('skill'), { nom: 'Compétence du mécanicien' }) }),
   { raison: 'le moteur d’une propulsion', ticket: 7491 },
 );
 
@@ -320,12 +320,12 @@ export const moteurDePropulsionSchema = structureDuDomaine(
  *  Difficulté de son Test au bout de chaque période de travail, et ce que gagne une machine poussée que son conducteur sert
  *  seul. EW 16 l.35-39 */
 export const machinisteDePropulsionSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  competence: refOuSpec('skill'),
+  skill: refOuSpec('skill'),
   station: ref('station'),
   difficulty: difficultySchema,
   seul: z.array(rythmeForceSchema).min(1).optional(),
 }), {
-  competence: { label: 'Compétence' },
+  skill: { label: 'Compétence' },
   station: { label: 'Station' },
   difficulty: { label: 'Difficulté de son Test' },
   seul: { label: 'Rythme forcé, seul à bord', hint: 'Quand un même personnage conduit et sert la machine ; vide : impossible' },

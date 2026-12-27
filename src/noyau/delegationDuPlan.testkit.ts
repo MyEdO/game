@@ -49,7 +49,7 @@ export const DECLARES = {
   ],
   'plans-de-carriere.json': [{
     id: PLAN, type: 'plans-de-carriere', label: 'Plan de test', carriere: { id: 'soldat' },
-    talents: {}, competences: {}, caracteristiques: { 1: ['endurance'] }, equipement: { 1: [{ id: ARTICLE }] },
+    talents: {}, skills: {}, characteristics: { 1: ['endurance'] }, equipement: { 1: [{ id: ARTICLE }] },
   }],
 };
 export const CATALOGUE = catalogueAvec(DECLARES as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)

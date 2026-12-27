@@ -147,7 +147,7 @@ describe('forme de l’octroi, jugée au parse', () => {
 
   it('la conséquence certaine d’un cycle n’admet que les ops appliquées sans jet, `otherwise` compris', () => {
     const cycle = (ops: unknown[]) => parserSousCatalogue(schemaDesSymptomes, [{ ...CERTAIN, onTick: { ops } }], cat).success;
-    const aggravation = (otherwise: unknown[]) => ({ op: 'aggravateSymptom', symptom: { id: OCTROYE.id }, severity: 'grave', otherwise });
+    const aggravation = (otherwise: unknown[]) => ({ op: 'aggravateSymptom', symptom: { id: OCTROYE.id }, severity: 'grave', sinon: otherwise });
     const des = { dice: { n: 1, sides: 10 } };
     const admises = [
       { op: 'grantSymptom', disease: { id: MALADIE.id }, symptom: { id: OCTROYE.id } },

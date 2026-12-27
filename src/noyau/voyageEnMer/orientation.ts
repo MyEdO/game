@@ -86,7 +86,7 @@ export function etapeDeLaZoneDeMer(get: Get): BuiltCascadeStep {
   const navigateur = (postes.find((p) => p.roleId === entreeDe('crewTestTypes', 'orientation', cat)?.essential.id) ?? postes[0])?.crew;
   const ctx = conditionCtxDe(get());
   const remplis = navigateur
-    ? zone.modificateurs.filter((m) => evalCondition(m.si, { ...ctx, party: ctx.party?.filter((h) => h.id === navigateur.id) }, cat))
+    ? zone.modificateurs.filter((m) => evalCondition(m.when, { ...ctx, party: ctx.party?.filter((h) => h.id === navigateur.id) }, cat))
     : [];
   const aJouer = remplis.find((m) => m.prealable && jour?.prealables[m.id] === undefined && peutTenter(navigateur!, { skill: m.prealable.test.skill }, cat));
   if (aJouer?.prealable && navigateur) {

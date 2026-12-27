@@ -85,7 +85,7 @@ describe('la partie adverse, à chaque porte où l’on s’oppose', () => {
 
   it('la défense connaît l’attaquant : la cible du Sort seule vaut le bonus (LDB 43 l.204)', () => {
     const nus = [somme('h1', e1), somme('h1', e2)];
-    poser('h1', { op: 'testMod', amount: 10, quand: { kind: 'interlocuteur', cibleDuSort: true } }, { victime: lu(e1) });
+    poser('h1', { op: 'testMod', amount: 10, when: { kind: 'interlocuteur', cibleDuSort: true } }, { victime: lu(e1) });
     expect([somme('h1', e1) - nus[0], somme('h1', e2) - nus[1]]).toEqual([10, 0]);
   });
 
@@ -96,7 +96,7 @@ describe('la partie adverse, à chaque porte où l’on s’oppose', () => {
       return s().pendingCastOpposition!.participants[0].ligne.target;
     };
     const nus = [cible(e1), cible(e2)];
-    poser('h1', { op: 'testMod', amount: 10, quand: { kind: 'interlocuteur', cibleDuSort: true } }, { victime: lu(e1) });
+    poser('h1', { op: 'testMod', amount: 10, when: { kind: 'interlocuteur', cibleDuSort: true } }, { victime: lu(e1) });
     expect([cible(e1) - nus[0], cible(e2) - nus[1]]).toEqual([10, 0]);
   });
 

@@ -23,7 +23,7 @@
      {
       "id": "bande-de-mordheim-tient-la-fosse",
       "desc": "La bande tient la Fosse.",
-      "quand": {
+      "when": {
        "kind": "tenant",
        "lieu": {
         "lieu": {
@@ -38,7 +38,7 @@
      {
       "id": "bande-de-mordheim-tient-la-cite",
       "desc": "La bande tient douze quartiers.",
-      "quand": {
+      "when": {
        "kind": "lieuxTenus",
        "faction": {
         "id": "bande-de-mordheim"
@@ -59,7 +59,7 @@
      {
       "id": "repurgateurs-tient-la-fosse",
       "desc": "La bande tient la Fosse.",
-      "quand": {
+      "when": {
        "kind": "tenant",
        "lieu": {
         "lieu": {
@@ -74,7 +74,7 @@
      {
       "id": "repurgateurs-tient-la-cite",
       "desc": "La bande tient douze quartiers.",
-      "quand": {
+      "when": {
        "kind": "lieuxTenus",
        "faction": {
         "id": "repurgateurs"
@@ -95,7 +95,7 @@
      {
       "id": "soeurs-de-sigmar-tient-la-fosse",
       "desc": "La bande tient la Fosse.",
-      "quand": {
+      "when": {
        "kind": "tenant",
        "lieu": {
         "lieu": {
@@ -110,7 +110,7 @@
      {
       "id": "soeurs-de-sigmar-tient-la-cite",
       "desc": "La bande tient douze quartiers.",
-      "quand": {
+      "when": {
        "kind": "lieuxTenus",
        "faction": {
         "id": "soeurs-de-sigmar"
@@ -131,7 +131,7 @@
      {
       "id": "mercenaires-de-marienburg-tient-la-fosse",
       "desc": "La bande tient la Fosse.",
-      "quand": {
+      "when": {
        "kind": "tenant",
        "lieu": {
         "lieu": {
@@ -146,7 +146,7 @@
      {
       "id": "mercenaires-de-marienburg-tient-la-cite",
       "desc": "La bande tient douze quartiers.",
-      "quand": {
+      "when": {
        "kind": "lieuxTenus",
        "faction": {
         "id": "mercenaires-de-marienburg"
@@ -167,7 +167,7 @@
      {
       "id": "culte-des-possedes-tient-la-fosse",
       "desc": "La bande tient la Fosse.",
-      "quand": {
+      "when": {
        "kind": "tenant",
        "lieu": {
         "lieu": {
@@ -182,7 +182,7 @@
      {
       "id": "culte-des-possedes-tient-la-cite",
       "desc": "La bande tient douze quartiers.",
-      "quand": {
+      "when": {
        "kind": "lieuxTenus",
        "faction": {
         "id": "culte-des-possedes"
@@ -203,7 +203,7 @@
      {
       "id": "clan-eshin-tient-la-fosse",
       "desc": "La bande tient la Fosse.",
-      "quand": {
+      "when": {
        "kind": "tenant",
        "lieu": {
         "lieu": {
@@ -218,7 +218,7 @@
      {
       "id": "clan-eshin-tient-la-cite",
       "desc": "La bande tient douze quartiers.",
-      "quand": {
+      "when": {
        "kind": "lieuxTenus",
        "faction": {
         "id": "clan-eshin"
@@ -239,7 +239,7 @@
      {
       "id": "morts-vivants-tient-la-fosse",
       "desc": "La bande tient la Fosse.",
-      "quand": {
+      "when": {
        "kind": "tenant",
        "lieu": {
         "lieu": {
@@ -254,7 +254,7 @@
      {
       "id": "morts-vivants-tient-la-cite",
       "desc": "La bande tient douze quartiers.",
-      "quand": {
+      "when": {
        "kind": "lieuxTenus",
        "faction": {
         "id": "morts-vivants"
@@ -275,7 +275,7 @@
      {
       "id": "peaux-vertes-tient-la-fosse",
       "desc": "La bande tient la Fosse.",
-      "quand": {
+      "when": {
        "kind": "tenant",
        "lieu": {
         "lieu": {
@@ -290,7 +290,7 @@
      {
       "id": "peaux-vertes-tient-la-cite",
       "desc": "La bande tient douze quartiers.",
-      "quand": {
+      "when": {
        "kind": "lieuxTenus",
        "faction": {
         "id": "peaux-vertes"
@@ -6640,7 +6640,7 @@
           },
           "qui": "hedda"
          },
-         "quand": {
+         "when": {
           "kind": "any",
           "of": [
            {
@@ -6665,7 +6665,7 @@
              "id": "porte-sud"
             }
            },
-           "quand": {
+           "when": {
             "kind": "lieuxTenus",
             "faction": {
              "id": "bande-de-mordheim"
@@ -6684,7 +6684,7 @@
                "id": "fosse"
               }
              },
-             "quand": {
+             "when": {
               "kind": "tenant",
               "lieu": {
                "lieu": {
@@ -19236,7 +19236,7 @@
           },
           "qui": "kratch"
          },
-         "quand": {
+         "when": {
           "kind": "any",
           "of": [
            {
@@ -19261,7 +19261,7 @@
              "id": "horloge"
             }
            },
-           "quand": {
+           "when": {
             "kind": "lieuxTenus",
             "faction": {
              "id": "clan-eshin"
@@ -19280,7 +19280,7 @@
                "id": "fosse"
               }
              },
-             "quand": {
+             "when": {
               "kind": "tenant",
               "lieu": {
                "lieu": {
@@ -22776,7 +22776,7 @@
           },
           "qui": "joost"
          },
-         "quand": {
+         "when": {
           "kind": "any",
           "of": [
            {
@@ -22801,7 +22801,7 @@
              "id": "horloge"
             }
            },
-           "quand": {
+           "when": {
             "kind": "lieuxTenus",
             "faction": {
              "id": "mercenaires-de-marienburg"
@@ -22820,7 +22820,7 @@
                "id": "fosse"
               }
              },
-             "quand": {
+             "when": {
               "kind": "tenant",
               "lieu": {
                "lieu": {
@@ -33887,7 +33887,7 @@
           },
           "qui": "ambros"
          },
-         "quand": {
+         "when": {
           "kind": "any",
           "of": [
            {
@@ -33912,7 +33912,7 @@
              "id": "marchands"
             }
            },
-           "quand": {
+           "when": {
             "kind": "lieuxTenus",
             "faction": {
              "id": "culte-des-possedes"
@@ -33931,7 +33931,7 @@
                "id": "fosse"
               }
              },
-             "quand": {
+             "when": {
               "kind": "tenant",
               "lieu": {
                "lieu": {
@@ -47184,7 +47184,7 @@
           },
           "qui": "hiltrud"
          },
-         "quand": {
+         "when": {
           "kind": "any",
           "of": [
            {
@@ -47209,7 +47209,7 @@
              "id": "pont"
             }
            },
-           "quand": {
+           "when": {
             "kind": "lieuxTenus",
             "faction": {
              "id": "soeurs-de-sigmar"
@@ -47228,7 +47228,7 @@
                "id": "fosse"
               }
              },
-             "quand": {
+             "when": {
               "kind": "tenant",
               "lieu": {
                "lieu": {
@@ -51403,7 +51403,7 @@
           },
           "qui": "grozag"
          },
-         "quand": {
+         "when": {
           "kind": "any",
           "of": [
            {
@@ -51428,7 +51428,7 @@
              "id": "baraquements"
             }
            },
-           "quand": {
+           "when": {
             "kind": "lieuxTenus",
             "faction": {
              "id": "peaux-vertes"
@@ -51447,7 +51447,7 @@
                "id": "fosse"
               }
              },
-             "quand": {
+             "when": {
               "kind": "tenant",
               "lieu": {
                "lieu": {
@@ -79964,7 +79964,7 @@
           },
           "qui": "eberhart"
          },
-         "quand": {
+         "when": {
           "kind": "any",
           "of": [
            {
@@ -79989,7 +79989,7 @@
              "id": "artisans"
             }
            },
-           "quand": {
+           "when": {
             "kind": "lieuxTenus",
             "faction": {
              "id": "repurgateurs"
@@ -80008,7 +80008,7 @@
                "id": "fosse"
               }
              },
-             "quand": {
+             "when": {
               "kind": "tenant",
               "lieu": {
                "lieu": {
@@ -83885,7 +83885,7 @@
           },
           "qui": "casimir"
          },
-         "quand": {
+         "when": {
           "kind": "any",
           "of": [
            {
@@ -83910,7 +83910,7 @@
              "id": "porte-sud"
             }
            },
-           "quand": {
+           "when": {
             "kind": "lieuxTenus",
             "faction": {
              "id": "morts-vivants"
@@ -83929,7 +83929,7 @@
                "id": "fosse"
               }
              },
-             "quand": {
+             "when": {
               "kind": "tenant",
               "lieu": {
                "lieu": {
@@ -159057,7 +159057,7 @@
           "titre": "Passer au Pont du Milieu",
           "desc": "Se montrer au Pont du Milieu : un marchand de Brigandsburg paie 2 couronnes d’or.",
           "afterDays": 24,
-          "quand": {
+          "when": {
            "kind": "position",
            "lieu": {
             "lieu": {
@@ -163067,7 +163067,7 @@
           "titre": "Reconnaître la Fosse",
           "desc": "Descendre à la Fosse et dire ce qu’on y voit : le greffe paie 3 couronnes d’or.",
           "afterDays": 24,
-          "quand": {
+          "when": {
            "kind": "position",
            "lieu": {
             "lieu": {

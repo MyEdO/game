@@ -225,7 +225,7 @@ export function sortDansSaZone<S extends Pick<SpellData, 'effects'>>(spell: S): 
 function vecuDansLaZone(o: Extract<GameOp, { op: 'zone' }>): Flow[] {
   const surLui = (ops: readonly GameOp[]): Flow[] => (ops.length ? [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [...ops] } }] : []);
   const retenu = o.barriere?.deuxSens ? surLui([{ op: 'restriction', gating: { movement: 'none' } }])[0] : undefined;
-  const { si, test } = o.barriere ?? {};
+  const { when: si, test } = o.barriere ?? {};
   const arret: Flow | undefined = retenu && test ? { kind: 'test', test, reussite: EMPTY_FLOW, echec: retenu } : retenu;
   // Au lanceur, la clarté compte dans l'abri de sa zone (`abriDeLaZone`).
   const clarte: Flow[] = typeof o.lumiere === 'object' ? [{ kind: 'si', condition: { kind: 'not', of: { kind: 'relation', who: 'target', is: 'soi' } }, alors: surLui([{ op: 'light', radiusM: o.lumiere.radiusMeters }])[0] }] : [];

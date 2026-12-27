@@ -108,7 +108,7 @@ const exposesDuBord = (combatants: readonly Combatant[], vehicule: Combatant, ca
 const tenantsDe = (combatants: readonly Combatant[], vehicule: Combatant, station: string, cat: Catalogue): Combatant[] =>
   exposesDuBord(combatants, vehicule, cat).filter((x) => x.station === station);
 const nombreDePlaces = (vehicule: Combatant, station: string, cat: Catalogue): number =>
-  entreeDe('vehicles', vehicule.creatureId, cat)?.stations?.find((s) => s.station.id === station)?.nombre ?? Infinity;
+  entreeDe('vehicles', vehicule.creatureId, cat)?.stations?.find((s) => s.station.id === station)?.count ?? Infinity;
 
 /** La place que `c` prend à `station` à bord de `vehicule`, pour y servir `piece` si elle est dite : libre, ou `avec` l'allié
  *  qui la tient et prend la sienne ; sinon ce qui la ferme. Seuls comptent ceux qui se tiennent à bord en état ; un bord compte ses

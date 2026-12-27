@@ -847,7 +847,7 @@
     "influenceCorruptrice": {
       "chiffres": [
         {
-          "quand": {
+          "resultat": {
             "unites": 8
           },
           "imparfaite": "mineure",
@@ -863,14 +863,14 @@
       "composantSansEffet": true,
       "chiffres": [
         {
-          "quand": {
+          "resultat": {
             "double": true
           },
           "ops": [
             {
               "op": "perdreUnAcquis",
               "parmi": [
-                "competence",
+                "skill",
                 "talent"
               ],
               "horsCarriere": true,
@@ -919,7 +919,7 @@
         "influenceCorruptrice": {
           "chiffres": [
             {
-              "quand": {
+              "resultat": {
                 "echec": true
               },
               "imparfaite": "mineure",
@@ -5780,7 +5780,7 @@
           "silver": 2,
           "brass": 0
         },
-        "difficulte": "accessible"
+        "difficulty": "accessible"
       },
       {
         "id": "groupe-2",
@@ -5789,7 +5789,7 @@
           "silver": 3,
           "brass": 0
         },
-        "difficulte": "complexe"
+        "difficulty": "complexe"
       },
       {
         "id": "groupe-3",
@@ -5798,7 +5798,7 @@
           "silver": 4,
           "brass": 0
         },
-        "difficulte": "difficile"
+        "difficulty": "difficile"
       }
     ]
   },
@@ -10745,7 +10745,7 @@
             "spec": "forgeron"
           },
           "drParPoint": 5,
-          "difficulte": "accessible",
+          "difficulty": "accessible",
           "when": {
             "kind": "any",
             "of": [
@@ -13719,7 +13719,7 @@
           "dr": 15
         }
       ],
-      "difficultes": {
+      "difficulties": {
         "commune": "accessible",
         "limitee": "intermediaire",
         "rare": "complexe",
@@ -14691,7 +14691,7 @@
       "rampant": "moyenne",
       "occupants": [
         {
-          "si": {
+          "when": {
             "kind": "any",
             "of": [
               {
@@ -14776,7 +14776,7 @@
       "debout": "moyenne",
       "occupants": [
         {
-          "si": {
+          "when": {
             "kind": "all",
             "of": [
               {
@@ -14857,7 +14857,7 @@
           ]
         },
         {
-          "si": {
+          "when": {
             "kind": "any",
             "of": [
               {

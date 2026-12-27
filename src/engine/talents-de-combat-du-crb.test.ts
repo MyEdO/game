@@ -45,12 +45,12 @@ describe('degatsEnPlus : au canal, au Groupe et dans la circonstance du coup', (
     ['l’autre canal ne reçoit rien', [{ canal: 'melee', degats: 1 }], ARC, {}, 0],
     ['au Groupe nommé', [{ canal: 'melee', groupe: { id: 'bagarre' }, degats: 1 }], POINGS, {}, 1],
     ['hors du Groupe nommé, rien', [{ canal: 'melee', groupe: { id: 'bagarre' }, degats: 1 }], EPEE, {}, 0],
-    ['en Charge', [{ canal: 'melee', quand: 'charge', degats: 2 }], EPEE, { charge: true }, 2],
-    ['hors Charge, rien', [{ canal: 'melee', quand: 'charge', degats: 2 }], EPEE, { avantage: true, visee: true }, 0],
-    ['en visant', [{ canal: 'distance', degats: 1 }, { canal: 'distance', quand: 'visee', degats: 1 }], ARC, { visee: true }, 2],
-    ['sans viser, le seul bonus sans condition', [{ canal: 'distance', degats: 1 }, { canal: 'distance', quand: 'visee', degats: 1 }], ARC, {}, 1],
-    ['avec l’Avantage', [{ canal: 'melee', degats: 1 }, { canal: 'melee', quand: 'avantage', degats: 1 }], EPEE, { avantage: true }, 2],
-    ['sans l’Avantage', [{ canal: 'melee', degats: 1 }, { canal: 'melee', quand: 'avantage', degats: 1 }], EPEE, {}, 1],
+    ['en Charge', [{ canal: 'melee', circonstance: 'charge', degats: 2 }], EPEE, { charge: true }, 2],
+    ['hors Charge, rien', [{ canal: 'melee', circonstance: 'charge', degats: 2 }], EPEE, { avantage: true, visee: true }, 0],
+    ['en visant', [{ canal: 'distance', degats: 1 }, { canal: 'distance', circonstance: 'visee', degats: 1 }], ARC, { visee: true }, 2],
+    ['sans viser, le seul bonus sans condition', [{ canal: 'distance', degats: 1 }, { canal: 'distance', circonstance: 'visee', degats: 1 }], ARC, {}, 1],
+    ['avec l’Avantage', [{ canal: 'melee', degats: 1 }, { canal: 'melee', circonstance: 'avantage', degats: 1 }], EPEE, { avantage: true }, 2],
+    ['sans l’Avantage', [{ canal: 'melee', degats: 1 }, { canal: 'melee', circonstance: 'avantage', degats: 1 }], EPEE, {}, 1],
   ])('%s (CRB 021 l.9, l.71, l.632 ; LDB 10 l.208)', (_cas, degatsEnPlus, arme, du, attendu) => {
     for (const coeur of COEURS) expect(talentDamageBonus(porteur(), arme, du, livre({ degatsEnPlus }, coeur)), coeur).toBe(attendu);
   });

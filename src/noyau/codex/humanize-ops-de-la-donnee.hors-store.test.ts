@@ -107,7 +107,7 @@ function collectConditions(flow: Flow): Condition[] {
   const out: Condition[] = [];
   walkFlow(flow, (n) => {
     if (n.kind === 'si') out.push(n.condition);
-    if (n.kind === 'test') { if (n.test.gate) out.push(n.test.gate); for (const d of n.test.difficultyBy ?? []) out.push(d.cond); }
+    if (n.kind === 'test') { if (n.test.gate) out.push(n.test.gate); for (const d of n.test.difficultyBy ?? []) out.push(d.when); }
   });
   return out;
 }

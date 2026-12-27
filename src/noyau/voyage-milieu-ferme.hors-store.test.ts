@@ -221,7 +221,7 @@ describe('le Test de chacun compte les réussites, et la poursuite de la route s
     kind: 'test', test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire', chacun: 'compter', stake: { key: { dataset: 'voyage', kind: 'etape-tunnel-occupe' } } },
     reussite: { kind: 'sequence', etapes: [] },
     echec: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{
-      op: 'poursuiteDeRoute', distance: 2, perSL: { every: 1, amount: 1 }, competence: { id: 'athletisme' }, poursuivants: { id: POURSUIVANT, nombre: 3 },
+      op: 'poursuiteDeRoute', distance: 2, perSL: { every: 1, amount: 1 }, skill: { id: 'athletisme' }, poursuivants: { id: POURSUIVANT, count: 3 },
       rattrape: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } },
     }] } },
   } satisfies Variante['epreuve'];

@@ -44,7 +44,7 @@ const CAT = catalogueDeTest({
   'activities.json': [{
     id: 'garde-de-l-atelier', type: 'activities', label: 'Garde de l’atelier', icon: 'navigation/activite', contexts: [],
     tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }],
-    poursuite: { prises: [VIVRE] }, adversaires: [{ id: PROFIL, nombre: 1 }], source,
+    poursuite: { prises: [VIVRE] }, adversaires: [{ id: PROFIL, count: 1 }], source,
   }, {
     id: 'chasse-de-l-atelier', type: 'activities', label: 'Chasse de l’atelier', icon: 'navigation/activite', contexts: ['voyage'],
     tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }], resolver: 'forage', fourrage: 'chasse', source,
@@ -87,7 +87,7 @@ const CAT = catalogueDeTest({
     { id: 'crochetage', type: 'skills', label: 'Crochetage du banc', acces: 'avancee', characteristic: 'dexterite', source },
     { id: 'langue', type: 'skills', label: 'Langue du banc', acces: 'avancee', characteristic: 'intelligence', specs: [{ id: 'langue-du-banc', label: 'Langue du banc' }], source },
   ],
-  'propulsions.json': [{ id: 'avirons', type: 'propulsions', label: 'Avirons de l’atelier', competence: { id: 'athletisme' }, localisations: [], source }],
+  'propulsions.json': [{ id: 'avirons', type: 'propulsions', label: 'Avirons de l’atelier', skill: { id: 'athletisme' }, localisations: [], source }],
   'vehicles.json': [{
     id: 'canot-de-l-atelier', type: 'vehicles', label: 'Canot de l’atelier', source,
     hull: { char: { endurance: 2, B: 4 }, bodyShape: 'vehicule', footprint: 1 }, voies: [{ voie: { id: 'maritime' } }],

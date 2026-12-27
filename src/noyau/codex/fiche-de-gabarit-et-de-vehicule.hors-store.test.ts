@@ -9,17 +9,17 @@ import { BIBLIOTHEQUE } from '../../data/_racines-vivantes.generated';
 import { codexLookupById, type CodexRow } from './registry';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
-const gabarit = (id: string, plus: object) => ({ id, type: 'creatureTemplates', label: id, source: SOURCE, caracteristiques: {}, ...plus });
+const gabarit = (id: string, plus: object) => ({ id, type: 'creatureTemplates', label: id, source: SOURCE, characteristics: {}, ...plus });
 
 poserLeDataset('creatureTemplates', (livre) => [...livre,
   gabarit('complet-de-test', {
-    caracteristiques: { force: 10, agilite: -5 }, caracteristiquesFixees: { intelligence: 0 }, moitie: { caracteristiques: ['capacite-de-tir'], traits: ['vol'] },
-    mouvement: -1, competences: [{ plus: 20, emplacements: [{ id: 'calme' }] }, { plus: 5, emplacements: [{ id: 'esquive' }] }],
+    characteristics: { force: 10, agilite: -5 }, caracteristiquesFixees: { intelligence: 0 }, moitie: { characteristics: ['capacite-de-tir'], traits: ['vol'] },
+    mouvement: -1, skills: [{ plus: 20, emplacements: [{ id: 'calme' }] }, { plus: 5, emplacements: [{ id: 'esquive' }] }],
     talents: [{ id: 'coup-puissant', times: 2 }], ajouteTraits: [{ id: 'armure', value: 3 }], retireTraits: ['fabrique'],
-    sorts: { mineure: 3, domaine: 2, parDomaine: [{ domaine: { id: 'necromancie' }, nombre: 1 }] }, dotations: [{ id: 'dague' }],
+    sorts: { mineure: 3, domaine: 2, parDomaine: [{ domaine: { id: 'necromancie' }, count: 1 }] }, dotations: [{ id: 'dague' }],
     options: [
       { id: 'arc', dotations: [{ id: 'arc' }] },
-      { id: 'tireur', competences: [{ plus: 10, emplacements: [{ id: 'projectiles', spec: 'arc' }] }], requiert: 'arc', pour: ['gobelin'] },
+      { id: 'tireur', skills: [{ plus: 10, emplacements: [{ id: 'projectiles', spec: 'arc' }] }], requiert: 'arc', pour: ['gobelin'] },
       { id: 'cuirasse', ajouteTraits: [{ id: 'armure', value: 5, matiere: 'chaos' }] },
     ],
     exclut: ['troll'], exclusif: 'groupe-de-test', requiert: 'voisin-de-test',

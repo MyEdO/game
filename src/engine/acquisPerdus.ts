@@ -18,10 +18,10 @@ export interface Acquis { sorte: Perte['parmi'][number]; id: string; spec?: stri
 const refDe = ({ id, spec }: Acquis) => ({ id, ...(spec ? { spec } : {}) });
 
 /** `a` tel que l'op le désigne, et l'acquis que `o` désigne. */
-export const designation = (a: Acquis): Pick<Perte, 'talent' | 'competence'> => ({ [a.sorte]: refDe(a) });
+export const designation = (a: Acquis): Pick<Perte, 'talent' | 'skill'> => ({ [a.sorte]: refDe(a) });
 export function acquisDesigne(o: Perte): Acquis | undefined {
   if (o.talent) return { sorte: 'talent', id: o.talent.id, ...(o.talent.spec ? { spec: o.talent.spec } : {}) };
-  return o.competence && { sorte: 'competence', id: o.competence.id, ...(o.competence.spec ? { spec: o.competence.spec } : {}) };
+  return o.skill && { sorte: 'skill', id: o.skill.id, ...(o.skill.spec ? { spec: o.skill.spec } : {}) };
 }
 
 /** Un Talent qu'une option de création octroie est de la nature du porteur : rien ne l'en défait. DPG 19 ; HEPG 20 */
@@ -32,10 +32,10 @@ const estDeNaissance = (talentId: string, cat: Catalogue): boolean =>
  *  première sorte qui en a. */
 export function acquisAPerdre(c: Combatant, o: Perte, cat: Catalogue): Acquis[] {
   const niveaux = o.horsCarriere && c.career ? ligneDuHeros(c, c.career, cat) : [];
-  const emplacements = { talent: talentSlotsUpTo(niveaux, Infinity, cat), competence: skillSlots(niveaux, Infinity, cat) };
+  const emplacements = { talent: talentSlotsUpTo(niveaux, Infinity, cat), skill: skillSlots(niveaux, Infinity, cat) };
   const acquis = ({
     talent: c.talents.filter((t) => t.times > 0 && !estDeNaissance(t.talentId, cat)).map((t) => ({ sorte: 'talent', id: t.talentId, ...(t.spec ? { spec: t.spec } : {}) })),
-    competence: c.skills.filter((s) => s.advances > 0).map((s) => ({ sorte: 'competence', id: s.id, ...(s.spec ? { spec: s.spec } : {}) })),
+    skill: c.skills.filter((s) => s.advances > 0).map((s) => ({ sorte: 'skill', id: s.id, ...(s.spec ? { spec: s.spec } : {}) })),
   } satisfies Record<Acquis['sorte'], Acquis[]>);
   const parSorte = o.parmi.map((sorte) => acquis[sorte].filter((a) => !emplacements[sorte].some((slot) => slotCovers(slot, a.id, a.spec, cat))));
   return o.auHasard ? parSorte.flat() : parSorte.find((l) => l.length) ?? [];
@@ -66,7 +66,7 @@ export const libelleDAcquis = (a: Acquis, cat: Catalogue) => libelleDeRef(a.sort
 /** L'acquis que désigne `cle` (`cleDAcquis`). */
 export function acquisDeLaCle(cle: string): Acquis {
   const [sorte, id, spec] = cle.split('/');
-  return { sorte: sorte === 'talent' ? 'talent' : 'competence', id, ...(spec ? { spec } : {}) };
+  return { sorte: sorte === 'talent' ? 'talent' : 'skill', id, ...(spec ? { spec } : {}) };
 }
 
 /** Ôte `a` à `c` : le Talent entier, une Augmentation de la Compétence, ou, `aNu`, toutes. Rend les Augmentations perdues. */

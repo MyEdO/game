@@ -33,7 +33,7 @@ export type OpAChoix =
   | (Suspension & { auChoix: true })
   | (SortOuvert & { auChoix: true })
   | (PerteDObjet & { tirage: 'auChoix' })
-  | (PerteDAcquis & { auHasard?: undefined; talent?: undefined; competence?: undefined })
+  | (PerteDAcquis & { auHasard?: undefined; talent?: undefined; skill?: undefined })
   | (OctroiPsy & { auChoix: NonNullable<OctroiPsy['auChoix']> })
   | Aura
   | (Meteo & { auChoix: NonNullable<Meteo['auChoix']> })
@@ -71,12 +71,12 @@ const octroiTranche = (o: OctroiPsy, cle: string, cat: Catalogue): OctroiPsy =>
 /** `o` attend-elle encore son choix ? */
 export const estOpAChoix = (o: GameOp): o is OpAChoix => (o.op === 'grantTrait' && !!o.choix) || ((o.op === 'augmentWeapon' || o.op === 'poserDesQualites' || o.op === 'suspendreLObjet' || o.op === 'sortOuvert') && !!o.auChoix)
   || (o.op === 'objetPerdu' && o.tirage === 'auChoix')
-  || (o.op === 'perdreUnAcquis' && !o.auHasard && !o.talent && !o.competence)
+  || (o.op === 'perdreUnAcquis' && !o.auHasard && !o.talent && !o.skill)
   || (o.op === 'push' && o.direction === 'auChoixAChaqueFois')
   || octroiPsyAuChoix(o) !== undefined
   || (o.op === 'meteoImposee' && !!o.auChoix?.length)
   || (o.op === 'effetsDeclenches' && o.effects.some((e) => flowPorteUneOp(e.flow, pousseeAuChoix)))
-  || (estOpSurUnObjet(o) && o.cibleObjet !== undefined && o.cibleObjet.nombre === undefined);
+  || (estOpSurUnObjet(o) && o.cibleObjet !== undefined && o.cibleObjet.count === undefined);
 
 /** Le choix d'une poussée `auChoixAChaqueFois` qui laisse la cible sur place. TOS 28 l.107 */
 export const SUR_PLACE = 'surPlace';

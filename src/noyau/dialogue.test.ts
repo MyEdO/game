@@ -273,7 +273,7 @@ describe('Dialogue sous le catalogue de la partie', () => {
   it('transmet au test son catalogue pour sa garde et sa difficulté', () => {
     const dlg = noeud([
       { id: 'garde', label: 'Sonder avec une garde', flow: jet('force', { gate: condition }) },
-      { id: 'difficulte', label: 'Sonder avec une difficulté', flow: jet('agilite', { difficultyBy: [{ cond: condition, difficulty: 'difficile' }] }) },
+      { id: 'difficulte', label: 'Sonder avec une difficulté', flow: jet('agilite', { difficultyBy: [{ when: condition, difficulty: 'difficile' }] }) },
     ]);
     const difficultes = (cat: Catalogue) =>
       reponsesDuNoeud(etat(dlg, { party: [porteur] }, cat)).map(({ test }) => test?.difficulty);

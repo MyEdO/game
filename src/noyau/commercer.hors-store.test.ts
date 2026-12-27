@@ -522,12 +522,12 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
   /** L'Ambition de groupe dont l'étape, qui ne se solde pas, conduit à défendre le Hameau. */
   const GARDER_LE_HAMEAU: Ambition = {
     id: 'garder-le-hameau', titre: 'Garder le Hameau.', desc: 'Le récit.', sorte: { id: 'ambition-de-groupe-longue' },
-    etapes: [{ id: 'hameau-garde', desc: 'Garder le Hameau.', quand: { kind: 'flag', expr: 'jamais' }, conduite: { but: 'defendre', lieu: { id: Y } } }],
+    etapes: [{ id: 'hameau-garde', desc: 'Garder le Hameau.', when: { kind: 'flag', expr: 'jamais' }, conduite: { but: 'defendre', lieu: { id: Y } } }],
   };
 
   const GARDER_LA_RIVE: Ambition = {
     ...GARDER_LE_HAMEAU, id: 'garder-la-rive', titre: 'Garder la Rive.',
-    etapes: [{ id: 'rive-gardee', desc: 'Garder la Rive.', quand: { kind: 'flag', expr: 'jamais' }, conduite: { but: 'defendre', lieu: { id: Z } } }],
+    etapes: [{ id: 'rive-gardee', desc: 'Garder la Rive.', when: { kind: 'flag', expr: 'jamais' }, conduite: { but: 'defendre', lieu: { id: Z } } }],
   };
   /** `carteDuTour`, et la Rive au bout de la route du Hameau, sans échoppe. */
   const carteDeLaRive: WorldMap = {

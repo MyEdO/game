@@ -149,7 +149,7 @@ describe('`light` au rayon de formule', () => {
     const fm = lu(banc, 'c').characteristics['force-mentale'];
     lu(banc, 'c').characteristics = { ...lu(banc, 'c').characteristics, 'force-mentale': 1 };
     expect(lu(banc, 'c').activeEffects?.map((e) => e.light)).toEqual([{ radiusM: fm }]);
-    expect(gameOpSchema.safeParse({ op: 'tantQue', si: { kind: 'pleinAir' }, passive: [{ op: 'light', radiusM: { charOf: 'force-mentale' } }] }).success).toBe(false);
+    expect(gameOpSchema.safeParse({ op: 'tantQue', when: { kind: 'pleinAir' }, passive: [{ op: 'light', radiusM: { charOf: 'force-mentale' } }] }).success).toBe(false);
   });
 });
 
@@ -208,7 +208,7 @@ describe('op `regardDepuis`', () => {
   });
   it('sous un `tantQue`, prête ses yeux tant que la Condition est tenue', () => {
     const banc = ouvrir();
-    poser(banc, 'h', { op: 'tantQue', si: { kind: 'compare', subject: { who: 'target', condition: 'sonne' }, op: '>=', value: 1 }, passive: [{ op: 'regardDepuis', corps: 'lanceur' }] } as unknown as GameOp, 'oeil');
+    poser(banc, 'h', { op: 'tantQue', when: { kind: 'compare', subject: { who: 'target', condition: 'sonne' }, op: '>=', value: 1 }, passive: [{ op: 'regardDepuis', corps: 'lanceur' }] } as unknown as GameOp, 'oeil');
     const sonner = (value: number) => { Object.assign(lu(banc, 'h'), { conditions: value ? [{ id: 'sonne', value }] : [] }); banc.setState({ battle: { ...banc.getState().battle! } }); return vues(banc); };
     expect([sonner(0), sonner(1), sonner(0)]).toEqual([[true, false], [true, true], [true, false]]);
   });

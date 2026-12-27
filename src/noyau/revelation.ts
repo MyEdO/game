@@ -357,7 +357,7 @@ export function crochetDeRevelation(get: Get, set: Set): Required<Pick<OpsCtx, '
       const lecteur = op.a === 'cible' ? cible : lanceur;
       const auSiege = op.a === 'groupe' ? {} : lecteur.kind === 'heros' ? { auSiegeDe: lecteur.id } : { auMJ: true as const };
       const dire = (revele: FaitRevele): EntreeDuJournal => ({ sorte: 'revelation', revele, ...auSiege });
-      const s: EtatLu = get(), nombre = op.nombre === undefined ? undefined : Number(op.nombre);
+      const s: EtatLu = get(), nombre = op.count === undefined ? undefined : Number(op.count);
       if (nombre === 0) return [];
       switch (op.quoi) {
         case 'personne': return (op.champs ?? []).map((champ) => dire(faitDeLaPersonne(s, lanceur, cible, champ, { nombre, sensMagique: op.sensMagique, vents: op.vents })));

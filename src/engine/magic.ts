@@ -275,7 +275,7 @@ export interface CastInfo extends TestDIncantation {
   /** Faut-il comparer le DR au Niveau d'Incantation ? (faux pour les Prières.) */
   requireNI: boolean;
   /** Difficulté du Test ; absente : `DIFFICULTE_PAR_DEFAUT`. */
-  difficulte?: Difficulty;
+  difficulty?: Difficulty;
   /** Le sort dont c'est le Test de lancement (id), lu par `castPenaltyMod`. */
   sort?: string;
   /** Le Sort se lance sans Test, à +0 DR. ADE II 04 l.459, l.465 */
@@ -304,9 +304,9 @@ export function castInfo(spell: SpellLike): CastInfo {
   if (spell.lecture) {
     const arcane = incantationArcane();
     if ('sansTest' in spell.lecture) return { ...arcane, requireNI: false, sansTest: true, ...sort };
-    if ('skill' in spell.lecture) return { skill: spell.lecture.skill, requireNI: false, difficulte: spell.lecture.difficulte, ...sort };
-    const { langue, difficulte } = spell.lecture;
-    return { ...(langue === arcane.skill.spec ? arcane : { skill: { id: 'langue', spec: langue } }), requireNI: false, difficulte, ...sort };
+    if ('skill' in spell.lecture) return { skill: spell.lecture.skill, requireNI: false, difficulty: spell.lecture.difficulty, ...sort };
+    const { langue, difficulty: difficulte } = spell.lecture;
+    return { ...(langue === arcane.skill.spec ? arcane : { skill: { id: 'langue', spec: langue } }), requireNI: false, difficulty: difficulte, ...sort };
   }
   return castInfoIsPrayer(spell) ? { skill: { id: 'priere' }, requireNI: false, ...sort } : { ...incantationArcane(), ...sort };
 }
@@ -1591,7 +1591,7 @@ export function castLandProbability(
 ): number {
   const info = castInfo(spell);
   if (info.sansTest) return 1;
-  const cible = castTestTarget(caster, spell, ctx.difficulty ?? info.difficulte, (ctx.extraMod ?? 0) + (ctx.soutien?.bonus ?? 0), cat, ctx.soutien?.avantage);
+  const cible = castTestTarget(caster, spell, ctx.difficulty ?? info.difficulty, (ctx.extraMod ?? 0) + (ctx.soutien?.bonus ?? 0), cat, ctx.soutien?.avantage);
   if (!cible || !modulation) return 0;
   const policy = getTestPolicy(cat);
   const reserve = estUneRune(spell) ? 0 : malepierreReserveOf(caster, cat);
@@ -1953,7 +1953,7 @@ export function resolveMagicMissile(
   cat: Catalogue = catalogueDuProcessus(),
   sources: readonly LigneDeSource[] = [],
 ): MissileResult {
-  const cr = resolveCasting(caster, spell, de, castInfo(spell).difficulte, extraMod, sea, wind, env, undefined, cat, sources);
+  const cr = resolveCasting(caster, spell, de, castInfo(spell).difficulty, extraMod, sea, wind, env, undefined, cat, sources);
   return evaluateMissile(caster, target, spell, cr, undefined, undefined, cat);
 }
 

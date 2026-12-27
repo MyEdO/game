@@ -3615,7 +3615,7 @@
       }
      ]
     },
-    "competences": {
+    "skills": {
      "1": [
       {
        "id": "corps-a-corps"
@@ -3661,7 +3661,7 @@
       }
      ]
     },
-    "caracteristiques": {
+    "characteristics": {
      "1": [
       "capacite-de-combat",
       "force-mentale"
@@ -3754,7 +3754,7 @@
       }
      ]
     },
-    "competences": {
+    "skills": {
      "1": [
       {
        "id": "priere"
@@ -3800,7 +3800,7 @@
       }
      ]
     },
-    "caracteristiques": {
+    "characteristics": {
      "1": [
       "sociabilite",
       "intelligence"
@@ -3862,8 +3862,8 @@
      "id": "hors-la-loi"
     },
     "talents": {},
-    "competences": {},
-    "caracteristiques": {
+    "skills": {},
+    "characteristics": {
      "1": [
       "capacite-de-combat"
      ]
@@ -3912,8 +3912,8 @@
      "id": "gladiateur"
     },
     "talents": {},
-    "competences": {},
-    "caracteristiques": {
+    "skills": {},
+    "characteristics": {
      "1": [
       "capacite-de-combat"
      ]
@@ -3962,8 +3962,8 @@
      "id": "spadassin"
     },
     "talents": {},
-    "competences": {},
-    "caracteristiques": {
+    "skills": {},
+    "characteristics": {
      "1": [
       "capacite-de-combat"
      ]
@@ -4012,8 +4012,8 @@
      "id": "flagellant"
     },
     "talents": {},
-    "competences": {},
-    "caracteristiques": {
+    "skills": {},
+    "characteristics": {
      "1": [
       "capacite-de-combat"
      ]
@@ -4059,8 +4059,8 @@
      "id": "arquebusier"
     },
     "talents": {},
-    "competences": {},
-    "caracteristiques": {
+    "skills": {},
+    "characteristics": {
      "1": [
       "capacite-de-tir"
      ]

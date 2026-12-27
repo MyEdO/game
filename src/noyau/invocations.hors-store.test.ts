@@ -70,7 +70,7 @@ const sort = (id: string, on: 'caster' | 'target', op: GameOp, champs: object = 
 const SORT_DE_ZONE = sort('zone-du-banc', 'caster', { op: 'summon', creature: { id: CREATURE }, count: 3 }, {
   target: { kind: 'area', span: 'diameter', meters: 6 }, range: { kind: 'distance', value: 60, unit: 'm' },
 });
-const SORT_DE_PRISE = sort('prise-du-banc', 'target', { op: 'summon', creature: { id: VER }, count: 1, empoigne: true, caracteristiques: { force: 50 } }, {
+const SORT_DE_PRISE = sort('prise-du-banc', 'target', { op: 'summon', creature: { id: VER }, count: 1, empoigne: true, characteristics: { force: 50 } }, {
   target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 60, unit: 'm' },
 });
 /** Un Sort qui pose à la fois un effet sur sa cible, une zone et une invocation. */
@@ -117,7 +117,7 @@ const incantation = (sl = 0): CastResult => ({ cast: true, roll: 44, target: 60,
 
 describe('le profil que la créature tient du lanceur (VDM 04 l.481 ; VDM 08 l.447 ; VDM 10 l.314)', () => {
   it('sa Capacité de Combat est la Force Mentale du lanceur, sa Force celle que l’op chiffre, le reste celui du bestiaire', () => {
-    const [c] = invoquer({ caracteristiques: { 'capacite-de-combat': { charOf: 'force-mentale' }, force: 50 } });
+    const [c] = invoquer({ characteristics: { 'capacite-de-combat': { charOf: 'force-mentale' }, force: 50 } });
     expect([effectiveChar(c, 'capacite-de-combat', CAT), effectiveChar(c, 'force', CAT), effectiveChar(c, 'agilite', CAT)]).toEqual([47, 50, 30]);
   });
 
@@ -161,7 +161,7 @@ describe('le nombre et l’Indice par DR', () => {
   });
 
   it('la phrase de l’op dit l’échelle, son plafond, le profil et la prise', () => {
-    const dite = humanizeOp({ ...OP, countPerSL: { every: 1, amount: 1, max: 5 }, caracteristiques: { force: 50 }, mouvement: true, empoigne: true }, CAT);
+    const dite = humanizeOp({ ...OP, countPerSL: { every: 1, amount: 1, max: 5 }, characteristics: { force: 50 }, mouvement: true, empoigne: true }, CAT);
     expect(dite).toContain('(+1 par DR, 5 au plus)');
     expect(dite).toContain('Force : 50');
     expect(dite).toContain('Mouvement du lanceur');
@@ -529,7 +529,7 @@ describe('l’IA lit les Conditions du lieu d’un Sort qui tue (CRB 071 l.139)'
 describe('deux Sorts qui modifient en DR un même Test ne se cumulent pas (LDB 46 l.119)', () => {
   it('le meilleur bonus et la pire pénalité portent seuls', () => {
     for (const [id, amount] of [['zone-du-banc', 1], ['prise-du-banc', 2], ['zone-du-banc', -1], ['prise-du-banc', -3]] as const)
-      applyOps(lu('lanceur'), [{ op: 'tantQue', si: { kind: 'eclairage', who: 'target', est: ['plein', 'penombre', 'noir'] }, passive: [{ op: 'testMod', amount, unite: 'dr' }] }] as GameOp[], {
+      applyOps(lu('lanceur'), [{ op: 'tantQue', when: { kind: 'eclairage', who: 'target', est: ['plein', 'penombre', 'noir'] }, passive: [{ op: 'testMod', amount, unite: 'dr' }] }] as GameOp[], {
         idNeuf: g().forgerUnId, auteurId: null, label: id, source: { kind: 'sort', id }, sourceSpellId: id, defaultDurationRounds: 3, catalogue: CAT,
       });
     banc.setState(touchActors(g()));

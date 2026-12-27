@@ -50,10 +50,10 @@ export type SourceDeRevenu = z.output<typeof sourceDeRevenuSchema>;
  *  Spécialisation, le modificateur, s'il en donne un, des Tests de celle-ci dans la ville de l'établissement, et les Compétences dont elle y fournit les matériaux.
  *  ADE3 11 l.19 */
 const atelierDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  competences: refs('skill', { min: 1 }),
+  skills: refs('skill', { min: 1 }),
   mod: z.number().int().optional(),
   materiauxOfferts: refs('skill', { min: 1 }).optional(),
-}), { competences: { label: 'Compétences au choix', texte: { regime: 'technique' } }, mod: { label: 'modificateur' }, materiauxOfferts: { label: 'matériaux offerts à', texte: { regime: 'technique' } } }), ADMISSION);
+}), { skills: { label: 'Compétences au choix', texte: { regime: 'technique' } }, mod: { label: 'modificateur' }, materiauxOfferts: { label: 'matériaux offerts à', texte: { regime: 'technique' } } }), ADMISSION);
 
 /** L'aide que les gens d'un établissement donnent à ses investisseurs dans sa ville : le Soutien (`soutienSchema`) aux Tests
  *  nommés de chacun de ceux du poste `poste` à l'œuvre, ou de `aidants` d'entre eux au plus. ADE3 06 l.42 ; ADE3 11 l.21-23 ;
@@ -131,8 +131,8 @@ const creditDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
 
 /** Les gens que l'établissement emploie en tout à un poste (`MarqueDeSorte.poste`) quand il atteint le niveau : `nombre`, ou autant
  *  pour chacun de ses investisseurs (`parInvestisseur`). ADE3 06 l.42 ; ADE3 11 l.21 */
-const employesDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({ id: z.string().min(1), nombre: z.number().int().min(1), parInvestisseur: z.literal(true).optional() }),
-  { id: { label: 'poste', texte: { regime: 'technique' } }, nombre: { label: 'nombre' }, parInvestisseur: { label: 'pour chaque investisseur' } }), ADMISSION);
+const employesDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({ id: z.string().min(1), count: z.number().int().min(1), parInvestisseur: z.literal(true).optional() }),
+  { id: { label: 'poste', texte: { regime: 'technique' } }, count: { label: 'nombre' }, parInvestisseur: { label: 'pour chaque investisseur' } }), ADMISSION);
 
 /** Ce que consacre un lieu de culte. ADE3 13 l.19-27 */
 export const consecrationSchema = enumNomme({ dieu: 'son dieu', benediction: 'une Bénédiction du dieu', miracle: 'un Miracle du dieu' });
@@ -143,15 +143,15 @@ export const consecrationSchema = enumNomme({ dieu: 'son dieu', benediction: 'un
  *  alternative se fait d'office. ADE3 06 l.42 ; ADE3 10 l.19-27 ; ADE3 12 l.27-29 ; ADE3 13 l.19-27 ; ADE3 17 l.27-29 */
 const amenagementsDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string().min(1),
-  nombre: z.number().int().min(2).optional(),
+  count: z.number().int().min(2).optional(),
   parmi: z.array(z.string().min(1)).min(1).optional(),
   seuls: z.array(z.string().min(1)).min(1).optional(),
   consacre: consecrationSchema.optional(),
 }).refine((a) => (a.parmi === undefined) !== (a.consacre === undefined), { path: ['parmi'], message: 'un choix se fait `parmi` des marques, ou `consacre`.' })
-  .refine((a) => !a.consacre || (a.nombre === undefined && a.seuls === undefined), { path: ['consacre'], message: 'une consécration est unique.' })
-  .refine((a) => a.parmi === undefined || (a.nombre ?? 1) <= a.parmi.length, { path: ['nombre'], message: 'moins d’options que d’aménagements à choisir.' })
+  .refine((a) => !a.consacre || (a.count === undefined && a.seuls === undefined), { path: ['consacre'], message: 'une consécration est unique.' })
+  .refine((a) => a.parmi === undefined || (a.count ?? 1) <= a.parmi.length, { path: ['count'], message: 'moins d’options que d’aménagements à choisir.' })
   .refine((a) => (a.seuls ?? []).every((id) => a.parmi?.includes(id)), { path: ['seuls'], message: '`seuls` nomme des options de `parmi`.' }), {
-  id: { label: 'identifiant', texte: { regime: 'technique' } }, nombre: { label: 'nombre à choisir' }, parmi: { label: 'parmi les marques', texte: { regime: 'technique' } },
+  id: { label: 'identifiant', texte: { regime: 'technique' } }, count: { label: 'nombre à choisir' }, parmi: { label: 'parmi les marques', texte: { regime: 'technique' } },
   seuls: { label: 'seules à tenir lieu de tous', texte: { regime: 'technique' } }, consacre: { label: 'consacre' },
 }), ADMISSION);
 export type AmenagementsDuNiveau = z.output<typeof amenagementsDuNiveauSchema>;
@@ -236,13 +236,13 @@ const posteSchema = structureDuDomaine(nommerChamps(z.strictObject({
  *  ADE3 17 l.27 */
 const bienDeMarqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
   modele: refTypee(enumNomme({ creature: 'Créature', vehicle: 'Véhicule', trapping: 'Objet' })),
-  nombre: z.number().int().min(2).optional(),
+  count: z.number().int().min(2).optional(),
   parInvestisseur: z.literal(true).optional(),
   porte: refs('trapping', { min: 1 }).optional(),
   qualite: ref('quality').optional(),
   dresse: refs('trait', { min: 1 }).optional(),
 }), {
-  modele: { label: 'modèle' }, nombre: { label: 'nombre' }, parInvestisseur: { label: 'pour chaque investisseur' }, porte: { label: 'harnachement' }, qualite: { label: 'Qualité' }, dresse: { label: 'Dressages' },
+  modele: { label: 'modèle' }, count: { label: 'nombre' }, parInvestisseur: { label: 'pour chaque investisseur' }, porte: { label: 'harnachement' }, qualite: { label: 'Qualité' }, dresse: { label: 'Dressages' },
 }), ADMISSION);
 export type BienDeMarque = z.output<typeof bienDeMarqueSchema>;
 

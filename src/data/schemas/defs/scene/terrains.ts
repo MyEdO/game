@@ -47,7 +47,7 @@ const doc = document(
   famille,
   {
     walkable: z.boolean(),
-    difficulte: enumNomme({ profond: 'Terrain profond', boue: 'Boue' } satisfies Record<Exclude<RangeeDe<'neige-eau-terrain-difficile'>, 'esquive-en-terrain-profond'>, string>).optional(),
+    terrainDifficile: enumNomme({ profond: 'Terrain profond', boue: 'Boue' } satisfies Record<Exclude<RangeeDe<'neige-eau-terrain-difficile'>, 'esquive-en-terrain-profond'>, string>).optional(),
     passage: ref('regle').optional(),
     /** Les milieux de la case, en plus de ceux de la scène. CRB 115 l.292 */
     milieux: refs('milieu', { min: 1 }).optional(),
@@ -83,7 +83,7 @@ const doc = document(
   },
   {
     walkable: { label: 'Franchissable', hint: 'Le terrain se traverse à pied' },
-    difficulte: {
+    terrainDifficile: {
       label: 'Difficulté de combat',
       hint: 'La rangée de la règle « neige, eau, terrain difficile » que lit l’attaque (et l’Esquive) d’un combattant posé sur ce terrain — sol franchissable seulement',
     },
@@ -206,7 +206,7 @@ const doc = document(
     // (`terrainStopsOrdonnes`, `src/noyau/monde/terrain/index.ts`).
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const e = v as { id?: unknown; stops?: unknown; solidHeightM?: unknown; matiere?: unknown; built?: unknown; kitDEscalier?: unknown; walkable?: unknown; difficulte?: unknown; passage?: unknown };
+        const e = v as { id?: unknown; stops?: unknown; solidHeightM?: unknown; matiere?: unknown; built?: unknown; kitDEscalier?: unknown; walkable?: unknown; terrainDifficile?: unknown; passage?: unknown };
         // La MATIÈRE des flancs (#1691) n'existe que là où il y a des flancs : `solidHeightM` ⇔
         // `matiere`. Sans cette équivalence, un bloc muet reviendrait à laisser le builder choisir.
         const nom = typeof e.id === 'string' ? e.id : '?';
@@ -216,8 +216,8 @@ const doc = document(
             path: ['matiere'],
             message: `terrain « ${nom} » : un terrain à BLOC PLEIN (\`solidHeightM\`) EXIGE la matière de ses flancs (\`matiere\`) — le rendu ne la choisit plus`,
           });
-        // Seul un sol praticable reçoit une `difficulte` ou un `passage`. LDB 14 l.82 ; #6163 ; LSS 38 l.13-27
-        for (const champ of ['difficulte', 'passage'] as const)
+        // Seul un sol praticable reçoit une `terrainDifficile` ou un `passage`. LDB 14 l.82 ; #6163 ; LSS 38 l.13-27
+        for (const champ of ['terrainDifficile', 'passage'] as const)
           if (e[champ] !== undefined && e.walkable === false)
             ctx.addIssue({
               code: 'custom',

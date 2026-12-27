@@ -6855,7 +6855,7 @@
     "pa": 2,
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "perception"
         },
         "valeur": -10
@@ -7071,7 +7071,7 @@
     "pa": 2,
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "perception"
         },
         "valeur": -20
@@ -7115,7 +7115,7 @@
         },
         "penalitesDePort": [
           {
-            "competence": {
+            "skill": {
               "id": "perception"
             },
             "dr": -2
@@ -7157,7 +7157,7 @@
     "pa": 2,
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "perception"
         },
         "valeur": -10
@@ -7228,7 +7228,7 @@
     "pa": 2,
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "discretion"
         },
         "valeur": -10
@@ -7608,7 +7608,7 @@
     "pa": 3,
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "perception"
         },
         "valeur": -20
@@ -7676,7 +7676,7 @@
     "pa": 3,
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "perception"
         },
         "valeur": -20
@@ -7734,7 +7734,7 @@
             "id": "metier",
             "spec": "forgeron"
           },
-          "difficulte": "difficile",
+          "difficulty": "difficile",
           "when": {
             "kind": "any",
             "of": [
@@ -7777,7 +7777,7 @@
     "pa": 3,
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "perception"
         },
         "valeur": -20
@@ -7911,13 +7911,13 @@
     "pa": 2,
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "perception"
         },
         "valeur": -10
       },
       {
-        "competence": {
+        "skill": {
           "id": "discretion"
         },
         "valeur": -10
@@ -7968,7 +7968,7 @@
         "pa": 3,
         "penalitesDePort": [
           {
-            "competence": {
+            "skill": {
               "id": "discretion"
             },
             "dr": -1
@@ -7999,13 +7999,13 @@
     "pa": 3,
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "perception"
         },
         "valeur": -20
       },
       {
-        "competence": {
+        "skill": {
           "id": "discretion"
         },
         "valeur": -20
@@ -8058,13 +8058,13 @@
         "pa": 5,
         "penalitesDePort": [
           {
-            "competence": {
+            "skill": {
               "id": "perception"
             },
             "dr": -2
           },
           {
-            "competence": {
+            "skill": {
               "id": "discretion"
             },
             "dr": -2
@@ -18482,7 +18482,7 @@
                       "id": "empoisonne"
                     },
                     "value": 2,
-                    "difficulte": "complexe"
+                    "difficulty": "complexe"
                   }
                 ]
               }
@@ -19489,7 +19489,7 @@
               },
               {
                 "op": "guerisonDuJour",
-                "difficulte": "tresFacile"
+                "difficulty": "tresFacile"
               }
             ]
           }
@@ -32693,7 +32693,7 @@
         "id": "lire-ecrire"
       },
       "langue": "magick",
-      "difficulte": "intermediaire",
+      "difficulty": "intermediaire",
       "difficulteDesAutresLangues": "difficile",
       "effets": {
         "kind": "si",
@@ -45774,7 +45774,7 @@
     "pa": 2,
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "perception"
         },
         "valeur": -10
@@ -45894,7 +45894,7 @@
     "loc": "Tête",
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "perception"
         },
         "valeur": -10
@@ -45991,7 +45991,7 @@
     "loc": "Jambes",
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "discretion"
         },
         "valeur": -10
@@ -46045,7 +46045,7 @@
     "loc": "Tête",
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "perception"
         },
         "valeur": -20
@@ -46472,7 +46472,7 @@
             "symptom": {
               "id": "ecoulement-oculaire"
             },
-            "otherwise": [
+            "sinon": [
               {
                 "op": "suppressSymptom",
                 "symptom": {
@@ -46489,7 +46489,7 @@
             "symptom": {
               "id": "ecoulement-oculaire"
             },
-            "otherwise": [
+            "sinon": [
               {
                 "op": "suppressSymptom",
                 "symptom": {
@@ -48084,7 +48084,7 @@
     },
     "modsDOuvrage": [
       {
-        "competence": {
+        "skill": {
           "id": "forgeage-de-runes"
         },
         "valeur": 20
@@ -48098,7 +48098,7 @@
       "skill": {
         "id": "forgeage-de-runes"
       },
-      "difficulte": "difficile",
+      "difficulty": "difficile",
       "outillage": {
         "role": "outils",
         "metiers": [
@@ -48180,7 +48180,7 @@
     },
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "perception"
         },
         "valeur": -10
@@ -48463,7 +48463,7 @@
         "groupe": {
           "id": "orcs"
         },
-        "nombre": {
+        "count": {
           "dice": {
             "n": 1,
             "sides": 10
@@ -48622,7 +48622,7 @@
         "jets": [
           "defense"
         ],
-        "competences": [
+        "skills": [
           "esquive",
           "corps-a-corps"
         ]
@@ -48684,7 +48684,7 @@
         "jets": [
           "attaque"
         ],
-        "competences": [
+        "skills": [
           "corps-a-corps"
         ]
       }
@@ -50191,7 +50191,7 @@
     "pa": 2,
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "perception"
         },
         "valeur": -10
@@ -50247,7 +50247,7 @@
     "pa": 2,
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "perception"
         },
         "valeur": -10
@@ -50405,7 +50405,7 @@
     "pa": 2,
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "discretion"
         },
         "valeur": -10
@@ -50464,7 +50464,7 @@
     "pa": 2,
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "discretion"
         },
         "valeur": -10
@@ -50523,7 +50523,7 @@
     "pa": 2,
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "perception"
         },
         "valeur": -20
@@ -50582,7 +50582,7 @@
     "pa": 2,
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "perception"
         },
         "valeur": -20
@@ -50641,7 +50641,7 @@
     "pa": 2,
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "perception"
         },
         "valeur": -20
@@ -51042,7 +51042,7 @@
             },
             {
               "op": "freeReroll",
-              "competences": [
+              "skills": [
                 "calme"
               ],
               "psychologies": [
@@ -53131,7 +53131,7 @@
                 "groupe": {
                   "id": "gobelins"
                 },
-                "nombre": {
+                "count": {
                   "dice": {
                     "n": 2,
                     "sides": 10

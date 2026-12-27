@@ -1762,7 +1762,7 @@ describe('Le facteur environnemental pèse sur la bataille (ADE II 08 l.309-322)
 
   it('tenter une Scène, c’est se déplacer : chacun de ses participants, et lui seul, le subit (l.314, l.320)', () => {
     poser({
-      occupants: [{ si: { kind: 'personnageJoueur', who: 'target' }, passive: [{ op: 'effetsDeclenches', effects: [{ trigger: 'onDeplacement', on: 'soi', flow: perte('target', 2) }] }] }],
+      occupants: [{ when: { kind: 'personnageJoueur', who: 'target' }, passive: [{ op: 'effetsDeclenches', effects: [{ trigger: 'onDeplacement', on: 'soi', flow: perte('target', 2) }] }] }],
     });
     engager('motivation', 'chasseur-du-banc');
     jeterAuDR(-1);

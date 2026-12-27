@@ -720,7 +720,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   // ADE II 04 l.250
   poserDesQualites: (o, target, ctx, avant) => {
     const cat = catalogueDu(ctx);
-    const nombre = o.enMunitions?.nombre;
+    const nombre = o.enMunitions?.count;
     const munitions = enDes(nombre) && !ctx.sansMunitions && munitionDesQualites(o, enJeuApres(avant, target, ctx).objets[0], ctx.resolveTrapping, cat);
     return [
       ...('cible' in o ? desDesCibles(tablesDuTirage(o), cat) : []),
@@ -1001,7 +1001,7 @@ export function opDemandeUnDe(op: GameOp, cat?: Catalogue): boolean {
     case 'push': return op.direction === 'auHasard' || porteUnDe(op);
     case 'deitySkillMod': return op.pick !== 'all';
     case 'effetDurable': return op.mutation !== undefined || porteUnDe(op);
-    case 'poserDesQualites': case 'grantTrait': return ('cible' in op && op.cible !== undefined) || ('enMunitions' in op && enDes(op.enMunitions?.nombre)) || porteUnDe(op);
+    case 'poserDesQualites': case 'grantTrait': return ('cible' in op && op.cible !== undefined) || ('enMunitions' in op && enDes(op.enMunitions?.count)) || porteUnDe(op);
     case 'giveTrapping': return op.cible !== undefined || op.sortTire !== undefined
       || (!!cat && !!op.objet && itemCapability({ capabilities: entreeDe('trappings', op.objet.id, cat)?.capabilities }, 'isGrimoire')) || porteUnDe(op);
     default: return op.op in DES_DUNE_OP || op.op in DES_DUNE_OP_DU_MONDE || porteUnDe(op);

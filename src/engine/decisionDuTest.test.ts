@@ -36,7 +36,7 @@ describe('resoudreFlowTest — table de vérité gate × difficultyBy × easierI
     difficulty: (Difficulty | undefined)[]; allegeur: Combatant[];
   } = {
     gate: [undefined, VRAI, FAUX],
-    difficultyBy: [undefined, [{ cond: VRAI, difficulty: 'accessible' }], [{ cond: FAUX, difficulty: 'accessible' }]],
+    difficultyBy: [undefined, [{ when: VRAI, difficulty: 'accessible' }], [{ when: FAUX, difficulty: 'accessible' }]],
     easierIf: [undefined, PROJECTILES],
     difficulty: [undefined, 'difficile'],
     allegeur: [artificier, profane],
@@ -48,7 +48,7 @@ describe('resoudreFlowTest — table de vérité gate × difficultyBy × easierI
     const ft: FlowTest = { skill: PERCEPTION, ...(gate ? { gate } : {}), ...(difficultyBy ? { difficultyBy } : {}), ...(easierIf ? { easierIf } : {}), ...(difficulty ? { difficulty } : {}) };
     const d = resoudreFlowTest(ft, { cc, catalogue, sujet: allegeur });
     const declaree = difficulty ?? DIFFICULTE_PAR_DEFAUT;
-    const dynamique = difficultyBy?.[0].cond === VRAI ? 'accessible' : declaree;
+    const dynamique = difficultyBy?.[0].when === VRAI ? 'accessible' : declaree;
     const allege = !!easierIf && allegeur === artificier;
     expect(d.joue).toBe(gate !== FAUX);
     expect(d.declaree).toBe(declaree);
@@ -58,7 +58,7 @@ describe('resoudreFlowTest — table de vérité gate × difficultyBy × easierI
   });
 
   it('`difficultyBy` : la PREMIÈRE Condition vraie impose sa Difficulté (LDB 16 l.54)', () => {
-    const ft: FlowTest = { skill: { id: 'calme' }, difficultyBy: [{ cond: FAUX, difficulty: 'facile' }, { cond: VRAI, difficulty: 'tresDifficile' }, { cond: VRAI, difficulty: 'accessible' }] };
+    const ft: FlowTest = { skill: { id: 'calme' }, difficultyBy: [{ when: FAUX, difficulty: 'facile' }, { when: VRAI, difficulty: 'tresDifficile' }, { when: VRAI, difficulty: 'accessible' }] };
     expect(resoudreFlowTest(ft, { cc, catalogue }).difficulty).toBe('tresDifficile');
   });
 });

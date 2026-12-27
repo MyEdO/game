@@ -94,7 +94,7 @@ function mouvement(s: Partie, lieu: IdDeLieu, auLieu: readonly TroupeEnVue[], en
     const a: Affectation = { profil: homme.id, nombre, de, vers };
     return geste('affecterDesHommes', [s.compagnieDuGroupe, a], refusDAffecter(s, s.compagnieDuGroupe, a));
   };
-  const cout = (n: number) => soldeDuJour({ effectif: { [homme.poste]: [{ id: homme.id, nombre: n }] } }, s.catalogue);
+  const cout = (n: number) => soldeDuJour({ effectif: { [homme.poste]: [{ id: homme.id, count: n }] } }, s.catalogue);
   return {
     troupe, hommes: nombre, max, restent: Math.max(0, (aLui?.nombre ?? 0) - nombre), sansRang: !auRang,
     solde: regle('cout-de-la-guerre', s.catalogue) ? { total: cout(nombre), parHomme: cout(1) } : null,

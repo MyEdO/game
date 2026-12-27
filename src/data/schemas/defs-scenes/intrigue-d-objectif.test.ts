@@ -32,7 +32,7 @@ describe('l’intrigue posée par un objectif', () => {
 it('l’acte de l’Effet, l’acte, l’adhésion et la complexité de la Condition sont d’une méthode', () => {
   expect(fautes({ type: 'intriguer', acte: { id: 'repandre' } })).toEqual([]);
   expect(fautes({ type: 'intriguer', acte: { id: 'nul' } })).toEqual(['acte']);
-  const quand = (c: object) => fautes({ type: 'setObjective', id: 'o', titre: 'o', desc: 'o', quand: { kind: 'intrigue', ...c } });
+  const quand = (c: object) => fautes({ type: 'setObjective', id: 'o', titre: 'o', desc: 'o', when: { kind: 'intrigue', ...c } });
   expect(quand({ acte: { id: 'ecouter' }, adhesion: { id: 'vive' }, complexite: { id: 'majeure' } })).toEqual([]);
   expect(quand({ acte: { id: 'nul' }, adhesion: { id: 'nulle' }, complexite: { id: 'nulle' } })).toEqual(['quand.acte', 'quand.adhesion', 'quand.complexite']);
 });

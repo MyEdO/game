@@ -17,7 +17,7 @@ const mk = (id: string, kind: 'heros' | 'ennemi', x: number): Combatant => bless
 const etat = (victoryCondition: VictoryCondition | undefined, combatants: Combatant[], over: 'victoire' | 'defaite' | null = null) =>
   ({ possessions: [], objetsAuSol: {}, scene, battle: { ...batailleDeTest(combatants), round: over ? 7 : 3, victoryCondition, over } } as unknown as Jeu);
 const lieux = (zones: string[], egalite: 'groupe' | 'ennemis' = 'ennemis'): VictoryCondition => ({ type: 'tenirLesZones', zones, auRound: 6, egalite });
-const BORDS: VictoryCondition = { type: 'reachZone', arrivees: [{ camp: 'groupe', rect: { x: 18, y: 0, w: 2, h: 12 }, nombre: 2 }, { camp: 'ennemis', rect: { x: 0, y: 0, w: 2, h: 12 }, nombre: 2 }] };
+const BORDS: VictoryCondition = { type: 'reachZone', arrivees: [{ camp: 'groupe', rect: { x: 18, y: 0, w: 2, h: 12 }, count: 2 }, { camp: 'ennemis', rect: { x: 0, y: 0, w: 2, h: 12 }, count: 2 }] };
 const QUATRE = [mk('h1', 'heros', 4), mk('h2', 'heros', 9), mk('h3', 'heros', 18), mk('e1', 'ennemi', 14), mk('e2', 'ennemi', 1), mk('e3', 'ennemi', 12)];
 
 describe('la ligne de l’objectif (MyEdO/game#5215)', () => {

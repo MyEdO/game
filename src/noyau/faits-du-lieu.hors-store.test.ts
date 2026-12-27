@@ -93,8 +93,8 @@ describe('une Condition du lieu dans le Flow d’un sort', () => {
 
 describe('op `tantQue` : ce que le lieu tient, le lieu le retire', () => {
   const OMBRE: Condition = { kind: 'eclairage', who: 'target', est: ['penombre', 'noir'] };
-  const discret: GameOp = { op: 'tantQue', si: OMBRE, passive: [{ op: 'skillMod', skill: { id: 'discretion', spec: 'urbaine' }, mod: 20 }] };
-  const effrayant: GameOp = { op: 'tantQue', si: OMBRE, passive: [{ op: 'grantTrait', trait: { id: 'peur', value: 2 } }] };
+  const discret: GameOp = { op: 'tantQue', when: OMBRE, passive: [{ op: 'skillMod', skill: { id: 'discretion', spec: 'urbaine' }, mod: 20 }] };
+  const effrayant: GameOp = { op: 'tantQue', when: OMBRE, passive: [{ op: 'grantTrait', trait: { id: 'peur', value: 2 } }] };
   const discretion = (c: Combatant): number => testValue(c, { skill: { id: 'discretion', spec: 'urbaine' } });
   const traits = (c: Combatant): string[] => (c.traits ?? []).map((t) => `${t.id}${t.value ?? ''}`);
   const SOURCE = { kind: 'sort', id: 'armure-d-obscurite' } as const;
@@ -168,7 +168,7 @@ describe('op `tantQue` : ce que le lieu tient, le lieu le retire', () => {
     expect(traits(lu(banc, 'c'))).toEqual([]);
   });
   it('un Talent tenu sous Condition entre dans les Talents effectifs', () => {
-    const banc = enCombat(0, ensorcele(corps('c', 0), { op: 'tantQue', si: OMBRE, passive: [{ op: 'grantTalent', talent: { id: 'vision-nocturne' } }] }));
+    const banc = enCombat(0, ensorcele(corps('c', 0), { op: 'tantQue', when: OMBRE, passive: [{ op: 'grantTalent', talent: { id: 'vision-nocturne' } }] }));
     const possede = () => effectiveTalents(lu(banc, 'c')).some((t) => t.talentId === 'vision-nocturne');
     expect(possede()).toBe(true);
     banc.setState({ lightLevel: 1 });
@@ -202,7 +202,7 @@ describe('op `tantQue` : ce que le lieu tient, le lieu le retire', () => {
     const nu = force(corps('c', 0));
     const sous = (...passive: GameOp[]): number[] => {
       const c = corps('c', 0);
-      for (const op of passive) ensorcele(c, { op: 'tantQue', si: OMBRE, passive: [op] } as GameOp);
+      for (const op of passive) ensorcele(c, { op: 'tantQue', when: OMBRE, passive: [op] } as GameOp);
       const banc = enCombat(0, c);
       const dansLOmbre = force(lu(banc, 'c')) - nu;
       banc.setState({ lightLevel: 1 });
@@ -217,8 +217,8 @@ describe('op `tantQue` : ce que le lieu tient, le lieu le retire', () => {
   });
   it('l’authoring refuse une Condition étrangère au lieu et un `tantQue` dans un autre', () => {
     const admis = (op: object): string => parserSousCatalogue(gameOpSchema, op, catalogueDuProcessus()).error?.issues.map((i) => i.message).join() ?? '';
-    expect([discret, { ...discret, si: { kind: 'not', of: { kind: 'milieu', est: ['mer'] } } }].map(admis)).toEqual(['', '']);
-    expect([{ ...discret, si: { kind: 'all', of: [OMBRE, { kind: 'engaged' }] } }, { op: 'tantQue', si: OMBRE, passive: [discret] }].map(admis)).toEqual([expect.stringContaining('« engaged »'), expect.stringContaining('se réunissent par `all`')]);
+    expect([discret, { ...discret, when: { kind: 'not', of: { kind: 'milieu', est: ['mer'] } } }].map(admis)).toEqual(['', '']);
+    expect([{ ...discret, when: { kind: 'all', of: [OMBRE, { kind: 'engaged' }] } }, { op: 'tantQue', when: OMBRE, passive: [discret] }].map(admis)).toEqual([expect.stringContaining('« engaged »'), expect.stringContaining('se réunissent par `all`')]);
     expect(conditionSchema.safeParse({ kind: 'enPleineLumiere' }).success).toBe(false);
   });
 });

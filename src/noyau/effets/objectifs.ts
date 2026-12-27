@@ -95,7 +95,7 @@ export function poserLesEtapes(get: Get, set: SetFn, ambition: Ambition, porteur
   const franchies = get().etapesFranchies;
   for (const etape of ambition.etapes.filter((e) => !franchies.some((f) => memeCleDObjectif(f, { id: e.id, porteur }))).reverse()) {
     const texte = garanti(etape.desc, etape.id, 'texte de l’étape matérialisé');
-    poserLObjectif(get, set, { id: etape.id, titre: texte, text: texte, ...(etape.quand ? { quand: structuredClone(etape.quand) } : {}), ...(porteur ? { porteur } : {}) });
+    poserLObjectif(get, set, { id: etape.id, titre: texte, text: texte, ...(etape.when ? { when: structuredClone(etape.when) } : {}), ...(porteur ? { porteur } : {}) });
   }
 }
 
@@ -184,7 +184,7 @@ export function annoncerLesContrats(get: Get, set: SetFn): void {
 /** La Cible de l'Ambition `ambition` au contexte `cc` de son porteur : celle du dernier de ses `heritiers` dont le `quand` est
  *  vrai, sinon la sienne. DPG 22 l.53 */
 const cibleEnCours = ({ cible, heritiers = [] }: Pick<Ambition, 'cible' | 'heritiers'>, cc: ConditionCtx | undefined, cat: Catalogue): Ambition['cible'] =>
-  heritiers.reduce((c, h) => (cc && evalCondition(h.quand, cc, cat) ? h.cible : c), cible);
+  heritiers.reduce((c, h) => (cc && evalCondition(h.when, cc, cat) ? h.cible : c), cible);
 
 /** Ce qu'une Ambition fait tenir : un Trait psychologique envers sa Cible, ou un Trait de la fiche, sans Cible. */
 type TraitDAmbition = { psy: PsychTrait & { cible: CiblePsy } } | { fiche: TraitInstance };

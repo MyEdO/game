@@ -565,7 +565,7 @@
         },
         "occupants": [
           {
-            "si": {
+            "when": {
               "kind": "all",
               "of": [
                 {
@@ -611,7 +611,7 @@
             ]
           },
           {
-            "si": {
+            "when": {
               "kind": "has",
               "who": "target",
               "what": "trait",
@@ -657,7 +657,7 @@
             ]
           },
           {
-            "si": {
+            "when": {
               "kind": "has",
               "who": "target",
               "what": "talent",
@@ -712,7 +712,7 @@
         },
         "occupants": [
           {
-            "si": {
+            "when": {
               "kind": "personnageJoueur",
               "who": "target"
             },
@@ -1024,7 +1024,7 @@
                       ]
                     }
                   },
-                  "nombre": {
+                  "count": {
                     "dice": {
                       "n": 1,
                       "sides": 3
@@ -1232,7 +1232,7 @@
         },
         "occupants": [
           {
-            "si": {
+            "when": {
               "kind": "compare",
               "subject": {
                 "who": "target",
@@ -1332,7 +1332,7 @@
         },
         "occupants": [
           {
-            "si": {
+            "when": {
               "kind": "personnageJoueur",
               "who": "target"
             },

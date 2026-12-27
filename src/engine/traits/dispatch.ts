@@ -80,7 +80,7 @@ function formaterTrait(t: TraitPose, lireArg: (id: string, def: TraitData | unde
     return (carac?.nature === 'roll' ? carac.abr : undefined) ?? cle;
   });
   const rel = relatif ? ` (${relatif})` : '';
-  const aspect = [t.arg ? lireArg(t.id, td, t.arg) : '', t.difficulte ? `Difficulté ${libelleDeDifficulte(t.difficulte, coeurDeLaPartie(cat))}` : ''].filter(Boolean).join(', ');
+  const aspect = [t.arg ? lireArg(t.id, td, t.arg) : '', t.difficulty ? `Difficulté ${libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat))}` : ''].filter(Boolean).join(', ');
   const arg = t.parLocalisation ? ` (${formaterParLocalisation(t.parLocalisation)})` : aspect ? ` (${aspect})` : '';
   const range = t.range != null ? ` (${t.range})` : '';
   const conferes = (t.confere ?? []).map((c) => ` (${formaterTrait(c, lireArg, cat)})`).join('');

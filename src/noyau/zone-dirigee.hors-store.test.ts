@@ -211,7 +211,7 @@ describe('Le temps à la ronde de l’élémentaire (HEPG 46 l.135)', () => {
 
 it('un vortex nomme sa table ou ce dont le lanceur le dirige, déjà en place ; le nombre va avec la table', () => {
   const juger = (mouvement: object) => parserSousCatalogue(effetsDeSortSchema, zone(mouvement), catalogueDuProcessus()).success;
-  expect([{ mouvements: TABLE, nombre: 2 }, { dirige: { metres: 4 }, auPoint: true }, {}, { dirige: { metres: 4 }, auPoint: true, nombre: 2 }, { dirige: { metres: 4 } }].map(juger)).toEqual([true, true, false, false, false]);
+  expect([{ mouvements: TABLE, count: 2 }, { dirige: { metres: 4 }, auPoint: true }, {}, { dirige: { metres: 4 }, auPoint: true, count: 2 }, { dirige: { metres: 4 } }].map(juger)).toEqual([true, true, false, false, false]);
 });
 
 it('le Codex dit comment le lanceur dirige la zone, et le hasard qui la mène sinon', () => {
