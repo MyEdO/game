@@ -8,11 +8,9 @@ import {
   ficheDuPorteur,
   humanizeRefus,
   LOCALISATIONS_DE_COUP,
-  maxEncumbrance,
   membreParId,
   porteurEnVue,
   rangeSpecLabel,
-  totalEncumbrance,
   type CatalogueDeLaPartie,
   type FicheDuPorteur,
   type Jeu,
@@ -22,6 +20,7 @@ import { testSkillLabel } from '../data/index';
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { garanti } from '../lib/garanti';
+import { chargeDuMembre, type ChargeDuMembre } from './charge';
 import { bandeEnScene, type MembreDeLaBande } from './enScene';
 import type { Entite, FicheOuverte } from './elements';
 import { achatsDuHeros, objetDeLaFiche, voletDuTerme } from './fiche';
@@ -34,8 +33,8 @@ export interface PartDuCalcul { nom: string; valeur: string }
 
 export interface FicheEnScene {
   bande: MembreDeLaBande[];
-  /** L'Encombrement qu'il porte et sa limite ; `null` pour qui n'est pas du groupe. LDB 61 l.5 */
-  charge: [porte: number, limite: number] | null;
+  /** Sa charge ; `null` pour qui n'est pas du groupe. */
+  charge: ChargeDuMembre | null;
   bourse: FicheDuPorteur['bourse'] | null;
   /** L'Augmentation de chaque Caractéristique que sa carrière offre, par sa clé. LDB 07 l.45 */
   caracs: { cle: string; nom: string; valeur: number; px: number | null; refus: string | null }[];
@@ -81,7 +80,7 @@ export function ficheEnScene(etat: Partie, ouverte: FicheOuverte): FicheEnScene 
   const volet = !arme ? null : (possession && objetDeLaFiche(etat, f, { porteur: f.id, objet: possession.uid }, new Map())[0]) ?? voletDuTerme(`arme/${rang}`, arme, arme.icone, cat);
   return {
     bande: bandeEnScene(etat),
-    charge: membre ? [totalEncumbrance(membre, cat), maxEncumbrance(membre, cat)] : null,
+    charge: membre ? chargeDuMembre(membre, cat) : null,
     bourse: membre ? f.bourse : null,
     caracs: [...achatsDuHeros(etat, f.id)?.caracs.values() ?? []].flatMap((o) => {
       const c = f.caracteristiques.find((x) => x.cle === o.id);
@@ -94,7 +93,7 @@ export function ficheEnScene(etat: Partie, ouverte: FicheOuverte): FicheEnScene 
 }
 
 /** Ce qu'un membre montre de lui à la page de la bande, ou ce que plusieurs ont en commun : ses scores, ce qu'il porte, ce qu'il a dans son sac, ses Talents et ses Traits. */
-export interface CommunDesMembres { scores: PartDuCalcul[]; porte: { nom: string; precision: string }[]; sac: string[]; distingue: string[] }
+export interface CommunDesMembres { scores: (PartDuCalcul & { mal?: boolean })[]; porte: { nom: string; precision: string }[]; sac: string[]; distingue: string[] }
 
 const ESQUIVE_ET_CALME = ['esquive', 'calme'];
 /** Les Traits que disent déjà les armes et l'armure d'un membre. */
@@ -107,13 +106,14 @@ function ceQueMontre(etat: Partie, f: FicheDuPorteur): CommunDesMembres {
   const armure = f.armure.length === LOCALISATIONS_DE_COUP.length && reste.every((l) => l.pa === tete.pa) ? t('ecran.bande.partout', { pa: tete.pa }) : f.armure.map((l) => `${l.localisation.nom} ${l.pa}`).join(', ');
   const portees = f.possessions.filter((p) => p.etat?.sorte === 'portee').map((p) => p.libelle);
   const nombre = (p: FicheDuPorteur['possessions'][number]) => (p.nombre > 1 ? `${p.libelle} ×${p.nombre}` : p.libelle);
+  const charge = membre && chargeDuMembre(membre, cat);
   return {
     scores: [
       ...meilleure(t('ecran.bande.melee'), f.armes.filter((a) => a.profil.portee === null)),
       ...meilleure(t('ecran.bande.tir'), f.armes.filter((a) => a.profil.portee !== null)),
       ...ESQUIVE_ET_CALME.flatMap((id) => f.competences.filter((c) => c.id === id).map((c) => ({ nom: c.libelle, valeur: String(c.valeur) }))),
       { nom: t('ecran.jauge.blessures'), valeur: f.blessures.join('/') },
-      ...(membre ? [{ nom: t('ecran.bande.charge'), valeur: `${totalEncumbrance(membre, cat)}/${maxEncumbrance(membre, cat)}` }] : []),
+      ...(charge ? [{ nom: t('ecran.bande.charge'), valeur: `${charge.porte}/${charge.limite}`, mal: charge.porte > charge.limite }] : []),
     ],
     porte: [
       ...f.armes.map((a) => {

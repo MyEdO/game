@@ -86,6 +86,7 @@ import {
   refusSansPorteur,
   refusDuHerosPorteur,
   lotDeLObjet,
+  mettreAPart,
   objetsDuPorteur,
   ecrireLesPorteurs,
   patchDuTransfert,
@@ -719,8 +720,9 @@ function prendreEnMain(get: Get, set: Set, hero: Combatant, fn: (c: Combatant, c
 /** Donne un objet de son PORTEUR (héros ou possession) à un autre — #620 généralise le don héros→héros
  *  aux 4 combinaisons (héros↔héros, héros↔possession, possession↔possession). `recomputeLoadout`
  *  reste réservé aux Combatant (armes actives) — une possession n'a pas de loadout. En combat, rien ne
- *  change de mains (`refusDInventaire`) : un don à sa mule contournerait le verrou d'`equiperLObjet`. */
-export function transmettreLObjet(get: Get, set: Set, uid: string, toCarrierId: string): void {
+ *  change de mains (`refusDInventaire`) : un don à sa mule contournerait le verrou d'`equiperLObjet`. `unites` : d'un paquet, ce
+ *  qui en part (`mettreAPart`). */
+export function transmettreLObjet(get: Get, set: Set, uid: string, toCarrierId: string, unites?: number): void {
   if (refuseSi(get, set, (s) => refusDInventaire(s))) return;
   const fromCarrierId = porteurQuiSEnDefait(get, set, uid);
   if (!fromCarrierId) return;
@@ -740,7 +742,8 @@ export function transmettreLObjet(get: Get, set: Set, uid: string, toCarrierId: 
   if (!carriersColocated(porteurLocalise(state, from), porteurLocalise(state, to))) {
     return void refuserGeste(get, set, { motif: 'giveNotColocated', porteur: nomDuPorteur(from, cat), destinataire: nomDuPorteur(to, cat), objet });
   }
-  const { patch, faits } = patchDuTransfert(state, [{ de: fromCarrierId, vers: toCarrierId, lot }], cat, { libelle: t('pf.don') });
+  const part = mettreAPart(get, set, fromCarrierId, uid, unites);
+  const { patch, faits } = patchDuTransfert(get(), [{ de: fromCarrierId, vers: toCarrierId, lot: lotDeLObjet(objetsDuPorteur(resolveCarrier(get(), fromCarrierId)!), part) }], cat, { libelle: t('pf.don') });
   set(patch);
   const rangement = !faits.some((e) => e.sorte === 'fait' && e.fait.genre === 'possession');
   const don = entreeDeGeste({ id: fromCarrierId, nom: nomDuPorteur(from, cat) }, { verbe: 'transmettre', objet: objetTenu(item), a: { id: toCarrierId, nom: nomDuPorteur(to, cat) } });
@@ -2470,8 +2473,8 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     creerLaPanoplie: (heroId) => creerLaPanoplie(get, set, heroId),
     supprimerLaPanoplie: (heroId, id) => supprimerLaPanoplie(get, set, heroId, id),
     garnirLaPanoplie: (heroId, id, slot, uid) => garnirLaPanoplie(get, set, heroId, id, slot, uid),
-    transmettreLObjet: (uid, destinataireId) => transmettreLObjet(get, set, uid, destinataireId),
-    poserLObjet: (uid) => poserLObjet(get, set, uid),
+    transmettreLObjet: (uid, destinataireId, unites) => transmettreLObjet(get, set, uid, destinataireId, unites),
+    poserLObjet: (uid, unites) => poserLObjet(get, set, uid, unites),
     poserLApparence: (uid, apparence) => poserLApparence(get, set, uid, apparence),
     acheterLaCaracteristique: (heroId, char) => acheterLaCaracteristique(get, set, heroId, char),
     acheterLaCompetence: (heroId, skill) => acheterLaCompetence(get, set, heroId, skill),

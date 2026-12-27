@@ -64,6 +64,7 @@ import { creerActionsDuPlan } from './delegationDuPlan';
 import { creerActionsDesLieutenants } from './lieutenantsFlow';
 import { creerActionsDeLaProgression } from './progressionDOffice';
 import { creerActionsDeReparation } from './reparationFlow';
+import { creerActionsDeLaCharge } from './repartitionDeLaCharge';
 import { creerActionsDuMecanisme } from './usureDArmure';
 import { creerActionsDeTaverne, sortiesDeLaTaverne, type TavernOpponent } from './tavernFlow';
 import { creerActionsDesDes } from './battleRng';
@@ -265,6 +266,7 @@ type ActionDuLexique =
   | 'renommer'
   | 'renvoyer'
   | 'reparer'
+  | 'repartir'
   | 'reprendre'
   | 'resoudre'
   | 'restaurer'
@@ -1979,6 +1981,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDeLObjetPrevu(get, set),
     ...creerActionsDuPlan(get, set),
     ...creerActionsDesLieutenants(get, set),
+    ...creerActionsDeLaCharge(get, set),
     ...creerActionsDeLaProgression(get, set),
     ...creerActionsDeReparation(get, set),
     ...creerActionsDuMecanisme(get, set),

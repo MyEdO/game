@@ -144,6 +144,8 @@ export interface PossessionDeLaFiche extends Renvoyable {
    *  (`sorts`) ; `null` : en vrac ou rangée. LDB 46 l.113 ; VDM 12 l.645-653 */
   etat: { sorte: 'enMain' | 'portee' | 'autrePanoplie' } | { sorte: 'composant'; lie: string | null } | { sorte: 'grimoire'; sorts: Renvoyable[] } | null;
   nombre: number;
+  /** Ses exemplaires, chacun l'uid de son instance et les unités qu'elle compte ; le premier est `uid`. */
+  exemplaires: { uid: string; unites: number }[];
   argent: Money | null;
   contenant: { uid: string; nom: string } | null;
   /** Sa magie dort (`uneMagieDort`), et ce que le groupe sait de sa `cause` : une Particularité, une rune plus ancienne ; `null` :
@@ -429,12 +431,13 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     const meme = cle === null ? undefined : empilables.get(cle);
     if (meme) {
       meme.nombre += unitesDeLObjet(it);
+      meme.exemplaires.push({ uid: it.uid, unites: unitesDeLObjet(it) });
       continue;
     }
     const sac = it.inside ? items.find((i) => i.uid === it.inside) : undefined;
     const possession = {
       uid: it.uid, ...renvoyable('trappings', it.trappingId, itemLabel(it, cat), cat), accord: entreeDe('trappings', it.trappingId, cat)?.accord ?? 'masculin',
-      icone: iconeDeLObjet(it, cat), etat, nombre: unitesDeLObjet(it),
+      icone: iconeDeLObjet(it, cat), etat, nombre: unitesDeLObjet(it), exemplaires: [{ uid: it.uid, unites: unitesDeLObjet(it) }],
       argent: it.money ?? null, contenant: sac ? { uid: sac.uid, nom: itemLabel(sac, cat) } : null,
       dort: uneMagieDort(it) ? { cause: nomDuSommeil(it, cat) } : null,
       runes: runesDeLObjet(it, cat),

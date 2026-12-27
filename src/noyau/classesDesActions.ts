@@ -126,7 +126,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   ouvrirLaCarte: 'monde', ouvrirLesPreparatifs: 'monde', changerDeCadre: 'monde', ouvrirLeLieu: 'monde', prendreLOffre: 'monde', partirEnVoyage: 'monde', marchanderLeBillet: 'monde',
   reprendreLeVoyage: 'monde', fixerLaCadence: 'monde', fouillerLaPiece: 'monde', jouerAction: 'monde',
   tenterLeTest: 'monde', avancerDUnPas: 'monde', pivoterLeGroupe: 'monde',
-  designerLeMeneur: 'monde', fixerLaDestinee: 'monde',
+  designerLeMeneur: 'monde', fixerLaDestinee: 'monde', repartirLaCharge: 'monde',
   // L'entrée du groupe sur un site, sa sortie (Lustria 84 l.9-11) et son combat contre la garde (Lustria 84 l.44-51).
   entrerAuSite: 'monde', quitterLeSite: 'monde', affronterLaGarde: 'monde',
   // La création d'une compagnie (MyEdO/game#5251), le passage d'un héros d'une compagnie à une autre (#5303) et le lieu

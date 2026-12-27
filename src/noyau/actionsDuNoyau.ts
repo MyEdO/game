@@ -395,10 +395,13 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   supprimerLaPanoplie: (membreId: IdDeMembre, loadoutId: IdDePanoplie) => void;
   garnirLaPanoplie: (membreId: IdDeMembre, loadoutId: IdDePanoplie, slot: Main, uid: IdDObjet | null) => void;
   /** Donne un objet de son porteur à `destinataireId` (transfert d'inventaire). Arrive NON équipé chez le
-   *  destinataire ; recalcule les deux loadouts. Permet de confier une arme/armure au bon porteur. */
-  transmettreLObjet: (uid: IdDObjet, destinataireId: IdDePorteur) => void;
-  /** Pose au sol, à la case du groupe, un objet d'un porteur du groupe et le contenu de son contenant (`objetsAuSol.ts`). */
-  poserLObjet: (uid: IdDObjet) => void;
+   *  destinataire ; recalcule les deux loadouts. Permet de confier une arme/armure au bon porteur. `unites` : d'un paquet, ce qui en part. */
+  transmettreLObjet: (uid: IdDObjet, destinataireId: IdDePorteur, unites?: number) => void;
+  /** Pose au sol, à la case du groupe, un objet d'un porteur du groupe et le contenu de son contenant (`objetsAuSol.ts`) ; `unites` : d'un
+   *  paquet, hors combat, ce qui s'en pose. */
+  poserLObjet: (uid: IdDObjet, unites?: number) => void;
+  /** Passe le butin des membres trop chargés du groupe à ceux qui ont de la place (`repartitionDeLaCharge.ts`). LDB 61 l.5 */
+  repartirLaCharge: () => void;
   /** Choisit un id du catalogue d’apparences admis par l’objet ; le défaut retire la clé (#2113). */
   poserLApparence: (uid: IdDObjet, apparence: IdDApparence) => void;
   /** Achète une Augmentation de Caractéristique (coût in/hors-carrière auto, recalc Blessures). */

@@ -8,6 +8,7 @@ import {
   ambitionsDuPorteur,
   argentEnMots,
   autresCarrieres,
+  butinDuSac,
   buildAdvancementView,
   carriereSousLEdition,
   cleDuContact,
@@ -35,6 +36,7 @@ import {
   favorRequiredActivities,
   ficheDuPorteur,
   formatMoney,
+  fromBrass,
   gestesDeLObjet,
   offresDesGestesOfferts,
   itemLabel,
@@ -79,6 +81,8 @@ import {
   ligneDuHeros,
   setADeuxMains,
   toDate,
+  unitesDeLObjet,
+  valeurDeLObjet,
   weaponStatParts,
   wornArmourPoints,
   type Catalogue,
@@ -94,6 +98,7 @@ import {
   avertissementDInfraction,
   objetsPrevusEnVue,
   objetsPrisEnMain,
+  type GesteDuNoyau,
   type GesteFermable,
   type Jeu,
   type PossessionDeLaFiche,
@@ -921,6 +926,19 @@ const pageDeLExpert = (etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
 /** Le dessin d'une Faveur. */
 const ICONE_DE_FAVEUR = iconeDe('fichier/document');
 
+/** Poser d'un coup le butin du sac de `h` (`butinDuSac`) : une liste dont le seul choix dit combien d'objets et leur valeur ; aucune sous deux. MyEdO/game#7875 */
+function poseDuButin(etat: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant, cat: Catalogue): Choix[] {
+  const butin = butinDuSac(etat, h);
+  const nombre = butin.reduce((n, i) => n + unitesDeLObjet(i), 0);
+  if (nombre < 2) return [];
+  const valeur = butin.reduce((n, i) => n + valeurDeLObjet(i, cat), 0);
+  return [choix('poser-le-butin', t('ecran.fiche.poserLeButin'), [{
+    ...boutonDeGeste('poser-le-butin/tout', t('ecran.fiche.poserLeButin.tout', { nombre }), { verbe: NOM_DE_VERBE.poserLObjet, args: [butin[0].uid] }, null),
+    detail: t('ecran.fiche.poserLeButin.detail', { valeur: argentEnMots(fromBrass(Math.round(valeur))) }),
+    jeu: { suite: butin.map(({ uid }) => ({ type: NOM_DE_VERBE.poserLObjet, args: [uid] })) },
+  }], 'liste')];
+}
+
 /** La page des possessions de `f` : son armure portée (`armure`), une rangée par localisation (`localisation/<id>`),
  *  la pièce de chaque couche (`couche/<couche>`, `emplacementDArmure`), son nom ou `null`, qui ouvre l'objet, au ton
  *  `reussite` quand il est ouvert, et ses Points d'Armure (`pa`, `wornArmourPoints`), puis la cape (`emplacementDeCape`) ;
@@ -930,7 +948,7 @@ const ICONE_DE_FAVEUR = iconeDe('fichier/document');
  *  les panoplies d'un héros du groupe (`panoplie/<id>`, celle qu'il tient au ton
  *  `reussite`), chaque main en puce, au ton `ferme` quand l'arme de l'autre main la prend, les gestes qui la prennent et
  *  qui l'ôtent, puis celui qui en crée une ; ce qu'il porte d'autre (`porte`) et ce qui est en vrac ou rangé (`vrac`), les
- *  boutons `possessions` ; ses Faveurs dues (`faveurs`), chacune en bouton qui l'ouvre (`objetDeLaFiche`), sa page, son
+ *  boutons `possessions`, et le geste qui pose tout son butin (`poseDuButin`) ; ses Faveurs dues (`faveurs`), chacune en bouton qui l'ouvre (`objetDeLaFiche`), sa page, son
  *  niveau et les Activités consécutives qui l'acquittent. LDB 14 l.138 ; LDB 23 l.141-151 ; LDB 63 l.60, l.74 */
 function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, possessions: Bouton[], ouverte: FicheOuverte, ouvrir: Ouvrir): Entite {
   const heros = placeDuHeros(etat, f.id) ? membreParId(etat, f.id) : undefined;
@@ -1018,6 +1036,7 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
     ...panoplies,
     entite('porte', t('ecran.fiche.porte'), parSorte(true)),
     entite('vrac', t('ecran.fiche.vrac'), parSorte(false)),
+    ...(heros ? poseDuButin(etat, heros, cat) : []),
     ...(faveurs.length ? [entite('faveurs', t('ecran.fiche.faveurs'), faveurs)] : []),
     ...(contacts.length ? [entite('contacts', t('ecran.fiche.contacts'), contacts)] : []),
     ...(expert ? [entite('experts', t('ecran.fiche.expert'), [{ ...boutonDeFiche('expert', expert.nom ?? '', { porteur: f.id, ...(choisi ? {} : { objet: 'expert' }) }, choisi), page: expert }])] : []),
@@ -1117,11 +1136,25 @@ function elementsDeLaDestinee(destinee: FicheDuPorteur['destinee'], cat: Catalog
   ];
 }
 
-/** Un geste à choix sur un objet : une liste dont chaque choix joue son geste, refusé avec elle ou pour sa raison propre. */
-const listeDObjet = (id: string, libelle: string, g: GesteAChoix<unknown>, cat: Catalogue): Choix => {
+/** Un geste à choix sur un objet : une liste dont chaque choix joue son geste (`jouer`), refusé avec elle ou pour sa raison propre. */
+const listeDObjet = (id: string, libelle: string, g: GesteAChoix<unknown>, cat: Catalogue, jouer: (g: GesteDuNoyau) => Pick<Bouton, 'jeu'> | null = () => null): Choix => {
   const refus = humanizeRefus(g.refus, cat);
-  return { type: 'liste', id, ton: 'neutre', libelle, focus: false, refus, valeurs: g.choix.map((c, i) => boutonDeGeste(`${id}/${i}`, c.libelle, c.geste, refus ?? humanizeRefus(c.refus ?? null, cat))) };
+  return { type: 'liste', id, ton: 'neutre', libelle, focus: false, refus, valeurs: g.choix.map((c, i) => ({ ...boutonDeGeste(`${id}/${i}`, c.libelle, c.geste, refus ?? humanizeRefus(c.refus ?? null, cat)), ...jouer(c.geste) })) };
 };
+
+/** Le geste `g`, écrit pour le premier exemplaire de la possession `p`, joué sur `n` de ses unités. */
+function surLesUnites({ verbe, args: [, ...reste] }: GesteDuNoyau, { exemplaires }: PossessionDeLaFiche, n: number): Pick<Bouton, 'jeu'> {
+  let dues = n;
+  const suite = exemplaires.flatMap(({ uid, unites }) => {
+    const part = Math.min(dues, unites);
+    dues -= part;
+    return part ? [{ type: verbe, args: [uid, ...reste, ...(part < unites ? [part] : [])] }] : [];
+  });
+  return { jeu: suite.length > 1 ? { suite } : suite[0] };
+}
+
+/** Combien se donnent ou se posent à la fois d'une possession en `total` unités, entre une et toutes. */
+const nombresOfferts = (total: number): number[] => [1, 2, 3, 5, 10, 20, 50].filter((n) => n < total).concat(total);
 
 type FormeDuBien = NonNullable<ReturnType<typeof dossierDuBien>>['nature'];
 
@@ -1279,7 +1312,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
  *  l'objet du catalogue qu'elle instancie ; sa page, son dessin, sa nature (`sous`) et ses faits (`fait/<k>`), ceux
  *  de sa fiche au Compendium (`codexLookupById`) ; comment l'armure faite pour un autre lui va (`essaiPour`) ; puis chacun de ses gestes
  *  (`gestesDeLObjet`), refusé avec sa raison : la porter ou l'ôter (et ce qui s'ôte avec elle), en ouvrir la visière, la tenir dans une main, l'utiliser, lancer le Sort qu'on y lit, y écrire un Sort, y verser une dose de poison, la nourrir chaque matin, libérer ce qu'elle retient, la ranger dans un
- *  contenant ou l'en sortir, la donner à un porteur à ses côtés, la poser au sol, l'évaluer, la détecter. */
+ *  contenant ou l'en sortir, la donner à un porteur à ses côtés, la poser au sol, à plusieurs exemplaires autant à la fois que `combien` le dit, l'évaluer, la détecter. */
 export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, ouverte: FicheOuverte, volets: ReadonlyMap<string, () => Entite>): Entite[] {
   if (ouverte.objet === undefined) return [];
   if (ouverte.objet.startsWith('bien/')) return dossierDeLaFiche(etat, f, ouverte.objet);
@@ -1300,6 +1333,9 @@ export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fich
   const objet = heros?.items?.find((i) => i.uid === p.uid);
   const prise = objet ? trahison(etat, heros, [{ trigger: 'onPort', objets: [objet] }]) : null;
   const essai = heros && objet ? essaiPour(objet, heros, cat) ?? 'aEssayer' : 'bien';
+  const combien = Math.min(ouverte.nombre ?? 1, p.nombre);
+  const poser = simple('poser');
+  const seDefait = p.nombre > 1 && (!poser?.refus || (!!g.donner && !g.donner.refus));
   const elements: (Element | null)[] = [
     ...[nombre(p.nombre)].map((n) => (n === null ? null : puce('nombre', n, null))),
     p.argent === null ? null : puce('argent', formatMoney(p.argent), null),
@@ -1336,8 +1372,10 @@ export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fich
     g.nourrir && boutonDeGeste('nourrir', t('ecran.objet.nourrir'), g.nourrir.geste, humanizeRefus(g.nourrir.refus, cat), g.nourrir.nourri),
     simple('liberer'),
     simple('sortir'),
-    g.donner && listeDObjet('donner', t('ecran.objet.donner'), g.donner, cat),
-    simple('poser'),
+    seDefait ? choix('combien', t('ecran.objet.combien'), nombresOfferts(p.nombre).map((n) =>
+      boutonDeFiche(`combien/${n}`, n === 1 ? t('ecran.objet.combien.un') : n === p.nombre ? t('ecran.objet.combien.tout') : String(n), { porteur: f.id, objet: p.uid, nombre: n }, n === combien))) : null,
+    g.donner && listeDObjet('donner', t('ecran.objet.donner'), g.donner, cat, (x) => surLesUnites(x, p, combien)),
+    poser && { ...poser, ...surLesUnites(g.poser.geste, p, combien) },
     simple('evaluer'),
     simple('detecter'),
     simple('reparer'),

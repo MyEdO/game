@@ -215,7 +215,8 @@ export {
 export { chancesDuJet } from './soldeDuJet';
 export { actesDuSoinPayant, previsualiserLeTest, voiesDuTestDeFlux } from './combatEffects';
 export { TIME_COST } from '../engine/timeCost';
-export { encumbrancePenalties } from '../engine/encumbrance';
+export { chargeSurLeMouvement, encumbrancePenalties, palierDEncombrement } from '../engine/encumbrance';
+export { butinDuSac, refusDeRepartir } from './repartitionDeLaCharge';
 export { vivresAssuresParmi } from '../engine/provisions';
 export { penalitesEnVigueur } from '../engine/wearPenalty';
 export { consommableDe, isConsumable } from '../engine/consumables';
@@ -301,6 +302,7 @@ export {
   totalEncumbrance,
   unitesDeLObjet,
   unitesDuTrapping,
+  valeurDeLObjet,
   wornArmourPoints,
   type DotationResolue,
   type ObjetDAuteur,

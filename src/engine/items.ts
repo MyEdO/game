@@ -926,6 +926,10 @@ export const prisesEntieres = (c: Combatant, objets: readonly ItemInstance[]): R
 const partDuLot = (i: ItemInstance, n: number): ItemInstance =>
   ({ ...i, qty: n, ...(i.valeurDeMarche ? { valeurDeMarche: fromBrass(Math.round((toBrass(i.valeurDeMarche) * n) / unitesDeLObjet(i))) } : {}) });
 
+/** `items`, le paquet `uid` partagé en deux : `n` de ses unités à part, libres, sous l'uid `neuf`. */
+export const partagerLeLot = (items: readonly ItemInstance[], uid: string, n: number, neuf: string): ItemInstance[] =>
+  items.flatMap((i) => (i.uid === uid ? [partDuLot(i, unitesDeLObjet(i) - n), { ...partDuLot(i, n), uid: neuf, equipped: false }] : [i]));
+
 /** Maintient à jamais des pièces récoltées de `c` encore intactes (`estIntacte`), les plus précieuses d'abord, jusqu'à ce
  *  qu'il en garde `enc` unités ainsi ; un lot qui les dépasse se partage. Rend les unités nouvellement maintenues ; leur état suit
  *  (`synchroniserLesPiecesRecoltees`). ZI 13 l.408 */
