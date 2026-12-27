@@ -17,7 +17,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { refusDeLaRecrue, type ProfilDeCompagnie, type RecrueDeCarriere, type RecrueDuProfil } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
-import { auxDesDuPlan, niveauDeLEngagement, type HerosEngage, type RemplacantEngage } from './creation/engagement';
+import { auxDesDuPlan, niveauDeLEngagement, nomDeLaRecrue, type HerosEngage, type RemplacantEngage } from './creation/engagement';
 import { tirerLaBourse } from './creation/vueDeLaCreation';
 import { catalogueDu } from '../engine/catalogueDu';
 import { hashSeed } from '../engine/dice';
@@ -70,7 +70,7 @@ type JouerPourLIA = (acteurId: string, geste: (actions: ActionsDuNoyau) => void)
 type RecrueAuNiveau = Omit<RecrueDeCarriere<Livre>, 'budget'>;
 
 type MachineDesBrouillons = Pick<MachinerieDuNoyau, 'leverLeBrouillon' | 'leverLeTirage'>;
-type EtatDeLaLevee = Pick<Jeu & CatalogueDeLaPartie, 'catalogue' | 'prochainId'>;
+type EtatDeLaLevee = Pick<Jeu & CatalogueDeLaPartie, 'catalogue' | 'prochainId' | 'party' | 'compagnies' | 'detenus'>;
 
 /** Le Talent de carrière du brouillon `d` que vise la recrue `r` : le premier Talent du niveau 1 de son plan (`planDe`)
  *  parmi les options du Talent de carrière (`careerTalentOptions`) que ses Talents d'espèce ne ferment pas
@@ -100,7 +100,7 @@ function sortsDuPlan(d: CreatorDraft, r: RecrueAuNiveau, cat: Catalogue): Creato
 /** Une recrue de la création : toute recrue d'un profil sans fiche de la donnée, ou celle qui entre à un niveau. */
 type RecrueDeLaCreation = Exclude<RecrueDuProfil<Livre>, { fiche: unknown }> | (RecrueAuNiveau & { niveau: number });
 
-/** L'engagement de la recrue `r` par la faction `faction` (absente : sans faction) sous la graine `graine`, dans la partie dont la machinerie lève les brouillons : la fiche d'une recrue de la donnée ; pour une recrue de la
+/** L'engagement de la recrue `r` par la faction `faction` (absente : sans faction) sous la graine `graine`, dans la partie dont la machinerie lève les brouillons : la fiche d'une recrue de la donnée, sous le nom qu'elle porte, sinon tiré (`nomDeLaRecrue`) ; pour une recrue de la
  *  création, un brouillon de création de cette graine, d'un PNJ important ou non selon elle (`CreatorDraft.pnj`,
  *  LDB 17 l.9), à sa carrière, à l'espèce et à l'apparence qu'elle fixe, levé dans la partie
  *  (`MachinerieDuNoyau.leverLeBrouillon`) jusqu'à l'étape des Compétences, son espèce sinon tirée par la porte parmi
@@ -112,8 +112,12 @@ type RecrueDeLaCreation = Exclude<RecrueDuProfil<Livre>, { fiche: unknown }> | (
  *  MyEdO/game#5958 ; #6118 */
 export function engagementDeLaRecrue(machinerie: MachineDesBrouillons, etat: EtatDeLaLevee, r: RecrueDeLaCreation, graine: number, faction: Id<'faction'> | undefined): RemplacantEngage | undefined;
 export function engagementDeLaRecrue(machinerie: MachineDesBrouillons, etat: EtatDeLaLevee, r: RecrueDuProfil<Livre>, graine: number, faction: Id<'faction'> | undefined): HerosEngage | undefined;
-export function engagementDeLaRecrue({ leverLeBrouillon, leverLeTirage }: MachineDesBrouillons, { catalogue: cat, prochainId }: EtatDeLaLevee, r: RecrueDuProfil<Livre> | RecrueDeLaCreation, graine: number, faction: Id<'faction'> | undefined): HerosEngage | undefined {
-  if ('fiche' in r) return { fiche: r.fiche };
+export function engagementDeLaRecrue({ leverLeBrouillon, leverLeTirage }: MachineDesBrouillons, etat: EtatDeLaLevee, r: RecrueDuProfil<Livre> | RecrueDeLaCreation, graine: number, faction: Id<'faction'> | undefined): HerosEngage | undefined {
+  const { catalogue: cat, prochainId } = etat;
+  if ('fiche' in r) {
+    const nom = r.fiche.nom ?? nomDeLaRecrue(r.fiche, graine, herosPlaces(etat), cat);
+    return { fiche: { ...r.fiche, ...(nom === null ? {} : { nom }) } };
+  }
   const { apparence, ...neuf } = withFaction(newDraft(graine, cat), faction, cat);
   const vierge: CreatorDraft = { ...neuf, pnj: r.important ? { important: true } : {}, apparence: { ...apparence, ...r.apparence } };
   const carriere = carriereDeLaRecrue(r, cat);

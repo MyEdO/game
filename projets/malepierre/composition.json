@@ -14,7 +14,21 @@
   "creatures": {
    "rat-geant": {
     "embauche": {
-     "semaines": 30
+     "semaines": 30,
+     "noms": [
+      "Boiteux",
+      "Croûte",
+      "Dents-Jaunes",
+      "Fouine-Tout",
+      "Galeux",
+      "Grise-Mine",
+      "Gros-Lard",
+      "Pue-la-Cave",
+      "Quatre-Doigts",
+      "Sans-Queue",
+      "Tique",
+      "Vole-Miettes"
+     ]
     }
    },
    "jeune-skaven": {
@@ -39,7 +53,15 @@
    },
    "rat-ogre": {
     "embauche": {
-     "semaines": 300
+     "semaines": 300,
+     "noms": [
+      "Brise-Porte",
+      "Écrase-Tout",
+      "Gros-Œuvre",
+      "Mâche-Poutre",
+      "Tas-de-Viande",
+      "Tord-Barreaux"
+     ]
     }
    },
    "gobelin": {
@@ -49,7 +71,17 @@
    },
    "squig": {
     "embauche": {
-     "semaines": 100
+     "semaines": 100,
+     "noms": [
+      "Avale-Tout",
+      "Bave-Rouge",
+      "Boule-de-Crocs",
+      "Croque-Mollet",
+      "Gros-Bond",
+      "Mord-la-Lune",
+      "Rebondi",
+      "Tout-en-Dents"
+     ]
     }
    },
    "archer-orc": {
@@ -69,12 +101,23 @@
    },
    "troll": {
     "embauche": {
-     "semaines": 300
+     "semaines": 300,
+     "noms": [
+      "Bouche-Molle",
+      "Gras-du-Pont",
+      "Rote-Pierre",
+      "Trois-Orteils",
+      "Vieux-Gluant",
+      "Vomi-Vert"
+     ]
     }
    },
    "zombie": {
     "embauche": {
-     "semaines": 50
+     "semaines": 50,
+     "race": {
+      "id": "humain"
+     }
     }
    },
    "goule-de-crypte": {
@@ -84,7 +127,17 @@
    },
    "loup-funeste": {
     "embauche": {
-     "semaines": 100
+     "semaines": 100,
+     "noms": [
+      "Côtes-Nues",
+      "Croc-Froid",
+      "Deuil",
+      "Glas",
+      "Linceul",
+      "Nuit-Blanche",
+      "Os-Clair",
+      "Sans-Souffle"
+     ]
     }
    },
    "necromancien": {
@@ -94,7 +147,10 @@
    },
    "vampire": {
     "embauche": {
-     "semaines": 300
+     "semaines": 300,
+     "race": {
+      "id": "humain"
+     }
     }
    },
    "cultiste-du-chaos": {
@@ -109,7 +165,10 @@
    },
    "gor": {
     "embauche": {
-     "semaines": 140
+     "semaines": 140,
+     "race": {
+      "id": "homme-bete"
+     }
     }
    },
    "sorcier-du-chaos": {
@@ -119,7 +178,19 @@
    },
    "chien-de-chasse": {
     "embauche": {
-     "semaines": 50
+     "semaines": 50,
+     "noms": [
+      "Aboyeur",
+      "Balafre",
+      "Brandon",
+      "Cendre",
+      "Fidèle",
+      "Flambeau",
+      "Griffon",
+      "Limier",
+      "Mordant",
+      "Sentinelle"
+     ]
     }
    }
   },

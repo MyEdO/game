@@ -174,7 +174,7 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
       /** Fonde sa bande de cinq, une recrue partie sitôt payée remplacée par la suivante ; rend les noms de ses membres. */
       async fonder() {
         await clic('[data-id^="recruter/chef-pret/"]:enabled');
-        for (let n = 0; n < 12 && j.membres().length < 3; n++) await clic('[data-id^="engager/"]:enabled');
+        for (let n = 0; n < 12 && j.membres().length < 3; n++) await clic('[data-id^="engager/"]:not([aria-disabled="true"])');
         return j.membres();
       },
       /** Répond à la question de l'écran titre : reprendre la campagne en hôte, ou ouvrir le salon. */
@@ -182,7 +182,7 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
         racine.querySelector<HTMLElement>(`[data-en-ligne="${reponse}"]`)!.click();
         await livrer();
       },
-      membres: () => tous('.membre .nom-du-membre').map((e) => e.textContent!),
+      membres: () => tous('.gs-fondation [data-regarde^="membre/"] > b').map((e) => e.textContent!),
       /** Chaque siège de la table : son nom, sa faction, où il en est. */
       sieges: () => tous('.table-en-ligne .siege .pied').map((p) => [...p.children].map((c) => c.textContent)),
       titre: () => $('.table-en-ligne [role="heading"]')?.textContent,

@@ -92,7 +92,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
   it('une faction choisie, puis une autre : la bande se fonde au départ de la seconde ; un membre engagé, le choix se refuse', () => {
     const p = ouvrirLaPage();
     p.choisir(MORDHEIM);
-    const titre = () => p.$('.tete-de-bande [role="heading"]')!.textContent;
+    const titre = () => p.$('.gs-fondation .gs-devise')!.textContent;
     expect(titre()).toBe(entreeDe('factions', MORDHEIM, CATALOGUE)!.label);
     p.clic('[data-geste="factions"]');
     p.choisir('clan-eshin');
@@ -108,10 +108,11 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     p.choisir(MORDHEIM);
     p.prendreUnChef();
     p.engager(1);
-    const entrer = () => p.$('[data-geste="commencer"]') as HTMLButtonElement;
-    expect([p.gardee()!.party.length, entrer().disabled], 'deux').toEqual([2, true]);
+    const entrer = () => p.$('[data-id="commencer"]')!;
+    const fermee = () => entrer().getAttribute('aria-disabled') === 'true';
+    expect([p.gardee()!.party.length, fermee()], 'deux').toEqual([2, true]);
     p.engager(1);
-    expect([p.gardee()!.party.length, entrer().disabled], 'trois').toEqual([3, false]);
+    expect([p.gardee()!.party.length, fermee()], 'trois').toEqual([3, false]);
     p.cliquer(entrer());
     expect(lieuEnScene(p)).toBe('Essen');
     const [chef, ...suivants] = p.gardee()!.party;
@@ -127,7 +128,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     p.prendreUnChef();
     p.engager(1);
     const relue = ouvrirLaPage(stockage);
-    expect([relue.$('[data-geste="commencer"]:disabled') !== null, relue.gardee()!.party.length], 'la fondation rouverte').toEqual([true, 2]);
+    expect([relue.$('[data-id="commencer"][aria-disabled="true"]') !== null, relue.gardee()!.party.length], 'la fondation rouverte').toEqual([true, 2]);
     relue.engager(1);
     relue.clic('[data-geste="commencer"]:enabled');
     const enCite = ouvrirLaPage(stockage);
@@ -137,16 +138,16 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
   it('le chef se crée pas à pas : ni gages ni patron, sa première recrue, lieutenant à ses gages', () => {
     const p = ouvrirLaPage();
     p.choisir(MORDHEIM);
-    p.clic('.joueur-de-campagne .chefs [data-id="creation"]');
+    p.clic('.joueur-de-campagne .gs-fondation [data-id="creation"]');
     menerLaCreation(p.racine, p.cliquer, () => p.gardee()!, () => {
       for (let n = 0; n < 40; n++) {
-        const armee = p.$('.vue [data-zone="fenetre.gestes"] .plaque.armee, .vue [data-zone="fenetre.corps"] .plaque.armee');
+        const armee = p.$('.gs-fenetre .gs-appel');
         if (!armee) return;
         p.cliquer(armee);
       }
     });
     const nom = p.gardee()!.party[0]!.label;
-    expect(p.$('.membre.chef .nom-du-membre')!.textContent).toBe(nom);
+    expect(p.$('.gs-fondation [data-regarde^="membre/"] > b')!.textContent).toBe(nom);
     p.engager(1);
     const [chef, membre] = p.gardee()!.party;
     expect([chef!.gages, chef!.patron, !!membre!.gages, membre!.patron]).toEqual([undefined, undefined, true, undefined]);
@@ -278,24 +279,25 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect(p.gardee()!.scene!.id, 'la porte du cloître').toBe('camp-soeurs-de-sigmar');
   }, 120_000);
 
-  it('un membre se renvoie par sa plaque, qui le nomme ; le chef renvoyé, un autre se choisit et la faction se rouvre', () => {
+  it('un membre se renvoie à son panneau, qui le nomme ; le chef renvoyé, un autre se choisit et la faction se rouvre', () => {
     const p = ouvrirLaPage();
     p.choisir(MORDHEIM);
     p.prendreUnChef();
     p.engager(2);
-    const noms = () => p.tous('.membre .nom-du-membre').map((b) => b.textContent!);
+    const membres = () => p.tous('.gs-fondation [data-regarde^="membre/"]'), noms = () => membres().map((m) => m.querySelector('b')!.textContent!);
     const avant = noms();
     expect(avant).toHaveLength(3);
-    const parti = p.tous('.membre:not(.chef)')[0]!;
-    const nom = parti.querySelector('.nom-du-membre')!.textContent!;
-    expect(parti.textContent, 'son métier et ses gages').toMatch(/·.*la semaine/);
-    const renvoyer = parti.querySelector<HTMLElement>('[data-id^="renvoyer/"]')!;
-    expect(renvoyer.getAttribute('aria-label')).toBe(`Renvoyer ${nom}`);
-    p.cliquer(renvoyer);
-    expect(noms().sort()).toEqual(avant.filter((n) => n !== nom).sort());
-    p.cliquer(p.$('.membre:not(.chef) [data-id^="renvoyer/"]'));
-    p.cliquer(p.$('.membre.chef [data-id^="renvoyer/"]'));
-    expect([p.tous('.membre').length, p.tous('.chefs [data-id^="recruter/chef-pret/"]').length > 0]).toEqual([0, true]);
+    const renvoyer = (rang: number) => {
+      p.cliquer(membres()[rang]!);
+      const dit = p.$('.gs-fondation .gs-panneau h2')!.textContent;
+      p.clic('.gs-fondation [data-id^="renvoyer/"]');
+      return dit;
+    };
+    expect(renvoyer(1), 'le panneau nomme qui part').toBe(avant[1]);
+    expect(noms()).toEqual([avant[0], avant[2]]);
+    renvoyer(1);
+    renvoyer(0);
+    expect([membres().length, p.tous('.gs-fondation [data-id^="recruter/chef-pret/"]').length]).toEqual([0, 1]);
     p.clic('[data-geste="factions"]');
     expect(p.$('.fonder [data-id^="choisir/"]:enabled')).not.toBeNull();
   }, 60_000);
@@ -305,9 +307,9 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     const echap = () => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     p.choisir('clan-eshin');
     p.prendreUnChef();
-    p.$('.recrue:enabled')!.focus();
+    p.$('.gs-fondation [data-id^="engager/"]:not([aria-disabled="true"])')!.focus();
     (document.activeElement as HTMLElement).click();
-    expect(document.activeElement?.classList.contains('recrue'), 'le clavier reste aux recrues').toBe(true);
+    expect(document.activeElement?.matches('.gs-fondation [data-id^="engager/"]'), 'le clavier reste aux recrues').toBe(true);
     const autre = ouvrirLaPage(stockageEnMemoire());
     autre.choisir(MORDHEIM);
     echap();

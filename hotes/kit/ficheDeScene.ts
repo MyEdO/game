@@ -61,7 +61,7 @@ const mesure = (nom: string, courant: number, max: number, texte = `${courant} $
   mesureDeScene({ nom, valeur: texte, attrs, passee: attrs === undefined && courant > max, barre: attrs === undefined ? jaugeDeScene(courant, max) : vieDeScene([courant, max]) });
 
 /** Une saisie à écrire, à sa place ; les autres sont celles du kit. */
-function saisieDeScene(s: Saisie): string {
+export function saisieDeScene(s: Saisie): string {
   if (s.type === 'saisieObjet') return saisieALaPlace(s, s.champs.map(saisieDeScene).join(''));
   if (s.type === 'fixe' || s.type === 'saisieChoix') return saisie(s);
   const nombre = s.type === 'saisieNombre';

@@ -33,7 +33,7 @@ const SIGNALEMENTS = fileURLToPath(new URL('../../dist/malepierre-recette', impo
 
 /** L'écran du joueur que la page montre. */
 const JOUEUR = '.joueur-de-campagne:not([hidden])'
-const LANCER = `${JOUEUR} [data-geste="commencer"]`
+const LANCER = `${JOUEUR} [data-id="commencer"]`
 /** La scène où vit la bande, son geste qui ouvre la carte de sa semaine, et cette carte. */
 const SCENE = `${JOUEUR} .grande-scene:not([hidden])`
 const ORDRES = `${SCENE} .gs-fil [data-ouvrir="carte"]:visible`
@@ -112,7 +112,7 @@ const debordements = (page) => page.evaluate(() => {
   return maux
 })
 
-/** L'écran entier affiché ne déborde à aucune des `VUES`, ni, une plaque sortie, aucun de ses membres à la première. */
+/** L'écran entier affiché ne déborde à aucune des `VUES`. */
 async function toutTient(page, quoi) {
   for (const [width, height] of VUES) {
     await page.setViewportSize({ width, height })
@@ -121,11 +121,6 @@ async function toutTient(page, quoi) {
     assert.deepEqual(await debordements(page), [], `${quoi} à ${width}×${height}`)
   }
   await page.setViewportSize({ width: 1280, height: 720 })
-  const fiches = page.locator('.membre .nom-du-membre')
-  for (let i = 0; i < await fiches.count(); i++) {
-    await fiches.nth(i).focus()
-    assert.deepEqual(await debordements(page), [], `${quoi}, la plaque du membre ${i + 1}`)
-  }
 }
 
 /** Tire l'entropie des pages de `contexte` (`src/hote/entropie.ts`) d'une suite à la graine `graine` : la même partie à
@@ -194,19 +189,19 @@ async function menerALaScene(page, rendu = `${ORDRES}, ${FINI}`) {
 /** La recrue la moins chère qu'une bourse paie, à l'écran de la fondation ; `null` : aucune. */
 const moinsChere = (page) => page.evaluate((sel) => {
   const prix = (b) => {
-    const [, co = 0, pistoles = 0, sous = 0] = /, (?:(\d+) CO ?)?(?:(\d+)\/(\d+|–))?, puis/.exec(b.getAttribute('aria-label')) ?? []
+    const [, co = 0, pistoles = 0, sous = 0] = /^(?:(\d+) CO ?)?(?:(\d+)\/(\d+|–))?$/.exec(b.querySelector('.gs-marques').textContent.trim()) ?? []
     return Number(co) * 240 + Number(pistoles) * 12 + (Number(sous) || 0)
   }
   return [...document.querySelectorAll(sel)].map((b) => [prix(b), b.dataset.id]).sort(([a], [b]) => a - b)[0]?.[1] ?? null
-}, `${JOUEUR} [data-id^="engager/"]:enabled:not([aria-disabled="true"])`)
+}, `${JOUEUR} [data-id^="engager/"]:not([aria-disabled="true"])`)
 
 /** Engage les recrues les moins chères jusqu'à `n` membres, ou jusqu'où la bourse les paie : celle qui part avec son avance se remplace, sa fuite dite. AA 09 l.465 */
 async function engagerJusqua(page, n) {
-  const membres = page.locator(`${JOUEUR} .membre`)
+  const membres = page.locator(`${JOUEUR} [data-regarde^="membre/"]`)
   for (let recrue; await membres.count() < n && (recrue = await moinsChere(page)) !== null;) {
     const avant = await membres.count()
     await page.locator(`${JOUEUR} [data-id="${recrue}"]`).click()
-    if (await membres.count() === avant) assert.match(await page.locator(`${JOUEUR} .refus`).innerText(), /a disparu avec l’argent reçu/)
+    if (await membres.count() === avant) assert.match(await page.locator(`${JOUEUR} .gs-refus`).innerText(), /a disparu avec l’argent reçu/)
   }
 }
 
@@ -242,14 +237,14 @@ async function campagne(page, clic) {
   await toutTient(page, 'les chefs')
   await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
   await engagerJusqua(page, 2)
-  assert.equal(await page.locator(LANCER).isDisabled(), true, 'deux membres ne partent pas')
+  assert.equal(await page.locator(LANCER).getAttribute('aria-disabled'), 'true', 'deux membres ne partent pas')
   await page.reload()
   await entrer(page, clic, 'continuer')
-  await page.locator(`${JOUEUR} .membre`).first().waitFor({ state: 'attached' })
-  assert.equal(await page.locator(`${JOUEUR} .membre`).count(), 2, 'la fondation reprise')
+  await page.locator(`${JOUEUR} [data-regarde^="membre/"]`).first().waitFor({ state: 'attached' })
+  assert.equal(await page.locator(`${JOUEUR} [data-regarde^="membre/"]`).count(), 2, 'la fondation reprise')
   await engagerJusqua(page, 3)
   await toutTient(page, 'la bande de trois')
-  await clic(`${LANCER}:enabled`)
+  await clic(`${LANCER}:not([aria-disabled="true"])`)
   await page.reload()
   await entrer(page, clic, 'continuer')
   await partir(page, QUARTIER)
@@ -275,7 +270,7 @@ async function frise(page, clic) {
   await clic(`${JOUEUR} .fonder [data-id="choisir/${FACTION}"]`)
   await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
   await engagerJusqua(page, 15)
-  await clic(`${LANCER}:enabled`)
+  await clic(`${LANCER}:not([aria-disabled="true"])`)
   await page.locator(ORDRES).waitFor()
   for (const n of [15, 20]) {
     // Quinze membres coûtent plus que la bourse d'une fondation : les portraits se répètent.
@@ -368,7 +363,7 @@ async function ouvrirLeJoueur(nom, relay, erreurs, { cadence, garde = {}, densit
     fonder: async (membres) => {
       await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
       await engagerJusqua(page, membres)
-      return page.locator(`${JOUEUR} .nom-du-membre`).allTextContents()
+      return page.locator(`${JOUEUR} [data-regarde^="membre/"] > b`).allTextContents()
     },
     attendre: (texte) => page.locator(`${JOUEUR} .table-en-ligne`).filter({ hasText: texte }).waitFor({ state: 'attached' }),
     /** L'écran entier `ecran`, qui ne déborde pas, photographié. */

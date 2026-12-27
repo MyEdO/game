@@ -46,15 +46,15 @@ function faction({ pressee, prises = {}, longue = false }: { pressee?: string; p
 /** La bande de `n` membres aux noms les plus longs, devant `offres` métiers à recruter. */
 function bande({ n, offres }: { n: number; offres: number }) {
   const geste = (id: string, nom: string): Bouton => bouton(id, nom, RIEN);
-  return monterLeGabarit('fondation', {
+  return `<div class="grande-scene en-fond">${monterLeGabarit('fondationDeScene', { zones: { ...FONDATION,
     'fondation.titre': [{ ...FACTIONS[0]!, id: 'compagnie', nom: NOM_DE_FACTION, elements: [ligne('etape', 'Qui la rejoint ?')] }],
-    'fondation.comptes': [puce('bourse', 'Bourse', '199 CO 18/11'), puce('gages', 'Gages par semaine', '19 CO 18/11'), puce('membres', 'Membres', `${n} / 20`)],
     'fondation.chefs': [],
     'fondation.membres': figures('clan-eshin', n).map((id, i) => entite(`membre/${i}`, NOM, [
-      ligne('metier', i ? `${METIERS[i]} · 1 CO 14/11 la semaine` : 'Votre chef'), portraitDe(id), geste(`fiche/${i}`, 'Ouvrir la fiche'), geste(`renvoyer/${i}`, 'Renvoyer')])),
+      ligne('metier', METIERS[i]!), ligne('gages', '1 CO 14/11 la semaine'), portraitDe(id), geste(`fiche/${i}`, 'Ouvrir la fiche'), geste(`renvoyer/${i}`, 'Renvoyer')])),
     'fondation.recrues': figures('bande-de-mordheim', offres).map((id, i) => entite(`recrue/${i}`, METIERS[i]!, [
       ligne('reste', '12 à recruter'), ligne('prix', '19 CO 14/11'), ligne('gages', 'puis 1 CO 14/11 la semaine'), portraitDe(id), geste(`engager/${i}`, 'Engager')])),
-  }, dessins, { decor, geste: { id: 'commencer', libelle: 'Entrer dans la cité', refus: null } });
+  }, comptes: { argent: { gold: 199, silver: 18, brass: 11 }, gages: '19 CO 18/11 de gages par semaine', effectif: { membres: n, max: 20 } }, regardee: undefined, refus: null,
+    geste: { id: 'commencer', libelle: 'Entrer dans la cité', refus: null }, retour: { id: 'titre', libelle: 'Revenir au titre', refus: null } }, dessins)}</div>`;
 }
 
 type Siege = [nom: string, faction: string, etat: string, ton: Ton] | null;

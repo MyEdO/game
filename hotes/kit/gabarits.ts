@@ -90,7 +90,8 @@ import { compagnieAComposer, type DepartDeLaCompagnie, type TenueDeLaCompagnie }
 import { CREATION } from './creation';
 import { parcoursParEtapes } from './parcours';
 import { FACTION, factionAChoisir } from './faction';
-import { FONDATION, bandeALever } from './fondation';
+import { creationDeScene, type VueDeLaCreation } from './creationDeScene';
+import { fondationDeScene, type VueDeLaFondation } from './fondationDeScene';
 import { TABLE, tableEnLigne } from './tableEnLigne';
 import { FICHE, ficheDuHeros } from './fiche';
 import { COMPENDIUM, compendiumDuKit, type TenueDuCompendium } from './compendium';
@@ -143,7 +144,7 @@ export interface Gabarit {
  *  `panneaux` : les zones l'une sous l'autre (`panneaux`), quand aucun autre gabarit ne les montre. `etape` : une étape du jeu sous le comptoir d'une colonie (`etapeDuComptoir`).
  *  `escale` : le lieu où l'on arrive (`escale`), qui s'y tient, sa carte et ses départs. `trajet` : la journée de route, de descente ou en mer (`trajet`), son récit, sa carte, son navire, sa frise, et ce qui l'arrête. `carteDuMonde` : la carte ouverte (`carteDuMonde`), où aller, par quel moyen et à quel prix. `nuit` : la halte, l'auberge et les jeux de sa salle (`nuit`), qui dort où et ce que la nuit coûte. `bord` : les postes de bord et la semaine en mer (`bord`), qui l'on y affecte. `bataille` : la bataille de masse (`bataille`), ses Scènes, la Puissance de ses armées et le carton de son Test ou de son issue.
  *  `exploration` : le lieu où le groupe se tient (`exploration`), ce qu'il y a à portée, et ce qui tient la main : la conversation, un document, une fouille, un jet ou un choix. `accueil` : l'écran titre (`ecranTitre`), devant toute partie. `menu` : le menu de la partie (`menuDeLaPartie`), la pause sur le jeu. `options` : les options (`ecranDesOptions`), les
- *  préférences et le registre des règles maison. `faction` : la faction à choisir (`factionAChoisir`), `fondation` : la bande à lever, son chef puis ses membres (`bandeALever`), `table` : la table d'une partie en ligne (`tableEnLigne`), ses joueurs et ce qu'elle attend.
+ *  préférences et le registre des règles maison. `faction` : la faction à choisir (`factionAChoisir`), `table` : la table d'une partie en ligne (`tableEnLigne`), ses joueurs et ce qu'elle attend.
  *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789).
  *  `atelier` : un outil qui range des choses et en ouvre une (`atelierDuKit`). */
 const GABARITS_PAR_ZONES = {
@@ -175,7 +176,6 @@ const GABARITS_PAR_ZONES = {
   menu: MENU,
   options: OPTIONS,
   faction: FACTION,
-  fondation: FONDATION,
   table: TABLE,
   parcours: {
     cadres: [
@@ -228,7 +228,7 @@ const GABARITS_PAR_ZONES = {
  *  données propres (`VuesDuVoyage`, `VuesPropres`). */
 export const GABARITS = {
   ...GABARITS_PAR_ZONES, hameau: HAMEAU, voyage: VOYAGE, comptoir: COMPTOIR, enTeteDuComptoir: EN_TETE_DU_COMPTOIR, enTeteDuGroupe: EN_TETE_DU_GROUPE,
-  visite: VISITE, annonce: ANNONCE, signalement: SIGNALEMENT, enRoute: EN_ROUTE, atelier: ATELIER, grandeScene: GRANDE_SCENE, origines: ORIGINES, personnages: ORIGINES, composition: ORIGINES,
+  visite: VISITE, annonce: ANNONCE, signalement: SIGNALEMENT, enRoute: EN_ROUTE, atelier: ATELIER, grandeScene: GRANDE_SCENE, origines: ORIGINES, personnages: ORIGINES, composition: ORIGINES, fondationDeScene: COMPAGNIE_DE_SCENE, creationDeScene: COMPAGNIE_DE_SCENE,
   compagnieDeScene: COMPAGNIE_DE_SCENE, recrutementDeScene: COMPAGNIE_DE_SCENE, semaineDeScene: COMPAGNIE_DE_SCENE, bilanDeScene: COMPAGNIE_DE_SCENE, comptoirDeScene: COMPAGNIE_DE_SCENE, fondDeScene: COMPAGNIE_DE_SCENE, ficheDeScene: FICHE_DE_SCENE, recitDeScene: RECIT_DE_SCENE, fenetreDeScene: FENETRE_DE_SCENE, citeDeScene: CITE_DE_SCENE, lieuxDeLaCite: CITE_DE_SCENE, solDeLaCite: CITE_DE_SCENE, menuDeScene: MENU_DE_SCENE, optionsDeScene: OPTIONS_DE_SCENE,
 };
 interface VuesPropres {
@@ -239,6 +239,8 @@ interface VuesPropres {
   origines: VueDesOrigines;
   personnages: VueDesPersonnages;
   composition: VueDeLaComposition;
+  fondationDeScene: VueDeLaFondation;
+  creationDeScene: VueDeLaCreation;
   compagnieDeScene: VueDeLaCompagnie;
   recrutementDeScene: VueDuRecrutement;
   semaineDeScene: VueDeLaSemaine;
@@ -391,6 +393,8 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (montage[0] === 'origines') return origines(montage[1], montage[2]);
   if (montage[0] === 'personnages') return personnages(montage[1], montage[2]);
   if (montage[0] === 'composition') return composition(montage[1], montage[2]);
+  if (montage[0] === 'fondationDeScene') return fondationDeScene(montage[1], montage[2]);
+  if (montage[0] === 'creationDeScene') return creationDeScene(montage[1], montage[2]);
   if (montage[0] === 'compagnieDeScene') return compagnieDeScene(montage[1], montage[2]);
   if (montage[0] === 'recrutementDeScene') return recrutementDeScene(montage[1], montage[2]);
   if (montage[0] === 'semaineDeScene') return semaineDeScene(montage[1], montage[2]);
@@ -442,7 +446,6 @@ function parZones(nom: keyof typeof GABARITS_PAR_ZONES, lues: Partial<Zones>, d:
   if (nom === 'menu') return menuDeLaPartie(lues, d, o);
   if (nom === 'options') return ecranDesOptions(lues, d, o);
   if (nom === 'faction') return factionAChoisir(lues, d, o);
-  if (nom === 'fondation') return bandeALever(lues, d, o);
   if (nom === 'table') return tableEnLigne(lues, d, o);
   if (nom === 'gestion') return compagnieAComposer(lues, d, o);
   const zone = (z: Zone): readonly Element[] => lues[z] ?? [];

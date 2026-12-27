@@ -16,6 +16,8 @@ import type { VueDeLaFiche } from '../kit/ficheDeScene';
 import { monterLeGabarit } from '../kit/gabarits';
 import { reconnaitreLesGestes } from '../kit/gestes';
 import type { VueDeLaGrandeScene } from '../kit/grandeScene';
+import type { VueDeLaCreation } from '../kit/creationDeScene';
+import type { VueDeLaFondation } from '../kit/fondationDeScene';
 import type { VueDeLaComposition, VueDesOrigines, VueDesPersonnages } from '../kit/origines';
 import { poserLEcran } from '../kit/pose';
 import { poserLesInsecables } from '../kit/survols';
@@ -28,7 +30,7 @@ import { CORPS, monterLeFondDeLaCite } from './citeVivante';
 import type { MondeAMontrer } from './carte';
 import { poserLePas } from './ecranDeCombat';
 import { retirerLeSolEnImage, solEnDessin, solEnImage } from './solEnImage';
-import { gesteALaTouche, nomDeLaTouche, repondAEntree } from './touches';
+import { gesteALaTouche, lacherALaSouris, nomDeLaTouche, repondAEntree } from './touches';
 import { caseSousLePoint, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, type Plateau, type SolDuCombat } from './plateau';
 
 type Etat = ReturnType<PartieDeLHote['partie']['etat']>;
@@ -231,6 +233,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
   });
   sorties.addEventListener('pointerout', (ev) => { if (ev.pointerType !== 'touch' && !sortieDe(ev.relatedTarget)) dire(''); });
   const marquerLesNoms = () => pose.querySelector('[data-noms]')?.setAttribute('aria-pressed', String(racine.classList.contains('noms')));
+  lacherALaSouris(pose);
   pose.addEventListener('click', (ev) => {
     if (!(ev.target as Element).closest('[data-noms]')) return;
     racine.classList.toggle('noms');
@@ -407,13 +410,13 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       fondDeLaCite.mesurer();
     },
     /** Assombrit la scène montrée derrière la page du groupe, celle de son recrutement ou de sa semaine, le bilan de celle-ci, le comptoir d'une
-     *  échoppe, la fiche d'un membre, ou une fenêtre (`null`) ; aucune scène montrée encore : rien, hors le bilan et la fiche. */
-    enFond(ecran: { fiche: VueDeLaFiche } | { compagnie: VueDeLaCompagnie } | { recrutement: VueDuRecrutement } | { semaine: VueDeLaSemaine } | { bilan: VueDuBilan } | { comptoir: VueDuComptoirDeScene } | null): void {
+     *  échoppe, la fiche d'un membre, la création de son personnage, ou une fenêtre (`null`) ; aucune scène montrée encore : rien, hors le bilan et la fiche. */
+    enFond(ecran: { fiche: VueDeLaFiche } | { compagnie: VueDeLaCompagnie } | { recrutement: VueDuRecrutement } | { semaine: VueDeLaSemaine } | { bilan: VueDuBilan } | { comptoir: VueDuComptoirDeScene } | { creation: VueDeLaCreation } | null): void {
       if (!sol && !(ecran && ('fiche' in ecran || 'bilan' in ecran))) return;
       const page = !ecran ? monterLeGabarit('fondDeScene', null, dessins) : 'fiche' in ecran ? monterLeGabarit('ficheDeScene', ecran.fiche, dessins)
         : 'compagnie' in ecran ? monterLeGabarit('compagnieDeScene', ecran.compagnie, dessins) : 'semaine' in ecran ? monterLeGabarit('semaineDeScene', ecran.semaine, dessins)
         : 'bilan' in ecran ? monterLeGabarit('bilanDeScene', ecran.bilan, dessins) : 'comptoir' in ecran ? monterLeGabarit('comptoirDeScene', ecran.comptoir, dessins)
-          : monterLeGabarit('recrutementDeScene', ecran.recrutement, dessins);
+          : 'creation' in ecran ? monterLeGabarit('creationDeScene', ecran.creation, dessins) : monterLeGabarit('recrutementDeScene', ecran.recrutement, dessins);
       montrer(page, { moment: racine.dataset.moment ?? 'jour', au: 'fond' });
     },
     /** Joue `suite` quand la marche en cours arrive, sur-le-champ sans elle ; jamais si un autre geste l'interrompt. */
@@ -528,12 +531,13 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       recadrer();
       marcher(marcheurs, !!v.scene.conversation || v.fenetre, poser);
     },
-    /** Montre le choix d'un personnage ou d'une origine, devant la scène `scene` où l'histoire commence. */
-    montrerLeDepart(etat: Etat, ecran: { personnages: VueDesPersonnages } | { origines: VueDesOrigines } | { composition: VueDeLaComposition }, scene: string): void {
+    /** Montre le choix d'un personnage ou d'une origine, ou la bande qui se fonde, devant la scène `scene` où l'histoire commence. */
+    montrerLeDepart(etat: Etat, ecran: { personnages: VueDesPersonnages } | { origines: VueDesOrigines } | { composition: VueDeLaComposition } | { fondation: VueDeLaFondation } | { creation: VueDeLaCreation }, scene: string): void {
       const document = garanti(etat.campaignDoc?.scenes.find((s) => s.id === scene), scene, 'scène d’une origine');
       poserUnDecor(document, etat.catalogue);
       montrer('origines' in ecran ? monterLeGabarit('origines', ecran.origines, dessins) : 'composition' in ecran ? monterLeGabarit('composition', ecran.composition, dessins)
-        : monterLeGabarit('personnages', ecran.personnages, dessins), { moment: 'soir', au: 'depart' });
+        : 'fondation' in ecran ? monterLeGabarit('fondationDeScene', ecran.fondation, dessins) : 'creation' in ecran ? monterLeGabarit('creationDeScene', ecran.creation, dessins)
+        : monterLeGabarit('personnages', ecran.personnages, dessins), { moment: 'soir', au: 'fondation' in ecran || 'creation' in ecran ? 'fond' : 'depart' });
       recadrer();
       void peindreLeSol(scene);
     },

@@ -12,6 +12,10 @@ export const repondAEntree = (racine: Element): boolean => {
   return !!tenu && tenu !== racine && racine.contains(tenu) && tenu.getAttribute('aria-pressed') !== 'true';
 };
 
+/** Un bouton de `racine` pressé à la souris lâche le focus : Entrée y joue le geste de l'écran, pas le dernier cliqué. */
+export const lacherALaSouris = (racine: HTMLElement): void =>
+  racine.addEventListener('click', (e) => { if (e.detail > 0) (e.target as Element).closest('button')?.blur(); }, { capture: true });
+
 /** Le geste de `racine` à la touche `touche`. */
 export const gesteALaTouche = (racine: ParentNode, touche: string): HTMLElement | undefined =>
   [...racine.querySelectorAll<HTMLElement>('[data-touche]')].find((b) => b.dataset.touche === touche);

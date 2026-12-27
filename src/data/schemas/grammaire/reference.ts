@@ -228,9 +228,16 @@ export const francTireurSchema = nommerChamps(z.strictObject({
 });
 export type FrancTireur = z.infer<typeof francTireurSchema>;
 
-/** Une créature qui n'apporte aucun équipement : sa prime d'engagement, en semaines de ses gages. MyEdO/game#7875 */
-const primeEnSemainesSchema = nommerChamps(z.strictObject({ semaines: z.number().int().positive() }), {
+/** Une créature qui n'apporte aucun équipement : sa prime d'engagement, en semaines de ses gages, et où se tire le nom que son
+ *  engagement lui donne quand son espèce n'a pas de banque : une liste, ou une race. MyEdO/game#7875 */
+const primeEnSemainesSchema = nommerChamps(z.strictObject({
+  semaines: z.number().int().positive(),
+  noms: listeSansCle(z.array(z.string().min(1)).min(1)).optional(),
+  race: ref('race').optional(),
+}).refine((p) => !p.noms || !p.race, { message: 'le nom se tire à une liste ou à la banque d’une race, une seule des deux' }), {
   semaines: { label: 'prime d’engagement', hint: 'En semaines de ses gages' },
+  noms: { label: 'noms', hint: 'L’un d’eux est tiré à l’engagement' },
+  race: { label: 'race qui la nomme', hint: 'Son nom se tire à la banque de cette race' },
 });
 
 /** L'embauche d'un profil : le barème d'un mercenaire (MDG 14 l.293-302), un franc-tireur (MyEdO/game#5215), ou une prime
