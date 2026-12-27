@@ -32,6 +32,7 @@ import { declarationsDeVille } from '../../scripts/web/declarationsDeVille.mjs'
 import { estPostureDebout, incompatibiliteDuModele } from '../../src/lib/tenueDesHabitants.ts'
 import { estFormeDeTete } from '../../src/lib/formesDeTete.ts'
 import { hash32 } from '../../src/lib/hash.ts'
+import { estObjet } from '../../src/lib/objet.mjs'
 import { doublonDeVille } from '../../src/lib/doublonsDeVille.ts'
 import { prendreVerrouAsync } from '../../scripts/test/verrou.mjs'
 import { SORTIES_DES_ESPACES } from '../../scripts/docs/lib/cibles-registres.mjs'
@@ -326,9 +327,9 @@ function modifierHabitant(fiche, saisie) {
   if (!Array.isArray(pieces) || !pieces.length || !pieces.every(identifiant) || new Set(pieces).size !== pieces.length) return 'pièces invalides'
   const reference = (r) => identifiant(r?.id) && Object.keys(r).length === 1
   if (coiffure !== undefined && !reference(coiffure)) return 'coiffure invalide'
-  if (variantesPieces !== undefined && (!variantesPieces || typeof variantesPieces !== 'object' || Array.isArray(variantesPieces)
+  if (variantesPieces !== undefined && (!estObjet(variantesPieces)
     || Object.entries(variantesPieces).some(([piece, variante]) => !pieces.includes(piece) || !reference(variante)))) return 'variantes de pièces invalides'
-  if (formesDeTete !== undefined && (!formesDeTete || typeof formesDeTete !== 'object' || Array.isArray(formesDeTete)
+  if (formesDeTete !== undefined && (!estObjet(formesDeTete)
     || Object.entries(formesDeTete).some(([cle, poids]) => !estFormeDeTete(cle) || !Number.isFinite(poids) || poids < 0 || poids > 1))) return 'formes de tête invalides'
   if (!Array.isArray(repliques) || !repliques.length || !repliques.every(texte)) return 'répliques invalides'
   if (!Array.isArray(horaires) || horaires.length !== fiche.horaires.length) return 'horaires invalides'
