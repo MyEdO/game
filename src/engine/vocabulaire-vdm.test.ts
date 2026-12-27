@@ -117,7 +117,7 @@ describe('2 — `augmentWeapon` DÉGRADANT : Défaut (VDM 05)', () => {
 
 /** Les niveaux des Tests d'Exposition que l'op, sans crochet, dit dus par `c`. */
 const niveauxDus = (c: Combatant, level: 'moderee' | 'majeure') =>
-  applyOps(c, [{ op: 'corruptionExposure', level }], { auteurId: null, idNeuf: idsDeTest }).flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'corruption' && e.jalon.test === 'exposition' ? [e.jalon.niveau] : []));
+  applyOps(c, [{ op: 'corruptionExposure', level, nature: 'physique' }], { auteurId: null, idNeuf: idsDeTest }).flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'corruption' && e.jalon.test === 'exposition' ? [e.jalon.niveau] : []));
 
 describe('3 — `corruptionExposure` `easeSteps` : Bouclier en acier doré (VDM 05)', () => {
   it('la donnée porte l’abri de 2 crans', () => {

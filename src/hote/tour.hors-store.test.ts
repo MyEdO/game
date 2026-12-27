@@ -21,6 +21,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type EntreesDeLEntete, type JeuOuvert, type PartieAuGroupe, type PartieOuverte } from './partie';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from './catalogue';
 import { CARRIERE_DE_LA_RECRUE, ESPECE_DE_LA_RECRUE, LIVRE_D_UNE_RECRUE } from './catalogue.testkit';
+import { testDeRegle } from '../engine/reglesChiffrees';
 import { affaireEnAttente, jouerLeTourDeCampagne, ouvrirLaRencontre, rendreLaRencontreJouee, rendreLeRapport, type RencontreJouee } from './tour';
 import { jouerLeCombat } from './combat';
 import { ouvrirLaPartieJoueur } from './joueurDeCampagne';
@@ -360,6 +361,7 @@ describe('l’affaire qui attend l’hôte (MyEdO/game#7230)', () => {
       const [tete] = o.partie.etat().tourDeCampagne!.rencontres;
       expect(affaireEnAttente(o.partie.etat()), 'au repos').toBe(tete);
       expect(affaireEnAttente({ ...o.partie.etat(), partyWiped: true }), 'le groupe péri, la fenêtre de la défaite tient la main').toBeUndefined();
+      expect(affaireEnAttente({ ...o.partie.etat(), pendingCorruption: { heroId: 'x', test: testDeRegle('influences-corruptrices', 'physique') } }), 'une Exposition à la Corruption tient la main : le monde refuserait le rapport').toBeUndefined();
       expect(affaireEnAttente({ ...o.partie.etat(), screen: 'menu' }), 'la défaite lue, la partie est au menu').toBeUndefined();
       recruter();
       expect(deDeLaRecrue(o), 'le dé de la recrue attend').toEqual([['mutationDeCarriere', 'mutant']]);

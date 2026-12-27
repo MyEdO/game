@@ -70,7 +70,8 @@
 .gs-corps > :is(.gs-scores, .gs-puces, .gs-faits, .gs-modes, .gs-mesure, .gs-formulaire, ul, table) { margin: calc(12 * var(--u)) calc(32 * var(--u)) 0; }
 .gs-corps > h3 + :is(.gs-puces, .gs-modes, .gs-scores) { margin-top: 0; }
 .gs-panneau > footer { flex: none; margin-top: auto; }
-.gs-panneau > footer > .gs-outils { padding: calc(16 * var(--u)) calc(32 * var(--u)) calc(20 * var(--u)); }
+.gs-panneau > footer > .gs-outils { padding: calc(6 * var(--u)) calc(32 * var(--u)) calc(10 * var(--u)); }
+.gs-panneau > footer .gs-outil { min-height: 40px; }
 /* la ligne qui se choisit, et sa famille */
 .gs-chrome .gs-ligne { box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; width: 100%; padding: calc(10 * var(--u)) calc(32 * var(--u)); font: calc(24 * var(--u))/1.22 Alegreya, serif; }
 .gs-ligne > .gs-touche { margin-right: calc(14 * var(--u)); }
@@ -118,7 +119,7 @@ footer > .gs-ligne:only-child:not([aria-disabled="true"]) > .gs-touche { border-
 .gs-chrome .gs-scores > button:hover { background: var(--gs-survol); }
 .gs-chrome .gs-scores > [aria-pressed="true"] { border-color: var(--gs-or); }
 .gs-puces { display: flex; flex-wrap: wrap; gap: calc(7 * var(--u)); }
-.gs-chrome .gs-puces > * { box-sizing: border-box; max-width: 100%; padding: calc(4 * var(--u)) calc(12 * var(--u)) calc(5 * var(--u)); border: 1px solid var(--gs-rond); background: rgba(var(--gs-fond), .9); font: 700 calc(18 * var(--u))/1.25 "Alegreya Sans", sans-serif; }
+.gs-chrome .gs-puces > * { box-sizing: border-box; max-width: 100%; padding: calc(4 * var(--u)) calc(12 * var(--u)) calc(5 * var(--u)); border: 1px solid var(--gs-rond); background: rgba(var(--gs-fond), .9); font: 700 max(15px, calc(18 * var(--u)))/1.25 "Alegreya Sans", sans-serif; }
 .gs-puces em { font-style: normal; color: var(--gs-or); }
 .gs-puces .gs-touche { margin-right: calc(8 * var(--u)); min-width: calc(28 * var(--u)); height: calc(28 * var(--u)); }
 .gs-puces .pale { opacity: .62; }

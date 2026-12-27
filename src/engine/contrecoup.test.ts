@@ -59,7 +59,7 @@ describe('ce que le dé entraîne', () => {
     const { tirages, ops } = suitesDuDe({ ...RIEN, ...test }, c, chiffresDesContrecoups(c));
     return { tirages: tirages.map((x) => [x.severite, !!x.zone]), ops: ops.map((x) => [x.ops[0], !!x.zone]) };
   };
-  const expo = (level: string) => ({ op: 'corruptionExposure', level });
+  const expo = (level: string) => ({ op: 'corruptionExposure', level, nature: 'physique' });
   it.each([8, 18, 81, 82, 80])('un 8 dans %s : une Mineure et une Influence mineure pour la zone', (roll) => {
     expect(tirer({ roll })).toEqual({ tirages: [['mineure', true]], ops: [[expo('mineure'), true]] });
   });

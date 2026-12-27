@@ -24,7 +24,7 @@ import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 const ops = (o: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } });
 const aLeTrait = (id: string) => ({ kind: 'has', who: 'target', what: 'trait', ref: { id } });
 const source = { book: 'tribes-and-tribulations', page: 88 };
-const exposition = (level: string) => [{ trigger: 'onHit', on: 'victime', flow: ops([{ op: 'corruptionExposure', level }]) }];
+const exposition = (level: string) => [{ trigger: 'onHit', on: 'victime', flow: ops([{ op: 'corruptionExposure', level, nature: 'physique' }]) }];
 const sage = {
   kind: 'si', condition: { kind: 'horsDeSonTerrain' },
   alors: { kind: 'si', condition: { kind: 'not', of: aLeTrait('stupide') }, alors: ops([{ op: 'grantTrait', trait: { id: 'stupide' } }]) },

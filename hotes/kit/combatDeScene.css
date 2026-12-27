@@ -30,7 +30,7 @@
 .en-scene .combat-ecran #ordre .rang .pv { color: var(--encre-vive); text-shadow: 0 1px 4px #000; }
 
 /* ce que le combat demande : sa bande à lui, sous l'ordre du tour */
-.en-scene .combat-ecran #objectif { left: 0 !important; top: 84px !important; width: max-content !important; max-width: min(560px, 46%); height: auto !important; padding: 9px 60px 10px 16px; background: linear-gradient(90deg, rgba(var(--gs-fond), .9) 72%, transparent); font: 500 18px/24px Alegreya, serif; color: var(--encre-vive); -webkit-text-stroke: 0; }
+.en-scene .combat-ecran #objectif { left: 0 !important; top: 84px !important; width: max-content !important; max-width: min(560px, 46%); height: auto !important; padding: 9px 18px 10px 16px; background: rgb(var(--gs-fond)); font: 500 18px/24px Alegreya, serif; color: var(--encre-vive); -webkit-text-stroke: 0; }
 
 /* le nom d'un but au sol : à la taille d'une plaque, le champ agrandi */
 .en-scene .combat-ecran .nom-du-but { font-size: 7px; stroke-width: 2; }
@@ -40,9 +40,10 @@
 .en-scene .zoom-du-combat .ronds-du-zoom { flex-direction: row; gap: 6px; }
 .en-scene .combat-ecran #journal { left: auto !important; right: 16px; top: 12px !important; width: 330px !important; height: auto !important; pointer-events: none; }
 .en-scene .combat-ecran #journal > .rub { height: 44px; margin: 0 172px 0 0; font-size: 0 !important; }
-.en-scene .combat-ecran #journal .defile { display: block; height: auto; max-height: 92px; margin: 12px 0 0; padding: 8px 14px 4px; clip-path: none; background: rgba(10, 22, 26, .78); }
+.en-scene .combat-ecran #journal .defile { display: block; height: auto; margin: 26px 0 0; padding: 8px 14px; overflow: visible; clip-path: none; background: rgba(var(--gs-fond), .82); }
+.en-scene .combat-ecran #journal p:nth-last-of-type(n + 3) { display: none; }
 .en-scene .combat-ecran #journal .defile:not(:has(p)) { display: none; }
-.en-scene .combat-ecran #journal p { font: 400 14px/19px var(--police-unie); text-align: left; color: var(--encre-vive); }
+.en-scene .combat-ecran #journal p { font: 400 16px/21px var(--police-unie); text-align: left; color: var(--encre-vive); }
 .en-scene .combat-ecran #journal p.vieux { color: var(--encre-pale); }
 
 /* le bouton qui finit le tour, ou le combat */
@@ -83,7 +84,7 @@
   .en-scene .combat-ecran #barre > i { display: none; }
   .en-scene .combat-ecran #actif-portrait { left: 14px !important; top: auto !important; bottom: 12px; width: 66px !important; height: 80px !important; }
   .en-scene .combat-ecran #actif-portrait .portrait { width: 100%; height: 100%; padding: 3px; box-sizing: border-box; }
-  .en-scene .combat-ecran #actif-nom { left: 92px !important; top: auto !important; bottom: 50px; width: 196px !important; text-align: left; }
+  .en-scene .combat-ecran #actif-nom { left: 92px !important; top: auto !important; bottom: 56px; width: 196px !important; text-align: left; }
   .en-scene .combat-ecran #actif-nom .nom-propre { font-size: min(21px, calc(190px / var(--lettres) / .43)) !important; white-space: nowrap; }
   .en-scene .combat-ecran #barre #etat:is(*, .avec-rapides) { position: absolute !important; left: 92px; top: auto; bottom: 12px; width: 200px !important; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
   .en-scene .combat-ecran #etat .tiers { display: contents; }

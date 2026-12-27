@@ -1181,7 +1181,7 @@ function libelleDeMitigation(touche: ToucheDuCoup): string {
   if (s) return t('touche.mitigationStructure', { be: s.be, mult: s.mult, taille: SIZE_LABEL[s.taille], tailleAttaquant: SIZE_LABEL[s.tailleAttaquant], total: s.be * s.mult });
   const m = touche.mitigation;
   const termes = m === 'sans' ? [] : [m.be === 'deduit' ? t('touche.mitigationBE') : null, m.pa === 'touches' ? t('touche.mitigationPA') : null].filter((x) => x !== null);
-  return termes.length ? termes.join('+') : t('touche.mitigationNulle');
+  return termes.length ? listeEt(termes) : t('touche.mitigationNulle');
 }
 
 /** La ligne de touche : Localisation, Dégâts et Blessures, marque Critique, Localisation relancée ; sans prise ni Dégâts

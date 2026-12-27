@@ -890,6 +890,7 @@ export {
   infirmerieEnVue,
 } from './soin';
 export { difficultyText } from './difficultyText';
+export { fenetreDeCorruption } from './fenetreDeCorruption';
 export { fenetreDeDefense } from './fenetreDeDefense';
 export {
   enTeteDuPorteur,

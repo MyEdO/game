@@ -32,7 +32,7 @@ describe('Purification (LDB 48 l.296)', () => {
     const c = auBonus(8, E('e', 9), E('loin', 20));
     c.qui('e').items = [objet('corde', 'saine'), objet('corde', 'mineure', { qualities: [{ id: 'malepierre' }] }), objet('corde', 'moderee', { qualities: [{ id: 'morceau-de-malepierre' }] })] as Combatant['items'];
     c.qui('loin').items = [objet('corde', 'hors', { qualities: [{ id: 'malepierre' }] })];
-    const trigger = (id: string, x: number, level: string) => ({ id, rect: { x, y: 4, w: 1, h: 1 }, flow: { kind: 'effet', effet: { type: 'corruptionExposure', level } } });
+    const trigger = (id: string, x: number, level: string) => ({ id, rect: { x, y: 4, w: 1, h: 1 }, flow: { kind: 'effet', effet: { type: 'corruptionExposure', level, nature: 'physique' } } });
     scene(c, { triggers: [trigger('autel', 9, 'mineure'), trigger('puits', 20, 'mineure')] } as unknown as Partial<Scene>);
     poserUnDecor(c.banc, 'lot', 'tonneau');
     c.banc.setState((s) => ({ scene: { ...s.scene!, entities: s.scene!.entities.map((x) => (x.id === 'lot' ? { ...x, pos: { x: 9, y: 4 } } : x)) }, objetsAuSol: { lot: [objet('corde', 'au-sol', { qualities: [{ id: 'malepierre' }] })] } }));

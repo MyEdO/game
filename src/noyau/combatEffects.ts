@@ -4193,7 +4193,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const hero = corruptionTarget(env.get(), e.heroId || env.porteurId, env.get().catalogue);
       if (!hero) return;
       const lignes = jouerDesOps(env.get, env.set, hero, [{ op: 'corruptionExposure', level: e.level, nature: e.nature }],
-        { idNeuf: env.get().forgerUnId, auteurId: null });
+        { idNeuf: env.get().forgerUnId, auteurId: null, ...(env.label === undefined ? {} : { label: env.label }) });
       if (lignes.length) {
         env.set(touchActors(env.get()));
         lignes.forEach((l) => env.get().ecrireAuJournal(l, env.porteurId));

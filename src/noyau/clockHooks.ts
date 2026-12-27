@@ -38,7 +38,7 @@ import { tempsSuspendu } from '../engine/suspension';
 type ExpositionALaCorruption = NonNullable<OpsCtx['onCorruptionExposure']>;
 
 /** Une Influence corruptrice retenue jusqu'à la dernière échéance d'une même minute : sa cible, puis ce qu'en lit son Test. */
-export interface ExpositionRetenue { cible: string; source: SourceDExposition; nature?: NatureDInfluence; difficulty?: Difficulty }
+export interface ExpositionRetenue { cible: string; source: SourceDExposition; nature: NatureDInfluence; difficulty?: Difficulty }
 
 /** Une échéance d'effet `onHorloge` : l'effet de rang `rang` de la source `cle` du porteur `porteur`, due à `minute`. */
 export interface EcheanceDHorloge { minute: number; porteur: string; cle: string; rang: number }

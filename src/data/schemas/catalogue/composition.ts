@@ -15,7 +15,17 @@ import { estObjet } from '../../../lib/objet.mjs';
 import { fichiersLisantLeCatalogue, validateDataset } from '../validate';
 import { versDisque } from '../grammaire/prose';
 import { renvoiSousCatalogue } from './references';
-import { avecLeLivre, composer, fichierDuDataset, type Catalogue, type CleDeListe, type Composition, type EntreeDuDataset } from './catalogue';
+import {
+  avecLeLivre,
+  composer,
+  fichierDuDataset,
+  type Catalogue,
+  type CleDeListe,
+  type Composition,
+  type DireLaVO,
+  type EntreeDuDataset,
+  type ProseVO,
+} from './catalogue';
 
 /** Une clé de dataset dont les entrées se modifient : une liste à la racine de son document. */
 export type CleModifiable = Extract<CleDeRacine, CleDeListe>;
@@ -58,12 +68,13 @@ export type ModificationsJugees = Modifications & { readonly [JUGEES]: true };
 export type LivreJuge = Livre & { readonly [JUGEES]: true };
 
 /** La composition qu'un jeu déclare : ses règles, fermées au registre des règles optionnelles, ses modifications,
- *  son livre et son cœur de règles (absent : `'4e'`, `coeurDeLaPartie`). */
+ *  son livre, son cœur de règles (absent : `'4e'`, `coeurDeLaPartie`) et ce qui se lit de la VO (`ProseVO`). */
 export interface CompositionDeclaree {
   readonly regles: { readonly [I in RegleOptionnelleId]?: ValeurDeRegle[I] };
   readonly modifications?: Modifications;
   readonly livre?: Livre;
   readonly coeur?: Coeur;
+  readonly proseVO?: ProseVO;
 }
 
 /** Ce que `composerLaComposition` reçoit : les règles d'un catalogue ou d'un jeu, ses modifications, son livre et son
@@ -73,6 +84,7 @@ export interface CompositionAJuger {
   readonly modifications?: Modifications;
   readonly livre?: Livre;
   readonly coeur?: Coeur;
+  readonly proseVO?: ProseVO;
 }
 
 /** Un refus de composition : une modification sans entrée, une modification qui casse son document ou un lecteur
@@ -127,8 +139,8 @@ function jugee(valeur: Modifications | Livre): ModificationsJugees | LivreJuge {
  * Le catalogue de `composition` sur `bibliotheque`, sans la juger : celle qu'un projet déclare sur la bibliothèque commitée,
  * que ses suites jugent (`composerLaComposition`), et qu'une page construite n'a pas à rejuger. #7810
  */
-export function composerSansJuger(bibliotheque: Readonly<Record<string, unknown>>, { livre, modifications, ...fondement }: CompositionAJuger): Catalogue {
-  return composer(bibliotheque, { ...fondement, ...(livre ? { livre: jugee(livre) } : {}), ...(modifications ? { modifications: jugee(modifications) } : {}) });
+export function composerSansJuger(bibliotheque: Readonly<Record<string, unknown>>, { livre, modifications, ...fondement }: CompositionAJuger, dire?: DireLaVO): Catalogue {
+  return composer(bibliotheque, { ...fondement, ...(livre ? { livre: jugee(livre) } : {}), ...(modifications ? { modifications: jugee(modifications) } : {}) }, dire);
 }
 
 type Entree = Readonly<Record<string, unknown>> & { readonly id: string };
@@ -168,9 +180,9 @@ function refusDuLivre(bibliotheque: Readonly<Record<string, unknown>>, livre: Li
  * (`modification-orpheline`), puis chaque document modifié et ses lecteurs hors des modifiés se valident sous le
  * catalogue composé (`modification-invalide`) : un document modifié se juge une fois, directement.
  */
-export function composerLaComposition(bibliotheque: Readonly<Record<string, unknown>>, composition: CompositionAJuger): Resultat {
+export function composerLaComposition(bibliotheque: Readonly<Record<string, unknown>>, composition: CompositionAJuger, dire?: DireLaVO): Resultat {
   const { modifications } = composition;
-  const fondement: Composition = { regles: composition.regles, ...(composition.coeur ? { coeur: composition.coeur } : {}) };
+  const fondement: Composition = { regles: composition.regles, ...(composition.coeur ? { coeur: composition.coeur } : {}), ...(composition.proseVO ? { proseVO: composition.proseVO } : {}) };
   const parCle = Object.entries(modifications ?? {})
     .map(([cle, parId]) => ({ cle: cle as CleModifiable, parId: new Map(Object.entries(parId as Readonly<Record<string, object>>)) }))
     .filter(({ parId }) => parId.size > 0);
@@ -181,13 +193,13 @@ export function composerLaComposition(bibliotheque: Readonly<Record<string, unkn
   const avecLivre = livre ? { livre: jugee(livre) } : {};
   const augmentee = avecLeLivre(bibliotheque, livre);
   if (livre) {
-    const catalogueDuLivre = composer(bibliotheque, { ...fondement, ...avecLivre });
+    const catalogueDuLivre = composer(bibliotheque, { ...fondement, ...avecLivre }, dire);
     const documentsDuLivre = new Set(Object.keys(livre));
     const invalides = [...documentsDuLivre].flatMap((fichier) => refusDuGenre('ajout-invalide', fichier, augmentee, catalogueDuLivre, documentsDuLivre));
     if (invalides.length) return { ok: false, refus: invalides };
     if (!parCle.length) return { ok: true, catalogue: catalogueDuLivre };
   }
-  if (!modifications || !parCle.length) return { ok: true, catalogue: composer(bibliotheque, fondement) };
+  if (!modifications || !parCle.length) return { ok: true, catalogue: composer(bibliotheque, fondement, dire) };
 
   const racineDe = (cle: CleModifiable): readonly Entree[] => (augmentee[fichierDuDataset(cle)] as readonly Entree[] | undefined) ?? [];
   const orphelines: RefusDeComposition[] = parCle.flatMap(({ cle, parId }) => {
@@ -196,7 +208,7 @@ export function composerLaComposition(bibliotheque: Readonly<Record<string, unkn
   });
   if (orphelines.length) return { ok: false, refus: orphelines };
 
-  const catalogue = composer(bibliotheque, { ...fondement, ...avecLivre, modifications: jugee(modifications) });
+  const catalogue = composer(bibliotheque, { ...fondement, ...avecLivre, modifications: jugee(modifications) }, dire);
   const modifiee = {
     ...augmentee,
     ...Object.fromEntries(parCle.map(({ cle, parId }) => [

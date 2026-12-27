@@ -5,7 +5,10 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import {
+  applyEffects,
+  applyLeafOps,
+} from './combatEffects';
 import { crochetsDeCorruption, gainCorruption, corruptionTarget } from './corruptionFlow';
 import { draineCascade, avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
 import type { RevealEntry } from './pendings';
@@ -13,6 +16,7 @@ import type { Jeu } from './etat';
 import type { Combatant } from '../engine/types';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDeCorruption, LIVRE_DE_CORRUPTION } from './corruption.testkit';
 import { fenetreDeCorruption } from './fenetreDeCorruption';
 import { jetsEnVue } from './jetsEnVue';
@@ -22,7 +26,10 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { nomDe } from '../engine/nom';
 import { entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
-import { corruptionThreshold } from '../engine/corruption';
+import {
+  corruptionGain,
+  corruptionThreshold,
+} from '../engine/corruption';
 import type { ActiveEffect } from '../engine/types';
 import type { ExposureLevel } from '../engine/corruption';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -70,7 +77,7 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
   it('les Points que la source ajoute à l’échec voyagent jusqu’au gain (Salzenmund 24 l.28)', () => {
     const { a, party } = party2();
     banc.setState({ party });
-    applyEffects(banc.getState, banc.setState, [{ type: 'ops', ops: [{ op: 'corruptionExposure', level: 'moderee', surEchec: 1 }], on: 'heros', heroId: a.id } as never]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', ops: [{ op: 'corruptionExposure', level: 'moderee', nature: 'physique', surEchec: 1 }], on: 'heros', heroId: a.id } as never]);
     expect(banc.getState().pendingCorruption).toMatchObject({ level: 'moderee', surEchec: 1 });
     banc.getState().jetLancer('corruption');
     banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) } });
@@ -78,38 +85,31 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
     expect(banc.getState().party.find((h) => h.id === a.id)!.corruption).toBe(3);
   });
 
-  it('nature IMPOSÉE par la source → figée, réglage corruption.nature sans effet', () => {
-    const { a, party } = party2();
-    banc.setState({ party, catalogue: catalogueDeCorruption({ 'regles.json': REGLES_DE_CORRUPTION }) });
-    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'spirituelle', heroId: a.id }]);
-    expect(banc.getState().pendingCorruption).toMatchObject({
-      nature: 'spirituelle', natureFixee: true, test: { label: 'Test du catalogue de la partie' },
-    });
-    banc.getState().jetRegler('corruption', 'nature', 'physique'); // figée → ignoré
-    expect(banc.getState().pendingCorruption!.nature).toBe('spirituelle');
-  });
-
-  it('nature INDÉTERMINÉE (absente) → première nature, choix joueur autorisé', () => {
+  it('la nature vient de la source : son Test est celui du catalogue de la partie, à sa cible', () => {
     const { a, party } = party2();
     a.characteristics.intelligence = 70;
-    banc.setState({ party });
-    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', heroId: a.id }]);
-    expect(banc.getState().pendingCorruption!.nature).toBe('physique'); // défaut affiché
-    expect(banc.getState().pendingCorruption!.natureFixee).toBeFalsy();
-    banc.setState({ catalogue: catalogueDeCorruption({ 'regles.json': REGLES_DE_CORRUPTION, 'skills.json': COMPETENCES_DE_CORRUPTION }) });
-    expect(fenetreDeCorruption(banc.getState())?.nature?.options.find((o) => o.valeur === 'spirituelle'))
-      .toMatchObject({ libelle: 'Test du catalogue de la partie', competence: 'Calme du banc', cible: 70 });
-    banc.getState().jetRegler('corruption', 'nature', 'spirituelle'); // le joueur tranche
-    expect(banc.getState().pendingCorruption).toMatchObject({ nature: 'spirituelle', test: { label: 'Test du catalogue de la partie' } });
+    banc.setState({ party, catalogue: catalogueDeCorruption({ 'regles.json': REGLES_DE_CORRUPTION, 'skills.json': COMPETENCES_DE_CORRUPTION }) });
+    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'spirituelle', heroId: a.id }]);
     const s = banc.getState();
+    expect(s.pendingCorruption).toMatchObject({ nature: 'spirituelle', test: { label: 'Test du catalogue de la partie' } });
     expect(FLOWS.corruption.picker?.(s.pendingCorruption, a, s)?.cible.valeur).toBe(70);
     expect(jetsEnVue(s).find((jet) => jet.flux === 'corruption')?.lignes[0])
       .toMatchObject({ test: 'Calme du banc', cible: 70 });
-    // Après le jet, plus de changement possible.
-    banc.getState().jetLancer('corruption');
+    s.jetLancer('corruption');
     expect(banc.getState().pendingCorruption?.target).toBe(70);
-    banc.getState().jetRegler('corruption', 'nature', 'physique');
-    expect(banc.getState().pendingCorruption!.nature).toBe('spirituelle');
+  });
+
+  it('avant le dé, la fenêtre dit ce qui expose et ce que coûte chaque issue, « sur un échec » compris ; le dé tombé, plus rien', () => {
+    const { a, party } = party2();
+    banc.setState({ party });
+    applyLeafOps(banc.getState, banc.setState, a, { type: 'ops', ops: [{ op: 'corruptionExposure', level: 'majeure', nature: 'physique', surEchec: 1 }] } as never, { label: 'Quartier pauvre', auteurId: null, idNeuf: idsDeTest });
+    const { origine, issues } = fenetreDeCorruption(banc.getState())!;
+    expect(origine).toBe('Quartier pauvre');
+    const { catalogue } = banc.getState();
+    expect(issues[0]).toEqual({ reussi: false, de: 0, points: corruptionGain('majeure', false, 0, catalogue, 1) });
+    for (const { de, a: fin, points } of issues.slice(1)) for (const dr of [de, fin ?? de + 5]) expect(points, `réussite à ${dr} DR`).toBe(corruptionGain('majeure', true, dr, catalogue));
+    banc.getState().jetLancer('corruption');
+    expect(fenetreDeCorruption(banc.getState())).toBeNull();
   });
 
   it('l’exposition sans siège jette sur la caractéristique du catalogue de la partie', () => {
@@ -131,9 +131,7 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
     expect(pc?.kind).toBe('seuil');
     expect(pc?.test).toEqual(testDeRegle('corrompu', 'contenir', banc.getState().catalogue));
     expect(pc?.nature).toBeUndefined();
-    const avant = pc!.test;
-    banc.getState().jetRegler('corruption', 'nature', 'spirituelle'); // seuil → ignoré
-    expect(banc.getState().pendingCorruption!.test).toEqual(avant);
+    expect(fenetreDeCorruption(banc.getState()), 'le seuil n’expose à rien').toBeNull();
   });
 
   /** Un Test de SEUIL affiché (LDB 19 l.70) garde sa fenêtre quand une Exposition arrive : la porte du slot. #1282 */
@@ -330,7 +328,7 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
       banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) } });
       banc.getState().jetValider('corruption');
     };
-    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: a.id, ops: [{ op: 'corruptionExposure', level: 'moderee', mutation: { id: 'visions-torturees' } }] } as never]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: a.id, ops: [{ op: 'corruptionExposure', level: 'moderee', nature: 'physique', mutation: { id: 'visions-torturees' } }] } as never]);
     echouer();
     expect(banc.getState().pendingCorruption).toMatchObject({ kind: 'seuil', mutation: 'visions-torturees' });
     echouer();

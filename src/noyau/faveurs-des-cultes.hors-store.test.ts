@@ -44,7 +44,7 @@ poserLeDataset('lieuxServices', (livre) => [...livre, {
 } as never]);
 poserLeDataset('regles', (livre) => [...livre, {
   id: PACTE, type: 'regles', label: 'Pacte de fixture', source,
-  faveurDuPacte: { onlyGroups: ['humain'], skills: ['calme'], dr: 3, align: 'nurgle', effet: 'souille', effects: [{ trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', flow: effet('target', { op: 'corruptionExposure', level: 'mineure', align: 'nurgle' }) }] },
+  faveurDuPacte: { onlyGroups: ['humain'], skills: ['calme'], dr: 3, align: 'nurgle', effet: 'souille', effects: [{ trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', flow: effet('target', { op: 'corruptionExposure', level: 'mineure', nature: 'physique', align: 'nurgle' }) }] },
 } as never]);
 poserLeDataset('reglesOptionnelles', (livre) => [...livre, {
   id: INVOCATION, type: 'reglesOptionnelles', label: 'Invocation de fixture', ref: 'LDB', source, group: 'Psychologie', kind: 'flag', default: false,

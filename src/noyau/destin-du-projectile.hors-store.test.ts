@@ -51,7 +51,7 @@ const ETOURDISSANT = sortDeTest('etourdissant-du-destin', {
 /** Projectile de fixture dont l'effet expose sa cible à la Corruption. */
 const CORRUPTEUR = sortDeTest('corrupteur-du-destin', {
   label: 'Projectile corrupteur', missile: true, damage: 0,
-  effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure' }] } }] },
+  effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] } }] },
 } as Partial<SpellData>) as SpellData;
 
 const INCANTATION: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false };

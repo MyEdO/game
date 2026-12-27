@@ -29,7 +29,7 @@ import {
 } from '../../src/hote/enScene';
 import type { ChoixDuPersonnage } from '../../src/hote/herosPrets';
 import { groupeALaTable, ouvrirLaPartieJoueur, type AffaireOuverte, type LancementDePartie } from '../../src/hote/joueurDeCampagne';
-import { recitDeLaFenetre, recitEnScene } from '../../src/hote/recit';
+import { finDeCampagneEnScene, recitDeLaFenetre, recitEnScene } from '../../src/hote/recit';
 import type { PartieEnvoyee, SorteDePartie } from '../../src/hote/coop/protocol';
 import type { IssueDeRencontre, RencontreClose } from '../../src/hote/rencontre';
 import { affaireEnAttente, refusDeRendreLaVisite, partieFinie } from '../../src/hote/tour';
@@ -504,6 +504,13 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       if (bilanDu && !calculDu && !panneau && !disposition && ouvert !== 'carnet') {
         posee({ type: 'repos', refus: null });
         grandeScene.enFond({ bilan: { bilan: bilanDeLaSemaine(s, vecue), refus, journal: carnet, suite: { touche: 'Entrée', nom: 'Semaine suivante', attrs: 'data-bilan-lu' } } });
+        return true;
+      }
+      // En ligne, sa fin lue, le joueur tient encore la table.
+      const fin = calculDu || panneau || ouvert === 'carnet' || ((auJourLeJour() || tableEnLigne) && !disposition) ? null : finDeCampagneEnScene(s);
+      if (fin) {
+        grandeScene.enFond(null);
+        posee({ type: 'recitDeScene', refus, recit: fin });
         return true;
       }
       if (semaine && !semaine.page.lancee() && !calculDu && !panneau) {

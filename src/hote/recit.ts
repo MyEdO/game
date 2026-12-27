@@ -6,13 +6,13 @@
  */
 import {
   catalogueDu, cleDuGeste, findCritEntrySuffered, fenetreDuJeu, formatMoney, herosPlaces, iconeDeLObjet, itemsEncumbrance, libelleDeSequelle, lignesPareilles,
-  maxEncumbrance, nomEnVue, objetsDeLaLigne, totalEncumbrance, traumaFicheById, VERBE_DE_CHOIX, VERBE_DE_SORTIE, type Catalogue, type GesteDuJeu, type Jeu,
+  maxEncumbrance, nomEnVue, objetsDeLaLigne, termeDUneBande, totalEncumbrance, traumaFicheById, VERBE_DE_CHOIX, VERBE_DE_SORTIE, VERBE_DE_VALIDATION, type Catalogue, type GesteDuJeu, type Jeu,
 } from '../noyau/index';
 import { garanti } from '../lib/garanti';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { listeEt, pluriel, t } from '../i18n';
 import { bilanDeLIssue, objetsEmportes, raisonDeLIssue } from './objectif';
-import { elementsDesGestes, ligne, type Appel, type Bouton, type Element, type Entite, type Ligne } from './elements';
+import { bouton, elementsDesGestes, ligne, type Appel, type Bouton, type Element, type Entite, type Ligne } from './elements';
 import { auCoursDuMarche, gainDArgent, gainsDObjets, type GainEnScene } from './gainsEnScene';
 import { fenetreADessiner, renduDe, type GesteDeLaFenetre } from './gestes';
 
@@ -253,4 +253,23 @@ export function recitEnScene(etat: Jeu & { catalogue?: Catalogue }): RecitEnScen
     ...commun, victoire: true, suite: [...(raison ? [raison] : []), ...premierSang(etat)], gains: [...emportes, ...gainDArgent(v.gold), ...px],
     vaincus: vaincusEnScene(v, depecer && elementsDesGestes([depecer])[0]), butin: lotsDuButin(etat, v, choix('ligne')), sansButin: !v.gear?.length && !!etat.battle?.butinDesVaincus,
   };
+}
+
+/** La fin de la campagne en scène : ce que sa fenêtre en dit, ses morts au visage ; puis, close, la page qui rend le menu ; `null` hors
+ *  d'elle. PUR. MyEdO/game#5325 ; MyEdO/game#7875 */
+export function finDeCampagneEnScene(etat: Jeu): RecitEnScene | null {
+  if (fenetreDuJeu(etat)?.cle === 'aneantissement') return recitEnScene(etat);
+  const fin = termeDUneBande(etat)?.fin;
+  const page = { victoire: !!fin && !fin.perdue, gains: [], pertes: [], vaincus: null, butin: [], sansButin: false };
+  const r = fenetreDuJeu(etat)?.cle === 'finDeChapitre' ? etat.pendingChapterRecap : null;
+  if (r) {
+    const clore = (fenetreADessiner(etat)?.gestes ?? []).filter((g) => g.ouvert && g.cle === cleDuGeste({ verbe: VERBE_DE_VALIDATION, fenetre: 'finDeChapitre' }));
+    return {
+      ...page, titre: r.titre, suite: [...(r.sousTitre ? [r.sousTitre] : []), ...r.objectifs],
+      pertes: r.tombes.map((h) => ({ id: h.id, nom: h.label, mort: true, maux: [t('ecran.recit.tombe')] })),
+      geste: elementsDesGestes(clore).filter((e): e is Bouton => e.type === 'bouton'),
+    };
+  }
+  if (!etat.clotureConsommee || !etat.tourDeCampagne || fenetreDuJeu(etat)) return null;
+  return { ...page, titre: t('ecran.table.campagneFinie'), suite: fin ? [fin.titre, ...(fin.sousTitre ? [fin.sousTitre.texte] : [])] : [], geste: [bouton('quitter', t('verbe.aneantissement.fermer'), { quitter: true })] };
 }

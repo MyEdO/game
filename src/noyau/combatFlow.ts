@@ -103,7 +103,10 @@ import {
 } from './combatLog';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { discreetPrayerDifficulty } from '../engine/prayer';
-import { t as tr } from '../i18n';
+import {
+  pluriel,
+  t as tr,
+} from '../i18n';
 import {
   entreeDeFait,
   faitsDe,
@@ -9701,7 +9704,8 @@ type OptionsDeLImparfaite = { suppressReveal?: boolean; componentDowngrade?: boo
 export function subirLEnergieEtrangere(get: Get, set: SetFn, c: Combatant, domaines: readonly (string | undefined)[], tire?: string): EntreeDuJournal[] {
   const { catalogue: cat, forgerUnId: idNeuf, gameTime: now } = get();
   return energiesEtrangeres(c, domaines, cat).flatMap(({ id, exposition: level }) => [
-    ...jouerDesOps(get, set, c, [{ op: 'corruptionExposure', level }], { idNeuf, auteurId: null, now, source: { kind: 'domaine', id }, catalogue: cat }),
+    ...jouerDesOps(get, set, c, [{ op: 'corruptionExposure', level, nature: 'spirituelle' }], // LDB 19 l.29 ; valeur maison MyEdO/game#7875
+      { idNeuf, auteurId: null, now, source: { kind: 'domaine', id }, catalogue: cat }),
     ...(id === tire ? [] : applyMiscast(get, set, c, 'mineure', { horsDuTest: true, domaineDesImparfaites: id })),
   ]);
 }
@@ -14955,6 +14959,7 @@ function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Comb
   for (const { c, niveau } of exposes.values()) {
     const degre = libelleDeSpecSource('exposureLevels', niveau, get().catalogue);
     const { test } = testDExposition('physique', undefined, get().catalogue);
+    const gainEchec = corruptionGain(niveau, false, 0, get().catalogue);
     const step = monoStep({
       id: `corruptionDeFinDeCombat-${c.id}`, kind: 'corruptionDeFinDeCombat', actor: c, icon: 'navigation/mutation',
       difficulty: test.difficulty,
@@ -14962,7 +14967,7 @@ function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Comb
       label: stepPrecision(tr('step.expoCorruption'), dataLabel(degre)), meta: { level: niveau },
       // L'enjeu DIT le coût de l'échec, lu à l'applier : `corruptionGain(niveau, false, …)` est constant
       // par niveau (1/2/3) — la valeur interpolée vient donc du MÊME calcul que la conséquence.
-      stake: combatStakeRef('combat-fin-corruption', { values: { niveau: degre, gainEchec: corruptionGain(niveau, false, 0, get().catalogue) } }, get().catalogue),
+      stake: combatStakeRef('combat-fin-corruption', { values: { gainEchec, s: pluriel(gainEchec) } }, get().catalogue),
       menace: 'corruption', // Test d'Exposition = « résister à la Corruption » (Résistance (Menace), LDB 10)
     }, get().catalogue);
     pousseSi(monos, step);

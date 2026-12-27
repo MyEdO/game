@@ -386,10 +386,10 @@ describe('corruptionExposure.nature — bornée aux clés de `influences-corrupt
   };
 
   for (const [nom, parse] of Object.entries(portes)) {
-    it(`${nom} : accepte EXACTEMENT les clés de la fiche, et l'absence (choix du joueur)`, () => {
+    it(`${nom} : accepte EXACTEMENT les clés de la fiche, et refuse l'absence`, () => {
       expect(NATURES_D_INFLUENCE).toEqual(['physique', 'spirituelle']);
       for (const n of NATURES_D_INFLUENCE) expect(parse(n).success, `« ${n} » refusée`).toBe(true);
-      expect(parse().success).toBe(true);
+      expect(parse().success).toBe(false);
     });
 
     it(`${nom} : REFUSE une compétence à la place d'une nature`, () => {

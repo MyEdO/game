@@ -72,6 +72,7 @@ import { garanti } from '../lib/garanti';
 import { bouton, type Jeu, type PanneauDeLHote } from './elements';
 import { chefPretALaTete, zonesDeLaFondation, type ZonesDeLaFondation } from './fondation';
 import { jouerLAppel } from './geste';
+import { zonesDeLEcran } from './ecran';
 import { fenetreADessiner } from './gestes';
 import {
   jouerLeJeu,
@@ -88,6 +89,7 @@ import { choisirSansJoueur, jouerLesGestesAttendus, rencontreParReprise, type Is
 import { sauvegardable } from './sauvegardes';
 import { departEnScene } from './enScene';
 import { redigerLEntree } from './journal';
+import { projeter, PROJECTION_SANS_BORNE } from './projection';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { affaireEnAttente, ouvrirLaRencontre, rencontreDuMonde, rendreLeRapport } from './tour';
 
@@ -124,12 +126,15 @@ function decisionEnRoute(s: Partie): boolean {
   return etape.jet !== 'test' && !etape.de && !LUES_EN_CHEMIN.has(etape.kind) && (interaction === 'choix' || interaction === 'quantite' || interaction === 'affichage');
 }
 
-/** La fenêtre qui tient la main dans un lieu ne demande-t-elle rien au joueur : des dés nus, le bilan de dés et de
- *  choix déjà pris, ou ce qu'on vient de lui remettre, que son sac reçoit ? PUR. MyEdO/game#7827 ; MyEdO/game#7875 */
+/** La fenêtre qui tient la main sur `s` n'a-t-elle rien à dire ? MyEdO/game#7875 */
+const estMuette = (s: Partie): boolean => !zonesDeLEcran(s, projeter(s, 0, 0, PROJECTION_SANS_BORNE), fenetreADessiner(s), null, null, [])['fenetre.corps'].length;
+
+/** La fenêtre qui tient la main dans un lieu ne demande-t-elle rien au joueur : des dés nus, un bilan qui ne dit rien
+ *  (`estMuette`), ou ce qu'on vient de lui remettre, que son sac reçoit ? PUR. MyEdO/game#7827 ; MyEdO/game#7875 */
 function sansDecisionDansUnLieu(s: Partie): boolean {
   const f = fenetreDuJeu(s);
   if (s.battle) return false;
-  return f?.cle === 'butin' || (f?.cle === 'cascade' && (f.etape ? !!f.etape.de : garanti(s.pendingCascade, 'pendingCascade', 'cascade au bilan').participants.every((p) => p.de || stepInteraction(p) === 'choix')));
+  return f?.cle === 'butin' || (f?.cle === 'cascade' && (f.etape ? !!f.etape.de : estMuette(s)));
 }
 
 /** Le groupe à la table `o` : le nom du lieu où il se tient (`ici`, absent en route), et la compagnie qui l'emploie. */
