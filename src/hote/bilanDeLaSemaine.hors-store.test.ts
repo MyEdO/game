@@ -47,6 +47,11 @@ describe('le bilan de la semaine', () => {
     expect(bande).toEqual(['Vos gens fouillent la tour de l’Horloge : Cave murée.', 'Objectif atteint : Engager une compagnie', 'Objectif manqué : Tenir la place']);
   });
 
+  it('la Corruption gagnée en plusieurs fois tient en une ligne', () => {
+    const { meneurs, hommes } = bilan([[3, 3], [-2, 1], [2, 3]].map(([valeur, total]) => fait({ genre: 'corruption', cible: 'mira', camp: 'heros', valeur, total })));
+    expect([...meneurs, ...hommes].flatMap((c) => c.lignes)).toEqual([expect.stringMatching(/^\+3 Points de Corruption \(total 3\)/)]);
+  });
+
   it('qui est parti faute de gages se dit pour toute la bande', () => {
     const { bande } = bilan([{ ...fait({ genre: 'gages', cible: 'parti', camp: 'groupe', valeur: 0, depart: 'impaye' }), nom: fixtureText('Odo') } as EntreeDuJournal]);
     expect(bande).toEqual(['Odo, impayé, quitte sa compagnie.']);

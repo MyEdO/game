@@ -240,6 +240,7 @@ export const ecran = {
   'ecran.enScene.sansChemin': 'On ne passe pas par là.',
   'ecran.enScene.jours': '{jours} j',
   'ecran.enScene.gagesDeLaSemaine': 'Gages de la semaine : {prix}',
+  'ecran.enScene.gagesImpayables': 'Gages de la semaine : {prix}. Il manque {manque}.',
   'ecran.enScene.parSemaine': '{prix} par semaine',
   'ecran.enScene.route': '{jours} jours de route',
   'ecran.enScene.routePourUn': 'Un jour de route',

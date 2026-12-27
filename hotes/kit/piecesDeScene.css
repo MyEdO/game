@@ -37,7 +37,7 @@
 .gs-ecran { box-sizing: border-box; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: calc(22 * var(--u)) calc(24 * var(--u)); padding: calc(34 * var(--u)) calc(48 * var(--u)) calc(42 * var(--u)); }
 .gs-ecran > header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: calc(8 * var(--u)) calc(34 * var(--u)); }
 .gs-ecran > header h1 { font-size: calc(56 * var(--u)); }
-.gs-ecran > header:has(> .gs-bourse) h1 { max-width: calc(47vw - 60 * var(--u)); }
+.gs-ecran > header:has(> .gs-bourse) h1 { max-width: calc(45vw - 60 * var(--u)); }
 .gs-ecran > header > p:not(.gs-sous-titre, .gs-refus, .gs-dit) { font: max(16px, calc(20 * var(--u)))/1.25 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-ecran > header > .gs-outils { margin-left: auto; }
 :is(.gs-refus, .gs-dit) { padding: calc(8 * var(--u)) calc(18 * var(--u)); background: rgba(var(--gs-fond), .93); }
@@ -154,12 +154,13 @@ footer > .gs-ligne:only-child:not([aria-disabled="true"]) > .gs-touche { border-
 .gs-mesure.passee > .gs-jauge > i { background: var(--gs-perte); }
 .gs-bourse { display: flex; align-items: center; gap: calc(12 * var(--u)); padding: calc(8 * var(--u)) calc(20 * var(--u)) calc(8 * var(--u)) calc(14 * var(--u)); background: rgba(var(--gs-fond), .92); }
 /* la bourse de la bande, à la même place sur chaque écran */
-:is(.gs-chrome, .gs-ecran > header) > .gs-bourse { position: absolute; z-index: 1; left: 47%; top: calc(26 * var(--u)); max-width: calc(290 * var(--u)); }
+:is(.gs-chrome, .gs-ecran > header) > .gs-bourse { position: absolute; z-index: 1; left: 45%; top: calc(26 * var(--u)); max-width: calc(290 * var(--u)); }
 .gs-bourse > i { display: grid; place-items: center; width: calc(42 * var(--u)); height: calc(42 * var(--u)); color: var(--gs-or); }
 .gs-bourse svg { width: 100%; height: 100%; }
 .gs-bourse b { display: block; font: 500 calc(36 * var(--u))/1 "Grenze Gotisch", serif; color: var(--gs-marque); white-space: nowrap; }
 .gs-bourse em { font-style: normal; font-size: max(16px, calc(25 * var(--u))); color: var(--gs-or); }
 .gs-bourse small { font-weight: 700; font-size: max(14px, calc(17 * var(--u))); }
+.gs-bourse small.manque { color: var(--gs-perte); }
 /* le membre : ses Blessures, son rond, sa figurine en pied, son insigne */
 .gs-vie { display: block; height: calc(8 * var(--u)); background: var(--gs-rond); box-shadow: 0 0 0 1px #000a; }
 .gs-vie > i { display: block; height: 100%; background: var(--gs-vive); }

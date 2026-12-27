@@ -119,9 +119,9 @@ export function montantDeScene({ gold, silver, brass }: Argent): string {
   const monnaie = silver || brass ? `${silver}/${brass || '–'}` : '';
   return `${gold || !monnaie ? `${gold} CO ` : ''}<em>${monnaie}</em>`;
 }
-/** L'argent `argent` en grand à côté de sa pièce, et ce qu'on en dit dessous. */
-export const bourseDeScene = ({ argent, precision }: { argent: Argent; precision?: string | null }, d: DessinsDeLHote): string =>
-  `<div class="gs-bourse"><i>${picto(d.icone('ressource/bourse'))}</i><span><b>${montantDeScene(argent)}</b>${dessous(precision)}</span></div>`;
+/** L'argent `argent` en grand à côté de sa pièce, et ce qu'on en dit dessous, marqué quand il ne suffit pas (`manque`). */
+export const bourseDeScene = ({ argent, precision }: { argent: Argent; precision?: string | { texte: string; manque: boolean } | null }, d: DessinsDeLHote): string =>
+  `<div class="gs-bourse"><i>${picto(d.icone('ressource/bourse'))}</i><span><b>${montantDeScene(argent)}</b>${typeof precision === 'object' && precision?.manque ? `<small class="manque">${esc(precision.texte)}</small>` : dessous(typeof precision === 'object' ? precision?.texte : precision)}</span></div>`;
 
 /** Ce qui vient d'être gagné : une grande image par chose, combien, et son nom. */
 export const gainsDeScene = (gains: readonly GainEnScene[], d: DessinsDeLHote): string => (gains.length ? `<ul class="gs-gains">${gains.map((g) =>

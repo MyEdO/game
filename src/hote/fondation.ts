@@ -9,13 +9,11 @@ import {
   chefDeBande,
   compagnieParId,
   entreeDe,
-  formatMoney,
   gagesDuGroupe,
   intentionDeRenvoi,
   membresDeLaCompagnieDuGroupe,
   placeDuHeros,
   refusDeRenvoyer,
-  toBrass,
   toDate,
   type Catalogue,
   type Combatant,
@@ -26,6 +24,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { blasonDeLaFaction, bouton, entite, ligne, portraitDe, puce, type Bouton, type Element, type Entite, type Ligne } from './elements';
 import { boutonDeFiche } from './fiche';
+import { gagesEnMots } from './enScene';
 import { apercuDuCandidat, contratEnMots, valeursDuHeros } from './groupe';
 
 /** Les zones de la compagnie qui se fonde. */
@@ -108,9 +107,9 @@ export function zonesDeLaFondation(etat: EtatDeLaFondation): ZonesDeLaFondation 
 export function comptesDeLaFondation(etat: EtatDeLaFondation) {
   const cat = catalogueDu(etat), chef = chefDeBande(etat, etat.compagnieDuGroupe);
   const membres = membresDeLaCompagnieDuGroupe(etat).filter((h) => !h.dead).length, gages = gagesDuGroupe(etat);
+  const argent = chef || !etat.richesseDeDepartDeCompagnie ? bourseDeLaCompagnie(etat, etat.compagnieDuGroupe) : etat.richesseDeDepartDeCompagnie;
   return {
-    argent: chef || !etat.richesseDeDepartDeCompagnie ? bourseDeLaCompagnie(etat, etat.compagnieDuGroupe) : etat.richesseDeDepartDeCompagnie,
-    gages: chef && toBrass(gages) ? t('ecran.enScene.gagesDeLaSemaine', { prix: formatMoney(gages) }) : null,
+    argent, gages: chef ? gagesEnMots(gages, argent) : null,
     effectif: chef ? { membres, max: entreeDe('factions', compagnieParId(etat, etat.compagnieDuGroupe)?.faction, cat)?.effectifMax ?? membres } : null,
   };
 }

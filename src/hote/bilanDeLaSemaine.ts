@@ -95,9 +95,18 @@ const fois = (nom: string, n: number): string[] => Array.from({ length: Math.abs
 /** La phrase `texte` sous la carte de `nom`, qui l'a déjà nommé. */
 const sansLeNom = (texte: string, nom: string): string => (texte.startsWith(nom) ? enTete(texte.slice(nom.length).replace(/^[\s:]+/, '')) : texte);
 
+/** Le fait `e` change-t-il le compte de la Corruption ? */
+const compteLaCorruption = (e: Fait): e is Fait & { fait: Extract<Fait['fait'], { genre: 'corruption'; total: number }> } => e.fait.genre === 'corruption' && 'total' in e.fait;
+
+/** Les faits `siens` d'un membre, ses Points de Corruption gagnés et perdus réunis en un seul ; aucun s'ils se valent. */
+function corruptionReunie(siens: readonly Fait[]): Fait[] {
+  const comptes = siens.filter(compteLaCorruption), [dernier] = comptes.slice(-1), net = comptes.reduce((n, { fait }) => n + fait.valeur, 0);
+  return [...(dernier && net ? [{ ...dernier, fait: { ...dernier.fait, valeur: net } }] : []), ...siens.filter((e) => !compteLaCorruption(e))];
+}
+
 /** Ce que la semaine a fait au membre `heros`, une ligne par effet. */
 function lignesDuMembre(entrees: readonly EntreeDuJournal[], { id, items }: Pick<Combatant, 'id' | 'items'>): string[] {
-  const siens = entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.cible === id ? [e] : []));
+  const siens = corruptionReunie(entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.cible === id ? [e] : [])));
   const effets = siens.flatMap(({ fait, source }) => (fait.genre === 'effet' && fait.valeur > 0 && source?.entite?.kind === 'activite' ? effetDe(source.entite.id) ?? [] : []));
   const occupations = entrees.flatMap((e) => (e.sorte === 'geste' && e.acteur?.id === id && e.geste.verbe === 'accepterLOffre' && !e.geste.lieu ? [e.geste.offre] : []));
   const appris = entrees.flatMap((e) => (e.sorte === 'nouvelles' && e.acteur.id === id ? (e.faits.length ? e.faits.map((f) => t('ecran.bilan.appris', { nouvelle: raconter(f) })) : [t('ecran.bilan.rienAppris')])

@@ -460,7 +460,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     /** La bourse de la bande, et ce que lui coûte la semaine. */
     const bourseDeLaBande = (s: ReturnType<typeof etat>) => {
       const { argent, semaine } = groupeEnScene(s);
-      return { argent, precision: semaine && t('ecran.enScene.gagesDeLaSemaine', { prix: semaine }) };
+      return { argent, precision: semaine };
     };
     /** La bande au pied de l'écran, chacun ouvrant sa fiche. */
     const auPied = (equipe: NonNullable<ReturnType<typeof enScene>>['equipe']) =>

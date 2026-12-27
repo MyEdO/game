@@ -458,16 +458,24 @@ function bourseEnScene(s: Partie): string {
   return [argentEnMots(bourseDeLaCompagnie(s, s.compagnieDuGroupe)), ...(semaine ? [t('ecran.enScene.parSemaine', { prix: argentEnMots(semaine) })] : [])].join(' · ');
 }
 
+/** Ce que coûte la semaine `prix` à la bourse `argent`, et si elle ne peut la payer (`manque`) ; `null` : rien à payer. PUR. LDB 75 l.5 */
+export function gagesEnMots(prix: Money | null, argent: Money): { texte: string; manque: boolean } | null {
+  if (!prix || !toBrass(prix)) return null;
+  const manque = toBrass(prix) - toBrass(argent);
+  return manque > 0 ? { texte: t('ecran.enScene.gagesImpayables', { prix: formatMoney(prix), manque: formatMoney(fromBrass(manque)) }), manque: true }
+    : { texte: t('ecran.enScene.gagesDeLaSemaine', { prix: formatMoney(prix) }), manque: false };
+}
+
 /** Les places de lieutenant encore `libres` dans la bande du groupe, et ses membres sans rang qui commandent (`sansCommandement`), chacun au geste qui l'y nomme (`refusDeNommer`). MyEdO/game#7875 */
 export interface NominationsEnScene { libres: number; candidats: { nom: string; jeu: JeuDeLHote; refus: string | null }[] }
 
 /** Le groupe et ce qu'il emporte : le nom de sa faction, ses membres libres (`rangesEnBande`), combien sont `prets` à se battre (`membresDebout`, une Blessure au moins), sa `bourse` (`bourseEnScene`), son `argent` et ce que lui coûte sa `semaine` (`coutDeLaSemaine`), les jours que tiennent ses vivres (`vivresDuGroupe`), la place qu'il lui reste, et, dès qu'un membre porte trop, le geste qui répartit la charge (`repartirLaCharge`). */
-export function groupeEnScene(s: Partie): { repartir: { jeu: JeuDeLHote; refus: string | null } | null; nom: string | null; membres: MarcheurEnScene[]; prets: number; bourse: string; argent: Money; semaine: string | null; vivres: number | null; places: string; nominations: NominationsEnScene | null } {
+export function groupeEnScene(s: Partie): { repartir: { jeu: JeuDeLHote; refus: string | null } | null; nom: string | null; membres: MarcheurEnScene[]; prets: number; bourse: string; argent: Money; semaine: ReturnType<typeof gagesEnMots>; vivres: number | null; places: string; nominations: NominationsEnScene | null } {
   const cat = catalogueDu(s);
   const membres = vivantsDuGroupe(s);
   const marcheurs = new Map(marcheursEnVue(s).map((m) => [m.id, m]));
   const libres = Math.max(0, s.tailleDuGroupe - s.party.length);
-  const semaine = coutDeLaSemaine(s);
+  const argent = bourseDeLaCompagnie(s, s.compagnieDuGroupe);
   const ranges = rangesEnBande(s, membres), regle = s.reglageDuTour?.lieutenants;
   const sansRepartir = refusDeRepartir(s);
   return {
@@ -482,7 +490,7 @@ export function groupeEnScene(s: Partie): { repartir: { jeu: JeuDeLHote; refus: 
       renvoi: { jeu: intentionDeRenvoi(h.id), refus: humanizeRefus(refusDeRenvoyer(s, h.id), cat) },
       roles: (marcheurs.get(h.id)?.roles ?? []).map(({ id, libelle, famille, effet, competence, tenu, refus, geste }) => ({ id, libelle, famille, effet, competence, tenu, refus: humanizeRefus(refus, cat), jeu: { type: geste.verbe, args: geste.args } })),
     })),
-    bourse: bourseEnScene(s), argent: bourseDeLaCompagnie(s, s.compagnieDuGroupe), semaine: semaine && toBrass(semaine) ? formatMoney(semaine) : null, vivres: vivresDuGroupe(s, membres),
+    bourse: bourseEnScene(s), argent, semaine: gagesEnMots(coutDeLaSemaine(s), argent), vivres: vivresDuGroupe(s, membres),
     places: t(libres > 1 ? 'ecran.enScene.places' : libres === 1 ? 'ecran.enScene.unePlace' : 'ecran.enScene.sansPlace', { places: libres }),
   };
 }

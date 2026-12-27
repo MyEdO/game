@@ -40,7 +40,7 @@ describe('la bande qui se fonde, en scène', () => {
 
   it('avec son chef : la bourse et ses gages en tête, les recrues à leur prix, la raison qui en ferme une ; la bande part d’Entrée', () => {
     const page = lire({ 'fondation.membres': [membre('chef'), membre('second')], 'fondation.recrues': [recrue('r'), recrue('cher', 'Il vous manque 2 CO.')] }, {
-      comptes: { argent: { gold: 40, silver: 0, brass: 0 }, gages: fixtureText('6 pistoles de gages'), effectif: { membres: 2, max: 15 } }, geste: { ...VUE.geste, refus: fixtureText('Il en faut trois.') },
+      comptes: { argent: { gold: 40, silver: 0, brass: 0 }, gages: { texte: fixtureText('6 pistoles de gages'), manque: false }, effectif: { membres: 2, max: 15 } }, geste: { ...VUE.geste, refus: fixtureText('Il en faut trois.') },
     });
     expect([texte(page, '.gs-devise'), texte(page, '.gs-bourse small'), page.querySelectorAll('.gs-compagnon .chef').length]).toEqual([['Les A · 2 sur 15'], ['6 pistoles de gages'], 1]);
     expect([...page.querySelectorAll('.gs-panneau .gs-ligne')].map((l) => [texte(l, 'b')[0], texte(l, 'em')[0], texte(l, 'small')[0], l.getAttribute('aria-disabled')])).toEqual([
