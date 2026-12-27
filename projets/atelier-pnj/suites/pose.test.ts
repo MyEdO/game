@@ -17,17 +17,28 @@ const arene = rencontreNeuve('Essai').scene;
 const plateaux = [arene, ...plateauxDesProjets(lireLesPaquets()).flatMap((p) => p.plateaux.map((x) => x.scene))];
 /** Les plateaux dont le départ est sur la couche du placement, le rez. */
 const auRez = plateaux.filter((scene) => !startOf(scene)!.z);
+/** Le premier de `auRez` de chaque taille : l'ancrage au coin ne sert qu'à la conversion des anciens documents (`remplir`,
+ *  `conversion-v4.ts`). */
+const unParTaille = auRez.filter((s, i) => auRez.findIndex((x) => x.dimensions.w === s.dimensions.w && x.dimensions.h === s.dimensions.h) === i);
 
-/** Quatre alliés posés au départ de `scene`, puis quatre petits et un grand ennemis à l'ancrage `ancrage`. */
-function rencontre(scene: Scene, ancrage: Ancrage) {
+/** Quatre alliés posés au départ de `scene`, les mêmes sous chaque ancrage. */
+const alliesAuDepart = new Map<Scene, ReturnType<typeof poser>>();
+function alliesDe(scene: Scene): ReturnType<typeof poser> {
   const auDepart: Ancrage = (s) => startOf(sceneEditee(s))!;
-  const allies = poser(editionDeLaRencontre('Essai', scene), [{ entite: petit, fois: 4 }], { combat: null, camp: 'allie', ancrage: auDepart });
+  const allies = alliesAuDepart.get(scene) ?? poser(editionDeLaRencontre('Essai', scene), [{ entite: petit, fois: 4 }], { combat: null, camp: 'allie', ancrage: auDepart });
+  alliesAuDepart.set(scene, allies);
+  return allies;
+}
+
+/** Les alliés de `alliesDe`, puis quatre petits et un grand ennemis à l'ancrage `ancrage`. */
+function rencontre(scene: Scene, ancrage: Ancrage) {
+  const allies = alliesDe(scene);
   const ennemis = poser(allies.session, [{ entite: petit, fois: 4 }, { entite: grand, fois: 1 }], { combat: allies.combat, camp: 'ennemi', ancrage });
   return { allies, ennemis, scene: sceneEditee(ennemis.session) };
 }
 
-describe.each([['face à l’autre camp', faceALAutreCamp], ['au coin nord-ouest', auCoinNordOuest]] as const)('la pose %s', (_, ancrage) => {
-  it.each(auRez.map((s) => [s.id, s] as const))('%s : chacun debout, sans chevauchement, joignable à pied', (_id, plateau) => {
+describe.each([['face à l’autre camp', faceALAutreCamp, auRez], ['au coin nord-ouest', auCoinNordOuest, unParTaille]] as const)('la pose %s', (_, ancrage, lesPlateaux) => {
+  it.each(lesPlateaux.map((s) => [s.id, s] as const))('%s : chacun debout, sans chevauchement, joignable à pied', (_id, plateau) => {
     const { allies, ennemis, scene } = rencontre(plateau, ancrage);
     expect([allies.refus, ennemis.refus, ennemis.ids.length]).toEqual([[], [], 5]);
     const vue = sceneEnJeu(scene, cat);

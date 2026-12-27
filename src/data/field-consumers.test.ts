@@ -504,7 +504,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   CareerData: ['coeur'],
   CreatureData: ['provenanceDeLAjustement', 'provenanceDesMilieux'],
   DetailRecipe: ['courses', 'timber'],
-  DomainData: ['grantGroups'],
+  DomainData: ['foundry', 'grantGroups'],
   EtatData: ['severity'],
   LocationData: ['prefix', 'provenanceDeLaTaille', 'suffix'],
   ManeuverDef: ['stakeForm'],
@@ -513,7 +513,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   ],
   PlanDEspece: ['omis'],
   PsychologyData: ['stakeForm'],
-  QualityData: ['aspect'],
+  QualityData: ['aspect', 'foundry'],
   SecondaryRef: ['quote'],
   SkillData: ['provenanceDeLaValeur', 'specsOpen'],
   SourceRef: ['note'],
@@ -523,7 +523,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   TerrainDef: ['bordDuMonde', 'coqueDeNavire'],
   TraitData: ['difficulte', 'grantSpecGroups', 'provenanceDeLaValeur', 'specsOpen'],
   TrappingData: ['container'],
-  WeaponGroupData: ['lancee', 'manieLesDefensives', 'opposeSansMainSecondaire', 'poudre', 'siege', 'uneMainMonte'],
+  WeaponGroupData: ['foundry', 'lancee', 'manieLesDefensives', 'munitionsFoundry', 'opposeSansMainSecondaire', 'poudre', 'siege', 'uneMainMonte'],
 };
 
 /** Raison d'un zéro LU hors du type de l'entrée, mesurée par la jointure (lecture reliée au dataset sous
@@ -544,6 +544,10 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'CreatureData.provenanceDesMilieux': 'provenance des milieux, exigée au schéma (`exigerLesProvenances`) ; lue avec eux par le tirage de rencontre (MyEdO/game#6553)',
   'DetailRecipe.courses': 'lu sous la vue apparence de structure par la teinte du joint (`wallPartColor`, `src/noyau/monde/volume/structures.ts`) et en Python par l’outillage d’arête (`scripts/personnage-3d/arete/apparences.py`)',
   'DetailRecipe.timber': 'lu en Python par l’outillage de colombage (`scripts/personnage-3d/arete/colombage/donnees.py`)',
+  'DomainData.foundry': 'lu par l’export Foundry de l’Atelier des PNJ, hors du corpus `src/` (`sort`, `projets/atelier-pnj/foundry.ts`)',
+  'QualityData.foundry': 'lu par l’export Foundry de l’Atelier des PNJ, hors du corpus `src/` (`proprietes`, `projets/atelier-pnj/foundry.ts`)',
+  'WeaponGroupData.foundry': 'lu par l’export Foundry de l’Atelier des PNJ, hors du corpus `src/` (`possession`, `projets/atelier-pnj/foundry.ts`)',
+  'WeaponGroupData.munitionsFoundry': 'lu par l’export Foundry de l’Atelier des PNJ, hors du corpus `src/` (`possession`, `projets/atelier-pnj/foundry.ts`)',
   'MaterialEntry.metalness': 'lu en Python par l’habillage et la revue des décors (`scripts/personnage-3d/habillage.py`, `scripts/personnage-3d/decor/revue.py`)',
   'MaterialEntry.palette': 'lu par l’hôte Godot, hors du corpus `src/` : `findTeinteById(…)?.palette` (`hotes/godot/pont/atelier.ts`, `hotes/godot/pont/composition.ts`)',
   'MaterialEntry.vueDeDessus': 'lu hors du corpus `src/` : marqueur d’idempotence de la migration #1691 (`scripts/migrations/2026-09-07-1691-relief-en-donnee.mjs`), dont l’unicité se garde au schéma (`affinerDataset`, `src/data/schemas/defs/materials.ts`)',
