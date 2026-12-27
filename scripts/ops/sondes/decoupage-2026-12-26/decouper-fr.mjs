@@ -53,16 +53,14 @@ if (revision) {
 }
 
 mkdirSync(DOSSIER, { recursive: true })
-const table = [...domaineDe].map(([p, d]) => `  ${p}: '${d}';`).join('\n')
-writeFileSync(`${DOSSIER}/domaines.ts`, `/** Le fichier de chaque préfixe de clé. */
-type DomaineDuPrefixe = {
+const table = Object.entries(domaines).map(([d, prefixes]) => `  ${d}: ${prefixes.map((p) => `'${p}'`).join(' | ')};`).join('\n')
+writeFileSync(`${DOSSIER}/domaines.ts`, `/** Les préfixes de clé de chaque fichier ; un préfixe n'a qu'un fichier. */
+type PrefixesDuDomaine = {
 ${table}
 };
 
-type PrefixeDe<D> = { [P in keyof DomaineDuPrefixe]: DomaineDuPrefixe[P] extends D ? P : never }[keyof DomaineDuPrefixe];
-
 /** Les textes d'un domaine : ses préfixes, et eux seuls. */
-export type TextesDe<D extends DomaineDuPrefixe[keyof DomaineDuPrefixe]> = Readonly<Record<\`\${PrefixeDe<D>}.\${string}\`, string>>;
+export type TextesDe<D extends keyof PrefixesDuDomaine> = Readonly<Record<\`\${PrefixesDuDomaine[D]}.\${string}\`, string>>;
 `)
 for (const [d, siennes] of attendues)
   writeFileSync(`${DOSSIER}/${d}.ts`, `import type { TextesDe } from './domaines';\n\nexport const ${d} = {\n${siennes.map((e) => `  ${e.texte}`).join('\n')}\n} as const satisfies TextesDe<'${d}'>;\n`)

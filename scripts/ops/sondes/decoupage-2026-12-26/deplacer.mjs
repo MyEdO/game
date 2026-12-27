@@ -110,10 +110,10 @@ for (const [module, { externes, freres }] of modules) {
     if (!lu) continue
     const de = i.de.startsWith('.') ? relatif(fichier, path.posix.join(path.posix.dirname(origine), i.de)) : i.de
     if (i.forme === 'nom') ranger(de, lu.type, i.nom === local ? local : `${i.nom} as ${local}`)
-    else lignes.push(`import ${lu.type ? 'type ' : ''}${i.forme === 'tout' ? '* as ' : ''}${local} from '${de}'`)
+    else lignes.push(`import ${lu.type ? 'type ' : ''}${i.forme === 'tout' ? '* as ' : ''}${local} from '${de}';`)
   }
   for (const [nom, lu] of freres) ranger(`./${lu.module}`, lu.type, nom)
-  for (const [cle, noms] of groupes) { const [tete, de] = cle.split('|'); lignes.push(`${tete}{ ${noms.join(', ')} } from '${de}'`) }
+  for (const [cle, noms] of groupes) { const [tete, de] = cle.split('|'); lignes.push(`${tete}{ ${noms.join(', ')} } from '${de}';`) }
   const corps = instructions.filter((i) => i.module === module)
     .map((i) => i.avant + (!estExportee(i.n) && i.noms.some((x) => aExporter.has(x)) ? 'export ' : '') + i.corps).join('')
   ecrits.set(fichier, `${lignes.length ? `${lignes.join('\n')}\n\n` : ''}${corps.replace(/^\s*\n/, '')}\n`)
