@@ -53,6 +53,7 @@ import { inBattleId } from './monde/combatants';
 import { bandesDeLaRencontre, bandesDesJoueurs, siegeDe } from './sieges';
 import { caseDeZoneEnVue, caseEnVue, combattantEnVue, nomDejaVu, pourLeLecteur, sansLesNoms } from './visionDuGroupe';
 import { campDuGroupe, lumieresDe } from './visionState';
+import { lieuxTenus } from './camps';
 import { compagniesDe, partieDeLaRencontre, refusSansTour } from './tourDeCampagne';
 import { bandesVuesNotees, regardDe } from './vueDesBandes';
 import { lieuDeLaScene, placeById, placeServiceMerchantId } from './worldMap';
@@ -75,7 +76,7 @@ function clesNeuves(minute: number): Partial<EtatDeJeu> {
  *  participant local, celles que tenait ce dernier au sien, chaque clé selon sa part (`PART_DES_CLES`), ses dés, la graine de son tour et sa suite de brouillons au flux dérivé de `segments`.
  *  D'une compagnie que `portee` refuse, un autre joueur ne montre que son nom, sa faction et sa place, et des candidats que
  *  leur place ; sous `ReglageDuTour.vue`, une compagnie de l'IA que `portee` refuse non plus, d'aucune la place quand elle ne la
- *  voit pas (`regardDe`), et de l'IA, ni ce qu'elle vise ni ce dont elle se souvient (MyEdO/game#7875) ; d'un contrat `exclusif` qu'il tient, que sa prise (`Jeu.exclusifsTenus`), comme d'un personnage nommé (`Jeu.personnagesTenus`). PUR. */
+ *  voit pas (`regardDe`), et de l'IA, ni ce qu'elle vise ni ce dont elle se souvient ; d'aucune autre que les siennes, son camp (MyEdO/game#7875) ; d'un contrat `exclusif` qu'il tient, que sa prise (`Jeu.exclusifsTenus`), comme d'un personnage nommé (`Jeu.personnagesTenus`). PUR. */
 function partieDerivee(source: Monde, compagnie: IdDeCompagnie, portee: (c: Compagnie) => boolean, segments: readonly (string | number)[]): SaveGame {
   const monde: Monde = { ...source, ...bandesVuesNotees(source) };
   const sienne = garanti(compagnieParId(monde, compagnie), compagnie, 'bande de la partie');
@@ -90,12 +91,12 @@ function partieDerivee(source: Monde, compagnie: IdDeCompagnie, portee: (c: Comp
     if (c.candidats && !entieres.has(c.id)) return { ...c, reserve: [] };
     if (compagniesDuParticipant(monde, participant).some((x) => x.id === c.id)) return locale;
     if (c.pilotage && voile) {
-      const { aVu: _souvenirs, ...montree } = c;
+      const { aVu: _souvenirs, camp: _camp, ...montree } = c;
       const { motif: _motif, grief: _grief, ...pilotage } = c.pilotage;
       return { ...(entieres.has(c.id) ? montree : { ...compagnieAuLoin(c), ...place(c) }), pilotage };
     }
     if (c.pilotage || c.candidats) return c;
-    const { flags: _flags, memoire: _memoire, captifsARegler: _decides, aVu: _aVu, ...sansSecret } = locale;
+    const { flags: _flags, memoire: _memoire, captifsARegler: _decides, aVu: _aVu, camp: _camp, ...sansSecret } = locale;
     const autre = { participant: sien || participant };
     return entieres.has(c.id) ? { ...sansSecret, ...autre }
       : { ...compagnieAuLoin(c), ...autre, ...place(c) };
@@ -447,7 +448,7 @@ function lieuRendu(s: Monde, chez: EtatDeJeu, lieu: IdDeLieu): PatchDeFlux {
 }
 
 /** Rend au monde de `get` la partie `save` d'une bande partie ce tour (`envoyerLaBande`), relue comme toute sauvegarde
- *  (`lireSave`) : ses compagnies et leur ordre, ce qu'elles portent (`avecLaBande`) et l'état de leur lieu (`lieuRendu`). Rend
+ *  (`lireSave`) : ses compagnies et leur ordre, ce qu'elles portent (`avecLaBande`) et l'état de leur lieu et de ceux qu'elles tiennent (`lieuRendu`). Rend
  *  le refus, sans rien écrire ; `null` : la bande est au monde. */
 export function rendreLaBande(get: Get<Monde>, set: Set, save: SaveGame): RaisonDuRefus | null {
   const s = get();
@@ -466,7 +467,7 @@ export function rendreLaBande(get: Get<Monde>, set: Set, save: SaveGame): Raison
   const sansSiens = <T,>(par: Partial<Record<IdDeCompagnie, T>>, garder: boolean) => Object.fromEntries(Object.entries(par).filter(([id]) => siennes(id) === garder));
   set({
     ...avecLaBande(s, { party: s.party, compagnies: compagniesAuRetour(s, chez, retour) }, bandeRendue(chez, siennes), siennes, (id) => joues.has(id)),
-    ...(lieu === undefined ? {} : lieuRendu(s, chez, lieu)),
+    ...(lieu === undefined ? {} : [lieu, ...lieuxTenus(s, compagnieParId(s, chez.compagnieDuGroupe)!).map((p) => p.id).filter((l) => l !== lieu)].reduce<PatchDeFlux>((rendu, l) => ({ ...rendu, ...lieuRendu({ ...s, ...rendu }, chez, l) }), {})),
     tourDeCampagne: { ...s.tourDeCampagne!, ordres: { ...sansSiens(s.tourDeCampagne!.ordres, false), ...sansSiens(chez.tourDeCampagne!.ordres, true) } },
   });
   return null;

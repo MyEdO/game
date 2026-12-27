@@ -4,6 +4,7 @@
  */
 import type { FaitDuTour } from '../engine/journal';
 import type { IdDeLieu } from '../lib/idDeLieu';
+import { campDe, lieuxAPortee } from './camps';
 import { compagnieParId, compagniesDuParticipant, hommesDebout, participantDeLaCompagnie, videeParLaMort } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { BandeVue, Compagnie, Jeu } from './etat';
@@ -21,11 +22,13 @@ function lieuxDe(s: Jeu, c: Compagnie): IdDeLieu[] {
   return trajet ? [trajet.depuis.lieu, trajet.vers.lieu] : [];
 }
 
-/** Les lieux que voit la compagnie `c` : ceux où elle se tient (`lieuxDe`), et d'un lieu, ceux qu'une route y joint. */
+/** Les lieux que voit la compagnie `c` : ceux où elle se tient (`lieuxDe`), d'un lieu, ceux qu'une route y joint, et de son camp (`campDe`),
+ *  lui et ceux à sa portée (`lieuxAPortee`). */
 function lieuxEnVue(s: Jeu, c: Compagnie): ReadonlySet<IdDeLieu> {
   const ici = c.position?.lieu;
   const voisins = ici === undefined ? [] : (s.worldMap?.routes ?? []).flatMap(({ a, b }) => (a.id === ici ? [b.id] : b.id === ici ? [a.id] : []));
-  return new Set([...lieuxDe(s, c), ...voisins]);
+  const camp = campDe(s, c);
+  return new Set([...lieuxDe(s, c), ...voisins, ...(camp === undefined ? [] : [camp, ...lieuxAPortee(s, c).map((p) => p.id)])]);
 }
 
 /** Les compagnies dont la compagnie `c` partage les yeux : celles de son joueur, sinon elle seule. */

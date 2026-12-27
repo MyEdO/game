@@ -32,19 +32,16 @@ const SIGNALEMENTS = fileURLToPath(new URL('../../dist/malepierre-recette', impo
 /** L'écran du joueur que la page montre. */
 const JOUEUR = '.joueur-de-campagne:not([hidden])'
 const LANCER = `${JOUEUR} [data-geste="commencer"]`
-/** La scène où marche la bande, son geste qui ouvre la carte, et celui de la carte qui finit la semaine. */
+/** La scène où vit la bande, son geste qui ouvre la carte de sa semaine, et cette carte. */
 const SCENE = `${JOUEUR} .grande-scene:not([hidden])`
-const ORDRES = `${SCENE} .gs-lieu [data-ouvrir="carte"]:visible`
-const TOUR = `${JOUEUR} .carte-du-tour [data-tour]:enabled:visible`
-/** Mène la bande de `page`, de son camp ou de sa rue, à `quartier`, et finit sa semaine. */
+const ORDRES = `${SCENE} .gs-fil [data-ouvrir="carte"]:visible`
+const CITE = `${SCENE} .gs-cite`
+/** Fait sortir la bande de `page`, de son camp, dans le quartier `quartier`. */
 async function partir(page, quartier) {
-  const sorties = page.locator(`${SCENE} .gs-sortie[data-partir]`)
-  const vers = sorties.filter({ hasText: quartier })
-  await sorties.first().waitFor()
-  if (!await vers.count()) await sorties.click()
-  await vers.click()
-  // La bande marche jusqu'à la sortie, puis la scène s'efface.
-  await page.locator(ORDRES).waitFor({ state: 'hidden' })
+  await page.locator(ORDRES).click()
+  await page.locator(`${SCENE} .gs-quartier.offert > .gs-plaque`).filter({ hasText: quartier }).click()
+  await page.locator(`${CITE} [data-id="sortir"]`).click()
+  await page.locator(CITE).waitFor({ state: 'hidden' })
 }
 /** Le siège de la page à la table en ligne, sa bande sans survivant ou sa campagne finie. */
 const FINI = `${JOUEUR} .siege[aria-current]:has-text("Sans semaine à jouer"):visible`
@@ -385,7 +382,8 @@ async function ouvrirLeJoueur(nom, relay, erreurs, { cadence, garde = {}, densit
       await menerALaScene(page)
       if (!await page.locator(ORDRES).count()) return
       await clic(ORDRES)
-      await clic(TOUR)
+      await clic(`${CITE} [data-interlude]`)
+      await menerALaScene(page, `${ORDRES}, ${FINI}, ${ENSUITE}, ${JOUEUR} .table-en-ligne:visible`)
     },
     dit: () => page.locator('body').textContent(),
     /** Ferme le navigateur ; rend ce qu'il garde. */

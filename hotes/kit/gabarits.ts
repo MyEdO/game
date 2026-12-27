@@ -78,6 +78,7 @@ import { FICHE_DE_SCENE, ficheDeScene, type VueDeLaFiche } from './ficheDeScene'
 import { COMPAGNIE_DE_SCENE, compagnieDeScene, fondDeScene, type VueDeLaCompagnie } from './compagnieDeScene';
 import { bilanDeScene, type VueDuBilan } from './bilanDeScene';
 import { semaineDeScene, type VueDeLaSemaine } from './semaineDeScene';
+import { CITE_DE_SCENE, citeDeScene, lieuxDeLaCite, solDeLaCite, type VueDeLaCite, type VueDesLieuxDeLaCite } from './citeDeScene';
 import { GRANDE_SCENE, grandeScene, type VueDeLaGrandeScene } from './grandeScene';
 import { composition, ORIGINES, origines, personnages, type VueDeLaComposition, type VueDesOrigines, type VueDesPersonnages } from './origines';
 import { ACCUEIL, MENU, ecranTitre, menuDeLaPartie } from './ouverture';
@@ -220,12 +221,12 @@ const GABARITS_PAR_ZONES = {
 } as const satisfies Record<string, Gabarit>;
 
 /** Les deux carnets d'aventure, le comptoir d'une colonie et son en-tête, l'en-tête d'une partie de groupe, la barre d'une
- *  visite, une annonce, la grande scène, sa compagnie, la fiche d'un membre, son recrutement, sa semaine et le bilan qui la clôt, le fond de ses fenêtres, les deux choix du départ d'un héros, la fenêtre d'un signalement, l'écran d'un panneau en route (`enRoute`) et l'atelier nomment leurs
+ *  visite, une annonce, la grande scène, la cité vue du camp, sa compagnie, la fiche d'un membre, son recrutement, sa semaine et le bilan qui la clôt, le fond de ses fenêtres, les deux choix du départ d'un héros, la fenêtre d'un signalement, l'écran d'un panneau en route (`enRoute`) et l'atelier nomment leurs
  *  données propres (`VuesDuVoyage`, `VuesPropres`). */
 export const GABARITS = {
   ...GABARITS_PAR_ZONES, hameau: HAMEAU, voyage: VOYAGE, comptoir: COMPTOIR, enTeteDuComptoir: EN_TETE_DU_COMPTOIR, enTeteDuGroupe: EN_TETE_DU_GROUPE,
   visite: VISITE, annonce: ANNONCE, signalement: SIGNALEMENT, enRoute: EN_ROUTE, atelier: ATELIER, grandeScene: GRANDE_SCENE, origines: ORIGINES, personnages: ORIGINES, composition: ORIGINES,
-  compagnieDeScene: COMPAGNIE_DE_SCENE, recrutementDeScene: COMPAGNIE_DE_SCENE, semaineDeScene: COMPAGNIE_DE_SCENE, bilanDeScene: COMPAGNIE_DE_SCENE, fondDeScene: COMPAGNIE_DE_SCENE, ficheDeScene: FICHE_DE_SCENE, recitDeScene: RECIT_DE_SCENE, fenetreDeScene: FENETRE_DE_SCENE,
+  compagnieDeScene: COMPAGNIE_DE_SCENE, recrutementDeScene: COMPAGNIE_DE_SCENE, semaineDeScene: COMPAGNIE_DE_SCENE, bilanDeScene: COMPAGNIE_DE_SCENE, fondDeScene: COMPAGNIE_DE_SCENE, ficheDeScene: FICHE_DE_SCENE, recitDeScene: RECIT_DE_SCENE, fenetreDeScene: FENETRE_DE_SCENE, citeDeScene: CITE_DE_SCENE, lieuxDeLaCite: CITE_DE_SCENE, solDeLaCite: CITE_DE_SCENE,
 };
 interface VuesPropres {
   comptoir: VueDuComptoir; enTeteDuComptoir: Entete; enTeteDuGroupe: VueDeLEnTeteDuGroupe; visite: VueDeLaVisite; annonce: VueDeLAnnonce;
@@ -243,6 +244,9 @@ interface VuesPropres {
   ficheDeScene: VueDeLaFiche;
   recitDeScene: VueDuRecit;
   fenetreDeScene: VueDeLaFenetre;
+  citeDeScene: VueDeLaCite;
+  lieuxDeLaCite: VueDesLieuxDeLaCite;
+  solDeLaCite: { dessin: string };
 }
 type Gabarits = typeof GABARITS;
 /** Les zones d'un cadre `C`, en liste ou place par place. */
@@ -388,6 +392,9 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (montage[0] === 'ficheDeScene') return ficheDeScene(montage[1], montage[2]);
   if (montage[0] === 'recitDeScene') return recitDeScene(montage[1], montage[2]);
   if (montage[0] === 'fenetreDeScene') return fenetreDeScene(montage[1], montage[2]);
+  if (montage[0] === 'citeDeScene') return citeDeScene(montage[1], montage[2]);
+  if (montage[0] === 'lieuxDeLaCite') return lieuxDeLaCite(montage[1], montage[2]);
+  if (montage[0] === 'solDeLaCite') return solDeLaCite(montage[1]);
   if (montage[0] === 'fondDeScene') return fondDeScene();
   if (montage[0] === 'atelier') return atelierDuKit(montage[1], montage[2]);
   const [nom, zones, d, o = {}] = montage;

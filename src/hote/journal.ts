@@ -1,5 +1,16 @@
 /** Le rédacteur commun du journal du noyau : la phrase qu'un hôte affiche pour une entrée (#4574). */
-import { compteEnLettres, deElide, elision, enTete as enCapitale, listeEt, nomEtNombre, pluriel, t, type MsgKey } from '../i18n';
+import {
+  compteEnLettres,
+  deElide,
+  elision,
+  enTete as enCapitale,
+  listeEt,
+  nomEtNombre,
+  pluriel,
+  t,
+  type MsgKey,
+  contracter,
+} from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
@@ -774,7 +785,9 @@ function texteDuTour(f: FaitDuTour): string {
       if (f.assaut) return t('tour.journal.assaille', { numero: f.numero, compagnie: f.compagnie.nom });
       if (f.approche) return t(`tour.journal.ordre.${f.approche.verbe}`, { numero: f.numero, compagnie: f.compagnie.nom, lieu: f.approche.lieu.nom });
       if (f.but && f.cible) return t(`tour.journal.but.${f.but}`, { numero: f.numero, compagnie: f.compagnie.nom, cible: f.cible.nom });
-      if (f.guet) return t('tour.journal.guette', { numero: f.numero, compagnie: f.compagnie.nom, de: deElide(f.guet[0].nom), a: f.guet[1].nom });
+      if (f.guet) return 'nom' in f.guet ? t('tour.journal.guetteUnLieu', { numero: f.numero, compagnie: f.compagnie.nom, lieu: deElide(f.guet.nom) })
+        : t('tour.journal.guette', { numero: f.numero, compagnie: f.compagnie.nom, de: deElide(f.guet[0].nom), a: f.guet[1].nom });
+      if (f.camp && f.vers) return t('tour.journal.campe', { numero: f.numero, compagnie: f.compagnie.nom, lieu: contracter('à', f.vers.nom) });
       return f.vers ? t('tour.journal.marche', { numero: f.numero, compagnie: f.compagnie.nom, lieu: f.vers.nom }) : t('tour.journal.tient', { numero: f.numero, compagnie: f.compagnie.nom });
     case 'depart': {
       const date = jourImperial(toDate(f.arrivee));
@@ -892,14 +905,17 @@ function texteDuTour(f: FaitDuTour): string {
         default: return t(`tour.journal.siege.${suite}`, { lieu });
       }
     }
-    case 'rapport': return t('tour.journal.rapport', { lieu: f.lieu.nom, compagnie: f.compagnie.nom });
+    case 'rapport': {
+      const gain = [...(f.argent ? [formatMoney(fromBrass(f.argent))] : []), ...f.objets.map(({ nom, n }) => nomEtNombre({ nom, nombre: n }))];
+      return gain.length ? t('tour.journal.rapport', { lieu: f.lieu.nom, compagnie: f.compagnie.nom, gain: listeEt(gain) }) : t('tour.journal.rapport.rien', { lieu: f.lieu.nom, compagnie: f.compagnie.nom });
+    }
     case 'bras-de-fer': {
       const sujet = { lieu: f.lieu.nom, camp: noms(f.camps[0]), nt: nt(f.camps[0]), adverse: noms(f.camps[1]), dr: f.dr[0], drAdverse: f.dr[1] };
       if (!f.vainqueurs) return t('tour.journal.brasDeFerNul', sujet);
       const perdant = f.vainqueurs[0].id === f.camps[0][0].id ? f.camps[1] : f.camps[0];
       return t('tour.journal.brasDeFer', { ...sujet, perdant: noms(perdant), ntDuPerdant: nt(perdant) });
     }
-    case 'croisement': return t(f.fouilles ? 'tour.journal.croisement.fouille' : 'tour.journal.croisement', { lieu: f.lieu.nom, bandes: listeEt(f.compagnies.map((c) => c.nom)) });
+    case 'croisement': return f.compagnies.length === 1 ? t('tour.journal.croisement.seule', { lieu: contracter('à', f.lieu.nom), bande: f.compagnies[0].nom }) : t(f.fouilles ? 'tour.journal.croisement.fouille' : 'tour.journal.croisement', { lieu: f.lieu.nom, bandes: listeEt(f.compagnies.map((c) => c.nom)) });
     case 'fouille': return t('tour.journal.fouille', { compagnie: f.compagnie.nom, lieu: f.lieu.nom, rangee: f.rangee.nom });
     case 'contrat-offert': return t('tour.journal.contratOffert', { contrat: f.contrat.nom, etablissement: f.etablissement.nom, lieu: f.lieu.nom });
     case 'bande-partie': return t('tour.journal.bandePartie', { compagnie: f.compagnie.nom });

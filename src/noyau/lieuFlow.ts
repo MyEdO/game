@@ -9,7 +9,7 @@
 import { offresParCible, type EtatDesCibles } from './cibleDesignee';
 import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
 import type { Get, Set } from './flowTypes';
-import { memeCleDObjectif, type Jeu } from './etat';
+import { memeCleDObjectif, type Compagnie, type Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
@@ -36,6 +36,7 @@ import { controlerALEntree } from './controleDeCargaison';
 import { avecLeSiteVu } from './rumeurs';
 import { emettreLeDeplacement } from './combatPlacement';
 import { meneurDuMonde } from './monde/combatants';
+import { campDe } from './camps';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
 import { declinerLaProposition, quitterLaCompagnie, rejoindreLaCompagnie, repondreALAffiche, seDirePret } from './compagnieRejointe';
@@ -44,6 +45,7 @@ import {
   lieuDuGroupe,
   refusDuNoeud,
   nomDuPoi,
+  placeById,
   placeServices,
   type EtatDuLieuDuGroupe,
   type MapPlace,
@@ -224,6 +226,15 @@ export const tenusALInterieur = (s: Jeu): ReadonlyMap<string, boolean> => new Ma
 export function refusDuServiceFerme(s: Jeu, id: string | undefined): RaisonDuRefus | null {
   const svc = servicesDuLieu(s).find((x) => x.id === id);
   return svc ? refusDuService(s, svc) : null;
+}
+
+/** L'établissement du camp de la compagnie `c` (`campDe`), réservé et ouvert à elle, où elle a son intérieur (`PlaceService.scene`) ; `null` sans lui. PUR. MyEdO/game#7875 */
+export function logisDuCamp(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie): ResolvedPlaceService | null {
+  const camp = campDe(s, c);
+  const lieu = camp !== undefined && s.worldMap ? placeById(s.worldMap, camp) : undefined;
+  if (!lieu) return null;
+  const ctx = conditionCtxDe(s, c.id), cat = catalogueDu(s);
+  return placeServices(lieu, sceneDuRegistre(lieu.scene.id), cat).find((x) => x.scene && x.acces?.when && refusDAcces(x.acces, ctx, cat) === null) ?? null;
 }
 
 /** Un service à échoppe : il porte l'archétype de son marchand (`merchantArchetype`). */
@@ -707,7 +718,7 @@ export function choixDuLieu(get: Get, set: Set) {
 }
 
 /** « Explorer » : l'écran se ferme sur la scène du lieu, où le groupe entre s'il n'y est pas, au point que son lieu nomme
- *  (`MapPlace.entry`), sinon du côté d'où il vient (`entreeDansLaScene`), ou se tient de nouveau, là ou à l'intérieur
+ *  (`MapPlace.entry`), sinon du côté d'où il vient (`entreeDansLaScene`), à son camp dans son logis (`logisDuCamp`), ou se tient de nouveau, là ou à l'intérieur
  *  d'un de ses établissements (`aLInterieur`). */
 export function sortiesDuLieu(get: Get, set: Set) {
   return {
@@ -720,6 +731,9 @@ export function sortiesDuLieu(get: Get, set: Set) {
       set({ lieuOuvert: false, ...(resteIci && enSceneDepuis === null ? { enSceneDepuis: gameTime, party: party.map((h) => horsDeLaScene(h, sortis, catalogue)) } : {}) });
       if (sortis.length) get().ecrireAuJournal(sortis);
       if (!ici || resteIci) return;
+      const c = compagnieParId(get(), get().compagnieDuGroupe);
+      const logis = c && campDe(get(), c) === ici.id ? logisDuCamp(get(), c)?.scene : undefined;
+      if (logis) return get().quitterLaScene(logis.id);
       get().quitterLaScene(ici.scene.id, ici.entry, ici.entry === undefined ? entreeAuLieu(get(), ici.scene.id) : undefined);
     },
   } satisfies Partial<SortiesDeFenetre>;

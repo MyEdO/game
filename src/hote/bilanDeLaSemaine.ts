@@ -120,15 +120,14 @@ const estRapport = (e: EntreeDuJournal, s: Partie): e is Extract<EntreeDuJournal
 function quartiersDe(entrees: readonly EntreeDuJournal[], s: Partie): BilanDeLaSemaine['quartiers'] {
   return entrees.flatMap((e, i) => {
     if (!estRapport(e, s)) return [];
-    const { nom } = e.fait.lieu;
+    const { lieu: { nom }, argent } = e.fait;
     const suite = entrees.slice(i + 1), fin = suite.findIndex((x) => x.sorte === 'tour');
     const siens = fin < 0 ? suite : suite.slice(0, fin);
     const faits = siens.flatMap((x) => (x.sorte === 'fait' && x.source?.libelle === nom ? [x] : []));
-    const sous = faits.reduce((n, { fait }) => n + (fait.genre === 'argent' ? fait.valeur : 0), 0);
     const parPorteur = new Map<string, string[]>();
     for (const { fait, nom: porteur } of faits) if (fait.genre === 'possession' && fait.valeur > 0) parPorteur.set(porteur, [...parPorteur.get(porteur) ?? [], ...fois(libelleDeLObjetPossede(fait.objet), fait.valeur)]);
     const lignes = [
-      ...(sous > 0 ? [formatMoney(fromBrass(sous))] : []),
+      ...(argent > 0 ? [formatMoney(fromBrass(argent))] : []),
       ...[...parPorteur].map(([porteur, objets]) => t('ecran.bilan.recuPar', { objets: comptes(objets), nom: porteur })),
       ...siens.flatMap((x) => (x.sorte === 'jalon' && x.jalon.flux === 'corruption' && x.jalon.test === 'exposition' ? [t('ecran.bilan.expose', { nom: x.jalon.porteur.nom })] : [])),
     ];

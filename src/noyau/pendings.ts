@@ -2138,6 +2138,9 @@ export type Cloture =
   | { verbe: 'jugerLeTour'; gestes?: readonly import('./justiceDuTour').GesteDeJustice[] }
   /** Ce que rapporte le lieu tenu `lieu` à la clôture du tour (`tourDeCampagne.ts`). MyEdO/game#7431 */
   | { verbe: 'rapporterLeLieu'; lieu: IdDeLieu }
+  /** Le rapport du lieu `lieu` à la compagnie `compagnie`, une fois joué ce qu'il lui vaut : ce qu'a reçu le héros `porteur`, qui portait `avant`, et son
+   *  partage (`tourDeCampagne.ts`). MyEdO/game#7431 */
+  | { verbe: 'direLeRapport'; lieu: IdDeLieu; compagnie: IdDeCompagnie; porteur: string; avant: { argent: number; objets: Readonly<Record<string, number>> } }
   /** Le contrôle dû par les lots `lots` (`CargoLot.uid`) à l'entrée du lieu `lieu` (`controleDeCargaison.ts`). MyEdO/game#7473 */
   | { verbe: 'controlerLaCargaison'; lieu: IdDeLieu; lots: readonly string[] }
   /** L'ouverture de la halle du lieu après le contrôle de la cargaison (`landMarketFlow.ts`). MyEdO/game#7473 */

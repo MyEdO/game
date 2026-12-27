@@ -815,6 +815,8 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'eloigne'
   | 'embuscade'
   | 'embusquer'
+  | 'sortir'
+  | 'camper'
   | 'reperer'
   | 'infiltrer'
   | 'empetrer'

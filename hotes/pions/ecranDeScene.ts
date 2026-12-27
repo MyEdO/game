@@ -10,6 +10,7 @@ import type { Appel, Jeu } from '../../src/hote/elements';
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { garanti } from '../../src/lib/garanti';
 import type { DessinsDeLHote } from '../kit/elements';
+import type { VueDeLaCite } from '../kit/citeDeScene';
 import type { VueDeLaCompagnie } from '../kit/compagnieDeScene';
 import type { VueDeLaFiche } from '../kit/ficheDeScene';
 import { monterLeGabarit } from '../kit/gabarits';
@@ -22,6 +23,8 @@ import type { VueDuBilan } from '../kit/bilanDeScene';
 import type { VueDuRecrutement } from '../kit/recrutementDeScene';
 import type { VueDeLaSemaine } from '../kit/semaineDeScene';
 import { hauteurDeLaFigurine } from './figures';
+import { CORPS, monterLeFondDeLaCite } from './citeVivante';
+import type { MondeAMontrer } from './carte';
 import { poserLePas } from './ecranDeCombat';
 import { toucheDe } from './touches';
 import { retirerLeSolEnImage, solEnDessin, solEnImage } from './solEnImage';
@@ -33,8 +36,6 @@ type Decor = Parameters<typeof terrainDeLaScene>[0];
 /** La hauteur de vue des maquettes, la largeur en deçà de laquelle un écran étroit recule la vue, et l'échelle du plateau à
  *  cette hauteur : à l'ouverture, au plus loin, au plus près. */
 const VUE = { hauteur: 1080, largeur: 720, ouverture: 2.1, loin: 0.9, pres: 3.4 };
-/** Le corps du texte de la scène, en cotes : ce qui en rend l'unité (`--u` de `piecesDeScene.css`). */
-const CORPS = 21;
 /** Le rapport d'un cran de molette. */
 const CRAN = 1.18;
 /** Où se tient le meneur dans la hauteur de l'écran : au milieu, remonté quand la conversation en prend le pied. */
@@ -59,7 +60,7 @@ const TOUT_PRES = 2;
 /** Ce qu'un nom gêné monte au plus pour se dégager, et l'air gardé autour de lui, en cotes. */
 const NOM = { monte: 76, air: 4 };
 /** Ce qui se lit de l'histoire, du groupe et du lieu, par-dessus la scène. */
-const DEVANT_LA_SCENE = '.gs-but, .gs-pourquoi, .gs-appel, .gs-outils, .gs-equipe, .gs-lieu, .gs-nouvelles';
+const DEVANT_LA_SCENE = '.gs-but, .gs-pourquoi, .gs-appel, .gs-bourse, .gs-outils, .gs-equipe, .gs-lieu, .gs-nouvelles';
 
 /** Un rectangle de l'écran. */
 interface Cadre { x: number; y: number; l: number; h: number }
@@ -93,6 +94,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
   champ.append(plateau);
   const [noms, sorties] = [boite('gs-noms'), boite('gs-sorties')];
   racine.replaceChildren(champ, boite('gs-lumiere'), boite('gs-ombre'), sorties, pose);
+  const fondDeLaCite = monterLeFondDeLaCite(racine, pose, `${DEVANT_LA_SCENE}, .gs-panneau`, dessins);
   let sol: SolDuCombat | null = null;
   let cran = 1;
   // Où regarde la vue, dans le repère du plateau ; le joueur l'a glissée jusqu'à ce que le meneur bouge.
@@ -329,7 +331,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     poser(0);
     image = requestAnimationFrame(avancer);
   };
-  addEventListener('resize', () => { if (!racine.hidden) recadrer(); }, { signal: vie });
+  addEventListener('resize', () => { if (!racine.hidden) (racine.matches('.en-cite') ? fondDeLaCite.mesurer : recadrer)(); }, { signal: vie });
   addEventListener('keydown', (e) => {
     if (racine.hidden || !racine.isConnected) return;
     if (marche?.attendue) return void (e.preventDefault(), marche.finir());
@@ -340,7 +342,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     if (touche === 'Entrée' && foyer !== pose && pose.contains(foyer) && foyer!.getAttribute('aria-pressed') !== 'true') return;
     const reponses = pose.querySelectorAll<HTMLElement>('[data-reponse]');
     const bouton = [...pose.querySelectorAll<HTMLElement>('[data-touche]')].find((b) => b.dataset.touche === touche)
-      ?? (touche === 'Entrée' && reponses.length === 1 ? reponses[0] : undefined)
+      ?? (touche === 'Entrée' ? pose.querySelector<HTMLElement>('[data-entree]') ?? (reponses.length === 1 ? reponses[0] : undefined) : undefined)
       ?? (touche === 'Échap' ? document.querySelector<HTMLElement>('.en-scene .retour') : null);
     if (!bouton || bouton.closest('[aria-disabled="true"], :disabled')) return;
     e.preventDefault();
@@ -386,17 +388,25 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     const { id, case: c } = viseeA(ev);
     dire(id ?? seuils.find((x) => x.pos.x === c.x && x.pos.y === c.y)?.bouton.dataset.partir ?? '');
   });
-  const montrer = (ecran: Parameters<typeof poserLEcran>[1], { moment, au }: { moment: string; au: 'depart' | 'jeu' | 'fond' }) => {
+  const montrer = (ecran: Parameters<typeof poserLEcran>[1], { moment, au }: { moment: string; au: 'depart' | 'jeu' | 'fond' | 'cite' }) => {
     racine.hidden = false;
     racine.dataset.moment = moment;
     racine.classList.toggle('au-depart', au === 'depart');
-    racine.classList.toggle('en-fond', au === 'fond');
+    racine.classList.toggle('en-fond', au === 'fond' || au === 'cite');
     racine.classList.toggle('parle', parle);
+    racine.classList.toggle('en-cite', au === 'cite');
+    if (au !== 'cite') fondDeLaCite.cacher();
     poserLEcran(pose, ecran, { apres: poserLesInsecables });
     marquerLesNoms();
   };
   return {
     cacher: () => { racine.hidden = true; },
+    /** Montre la cité vue du camp, sur le plan `plan`. MyEdO/game#7875 */
+    montrerLaCite(plan: MondeAMontrer, vue: VueDeLaCite): void {
+      montrer(monterLeGabarit('citeDeScene', vue, dessins), { moment: racine.dataset.moment ?? 'jour', au: 'cite' });
+      fondDeLaCite.montrer(plan, { cite: vue.cite, chef: (vue.equipe.find((m) => m.rang === 'chef') ?? vue.equipe[0])?.id });
+      fondDeLaCite.mesurer();
+    },
     /** Assombrit la scène montrée derrière la page du groupe, celle de son recrutement ou de sa semaine, le bilan de celle-ci, la fiche d'un
      *  membre, ou une fenêtre (`null`) ; aucune scène montrée encore : rien, hors le bilan et la fiche. */
     enFond(ecran: { fiche: VueDeLaFiche } | { compagnie: VueDeLaCompagnie } | { recrutement: VueDuRecrutement } | { semaine: VueDeLaSemaine } | { bilan: VueDuBilan } | null): void {

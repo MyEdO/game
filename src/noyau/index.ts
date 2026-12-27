@@ -1018,6 +1018,7 @@ export {
   refusDePrendreLOffre,
   hebergementsDuLieu,
   tenusALInterieur,
+  servicesDuLieu,
 } from './lieuFlow';
 export { refusDeLaBoutique } from './merchantFlow';
 export { refusDuPort } from './portFlow';
@@ -1056,7 +1057,7 @@ export {
   type InterludeEnVue,
   type LieuDInterlude,
 } from './interludeEnVue';
-export { faitsDeLaPratique, RYTHME_DES_ACTIVITES } from './interludeFlow';
+export { faitsDeLaPratique, refusDeLInterlude, RYTHME_DES_ACTIVITES } from './interludeFlow';
 export { activiteDuChangement } from './verdictsDInterlude';
 export { batailleEnVue } from './batailleEnVue';
 export { reposEnVue, type ReposEnVue } from './reposEnVue';
@@ -1197,9 +1198,12 @@ export { refusDuProfil, type ProfilsDeCompagnie, type RecrueDuProfil } from './p
 export { contratDeLEngage, coutDeLaSemaine, gagesDuGroupe, repasPayes } from './gages';
 export { engagementDeLaRecrue, estFrancTireur } from './piloteDesCompagnies';
 export type { Livre } from '../data/schemas/catalogue/composition';
+export { campDe } from './camps';
+export { campEnVue, type ApportDuLieu, type CampEnVue, type LieuVuDuCamp } from './campEnVue';
 export {
   departVers,
   gesteDeResoudreLeTour,
+  joursDuTour,
   ordresDuSiege,
   siegesEnAttente,
   ouDeLaRencontre,

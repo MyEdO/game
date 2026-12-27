@@ -283,7 +283,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
 describe('une campagne entière (MyEdO/game#5215)', () => {
   sousLaCadence('auto');
 
-  it('la bande fondée par son joueur tient son campement puis marche sur la ville, sept semaines contre deux rivales qui progressent, sauvée et rouverte en route, jusqu’à Mittherbst', () => {
+  it('la bande fondée par son joueur tient son campement puis sort dans la ville, sept semaines contre deux rivales qui progressent, sauvée et rouverte en route, jusqu’à Mittherbst', () => {
     const joueur = ouvrirLaPartieJoueur(partie, { graine: 1, factions: [BANDE] });
     parties.push(joueur.o);
     const sansRefus = (coup: CoupJoue) => expect(coup.resultats.flatMap((r) => r.refus ?? [])).toEqual([]);
@@ -309,8 +309,8 @@ describe('une campagne entière (MyEdO/game#5215)', () => {
       if (!o.partie.etat().lieuOuvert) auSiege(o, 'ouvrirLeLieu');
       const s = o.partie.etat();
       const { offre } = ordresDuSiege(s, 0).find((x) => x.compagnie === s.compagnieDuGroupe)!;
-      const marche = offre.find((x) => tours === 5 && x.verbe === 'deplacer');
-      auSiege(o, 'ordonner', [s.compagnieDuGroupe, marche ?? { verbe: 'tenir' }]);
+      const sortie = offre.find((x) => tours === 5 && x.verbe === 'sortir');
+      auSiege(o, 'ordonner', [s.compagnieDuGroupe, sortie ?? { verbe: 'tenir' }]);
       jouer(o);
       if (++tours !== 3) continue;
       o = rouvrir(sauver(o, DATE));

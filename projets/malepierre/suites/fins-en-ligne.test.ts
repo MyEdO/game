@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { relaisFactice } from '../../../src/hote/coop/relay.testkit';
 import { t } from '../../../src/i18n';
 import { aneantir, aneantirLeGroupe, changer, neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
-import { lire, pagesEnLigne } from '../../../hotes/pions/enLigne.testkit';
+import { lire, pagesEnLigne, RESTER } from '../../../hotes/pions/enLigne.testkit';
 import { AUX_ORDRES } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { demarrer } from '../page';
 import { partie } from '../partie';
@@ -26,7 +26,8 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
    *  qu'aucun des `autres` ne lit au sien, puis la ferme. */
   const lireSaFin = async (texte: string, lui: Joueur, ...autres: Joueur[]) => {
     for (let n = 0; n < 60 && !lui.dit().includes(texte); n++) {
-      if (lui.$('[data-tour]:enabled')) await lui.ordonner();
+      const semaine = [RESTER, AUX_ORDRES].find((s) => lui.$(s));
+      if (semaine && !lui.suite()) await lui.clic(semaine);
       else if (!lui.$('.table-en-ligne')) await lui.pas();
       else for (const j of autres) await j.mener();
     }
@@ -58,7 +59,6 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
 
     for (const j of invites) await j.ordonner();
     aneantir(monde(), MORDHEIM);
-    await marc.ordonner();
     await lireSaFin(PERDUE, marc, anna, carl);
     for (const j of invites) await j.mener();
     expect([marc.titre(), etats(marc)]).toEqual([t('ecran.table.semaine', { n: 3 }), [t('ecran.table.fini'), t('ecran.table.joue'), t('ecran.table.joue')]]);
@@ -75,7 +75,6 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
       const tenant = { faction: { id: s.compagnies.map((c) => c.faction).find((f) => f === SIGMAR)! } };
       return { tenants: Object.fromEntries(s.worldMap!.places.map((p) => [p.id, tenant])), scheduledEffects: s.scheduledEffects.map((e) => ({ ...e, executeAt: s.gameTime + 60 })) };
     });
-    await carl.ordonner();
     await lireSaFin(MITTHERBST.perdu, carl, marc, anna);
     await lireSaFin(MITTHERBST.gagne, anna, marc, carl);
     for (const j of [marc, anna, carl]) {
@@ -87,7 +86,6 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
   it('un invité anéanti dans sa semaine lit sa fin dès qu’il la rend, puis l’hôte reprend la sienne ; un autre soir il rouvre la campagne sans bande, tient le monde, et l’autre y joue sa semaine', async () => {
     const { marc, anna, membresDeMarc } = await enCite();
     aneantirLeGroupe(recue());
-    await anna.ordonner();
     await lireSaFin(PERDUE, anna, marc);
     expect(anna.tous('.gestes-de-la-table button').map((b) => b.textContent)).toEqual([]);
     expect(marc.$(AUX_ORDRES), 'la semaine 1 de Marc').not.toBeNull();

@@ -135,10 +135,12 @@ footer > .gs-ligne:only-child:not([aria-disabled="true"]) > .gs-touche { border-
 .gs-jauge > i { display: block; height: 100%; background: var(--gs-or); }
 .gs-mesure.passee > .gs-jauge > i { background: var(--gs-perte); }
 .gs-bourse { display: flex; align-items: center; gap: calc(12 * var(--u)); padding: calc(8 * var(--u)) calc(20 * var(--u)) calc(8 * var(--u)) calc(14 * var(--u)); background: rgba(var(--gs-fond), .92); }
+/* la bourse de la bande, à la même place sur chaque écran */
+:is(.gs-chrome, .gs-ecran > header) > .gs-bourse { position: absolute; z-index: 1; left: 47%; top: calc(26 * var(--u)); max-width: calc(312 * var(--u)); }
 .gs-bourse > i { display: grid; place-items: center; width: calc(42 * var(--u)); height: calc(42 * var(--u)); color: var(--gs-or); }
 .gs-bourse svg { width: 100%; height: 100%; }
 .gs-bourse b { display: block; font: 500 calc(36 * var(--u))/1 "Grenze Gotisch", serif; color: var(--gs-marque); white-space: nowrap; }
-.gs-bourse em { font-style: normal; font-size: calc(25 * var(--u)); color: var(--gs-or); }
+.gs-bourse em { font-style: normal; font-size: max(16px, calc(25 * var(--u))); color: var(--gs-or); }
 .gs-bourse small { font-weight: 700; font-size: calc(17 * var(--u)); }
 /* la bourse de la bande, à la même place sur chaque écran */
 :is(.gs-chrome, .gs-ecran > header) > .gs-bourse { position: absolute; z-index: 1; left: 47%; top: calc(26 * var(--u)); max-width: calc(290 * var(--u)); }
@@ -176,4 +178,5 @@ footer > .gs-ligne:only-child:not([aria-disabled="true"]) > .gs-touche { border-
   .gs-ecran { gap: calc(18 * var(--u)); padding: calc(20 * var(--u)) calc(24 * var(--u)); }
 }
 @media (max-width: 899px) and (orientation: portrait) { :is(.grande-scene, .gs-voile, .gs-devant) { --u: calc(100vw / 720); } }
+@media (max-width: 899px) and (orientation: portrait) { :is(.gs-chrome, .gs-ecran > header) > .gs-bourse { left: auto; right: calc(14 * var(--u)); top: calc(84 * var(--u)); max-width: calc(330 * var(--u)); padding: calc(6 * var(--u)) calc(14 * var(--u)); } }
 @media (max-height: 500px) and (orientation: landscape) { :is(.grande-scene, .gs-voile, .gs-devant) { --u: calc(100vh / 760); } }

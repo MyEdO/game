@@ -97,7 +97,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
       expect([gains(o, groupe, avant[0]), gains(o, ligue, avant[1])]).toEqual([[SOUS], [SOUS]]);
       expect(rapports(o), 'dans l’ordre de la carte').toEqual([[1, B, groupe], [1, D, ligue]]);
       expect(faitsDuTour(o).map((f) => f.genre).slice(-3)).toEqual(['rapport', 'rapport', 'cloture']);
-      expect(redigerLEntree(o.partie.etat().journal.find((e) => e.sorte === 'tour' && e.fait.genre === 'rapport' && e.fait.lieu.id === D)!)).toBe('Lieu 3 rapporte à Ligue.');
+      expect(redigerLEntree(o.partie.etat().journal.find((e) => e.sorte === 'tour' && e.fait.genre === 'rapport' && e.fait.lieu.id === D)!)).toBe('Lieu 3 rapporte 1 CO à Ligue.');
 
       expect(o.partie.etat().pendingLoot?.gold, 'le butin du groupe se montre').toEqual(fromBrass(SOUS));
       o.partie.etat().fenetreFermer('butin');
@@ -121,8 +121,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
       clore(o, groupe, ligue);
       expect(eclats(), 'l’objet à l3').toEqual([0, 0, 1, 0]);
       const { journal } = o.partie.etat();
-      const auRapport = journal.slice(journal.findIndex((e) => e.sorte === 'tour' && e.fait.genre === 'rapport'));
-      const exposes = auRapport.flatMap((e) => (e.sorte === 'jet' ? [e.camp.nom] : []));
+      const exposes = journal.flatMap((e) => (e.sorte === 'jet' ? [e.camp.nom] : []));
       expect(exposes, 'le Test de l3, joué d’office').toEqual([membre(o, ligue, 'l3').label]);
       expect(o.partie.etat().pendingCorruption, 'aucun héros du joueur exposé').toBeNull();
       expect([membre(o, ligue, 'l2').corruption, membre(o, ligue, 'l4').corruption ?? 0, membre(o, groupe, 'meneur').corruption ?? 0]).toEqual([3, 0, 0]);
@@ -155,7 +154,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
       const avant = [fortune(o, groupe), fortune(o, ligue)];
       clore(o, groupe, ligue);
       expect(o.partie.etat().pendingTest?.actorId).toBe('meneur');
-      expect([tour(o), rapports(o).length, gains(o, ligue, avant[1])], 'le lieu suivant attend').toEqual([1, 1, [0]]);
+      expect([tour(o), rapports(o).length, gains(o, ligue, avant[1])], 'le lieu suivant attend, et rien n’est dit avant le jet').toEqual([1, 0, [0]]);
       draineCascade(() => o.partie.etat());
       expect([tour(o), gains(o, groupe, avant[0]), gains(o, ligue, avant[1])]).toEqual([2, [2 * SOUS], [SOUS]]);
       expect(rapports(o)).toEqual([[1, A, groupe], [1, B, ligue], [1, D, groupe]]);
@@ -210,7 +209,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
       const groupe = groupeALaGuilde(o);
       const avant = fortune(o, groupe);
       clore(o, groupe);
-      for (const lieux of [1, 2]) {
+      for (const lieux of [0, 1]) {
         expect([tour(o), rapports(o).length]).toEqual([1, lieux]);
         avanceEtapeCascade(() => o.partie.etat(), undefined, () => 'oui');
       }
@@ -235,7 +234,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
         avanceEtapeCascade(() => o.partie.etat());
       }
       o = rouverteChangee(o, (data) => data, JEU);
-      expect(vus, 'A attend, puis D').toEqual([1, 4]);
+      expect(vus, 'A attend, puis D').toEqual([0, 3]);
       expect(rapports(o)).toEqual([[1, A, groupe], [1, B, ligue], [1, C, groupe], [1, D, groupe]]);
       expect([tour(o), gains(o, groupe, avant[0]), gains(o, ligue, avant[1])]).toEqual([2, [3 * SOUS], [SOUS]]);
       expect(faitsDuTour(o).filter((f) => f.genre === 'cloture')).toHaveLength(1);

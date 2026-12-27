@@ -6,11 +6,13 @@
  */
 import {
   activiteDuChangement, autresCarrieres, buildAdvancementView, catalogueDu, changementVers, coutDeLaSemaine, fenetreDuJeu, flowFromEffects, formatMoney, fromBrass, gagesDuGroupe, humanizeRefus,
-  interludeEnVue, joursParSemaine, libelleDuDepot, lieuDuGroupe, MINUTES_PER_DAY, objetQuiExpose, porteurParId, repasPayes, snapshotSave, stepInteraction, suitDOffice, toBrass, toDate,
+  interludeEnVue, joursParSemaine, libelleDuDepot, lieuDuGroupe, objetQuiExpose, porteurParId, repasPayes, snapshotSave, stepInteraction, suitDOffice, toBrass, toDate,
   type FenetreDuJeu, type InterludeEnVue, type Money, type RaisonDuRefus,
 } from '../noyau/index';
 import { aLieu, t, type MsgKey } from '../i18n';
+import { datesDeLaPeriode } from './citeEnScene';
 import { compositionDeLInterlude, depotDeLInterlude, echeancesDeLInterlude } from './ecran';
+import { chargeDuMembre } from './charge';
 import { avecCout, type Element, type Jeu } from './elements';
 import { bandeEnScene, groupeEnScene, offresDuLieu, type MembreDeLaBande } from './enScene';
 import { jouerLeJeu, jouerLeResultat, lignesSuivantes, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
@@ -134,16 +136,9 @@ export function jourDit(minute: number): string {
   return d.intercalaire ? d.intercalaire.nom : `${d.day} ${d.mois.nom}`;
 }
 
-/** Du jour du départ à celui du retour, l'année et le mois dits une fois. */
-function datesDe(debut: number, jours: number): string {
-  const fin = debut + jours * MINUTES_PER_DAY, [a, b] = [debut, fin].map((m) => toDate(m));
-  const memeMois = !a.intercalaire && !b.intercalaire && a.mois.nom === b.mois.nom && a.year === b.year;
-  return t('ecran.semaine.dates', { du: memeMois ? String(a.day) : jourDit(debut), au: `${jourDit(fin)} ${b.year}` });
-}
-
 /** Le lieu de la semaine et ses dates : un nom que rien ne précède (« Essen », « Le Roc de Sigmar ») entre au titre, un autre en tête des dates. */
 function enTete(s: Partie, jours: number): Pick<SemaineEnVue, 'titre' | 'dates'> {
-  const lieu = lieuDuGroupe(s)?.label, dates = datesDe(s.gameTime, jours);
+  const lieu = lieuDuGroupe(s)?.label, dates = datesDeLaPeriode(s.gameTime, jours, catalogueDu(s));
   return lieu && /^(L(es?|a) |L’|\S+$)/.test(lieu) ? { titre: t('ecran.semaine.titre', { ou: aLieu(lieu) }), dates }
     : { titre: t('ecran.semaine.titre', { ou: t('ecran.semaine.surPlace') }), dates: [lieu, dates].filter(Boolean).join(' · ') };
 }
@@ -299,7 +294,7 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
       const bande = new Map(bandeEnScene(s).map((m) => [m.id, m]));
       const membres = v.heros.map((h): MembreEnSemaine => {
         const porteur = porteurParId(s, h.id) ?? porteurParId(apercu!.partie.etat(), h.id)!;
-        const membre = bande.get(h.id) ?? { rang: undefined, id: h.id, nom: h.nom, vie: [porteur.wounds.current, porteur.wounds.max] as [number, number], etats: [], troupe: null };
+        const membre = bande.get(h.id) ?? { rang: undefined, id: h.id, nom: h.nom, vie: [porteur.wounds.current, porteur.wounds.max] as [number, number], etats: [], troupe: null, charge: chargeDuMembre(porteur, cat) };
         return { ...membre, px: porteur.xp ?? 0, mission: missionDe(h) };
       }).sort((a, b) => [...bande.keys()].indexOf(a.id) - [...bande.keys()].indexOf(b.id));
       const [meneurs, hommes] = enTeteEtSuite(membres);

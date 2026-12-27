@@ -152,9 +152,9 @@ function auCombat(id: string, sieges: readonly number[], monde: SaveGame = fonde
     { op: 'changerDeTenant', lieu: { lieu: { id: ici } }, tenant: scenario.situations.includes('tenu') ? { faction: { id: TROIS_FACTIONS[sieges[0]] } } : null },
   ] as unknown as GameOp[] } as Effect]) }).issue).toBe('appliquee');
   if (!etat(o).lieuOuvert) auSiege(o, 'ouvrirLeLieu');
-  const marcher = (vers: string) => ({ verbe: 'deplacer', route: route.id, vers: { lieu: vers }, mode: 'pied' });
+  const sortir = (lieu: string) => ({ verbe: 'sortir', lieu });
   for (const c of etat(o).compagnies.filter((x) => !x.candidats)) {
-    const ordre = !enChemin ? { verbe: 'tenir' } : c.id === second ? marcher(ici) : c.id === premier ? marcher(la) : { verbe: 'tenir' };
+    const ordre = !enChemin ? { verbe: 'tenir' } : c.id === second ? sortir(ici) : c.id === premier ? sortir(la) : { verbe: 'tenir' };
     etat(o).ordonner(c.id, ordre as OrdreDeCampagne);
   }
   resoudreAuSiege(o);
