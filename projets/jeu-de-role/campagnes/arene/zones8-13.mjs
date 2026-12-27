@@ -11,7 +11,6 @@ import {
   DRAGON_DES_TENEBRES,
   DRAGON_DES_TENEBRES_APPEARANCE,
   flowOf,
-  flagWhen,
   testNode,
 } from '../lib.mjs';
 import { effetDArgentDuGroupe } from '../../../../src/noyau/index.ts';
@@ -206,23 +205,6 @@ export function makeZone10() {
         id: 'accueil',
         desc: '« Psst ! Par ici ! Les hommes-rats m’engraissent pour leur table — la serrure est grossière, sortez-moi de là ! »',
         choices: [
-          {
-            id: 'crocheter-cage',
-            label: 'Crocheter la cage.',
-            icon: 'interface/verrou',
-            when: flagWhen('!prisonnier_libre'),
-            flow: testNode(
-              { skill: { id: 'crochetage' }, difficulty: 'accessible', label: 'Crocheter la cage du garde-manger', stake: { authored: 'Ouvrir la cage du colporteur : sa liberté, sa bourse de 40 pistoles et 50 XP ; raté, le crochet ripe et il reste dedans.' } },
-              [
-                { type: 'setFlag', flag: 'prisonnier_libre' },
-                effetDArgentDuGroupe({ silver: 40 }),
-                { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 50 }] },
-                { type: 'journal', desc: 'Le colporteur halfling s’extrait de la cage, vous fourre sa bourse (40 pa) dans les mains et détale vers la surface.' },
-                { type: 'endDialogue' },
-              ],
-              [{ type: 'journal', desc: 'La serrure est grossière mais voilée — le crochet ripe. Réessayez.' }],
-            ),
-          },
           { id: 'revenir-te-chercher', label: '« On revient te chercher. » (Plus tard.)', flow: flowOf([{ type: 'endDialogue' }]) },
         ],
       },
@@ -270,7 +252,15 @@ export function makeZone10() {
         anim: 'tapi',
         appearance: { species: 'halflings', tenue: 'mendiant', sex: 'M' },
       }),
-      P(10, 6, 'cage', { label: 'Cage du garde-manger' }),
+      P(10, 6, 'cage', {
+        label: 'Cage du garde-manger',
+        verrous: [{ genre: 'serrure', qualite: 'loquet' }],
+        ...fouille([
+          effetDArgentDuGroupe({ silver: 40 }),
+          { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 50 }] },
+          { type: 'journal', desc: 'Le colporteur halfling s’extrait de la cage, vous fourre sa bourse (40 pa) dans les mains et détale vers la surface.' },
+        ]),
+      }),
       P(12, 5, 'detritus'),
       P(23, 5, 'roue-dentee', { label: 'Machinerie skaven' }),
       P(25, 6, 'roue-dentee'),

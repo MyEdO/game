@@ -1,0 +1,13 @@
+{
+  "model": "decor--rideau-rouge.glb",
+  "model_sha256": "a62c0f366265cf6ae9daa453696844ad64ca2aa25c973bebd56a9232bdb31044",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

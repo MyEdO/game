@@ -75,7 +75,7 @@ import { reglerLaPartie } from '../../../src/noyau/reglesDeLaPartie.testkit';
 import { COMPOSITION } from '../livre';
 import { JEU } from '../partie';
 import { attabler, compagnieDe, secretDe, troisBandesFondees, TROIS_FACTIONS } from './bandes.testkit';
-import { draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
+import { attaquerAuCroisement, draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 
 const QUAND = '2026-01-01T00:00:00.000Z';
 const CATALOGUE = composerLeJeu(COMPOSITION);
@@ -93,7 +93,7 @@ const rouvrir = (save: SaveGame, jeu: typeof JEU = JEU): PartieDeLHote => {
   return o;
 };
 const auRepos = (o: PartieAuGroupe) => {
-  draineLeTour(o);
+  draineLeTour(o, undefined, undefined, attaquerAuCroisement);
   jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
 };
 

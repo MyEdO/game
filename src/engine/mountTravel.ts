@@ -8,7 +8,7 @@ import { effectiveMovement, type ChargeDeTrait } from './encumbrance';
 import { maxEncumbrance } from './items';
 import { effectiveSize, sizeGap, sizeVehicleEnc } from './size';
 import type { Possession } from './possession';
-import { possessionRideable, profilDeLaBete } from './possession';
+import { encDePortage, possessionRideable, profilDeLaBete } from './possession';
 import { accepteUnCavalier } from './traits/dispatch';
 import { tireLaCoque } from './shipCritical';
 import { POLITIQUES_DU_COEUR, drDuPourcentage } from './politiqueDuCoeur';
@@ -65,7 +65,7 @@ export interface PartyMount {
  *  soit leur état, dans l'ordre du registre (`possessions` = tout le registre du store, filtré par `ownerId`). */
 export function betesQuiPeuventLePorter(h: Combatant, possessions: Possession[], cat: Catalogue = catalogueDuProcessus()): (Possession & { nature: 'bete' })[] {
   return possessions.filter((p): p is Possession & { nature: 'bete' } =>
-    p.ownerId === h.id && p.nature === 'bete' && accepteUnCavalier(profilDeLaBete(p, cat), h, cat));
+    p.ownerId === h.id && p.nature === 'bete' && encDePortage(p.corps) === undefined && accepteUnCavalier(profilDeLaBete(p, cat), h, cat));
 }
 
 /** La bête `p` est-elle à l'attelage d'une coque (`tireLaCoque`) ou d'un véhicule possédé (`atteleeA`) ? TOS 24 l.9 ; EDOC 07 l.231-249 */

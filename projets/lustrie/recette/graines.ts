@@ -27,7 +27,8 @@ function arret(o: PartieDeLHote): boolean {
   return arretee();
 }
 
-/** Deux coupes de bois financent la fortification et le lieu de divertissement, entre deux retours de Swamp Town. */
+/** Deux coupes de bois financent la fortification et le lieu de divertissement, entre deux retours de Swamp Town ; la colonie
+ *  établie, la compagnie y retourne faire commerce. */
 function victoire(o: PartieDeLHote): true | undefined {
   const { passer, choisir, pratiquer } = pilote(o);
   const activites = () => passer(() => o.partie.etat().interlude?.phase === 'activities' && !o.partie.etat().pendingActivity && !o.partie.etat().pendingCascade);
@@ -44,7 +45,11 @@ function victoire(o: PartieDeLHote): true | undefined {
   travailler(2, 'deforestation');
   travailler(0, 'construction', 'fortification');
   travailler(1, 'construction', 'lieu-de-divertissement');
-  return cycle(o).issue === 'victoire' || undefined;
+  if (cycle(o).issue !== 'victoire') return undefined;
+  passer();
+  choisir('swamp-town');
+  passer();
+  return cycle(o).objectif === 'Faire commerce' || undefined;
 }
 
 /** La ruine s'annonce à la première semaine et frappe au retour de Swamp Town. Lustria 87 l.15 */

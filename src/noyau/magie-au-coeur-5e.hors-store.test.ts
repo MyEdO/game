@@ -117,7 +117,7 @@ describe('la Résistance à la Magie au Test d’Incantation (CRB 115 l.174 ; CR
     const centre = { x: 12, y: 10 };
     const [, a, b] = auCombat(mage(), pion('a', RESISTANTS), pion('b', TALENTUEUX));
     const comete = garanti(effectiveSpellOf({ spellId: 'comete-de-cassandora' }, vivant('w'), g().catalogue), 'comete-de-cassandora', 'sort joué');
-    applyCast(banc.getState, banc.setState, PASSE, vivant('w'), [], comete, reussi(6, { niRequired: 4 }), true, undefined, { pose: { centre, cases: [centre] } });
+    applyCast(banc.getState, banc.setState, PASSE, vivant('w'), [], comete, reussi(6, { niRequired: 4 }), true, undefined, { pose: { centre, cases: [centre], forme: { kind: 'disque', rayon: 0 } } });
     const reductions = (l: ReturnType<typeof journal>) => l.flatMap((e) => (e.sorte === 'etapeDuSort' && e.etape.etape === 'resistanceALaMagie' ? [e.etape.reduction] : []));
     expect(reductions(journal())).toEqual([]);
     const impact = garanti(g().battle!.zones?.[0]?.impact, 'comete-de-cassandora', 'impact');

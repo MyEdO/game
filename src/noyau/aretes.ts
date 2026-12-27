@@ -122,10 +122,10 @@ export function caseOpposee(arete: Pick<AreteUtilisable, 'ancrage' | 'x' | 'y' |
 
 /**
  * Libellé JOUEUR d'un accès de pièce — SOURCE UNIQUE, celle que le peintre affiche en `aria-label` et
- * en `<title>` : six formes selon la nature de l'accès et le sens du franchissement.
+ * en `<title>` : sept formes selon la nature de l'accès et le sens du franchissement.
  */
 export const libellePortail = (portal: RoomPortal): PlayerText =>
-  (portal.kind === 'door-closed'
+  (portal.verrous ? t('arete.porteVerrouillee') : portal.kind === 'door-closed'
     ? portal.exterior ? t('arete.porteExterieureFermee') : t('arete.porteFermee')
     : portal.exterior
       ? portal.fromZoneId === null ? t('arete.entreeInterieure') : t('arete.sortieExterieure')

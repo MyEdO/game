@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "natte-de-jonc"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "ble",
+      "palette": "cuir",
+      "matiere": "prop--paille"
+    },
+    {
+      "nom": "jute",
+      "palette": "cuir",
+      "matiere": "prop--toile-de-jute"
+    }
+  ],
+  "glb": {
+    "sha256": "950986a2fe4ea77f14c6ce99372223793f2280a1372a7a3455f2351324fadff5",
+    "octets": 240316
+  }
+}

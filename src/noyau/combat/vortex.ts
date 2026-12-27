@@ -2,23 +2,22 @@
  * LES VORTEX ALÉATOIRES : une zone de combat qui se déplace (`BattleZone.vortex`), à sa pose puis à la fin du tour de son
  * lanceur, et touche ce qu'elle balaie (`toucherLesCouverts`). Direction, Test, dés : une étape chacun, au siège du lanceur.
  * Celle que son lanceur dirige (`vortex.dirige`) suit le cap ou la place qu'il lui donne ; sans Tableau de mouvements, elle ne porte
- * que l'aire des effets de son Sort. VDM 02 l.70-97 ; HEPG 46 l.133, l.243 ; LRCC 23 l.269
+ * que l'aire des effets de son Sort. VDM 02 l.70-97 ; HEPG 46 l.133, l.243
  */
-import { casesDansLaPortee, distanceEntre, porteeEnCases, rayonDuDisque } from '../../engine/grid';
+import { casesDansLaPortee, distanceEntre, rayonDuDisque } from '../../engine/grid';
 import { DIR8_ORDER, secteurDe, type Dir8 } from '../../geometry/dir8';
 import { echelleDe } from '../../geometry/grid';
 import { quantiteParDR, valeurSansTirage } from '../../engine/formule';
 import { isOutOfAction } from '../../engine/conditions';
 import { dissipateSpell, isFromSpell } from '../../engine/dispel';
 import { spellOps } from '../../engine/flowCore';
+import { ctxDeLaDuree } from '../../engine/ops';
 import { sortDansSaZone, spellIsOffensive } from '../../engine/polariteDesOps';
-import { campOf, effectivelyHostile } from '../../engine/relations';
+import { effectivelyHostile } from '../../engine/relations';
 import type { DiceSpec } from '../../engine/dice';
-import { inanimateCombatant } from '../../engine/inanimate';
-import { idDeLaStructure } from '../../engine/structures';
 import { reprouve } from '../../engine/magic';
 import type { SpellData } from '../../data';
-import { entreeDeLaCollection, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../../engine/types';
 import { nomDe } from '../../engine/nom';
 import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
@@ -34,12 +33,8 @@ import { bus, EVT } from '../bus';
 import { battleRng } from '../battleRng';
 import { changerLesZones, revealPurpose } from '../combatEffects';
 import {
-  choixDUneIssue,
-  cleDuPoint,
   collapseStructure,
   domaineDe,
-  issuesDImpact,
-  markActed,
   toucherLesCouverts,
   eprouverLApproche,
 } from '../combatFlow';
@@ -59,7 +54,7 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { CascadeStep, EtapeDeVortex } from '../pendings';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { corpsDuCouple, inBattleId } from '../monde/combatants';
-import { apparenceDArete } from '../monde/facades';
+import { corpsDeLArete } from '../monde/decorVise';
 import { estUneEchelle, structureIsDown, type Scene } from '../monde/scene';
 import type { Pt } from '../monde/path';
 import {
@@ -132,13 +127,13 @@ export function invoquerLesVortex(get: Get, set: SetFn, lanceur: Combatant, zone
     const neuve: ZoneVortex = { ...structuredClone(zone), id, vortex: structuredClone(vortex) }; // #2097
     const battle = garanti(get().battle, id, 'combat du vortex');
     battle.zones = [...(battle.zones ?? []), neuve];
-    if (vortex.mouvement.auPoint) { lignes.push(entreeDeZone(neuve, 'posee')); continue; }
+    if (vortex.mouvement.auPoint) { lignes.push(entreeDeZone(neuve, 'posee', get().gameTime)); continue; }
     const { catalogue: cat } = get();
     const faits = (c: Dir8) => departDuVortex(get, neuve, lanceur, c).agresses.map(agressionDe);
     const permis = DIR8_ORDER.filter((c) => !faits(c).some((f) => reprouve(lanceur, f, cat)));
     const { cap } = meilleurCap({ ...lanceur, pos: garanti(lanceur.pos, lanceur.id, 'case du lanceur') }, vortex.lancer.spell, { ...vortex.mouvement, mouvements: tableauDe(neuve) }, vortex.rayon,
       battle.combatants.filter((c) => !isOutOfAction(c, get().catalogue)), get().scene, { landProb: 1, refEnemy: null, horizon: 1, catalogue: cat }, cat, permis.length ? permis : DIR8_ORDER);
-    if (n === 0) lignes.push(entreeDeZone(neuve, 'posee'));
+    if (n === 0) lignes.push(entreeDeZone(neuve, 'posee', get().gameTime));
     if (!pilote) { lignes.push(...lancerVers(get, set, id, cap)); continue; }
     pushChoice(set, (i) => ({
       id: `vortexCap-${id}-${i}`, kind: 'vortexCap', actorId: lanceur.id, icon: 'navigation/des', label: t('step.vortex.cap', { sort: dataLabel(zone.label) }),
@@ -207,10 +202,7 @@ function ouvrirLaDistance(get: Get, set: SetFn, zoneId: string, cap: Dir8, des?:
 /** Les murs et portes debout de `scene` sans Structure, chacun un objet inanimé sur son arête, hors de la bataille. VDM 09 l.303 */
 export const obstaclesNus = (scene: Scene, cat: Catalogue): Combatant[] => (scene.walls ?? [])
   .filter((w) => !w.structure && !estUneEchelle(w) && !structureIsDown(scene, w))
-  .map((w) => {
-    const apparence = garanti(entreeDeLaCollection(cat['structureAppearance.json'] ?? [], apparenceDArete(scene, w), cat), idDeLaStructure(w), 'apparence de l’arête');
-    return { ...inanimateCombatant({ id: idDeLaStructure(w), label: apparence.label, refId: apparence.id, bodyShape: 'structure' }, cat), pos: { x: w.x, y: w.y }, structureEdge: { x: w.x, y: w.y, side: w.side, z: w.z ?? 0 } };
-  });
+  .map((w) => corpsDeLArete(scene, w, cat));
 
 /** Le rayon du cœur `coeur` d'un vortex de `lanceur`, dans l'unité du plan de `scene`. VDM 09 l.301 */
 const rayonDuCoeur = (scene: Scene | null, coeur: NonNullable<VortexDeZone['mouvement']['coeur']>, lanceur: Combatant, cat: Catalogue): number =>
@@ -282,7 +274,7 @@ const occupantsDe = (get: Get, { tiles, altitude, vortex }: Pick<BattleZone, 'ti
   occupants(get().scene, get().battle?.combatants ?? [], { centre: { ...vortex.centre, altitude }, cases: tiles }, get().catalogue);
 
 /** Met en `centre` la zone d'un Sort sans Tableau de mouvements : l'aire de ses effets la suit, qui n'y est plus les perd, qui elle
- *  rejoint les prend jusqu'à l'échéance du lancer. HEPG 46 l.243 ; LRCC 23 l.269 */
+ *  rejoint les prend jusqu'à l'échéance du lancer. HEPG 46 l.243 */
 function porterLAire(get: Get, set: SetFn, { zone, lanceur }: { zone: ZoneVortex; lanceur: Combatant }, centre: Pt): EntreeDuJournal[] {
   const { scene, battle } = get();
   const { rayon, lancer, centre: quitte } = zone.vortex;
@@ -299,20 +291,16 @@ function porterLAire(get: Get, set: SetFn, { zone, lanceur }: { zone: ZoneVortex
     if (suivent.length) quitterLesAires(get, set, c);
   }
   const rejoints = spellOps(spell.effects, 'target').length ? occupantsDe(get, { tiles, altitude: zone.altitude, vortex: { centre } }).filter((c) => !dedans.includes(c)) : [];
-  if (rejoints.length) lignes.push(...toucherLesCouverts(get, set, lanceur, { ...lancer, aire, duree: duree.defaultUntilTime === undefined ? { defaultDurationRounds: zone.rounds } : duree }, rejoints));
+  if (rejoints.length) lignes.push(...toucherLesCouverts(get, set, lanceur, { ...lancer, aire, duree: duree.defaultUntilTime === undefined ? ctxDeLaDuree(zone.duration) : duree }, rejoints));
   set(touchActors(get()));
   return lignes;
 }
 
-/** Où `choix` d'`etapeDuCap` porte la zone de `v` ; `undefined` : elle reste, ou un dé en décide. HEPG 46 l.133, l.243 ; LRCC 23 l.269 */
+/** Où `choix` d'`etapeDuCap` porte la zone de `v` ; `undefined` : elle reste, ou un dé en décide. HEPG 46 l.133, l.243 */
 function arriveeDe(get: Get, { zone, lanceur }: { zone: ZoneVortex; lanceur: Combatant }, choix: string): Pt | undefined {
   const { centre, mouvement: { dirige } } = zone.vortex;
-  const { metres, action } = garanti(dirige, zone.id, 'direction de la zone');
+  const { metres } = garanti(dirige, zone.id, 'direction de la zone');
   if (choix === LAISSER) return undefined;
-  if (action) {
-    const [x, y] = choix.split(',').map(Number);
-    return lanceur.pos && { ...lanceur.pos, x, y };
-  }
   if (typeof metres === 'object' && 'sides' in metres) return undefined;
   const echelle = echelleDe(get().scene);
   const trajet = trajetDuVortex(centre, dir8Schema.parse(choix), casesDansLaPortee(valeurSansTirage(metres, lanceur, get().catalogue), echelle), echelle);
@@ -331,62 +319,50 @@ function agressesPar(get: Get, v: { zone: ZoneVortex; lanceur: Combatant }, choi
     .filter((c) => !dedans.includes(c) && sortSEnPrendA(lanceur, c, sort, get().catalogue));
 }
 
-/** L'étape où `lanceur`, qui peut agir, met la zone `zone` qu'il dirige : un cap, ou un emplacement pour son Action
- *  (`issuesDImpact`), à défaut le hasard de son Tableau ou la place qu'elle a ; `undefined` : rien ne se choisit. Une zone qui blesse
- *  va par défaut au plus proche adversaire, si aucun dieu ne l'y réprouve. HEPG 46 l.133, l.243 ; LRCC 23 l.269 ; LDB 40 l.25-31 */
+/** L'étape où `lanceur`, qui peut agir, met la zone `zone` qu'il dirige : un cap, à défaut
+ *  le hasard de son Tableau ou la place qu'elle a ; `undefined` : rien ne se choisit. Une zone qui blesse
+ *  va par défaut au plus proche adversaire, si aucun dieu ne l'y réprouve. HEPG 46 l.133, l.243 ; LDB 40 l.25-31 */
 function etapeDuCap(get: Get, zone: ZoneVortex, lanceur: Combatant): BuiltCascadeStep | undefined {
   const { battle, scene, catalogue: cat } = get();
-  const { rayon, centre, mouvement: { mouvements, dirige }, lancer: { spell } } = zone.vortex;
-  const { combatants, round, acted } = garanti(battle, zone.id, 'combat de la zone');
-  const { metres, action } = garanti(dirige, zone.id, 'direction de la zone');
-  const fixes = typeof metres === 'object' && 'sides' in metres ? undefined : valeurSansTirage(metres, lanceur, cat);
-  if (fixes === 0 || (action && (acted || !lanceur.pos))) return undefined;
+  const { centre, mouvement: { mouvements, dirige }, lancer: { spell } } = zone.vortex;
+  const { combatants, round } = garanti(battle, zone.id, 'combat de la zone');
+  const { metres } = garanti(dirige, zone.id, 'direction de la zone');
+  if (!(typeof metres === 'object' && 'sides' in metres) && valeurSansTirage(metres, lanceur, cat) === 0) return undefined;
   const echelle = echelleDe(scene);
   const offensif = spellIsOffensive(sortDansSaZone(spell), cat);
   const faits = (choix: string) => agressesPar(get, { zone, lanceur }, choix).map(agressionDe);
-  const issues = action && lanceur.pos ? issuesDImpact(get, lanceur, lanceur.pos, porteeEnCases(fixes ?? 0, echelle),
-    (p) => occupantsDe(get, { tiles: discTiles(p, rayon, p.z, echelle), altitude: zone.altitude, vortex: { centre: p } }), (p) => faits(cleDuPoint(p))) : [];
-  const permise = issues.find((i) => !i.reprouvee);
   const [proche] = combatants.flatMap((c) => (c.pos && !isOutOfAction(c, cat) && effectivelyHostile(lanceur, c) ? [c.pos] : []))
     .sort((a, b) => distanceEntre(echelle, centre, a) - distanceEntre(echelle, centre, b));
-  const mieux = action
-    ? permise?.adverses.length && !occupantsDe(get, zone).some((c) => campOf(c) !== campOf(lanceur)) ? cleDuPoint(permise.point) : undefined
-    : offensif && proche ? secteurDe({ x: proche.x - centre.x, y: proche.y - centre.y }) : undefined;
-  const caps = (action ? [] : DIR8_ORDER).reduce<{ options: NonNullable<CascadeStep['options']>; defaultChoice?: string }>((choix, c) => choixAverti(get(), lanceur, choix, [c], faits(c), LAISSER, cat), {
+  const mieux = offensif && proche ? secteurDe({ x: proche.x - centre.x, y: proche.y - centre.y }) : undefined;
+  const caps = DIR8_ORDER.reduce<{ options: NonNullable<CascadeStep['options']>; defaultChoice?: string }>((choix, c) => choixAverti(get(), lanceur, choix, [c], faits(c), LAISSER, cat), {
     options: DIR8_ORDER.map((c) => ({ key: c, label: dataLabel(libelleDeValeur(dir8Schema, c)) })), defaultChoice: mieux ?? LAISSER,
   });
   return choiceStep({
     id: `vortexCap-${zone.id}-${round}`, kind: 'vortexCap', actorId: lanceur.id, icon: 'navigation/des', label: t('step.vortex.dirige', { sort: dataLabel(zone.label) }),
     options: [
-      ...(action ? choixDUneIssue(get, lanceur, issues, (p) => faits(cleDuPoint(p))).options : caps.options),
+      ...caps.options,
       { key: LAISSER, label: t(mouvements ? 'step.vortex.laisserFaire' : 'step.vortex.laisser') },
     ],
     defaultChoice: caps.defaultChoice, meta: { differeLaSuite: true, vortex: { zoneId: zone.id } },
   });
 }
 
-/** Joue le choix `choix` d'`etapeDuCap` pour la zone `zoneId` : un cap, l'emplacement que paie l'Action du lanceur, ou `LAISSER`. La
+/** Joue le choix `choix` d'`etapeDuCap` pour la zone `zoneId` : un cap, ou `LAISSER`. La
  *  porte ne l'admet pas : la zone reste. LDB 40 l.25-31 ; LDB 41 l.76 */
 export function dirigerVers(get: Get, set: SetFn, zoneId: string, choix: string): EntreeDuJournal[] {
   const v = vortexDe(get, zoneId);
   if (!v) return [];
   const { zone, lanceur } = v;
   const { mouvements, dirige } = zone.vortex.mouvement;
-  const { metres, action } = garanti(dirige, zone.id, 'direction de la zone');
+  const { metres } = garanti(dirige, zone.id, 'direction de la zone');
   if (choix === LAISSER) {
     if (mouvements) pushStep(set, () => etapeDeDirection(get, zone), revealPurpose('combat', false));
     return [];
   }
-  if (action && (get().battle?.acted || !lanceur.pos)) return [];
   const agresses = agressesPar(get, v, choix);
   const passe = franchirLaPorte(get, set, lanceur, agresses.map(agressionDe), { mode: 'vortexDirige', zoneId, choix }, { enchaine: true });
   if (passe === 'attend' || passe === 'perdu') return [];
-  const centre = arriveeDe(get, v, choix);
   const lignes = agresses.flatMap((c) => jouerLAgression(get, set, passe, lanceur, c));
-  if (action) {
-    set({ battle: markActed(get, set) });
-    return [...lignes, ...porterLAire(get, set, v, garanti(centre, zoneId, 'emplacement de la zone'))];
-  }
   const cap = dir8Schema.parse(choix);
   if (typeof metres !== 'object' || !('sides' in metres)) return [...lignes, ...deplacer(get, set, zone.id, cap, valeurSansTirage(metres, lanceur, get().catalogue))];
   ouvrirLaDistance(get, set, zone.id, cap, metres);
@@ -430,8 +406,8 @@ export function ouvrirLeDeplacementDesVortex(get: Get, set: SetFn, parId?: strin
     const { mouvements, dirige } = z.vortex.mouvement;
     if (!dirige) { pousseSi(steps, etapeDeDirection(get, z)); continue; }
     const tenue = !refusHorsDEtatDAgir(lanceur, get().catalogue);
-    if (!tenue && !mouvements && !dirige.action) { get().ecrireAuJournal(lacher(get, set, z, lanceur)); continue; }
-    if (tenue && !(dirige.action && parId === undefined)) pousseSi(steps, etapeDuCap(get, z, lanceur));
+    if (!tenue && !mouvements) { get().ecrireAuJournal(lacher(get, set, z, lanceur)); continue; }
+    if (tenue) pousseSi(steps, etapeDuCap(get, z, lanceur));
     else if (mouvements) pousseSi(steps, etapeDeDirection(get, z));
     changerLaZone(get, set, z, { ...z, vortex: { ...z.vortex, deplaceAu: battle.round } });
   }

@@ -99,7 +99,7 @@ describe('Le choix se fait au lancer, une fois', () => {
     expect(ids).not.toContain(`competence/${avancee[1].id}`);
     jouer('methode-essai-erreur', 'c', 'competence/calme', 2);
     expect(qui('c').activeEffects).toEqual([
-      expect.objectContaining({ reverseToken: { competences: ['calme'], dr: 2 } }), expect.objectContaining({ freeReroll: true, competencesDeRelance: ['calme'] }),
+      expect.objectContaining({ passive: [{ op: 'testMod', amount: 2, unite: 'dr', skills: [{ id: 'calme' }], usage: 'prochain' }] }), expect.objectContaining({ freeReroll: true, competencesDeRelance: ['calme'] }),
     ]);
   });
 
@@ -135,7 +135,7 @@ describe('Le choix se fait au lancer, une fois', () => {
   it.each([
     ['l-appel-de-vanhel', ['action', 'mouvement'], 'actionSupplementaire'],
     ['plume-de-plomb', ['surcharger', 'alleger'], 'paliersDeCharge'],
-    ['vaporisation-de-musc', ['asperger', 'territoire'], 'narrative'],
+    ['vaporisation-de-musc', ['asperger', 'territoire'], 'incomingTestMod'],
   ])('%s : %j', (id, options, op) => {
     const e = sort(id).effects;
     expect(e?.kind === 'choix' && e.options.map((o) => o.id)).toEqual(options);
@@ -238,7 +238,7 @@ describe('La grammaire et l’IA', () => {
   it('l’IA prend la meilleure entrée de la source', () => {
     const { qui } = auCombat(armer());
     const e = sort('forge-de-chamon').effects;
-    const options = optionsAdmises(e?.kind === 'choix' ? e.options : [], qui('l'), qui('l'), CAT);
+    const options = optionsAdmises(e?.kind === 'choix' ? e.options : [], qui('l'), qui('l'), CAT, undefined);
     expect(options.map((o) => o.id)).toContain(meilleureOption(qui('l'), options, (o) => o.flow, [qui('l')], { refEnemy: null, horizon: 3, catalogue: CAT }).id);
   });
 

@@ -137,9 +137,10 @@ export const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
 
 /** La levée de chaque bande, sous son profil et le nom de sa compagnie de départ, au plafond d'une compagnie. Valeur
  *  d'adaptation MyEdO/game#5215 */
-const LEVEES: NonNullable<ReglageDuTour['levees']> = Object.fromEntries(paquetDuJeu(malepierre).worldMap!.places
+const leveesDuPaquet = (): NonNullable<ReglageDuTour['levees']> => Object.fromEntries(paquetDuJeu(malepierre).worldMap!.places
   .flatMap((p) => p.compagnies ?? []).filter((c) => IDS_DES_BANDES.some((id) => id === c.profil))
   .map(({ profil: id, label }) => [id, { profil: id, label, rythme: { semaines: 2 }, plafond: 1 }]));
+let levees: ReglageDuTour['levees'];
 
 /** Les scénarios de bataille, un poids égal chacun, l'escarmouche au double : elle vaut en toute situation. Valeur
  *  d'adaptation MyEdO/game#5215 */
@@ -207,10 +208,20 @@ const SCENARIOS: NonNullable<ReglageDuTour['scenarios']> = [
   },
 ];
 
+/** Ce que fait le chef d'une bande que mène l'ordinateur devant une bande hostile du même lieu : l'orgueilleux attaque, sauf à un contre
+ *  deux ; l'ambitieux, un lieu qu'il prendrait ou plus faible que lui ; l'intéressé, la seule proie nettement plus faible, sinon il s'allie
+ *  contre plus fort ; le fidèle à son devoir, l'ennemie en guerre avec sa faction. Valeur maison, d'adaptation MyEdO/game#7875 */
+const TEMPERAMENTS: NonNullable<ReglageDuTour['croisement']> = {
+  orgueil: { rapport: 0.5 }, ambition: { rapport: 1, lieuAPrendre: true }, interet: { rapport: 1.5, allie: true }, devoir: { guerre: true },
+};
+
 /** Le tour d'une semaine, ses rencontres jouées, l'objectif principal au vainqueur, plus haut contre plus fort que lui
- *  (CRB 076 l.137), la survie et l'antagoniste aux deux bandes (CRB 076 l.129, l.132 ; MyEdO/game#5201 § 7), et la fouille des deux camps, celle du vainqueur à +10 au dé de la table, ce que vaut un Avantage (LDB 14 l.215 ; MyEdO/game#5274). Valeur d'adaptation MyEdO/game#5215 */
+ *  (CRB 076 l.137), la survie et l'antagoniste aux deux bandes (CRB 076 l.129, l.132 ; MyEdO/game#5201 § 7), et la fouille des deux camps, celle du vainqueur à +10 au dé de la table, ce que vaut un Avantage (LDB 14 l.215 ; MyEdO/game#5274) ; les bandes d'un même lieu y choisissent de se battre (`TEMPERAMENTS`), et ne voient que leur lieu et ses voisins ; elles s'y pistent, nomment cinq lieutenants au plus, dont deux dès la fondation, ensuite après trois batailles, et leurs Hommes de main suivent leur plan (MyEdO/game#7875). Valeur d'adaptation MyEdO/game#5215 */
 export const REGLAGE_DU_TOUR: ReglageDuTour = {
-  duree: { semaines: 1 }, rencontre: RENCONTRE_DE_LA_BATAILLE, levees: LEVEES, rencontres: 'jouees', fouille: { vainqueur: 10 }, scenarios: SCENARIOS, giteEtCouvert: 'payes', trajets: 'locaux',
+  duree: { semaines: 1 }, rencontre: RENCONTRE_DE_LA_BATAILLE, rencontres: 'jouees', fouille: { vainqueur: 10 }, scenarios: SCENARIOS, giteEtCouvert: 'payes', trajets: 'locaux',
+  croisement: TEMPERAMENTS, vue: 'voisins', pistage: true, lieutenants: { max: 5, fondation: 2, batailles: 3 }, planDOffice: true,
+  // Lues au premier tour : la page s'ouvre sans la carte ni les scènes du paquet (`complements.mjs`).
+  get levees() { return levees ??= leveesDuPaquet(); },
   combat: { survie: { bareme: 'survie' }, antagoniste: { bareme: 'antagoniste', valeur: 15 } },
   victoire: [
     { rapport: 0, px: { bareme: 'objectifPrincipal', valeur: 50 } },

@@ -21,7 +21,7 @@ const flatScene = (w: number, h: number): Scene =>
 // combattant, SAUF ceux de Taille strictement inférieure (« dégagés du chemin », LDB 85 l.373-374).
 const mk = (id: string, x: number, y: number, size?: SizeCategory): Combatant =>
   ({ id, name: id, pos: { x, y }, size, wounds: { current: 10, max: 10 }, conditions: [] }) as unknown as Combatant;
-const battle = (cs: Combatant[]): BattleState => ({ combatants: cs }) as unknown as BattleState;
+const battle = (cs: Combatant[]): BattleState => ({ combatants: cs, order: [], turn: 0 }) as unknown as BattleState;
 
 describe('occupied — empreinte + relativité de Taille au déplacement', () => {
   it('un mover plus GRAND ignore les combattants plus petits (dégagés du chemin, 85 l.373-374)', () => {

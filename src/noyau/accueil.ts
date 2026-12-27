@@ -12,6 +12,7 @@ import { maxBy } from '../engine/pick';
 import { libelleDePsy } from '../engine/psych/ciblage';
 import { sourceCombattant } from '../engine/psychology';
 import { TALENT_D_ETIQUETTE } from '../engine/ruleRefs';
+import { oublie } from '../engine/engagement';
 import { psychologieQuiInterdit } from '../engine/skills';
 import { identitesDEmprunt } from '../engine/social';
 import { effectiveTalents } from '../engine/talentsPossedes';
@@ -82,10 +83,10 @@ export function visiteursEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, lieu: Plac
 export type EtatDesRapports = EtatDesConditions & Omit<EtatDesFichesDePnj, 'scene'>;
 
 /** Les héros vivants du groupe avec qui le personnage `pnj` de la scène refuse d'interagir, chacun sous la Psychologie qui
- *  l'interdit (`psychologieQuiInterdit`). PUR. LDB 21 l.39 */
+ *  l'interdit (`psychologieQuiInterdit`), hors ceux qu'il a oubliés. PUR. LDB 21 l.39 */
 export const haisDuPnj = (s: Pick<Jeu, 'party'> & Partial<CatalogueDeLaPartie>, pnj: Combatant): { heros: Combatant; psychologie: string }[] =>
   s.party.filter((h) => !h.dead).flatMap((heros) => {
-    const psychologie = psychologieQuiInterdit(pnj, sourceCombattant(heros), catalogueDu(s));
+    const psychologie = oublie(pnj, heros.id) ? undefined : psychologieQuiInterdit(pnj, sourceCombattant(heros), catalogueDu(s));
     return psychologie === undefined ? [] : [{ heros, psychologie }];
   });
 

@@ -54,7 +54,10 @@ import { vehicleCombatant, type CombatantEnVoie } from '../engine/vehicle';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 import { ligneDeSurcharge, premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import { cargoOverload } from '../engine/seaVoyage';
-import { contenanceDuNavire, hullNavalTraits, navalMoveMod } from '../engine/navalTraits';
+import {
+  navalMoveMod,
+  contenanceDuNavire,
+} from '../engine/navalTraits';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { competenceCouverte } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -260,7 +263,7 @@ export function coqueDeDescente(
 export function vitesseDeDescente(route: MapRoute, mode: TravelMode, coque: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const { propulsion, m, avarie } = riverPropulsion(coque, cat);
   const { mMod } = avarieDeLaPropulsion(propulsion, { conditions: coque.conditions }, cat);
-  const normale = route.speed?.[mode] ?? m + navalMoveMod(hullNavalTraits(coque, cat), cat);
+  const normale = route.speed?.[mode] ?? m + navalMoveMod(coque, cat);
   return avarie.bloque ? Math.max(0, normale + mMod) : mApresAvarie(normale, avarie);
 }
 

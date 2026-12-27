@@ -94,7 +94,7 @@ function rencontre(f: Fixture): { H: Combatant[]; allie?: Combatant } {
   }
   banc.setState({
     battle: { ...b, ...(f.onVictory ? { onVictory: flowFromEffects(f.onVictory) } : {}),
-      ...(f.zoneSansCorruption ? { zones: [{ label: 'Protection de Phâ', tiles: [{ x: 10, y: 10 }], rounds: 3, noCorruption: true }] } : {}) },
+      ...(f.zoneSansCorruption ? { zones: [{ label: 'Protection de Phâ', tiles: [{ x: 10, y: 10 }], duration: { scale: 'rounds', left: 3 }, noCorruption: true }] } : {}) },
     pendingCascade: null, suspendedCascades: [], pendingLogQueue: [],
     net: { ...initialNet(), mode: 'hote', mySeat: 0, slots: [0, 0, 0, 0], ownership: {} },
   } as never);

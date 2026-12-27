@@ -413,6 +413,12 @@
         },
         {
           "files": [
+            "etats-d-objet.json"
+          ],
+          "desc": "États d'un vivre ou d'un objet (`repas` : ce qu'il ajoute à qui le mange ; `sansMaladie` : il ne rend plus malade ; `passager` : il cesse avec sa cause ; `empeche` : les états qu'il refuse) ; désignés par `ref('etatDObjet')` depuis l'op `poserLEtatDeLObjet`"
+        },
+        {
+          "files": [
             "disponibilite.json"
           ],
           "desc": "Tables numériques de « Faire son marché » (LDB 59) : `dispoPct` (% de Disponibilité par taille de colonie) + `barterRatios` (RATIOS DE TROC) — consommées par `src/engine/disponibilite.ts` (`dispoPct`/`barterRatios`)"

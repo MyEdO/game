@@ -3,11 +3,13 @@
  * la même moitié de Mouvement que `half` (Sonné, LDB 16 l.125), et ferme en plus la Course et la Charge ; `none`
  * (Empêtré) ôte tout Mouvement. Chaque État se pose par la couture du jeu (`poserLEtat`).
  */
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { conditionGating, poserLEtat } from '../engine/conditions';
 import { effectiveMovement } from '../engine/encumbrance';
 import { refusDeCharge, refusDeCourse, refusRampe } from './refusDuTour';
+import { nomDe } from '../engine/nom';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
@@ -32,7 +34,7 @@ function porteur(movement: number, etats: string[]): { c: Combatant; battle: Bat
 
 describe('`gating.movement` : `crawl` divise le Mouvement comme `half`, et ne laisse ni courir ni charger', () => {
   const prone: RaisonDuRefus = { motif: 'prone' };
-  const horsDAgir: RaisonDuRefus = { motif: 'unableToAct' };
+  const horsDAgir: RaisonDuRefus = { motif: 'actionInterdite', qui: nomDe({ id: 'h1', label: 'Doc' }), source: refLabel('etats', { id: 'sonne' }, undefined, CAT) };
   const immobile: RaisonDuRefus = { motif: 'cannotMove' };
   for (const M of [4, 5]) {
     const moitie = Math.floor(M / 2);

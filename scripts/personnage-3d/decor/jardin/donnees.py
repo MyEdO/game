@@ -6,6 +6,8 @@ l'est, le front de la recette vers -y, z vers le haut).
 - `if-taille` : une motte de terre, un cône serré, une boule à sa pointe ;
 - `massif-de-fleurs` : une bordure de pierres, la terre, des touffes et leurs fleurs de trois couleurs."""
 
+REFERENCES = ("proportions d'adaptation, aucune illustration relevée",)
+
 PIERRE = {"pierre": ("corps", "pierre-atre")}
 TERRE = {"terre": ("cuir", "terre-battue")}
 FEUILLAGE = {"feuillage": ("vegetal", "feuillage")}

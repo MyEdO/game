@@ -261,7 +261,7 @@ function eauQuiSepare(combatants: readonly Combatant[], auteur: Combatant | unde
 
 /** `c` est-il dans l'eau : une coque sur une voie d'eau, ou qui y vit (`estDansLEau`), et ne vole pas. DPG 30 l.151 */
 const estALEau = (c: Combatant, cat: Catalogue): boolean =>
-  (c.altitude ?? 0) <= 0 && (isVehicle(c) ? !['route', 'air'].includes(procedureDeLaVoie(voieEnVigueur(c, undefined, cat), cat)) : estDansLEau(c, cat));
+  (c.altitude ?? 0) <= 0 && (isVehicle(c) ? ['fleuve', 'mer', 'plongee'].includes(procedureDeLaVoie(voieEnVigueur(c, undefined, cat), cat)) : estDansLEau(c, cat));
 
 /** La pièce d'uid `arme` tire-t-elle une munition sous la flottaison (`sousLaFlottaison`), hors de l'eau où elle court ? DPG 30 l.151 */
 function munitionSansEau(combatants: readonly Combatant[], arme: string | undefined, cible: Combatant, cat: Catalogue): boolean {

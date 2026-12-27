@@ -20,7 +20,9 @@ import type { Combatant, ItemInstance } from './types';
 import { groupeAPoudre } from './weaponGroup';
 
 /** Une entrée proposée. */
-interface Entree { id: string; label: string }
+export interface Entree { id: string; label: string }
+/** Les entrées d'une source lue sur le monde (`faitsDuLieu.entreesDuMonde`). VDM 07 l.382, l.442 */
+export type EntreesDuMonde = (source: Extract<SourceDOptions, { de: 'objetsPerdus' | 'personnesConnues' }>) => readonly Entree[];
 
 /** Les ids des Défauts de l'arme que `cible` enchanterait. LDB 48 l.134 */
 function defautsPortes(cible: Combatant | undefined, cat: Catalogue): ReadonlySet<string> {
@@ -41,7 +43,7 @@ function imitable(f: TrappingData, sauf: readonly string[], cat: Catalogue): boo
 }
 
 /** Les entrées que propose `source` sur `cible`. */
-function entreesDe(source: SourceDOptions, cible: Combatant | undefined, cat: Catalogue, drDOption: number): readonly Entree[] {
+function entreesDe(source: SourceDOptions, cible: Combatant | undefined, cat: Catalogue, drDOption: number, duMonde: EntreesDuMonde): readonly Entree[] {
   switch (source.de) {
     case 'objets': {
       const max = source.enc + slBonus({ drDOption }, source.encParDR);
@@ -63,16 +65,18 @@ function entreesDe(source: SourceDOptions, cible: Combatant | undefined, cat: Ca
       const talent = garanti(entreeDe('talents', source.talent.id, cat), source.talent.id, 'Talent à spécialisations');
       return poolDeSpecs(talent, cat).map((id) => ({ id, label: specLabel('talents', talent.id, id, cat) }));
     }
+    case 'objetsPerdus': case 'personnesConnues': return duMonde(source);
     case 'vents': return collectionDuCatalogue('domains', cat).filter((d) => d.windModifiers);
   }
 }
 
-/** Les options de `options` sur `cible`, chaque source remplacée par ses entrées ; `drDOption`, les DR de l'échelle du sort. */
-export function deployerLesOptions<E>(options: readonly OptionDeChoix<E>[], cible: Combatant | undefined, cat: Catalogue, drDOption = 0): OptionDeChoix<E>[] {
+/** Les options de `options` sur `cible`, chaque source remplacée par ses entrées ; `drDOption`, les DR de l'échelle du sort ; `duMonde`, les
+ *  objets que le groupe a perdus et les personnes qu'il connaît (`faitsDuLieu.entreesDuMonde`). */
+export function deployerLesOptions<E>(options: readonly OptionDeChoix<E>[], cible: Combatant | undefined, cat: Catalogue, drDOption = 0, duMonde: EntreesDuMonde = () => []): OptionDeChoix<E>[] {
   return options.flatMap((o) => {
     if (!o.parmi) return [o];
     const { parmi, ...reste } = o;
-    return entreesDe(parmi, cible, cat, drDOption).map(({ id, label }) => ({
+    return entreesDe(parmi, cible, cat, drDOption, duMonde).map(({ id, label }) => ({
       ...reste, id: `${o.id}/${id}`, label: t('opt.parmi', { option: o.label, entree: label }), ...(o.flow ? { flow: avecLArgument(o.flow, { arg: id }) } : {}),
     }));
   });

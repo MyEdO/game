@@ -84,7 +84,7 @@
   {
     "id": "surincantation-crb",
     "type": "surincantation",
-    "label": "Overcast Table",
+    "label": "Table de Surincantation",
     "source": {
       "book": "core-rulebook-5e",
       "page": 236,

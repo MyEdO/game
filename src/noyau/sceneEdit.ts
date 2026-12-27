@@ -28,6 +28,7 @@ import {
   layerTiles,
   porteAuteur,
   secretAuteur,
+  verrousAuteur,
   tileAt,
   reposDeScene,
   WallSeg,
@@ -575,11 +576,12 @@ export function toggleDiagonalWall(scene: Scene, x: number, y: number, diag: '\\
 }
 
 /** Forme CANONIQUE compacte d'un segment d'arête : on n'écrit que les champs significatifs (pas de z:0,
- *  pas de door:false, closed sans porte, secret hors porte fermée, fenêtre sur une porte, shuttered sans
+ *  pas de door:false, closed sans porte, secret et verrous hors porte fermée, fenêtre sur une porte, shuttered sans
  *  fenêtre, allège et suspendu hors arête franchissable — croisée ou Structure —, structure vide) — même convention que `setEdgeWall`. */
 function normWall(w: WallSeg): WallSeg {
   const porte = porteAuteur(w);
   const secret = secretAuteur(w);
+  const verrous = verrousAuteur(w);
   const fenetre = !porte && !!w.window;
   const franchissable = !porte && (fenetre || !!w.structure) && !!w.crossable;
   return {
@@ -590,6 +592,7 @@ function normWall(w: WallSeg): WallSeg {
     ...(w.structure ? { structure: w.structure } : {}),
     ...(w.appearance ? { appearance: w.appearance } : {}),
     ...(porte && w.closed && secret ? { secret } : {}),
+    ...(porte && w.closed && verrous.length ? { verrous: [...verrous] } : {}),
     ...(fenetre ? { window: true } : {}),
     ...(fenetre && w.shuttered ? { shuttered: true } : {}),
     ...(franchissable ? { crossable: true } : {}),
@@ -1248,7 +1251,7 @@ export interface PatchDeZone {
   forme?: ZoneArea['kind'];
   pleine?: true;
   blocksLoS?: boolean;
-  barrier?: boolean;
+  barriere?: boolean;
   couvre?: string[] | null;
 }
 
@@ -1842,7 +1845,7 @@ function zoneDEffetPatchee(zone: SceneEffectZone, patch: PatchDeZone): SceneEffe
   if (patch.forme) out = setEffectZoneArea(out, effectZoneArea(patch.forme, effectZoneRect(out.area)));
   if (patch.pleine) out = clearEffectZoneCarve(out);
   if (patch.blocksLoS !== undefined) out = champ(out, 'blocksLoS', patch.blocksLoS || undefined);
-  if (patch.barrier !== undefined) out = champ(out, 'barrier', patch.barrier ? zone.barrier ?? {} : undefined);
+  if (patch.barriere !== undefined) out = champ(out, 'barriere', patch.barriere ? zone.barriere ?? {} : undefined);
   return patch.couvre === undefined ? out : champ(out, 'couvre', sansVide(patch.couvre));
 }
 

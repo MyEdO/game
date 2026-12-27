@@ -75,7 +75,7 @@ describe('la fenêtre de Corruption prévoit le gain que sa validation applique 
   });
 
   it('sous la Protection de Phâ (LDB 48 l.393) : le gain écarté, prévu comme appliqué', () => {
-    const h = expositionRatee({ pos: { x: 5, y: 5 } }, { zones: [{ label: 'Protection de Phâ', tiles: [{ x: 5, y: 5 }], rounds: 3, noCorruption: true }] as never });
+    const h = expositionRatee({ pos: { x: 5, y: 5 } }, { zones: [{ label: 'Protection de Phâ', tiles: [{ x: 5, y: 5 }], duration: { scale: 'rounds', left: 3 }, noCorruption: true }] as never });
     expect(consequences()).toEqual([{ genre: 'corruption', valeur: 0, qui: h.id, ton: 'reussite', detail: { contre: 'protection' } }]);
     valideEtCompare(h, { genre: 'corruption', cible: h.id, camp: 'groupe', valeur: 0, contre: 'protection' });
   });

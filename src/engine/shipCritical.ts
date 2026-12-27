@@ -135,9 +135,10 @@ export function opsDuCritiqueDeNavire(cle: string, cat: Catalogue = catalogueDuP
   return deFortune || estRafistole(cle) ? [] : [...ops, ...(rupture?.ops ?? [])];
 }
 
-/** Les États persistants de `source` (`isPersistentCondition`), hors ceux que borne la rencontre, remplacent ceux de `cible`.
- *  MDG 13 l.655-699 ; LDB 18 l.53 */
-export function synchroniserLesEtatsNavals(cible: PorteurDEtats, source: PorteurDEtats, cat: Catalogue = catalogueDuProcessus()): void {
+/** Les États persistants de `source` (`isPersistentCondition`), hors ceux que borne la rencontre, remplacent ceux de `cible`, et ses effets
+ *  actifs les siens : les deux copies d'une même coque (rencontre, trajet). MDG 13 l.655-699 ; LDB 18 l.53 ; LDB 46 l.119 */
+export function synchroniserLesEtatsNavals(cible: PorteurDEtats & Pick<Combatant, 'activeEffects'>, source: PorteurDEtats & Pick<Combatant, 'activeEffects'>, cat: Catalogue = catalogueDuProcessus()): void {
+  cible.activeEffects = structuredClone(source.activeEffects);
   const persiste = (etat: ConditionInstance) => isPersistentCondition(etat.id, cat);
   projeterLesEtats(cible, [...cible.conditions.filter((etat) => !persiste(etat)), ...structuredClone(source.conditions.filter((etat) => persiste(etat) && !etat.finDeRencontre))]);
 }

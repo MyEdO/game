@@ -37,7 +37,8 @@ const issueDIncidentSchema = structureDuDomaine(nommerChamps(z.strictObject({
 
 /** Une issue de l'incident qu'une munition de siège cause : `minuterie` se jette en Rounds où le coup reste coincé dans sa
  *  pièce ; à son terme il repart, ou éclate dans son tube quand l'issue porte une `explosion`. DPG 30 l.161-167 */
-const issueDIncidentDeMunitionSchema = nommerChamps(issueDIncidentSchema.extend({
+const issueDIncidentDeMunitionSchema = nommerChamps(z.strictObject({
+  ...issueDIncidentSchema.shape,
   minuterie: diceSpecSchema.optional(),
 }), {
   ...metaDesChamps(issueDIncidentSchema, { exigees: true }),

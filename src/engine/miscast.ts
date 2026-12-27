@@ -94,7 +94,7 @@ type NestedTest = NonNullable<JsonRow['test']>;
 export type OpAuPeche = NonNullable<JsonRow['ops']>[number];
 
 /** `valeur` où chaque terme `{sinPoints:true}` est remplacé par `sin`, à toute profondeur. */
-function lierLePeche(valeur: unknown, sin: number): unknown {
+export function lierLePeche(valeur: unknown, sin: number): unknown {
   if (Array.isArray(valeur)) return valeur.map((v) => lierLePeche(v, sin));
   if (valeur === null || typeof valeur !== 'object') return valeur;
   if ('sinPoints' in valeur) return sin;

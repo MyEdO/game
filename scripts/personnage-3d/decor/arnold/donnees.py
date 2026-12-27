@@ -4,6 +4,8 @@ assises et ses deux cierges ; et la travée voisine, son bloc au livre ouvert, s
 Provenance : modèle fait par Codex pour l’utilisateur, `effigie.obj` compris (utilisateur, 2026-12-21, #7142 : « La statue
 d Ulric et de magnum ainsi que les autres statues sont de codex »), les pièces ouvertes du relevé closes."""
 
+REFERENCES = ("Aventures à Ubersreik, ch. 10 : chapelle de Saint Arnold", "modèle fait par Codex pour l’utilisateur (#7142)")
+
 # WH4_FR_BI_Livre_Ubersreik 03 l.164
 PIERRES = {"blonde": ("corps", "gres-blond"), "noircie": ("corps", "pierre-atre")}
 FEUX = {"cire": ("vet2", "cire"), "flamme": ("accent", "braises")}

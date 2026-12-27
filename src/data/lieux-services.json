@@ -125,6 +125,38 @@
     "type": "lieux-services",
     "label": "Temple",
     "icon": "foi/chapelle",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 74,
+      "note": "ADE3 64 l.19"
+    },
+    "maison": "Le livre ne dit ni où ni comment se fait l’offrande à Rhya, à Taal ou à Isha : tout temple en reçoit une d’une pistole, qui vaut pour une année de 400 jours. Valeurs maison révisables (#6255).",
+    "offres": [
+      {
+        "id": "offrande-a-la-nature",
+        "label": "Faire une offrande à Rhya et aux dieux de la nature",
+        "prix": {
+          "montant": {
+            "brass": 12
+          },
+          "payeur": "heros"
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "effetDurable",
+                "effet": "offrande-a-la-nature"
+              }
+            ],
+            "pendantJours": 400
+          }
+        }
+      }
+    ],
     "consacre": true
   },
   {

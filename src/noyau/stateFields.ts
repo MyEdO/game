@@ -39,6 +39,7 @@ const STATE_FIELDS = {
   expositionsDesLies: { init: [], resetOn: ['combatStart'] },
   pendingAttack: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingSiegeAim: { init: null, resetOn: ['scene', 'combatStart'] },
+  pendingZoneADeplacer: { init: null, resetOn: ['scene', 'combatStart'] },
   actorAim: { init: null, resetOn: ['combatStart'] },
   actorMove: { init: null, resetOn: ['combatStart'] },
   actorAoe: { init: null, resetOn: ['combatStart'] },

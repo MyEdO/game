@@ -45,7 +45,7 @@ describe('occupied — bloqueurs ET barrières séparés par étage (#799)', () 
 
   it('une barrière posée à z=1 ne bloque plus le sol (z=0), seulement son étage', () => {
     const mover = mk('m', 0, 0);
-    const b = battle([mover], [{ label: 'mur-arcane', tiles: [{ x: 5, y: 5, z: 1 }], rounds: 1, permanent: true, barrier: {} }] as BattleState['zones']);
+    const b = battle([mover], [{ label: 'mur-arcane', tiles: [{ x: 5, y: 5, z: 1 }], duration: { scale: 'permanent' }, barriere: {} }] as BattleState['zones']);
     const blocked = occupied(null, b, mover, catalogueDuProcessus());
     expect(blocked.has('5,5')).toBe(false);
     expect(blocked.has('5,5,1')).toBe(true);
@@ -53,7 +53,7 @@ describe('occupied — bloqueurs ET barrières séparés par étage (#799)', () 
 
   it('une barrière au sol (z omis) bloque comme avant', () => {
     const mover = mk('m', 0, 0);
-    const b = battle([mover], [{ label: 'mur-arcane', tiles: [{ x: 5, y: 5 }], rounds: 1, permanent: true, barrier: {} }] as BattleState['zones']);
+    const b = battle([mover], [{ label: 'mur-arcane', tiles: [{ x: 5, y: 5 }], duration: { scale: 'permanent' }, barriere: {} }] as BattleState['zones']);
     expect(occupied(null, b, mover, catalogueDuProcessus()).has('5,5')).toBe(true);
   });
 });

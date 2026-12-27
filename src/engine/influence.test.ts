@@ -29,6 +29,11 @@ describe('qui est sensible au Charme en combat (LDB 09 l.103)', () => {
     expect(sensible({}, { traits: [{ id: 'bestial' }] })).toBe(false);
   });
 
+  it('aucun Charme d’un orateur Bestial, sauf Dompté (LDB 85 l.59, l.106)', () => {
+    expect(sensible({ traits: [{ id: 'bestial' }] }, {})).toBe(false);
+    expect(sensible({ traits: [{ id: 'bestial' }, { id: 'dresse-dompte' }] }, {})).toBe(true);
+  });
+
   it('ni Fabriqué, ni en Frénésie, ni hors d’état (LDB 85 l.142 ; LDB 21 l.33)', () => {
     expect(sensible({}, { traits: [{ id: 'fabrique' }] })).toBe(false);
     expect(sensible({}, { psychState: [{ type: 'frenesie' }] as never })).toBe(false);

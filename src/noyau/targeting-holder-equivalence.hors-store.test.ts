@@ -57,26 +57,26 @@ const ISSUES = [
   "pendingSiegeAim poseDeLaZone {\"source\":\"siege\",\"aVue\":false,\"label\":\"Pilonnage\",\"casterId\":\"g\",\"forme\":{\"kind\":\"disque\",\"rayon\":1},\"rangeTiles\":5}",
   "- surincantation null",
   "- surincantation {\"source\":\"siege\",\"aVue\":false,\"label\":\"Pilonnage\",\"casterId\":\"g\",\"forme\":{\"kind\":\"disque\",\"rayon\":1},\"rangeTiles\":5}",
-  "- poseDeLaZone {\"source\":\"incantation\",\"aVue\":true,\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":null}",
-  "- poseDeLaZone {\"source\":\"incantation\",\"aVue\":true,\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":3}",
-  "- surincantation {\"source\":\"incantation\",\"aVue\":true,\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":null}",
-  "- surincantation {\"source\":\"incantation\",\"aVue\":true,\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":3}",
-  "- poseDeLaZone {\"source\":\"incantation\",\"aVue\":true,\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":null}",
-  "- poseDeLaZone {\"source\":\"incantation\",\"aVue\":true,\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":3}",
+  "- poseDeLaZone {\"source\":\"incantation\",\"aVue\":true,\"sort\":\"benediction-de-bataille\",\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":null}",
+  "- poseDeLaZone {\"source\":\"incantation\",\"aVue\":true,\"sort\":\"benediction-de-bataille\",\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":3}",
+  "- surincantation {\"source\":\"incantation\",\"aVue\":true,\"sort\":\"benediction-de-bataille\",\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":null}",
+  "- surincantation {\"source\":\"incantation\",\"aVue\":true,\"sort\":\"benediction-de-bataille\",\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":3}",
+  "- poseDeLaZone {\"source\":\"incantation\",\"aVue\":true,\"sort\":\"benediction-de-bataille\",\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":null}",
+  "- poseDeLaZone {\"source\":\"incantation\",\"aVue\":true,\"sort\":\"benediction-de-bataille\",\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":3}",
   "- poseDeLaZone {\"source\":\"incantation\",\"aVue\":true,\"label\":\"sort-inexistant\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":null}",
   "pendingDualStrike deuxArmes null",
   "pendingDualStrike deuxArmes {\"source\":\"siege\",\"aVue\":false,\"label\":\"Pilonnage\",\"casterId\":\"g\",\"forme\":{\"kind\":\"disque\",\"rayon\":1},\"rangeTiles\":5}",
-  "pendingDualStrike deuxArmes {\"source\":\"incantation\",\"aVue\":true,\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":null}",
-  "pendingDualStrike deuxArmes {\"source\":\"incantation\",\"aVue\":true,\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":3}",
-  "pendingDualStrike deuxArmes {\"source\":\"incantation\",\"aVue\":true,\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":null}",
-  "pendingDualStrike deuxArmes {\"source\":\"incantation\",\"aVue\":true,\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":3}",
+  "pendingDualStrike deuxArmes {\"source\":\"incantation\",\"aVue\":true,\"sort\":\"benediction-de-bataille\",\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":null}",
+  "pendingDualStrike deuxArmes {\"source\":\"incantation\",\"aVue\":true,\"sort\":\"benediction-de-bataille\",\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":3}",
+  "pendingDualStrike deuxArmes {\"source\":\"incantation\",\"aVue\":true,\"sort\":\"benediction-de-bataille\",\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":null}",
+  "pendingDualStrike deuxArmes {\"source\":\"incantation\",\"aVue\":true,\"sort\":\"benediction-de-bataille\",\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":3}",
   "pendingDualStrike deuxArmes {\"source\":\"incantation\",\"aVue\":true,\"label\":\"sort-inexistant\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":null}",
   "pendingCleave frappeMortelle null",
   "pendingCleave frappeMortelle {\"source\":\"siege\",\"aVue\":false,\"label\":\"Pilonnage\",\"casterId\":\"g\",\"forme\":{\"kind\":\"disque\",\"rayon\":1},\"rangeTiles\":5}",
-  "pendingCleave frappeMortelle {\"source\":\"incantation\",\"aVue\":true,\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":null}",
-  "pendingCleave frappeMortelle {\"source\":\"incantation\",\"aVue\":true,\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":3}",
-  "pendingCleave frappeMortelle {\"source\":\"incantation\",\"aVue\":true,\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":null}",
-  "pendingCleave frappeMortelle {\"source\":\"incantation\",\"aVue\":true,\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":3}",
+  "pendingCleave frappeMortelle {\"source\":\"incantation\",\"aVue\":true,\"sort\":\"benediction-de-bataille\",\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":null}",
+  "pendingCleave frappeMortelle {\"source\":\"incantation\",\"aVue\":true,\"sort\":\"benediction-de-bataille\",\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":3}",
+  "pendingCleave frappeMortelle {\"source\":\"incantation\",\"aVue\":true,\"sort\":\"benediction-de-bataille\",\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":null}",
+  "pendingCleave frappeMortelle {\"source\":\"incantation\",\"aVue\":true,\"sort\":\"benediction-de-bataille\",\"label\":\"Bénédiction de Bataille\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":3}",
   "pendingCleave frappeMortelle {\"source\":\"incantation\",\"aVue\":true,\"label\":\"sort-inexistant\",\"casterId\":\"c\",\"forme\":null,\"rangeTiles\":null}",
 ];
 const CODES = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
@@ -316,7 +316,7 @@ function* etats(): Generator<{ ligne: number; colonne: number; s: Jeu }> {
 }
 
 const issueDe = (s: Jeu) =>
-  `${targetingHolder(s) ?? '-'} ${currentTargetingMode(() => s).id} ${JSON.stringify(placingZoneOf(s))}`;
+  `${targetingHolder(s) ?? '-'} ${currentTargetingMode(() => s).id} ${JSON.stringify(placingZoneOf(s), (cle, v) => (cle === 'sort' ? v.id : v))}`;
 
 describe('détenteur du ciblage : possession, aiguilleur et gabarit sur la matrice de base', () => {
   it('chaque état rend son issue attendue', () => {
@@ -331,7 +331,8 @@ describe('détenteur du ciblage : possession, aiguilleur et gabarit sur la matri
 
   it('chaque TARGETING_HOLDERS est produit par un état et inscrit à HORS_MODAL', () => {
     const produits = new Set<string>();
-    for (const { s } of etats()) {
+    const zoneADeplacer = { pendingZoneADeplacer: { casterId: 'g', spellId: 'nuee' }, battle: null } as unknown as Jeu;
+    for (const s of [...Array.from(etats(), (e) => e.s), zoneADeplacer]) {
       const h = targetingHolder(s);
       if (h) produits.add(h);
     }

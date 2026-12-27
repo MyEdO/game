@@ -1,0 +1,41 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "depouille-de-loup-blanc"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "blanc-poil",
+      "palette": "vet2",
+      "matiere": "prop--pelage-blanc"
+    },
+    {
+      "nom": "noir",
+      "palette": "corne",
+      "matiere": "prop--encre-noire"
+    },
+    {
+      "nom": "ivoire",
+      "palette": "corps",
+      "matiere": "prop--os"
+    },
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    }
+  ],
+  "glb": {
+    "sha256": "8e24fc15a543cda2f7d84e3a8261bd2fa35d32c28c8c19c912f3b9db65aaf95a",
+    "octets": 200284
+  }
+}

@@ -3,6 +3,7 @@
  * les Traits de créature (Toile) ET les Atouts d'arme (Immobilisante), via UN dispatcher (`fireTriggers`)
  * réutilisant l'exécuteur des sorts (`runPureFlowLines`), sans handler en dur par trait/atout.
  */
+import { issueDeMarge } from '../engine/issueDeTest';
 import { elanFixe } from '../engine/elan.testkit';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -546,8 +547,8 @@ const withCrampes = (over: Partial<Combatant> = {}): Combatant => mk({
 const cond = (c: Combatant, name: string) => c.conditions.find((x) => x.id === name);
 
 /** L'issue d'un Test de Résistance raté de `c`. */
-const testRate = (get: Banc['getState'], c: Combatant, o: Pick<Parameters<typeof jouerLIssueDuTest>[2], 'sl' | 'set'>) =>
-  jouerLIssueDuTest(get, c, { reussi: false, de: null, jet: { porteur: c.id, teste: { skill: { id: 'resistance' } } }, ...o });
+const testRate = (get: Banc['getState'], c: Combatant, { sl, ...o }: Pick<Parameters<typeof jouerLIssueDuTest>[2], 'set'> & { sl: number }) =>
+  jouerLIssueDuTest(get, c, { issue: issueDeMarge(sl), de: null, jet: { porteur: c.id, teste: { skill: { id: 'resistance' } } }, ...o });
 
 describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
   it('symptôme ACTIF = SOURCE du dispatcher (effectSourcesOf) : 3 effets, tous onOwnTestFailed', () => {
@@ -564,7 +565,7 @@ describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
     expect(c.conditions).toEqual([]);
   });
 
-  it('palier « échec normal » (DR ≤ −2) → Sonné seul (ctx.margin lu par slThreshold)', () => {
+  it('palier « échec normal » (DR ≤ −2) → Sonné seul (ctx.issue lu par slThreshold)', () => {
     const c = withCrampes();
     testRate(noBattle(), c, { sl: drFixe(-2) });
     expect(cond(c, 'sonne')?.value).toBe(1);

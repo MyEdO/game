@@ -19,11 +19,13 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { chargeLArme, itemFromTrappingById, libelleMunitionRequise } from '../../engine/items';
 import { fromBrass, toBrass, type Money } from '../../engine/money';
 import { prixDAchat } from '../merchantFlow';
+import { canalDuNoyau } from '../delegationDuPlan';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
 import { modeleDe, type CleDeProgression } from '../../engine/modeleDeProgression';
 import { brancherLeCatalogue, resetRule, setRule } from '../../engine/policy';
 import type { Combatant } from '../../engine/types';
-import { refKey } from '../../engine/careerSlots';
+import { niveauAcheve } from '../../engine/advancement';
+import { refKey, talentMaxReached } from '../../engine/careerSlots';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { careersForSpecies, findTrappingById, plansDeCarriere, species, type PlanDeCarriere } from '../../data/index';
 import { refCouvre, type RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -59,6 +61,7 @@ const aLeTalent = (c: Combatant, id: string) => c.talents.some((t) => t.talentId
 /** La fabrique des ids des objets remis hors partie. */
 const IDS = fabriqueLocale('p');
 const SANS_ARGENT: Money = { gold: 0, silver: 0, brass: 0 };
+const coutDu = (etapes: ReturnType<typeof planDuNiveau>) => etapes.reduce((s, x) => s + x.cout, 0);
 
 describe('plan de carrière hors partie', () => {
   beforeEach(() => brancherLeCatalogue(() => CAT));
@@ -166,6 +169,80 @@ describe('suivreLePlan', () => {
   });
 });
 
+describe('au dernier niveau, son plan achevé, le héros progresse encore dans sa carrière (MyEdO/game#7875 ; LDB 07 l.133 ; CRB 045 l.25)', () => {
+  beforeEach(() => brancherLeCatalogue(() => CAT));
+  afterEach(() => brancherLeCatalogue(null));
+
+  const PLAN = planDeTest('chasseur');
+  const budget = (c: Combatant, px: number, selection?: SelectionDuJeu) => porterParLeBudget(c, { px, argent: SANS_ARGENT }, IDS, sourceDeLaGraine, undefined, selection);
+  /** Un chasseur au niveau 4, les étapes de son plan conseillé achetées, sans PX. */
+  const auSommet = (procedure: CleDeProgression): Combatant => {
+    const c = porterAuNiveau({ ...chasseur(procedure), xp: 0 }, 4, IDS, sourceDeLaGraine);
+    return budget(c, coutDu(planDuNiveau(c, sourceDeLaGraine)));
+  };
+  const nomme = (a: Parameters<SelectionDuJeu>[0]) => a.genre !== 'objet' && rangDansLePlan(PLAN, a) !== undefined;
+
+  it.each(['4e', '5e'] as const)('en %s, son plan est d’une étape, la moins chère de celles que nomme son plan de carrière, puis hors de lui la moins chère de sa carrière', (procedure) => {
+    const h = auSommet(procedure);
+    expect(h.xp).toBe(0);
+    const [etape, ...reste] = planDuNiveau(h, sourceDeLaGraine);
+    expect(reste).toEqual([]);
+    expect(etape.genre !== 'niveau' && nomme(etape)).toBe(true);
+    const seule = (selection: SelectionDuJeu) => pasDuPlan(PLAN).flatMap(({ achat }) => planDuNiveau(h, sourceDeLaGraine, (a) => selection(a) && a.genre === achat.genre
+      && (a.genre === 'carac' || a.genre === 'sort' ? 'id' in achat && a.id === achat.id : 'ref' in achat && a.ref.id === achat.ref.id))).map((x) => x.cout);
+    expect(etape.cout).toBe(Math.min(...seule(() => true)));
+    const [horsDuPlan] = planDuNiveau(h, sourceDeLaGraine, (a) => !nomme(a));
+    expect(horsDuPlan.genre !== 'niveau' && nomme(horsDuPlan)).toBe(false);
+    expect(horsDuPlan.cout).toBe(Math.min(...(['talent', 'competence', 'carac'] as const).flatMap((genre) => planDuNiveau(h, sourceDeLaGraine, (a) => !nomme(a) && a.genre === genre)).map((x) => x.cout)));
+  });
+
+  it.each(['4e', '5e'] as const)('en %s, porterParLeBudget dépense jusqu’à la première étape trop chère', (procedure) => {
+    const porte = budget(auSommet(procedure), 4000);
+    expect(porte.xp).toBeLessThan(planDuNiveau(porte, sourceDeLaGraine)[0].cout);
+    expect(porte.xp).toBeLessThan(2000);
+  });
+
+  it.each(['4e', '5e'] as const)('en %s, suivreLePlan dépense plusieurs étapes puis rend le refus de PX de la suivante', (procedure) => {
+    const banc = ouvrirLeBanc({ catalogue: CAT });
+    const c = { ...auSommet(procedure), xp: 4000 };
+    banc.setState({ party: [c] });
+    const r = suivreLePlan(canalDuNoyau(banc.getState(), banc.getState, c.id), c.id, (jet) => jet.graine, (a) => a.genre !== 'objet');
+    const [apres] = banc.getState().party;
+    expect(r.achats.length).toBeGreaterThan(1);
+    expect(apres.xp).toBe(4000 - r.cout);
+    expect(apres.xp).toBeLessThan(planDuNiveau(apres, sourceDeLaGraine)[0].cout);
+    expect(r.refus).toMatchObject({ motif: 'pxInsuffisantsDuHeros' });
+  });
+
+  it('en 4e, porterAuNiveau achève le dernier niveau sans une étape de plus : la dernière étape du plan est celle qui l’achève', () => {
+    const c = porterAuNiveau({ ...chasseur('4e'), xp: 0 }, 4, IDS, sourceDeLaGraine);
+    const acheve = (h: Combatant) => niveauAcheve(h, 'chasseur', 4);
+    const plan = planDuNiveau(c, sourceDeLaGraine);
+    expect([plan.slice(0, -1), plan].map((etapes) => acheve(budget(c, coutDu(etapes))))).toEqual([false, true]);
+    const porte = porterAuNiveau(c, 4, IDS, sourceDeLaGraine, undefined, undefined, true);
+    const { charAdvances, skills, talents } = auSommet('4e');
+    expect(porte).toMatchObject({ xp: 0, charAdvances, skills, talents });
+  });
+
+  it.each(['4e', '5e'] as const)('en %s, un Talent se reprend jusqu’à son maximum, puis ne revient pas', (procedure) => {
+    const ref = { id: 'robuste' };
+    const seul: SelectionDuJeu = (a) => a.genre === 'talent' && a.ref.id === ref.id;
+    const h = auSommet(procedure);
+    expect(talentMaxReached(h, ref.id), 'prémisse : sous son maximum').toBe(false);
+    expect(planDuNiveau(h, sourceDeLaGraine, seul)).toMatchObject([{ genre: 'talent', ref, fois: 1 }]);
+    const porte = budget(h, 50_000, seul);
+    expect(talentMaxReached(porte, ref.id)).toBe(true);
+    expect(planDuNiveau(porte, sourceDeLaGraine, seul)).toEqual([]);
+  });
+
+  it('une Caractéristique que le noyau refuse cède à la suivante', () => {
+    const h = auSommet('5e');
+    const comble: Combatant = { ...h, charAdvances: { ...h.charAdvances, endurance: 500 } };
+    expect(buildAdvancementView({ ...HORS_COMBAT, catalogue: CAT }, comble).chars.find((r) => r.key === 'endurance')?.nextCost, 'prémisse : table épuisée').toBeNull();
+    expect(planDuNiveau(comble, sourceDeLaGraine, (a) => a.genre === 'carac' && (a.id === 'endurance' || a.id === 'initiative'))).toMatchObject([{ genre: 'carac', id: 'initiative' }]);
+  });
+});
+
 describe('plans de carrière livrés', () => {
   const lanceur = (id: string) => entreeDe('talents', id, catalogueDuProcessus())?.combat?.castingKind !== undefined;
   /** Un héros de niveau 1 de la carrière que `plan` vise, d'une espèce qui y accède, créé selon `procedure`, d'id `id` ;
@@ -195,14 +272,15 @@ describe('plans de carrière livrés', () => {
   const prenantMagieMineure = (plan: PlanDeCarriere) => pasDuPlan(plan, 1).flatMap((p) => (p.achat.genre === 'talent' && entreeDe('talents', p.achat.ref.id, catalogueDuProcessus())?.combat?.castingKind === 'mineure' ? [p.achat.ref.id] : []))[0];
 
   it.each(plansDeCarriere.flatMap((plan) => (['4e', '5e'] as const).flatMap((procedure) => (['défaut', 'hors du plan'] as const).map((talent) => [plan.id, procedure, talent, plan] as const))))(
-    '%s en %s, Talent de carrière %s : le Talent que le plan nomme au niveau n est pris par le plan du niveau et possédé au niveau suivant ; porté par un budget large, chaque pas du plan est atteint et chaque Talent de lanceur connaît un sort qu’il ouvre (MyEdO/game#6622)',
+    '%s en %s, Talent de carrière %s : le Talent que le plan nomme au niveau n est pris par le plan du niveau et possédé au niveau suivant ; porté par le budget de son plan au niveau 4, chaque pas du plan est atteint et chaque Talent de lanceur connaît un sort qu’il ouvre (MyEdO/game#6622)',
     (_id, procedure, talent, plan) => {
       let h = recrue(plan, procedure, talent);
       expect(planDe(h)?.id).toBe(plan.id);
       const ecarts: string[] = [];
       for (let n = 1; n <= 4; n++) {
-        const pris = planDuNiveau(h, sourceDeLaGraine).flatMap((e) => (e.genre === 'talent' ? [e.ref] : []));
-        const apres = n < 4 ? porterAuNiveau(h, n + 1, IDS, sourceDeLaGraine) : porterParLeBudget(h, { px: 100_000, argent: SANS_ARGENT }, IDS, sourceDeLaGraine);
+        const etapes = planDuNiveau(h, sourceDeLaGraine);
+        const pris = etapes.flatMap((e) => (e.genre === 'talent' ? [e.ref] : []));
+        const apres = n < 4 ? porterAuNiveau(h, n + 1, IDS, sourceDeLaGraine) : porterParLeBudget(h, { px: coutDu(etapes), argent: SANS_ARGENT }, IDS, sourceDeLaGraine);
         for (const vise of plan.talents[String(n) as keyof PlanDeCarriere['talents']] ?? []) {
           const nom = `niveau ${n}, ${refKey(vise.id, vise.spec)}`;
           if (!possede(h, vise) && !pris.some((r) => refCouvre(vise, r))) ecarts.push(`${nom} absent du plan du niveau`);

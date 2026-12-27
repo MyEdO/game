@@ -86,14 +86,14 @@ describe('1 bis — `damageArmour` `atHitLocation` : Inscription, volet acide (V
 describe('2 — `augmentWeapon` DÉGRADANT : Défaut (VDM 05)', () => {
   /** Combattant tenant une épée PRÉCISE (Atout `precise` : +10 en attaque, `weaponRollMod`). */
   const wielder = (): Combatant => {
-    const item: ItemInstance = { uid: 'w', label: 'Épée', kind: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', range: null, qualities: [{ id: 'precise' }], enc: 1, equipped: true } as ItemInstance;
+    const item: ItemInstance = { uid: 'w', label: 'Épée', kind: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', range: null, qualities: [{ id: 'precise' }], matiere: 'metal', enc: 1, equipped: true } as ItemInstance;
     const c = dummy({ items: [item], loadouts: [{ id: 'lo', main: 'w' }], activeLoadoutId: 'lo' });
     recomputeLoadout(c);
     return c;
   };
 
   it('la donnée porte le retrait des Atouts par TYPE et le passif d’attaque −1 DR', () => {
-    const augs = opsOf('defaut-metal').filter((o) => o.op === 'augmentWeapon');
+    const augs = opsOf('defaut-metal').filter((o) => o.op === 'augmentWeapon' && o.magie === 'absente');
     expect(augs.length).toBeGreaterThan(0);
     for (const aug of augs) expect(aug).toMatchObject({ removeType: 'atout', passive: [{ op: 'weaponRollMod', phase: 'attaque', drMod: -1 }] });
   });

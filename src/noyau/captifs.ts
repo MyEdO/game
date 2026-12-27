@@ -18,12 +18,13 @@ import { actorStatus, statutTenu } from '../engine/social';
 import { garanti } from '../lib/garanti';
 import { creditBourse, payerLesGages } from './bourseFlow';
 import {
-  avecLaCompagnie,
   compagnieParId,
   effectifDeLaCompagnie,
+  estDetention,
   estDUnJoueur,
   hommesDebout,
   membresDebout,
+  avecLaCompagnie,
   partieDUneBande,
   seJoueAilleurs,
 } from './compagnies';
@@ -53,7 +54,7 @@ export interface Captif extends Garde {
 
 /** Les captifs de la partie, ceux en fiche d'abord. PUR. */
 export const captifsEnJeu = (s: Pick<Jeu, 'detenus' | 'postesDesLieux' | 'compagnies'>): Captif[] => [
-  ...s.detenus.flatMap((detenu): Captif[] => (!detenu.captif ? [] : [{
+  ...s.detenus.filter(estDetention).flatMap((detenu): Captif[] => (!detenu.captif ? [] : [{
     id: detenu.heros.id, nom: nomDe(detenu.heros), nombre: 1, lieu: detenu.lieu.lieu, gardien: detenu.captif.gardien, depuis: detenu.depuis,
     faction: compagnieParId(s, detenu.compagnie)?.faction, rancon: detenu.amende, essai: detenu.essai, detenu,
   }])),

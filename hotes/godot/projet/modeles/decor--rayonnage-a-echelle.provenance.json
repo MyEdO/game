@@ -1,0 +1,13 @@
+{
+  "model": "decor--rayonnage-a-echelle.glb",
+  "model_sha256": "de5a70b0e6e61169fbc4f9f97f0acc83e50b4cb304149adb783bada8061cb5b0",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

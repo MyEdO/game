@@ -205,16 +205,16 @@ describe('atelier', () => {
 
   it('identifier un élément de liste à clé : refusé vide, pris par un autre élément, désigné hors de lui, figé par le code ; accepté sinon, au seul brouillon', () => {
     const perils = jouer(ouvert(), { geste: 'categorie', categorie: 'seaPerils' }, { geste: 'modifier' });
-    const { hazards, tourbillons } = datasetObject('seaPerils');
+    const { hazards, detroits } = datasetObject('seaPerils');
     const designe = hazards.findIndex((h) => h.id === 'debris-marins');
     expect(compendium(perils, { geste: 'identifier', chemin: ['hazards', 0], id: '  ' }).refus).toBe('L’identifiant ne peut pas être vide.');
     expect(compendium(perils, { geste: 'identifier', chemin: ['hazards', 0], id: hazards[1].id }).refus).toBe(`L’identifiant « ${hazards[1].id} » est déjà pris par un autre élément de la liste.`);
     expect(compendium(perils, { geste: 'identifier', chemin: ['hazards', designe], id: 'debris-renommes' }).refus).toMatch(/^D’autres données désignent « debris-marins », son identifiant ne change pas : .*sea-events\.json › /);
     expect(compendium(perils, { geste: 'identifier', chemin: ['hazards'], id: 'x' }).refus).toBe('Cet élément de liste ne porte pas d’identifiant.');
-    const libre = tourbillons.findIndex((t) => t.id === 'maelstrom-primordial');
-    const renomme = compendium(perils, { geste: 'identifier', chemin: ['tourbillons', libre], id: ' maelstrom-ultime ' });
-    expect([renomme.refus, (renomme.atelier!.entree.tourbillons as { id: string }[])[libre].id]).toEqual([null, 'maelstrom-ultime']);
-    expect(datasetObject('seaPerils').tourbillons[libre].id).toBe('maelstrom-primordial');
+    const libre = detroits.findIndex((d) => d.id === 'faible');
+    const renomme = compendium(perils, { geste: 'identifier', chemin: ['detroits', libre], id: ' detroit-infime ' });
+    expect([renomme.refus, (renomme.atelier!.entree.detroits as { id: string }[])[libre].id]).toEqual([null, 'detroit-infime']);
+    expect(datasetObject('seaPerils').detroits[libre].id).toBe('faible');
     const fleuve = jouer(ouvert(), { geste: 'categorie', categorie: 'riverNavigation' }, { geste: 'modifier' });
     expect(compendium(fleuve, { geste: 'identifier', chemin: ['windDirections', 'entries', 0], id: 'travers' }).refus).toBe('L’identifiant « arriere » est déclaré par le moteur : il ne change pas.');
   });

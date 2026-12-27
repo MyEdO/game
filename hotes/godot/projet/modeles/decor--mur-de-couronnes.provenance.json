@@ -1,0 +1,13 @@
+{
+  "model": "decor--mur-de-couronnes.glb",
+  "model_sha256": "0813c599dfedfb6a4d70b95b9d39be43c54acad6ac5c7873612fcd5c3c458b08",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

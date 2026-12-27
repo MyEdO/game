@@ -155,6 +155,7 @@ import {
   traitsDuPhysique,
   type BornesDesPoints,
   type JetsDuPhysique,
+  montantDeNaissance,
 } from '../../engine/creation';
 import { refKey, talentMaxLabel } from '../../engine/careerSlots';
 import { ageDesOptions } from '../../engine/optionsDeCreation';
@@ -890,7 +891,7 @@ function signeEnVue(signe: EntreeDuDataset<'stars'>, cat: Catalogue): Extract<Do
   const lu = (v: string | undefined) => (v ? dataLabel(v) : null);
   return {
     genre: 'signe', id: signe.id, nom: dataLabel(signe.label), renvoi: renvoyable('stars', signe.id, signe.label, cat).renvoi, constellation: lu(rangee.signe), classique: lu(rangee.classique), dates: lu(rangee.dates), apparence: lu(rangee.apparence),
-    attributs: (signe.ops ?? []).flatMap((op) => (op.op === 'charMod' ? [{ cle: op.characteristic, mod: op.mod }] : [])),
+    attributs: (signe.ops ?? []).flatMap((op) => (op.op === 'charMod' ? [{ cle: op.characteristic, mod: montantDeNaissance(op) }] : [])),
   };
 }
 

@@ -10,7 +10,7 @@ import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { garanti } from '../lib/garanti';
 import { ouvrirLesContagions } from './combatFlow';
-import { avecLaCompagnie, compagnieDeLaPlace, compagnieParId, placeDuPorteur, reserveDuHeros } from './compagnies';
+import { avecLaCompagnie, compagnieDeLaPlace, compagnieParId, estDetention, placeDuPorteur, reserveDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import { maladiesALArrivee, ouSeTient, regionDe, type OuSurLaCarte } from './worldMap';
 
@@ -63,7 +63,7 @@ export function eprouverLaRegion(get: Get, set: Set, compagnie: IdDeCompagnie): 
 function ouSeTientLePorteur(s: Jeu, id: string): OuSurLaCarte | undefined {
   const place = placeDuPorteur(s, id);
   if (!place) return undefined;
-  if (place.ou === 'geole') return s.detenus.find((d) => d.heros.id === place.heros.id)?.lieu;
+  if (place.ou === 'geole') return s.detenus.filter(estDetention).find((d) => d.heros.id === place.heros.id)?.lieu;
   return reserveDuHeros(s, place.heros.id)?.membre.lieu?.noeud ?? ouSeTient(s, compagnieDeLaPlace(s, place));
 }
 

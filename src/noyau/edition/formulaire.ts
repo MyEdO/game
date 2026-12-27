@@ -123,14 +123,12 @@ const retirable = (noeud: unknown): boolean => { const r = retraitDuNoeud(noeud)
 const vidableANull = (noeud: unknown): boolean => { const r = retraitDuNoeud(noeud); return r !== false && r.vide === null; };
 
 /** La valeur `valeur` est-elle de la sorte du nœud `noeud`, où la valeur `actuelle` est écrite ? `undefined` : s'il
- *  admet le retrait ; d'un champ à choix, l'une de ses valeurs (`choixDuNoeud`) ; d'un objet, sa valeur neuve
- *  (`valeurNeuveDe`) ; d'une union, l'une de ses variantes à choisir (`variantesAChoisir`), ou de l'union ou de la liste
- *  qu'est sa variante courante ; sinon, et pour une union ou une liste saisie entière, une valeur que le nœud parse sous
+ *  admet le retrait ; d'un objet, sa valeur neuve (`valeurNeuveDe`) ; d'une union, l'une de ses variantes à choisir
+ *  (`variantesAChoisir`), ou de l'union ou de la liste qu'est sa variante courante ; d'un champ à choix, l'une de ses
+ *  valeurs (`choixDuNoeud`) ; sinon, et pour une union ou une liste saisie entière, une valeur que le nœud parse sous
  *  le catalogue `cat`. */
 function admise(noeud: unknown, actuelle: unknown, valeur: unknown, cat: Catalogue): boolean {
   if (valeur === undefined) return retirable(noeud);
-  const choix = choixDuNoeud(noeud, cat);
-  if (choix) return choix.some((o) => o.valeur === valeur);
   if (champsDeclares(noeud)) return memeJsonCanonique(valeur, valeurNeuveDe(noeud, cat));
   const parse = () => parserSousCatalogue(noeud as z.ZodType, valeur, cat).success;
   const union = unionDuNoeud(noeud, cat);
@@ -139,7 +137,8 @@ function admise(noeud: unknown, actuelle: unknown, valeur: unknown, cat: Catalog
     return variantesAChoisir(noeud, actuelle, cat)!.some((v) => memeJsonCanonique(v.valeur, valeur))
       || ((unionDuNoeud(courante, cat) !== undefined || elementDuNoeud(courante) !== undefined) && admise(courante, actuelle, valeur, cat)) || parse();
   }
-  return parse();
+  const choix = choixDuNoeud(noeud, cat);
+  return choix ? choix.some((o) => o.valeur === valeur) : parse();
 }
 
 /** Le conteneur `o` où le champ au chemin `[cle, ...reste]` vaut `valeur`, posé par `champ` (un élément de liste se

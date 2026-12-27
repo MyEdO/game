@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
-import { consommerLaRelance } from '../engine/activeFlags';
+import { consommerLaRelance, relanceGratuite } from '../engine/activeFlags';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { stacks } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -37,7 +37,7 @@ const AURA = sortEnCombat('aura', enSequence(feuilleDOps('target', { op: 'grantT
 const HAUT = sortEnCombat('haut', feuilleDOps('target', AVEUGLE), { domainId: { id: HAUTE } });
 const TEMPETE = sortEnCombat('tempete', enSequence(feuilleDOps('target', AVEUGLE),
   feuilleDOps('caster', { op: 'zone', shape: 'disc', vortex: { mouvements: { id: 'vdm-mouvements-du-vortex' }, auPoint: true } })), { target: { kind: 'area', span: 'radius', meters: 2 } });
-const PARTAGE = sortEnCombat('partage', feuilleDOps('target', { ...affaiblir, mod: 0, tirage: { tire: 'gain', de: { dice: { n: 3, sides: 10 } } } }, { ...affaiblir, characteristic: 'agilite', mod: 0, tirage: { tire: 'gain' } }));
+const PARTAGE = sortEnCombat('partage', feuilleDOps('target', { ...affaiblir, mod: { tire: 'gain', de: { dice: { n: 3, sides: 10 } } } }, { ...affaiblir, characteristic: 'agilite', mod: { tire: 'gain' } }));
 const pousser = (direction: string) => ({ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [{ op: 'push', meters: 4, direction }] }] });
 const errer = (nom: string, direction: string) => sortEnCombat(nom, feuilleDOps('target', { op: 'effetsDeclenches', effects: [{ trigger: 'onTurnStart', on: 'soi', flow: feuilleDOps('target', pousser(direction), { op: 'loseTurn', what: 'movement' }) }] }));
 const ERRE_A_L_EST = errer('erre-a-l-est', 'E');
@@ -138,8 +138,8 @@ describe('Relances gardées pour un Domaine (HEPG 40)', () => {
     const lanceur = acteur('lanceur');
     tracer(lanceur, 6);
     expect(runes(lanceur)).toBe(4);
-    expect([consommerLaRelance(lanceur, 'langue', true, { domaine: 'feu' }), consommerLaRelance(lanceur, 'langue', true), runes(lanceur)]).toEqual([null, null, 4]);
-    expect([!!consommerLaRelance(lanceur, 'langue', true, { domaine: HAUTE }), runes(lanceur)]).toEqual([true, 3]);
+    expect([relanceGratuite(lanceur, 'langue', true, { domaine: 'feu' }), relanceGratuite(lanceur, 'langue', true)]).toEqual([undefined, undefined]);
+    expect([consommerLaRelance(lanceur, relanceGratuite(lanceur, 'langue', true, { domaine: HAUTE })!), runes(lanceur)]).toEqual([true, 3]);
   });
 
   it('perdues hors de portée de bras, gardées à un pas', () => {

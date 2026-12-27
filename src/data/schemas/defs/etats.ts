@@ -8,7 +8,14 @@ import { metaDesChamps, nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import type { Coeur } from '../../../engine/modeleDeProgression';
 import { POLITIQUES_DU_COEUR } from '../../../engine/politiqueDuCoeur';
-import { cibleEtendueSchema, difficultySchema, formulaSchema, gatingDeStatutSchema, stakeFormSchema } from '../grammaire/valeurs';
+import {
+  cibleEtendueSchema,
+  difficultySchema,
+  formulaSchema,
+  gatingDeStatutSchema,
+  stakeFormSchema,
+  perSLSchema,
+} from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import {
   autreSortieSchema,
@@ -19,7 +26,6 @@ import {
   jetSchema,
   mecaniqueDe,
   passifsDe,
-  perSLSchema,
   refuserLesDes,
   REGIMES_DES_EFFETS_DECLENCHES,
   retireParSoinsSchema,
@@ -82,7 +88,6 @@ const doc = document(
     effects: z.array(mecaniqueDe({ ...REGIMES_DES_EFFETS_DECLENCHES, critiquesDeCoque: 'admis' }).triggeredEffect).optional(),
     gating: gatingDeStatutSchema.optional(),
     severity: z.number().optional(),
-    aiThreat: z.number().optional(),
     perStack: z.boolean().optional(),
 
     restrictsAction: z.boolean().optional(),
@@ -111,6 +116,8 @@ const doc = document(
     aLEcheance: mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow.optional(),
     /** CRB 042 l.137 */
     revientSiSaCauseTient: z.literal(true).optional(),
+    /** LDB 43 l.281 */
+    delitDeLeFrapper: z.literal(true).optional(),
     /** EER 084 l.77-85 */
     retireAvec: refs('etat').optional(),
     /** EDOC 12 l.170-192 ; #3045 */
@@ -128,7 +135,6 @@ const doc = document(
     effects: { label: 'Effets déclenchés' },
     gating: { label: 'Restrictions Action/Mouvement/défense', hint: 'Limite Action/Mouvement/défense pendant l’État' },
     severity: { label: 'Sévérité' },
-    aiThreat: { label: 'Menace pour l’IA', hint: 'Poids pris en compte par l’IA pour évaluer la dangerosité de l’État' },
     perStack: { label: 'Par cumul', hint: 'L’effet se recalcule à chaque palier de cumul, pas une seule fois' },
     nonCumulable: { label: 'Ne se cumule pas', hint: 'Un seul pion, quelle que soit la cause — le porteur l’a ou ne l’a pas' },
     restrictsAction: {
@@ -154,6 +160,7 @@ const doc = document(
     aLaSortie: { label: 'À la sortie', hint: 'Effets joués quand le dernier pion de cet État quitte son porteur, quelle que soit la voie, sans tirer de dé' },
     aLEcheance: { label: 'À l’échéance', hint: 'Effets joués quand la durée en Rounds de l’État s’achève, et elle seule ; demande un État qui ne se cumule pas' },
     revientSiSaCauseTient: { label: 'Revient si sa cause tient', hint: 'Retiré par une dépense de réserve à fenêtre, l’État revient à la fin de la fenêtre si son verrou tient encore' },
+    delitDeLeFrapper: { label: 'Le frapper est un délit', hint: 'Attaquer un porteur de l’État est un délit de l’attaquant et de l’auteur de l’État' },
     retireAvec: { label: 'Retiré avec', hint: 'Ce qui retire l’un de ces États retire aussi celui-ci, que le porteur ait l’autre ou non' },
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes du porteur tant qu’il porte l’État' },
     typeDeDegats: { label: 'Type de Dégâts', hint: 'Les effets déclenchés de l’État sont des Dégâts de ce Type : une Immunité à ce Type les annule' },

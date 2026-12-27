@@ -65,7 +65,7 @@ function groupe(items: ItemInstance[] = [], { catalogue = CAT, b = {} as Partial
 function duVaincu(piece: ItemInstance, { size = undefined as Combatant['size'], catalogue = CAT } = {}) {
   const g = groupe([], { catalogue });
   const vaincu = combattantDeTest({ id: 'vaincu', kind: 'ennemi', items: [{ ...piece, equipped: true }], dead: true, ...(size ? { size } : {}) });
-  g.banc.setState({ battle: { ...batailleDeTest([...g.s().party, vaincu]), log: [], butinDesVaincus: true } });
+  g.banc.setState({ battle: { ...batailleDeTest([...g.s().party, vaincu]), order: [...g.s().party.map((h) => h.id), 'vaincu'], turn: 0, log: [], butinDesVaincus: true } });
   expect(checkBattleOver(g.s, g.banc.setState)).toBe(true);
   g.s().fenetreFermer('victoire');
   return g;

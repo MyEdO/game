@@ -252,8 +252,15 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       expect(ouvert(), 'le même héros joue encore').toBe('situation');
       cliquer(onglet('gestes')!);
       const sorts = () => t.racine.querySelector('#barre [data-id="offre/incantation"]')!;
+      const refus = () => t.racine.querySelector('.main .avis-de-la-scene:not(.consigne)');
+      const impossible = t.racine.querySelector<HTMLElement>('.main [data-jeu]')!;
+      impossible.dataset.jeu = JSON.stringify({ type: 'geste-inconnu', args: [] });
+      cliquer(impossible);
+      vi.runAllTimers();
+      expect(refus(), 'le geste refusé dit sa raison').not.toBeNull();
       cliquer(sorts());
       expect([ouvert(), liste() > 0]).toEqual(['gestes', true]);
+      expect(refus(), 'la liste ouverte n’est pas couverte par le refus').toBeNull();
       cliquer(sorts());
       expect([ouvert(), liste()]).toEqual(['gestes', 0]);
     } finally {

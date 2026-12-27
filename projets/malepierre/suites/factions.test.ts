@@ -174,9 +174,11 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
     expect(membresRefuses(o)).toEqual([]);
   });
 
-  it('se fonde chez elle : elle engage sa liste entière, puis joue sa semaine, sans jamais un membre que sa faction refuse', () => {
+  it('se fonde chez elle : riche, elle engage sa liste entière, puis joue trois tours, sans jamais un membre que sa faction refuse', () => {
     const o = rouvrir(menee);
     const s = () => o.partie.etat();
+    jouerLesOps(o, { op: 'money', montant: { brass: 72_000 } });
+    auRepos(o);
     auSiege(o, 'ouvrirLeLieu');
     auSiege(o, 'prendreLOffre', ['campement', 'recruter']);
     const presentes = s().compagnies.filter((c) => c.candidats).flatMap((c) => effectifDeLaCompagnie(s(), c.id).map((h) => h.id));

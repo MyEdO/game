@@ -130,7 +130,7 @@ const PATINES: Readonly<Record<string, { profondeur: number; patine: Patine; ima
   lime: { profondeur: 0.08, patine: 'pierre' }, fieldstone: { profondeur: 1.04, patine: 'pierre' }, clay: { profondeur: 0.88, patine: 'pierre' }, mortar: { profondeur: 0.9, patine: 'pierre' },
   moellon: { profondeur: 1, patine: 'pierre', images: 'prop--pierre-atre' },
   ashlar: { profondeur: 0.4, patine: 'pierre', images: 'structure--mur-de-chateau' },
-  platre: { profondeur: 0.12, patine: 'pierre', images: 'prop--albatre' },
+  platre: { profondeur: 0.12, patine: 'pierre', images: 'prop--albatre' }, planche: { profondeur: 0.6, patine: 'bois', images: 'terrain--plancher' },
   oak: { profondeur: 0.09, patine: 'bois' }, door: { profondeur: 0.11, patine: 'bois' }, ash: { profondeur: 0.84, patine: 'bois' }, worn: { profondeur: 0.8, patine: 'bois' },
 };
 

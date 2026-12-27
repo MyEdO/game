@@ -26,7 +26,7 @@ describe('le thème du kit aux options d’une page (#7617)', () => {
   it('se lit sous les préférences, celui de la page tenu', () => {
     installerLaPage();
     const { lu, pas } = options();
-    expect(lu()).toEqual(['Nuit', 'Bois', null]);
+    expect(lu()).toEqual(['Malepierre', 'Bois', null]);
     expect(pas(1).disabled).toBe(true);
   });
 
@@ -34,10 +34,10 @@ describe('le thème du kit aux options d’une page (#7617)', () => {
     installerLaPage();
     const tenues = { domaine: 'combat', rangs: [0, 6] };
     expect(options(tenues).passer(0)).toBe(tenues);
-    expect(pose()).toBe('nuit');
+    expect(pose()).toBe('malepierre');
     installerLaPage('bois');
-    expect(pose()).toBe('nuit');
-    expect(options().lu()).toEqual(['Sombre', 'Nuit', 'Bois']);
+    expect(pose()).toBe('malepierre');
+    expect(options().lu()).toEqual(['Nuit', 'Malepierre', 'Bois']);
   });
 
   it('une page sans choix gardé prend le sien', () => {

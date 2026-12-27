@@ -37,7 +37,7 @@ const [NAUTILE, NEF, CLOCHE, OXYGENE] = ['nautile-de-test', 'nef-sans-reserve-de
 /** La profondeur sûre de chaque coque de fixture, en pieds. */
 const SURE = 90;
 const SOURCE = { book: 'livre-de-base', page: 1 };
-const immerge = (vrai: boolean) => ({ kind: 'compare' as const, subject: { who: 'caster' as const, field: 'altitude' as const }, op: vrai ? '<' as const : '>=' as const, value: 0 });
+const immerge = (vrai: boolean) => ({ kind: 'compare' as const, subject: { who: 'caster' as const, field: 'altitudeEnPieds' as const }, op: vrai ? '<' as const : '>=' as const, value: 0 });
 const horloge = <F>(minutes: number, on: 'soi' | 'aBord' | 'sonVehicule', flow: F) => ({ trigger: 'onHorloge' as const, tousLes: { minutes }, on, flow });
 const ops = <O>(...liste: O[]) => ({ kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops: liste } });
 const deplacer = (id: string, delta: number) => ops({ op: 'jauge' as const, jauge: { id }, delta });

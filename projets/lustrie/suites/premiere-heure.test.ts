@@ -28,9 +28,21 @@ const PAS = 80;
 
 type JoueurDeSkeggi = ReturnType<typeof ouvrirLaPartieJoueur>;
 
+/** La partie neuve à la graine `graine`, ses compagnies de départ levées, telle que la reprend chaque héros. */
+const neuves = new Map<number, ReturnType<typeof partie.sauver>>();
+function neuve(graine: number) {
+  let lue = neuves.get(graine);
+  if (!lue) {
+    const { o } = ouvrirLaPartieJoueur(partie, { depart: DEPART, graine });
+    neuves.set(graine, (lue = partie.sauver(o, '2026-12-26')));
+    o.partie.fermer();
+  }
+  return lue;
+}
+
 /** La partie neuve du héros prêt `id`, à la graine `graine`, fermée après `jouer`. */
 function avec<R>(id: string, jouer: (j: JoueurDeSkeggi, s: JoueurDeSkeggi['o']['partie']['etat']) => R, graine = 1): R {
-  const j = ouvrirLaPartieJoueur(partie, { depart: DEPART, graine });
+  const j = ouvrirLaPartieJoueur(partie, { depart: DEPART, reprise: neuve(graine) });
   try {
     j.prendre(id, null);
     return jouer(j, j.o.partie.etat);

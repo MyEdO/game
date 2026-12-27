@@ -195,7 +195,7 @@ function subirJusquAuDestin(banc: ReturnType<typeof ouvrirLeBanc>): number {
 
 describe('« Comment ça a pu rater ? » ne dépend pas du chemin du Critique : subi d’office ou suspendu à l’étape Dévier/Subir (LDB 17 l.32)', () => {
   for (const [cas, armer, etapesSelf] of [['nu, Critique subi d’office', () => {}, 0], ['blindé, Critique suspendu à l’étape Dévier/Subir', blinde, 1]] as const) {
-    it(`${cas} : l’Avantage d’avant le coup rendu`, () => {
+    it(`${cas} : l’Avantage d’avant le coup rendu, plus celui de l’échange que H a gagné (LDB 14 l.3)`, () => {
       const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
       const { H, E } = heroFaceAUnEnnemi(banc, testScene());
       poserLElan(H, 3);
@@ -203,7 +203,7 @@ describe('« Comment ça a pu rater ? » ne dépend pas du chemin du Critique : 
       frapper(banc, E, H, [22, 5, 1, 100, 100, 100], MELEE);
       expect(subirJusquAuDestin(banc), 'chemin : étapes Dévier/Subir du Critique sec').toBe(etapesSelf);
       banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
-      expect(vivant(banc, H.id).advantage).toBe(3);
+      expect(vivant(banc, H.id).advantage).toBe(4);
       expect(banc.getState().critiquesSuspendus, 'aucune Blessure critique restée suspendue').toEqual([]);
     });
   }
@@ -292,6 +292,8 @@ describe('« Comment ça a pu rater ? » emporte les Tests que le coup a posés 
     expect(enAttente(banc, id), 'aucun Test du coup évité en attente').toEqual([]);
     draineCascade(banc.getState, 50, poseSurDeNonTombe(de));
   };
+  /** Les genres des effets du coup qui attendent le choix. */
+  const effetsEnAttente = (banc: ReturnType<typeof ouvrirLeBanc>) => { const p = banc.getState().pendingFateSave; return p?.source === 'hit' ? (p.effets ?? []).map((e) => e.genre) : []; };
   const relire = (banc: ReturnType<typeof ouvrirLeBanc>) => { vi.restoreAllMocks(); chargerSurLeBanc(banc, sauverLeBanc(banc)); };
 
   for (const relue of [false, true]) {
@@ -312,19 +314,19 @@ describe('« Comment ça a pu rater ? » emporte les Tests que le coup a posés 
     });
   }
 
-  it('le Test d’un Atout de l’arme, posé après la Blessure létale (Assommante, LDB 62 l.235)', () => {
+  it('le Test d’un Atout de l’arme attend le choix, puis ne se pose pas (Assommante, LDB 62 l.235)', () => {
     const { banc, H, E } = casque(1);
     const avant = etatDuPorteur(H);
     frapper(banc, E, H, [10, 90], { ...MELEE, qualities: [{ id: 'assommante' }] });
     expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100))).toBe('deviation');
     expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit' });
-    expect(enAttente(banc, H.id), 'chemin : le Test de l’Atout en attente').toHaveLength(1);
+    expect([enAttente(banc, H.id), effetsEnAttente(banc)], 'chemin : la touche attend').toEqual([[], expect.arrayContaining(['touche'])]);
     eviterPuisDrainer(banc);
     expect(etatDuPorteur(vivant(banc, H.id))).toEqual(avant);
     expect(banc.getState().critiquesSuspendus).toEqual([]);
   });
 
-  it.each([['derrière la révélation du Critique', REGLES], ['à jouer, le Critique subi à sa fenêtre', SANS_DEROUTE]])('le choix de l’assaillant tenu par le MJ (Constricteur, LDB 85), dont « Renoncer » empêtre aussi : %s', (_cas, regles) => {
+  it.each([['sans Déviation', REGLES], ['le Critique subi à sa fenêtre', SANS_DEROUTE]])('le choix de l’assaillant tenu par le MJ (Constricteur, LDB 85), dont « Renoncer » empêtre aussi : %s', (_cas, regles) => {
     const { banc, H, E } = casque(1, catalogueDuBanc(regles));
     banc.setState((s) => ({ net: { ...s.net, gmSeat: 0 } }));
     E.traits = [...(E.traits ?? []), { id: 'constricteur' }];
@@ -332,7 +334,8 @@ describe('« Comment ça a pu rater ? » emporte les Tests que le coup a posés 
     frapper(banc, E, H, [10, 90], MELEE);
     expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100), () => 'subir')).toBe('deviation');
     expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit' });
-    expect(banc.getState().pendingCascade!.participants.filter((x) => x.kind === 'choixDeclenche').map((x) => [x.actorId, x.committed]), 'chemin : le choix de E en attente').toEqual([[E.id, undefined]]);
+    const choix = () => (banc.getState().pendingCascade?.participants ?? []).filter((x) => x.kind === 'choixDeclenche').map((x) => x.actorId);
+    expect([choix(), effetsEnAttente(banc)], 'chemin : la touche attend').toEqual([[], expect.arrayContaining(['touche'])]);
     eviterPuisDrainer(banc);
     expect(etatDuPorteur(vivant(banc, H.id))).toEqual(avant);
   });
@@ -453,7 +456,7 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
       const { banc, H, E } = duel();
       const avant = { ...etatDuPorteur(H), corruption: H.corruption };
       coupLetal(banc, H, E);
-      expect(dues(banc), 'chemin : l’Exposition du coup au slot').toEqual([[H.id, 'mineure']]);
+      expect(dues(banc), 'elle attend le choix').toEqual([]);
       if (relue) { vi.restoreAllMocks(); chargerSurLeBanc(banc, sauverLeBanc(banc)); }
       eviter(banc);
       expect(dues(banc)).toEqual([]);
@@ -466,14 +469,13 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
       exposer(banc, H, 'majeure');
       exposer(banc, H, 'moderee');
       coupLetal(banc, H, E);
-      expect(dues(banc), 'chemin : celle du coup en queue de file').toEqual([[H.id, 'majeure'], [H.id, 'moderee'], [H.id, 'mineure']]);
       if (relue) { vi.restoreAllMocks(); chargerSurLeBanc(banc, sauverLeBanc(banc)); }
       eviter(banc);
       expect(dues(banc)).toEqual([[H.id, 'majeure'], [H.id, 'moderee']]);
     });
   }
 
-  it('l’Exposition du coup au slot tombe, celle née ensuite hors du coup la remplace', () => {
+  it('l’Exposition née hors du coup pendant le choix reste', () => {
     const { banc, H, E } = duel();
     coupLetal(banc, H, E);
     exposer(banc, H, 'majeure');
@@ -492,20 +494,18 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
     expect([banc.getState().pendingFateSave, dues(banc)], 'chemin : deux coups survécus').toEqual([null, [[T!.id, 'mineure'], [H.id, 'mineure']]]);
     vivant(banc, H.id).wounds.current = 1;
     coupLetal(banc, vivant(banc, H.id), E);
-    expect(dues(banc), 'chemin : l’Exposition du coup létal due').toHaveLength(3);
     eviter(banc);
     expect(dues(banc)).toEqual([[T!.id, 'mineure'], [H.id, 'mineure']]);
   });
 
-  it('l’Exposition que le coup impose à un voisin de sa victime reste', () => {
+  it.each([['eviter', false], ['survivre', true]] as const)('l’Exposition que le coup impose à un voisin de sa victime : %s', (issue, due) => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(REGLES) });
     const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 2 })] }, 'enc-mutants', 'heros');
     H.wounds.current = 1;
     const effet = { trigger: 'onHit', on: { near: 'victime', radiusMeters: 100, centreCompris: true }, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure' }] } } };
     coupLetal(banc, H, E, { ...MELEE, onHitEffects: [effet] } as Weapon);
-    expect(dues(banc).map(([id]) => id).sort(), 'chemin : la victime et son voisin exposés').toEqual([H.id, T!.id].sort());
-    eviter(banc);
-    expect(dues(banc)).toEqual([[T!.id, 'mineure']]);
+    banc.getState().fenetreChoisir('destin', 'issue', issue);
+    expect(dues(banc).some(([id]) => id === T!.id)).toBe(due);
   });
 
   /** Un coup de E qui ne laisse que son Exposition (Vomi corrupteur, arme Inoffensive, armure). */
@@ -553,15 +553,20 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
     expect(dues(banc)).toEqual([[H.id, 'moderee']]);
   });
 
+  /** L'Incantation critique d'un Sort à Dégâts de E qui expose aussi H, son Critique suspendu à l'étape Dévier/Subir. */
+  const sortQuiExpose = (banc: LeBanc, E: Combatant, H: Combatant) => {
+    const sort = { ...(SORT_A_DEGATS as object), effects: { kind: 'sequence', etapes: [
+      ...(SORT_A_DEGATS as { effects: { etapes: object[] } }).effects.etapes,
+      { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure' }] } },
+    ] } } as never;
+    imposerLesD100(1, 100);
+    applyCast(banc.getState, banc.setState, PASSE, E, [H], sort, INCANTATION_CRITIQUE, false, 'critique');
+  };
+
   for (const entreDeux of [false, true]) {
     it(`l’Exposition posée avant le choix Dévier/Subir tombe avec le coup${entreDeux ? ', un autre coup venu avant le choix' : ''}`, () => {
       const { banc, H, E } = deuxHerosBlindes();
-      const sort = { ...(SORT_A_DEGATS as object), effects: { kind: 'sequence', etapes: [
-        ...(SORT_A_DEGATS as { effects: { etapes: object[] } }).effects.etapes,
-        { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure' }] } },
-      ] } } as never;
-      imposerLesD100(1, 100);
-      applyCast(banc.getState, banc.setState, PASSE, E, [H], sort, INCANTATION_CRITIQUE, false, 'critique');
+      sortQuiExpose(banc, E, H);
       expect([dues(banc), banc.getState().critiquesSuspendus.length], 'chemin : l’Exposition due avant le choix').toEqual([[[H.id, 'mineure']], 1]);
       if (entreDeux) applyAttackResult(banc.getState, banc.setState, E, H, MELEE, { hit: false, attackerRoll: 90, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, { suite: { passe: PASSE } });
       expect(subirJusquAuDestin(banc), 'chemin : le Critique suspendu à l’étape Dévier/Subir').toBe(1);
@@ -571,24 +576,24 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
   }
 
   it('changée de nature à sa fenêtre, l’Exposition reste celle du coup', () => {
-    const { banc, H, E } = duel();
-    E.traits = [...(E.traits ?? []), { id: 'vomi-corrupteur' }];
-    coupLetal(banc, H, E, MELEE);
+    const { banc, H, E } = deuxHerosBlindes();
+    sortQuiExpose(banc, E, H);
     banc.getState().jetRegler('corruption', 'nature', 'spirituelle');
     banc.getState().jetLancer('corruption');
     expect(banc.getState().pendingCorruption, 'chemin : la fenêtre changée puis jetée').toMatchObject({ nature: 'spirituelle', roll: expect.any(Number) });
+    imposerLesD100(1, 100);
+    subirJusquAuDestin(banc);
     eviter(banc);
     expect(dues(banc)).toEqual([]);
   });
 
-  it('le Test de seuil que le coup a ouvert (LDB 19 l.70)', () => {
+  it.each([['eviter', [], 20], ['survivre', ['seuil'], 21]] as const)('le Test de seuil que le coup ouvre (LDB 19 l.70) : %s', (issue, niveaux, corruption) => {
     const { banc, H, E } = duel();
     H.corruption = 20;
     const op = { trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruption', amount: 1 }] } } };
     coupLetal(banc, H, E, { ...MELEE, onHitEffects: [op] } as Weapon);
-    expect(dues(banc), 'chemin : le seuil dû').toEqual([[H.id, 'seuil']]);
-    eviter(banc);
-    expect([dues(banc), vivant(banc, H.id).corruption]).toEqual([[], 20]);
+    banc.getState().fenetreChoisir('destin', 'issue', issue);
+    expect([dues(banc), vivant(banc, H.id).corruption]).toEqual([niveaux.map((n) => [H.id, n]), corruption]);
   });
 
   it('« Meurs un autre jour » (l.31) : l’Exposition du coup subi reste due', () => {

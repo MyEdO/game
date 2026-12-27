@@ -46,7 +46,7 @@ export const sameInstance = (a: TraitInstance, b: TraitInstance): boolean =>
   && (a.count ?? null) === (b.count ?? null) && (a.range ?? null) === (b.range ?? null)
   // PROVENANCE comprise : deux instances identiques de sources différentes (Haine (Elfes) d'une
   // mutation et d'une prière) ne sont pas la même — sans elle, le retrait tirerait au hasard.
-  && memeSource(a.src, b.src) && a.objet === b.objet;
+  && memeSource(a.src, b.src) && a.donneur === b.donneur;
 
 /** L'instance `t` de `c` se tait-elle, un effet accordant le même Trait à sa place (`ActiveEffect.traitRemplace`) ? TT 11 l.176 */
 export const traitTu = (c: Combatant, t: TraitInstance): boolean =>

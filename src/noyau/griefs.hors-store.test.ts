@@ -21,9 +21,11 @@ import { tableTotale } from '../lib/tableTotale';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { FaitDuTour } from '../engine/journal';
+import type { Combatant } from '../engine/types';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { compagnieParId } from './compagnies';
+import { ecrireActeur } from './monde/combatants';
+import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { ciblesDuGrief, dansSaPortee, griefsDuMonde } from './griefs';
 import { bourseDeLaCompagnie, conditionCtxDe } from './bourseFlow';
 import { evalCondition, type Condition } from '../engine/flowCore';
@@ -293,6 +295,14 @@ describe('les griefs (MyEdO/game#6501)', () => {
       expect(ciblesDuGrief(o.partie.etat(), grief(OBJETS.or)), 'hors de la jungle, l’auteur n’est plus poursuivi pour l’or').toEqual([]);
       placer(c, RUINES);
       expect(ordreDeLIA(o.partie.etat(), vengeur(OBJETS.stele)).motif, 'la réponse à la stèle chasse l’auteur où elle se tient').toEqual({ but: 'chasser', cible: { lieu: RUINES } });
+      const ordreSous = (pistage: Partial<ReglageDuTour>) => {
+        const s = o.partie.etat();
+        const pisteurs = effectifDeLaCompagnie(s, vengeur(OBJETS.stele)).map((h) => h.id);
+        const PISTAGE: Combatant['skills'][number] = { id: 'pistage', characteristic: 'initiative', advances: 10 };
+        return ordreDeLIA({ ...s, ...ecrireActeur(s, pisteurs, (h) => ({ ...h, skills: [...h.skills.filter((x) => x.id !== 'pistage'), PISTAGE] })), reglageDuTour: { ...REGLAGE, ...pistage } }, vengeur(OBJETS.stele)).ordre;
+      };
+      expect(ordreSous({ vue: 'voisins', pistage: true }), 'sous le pistage, elle le piste').toEqual({ verbe: 'pister', proie: c });
+      expect(ordreSous({ vue: 'voisins' }).verbe).not.toBe('pister');
 
       const steleVengeur = vengeur(OBJETS.stele);
       o = rouverteChangee(o, (data) => ({ ...data, compagnies: data.compagnies!.filter((x) => x.id !== c) }), JEU);

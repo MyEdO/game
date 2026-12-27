@@ -3563,6 +3563,11 @@
       "note": "EERC 027 l.17"
     },
     "caracteristiques": {},
+    "caracteristiquesFixees": {
+      "intelligence": 0,
+      "force-mentale": 0,
+      "sociabilite": 0
+    },
     "ajouteTraits": [
       {
         "id": "corruption",
@@ -3570,6 +3575,10 @@
       },
       {
         "id": "fabrique"
+      },
+      {
+        "id": "immunite",
+        "arg": "critiques"
       },
       {
         "id": "immunite-psychologique"
@@ -3604,6 +3613,11 @@
       "note": "EERC 027 l.17"
     },
     "caracteristiques": {},
+    "caracteristiquesFixees": {
+      "intelligence": 0,
+      "force-mentale": 0,
+      "sociabilite": 0
+    },
     "ajouteTraits": [
       {
         "id": "corruption",
@@ -3611,6 +3625,10 @@
       },
       {
         "id": "fabrique"
+      },
+      {
+        "id": "immunite",
+        "arg": "critiques"
       },
       {
         "id": "immunite-psychologique"
@@ -3650,6 +3668,11 @@
       "note": "EERC 027 l.17"
     },
     "caracteristiques": {},
+    "caracteristiquesFixees": {
+      "intelligence": 0,
+      "force-mentale": 0,
+      "sociabilite": 0
+    },
     "ajouteTraits": [
       {
         "id": "corruption",
@@ -3657,6 +3680,10 @@
       },
       {
         "id": "fabrique"
+      },
+      {
+        "id": "immunite",
+        "arg": "critiques"
       },
       {
         "id": "immunite-psychologique"

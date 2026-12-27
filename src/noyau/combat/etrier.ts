@@ -24,7 +24,6 @@ import { placeCombatant } from '../monde/spawn';
 import { mountOf, nearestFreeFoot, noterLAllure } from '../mount';
 import { courseEnPointsOf } from '../poursuiteComplexe';
 import { auPasEnCombat } from '../problemeDeVehicule';
-import { refusDeLaRecuperation } from './recover';
 import { routeTriggeredTest, runCombatFlow } from './triggeredTest';
 
 const FICHE = 'traine-au-sol';
@@ -85,14 +84,6 @@ export const trainesPar = (battle: Pick<BattleState, 'combatants'>, monture: Com
     const pied = piedPris(c, cat);
     return pied !== undefined && !c.dead && !c.outOfRencontre && sourceDeLEtat(c, pied) === monture.id;
   });
-
-/** Le Test que `c`, le pied pris, peut tenter à cet instant : le pied tiré, sinon la lame. EDOC 07 l.180-182 */
-export function sortieDeLEtrier(battle: BattleState, c: Combatant, cat: Catalogue): { state: string; autrement?: true } | undefined {
-  const state = piedPris(c, cat);
-  if (state === undefined) return undefined;
-  if (!refusDeLaRecuperation(c, state, battle.combatants, cat)) return { state };
-  return refusDeLaRecuperation(c, state, battle.combatants, cat, true) ? undefined : { state, autrement: true };
-}
 
 /** `c` et son couple viennent de suivre `chemin` : l'allure de sa monture (`noterLAllure`), et ceux qu'elle traîne à sa suite.
  *  EDOC 07 l.182 */

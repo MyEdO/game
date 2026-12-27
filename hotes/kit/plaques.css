@@ -75,7 +75,7 @@ button.plaque:is(.armee,[aria-pressed=true]):hover:not(:disabled)>div{color:var(
 .plaque.carte.courte .n{font-size:13px;line-height:12px}
 .plaque.carte.courte .c{flex:none;font-family:"Grenze Gotisch";font-weight:600;font-size:14px;line-height:15px;-webkit-line-clamp:1}
 .plaque.carte:is(.armee,[aria-pressed=true]):not(.choisie) :is(.n,.valeur){color:var(--encre)}
-.plaque.carte:is(.armee,[aria-pressed=true]):not(.choisie) :is(.c,.rub,.glose){color:var(--encre-2);text-shadow:none}
+.plaque.carte:is(.armee,[aria-pressed=true]):not(.choisie) :is(.c,.rub,.glose){color:var(--encre);text-shadow:none}
 .plaque.carte.fermee :is(.n,.c){color:var(--eteint)}
 /* la carte à corps (une mesure, une ligne d'état sous le sous-titre) : sa hauteur suit, son sous-titre sur une ligne,
    tronqué par points de suspension, son nom sur une ligne au corps où il tient entier

@@ -431,7 +431,7 @@ export const FENETRE_DE_COMBAT = {
         phrase: { zone: 'fenetre.corps', ids: ['phrase', 'modificateur/'] },
         rangees: { zone: 'fenetre.corps', ids: ['rangees', 'rangee/'] },
         enjeu: { zone: 'fenetre.corps', ids: ['enjeu'] },
-        notes: { zone: 'fenetre.corps', ids: ['note', 'sansEquipe', 'tirDansLeTas', 'tirImmobile', 'bloque', 'drNet', 'issue', 'attente'] },
+        notes: { zone: 'fenetre.corps', ids: ['note', 'sansEquipe', 'sansEffet', 'tirDansLeTas', 'tirImmobile', 'bloque', 'drNet', 'issue', 'attente'] },
         relance: { zone: 'fenetre.corps', ids: ['relance'] },
         consequences: { zone: 'fenetre.corps', ids: ['consequence/'] },
         drNet: { zone: 'fenetre.corps', ids: ['drNet'] },
@@ -709,7 +709,7 @@ const consequencesDuJet = (els: readonly Element[], d: DessinsDeLHote): string =
 const note = (e: Element, d: DessinsDeLHote): string =>
   e.type === 'ligne' ? `<p data-texte="note">${esc(e.texte)}</p>` : e.type === 'puce' ? etiquette({ texte: esc([e.libelle, e.valeur].filter(Boolean).join(' ')) }) : dessinerLesElements([e], d);
 
-/** Une valeur d'un choix sans dé en carte, armée quand elle est retenue, fermée de son refus : son nom, ce qu'elle
+/** Une valeur d'un choix sans dé en carte, armée quand elle est retenue ou prend le focus, fermée de son refus : son nom, ce qu'elle
  *  désigne ouvert (`page`) : le portrait du combattant qu'elle nomme, ses lignes l'une sous l'autre (une puce, son
  *  libellé et sa valeur), sa `marque` ; son détail entier en bulle, sauf quand la carte le montre tout (`entiere`) ; funeste quand ce qu'elle désigne alerte. */
 export function carteDeLaValeur(b: Bouton, d: DessinsDeLHote, entiere = false): string {
@@ -720,7 +720,7 @@ export function carteDeLaValeur(b: Bouton, d: DessinsDeLHote, entiere = false): 
   return carte({
     nom: esc(b.libelle), sous: lignes.join(`${separateur()}<br>`) || enLigne(b.detail ?? ''), titre: entiere && !lignes.length ? '' : esc(b.detail ?? ''), attrs: gesteDuBouton(b),
     portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'moyen') : '', marque: marque?.type === 'puce' ? esc([marque.valeur, marque.libelle].filter(Boolean).join(' ')) : '',
-    armee: b.presse, fermee: b.refus !== null, funeste: b.page?.ton === 'alerte',
+    armee: b.presse || b.focus, fermee: b.refus !== null, funeste: b.page?.ton === 'alerte',
   });
 }
 

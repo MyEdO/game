@@ -11,7 +11,296 @@
   "presetsPnj": [],
   "objets": [],
   "etats": [],
-  "ambitions": [],
+  "ambitions": [
+   {
+    "id": "ambition-bande-de-mordheim",
+    "titre": "Faire fortune dans les ruines",
+    "desc": "Une cité entière à ramasser, et une pierre verte que tout l’Empire achète.",
+    "sorte": {
+     "id": "ambition-de-groupe-longue"
+    },
+    "etapes": [
+     {
+      "id": "bande-de-mordheim-tient-la-fosse",
+      "desc": "La bande tient la Fosse.",
+      "quand": {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "fosse"
+        }
+       },
+       "tenant": {
+        "factionDuGroupe": true
+       }
+      }
+     },
+     {
+      "id": "bande-de-mordheim-tient-la-cite",
+      "desc": "La bande tient douze quartiers.",
+      "quand": {
+       "kind": "lieuxTenus",
+       "faction": {
+        "id": "bande-de-mordheim"
+       },
+       "min": 12
+      }
+     }
+    ]
+   },
+   {
+    "id": "ambition-repurgateurs",
+    "titre": "Brûler ce que la comète a laissé",
+    "desc": "La cité est perdue. Il reste à le lui faire savoir.",
+    "sorte": {
+     "id": "ambition-de-groupe-longue"
+    },
+    "etapes": [
+     {
+      "id": "repurgateurs-tient-la-fosse",
+      "desc": "La bande tient la Fosse.",
+      "quand": {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "fosse"
+        }
+       },
+       "tenant": {
+        "factionDuGroupe": true
+       }
+      }
+     },
+     {
+      "id": "repurgateurs-tient-la-cite",
+      "desc": "La bande tient douze quartiers.",
+      "quand": {
+       "kind": "lieuxTenus",
+       "faction": {
+        "id": "repurgateurs"
+       },
+       "min": 12
+      }
+     }
+    ]
+   },
+   {
+    "id": "ambition-soeurs-de-sigmar",
+    "titre": "Enterrer la pierre verte",
+    "desc": "Chaque éclat rendu à la terre est une prière. Il y en a des milliers.",
+    "sorte": {
+     "id": "ambition-de-groupe-longue"
+    },
+    "etapes": [
+     {
+      "id": "soeurs-de-sigmar-tient-la-fosse",
+      "desc": "La bande tient la Fosse.",
+      "quand": {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "fosse"
+        }
+       },
+       "tenant": {
+        "factionDuGroupe": true
+       }
+      }
+     },
+     {
+      "id": "soeurs-de-sigmar-tient-la-cite",
+      "desc": "La bande tient douze quartiers.",
+      "quand": {
+       "kind": "lieuxTenus",
+       "faction": {
+        "id": "soeurs-de-sigmar"
+       },
+       "min": 12
+      }
+     }
+    ]
+   },
+   {
+    "id": "ambition-mercenaires-de-marienburg",
+    "titre": "Rentabiliser la cité",
+    "desc": "Marienburg a investi. Marienburg attend un retour.",
+    "sorte": {
+     "id": "ambition-de-groupe-longue"
+    },
+    "etapes": [
+     {
+      "id": "mercenaires-de-marienburg-tient-la-fosse",
+      "desc": "La bande tient la Fosse.",
+      "quand": {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "fosse"
+        }
+       },
+       "tenant": {
+        "factionDuGroupe": true
+       }
+      }
+     },
+     {
+      "id": "mercenaires-de-marienburg-tient-la-cite",
+      "desc": "La bande tient douze quartiers.",
+      "quand": {
+       "kind": "lieuxTenus",
+       "faction": {
+        "id": "mercenaires-de-marienburg"
+       },
+       "min": 12
+      }
+     }
+    ]
+   },
+   {
+    "id": "ambition-culte-des-possedes",
+    "titre": "Répondre à la voix de la Fosse",
+    "desc": "Elle appelle la nuit. Elle appelle aussi le jour, maintenant.",
+    "sorte": {
+     "id": "ambition-de-groupe-longue"
+    },
+    "etapes": [
+     {
+      "id": "culte-des-possedes-tient-la-fosse",
+      "desc": "La bande tient la Fosse.",
+      "quand": {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "fosse"
+        }
+       },
+       "tenant": {
+        "factionDuGroupe": true
+       }
+      }
+     },
+     {
+      "id": "culte-des-possedes-tient-la-cite",
+      "desc": "La bande tient douze quartiers.",
+      "quand": {
+       "kind": "lieuxTenus",
+       "faction": {
+        "id": "culte-des-possedes"
+       },
+       "min": 12
+      }
+     }
+    ]
+   },
+   {
+    "id": "ambition-clan-eshin",
+    "titre": "Voler la cité rue après rue",
+    "desc": "Les choses-hommes regardent devant elles. Jamais en dessous, non-non.",
+    "sorte": {
+     "id": "ambition-de-groupe-longue"
+    },
+    "etapes": [
+     {
+      "id": "clan-eshin-tient-la-fosse",
+      "desc": "La bande tient la Fosse.",
+      "quand": {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "fosse"
+        }
+       },
+       "tenant": {
+        "factionDuGroupe": true
+       }
+      }
+     },
+     {
+      "id": "clan-eshin-tient-la-cite",
+      "desc": "La bande tient douze quartiers.",
+      "quand": {
+       "kind": "lieuxTenus",
+       "faction": {
+        "id": "clan-eshin"
+       },
+       "min": 12
+      }
+     }
+    ]
+   },
+   {
+    "id": "ambition-morts-vivants",
+    "titre": "Lever une cour de silencieux",
+    "desc": "Mordheim compte plus de morts que de vivants. Il ne leur manque qu’un maître.",
+    "sorte": {
+     "id": "ambition-de-groupe-longue"
+    },
+    "etapes": [
+     {
+      "id": "morts-vivants-tient-la-fosse",
+      "desc": "La bande tient la Fosse.",
+      "quand": {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "fosse"
+        }
+       },
+       "tenant": {
+        "factionDuGroupe": true
+       }
+      }
+     },
+     {
+      "id": "morts-vivants-tient-la-cite",
+      "desc": "La bande tient douze quartiers.",
+      "quand": {
+       "kind": "lieuxTenus",
+       "faction": {
+        "id": "morts-vivants"
+       },
+       "min": 12
+      }
+     }
+    ]
+   },
+   {
+    "id": "ambition-peaux-vertes",
+    "titre": "Cogner tout le monde",
+    "desc": "Y a plein de monde. Ça tombe bien.",
+    "sorte": {
+     "id": "ambition-de-groupe-longue"
+    },
+    "etapes": [
+     {
+      "id": "peaux-vertes-tient-la-fosse",
+      "desc": "La bande tient la Fosse.",
+      "quand": {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "fosse"
+        }
+       },
+       "tenant": {
+        "factionDuGroupe": true
+       }
+      }
+     },
+     {
+      "id": "peaux-vertes-tient-la-cite",
+      "desc": "La bande tient douze quartiers.",
+      "quand": {
+       "kind": "lieuxTenus",
+       "faction": {
+        "id": "peaux-vertes"
+       },
+       "min": 12
+      }
+     }
+    ]
+   }
+  ],
   "origines": [],
   "clotures": [
    {
@@ -52,7 +341,7 @@
        "kind": "not",
        "of": {
         "kind": "membresVivants",
-        "min": 5
+        "min": 3
        }
       }
      ]
@@ -5762,41 +6051,353 @@
      }
     },
     {
-     "id": "marchand",
+     "id": "hedda",
      "kind": "personnage",
+     "pos": {
+      "x": 10,
+      "y": 8
+     },
+     "label": "Hedda la Borgne",
+     "facing": "S",
      "creature": {
       "id": "humain"
      },
-     "pos": {
-      "x": 22,
-      "y": 11
+     "carrieres": {
+      "agitateur": 2
      },
-     "merchant": {
-      "archetype": {
-       "id": "armurier"
-      },
-      "settlement": "ville"
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-cramoisi"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "recruteur"
      }
     },
     {
-     "id": "taverniere",
+     "id": "aubergiste",
      "kind": "personnage",
+     "pos": {
+      "x": 5,
+      "y": 13
+     },
+     "label": "Gerda Bierfass",
+     "facing": "E",
      "creature": {
       "id": "humain"
      },
+     "carrieres": {
+      "villageois": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ocre"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "auberge"
+     }
+    },
+    {
+     "id": "kolb",
+     "kind": "personnage",
+     "pos": {
+      "x": 22,
+      "y": 9
+     },
+     "label": "Maître Kolb",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "artisan": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "cuir-brun"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "forge"
+     }
+    },
+    {
+     "id": "otto",
+     "kind": "personnage",
+     "pos": {
+      "x": 18,
+      "y": 15
+     },
+     "label": "Otto Silberlicht",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "marchand": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-vert-sombre"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "comptoir"
+     }
+    },
+    {
+     "id": "wenzel",
+     "kind": "personnage",
      "pos": {
       "x": 6,
-      "y": 12
+      "y": 7
      },
-     "merchant": {
-      "archetype": {
-       "id": "taverniere"
-      },
-      "settlement": "ville"
+     "label": "Wenzel",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "soldat": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-bleu-gris"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "campement"
+     }
+    },
+    {
+     "id": "walburga",
+     "kind": "personnage",
+     "pos": {
+      "x": 6,
+      "y": 9
+     },
+     "label": "Sœur Walburga",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "nonne": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ecru"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "walburga"
+     }
+    },
+    {
+     "id": "guet",
+     "kind": "personnage",
+     "pos": {
+      "x": 18,
+      "y": 4
+     },
+     "label": "Dieter, du guet d’Essen",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "garde": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-rouge"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "guet"
      }
     }
    ],
-   "dialogues": [],
+   "dialogues": [
+    {
+     "id": "walburga",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "« Asseyez-vous. Non, pas là, il y a du sang. Montrez-moi où vous avez mal. »\n\n*Elle lave ses mains dans une eau déjà rouge.*",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Personne n’est blessé. Pas encore. »",
+         "next": {
+          "id": "pas-encore"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Où fait-on soigner les blessés graves ? »",
+         "next": {
+          "id": "ou"
+         }
+        },
+        {
+         "id": "r3",
+         "label": "« La pierre verte rend-elle malade ? »",
+         "next": {
+          "id": "pierre"
+         }
+        },
+        {
+         "id": "r4",
+         "label": "« Une autre fois, ma sœur. »"
+        }
+       ]
+      },
+      {
+       "id": "pas-encore",
+       "desc": "« Alors vous n’êtes pas encore allés dans la cité. Revenez me voir après. Tout le monde revient me voir après. Enfin, presque tout le monde. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Où fait-on soigner les blessés graves ? »",
+         "next": {
+          "id": "ou"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Une autre fois, ma sœur. »"
+        }
+       ]
+      },
+      {
+       "id": "ou",
+       "desc": "« Ici, je bande et je prie. Pour recoudre, il faut un hospice. Il y en a un au Havre de Sigmar, au nord. Et des lits au Temple de Morr et au Roc, si leurs maîtres vous laissent entrer. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« La pierre verte rend-elle malade ? »",
+         "next": {
+          "id": "pierre"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Merci, ma sœur. »"
+        }
+       ]
+      },
+      {
+       "id": "pierre",
+       "desc": "« J’ai soigné un homme qui en gardait un éclat dans sa poche. Un petit. »\n\n*Elle regarde sa propre main, et compte ses doigts.*\n\n« Il en avait sept, à la fin. Ne la gardez pas sur vous. Vendez-la, enterrez-la, mais ne la gardez pas. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Merci, ma sœur. »"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "guet",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "« Halte. Ah, vous sortez ? Alors ce n’est pas halte. C’est bonne chance. »\n\n*Il note quelque chose sur une planche. La colonne des départs est bien plus longue que celle des retours.*",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Qu’y a-t-il derrière cette porte ? »",
+         "next": {
+          "id": "porte"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Qui tient les rues, en ce moment ? »",
+         "next": {
+          "id": "rues"
+         }
+        },
+        {
+         "id": "r3",
+         "label": "« On y retourne. »"
+        }
+       ]
+      },
+      {
+       "id": "porte",
+       "desc": "« La route, puis la Porte Sud. Les gens d’Essen passent par là, il n’y a pas d’autre chemin. Fouillez l’arche avant de passer dessous. Ceux d’hier ne l’ont pas fait. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Qui tient les rues, en ce moment ? »",
+         "next": {
+          "id": "rues"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« On y retourne. »"
+        }
+       ]
+      },
+      {
+       "id": "rues",
+       "desc": "« Ça change chaque semaine. Regardez votre plan avant de partir : ce qui est à quelqu’un porte sa couleur. Ce qui n’est à personne, c’est pire. On ne sait pas pourquoi. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Qu’y a-t-il derrière cette porte ? »",
+         "next": {
+          "id": "porte"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« On y retourne. »"
+        }
+       ]
+      }
+     ]
+    }
+   ],
    "triggers": [
     {
      "id": "ouverture",
@@ -5833,6 +6434,130 @@
            "type": "setFlag",
            "flag": "mittherbst",
            "value": true
+          }
+         }
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "delayedEffect",
+         "afterDays": 7,
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "premiere-semaine",
+           "value": true
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "fil",
+     "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 30,
+      "h": 24
+     },
+     "when": {
+      "kind": "all",
+      "of": [
+       {
+        "kind": "factionDuGroupe",
+        "faction": {
+         "id": "bande-de-mordheim"
+        }
+       },
+       {
+        "kind": "flag",
+        "expr": "!fil-ouvert"
+       }
+      ]
+     },
+     "once": true,
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "fil-ouvert"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "poserAmbition",
+         "ambitionId": "ambition-bande-de-mordheim"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setObjective",
+         "id": "lever-une-bande",
+         "titre": "Lever une bande qui tienne une rue",
+         "desc": "Hedda connaît tous les bras à louer du camp.",
+         "vers": {
+          "lieu": {
+           "id": "bourg"
+          },
+          "qui": "hedda"
+         },
+         "quand": {
+          "kind": "flag",
+          "expr": "premiere-semaine"
+         },
+         "auSolde": {
+          "kind": "effet",
+          "effet": {
+           "type": "setObjective",
+           "id": "bande-de-mordheim-premier-quartier",
+           "titre": "Prendre la Porte Sud",
+           "desc": "Une bande qui tient une rue, on la paie. La Porte Sud est la plus proche d’Essen, et personne ne la garde bien longtemps.",
+           "vers": {
+            "lieu": {
+             "id": "porte-sud"
+            }
+           },
+           "quand": {
+            "kind": "lieuxTenus",
+            "faction": {
+             "id": "bande-de-mordheim"
+            },
+            "min": 1
+           },
+           "auSolde": {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "bande-de-mordheim-la-fosse",
+             "titre": "Prendre la Fosse",
+             "desc": "La comète est tombée là. Qui tient la Fosse tient la pierre verte, et toute la cité vient lui parler.",
+             "vers": {
+              "lieu": {
+               "id": "fosse"
+              }
+             },
+             "quand": {
+              "kind": "tenant",
+              "lieu": {
+               "lieu": {
+                "id": "fosse"
+               }
+              },
+              "tenant": {
+               "factionDuGroupe": true
+              }
+             }
+            }
+           }
           }
          }
         }
@@ -18280,7 +19005,98 @@
     }
    ],
    "dialogues": [],
-   "triggers": [],
+   "triggers": [
+    {
+     "id": "fil",
+     "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 23
+     },
+     "when": {
+      "kind": "all",
+      "of": [
+       {
+        "kind": "factionDuGroupe",
+        "faction": {
+         "id": "clan-eshin"
+        }
+       },
+       {
+        "kind": "flag",
+        "expr": "!fil-ouvert"
+       }
+      ]
+     },
+     "once": true,
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "fil-ouvert"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "poserAmbition",
+         "ambitionId": "ambition-clan-eshin"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setObjective",
+         "id": "clan-eshin-premier-quartier",
+         "titre": "Prendre la Tour de l’Horloge",
+         "desc": "Haut perché, bon guet, bonnes ombres. Le clan la veut vite-vite, avant les autres.",
+         "vers": {
+          "lieu": {
+           "id": "horloge"
+          }
+         },
+         "quand": {
+          "kind": "lieuxTenus",
+          "faction": {
+           "id": "clan-eshin"
+          },
+          "min": 2
+         },
+         "auSolde": {
+          "kind": "effet",
+          "effet": {
+           "type": "setObjective",
+           "id": "clan-eshin-la-fosse",
+           "titre": "Prendre la Fosse",
+           "desc": "La comète est tombée là. Qui tient la Fosse tient la pierre verte, et toute la cité vient lui parler.",
+           "vers": {
+            "lieu": {
+             "id": "fosse"
+            }
+           },
+           "quand": {
+            "kind": "tenant",
+            "lieu": {
+             "lieu": {
+              "id": "fosse"
+             }
+            },
+            "tenant": {
+             "factionDuGroupe": true
+            }
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   ],
    "encounters": [
     {
      "id": "rencontre",
@@ -21679,7 +22495,98 @@
     }
    ],
    "dialogues": [],
-   "triggers": [],
+   "triggers": [
+    {
+     "id": "fil",
+     "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 23
+     },
+     "when": {
+      "kind": "all",
+      "of": [
+       {
+        "kind": "factionDuGroupe",
+        "faction": {
+         "id": "mercenaires-de-marienburg"
+        }
+       },
+       {
+        "kind": "flag",
+        "expr": "!fil-ouvert"
+       }
+      ]
+     },
+     "once": true,
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "fil-ouvert"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "poserAmbition",
+         "ambitionId": "ambition-mercenaires-de-marienburg"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setObjective",
+         "id": "mercenaires-de-marienburg-premier-quartier",
+         "titre": "Prendre la Tour de l’Horloge",
+         "desc": "De là-haut, on voit venir la concurrence. Les bailleurs aiment savoir où va leur argent.",
+         "vers": {
+          "lieu": {
+           "id": "horloge"
+          }
+         },
+         "quand": {
+          "kind": "lieuxTenus",
+          "faction": {
+           "id": "mercenaires-de-marienburg"
+          },
+          "min": 2
+         },
+         "auSolde": {
+          "kind": "effet",
+          "effet": {
+           "type": "setObjective",
+           "id": "mercenaires-de-marienburg-la-fosse",
+           "titre": "Prendre la Fosse",
+           "desc": "La comète est tombée là. Qui tient la Fosse tient la pierre verte, et toute la cité vient lui parler.",
+           "vers": {
+            "lieu": {
+             "id": "fosse"
+            }
+           },
+           "quand": {
+            "kind": "tenant",
+            "lieu": {
+             "lieu": {
+              "id": "fosse"
+             }
+            },
+            "tenant": {
+             "factionDuGroupe": true
+            }
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   ],
    "encounters": [
     {
      "id": "rencontre",
@@ -32657,7 +33564,98 @@
     }
    ],
    "dialogues": [],
-   "triggers": [],
+   "triggers": [
+    {
+     "id": "fil",
+     "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 23
+     },
+     "when": {
+      "kind": "all",
+      "of": [
+       {
+        "kind": "factionDuGroupe",
+        "faction": {
+         "id": "culte-des-possedes"
+        }
+       },
+       {
+        "kind": "flag",
+        "expr": "!fil-ouvert"
+       }
+      ]
+     },
+     "once": true,
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "fil-ouvert"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "poserAmbition",
+         "ambitionId": "ambition-culte-des-possedes"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setObjective",
+         "id": "culte-des-possedes-premier-quartier",
+         "titre": "Prendre le quartier des Marchands",
+         "desc": "La voix veut un chemin vers elle. Il commence de l’autre côté de la rue.",
+         "vers": {
+          "lieu": {
+           "id": "marchands"
+          }
+         },
+         "quand": {
+          "kind": "lieuxTenus",
+          "faction": {
+           "id": "culte-des-possedes"
+          },
+          "min": 2
+         },
+         "auSolde": {
+          "kind": "effet",
+          "effet": {
+           "type": "setObjective",
+           "id": "culte-des-possedes-la-fosse",
+           "titre": "Prendre la Fosse",
+           "desc": "La comète est tombée là. Qui tient la Fosse tient la pierre verte, et toute la cité vient lui parler.",
+           "vers": {
+            "lieu": {
+             "id": "fosse"
+            }
+           },
+           "quand": {
+            "kind": "tenant",
+            "lieu": {
+             "lieu": {
+              "id": "fosse"
+             }
+            },
+            "tenant": {
+             "factionDuGroupe": true
+            }
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   ],
    "encounters": [
     {
      "id": "rencontre",
@@ -45821,7 +46819,98 @@
     }
    ],
    "dialogues": [],
-   "triggers": [],
+   "triggers": [
+    {
+     "id": "fil",
+     "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 23
+     },
+     "when": {
+      "kind": "all",
+      "of": [
+       {
+        "kind": "factionDuGroupe",
+        "faction": {
+         "id": "soeurs-de-sigmar"
+        }
+       },
+       {
+        "kind": "flag",
+        "expr": "!fil-ouvert"
+       }
+      ]
+     },
+     "once": true,
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "fil-ouvert"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "poserAmbition",
+         "ambitionId": "ambition-soeurs-de-sigmar"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setObjective",
+         "id": "soeurs-de-sigmar-premier-quartier",
+         "titre": "Garder le Pont du Milieu",
+         "desc": "Tout ce qui sort de la Fosse passe par ce pont. Prenez-le, et plus rien de vert ne passera.",
+         "vers": {
+          "lieu": {
+           "id": "pont"
+          }
+         },
+         "quand": {
+          "kind": "lieuxTenus",
+          "faction": {
+           "id": "soeurs-de-sigmar"
+          },
+          "min": 2
+         },
+         "auSolde": {
+          "kind": "effet",
+          "effet": {
+           "type": "setObjective",
+           "id": "soeurs-de-sigmar-la-fosse",
+           "titre": "Prendre la Fosse",
+           "desc": "La comète est tombée là. Qui tient la Fosse tient la pierre verte, et toute la cité vient lui parler.",
+           "vers": {
+            "lieu": {
+             "id": "fosse"
+            }
+           },
+           "quand": {
+            "kind": "tenant",
+            "lieu": {
+             "lieu": {
+              "id": "fosse"
+             }
+            },
+            "tenant": {
+             "factionDuGroupe": true
+            }
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   ],
    "encounters": [
     {
      "id": "rencontre",
@@ -49907,7 +50996,98 @@
     }
    ],
    "dialogues": [],
-   "triggers": [],
+   "triggers": [
+    {
+     "id": "fil",
+     "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 23
+     },
+     "when": {
+      "kind": "all",
+      "of": [
+       {
+        "kind": "factionDuGroupe",
+        "faction": {
+         "id": "peaux-vertes"
+        }
+       },
+       {
+        "kind": "flag",
+        "expr": "!fil-ouvert"
+       }
+      ]
+     },
+     "once": true,
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "fil-ouvert"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "poserAmbition",
+         "ambitionId": "ambition-peaux-vertes"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setObjective",
+         "id": "peaux-vertes-premier-quartier",
+         "titre": "Prendre les Baraquements",
+         "desc": "C’est plein d’armes, et c’est à côté. On y va, on tape, c’est à nous.",
+         "vers": {
+          "lieu": {
+           "id": "baraquements"
+          }
+         },
+         "quand": {
+          "kind": "lieuxTenus",
+          "faction": {
+           "id": "peaux-vertes"
+          },
+          "min": 2
+         },
+         "auSolde": {
+          "kind": "effet",
+          "effet": {
+           "type": "setObjective",
+           "id": "peaux-vertes-la-fosse",
+           "titre": "Prendre la Fosse",
+           "desc": "La comète est tombée là. Qui tient la Fosse tient la pierre verte, et toute la cité vient lui parler.",
+           "vers": {
+            "lieu": {
+             "id": "fosse"
+            }
+           },
+           "quand": {
+            "kind": "tenant",
+            "lieu": {
+             "lieu": {
+              "id": "fosse"
+             }
+            },
+            "tenant": {
+             "factionDuGroupe": true
+            }
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   ],
    "encounters": [
     {
      "id": "rencontre",
@@ -78335,7 +79515,98 @@
     }
    ],
    "dialogues": [],
-   "triggers": [],
+   "triggers": [
+    {
+     "id": "fil",
+     "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 23
+     },
+     "when": {
+      "kind": "all",
+      "of": [
+       {
+        "kind": "factionDuGroupe",
+        "faction": {
+         "id": "repurgateurs"
+        }
+       },
+       {
+        "kind": "flag",
+        "expr": "!fil-ouvert"
+       }
+      ]
+     },
+     "once": true,
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "fil-ouvert"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "poserAmbition",
+         "ambitionId": "ambition-repurgateurs"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setObjective",
+         "id": "repurgateurs-premier-quartier",
+         "titre": "Purger le quartier des Artisans",
+         "desc": "On a vu des lueurs vertes dans les ateliers. Prenez le quartier, et tenez-le : le feu prendra mieux ensuite.",
+         "vers": {
+          "lieu": {
+           "id": "artisans"
+          }
+         },
+         "quand": {
+          "kind": "lieuxTenus",
+          "faction": {
+           "id": "repurgateurs"
+          },
+          "min": 2
+         },
+         "auSolde": {
+          "kind": "effet",
+          "effet": {
+           "type": "setObjective",
+           "id": "repurgateurs-la-fosse",
+           "titre": "Prendre la Fosse",
+           "desc": "La comète est tombée là. Qui tient la Fosse tient la pierre verte, et toute la cité vient lui parler.",
+           "vers": {
+            "lieu": {
+             "id": "fosse"
+            }
+           },
+           "quand": {
+            "kind": "tenant",
+            "lieu": {
+             "lieu": {
+              "id": "fosse"
+             }
+            },
+            "tenant": {
+             "factionDuGroupe": true
+            }
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   ],
    "encounters": [
     {
      "id": "rencontre",
@@ -82115,7 +83386,98 @@
     }
    ],
    "dialogues": [],
-   "triggers": [],
+   "triggers": [
+    {
+     "id": "fil",
+     "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 23
+     },
+     "when": {
+      "kind": "all",
+      "of": [
+       {
+        "kind": "factionDuGroupe",
+        "faction": {
+         "id": "morts-vivants"
+        }
+       },
+       {
+        "kind": "flag",
+        "expr": "!fil-ouvert"
+       }
+      ]
+     },
+     "once": true,
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "fil-ouvert"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "poserAmbition",
+         "ambitionId": "ambition-morts-vivants"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setObjective",
+         "id": "morts-vivants-premier-quartier",
+         "titre": "Prendre la Porte Sud",
+         "desc": "Les vivants entrent par là. Qu’ils entrent. Il faut seulement que quelqu’un referme derrière eux.",
+         "vers": {
+          "lieu": {
+           "id": "porte-sud"
+          }
+         },
+         "quand": {
+          "kind": "lieuxTenus",
+          "faction": {
+           "id": "morts-vivants"
+          },
+          "min": 2
+         },
+         "auSolde": {
+          "kind": "effet",
+          "effet": {
+           "type": "setObjective",
+           "id": "morts-vivants-la-fosse",
+           "titre": "Prendre la Fosse",
+           "desc": "La comète est tombée là. Qui tient la Fosse tient la pierre verte, et toute la cité vient lui parler.",
+           "vers": {
+            "lieu": {
+             "id": "fosse"
+            }
+           },
+           "quand": {
+            "kind": "tenant",
+            "lieu": {
+             "lieu": {
+              "id": "fosse"
+             }
+            },
+            "tenant": {
+             "factionDuGroupe": true
+            }
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   ],
    "encounters": [
     {
      "id": "rencontre",
@@ -140468,9 +141830,203 @@
       "x": 9,
       "y": 4
      }
+    },
+    {
+     "id": "magda",
+     "kind": "personnage",
+     "pos": {
+      "x": 23,
+      "y": 14
+     },
+     "label": "Magda Rübenfeld",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "marchand": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ocre"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "etals"
+     }
+    },
+    {
+     "id": "enseigne-de-l-hospice",
+     "kind": "prop",
+     "decor": {
+      "id": "enseigne"
+     },
+     "pos": {
+      "x": 6,
+      "y": 11
+     },
+     "label": "L’hospice du Havre",
+     "etablissement": {
+      "id": "hospice"
+     }
+    },
+    {
+     "id": "pere-anselm",
+     "kind": "personnage",
+     "pos": {
+      "x": 6,
+      "y": 10
+     },
+     "label": "Père Anselm",
+     "facing": "E",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "pretre": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ecru"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "pere-anselm"
+     }
+    },
+    {
+     "id": "roswitha",
+     "kind": "personnage",
+     "pos": {
+      "x": 23,
+      "y": 8
+     },
+     "label": "Roswitha Krautgarten",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "herboriste": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-vert-sauge"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "herboristerie"
+     }
+    },
+    {
+     "id": "frere-jobst",
+     "kind": "personnage",
+     "pos": {
+      "x": 15,
+      "y": 14
+     },
+     "label": "Frère Jobst",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "flagellant": 1
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-brun"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "recherche"
+     }
     }
    ],
-   "dialogues": [],
+   "dialogues": [
+    {
+     "id": "pere-anselm",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "« Entrez, mais essuyez vos bottes. On a lavé ce matin, et on lavera encore ce soir. »\n\n« Il me reste des lits. C’est une bonne nouvelle pour vous. Pour ceux qui les ont laissés, un peu moins. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Qui soigne, ici ? »",
+         "next": {
+          "id": "soin"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Priez pour nous, mon père. »",
+         "next": {
+          "id": "priere"
+         }
+        },
+        {
+         "id": "r3",
+         "label": "« Une autre fois. »"
+        }
+       ]
+      },
+      {
+       "id": "soin",
+       "desc": "« Sœur Mathilde, sous l’enseigne. Elle recousait des selles avant la comète. Elle dit que c’est pareil, en plus bruyant. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Priez pour nous, mon père. »",
+         "next": {
+          "id": "priere"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Merci, mon père. »"
+        }
+       ]
+      },
+      {
+       "id": "priere",
+       "desc": "*Il ferme les yeux un moment, puis les rouvre.*\n\n« C’est fait. Maintenant, faites votre part : revenez. »",
+       "choices": [
+        {
+         "id": "r1",
+         "label": "« Qui soigne, ici ? »",
+         "next": {
+          "id": "soin"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Merci, mon père. »"
+        }
+       ]
+      }
+     ]
+    }
+   ],
    "triggers": [],
    "encounters": [
     {
@@ -142452,6 +144008,90 @@
      "pos": {
       "x": 6,
       "y": 8
+     }
+    },
+    {
+     "id": "grosse-berta",
+     "kind": "personnage",
+     "pos": {
+      "x": 12,
+      "y": 7
+     },
+     "label": "Berta Schnapsnase",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "villageois": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-brun"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "taverne"
+     }
+    },
+    {
+     "id": "sieur-mausmann",
+     "kind": "personnage",
+     "pos": {
+      "x": 5,
+      "y": 5
+     },
+     "label": "Le sieur Mausmann",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "receleur": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-anthracite"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "receleur"
+     }
+    },
+    {
+     "id": "jutta",
+     "kind": "personnage",
+     "pos": {
+      "x": 14,
+      "y": 13
+     },
+     "label": "Jutta Deux-Doigts",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "hors-la-loi": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-vert-sombre"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "recruteur"
      }
     }
    ],
@@ -144471,6 +146111,90 @@
       "x": 23,
       "y": 7
      }
+    },
+    {
+     "id": "lorenz",
+     "kind": "personnage",
+     "pos": {
+      "x": 8,
+      "y": 5
+     },
+     "label": "Lorenz Pfennig",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "marchand": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-jaune"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "etals"
+     }
+    },
+    {
+     "id": "dame-ottilie",
+     "kind": "personnage",
+     "pos": {
+      "x": 20,
+      "y": 7
+     },
+     "label": "Dame Ottilie Goldbaum",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "bourgeois": 4
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-cramoisi"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "commanditaire"
+     }
+    },
+    {
+     "id": "vieux-tilo",
+     "kind": "personnage",
+     "pos": {
+      "x": 12,
+      "y": 12
+     },
+     "label": "Le vieux Tilo",
+     "facing": "E",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "colporteur": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-brun"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "recherche"
+     }
     }
    ],
    "dialogues": [],
@@ -145580,7 +147304,24 @@
       "kind": {
        "id": "etals-de-marche"
       },
-      "label": "Les étals de Brigandsburg"
+      "label": "Les étals de Brigandsburg",
+      "hostLine": "« Tout ce que vous voyez est à vendre. Ce que vous ne voyez pas aussi, mais on en parle plus loin. »\n\n« Je garantis tout pendant une semaine. Si vous êtes encore en vie dans une semaine, on discutera. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Voyons la marchandise. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ]
      },
      {
       "id": "commanditaire",
@@ -145588,10 +147329,11 @@
        "id": "place"
       },
       "label": "Le commanditaire",
+      "hostLine": "*Elle ne se lève pas. Elle pousse une petite pile de couronnes vers vous, puis la ramène vers elle.*\n\n« Je perds de l’argent chaque jour où ce pont reste fermé à mes chariots. Je n’aime pas perdre de l’argent. Allez voir, revenez me dire s’il tient. »",
       "offres": [
        {
         "id": "passer-au-pont",
-        "label": "Accepter la visite du pont",
+        "label": "« Le pont, contre deux couronnes d’or. Marché conclu. »",
         "flow": {
          "kind": "effet",
          "effet": {
@@ -145637,10 +147379,11 @@
        "id": "place"
       },
       "label": "Le feu des colporteurs",
+      "hostLine": "« Un colporteur, ça vend trois choses : des boutons, des aiguilles et des noms. »\n\n*Il remue le feu et surveille qui s’approche.*\n\n« Les boutons sont en solde. Les noms, il faut m’aider à me souvenir. Ça prend la journée. »",
       "offres": [
        {
         "id": "chercher-johann-le-surin",
-        "label": "Chercher Johann le Surin",
+        "label": "« Il nous faut un homme qui lance bien le couteau. Johann, par exemple. »",
         "flow": {
          "kind": "sequence",
          "etapes": [
@@ -145738,7 +147481,7 @@
        },
        {
         "id": "chercher-veskit",
-        "label": "Chercher Veskit",
+        "label": "« Le clan cherche Veskit. Où est-il, vite-vite ? »",
         "flow": {
          "kind": "sequence",
          "etapes": [
@@ -145843,7 +147586,24 @@
       "kind": {
        "id": "etals-de-marche"
       },
-      "label": "Les étals du Havre"
+      "label": "Les étals du Havre",
+      "hostLine": "« Du pain, des navets, de la corde ! Tout est béni, même la corde ! »\n\n*Elle baisse la voix.*\n\n« La corde, ça coûte un peu plus cher. Il y a de la demande. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Montrez-moi vos étals. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ]
      },
      {
       "id": "hospice",
@@ -145860,7 +147620,24 @@
       "kind": {
        "id": "apothicairerie"
       },
-      "label": "L’herboristerie du Havre"
+      "label": "L’herboristerie du Havre",
+      "hostLine": "« Ne touchez pas aux feuilles rouges. Ni aux blanches. En fait, gardez les mains dans vos poches. »\n\n« Dites-moi ce qui fait mal, je vous dirai ce qui coûte. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Qu’avez-vous contre les blessures ? »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ]
      },
      {
       "id": "recherche",
@@ -145868,10 +147645,11 @@
        "id": "place"
       },
       "label": "La veillée du Havre",
+      "hostLine": "*Autour du brasero, on parle bas. Frère Jobst se tait le premier et vous fait une place sur le banc.*\n\n« Tout le monde passe par cette veillée. Même ceux qui ne prient pas. Si vous cherchez quelqu’un, demandez, mais prenez votre temps. Ici, on se méfie des gens pressés. »",
       "offres": [
        {
         "id": "chercher-aenur",
-        "label": "Chercher Aenur, l’épée du crépuscule",
+        "label": "« On dit qu’un Elfe passe ici, une longue épée au côté. »",
         "flow": {
          "kind": "sequence",
          "etapes": [
@@ -145978,7 +147756,7 @@
        },
        {
         "id": "chercher-bertha-bestraufrung",
-        "label": "Chercher Bertha Bestraufrung",
+        "label": "« Les Sœurs cherchent Bertha Bestraufrung. »",
         "flow": {
          "kind": "sequence",
          "etapes": [
@@ -146475,14 +148253,48 @@
       "kind": {
        "id": "taverne"
       },
-      "label": "La taverne des Coupe-gorges"
+      "label": "La taverne des Coupe-gorges",
+      "hostLine": "« Bois d’abord, parle ensuite. C’est la règle. L’autre règle, c’est de payer avant de boire. »\n\n*Elle désigne le gibet du menton.*\n\n« Lui, il croyait qu’il n’y avait qu’une règle. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Sers-nous quelque chose. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ]
      },
      {
       "id": "receleur",
       "kind": {
        "id": "boutique"
       },
-      "label": "Le receleur"
+      "label": "Le receleur",
+      "hostLine": "« Je n’ai rien volé. Je garde des objets pour des amis distraits. »\n\n« Si l’un de ces objets est à vous, je vous fais un prix. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Montre-moi ce qu’ils ont oublié. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ]
      },
      {
       "id": "recruteur",
@@ -146490,10 +148302,11 @@
        "id": "place"
       },
       "label": "Le feu des Coupe-gorges",
+      "hostLine": "« J’ai des gens qui ne posent pas de questions. N’en posez pas non plus, on gagnera du temps. »\n\n*Autour du feu, trois visages se tournent vers vous. Le quatrième remonte sa capuche.*\n\n« Ils vous suivront tant que vous payez. Et un peu après, si vous oubliez de payer. »",
       "offres": [
        {
         "id": "recruter",
-        "label": "Recruter",
+        "label": "« Montre-moi tes gens. »",
         "flow": {
          "kind": "effet",
          "effet": {
@@ -147520,21 +149333,72 @@
       "kind": {
        "id": "auberge"
       },
-      "label": "L’auberge d’Essen"
+      "label": "L’auberge d’Essen",
+      "hostLine": "« Assieds-toi loin du feu, il fume. »\n\n« J’ai de la soupe, des lits et des oreilles. La soupe est claire, les lits sont secs, et les oreilles, ça se paie. »",
+      "offres": [
+       {
+        "id": "dormir",
+        "label": "« Il nous faut un lit. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "repos"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ]
      },
      {
       "id": "forge",
       "kind": {
        "id": "forgeron"
       },
-      "label": "La forge d’Essen"
+      "label": "La forge d’Essen",
+      "hostLine": "« Si c’est cassé, je répare. Si c’est tordu, je redresse. »\n\n*Il pose son marteau et regarde vos mains, puis vos lames.*\n\n« Si ça brille en vert, vous ressortez. Je ne touche pas à ça, et vous ne devriez pas non plus. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Montrez-moi vos lames. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ]
      },
      {
       "id": "comptoir",
       "kind": {
        "id": "boutique"
       },
-      "label": "Le comptoir d’Essen"
+      "label": "Le comptoir d’Essen",
+      "hostLine": "« Bienvenue, bienvenue ! Otto Silberlicht. J’achète, je vends, je ne demande jamais d’où ça vient. »\n\n*Il porte des gants. Trois paires, l’une sur l’autre.*\n\n« La pierre verte, vous la laissez dans son plomb jusqu’à ce que je vous dise d’ouvrir. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Voyons ce que vous avez. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ]
      },
      {
       "id": "recruteur",
@@ -147542,10 +149406,11 @@
        "id": "place"
       },
       "label": "Le marché aux bras d’Essen",
+      "hostLine": "« Vous cherchez des bras ? Il m’en reste. Du bon, et du moins cher. »\n\n*Elle retourne son ardoise : une dizaine de noms, quatre rayés d’hier.*\n\n« Payez d’avance. Là où vous les emmenez, personne ne revient réclamer. »",
       "offres": [
        {
         "id": "recruter",
-        "label": "Recruter",
+        "label": "« Montrez-moi qui est à prendre. »",
         "flow": {
          "kind": "effet",
          "effet": {
@@ -147566,10 +149431,11 @@
        "id": "place"
       },
       "label": "Le campement de la bande",
+      "hostLine": "*Wenzel compte les gamelles devant la tente. Il en manque deux, et ce ne sont pas les gamelles qui manquent.*\n\n« J’ai des gens qui veulent nous rejoindre. Des gens de chez nous, pas des inconnus de l’ardoise. Vous voulez les voir ? »",
       "offres": [
        {
         "id": "recruter",
-        "label": "Recruter les siens",
+        "label": "« Fais venir les nôtres. »",
         "flow": {
          "kind": "effet",
          "effet": {

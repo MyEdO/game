@@ -6,6 +6,7 @@ import {
   castingKindSchema,
   charKeySchema,
   deDeTirageSchema,
+  issueDEmpoignadeSchema,
   enumNomme,
   motCleDAttaqueSchema,
   mutationKindSchema,
@@ -32,6 +33,7 @@ import {
   passifsDe,
   porteLaCondition,
   psychParTailleSchema,
+  reussiteDOfficeSchema,
   substitutionDeCaracteristiqueSchema,
   REGIMES_DES_EFFETS_DECLENCHES,
   type EntreeAGeste,
@@ -51,6 +53,12 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   lienAuMaitre: z.boolean().optional(),
   /** ADE3 70 l.49 ; MyEdO/game#7465 */
   lienDeVie: z.boolean().optional(),
+  /** VDM 09 l.434 */
+  pasDeGainDElan: z.boolean().optional(),
+  /** VDM 09 l.434 */
+  inattaquable: z.boolean().optional(),
+  /** VDM 11 l.504-512 ; VDM 04 l.481-483 */
+  issuesDEmpoignade: z.array(issueDEmpoignadeSchema).min(1).optional(),
   /** VDM 13 l.514, l.518 */
   etatsDeSourceMagique: refs('etat').optional(),
   /** VDM 13 l.548-550 */
@@ -103,7 +111,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   counterOnDefenseWin: z.boolean().optional(),
   counterRequiresFastParry: z.boolean().optional(),
   counterDeclaredPerLevel: z.boolean().optional(),
-  unstable: z.boolean().optional(),
+  /** LDB 85 l.98 ; CRB 115 l.88, l.362 */
+  horsDeCombatAZero: z.boolean().optional(),
   painless: z.boolean().optional(),
   psychImmuneIfAhead: z.boolean().optional(),
   /** CRB 115 l.19 */
@@ -115,6 +124,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   psychIndice: z.number().optional(),
   /** CRB 115 l.70 */
   substitueLaCaracteristique: substitutionDeCaracteristiqueSchema.optional(),
+  /** LDB 85 l.142 ; CRB 115 l.70 */
+  reussiteDOffice: reussiteDOfficeSchema.optional(),
   /** LDB 85 l.381-383 ; CRB 115 l.234 */
   psychParTaille: listeSansCle(z.array(psychParTailleSchema)).optional(),
   /** MDG 07 l.250 */
@@ -178,6 +189,9 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   bonusWoundsBFM: { label: 'Bonus de Force Mentale aux Blessures', hint: 'Ajouté quand les Blessures de la Taille se calculent sur des Bonus sans celui de Force Mentale' },
   lienAuMaitre: { label: 'Liée à son propriétaire', hint: 'La bête ne se cède pas, part avec son propriétaire et sert ses auras de compagnon ; à sa mort elle disparaît, sauf si sa vie est aussi liée à la sienne' },
   lienDeVie: { label: 'Vie liée à son propriétaire', hint: 'La mort de l’un vaut un Trauma à l’autre ; la bête survit à son propriétaire' },
+  pasDeGainDElan: { label: 'Sans gain d’Avantage' },
+  inattaquable: { label: 'Inattaquable', hint: 'Aucune attaque ne peut prendre le porteur pour cible ; une zone le couvre encore' },
+  issuesDEmpoignade: { label: 'Issues de l’Empoignade', hint: 'Les seules que la prise du porteur ouvre quand il gagne le Test opposé ; absentes, celles de toute Empoignade' },
   etatsDeSourceMagique: { label: 'États de source magique seule', hint: 'États que seuls un Sort, un objet magique ou une créature magique posent au porteur ; ses maladies et ses plaies infectées suivent la même règle' },
   soinMagiqueSeul: { label: 'Soigné par la seule magie', hint: 'Ni la Guérison, ni un remède ordinaire, ni une Prière ne soignent le porteur ; le repos le guérit' },
   seuleGuerison: { label: 'Seule guérison des Blessures', hint: 'Le porteur ne regagne de Blessures que par cette attaque, ou par l’un des Traits exceptés' },
@@ -202,7 +216,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   counterOnDefenseWin: { label: 'Riposte après défense réussie' },
   counterRequiresFastParry: { label: 'Riposte avec parade rapide' },
   counterDeclaredPerLevel: { label: 'Riposte déclarée, plafond par Niveau' },
-  unstable: { label: 'Instable' },
+  horsDeCombatAZero: { label: 'Hors de combat à 0 Blessure', hint: 'Quelle que soit la source de la perte' },
   painless: { label: 'Insensible à la douleur' },
   psychImmuneIfAhead: { label: 'Immunité psychologique en supériorité' },
   psychImmuneAvecElan: { label: 'Immunités psychologiques avec Momentum', hint: 'Psychologies auxquelles le porteur est immunisé tant qu’il a du Momentum' },
@@ -210,6 +224,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   psychImmune: { label: 'Immunité psychologique' },
   psychIndice: { label: 'Indice psychologique' },
   substitueLaCaracteristique: { label: 'Caractéristique substituée', hint: 'Tout Test fondé sur une Caractéristique se fait sur une autre, Compétences comprises' },
+  reussiteDOffice: { label: 'Tests réussis d’office', hint: 'Sauf une Caractéristique que le profil porteur du Trait imprime : son Test se jette' },
   psychParTaille: { label: 'Psychologie causée par la Taille', hint: 'Envers qui est plus petit, si la créature est agressive' },
   psychCible: { label: 'Cible psychologique' },
   psychReciproque: { label: 'Psychologie réciproque', hint: 'Les membres de la Cible psychologique portent le même type envers les Groupes accordés, perçus' },

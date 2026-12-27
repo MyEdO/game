@@ -1,0 +1,75 @@
+/**
+ * NOMMER ET RÉVOQUER UN LIEUTENANT (`noyau/lieutenants.ts`, MyEdO/game#7875) : les deux verbes du siège d'une bande, au camp, par la porte
+ * du lien au patron (`affecterAuPatron`). LDB 75 l.11 ; CRB 101 l.17
+ */
+import { dataLabel } from '../data/schemas/dataLabel';
+import { catalogueDu } from '../engine/catalogueDu';
+import { francTireur } from '../engine/gages';
+import type { RaisonDuRefus } from '../engine/journal';
+import { garanti } from '../lib/garanti';
+import { compagnieDeLaPlace, placeDuHeros } from './compagnies';
+import type { IdDeHerosPlace } from './designations';
+import type { Jeu } from './etat';
+import type { Get, Set as SetFn } from './flowTypes';
+import { aLaFondation, chefDeBande, ecrireLesLieutenants, lieutenantsDe, rangsDeLaBande } from './lieutenants';
+import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
+import { affecterAuPatron, refusDAffecterAuPatron } from './partyFlow';
+import { refuserGeste } from './refusVisible';
+
+type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
+
+/** Ce qui empêche le héros `heros` de devenir lieutenant de sa compagnie ; `null` : il le devient. PUR. MyEdO/game#7875 */
+export function refusDeNommer(s: EnJeu, heros: string): RaisonDuRefus | null {
+  const regle = s.reglageDuTour?.lieutenants;
+  if (!regle) return { motif: 'aucunTour' };
+  const place = placeDuHeros(s, heros);
+  if (!place || place.ou === 'geole') return { motif: 'horsDesPlaces' };
+  const id = compagnieDeLaPlace(s, place);
+  const qui = dataLabel(place.heros.label);
+  const rang = rangsDeLaBande(s, id)(heros);
+  if (rang) return { motif: rang === 'chef' ? 'dejaChef' : 'dejaLieutenant', qui };
+  const composition = refusDAffecterAuPatron(s, heros, null);
+  if (composition && composition.motif !== 'sansPatron') return composition;
+  if (place.heros.dead || francTireur(place.heros, catalogueDu(s))) return { motif: 'sansRang', qui };
+  const nommes = lieutenantsDe(s, id).length;
+  if (nommes >= regle.max) return { motif: 'lieutenantsAuComplet', max: regle.max };
+  return (aLaFondation(s) && nommes < regle.fondation) || (place.heros.batailles ?? 0) >= regle.batailles ? null
+    : { motif: 'pasAssezDeBatailles', qui, batailles: regle.batailles };
+}
+
+/** Ce qui empêche le héros `heros` de redevenir Homme de main du chef ; `null` : il le redevient. PUR. MyEdO/game#7875 */
+export function refusDeRevoquer(s: EnJeu, heros: string): RaisonDuRefus | null {
+  if (!s.reglageDuTour?.lieutenants) return { motif: 'aucunTour' };
+  const place = placeDuHeros(s, heros);
+  if (!place || place.ou === 'geole') return { motif: 'horsDesPlaces' };
+  const id = compagnieDeLaPlace(s, place);
+  if (rangsDeLaBande(s, id)(heros) !== 'lieutenant') return { motif: 'sansRang', qui: dataLabel(place.heros.label) };
+  return refusDAffecterAuPatron(s, heros, garanti(chefDeBande(s, id), id, 'chef de la bande').id);
+}
+
+/** Le héros `heros` devient le dernier lieutenant de sa compagnie, délié de son patron. */
+function nommer(get: Get, set: SetFn, heros: string): void {
+  const place = garanti(placeDuHeros(get(), heros), heros, 'lieutenant nommé');
+  const id = compagnieDeLaPlace(get(), place);
+  ecrireLesLieutenants(set, id, [...lieutenantsDe(get(), id).map((h) => h.id), heros]);
+  if (place.heros.patron !== undefined) affecterAuPatron(get, set, heros, null);
+}
+
+export function creerActionsDesLieutenants(get: Get, set: SetFn) {
+  return {
+    designerLeLieutenant: (herosPlaceId: IdDeHerosPlace) => {
+      const refus = refusDeNommer(get(), herosPlaceId);
+      if (refus) return void refuserGeste(get, set, refus);
+      nommer(get, set, herosPlaceId);
+    },
+    retirerLeLieutenant: (herosPlaceId: IdDeHerosPlace) => {
+      const refus = refusDeRevoquer(get(), herosPlaceId);
+      if (refus) return void refuserGeste(get, set, refus);
+      const s = get();
+      const id = compagnieDeLaPlace(s, garanti(placeDuHeros(s, herosPlaceId), herosPlaceId, 'lieutenant révoqué'));
+      const chef = garanti(chefDeBande(s, id), id, 'chef de la bande').id;
+      ecrireLesLieutenants(set, id, lieutenantsDe(s, id).flatMap((h) => (h.id === herosPlaceId ? [] : [h.id])));
+      affecterAuPatron(get, set, herosPlaceId, chef);
+    },
+  } satisfies FabriqueDuNoyau;
+}

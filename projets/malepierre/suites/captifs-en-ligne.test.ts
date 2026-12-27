@@ -5,6 +5,7 @@ import { cleDuNoeud, compagnieParId, effectifDeLaCompagnie, type Combatant, type
 import { toBrass } from '../../../src/engine/money';
 import { bourseDeLaCompagnie } from '../../../src/noyau/bourseFlow';
 import { captifsEnVue } from '../../../src/noyau/captifsEnVue';
+import { estDetention } from '../../../src/noyau/compagnies';
 import { quitterLaPartie } from '../../../src/noyau/bandesDeJoueurs';
 import type { Jeu, LotDePrisonniers } from '../../../src/noyau/etat';
 import { bandesDesJoueurs } from '../../../src/noyau/sieges';
@@ -108,9 +109,9 @@ describe('les captifs d’une table', () => {
         carl: () => semaine(o, carl, (chez) => { expect(captifsEnVue(etat(chez))!.siens!.tous.map((c) => c.id)).toEqual([id]); }),
       };
       for (const qui of ordre.split('-')) jouer[qui as 'anna' | 'carl']();
-      expect(etat(o).detenus.map((d) => [d.heros.id, d.amende]), 'avant le tour, il est toujours captif').toEqual([[id, undefined]]);
+      expect(etat(o).detenus.filter(estDetention).map((d) => [d.heros.id, d.amende]), 'avant le tour, il est toujours captif').toEqual([[id, undefined]]);
       clore(o);
-      expect([membres(etat(o), carl).includes(id), etat(o).detenus.some((d) => d.heros.id === id && d.amende !== undefined)]).toEqual(sort === 'liberation' ? [true, false] : [false, true]);
+      expect([membres(etat(o), carl).includes(id), etat(o).detenus.filter(estDetention).some((d) => d.heros.id === id && d.amende !== undefined)]).toEqual(sort === 'liberation' ? [true, false] : [false, true]);
       expect(etat(o).compagnies.filter((c) => c.captifsARegler)).toEqual([]);
     }
   }, 240_000);

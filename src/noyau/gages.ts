@@ -55,8 +55,11 @@ export const COMMANDEMENT = { skill: { id: 'commandement' } } as const satisfies
 /** Les vivants à gages parmi `heros`. */
 const vivantsAGages = (heros: readonly Combatant[]): Combatant[] => heros.filter((h) => h.gages && !h.dead);
 
-/** La semaine de gages de `h` à son contrat (`contratDe`), et à ce qu'on lui a promis (`Combatant.gages`). PUR. LDB 75 l.5 ; CRB 101 l.13 */
-export const semaineDeGages = (h: Combatant, cat: Catalogue): Money => contratDe(h, actorStatus(h, cat), cat, h.gages?.promis).semaine;
+/** Le contrat de `h` à son Statut (`contratDe`), et à ce qu'on lui a promis (`Combatant.gages`). PUR. LDB 75 l.5 ; CRB 101 l.13 */
+export const contratDeLEngage = (h: Combatant, cat: Catalogue): ReturnType<typeof contratDe> => contratDe(h, actorStatus(h, cat), cat, h.gages?.promis);
+
+/** La semaine de gages de `h` (`contratDeLEngage`). PUR. LDB 75 l.5 ; CRB 101 l.13 */
+const semaineDeGages = (h: Combatant, cat: Catalogue): Money => contratDeLEngage(h, cat).semaine;
 
 /** Les gages d'une semaine que la compagnie du groupe de `s` doit à ses membres vivants à gages, réserve comprise. PUR.
  *  LDB 75 l.5 */

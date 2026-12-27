@@ -685,11 +685,12 @@ type Egaux<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 /** Où vit un porteur de donnée `D` : son document, et le chemin pointé de sa collection dans ce document
  *  (`CheminDeCollection`), ou de chacune de ses collections, qui portent toutes le même élément ; sans collection, le porteur
  *  SINGULIER de son document, qui est le document, identifié par lui (`DocumentDuProjet.id`). */
-export type AccesDuPorteur<D> = {
-  [K in SorteDeDocument]:
-    | { document: K; collection: CheminDeCollection<TypesDesDocuments[K], D> | readonly CheminDeCollection<TypesDesDocuments[K], D>[] }
-    | (Egaux<TypesDesDocuments[K], D> extends true ? { document: K; collection?: undefined } : never);
-}[SorteDeDocument];
+export type AccesDuPorteur<D> = { [K in SorteDeDocument]: AccesAuDocument<K, D> }[SorteDeDocument];
+
+/** Où vit, dans le document `K`, un porteur de donnée `D` (`AccesDuPorteur`). */
+type AccesAuDocument<K extends SorteDeDocument, D> =
+  | { document: K; collection: CheminDeCollection<TypesDesDocuments[K], D> | readonly CheminDeCollection<TypesDesDocuments[K], D>[] }
+  | (Egaux<TypesDesDocuments[K], D> extends true ? { document: K; collection?: undefined } : never);
 
 /** Ce qu'un porteur de formulaire tiré du schéma déclare : où il vit (`AccesDuPorteur`), le type de la sélection
  *  qui le désigne (`Sel`), absent du porteur singulier d'un document, que désigne l'absence de sélection, le nœud
@@ -1162,6 +1163,7 @@ const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOff
   ...(lieu.amarrage === 'cale-seche' ? CHAMPS_DE_LA_CALE_SECHE.map((champ) => [champ]) : []),
   ...(lieu.services ?? []).flatMap((sv, i) => [
     ['services', i, 'label'],
+    ['services', i, 'hostLine'],
     ['services', i, 'when'],
     ['services', i, 'refus'],
     ['services', i, 'tenant'],
@@ -1502,14 +1504,14 @@ const FORMULAIRES_DES_REGISTRES: { readonly [R in RegistreCreable]: Pick<Formula
  *  du narratif sous la clé du registre, sélectionnée sous elle, désignée par la portée `narratif`, listé à la zone
  *  Logique. */
 const formulairesDesRegistres = tableTotale<RegistreCreable, unknown>(Object.keys(FORMULAIRES_DES_REGISTRES) as RegistreCreable[],
-  (registre) => ({ acces: { document: 'narratif', collection: registre }, sel: registre, portee: 'narratif', logique: true, ...FORMULAIRES_DES_REGISTRES[registre] })) as { readonly [R in RegistreCreable]: FormulaireDuPorteur<DonneeDuPorteur[R]> };
+  (registre) => ({ acces: { document: 'narratif', collection: registre }, sel: registre, portee: 'narratif', logique: true, ...FORMULAIRES_DES_REGISTRES[registre] })) as { readonly [R in RegistreCreable]: Omit<FormulaireDuPorteur<DonneeDuPorteur[R]>, 'acces'> & { acces: AccesAuDocument<'narratif', DonneeDuPorteur[R]> } };
 
 /** Le formulaire d'une entité, par son type : d'un personnage, ses champs (`champsDuPersonnage`), aux choix de son
- *  contexte (`choixDuPersonnage`) ; d'un décor, son biais, l'établissement qu'il affiche et ses actions authorées (`ACTIONS_DU_DECOR`), aux choix de son contexte
+ *  contexte (`choixDuPersonnage`) ; d'un décor, son biais, son échelle, ses verrous, l'établissement qu'il affiche et ses actions authorées (`ACTIONS_DU_DECOR`), aux choix de son contexte
  *  (`choixDuDecor`), son assise s'écrivant à ses places ; d'un départ de héros, aucun champ. */
 const FORMULAIRE_DU_TYPE: { readonly [K in EntityKind]: Omit<FormulaireDuPorteur<SceneEntity>, 'acces' | 'sel' | 'schema' | 'exclus'> } = {
   personnage: { champs: champsDuPersonnage, choix: choixDuPersonnage },
-  prop: { champs: (ent, cadre) => [['biaisDeg'], ...champDeLEtablissement(ent, cadre), ACTIONS_DU_DECOR], choix: choixDuDecor },
+  prop: { champs: (ent, cadre) => [['biaisDeg'], ['echelle'], ['verrous'], ...champDeLEtablissement(ent, cadre), ACTIONS_DU_DECOR], choix: choixDuDecor },
   heroStart: { champs: () => [] },
 };
 
@@ -1532,8 +1534,8 @@ function choixDesRecits(narratif: NarratifBlock, chemin: readonly Segment[], { c
 }
 
 /** Les formulaires tirés du schéma, par sorte de porteur (`FormulaireDuPorteur`). D'une zone d'effet, son Test de
- *  traversée, ses effets à la traversée et à chaque Round, son rendu tant qu'elle dure (#3834), et les groupes qu'elle
- *  bloque quand elle barre le passage (`barrier`) ; d'un déclencheur, sa
+ *  traversée, ses effets à la traversée et à chaque Round, son rendu tant qu'elle dure (#3834), et le sens, le Test et la
+ *  réussite de sa barrière (`barriere`) ; d'un déclencheur, sa
  *  condition d'entrée et son flux ; d'une entité, celui de son type (`FORMULAIRE_DU_TYPE`) ; d'un dialogue, son nœud de
  *  départ, ses nœuds et les entrées qu'il couvre, aux choix de son contexte (`choixDuDialogue`) ; d'une rencontre, ses
  *  circonstances, sa fin et les entrées qu'elle couvre, et de ses membres leur seule monture (`CHAMPS_DE_LA_RENCONTRE`) ;
@@ -1549,7 +1551,7 @@ function choixDesRecits(narratif: NarratifBlock, chemin: readonly Segment[], { c
  *  porteur singulier de son document, son ouverture. Chacun déclare la portée des avertissements qui le
  *  désignent ; ceux de la carte, la portée `worldMap` ; ceux du narratif, la portée `narratif`. */
 export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<DonneeDuPorteur[S]> } = {
-  zone: { acces: { document: 'scene', collection: 'effectZones' }, sel: 'effectZone', schema: sceneEffectZoneSchema, champs: (zone) => [['crossTest'], ['onCross'], ['perRound'], ['rendu'], ...(zone.barrier ? [['barrier', 'blockGroups']] : [])] },
+  zone: { acces: { document: 'scene', collection: 'effectZones' }, sel: 'effectZone', schema: sceneEffectZoneSchema, champs: (zone) => [['crossTest'], ['onCross'], ...(zone.onCross ? [['franchit']] : []), ['perRound'], ['rendu'], ['qui'], ...(zone.barriere ? [['barriere', 'deuxSens'], ['barriere', 'test'], ['barriere', 'reussite']] : [])] },
   declencheur: { acces: { document: 'scene', collection: 'triggers' }, sel: 'trigger', schema: triggerSchema, portee: 'trigger', logique: true, champs: () => [['when'], ['flow']] },
   entite: {
     acces: { document: 'scene', collection: 'entities' },
@@ -1760,9 +1762,9 @@ function choixDeLaSousReference(donnee: unknown, chemin: readonly Segment[], cle
 /** Les clés des dés d'étapes au chemin `chemin` de la donnée `donnee`, aux nœuds `noeuds` (`desDesEtapesSchema`) : chaque
  *  étape du générateur que désigne leur porteur, sous son libellé ; `undefined` ailleurs. MyEdO/game#7489 */
 function choixDesEtapes(noeuds: readonly unknown[], donnee: unknown, chemin: readonly Segment[], cat: Catalogue): readonly ChoixDuContexte[] | undefined {
-  if (!ouverts(noeuds).includes(desDesEtapesSchema)) return undefined;
-  const { generateur } = auChemin(donnee, chemin.slice(0, -1)) as { generateur: { id: string } };
-  return entreeDe('generateurs', generateur.id, cat)?.etapes.map((e) => ({ valeur: e.id, libelle: e.label, refus: null }));
+  const porteur = auChemin(donnee, chemin.slice(0, -1));
+  if (!estObjet(porteur) || !porteur.generateur || !ouverts(noeuds).includes(desDesEtapesSchema)) return undefined;
+  return entreeDe('generateurs', (porteur.generateur as { id: string }).id, cat)?.etapes.map((e) => ({ valeur: e.id, libelle: e.label, refus: null }));
 }
 
 /** Un objet qui ouvre des portées locales (`ouvrirPortees`), avec son nœud : son schéma et sa valeur. */

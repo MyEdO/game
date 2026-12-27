@@ -49,6 +49,7 @@ export const FICHE_DE_TEST: { [R in Regle]: Record<Cle<R>, [string, Difficulty]>
     reperer: ['intuition', 'complexe'], guetter: ['esquive', 'complexe'], barrer: ['crochetage', 'complexe'],
     'eviter-en-selle': ['athletisme', 'complexe'], 'eviter-en-voiture': ['escalade', 'complexe'],
   },
+  'suivre-une-bande': { pister: ['intuition', 'difficile'], 'se-cacher': ['escalade', 'complexe'] },
   detroussement: { menacer: ['commandement', 'difficile'], 'tenir-bon': ['resistance', 'complexe'] },
   poursuite: { 'a-pied': ['chevaucher', 'difficile'], 'en-selle': ['athletisme', 'complexe'], 'a-l-attelage': ['escalade', 'complexe'] },
   'guerison-des-blessures': { 'aide-medicale': ['soin-aux-animaux', 'complexe'] },
@@ -59,6 +60,10 @@ export const FICHE_DE_TEST: { [R in Regle]: Record<Cle<R>, [string, Difficulty]>
   escalade: { echelle: ['athletisme', 'complexe'] },
   eperonner: { esquiver: ['athletisme', 'complexe'] },
   'grimper-sur-un-engin': { grimper: ['escalade', 'complexe'] },
+  serrures: {
+    loquet: ['escamotage', 'complexe'], classique: ['escamotage', 'difficile'], securisee: ['escamotage', 'complexe'], coffre: ['escamotage', 'difficile'],
+    blindee: ['escamotage', 'complexe'],
+  },
   'sort-de-contact': { toucher: ['escamotage', 'complexe'] },
 };
 

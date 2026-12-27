@@ -39,7 +39,8 @@ import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { runCombatHooks } from './combatHooks';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { betesHorsRencontre } from './monde/combatants';
-import { barrierTilesFor, decayZones, zoneCovers } from './monde/zones';
+import { dureeEnMinutes } from './monde/zones.testkit';
+import { casesBarrees, decayZones, zoneCovers } from './monde/zones';
 import { placerLeCouple } from './monde/spawn';
 import { structureIsDown, type Scene } from './monde/scene';
 import { auCombat, CAT, incanter, prendre, prendreLaForme, sort, valider } from './optionsDeSurincantation.testkit';
@@ -66,15 +67,15 @@ describe('Tempête de flammes', () => {
     const zone = zoneDe(combat);
     expect(zoneCovers(zone, combat.qui('a'))).toBe(false);
     expect(stacks(combat.qui('a'), 'a-terre')).toBe(1);
-    expect(barrierTilesFor([zone], combat.qui('a'), CAT)).toEqual(zone.tiles);
-    expect(zone.rounds).toBeGreaterThan(60);
+    expect(casesBarrees([zone], combat.qui('a'), [], null, CAT)).toEqual(zone.tiles);
+    expect(dureeEnMinutes(zone, combat.banc.getState().gameTime)).toBeGreaterThan(60);
   });
 
   it('l’immunisé au Domaine du Feu y entre', () => {
     const combat = auCombat({ id: 'a', x: 6 }, { id: 'b', x: 12, plus: IMMUNISE_AU_FEU });
     incanter(combat, 'tempete-de-flammes', 'a');
     poser(combat, 6);
-    expect(barrierTilesFor([zoneDe(combat)], combat.qui('b'), CAT)).toEqual([]);
+    expect(casesBarrees([zoneDe(combat)], combat.qui('b'), [], null, CAT)).toEqual([]);
   });
 });
 
@@ -262,7 +263,7 @@ describe('Collet d’Abulla', () => {
     };
     const resurgir = (combat: Combat) => {
       const { getState, setState } = combat.banc;
-      setState({ battle: { ...getState().battle!, zones: decayZones(getState().battle!.zones).zones } });
+      setState({ battle: { ...getState().battle!, zones: decayZones(getState().battle!.zones, getState().gameTime).zones } });
       openRoundEndCascade(getState, setState);
       jeterTout(combat, 9);
     };
@@ -365,7 +366,7 @@ describe('Bête indomptée', () => {
     const combat = auCombat({ id: 'c', x: 10 }, { id: 'v', x: 10 });
     combat.qui('c').riderId = 'v';
     combat.qui('v').mountId = 'c';
-    jouer(combat, opsDeLAnimal().filter((op) => op.op !== 'auCavalier'));
+    jouer(combat, opsDeLAnimal().filter((op) => op.op !== 'aLAutreEnSelle'));
     expect([stacks(combat.qui('c'), 'brise'), campOf(combat.qui('c')), combat.qui('v').mountId]).toEqual([1, 'hostile', 'c']);
     dissipateSpell([combat.qui('c')], 'bete-indomptee', 'l', [], CAT);
     expect(stacks(combat.qui('c'), 'brise')).toBe(0);
@@ -397,7 +398,7 @@ describe('Bête indomptée', () => {
     combat.qui('c').riderId = 'v';
     combat.qui('v').mountId = 'c';
     combat.qui('v').characteristics.agilite = 1;
-    const [op] = opsDeLAnimal() as Extract<GameOp, { op: 'auCavalier' }>[];
+    const [op] = opsDeLAnimal() as Extract<GameOp, { op: 'aLAutreEnSelle' }>[];
     crochetDuCavalier(combat.banc.getState, combat.banc.setState).onCavalier(op, combat.qui('c'), { rng: makeRNG(1), idNeuf: idsDeTest, auteurId: 'l', catalogue: CAT, label: 'Bête indomptée', source: { kind: 'sort', id: 'bete-indomptee' } } as never);
     jeterTout(combat, 99);
     expect([combat.qui('v').mountId, combat.qui('c').riderId]).toEqual([undefined, undefined]);

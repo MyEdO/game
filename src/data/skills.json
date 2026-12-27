@@ -1912,7 +1912,8 @@
     "acces": "base",
     "senses": [
       "vue",
-      "ouie"
+      "ouie",
+      "odorat"
     ],
     "specs": [],
     "descRef": {
@@ -1966,6 +1967,9 @@
     "label": "Pistage",
     "characteristic": "initiative",
     "acces": "avancee",
+    "senses": [
+      "odorat"
+    ],
     "specs": [],
     "descRef": {
       "book": "livre-de-base",

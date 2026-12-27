@@ -18,6 +18,7 @@ import {
   positionDuGroupe,
   type EtatDesParticipants,
   placeDuHeros,
+  detentionDe,
 } from './compagnies';
 import type { ModLine } from '../engine/combat';
 import { touchActors } from './combatOrParty';
@@ -2249,7 +2250,7 @@ export function orderItem(get: Get, set: Set, heroId: string, articleId: IdDArti
 /** Paie le tuteur de l'Activité `source` : son prix `tuteur`, ou la Faveur que lui doit un détenu (`enGeole.faveur`).
  *  DSLF 094 l.9-11 */
 function payerLeTuteur(get: Get, set: Set, heroId: string, tuteur: PrixResolu, source: SourceDuFait | undefined): void {
-  const detenu = get().detenus.find((d) => d.heros.id === heroId);
+  const detenu = detentionDe(get(), heroId);
   if (!detenu) return void payerLePrix(get, set, tuteur, source);
   const faveur = source?.entite ? activityById(source.entite.id, get().catalogue)?.enGeole?.faveur : undefined;
   if (faveur) get().accorderLaFaveur(heroId, faveur, t('favor.tuteurDeGeole.owedTo', { lieu: nomDuLieu(get().worldMap, detenu.lieu.lieu) }), t('favor.tuteurDeGeole.desc'), 'due');
@@ -2459,7 +2460,7 @@ function appliquerLActivite(get: Get, set: Set): void {
   // MSRC 16 l.152 ; LDB 17 l.81) se joue AVANT l'écriture UNIQUE, qui capte ses mutations. CADENCE-AWARE : `set` threadé → le
   // sous-Test de FM (palier 2) d'un héros s'ouvre en MODALE de jet scène (`routeTriggeredTest` hors combat), qui SURVIT à
   // l'écriture interlude/party finale (clés disjointes).
-  lines.push(...jouerLIssueDuTest(get, pa.heroId, { reussi: pa.success, sl: pa.sl, de: pa.roll, jet: { porteur: pa.heroId, teste: pa.teste }, peche, set }));
+  lines.push(...jouerLIssueDuTest(get, pa.heroId, { issue, de: pa.roll, jet: { porteur: pa.heroId, teste: pa.teste }, peche, set }));
   lines.push(...drainPendingLog(get, set).map((e) => e.entree));
   // Écriture UNIQUE : diffère les issues de clôture, consomme l'Activité, fusionne le patch des résolveurs.
   differerALaCloture(get, set, pa.heroId, { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, auteurId: null, label: def.label, source, issue }) });

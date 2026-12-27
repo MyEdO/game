@@ -51,7 +51,15 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { carriersColocated } from '../engine/cargo';
 import { resolveCarrier, porteurLocalise, type Carrier } from './monde/carrier';
 import { refusDInventaire } from './verrousDeFiche';
-import { dosesAVerser, refusDeDesignation, refusDePorter, refusDePorterDeLaPossession, refusDeVerser, refusEmplacementDeMain } from './partyFlow';
+import {
+  dosesAVerser,
+  refusDeDesignation,
+  refusDePorter,
+  refusDeVerser,
+  refusEmplacementDeMain,
+  refusDeRetirerDuHorsDuMonde,
+  refusDePorterDeLaPossession,
+} from './partyFlow';
 import { runesAReveiller } from '../engine/defautDeRune';
 import { entretienDeLObjet, occupantDeLObjet } from '../engine/magieDesObjets';
 import { libelleDeLUsage, refusDeConsommer } from './verdictDeConsommation';
@@ -97,7 +105,7 @@ export interface GestesDeLObjet {
   nourrir: (GesteFermable & { nourri: boolean }) | null;
   /** Un objet d'un héros qui retient un occupant (`occupantDeLObjet`). ADE II 04 l.179 */
   liberer: GesteFermable | null;
-  /** Un objet rangé dans un contenant. */
+  /** Un objet rangé dans un contenant, ou hors du monde (`refusDeRetirerDuHorsDuMonde`). */
   sortir: GesteFermable | null;
   /** Chacun des autres porteurs à ses côtés (`carriersColocated`) : héros hors scène (`herosHorsScene`), possessions intactes ; jamais l'équipement
    *  d'un franc-tireur (`estIncessible`). */
@@ -130,6 +138,12 @@ export interface GestesDeLObjet {
   /** Les armures portées qui s'ôtent avec cet objet quand il sort du port (`armuresSansLeurDoublure`). ADE3 25 l.46 */
   emporte: ItemInstance[];
 }
+
+/** Aucun geste : l'objet hors du monde n'offre que d'en être retiré (`refusHorsDuMonde`). VDM 08 l.482 */
+const SANS_GESTE: Omit<GestesDeLObjet, 'poser'> = {
+  porter: null, mains: null, ranger: null, verser: null, nourrir: null, liberer: null, sortir: null, donner: null, utiliser: null, lire: null, lier: null,
+  ecrire: null, evaluer: null, detecter: null, reparer: null, ajuster: null, mecanisme: null, visiere: null, reveiller: null, emporte: [],
+};
 
 /** Les gestes de l'objet `uid` du porteur `porteurId` (`resolveCarrier` : un membre de la compagnie du groupe ou une possession),
  *  `null` sans lui ou sans l'objet ; `mains` vise le set `setId`, à défaut le set actif. PUR. */
@@ -164,6 +178,12 @@ export function gestesDeLObjet(
     return { tenue, geste: { verbe: 'garnirLaPanoplie', args: [porteurId, set!.id, slot, vise] }, refus: refusEmplacementDeMain(s, hero!, set!.id, slot, vise) };
   };
   const retenu = refusDOter(it, cat);
+  if ((actorIn(s, porteurId)?.items ?? items).find((i) => i.uid === uid)?.horsDuMonde) {
+    return {
+      ...SANS_GESTE, sortir: { geste: { verbe: 'rangerLObjet', args: [uid, null] }, refus: refusDeRetirerDuHorsDuMonde(s, uid, porteurId) },
+      poser: { geste: { verbe: 'poserLObjet', args: [uid] }, refus: refusDePoser(s, uid) },
+    };
+  }
   const utiliser = (h: Combatant, defaut: Flow): NonNullable<GestesDeLObjet['utiliser']> => {
     const usages = usagesAuChoix(it, resoudre, cat);
     if (!usages.length) return { ...sur('utiliserLObjet', [uid], refusDeConsommer(s, h, it, defaut)), depece: seDepece(it, resoudre) };

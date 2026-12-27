@@ -3,7 +3,7 @@
  * « par identité » qui n'altèrent pas une caractéristique mais ouvrent un droit :
  *  - `freeReroll` : une relance gratuite, d'un Test des seules `competencesDeRelance` s'il y en a, après un échec
  *    seulement si `relanceSurEchecSeulement` (LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101), consommée au point de
- *    relance des flux de jet (`rollFlowFactory`) sauf `relanceAVolonte` (HEPG 09 l.158) ;
+ *    relance des flux de jet (`rollFlowFactory`) sauf `regimeDeRelance.cadence` (HEPG 09 l.158) ;
  *  - `ignoreStatePenalties` : « ne subit aucune pénalité causée par les États »
  *    (Endurance de l'anachorète, LDB 42) ;
  *  - `mortSuspendue` : op `deathWard`, lu par les sources des morts sans nouveaux Dégâts (`inDeathCondition`,
@@ -35,17 +35,31 @@ export function consumeActiveFlag(c: Combatant, flag: ActiveFlag): string | null
   return porteur.label;
 }
 
-/** L'effet de relance gratuite de `c` qui vaut pour un Test de la Compétence `competence` (id), raté si `echec`, qui résiste au
- *  Trait Psychologique `psych` ou sert le lancer d'un Sort de `domaine` (ids) : un effet sans restriction vaut pour tout Test, un
- *  effet sans `relanceSurEchecSeulement` pour un Test réussi comme raté ; celui qui ne se consomme pas d'abord, puis le plus
- *  étroit, restreint au Domaine, à l'échec puis à des Compétences, qu'une relance étroite ne brûle pas une plus large.
- *  LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 ; HEPG 09 l.158 ; HEPG 40 */
-export function relanceGratuite(c: Combatant, competence: string | undefined, echec: boolean, { domaine, psych }: { domaine?: string; psych?: string } = {}): ActiveEffect | undefined {
-  const valent = effetsAgissants(c).filter((e) => e.freeReroll && !e.relanceContreLui && (echec || !e.relanceSurEchecSeulement)
-    && (!e.domainesDeRelance || (domaine !== undefined && e.domainesDeRelance.includes(domaine)))
-    && (!e.competencesDeRelance || (competence !== undefined && e.competencesDeRelance.includes(competence)))
-    && (!e.psychologiesDeRelance || (psych !== undefined && e.psychologiesDeRelance.includes(psych))));
-  return valent.find((e) => e.relanceAVolonte) ?? valent.find((e) => e.domainesDeRelance)
+/** Un effet de `c` lui laisse-t-il refaire son tirage sur la table `tableId` ? DSLF 022 l.11 */
+export const relanceDeTable = (c: Combatant, tableId: string): boolean =>
+  effetsAgissants(c).some((e) => e.regimeDeRelance?.tables?.some((id) => id === tableId));
+
+/** Ce qu'une relance gratuite lit du jet, hors de sa Compétence : l'attaque qu'il porte, manquée ou non, s'il est déjà
+ *  relancé, le Trait Psychologique (id) auquel il résiste, et le Domaine (id) du Sort dont il sert le lancer. PDTC 35 l.13 ;
+ *  LDB 12 l.40 ; HEPG 09 l.158 ; HEPG 40 */
+export interface JetARelancer { readonly attaque?: { readonly manquee: boolean }; readonly relance?: boolean; readonly psych?: string; readonly domaine?: string; readonly enVoyage?: boolean; readonly dAutrui?: boolean }
+
+/** L'effet de relance gratuite de `c` qui vaut pour un Test de la Compétence `competence` (id), raté si `echec`, le jet
+ *  `jet` : un effet sans restriction vaut pour tout Test, un effet sans
+ *  `relanceSurEchecSeulement` pour un Test réussi comme raté ; borné aux attaques, il lit celle qui manque comme un échec ;
+ *  à cadence, il ne relance pas un Test déjà relancé ni deux fois au même Round. D'abord celui qui se rouvre à chaque Test
+ *  sans rien coûter, puis le plus étroit, restreint au Domaine, à l'échec puis à des Compétences, qu'une relance étroite ne brûle pas une
+ *  plus large. LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 ; PDTC 35 l.13 ; LDB 12 l.40 ; HEPG 09 l.158 ; HEPG 40 */
+export function relanceGratuite(c: Combatant, competence: string | undefined, echec: boolean, jet: JetARelancer = {}): ActiveEffect | undefined {
+  const valent = effetsAgissants(c).filter((e) => {
+    const regime = e.regimeDeRelance;
+    if (!e.freeReroll || e.relanceContreLui || regime?.jouee || (regime?.cadence && jet.relance) || (regime?.attaque && !jet.attaque) || (regime?.enVoyage ? !jet.enVoyage : jet.dAutrui)) return false;
+    return (echec || !e.relanceSurEchecSeulement || (!!regime?.attaque && !!jet.attaque?.manquee))
+      && (!e.domainesDeRelance || (jet.domaine !== undefined && e.domainesDeRelance.includes(jet.domaine)))
+      && (!e.competencesDeRelance || (competence !== undefined && e.competencesDeRelance.includes(competence)))
+      && (!e.psychologiesDeRelance || (jet.psych !== undefined && e.psychologiesDeRelance.includes(jet.psych)));
+  });
+  return valent.find((e) => e.regimeDeRelance?.cadence === 'illimitee' && !e.regimeDeRelance.cout) ?? valent.find((e) => e.domainesDeRelance)
     ?? valent.find((e) => e.relanceSurEchecSeulement && e.competencesDeRelance) ?? valent.find((e) => e.relanceSurEchecSeulement)
     ?? valent.find((e) => e.competencesDeRelance) ?? valent[0];
 }
@@ -59,16 +73,21 @@ export const relanceContre = (cible: Combatant, portee: 'melee' | 'distance'): b
 
 /** Relance gratuite disponible pour un Test de la Compétence `competence`, raté si `echec` (`relanceGratuite`) ? —
  *  null-safe, pour les modales. */
-export function freeRerollOf(c: Combatant | null | undefined, competence: string | undefined, echec: boolean, jet?: Parameters<typeof relanceGratuite>[3]): boolean {
+export function freeRerollOf(c: Combatant | null | undefined, competence: string | undefined, echec: boolean, jet?: JetARelancer): boolean {
   return !!c && relanceGratuite(c, competence, echec, jet) !== undefined;
 }
 
-/** Consomme la relance gratuite de `c` pour un Test de la Compétence `competence`, raté si `echec` (`relanceGratuite`)
- *  sauf `relanceAVolonte` ; rend cet effet, ou `null`. HEPG 09 l.158 */
-export function consommerLaRelance(c: Combatant, competence: string | undefined, echec: boolean, jet?: Parameters<typeof relanceGratuite>[3]): ActiveEffect | null {
-  const e = relanceGratuite(c, competence, echec, jet);
-  if (!e) return null;
-  if (e.relanceAVolonte) return e;
+/** Joue la relance gratuite `e` de `c` : éteinte, ou à cadence, jouée pour ce Round (`round`) ou laissée ouverte ; d'une réserve, retirée des `restantes`. Rend si
+ *  elle s'est éteinte. PDTC 35 l.13 ; EDOC 13 l.481 */
+export function consommerLaRelance(c: Combatant, e: ActiveEffect): boolean {
+  if (e.regimeDeRelance?.cadence) {
+    if (e.regimeDeRelance.cadence === 'round') e.regimeDeRelance = { ...e.regimeDeRelance, jouee: true };
+    return false;
+  }
+  if ((e.regimeDeRelance?.restantes ?? 0) > 1) {
+    e.regimeDeRelance = { ...e.regimeDeRelance, restantes: e.regimeDeRelance!.restantes! - 1 };
+    return false;
+  }
   c.activeEffects = (c.activeEffects ?? []).filter((x) => x !== e);
-  return e;
+  return true;
 }

@@ -65,6 +65,8 @@ import { lieuxDits } from './rumeurs';
 import { valeurDeLaBande } from './valeurDuCombattant';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { paysDuLieu } from './paysDuLieu';
+import { entiteInterlocutrice } from './dialogue';
+import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { entrepriseDuHeros, montantDeLEtablissement, niveauxEffectifs } from './entreprises';
 
 const ZERO_MONEY: Money = Object.freeze({ gold: 0, silver: 0, brass: 0 }); // #2097
@@ -272,9 +274,10 @@ export function orDeLaPartie(s: Pick<Jeu, 'party' | 'compagnies' | 'detenus' | '
 /** `ConditionCtx` de SCÈNE depuis l'état vivant — SOURCE UNIQUE (remplace le `Jeu.money`
  *  disparu) : injecte le total des bourses du groupe (`totalDesBourses`) dans la Condition `money`,
  *  au lieu du `s.money` inexistant que `conditionCtx` attend en toute généralité. Tout appelant lisant
- *  l'état de scène (triggers, `if`, choix de dialogue) route DESSUS. */
+ *  l'état de scène (triggers, `if`, choix de dialogue) route DESSUS. `enDialogue` : la fiche de l'interlocuteur. */
 export function condCtx(get: Get<Jeu>): ConditionCtx {
-  return conditionCtxDe(get());
+  const s = get(), qui = entiteInterlocutrice(s);
+  return { ...conditionCtxDe(s), get enDialogue() { return qui && ficheDuPnjDeScene(s, qui.id, null); } };
 }
 
 /** Ce que lit le `ConditionCtx` de scène. */
@@ -454,12 +457,12 @@ export function payFromGroup(get: Get, set: Set, cost: Money, depense: Depense, 
 }
 
 /** Paie `montant` au héros `heroId` de la cotisation de la compagnie `compagnie` qui le paie (`cotisationQuiPaieLeHeros`)
- *  au motif `motif` : ses porteurs débités (`payFromGroup`), puis le héros crédité (`creditBourse`) ; rend l'allocation
+ *  au motif `motif` : ses porteurs débités (`payFromGroup`), puis le héros crédité (`creditBourse`) de `recu`, défaut tout le montant ; rend l'allocation
  *  débitée, `null` sans rien changer quand la cotisation ne couvre pas le montant. N'écrit rien au journal.
  *  MyEdO/game#7017 ; MyEdO/game#7016 ; MyEdO/game#7018 */
-export function payerUnHerosDeLaCompagnie(get: Get, set: Set, compagnie: IdDeCompagnie, heroId: string, montant: Money, motif: MotifDeDepense): Record<string, Money> | null {
+export function payerUnHerosDeLaCompagnie(get: Get, set: Set, compagnie: IdDeCompagnie, heroId: string, montant: Money, motif: MotifDeDepense, recu = montant): Record<string, Money> | null {
   const debits = payFromGroup(get, set, montant, { motif }, cotisationQuiPaieLeHeros(get(), compagnie, heroId));
-  if (debits) creditBourse(get, set, heroId, montant);
+  if (debits) creditBourse(get, set, heroId, recu);
   return debits;
 }
 
@@ -479,12 +482,12 @@ export function encaisserLePaiement(get: Get, set: Set, debits: Record<string, M
 }
 
 /** Les gages `montant` payés à `heros` sur l'allocation `debits` (`payerUnHerosDeLaCompagnie`) : chaque bourse débitée, la
- *  sienne créditée, puis sa paie ; rien pour un montant nul. LDB 75 l.5 */
-export function faitsDesGagesPayes(s: Jeu, debits: Record<string, Money>, heros: Combatant, montant: Money): EntreeDuJournal[] {
+ *  sienne créditée de `recu`, défaut tout le montant, puis sa paie ; rien pour un montant nul. LDB 75 l.5 */
+export function faitsDesGagesPayes(s: Jeu, debits: Record<string, Money>, heros: Combatant, montant: Money, recu = montant): EntreeDuJournal[] {
   const source = { libelle: t('ecran.gages') };
   const brass = toBrass(montant);
   if (!brass) return [];
-  return [...faitsDuMouvement(s, debits, -1, source), entreeDeFait(heros, faitDArgent(heros, brass), source), entreeDeFait(heros, faitDeGages(heros, brass))];
+  return [...faitsDuMouvement(s, debits, -1, source), entreeDeFait(heros, faitDArgent(heros, toBrass(recu)), source), entreeDeFait(heros, faitDeGages(heros, brass))];
 }
 
 /** Répartit le débit dans l'ordre des porteurs jusqu'au montant, ou jusqu'à épuisement de leurs bourses. PUR. */

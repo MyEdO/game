@@ -1,0 +1,13 @@
+{
+  "model": "decor--chaise-paillee.glb",
+  "model_sha256": "ee2f7e614bfcde9c672e17be3454f61dc89a88b0e4c5cec3c0682ac851705941",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

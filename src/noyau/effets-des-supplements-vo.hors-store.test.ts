@@ -17,7 +17,7 @@ import { fearSourceFor, parsePsychTraits, sourceCombattant } from '../engine/psy
 import { immuniseAuSort } from '../engine/traits/dispatch';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { apresLeCritiqueDe } from './combatFlow';
+import { apresLeCritiqueDe, instantaneAvantLeCoup } from './combatFlow';
 import { emptyScene } from './monde/scene';
 import { poserBattleRng } from './battleRng';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
@@ -71,7 +71,7 @@ describe('un Critique subi (FOB 15 l.9)', () => {
     const cible = combattantDeTest({ id: 'e', kind: 'ennemi', traits: avec('cloue-fx') });
     banc.setState({ battle: { combatants: [cible, ...(auteur ? [auteur] : [])], order: ['e'], baseOrder: ['e'], turn: 0, round: 1, acted: false, log: [], zones: [] } as never, scene: emptyScene('s', 5, 5) });
     const vif = banc.getState().battle!.combatants[0];
-    apresLeCritiqueDe({ get: banc.getState, set: banc.setState, auteur, cible: vif, lieu, log: [], ctx: {} as never })(issue, 'coup' as never);
+    apresLeCritiqueDe({ get: banc.getState, set: banc.setState, auteur, cible: vif, lieu, log: [], ctx: {} as never, avantLeCoup: instantaneAvantLeCoup(vif) })(issue, 'coup' as never);
     return !!vif.dead;
   };
   it('au corps, il défait le porteur, d’où qu’il vienne ; ailleurs, ou sans Blessure critique, rien', () => {

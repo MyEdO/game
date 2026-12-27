@@ -15,16 +15,16 @@ import { boutsDeVolee, dansUn, entrePoints, HAUTEUR_DE_GARDE_CORPS_M, tremiesDe,
 
 /** Le parement d'un mur du dedans : sa matière du volume et sa teinte. */
 export const PAREMENTS: Readonly<Record<PlanDuBatiment['matiere'], { mat: string; teinte: number }>> = {
-  mortar: { mat: 'mortar', teinte: 0xe7d5b9 }, worn: { mat: 'worn', teinte: 0xa87f58 }, stone: { mat: 'stone', teinte: 0xb9afa1 },
-  platre: { mat: 'platre', teinte: 0xeadfc8 }, lambris: { mat: 'platre', teinte: 0xe3d6ba },
+  mortar: { mat: 'mortar', teinte: 0xe7d5b9 }, worn: { mat: 'worn', teinte: 0xa87f58 }, planchesClaires: { mat: 'planche', teinte: 0xf2d6a0 }, stone: { mat: 'stone', teinte: 0xb9afa1 },
+  ashlar: { mat: 'ashlar', teinte: 0xaeb3b8 }, platre: { mat: 'platre', teinte: 0xeadfc8 }, lambris: { mat: 'platre', teinte: 0xe3d6ba },
 };
 /** Le lambris d'un mur : sa hauteur, le pas de ses montants (m) et ses teintes de chêne. */
 export const LAMBRIS = { hauteurM: 1.02, pasM: 0.62, montantM: 0.08, panneau: 0x7d5534, cadre: 0x64432a } as const;
 /** Le revêtement d'un sol : sa matière, sa teinte, et les mètres que couvre une fois la matière sur chaque axe. */
 interface Revetement { mat: string; teinte: number; pas: readonly [number, number] }
 const PLANCHER_DE_BOIS: Revetement = { mat: 'worn', teinte: 0xb28b62, pas: [2.8, 2.8] };
-/** Les moellons, longs de trois fois leur hauteur, étirés en dalles à peu près carrées. */
-export const SOL_DE_PIERRE: Revetement = { mat: 'fieldstone', teinte: 0x8d857a, pas: [2, 5] };
+/** Des pierres d’appareil posées à plat, en larges dalles. */
+export const SOL_DE_PIERRE: Revetement = { mat: 'ashlar', teinte: 0xddd4c2, pas: [3.2, 3.2] };
 const ECART_DES_BALUSTRES_M = 0.24;
 /** Le jour (m) entre la tête d'une cloison et le plancher qui la couvre. */
 const JOUR_DE_TETE_M = 0.02;
@@ -54,7 +54,7 @@ function selon(a: AtelierDeBati, p: Point, q: Point) {
 
 /** Une cloison entre deux poteaux, qui ferment ses angles. */
 function cloison(a: AtelierDeBati, { a: p, b: q, epaisseur: ep, bas, haut: plafond, baies, matiere = 'mortar' }: Paroi) {
-  const l = selon(a, p, q), haut = plafond - JOUR_DE_TETE_M, { mat, teinte } = PAREMENTS[matiere], pierre = matiere === 'stone', bois = 'oak', brun = 0x6b4a30;
+  const l = selon(a, p, q), haut = plafond - JOUR_DE_TETE_M, { mat, teinte } = PAREMENTS[matiere], pierre = matiere === 'stone' || matiere === 'ashlar', bois = 'oak', brun = 0x6b4a30;
   const pan = (debut: number, fin: number, sol: number, tete: number) => {
     if (fin - debut > 0.01 && tete - sol > 0.01) a.box((debut + fin) / 2, (sol + tete) / 2, 0, fin - debut, tete - sol, ep, mat, teinte);
   };

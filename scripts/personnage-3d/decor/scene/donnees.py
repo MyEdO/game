@@ -44,6 +44,8 @@ Matières : celles des recettes. Le catalogue n'a ni velours ni flamme : étoffe
 Le lustre n'a pas de pendeloque : sa recette n'en porte pas. Le décor peint sur la toile du châssis garde le
 `laiton-dore` de sa recette."""
 
+REFERENCES = ("aucune illustration au corpus",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 BOIS = {"bois": ("bois", "bois-chene")}
 FER = {"fer": ("metal", "fer-noirci")}

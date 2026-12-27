@@ -1,3 +1,4 @@
+import { issueDeMarge } from '../engine/issueDeTest';
 import { catalogueDuDuel } from './elanDuDuel.testkit';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -74,7 +75,7 @@ function mountBattle(combatants: Combatant[], metresPerTile = 2) {
 }
 
 const mkHit = (attacker: Combatant, primaryTarget: Combatant, weapon: Weapon, damage: number, distanceTiles: number): AreaHit =>
-  ({ passe: PASSE, attacker, primaryTarget, weapon, damage, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles });
+  ({ passe: PASSE, attacker, primaryTarget, weapon, damage, jet: { roll: 31, critical: false }, issue: issueDeMarge(0), location: 'corps', distanceTiles });
 
 describe('le catalogue de la partie sur un banc 4e (LDB 62 l.254 ; CRB 038 l.96-98)', () => {
   it.each([false, true])('à zéro exact le figurant secondaire subit la Mort Subite du CRB, décès choisi %s', (deces) => {
@@ -150,7 +151,7 @@ describe('resolveWeaponArea — Tir de zone (bandes RAW)', () => {
     const vu = foe('vu', 10, 8); // 2 cases de la cible, ligne dégagée
     const cache = foe('cache', 10, 12); // 2 cases de la cible, derrière la fumée
     const { get, set } = mountBattle([atk, tgt, vu, cache], 2);
-    banc.setState({ battle: { ...get().battle!, zones: [{ label: 'Fumée', tiles: [{ x: 4, y: 11 }, { x: 5, y: 11 }, { x: 6, y: 11 }, { x: 4, y: 12 }, { x: 5, y: 12 }, { x: 6, y: 12 }], rounds: 2, blocksLoS: true }] } as never });
+    banc.setState({ battle: { ...get().battle!, zones: [{ label: 'Fumée', tiles: [{ x: 4, y: 11 }, { x: 5, y: 11 }, { x: 6, y: 11 }, { x: 4, y: 12 }, { x: 5, y: 12 }, { x: 6, y: 12 }], duration: { scale: 'rounds', left: 2 }, blocksLoS: true }] } as never });
     const w = rangedWeapon([{ id: TIR_DE_ZONE, value: 5 }], 60, 12); // Indice 5 : rayon 2 cases, jusqu'à 5 créatures
     const wv = vu.wounds.current, wc = cache.wounds.current;
     resolveWeaponArea(get, set, mkHit(atk, tgt, w, 12, 10), areaTargets(null, [atk, tgt, vu, cache], 2));

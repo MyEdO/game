@@ -1,0 +1,13 @@
+{
+  "model": "decor--applique-au-miroir.glb",
+  "model_sha256": "a1e178b63a2d65e8aeddad333e40a94a64d8c11f1639cf7e435f8fe549ee7068",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

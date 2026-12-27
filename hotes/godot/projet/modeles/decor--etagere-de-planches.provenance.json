@@ -1,0 +1,13 @@
+{
+  "model": "decor--etagere-de-planches.glb",
+  "model_sha256": "b6e5f42732562f3fd3ae9febecc81dbb69cab365bb1db9d9d704fb5a2c4b68f4",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

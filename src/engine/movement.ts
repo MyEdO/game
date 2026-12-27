@@ -11,9 +11,9 @@ import { estContinue, type Echelle } from '../geometry/grid';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { issueDeMarge } from './issueDeTest';
+import { issueDeTest } from './issueDeTest';
 import { slBonus } from './formule';
-import { blessuresInfligeesPar } from './mitigation';
+import { blessuresInfligeesPar, degatsReduits, incomingDamageNullified, type SourceDeDegats } from './mitigation';
 import { hasLeap } from './traits/dispatch';
 import { sizeGap, type SizeCategory } from './size';
 
@@ -106,7 +106,7 @@ export type IssueDeChute = { success: boolean; roll: number; dr: number; effecti
  *  joue sur la rangée jetée, influences comprises, sans recopier la formule. LDB 15 l.82 ; CRB 032 l.43 */
 export function fallFromTest(t: JetPose, metres: number, cat: Catalogue): IssueDeChute {
   const { aLaReussite, perSL } = garanti(entreeDe('regles', 'chute', cat)?.reductionDeChute, 'chute', 'réduction de la chute');
-  const reduction = (t.success ? aLaReussite : 0) + slBonus({ issue: issueDeMarge(t.sl) }, perSL);
+  const reduction = (t.success ? aLaReussite : 0) + slBonus({ issue: issueDeTest(t, { requis: 0 }, cat) }, perSL);
   return { success: t.success, roll: t.roll, ...cibleMesuree(t), dr: t.sl, effectiveMetres: Math.max(0, metres - reduction) };
 }
 
@@ -126,14 +126,16 @@ export const SOURCE_DE_CHUTE: EffectSource = { kind: 'regle', id: 'chute' };
 const EPSILON_M = 1e-9;
 
 /** CHUTE de `metres`, comptés entiers, appliquée à UN combattant : FOYER UNIQUE de la formule (`degatsDeChute`) dans tout
- *  `src/**`. LDB 15 l.80 ; CRB 037 l.45. Le dé de la règle entre PAR PARAMÈTRE (#1508), 0 quand elle n'en a pas ;
- *  `perdre` retire les Blessures, réduites par le seul Bonus d'Endurance, augmenté de `ajoutAuBE` (LDB 43 l.107). Rend ce que la règle ajoute au-delà de ce Bonus, que l'op `fall` joue, `null` en deçà. */
+ *  `src/**`. LDB 15 l.80 ; LDB 85 l.134 ; CRB 037 l.45 ; VDM 06 l.315. Le dé de la règle entre PAR PARAMÈTRE (#1508), 0 quand elle n'en a pas ;
+ *  `perdre` retire les Blessures, réduites par les atténuations du tombant et par le seul Bonus d'Endurance, augmenté de `ajoutAuBE` (LDB 43 l.107). Rend ce que la règle ajoute au-delà de ce Bonus, que l'op `fall` joue, `null` en deçà. */
 export function applyFall(
   c: Combatant, metres: number, de: number, perdre: (blessures: number, mitigation: MitigationDesBlessures) => void, cat: Catalogue = catalogueDuProcessus(), ajoutAuBE = 0,
 ): ReturnType<typeof degatsDeChute>['auDelaDuBE'] | null {
-  const { parMetre, auDelaDuBE } = degatsDeChute(cat);
+  const { parMetre, auDelaDuBE, typeDeDegats } = degatsDeChute(cat);
+  const source: SourceDeDegats = { types: [typeDeDegats.id], magique: false, provenance: 'autre' };
   const be = Math.floor(effectiveChar(c, 'endurance', cat) / 10) + ajoutAuBE;
-  const blessures = Math.max(0, parMetre * Math.floor(Math.max(0, metres) + EPSILON_M) + de - be);
+  const { degats, sansBlessure } = degatsReduits(c, parMetre * Math.floor(Math.max(0, metres) + EPSILON_M) + de, source, cat, true);
+  const blessures = sansBlessure || incomingDamageNullified(c, source, cat) ? 0 : Math.max(0, degats - be);
   perdre(blessuresInfligeesPar(undefined, c, blessures, cat), { pa: 'ignores', be: 'deduit' });
   return blessures > be ? auDelaDuBE : null;
 }

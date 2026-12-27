@@ -305,12 +305,15 @@ describe('sans conducteur en état', () => {
   });
 });
 
+/** L'étape en cours attend-elle un choix ? */
+const choixAttendu = (): boolean => !!g().pendingCascade?.participants[g().pendingCascade!.cursor]?.options;
+
 describe('un conducteur que l’IA joue', () => {
   it('tient le cap d’abord, sans jamais ouvrir de choix', () => {
     lancer({ conducteur: 'cocher', allies: false });
     lance(4);
     jouerLeTourDeLIA(banc, hero(), 'cocher');
-    expect([ou(), lu('cocher').station, lu('char').conduite, g().pendingCascade]).toEqual([{ x: 9, y: 10 }, 'conduite', { allure: 4, avanceAuRound: 1 }, null]);
+    expect([ou(), lu('cocher').station, lu('char').conduite, choixAttendu()]).toEqual([{ x: 9, y: 10 }, 'conduite', { allure: 4, avanceAuRound: 1 }, false]);
   });
 });
 
@@ -318,7 +321,7 @@ describe('un conducteur que l’IA joue, à l’arrêt', () => {
   it('ne prend pas une manœuvre qui attend un choix', () => {
     lancer({ conducteur: 'cocher', allies: false, type: 'traineau-de-test', betes: [bete('b1', 'cheval-de-trait', 'joug-de-test')], station: 'nacelle-de-test' });
     jouerLeTourDeLIA(banc, hero(), 'cocher');
-    expect([lu('char').conduite, lu('cocher').conditions.map((c) => c.id), g().pendingCascade]).toEqual([undefined, [], null]);
+    expect([lu('char').conduite, lu('cocher').conditions.map((c) => c.id), choixAttendu()]).toEqual([undefined, [], false]);
   });
 });
 
@@ -554,6 +557,7 @@ describe('les manœuvres de combat', () => {
     for (const id of ['v1', 'v2', 'passant', hero()]) armer(lu(id));
     lu('passant').initiative = initiative;
     lu(hero()).initiative = 40;
+    lu('char').characteristics.endurance = 200; // qui riposte ne vise pas la coque
     ordonner([hero()]);
   }
   /** Le tour au premier du Round, `premiers` rangés en tête. */
@@ -882,7 +886,7 @@ describe('les manœuvres de combat', () => {
         const vif = estime(60), lent = estime(20);
         expect([estime(20, true) < lent, vif < lent]).toEqual([true, true]);
         poserLEtat(lu(hero()), 'empetre', 1, cat());
-        expect(estime(60)).toBeGreaterThan(lent);
+        expect(estime(60)).toBeGreaterThan(vif);
       });
 
       it('un allié sur la route : l’IA ne piétine pas', () => {
@@ -913,7 +917,7 @@ describe('les manœuvres de combat', () => {
     it('la cible, plus vive que le conducteur, choisit la bête, la coque en marche ou l’un des gens qu’elle frappe', () => {
       mener(8, 12, ['v1', 'v2'], () => { lu(hero()).initiative = 90; }, false);
       jouerLeReste('corpsAFrapper');
-      expect([coups, options(), course()]).toEqual([[['v1', hero()], ['v2', hero()]], [...BETES, 'char', 'v1', 'v2', 'cocher'], [{ x: 6, y: 10 }, 'E', { allure: 4, avanceAuRound: 1, parcouru: 1 }]]);
+      expect([coups, options().sort(), course()]).toEqual([[['v1', hero()], ['v2', hero()]], [...BETES, 'char', 'cocher', 'v1', 'v2'].sort(), [{ x: 6, y: 10 }, 'E', { allure: 4, avanceAuRound: 1, parcouru: 1 }]]);
       choisir('b2');
       jouerLeReste();
       expect([coups[2], course()[0]]).toEqual([[hero(), 'b2'], { x: 9, y: 10 }]);

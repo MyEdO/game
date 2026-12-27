@@ -74,6 +74,7 @@ import {
   entreeDOppositionFigee,
   participantsDuJet,
   surfaceDesEtapes,
+  surfaceDeLEtapeA,
   surfaceOf,
 } from './rollSeam';
 import { rangeesDuRound, rangeesDuRoundCourant, roundsOuverts } from './progresEtendu';
@@ -92,7 +93,9 @@ import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { touchActors } from './combatOrParty';
 import { pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import {
+  jeterLeD100,
   jeterLeDe,
+  type DeJete,
   jeterLeCombine,
   bumpSL,
   cibleBrute,
@@ -123,6 +126,7 @@ import {
   jetPose,
   type IssueDecidee,
 } from '../engine/tests';
+import { issueDeTest } from '../engine/issueDeTest';
 import { trancherParLaTaille } from '../engine/size';
 import { battleRng } from './battleRng';
 import { laisserPartirLesSortants, piloteInterrompu } from './partyWipe';
@@ -513,7 +517,7 @@ export function tableStepResolved(step: CascadeStep, decl: CascadeTableDecl, res
 }
 
 /** LA PART PURE de la pose ci-dessus — la déclaration qui a tiré, son résultat, l'enjeu redescendu, et RIEN d'autre. */
-function tableStepPosee(step: CascadeStep, decl: CascadeTableDecl, result: CascadeTableResult, cat: Catalogue): CascadeStep {
+export function tableStepPosee(step: CascadeStep, decl: CascadeTableDecl, result: CascadeTableResult, cat: Catalogue): CascadeStep {
   const stake = stakeAtTableRow(step.stake, decl, result, cat);
   return { ...step, table: { ...decl, result }, ...(stake ? { stake } : {}) };
 }
@@ -585,7 +589,7 @@ export function clampStepAmount(q: NonNullable<CascadeStep['quantity']>, n: numb
 /** La SECONDE LECTURE du jet `result` d'un Test combiné, sous la déclaration `second` de son étape : celle que son dé a
  *  mesurée (`TestResult.secondeLecture`). `undefined` sans déclaration ni jet. LDB 12 l.202-208 */
 export function secondReadOf(second: CascadeSecondRead | undefined, result: CascadeRoll | null | undefined):
-{ label: string; target: number; base?: number; difficulty?: Difficulty; roll: number; sl: number; success: boolean } | undefined {
+{ label: string; target: number; base?: number; difficulty?: Difficulty; roll: number; sl: number; success: boolean; sansDe?: true } | undefined {
   if (!second || !result) return undefined;
   const b = garanti(result.secondeLecture, second.teste.skill?.id ?? second.teste.characteristic, 'seconde lecture du jet');
   return {
@@ -596,6 +600,7 @@ export function secondReadOf(second: CascadeSecondRead | undefined, result: Casc
     roll: b.roll,
     sl: b.sl,
     success: b.success,
+    ...(result.sansDe && b.success ? { sansDe: true as const } : {}),
   };
 }
 
@@ -701,12 +706,13 @@ const jetDuSecond = ({ malus: _malus, ...jet }: JetDeTest, second: CascadeSecond
  *  lecture sur le même dé (`jeterLeCombine`), chacune observée. `force` : la réussite forcée (Résilience ;
  *  `forcedTR`), que la seconde lecture suit à son propre DR. LDB 12 l.206 ; LDB 17 l.68 */
 export function jeterLEtape(
-  jet: JetDeTest, p: CibleMesuree & { second?: CascadeSecondRead }, roll: number, force?: { plancher: number },
+  jet: JetDeTest, p: CibleMesuree & { second?: CascadeSecondRead }, tire: number | DeJete, force?: { plancher: number },
   cat: Catalogue = catalogueDuProcessus(),
 ): TestResult {
   const cible = cibleDe(p);
+  const roll = typeof tire === 'number' ? tire : tire.roll;
   if (force) return avecLaSeconde(jet, p, forcedTR(jet, roll, cible, force, undefined, undefined, cat), (j, r, c) => forcedTR(j, r, c, { plancher: 0 }, undefined, undefined, cat));
-  return p.second ? jeterLeCombine(jet, jetDuSecond(jet, p.second), roll, cible, cibleDe(p.second), undefined, cat) : jeterLeDe(jet, roll, cible, undefined, undefined, cat);
+  return p.second ? jeterLeCombine(jet, jetDuSecond(jet, p.second), roll, cible, cibleDe(p.second), undefined, cat) : jeterLeDe(jet, tire, cible, undefined, undefined, cat);
 }
 
 /** Le jet `t` d'une étape ou d'une rangée `p`, sa seconde lecture jugée par `lire` sur le même dé quand elle en déclare
@@ -736,7 +742,8 @@ export function deciderLEtape(jet: JetDeTest, p: Parameters<typeof drDuJetDeCasc
  */
 export function roulerDeEtape(st: CascadeRollStep, rng: RNG): CascadeRoll {
   if (st.evaluation === 'seuil') return lireDeEtape(d100(rng), st.target, st.evaluation);
-  return drDuJetDeCascade(st, jeterLEtape(jetDeLEtape(st), st, st.meta?.deImpose ?? d100(rng)), stepOpposedFreeze(st));
+  const jet = jetDeLEtape(st);
+  return drDuJetDeCascade(st, jeterLEtape(jet, st, st.meta?.deImpose ?? jeterLeD100(jet, cibleDe(st), rng)), stepOpposedFreeze(st));
 }
 
 /** Jet d'UN participant batch — GÉNÉRIQUE : d100 contre sa cible EFFECTIVE (`target`, difficulté déjà
@@ -747,7 +754,8 @@ export function roulerDeEtape(st: CascadeRollStep, rng: RNG): CascadeRoll {
  *  et son issue vient d'`opposedCascadeRoll`, pas de `roll ≤ cible`. UNE opposition figée vaut pour
  *  TOUTES les rangées de l'étape (LDB 13 l.67) — c'est le producteur qui l'a jetée, une seule fois. */
 export function rollBatchParticipant(p: BatchParticipant, rng: RNG, opposed?: OpposedRowFreeze, cat: Catalogue = catalogueDuProcessus()): CascadeRoll {
-  return drDuJetDeCascade(p, jeterLEtape(jetDeLaRangee(p), p, d100(rng), undefined, cat), opposed);
+  const jet = jetDeLaRangee(p);
+  return drDuJetDeCascade(p, jeterLEtape(jet, p, jeterLeD100(jet, cibleDe(p), rng, cat), undefined, cat), opposed);
 }
 
 /** LE DR d'un jet de cascade `t` (dé naturel, saisi, fixé, forcé ou inversé), étape mono comme rangée de bande `p` :
@@ -1537,10 +1545,11 @@ export function startCascade(
  *  (`OpposedFreeze.issueDuFige`) ; un pourcentage pur (`'seuil'`) n'est pas un Test. MSRC 16 l.152-158 ; LDB 12 l.160 ; LDB 17 l.81 ; LDB 40 l.36 */
 function issuesDeLEtape(get: Get, step: CascadeStep): Cloture[] {
   const coqueId = step.meta?.hullId;
+  const { catalogue } = get();
   const pecheDe = (actorId: string): number => porteurParId(get(), actorId)?.sinPoints ?? 0;
   const issueDe = (actorId: string, result: CascadeStep['result'], jet: JetDeTest, tue: boolean): Cloture[] =>
     (!result ? [] : [{
-      verbe: 'issueDuTest', actorId, reussi: result.success, sl: result.sl, de: estJete(result) ? result.roll : null, jet, peche: pecheDe(actorId),
+      verbe: 'issueDuTest', actorId, issue: issueDeTest(result, { gagne: result.success, net: result.sl }, catalogue), de: estJete(result) ? result.roll : null, jet, peche: pecheDe(actorId),
       ...(tue ? { tue } : {}), ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : {}),
     }, ...(coqueId !== undefined && jet.teste.skill && !tue && estJete(result) && !result.statuQuo
       ? [{ verbe: 'eprouverLeMoteur' as const, coqueId, teste: structuredClone(jet.teste.skill), reussi: result.success, sl: result.sl, roll: result.roll }] : [])]);
@@ -1551,7 +1560,7 @@ function issuesDeLEtape(get: Get, step: CascadeStep): Cloture[] {
   return [
     ...issueDe(step.actorId, issueEntiere(step), jetDeLEtape(step), meta?.issueTue === true),
     ...(attackerId && test && aT && result ? [{
-      verbe: 'issueDuTest' as const, actorId: attackerId, reussi: !result.success, sl: aT.sl, de: aT.roll, jet: { porteur: attackerId, teste: test }, peche: pecheDe(attackerId),
+      verbe: 'issueDuTest' as const, actorId: attackerId, issue: issueDeTest(aT, { gagne: !result.success, net: aT.sl }, catalogue), de: aT.roll, jet: { porteur: attackerId, teste: test }, peche: pecheDe(attackerId),
       ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : {}),
     }] : []),
   ];
@@ -1905,7 +1914,7 @@ export function libererLesPnjsHeberges(get: Get, set: Set): void {
   const s = get();
   const etapes = [s.pendingCascade, ...s.suspendedCascades].flatMap((c) => c?.participants ?? []);
   etapes.push(...s.deferredUpkeepQueue);
-  const portes = new Set([...(s.pendingCast ? [s.pendingCast.casterId] : []), ...etapes.flatMap((st) => porteursDeLEtape(st))]);
+  const portes = new Set([...(s.pendingCast ? [s.pendingCast.casterId, s.pendingCast.targetId] : []), ...etapes.flatMap((st) => porteursDeLEtape(st))]);
   const libres = s.pnjsHeberges.filter((h) => !portes.has(h.fiche.id));
   if (!libres.length) return;
   set({ pnjsHeberges: s.pnjsHeberges.filter((h) => !libres.includes(h)) });
@@ -2123,7 +2132,7 @@ function tirageSansSiege(get: Get, st: CascadeStep | undefined): boolean {
   const interaction = stepInteraction(st);
   if (interaction !== 'table' && interaction !== 'de' && interaction !== 'jet') return false;
   if (interaction === 'jet' && (st.result || st.target == null)) return false;
-  return !surfaceOf(get, porteurDe(st));
+  return !surfaceDeLEtapeA(get, st, porteurDe(st));
 }
 
 /** Le CHOIX que l'étape `st` prend d'office : son défaut authoré, quand personne ne tient son porteur, hors cadence
@@ -2362,7 +2371,7 @@ export function advanceCascade(get: Get, set: Set): PendingCascade | null {
 export function franchirLeTirageDOuverture(get: Get, set: Set): void {
   const p = get().pendingCascade;
   const cur = p?.participants[p.cursor];
-  if (!cur || !(cur.result || cur.de?.result) || surfaceOf(get, porteurDe(cur))) return;
+  if (!cur || !(cur.result || cur.de?.result) || surfaceDeLEtapeA(get, cur, porteurDe(cur))) return;
   franchirLEtape(get, set);
 }
 
@@ -2419,7 +2428,7 @@ function avanceUnPas(get: Get, set: Set, suiteDeLHote: SuiteDeLHote | undefined)
   // (`surfaceOf(porteurDe)`), jamais d'un champ d'étape : rien n'entre dans la sauvegarde.
   // Un DÉ NU (#1508) posé d'office se lit à la MÊME condition, mais pas à la même interaction : une
   // fois tiré il n'est plus `'de'` (son `result` est là), donc c'est le PORTEUR DE DÉ qui le dit.
-  const dOffice = !!cur && (stepInteraction(cur) === 'jet' || !!cur.de?.result) && !surfaceOf(get, porteurDe(cur));
+  const dOffice = !!cur && (stepInteraction(cur) === 'jet' || !!cur.de?.result) && !surfaceDeLEtapeA(get, cur, porteurDe(cur));
   if (cur) {
     // Une séquence que le pilote immédiat a parquée garde la surface de rangées DÉCLARÉE à son lancement.
     const r = commitStep(get, set, steps, p.cursor, { seq, purpose: p.purpose, liveMerge: true, unwitnessed: dOffice, rowSurface: p.piloteImmediat?.rowSurface, suiteDeLHote }); // liveMerge : préserve les appends d'une conséquence foldée
@@ -2511,7 +2520,7 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
     const interaction = stepInteraction(st);
     if (interaction === 'jet' || interaction === 'table' || interaction === 'de') {
       const porteur = porteurDe(st);
-      if (surfaceOf(get, porteur) && !resoutLaRangeeIci(get(), porteur)) {
+      if (surfaceDeLEtapeA(get, st, porteur) && !resoutLaRangeeIci(get(), porteur)) {
         set({ pendingCascade: curseurPose(get, { ...fondu, participants: steps, seq }, i) });
         return null;
       }
@@ -2661,7 +2670,7 @@ export function attendUnVraiChoix(get: Get, st: CascadeStep): boolean {
   const p = porteurDe(st);
   const tirage = (tire: boolean) => !tire && surfaceOf(get, p) && (canFixDie(get(), p) || !influencesLocally(get(), p));
   switch (stepInteraction(st)) {
-    case 'jet': return !st.result && surfaceOf(get, p);
+    case 'jet': return !st.result && surfaceDeLEtapeA(get, st, p);
     case 'batch': return st.participants!.some((r) => r.interactive !== false && !r.result);
     case 'table': return tirage(!!st.table!.result);
     case 'de': return tirage(!!st.de!.result);

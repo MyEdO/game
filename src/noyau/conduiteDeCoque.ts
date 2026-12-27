@@ -264,7 +264,7 @@ function finirLAvance(get: Get, set: Set, coque: Combatant, cible: Combatant | u
   const { battle, scene, catalogue: cat } = get(), conduite = coque.conduite;
   if (!battle || conduite?.parcouru === undefined || conduite.avanceAuRound !== battle.round) return;
   const allure = allureTenue(battle, get().possessions, coque, cat), reste = casesDeLAllure(scene, coque, allure, cat) - conduite.parcouru;
-  const parcourues = reste > 0 ? get().avancerLeNavire(coque.id, reste, cible && [cible.id]) : 0;
+  const parcourues = reste > 0 ? get().avancerLeNavire(coque.id, reste, undefined, cible && [cible.id]) : 0;
   acheverLAvance(get, set, coque, battle.round, allure, parcourues < reste);
 }
 
@@ -386,7 +386,7 @@ function suivreLeTrace(get: Get, set: Set, coque: Combatant, trace: string, aute
   const corps = route.traverses.map((c) => c.id);
   journaliser(get, set, payerDeLaReserve(get, set, auteur, coque, { en: marche.reserve, points: route.points }), 'detail', { actorId: coque.id });
   for (const { sens, virage, cases } of route.gestes) {
-    if (cases > 0) get().avancerLeNavire(coque.id, cases, corps, sens === 'arriere');
+    if (cases > 0) get().avancerLeNavire(coque.id, cases, undefined, corps, sens === 'arriere');
     if (virage) get().virerLeNavire(coque.id, virage);
   }
   coque.conduite = { allure: 0, avanceAuRound: battle!.round, ...(corps.length ? { parcouru: route.cases } : {}) };

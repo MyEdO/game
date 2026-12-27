@@ -7,7 +7,7 @@ import { CALME, ciblesDePulsion, isFrenzied, sourceCombattant } from './psycholo
 import { effectivelyHostile } from './relations';
 import { peutTenter, testSocialInterdit } from './skills';
 import { traitsPortes } from './talentsPossedes';
-import { isMindless } from './traits/dispatch';
+import { isBestial, isMindless } from './traits/dispatch';
 import type { Combatant } from './types';
 import { sansVoix, sonParvient } from './voix';
 
@@ -16,7 +16,7 @@ import { sansVoix, sonParvient } from './voix';
 export function sensibleAuCharme(orateur: Combatant, cible: Combatant, cat: Catalogue): boolean {
   return !!regleActive('combat-charme', cat)
     && effectivelyHostile(orateur, cible) && peutTenter(cible, CALME, cat)
-    && sansVoix(orateur, cat) === null && sonParvient(orateur, cible)
+    && !isBestial(traitsPortes(orateur, cat), cat) && sansVoix(orateur, cat) === null && sonParvient(orateur, cible)
     && !groupMatch('insensibles-au-charme', groupesDe(cible, cat), cat)
     && !isMindless(traitsPortes(cible, cat), cat) && !isFrenzied(cible)
     && !testSocialInterdit(orateur, sourceCombattant(cible), cat) && !testSocialInterdit(cible, sourceCombattant(orateur), cat)

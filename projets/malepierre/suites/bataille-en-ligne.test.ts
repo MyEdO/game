@@ -14,6 +14,7 @@ import { t } from '../../../src/i18n';
 import { garanti } from '../../../src/lib/garanti';
 import * as ecranDeCombat from '../../../hotes/pions/ecranDeCombat';
 import { lire, livrer, pagesEnLigne } from '../../../hotes/pions/enLigne.testkit';
+import { AUX_ORDRES } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { pageDeCampagne } from '../../../hotes/pions/pageDeCampagne';
 import { malepierre, OUVERTURE, REGLAGE_DU_TOUR } from '../contenu';
 import { JEU } from '../partie';
@@ -48,7 +49,7 @@ const EN_DEUX_ROUNDS = { ...SCENARIO, fin: { ...SCENARIO.fin, auRound: 2 } } as 
 const campagne = partieDeCampagne(malepierre, { ...JEU, reglageDuTour: { ...REGLAGE_DU_TOUR, scenarios: [EN_DEUX_ROUNDS], rencontres: 'resumees' } }, { ouverture: OUVERTURE });
 
 const { fermerLesPages, joueur, tenirLesPages } = pagesEnLigne({
-  demarrer: pageDeCampagne({ partie: campagne, joueur: JEU, titre: 'Malepierre', decor: [], adresse: import.meta.url }),
+  demarrer: pageDeCampagne({ partie: campagne, joueur: JEU, titre: 'Malepierre', decor: [], adresse: import.meta.url, enScene: {} }),
   partie: campagne, deMarc: TROIS_FACTIONS[MARC], dAnna: TROIS_FACTIONS[ANNA], reduire: () => {},
 });
 type Joueur = ReturnType<typeof joueur>;
@@ -115,7 +116,7 @@ async function enBataille(sieges: readonly number[]) {
 
 /** Mène la table, où Carl est assis, à la semaine suivante ; le monde qu'il y garde a reçu l'issue de la bataille des sièges `sieges`. */
 async function semaineSuivante(relais: ReturnType<typeof relaisFactice>, joueurs: readonly Joueur[], sieges: readonly number[]): Promise<void> {
-  await mener(joueurs, () => joueurs[0].tous('[data-tour]:enabled').length > 0);
+  await mener(joueurs, () => joueurs[0].tous(AUX_ORDRES).length > 0);
   const { data } = relais.recu[CARL].map((texte) => parseMessage(texte)!).filter((x) => x.kind === 'monde').pop()!.save;
   const bandes = sieges.map((siege) => compagnieDe(data as unknown as Parameters<typeof compagnieDe>[0], siege)).sort();
   const rencontre = garanti(data.faitsDuTour.find(({ fait }) => fait.genre === 'rencontre' && fait.camps.flat().map((c) => c.id).sort().join() === bandes.join()), bandes.join(), 'rencontre des deux bandes');
@@ -169,13 +170,13 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
     await semaineSuivante(relais, tous, sieges);
     // Les deux bandes sont encore au même lieu : la semaine du second s'ouvre d'elle-même quand le premier a donné ses ordres.
     const [premier, second] = battus;
-    const saSemaine = (j: Joueur): boolean => j.tous('[data-tour]:enabled').length > 0;
+    const saSemaine = (j: Joueur): boolean => j.tous(AUX_ORDRES).length > 0;
     await mener(tous, () => [premier, ...autres].every(saSemaine));
     expect([saSemaine(second), !!second.geste(t('ecran.table.jouerMaSemaine')), second.sieges()[second.siege][2]]).toEqual([false, false, t('ecran.table.ensuite')]);
     expect(second.table()).toContain(t('ecran.table.ensuite.vous'));
     // Il fouille puis quitte le site gagné, qui retient ses ordres.
     for (let n = 0; n < 30 && !saSemaine(second); n++) {
-      if (premier.tous('.lieu-ouvert [data-jeu*="quitterLeSite"]:enabled').length || !saSemaine(premier)) await premier.pas();
+      if (premier.tous('.gs-reponse[data-jeu*="quitterLeSite"]').length || !saSemaine(premier)) await premier.pas();
       else await premier.ordonner();
       await livrer(500);
     }
@@ -213,7 +214,7 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
     await livrer(GRACE_MS + 1_000);
     expect(marc.seBat()).toBe(false);
     // Plus personne ne s'y bat : l'ordinateur la finit, et la semaine reprend.
-    await mener([marc], () => marc.tous('[data-tour]:enabled').length > 0);
+    await mener([marc], () => marc.tous(AUX_ORDRES).length > 0);
   }, 600_000);
 
   it('Marc confie la bande d’Anna depuis son écran de combat', async () => {

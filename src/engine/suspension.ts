@@ -15,11 +15,11 @@
  * LIMITE MESURÉE : seules les sources qui s'ANNONCENT (`PassiveMod.src`) sont suspendables. Les
  * séquelles émettent SANS `src` (`engine/trauma.ts`) — rien ne les suspend par ce canal.
  */
-import type { OpPassive } from '../data/schemas/grammaire/mecanique';
-import { effectRef, type Combatant, type ActiveEffect } from './types';
+import { effectRef, type Combatant, type ActiveEffect, type CharKey, type ConditionInstance } from './types';
 import type { Duration } from './duration';
 import type { GameOp } from './ops';
 import type { CodexTarget } from './ruleRefs';
+import type { PassiveMod } from './ops';
 
 /** Deux identités Codex désignent-elles la MÊME entité ? (comparaison par ids STABLES). */
 export function memeSource(a: CodexTarget | undefined, b: CodexTarget | undefined): boolean {
@@ -30,7 +30,7 @@ export function memeSource(a: CodexTarget | undefined, b: CodexTarget | undefine
  * La source `src` est-elle SUSPENDUE chez `c` par un effet actif ? `conditionId` = l'État que le mod interrogé porte,
  * quand c'en est un. Une suspension GRANULAIRE (`suppressedCondition`) n'écarte que l'État qu'elle nomme, tout autre mod
  * de la source reste émis ; une suspension PLEINE (`suppressedCondition` absent, op `suppressSymptom`) écarte tout ce
- * que la source émet. LDB 17 l.61 ; LDB 20 l.170 ; LDB 72 l.28 ; CRB 042 l.137
+ * que la source émet ; une suspension sans `id` vaut pour toute sa catégorie (LDB 51 l.49). LDB 17 l.61 ; LDB 20 l.170 ; LDB 72 l.28 ; CRB 042 l.137
  */
 export function sourceSuspended(c: { readonly activeEffects?: readonly EffetSuspendable[] }, src: CodexTarget | undefined, conditionId?: string): boolean {
   return !!suspensionDe(c, src, conditionId);
@@ -39,16 +39,25 @@ export function sourceSuspended(c: { readonly activeEffects?: readonly EffetSusp
 /** L'effet qui suspend `src` chez `c` (`sourceSuspended`) : son échéance dit quand elle revient. */
 export function suspensionDe<E extends EffetSuspendable>(c: { readonly activeEffects?: readonly E[] }, src: CodexTarget | undefined, conditionId?: string): E | undefined {
   if (!src) return undefined;
-  return c.activeEffects?.find((e) => memeSource(e.suppressedSource, src)
+  return c.activeEffects?.find((e) => e.suppressedSource?.category === src.category && (e.suppressedSource.id === undefined || e.suppressedSource.id === src.id)
     && (e.suppressedCondition == null || e.suppressedCondition === conditionId));
 }
 
 /** Le Trait `traitId` de `c` est-il suspendu, par un passif qu'un autre porteur lui projette ou par un de ses effets (op
  *  `traitSuspendu`), ou par une suspension de la source (`sourceSuspended`) ? TNP 23 l.25 ; FOB 23 l.15 ; TOS 28 l.73 */
 export function traitSuspendu(c: Pick<Combatant, 'passifsProjetes' | 'activeEffects'>, traitId: string): boolean {
-  const vise = (op: OpPassive): boolean => op.op === 'traitSuspendu' && op.trait.id === traitId;
-  return sourceSuspended(c, { category: 'traits', id: traitId }) || !!c.passifsProjetes?.some(({ op }) => vise(op)) || effetsAgissants(c).some((e) => e.passive?.some(vise));
+  return sourceSuspended(c, { category: 'traits', id: traitId }) || passifsPosesSur(c).some((op) => op.op === 'traitSuspendu' && op.trait.id === traitId);
 }
+
+/** Les passifs que `c` tient sous Condition : ceux de chaque `tantQue` que la projection lui dit tenu (`passifsProjetes`,
+ *  `src/noyau/transitionDuJeu.ts`), chacun à la source du `tantQue`. */
+export const passifsSousCondition = (c: { readonly passifsProjetes?: readonly PassiveMod[] }): PassiveMod[] =>
+  (c.passifsProjetes ?? []).flatMap((m) => (m.op.op === 'tantQue' ? m.op.passive.map((op) => ({ ...m, op })) : []));
+
+/** Tous les passifs que la projection sert à `c`, ceux d'un `tantQue` tenu compris : pour qui ne lit pas `passiveMods`, qui porte
+ *  déjà ces derniers. */
+export const passifsRecus = (c: { readonly passifsProjetes?: readonly PassiveMod[] }): PassiveMod[] =>
+  [...(c.passifsProjetes ?? []).filter((m) => m.op.op !== 'tantQue'), ...passifsSousCondition(c)];
 
 /** Ce qu'un effet actif dit de sa source et de celle qu'il suspend. */
 export type EffetSuspendable = Partial<Pick<ActiveEffect, 'suppressedSource' | 'suppressedCondition' | 'source' | 'spell' | 'sourceSpellId' | 'surPlace'>>;
@@ -56,6 +65,15 @@ export type EffetSuspendable = Partial<Pick<ActiveEffect, 'suppressedSource' | '
 /** L'effet `e` agit-il où se tient `c` : partout, ou sur la seule case où il fut posé (`surPlace`). DPG 26 l.31 */
 export const effetEnPlace = (c: { readonly pos?: ActiveEffect['surPlace'] }, e: Pick<ActiveEffect, 'surPlace'>): boolean =>
   !e.surPlace || (!!c.pos && c.pos.x === e.surPlace.x && c.pos.y === e.surPlace.y && (c.pos.z ?? 0) === (e.surPlace.z ?? 0));
+
+/** Les Caractéristiques des pensées. LDB 48 l.329 (maison) */
+const DES_PENSEES: readonly CharKey[] = ['intelligence', 'force-mentale', 'sociabilite'];
+
+/** Un effet de `c` tait-il le modificateur `valeur` au Test de la Caractéristique `key` : un malus, sur ses pensées (op
+ *  `ignoreStatePenalties.pensees`) ? LDB 48 l.329 */
+export const malusTu = (c: Pick<Combatant, 'activeEffects' | 'pos'>, key: CharKey | undefined, valeur: number): boolean =>
+  valeur < 0 && key !== undefined && DES_PENSEES.includes(key)
+  && effetsAgissants(c).some((e) => e.passive?.some((o) => o.op === 'ignoreStatePenalties' && o.pensees));
 
 /** Les effets actifs de `c` qui agissent : tous, hors ceux qui ne sont plus en place (`effetEnPlace`) et ceux dont la
  *  source est suspendue (`sourceSuspended`) ; l'effet qui porte la suspension agit. Porte UNIQUE de ce qu'un effet donne au porteur, chiffre, État ou capacité ; seuls les lecteurs de
@@ -85,11 +103,36 @@ export const effetAgit = (c: Parameters<typeof effetAgissant>[0], effectId: stri
 /** POSEUR UNIQUE de la suspension — miroir de `sourceSuspended`. `effectId` (facultatif) REMPLACE
  *  l'effet de même id : un porteur qui ne doit jamais empiler deux fenêtres concurrentes le nomme.
  *  `conditionId` (facultatif) RESTREINT la suspension à cet État (LDB 17 l.61, un pion à la fois). */
-export function suspendSource(c: Combatant, src: CodexTarget, duration: Duration, label: string, effectId?: string, conditionId?: string): void {
+export function suspendSource(c: Combatant, src: NonNullable<ActiveEffect['suppressedSource']>, duration: Duration, label: string, effectId?: string, conditionId?: string): void {
   const garde = (c.activeEffects ?? []).filter((e) => !effectId || e.effectId !== effectId);
   const effet: ActiveEffect = { label, bonus: 0, duration, suppressedSource: src, ...(effectId ? { effectId } : {}), ...(conditionId ? { suppressedCondition: conditionId } : {}) };
   c.activeEffects = [...garde, effet];
 }
+
+/** L'effet `e` suspend-il le temps de son porteur (op `tempsSuspendu`) ? */
+export const suspendLeTemps = (e: Pick<ActiveEffect, 'passive'>): boolean => !!e.passive?.some((o) => o.op === 'tempsSuspendu');
+
+/** Le temps de `c` est-il suspendu : garde UNIQUE de tous les sites d'échéance (Rounds, déclencheurs, horloge, entretien) et des
+ *  coups qui le visent. LDB 42 l.94 ; ADE3 47 l.57 */
+export const tempsSuspendu = (c: Pick<Combatant, 'activeEffects'>): boolean => effetsAgissants(c).some(suspendLeTemps);
+
+/** Ce qui, chez `c`, s'écoule encore : tout, ou, son temps suspendu, ce que tient la source de la suspension (`source`, `spell`)
+ *  et elle seule. ADE3 47 l.57 */
+export function quiSEcoule(c: Pick<Combatant, 'activeEffects'>): { effet: (e: ActiveEffect) => boolean; etat: (x: ConditionInstance) => boolean } {
+  const tenants = effetsAgissants(c).filter(suspendLeTemps);
+  if (!tenants.length) return { effet: () => true, etat: () => true };
+  const provenances = tenants.map(effectRef);
+  const tenu = (src: CodexTarget | undefined): boolean => provenances.some((p) => memeSource(p, src));
+  return {
+    effet: (e) => tenants.includes(e) || tenu(effectRef(e)),
+    etat: (x) => !!x.pionsLies?.some((p) => tenu(effectRef(p))),
+  };
+}
+
+/** La minute jusqu'où l'horloge a déjà repoussé les échéances de `c` suspendu (`suivreLaSuspension`), absente hors suspension
+ *  ou sans horloge à la pose. */
+export const suiviDeLaSuspension = (c: Pick<Combatant, 'activeEffects'>): number | undefined =>
+  effetsAgissants(c).flatMap((e) => (suspendLeTemps(e) && e.suspenduJusqua !== undefined ? [e.suspenduJusqua] : [])).reduce<number | undefined>((a, b) => Math.max(a ?? b, b), undefined);
 
 /** `c` est-il privé de ses Talents et de ses Augmentations de Compétence ? AA 12 l.30 */
 export const acquisSuspendus = (c: { readonly activeEffects?: readonly Partial<Pick<ActiveEffect, 'acquisSuspendus'>>[] }): boolean => !!c.activeEffects?.some((e) => e.acquisSuspendus);
@@ -107,7 +150,20 @@ export function leverLaSuspension(c: Combatant, effectId: string): void {
   c.activeEffects = c.activeEffects?.filter((e) => e.effectId !== effectId);
 }
 
+type PorteurDePassifsPoses = { readonly [K in 'activeEffects' | 'passifsProjetes']?: Readonly<Combatant[K]> };
+
 /** Les ops passives que posent sur `c` les effets qu'il porte (`ActiveEffect.passive`) et d'autres porteurs
  *  (`passifsProjetes`). Salzenmund 65 l.90 ; ADE3 17 l.19 */
-export const passifsPosesSur = (c: Pick<Combatant, 'activeEffects' | 'passifsProjetes'>): GameOp[] =>
-  [...effetsAgissants(c).flatMap((e) => e.passive ?? []), ...(c.passifsProjetes ?? []).map((m) => m.op)];
+export const passifsPosesSur = (c: PorteurDePassifsPoses): GameOp[] =>
+  [...effetsAgissants(c).flatMap((e) => e.passive ?? []), ...passifsRecus(c).map((m) => m.op)];
+
+const suspendLesObjets = (o: GameOp, quoi: 'magiques' | 'armure'): boolean => o.op === 'suspendreLObjet' && !!o[quoi] && !o.qualites;
+
+/** `c` a-t-il ôté l'armure qu'il porte (op `suspendreLObjet`, `armure`) ? VDM 10 l.453 */
+export const armureOtee = (c: PorteurDePassifsPoses): boolean =>
+  passifsPosesSur(c).some((o) => suspendLesObjets(o, 'armure'));
+
+/** Ce qui endort la magie de tous les objets de `c` (op `suspendreLObjet`, `magiques`), porté par lui ou reçu d'une zone. ADE3 47 l.67 */
+export const sommeilDesObjetsMagiques = (c: Pick<Combatant, 'activeEffects' | 'passifsProjetes'>): CodexTarget | undefined =>
+  effetsAgissants(c).filter((e) => e.passive?.some((o) => suspendLesObjets(o, 'magiques'))).map(effectRef)
+    .concat(passifsRecus(c).filter(({ op }) => suspendLesObjets(op, 'magiques')).map((m) => m.src)).find((src) => src !== undefined);

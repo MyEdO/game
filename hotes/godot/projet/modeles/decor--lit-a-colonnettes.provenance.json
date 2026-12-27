@@ -1,0 +1,13 @@
+{
+  "model": "decor--lit-a-colonnettes.glb",
+  "model_sha256": "6c4e2c3a7af835db40574c3b42b0cd41436d232a3b59932250021c76dbf78a3b",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

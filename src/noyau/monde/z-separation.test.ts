@@ -105,10 +105,10 @@ describe('z-blindness #807 — combatantsWithinRadius (aire/orchestrateur partag
 
 describe('z-blindness #807 — zoneCovers / onCross / perRound / barrière', () => {
   const zoneOnZ1: BattleZone = {
-    label: 'brasier', tiles: [{ x: 4, y: 4, z: 1 }], rounds: 3,
-    onCross: [{ op: 'wounds', amount: 5 }],
+    label: 'brasier', tiles: [{ x: 4, y: 4, z: 1 }], duration: { scale: 'rounds', left: 3 },
+    onCross: surLOccupant({ op: 'wounds', amount: 5 }),
     perRound: surLOccupant({ op: 'wounds', amount: 5 }),
-    barrier: {},
+    barriere: {},
   };
 
   it('zoneCovers — POSITIF même étage, NÉGATIF autre étage même (x,y)', () => {
@@ -144,13 +144,13 @@ describe('z-blindness #807 — zoneCovers / onCross / perRound / barrière', () 
     expect(c.wounds.current).toBe(15);
   });
 
-  it('barrière (barrierTilesFor → occupied) — NÉGATIF : mover z0 non bloqué par la barrière z1 au même (x,y)', () => {
+  it('barrière (casesBarrees → occupied) — NÉGATIF : mover z0 non bloqué par la barrière z1 au même (x,y)', () => {
     const mover = mk('m', 0, 0, 0);
     const battle = { combatants: [], zones: [zoneOnZ1] } as unknown as Parameters<typeof occupied>[1];
     const blocked = occupied(null, battle, mover, CAT);
     expect(blocked.has('4,4')).toBe(false);
   });
-  it('barrière (barrierTilesFor → occupied) — POSITIF : mover z1 bloqué par la barrière sur sa propre couche', () => {
+  it('barrière (casesBarrees → occupied) — POSITIF : mover z1 bloqué par la barrière sur sa propre couche', () => {
     const mover = mk('m', 0, 0, 1);
     const battle = { combatants: [], zones: [zoneOnZ1] } as unknown as Parameters<typeof occupied>[1];
     const blocked = occupied(null, battle, mover, CAT);

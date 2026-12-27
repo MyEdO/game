@@ -77,6 +77,7 @@ import { champDuSol } from './champDuSol';
 import { matiereDuSol, type TerrainPeint } from './matiereDuSol';
 import { solDeLaVille } from './sol';
 import { respiration } from './respiration';
+import { estTournant } from './rouages';
 import { installerLesHabitants, type PresenceAuPoste, type ServiceDeVisite } from './habitants';
 import { maillageDesTouffes, touffesAuPiedDesMurs } from './herbes';
 import { poseDUneCoque, posesDesVehicules } from './vehicules';
@@ -466,10 +467,10 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     elever();
     montrerLesProches();
     if (ciel) {
-      const instant = instantDuCiel();
-      ciel.actualiser(camera, instant);
+      const instant = instantDuCiel(), abrite = sousUnToit({ x: camera.position.x / mpc, y: camera.position.z / mpc });
+      ciel.actualiser(camera, instant, abrite);
       averses?.actualiser(camera, instant);
-      feux?.actualiser(camera.getWorldPosition(new Vector3()), camera.getWorldDirection(new Vector3()), camera.position.y - oeilDuVisiteurM, sousUnToit({ x: camera.position.x / mpc, y: camera.position.z / mpc }), Math.max(0, milieu.atmosphere.night.value - 0.16));
+      feux?.actualiser(camera.getWorldPosition(new Vector3()), camera.getWorldDirection(new Vector3()), camera.position.y - oeilDuVisiteurM, abrite, Math.max(0, milieu.atmosphere.night.value - 0.16));
     }
     peindre();
   }
@@ -800,12 +801,12 @@ export interface GroupeDePoses {
 /** Un décor rigide garde le repère du GLB. Son origine est l'ancre de sa recette au pied du décor. */
 async function decorsPoses(posesDuMonde: readonly PoseDeDecor[], saison: ReturnType<typeof currentSeason>, mpc: number, servis: Servis, sousUnToit: (p: { x: number; y: number }) => boolean) {
   const parProp = new Map<string, Map<string, Pick<GroupeDePoses, 'luminaire' | 'abrite' | 'poses'>>>();
-  for (const { prop, ancre, piedM, cap, biaisDeg, luminaire } of posesDuMonde) {
+  for (const { prop, ancre, piedM, cap, biaisDeg, echelle = 1, luminaire } of posesDuMonde) {
     if (!servis.decors.has(prop)) continue;
     const etats = parProp.get(prop) ?? parProp.set(prop, new Map()).get(prop)!;
     const etat = { luminaire: luminaire === true, abrite: sousUnToit(ancre) }, cle = JSON.stringify(etat);
     const { poses } = etats.get(cle) ?? etats.set(cle, { ...etat, poses: [] }).get(cle)!;
-    poses.push(new Matrix4().makeRotationY(-angleDuDecor({ facing: cap, biaisDeg })).setPosition(ancre.x * mpc, piedM, ancre.y * mpc));
+    poses.push(new Matrix4().makeRotationY(-angleDuDecor({ facing: cap, biaisDeg })).scale(new Vector3(echelle, echelle, echelle)).setPosition(ancre.x * mpc, piedM, ancre.y * mpc));
   }
   const chargeur = new GLTFLoader();
   const decors: GroupeDePoses[] = [], decorsServis = new Set<string>();
@@ -880,6 +881,7 @@ export async function instancier(monde: Group, groupes: GroupeDePoses[], fichier
       const maillage = new InstancedMesh(o.geometry, o.material, g.poses.length);
       maillage.name = g.noeud;
       if (g.vehicules) maillage.userData.vehicules = g.vehicules;
+      maillage.userData.tourne = estTournant(o);
       g.poses.forEach((m, i) => maillage.setMatrixAt(i, produit.multiplyMatrices(m, o.matrixWorld)));
       monde.add(maillage);
       instances.push({ maillage, abrite: g.abrite === true });

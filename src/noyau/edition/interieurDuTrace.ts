@@ -54,7 +54,7 @@ export function interieurDuTrace(emprises: readonly Emprise[], b: Batiment, deco
   try {
     const { batiments, plans, sansAcces, conduits, portes, vitres } = releverLeBati(scene, decorsDuBati(scene, cat));
     const obstacles = obstaclesDesDecors(scene, cat, EYE_H), sien = ({ emprise }: { emprise: string }) => b.emprises.includes(emprise);
-    const fautes = signalementsDesMeubles(scene, cat, { portes: portes.filter(sien), conduits, vitres }, (id) => nom(decors.find((d) => d.id === id)));
+    const fautes = signalementsDesMeubles(scene, cat, { portes: portes.filter(sien), conduits, vitres, plans }, (id) => nom(decors.find((d) => d.id === id)));
     const meubles = poses.filter(({ d, ancre }) => siennes.some((e) => dansLeContour(ancre, contourAuNiveau(e, d.z ?? 0, rep.metresPerTile))))
       .map(({ d }) => ({ id: d.id, nom: nom(d), niveau: d.z ?? 0, contour: contourDuMeuble(d, rep, cat), signale: fautes.some((f) => f.decor === d.id) }));
     const rang = batiments.findIndex((x) => x.emprises.includes(siennes[0].id));

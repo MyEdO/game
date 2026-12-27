@@ -40,7 +40,7 @@ export const rythmeDuTrajet = (s: Pick<Jeu, 'party' | 'travelPlan' | 'possession
 const etatAReprendre = (coque: Combatant, cat: Catalogue) =>
   coque.conditions.flatMap(({ id }) => {
     const { recover } = entreeDe('etats', id, cat) ?? {};
-    return recover?.stations && 'skill' in recover && recover.skill ? [{ id, skill: recover.skill, difficulty: recover.difficulty ?? DIFFICULTE_PAR_DEFAUT }] : [];
+    return recover?.stations && 'skill' in recover && recover.skill ? [{ id, recover: { ...recover, skill: recover.skill } }] : [];
   })[0];
 
 /** Le véhicule du trajet avance depuis `marche` jusqu'à sa prochaine épreuve, l'`etape` rendue, ou jusqu'au bout du jour. EW 16 l.35-39 */
@@ -48,7 +48,7 @@ export function marcherALaMachine(get: Get, set: Set, marche: MarcheALaMachine):
   const s = get(), { travelPlan: plan, catalogue: cat } = s;
   const possede = vehiculeDuGroupeEnRoute(s), machine = possede && machineDeRoute(possede.vehicleId, cat);
   const { kmLeft, km, hours } = marche;
-  const resteDuJour = plan ? travelDayBudget('monture', plan.hoursPerDay, hoursTravelledToday(s)) - hours : 0;
+  const resteDuJour = plan ? travelDayBudget(plan.hoursPerDay, hoursTravelledToday(s)) - hours : 0;
   if (!plan?.vehicle || !possede || !machine || resteDuJour < 1e-9 || kmLeft - km < 1e-9 || vehiculeHorsDUsage(plan.vehicle, cat)) return { marche };
   const { machinistes, conducteurs } = equipeDeLaMachine(s, machine, cat);
   const temps = (h: Combatant) => tempsSubiPar(get(), h.id);
@@ -56,8 +56,8 @@ export function marcherALaMachine(get: Get, set: Set, marche: MarcheALaMachine):
   if (emporte) {
     return { marche, etape: monoStep({
       id: `machine-reprise-${Math.round(hours * 60)}`, kind: 'rythmeForceATerreRattrapage', icon: 'voyage/charrette', label: t('step.reprendreControle'),
-      difficulty: emporte.difficulty, stake: stakeRef('voyage', 'route-machine-reprise', undefined, cat),
-      groupe: { membres: conducteurs }, test: { skill: emporte.skill }, ligne: { temps }, meta: { ...marche },
+      difficulty: emporte.recover.difficulty ?? DIFFICULTE_PAR_DEFAUT, stake: stakeRef('voyage', 'route-machine-reprise', undefined, cat),
+      groupe: { membres: conducteurs }, test: { skill: emporte.recover.skill }, ligne: { temps }, meta: { ...marche },
     }, cat) };
   }
   const kmh = vitesseDuTrajet(s);

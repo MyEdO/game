@@ -292,7 +292,7 @@ describe('la Peur d’un Sort se tient au milieu de sa zone, et finit avec elle 
   it('la zone échue au décompte des Rounds emporte la Peur que sa Durée portait encore', () => {
     combat('4e');
     hanter(8);
-    zones()[0].rounds = 1;
+    zones()[0].duration = { scale: 'rounds', left: 1 };
     const parRound: [number, number][] = [];
     jouerJusquAu(3, (round) => parRound.push([round, peurs().length]));
     expect(parRound).toEqual([[2, 0], [3, 0]]);
@@ -361,7 +361,7 @@ describe('qui voit la zone d’un Sort qui provoque la Peur l’éprouve à la f
   it('au dernier Round de la zone, le Test ouvert se joue avant qu’elle ne disparaisse : elle n’en laisse rien (LDB 10 l.1051)', () => {
     combat('4e', { talents: [{ talentId: 'sans-peur', times: 1 }] });
     hanter();
-    zones()[0].rounds = 1;
+    zones()[0].duration = { scale: 'rounds', left: 1 };
     advanceTurn(banc.getState, banc.setState);
     const etape = g().pendingCascade?.participants[g().pendingCascade!.cursor];
     expect([etape?.kind, zones().length]).toEqual(['psychologieDeCombat', 1]);

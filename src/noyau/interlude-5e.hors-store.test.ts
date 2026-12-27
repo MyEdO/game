@@ -226,6 +226,12 @@ describe('Burdens of Power : au dernier Niveau sans Income, le Test de gain (CRB
     expect(devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! }).testsDeGain).toEqual([]);
   });
 
+  it('là où le jeu ferme les Revenus : aucun Test de gain à la clôture (MyEdO/game#7875)', () => {
+    const catalogue = composerLeJeu({ regles: {}, modifications: { activities: { 'revenus-5e': { contexts: [] } } } });
+    const banc = apresLeTirage(heros('tueur-5e', 4, '5e'), [], 1, catalogue);
+    expect(devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! }).testsDeGain).toEqual([]);
+  });
+
   it('l’Income d’après rend le Standing perdu, jusqu’au maximum du Niveau', () => {
     const INCOME = auLivre('revenus', 'fx-income', 'core-rulebook-5e');
     const banc = apresLeTirage(heros('tueur-5e', 4, '5e'));

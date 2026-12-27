@@ -2,7 +2,7 @@ import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
 import { porteeEnCases } from '../../../engine/grid';
 import { carreDeLaDistanceAuSegment, dansLeContour, seCoupent } from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
-import type { Emprise, Scene } from '../scene';
+import type { Emprise, Scene, Verrou } from '../scene';
 import { RAYON_DE_L_OEIL_M } from '../relief';
 import { contourAuNiveau, partsDesCases, type DecorsDuBati } from '../volume/partsDesCases';
 import { emprisesDuBati, normaleDehors, planAuNiveau, type Emprise3 } from './angles';
@@ -24,6 +24,7 @@ export interface PorteDuBati {
   gondADroite?: true;
   versDehors?: true;
   ouverteAuDepart?: true;
+  verrous?: readonly Verrou[];
   /** De combien se lève le pied d'une herse, et ce que sa hauteur perd quand ses panneaux se replient l'un derrière l'autre. */
   leveeM?: number;
   repliM?: number;
@@ -280,7 +281,7 @@ export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decor
     if (Math.abs(u) + largeur / 2 > longueur / 2) continue;
     const p = {
       ...m, x: m.x + u * m.nz, z: m.z - u * m.nx, largeur, hauteur: seuil.hauteur,
-      seuil: piece.seuil, maconnerie: seuil.maconnerie, ...(seuil.ouverteAuDepart && { ouverteAuDepart: true as const }),
+      seuil: piece.seuil, maconnerie: seuil.maconnerie, ...(seuil.ouverteAuDepart && { ouverteAuDepart: true as const }), ...(seuil.verrous && { verrous: seuil.verrous }),
     };
     const devant = { x: (p.x + RAYON_DE_L_OEIL_M * p.nx - origine.x) / mpc, y: (p.z + RAYON_DE_L_OEIL_M * p.nz - origine.z) / mpc };
     if (piece.seuil && !seuil.maconnerie) {

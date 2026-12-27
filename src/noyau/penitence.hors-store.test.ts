@@ -1,5 +1,6 @@
 /** Les pénitences d'un dieu en jeu : l'acte offre l'absolution ou acquitte la Pénitence due, une fois par semaine pour le
  *  culte, et la Colère suit le dé de tout Test de Prière. LDB 40 l.36, l.46, l.50, l.78-88, l.100 ; MyEdO/game#7680 */
+import { issueDeMarge } from '../engine/issueDeTest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
@@ -146,7 +147,7 @@ function horsCombat(p: Combatant, now = SEMAINE): void {
 }
 /** L'issue du Test de la Compétence `skill` de `h`, au dé naturel `de`. */
 const test = (skill: string, de: number, reussi = true, o: { tue?: true } = {}) =>
-  jouerLIssueDuTest(g, h(), { reussi, sl: reussi ? 1 : -1, de, jet: { porteur: 'h', teste: { skill: { id: skill } } }, set: banc.setState, ...o });
+  jouerLIssueDuTest(g, h(), { issue: issueDeMarge(reussi ? 1 : -1), de, jet: { porteur: 'h', teste: { skill: { id: skill } } }, set: banc.setState, ...o });
 /** La rangée de Colère au dé naturel `de` sous `peche` Points de Péché, appliquée à `h`. */
 function subir(de: number, peche: number): void {
   const m = tirerAuDe('colere', de, CAT, { peche });
@@ -363,7 +364,7 @@ describe('la Colère du Test d’absolution lit le Péché d’avant le Test (LD
 
   it('au Test qui ajoute du Péché, le total d’avant : un dé que lui seul excède ne tire rien', () => {
     horsCombat(pretre('sigmar', { sinPoints: 2 }));
-    jouerLIssueDuTest(g, h(), { reussi: true, sl: 1, de: 42, jet: { porteur: 'h', teste: { skill: { id: 'priere' } } }, peche: 1, set: banc.setState });
+    jouerLIssueDuTest(g, h(), { issue: issueDeMarge(1), de: 42, jet: { porteur: 'h', teste: { skill: { id: 'priere' } } }, peche: 1, set: banc.setState });
     expect(attendue()).toBeUndefined();
   });
 

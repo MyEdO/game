@@ -88,12 +88,13 @@ export function nouveauxDossiersDeDestinee(s: Jeu & Partial<CatalogueDeLaPartie>
     const place = prophetie && placeDuHeros(s, defunt.id);
     if (!place || !estTenueParUnSiege(s, compagnieDeLaPlace(s, place))) continue;
     const participantId = joueurDe(s.succession, defunt.id);
+    const { a: _, ...cause } = defunt.deces;
     nouveautes.push([defunt.id, {
       nom: nomDuMembre(s, defunt),
       talent: { id: talent.talentId },
       ...(talent.succession === 'px' ? { px: partDuSuccesseur(defunt) } : {}),
       prophetie,
-      cause: structuredClone(defunt.deces),
+      cause: structuredClone(cause),
       allies: talent.chanceDesAllies ? alliesDuDefunt(s, defunt, compagnieDeLaPlace(s, place)) : [],
       ...(participantId === undefined ? {} : { participantId }),
       issue: 'attente',

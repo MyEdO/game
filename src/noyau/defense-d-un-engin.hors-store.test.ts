@@ -127,6 +127,7 @@ describe('la fenêtre du conducteur', () => {
     corpsDuBanc(banc, 'p1').weapons = [MELEE];
     corpsDuBanc(banc, 'p1').skills = [];
     corpsDuBanc(banc, 'p1').characteristics.agilite = 1;
+    corpsDuBanc(banc, 'h0').psychState = [{ type: 'peur', sourceId: 'p1', calmeDR: 0 }]; // déjà sous sa Peur : reste la frappe
     lesDesA(5, 35, () => { jouerLeTourDeLIA(banc, 'h0', 'p1'); });
     return banc;
   }

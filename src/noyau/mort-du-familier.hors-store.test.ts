@@ -203,7 +203,7 @@ describe('la mort du familier éprouve son maître (ADE3 70 l.49)', () => {
       const eprouve = [...avant, ...nommees(maitre.id, draineEtapes(banc.getState, 40, undefined, PREMIER))];
       const morte = !!possession()!.corps?.dead;
       vues[morte ? 'morte' : 'abandonnee']++;
-      expect(possession()!.corps?.deces).toEqual(morte ? { genre: 'effet', source: { kind: 'etat', id: COND.extenue } } : undefined);
+      expect(possession()!.corps?.deces).toEqual(morte ? { genre: 'effet', source: { kind: 'etat', id: COND.extenue }, a: expect.any(Number) } : undefined);
       expect(eprouve, `graine ${graine}`).toEqual(morte ? ['epreuve', 'traitDeTraumatisme'] : []);
     }
     expect(vues.morte).toBeGreaterThan(0);

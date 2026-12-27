@@ -5,12 +5,12 @@ import type { FormulaireDuTrace, OperationsDuTrace } from '../../src/hote/traceD
 import {
   axeDuPortail, batimentsDeLEmpriseRenommee, batimentsSansLEmprise, completerParallelogramme, contourDuMeuble, couperEmprise, creerEmprise, dansLeContour, ecritureDEmprise, ecritureDeBatiment, empriseNeuve, encombrementDHabillage, estHabillageDeMur, fichierEnseigneSchema,
   formulaireDEmprise, formulaireDeBatiment, guiderPoint, interieurDuTrace, libellesDesAjouts, monteeDEmprise, hauteurAuxNiveaux, verifierLesTraces, lireEmprises, MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRAIL, modifierContour, modifierTourelle, segmentsDeToit, toitAPenteEgale, toitAutomatique, poseAdossee, poseDuMeuble, poserLeMeuble, retirerLeMeuble, tracerPans, tracerToit, trajetDeVis,
-  verifierLargeurDesPortes, vignetteDuTrace,
+  verifierLargeurDesPortes, maisonsConfondues, vignetteDuTrace,
 } from '../../src/noyau';
 
 export const trace: OperationsDuTrace = {
   axeDuPortail, batimentsDeLEmpriseRenommee, batimentsSansLEmprise, completerParallelogramme, contourDuMeuble, couperEmprise, creerEmprise, dansLeContour, encombrementDHabillage, estHabillageDeMur, fichierEnseigneSchema, guiderPoint, hauteurAuxNiveaux, interieurDuTrace, verifierLesTraces, lireEmprises, modifierContour,
-  MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRAIL, modifierTourelle, segmentsDeToit, toitAPenteEgale, toitAutomatique, poseAdossee, poseDuMeuble, poserLeMeuble, retirerLeMeuble, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes, vignetteDuTrace,
+  MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRAIL, modifierTourelle, segmentsDeToit, toitAPenteEgale, toitAutomatique, poseAdossee, poseDuMeuble, poserLeMeuble, retirerLeMeuble, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes, maisonsConfondues, vignetteDuTrace,
 };
 
 export const formulaire: FormulaireDuTrace = { formulaireDEmprise, ecritureDEmprise, monteeDEmprise, empriseNeuve, libellesDesAjouts, formulaireDeBatiment, ecritureDeBatiment };

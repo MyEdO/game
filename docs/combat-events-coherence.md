@@ -156,6 +156,10 @@ Sort. TT 11 l.108.
 
 Trigger de l'ATTAQUANT qui perd (#7696) : `onAttaquePerdue` part sur lui après `onAttackResolved`, quand sa cible remporte le
 Test opposé ; une égalité n'émet rien.
+`TriggerCtx.issue` est l'issue du jet du PORTEUR de l'effet (`issueDeTest`) : verdict, DR net signé vu de lui, Maladresse de
+son propre dé. À `onHit` et `onAttackResolved`, le jet d'attaque ; à `onHitTaken` et `onAttacked`, la défense du visé, sans
+Maladresse quand il n'a rien jeté ; à `onOwnTestFailed`, le Test raté, à son propre DR. Une Maladresse que le porteur
+ignore (`maladresseIgnoree`) n'y est pas dite.
 
 Triggers CÂBLÉS par #316 (jadis orphelins) : `onAttackResolved` (fin de résolution d'attaque),
 `onCastResolved` (post-`runCastFlow`/`applyCast`), `onMiscast` (`applyMiscast`), `onCharged`

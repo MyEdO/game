@@ -202,7 +202,7 @@ describe('testMod en Désavantage et incomingAttackMod en Avantage (CRB 042 l.61
     const c = porteur(CRB, [['aveugle', 1]]);
     expect(attaquant(c, 'melee')).toEqual(['avantage']);
     expect(attaquant(c, 'melee', CRB, porteur(CRB, [['aveugle', 1]]))).toEqual([]);
-    expect([...conditionGating(c, CRB).interdit]).toEqual(['distance']);
+    expect([...conditionGating(c, CRB).interdit]).toEqual([['distance', 'aveugle']]);
   });
   it('témoin 4e : la forme de base donne +10 à l’attaquant, aucun tir interdit (LDB 16 l.45)', () => {
     const c = porteur(LDB, [['aveugle', 1]]);

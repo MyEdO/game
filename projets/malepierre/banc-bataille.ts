@@ -6,14 +6,14 @@ import { ok } from 'node:assert/strict';
 import { reglerUnePreference } from '../../src/hote/preferences';
 import { PLAFOND_DE_REPRISES } from '../../src/noyau';
 import { livrerBataille } from './bataille';
-import { leverLaBande, leverLaBandeAdverse, ouvrir } from './partie';
+import { leverLaBande, leverLaBandeAdverse, ouvrir, RICHESSE_DU_BANC } from './partie';
 
 const EFFECTIF = 15;
 
 reglerUnePreference(null, 'combat-cadence', 'auto');
 
 for (const graine of [1, 2, 3]) {
-  const o = ouvrir(graine);
+  const o = ouvrir(graine, undefined, RICHESSE_DU_BANC);
   leverLaBande(o, EFFECTIF);
   const adversaire = leverLaBandeAdverse(o, EFFECTIF);
   try {

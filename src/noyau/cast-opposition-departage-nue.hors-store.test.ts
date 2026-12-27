@@ -24,14 +24,14 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * l'Avantage du lanceur (`LDB 46 l.123-125`) et les États de la cible décidant à la place du RAW.
  */
 describe('LDB 12 l.160 — l’opposition à un Sort départage sur les nues des DEUX camps', () => {
-  /** Sorcier (Langue (Magick) NUE 44) chargé de 3 Avantage → valeur TESTÉE 74. Cible d'Intelligence
+  /** Sorcier (Langue (Magick) NUE 44) chargé de 3 Avantage → valeur TESTÉE 74. Cible de Force Mentale
    *  NUE 90 chargée de 2 Exténué → valeur TESTÉE 70 : les deux ordres sont INVERSÉS. */
   function setup() {
     const hero = createHero({ idNeuf: idsDeTest,
       speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W',
       careerTalent: { id: 'magie-mineure' }, seed: 13,
     });
-    hero.spells = ['parole-de-tzeentch'];
+    hero.spells = ['charme-changeant'];
     banc.setState({ party: [hero] });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
@@ -42,22 +42,22 @@ describe('LDB 12 l.160 — l’opposition à un Sort départage sur les nues des
     const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
     enemies.slice(1).forEach((e) => (e.dead = true));
     const E = enemies[0];
-    H.pos = { x: 10, y: 10 }; E.pos = { x: 12, y: 10 };
+    H.pos = { x: 10, y: 10 }; E.pos = { x: 11, y: 10 };
     poserLElan(H, 3); // +30 à la valeur TESTÉE d'incantation, +0 au Niveau de Compétence
-    E.characteristics.intelligence = 90;
+    E.characteristics['force-mentale'] = 90;
     projeterLesEtats(E, [{ id: 'extenue', value: 2 }] as never); // −20 à sa valeur TESTÉE
     banc.setState({ battle: { ...b } });
     return { H, E };
   }
 
   /** Incantation RÉUSSIE figée, produite par la composition RÉELLE (`evaluateCasting`) — elle seule
-   *  pose la nue du lanceur. Dé 5 sur cible 74 → DR 7 = NI du Sort. */
+   *  pose la nue du lanceur. Dé 5 sur cible 74 → DR 7, au-delà du NI du Sort. */
   function frozenCast(H: Combatant, E: Combatant) {
-    const spell = findSpellById('parole-de-tzeentch')!;
+    const spell = findSpellById('charme-changeant')!;
     const res = evaluateCasting(H, spell, evaluateTest(5, cibleDuTest(castingValue(H, incantationArcane()))), undefined, {});
     banc.setState({
       pendingCast: {
-        casterId: H.id, targetId: E.id, spellId: 'parole-de-tzeentch', missile: false, result: res,
+        casterId: H.id, targetId: E.id, spellId: 'charme-changeant', missile: false, result: res,
       } as never,
     });
     return res;
@@ -67,15 +67,15 @@ describe('LDB 12 l.160 — l’opposition à un Sort départage sur les nues des
     banc.getState().ensemencerLeTirage(11);
     const { H, E } = setup();
     const nueH = castingBaseValue(H, incantationArcane());
-    const nueE = skillBaseValue(E, { characteristic: 'intelligence' });
-    const testeeE = testValue(E, { characteristic: 'intelligence' });
+    const nueE = skillBaseValue(E, { characteristic: 'force-mentale' });
+    const testeeE = testValue(E, { characteristic: 'force-mentale' });
     const testeeH = castingValue(H, incantationArcane());
     expect([nueH, testeeH], 'lanceur : Niveau de Compétence 44, valeur testée 74 (3 Avantage)').toEqual([44, 74]);
-    expect([nueE, testeeE], 'cible : Intelligence nue 90, valeur testée 70 (2 Exténué)').toEqual([90, 70]);
+    expect([nueE, testeeE], 'cible : Force Mentale nue 90, valeur testée 70 (2 Exténué)').toEqual([90, 70]);
     expect(testeeH, 'les valeurs TESTÉES sont inversées par rapport aux nues').toBeGreaterThan(testeeE);
 
     const cast = frozenCast(H, E);
-    expect(cast.cast, 'DR 7 = NI du Sort : l’incantation passe').toBe(true);
+    expect(cast.cast, 'DR 7 au-delà du NI du Sort : l’incantation passe').toBe(true);
     expect(cast.sl).toBe(7);
     expect(cast.base, 'le lanceur porte sa nue depuis `evaluateCasting`').toBe(44);
     banc.getState().jetValider('incantation'); // ouvre l'opposition (cible IA = rangée témoin auto-roulée)

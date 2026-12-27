@@ -94,9 +94,11 @@ const AUCUN_ETAT: readonly EtatDeclare[] = [];
 /** Ids KEBAB (multi-segment) connus des registres : « en-flammes », « magie-des-arcanes »,
  *  « force-mentale »… — jamais un mot français de prose (« peut-être »). Une sortie JOUEUR qui en
  *  contient un a laissé fuir un id BRUT. */
-const KEBAB_IDS: string[] = [
-  ...etats, ...talents, ...traits, ...groups, ...maladies, ...symptoms, ...skills, ...creatures,
-].map((x): string => x.id).concat(CHAR_KEYS).filter((id) => id.includes('-'));
+const ENTREES = [...etats, ...talents, ...traits, ...groups, ...maladies, ...symptoms, ...skills, ...creatures];
+/** Un mot composé d'un nom d'entrée (« À sang-froid ») s'écrit comme un id sans en être la fuite. */
+const NOMS = ENTREES.map((x) => x.label.toLowerCase());
+const KEBAB_IDS: string[] = ENTREES.map((x): string => x.id).concat(CHAR_KEYS)
+  .filter((id) => id.includes('-') && !NOMS.some((nom) => nom.includes(id)));
 
 const firstKebab = (s: string): string | undefined => KEBAB_IDS.find((id) => s.includes(id));
 

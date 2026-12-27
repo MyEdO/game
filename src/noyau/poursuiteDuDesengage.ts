@@ -20,7 +20,7 @@ import {
   bestAdjacentReachable,
   checkBattleOver,
   cheminDuDeplacement,
-  eloigneDeSaCibleDeFrenesie,
+  eloigneDeSaCibleImposee,
   fearedSourcesTowards,
   menerLeCouple,
   sealApproachMoves,
@@ -54,7 +54,7 @@ function cheminDePoursuite(get: Get, c: Combatant, parti: Combatant): Pt[] | nul
   const cible = combatGeomOf(battle, parti);
   if (auContact(scene, corps, cible, cat)) return null;
   const reach = porteeFiltree(moveReachFor(corps, scene, c.pos, mountMovement(battle, c, echelleDe(scene), cat), moveEnv(scene, battle, corps, cat), cat),
-    (k) => !fearedSourcesTowards(get, battle, c, tileFromKey(k)).length && !eloigneDeSaCibleDeFrenesie(get, c, tileFromKey(k)));
+    (k) => !fearedSourcesTowards(get, battle, c, tileFromKey(k)).length && !eloigneDeSaCibleImposee(get, c, tileFromKey(k)));
   const distance = (p: Pt) => distanceDeCombat(scene, { ...corps, pos: positionPosee(scene, p) }, cible, cat);
   const auPlusPres = () => {
     const [case_] = [...reach].map(([k, cases]) => ({ p: tileFromKey(k), cases })).map((x) => ({ ...x, reste: distance(x.p) })).sort((a, b) => a.reste - b.reste || a.cases - b.cases);

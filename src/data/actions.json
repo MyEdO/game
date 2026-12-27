@@ -883,17 +883,17 @@
     "rendu": null
   },
   {
-    "id": "remise-d-un-effet",
+    "id": "geste-offert",
     "type": "actions",
-    "label": "Se remettre d’un effet",
-    "icon": "journal/soin",
+    "label": "Geste offert par un effet",
+    "icon": "action/commander",
     "surface": "gestes",
     "gate": [
-      "action-libre",
-      "rachat-ouvert"
+      "action-libre-hors-frenesie",
+      "geste-offert-ouvert"
     ],
-    "run": "seRemettre",
-    "candidates": "rachats-portes",
+    "run": "jouerLeGesteOffert",
+    "candidates": "gestes-offerts",
     "coutAction": "action",
     "maison": "MSRC 04 l.211 : le livre ne dit pas ce que coûte le Test en combat ; il prend l’Action, comme un État se retire (LDB 16 l.66).",
     "source": {
@@ -917,6 +917,44 @@
       "book": "mer-des-griffes",
       "page": 115,
       "note": "MDG 13 l.588, l.491, l.676"
+    },
+    "rendu": null
+  },
+  {
+    "id": "geste-offert-de-mouvement",
+    "type": "actions",
+    "label": "Geste de Mouvement offert par un effet",
+    "icon": "action/commander",
+    "surface": "gestes",
+    "gate": [
+      "mouvement-intact",
+      "hors-verrou-d-etat",
+      "geste-offert-ouvert"
+    ],
+    "run": "jouerLeGesteOffert",
+    "candidates": "gestes-offerts-de-mouvement",
+    "coutAction": "mouvement",
+    "rendu": null
+  },
+  {
+    "id": "geste-offert-gratuit",
+    "type": "actions",
+    "label": "Geste gratuit offert par un effet",
+    "icon": "action/commander",
+    "surface": "gestes",
+    "gate": [
+      "hors-verrou-d-etat",
+      "peut-agir",
+      "geste-offert-ouvert"
+    ],
+    "run": "jouerLeGesteOffert",
+    "candidates": "gestes-offerts-gratuits",
+    "coutAction": "gratuit",
+    "maison": "LDB 13 l.106 laisse au MJ ce qu’un Round permet : un geste gratuit offert se joue une fois par Round.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 158,
+      "note": "LDB 13 l.106 « Actions gratuites »"
     },
     "rendu": null
   },
@@ -1500,6 +1538,7 @@
     "surface": "situation",
     "gate": [
       "action-libre-hors-frenesie",
+      "influence-ouverte",
       "adversaire-a-intimider"
     ],
     "run": "tenterDIntimider",
@@ -1538,6 +1577,7 @@
     "gate": [
       "action-libre-hors-frenesie",
       "dressage-en-combat",
+      "influence-ouverte",
       "animal-a-dresser"
     ],
     "run": "tenterDIntimider",
@@ -1546,7 +1586,7 @@
       "id": "dresser-en-combat",
       "type": "regle"
     },
-    "maison": "L’IA ne dresse pas (M3, https://github.com/MyEdO/game/issues/6901#issuecomment-7718456576) ; un animal que la Peur de ce dresseur tient déjà n’est pas offert.",
+    "maison": "Un animal que la Peur de ce dresseur tient déjà n’est pas offert.",
     "source": {
       "book": "livre-de-base",
       "page": 121,
@@ -1572,7 +1612,7 @@
       "id": "emprise-en-combat",
       "type": "regle"
     },
-    "maison": "Un seul Test opposé, contre la meilleure Force Mentale des animaux en vue ; il touche jusqu’à Bonus de Force Mentale + DR d’entre eux, l’animal choisi d’abord, puis les plus proches (LDB 09 l.217-219). Est un animal ce que soigne Soin aux animaux. Un animal en Frénésie s’en détourne aussi. L’IA ne l’emploie pas ; un animal déjà détourné de l’auteur n’est pas offert.",
+    "maison": "Un seul Test opposé, contre la meilleure Force Mentale des animaux en vue ; il touche jusqu’à Bonus de Force Mentale + DR d’entre eux, l’animal choisi d’abord, puis les plus proches (LDB 09 l.217-219). Est un animal ce que soigne Soin aux animaux. Un animal en Frénésie s’en détourne aussi. Un animal déjà détourné de l’auteur n’est pas offert.",
     "source": {
       "book": "livre-de-base",
       "page": 122,
@@ -1598,7 +1638,7 @@
       "id": "charme-en-combat",
       "type": "regle"
     },
-    "maison": "Un seul Test opposé, contre le Calme le plus proche de la moyenne des adversaires sensibles en vue et à portée de voix (LDB 09 l.91) ; il touche jusqu’à Bonus de Sociabilité + DR d’entre eux, multiplié par Orateur (LDB 09 l.93), la plus faible Force Mentale d’abord, puis les plus proches. Une égalité parfaite ne change rien (LDB 12 l.160). L’IA ne l’emploie ni en Action ni en défense. La cible favorable, au Test incontesté (LDB 09 l.101), est sans objet entre adversaires. Un adversaire déjà détourné de l’auteur n’est pas visé.",
+    "maison": "Un seul Test opposé, contre le Calme le plus proche de la moyenne des adversaires sensibles en vue et à portée de voix (LDB 09 l.91) ; il touche jusqu’à Bonus de Sociabilité + DR d’entre eux, multiplié par Orateur (LDB 09 l.93), la plus faible Force Mentale d’abord, puis les plus proches. Une égalité parfaite ne change rien (LDB 12 l.160). L’IA ne l’emploie pas en défense. La cible favorable, au Test incontesté (LDB 09 l.101), est sans objet entre adversaires. Un adversaire déjà détourné de l’auteur n’est pas visé.",
     "source": {
       "book": "livre-de-base",
       "page": 119,

@@ -131,7 +131,7 @@ it('un détenu tire aussi sa jauge à l’échéance', () => {
   expect(banc.getState().detenus[0].heros.jauges![LUNE].score).toBe(-1);
 });
 
-it('une jauge se joue sur son porteur seul, et se compare sur un personnage', () => {
+it('une jauge se joue sur son porteur seul, et se compare sur un personnage comme sur le Navire', () => {
   const feuille = (on: string, jauge: string) => parserSousCatalogue(mecaniqueDe(REGIMES_DE_SCENE).effectOp, { type: 'ops', on, ops: [{ op: 'jauge', jauge: { id: jauge }, delta: pas(1) }] }, catalogueDuProcessus()).error?.issues.map((i) => i.path) ?? [];
   expect([feuille('heros', HUMEUR), feuille('navire', 'humeur-de-manann')]).toEqual([[], []]);
   expect([feuille('navire', HUMEUR), feuille('heros', 'humeur-de-manann')]).toEqual([[['ops', 0, 'jauge', 'id']], [['ops', 0, 'jauge', 'id']]]);
@@ -139,5 +139,5 @@ it('une jauge se joue sur son porteur seul, et se compare sur un personnage', ()
   for (const table of [TABLE, TABLE_EN_LIGNE, TABLE_A_SEUIL]) expect([tirer('heros', table), tirer('navire', table)], table).toEqual([[], [['ops', 0, 'table', 'id']]]);
   const refus = (schema: Parameters<typeof parserSousCatalogue>[0], v: object) => parserSousCatalogue(schema, v, catalogueDuProcessus()).success;
   expect(refus(OP_DEFS.jauge, { op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: pas(1) })).toBe(false);
-  expect(refus(conditionSchema, { kind: 'compare', subject: { who: 'target', jauge: { id: 'humeur-de-manann' } }, op: '>', value: 0 })).toBe(false);
+  expect(refus(conditionSchema, { kind: 'compare', subject: { who: 'target', jauge: { id: 'humeur-de-manann' } }, op: '>', value: 0 })).toBe(true);
 });

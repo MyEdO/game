@@ -67,6 +67,9 @@
           "flat": 3
         }
       }
+    ],
+    "typesDeDegats": [
+      "contondant"
     ]
   },
   {
@@ -1085,7 +1088,10 @@
     },
     "rangement": {
       "id": "ceinture_g"
-    }
+    },
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "pique-d-armes",
@@ -1312,6 +1318,9 @@
           "brass": 0
         }
       }
+    ],
+    "typesDeDegats": [
+      "contondant"
     ]
   },
   {
@@ -1502,6 +1511,9 @@
         "page": 57,
         "quote": "Draich"
       }
+    ],
+    "typesDeDegats": [
+      "hache"
     ]
   },
   {
@@ -1579,6 +1591,9 @@
         },
         "reach": "Longue"
       }
+    ],
+    "typesDeDegats": [
+      "contondant"
     ]
   },
   {
@@ -1883,7 +1898,10 @@
       "id": "ceinture_g"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "hache"
+    ]
   },
   {
     "id": "marteau-nain",
@@ -1957,6 +1975,9 @@
         "enc": 1,
         "availability": "commune"
       }
+    ],
+    "typesDeDegats": [
+      "contondant"
     ]
   },
   {
@@ -2017,7 +2038,10 @@
       "id": "dos"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "hache"
+    ]
   },
   {
     "id": "hachoir-de-mamie",
@@ -2170,7 +2194,10 @@
       "id": "ceinture_g"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "hache"
+    ]
   },
   {
     "id": "lames-tournoyantes-de-la-mort",
@@ -2273,7 +2300,10 @@
       "id": "dos"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "hache"
+    ]
   },
   {
     "id": "grand-marteau-nain",
@@ -2318,7 +2348,10 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "pioche-naine",
@@ -2456,7 +2489,10 @@
       "id": "ceinture_g"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "hache"
+    ]
   },
   {
     "id": "gantelet-a-vapeur",
@@ -2780,6 +2816,9 @@
           "flat": 4
         }
       }
+    ],
+    "typesDeDegats": [
+      "contondant"
     ]
   },
   {
@@ -2853,6 +2892,9 @@
         "enc": 2,
         "hands": 2
       }
+    ],
+    "typesDeDegats": [
+      "contondant"
     ]
   },
   {
@@ -2934,6 +2976,9 @@
         },
         "enc": 3
       }
+    ],
+    "typesDeDegats": [
+      "contondant"
     ]
   },
   {
@@ -4530,7 +4575,8 @@
     "rangement": {
       "id": "ceinture_d"
     },
-    "editionExclusive": true
+    "editionExclusive": true,
+    "matiere": "metal"
   },
   {
     "id": "hache-de-lancer",
@@ -4586,7 +4632,10 @@
         "availability": "limitee"
       }
     ],
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "hache"
+    ]
   },
   {
     "id": "hache-de-lancer-naine",
@@ -4599,12 +4648,9 @@
     },
     "enc": 1,
     "availability": "commune",
-    "reach": null,
     "range": {
       "bf": 2
     },
-    "loc": null,
-    "pa": null,
     "damage": {
       "plusBF": true,
       "flat": 4
@@ -4629,7 +4675,11 @@
     },
     "rangement": {
       "id": "ceinture_d"
-    }
+    },
+    "typesDeDegats": [
+      "hache"
+    ],
+    "matiere": "metal"
   },
   {
     "id": "javelot",
@@ -5064,7 +5114,8 @@
         ],
         "onHitEffects": []
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "arquebuse-drac-de-feu",
@@ -5120,7 +5171,8 @@
     "munitions": [
       "feu-dragon",
       "torpille-marteau-de-troll"
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "arquebuse-naine-a-repetition",
@@ -5170,7 +5222,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "racleuse-de-rancunes",
@@ -5227,7 +5280,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "pistolet-a-repetition",
@@ -8211,7 +8265,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 301
-    }
+    },
+    "matiere": "leather"
   },
   {
     "id": "chope-en-etain",
@@ -8625,7 +8680,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "leather"
   },
   {
     "id": "tonneau",
@@ -8878,7 +8934,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "canne-de-marche",
@@ -8967,7 +9024,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "cape-de-velours",
@@ -9001,7 +9059,8 @@
       "page": 308,
       "note": "CRB 089 l.20"
     },
-    "editionExclusive": true
+    "editionExclusive": true,
+    "matiere": "organique"
   },
   {
     "id": "capuchon",
@@ -9110,7 +9169,8 @@
           "brass": 6
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "chaussures",
@@ -9219,7 +9279,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "epingle",
@@ -9302,7 +9363,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "costume-de-cour",
@@ -9359,7 +9421,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "manteau",
@@ -9419,7 +9482,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "parfum",
@@ -9445,7 +9509,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "liquide": true
   },
   {
     "id": "poudre-pour-le-visage",
@@ -9514,7 +9579,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "sceptre",
@@ -9701,7 +9767,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "tablier",
@@ -9795,7 +9862,8 @@
         },
         "maison": "Prix lu sur CRB 089 l.41 : moitié du prix de la Tenue de cour, CRB 089 l.17 (16 CO)."
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "insigne",
@@ -10058,7 +10126,8 @@
           ]
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "biere-de-brassin",
@@ -10129,7 +10198,8 @@
           ]
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "biere-tonnelet",
@@ -10169,7 +10239,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "liquide": true
   },
   {
     "id": "biere-de-bugman-xxxxxx-pinte",
@@ -10209,7 +10280,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "liquide": true
   },
   {
     "id": "chambre-commune-nuit",
@@ -10356,7 +10428,8 @@
           }
         ]
       }
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "repas-auberge",
@@ -10420,7 +10493,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "liquide": true
   },
   {
     "id": "vin-bouteille",
@@ -10446,7 +10520,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "liquide": true
   },
   {
     "id": "vin-spiritueux-verre",
@@ -10513,7 +10588,8 @@
           ]
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "ration",
@@ -10543,6 +10619,18 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
+    },
+    "matiere": "organique",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
+      }
     }
   },
   {
@@ -10579,7 +10667,49 @@
           }
         ]
       }
-    }
+    },
+    "matiere": "organique"
+  },
+  {
+    "id": "fromage",
+    "type": "trappings",
+    "label": "Fromage",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 1,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "aliment": true,
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 10
+    },
+    "maison": "Aucune table d'équipement ne liste cet objet (ISS 11 l.45) : Encombrement et prix posés sur le repère Nourriture, courses/journée, Enc 1, 10 sous (LDB 66 l.15).",
+    "source": {
+      "book": "indispensables-sorts-de-sullasara",
+      "page": 8,
+      "note": "ISS 11 l.45"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
+      }
+    },
+    "matiere": "organique"
   },
   {
     "id": "alcool",
@@ -10603,7 +10733,8 @@
       "book": "livre-de-base",
       "page": 86,
       "note": "LDB 08 l.2084"
-    }
+    },
+    "liquide": true
   },
   {
     "id": "rhum-tord-boyaux",
@@ -10711,7 +10842,8 @@
           ]
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "dejeuner",
@@ -10771,7 +10903,8 @@
       "book": "livre-de-base",
       "page": 101,
       "note": "LDB 08 l.2987"
-    }
+    },
+    "liquide": true
   },
   {
     "id": "aiguille",
@@ -11166,6 +11299,31 @@
     "matiere": "metal"
   },
   {
+    "id": "metal-fondu",
+    "type": "trappings",
+    "label": "Métal fondu",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Le Creuset de Chamon le laisse au poids et au prix de l'objet fondu (VDM 05 l.314).",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 75,
+      "note": "VDM 05 l.314"
+    },
+    "matiere": "metal"
+  },
+  {
     "id": "couteau-2",
     "type": "trappings",
     "label": "Couteau",
@@ -11480,7 +11638,8 @@
     ],
     "clientele": {
       "difficulty": "difficile"
-    }
+    },
+    "matiere": "verre"
   },
   {
     "id": "necessaire-antipoison",
@@ -12422,7 +12581,8 @@
     },
     "clientele": {
       "difficulty": "difficile"
-    }
+    },
+    "matiere": "verre"
   },
   {
     "id": "instruments-de-torture",
@@ -12569,6 +12729,31 @@
     }
   },
   {
+    "id": "meche-de-cheveux",
+    "type": "trappings",
+    "label": "Mèche de cheveux",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 82,
+      "note": "EDOC 13 l.493"
+    },
+    "price": null,
+    "matiere": "organique",
+    "maison": "Aucune table d'équipement ne liste cet objet (EDOC 13 l.493) : sans prix ni Encombrement."
+  },
+  {
     "id": "encre",
     "type": "trappings",
     "label": "Encre",
@@ -12590,7 +12775,8 @@
       "book": "livre-de-base",
       "page": 56,
       "note": "LDB 08 l.352-354"
-    }
+    },
+    "liquide": true
   },
   {
     "id": "canne-a-peche",
@@ -12839,7 +13025,8 @@
       "book": "livre-de-base",
       "page": 56,
       "note": "LDB 08 l.384"
-    }
+    },
+    "matiere": "verre"
   },
   {
     "id": "cadran-lunaire",
@@ -13105,7 +13292,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "livre-art",
@@ -13148,7 +13336,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "livre-cryptographie",
@@ -13191,7 +13380,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "livre-ingenierie",
@@ -13234,7 +13424,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "livre-loi",
@@ -13277,7 +13468,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "livre-magie",
@@ -13320,7 +13512,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "livre-medecine",
@@ -13363,7 +13556,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "livre-religion",
@@ -13406,7 +13600,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "grimoire",
@@ -13509,7 +13704,8 @@
     },
     "shape": {
       "id": "parchemin"
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "tract",
@@ -13586,7 +13782,8 @@
       "book": "livre-de-base",
       "page": 86,
       "note": "LDB 08 l.2084"
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "guide-de-l-observateur-des-etoiles",
@@ -15478,7 +15675,8 @@
         }
       }
     },
-    "editionExclusive": true
+    "editionExclusive": true,
+    "liquide": true
   },
   {
     "id": "delice-de-ranald",
@@ -15978,6 +16176,30 @@
       "book": "livre-de-base",
       "page": 182
     },
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "minutes": 11520
+        },
+        "on": "soi",
+        "memeRange": true,
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "level": "majeure",
+                "nature": "physique"
+              }
+            ]
+          }
+        }
+      }
+    ],
     "consumable": {
       "kind": "effet",
       "effet": {
@@ -16029,6 +16251,30 @@
       "book": "livre-de-base",
       "page": 183
     },
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "minutes": 11520
+        },
+        "on": "soi",
+        "memeRange": true,
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "level": "moderee",
+                "nature": "physique"
+              }
+            ]
+          }
+        }
+      }
+    ],
     "consumable": {
       "kind": "effet",
       "effet": {
@@ -16315,7 +16561,12 @@
           },
           {
             "op": "testDAgir",
-            "characteristic": "force-mentale"
+            "tests": [
+              {
+                "characteristic": "force-mentale",
+                "difficulty": "intermediaire"
+              }
+            ]
           }
         ]
       }
@@ -16674,7 +16925,8 @@
       "id": "fiole"
     },
     "dose": "rencontre",
-    "editionExclusive": true
+    "editionExclusive": true,
+    "liquide": true
   },
   {
     "id": "potion-de-vitalite",
@@ -16732,7 +16984,8 @@
     },
     "shape": {
       "id": "fiole"
-    }
+    },
+    "liquide": true
   },
   {
     "id": "racine-de-terre",
@@ -16939,7 +17192,8 @@
     },
     "consumableDuration": {
       "days": 1
-    }
+    },
+    "liquide": true
   },
   {
     "id": "gesundheit",
@@ -17631,7 +17885,7 @@
                 "amount": -20
               },
               {
-                "op": "rachat",
+                "op": "gesteOffert",
                 "minutes": 10,
                 "flow": {
                   "kind": "test",
@@ -19885,7 +20139,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "matiere": "verre"
   },
   {
     "id": "affiche",
@@ -19989,7 +20244,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "balle",
@@ -20169,7 +20425,8 @@
         "radiusM": 10,
         "tone": {
           "id": "chandelle"
-        }
+        },
+        "feu": true
       }
     ],
     "descRef": {
@@ -20211,7 +20468,8 @@
             "radiusM": 2,
             "tone": {
               "id": "chandelle"
-            }
+            },
+            "feu": true
           }
         ]
       }
@@ -20308,7 +20566,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "couvert",
@@ -20361,7 +20620,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "craie",
@@ -20629,7 +20889,8 @@
         "radiusM": 10,
         "tone": {
           "id": "lanterne"
-        }
+        },
+        "feu": true
       }
     ],
     "variants": [
@@ -20809,7 +21070,8 @@
         "radiusM": 10,
         "tone": {
           "id": "flamme"
-        }
+        },
+        "feu": true
       }
     ],
     "derivedWeapon": {
@@ -21121,7 +21383,8 @@
           ]
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "tasse",
@@ -22269,7 +22532,10 @@
     },
     "shape": {
       "id": "massue"
-    }
+    },
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "cape-2",
@@ -22528,7 +22794,10 @@
       "empaleuse",
       "assommante"
     ],
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "hache"
+    ]
   },
   {
     "id": "pertuisane-fauchard",
@@ -23216,7 +23485,8 @@
           }
         ]
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "pistolet-nain",
@@ -23313,7 +23583,8 @@
           }
         ]
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "hache-arquebuse",
@@ -24797,7 +25068,8 @@
           }
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "lance-maleflamme",
@@ -24902,7 +25174,8 @@
           }
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "pistolet-a-malepierre",
@@ -25768,7 +26041,10 @@
         }
       }
     ],
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "boulet",
@@ -25805,20 +26081,79 @@
       "page": 28,
       "note": "ZI 02 l.171"
     },
-    "alsoIn": [
-      {
-        "book": "empire-en-ruine",
-        "page": 143,
-        "quote": "Boulet et chaîne"
-      }
-    ],
     "shape": {
       "id": "fleau"
     },
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "contondant"
+    ]
+  },
+  {
+    "id": "boulet-et-chaine",
+    "type": "trappings",
+    "label": "Boulet et chaîne",
+    "accord": "masculin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "availability": null,
+    "price": null,
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 6
+    },
+    "qualities": [
+      {
+        "id": "a-enroulement"
+      },
+      {
+        "id": "assommante"
+      },
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "percutante"
+      }
+    ],
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "079",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "boulet-et-chaine",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "af306843d4c083e0"
+        }
+      ]
+    },
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 143,
+      "note": "EER 079 l.307"
+    },
+    "shape": {
+      "id": "fleau"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "matiere": "metal",
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "baiser-de-la-vouivre",
@@ -25938,7 +26273,8 @@
         ],
         "unites": 2
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "boursoufleur",
@@ -26095,7 +26431,8 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "long-sommeil",
@@ -26217,7 +26554,8 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "sibilance",
@@ -26675,23 +27013,6 @@
     "shape": {
       "id": "fiole"
     },
-    "consumable": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "ops": [
-          {
-            "op": "testMod",
-            "amount": 40,
-            "menace": "poison"
-          }
-        ]
-      }
-    },
-    "consumableDuration": {
-      "hours": 1
-    },
-    "maison": "ZI 13 l.528 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 13 l.642, l.680, l.709).",
     "preparation": "potion",
     "preparations": [
       {
@@ -26708,7 +27029,25 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "liquide": true,
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "testMod",
+            "amount": 40,
+            "menace": "poison"
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "hours": 1
+    },
+    "maison": "ZI 13 l.528 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 13 l.642, l.680, l.709)."
   },
   {
     "id": "remede-de-lurek",
@@ -26745,6 +27084,17 @@
       ]
     },
     "qualities": [],
+    "preparation": "potion",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "rhinox",
+          "loup"
+        ],
+        "unites": 1
+      }
+    },
+    "liquide": true,
     "consumable": {
       "kind": "effet",
       "effet": {
@@ -26774,16 +27124,6 @@
             }
           }
         ]
-      }
-    },
-    "preparation": "potion",
-    "fabrication": {
-      "composant": {
-        "creatures": [
-          "rhinox",
-          "loup"
-        ],
-        "unites": 1
       }
     }
   },
@@ -26897,7 +27237,8 @@
         }
       ]
     },
-    "preparation": "potion"
+    "preparation": "potion",
+    "liquide": true
   },
   {
     "id": "acide-de-troll",
@@ -26908,43 +27249,6 @@
     "subType": {
       "id": "lancer"
     },
-    "reach": null,
-    "loc": null,
-    "pa": null,
-    "range": {
-      "bf": 3
-    },
-    "damage": {
-      "plusBF": false,
-      "flat": 9
-    },
-    "qualities": [
-      {
-        "id": "perforante"
-      },
-      {
-        "id": "dangereuse"
-      }
-    ],
-    "capabilities": {
-      "detruitAuLancer": true
-    },
-    "shape": {
-      "id": "fiole"
-    },
-    "consumable": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "ops": [
-          {
-            "op": "narrative",
-            "text": "Une seule flasque suffit pour traverser 8 points d'Encombrement d'Équipement"
-          }
-        ]
-      }
-    },
-    "maison": "ZI 13 l.563 ne donne ni Groupe ni Portée à la flasque lancée ; valeurs maison révisables : armes de jet, BF × 3 mètres, comme les autres fioles du jeu.",
     "enc": 0,
     "availability": "rare",
     "price": {
@@ -26970,6 +27274,14 @@
         }
       ]
     },
+    "qualities": [
+      {
+        "id": "perforante"
+      },
+      {
+        "id": "dangereuse"
+      }
+    ],
     "preparation": "potion",
     "preparations": [
       {
@@ -26983,7 +27295,37 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "liquide": true,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "range": {
+      "bf": 3
+    },
+    "damage": {
+      "plusBF": false,
+      "flat": 9
+    },
+    "capabilities": {
+      "detruitAuLancer": true
+    },
+    "shape": {
+      "id": "fiole"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Une seule flasque suffit pour traverser 8 points d'Encombrement d'Équipement"
+          }
+        ]
+      }
+    },
+    "maison": "ZI 13 l.563 ne donne ni Groupe ni Portée à la flasque lancée ; valeurs maison révisables : armes de jet, BF × 3 mètres, comme les autres fioles du jeu."
   },
   {
     "id": "bouclier-de-la-forge",
@@ -27189,6 +27531,16 @@
       ]
     },
     "qualities": [],
+    "preparation": "potion",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "chevalier-mort-vivant-revenant"
+        ],
+        "unites": 1
+      }
+    },
+    "liquide": true,
     "consumable": {
       "kind": "choix",
       "invite": "Combien de questions poser au cadavre ?",
@@ -27233,22 +27585,13 @@
                   "count": 1,
                   "camp": "adverse",
                   "surLaCible": true,
-                  "aiControlled": true
+                  "conduite": "soi"
                 }
               ]
             }
           }
         }
       ]
-    },
-    "preparation": "potion",
-    "fabrication": {
-      "composant": {
-        "creatures": [
-          "chevalier-mort-vivant-revenant"
-        ],
-        "unites": 1
-      }
     }
   },
   {
@@ -27286,6 +27629,16 @@
       ]
     },
     "qualities": [],
+    "preparation": "potion",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "cornu"
+        ],
+        "unites": 1
+      }
+    },
+    "liquide": true,
     "consumable": {
       "kind": "effet",
       "effet": {
@@ -27309,16 +27662,7 @@
     "consumableDuration": {
       "hours": 1
     },
-    "maison": "ZI 13 l.605-607 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 13 l.642, l.680, l.709).",
-    "preparation": "potion",
-    "fabrication": {
-      "composant": {
-        "creatures": [
-          "cornu"
-        ],
-        "unites": 1
-      }
-    }
+    "maison": "ZI 13 l.605-607 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 13 l.642, l.680, l.709)."
   },
   {
     "id": "feu-de-carroburg",
@@ -27355,6 +27699,16 @@
       ]
     },
     "qualities": [],
+    "preparation": "potion",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "amibe"
+        ],
+        "unites": 2
+      }
+    },
+    "liquide": true,
     "consumable": {
       "kind": "effet",
       "effet": {
@@ -27431,16 +27785,7 @@
     "consumableDuration": {
       "hours": 1
     },
-    "maison": "ZI 13 l.621 fait durer l’effet « un court instant » (l.619), jusqu’au premier souffle ; valeur maison révisable : sans souffle, une heure.",
-    "preparation": "potion",
-    "fabrication": {
-      "composant": {
-        "creatures": [
-          "amibe"
-        ],
-        "unites": 2
-      }
-    }
+    "maison": "ZI 13 l.621 fait durer l’effet « un court instant » (l.619), jusqu’au premier souffle ; valeur maison révisable : sans souffle, une heure."
   },
   {
     "id": "feu-liquide",
@@ -27451,14 +27796,30 @@
     "subType": {
       "id": "explosifs"
     },
-    "reach": null,
-    "loc": null,
-    "pa": null,
-    "range": {
-      "bf": 1
+    "enc": 0,
+    "availability": "rare",
+    "price": {
+      "gold": 6,
+      "silver": 0,
+      "brass": 0
     },
-    "damage": {
-      "literal": "Spécial"
+    "source": {
+      "book": "zoo-imperial",
+      "page": 108
+    },
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "feu-liquide",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "871f804e734530bd"
+        }
+      ]
     },
     "qualities": [
       {
@@ -27469,6 +27830,25 @@
         "id": "dangereuse"
       }
     ],
+    "preparation": "potion",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "grand-taurus"
+        ],
+        "unites": 1
+      }
+    },
+    "liquide": true,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "range": {
+      "bf": 1
+    },
+    "damage": {
+      "literal": "Spécial"
+    },
     "onHitEffects": [
       {
         "trigger": "onHit",
@@ -27533,40 +27913,6 @@
     },
     "shape": {
       "id": "fiole"
-    },
-    "enc": 0,
-    "availability": "rare",
-    "price": {
-      "gold": 6,
-      "silver": 0,
-      "brass": 0
-    },
-    "source": {
-      "book": "zoo-imperial",
-      "page": 108
-    },
-    "descRef": {
-      "book": "zoo-imperial",
-      "ch": "13",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "feu-liquide",
-          "secOcc": 1,
-          "b0": 2,
-          "b1": 2,
-          "sum": "871f804e734530bd"
-        }
-      ]
-    },
-    "preparation": "potion",
-    "fabrication": {
-      "composant": {
-        "creatures": [
-          "grand-taurus"
-        ],
-        "unites": 1
-      }
     },
     "variants": [
       {
@@ -27666,6 +28012,16 @@
       ]
     },
     "qualities": [],
+    "preparation": "potion",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "gueule-d-effroi"
+        ],
+        "unites": 2
+      }
+    },
+    "liquide": true,
     "consumable": {
       "kind": "si",
       "condition": {
@@ -27813,15 +28169,6 @@
     },
     "consumableDuration": {
       "hours": 1
-    },
-    "preparation": "potion",
-    "fabrication": {
-      "composant": {
-        "creatures": [
-          "gueule-d-effroi"
-        ],
-        "unites": 2
-      }
     }
   },
   {
@@ -27859,6 +28206,24 @@
       ]
     },
     "qualities": [],
+    "preparation": "potion",
+    "preparations": [
+      {
+        "id": "onguent"
+      },
+      {
+        "id": "cru"
+      }
+    ],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "preyton"
+        ],
+        "unites": 1
+      }
+    },
+    "liquide": true,
     "consumable": {
       "kind": "effet",
       "effet": {
@@ -27901,23 +28266,6 @@
             }
           }
         ]
-      }
-    },
-    "preparation": "potion",
-    "preparations": [
-      {
-        "id": "onguent"
-      },
-      {
-        "id": "cru"
-      }
-    ],
-    "fabrication": {
-      "composant": {
-        "creatures": [
-          "preyton"
-        ],
-        "unites": 1
       }
     },
     "variants": [
@@ -28037,6 +28385,24 @@
       ]
     },
     "qualities": [],
+    "preparation": "potion",
+    "preparations": [
+      {
+        "id": "onguent"
+      },
+      {
+        "id": "cru"
+      }
+    ],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "amphisbaena"
+        ],
+        "unites": 1
+      }
+    },
+    "liquide": true,
     "consumable": {
       "kind": "sequence",
       "etapes": [
@@ -28083,24 +28449,7 @@
         }
       ]
     },
-    "maison": "ZI 13 l.656 ne chiffre pas la Difficulté du Test ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. « n’importe quel Test échoué » de l’heure : chacun, au prix d’un point de Chance ; lecture maison révisable.",
-    "preparation": "potion",
-    "preparations": [
-      {
-        "id": "onguent"
-      },
-      {
-        "id": "cru"
-      }
-    ],
-    "fabrication": {
-      "composant": {
-        "creatures": [
-          "amphisbaena"
-        ],
-        "unites": 1
-      }
-    }
+    "maison": "ZI 13 l.656 ne chiffre pas la Difficulté du Test ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. « n’importe quel Test échoué » de l’heure : chacun, au prix d’un point de Chance ; lecture maison révisable."
   },
   {
     "id": "malveillance",
@@ -28137,6 +28486,16 @@
       ]
     },
     "qualities": [],
+    "preparation": "potion",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "chimere"
+        ],
+        "unites": 1
+      }
+    },
+    "liquide": true,
     "consumable": {
       "kind": "test",
       "test": {
@@ -28242,15 +28601,6 @@
             }
           ]
         }
-      }
-    },
-    "preparation": "potion",
-    "fabrication": {
-      "composant": {
-        "creatures": [
-          "chimere"
-        ],
-        "unites": 1
       }
     }
   },
@@ -28538,7 +28888,8 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "razorflamme",
@@ -28685,6 +29036,21 @@
       ]
     },
     "qualities": [],
+    "preparation": "potion",
+    "preparations": [
+      {
+        "id": "cru"
+      }
+    ],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "squig-des-cavernes"
+        ],
+        "unites": 1
+      }
+    },
+    "liquide": true,
     "consumable": {
       "kind": "effet",
       "effet": {
@@ -28701,20 +29067,6 @@
     },
     "consumableDuration": {
       "hours": 1
-    },
-    "preparation": "potion",
-    "preparations": [
-      {
-        "id": "cru"
-      }
-    ],
-    "fabrication": {
-      "composant": {
-        "creatures": [
-          "squig-des-cavernes"
-        ],
-        "unites": 1
-      }
     }
   },
   {
@@ -28752,6 +29104,16 @@
       ]
     },
     "qualities": [],
+    "preparation": "potion",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "wyrm-des-mers"
+        ],
+        "unites": 1
+      }
+    },
+    "liquide": true,
     "consumable": {
       "kind": "effet",
       "effet": {
@@ -28848,15 +29210,6 @@
             ]
           }
         ]
-      }
-    },
-    "preparation": "potion",
-    "fabrication": {
-      "composant": {
-        "creatures": [
-          "wyrm-des-mers"
-        ],
-        "unites": 1
       }
     }
   },
@@ -29777,7 +30130,7 @@
                   }
                 },
                 {
-                  "op": "rachat",
+                  "op": "gesteOffert",
                   "sansEcheance": true,
                   "flow": {
                     "kind": "test",
@@ -30487,7 +30840,10 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "poing-de-fer",
@@ -30604,7 +30960,10 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "lance-harpon",
@@ -30728,7 +31087,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "grande-lance",
@@ -31196,7 +31556,8 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 127
-    }
+    },
+    "liquide": true
   },
   {
     "id": "tonneau-de-petite-biere",
@@ -31236,7 +31597,8 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 127
-    }
+    },
+    "liquide": true
   },
   {
     "id": "ration-biscuits-de-mer",
@@ -31280,6 +31642,18 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 127
+    },
+    "matiere": "organique",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
+      }
     }
   },
   {
@@ -31324,6 +31698,18 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 127
+    },
+    "matiere": "organique",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
+      }
     }
   },
   {
@@ -31369,6 +31755,18 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 127
+    },
+    "matiere": "organique",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
+      }
     }
   },
   {
@@ -31606,7 +32004,8 @@
         },
         "availability": "exotique"
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "robe-de-sorcier-ordinaire",
@@ -31670,7 +32069,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "robe-de-sorcier-elaboree",
@@ -31735,7 +32135,8 @@
         },
         "enc": 3
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "baton-enchante",
@@ -31906,6 +32307,9 @@
         "effects": [],
         "maison": "Le bâton est porté quand il est tenu en main (CRB 099 l.20) : le Sort lu au grimoire, qui prend les deux mains (CRB 070 l.123), ne lui doit rien."
       }
+    ],
+    "typesDeDegats": [
+      "contondant"
     ]
   },
   {
@@ -32426,7 +32830,8 @@
     "milieux": [
       "prairie-temperee"
     ],
-    "difficulteDesIngredients": 0
+    "difficulteDesIngredients": 0,
+    "liquide": true
   },
   {
     "id": "concentre-de-pouvoir",
@@ -32478,7 +32883,8 @@
     "milieux": [
       "foret-temperee"
     ],
-    "difficulteDesIngredients": 0
+    "difficulteDesIngredients": 0,
+    "liquide": true
   },
   {
     "id": "lotion-capillaire",
@@ -32531,7 +32937,8 @@
     "milieux": [
       "regions-cotieres"
     ],
-    "difficulteDesIngredients": -10
+    "difficulteDesIngredients": -10,
+    "liquide": true
   },
   {
     "id": "musc-de-sanglier",
@@ -32603,7 +33010,8 @@
     "milieux": [
       "marais-tempere"
     ],
-    "difficulteDesIngredients": 10
+    "difficulteDesIngredients": 10,
+    "liquide": true
   },
   {
     "id": "nectar-de-beaute",
@@ -32664,7 +33072,8 @@
     "milieux": [
       "foret-temperee"
     ],
-    "difficulteDesIngredients": -20
+    "difficulteDesIngredients": -20,
+    "liquide": true
   },
   {
     "id": "nectar-de-veracite",
@@ -32724,7 +33133,8 @@
     "milieux": [
       "prairie-temperee"
     ],
-    "difficulteDesIngredients": -20
+    "difficulteDesIngredients": -20,
+    "liquide": true
   },
   {
     "id": "nectar-de-vitalite",
@@ -32786,7 +33196,8 @@
     "milieux": [
       "marais-tempere"
     ],
-    "difficulteDesIngredients": -20
+    "difficulteDesIngredients": -20,
+    "liquide": true
   },
   {
     "id": "panacea-universalis",
@@ -32894,7 +33305,8 @@
     "milieux": [
       "foret-temperee"
     ],
-    "difficulteDesIngredients": -10
+    "difficulteDesIngredients": -10,
+    "liquide": true
   },
   {
     "id": "potion-d-invisibilite",
@@ -32954,7 +33366,8 @@
     "shape": {
       "id": "fiole"
     },
-    "difficulteDesIngredients": -20
+    "difficulteDesIngredients": -20,
+    "liquide": true
   },
   {
     "id": "potion-de-divination",
@@ -33009,7 +33422,8 @@
     "milieux": [
       "montagne"
     ],
-    "difficulteDesIngredients": -10
+    "difficulteDesIngredients": -10,
+    "liquide": true
   },
   {
     "id": "potion-de-focalisation",
@@ -33072,7 +33486,8 @@
     "shape": {
       "id": "fiole"
     },
-    "difficulteDesIngredients": -10
+    "difficulteDesIngredients": -10,
+    "liquide": true
   },
   {
     "id": "potion-de-puissance",
@@ -33145,7 +33560,8 @@
     "milieux": [
       "foret-temperee"
     ],
-    "difficulteDesIngredients": 0
+    "difficulteDesIngredients": 0,
+    "liquide": true
   },
   {
     "id": "potion-de-vol",
@@ -33211,7 +33627,8 @@
     "milieux": [
       "montagne"
     ],
-    "difficulteDesIngredients": -20
+    "difficulteDesIngredients": -20,
+    "liquide": true
   },
   {
     "id": "tonifiant-de-lucidite",
@@ -33301,7 +33718,8 @@
     "milieux": [
       "prairie-temperee"
     ],
-    "difficulteDesIngredients": -10
+    "difficulteDesIngredients": -10,
+    "liquide": true
   },
   {
     "id": "ingredients-de-potion",
@@ -34325,7 +34743,10 @@
     "rangement": {
       "id": "ceinture_g"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "hache-de-fureur-incessante",
@@ -34376,7 +34797,10 @@
       "id": "ceinture_g"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "hache"
+    ]
   },
   {
     "id": "pistolet-de-solitude-involontaire",
@@ -36291,7 +36715,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "fusee-funeste",
@@ -36942,7 +37367,8 @@
     },
     "shape": {
       "id": "fiole"
-    }
+    },
+    "liquide": true
   },
   {
     "id": "condensateur-d-energie",
@@ -37392,7 +37818,10 @@
     },
     "rangement": {
       "id": "ceinture_g"
-    }
+    },
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "masse-cloutee-d-obsinite",
@@ -37449,7 +37878,10 @@
     },
     "rangement": {
       "id": "ceinture_g"
-    }
+    },
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "pectoral-de-qotl",
@@ -37698,7 +38130,10 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "miroir-de-divination",
@@ -38686,7 +39121,8 @@
       "book": "deft-steps-light-fingers",
       "page": 131,
       "note": "DSLF 124 l.10"
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "gibier-rat",
@@ -39291,7 +39727,9 @@
       "book": "deft-steps-light-fingers",
       "page": 131,
       "note": "DSLF 124 l.10"
-    }
+    },
+    "matiere": "organique",
+    "liquide": true
   },
   {
     "id": "depouille-tetras",
@@ -39638,6 +40076,18 @@
       "book": "deft-steps-light-fingers",
       "page": 131,
       "note": "DSLF 124 l.7-24"
+    },
+    "matiere": "organique",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
+      }
     }
   },
   {
@@ -39766,7 +40216,10 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "ghal-maraz-regenere",
@@ -39903,7 +40356,10 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "imitation-de-ghal-maraz",
@@ -40002,7 +40458,10 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "elthrai-cadaith",
@@ -40261,7 +40720,10 @@
       "id": "dos"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "hache"
+    ]
   },
   {
     "id": "plateloup",
@@ -41500,7 +41962,8 @@
     },
     "shape": {
       "id": "fiole"
-    }
+    },
+    "liquide": true
   },
   {
     "id": "amulette-de-scarabee",
@@ -41598,7 +42061,8 @@
     },
     "shape": {
       "id": "fiole"
-    }
+    },
+    "liquide": true
   },
   {
     "id": "huile-sainte-de-morr",
@@ -41637,7 +42101,8 @@
     },
     "shape": {
       "id": "fiole"
-    }
+    },
+    "liquide": true
   },
   {
     "id": "purge-de-taal",
@@ -43578,7 +44043,8 @@
           ]
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "biere-forte-pinte",
@@ -43652,7 +44118,8 @@
           ]
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "biere-naine-pinte",
@@ -43797,7 +44264,8 @@
           }
         }
       ]
-    }
+    },
+    "liquide": true
   },
   {
     "id": "alcool-rude-verre",
@@ -43871,7 +44339,8 @@
           ]
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "alcool-d-excellence-verre",
@@ -43945,7 +44414,8 @@
           ]
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "vin-fin-verre",
@@ -44019,7 +44489,8 @@
           ]
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "vin-legendaire-verre",
@@ -44093,7 +44564,8 @@
           ]
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "petite-biere-mauvaise",
@@ -44214,7 +44686,8 @@
           }
         }
       ]
-    }
+    },
+    "liquide": true
   },
   {
     "id": "biere-mauvaise",
@@ -44335,7 +44808,8 @@
           }
         }
       ]
-    }
+    },
+    "liquide": true
   },
   {
     "id": "en-cas",
@@ -45168,6 +45642,9 @@
           }
         ]
       }
+    ],
+    "typesDeDegats": [
+      "contondant"
     ]
   },
   {
@@ -46467,7 +46944,10 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "balle-anti-magie",
@@ -46686,7 +47166,8 @@
           }
         ]
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "potion-de-realite",
@@ -46738,7 +47219,8 @@
           }
         ]
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "epee-malum",
@@ -47135,6 +47617,9 @@
           }
         }
       }
+    ],
+    "typesDeDegats": [
+      "contondant"
     ]
   },
   {
@@ -47214,7 +47699,8 @@
         "radiusM": 15,
         "tone": {
           "id": "chandelle"
-        }
+        },
+        "feu": true
       }
     ]
   },
@@ -47250,7 +47736,8 @@
         "radiusM": 40,
         "tone": {
           "id": "flamme"
-        }
+        },
+        "feu": true
       }
     ]
   },
@@ -49074,7 +49561,8 @@
         "radiusM": 10,
         "tone": {
           "id": "chandelle"
-        }
+        },
+        "feu": true
       }
     ],
     "maison": "Lumière de la bougie ordinaire ; la flamme bleue n’est qu’un dire."
@@ -49209,7 +49697,8 @@
           "sides": 10
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "miche-de-walden",
@@ -49260,6 +49749,17 @@
       "chance": 20,
       "maladie": {
         "id": "courante-galopante"
+      }
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
       }
     }
   },
@@ -50393,7 +50893,8 @@
           }
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "extrait-de-racine-soleil",
@@ -50450,7 +50951,8 @@
     "consumableDuration": {
       "days": 7
     },
-    "doses": 10
+    "doses": 10,
+    "liquide": true
   },
   {
     "id": "palliatif-viridescent",
@@ -50526,7 +51028,7 @@
                 "terreur"
               ],
               "surEchecSeulement": true,
-              "aVolonte": true
+              "cadence": "illimitee"
             },
             {
               "op": "jauge",
@@ -50541,7 +51043,8 @@
     },
     "consumableDuration": {
       "hours": 12
-    }
+    },
+    "liquide": true
   },
   {
     "id": "plume-de-phenix-flamboyant",
@@ -51290,7 +51793,8 @@
     },
     "rangement": {
       "id": "ceinture_d"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "cape-de-dragon-des-mers",
@@ -51515,7 +52019,8 @@
           }
         ]
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "hushalta",
@@ -51640,7 +52145,8 @@
           }
         ]
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "manbane",
@@ -52274,7 +52780,8 @@
         }
       }
     ],
-    "permanentAuNiemeUsage": 10
+    "permanentAuNiemeUsage": 10,
+    "liquide": true
   },
   {
     "id": "breuvage-de-sorciere",
@@ -52399,7 +52906,8 @@
         ]
       }
     },
-    "maison": "L’attaque de fin de combat ne vise pas la monture que chevauche le buveur."
+    "maison": "L’attaque de fin de combat ne vise pas la monture que chevauche le buveur.",
+    "liquide": true
   },
   {
     "id": "zha-kheril",
@@ -52474,7 +52982,8 @@
           }
         ]
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "anneau-de-pierre-voile",

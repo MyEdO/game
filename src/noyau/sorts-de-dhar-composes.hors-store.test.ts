@@ -43,7 +43,7 @@ const hantise = (autre: string) => ({ op: 'grantPsychTrait', auChoix: ['haine', 
 const HANTE = sortEnCombat('hante', surLaCible({ op: 'aura', rangeMeters: 8, affects: 'tous', passive: [{ ...hantise('phobie'), envers: 'porteur' }] }));
 const RAGE = sortEnCombat('rage', surLaCible({ ...hantise('frenesie'), envers: 'personneChoisie', durationRounds: 2 }), INSTANT);
 const CIEL = sortEnCombat('ciel', feuilleDOps('caster', { op: 'meteoImposee', heures: 2, auChoix: ['temps', 'vent', 'visibilite'] }), { target: { kind: 'self' }, ...INSTANT });
-const CHARME = sortEnCombat('charme', surLaCible({ op: 'testDAgir', skill: CALME, difficulty: 'intermediaire', contre: 'lunLAutre', echec: [{ op: 'condition', id: { id: 'surpris' } }] }));
+const CHARME = sortEnCombat('charme', surLaCible({ op: 'testDAgir', tests: [{ skill: CALME, difficulty: 'intermediaire' }], contre: 'lunLAutre', echec: [{ op: 'condition', id: { id: 'surpris' } }] }));
 const NAPPE = sortEnCombat('nappe', surLaCible({ op: 'wounds', amount: 2, ignoreTB: true, ignoreAP: true }), { target: { kind: 'area', span: 'diameter', meters: 8 }, ...INSTANT });
 const OUVERT = sortEnCombat('ouvert', RIEN, { missile: true, damage: 2, ...INSTANT });
 const DON = sortEnCombat('don', feuilleDOps('caster', { op: 'sortOuvert', auChoix: true }, { op: 'effetsDeclenches', effects: [{ trigger: 'onMiscast', on: 'soi', surLeSortOuvert: true,

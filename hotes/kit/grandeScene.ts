@@ -90,11 +90,12 @@ export function grandeScene(v: VueDeLaGrandeScene, d: DessinsDeLHote): string {
   const parle = scene.conversation;
   if (v.chapitre) return `<div class="gs-chrome parle">${finDeChapitre(scene, v.chapitre)}</div>`;
   const libre = !parle && !v.fenetre;
+  const recentes = `<div class="gs-nouvelles" role="status">${nouvelles.map((n) => `<p>${esc(n)}</p>`).join('')}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}</div>`;
   return `<div class="gs-chrome${parle ? ' parle' : ''}">
     ${v.fenetre ? '' : filDeLHistoire(scene, libre ? v.mener : null)}
     ${libre ? `<nav class="gs-outils">${outils.map(gesteDeScene).join('')}</nav>` : ''}
-    <div class="gs-nouvelles" role="status">${nouvelles.map((n) => `<p>${esc(n)}</p>`).join('')}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}</div>
-    ${parle ? conversation(parle, d) : libre ? `<div class="gs-equipe">${equipe.map((m) => membre(m, d)).join('')}</div>
-    <div class="gs-lieu">${scene.lieu === null ? '' : `<h1>${esc(scene.lieu)}</h1>`}<p>${esc(scene.quand)} · ${esc(scene.bourse)}</p><div class="gs-outils">${pied.map(gesteDeScene).join('')}</div></div>` : ''}
+    ${libre ? '' : recentes}
+    ${parle ? conversation(parle, d) : libre ? `<div class="gs-au-pied">${recentes}<div class="gs-equipe">${equipe.map((m) => membre(m, d)).join('')}</div>
+    <div class="gs-lieu">${scene.lieu === null ? '' : `<h1>${esc(scene.lieu)}</h1>`}<p>${esc(scene.quand)} · ${esc(scene.bourse)}</p><div class="gs-outils">${pied.map(gesteDeScene).join('')}</div></div></div>` : ''}
   </div>`;
 }

@@ -13,6 +13,7 @@ import {
   paquetDuJeu,
 } from '../../../src/noyau';
 import type { ScheduledEffect } from '../../../src/noyau/pendings';
+import { estDetention } from '../../../src/noyau/compagnies';
 import type { SaveGame } from '../../../src/noyau';
 import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
@@ -126,7 +127,7 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
       const sejours = new Map(pris.map(({ heros }) => [heros.id, new Set<string>()]));
       for (let jour = 1; jour <= 9; jour++) {
         jouerLeTour(j);
-        for (const d of j.partie.etat().detenus) sejours.get(d.heros.id)?.add(d.lieu.etablissement!);
+        for (const d of j.partie.etat().detenus.filter(estDetention)) sejours.get(d.heros.id)?.add(d.lieu.etablissement!);
       }
       const s = j.partie.etat();
       expect([...sejours.values()].map((e) => [...e]), 'le poste, puis les cellules').toEqual(pris.map(() => ['caserne-du-guet', 'cellules-du-guet']));

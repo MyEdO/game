@@ -23,7 +23,7 @@ import type { Get, Set } from './flowTypes';
 import type { Combatant, Difficulty, EffectSource } from '../engine/types';
 import { battleRng } from './battleRng';
 import type { CloturesDuJet } from './rollFlowSpecs';
-import { zoneCovers } from './monde/zones';
+import { zoneCovers, zonesEnJeu } from './monde/zones';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { attacherLaMutation } from '../engine/items';
 import { sortirDeLaRencontre } from '../engine/conditions';
@@ -36,9 +36,9 @@ import {
   recoitLaCorruption,
   mutationLimitExceeded,
   limitesDeMutation,
+  mutationTableIdFor,
   tablesDeCiblesDe,
   type Mutation,
-  type ChaosAlign,
   type SuiteDeCorruption,
   type FaveurDuPacte,
 } from '../engine/corruption';
@@ -50,7 +50,12 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { domaineDuLancement } from '../engine/grimoire';
-import { collectionDuCatalogue, depenseOfferteDe, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import {
+  collectionDuCatalogue,
+  depenseOfferteDe,
+  type Catalogue,
+  entreeDe,
+} from '../data/schemas/catalogue/catalogue';
 import { natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import { TABLES_DE_CIBLES } from '../data/schemas/catalogue/obsessions';
 import { mutationKindSchema, tablesDeCiblesSchema, type TableDeCibles } from '../data/schemas/grammaire/valeurs';
@@ -62,7 +67,7 @@ import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { pushStep, type TableStepDef } from './cascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { touchActors } from './combatOrParty';
-import { autresDuLien, groupeEnJeu, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
+import { acteursEnJeu, autresDuLien, groupeEnJeu, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
 import { placeDuHeros } from './compagnies';
 import { detruireLaPossession } from './possessionsFlow';
 import type { ColonnesDeMutation, PendingCascade, PendingCorruption, PendingMutationStep } from './pendings';
@@ -91,7 +96,8 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import type { CorpsDesReglages } from './reglagesDuJet';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
-import { perdreUnPointDeResilience, valeurDeLaReserve, varierLaReserve } from '../engine/talentEffects';
+import { debiterLaChance } from './reserveCommune';
+import { perdreUnPointDeResilience, valeurDeLaReserve } from '../engine/talentEffects';
 import { campDuJet, entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 
 /** Le Test d'EXPOSITION de nature `nature` : la fiche `influences-corruptrices` (LDB 19 l.29), à la Difficulté
@@ -263,7 +269,7 @@ export function gainDeLExposition(pc: PendingCorruption, cat: Catalogue): number
 export function faitDuGainDeCorruption(s: Pick<Jeu, 'battle' | 'scene'>, hero: Combatant, n: number, cat: Catalogue = catalogueDuProcessus()): FaitDeCorruption | null {
   if (!recoitLaCorruption(hero, cat)) return null;
   const corps = inBattleId(s.battle, hero.id) ?? hero;
-  if (n > 0 && (s.battle?.zones ?? []).some((z) => z.noCorruption && zoneCovers(z, { ...hero, pos: corps.pos ?? hero.pos, altitude: corps.altitude }, s.scene, cat))) {
+  if (n > 0 && zonesEnJeu(s).some((z) => z.noCorruption && zoneCovers(z, { ...hero, pos: corps.pos ?? hero.pos, altitude: corps.altitude }, s.scene, cat))) {
     return { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: 0, contre: 'protection' };
   }
   return { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: n, total: (hero.corruption ?? 0) + n };
@@ -313,10 +319,12 @@ export function corrompreParLaChance(get: Get, set: Set, hero: Combatant, depens
 /** `points` de Chance de `actor` dépensés par le geste `commettre`, qui reçoit la dépense à jouer s'il est commis ; leur
  *  fait se journalise sur le canal du moment. LDB 17 l.23-25 */
 export function depenserLaChance(actor: Combatant, get: Get, set: Set, commettre: (depense: () => void) => void, points = 1): void {
-  let fait: FaitDeReserve | null = null;
-  commettre(() => { fait = varierLaReserve(actor, 'fortune', -points); });
-  if (fait) journaliser(get, set, [entreeDeFait(actor, fait)], 'information', { actorId: actor.id });
-  corrompreParLaChance(get, set, actor, fait);
+  let faits: ReturnType<typeof debiterLaChance> = [];
+  commettre(() => { faits = debiterLaChance(actor, acteursEnJeu(get()), points); });
+  for (const { porteur, fait } of faits) {
+    journaliser(get, set, [entreeDeFait(porteur, fait)], 'information', { actorId: porteur.id });
+    corrompreParLaChance(get, set, actor, fait);
+  }
 }
 
 /**
@@ -336,6 +344,7 @@ function recevoirLaCorruption(get: Get, set: Set, hero: Combatant, n: number, su
   sortie.push(entreeDeFait(hero, fait));
   if ('contre' in fait) return sortie;
   hero.corruption = fait.total;
+  hero.derniereCorruption = s.gameTime;
   sortie.push(...jouerLeGainDeCorruption(get, set, hero));
 
   // Seuil « Corrompu » (LDB 19 l.70) : à CHAQUE gain au-delà de BFM+BE (+ Âme pure), le Test de la fiche
@@ -428,21 +437,6 @@ const tablesDeCibles = memoParIdentite((cat: Catalogue) => new Map(tablesDeCible
     lines: (de) => [refLabel('groups', { id: findTableEntry(rows, de).id }, undefined, cat)],
   }]];
 })));
-
-/** Table de Corruption d'une nature de mutation : l'alignement de la SOURCE (posé par l'éditeur de
- *  niveau) PRIME ; sinon la règle `corruption-tables-edoc` ('ldb' → Tableaux du Livre de base ;
- *  sinon table EDOC alignée par Puissance). SOURCE UNIQUE nature+alignement → id de table. */
-export function mutationTableIdFor(kind: 'physique' | 'mentale', align: ChaosAlign | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): string {
-  const a = align ?? alignementDesTablesEdoc(cat);
-  return a ? `edoc-${kind === 'physique' ? 'phys' : 'mental'}-${a}` : kind;
-}
-
-/** La Puissance des tables d'EDOC que la règle `corruption-tables-edoc` met en jeu, `null` sous les Tableaux du Livre de
- *  base (`ldb`). EDOC 12 l.63 */
-export function alignementDesTablesEdoc(cat: Catalogue): string | null {
-  const mode = String(regle('corruption-tables-edoc', cat));
-  return mode === 'ldb' ? null : mode;
-}
 
 /** La séquence des tirages s'ouvre dans la cascade de COMBAT quand un combat tourne (append à celle en
  *  cours), en séquence autonome sinon — doctrine du slot (#942 L1) : jamais d'écrasement. */

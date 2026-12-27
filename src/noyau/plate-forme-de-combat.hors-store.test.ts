@@ -115,6 +115,7 @@ describe('−10 à viser l’un des gens, plus petit que la bête qui tire (SWC 
     corpsDuBanc(banc, 'h0').dead = true;
     corpsDuBanc(banc, 'h1').weapons = [];
     corpsDuBanc(banc, 'h1').characteristics.agilite = 70;
+    corpsDuBanc(banc, 'h1').wounds.current = 1; // l'IA achève
     lesDesA(5, 30, () => { jouerLeTourDeLIA(banc, 'h1', 'adversaire'); });
     const { pendingDefense } = banc.getState();
     expect([pendingDefense?.defenderId, pendingDefense?.env?.filter((l) => l.ref?.id === 'combat-monte').map(dit)]).toEqual(['h1', [MOINS_DIX]]);

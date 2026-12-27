@@ -652,5 +652,42 @@
     "motif": {
       "dessus": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M4 32L18 30L30 33L46 31L60 32\" fill=\"none\" stroke=\"var(--sombre, #1d1712)\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 8L26 10L38 7\" fill=\"none\" stroke=\"var(--sombre, #1d1712)\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M28 54L42 56L54 53\" fill=\"none\" stroke=\"var(--sombre, #1d1712)\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"14\" cy=\"20\" rx=\"4\" ry=\"2.8\" fill=\"var(--clair, #6a5a48)\" stroke=\"#15131a\" stroke-width=\".8\"/><ellipse cx=\"48\" cy=\"18\" rx=\"3.5\" ry=\"2.4499999999999997\" fill=\"var(--clair, #6a5a48)\" stroke=\"#15131a\" stroke-width=\".8\"/><ellipse cx=\"12\" cy=\"48\" rx=\"3\" ry=\"2.0999999999999996\" fill=\"var(--clair, #6a5a48)\" stroke=\"#15131a\" stroke-width=\".8\"/><ellipse cx=\"40\" cy=\"44\" rx=\"4.5\" ry=\"3.15\" fill=\"var(--clair, #6a5a48)\" stroke=\"#15131a\" stroke-width=\".8\"/></svg>"
     }
+  },
+  {
+    "id": "glace",
+    "type": "terrains",
+    "label": "Glace",
+    "maison": "la glace d’un étang ou d’un sol gelé : sa Difficulté de combat est celle de la boue (LDB 14 l.82 ; CRB 036 l.167) ; aucun folio n’imprime de catalogue de sols, donc ce que ce terrain est et ce qu’il vaut en jeu comme à l’écran sont des arbitrages maison.",
+    "walkable": true,
+    "difficulte": "boue",
+    "priority": 2,
+    "swatch": "#b9d3df",
+    "stops": {
+      "0%": "#d6e7ee",
+      "100%": "#94b4c4"
+    },
+    "motif": {
+      "dessus": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M6 20l14 6l8 -4l16 8\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.2\" stroke-linecap=\"round\" opacity=\".6\"/><path d=\"M20 26l4 14l12 6\" fill=\"none\" stroke=\"#5c7f92\" stroke-width=\"1\" stroke-linecap=\"round\" opacity=\".45\"/></svg>"
+    }
+  },
+  {
+    "id": "eau-peu-profonde",
+    "type": "terrains",
+    "label": "Eau peu profonde",
+    "maison": "l’eau d’un gué ou d’une berge, où l’on a pied : sa Difficulté de combat est celle du terrain profond (LDB 14 l.82 ; CRB 036 l.167) ; aucun folio n’imprime de catalogue de sols, donc ce que ce terrain est et ce qu’il vaut en jeu comme à l’écran sont des arbitrages maison.",
+    "walkable": true,
+    "difficulte": "profond",
+    "priority": 1,
+    "swatch": "#4f83a6",
+    "stops": {
+      "0%": "#5f95b6",
+      "100%": "#3f6d8c"
+    },
+    "detail": {
+      "tintVar": 0.03
+    },
+    "motif": {
+      "dessus": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M14 21q9 -3.4 30 -0.8q-13.5 4.4 -30 0z\" fill=\"#9cc3d8\" opacity=\".6\"/><path d=\"M8 46q11.4 -4 34 -1q-15 5 -34 0z\" fill=\"#9cc3d8\" opacity=\".45\"/></svg>"
+    }
   }
 ]

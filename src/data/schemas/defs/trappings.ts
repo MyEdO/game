@@ -23,7 +23,7 @@ import {
   entrainementDeProtheseSchema,
   issueDUsureSchema,
   itemCapabilitiesSchema,
-  matiereDArmureSchema,
+  matiereDObjetSchema,
   moneySchema,
   OBJETS_DU_PROJET,
   reachSchema,
@@ -148,8 +148,6 @@ const effetsDObjetPorte = restreindreSousPortee(z.array(triggeredEffectSchema), 
       return 'Une référence d’objet de campagne au réveil exige un flux exécutable sans fenêtre.';
     return;
   }
-  if (trigger === 'onRoundEnd' && flow.kind !== 'test' && avecFenetre)
-    return 'Une référence d’objet de campagne en fin de Round exige un Test à la racine du flux ou un flux sans Test.';
   if (optional === true && !avecFenetre)
     return 'Ce déclencheur n’ouvre pas de choix pour un effet facultatif sans fenêtre.';
 });
@@ -305,10 +303,12 @@ const doc = document(
     bladed: z.boolean().optional(),
     /** LDB 62 l.127, l.278 */
     formesALame: refs('apparence', { sousListe: RACINE_D_APPARENCE, min: 1 }).optional(),
+    /** VDM 06 l.315, l.484 */
+    typesDeDegats: refs('damageType', { min: 1 }).optional(),
     /** LDB 47 */
     organicProjectile: z.boolean().optional(),
     /** LDB 48 l.134 ; LRCC 23 l.245 ; AA 08 l.120, l.128, l.153, l.228, l.234, l.268, l.351 */
-    matiere: matiereDArmureSchema.optional(),
+    matiere: matiereDObjetSchema.optional(),
     /** LRCC 21 l.51 ; LRCC 21 l.97-105 ; #4202 */
     effects: effetsDObjetPorte.optional(),
     /** ZI 13 l.199 */
@@ -380,6 +380,8 @@ const doc = document(
     service: z.boolean().optional(),
     /** CRB 046 l.57, l.89 ; LDB 22 l.56, l.64 */
     aliment: z.literal(true).optional(),
+    /** LDB 47 l.230 ; CRB 070 l.335 */
+    liquide: z.literal(true).optional(),
     /** SYL 16 l.72 */
     lassitude: lassitudeDuVivreSchema.optional(),
     /** LDB 68 l.25, l.48 */
@@ -453,13 +455,18 @@ const doc = document(
       hint: 'Approximation maison : l’arme a une lame (condition de la Qualité Piège-lame)',
     },
     formesALame: { label: 'Formes à lame (maison)', hint: 'Celles des formes proposées qui portent une lame' },
+    typesDeDegats: {
+      label: 'Types de ses Dégâts (maison)',
+      hint: 'Approximation maison : l’arme écrase, ou c’est une hache',
+      texte: { regime: 'technique' },
+    },
     organicProjectile: {
       label: 'Projectile organique (maison)',
       hint: 'Approximation maison : le projectile est organique (arrêté par le Bouclier anti-flèches)',
     },
     matiere: {
-      label: 'Matière de l’arme (maison)',
-      hint: 'Approximation maison, sauf là où la description de l’arme la donne : matière de l’arme qui frappe — vide : non métallique',
+      label: 'Matière (maison)',
+      hint: 'Approximation maison, sauf là où la description de l’objet la donne : ce dont il est fait — vide : non métallique',
     },
     effects: { label: 'Effets déclenchés', hint: 'Effets déclenchés tant que l’objet est porté ou tenu' },
     passifDArme: { label: 'Effets passifs de l’arme', hint: 'Effets continus de l’arme elle-même lors de ses attaques, distincts de ceux du porteur' },
@@ -533,6 +540,7 @@ const doc = document(
       hint: 'Marque un tarif de service (chambre, écurie…), pas un objet possédable',
     },
     aliment: { label: 'Aliment vendu au marché' },
+    liquide: { label: 'Liquide', hint: 'Une boisson, une potion, un poison ou une huile : ce que vise un sort sur un liquide' },
     lassitude: { label: 'Lassitude', hint: 'Mangé seul trop de jours de suite, ce vivre peut rendre malade' },
     licenceDeGuilde: {
       label: 'Licence de Guilde identifiée',

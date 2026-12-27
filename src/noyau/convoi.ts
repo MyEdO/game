@@ -31,7 +31,7 @@ export function livraisonDe(quand: ConditionCondCtx | undefined): Livraison | un
   if (quand?.kind !== 'all') return undefined;
   const objet = quand.of.find((c) => c.kind === 'hasItem');
   const position = quand.of.find((c) => c.kind === 'position');
-  return objet && position ? { objet: objet.objet.id, nombre: objet.count ?? 1, vers: refDeLieuDe(position.lieu).lieu } : undefined;
+  return objet?.objet && position ? { objet: objet.objet.id, nombre: objet.count ?? 1, vers: refDeLieuDe(position.lieu).lieu } : undefined;
 }
 
 /** Les livraisons en cours de la compagnie `id`. PUR. */

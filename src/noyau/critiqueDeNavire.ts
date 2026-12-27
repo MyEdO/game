@@ -37,7 +37,7 @@ import { altitudePerdue, perdreDeLAltitude } from './airVoyageFlow';
 import { accueilDuMonde, pushStep, type TableStepDef } from './cascade';
 import { cloturer, comptePorteursDeSuite, drainPendingLog, emettreHorsSurete, rendreALEquipage } from './combatEffects';
 import { journaliser } from './combatLog';
-import { apresLeCritiqueDe, cloreLaReprise, frapperLeMarin } from './combatFlow';
+import { apresLeCritiqueDe, cloreLaReprise, frapperLeMarin, instantaneAvantLeCoup } from './combatFlow';
 import { touchActors } from './combatOrParty';
 import type { Jeu, PosteDuBord } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -279,7 +279,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   if (vessel && deCampagne) {
     const ops = structuredClone(crit.ops);
     poserLesDes(ops, des);
-    applique.push(...ops.flatMap((o) => (estOpABord(o) ? appliquerOpDuNavire(get, set, coque, o, { ...ctx, label: dataLabel(crit.label) }, undefined) : [])));
+    applique.push(...ops.flatMap((o) => (estOpABord(o) ? appliquerOpDuNavire(get, set, coque, o, { ...ctx, label: dataLabel(crit.label) }, undefined, undefined) : [])));
   }
   applique.push(...membres.flatMap((poste) => (poste ? eclatsSurUnMembre(get, set, poste, garanti(table.shrapnelHit, table.id, 'effet d’Éclats de la table de coque'), auteurId, crit.critique.rangee.id) : [])));
   applique.push(...perdreDeLAltitude(get, set, coque, des.get('altitudePerdue') ?? 0));
@@ -303,7 +303,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   emettreHorsSurete(get, set, coque, { etat: { conditions, jauges }, dUnServant: false });
   if (f.coup) {
     const auteur = f.auteurId === undefined ? undefined : actorIn(get(), f.auteurId);
-    apresLeCritiqueDe({ get, set, auteur, cible: coque, lieu: f.coup.lieu, log: applique, ctx: f.coup.ctx })('subie', f.coup.origine);
+    apresLeCritiqueDe({ get, set, auteur, cible: coque, lieu: f.coup.lieu, log: applique, ctx: f.coup.ctx, avantLeCoup: instantaneAvantLeCoup(coque) })('subie', f.coup.origine);
   }
   applique.push(...drainPendingLog(get, set).map((e) => e.entree));
   if (stacks(coque, VOIE_D_EAU, cat) > voiesAvant) applique.push(...holeBoat(get, set, coque));

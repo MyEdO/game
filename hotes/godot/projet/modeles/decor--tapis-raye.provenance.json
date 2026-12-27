@@ -1,0 +1,13 @@
+{
+  "model": "decor--tapis-raye.glb",
+  "model_sha256": "b772e80b01881c8cbf3dd881fd31f1bc88815700a4ec4c1a261e8dc7d5e5eeec",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

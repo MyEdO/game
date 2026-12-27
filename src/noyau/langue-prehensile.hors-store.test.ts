@@ -138,7 +138,7 @@ describe('Langue préhensile : Portée, Ligne de Vue et proie entraînée (LDB 8
 
   it('la fumée qui coupe la Ligne de Vue écarte la cible', () => {
     poser(combattant('e', 'ennemi', 1), combattant('h', 'heros', 5));
-    banc.setState({ battle: { ...banc.getState().battle!, zones: [{ label: 'Fumée', tiles: [{ x: 3, y: 4 }, { x: 3, y: 5 }, { x: 3, y: 6 }], rounds: 2, blocksLoS: true }] } as never });
+    banc.setState({ battle: { ...banc.getState().battle!, zones: [{ label: 'Fumée', tiles: [{ x: 3, y: 4 }, { x: 3, y: 5 }, { x: 3, y: 6 }], duration: { scale: 'rounds', left: 2 }, blocksLoS: true }] } as never });
     expect(refus('e', 'h', LANGUE)).toBe('los');
   });
 

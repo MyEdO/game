@@ -2306,7 +2306,7 @@
                 "kind": "compare",
                 "subject": {
                   "who": "caster",
-                  "field": "altitude"
+                  "field": "altitudeEnPieds"
                 },
                 "op": "<",
                 "value": 0
@@ -2351,7 +2351,7 @@
             "kind": "compare",
             "subject": {
               "who": "caster",
-              "field": "altitude"
+              "field": "altitudeEnPieds"
             },
             "op": "<",
             "value": 0
@@ -2386,7 +2386,7 @@
             "kind": "compare",
             "subject": {
               "who": "caster",
-              "field": "altitude"
+              "field": "altitudeEnPieds"
             },
             "op": ">=",
             "value": 0

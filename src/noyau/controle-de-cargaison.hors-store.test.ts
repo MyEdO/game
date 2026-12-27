@@ -28,7 +28,7 @@ import { walkFlow } from '../engine/flowCore';
 import { resoudreLePrix } from './bourseFlow';
 import { applyEffects } from './combatEffects';
 import { persistCarriersCargo } from './carriers';
-import { avecLaPosition, placeDuHeros } from './compagnies';
+import { avecLaPosition, estDetention, placeDuHeros } from './compagnies';
 import { beginShipwreck } from './shipwreck';
 
 const [A, B, C] = ['depart', 'poterne', 'bourg'].map((id) => lieuDeTest(`controle-${id}`));
@@ -97,7 +97,7 @@ function mener(banc: Banc, o: Issues = {}): Joue {
 const lots = (banc: Banc) => garanti(banc.getState().possessions.find((p) => p.uid === CHARRETTE), CHARRETTE, 'charrette').cargo ?? [];
 const heros = (banc: Banc, id = 'g2') => garanti(placeDuHeros(banc.getState(), id), id, 'héros placé').heros;
 const caisse = (banc: Banc) => ['g1', 'g2'].reduce((n, id) => n + toBrass(bourseOf(heros(banc, id))), 0);
-const geole = (banc: Banc) => banc.getState().detenus.map((d) => [d.heros.id, d.geole]);
+const geole = (banc: Banc) => banc.getState().detenus.filter(estDetention).map((d) => [d.heros.id, d.geole]);
 /** L'arrivée en B menée sous `o`, et ce qu'elle laisse. */
 function entrer(m: Montage, o: Issues) {
   const banc = monter(m);

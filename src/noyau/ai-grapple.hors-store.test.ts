@@ -45,7 +45,7 @@ function grappled(e: Combatant, hId: string): void {
 }
 
 describe('IA — Empoignade : agir quand on est Empoigné (LDB 14 l.161)', () => {
-  it('Empoigné → Action « grapple » (Test opposé de Force), JAMAIS « recover empetre »', () => {
+  it('Empoigné → Action « grapple » (Test opposé de Force), JAMAIS la libération de l’Empêtré', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }); grappled(e, 'h');
     const h = mk('h', 'heros', { x: 5, y: 6 }, { advantage: elanFixe(0)}); // adjacent → mêlée possible, mais la lutte préempte
     const a = chooseEnemyAction(input(e, [h], { movement: 0 }));
@@ -73,11 +73,11 @@ describe('IA — Empoignade : agir quand on est Empoigné (LDB 14 l.161)', () =>
     expect(a).toEqual({ kind: 'empoignade', targetId: 'h', resolution: 'test' });
   });
 
-  it('Empêtré SANS lien d’Empoignade (filet/sort) → recover empetre : la garde ne capture QUE `grapplingWith`', () => {
+  it('Empêtré SANS lien d’Empoignade (filet/sort) → aucune lutte : la garde ne capture QUE `grapplingWith`', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }] }); // pas de grapplingWith
     const h = mk('h', 'heros', { x: 9, y: 9 });
     const a = chooseEnemyAction(input(e, [h], { movement: 0 }));
-    expect(a).toEqual({ kind: 'liberation', state: 'empetre' });
+    expect(a.kind).toBe('fin');
   });
 });
 
@@ -104,13 +104,13 @@ describe('IA Empoignade — dispatch (runEnemyAI) : l’Empoigné LUTTE, le tire
     return { e, h };
   }
 
-  it('mêleeur Empoigné (Avantage non supérieur) → Action « grapple » dispatchée (PAS recover), Action consommée', () => {
+  it('mêleeur Empoigné (Avantage non supérieur) → Action « grapple » dispatchée (PAS la libération), Action consommée', () => {
     const { e } = arena();
     poserLElan(e, 0); // pas d'Avantage supérieur → Test opposé de Force
     runEnemyAI(banc.getState, banc.setState, e.id);
     const log = aiTurnLog();
     const last = log[log.length - 1];
-    expect(last?.action.startsWith('empoignade')).toBe(true); // a LUTTÉ (pas « liberation empetre »)
+    expect(last?.action.startsWith('empoignade')).toBe(true); // a LUTTÉ
     expect(banc.getState().battle!.acted).toBe(true); // le Test opposé EST l'Action (l.161)
   });
 

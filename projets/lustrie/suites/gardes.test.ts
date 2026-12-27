@@ -6,6 +6,7 @@ import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { draineCascade, draineEtapes, poseSurDeNonTombe } from '../../../src/noyau/cascade.testkit';
+import { detentionDe } from '../../../src/noyau/compagnies';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
@@ -69,7 +70,7 @@ describe('voler à Skeggi (MyEdO/game#7651)', () => {
       const banc = voleurA('kings-hill', true);
       const id = juger(banc, 'grave', reussi);
       const s = banc.getState();
-      const d = s.detenus.find((x) => x.heros.id === id)!;
+      const d = detentionDe(s, id)!;
       expect([toBrass(bourseOf(d.heros)), d.lieu]).toEqual([0, { lieu: 'chain-rock', etablissement: 'chaines' }]);
       return (d.terme! - s.gameTime) / (24 * 60);
     });

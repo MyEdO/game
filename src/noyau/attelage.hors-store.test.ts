@@ -270,7 +270,7 @@ describe('le même attelage ailleurs', () => {
     g().partirEnVoyage('r1', PATACHE as TravelMode);
     draineCascade(banc.getState);
     const plan = g().travelPlan;
-    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    chargerSurLeBanc(banc, sauverLeBanc(banc), g().catalogue);
     expect([attelees(), g().travelPlan?.vehicle?.id, g().travelPlan?.kmDone]).toEqual([['b1'], 'char', plan?.kmDone]);
   });
 

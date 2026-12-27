@@ -42,7 +42,7 @@ function temoinsDe(kind: Condition['kind']): Condition[] {
     case 'race':
     case 'motivation': return [{ ...condition, id: [...idsDe(condition.kind, catalogueDuProcessus())][0] }];
     case 'domaineDeLObjet': return [jugerSousCatalogue(catalogueDuProcessus(), () => famille.condition.parse({ ...condition, parmi: [[...idsDe('domain', catalogueDuProcessus())][0]] }))];
-    case 'surLeTerrain': return [jugerSousCatalogue(catalogueDuProcessus(), () => famille.condition.parse({ ...condition, terrains: [[...idsDe('terrain', catalogueDuProcessus())][0]] }))];
+    case 'terrain': return [jugerSousCatalogue(catalogueDuProcessus(), () => famille.condition.parse({ ...condition, est: [[...idsDe('terrain', catalogueDuProcessus())][0]] }))];
     case 'has': {
       const ids = {
         group: idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus()),
@@ -53,6 +53,7 @@ function temoinsDe(kind: Condition['kind']): Condition[] {
         arme: [...idsDe('trapping', catalogueDuProcessus())],
         skill: [...idsDe('skill', catalogueDuProcessus())],
         objet: [...idsDe('trapping', catalogueDuProcessus())],
+        sort: [...idsDe('spell', catalogueDuProcessus())],
         possession: [...idsDe('trapping', catalogueDuProcessus())],
         sequelle: [...idsDe('trauma', catalogueDuProcessus())],
         effet: effetDurableSchema.options,

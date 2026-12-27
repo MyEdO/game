@@ -213,7 +213,7 @@ export function prairie(champ: ChampDuSol, altitude: (x: number, z: number) => n
       const x = (i + hasard(i, j, 21) - 0.5) * mailleM, z = (j + hasard(i, j, 22) - 0.5) * mailleM, d = Math.hypot(x - x0, z - z0);
       if (d > aM) continue;
       const t = texelDe(x, z), sur = natures[champ.rangs[t]];
-      if (!sur || hasard(i, j, 23) > CAILLOUX[sur] || (sur === 'nappe' && champ.bords[t] > RIVE_M * 1.6)) continue;
+      if (!sur || !champ.distances[t] || hasard(i, j, 23) > CAILLOUX[sur] || (sur === 'nappe' && champ.bords[t] > RIVE_M * 1.6)) continue;
       const taille = (sur === 'pre' ? 0.22 : sur === 'nappe' ? 0.1 : 0.05) + (sur === 'chemin' || sur === 'terre' ? 0.09 : 0.3) * hasard(i, j, 24) ** 3;
       pose.compose(new Vector3(x - origine.x, altitude(x, z) + taille * 0.08, z - origine.z), tourne.setFromAxisAngle(debout, 7 * hasard(i, j, 25)), new Vector3(taille, taille * (0.7 + 0.5 * hasard(i, j, 26)), taille * (0.7 + 0.5 * hasard(i, j, 27))));
       cailloux.setMatrixAt(n, pose);

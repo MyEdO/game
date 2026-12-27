@@ -42,9 +42,7 @@ import { dotationsDuPnj, emplacementsDeDotation } from '../../../src/engine/trap
 import { adresseDeCreation } from '../../../src/engine/adresseDeCreation';
 import { emptyScene } from '../../../src/noyau/monde/scene';
 import { parseTraitInstance } from '../../../src/data/refFormatLivre';
-import { idsDeLaSousListe } from '../../../src/data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
-import { CIBLE_D_APPARTENANCE } from '../../../src/data/schemas/grammaire/sousListes';
 import { VOCABULAIRES } from '../../../src/data/schemas/grammaire/vocabulaires';
 import type { Fragment } from '../../../src/data/schemas/source/decoupe';
 import { sourceDeLaGraine } from '../../../src/noyau/rollSeam';
@@ -404,10 +402,10 @@ describe('l’éditeur de carte par le pont, les zones', () => {
 
     const opaque = presser(boutonDe(identifiee, 'zone/blocksLoS'));
     expect(boutonDe(opaque, 'zone/blocksLoS').presse).toBe(true);
-    const barree = presser(boutonDe(opaque, 'zone/barrier'));
-    expect([boutonDe(barree, 'zone/barrier').presse, boutonDe(presser(boutonDe(barree, 'zone/barrier')), 'zone/barrier').presse]).toEqual([true, false]);
-    expect(valeursDeLInspecteur(barree, 'valeur/barrier/blockGroups/ajouter').map((v) => (v.jeu as { args: unknown[] }).args.slice(1)), 'barrée, elle offre les groupes qu’elle bloque, au catalogue des Groupes d’appartenance').toEqual(idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus()).map((id) => [['barrier', 'blockGroups', 0], id]));
-    expect(inspecteur(opaque).some((el) => el.id.startsWith('valeur/barrier')), 'ouverte, aucun').toBe(false);
+    const barree = presser(boutonDe(opaque, 'zone/barriere'));
+    expect([boutonDe(barree, 'zone/barriere').presse, boutonDe(presser(boutonDe(barree, 'zone/barriere')), 'zone/barriere').presse]).toEqual([true, false]);
+    expect(inspecteur(barree).some((el) => el.id.startsWith('valeur/barriere/deuxSens')), 'barrée, elle offre de retenir aussi qui veut sortir').toBe(true);
+    expect(inspecteur(opaque).some((el) => el.id.startsWith('valeur/barriere')), 'ouverte, non').toBe(false);
 
     expect(inspecteur(posee).find((el) => el.id === 'zone/couvre')).toMatchObject({ type: 'ligne', texte: 'Aucune entrée de fiche couverte.' });
     const offerte = (inspecteur(barree).find((el) => el.id === 'zone/couvre/ajouter') as Choix).valeurs[0];

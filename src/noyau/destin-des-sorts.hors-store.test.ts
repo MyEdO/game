@@ -6,6 +6,8 @@
  * n'atteint pas (immunité de Domaine) n'a pas de fenêtre ; le rider de Domaine (LDB 48) ne frappe ni une cible niée, ni une
  * cible sauvée (LDB 85 l.98). Au cœur 4e, rien avant les effets. #6166
  */
+import { issueDeTest } from '../engine/issueDeTest';
+import { ECHEC_SANS_JET } from '../engine/tests';
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDuDestin } from './destin.testkit';
@@ -110,7 +112,7 @@ describe('cœur 5e : sort non Projectile, une fenêtre par cible, dans l’ordre
     const { banc, mage } = combat('5e', [heros('h1', 3), heros('h2', 5)]);
     const g = banc.getState;
     applyCast(g, banc.setState, PASSE, mage, [vivant(banc, 'h1'), vivant(banc, 'h2')], SORT_OPPOSE, INCANTATION, false, undefined,
-      { opposedOutcome: { h1: { resisted: false, margin: 2 }, h2: { resisted: true, margin: 0 } } });
+      { opposedOutcome: { h1: issueDeTest(ECHEC_SANS_JET, { gagne: false, net: 2 }, g().catalogue), h2: issueDeTest(ECHEC_SANS_JET, { gagne: true, net: 0 }, g().catalogue) } });
     expect([g().pendingFateSave?.heroId, g().fateSaveQueue]).toEqual(['h1', []]);
     g().fenetreChoisir('destin', 'issue', 'eviter');
     expect([g().pendingFateSave, etat(banc, 'h1'), etat(banc, 'h2')]).toEqual([null, { blessures: 12, destin: 0, aveugle: false }, { blessures: 12, destin: 1, aveugle: false }]);

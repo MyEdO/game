@@ -6,7 +6,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { flowFromEffects } from './flow';
-import { evalCondition, flattenFlow, flowHasTest, EMPTY_FLOW, conditionCtx, type Condition } from '../../engine/flowCore';
+import { evalCondition, flattenFlow, flowHasTest, EMPTY_FLOW, conditionCtx, type Condition, type ConditionCtx, type FaitsDuLieu } from '../../engine/flowCore';
 import { createHero } from '../../engine/character';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import type { Combatant } from '../../engine/types';
@@ -78,16 +78,20 @@ describe('evalCondition — état VIVANT du groupe (hasItem / money / partyDead)
 
 describe('evalCondition — géométrie d’arène + capacités (récupération du Brisé, LDB 16)', () => {
   const base = { flags: {}, gameTime: 0 };
-  it('hiddenFromFoes / engaged : lus du contexte précalculé', () => {
-    expect(evalCondition({ kind: 'hiddenFromFoes' }, { ...base, hiddenFromFoes: true })).toBe(true);
-    expect(evalCondition({ kind: 'hiddenFromFoes' }, base)).toBe(false); // absent → false (hors combat)
-    expect(evalCondition({ kind: 'engaged' }, { ...base, engaged: true })).toBe(true);
-    expect(evalCondition({ kind: 'engaged' }, base)).toBe(false);
+  const sur = (faits: Partial<FaitsDuLieu>): ConditionCtx => ({ ...base, faitsDuLieu: () => faits as FaitsDuLieu });
+  it('hiddenFromFoes / engaged / foeInLoS : les faits du lieu de la cible, faux sans cible', () => {
+    for (const kind of ['hiddenFromFoes', 'engaged', 'foeInLoS'] as const) {
+      expect([true, false].map((v) => evalCondition({ kind }, sur({ [kind]: v }))), kind).toEqual([true, false]);
+      expect(evalCondition({ kind }, { ...base, faitsDuLieu: () => undefined }), kind).toBe(false);
+    }
   });
   it('nearestFoe : +∞ si aucun adversaire', () => {
-    expect(evalCondition({ kind: 'nearestFoe', op: '<=', value: 3 }, { ...base, nearestFoeDist: 2 })).toBe(true);
-    expect(evalCondition({ kind: 'nearestFoe', op: '<=', value: 3 }, { ...base, nearestFoeDist: 5 })).toBe(false);
-    expect(evalCondition({ kind: 'nearestFoe', op: '<=', value: 3 }, base)).toBe(false); // +∞ → jamais ≤
+    expect([2, 5, Infinity].map((nearestFoeDist) => evalCondition({ kind: 'nearestFoe', op: '<=', value: 3 }, sur({ nearestFoeDist })))).toEqual([true, false, false]);
+  });
+  it('un contexte sans les faits du lieu LÈVE, la Condition nommée, sous une négation aussi', () => {
+    const lues = [{ kind: 'hiddenFromFoes' }, { kind: 'engaged' }, { kind: 'foeInLoS' }, { kind: 'enEspaceClos' }, { kind: 'nearestFoe', op: '<=', value: 3 }, { kind: 'pleinAir' },
+      { kind: 'eclairage', who: 'target', est: ['noir'] }, { kind: 'terrain', who: 'target', est: ['eau'] }, { kind: 'milieu', est: ['marais'] }, { kind: 'astreVisible', astre: { id: 'soleil' } }] as Condition[];
+    for (const cond of lues) expect(() => evalCondition({ kind: 'not', of: cond }, base), cond.kind).toThrow(`Condition « ${cond.kind} » : aucun fait du lieu`);
   });
   it('capability : niveau d’une CombatFeature de l’acteur (Cœur vaillant)', () => {
     const av = { id: 'c', woundsCurrent: 10, woundsMax: 10, size: 3, cranDeTaille: 3, advantage: 0, camp: 'groupe' as const, groups: [], talents: [], traits: [], conditions: {}, chars: {} as Record<string, number>, capabilities: { braveheart: 1 } };

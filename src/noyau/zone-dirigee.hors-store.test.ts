@@ -1,6 +1,6 @@
 /**
- * La zone que son lanceur dirige à la fin de son Tour : un cap, le hasard de sa table, ou un emplacement pour son Action ;
- * l'aire de ses effets la suit. HEPG 46 l.133, l.243 ; LRCC 23 l.269
+ * La zone que son lanceur dirige à la fin de son Tour : un cap, ou le hasard de sa table ;
+ * l'aire de ses effets la suit. HEPG 46 l.133, l.243
  */
 import { describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
@@ -32,10 +32,8 @@ const BRUME = brume('brume', 8, { surincantation: [{ options: [{ id: 'peur', lab
 const BRUME_EN_ROUNDS = brume('brume-en-rounds', 8, { duration: { kind: 'rounds', value: 5 } });
 const BRUME_SUR_SOI = brume('brume-sur-soi', 8, { range: { kind: 'self' } });
 const BRUME_FIXE = brume('brume-fixe', 0);
-const TEMPETE = sortEnCombat('tempete', zone({ dirige: { metres: { charOf: 'force-mentale' }, action: true }, auPoint: true }, { perRound: feuilleDOps('target', { op: 'wounds', amount: 10 }) }), disque(2));
 const NUEE = sortEnCombat('nuee', enSequence(feuilleDOps('target', { op: 'condition', id: { id: 'aveugle' }, value: 1 }), zone({ dirige: { metres: 4 }, auPoint: true })), disque(2));
-const AUTRE_TEMPETE = { ...TEMPETE, id: `${TEMPETE.id}-bis` };
-const SORTS = [ESPRIT, BRUME, BRUME_EN_ROUNDS, BRUME_SUR_SOI, BRUME_FIXE, TEMPETE, NUEE, AUTRE_TEMPETE];
+const SORTS = [ESPRIT, BRUME, BRUME_EN_ROUNDS, BRUME_SUR_SOI, BRUME_FIXE, NUEE];
 const GENRES: ReadonlySet<string> = new Set(GENRES_D_ETAPE);
 const PROTEGE = 'brumes-tournoyantes';
 const allie = (id: string, x: number) => combattantDeTest({ id, label: id, kind: 'heros', pos: { x, y: 6 } });
@@ -96,7 +94,7 @@ describe('Aire qui suit la zone (HEPG 46 l.243)', () => {
 
   it('une durée en Rounds ne repart pas non plus : l’allié rejoint prend ce qui reste à la zone', () => {
     const { finir, effet, posee } = incanter(BRUME_EN_ROUNDS);
-    posee()!.rounds = 2;
+    posee()!.duration = { scale: 'rounds', left: 2 };
     finir('E');
     expect(effet('loin')!.duration).toEqual({ scale: 'rounds', left: 2 });
   });
@@ -147,36 +145,6 @@ describe('Aire qui suit la zone (HEPG 46 l.243)', () => {
   });
 });
 
-describe('Zone déplacée pour une Action (LRCC 23 l.269)', () => {
-  poserLesSorts(...SORTS);
-  /** Les tempêtes `autres` avec celle du lanceur sur l'allié au loin, l'Action du lanceur rendue ou non : chacune mise sur la cible. */
-  const jouer = (acted: boolean, ...autres: typeof SORTS) => {
-    const jeu = incanter(TEMPETE, 'loin');
-    for (const autre of autres) incanterEnCombat(jeu.banc, autre, { vise: 'loin' });
-    jeu.banc.setState((s) => ({ battle: { ...s.battle!, acted } }));
-    for (let clic = 0; clic < (acted ? 1 : 2); clic++) jeu.banc.getState().terminerLeTour(); // le garde-fou du tour gâché
-    const etapes = draineEtapes(jeu.banc.getState, 40, undefined, (e) => (e.kind === 'vortexCap' ? e.options!.find((o) => o.label === 'Frapper Cible')!.key : undefined)).filter((e) => GENRES.has(e.kind));
-    return { ...jeu, etapes, centres: jeu.banc.getState().battle!.zones!.map((z) => Math.abs(z.vortex!.centre.x - 9) <= 1) };
-  };
-
-  it('elle va où il veut à (Force Mentale) mètres de lui, son défaut sur l’adversaire', () => {
-    const { etapes: [choix], centres } = jouer(false);
-    expect([choix.options!.find((o) => o.key === choix.defaultChoice)!.label, centres]).toEqual(['Frapper Cible', [true]]);
-  });
-
-  it('elle coûte l’Action : déjà prise, rien ne s’offre ; deux tempêtes, une seule bouge', () => {
-    expect(jouer(true)).toMatchObject({ etapes: [], centres: [false] });
-    expect(jouer(false, AUTRE_TEMPETE).centres).toEqual([true, false]);
-  });
-
-  it('un lanceur qui ne peut pas agir la laisse où elle est, sans la perdre', () => {
-    const { finir, empecher, posee, banc } = incanter(TEMPETE, 'loin');
-    banc.setState((s) => ({ battle: { ...s.battle!, acted: false } }));
-    empecher('sonne');
-    expect([finir('laisser'), posee()!.vortex!.centre.x]).toEqual([[], 11]);
-  });
-});
-
 describe('Zone portée sur qui un dieu protège (LDB 40 l.25-31 ; LDB 41 l.76)', () => {
   poserLesSorts(...SORTS);
   const AVERTI = /Infraction \(.+\) : .+ 2 Points de Péché/;
@@ -190,7 +158,7 @@ describe('Zone portée sur qui un dieu protège (LDB 40 l.25-31 ; LDB 41 l.76)',
     Object.assign(acteur('lanceur'), { talents: tenir === 'pretre' ? [{ talentId: 'beni', spec: 'sigmar', times: 1 }] : [], activeEffects: tenir === 'garde' ? [GARDE] : [] });
     banc.setState((e) => ({ battle: { ...e.battle!, acted: false } }));
     for (let clic = 0; clic < 2; clic++) banc.getState().terminerLeTour(); // le garde-fou du tour gâché
-    const laCible = (e: CascadeStep) => e.options!.find((o) => o.key === 'O' || o.label === 'Frapper Cible')!.key;
+    const laCible = (e: CascadeStep) => e.options!.find((o) => o.key === 'O')!.key;
     const etapes = draineEtapes(banc.getState, 40, (e) => (e.kind === 'protection' ? de : undefined), (e) => (e.kind === 'vortexCap' ? (versLaCible ? laCible(e) : 'laisser') : undefined));
     const cap = etapes.find((e) => e.kind === 'vortexCap')!;
     return {
@@ -200,14 +168,15 @@ describe('Zone portée sur qui un dieu protège (LDB 40 l.25-31 ; LDB 41 l.76)',
     };
   }
 
-  it.each([['pour une Action', TEMPETE, 0], ['à un cap', NUEE, 1]] as const)('%s : le choix qui la porte sur elle l’annonce, n’est pas le défaut et pèse une fois', (_nom, s, aveugle) => {
+  it('le cap qui la porte sur elle l’annonce, n’est pas le défaut et pèse une fois', () => {
+    const [s, aveugle] = [NUEE, 1];
     expect(porter(s, undefined)).toEqual({ avertis: [], parDefaut: true, kinds: [], sur: true, peche: 0, aveugle });
     expect(porter(s, 'pretre')).toEqual({ avertis: [true], parDefaut: false, kinds: [], sur: true, peche: 2, aveugle });
     expect(porter(s, 'pretre', { versLaCible: false })).toMatchObject({ sur: false, peche: 0, aveugle: 0 });
   });
 
-  it.each([['pour une Action', TEMPETE], ['à un cap', NUEE]] as const)('%s, sous la garde : la Conscience ratée la laisse où elle est', (_nom, s) => {
-    expect([5, 95].map((de) => porter(s, 'garde', { de }))).toMatchObject([{ kinds: ['protection'], sur: true }, { kinds: ['protection'], sur: false, aveugle: 0 }]);
+  it('sous la garde, la Conscience ratée la laisse où elle est', () => {
+    expect([5, 95].map((de) => porter(NUEE, 'garde', { de }))).toMatchObject([{ kinds: ['protection'], sur: true }, { kinds: ['protection'], sur: false, aveugle: 0 }]);
   });
 });
 
@@ -249,5 +218,4 @@ it('le Codex dit comment le lanceur dirige la zone, et le hasard qui la mène si
   const hasard = dire({ mouvements: TABLE });
   expect(dire({ mouvements: TABLE, dirige: { metres: { n: 2, sides: 10 } } })).toBe(`${hasard}, ou de 2d10 m au cap que son lanceur choisit`);
   expect([8, 0].map((metres) => dire({ dirige: { metres } }))).toEqual([expect.stringMatching(/déplace de 8 m par Round/), expect.stringMatching(/ qui tient tant que son lanceur peut agir$/)]);
-  expect(dire({ dirige: { metres: 40, action: true } })).toMatch(/pour une Action, où il veut à 40 m de lui$/);
 });

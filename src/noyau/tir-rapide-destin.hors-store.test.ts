@@ -5,7 +5,7 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { activeCombatant, advanceTurn } from './combatFlow';
+import { activeCombatant, advanceTurn, finalizeHeroDeath, instantaneAvantLeCoup } from './combatFlow';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { initialFields } from './stateFields';
@@ -108,7 +108,7 @@ describe('#4860 — le Destin ouvert par un Tir rapide de l’IA suspend la bouc
       for (let n = 0; g().pendingCascade && n < 5; n++) avanceEtapeCascade(g);
       expect(g().pendingCascade, 'chemin : la séquence du coup close').toBeNull();
       expect(g().pendingFateSave, 'chemin : le Destin encore ouvert').toMatchObject({ heroId: 'h1', source: 'hit' });
-      expect(g().battle!.tirsRapidesSuspendus, 'chemin : la boucle parquée sous le Destin').toEqual(['e1']);
+      expect(g().pendingFateSave, 'chemin : l’après-coup attend le choix').toMatchObject({ effets: expect.arrayContaining([expect.objectContaining({ genre: 'apresCoup' })]) });
       expect(tirsDe('e2'), 'la boucle attend le Destin').toBe(0);
       g().fenetreChoisir('destin', 'issue', 'survivre');
       if (tireurs === 2) {
@@ -128,6 +128,20 @@ describe('#4860 — le Destin ouvert par un Tir rapide de l’IA suspend la bouc
       expect([de('h2').loseNextMovement, b.movementUsed > 0], 'le Round s’ouvre une fois : son dû pris, jamais remis à zéro').toEqual([undefined, true]);
     });
   }
+
+  it('le Destin d’un autre que la cible du tir parque la boucle, qui reprend au choix', () => {
+    tirRapideSurUnHerosADestin('local', 2);
+    expect(g().pendingDefense, 'chemin : E1 tire le premier sur H1').toMatchObject({ attackerId: 'e1', defenderId: 'h1' });
+    de('h1').wounds.current = 200;
+    de('h2').fate = 1;
+    finalizeHeroDeath(banc.getState, banc.setState, de('h2'), instantaneAvantLeCoup(de('h2')), [], de('e2'));
+    defenseRatee(Array(60).fill(50));
+    draineCascade(g);
+    expect([g().pendingFateSave?.heroId, g().battle!.tirsRapidesSuspendus], 'la boucle parquée').toEqual(['h2', ['e1']]);
+    expect(tirsDe('e2')).toBe(0);
+    g().fenetreChoisir('destin', 'issue', 'survivre');
+    expect([g().battle!.tirsRapidesSuspendus, tirsDe('e1'), tirsDe('e2')]).toEqual([undefined, 1, 1]);
+  });
 });
 
 /** Le duel à deux héros, le tour à H (tenu par le joueur). */

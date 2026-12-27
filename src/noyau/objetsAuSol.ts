@@ -9,12 +9,13 @@ import { gacherLaVisee } from './visee';
 import { estIncessible } from '../engine/gages';
 import type { EntreeDuJournal, RaisonDuRefus, SourceDuFait } from '../engine/journal';
 import type { Combatant, ItemInstance } from '../engine/types';
-import type { OpsCtx } from '../engine/ops';
+import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
+import { joueLObjetVise } from '../engine/faitsDOp';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { itemLabel, lacherLaTenue, refusDOter } from '../engine/items';
+import { allongeDeLaPrise, itemLabel, lacherLaTenue, refusDOter } from '../engine/items';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -26,7 +27,7 @@ import { refuserGeste } from './refusVisible';
 import { objetsDuPorteur, lotDeLObjet, patchDuTransfert, porteurDeLObjet, porteurLocalise, resolveCarrier, type Carrier } from './monde/carrier';
 import { possessionLabel } from '../engine/possession';
 import { aPorteeDe } from './monde/exploreNav';
-import { meneurDuMonde } from './monde/combatants';
+import { acteursEnJeu, meneurDuMonde } from './monde/combatants';
 import { removeEntity } from './combatPlacement';
 import { etatDeLaBarre } from './actionRegistry';
 import { entiteDAction, ev, evLines, journaliser, prolonger } from './combatLog';
@@ -156,13 +157,49 @@ export function ramasserDuSol(get: Get, set: Set, entityId: string, receveurId: 
   return faits;
 }
 
+/** Les objets que le groupe n'a plus en main : ceux qui gisent au sol de la scène, et ceux que tient un autre et qui viennent d'un des siens
+ *  (`ItemInstance.provenance`), chacun à sa case. VDM 07 l.442 */
+export function objetsPerdus(s: Partial<Pick<Jeu, 'objetsAuSol'>> & Pick<Jeu, 'scene' | 'party'> & Parameters<typeof acteursEnJeu>[0]): { id: string; label: string; pos?: Pt }[] {
+  const cat = catalogueDu(s), siens = new Set(s.party.map((h) => h.id));
+  const entree = (it: ItemInstance, pos: Pt | undefined) => ({ id: it.uid, label: itemLabel(it, cat), pos });
+  return [
+    ...(s.scene?.entities ?? []).flatMap((e) => (s.objetsAuSol?.[e.id] ?? []).map((it) => entree(it, e.pos))),
+    ...acteursEnJeu(s).filter((c) => !siens.has(c.id)).flatMap((c) => (c.items ?? []).filter((it) => it.provenance !== undefined && siens.has(it.provenance)).map((it) => entree(it, c.pos))),
+  ];
+}
+
+/** `c` les mains vides, pour seules possessions le lot `lot`. */
+export const porteurDuLot = (c: Combatant, lot: readonly ItemInstance[]): Combatant => ({ ...c, weapons: [], loadouts: [], items: structuredClone([...lot]) });
+
+/** Joue `ops` sur `c` (`applyOps`) : celles qui jouent un objet en jeu posé au sol (`joueLObjetVise`), sur son lot, qui y reste ; un
+ *  objet qui quitte le monde passe d'abord, avec son lot, aux possessions de `c`, qui l'en retirera. #6255 */
+export function appliquerJusquAuSol(get: Get, set: Set, c: Combatant, ops: GameOp[], ctx: OpsCtx): Applique {
+  const uids = [ctx.objet ?? []].flat();
+  const [decor, lot] = Object.entries(get().objetsAuSol).find(([, l]) => l.some((i) => uids.includes(i.uid))) ?? [];
+  if (decor === undefined || !lot) return applyOps(c, ops, ctx);
+  if (ops.some((o) => o.op === 'horsDuMonde')) {
+    c.items = [...(c.items ?? []), ...structuredClone(lot)];
+    removeEntity(get, set, decor);
+    return applyOps(c, ops, ctx);
+  }
+  const auSol = porteurDuLot(c, lot);
+  const lignes = [...applyOps(auSol, ops.filter(joueLObjetVise), ctx), ...applyOps(c, ops.filter((o) => !joueLObjetVise(o)), ctx)];
+  set((e) => ({ objetsAuSol: { ...e.objetsAuSol, [decor]: auSol.items ?? [] } }));
+  return lignes;
+}
+
+/** Le groupe atteint-il l'entité `ent` : à sa portée (`aPorteeDe`), ou à celle de la plus longue main des siens (`allongeDeLaPrise`), pour ce
+ *  que pèse l'objet qu'elle garde au sol. DSLF 018 l.23 */
+export const aPorteeDuGroupe = (s: Pick<Jeu, 'scene' | 'objetsAuSol' | 'partyPos' | 'party'> & Partial<CatalogueDeLaPartie>, ent: SceneEntity): boolean =>
+  aPorteeDe(s.scene, s.partyPos, ent, catalogueDu(s), Math.max(0, ...s.party.map((h) => allongeDeLaPrise(h, s.objetsAuSol[ent.id]?.[0].enc ?? 0, catalogueDu(s)))));
+
 /** Pourquoi `receveurId` (le meneur sans lui) ne ramasse pas hors combat l'objet `key` du décor `entityId`, `null` s'il le
  *  ramasse : le décor ne montre pas cet objet posé au sol (un décor authoré se fouille, `jouerAction`) ; le groupe n'est
- *  pas à sa portée (`aPorteeDe`) ; le receveur n'est pas un héros du groupe. */
+ *  pas à sa portée (`aPorteeDuGroupe`) ; le receveur n'est pas un héros du groupe. */
 export function refusDeRamasserHorsCombat(s: Pick<Jeu, 'scene' | 'objetsAuSol' | 'partyPos' | 'party'> & CatalogueDeLaPartie, entityId: string, key: string, receveurId: string | undefined): RaisonDuRefus | null {
   const ent = s.scene?.entities.find((e) => e.id === entityId);
   if (!ent || s.objetsAuSol[entityId]?.[0]?.uid !== key) return { motif: 'ramasserInconnu' };
-  if (!aPorteeDe(s.scene, s.partyPos, ent, s.catalogue)) return { motif: 'ramasserHorsDePortee', objet: dataLabel(itemLabel(s.objetsAuSol[entityId][0], s.catalogue)) };
+  if (!aPorteeDuGroupe(s, ent)) return { motif: 'ramasserHorsDePortee', objet: dataLabel(itemLabel(s.objetsAuSol[entityId][0], s.catalogue)) };
   if (!s.party.some((h) => h.id === receveurId)) return { motif: 'ramasserSansHeros' };
   return null;
 }

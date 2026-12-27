@@ -16,6 +16,7 @@ import { projeterLesEtats } from '../engine/conditions';
 import { applyOps } from '../engine/ops';
 import { withBourseMoney } from '../engine/bourse';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import { reliefEtToitureDeTest } from '../scenes/test-fixture';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -296,7 +297,7 @@ describe('la fuite brûle la personne au moteur, l’explosion tout le compartim
     for (let i = 0; i < 10 && courante()?.kind.startsWith('testDeclenche') || courante()?.kind === 'operationsDe'; i++) avanceEtapeCascade(get, (st) => (st.de ? rangee : 98));
     jouerLaFile(get, { critique: 1 });
     const apres = blessures();
-    return Object.fromEntries(Object.keys(avant).map((id) => [id, avant[id] - apres[id]]));
+    return tableTotale(Object.keys(avant), (id) => avant[id] - apres[id]);
   };
 
   it('qui tient la station des machines est brûlé, meilleur ingénieur ou pas ; nul ne la tient, le meilleur ingénieur l’est', () => {

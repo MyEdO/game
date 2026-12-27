@@ -4163,6 +4163,160 @@
     ]
   },
   {
+    "id": "sortie-du-labyrinthe-de-cristal",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Sortie du Labyrinthe de Cristal",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 124,
+      "note": "VDM 09 l.385-391"
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "sortie-du-labyrinthe-de-cristal"
+      }
+    },
+    "entries": [
+      {
+        "id": "echappee",
+        "min": 1,
+        "max": 3,
+        "label": "Échappée",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "le-labyrinthe-de-cristal",
+              "secOcc": 1,
+              "row": "1–3",
+              "col": "Effet",
+              "sum": "bed0658bcddd7388"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "desorientee",
+        "min": 4,
+        "max": 6,
+        "label": "Désorientée",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "le-labyrinthe-de-cristal",
+              "secOcc": 1,
+              "row": "4–6",
+              "col": "Effet",
+              "sum": "a2f2fdb1fcd5386a"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "retirerDuJeu",
+            "jusqua": "finDuTour",
+            "retour": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "rollTable",
+                    "table": {
+                      "id": "sortie-du-labyrinthe-de-cristal"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "perdue",
+        "min": 7,
+        "max": 9,
+        "label": "Perdue",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "le-labyrinthe-de-cristal",
+              "secOcc": 1,
+              "row": "7–9",
+              "col": "Effet",
+              "sum": "0937980b50c24240"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "retirerDuJeu",
+            "durationHours": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "retour": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "corruptionExposure",
+                    "level": "moderee"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "condamnee",
+        "min": 10,
+        "max": 10,
+        "label": "Condamnée",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "le-labyrinthe-de-cristal",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Effet",
+              "sum": "b196028fa38e5c76"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "banish"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "crb-projection-au-hasard",
     "type": "tables",
     "kind": "tiree",
@@ -5709,7 +5863,7 @@
     "id": "evenements-regionaux",
     "type": "tables",
     "kind": "tiree",
-    "label": "Regional Events",
+    "label": "Événements régionaux",
     "source": {
       "book": "core-rulebook-5e",
       "page": 192,
@@ -5724,7 +5878,7 @@
         "id": "grand-procession",
         "min": 1,
         "max": 2,
-        "label": "Grand Procession",
+        "label": "Grande procession",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -5826,7 +5980,7 @@
         "id": "auguries-of-the-west-wind",
         "min": 5,
         "max": 7,
-        "label": "Auguries of the West Wind",
+        "label": "Augures du vent d’ouest",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -5871,7 +6025,7 @@
         "id": "teacher-teacher",
         "min": 8,
         "max": 12,
-        "label": "Teacher, Teacher!",
+        "label": "Un maître, un maître !",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -5902,7 +6056,7 @@
         "id": "the-doktor-is-in",
         "min": 13,
         "max": 16,
-        "label": "The Doktor is In",
+        "label": "Le Doktor est là",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -5923,7 +6077,7 @@
         "id": "artisan-caravan",
         "min": 17,
         "max": 21,
-        "label": "Artisan Caravan",
+        "label": "Caravane d’artisans",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -6053,7 +6207,7 @@
         "id": "marvellous-miracle-cures",
         "min": 36,
         "max": 39,
-        "label": "Marvellous Miracle Cures",
+        "label": "Merveilleux remèdes miracles",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -6074,7 +6228,7 @@
         "id": "levy",
         "min": 40,
         "max": 42,
-        "label": "Levy",
+        "label": "Levée de troupes",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -6106,7 +6260,7 @@
         "id": "travelling-players",
         "min": 43,
         "max": 45,
-        "label": "Travelling Players",
+        "label": "Troupe ambulante",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -6171,7 +6325,7 @@
         "id": "religious-mania",
         "min": 53,
         "max": 55,
-        "label": "Religious Mania",
+        "label": "Ferveur religieuse",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -6202,7 +6356,7 @@
         "id": "power-vacuum",
         "min": 56,
         "max": 59,
-        "label": "Power Vacuum",
+        "label": "Vacance du pouvoir",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -7299,7 +7453,7 @@
     "id": "evenements-de-personnage",
     "type": "tables",
     "kind": "tiree",
-    "label": "Character Events",
+    "label": "Événements de personnage",
     "source": {
       "book": "core-rulebook-5e",
       "page": 194,
@@ -7314,7 +7468,7 @@
         "id": "inspiration-strikes",
         "min": 1,
         "max": 4,
-        "label": "Inspiration Strikes",
+        "label": "Éclair d’inspiration",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7424,7 +7578,7 @@
         "id": "somebody-else-s-problem",
         "min": 10,
         "max": 14,
-        "label": "Somebody Else's Problem",
+        "label": "Le problème d’un autre",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7450,7 +7604,7 @@
         "id": "a-quiet-week",
         "min": 15,
         "max": 19,
-        "label": "A Quiet Week",
+        "label": "Une semaine tranquille",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7476,7 +7630,7 @@
         "id": "a-good-day-s-work",
         "min": 20,
         "max": 24,
-        "label": "A Good Day's Work",
+        "label": "Une bonne journée de travail",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7502,7 +7656,7 @@
         "id": "is-that-an-original-von-klapper",
         "min": 25,
         "max": 26,
-        "label": "Is that an Original von Klapper?",
+        "label": "Serait-ce un von Klapper original ?",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7602,7 +7756,7 @@
         "id": "what-a-bargain",
         "min": 35,
         "max": 41,
-        "label": "What a Bargain!",
+        "label": "Quelle affaire !",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7683,7 +7837,7 @@
         "id": "a-useful-connection",
         "min": 48,
         "max": 51,
-        "label": "A Useful Connection",
+        "label": "Une relation utile",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7721,7 +7875,7 @@
         "id": "soothsayer",
         "min": 52,
         "max": 56,
-        "label": "Soothsayer",
+        "label": "Diseuse de bonne aventure",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7890,7 +8044,7 @@
         "id": "onerous-obligations",
         "min": 68,
         "max": 74,
-        "label": "Onerous Obligations",
+        "label": "Obligations pesantes",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7916,7 +8070,7 @@
         "id": "impounded",
         "min": 75,
         "max": 79,
-        "label": "Impounded",
+        "label": "Saisie",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -7999,7 +8153,7 @@
         "id": "ranald-s-wrath",
         "min": 80,
         "max": 84,
-        "label": "Ranald's Wrath",
+        "label": "Le courroux de Ranald",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -8027,7 +8181,7 @@
         "id": "scandalous-rumours",
         "min": 85,
         "max": 90,
-        "label": "Scandalous Rumours",
+        "label": "Rumeurs scandaleuses",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -8225,7 +8379,7 @@
         "id": "they-re-a-witch",
         "min": 98,
         "max": 100,
-        "label": "They're a Witch!",
+        "label": "C’est une sorcière !",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -12941,21 +13095,21 @@
         "id": "echec-abject",
         "min": 1,
         "max": 55,
-        "label": "Abject Failure",
+        "label": "Échec abject",
         "ops": []
       },
       {
         "id": "echec",
         "min": 56,
         "max": 80,
-        "label": "Failure",
+        "label": "Échec",
         "ops": []
       },
       {
         "id": "succes-modeste",
         "min": 81,
         "max": 95,
-        "label": "Modest Success",
+        "label": "Succès modeste",
         "ops": [
           {
             "op": "money",
@@ -18372,6 +18526,434 @@
             ]
           }
         }
+      }
+    ]
+  },
+  {
+    "id": "manies-d-une-victime",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Les manies d’une victime",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 29,
+      "note": "DSLF 027 l.70-91"
+    },
+    "die": {
+      "n": 2,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "manie-deja-connu",
+        "min": 2,
+        "max": 2,
+        "label": "Une vieille connaissance",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "0e0f4084860d40ad"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-don-troublant",
+        "min": 3,
+        "max": 3,
+        "label": "Un don troublant",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Result",
+              "sum": "d14e8ac05c24d201"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-amis-peu-recommandables",
+        "min": 4,
+        "max": 4,
+        "label": "Des amis peu recommandables",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Result",
+              "sum": "da8a82cdfbae2efc"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-partie-amputee",
+        "min": 5,
+        "max": 5,
+        "label": "Une partie du corps perdue",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "c0bfa524c38b01c5"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-fausse-bourse",
+        "min": 6,
+        "max": 6,
+        "label": "Une fausse bourse",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "e6539e90bfb4b0c1"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-sans-mefiance",
+        "min": 7,
+        "max": 7,
+        "label": "Sans méfiance",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "394e9706e520d405"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-ivre",
+        "min": 8,
+        "max": 8,
+        "label": "Ivre",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Result",
+              "sum": "2b1b160e61936667"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-ancien-soldat",
+        "min": 9,
+        "max": 9,
+        "label": "Un ancien soldat",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Result",
+              "sum": "b8a36e7a6e27cb93"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-dur-a-cuire",
+        "min": 10,
+        "max": 10,
+        "label": "Un dur à cuire",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Result",
+              "sum": "3cfbcf4fdb805ea0"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-prudent",
+        "min": 11,
+        "max": 11,
+        "label": "Prudent",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "11",
+              "col": "Result",
+              "sum": "e2f8a7a7fa54b088"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-esprit-vif",
+        "min": 12,
+        "max": 12,
+        "label": "L’esprit vif",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "12",
+              "col": "Result",
+              "sum": "7e2bccab978663fa"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-fievreux",
+        "min": 13,
+        "max": 13,
+        "label": "Patraque",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "13",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "1204b674b59c9367"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-futur-mecene",
+        "min": 14,
+        "max": 14,
+        "label": "Un futur mécène",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "14",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "075bcf0e60d1d315"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-nerveux",
+        "min": 15,
+        "max": 15,
+        "label": "Sur le qui-vive",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "15",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "344986dc95e3e5bb"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-coupe-bourse",
+        "min": 16,
+        "max": 16,
+        "label": "Un coupe-bourse",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "16",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "936a4f89ec074f44"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-amis-haut-places",
+        "min": 17,
+        "max": 17,
+        "label": "Des amis haut placés",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "17",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "1490f710083df3b5"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-rancunier",
+        "min": 18,
+        "max": 18,
+        "label": "Rancunier",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "18",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "4d9405cd00fe8b5a"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-malade",
+        "min": 19,
+        "max": 19,
+        "label": "Malade",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "19",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "8c96efdd8bebb160"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "manie-mutant",
+        "min": 20,
+        "max": 20,
+        "label": "Un mutant",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "expectations-and-complications",
+              "secOcc": 1,
+              "row": "20",
+              "col": "Result",
+              "table": "victim quirk table#1",
+              "sum": "4bc3fc53950ea0fe"
+            }
+          ]
+        },
+        "ops": []
       }
     ]
   },
@@ -48395,10 +48977,16 @@
             },
             "count": 1,
             "camp": "neutre",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48436,10 +49024,16 @@
             },
             "count": 1,
             "camp": "adverse",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48458,10 +49052,16 @@
             },
             "count": 1,
             "camp": "adverse",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48480,10 +49080,16 @@
             },
             "count": 1,
             "camp": "adverse",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48502,10 +49108,16 @@
             },
             "count": 1,
             "camp": "adverse",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48542,10 +49154,16 @@
             },
             "count": 1,
             "camp": "neutre",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48564,10 +49182,16 @@
             },
             "count": 1,
             "camp": "neutre",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48586,10 +49210,16 @@
             },
             "count": 1,
             "camp": "neutre",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48608,10 +49238,16 @@
             },
             "count": 1,
             "camp": "neutre",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48648,10 +49284,16 @@
             },
             "count": 1,
             "camp": "lanceur",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48670,10 +49312,16 @@
             },
             "count": 1,
             "camp": "lanceur",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48692,10 +49340,16 @@
             },
             "count": 1,
             "camp": "lanceur",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -48714,10 +49368,16 @@
             },
             "count": 1,
             "camp": "lanceur",
-            "cercle": {
-              "diametre": {
-                "bonusOf": "force-mentale"
+            "laisse": {
+              "metres": {
+                "times": {
+                  "of": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
               },
+              "autour": "arrivee",
               "sursis": {
                 "bonusOf": "force-mentale"
               }
@@ -59872,5 +60532,336 @@
         "ops": []
       }
     ]
+  },
+  {
+    "id": "don-de-slaanesh",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Don de Slaanesh",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "label": "Griffe de démonette",
+        "ops": [
+          {
+            "op": "grantNaturalWeapon",
+            "label": "Griffe de démonette",
+            "damage": 9,
+            "plusBF": false,
+            "subType": {
+              "id": "bagarre"
+            },
+            "qualities": [
+              "magique"
+            ]
+          },
+          {
+            "op": "maxWeaponHands",
+            "hands": 1
+          }
+        ]
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "label": "Aspect démoniaque",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "peur",
+              "value": 2
+            }
+          }
+        ]
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "label": "Sombre séduction",
+        "ops": [
+          {
+            "op": "gesteOffert",
+            "viseUnAdversaire": true,
+            "durationRounds": {
+              "bonusOf": "force-mentale"
+            },
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "engaged"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "allegeance",
+                      "conduite": "lanceur"
+                    },
+                    {
+                      "op": "effetsDeclenches",
+                      "effects": [
+                        {
+                          "trigger": "onDeplacement",
+                          "on": "soi",
+                          "flow": {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "not",
+                              "of": {
+                                "kind": "engaged"
+                              }
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "leverLEffetDurable",
+                                    "sort": {
+                                      "id": "don-de-slaanesh"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "label": "Aura enchanteresse",
+        "ops": [
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onRoundStart",
+                "on": "engages",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "characteristic": "force-mentale",
+                    "difficulty": "intermediaire"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "restriction",
+                          "gating": {
+                            "action": "none",
+                            "cannotDefend": true
+                          }
+                        },
+                        {
+                          "op": "effetsDeclenches",
+                          "effects": [
+                            {
+                              "trigger": "onRoundEnd",
+                              "on": "soi",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "leverLEffetDurable",
+                                      "sort": {
+                                        "id": "don-de-slaanesh"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "label": "Chant des sirènes",
+        "ops": [
+          {
+            "op": "gesteOffert",
+            "viseUnAdversaire": true,
+            "durationRounds": {
+              "bonusOf": "force-mentale"
+            },
+            "flow": {
+              "kind": "choix",
+              "invite": "Que fait l’ennemi appelé ?",
+              "options": [
+                {
+                  "id": "venir",
+                  "label": "Il vient au plus vite",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "tourImpose",
+                          "geste": "rejoindre",
+                          "qui": "lanceur"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "briser",
+                  "label": "Il subit un État Brisé",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "brise"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onAttacked",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "leverLEffetDurable",
+                        "sort": {
+                          "id": "don-de-slaanesh"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "label": "Musc soporifique",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "perturbant"
+            }
+          }
+        ]
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "label": "Rapidité surnaturelle",
+        "ops": [
+          {
+            "op": "testMod",
+            "characteristic": "initiative",
+            "amount": {
+              "times": {
+                "of": {
+                  "sl": "incantation"
+                },
+                "factor": 10
+              }
+            }
+          },
+          {
+            "op": "testMod",
+            "characteristic": "agilite",
+            "amount": {
+              "times": {
+                "of": {
+                  "sl": "incantation"
+                },
+                "factor": 10
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 8,
+        "max": 10,
+        "label": "Lancer deux fois",
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "don-de-slaanesh"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "don-de-slaanesh"
+            }
+          }
+        ]
+      }
+    ],
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 37,
+      "note": "PDTC 27 l.171"
+    }
   }
 ]

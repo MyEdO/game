@@ -71,8 +71,8 @@ const COURONNES = sortDeTest('couronnes', { cn: 2, ...portee, target: { kind: 'a
   effects: ops('target', etat('en-flammes'), etat('en-flammes')), voisins: { metres: 8, damage: 3, effects: ops('target', etat('en-flammes')) } } as unknown as Partial<SpellData>);
 const court = { duration: { kind: 'rounds', value: 3 } };
 const GRELE = { op: 'shipCritical', location: { id: 'greement' }, count: 1 };
-const SUR_LE_NAVIRE = sortDeTest('sur-le-navire', { cn: 2, ...portee, ...court, target: { kind: 'special', text: '1 navire', surUnNavire: true }, effects: surLeNavire({ op: 'ap', amount: 2 }, { op: 'incomingAttackMod', mode: 'distance', amount: -3, unite: 'dr' }) } as unknown as Partial<SpellData>);
-const EN_MER = sortDeTest('en-mer', { cn: 2, ...portee, duration: { kind: 'clock', value: 30, unit: 'minutes' }, target: { kind: 'special', text: '1 navire', surUnNavire: true }, effects: surLeNavire({ op: 'ap', amount: 2 }) } as unknown as Partial<SpellData>);
+const SUR_LE_NAVIRE = sortDeTest('sur-le-navire', { cn: 2, ...portee, ...court, target: { kind: 'navire' }, effects: surLeNavire({ op: 'ap', amount: 2 }, { op: 'incomingAttackMod', mode: 'distance', amount: -3, unite: 'dr' }) } as unknown as Partial<SpellData>);
+const EN_MER = sortDeTest('en-mer', { cn: 2, ...portee, duration: { kind: 'clock', value: 30, unit: 'minutes' }, target: { kind: 'navire' }, effects: surLeNavire({ op: 'ap', amount: 2 }) } as unknown as Partial<SpellData>);
 const VENT = sortDeTest('vent', { cn: 2, ...portee, ...court, target: { kind: 'area', span: 'radius', meters: 4 }, effects: { kind: 'sequence', etapes: [
   { kind: 'si', condition: { kind: 'navire', who: 'target' }, alors: surLeNavire(GRELE) }, ops('caster', { op: 'zone', shape: 'disc', vortex: { mouvements: { id: 'vdm-mouvements-du-vortex' }, auPoint: true } })] } } as unknown as Partial<SpellData>);
 const appel = (nom: string, champs: object) => sortDeTest(nom, { cn: 2, ...portee, duration: { kind: 'rounds', value: 1 }, target: { kind: 'self' }, effects: ops('caster', { op: 'summon', creature: { id: 'naiade' }, count: 1, camp: 'neutre', ...champs }) } as unknown as Partial<SpellData>);
@@ -316,7 +316,7 @@ describe('Sort sur un navire (HEPG 46 l.133, l.149, l.187)', () => {
     expect(acteur('coque').activeEffects?.map((e) => e.duration)).toEqual([expect.objectContaining({ scale: 'rounds' }), expect.objectContaining({ scale: 'rounds' })]);
     expect(acteur('coque').activeEffects?.some((e) => e.apAll === 2)).toBe(true);
     const terre = combattre(lanceur(), pion('marin', 9)).banc;
-    expect(juger(terre, 'marin')).toMatchObject({ refus: { motif: 'sansNavire' } });
+    expect(juger(terre, 'marin')).toMatchObject({ refus: { motif: 'conditionDeLancement' } });
     expect(juger(banc, 'coque')).toBeNull();
   });
 

@@ -1,0 +1,13 @@
+{
+  "model": "decor--frise-aux-lys.glb",
+  "model_sha256": "ccafb94a2c43d03a5eefe296c4c25216cdf82e3c2acae1115d30f2aa59290a17",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

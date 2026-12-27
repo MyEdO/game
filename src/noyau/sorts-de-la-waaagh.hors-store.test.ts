@@ -31,7 +31,7 @@ const RIEN = enSequence();
 const surLaCible = (nom: string, ...ops: object[]) => sortEnCombat(nom, feuilleDOps('target', ...ops));
 const estUn = (groupe: string, who = 'target') => ({ kind: 'has', who, what: 'group', ref: { id: groupe } });
 
-const ENVOUTE = surLaCible('envoute', { op: 'effetDurable', effet: 'obeissante' });
+const ENVOUTE = surLaCible('envoute', { op: 'allegeance', conduite: 'lanceur' });
 const PARLE = surLaCible('parle', { op: 'competenceDeBase', skill: { id: 'langue' }, contreLePorteur: true });
 const VOLE = surLaCible('vole', { op: 'objetPerdu', tirage: 'auChoix', aLaTire: true });
 const PORTE = surLaCible('porte', { op: 'teleport', meters: 6, depuisLeLanceur: true });
@@ -209,10 +209,11 @@ describe('Toute touche d’un Groupe fait un Coup critique (TT 11 l.200)', () =>
     const { banc } = apres(NAPPE, { lanceur: { groups: [duLanceur] } });
     expect(banc.getState().battle!.zones!.flatMap((z) => z.passive ?? [])).toEqual([MAUDIT(vise)]);
   });
-  it('la grammaire admet une zone par branche d’un « si », jamais deux qui se joueraient ensemble', () => {
+  it('la grammaire admet une zone par branche d’un « si » comme plusieurs ensemble, jamais auprès d’un vortex', () => {
     const admis = (effets: object) => parserSousCatalogue(effetsDeSortSchema, effets, CAT).success;
+    const vortex = feuilleDOps('caster', { op: 'zone', shape: 'disc', vortex: { mouvements: { id: 'vdm-mouvements-du-vortex' }, auPoint: true } });
     const branches = { kind: 'si', condition: estUn('hobgobelins', 'caster'), alors: nappe('hobgobelins'), sinon: nappe('gobelins') };
-    expect([admis(branches), admis(enSequence(branches, nappe('orcs'))), admis(enSequence(nappe('orcs'), nappe('gobelins')))]).toEqual([true, false, false]);
+    expect([admis(branches), admis(enSequence(branches, nappe('orcs'))), admis(enSequence(nappe('orcs'), vortex))]).toEqual([true, true, false]);
   });
 });
 

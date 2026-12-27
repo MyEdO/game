@@ -21,7 +21,7 @@ import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade, draineCascade, draineEtapes } from './cascade.testkit';
 import { onLabel } from './codex/triggerLabels';
 import { applyTriggeredTestBranch } from './combat/triggeredTest';
-import { issueDeTest } from '../engine/issueDeTest';
+import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
 import type { CascadeStep } from './pendings';
 import { chargerLaSave, snapshotSave } from './persistance/save';
 import { applyTriggeredEffects } from './triggeredEffects';
@@ -85,7 +85,7 @@ describe('rayon en Formule', () => {
 
   it('un rayon composé se calcule sur le dé posé, avec le contexte de l’événement', () => {
     arene(joueur(0), enLigne(8));
-    dejouer({ ...blesse({ near: 'soi', radiusMeters: { sum: [{ sl: true }, { indiceOf: true }, D10] } }), trigger: 'onHit' }, { margin: 2, indice: 1 });
+    dejouer({ ...blesse({ near: 'soi', radiusMeters: { sum: [{ sl: true }, { indiceOf: true }, D10] } }), trigger: 'onHit' }, { issue: issueDeMarge(2), indice: 1 });
     pose(3);
     expect(blesses()).toEqual(['a1', 'a2', 'a3', 'a4', 'a5', 'a6']);
   });

@@ -45,6 +45,7 @@ import type {
   victoryConditionSchema, zoneAreaSchema, messageIntroductionSchema, PORTEURS_DU_TYPE,
 } from '../../data/schemas/defs-scenes/scene';
 import type { offreDeTaverneSchema } from '../../data/schemas/defs-scenes/communs';
+import { VERROUS_AU_PLUS, type verrouSchema } from '../../data/schemas/grammaire/arete';
 import type { faceDAreteSchema, wallClimbSchema, wallSecretSchema, wallSegSchema, wallSideSchema } from '../../data/schemas/grammaire/arete';
 import type { empriseSchema } from '../../data/schemas/grammaire/bati';
 import type { Batiment } from '../../data/schemas/grammaire/batiment';
@@ -68,8 +69,10 @@ export type EntityKind = z.infer<typeof entityKindSchema>;
  *  `LivingRef` (`engine/possession.ts`) porte la même dualité bestiaire|custom que ce type. */
 import type { CustomStatblock } from '../../engine/statblock';
 import { chebyshev, pasDuTrajet } from '../../engine/grid';
+import { idDeLaStructure } from '../../engine/structures';
 import type { PorteDuBati } from './bati/portesDuBati';
 import type { SeatAssignments } from './seating';
+import type { BattleZone } from './zones';
 
 /**
  * Une ACTION AUTHORÉE sur une instance de décor (#1687) — le vocabulaire OUVERT des gestes qu'un
@@ -95,6 +98,8 @@ export interface SceneEntity {
   facing?: Dir8;
   /** DÉCOR : les degrés horaires dont il tourne au-delà de `facing`, pour suivre un mur de biais ; absent = droit. */
   biaisDeg?: number;
+  /** DÉCOR : combien de fois la taille de son type il prend ; absent = 1. VDM 06 l.347 */
+  echelle?: number;
   /** DÉCOR : où son corps se tient dans le jeu libre de son empreinte (`Calage`, `ancreDuDecor`) ; absent = centré. */
   calage?: Calage;
   /** DÉCOR : l'id du décor qui le porte ; son pied est le dessus de celui-ci à l'aplomb de son ancre (`piedDuDecor`). */
@@ -196,6 +201,8 @@ export interface SceneEntity {
    *  capacités (dialogue, marchand, jeu de taverne) vivent sur l'instance et se dérivent sans lui.
    *  Lu par le dériveur UNIQUE `actionsDe` (`noyau/monde/usable.ts`) et par personne d'autre. */
   usable?: { assise?: true; actions?: ActionAuthoree[] };
+  /** DÉCOR : ses verrous d'auteur (`verrousDe`). LDB 09 l.166-176 */
+  verrous?: Verrou[];
   /** L'établissement du lieu que l'entité tient ou affiche (`PlaceService.id`) : sa porte quand il a une scène, ce qu'on y
    *  fait sinon (`consulter`). MyEdO/game#7827 */
   etablissement?: { id: IdDEtablissement };
@@ -290,7 +297,7 @@ export type ZoneArea = z.infer<typeof zoneAreaSchema>;
 /** ZONE D'EFFET authorée (piège/hasard/aura environnementale). Payload = `GameOp[]` partagé avec les
  *  zones de Sort (vocabulaire unique, appliqué par `applyOps`). `onCross` se déclenche à la TRAVERSÉE
  *  (une case du chemin est dans l'aire), `perRound` au franchissement de Round pour qui STATIONNE dedans.
- *  Tous les champs mécaniques (`onCross`/`perRound`/`crossTest`/`barrier`/`blocksLoS`) sont OPTIONNELS —
+ *  Tous les champs mécaniques (`onCross`/`perRound`/`crossTest`/`barriere`/`blocksLoS`) sont OPTIONNELS —
  *  une zone `{id,label,area}` sans aucun d'eux est DESCRIPTIVE (nom de pièce, #782) : inerte au combat,
  *  affichée seulement (`isDescriptiveZone`).
  *  RESTE MANUSCRIT : `tiles` NOMME `Pt` (`noyau/monde/path`), là où le schéma compose `ptSchema` — divergence NOMINALE seule,
@@ -309,14 +316,14 @@ export interface SceneEffectZone {
   blocksLoS?: boolean;
   onCross?: z.output<typeof sceneEffectZoneSchema.shape.onCross>;
   perRound?: z.output<typeof sceneEffectZoneSchema.shape.perRound>;
-  /** GATE de Test à la traversée (cf. `BattleZone.crossTest`, zones.ts) — même sémantique pour une
-   *  zone authorée (piège/hasard de scène). */
+  /** Le Test de traversée, dont l'échec joue `onCross` (`sceneZonesToBattle`). */
   crossTest?: z.output<typeof sceneEffectZoneSchema.shape.crossTest>;
-  /** BARRIÈRE infranchissable : aucune créature ne peut PÉNÉTRER dans l'aire (mur magique, cercle de
-   *  ward). `blockGroups` vide/absent = bloque TOUT le monde ; sinon ne bloque que les créatures dont
-   *  un Groupe correspond (ids, ex. `['demon', 'mort-vivant']` = barrière sacrée, profanes tenus à l'écart —
-   *  Protection de Phâ / Octogramme). Une créature DÉJÀ à l'intérieur peut sortir, pas re-rentrer. */
-  barrier?: { blockGroups?: string[] };
+  /** Le seul sens où `onCross` prend (cf. `BattleZone.franchit`). LDB 49 l.31 */
+  franchit?: z.output<typeof sceneEffectZoneSchema.shape.franchit>;
+  /** Son bord arrête qui veut entrer, et sortir sous `deuxSens` ; sous `test`, le Test franchit (cf. `BattleZone.barriere`). */
+  barriere?: z.output<typeof sceneEffectZoneSchema.shape.barriere>;
+  /** Les seuls que la zone concerne (cf. `BattleZone.qui`). */
+  qui?: z.output<typeof sceneEffectZoneSchema.shape.qui>;
   /** Étage de la zone — défaut 0 (plan de combat). Les zones DESCRIPTIVES de pièce portent le z de leur
    *  étage pour l'affichage/atteignabilité par niveau ; le combat (2D) l'ignore. */
   z?: number;
@@ -330,8 +337,21 @@ export interface SceneEffectZone {
  *  UNIQUE (#782) partagé par `sceneZonesToBattle` (zones.ts) et le calque de zones de l'éditeur
  *  (`EditorCanvas`, le SEUL rendu qui affiche le nom d'une pièce). */
 export function isDescriptiveZone(ez: SceneEffectZone): boolean {
-  return !ez.onCross && !ez.perRound && !ez.crossTest && !ez.barrier && !ez.blocksLoS;
+  return !ez.onCross && !ez.perRound && !ez.crossTest && !ez.barriere && !ez.blocksLoS;
 }
+
+/** Un sol changé en jeu : le terrain ou l'élévation (m, ajoutée à la hauteur nue) de `cases`. `zone` : il dure ce que dure la
+ *  zone de cet id ; absente, il reste. `sur` : le seul terrain que `terrain` remplace. VDM 04 l.262, l.329 ; VDM 07 l.402 */
+export interface SolPose {
+  cases: { x: number; y: number; z?: number }[];
+  terrain?: Terrain;
+  sur?: Terrain;
+  hauteurM?: number;
+  zone?: string;
+}
+
+/** Un bâtiment changé de place en jeu : son corps d'architecture et son décalage en cases. VDM 08 l.403 */
+export interface BatimentDeplace { corps: string; dx: number; dy: number }
 
 /** RESTE MANUSCRIT : le SEAM diverge en OPTIONALITÉ. `sceneSchema` voit le document AVANT
  *  `normalizeScene` — `layers`/`entities`/`dialogues`/`triggers`/`encounters`/`flags` y sont
@@ -472,6 +492,16 @@ export interface Scene {
   groups?: string[];
 }
 
+/** La scène que joue la partie : le document et ce que le jeu y change, gardé par ses mutations (`SceneMutation`). */
+export interface SceneDeLaPartie extends Scene {
+  /** Les sols changés en jeu (`poserLesSols`) et les couches nues qu'ils couvrent ; absent, `layers` est nu. */
+  solsPoses?: { couches: Layer[]; poses: SolPose[] };
+  /** Les bâtiments changés de place en jeu, dans l'ordre (`deplacerLeBatiment`) ; absent, aucun. */
+  batimentsDeplaces?: BatimentDeplace[];
+  /** Les zones que le jeu y a posées hors combat ou qu'un combat y a laissées (`zonesEnJeu`). #6255 */
+  zonesPosees?: BattleZone[];
+}
+
 /** Les champs de la scène que lisent ses audits d'auteur spatiaux — défauts de plan (`scenePlanDefects`) et pièces
  *  inatteignables (`unreachableDescriptiveZones`) : marche, relief, murs, décors, drapeaux, zones d'effet et zone
  *  jouable (la marche s'y borne, `isWalkable`). Les dépendances de leurs mémos en sont tirées (`champsDuPlan`). */
@@ -561,7 +591,7 @@ export function enrolledEntityIds(scene: Scene): Set<string> {
 /** La scène sans les entités `ids` ni les références de ses rencontres à leurs membres : chacune perd son membre, le
  *  membre qui la chevauchait sa monture (`ridesEntityId`), et la rencontre dont elle était la cible de l'objectif
  *  (`victoryCondition.targetId`) cet objectif. PURE. MyEdO/game#5632 */
-export function sansLesEntites(scene: Scene, ids: ReadonlySet<string>): Scene {
+export function sansLesEntites<S extends Scene>(scene: S, ids: ReadonlySet<string>): S {
   const encounters = scene.encounters.map((e) => {
     const members = (e.members ?? []).filter((m) => !ids.has(m.entityId.id));
     if (members.length === (e.members ?? []).length) return e;
@@ -581,6 +611,26 @@ export function startOf(scene: Scene): Pt | null {
   const e = scene.entities.find((e) => e.kind === 'heroStart');
   if (!e) return null;
   return e.z ? { x: e.pos.x, y: e.pos.y, z: e.z } : { x: e.pos.x, y: e.pos.y };
+}
+
+/** `scene` aux sols `poses`, la dernière pose d'une case l'emportant pour son terrain, les élévations s'ajoutant ; sans pose, ses
+ *  couches nues, à l'identique. Seule écriture de `SceneDeLaPartie.solsPoses`. PUR. */
+export function poserLesSols<S extends Pick<SceneDeLaPartie, 'dimensions' | 'layers' | 'solsPoses'>>(scene: S, poses: readonly SolPose[]): S {
+  const { solsPoses, ...nue } = scene;
+  const couches = solsPoses?.couches ?? scene.layers;
+  if (!poses.length) return solsPoses ? { ...nue, layers: couches } as S : scene;
+  const { w, h } = scene.dimensions;
+  const layers = couches.map((couche): Layer => {
+    const siennes = poses.flatMap((p) => p.cases.flatMap((c) => ((c.z ?? 0) === couche.z && c.x >= 0 && c.y >= 0 && c.x < w && c.y < h ? [{ i: c.y * w + c.x, p }] : [])));
+    if (!siennes.length) return couche;
+    const tiles = [...couche.tiles], height = [...(couche.height ?? new Array<number>(w * h).fill(0))];
+    for (const { i, p } of siennes) {
+      if (p.terrain !== undefined && (p.sur === undefined || p.sur === tiles[i])) tiles[i] = p.terrain;
+      height[i] += p.hauteurM ?? 0;
+    }
+    return { ...couche, tiles, ...(couche.height || siennes.some(({ p }) => p.hauteurM) ? { height } : {}) };
+  });
+  return { ...scene, layers, solsPoses: { couches, poses: [...poses] } };
 }
 
 export function tileAt(scene: Pick<Scene, 'dimensions' | 'layers'>, x: number, y: number, z = 0, cat: Catalogue = catalogueDuProcessus()): Terrain {
@@ -659,10 +709,10 @@ export function solPraticable(scene: SceneDuVolume, x: number, y: number, z = 0,
   // Impassabilité de la MASSE = le TERRAIN (bloc plein `mur` = walkable:false) ; le sol du TUNNEL (`pierre`)
   // reste marchable, la herse INTACTE barrant la bouche via `wallBetween`. Aucune règle « rempart » ici.
   // `swim` : terrains d'ÉLECTION du mover (op passive `offTerrainMod` — `eau` pour Aquatique/Amphibie/
-  // Créature marine) qu'il TRAVERSE bien que globalement `walkable:false` (RAW « se déplace à sa pleine
+  // Créature marine) ou cases (`tileKey`) qu'il TRAVERSE bien que globalement `walkable:false` (RAW « se déplace à sa pleine
   // vitesse dans l'eau ») ; absent (exploration/décor) → walkabilité de terrain nue, byte-identique.
   const t = tileAt(scene, x, y, z, cat);
-  return terrainWalkable(t, cat) || (swim !== undefined && swim.has(t));
+  return terrainWalkable(t, cat) || (swim !== undefined && (swim.has(t) || swim.has(z ? `${x},${y},${z}` : `${x},${y}`)));
 }
 
 /** La case (x,y,z), dans la zone jouable, est-elle pleine de matière immobile : un terrain `solide` ou le corps d'une entité
@@ -890,6 +940,18 @@ export function doorIsOpen(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
   return f !== undefined ? f : !seg.closed;
 }
 
+/** Clé de flag d'état d'un feu du décor (`scene.flags`) : `true` = allumé, `false` = éteint, absent = allumé. */
+const feuKey = (id: string): string => `__feu_${id}`;
+
+/** Le feu du décor `id` brûle-t-il ? */
+export const leFeuBrule = (scene: Pick<Scene, 'flags'>, id: string): boolean => scene.flags?.[feuKey(id)] !== false;
+
+/** Allume ou éteint les feux du décor `ids` : une NOUVELLE Scène, la même sans rien à changer. PUR. */
+export function poserLesFeux<S extends Pick<Scene, 'flags'>>(scene: S, ids: readonly string[], allume: boolean): S {
+  const neufs = ids.filter((id) => leFeuBrule(scene, id) !== allume);
+  return neufs.length ? { ...scene, flags: { ...scene.flags, ...Object.fromEntries(neufs.map((id) => [feuKey(id), allume])) } } : scene;
+}
+
 /** Clé de flag de RÉVÉLATION d'une porte secrète (`scene.flags`) — présent & `true` = révélée.
  *  Absent = masquée (défaut authored de `WallSeg.secret`). `EDO 08 l.404`. */
 export function secretKey(x: number, y: number, side: WallSide, z = 0): string {
@@ -924,6 +986,39 @@ export function secretAuteur(seg: WallSeg): WallSecret | undefined {
 /** Porte secrète NON révélée : pour le JEU, l'arête n'est pas une porte (`porteEnJeu`). */
 export function porteMasquee(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
   return !!secretAuteur(seg) && !porteRevelee(scene, seg);
+}
+
+export type Verrou = z.infer<typeof verrouSchema>;
+
+/** Ce que tiennent fermé ses verrous : la porte d'une arête, celle du bâti, un décor. `cle` le nomme aux drapeaux de la scène. */
+export interface PorteurDeVerrous { cle: string; verrous: readonly Verrou[] }
+
+/** Verrous authorés d'une porte d'arête — lecture du DOCUMENT. Seul lecteur de `WallSeg.verrous`. */
+export function verrousAuteur(seg: WallSeg): readonly Verrou[] {
+  return seg.verrous ?? [];
+}
+
+/** Les verrous de la porte de cette arête. */
+export const verrousDeLArete = (seg: WallSeg): PorteurDeVerrous =>
+  ({ cle: idDeLaStructure(seg), verrous: verrousAuteur(seg) });
+
+/** Les verrous d'une porte du bâti, ou d'un décor. */
+export const verrousDe = (p: { id: string; verrous?: readonly Verrou[] }): PorteurDeVerrous => ({ cle: p.id, verrous: p.verrous ?? [] });
+
+/** Clé de flag du verrou de rang `rang` : `false` = défait, absent = mis. */
+export const verrouKey = (cle: string, rang: number): string => `__verrou_${cle}_${rang}`;
+
+/** Clé de flag du seul essai d'un non spécialiste : présent & `true` = tenté. LDB 09 l.168 */
+export const verrouTenteKey = (cle: string): string => `__verrou_tente_${cle}`;
+
+/** Les verrous encore mis de `p`, à leur rang : ce qui le tient fermé, pour le geste, l'IA, l'affichage et le Sort. */
+export const verrousMis = (scene: Pick<Scene, 'flags'>, p: PorteurDeVerrous): { rang: number; verrou: Verrou }[] =>
+  p.verrous.flatMap((verrou, rang) => (scene.flags?.[verrouKey(p.cle, rang)] === false ? [] : [{ rang, verrou }]));
+
+/** Défait les verrous de `p` aux rangs `rangs`, tous sans eux : une NOUVELLE Scène, la même sans rien à défaire. PUR. */
+export function defaireLesVerrous<S extends Pick<Scene, 'flags'>>(scene: S, p: PorteurDeVerrous, rangs?: readonly number[]): S {
+  const mis = verrousMis(scene, p).filter(({ rang }) => !rangs || rangs.includes(rang));
+  return mis.length ? { ...scene, flags: { ...scene.flags, ...Object.fromEntries(mis.map(({ rang }) => [verrouKey(p.cle, rang), false])) } } : scene;
 }
 
 /** La découverte de cette porte secrète a-t-elle été TENTÉE ? Flag runtime (`secretTenteKey`) ; absent =
@@ -965,10 +1060,12 @@ export function setDoorTentee<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S
 }
 
 /** Pose l'état OUVERT/FERMÉ d'une porte (flag runtime) — renvoie une NOUVELLE Scène (réf changée →
- *  recompute de la vue + re-rendu). No-op (même réf) si pas de porte à cette arête. PUR. */
+ *  recompute de la vue + re-rendu). No-op (même réf) si pas de porte à cette arête. Ouverte, ses verrous sont défaits. PUR. */
 export function setDoorOpen<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S, x: number, y: number, side: WallSide, z: number, open: boolean): S {
-  if (!doorAt(scene, x, y, side, z)) return scene;
-  return { ...scene, flags: { ...scene.flags, [doorKey(x, y, side, z)]: open } };
+  const seg = doorAt(scene, x, y, side, z);
+  if (!seg) return scene;
+  const posee = { ...scene, flags: { ...scene.flags, [doorKey(x, y, side, z)]: open } };
+  return open ? defaireLesVerrous(posee, verrousDeLArete(seg)) : posee;
 }
 
 /** Bascule une porte (ouverte ↔ fermée). PUR (nouvelle Scène). */
@@ -986,8 +1083,11 @@ export const porteBatieOuverte = (scene: Pick<Scene, 'flags'>, porte: Pick<Porte
   scene.flags?.[porteBatieKey(porte.id)] ?? !!porte.ouverteAuDepart;
 
 /** Bascule une porte bâtie (ouverte ↔ fermée), comme `toggleDoorIn`. PUR (nouvelle Scène). */
-export const basculerLaPorteBatie = <S extends Pick<Scene, 'flags'>>(scene: S, porte: Pick<PorteDuBati, 'id' | 'ouverteAuDepart'>): S =>
-  ({ ...scene, flags: { ...scene.flags, [porteBatieKey(porte.id)]: !porteBatieOuverte(scene, porte) } });
+export function basculerLaPorteBatie<S extends Pick<Scene, 'flags'>>(scene: S, porte: Pick<PorteDuBati, 'id' | 'ouverteAuDepart' | 'verrous'>): S {
+  const ouvre = !porteBatieOuverte(scene, porte);
+  const posee = { ...scene, flags: { ...scene.flags, [porteBatieKey(porte.id)]: ouvre } };
+  return ouvre ? defaireLesVerrous(posee, verrousDe(porte)) : posee;
+}
 
 /** `scene`, ses `portes` bâties ouvertes. PUR (nouvelle Scène). */
 export const ouvrirLesPortesBaties = <S extends Pick<Scene, 'flags'>>(scene: S, portes: readonly Pick<PorteDuBati, 'id'>[]): S =>
@@ -1002,8 +1102,13 @@ export function structureDownKey(x: number, y: number, side: WallSide, z = 0): s
   return `${PREFIXE_STRUCTURE_ABATTUE}${x}_${y}_${side}_${z}`;
 }
 
-/** Les fabriques des clés de flag d'une arête (`scene.flags`) : porte, porte secrète révélée et tentée, structure abattue. */
-export const FABRIQUES_DE_CLE_D_ARETE: readonly ((x: number, y: number, side: WallSide, z?: number) => string)[] = [doorKey, secretKey, secretTenteKey, structureDownKey];
+/** Les fabriques des clés de flag d'une arête (`scene.flags`) : porte, porte secrète révélée et tentée, structure abattue,
+ *  verrous défaits et leur essai. */
+export const FABRIQUES_DE_CLE_D_ARETE: readonly ((x: number, y: number, side: WallSide, z?: number) => string)[] = [
+  doorKey, secretKey, secretTenteKey, structureDownKey,
+  (x, y, side, z) => verrouTenteKey(verrousDeLArete({ x, y, side, z }).cle),
+  ...Array.from({ length: VERROUS_AU_PLUS }, (_, rang) => (x: number, y: number, side: WallSide, z?: number) => verrouKey(verrousDeLArete({ x, y, side, z }).cle, rang)),
+];
 
 /** Cette arête, à Structure ou nue, est-elle ABATTUE ? Flag runtime override ; absent = intacte (false). Une
  *  arête abattue ne bloque plus ni la vue ni le passage (la brèche est ouverte). */

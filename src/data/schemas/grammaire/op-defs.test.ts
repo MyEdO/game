@@ -13,13 +13,14 @@ import { unionDuNoeud } from '../../../noyau/codex/editFields';
 import {
   applyOps,
   estNomDAttaquesSubies,
-  estNomDeMeteo,
+  estNomDAlteration,
   estNomDOpACrochet,
   estNomDOpDifferee,
   estNomDOpDuMonde,
   estNomDOpDuNavire,
   messageRecurrenceHorloge,
   type GameOp,
+  estNomDeMeteo,
 } from '../../../engine/ops';
 import {
   SELF_REF,
@@ -41,6 +42,8 @@ import { resoudreTrait } from '../../../engine/statEntry';
 
 /** Une op que seule la famille de scène admet (#5663). */
 const deScene = (op: string): boolean => estNomDOpDuNavire(op) || estNomDAttaquesSubies(op) || estNomDeMeteo(op);
+/** Une op que seul un Sort admet, sur l’objet qu’il vise (régime `alterations`). #6255 */
+const surLObjetVise = (op: string): boolean => op === 'prixFeint' || op === 'horsDuMonde';
 
 /** Première op `condition` d'un document `miscast.json` — FAIL-FAST : sans elle, la sonde ne mesure rien. */
 const premiereCondition = (doc: Catalogue['miscast.json']) => {
@@ -339,12 +342,12 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     // `summon.count` : une `Formula` porte le terme `{rule}`, feuille `idDe('regleOptionnelle')` ; `summon.addTraits`
     // des `traitInstanceSchema`, dont l'`id` est la feuille `idDe('trait')` ; `rollThreshold.thresholds` : le seuil
     // `atLeast` est une `Formula` (terme `{rule}`), ses `ops` imbriquées n'y comptent pas ;
-    // `zone.perRound` : un Flow, dont le Test et les Conditions désignent par id.
-    for (const k of ['grantTrait.trait', 'removeTrait.trait', 'diseaseTestMod.diseases', 'testMod.exceptSkills', 'rollTable.table', 'transform.creature', 'summon.count', 'summon.addTraits', 'grantWeapon.form', 'rollThreshold.thresholds', 'zone.perRound']) {
+    // `zone.perRound`, `zone.onCross` : un Flow, dont le Test et les Conditions désignent par id.
+    for (const k of ['grantTrait.trait', 'removeTrait.trait', 'diseaseTestMod.diseases', 'testMod.exceptSkills', 'rollTable.table', 'transform.creature', 'summon.count', 'summon.addTraits', 'grantWeapon.form', 'rollThreshold.thresholds', 'zone.perRound', 'zone.onCross']) {
       expect(champs.has(k), k).toBe(true);
     }
-    // `entries`/`ops`/`onCross`/`passive` portent des ops IMBRIQUÉES (`z.lazy`) : aucun n'est un champ à slot.
-    for (const k of ['rollTable.entries', 'transform.ops', 'perRound.ops', 'delayed.ops', 'zone.onCross', 'augmentWeapon.passive']) {
+    // `entries`/`ops`/`passive` portent des ops IMBRIQUÉES (`z.lazy`) : aucun n'est un champ à slot.
+    for (const k of ['rollTable.entries', 'transform.ops', 'perRound.ops', 'delayed.ops', 'augmentWeapon.passive']) {
       expect(champs.has(k), k).toBe(false);
     }
   });
@@ -357,9 +360,9 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   });
 
   it.each([
-    { famille: 'fermée', regimes: {}, offertes: (op: string) => !estNomDOpACrochet(op) && !estNomDOpDuMonde(op) && !deScene(op) },
-    { famille: 'du monde', regimes: REGIMES_DU_MONDE, offertes: (op: string) => !estNomDOpACrochet(op) && !deScene(op) },
-    { famille: 'de scène', regimes: REGIMES_DE_SCENE, offertes: (op: string) => estNomDOpDifferee(op) || !estNomDOpACrochet(op) },
+    { famille: 'fermée', regimes: {}, offertes: (op: string) => !estNomDAlteration(op) && !estNomDOpACrochet(op) && !estNomDOpDuMonde(op) && !deScene(op) && !surLObjetVise(op) },
+    { famille: 'du monde', regimes: REGIMES_DU_MONDE, offertes: (op: string) => !estNomDAlteration(op) && !estNomDOpACrochet(op) && !deScene(op) && !surLObjetVise(op) },
+    { famille: 'de scène', regimes: REGIMES_DE_SCENE, offertes: (op: string) => estNomDOpDifferee(op) || (!estNomDAlteration(op) && !estNomDOpACrochet(op) && !surLObjetVise(op)) },
   ])('le parse de la famille $famille expose chaque charge stricte qu’elle admet sous son discriminant', ({ regimes, offertes }) => {
     const { gameOp, opDefs } = mecaniqueDe(regimes);
     const catalogue = unionDuNoeud(gameOp);

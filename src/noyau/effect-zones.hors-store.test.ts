@@ -17,13 +17,14 @@ import {
   zoneAreaTiles,
   sceneZonesToBattle,
   decayZones,
-  barrierTilesFor,
+  casesBarrees,
   type BattleZone,
 } from './monde/zones';
 import { occupied } from './monde/combatGeometry';
 import type { BattleState } from './etat';
 import { deFixe } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { spellEffectOps } from '../engine/flowCore';
 import {
   passerUnRoundDansLesZones,
   traverserLesZones,
@@ -65,9 +66,9 @@ describe('sceneZonesToBattle — zones authorées → BattleZone PERMANENTES', (
         onCross: [{ op: 'wounds', amount: 7, ignoreTB: false, ignoreAP: true }],
       },
     ]);
-    expect(z.permanent).toBe(true);
+    expect(z.duration).toEqual({ scale: 'permanent' });
     expect(z.tiles).toEqual([{ x: 4, y: 4 }]);
-    expect(z.onCross?.[0]).toMatchObject({ op: 'wounds', amount: 7 });
+    expect(spellEffectOps(z.onCross)[0]).toMatchObject({ op: 'wounds', amount: 7 });
   });
   it('liste absente → []', () => {
     expect(sceneZonesToBattle(undefined)).toEqual([]);
@@ -77,12 +78,12 @@ describe('sceneZonesToBattle — zones authorées → BattleZone PERMANENTES', (
 describe('decayZones — les pièges authorés (permanent) ne se dissipent JAMAIS', () => {
   it('la zone temporaire tombe, la permanente survit intacte', () => {
     const { zones } = decayZones([
-      { label: 'Brasier', tiles: [{ x: 1, y: 1 }], rounds: 1 },
-      { label: 'Fosse à pieux', tiles: [{ x: 2, y: 2 }], rounds: 1, permanent: true, onCross: [{ op: 'wounds', amount: 5, ignoreTB: false, ignoreAP: false }] },
-    ]);
+      { label: 'Brasier', tiles: [{ x: 1, y: 1 }], duration: { scale: 'rounds', left: 1 } },
+      { label: 'Fosse à pieux', tiles: [{ x: 2, y: 2 }], duration: { scale: 'permanent' }, onCross: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 5, ignoreTB: false, ignoreAP: false }] } } },
+    ], 0);
     expect(zones).toHaveLength(1);
     expect(zones[0].label).toBe('Fosse à pieux');
-    expect(zones[0].rounds).toBe(1); // pas décrémenté
+    expect(zones[0].duration).toEqual({ scale: 'permanent' });
   });
 });
 
@@ -108,28 +109,28 @@ describe('runtime : un piège authoré frappe via le runtime des zones de Sort',
 });
 
 describe('barrières — infranchissables pour les créatures gatées (via occupied)', () => {
-  const barrier = (blockGroups?: string[]): BattleZone => ({ label: 'Cercle de ward', tiles: [{ x: 5, y: 5 }], rounds: 1, permanent: true, barrier: { blockGroups } });
+  const barrier = (groupes?: string[]): BattleZone => ({ label: 'Cercle de ward', tiles: [{ x: 5, y: 5 }], duration: { scale: 'permanent' }, barriere: {}, ...(groupes ? { qui: { kind: 'any', of: groupes.map((id) => ({ kind: 'has' as const, who: 'target' as const, what: 'group' as const, ref: { id: id as never } })) } } : {}) });
   const battleWith = (zones: BattleZone[]): BattleState => ({ combatants: [], zones } as unknown as BattleState);
 
   it('sceneZonesToBattle porte la barrière', () => {
-    const [z] = sceneZonesToBattle([{ id: 'w', label: 'Ward', area: { kind: 'rect', x: 0, y: 0, w: 1, h: 1 }, barrier: { blockGroups: ['Démon'] } }]);
-    expect(z.barrier).toEqual({ blockGroups: ['Démon'] });
+    const [z] = sceneZonesToBattle([{ id: 'w', label: 'Ward', area: { kind: 'rect', x: 0, y: 0, w: 1, h: 1 }, barriere: { deuxSens: true }, qui: { kind: 'has', who: 'target', what: 'group', ref: { id: 'demon' } } }]);
+    expect([z.barriere, z.qui]).toEqual([{ deuxSens: true }, { kind: 'has', who: 'target', what: 'group', ref: { id: 'demon' } }]);
   });
 
-  it('barrierTilesFor : sans filtre bloque tout le monde ; filtré ne bloque que les Groupes visés', () => {
-    expect(barrierTilesFor([barrier()], mk({ groups: ['Humain'] }))).toEqual([{ x: 5, y: 5 }]);
-    expect(barrierTilesFor([barrier(['Démon'])], mk({ groups: ['Démon'] }))).toEqual([{ x: 5, y: 5 }]);
-    expect(barrierTilesFor([barrier(['Démon'])], mk({ groups: ['Humain'] }))).toEqual([]);
+  it('casesBarrees : sans filtre bloque tout le monde ; filtré ne bloque que les Groupes visés', () => {
+    expect(casesBarrees([barrier()], mk({ pos: { x: 3, y: 5 }, groups: ['humain'] }), [], null)).toEqual([{ x: 5, y: 5 }]);
+    expect(casesBarrees([barrier(['demon'])], mk({ pos: { x: 3, y: 5 }, groups: ['demon'] }), [], null)).toEqual([{ x: 5, y: 5 }]);
+    expect(casesBarrees([barrier(['demon'])], mk({ pos: { x: 3, y: 5 }, groups: ['humain'] }), [], null)).toEqual([]);
   });
 
   it('occupied : un Démon est bloqué par la barrière sacrée, pas un vivant', () => {
-    const b = battleWith([barrier(['Démon'])]);
-    expect(occupied(null, b, mk({ id: 'd', groups: ['Démon'] }), catalogueDuProcessus()).has('5,5')).toBe(true);
-    expect(occupied(null, b, mk({ id: 'h', groups: ['Humain'] }), catalogueDuProcessus()).has('5,5')).toBe(false);
+    const b = battleWith([barrier(['demon'])]);
+    expect(occupied(null, b, mk({ id: 'd', pos: { x: 3, y: 5 }, groups: ['demon'] }), catalogueDuProcessus()).has('5,5')).toBe(true);
+    expect(occupied(null, b, mk({ id: 'h', pos: { x: 3, y: 5 }, groups: ['humain'] }), catalogueDuProcessus()).has('5,5')).toBe(false);
   });
 
   it('occupied : une barrière sans filtre bloque même un vivant', () => {
-    expect(occupied(null, battleWith([barrier()]), mk({ id: 'h', groups: ['Humain'] }), catalogueDuProcessus()).has('5,5')).toBe(true);
+    expect(occupied(null, battleWith([barrier()]), mk({ id: 'h', pos: { x: 3, y: 5 }, groups: ['humain'] }), catalogueDuProcessus()).has('5,5')).toBe(true);
   });
 });
 
@@ -148,7 +149,7 @@ describe('intégration : lancerLeCombat sème les pièges de la scène dans batt
     const zones = banc.getState().battle!.zones ?? [];
     const pit = zones.find((z) => z.label === 'Fosse à pieux')!;
     expect(pit).toBeTruthy();
-    expect(pit.permanent).toBe(true);
+    expect(pit.duration).toEqual({ scale: 'permanent' });
     expect(pit.tiles).toEqual([{ x: 16, y: 11 }]);
   });
 });

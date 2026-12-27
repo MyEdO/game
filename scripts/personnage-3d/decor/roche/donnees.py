@@ -30,6 +30,8 @@ grotte, que nomment les leurs. Le catalogue n'a ni calcite humide de grotte pour
 mousse ou lichen pour le rocher et le menhir, ni mortier pour les gravats. Aucun emplacement de palette ne nomme la
 pierre : elle prend `corps` ; l'ombre, `accent`."""
 
+REFERENCES = ("aucune illustration au corpus",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 ROCHE = {"pierre": ("corps", "pierre-atre")}
 MATERIAUX = {"rocher": ROCHE, "menhir": ROCHE, "stalagmite": ROCHE, "gravats": ROCHE, "trilithe": ROCHE,

@@ -30,6 +30,8 @@ Matières : celles des recettes ; en plus, pour ce que montre le dessin : `email
 pour les verres du vitrail et les livres, `velours` pour ses verres violets, `cuir-tanne` et `papier` pour les livres,
 `feuillage` pour le lierre, `ombre` pour un trou de solive, le foyer et la rose, `cire` pour les cierges."""
 
+REFERENCES = ("dessin `svg` de la fiche dans `src/data/props.json`",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 PIERRE = {"pierre": ("corps", "pierre-atre")}
 BOIS = {"bois": ("bois", "bois-chene")}

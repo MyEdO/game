@@ -14,6 +14,8 @@ import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset }
 import { dawnMinute, dayIndex } from './clock';
 import { evalCondition, type Condition, type MagieEnLecture } from './flowCore';
 import { castBlockedBy, priestCult } from './magic';
+import { qualitesDeLObjet } from './qualities/dispatch';
+import { memeSource, sommeilDesObjetsMagiques } from './suspension';
 import { itemLabel, recomputeLoadout } from './items';
 import { loseWounds } from './conditions';
 import { capricesDe, type RuneReveillee } from './defautDeRune';
@@ -55,8 +57,8 @@ export function sousSaMagie(condition: Condition, c: Combatant, it: Pick<ItemIns
   return evalCondition(condition, { flags: {}, gameTime: ou.gameTime, magie }, cat);
 }
 
-/** L'état de `it`, que tient `c`, sous `ou` : ses Qualités, depuis quand il le tient, et la Particularité qui l'endort. */
-function etatDeLaMagie(c: Combatant, it: ItemInstance, ou: CirconstancesDeLaMagie, cat: Catalogue): Pick<ItemInstance, 'qualities' | 'tenuDepuis' | 'magieEndormie'> {
+/** L'état de `it`, que tient `c`, sous `ou` : ses Qualités, depuis quand il le tient, et ce qui l'endort : `tue`, qui tait tous ceux du porteur, ou sa Particularité. */
+function etatDeLaMagie(c: Combatant, it: ItemInstance, tue: ItemInstance['magieEndormie'], ou: CirconstancesDeLaMagie, cat: Catalogue): Pick<ItemInstance, 'qualities' | 'tenuDepuis' | 'magieEndormie'> {
   const durables = it.qualities.filter((q) => !echue(q, ou.gameTime) || entreeDe('qualities', q.id, cat)?.subType === 'particularite');
   const qualities = durables.length === it.qualities.length ? it.qualities : durables;
   const enJeu = qualitesQuiEndorment({ ...it, qualities }, cat);
@@ -66,7 +68,7 @@ function etatDeLaMagie(c: Combatant, it: ItemInstance, ou: CirconstancesDeLaMagi
   const cause = enJeu.find(({ instance, data }) => (data.subType === 'particularite' && echue(instance, ou.gameTime))
     || (data.entretien !== undefined && it.nourriLe !== matinDe(ou.gameTime, cat))
     || (data.magieSi !== undefined && !sousSaMagie(data.magieSi, c, { ...it, tenuDepuis }, ou, cat, instance.arg)));
-  return { qualities, tenuDepuis, magieEndormie: cause?.instance.id };
+  return { qualities, tenuDepuis, magieEndormie: tue && (it.artefact || qualitesDeLObjet({ ...it, qualities }, cat).some((q) => q.caps?.objetMagique)) ? tue : cause && { category: 'qualities', id: cause.instance.id } };
 }
 
 /** Accorde la magie de chaque objet de `c` aux circonstances `ou`, et rejoue `recomputeLoadout` si un objet s'éveille,
@@ -74,10 +76,11 @@ function etatDeLaMagie(c: Combatant, it: ItemInstance, ou: CirconstancesDeLaMagi
 export function synchroniserLaMagieDesObjets(c: Combatant, ou: CirconstancesDeLaMagie, cat: Catalogue): boolean {
   let change = false;
   let rejouer = false;
+  const tue = sommeilDesObjetsMagiques(c);
   for (const it of c.items ?? []) {
-    if (it.magieEndormie === undefined && !it.tenuDepuis && !qualitesQuiEndorment(it, cat).length) continue;
-    const etat = etatDeLaMagie(c, it, ou, cat);
-    const bascule = etat.magieEndormie !== it.magieEndormie || etat.qualities !== it.qualities;
+    if (!tue && it.magieEndormie === undefined && !it.tenuDepuis && !qualitesQuiEndorment(it, cat).length) continue;
+    const etat = etatDeLaMagie(c, it, tue, ou, cat);
+    const bascule = (etat.magieEndormie !== it.magieEndormie && !memeSource(etat.magieEndormie, it.magieEndormie)) || etat.qualities !== it.qualities;
     if (!bascule && etat.tenuDepuis === it.tenuDepuis) continue;
     for (const cle of ['qualities', 'tenuDepuis', 'magieEndormie'] as const) {
       if (etat[cle] === undefined) delete (it as Partial<ItemInstance>)[cle];

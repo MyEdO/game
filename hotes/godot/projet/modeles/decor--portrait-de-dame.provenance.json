@@ -1,0 +1,13 @@
+{
+  "model": "decor--portrait-de-dame.glb",
+  "model_sha256": "05654d67818685a9f4a6bf88bb94e754e2f8d2458881845cf5d35cf4b4784f1c",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

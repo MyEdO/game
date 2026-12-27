@@ -341,19 +341,20 @@ function elementsDeLaListe(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur:
   const element = elementDuNoeud(f.noeud);
   const elements = liste.flatMap((e, rang) => {
     if (!dessines(rang)) return [];
-    const { label } = champ(e, rang);
+    const range = champ(e, rang);
+    const { label } = range;
     const la = [...ici, rang];
     return [
-      ...elementsDuChamp(ecrivain, champ(e, rang), e, la, identiteTenue(f.noeud, e)),
+      ...elementsDuChamp(ecrivain, range, e, la, identiteTenue(f.noeud, e)),
       ...identiteDeLElement(ecrivain, f, e, la),
       ...(dessine(ecrivain.branches, `${id}/${rang}/retirer`) ? [bouton(`${id}/${rang}/retirer`, t('ecran.formulaire.valeur.retirer', { libelle: label }), ecrire(ecrivain, la))] : []),
       ...(rang && dessine(ecrivain.branches, `${id}/${rang}/monter`) ? [bouton(`${id}/${rang}/monter`, t('ecran.formulaire.valeur.monter', { libelle: label }), ecrivain.emballe({ geste: 'monter', porteur: ecrivain.porteur, chemin: la }))] : []),
     ];
   });
-  const ajouter = ajoutALaListe(ecrivain, f, liste, ici, element);
-  if (!ajouter) return [elementDeValeur(id, ecrivain, ici, f, argumentDeValeur(f, valeur, ici))];
-  const ajout = ajoutDessine ? [ajouter] : [];
-  return valeur === undefined ? ajout : [ligne(id, f.label), ...elements, ...ajout];
+  const ajout = ajoutDessine || valeurNeuveDe(element, cat) === undefined ? ajoutALaListe(ecrivain, f, liste, ici, element) : null;
+  if (ajout === undefined) return [elementDeValeur(id, ecrivain, ici, f, argumentDeValeur(f, valeur, ici))];
+  const ajouts = ajout && ajoutDessine ? [ajout] : [];
+  return valeur === undefined ? ajouts : [ligne(id, f.label), ...elements, ...ajouts];
 }
 
 /** « Ajouter » au rang neuf `rangNeuf` de la liste du champ `f`, d'id `valeur/<chemin>/ajouter`, là où son contexte

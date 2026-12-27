@@ -41,6 +41,21 @@ describe('les dés d’un tirage d’op', () => {
     expect(seul.items).toEqual([]);
   });
 
+  it('`objetPerdu` parmi les objets magiques : l’ordinaire est épargné, un seul part sans dé, aucun se dit (Lustria 53 l.73)', () => {
+    const op: GameOp = { op: 'objetPerdu', tirage: 'auHasard', magiques: true };
+    const magique = cat['qualities.json'].find((q) => q.capabilities?.objetMagique)!;
+    const c = avecObjets('dague', 'lance', 'hallebarde');
+    const [ordinaire, ...magiques] = c.items!;
+    for (const o of magiques) o.qualities = [{ id: magique.id }];
+    expect(jouer(c, op, 2)).toEqual([{ n: 1, sides: 2 }]);
+    expect(c.items).toEqual([ordinaire, magiques[0]]);
+    jouer(c, op);
+    expect(c.items).toEqual([ordinaire]);
+    jouer(c, op);
+    expect(c.items).toEqual([ordinaire]);
+    expect(applyOps(c, [op], CONTEXTE).flatMap((l) => (l.sorte === 'sansObjet' ? [l.raison] : []))).toEqual([{ op: 'objetPerdu' }]);
+  });
+
   it('`grantTrait` à Cible tirée : le dé de la table des Cibles (EDOC 12 l.217)', () => {
     const c = combattantDeTest({ id: 'h', kind: 'heros' });
     const op = { op: 'grantTrait', trait: { id: 'haine' }, cible: { pick: 1, table: { id: 'obsessions' } } } as GameOp;
@@ -65,6 +80,14 @@ describe('les dés d’un tirage d’op', () => {
     expect(demandesDeDes([op], c, ctx as never).map((d) => d.spec)).toEqual([{ n: 1, sides: associees.length }]);
     applyOps(c, [op], { ...ctx, des: new Map([['#0.competence', 2]]) } as never);
     expect(c.activeEffects![0].passive).toEqual([{ op: 'skillMod', skill: { id: associees[1] }, mod: -10 }]);
+  });
+
+  it('un dé qu’une somme ou un produit change ne porte pas l’unité de son champ (LDB 40 l.70)', () => {
+    const c = combattantDeTest({ id: 'h', kind: 'heros' });
+    const de = { dice: { n: 1, sides: 10 } };
+    const unites = [de, { sum: [de, { sinPoints: true }] }, { times: [de, 2] }]
+      .flatMap((durationDays) => demandesDeDes([{ op: 'deitySkillMod', pick: 'all', mod: -10, durationDays } as GameOp], c, { ...CONTEXTE, divinite: 'sigmar' }).map((d) => d.unite));
+    expect(unites).toEqual(['jours', undefined, undefined]);
   });
 
   it('`push` au hasard : un dé sur les huit caps, et la poussée part au cap tombé (VDM 11 l.273)', () => {

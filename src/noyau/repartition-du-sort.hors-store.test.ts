@@ -10,6 +10,8 @@ import { flowSchema } from '../data/schemas/grammaire/mecanique';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { stacks } from '../engine/conditions';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -20,7 +22,7 @@ import { netDuTest } from './contre-sort.testkit';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { etatInitialDuJeu, type BattleState } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
-import { spellActionValue } from './monde/aiSpellValue';
+import { harmOfOps, spellActionValue } from './monde/aiSpellValue';
 import { emptyScene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';
 
@@ -32,6 +34,7 @@ function auCombat({ lanceurEn = 'heros', ciblesEn = 'ennemi', groupes = [], sieg
   const lanceur = combattantDeTest({ id: 'l', label: 'L', kind: lanceurEn, pos: { x: 4, y: 4, z: 0 }, characteristics: { 'force-mentale': 80, intelligence: 40, sociabilite: 40 }, wounds: blessuresDeBase(60) });
   const cibles = CIBLES.map((id, i) => combattantDeTest({ id, label: id.toUpperCase(), kind: ciblesEn, groups: groupes, pos: { x: 3 + i, y: 5, z: 0 }, wounds: blessuresDeBase(60) } as Partial<Combatant>));
   const tous = [lanceur, ...cibles];
+  for (const c of tous) { c.items = [{ ...itemFromTrappingById('epee', idsDeTest, undefined, undefined, CAT)!, equipped: true }]; recomputeLoadout(c, CAT); }
   const order = tous.map((c) => c.id);
   const battle: BattleState = {
     combatants: tous, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,
@@ -176,7 +179,8 @@ describe('Qui désigne', () => {
     const { qui } = auCombat({ lanceurEn: 'ennemi', ciblesEn: 'heros' });
     const geyser = entreeDe('spells', 'geyser', CAT)!;
     const valeur = (covered: string[], drDOption: number) => spellActionValue(qui('l'), geyser, { kind: 'area', covered: covered.map(qui) }, { landProb: 1, refEnemy: null, horizon: 3, catalogue: CAT, drDOption });
-    const sonne = entreeDe('etats', 'sonne', CAT)!.aiThreat ?? 1;
+    const sonne = harmOfOps(qui('l'), qui('c1'), [{ op: 'condition', id: { id: 'sonne' } }], CAT, undefined);
+    expect(sonne).toBeGreaterThan(0);
     expect(valeur(CIBLES, 2) - valeur(CIBLES, 0)).toBeCloseTo(sonne);
     expect(valeur(CIBLES, 4) - valeur(CIBLES, 0)).toBeCloseTo(2 * sonne);
   });

@@ -4,6 +4,7 @@
  * (`misHorsDeCombat`), et `onDeath` au passage à la mort ; `onZeroWounds` avant eux, à chaque chute à 0 Blessure (#5578).
  * LDB 85 l.17, l.98.
  */
+import { issueDeMarge } from '../engine/issueDeTest';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { ValeurDeRegle } from '../data/schemas/_ids.generated';
@@ -162,7 +163,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     E.wounds.current = 1;
     poserLEtat(E, COND.hemorragique, 1, cat(), { auteur: null });
     const arme = { label: 'Tromblon', type: 'distance', range: 20, damage: { flat: 8, plusBF: false }, qualities: [{ id: 'tir-de-zone', value: 3 }] } as never;
-    resolveWeaponArea(g, banc.setState, { passe: PASSE, attacker: H, primaryTarget: T, weapon: arme, damage: 8, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 5 }, () => () => [E]);
+    resolveWeaponArea(g, banc.setState, { passe: PASSE, attacker: H, primaryTarget: T, weapon: arme, damage: 8, jet: { roll: 31, critical: false }, issue: issueDeMarge(0), location: 'corps', distanceTiles: 5 }, () => () => [E]);
     expectHorsDeCombatPar(E, H);
   });
 
@@ -178,7 +179,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
 
   it('la zone d’un sort (`prisesDuRound`) : l’auteur est son lanceur (`casterId`)', () => {
     const { H, E } = duel('ennemi');
-    const zone = { label: 'Zone', tiles: [E.pos!], rounds: 3, casterId: H.id, perRound: surLOccupant({ op: 'condition', id: { id: 'inconscient' } }) } as never;
+    const zone = { label: 'Zone', tiles: [E.pos!], duration: { scale: 'rounds', left: 3 }, casterId: H.id, perRound: surLOccupant({ op: 'condition', id: { id: 'inconscient' } }) } as never;
     passerUnRoundDansLesZones([zone], g().battle!.combatants, battleRng(), cat());
     expectHorsDeCombatPar(E, H);
   });
@@ -186,7 +187,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
   it('le dé de la zone d’un sort tombe à sa porte à la fin du Round, l’auteur reste son lanceur. LDB 48 l.252', () => {
     const { H, E } = duel('ennemi');
     E.wounds = blessuresDeBase(8, 8, E);
-    g().battle!.zones = [{ label: 'Zone', tiles: [E.pos!], rounds: 3, casterId: H.id, perRound: surLOccupant(
+    g().battle!.zones = [{ label: 'Zone', tiles: [E.pos!], duration: { scale: 'rounds', left: 3 }, casterId: H.id, perRound: surLOccupant(
       { op: 'wounds', amount: { dice: { n: 1, sides: 10, plus: 6 } }, ignoreTB: true, ignoreAP: true }, { op: 'condition', id: { id: 'en-flammes' } },
     ) }] as never;
     runCombatHooks('onRoundEnd', { get: g, set: banc.setState, battle: g().battle!, sink: () => {} } as never);
@@ -210,7 +211,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
   it('la manœuvre (`appliquerLaManoeuvreSurCible`) : l’auteur est l’attaquant', () => {
     const { H, E } = duel('ennemi');
     const manoeuvre = { id: 'manoeuvre-de-test', effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'inconscient' } }] } } }] } as never;
-    appliquerLaManoeuvreSurCible(g, banc.setState, { attackerId: H.id, targetId: E.id, def: manoeuvre, indice: 0, margin: 0 });
+    appliquerLaManoeuvreSurCible(g, banc.setState, { attackerId: H.id, targetId: E.id, def: manoeuvre, indice: 0 });
     expectHorsDeCombatPar(E, H);
   });
 
@@ -220,7 +221,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     const pertes: string[] = [];
     const off = bus.on(EVT.ANIM_FLOAT, (d) => { if (d.kind === 'blessures') pertes.push(d.text); });
     const etreinte = garanti(findManeuverById('etreinte-glaciale'), 'etreinte-glaciale', 'manœuvre');
-    appliquerLaManoeuvreSurCible(g, banc.setState, { attackerId: H.id, targetId: E.id, def: etreinte, indice: 0, margin: 2 });
+    appliquerLaManoeuvreSurCible(g, banc.setState, { attackerId: H.id, targetId: E.id, def: etreinte, indice: 0, issues: { attaquant: issueDeMarge(2), cible: issueDeMarge(-2) } });
     expect([vivant(E).wounds.current, hasCondition(vivant(E), COND.aTerre, cat()), pertes]).toEqual([5, false, []]);
     expect(draineCascade(g, 20, () => 4)[0]).toBe('operationsDe');
     off();

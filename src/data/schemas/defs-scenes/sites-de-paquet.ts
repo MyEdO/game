@@ -104,6 +104,7 @@ function sitesDeFlow(flow: Flow<unknown>, chemin: Chemin, ou: Ou, out: Sortie): 
       case 'sequence':
       case 'pourChaque':
       case 'quantite':
+      case 'repeter':
         return;
       default:
         noeud satisfies never;

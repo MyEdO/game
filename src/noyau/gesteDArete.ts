@@ -44,7 +44,9 @@ import { estJete } from '../engine/tests';
 import { ouvrirLesDegatsDeChute, effectTargets, openSkillTest } from './combatEffects';
 import { condCtx } from './bourseFlow';
 import { combatConditionCtx } from './combat/flowEval';
+import { faitsDuLieu } from './faitsDuLieu';
 import { placeCombatant } from './monde/spawn';
+import { applyZoneCrossings } from './combatPlacement';
 import { t } from '../i18n';
 import { touchActors } from './combatOrParty';
 import { arriveeOccupee } from './monde/combatGeometry';
@@ -53,7 +55,7 @@ import { refuserGeste } from './refusVisible';
 import { avecLeContexteDEtat } from '../engine/flowCore';
 import { hasAutoClimb, hasClimbFullSpeed } from '../engine/traits/dispatch';
 import { planClimb } from './monde/climbMove';
-import { gesteDuPortail, poserLeGroupe, type GesteDuPortail } from './marcheDuGroupe';
+import { barreAuGroupe, gesteDuPortail, poserLeGroupe, type GesteDuPortail } from './marcheDuGroupe';
 import { evDuGeste, prolonger } from './combatLog';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { effectiveTalents } from '../engine/talentEffects';
@@ -180,8 +182,10 @@ function reglerLaChute(get: Get, set: Set, chute: ChuteVolontaire, rangees: read
   }
   bus.emit(EVT.SCENE_DIRTY);
   if (mode === 'battle') {
-    for (const { c } of chutes) placeCombatant(c, scene, chute.to, catalogue);
+    const departs = chutes.map(({ c }) => ({ c, depart: { ...garanti(c.pos, c.id, 'case du sauteur') } }));
+    for (const { c } of departs) placeCombatant(c, scene, chute.to, catalogue);
     set(touchActors(get()));
+    for (const { c, depart } of departs) applyZoneCrossings(get, set, c, depart, [{ ...chute.to }]);
   } else poserLeGroupe(get, set, { ...chute.to });
   // Les 1d10 de TOUS les tombants s'ouvrent ENSEMBLE (`ouvrirLesDegatsDeChute`, patron de l'Effet `fall` à plusieurs
   // cibles et de `collapseStructure`) : la séquence compte d'emblée chaque dé de la chute.
@@ -334,13 +338,14 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
       set({ battle: { ...get().battle!, ...(plan.kind === 'test' ? { acted: true } : depenserLeMouvement(battle, mover, enPartie ? reste : cost, cat, fuit)), log, action: null, reachable: new Map(), preview: null } });
       if (accroche) return void gravir(get, set, mover, to, enPartie ? metresGravis(reste, marche) : Infinity, retour);
       bus.emit(EVT.SCENE_DIRTY);
+      if (plan.kind === 'free') applyZoneCrossings(get, set, mover, from, [to]);
     } else if (plan.kind === 'free') {
       poserLeGroupe(get, set, to);
     }
     if (plan.kind === 'test') {
-      const contexte = battle ? combatConditionCtx(mover, {}) : condCtx(get);
+      const contexte = battle ? combatConditionCtx(mover, {}, faitsDuLieu(get)) : condCtx(get);
       const { flow, escalade } = plan;
-      openSkillTest(get, set, avecLeContexteDEtat(flow).test, contexte, flow.reussite, flow.echec, { ...(battle ? { actorId: mover.id } : {}), escalade });
+      openSkillTest(get, set, avecLeContexteDEtat(flow, get().catalogue).test, contexte, flow.reussite, flow.echec, { ...(battle ? { actorId: mover.id } : {}), escalade });
     }
   },
   /** Chute VOLONTAIRE (LDB 15 l.82) : depuis `from` (case du sauteur) vers `to` (case cardinale plus
@@ -404,6 +409,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     const log = prolonger(get(), battle.log, [evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'franchir', passage: 'rebord' })]);
     set({ battle: { ...battle, ...depenserLeMouvement(battle, mover, cout, cat, fuit), log, action: null, reachable: new Map(), preview: null } });
     bus.emit(EVT.SCENE_DIRTY);
+    applyZoneCrossings(get, set, mover, from, [plan.to]);
   },
 };
 
@@ -415,6 +421,7 @@ export function creerActionsDeFranchissement(get: Get, set: Set) {
       const de = verdict.case;
       const { escalade } = verdict.mobile;
       if (escalade) return memeCase(vers, de) || (vers.x === escalade.arrivee.x && vers.y === escalade.arrivee.y) ? CORPS_DU_FRANCHISSEMENT.escalade(get, set, verdict, de, vers) : void refuserGeste(get, set, { motif: 'surLaParoi', qui: nomDe(verdict.mobile) });
+      if (!verdict.battle && barreAuGroupe(get(), vers)) return void refuserGeste(get, set, { motif: 'horsDePas' });
       if (capacitesDuPas(verdict.scene, de, vers, verdict.mobile).includes(geste)) return CORPS_DU_FRANCHISSEMENT[geste](get, set, verdict, de, vers);
       const plan = planFranchissement(verdict.scene, de, vers, get().catalogue, verdict.mobile);
       refuserGeste(get, set, { motif: plan.kind === 'none' ? REFUS_FRANCHISSEMENT[plan.raison] : 'franchissementNonOffert' });

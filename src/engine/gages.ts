@@ -6,6 +6,7 @@ import { BOURSE_TRAPPING_ID } from './bourse';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { catalogueDu } from './catalogueDu';
 import { dayIndex, semainesCompletes } from './clock';
+import { valeurDeLEquipement } from './items';
 import { fromBrass, statusBudgetBrass, toBrass, type Money, type Status } from './money';
 import type {
   Combatant,
@@ -34,7 +35,7 @@ export function gagesHebdo({ tier, standing }: Status, cat: Catalogue = catalogu
 
 /** La semaine de gages d'un engagé au Statut `statut` à qui l'on a promis `promis` sous de cuivre : la plus haute des deux.
  *  LDB 75 l.5 ; valeur maison MyEdO/game#5602 */
-export const gagesConvenus = (statut: Status, promis = 0, cat: Catalogue = catalogueDuProcessus(), conscience?: string): Money =>
+const gagesConvenus = (statut: Status, promis = 0, cat: Catalogue = catalogueDuProcessus(), conscience?: string): Money =>
   fromBrass(Math.max(toBrass(gagesHebdo(statut, cat, conscience)), promis));
 /** `h`, à la tête de sa compagnie, sans contrat (`Combatant.gages`) ; un détaché garde le sien. LDB 75 l.5 ; MyEdO/game#7018 */
 export function sansSesGages(h: Combatant): Combatant {
@@ -54,11 +55,18 @@ export function francTireur(h: Pick<Combatant, 'creatureId'>, cat: Catalogue): F
 }
 
 /** Ce que coûte l'engagé `h` au Statut `statut` : sa semaine, celle que fixe sa fiche de franc-tireur ou celle de son Statut
- *  et de ce qu'on lui a promis, `promis` sous de cuivre (`gagesConvenus`), et la prime d'un franc-tireur, en semaines de ces gages, due une fois, à l'engagement. LDB 75 l.5 ; MyEdO/game#5215 */
-export function contratDe(h: Pick<Combatant, 'creatureId' | 'conscience'>, statut: Status, cat: Catalogue, promis?: number): { semaine: Money; prime?: Money } {
-  const franc = francTireur(h, cat);
-  const semaine = franc?.weekly ?? gagesConvenus(statut, promis, cat, h.conscience);
-  return { semaine, ...(franc?.semaines && { prime: fromBrass(toBrass(semaine) * franc.semaines) }) };
+ *  et de ce qu'on lui a promis, `promis` sous de cuivre (`gagesConvenus`) ; sa prime, due une fois, à son engagement, absente
+ *  s'il est déjà à gages : les semaines que fixe l'embauche de sa créature, sinon la part `gages-equipement-pct` de la valeur
+ *  de son équipement, Bourse exclue (`valeurDeLEquipement`) ; et son avance, sa première semaine et cette prime. LDB 75 l.5 ;
+ *  MyEdO/game#5215 ; MyEdO/game#7875 */
+export function contratDe(h: Pick<Combatant, 'creatureId' | 'conscience' | 'items' | 'gages'>, statut: Status, cat: Catalogue, promis?: number): { semaine: Money; prime?: Money; avance: Money } {
+  const semaine = francTireur(h, cat)?.weekly ?? gagesConvenus(statut, promis, cat, h.conscience);
+  const embauche = entreeDe('creatures', h.creatureId, cat)?.embauche;
+  const equipement = { items: h.items?.filter((i) => i.trappingId !== BOURSE_TRAPPING_ID) };
+  const prime = h.gages ? 0
+    : embauche && !('daily' in embauche) ? toBrass(semaine) * (embauche.semaines ?? 0)
+      : Math.round(valeurDeLEquipement(equipement, cat) * regle('gages-equipement-pct', cat) / 100);
+  return { semaine, ...(prime && { prime: fromBrass(prime) }), avance: fromBrass(toBrass(semaine) + prime) };
 }
 
 /** L'objet `item` est-il au franc-tireur `h` qui le porte, et ne le quitte pas : son équipement propre

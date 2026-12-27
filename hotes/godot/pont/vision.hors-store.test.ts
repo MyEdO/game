@@ -18,6 +18,7 @@ import { combattantEnVue } from '../../../src/noyau/visionDuGroupe';
 import { lancerLeScenario } from '../../../src/noyau/lancementDeScenario';
 import { lancementDuScenario } from '../../../src/scenes/test-scenarios/_shared';
 import type { Combatant, Jeu } from '../../../src/noyau/index';
+import { positionPosee } from '../../../src/noyau/monde/spawn';
 import { testScenarios } from '../../../src/scenes/test-scenarios/index';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { depuisBase64 } from '../../../src/lib/base64';
@@ -245,7 +246,8 @@ describe('casesDesCibles — un couple monté partage sa case', () => {
     const [cavalier, monture] = ['pirate-1', 'pirate-2'];
     const battle = etat().battle!;
     const chasseur = battle.combatants.find((c) => c.id === 'chasseur-de-test')!.pos!;
-    const pos = { ...chasseur, x: chasseur.x - 1, y: chasseur.y + 1 };
+    const pos = [[1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0]].map(([x, y]) => positionPosee(etat().scene, { ...chasseur, x: chasseur.x + x, y: chasseur.y + y }))
+      .find((p) => p.h === chasseur.h && !battle.combatants.some((c) => c.pos?.x === p.x && c.pos.y === p.y && c.pos.z === p.z))!;
     const couple: Record<string, Partial<Combatant>> = { [cavalier]: { mountId: monture, pos }, [monture]: { riderId: cavalier, pos } };
     banc.setState({ battle: { ...battle, turn: battle.order.indexOf('chasseur-de-test'), combatants: battle.combatants.map((c) => ({ ...c, ...couple[c.id] })) } });
     const { combat } = projeter(etat(), 0, 0, PROJECTION_SANS_BORNE);

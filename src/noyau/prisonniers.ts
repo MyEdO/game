@@ -35,7 +35,16 @@ import {
   type Captif,
 } from './captifs';
 import { posteDuHeros } from './chefsDePoste';
-import { avecLaCompagnie, compagnieParId, designeLaCompagnie, effectifDeLaCompagnie, hommesDebout, membresDebout, reserveDuHeros } from './compagnies';
+import {
+  avecLaCompagnie,
+  compagnieParId,
+  designeLaCompagnie,
+  effectifDeLaCompagnie,
+  hommesDebout,
+  membresDebout,
+  partieDUneBande,
+  reserveDuHeros,
+} from './compagnies';
 import { commandeLeLieu, ecrireLesPrisonniers, engagerEnFiche, factionDuTenant, rejoindreUnLieu, rendreLaGarde, reprendreSonPoste } from './garde';
 import { attendusParLaJustice } from './justiceDuTour';
 import { capturer, ecrireLeDetenu, liberer, payerLAmende, remettreALaCompagnie } from './justiceFlow';
@@ -242,10 +251,11 @@ export const refusDePayer = (s: EnJeu, { detenu }: Pick<Captif, 'detenu'>, monta
   refusDuMontant(s, fromBrass(montant), detenu ? payeursDeLAmende(s, { heros: detenu.heros, compagnie }) : { compagnie });
 
 /** Qui peut payer `montant` sous pour le captif `c` : sa compagnie, ou d'un lot, une que l'IA mène dans sa faction ; à défaut, et hors d'un héros de joueur, la ville que tient
- *  sa faction et dont la caisse y suffit. Une compagnie de joueur en décide elle-même. `undefined` : personne. PUR. */
+ *  sa faction et dont la caisse y suffit. Une compagnie de joueur en décide elle-même, et une de l'IA dont la partie d'une bande ne porte pas les
+ *  membres (`partieDeLaBande`, MyEdO/game#7875), au monde. `undefined` : personne. PUR. */
 export function payeurDe(s: EnJeu, c: Captif, montant: number): { compagnie: Compagnie } | { lieu: IdDeLieu; g: Gouvernement } | undefined {
   const sienne = c.detenu && compagnieParId(s, c.detenu.compagnie);
-  const compagnie = (sienne ? [sienne] : s.compagnies.filter((x) => x.pilotage && x.faction === c.faction)).find((x) => !x.pilotage || refusDePayer(s, c, montant, x.id) === null);
+  const compagnie = (sienne ? [sienne] : s.compagnies.filter((x) => x.pilotage && x.faction === c.faction)).find((x) => !x.pilotage || (partieDUneBande(s) && !x.reserve.length) || refusDePayer(s, c, montant, x.id) === null);
   if (compagnie) return { compagnie };
   for (const place of c.faction === undefined ? [] : s.worldMap?.places ?? []) {
     const tenant = tenantDe(s, { lieu: place.id });
