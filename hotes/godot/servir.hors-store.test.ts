@@ -385,6 +385,84 @@ describe('servir, les villes de l’Atelier', () => {
   const ecrire = (corps: unknown) => fetch(`${url}villes/bourg`, { method: 'PUT', body: typeof corps === 'string' ? corps : JSON.stringify(corps) });
   const attendues = (...ids: string[]) => tableTotale(ids, (id) => empreinte(VILLE.secteurs.find((s) => s.id === id)));
 
+  it('lit le relevé déclaré et ne remplace que la fiche et les postes édités sous leur empreinte', async () => {
+    const projet = join(depot, 'projets/ailleurs');
+    const releve = join(projet, 'releve/habitants.json');
+    const route = 'villes/bourg/habitants';
+    const adresse = url + route;
+    const poste = { x: 1, z: 2, lacet: 30, poste: true, solM: 4 };
+    const horaires = (position = poste) => [{ debut: 0, fin: 480, tournee: ['auberge', position] }];
+    const fiche = { id: 'a', nom: 'A', modele: 'homme', pieces: ['robe', 'bottes'], coiffure: { id: 'barbe-courte' }, horaires: horaires(), repliques: ['Bonjour'] };
+    const voisin = { ...fiche, id: 'b' };
+    const initial = [{ ...fiche, emploi: 'guet' }, voisin];
+    const texte = JSON.stringify(initial);
+    const empreinte = hash32(texte);
+    const envoyer = (habitant: unknown, version = empreinte) => fetch(adresse, { method: 'PUT', body: JSON.stringify({ habitant, empreinte: version }) });
+    mkdirSync(join(projet, 'releve/habitants'), { recursive: true });
+    mkdirSync(join(depot, 'src/data'), { recursive: true });
+    writeFileSync(join(depot, 'src/data/garde-robe.json'), JSON.stringify([
+      ...['robe', 'chemise', 'bottes', 'beret', 'cape'].map((id) => ({ id, kind: 'piece' })),
+      { id: 'cheveux-nattes', kind: 'coiffure' },
+      { id: 'beret-de-parade', kind: 'variante', piece: { id: 'beret' } }, { id: 'barbe-courte', kind: 'coiffure' },
+    ]));
+    writeFileSync(join(projet, 'releve/habitants/index.json'), JSON.stringify({ modeles: [{
+      id: 'homme', fichier: 'homme.glb', formesDeTete: ['nez_fort'], groupesDePieces: [{ pieces: ['robe', 'chemise'], obligatoire: true }, { pieces: ['bottes'], obligatoire: true }],
+    }] }));
+    writeFileSync(join(projet, 'arrivees-quartiers.json'), JSON.stringify({ document: 'bourg', ville: 'villes/ville-test' }));
+    expect((await fetch(adresse)).status).toBe(404);
+    writeFileSync(releve, texte);
+    expect((await fetch((await demarrer()) + route)).status).toBe(404);
+    expect((await fetch(url + 'villes/ailleurs/habitants')).status).toBe(404);
+    expect((await fetch(url + 'villes/ailleurs%2Freleve/habitants', { method: 'PUT' })).status).toBe(404);
+    expect((await fetch(adresse, { method: 'DELETE' })).status).toBe(405);
+    const lu = await fetch(adresse);
+    expect(lu.headers.get('cache-control')).toBe('no-store');
+    expect(await lu.json()).toEqual({ habitants: initial, empreinte });
+    const indisponible = await envoyer({ ...fiche, pieces: [...fiche.pieces, 'beret'] });
+    expect(indisponible.status).toBe(422);
+    expect((await indisponible.json()).raison).toContain('modèle indisponible');
+    const glb = join(web, 'villes/ville-test/releve/habitants/homme.glb');
+    mkdirSync(dirname(glb), { recursive: true });
+    const materials = ['robe', 'bottes', 'beret', 'barbe-courte'].map((id) => ({
+      extras: { portee: { champ: id === 'barbe-courte' ? 'coiffure' : 'piece', id } },
+    }));
+    writeFileSync(glb, ecrireGlb({ asset: { version: '2.0' }, materials }, null));
+    for (const faute of [{ coiffure: { id: 'cheveux-nattes' } }, { pieces: [...fiche.pieces, 'cape'] }]) {
+      const absent = await envoyer({ ...fiche, ...faute });
+      expect(absent.status).toBe(422);
+      expect((await absent.json()).raison).toContain('absent du modèle homme');
+    }
+    for (const faute of [
+      { id: 'absent' }, { modele: 'autre' }, { nom: ' ' }, { pieces: ['robe', 'robe'] }, { coiffure: {} },
+      { posture: null }, { posture: ['attentive'] }, { posture: 'inconnue' }, { posture: 'constructor' },
+      { variantesPieces: { beret: { id: 'beret-de-parade' } } }, { variantesPieces: { robe: {} } },
+      { pieces: ['bottes'] }, { pieces: [...fiche.pieces, 'chemise'] }, { pieces: [...fiche.pieces, 'inconnue'] },
+      { pieces: [...fiche.pieces, 'beret-de-parade'] }, { coiffure: { id: 'robe' } }, { coiffure: { id: 'inconnue' } },
+      { variantesPieces: { robe: { id: 'beret-de-parade' } } }, { variantesPieces: { robe: { id: 'inconnue' } } },
+      { formesDeTete: { visage_inverse: 0.5 } }, { formesDeTete: { nez_fort: 2 } }, { repliques: [] }, { repliques: [1] }, { emploi: 'autre' }, { horaires: [] },
+      { horaires: horaires({ ...poste, solM: 5 }) }, { horaires: horaires({ ...poste, lacet: NaN }) },
+      { horaires: [{ debut: 0, fin: 480, tournee: ['quai', poste] }] },
+    ]) {
+      const refus = await envoyer({ ...fiche, ...faute });
+      expect(refus.status).toBe(422);
+      expect((await refus.json()).raison).toContain('id' in faute ? faute.id : fiche.id);
+    }
+    expect(readFileSync(releve, 'utf8')).toBe(texte);
+    const modifie = { ...fiche, nom: 'Anna', pieces: [...fiche.pieces, 'beret'], variantesPieces: { beret: { id: 'beret-de-parade' } }, coiffure: undefined, formesDeTete: { nez_fort: 0.4 },
+      horaires: horaires({ ...poste, x: -3, z: 4, lacet: 90 }), repliques: ['Halte !'], posture: 'attentive' };
+    const succes = await envoyer(modifie);
+    expect(succes.status).toBe(200);
+    const ecrit = readFileSync(releve, 'utf8');
+    expect(ecrit.split('\n')).toHaveLength(5);
+    expect(await succes.json()).toEqual({ empreinte: hash32(ecrit) });
+    expect((await envoyer(fiche)).status).toBe(409);
+    expect(readFileSync(releve, 'utf8')).toBe(ecrit);
+    expect(await (await fetch(adresse)).json()).toEqual({ habitants: [{ ...modifie, emploi: 'guet' }, voisin], empreinte: hash32(ecrit) });
+    const retour = await envoyer(fiche, hash32(ecrit));
+    expect(retour.status).toBe(200);
+    expect((await (await fetch(adresse)).json()).habitants).toEqual(initial);
+  });
+
   it('GET villes/ rend les ids des fichiers de ville, en no-store ; une autre méthode reçoit 405', async () => {
     poser();
     const r = await fetch(`${url}villes/`);

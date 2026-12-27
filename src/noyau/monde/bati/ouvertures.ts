@@ -165,10 +165,13 @@ function baieDeBalcon(gauche: number, droite: number, sol: number, hauteur: numb
   return { pierre: true, devant: 0.14, contour: cintre(0), encadrement: cintre(0.13) };
 }
 
-function tableaux(a: AtelierDeBati, m: Mur, b: Baie, egout?: number) {
+const enPierre = (matiere?: PlanDuBatiment['matiere']) => matiere === 'stone' || matiere === 'ashlar';
+
+function tableaux(a: AtelierDeBati, m: Mur, b: Baie, egout?: number, matiere?: PlanDuBatiment['matiere']) {
   a.base(m.x, m.z, Math.atan2(-m.nx, m.nz));
   const { fond, ebrasement } = b.fente ?? { fond: -RETOUR_DE_POSE_M, ebrasement: 0 }, d = b.devant;
   const pignon = !b.porte && !b.pierre && egout !== undefined && b.contour.length === 4 && b.contour.every(([, y]) => y >= egout - EPS);
+  const pierre = b.pierre || (!pignon && enPierre(matiere));
   if (pignon) cadreDePignon(a, m, b);
   const milieu = b.contour.reduce((s, [u]) => s + u, 0) / b.contour.length, auFond = (u: number) => u + Math.sign(u - milieu) * ebrasement;
   if (b.fente) {
@@ -181,7 +184,7 @@ function tableaux(a: AtelierDeBati, m: Mur, b: Baie, egout?: number) {
     const longueur = Math.hypot(v - u, h - y);
     if (longueur < EPS) return;
     const du = (y - h) * 0.003 / longueur, dy = (v - u) * 0.003 / longueur;
-    a.face(b.fente ? 'ashlar' : b.pierre ? 'stone' : 'ash', b.fente ? 0xc5b99e : b.pierre ? 0x999187 : 0x916d4c,
+    a.face(b.fente ? 'ashlar' : pierre ? 'stone' : 'ash', b.fente ? 0xc5b99e : pierre ? 0x999187 : 0x916d4c,
       [[auFond(u) + du, y + dy, fond], [auFond(v) + du, h + dy, fond], [v + du, h + dy, d], [u + du, y + dy, d]], longueur / 2, (d - fond) / 2);
     if (b.encadrement && i > 0) {
       const [x, bas] = b.encadrement[i], [z, haut] = b.encadrement[(i + 1) % points.length];
@@ -351,7 +354,7 @@ function doublure(a: AtelierDeBati, e: Emprise3, maison: MaisonMarchande, plan?:
         a.panel('oak', LAMBRIS.cadre, longueur / 2, pied + LAMBRIS.hauteurM - 0.03, 0.026, longueur, 0.06, longueur / 2, 0.03);
       }
     }
-    if ('cote' in bord && matiere !== 'stone') {
+    if ('cote' in bord && !enPierre(matiere)) {
       a.panel('oak', 0x805a3b, longueur / 2, bas, 0.012, longueur, 0.21, longueur / 2, 0.105);
       a.panel('ash', 0x734e34, longueur / 2, (tranche ? haut : story) - 0.19, 0.012, longueur, 0.19, longueur / 2, 0.095);
     }
@@ -498,7 +501,7 @@ export function ouvrirLeBati(scene: Scene, pieces: readonly PieceDeBati[], porte
     joues.rattacher(id, j, 'habillage');
     percer(m, m.pieces, resultat, m.baies);
     const debut = joues.pieces.length;
-    for (const b of m.baies) if (!b.porte) tableaux(joues, m, b, emprises.get(id)!.h);
+    for (const b of m.baies) if (!b.porte) tableaux(joues, m, b, emprises.get(id)!.h, decrits.get(id)?.matiere);
     const seuils = m.baies.filter((b) => b.porte);
     percer(m, joues.pieces.slice(debut), resultat, seuils);
     const apres = joues.pieces.length;

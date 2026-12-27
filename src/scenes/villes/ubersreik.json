@@ -274084,13 +274084,13 @@
        "hauteur": 3.98,
        "teinte": "#47372b",
        "treuil": false,
-       "modele": "croix"
+       "modele": "ferree"
       },
       {
        "type": "fenetre",
        "cote": 0,
        "x": 0,
-       "y": 6.68,
+       "y": 7.15,
        "z": -0.062,
        "w": 1.2,
        "h": 2.59,
@@ -275249,6 +275249,20 @@
       "y": -222.437
      },
      "biaisDeg": 41.13
+    },
+    {
+     "id": "lieu-62-tete-de-loup-de-pierre-1",
+     "pos": {
+      "x": -112.646,
+      "y": -220.761
+     },
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "tete-de-loup-de-pierre"
+     },
+     "biaisDeg": -3.65,
+     "sureleveM": 2.5
     }
    ],
    "batiments": [

@@ -54,6 +54,7 @@ async function monter(racine: HTMLElement, { trace: operations, formulaire, vill
     import('./atelierEmprises'),
   ]);
 
+  let habitants: ReturnType<typeof import('./atelierHabitants').monterAtelierHabitants> | undefined;
   async function voir3d(courant: Etat, repere: RepereTrace) {
     const emprises = emprisesDe(courant);
     const editeur = racine.querySelector<HTMLElement>('.atelier-emprises')!;
@@ -87,8 +88,9 @@ async function monter(racine: HTMLElement, { trace: operations, formulaire, vill
     try {
       const cible = emprises.find((e) => e.id === courant.selection) ?? emprises[0];
       if (!cible) throw new Error('Tracez un bâtiment pour ouvrir l’aperçu 3D.');
+      const ville = preparerVilleDuCommun({ ...donnees.ville, secteurs: courant.secteurs });
       const scene = await ouvrirLaScene(cadre, { scenario, ville: base, releve, vue: '' }, 'aucune', false, signal, true,
-        { ville: donnees, emprises, batiments: batimentsDe(courant), repere, cible });
+        { ville, emprises, batiments: batimentsDe(courant), repere, cible, habitants: habitants ? await habitants(signal) : undefined });
       signal.throwIfAborted();
       Object.assign(globalThis, { immersion: scene.immersion });
       attente.remove();
@@ -110,6 +112,10 @@ async function monter(racine: HTMLElement, { trace: operations, formulaire, vill
       voir3d: (courant) => { void voir3d(courant, trace.repere); },
       ouvrage: ({ secteurs }) => ({ nom: id, contenu: JSON.stringify({ ...donnees.ville, secteurs }) }),
     });
+    if (auDepot && releve) {
+      const { monterAtelierHabitants } = await import('./atelierHabitants');
+      habitants = monterAtelierHabitants(racine, id, base, etat.catalogue, operations);
+    }
   } finally {
     partie.fermer();
   }

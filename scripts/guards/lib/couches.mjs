@@ -157,7 +157,7 @@ export const COUCHES = Object.freeze({
       'hotes/godot/planches.mjs': ['scripts/qc/lib/pngDecode.mjs', 'scripts/qc/lib/pngEncode.mjs'],
       'hotes/godot/recette.mjs': ['scripts/guards/lib/projetsLivres.mjs', 'scripts/qc/lib/pngDecode.mjs', 'scripts/qc/lib/pngEncode.mjs', 'scripts/docs/lib/cibles-registres.mjs'],
       'hotes/godot/servir.d.mts': ['scripts/source/porteDuSource.mjs'],
-      'hotes/godot/servir.mjs': ['scripts/guards/lib/projetsLivres.mjs', 'scripts/source/projetLivre.mjs', 'scripts/source/porteDuSource.mjs', 'scripts/source/prose-source-plugin.mjs', 'scripts/guards/lib/ecritureJsonAtomique.mjs', 'scripts/docs/lib/cibles-registres.mjs', 'scripts/test/verrou.mjs'],
+      'hotes/godot/servir.mjs': ['scripts/guards/lib/projetsLivres.mjs', 'scripts/source/projetLivre.mjs', 'scripts/source/porteDuSource.mjs', 'scripts/source/prose-source-plugin.mjs', 'scripts/guards/lib/ecritureJsonAtomique.mjs', 'scripts/docs/lib/cibles-registres.mjs', 'scripts/test/verrou.mjs', 'scripts/web/declarationsDeVille.mjs'],
     },
     paquetsDOutillage: { 'hotes/godot/asset/evaluateur/': ['three'] },
   },

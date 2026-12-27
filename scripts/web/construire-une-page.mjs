@@ -16,6 +16,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { optionsDeVite, SORTIE_DE_VITE } from './options-de-vite.mjs';
+import { declarationsDeVille } from './declarationsDeVille.mjs';
 import { complements } from './complements.mjs';
 import { proseSource } from '../source/prose-source-plugin.mjs';
 import { assetsDuListage, chargerAssets } from '../../hotes/godot/asset/charger.mjs';
@@ -120,14 +121,9 @@ export async function deposerLesTextures(sortie) {
 
 export function villesDImmersion(projet) {
   const projets = join(KIT, '../../projets'), documents = join(KIT, '../../src/scenes/villes');
-  const declaration = 'arrivees-quartiers.json';
-  const sources = projet ? [projet] : readdirSync(projets, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && existsSync(join(projets, d.name, declaration)))
-    .map((d) => join(projets, d.name)).sort();
   const scenarios = new Set(), bases = new Set(), declares = new Set();
   const identifiant = (id) => typeof id === 'string' && /^[a-zA-Z0-9_-]+$/.test(id);
-  function lire(document, base, source, attendu) {
-    const fichier = source ? join(source, declaration) : document + '.json';
+  function lire(document, base, source, attendu, fichier = document + '.json') {
     if (!identifiant(document) || (source && !identifiant(attendu)))
       throw new Error(`Identifiant de scénario ou de document invalide dans ${fichier}`);
     if (typeof base !== 'string' || !base.split('/').every(identifiant))
@@ -146,10 +142,8 @@ export function villesDImmersion(projet) {
     declares.add(document);
     return { scenario, document, source, base, geometrie, label: ville.label };
   }
-  const villes = sources.map((source) => {
-    const { scenario, ville, document } = JSON.parse(readFileSync(join(source, declaration), 'utf8'));
-    return lire(document, ville, source, scenario);
-  });
+  const villes = declarationsDeVille(projets, projet).map(({ source, fichier, scenario, ville, document }) =>
+    lire(document, ville, source, scenario, fichier));
   if (!projet) {
     const fichiers = readdirSync(documents, { withFileTypes: true })
       .filter((d) => d.isFile() && d.name.endsWith('.json')).map((d) => d.name).sort();
