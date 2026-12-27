@@ -276,7 +276,7 @@ describe('garde de classe — le point d’entrée se lit à import.meta.main', 
     for (const v of variantes) expect(detecte(v), v).toBe(true);
   });
 
-  it('contrôle négatif : ni lecture de l’élément 1, ni égalité à l’identité du module', { timeout: 30_000 }, () => {
+  it('contrôle négatif : ni lecture de l’élément 1, ni égalité à l’identité du module', () => {
     const neutres = [
       'if (import.meta.main) main()',
       `const root = resolve(${ARGV}[3] ?? join(dirname(fileURLToPath(${URL_DU_MODULE})), '..'))`,

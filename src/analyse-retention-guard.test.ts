@@ -141,7 +141,7 @@ describe('garde de classe #1801 — une structure d’analyse ne vit pas en port
     expect(liaisons({ 'src/resource.test.ts': `${base} const lire=detenteur(()=>virtualProgram({}),s=>s.dispose());` })).toEqual([]);
   });
 
-  it('les fabriques nommées et les returns propres conservent la qualité de ressource active', { timeout: 30_000 }, () => {
+  it('les fabriques nommées et les returns propres conservent la qualité de ressource active', () => {
     const base = `import {virtualProgram} from '../scripts/guards/lib/tsProgram.mjs'; import {detenteur} from './lib/detenteur.testkit';`;
     for (const fabrique of [
       `function creer(){return virtualProgram({})}`,
