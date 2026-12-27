@@ -3,7 +3,7 @@
  * ce qu'il rapporte ; celui que l'on choisit, dit en phrases, et ce qui s'y ordonne. Lecteur PUR.
  */
 import {
-  argentEnMots, campEnVue, catalogueDu, entreeDe, fromBrass, humanizeRefus, iconeDeLObjet, jourImperial, joursDuTour, MINUTES_PER_DAY, objectifEnTete, objectifsDeLaPartie, toDate,
+  argentEnMots, campEnVue, catalogueDu, compagnieParId, entreeDe, fromBrass, humanizeRefus, iconeDeLObjet, jourImperial, joursDuTour, MINUTES_PER_DAY, objectifEnTete, objectifsDeLaPartie, toDate,
   type ApportDuLieu, type CampEnVue, type Catalogue, type CompagnieDuPlan, type GesteFermable, type Jeu, type LieuVuDuCamp, type PlanMisEnPage,
 } from '../noyau/index';
 import { enPhrase, listeEt, nomEtNombre, pluriel, t } from '../i18n';
@@ -68,7 +68,7 @@ function signesDuLieu({ apports, ouvertures }: LieuVuDuCamp, cat: Catalogue): st
   ])];
 }
 
-/** Ce qui s'ordonne au lieu `l`, puis y passer, puis suivre chaque bande qui s'y tient. */
+/** Ce qui s'ordonne au lieu `l`, puis y passer, y envoyer un éclaireur, puis suivre chaque bande qui s'y tient. */
 function gestesDuLieu(s: Partie, l: LieuVuDuCamp, ici: readonly CompagnieDuPlan[], cat: Catalogue): GesteDeLaCite[] {
   const mots = {
     sortir: { nom: t(l.sien ? 'ecran.cite.garder' : 'ecran.cite.aller'), precision: t(ici.length ? 'ecran.cite.aller.bataille' : 'ecran.cite.aller.fouille') },
@@ -78,6 +78,7 @@ function gestesDuLieu(s: Partie, l: LieuVuDuCamp, ici: readonly CompagnieDuPlan[
   return [
     ...l.gestes.map((g) => ({ id: g.ordre, ...mots[g.ordre], refus: humanizeRefus(g.refus, cat), semaine: true, jeu: jeuDe(g) })),
     ...passageAuLieu(l, cat),
+    ...(l.eclairer ? [{ id: 'eclairer', nom: t('ecran.cite.eclairer'), precision: t('ecran.cite.eclairer.effet', { heros: l.eclairer.heros, chances: l.eclairer.chances }), refus: humanizeRefus(l.eclairer.refus, cat), semaine: false, jeu: jeuDe(l.eclairer) }] : []),
     ...ici.flatMap((c) => {
       const piste = pisteEnScene(s, c);
       return piste ? [{ id: `suivre/${c.id}`, nom: t('ecran.cite.suivre', { bande: c.nom }), precision: t('ecran.cite.suivre.effet'), refus: piste.refus, semaine: true, jeu: piste.jeu }] : [];
@@ -93,29 +94,36 @@ const passageAuLieu = ({ passer, ouvertures }: LieuVuDuCamp, cat: Catalogue): Ge
 const retourAuCamp = ({ revenir }: CampEnVue, cat: Catalogue): GesteDeLaCite | null =>
   revenir && { id: 'revenir', nom: t('ecran.cite.revenir'), precision: '', refus: humanizeRefus(revenir.refus, cat), semaine: false, jeu: jeuDe(revenir) };
 
-/** Le camp choisi : les quartiers que la bande tient et ce que chacun ouvre, où elle passe sans attendre. */
-function campChoisi(vue: CampEnVue, noms: ReadonlyMap<string, string>, cat: Catalogue): QuartierChoisi {
+/** Le camp choisi : le repaire perdu et qui le tient, les quartiers que la bande tient et ce que chacun ouvre, où elle passe sans attendre. */
+function campChoisi(vue: CampEnVue, monde: PlanMisEnPage, noms: ReadonlyMap<string, string>, cat: Catalogue): QuartierChoisi {
   const { camp, lieux } = vue, siens = lieux.filter((l) => l.sien);
   return {
-    id: camp, titre: t('ecran.cite.votreCamp'), tenant: vue.logis ?? noms.get(camp) ?? '', phrases: siens.length ? [] : [t('ecran.cite.sansQuartier')],
+    id: camp, titre: t('ecran.cite.votreCamp'), tenant: vue.logis ?? noms.get(camp) ?? '', phrases: [...lieux.filter((l) => l.perdu).map((l) => {
+      const lieu = noms.get(l.id) ?? l.id, tenant = monde.lieux.find((x) => x.id === l.id)?.tenant?.nom;
+      return tenant ? t('ecran.cite.repaireA', { lieu, tenant }) : t('ecran.cite.repaire', { lieu });
+    }), ...(siens.length ? [] : [t('ecran.cite.sansQuartier')])],
     gestes: siens.flatMap((l) => passageAuLieu(l, cat).map((g) => ({ ...g, id: `passer/${l.id}`, nom: noms.get(l.id) ?? l.id, precision: listeEt(l.ouvertures.map((o) => o.nom)) }))),
   };
 }
 
 /** Le lieu `l` choisi, dit au joueur. */
 function quartierChoisi(s: Partie, monde: PlanMisEnPage, l: LieuVuDuCamp, noms: ReadonlyMap<string, string>, cat: Catalogue): QuartierChoisi {
-  const { ici, vues } = bandesAuLieu(s, monde, l.id);
+  const { ici, vues } = bandesAuLieu(s, monde, l.id), nom = noms.get(l.id) ?? l.id;
   const tenant = monde.lieux.find((x) => x.id === l.id)?.tenant?.nom;
   return {
-    id: l.id, titre: noms.get(l.id) ?? l.id,
+    id: l.id, titre: nom,
     tenant: l.sien ? t('ecran.cite.aVous') : l.treve ? t('ecran.cite.treve') : tenant ? t('ecran.lieuTenu.tenant', { tenant }) : t('ecran.lieuTenu.sansTenant'),
     phrases: [
       ...(ici.length ? [t('ecran.cite.enVue', { bandes: listeEt(ici.map(bandeEtNombre)) })] : []),
       ...vues.map((c) => t('ecran.cite.dejaVue', { bande: bandeEtNombre(c), quand: quandDuMonde(c.vueLe!) })),
+      ...vues.flatMap((c) => (c.composition?.length ? [t('ecran.cite.composition', { bande: c.nom, hommes: listeEt([...new Set(c.composition)].map((nom) => nomEtNombre({ nom, nombre: c.composition!.filter((x) => x === nom).length }))) })] : [])),
+      ...(l.eclaireur ? [t('ecran.cite.eclaireur', { heros: l.eclaireur })] : []),
+      ...(l.perdu ? [t('ecran.cite.perdu')] : []),
+      ...(l.ferme ? [t('ecran.cite.ferme', { lieu: nom, bande: enPhrase(entreeDe('factions', compagnieParId(s, s.compagnieDuGroupe)?.faction, cat)?.label ?? t('ecran.cite.votreBande')) })] : []),
       ...apportsEnPhrases(l.apports, cat),
-      ...(l.ouvertures.length ? [t('ecran.cite.ouvre', { lieux: listeEt(l.ouvertures.map((o) => (o.recrute ? t('ecran.cite.recrute', { lieu: enPhrase(o.nom) }) : enPhrase(o.nom)))) })] : []),
-      ...(l.mene.length ? [t('ecran.cite.mene', { lieux: listeEt(l.mene.map((id) => enPhrase(noms.get(id) ?? id))) })] : []),
-      ...(l.aPortee ? [] : [t('ecran.cite.loin')]),
+      ...(l.ouvertures.length && !l.ferme ? [t(l.treve ? 'ecran.cite.trouve' : 'ecran.cite.ouvre', { lieux: listeEt(l.ouvertures.map((o) => (o.recrute ? t('ecran.cite.recrute', { lieu: enPhrase(o.nom) }) : enPhrase(o.nom)))) })] : []),
+      ...(l.mene.length && !l.ferme ? [t('ecran.cite.mene', { lieux: listeEt(l.mene.map((id) => enPhrase(noms.get(id) ?? id))) })] : []),
+      ...(l.aPortee || l.ferme ? [] : [t('ecran.cite.loin')]),
     ],
     gestes: gestesDuLieu(s, l, ici, cat),
   };
@@ -158,10 +166,10 @@ export function citeEnScene(s: Partie, monde: PlanMisEnPage, choisi: string | nu
       const { ici } = bandesAuLieu(s, monde, id);
       return [{
         id, nom, x, y, etat: l.aPortee ? 'offert' : 'loin', sien: l.sien, couleur: tenant?.couleur ?? null,
-        dessous: ici.length ? listeEt(ici.map(bandeEtNombre)) : l.aPortee ? t(l.sien ? 'ecran.cite.aVous' : 'ecran.cite.personne') : null, signes: l.aPortee ? signesDuLieu(l, cat) : [],
+        dessous: l.ferme ? t('ecran.cite.fermeAVous') : ici.length ? listeEt(ici.map(bandeEtNombre)) : l.aPortee ? t(l.sien ? 'ecran.cite.aVous' : 'ecran.cite.personne') : null, signes: l.aPortee ? signesDuLieu(l, cat) : [],
       }];
     }),
-    choisi: quartier ? quartierChoisi(s, monde, quartier, noms, cat) : campChoisi(vue, noms, cat),
+    choisi: quartier ? quartierChoisi(s, monde, quartier, noms, cat) : campChoisi(vue, monde, noms, cat),
     revenir: retourAuCamp(vue, cat),
     semaine: semaineEnCours(s),
   };

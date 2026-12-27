@@ -12711,6 +12711,65 @@
     ]
   },
   {
+    "id": "eclaireurs-en-campagne",
+    "type": "regles",
+    "label": "Éclaireurs en campagne",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "reperage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4109b982a19582df"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 85,
+      "note": "ADE II 08 l.102"
+    },
+    "maison": "Au tour de campagne d’un jeu qui le demande, une bande envoie un membre par semaine à un lieu qu’elle ne voit pas ; il manque la bataille de la semaine. Ce qu’il rapporte vaut au tour suivant : les bandes qui s’y tiennent ou y ont leur camp, leurs effectifs et ce que sont leurs membres. Raté, l’effectif est faussé d’un dé, de moitié moins à moitié plus. Sur un Échec Stupéfiant, il oppose sa Discrétion à la meilleure Perception d’une bande hostile du lieu, ou d’un lieu voisin : battu, il est son captif (MyEdO/game#7875).",
+    "tests": [
+      {
+        "id": "approcher",
+        "label": "Approcher sans être vu",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 85,
+          "note": "ADE II 08 l.102"
+        },
+        "maison": "À pied dans les rues : la Discrétion (Urbaine) tient lieu de Chevaucher. Valeur d’adaptation MyEdO/game#7875.",
+        "test": {
+          "skill": {
+            "id": "discretion",
+            "spec": "urbaine"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "observer",
+        "label": "Compter l’ennemi",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 85,
+          "note": "ADE II 08 l.102"
+        },
+        "test": {
+          "skill": {
+            "id": "perception"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
     "id": "suivre-une-bande",
     "type": "regles",
     "label": "Suivre une bande",

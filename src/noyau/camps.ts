@@ -8,7 +8,7 @@ import type { ConditionCtx } from '../engine/flowCore';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { tenantDeLaCompagnie } from './compagnies';
 import type { Compagnie, Jeu } from './etat';
-import { otherEnd, placeById, routesConnues, routesFrom, type MapPlace } from './worldMap';
+import { lieuxParDistance, otherEnd, placeById, routesConnues, routesFrom, type MapPlace } from './worldMap';
 
 /** Le camp de la compagnie `c` : le sien, sinon le lieu où elle se tient ; `undefined` sans `ReglageDuTour.depuisLeCamp`. PUR. */
 export const campDe = (s: Pick<Jeu, 'reglageDuTour'>, c: Pick<Compagnie, 'camp' | 'position'>): IdDeLieu | undefined =>
@@ -44,6 +44,17 @@ export function lieuxAPortee(s: Jeu, c: Compagnie, ctx?: ConditionCtx): MapPlace
   const tenus = lieuxTenus(s, c).map((p) => p.id);
   const portee = new Set([camp, ...tenus].flatMap((lieu) => [lieu, ...(ctx ? routesConnues(carte, lieu, ctx) : routesFrom(carte, lieu)).map((r) => otherEnd(r, lieu))]));
   return carte.places.filter((p) => p.id !== camp && portee.has(p.id));
+}
+
+/** Le lieu `p` est-il le repaire perdu de la compagnie `c` : il accueille son camp, on se le dispute, et elle ne le tient pas. PUR. MyEdO/game#7875 */
+export const estPerdu = (s: Jeu, c: Compagnie, p: MapPlace): boolean => seParcourt(p) && accueille(p, c) && !lieuxTenus(s, c).some((x) => x.id === p.id);
+
+/** Où la compagnie `c` se replie, son camp voulu en `lieu` : le camp en trêve le plus proche qui l'accueille, si `lieu` est son repaire perdu (`estPerdu`) ;
+ *  `undefined` : elle ne se replie pas. PUR. MyEdO/game#7875 */
+export function repliDe(s: Jeu, c: Compagnie, lieu: IdDeLieu): IdDeLieu | undefined {
+  const carte = s.worldMap, repaire = carte && placeById(carte, lieu);
+  if (!repaire || !estPerdu(s, c, repaire)) return undefined;
+  return lieuxParDistance(carte, lieu).find((l) => { const p = placeById(carte, l); return p && enTreve(s, l) && accueille(p, c); });
 }
 
 /** Le lieu `lieu` est-il un camp en trêve : il accueille des bandes sans être de ceux qui se disputent (`seParcourt`). PUR. */

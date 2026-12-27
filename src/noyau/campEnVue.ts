@@ -4,6 +4,7 @@
  */
 import type { ExposureLevel } from '../engine/corruption';
 import { evalCondition, refusDAcces, walkFlow, type ConditionCtx } from '../engine/flowCore';
+import { nomDe } from '../engine/nom';
 import type { GameOp } from '../engine/ops';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -11,13 +12,16 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { GesteFermable } from './actionsDuNoyau';
 import { conditionCtxDe } from './bourseFlow';
-import { campDe, enTreve, lieuxAPortee, lieuxTenus } from './camps';
-import { compagnieParId } from './compagnies';
+import { accueille, campDe, enTreve, estPerdu, lieuxAPortee, lieuxTenus } from './camps';
+import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
+import { meilleurEclaireur } from './eclaireurs';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { logisDuCamp } from './lieuFlow';
+import { recruteAuService } from './metiers';
 import { sceneDuRegistre } from './monde/registreDesScenes';
-import { gesteDeTenir, gestesDuCamp, refusDePasserChezSoi, type GesteDuCamp } from './tourDeCampagne';
+import { gesteDeTenir, gestesDuCamp, refusDEnvoyerUnEclaireur, refusDePasserChezSoi, type GesteDuCamp } from './tourDeCampagne';
+import { lieuxHorsDeVue } from './vueDesBandes';
 import { otherEnd, placeServices, routesConnues, type MapPlace } from './worldMap';
 
 /** Une chose que rapporte un lieu à qui le tient : de l'argent, en sous ; `n` unités d'un objet ; l'un des objets d'une table ; une Exposition à la
@@ -32,8 +36,9 @@ export type ApportDuLieu =
 /** Un établissement que le lieu ouvre à qui le tient ; `recrute` : on y engage. */
 export interface OuvertureDuLieu { id: string; nom: string; recrute: boolean }
 
-/** Un lieu vu du camp ; `sien` : le groupe le tient, et y passe par `passer` ; `treve` : un camp où nul ne se bat (`enTreve`). */
-export interface LieuVuDuCamp { id: IdDeLieu; aPortee: boolean; sien: boolean; treve: boolean; apports: ApportDuLieu[]; ouvertures: OuvertureDuLieu[]; mene: IdDeLieu[]; gestes: GesteDuCamp[]; passer: GesteFermable | null }
+/** Un lieu vu du camp ; `sien` : le groupe le tient, et y passe par `passer` ; `treve` : un camp où nul ne se bat (`enTreve`) ; `ferme` : ce camp n'accueille pas la bande (`accueille`), qui n'y va pas ; `perdu` : c'était son repaire (`estPerdu`) ;
+ *  `eclairer` : y envoyer `heros`, ses chances sur cent d'y bien voir, `null` à un lieu en vue ; `eclaireur` : celui qui y est déjà parti. */
+export interface LieuVuDuCamp { id: IdDeLieu; aPortee: boolean; sien: boolean; treve: boolean; ferme: boolean; perdu: boolean; apports: ApportDuLieu[]; ouvertures: OuvertureDuLieu[]; mene: IdDeLieu[]; gestes: GesteDuCamp[]; passer: GesteFermable | null; eclairer: (GesteFermable & { heros: string; chances: number }) | null; eclaireur: string | null }
 
 /** La carte vue du camp `camp` ; `logis` : le nom de son logis (`logisDuCamp`), `null` : le lieu même ; `revenir` : le geste qui y ramène le groupe passé chez lui, `null` à son camp ; `rester` : l'ordre d'y passer le tour. */
 export interface CampEnVue { camp: IdDeLieu; logis: string | null; revenir: GesteFermable | null; rester: GesteFermable; lieux: LieuVuDuCamp[] }
@@ -68,7 +73,7 @@ function apportsDuLieu({ rapporte }: MapPlace, ctx: ConditionCtx, cat: Catalogue
 const ouverturesDuLieu = (lieu: MapPlace, ctx: ConditionCtx, cat: Catalogue): OuvertureDuLieu[] =>
   placeServices(lieu, sceneDuRegistre(lieu.scene.id), cat).filter((x) => !x.acces || refusDAcces(x.acces, ctx, cat) === null).map((x) => ({
     id: x.id, nom: x.label,
-    recrute: x.offres.some((o) => !walkFlow(o.flow, (n) => (n.kind === 'effet' && n.effet.type === 'offrirDesRecrues' ? 'stop' : undefined))),
+    recrute: recruteAuService(x),
   }));
 
 /** La carte vue du camp du groupe ; `null` sans camp (`campDe`). PUR. */
@@ -81,15 +86,20 @@ export function campEnVue(s: Jeu & CatalogueDeLaPartie): CampEnVue | null {
   const portee = new Set(lieuxAPortee(s, c, ctx).map((p) => p.id)), siens = new Set(lieuxTenus(s, c).map((p) => p.id));
   const gestes = gestesDuCamp(s, c.id);
   const passer = (lieu: IdDeLieu): GesteFermable => ({ geste: { verbe: 'passerChezSoi', args: [c.id, lieu] }, refus: refusDePasserChezSoi(s, c.id, lieu) });
+  const horsDeVue = new Set(s.reglageDuTour?.eclaireurs ? lieuxHorsDeVue(s, c) : []), eclaireur = meilleurEclaireur(s, c);
+  const parti = c.eclaireur && effectifDeLaCompagnie(s, c.id).find((h) => h.id === c.eclaireur!.membre), enVoyage = parti ? nomDe(parti) : null;
   return {
     camp, logis: logisDuCamp(s, c)?.label ?? null, revenir: c.position?.lieu === camp ? null : passer(camp), rester: gesteDeTenir(s, c.id),
     lieux: carte.places.filter((p) => p.id !== camp).map((p) => {
       // Ce que le lieu vaudrait au groupe, une fois à lui.
       const sien = conditionCtxDe({ ...s, tenants: { ...s.tenants, [p.id]: c.faction ? { faction: { id: c.faction } } : { compagnie: { id: c.id } } } }, c.id);
+      const treve = enTreve(s, p.id), ferme = treve && !accueille(p, c);
       return {
-        id: p.id, aPortee: portee.has(p.id), sien: siens.has(p.id), treve: enTreve(s, p.id), apports: apportsDuLieu(p, sien, cat, c.faction), ouvertures: ouverturesDuLieu(p, sien, cat),
+        id: p.id, aPortee: portee.has(p.id) && !ferme, sien: siens.has(p.id), treve, ferme, perdu: estPerdu(s, c, p), apports: apportsDuLieu(p, sien, cat, c.faction), ouvertures: ouverturesDuLieu(p, sien, cat),
         mene: [...new Set(routesConnues(carte, p.id, ctx).map((r) => otherEnd(r, p.id)))].filter((l) => l !== camp),
         gestes: gestes.filter((g) => g.lieu === p.id), passer: siens.has(p.id) ? passer(p.id) : null,
+        eclairer: horsDeVue.has(p.id) && eclaireur && c.eclaireur?.lieu !== p.id ? { geste: { verbe: 'envoyerUnEclaireur', args: [c.id, p.id] }, refus: refusDEnvoyerUnEclaireur(s, c.id, p.id), heros: eclaireur.heros, chances: eclaireur.chances } : null,
+        eclaireur: c.eclaireur?.lieu === p.id ? enVoyage : null,
       };
     }),
   };

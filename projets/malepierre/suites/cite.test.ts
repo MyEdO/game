@@ -33,8 +33,35 @@ describe('la cité vue du camp (MyEdO/game#7875)', () => {
     expect(cite(o).lieux.find((l) => l.etat === 'camp')).toMatchObject({ id: 'quartier-pauvre', nom: t('ecran.cite.votreCamp'), dessous: 'Le terrier du clan' });
     expect(offerts(o)).toEqual(['amphitheatre', 'fosse', 'horloge', 'porte-sud']);
     prendre(o, 'porte-sud', 'clan-eshin');
-    expect(offerts(o)).toEqual(expect.arrayContaining(['porte-sud', 'bourg', 'roc', 'temple-de-morr']));
+    expect(offerts(o)).toEqual(expect.arrayContaining(['porte-sud', 'roc', 'temple-de-morr']));
     expect(cite(o).lieux.find((l) => l.id === 'porte-sud')).toMatchObject({ sien: true });
+    expect(offerts(o), 'Essen n’accueille ni monstre ni possédé').not.toContain('bourg');
+    const essen = cite(o, 'bourg');
+    expect([essen.lieux.find((l) => l.id === 'bourg')!.dessous, essen.choisi.phrases.pop()]).toEqual([t('ecran.cite.fermeAVous'), t('ecran.cite.ferme', { lieu: 'Essen', bande: 'le clan Eshin' })]);
+    expect(essen.choisi.gestes.filter((g) => ['sortir', 'camper', 'embusquer'].includes(g.id)), 'nul ordre n’y mène').toEqual([]);
+  });
+
+  it('un éclaireur part voir un quartier hors de vue : sa carte dit qui, puis qui il y a vu', () => {
+    const o = campagneDe('clan-eshin');
+    expect(cite(o, 'porte-sud').choisi.gestes.map((g) => g.id), 'un quartier voisin se voit').not.toContain('eclairer');
+    const eclairer = cite(o, 'executions').choisi.gestes.find((g) => g.id === 'eclairer')!;
+    expect([eclairer.refus, eclairer.semaine]).toEqual([null, false]);
+    const { type, args } = eclairer.jeu as Extract<typeof eclairer.jeu, { type: unknown }>;
+    auSiege(o, type, [...args] as never);
+    expect([cite(o, 'executions').choisi.gestes, cite(o, 'palais').choisi.gestes.map((g) => [g.id, g.refus])]).toEqual([[], [['eclairer', t('refus.eclaireurEnRoute')]]]);
+    expect(cite(o, 'executions').choisi.phrases.join('\n')).toMatch(/est parti en éclaireur/);
+  });
+
+  it('la forge du terrier achète la malepierre du clan', () => {
+    const o = campagneDe('clan-eshin');
+    o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'giveTrapping', objet: { id: 'malepierre-brute' }, count: 1 }] as GameOp[] }]) });
+    if (!o.partie.etat().lieuOuvert) auSiege(o, 'ouvrirLeLieu');
+    auSiege(o, 'prendreLOffre', ['forge', 'entrer']);
+    const eclats = () => o.partie.etat().party.flatMap((h) => h.items ?? []).filter((i) => i.trappingId === 'malepierre-brute');
+    const avant = eclats().length;
+    auSiege(o, 'fenetreChoisir', ['marchand', 'ajouterALaVente', eclats()[0]!.uid]);
+    auSiege(o, 'fenetreChoisir', ['marchand', 'vendre', true]);
+    expect(eclats()).toHaveLength(avant - 1);
   });
 
   it('chaque quartier dit ce qu’il rapporte et ce qu’il ouvre à qui le tient : argent, malepierre et son risque, matériel, rations, recrues', () => {

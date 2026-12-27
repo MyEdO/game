@@ -91,12 +91,12 @@ function partieDerivee(source: Monde, compagnie: IdDeCompagnie, portee: (c: Comp
     if (c.candidats && !entieres.has(c.id)) return { ...c, reserve: [] };
     if (compagniesDuParticipant(monde, participant).some((x) => x.id === c.id)) return locale;
     if (c.pilotage && voile) {
-      const { aVu: _souvenirs, camp: _camp, ...montree } = c;
+      const { aVu: _souvenirs, eclaireur: _eclaireur, camp: _camp, ...montree } = c;
       const { motif: _motif, grief: _grief, ...pilotage } = c.pilotage;
       return { ...(entieres.has(c.id) ? montree : { ...compagnieAuLoin(c), ...place(c) }), pilotage };
     }
     if (c.pilotage || c.candidats) return c;
-    const { flags: _flags, memoire: _memoire, captifsARegler: _decides, aVu: _aVu, camp: _camp, ...sansSecret } = locale;
+    const { flags: _flags, memoire: _memoire, captifsARegler: _decides, aVu: _aVu, eclaireur: _auLoin, camp: _camp, ...sansSecret } = locale;
     const autre = { participant: sien || participant };
     return entieres.has(c.id) ? { ...sansSecret, ...autre }
       : { ...compagnieAuLoin(c), ...autre, ...place(c) };

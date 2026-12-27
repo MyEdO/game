@@ -297,7 +297,7 @@ import { suivreLesRefugies } from './refugies';
 import { APPROCHES, menerLesApproches, refusDApprocher, seApproche, servirLeComplice, type Approche } from './approches';
 import { aUnComplice, gardesSues, groupeVoitLaGarde, observatrice, retenirLesGarnisons } from './renseignement';
 import { ecrireLaVie, jugerLaRencontre, leChef } from './viesDesChefs';
-import { accueille, campDe, enTreve, lieuxAPortee, lieuxChezSoi, seParcourt } from './camps';
+import { accueille, campDe, enTreve, lieuxAPortee, lieuxChezSoi, repliDe, seParcourt } from './camps';
 import { suivreLesAccords } from './accords';
 import { menerLaDiplomatie } from './diplomatieDeLIA';
 import { compterLesEntentes, noterEntreLesCamps, unionDesVilles } from './ententes';
@@ -311,6 +311,7 @@ import {
   type ChoixAuCroisement, type Croisement, type TemperamentsAuCroisement,
 } from './croisement';
 import { bandesVuesNotees, mondeVuPar, regardDe } from './vueDesBandes';
+import { eclaireurDeLIA, partirEnEclaireur, refusDEclairer, rentrerLesEclaireurs } from './eclaireurs';
 import { sEquiperDeSaBourse } from './delegationDuPlan';
 import { compterLaBataille, meneurParmi, rangerLesBandes, tientSaBourse, type ReglageDesLieutenants } from './lieutenants';
 import { suivreLesPlansDOffice } from './progressionDOffice';
@@ -437,7 +438,7 @@ export interface BandeDeDeserteurs { faction: Id<'faction'>; profil: IdDeProfil;
  *  `rendLaMain` : le tour s'arrête où le groupe arrive, avant sa fin, et lui rend la main (`TourDeCampagne.mainRendue`). MyEdO/game#7827.
  *  `croisement` : à la clôture, les bandes hostiles d'un même lieu choisissent de se battre ou non, celles de l'IA au tempérament du
  *  caractère de leur chef (`noyau/croisement.ts`) ; absent, elles se battent. `vue` : `voisins`, une bande ne voit des autres que
- *  celles de son lieu et des lieux qu'une route y joint (`noyau/vueDesBandes.ts`) ; absent, toutes.
+ *  celles de son lieu et des lieux qu'une route y joint (`noyau/vueDesBandes.ts`) ; absent, toutes. `eclaireurs`, sous `vue` : une bande envoie un membre par tour à un lieu qu'elle ne voit pas (`noyau/eclaireurs.ts`) ; absent, aucune.
  *  `pistage`, sous `vue` : une bande en suit une autre par son ordre (`noyau/pistage.ts`) ; absent, aucune. `lieutenants` : le chef d'une bande nomme des lieutenants (`noyau/lieutenants.ts`) ; absent, aucun.
  *  `planDOffice` : à la clôture de la semaine, les membres réglés ainsi dépensent leurs PX selon leur plan (`noyau/progressionDOffice.ts`) ; absent, nul ne le fait.
  *  `sansLouage` : la bande d'un joueur ne part à gages avec nulle autre (`noyau/compagnieRejointe.ts`) ; absent, elle le peut. `sansEvenements` : l'intermède ne tire
@@ -462,6 +463,7 @@ export interface ReglageDuTour {
   rendLaMain?: true;
   croisement?: TemperamentsAuCroisement;
   vue?: 'voisins';
+  eclaireurs?: true;
   pistage?: true;
   lieutenants?: ReglageDesLieutenants;
   planDOffice?: true;
@@ -2079,6 +2081,7 @@ function donnerLOrdreDeLIA(get: Get, set: Set, id: IdDeCompagnie, quittes: IdDeL
     return { ...c, pilotage: { ...pilotage, ...gardee, ...(motif ? { motif } : {}) } };
   }) }));
   jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => actions.ordonner(id, ordre));
+  eclaireurDeLIA(get, set, id, motif);
   quittes.push(lieu);
   return compagnieParId(get(), id)?.position?.lieu !== lieu;
 }
@@ -2582,7 +2585,7 @@ function cloreApresLesBrasDeFer(get: Get, set: Set): void {
 const aSonCamp = (c: Compagnie): Compagnie => (c.camp === undefined && c.position ? { ...c, camp: c.position.lieu } : c);
 
 /** Sous `ReglageDuTour.depuisLeCamp`, les affaires du tour réglées, chaque compagnie qui garde un membre vivant rentre à son camp (`campDe`), ou l'établit où son
- *  ordre `camper` l'a menée sans défaite : elle quitte son trajet et son logement, et se loge au camp. Vaincue à son camp, elle l'y reste. MyEdO/game#7875 */
+ *  ordre `camper` l'a menée sans défaite : elle quitte son trajet et son logement, et se loge au camp. Vaincue à son camp, elle l'y reste ; son repaire perdu, elle se replie (`repliDe`), dit au journal. MyEdO/game#7875 */
 function rentrerAuxCamps(get: Get, set: Set): void {
   if (!get().reglageDuTour?.depuisLeCamp) return;
   const { ordres } = get().tourDeCampagne!;
@@ -2591,7 +2594,9 @@ function rentrerAuxCamps(get: Get, set: Set): void {
     const ancien = campDe(get(), c);
     if (ancien === undefined || c.garde || !aUnMembreVivant(get(), id)) continue;
     const ordre = ordres[id];
-    const camp = ordre?.verbe === 'camper' && c.position?.lieu === ordre.lieu && !c.vaincue ? ordre.lieu : ancien;
+    const voulu = ordre?.verbe === 'camper' && c.position?.lieu === ordre.lieu && !c.vaincue ? ordre.lieu : ancien;
+    const repli = repliDe(get(), c, voulu), camp = repli ?? voulu;
+    if (repli !== undefined) journaliser(get, { genre: 'repli', numero: get().tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), repaire: designeLeLieu(get().worldMap, voulu), camp: designeLeLieu(get().worldMap, repli) });
     changerLaCompagnie(set, id, (x) => ({ ...x, camp }));
     if (c.position?.lieu === camp) continue;
     avecLeTour(set, (tour) => ({ ...tour, trajets: sansLaCompagnie(tour.trajets, id) }));
@@ -2613,11 +2618,16 @@ export function refusDePasserChezSoi(s: Jeu & Partial<CatalogueDeLaPartie>, comp
   return refusDOrdonner(s, compagnie, TENIR) ?? (c && lieuxChezSoi(s, c).some((p) => p.id === lieu) ? null : { motif: 'ordreNonOffert' });
 }
 
-/** La suite du tour après ses bras de fer : la première rixe en attente, résumée si elle peut l'être (`resumerLaRencontre`) ; sans elle, les bandes rentrées (`rentrerAuxCamps`), ce
+/** Ce qui empêche la compagnie `compagnie` d'envoyer un éclaireur au lieu `lieu` avant son ordre du tour (`refusDEclairer`) ; `null` : il part. PUR. MyEdO/game#7875 */
+export const refusDEnvoyerUnEclaireur = (s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie, lieu: IdDeLieu): RaisonDuRefus | null =>
+  refusDOrdonner(s, compagnie, TENIR) ?? refusDEclairer(s, compagnie, lieu);
+
+/** La suite du tour après ses bras de fer : la première rixe en attente, résumée si elle peut l'être (`resumerLaRencontre`) ; sans elle, les éclaireurs puis les bandes rentrés (`rentrerLesEclaireurs`, `rentrerAuxCamps`), ce
  *  que rapporte chaque lieu (`rapporterLeLieu`), dans l'ordre de la carte, les chasses du tour (`chasserLeTour`), sa justice (`jugerLeTour`), la solde de ses troupes (`solderLesTroupes`), ses sièges (`tenirLesSieges`), ses rumeurs (`prendreLesNouvelles`) et sa clôture
  *  (`cloreLeTour`). */
 function cloreApresLesRixes(get: Get, set: Set): void {
   if (get().tourDeCampagne!.rencontres.length) return resumerLaRencontre(get, set);
+  rentrerLesEclaireurs(get, set);
   rentrerAuxCamps(get, set);
   cloturer(get, set, undefined, [
     ...(get().worldMap?.places ?? []).flatMap((p) => (p.rapporte ? [{ verbe: 'rapporterLeLieu', lieu: p.id } as const] : [])),
@@ -3956,6 +3966,11 @@ export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
       changerLaCompagnie(set, compagnie, aSonCamp);
       gagner(get, set, compagnie, lieu);
       if (compagnie === get().compagnieDuGroupe) get().ouvrirLeLieu();
+    },
+    envoyerUnEclaireur: (compagnie, lieu) => {
+      const refus = refusDEnvoyerUnEclaireur(get(), compagnie, lieu);
+      if (refus) return void refuserGeste(get, set, refus);
+      partirEnEclaireur(get, set, compagnie, lieu);
     },
     resoudreLeTour: () => {
       const refus = refusDeResoudreLeTour(get());

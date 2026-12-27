@@ -107,22 +107,15 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     expect([apres.tourDeCampagne!.numero, bourse(apres)], 'un tour, sa bourse').toEqual([avant.tourDeCampagne!.numero + 1, reste.sous]);
   }, 180_000);
 
-  it('le bilan dit ce que chaque quartier tenu a rapporté et à qui', () => {
+  it('une semaine de sortie mène au même bilan, qui dit ce que le quartier pris a rapporté et à qui', () => {
     const p = enBande('clan-eshin', 3);
-    const quartiers: string[] = [];
-    for (let semaine = 0; semaine < 3 && !quartiers.length; semaine++) {
-      presser('r');
-      presser('Enter');
-      jusquAuBilan(p);
-      const rapporte = p.gardee()!.journal.filter((e) => e.sorte === 'tour' && e.fait.genre === 'rapport' && e.fait.compagnie.id === p.gardee()!.compagnieDuGroupe).length;
-      const titre = p.tous(dans('.gs-panneau h3')).find((h) => h.textContent === 'Vos quartiers');
-      if (rapporte) {
-        expect(titre, 'le bilan range ses quartiers').toBeDefined();
-        const ligne = titre!.nextElementSibling!;
-        quartiers.push(`${ligne.querySelector('b')!.textContent} : ${ligne.querySelector('small')!.textContent}`);
-      }
-      p.clic(dans('[data-bilan-lu]'));
-    }
-    expect(quartiers).toEqual([expect.stringMatching(/^Quartier Pauvre : .+/)]);
+    presser('c');
+    p.clic('.gs-quartier[data-quartier="porte-sud"]');
+    presser('Enter');
+    jusquAuBilan(p);
+    const titre = p.tous(dans('.gs-panneau h3')).find((h) => h.textContent === 'Vos quartiers');
+    const ligne = titre!.nextElementSibling!;
+    expect(`${ligne.querySelector('b')!.textContent} : ${ligne.querySelector('small')!.textContent}`).toMatch(/^Porte Sud : .+/);
+    p.clic(dans('[data-bilan-lu]'));
   }, 240_000);
 });

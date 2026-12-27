@@ -827,7 +827,13 @@ function texteDuTour(f: FaitDuTour): string {
     }
     case 'objectif-echoue': return t('tour.journal.objectifEchoue', { porteur: f.porteur?.nom ?? t('compagnie.duGroupe'), objectif: f.objectif.nom });
     case 'hommes-equipes': return t(f.hommes === 1 ? 'tour.journal.hommeEquipe' : 'tour.journal.hommesEquipes', { compagnie: f.compagnie.nom, n: f.hommes, cout: formatMoney(fromBrass(f.depense)) });
+    case 'eclaireur': {
+      const sujet = { heros: f.heros.nom, lieu: f.lieu.nom };
+      return !f.vues ? t('tour.journal.eclaireur.bredouille', sujet) : !f.vues.length ? t('tour.journal.eclaireur.personne', sujet)
+        : t('tour.journal.eclaireur.vues', { ...sujet, bandes: listeEt(f.vues.map(({ bande, effectif }) => `${bande.nom}, ${effectif}`)) });
+    }
     case 'plans-suivis': return t(f.hommes === 1 ? 'tour.journal.planSuivi' : 'tour.journal.plansSuivis', { compagnie: f.compagnie.nom, n: f.hommes });
+    case 'repli': return t('tour.journal.repli', { compagnie: f.compagnie.nom, repaire: f.repaire.nom, camp: f.camp.nom });
     case 'piste': return t(`tour.journal.piste.${f.issue}`, { compagnie: f.compagnie.nom, suivie: f.suivie.nom });
     case 'expedition-partie': return t('tour.journal.expeditionPartie', { compagnie: f.compagnie.nom, site: f.site.nom });
     case 'expedition-rentree': return t('tour.journal.expeditionRentree', { compagnie: f.compagnie.nom, site: f.site.nom, lieu: f.lieu.nom });

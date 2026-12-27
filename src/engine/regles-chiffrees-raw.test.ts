@@ -372,6 +372,10 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'des
     'eviter-en-selle': { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'DSLF 099 l.9' },
     'eviter-en-voiture': { skill: 'conduite-d-attelage', difficulty: 'intermediaire', ref: 'DSLF 099 l.9' },
   },
+  'eclaireurs-en-campagne': {
+    approcher: { skill: 'discretion', difficulty: 'intermediaire', ref: 'ADE II 08 l.102 (maison)' },
+    observer: { skill: 'perception', difficulty: 'intermediaire', ref: 'ADE II 08 l.102' },
+  },
   'suivre-une-bande': {
     pister: { skill: 'pistage', difficulty: 'accessible', ref: 'DSLF 118 l.66' },
     'se-cacher': { skill: 'discretion', difficulty: 'intermediaire', ref: 'DSLF 118 l.66 ; LDB 12 l.166 (maison)' },

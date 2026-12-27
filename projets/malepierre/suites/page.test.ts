@@ -253,6 +253,9 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     const reponse = (id: string) => `${EN_SCENE} [data-reponse^="${id}"]:not([aria-disabled])`;
     expect(p.gardee()!.scene!.id).toBe('camp-clan-eshin');
     expect(p.tous('.grande-scene .gs-nom').map((e) => e.dataset.id).sort()).toEqual(['grith', 'kratch', 'nikkit', 'skitch', 'snikt']);
+    expect(Object.fromEntries(p.tous('.grande-scene .gs-nom').map((e) => [e.dataset.id, e.querySelector('small')?.textContent ?? null])), 'le métier de chacun, pris à ce qu’il offre').toEqual({
+      kratch: 'Recruteur', grith: 'Forgeron', skitch: 'Marchande de vivres', snikt: 'Guérisseur', nikkit: null,
+    });
     expect(p.$(EN_SCENE)!.textContent, 'le premier pas se fait au camp').toContain('Lever des rats pour le clan');
     expect(p.$(EN_SCENE)!.textContent, 'les repas sont payés, pas portés').not.toContain('vivre');
     p.clic('.gs-nom[data-id="kratch"]');

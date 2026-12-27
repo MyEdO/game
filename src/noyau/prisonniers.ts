@@ -41,6 +41,7 @@ import {
   designeLaCompagnie,
   effectifDeLaCompagnie,
   hommesDebout,
+  auLoinEnEclaireur,
   membresDebout,
   partieDUneBande,
   reserveDuHeros,
@@ -96,7 +97,7 @@ export function capturerLesVaincus(get: Get, set: SetFn, vainqueurs: readonly Id
     if (c.garde || !connaitLesPrisonniers(get(), c)) continue;
     const debout = new Set(membresDebout(get(), id).map((h) => h.id));
     for (const h of effectifDeLaCompagnie(get(), id)) {
-      if (h.dead || debout.has(h.id) || enfuis.has(h.id) || attendus.has(h.id) || !capturer(get, set, h.id, preneur.garde ? undefined : preneur.id)) continue;
+      if (h.dead || debout.has(h.id) || auLoinEnEclaireur(get(), id, h.id) || enfuis.has(h.id) || attendus.has(h.id) || !capturer(get, set, h.id, preneur.garde ? undefined : preneur.id)) continue;
       direLeSort(get, 'pris', leCaptif(get(), h.id), 1);
     }
   }
