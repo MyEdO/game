@@ -306,7 +306,7 @@ type ExpositionNiche = { readonly niche: { readonly categories: Readonly<Record<
  * (`CodexEdit.CATEGORY_DATASET`) à la SUITE NICHÉE de la collection qu'elle édite
  * (`grammaire/cle-d-espace.ts`, `entries`, `[criticals-ldb-tete].entries`), jamais le document
  * entier ; le fichier PARENT est réécrit au save. Ses clés SONT les clés Codex du document : la
- * fabrique les pose en `codex.keys`, qu'un def à route niche ne déclare pas.
+ * fabrique les pose en `codex.keys`, où un def à route niche n'ajoute que des `vues`.
  */
 export type ExpositionEdit = ExpositionEditHorsNiche | ExpositionNiche;
 
@@ -316,10 +316,11 @@ export interface Exposition {
   readonly edit: ExpositionEdit;
 }
 
-/** Ce qu'un def DÉCLARE à `document()` : une route niche ne porte pas de `codex`, la fabrique le pose. */
+/** Ce qu'un def DÉCLARE à `document()` : la fabrique pose les clés Codex d'une route niche, et y joint ses `vues`,
+ *  les catégories en lecture seule. */
 export type DeclarationExposition =
   | { readonly codex: ExpositionCodex; readonly edit: ExpositionEditHorsNiche }
-  | { readonly codex?: never; readonly edit: ExpositionNiche };
+  | { readonly codex?: { readonly vues: readonly string[] }; readonly edit: ExpositionNiche };
 
 /**
  * Options de `document()` — tout ce qui n'est pas la déclaration nue du document, pour garder la
@@ -533,7 +534,7 @@ function poseExposition(type: string, declaration: DeclarationExposition): Expos
     if (!(cats.length && cats.every((d) => d.length && typeof carte![d] === 'string' && (carte![d] as string).length))) {
       throw new Error(`document('${type}') : \`edit.niche.categories\` exige au moins une clé de catégorie routée, chacune vers sa suite nichée (chaînes non vides).`);
     }
-    return { codex: { keys: cats }, edit: declaration.edit };
+    return { codex: { keys: [...cats, ...(declaration.codex as { vues?: readonly string[] } | undefined)?.vues ?? []] }, edit: declaration.edit };
   }
   const c = declaration.codex as { keys?: readonly string[]; exempt?: { raison?: string } } | undefined;
   // Une exemption se MOTIVE : un mot ne dit rien — seuil de motif hérité du garde d'exposition (#1472).

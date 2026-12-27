@@ -155,7 +155,7 @@ describe('la charge du navire de campagne : surnombre et ce qui embarque avec le
   const NAVIRE = 'navire-d-equipage-15-du-livre-de-test';
   const BARQUE = 'barque-fluviale-du-livre-de-test';
   const CHARRETTE = 'charrette-du-livre-de-test';
-  const cale = { ship: { crew: 15, manoeuvre: 0, lengthM: 20, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' as const }, m: 3, crew: 2 }] };
+  const cale = { manoeuvre: 0, ship: { crew: 15, lengthM: 20, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' as const }, m: 3, crew: 2 }] };
   const CAT = catalogueAvec({ ...NAVIGATION_DE_TEST, 'vehicles.json': [
     { ...vehiculeDuLivreDeTest(NAVIRE), ...cale },
     { ...vehiculeDuLivreDeTest(BARQUE), hull: { char: { endurance: 1, B: 1 }, bodyShape: 'vehicule', footprint: 3 }, voies: [{ voie: { id: 'fluvial' } }], ...cale },

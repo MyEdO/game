@@ -29,6 +29,7 @@ import type { SujetContextualise } from '../../engine/skills';
 import { ciblePsy, refDeCible } from '../../engine/psych/ciblage';
 import { effectivelyHostile } from '../../engine/relations';
 import type { TriggeredEffect, Flow, FlowTest } from '../../engine/flowCore';
+import { etatDeLaJauge, jaugesTenues, sureteDe } from '../../engine/jauges';
 import type { Formula, GameOp } from '../../engine/ops';
 import { opIsBeneficial, type NomDOpDuCombattant } from '../../engine/polariteDesOps';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from '../../engine/types';
@@ -75,6 +76,8 @@ export interface Mesurage {
   acheveAuCombat: boolean;
   /** L'espérance d'une quantité et de sa part au DR. */
   attendu: (f: Formula, parDR?: { every: number; amount: number }) => number;
+  /** L'espérance d'une quantité pour l'auteur, la réserve lue sur le véhicule sujet. EW 18 l.7-9 */
+  auVehicule: (f: Formula) => number;
   /** Les Blessures espérées du meilleur coup d'une sorte, ou de toutes, de `de` sur `sur` en un Round. */
   coup: (de: Combatant, sur: Combatant, sorte?: 'melee' | 'distance') => number;
   /** Ce que vaut l'Action du sujet en un Round telle que sa fiche la permet : la meilleure, au seul corps à corps, ou sans lui. */
@@ -264,7 +267,7 @@ export const voirDansLeNoir = (m: Mesurage): number => (m.dansLeNoir() ? PART_DU
 function enversLaPersonneChoisie(op: OpDe<'grantPsychTrait'>, m: Mesurage): number | GameOp {
   const { envers: _envers, resistanceSiAmis: resistance, ...trait } = op;
   if (!effectivelyHostile(m.auteur, m.sujet)) return { ...trait, cible: refDeCible(ciblePsy.individu(m.adverse.id)) };
-  const eprouve = resistance ? 1 - m.reussite(resistance, m.sujet, resistance.difficulty ?? DIFFICULTE_PAR_DEFAUT) : 1;
+  const eprouve = resistance ? 1 - m.reussiteDuFlow(resistance, m.sujet) : 1;
   return -eprouve * m.rounds * PART_DUN_TOUR_DETOURNE * m.coup(m.sujet, m.adverse);
 }
 
@@ -324,7 +327,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   demasquerLeFaux: 'horsCombat',
   chatieLesProfanateurs: 'horsCombat', chain: 'horsCombat', money: 'horsCombat', rabaisDIntermede: 'horsCombat', revelerLeDefaut: 'horsCombat', taillerLObjet: 'horsCombat', confisquer: 'horsCombat',
   ecouler: 'horsCombat', dette: 'horsCombat', identiteDEmprunt: 'horsCombat', prixFeint: 'horsCombat', horsDuMonde: 'horsCombat', feuDuDecor: 'horsCombat', reveler: 'horsCombat',
-  concevoir: 'horsCombat', jauge: 'horsCombat', attaquesSubies: 'horsCombat', lierLaBete: 'horsCombat', naitreLeFamilier: 'horsCombat', desapprendreLeTrait: 'horsCombat',
+  concevoir: 'horsCombat', avancerLaCoque: 'horsCombat', conduire: 'horsCombat', jaugeSurete: 'horsCombat', prendreLaSelle: 'horsCombat', prendreLePiedDansLEtrier: 'horsCombat', remonterEnSurface: 'horsCombat', subirUnProbleme: 'horsCombat', attaquesSubies: 'horsCombat', lierLaBete: 'horsCombat', naitreLeFamilier: 'horsCombat', desapprendreLeTrait: 'horsCombat',
   desertionALaRelache: 'horsCombat', refusDeServir: 'horsCombat', competenceDeBase: 'horsCombat', sortOuvert: 'horsCombat', retraitParDetermination: 'horsCombat',
   vivresAssures: 'horsCombat',
   muerLaMaladie: 'horsCombat', scheduleRespawn: 'horsCombat', intoxicate: 'horsCombat', diseaseTestMod: 'horsCombat', vent: 'horsCombat',
@@ -347,6 +350,15 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   suffocate: () => -POIDS_DUN_MAL_DURABLE,
   corruption: (op, m) => (recoitLaCorruption(m.sujet, m.cat) && m.attendu(op.amount) > 0 ? -POIDS_DUN_MAL_DURABLE : 0),
   corruptionExposure: (op, m) => (op.easeSteps === undefined && !op.parade && recoitLaCorruption(m.sujet, m.cat) ? -POIDS_DUN_MAL_DURABLE : 0),
+  // EW 18 l.7-23
+  jauge: (op, m) => {
+    const reserve = jaugesTenues(m.sujet, m.cat).find((j) => j.id === op.jauge.id && j.surete);
+    const surete = reserve && sureteDe(m.sujet, reserve, m.cat);
+    if (!surete || op.facteur !== undefined || (typeof op.delta === 'object' && 'sign' in op.delta)) return 0;
+    const { score } = etatDeLaJauge(m.sujet.jauges, reserve);
+    const apres = op.delta === undefined ? op.score : score + m.auVehicule(op.delta);
+    return Math.max(0, Math.abs(surete.max - score) - Math.abs(surete.max - apres));
+  },
   // États et Psychologie.
   beginPsych: psychologiePosee,
   grantPsychTrait: (op, m) => (op.envers === 'personneChoisie' ? enversLaPersonneChoisie(op, m) : op),

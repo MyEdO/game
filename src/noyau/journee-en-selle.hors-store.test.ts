@@ -12,7 +12,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { t } from '../i18n';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applierDe } from './cascade';
-import { draineCascade } from './cascade.testkit';
+import { deAuDR, draineCascade, draineEtapes } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { porteurParId } from './monde/combatants';
@@ -165,6 +165,21 @@ describe('le tirage des Incidents de monte (EDOC 07 l.148-174)', () => {
     expect(applique[0]).toEqual(incident('patte-brisee'));
     expect(applique[1]).toMatchObject({ sorte: 'fait', source: { libelle: t('tf.abandonSurLaRoute') } });
     expect(registre().destroyed).toBe(true);
+  });
+});
+
+describe('le pied dans l’étrier, en route (EDOC 07 l.176-182)', () => {
+  /** Les États du cavalier que le journal dit, dans l'ordre. */
+  const dits = () => banc.getState().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.cible === 'h' ? [`${e.fait.id} ${e.fait.valeur}`] : []));
+  it.each([
+    [-6, -1, ['a-terre 1', 'pied-dans-l-etrier 1', 'traine-au-sol 1', 'empetre 1', 'traine-au-sol -1', 'empetre -1', 'pied-dans-l-etrier -1']],
+    [-6, 1, ['a-terre 1']],
+    [-2, -1, ['a-terre 1']],
+  ])('la selle quittée à %i DR, l’Esquive à %i : un Round traîné, dit en entier, puis le pied dégagé', (selle, esquive, etatsDits) => {
+    partir(monture('cheval-de-monte'), 80);
+    draineEtapes(banc.getState, 80, (e, rangee) => (e.table || e.de ? 1 : deAuDR(rangee ?? e, e.kind === 'rythmeEnSelleChute' ? selle : e.kind === 'testDeclenche' ? esquive : -1)));
+    expect(dits()).toEqual(etatsDits);
+    expect(banc.getState().party[0].conditions.map((c) => c.id)).toEqual(['a-terre']);
   });
 });
 

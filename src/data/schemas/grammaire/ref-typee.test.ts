@@ -46,7 +46,7 @@ describe('refTypee — l’id résout dans l’espace que son type nomme', () =>
 
   it('le nœud déclare EXACTEMENT les types admis du foyer de règle', () => {
     expect(declarationDeRefTypee(foyerDeRegleSchema)?.types).toEqual([
-      'regle', 'skill', 'talent', 'etat', 'quality', 'characteristic', 'spell', 'psychology', 'symptome', 'steamBreakdown', 'navalTrait',
+      'regle', 'skill', 'talent', 'etat', 'quality', 'characteristic', 'spell', 'psychology', 'symptome', 'navalTrait',
     ]);
   });
 });

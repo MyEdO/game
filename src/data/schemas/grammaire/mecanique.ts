@@ -94,11 +94,11 @@ import {
   DECLENCHEURS_HORS_COMBAT,
   DECLENCHEURS_SANS_DE,
   flowHasFreeAttack,
-  flowPorteUneOp,
   flowHasImpureOp,
   flowHasOpADe,
   flowHasTest,
   flowJeteParLAuteur,
+  flowPorteUneOp,
   isEffectOp,
   isFlowNode,
   opsRetenues,
@@ -136,6 +136,7 @@ import {
   idDIconeSchema,
   lesionEnConvalescenceSchema,
   enumNomme,
+  stakeFormSchema,
   trappingCategorieSchema,
   genreDExpositionSchema,
   exposureLevelSchema,
@@ -226,6 +227,7 @@ import {
 } from './modsDuPorteur';
 import { nombreDHommesSchema, posteDuLieuSchema, troupeDeCreaturesSchema } from './effectif';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR, RACINE_D_APPARENCE, SANS_CONVALESCENCE } from './sousListes';
+import { META_PROSE, proseAdressable } from './prose';
 import { customStatblockSchema, PERSONNAGES_DE_LA_SCENE } from '../defs-scenes/communs';
 
 /** Régime d'une liste d'ops, posé par sa fabrique (`passifsDe`, `executeesDe`) et lu par IDENTITÉ : une
@@ -274,6 +276,8 @@ export type CoutChiffre = z.output<typeof coutChiffreSchema>;
 /** Le même en donnée d'auteur, ses points pouvant être l'Indice de l'instance porteuse (`avecLArgument`, `engine/flowCore.ts`). */
 export const coutDuChoixSchema = nommerChamps(z.strictObject({ en: reserveDuChoixSchema, points: ouReserve(z.number(), INDICE_TEMPLATE) }), METAS_DU_COUT);
 export type CoutDuChoix = z.output<typeof coutDuChoixSchema>;
+/** Prix d'une manœuvre ou du tir d'une pièce, pris à la réserve du véhicule. EW 16 l.17-31 ; EW 19 l.7 */
+export const coutEnReserveSchema = nommerChamps(z.strictObject({ en: ref('jauge', undefined, 'vehicule'), points: z.number().int().positive() }), METAS_DU_COUT);
 /** Un coût que le décideur d'un choix, cible comprise, prend sur sa seule réserve. EDOC 13 l.339, l.430 */
 export const deSaReserve = (cout: Pick<CoutDuChoix, 'en'> | undefined): boolean => cout?.en === 'determination' || cout?.en === 'fate';
 
@@ -1215,7 +1219,7 @@ const variationDeJaugeSchema = nommerChamps(z.strictObject({
 
 /** L'op `jauge`, d'une jauge que tient `porteur`, de toute jauge sans lui. MDG 14 l.143-178 ; MDG 15 l.97-124 ; HEPG 09 l.143-150 */
 const opJaugeDe = <P extends 'personnage' | undefined = undefined>(porteur?: P) => z.union([
-  marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), delta: variationDeJaugeSchema }), { op: { label: "opération"  }, jauge: { label: "jauge" }, delta: { label: "variation" } }), 'opJaugeDe', 'variation'),
+  marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), delta: z.union([variante('Dés signés', variationDeJaugeSchema), formuleNommee]) }), { op: { label: "opération"  }, jauge: { label: "jauge" }, delta: { label: "variation" } }), 'opJaugeDe', 'variation'),
   marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), score: z.number().int(), tenue: z.literal(true).optional() }), { op: { label: "opération"  }, jauge: { label: "jauge" }, score: { label: "score atteint" }, tenue: { label: "tenu le temps de la feuille" } }), 'opJaugeDe', 'score'),
   marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), facteur: facteurDeLaJaugeSchema }).check(raffinementDeCatalogue((lire) => {
     const cat = lire.catalogueLu('jauge');
@@ -1292,6 +1296,10 @@ const DECLARATIONS_D_OPS = {
   tenirEnSelle: nommerChamps(z.strictObject({ op: z.literal('tenirEnSelle') }), { op: { label: "opération" } }),
   ralentirLaCharge: nommerChamps(z.strictObject({ op: z.literal('ralentirLaCharge') }), { op: { label: "opération" } }),
   quitterLaRencontre: nommerChamps(z.strictObject({ op: z.literal('quitterLaRencontre') }), { op: { label: "opération" } }),
+  /** EDOC 07 l.328 */
+  prendreLaSelle: nommerChamps(z.strictObject({ op: z.literal('prendreLaSelle') }), { op: { label: "opération" } }),
+  /** EDOC 07 l.180-182 */
+  prendreLePiedDansLEtrier: nommerChamps(z.strictObject({ op: z.literal('prendreLePiedDansLEtrier'), auPas: z.literal(true).optional() }), { op: { label: "opération" }, auPas: { label: 'monture au pas' } }),
   /** Jouée par `applyMiscast` (`crochetDImparfaite`) sur la table de la partie (`miscastTableId`). ADE II 04 l.162 ; LDB 40 l.54 ; EDOC 13 l.339 ; TOS 27 l.19 */
   incantationImparfaite: nommerChamps(z.strictObject({ op: z.literal('incantationImparfaite'), gravite: graviteDuTirageSchema }), { op: { label: "opération" }, gravite: { label: 'gravité' } }),
   /** Le Tableau des Oups !, tiré pour l'arme en main sur le jet manqué de l'auteur (`crochetDeLOups`). HEPG 30 l.17 */
@@ -1492,6 +1500,7 @@ const DECLARATIONS_D_OPS = {
     weapon: z.union([
       variante('Arme portée', enumNomme({ held: 'arme tenue', mainHand: 'arme de la main principale', autreMain: 'arme de l’autre main', traitArme: 'arme du Trait Arme' })),
       variante('Arme du catalogue', nommerChamps(z.strictObject({ objet: ref('trapping') }), { objet: { label: 'arme' } })),
+      variante('Choc du véhicule', enumNomme({ choc: 'le véhicule de l’auteur, au DR net de son Test' })),
     ]),
     when: enumNomme({ available: 'proposée', immediate: 'immédiate' }),
     coutEnAvantage: z.number().optional(),
@@ -1501,7 +1510,7 @@ const DECLARATIONS_D_OPS = {
     perChargerOncePerRound: z.boolean().optional(),
     /** La cible est le plus proche membre du Groupe, ami compris, que le frappeur rejoint. TOS 21 l.25 */
     versLePlusProche: ref('groupe').optional(),
-    frappeurs: reserve(enumNomme({ aBord: 'ceux qui servent le véhicule de l’auteur' }).optional()),
+    frappeurs: reserve(enumNomme({ aBord: 'ceux qui servent le véhicule de l’auteur', attelage: 'les bêtes qui tirent le véhicule de l’auteur' }).optional()),
     sansAction: reserve(z.literal(true).optional()),
     contre: reserve(enumNomme({ sonBord: 'le véhicule de l’auteur ou l’un de ceux qui le servent' }).optional()),
     bonusDegats: reserve(formuleSansTirageSchema.optional()),
@@ -1523,7 +1532,7 @@ const DECLARATIONS_D_OPS = {
     perChargerOncePerRound: { label: "une fois par chargeur et par Round" },
     versLePlusProche: { label: "vers le plus proche" },
     frappeurs: { label: "frappeurs" },
-    sansAction: { label: "sans Action ce Round" },
+    sansAction: { label: "prend l’Action, à qui n’a pas agi ce Round" },
     contre: { label: "contre" },
     bonusDegats: { label: "Dégâts en plus", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
     enCharge: { label: "comme en Charge" },
@@ -1933,6 +1942,8 @@ const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération"  }, resource: { label: "ressource" }, amount: { label: "points" }, perSL: { label: "par DR" }, temporary: { label: "le temps du Sort" }, jusquAuDebutDuProchainTour: { label: "jusqu’au début de son prochain Tour" }, finDeRencontre: { label: "jusqu’à la fin de la rencontre" }, ...metaDuDebutDAventure }),
   sbBonus: nommerChamps(z.strictObject({ op: z.literal('sbBonus'), amount: z.number() }), { op: { label: "opération"  }, amount: { label: "Bonus de Force (±)" } }),
   moveScale: nommerChamps(z.strictObject({ op: z.literal('moveScale'), num: z.number().min(0), den: z.number().min(1), durationRounds: formulaSchema.optional(), jusquALaFinDuTourDuPorteur: z.literal(true).optional() }), { op: { label: "opération"  }, num: { label: "numérateur" }, den: { label: "dénominateur" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, jusquALaFinDuTourDuPorteur: { label: 'jusqu’à la fin du Tour du porteur' } }),
+  /** DPG 30 l.115 */
+  remonterEnSurface: nommerChamps(z.strictObject({ op: z.literal('remonterEnSurface') }), { op: { label: "opération" } }),
   /** EER 014 l.66 */
   fuiteDeCargaison: nommerChamps(z.strictObject({ op: z.literal('fuiteDeCargaison'), encParRound: z.number().int().min(1) }), { op: { label: "opération" }, encParRound: { label: "Encombrement perdu par Round" } }),
   /** EER 014 l.103 */
@@ -2762,11 +2773,11 @@ const DECLARATIONS_D_OPS = {
   faveurRabaissee: nommerChamps(z.strictObject({ op: z.literal('faveurRabaissee') }), { op: { label: "opération" } }),
   /** Le modificateur `mod` posé aux Tests de gain par les Sources de l'Entreprise (`Entreprise.modDeGain`). ADE3 09 l.67 */
   modDeGain: nommerChamps(z.strictObject({ op: z.literal('modDeGain'), mod: z.number().int() }), { op: { label: "opération" }, mod: { label: "modificateur" } }),
-  /** `jauge` : celle d'un personnage ; une famille au régime `opsDuNavire` admet aussi celle d'un navire (`OPS_AU_REGIME_DU_NAVIRE`). */
+  /** `jauge` : celle d'un personnage ; une famille au régime `opsDuNavire` admet aussi celle d'un navire (`OPS_AU_REGIME_DU_NAVIRE`), une au régime `quantites` celle d'un véhicule (`JAUGE_DE_L_EFFET`). */
   jauge: opJaugeDe('personnage'),
   // Ops de NAVIRE (`OPS_DU_NAVIRE`, `engine/faitsDOp.ts`) : résolues sur la cible `navire` d'un EffectOp.
   /** `shipCritical` — MDG 15 l.143 ; `equipageEpargne` : MDG 15 l.49-51 */
-  shipCritical: nommerChamps(z.strictObject({ op: z.literal('shipCritical'), location: z.union([variante('Localisation nommée', ref('localisationDeCoque')), variante('Tirée au hasard', z.literal('aleatoire'))]), count: formulaSchema, equipageEpargne: z.literal(true).optional() }), { op: { label: "opération"  }, location: { label: "localisation" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, equipageEpargne: { label: "équipage épargné" } }),
+  shipCritical: nommerChamps(z.strictObject({ op: z.literal('shipCritical'), location: z.union([variante('Localisation nommée', ref('localisationDeCoque')), variante('Tirée au hasard', z.literal('aleatoire'))]), rangee: nommerChamps(z.strictObject({ par: z.string(), remplace: z.string().optional() }), { par: { label: 'rangée qui joue', texte: { regime: 'technique' } }, remplace: { label: 'rangée qu’elle remplace', texte: { regime: 'technique' } } }).optional(), count: formulaSchema, equipageEpargne: z.literal(true).optional() }).refine((v) => !v.rangee || v.location !== 'aleatoire', { message: 'une rangée désignée se lit à une localisation nommée.' }), { op: { label: "opération"  }, location: { label: "localisation" }, rangee: { label: 'rangée' }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, equipageEpargne: { label: "équipage épargné" } }),
   /** `navireMod` — MDG 15 l.152, l.154, l.171, l.172 */
   navireMod: nommerChamps(z.strictObject({
     op: z.literal('navireMod'),
@@ -3234,6 +3245,10 @@ const DECLARATIONS_D_OPS = {
   gainMultiplie: nommerChamps(z.strictObject({ op: z.literal('gainMultiplie'), etat: ref('etat').optional(), soin: z.literal(true).optional(), facteur: z.number().int().min(2) })
     .refine((o) => (o.etat === undefined) !== (o.soin === undefined), { path: ['etat'], message: 'gainMultiplie : un État ou le soin, l’un des deux.' }), {
     op: { label: 'opération' }, soin: { label: 'Blessures regagnées' }, etat: { label: 'État gagné', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, facteur: { label: 'gain multiplié par' },
+  }),
+  /** `jaugeSurete` — passif : le maximum de la plage sûre de `jauge` varie de `amount`, chaque pion compté d'un État `perStack` (`sureteDe`). EW 17 l.28 */
+  jaugeSurete: nommerChamps(z.strictObject({ op: z.literal('jaugeSurete'), jauge: ref('jauge', undefined, 'vehicule'), amount: z.number().int() }), {
+    op: { label: 'opération' }, jauge: { label: 'jauge' }, amount: { label: 'variation du maximum sûr' },
   }),
   /** `reserveFermee` — passif : le porteur ne gagne aucun point de cette réserve (`varierLaReserve`). RM 48 l.313 */
   reserveFermee: nommerChamps(z.strictObject({ op: z.literal('reserveFermee'), reserve: reserveVarieeSchema }),
@@ -3798,6 +3813,38 @@ const DECLARATIONS_D_OPS = {
       if (poste && !entreeDe('lieuxServices', poste.sorte.id, cat())?.marques?.some((m) => m.id === poste.id && m.poste)) ctx.addIssue({ code: 'custom', path: ['poste', 'id'], message: `« ${poste.id} » n’est pas un poste de la sorte ${poste.sorte.id}.` });
     };
   }), { op: { label: "opération"  }, demeure: { label: 'reste après le Sort' }, aDistance: { label: "distance du lanceur en mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, envers: { label: "état psychologique envers le lanceur", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, creature: { label: "créature" }, poste: { label: "gens du poste" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, countPerSL: { label: "nombre par DR" }, etats: { label: "États à l’arrivée", texte: { regime: "technique" } }, caracteristiques: { label: "Caractéristiques tirées du lanceur" }, mouvement: { label: "Mouvement du lanceur" }, addTraits: { label: "traits ajoutés" }, size: { label: "Taille"  }, camp: { label: "camp" }, conduite: { label: "conduite" }, laisse: { label: "distance à ne pas passer" }, empoigne: { label: "empoigner sa cible à l’arrivée" }, despawnIfCasterDown: { label: "disparaître avec le lanceur" }, surLaCible: { label: "surgit de la cible" }, ciblesDistinctes: { label: "une cible chacune dans le Round" }, traitsSuspendus: { label: "Traits suspendus le temps du sort", hint: "La créature reste une fois le sort achevé", texte: { regime: "technique" } } }),
+  /** Le véhicule de l'auteur, ou la coque elle-même, avance de son allure, le long de son cap, ou joue le tracé que paie sa réserve
+   *  (`avancerLaCoque`, `noyau/conduiteDeCoque.ts`) ; `vers` le vire et le mène jusqu'à la cible, `reste` finit cette avance : une
+   *  manœuvre sur la route du véhicule les porte (`defs/maneuvers.ts`) ; `direction` le lance tout droit, de toute sa réserve, au
+   *  cap de ce rang (1 : nord, puis dans le sens horaire). SWC 05 l.101-105, l.141 ; EW 17 l.20 ; EW 18 l.31-35 */
+  avancerLaCoque: declarerPayload({
+    op: z.literal('avancerLaCoque'),
+    vers: reserve(enumNomme({ contact: 'au contact de la cible', flanc: 'au flanc de la cible' }).optional()),
+    reste: reserve(z.literal(true).optional()),
+    direction: formulaSchema.optional(),
+  }, { op: { label: "opération" }, vers: { label: "jusqu’à" }, reste: { label: "finir l’avance commencée" }, direction: { label: "course folle : rang du cap", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } },
+  z.refine((o) => [o.vers, o.reste, o.direction].filter((x) => x !== undefined).length <= 1, 'avancerLaCoque : « vers » commence une avance, « reste » la finit, « direction » la subit : un seul.')),
+  /** L'auteur change à la conduite de son véhicule UNE chose parmi celles que l'op admet, ou, à `allure: 'changer'`, son cap et
+   *  son allure ensemble (`conduire`, `noyau/conduiteDeCoque.ts`). SWC 05 l.105-111 */
+  conduire: nommerChamps(z.strictObject({
+    op: z.literal('conduire'),
+    virage: z.union([z.literal(90), z.literal(180)]).optional(),
+    allure: enumNomme({ accelerer: 'Accélérer', changer: 'La régler, en plus du cap' }).optional(),
+    arret: z.literal(true).optional(),
+    ecart: z.literal(true).optional(),
+  }).refine((o) => o.virage !== undefined || o.allure !== undefined || !!o.arret || !!o.ecart, 'conduire : au moins un changement (« virage », « allure », « arret » ou « ecart »)'),
+  { op: { label: "opération" }, virage: { label: "virage (degrés au plus)" }, allure: { label: "allure" }, arret: { label: "arrêt" }, ecart: { label: "écart" } }),
+  /** Le véhicule de l'auteur, ou la coque elle-même, subit avec ceux qu'il porte une rangée de `problemes-vehicule.json`,
+   *  nommée ou tirée (`subirUnProbleme`, `noyau/problemeDeVehicule.ts`). SWC 05 l.95, l.171-174 ; EDOC 07 l.253-264 */
+  subirUnProbleme: nommerChamps(z.strictObject({
+    op: z.literal('subirUnProbleme'),
+    id: ref('problemeDeVehicule').optional(),
+    tirage: z.literal(true).optional(),
+    /** EDOC 07 l.284 */
+    nonMaitrise: z.literal(true).optional(),
+  }).refine((o) => (o.id === undefined) === !!o.tirage, 'subirUnProbleme : un problème nommé (« id ») ou tiré (« tirage »), l’un ou l’autre.')
+    .refine((o) => !o.nonMaitrise || !!o.id, 'subirUnProbleme : « nonMaitrise » joue la suite d’un problème nommé (« id »).'),
+  { op: { label: "opération" }, id: { label: "problème" }, tirage: { label: "tiré à la table" }, nonMaitrise: { label: "la suite, faute de reprise" } }),
   scheduleRespawn: nommerChamps(z.strictObject({
     op: z.literal('scheduleRespawn'),
     creature: ref(ouReserve(idDe('creature'), SELF_REF)),
@@ -4600,7 +4647,7 @@ export type InversionPassive = PassifDInversion & { [K in ChampsDuJetonExecute]?
 type ChargesAScission = ModDesBlessures | SortiesDOps<Regimes>['moveMod' | 'suppressTalents' | 'grantReverseToken'];
 /** Les charges que seule une feuille de scène joue, un sort aussi pour la météo : aucun passif (`gameOpPassif`) ni aucune
  *  liste d'auteur hors de leurs familles (`GameOpAuteur`) ne les porte. #5663 ; TOS 28 l.164 */
-type ChargesDeScene = { op: NomsDesClasses['opsDuNavire' | 'meteos' | 'attaquesSubies'] };
+type ChargesDeScene = { op: NomsDesClasses['opsDuNavire' | 'critiquesDeCoque' | 'meteos' | 'attaquesSubies'] };
 /** Les charges qu'aucune liste passive ne porte, à tout régime (`construire`) : celles de scène, l'op différée et la
  *  zone. #5663 #5676 */
 type ChargesHorsDesPassifs = ChargesDeScene | { op: NomsDesClasses['opsDifferees' | 'zones' | 'reparations' | 'alterations'] };
@@ -4629,25 +4676,26 @@ type FeuilleAuteur = z.output<SchemaDeFeuilleAuteur>;
 type FlowAuteur = ArbreDeFlow<FeuilleAuteur, z.output<typeof flowTestAJeteurSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsCommuns>;
 type OpDiffereeAuteur = Extract<GameOpDeToutesLesCharges, { op: 'delayed' }>;
 type FeuilleDeConsommableAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodType<GameOpDesHerosVisesAuteur | OpDiffereeAuteur>>>>;
-type OpDeManoeuvreAuteur = GameOpAuteur | Extract<GameOpDeToutesLesCharges, { op: 'teleport' | 'oups' }> | z.output<SchemaDuPayload<'grantFreeAttack', DeclarationsDOps['grantFreeAttack'], typeof REGIMES_DE_MANOEUVRE>> | z.output<DeclarationAuRegime<'rollTable', DeclarationsDOps['rollTable'], typeof REGIMES_DE_MANOEUVRE>>;
+type OpDeManoeuvreAuteur = GameOpAuteur | Extract<GameOpDeToutesLesCharges, { op: 'teleport' | 'oups' }> | z.output<SchemaDuPayload<'grantFreeAttack', DeclarationsDOps['grantFreeAttack'], typeof REGIMES_DE_MANOEUVRE>> | z.output<DeclarationAuRegime<'rollTable', DeclarationsDOps['rollTable'], typeof REGIMES_DE_MANOEUVRE>>
+  | z.output<SchemaDuPayload<'avancerLaCoque', DeclarationsDOps['avancerLaCoque'], typeof REGIMES_DE_MANOEUVRE>>;
 type FeuilleDeManoeuvreAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodType<OpDeManoeuvreAuteur>>>>;
-type FlowDeManoeuvreAuteur = ArbreDeFlow<FeuilleDeManoeuvreAuteur, z.output<typeof flowTestAJeteurSchema>, CoutDuChoix, z.output<typeof conditionSchema>>;
+type FlowDeManoeuvreAuteur = ArbreDeFlow<FeuilleDeManoeuvreAuteur, z.output<typeof flowTestAJeteurSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsDe<typeof REGIMES_DE_MANOEUVRE>>;
 type FlowDeConsommableAuteur = ArbreDeFlow<FeuilleDeConsommableAuteur, z.output<typeof flowTestAVoiesSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsCommuns>;
 type FeuilleDeSceneAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodType<GameOpDeSceneAuteur>>>>;
 /** Le Test de flux d'une famille du monde ou de la scène, la sortie la plus large de l'arbre (`arbreDeFlow`). */
-type TestDeFluxLePlusLarge = Omit<z.output<typeof flowTestDeSceneSchema>, 'opposed'> & Pick<z.output<typeof flowTestAJeteurSchema>, 'jeteur' | 'parLaMonture' | 'contre' | 'valeur' | 'parPion'> & { opposed?: Opposition };
+type TestDeFluxLePlusLarge = Omit<z.output<typeof flowTestDeSceneSchema>, 'opposed'> & Pick<z.output<typeof flowTestAJeteurSchema>, 'jeteur' | 'deImpose' | 'parLaMonture' | 'contre' | 'valeur' | 'parPion'> & { opposed?: Opposition };
 type FlowDeSceneAuteur = ArbreDeFlow<FeuilleDeSceneAuteur, TestDeFluxLePlusLarge, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsCommuns>;
 /** Le Flow d'auteur d'un effet déclenché que `figerLEvenement` relève : son `testMod` et son `grantPsychTrait` y lisent les Groupes adverses. GMB 23 l.23 ; HEPG 49 l.45 */
 type OpDeclencheeAuteur = Exclude<GameOpAuteur, { op: OpFigee | 'jauge' | 'rollTable' }> | FermerOp<SortiesDOps<Pick<typeof REGIMES_DES_EFFETS_DECLENCHES, 'testMod.groupesAdverses' | 'grantPsychTrait.groupeAdverse' | 'grantPsychTrait.remplacant'>>[OpFigee], true> | Extract<GameOpDeToutesLesCharges, { op: NomsDesClasses['opsDuNavire'] }> | Exclude<ListesDuNavire, { op: 'rollTable' }> | z.output<DeclarationAuRegime<'rollTable', DeclarationsDOps['rollTable'], typeof REGIMES_DES_EFFETS_DECLENCHES>> | OpJaugeDuNavire;
 type OpFigee = 'testMod' | 'grantPsychTrait';
 type FeuilleDeclencheeAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodType<OpDeclencheeAuteur>>>>;
-type FlowDeclencheAuteur = ArbreDeFlow<FeuilleDeclencheeAuteur, z.output<typeof flowTestAJeteurSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsCommuns>;
+type FlowDeclencheAuteur = ArbreDeFlow<FeuilleDeclencheeAuteur, z.output<typeof flowTestAJeteurSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsDe<typeof REGIMES_DES_EFFETS_DECLENCHES>>;
 type SchemaDEffetDeclencheAuteur = ReturnType<typeof effetDeclencheSur<z.ZodType<FlowDeclencheAuteur>>>;
 type SchemaDEffetDeclencheHorsSourcesAuteur = ReturnType<typeof effetDeclencheSur<z.ZodType<FlowAuteur>>>;
 type EffetDeclencheAuteur = z.output<SchemaDEffetDeclencheAuteur>;
 /** L'effet déclenché que pose une op au dialecte du Péché (`EFFETS_POSES_AU_PECHE`), ses ops à ce dialecte. LDB 40 l.85 */
 type FeuilleDeclencheeAuPeche = z.output<ReturnType<typeof effetDOperations<z.ZodType<AuPeche<OpDeclencheeAuteur>>>>>;
-type FlowDeclencheAuPeche = ArbreDeFlow<FeuilleDeclencheeAuPeche, z.output<typeof flowTestAJeteurSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsCommuns>;
+type FlowDeclencheAuPeche = ArbreDeFlow<FeuilleDeclencheeAuPeche, z.output<typeof flowTestAJeteurSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsDe<typeof REGIMES_DES_EFFETS_DECLENCHES>>;
 type EffetDeclencheAuPeche = z.output<ReturnType<typeof effetDeclencheSur<z.ZodType<FlowDeclencheAuPeche>>>>;
 export type EffetDeclencheMoteur = z.output<ReturnType<typeof effetDeclencheSur<z.ZodType<Flow<EffectOp>>>>>;
 
@@ -4738,7 +4786,9 @@ const OPS_A_CHEMIN_RESTREINT = {
   /** Jouées par `jouerLesOpsDuMonde` une fois pour le groupe : une liste rejouée par héros ne les porte pas. */
   opsDuGroupe: { estNom: estNomDOpDuGroupe, genre: 'une op du monde jouée pour le groupe' },
   /** Jouées par `appliquerAuNavire` (`noyau/navireOps.ts`) : feuille de scène à `on: 'navire'`. */
-  opsDuNavire: { estNom: estNomDOpDuNavire, genre: 'une op de navire' },
+  opsDuNavire: { estNom: (op: string) => estNomDOpDuNavire(op) && op !== 'shipCritical', genre: 'une op de navire' },
+  /** Jouée par `appliquerAuNavire`, ou par `runCombatFlow` sur le véhicule dont la jauge la porte (`jauges.json`). EW 18 l.13 */
+  critiquesDeCoque: { estNom: (op: string) => op === 'shipCritical', genre: 'un Critique de coque' },
   /** Jouée par `appliquerAuNavire` à `on: 'navire'`, sinon par le crochet du ciel (`crochetDuCiel`, `noyau/meteoDuLieu.ts`). */
   meteos: { estNom: estNomDeMeteo, genre: 'une météo imposée' },
   /** Jouée par la feuille de scène `ops`, seule, sur une cible unique (`noyau/combatEffects.ts`). */
@@ -4752,7 +4802,11 @@ const OPS_A_CHEMIN_RESTREINT = {
   attaquesGratuites: { estNom: estNomDAttaqueGratuite, genre: 'une attaque gratuite' },
   /** Marqueur du Flow que le combat construit (`runCombatFlow`) : aucune famille d'auteur ne l'admet. */
   marqueursDeCombat: { estNom: estNomDeMarqueurDeCombat, genre: 'une op interne au combat' },
-  /** Jouées par un crochet du walker de combat (`applyLeafOps`, `noyau/combatEffects.ts`). */
+  /** Des ops du walker de combat, celles que `runCombatFlow` ne lit qu'au premier niveau d'une feuille : une rangée de table ne
+   *  les porte pas. */
+  opsDeConduite: { estNom: (op: string) => op === 'avancerLaCoque' || op === 'conduire' || op === 'subirUnProbleme', genre: 'une op de conduite d’un véhicule' },
+  /** Jouées par le walker de combat : un crochet d'`applyLeafOps` (`noyau/combatEffects.ts`), ou `runCombatFlow` pour la
+   *  conduite d'un véhicule. */
   opsDuWalkerDeCombat: { estNom: estNomDOpDuWalkerDeCombat, genre: 'une op du walker de combat' },
   /** Jouée par le walker de combat (`crochetDeLOups`) sous l'échec du Test que l'auteur jette. HEPG 30 l.17 */
   oupsDeLAuteur: { estNom: estNomDOups, genre: 'un jet sur le Tableau des Oups !' },
@@ -4775,7 +4829,8 @@ type NomsDesClasses = {
   reparations: 'reparerUnObjet';
   alterations: 'prixFeint' | 'horsDuMonde';
   opsDuGroupe: NomDOpDuGroupe;
-  opsDuNavire: NomDOpDuNavire;
+  opsDuNavire: Exclude<NomDOpDuNavire, 'shipCritical'>;
+  critiquesDeCoque: 'shipCritical';
   meteos: 'meteoImposee';
   attaquesSubies: 'attaquesSubies';
   opsDifferees: 'delayed';
@@ -4783,6 +4838,7 @@ type NomsDesClasses = {
   attaquesGratuites: 'grantFreeAttack';
   marqueursDeCombat: NomDeMarqueurDeCombat;
   opsDuWalkerDeCombat: NomDOpDuWalkerDeCombat;
+  opsDeConduite: 'avancerLaCoque' | 'conduire' | 'subirUnProbleme';
   oupsDeLAuteur: 'oups';
   poussees: 'push';
   teleportations: 'teleport';
@@ -4809,11 +4865,13 @@ type RegimeDuTest = typeof VOIES_DU_TEST | typeof JETEUR_DU_TEST;
 /** Régime d'un Flow qui se rejoue contre chaque adversaire Engagé ou désigné (`parAdversaireEngage`) : celui d'une manœuvre ou d'un
  *  Sort. #7491 ; TOS 28 l.180 */
 const PAR_ADVERSAIRE_ENGAGE = 'parAdversaireEngage';
+/** Régime d'un Flow où l'auteur choisit une quantité (nœud `quantite`) : celui d'un effet du combat. EW 18 l.9, l.19-21 */
+const QUANTITES = 'quantites';
 /** Régime d'un Flow dont la cible peut trancher un choix (`choix.par`) : celui d'un Sort. ADE2 02 l.808 */
 const CHOIX_DE_LA_CIBLE = 'choixDeLaCible';
 /** Régime d'un Flow dont un corps se rejoue (`repeter`) : celui d'un Sort. #6231 */
 const REPETITIONS = 'repetitions';
-type RegimeDuFlow = typeof PAR_ADVERSAIRE_ENGAGE | typeof REPETITIONS | typeof CHOIX_DE_LA_CIBLE;
+type RegimeDuFlow = typeof PAR_ADVERSAIRE_ENGAGE | typeof QUANTITES | typeof REPETITIONS | typeof CHOIX_DE_LA_CIBLE;
 
 /** Régime d'un Flow dont une feuille vise les témoins de l'événement (`on: 'compagnonsTemoins'`) : celui d'un effet déclenché, que
  *  `figerLEvenement` (`noyau/triggeredEffects.ts`) relève à l'événement. GMB 23 l.23 */
@@ -4886,7 +4944,7 @@ export const REGIMES_DU_MONDE = { ...REGIMES_DES_HEROS_VISES, opsDuGroupe: 'admi
  *  ceux du monde, les ops de navire, que la feuille admet à `on: 'navire'`, les attaques subies, seules dans leur
  *  feuille et sur une cible unique (`controlerLaCibleDeLaFeuille`), et l'op différée, que `applyLeafOps` programme. #5663
  *  #5676 */
-export const REGIMES_DE_SCENE = { ...REGIMES_DU_MONDE, opsDuNavire: 'admis', meteos: 'admis', attaquesSubies: 'admis', opsDifferees: 'admis' } as const satisfies Regimes;
+export const REGIMES_DE_SCENE = { ...REGIMES_DU_MONDE, opsDuNavire: 'admis', critiquesDeCoque: 'admis', meteos: 'admis', attaquesSubies: 'admis', opsDifferees: 'admis' } as const satisfies Regimes;
 
 /** Les régimes d'un effet déclenché dont la source est énumérée par `effectSourcesOf` (`noyau/triggeredEffects.ts`) : la
  *  zone, posée à sa durée par le walker de combat (`crochetDeZone`), et les ops de ses autres crochets, hors des
@@ -4894,16 +4952,20 @@ export const REGIMES_DE_SCENE = { ...REGIMES_DU_MONDE, opsDuNavire: 'admis', met
  *  déclencheurs `DECLENCHEURS_D_ATTAQUE_GRATUITE`, les ops de navire à `on: 'navire'` (`runCombatFlow`), les témoins et les Groupes adverses que fige `figerLEvenement`, le Test que jette
  *  son auteur, le lanceur du Sort qui l'a posé ou son porteur. Les
  *  effets des manœuvres et des Domaines, joués hors de cette énumération, restent à la famille fermée. #5676 #5698 */
-export const REGIMES_DES_EFFETS_DECLENCHES = { jeteurDuTest: 'admis', 'testMod.groupesAdverses': 'admis', 'grantPsychTrait.groupeAdverse': 'admis', 'grantPsychTrait.remplacant': 'admis', compagnonsTemoins: 'admis', zones: 'admis', opsDuWalkerDeCombat: 'admis', poussees: 'admis', attaquesGratuites: 'admis', opsDuNavire: 'admis' } as const satisfies Regimes;
+export const REGIMES_DES_EFFETS_DECLENCHES = { jeteurDuTest: 'admis', 'testMod.groupesAdverses': 'admis', 'grantPsychTrait.groupeAdverse': 'admis', 'grantPsychTrait.remplacant': 'admis', compagnonsTemoins: 'admis', zones: 'admis', opsDuWalkerDeCombat: 'admis', opsDeConduite: 'admis', poussees: 'admis', attaquesGratuites: 'admis', quantites: 'admis', opsDuNavire: 'admis' } as const satisfies Regimes;
 
 /** Les régimes des effets d'une manœuvre : l'auteur peut y jeter le Test, y accorder des frappes (`FileDeFrappes`,
  *  `noyau/pendings.ts`), à chaque adversaire Engagé compris, s'y déplacer, et y poser une op de crochet. #7491 #7526 */
 const REGIMES_DE_MANOEUVRE = {
   jeteurDuTest: 'admis',
   opsDuWalkerDeCombat: 'admis',
+  opsDeConduite: 'admis',
   parAdversaireEngage: 'admis',
+  quantites: 'admis',
   attaquesGratuites: 'admis',
   teleportations: 'admis',
+  'avancerLaCoque.vers': 'admis',
+  'avancerLaCoque.reste': 'admis',
   'grantFreeAttack.frappeurs': 'admis',
   'grantFreeAttack.sansAction': 'admis',
   'grantFreeAttack.contre': 'admis',
@@ -5010,7 +5072,7 @@ export const relationOrCampSchema = enumNomme({
 
 /** Donnée FIXE d'un acteur, comparable par la Condition `compare` (`ActorField`, `engine/flowCore`).
  *  UNE instance pour les deux côtés de la comparaison (sujet et valeur). */
-export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', woundsMax: 'PB max', altitude: 'Hauteur au-dessus du sol (m)', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche', armureDuCorps: 'Armure portée au corps', armureDeMetal: 'Armure de métal portée', enCourse: 'En train de courir', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', allonge: 'Allonge de l’arme de mêlée : 0 Personnelle, 3 Moyenne, 4 Longue, 6 Considérable', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', chance: 'Points de Chance', focalisation: 'DR de Focalisation en cours', minutesDepuisCorruption: 'Minutes depuis son dernier gain de Corruption', heuresDepuisLaMort: 'Heures depuis sa mort', corruption: 'Points de Corruption', peche: 'Points de Péché', echelonDeStatut: 'Échelon de Statut : 0 Bronze, 1 Argent, 2 Or' });
+export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', woundsMax: 'PB max', altitude: 'Hauteur au-dessus du sol (m)', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche', armureDuCorps: 'Armure portée au corps', armureDeMetal: 'Armure de métal portée', enCourse: 'En train de courir', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', piecesEnEtat: 'Pièces en état', allonge: 'Allonge de l’arme de mêlée : 0 Personnelle, 3 Moyenne, 4 Longue, 6 Considérable', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', mouvement: 'Mouvement', altitudeEnPieds: 'Altitude en pieds, négative sous la surface', excesDeProfondeur: 'Pieds sous la profondeur sûre', chance: 'Points de Chance', focalisation: 'DR de Focalisation en cours', minutesDepuisCorruption: 'Minutes depuis son dernier gain de Corruption', heuresDepuisLaMort: 'Heures depuis sa mort', corruption: 'Points de Corruption', peche: 'Points de Péché', echelonDeStatut: 'Échelon de Statut : 0 Bronze, 1 Argent, 2 Or' });
 
 /** QUANTIFICATEUR sur le groupe des héros (`partyDead`/`skill`/`career`/`species`/`status`) — déclaré
  *  au module : sous le `lazy` de `conditionSchema`, ses cinq sites rendaient 1 475 nœuds jumeaux. */
@@ -5043,8 +5105,8 @@ const variantesDeHas = {
   psych: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('psych'), ref: ref('psychology') }), metaDeHas), 'hasConditionDe', 'has.psych'),
   immunity: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('immunity'), ref: ref('damageType') }), metaDeHas), 'hasConditionDe', 'has.immunity'),
   arme: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('arme'), ref: ref('trapping') }), metaDeHas), 'hasConditionDe', 'has.arme'),
-  /** Une spécialisation au moins, possédée (`ActorView.competences`). ADE II 04 l.162 */
-  skill: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('skill'), ref: ref('skill') }), metaDeHas), 'hasConditionDe', 'has.skill'),
+  /** La Spécialisation nommée, sinon une au moins, possédée (`ActorView.possede`). ADE II 04 l.162 ; EW 18 l.9 */
+  skill: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('skill'), ref: refOuSpec('skill') }), metaDeHas), 'hasConditionDe', 'has.skill'),
   /** Un objet possédé, porté ou rangé (`ActorView.possessions`). HEPG 40 l.5 */
   possession: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('possession'), ref: ref('trapping') }), metaDeHas), 'hasConditionDe', 'has.possession'),
   objet: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('objet'), ref: ref('trapping') }), metaDeHas), 'hasConditionDe', 'has.objet'),
@@ -5588,6 +5650,17 @@ export const facilitationSchema = nommerChamps(z
     steps: z.number().optional(),
   }), { hasSkill: { label: "Compétence requise" }, hasTalent: { label: "Talent requis" , texte: { regime: "technique"} }, steps: { label: "Étape" } });
 
+/** Ce qu'une sortie d'État demande, hors son Test. EDOC 07 l.180-182 */
+export const exigenceDeSortieSchema = enumNomme({ sourceALArret: 'Celui qui le retient à l’arrêt', lameAPortee: 'Une lame à portée de main' });
+export const META_DE_L_EXIGENCE = { label: 'demande', hint: 'Ce qu’il faut pour tenter le Test ; absent : rien' };
+
+/** L'autre Test qui retire un État entier, au choix de qui le porte. EDOC 07 l.182 */
+export const autreSortieSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  ...jetSchema.shape, enjeu: z.string(), form: stakeFormSchema, exige: exigenceDeSortieSchema.optional(),
+}), {
+  ...metaDesChamps(jetSchema, { exigees: true }), enjeu: { label: 'enjeu', texte: { regime: 'designation' } }, form: { label: 'forme' }, exige: META_DE_L_EXIGENCE,
+}), { raison: 'le second Test qu’offre un État, que seule sa Guérison compose', ticket: 4884 });
+
 /** Tag `menace` d'un Test : une spécialisation de l'entrée `resistance` de `talents.json`
  *  (`MenaceId`, `engine/menace.ts`). */
 export const menaceSchema = specFermeeDe('talent', 'resistance');
@@ -5671,10 +5744,11 @@ const opposeSchema = nommerChamps(z.strictObject(champsDeLOpposition), metaDeLOp
 const opposeDeSortSchema = nommerChamps(z.strictObject({
   ...champsDeLOpposition,
   attackerSL: formuleAuDRSchema.optional(),
+  attackerBonusSL: enumNomme({ choc: 'ceux du choc des Améliorations de son véhicule' }).optional(),
   ...cibleEtendueSchema.partial().shape,
 }).superRefine(({ drCible }, ctx) => {
   if (drCible !== undefined && (!Number.isInteger(drCible) || drCible < 1)) ctx.addIssue({ code: 'custom', path: ['drCible'], message: 'le DR à atteindre d’un Test opposé étendu est un entier d’au moins 1.' });
-}), { ...metaDeLOpposition, attackerSL: { label: "DR ajoutés à l’attaquant", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }) });
+}), { ...metaDeLOpposition, attackerSL: { label: "DR ajoutés à l’attaquant", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, attackerBonusSL: { label: "DR ajoutés au jet gardé de l’auteur" }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }) });
 
 /** Test OPPOSÉ hors combat : `adversaire`, la créature dont la fiche jette pour l'autre camp, sous ses `modificateurs`.
  *  DSLF 060 */
@@ -5885,12 +5959,22 @@ const flowTestAVoiesSchema = testDeDonnee(
   stakeRefSchema, { ...ajoutDuTestDeFlux, ...champsDesVoies }, { ...metaDeLAjoutDuTestDeFlux, ...metaDesVoies }, opposeSchema,
 );
 
-/** Le Test de flux que son auteur, ou la monture de la cible, peut jeter pour elle (régime `jeteurDuTest`), et qui se refait pour chacun des
- *  pions de l'État `parPion` que la cible porte. CRB 071 l.408 ; VDM 06 l.403 ; TOS 28 l.107 ; #7491 */
+/** Le Test de flux que son auteur, ou la monture de la cible, peut jeter pour elle (régime `jeteurDuTest`) ; `deImpose` : le dé
+ *  qu'il n'a pas à jeter sous sa Condition ; `parPion` : il se refait pour chacun des pions de cet État que la cible porte.
+ *  CRB 071 l.408 ; VDM 06 l.403 ; SWC 05 l.125 ; TOS 28 l.107 ; #7491 */
 const flowTestAJeteurSchema = testDeDonnee(
   stakeRefSchema,
-  { ...ajoutDuTestDeSort, jeteur: enumNomme({ auteur: 'l’auteur du sort ou de la manœuvre' }).optional(), parLaMonture: z.literal(true).optional(), valeur: z.number().int().positive().optional(), parPion: ref('etat').optional() },
-  { ...metaDeLAjoutDuTestDeSort, valeur: { label: 'valeur du jeteur', hint: 'Celle qu’il compte au moins ; absente : la sienne' }, parPion: { label: 'refait pour chaque pion de l’État' }, parLaMonture: { label: 'ou par la monture', hint: 'La cible montée peut faire jeter sa monture à sa place ; ses branches jouent sur la cible' }, jeteur: { label: 'jeté par', hint: 'Vide : la cible jette le Test ; ses branches jouent toujours sur la cible' } }, opposeDeSortSchema,
+  {
+    ...ajoutDuTestDeSort, jeteur: enumNomme({ auteur: 'l’auteur du sort ou de la manœuvre' }).optional(), parLaMonture: z.literal(true).optional(),
+    valeur: z.number().int().positive().optional(), parPion: ref('etat').optional(),
+    deImpose: nommerChamps(z.strictObject({ when: conditionSchema, de: z.literal(100) }), { when: { label: 'condition' }, de: { label: 'dé' } }).optional(),
+  },
+  {
+    ...metaDeLAjoutDuTestDeSort, valeur: { label: 'valeur du jeteur', hint: 'Celle qu’il compte au moins ; absente : la sienne' },
+    parPion: { label: 'refait pour chaque pion de l’État' }, parLaMonture: { label: 'ou par la monture', hint: 'La cible montée peut faire jeter sa monture à sa place ; ses branches jouent sur la cible' },
+    jeteur: { label: 'jeté par', hint: 'Vide : la cible jette le Test ; ses branches jouent toujours sur la cible' },
+    deImpose: { label: 'dé imposé', hint: 'Sous la condition, le Test vaut ce dé, sans jet ni relance' },
+  }, opposeDeSortSchema,
 );
 
 /** Le Test que chaque héros fait (`chacun`), et qui il tranche : tous réussissent, un seul suffit, chacun pour soi, sa
@@ -6165,6 +6249,8 @@ export const effectOnSchema = enumNomme({
   cavalier: 'celui qui le monte',
   temoins: 'les adversaires qui le voient',
   invocation: 'les créatures que le même sort a invoquées',
+  aBord: 'les autres occupants de son véhicule',
+  sonVehicule: 'le véhicule dont il tient une station, ou lui-même s’il en est un',
   porteurs: 'ceux que le même sort affecte',
 });
 
@@ -6173,7 +6259,9 @@ export const effectOnSchema = enumNomme({
  *  Engagés (`engages`), le propriétaire vivant de la bête porteuse, même hors de combat (`maitre`, ADE3 70 l.49), qui monte le porteur (`cavalier`, SWC 06 l.83, l.113), les adversaires que le porteur EMPOIGNE actuellement (`empoigne`, = ses
  *  `grapplingWith` — la « victime absorbée » de l'Absorption pour la digestion/redirection), les adversaires qui le voient
  *  (`temoins`, ADE II 04 l.256), les créatures que le porteur
- *  a invoquées par le sort source de l'effet (`invocation`, LSS 55 l.49), ceux que ce sort affecte (`porteurs`, HEPG 42 l.197), ou —
+ *  a invoquées par le sort source de l'effet (`invocation`, LSS 55 l.49), ceux qui tiennent une station à bord du véhicule du
+ *  porteur, sauf lui et les bêtes qui le tirent (`aBord`, SWC 05 l.107), ce véhicule lui-même (`sonVehicule`, EW 18 l.9) — d'un porteur qui est un véhicule,
+ *  ses gens et lui (DPG 30 l.117) —, ceux que ce sort affecte (`porteurs`, HEPG 42 l.197), ou —
  *  géométrie — TOUS les combattants à `radiusMeters` d'un centre (l'arc d'Azyr :
  *  `{ near: 'victime', radiusMeters: 2 }`). Le centre lui-même et le porteur sont exclus, sauf
  *  `centreCompris` qui inclut le CENTRE seul : avec `near:'soi'` le centre est le porteur, avec
@@ -6187,11 +6275,14 @@ export const effectOnSchema = enumNomme({
  *  `{ pick: 'engages', ... }` : SÉLECTIONNE jusqu'à `max` adversaires Engagés non encore empoignés, les
  *  plus PROCHES d'abord, de Taille ≤ la sienne si `sizeAtMost:'soi'` — la capacité restante tient compte
  *  des `grapplingWith` déjà tenus (« elle absorbe un adversaire », Absorption EDO 11 l.222). Réutilisable
- *  par tout effet « happe le plus proche petit ennemi engagé ». */
+ *  par tout effet « happe le plus proche petit ennemi engagé ».
+ *  `{ station }` : ceux qui tiennent cette station, en état, à bord du véhicule du porteur ; `vacante` vise à leur place ce
+ *  véhicule quand nul n'est en état de la tenir ; `enMarche` : tant qu'il roule. SWC 05 l.163 ; #7491 */
 export const effectTargetingSchema = z.union([
   variante('Cible désignée', effectOnSchema),
   nommerChamps(z.strictObject({ near: z.enum(['victime', 'soi']), radiusMeters: formulaSchema, radiusInnerMeters: z.number().optional(), centreCompris: z.literal(true).optional(), parmi: conditionSurLaVue('Filtre des cibles', SUJETS_DU_REGARD).optional(), auHasard: z.literal(true).optional() }), { near: { label: "près de"  }, radiusMeters: { label: "rayon en mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, radiusInnerMeters: { label: "au-delà de (mètres)" }, centreCompris: { label: "centre compris" }, parmi: { label: "parmi celles où" }, auHasard: { label: "une seule, au hasard" } }),
   nommerChamps(z.strictObject({ pick: z.literal('engages'), sizeAtMost: z.literal('soi').optional(), max: z.number() }), { pick: { label: "sélection"  }, sizeAtMost: { label: "Taille maximale"  }, max: { label: "maximum" } }),
+  nommerChamps(z.strictObject({ station: ref('station'), enMarche: z.literal(true).optional(), vacante: z.literal(true).optional() }), { station: { label: "station" }, enMarche: { label: "véhicule en marche" }, vacante: { label: "le véhicule, si nul n’est en état de la tenir" } }),
 ]);
 
 /** DÉCLENCHEUR d'un effet « sur événement » — le pendant du « au lancement » des sorts. Partagé par
@@ -6293,6 +6384,14 @@ export const effectTriggerSchema = enumNomme({
   onBattement: 'En battant la lame d’un adversaire',
   /** Le PORTEUR vient de prêter la protection de son bouclier à la victime, un allié (`transmettreLaProtection`). CRB 021 l.592 */
   onProtectionPretee: 'En prêtant la protection de son bouclier',
+  /** La réserve du PORTEUR, un véhicule, est hors de sa plage sûre (`Jauge.surete`) : au passage pendant un Tour, au geste
+   *  d'un servant qui l'en éloigne, et au début de chaque Round (`noyau/combat/roundHooks.ts`). EW 18 l.13-15 */
+  onHorsSurete: 'Sa réserve hors de sa plage sûre',
+  /** Le véhicule du PORTEUR, la victime, vient de subir en marche un coup critique ou de tomber à 0 Blessure, une fois par coup
+   *  (`eprouverLaConduite`, `noyau/problemeDeVehicule.ts`). SWC 05 l.55 ; EDOC 07 l.334 */
+  onVehiculeBrise: 'Son véhicule brisé en marche',
+  /** Le PORTEUR, un véhicule, est lancé ou roule plus vite que le pas (`forcer`, `noyau/conduiteDeCoque.ts`). EDOC 07 l.280 */
+  onAllureForcee: 'Lancé plus vite que le pas',
   /** Le PORTEUR vient de désarmer la victime, dont l'arme tenue (`armeVisee`) tombe par `onLacher` (`jouerLeDesarmement`). CRB 021 l.195 */
   onDesarmement: 'En désarmant un adversaire',
   /** Le premier à prendre sur le corps du PORTEUR mort, en `victime` (`jouerLaDepouille`). VDM 09 l.416 */
@@ -6351,22 +6450,30 @@ const DU_CRITIQUE_DE_COQUE = { raison: 'ce qu’un Critique de coque fait à la 
 /**
  * QUI encaisse un coup à l'ÉQUIPAGE — les trois désignations que les livres impriment, et rien
  * d'autre :
- *  - `{ poste }` : l'équipage d'une pièce de la première des `familles` que la coque porte (`MDG 13 l.763`) ;
+ *  - `{ poste }` : l'équipage d'une pièce de la première des `familles` que la coque porte, de toute pièce sans elles, que
+ *    `horsService` met hors service (`MDG 13 l.763` ; `EW 17 l.32`) ;
  *  - `{ stations }` : la ou les PRÉSENCES nommées (`stations.json`) — `MDG 13 l.680/l.714/
  *    l.730/l.751`, `MSRC 07 l.78/l.82/l.94`. Une rangée qui frappe deux présences d'une même
  *    épreuve les liste (`MDG 13 l.680`), elle ne se dédouble pas en deux coups ;
  *  - `{ role }` : le seul cas où le livre nomme un RÔLE d'équipage (`MSRC 07 l.86`) ;
- *  - `{ occupants }` : tous ceux que porte la coque, ou un seul au hasard (`EDOC 07 l.343, l.347`).
+ *  - `{ occupants }` : tous ceux que porte la coque, ou un seul au hasard (`EDOC 07 l.343, l.347`), d'un `bord` du véhicule
+ *    (`EW 17 l.24`), ou tous et ceux qui la
+ *    tirent (`SWC 05 l.165`).
  * Résolution : `applyCrewHit` (`src/engine/shipCritical.ts`) compare l'ÉPINGLAGE du joueur
  * (`Combatant.station` / `Combatant.shipRole`) — jamais une inférence par Compétence.
  */
 export const crewTargetSchema = z.union([
-  structureDuDomaine(nommerChamps(z.strictObject({
-    poste: structureDuDomaine(nommerChamps(z.strictObject({ familles: famillesDEnginSchema }), { familles: FAMILLES_DENGIN }), DU_CRITIQUE_DE_COQUE),
-  }), { poste: { label: "poste" } }), DU_CRITIQUE_DE_COQUE),
-  structureDuDomaine(nommerChamps(z.strictObject({ stations: refs('station', { min: 1 }) }), { stations: { label: "présences" , texte: { regime: "technique"} } }), DU_CRITIQUE_DE_COQUE),
+  nommerChamps(z.strictObject({
+    poste: nommerChamps(z.strictObject({ familles: famillesDEnginSchema.optional(), horsService: z.literal(true).optional() }), {
+      familles: { ...FAMILLES_DENGIN, hint: 'Absentes : toutes' },
+      horsService: { label: 'pièce mise hors service', hint: 'Parmi celles en état : elle ne tire plus' },
+    }),
+  }), { poste: { label: "poste" } }),
+  nommerChamps(z.strictObject({ stations: refs('station', { min: 1 }) }), { stations: { label: "présences" , texte: { regime: "technique"} } }),
   cibleDeRoleSchema,
-  structureDuDomaine(nommerChamps(z.strictObject({ occupants: enumNomme({ tous: 'Tous', un: 'Un, au hasard' }) }), { occupants: { label: "occupants" } }), DU_CRITIQUE_DE_COQUE),
+  nommerChamps(z.strictObject({ occupants: enumNomme({ tous: 'Tous', un: 'Un, au hasard', attelageCompris: 'Tous, bêtes de l’attelage comprises' }), bord: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).optional() }).refine((v) => v.bord === undefined || v.occupants === 'un', { path: ['bord'], message: 'Seul un occupant tiré au hasard se cherche à un bord.' }), {
+    occupants: { label: "occupants" }, bord: { label: 'bord', hint: 'Le bord du véhicule où l’occupant se tire ; absent : tous', texte: { regime: 'technique' } },
+  }),
 ]);
 
 // ============================================================================
@@ -6454,6 +6561,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   deuxJets: 'Test jeté deux fois, le moins bon gardé',
   psychDevient: 'Un Trait psychologique en devient un autre',
   gainMultiplie: 'Gain d’un État ou de Blessures multiplié',
+  jaugeSurete: 'Maximum sûr de la réserve d’un véhicule',
   reserveFermee: 'Réserve qui ne se regagne pas',
   reserveDeChance: 'Réserve de Chance commune',
   relanceImposee: 'Tests relancés au prix de la Chance du lanceur',
@@ -6668,6 +6776,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   tenirEnSelle: 'S’accrocher à sa monture', // marqueur combat-interne (`tomber-d-une-monture`)
   ralentirLaCharge: 'Ralentir la Charge', // marqueur combat-interne (`cavalerie-de-choc`)
   quitterLaRencontre: 'Quitter la rencontre', // marqueur combat-interne (`tomber-d-une-monture`)
+  prendreLaSelle: 'Prendre la selle', // marqueur combat-interne (`sauter-en-marche`)
+  prendreLePiedDansLEtrier: 'Garder le pied dans l’étrier', // marqueur combat-interne (`traine-au-sol`)
   breakBlade: 'Désarmer / briser la lame', // marqueur combat-interne (victoire du Test de Piège-lame) — non author-pickable
   push: 'Poussée (repousser de N m)',
   teleport: 'Téléportation du lanceur',
@@ -6758,6 +6868,9 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   deplacerLaZone: 'Déplacer la zone du Sort',
   manoeuvreOfferte: 'Une manœuvre sans dépenser d’Avantage',
   summon: 'Invoquer une créature',
+  avancerLaCoque: 'Faire avancer son véhicule',
+  conduire: 'Conduire son véhicule (virage, allure, écart, arrêt)',
+  subirUnProbleme: 'Le véhicule subit un problème',
   scheduleRespawn: 'Reconstitution différée (à la mort)', // marqueur de DONNÉE (op onSlain, non author-pickable)
   zone: 'Zone persistante (mur / disque)',
   polymorph: 'Métamorphose en créature',
@@ -6767,6 +6880,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   light: 'Émettre de la lumière (rayon)',
   skillMod: 'Modif. d’une Compétence',
   moveScale: 'Échelle de Mouvement (×n/d)',
+  remonterEnSurface: 'Remontée forcée à la surface',
   fuiteDeCargaison: 'Cargaison perdue à chaque Round',
   plafondDeVol: 'Part ôtée à l’altitude maximum',
   moveMod: 'Modif. de Mouvement (±N)',
@@ -6896,22 +7010,25 @@ const listesDuNavire = <O,>(liens: { rangee: () => z.ZodType<O>; differee: () =>
   rollTable: rollTableDe(liens.rangee()),
   delayed: delayedDe(liens.differee()),
 });
-const REGIMES_D_UNE_RANGEE_DU_NAVIRE = { opsDuNavire: 'admis', meteos: 'admis', opsDifferees: 'admis' } as const satisfies Regimes;
+const REGIMES_D_UNE_RANGEE_DU_NAVIRE = { opsDuNavire: 'admis', critiquesDeCoque: 'admis', meteos: 'admis', opsDifferees: 'admis' } as const satisfies Regimes;
 const OPS_AU_REGIME_DU_NAVIRE = {
   jauge: opJaugeDe(),
   ...listesDuNavire({
     rangee: () => z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe(REGIMES_D_UNE_RANGEE_DU_NAVIRE).gameOp),
-    differee: () => z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe({ ...REGIMES_DES_HEROS_VISES, opsDuNavire: 'admis', meteos: 'admis', [DUREE_DE_LA_SOURCE]: 'admis' }).gameOp),
+    differee: () => z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe({ ...REGIMES_DES_HEROS_VISES, opsDuNavire: 'admis', critiquesDeCoque: 'admis', meteos: 'admis', [DUREE_DE_LA_SOURCE]: 'admis' }).gameOp),
   }),
 };
 
+/** L'op `jauge` d'une famille au régime `quantites` : `controlerLaJaugeDeLEffet` y juge le porteur. EW 18 l.9 */
+const JAUGE_DE_L_EFFET = opJaugeDe();
 /** Les effets qu'une op au dialecte du Péché pose (`effetsDeclenches`) sont à ce dialecte. LDB 40 l.85 */
 const EFFETS_POSES_AU_PECHE = effetsDeclenchesDe(z.lazy((): z.ZodType<EffetDeclencheAuPeche> => mecaniqueDe({ ...REGIMES_DES_EFFETS_DECLENCHES, formule: 'peche' }).triggeredEffect));
 /** Les classes d'ops qu'un crochet d'`applyOps` joue d'une rangée en ligne comme de la feuille qui la porte. EDOC 13 l.443 */
 const CLASSES_DES_RANGEES = ['opsDuWalkerDeCombat', 'poussees', 'teleportations'] as const satisfies readonly ClasseRestreinte[];
 
 /** Les ops dont les listes jouées en place suivent le régime de leur conteneur : celles du navire, les rangées en ligne d'un
- *  `rollTable` pour les `CLASSES_DES_RANGEES` qu'il admet, et les effets posés au dialecte du Péché. */
+ *  `rollTable` pour les `CLASSES_DES_RANGEES` qu'il admet, les effets posés au dialecte du Péché, et la `jauge` d'un effet
+ *  sous `quantites`. */
 function opsAuRegimeDuConteneur(regimes: Regimes): Readonly<Record<string, z.ZodType>> {
   const navire = regimes.opsDuNavire === 'admis';
   const admises = CLASSES_DES_RANGEES.filter((classe) => regimes[classe] === 'admis');
@@ -6919,6 +7036,7 @@ function opsAuRegimeDuConteneur(regimes: Regimes): Readonly<Record<string, z.Zod
   return {
     ...(navire ? OPS_AU_REGIME_DU_NAVIRE : {}),
     ...(admises.length ? { rollTable: rollTableDe(z.lazy((): z.ZodType => mecaniqueDe(rangee).gameOp)) } : {}),
+    ...(regimes[QUANTITES] === 'admis' ? { jauge: JAUGE_DE_L_EFFET } : {}),
     ...(regimes.formule === 'peche' ? { effetsDeclenches: EFFETS_POSES_AU_PECHE } : {}),
   };
 }
@@ -7192,8 +7310,9 @@ const auChoixDeLAuteurSchema = nommerChamps(z.strictObject({
 });
 export type AuChoixDeLAuteur = z.output<typeof auChoixDeLAuteurSchema>;
 
-/** Les nœuds qu'un régime réserve : `pourChaque` à une manœuvre, `repeter` et `repartition` à un Sort. #7491 #6231 ; VDM 06 l.427 */
-type NoeudReserve = 'pourChaque' | 'repeter' | 'repartition';
+/** Les nœuds qu'un régime réserve : `pourChaque` à une manœuvre, `quantite` à un effet du combat, `repeter` et `repartition` à un
+ *  Sort. #7491 #6231 ; VDM 06 l.427 */
+type NoeudReserve = 'pourChaque' | 'quantite' | 'repeter' | 'repartition';
 /** Ce qu'un régime ouvre à un Flow : des nœuds réservés, le choix que tranche la cible. */
 interface ReservesDuFlow { noeuds: readonly NoeudReserve[]; parLaCible?: boolean }
 /** Qui tranche un choix à la place de l'auteur du Flow. LDB 43 l.70 ; ADE2 02 l.808 */
@@ -7268,6 +7387,21 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
     aPortee: z.literal(true).optional(),
     faire: renvoi,
   }), { kind: { label: "type" }, qui: { label: "pour chacun des" }, aPortee: { label: "à portée de son arme" }, faire: { label: "faire" } }), 'arbreDeFlow', 'flow.each'));
+  // EW 18 l.9, l.19-21
+  const quantite = () => variante('Choisir une quantité', marquerProduit(nommerChamps(z.strictObject({
+    kind: z.literal('quantite'),
+    invite: z.string().min(1),
+    tire: z.string().min(1),
+    min: formuleNommee,
+    max: formuleNommee,
+    defaut: formuleNommee,
+    puis: renvoi,
+  }).superRefine((n, ctx) => {
+    for (const champ of ['min', 'max', 'defaut'] as const) if (termeDeJet(n[champ], (t) => t === 'dice')) ctx.addIssue({ code: 'custom', path: [champ], message: 'Une borne se lit avant tout jet : aucun dé.' });
+  }), {
+    kind: { label: 'type' }, invite: { label: 'invite', texte: { regime: 'designation' } }, tire: { label: 'valeur liée', texte: { regime: 'technique' } }, min: { label: 'au moins' }, max: { label: 'au plus' },
+    defaut: { label: 'sans choix', hint: 'Ce que vaut la quantité quand personne ne la choisit' }, puis: { label: 'puis' },
+  }), 'arbreDeFlow', 'flow.quantity'));
   // LDB 43 l.15-20 ; PDTC 27 l.198
   const repetition = () => variante('Répéter', marquerProduit(nommerChamps(z.strictObject({
     kind: z.literal('repeter'),
@@ -7277,8 +7411,8 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
     if (typeof fois === 'number' && (!Number.isInteger(fois) || fois < 1 || fois > PASSAGES_AU_PLUS))
       ctx.addIssue({ code: 'custom', path: ['fois'], message: `« repeter » : un nombre écrit est un entier de 1 à ${PASSAGES_AU_PLUS}.` });
   }), { kind: { label: "type" }, fois: { label: "nombre de fois", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, faire: { label: "faire" } }), 'arbreDeFlow', 'flow.repeat'));
-  const toutes = () => z.discriminatedUnion('kind', [...communes, parAdversaire(), repetition(), repartition()]);
-  const formes = { pourChaque: parAdversaire, repeter: repetition, repartition } as const;
+  const toutes = () => z.discriminatedUnion('kind', [...communes, parAdversaire(), quantite(), repetition(), repartition()]);
+  const formes = { pourChaque: parAdversaire, quantite, repeter: repetition, repartition } as const;
   return z.discriminatedUnion('kind', [...communes, ...noeuds.map((r) => formes[r]())]) as unknown as ReturnType<typeof toutes>;
 }
 
@@ -7295,6 +7429,7 @@ export type NoeudsCommuns = Exclude<FormesDeFlow, { kind: NoeudReserve | 'choix'
 /** Les nœuds qu'admettent les régimes `R`. */
 type NoeudsDe<R> = (R extends { [CHOIX_DE_LA_CIBLE]: 'admis' } ? Exclude<FormesDeFlow, { kind: NoeudReserve }> : NoeudsCommuns)
   | (R extends { [PAR_ADVERSAIRE_ENGAGE]: 'admis' } ? Extract<FormesDeFlow, { kind: 'pourChaque' }> : never)
+  | (R extends { [QUANTITES]: 'admis' } ? Extract<FormesDeFlow, { kind: 'quantite' }> : never)
   | (R extends { [REPETITIONS]: 'admis' } ? Extract<FormesDeFlow, { kind: 'repeter' }> : never)
   | (R extends { [REPARTITIONS]: 'admis' } ? Extract<FormesDeFlow, { kind: 'repartition' }> : never);
 
@@ -7330,7 +7465,33 @@ export function arbreDeFlow<E, T, C, D, N extends FormesDeFlow = NoeudsCommuns>(
 
 /** Le ciblage `on` rend-il au plus une cible ? */
 const viseAuPlusUn = (on: z.output<typeof effectTargetingSchema>): boolean =>
-  (typeof on === 'string' ? on === 'soi' || on === 'victime' || on === 'cavalier' : 'pick' in on && on.max === 1);
+  (typeof on === 'string' ? on === 'soi' || on === 'victime' || on === 'cavalier' || on === 'sonVehicule' : 'pick' in on && on.max === 1);
+
+/** La jauge d'un véhicule ne se déplace que sur le véhicule de l'auteur (`on: 'sonVehicule'`), qui n'en tient pas d'autre. EW 18 l.9 */
+const controlerLaJaugeDeLEffet = raffinementDeCatalogue<{ on?: unknown; flow?: unknown }>((lire) => {
+  const catalogue = lire.catalogueLu('jauge');
+  return (effet, ctx) => {
+    if (!isFlowNode(effet.flow)) return;
+    walkFlow(effet.flow, (n, chemin) => {
+      if (n.kind !== 'effet' || !isEffectOp(n.effet) || n.effet.on === 'navire') return;
+      const auVehicule = effet.on === 'sonVehicule' && n.effet.on !== 'caster';
+      n.effet.ops.forEach((o, i) => {
+        const jauge = o.op === 'jauge' ? entreeDe('jauges', o.jauge.id, catalogue()) : undefined;
+        if (jauge && jauge.porteur !== (auVehicule ? 'vehicule' : 'personnage'))
+          ctx.addIssue({ code: 'custom', path: ['flow', ...chemin, 'effet', 'ops', i, 'jauge', 'id'], message: `« ${jauge.label} » ${auVehicule ? 'n’est pas une jauge de véhicule' : jauge.porteur === 'vehicule' ? 'se déplace sur le véhicule de l’auteur : « on: sonVehicule »' : 'n’est pas une jauge de personnage'}.` });
+      });
+    });
+  };
+});
+
+/** Les ops d'une rangée de Critique de coque ne déplacent qu'une jauge de véhicule. EW 17 l.40 */
+const controlerLaJaugeDeLaCoque = raffinementDeCatalogue<{ ops?: readonly { op: string; jauge?: { id: string } }[] }>((lire) => {
+  const catalogue = lire.catalogueLu('jauge');
+  return ({ ops }, ctx) => ops?.forEach((o, i) => {
+    const jauge = o.op === 'jauge' ? entreeDe('jauges', o.jauge?.id, catalogue()) : undefined;
+    if (jauge && jauge.porteur !== 'vehicule') ctx.addIssue({ code: 'custom', path: ['ops', i, 'jauge', 'id'], message: `« ${jauge.label} » n’est pas une jauge de véhicule.` });
+  });
+});
 
 /** Effet DÉCLENCHÉ authoré (`TriggeredEffect`, `engine/flowCore.ts`) : un Flow d'ops appliqué à `on` quand
  *  `trigger` se produit, porté indifféremment par un Trait, un Atout, un talent, un État… Même vocabulaire
@@ -7403,6 +7564,10 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) {
       if (ferme && v.on.auHasard) ctx.addIssue({ code: 'custom', path: ['on', 'auHasard'], message: `cible au hasard ${ferme}` });
     }
     if (!isFlowNode(arbre)) return;
+    // EW 17 l.20 ; EW 18 l.13
+    if (flowPorteUneOp(arbre, (o) => o.op === 'shipCritical')
+      && (!(v.on === 'soi' || v.on === 'sonVehicule' || (typeof v.on === 'object' && 'station' in v.on && v.on.vacante)) || (DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger)))
+      ctx.addIssue({ code: 'custom', path: ['on'], message: 'Un Critique de coque s’ouvre en combat, sur un véhicule : le porteur, celui où il est à bord, ou celui dont une station est vacante.' });
     if (flowJeteParLAuteur(arbre) && !viseAuPlusUn(v.on))
       ctx.addIssue({ code: 'custom', path: ['on'], message: '`jeteur` : l’auteur jette un Test contre une seule cible, jamais sous un `on` qui en rend plusieurs.' });
     if (trigger === 'onRoundEnd' && flowJeteParLAuteur(arbre))
@@ -7411,6 +7576,8 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) {
       ctx.addIssue({ code: 'custom', path: ['on'], message: '« grantFreeAttack » oppose l’auteur à une seule cible : sous un `on` qui en rend plusieurs, la frappe s’écrit sous « pourChaque ».' });
     if (!enFile && flowHasFreeAttack(arbre) && !(DECLENCHEURS_D_ATTAQUE_GRATUITE as readonly string[]).includes(trigger))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `attaque gratuite au déclencheur « ${trigger} » : « grantFreeAttack » ne se joue qu’à ${DECLENCHEURS_D_ATTAQUE_GRATUITE.map((d) => `« ${d} »`).join(' ou ')}.` });
+    if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && !walkFlow(arbre, (n) => (n.kind === 'quantite' ? 'stop' : undefined)))
+      ctx.addIssue({ code: 'custom', path: ['trigger'], message: `« quantite » au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucune quantité ne se choisit.` });
     if (!enFile && flowHasFreeAttack(arbre) && (trigger === 'onCombatEnd') !== flowPorteUneOp(arbre, (o) => o.op === 'grantFreeAttack' && !!o.versLePlusProche))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: 'une attaque gratuite va « versLePlusProche » à « onCombatEnd », qui n’a pas de victime, et à lui seul.' });
     if (v.skills && !(DECLENCHEURS_DE_L_ISSUE_D_UN_TEST as readonly string[]).includes(trigger))
@@ -7425,7 +7592,7 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) {
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à crochet au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.` });
     if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && !walkFlow(arbre, (n) => (n.kind === 'effet' && isEffectOp(n.effet) && n.effet.on === TEMOINS_DE_L_EVENEMENT ? 'stop' : undefined)))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `cible « compagnonsTemoins » au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun témoin ne se relève.` });
-  }), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, condition: { label: "condition" , texte: { regime: "technique"} }, psych: { label: "état psychologique", texte: { regime: "technique" } }, skills: { label: "Compétences du Test" }, attackType: { label: "type d’attaque"  }, domaines: { label: 'Domaines du Sort lancé', texte: { regime: 'technique' } }, parLeLanceur: { label: "du fait du lanceur" }, surLeSortOuvert: { label: "sur le Sort que la source ouvre" }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, memeRange: { label: "même rangé", hint: "L’effet se joue aussi quand l’objet n’est pas porté" }, tousLes: { label: "période", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
+  }).check(controlerLaJaugeDeLEffet), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, condition: { label: "condition" , texte: { regime: "technique"} }, psych: { label: "état psychologique", texte: { regime: "technique" } }, skills: { label: "Compétences du Test" }, attackType: { label: "type d’attaque"  }, domaines: { label: 'Domaines du Sort lancé', texte: { regime: 'technique' } }, parLeLanceur: { label: "du fait du lanceur" }, surLeSortOuvert: { label: "sur le Sort que la source ouvre" }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, memeRange: { label: "même rangé", hint: "L’effet se joue aussi quand l’objet n’est pas porté" }, tousLes: { label: "période", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
 }
 
 const CIBLES_UNIQUES: readonly unknown[] = ['heros', 'membreAuHasard'] satisfies z.infer<typeof cibleDeFeuilleSchema>[];
@@ -7439,7 +7606,10 @@ const controlerLaCibleDeLaFeuille = (regimes: Regimes) => raffinementDeCatalogue
   return (feuille, ctx) => {
     const porteur = feuille.on === 'navire' ? 'navire' : 'personnage';
     const ops = feuille.ops as readonly GameOpDeSceneAuteur[];
+    // `controlerLaJaugeDeLEffet`, `triggeredEffect`
+    const jugeeParSonEffet = porteur === 'personnage' && regimes[QUANTITES] === 'admis';
     if (regimes.opsDuNavire === 'admis') for (const { o, chemin } of opsJoueesEnPlace(ops)) {
+      if (jugeeParSonEffet && (o.jauge || o.op === 'shipCritical')) continue;
       const jauge = o.jauge && entreeDe('jauges', o.jauge.id, catalogue());
       if (jauge && jauge.porteur !== porteur)
         ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'jauge', 'id'], message: `« ${jauge.label} » n’est pas une jauge ${porteur === 'navire' ? 'de navire' : 'de personnage'}.` });
@@ -7492,7 +7662,7 @@ function construire<R extends Regimes>(regimes: R) {
   const inversionPassive = nommerNoeud(inversionPassiveSchema, { label: OP_LABEL.grantReverseToken });
   // Un passif ne se joue jamais en feuille : ni op de navire, ni attaques subies, ni op différée, ni zone, quel que soit le
   // régime. #5663 #5676
-  const { opsDuNavire: _navire, attaquesSubies: _attaques, opsDifferees: _differees, zones: _zones, reparations: _reparations, ...regimesDuPassif } = regimes;
+  const { opsDuNavire: _navire, critiquesDeCoque: _critiques, attaquesSubies: _attaques, opsDifferees: _differees, zones: _zones, reparations: _reparations, ...regimesDuPassif } = regimes;
   const { suppressTalents: _suspensionExecutee, ...opsDuPassif } = opDefs;
   const chargesDuPassif = {
     ...opsDuPassif, attrMod: attrModPassif, moveMod: moveModPassif, grantReverseToken: inversionPassive,
@@ -7513,64 +7683,126 @@ function construire<R extends Regimes>(regimes: R) {
         : regimes[JETEUR_DU_TEST] === 'admis' ? flowTestAJeteurSchema : flowTestSchema;
   const enFile = regimes[PAR_ADVERSAIRE_ENGAGE] === 'admis';
   const flow = arbreDeFlow<z.output<typeof effectOp>, TestDeFluxLePlusLarge, CoutDuChoix, z.output<typeof condition>, NoeudsDe<R>>(effectOp, condition, coutDuChoixSchema, testDeFlux, {
-    noeuds: [...(enFile ? ['pourChaque'] as const : []), ...(regimes[REPETITIONS] === 'admis' ? ['repeter'] as const : []), ...(regimes[REPARTITIONS] === 'admis' ? ['repartition'] as const : [])],
+    noeuds: [...(enFile ? ['pourChaque'] as const : []), ...(regimes[QUANTITES] === 'admis' ? ['quantite'] as const : []), ...(regimes[REPETITIONS] === 'admis' ? ['repeter'] as const : []), ...(regimes[REPARTITIONS] === 'admis' ? ['repartition'] as const : [])],
     parLaCible: regimes[CHOIX_DE_LA_CIBLE] === 'admis',
   });
 
   const triggeredEffect = effetDeclencheSur(flow, enFile);
 
   /**
-   * `ShipCrewHit` (`src/data/schemas/catalogue/shipCriticals.ts`) — ce qu'un Critique de coque fait à l'ÉQUIPAGE. Le
-   * porteur dit QUI encaisse (`crewTarget`, REQUIS) ; l'ISSUE est SOIT une épreuve (le nœud `test` du
-   * Flow, dont la branche d'échec porte la conséquence — MDG 13 l.763, MSRC 07 l.78/l.94), SOIT des
-   * ops CERTAINES (`ops` — MSRC 07 l.82, où le livre n'appelle aucun jet). Les deux clefs sont
-   * EXCLUSIVES.
+   * `ShipCrewHit` (`src/data/schemas/catalogue/shipCriticals.ts`) — ce qu'un Critique de coque ou un Problème de véhicule
+   * fait à ceux que la coque porte. Le porteur dit QUI encaisse (`crewTarget`, REQUIS) ; l'ISSUE est faite d'ops CERTAINES
+   * (`ops` — MSRC 07 l.82), d'une épreuve (le nœud `test` du Flow, dont la branche d'échec porte la conséquence —
+   * MDG 13 l.763, MSRC 07 l.78/l.94), ou des deux, les ops d'abord (SWC 05 l.95, l.173-174).
    */
-  const shipCrewHit = structureDuDomaine(marquerProduit(nommerChamps(z
+  const shipCrewHit = marquerProduit(nommerChamps(z
     .strictObject({
       crewTarget: crewTargetSchema,
       test: noeudTest(flow, { difficulteRequise: true, echecSeulServi: 'plat' }).optional(),
       ops: executeesDe(gameOp).optional(),
     })
     .superRefine((v, ctx) => {
-      if (!v.test === !v.ops) {
+      if (!v.test && !v.ops?.length) {
         ctx.addIssue({
           code: 'custom',
-          message: 'un coup à l’équipage porte SOIT une épreuve (`test`) SOIT une conséquence certaine (`ops`) — jamais les deux, jamais aucune.',
+          message: 'un coup à l’équipage porte une conséquence certaine (`ops`), une épreuve (`test`), ou les deux.',
         });
       }
-    }), { crewTarget: { label: "cible d’équipage" }, test: { label: "Test" }, ops: { label: "opérations" } }), 'construire', 'shipCrewHit'), DU_CRITIQUE_DE_COQUE);
+    }), { crewTarget: { label: "cible d’équipage" }, test: { label: "Test" }, ops: { label: "opérations" } }), 'construire', 'shipCrewHit');
 
-  /** MDG 13 l.718 */
-  const reparationDeVoile = structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
-    testType: ref('crewTestType'),
+  /** Le Test d'une réparation : une Compétence, une Caractéristique, ou un Test d'équipage. MDG 13 l.692 ; MDG 14 l.116-120 */
+  const testDeReparation = structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
+    ...jetSchema.shape,
+    crewTestType: ref('crewTestType').optional(),
     difficulty: difficultySchema,
-    dr: z.number().int().positive(),
-    facteur: z.number().gt(0).lte(1),
+  }).refine((v) => (v.crewTestType === undefined) !== (v.skill === undefined && v.characteristic === undefined), { message: 'une réparation se joue par un Test d’équipage, ou par une Compétence ou une Caractéristique.' }), {
+    ...metaDesChamps(jetSchema, { exigees: true }), crewTestType: { label: 'Test d’équipage' }, difficulty: { label: 'Difficulté' },
+  }), 'construire', 'testDeReparation'), DU_CRITIQUE_DE_COQUE);
+
+  /** La ligne « Réparation » d'un Critique de coque. MDG 13 l.692-766 ; MSRC 07 l.80-86 */
+  const reparationDeCritique = z.union([
+    variante('À remplacer', enumNomme({ remplacer: 'à remplacer' })),
+    variante('Par des Tests', structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
+      reperage: testDeReparation.optional(),
+      essais: z.array(structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
+        test: testDeReparation,
+        dr: z.number().int().positive().optional(),
+      }), { test: { label: 'Test' }, dr: { label: 'DR à réunir', hint: 'Absent : un Test simple' } }), 'construire', 'essaiDeReparation'), DU_CRITIQUE_DE_COQUE)).min(1),
+      lieu: enumNomme({ caleSeche: 'en cale sèche' }).optional(),
+      fortune: passifsDe().optional(),
+    }), {
+      reperage: { label: 'repérage', hint: 'Le Test qui trouve l’avarie, avant de la réparer' },
+      essais: { label: 'Tests au choix' },
+      lieu: { label: 'lieu', hint: 'Absent : là où est le navire' },
+      fortune: { label: 'réparation de fortune', hint: 'Ce que la rangée fait encore une fois réparée ; absente : la réparation la lève' },
+    }), 'construire', 'reparationDeCritique'), DU_CRITIQUE_DE_COQUE)),
+  ]);
+
+  /** Ce qui aggrave la rangée au Test d'équipage manqué de `drDEchec` DR ou plus. MDG 13 l.727 */
+  const ruptureDeCritique = structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
+    testType: ref('crewTestType'),
+    drDEchec: z.number().int().positive(),
+    ops: executeesDe(gameOp),
   }), {
-    testType: { label: 'Test d’équipage' },
-    difficulty: { label: 'Difficulté' },
-    dr: { label: 'DR requis' },
-    facteur: { label: 'Part de la vitesse normale' },
-  }), 'construire', 'reparationDeVoile'), DU_CRITIQUE_DE_COQUE);
+    testType: { label: 'Test d’équipage' }, drDEchec: { label: 'DR d’échec' }, ops: { label: 'opérations' },
+  }), 'construire', 'ruptureDeCritique'), DU_CRITIQUE_DE_COQUE);
+
+  /** Ce que subit qui monte à la station que l'avarie menace. MDG 13 l.709 */
+  const chuteALaMontee = structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
+    chance: z.number().int().min(1).max(99),
+    coup: shipCrewHit,
+  }), { chance: { label: 'chances sur cent' }, coup: { label: 'coup à qui monte' } }), 'construire', 'chuteALaMontee'), DU_CRITIQUE_DE_COQUE);
+
+  /** EW 19 l.126-130 */
+  const siVise = structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
+    localisation: ref('localisationDeCoque'),
+    par: z.string().optional(),
+    fois: z.literal(2).optional(),
+  }).refine((v) => (v.par === undefined) !== (v.fois === undefined), { message: 'une visée remplace la rangée (`par`) ou la double (`fois`), l’un des deux.' }), {
+    localisation: { label: 'Localisation visée' },
+    par: { label: 'Rangée jouée à la place', texte: { regime: 'technique' } },
+    fois: { label: 'Fois où la rangée se joue' },
+  }), 'construire', 'siVise'), DU_CRITIQUE_DE_COQUE);
 
   /** `ShipCritEntry` (`src/data/schemas/catalogue/shipCriticals.ts`) — une rangée de Critique de coque, à fourchette quand
    *  sa table se tire. MDG 13 l.694-766 ; MSRC 07 l.72-94 */
-  const shipCritEntry = structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
+  const shipCritEntry = structureDuDomaine(marquerProduit(nommerChamps(proseAdressable(z.strictObject({
     min: plageSchema.shape.min.optional(),
     max: plageSchema.shape.max.optional(),
     id: z.string(),
     label: z.string(),
-    ops: executeesDe(gameOp).optional(),
+    /** EW 19 l.126-130 */
+    siVise: z.array(siVise).min(1).optional(),
+    /** EW 17 l.32, l.36 */
+    relanceSi: conditionSurLaVue('Relance d’un Critique de coque').optional(),
+    /** EW 17 l.40 */
+    ops: executeesDe(z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe({ [QUANTITES]: 'admis', opsDuNavire: 'admis' }).gameOp)).optional(),
     passive: passifsDe().optional(),
-    reparationDeVoile: reparationDeVoile.optional(),
+    /** MDG 13 l.692-766 ; MSRC 07 l.80-86 */
+    reparation: reparationDeCritique.optional(),
+    /** MDG 13 l.727 */
+    rupture: ruptureDeCritique.optional(),
+    /** MDG 13 l.709 */
+    aLaMontee: chuteALaMontee.optional(),
     shrapnel: z.number().optional(),
     hullCrits: tirageSchema.optional(),
+    /** MDG 12 l.349 ; MSRC 12 l.265 */
+    critiquesA: refs('localisationDeCoque', { min: 1 }).optional(),
+    /** MDG 12 l.349 ; MSRC 12 l.265 */
+    detruitLeMoteur: z.literal(true).optional(),
     crewHit: shipCrewHit.optional(),
+    /** MDG 13 l.762, l.764, l.766 */
+    exige: refs('navalTrait', { min: 1 }).optional(),
+    /** MDG 13 l.713, l.726, l.764, l.766 */
+    prive: refs('navalTrait', { min: 1 }).optional(),
+    /** Le problème que la coque en marche subit à la place des ops et du coup de la rangée. SWC 05 l.67 */
+    problemeEnMarche: ref('problemeDeVehicule').optional(),
     /** MSRC 07 l.94 */
     sansAvarie: z.literal(true).optional(),
-    note: z.string(),
-  }), { ...metaDesChamps(plageSchema, { exigees: true }), id: { label: "identifiant"  , texte: { regime: "technique"} }, label: { label: "libellé"  , texte: { regime: "designation"} }, ops: { label: "opérations" }, passive: { label: "modificateurs passifs" }, reparationDeVoile: { label: "réparation de la voile" }, shrapnel: { label: "éclats" }, hullCrits: { label: "Critiques de coque"  , texte: { regime: "technique"} }, crewHit: { label: "coup à l’équipage" }, sansAvarie: { label: "sans avarie de la coque" }, note: { label: "note"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/critiques-de-coque.ts:schema"}} } }), 'construire', 'shipCritEntry'), DU_CRITIQUE_DE_COQUE);
+    note: z.string().optional(),
+  }), { type: 'critiques-de-coque', exigeProse: false, porteurs: ['descRef'] }).superRefine((v, ctx) => {
+    if ((v.note === undefined) === (v.descRef === undefined)) ctx.addIssue({ code: 'custom', path: ['note'], message: 'Un seul texte : la note du livre, ou l’adresse de son passage.' });
+  }).check(controlerLaJaugeDeLaCoque), { ...metaDesChamps(plageSchema, { exigees: true }), id: { label: "identifiant"  , texte: { regime: "technique"} }, label: { label: "libellé"  , texte: { regime: "designation"} }, ...META_PROSE, siVise: { label: 'si le coup visait', hint: 'Ce que la visée du coup change à la rangée tirée, avant sa relance' }, relanceSi: { label: 'relancée si', hint: 'Jugée sur la coque quand la rangée tombe : le dé se rejette' }, ops: { label: "opérations" }, passive: { label: "modificateurs passifs" }, reparation: { label: "réparation" }, rupture: { label: "se brise au Test manqué" }, aLaMontee: { label: "à la montée" }, shrapnel: { label: "éclats" }, hullCrits: { label: "Critiques de coque"  , texte: { regime: "technique"} }, critiquesA: { label: "Critiques à d’autres localisations" }, detruitLeMoteur: { label: "détruit le moteur" }, crewHit: { label: "coup à l’équipage" }, exige: { label: "exige du navire", hint: 'Les Traits et Améliorations sans lesquels la rangée ne joue pas' }, prive: { label: "prive le navire de", hint: 'Les Traits et Améliorations sans effet tant que le Critique est au registre' }, problemeEnMarche: { label: "problème subi à la place, en marche" }, sansAvarie: { label: "sans avarie de la coque" }, note: { label: "note"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/critiques-de-coque.ts:schema"}} } }), 'construire', 'shipCritEntry'), DU_CRITIQUE_DE_COQUE);
 
   for (const noeud of [gameOp, gameOpPassif, effectOp, flow]) REGIMES_DES_NOEUDS.set(noeud, regimes);
   const catalogue: Readonly<Record<string, z.ZodType>> = opDefs;
@@ -7593,7 +7825,7 @@ export function mecaniqueDe(regimes: Regimes): FamilleMecanique {
   const entrees = (Object.entries(regimes) as [string, RegimeDePorteur | 'admis' | undefined][])
     .filter(([, r]) => r !== undefined && r !== 'specSeule')
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-  const declares: readonly string[] = [...CHAMPS_A_CHOIX, ...CHAMPS_RESERVES, ...CONDITIONS_RESERVEES.map((k) => `condition.${k}`), 'formule', ...CLASSES_RESTREINTES, SUSPENSIONS_PASSIVES, VOIES_DU_TEST, JETEUR_DU_TEST, PAR_ADVERSAIRE_ENGAGE, REPETITIONS, CHOIX_DE_LA_CIBLE, TEMOINS_DE_L_EVENEMENT, CIBLES_DU_SORT, DUREE_DE_LA_SOURCE, REPARTITIONS, MALADIE_DU_SYMPTOME];
+  const declares: readonly string[] = [...CHAMPS_A_CHOIX, ...CHAMPS_RESERVES, ...CONDITIONS_RESERVEES.map((k) => `condition.${k}`), 'formule', ...CLASSES_RESTREINTES, SUSPENSIONS_PASSIVES, VOIES_DU_TEST, JETEUR_DU_TEST, PAR_ADVERSAIRE_ENGAGE, QUANTITES, REPETITIONS, CHOIX_DE_LA_CIBLE, TEMOINS_DE_L_EVENEMENT, CIBLES_DU_SORT, DUREE_DE_LA_SOURCE, REPARTITIONS, MALADIE_DU_SYMPTOME];
   for (const [champ] of entrees) {
     if (!declares.includes(champ)) {
       throw new Error(`mecaniqueDe : « ${champ} » n'est aucun régime déclaré (${declares.join(', ')}).`);
@@ -7694,10 +7926,10 @@ export function executeesDe(op: z.ZodType = gameOpSchema): z.ZodArray<z.ZodType>
   return liste;
 }
 
-/** Un champ `T` de payload au régime `formule: 'peche'` : une `Formula` (facultative ou non) admet `FormuleAuPeche`, comme
+/** Un champ `T` de payload au régime `formule: 'peche'` : une `Formula` (facultative ou non), à l'identique, devient `FormuleAuPeche`, comme
  *  `feuilleAuPeche` la substitue au schéma. */
-type FeuilleAuPeche<T> = [Exclude<T, undefined>] extends [Formula]
-  ? [Formula] extends [Exclude<T, undefined>] ? FormuleAuPeche | Extract<T, undefined> : T
+type FeuilleAuPeche<T> = (<X>() => X extends Exclude<T, undefined> ? 1 : 2) extends (<X>() => X extends Formula ? 1 : 2)
+  ? FormuleAuPeche | Extract<T, undefined>
   : T;
 
 /** Une op `O` au régime `formule: 'peche'` : chacun de ses champs de premier niveau passe par `FeuilleAuPeche`, les effets

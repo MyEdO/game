@@ -64,7 +64,7 @@ function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes', 
     case 'choix': return de(f.options.map((o) => o.flow));
     case 'repartition': return de([f.effets]);
     case 'pourChaque':
-    case 'repeter': return null;
+    case 'repeter': case 'quantite': return null;
   }
 }
 

@@ -65,7 +65,7 @@ export function escale(etat: Jeu & { readonly catalogue?: Catalogue }): Entite[]
     ...c.ameliorations.map((x) => groupe('escale/pose/' + x.id, x.nom, [
       ...(x.enc === null ? [] : [puce('enc', t('ecran.escale.enc'), String(x.enc))]),
       ...(x.prix ? [puce('prix', t('ecran.escale.cout'), formatMoney(x.prix))] : []),
-      bouton('poser', t('ecran.escale.poser', { nom: x.nom }), { type: NOM_DE_VERBE.installerLAmelioration, args: [x.id, 1] }, false, humanizeRefus(x.refus, cat)),
+      bouton('poser', t('ecran.escale.poser', { nom: x.nom }), { type: NOM_DE_VERBE.installerLAmelioration, args: [...x.args] }, false, humanizeRefus(x.refus, cat)),
     ])),
     ...e.roles.map((r) => groupe('escale/role/' + r.id, r.nom, [
       puce('solde', t('ecran.escale.solde'), formatMoney(r.prix)),

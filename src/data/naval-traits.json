@@ -285,6 +285,43 @@
     }
   },
   {
+    "id": "faux-de-roues",
+    "type": "naval-traits",
+    "label": "Faux de roues",
+    "icon": "objet/arme",
+    "kind": "amelioration",
+    "choc": {
+      "qualites": [
+        {
+          "id": "percutante"
+        }
+      ],
+      "removeQualities": [
+        "inoffensive"
+      ],
+      "drDuConducteur": 2
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 78,
+      "note": "SWC 05 l.81-83"
+    },
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wheel-scythes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "7889cab21f00eeef"
+        }
+      ]
+    }
+  },
+  {
     "id": "blindage-bronze",
     "type": "naval-traits",
     "label": "Blindage (bronze)",
@@ -1676,6 +1713,32 @@
           "b0": 2,
           "b1": 2,
           "sum": "9a16ad664786189b"
+        }
+      ]
+    }
+  },
+  {
+    "id": "bete-captive",
+    "type": "naval-traits",
+    "label": "Bête captive",
+    "icon": "voyage/dresse",
+    "kind": "trait",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 60,
+      "note": "TOS 24 l.9-11"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-boat-trait",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e2649f210dcfca52"
         }
       ]
     }

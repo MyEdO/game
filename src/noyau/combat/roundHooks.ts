@@ -35,12 +35,13 @@ import {
   resolvePlusExtension,
   type ProlongationEnAttente,
   removeActiveEffects,
+  suffoquerDesLaPose,
 } from '../../engine/conditions';
 import type { OpsCtx } from '../../engine/ops';
 import { findTableEntry } from '../../engine/tables';
-import { suffocationTick } from '../../engine/suffocation';
 import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/trauma';
 import { clearPsychOf, refreshAllDefendedPsych } from '../../engine/psychology';
+import { bordQuiSepare } from '../monde/shipPostes';
 import { prisesDuRound, zonesEnJeu } from '../monde/zones';
 import { aCouvertDuPoint, losClear, pointDeVueDe } from '../monde/lineOfSight';
 import { voileDuLieu } from '../meteoDuLieu';
@@ -54,7 +55,7 @@ import {
   fireConditionEffects,
 } from '../triggeredEffects';
 import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
-import { drainPendingLog } from '../combatEffects';
+import { drainPendingLog, emettreHorsSurete } from '../combatEffects';
 import { emitCombatEvent } from '../combatEvents';
 import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
@@ -125,7 +126,8 @@ function effetsDuPorteurEnFinDeRound(get: Get, set: SetFn, c: Combatant): Entree
 }
 
 /** DÉBUT DE ROUND, chemin UNIQUE du Round 1 (`lancerLeCombat`) et du franchissement (crochet `fire-round-start-triggers`) :
- *  pour chaque combattant en action, `onRoundStart` émis par le bus (#316) pour lui seul, puis les entrées que ses Flows ont
+ *  pour chaque combattant en action, `onRoundStart` émis par le bus (#316) pour lui seul, l'incident d'une réserve hors de sa
+ *  plage sûre (`emettreHorsSurete`), puis les entrées que ses Flows ont
  *  mises en file différée (`enfilerAuJournal`) — le journal suit l'ordre des porteurs. Un hors-combat n'y réagit pas : le
  *  dispatcher autorise `on:'soi'` sur un hors-combat. */
 export function fireRoundStartTriggers(get: Get, set: SetFn, sink: CombatHookCtx['sink']): void {
@@ -136,6 +138,7 @@ export function fireRoundStartTriggers(get: Get, set: SetFn, sink: CombatHookCtx
     const c = inBattleId(battle, id);
     if (!c || isOutOfAction(c, catalogue)) continue;
     emitCombatEvent('onRoundStart', { get, set, battle, audience: [c], sink });
+    emettreHorsSurete(get, set, c);
     for (const e of drainPendingLog(get, set)) sink(e.entree, inBattleId(battle, e.actorId ?? '') ?? c);
   }
 }
@@ -502,26 +505,21 @@ export const TABLES = {
       run: ouvrirLesTestsDuRound,
     },
     {
-      // LDB 18 l.345-346 ; avant `end-of-round`, qui retire l'effet dont ce Round est le dernier
-      id: 'suffocation-tick',
-      phase: 'onRoundEnd',
-      order: 9,
-      run: ({ get, battle, sink }) => {
-        const { catalogue } = get();
-        if (regimeDesBlessures(catalogue).regime === 'crb') return; // CRB 038 l.154, joué dans endOfRound
-        for (const c of battle.combatants.filter((x) => !x.outOfRencontre)) suffocationTick(c, catalogue).forEach((e) => sink(e, c));
-      },
-    },
-    {
       id: 'zones-round-tick', // VDM 10 l.278, l.481 ; VDM 15 l.359 ; LDB 48 l.100 ; EDOC 13 l.321-325
       phase: 'onRoundEnd',
-      order: 77,
+      order: 77, // la Suffocation qu'une zone pose joue ce Round (`suffoquerDesLaPose`). VDM 09 l.301
       run: ({ get, set, battle, sink }) => {
         const { scene, catalogue } = get();
         const voit = (c: Combatant, p: Pt): boolean => !!scene && !!c.pos && losClear(scene, pointDeVueDe(c, c.pos), p, voileDuLieu(get(), c), catalogue);
         const aCouvert = (c: Combatant, p: Pt): boolean => !!scene && aCouvertDuPoint(scene, c, p, catalogue);
-        for (const zone of zonesEnJeu({ battle, scene })) for (const prise of prisesDuRound(zone, battle.combatants, scene, catalogue, voit, aCouvert))
-          for (const e of jouerLaPriseDeZone(get, set, prise)) sink(e.entree, prise.cible);
+        const suffocations = suffoquerDesLaPose(battle.combatants, catalogue, () => {
+          for (const zone of zonesEnJeu({ battle, scene })) {
+            const auteur = inBattleId(battle, zone.casterId);
+            const aDecouvert = battle.combatants.filter((c) => !bordQuiSepare(battle.combatants, auteur, c, get().catalogue)); // EW 19 l.11-15
+            for (const prise of prisesDuRound(zone, aDecouvert, scene, catalogue, voit, aCouvert)) for (const e of jouerLaPriseDeZone(get, set, prise)) sink(e.entree, prise.cible);
+          }
+        });
+        for (const { c, journal } of suffocations) for (const e of journal) sink(e, c);
         jouerLesTourbillons(get, set);
       },
     },

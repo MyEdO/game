@@ -216,7 +216,7 @@ describe('la bataille finie', () => {
     const avant = coque().wounds.current;
     const ctx = { idNeuf: g().forgerUnId, catalogue: cat() };
     prendreStation(g().battle!, g().scene, lu('m'), { vehicule: coque(), station: entreeDe('stations', 'pont', cat())! }, ctx);
-    emporterHorsDuBord(g().battle!.combatants, lu('m'), ctx);
+    emporterHorsDuBord(g().battle!, lu('m'), ctx);
     finir();
     draineCascade(banc.getState);
     expect([g().battle?.over, g().vessel?.wounds?.current, foyers()]).toEqual(['victoire', avant, {}]);

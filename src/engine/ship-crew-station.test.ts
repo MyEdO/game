@@ -100,7 +100,7 @@ describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (
     expect(ouvertes('barque-fluviale'), 'à rames, sans voile ni cale').toEqual(['pont', 'avirons']);
     expect(ouvertes('cogue'), 'à voile, sans rames').not.toContain('avirons');
     expect(ouvertes('barge-fluviale'), 'la barge commerciale porte le Trait « cale »').toEqual(['pont', 'greement', 'avirons', 'cale']);
-    expect(ouvertes('charrette'), 'aucune station imprimée, aucune déclarée').toEqual([]);
+    expect(ouvertes('charrette'), 'celles que la charrette déclare, SWC 05 l.21, EDOC 07 l.190').toEqual(['conduite', 'attelage', 'passager']);
     expect(() => stationOuverte('barge-fluviale', [], 'gaillard-d-arriere')).toThrow(/station inconnue/);
   });
 

@@ -158,6 +158,7 @@ export function placeCombatant(c: Combatant, scene: Scene | null | undefined, p:
   const ancre = entite ? { ...entite.pos, z: entite.z ?? 0 } : porte ? c.pos : undefined;
   const pose = ancre ?? p;
   const z = pose.z ?? 0;
+  if (c.escalade && (c.pos?.x !== pose.x || c.pos.y !== pose.y || (c.pos.z ?? 0) !== z)) c.escalade = undefined;
   c.pos = positionPosee(scene, pose, cat, altitudeDe(c, cat));
   // HEPG 40 l.15
   if (c.activeEffects?.some((e) => e.aPorteeDeBras)) {

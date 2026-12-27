@@ -1568,7 +1568,7 @@ describe('signature projetée : une réf `{ id }` imbriquée qui résout reste u
  *
  * Ce qui se BATCHE : la racine `avant` est la même copie des defs + de la grammaire pour toutes,
  * scannée une fois. Ce qui reste un contrat par mutation : les `apres` sont des mutations DISTINCTES
- * (une def de sonde injectée ; `price` re-tapé ; `freeTest` re-tapé avec et sans
+ * (une def de sonde injectée ; `price` re-tapé ; `tourbillonSwim` re-tapé avec et sans
  * sujet), chacune sur SA racine — `avant` reste intacte —, et chaque `it` lit SON verdict. Le scan tourne dans le processus de la suite : il ne
  * tient aucun état entre deux racines (`structures-scan.mts`, `sourceDe`).
  */
@@ -1592,16 +1592,16 @@ const reTape = (remplace: (source: string) => string) => (schemas: string) => {
   writeFileSync(chemin, remplace(readFileSync(chemin, 'utf8')), 'utf8');
 };
 
-/** Le Test COMPOSÉ de `sea-perils.ts › freeTest`, tel que le def l'écrit. */
-const FREE_TEST_COMPOSE = 'z.strictObject({ test: testFixeSchema, ...cibleEtendueSchema.shape })';
+/** Le Test COMPOSÉ de `sea-perils.ts › tourbillonSwim`, tel que le def l'écrit. */
+const NAGE_COMPOSEE = 'z.strictObject({ test: testFixeSchema, source: sourceRefSchema })';
 
-/** Une contrefaçon RE-TAPÉE dans `sea-perils.ts` d'une racine : le littéral de `freeTest` à plat, `cles` à la
- *  place du Test composé, sa cible re-tapée. */
-const reTapeFreeTest = (cles: string) => (schemas: string) => {
+/** Une contrefaçon RE-TAPÉE dans `sea-perils.ts` d'une racine : le littéral de `tourbillonSwim` à plat, `cles` à la
+ *  place du Test composé. */
+const reTapeLaNage = (cles: string) => (schemas: string) => {
   const chemin = join(schemas, 'defs', 'sea-perils.ts');
   const texte = readFileSync(chemin, 'utf8');
-  if (texte.split(FREE_TEST_COMPOSE).length !== 2) throw new Error(`sea-perils.ts : \`${FREE_TEST_COMPOSE}\` introuvable ou ambigu, la contrefaçon ne se pose pas.`);
-  writeFileSync(chemin, texte.replace(FREE_TEST_COMPOSE, `z.strictObject({ ${cles}, drCible: z.number() })`), 'utf8');
+  if (texte.split(NAGE_COMPOSEE).length !== 2) throw new Error(`sea-perils.ts : \`${NAGE_COMPOSEE}\` introuvable ou ambigu, la contrefaçon ne se pose pas.`);
+  writeFileSync(chemin, texte.replace(NAGE_COMPOSEE, `z.strictObject({ ${cles}, source: sourceRefSchema })`), 'utf8');
 };
 
 /** La sonde injectée dans CHAQUE dossier de la borne (`DOSSIERS_DE_DEFS`), une racine par dossier : la clé
@@ -1619,8 +1619,8 @@ const MUTATIONS: Record<string, (schemas: string) => void> = {
       `price: z.union([${SAISONS('z.number()')}, z.strictObject({ dice: diceSpecSchema })]).optional(),`,
     ),
   ),
-  cfTestNomme: reTapeFreeTest('skill: z.string(), difficulty: difficultySchema'),
-  cfTestSansSujet: reTapeFreeTest('difficulty: difficultySchema'),
+  cfTestNomme: reTapeLaNage('skill: z.string(), difficulty: difficultySchema'),
+  cfTestSansSujet: reTapeLaNage('difficulty: difficultySchema'),
 };
 
 /** Clé d'une redéclaration : ce que la comparaison `avant`/`apres` tient pour identique. */
@@ -1704,21 +1704,21 @@ describe('scannerRedeclarations — CONTREFACTUEL `parSaison` / `prix` (#1463 L-
 
 /**
  * CONTREFACTUEL du lot #3012 L4 B — le concept `test` reconnaît un Test à son SUJET (`coPresence`), et la
- * décrue des lignes `difficulty+…` n'est pas une mesure éteinte. Si `sea-perils.ts › freeTest` RE-TAPAIT
+ * décrue des lignes `difficulty+…` n'est pas une mesure éteinte. Si `sea-perils.ts › tourbillonSwim` RE-TAPAIT
  * le Test à plat, le scanner le VERRAIT dès que le littéral nomme son sujet ; le même littéral sans sujet
  * est le paramètre d'une règle, et aucune ligne ne naît.
  */
 describe('scannerRedeclarations — CONTREFACTUEL du sujet de Test (#3012)', () => {
-  it('D1 — `{skill, difficulty}` re-tapé sous `freeTest` : UNE ligne naît, nominative', () => {
+  it('D1 — `{skill, difficulty}` re-tapé sous `tourbillonSwim` : UNE ligne naît, nominative', () => {
     const diff = verdictRedecl('cfTestNomme');
     expect(diff.avant, 'la copie NON MUTÉE ne mesure pas le même arbre que `scannerRedeclarations(ROOT)`.').toBe(redeclarations.length);
     expect(diff.perdues, 'la copie a PERDU des redéclarations : la contrefaçon n’est pas isolée.').toEqual([]);
     expect(diff.nees, 'un Test re-tapé qui NOMME son sujet n’est PAS vu : la `coPresence` masquerait la mesure.').toEqual([
-      'sea-perils.ts | freeTest | difficulty,skill+… | test | divergente | ',
+      'sea-perils.ts | tourbillonSwim | difficulty,skill+… | test | divergente | ',
     ]);
   });
 
-  it('D1 — `{difficulty, drCible}` sous `freeTest` : AUCUNE ligne ne naît, le littéral ne nomme aucun sujet', () => {
+  it('D1 — `{difficulty}` sous `tourbillonSwim` : AUCUNE ligne ne naît, le littéral ne nomme aucun sujet', () => {
     const diff = verdictRedecl('cfTestSansSujet');
     expect(diff.avant, 'la copie NON MUTÉE ne mesure pas le même arbre que `scannerRedeclarations(ROOT)`.').toBe(redeclarations.length);
     expect(diff.litterauxApres - diff.litterauxAvant, 'la contrefaçon n’a pas REMPLACÉ le littéral composé : le compte des littéraux a bougé.').toBe(0);

@@ -10,7 +10,7 @@ import { bonusDInitiativeDeLArme, comparerEn4e, initiativeEnCombat } from '../en
 import { strikesLast } from '../engine/qualities/dispatch';
 import { isPassengerInBattle } from './monde/shipPostes';
 import { estMeneeParSonPilote } from './airVoyageFlow';
-import { isControlledMount } from './mount';
+import { sansTourPropre } from './mount';
 
 /** Ce que l'Initiative de combat d'un combattant demande : un d10 et son modificateur, un Test dont le DR classe et ce que
  *  le combat ajoute à son Initiative, ou une valeur sans dé. */
@@ -47,11 +47,11 @@ export const comparerLInitiative = (a: Combatant, b: Combatant, tous: readonly C
 
 /**
  * Ordre d'Initiative (`battle.order`) des combattants (`comparerLInitiative`, une égalité exacte gardant l'ordre d'entrée),
- * les porteurs d'arme Lente en dernier, sans les PASSAGERS de coque à l'échelle MER (`isPassengerInBattle`) ni les montures
- * sans tour propre (`isControlledMount`) ni les aéronefs que mène leur pilote (`estMeneeParSonPilote`), qui restent dans
- * `battle.combatants`. LDB 62 l.331 ; MDG 14 ; LDB 14 l.182 ; CRB 115 l.274 ; DPG 29 l.52
+ * les porteurs d'arme Lente en dernier, sans les PASSAGERS de coque à l'échelle MER (`isPassengerInBattle`) ni les bêtes
+ * sans tour propre (`sansTourPropre`) ni les aéronefs que mène leur pilote (`estMeneeParSonPilote`), qui restent dans
+ * `battle.combatants`. LDB 62 l.331 ; MDG 14 ; LDB 14 l.182 ; CRB 115 l.274 ; SWC 05 l.157 ; DPG 29 l.52
  */
 export function combatOrder(all: Combatant[], merScale: boolean, cat: Catalogue): string[] {
-  const ordered = [...all].sort((a, b) => comparerLInitiative(a, b, all, cat)).filter((c) => !isPassengerInBattle(c, all, merScale) && !isControlledMount(c, cat) && !estMeneeParSonPilote(all, c, merScale, cat));
+  const ordered = [...all].sort((a, b) => comparerLInitiative(a, b, all, cat)).filter((c) => !isPassengerInBattle(c, all, merScale, cat) && !sansTourPropre(all, c, cat) && !estMeneeParSonPilote(all, c, merScale, cat));
   return [...ordered.filter((c) => !strikesLast(c, cat)), ...ordered.filter((c) => strikesLast(c, cat))].map((c) => c.id);
 }

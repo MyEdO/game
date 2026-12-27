@@ -56,7 +56,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['Condition.who (acteur désigné)', actorRefSchema, { target: 'la cible', caster: 'le lanceur', victime: 'la victime' }],
   ['Condition compare.subject.field', actorFieldSchema, {
     woundsCurrent: 'PB courants', woundsMax: 'PB max', altitude: 'Hauteur au-dessus du sol (m)', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche',
-    armureDuCorps: 'Armure portée au corps', armureDeMetal: 'Armure de métal portée', enCourse: 'En train de courir', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', allonge: 'Allonge de l’arme de mêlée : 0 Personnelle, 3 Moyenne, 4 Longue, 6 Considérable', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', chance: 'Points de Chance', focalisation: 'DR de Focalisation en cours', minutesDepuisCorruption: 'Minutes depuis son dernier gain de Corruption',
+    armureDuCorps: 'Armure portée au corps', armureDeMetal: 'Armure de métal portée', enCourse: 'En train de courir', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', piecesEnEtat: 'Pièces en état', allonge: 'Allonge de l’arme de mêlée : 0 Personnelle, 3 Moyenne, 4 Longue, 6 Considérable', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', mouvement: 'Mouvement', altitudeEnPieds: 'Altitude en pieds, négative sous la surface', excesDeProfondeur: 'Pieds sous la profondeur sûre', chance: 'Points de Chance', focalisation: 'DR de Focalisation en cours', minutesDepuisCorruption: 'Minutes depuis son dernier gain de Corruption',
     heuresDepuisLaMort: 'Heures depuis sa mort', corruption: 'Points de Corruption', peche: 'Points de Péché', echelonDeStatut: 'Échelon de Statut : 0 Bronze, 1 Argent, 2 Or',
   }],
   ['Condition has.what', hasWhatSchema, {
@@ -77,7 +77,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['TriggeredEffect.on (cible simple)', effectOnSchema, {
     soi: 'soi-même', victime: 'l’autre partie de l’événement', engages: 'les adversaires engagés',
     empoigne: 'la victime empoignée (absorbée)', maitre: 'le propriétaire de la bête, où qu’il soit', cavalier: 'celui qui le monte', temoins: 'les adversaires qui le voient',
-    invocation: 'les créatures que le même sort a invoquées', porteurs: 'ceux que le même sort affecte',
+    invocation: 'les créatures que le même sort a invoquées', aBord: 'les autres occupants de son véhicule', sonVehicule: 'le véhicule dont il tient une station, ou lui-même s’il en est un', porteurs: 'ceux que le même sort affecte',
   }],
   ['TriggeredEffect.trigger', effectTriggerSchema, {
     onHit: 'À la touche', onCrit: 'Sur un Critique', onCritSubi: 'En subissant un Critique', onWoundLoss: 'En perdant des PB',
@@ -92,6 +92,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     onMiscast: 'Sur une Imparfaite', onSonSortDissipe: 'Quand son Sort est dissipé', onRituelRompu: 'Quand son Rituel est rompu', onSortDissipe: 'En dissipant un Sort par sa Résistance à la Magie', onDistraction: 'En distrayant un adversaire', onAsperge: 'Arrosé d’eau',
     onRencontre: 'À une rencontre du voyage', onFinDuVoyage: 'À la fin du voyage', onProieTrouvee: 'En trouvant sa proie',
     onBattement: 'En battant la lame d’un adversaire', onProtectionPretee: 'En prêtant la protection de son bouclier',
+    onHorsSurete: 'Sa réserve hors de sa plage sûre', onVehiculeBrise: 'Son véhicule brisé en marche', onAllureForcee: 'Lancé plus vite que le pas',
     onDesarmement: 'En désarmant un adversaire', onDepouille: 'Dépouillé, mort', onSaisieEnLAir: 'En saisissant au vol l’arme d’un adversaire désarmé',
     onToucheMalgreLaDefense: 'Touché malgré sa défense réussie', onSauvegarde: 'En ignorant un coup par une sauvegarde', onOwnTestFailed: 'En échouant à un Test', onOwnTestPassed: 'En réussissant un Test',
     onObjetUtilise: 'En utilisant l’objet', onSortSubi: 'Quand un Sort le vise',

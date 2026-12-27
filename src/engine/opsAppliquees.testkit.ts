@@ -182,6 +182,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'gainMultiplie', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'gainMultiplie', etat: { id: 'extenue' }, facteur: 2 }], attendus: () => unique({ op: 'gainMultiplie', etat: { id: 'extenue' }, facteur: 2 }, { rounds: 3 }) },
   { nom: 'retraitDiffere', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'retraitDiffere', etat: { id: 'surpris' } }], attendus: () => unique({ op: 'retraitDiffere', etat: { id: 'surpris' } }, { rounds: 3 }) },
   { nom: 'psychDevient', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'psychDevient', de: { id: 'prejuge' }, vers: { id: 'haine' } }], attendus: () => unique({ op: 'psychDevient', de: { id: 'prejuge' }, vers: { id: 'haine' } }, { rounds: 3 }) },
+  { nom: 'jaugeSurete', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'jaugeSurete', jauge: { id: 'points-de-vapeur' }, amount: -1 }], attendus: () => unique({ op: 'jaugeSurete', jauge: { id: 'points-de-vapeur' }, amount: -1 }, { rounds: 3 }) },
   { nom: 'reserveDeChance', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'reserveDeChance', partage: 'commune' }], attendus: () => unique({ op: 'reserveDeChance', partage: 'commune' }, { rounds: 3 }) },
   { nom: 'gainMultiplie du soin', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'gainMultiplie', soin: true, facteur: 2 }], attendus: () => unique({ op: 'gainMultiplie', soin: true, facteur: 2 }, { rounds: 3 }) },
   { nom: 'fuiteSansRiposte', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'fuiteSansRiposte' }], attendus: () => unique({ op: 'fuiteSansRiposte' }, { rounds: 3 }) },

@@ -477,7 +477,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     applyShipPostes(banc.getState().battle!.combatants, cat);
     unloadWeapon(vif('cogue-gun'), vif('cogue-gun').weapons.find((w) => w.uid === piece.item.uid), piece);
     const { order } = banc.getState().battle!;
-    banc.setState((s) => ({ battle: { ...s.battle!, turn: order.indexOf('cogue-duel') } }));
+    banc.setState((s) => ({ battle: { ...s.battle!, turn: order.indexOf('cogue-duel') }, facing: { ...s.facing, 'cogue-duel': 'E' } })); // la cible à la poupe : aucun bord ne porte
     expect(rechargeDuTour(vif('cogue-duel'), banc.getState().battle!, undefined, cat), 'prémisse : une pièce est vide').toBeDefined();
     const depuis = { ...vif('cogue-duel').pos! };
     deDeCombat(5);
@@ -497,7 +497,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     applyShipPostes(banc.getState().battle!.combatants, cat);
     unloadWeapon(chef, chef.weapons.find((w) => w.uid === piece.item.uid), piece);
     const { order } = banc.getState().battle!;
-    banc.setState((s) => ({ battle: { ...s.battle!, turn: order.indexOf('grimm-duel') } }));
+    banc.setState((s) => ({ battle: { ...s.battle!, turn: order.indexOf('grimm-duel') }, facing: { ...s.facing, 'grimm-duel': 'O' } })); // la cible à la poupe : aucun bord ne porte
     const depuis = { ...grimm.pos! };
     deDeCombat(5);
     runEnemyAI(banc.getState, banc.setState, 'grimm-duel');

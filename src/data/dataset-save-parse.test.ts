@@ -43,14 +43,13 @@ describe('sauvegarde éditeur — chaque clé de dataset résout un fichier REGI
   });
 
   it('le FICHIER est DÉRIVÉ du def porteur, jamais deviné depuis la clé JS', () => {
-    // Les 6 clés camelCase dont le document porteur porte un nom kebab-case divergent : le défaut
+    // Les 5 clés camelCase dont le document porteur porte un nom kebab-case divergent : le défaut
     // `<clé>.json` visait un fichier inexistant, silencieusement.
     expect(datasetFile('celestialHouses')).toBe('astrology.json');
     expect(datasetFile('psychologies')).toBe('psychology.json');
     expect(datasetFile('seaShanties')).toBe('sea-shanties.json');
     expect(datasetFile('crewRoles')).toBe('crew-roles.json');
     expect(datasetFile('navalTraits')).toBe('naval-traits.json');
-    expect(datasetFile('steamBreakdowns')).toBe('steam-breakdown.json');
     // Deux clés nichées du MÊME document y résolvent le même fichier.
     expect(datasetFile('seaPortEvents')).toBe('sea-events.json');
     expect(datasetFile('seaBoardEvents')).toBe('sea-events.json');

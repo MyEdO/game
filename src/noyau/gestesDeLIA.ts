@@ -7,7 +7,7 @@ import type { ActionId } from '../data';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
 import { surFichesFigees } from '../engine/fichesFigees';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { spellEffectOps, spellOps, type Flow } from '../engine/flowCore';
+import { flowPorteUneOp, spellEffectOps, spellOps, type Flow } from '../engine/flowCore';
 import { forceDuPorteur } from '../engine/characteristics';
 import { armeADesarmer, armeDeLaParadeOuDeLaMain, combatValue, coupSansJet, defenseValue, hitLocation } from '../engine/combat';
 import { armeLeModeDeTouche, distraireDe } from '../engine/combatFeatures/dispatch';
@@ -69,14 +69,15 @@ import { alliesSansBouclier, prixDeLaReaction } from './combat/porteBouclier';
 import { adversairesEngages } from './combat/surnombre';
 import { spendableAdvantage } from './combat/advantagePool';
 import {
-  aiApproachPlan, attackEnv, bestAdjacentReachable, budgetDeCharge, budgetDeCourse, buildAiInput, casesDuMouvement, crowdEligible, etapeDeDissipation, etapeDeFrenesie, firedWeapon, immuniseALaPeurDe,
-  sortsDissipables,
+  aiApproachPlan, attackEnv, aUneActionADonner, bestAdjacentReachable, budgetDeCharge, budgetDeCourse, buildAiInput, casesDuMouvement, crowdEligible, etapeDeDissipation, etapeDeFrenesie, firedWeapon,
+  immuniseALaPeurDe, conduiteAuChoixDuJoueur, sortsDissipables,
 } from './combatFlow';
 import {
   adversairesADesarmer, adversairesAIntimider, alliesDuRang, animauxADresser, animauxAInfluencer, ciblesGagnees, dressageContre, sensiblesACharmer, avantageDebite, availableAttacks, battementFoes, battementRemoval, bestDefenseMode, ciblesDeManoeuvre,
   distraireFoes, frappesDArmeDuTour, gratuitesRestantes, meilleurTestDuDistraire, refusDeCibleDeManoeuvre, roundsDeLaFumee,
   type AttackOption,
 } from './combatManeuvers';
+import { armeDeChoc } from './conduiteDeCoque';
 import type { IdDIntimidation } from './designations';
 import { tourEnCoursDe, type BattleState } from './etat';
 import type { Get } from './flowTypes';
@@ -93,6 +94,7 @@ import { inBattleId, porteurParId } from './monde/combatants';
 import { alliesAEncourager, BONUS_DE_LENCOURAGEMENT, teamCommandTargets } from './monde/commandTeam';
 import { aPorteeDe } from './monde/exploreNav';
 import { auContact, distanceDeContact } from './monde/footprint';
+import { vehiculeDeBord } from './monde/shipPostes';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { echelleDe } from '../geometry/grid';
 import { tileFromKey } from './monde/path';
@@ -151,8 +153,10 @@ interface Evaluation {
   leve?: CauseDeLaDecision;
   /** Le geste marche, puis prend l'Action. */
   marche?: true;
-  /** Chaque Round sans lui coûte des Blessures : il passe avant toute décision qui n'est pas imposée. */
+  /** Chaque Round sans lui coûte des Blessures, ou il tient le cap d'un véhicule lancé : il passe avant toute décision qui n'est pas imposée. */
   urgent?: true;
+  /** L'Action mène elle-même le véhicule : retenue, elle remplace le cap à tenir. */
+  mene?: true;
 }
 
 type ValeurDuGeste = (x: Plateau, offre: Offre) => readonly Evaluation[];
@@ -269,11 +273,12 @@ const entrerEnFrenesie: ValeurDuGeste = (x) => {
 };
 
 /** La frappe espérée, le prix payé et les ops subies par un clone, chaque issue à sa chance, moins celle de la décision,
- *  et ce que la manœuvre vaut elle-même. LDB 85 l.282 ; #7491 */
+ *  et ce que la manœuvre vaut elle-même. Qui conduit un véhicule lancé tient le cap d'abord. LDB 85 l.282 ; SWC 05 l.103 ; #7491 */
 const manoeuvrerSurSoi: ValeurDuGeste = (x, { args }) => {
   const { get, moi, input, decision, battle, cat, s } = x;
   const def = selfManeuversOf(moi, cat).find((m) => m.id === args.maneuverId);
   if (!def || !input.manoeuvresSurSoiOffertes.includes(def.id) || gratuitesRestantes(moi, { def }, cat) <= 0) return [];
+  if (maneuverEffects(def).some((e) => flowPorteUneOp(e.flow, (o) => o.op === 'avancerLaCoque'))) return [{ valeur: Number.EPSILON, urgent: true }];
   const reste = x.ops.elan - garanti(avantageDebite(battle, moi, def), def.id, 'prix de la manœuvre offerte');
   const restant: EnemyTurnInput = def.mouvement ? { ...input, movement: 0 } : input;
   let frappe = 0;
@@ -401,10 +406,10 @@ function coutDeLEtat(x: Plateau, c: Combatant, etat: string, pions: number): num
 
 /** L'État que l'Action retire par son Test : ce que ses pions retirés ne coûtent plus (`coutDeLEtat`), et ce que la décision y
  *  gagne. LDB 16 l.66, l.84 ; ZI 02 l.176 */
-const seRemettre: ValeurDuGeste = (x, { def: { rule } }) => {
+const seRemettre: ValeurDuGeste = (x, { def: { rule, autrement } }) => {
   const { moi, battle, cat } = x;
   const etat = garanti(rule?.id, 'seRemettre', 'État de l’action');
-  const rt = garanti(resolveRecoverTest(moi, etat, battle, cat), etat, 'Test de récupération offert');
+  const rt = garanti(resolveRecoverTest(moi, etat, battle, cat, autrement), etat, 'Test de récupération offert');
   const entrave = rt.opposition && (rt.opposition.value ?? testValue(garanti(inBattleId(battle, rt.opposition.jet.porteur), etat, 'source de l’entrave'), rt.opposition.jet.teste, undefined, cat));
   const chance = entrave === undefined ? chanceDuTest({ ...rt.teste, requireSL: rt.requireSL }, moi, moi, rt.difficulty, cat) : chanceDeLOppose(testValue(moi, rt.teste, undefined, cat), entrave);
   const pions = stacks(moi, etat, cat);
@@ -575,9 +580,12 @@ const charmer: ValeurDuGeste = (x) => parLInfluence(x, 'charmer', { skill: { id:
 /** L'attaque de trait `o`, dont la manœuvre est `def`, visant `cible` et touchant `atteints` : ce qu'elle vaut, son prix et sa
  *  fumée compris, le mal fait aux siens pesé `FRIENDLY_FIRE_AVERSION`. LDB 85 l.170, l.318-331 ; CRB 115 l.41, l.118 */
 function noteDeLAttaque(x: Plateau, o: AttackOption, def: ManoeuvreComposee, cible: Combatant, atteints: readonly Combatant[]): Evaluation {
-  const { moi, cat } = x;
-  const indice = attaqueDeCle(traitsPortes(moi, cat), o.id, cat)?.indice;
-  const sur = (touches: readonly Combatant[], degatsSeuls?: true): number => valeurDeLaManoeuvre(def, moi, touches, { ...x.ops, refEnemy: cible, indice, degatsSeuls });
+  const { s, battle, moi, cat } = x;
+  const indice = attaqueDeCle(traitsPortes(moi, cat), o.id, cat, moi)?.indice;
+  const coque = vehiculeDeBord(battle.combatants, moi, cat);
+  const choc = coque && armeDeChoc(s, coque, cible, cat);
+  const aSonAction = (c: Combatant): boolean => c.id !== moi.id && aUneActionADonner(battle, c);
+  const sur = (touches: readonly Combatant[], degatsSeuls?: true): number => valeurDeLaManoeuvre(def, moi, touches, { ...x.ops, refEnemy: cible, indice, degatsSeuls, choc, aSonAction });
   const siens = (c: Combatant): boolean => !effectivelyHostile(moi, c);
   const tousComptes = sur(atteints);
   const tort = Math.max(0, sur(atteints.filter((c) => !siens(c))) - tousComptes);
@@ -593,8 +601,8 @@ function noteDeLAttaque(x: Plateau, o: AttackOption, def: ManoeuvreComposee, cib
 const attaquerEnZone: ValeurDuGeste = (x, { args: { attackId } }) => {
   const { s, battle, moi, cat } = x;
   const o = availableAttacks(s.scene, moi, battle, cat).find((a) => a.id === attackId);
-  if (!o?.def || o.cost.action) return [];
-  const { affected } = ciblesDeManoeuvre(s.scene, battle, voileDuLieu(s, moi), moi, o.def, undefined, cat);
+  if (!o?.def || o.cost.action || conduiteAuChoixDuJoueur(o.def)) return [];
+  const { affected } = ciblesDeManoeuvre(s.scene, battle, voileDuLieu(s, moi), s.possessions, moi, o.def, undefined, cat);
   // Celui qu'elle a le plus de chances de mettre hors de combat dit sa place parmi les gestes.
   const cible = maxBy(adversairesDe(x.input).filter((c) => affected.some((a) => a.id === c.id)), (c) => -c.wounds.current)?.item;
   return cible && !affected.some((c) => x.input.cibleInterdite?.(c.id)) ? [noteDeLAttaque(x, o, o.def, cible, affected)] : [];
@@ -606,14 +614,14 @@ const attaquerDuTrait: ValeurDuGeste = (x, { args: { attackId } }) => {
   const o = availableAttacks(s.scene, moi, battle, cat).find((a) => a.id === attackId);
   const def = o?.def;
   const enfume = !!def && roundsDeLaFumee(moi, def, cat) > 0;
-  if (!o || !def || (!maneuverEffects(def).length && !enfume)) return [];
+  if (!o || !def || conduiteAuChoixDuJoueur(def) || (!maneuverEffects(def).length && !enfume)) return [];
   const voile = voileDuLieu(s, moi);
   return adversairesDe(x.input).flatMap((c): Evaluation[] => {
-    if (!c.pos || refusDeCibleDeManoeuvre(s.scene, battle, voile, moi, def, c, cat) || (def.ciblage === 'melee' && !auContact(s.scene, moi, c, cat))) return [];
-    const { affected } = ciblesDeManoeuvre(s.scene, battle, voile, moi, def, c, cat);
+    if (!c.pos || refusDeCibleDeManoeuvre(s.scene, battle, voile, s.possessions, moi, def, c, cat) || (def.ciblage === 'melee' && !auContact(s.scene, moi, c, cat))) return [];
+    const { affected } = ciblesDeManoeuvre(s.scene, battle, voile, s.possessions, moi, def, c, cat);
     if (!affected.some((a) => a.id === c.id) || affected.some((a) => x.input.cibleInterdite?.(a.id))) return [];
     if (!enfume && maneuverEffects(def).flatMap((e) => spellEffectOps(e.flow)).every((op) => opSansObjet(c, op, { catalogue: cat }))) return [];
-    return [{ ...noteDeLAttaque(x, o, def, c, affected), clic: c }];
+    return [{ ...noteDeLAttaque(x, o, def, c, affected), clic: c, ...(def.ciblage === 'surLaRoute' ? { mene: true } : {}) }];
   });
 };
 
@@ -896,6 +904,9 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   'mise-a-terre': { decision: 'prendreSaPosture' },
   roulade: seRemettre,
   liberation: seRemettre,
+  'degagement-de-l-etrier': seRemettre,
+  'sangle-tranchee': seRemettre,
+  'secours-a-la-coque': DU_NAVIRE,
   'geste-offert': LECTURE,
   'geste-offert-de-mouvement': LECTURE,
   'geste-offert-gratuit': LECTURE,
@@ -918,7 +929,9 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   'calmer-la-monture': calmerLaMonture,
   'prise-de-station': { horsDeLIA: 'les stations d’un bord sont au groupe' },
   'service-poste': LECTURE,
+  'service-poste-a-bord': DE_L_ENTREE,
   'abandon-poste': DE_L_ENTREE,
+  'abandon-poste-a-bord': DE_L_ENTREE,
   poussee: LECTURE,
   'direction-equipe': dirigerLEquipe,
   'transmettre-le-momentum': transmettreLeMomentum,
@@ -937,6 +950,9 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   atterrissage: DU_NAVIRE,
   'prendre-de-l-altitude': DU_NAVIRE,
   'perdre-de-l-altitude': DU_NAVIRE,
+  plongee: DU_NAVIRE,
+  remontee: DU_NAVIRE,
+  'desamorcage-piece': DU_NAVIRE,
   'eteindre-la-coque': LECTURE,
   'chanson-de-marin': DU_NAVIRE,
   'rechargement-piece': DU_NAVIRE,
@@ -1034,7 +1050,7 @@ export const attaqueVoulue = (moment: MomentDeLIA, attackId: string): GesteReten
 
 /** Le meilleur geste de la barre que l'IA joue avant ou à la place de `decision`, ou `undefined` : ce qui ne prend rien à
  *  la décision se joue dès qu'il vaut quelque chose, le reste dès qu'il vaut plus qu'elle (`DecisionDeLIA.peser`), jamais
- *  à la place d'une décision imposée, hors le geste qui lève ce qui l'impose ; l'`urgent` passe avant tous. #5042 */
+ *  à la place d'une décision imposée, hors le geste qui lève ce qui l'impose ; l'`urgent` passe avant tous, et cède le véhicule à l'Action retenue qui le mène. SWC 05 l.141 ; #5042 */
 export function gesteVoulu(moment: MomentDeLIA): GesteRetenu | undefined {
   const { moi, decision } = moment;
   const { action } = decision;
@@ -1048,11 +1064,12 @@ export function gesteVoulu(moment: MomentDeLIA): GesteRetenu | undefined {
   const pris = priseDeLaDecision(x);
   const leve = maxBy(notes.filter(({ e }) => e.leve && e.leve === decision.imposee), ({ utilite }) => utilite);
   if (leve) return leve.item.geste;
-  const urgent = maxBy(notes.filter(({ e }) => e.urgent && !decision.imposee), ({ utilite }) => utilite);
-  if (urgent) return urgent.item.geste;
   const remplace = ({ geste, e }: NoteDuGeste): boolean => (geste.economie === 'action'
     ? pris.action || (!!e.marche && pris.mouvement) || (!!decision.imposee && action.kind === 'deplacement')
     : geste.economie === 'mouvement' && pris.mouvement);
+  const retenue = maxBy(notes.filter((n) => n.geste.economie === 'action' && (!remplace(n) || n.utilite > pris.seuil)), ({ utilite }) => utilite)?.item;
+  const urgent = maxBy(notes.filter((n) => (n.e.urgent || (n.e.mene && n === retenue)) && !decision.imposee), ({ utilite }) => utilite);
+  if (urgent) return urgent.item.geste;
   // L'Action que la marche laisse se joue après elle, hors le geste sur l'allié au contact ou l'objet à portée, qu'elle éloignerait.
   const apresLaMarche = ({ offre, geste, e }: NoteDuGeste): boolean => geste.economie === 'action' && pris.mouvement && offre.args.entityId === undefined
     && !(e.cible && e.cible.id !== moi.id && !effectivelyHostile(moi, e.cible) && auContact(s.scene, moi, e.cible, cat));

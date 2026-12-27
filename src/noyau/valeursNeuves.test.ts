@@ -48,6 +48,7 @@ const CAT = catalogueDeTest({
     id: 'chasse-de-l-atelier', type: 'activities', label: 'Chasse de l’atelier', icon: 'navigation/activite', contexts: ['voyage'],
     tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }], resolver: 'forage', fourrage: 'chasse', source,
   }],
+  'stations.json': [{ id: 'station-de-l-atelier', type: 'stations', label: 'Station de l’atelier', desc: 'Station de test.', source }],
   'classes.json': [CLASSE_DE_L_ATELIER],
   'generateurs.json': [AFFAIRE],
   'methodes-d-intrigue.json': [RUMEUR],
@@ -85,10 +86,11 @@ const CAT = catalogueDeTest({
     { id: 'crochetage', type: 'skills', label: 'Crochetage du banc', acces: 'avancee', characteristic: 'dexterite', source },
     { id: 'langue', type: 'skills', label: 'Langue du banc', acces: 'avancee', characteristic: 'intelligence', specs: [{ id: 'langue-du-banc', label: 'Langue du banc' }], source },
   ],
+  'propulsions.json': [{ id: 'avirons', type: 'propulsions', label: 'Avirons de l’atelier', competence: { id: 'athletisme' }, localisations: [], source }],
   'vehicles.json': [{
     id: 'canot-de-l-atelier', type: 'vehicles', label: 'Canot de l’atelier', source,
     hull: { char: { endurance: 2, B: 4 }, bodyShape: 'vehicule', footprint: 1 }, voies: [{ voie: { id: 'maritime' } }],
-    ship: { crew: 2, manoeuvre: 0, lengthM: 4, capacity: 10, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 2, crew: 2 }],
+    manoeuvre: 0, ship: { crew: 2, lengthM: 4, capacity: 10, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 2, crew: 2 }],
   }],
   'crew-roles.json': [{ id: ROLE, type: 'crew-roles', label: 'Matelot de l’atelier', profil: { id: PROFIL }, skills: [], source }],
   'crew-test-types.json': {

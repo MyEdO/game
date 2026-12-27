@@ -64,13 +64,15 @@ export function cibleCodex(r: RefTypee): { category: string; id: string } {
   return { category, id: r.id };
 }
 
-/** Index inverse de `grantsManeuvers`, mémoïsé par catalogue. */
+/** Index inverse de `grantsManeuvers` et de la `manoeuvre` d'une pièce, mémoïsé par catalogue. */
 const porteurParManoeuvreOctroyee = memoParIdentite((cat: Catalogue) => new Map<string, PorteurDeManoeuvre>(
-  [...collectionDuCatalogue('traits', cat), ...collectionDuCatalogue('symptoms', cat)]
-    .flatMap((p) => (p.grantsManeuvers ?? []).map((r) => [r.id, p] as const)),
+  [
+    ...[...collectionDuCatalogue('traits', cat), ...collectionDuCatalogue('symptoms', cat)].flatMap((p) => (p.grantsManeuvers ?? []).map((r) => [r.id, p] as const)),
+    ...collectionDuCatalogue('siegeEngines', cat).flatMap((p) => (p.manoeuvre ? [[p.manoeuvre.id, p] as const] : [])),
+  ],
 ));
-/** L'entrée qui octroie une Manœuvre et en porte la prose : un Trait, ou un symptôme. */
-export type PorteurDeManoeuvre = EntreeDuDataset<'traits'> | EntreeDuDataset<'symptoms'>;
+/** L'entrée qui octroie une Manœuvre et en porte la prose : un Trait, un symptôme, ou la pièce qui la joue. */
+export type PorteurDeManoeuvre = EntreeDuDataset<'traits'> | EntreeDuDataset<'symptoms'> | EntreeDuDataset<'siegeEngines'>;
 export function porteurDeLaManoeuvre(id: string, cat: Catalogue): PorteurDeManoeuvre | undefined {
   return porteurParManoeuvreOctroyee(cat).get(id);
 }

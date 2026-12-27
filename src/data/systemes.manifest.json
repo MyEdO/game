@@ -120,6 +120,7 @@
     "label": "Combat naval tactique",
     "modules": [
       "src/engine/shipBuild.ts",
+      "src/engine/critiquesAuRegistre.ts",
       "src/engine/shipCritical.ts",
       "src/engine/shipMelee.ts",
       "src/noyau/shipManeuver.ts",

@@ -3,7 +3,9 @@
  * marque de vol. EER 014 l.45-103 ; MDG 13 l.656-702 ; EDOC 07 l.332-347 ; #7421
  */
 import { beforeEach, describe, expect, it } from 'vitest';
+import { poserLEtat } from '../engine/conditions';
 import { recomputeLoadout } from '../engine/items';
+import { jaugesTenues } from '../engine/jauges';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../noyau/banc.testkit';
@@ -14,6 +16,7 @@ import { avecRencontres } from '../noyau/monde/encounterAuthoring';
 import { poserLAltitude } from '../noyau/monde/shipPostes';
 import { lancerLeRoundDu } from '../noyau/ouvertureDuTour.testkit';
 import { zonesDeLEcran } from './ecran';
+import { zonesDeLaFiche } from './fiche';
 import { fenetreADessiner } from './gestes';
 import type { Element, Puce } from './elements';
 import { texteDeLaMarque } from './journal';
@@ -95,6 +98,32 @@ describe('l’état d’une coque, là où l’écran dit ses Blessures', () => 
     expect(b.order.includes(MARIN), 'témoin : il a son rang').toBe(true);
     const rang = zones()['combat.ordre'].find((r) => r.id.endsWith(`/${MARIN}`));
     expect(rang?.type === 'entite' && rang.etats).toEqual([]);
+  });
+});
+
+describe('la fiche d’une coque, au clic', () => {
+  const fiche = (objet?: string) => zonesDeLaFiche(g(), { porteur: COQUE, ...(objet ? { objet } : {}) });
+
+  it('un char montre ses Blessures, son Endurance, ses États, ses Critiques, sa réserve et ses pièces, l’une hors service', () => {
+    lancer('tank-a-vapeur-au-triple-canon');
+    const coque = lu(COQUE);
+    poserLEtat(coque, 'en-flammes-navire', 1, g().catalogue, { auteur: null });
+    coque.postes![0].horsService = true;
+    const { 'fiche.porteur': [tete], 'fiche.profil': profil } = fiche();
+    const de = (id: string) => tete.elements.find((e) => e.id === id);
+    expect(profil.map((p) => [p.id, p.valeur])).toEqual([['carac/endurance', String(coque.characteristics.endurance)], ['profil/b', String(coque.wounds.max)]]);
+    expect(de('blessures')).toMatchObject({ type: 'jauge' });
+    expect(de('etat/en-flammes-navire')).toMatchObject({ valeur: '1' });
+    expect(tete.elements.filter((e) => e.id.startsWith('jauge/')).map((e) => e.id)).toEqual(jaugesTenues(coque, g().catalogue).map((j) => `jauge/${j.id}`));
+    expect(tete.elements.filter((e) => e.id.startsWith('piece/')).map((e) => [e.type === 'puce' && e.ton, e.type === 'puce' && e.detail])).toContainEqual(['alerte', 'Hors service']);
+    expect(fiche('etat/en-flammes-navire')['fiche.objet'], 'son État s’ouvre au volet').toHaveLength(1);
+  });
+
+  it('un aéronef montre sa hauteur et ses Critiques, qui ouvrent le Compendium', () => {
+    lancer('dirigeable-moyen', { altitude: 90, critiques: [['moteur', { altitude: 5 }]] });
+    const [tete] = fiche()['fiche.porteur'];
+    expect(puces(tete.elements).map((p) => p.libelle)).toEqual(['En vol, 85 pieds', 'Critique de véhicule (moteur) : Moteur']);
+    expect(puces(tete.elements)[1].jeu).toMatchObject({ compendium: { geste: 'suivre', categorie: 'rangeesDeCritiqueDeCoque' } });
   });
 });
 

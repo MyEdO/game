@@ -15,6 +15,15 @@ export const nombreDHommesSchema = nommerNoeud(z.number().int().min(1), { nom: '
 /** Des hommes d'un même profil, et leur nombre. MSRC 13 l.276-282 ; Lustria 84 l.44-51 */
 export const troupeDeCreaturesSchema = ref('creature', { nombre: nombreDHommesSchema });
 
+/** Des hommes en armes, et ce qu'il reste de Blessures à chacun de leurs blessés. LDB 18 l.294-296 */
+const hommesDUnPosteSchema = structureDuDomaine(ref('creature', {
+  nombre: nombreDHommesSchema,
+  blessures: nommerNoeud(z.array(z.number().int().min(0)).min(1).optional(), { nom: 'Blessures restantes des blessés' }),
+}), {
+  raison: 'Seuls les postes d’un lieu gardent les Blessures de leurs hommes ; la sauvegarde du lieu les reprend.',
+  ticket: 7250,
+});
+
 /** Le nom de chaque poste d'un lieu. */
 const POSTES = { garnison: 'garnison', guet: 'Guet', milice: 'milice' } as const;
 
@@ -22,9 +31,9 @@ const POSTES = { garnison: 'garnison', guet: 'Guet', milice: 'milice' } as const
  *  mobilise ; son Guet, qui y patrouille ; sa milice, levée sur sa population, qui reste au lieu. Une troupe vide ne s'écrit
  *  pas ; un poste vide dit qu'il est compté et n'a plus personne. MSRC 13 l.276-278 ; DSLF 084 l.7-9 */
 export const effectifDuLieuSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  garnison: listeCle(troupeDeCreaturesSchema, 'id').optional(),
-  guet: listeCle(troupeDeCreaturesSchema, 'id').optional(),
-  milice: listeCle(troupeDeCreaturesSchema, 'id').optional(),
+  garnison: listeCle(hommesDUnPosteSchema, 'id').optional(),
+  guet: listeCle(hommesDUnPosteSchema, 'id').optional(),
+  milice: listeCle(hommesDUnPosteSchema, 'id').optional(),
 }), { garnison: { label: POSTES.garnison }, guet: { label: POSTES.guet }, milice: { label: POSTES.milice } }), {
   raison: 'Seule la carte pose des hommes en armes à un lieu, par poste ; la sauvegarde du lieu les reprend.',
   ticket: 7672,

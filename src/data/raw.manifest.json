@@ -1,10 +1,10 @@
 [
   {
-    "id": "4e/combat-naval#critiques-de-navire-eclats-voie-d-eau-en-flammes",
+    "id": "4e/combat-naval#navires-menes-par-une-bete-temple-of-spite",
     "type": "raw.manifest",
-    "label": "Critiques de navire (Éclats, Voie d'eau, En flammes)",
-    "ticket": "#1595",
-    "bloque": "Corr-E, MDG 13 l.672-676 : phase d'inondation et d'écopage en Rounds hors combat, après la pose de l'État."
+    "label": "Navires menés par une bête (Temple of Spite)",
+    "ticket": "#7491",
+    "bloque": "Restent les trois balistes de la forteresse (TOS 24 l.19 : un véhicule du catalogue ne porte pas de pièce, sa scène les pose)."
   },
   {
     "id": "4e/combat#detail-mecanique-de-chaque-miracle",
@@ -160,7 +160,7 @@
     "type": "raw.manifest",
     "label": "Dégâts infligés aux véhicules (EDOC)",
     "ticket": "#673",
-    "bloque": "Harnachement visé (EDOC 07 l.338) : la rangée du Critique se mémorise, son Problème Incontrôlable n'est pas joué, aucune coque routière ne bouge au combat. Sièges/chargement (EDOC 07 l.347) : la part infligée à un élément du chargement n'est pas jouée, seul un occupant l'encaisse. Test de Conduite d'attelage Difficile (-20) du conducteur d'un véhicule en mouvement après un Critique ou à 0 Blessures (EDOC 07 l.334) : aucun état « en mouvement » d'une coque routière au combat."
+    "bloque": "Sièges/chargement (EDOC 07 l.347) : la part infligée à un élément du chargement n'est pas jouée, seul un occupant l'encaisse."
   },
   {
     "id": "4e/maladies#maladie-type",
@@ -319,6 +319,55 @@
     "bloque": "topic documentaire (les autorités qui font ou pèsent sur la loi, sans Test ni valeur), aucune règle à implémenter"
   },
   {
+    "id": "4e/chars#plate-forme-de-combat",
+    "type": "raw.manifest",
+    "label": "Plate-forme de combat",
+    "ticket": "#7491",
+    "bloque": "Reste la Course du conducteur à la Conduite d’attelage (SWC 05 l.157)."
+  },
+  {
+    "id": "4e/chars#mort-d-une-bete-de-trait",
+    "type": "raw.manifest",
+    "label": "Mort d’une bête de trait",
+    "ticket": "#7491",
+    "bloque": "Reste la bête à remplacer pour repartir (SWC 05 l.172-173)."
+  },
+  {
+    "id": "4e/tank-a-vapeur#points-de-vapeur",
+    "type": "raw.manifest",
+    "label": "Points de Vapeur",
+    "ticket": "#7491",
+    "bloque": "Reste ce que les modifications changent à la Pression maximale (EW 18 l.11) ; la réserve, sa plage sûre, l’incident qu’elle ouvre et le maximum qu’une Surchauffe réduit sont joués."
+  },
+  {
+    "id": "4e/tank-a-vapeur#marche-d-un-tank-en-combat",
+    "type": "raw.manifest",
+    "label": "Marche d’un tank en combat",
+    "ticket": "#7491",
+    "bloque": "Restent les clôtures, murs et feuillages que le tank abattrait sans ralentir (EW 18 l.35), au jugement du MJ : aucun décor ne se détruit ainsi. La marche payée en Points de Vapeur, ses virages, son recul, le terrain qui gêne et l’attaque de qui se trouve sur la route, ennemi ou allié (l.37-41), sont joués."
+  },
+  {
+    "id": "4e/tank-a-vapeur#incidents-d-un-tank",
+    "type": "raw.manifest",
+    "label": "Incidents d’un tank",
+    "ticket": "#7491",
+    "bloque": "Reste la réparation de chaque incident hors combat ; la table, ses six effets, leurs victimes, leurs relances, la course d’un tank emballé et le mille à l’heure que Fuite et Surchauffe retirent en route sont joués."
+  },
+  {
+    "id": "4e/tank-a-vapeur#reparer-un-tank",
+    "type": "raw.manifest",
+    "label": "Réparer un tank",
+    "ticket": "#7491",
+    "bloque": "Reste tout le topic, hors l’Action qui reprend un tank emballé (EW 17 l.20) : aucune réparation d’un tank, de ses incidents ni de son épave."
+  },
+  {
+    "id": "4e/tank-a-vapeur#modifications-d-un-tank",
+    "type": "raw.manifest",
+    "label": "Modifications d’un tank",
+    "ticket": "#7491",
+    "bloque": "Reste tout le topic : aucune modification de tank au catalogue."
+  },
+  {
     "id": "4e/runes-naines#maitres-des-runes-propriete-des-objets-et-runes-temporaires",
     "type": "raw.manifest",
     "label": "Maîtres des runes, propriété des objets et runes temporaires",
@@ -382,34 +431,6 @@
     "bloque": "contenu de scénario (PNJ nommé, sa potion et son artefact, SWC 04 l.101-127) : ils entrent avec l’adaptation de ce scénario"
   },
   {
-    "id": "4e/elfes#chars-profils-et-allure",
-    "type": "raw.manifest",
-    "label": "Chars : profils et allure",
-    "ticket": "#7491",
-    "bloque": "SWC 05 l.19-45 : aucun des cinq chars au catalogue, ni malus de Conduite selon l'allure"
-  },
-  {
-    "id": "4e/elfes#chars-attaques-recues-et-choc",
-    "type": "raw.manifest",
-    "label": "Chars : attaques reçues et choc",
-    "ticket": "#7491",
-    "bloque": "SWC 05 l.49-83 : tir visé d'un emplacement de char, choc au Mouvement parcouru et faux de roue, sans char au catalogue pour les jouer"
-  },
-  {
-    "id": "4e/elfes#chars-man-uvres-du-conducteur",
-    "type": "raw.manifest",
-    "label": "Chars : manœuvres du conducteur",
-    "ticket": "#7491",
-    "bloque": "SWC 05 l.91-141 : actions du conducteur, table du Test de Manœuvre, *Trample and Crush* et *Hit and Run*, sans char au catalogue pour les jouer"
-  },
-  {
-    "id": "4e/elfes#chars-plate-forme-de-combat-et-mort-d-un-attelage",
-    "type": "raw.manifest",
-    "label": "Chars : plate-forme de combat et mort d'un attelage",
-    "ticket": "#7491",
-    "bloque": "SWC 05 l.157-174 : bénéfices de la plate-forme et table de la mort d'une bête d'attelage, sans char au catalogue pour les jouer"
-  },
-  {
     "id": "4e/elfes#navire-corbeau-et-equipage-du-raptor-s-talon-4e",
     "type": "raw.manifest",
     "label": "Navire corbeau et équipage du Raptor's Talon (4e)",
@@ -432,13 +453,6 @@
     "type": "raw.manifest",
     "label": "Événements à bord (1d100)",
     "bloque": "contenu de scénario (table d’événements de l’arche, TOS 10 l.103-124) : elle entre avec l’adaptation du lieu, aucune règle à implémenter"
-  },
-  {
-    "id": "5e/elfes-noirs#chars-des-elfes-noirs",
-    "type": "raw.manifest",
-    "label": "Chars des Elfes noirs",
-    "ticket": "#7491",
-    "bloque": "TOS 24 l.27-30 : ni le char Fouetteur ni le char à sang-froid au catalogue"
   },
   {
     "id": "5e/elfes-noirs#navires-tires-par-une-bete",

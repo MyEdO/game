@@ -23,7 +23,7 @@ function catalogueAvecCale(vivre?: typeof BISCUITS | typeof CONSERVES) {
     })),
     'vehicles.json': [{
       id: NAVIRE, type: 'vehicles', label: 'Navire du témoin', source, voies: [{ voie: { id: 'maritime' } }],
-      ship: { crew: 1, manoeuvre: 1, lengthM: 4, capacity: 2, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 1, crew: 1 }],
+      manoeuvre: 1, ship: { crew: 1, lengthM: 4, capacity: 2, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 1, crew: 1 }],
     }],
     ...(vivre ? {
       'sea-navigation.json': { ...navigation, longsVoyages: { ...navigation.longsVoyages, vivresDeCale: [{ id: vivre }] } },

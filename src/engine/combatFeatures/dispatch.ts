@@ -161,7 +161,7 @@ export function talentRangedAPIgnore(c: Combatant, cat: Catalogue = catalogueDuP
  *  circonstance `du` (`localisationVisee`) ; nulle en mêlée à la Tête, quand l'arme `weapon` porte l'une des qualités que
  *  nomme un `ignoreCalledShotHead` de `c`, et contre la cible que vise son Sort (op `localisationVisee`). LDB 10 ; CRB 021 l.101, l.175 ; PDTC 27 l.63 */
 export function penaliteDeLocalisationVisee(
-  c: Combatant, mod: number, canal: Weapon['type'], location: string, weapon: Weapon, du: CirconstancesDuCoup, cat: Catalogue = catalogueDuProcessus(), cible?: Pick<Combatant, 'id'>,
+  c: Combatant, mod: number, canal: Weapon['type'], location: string | undefined, weapon: Weapon, du: CirconstancesDuCoup, cat: Catalogue = catalogueDuProcessus(), cible?: Pick<Combatant, 'id'>,
 ): number {
   if (cible && passifsPosesSur(c).some((op) => op.op === 'localisationVisee' && op.cibleDuSort === cible.id)) return 0;
   const features = featuresOf(c, cat);

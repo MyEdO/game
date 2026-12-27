@@ -158,6 +158,6 @@ export function dailyWaterLitres(temp: string, cat: Catalogue = catalogueDuProce
 export function seaExposureTestsPerDay(temp: string, cat: Catalogue): number {
   const def = temperatureDef(temp, cat);
   if (!def.exposure || !def.testEveryHours) return 0;
-  const journee = Math.max(...collectionDuCatalogue('propulsions', cat).map((p) => p.periodeDeTravail ?? 0));
+  const journee = Math.max(...collectionDuCatalogue('propulsions', cat).map((p) => (p.vent ? p.periodeDeTravail ?? 0 : 0)));
   return Math.max(1, Math.round(journee / def.testEveryHours));
 }

@@ -2163,6 +2163,9 @@ Trois cas, du plus simple au plus exigeant :
 
 Certaines escalades sont **trop difficiles** pour un Personnage ne possédant pas le Talent **Grimpeur** (LDB 15 l.57, renvoi p.138).
 
+Le livre ne dit pas ce que devient un grimpeur entre deux Tours, ni quels États lui font lâcher prise : valeurs maison, écrites
+à l’entrée `escalade` de `src/data/regles.json`.
+
 ### Saut
 
 > « Vous pouvez sauter de votre valeur de Mouvement/3 en mètres sans avoir à effectuer de Test. » — `LDB 15 l.76`
@@ -8594,13 +8597,13 @@ Passages de combat repérés au survey mais hors des topics ci-dessus (à reclas
 
 #### Le char › Les modèles
 
-| Char | Prix | Bêtes | Porte |
-|---|---|---|---|
-| Léger | 80 CO | 2 | 16 |
-| Moyen | 110 CO | 2 à 4 | 24 |
-| De Tiranoc | 440 CO | 2 | 24 |
-| Des Lions blancs | 440 CO | 2 | 24 |
-| Lourd | 150 CO | 4 | 32 |
+| Char | Prix | Bêtes | Porte | End. | Bless. | Choc | Enc. |
+|---|---|---|---|---|---|---|---|
+| Char léger | = | 2 | = | = | = | = | = |
+| Char moyen | = | 2 à 4 | = | = | = | = | = |
+| Char de Tiranoc | = | 2 | = | = | = | = | = |
+| Char des Lions blancs | = | 2 | = | = | = | = | = |
+| Char lourd | = | 4 | = | = | = | = | = |
 
 (SWC 05 l.25-29)
 
@@ -8608,11 +8611,6 @@ Passages de combat repérés au survey mais hors des topics ci-dessus (à reclas
 
 | Véhicule | End. | Bless. | Choc | Enc. |
 |---|---|---|---|---|
-| Char léger | 35 | 10 | M ÷ 2 | 10 |
-| Char moyen | 50 | 20 | M | 20 |
-| Char de Tiranoc | 50 | 20 | M + 1 | 15 |
-| Char des Lions blancs | 50 | 20 | M + 1 | 25 |
-| Char lourd | 50 | 30 | M | 50 |
 | Charrette | 25 | 10 | M ÷ 2 | 10 |
 | Chariot léger | 50 | 35 | M ÷ 2 | 30 |
 | Chariot moyen | 50 | 60 | M | 50 |
@@ -8742,6 +8740,8 @@ Le conducteur dépense son Mouvement et son Action : (SWC 05 l.139)
 **À Terre**, un occupant perd les avantages du char. (SWC 05 l.165)
 
 ### Preuves
+
+Mécanique et état du code, règle par règle : [`chars.md`](chars.md).
 
 > « **Carries:** This refers to the number of Encumbrance points the vehicle can comfortably fit in its cargo area. In the case of crew, a creature of *Little* Size counts as 2 Enc, a creature of *Small* Size counts as 5 Enc, a creature of *Average* Size counts as 10 Enc, and a creature of *Large* Size counts as 30 Enc. Items worn or carried by a character do not count against the Carries limit of a chariot unless they are very bulky and weighty. » — SWC 05 l.11
 
@@ -9090,16 +9090,17 @@ Barak Varr makes use of a somewhat larger version on its heavy ships, called the
 
 | Arme | Portée | Dégâts | Atouts et Défauts |
 |---|---|---|---|
-| **Canon triple feu d'enfer**, principale d'origine | 130 | +9 | Dangereuse, Recharge 4†, Salve 3 |
-| **Canon à vapeur**, tourelle d'origine | 20 | +6 | Dangereuse, Explosion 5 |
-| **Canon moyen** à vapeur | 120 | +12 | Dangereuse, Recharge 6, Arme d'équipe 2 |
-| **Mortier** | 160 | selon la bombe | Recharge 4, Arme d'équipe 2 |
-| **Pierrier** | 60 | +14 | Dangereuse, Recharge 4 |
+| Triple canon feu d'enfer | = | = | = |
+| Lance-vapeur | = | = | = |
+| Canon à vapeur (moyen) | = | = | = |
+| Mortier à vapeur | = | selon la bombe | = |
+| Pierrier de tank | = | = | = |
 
 (EW 19 l.28-32)
 
-- **†** : la Recharge ne rend qu'un point de Salve à la fois. (EW 19 l.34)
-- **Le canon à vapeur** touche la cible, tout ce qui est à 5 mètres d'elle et entre elle et le tank : Test opposé, un seul jet contre l'Esquive de chacun. L'armure ne compte pas, et personne n'y gagne ni n'y perd d'Avantage. (EW 19 l.66)
+- **D'origine** : le triple canon feu d'enfer en arme principale, le lance-vapeur en tourelle. (EW 19 l.5)
+- **La Recharge du triple canon** ne rend qu'un point de Salve à la fois. (EW 19 l.34)
+- **Le lance-vapeur** touche la cible, tout ce qui est à 5 mètres d'elle et entre elle et le tank : Test opposé, un seul jet contre l'Esquive de chacun. L'armure ne compte pas, et personne n'y gagne ni n'y perd d'Avantage. (EW 19 l.66)
 
 | Munition | Prix | Portée | Dégâts | Atouts et Défauts |
 |---|---|---|---|---|
@@ -9183,7 +9184,7 @@ Barak Varr makes use of a somewhat larger version on its heavy ships, called the
 | **Canon** ou **mortier** | l'arme principale | Le mortier demande le toit ouvert |
 | **Proue renforcée** | l'arme principale | Endurance +10. Écraser fait +12 Dégâts |
 | **Deux pierriers** | rien | Toit ouvert. Ils visent partout, sans Vapeur |
-| **Couronne de Bazalgette** | le canon à vapeur | Une arquebuse avec Explosion 2, Percutante au lieu de Dévastatrice, À Répétition 2, Recharge 12 |
+| **Couronne de Bazalgette** | le lance-vapeur | Une arquebuse avec Explosion 2, Percutante au lieu de Dévastatrice, À Répétition 2, Recharge 12 |
 | **Tourelle ôtée** | la tourelle | Voir « Monter à bord » |
 | **Plateforme de combat** | la tourelle | −30 pour toucher ceux du dessus. Au corps à corps, il leur faut une arme Longue au moins, avec +20 |
 | **Toit ouvert** | la tourelle | Endurance et Blessures −20. On peut frapper l'équipage, avec −30 |
@@ -9194,6 +9195,8 @@ Barak Varr makes use of a somewhat larger version on its heavy ships, called the
 (EW 20 l.26-38, EW 20 l.11, EW 20 l.15, EW 20 l.44, EW 20 l.48, EW 20 l.54, EW 20 l.58, EW 20 l.66, EW 20 l.72, EW 20 l.76)
 
 ### Preuves
+
+Mécanique et état du code, règle par règle : [`tank-a-vapeur.md`](tank-a-vapeur.md).
 
 > « The first step in learning to pilot a Steam Tank is coaxing the boiler's steam pressure to propel locomotive systems. Outside of battle this is far less taxing, but never without risk, even for veteran engineers. » — EW 16 l.9
 

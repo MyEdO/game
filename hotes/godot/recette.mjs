@@ -847,6 +847,12 @@ async function parcoursCombat() {
   assert.equal(second.camp, 'heros')
   const vers = v.cases.find((c) => c.zone === 'marche' && c.cout === 1).case
   noter(`fin du tour de ${heros.nom} à Espace ; actif ${second.nom}`)
+  const loin = v.cases.filter((c) => c.zone === 'marche').sort((a, b) => b.cout - a.cout)[0].case
+  await cliquerCase(loin)
+  v = await vue()
+  assert.ok(v.projection.combat.apercu.chemin.length > 1, 'l’aperçu porte chaque case du trajet')
+  noter(`trajet vers (${loin.x}, ${loin.y}) : ${v.projection.combat.apercu.chemin.length} cases`)
+  await capturer('7491-trajet-apercu')
   await cliquerCase(vers)
   v = await vue()
   assert.deepEqual([v.projection.combat.apercu?.genre, v.projection.combat.apercu?.case], ['deplacement', [vers.x, vers.y, vers.z ?? 0]], 'le premier clic montre l’aperçu')

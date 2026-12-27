@@ -829,7 +829,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     sousUnGesteOffert: { combattants: () => [ordinaire(), adversaire(1, 9, 5)], preparer: () => subirLeSort(banc, sortNomme('feux-follets')) },
     sousUnGesteGratuit: { combattants: () => [ordinaire(), adversaire(1, 9, 5, REDOUTABLE)], preparer: () => subirLeSort(banc, sortNomme('malice-de-ranald'), 10) },
     // Un combat que seul un scénario ouvre : deux navires, un bélier.
-    navireAuLarge: { combattants: () => duel() },
+    navireAuLarge: { combattants: () => duel((navire) => { banc.setState((s) => ({ facing: { ...s.facing, [navire.id]: 'E' } })); }) },
     navireABordee: { combattants: () => duel((navire) => { navire.pos = { x: 6, y: 3 }; banc.setState((s) => ({ facing: { ...s.facing, [navire.id]: 'E' } })); }) },
     navireChanteur: {
       combattants: () => duel((_, [chanteur]) => {

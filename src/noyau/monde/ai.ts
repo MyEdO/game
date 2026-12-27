@@ -31,6 +31,7 @@ import { Combatant, Weapon } from '../../engine/types';
 import { Scene } from './scene';
 import { echelleDe, sceneMetresPerTile, type Echelle } from '../../geometry/grid';
 import { parUnitesDeCode } from '../../lib/ordre.mjs';
+import { bordQuiSepare } from './shipPostes';
 import { positionPosee } from './spawn';
 import { capEnCombat } from '../planDeNavire';
 import { franchissementsDeLaScene, type Franchissement } from '../aretes';
@@ -110,6 +111,7 @@ import {
 import { gestesDesEffets } from '../../engine/gesteOffert';
 import type { GameOp } from '../../engine/ops';
 import { garanti } from '../../lib/garanti';
+import { maxBy } from '../../engine/pick';
 
 import { findTrappingById, type DoctrineData, type SpellData } from '../../data';
 import type { DoctrineDeLaSelection } from '../../data/schemas/defs/doctrines';
@@ -872,7 +874,16 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   const imposer = (imposee: CauseDeLaDecision, action: EnemyAction): DecisionDeLIA => ({ ...forced(action), ...(action.kind !== 'fin' ? { imposee } : {}) });
   const meleeDeStructure = input.meleeDeStructure;
   const structuresDeMelee = meleeDeStructure?.cibles ?? input.structures ?? [];
-  if (adversaires.length === 0 && structuresDeMelee.length === 0) return forced({ kind: 'fin' });
+  /** Les manœuvres sur soi offertes qui prennent l'Action et valent (`valeurDeLaManoeuvre`) face à `refEnemy`. */
+  const capacitesSurSoi = (refEnemy: Combatant | null): { action: EnemyAction; valeur: number }[] => selfManeuversOf(enemy, input.catalogue).flatMap((def) => {
+    if (def.activation !== 'action' || !input.manoeuvresSurSoiOffertes.includes(def.id)) return [];
+    const valeur = valeurDeLaManoeuvre(def, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene, lieu: input.lieu, arrivee: input.arriveesDesManoeuvres?.[def.id] });
+    return valeur > 0 ? [{ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, valeur }] : [];
+  });
+  // EW 16 l.17-31 ; EW 19 l.13
+  const faireServir = adversaires.length === 0 && structuresDeMelee.length === 0
+    ? maxBy(capacitesSurSoi(null), ({ valeur }) => valeur)?.item : undefined;
+  if (adversaires.length === 0 && structuresDeMelee.length === 0 && !faireServir) return forced({ kind: 'fin' });
   if (!canTakeAction(enemy, cat) && effectiveMovement(enemy, cat) === 0) return forced({ kind: 'fin' }); // ni Action ni Mouvement (Surpris LDB 16 l.135…) → passe la main (gating data-driven, plus de nom en dur)
   // Action due à une Prière (LDB 40 l.74) : seules les Prières restent candidates (filtre de l'argmax).
   const priereImposee = prayerForActionBy(enemy) !== null;
@@ -920,7 +931,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
 
   // Adversaires au Combat rapproché (au contact). Avec une arme de mêlée, on les frappe plutôt que
   // de tirer : une arme à distance sans Atout Pistolet ne tire pas en mêlée (LDB Armes l.297-298).
-  const adjacentFoes = heroes.filter(inMelee);
+  const adjacentFoes = heroes.filter((h) => inMelee(h) && !bordQuiSepare(input.combatants ?? heroes, enemy, h, cat)); // EW 19 l.11-15
   // Ligne de Vue (LDB 13 l.114) : on ne vise au tir/sort qu'une cible visible. Occupants ignorés
   // ici (une créature ne BLOQUE pas la vue — elle ne donne qu'un couvert imparfait, géré au jet).
   const regard = pointDeVueDe(enemy, pos);
@@ -1075,6 +1086,12 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
     return proche ? { kind: 'deplacement', to: proche.place, thenTargetId: target.id } : null;
   };
 
+  /** Le Tour laisse-t-il de quoi jouer `f` : le Mouvement de tout le geste, l'Action d'une paroi, ou l'un des deux sur une
+   *  échelle, gravie en plusieurs fois ? Le Grimpant n'a que son Mouvement. LDB 15 l.55-57 ; LDB 85 l.162 */
+  const grimpable = (f: Franchissement): boolean => {
+    if (f.geste !== 'escalade' || hasAutoClimb(enemy.traits, input.catalogue)) return f.mouvement <= input.movement;
+    return !input.sansAction || (!f.parAction && input.movement > 0);
+  };
   /** Les pas d'approche de `target` depuis sa case, sa route restante mesurée par son approche : chaque case atteignable qui vaut
    *  son pas (`approcheUtile`), chaque geste d'arête (`franchissementsDeLaScene`) qui la raccourcit, Mouvement couvert, et
    *  chaque saut ouvert qui la raccourcit plus que toute case où il marche. Un combattant de mêlée ne retient jamais une case
@@ -1089,7 +1106,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
       pas.push({ action: { kind: 'deplacement', to, thenTargetId: target.id }, arrivee: to, reste, mouvement });
     }
     for (const f of franchissementsDeLaScene(scene, input.catalogue, input.echelleDeMarche)) {
-      if (tileKey(f.de.x, f.de.y, f.de.z ?? 0) !== hereKey || f.mouvement > input.movement) continue;
+      if (tileKey(f.de.x, f.de.y, f.de.z ?? 0) !== hereKey || !grimpable(f)) continue;
       const reste = mesure(tileKey(f.arrivee.x, f.arrivee.y, f.arrivee.z ?? 0));
       if (reste === undefined || (ici !== undefined && reste >= ici)) continue;
       pas.push({ action: { kind: 'franchir', vers: f.vers, geste: f.geste, thenTargetId: target.id }, arrivee: f.arrivee, reste, mouvement: f.mouvement });
@@ -1182,7 +1199,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
     const closest = lePlusProche(adversaires)
       ?? lePlusProche(attaquesDeStructure.flatMap(({ cible, approche }) => (approche ? [cible] : [])))
       ?? lePlusProche(adversaires, true);
-    if (!closest) return forced({ kind: 'fin' });
+    if (!closest) return faireServir ? { ...forced(faireServir.action), utilite: Weff.damageDealt * faireServir.valeur } : forced({ kind: 'fin' });
     const porte = closest.approche.parLesPortes && gesteVersLaPorte(closest.approche, closest.c);
     if (porte) return forced(porte);
     // Un tireur sans vue quitte sa case même sans en trouver une plus proche : la vue s'ouvre ailleurs.
@@ -1414,10 +1431,8 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   // `transform` mesure le gain de combat réel du clone transformé), à l'unité d'`attackUtility`. Seules les manœuvres que la barre du joueur
   // offre ouvertes et qui prennent l'Action concourent (`manoeuvresSurSoiOffertes`) ; l'argmax décide vs frapper. Une
   // gratuite ne remplace aucune Action : la boucle de dépense de `deciderLeTour` la joue.
-  for (const def of selfManeuversOf(enemy, input.catalogue)) {
-    if (def.activation !== 'action' || !input.manoeuvresSurSoiOffertes.includes(def.id)) continue;
-    const v = valeurDeLaManoeuvre(def, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene, lieu: input.lieu, arrivee: input.arriveesDesManoeuvres?.[def.id] });
-    if (v > 0) candidates.push({ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, kind: 'manoeuvreSurSoi', utility: Weff.damageDealt * v + (refEnemy ? Weff.threat * threatOf(refEnemy) : 0), targetId: enemy.id, coord: pos });
+  for (const { action, valeur } of capacitesSurSoi(refEnemy)) {
+    candidates.push({ action, kind: 'manoeuvreSurSoi', utility: Weff.damageDealt * valeur + (refEnemy ? Weff.threat * threatOf(refEnemy) : 0), targetId: enemy.id, coord: pos });
   }
 
   // === GESTES OFFERTS par ses effets (op `gesteOffert`) : ce que l'adversaire choisi en subit, compté comme un coup, et ce
