@@ -6,6 +6,7 @@
 import type { CibleNommee } from '../data/schemas/grammaire/cibleDesignee';
 import { objetsAuMonde } from '../engine/capabilities';
 import { cleDeLaCible } from '../engine/cibleDesignee';
+import { surFichesFigees } from '../engine/fichesFigees';
 import { avecLaCible, ciblesDesignables } from './cibleDesignee';
 import {
   compagnieParId,
@@ -2634,7 +2635,7 @@ export function poserDansLeBrouillon(c: CompositionDActivite, axe: AxeDuBrouillo
  *  #5489 ; le tirage des Revenus, Salzenmund 71 l.69) ou le Test d'une Activité prise. Brouillon en cours (`conclue` faux), ce qu'un choix à venir tranche (ouvrage à poursuivre ou à commencer, option, Talent, cible) ne le
  *  ferme pas. Verdict UNIQUE du choix `pratiquer`, de chaque valeur offerte à la composition, et des volets. LDB 23 l.5 */
 export function refusDeLaComposition(s: EtatDInterlude, heroId: string, c: CompositionDActivite, conclue = true): RaisonDuRefus | null {
-  return refusDeComposer(s, heroId, c, conclue) ?? refusDuDeEnVol(s, heroId);
+  return surFichesFigees(s.party, () => refusDeComposer(s, heroId, c, conclue)) ?? refusDuDeEnVol(s, heroId);
 }
 
 /** Refus, au héros `heroId`, de ce qu'un Test ou un tirage ouvert viserait encore : un dé est en vol. LDB 23 l.5 */

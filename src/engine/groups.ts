@@ -8,6 +8,7 @@
  * normalisées en id de Groupe (cf. `psych/registry.ts`) et mises en correspondance avec ces ids. Pur.
  * Cf. spec : docs/superpowers/specs/2026-06-07-psychologie-design.md (§3).
  */
+import { collecteDeLaFiche } from './fichesFigees';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { entreeDeSpecSource } from '../data/schemas/catalogue/libelles';
@@ -118,7 +119,10 @@ export function classesDeCarriere(
  *  `spec`) ∪ États portés (`EtatData.grantGroups`) ∪ Maladie pour le porteur d'une maladie déclarée ∪ Criminel pour qui a un casier ∪ Mutants
  *  pour le porteur d'au moins une mutation ∪ Cavalerie pour le combattant monté ∪ Taille supérieure
  *  à Grande pour qui la dépasse (`tailleCourante`). Dédupliqué par id EXACT, ordre stable. */
-export function groupesDe(c: PorteurDeGroupes, cat: Catalogue = catalogueDuProcessus()): string[] {
+export const groupesDe = (c: PorteurDeGroupes, cat: Catalogue = catalogueDuProcessus()): string[] =>
+  collecteDeLaFiche(c, 'groupes', cat, () => collecterLesGroupes(c, cat));
+
+function collecterLesGroupes(c: PorteurDeGroupes, cat: Catalogue): string[] {
   const out: string[] = [];
   const pushAll = (gs?: readonly string[]) => {
     for (const g of gs ?? []) if (!out.includes(g)) out.push(g);

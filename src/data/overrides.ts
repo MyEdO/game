@@ -620,11 +620,11 @@ export function setObjectDataset<K extends ObjectDatasetKey>(key: K, next: (type
   bumperDataset(key);
 }
 
-/** La version de chaque dataset-tableau à sa dernière pose du seed : toute écriture de son contenu passe par le
- *  seam, qui le versionne. #5416 */
-const versionAuSeed = new Map<DatasetKey, number>(DATASET_KEYS.map((k) => [k, versionDuDataset(k)]));
+/** La version de chaque dataset à sa dernière pose du seed : toute écriture de son contenu passe par le seam, qui le
+ *  versionne. #5416 */
+const versionAuSeed = new Map<CleDeDataset, number>([...DATASET_KEYS, ...OBJECT_DATASET_KEYS].map((k) => [k, versionDuDataset(k)]));
 
-/** Réinitialise tous les datasets (tableaux ET objets) au seed d'origine (JSON app-owned) ; un dataset-tableau
+/** Réinitialise tous les datasets (tableaux ET objets) au seed d'origine (JSON app-owned) ; un dataset
  *  qu'aucune écriture n'a versionné depuis sa dernière pose du seed le porte déjà, et reste en place. */
 export function resetData(): void {
   const { tableaux, objets, enTetes } = graineDeLaBase();
@@ -642,5 +642,9 @@ export function resetData(): void {
     bumperDataset(k);
     versionAuSeed.set(k, versionDuDataset(k));
   }
-  for (const k of OBJECT_DATASET_KEYS) setObjectDataset(k, structuredClone(objets[k]) as never);
+  for (const k of OBJECT_DATASET_KEYS) {
+    if (versionDuDataset(k) === versionAuSeed.get(k)) continue;
+    setObjectDataset(k, structuredClone(objets[k]) as never);
+    versionAuSeed.set(k, versionDuDataset(k));
+  }
 }
