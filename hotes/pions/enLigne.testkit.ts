@@ -13,12 +13,10 @@ import { installerLesListesAChoisir } from '../kit/saisies';
 import { entreeDeLAccueil } from './accueil.testkit';
 import { cliquer, memoireNeuve, passer, PLAQUE_DE_LA_FENETRE, prochainClic } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
-import { AUX_ORDRES } from './joueurDeCampagne.testkit';
+import { AUX_ORDRES, PREDICTION, SUITES } from './joueurDeCampagne.testkit';
 import type { pageDeCampagne } from './pageDeCampagne';
 
-/** Une prédiction de Destinée à trancher, posée par-dessus la scène (`noyau/instructionDeDestinee.ts`). */
-const PREDICTION = '.vue [data-jeu*="ecartee"]:enabled';
-/** Le geste de la carte qui passe la semaine au camp. */
+/** Le geste de la carte qui ouvre la page de la semaine au camp. */
 export const RESTER = '.gs-cite [data-interlude]';
 
 /** La compression du navigateur (`compression.ts`), rendue d'un coup : un monde nu dépasse ce que le relay porte. */
@@ -201,13 +199,8 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
         await clic(RESTER);
         await j.mener();
       },
-      /** Ce que son écran attend de lui : sa fenêtre, d'une bande qu'il croise l'attaque, ou d'avoir lu sa fouille. */
-      suite: () => [
-        '[data-repartir]:enabled', '[data-bilan-lu]',
-        '.vue .plaque.armee[data-jeu*="jetValider"]:enabled', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled',
-        '.vue .gs-fenetre:has([data-jeu*="ecartee"][aria-pressed="true"]) .gs-appel:enabled', PREDICTION, ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]:enabled`),
-        '.vue .gs-fenetre footer [data-jeu]:enabled', '[data-fouille-lue]', '.vue [data-jeu*="fenetreFermer"]:enabled',
-      ].find((s) => $(s)),
+      /** Ce que son écran attend de lui (`SUITES`), ou de rendre la visite finie. */
+      suite: () => ['[data-repartir]:enabled', ...SUITES].find((s) => $(s)),
       /** Presse ce que son écran attend de lui. */
       pas: () => clic(j.suite() ?? 'une suite'),
       /** Mène ses fenêtres et sa fouille jusqu'à la table ou à sa scène. */

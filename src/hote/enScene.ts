@@ -70,6 +70,7 @@ import {
   type Jeu,
   type MarcheurEnVue,
   type Pt,
+  type RaisonDuRefus,
   type RangDuMembre,
   type TestAnnonce,
   type Money,
@@ -330,6 +331,10 @@ function abordeEnScene(s: Partie, aborde: string | null, cat: Catalogue): EnScen
   };
 }
 
+/** Le membre de la bande à alléger d'abord quand `refus` la dit trop chargée pour avancer ; `null` sinon. PUR. */
+export const aAlleger = (s: Partie, refus: RaisonDuRefus | null | undefined): Pick<MembreDeLaBande, 'id' | 'nom'> | null =>
+  (refus?.motif === 'membresTropCharges' ? bandeEnScene(s).find((m) => m.charge.immobile) ?? null : null);
+
 /** Le départ du groupe vers le lieu `cible` (`departVers`), ou de l'intérieur où il est vers la rue de son lieu ; `null` sans
  *  chemin, ou s'il s'y tient. */
 export function departEnScene(s: Partie, cible: string): DepartEnScene | null {
@@ -343,7 +348,7 @@ export function departEnScene(s: Partie, cible: string): DepartEnScene | null {
   if (!lieu || !depart) return null;
   return {
     lieu: lieu.id, par: depart.par, geste: t(depart.jours === 0 ? 'ecran.enScene.aller' : 'ecran.enScene.partir', { lieu: lieu.label }), jours: depart.jours, vivres: depart.surSesSacs ? vivresDuGroupe(s, effectifDeLaCompagnie(s, s.compagnieDuGroupe)) : null, prix: depart.prix ? argentEnMots(fromBrass(depart.prix)) : null, surLeChamp: depart.jours === 0,
-    refus: humanizeRefus(depart.refus, catalogueDu(s)), aAlleger: depart.refus?.motif === 'membresTropCharges' ? bandeEnScene(s).find((m) => m.charge.immobile) ?? null : null,
+    refus: humanizeRefus(depart.refus, catalogueDu(s)), aAlleger: aAlleger(s, depart.refus),
     jeu: { type: depart.geste.verbe, args: [...depart.geste.args] },
   };
 }

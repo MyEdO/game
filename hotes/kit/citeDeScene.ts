@@ -21,6 +21,8 @@ export interface VueDeLaCite {
   semaine: { titre: string; dates: string };
   /** Passer la semaine au camp ; `null` à qui n'a rien à y ordonner. */
   rester: GesteDeScene | null;
+  /** Le geste qui rouvre le départ, quand le lieu choisi se ferme sur une bande trop chargée. */
+  remede: GesteDeScene | null;
   /** Ce qui se passe quand la semaine se joue : la carte se regarde seulement. */
   attente: string | null;
   refus: string | null;
@@ -55,12 +57,12 @@ const gesteDeLaCite = (g: GesteDeLaCite, k: number, tenue: boolean): string => l
   nom: g.nom, touche: String(k + 1), precision: g.refus === null ? g.precision : null, fermee: g.refus, attrs: joue(g.jeu), designe: `${designe('geste', g.id)}${tenue ? ' data-entree' : ''}`, ...(tenue ? { tenue } : {}),
 });
 
-function quartier({ choisi, revenir }: CiteEnScene, d: DessinsDeLHote): string {
+function quartier({ choisi, revenir }: CiteEnScene, remede: GesteDeScene | null, d: DessinsDeLHote): string {
   const gestes = [...(revenir ? [revenir] : []), ...choisi.gestes];
-  const premier = gestes.findIndex((g) => g.refus === null);
+  const premier = remede ? -1 : gestes.findIndex((g) => g.refus === null);
   return panneauDeScene({
     titre: choisi.titre, sousTitre: choisi.tenant, cle: choisi.id, corps: choisi.phrases.map((p) => `<p>${esc(p)}</p>`).join(''),
-    pied: gestes.map((g, k) => gesteDeLaCite(g, k, k === premier && (g.semaine || g === revenir))).join(''),
+    pied: (remede ? ligneDeScene({ ...remede, tenue: true, designe: 'data-entree' }) : '') + gestes.map((g, k) => gesteDeLaCite(g, k, k === premier && (g.semaine || g === revenir))).join(''),
   }, d);
 }
 
@@ -71,12 +73,12 @@ export const solDeLaCite = ({ dessin }: { dessin: string }): string => dessin;
 export const lieuxDeLaCite = ({ cite, chef }: VueDesLieuxDeLaCite, d: DessinsDeLHote): string =>
   traitsDeLaCite(cite.lieux, cite.choisi.id) + cite.lieux.map((l) => lieuDeLaCite(l, l.id === cite.choisi.id, chef, d)).join('');
 
-export function citeDeScene({ cite, fil, outils, bourse, equipe, semaine, rester, attente, refus }: VueDeLaCite, d: DessinsDeLHote): string {
+export function citeDeScene({ cite, fil, outils, bourse, equipe, semaine, rester, remede, attente, refus }: VueDeLaCite, d: DessinsDeLHote): string {
   return `<div class="gs-chrome gs-cite">
     ${filDeLHistoire(fil, null)}
     ${bourseDeScene(bourse, d)}
     ${outilsDeScene(outils)}
-    ${attente === null ? quartier(cite, d) : ''}
+    ${attente === null ? quartier(cite, remede, d) : ''}
     <div class="gs-au-pied">
       <div class="gs-nouvelles" role="status">${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : attente ? `<p>${esc(attente)}</p>` : ''}</div>
       ${membresAuPied(equipe, d)}

@@ -5,6 +5,8 @@ import type { Stockage } from '../../src/lib/stockage';
 import { stockageEnMemoire } from '../../src/lib/stockage.testkit';
 import { t } from '../../src/i18n';
 import { quitterLAccueil } from './accueil.testkit';
+import { combatOuvert } from './ecranDeCombat';
+import { jouerAuClic } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import type { pageDeCampagne } from './pageDeCampagne';
 
@@ -13,6 +15,16 @@ type Demarrer = ReturnType<typeof pageDeCampagne>;
 /** La scène montrée au joueur, et son geste qui ouvre, du camp, la carte où choisir la semaine. MyEdO/game#7875 */
 export const EN_SCENE = '.grande-scene:not([hidden]) .gs-chrome';
 export const AUX_ORDRES = `${EN_SCENE} .gs-fil [data-ouvrir="carte"]`;
+/** Une prédiction de Destinée à trancher, posée par-dessus la scène (`noyau/instructionDeDestinee.ts`). */
+export const PREDICTION = '.vue [data-jeu*="ecartee"]:enabled';
+/** Ce que la page attend du groupe hors de sa scène, dans l'ordre où elle l'offre : passer la semaine, lire son bilan, mener la fenêtre qui tient la main, attaquer
+ *  la bande qu'il croise, lire sa fouille. MyEdO/game#7875 */
+export const SUITES: readonly string[] = [
+  '[data-semaine-passer]:not([aria-disabled="true"])', '[data-bilan-lu]',
+  '.vue .plaque.armee[data-jeu*="jetValider"]:enabled', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled',
+  '.vue .gs-fenetre:has([data-jeu*="ecartee"][aria-pressed="true"]) .gs-appel:enabled', PREDICTION, ...['jetValider', 'jetLancer', 'fenetreValider', '"attaquer"'].map((v) => `.vue [data-jeu*='${v}']:enabled`),
+  '.vue .gs-fenetre footer [data-jeu]:enabled', '[data-fouille-lue]', '.vue [data-jeu*="fenetreFermer"]:enabled',
+];
 
 /** Recrute le premier pré-tiré offert à la page `page`, et joue à leur fenêtre les dés de sa dotation, jusqu'au groupe à
  *  composer. #7589 */
@@ -198,6 +210,19 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       page.remove();
     }, 120000);
   });
+}
+
+type PageDuGroupe = ReturnType<typeof pageDeLaFaction>;
+/** Presse à la page `p` ce qu'elle attend du groupe (`SUITES`). */
+export const avancer = (p: PageDuGroupe): void => p.clic(SUITES.map((sel) => `.joueur-de-campagne ${sel}`).find((sel) => p.$(sel)) ?? 'une suite');
+
+/** Mène la page `p` et les batailles de son groupe jusqu'à ce que sa scène se montre. */
+export function menerALaScene(p: PageDuGroupe): void {
+  for (let n = 0; n < 200 && !p.$(AUX_ORDRES); n++) {
+    if (combatOuvert()) jouerAuClic(p.$('.joueur-de-campagne .combat')!, () => !combatOuvert());
+    else avancer(p);
+  }
+  expect(p.$(AUX_ORDRES), 'la scène, et les ordres à donner').not.toBeNull();
 }
 
 /** La page de la campagne, à groupe qui choisit sa faction, jouée au clic sous jsdom sur `stockage` : chaque partie neuve à

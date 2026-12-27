@@ -14,7 +14,7 @@ import { entreeDeLAccueil } from '../../../hotes/pions/accueil.testkit';
 import { menerLaCreation } from '../../../hotes/pions/creation.testkit';
 import { combatOuvert } from '../../../hotes/pions/ecranDeCombat';
 import { jouerAuClic } from '../../../hotes/pions/ecranDeCombat.testkit';
-import { AUX_ORDRES, EN_SCENE, pageDeLaFaction } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import { AUX_ORDRES, avancer, EN_SCENE, menerALaScene, pageDeLaFaction } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { choisirLeTheme } from '../../../hotes/pions/page';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
@@ -48,18 +48,6 @@ function enVilleReduite(faction: Bande = MORDHEIM): Page {
   ecrireLaSauvegarde(stockage, duGroupe, AUTO_SLOT, partie.sauver(o, '2026-01-01T00:00:00.000Z'));
   o.partie.fermer();
   return ouvrirLaPage(stockage);
-}
-/** Presse la plaque armée de la fenêtre que la page montre au groupe ; devant une bande qu'il croise, il l'attaque ; il lit sa fouille. */
-const avancer = (p: Page): void => p.clic(['.vue .plaque.armee[data-jeu*="jetValider"]', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]', ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]`), '.vue [data-jeu*=\'"attaquer"\']', '.vue .gs-fenetre footer [data-jeu]', '[data-fouille-lue]']
-  .map((sel) => `.joueur-de-campagne ${sel}:enabled`).find((sel) => p.$(sel))!);
-/** Mène les fenêtres du groupe, et la bataille qu'on lui livre, jusqu'à ce que sa scène se montre. */
-function menerALaScene(p: Page): void {
-  for (let n = 0; n < 200 && !p.$(AUX_ORDRES); n++) {
-    if (combatOuvert()) jouerAuClic(p.$('.joueur-de-campagne .combat')!, () => !combatOuvert());
-    else if (p.$(`${EN_SCENE} [data-bilan-lu]`)) p.clic(`${EN_SCENE} [data-bilan-lu]`);
-    else avancer(p);
-  }
-  expect(p.$(AUX_ORDRES), 'la scène, et les ordres à donner').not.toBeNull();
 }
 /** Le lieu où la scène montre le groupe. */
 const lieuEnScene = (p: Page) => p.$(`${EN_SCENE} .gs-lieu h1`)?.textContent;

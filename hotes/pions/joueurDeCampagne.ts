@@ -460,7 +460,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
           { ...COMMANDES.menu, attrs: `data-geste="${OUVRIR_LE_MENU}"` },
         ],
         rester: lue || cite.revenir ? null : { ...COMMANDES.interlude, attrs: 'data-interlude' },
-        attente: calculDu ? t('ecran.cite.passe') : null, refus,
+        remede: !lue && cite.choisi.aAlleger ? alleger(cite.choisi.aAlleger) : null, attente: calculDu ? t('ecran.cite.passe') : null, refus,
       });
       return true;
     };

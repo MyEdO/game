@@ -9,9 +9,7 @@ import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import type { Stockage } from '../../../src/lib/stockage';
 import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
-import { combatOuvert } from '../../../hotes/pions/ecranDeCombat';
-import { jouerAuClic } from '../../../hotes/pions/ecranDeCombat.testkit';
-import { AUX_ORDRES, EN_SCENE, pageDeLaFaction } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import { AUX_ORDRES, EN_SCENE, menerALaScene, pageDeLaFaction } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { demarrer } from '../page';
 import { JEU, partie } from '../partie';
@@ -30,15 +28,6 @@ function enVille(): Page {
   return p;
 }
 const presser = (key: string) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
-/** Mène les fenêtres et les batailles du groupe jusqu'à ce que sa scène se montre. */
-function menerALaScene(p: Page): void {
-  for (let n = 0; n < 200 && !p.$(AUX_ORDRES); n++) {
-    if (combatOuvert()) jouerAuClic(p.$('.joueur-de-campagne .combat')!, () => !combatOuvert());
-    else p.clic(['.vue .plaque.armee[data-jeu*="jetValider"]', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]', ...['jetValider', 'jetLancer', 'fenetreValider', '"attaquer"'].map((v) => `.vue [data-jeu*='${v}']`)]
-      .map((sel) => `.joueur-de-campagne ${sel}:enabled`).find((sel) => p.$(sel))!);
-  }
-  expect(p.$(AUX_ORDRES), 'la scène, et les ordres à donner').not.toBeNull();
-}
 /** Passe la semaine au camp. */
 function resterAuCamp(p: Page): void {
   presser('r');
@@ -141,13 +130,11 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
   it('trop chargé : le départ refusé mène à qui déborde, la bande se répartit la charge d’un geste et le dit', () => {
     const p = chargee(enVille(), { marchandises: 60 });
     const chef = p.gardee()!.party[0];
-    presser('o');
-    const versLaBande = '.carte-du-tour [data-alleger]';
-    for (const lieu of p.tous('.carte-du-tour .lieux .lieu[data-lieu] .prise')) {
-      if (!p.$(versLaBande)) lieu.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    }
-    expect(p.$(versLaBande)?.textContent, 'le geste de la carte, à la place du départ fermé').toBe(`Alléger ${chef.label}`);
-    p.clic(versLaBande);
+    p.clic(AUX_ORDRES);
+    const sortir = p.$('.gs-cite [data-id="sortir"]')!;
+    expect([sortir.getAttribute('aria-disabled'), sortir.querySelector('small')!.textContent], 'la carte s’ouvre sur un départ fermé, qui dit pourquoi').toEqual(['true', expect.stringContaining(chef.label)]);
+    expect(p.$('.gs-cite [data-alleger][data-entree]')?.textContent, 'le geste d’Entrée à sa place').toBe(`Alléger ${chef.label}`);
+    presser('Enter');
     expect([p.$('.gs-compagnie .gs-panneau h2')?.textContent, p.$('.gs-compagnie .gs-panneau .gs-mesure.passee small')?.textContent], 'son sac, et ce qu’il lui coûte').toEqual([chef.label, expect.stringContaining('Ne peut plus avancer')]);
     const mesures = () => p.tous('.gs-compagnie .gs-compagnon .gs-mesure.passee').length;
     expect(mesures()).toBe(1);
