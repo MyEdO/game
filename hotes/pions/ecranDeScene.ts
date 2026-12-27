@@ -20,6 +20,7 @@ import type { VueDeLaComposition, VueDesOrigines, VueDesPersonnages } from '../k
 import { poserLEcran } from '../kit/pose';
 import { poserLesInsecables } from '../kit/survols';
 import type { VueDuBilan } from '../kit/bilanDeScene';
+import type { VueDuComptoirDeScene } from '../kit/comptoirDeScene';
 import type { VueDuRecrutement } from '../kit/recrutementDeScene';
 import type { VueDeLaSemaine } from '../kit/semaineDeScene';
 import { hauteurDeLaFigurine } from './figures';
@@ -405,13 +406,14 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       fondDeLaCite.montrer(plan, { cite: vue.cite, chef: (vue.equipe.find((m) => m.rang === 'chef') ?? vue.equipe[0])?.id });
       fondDeLaCite.mesurer();
     },
-    /** Assombrit la scène montrée derrière la page du groupe, celle de son recrutement ou de sa semaine, le bilan de celle-ci, la fiche d'un
-     *  membre, ou une fenêtre (`null`) ; aucune scène montrée encore : rien, hors le bilan et la fiche. */
-    enFond(ecran: { fiche: VueDeLaFiche } | { compagnie: VueDeLaCompagnie } | { recrutement: VueDuRecrutement } | { semaine: VueDeLaSemaine } | { bilan: VueDuBilan } | null): void {
+    /** Assombrit la scène montrée derrière la page du groupe, celle de son recrutement ou de sa semaine, le bilan de celle-ci, le comptoir d'une
+     *  échoppe, la fiche d'un membre, ou une fenêtre (`null`) ; aucune scène montrée encore : rien, hors le bilan et la fiche. */
+    enFond(ecran: { fiche: VueDeLaFiche } | { compagnie: VueDeLaCompagnie } | { recrutement: VueDuRecrutement } | { semaine: VueDeLaSemaine } | { bilan: VueDuBilan } | { comptoir: VueDuComptoirDeScene } | null): void {
       if (!sol && !(ecran && ('fiche' in ecran || 'bilan' in ecran))) return;
       const page = !ecran ? monterLeGabarit('fondDeScene', null, dessins) : 'fiche' in ecran ? monterLeGabarit('ficheDeScene', ecran.fiche, dessins)
         : 'compagnie' in ecran ? monterLeGabarit('compagnieDeScene', ecran.compagnie, dessins) : 'semaine' in ecran ? monterLeGabarit('semaineDeScene', ecran.semaine, dessins)
-        : 'bilan' in ecran ? monterLeGabarit('bilanDeScene', ecran.bilan, dessins) : monterLeGabarit('recrutementDeScene', ecran.recrutement, dessins);
+        : 'bilan' in ecran ? monterLeGabarit('bilanDeScene', ecran.bilan, dessins) : 'comptoir' in ecran ? monterLeGabarit('comptoirDeScene', ecran.comptoir, dessins)
+          : monterLeGabarit('recrutementDeScene', ecran.recrutement, dessins);
       montrer(page, { moment: racine.dataset.moment ?? 'jour', au: 'fond' });
     },
     /** Joue `suite` quand la marche en cours arrive, sur-le-champ sans elle ; jamais si un autre geste l'interrompt. */

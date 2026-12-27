@@ -8,7 +8,7 @@ export const nomDeLaTouche = (ev: KeyboardEvent): string =>
 
 /** Vrai quand le bouton de `racine` qui tient le focus répond lui-même à Entrée, hors un choix déjà fait. */
 export const repondAEntree = (racine: Element): boolean => {
-  const tenu = document.activeElement;
+  const tenu = document.activeElement?.closest('button, summary, a, input, textarea, select');
   return !!tenu && tenu !== racine && racine.contains(tenu) && tenu.getAttribute('aria-pressed') !== 'true';
 };
 

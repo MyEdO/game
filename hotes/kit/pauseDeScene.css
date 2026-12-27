@@ -9,6 +9,7 @@
 .gs-pause .gs-outil { min-height: 40px; font-size: max(15px, calc(20 * var(--u))); }
 .gs-pause .gs-panneau > footer .gs-outils { padding-block: calc(8 * var(--u)); row-gap: 0; }
 /* sous la pause, rien d'autre que le lieu */
+.accueil-de-campagne:has(> .gs-pause) .scene-fixe { visibility: hidden; }
 .joueur-de-campagne:has(.gs-pause) .grande-scene:not(.gs-pause) :is(.gs-chrome, .gs-noms, .gs-sorties), .combat-ecran:has(> .gs-pause) > :is(.combat-tete, .annonce-du-coup, .chrome-du-combat, .zoom-du-combat, .main, .attente-du-tour) { visibility: hidden; }
 :is(.gs-menu, .gs-options) > header { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; }
 :is(.gs-menu, .gs-options) > header > :is(h1, p) { grid-column: 1; }

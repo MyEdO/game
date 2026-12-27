@@ -26,6 +26,8 @@ export interface VueDesOptionsDeScene {
   remettre: boolean;
   /** Le geste qui ferme la page. */
   revenir: OutilDeScene;
+  /** Une partie attend derrière la page. */
+  enPartie: boolean;
 }
 
 export const OPTIONS_DE_SCENE = { cadres: [], socle: [], classe: 'grande-scene' } as const;
@@ -107,7 +109,7 @@ export function optionsDeScene(v: VueDesOptionsDeScene, d: DessinsDeLHote): stri
   const versSection = (id: string, nom: string, marques = '') => ligneDeScene({ nom, marques, tenue: id === v.section, attrs: `data-geste="section/${esc(id)}" data-vers-section="${esc(id)}"` });
   return pageDeScene({
     classe: 'gs-options', titre: MOTS.titre, refus: null, outils: [v.revenir],
-    sous: `<p>${MOTS.sous}</p>${rechercheDeScene({ nom: MOTS.chercher, valeur: v.cherche, attrs: 'data-champ="cherche"', touche: 'F' })}`,
+    sous: `${v.enPartie ? `<p>${MOTS.sous}</p>` : ''}${rechercheDeScene({ nom: MOTS.chercher, valeur: v.cherche, attrs: 'data-champ="cherche"', touche: 'F' })}`,
     corps: panneauDeScene({ cle: 'sections', corps: (confort.length ? `<h3>${MOTS.confort}</h3>${confort.map((s) => versSection(s.id, s.nom)).join('')}` : '')
       + `<h3>${MOTS.regles}</h3>${trouvees.map((f) => versSection(sectionDesRegles(f.nom), f.nom, `${f.regles.some((r) => r.changee) ? '<i class="gs-changee"></i>' : ''}<em>${f.regles.length}</em>`)).join('')}` }, d)
       + `<div class="gs-corps gs-sections" data-cle="${esc(cherche)}">${confort.map((s) => section(s.id, s.nom, '', s.corps)).join('')}${[verrou, retraits].map((x) => (x ? `<p class="gs-refus">${esc(x)}</p>` : '')).join('')}${

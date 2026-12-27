@@ -52,7 +52,7 @@ describe('les pièces d’un écran en scène (MyEdO/game#7875)', () => {
   });
 
   it.each([
-    [{ gold: 100, silver: 3, brass: 11 }, '100 CO 3/11'], [{ gold: 7, silver: 8, brass: 0 }, '7 CO 8/–'], [{ gold: 0, silver: 0, brass: 9 }, '0 CO 0/9'], [{ gold: 0, silver: 0, brass: 0 }, '0 CO '],
+    [{ gold: 100, silver: 3, brass: 11 }, '100 CO 3/11'], [{ gold: 7, silver: 8, brass: 0 }, '7 CO 8/–'], [{ gold: 0, silver: 0, brass: 9 }, '0/9'], [{ gold: 0, silver: 0, brass: 0 }, '0 CO '],
   ])('la bourse de %j dit « %s »', (argent, dit) => {
     expect(lire(bourseDeScene({ argent }, DESSINS)).querySelector('b')!.textContent).toBe(dit);
   });

@@ -25,7 +25,13 @@ type Fait = Extract<EntreeDuJournal, { sorte: 'fait' }>;
 type FaitDuTour = Extract<EntreeDuJournal, { sorte: 'tour' }>['fait'];
 
 /** Ce qui est arrivé à ceux que la semaine a traités de même : une ligne par effet, et le ton du plus grave. */
-export interface CarteDuBilan { membres: Pick<MembreDeLaBande, 'id' | 'nom' | 'rang'>[]; lignes: string[]; ton: 'bien' | 'blesse' | 'nouvelle' }
+export interface CarteDuBilan {
+  membres: Pick<MembreDeLaBande, 'id' | 'nom' | 'rang'>[];
+  /** Leurs noms, chacun son compte. */
+  noms: string;
+  lignes: string[];
+  ton: 'bien' | 'blesse' | 'nouvelle';
+}
 
 export interface BilanDeLaSemaine {
   sous: string;
@@ -100,7 +106,7 @@ function lignesDuMembre(entrees: readonly EntreeDuJournal[], id: string): string
 
 /** Une carte par membre, ou par groupe de ceux dont les lignes sont les mêmes ; qui n'a rien vécu n'en a pas. */
 function cartesDe(membres: readonly MembreDeLaBande[], entrees: readonly EntreeDuJournal[]): CarteDuBilan[] {
-  const parLignes = new Map<string, CarteDuBilan>();
+  const parLignes = new Map<string, Omit<CarteDuBilan, 'noms'>>();
   for (const { id, nom, rang, vie: [reste, max] } of membres) {
     const lignes = [...lignesDuMembre(entrees, id), ...(reste < max ? [t('ecran.bilan.blesse', { reste, max })] : [])];
     if (!lignes.length) continue;
@@ -109,7 +115,7 @@ function cartesDe(membres: readonly MembreDeLaBande[], entrees: readonly EntreeD
     carte.membres.push({ id, nom, rang });
     parLignes.set(cle, carte);
   }
-  return [...parLignes.values()];
+  return [...parLignes.values()].map((c) => ({ ...c, noms: comptes(c.membres.map((m) => m.nom)) }));
 }
 
 /** Le rapport d'un quartier que la bande tient. */

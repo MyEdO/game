@@ -100,7 +100,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     expect(suite.some((l) => l.nom.startsWith('Gages d')), 'la solde des hommes').toBe(true);
     expect(-suite.filter((l) => /^(Gages d|Repas et coucher$)/.test(l.nom)).reduce((n, l) => n + l.sous, 0), 'ce que la page annonçait').toBe(sous(annonce));
     expect(suite.reduce((n, l) => n + l.sous, lundi.sous)).toBe(reste.sous);
-    expect(p.tous(dans('.gs-carte')).length, 'ce que chacun a vécu').toBeGreaterThan(0);
+    expect(p.tous(dans('.gs-echo')).length, 'ce que chacun a vécu').toBeGreaterThan(0);
     p.clic(dans('[data-bilan-lu]'));
     expect(p.$(AUX_ORDRES)).not.toBeNull();
     const apres = p.gardee()!;

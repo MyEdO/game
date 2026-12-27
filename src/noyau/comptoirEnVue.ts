@@ -1,0 +1,179 @@
+/**
+ * LE COMPTOIR EN VUE (MyEdO/game#7875) — ce qu'un objet vaut pour la bande qui le regarde chez un marchand : sa sorte et son groupe,
+ * qui le manie, et ce que chaque membre y gagne une fois équipé (`essaiDe`) : son score, ses Dégâts, ses Points d'Armure, sa charge.
+ * Lecteur PUR.
+ */
+import type { RaisonDuRefus } from '../engine/journal';
+import type { Combatant, ItemInstance, Weapon } from '../engine/types';
+import type { Money } from '../engine/money';
+import { attackTestOf, hasWeaponGroupSkill } from '../engine/combat';
+import { effectiveArmourAt, forceDuPorteur } from '../engine/characteristics';
+import { chargeLArme, isShieldItem, itemLabel, maxEncumbrance, totalEncumbrance, unitesDeLObjet, weaponFromItem } from '../engine/items';
+import { profilDArme } from '../engine/weaponStats';
+import { testValue, type TestDesigne } from '../engine/skills';
+import { objetsAuMonde } from '../engine/capabilities';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { memoParIdentite } from '../lib/memoParIdentite';
+import { jsonCanonique } from '../lib/jsonCanonique.mjs';
+import type { PlayerText } from '../i18n/playerText';
+import { essaiDe } from './affairesDesMorts';
+import { armesDuCombattant } from './equipementDessine';
+import { refusDEquiperLHomme } from './lieutenants';
+import { echoppesDuLieu } from './lieuFlow';
+import { destinatairesDesAchats, lignesDAchat, objetDeLArticle, porteursDeLaVisite, RAGOT_AU_MARCHE, sellRefusal, type MerchantState } from './merchantFlow';
+import { marchandeurDuGroupe } from './negoceDeCargaison';
+import { effectifDeLaCompagnie } from './compagnies';
+import { testeurDOffice } from './rollSeam';
+import { lieuDuGroupe, placeServiceMerchantId } from './worldMap';
+import { variationDuMarchandage, type SensDuPrix } from '../engine/bargain';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
+import { nomDuMembre, nomEnVue } from './visionDuGroupe';
+import type { Jeu } from './etat';
+
+export type SorteDObjet = 'melee' | 'distance' | 'bouclier' | 'armure' | 'munition' | 'autre';
+
+/** Ce qu'un objet montre de lui avant tout porteur : `groupe`, son groupe d'armes ou d'armures ; `manie`, quelqu'un de la bande s'en sert. */
+export interface ObjetAuComptoir { objet: ItemInstance; sorte: SorteDObjet; groupe: { id: string; nom: string } | null; manie: boolean }
+
+/** Une chose que porte un membre : son nom et l'accord de son article. */
+export interface ChosePortee { nom: string; accord: NonNullable<ReturnType<typeof accordDe>> }
+
+/** Ce qu'un membre ferait d'un objet : ce qu'il a déjà de cette sorte ; son Test, et s'il en a la Spécialisation ; ses Dégâts et ses Points d'Armure avant et
+ *  après ; sa charge avant, après et sa limite ; ses munitions restantes ; `gain` : ce que l'équiper lui apporte (`essaiDe`). */
+export interface EssaiDUnMembre {
+  id: string;
+  nom: PlayerText;
+  porte: ChosePortee | null;
+  test: { valeur: number; designe: TestDesigne; sait: boolean } | null;
+  degats: [avant: number | null, apres: number] | null;
+  armure: [avant: number, apres: number] | null;
+  charge: [avant: number, apres: number, limite: number];
+  reste: number | null;
+  gain: number;
+}
+
+/** L'essai de qui peut se voir offrir un article : son prix à sa Taille, ce qui l'empêche de le prendre, et combien le panier lui en tient. */
+export interface EssaiDeLArticle extends EssaiDUnMembre { prix: Money | null; refus: RaisonDuRefus | null; auPanier: number }
+
+const accordDe = (it: Pick<ItemInstance, 'trappingId'>, cat: Catalogue) => entreeDe('trappings', it.trappingId, cat)?.accord;
+const chose = (it: ItemInstance, cat: Catalogue): ChosePortee => ({ nom: itemLabel(it, cat), accord: accordDe(it, cat) ?? 'masculin' });
+
+export const sorteDeLObjet = (it: ItemInstance): SorteDObjet => {
+  if (isShieldItem(it)) return 'bouclier';
+  if (it.kind === 'armor') return 'armure';
+  if (it.kind === 'ammo') return 'munition';
+  return it.kind === 'melee' || it.kind === 'distance' ? it.kind : 'autre';
+};
+
+/** Le groupe d'armes ou d'armures de `it`. */
+export function groupeDeLObjet(it: Pick<ItemInstance, 'subType'>, cat: Catalogue): ObjetAuComptoir['groupe'] {
+  const groupe = entreeDe('weaponGroups', it.subType, cat);
+  return groupe ? { id: groupe.id, nom: groupe.label } : null;
+}
+
+const objetsDesArticles = memoParIdentite((_cat: Catalogue) => new Map<string, ItemInstance | null>());
+/** L'objet que donnerait l'article `id` à l'étal `m`, un par article ; `null` pour une bête, un véhicule ou un engin. */
+function objetALEtal(m: Pick<MerchantState, 'offre'>, id: string, cat: Catalogue): ItemInstance | null {
+  const retenus = objetsDesArticles(cat), cle = m.offre ? `${id}|${jsonCanonique(m.offre)}` : id;
+  if (!retenus.has(cle)) retenus.set(cle, objetDeLArticle(id, () => `etal/${id}`, undefined, m.offre, cat));
+  return retenus.get(cle)!;
+}
+
+const armesDe = (h: Combatant): Weapon[] => (h.weapons ?? []).filter((w) => w.uid !== undefined);
+const chargeUneArme = (s: Jeu, h: Combatant, it: ItemInstance, cat: Catalogue) => {
+  const resoudre = objetDuNarratif(s.campaignNarratif, cat);
+  return [...armesDe(h), ...objetsAuMonde(h).filter((i) => i.kind === 'distance')].find((w) => chargeLArme(resoudre, it, w, cat));
+};
+
+/** `h` se sert-il de `it` : la Spécialisation de l'arme, une arme que la munition charge, une armure qui lui va. */
+function manie(s: Jeu, h: Combatant, it: ItemInstance, cat: Catalogue): boolean {
+  if (it.kind === 'melee' || it.kind === 'distance') return isShieldItem(it) || hasWeaponGroupSkill(h, weaponFromItem(it, undefined, undefined, undefined, cat), it.kind, cat);
+  if (it.kind === 'ammo') return chargeUneArme(s, h, it, cat) !== undefined;
+  return it.kind !== 'armor' || (essaiDe(cat)(h)(it)?.gain ?? 0) > 0;
+}
+
+/** L'article `id` de l'étal `m` (`ObjetAuComptoir`), `null` s'il n'est pas un objet. */
+export function objetAuComptoir(s: Jeu, m: MerchantState, id: string, cat: Catalogue): ObjetAuComptoir | null {
+  const objet = objetALEtal(m, id, cat);
+  if (!objet) return null;
+  return { objet, sorte: sorteDeLObjet(objet), groupe: groupeDeLObjet(objet, cat), manie: destinatairesDesAchats(s, m, cat).some((h) => manie(s, h, objet, cat)) };
+}
+
+/** Ce que `h`, qui emporte déjà `pris`, ferait de `it`. */
+export function essaiDUnMembre(s: Jeu, h: Combatant, it: ItemInstance, pris: readonly ItemInstance[], cat: Catalogue): EssaiDUnMembre {
+  const sorte = sorteDeLObjet(it), essai = essaiDe(cat)(h)(it), apres = essai?.apres ?? h;
+  const arme = it.kind === 'melee' || it.kind === 'distance' ? armesDe(apres).find((w) => w.uid === it.uid) ?? weaponFromItem(it, undefined, undefined, undefined, cat) : null;
+  const designe = arme && attackTestOf(apres, arme, arme.type, { cat });
+  const degatsDe = (c: Combatant, w: Weapon) => profilDArme(w, forceDuPorteur(c, cat), cat).degats?.total ?? null;
+  const objetDe = (uid: string | undefined) => h.items?.find((i) => i.uid === uid);
+  const tenue = arme && armesDuCombattant(h, cat).tenues.map((x) => x.arme).find((w) => w.type === arme.type && objetDe(w.uid) && isShieldItem(objetDe(w.uid)!) === (sorte === 'bouclier'));
+  const chargee = it.kind === 'ammo' ? chargeUneArme(s, h, it, cat) : undefined;
+  const surLui = it.locs && (h.items ?? []).find((i) => i.equipped && i.kind === 'armor' && i.locs?.some((l) => it.locs!.includes(l)));
+  const porte = tenue ? objetDe(tenue.uid) : chargee ? objetDe(chargee.uid) : surLui;
+  const pa = (c: Combatant) => Math.max(...it.locs!.map((l) => effectiveArmourAt(c, l, cat)));
+  const avant = totalEncumbrance({ ...h, items: [...(h.items ?? []), ...pris] }, cat);
+  const enPlus = essai && essai.gain > 0 ? totalEncumbrance(essai.apres, cat) - totalEncumbrance(h, cat)
+    : totalEncumbrance({ ...h, items: [...(h.items ?? []), { ...it, equipped: false }] }, cat) - totalEncumbrance(h, cat);
+  const degats = arme && sorte !== 'bouclier' ? degatsDe(apres, arme) : null;
+  return {
+    id: h.id, nom: nomDuMembre(s, h), porte: porte ? chose(porte, cat) : null,
+    test: arme && designe ? { valeur: testValue(apres, designe, undefined, cat), designe, sait: hasWeaponGroupSkill(apres, arme, arme.type, cat) } : null,
+    degats: degats === null ? null : [tenue ? degatsDe(h, tenue) : null, degats],
+    armure: it.kind === 'armor' && it.locs?.length ? [pa(h), essai ? pa(apres) : pa(h)] : null,
+    charge: [avant, avant + enPlus, maxEncumbrance(h, cat)],
+    reste: it.kind === 'ammo' ? (h.items ?? []).filter((i) => i.trappingId === it.trappingId).reduce((n, i) => n + unitesDeLObjet(i), 0) : null,
+    gain: essai?.gain ?? 0,
+  };
+}
+
+/** Ce que chaque membre que l'achat peut nommer (`destinatairesDesAchats`) ferait de l'article `id`, au prix et au refus de sa ligne. */
+export function essaisDeLArticle(s: Jeu, m: MerchantState, id: string, cat: Catalogue): EssaiDeLArticle[] {
+  const objet = objetALEtal(m, id, cat);
+  return !objet ? [] : destinatairesDesAchats(s, m, cat).map((h) => {
+    const ligne = lignesDAchat(s, { ...m, destinataire: h.id }, cat, id).find((l) => l.id === id);
+    const pris = m.cart.flatMap((c) => (c.commande ? [] : (c.pour ?? []).filter((x) => x === h.id).flatMap(() => objetALEtal(m, c.id, cat) ?? [])));
+    return {
+      ...essaiDUnMembre(s, h, objet, pris, cat), prix: ligne?.prix ?? null, refus: ligne ? ligne.refus : refusDEquiperLHomme(s, h, [objet]),
+      auPanier: m.cart.find((c) => c.id === id)?.pour?.filter((x) => x === h.id).length ?? 0,
+    };
+  });
+}
+
+/** Ce que chaque autre membre qui y gagne ferait de `it`, que porte `porteur`. */
+export const essaisDuBien = (s: Jeu, m: MerchantState, porteur: string, it: ItemInstance, cat: Catalogue): EssaiDUnMembre[] =>
+  destinatairesDesAchats(s, m, cat).filter((h) => h.id !== porteur).map((h) => essaiDUnMembre(s, h, it, [], cat)).filter((e) => e.gain > 0 && e.test?.sait !== false);
+
+/** L'enseigne de l'échoppe `m` et le lieu où elle se tient : le nom de son établissement, sinon celui de qui la tient. */
+export function enseigneDuComptoir(s: Jeu, m: MerchantState): { nom: string; lieu: string | null } {
+  const ici = lieuDuGroupe(s, m.compagnie);
+  const echoppe = ici && echoppesDuLieu(s, m.compagnie).find((x) => placeServiceMerchantId({ lieu: ici.id, etablissement: x.id }) === m.entityId);
+  return { nom: echoppe?.label ?? nomEnVue(s, m.entityId) ?? '', lieu: ici?.label ?? null };
+}
+
+/** Qui jette un Test pour la bande : son nom et la valeur de son Test. */
+export interface MeilleurAuTest { nom: PlayerText; valeur: number }
+const meilleurAuTest = (s: Jeu, t: { actor: Combatant; value: number } | null): MeilleurAuTest | null => t && { nom: nomDuMembre(s, t.actor), valeur: t.value };
+
+/** Qui marchande au mieux à l'échoppe `m`, et ce que change au prix un Marchandage gagné dans le sens `sens`, au moins et au plus. LDB 59 l.43, l.54 */
+export function marchandeurAuComptoir(s: Jeu, m: MerchantState, sens: SensDuPrix, cat: Catalogue): (MeilleurAuTest & { gain: [auMoins: number, auPlus: number] }) | null {
+  const t = marchandeurDuGroupe(porteursDeLaVisite(s, m), cat);
+  const qui = meilleurAuTest(s, t);
+  const gain = (drNet: number) => Math.abs(variationDuMarchandage({ won: true, drNet, negotiator: false }, sens));
+  return qui && { ...qui, gain: [gain(0), gain(Infinity)] };
+}
+
+/** Qui cherche au mieux ce qui manque à l'étal. LDB 59 l.50 */
+export const chercheurAuComptoir = (s: Jeu, cat: Catalogue): MeilleurAuTest | null => meilleurAuTest(s, testeurDOffice({ membres: s.party }, RAGOT_AU_MARCHE, 'decideur', cat));
+
+/** Ce que la bande porte à l'échoppe `m` : chaque objet dont l'échoppe parlerait, hors la bourse, son porteur, et s'il lui est de trop — une arme, un bouclier ou une armure
+ *  que ses panoplies et son corps laissent au sac, ou une prise à revendre. */
+export function biensALaVente(s: Jeu, m: MerchantState, cat: Catalogue): { porteur: Combatant; objet: ItemInstance; surSoi: boolean; deTrop: boolean }[] {
+  const resoudre = objetDuNarratif(s.campaignNarratif, cat);
+  return effectifDeLaCompagnie(s, m.compagnie).flatMap((h) => (h.items ?? []).filter((it) => !it.money).flatMap((it) => {
+    const refus = sellRefusal(it, resoudre, { s, m }, cat);
+    if (refus && (refus.motif === 'bienDeLHomme' || refus.motif === 'objetIncessible')) return [];
+    const surSoi = !!it.equipped || !!h.loadouts?.some((l) => l.main === it.uid || l.secondaire === it.uid);
+    const sorte = sorteDeLObjet(it);
+    return [{ porteur: h, objet: it, surSoi, deTrop: !surSoi && !refus && ((sorte !== 'munition' && sorte !== 'autre') || !!entreeDe('trappings', it.trappingId, cat)?.valeurDeRevente) }];
+  }));
+}

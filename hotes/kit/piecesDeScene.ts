@@ -1,5 +1,5 @@
 /**
- * LES PIÈCES D'UN ÉCRAN EN SCÈNE (MyEdO/game#7875) : la page et sa tête, le panneau, l'appel, l'outil, la ligne qui se choisit,
+ * LES PIÈCES D'UN ÉCRAN EN SCÈNE (MyEdO/game#7875) : la page et sa tête, le panneau, l'appel, la carte, l'outil, la ligne qui se choisit,
  * les onglets, les modes, la tuile, les scores, les puces, la bourse, les gains, la barre de Blessures, la mesure et la charge, le membre en rond
  * ou en pied, l'entrée d'un menu, le curseur, la tuile qui se règle, la recherche, la sauvegarde et la demande. Chaînes HTML que dessine
  * `piecesDeScene.css`,
@@ -36,6 +36,10 @@ export const outilsDeScene = (outils: readonly GesteDeScene[]): string => (outil
 export const appelDeScene = ({ precision, ...g }: GesteDeScene & { precision?: string }): string =>
   `<button type="button" class="gs-appel" ${presser(g)}>${touche(g.touche)}<span>${esc(g.nom)}${dessous(g.fermee ?? precision)}</span></button>`;
 
+/** La carte d'un geste de la page : sa touche, son nom, sa `precision` dessous, ou la raison qui le ferme. */
+export const carteDeScene = ({ precision, ...g }: GesteDeScene & { precision?: string }): string =>
+  `<button type="button" class="gs-carte" ${presser(g)}>${touche(g.touche)}<span><b>${esc(g.nom)}</b>${dessous(g.fermee ?? precision)}</span></button>`;
+
 /** Le panneau sous son liseré : son titre à l'insigne de `rang`, ce qu'il est, son corps qui défile, gardé où il était tant que `cle` est la même, son pied. */
 export const panneauDeScene = ({ titre, rang, sousTitre, corps, pied = '', cle }: { titre?: string; rang?: Rang; sousTitre?: string | null; corps: string; pied?: string; cle?: string }, d: DessinsDeLHote): string =>
   `<section class="gs-panneau"${titre ? ` aria-label="${esc(titre)}"` : ''}><i class="gs-lisere"></i>${titre ? `<h2>${insigneDeScene(rang, d)}${esc(titre)}</h2>` : ''}${sousTitre ? `<p class="gs-sous-titre">${esc(sousTitre)}</p>` : ''}
@@ -71,9 +75,9 @@ const unScore = ({ valeur, nom, attrs, tenue, mal, bulle: dit }: ScoreDeScene): 
 export const scoresDeScene = (scores: readonly ScoreDeScene[], parRang: number): string =>
   (scores.length ? `<div class="gs-scores" style="--par-rang:${parRang}">${scores.map(unScore).join('')}</div>` : '');
 
-/** La tuile qui se choisit : son nom, sa précision, ses chiffres à droite ; `pale` : vide ou à venir. */
-export const tuileDeScene = ({ nom, precision, scores = [], attrs, tenue, pale }: { nom: string; precision?: string | null; scores?: readonly ScoreDeScene[]; attrs: string; tenue: boolean; pale?: boolean }): string =>
-  `<button type="button" class="gs-tuile${pale ? ' pale' : ''}" aria-pressed="${tenue}" ${attrs}><span><b>${esc(nom)}</b>${dessous(precision)}</span>${scores.map(unScore).join('')}</button>`;
+/** La tuile qui se choisit : son nom, sa précision, à droite ses chiffres, ou son `prix` (HTML) et ce qui la distingue ; `pale` : vide ou à venir. */
+export const tuileDeScene = ({ nom, precision, scores = [], prix, mention, attrs, tenue, pale }: { nom: string; precision?: string | null; scores?: readonly ScoreDeScene[]; prix?: string | null; mention?: string | null; attrs: string; tenue: boolean; pale?: boolean }): string =>
+  `<button type="button" class="gs-tuile${pale ? ' pale' : ''}" aria-pressed="${tenue}" ${attrs}><span><b>${esc(nom)}</b>${dessous(precision)}</span>${scores.map(unScore).join('')}${prix || mention ? `<span class="gs-prix"><strong>${prix ?? ''}</strong>${dessous(mention)}</span>` : ''}</button>`;
 
 /** Une chose dite d'un mot : son nom, sa valeur ; `mal` : elle dessert, `pale` : vide ou à venir. */
 export interface PuceDeScene { nom: string; valeur?: string | null; attrs?: string; tenue?: boolean; mal?: boolean; pale?: boolean; touche?: string }

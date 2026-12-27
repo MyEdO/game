@@ -217,13 +217,13 @@
 .gs-vecu h3 { margin: 0 0 calc(10 * var(--u)); }
 .gs-vecu > p { font: calc(22 * var(--u))/1.4 Alegreya, serif; }
 .gs-vecu ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(10 * var(--u)) calc(12 * var(--u)); margin: 0; padding: 0; list-style: none; }
-.gs-carte { box-sizing: border-box; display: flex; align-items: center; gap: calc(16 * var(--u)); min-width: 0; padding: calc(12 * var(--u)) calc(18 * var(--u)); border-left: calc(5 * var(--u)) solid var(--gs-vive); background: rgba(var(--gs-fond), .9); }
-.gs-carte.blesse { border-left-color: var(--gs-blesse); }
-.gs-carte.nouvelle { border-left-color: var(--gs-lune); }
-.gs-carte > .gs-rond { flex: 0 0 calc(62 * var(--u)); }
-.gs-carte > div { min-width: 0; }
-.gs-carte b { display: block; font: 500 calc(27 * var(--u))/1.1 "Grenze Gotisch", serif; }
-.gs-chrome .gs-carte small { display: block; margin-top: calc(2 * var(--u)); font-size: max(16px, calc(19 * var(--u))); }
+.gs-echo { box-sizing: border-box; display: flex; align-items: center; gap: calc(16 * var(--u)); min-width: 0; padding: calc(12 * var(--u)) calc(18 * var(--u)); border-left: calc(5 * var(--u)) solid var(--gs-vive); background: rgba(var(--gs-fond), .9); }
+.gs-echo.blesse { border-left-color: var(--gs-blesse); }
+.gs-echo.nouvelle { border-left-color: var(--gs-lune); }
+.gs-echo > .gs-rond { flex: 0 0 calc(62 * var(--u)); }
+.gs-echo > div { min-width: 0; }
+.gs-echo b { display: block; font: 500 calc(27 * var(--u))/1.1 "Grenze Gotisch", serif; }
+.gs-chrome .gs-echo small { display: block; margin-top: calc(2 * var(--u)); font-size: max(16px, calc(19 * var(--u))); }
 .gs-comptes { width: calc(100% - 64 * var(--u)); border-collapse: collapse; font: max(16px, calc(23 * var(--u)))/1.3 Alegreya, serif; }
 .gs-comptes th { padding: calc(3 * var(--u)) 0; font-weight: 400; text-align: left; }
 .gs-comptes td { padding-left: calc(14 * var(--u)); font: 700 max(15px, calc(22 * var(--u))) "Alegreya Sans", sans-serif; color: var(--gs-marque); text-align: right; white-space: nowrap; }

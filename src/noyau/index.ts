@@ -859,6 +859,7 @@ export {
   coquesEnVue,
   entiteConnue,
   nomEnVue,
+  nomDuMembre,
   pnjDeSceneEnVue,
   porteurEnVue,
   visionDuMonde,
@@ -997,11 +998,25 @@ export { visiteursEnVue, type VisiteurEnVue } from './accueil';
 export { accueilDeLArrivee, lieuEnVue, type EngagementDeLOffre, type GesteDuService } from './lieuEnVue';
 export { porteParoleAuLieu, type PorteParole } from './porteParole';
 export { marchandEnVue, renvoiDeLArticle, type MarchandEnVue } from './marchandEnVue';
+export {
+  biensALaVente,
+  chercheurAuComptoir,
+  enseigneDuComptoir,
+  essaisDeLArticle,
+  essaisDuBien,
+  marchandeurAuComptoir,
+  groupeDeLObjet,
+  objetAuComptoir,
+  sorteDeLObjet,
+  type EssaiDeLArticle,
+  type EssaiDUnMembre,
+  type ObjetAuComptoir,
+} from './comptoirEnVue';
 export { candidatsDuDepart, departEnVue, type DepartEnVue, type ExpeditionEnVue, type PreparatifEnVue, type RecrutementEnVue } from './preparerLeDepart';
 export type { AfficheEnVue } from './recrutement';
 export { caractereDe } from './caractereDesCompagnons';
 export { recitDeLaRangee } from './recitDeRangee';
-export { prixDAchat } from './merchantFlow';
+export { contexteDAchat, coutDeReparation, objetsAReparer, prixDAchat } from './merchantFlow';
 export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';
 export { marcheEnVue, marcheSousLaSequence, partsDuGroupe, type MarcheEnVue, type PartDuGroupe } from './marcheEnVue';
 export { marcheursEnVue, type MarcheurEnVue } from './travelPostes';
@@ -1087,7 +1102,7 @@ export { FERMETURES_DITES } from './rollFlowFactory';
 export { effetDuGeste, reglagesDesElements, type Reglage, type ValeurDuReglage } from './reglages';
 export { declarationDuReglageNomme, reglagesDuFlux, VERBE_DE_REGLAGE } from './reglagesDuJet';
 export { VERBE_DE_CHOIX, declarationDuChoixNomme, type AxeDuChoix, type FenetreAChoix } from './choixDesFenetres';
-export { reglagesDesChoix, type CoutDeLaValeur } from './choixDeFenetre';
+export { reglageDuChoixDeFenetre, reglagesDesChoix, type CoutDeLaValeur } from './choixDeFenetre';
 export { CHAR_LABELS, montantAffiche } from '../engine/types';
 export { exposureFirstFailChars, SECOND_FAIL } from '../engine/exposure';
 export { findFallTable } from '../data/schemas/catalogue/shipCriticals';

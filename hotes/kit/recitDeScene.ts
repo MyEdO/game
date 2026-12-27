@@ -47,7 +47,7 @@ export function recitDeScene({ recit: r, refus }: VueDuRecit, d: DessinsDeLHote)
   const [premier, ...autres] = r.geste;
   return `<div class="gs-devant gs-chrome gs-recit${r.victoire ? ' victoire' : ''}${r.butin.length ? ' a-butin' : ''}">
     <header><h1>${esc(r.titre)}</h1>${r.suite.map((x) => `<p>${esc(x)}</p>`).join('')}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}</header>
-    ${bilan ? `<div class="gs-bilan">${bilan}</div>` : ''}
+    ${bilan ? `<div class="gs-constat">${bilan}</div>` : ''}
     ${r.butin.length ? panneauDeScene({ titre: MOTS.butin, sousTitre: MOTS.change, cle: 'butin', corps: r.butin.map((l) => lot(l, d)).join('') }, d) : ''}
     <footer>${premier ? appelDeScene({ nom: premier.libelle, touche: 'Entrée', attrs: gesteDuBouton(premier), fermee: premier.refus }) : ''}${autres.map((b) => appelDeScene({ nom: b.libelle, attrs: gesteDuBouton(b), fermee: b.refus })).join('')}</footer>
   </div>`;

@@ -56,6 +56,12 @@
 .gs-chrome .gs-appel[aria-disabled="true"] { background: rgba(var(--gs-fond), .85); color: var(--gs-refuse); }
 .gs-appel[aria-disabled="true"] > .gs-touche { border-color: currentColor; }
 .gs-appel[aria-disabled="true"] small { color: var(--gs-perte); }
+/* la carte d'un geste de la page */
+.gs-chrome .gs-carte { box-sizing: border-box; display: flex; align-items: center; gap: calc(14 * var(--u)); min-width: 0; min-height: max(40px, calc(72 * var(--u))); padding: calc(10 * var(--u)) calc(16 * var(--u)); background: rgba(var(--gs-fond), .9); }
+.gs-carte b { display: block; font: 500 calc(24 * var(--u))/1.1 Alegreya, serif; }
+.gs-carte small { display: block; }
+.gs-chrome .gs-carte:not([aria-disabled="true"]):hover { background: linear-gradient(var(--gs-survol), var(--gs-survol)), rgba(var(--gs-fond), .9); }
+.gs-carte[aria-disabled="true"] { color: var(--gs-refuse); }
 /* le panneau */
 .gs-panneau { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding-top: calc(32 * var(--u)); background: rgba(var(--gs-fond), .93); pointer-events: auto; }
 .gs-lisere { position: absolute; z-index: 1; left: 0; right: 0; top: var(--gs-lisere-haut); height: var(--gs-lisere-epais); background: var(--gs-lisere); pointer-events: none; }
@@ -109,6 +115,15 @@ footer > .gs-ligne:only-child:not([aria-disabled="true"]) > .gs-touche { border-
 .gs-tuile > span + span { flex: none; text-align: right; font: 700 calc(25 * var(--u))/1 "Alegreya Sans", sans-serif; color: var(--gs-marque); }
 .gs-tuile > span + span > small { margin-top: calc(3 * var(--u)); font-size: calc(17 * var(--u)); }
 .gs-tuile.pale { color: var(--gs-refuse); }
+/* la tuile à prix : le nom et le prix, dessous la précision et la mention */
+.gs-chrome .gs-tuile:has(> .gs-prix) { flex-wrap: wrap; align-content: center; align-items: baseline; row-gap: 0; }
+.gs-tuile:has(> .gs-prix) > span { display: contents; }
+.gs-tuile:has(> .gs-prix)::after { content: ''; order: 1; flex: 0 0 100%; }
+.gs-tuile:has(> .gs-prix) b { flex: 1 1 0; min-width: 0; }
+.gs-prix > strong { flex: none; font: 700 calc(22 * var(--u))/1.15 "Alegreya Sans", sans-serif; color: var(--gs-or); white-space: nowrap; }
+.gs-prix em { font-style: normal; }
+.gs-tuile:has(> .gs-prix) small { order: 2; }
+.gs-tuile > span + span.gs-prix > small { margin: 0 0 0 auto; font-weight: 700; color: var(--gs-lune); }
 .gs-chrome .gs-tuile:not([aria-pressed="true"]):hover { background: linear-gradient(var(--gs-survol), var(--gs-survol)), rgba(var(--gs-fond), .9); }
 .gs-chrome .gs-tuile[aria-pressed="true"] { border-color: var(--gs-or); background: var(--gs-choisi) border-box, rgba(var(--gs-fond), .95); box-shadow: 0 0 calc(18 * var(--u)) var(--gs-eclat); }
 .gs-scores { display: grid; grid-template-columns: repeat(var(--par-rang), minmax(0, 1fr)); gap: calc(6 * var(--u)); }

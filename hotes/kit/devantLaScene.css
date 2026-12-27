@@ -1,7 +1,7 @@
 /* Ce qui se pose devant la scène assombrie (MyEdO/game#7875) : la fenêtre qui attend un choix (`fenetreDeScene.ts`) et le récit d'un combat
    (`recitDeScene.ts`), aux pièces de `piecesDeScene.css`. Un téléphone, à la fin, les range en une colonne. */
 .gs-devant { position: fixed; z-index: 22; color: var(--gs-os); font: calc(22 * var(--u))/1.38 Alegreya, serif; }
-.gs-devant :is(.gs-panneau, .gs-bilan, footer, header) { pointer-events: auto; }
+.gs-devant :is(.gs-panneau, .gs-constat, footer, header) { pointer-events: auto; }
 /* les gains */
 .gs-chrome .gs-gains { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: calc(18 * var(--u)) calc(38 * var(--u)); }
 .gs-gains > li { display: grid; justify-items: center; align-content: start; min-width: calc(120 * var(--u)); max-width: calc(210 * var(--u)); color: var(--gs-or); text-align: center; }
@@ -82,9 +82,9 @@
 .gs-recit > header h1 { font-size: calc(96 * var(--u)); line-height: .95; color: var(--gs-perte); }
 .gs-recit.victoire > header h1 { color: var(--gs-or); }
 .gs-recit > header p { margin-top: calc(8 * var(--u)); font-size: calc(26 * var(--u)); }
-.gs-bilan { min-height: 0; overflow: auto; scrollbar-width: thin; display: flex; flex-direction: column; gap: calc(18 * var(--u)); }
-.gs-bilan > h2 { font-size: calc(36 * var(--u)); }
-.gs-bilan > p { font-size: calc(24 * var(--u)); }
+.gs-constat { min-height: 0; overflow: auto; scrollbar-width: thin; display: flex; flex-direction: column; gap: calc(18 * var(--u)); }
+.gs-constat > h2 { font-size: calc(36 * var(--u)); }
+.gs-constat > p { font-size: calc(24 * var(--u)); }
 .gs-vaincus > b { color: var(--gs-or); font-weight: 700; }
 .gs-chrome .gs-pertes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: calc(12 * var(--u)) calc(34 * var(--u)); }
 .gs-pertes > li { display: flex; align-items: center; gap: calc(14 * var(--u)); min-width: 0; }
@@ -95,7 +95,7 @@
 .gs-recit > footer { display: flex; justify-content: center; gap: calc(16 * var(--u)); }
 .gs-chrome.gs-recit > footer > .gs-appel { width: auto; min-width: calc(420 * var(--u)); }
 .gs-recit:not(.a-butin) { text-align: center; justify-items: center; align-content: center; grid-template-rows: auto auto auto; }
-.gs-recit:not(.a-butin) > .gs-bilan { max-width: calc(1100 * var(--u)); align-items: center; }
+.gs-recit:not(.a-butin) > .gs-constat { max-width: calc(1100 * var(--u)); align-items: center; }
 .gs-recit:not(.a-butin) :is(.gs-gains, .gs-pertes) { justify-content: center; }
 .gs-recit:not(.a-butin) .gs-pertes { text-align: left; }
 /* un lot du butin */
@@ -119,7 +119,7 @@
 @media (max-width: 899px) and (orientation: portrait) {
   .gs-fenetre { padding: 0; }
   .gs-recit, .gs-recit.a-butin { grid-template: auto auto auto auto / minmax(0, 1fr); align-content: start; overflow: auto; pointer-events: auto; padding: calc(30 * var(--u)) calc(28 * var(--u)) 0; }
-  .gs-recit > .gs-panneau > .gs-corps, .gs-bilan { overflow: visible; }
+  .gs-recit > .gs-panneau > .gs-corps, .gs-constat { overflow: visible; }
   .gs-recit > footer { position: sticky; bottom: 0; padding-bottom: calc(24 * var(--u)); }
   .gs-recit.a-butin > footer { padding-top: calc(14 * var(--u)); background: rgba(var(--gs-fond), .95); }
   .gs-chrome.gs-recit > footer > .gs-appel { width: 100%; min-width: 0; }

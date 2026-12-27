@@ -13,6 +13,7 @@ import type { VueDuMenuDeScene } from '../kit/menuDeScene';
 import { sectionDesRegles } from '../kit/optionsDeScene';
 import type { GesteDeScene } from '../kit/piecesDeScene';
 import { poserLEcran } from '../kit/pose';
+import { poserLesInsecables } from '../kit/survols';
 import type { GardeDeLaPartie } from './gardeDeLaPartie';
 import { CHOISIR_LE_THEME, choisirLeTheme, reglageDuTheme } from './page';
 import { dessinerLePlateau, placeDuPion } from './plateau';
@@ -98,15 +99,15 @@ export function ouvrirLaPauseDeScene(place: HTMLElement, page: PageDeLaPause, { 
   };
   const rendre = () => {
     const m = menu();
-    if (page === 'menu' && m.partie) return poserLEcran(place, monterLeGabarit('menuDeScene', vueDuMenu(m.partie, m.raccourcis), dessins));
+    if (page === 'menu' && m.partie) return poserLEcran(place, monterLeGabarit('menuDeScene', vueDuMenu(m.partie, m.raccourcis), dessins), { apres: poserLesInsecables });
     const reglages = m.reglages(), [premiere] = reglages.familles;
     const sOuvre = section === null;
     section ??= reglages.verrou === null && premiere ? sectionDesRegles(premiere.nom) : 'son';
     regle ??= premiere?.regles[0]?.id ?? null;
     poserLEcran(place, monterLeGabarit('optionsDeScene', {
       reglages, theme: reglageDuTheme(), section, regle, cherche, remettre: demande === 'remettre',
-      revenir: { nom: m.partie ? MOTS.revenir : MOTS.auTitre, touche: 'Échap', attrs: 'data-pause="fermer"' },
-    }, dessins));
+      revenir: { nom: m.partie ? MOTS.revenir : MOTS.auTitre, touche: 'Échap', attrs: 'data-pause="fermer"' }, enPartie: !!m.partie,
+    }, dessins), { apres: poserLesInsecables });
     if (sOuvre) amener(section);
   };
 

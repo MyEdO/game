@@ -265,6 +265,15 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     p.clic('.gs-nom[data-id="snikt"]');
     expect(orateur()).toBe('Snikt le Recouseur');
     p.clic(reponse('adieu'));
+    p.clic('.gs-nom[data-id="grith"]');
+    p.clic(`${EN_SCENE} button[data-jeu*="prendreLOffre"]`);
+    const mode = () => p.$('.gs-comptoir .gs-modes [aria-pressed="true"]')?.textContent;
+    expect([p.$('.gs-comptoir h1')?.textContent, mode()]).toEqual(['La forge du terrier', 'Acheter']);
+    p.cliquer(p.tous('.gs-comptoir .gs-modes button').find((b) => b.textContent === 'Vendre') ?? null);
+    expect(mode(), 'la page que le joueur regarde').toBe('Vendre');
+    p.clic('.gs-comptoir .gs-outils button');
+    expect(p.$('.gs-comptoir')).toBeNull();
+    p.clic(reponse('laisser'));
     expect(p.$('.gs-sortie'), 'ce qui se fait au camp y est tout entier').toBeNull();
   }, 120_000);
 
