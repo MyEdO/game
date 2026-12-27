@@ -20,6 +20,7 @@ import { setCadence } from '../engine/cadence';
 import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
+import { corruptionDue } from './corruptionDue.testkit';
 
 const ops = (o: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } });
 const aLeTrait = (id: string) => ({ kind: 'has', who: 'target', what: 'trait', ref: { id } });
@@ -78,7 +79,7 @@ describe('Vomi corrupteur — le Trait que l’attaque de zone confère tire à 
     const troll = combat(traits);
     const def = attaqueDeCle(troll.traits!, 'vomissement', CAT)!.def;
     appliquerLaManoeuvreSurCible(get, banc.setState, { attackerId: troll.id, targetId: 'h', def, indice: 9, issues: { attaquant: issueDeMarge(2), cible: issueDeMarge(-2) } });
-    return get().pendingCorruption;
+    return corruptionDue(get());
   };
 
   it('la victime du Vomissement est exposée au niveau du Trait conféré', () => {

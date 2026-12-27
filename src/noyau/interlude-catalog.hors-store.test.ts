@@ -29,6 +29,7 @@ import { entreeDeFait, faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { corruptionDue } from './corruptionDue.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -136,7 +137,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     armArtefact();
     pratiquer(banc.getState, hero().id, 'tester-objets-magiques', { itemUid: 'art1' });
     forceRoll(98, false, -5);
-    const pc = banc.getState().pendingCorruption;
+    const pc = corruptionDue(banc.getState());
     expect(pc?.level).toBe('mineure');
     expect(pc?.nature).toBe('physique');
     expect(artefact().identified).toBe(false);

@@ -3,7 +3,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { followsCharacterRules } from '../engine/relations';
 import { setDesFixes } from '../engine/fixedDie';
-import { testDeRegle } from '../engine/reglesChiffrees';
 import { applyOps } from '../engine/ops';
 import type { Combatant } from '../engine/types';
 import { creatures, mutationNature, regles, type CreatureData } from '../data';
@@ -12,12 +11,12 @@ import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { setDataset } from '../data/overrides';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects, ctxRepris, porterOpsCtx } from './combatEffects';
-import { releaseCorruptionSlot } from './corruptionFlow';
 import { tableStepDef } from './cascade';
 import { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { testScene } from '../scenes/test-fixture';
 import { texteRedige } from '../hote/journal.testkit';
+import { corruptionDue, corruptionsDues, draineJusquALaCorruption } from './corruptionDue.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -79,18 +78,11 @@ describe('Corruption personnelle au combat (#4096)', () => {
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: membre.id }]);
     expect(reprendreLaCorruption(membre).map((e) => texteRedige(e))).toEqual([]);
     expect(applyOps(membre, [{ op: 'corruption', amount: 1 }], { auteurId: null, idNeuf: idsDeTest }).map((e) => texteRedige(e))).toEqual([]);
-    expect(banc.getState().pendingCorruption).toBeNull();
-    expect(banc.getState().corruptionQueue).toEqual([]);
+    expect(corruptionDue(banc.getState())).toBeNull();
+    expect(corruptionsDues(banc.getState()).slice(1)).toEqual([]);
     expect(banc.getState().pendingCascade?.participants.some((p) => p.kind === 'mutationNature') ?? false).toBe(false);
     expect(membre.corruption ?? 0).toBe(0);
     expect(heros.corruption ?? 0).toBe(0);
-
-    const test = testDeRegle('corrompu', 'contenir', banc.getState().catalogue);
-    const enFile = { kind: 'seuil', heroId: heros.id, test } as const;
-    banc.setState({ corruptionQueue: [{ ...enFile, heroId: membre.id }, enFile] });
-    releaseCorruptionSlot(banc.getState, banc.setState);
-    expect(banc.getState().pendingCorruption).toEqual(enFile);
-    expect(banc.getState().corruptionQueue).toEqual([]);
   });
 
   it('la reprise sur une créature devenue alliée ne déclenche pas la Corruption de Personnage', () => {
@@ -100,7 +92,7 @@ describe('Corruption personnelle au combat (#4096)', () => {
     });
     expect(membre).toMatchObject({ kind: 'heros', species: 'cheval' });
     expect(reprendreLaCorruption(membre).map((e) => texteRedige(e))).toEqual([]);
-    expect(banc.getState().pendingCorruption).toBeNull();
+    expect(corruptionDue(banc.getState())).toBeNull();
     expect(membre.corruption ?? 0).toBe(0);
   });
   it('un PNJ éligible joue le document et le dé de sa propre race', () => {
@@ -120,12 +112,14 @@ describe('Corruption personnelle au combat (#4096)', () => {
     membre.corruption = 4;
     setDesFixes(true);
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: membre.id }]);
-    for (const kind of [undefined, 'seuil']) {
-      const pending = banc.getState().pendingCorruption;
+    draineJusquALaCorruption(banc.getState);
+    for (const kind of ['exposition', 'seuil']) {
+      const pending = corruptionDue(banc.getState());
       expect(pending?.heroId).toBe(membre.id);
       expect(pending?.kind).toBe(kind);
-      banc.getState().jetImposerLeResultat('corruption', 100);
-      banc.getState().jetValider('corruption');
+      banc.getState().jetLancer('cascadeEnBande', membre.id);
+      banc.getState().jetImposerLeResultat('cascadeEnBande', 100, membre.id);
+      banc.getState().jetValider('cascade');
     }
 
     const nature = banc.getState().pendingCascade?.participants.find((p) => p.kind === 'mutationNature');

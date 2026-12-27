@@ -37,7 +37,7 @@ import { semainesDeCreation } from './opsDIntermede';
 import { refuserGeste } from './refusVisible';
 import { facesMoyennes, sourceAuxFaces } from './rollSeam';
 import {
-  activiteDOuvrage, activitesDeLEntree, brouillonDe, commandeDOuvrage, flowDeLActivite, groupesDeLArtisan, opsDuFlow, ouvrageACommander, ouvrageCompose, prixDeLArtefactCommande, refusDeLArtefact, seCommandeEnArtefact,
+  acheveSansCapacite, activiteDOuvrage, activitesDeLEntree, brouillonDe, capacitesDeLOuvrage, commandeDOuvrage, flowDeLActivite, groupesDeLArtisan, opsDuFlow, ouvrageACommander, ouvrageCompose, prixDeLArtefactCommande, refusDeLArtefact, seCommandeEnArtefact,
   type CompositionDActivite,
 } from './verdictsDInterlude';
 
@@ -93,8 +93,8 @@ export function ouvragesALEchoppe(s: Jeu, m: MerchantState, cat: Catalogue): Ouv
   const vend = vendALEtal(m, contexteDAchat(s, m, cat), cat), siens = groupesDeLArtisan(lu.def, cat);
   return trappingsEnVente(cat).flatMap((t) => entreeDe('trappings', t.id, cat) ?? []).flatMap((trapping) => {
     if (!seCommandeEnArtefact(trapping, cat) || composantsACommander(trapping).length || (!trapping.artefact && !vend(trapping)) || !saitForger(siens, trapping.qualities, cat)) return [];
-    const nu = { atouts: [], cibles: {} };
-    const prix = prixDeLArtefactCommande(lu.client, lu.def, ouvrageCompose(trapping, nu, cat), cat);
+    const auMoins = { atouts: acheveSansCapacite(trapping) ? [] : capacitesDeLOuvrage(trapping.id, cat).slice(0, 1), cibles: {} };
+    const prix = prixDeLArtefactCommande(lu.client, lu.def, ouvrageCompose(trapping, auMoins, cat), cat);
     return !prix && !porteUnSort(trapping) ? [] : [{ trapping, genre: garanti(genreDArtefactDe(trapping, cat), trapping.id, 'genre d’artefact'), prix }];
   });
 }

@@ -28,6 +28,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon, Main } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { reniementAPoser } from './corruptionDue.testkit';
 
 const NET0 = initialNet();
 const CHARS = { 'capacite-de-combat': 55, 'capacite-de-tir': 40, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
@@ -158,7 +159,7 @@ describe('#1016 — hors détenteur, la route ne déplace AUCUN verdict (différ
     { nom: 'balayage dont la frappe est OUVERTE (pendingAttack)', etat: { pendingCleave: { attackerId: 'h2', hitIds: [], count: 0 }, pendingAttack: { attackerId: 'h2', targetId: 'e1', location: null, result: null } } },
     { nom: 'Surincantation « +Cible » (fenêtre de MODALE)', etat: { pendingCast: { casterId: 'h2', spellId: 's', pickingTargets: true } } },
     { nom: 'pose de zone d’un SORT (placing, sans centre)', etat: { pendingCast: { casterId: 'h2', spellId: 's', zone: { placing: true } } } },
-    { nom: 'modale prioritaire « Renoncer » sur tour normal', etat: { pendingRenounce: { heroId: 'h3' } } },
+    { nom: 'modale prioritaire « Je te renie ! » sur tour normal', etat: reniementAPoser('h3') },
   ];
 
   for (const e of ETATS) {

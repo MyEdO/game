@@ -36,6 +36,7 @@ import { porteurParId } from './monde/combatants';
 import { laBeteHorsRencontre } from './monde/spawn';
 import { coutDeLActivite, refusDeLaComposition, offreDe, preJetDActivite, refusDeLActivite } from './verdictsDInterlude';
 import { tableTotale } from '../lib/tableTotale';
+import { corruptionDue } from './corruptionDue.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 const COMBAT = 'familier-de-combat';
@@ -297,7 +298,7 @@ describe('le familier accomplit son Activité (VDM 02 l.783-790)', () => {
     banc.setState({ party: g().party.map((h) => ({ ...h, items: [...h.items!, objet] })) });
     pratiquer(g, uid, OBJETS, { itemUid: 'mystere' });
     tester(false, -5);
-    expect(g().pendingCorruption).toMatchObject({ heroId: uid, level: 'mineure' });
+    expect(corruptionDue(g())).toMatchObject({ heroId: uid, level: 'mineure' });
   });
 
   it('tout ce qu’un Talent écrit sur lui se relit de la bête', () => {

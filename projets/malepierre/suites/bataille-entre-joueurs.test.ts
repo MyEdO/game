@@ -76,6 +76,7 @@ import { COMPOSITION } from '../livre';
 import { JEU } from '../partie';
 import { attabler, compagnieDe, secretDe, troisBandesFondees, TROIS_FACTIONS } from './bandes.testkit';
 import { attaquerAuCroisement, draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
+import { reniementAPoser, reniementDu } from '../../../src/noyau/corruptionDue.testkit';
 
 const QUAND = '2026-01-01T00:00:00.000Z';
 const CATALOGUE = composerLeJeu(COMPOSITION);
@@ -782,7 +783,7 @@ describe('la bataille entre deux joueurs', () => {
       banc.getState().jetLancer('defense');
       banc.getState().jetValider('defense');
     },
-    'reniement': ({ banc, carl }) => banc.setState({ pendingRenounce: { heroId: carl, testRoll: 90, testTarget: 30 } }),
+    'reniement': ({ banc, carl }) => banc.setState({ ...reniementAPoser(carl) }),
     'sort à cibles': ({ banc, carl, cible }) => {
       incanter(banc, carl, cible, 'flechette');
       banc.getState().jetRegler('incantation', 'carte', 'cibles');
@@ -864,7 +865,7 @@ describe('la bataille entre deux joueurs', () => {
     setDesFixes(true);
     FENETRES_DE_CARL[fenetre](x);
     resetDesFixes();
-    const ouverte = () => { const s = banc.getState(); return JSON.stringify([s.pendingCascade?.cursor, s.pendingCascade?.participants.length, s.pendingFateSave, s.pendingRenounce, s.pendingCast?.casterId === carl && s.pendingCast, s.pendingCastOpposition, s.pendingCleave, s.pendingDisengage, s.pendingDefense]); };
+    const ouverte = () => { const s = banc.getState(); return JSON.stringify([s.pendingCascade?.cursor, s.pendingCascade?.participants.length, s.pendingFateSave, reniementDu(s), s.pendingCast?.casterId === carl && s.pendingCast, s.pendingCastOpposition, s.pendingCleave, s.pendingDisengage, s.pendingDefense]); };
     const avant = ouverte();
     const { net } = banc.getState();
     banc.setState({ net: PARTIR[depart](net) });
@@ -878,7 +879,7 @@ describe('la bataille entre deux joueurs', () => {
     expect(s.pendingCastOpposition?.participants.every((p) => p.result) ?? true).toBe(true);
     const f = fenetreDuJeu(s);
     expect(f && [f.cle, f.proprietaire, f.etape?.actorId], 'plus aucune fenêtre à Carl').toEqual(f && [f.cle, f.proprietaire, f.etape?.actorId].map((v) => (v === carl ? 'pas Carl' : v)));
-    expect([s.pendingCast?.casterId, s.pendingRenounce?.heroId, s.pendingFateSave?.heroId, s.pendingDisengage?.moverId]).not.toContain(carl);
+    expect([s.pendingCast?.casterId, reniementDu(s)?.heroId, s.pendingFateSave?.heroId, s.pendingDisengage?.moverId]).not.toContain(carl);
     banc.setState({ net });
     expect(siegeDuCombattant(banc.getState(), x.de(carl))).toBe(CARL);
   }, 240_000);

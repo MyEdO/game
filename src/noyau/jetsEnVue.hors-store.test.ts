@@ -8,6 +8,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { creerPartie, etatInitialDuJeu, jetsEnVue, type EntreesDeLaPartie, type EtatDeJeu, type Jeu, type JetEnVue, type LigneDeJet } from './index';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
+import { cascadeDeTest } from './cascade.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { MODAL_DEFS, type ModalDef, type ModalKey } from './modalArbiter';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
@@ -92,7 +93,6 @@ const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
     flux: ['activite'],
   },
   etalLot: { patch: { pendingEtalLot: { label: 'Étal', lot: { cible: 'land' }, participants: [{ id: 'q', label: 'Quantité', spec: { n: 1, sides: 6 }, value: 4, interactive: true, result: null }] } } as Partial<Jeu>, flux: ['etalLot'] },
-  corruption: { patch: { pendingCorruption: { heroId: H.id, test: { ...TEST, skill: { id: 'calme' } }, roll: 30, target: 40, sl: drFixe(1), success: verdictFixe(true) } }, flux: ['corruption'] },
 };
 
 /** Chaque étape-JET hôte de cascade (`HostJet`) et les flux que sa fenêtre héberge. Table TOTALE. */
@@ -357,9 +357,9 @@ it('lit le même Test de corruption sous deux catalogues privés successifs', ()
   const lire = (catalogue: typeof a) => {
     const etat = {
       ...BASE, catalogue,
-      pendingCorruption: { heroId: H.id, test: { ...TEST, skill: { id } }, roll: 30, target: 40, sl: drFixe(1), success: verdictFixe(true) },
+      pendingCascade: cascadeDeTest([{ id: 'e', kind: 'expositionALaCorruption', label: 'Exposition', actorId: H.id, participants: [{ id: H.id, label: 'Exposition', interactive: true, teste: { skill: { id } }, base: 40, target: 40, result: null }] } as never]),
     };
-    return jetsEnVue(etat).find((jet) => jet.flux === 'corruption')?.lignes[0];
+    return jetsEnVue(etat).find((jet) => jet.flux === 'cascadeEnBande')?.lignes[0];
   };
   expect(lire(a)).toMatchObject({ genre: 'test', test: 'Foulée du témoin', reference: { genre: 'competence', id } });
   expect(lire(b)).toMatchObject({ genre: 'test', test: id, reference: { genre: 'competence', id } });

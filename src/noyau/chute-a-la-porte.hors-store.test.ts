@@ -52,6 +52,7 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { texteRedige } from '../hote/journal.testkit';
 import { jetsEnVue } from './jetsEnVue';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
+import { corruptionDue } from './corruptionDue.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -536,11 +537,11 @@ describe('(viii) un contexte que la reprise ne saurait pas rebâtir REFUSE de se
   });
 
   it('`onCorruptionExposure` se porte et se rebâtit après un aller-retour JSON : le Test d’Exposition s’ouvre chez sa cible (LDB 19 l.29)', () => {
-    banc.setState({ battle: null, pendingCascade: null, pendingCorruption: null, suspendedCascades: [], journal: [],
+    banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       party: [marin('h1', { kind: 'heros' } as Partial<Combatant>)] });
     const porte = JSON.parse(JSON.stringify(porterOpsCtx({ auteurId: null, idNeuf: idsDeTest, onCorruptionExposure: () => [] })));
     ctxRepris(banc.getState, banc.setState, porte)!.onCorruptionExposure!(banc.getState().party[0], { niveau: 'mineure', auteurId: null }, 'physique');
-    expect(banc.getState().pendingCorruption).toMatchObject({ heroId: 'h1', level: 'mineure', nature: 'physique' });
+    expect(corruptionDue(banc.getState())).toMatchObject({ heroId: 'h1', level: 'mineure', nature: 'physique' });
   });
 
   it('rebâti après un aller-retour JSON, il crédite la réserve ADVERSE du porteur ennemi (MDG 16 l.13)', () => {

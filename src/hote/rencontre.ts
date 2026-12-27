@@ -94,13 +94,10 @@ export function enjeuDuTest(s: Jeu, etape: Parameters<typeof stepInteraction>[0]
   return verdicts.some((v) => !v) && offre(NOM_DE_VERBE.jetRelancer, NOM_DE_VERBE.jetAjouterUnDR) ? 'aDecider' : 'aLire';
 }
 
-/** La réponse aux choix sans défaut d'un combat que personne ne pilote (`EcouteDeLaRencontre.choisir`) : « Je te
- *  renie ! » refusé, la validation de la cascade que rien ne ferme, à défaut le choix par défaut de son étape ou celui de son
+/** La réponse aux choix sans défaut d'un combat que personne ne pilote (`EcouteDeLaRencontre.choisir`) : la validation de la cascade que rien ne ferme, à défaut le choix par défaut de son étape ou celui de son
  *  genre (`CHOIX_SANS_JOUEUR`), à son bilan la sortie ; à une bataille de masse, le Round suivant, sinon le Test spectaculaire du Round, sinon
  *  la sortie. ADE II 08 l.120-124 */
 export function choisirSansJoueur(f: FenetreDuJeu, s: Jeu): Intention | null {
-  // LDB 17 l.67
-  if (f.cle === 'renier') return { type: VERBE_DE_CHOIX, args: ['renier', 'renier', false] } as unknown as Intention;
   if (f.cle !== 'cascade' && f.cle !== 'batailleDeMasse') return null;
   const fermetures = fermeturesDeLaFenetre(s, f);
   const issue = f.gestes.find((g) => !g.flux && !g.axe && g.fenetre === f.cle && !fermetures.get(cleDuGeste(g)));

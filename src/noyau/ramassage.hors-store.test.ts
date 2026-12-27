@@ -17,6 +17,7 @@ import { engage } from './creation/engagement.testkit';
 import { FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
 import { REGLAGE, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
 import { rapportDeLaRencontre } from './tourDeCampagne';
+import { corruptionDue } from './corruptionDue.testkit';
 
 poserLeBancDeLExpedition({}, { gardes: false });
 poserLeDataset('activities', (toutes) => toutes.map((a) => ((a.id as string) === FOUILLES.sansTest
@@ -68,7 +69,7 @@ describe('la question de ce qui corrompt', () => {
       expect(question(relue)!.options!.map((x) => x.key)).toEqual(['fort', 'autre', 'laisser']);
       expect([porteurs(relue, g), porteurs(relue, l), etat(relue).tourDeCampagne!.numero], 'rien pris, ni l’IA').toEqual([[], [], numero]);
       repondre(relue, 'fort');
-      expect(etat(relue).pendingCorruption, 'son Exposition').toMatchObject({ heroId: 'fort', level: 'mineure' });
+      expect(etat(relue).pendingCascade!.participants.slice(-1)[0], 'son Exposition').toMatchObject({ kind: 'expositionALaCorruption', actorId: 'fort', meta: { level: 'mineure' } });
       draineLeTour(relue);
       expect([porteurs(relue, g), porteurs(relue, l).length, etat(relue).tourDeCampagne!.numero, etat(relue).tourDeCampagne!.rencontres]).toEqual([['fort'], 1, numero + 1, []]);
     } finally {
@@ -82,7 +83,7 @@ describe('la question de ce qui corrompt', () => {
       repondre(o, 'autre');
       expect(question(o)!.options!.map((x) => x.key)).toEqual(['fort', 'faible', 'laisser']);
       repondre(o, 'faible');
-      expect([porteurs(o, g), etat(o).pendingCorruption?.heroId]).toEqual([['faible'], 'faible']);
+      expect([porteurs(o, g), corruptionDue(etat(o))?.heroId]).toEqual([['faible'], 'faible']);
     } finally {
       o.partie.fermer();
     }
@@ -93,7 +94,7 @@ describe('la question de ce qui corrompt', () => {
     try {
       repondre(o, 'laisser');
       draineLeTour(o);
-      expect([porteurs(o, g), etat(o).pendingCorruption, etat(o).tourDeCampagne!.numero]).toEqual([[], null, numero + 1]);
+      expect([porteurs(o, g), corruptionDue(etat(o)), etat(o).tourDeCampagne!.numero]).toEqual([[], null, numero + 1]);
     } finally {
       o.partie.fermer();
     }

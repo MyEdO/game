@@ -46,9 +46,9 @@ export const carriereDeLaRecrue = (r: Pick<RecrueDeCarriere<Livre>, 'carriere'>,
 const gabaritsDe = (f: Pick<PorteurDeFiche, 'gabarits'> | undefined): string => (f?.gabarits ?? []).map((g) => g.id).join(' ');
 
 /** Ce qui apparie un membre à la recrue `r` : la carrière d'une recrue de la création (`carriereDeLaRecrue`), la créature
- *  d'une recrue de la donnée (`Combatant.creatureId`) et les gabarits de sa fiche, dans leur ordre. MyEdO/game#5958 ; CRB 113 ; MyEdO/game#7495 */
+ *  d'une recrue de la donnée (`Combatant.creatureId`), les gabarits de sa fiche, dans leur ordre, et le nom qu'elle porte. MyEdO/game#5958 ; CRB 113 ; MyEdO/game#7495 */
 const appariement = (r: RecrueDuProfil<Livre>, cat: Catalogue): ((h: Combatant) => boolean) =>
-  'fiche' in r ? (h) => h.creatureId === r.fiche.ref && gabaritsDe(h.porteurDeFiche) === gabaritsDe(r.fiche) : (h) => h.career === carriereDeLaRecrue(r, cat);
+  'fiche' in r ? (h) => h.creatureId === r.fiche.ref && gabaritsDe(h.porteurDeFiche) === gabaritsDe(r.fiche) && (r.fiche.nom === undefined || h.label === r.fiche.nom) : (h) => h.career === carriereDeLaRecrue(r, cat);
 
 /** Les recrues du profil `p` qu'aucun des membres vivants `vivants` ne couvre, dans leur ordre, chacun couvrant une recrue qui
  *  l'apparie (`appariement`), et les membres `enPlus` qui n'en couvrent aucune. */

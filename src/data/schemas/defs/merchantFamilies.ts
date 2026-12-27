@@ -27,7 +27,7 @@ const doc = document(
     }),
   },
   {
-    nomCourt: { label: 'nom sur l’onglet', texte: { regime: 'designation' } },
+    nomCourt: { label: 'Nom sur l’onglet', texte: { regime: 'designation' } },
     match: { label: 'Critère de rattachement', hint: 'Condition qui range un objet dans cette famille de présentation' },
   },
   {

@@ -6568,6 +6568,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "descRef": {
       "book": "livre-de-base",
       "ch": "23",

@@ -15,6 +15,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import type { Scene } from './monde/scene';
+import { corruptionsDues } from './corruptionDue.testkit';
 
 const DE = { talents: 'talent-du-noir', phenomene: 'lieu-du-neuf' };
 /** Le Domaine A est le Vent noir ; le Domaine B se focalise par lui ; le Domaine C n'a rien de lui. */
@@ -62,7 +63,7 @@ function poser(c: Combatant, { autres = [], enCombat = false, lieu }: { autres?:
   const tous = [c, ...autres];
   banc.setState({
     mode: 'exploration', enSceneDepuis: 0, scene: { ...SCENE, ...(lieu ? { magie: { phenomena: [{ id: lieu }] } } : {}) } as never,
-    party: tous.filter((x) => x.kind === 'heros'), pendingCascade: null, suspendedCascades: [], pendingCast: null, pendingLogQueue: [], pendingCorruption: null, corruptionQueue: [], journal: [], flags: {},
+    party: tous.filter((x) => x.kind === 'heros'), pendingCascade: null, suspendedCascades: [], pendingCast: null, pendingLogQueue: [], journal: [], flags: {},
     battle: enCombat ? { combatants: tous, order: tous.map((x) => x.id), turn: 0, round: 1, log: [], over: null, movementUsed: 0, movedPreAction: false, acted: false } as never : null,
   });
 }
@@ -72,7 +73,7 @@ function ouvert() {
   const etapes = g().pendingCascade?.participants ?? [];
   return {
     tirages: etapes.flatMap((p) => (p.incantationImparfaite ? [[p.incantationImparfaite.severity, p.incantationImparfaite.sujets ?? null]] : [])),
-    influences: [g().pendingCorruption, ...g().corruptionQueue].flatMap((p) => (p && p.kind !== 'seuil' ? [p.heroId] : [])),
+    influences: corruptionsDues(g()).flatMap((p) => (p && p.kind !== 'seuil' ? [p.heroId] : [])),
   };
 }
 type Pose = Parameters<typeof poser>[1];

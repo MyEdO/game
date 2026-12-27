@@ -24,6 +24,7 @@ import type { Combatant } from '../engine/types';
 import { findSpellById, type SpellData } from '../data';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { PASSE } from './laissezPasser.testkit';
+import { corruptionDue, corruptionsDues } from './corruptionDue.testkit';
 
 /** Trait de sauvegarde de fixture « 1d10 ≥ Indice » ; un Indice de 11 ne sauve jamais. LDB 85 l.98 */
 const SAUVEGARDE = idDeFixture('trait', 'sauvegarde-du-destin');
@@ -185,22 +186,21 @@ describe('cœur 4e : LDB 17 l.29-32', () => {
     expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: 'h1', source: 'hit' });
     expect(effetsEnAttente(banc), 'chemin : l’Exposition du Projectile attend').toContain('projectile');
     banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
-    expect([banc.getState().pendingCorruption, banc.getState().corruptionQueue, vivant(banc, 'h1').conditions, vivant(banc, 'h1').corruption ?? 0]).toEqual([null, [], [], 0]);
+    expect([corruptionDue(banc.getState()), corruptionsDues(banc.getState()).slice(1), vivant(banc, 'h1').conditions, vivant(banc, 'h1').corruption ?? 0]).toEqual([null, [], [], 0]);
   });
 
   it('l’Exposition d’un premier Projectile, sa Blessure soignée, reste quand le suivant est évité : LDB 17 l.32', () => {
     const { banc, mage } = combat('4e', [heros('h1', 3, { armour: { tete: 9, brasG: 9, brasD: 9, corps: 9, jambeG: 9, jambeD: 9 } })]);
     const h = vivant(banc, 'h1');
     lancer(banc, mage, [h], CORRUPTEUR);
-    const premier = banc.getState().pendingCorruption;
-    expect([premier?.level, banc.getState().pendingCascade], 'chemin : l’Exposition du premier Projectile due').toEqual(['mineure', null]);
+    expect(corruptionsDues(banc.getState()).map((d) => d.level), 'chemin : l’Exposition du premier Projectile due').toEqual(['mineure']);
     h.wounds.current = 12;
     lancer(banc, mage, [h], { ...CORRUPTEUR, damage: 40 });
-    avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100), () => 'subir');
-    expect(banc.getState().pendingFateSave, 'chemin : les deux instantanés égaux').toMatchObject({ source: 'hit', avantLeCoup: premier!.avantLeCoup });
+    while (banc.getState().pendingCascade && !banc.getState().pendingFateSave) avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100), () => 'subir');
+    expect(banc.getState().pendingFateSave, 'chemin : la mort du second').toMatchObject({ source: 'hit' });
     expect(effetsEnAttente(banc), 'chemin : celle du second attend').toContain('projectile');
     banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
-    expect([banc.getState().pendingCorruption?.level, banc.getState().corruptionQueue]).toEqual(['mineure', []]);
+    expect(corruptionsDues(banc.getState()).map((d) => d.level)).toEqual(['mineure']);
   });
 
   it('deux héros qui tombent dans la même résolution ont chacun leur fenêtre, sans écrasement', () => {

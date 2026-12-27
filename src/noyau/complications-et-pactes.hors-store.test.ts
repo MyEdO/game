@@ -101,7 +101,7 @@ function combat(pactes: string[] = [], groupesDeLaCible: string[] = [], characte
   const combatants = [lanceur, cible];
   const order = combatants.map((c) => c.id);
   banc.setState({
-    pendingCast: null, pendingCascade: null, suspendedCascades: [], pendingLogQueue: [], pendingCorruption: null, corruptionQueue: [],
+    pendingCast: null, pendingCascade: null, suspendedCascades: [], pendingLogQueue: [],
     mode: 'battle', scene: { ...emptyScene('dhar'), metresPerTile: 2 }, party: [lanceur], net: { ...g().net, gmSeat: 0 },
     battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as never,
   });

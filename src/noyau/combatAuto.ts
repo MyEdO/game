@@ -166,6 +166,16 @@ export const JET_AUTO: Record<NonNullable<CascadeStep['jet']>, AutoPolicy> = {
 const idDeLaRangeeDue = (rangees: readonly RangeeDeFenetre[] | undefined): string | undefined =>
   (rangees?.find((r) => r.interactive !== false && !r.result) ?? rangees?.[0])?.id;
 
+/** Les rangées `rangees` qui se jouent hors de la rangée désignée `pid`, telles que la fenêtre les rend. */
+const autresRangees = (rangees: readonly RangeeDeFenetre[] | undefined, pid: string | undefined): Pick<FenetreDuJeu, 'autres'> => {
+  const autres = (rangees ?? []).filter((r) => r.interactive !== false && r.id !== pid).map((r) => r.id);
+  return autres.length ? { autres } : {};
+};
+
+/** Le jet de toute la bande d'une étape, offert quand plusieurs de ses rangées restent à lancer. */
+const lancerLaBande = (etape: CascadeStep | undefined): GesteDuJeu[] =>
+  ((etape?.participants ?? []).filter((r) => r.interactive !== false && !r.result).length > 1 ? [{ verbe: NOM_DU_VERBE_DE_JET.lancer, flux: 'cascadeEnBande', toutes: true }] : []);
+
 /** Les gestes nommés par les seuls verbes `verbes` (aucun ne vise un flux de jet). */
 const nommes = (verbes: VerbesDeFenetre): GesteDuJeu[] => verbes.map((verbe) => ({ verbe }));
 
@@ -291,6 +301,8 @@ export interface FenetreDuJeu {
   gestes: readonly GesteDuJeu[];
   flux: readonly FlowKey[];
   pid?: string;
+  /** Les autres rangées qui se jouent : chacune garde les influences de son jet, avant et après lui. */
+  autres?: readonly string[];
   drive?: readonly GesteDuJeu[];
   etape?: CascadeStep;
 }
@@ -315,7 +327,11 @@ export function fenetreDuJeu(s: Jeu): FenetreDuJeu | null {
     const proprietaire = def.owner(s) ?? undefined;
     const pc = cle === 'cascade' ? s.pendingCascade : null;
     const avecPid = (pid: string | undefined) => (pid ? { pid } : {});
-    if (!pc) return { cle, proprietaire, gestes: gestesDeLaFenetre(def), flux: def.flux ?? [], ...avecPid(idDeLaRangeeDue(def.rangees?.(s))), drive: gestesDuDrive(def.auto) };
+    const avecRangees = (rangees: readonly RangeeDeFenetre[] | undefined) => {
+      const due = idDeLaRangeeDue(rangees);
+      return { ...avecPid(due), ...autresRangees(rangees, due) };
+    };
+    if (!pc) return { cle, proprietaire, gestes: gestesDeLaFenetre(def), flux: def.flux ?? [], ...avecRangees(def.rangees?.(s)), drive: gestesDuDrive(def.auto) };
     const etape = pc.participants[pc.cursor];
     if (etape?.jet) {
       const { flux, rangees, reactives = [] } = FENETRE_DU_JET[etape.jet];
@@ -326,7 +342,7 @@ export function fenetreDuJeu(s: Jeu): FenetreDuJeu | null {
         proprietaire,
         gestes: fermetureHoteDeToutResoudre(s, etape) ? [...gestes, TOUT_RESOUDRE] : gestes,
         flux: [...(reactive ? [reactive.flux] : []), flux],
-        ...avecPid(idDeLaRangeeDue(reactive ? reactive.rangees(s) : rangees?.(s))),
+        ...avecRangees(reactive ? reactive.rangees(s) : rangees?.(s)),
         drive: reactive?.drive ?? gestesDuDrive(JET_AUTO[etape.jet]),
         etape,
       };
@@ -338,7 +354,7 @@ export function fenetreDuJeu(s: Jeu): FenetreDuJeu | null {
     // Les issues d'une étape-jet hors de son défaut (`MonoSpec.issues`), un réglage `cascade.issue` chacune ; son défaut
     // est la validation de l'étape.
     const issues = etape?.target != null ? (etape.options ?? []).filter((o) => o.key !== etape.defaultChoice).map((o): GesteDuJeu => ({ verbe: VERBE_DE_REGLAGE, flux: 'cascade', reglage: 'issue', valeur: o.key })) : [];
-    return { cle, proprietaire, gestes: uniques([...(parInteraction?.gestes ?? []), ...issues, ...NAVIGATION_DE_CASCADE]), flux: [...new Set<FlowKey>([...(flux ? [flux] : []), 'cascade'])], ...avecPid(etape && parInteraction?.pid(etape)), ...(drive ? { drive } : {}), ...(etape ? { etape } : {}) };
+    return { cle, proprietaire, gestes: uniques([...lancerLaBande(etape), ...(parInteraction?.gestes ?? []), ...issues, ...NAVIGATION_DE_CASCADE]), flux: [...new Set<FlowKey>([...(flux ? [flux] : []), 'cascade'])], ...(etape?.participants ? avecRangees(etape.participants) : avecPid(etape && parInteraction?.pid(etape))), ...(drive ? { drive } : {}), ...(etape ? { etape } : {}) };
   }
   const hors = (HORS_MODAL as readonly HorsModalDef<(typeof HORS_MODAL)[number]['key']>[]).find((d) => d.tientLaMain && pendingOuvert(s[d.pendingKey]));
   if (hors) return { cle: hors.key, proprietaire: hors.owner(s), gestes: gestesDeLaFenetre(hors), flux: [], ...driveDeLIssue(hors) };
@@ -593,7 +609,6 @@ function gesteDeReprise(s: Jeu): ((get: Get) => void) | null {
     get().jetValider('cascade');
   };
   switch (f?.cle) {
-    case 'renier': return (get) => get().fenetreChoisir('renier', 'renier', false);
     case 'frappeMortelle': return (get) => enchainer(get().frapperEnBalayage, get, 'frappeMortelle');
     case 'secondeFrappe': return (get) => enchainer(get().frapperDeLaSecondeArme, get, 'secondeFrappe');
     case 'cibleDeMonture': return (get) => get().fenetreFermer('cibleDeMonture');

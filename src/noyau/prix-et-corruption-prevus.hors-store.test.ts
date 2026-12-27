@@ -36,7 +36,7 @@ import { t } from '../i18n';
 import { offerPricePct } from '../engine/seaVoyage';
 import type { Jeu } from './etat';
 import type { Combatant, ItemInstance, SkillInstance } from '../engine/types';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { corruptionDue, poserLeDeDeCorruption } from './corruptionDue.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -52,17 +52,16 @@ describe('la fenêtre de Corruption prévoit le gain que sa validation applique 
   /** Sigmund, sans Talent tiré, ouvert sur une Exposition Mineure ratée (+1 Point). */
   function expositionRatee(sigmund: Partial<Combatant> = {}, battle?: Partial<NonNullable<Jeu['battle']>>): Combatant {
     const h = Object.assign(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Sigmund', id: 'h-sigmund', seed: 101 }), sigmund);
-    set({ party: [h], journal: [], pendingCorruption: null, corruptionQueue: [], battle: battle ? { combatants: [h], ...battle } as Jeu['battle'] : null });
+    set({ party: [h], journal: [], pendingCascade: null, suspendedCascades: [], battle: battle ? { combatants: [h], order: [h.id], turn: 0, round: 1, log: [], ...battle } as Jeu['battle'] : null });
     applyEffects(get, set, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: h.id }]);
-    const pc = get().pendingCorruption;
-    if (pc) set({ pendingCorruption: { ...pc, roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) } });
+    if (corruptionDue(get())) poserLeDeDeCorruption(banc, { roll: 99, target: 30, sl: -7, success: false });
     return h;
   }
 
   /** La conséquence prévue est celle du fait que la validation applique : sa ligne au journal, son total sur la fiche. */
   function valideEtCompare(h: Combatant, prevu: FaitDeCorruption): void {
     const avant = h.corruption ?? 0;
-    get().jetValider('corruption');
+    get().jetValider('cascade');
     expect(get().journal, 'le fait prévu est celui que l’application journalise').toContainEqual(expect.objectContaining({ sorte: 'fait', fait: prevu }));
     expect(h.corruption ?? 0).toBe('total' in prevu ? prevu.total : avant);
   }
@@ -82,9 +81,9 @@ describe('la fenêtre de Corruption prévoit le gain que sa validation applique 
 
   it('une Exposition repoussée ne prévoit rien, et la validation n’applique rien', () => {
     const h = expositionRatee();
-    set({ pendingCorruption: { ...get().pendingCorruption!, roll: 5, target: 30, sl: drFixe(2), success: verdictFixe(true) } });
+    poserLeDeDeCorruption(banc, { roll: 5, target: 30, sl: 2, success: true });
     expect(consequences()).toEqual([]);
-    get().jetValider('corruption');
+    get().jetValider('cascade');
     expect(h.corruption ?? 0).toBe(0);
   });
 
@@ -93,7 +92,7 @@ describe('la fenêtre de Corruption prévoit le gain que sa validation applique 
     const sansRegles = { ...h, kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, followsCharacterRules: false } as Combatant;
     set({ party: [sansRegles] });
     expect(consequences()).toEqual([]);
-    get().jetValider('corruption');
+    get().jetValider('cascade');
     expect(sansRegles.corruption ?? 0).toBe(0);
     expect(get().journal, 'l’annonce de l’Exposition, et rien de la validation').toEqual([entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: h.id, nom: nomDe(h) }, test: 'exposition', niveau: 'mineure' })]);
   });

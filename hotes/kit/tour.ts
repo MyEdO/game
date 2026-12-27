@@ -377,15 +377,15 @@ export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: Dess
 }
 
 /** Un réglage d'un jet du flux `flux`, par l'id de son geste (`jetRegler@<flux>#<réglage>`). */
-const REGLAGE = (flux: 'attaque' | 'cascade' | 'corruption' | 'defense' | 'incantation' | 'manoeuvreDuNavire' | 'test' | 'testEtendu' | 'tirDeBatterie' | 'chansonDeMarin') => (reglage: string) => `jetRegler@${flux}#${reglage}`;
+const REGLAGE = (flux: 'attaque' | 'cascade' | 'defense' | 'incantation' | 'manoeuvreDuNavire' | 'test' | 'testEtendu' | 'tirDeBatterie' | 'chansonDeMarin') => (reglage: string) => `jetRegler@${flux}#${reglage}`;
 const REGLAGE_D_ATTAQUE = REGLAGE('attaque');
 const REGLAGE_DE_DEFENSE = REGLAGE('defense');
 
-/** Les choix d'une fenêtre, chacun en cartes : l'issue du Destin, renier une mutation, la cible d'un cavalier,
+/** Les choix d'une fenêtre, chacun en cartes : l'issue du Destin, la cible d'un cavalier,
  *  qui agit en premier et la visée préemptée au début du round, l'alternative qu'une étape pose, l'usage de la Détermination, la voie du désengagement, du
  *  Contre-sort, le Sort à dissiper, l'effet d'une Incantation Critique. */
 const CHOIX_EN_CARTES = [
-  'fenetreChoisir@destin#issue', 'fenetreChoisir@renier#renier', 'fenetreChoisir@cibleDeMonture#cible', 'fenetreChoisir@debutDuRound#promouvoir',
+  'fenetreChoisir@destin#issue', 'fenetreChoisir@cibleDeMonture#cible', 'fenetreChoisir@debutDuRound#promouvoir',
   'fenetreChoisir@debutDuRound#viser', 'fenetreChoisir@determination#usage', 'fenetreChoisir@desengagement#voie', 'fenetreChoisir@contreSort#voie',
   'fenetreChoisir@dissipation#sort', REGLAGE('incantation')('effetCritique'), 'jetRegler@cascade#choix',
 ];
@@ -419,7 +419,7 @@ export const FENETRE_DE_COMBAT = {
         sorte: { zone: 'fenetre.corps', ids: ['sorte'] },
         figure: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique'), REGLAGE_D_ATTAQUE('localisationAuPalier')] },
         termes: { zone: 'fenetre.corps', ids: ['terme/'] },
-        cartes: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('reaction'), REGLAGE('corruption')('nature')] },
+        cartes: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('reaction')] },
         cartesAuSurvol: { zone: 'fenetre.reglages', ids: [REGLAGE('chansonDeMarin')('chanson')] },
         equipage: { zone: 'fenetre.reglages', ids: [REGLAGE('manoeuvreDuNavire')('virage'), REGLAGE('manoeuvreDuNavire')('distance'), REGLAGE('tirDeBatterie')('munition')] },
         reglages: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('arme'), REGLAGE_D_ATTAQUE('atoutOptionnel'), REGLAGE('cascade')('voie'), REGLAGE('test')('voie')] },

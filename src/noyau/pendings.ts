@@ -699,41 +699,14 @@ export interface ExpositionDUnLie {
   subies: number;
   tests: number;
 }
-/** Exposition à une Influence corruptrice (LDB 19 l.23-75) ou seuil « Corrompu » (LDB 19 l.70). Lancer →
- *  Chance → Appliquer (gainCorruption). La suite que la source impose (`SuiteDeCorruption`) voyage exposition → seuil →
- *  mutation. */
-export interface PendingCorruption extends Partial<CibleMesuree>, Pick<PendingBase, 'decidee'>, SuiteDeCorruption {
-  heroId: string;
-  /** 'exposition' (défaut — LDB 19 l.23-75 : Test pour ne pas GAGNER de Points) ou
-   *  'seuil' (LDB 19 l.70 : Test au franchissement — échec → « Je te renie ! »/mutation). */
-  kind?: 'exposition' | 'seuil';
-  /** Niveau d'exposition — EXPOSITION seulement (absent au seuil). */
-  level?: import('../engine/corruption').ExposureLevel;
-  /** Nature de l'Influence (`NATURES_D_INFLUENCE`) — EXPOSITION seulement : la clé du Test de
-   *  `influences-corruptrices` retenu. */
-  nature?: import('../data/schemas/grammaire/valeurs').NatureDInfluence;
-  /** Test de la fiche à cette clé (`influences-corruptrices`, ou `corrompu` au seuil), posé par son
-   *  producteur (`testDExposition`, `gainCorruption`). */
-  test: TestNomme;
-  /** Le nom de ce qui expose (`SourceDExposition.origine`). EXPOSITION seulement. */
+/** Ce que la source d'un Test de Corruption impose et que ses étapes gardent, exposition → seuil → mutation (`CascadeStepMeta.corruption`). LDB 19 l.29-70 */
+export interface CorruptionDue extends SuiteDeCorruption {
+  /** Le nom de ce qui expose (`SourceDExposition.origine`). */
   origine?: string;
-  /** EXPOSITION : les Points en plus que coûte un échec (op `corruptionExposure.surEchec`). Salzenmund 24 l.28 */
+  /** Les Points en plus que coûte un échec (op `corruptionExposure.surEchec`). Salzenmund 24 l.28 */
   surEchec?: number;
   /** La mutation qu'impose l'échec du Test de seuil (op `corruptionExposure.mutation`). SYL 35 l.97 */
   mutation?: Id<'mutation'>;
-  /** Le Domaine du Sort dont le lancer expose (`JetDeTest.domaine`). HEPG 40 */
-  domaine?: string;
-  roll?: number;
-  sl?: DR;
-  success?: Verdict;
-  rerolled?: boolean;
-  /** Menace du talent « Résistance (Menace) » (LDB 10) couverte par CE Test : `corruption` (exposition,
-   *  l.23-75 — résister au GAIN de Points) ou `mutation` (seuil, l.70 — l'échec fait MUTER). Posé à
-   *  l'ouverture ; offre l'issue décidée via `jetDeciderLIssue('corruption', …)`. */
-  menace?: MenaceId;
-  /** Le porteur tel qu'avant le coup qui a posé cette fenêtre (`releverLesCorruptionsDuCoup`), marque de
-   *  `CritiqueSuspendu.avantLeCoup` ; absent, elle n'est due à aucun coup. LDB 17 l.32 */
-  avantLeCoup?: Combatant;
 }
 /** L'illusion d'une Blessure critique, son Sort compris. RM 48 l.403-405 */
 export type IllusionDeCritique = NonNullable<Extract<GameOp, { op: 'blessureCritique' }>['illusoire']> & { sort: SortDeLIllusion };
@@ -1417,17 +1390,6 @@ export interface PendingMiscastStep {
   peche?: number;
   /** L'écrit à achever où le Sort `sort` s'inscrivait : l'Imparfaite ignorée l'inscrit, subie elle le détruit. VDM 12 l.79 */
   inscription?: { uid: string; sort: { id: string } };
-}
-/** « Je te renie ! » (LDB 17 l.67) : le héros a échoué au Test `corrompu` du seuil de Corruption —
- *  il choisit entre SUBIR la mutation et la REFUSER (1 Point de Résilience ; il ne perd alors aucun
- *  Point de Corruption). */
-export interface PendingRenounce extends SuiteDeCorruption {
-  heroId: string;
-  /** Jet du Test `corrompu` raté (affichage). */
-  testRoll: number;
-  testTarget: number;
-  /** Cf. `PendingCorruption.mutation`. */
-  mutation?: Id<'mutation'>;
 }
 /** Le choix d'un défenseur qui a obtenu un Critique en parant avec une arme Piège-lame face à une arme à lame : le Coup
  *  Critique, ou piéger la lame. LDB 62 l.278-280 ; LDB 14 l.3 ; CRB 086 l.270-272 */
@@ -2455,6 +2417,7 @@ export interface CascadeStepMeta {
     | import('../engine/types').TransmetteurDeMaladie | import('./verdictsDInterlude').CibleDeDressage
     | Cloture[]
     | ColonnesDeMutation
+    | CorruptionDue
     | CoupALocaliser
     | CoupRetenu
     | { compagnie: IdDeCompagnie; proie: IdDeCompagnie }
@@ -2863,6 +2826,8 @@ export interface CascadeStepMeta {
   /** Le vote d'une série `volontaireDeFlux` est unanime : sa dernière étape joue l'option que tous ont prise, sinon la
    *  dernière ; absent, la feuille de la première option se joue sur chacun de ceux qui l'ont prise. ADE3 09 l.139 */
   flowUnanime?: true;
+  /** Ce que la source impose au Test de Corruption de l'étape, et à sa suite. LDB 19 l.29-70 */
+  corruption?: CorruptionDue;
   /** Le gain que pare une étape `paradeDeLaCorruption`. HEPG 48 l.33 */
   gainPare?: GainPare;
   /** Chaque votant d'une série `volontaireDeFlux` décide pour lui seul et porte l'option qu'il a prise. HEPG 49 l.45 */
@@ -3311,6 +3276,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   committed?: boolean;
   /** L'étape reste due quand on quitte le combat où elle s'est ouverte (`dropBattleSequences`). */
   survitAuCombat?: true;
+  /** L'étape se joue quand rien d'autre n'attend dans sa séquence : ce qui y entre passe devant, et une troncature la garde
+   *  (`cascade.enFinDeSequence`). LDB 17 l.32 : ce qu'un coup laisse se tranche avant elle. */
+  attendLaFin?: true;
   /** L'étape s'annule avant son dé (`annulerLEtapeCourante`) : elle se valide sans jet, son applier n'y faisant rien,
    *  et les étapes de `remplacement` prennent sa place. */
   annulable?: { remplacement?: readonly CascadeStep[] };

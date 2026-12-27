@@ -214,9 +214,11 @@ describe('l’IA et les francs-tireurs', () => {
       expect(francs(), 'aucun à l’ouverture').toEqual([]);
       membres().forEach((h, i) => enrichir(h, i ? 0 : couronnes));
       auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
-      // L'entretien des nuits tient la main : le tour dû se joue à l'avance suivante (`tourJouable`).
-      avancer(o, SEMAINE);
-      avancer(o, 1);
+      // Une recrue par tour, un départ d'abord remplacé ; l'entretien des nuits tient la main : le tour dû se joue à l'avance suivante (`tourJouable`).
+      for (let n = 0; n < 4 && (!n || francs().length < attendus.length); n++) {
+        avancer(o, SEMAINE);
+        avancer(o, 1);
+      }
       expect(francs().map((h) => [h.creatureId, !!h.gages])).toEqual(attendus.map((id) => [id, true]));
       if (couronnes) expect(toBrass(bourseOf(francs()[0]!)), 'la prime et la semaine').toBeGreaterThanOrEqual(5 * toBrass(contratDe(francs()[0]!, actorStatus(francs()[0]!, CATALOGUE), CATALOGUE).semaine));
       o.partie.fermer();

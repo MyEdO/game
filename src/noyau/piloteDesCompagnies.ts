@@ -56,7 +56,7 @@ import { refusDeLaPrise } from '../engine/careerSlots';
 import { planDe } from './monde/planDuNiveau';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
-import { creerLaCompagnie, optionsDuMembre, refusComposition } from './partyFlow';
+import { creerLaCompagnie, optionsDuMembre, refusComposition, type OptionsDeRecrutement } from './partyFlow';
 import { hommesAMobiliser, mobiliser, mobiliserLaTroupe } from './garde';
 
 /** Un tour de compagnie se joue-t-il sur `s` : hors combat, étal fermé, aucune fenêtre qui tienne la main. */
@@ -138,15 +138,15 @@ export const estFrancTireur = (r: RecrueDuProfil<Livre>, cat: Catalogue): boolea
  *  compagnie `compagnie`, sous la graine que l'état du tirage de la partie `graine`, lu sans tirer (`RNGAGraine.graine`,
  *  celui que la save garde), la compagnie, le marqueur `marque` et le rang de la recrue dérivent (`hashSeed`), par sa
  *  faction, celle du groupe pour des candidats (`Compagnie.candidats`) ; à gages, sauf parmi des candidats, un franc-tireur (`estFrancTireur`)
- *  et, sous la règle `solde-des-hommes-de-main`, tout membre d'une bande qui a son chef (`optionsDuMembre`, MyEdO/game#7875) ; rend si le
+ *  et, sous la règle `solde-des-hommes-de-main`, tout membre d'une bande qui a son chef (`optionsDuMembre`, MyEdO/game#7875), sous le `contrat` qu'il tient déjà ; rend si le
  *  recrutement l'admet. Un refus se tait, il se lit à l'état inchangé, comme celui du pilote IA en combat. */
-function engagerLaRecrue(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>, r: RecrueDuProfil<Livre>, graine: number, marque: string): boolean {
+function engagerLaRecrue(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>, r: RecrueDuProfil<Livre>, graine: number, marque: string, contrat: Pick<OptionsDeRecrutement, 'dejaPaye'> = {}): boolean {
   const s = lire();
   const candidats = compagnieParId(s, compagnie)?.candidats;
   const employeur = candidats ? s.compagnieDuGroupe : compagnie;
   const options = candidats ? {} : estFrancTireur(r, s.catalogue) ? { aGages: true } as const : regle('solde-des-hommes-de-main', s.catalogue) ? optionsDuMembre(s, compagnie) : {};
   const engagement = s.leverUneRecrue(() => engagementDeLaRecrue(s, lire(), r, hashSeed(`recrue/${graine}/${compagnie}/${marque}/${p.recrues.indexOf(r)}`), compagnieParId(s, employeur)?.faction), compagnie);
-  return engagement !== undefined && jouer(WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros(engagement, compagnie, options)) === null;
+  return engagement !== undefined && jouer(WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros(engagement, compagnie, options.aGages ? { ...options, ...contrat } : options)) === null;
 }
 
 /** Engage à la compagnie `compagnie`, à sa pose, les recrues `recrues` de son profil `p` qui lui manquent
@@ -163,7 +163,7 @@ export function engagerLEffectifDeDepart(get: Get, set: Set, compagnie: IdDeComp
   const engager = (r: RecrueDuProfil<Livre>, marque: string): boolean => {
     if (hommesAMobiliser(get(), compagnieParId(get(), compagnie)!) === 0) return false;
     const avant = vivants().length;
-    const admise = engagerLaRecrue(get, jouer, compagnie, p, r, graine, marque);
+    const admise = engagerLaRecrue(get, jouer, compagnie, p, r, graine, marque, { dejaPaye: true });
     if (vivants().length > avant) mobiliser(get, set, compagnie);
     return admise;
   };

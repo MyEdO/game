@@ -34,13 +34,18 @@ import { bouton, entite, ligne, puce, type Bouton, type Choix, type Element, typ
 import { reservesDuPorteur } from './fiche';
 import type { FenetreADessiner } from './gestes';
 import type { Projection } from './projection';
+import { enjeuDuTest } from './rencontre';
 
 type Fenetre = Pick<ZonesDeLEcran, 'fenetre.titre' | 'fenetre.etape' | 'fenetre.corps' | 'fenetre.reglages' | 'fenetre.gestes'>;
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
 
-/** La fenêtre de `s` n'a-t-elle rien à faire lire (`tirageSansLecture`) : son hôte en joue le geste. MyEdO/game#7875 */
-export const fenetreSansLecture = (s: Partie): boolean => tirageSansLecture(s);
+/** La fenêtre de `s` n'a-t-elle rien à faire lire (`tirageSansLecture`), ni la Corruption qu'elle fait passer aucun point de Chance à
+ *  recevoir (`enjeuDuTest`) : son hôte en joue le geste, le journal dit le reste. MyEdO/game#7875 */
+export function fenetreSansLecture(s: Partie): boolean {
+  const etape = s.pendingCascade?.participants[s.pendingCascade.cursor];
+  return tirageSansLecture(s) || (etape?.kind === 'expositionALaCorruption' && enjeuDuTest(s, etape) !== 'aDecider');
+}
 
 /** Le dessin d'une conséquence, par le genre de son fait ; un État porte le sien, un autre genre s'écrit. */
 const ICONE_DU_FAIT: Partial<Record<string, string>> = { localisation: 'action/viser', avantage: 'action/tester', prix: 'marchand/pieces' };
@@ -237,7 +242,7 @@ function jets(etat: Partie, p: Projection, corps: readonly Element[], titre: str
     ...(marche ? marchandage(marche, corps, tombe) : []),
     ...corps.filter((e) => e.type === 'puce' && e.id.startsWith('jets/')).map((e, k) => ({ ...e, id: `modificateur/${k}` })),
     ...(enjeux.length ? [entite('enjeu', premier.poste!.nom, enjeux.map(({ genre, titre, effet }, k) => puce(`enjeu/${k}`, titre || t(`ecran.jet.${genre === 'reussite' ? 'reussite' : 'echec'}`), effet)))] : []),
-    ...corps.filter((e) => e.type === 'entite' && e.id === 'enjeu'),
+    ...corps.filter((e) => e.type === 'entite' && sous('enjeu')(e)),
     ...consequences(etat, p),
     ...opposition(p.jets[0], premier === fige ? 0 : 1, premier.ton === 'reussite'),
     ...(tombe ? issues.map((e) => ({ ...e, id: 'issue' })) : []),

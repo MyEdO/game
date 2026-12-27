@@ -500,7 +500,7 @@ const RECOUVRES: readonly (readonly [string, string, string])[] = [
  */
 const ZEROS: Readonly<Record<string, readonly string[]>> = {
   ActivityDef: ['coeur', 'rounds', 'stakeForm'],
-  BookData: ['dir', 'language', 'niveauDeSection', 'pdf', 'teneur', 'titresCites'],
+  BookData: ['dir', 'niveauDeSection', 'pdf', 'teneur', 'titresCites'],
   CareerData: ['coeur'],
   CreatureData: ['provenanceDeLAjustement', 'provenanceDesMilieux'],
   DetailRecipe: ['courses', 'timber'],
@@ -532,7 +532,6 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
 const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'ActivityDef.coeur': 'lu sous la vue structurelle `{ source, coeur }` par `coeurDeLEntree` (`src/data/schemas/catalogue/catalogue.ts`), qui sert `offertASonEdition` (ADE3 24 l.26-30)',
   'BookData.dir': 'lu sous la vue `EntreeDeLivre` par `estLivreExtrait` (`src/data/schemas/source/livre-extrait.ts`) et `scripts/raw/_lib.mjs`',
-  'BookData.language': 'lu par `scripts/docs/build-ajouter-donnee.mjs`, sur le registre JSON',
   'BookData.niveauDeSection': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#niveauxDeSectionDe`',
   'BookData.pdf': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#pdfDe`',
   'BookData.teneur': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#teneursDe`',

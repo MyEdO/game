@@ -49,7 +49,7 @@ it.each([[1, true], [0, false]])('hors combat, le Test d’un meneur se jette sa
   expect(demandeLeJoueur(banc.getState(), fenetre()), 'le dé pas encore jeté').toBe(false);
   imposerLesD100(99);
   const lancer = fenetre().gestes.find((g) => g.verbe === 'jetLancer')!;
-  banc.getState().jetLancer(lancer.flux as never);
+  banc.getState().jetLancer(lancer.flux as never, banc.getState().pendingCascade!.participants[0].id);
   expect([banc.getState().pendingCascade!.participants[0].result?.success, demandeLeJoueur(banc.getState(), fenetre())]).toEqual([false, arrete]);
 });
 

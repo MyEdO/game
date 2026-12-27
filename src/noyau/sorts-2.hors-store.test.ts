@@ -344,7 +344,6 @@ describe('Shyish, le Domaine de la Mort', () => {
     const combat = auCombat(E('a', 3), E('p', 4, { traits: [{ id: 'peur', value: 2 }], causesPeur: 2 } as never), E('t', 7, { traits: [{ id: 'terreur', value: 2 }], causesTerreur: 2 } as never));
     lancer(combat, 'apercu-de-la-mort', { cible: 'p', de: RATE });
     donnerUnTourNeuf(combat.banc, 'l');
-    lesDesA(REUSSIT, REUSSIT, () => { combat.banc.getState().jetLancer('corruption'); combat.banc.getState().jetValider('corruption'); });
     lancer(combat, 'traitre-de-tarn', { cible: 'a', de: RATE });
     donnerUnTourNeuf(combat.banc, 'l');
     expect(hasTrait(combat.qui('a').traits, 'desespoir', CAT)).toBe(true);

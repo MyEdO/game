@@ -8,13 +8,14 @@ import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Appel, Bouton, Element, Jeu } from '../../src/hote/elements';
 import type { RencontreEnScene } from '../../src/hote/rencontreEnScene';
 import type { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
+import { bandeAuJet, deLaRangee, rangeesDeLaBande } from './bandeAuJet';
 import { designe, dessinerLesElements, joue, type DessinsDeLHote } from './elements';
 import { auDe, estUneQuestion } from './epreuve';
 import { jetDeScene } from './jetDeScene';
 import { esc } from './kit';
 import { appelDeScene, ligneDeScene, outilsDeScene, panneauDeScene, pucesDeScene, rondDeScene } from './piecesDeScene';
 
-const VALIDER_LE_JET: typeof NOM_DE_VERBE.jetValider = 'jetValider';
+const VALIDER_LE_JET: typeof NOM_DE_VERBE.jetValider = 'jetValider', LANCER_LE_JET: typeof NOM_DE_VERBE.jetLancer = 'jetLancer';
 type Zones = Partial<Pick<ZonesDeLEcran, 'groupe.heros' | 'fenetre.titre' | 'fenetre.etape' | 'fenetre.corps' | 'fenetre.reglages' | 'fenetre.gestes'>>;
 /** `passe` : la fenêtre n'a rien à faire lire, l'écran en joue le geste (`passerLaPauseNue`). */
 export interface VueDeLaFenetre { zones: Zones; rencontre: RencontreEnScene | null; refus: string | null; passe?: boolean }
@@ -72,7 +73,10 @@ export function fenetreDeScene({ zones: z, rencontre, refus, passe }: VueDeLaFen
   const intitule = titres.map((l) => l.texte).join(' '), question = estUneQuestion(titres);
   const heros = z['groupe.heros'] ?? [];
   const questions = [...heros.flatMap((h) => questionsDe(h.elements, h.nom)), ...questionsDe([...corps, ...reglages, ...gestes])];
-  const boutons = [...heros.flatMap((h) => h.elements), ...gestes].filter((e): e is Bouton => e.type === 'bouton' && !('fiche' in e.jeu));
+  // En bande, chacun met sa Chance à sa ligne, et un seul bouton lance tous les dés.
+  const bande = rangeesDeLaBande(z), tousLesDes = bande.length > 0 && gestes.some((e) => e.id === `${LANCER_LE_JET}@cascadeEnBande*`);
+  const boutons = [...heros.flatMap((h) => h.elements), ...gestes].filter((e): e is Bouton => e.type === 'bouton' && !('fiche' in e.jeu)
+    && !deLaRangee(e, bande) && !(tousLesDes && e.id === `${LANCER_LE_JET}@cascadeEnBande`));
   const lance = auJet(z), placee = lance || corps.some(estPlace), dansLeCorps = placee ? [] : corps;
   const reste = [...dansLeCorps, ...reglages, ...gestes].filter((e) => e.type !== 'ligne' && e.type !== 'choix' && e.type !== 'liste' && e.type !== 'bouton');
   const jete = lance ? [...corps, ...heros.flatMap((h) => h.elements)].find((e) => e.type === 'jet') : undefined;
@@ -92,6 +96,6 @@ export function fenetreDeScene({ zones: z, rencontre, refus, passe }: VueDeLaFen
   const nue = passe || corps.every((e) => e.id === 'annonce') && !!premier && !questions.length && !reste.length && !demande && !autres.length;
   return `<div class="gs-devant gs-chrome gs-fenetre${lance ? ' au-jet' : ''}${nue ? ' nue' : ''}">${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}${panneauDeScene({
     titre: question ? jete?.libelle ?? MOTS.decision : intitule, sousTitre: rencontre && `${rencontre.lieu} · ${rencontre.vous}`, pied,
-    corps: (rencontre ? enFace(rencontre, d) : '') + (placee ? jetDeScene(z, [demande, situe.includes(intitule) ? '' : situe].filter(Boolean).join(' · '), d) : '') + dits.filter((x) => x && (question || x !== intitule)).map((x) => `<p>${esc(x)}</p>`).join('') + (reste.length ? `<div class="gs-pieces">${dessinerLesElements(reste, d)}</div>` : ''),
+    corps: (rencontre ? enFace(rencontre, d) : '') + (bande.length ? bandeAuJet(z, bande, d) : placee ? jetDeScene(z, [demande, situe.includes(intitule) ? '' : situe].filter(Boolean).join(' · '), d) : '') + dits.filter((x) => x && (question || x !== intitule)).map((x) => `<p>${esc(x)}</p>`).join('') + (reste.length ? `<div class="gs-pieces">${dessinerLesElements(reste, d)}</div>` : ''),
   }, d)}</div>`;
 }

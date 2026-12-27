@@ -88,10 +88,6 @@ export interface ChoixDesFenetres {
     /** LDB 17 l.29-32 ; `accepter` : le héros meurt. */
     issue: FateSaveOption | 'accepter';
   };
-  renier: {
-    /** LDB 17 l.67 ; `false` : la mutation se développe. */
-    renier: boolean;
-  };
   cibleDeMonture: {
     /** LDB 14 l.181 */
     cible: IdDuCoupleMonte;
@@ -394,7 +390,6 @@ const marche = { offre: reprenableParLeMonde, porteur: reprenableParLeMonde, enc
 /** La déclaration de chaque choix, table TOTALE sur `ChoixDesFenetres`. */
 export const CHOIX_DES_FENETRES = {
   destin: { issue: clot },
-  renier: { renier: clot },
   cibleDeMonture: { cible: clot },
   conseil: { paie: clotParLeMonde },
   relacheATerre: { accorder: clotParLeMonde },

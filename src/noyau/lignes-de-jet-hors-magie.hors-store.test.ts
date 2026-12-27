@@ -33,6 +33,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { Jeu } from './etat';
 import { poserFicheDeTest, restaurerFiche } from '../engine/ficheDeTest.testkit';
+import { corruptionDue } from './corruptionDue.testkit';
 
 afterEach(() => { restaurerFiche(); });
 
@@ -136,24 +137,21 @@ describe('flux sur l’acteur vivant : la cible annoncée par le lecteur est cel
     expect(cibleMesuree(fleeTouche(banc.getState().pendingDisengage!)!.jet as { target: number; clamped?: number })).toEqual(annoncee);
     expect(enVue, 'jetsEnVue').toBe(annoncee.target);
   });
+});
 
-  it('Corruption (nature spirituelle) : la ligne du Test retenu = la cible du jet', () => {
-    poserFicheDeTest();
+describe('flux figés : la ligne posée à l’ouverture est celle que le résolveur jette', () => {
+  it('Corruption : Exténué après l’ouverture, la rangée garde la cible posée, que le dé vise', () => {
     const banc = ouvrirLeBanc();
     banc.setState({ battle: null, party: [heros()] });
     banc.getState().ensemencerLeTirage(13);
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'spirituelle', heroId: 'h' }]);
+    const posee = corruptionDue(banc.getState())!.target;
     exterue(banc, 'h');
-    const annoncee = cibleMesuree(ligneDuTestNomme(acteur(banc.getState(), 'h'), banc.getState().pendingCorruption!.test, banc.getState().catalogue));
-    const enVue = cibleEnVue(banc.getState(), 'corruption', 'h');
-    banc.getState().jetLancer('corruption');
-    const pc = banc.getState().pendingCorruption!;
-    expect(cibleMesuree({ target: pc.target!, clamped: pc.clamped })).toEqual(annoncee);
-    expect(enVue, 'jetsEnVue').toBe(annoncee.target);
+    expect(cibleEnVue(banc.getState(), 'cascadeEnBande', 'h'), 'jetsEnVue').toBe(posee);
+    banc.getState().jetLancer('cascadeEnBande', 'h');
+    expect(corruptionDue(banc.getState())!.target).toBe(posee);
   });
-});
 
-describe('flux figés : la ligne posée à l’ouverture est celle que le résolveur jette', () => {
   it('Main ensanglantée : Exténué après l’ouverture, la ligne figée reste la cible du jet', () => {
     const banc = ouvrirLeBanc();
     const h = heros('h', { handGates: ['main'] } as Partial<Combatant>);

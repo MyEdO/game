@@ -337,6 +337,7 @@ import type { SuiteDeBataille } from './massBattleFlow';
 import { buildActorView } from '../engine/actorView';
 import type { ActorView } from '../engine/flowCore';
 import { corruptionGain } from '../engine/corruption';
+import { expositionsDues, nAttendQueDesExpositions } from './corruptionFlow';
 import { poserInconscientSiAbsent } from '../engine/conditions';
 import { fateSaveOrDie, survivreParLeDestin } from '../engine/fortune';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -2674,10 +2675,14 @@ function fuirAuLieuVoisin(get: Get, set: Set, id: IdDeCompagnie): void {
   logerLaCompagnieASonLieu(get, set, id);
 }
 
+/** Le rapport d'un lieu attend-il la séquence en cours ? Des Expositions seules ne le retiennent pas : celles de tous les lieux du tour
+ *  tiennent en une fenêtre. MyEdO/game#7875 */
+const unLieuAttend = (s: Jeu): boolean => sequenceEnAttente(s) && !nAttendQueDesExpositions(s);
+
 /** Ce que rapporte le lieu `lieu` (`MapPlace.rapporte`) à la bande qui le tient, présente ou non : parmi les compagnies que
  *  désigne son tenant (`tenantDeLaCompagnie`) et qui ont un membre debout (`membresDebout`), celle qui se tient au lieu,
  *  sinon la première ; le Flow porté par son membre debout de moindre Corruption, le premier
- *  à égalité, chaque Exposition qu'il doit encore (`pendingCorruption`, `corruptionQueue`) comptée à son pire gain
+ *  à égalité, chaque Exposition qu'il doit encore (`expositionsDues`) comptée à son pire gain
  *  (`corruptionGain`), puis son rapport (`direLeRapport`). Sans elle, rien. MyEdO/game#7431 */
 function rapporterLeLieu(get: Get, set: Set, lieu: IdDeLieu): void {
   const s = get();
@@ -2686,8 +2691,8 @@ function rapporterLeLieu(get: Get, set: Set, lieu: IdDeLieu): void {
   const tenantes = s.compagnies.filter((c) => tenantDeLaCompagnie(s, tenant, c) && aUnMembreDebout(s, c.id));
   const c = tenantes.find((x) => x.position?.lieu === lieu) ?? tenantes[0];
   if (!c) return;
-  const dues = [...(s.pendingCorruption ? [s.pendingCorruption] : []), ...s.corruptionQueue];
-  const corruption = (h: Combatant) => dues.reduce((n, due) => (due.heroId === h.id && due.level ? n + corruptionGain(due.level, false, 0, catalogueDu(s), due.surEchec) : n), h.corruption ?? 0);
+  const dues = expositionsDues(s);
+  const corruption = (h: Combatant) => dues.reduce((n, due) => (due.heroId === h.id ? n + corruptionGain(due.level, false, 0, catalogueDu(s), due.surEchec) : n), h.corruption ?? 0);
   const porteur = membresDebout(s, c.id).reduce((moindre, h) => (corruption(h) < corruption(moindre) ? h : moindre));
   const avant = { argent: bourseBrass(porteur), objets: comptesDesObjets(porteur) };
   const applique = runFlow(get, set, garanti(place.rapporte, lieu, 'ce que rapporte le lieu'), place.label, { heroId: porteur.id });
@@ -4132,10 +4137,10 @@ export const TABLES = {
     /** La suite de la fouille du vainqueur, sa séquence jouée (`reprendreApresLeLieu`) — verbe de CLÔTURE (#1508). MyEdO/game#5274 */
     reprendreApresLeLieu: (get, set) => reprendreApresLeLieu(get, set),
     /** Ce que rapporte un lieu tenu, avant la justice du tour — verbe de CLÔTURE (#1508) : tant qu'une séquence attend, il s'y
-     *  confie. MyEdO/game#7431 */
-    rapporterLeLieu: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : rapporterLeLieu(get, set, fin.lieu)),
+     *  confie (`unLieuAttend`). MyEdO/game#7431 */
+    rapporterLeLieu: (get, set, fin) => (unLieuAttend(get()) ? confierLaSuite(set, [fin]) : rapporterLeLieu(get, set, fin.lieu)),
     /** Le rapport d'un lieu après ce qu'il vaut à sa bande — verbe de CLÔTURE (#1508). MyEdO/game#7431 */
-    direLeRapport: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : direLeRapport(get, set, fin)),
+    direLeRapport: (get, set, fin) => (unLieuAttend(get()) ? confierLaSuite(set, [fin]) : direLeRapport(get, set, fin)),
     /** Le pas du tour reprend APRÈS l'entretien de son temps — verbe de CLÔTURE (#1508). */
     reprendreLeTour: (get, set, { morts }) => reprendreLeTour(get, set, new Set(morts)),
     /** L'issue de la bataille où le groupe a joué la première rencontre en attente (`ouvrirLaBataille`) : le groupe

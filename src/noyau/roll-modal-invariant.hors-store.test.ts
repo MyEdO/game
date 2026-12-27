@@ -39,6 +39,7 @@ import { COND, poserLEtat, projeterLesEtats } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { corruptionDue } from './corruptionDue.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -187,7 +188,7 @@ function freshCombat() {
   enemies.slice(1).forEach((e) => (e.dead = true)); // une seule source ennemie
   H.pos = { x: 10, y: 10 };
   E.pos = { x: 20, y: 20 };
-  set({ battle: { ...b }, pendingCascade: null, pendingCorruption: null, pendingDefense: null, pendingLogQueue: [], net: { ...get().net, gmSeat: undefined } });
+  set({ battle: { ...b }, pendingCascade: null, pendingDefense: null, pendingLogQueue: [], net: { ...get().net, gmSeat: undefined } });
   return { H, E };
 }
 
@@ -258,14 +259,14 @@ function behavioralFloor(): void {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'C', seed: 1 });
     hero.aiControlled = silence; // volet (d) : ré-silençage réel
     hero.characteristics.endurance = 1; hero.characteristics['force-mentale'] = 1; hero.corruption = 5; // seuil 0 → dépassé
-    set({ party: [hero], battle: null, pendingCorruption: null, net: { ...get().net, gmSeat: undefined } });
+    set({ party: [hero], battle: null, pendingCascade: null, suspendedCascades: [], net: { ...get().net, gmSeat: undefined } });
     gainCorruption(get, set, hero, 1);
-    expect(get().pendingCorruption, 'seuil de Corruption doit REMONTER').toBeTruthy();
+    expect(corruptionDue(get()), 'seuil de Corruption doit REMONTER').toBeTruthy();
   }
 }
 
 describe('Surfaçage « remonte-à-un-humain » — behavioral (b) + garde-du-garde (d)', () => {
-  beforeEach(() => { silence = false; set({ battle: null, pendingCascade: null, pendingCorruption: null }); });
+  beforeEach(() => { silence = false; set({ battle: null, pendingCascade: null }); });
   afterEach(() => { silence = false; });
 
   it('(b) chaque contexte d’un combattant piloté-humain OUVRE un pending influençable', () => {

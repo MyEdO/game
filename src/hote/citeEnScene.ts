@@ -110,6 +110,7 @@ function campChoisi(vue: CampEnVue, monde: PlanMisEnPage, noms: ReadonlyMap<stri
 function quartierChoisi(s: Partie, monde: PlanMisEnPage, l: LieuVuDuCamp, noms: ReadonlyMap<string, string>, cat: Catalogue): QuartierChoisi {
   const { ici, vues } = bandesAuLieu(s, monde, l.id), nom = noms.get(l.id) ?? l.id;
   const tenant = monde.lieux.find((x) => x.id === l.id)?.tenant?.nom;
+  const maFaction = entreeDe('factions', compagnieParId(s, s.compagnieDuGroupe)?.faction, cat);
   return {
     id: l.id, titre: nom,
     tenant: l.sien ? t('ecran.cite.aVous') : l.treve ? t('ecran.cite.treve') : tenant ? t('ecran.lieuTenu.tenant', { tenant }) : t('ecran.lieuTenu.sansTenant'),
@@ -119,7 +120,7 @@ function quartierChoisi(s: Partie, monde: PlanMisEnPage, l: LieuVuDuCamp, noms: 
       ...vues.flatMap((c) => (c.composition?.length ? [t('ecran.cite.composition', { bande: c.nom, hommes: listeEt([...new Set(c.composition)].map((nom) => nomEtNombre({ nom, nombre: c.composition!.filter((x) => x === nom).length }))) })] : [])),
       ...(l.eclaireur ? [t('ecran.cite.eclaireur', { heros: l.eclaireur })] : []),
       ...(l.perdu ? [t('ecran.cite.perdu')] : []),
-      ...(l.ferme ? [t('ecran.cite.ferme', { lieu: nom, bande: enPhrase(entreeDe('factions', compagnieParId(s, s.compagnieDuGroupe)?.faction, cat)?.label ?? t('ecran.cite.votreBande')) })] : []),
+      ...(l.ferme ? [maFaction ? t('ecran.cite.ferme', { lieu: nom, bande: enPhrase(maFaction.label) }) : t('ecran.cite.fermeAVous')] : []),
       ...apportsEnPhrases(l.apports, cat),
       ...(l.ouvertures.length && !l.ferme ? [t(l.treve ? 'ecran.cite.trouve' : 'ecran.cite.ouvre', { lieux: listeEt(l.ouvertures.map((o) => (o.recrute ? t('ecran.cite.recrute', { lieu: enPhrase(o.nom) }) : enPhrase(o.nom)))) })] : []),
       ...(l.mene.length && !l.ferme ? [t('ecran.cite.mene', { lieux: listeEt(l.mene.map((id) => enPhrase(noms.get(id) ?? id))) })] : []),

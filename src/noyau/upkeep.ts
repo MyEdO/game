@@ -1476,9 +1476,7 @@ export function runDailyUpkeep(
   });
   // LDB 66 l.12-16 ; MyEdO/game#5906
   for (const [cle, { cotisation, du, parts }] of notes) {
-    const debits = garanti(payFromGroup(get, set, fromBrass(du), { motif: 'auberge', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'note de logement couverte');
-    const payeurs = Object.keys(debits);
-    lines.push(...faitsDuMouvement(get(), debits, -1, { libelle: t('rf.nightInn') }).map((entree, i) => ({ entree, actorId: payeurs[i]! })));
+    garanti(payFromGroup(get, set, fromBrass(du), { motif: 'auberge', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'note de logement couverte');
   }
   // LDB 57 l.36 ; MyEdO/game#7129
   for (const [cle, { cotisation, du, parts }] of couverts) {

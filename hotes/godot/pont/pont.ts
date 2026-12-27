@@ -1795,7 +1795,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      * `{ fiche }` : la fiche que l'écran montre, `{ porteur, objet?, nombre? }` (l'id d'un porteur à fiche, `enTeteDuPorteur`,
      * en vue : un héros du groupe, sa bête, un combattant de la bataille ou un PNJ connu de la scène en exploration, hors
      * engins de siège, et la chose ouverte au volet, l'`objet` que porte le geste de sa puce ou de son bouton : une possession, une Faveur, un bien, une
-     * Compétence, un Talent, un sort, une case du profil, une couche d'armure, la carrière ; `nombre`, les unités de la possession que son bouton « Combien » retient), ou `null` pour la fermer.
+     * Compétence, un Talent, un sort, une case du profil, une couche d'armure, la carrière ; `nombre`, les unités de la
+     * possession que son bouton « Combien » retient), ou `null` pour la fermer.
      * Le noyau donne le même statbloc (`zonesDeLaFiche`).
      *
      * @returns une `Suite` : la vue, la fiche posée ; la partie n'est pas touchée

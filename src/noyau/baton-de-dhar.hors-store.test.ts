@@ -7,6 +7,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { DOMAINE_A, DOMAINE_B } from '../engine/ventsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { corruptionsDues } from './corruptionDue.testkit';
 
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const BATON = 'baton-de-test';
@@ -27,12 +28,12 @@ const expositions = (spec: string, jours: number) => {
   const baton = { ...itemFromTrappingById(BATON, idsDeTest, undefined, undefined, CAT)!, spec };
   const h = combattantDeTest({ id: 'porteur', kind: 'heros', items: [baton], loadouts: [{ id: 'l', main: baton.uid }], activeLoadoutId: 'l' });
   recomputeLoadout(h, CAT);
-  banc.setState({ party: [h], gameTime: 8 * 60, battle: null, pendingCascade: null, pendingCorruption: null, corruptionQueue: [] });
+  banc.setState({ party: [h], gameTime: 8 * 60, battle: null, pendingCascade: null });
   return Array.from({ length: jours }).flatMap(() => {
     banc.getState().avancerLHorloge(MINUTES_PER_DAY);
-    const { pendingCorruption, corruptionQueue } = banc.getState();
-    banc.setState({ pendingCorruption: null, corruptionQueue: [] });
-    return [...(pendingCorruption ? [pendingCorruption] : []), ...corruptionQueue].map((p) => p.level);
+    const dues = corruptionsDues(banc.getState());
+    banc.setState({ pendingCascade: null, suspendedCascades: [] });
+    return dues.map((p) => p.level);
   });
 };
 

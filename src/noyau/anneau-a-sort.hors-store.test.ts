@@ -24,6 +24,7 @@ import { FLOWS } from './rollFlowSpecs';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { makeRNG } from '../engine/dice';
+import { corruptionDue } from './corruptionDue.testkit';
 
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const NOIR = { ...DOMAINE_B, id: 'domaine-noir-de-test' };
@@ -139,10 +140,10 @@ describe('l’anneau de sort', () => {
     const joue = (sortId: string) => {
       const a = objet(ANNEAU, sortId);
       const h = porteur(a);
-      banc.setState({ party: [h], pendingCorruption: null });
+      banc.setState({ party: [h], pendingCascade: null, suspendedCascades: [] });
       vise(h, a, sortId);
       etat().jetValider('incantation');
-      return etat().pendingCorruption?.level ?? null;
+      return corruptionDue(etat())?.level ?? null;
     };
     expect(joue(SORT)).toBeNull();
     expect(joue(SORT_NOIR)).toBe('moderee');

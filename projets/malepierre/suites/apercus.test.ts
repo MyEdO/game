@@ -62,7 +62,7 @@ describe('l’aperçu d’une chose du catalogue, sur chaque écran qui la nomme
       if (etape.includes('talent')) vus.talent.push(...apercusDe(racine, '.gs-creation :is(.gs-lignes, .gs-puces) [data-apercu]').map((x) => x.apercu));
       for (const c of racine.querySelectorAll<HTMLElement>(CASES)) vus.cases.push(c.dataset.apercu ? JSON.parse(c.dataset.apercu) as Apercu : null);
       for (const x of apercusDe(racine, CASES).filter((x) => !x.el.matches(MONTREE)).slice(0, 1)) survole(x.el, x.apercu);
-      for (const x of apercusDe(racine, '.gs-creation [data-id^="objet/"][data-apercu]')) {
+      for (const x of apercusDe(racine, '.gs-creation [data-cle="trappings/bagage"] [data-apercu]')) {
         vus.bagage.push(x.apercu);
         survole(x.el, x.apercu);
       }

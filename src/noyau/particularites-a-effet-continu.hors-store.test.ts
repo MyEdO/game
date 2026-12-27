@@ -24,6 +24,7 @@ import { flowFromEffects } from './monde/flow';
 import { emptyScene, type SceneEntity } from './monde/scene';
 import { groupesDesPresents } from './personneChoisie';
 import { runDailyUpkeep } from './upkeep';
+import { corruptionsDues } from './corruptionDue.testkit';
 
 const DU_LIVRE = ['runes-naines', 'nature-solitaire', 'phare-des-vents', 'faim-anormale', 'poussiere-de-malepierre', 'morceau-de-malepierre'] as const;
 const fixtures = (BIBLIOTHEQUE['qualities.json'] as { id: string }[])
@@ -233,8 +234,7 @@ describe('la malepierre portée expose une fois par jour (l.166, l.183)', () => 
   const expositions = (...qualites: string[]) => {
     const banc = enRoute([heros(CAT_4E, [epee('nue'), ...qualites.map((q, i) => epee(`m${i}`, q)), ...rations(4)])]);
     banc.getState().avancerLHorloge(JOUR);
-    const { pendingCorruption, corruptionQueue } = banc.getState();
-    return [...(pendingCorruption ? [pendingCorruption] : []), ...corruptionQueue].map((p) => p.level);
+    return corruptionsDues(banc.getState()).map((p) => p.level);
   };
   it.each([
     ['sans elle, rien', [], []],
@@ -248,8 +248,7 @@ describe('la malepierre portée expose une fois par jour (l.166, l.183)', () => 
     const porteur = (id: string) => heros(CAT_4E, [epee('nue'), epee('m', moderee[0]), ...rations(4)], { id });
     const banc = enRoute([porteur('h'), porteur('h2')]);
     banc.getState().avancerLHorloge(JOUR);
-    const { pendingCorruption, corruptionQueue } = banc.getState();
-    expect([pendingCorruption!, ...corruptionQueue].map((p) => p.heroId)).toEqual(['h', 'h2']);
+    expect(corruptionsDues(banc.getState()).map((p) => p.heroId)).toEqual(['h', 'h2']);
   });
   it.each([...mineure, ...moderee])('%s dans le groupe : le Sort se lance près d’une source de Corruption (LDB 46 l.89)', (qualite) => {
     const pres = (...qualites: string[]) => {

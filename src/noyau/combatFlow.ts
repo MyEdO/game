@@ -646,16 +646,12 @@ import { deDesVents, documentDesVents } from '../data/schemas/catalogue/vents-to
 import { windsModFromRoll } from '../engine/windsOfMagic';
 import { formesAuChoix } from '../engine/formesAuChoix';
 import {
-  faitDuGainDeCorruption,
   gainCorruption,
   liesParLaCorruption,
   etapeDExposition,
   crochetsDeCorruption,
-  acquerirLesCorruptions,
-  laisserTomberLesCorruptions,
-  releverLesCorruptionsDuCoup,
 } from './corruptionFlow';
-import { corruptionGain, degresDExposition, pireExposition, recoitLaCorruption, type ExposureLevel } from '../engine/corruption';
+import { degresDExposition, pireExposition, recoitLaCorruption, type ExposureLevel } from '../engine/corruption';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { critTableSchema } from '../data/schemas/grammaire/valeurs';
 import { critiqueDie, critiqueDoc, type JeuDeCritique } from '../data/schemas/catalogue/criticals';
@@ -1602,7 +1598,7 @@ import {
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import { inversionDOffice, sourceDuPassif } from '../engine/reverseToken';
 import { nightBands, splitBandRows } from './nightBands';
-import { combatEndBands, combatEndRowMeta } from './combatEndBands';
+import { bandeDeFinDeCombat, combatEndBands } from './combatEndBands';
 import type {
   CascadeStepMeta,
   ChaineDeBalayage,
@@ -4996,20 +4992,28 @@ export function reprendreLeCritiqueSuspendu(get: Get, set: SetFn, etapeId: strin
   return suspendu.avantLeCoup;
 }
 
-/** Relève les étapes et les fenêtres de Corruption en vol au début d'un coup sur `porteurId` ; le geste rendu, joué à sa
+/** Relève les étapes en vol au début d'un coup sur `porteurId` ; le geste rendu, joué à sa
  *  fin, suspend au coup celles qu'il a posées depuis et qui attendent encore une conséquence sur ce porteur. LDB 17 l.32 */
 function releverLesEtapesDuCoup(get: Get, set: SetFn, porteurId: string, avantLeCoup: Combatant): () => void {
   const enVol = (): readonly CascadeStep[] => [...(get().pendingCascade?.participants ?? []), ...etapesDeLaFenetre()];
   const anterieures = new Set(enVol().map((st) => st.id));
-  const marquerSesCorruptions = releverLesCorruptionsDuCoup(get, set, porteurId, avantLeCoup);
   return () => {
-    marquerSesCorruptions();
     const suspendues = new Set(get().critiquesSuspendus.map((c) => c.etapeId));
     for (const st of enVol()) {
       if (anterieures.has(st.id) || suspendues.has(st.id) || st.committed || stepInteraction(st) === 'affichage') continue;
       if (st.actorId === porteurId || st.meta?.choiceTargetId === porteurId) suspendreLeCritique(set, st.id, porteurId, avantLeCoup);
     }
   };
+}
+
+/** Un coup neuf commence sur `porteurId` : ce que les coups d'avant lui laissent à la fin de la séquence (`CascadeStep.attendLaFin`) leur est acquis,
+ *  sauf d'un coup dont une autre étape attend encore. LDB 17 l.32 */
+function acquerirLesEtapesDuCoup(get: Get, set: SetFn, porteurId: string): void {
+  const { pendingCascade, suspendedCascades, critiquesSuspendus } = get();
+  const aLaFin = new Set([...[pendingCascade, ...suspendedCascades].flatMap((p) => p?.participants ?? []), ...etapesDeLaFenetre()].filter((e) => e.attendLaFin).map((e) => e.id));
+  const siens = critiquesSuspendus.filter((c) => c.porteurId === porteurId);
+  const acquis = siens.filter((c) => aLaFin.has(c.etapeId) && !siens.some((x) => !aLaFin.has(x.etapeId) && memeCoup(x.avantLeCoup, c.avantLeCoup)));
+  if (acquis.length) set({ critiquesSuspendus: critiquesSuspendus.filter((c) => !acquis.includes(c)) });
 }
 
 /** Le coup de la queue `q` est-il celui que `assaillantId` porte à `porteurId` : la frappe, ou le Critique de la défense
@@ -5040,7 +5044,6 @@ export function laisserTomberLeCoup(get: Get, set: SetFn, { heroId: porteurId, a
   const duCoup = get().critiquesSuspendus.filter((c) => c.porteurId === porteurId && estLeCoup(c.avantLeCoup));
   const etapes = duCoup.map((c) => c.etapeId);
   set((s: Jeu) => ({ ...marquerLeCoupEvite(s, porteurId, auteurDeLaCause(cause), etapes), critiquesSuspendus: s.critiquesSuspendus.filter((c) => !duCoup.includes(c)) }));
-  laisserTomberLesCorruptions(get, set, estLeCoup);
   laisserTomberLesEtapes(get, set, etapes);
 }
 
@@ -6148,7 +6151,7 @@ function suitesDeLaDefense(get: Get, set: SetFn, attacker: Combatant, target: Co
   const dd = res.defenderDetail;
   // LDB 13 l.183 ; LDB 62 l.278 ; CRB 036 l.72. `res.parryWeapon` n'est posé qu'en Parade (finishMelee).
   if (dd && (weapon.type === 'melee' || jeuDeCritique(false, get().catalogue) === 'crb') && dd.success && isDoubleRoll(dd.roll) && !isOutOfAction(attacker, get().catalogue) && res.parryWeapon) {
-    acquerirLesCorruptions(get, set, attacker.id);
+    acquerirLesEtapesDuCoup(get, set, attacker.id);
     const regime = hasBladeTrap(res.parryWeapon, get().catalogue);
     // CRB 086 l.270
     if (regime && weapon.type === 'melee' && porteUneLame(weapon) && (regime === 'opposeDeForce' || sizeGap(target.size, attacker.size, get().catalogue) >= 0)) {
@@ -6261,7 +6264,7 @@ function appliquerLaTouche(
   // Une fenêtre déclarée a ARRÊTÉ la chaîne : aucun modifier d'ordre supérieur n'a muté quoi que ce soit. La
   // résolution repart de sa reprise, qui rejouera la chaîne ENTIÈRE une fois la touche connue.
   if (apresModifiers.suspendu) return null;
-  acquerirLesCorruptions(get, set, target.id);
+  acquerirLesEtapesDuCoup(get, set, target.id);
   // LDB 14 l.159.
   res = coupAApplique(res, suite.grapple, target);
   // LDB 16 l.113 ; LDB 17 l.29
@@ -12538,7 +12541,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
   // LDB 85 l.98 ; LDB 47 l.410.
   if (!toucheNonIgnoree(coup)) return clore(get, ch, avecLaLigne(coup), mres, 0);
   const currentBefore = cible.wounds.current;
-  acquerirLesCorruptions(get, set, cible.id);
+  acquerirLesEtapesDuCoup(get, set, cible.id);
   const avantLeCoup = coupDeLaPerte(cible) ?? instantaneAvantLeCoup(cible); // LDB 17 l.32
   const suspendreSesEtapes = releverLesEtapesDuCoup(get, set, cible.id, avantLeCoup);
   let loc = mres.location ?? 'corps';
@@ -12695,7 +12698,7 @@ function appliquerLeSortSurCible(get: Get, set: SetFn, caster: Combatant, cible:
     }
     if (destin === 'nie') return [{ sorte: 'coup', issue: issueNiee(caster, cible, { id: spell.id }) }];
   }
-  acquerirLesCorruptions(get, set, cible.id);
+  acquerirLesEtapesDuCoup(get, set, cible.id);
   const avantLeCoup = s.critWound || sortAttaqueSaCible(spell, get().catalogue) ? instantaneAvantLeCoup(cible) : null; // LDB 17 l.32
   const suspendreSesEtapes = avantLeCoup && releverLesEtapesDuCoup(get, set, cible.id, avantLeCoup);
   const blessuresAvant = cible.wounds.current;
@@ -14954,7 +14957,7 @@ function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Comb
   // ADE3 70 l.47
   for (const { c, niveau } of [...exposes.values()]) for (const lie of liesParLaCorruption(get(), c)) if (!exposes.has(lie.id)) exposes.set(lie.id, { c: lie, niveau });
   for (const { c, niveau } of exposes.values()) {
-    pousseSi(monos, etapeDExposition(c, niveau, 'physique', undefined, get().catalogue));
+    pousseSi(monos, etapeDExposition(c, { niveau }, 'physique', undefined, undefined, get().catalogue));
   }
   // Rangée qui rejoint la cascade influençable : porteur SURFACÉ (#1262 — le héros d'un autre siège en
   // est, c'est SON joueur qui roule) et pas hors d'action, sinon par sa fuite. `isOutOfAction` est le critère MÉTIER du
@@ -14986,48 +14989,6 @@ function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Comb
   // ouverture de combat par littéral passe donc par la porte.
   if (steps.length) openSequence(get, set, { title: tr('step.consequencesDuCombat'), icon: 'etat/hemorragique', purpose: 'combat', steps, ...(issue ? { borne: { combatEndBoundary: issue } } : {}) });
   if (queued.length) libererLesPnjsHeberges(get, set);
-}
-
-/**
- * La conséquence d'un `kind` de fin de combat SOUS FORME DE BANDE (#1117 L4) : la boucle PAR RANGÉE
- * (verdict sur SA rangée, conséquence attribuée à SON porteur) est écrite ICI une fois pour toutes —
- * calque de `bandeDeNuit`. Une étape sans rangées RENONCE (fail-closed) : un jet de bilan de combat
- * ne s'applique qu'en bande.
- *
- * Aucune `applique` d'étape : les lignes partent au journal PAR RANGÉE (`denouerLaRangee`, `row.outcome` les rend
- * dans la fenêtre), jamais en bloc d'étape — deux porteurs ne partagent pas une issue.
- */
-function bandeDeFinDeCombat(
-  rowFn: (get: Get, set: SetFn, band: CascadeStep, row: BatchParticipant, hero: Combatant, meta: CascadeStepMeta) => Applique,
-): CascadeApplier {
-  return (get, set, step) => {
-    if (!step.participants) return;
-    for (const row of step.participants) {
-      const hero = porteurParId(get(), row.id);
-      if (!hero || !row.result) { row.outcome = []; continue; }
-      for (const l of denouerLaRangee(row, rowFn(get, set as SetFn, step, row, hero, combatEndRowMeta(step, row)))) get().ecrireAuJournal(l.entree);
-    }
-    set(touchActors(get()));
-    return {};
-  };
-}
-
-/** Les Points que doit la rangée jetée `row` de la bande d'Exposition de fin de combat `band` (`corruptionGain`, selon
- *  son Degré et son DR) ; 0 sans Degré ni dé. LDB 19 l.35 ; LDB 19 l.48 ; LDB 19 l.58 */
-function gainDeLaRangeeDExposition(band: CascadeStep, row: BatchParticipant, cat: Catalogue): number {
-  const level = combatEndRowMeta(band, row).level as ExposureLevel | undefined;
-  return level && row.result ? corruptionGain(level, row.result.success, Math.max(0, row.result.sl), cat) : 0;
-}
-
-/** Les faits que prévoit la rangée `row` de la bande `band`, jetée et non validée (#4574) : l'Exposition à la Corruption,
- *  le fait de son gain (`faitDuGainDeCorruption`). Ce que le Test du seuil d'un porteur qu'aucun siège ne tient décide
- *  à la validation (`corruptionFlow.gainCorruption`, LDB 19 l.70) n'en est pas : un dé le tire. */
-export function faitsPrevusDeLaRangee(s: JeuAvecCatalogue, band: CascadeStep, row: BatchParticipant): FaitApplique[] {
-  const hero = porteurParId(s, row.id);
-  if (band.kind !== 'expositionALaCorruption' || !hero || !row.result) return [];
-  const gain = gainDeLaRangeeDExposition(band, row, catalogueDu(s));
-  const fait = gain > 0 ? faitDuGainDeCorruption(s, hero, gain, catalogueDu(s)) : null;
-  return fait ? [fait] : [];
 }
 
 /** Ouvre le Test de Contraction du patient après une Chirurgie. LDB 10 l.184 */
@@ -18553,7 +18514,7 @@ const appliquerLIncidentEvite: CascadeApplier = (get, set, step) => {
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'absorption', 'amortiDuCoup', 'cibleDuRenvoi', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', INCIDENT_EVITE_KIND, 'deDuSort', 'sortAuHasard', 'epreuveDOption', 'deviation', 'tableDIncantationImparfaite', 'ventsDuLancement', 'maladieDeFinDeCombat',
-  'expositionALaCorruption', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
+  'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
   'nombreDeLaVolee', 'cibleDeLaVolee', 'recuperationDeMunition', 'jetDeSecondeFrappe', 'deDePiece', 'critiqueDeStructure',
   'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'imparfaiteAIgnorer', 'imparfaiteARelancer', 'maladresseAAnnuler', 'dissipationAImposer', 'reductionDImparfaite', 'saisieEnLAir', 'arriveeDuDecor', 'ecartDeLEsquive', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, PERTE_DE_FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'guidageDeLImpact', 'pointDImpact', 'battement', 'protection', 'mainEnsanglantee', 'pointage', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', CORPS_A_FRAPPER_KIND, 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND, 'destinDeLaSurvivante',
 ] as const;
@@ -19444,15 +19405,6 @@ export const TABLES = {
       const disease = typeof meta.disease === 'string' ? meta.disease : undefined;
       if (!disease) return [];
       return avecLesDus(get, set, (ouvrir) => applyContraction(hero, disease, row.result!.success, ouvrir, dayIndex(get().gameTime), { ...(meta.instant === true ? { instant: true } : {}), ...(meta.transmetteur ? { transmetteur: meta.transmetteur } : {}) }, get().catalogue));
-    }),
-    /** Conséquence d'une RANGÉE de bande `expositionALaCorruption` (LDB 19) : Test `influences-corruptrices` RÉSOLU →
-     *  `corruptionGain` selon le Degré et le DR, puis `gainCorruption` (seuil/mutation via sa propre
-     *  modale, mise en file quand le slot est déjà pris). */
-    expositionALaCorruption: bandeDeFinDeCombat((get, set, band, row, hero, meta) => {
-      if (!meta.level || !recoitLaCorruption(hero, get().catalogue)) return [];
-      // #5790 : le Degré affronté est la situation de la bande, que sa rangée ou sa trace dit.
-      const gain = gainDeLaRangeeDExposition(band, row, get().catalogue);
-      return gain > 0 ? gainCorruption(get, set, hero, gain) : [];
     }),
     /** Applier muet de l'étape d'affichage du Piège-lame : `applyBladeTrap` a appliqué et journalisé la conséquence,
      *  que l'étape montre. */

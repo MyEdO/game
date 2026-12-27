@@ -49,6 +49,6 @@ describe('le bilan de la semaine', () => {
 
   it('chaque ligne des comptes nomme sa cause', () => {
     const { comptes } = bilan([fait(faitDArgent(MIRA, 120), { libelle: 'Travail honnête' }), fait(faitDArgent(MIRA, -24), { libelle: 'Vivres des captifs' })]);
-    expect(comptes.lignes.map((l) => [l.nom, l.signe])).toEqual([['Travail honnête', 1], ['Vivres des captifs', -1]]);
+    expect(comptes.lignes.map((l) => [l.nom, l.signe])).toEqual([['Travail honnête', '+'], ['Vivres des captifs', '−']]);
   });
 });

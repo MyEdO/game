@@ -3,7 +3,7 @@ import { domainesDeLaPartie, presenceAuPoste } from '../../src/hote/domaines';
 import { ligne, motifsDesPlans, type Bouton, type Entite, type FicheOuverte, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { fenetreADessiner } from '../../src/hote/gestes';
-import { quandDuMonde } from '../../src/hote/projection';
+import { combattantDeLEcran, quandDuMonde } from '../../src/hote/projection';
 import type { ServiceDeVisite } from '../immersion/immersion';
 import type { Visite } from './immersion';
 import { jouerLeJeu, jouerLeReglage, journalRelu, lignesSuivantes, refusDesResultats, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
@@ -154,7 +154,10 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     /** La partie que la page montre et joue : la visite en cours, sinon le monde. */
     const table = () => visite?.derivee ?? o;
     const etat = () => table().partie.etat();
-    const dessins = dessinsDeLaPage(etat, (id) => joueur.chef(id));
+    /** La bande telle que sa semaine l'a prise : ses pages montrent encore qui la quitte ou meurt pendant qu'elle se joue. */
+    let bandeDeLaSemaine: ReadonlyMap<string, ReturnType<typeof etat>['party'][number]> = new Map();
+    const retenirLaBande = () => { bandeDeLaSemaine = new Map(etat().party.map((h) => [h.id, h])); };
+    const dessins = dessinsDeLaPage(etat, (id) => joueur.chef(id) ?? (combattantDeLEcran(etat(), id) ? undefined : bandeDeLaSemaine.get(id)));
     const { afficher, brancher, combat } = monterLaGestion(section, dessins, vie, poser);
     const barre = document.createElement('header');
     section.prepend(barre);
@@ -574,7 +577,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         const carte = surLaCarte(monde, compagnie, vue['groupe.heros'], false, undefined);
         const revenir: GesteEnRond = { libelle: motDuRetour, attrs: 'data-geste="scene"', icone: dessinDeLIcone('interface/revenir') };
         modele = {
-          ...carte, socle: [], titre: { ...carte.titre, marque: undefined }, sortie: undefined, appel: { ...revenir, fermee: false },
+          ...carte, socle: [], titre: { ...carte.titre, marque: undefined }, ...(auJourLeJour() || campEnScene(s) ? { sortie: undefined, appel: { ...revenir, fermee: false } } : { sortie: revenir }),
           partir: (lieu) => {
             const d = departEnScene(s, lieu);
             if (!d) return '';
@@ -791,6 +794,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     const commencerLaSemaine = () => {
       bilanDu = false;
       semainePassee = null;
+      retenirLaBande();
       vecue = semaineNeuve(etat());
       tourVecu = etat().tourDeCampagne?.numero ?? null;
     };
@@ -1127,6 +1131,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
           return rendre();
         }
         if (cible.closest('[data-semaine-passer]:not([aria-disabled="true"])')) return prendre(() => {
+          retenirLaBande();
           semainePassee = { ...laSemaineEnVue({ page, choisis, volet: 'ordre' }), passe: true };
           calculer(function* () { yield page.lancer(); });
         });

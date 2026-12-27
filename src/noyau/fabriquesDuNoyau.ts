@@ -74,7 +74,6 @@ import { choixDuRepos, creerActionsDuRepos, sortiesDuRepos, validationsDuRepos }
 import { choixDeLEquipage, creerActionsDeLEquipage, sortiesDeLEquipage } from './shipCrew';
 import { cloturesDesTestsDeScene, creerActionsDesTestsDeScene, reglagesDesTestsDeScene } from './testsDeScene';
 import { cloturesDuLotDEtal } from './etalLotFlow';
-import { choixDeCorruption, cloturesDeCorruption } from './corruptionFlow';
 import { creerActionsDuJournal } from './journal';
 import { creerActionsDuReseau } from './reseau';
 import { creerActionsDuContenuDuProjet } from './contenuDuProjet';
@@ -1948,7 +1947,6 @@ void verrousDuLexique;
 function cloturesDuJet(get: Get, set: SetDesClesReservees): CloturesDuJet {
   return {
     ...cloturesDuCombat(get, set),
-    ...cloturesDeCorruption(get, set),
     ...cloturesDuLotDEtal(get, set),
     ...cloturesDInterlude(get, set),
     ...cloturesDuMedecin(get, set),
@@ -1970,7 +1968,6 @@ function reglagesDuJet(get: Get, set: SetDesClesReservees): CorpsDesReglages {
 function choixDesFenetres(get: Get, set: SetDesClesReservees): CorpsDesChoix {
   return {
     ...choixDuCombat(get, set),
-    ...choixDeCorruption(get, set),
     ...choixDuMedecin(get, set),
     ...choixDeConversation(get, set),
     ...choixDeCampagne(get, set),

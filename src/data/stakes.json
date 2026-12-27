@@ -2349,7 +2349,7 @@
     "id": "corruption-seuil",
     "type": "stakes",
     "label": "Seuil de Corruption",
-    "cascade": "flux",
+    "cascade": "combat",
     "template": "S’il réussit, la Corruption est contenue, pour cette fois. S’il échoue, une mutation le menace : il peut encore la renier.",
     "form": "descripteur",
     "rule": {

@@ -242,7 +242,9 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
       expect(refus.map((r) => r.filter((x) => x !== null)), `${lieu} : aucune offre refusée`).toEqual(services.map(() => []));
       expect(refus.map((r) => r.length > 0), `${lieu} : au moins une offre`).toEqual(services.map(() => true));
       if (lieu === 'bourg' || lieu === 'coupe-gorges') {
-        expect(refusDesOffres(o, 'recruteur'), lieu).toEqual([REFUSES[F]?.includes(lieu) ? humanizeRefus({ motif: 'recruesNonAdmises' }) : null]);
+        const [lesGens, ...questions] = refusDesOffres(o, 'recruteur');
+        expect(lesGens, lieu).toBe(REFUSES[F]?.includes(lieu) ? humanizeRefus({ motif: 'recruesNonAdmises' }) : null);
+        expect(questions.map((x) => x === null), `${lieu} : seul le clan Eshin y cherche Veskit`).toEqual(lieu === 'coupe-gorges' ? [F === 'clan-eshin'] : []);
       }
       if (lieu !== 'havre') auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
     }

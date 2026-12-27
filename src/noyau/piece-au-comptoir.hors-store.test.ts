@@ -7,7 +7,7 @@ import { bourseBrass, withBourseMoney } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
@@ -18,7 +18,7 @@ const PLAIES = 'de-plaies-atroces', OR = 240;
 const membre = (id: string, or: number) => withBourseMoney(combattantDeTest({ id, label: id, kind: 'heros', items: [], loadouts: [{ id: 'mains' }] }), fromBrass(or * OR), idsDeTest);
 
 function echoppe({ or = 20000, commande = true, archetype = 'armurier' } = {}): Banc {
-  const banc = ouvrirLeBanc({ graine: 11, desFixes: false, catalogue: catalogueDuBanc({ 'commande-au-comptoir': commande }) });
+  const banc = ouvrirLeBanc({ graine: 11, desFixes: false, catalogue: catalogueDuJeu5e({ 'commande-au-comptoir': commande }) });
   banc.setState({
     party: [membre('anna', or), membre('bern', 0)],
     merchant: {

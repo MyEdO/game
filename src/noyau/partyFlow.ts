@@ -1965,8 +1965,9 @@ function ouvrirLesMutationsDeNaissance(get: Get, set: Set, heroId: string): void
 }
 
 /** Ce qu'un recrutement engage : à gages, sa première semaine payée d'avance par sa compagnie ; `promis` : les gages de la
- *  semaine que son affiche annonce, en sous de cuivre. MyEdO/game#5222 ; MyEdO/game#5602 */
-export interface OptionsDeRecrutement { aGages?: true; promis?: number }
+ *  semaine que son affiche annonce, en sous de cuivre ; `dejaPaye` : l'effectif de départ d'une compagnie du monde, dont
+ *  l'avance n'est pas due. MyEdO/game#5222 ; MyEdO/game#5602 ; MyEdO/game#7875 */
+export interface OptionsDeRecrutement { aGages?: true; promis?: number; dejaPaye?: true }
 
 /** Les options d'un membre engagé dans la compagnie `compagnie` : à gages quand elle a déjà son chef. PUR. CRB 101 l.17 ; MyEdO/game#7875 */
 export const optionsDuMembre = (s: Parameters<typeof effectifDeLaCompagnie>[0], compagnie: IdDeCompagnie): OptionsDeRecrutement =>
@@ -1978,13 +1979,14 @@ interface AvanceDesGages extends Pick<OptionsDeRecrutement, 'promis'> { montant:
 /** La première semaine de gages d'un engagé à gages `heros` au Statut `statut` (`contratDe` ; son id s'il est déjà bâti), et sa
  *  prime s'il n'était pas à gages, qu'un franc-tireur garde et qui paie l'équipement de tout autre, payées d'avance par la compagnie `compagnie` qu'il rejoint, refusée quand elle ne peut l'en payer
  *  (`refusDesGages`) ; rien sans gages, ni pour une semaine qu'il a déjà
- *  reçue (`Combatant.gages`). LDB 75 l.5 ; CRB 101 l.13 ; MyEdO/game#7018 ; MyEdO/game#7875 */
+ *  reçue (`Combatant.gages`) ; nulle pour l'effectif de départ (`OptionsDeRecrutement.dejaPaye`). LDB 75 l.5 ; CRB 101 l.13 ; MyEdO/game#7018 ; MyEdO/game#7875 */
 function avanceDesGages(
   s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'gameTime'> & Partial<CatalogueDeLaPartie>, heros: Parameters<typeof contratDe>[0] & Partial<Pick<Combatant, 'id'>>, statut: Status,
   compagnie: IdDeCompagnie, options: OptionsDeRecrutement,
 ): AvanceDesGages | undefined {
   if (!options.aGages || (heros.gages?.payeeJusqua ?? -Infinity) >= semaineCourante(s)) return undefined;
   const { promis } = options;
+  if (options.dejaPaye) return { montant: fromBrass(0), recu: fromBrass(0), ...(promis !== undefined && { promis }), compagnie, refus: null };
   const { semaine, avance: montant } = contratDe(heros, statut, catalogueDu(s), promis);
   return { montant, recu: francTireur(heros, catalogueDu(s)) ? montant : semaine, ...(promis !== undefined && { promis }), compagnie, refus: refusDesGages(s, compagnie, heros.id, montant) };
 }

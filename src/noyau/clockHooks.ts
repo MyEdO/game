@@ -27,7 +27,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import { EXPOSURE_LADDER } from '../engine/corruption';
 import type { OpsCtx, SourceDExposition } from '../engine/ops';
-import { exposerEnsemble } from './corruptionFlow';
+import { crochetsDeCorruption } from './corruptionFlow';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Get, Set as SetFn } from './flowTypes';
@@ -231,12 +231,13 @@ export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { minute, cle
   return ops.length ? [...lignes, ...eprouverLesSansFiche(get, set, ops, effet.source)] : lignes; // DPG 30 l.117
 }
 
-/** Un Test d'Exposition par cible des Influences `retenues`, tous en une fenêtre (`exposerEnsemble`). ADE II 04 l.166, l.183 */
+/** Un Test d'Exposition par cible des Influences `retenues`, tous en une fenêtre. ADE II 04 l.166, l.183 */
 export function jouerLesExpositions(get: Get, set: SetFn, retenues: readonly ExpositionRetenue[]): EntreeDuJournal[] {
-  return exposerEnsemble(get, set, retenues.flatMap(({ cible, source, nature, difficulty }): Parameters<typeof exposerEnsemble>[2] => {
+  const { onCorruptionExposure } = crochetsDeCorruption(get, set);
+  return retenues.flatMap(({ cible, source, nature, difficulty }) => {
     const c = porteurParId(get(), cible);
-    return c && !c.dead && !attendSonDestin(get(), c) ? [[c, source, nature, difficulty]] : [];
-  }));
+    return c && !c.dead && !attendSonDestin(get(), c) ? onCorruptionExposure(c, source, nature, difficulty) : [];
+  });
 }
 
 /**

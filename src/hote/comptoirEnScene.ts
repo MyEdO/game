@@ -449,7 +449,7 @@ function magique(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
   const suivant = choisi ? choixDeLaPiece(s, etal, cat) : null;
   const essais = vue.objet ? vue.essais : choisi ? essaisDeLArticle(s, m, choisi.trapping.id, cat).map((e) => ({ ...e, refus: vue.essais.find((x) => x.id === e.id)?.refus ?? null })) : [];
   const servi = essais.find((e) => e.id === m.destinataire && !e.refus) ?? premierServi(essais);
-  const nomDeLaPiece = vue.objet ? itemLabel(vue.objet, cat) : choisi?.trapping.label ?? '';
+  const nomDeLaPiece = (c: NonNullable<typeof choisi>) => (vue.objet ? itemLabel(vue.objet, cat) : c.trapping.label);
   const texteDe = (id: string) => { const col = suivant && COLLECTION_DE[suivant.axe]; return col ? codexLookupById(col, id, bibliothequeDe(cat), cat)?.desc : undefined; };
   const retenus = pris && suivant ? suivant.valeurs.filter((v) => (suivant.axe === 'pieceCapacite' ? vue.composition.atouts.includes(v.valeur as string) : v.valeur === suivant.courant)) : [];
   const poser = (v: { valeur: unknown }): JeuDeLHote | undefined => {
@@ -471,7 +471,7 @@ function magique(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
     rayons: { liste: [...rayons].map(([nom, tuiles]) => ({ nom, tuiles })), cote: false },
     vide: rayons.size ? null : t('ecran.comptoir.rienAManier'),
     choisi: choisi ? {
-      cle: `${choisi.trapping.id}/${retenus.map((r) => r.valeur).join('+')}`, nom: nomDeLaPiece,
+      cle: `${choisi.trapping.id}/${retenus.map((r) => r.valeur).join('+')}`, nom: nomDeLaPiece(choisi),
       faits: [...retenus.flatMap((r) => texteDe(String(r.valeur)) ?? []), ...(vue.objet && suivant ? [] : [enDetail(vue.objet ? { ...choisi.chose, objet: vue.objet } : choisi.chose, cat)])].join(' '),
       ...(vue.objet ? { contrat: contratDe(s, vue, servi) } : {}),
       membres: essais.length ? {

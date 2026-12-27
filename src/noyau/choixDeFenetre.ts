@@ -41,7 +41,6 @@ import { conversationRepond, reponsesDuNoeud } from './dialogue';
 import { refuserGesteDuSiege } from './refusVisible';
 import type { Reglage, ValeurDuReglage } from './reglages';
 import { constatDeLaRelache, refusDeChoixDePaie, semainesDuConseil, seuilDeDesertion } from './shipCrew';
-import { corruptionTarget } from './corruptionFlow';
 import {
   activityById,
   cleDEntrainement,
@@ -181,7 +180,6 @@ import { affichesLues, gestesAupresDesCompagnies, peutSOffrir, type GesteAupresD
 import { afficheDuDepart, bornesDeLEpargne, candidatsDuDepart, epargneDuGroupe, postesARecruter, preparatifsAAcheter, TOUT } from './preparerLeDepart';
 import { gestesDeRumeur, type GesteDeRumeur } from './passageDesRumeurs';
 import { entreesDuLieu, refusDEntrerAuPoint, refusDeJouerLaCompagnie } from './lieuFlow';
-import { valeurDeLaReserve } from '../engine/talentEffects';
 import { gestesOfferts } from './creation/vueDeLaCreation';
 import {
   VERBE_DE_CHOIX, declarationDuChoixNomme, estAxeDe, estFenetreAChoix, type AxeDe, type AxeDuChoix, type CorpsDesChoix, type FenetreAChoix, type OuvertsDuChoix,
@@ -673,8 +671,6 @@ export const OUVERTS_DU_CHOIX = {
       return p ? ISSUES_DU_DESTIN.filter((v) => v === 'accepter' || offertes.includes(v)).map((v) => ouverte(v, t(`valeur.issue.${v}`))) : [];
     }),
   },
-  // LDB 17 l.67
-  renier: { renier: reglage('renier', 'renier', ouiNon((s) => !!s.pendingRenounce, (s, renier, cat) => { const renieur = corruptionTarget(s, s.pendingRenounce?.heroId, cat); return renier && (!renieur || valeurDeLaReserve(renieur, 'perteDeResilience') <= 0) ? { motif: 'jetFerme', fermeture: 'sansResilience' } : null; })) },
   cibleDeMonture: {
     cible: reglage('cibleDeMonture', 'cible', (s) => {
       const nom = DESIGNATIONS.IdDuCoupleMonte.nom(s);

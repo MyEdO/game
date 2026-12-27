@@ -164,9 +164,10 @@ function mouvementsDe(entrees: readonly EntreeDuJournal[], s: Partie): { nom: st
   const payes = new Set(entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.valeur > 0 && !pot.has(e.fait.cible) ? [e.fait.cible] : []))).size;
   const parNom = new Map<string, number>();
   for (const e of entrees) {
-    if (e.sorte !== 'fait' || e.fait.genre !== 'argent' || !pot.has(e.fait.cible)) continue;
-    const libelle = e.source && libelleDeLaSource(e.source);
-    const nom = e.source?.entite?.kind === 'regle' && e.source.entite.id === REGLE_DES_GAGES ? payes === 1 ? t('ecran.bilan.gagesDUn') : t('ecran.bilan.gages', { n: payes }) : e.source?.entite?.kind === 'regle' && e.source.entite.id === 'statut' ? t('ecran.bilan.repas') : libelle ?? e.nom;
+    if (e.sorte !== 'fait' || (e.fait.genre !== 'argent' && e.fait.genre !== 'logement') || !pot.has(e.fait.cible)) continue;
+    const nom = e.fait.genre === 'logement' ? t('rf.nightInn')
+      : e.source?.entite?.id === REGLE_DES_GAGES ? t(payes === 1 ? 'ecran.bilan.gagesDUn' : 'ecran.bilan.gages', { n: payes })
+        : (e.source && libelleDeLaSource(e.source)) ?? e.nom;
     parNom.set(nom, (parNom.get(nom) ?? 0) + e.fait.valeur);
   }
   return [...parNom].flatMap(([nom, sous]) => (sous ? [{ nom, sous }] : []));

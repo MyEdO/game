@@ -19,6 +19,7 @@ import { varierLaReserve } from '../engine/talentEffects';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
+import { corruptionDue } from './corruptionDue.testkit';
 
 const source = { book: 'LDB', page: 0 };
 const ELFE = 'hauts-elfes';
@@ -174,7 +175,7 @@ describe('Le Sombre Pacte des Elfes (HEPG 48 l.29)', () => {
   }
   const nuit = (banc: Banc) => {
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
-    const pc = banc.getState().pendingCorruption;
+    const pc = corruptionDue(banc.getState());
     return pc && [pc.level, pc.align];
   };
 
@@ -184,7 +185,7 @@ describe('Le Sombre Pacte des Elfes (HEPG 48 l.29)', () => {
     expect([elfe.roll, elfe.sl - temoin.sl, elfe.corruption]).toEqual([temoin.roll, 2, 1]);
     expect(aLEffetDurable(lire(elfe.banc, elfe.id), 'songes-corrupteurs')).toBe(true);
     expect(nuit(elfe.banc)).toEqual(['mineure', 'slaanesh']);
-    elfe.banc.setState({ pendingCorruption: null });
+    elfe.banc.setState({ pendingCascade: null, suspendedCascades: [] });
     expect([aLEffetDurable(lire(elfe.banc, elfe.id), 'songes-corrupteurs'), nuit(elfe.banc)]).toEqual([false, null]);
   });
 

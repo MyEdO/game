@@ -18,10 +18,10 @@ const JOUEUR = { ...JEU, id: `${JEU.id}-joueur` };
 const ouvrirLaPage = (stockage?: Stockage) => pageDeLaFaction({ demarrer, jeu: JEU, partie }, stockage);
 type Page = ReturnType<typeof ouvrirLaPage>;
 
-/** Une bande du clan Eshin, entrée dans la cité dès que son effectif le permet. */
-function enVille(): Page {
+/** Une bande de la faction `faction`, entrée dans la cité dès que son effectif le permet. */
+function enVille(faction = 'clan-eshin'): Page {
   const p = ouvrirLaPage();
-  p.choisir('clan-eshin');
+  p.choisir(faction);
   p.prendreUnChef();
   while (!p.$('[data-geste="commencer"]:enabled')) p.engager(1);
   p.clic('[data-geste="commencer"]:enabled');
@@ -101,7 +101,7 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
     const second = p.gardee()!.party[1].id;
     p.clic(`.gs-compagnie [data-membre-en-scene="${second}"]`);
     p.clic('.gs-compagnie [data-id="rang/derriere"]');
-    expect([p.$('.gs-compagnie h1')!.textContent, p.gardee()!.party[1].rangDeCombat, p.tous('.gs-compagnie .gs-panneau .gs-scores > span').length]).toEqual(['Le clan Eshin', 'derriere', 6]);
+    expect([p.$('.gs-compagnie h1')!.textContent, p.gardee()!.party[1].rangDeCombat, p.tous('.gs-compagnie .gs-panneau .gs-scores > span > small').map((e) => e.textContent)]).toEqual(['Le clan Eshin', 'derriere', ['Mêlée', 'Tir', 'Esquive', 'Calme', 'Blessures']]);
     const renvoi = '.gs-compagnie .gs-corps [data-jeu*="renvoyerLeHeros"]';
     expect(p.$(renvoi)).toBeNull();
     presser('r');
@@ -183,20 +183,16 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
     expect(p.gardee()!.party[0].items!.map((i) => i.uid)).toEqual(expect.arrayContaining(portes));
   }, 120_000);
 
-  it('à la fiche d’un membre, à côté de « Suivre le plan », le réglage qui le lui laisse suivre seul', () => {
-    const p = ouvrirLaPage();
-    p.choisir('bande-de-mordheim');
-    p.prendreUnChef();
-    p.clic('.gs-fondation [data-regarde^="membre/"]');
-    p.clic('.gs-fondation [data-id^="fiche/"]');
-    p.clic('.joueur-de-campagne [data-k="section/parcours"]');
-    const plaques = () => p.tous('.joueur-de-campagne .gestes-du-parcours button').map((b) => b.textContent!.replace(/\u00a0/g, ' ')).filter((x) => x.includes('plan'));
-    const regler = () => p.clic('.joueur-de-campagne .gestes-du-parcours [data-jeu*="fixerLaProgression"]:enabled');
-    expect([p.gardee()!.party[0].suitSonPlan, plaques()]).toEqual([undefined, ['Suivre le plan', 'Suit son plan seul : non']]);
-    regler();
-    expect([p.gardee()!.party[0].suitSonPlan, plaques()[1]]).toEqual([true, 'Suit son plan seul : oui']);
-    regler();
-    expect([p.gardee()!.party[0].suitSonPlan, plaques()[1]]).toEqual([false, 'Suit son plan seul : non']);
+  it('à la page de la semaine, le réglage qui laisse un membre suivre seul son plan', () => {
+    const p = enVille('repurgateurs');
+    presser('r');
+    const plan = () => p.$(`${EN_SCENE} [data-semaine-plan]`)!;
+    const lu = () => [p.gardee()!.party[0].suitSonPlan, plan().textContent];
+    expect(lu()).toEqual([undefined, expect.stringContaining('Suivre son plan')]);
+    p.clic(`${EN_SCENE} [data-semaine-plan]`);
+    expect(lu()).toEqual([true, expect.stringContaining('Ne plus suivre son plan')]);
+    p.clic(`${EN_SCENE} [data-semaine-plan]`);
+    expect(lu()).toEqual([false, expect.stringContaining('Suivre son plan')]);
   }, 60_000);
 
   it('sur la cité, le lieu où se voit une bande offre de la suivre : l’ordre joue la semaine, et la bande rentre (MyEdO/game#7875)', () => {

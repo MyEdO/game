@@ -906,6 +906,7 @@ export function ecrituresDeLaCarte(): EcritureJouee[] {
   s = consigner(consigner(s, 'lieu/etablissement/ajouter/auberge', ['services'], out), 'lieu/etablissement/ajouter/auberge', ['services'], out);
   s = consigner(consigner(s, 'lieu/poi/cible/service/auberge', ['poi'], out), 'lieu/etablissement/auberge-2/retirer', ['services'], out);
   s = consigner(consigner(s, 'lieu/etablissement/auberge/couchage/repas/retirer', ['services'], out), 'lieu/etablissement/auberge/couchage/ajouter/repas', ['services'], out);
+  jouerLInspecteur(jouerLInspecteur(s, out, ['valeur/services/0/hostLine']), out, ['valeur/services/0/adapteDe']);
   const avecRefus = jouerLInspecteur(s, out, ['valeur/services/0/refus']);
   const restreint = ecrire(avecRefus, gesteDuChoix(avecRefus, 'valeur/services/0/when/kind', (v) => estObjet(v) && v.kind === 'always'), 'saisieChoix', out, 'kind');
   const refusSousCondition: EcritureJouee[] = [];

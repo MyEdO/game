@@ -86,7 +86,6 @@ export function rangDeRarete(id: string, cat: Catalogue = catalogueDuProcessus()
 const indexDesFamilles = memoParIdentite((cat: Catalogue) => {
   const familles = cat['merchantFamilies.json'];
   return {
-    familles,
     unites: familles.find((f) => f.match.unit)?.id,
     boucliers: familles.find((f) => f.match.shield)?.id,
     repli: garanti(familles.find((f) => !f.match.categorie && !f.match.shield && !f.match.unit), 'divers', 'famille par défaut de l’étal').id,
@@ -134,7 +133,7 @@ function etalDe(s: Jeu, m: MerchantState, cat: Catalogue): FamilleEnVue[] {
       juger: { geste: choix('jugerLeDressage', l.id), refus: refusDeJugerLeDressage(s, m, l.id, cat) },
     } } : {}),
   });
-  return indexDesFamilles(cat).familles.flatMap((f): FamilleEnVue[] => {
+  return cat['merchantFamilies.json'].flatMap((f): FamilleEnVue[] => {
     const siens = lignes.filter((l) => familleDeLArticle(l.id, cat) === f.id);
     return siens.length ? [{ id: f.id, nom: f.label, ...(f.nomCourt ? { nomCourt: f.nomCourt } : {}), articles: siens.map(article) }] : [];
   });

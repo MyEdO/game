@@ -9,7 +9,7 @@ import { fromBrass } from '../../src/engine/money';
 import { comptoirEnScene, REGARD_NEUF, type RegardAuComptoir } from '../../src/hote/comptoirEnScene';
 import type { Appel } from '../../src/hote/elements';
 import { garanti } from '../../src/lib/garanti';
-import { catalogueDuBanc, ouvrirLeBanc } from '../../src/noyau/banc.testkit';
+import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from '../../src/noyau/compagnies';
 import { comptoirDeScene } from './comptoirDeScene';
 import type { DessinsDeLHote } from './elements';
@@ -18,8 +18,8 @@ const DESSINS = { icone: () => ({ trace: '' }), portrait: (id: string) => `<i>${
 const objet = (id: string, reste = {}) => ({ ...garanti(itemFromTrappingById(id, idsDeTest), id, 'objet de test'), ...reste });
 
 /** Anna, `sous` sous de cuivre et de quoi vendre ; Bern, qui a l'œil et le bras d'un archer. */
-function auComptoir(sous = 24000) {
-  const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'commande-au-comptoir': true }) });
+function auComptoir(sous = 24000, jeu = catalogueDuBanc) {
+  const banc = ouvrirLeBanc({ catalogue: jeu({ 'commande-au-comptoir': true }) });
   const membre = (id: string, over = {}) => combattantDeTest({ id, label: id, kind: 'heros', loadouts: [{ id: 'mains' }], items: [], ...over });
   banc.setState({
     party: [
@@ -117,7 +117,7 @@ it('une arme abîmée se répare', () => {
 });
 
 it('une pièce magique se compose, dit ce qu’elle engage, puis se commande', () => {
-  const p = auComptoir(240 * 20000);
+  const p = auComptoir(240 * 20000, catalogueDuJeu5e);
   p.cliquer(p.par('[data-regard]', 'Pièce magique'));
   p.cliquer(p.page.querySelector<HTMLElement>('[data-touche="F"]'));
   p.cliquer(p.page.querySelector<HTMLElement>('[data-id="chose/epee"]'));

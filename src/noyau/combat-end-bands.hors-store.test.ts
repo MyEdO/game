@@ -8,8 +8,8 @@
  *     sont DEUX entrées, et peuvent viser la MÊME maladie chez le MÊME personnage : deux étapes, deux ids ;
  *  2. la POSSESSION d'une bande à plusieurs porteurs est PARTAGÉE (`groupOwner`) — chaque siège tient
  *     SA rangée dans l'unique fenêtre d'Exposition à la Corruption ;
- *  3. la RAFALE de seuils de Corruption (LDB 19 l.70, Test `corrompu`) : le slot `pendingCorruption` est UNIQUE, et une bande fait déborder N
- *     héros d'un seul applier : une file les sert tous, aucun Test roulé en silence.
+ *  3. les seuils de Corruption que doit une même bande (LDB 19 l.70, Test `corrompu`) tiennent en une fenêtre, aucun Test roulé
+ *     en silence.
  */
 import { projeterLesEtats } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -32,6 +32,7 @@ import { jetsEnVue } from './jetsEnVue';
 import { nomDe } from '../engine/nom';
 import { jetDe } from '../engine/journal.testkit';
 import { draineEtapes } from './cascade.testkit';
+import { corruptionDue, corruptionsDues, reniementDu, trancherLeReniement } from './corruptionDue.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -199,8 +200,8 @@ describe('#1117 L4 (#1262 B7) — la bande d’Exposition à la Corruption est P
   });
 });
 
-describe('#1117 L4 — RAFALE de seuils de Corruption (LDB 19 l.70) : une file, jamais un jet muet', () => {
-  it('deux héros débordent leur seuil dans la MÊME bande → le 2ᵉ prend rang au lieu d’être roulé en silence', () => {
+describe('#1117 L4 — RAFALE de seuils de Corruption (LDB 19 l.70) : une fenêtre, jamais un jet muet', () => {
+  it('deux héros débordent leur seuil dans la MÊME bande → leurs deux Tests s’ouvrent ensemble, aucun roulé en silence', () => {
     const { H, E } = setupCoop({ heros: 2 });
     E[0].traits = [{ id: 'corruption', arg: 'mineure' }] as Combatant['traits'];
     const porteurs = H.map((h) => g().battle!.combatants.find((x) => x.id === h.id)!);
@@ -212,23 +213,15 @@ describe('#1117 L4 — RAFALE de seuils de Corruption (LDB 19 l.70) : une file, 
     jouerBande(false); // les DEUX rangées échouent → +1 Point chacune → deux seuils dus
 
     expect(porteurs.map((c) => c.corruption)).toEqual(porteurs.map((c) => corruptionThreshold(c) + 1));
-    expect(g().pendingCorruption?.heroId, 'le premier seuil ouvre SA fenêtre').toBe(H[0].id);
-    expect(g().pendingCorruption?.kind).toBe('seuil');
-    expect(g().corruptionQueue.map((q) => q.heroId), 'le second ATTEND — il n’est pas résolu en silence').toEqual([H[1].id]);
+    expect(corruptionsDues(g()).map((c) => [c.heroId, c.kind]), 'les deux seuils tiennent en UNE fenêtre, un par rangée').toEqual(H.map((h) => [h.id, 'seuil']));
+    expect(bandes('seuilDeCorruption').length).toBe(1);
     expect(g().party.find((h) => h.id === H[1].id)!.mutations ?? [], 'aucune mutation posée sans que son Test soit joué').toHaveLength(0);
-
-    // Le premier acquitte (réussite : Corruption contenue) → la fenêtre passe au second.
-    banc.setState({ pendingCorruption: { ...g().pendingCorruption!, roll: 1, target: 40, sl: 4, success: true } } as never);
-    g().jetValider('corruption');
-    expect(g().pendingCorruption?.heroId, 'le seuil en file reçoit SA fenêtre').toBe(H[1].id);
-    expect(g().corruptionQueue, 'la file est vidée d’autant').toEqual([]);
+    jouerBande(true); // la Corruption contenue
+    expect(corruptionDue(g())).toBeNull();
   });
 
-  /** SONDE B promue : le « Je te renie ! » (LDB 17 l.67) s'insère AU MILIEU de la rafale. Le drain est
-   *  BLOQUÉ tant que la décision est en attente — deux fenêtres de Corruption ouvertes se
-   *  recouvriraient — et c'est `resolveRenounce` qui rend le slot au seuil suivant. Chemin qu'aucun
-   *  autre test ne parcourt. */
-  it('Renoncement AU MILIEU de la rafale : le drain ATTEND la décision, puis le seuil suivant s’ouvre', () => {
+  // LDB 17 l.67
+  it('les deux seuils ratés : chacun choisit de renier SA mutation, l’un après l’autre', () => {
     const { H, E } = setupCoop({ heros: 2 });
     E[0].traits = [{ id: 'corruption', arg: 'mineure' }] as Combatant['traits'];
     const porteurs = H.map((h) => g().battle!.combatants.find((x) => x.id === h.id)!);
@@ -236,25 +229,14 @@ describe('#1117 L4 — RAFALE de seuils de Corruption (LDB 19 l.70) : une file, 
 
     openCombatEndCascade(g, banc.setState, 'victoire');
     jouerBande(false);
-    expect(g().pendingCorruption?.heroId).toBe(H[0].id);
-    expect(g().corruptionQueue.map((q) => q.heroId)).toEqual([H[1].id]);
-
-    // Le premier RATE son Test de seuil et a de la Résilience → la mutation lui est proposée.
-    banc.setState({ pendingCorruption: { ...g().pendingCorruption!, roll: 99, target: 40, sl: -3, success: false } } as never);
-    g().jetValider('corruption');
-    expect(g().pendingRenounce?.heroId, 'la décision de renoncement appartient au premier').toBe(H[0].id);
-    expect(g().pendingCorruption, 'le slot reste VIDE : le second ne double pas la fenêtre').toBeNull();
-    expect(g().corruptionQueue.map((q) => q.heroId), 'la file n’a pas bougé').toEqual([H[1].id]);
-
-    g().fenetreChoisir('renier', 'renier', true); // « Je te renie ! » : −1 Résilience, aucune mutation
-    expect(g().pendingCorruption?.heroId, 'la décision rendue, le seuil en file reçoit SA fenêtre').toBe(H[1].id);
-    expect(g().pendingCorruption?.kind).toBe('seuil');
-    expect(g().corruptionQueue).toEqual([]);
+    jouerBande(false);
+    for (const h of H) {
+      expect(reniementDu(g())?.heroId).toBe(h.id);
+      trancherLeReniement(g, true); // −1 Résilience, aucune mutation
+    }
     // Après le report (`battle.over`), la décision s'écrit sur `party` (#4860).
-    const [premier, second] = H.map((h) => g().party.find((x) => x.id === h.id)!);
-    expect(premier.resilience, '1 Point de Résilience dépensé').toBe(1);
-    expect(premier.mutations ?? [], 'refusée').toHaveLength(0);
-    expect(second.mutations ?? [], 'et le second n’a toujours rien subi sans son Test').toHaveLength(0);
+    const finaux = H.map((h) => g().party.find((x) => x.id === h.id)!);
+    expect(finaux.map((h) => [h.resilience, (h.mutations ?? []).length])).toEqual([[1, 0], [1, 0]]);
   });
 });
 

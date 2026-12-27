@@ -212,6 +212,8 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
   /** Nul de la bande n'a l'usage de l'interlude : sa semaine passe sans rien y préparer. */
   const sansInterlude = () => !etat().interlude && refusDeLInterlude(etat()) !== null;
   let lancee = sansInterlude();
+  /** L'interlude de la semaine s'est ouvert : la fenêtre que sa clôture laisse n'en rouvre pas un autre. */
+  let ouverte = etat().interlude !== null;
   const fermer = () => {
     apercu?.partie.fermer();
     apercu = base = null;
@@ -413,11 +415,12 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
     /** Joue la semaine sous le panneau `panneau`, chaque coup remis à `poser`, jusqu'à ce qui demande le joueur (`false`) ou jusqu'à sa fin (`true`) ; qui a joué sa
      *  mission et garde une Activité la reçoit à nouveau de la page. LDB 23 l.5 */
     avancer(poser: (c: CoupJoue) => void, panneau: CoupJoue['panneau']): boolean {
-      if (sansInterlude()) return true;
+      if (!ouverte && sansInterlude()) return true;
       const jouer = (jeu: Jeu) => poser(jouerLeJeu(o, jeu, panneau));
-      if (!etat().interlude) {
+      if (!ouverte) {
         fermer();
         poser(ouvrirLInterlude(o, panneau));
+        ouverte = true;
       }
       const partis = new Set<string>();
       for (;;) {

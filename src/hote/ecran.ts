@@ -124,7 +124,7 @@ import {
   defenseAttendueDe,
   fenetreDAttaque,
   fenetreDIncantation,
-  fenetreDeCorruption,
+  expositionEnJeu,
   fenetreDeDefense,
   fenetreDuSoin,
   fenetreDeManoeuvre,
@@ -240,7 +240,7 @@ import {
   type Projection,
   texteDeLaGeole,
 } from './projection';
-import { type FenetreADessiner } from './gestes';
+import type { FenetreADessiner, GesteDeLaFenetre } from './gestes';
 import {
   RESERVES,
   libelleDeLaSource,
@@ -292,6 +292,7 @@ import {
   avecCout,
   CHOIX_EN_BOUTONS,
   elementsDesGestes,
+  idDuGeste,
   jauge,
   ligne,
   puce,
@@ -712,15 +713,15 @@ function termesDuJet(id: string, j: JetEnVue): Ligne[] {
   return lignes;
 }
 
-/** Les conséquences en vue des jets tombés de `j`, dans l'ordre de ses rangées : leur rang (après la méfiance du marchand), le
- *  fait et sa puce sous l'espace `cle`. */
-export function faitsDuJet(etat: Jeu, cle: string, j: JetEnVue): { rang: number; fait: FaitVisible; puce: Puce }[] {
+/** Les conséquences en vue des jets tombés de `j`, dans l'ordre de ses rangées : leur rang (après la méfiance du marchand), leur
+ *  rangée, le fait et sa puce sous l'espace `cle`. */
+export function faitsDuJet(etat: Jeu, cle: string, j: JetEnVue): { rang: number; rangee: number; fait: FaitVisible; puce: Puce }[] {
   const depuis = j.marchandage?.mefiance ? 1 : 0;
-  return j.lignes.flatMap((l) => (l.etat !== 'revele' || l.porteurHorsDeVue ? [] : (l.consequences ?? []).flatMap((c) => {
+  return j.lignes.flatMap((l, rangee) => (l.etat !== 'revele' || l.porteurHorsDeVue ? [] : (l.consequences ?? []).flatMap((c) => {
     // Inverse de consequenceEnVue : le détail porte toutes les données du fait sauf le
     // camp privé, déjà traduit en ton. Jamais de relecture de l'état caché du jet.
-    return c.qui && !c.porteurHorsDeVue ? [{ fait: { ...c.detail, genre: c.genre, valeur: c.valeur, cible: c.qui } as FaitVisible, ton: c.ton }] : [];
-  }))).map(({ fait, ton }, i) => ({ rang: depuis + i, fait, puce: puceDuFait(etat, cle, fait, depuis + i, ton) }));
+    return c.qui && !c.porteurHorsDeVue ? [{ fait: { ...c.detail, genre: c.genre, valeur: c.valeur, cible: c.qui } as FaitVisible, ton: c.ton, rangee }] : [];
+  }))).map(({ fait, ton, rangee }, i) => ({ rang: depuis + i, rangee, fait, puce: puceDuFait(etat, cle, fait, depuis + i, ton) }));
 }
 
 /** Le porteur `id` est-il du camp du groupe de `etat` (`campDuGroupe`) ? */
@@ -763,8 +764,13 @@ function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnV
   // Une révélation porte déjà ses faits en puces dans revelationDeLEtape.
   const pc = etat.pendingCascade;
   if ((j.flux === 'cascade' || j.flux === 'cascadeEnBande') && pc?.participants[pc.cursor]?.reveal) return elements;
+  const faits = faitsDuJet(etat, id, j);
+  if (jets.length > 1 && !duel) jets.forEach((x, k) => {
+    const suites = faits.filter((f) => f.rangee === k).map(({ fait, puce: p }) => (fait.cible === x.combattant ? p : { ...p, libelle: [nomEnVue(etat, fait.cible), p.libelle].filter(Boolean).join(t('ecran.separateur')) }));
+    if (suites.length) x.suites = suites;
+  });
   if (j.marchandage?.mefiance) elements.push(ligne(`${id}/consequence/0`, t('mefiance.marchand', { marchand: j.marchandage.mefiance }), 'echec'));
-  for (const { rang, fait, puce: p } of faitsDuJet(etat, id, j)) {
+  for (const { rang, fait, puce: p } of faits) {
     const prix = fait.genre === 'prix' && fait.prix && { de: formatMoney(fait.prix.de), vers: formatMoney(fait.prix.vers) };
     const qui = j.lignes.length > 1 && !duel ? nomEnVue(etat, fait.cible) : null;
     const libellePrix = [qui, p.libelle, p.valeur].filter(Boolean).join(t('ecran.separateur'));
@@ -1729,13 +1735,10 @@ function incidentDeNavigation(etat: Jeu & { readonly catalogue?: Catalogue }, cl
   return [];
 }
 
-/** Ce qui expose à la Corruption et ce que coûte chaque issue du Test, le dé à jeter ; au seuil, ce qu'il décide.
- *  LDB 19 l.29-70 */
+/** Ce qui expose à la Corruption et ce que coûte chaque issue du Test, le dé à jeter. LDB 19 l.29-58 */
 function corruptionEnJeu(etat: Jeu & { readonly catalogue?: Catalogue }, cle: string): Element[] {
-  const pc = etat.pendingCorruption;
-  if (cle !== 'corruption' || !pc || pc.roll != null || !porteurEnVue(etat, pc.heroId)) return [];
-  const f = fenetreDeCorruption(etat);
-  if (!f) return [ligne('corruption/enjeu', garanti(texteDeLEnjeu({ dataset: 'flux', kind: 'corruption-seuil' }, catalogueDu(etat))?.texte, 'corruption-seuil', 'enjeu du seuil'))];
+  const f = cle === 'cascade' ? expositionEnJeu(etat) : null;
+  if (!f || !etat.pendingCascade!.participants[etat.pendingCascade!.cursor].participants!.some((r) => porteurEnVue(etat, r.id))) return [];
   const issue = ({ reussi, de, a }: (typeof f.issues)[number]): string => {
     if (!reussi) return t('ecran.jet.echec');
     if (a === undefined) return de ? t('ecran.corruption.reussiteDes', { de }) : t('ecran.jet.reussite');
@@ -2657,9 +2660,9 @@ const DEPENSE_DE_L_INFLUENCE: Readonly<Partial<Record<RollVerb, readonly ['chanc
 
 /** Ce qu'une influence du jet fait et ce qu'elle coûte, au survol de son bouton : la dépense de réserve qu'elle joue
  *  (`DEPENSE_DE_L_INFLUENCE`), sans son prix quand la relance est `gratuite`, ou le Sombre Pacte. LDB 19 l.17 ; MyEdO/game#6888 */
-function influenceExpliquee<E extends Element>(e: E, verbes: ReadonlyMap<string, string>, gratuite: boolean, cat: Catalogue): E {
-  const verbe = e.type === 'bouton' ? verbeDeJetDe(verbes.get(e.id) ?? '') : null;
-  if (!verbe) return e;
+function influenceExpliquee<E extends Element>(e: E, g: GesteDeLaFenetre | undefined, gratuite: (rangee: string | undefined) => boolean, cat: Catalogue): E {
+  const verbe = g && e.type === 'bouton' ? verbeDeJetDe(g.verbe) : null;
+  if (!g || !verbe) return e;
   if (verbe === 'pactiser') {
     const pacte = apercuDuRenvoyable(renvoyable('regles', 'sombre-pacte', t('verbe.pactiser'), cat), cat);
     return pacte ? { ...e, apercu: { ...pacte, lignes: [{ nom: t('ecran.jet.cout'), valeur: t('ecran.jet.cout.corruption') }] } } : e;
@@ -2667,7 +2670,7 @@ function influenceExpliquee<E extends Element>(e: E, verbes: ReadonlyMap<string,
   const [reserve, id] = DEPENSE_DE_L_INFLUENCE[verbe] ?? [];
   const depense = reserve && id ? depenseOfferteDe(reserve, id, cat) : undefined;
   if (!reserve || !depense) return e;
-  return { ...e, apercu: { nom: depense.label, ...(gratuite && verbe === 'relancer' ? {} : { lignes: [{ nom: t('ecran.jet.cout'), valeur: t(`ecran.jet.cout.${reserve}`) }] }), ...(depense.desc ? { texte: depense.desc } : {}) } };
+  return { ...e, apercu: { nom: depense.label, ...(verbe === 'relancer' && gratuite(g.rangee) ? {} : { lignes: [{ nom: t('ecran.jet.cout'), valeur: t(`ecran.jet.cout.${reserve}`) }] }), ...(depense.desc ? { texte: depense.desc } : {}) } };
 }
 
 /** Chaque héros du groupe, ou le temps qu'une compagnie l'emploie, chacun de ceux qu'elle emploie (`employeurDuGroupe`),
@@ -2913,9 +2916,9 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
   const clesDesGestes = new Set(p.fenetre?.gestes.map(cleDuGeste));
   const gestesDeLaFenetre = fenetre?.gestes.filter((g) => clesDesGestes.has(g.cle)) ?? [];
   const proprietaire = fenetreDuJeu(etat)?.proprietaire;
-  const verbesDesGestes = new Map(gestesDeLaFenetre.map((g) => [g.cle, g.verbe]));
-  const relanceSansPrix = relanceGratuiteDeLaFenetre(etat);
-  const { restants: gestes, parHeros: gestesSurLesCartes } = gestesDesCartes(etat, p, elementsDesGestes(gestesDeLaFenetre).map((e) => influenceExpliquee(e, verbesDesGestes, relanceSansPrix, cat)));
+  const parElement = new Map(gestesDeLaFenetre.map((g) => [idDuGeste(g), g]));
+  const relanceSansPrix = (rangee: string | undefined) => { const f = fenetreDuJeu(etat); return relanceGratuiteDeLaFenetre(etat, f && rangee ? { ...f, pid: rangee } : f); };
+  const { restants: gestes, parHeros: gestesSurLesCartes } = gestesDesCartes(etat, p, elementsDesGestes(gestesDeLaFenetre).map((e) => influenceExpliquee(e, parElement.get(e.id), relanceSansPrix, cat)));
   const { restants: jetsRestants, parHeros: jetsSurLesCartes } = surLesCartes(etat, p);
   const semaine = fenetre?.disposition === 'activitesEnMer';
   const embarque = !!p.voyage && voieDe(p.voyage.voie, cat).procedure !== 'route';
@@ -2938,7 +2941,10 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     }),
     'fenetre.reglages': enReglage.map((g) => testeursEnVue(etat, g)),
     ...infirmerie(etat, enReglage),
-    'fenetre.gestes': [...gestes.filter((g) => !reglages.has(g.id) && !portes.has(g.id)), ...choixDeLaRangee(rangees)],
+    'fenetre.gestes': [...gestes.filter((g) => !reglages.has(g.id) && !portes.has(g.id)).map((g) => {
+      const rangee = parElement.get(g.id)?.rangee;
+      return g.type === 'bouton' && rangee ? { ...g, detail: nomEnVue(etat, rangee) } : g;
+    }), ...choixDeLaRangee(rangees)],
     ...zonesDuTour(etat, c, fiche),
     'combat.actif': c?.actif && !c.fin && !fenetreDuJeu(etat)?.etape?.jet ? [actifDuCombat(etat, c.actif, rapides.length > 0)] : [],
     'combat.avis': c ? avisDuCombat(etat, c, fenetre !== null, cat) : [],

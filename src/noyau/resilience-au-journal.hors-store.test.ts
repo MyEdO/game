@@ -12,6 +12,7 @@ import { faitsDe, type FaitApplique, type FaitDeReserve } from '../engine/faits'
 import type { EntreeDuJournal, IssueDeLaFocalisation } from '../engine/journal';
 import { modeleDe } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
+import { reniementAPoser, trancherLeReniement } from './corruptionDue.testkit';
 
 /** Les faits `reserve` des entrées `entrees`. */
 const reservesDe = (entrees: readonly EntreeDuJournal[]): FaitApplique[] => faitsDe(entrees).filter((f) => f.genre === 'reserve');
@@ -101,18 +102,14 @@ describe('la Résilience dépensée est un fait unique du journal (#4574)', () =
     expect(reservesDe(entrees)).toEqual([]);
   });
 
-  it('« Je te renie ! » sacrifie le même Point : le journal porte EXACTEMENT son fait, à sa source, et la révélation ce fait sans ligne', () => {
+  it('« Je te renie ! » sacrifie le même Point : le journal porte EXACTEMENT son fait, à sa source', () => {
     const banc = ouvrirLeBanc();
     const [h] = tousLesHerosDeScenario(idsDeTest);
     h.resilience = 2;
-    banc.setState({ battle: null, party: [h], pendingCascade: null, pendingRenounce: { heroId: h.id, testRoll: 90, testTarget: 30 } });
-    const entrees = capterLesEntrees(banc);
-    banc.getState().fenetreChoisir('renier', 'renier', true);
+    banc.setState({ battle: null, party: [h], ...reniementAPoser(h.id) });
+    trancherLeReniement(banc.getState, true);
     const fait = sacrifie(h, 1);
-    expect(entrees).toEqual([{ sorte: 'fait', fait, nom: h.label, source: { libelle: t('cor.renounceTitle') } }]);
-    const etapes = banc.getState().pendingCascade?.participants ?? [];
-    expect(etapes.flatMap((st) => st.faits ?? [])).toEqual([fait]);
-    expect(etapes.flatMap((st) => st.reveal?.lines ?? [])).toEqual([]);
+    expect(banc.getState().journal).toEqual([{ sorte: 'fait', fait, nom: h.label, source: { libelle: t('cor.renounceTitle') } }]);
     expect(banc.getState().party[0].resilience).toBe(1);
   });
 

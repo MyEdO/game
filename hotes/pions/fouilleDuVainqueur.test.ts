@@ -98,6 +98,7 @@ describe('La fouille du vainqueur à la partie joueur', () => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       vi.runAllTimers();
       expect($('[data-fouille-lue]')).toBeNull();
+      clic('[data-bilan-lu]');
       clic('[data-ouvrir="carte"]');
       clic('[data-tour]');
       expect([refus(), etat().tourDeCampagne!.numero]).toEqual([null, numero + 1]);

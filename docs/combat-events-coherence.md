@@ -100,8 +100,8 @@ bête, le choix de sa survie. Au naufrage, la bête sombre quand le sort de son 
 `onSlain`, une fois par chute des Blessures à 0 (`Combatant.reduitAZero`, que `basculerHorsDeCombat` écrit avec la source
 que son appelant lui passe et que `notifySlain` consomme), Destin tranché ; il ne demande pas la mise hors de combat.
 `onMutation` part de `finishMutation` (`src/noyau/corruptionFlow.ts`), une fois la mutation de Corruption attachée ; la
-source du gain y voyage par `SuiteDeCorruption`, du Test de seuil (`pendingCorruption`, `corruptionQueue`,
-`pendingRenounce`) à l'étape de table (`PendingMutationStep`). Pour ces deux événements et `onDeath`, `TriggerCtx.cause`
+source du gain y voyage par `SuiteDeCorruption`, du Test de seuil (étape
+`seuilDeCorruption`), puis de `renierLaMutation`, à l'étape de table (`PendingMutationStep`). Pour ces deux événements et `onDeath`, `TriggerCtx.cause`
 porte le sort lancé (`EffectSource.lancer`) qui les cause.
 Les `declenches` d'un Sort (`src/data/schemas/defs/spells.ts`) n'ont pas de porteur : `fireTriggers` les réunit par
 `declenchesDesSorts` (`src/noyau/triggeredEffects.ts`), pour le sort qui cause l'événement et pour ceux à qui un pion d'État

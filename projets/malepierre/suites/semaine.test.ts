@@ -38,6 +38,7 @@ function jusquAuBilan(p: Page): string[] {
   const vues: string[] = [];
   for (let n = 0; n < 200 && !p.$(dans('[data-bilan-lu]')); n++) {
     if (combatOuvert()) { jouerAuClic(p.$('.joueur-de-campagne .combat')!, () => !combatOuvert()); continue; }
+    if (p.$(dans('[data-fouille-lue]'))) { p.clic(dans('[data-fouille-lue]')); continue; }
     vues.push(p.$('.joueur-de-campagne .vue')!.textContent!.trim());
     p.clic(['.vue .plaque.armee[data-jeu*="jetValider"]', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]', ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]`)]
       .map((sel) => `.joueur-de-campagne ${sel}:enabled`).find((sel) => p.$(sel))!);
@@ -115,7 +116,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     jusquAuBilan(p);
     const titre = p.tous(dans('.gs-panneau h3')).find((h) => h.textContent === 'Vos quartiers');
     const ligne = titre!.nextElementSibling!;
-    expect(`${ligne.querySelector('b')!.textContent} : ${ligne.querySelector('small')!.textContent}`).toMatch(/^Porte Sud : .+/);
+    expect(`${ligne.querySelector('b')!.textContent} : ${ligne.querySelector('small')!.textContent}`).toMatch(/^La porte Sud : .+/);
     p.clic(dans('[data-bilan-lu]'));
   }, 240_000);
 });

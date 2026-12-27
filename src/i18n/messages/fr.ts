@@ -344,7 +344,6 @@ export const fr = {
   'verbe.imposerLeResultat': 'Fixer le dé',
   'verbe.deciderLIssue.reussite': 'Réussir d’office',
   'verbe.deciderLIssue.echec': 'Échouer d’office',
-  'verbe.corruption.deciderLIssue.reussite': 'Résistance',
   'verbe.annuler': 'Annuler',
   'verbe.inverser': 'Inverser',
   'verbe.inverser.compter': 'Compter {de}',
@@ -380,7 +379,6 @@ export const fr = {
   'verbe.infirmerie.fermer': 'Fermer l’infirmerie',
   // Le libellé du choix d'une fenêtre (`libelleDuChoix`, `noyau/libelles.ts`) : `verbe.<fenetre>.<axe>`.
   'verbe.destin.issue': 'Destin',
-  'verbe.renier.renier': 'Renoncer',
   'verbe.cibleDeMonture.cible': 'Cibler',
   'verbe.conseil.paie': 'Payer',
   'verbe.relacheATerre.accorder': 'Relâche à terre',
@@ -640,7 +638,6 @@ export const fr = {
   'fenetre.destin': 'Le Destin',
   'fenetre.etalLot': 'Arrivage du marché',
   'fenetre.designationHeros': 'Désigner un héros',
-  'fenetre.renier': 'Renoncer',
   'fenetre.battement': 'Battement',
   'fenetre.distraire': 'Distraire',
   'fenetre.viser': 'Viser',
@@ -684,7 +681,6 @@ export const fr = {
   'fenetre.visee': 'Pointer {weapon}',
   'fenetre.recuperation': 'Récupération',
   'fenetre.activite': 'Activité',
-  'fenetre.corruption': 'Corruption',
   'fenetre.marchandage': 'Marchandage',
   'fenetre.evaluation': 'Évaluation',
   'fenetre.butin': 'Butin',
@@ -799,7 +795,7 @@ export const fr = {
   'ecran.avantage': 'Avantage',
   'ecran.momentum': 'Élan',
   'ecran.corruption': 'Corruption',
-  'ecran.corruption.origine': 'Ce qui l’expose : {origine}.',
+  'ecran.corruption.origine': 'Source de Corruption : {origine}.',
   'ecran.corruption.decide': 'Ce que le Test décide',
   'ecran.corruption.reussiteA': 'réussite, {de} DR',
   'ecran.corruption.reussiteDe': 'réussite, {de} à {a} DR',
@@ -969,7 +965,6 @@ export const fr = {
   'ecran.bilan.rienDePris': 'Rien de plus cette semaine',
   'ecran.bilan.gages': 'Gages de {n} membres',
   'ecran.bilan.gagesDUn': 'Gages d’un membre',
-  'ecran.bilan.repas': 'Repas et coucher',
   'ecran.enScene.revenir': 'Revenir à la scène',
   'ecran.cite.votreCamp': 'Votre camp',
   'ecran.cite.personne': 'Personne en vue',
@@ -979,7 +974,6 @@ export const fr = {
   'ecran.cite.perdu': 'C’était votre repaire. Reprenez-le, puis installez-y votre camp.',
   'ecran.cite.repaireA': 'Votre repaire est perdu : {lieu} ({tenant}). Reprenez-le pour y recruter les vôtres.',
   'ecran.cite.repaire': 'Votre repaire est perdu : {lieu}. Reprenez-le pour y recruter les vôtres.',
-  'ecran.cite.votreBande': 'votre bande',
   'ecran.cite.fermeAVous': 'Fermé à votre bande',
   'ecran.cite.trouve': 'On y trouve : {lieux}.',
   'ecran.cite.enVue': 'En vue : {bandes}.',
@@ -5982,6 +5976,7 @@ export const fr = {
   'step.imparfaite': 'Imparfaite',
   'step.paradeDeLaCorruption': 'Écarter la Corruption',
   'step.expoCorruption': 'Exposition à la Corruption',
+  'step.seuilDeCorruption': 'Seuil de Corruption',
   'step.fuite': 'Fuite',
   // Corruption / mutation
   'step.dissolution': 'Dissolution — corps ou esprit',
@@ -7260,6 +7255,8 @@ export const fr = {
   'cor.mutationDEntreeDeNiveau': '{name} accède au niveau {niveau} de {carriere} : mutation',
   'cor.revealTitle': 'Mutation — {label}',
   'cor.renounceTitle': 'Je te renie !',
+  'cor.renier': 'Renier la mutation, 1 Point de Résilience',
+  'cor.muter': 'Laisser la mutation se développer',
 
   // ── #1318 V8c₄ — ACTIVITÉS EN MER (`noyau/seaActivities.ts`, `sact.*`, MDG 15 l.288-292). Le nom
   // d'Activité vient d'`activities.json` et la Compétence de `skills.json` : « Cartographie » et

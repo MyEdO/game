@@ -28,6 +28,7 @@ import { etablissementDeTest, lieuDeTest } from '../../../src/engine/lieuDeTest.
 import { TOUCHE_DE_TEST } from '../../../src/engine/journal.testkit';
 import { drFixe, verdictFixe } from '../../../src/engine/tests.testkit';
 import { PASSE } from '../../../src/noyau/laissezPasser.testkit';
+import { poserLeDeDeCorruption } from '../../../src/noyau/corruptionDue.testkit';
 
 let ouvert: Pont | null = null;
 afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; vi.restoreAllMocks(); });
@@ -137,7 +138,7 @@ describe('projection.jets[].consequences : la Corruption et le prix prévus', ()
       const g = banc.getState;
       g().fixerLeGroupe([createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Sigmund', id: 'h-sigmund', seed: 101 })]);
       applyEffects(g, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: 'h-sigmund' }]);
-      banc.setState({ pendingCorruption: { ...g().pendingCorruption!, roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) } });
+      poserLeDeDeCorruption(banc, { roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) });
     })).toEqual([{ genre: 'corruption', valeur: 1, qui: 'h-sigmund', ton: 'echec', detail: { total: 1 } }]);
   });
 

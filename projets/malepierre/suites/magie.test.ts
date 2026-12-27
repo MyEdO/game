@@ -29,9 +29,9 @@ describe('les lanceurs des bandes', () => {
     for (const id of spells) expect(entreeDe('spells', id, CATALOGUE)?.effects, id).toBeDefined();
   });
 
-  it('chez les skavens, seuls le mage à louer et Veskit en lancent, tous joués', () => {
+  it('chez les skavens, seuls le Coureur d’Égouts, le mage à louer et Veskit en lancent, tous joués', () => {
     const lanceurs = [...new Set([...fichesDe('clan-eshin'), ...fichesDe('recrues-clan-eshin'), ...fichesDe('veskit')])].filter((id) => fiche(id).spells?.length);
-    expect(lanceurs.sort()).toEqual(['mage-a-louer', 'veskit']);
+    expect(lanceurs.sort()).toEqual(['coureur-d-egouts', 'mage-a-louer', 'veskit']);
     for (const id of lanceurs.flatMap((l) => fiche(l).spells!)) expect(entreeDe('spells', id, CATALOGUE)?.effects, id).toBeDefined();
   });
 });
@@ -118,7 +118,7 @@ describe('en bataille jouée', () => {
 
   it.each<[Bande, string[], number[]]>([
     ['culte-des-possedes', ['sorcier-du-chaos'], [2, 1, 3]],
-    ['morts-vivants', ['necromancien'], [1, 2, 3]],
+    ['morts-vivants', ['necromancien'], [4, 1, 2]],
     ['peaux-vertes', ['chamane-orc-sauvage', 'mage-a-louer'], [1, 2, 3]],
   ])('contre %s : %j', (bande, lanceurs, graines) => {
     const vus = new Set<string>();

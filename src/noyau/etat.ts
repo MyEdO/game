@@ -68,7 +68,6 @@ import type {
   PendingShipManeuver,
   PendingShipBattery,
   PendingShanty,
-  PendingRenounce,
   PendingDefense,
   PendingDisengage,
   PendingCast,
@@ -77,8 +76,7 @@ import type {
   PendingDesignationHeros,
   PendingEtalLot,
   PendingHeal,
-  PendingSurgery,
-  PendingCorruption, ExpositionDUnLie,
+  PendingSurgery, ExpositionDUnLie,
   PendingCastOpposition,
   PendingCascade,
   ScheduledEffect,
@@ -1254,13 +1252,6 @@ export interface EtatDeJeu {
    *  sort à chaque entrée (`entrerDansLaScene`). Même portée que `sceneInstances`. #7589 */
   scenesNees: string[];
   pendingTest: PendingTest | null;
-  /** Exposition à une Influence corruptrice en cours (LDB 19) — Test différé par modale. */
-  pendingCorruption: PendingCorruption | null;
-  /** Tests de SEUIL de Corruption (LDB 19 l.70) EN ATTENTE du slot `pendingCorruption`, dans l'ordre où
-   *  ils sont dus — le slot est UNIQUE, et une RAFALE de gains (deux héros franchissant leur seuil dans
-   *  la MÊME bande de fin de combat) y ferait sinon tomber tous les suivants sur le repli auto-résolu :
-   *  un Test RAW roulé en silence. Vidée un à un par `releaseCorruptionSlot` (`corruptionFlow`). */
-  corruptionQueue: PendingCorruption[];
   /** Les Expositions à la Corruption de l'instant courant chez un maître et ses bêtes liées, une par porteur et par source
    *  (`crochetsDeCorruption`). ADE3 70 l.47 */
   expositionsDesLies: ExpositionDUnLie[];
@@ -1270,8 +1261,6 @@ export interface EtatDeJeu {
   pendingSiegeAim: PendingSiegeAim | null;
   pendingZoneADeplacer: PendingZoneADeplacer | null;
   pendingDefense: PendingDefense | null;
-  /** « Je te renie ! » (LDB 17 l.67) : choix subir la mutation / la refuser (1 Résilience). */
-  pendingRenounce: PendingRenounce | null;
   pendingDisengage: PendingDisengage | null;
   /** Déplacement-puis-interaction : le décor visé ET la case où la marche PLANIFIÉE se termine
    *  (`ExploreMovePlan.dest` — abord d'une place, ou case adjacente d'un décor fouillable). L'interaction
@@ -1367,7 +1356,7 @@ export interface EtatDeJeu {
     | { source: 'immediate' | 'slow'; cause: CauseDuDeces }
   )) | null;
   /** Les fenêtres de Destin qui suivent `pendingFateSave` dans une même résolution, dans l'ordre où elles sont dues : la
-   *  suivante prend le slot quand la tête est tranchée (`avancerLaFileDuDestin`), patron de `corruptionQueue`. */
+   *  suivante prend le slot quand la tête est tranchée (`avancerLaFileDuDestin`). */
   fateSaveQueue: NonNullable<EtatDeJeu['pendingFateSave']>[];
   /** Récompenses de victoire capturées (écran de fin de combat) ; null hors victoire. */
   pendingVictory: PendingVictory | null;
