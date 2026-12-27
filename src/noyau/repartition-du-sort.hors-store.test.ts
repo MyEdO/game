@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { effetsDeSortSchema } from '../data/schemas/grammaire/sort';
-import { flowSchema } from '../data/schemas/grammaire/mecanique';
+import { flowSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { stacks } from '../engine/conditions';

@@ -4,7 +4,7 @@
  */
 import { competenceCouverte, specIsolee } from '../data/schemas/catalogue/ids';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import {
   Combatant,
   CharKey,

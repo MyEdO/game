@@ -183,7 +183,7 @@ import {
   type Difficulty,
   DIFFICULTY_NAMES,
 } from '../../engine/types';
-import { stageOutcomeSchema, type SujetDuJet } from '../../data/schemas/grammaire/mecanique';
+import { stageOutcomeSchema, type SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { weatherAttackLine, type Weather } from '../../engine/travelStages';
 import { rangeesEnVigueur } from '../../engine/reglesChiffrees';
 import { testsDeLActivite } from '../../engine/activities';

@@ -22,7 +22,7 @@ import { mutationALEntreeDeNiveauSchema, talentBorneSchema } from '../grammaire/
 import { statutSousConditionSchema } from '../grammaire/campagne';
 import { coeurSchema, seuilsDesDomainesSchema } from '../grammaire/valeurs';
 import { sceneFlowSchema } from '../defs-scenes/effets';
-import { passifsDe } from '../grammaire/mecanique';
+import { passifsDe } from '../grammaire/mecanique/opsRecursives';
 
 export const file = 'careers.json';
 /** Les champs qui bornent la substitution `aLaPlaceDe`, refusés sans elle. */

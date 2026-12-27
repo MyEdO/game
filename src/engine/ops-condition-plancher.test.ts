@@ -9,7 +9,7 @@ import { applyOps, formulaExpectation, type Formula, type GameOp } from './ops';
 import { combattantDeTest, profilDeTest } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
 import { evalCondition } from './flowCore';
-import { conditionSchema } from '../data/schemas/grammaire/mecanique';
+import { conditionSchema } from '../data/schemas/grammaire/mecanique/conditions';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant } from './types';
 import { issueDeMarge } from './issueDeTest';

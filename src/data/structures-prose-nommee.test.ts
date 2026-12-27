@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -9,7 +9,7 @@ import { projetSchema } from './schemas/defs-scenes/projet';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
-const GRAMMAIRE = resolve(__dirname, 'schemas/grammaire/mecanique.ts');
+const GRAMMAIRE = resolve(__dirname, 'schemas/grammaire/mecanique');
 const PROJET = 'sonde-prose-projet.json';
 const CATALOGUE = 'sonde-prose-catalogue.json';
 
@@ -83,7 +83,7 @@ describe('le scan suit les déclarations de prose du schéma de tout document, p
       const grammaire = join(dossier, 'src/data/schemas/grammaire');
       mkdirSync(grammaire, { recursive: true });
       mkdirSync(join(dossier, 'src/scenes'), { recursive: true });
-      copyFileSync(GRAMMAIRE, join(grammaire, 'mecanique.ts'));
+      cpSync(GRAMMAIRE, join(grammaire, 'mecanique'), { recursive: true });
       const [scene] = projet.scenes;
       writeFileSync(join(dossier, 'src/scenes', PROJET), JSON.stringify({
         ...projet,

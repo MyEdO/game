@@ -19,7 +19,7 @@ import { refusAQuai } from './portFlow';
 import { fromBrass } from '../engine/money';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Offre } from '../data/schemas/grammaire/offre';
-import type { PrixSansTirage } from '../data/schemas/grammaire/mecanique';
+import type { PrixSansTirage } from '../data/schemas/grammaire/mecanique/valeursDOp';
 
 const MONTANT = 1_000_000;
 const HORS_DE_PORTEE: PrixSansTirage = { montant: { brass: MONTANT }, payeur: 'groupe' };

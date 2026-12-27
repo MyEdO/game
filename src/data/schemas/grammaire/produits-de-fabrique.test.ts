@@ -16,10 +16,8 @@ import { ref, refOuSpec, refTypee, pick } from './ref';
 import { descRefSchemaDe, idDIconeSchema, parSaison, profilChiffreSchema, formulaSchema, variantOf, variantWhenSchema } from './valeurs';
 import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { jugerSousCatalogue } from '../catalogue/references';
-import {
-  mecaniqueDe,
-  noeudTest,
-} from './mecanique';
+import { mecaniqueDe } from './mecanique/opsRecursives';
+import { noeudTest } from './mecanique/tests';
 import { proseAdressable, proseNommee } from './prose';
 import { descendre } from './descente';
 import { nommerChamps, nommerNoeud } from './meta';

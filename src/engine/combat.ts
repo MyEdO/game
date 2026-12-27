@@ -76,7 +76,7 @@ import { regimeDesBlessures } from './regimeDesBlessures';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { coteDeCoqueSchema } from '../data/schemas/grammaire/localisation';
 import type { z } from 'zod';

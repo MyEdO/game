@@ -1,6 +1,6 @@
 /** `moveMod` scindé : formule et échelle par DR sur le canal exécuté, nombre résolu sur le canal passif. LRCC 23 l.467 */
 import { describe, it, expect } from 'vitest';
-import { gameOpSchema, passifsDe } from './mecanique';
+import { gameOpSchema, passifsDe } from './mecanique/opsRecursives';
 
 const HATE = { op: 'moveMod', mod: { bonusOf: 'force-mentale' }, perSL: { every: 2, amount: 1 } };
 

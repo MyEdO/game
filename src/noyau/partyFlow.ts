@@ -245,7 +245,7 @@ import {
 } from '../engine/faits';
 import { ensureBourse, bourseOf, reunirLesBourses, withBourseMoney } from '../engine/bourse';
 import { fabriqueLocale, type FabriqueDId } from '../engine/fabriqueDId';
-import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
+import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { patchAvecIdsNeufs } from './idsDuMonde';
 import { nomDuPorteur, poserLObjet } from './objetsAuSol';
 import { ACTION_GATES, etatDeLaBarre } from './actionRegistry';

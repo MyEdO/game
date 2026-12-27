@@ -4,9 +4,7 @@ import { nommerChamps } from '../grammaire/meta';
 /** LDB 62-63 ; AA ; MDG */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import {
-  conditionDeMagieSchema,
-} from '../grammaire/mecanique';
+import { conditionDeMagieSchema } from '../grammaire/mecanique/conditions';
 import { litLArgumentDeLInstance } from '../../../engine/flowCore';
 import { contreSchema } from '../grammaire/reference';
 import {
@@ -35,7 +33,7 @@ import {
   severiteDesCritiquesSchema,
   voleeSchema,
 } from '../grammaire/objetMagique';
-import type { OpPassive } from '../grammaire/mecanique';
+import type { OpPassive } from '../grammaire/mecanique/typesDesOps';
 import { runeSchema } from '../grammaire/fabrication';
 import { particulariteDeBoissonSchema } from '../grammaire/boisson';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';

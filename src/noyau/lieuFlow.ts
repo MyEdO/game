@@ -64,7 +64,7 @@ import type { CorpsDesChoix } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
 import { poserEnjeu, reecrireFlow, refusDAcces, walkFlow } from '../engine/flowCore';
 import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
-import { exigeLInterlude } from '../data/schemas/grammaire/mecanique';
+import { exigeLInterlude } from '../data/schemas/grammaire/mecanique/conditions';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { conclureLaPrise, nomDeLOffreVisee, offreAuNegoce, refusDeLOffre, type PriseDOffre } from './interactionsDExploration';
 import { acheterLaRumeur, cederLaRumeur, payerDUneFaveur } from './passageDesRumeurs';

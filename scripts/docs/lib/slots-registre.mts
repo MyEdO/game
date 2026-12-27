@@ -20,7 +20,7 @@ import { jugerSousCatalogue } from '../../../src/data/schemas/catalogue/referenc
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import type { Catalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { defDe, descendre, enfantsDe, declarationDEnfants } from '../../../src/data/schemas/grammaire/descente';
-import { OP_DEFS } from '../../../src/data/schemas/grammaire/mecanique';
+import { OP_DEFS } from '../../../src/data/schemas/grammaire/mecanique/opsRecursives';
 import { nomDeDocument, RACINE_DES_PAQUETS, type OccurrenceDeReference, type ReferencesParPorteur } from './structures-scan.mjs';
 import { parUnitesDeCode } from '../../guards/lib/lister.mjs';
 import { dossierDesProjetsLivres, lireLeLivre, listerProjetsLivres } from '../../guards/lib/projetsLivres.mjs';

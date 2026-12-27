@@ -9,7 +9,8 @@ import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { capaciteDObjetSchema, difficultySchema, genreDExpositionSchema, sourceRefSchema } from './valeurs';
 import { ref } from './ref';
-import { mecaniqueDe, REGIMES_DES_HEROS_VISES } from './mecanique';
+import { mecaniqueDe } from './mecanique/opsRecursives';
+import { REGIMES_DES_HEROS_VISES } from './mecanique/regimes';
 import { structureDuDomaine } from './interne/domaine';
 
 /** L'équipement qui protège d'une température, à l'Étape : les capacités d'objet que porte le héros (`capacites`), l'abri

@@ -110,8 +110,8 @@ import { refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles'
 import { catalogueDu } from '../../engine/catalogueDu';
 import { getTestPolicy } from '../../engine/testPolicy';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
-import { deSaReserve, type CoutChiffre, type SujetDuJet } from '../../data/schemas/grammaire/mecanique';
-import type { AuChoixDeLAuteur } from '../../data/schemas/grammaire/mecanique';
+import { deSaReserve, type CoutChiffre, type SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursDOp';
+import type { AuChoixDeLAuteur } from '../../data/schemas/grammaire/mecanique/fabrique';
 import {
   evalCondition,
   optionDOffice,
@@ -1079,7 +1079,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       // Ops IMPURES `grantFreeAttack` : résolues par `accorderLAttaqueGratuite` (combat/enchainement) — la frappe
       // vise le TIERS de `ctx.freeAttack` (chargeur/victime), pas `unit` (le porteur). `applyOps` les
       // laisse inertes → on les passe quand même (no-op) pour garder le journal des autres ops.
-      // Gratuite terminale : `refuserLaGratuiteNonTerminale` (data/schemas/grammaire/mecanique.ts, #4011).
+      // Gratuite terminale : `refuserLaGratuiteNonTerminale` (data/schemas/grammaire/mecanique/fabrique.ts, #4011).
       if (ctx.freeAttack && node.effet.ops.some((op) => op.op === 'grantFreeAttack')) {
         if (!('targetId' in ctx.freeAttack)) return mettreLesFrappesEnFile(ctx, ctx.freeAttack, unit, node.effet, oc, [...seuils, ...reste().etapes]);
         for (const op of node.effet.ops) {

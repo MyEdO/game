@@ -50,7 +50,7 @@ import { jouerDesOps } from './combatEffects';
 import { issueDeTest } from '../engine/issueDeTest';
 import { peutTenter, refusNePeutTenter, testValue, type TestDesigne } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import {
   ELAN_NUL, elanApresPerte, elanDe, elanLu, perdreLElan, plafondDElan, regleDElanJoue, testDeCorpsACorpsRate, type Elan, type IssueDOppose,
 } from '../engine/elan';

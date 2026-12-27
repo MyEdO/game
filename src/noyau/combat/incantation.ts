@@ -19,7 +19,7 @@ import type { Combatant, Difficulty, LigneDeSource } from '../../engine/types';
 import { DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR } from '../../engine/types';
 import { hitLocationByShape } from '../../engine/localisationDuCoup';
 import { entiteDAction } from '../combatLog';
-import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { discreetPrayerDifficulty } from '../../engine/prayer';
 import { t as tr } from '../../i18n';
 import { nomDeSource } from '../../engine/faits';

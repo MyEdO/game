@@ -14,7 +14,8 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { effetDeclencheHorsSourcesSchema, flowSchema, triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
+import { effetDeclencheHorsSourcesSchema } from '../data/schemas/grammaire/mecanique/usages';
+import { flowSchema, triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { fixtureText } from '../i18n/fixtureText';
 import { garanti } from '../lib/garanti';
 import { DECLENCHEURS_HORS_COMBAT } from '../engine/flowCore';

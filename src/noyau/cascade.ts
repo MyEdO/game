@@ -63,7 +63,7 @@ import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme, type SelectionNommee } from './reglages';
 import type { StakeRef } from '../data';
 import type { BuiltCascadeStep } from './stepBrand';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { malusDeLaLigne, sujetDeLaVoie } from './ligneDeJet';
 import {
   avecLaCibleDe,

@@ -22,7 +22,8 @@
  * (`dureeDeLaSource`, #6723) dans une source qui la donne.
  */
 import { describe, expect, it } from 'vitest';
-import { executeesDe, fenetreDeDeterminationSchema, flowSchema, gameOpSchema, passifsDe } from './mecanique';
+import { executeesDe, flowSchema, gameOpSchema, passifsDe } from './mecanique/opsRecursives';
+import { fenetreDeDeterminationSchema } from './mecanique/valeursDOp';
 import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/effets';
 import { rangee, schema as tablesSchema } from '../defs/tables';
 import etatsJson from '../../etats.json';
@@ -342,7 +343,7 @@ describe('#5676 #5699 #7587 — l’op à dé d’un effet déclenché, zone com
   });
 });
 
-/** MUTATION : la garde du flux d’`onRoundEnd` retirée de `mecanique.ts` — rouge. */
+/** MUTATION : la garde du flux d’`onRoundEnd` retirée de `mecanique/` — rouge. */
 describe('#5172 — le Test ou le choix d’un effet de fin de Round s’ouvre à la racine de son flux', () => {
   const effets = champ('traits.json', 'effects');
   const rien = { kind: 'sequence', etapes: [] };

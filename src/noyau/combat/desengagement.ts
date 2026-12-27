@@ -9,7 +9,7 @@ import { campOf } from '../../engine/relations';
 import type { Combatant } from '../../engine/types';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
-import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { possesses, testValue } from '../../engine/skills';
 import type { BattleState } from '../etat';
 import { type Scene } from '../monde/scene';

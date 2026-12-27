@@ -53,7 +53,10 @@ import { TYPES, espaceDe, idDe, ref, reperesDuParse, type TypeEntite } from './s
 import { lireCleDEspace } from './schemas/grammaire/cle-d-espace';
 
 import { STRUCTURES_CIBLES } from '../../scripts/guards/lib/structuresStock.mjs';
-import { conditionSchema, extendedTestSchema, flowTestSchema, gameOpSchema, sujetDuJetSchema } from './schemas/grammaire/mecanique';
+import { conditionSchema } from './schemas/grammaire/mecanique/conditions';
+import { extendedTestSchema, gameOpSchema } from './schemas/grammaire/mecanique/opsRecursives';
+import { flowTestSchema } from './schemas/grammaire/mecanique/tests';
+import { sujetDuJetSchema } from './schemas/grammaire/mecanique/valeursDOp';
 import { coDescendre } from './schemas/grammaire/descente';
 import { estObjet } from '../lib/objet.mjs';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';

@@ -7,17 +7,16 @@
 import { describe, expect, it } from 'vitest';
 import {
   decisionDuTestSchema,
-  extendedTestSchema,
   flowTestDeSceneSchema,
   flowTestSchema,
-  jetSchema,
-  mecaniqueDe,
-  REGIMES_DE_SCENE,
   testDeSceneSansVoiesSchema,
   testDeSceneSchema,
   testFixeDEquipageSchema,
   testFixeSchema,
-} from './mecanique';
+} from './mecanique/tests';
+import { extendedTestSchema, mecaniqueDe } from './mecanique/opsRecursives';
+import { jetSchema } from './mecanique/valeursDOp';
+import { REGIMES_DE_SCENE } from './mecanique/regimes';
 import { sceneEffectZoneSchema } from '../defs-scenes/scene';
 import { coDescendre, enfantsDe } from './descente';
 import { CHAMPS_DE_DECISION, type ChampDeDecision } from '../../../engine/flowCore';

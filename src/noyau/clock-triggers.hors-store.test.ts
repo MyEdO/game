@@ -10,7 +10,7 @@ import { applyOps } from '../engine/ops';
 import { makeRNG } from '../engine/dice';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { findMutationById, findTraitById, findSpellById } from '../data';
-import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
+import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import type { Combatant } from '../engine/types';
 import type { Mutation } from '../engine/corruption';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';

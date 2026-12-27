@@ -5,16 +5,10 @@
  */
 import { z } from 'zod';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
-import {
-  champsDeSourceNeuve,
-  executeesDe,
-  mecaniqueDe,
-  passifsDe,
-  prixSchema,
-  REGIMES_DU_MONDE,
-  sourceNeuveSchema,
-  soutienSchema,
-} from './mecanique';
+import { champsDeSourceNeuve, sourceNeuveSchema } from './mecanique/tests';
+import { executeesDe, mecaniqueDe, passifsDe } from './mecanique/opsRecursives';
+import { prixSchema, soutienSchema } from './mecanique/valeursDOp';
+import { REGIMES_DU_MONDE } from './mecanique/regimes';
 import { conditionCondCtxSchema } from './campagne';
 import { effetSigneSchema, enumNomme, maisonSchema, periodeDHorlogeSchema, qualiteDeReposSchema, sourceRefSchema, statutSchema } from './valeurs';
 import { listeCle } from './collection-cle';

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
-import { passifsDe } from '../data/schemas/grammaire/mecanique';
+import { passifsDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { attackModifiers } from './combat';
 import { combattantDeTest } from './combattantDeTest.testkit';

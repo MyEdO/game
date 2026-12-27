@@ -16,7 +16,7 @@ import { parsePsychTraits } from '../engine/psych/registry';
 import { ciblePsy, identiteDeCiblage, libelleDeCible } from '../engine/psych/ciblage';
 import { groups, psychologies, traits } from '../data';
 import { traitInstanceSchema, traitPoseDeSceneSchema } from '../data/schemas/grammaire/reference';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { mapPlaceSchema, routePerilSchema } from '../data/schemas/defs-scenes/worldmap';
 import { projetDoc } from '../data/schemas/defs-scenes/projet';
 import { adversairesDe, chooseEnemyAction, type EnemyTurnInput } from './monde/ai';

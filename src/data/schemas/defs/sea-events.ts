@@ -7,7 +7,8 @@ import { deDuParse, ecartsDeCouverture, maisonSchema, plageOuverteSchema, source
 import { humeurLueSchema } from '../grammaire/jauge';
 import { formatDice, totalDuDe, type DiceSpec } from '../../../engine/dice';
 import { facesDuDe } from '../../../engine/tables';
-import { mecaniqueDe, REGIMES_DE_SCENE } from '../grammaire/mecanique';
+import { mecaniqueDe } from '../grammaire/mecanique/opsRecursives';
+import { REGIMES_DE_SCENE } from '../grammaire/mecanique/regimes';
 
 export const file = 'sea-events.json';
 export const famille = 'config';

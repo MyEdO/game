@@ -48,7 +48,7 @@ import type { DotationResolue } from '../../engine/items';
 import { individuDeRace } from '../monde/sceneNpc';
 import { generateName } from '../../engine/names';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
-import type { ExpertConnu, executantSchema } from '../../data/schemas/grammaire/mecanique';
+import type { ExpertConnu, executantSchema } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Sexe } from '../../data/schemas/grammaire/valeurs';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { careerLabelFor as carriereDansLeCatalogue } from '../../data/schemas/catalogue/libelles';

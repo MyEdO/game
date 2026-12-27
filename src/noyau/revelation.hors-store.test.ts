@@ -18,7 +18,7 @@ import { entiteConnue } from './visionDuGroupe';
 import { sortDeTest, poserLesSorts } from './sortDeTest.testkit';
 import type { SpellData } from '../data';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
-import { mecaniqueDe, passifsDe } from '../data/schemas/grammaire/mecanique';
+import { mecaniqueDe, passifsDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { effetsDeSortSchema } from '../data/schemas/grammaire/sort';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

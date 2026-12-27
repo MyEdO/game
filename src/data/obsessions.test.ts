@@ -8,7 +8,7 @@ import { catalogueDeTest, MAINS_NUES_DE_TEST } from './schemas/catalogue/catalog
 import { mutationById } from './schemas/catalogue/mutations';
 import { cibleTiree, obsessionsDie } from './schemas/catalogue/obsessions';
 import { parserSousCatalogue } from './schemas/catalogue/references';
-import { gameOpSchema } from './schemas/grammaire/mecanique';
+import { gameOpSchema } from './schemas/grammaire/mecanique/opsRecursives';
 import { ciblesAuxDes } from '../engine/mutationsDeTest.testkit';
 
 const tirage = { pick: 1, table: { id: 'obsessions' } } as const;

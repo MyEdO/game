@@ -19,7 +19,7 @@ import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { avecLeMontant, fromBrass, toBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
-import type { PrixSansTirage } from '../data/schemas/grammaire/mecanique';
+import type { PrixSansTirage } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { etatInitialDuJeu, type Jeu } from './etat';
 import type { Dialogue } from './monde/scene';

@@ -4,7 +4,7 @@ import { effetsAgissants } from './suspension';
 import { hasActiveFlag } from './activeFlags';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { momentDuDestinSchema } from '../data/schemas/grammaire/mecanique';
+import type { momentDuDestinSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { z } from 'zod';
 import type { CauseDuDeces, Combatant, EffectSource } from './types';
 import { passifsDesObjetsPortes } from './passifsDObjet';

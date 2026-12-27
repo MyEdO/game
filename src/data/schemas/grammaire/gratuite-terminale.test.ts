@@ -1,7 +1,7 @@
 /**
  * Gratuite TERMINALE (#4011) : la porte par fichier (`validateDataset`, save du Compendium et contrat CI)
  * refuse un Flow d'effet déclenché où quelque chose suit une `grantFreeAttack` (`refuserLaGratuiteNonTerminale`,
- * `grammaire/mecanique.ts`). Les deux Flows livrés passent.
+ * `grammaire/mecanique/fabrique.ts`). Les deux Flows livrés passent.
  */
 import { describe, it, expect } from 'vitest';
 import { validateDataset } from '../validate';

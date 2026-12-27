@@ -45,19 +45,16 @@ import {
 } from '../../../engine/flowCore';
 import { hasQuality } from '../../../engine/qualities/dispatch';
 import { estObjet } from '../../../lib/objet.mjs';
+import { effetsDArmeDe } from '../grammaire/mecanique/familles';
 import {
-  effetsDArmeDe,
   flowDeConsommableSchema,
-  mecaniqueDe,
-  passifsDe,
-  portesSansDuree,
-  REGIMES_DES_EFFETS_DECLENCHES,
-  triggeredEffectSchema,
   preparationDObjetSchema,
   ecritureDeSortSchema,
   refractionDObjetSchema,
   lectureDeSortSchema,
-} from '../grammaire/mecanique';
+} from '../grammaire/mecanique/usages';
+import { mecaniqueDe, passifsDe, triggeredEffectSchema } from '../grammaire/mecanique/opsRecursives';
+import { portesSansDuree, REGIMES_DES_EFFETS_DECLENCHES } from '../grammaire/mecanique/regimes';
 import {
   consequenceDeManiementSchema,
   contreSchema,

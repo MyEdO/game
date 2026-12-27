@@ -4,7 +4,7 @@ import { META_PROSE, proseAdressable } from '../grammaire/prose';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { cibleEtendueSchema, difficultySchema, shipSizeSchema, sourceRefSchema } from '../grammaire/valeurs';
-import { testFixeSchema, porteurDeTestFixe } from '../grammaire/mecanique';
+import { testFixeSchema, porteurDeTestFixe } from '../grammaire/mecanique/tests';
 import { listeCle } from '../grammaire/collection-cle';
 
 export const file = 'sea-perils.json';

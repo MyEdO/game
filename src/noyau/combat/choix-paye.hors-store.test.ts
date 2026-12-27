@@ -4,7 +4,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
-import type { CoutDuChoix } from '../../data/schemas/grammaire/mecanique';
+import type { CoutDuChoix } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { effectiveChar } from '../../engine/characteristics';

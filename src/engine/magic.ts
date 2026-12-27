@@ -67,7 +67,7 @@ import {
   type TestDesigne,
   type SupportDetail,
 } from './skills';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { sortsConnus, sortsOuverts } from './sortsDuPnj';
 import { effectivelyHostile } from './relations';
 import { advantageModLine, type AttackResult, type IncidentDuCoup, type ModLine, type ToucheDuCoup } from './combat';

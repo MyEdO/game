@@ -208,7 +208,7 @@ export function etatNonCumulable(id: string, cat: Catalogue = catalogueDuProcess
 
 /** Marqueurs NARRATIFS hors LDB 16 (PAS des États `etats.json`, cf. `data-wellformed.test`) : Pétrifié
  *  (LDB 85), sans entrée catalogue — REGISTRE UNIQUE de l'exception (libellé, sévérité, icone) : le
- *  résolveur `etatConnu` et la référence d'État d'une op (`refDEtatSchema`, `data/schemas/grammaire/mecanique.ts`) le COMPOSENT, aucun n'en garde de copie. */
+ *  résolveur `etatConnu` et la référence d'État d'une op (`refDEtatSchema`, `data/schemas/grammaire/mecanique/valeursDOp.ts`) le COMPOSENT, aucun n'en garde de copie. */
 export const NARRATIVE_MARKERS: readonly { id: string; label: string; severity: number; icon: IconId }[] = [
   { id: 'petrifie', label: 'Pétrifié', severity: 95, icon: 'etat/petrifie' },
 ];

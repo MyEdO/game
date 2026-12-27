@@ -184,7 +184,7 @@ const TABLES_NICHEES_LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
 };
 
 /** Toute table tirée NICHÉE d'un document, lue au disque : un objet sous le document qui porte un `die` et
- *  des `entries`, hors table INLINE d'une op `rollTable` (`grammaire/mecanique.ts`). */
+ *  des `entries`, hors table INLINE d'une op `rollTable` (`grammaire/mecanique/`). */
 function tablesNichees(): { ou: string; die: DiceSpec }[] {
   const vues: { ou: string; die: DiceSpec }[] = [];
   const visite = (v: unknown, fichier: string, chemin: string[], document: boolean) => {

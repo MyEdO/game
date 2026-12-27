@@ -6,7 +6,9 @@
 import { z } from 'zod';
 import { DECLENCHEURS_DE_L_ISSUE_D_UN_TEST } from '../../../engine/flowCore';
 import { structureDuDomaine } from './interne/domaine';
-import { champsDuTestVise, conditionSurLaVue, controlerLeTestVise, effectTriggerSchema, META_DU_TEST_VISE } from './mecanique';
+import { champsDuTestVise, controlerLeTestVise, META_DU_TEST_VISE } from './mecanique/tests';
+import { conditionSurLaVue } from './mecanique/conditions';
+import { effectTriggerSchema } from './mecanique/declencheurs';
 import { listeCle } from './collection-cle';
 import { nommerChamps } from './meta';
 import { refs } from './ref';

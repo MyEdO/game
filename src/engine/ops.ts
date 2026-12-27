@@ -113,7 +113,8 @@ import {
 import type { DerivationDeTouche } from './combat';
 import type { CeQueTeste, TestResult } from './tests';
 import type { TermeDeBareme } from './modeleDeProgression';
-import type { ConditionDuTest, SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { ConditionDuTest } from '../data/schemas/grammaire/mecanique/tests';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import {
   perSLSchema,
@@ -124,13 +125,8 @@ import {
   type PreparationId,
 } from '../data/schemas/grammaire/valeurs';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import type {
-  FormuleParDR,
-  GameOp,
-  OpPassive,
-  fenetreDeDeterminationSchema,
-  senseSchema,
-} from '../data/schemas/grammaire/mecanique';
+import type { FormuleParDR, fenetreDeDeterminationSchema, senseSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
+import type { GameOp, OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { bypassedAP, paUnParUn } from './armourBypass';
 import {
   bouclierQuiCompte,
@@ -1050,13 +1046,13 @@ export type PairedSense = z.output<typeof senseSchema>;
 /** Mot RÉSERVÉ de `summon.creature` : le Serviteur du dieu du lanceur (`serviteurDe`). LDB 40 l.87, l.96 */
 export const SERVITEUR_DIVIN = 'serviteur-divin';
 
-export type { GameOp } from '../data/schemas/grammaire/mecanique';
+export type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 /** Aggravation d'une météo imposée : le dé de chaque matin, son seuil, et les axes qu'il impose. MDG 15 l.248 */
 export type AggravationMeteo = NonNullable<Extract<GameOp, { op: 'meteoImposee' }>['aggravation']>;
 
 /** Op d'une liste lue par le collecteur `passiveMods` : sans `auTotal` (#3060). */
-export type { OpPassive } from '../data/schemas/grammaire/mecanique';
+export type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 /** Profil d'ANNULATION d'un effet PASSIF (système unifié) — le « flag de typage » qui dit CE QUI le neutralise.
  *  Porté par chaque `PassiveMod` ; une table `kind → annulateurs` (engine/trauma) applique le gating. */
@@ -1625,7 +1621,7 @@ function dureeDeclaree(o: OpDuree & { jusquALaFinDuProchainTour?: true }, ctx: O
 }
 
 /** L'op telle qu'elle vit en PASSIF : ses champs de durée sont consommés à la pose (l'`ActiveEffect`
- *  porteur EST la durée), comme le canal de l'État porté (`data/schemas/grammaire/mecanique.ts`). */
+ *  porteur EST la durée), comme le canal de l'État porté (`data/schemas/grammaire/mecanique/`). */
 function sansDuree<T extends OpDuree>(o: T): T extends unknown ? Omit<T, keyof OpDuree> : never {
   const passif = { ...o };
   delete passif.durationRounds;
@@ -1662,14 +1658,14 @@ function chargeDuTrait({ src: _provenance, confere: _conferes, uid: _uid, etatDA
   return charge;
 }
 
-/** Message UNIQUE du refus « récurrence à l'horloge » — rendu au PARSE (`data/schemas/grammaire/mecanique.ts`)
+/** Message UNIQUE du refus « récurrence à l'horloge » — rendu au PARSE (`data/schemas/grammaire/mecanique/`)
  *  et à l'application (`applyOps`), mot pour mot. */
 export function messageRecurrenceHorloge(id: string): string {
   return t('op.err.recurrenceHorloge', { id });
 }
 
 /** La durée de ce que l'op `o` porte, la sienne ou celle de sa source : la grammaire en exige une (`refusSansDuree`,
- *  `data/schemas/grammaire/mecanique.ts`). #1695 ; #6723 */
+ *  `data/schemas/grammaire/mecanique/regimes.ts`). #1695 ; #6723 */
 function dureePortee(o: OpDuree & { op: string }, ctx: OpsCtx, sujets: SujetsDeFormule): Duration {
   const duree = durationFromOp(o, ctx, sujets);
   return garanti(duree.scale === 'permanent' ? undefined : duree, o.op, 'durée de l’op ou de sa source');

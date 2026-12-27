@@ -8,7 +8,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
-import { executeesDe, flowSchema, gameOpSchema, mecaniqueDe, OP_DEFS, REGIMES_DU_MONDE, triggeredEffectSchema } from './mecanique';
+import { executeesDe, flowSchema, gameOpSchema, mecaniqueDe, OP_DEFS, triggeredEffectSchema } from './mecanique/opsRecursives';
+import { REGIMES_DU_MONDE } from './mecanique/regimes';
 import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/effets';
 import { rangee, schema as tablesSchema } from '../defs/tables';
 import { temperatureSchema } from './temperature';

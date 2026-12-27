@@ -58,7 +58,8 @@ import { SCHEMA_DEFS_SCENES } from '../../../src/data/schemas/_registry-scenes.g
 import type { SchemaDef } from '../../../src/data/schemas/types';
 import { declarationDEnfants, defDe, descendre, enfantsDe, ouverts, valeursAdmises } from '../../../src/data/schemas/grammaire/descente';
 import { CLES_ENVELOPPE } from '../../../src/data/schemas/grammaire/document';
-import { famillesConstruites, OP_DEFS } from '../../../src/data/schemas/grammaire/mecanique';
+import { famillesConstruites } from '../../../src/data/schemas/grammaire/mecanique/familles';
+import { OP_DEFS } from '../../../src/data/schemas/grammaire/mecanique/opsRecursives';
 import { classeDeProduit, empreinteDeNoeud } from '../../../src/data/schemas/grammaire/produits';
 import { admissionAuDomaine } from '../../../src/data/schemas/grammaire/structuresDuDomaine';
 import { estDocumentARangees } from './documentARangees.mts';

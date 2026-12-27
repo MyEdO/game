@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { conditionDuTestSchema, gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { conditionDuTestSchema } from '../data/schemas/grammaire/mecanique/tests';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { buildActorView } from './actorView';

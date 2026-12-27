@@ -12,7 +12,7 @@ import { forceCrewRole } from './shipManeuver';
 import { attackTestOf, combatBaseValue, combatValue, combineMods, type ModLine } from '../engine/combat';
 import { combatTestPenalty, testStatePenalty, testStatePenaltyParts } from '../engine/conditions';
 import { testValue, testValueParts, skillBaseValue, rawCombatTestBase } from '../engine/skills';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { effectiveChar } from '../engine/characteristics';
 import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { crewRoleValue } from '../engine/crewMorale';

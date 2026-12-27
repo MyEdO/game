@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
 import { structureDuDomaine } from './interne/domaine';
-import { conditionSchema, porteurDeTestFixe, testFixeSchema } from './mecanique';
+import { conditionSchema } from './mecanique/conditions';
+import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 import { ref, refs } from './ref';
 import { maisonSchema, plageOuverteSchema, sourceRefSchema, tirageSchema } from './valeurs';

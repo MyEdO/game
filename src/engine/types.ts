@@ -17,7 +17,7 @@ import type { CritTestNode } from '../data/criticals';
 import type { ReachId, ProprietesIntrinsequesDObjet, ProprietesIntrinsequesDArme } from './items';
 import type { CodexTarget, ModProvenance, RangeeDe } from './ruleRefs';
 import type { WallSide as WallSideCanon } from '../data/schemas/grammaire/arete';
-import type { ArmourBypass, ParadeDeCorruption, SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { ArmourBypass, ParadeDeCorruption, SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type {
@@ -279,7 +279,7 @@ export interface HeroDetails {
   dwellings?: { house: string; sign: string }[];
 }
 
-/** Ignorance de PA : vocabulaire déclaré par `armourBypassSchema` (`data/schemas/grammaire/mecanique.ts`).
+/** Ignorance de PA : vocabulaire déclaré par `armourBypassSchema` (`data/schemas/grammaire/mecanique/valeursDOp.ts`).
  *  Calcul : `engine/armourBypass.bypassedAP`. */
 export type { ArmourBypass };
 
@@ -2229,7 +2229,7 @@ export interface Combatant {
   echecsDApprentissage?: Record<string, number>;
   /** L'expert que le héros connaît : posé par l'op `expertTrouve`, lu par la Condition `expertConnu`, par ce qui l'exige
    *  (`ActivityDef.expert`) et par l'Effet `engagerAGages`. LDB 23 l.126 ; CRB 048 l.80, l.88 ; LDB 75 l.5-7 */
-  expertConnu?: import('../data/schemas/grammaire/mecanique').ExpertConnu;
+  expertConnu?: import('../data/schemas/grammaire/mecanique/valeursDOp').ExpertConnu;
   /** Les enfants qu'il a conçus, nés ou à naître (`noyau/enfants.ts`). LDB 43 l.50 */
   enfants?: Enfant[];
   /** Ce que la justice retient de lui (`engine/justice.ts`), lu par la Condition `casier`. DSLF 085 ; MyEdO/game#7420 */

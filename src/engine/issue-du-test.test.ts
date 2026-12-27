@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { apportsDeLaFiche, modulationDeLaFiche } from './apportsDeLaFiche';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { cransPassifs } from './conditions';

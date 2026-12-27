@@ -7,7 +7,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
-import { executeesDe, flowSchema, mecaniqueDe, OP_DEFS, passifsDe, REGIMES_DE_SCENE, triggeredEffectSchema } from './mecanique';
+import { executeesDe, flowSchema, mecaniqueDe, OP_DEFS, passifsDe, triggeredEffectSchema } from './mecanique/opsRecursives';
+import { REGIMES_DE_SCENE } from './mecanique/regimes';
 import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/effets';
 import { rangee, schema as tablesSchema } from '../defs/tables';
 import { schema as lieuxServicesSchema } from '../defs/lieux-services';

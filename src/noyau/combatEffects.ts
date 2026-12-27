@@ -16,7 +16,8 @@ import { effectTableDie, findEffectTableById, issueDeTable } from '../data/schem
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { libelleEffet, type Effect, type Flow } from '../data/schemas/defs-scenes/effets';
-import { cibleDeFeuilleSchema, type PorteeDeCotisation, type SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import { cibleDeFeuilleSchema } from '../data/schemas/grammaire/mecanique/conditions';
+import { type PorteeDeCotisation, type SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { memeCleDObjectif, relireLaTenue, type EtatDeJeu, type Jeu, type Objective, type PorteurDObjectif, type PosteDuBord } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';

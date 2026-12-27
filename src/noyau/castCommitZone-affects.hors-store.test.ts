@@ -1,7 +1,7 @@
 /**
  * `castCommitZone` (`src/noyau/combat/enchainement.ts`) — `affects` (`SpellTarget` kind:'area',
  * `src/engine/spellRange.ts`) : la Zone d'Effet déclare EN DONNÉE, par une `Condition` du
- * vocabulaire existant (`src/data/schemas/grammaire/mecanique.ts`), quels candidats elle retient.
+ * vocabulaire existant (`src/data/schemas/grammaire/mecanique/`), quels candidats elle retient.
  *  - champ absent = LDB 47 l.28 ;
  *  - champ présent = réserve du texte du Sort (VDM 11 l.418).
  * Cumul avec `excludesCaster` : les deux filtres s'appliquent.

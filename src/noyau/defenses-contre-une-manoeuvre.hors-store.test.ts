@@ -27,7 +27,7 @@ import { resolveManeuver } from './combatManeuvers';
 import { PASSE } from './laissezPasser.testkit';
 import { emptyScene } from './monde/scene';
 import { priseDeLaTraversee, prisesDuRound, type BattleZone } from './monde/zones';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { applyEffects, applyLeafOps, MAIN_RENDUE } from './combatEffects';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { runCombatHooks } from './combatHooks';

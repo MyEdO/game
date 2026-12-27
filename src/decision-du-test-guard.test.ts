@@ -12,7 +12,7 @@ import { detenteur } from './lib/detenteur.testkit';
  * seul lecteur de `difficulty`, `gate`, `onlyGroups`, `exceptGroups`, `difficultyBy` et `easierIf` d'un Test qui
  * PEUT porter une décision.
  * La cible est le DÉCLARANT de ces champs, `JetDecidable` (`jetSchema` et `decisionDuTestSchema`,
- * `grammaire/mecanique.ts`) : tout Test qui en dérive les porte sous les mêmes déclarations de propriété
+ * `grammaire/mecanique/tests.ts`) : tout Test qui en dérive les porte sous les mêmes déclarations de propriété
  * (`FlowTest`, `TestEtendu`, un Test de rangée de document). Le champ se lit au VÉRIFICATEUR DE TYPES
  * (`scanFieldReads`) : identité par symbole de la propriété, porteur typé au site (`champsDuPorteur`).
  */
@@ -26,7 +26,7 @@ const GARDE = {
     'Au SITE : la ligne de la lecture, ou celle qui la précède, porte `// lecture déclarée : <raison>` (l’éditeur, '
     + 'la fiche Codex et le défaut d’argument lisent la valeur AUTHORÉE). Chaque marqueur doit couvrir une lecture.',
   horsChamp:
-    'Un Test FIXE (`testFixeSchema`, sous `porteurDeTestFixe` ou `noeudTestFixe`, `grammaire/mecanique.ts`) : il ne '
+    'Un Test FIXE (`testFixeSchema`, sous `porteurDeTestFixe` ou `noeudTestFixe`, `grammaire/mecanique/tests.ts`) : il ne '
     + 'porte aucun champ de décision, sa Difficulté est celle qu’il déclare.',
   angleMort: [
     'Condition (1) de `fieldConsumers.mjs` : un paramètre annoté d’un littéral de même forme que `JetDecidable` ne crédite rien.',
@@ -37,8 +37,8 @@ const GARDE = {
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const RESOLUTION = 'src/engine/decisionDuTest.ts';
-const MECANIQUE = 'src/data/schemas/grammaire/mecanique.ts';
-const CIBLE = { type: 'JetDecidable', home: MECANIQUE };
+const FOYER_DU_TEST = 'src/data/schemas/grammaire/mecanique/tests.ts';
+const CIBLE = { type: 'JetDecidable', home: FOYER_DU_TEST };
 const CHAMPS = ['difficulty', ...CHAMPS_DE_DECISION];
 const DECISION = new Set<string>(CHAMPS_DE_DECISION);
 const MARQUEUR = /\/\/ lecture déclarée : \S.{10,}/;
@@ -87,14 +87,14 @@ describe('decision-du-test-guard', () => {
    *  orphelin. */
   it('contre-épreuve : morsure, Test étendu, porteur sans décision, marqueur, marqueur orphelin', () => {
     const fixtures: Record<string, string> = {
-      'src/data/schemas/grammaire/mecanique.ts': `export type JetDecidable = { difficulty?: string } & { gate?: boolean; difficultyBy?: string[]; easierIf?: { steps?: number } };
+      'src/data/schemas/grammaire/mecanique/tests.ts': `export type JetDecidable = { difficulty?: string } & { gate?: boolean; difficultyBy?: string[]; easierIf?: { steps?: number } };
 export type FlowTest = JetDecidable & { label?: string };
 export type JetFixe = Omit<FlowTest, 'gate' | 'difficultyBy' | 'easierIf'>;
 `,
-      'src/engine/decisionDuTest.ts': `import type { FlowTest } from '../data/schemas/grammaire/mecanique';
+      'src/engine/decisionDuTest.ts': `import type { FlowTest } from '../data/schemas/grammaire/mecanique/tests';
 export const resoudre = (ft: FlowTest) => ft.gate !== false && ft.difficulty;
 `,
-      'src/ouvreur.ts': `import type { FlowTest, JetFixe } from './data/schemas/grammaire/mecanique';
+      'src/ouvreur.ts': `import type { FlowTest, JetFixe } from './data/schemas/grammaire/mecanique/tests';
 export const aCru = (ft: FlowTest) => ft.difficulty;
 export const fixe = (j: JetFixe) => j.difficulty;
 // lecture déclarée : l’éditeur montre la valeur authorée

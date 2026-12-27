@@ -43,8 +43,8 @@ export const DETTE_OPS = Object.freeze({
   site: (o) => `${o.op} | ${o.motif}`,
   nombre: () => 1,
   cible: (_cle, o) => (o.motif === MOTIF_NON_TYPEE
-    ? 'Typer le payload de l’op dans `OP_DEFS` et la retirer d’`OPS_NON_TYPEES` (src/data/schemas/grammaire/mecanique.ts).'
-    : 'Emboîter la référence du payload (`skill: {id, spec}`, `OP_DEFS`, src/data/schemas/grammaire/mecanique.ts).'),
+    ? 'Typer le payload de l’op dans `OP_DEFS` et la retirer d’`OPS_NON_TYPEES` (src/data/schemas/grammaire/mecanique/regimes.ts).'
+    : 'Emboîter la référence du payload (`skill: {id, spec}`, `OP_DEFS`, src/data/schemas/grammaire/mecanique/opsRecursives.ts).'),
 })
 
 const cibleDeFeuille = () =>

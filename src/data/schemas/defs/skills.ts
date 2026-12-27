@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { capaciteDObjetSchema, charKeySchema, enumNomme, specsSchema, specsSourceSchema } from '../grammaire/valeurs';
 import { document, exigerLesProvenances } from '../grammaire/document';
 import { provenanceDeValeurSchema } from '../grammaire/route';
-import { senseSchema } from '../grammaire/mecanique';
+import { senseSchema } from '../grammaire/mecanique/valeursDOp';
 import { ref, refs } from '../grammaire/ref';
 import { incompatibleSchema, metaDIncompatible } from '../grammaire/reference';
 

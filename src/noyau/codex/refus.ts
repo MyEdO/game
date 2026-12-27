@@ -15,7 +15,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { careerLabelFor, groupesLabel, ouListe, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { libelleEffet } from '../../data/schemas/defs-scenes/effets';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
-import { reserveVarieeSchema } from '../../data/schemas/grammaire/mecanique';
+import { reserveVarieeSchema } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { acteDeDeverrouillageSchema, availabilitySchema, porteeDAssautSchema, preparationSchema } from '../../data/schemas/grammaire/valeurs';
 import { deElide, pluriel, t, type MsgKey, type Trous } from '../../i18n';
 import type { NomDeDonnee, PlayerText } from '../../i18n/playerText';

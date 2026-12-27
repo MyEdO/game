@@ -7,7 +7,8 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { sizeCategorySchema } from './valeurs';
-import { conditionSurLaVue, executeesDe, passifsDe } from './mecanique';
+import { conditionSurLaVue } from './mecanique/conditions';
+import { executeesDe, passifsDe } from './mecanique/opsRecursives';
 import { structureDuDomaine } from './interne/domaine';
 
 /** Ce que subit qui se tient là, sous la Condition jugée sur lui (`si`) : dans un passage, ou sur le champ d'une bataille

@@ -130,7 +130,7 @@ import type { SujetContextualise } from '../engine/skills';
 import { ligneDeContraction } from './contraction';
 import { WORLD_STEP_OWNER, type BatchParticipant } from './pendings';
 import type { BandPorteur } from './rollSeam';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import {
   entreeDeFait,
   faitDEquipage,

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import type { SpellData } from '../data';
 import { effectiveChar } from '../engine/characteristics';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';

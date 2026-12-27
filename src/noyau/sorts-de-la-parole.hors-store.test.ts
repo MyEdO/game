@@ -13,7 +13,7 @@ import { effetAgit } from '../engine/suspension';
 import { itemFromTrappingById } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { conditionDuTestSchema } from '../data/schemas/grammaire/mecanique';
+import { conditionDuTestSchema } from '../data/schemas/grammaire/mecanique/tests';
 import { condCtx } from './bourseFlow';
 import { evalCondition } from '../engine/flowCore';
 import { applyCast } from './combat/enchainement';

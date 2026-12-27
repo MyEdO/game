@@ -26,18 +26,10 @@ import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marque';
 import { document, exigerLesProvenances } from '../grammaire/document';
 import { provenanceDeValeurSchema } from '../grammaire/route';
-import {
-  champsDAura,
-  exigerLeRenduDuGeste,
-  mecaniqueDe,
-  passifsDe,
-  porteLaCondition,
-  psychParTailleSchema,
-  reussiteDOfficeSchema,
-  substitutionDeCaracteristiqueSchema,
-  REGIMES_DES_EFFETS_DECLENCHES,
-  type EntreeAGeste,
-} from '../grammaire/mecanique';
+import { champsDAura, psychParTailleSchema, reussiteDOfficeSchema, substitutionDeCaracteristiqueSchema } from '../grammaire/mecanique/valeursDOp';
+import { exigerLeRenduDuGeste, type EntreeAGeste } from '../grammaire/mecanique/usages';
+import { mecaniqueDe, passifsDe } from '../grammaire/mecanique/opsRecursives';
+import { porteLaCondition, REGIMES_DES_EFFETS_DECLENCHES } from '../grammaire/mecanique/regimes';
 
 export const file = 'traits.json';
 export const famille = 'entite';

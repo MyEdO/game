@@ -8,7 +8,7 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { ref, refs } from './ref';
-import { executeesDe } from './mecanique';
+import { executeesDe } from './mecanique/opsRecursives';
 import { structureDuDomaine } from './interne/domaine';
 
 /** TOS 15 l.251 ; CRB 115 l.154 */

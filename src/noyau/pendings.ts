@@ -95,7 +95,7 @@ import type { PlayerText } from '../i18n/playerText';
 import type { Money } from '../engine/money';
 import type { AidantPossible, SupportDetail, TestDesigne } from '../engine/skills';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
-import type { CoutChiffre, Prix, SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { CoutChiffre, Prix, SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { TestNomme } from '../engine/reglesChiffrees';
 import type { GenreDeCascade, IssueDeTestEtendu, RegleDeSucces } from './tablesPosees';
 import type { MenaceId } from '../engine/menace';

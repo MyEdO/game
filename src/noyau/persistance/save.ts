@@ -81,7 +81,8 @@ import {
   meteoImposeeSchema,
   meteoMarineSchema,
 } from '../../data/schemas/grammaire/valeurs';
-import { champsDeSourceNeuve, expertConnuSchema } from '../../data/schemas/grammaire/mecanique';
+import { champsDeSourceNeuve } from '../../data/schemas/grammaire/mecanique/tests';
+import { expertConnuSchema } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { marqueDeLaSorte } from '../../engine/croissances';
 import { noeudDe } from '../../engine/factions';
 import { CONSCIENCE_PROFESSIONNELLE } from '../../engine/gages';

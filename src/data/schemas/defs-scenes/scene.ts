@@ -53,17 +53,10 @@ import {
   tauxDeRachatSchema,
 } from '../defs/merchants';
 import { exclusSchema, qualitesMinimalesSchema, tarifsSchema } from '../grammaire/offreDuMarchand';
-import {
-  barriereDeSceneSchema,
-  franchissementDeZoneSchema,
-  conditionSchema,
-  conditionSurLaVue,
-  executeesDe,
-  lecturesDuDR,
-  porteeDeCotisationSchema,
-  prixSchema,
-  testDeSceneSansVoiesSchema,
-} from '../grammaire/mecanique';
+import { barriereDeSceneSchema, executeesDe } from '../grammaire/mecanique/opsRecursives';
+import { franchissementDeZoneSchema, lecturesDuDR, porteeDeCotisationSchema, prixSchema } from '../grammaire/mecanique/valeursDOp';
+import { conditionSchema, conditionSurLaVue } from '../grammaire/mecanique/conditions';
+import { testDeSceneSansVoiesSchema } from '../grammaire/mecanique/tests';
 import {
   dotationDeTexteSchema,
   navalTraitRefSchema,

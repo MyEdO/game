@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { flowSchema } from '../data/schemas/grammaire/mecanique';
+import { flowSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { effetsDeSortSchema } from '../data/schemas/grammaire/sort';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import type { Flow } from '../data/schemas/defs-scenes/effets';

@@ -6,11 +6,9 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { idDe, ref } from '../grammaire/ref';
-import {
-  flowSchema,
-  noeudTest,
-  armourBypassSchema,
-} from '../grammaire/mecanique';
+import { flowSchema } from '../grammaire/mecanique/opsRecursives';
+import { noeudTest } from '../grammaire/mecanique/tests';
+import { armourBypassSchema } from '../grammaire/mecanique/valeursDOp';
 
 export const file = 'breath-types.json';
 export const famille = 'entite';

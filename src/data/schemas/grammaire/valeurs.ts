@@ -334,7 +334,7 @@ export const graviteDeFractureSchema = enumNomme({ mineur: 'mineure', majeur: 'm
 /**
  * Sévérité d'un symptôme de Maladie (`SymptomSeverity`, `src/data/index.ts`) — UNE déclaration pour
  * les trois nœuds qui portent ce vocabulaire : `maladies.symptoms[].severity` (`defs/maladies.ts`) et
- * les charges des ops `aggravateSymptom`/`grantSymptom` (`grammaire/mecanique.ts`).
+ * les charges des ops `aggravateSymptom`/`grantSymptom` (`grammaire/mecanique/`).
  */
 export const symptomSeveritySchema = enumNomme({ moderee: 'Modérée', grave: 'Grave' });
 
@@ -404,7 +404,7 @@ export const attackKindSchema = enumNomme({
 
 /**
  * Alignement d'une source de Corruption (`ChaosAlign`, `src/engine/corruption.ts`) — UNE déclaration pour les nœuds
- * qui portent ce vocabulaire : la charge de l'op `corruption` (`grammaire/mecanique.ts`), les colonnes d'une mutation à
+ * qui portent ce vocabulaire : la charge de l'op `corruption` (`grammaire/mecanique/`), les colonnes d'une mutation à
  * l'entrée de Niveau (`grammaire/avancement.ts`) et l'`alignement` d'un Trait (`grammaire/reference.ts`).
  */
 export const chaosAlignSchema = enumNomme({
@@ -417,7 +417,7 @@ export const chaosAlignSchema = enumNomme({
 
 /**
  * Palier d'une Influence corruptrice (`ExposureLevel`, `src/engine/corruption.ts` ; LDB 19 l.23-75) —
- * UNE déclaration pour la charge de l'op `corruptionExposure` (`grammaire/mecanique.ts`), l'effet de
+ * UNE déclaration pour la charge de l'op `corruptionExposure` (`grammaire/mecanique/`), l'effet de
  * scène `corruptionExposure.level` (`defs-scenes/effets.ts`) et le Degré du Trait Corruption
  * (`grammaire/vocabulaires.ts`). Libellés : `LDB 19 l.33`, `l.43`, `l.56`.
  */
@@ -1720,7 +1720,7 @@ const desAuDRSchema = nommerChamps(z.strictObject({ n: nommerChamps(z.strictObje
 /** Dé de TIRAGE d'une table à fourchettes (`die`) ou d'une quantité (`CountSpec.roll`) : le `DiceSpec` restreint
  *  à NdM, N et M entiers de 1. UNE déclaration pour la fabrique (`options.deDeTirage`, `grammaire/document.ts`),
  *  les tables de `arcane-phenomena.json`, les porteurs de N tables (
- *  `defs/tavernGames.ts`), l'op `rollTable` (`grammaire/mecanique.ts`) et
+ *  `defs/tavernGames.ts`), l'op `rollTable` (`grammaire/mecanique/`) et
  *  `countSpecSchema`. #1669 #4056 */
 const metaDuDe = metaDesChamps(diceSpecSchema, { exigees: true });
 export const deDeTirageSchema = nommerChamps(
@@ -1904,7 +1904,7 @@ export const sexeSchema = enumNomme(LIBELLES_DES_SEXES);
 export type Sexe = z.infer<typeof sexeSchema>;
 
 /** La main d'un objet tenu ou d'une arme, UNE déclaration : `defs/presets-de-personnage.ts` (`prises`) et
- *  `grammaire/mecanique.ts` (`weaponHand`). */
+ *  `grammaire/mecanique/` (`weaponHand`). */
 export const mainSchema = enumNomme({ main: 'Main directrice', secondaire: 'Main secondaire' });
 
 /** Les objets de la campagne (`narratif.objets`), que désignent hors du catalogue l'objet donné (Effet et GameOp

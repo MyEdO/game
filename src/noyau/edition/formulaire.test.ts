@@ -71,15 +71,10 @@ import { profilDePropulsionSchema, profilDeTractionSchema } from '../../data/sch
 import { listeCle } from '../../data/schemas/grammaire/collection-cle';
 import { tableTotale } from '../../lib/tableTotale';
 import { editer, ouvrirLEdition, refusDeLaValeur, sceneEditee, type GesteDEdition, type SessionDEdition } from './session';
-import {
-  conditionSchema,
-  flowTestSchema,
-  menaceSchema,
-  OP_DEFS,
-  OP_LABEL,
-  porteurDeTestFixe,
-  testFixeSchema,
-} from '../../data/schemas/grammaire/mecanique';
+import { conditionSchema } from '../../data/schemas/grammaire/mecanique/conditions';
+import { flowTestSchema, menaceSchema, porteurDeTestFixe, testFixeSchema } from '../../data/schemas/grammaire/mecanique/tests';
+import { OP_DEFS } from '../../data/schemas/grammaire/mecanique/opsRecursives';
+import { OP_LABEL } from '../../data/schemas/grammaire/mecanique/libellesDesOps';
 import { idDe, refOuSpec, specDe, TYPES, type TypeEntite } from '../../data/schemas/grammaire/ref';
 import { idsDe, idsDeLaSousListe } from '../../data/schemas/catalogue/ids';
 import { entreeOuverte } from '../../data/schemas/catalogue/marqueurs';

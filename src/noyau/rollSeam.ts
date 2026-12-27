@@ -102,7 +102,7 @@ import { candidatsDuGroupe } from '../engine/testDeGroupe';
 import { maxBy } from '../engine/pick';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { memeSource } from '../engine/suspension';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { payeurDeLEtape, payeurHumain } from './relanceImposee';
 import { piloteTientLeMonde } from './netOwnership';

@@ -16,7 +16,7 @@ import {
 } from './factions';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { evalCondition, type ConditionCtx } from './flowCore';
-import type { Condition } from '../data/schemas/grammaire/mecanique';
+import type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { conditionCondCtxSchema } from '../data/schemas/grammaire/campagne';
 import type { Attitude } from '../data/schemas/grammaire/faction';

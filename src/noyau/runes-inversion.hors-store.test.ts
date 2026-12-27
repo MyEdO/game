@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { passifsDe } from '../data/schemas/grammaire/mecanique';
+import { passifsDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { resolveMelee, type AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, desEnSuite, desDe } from '../engine/dice.testkit';

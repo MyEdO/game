@@ -56,17 +56,9 @@ import { preparationsSchema, runesNainesSchema } from '../grammaire/fabrication'
 import { baremeDArtisanatSchema } from '../grammaire/ouvrage';
 import { reparationParUnHerosSchema } from '../grammaire/reparation';
 import { recuperationDeMunitionSchema } from '../grammaire/objetMagique';
-import {
-  conditionDuTestSchema,
-  conditionSurLaVue,
-  sensDuJetonSchema,
-  testFixeAVoiesSchema,
-  porteurDeTestFixe,
-  peurInfligeeSchema,
-  quantiteDuTestSchema,
-  sautAuMouvementSchema,
-  groupeDeSymptomesSchema,
-} from '../grammaire/mecanique';
+import { conditionDuTestSchema, testFixeAVoiesSchema, porteurDeTestFixe, peurInfligeeSchema, groupeDeSymptomesSchema } from '../grammaire/mecanique/tests';
+import { conditionSurLaVue } from '../grammaire/mecanique/conditions';
+import { sensDuJetonSchema, quantiteDuTestSchema, sautAuMouvementSchema } from '../grammaire/mecanique/valeursDOp';
 
 export const file = 'regles.json';
 export const famille = 'entite';

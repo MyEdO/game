@@ -4,7 +4,7 @@
  * Une seule projection d'un Combattant vers l'algèbre `Condition` : Flows de combat, gates d'effet
  * déclenché et VERROUS d'État (`ConditionInstance.lockedUntil`, LDB 18) évaluent leurs prédicats
  * contre la MÊME vue. Un sujet que la vue ne porte pas ne s'évalue jamais à une valeur par défaut
- * muette : il est refusé AU PARSE (`data/schemas/grammaire/mecanique.ts`).
+ * muette : il est refusé AU PARSE (`data/schemas/grammaire/mecanique/`).
  *
  * `noyau/combat/flowEval.ts` compose ce constructeur et l'enrichit du contexte de RÉSOLUTION (DR,
  * localisation, géométrie d'arène) que seul le combat connaît.

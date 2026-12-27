@@ -1,63 +1,6 @@
 {
- "regimes": {
-  "lignes": 273,
-  "decl": [
-   "ChampsAChoixDe",
-   "ChampAChoix",
-   "ChampsReservesDe",
-   "ChampReserve",
-   "CONDITIONS_RESERVEES",
-   "porteLaCondition",
-   "ConditionReservee",
-   "RegimeDeCondition",
-   "RegimeDeFormule",
-   "estNomDeReparation",
-   "OPS_A_CHEMIN_RESTREINT",
-   "ClasseRestreinte",
-   "CLASSES_RESTREINTES",
-   "OpsRefusees",
-   "NomsDesClasses",
-   "SortieDesOps",
-   "SUSPENSIONS_PASSIVES",
-   "RegimeDuPassif",
-   "VOIES_DU_TEST",
-   "JETEUR_DU_TEST",
-   "RegimeDuTest",
-   "PAR_ADVERSAIRE_ENGAGE",
-   "CHOIX_DE_LA_CIBLE",
-   "REPETITIONS",
-   "RegimeDuFlow",
-   "TEMOINS_DE_L_EVENEMENT",
-   "CIBLES_DU_SORT",
-   "RegimeDesTemoins",
-   "DUREE_DE_LA_SOURCE",
-   "RegimeDeDuree",
-   "REPARTITIONS",
-   "RegimeDeRepartition",
-   "MALADIE_DU_SYMPTOME",
-   "RegimeDeMaladie",
-   "attendSaMaladie",
-   "porteUneOpSansMaladie",
-   "CHAMPS_DE_DUREE",
-   "CHAMPS_DE_DUREE_DIFFEREE",
-   "refusSansDuree",
-   "portesSansDuree",
-   "Regimes",
-   "REGIMES_DES_HEROS_VISES",
-   "REGIMES_DU_MONDE",
-   "REGIMES_DE_SCENE",
-   "REGIMES_DES_EFFETS_DECLENCHES",
-   "REGIMES_DE_MANOEUVRE",
-   "OPS_NON_TYPEES",
-   "kindsHors",
-   "KINDS_DU_LIEU",
-   "SUJETS_DE_VERROU",
-   "sujetsNonGarantis",
-   "SUJETS_DU_REGARD"
-  ]
- },
  "valeursDOp": {
-  "lignes": 846,
+  "lignes": 917,
   "decl": [
    "RegimeDeListe",
    "REGIMES_DES_LISTES",
@@ -76,6 +19,7 @@
    "CoutChiffre",
    "coutDuChoixSchema",
    "CoutDuChoix",
+   "coutEnReserveSchema",
    "deSaReserve",
    "momentDuDestinSchema",
    "arrondiSchema",
@@ -113,6 +57,8 @@
    "reussiteDOfficeSchema",
    "formuleParDRSchema",
    "FormuleParDR",
+   "dimensionAuDRSchema",
+   "DimensionAuDR",
    "metaDAura",
    "ciblesDAura",
    "corpsDAura",
@@ -157,8 +103,13 @@
    "porteeDeLEntrepriseJugee",
    "champDuDebutDAventure",
    "metaDuDebutDAventure",
+   "champsDeLAttenuation",
+   "metaDeLAttenuation",
+   "porteeDeLAttenuationSchema",
+   "jetSchema",
+   "champContre",
+   "metaDuContre",
    "cleRefuseeDuModPassif",
-   "modDeMouvementExecuteSchema",
    "metaDeLaSuspensionDeTalents",
    "nomDOpTourImpose",
    "nomDOpSuppressTalents",
@@ -167,8 +118,12 @@
    "metaDEcheanceEnPenitences",
    "metaDesJoursDeSuspension",
    "suspensionDeTalentsExecuteeSchema",
+   "modDeMouvementExecuteSchema",
    "champsRevelesSchema",
-   "CHAMPS_D_UN_MORT",
+   "natureDesLieuxSchema",
+   "SUJET_DU_CHAMP",
+   "CHAMPS_D_OBJET_AU_CHOIX",
+   "META_D_OBJET_AU_CHOIX",
    "CHAMPS_DE_DUREE_D_OBJET",
    "META_DE_DUREE_D_OBJET",
    "AU_PROCHAIN",
@@ -191,6 +146,7 @@
    "diagnosticsDeCharge",
    "brancheDeRollTable",
    "porteeDeCotisationSchema",
+   "provenanceDObjetSchema",
    "PorteeDeCotisation",
    "metaDeLaCotisation",
    "metaDuMontant",
@@ -230,13 +186,73 @@
    "TenantDesigne",
    "compagnieDeLaPartieSchema",
    "formuleOuIndice",
+   "nombreOuPecheSchema",
+   "variationDeJaugeSchema",
    "opJaugeDe",
    "paradeDeCorruptionSchema",
    "ParadeDeCorruption"
   ]
  },
+ "regimes": {
+  "lignes": 287,
+  "decl": [
+   "ChampsAChoixDe",
+   "ChampAChoix",
+   "ChampsReservesDe",
+   "ChampReserve",
+   "CONDITIONS_RESERVEES",
+   "porteLaCondition",
+   "ConditionReservee",
+   "RegimeDeCondition",
+   "RegimeDeFormule",
+   "estNomDeReparation",
+   "OPS_A_CHEMIN_RESTREINT",
+   "ClasseRestreinte",
+   "CLASSES_RESTREINTES",
+   "OpsRefusees",
+   "NomsDesClasses",
+   "SortieDesOps",
+   "SUSPENSIONS_PASSIVES",
+   "RegimeDuPassif",
+   "VOIES_DU_TEST",
+   "JETEUR_DU_TEST",
+   "RegimeDuTest",
+   "PAR_ADVERSAIRE_ENGAGE",
+   "QUANTITES",
+   "CHOIX_DE_LA_CIBLE",
+   "REPETITIONS",
+   "RegimeDuFlow",
+   "TEMOINS_DE_L_EVENEMENT",
+   "CIBLES_DU_SORT",
+   "RegimeDesTemoins",
+   "DUREE_DE_LA_SOURCE",
+   "RegimeDeDuree",
+   "REPARTITIONS",
+   "RegimeDeRepartition",
+   "MALADIE_DU_SYMPTOME",
+   "RegimeDeMaladie",
+   "attendSaMaladie",
+   "porteUneOpSansMaladie",
+   "CHAMPS_DE_DUREE",
+   "CHAMPS_DE_DUREE_DIFFEREE",
+   "refusSansDuree",
+   "portesSansDuree",
+   "Regimes",
+   "REGIMES_DES_HEROS_VISES",
+   "REGIMES_DU_MONDE",
+   "REGIMES_DE_SCENE",
+   "REGIMES_DES_EFFETS_DECLENCHES",
+   "REGIMES_DE_MANOEUVRE",
+   "OPS_NON_TYPEES",
+   "kindsHors",
+   "KINDS_DU_TANT_QUE",
+   "SUJETS_DE_VERROU",
+   "sujetsNonGarantis",
+   "SUJETS_DU_REGARD"
+  ]
+ },
  "conditions": {
-  "lignes": 531,
+  "lignes": 538,
   "decl": [
    "conditionAuxKinds",
    "conditionSurLaVue",
@@ -300,8 +316,16 @@
    "conditionDeLectureSchema"
   ]
  },
+ "libellesDesOps": {
+  "lignes": 454,
+  "decl": [
+   "REGIMES_DES_NOEUDS",
+   "regimesDuNoeud",
+   "OP_LABEL"
+  ]
+ },
  "typesDesOps": {
-  "lignes": 120,
+  "lignes": 121,
   "decl": [
    "CleDUnChamp",
    "RegimeDuChamp",
@@ -367,10 +391,12 @@
   ]
  },
  "tests": {
-  "lignes": 688,
+  "lignes": 753,
   "decl": [
    "champsDeSourceNeuve",
    "sourceNeuveSchema",
+   "testDUnPassifSchema",
+   "attenuationSubieSchema",
    "testDeReperageSchema",
    "inversionPassiveSchema",
    "champsDePorteeDuTest",
@@ -381,7 +407,9 @@
    "authoredStakeSchema",
    "stakeRefSchema",
    "facilitationSchema",
-   "jetSchema",
+   "exigenceDeSortieSchema",
+   "META_DE_L_EXIGENCE",
+   "autreSortieSchema",
    "menaceSchema",
    "champsDuTestVise",
    "META_DU_TEST_VISE",
@@ -429,6 +457,8 @@
    "metaDuDRAjoute",
    "ajoutDuTestDeFlux",
    "metaDeLAjoutDuTestDeFlux",
+   "ajoutDuTestDeSort",
+   "metaDeLAjoutDuTestDeSort",
    "flowTestSchema",
    "flowTestDuMondeSchema",
    "flowTestAVoiesSchema",
@@ -470,7 +500,7 @@
   ]
  },
  "declencheurs": {
-  "lignes": 204,
+  "lignes": 240,
   "decl": [
    "effectOnSchema",
    "effectTargetingSchema",
@@ -481,8 +511,14 @@
    "crewTargetSchema"
   ]
  },
+ "declarationsDOps": {
+  "lignes": 2740,
+  "decl": [
+   "DECLARATIONS_D_OPS"
+  ]
+ },
  "fabrique": {
-  "lignes": 575,
+  "lignes": 650,
   "decl": [
    "feuilleAuPeche",
    "payloadAuPeche",
@@ -496,6 +532,7 @@
    "payloadFige",
    "payloadStrict",
    "REGIMES_D_UNE_RANGEE_DU_NAVIRE",
+   "JAUGE_DE_L_EFFET",
    "CLASSES_DES_RANGEES",
    "nommerCleRefusee",
    "tablesJoueesSans",
@@ -528,6 +565,8 @@
    "ArbreDeFlow",
    "arbreDeFlow",
    "viseAuPlusUn",
+   "controlerLaJaugeDeLEffet",
+   "controlerLaJaugeDeLaCoque",
    "effetDeclencheSur",
    "CIBLES_UNIQUES",
    "controlerLaCibleDeLaFeuille",
@@ -536,35 +575,22 @@
    "FAMILLES"
   ]
  },
- "declarationsDOps": {
-  "lignes": 2492,
-  "decl": [
-   "DECLARATIONS_D_OPS"
-  ]
- },
  "familles": {
-  "lignes": 49,
+  "lignes": 55,
   "decl": [
    "famillesConstruites",
+   "REGIMES_DU_WALKER",
    "ContexteDEffetDArme",
    "effetsDArmeDe",
    "FormePassive",
-   "refuserLaRevelationDUnInstant",
+   "refuserCeQuUnPassifNeGardePas",
    "FeuilleAuPeche",
    "AuPeche",
    "REGIMES_DU_CONTRECOUP"
   ]
  },
- "libellesDesOps": {
-  "lignes": 438,
-  "decl": [
-   "REGIMES_DES_NOEUDS",
-   "regimesDuNoeud",
-   "OP_LABEL"
-  ]
- },
  "opsRecursives": {
-  "lignes": 856,
+  "lignes": 965,
   "decl": [
    "barriereDeSceneSchema",
    "OpARenvois",
@@ -607,8 +633,10 @@
    "FERMEE",
    "DES_HEROS_VISES",
    "DIFFEREES",
+   "D_UN_EFFET_ACTIF",
    "DE_SCENE",
    "DU_WALKER",
+   "DE_TRAVERSEE",
    "OP_DEFS",
    "gameOpSchema",
    "passifsDe",
@@ -622,11 +650,12 @@
    "opsAuPecheSchema",
    "opDeContrecoupSchema",
    "flowSchema",
+   "effectOpDeSceneSchema",
    "triggeredEffectSchema"
   ]
  },
  "usages": {
-  "lignes": 163,
+  "lignes": 161,
   "decl": [
    "dureeDeRangeeSchema",
    "sortAuHasardSchema",
@@ -640,7 +669,6 @@
    "lectureDeSortSchema",
    "refractionDObjetSchema",
    "ecritureDeSortSchema",
-   "effectOpDeSceneSchema",
    "effetDeclencheDeManoeuvreSchema",
    "effetDeclencheHorsSourcesSchema",
    "shipCrewHitSchema",

@@ -26,7 +26,7 @@ import { inBattleId } from './monde/combatants';
 import { COND, poserLEtat } from '../engine/conditions';
 import { isPersistentCondition } from '../engine/persistence';
 import { corruptionThreshold } from '../engine/corruption';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { testScene } from '../scenes/test-fixture';
 import { composerLeJeu } from '../hote/catalogue';
 import type { Combatant } from '../engine/types';

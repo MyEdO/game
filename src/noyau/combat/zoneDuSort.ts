@@ -20,7 +20,7 @@ import { isStructure } from '../../engine/structures';
 import { acteursEnJeu } from '../monde/combatants';
 import { campOf } from '../../engine/relations';
 import { weaponIdentity } from '../../engine/items';
-import type { DimensionAuDR } from '../../data/schemas/grammaire/mecanique';
+import type { DimensionAuDR } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { isOutOfAction } from '../../engine/conditions';
 import { discTiles, inMapBounds, semisDeLaPart, casesDeLaZdE, zoneCovers, zoneSansEffetSur, surLaCarte, zoneTargets, poseurDeLaZone } from '../monde/zones';
 import type { ImpactEnAttente, BattleZone, SolDeZone, PoseDeZone } from '../monde/zones';

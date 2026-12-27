@@ -3,7 +3,11 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { deDeTirageSchema, formuleSansTirageSchema, maisonSchema } from './valeurs';
-import { armourBypassSchema, conditionSurLaVue, flowSchema, SUJETS_DU_REGARD, voieDuTestSchema } from './mecanique';
+import { armourBypassSchema } from './mecanique/valeursDOp';
+import { conditionSurLaVue } from './mecanique/conditions';
+import { flowSchema } from './mecanique/opsRecursives';
+import { SUJETS_DU_REGARD } from './mecanique/regimes';
+import { voieDuTestSchema } from './mecanique/tests';
 import { ref, refs } from './ref';
 import { structureDuDomaine } from './interne/domaine';
 

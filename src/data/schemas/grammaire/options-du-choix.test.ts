@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { parserSousCatalogue } from '../catalogue/references';
-import { flowSchema } from './mecanique';
+import { flowSchema } from './mecanique/opsRecursives';
 
 const effet = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 1 }] } };
 const refus = (corps: Record<string, unknown>) => parserSousCatalogue(flowSchema, { kind: 'choix', invite: 'Choisir', ...corps }, catalogueDuProcessus()).error?.issues.map((i) => i.path.join('.')) ?? [];

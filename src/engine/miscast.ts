@@ -26,9 +26,7 @@ import {
 } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dureeDuCtx, resolveFormula, type Formula, type GameOp, type OpsCtx } from './ops';
-import {
-  opDeContrecoupSchema,
-} from '../data/schemas/grammaire/mecanique';
+import { opDeContrecoupSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import {
   CATEGORY_BY_SOURCE_KIND,

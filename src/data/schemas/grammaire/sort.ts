@@ -13,17 +13,12 @@ import {
   spellDurationSchema,
   exposureLevelSchema,
 } from './valeurs';
-import {
-  conditionSchema,
-  effetDeclencheDeManoeuvreSchema,
-  executeesDe,
-  flowSchema,
-  flowTestSchema,
-  mecaniqueDe,
-  REGIMES_DES_EFFETS_DECLENCHES,
-  refuserLesLecturesDuDR,
-  type Condition,
-} from './mecanique';
+import { conditionSchema, type Condition } from './mecanique/conditions';
+import { effetDeclencheDeManoeuvreSchema } from './mecanique/usages';
+import { executeesDe, flowSchema, mecaniqueDe } from './mecanique/opsRecursives';
+import { flowTestSchema } from './mecanique/tests';
+import { REGIMES_DES_EFFETS_DECLENCHES } from './mecanique/regimes';
+import { refuserLesLecturesDuDR } from './mecanique/valeursDOp';
 import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { idDe, ref, refs } from './ref';

@@ -1,7 +1,8 @@
 /** La Conscience professionnelle d'un employé, portée par les rangées de sa table (`rangeeDeConsequence`, `defs/tables.ts`).
  *  AA 09 l.450-471 ; MyEdO/game#7472 */
 import { z } from 'zod';
-import { executeesDe, mecaniqueDe, REGIMES_DU_MONDE } from './mecanique';
+import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
+import { REGIMES_DU_MONDE } from './mecanique/regimes';
 import { nommerChamps } from './meta';
 import { difficultySchema } from './valeurs';
 

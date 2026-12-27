@@ -2,7 +2,8 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { nommerChamps } from '../grammaire/meta';
-import { executeesDe, shipCrewHitSchema } from '../grammaire/mecanique';
+import { executeesDe } from '../grammaire/mecanique/opsRecursives';
+import { shipCrewHitSchema } from '../grammaire/mecanique/usages';
 import { META_PROSE, proseAdressable } from '../grammaire/prose';
 import { sourceRefSchema } from '../grammaire/valeurs';
 import { champsDeRangeeDeVoyage, metaDeRangeeDeVoyage } from '../grammaire/tablesDeVoyage';

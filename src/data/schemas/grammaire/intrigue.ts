@@ -8,9 +8,9 @@ import { z } from 'zod';
 import { listeCle } from './collection-cle';
 import { structureDuDomaine } from './interne/domaine';
 import { conditionCondCtxSchema } from './campagne';
-import {
-  executeesDe, mecaniqueDe, rangeeDeMethodeSchema, REGIMES_DES_HEROS_VISES, REGIMES_DU_MONDE, sujetDuJetSchema,
-} from './mecanique';
+import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
+import { rangeeDeMethodeSchema, sujetDuJetSchema } from './mecanique/valeursDOp';
+import { REGIMES_DES_HEROS_VISES, REGIMES_DU_MONDE } from './mecanique/regimes';
 import { metaDesChamps, nommerChamps, nommerNoeud, type MetaChamp } from './meta';
 import { META_PROSE, proseAdressable } from './prose';
 import { raffinementDeCatalogue, ref, refs, type PorteeLocale } from './ref';

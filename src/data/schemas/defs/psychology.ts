@@ -3,7 +3,10 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { combatDePsychologieSchema, enumNomme, gatingDeStatutSchema, enjeuParIssueSchema, stakeFormSchema, varianteDeCibleSchema } from '../grammaire/valeurs';
-import { mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, socialEnversLaCibleSchema, testFixeSchema } from '../grammaire/mecanique';
+import { mecaniqueDe, passifsDe } from '../grammaire/mecanique/opsRecursives';
+import { REGIMES_DES_EFFETS_DECLENCHES } from '../grammaire/mecanique/regimes';
+import { socialEnversLaCibleSchema } from '../grammaire/mecanique/valeursDOp';
+import { testFixeSchema } from '../grammaire/mecanique/tests';
 import { idDe, ref, refs } from '../grammaire/ref';
 import { champsDeMarque, META_DE_LA_MARQUE } from '../grammaire/marque';
 

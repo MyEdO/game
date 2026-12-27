@@ -10,7 +10,7 @@ import {
 } from '../geometry/contour';
 import { longueurHorsDe, traceDansLaMer } from './decorDeCarte';
 import { nourrisParLesSiens, type OpDeSubsistance } from '../engine/provisions';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Combatant } from '../engine/types';
 import { auCadre, cadreDe, milieuxDe, noeudsDuCadre, ouSeTient, placeById, regionDe, type MapPlace, type OuSurLaCarte, type WorldMap } from './worldMap';
 import type { IdDeLieu } from '../lib/idDeLieu';

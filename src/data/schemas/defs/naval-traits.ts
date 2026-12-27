@@ -2,7 +2,7 @@ import { nommerChamps, nommerNoeud } from '../grammaire/meta';
 /** MDG 12 ; MSRC 12 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { passifsDe } from '../grammaire/mecanique';
+import { passifsDe } from '../grammaire/mecanique/opsRecursives';
 import { chocAmelioreSchema, propulsionApporteeSchema } from '../grammaire/deplacement';
 import { ref, refs } from '../grammaire/ref';
 import {

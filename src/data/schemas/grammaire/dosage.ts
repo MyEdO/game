@@ -6,7 +6,7 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { menaceSchema } from './mecanique';
+import { menaceSchema } from './mecanique/tests';
 import { structureDuDomaine } from './interne/domaine';
 
 const DU_BAREME_DES_TAILLES = { raison: 'le dosage d’une menace par Taille, que seul le barème des Tailles compose', ticket: 7336 } as const;

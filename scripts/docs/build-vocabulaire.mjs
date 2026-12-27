@@ -12,16 +12,11 @@ import { loadSource, readSchemaUnionMembers, renderFields } from './lib/jsdocUni
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
 import { mesurerCanaux } from './lib/canauxMecaniques.mjs'
 import { estObjet } from '../../src/lib/objet.mjs'
-import {
-  CHAMPS_A_CHOIX,
-  CHAMPS_RESERVES,
-  CONDITIONS_RESERVEES,
-  OP_DEFS,
-  REGIMES_DU_MONDE,
-  conditionSchema,
-} from '../../src/data/schemas/grammaire/mecanique.ts'
+import { CHAMPS_A_CHOIX, CHAMPS_RESERVES, OP_DEFS } from '../../src/data/schemas/grammaire/mecanique/opsRecursives.ts'
+import { CONDITIONS_RESERVEES, REGIMES_DU_MONDE } from '../../src/data/schemas/grammaire/mecanique/regimes.ts'
+import { conditionSchema } from '../../src/data/schemas/grammaire/mecanique/conditions.ts'
 import { effetsDeSortSchema } from '../../src/data/schemas/grammaire/sort.ts'
-import { effetDeclencheDeManoeuvreSchema } from '../../src/data/schemas/grammaire/mecanique.ts'
+import { effetDeclencheDeManoeuvreSchema } from '../../src/data/schemas/grammaire/mecanique/usages.ts'
 import {
   estNomDAttaqueGratuite, estNomDAttaquesSubies, estNomDeMarqueurDeCombat, estNomDeZone, estNomDOpDesHerosVises, estNomDOpDifferee,
   estNomDOpDuGroupe, estNomDOpDuNavire,
@@ -33,7 +28,8 @@ import { nomDeNoeud } from '../../src/data/schemas/grammaire/meta.ts'
 /** Le corps rendu et les messages du lanceur, sans rien écrire. */
 function rendu() {
   const OPS_SRC = 'src/engine/ops.ts'
-  const MECA_SRC = 'src/data/schemas/grammaire/mecanique.ts'
+  const MECA_SRC = 'src/data/schemas/grammaire/mecanique/'
+  const DECLENCHEURS_SRC = `${MECA_SRC}declencheurs.ts`
   const OUT = 'docs/vocabulaire-mecanique.md'
   const TOOL = 'build-vocabulaire'
 
@@ -200,7 +196,7 @@ function rendu() {
     }
     // Données MANUSCRITES déclarées dans le code (criticals, defs/…) : pas d'`id` remontable
     // sans typage — le fichier suffit à prouver l'usage.
-    for (const f of fichiersSources(DATA_ROOT, EXTENSIONS_DE_SCRIPT).filter((f) => f !== MECA_SRC)) {
+    for (const f of fichiersSources(DATA_ROOT, EXTENSIONS_DE_SCRIPT).filter((f) => !f.startsWith(MECA_SRC))) {
       const text = readFileSync(f, 'utf8')
       for (const m of text.matchAll(/\bop:\s*'([A-Za-z][\w]*)'/g)) push(m[1], f, null)
     }
@@ -251,7 +247,7 @@ function rendu() {
   const flowDeManoeuvre = enfantsDe(effetDeclencheDeManoeuvreSchema).find((e) => e.cle === 'flow')?.noeud
   const flows = [...new Map([flowDeManoeuvre, effetsDeSortSchema].flatMap((s) => lireBranches(s, 'kind')).map((b) => [b.name, b])).values()]
   const ops = loadSource(OPS_SRC)
-  const meca = loadSource(MECA_SRC)
+  const declencheurs = loadSource(DECLENCHEURS_SRC)
 
   const VERDICT = applyOpsCases(ops.sf, OPS_SRC) // op → 'exécutée' | 'inerte au switch' | (absente = hors switch)
   const OP_NAMES = opRows.map((r) => r.name)
@@ -429,8 +425,8 @@ function rendu() {
     return s
   }
   function sectionDeSchema(title, schema, header, intro) {
-    const { rows, doc } = readSchemaUnionMembers(meca.sf, meca.text, schema, TOOL)
-    return table(title, rows, doc, header, intro, MECA_SRC)
+    const { rows, doc } = readSchemaUnionMembers(declencheurs.sf, declencheurs.text, schema, TOOL)
+    return table(title, rows, doc, header, intro, DECLENCHEURS_SRC)
   }
 
   out += table(

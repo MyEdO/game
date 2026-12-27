@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { noeudTest, flowSchema } from './mecanique';
+import { noeudTest } from './mecanique/tests';
+import { flowSchema } from './mecanique/opsRecursives';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 

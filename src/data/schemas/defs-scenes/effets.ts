@@ -8,7 +8,7 @@ import { libelleDeValeur, nommerChamps, nommerNoeud, nomDeNoeud } from '../gramm
  * qu'une récursion mutuelle en deux `discriminatedUnion` inférés ne compile pas (TS7022) : le
  * montage qui tient est `z.ZodType<T> = z.lazy(…)`, où le type manuscrit est l'ANNOTATION.
  *
- * Le `flowSchema` de la grammaire (`grammaire/mecanique.ts`) reste `Flow<EffectOp>` : sa feuille
+ * Le `flowSchema` de la grammaire (`grammaire/mecanique/opsRecursives.ts`) reste `Flow<EffectOp>` : sa feuille
  * `do` est la seule op mécanique. `sceneFlowSchema` ci-dessous est le MÊME arbre, produit par la
  * fabrique `arbreDeFlow` de la grammaire, paramétré sur l'union `Effect` complète
  * (transition/dialogue/combat…) et sur `conditionSchema` : aucune structure n'est recopiée. Sa feuille `ops` est
@@ -45,24 +45,21 @@ import {
   natureDInfluenceSchema,
   qualiteDeReposSchema,
 } from '../grammaire/valeurs';
+import { arbreDeFlow } from '../grammaire/mecanique/fabrique';
+import { conditionSchema } from '../grammaire/mecanique/conditions';
 import {
-  arbreDeFlow,
-  conditionSchema,
   controleDesMethodesDIntrigue,
   rangeeDeMethodeSchema,
   controleDuVivreDeCale,
   coutChiffreSchema,
-  effectOpDeSceneSchema,
   executantSchema,
-  executeesDe,
-  extendedTestSchema,
   compagnieDeLaPartieSchema,
   montantSansTirageSchema,
   porteeDeCotisationSchema,
   refuserLeVivreDuNavire,
-  testDeSceneSchema,
-  PARTICIPANTS_HORS_DU_TEST,
-} from '../grammaire/mecanique';
+} from '../grammaire/mecanique/valeursDOp';
+import { effectOpDeSceneSchema, executeesDe, extendedTestSchema } from '../grammaire/mecanique/opsRecursives';
+import { testDeSceneSchema, PARTICIPANTS_HORS_DU_TEST } from '../grammaire/mecanique/tests';
 import { designerHerosSchema, documentSchema, poserEtatSchema, revealClueSchema } from '../grammaire/campagne';
 import {
   idDActeur,
@@ -1060,7 +1057,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
   ]),
 );
 
-/** L'arbre `arbreDeFlow` (`grammaire/mecanique.ts`) de feuille l'union `Effect`, de Test `testDeSceneSchema`
+/** L'arbre `arbreDeFlow` (`grammaire/mecanique/fabrique.ts`) de feuille l'union `Effect`, de Test `testDeSceneSchema`
  *  et de coût de `choix` littéral (le template `$indice` n'a pas de porteur en scène) : sa sortie est
  *  `FlowDeScene`. */
 export const sceneFlowSchema = arbreDeFlow(effectSchema, conditionSchema, coutChiffreSchema, testDeSceneSchema).superRefine((flow, ctx) => {

@@ -13,7 +13,7 @@ import {
   actorIn,
 } from './monde/combatants';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
-import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
+import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { poserLesDes, tablesDepliees } from '../engine/faitsDOp';
 import { dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import type { DureeEnJours } from '../data/schemas/grammaire/valeurs';
