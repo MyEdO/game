@@ -303,7 +303,7 @@ describe('#1852 — la file des gratuites S’ARRÊTE à la première fenêtre o
 });
 
 describe('#1852 — hôte ORPHELIN : le prédicat est TOTAL, et le curseur ne s’y pose jamais', () => {
-  const JETS: HostJet[] = ['attaque', 'defense', 'incantation', 'desengagement', 'enfoncerLaPorte'];
+  const JETS: HostJet[] = ['attaque', 'defense', 'incantation', 'desengagement'];
 
   // Le prédicat dit « cette étape a de quoi rendre un corps » : il doit couvrir TOUTES les causes de
   // `null` du hook de props du jet (`useXJetProps`), slot ET acteurs, sinon le renderer inconditionnel
@@ -314,7 +314,6 @@ describe('#1852 — hôte ORPHELIN : le prédicat est TOTAL, et le curseur ne s�
     defense: { battle: battleDe('a', 'h'), pendingDefense: { attackerId: 'a', defenderId: 'h' } },
     incantation: { pendingCast: {} },
     desengagement: { pendingDisengage: {} },
-    enfoncerLaPorte: { pendingForceDoor: {} },
   };
   const etape = (jet: HostJet): CascadeStep =>
     ({ id: `x-${jet}`, kind: 'k', jet, actorId: 'h' } as never);

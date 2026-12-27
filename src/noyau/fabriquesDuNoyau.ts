@@ -73,7 +73,7 @@ import { choixDuButin, creerActionsDIssueDeCombat, sortiesDIssueDeCombat } from 
 import { choixDuMedecin, creerActionsDuMedecin, sortiesDuMedecin, validationsDuMedecin } from './medicFlow';
 import { choixDuRepos, creerActionsDuRepos, sortiesDuRepos, validationsDuRepos } from './restFlow';
 import { choixDeLEquipage, creerActionsDeLEquipage, sortiesDeLEquipage } from './shipCrew';
-import { cloturesDesTestsDeScene, creerActionsDesTestsDeScene, reglagesDesTestsDeScene } from './testsDeScene';
+import { creerActionsDesTestsDeScene, reglagesDesTestsDeScene } from './testsDeScene';
 import { creerActionsDuJournal } from './journal';
 import { creerActionsDuReseau } from './reseau';
 import { creerActionsDuContenuDuProjet } from './contenuDuProjet';
@@ -1946,7 +1946,6 @@ void verrousDuLexique;
 function cloturesDuJet(get: Get, set: SetDesClesReservees): CloturesDuJet {
   return {
     ...cloturesDuCombat(get, set),
-    ...cloturesDesTestsDeScene(get, set),
   } satisfies CloturesDuJet;
 }
 

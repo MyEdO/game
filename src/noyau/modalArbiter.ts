@@ -158,9 +158,6 @@ export const MODAL_DEFS = [
   // (Le Contre-sort (Dissipation) est une RÉACTION au Sort figé dans `pendingCast` : l'hôte d'incantation lui cède la
   //  main, et il se joue en étapes de la cascade ci-dessous — une déclaration par candidat tenu, puis la bande des
   //  jeteurs —, avant l'hôte qui reprend le jet figé.)
-  // (L'enfoncement de porte est une étape `jet:'enfoncerLaPorte'` (groupOwner) de la cascade, rendue par
-  //  `cascade` ci-dessous (`ForceDoorModal` bespoke) — `pendingForceDoor` coexiste comme porteur de
-  //  données/participants ; chacun ne pilote que ses héros (gating per-participant côté UI).)
   // CASCADE séquentielle (jets de nuit/voyage) : l'étape COURANTE a son héros → modale chez son
   // propriétaire (coop : chaque contrôleur influence ses propres jets, l'un après l'autre).
   // Le CIBLAGE CARTE d'une incantation (`pickingTargets` / pose de zone) EFFACE la fenêtre : la carte

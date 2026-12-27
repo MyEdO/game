@@ -365,7 +365,7 @@ describe('journal — la marque appartient à l’ÉTAPE qui émet, pas au slot 
     banc.setState({
       journal: [],
       pendingCascade: null,
-      pendingForceDoor: {
+      pendingShipManeuver: {
         participants: [
           { id: 'A', interactive: true, fixed: true, result: { roll: 33, target: 45, sl: 1, success: true } },
           { id: 'B', interactive: true, result: { roll: 54, target: 45, sl: -1, success: false } },
@@ -377,10 +377,10 @@ describe('journal — la marque appartient à l’ÉTAPE qui émet, pas au slot 
     // Le MONO reste le cas N=1 : seul participant, dé saisi → la ligne porte la mention.
     banc.setState({
       journal: [],
-      pendingForceDoor: { participants: [{ id: 'A', interactive: true, fixed: true, result: { roll: 33, target: 45, sl: 1, success: true } }] } as never,
+      pendingShipManeuver: { participants: [{ id: 'A', interactive: true, fixed: true, result: { roll: 33, target: 45, sl: 1, success: true } }] } as never,
     });
     banc.getState().ecrireAuJournal(entreeDeNarration(fixtureText('La porte cède.')));
     expect(banc.getState().journal).toEqual([{ ...entreeDeNarration(fixtureText('La porte cède.')), deFixe: true }]);
-    banc.setState({ pendingForceDoor: null });
+    banc.setState({ pendingShipManeuver: null });
   });
 });

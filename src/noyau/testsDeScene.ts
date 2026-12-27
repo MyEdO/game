@@ -14,17 +14,15 @@ import { jouerLIssueChoisie, jouerLIssueDuTest } from './triggeredEffects';
 import { touchActors } from './combatOrParty';
 import { evDuGeste, journaliser, prolonger } from './combatLog';
 import { nomDe } from '../engine/nom';
-import type { BuiltCascadeStep } from './stepBrand';
 import {
   bandeDuTestEtendu,
   buildBand,
-  pousseSi,
-  hostStep,
   idDansLaSequence,
   openSequence,
   participantsDuJet,
   rangeeDuRoundSuivant,
   rangeesDuTestEtendu,
+  type BandRowsSpec,
 } from './rollSeam';
 import { progresDuRound } from './progresEtendu';
 import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
@@ -32,10 +30,9 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { estJete } from '../engine/tests';
 import { t } from '../i18n';
-import { porteurDuJetDeGroupe, sortirDeLHote } from './cascade';
+import { poserLaCourante, porteurDuJetDeGroupe } from './cascade';
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
-import type { CloturesDuJet } from './rollFlowSpecs';
-import { armeDEnfoncement, bilanDuRound } from './enfoncerUnePorte';
+import { armesDEnfoncement, bilanDuRound, testDEnfoncement } from './enfoncerUnePorte';
 import { refuserGeste } from './refusVisible';
 import { hasQuality, isUnbreakable } from '../engine/qualities/dispatch';
 import { cederALaForce } from './verrous';
@@ -54,12 +51,33 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { garanti } from '../lib/garanti';
 import { diviseurDeReparation } from '../engine/repair';
 import type { CascadeStep } from './pendings/cascade';
-import type { TestEtendu, TestEtenduClos } from './pendings/testEtendu';
+import type { PorteAEnfoncer, TestEtendu, TestEtenduClos } from './pendings/testEtendu';
 import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { CorpsDesReglages } from './reglagesDuJet';
 import { recapDe } from './recapLine';
 import { dataLabel } from '../data/schemas/dataLabel';
+
+/** Le genre d'étape d'un Round de Test étendu, et d'un Round à enfoncer une porte. */
+const TEST_ETENDU = 'testEtendu';
+const ENFONCER_LA_PORTE = 'enfoncerLaPorte';
+
+/** Le Round qui suit l'étape `step`, sa bande `bande` au rang suivant, à qui passe la suite que l'étape fait attendre. */
+function roundSuivant(get: Get, step: CascadeStep, bande: BandRowsSpec) {
+  const rang = step.id.lastIndexOf('-') + 1;
+  const suivante = buildBand(get, { ...bande, id: `${step.id.slice(0, rang)}${Number(step.id.slice(rang)) + 1}` });
+  return { suite: [], insert: [garanti(suivante, step.id, 'Round suivant de l’étape')] };
+}
+
+/** La bande où chaque héros de `heros` frappe la porte `porte`. EDO 11 l.89-95 */
+const bandeDeLaPorte = (get: Get, label: CascadeStep['label'], porte: PorteAEnfoncer, heros: readonly string[], meta: CascadeStep['meta']) => ({
+  kind: ENFONCER_LA_PORTE, label, icon: 'action/enfoncer', difficulty: 'intermediaire', annulable: {}, aLaMain: true, meta: { ...meta, porte },
+  porteurs: heros.map((id) => {
+    const actor = garanti(porteurParId(get(), id), id, 'héros qui frappe la porte');
+    const { test, valeur } = testDEnfoncement(actor, porte, get().catalogue);
+    return { actor, ligne: { test, valeur } };
+  }),
+} as const satisfies Omit<BandRowsSpec, 'id'>);
 
 export function creerActionsDesTestsDeScene(get: Get, set: Set) {
   return {
@@ -72,38 +90,33 @@ export function creerActionsDesTestsDeScene(get: Get, set: Set) {
       });
       if (etape) openSequence(get, set, { title: label, icon: 'interface/cle', purpose: 'test', steps: [etape] });
     },
-    // Enfoncer une porte à plusieurs (EDO Appendice 2) : flux multi PARALLÈLE (objet BE/B).
-    enfoncerLaPorte: (opts) => {
-      set({ pendingForceDoor: { label: opts.label, doorBE: opts.doorBE, doorB: opts.doorB, flag: opts.flag, ...(opts.verrou ? { verrou: opts.verrou } : {}),
-        participants: opts.heroIds.map((id) => ({ id, interactive: true, result: null })) } });
-      // « Une situation = une modale » : l'enfoncement est hôté dans la cascade (rendu par CascadeModal
-      // via l'étape `jet:'enfoncerLaPorte'`). `pendingForceDoor` reste le porteur des données/participants ;
-      // ses résolveurs ferment LES DEUX quand la porte cède. `groupOwner` → l'arbitre coop met l'owner à
-      // '*' (action de GROUPE : chacun pilote ses héros), faute d'acteur unique sur l'étape.
-      // #1262 V2 L4 : par la PORTE (`hostStep`, forme de GROUPE) — l'étape n'est pas un littéral, et le
-      // mint vérifie que `pendingForceDoor` est posé (il vient de l'être).
-      const steps: BuiltCascadeStep[] = [];
-      pousseSi(steps, hostStep(get, { id: 'forceDoor', kind: 'enfoncerLaPorte', jet: 'enfoncerLaPorte', groupOwner: true, meta: { differeLaSuite: true } }));
-      if (steps.length) openSequence(get, set, { title: t('store.forceDoorTitle'), icon: 'action/enfoncer', purpose: 'combat', steps });
+    enfoncerLaPorte: ({ label, heroIds, ...porte }) => {
+      const etape = buildBand(get, { ...bandeDeLaPorte(get, dataLabel(label), { ...porte, armes: {} }, heroIds, { differeLaSuite: true }), id: `${idDansLaSequence(get, 'enfoncer-la-porte', 'combat')}-1` });
+      if (etape) openSequence(get, set, { title: t('store.forceDoorTitle'), icon: 'action/enfoncer', purpose: 'combat', steps: [etape] });
     },
   } satisfies FabriqueDuNoyau;
 }
 
 /** Les réglages des Tests de scène (`CorpsDesReglages`) : `jetRegler` les joue, dans leur phase. */
-export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglages, 'enfoncerLaPorte'> {
+export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglages, 'cascadeEnBande'> {
   return {
-    enfoncerLaPorte: {
-      /** L'arme de la rangée `heroId`, parmi `armesDEnfoncement`, ou ses mains nues (`null`). EDO 11 l.93 */
-      arme: (armeUid, heroId) => {
-        const p = get().pendingForceDoor;
-        const part = p?.participants.find((x) => x.id === heroId);
-        const actor = part ? porteurParId(get(), part.id) : undefined;
-        if (!p || !part || !actor || (armeUid && !armeDEnfoncement(actor, { armeUid }, get().catalogue))) {
+    cascadeEnBande: {
+      /** L'arme dont le héros `heroId` frappe la porte, parmi `armesDEnfoncement`, ou ses mains nues (`null`). EDO 11 l.93 */
+      arme: (uid, pid) => {
+        const heroId = garanti(pid, 'arme', 'rangée de la porte');
+        const pc = garanti(get().pendingCascade, 'arme', 'séquence de la porte');
+        const etape = pc.participants[pc.cursor];
+        const porte = garanti(etape.meta?.porte, etape.id, 'porte de l’étape');
+        const actor = garanti(porteurParId(get(), heroId), 'arme', 'héros qui frappe la porte');
+        if (uid !== null && !armesDEnfoncement(actor, get().catalogue).some((w) => w.uid === uid)) {
           refuserGeste(get, set, { motif: 'armeDEnfoncementIndisponible' });
           return;
         }
-        const { armeUid: _ancienne, ...reste } = part;
-        set({ pendingForceDoor: { ...p, participants: p.participants.map((x) => (x.id === part.id ? { ...reste, ...(armeUid ? { armeUid } : {}) } : x)) } });
+        const { [actor.id]: _quittee, ...autres } = porte.armes;
+        const reglee = { ...porte, armes: { ...autres, ...(uid === null ? {} : { [actor.id]: uid }) } };
+        const bande = buildBand(get, { ...bandeDeLaPorte(get, etape.label, reglee, [actor.id], etape.meta), id: etape.id });
+        const [rangee] = garanti(bande?.participants, etape.id, 'rangée de la porte');
+        poserLaCourante(get, set, { ...etape, meta: { ...etape.meta, porte: reglee }, participants: etape.participants?.map((r) => (r.id === rangee.id ? rangee : r)) });
       },
     },
   };
@@ -128,9 +141,6 @@ function fermerLeTestEtendu(get: Get, set: Set, p: TestEtenduClos, step: Cascade
   cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes: p.round * p.minutesParRound / allure }]);
 }
 
-/** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
-export const GENRES_HOTES = ['enfoncerLaPorte'] as const;
-
 /** Ce qu'une réussite ou un échec d'Escalade fait du grimpeur `actorId` ; la branche que sa chute substitue à la sienne,
  *  `undefined` sans chute. */
 function denouerLEscalade(get: Get, set: Set, actorId: string, escalade: EscaladeEnAttente, issue: IssueDeTest, de: number): Flow | undefined {
@@ -151,11 +161,8 @@ function denouerLEscalade(get: Get, set: Set, actorId: string, escalade: Escalad
   return undefined;
 }
 
-/** Le genre d'étape d'un Round de Test étendu. */
-const TEST_ETENDU = 'testEtendu';
-
 /** Les genres d'étape que ce module applique (table `appliers`). */
-export const GENRES_D_ETAPE = [TEST_DE_SCENE, TEST_ETENDU] as const;
+export const GENRES_D_ETAPE = [TEST_DE_SCENE, TEST_ETENDU, ENFONCER_LA_PORTE] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -206,13 +213,28 @@ export const TABLES = {
       };
       if (issue.done || issue.echoue || joue.round >= (joue.tentativesMax ?? SEQUENCE_HARD_MAX_ROUNDS)) return fermerLeTestEtendu(get, set, { ...joue, ...nomme }, step, { atteint: issue.done, echoue: !issue.done });
       get().ecrireAuJournal(entreeDuTestEtendu({ ...joue, ...nomme }));
-      const { apresSuite, ...meta } = step.meta ?? {};
-      const round = joue.round + 1;
-      const suivante = buildBand(get, {
-        ...bandeDuTestEtendu(step, rangees.map((r) => rangeeDuRoundSuivant(r, joue.total))), id: `${step.id.slice(0, step.id.lastIndexOf('-'))}-${round}`,
-        meta: { ...meta, ...(apresSuite ? { apresSuite } : {}), testEtendu: { ...joue, round } },
-      });
-      return { suite: [], insert: [garanti(suivante, step.id, 'Round suivant du Test étendu')] };
+      return roundSuivant(get, step, { ...bandeDuTestEtendu(step, rangees.map((r) => rangeeDuRoundSuivant(r, joue.total))), meta: { ...step.meta, testEtendu: { ...joue, round: joue.round + 1 } } });
+    },
+    /** Un Round à enfoncer la porte : elle cède, ou les héros la frappent encore. L'objet qui dissout l'obstacle se consomme. EDO 11
+     *  l.89-95 ; VDM 03 l.752 */
+    [ENFONCER_LA_PORTE]: (get, set, step) => {
+      const porte = garanti(step.meta?.porte, step.id, 'porte de l’étape');
+      const rangees = garanti(step.participants, step.id, 'rangées de la porte');
+      if (!rangees.some((r) => r.result)) return;
+      const porteur = (id: string) => garanti(porteurParId(get(), id), id, 'héros qui frappe la porte');
+      const { degats, reste } = bilanDuRound(porte, rangees, porteur, get().catalogue);
+      for (const { id } of rangees) {
+        const objet = porteur(id).items?.find((i) => i.uid === porte.armes[id]);
+        if (!objet || !itemCapability(objet, 'dissoutLObstacle')) continue;
+        const pris: EntreeDuJournal[] = [];
+        retirerLesUnites(porteur(id), { [objet.uid]: 1 }, pris, { entite: { kind: 'objet', id: garanti(objet.trappingId, objet.uid, 'objet qui dissout l’obstacle') } }, get().catalogue);
+        for (const entree of pris) get().ecrireAuJournal(entree);
+        set(touchActors(get()));
+      }
+      get().ecrireAuJournal(entreeDeCompte({ flux: 'enfoncement', porte: garanti(step.label, step.id, 'nom de la porte'), degats, reste }));
+      if (reste) return roundSuivant(get, step, { ...bandeDeLaPorte(get, step.label, { ...porte, doorB: reste }, rangees.map((r) => r.id), step.meta), id: step.id });
+      if (porte.flag) set({ flags: { ...get().flags, [porte.flag]: true } });
+      if (porte.verrou) cederALaForce(get, set, porte.verrou);
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
@@ -230,35 +252,3 @@ export const TABLES = {
     },
   },
 } satisfies FragmentDeTables;
-
-/** Les clôtures des Tests de scène (`CloturesDuJet`) : `jetValider` les joue, tant que le flux les ouvre. */
-export function cloturesDesTestsDeScene(get: Get, set: Set) {
-  return {
-    enfoncerLaPorte: () => {
-      const p = get().pendingForceDoor;
-      if (!p) return;
-      const { degats, reste: doorB, cede } = bilanDuRound(p);
-      for (const { id, armeUid } of p.participants) {
-        const porteur = porteurParId(get(), id);
-        const objet = armeUid && porteur?.items?.find((i) => i.uid === armeUid);
-        if (!porteur || !objet || !itemCapability(objet, 'dissoutLObstacle')) continue;
-        const pris: EntreeDuJournal[] = [];
-        retirerLesUnites(porteur, { [objet.uid]: 1 }, pris, { entite: { kind: 'objet', id: garanti(objet.trappingId, objet.uid, 'objet qui dissout l’obstacle') } }, get().catalogue);
-        for (const entree of pris) get().ecrireAuJournal(entree);
-        set(touchActors(get()));
-      }
-      const compte = entreeDeCompte({ flux: 'enfoncement', porte: dataLabel(p.label), degats, reste: Math.max(0, doorB) });
-      if (cede) {
-        sortirDeLHote(get, set, { pendingForceDoor: null }, () => { // la porte cède → ferme la situation (data + cascade hôte)
-          get().ecrireAuJournal(compte);
-          if (p.flag) set({ flags: { ...get().flags, [p.flag]: true } }); // ouverture en jeu (porte d'éditeur)
-          if (p.verrou) cederALaForce(get, set, p.verrou);
-        });
-      } else {
-        // La porte tient : un nouveau Round s'ouvre (chacun re-frappe — jets remis à zéro).
-        set({ pendingForceDoor: { ...p, doorB, participants: p.participants.map((x) => ({ ...x, result: null, rerolled: false, forcee: undefined })) } });
-        get().ecrireAuJournal(compte);
-      }
-    },
-  } satisfies Partial<CloturesDuJet>;
-}

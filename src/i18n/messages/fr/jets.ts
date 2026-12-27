@@ -122,7 +122,7 @@ export const jets = {
   'reglage.cascade.soigneur': 'Soigneur',
   'reglage.manoeuvreDuNavire.virage': 'Virage',
   'reglage.manoeuvreDuNavire.distance': 'Avancer, en mètres',
-  'reglage.enfoncerLaPorte.arme': 'Arme d’enfoncement',
+  'reglage.cascadeEnBande.arme': 'Arme d’enfoncement',
   // Le libellé d'une valeur littérale qu'un verbe prend (`libelleDuLitteral`, `noyau/libelles.ts`) :
   // `valeur.<argument>.<v>`, sinon `valeur.<v>`.
   'valeur.oui': 'Oui',
@@ -300,7 +300,6 @@ export const jets = {
   'jet.test': 'Test',
   'jet.testEtendu': 'Test étendu',
   'jet.desengagement': 'Se désengager',
-  'jet.enfoncerLaPorte': 'Enfoncer la porte',
   // L'unité d'un score sans unité déclarée : une séquence de Tests compte des DR (`uniteDeScore`).
   'jet.uniteDR': 'DR',
   // Le palier Stupéfiant d'un Test tombé, à son verdict (LDB 12 l.104-114, l.127).

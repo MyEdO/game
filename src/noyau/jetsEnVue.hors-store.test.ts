@@ -66,7 +66,7 @@ const ATTAQUE: PendingAttack = { passe: PASSE, attackerId: H.id, targetId: E.id,
 
 /** Une cascade d'une étape. */
 const cascade = (step: CascadeStep, cursor = 0): PendingCascade => ({ title: 'Témoin', cursor, seq: 1, purpose: 'combat', participants: [step] });
-const etapeHote = (jetHote: HostJet, extra: Pick<CascadeStep, 'groupOwner'> = {}): CascadeStep => ({ id: `hote-${jetHote}`, kind: 'testDeclenche', actorId: H.id, jet: jetHote, label: fixtureText(`hote-${jetHote}`), ...extra });
+const etapeHote = (jetHote: HostJet): CascadeStep => ({ id: `hote-${jetHote}`, kind: 'testDeclenche', actorId: H.id, jet: jetHote, label: fixtureText(`hote-${jetHote}`) });
 
 /** `patch` en thunk quand il lit une table du jeu, posée à l'ouverture de la partie. */
 interface Fixture { patch: Partial<Jeu> | (() => Partial<Jeu>); flux: readonly JetEnVue['flux'][]; oppose?: true }
@@ -100,13 +100,6 @@ const ETAPES_HOTES: Record<HostJet, Fixture> = {
     patch: { pendingCascade: cascade(etapeHote('desengagement')), pendingDisengage: { moverId: H.id, foeId: E.id, canSacrifice: false, phase: 'esquive', atk: tr(30, 45), def: tr(20, 40), result: 'reussite' } },
     flux: ['desengagement'],
     oppose: true,
-  },
-  enfoncerLaPorte: {
-    patch: {
-      pendingCascade: cascade(etapeHote('enfoncerLaPorte', { groupOwner: true })),
-      pendingForceDoor: { label: 'Porte', doorBE: 3, doorB: 10, participants: [{ id: H.id, result: { roll: 21, target: 45, sl: drFixe(2), damage: 4 } }] },
-    },
-    flux: ['enfoncerLaPorte'],
   },
 };
 

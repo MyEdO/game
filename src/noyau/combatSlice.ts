@@ -3647,7 +3647,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const cascade = get().pendingCascade;
         const cur = cascade?.participants[cascade.cursor];
         // Deux acteurs JOUÉS (potentiellement de deux SIÈGES) sur la même fenêtre → étape de GROUPE :
-        // l'arbitre coop met l'owner à '*' et chacun influence SON slot (calque `forceDoor`). La bascule
+        // l'arbitre coop met l'owner à '*' et chacun influence SON slot. La bascule
         // REMINTE l'étape hôte au lieu de la muter — `hostStep` est le seul mint qui expose `groupOwner`
         // (#1262 B6), et il revérifie au passage que `pendingDisengage`, la donnée que la fenêtre rend,
         // est toujours posé. Une étape hôte ne porte que sa déclaration : la situation vit dans le pending.

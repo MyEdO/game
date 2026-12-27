@@ -14,10 +14,10 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const cascade = { purpose: 'combat', cursor: 0, participants: [] } as unknown as Jeu['pendingCascade'];
 
 describe('cancel par défaut : la cascade se ferme avec le flux qu’elle héberge, jamais avec un autre', () => {
-  it('flux NON hébergé (porte enfoncée) : son pending se ferme, la cascade ouverte à côté reste', () => {
-    banc.setState({ pendingForceDoor: { label: 'Porte', doorBE: 3, doorB: 6, participants: [{ id: 'h1', result: null }] }, pendingCascade: cascade });
-    banc.getState().jetAnnuler('enfoncerLaPorte');
-    expect(banc.getState().pendingForceDoor).toBeNull();
+  it('flux NON hébergé (manœuvre du navire) : son pending se ferme, la cascade ouverte à côté reste', () => {
+    banc.setState({ pendingShipManeuver: { shipId: 'navire', turnSteps: 0, participants: [] }, pendingCascade: cascade });
+    banc.getState().jetAnnuler('manoeuvreDuNavire');
+    expect(banc.getState().pendingShipManeuver).toBeNull();
     expect(banc.getState().pendingCascade).toBe(cascade);
   });
 

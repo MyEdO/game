@@ -126,11 +126,6 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     pid: 'de-1',
     read: (s) => { const v = P<{ participants: { lot: { participants: { value: number }[] } }[] }>(s, 'pendingCascade').participants[0].lot.participants[0].value; return { roll: v, success: v <= T }; },
   },
-  enfoncerLaPorte: {
-    state: { pendingForceDoor: { doorId: 'd', participants: [{ id: 'H', interactive: true, result: { roll: 88, target: T, sl: -4, damage: 0 } }] } },
-    pid: 'H',
-    read: partRead((s) => P<{ participants: { result: { roll: number } }[] }>(s, 'pendingForceDoor').participants[0].result),
-  },
   manoeuvreDuNavire: {
     state: { pendingShipManeuver: { participants: [part3()] } },
     pid: 'H',

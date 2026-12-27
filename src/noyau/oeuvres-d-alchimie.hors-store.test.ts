@@ -26,6 +26,7 @@ import type { BattleState } from './etat';
 import { magieDuLieu } from './magieDuLieu';
 import { emptyScene } from './monde/scene';
 import { jeterAuRound, testEtendu } from './testEtendu.testkit';
+import { porteFrappee } from './porteAEnfoncer.testkit';
 
 const neuf = (id: string, qty = 1): ItemInstance => ({ ...garanti(itemFromTrappingById(id, idsDeTest), id, 'objet'), qty });
 let banc: Banc;
@@ -71,11 +72,11 @@ describe('l’Al-kahest (VDM 03 l.750-752)', () => {
     const h = combattantDeTest({ id: 'h', label: 'Gerhardt', kind: 'heros', wounds: blessuresDeBase(12), weapons: [unarmedWeapon()], items: [fioles], characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40 } as Combatant['characteristics'] });
     banc.setState({ party: [h], flags: {} });
     banc.getState().enfoncerLaPorte({ label: 'Porte', doorBE: 12, doorB: 60, heroIds: [h.id] });
-    banc.getState().jetRegler('enfoncerLaPorte', 'arme', fioles.uid, h.id);
-    banc.getState().jetLancer('enfoncerLaPorte', h.id);
-    banc.getState().jetImposerLeResultat('enfoncerLaPorte', 5, h.id);
-    banc.getState().jetValider('enfoncerLaPorte');
-    expect(banc.getState().pendingForceDoor).toBeNull();
+    banc.getState().jetRegler('cascadeEnBande', 'arme', fioles.uid, h.id);
+    banc.getState().jetLancer('cascadeEnBande', h.id);
+    banc.getState().jetImposerLeResultat('cascadeEnBande', 5, h.id);
+    banc.getState().jetValider('cascade');
+    expect(porteFrappee(banc.getState())).toBeNull();
     expect(banc.getState().party[0].items!.find((i) => i.uid === fioles.uid)?.qty).toBe(1);
   });
 });

@@ -25,7 +25,6 @@ export const PENDING_BY_JET = {
   defense: 'pendingDefense',
   incantation: 'pendingCast',
   desengagement: 'pendingDisengage',
-  enfoncerLaPorte: 'pendingForceDoor',
 } as const satisfies Record<HostJet, PendingKey>;
 
 /** Les pendings porteurs d'une étape-jet : l'arbitre les rend sous la cascade, et leur annulation
@@ -94,7 +93,7 @@ export function sansCorps(s: Partial<Jeu>, step: CascadeStep | undefined): boole
   switch (step.jet) {
     case 'attaque': return !present(s.pendingAttack?.attackerId) || !present(s.pendingAttack?.targetId);
     case 'defense': return !present(s.pendingDefense?.attackerId) || !present(s.pendingDefense?.defenderId);
-    default: return false; // cast / disengage / forceDoor : leur corps ne tient qu'au slot
+    default: return false; // cast / disengage : leur corps ne tient qu'au slot
   }
 }
 

@@ -173,10 +173,6 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
     battle: arena(),
     pendingCascade: cascadeDeTest([{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'st1', kind: cleDeFixture('test'), actorId: 'A', target: 40, rollLabel: 'Test', result: { roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }], { purpose: 'combat' }),
   }) },
-  enfoncerLaPorte: { pid: 'A', make: (win) => ({
-    battle: arena(),
-    pendingForceDoor: { label: 'Porte', doorBE: 2, doorB: 6, participants: [{ id: 'A', result: { roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), damage: win ? 4 : 0 } }] },
-  }) },
   manoeuvreDuNavire: { pid: 'A', make: (win) => ({
     battle: areneDEquipage(),
     pendingShipManeuver: { shipId: 'navire', turnSteps: 0, moraleScore: 0, participants: [posteDEquipage(win)] },

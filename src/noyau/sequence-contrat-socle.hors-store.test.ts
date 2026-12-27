@@ -59,6 +59,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { jouerAuxDes, testEtendu } from './testEtendu.testkit';
+import { frapperLaPorte, porteFrappee } from './porteAEnfoncer.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -269,7 +270,7 @@ function groupe(): void {
   const [a, b] = tousLesHerosDeScenario(idsDeTest).slice(0, 2);
   const meneur = { ...a, aiControlled: false, characteristics: { ...a.characteristics, force: 8, agilite: 5 } };
   const automate = { ...b, aiControlled: true, characteristics: { ...b.characteristics, force: 4, agilite: 60 } };
-  set({ party: [meneur, automate], flags: {}, pendingCascade: null, pendingForceDoor: null } as never);
+  set({ party: [meneur, automate], flags: {}, pendingCascade: null } as never);
 }
 /** Le Sorcier, Langue (Magick) à 10 avances au moins, tenu par le siège local ou conduit par l'IA. */
 function sorcier(aiControlled: boolean): ReturnType<typeof herosDeScenario> {
@@ -333,18 +334,15 @@ describe('#4006 — la sortie d’hôte d’un Test de scène reprend la séquen
   it('porte enfoncée : la séquence parquée est reprise', () => {
     parquerSous(porte);
     let garde = 0;
-    while (get().pendingForceDoor && garde++ < 60) {
-      for (const part of get().pendingForceDoor!.participants) get().jetLancer('enfoncerLaPorte', part.id);
-      get().jetValider('enfoncerLaPorte');
-    }
+    while (porteFrappee(get()) && garde++ < 60) frapperLaPorte(banc);
     expect(get().flags['porte-ouverte']).toBe(true);
     reprise();
   });
 
   it('porte renoncée : la séquence parquée est reprise', () => {
     parquerSous(porte);
-    get().jetAnnuler('enfoncerLaPorte');
-    expect(get().pendingForceDoor).toBeNull();
+    get().jetAnnuler('cascade');
+    expect(porteFrappee(get())).toBeNull();
     reprise();
   });
 

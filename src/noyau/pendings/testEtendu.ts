@@ -1,7 +1,5 @@
 import type { Difficulty } from '../../engine/types';
-import type { CibleMesuree, DR } from '../../engine/tests';
 import type { PlayerText } from '../../i18n/playerText';
-import type { RollParticipant, MultiPending } from '../rollFlowFactory';
 import type { LigneMontee } from '../rollSeam';
 import type { IssueDeTestEtendu } from '../tablesPosees';
 import type { Suite } from './cloture';
@@ -9,26 +7,18 @@ import type { CascadeStepMeta } from './etape';
 
 /** Un aidant d'un Test Étendu et la ligne de son propre Test. CRB 076 l.115 */
 export type AidantDuTestEtendu = { id: string; difficulty: Difficulty } & LigneMontee;
-/** Un héros qui frappe la porte : participant du flux MULTI PARALLÈLE (son propre jet + dégâts). */
-export interface ForceDoorParticipant extends RollParticipant {
-  /** Arme choisie avant le jet (réglage `enfoncerLaPorte.arme`, `armesDEnfoncement`) ; absente = mains nues. */
-  armeUid?: string;
-  /** Jet de Corps à corps de CE héros + dégâts infligés à la porte (`degatsDEnfoncement`), ou null = pas lancé. */
-  result: ({ roll: number; sl: DR; damage: number } & CibleMesuree) | null;
-}
-/** Enfoncer une porte À PLUSIEURS (EDO Appendice 2, « Portes ») — flux multi PARALLÈLE : la porte est
- *  un OBJET (BE = Bonus d'Endurance, B = Blessures). Chaque héros frappe INDÉPENDAMMENT (Test de
- *  Corps à corps (Bagarre)), dégâts = max(0, DR + Bonus de Force − BE) — objets : PAS de minimum 1
- *  (l.92). Chacun son cycle Chance/+1 DR/Pacte/Résilience. La porte cède quand B ≤ 0 ; sinon un
- *  nouveau Round s'ouvre (chacun re-frappe). Hors combat comme en combat (acteurs via `actorIn`). */
-export interface PendingForceDoor extends MultiPending<ForceDoorParticipant> {
-  label: string; // « Porte de la cave »
-  doorBE: number; // Bonus d'Endurance de l'objet
-  doorB: number; // Blessures restantes (cède à ≤ 0)
-  /** Flag de scène posé quand la porte cède (ouverture en jeu) — optionnel. */
+/** La porte que frappe l'étape `enfoncerLaPorte` : ce qu'elle garde d'un Round au suivant, une étape chacun, une rangée par héros.
+ *  EDO 11 l.89-95 */
+export interface PorteAEnfoncer {
+  /** Son Bonus d'Endurance, et les Blessures qui lui restent. */
+  doorBE: number;
+  doorB: number;
+  /** Drapeau de scène posé quand elle cède. */
   flag?: string;
   /** Ce qui s'ouvre quand elle cède (`PorteurDeVerrous.cle`). */
   verrou?: string;
+  /** L'arme de chaque héros (`armesDEnfoncement`), par son id ; absente : à mains nues. */
+  armes: Readonly<Record<string, string>>;
 }
 
 /** DÉSIGNATION d'un héros pour l'état de campagne `etat` (Effet `designerHeros`, EDO 02 l.91) : décision

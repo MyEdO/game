@@ -24,7 +24,6 @@ import type { SoinPret } from './pendings/soin';
 import type { PendingDefense } from './pendings/defense';
 import type { PendingCast, PendingCastOpposition, OppositionParticipant } from './pendings/incantation';
 import type { PendingDisengage, FleeSlot, FleeBackstabSlot } from './pendings/fuite';
-import type { PendingForceDoor, ForceDoorParticipant } from './pendings/testEtendu';
 import type { DeTombe } from './pendings/lotDeDes';
 import type { PendingCascade, CascadeRoll, CascadeStep, BatchParticipant } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
@@ -182,8 +181,6 @@ import {
 } from './cascade';
 import { drDuCritiqueDeNavire } from '../engine/shipCritical';
 import { designeGaranti, malusDeLaLigne, malusDeLaLigneDeCombat, rollLine, type RollLineParts } from './ligneDeJet';
-import { armeDEnfoncement, testDEnfoncement, valeurDEnfoncement } from './enfoncerUnePorte';
-import { degatsDEnfoncement } from '../engine/woundsCalc';
 import {
   testValue,
   skillBaseValue,
@@ -740,10 +737,6 @@ const roll3Die = <Slot extends PendingBase & { result?: ({ roll: number; sl: num
     ({ result: { roll: tr.roll, sl: tr.sl, ...cibleMesuree(tr) } } as unknown as Partial<Slot>),
   teste,
 } as NonNullable<RollFlowSpec<P, Slot>['die']>);
-
-/** Le coup que porte à la porte `p` le jet `t` de `actor`, à la rangée `r`. EDO 11 l.91-95 */
-const coupDEnfoncement = (s: Jeu & Partial<CatalogueDeLaPartie>, r: ForceDoorParticipant, actor: Combatant, p: PendingForceDoor, t: TestResult): Pick<ForceDoorParticipant, 'result'> =>
-  ({ result: { ...cibleMesuree(t), roll: t.roll, sl: t.sl, damage: degatsDEnfoncement(actor, armeDEnfoncement(actor, r, catalogueDu(s)), t.sl, p.doorBE, p.doorB) } });
 
 /** Le Sort que lance le jet de `p`, avant toute Surincantation : un jet refait la remet à zéro (`overcastReset`). */
 const sortDuJet = (s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingCast) => effectiveSpellOf({ ...p, ...overcastReset() }, porteurParId(s, p.casterId), catalogueDu(s));
@@ -1507,48 +1500,6 @@ export const FLOWS = paresseux({
   }),
 
   /**
-   * Enfoncer une porte À PLUSIEURS (EDO 11 l.89-95) — flux multi PARALLÈLE (même fabrique que le
-   * Contre-sort, métier = DÉGÂTS sur objet). Test : `valeurDEnfoncement` ; bilan du Round :
-   * `bilanDuRound`, lu par `jetValider('enfoncerLaPorte')`.
-   */
-  enfoncerLaPorte: () => makeRollFlow<PendingForceDoor, ForceDoorParticipant>({
-    key: 'pendingForceDoor',
-    clotures: { valider: 'toujours', annuler: 'toujours' },
-    die: {
-      ...roll3Die<ForceDoorParticipant, PendingForceDoor>((s, r, actor) => actor && testDEnfoncement(actor, armeDEnfoncement(actor, r, catalogueDu(s)), catalogueDu(s))),
-      write: (s, r, actor, _get, tr) => (actor && s.pendingForceDoor ? coupDEnfoncement(s, r, actor, s.pendingForceDoor, tr) : {}),
-    },
-    multi: { slots: (p) => p.participants, idOf: (r) => r.id, replace: (p, parts) => ({ ...p, participants: parts }) },
-    rolled: (r) => !!r.result,
-    actor: (s, r) => porteurParId(s, r.id),
-    resolve: (s, r, actor, _get, forced, p) => {
-      if (!actor || !p) return null;
-      const cat = catalogueDu(s);
-      const arme = armeDEnfoncement(actor, r, cat);
-      const value = valeurDEnfoncement(actor, arme, cat);
-      const jet: JetDeTest = { porteur: actor.id, teste: testDEnfoncement(actor, arme, cat) };
-      if (forced) {
-        // Résilience « Je ne faillirai pas ! » : DR maximal (dé MEILLEUR) → dégâts max (LDB 17 l.68).
-        const cible = cibleDuTest(value);
-        const die = bestForcedRoll(value);
-        const f = forcedTR(jet, die, cible, { plancher: 1 }, undefined, undefined, cat);
-        return coupDEnfoncement(s, r, actor, p, f);
-      }
-      return coupDEnfoncement(s, r, actor, p, rollTest(jet, value, 'intermediaire', battleRng()));
-    },
-    outcome: (r) => cleanRollOutcome(r.result), // d100 propre réussi (LDB 12 l.25-28)
-    caps: { forcer: true },
-    bonus: {
-      // Chance « +1 DR » : +1 au DR → +1 dégât (avant réduction par le BE).
-      derive: (s, r, actor, p) => {
-        if (!r.result || !p) return null;
-        const t = bumpSL(r.result);
-        return { result: { ...t, damage: degatsDEnfoncement(actor, armeDEnfoncement(actor, r, catalogueDu(s)), t.sl, p.doorBE, p.doorB) } };
-      },
-    },
-  }),
-
-  /**
    * Désengagement — Test opposé d'Esquive, ou de Représentation (Acrobaties) (LDB 15 l.43-68 ; CRB 035 l.49). Le JET INITIAL ouvre la phase (`ouvrirLeJet` :
    * choice → esquive) et fait tomber le jet du foe (`p.atk`), qui reste figé.
    * Issue BINAIRE (success/tie/fail) → pas de choix du dé.
@@ -1680,7 +1631,7 @@ export const FLOWS = paresseux({
   /** Manœuvre navale = TEST D'ÉQUIPAGE (MDG 14) : chaque rôle tenu lance SON Test (multi-jets). PJ = interactif
    *  (Chance/+1 DR/Pacte/Résilience sur SON jet) ; marin PNJ = témoin (auto-roulé à l'ouverture). La SOMME des DR
    *  (essentiel ×2) + Moral nourrit la Progression — calculée à la confirmation (`jetValider('manoeuvreDuNavire')`). Forced
-   *  (Résilience) = DR max du contributeur. Patron `forceDoor`. */
+   *  (Résilience) = DR max du contributeur. */
   manoeuvreDuNavire: () => makeRollFlow<PendingShipManeuver, ShipManeuverParticipant>({ ...crewRoleFlowSpec('pendingShipManeuver'), sansJet: (_p, s) => manoeuvreSansTest(s) }),
 
   /** TIR DE BATTERIE = Test d'équipage des Artilleurs (MDG 14 l.128) — JUMEAU de `shipManeuver` (mêmes

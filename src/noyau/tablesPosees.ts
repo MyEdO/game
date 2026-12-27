@@ -249,7 +249,6 @@ export type GenreDEtape =
  *  modules, et les genres de révélation (`RevealEntry['kind']`, minteur `revealToStep`). */
 export type GenreHote =
   | (typeof registre.GENRES_HOTES)[number]
-  | (typeof testsDeScene.GENRES_HOTES)[number]
   | (typeof travelPostes.GENRES_HOTES)[number]
   | RevealEntry['kind'];
 

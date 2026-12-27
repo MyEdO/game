@@ -960,7 +960,7 @@ export const rangeeDuRoundSuivant = (r: BatchParticipant, cumul: number): Omit<B
 export const bandeDuTestEtendu = ({ id, kind, label, stake, contexte, annulable, aLaMain, candidats, meta }: CascadeStep, rows: Omit<BatchParticipant, 'interactive'>[]): BandRowsSpec & { meta?: CascadeStepMeta } =>
   ({ id, kind, label, stake, contexte, annulable, aLaMain, candidats, meta, rows });
 
-/** La bande `etape` d'un Test étendu que jette désormais `jet` ; la rangée dont la ligne ne change pas garde son dé de témoin.
+/** La bande `etape` d'un Test étendu que jette `jet` ; la rangée dont la ligne ne change pas garde son dé de témoin.
  *  LDB 12 l.187-200 ; CRB 076 l.115 */
 export function avecLesRangeesDe(get: Get, etape: CascadeStep, jet: JetDuGroupe): CascadeStep {
   const { participants = [] } = etape;

@@ -62,10 +62,6 @@ const FIXTURES: Record<string, Partial<Jeu>> = {
     ] } },
   } as unknown as Partial<Jeu>,
   opposition: { ...groupCascade, pendingCastOpposition: { test: { characteristic: 'force-mentale' }, participants: parts } } as unknown as Partial<Jeu>,
-  enfoncerLaPorte: {
-    ...groupCascade,
-    pendingForceDoor: { label: 'Porte', doorBE: 3, doorB: 10, participants: parts },
-  } as unknown as Partial<Jeu>,
   manoeuvreDuNavire: { pendingShipManeuver: { shipId: 'ship1', participants: parts } } as unknown as Partial<Jeu>,
   tirDeBatterie: { pendingShipBattery: { shipId: 'ship1', targetId: 'e1', side: 'babord', participants: parts } } as unknown as Partial<Jeu>,
   cascadeEnBande: {
@@ -101,10 +97,10 @@ describe('flux MULTI — possession par participant (dérivée de FLOW_VERBS)', 
   });
 
   it('un flux inconnu, ou qui n’accepte pas le verbe, n’est possédé par AUCUN siège', () => {
-    const s = base(FIXTURES.enfoncerLaPorte);
+    const s = base(FIXTURES.tirDeBatterie);
     for (const seat of [0, 1, 2]) {
       expect(intentAllowedFor(s, seat, 'jetLancer', ['zz-inconnu', H_OWNER]), `siège ${seat}, flux inconnu`).toBe(false);
-      expect(intentAllowedFor(s, seat, 'jetDeciderLIssue', ['enfoncerLaPorte', 'reussite', H_OWNER]), `siège ${seat}, Résistance sur la porte à enfoncer`).toBe(false);
+      expect(intentAllowedFor(s, seat, 'jetDeciderLIssue', ['tirDeBatterie', 'reussite', H_OWNER]), `siège ${seat}, Résistance sur le tir de batterie`).toBe(false);
     }
   });
 

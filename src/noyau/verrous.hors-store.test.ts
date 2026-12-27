@@ -29,6 +29,7 @@ import {
   type Scene, type SceneEntity, type Verrou, type WallSeg,
 } from './monde/scene';
 import { jouerLeRound, testEtendu } from './testEtendu.testkit';
+import { frapperLaPorte, porteFrappee } from './porteAEnfoncer.testkit';
 
 const SERRURE: Verrou = { genre: 'serrure', qualite: 'securisee', cle: { id: 'clef' } };
 const PORTE = (verrous: Verrou[]): WallSeg => ({ x: 1, y: 1, side: 'N', door: true, closed: true, verrous });
@@ -135,16 +136,12 @@ describe('la porte verrouillée', () => {
     expect(moyens(devant(piece([SERRURE]), [heros()]).g)).toEqual(['force']);
   });
   it('enfoncée, elle est abattue et ses verrous ne comptent plus', () => {
-    const { g } = devant(piece([SERRURE]), [heros()]);
+    const { banc, g } = devant(piece([SERRURE]), [heros()]);
     g().actionnerLaPorte(porteDe(g).id, 'force');
-    expect(g().pendingForceDoor).toMatchObject({ doorBE: 5, doorB: 10 });
-    const p = g().pendingForceDoor!;
-    const banc = devant(piece([SERRURE]), [heros()]);
-    banc.g().actionnerLaPorte(porteDe(banc.g).id, 'force');
-    banc.banc.setState({ pendingForceDoor: { ...banc.g().pendingForceDoor!, participants: banc.g().pendingForceDoor!.participants.map((x) => ({ ...x, result: { roll: 1, sl: drFixe(20), damage: p.doorB, target: 50 } })) } });
-    banc.g().jetValider('enfoncerLaPorte');
-    const scene = banc.g().scene!;
-    expect([structureIsDown(scene, scene.walls![0]), wallIsOpen(scene, scene.walls![0]), mis(banc.g)]).toEqual([true, true, 0]);
+    expect(porteFrappee(g())).toMatchObject({ doorBE: 5, doorB: 10 });
+    frapperLaPorte(banc, 20);
+    const scene = g().scene!;
+    expect([structureIsDown(scene, scene.walls![0]), wallIsOpen(scene, scene.walls![0]), mis(g)]).toEqual([true, true, 0]);
   });
   it('en combat, seule la clé de l’actif l’ouvre', () => {
     const { banc, g } = devant(piece([SERRURE]), [heros(['clef'], true)]);

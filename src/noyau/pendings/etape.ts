@@ -161,6 +161,7 @@ export interface CascadeStepMeta {
     | readonly (readonly string[])[]
     | import('./test').TestDeScene
     | import('./testEtendu').TestEtendu
+    | import('./testEtendu').PorteAEnfoncer
     | import('../effets/testDuFlux').TestSocialEnAttente
     | TirAuHasardDu
     | TirsDeBordee
@@ -375,6 +376,8 @@ export interface CascadeStepMeta {
   testDeScene?: import('./test').TestDeScene;
   /** Le Test étendu dont l'étape `testEtendu` joue un Round (`testsDeScene.ts`). LDB 12 l.170-185 */
   testEtendu?: import('./testEtendu').TestEtendu;
+  /** La porte dont l'étape `enfoncerLaPorte` joue un Round. EDO 11 l.89-95 */
+  porte?: import('./testEtendu').PorteAEnfoncer;
   /** Ce que porte le Test d'une Activité (`openCatalogActivity`). LDB 23 l.5 */
   activiteEnCours?: import('../interlude/activite').ActiviteEnCours;
   malus?: number;
@@ -651,14 +654,13 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Héros qui lance (résolu via `actorIn`). Absent → étape de groupe (rare). */
   actorId?: string;
   icon?: IconId;
-  /** Étape-JET : le jet d'attaque/défense/magie/désengagement/porte EST l'étape 0 de
+  /** Étape-JET : le jet d'attaque/défense/magie/désengagement EST l'étape 0 de
    *  la séquence, rendu dans la fenêtre de la cascade → une seule fenêtre. Les données vivent dans `pendingAttack`/
-   *  `pendingDefense`/`pendingCast`/`pendingDisengage`/
-   *  `pendingForceDoor` (coexistants — comme l'attaque), résolus par leur `jetValider(flux)` qui ferme la cascade. */
-  jet?: 'attaque' | 'defense' | 'incantation' | 'desengagement' | 'enfoncerLaPorte';
+   *  `pendingDefense`/`pendingCast`/`pendingDisengage`
+   *  (coexistants — comme l'attaque), résolus par leur `jetValider(flux)` qui ferme la cascade. */
+  jet?: 'attaque' | 'defense' | 'incantation' | 'desengagement';
   /** Étape de GROUPE (action collective : enfoncer une porte à plusieurs) — l'arbitre coop lui donne
-   *  l'owner '*' (chacun pilote ses héros) au lieu de `actorId` (une étape forceDoor n'a pas d'acteur
-   *  unique). Absent sur les autres `kind` → repli sur `actorId` (identique à aujourd'hui). */
+   *  l'owner '*' (chacun pilote ses héros) au lieu de `actorId`. Absent sur les autres `kind` → repli sur `actorId` (identique à aujourd'hui). */
   groupOwner?: boolean;
   /** Le combattant dont le siège joue l'étape d'un porteur qu'aucun ne tient : le patient d'un PNJ soigneur. */
   decideur?: string;

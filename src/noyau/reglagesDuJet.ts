@@ -173,8 +173,8 @@ export interface ReglagesDuJet {
     /** En mètres, de 0 à `distanceMaximaleEnVol`. DPG 28 l.19 ; DPG 29 l.54, l.58 */
     distance: number;
   };
-  enfoncerLaPorte: {
-    /** EDO 11 l.93 ; `null` : à mains nues. */
+  cascadeEnBande: {
+    /** L'arme dont le héros de la rangée frappe la porte de l'étape (`meta.porte`) ; `null` : à mains nues. EDO 11 l.93 */
     arme: IdDArme | null;
   };
 }
@@ -244,6 +244,9 @@ const offreDeLAvantage = (s: Jeu & Partial<CatalogueDeLaPartie>): FermetureDuJet
   return attaquant && attaqueDeCle(traitsPortes(attaquant, catalogueDu(s)), String(e?.meta?.attaque), catalogueDu(s), attaquant)?.modeDAvantage === 'variable' ? null : 'nonOffert';
 };
 
+/** L'arme d'une rangée ne se règle que sur l'étape courante qui frappe une porte (`meta.porte`). EDO 11 l.93 */
+const offreDeLArmeDEnfoncement = ({ pendingCascade: pc }: Jeu): FermetureDuJet | null => (pc?.participants[pc.cursor]?.meta?.porte ? null : 'nonOffert');
+
 /** Une issue ne se retient que sur l'étape courante jetée qui en porte une hors de son défaut (`MonoSpec.issues`). */
 const offreDesIssues = (s: Jeu): FermetureDuJet | null => {
   const pc = s.pendingCascade;
@@ -291,7 +294,7 @@ export const REGLAGES_DU_JET = {
     acrobaties: { ...avant, offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.acrobaties ? null : 'nonOffert') },
   },
   manoeuvreDuNavire: { virage: horsDuJet, distance: { ...avant, offre: (s) => (s.pendingShipManeuver?.distance === undefined ? 'nonOffert' : null) } },
-  enfoncerLaPorte: { arme: { ...avant, portee: 'rangee' } },
+  cascadeEnBande: { arme: { ...avant, portee: 'rangee', offre: offreDeLArmeDEnfoncement } },
 } as const satisfies { [F in FluxRegle]: { [K in ReglageDu<F>]: DeclarationDuReglage } };
 
 /** Le réglage de la Surincantation de chaque axe. */
