@@ -50,6 +50,15 @@ describe('relations — graphe inverse id-based', () => {
     expect(groupHas(groups, 'trappings', t.label)).toBe(true);
   });
 
+  it('talent → Traits et Mutations qui le donnent, au porteur, par sa carrière ou par une aura (#7491)', () => {
+    const donneurs = (talent: string, par: string) => reverseGroups('talents', talent, bibliotheque, cat).find((g) => g.category === par);
+    expect(donneurs('seconde-vue', 'traits')).toMatchObject({ title: 'Traits le conférant', referrers: expect.arrayContaining([expect.objectContaining({ id: 'mauvais-oeil' })]) });
+    expect(donneurs('diction-instinctive', 'traits')?.referrers.map((r) => r.id)).toContain('marque-de-tzeentch');
+    expect(donneurs('intrigant', 'traits')?.referrers.map((r) => r.id)).toEqual(['compagnon-duperie']);
+    const mutation = collectionDuCatalogue('mutations', cat).flatMap((m) => (m.passive ?? []).flatMap((o) => (o.op === 'grantTalent' && !('table' in o) && 'talent' in o && o.talent ? [{ id: m.id, talent: o.talent.id }] : [])))[0];
+    expect(donneurs(mutation.talent, 'mutations')).toMatchObject({ title: 'Mutations le conférant', referrers: expect.arrayContaining([expect.objectContaining({ id: mutation.id })]) });
+  });
+
   it('munition → armes qui la tirent (inversion de trapping.munitions) #4360', () => {
     const groups = reverseGroups('trappings', 'grappin-munition', bibliotheque, cat);
     const armes = groups.find((g) => g.category === 'trappings');

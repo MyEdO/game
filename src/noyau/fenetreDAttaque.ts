@@ -10,16 +10,17 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
+import { issuesDuTest } from '../engine/conditions';
 import { attackModesFor } from '../engine/combatFeatures/dispatch';
 import { FLOWS, parryWeaponOf, refusDAnnulerLAttaque } from './rollFlowSpecs';
 import { sansSesAcquis } from '../engine/suspension';
-import { composeRollLabel, type RollLabelRef } from './rollSeam';
+import { composeRollLabel, stepPrecision, type RollLabelRef } from './rollSeam';
 import { oppositionDuCoup, type OppositionEnVue } from './jetsEnVue';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
-import { inBattleId } from './monde/combatants';
+import { porteurParId } from './monde/combatants';
 import {
   attackWeaponOf,
-  victimeDuCoup,
+  victimeEnVue,
   crowdEligible,
   previewAttack,
   previewDefense,
@@ -37,9 +38,12 @@ import {
   paireDeLaDoubleFrappe,
   tirImposeEnAttente,
   localisationAuPalierOuverte,
+  critiqueALocaliser,
   manoeuvreOfferte,
 } from './combatFlow';
-import { defenseDuPilote, piloteQuiSOppose } from './airVoyageFlow';
+import { defenseDeMelee } from './combatManeuvers';
+import { defenseDuPilote } from './airVoyageFlow';
+import { quiDefend } from './conduiteDeCoque';
 import { agitEnHeros, tenuParUnHumain } from './sieges';
 import { bouclierDuBinomeEnJeu } from './combat/surnombre';
 import { avantageDiffere, coupDApresLElan } from './combat/advantagePool';
@@ -53,6 +57,7 @@ import {
   type LigneDeDR,
   type ModLine,
   type Weapon,
+  type ShipPoste,
 } from '../engine/types';
 import type { AttackResult, RollBreakdown } from '../engine/combat';
 import type { CibleMesuree } from '../engine/tests';
@@ -60,6 +65,7 @@ import {
   crowdMod,
   bestRangedDefense,
   locationLabel,
+  localisationsAbsentes,
   peutRetenirSesCoups,
   attackTestOf,
   isHelplessTarget,
@@ -70,22 +76,25 @@ import {
   penaliteDeMainSecondaire,
   substitutionJetee,
   type SubstitutionJetee,
-  localisationRelanceeDe,
 } from '../engine/combat';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { isUnarmed } from '../engine/items';
-import { isInanimate } from '../engine/structures';
+import { isInanimate, toucheeDOffice } from '../engine/structures';
+import { etatNonCumulable, hasCondition } from '../engine/conditions';
 import { isVehicle } from '../engine/coque';
+import { postesVises } from '../engine/shipCritical';
 import { rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
-import { documentsDeCritiques } from '../data/schemas/catalogue/shipCriticals';
+import { critiquesDeLaTable, documentsDeCritiques, type ShipCritEntry } from '../data/schemas/catalogue/shipCriticals';
 import { coteDeCoqueSchema } from '../data/schemas/grammaire/localisation';
 import { tableDeLocalisationDeNavire, tablesDeLocalisationDeNavire } from './tablesDeLocalisation';
 import { peutEtreEmpoigne } from '../engine/grapple';
 import { itemCapability } from '../engine/capabilities';
 import { objetSourceDeLArme } from '../engine/weaponLoad';
-import { retraitsDits } from '../engine/weaponDamage';
+import { effectiveWeapon, retraitsDits } from '../engine/weaponDamage';
+import { immuniteAuCoup } from '../engine/immunites';
 import { qualityRefLabel, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { atoutsAChoisir } from '../engine/atoutsOptionnels';
 import { t } from '../i18n';
 import { difficultyText } from './difficultyText';
@@ -108,13 +117,29 @@ const [tete, brasG, brasD, corps, jambeG, jambeD] = LOCALISATIONS_DE_COUP;
 export const LOCALISATIONS_A_L_ECRAN: readonly HitLocation[] = [tete, corps, brasD, brasG, jambeD, jambeG];
 
 /** Un lieu qu'une attaque peut viser : la Localisation d'un corps, ou l'emplacement d'une coque. */
-type LieuVisable = { location: HitLocation; emplacement?: undefined } | { location?: undefined; emplacement: EntreeDuDataset<'localisationsDeCoque'>['id'] };
+type LieuVisable = { location: HitLocation; emplacement?: undefined; piece?: undefined } | { location?: undefined; emplacement: EntreeDuDataset<'localisationsDeCoque'>['id']; piece?: ShipPoste['item'] };
+
+/** Une rangée de Critique qui ne change rien à `coque` : rien d'autre que des États non cumulables qu'elle porte déjà.
+ *  EW 19 l.131 */
+function rangeeDejaSubie(coque: Combatant, rangee: ShipCritEntry, cat: Catalogue): boolean {
+  const { id: _id, label: _label, note: _note, desc: _desc, descRef: _descRef, sansAvarie, ops, ...autres } = rangee;
+  return !!sansAvarie && !!ops?.length && !Object.keys(autres).length
+    && ops.every((op) => op.op === 'condition' && etatNonCumulable(op.id.id, cat) && hasCondition(coque, op.id.id, cat));
+}
+
+/** Les Localisations que `c` a, dans l'ordre de l'écran. EERC 030 l.39 ; EDOC 12 l.102 */
+const localisationsDe = (c: Combatant, cat: Catalogue): HitLocation[] => {
+  const absentes = localisationsAbsentes(c, cat);
+  return LOCALISATIONS_A_L_ECRAN.filter((l) => !absentes.has(l));
+};
 
 /** Les lieux qu'une attaque peut viser sur `cible` : les Localisations d'un corps, ou les emplacements dont la table de la
- *  coque écrit les Critiques, à la colonne de sa propulsion ou à celles de tous ses côtés quand elle se tire ; aucun sur un autre objet inanimé ni sur
- *  l'équipage. LDB 14 l.73 ; EDOC 07 l.314, l.334-347 ; MDG 13 l.571-584 ; EER 014 l.49-58 */
+ *  coque écrit les Critiques, à la colonne de sa propulsion ou à celles de tous ses côtés quand elle se tire, hors d'une localisation `nonVisable`
+ *  ou dont la coque a déjà tout subi (`rangeeDejaSubie`), et ceux que nomme une rangée de sa localisation par défaut
+ *  (`siVise`), un par pièce qu'elle peut mettre hors service ; aucun sur un autre objet inanimé ni sur l'équipage.
+ *  LDB 14 l.73 ; EDOC 07 l.314, l.334-347 ; MDG 13 l.571-584 ; EER 014 l.49-58 ; EW 19 l.126-131 */
 export function lieuxVisables(cible: Combatant, cat: Catalogue): readonly LieuVisable[] {
-  if (!isInanimate(cible)) return LOCALISATIONS_A_L_ECRAN.map((location) => ({ location }));
+  if (!isInanimate(cible)) return localisationsDe(cible, cat).map((location) => ({ location }));
   const table = isVehicle(cible) ? tableDeLaCoque(cible, cat) : undefined;
   if (!table) return [];
   const vehicule = entreeDe('vehicles', cible.creatureId, cat);
@@ -123,9 +148,18 @@ export function lieuxVisables(cible: Combatant, cat: Catalogue): readonly LieuVi
     const tirage = tableDeLocalisationDeNavire(table, greement, cote);
     return (tirage && tablesDeLocalisationDeNavire(cat).get(tirage)?.rows) || [];
   });
-  return documentsDeCritiques(cat).filter(({ document: { tables, localisation: { id } } }) =>
-    tables.some((t) => t === table.id) && (!tirees || tirees.some((r) => r.id === id)) && !entreeDe('localisationsDeCoque', id, cat)?.frappeEquipage,
-  ).map(({ document }) => ({ emplacement: document.localisation.id }));
+  const rangees = (table.parDefaut && critiquesDeLaTable(table.id, table.parDefaut.id, cat)?.document.entries) || [];
+  const visees = collectionDuCatalogue('localisationsDeCoque', cat).flatMap(({ id }): LieuVisable[] => {
+    const parLaVisee = rangees.flatMap((r) => r.siVise?.filter((v) => v.localisation.id === id) ?? []);
+    const pose = rangees.find((r) => parLaVisee.some((v) => v.par === r.id))?.crewHit?.crewTarget;
+    if (!pose || !('poste' in pose) || !pose.poste.horsService) return parLaVisee.length ? [{ emplacement: id }] : [];
+    return postesVises(cible, pose.poste, cat).map(({ item }) => ({ emplacement: id, piece: item }));
+  });
+  return [...visees, ...documentsDeCritiques(cat).filter(({ document: { tables, entries, localisation: { id } } }) => {
+    const lieu = entreeDe('localisationsDeCoque', id, cat);
+    return tables.some((t) => t === table.id) && (!tirees || tirees.some((r) => r.id === id)) && !lieu?.frappeEquipage && !lieu?.nonVisable
+      && !entries.every((r) => rangeeDejaSubie(cible, r, cat));
+  }).map(({ document }) => ({ emplacement: document.localisation.id }))];
 }
 
 /** Une posture de tir, AFFICHÉE en lecture seule (son contrôle vit dans la console, spec HUD §1a G5) : armée sur ce
@@ -173,8 +207,12 @@ export interface FenetreDAttaque {
   tirDansLeTas: PostureDeTir | null;
   tirImmobile: PostureDeTir | null;
   sansLaCorde: BasculeNommee | null;
+  /** La mêlée touche d'office (`toucheeDOffice`), `null` sinon. EDOC 07 l.314 */
+  toucheDOffice: string | null;
   /** Ce que l'arme perd, tirée sans équipe (`tireSansEquipe`), `null` sinon. AA 10 l.148 ; ZI 13 l.193 */
   sansEquipe: string | null;
+  /** L'Immunité de la victime qui annulera le coup (`immuniteAuCoup`), `null` sinon. LDB 85 l.174 ; CRB 115 l.142 */
+  sansEffet: string | null;
   retenirSesCoups: BasculeNommee | null;
   /** La feinte, offerte avant le jet (`feinteDuCoupEnAttente`), `null` sinon. CRB 021 l.262 */
   feinte: BasculeNommee | null;
@@ -206,10 +244,11 @@ export interface FenetreDAttaque {
   /** Test opposé tranché (`oppositionDuCoup`). */
   opposition: OppositionEnVue | null;
   /** L'issue du coup, son entrée au jet (`coupAuJet`) et ses faits prévus (`faitsAuJet`) ;
-   *  `null` avant le jet ou quand une Défense surfacée va s'interposer (#1004). */
+   *  `null` avant le jet, quand une Défense surfacée va s'interposer (#1004) ou qu'un dé désignera la victime du tir (`victimeEnVue`). */
   issue: { genre: 'critique' | 'degats' | 'attaque'; coup: EntreeDuCoup; faits: FaitApplique[] } | null;
   /** Une Défense surfacée va s'interposer avant l'application (`surfacedDefensePending`). */
   defenseAttendue: boolean;
+  /** Ce que l'issue attend : la Défense surfacée, ou la victime qu'un dé désignera. */
   attente: string | null;
   /** La Localisation du Coup Critique d'un jet forcé, à choisir ; `null` sinon. LDB 17 l.68 */
   critiqueALocaliser: ChoixNomme<HitLocation> | null;
@@ -230,7 +269,9 @@ function refDuNomDuJet(attaquant: Combatant, arme: Weapon | undefined, kind: 'me
 }
 
 /** La défense que `cible` opposera au coup de `arme` que `attaquant` prépare (`previewDefense`, ses lignes de contexte
- *  comprises), `sub` la Compétence qu'une feinte lui impose ; `undefined` quand rien ne s'y oppose. LDB 13 l.135 */
+ *  comprises), `sub` la Compétence qu'une feinte lui impose, à défaut celle de sa station (`defenseDeMelee`) ;
+ *  pour un véhicule, celle de qui se défend à sa place (`quiDefend`) ; `undefined` quand rien ne s'y oppose. LDB 13 l.135 ;
+ *  EDOC 07 l.314 ; DPG 28 l.23 ; EW 19 l.116 */
 export function defenseAttendueDe(s: Jeu & Partial<CatalogueDeLaPartie>, attaquant: Combatant, cible: Combatant, arme: Weapon, sub?: SubstitutionJetee): (ReturnType<typeof previewDefense> & Pick<AttackResult, 'opposant'>) | undefined {
   const cat = catalogueDu(s);
   if (arme.manoeuvre?.acquisAdversesSuspendus) cible = sansSesAcquis(cible, arme.manoeuvre); // AA 12 l.30
@@ -238,11 +279,13 @@ export function defenseAttendueDe(s: Jeu & Partial<CatalogueDeLaPartie>, attaqua
     ? bestRangedDefense(objetDuNarratif(s.campaignNarratif, cat), attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme, cat),
       true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat)
     : undefined;
-  const pilote = arme.type === 'melee' ? piloteQuiSOppose(s, attaquant, cible) : undefined;
-  if (pilote) return { ...previewDefense(pilote, { vsWeapon: arme, sub: defenseDuPilote(s, pilote, cible) }, cat), opposant: pilote.id };
-  if (arme.type === 'distance' ? !auTir : isInanimate(cible)) return undefined;
+  const defenseur = auTir ? cible : quiDefend(s, attaquant, cible);
+  if (arme.type === 'distance' ? !auTir : !defenseur) return undefined;
+  if (defenseur && defenseur.id !== cible.id) return { ...previewDefense(defenseur, { vsWeapon: arme, sub: defenseDuPilote(s, defenseur, cible) }, cat), opposant: defenseur.id };
+  const station = auTir || sub ? undefined : defenseDeMelee(cible, undefined, cat, s.battle?.combatants ?? []).competenceSubstituee;
+  const substitut = sub ?? (station && substitutionJetee(cible, station, cat));
   return previewDefense(cible, {
-    ...(auTir && { mode: auTir.mode, parryWeapon: auTir.parryWeapon }), vsWeapon: arme, ...(sub && { sub }),
+    ...(auTir && { mode: auTir.mode, parryWeapon: auTir.parryWeapon }), vsWeapon: arme, ...(substitut && { sub: substitut }),
     defenseEnv: defenseEnv(s, cible, attaquant, parryWeaponOf(cible, { parryWeaponUid: auTir?.parryWeapon?.uid }, cat)),
   }, cat);
 }
@@ -251,9 +294,9 @@ export function defenseAttendueDe(s: Jeu & Partial<CatalogueDeLaPartie>, attaqua
 export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreDAttaque | null {
   const pa = s.pendingAttack;
   const battle = s.battle;
-  if (!pa || !battle) return null;
-  const attaquant = inBattleId(battle, pa.attackerId);
-  const cible = inBattleId(battle, pa.targetId);
+  if (!pa) return null;
+  const attaquant = porteurParId(s, pa.attackerId);
+  const cible = porteurParId(s, pa.targetId);
   if (!attaquant || !cible) return null;
   const get = () => s;
   const cat = catalogueDu(s);
@@ -265,53 +308,62 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const jete = !!res;
   const tir = arme.type === 'distance';
   const auxArmes = armeTenue ? attaquant.weapons.filter((w) => !isUnarmed(w) && !!w.uid) : [];
-  const victime = victimeDuCoup(battle, cible, pa);
-  const auJet = res && coupAApplique(res, pa.grapple, victime);
+  const vue = res ? victimeEnVue(s, attaquant, cible, arme, pa, res) : undefined;
+  const hasard = vue?.eligibles;
+  // Entre plusieurs éligibles, le coup se compte sur la cible.
+  const { victime, lance } = vue && !vue.eligibles ? vue : { victime: cible, lance: res };
+  const auJet = lance && coupAApplique(lance, pa.grapple, victime);
   const coup = auJet ? coupAuJet(victime, auJet, arme, attaquant, cat) : null;
   // AA 10 l.169, l.171
-  const faits = res && !(pa.siege && pa.center) ? faitsAuJet(s, res, arme, attaquant, victime, pa.grapple, avantageDiffere(pa)) : [];
+  const faits = lance && !hasard && !(pa.siege && pa.center) ? faitsAuJet(s, lance, arme, attaquant, victime, pa.grapple, avantageDiffere(pa)) : [];
   const heros = agitEnHeros(s, attaquant);
   // LDB 10 l.767-773
   const deuxArmesPossibles = !res && armeTenue && tenuParUnHumain(s, attaquant.id) && attackModesFor(attaquant, cat).includes('dual-wield') && !!paireDeLaDoubleFrappe(get, attaquant)
-    && !pa.cleave && !pa.dualSecond;
+    && !pa.cleave && !pa.dualSecond && !pa.suite;
   // LDB 14 l.106
-  const auContact = !res && tir ? crowdEligible(s.scene, battle, attaquant, cible, cat) : [];
+  const auContact = battle && !res && tir ? crowdEligible(s.scene, battle, attaquant, cible, cat) : [];
   const bonusDuTas = crowdMod(auContact.length, cat);
   // LDB 14 l.70 ; l.106 ; l.116
-  const immobileALaConsole = !!battle.stances?.[attaquant.id]?.tirImmobile;
-  const raisonImmobile = !res && tir ? heldGroundStanceBlock(battle, attaquant, echelleDe(s.scene), arme, cat) : null;
+  const immobileALaConsole = !!battle?.stances?.[attaquant.id]?.tirImmobile;
+  const raisonImmobile = battle && !res && tir ? heldGroundStanceBlock(battle, attaquant, echelleDe(s.scene), arme, cat) : null;
   const immobileSansObjet = !pa.tirImmobile && immobileALaConsole && !!raisonImmobile;
-  const tasALaConsole = !!battle.stances?.[attaquant.id]?.dansLeTas;
-  const raisonTas = !res && tir ? intoCrowdStanceBlock(s.scene, battle, attaquant, arme, cible, cat) : null;
+  const tasALaConsole = !!battle?.stances?.[attaquant.id]?.dansLeTas;
+  const raisonTas = battle && !res && tir ? intoCrowdStanceBlock(s.scene, battle, attaquant, arme, cible, cat) : null;
   const tasSansObjet = !pa.dansLeTas && tasALaConsole && !!raisonTas;
   // ADE II 02 l.720
   const objetSource = objetSourceDeLArme(attaquant, arme);
   const atouts = atoutsAChoisir(attaquant, arme, cat);
-  const corde = !res && tir && heros && !!objetSource && itemCapability(objetSource, 'ropeMode');
+  const corde = !res && !pa.suite && tir && heros && !!objetSource && itemCapability(objetSource, 'ropeMode');
   // LDB 18 l.30 ; AA 07 l.59, l.61
   const retenir = !res && heros && !s.battle?.coupsRetenus && peutRetenirSesCoups(arme, cat);
   // LDB 14 l.159
-  const empoigne = !res && arme.type === 'melee' && isUnarmed(arme) && heros && peutEtreEmpoigne(cible);
+  const empoigne = !res && !pa.suite && arme.type === 'melee' && isUnarmed(arme) && heros && peutEtreEmpoigne(cible);
   const apercu = !res ? previewAttack(get, attaquant, cible, pa.location ?? undefined, { dansLeTas: pa.dansLeTas, tirImmobile: pa.tirImmobile, weaponUid: pa.weaponUid, harpoonRopeCut: pa.harpoonRopeCut, weapon: arme, tirIndirect: pa.siege, emplacement: pa.emplacement }) : null;
   // CRB 021 l.262
   const feinte = !res && heros ? feinteDuCoupEnAttente(s) : undefined;
   const impose = !res && heros ? tirImposeEnAttente(s) : undefined;
   const tourbillon = !res && heros ? tourbillonOffert(s) : undefined;
   const manoeuvre = !res && heros ? manoeuvreOfferte(s) : undefined;
-  const annonce = res ? undefined : defenseAttendueDe(s, attaquant, cible, arme, feinte && pa.feinte && !tir ? substitutionJetee(cible, feinte, cat) : undefined);
+  const annonce = res || pa.sansOpposition ? undefined : defenseAttendueDe(s, attaquant, cible, arme, feinte && pa.feinte && !tir ? substitutionJetee(cible, feinte, cat) : undefined);
   const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
+  // VDM 09 l.362
+  const plancher = apercu && pa.grapple
+    ? issuesDuTest(attaquant, { teste: attackTestOf(attaquant, apercu.weapon, apercu.kind, { cat }), attaque: { contre: cible.id, mode: apercu.kind } }, cat, true) : [];
   const inversion = FLOWS.attaque.reverseAvailable(get) ? { apercu: FLOWS.attaque.reversePreview(get) } : null;
-  const bloque = apercu && refusDeLApercu(apercu);
+  const bloque = apercu && refusDeLApercu(apercu, cible);
+  const immunite = res ? undefined : immuniteAuCoup(victime, effectiveWeapon(arme, undefined, cat), cat);
   const defenseAttendue = !!res && surfacedDefensePending(s, attaquant, cible, arme, pa);
   const bascule = (reglage: ReglageDu<'attaque'>, active: boolean, note: string | null): BasculeNommee => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), active, note });
   const choix = <V extends string>(reglage: ReglageDu<'attaque'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), choisie, options });
   const lieux = res ? [] : lieuxVisables(cible, cat);
-  const visee = pa.emplacement ?? (isInanimate(cible) ? null : localisationDuCoup(attaquant, arme, pa.location) ?? null);
-  const optionDuLieu = ({ location, emplacement }: LieuVisable): ChoixNomme['options'][number] => {
-    const lieu = location ? locationLabel(location, cible.bodyShape) : refLabel('localisationsDeCoque', { id: emplacement }, undefined, cat);
+  const visee = pa.emplacement?.piece ?? pa.emplacement?.id ?? (isInanimate(cible) ? null : localisationDuCoup(attaquant, arme, pa.location) ?? null);
+  const optionDuLieu = ({ location, emplacement, piece }: LieuVisable): ChoixNomme['options'][number] => {
+    const nom = location ? locationLabel(location, cible.bodyShape) : refLabel('localisationsDeCoque', { id: emplacement }, undefined, cat);
+    const lieu = piece ? stepPrecision(nom, dataLabel(piece.label)) : nom;
     const viser = ligneDeLocalisationVisee(attaquant, cible, arme, location ?? emplacement, apercu?.soldeAttendu, cat);
-    return { valeur: location ?? emplacement, libelle: viser ? t('attaque.lieuVise', { lieu, montant: montantAffiche(viser) }) : lieu };
+    return { valeur: location ?? piece?.uid ?? emplacement, libelle: viser ? t('attaque.lieuVise', { lieu, montant: montantAffiche(viser) }) : lieu };
   };
+  const aLocaliser = critiqueALocaliser(s, pa, attaquant, cible, arme);
 
   return {
     attaquantId: attaquant.id,
@@ -322,7 +374,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     degats: apercu ? apercu.dmg : null,
     jete,
     deuxArmes: deuxArmesPossibles ? bascule('deuxArmes', !!pa.dualMode, null) : null,
-    choixDArme: !res && auxArmes.length >= 2 && !pa.dualMode
+    choixDArme: !res && !pa.suite && auxArmes.length >= 2 && !pa.dualMode
       ? choix('arme', pa.weaponUid ?? arme.uid ?? null, auxArmes.map((w) => {
           const penalite = w.hand === 'secondaire' ? penaliteDeMainSecondaire(attaquant, cat, w.type) : null;
           return { valeur: w.uid!, libelle: penalite ? t('attaque.armeSecondaire', { arme: w.label, penalite: montantAffiche(penalite) }) : w.label };
@@ -337,7 +389,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     localisation: lieux.length
       ? choix('localisation', visee, [{ valeur: null, libelle: t('attaque.auHasard') }, ...lieux.map(optionDuLieu)])
       : null,
-    tirDansLeTas: !res && tir && (!!pa.dansLeTas || !raisonTas || tasSansObjet)
+    tirDansLeTas: battle && !res && !pa.suite && tir && (!!pa.dansLeTas || !raisonTas || tasSansObjet)
       ? {
           armee: !!pa.dansLeTas,
           sansObjet: tasSansObjet ? raisonTas : null,
@@ -349,7 +401,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
             : tasSansObjet ? null : t('attaque.tas.noteNonArmee'),
         }
       : null,
-    tirImmobile: !res && tir && (!!pa.tirImmobile || (!pa.interrupt && !raisonImmobile) || immobileSansObjet)
+    tirImmobile: battle && !res && tir && (!!pa.tirImmobile || (!pa.suite && !pa.interrupt && !raisonImmobile) || (!pa.suite && immobileSansObjet))
       ? {
           armee: !!pa.tirImmobile,
           sansObjet: immobileSansObjet ? raisonImmobile : null,
@@ -362,9 +414,11 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     sansLaCorde: corde
       ? bascule('sansLaCorde', !!pa.harpoonRopeCut, t(pa.harpoonRopeCut ? 'attaque.sansLaCorde.noteCoupee' : 'attaque.sansLaCorde.noteTenue'))
       : null,
-    sansEquipe: !res && arme.perteSansEquipe && tireSansEquipe(s.scene, attaquant, arme, battle.combatants, cat)
+    toucheDOffice: !res && !tir && toucheeDOffice(cible, pa.emplacement, cat) ? t('attaque.toucheDOffice') : null,
+    sansEquipe: !res && arme.perteSansEquipe && tireSansEquipe(s.scene, attaquant, arme, battle?.combatants ?? [], cat)
       ? t('attaque.sansEquipe', { pertes: retraitsDits(arme.perteSansEquipe, cat).join(', ') })
       : null,
+    sansEffet: immunite ? t('attaque.sansEffet', { type: refLabel('damageTypes', { id: immunite }, undefined, cat) }) : null,
     retenirSesCoups: retenir
       ? bascule('retenirSesCoups', !!pa.withhold, pa.withhold ? t(NOTE_DE_RETENUE[regimeDesBlessures(cat).regime]) : null)
       : null,
@@ -386,7 +440,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
               target: Math.max(0, Math.min(100, apercu.target)),
               mods: apercu.mods,
               ...(apercu.modsDR ? { modsDR: apercu.modsDR } : {}),
-              ...(apercu.sources ? { sources: apercu.sources } : {}),
+              ...(apercu.sources || plancher.length ? { sources: [...(apercu.sources ?? []), ...plancher] } : {}),
               difficulty: apercu.difficulty, // LDB 13 l.118 ; palier composé LDB 14 l.91-96
               difficulte: difficultyText(apercu.difficulty, apercu.difficultyCombined ?? undefined),
               ...(apercu.difficultyCombined != null ? { difficultyCombined: apercu.difficultyCombined } : {}),
@@ -404,18 +458,18 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
       inversion,
     },
     opposition: res ? oppositionDuCoup(res) : null,
-    issue: res && coup && !defenseAttendue
-      ? { genre: coup.compte.critiques.length ? 'critique' : res.hit ? 'degats' : 'attaque', coup: coupDApresLElan(coup.entree, !res.hit, faits, opposantDuCoup(s, victime, res)), faits }
+    issue: lance && coup && !defenseAttendue && !hasard
+      ? { genre: coup.compte.critiques.length ? 'critique' : lance.hit ? 'degats' : 'attaque', coup: coupDApresLElan(coup.entree, !lance.hit, faits, opposantDuCoup(s, victime, lance)), faits }
       : null,
     defenseAttendue,
-    attente: res && defenseAttendue ? t('defense.awaiting', { cible: garanti(nomEnVue(s, cible.id), cible.id, 'cible de l’attaque') }) : null,
-    // LDB 17 l.68 ; #1595 c.6226467544, c.6228496170 R1.
-    critiqueALocaliser: res && pa.forcee && coup?.compte.relance
-      ? choix('localisationDuCritique', localisationRelanceeDe(res) ?? null, LOCALISATIONS_A_L_ECRAN.map((l) => ({ valeur: l, libelle: locationLabel(l, cible.bodyShape) })))
+    attente: hasard ? t('attaque.toucheAuHasard', { victimes: hasard.map((c) => garanti(nomEnVue(s, c.id), c.id, 'victime possible du tir')).join(', ') })
+      : res && defenseAttendue ? t('defense.awaiting', { cible: garanti(nomEnVue(s, cible.id), cible.id, 'cible de l’attaque') }) : null,
+    critiqueALocaliser: aLocaliser
+      ? choix('localisationDuCritique', aLocaliser.lieu, localisationsDe(victime, cat).map((l) => ({ valeur: l, libelle: locationLabel(l, victime.bodyShape) })))
       : null,
-    localisationAuPalier: localisationAuPalierOuverte(pa, victime)
-      ? choix('localisationAuPalier', res?.location ?? null, LOCALISATIONS_A_L_ECRAN.map((l) => ({ valeur: l, libelle: locationLabel(l, victime.bodyShape) })))
+    localisationAuPalier: localisationAuPalierOuverte(s, pa, attaquant, cible)
+      ? choix('localisationAuPalier', pa.localisationAuPalier ?? lance?.location ?? null, LOCALISATIONS_A_L_ECRAN.map((l) => ({ valeur: l, libelle: locationLabel(l, victime.bodyShape) })))
       : null,
-    annulation: refusDAnnulerLAttaque(pa),
+    annulation: refusDAnnulerLAttaque(s, pa),
   };
 }

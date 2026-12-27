@@ -79,6 +79,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'incantation': case 'focalisation': return e.lanceur;
     case 'fiasco': return e.tirage.rangee.id;
     case 'plaie': return e.nom;
+    case 'revelation': return 'noms' in e.revele ? e.revele.noms.join(' ') : ('nom' in e.revele ? e.revele.nom : undefined) ?? e.revele.quoi;
     case 'critique': case 'critiqueDeStructure': return e.critique.rangee.id;
     case 'critiqueDeNavire': return e.critique.marin !== undefined ? e.critique.marin : e.critique.rangee.id;
     case 'tour': return 'compagnie' in e.fait ? e.fait.compagnie.nom : 'lieu' in e.fait ? e.fait.lieu.nom : 'route' in e.fait ? e.fait.route.map((l) => l.nom).join(' ') : '';
@@ -86,6 +87,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'chuteDeLaPasserelle': return e.nom;
     case 'grappin': return 'nom' in e.fait ? e.fait.nom : 'coque' in e.fait ? e.fait.coque : '';
     case 'ravitaillementEchange': case 'etatDuLieu': return e.lieu;
+    case 'enfant': return `${e.mere} ${e.pere}`;
     case 'faveur': return `${e.nom} ${e.owedTo}`;
     case 'etendu': return 'porteur' in e ? `${e.porteur} ${e.objet}` : e.objet;
     case 'mefiance': return e.marchand;
@@ -93,6 +95,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'jetCache': return e.nom;
     case 'recolteVide': return e.preneur;
     case 'repasDuTalent': return [e.porteur, ...e.siens].join(' ');
+    case 'alliePerdu': return `${e.nom} ${e.allie}`;
     case 'sansObjet': case 'differe': return e.nom;
     case 'refus': return e.raison.motif === 'pose' ? e.raison.navire : 'qui' in e.raison ? [e.raison.qui ?? ''].flat().join(', ') : '';
     case 'consequencePerdue': return sourceEnClair(e.source);
@@ -110,6 +113,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
         case 'naufrage': return j.moment === 'cloture' ? [...j.rescapes, j.rivage].map((d) => d.nom).join(' ') : '';
         case 'jeuDeTaverne': return j.moment === 'arret' && j.cause === 'sousLaTable' ? j.joueur.nom : '';
         case 'tourbillon': return j.tourbillon.nom;
+        case 'detroit': return j.detroit.nom;
         case 'batailleDeMasse': return `${j.allie.nom} ${j.ennemi.nom}`;
         case 'corruption': return j.porteur.nom;
         case 'combat': return j.moment === 'bilan' ? [...j.adversaires, ...j.morts, ...j.horsDeCombat].map((d) => d.nom).join(' ') : '';

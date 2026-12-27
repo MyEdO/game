@@ -8,7 +8,7 @@ import { bus, EVT } from './bus';
 import { draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { demiDistance, scatter } from '../engine/scatter';
 import { resolveRanged, type AttackResult } from '../engine/combat';
-import { deMin } from '../engine/dice.testkit';
+import { deMin, desDe } from '../engine/dice.testkit';
 import { findTrappingById, findCreatureById, findSpellById, type SpellData } from '../data';
 import type { CastResult } from '../engine/magic';
 import { effectiveRange, effectiveWeaponDamage } from '../engine/weaponDamage';
@@ -78,7 +78,7 @@ function lancer(a: Combatant, e: Combatant, arme: Weapon, touche: boolean, poser
   let arrivee: { x: number; y: number } | undefined;
   const off = bus.on(EVT.ANIM_FLOAT, (d) => { if (d.text === tr('cf.dispersionFlottante')) arrivee = d.pos; });
   try {
-    const res = touche ? resolveRanged(findTrappingById, a, e, arme, deMin, 6, undefined, [], undefined, 1, undefined, undefined, undefined, { deFace: false }) : RATE;
+    const res = touche ? resolveRanged(findTrappingById, a, e, arme, desDe(deMin), 6, undefined, [], undefined, 1, undefined, undefined, { deFace: false }) : RATE;
     if (touche) expect(res.hit).toBe(true);
     applyAttackResult(banc.getState, banc.setState, a, e, arme, res, { suite: { passe: PASSE } });
     draineCascade(banc.getState, 20, poser);

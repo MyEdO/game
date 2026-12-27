@@ -105,8 +105,8 @@ const REFUS: Record<string, object> = {
   'recherche-universitaire': { motif: 'nonTentable', qui: 'Vétéran', quoi: { skill: { id: 'recherche' } } },
 };
 
-/** Toutes les carrières de la donnée. */
-const CARRIERES = careers.map((c) => c.id);
+/** Les carrières de la donnée où un héros peut commencer. */
+const CARRIERES = careers.filter((c) => !c.prolonge).map((c) => c.id);
 
 let soutenues = 0;
 let combinees = 0;

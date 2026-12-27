@@ -91,7 +91,7 @@ describe('Dépenses du Momentum au cœur 5e', () => {
     expect(banc.getState().pendingDisengage?.canSacrifice, 'l’option est ouverte').toBe(true);
     const s = banc.getState();
     const sacrifier = fenetreDuJeu(s)?.gestes.find((g) => g.flux === 'desengagement' && g.reglage === 'sacrifier');
-    expect(sacrifier && libelleDuGeste(sacrifier, s.catalogue, s), 'la fenêtre nomme le Momentum').toBe('Sacrifier le Momentum');
+    expect(sacrifier && libelleDuGeste(sacrifier, s.catalogue, s), 'la fenêtre nomme l’Élan').toBe('Sacrifier l’Élan');
     banc.getState().jetRegler('desengagement', 'sacrifier', true);
     expect([elanDe(vif(H)), vif(H).engagedWith ?? []]).toEqual([0, []]);
   });

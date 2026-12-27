@@ -4,8 +4,10 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { battleRng } from './battleRng';
-import { applyStructureCriticalToTarget } from './combatFlow';
-import { CATEGORIE_DES_CRITIQUES_DE_STRUCTURE } from '../engine/structureCritical';
+import { ouvrirLeCritiqueDeStructure } from './combatFlow';
+import { avanceEtapeCascade } from './cascade.testkit';
+import { findTableEntry } from '../engine/tables';
+import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structureCriticals';
 
 it('le chemin de combat tire le dé de structure authoré', () => {
   const banc = ouvrirLeBanc();
@@ -15,9 +17,15 @@ it('le chemin de combat tire le dé de structure authoré', () => {
     ...livreDe(avant),
     'structure-criticals.json': { ...doc, die: { n: 1, sides: 6 } },
   }));
-  const target = { ...tousLesHerosDeScenario(idsDeTest)[0], kind: 'ennemi' as const, id: 'mur' };
+  const [heros] = tousLesHerosDeScenario(idsDeTest);
+  banc.setState({ party: [heros], battle: null });
   const int = vi.spyOn(battleRng(), 'int').mockReturnValue(3);
-  const critique = applyStructureCriticalToTarget(banc.getState, banc.setState, target, {}, []);
+  ouvrirLeCritiqueDeStructure(banc.getState, banc.setState, heros, 0);
+  const etape = () => banc.getState().pendingCascade!.participants[0];
+  expect(etape().table!.result, 'le dé attend à la porte').toBeUndefined();
+  banc.getState().jetLancer('cascadeTirage', etape().id);
   expect(int).toHaveBeenCalledExactlyOnceWith(1, 6);
-  expect(critique.critique.rangee).toEqual({ category: CATEGORIE_DES_CRITIQUES_DE_STRUCTURE, id: 'ebrechee' });
+  expect(etape().table!.result).toMatchObject({ roll: 3, die: 3, id: findTableEntry(tableDesCritiquesDeStructure(banc.getState().catalogue), 3).id });
+  avanceEtapeCascade(banc.getState);
+  expect(int).toHaveBeenCalledOnce();
 });

@@ -14,6 +14,7 @@ import {
   catalogueDu,
   coeurDeLaPartie,
   compagnieParId,
+  contratDeLEngage,
   effectifDeLaCompagnie,
   entreeDe,
   ficheDuCombattant,
@@ -31,6 +32,7 @@ import {
   toBrass,
   type BuiltinCampaign,
   type Catalogue,
+  type Combatant,
   type Jeu as Partie,
   humanizeRefus,
   fromBrass,
@@ -149,15 +151,36 @@ export const carte = (id: string, h: { nom: string; espece: string | null; carri
   type: 'entite', id, ton: 'neutre', nom: h.nom, elements: [ligne('fiche', [h.espece, h.carriere].filter((x) => x !== null).join(t('ecran.separateur'))), ...elements],
 });
 
-/** Ce que le candidat `c` montre au survol : son espèce et sa carrière, ses Blessures et ses armes avec la valeur de leur
- *  Test, son profil et ses Talents (`ficheDuCombattant`). */
-export function apercuDuCandidat(c: ReturnType<typeof candidatsOfferts>[number], etat: Parameters<typeof placeDuHeros>[0], cat: Catalogue): Apercu {
-  const f = garanti(ficheDuCombattant(garanti(placeDuHeros(etat, c.id), c.id, 'place du candidat').heros, () => undefined, cat), c.id, 'fiche du candidat');
-  const suite = (parts: readonly string[]) => parts.join(t('ecran.separateur'));
+/** Le contrat de `h` tel qu'il se dit : ce qu'il demande à son engagement (`avance`), puis chaque semaine (`parSemaine`), et
+ *  les deux d'un trait (`cout`), la semaine seule quand nulle prime ne s'y ajoute. */
+export function contratEnMots(h: Combatant, cat: Catalogue): { avance: string; parSemaine: string; cout: string } {
+  const { semaine, prime, avance } = contratDeLEngage(h, cat);
+  const mots = { avance: formatMoney(avance), parSemaine: t('ecran.fondation.parSemaine', { gages: formatMoney(semaine) }) };
+  return { ...mots, cout: prime ? t('ecran.fondation.avance', mots) : mots.parSemaine };
+}
+
+const suite = (parts: readonly string[]) => parts.join(t('ecran.separateur'));
+
+/** Ce que vaut `h` avant qu'on le prenne (`ficheDuCombattant`) : ses Blessures et ses armes avec la valeur de leur Test
+ *  (`faits`), son profil et ses Talents. */
+export function valeursDuHeros(h: Combatant, cat: Catalogue) {
+  const f = garanti(ficheDuCombattant(h, () => undefined, cat), h.id, 'fiche du héros à prendre');
   return {
-    nom: c.nom, nature: suite([c.espece, c.carriere].filter((x) => x !== null)),
     faits: suite([`${t('ecran.jauge.blessures')} ${f.blessures[1]}`, ...f.armes.map((a) => `${a.libelle} ${a.valeur}`)]),
-    texte: [suite(f.caracteristiques.map((x) => `${x.abrege} ${x.valeur}`)), suite(f.talents.map((x) => x.libelle))].filter(Boolean).join('\n\n'),
+    profil: f.caracteristiques,
+    talents: suite(f.talents.map((x) => x.libelle)),
+  };
+}
+
+/** Ce que le candidat `c` montre au survol : son espèce et sa carrière, ce qu'il coûte (`contratEnMots`), et ce qu'il vaut
+ *  (`valeursDuHeros`). */
+export function apercuDuCandidat(c: ReturnType<typeof candidatsOfferts>[number], etat: Parameters<typeof placeDuHeros>[0], cat: Catalogue): Apercu {
+  const { heros } = garanti(placeDuHeros(etat, c.id), c.id, 'place du candidat');
+  const { faits, profil, talents } = valeursDuHeros(heros, cat);
+  return {
+    nom: c.nom, nature: suite([c.espece, c.carriere].filter((x) => x !== null)), faits,
+    lignes: [{ nom: t('ecran.groupe.engager'), valeur: contratEnMots(heros, cat).cout }],
+    texte: [suite(profil.map((x) => `${x.abrege} ${x.valeur}`)), talents].filter(Boolean).join('\n\n'),
   };
 }
 

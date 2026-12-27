@@ -11,6 +11,8 @@
 - `portail-de-cour` : deux poteaux, un linteau et ses deux liens, deux vantaux à écharpe, quatre pentures, une barre et sa
   serrure, un petit toit d'ardoises."""
 
+REFERENCES = ("proportions d'adaptation, aucune illustration relevée",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 BOIS = {"bois": ("bois", "bois-mort")}
 FER = {"fer": ("metal", "fer-noirci")}

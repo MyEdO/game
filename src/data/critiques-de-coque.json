@@ -25,6 +25,18 @@
         "id": "ballots-a-la-mer",
         "label": "Ballots à la mer",
         "shrapnel": 2,
+        "ops": [
+          {
+            "op": "cargaison",
+            "perdueEnc": {
+              "dice": {
+                "n": 1,
+                "sides": 100
+              }
+            }
+          }
+        ],
+        "sansAvarie": true,
         "note": "1d100 points d'Enc de cargaison passent par-dessus bord. Éclats 2."
       },
       {
@@ -53,6 +65,18 @@
         "id": "cargaison-endommagee",
         "label": "Cargaison endommagée",
         "shrapnel": 4,
+        "ops": [
+          {
+            "op": "cargaison",
+            "perdueEnc": {
+              "dice": {
+                "n": 1,
+                "sides": 100
+              }
+            }
+          }
+        ],
+        "sansAvarie": true,
         "note": "1d100 points d'Enc de cargaison sont détruits. Éclats 4."
       },
       {
@@ -61,6 +85,18 @@
         "id": "cargaison-detruite",
         "label": "Cargaison détruite",
         "shrapnel": 6,
+        "ops": [
+          {
+            "op": "cargaison",
+            "perdueEnc": {
+              "dice": {
+                "n": 2,
+                "sides": 100
+              }
+            }
+          }
+        ],
+        "sansAvarie": true,
         "note": "2d100 points d'Enc de cargaison sont détruits. Éclats 6."
       },
       {
@@ -116,6 +152,66 @@
         "max": 1,
         "id": "cordages-rompus",
         "label": "Cordages rompus",
+        "reparation": {
+          "reperage": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "difficile"
+          },
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "voile"
+                },
+                "difficulty": "facile"
+              },
+              "dr": 10
+            }
+          ]
+        },
+        "aLaMontee": {
+          "chance": 25,
+          "coup": {
+            "crewTarget": {
+              "stations": [
+                "greement",
+                "nid-de-pie"
+              ]
+            },
+            "test": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "athletisme"
+                },
+                "difficulty": "complexe"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "fall",
+                      "hauteur": {
+                        "table": {
+                          "id": "tomberDuGreement"
+                        }
+                      }
+                    }
+                  ],
+                  "on": "target"
+                }
+              }
+            }
+          }
+        },
         "note": "Une partie du gréement est endommagée et risque de céder. Si un membre d'équipage grimpe au gréement avant que des réparations soient effectuées, il a 25 % de chances de s'appuyer sur les cordages fragilisés. Dans ce cas, il doit réussir un Test d'Athlétisme Complexe (–10) sous peine de tomber du gréement. Réparation : Test de Perception Difficile (–20) pour repérer les dégâts. Test étendu de Voile Facile (+40) pour un total de 10 DR pour le réparer."
       },
       {
@@ -136,6 +232,20 @@
             "bonus": -1
           }
         ],
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "tailleur"
+                },
+                "difficulty": "facile"
+              },
+              "dr": 20
+            }
+          ]
+        },
         "note": "Les voiles du bateau sont criblées de trous ; le M de Voile du navire est réduit de 1 et les Tests de Voile subissent –1 DR. Réparation : Test étendu de Métier (Tailleur) Facile (+40) pour un total de 20 DR."
       },
       {
@@ -157,7 +267,6 @@
             "bonus": -1
           }
         ],
-        "note": "L'une des vergues s'est détachée de son mât et pend mollement, retenue par les cordages. Le Mouvement du navire grâce à sa Voile est divisé par deux et les Tests de Voile subissent –1 DR. Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de tomber. Réparation : Test étendu de Voile Accessible (+20) pour un total de 30 DR.",
         "crewHit": {
           "crewTarget": {
             "stations": [
@@ -195,7 +304,21 @@
               }
             }
           }
-        }
+        },
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "voile"
+                },
+                "difficulty": "accessible"
+              },
+              "dr": 30
+            }
+          ]
+        },
+        "note": "L'une des vergues s'est détachée de son mât et pend mollement, retenue par les cordages. Le Mouvement du navire grâce à sa Voile est divisé par deux et les Tests de Voile subissent –1 DR. Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de tomber. Réparation : Test étendu de Voile Accessible (+20) pour un total de 30 DR."
       },
       {
         "min": 4,
@@ -215,6 +338,20 @@
             "bonus": -1
           }
         ],
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "tailleur"
+                },
+                "difficulty": "accessible"
+              },
+              "dr": 30
+            }
+          ]
+        },
         "note": "Les voiles ont subi des déchirures importantes ; le M de Voile du bateau est réduit de 2 et les Tests de Voile subissent –1 DR. Réparation : Test étendu de Métier (Tailleur) Accessible (+20) pour un total de 30 DR."
       },
       {
@@ -223,6 +360,23 @@
         "id": "beaupre-brise",
         "label": "Beaupré brisé",
         "shrapnel": 2,
+        "prive": [
+          "clinfoc"
+        ],
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "constructeur-de-navires"
+                },
+                "difficulty": "intermediaire"
+              },
+              "dr": 40
+            }
+          ]
+        },
         "note": "Le vaisseau ne peut plus utiliser son Clinfoc s'il en a un. Éclats 2. Réparation : Test étendu de Métier (Constructeur de navires) Intermédiaire (+0) pour un total de 40 DR."
       },
       {
@@ -246,7 +400,6 @@
             "bonus": -2
           }
         ],
-        "note": "Le gréement s'est rompu, s'est coincé ou a été abîmé, les cordes sont toutes emmêlées et doivent être tranchées et remplacées. Les Tests d'Escalade et de Voile subissent –2 DR. Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Intermédiaire (+0) sous peine de tomber. Réparation : Test étendu de Voile Intermédiaire (+0) pour un total de 40 DR.",
         "crewHit": {
           "crewTarget": {
             "stations": [
@@ -284,7 +437,21 @@
               }
             }
           }
-        }
+        },
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "voile"
+                },
+                "difficulty": "intermediaire"
+              },
+              "dr": 40
+            }
+          ]
+        },
+        "note": "Le gréement s'est rompu, s'est coincé ou a été abîmé, les cordes sont toutes emmêlées et doivent être tranchées et remplacées. Les Tests d'Escalade et de Voile subissent –2 DR. Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Intermédiaire (+0) sous peine de tomber. Réparation : Test étendu de Voile Intermédiaire (+0) pour un total de 40 DR."
       },
       {
         "min": 7,
@@ -298,7 +465,6 @@
             "den": 1
           }
         ],
-        "note": "Les voiles sont en lambeaux. Le vaisseau ne peut plus se déplacer en étant propulsé par ses voiles. Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de tomber. Réparation : Test étendu de Métier (Tailleur) Complexe (–10) pour un total de 40 DR.",
         "crewHit": {
           "crewTarget": {
             "stations": [
@@ -336,7 +502,22 @@
               }
             }
           }
-        }
+        },
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "tailleur"
+                },
+                "difficulty": "complexe"
+              },
+              "dr": 40
+            }
+          ]
+        },
+        "note": "Les voiles sont en lambeaux. Le vaisseau ne peut plus se déplacer en étant propulsé par ses voiles. Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de tomber. Réparation : Test étendu de Métier (Tailleur) Complexe (–10) pour un total de 40 DR."
       },
       {
         "min": 8,
@@ -344,6 +525,29 @@
         "id": "mat-fissure",
         "label": "Mât fissuré",
         "shrapnel": 6,
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "mat-fissure"
+            },
+            "value": 1
+          }
+        ],
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "complexe"
+              },
+              "dr": 40
+            }
+          ]
+        },
         "note": "Le mât est fêlé et émet des craquements inquiétants. Éclats 6. Jusqu'à ce que le mât soit réparé, effectuez un Test de Résistance Facile (+40) pour le navire à chaque Tour. En cas d'échec, il subit la Blessure Critique Mât brisé. Réparation : Test étendu de Métier (Charpentier) Complexe (–10) pour un total de 40 DR."
       },
       {
@@ -359,7 +563,6 @@
           }
         ],
         "shrapnel": 8,
-        "note": "L'une des vergues s'est brisée. Le vaisseau ne peut plus se déplacer en étant propulsé par ses voiles. Éclats 8. Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Intermédiaire (+0) sous peine de tomber. Réparation : Test étendu de Métier (Charpentier) Complexe (–10) pour un total de 50 DR.",
         "crewHit": {
           "crewTarget": {
             "stations": [
@@ -397,7 +600,22 @@
               }
             }
           }
-        }
+        },
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "complexe"
+              },
+              "dr": 50
+            }
+          ]
+        },
+        "note": "L'une des vergues s'est brisée. Le vaisseau ne peut plus se déplacer en étant propulsé par ses voiles. Éclats 8. Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Intermédiaire (+0) sous peine de tomber. Réparation : Test étendu de Métier (Charpentier) Complexe (–10) pour un total de 50 DR."
       },
       {
         "min": 10,
@@ -411,16 +629,7 @@
             "den": 1
           }
         ],
-        "reparationDeVoile": {
-          "testType": {
-            "id": "entretien"
-          },
-          "difficulty": "difficile",
-          "dr": 80,
-          "facteur": 0.25
-        },
         "shrapnel": 10,
-        "note": "Le vaisseau ne peut plus se déplacer en étant propulsé par ses voiles. Éclats 10. Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Complexe (–10) sous peine de tomber. Réparation : Test d'équipage étendu d'Entretien Difficile (–20) pour un total de 80 DR afin d'installer une voile improvisée pouvant propulser le bateau à 25 % de sa vitesse normale. Une réparation totale ne peut être effectuée qu'en atteignant la terre ferme et en remettant totalement en état le vaisseau.",
         "crewHit": {
           "crewTarget": {
             "stations": [
@@ -458,7 +667,28 @@
               }
             }
           }
-        }
+        },
+        "reparation": {
+          "fortune": [
+            {
+              "op": "moveScale",
+              "num": 1,
+              "den": 4
+            }
+          ],
+          "essais": [
+            {
+              "test": {
+                "crewTestType": {
+                  "id": "entretien"
+                },
+                "difficulty": "difficile"
+              },
+              "dr": 80
+            }
+          ]
+        },
+        "note": "Le vaisseau ne peut plus se déplacer en étant propulsé par ses voiles. Éclats 10. Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Complexe (–10) sous peine de tomber. Réparation : Test d'équipage étendu d'Entretien Difficile (–20) pour un total de 80 DR afin d'installer une voile improvisée pouvant propulser le bateau à 25 % de sa vitesse normale. Une réparation totale ne peut être effectuée qu'en atteignant la terre ferme et en remettant totalement en état le vaisseau."
       }
     ]
   },
@@ -487,6 +717,23 @@
         "max": 1,
         "id": "coque-abimee",
         "label": "Coque abîmée",
+        "prive": [
+          "lissage"
+        ],
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "facile"
+              },
+              "dr": 10
+            }
+          ]
+        },
         "note": "La coque est criblée de petits trous et de brûlures de poudre. Cela la rend disgracieuse et retire les avantages de l'Amélioration Lissage si le bateau en est doté. Réparation : Test étendu de Métier (Charpentier) Facile (+40) pour un total de 10 DR afin de nettoyer et de reboucher la coque."
       },
       {
@@ -494,6 +741,41 @@
         "max": 2,
         "id": "barre-abimee",
         "label": "Barre abîmée",
+        "reparation": {
+          "reperage": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "difficile"
+          },
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "facile"
+              },
+              "dr": 10
+            }
+          ]
+        },
+        "rupture": {
+          "testType": {
+            "id": "manoeuvre"
+          },
+          "drDEchec": 3,
+          "ops": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "barre-brisee"
+              },
+              "value": 1
+            }
+          ]
+        },
         "note": "Les dommages qu'a subi la barre ou le système de pilotage l'ont rendu fragile. La prochaine fois qu'un Test de Manœuvre donne un échec avec –3 DR ou plus, la barre se brise. Il ne sera alors plus possible de diriger le bateau jusqu'à ce qu'elle soit réparée. Réparation : Test de Perception Difficile (–20) pour repérer les dégâts. Test étendu de Métier (Charpentier) Facile (+40) pour un total de 10 DR afin de remettre la barre en état."
       },
       {
@@ -502,7 +784,6 @@
         "id": "coque-degradee",
         "label": "Coque dégradée",
         "shrapnel": 4,
-        "note": "Des trous profonds ont été creusés dans la coque. Éclats 4. Si un Personnage se trouve sur le pont, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de subir l'État À Terre. Réparation : Test étendu de Métier (Charpentier) Facile (+40) pour un total de 20 DR afin de nettoyer et de reboucher la coque.",
         "crewHit": {
           "crewTarget": {
             "stations": [
@@ -538,7 +819,22 @@
               }
             }
           }
-        }
+        },
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "facile"
+              },
+              "dr": 20
+            }
+          ]
+        },
+        "note": "Des trous profonds ont été creusés dans la coque. Éclats 4. Si un Personnage se trouve sur le pont, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de subir l'État À Terre. Réparation : Test étendu de Métier (Charpentier) Facile (+40) pour un total de 20 DR afin de nettoyer et de reboucher la coque."
       },
       {
         "min": 4,
@@ -554,6 +850,21 @@
             "bonus": -1
           }
         ],
+        "reparation": {
+          "lieu": "caleSeche",
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "facile"
+              },
+              "dr": 20
+            }
+          ]
+        },
         "note": "La coque reste étanche, mais les Dégâts causent des irrégularités dans sa structure qui réduisent le score de Man du vaisseau de –1 DR. Réparation : le bateau va devoir être amené en cale sèche ou à un quai sec, puis il faudra réussir un Test étendu de Métier (Charpentier) Facile (+40) pour un total de 20 DR afin de reboucher la coque."
       },
       {
@@ -571,7 +882,6 @@
           }
         ],
         "shrapnel": 1,
-        "note": "Le gouvernail est tordu et fissuré. La Caractéristique Man du navire est réduite de 1. Éclats 1. Si un Personnage se trouve sur le pont, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de subir l'État À Terre. Réparation : Test étendu de Métier (Charpentier) Intermédiaire (+0) pour un total de 10 DR.",
         "crewHit": {
           "crewTarget": {
             "stations": [
@@ -607,7 +917,22 @@
               }
             }
           }
-        }
+        },
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "intermediaire"
+              },
+              "dr": 10
+            }
+          ]
+        },
+        "note": "Le gouvernail est tordu et fissuré. La Caractéristique Man du navire est réduite de 1. Éclats 1. Si un Personnage se trouve sur le pont, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de subir l'État À Terre. Réparation : Test étendu de Métier (Charpentier) Intermédiaire (+0) pour un total de 10 DR."
       },
       {
         "min": 6,
@@ -628,9 +953,23 @@
               "id": "ramer"
             },
             "bonus": -1
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "metier",
+              "spec": "ingenieur"
+            },
+            "bonus": -1
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "dressage"
+            },
+            "bonus": -1
           }
         ],
-        "note": "La quille est trouée, ce qui rend le vaisseau globalement moins stable. Tous les Tests de Navigation subissent –1 DR jusqu'à ce qu'elle soit réparée. Si un Personnage se trouve sur le pont, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de subir l'État À Terre. Réparation : le bateau va devoir être amené en cale sèche ou à un quai sec, puis il faudra réussir un Test étendu de Métier (Charpentier) Intermédiaire (+0) pour un total de 20 DR afin de remettre en état la quille.",
         "crewHit": {
           "crewTarget": {
             "stations": [
@@ -666,7 +1005,23 @@
               }
             }
           }
-        }
+        },
+        "reparation": {
+          "lieu": "caleSeche",
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "intermediaire"
+              },
+              "dr": 20
+            }
+          ]
+        },
+        "note": "La quille est trouée, ce qui rend le vaisseau globalement moins stable. Tous les Tests de Navigation subissent –1 DR jusqu'à ce qu'elle soit réparée. Si un Personnage se trouve sur le pont, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de subir l'État À Terre. Réparation : le bateau va devoir être amené en cale sèche ou à un quai sec, puis il faudra réussir un Test étendu de Métier (Charpentier) Intermédiaire (+0) pour un total de 20 DR afin de remettre en état la quille."
       },
       {
         "min": 7,
@@ -683,7 +1038,6 @@
           }
         ],
         "shrapnel": 3,
-        "note": "Le gouvernail est détruit. La Caractéristique Man du navire est réduite de 3. Éclats 3. Si un Personnage se trouve sur le pont, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de subir l'État À Terre. Réparation : Test d'équipage étendu d'Entretien Difficile (–20) pour un total de 80 DR afin d'installer un gouvernail improvisé. Même avec ce bricolage en place, la Caractéristique Man du navire reste réduite de 1. Une réparation totale ne peut être effectuée qu'en atteignant la terre ferme et en remettant totalement en état le vaisseau.",
         "crewHit": {
           "crewTarget": {
             "stations": [
@@ -719,7 +1073,30 @@
               }
             }
           }
-        }
+        },
+        "reparation": {
+          "fortune": [
+            {
+              "op": "skillDRBonus",
+              "testType": {
+                "id": "manoeuvre"
+              },
+              "bonus": -1
+            }
+          ],
+          "essais": [
+            {
+              "test": {
+                "crewTestType": {
+                  "id": "entretien"
+                },
+                "difficulty": "difficile"
+              },
+              "dr": 80
+            }
+          ]
+        },
+        "note": "Le gouvernail est détruit. La Caractéristique Man du navire est réduite de 3. Éclats 3. Si un Personnage se trouve sur le pont, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de subir l'État À Terre. Réparation : Test d'équipage étendu d'Entretien Difficile (–20) pour un total de 80 DR afin d'installer un gouvernail improvisé. Même avec ce bricolage en place, la Caractéristique Man du navire reste réduite de 1. Une réparation totale ne peut être effectuée qu'en atteignant la terre ferme et en remettant totalement en état le vaisseau."
       },
       {
         "min": 8,
@@ -736,6 +1113,20 @@
           }
         ],
         "shrapnel": 6,
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "intermediaire"
+              },
+              "dr": 20
+            }
+          ]
+        },
         "note": "Voie d'eau 1. Éclats 6. Réparation : Test étendu de Métier (Charpentier) Intermédiaire (+0) pour un total de 20 DR afin de reboucher le trou."
       },
       {
@@ -753,6 +1144,20 @@
           }
         ],
         "shrapnel": 4,
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "complexe"
+              },
+              "dr": 30
+            }
+          ]
+        },
         "note": "Voie d'eau 2. Éclats 4. Réparation : Test étendu de Métier (Charpentier) Complexe (–10) pour un total de 30 DR afin de reboucher le trou."
       },
       {
@@ -770,6 +1175,20 @@
           }
         ],
         "shrapnel": 2,
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "difficile"
+              },
+              "dr": 30
+            }
+          ]
+        },
         "note": "Voie d'eau 4. Éclats 2. Réparation : Test étendu de Métier (Charpentier) Difficile (–20) pour un total de 30 DR afin de reboucher le trou."
       }
     ]
@@ -806,7 +1225,6 @@
             "den": 1
           }
         ],
-        "note": "Les sièges sur lesquels les rameurs s'assoient sont éparpillés par l'impact. Impossible de ramer jusqu'à ce qu'ils soient remis en place. Si un Personnage se trouve aux avirons, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de subir l'État À Terre. Réparation : Test étendu de Force Facile (+40) pour un total de 10 DR afin de remettre les bancs en ordre.",
         "crewHit": {
           "crewTarget": {
             "stations": [
@@ -842,7 +1260,19 @@
               }
             }
           }
-        }
+        },
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "characteristic": "force",
+                "difficulty": "facile"
+              },
+              "dr": 10
+            }
+          ]
+        },
+        "note": "Les sièges sur lesquels les rameurs s'assoient sont éparpillés par l'impact. Impossible de ramer jusqu'à ce qu'ils soient remis en place. Si un Personnage se trouve aux avirons, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de subir l'État À Terre. Réparation : Test étendu de Force Facile (+40) pour un total de 10 DR afin de remettre les bancs en ordre."
       },
       {
         "min": 3,
@@ -863,6 +1293,20 @@
           }
         ],
         "shrapnel": 2,
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "intermediaire"
+              },
+              "dr": 10
+            }
+          ]
+        },
         "note": "Les avirons d'un côté du bateau sont fissurés, le M d'Avirons du navire est réduit de 1 et les Tests de Ramer subissent –1 DR. Éclats 2. Réparation : Test étendu de Métier (Charpentier) Intermédiaire (+0) pour un total de 10 DR."
       },
       {
@@ -891,6 +1335,20 @@
           }
         ],
         "shrapnel": 4,
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "intermediaire"
+              },
+              "dr": 20
+            }
+          ]
+        },
         "note": "Les tolets (les pièces servant à fixer les avirons) d'un côté du vaisseau sont fissurés, le M d'Avirons du bateau est réduit de 1 et les Tests de Ramer subissent –1 DR. La Man du bateau est réduite de –2 DR. Éclats 4. Réparation : Test étendu de Métier (Charpentier) Intermédiaire (+0) pour un total de 20 DR."
       },
       {
@@ -912,6 +1370,20 @@
           }
         ],
         "shrapnel": 5,
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "complexe"
+              },
+              "dr": 20
+            }
+          ]
+        },
         "note": "Les avirons d'un côté du bateau sont brisés, le M d'Avirons du navire est réduit de 2 et les Tests de Ramer subissent –2 DR. Éclats 5. Réparation : Test étendu de Métier (Charpentier) Complexe (–10) pour un total de 20 DR."
       },
       {
@@ -927,7 +1399,6 @@
           }
         ],
         "shrapnel": 6,
-        "note": "Les sièges sur lesquels les rameurs s'assoient sont détruits. Impossible de ramer jusqu'à ce qu'ils soient remplacés. Éclats 6. Si un Personnage se trouve aux avirons, il doit réussir un Test d'Athlétisme Difficile (–20) sous peine de subir l'État À Terre. Réparation : Test étendu de Métier (Charpentier) Difficile (–20) pour un total de 40 DR.",
         "crewHit": {
           "crewTarget": {
             "stations": [
@@ -963,7 +1434,22 @@
               }
             }
           }
-        }
+        },
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "difficile"
+              },
+              "dr": 40
+            }
+          ]
+        },
+        "note": "Les sièges sur lesquels les rameurs s'assoient sont détruits. Impossible de ramer jusqu'à ce qu'ils soient remplacés. Éclats 6. Si un Personnage se trouve aux avirons, il doit réussir un Test d'Athlétisme Difficile (–20) sous peine de subir l'État À Terre. Réparation : Test étendu de Métier (Charpentier) Difficile (–20) pour un total de 40 DR."
       }
     ]
   },
@@ -992,6 +1478,39 @@
         "max": 2,
         "id": "cabestan-bloque",
         "label": "Cabestan bloqué",
+        "exige": [
+          "ancre"
+        ],
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "ancre-a-la-traine"
+            },
+            "value": 1
+          }
+        ],
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "ingenieur"
+                },
+                "difficulty": "facile"
+              },
+              "dr": 10
+            },
+            {
+              "test": {
+                "characteristic": "force",
+                "difficulty": "tresDifficile"
+              },
+              "dr": 20
+            }
+          ]
+        },
         "note": "L'ancre du navire plonge dans les profondeurs et ne peut plus être relevée jusqu'à ce que le cabestan soit réparé. À chaque Tour, l'ancre a 10 % de chances de se prendre dans quelque chose sous l'eau et d'empêcher le bateau de se déplacer. Réparation : Test étendu de Métier (Ingénieur) Facile (+40) pour un total de 10 DR afin de remettre en état le cabestan, ou bien l'ancre peut être levée en réussissant un Test étendu de Force Très Difficile (–30) pour un total de 20 DR."
       },
       {
@@ -999,13 +1518,13 @@
         "max": 4,
         "id": "canon-detache",
         "label": "Canon détaché",
-        "note": "Les cordages fixant l'un des canons se rompent et il roule dans tous les sens sur le pont. L'équipage du canon doit réussir un Test d'Athlétisme Intermédiaire (+0) sous peine de subir un coup infligeant 12 Dégâts. Réparation : Test étendu de Force Accessible (+20) pour un total de 5 DR afin de remettre le canon à sa place.",
         "crewHit": {
           "crewTarget": {
             "poste": {
               "familles": [
                 "canon"
-              ]
+              ],
+              "horsService": true
             }
           },
           "test": {
@@ -1036,13 +1555,32 @@
               }
             }
           }
-        }
+        },
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "characteristic": "force",
+                "difficulty": "accessible"
+              },
+              "dr": 5
+            }
+          ]
+        },
+        "note": "Les cordages fixant l'un des canons se rompent et il roule dans tous les sens sur le pont. L'équipage du canon doit réussir un Test d'Athlétisme Intermédiaire (+0) sous peine de subir un coup infligeant 12 Dégâts. Réparation : Test étendu de Force Accessible (+20) pour un total de 5 DR afin de remettre le canon à sa place."
       },
       {
         "min": 5,
         "max": 6,
         "id": "ancre-perdue",
         "label": "Ancre perdue",
+        "exige": [
+          "ancre"
+        ],
+        "prive": [
+          "ancre"
+        ],
+        "reparation": "remplacer",
         "note": "Le vaisseau ne peut plus jeter son ancre. Réparation : impossible, l'objet doit être récupéré ou remplacé. Si des objets lourds adaptés se trouvent à bord du navire, le MJ peut décider qu'une ancre improvisée peut être bricolée."
       },
       {
@@ -1050,7 +1588,7 @@
         "max": 8,
         "id": "canon-perdu",
         "label": "Canon perdu",
-        "note": "L'un des gros canons, ou un pierrier si le bateau n'en comporte pas, passe par dessus bord et est perdu. Réparation : impossible, l'objet doit être récupéré ou remplacé.",
+        "sansAvarie": true,
         "ops": [
           {
             "op": "removeShipPoste",
@@ -1059,14 +1597,200 @@
               "pierrier"
             ]
           }
-        ]
+        ],
+        "reparation": "remplacer",
+        "note": "L'un des gros canons, ou un pierrier si le bateau n'en comporte pas, passe par dessus bord et est perdu. Réparation : impossible, l'objet doit être récupéré ou remplacé."
       },
       {
         "min": 9,
         "max": 10,
         "id": "embarcation-de-bord-perdue",
         "label": "Embarcation de bord perdue",
+        "exige": [
+          "embarcation-de-bord"
+        ],
+        "prive": [
+          "embarcation-de-bord"
+        ],
+        "reparation": "remplacer",
         "note": "Qu'elle soit stockée sur le pont ou remorquée, l'Embarcation de bord est perdue. La prochaine fois que l'équipage doit descendre à terre, cela pourrait causer des problèmes. Réparation : impossible, l'objet doit être récupéré ou remplacé."
+      }
+    ]
+  },
+  {
+    "id": "navire-moteur",
+    "type": "critiques-de-coque",
+    "label": "Critiques de navire — Moteur",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.315-351"
+    },
+    "localisation": {
+      "id": "moteur"
+    },
+    "tables": [
+      "navire"
+    ],
+    "entries": [
+      {
+        "min": 1,
+        "max": 40,
+        "id": "moteur-broute",
+        "label": "Le moteur broute",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "moteur-qui-broute"
+            },
+            "value": 1,
+            "durationRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ],
+        "sansAvarie": true,
+        "note": "Le moteur broute : le moteur saute un tour et perd de la vitesse. Pendant les 1d10 prochains Rounds, le M du vaisseau est réduit de 3."
+      },
+      {
+        "min": 41,
+        "max": 60,
+        "id": "fuite-de-vapeur",
+        "label": "Fuite de vapeur",
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "machines"
+            ]
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "characteristic": "initiative",
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10,
+                        "plus": -5
+                      }
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": true,
+                    "min": 1
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        },
+        "sansAvarie": true,
+        "note": "Fuite de vapeur : un jet de vapeur jaillit de la chaudière. La personne qui s'occupe du moteur doit réussir un Test d'Initiative sous peine d'être ébouillantée et de subir 1d10–5 Dégâts (1 minimum), qui ignorent l'Armure."
+      },
+      {
+        "min": 61,
+        "max": 70,
+        "id": "perte-de-pression",
+        "label": "Perte de pression",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "pression-perdue"
+            },
+            "value": 1
+          }
+        ],
+        "sansAvarie": true,
+        "note": "Perte de pression : le moteur cesse de fonctionner. Le M du bateau tombe à 0 jusqu'à ce que quelqu'un réussisse un Test de Métier (Ingénieur) Intermédiaire (+0) pour redémarrer l'engin. Il faut ensuite attendre 5–DR Rounds jusqu'à ce que la pression soit suffisante pour propulser le navire."
+      },
+      {
+        "min": 71,
+        "max": 90,
+        "id": "feu-eteint",
+        "label": "Feu éteint",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "foyer-noye"
+            },
+            "value": 1
+          }
+        ],
+        "sansAvarie": true,
+        "note": "Feu éteint : l'eau inonde la chambre de combustion, ce qui arrête le moteur. Le M du bateau tombe à 0. Il faut réussir un Test étendu de Force Intermédiaire (+0) avec un total de 10 DR pour retirer les morceaux de charbon humides et les remplacer, puis un Test de Métier (Ingénieur) Intermédiaire (+0) pour redémarrer le moteur. Il faut ensuite attendre 5–DR Rounds jusqu'à ce que la pression soit suffisante pour propulser le navire."
+      },
+      {
+        "min": 91,
+        "max": 95,
+        "id": "rupture-du-reservoir",
+        "label": "Rupture du réservoir",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "reservoir-rompu"
+            },
+            "value": 1
+          }
+        ],
+        "sansAvarie": true,
+        "note": "Rupture du réservoir : une plaque se dévisse et laisse passer de la vapeur. Le M du navire est réduit de 3. Le moteur ne peut être réparé qu'une fois refroidi. Pour cela, il est nécessaire de retirer les morceaux de charbon (voir ci-dessus) et d'attendre 20+1d10 minutes. Puis vous devez réussir un Test de Métier (Ingénieur) Complexe (–10) pour réparer le moteur et un autre Test de Métier (Ingénieur) Intermédiaire (+0) pour le redémarrer. Il faut ensuite attendre 5–DR Rounds jusqu'à ce que la pression soit suffisante pour propulser le navire."
+      },
+      {
+        "min": 96,
+        "max": 100,
+        "id": "explosion",
+        "label": "Explosion",
+        "critiquesA": [
+          "coque"
+        ],
+        "detruitLeMoteur": true,
+        "passive": [
+          {
+            "op": "moveScale",
+            "num": 0,
+            "den": 1
+          }
+        ],
+        "crewHit": {
+          "crewTarget": {
+            "occupants": "tous"
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": 12,
+              "ignoreTB": false,
+              "ignoreAP": false,
+              "bypassArmour": "nonMetal",
+              "extraAP": -1
+            }
+          ]
+        },
+        "note": "Explosion : la chaudière explose, détruisant le moteur et infligeant un Coup Critique à la Coque (voir page 119). Quiconque se trouve dans le même compartiment que le moteur prend un coup lui faisant subir 12 Dégâts avec l'Atout d'arme Perforante."
       }
     ]
   },
@@ -1182,6 +1906,35 @@
               "amount": 5,
               "ignoreTB": false,
               "ignoreAP": false
+            }
+          ]
+        },
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "construction-de-bateaux"
+                },
+                "difficulty": "complexe"
+              }
+            },
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "complexe"
+              }
+            }
+          ],
+          "fortune": [
+            {
+              "op": "moveScale",
+              "num": 1,
+              "den": 2
             }
           ]
         },
@@ -1326,6 +2079,206 @@
     ]
   },
   {
+    "id": "navire-fluvial-moteur",
+    "type": "critiques-de-coque",
+    "label": "Critiques fluviaux — Moteur",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 69,
+      "note": "MSRC 12 l.255-265"
+    },
+    "maison": "Le retrait du charbon (d10 Rounds) et le refroidissement (20 + d10 minutes) d’une Rupture du réservoir se comptent en une seule durée, un Round valant une minute de voyage. #7491",
+    "localisation": {
+      "id": "moteur"
+    },
+    "tables": [
+      "navire-fluvial"
+    ],
+    "entries": [
+      {
+        "min": 1,
+        "max": 40,
+        "id": "moteur-broute-fluvial",
+        "label": "Le moteur broute",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "moteur-qui-broute-fluvial"
+            },
+            "value": 1,
+            "durationRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ],
+        "sansAvarie": true,
+        "note": "Le moteur broute : le moteur tousse un peu et perd de la vapeur. Pour les 1d10 prochains Rounds, le bateau dérive au gré du courant à 25 % de sa vitesse de Mouvement normale."
+      },
+      {
+        "min": 41,
+        "max": 60,
+        "id": "fuite-de-vapeur-fluvial",
+        "label": "Fuite de vapeur",
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "machines"
+            ]
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "characteristic": "initiative",
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10,
+                        "plus": -5
+                      }
+                    },
+                    "ignoreTB": true,
+                    "ignoreAP": true,
+                    "min": 1
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        },
+        "sansAvarie": true,
+        "note": "Fuite de vapeur : Un jet de vapeur jaillit de la chaudière. La personne assignée au moteur doit réussir un Test d'Initiative ou être ébouillantée pour 1d10 –5 Points de Blessure (minimum de 1), ignorant l'armure."
+      },
+      {
+        "min": 61,
+        "max": 80,
+        "id": "perte-de-pression-fluvial",
+        "label": "Perte de pression",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "pression-perdue"
+            },
+            "value": 1
+          }
+        ],
+        "sansAvarie": true,
+        "note": "Perte de pression : le moteur cesse de fonctionner. Le bateau dérive au gré du courant à 25 % de sa vitesse de Mouvement normale jusqu'à la réussite d'un Test de Métier (Ingénieur) Intermédiaire (+0) pour remettre le moteur en marche. Après le redémarrage du moteur, il faut attendre 5 –DR Rounds avant que le niveau de pression de la vapeur remonte suffisamment pour permettre la propulsion du bateau."
+      },
+      {
+        "min": 81,
+        "max": 90,
+        "id": "feu-eteint-fluvial",
+        "label": "Feu éteint",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "charbon-humide"
+            },
+            "value": 1,
+            "durationRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ],
+        "sansAvarie": true,
+        "note": "Feu éteint : de l'eau s'infiltre dans la chaudière du moteur, éteignant le feu et empêchant le moteur de fonctionner. Il faut d10 Rounds pour retirer le charbon humide du foyer de la chaudière et le remplacer par du carburant sec, puis il faut réussir un Test de Métier (Ingénieur) pour remettre le moteur en route. Après le redémarrage du moteur, il faut attendre 5 –DR Rounds avant que le niveau de pression de la vapeur remonte suffisamment pour permettre la propulsion du bateau."
+      },
+      {
+        "min": 91,
+        "max": 95,
+        "id": "rupture-du-reservoir-fluvial",
+        "label": "Rupture du réservoir",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "reservoir-rompu-fluvial"
+            },
+            "value": 1,
+            "durationMinutes": {
+              "sum": [
+                20,
+                {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "sansAvarie": true,
+        "note": "Rupture du réservoir : un élément important des mécanismes du moteur saute, ce qui libère toute la vapeur. Le moteur ne peut pas être réparé avant d'avoir refroidi, ce qui nécessite de retirer le charbon (voir ci-dessus) et d'attendre 20 + d10 minutes. Ensuite, il faut réussir un Test de Métier (Ingénieur) Complexe (–10) pour réparer le moteur, et un autre, Intermédiaire (+0) pour le faire redémarrer. Après le redémarrage du moteur, il faut attendre 5 –DR Rounds avant que le niveau de pression de la vapeur remonte suffisamment pour permettre la propulsion du bateau."
+      },
+      {
+        "min": 96,
+        "max": 100,
+        "id": "explosion-fluvial",
+        "label": "Explosion",
+        "critiquesA": [
+          "coque",
+          "superstructure"
+        ],
+        "detruitLeMoteur": true,
+        "passive": [
+          {
+            "op": "moveScale",
+            "num": 0,
+            "den": 1
+          }
+        ],
+        "crewHit": {
+          "crewTarget": {
+            "occupants": "tous"
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": 12,
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        },
+        "note": "Explosion : la chaudière explose, causant la destruction du moteur et infligeant des Coups Critiques à la coque et à la superstructure (voir p. 29). Toutes les personnes se trouvant dans le même compartiment subissent 12 points de Dégâts à cause de l'explosion et du souffle."
+      }
+    ]
+  },
+  {
     "id": "vehicule-harnachement",
     "type": "critiques-de-coque",
     "label": "Critiques de véhicule — Harnachement",
@@ -1345,7 +2298,24 @@
       {
         "id": "harnachement-rompu",
         "label": "Harnachement",
-        "note": "Les brancards sont brisés, les brides coupées, ou les bêtes sont séparées du véhicule d'une autre manière. Traitez cela comme un Problème de véhicule Incontrôlable."
+        "passive": [
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "conduite-d-attelage"
+            },
+            "bonus": -4
+          }
+        ],
+        "note": "Les brancards sont brisés, les brides coupées, ou les bêtes sont séparées du véhicule d'une autre manière."
+      }
+    ],
+    "alsoIn": [
+      {
+        "book": "sea-wardens-of-cothique",
+        "page": 77,
+        "note": "SWC 05 l.63",
+        "quote": "Drive Tests suffer from –4 SL from now on."
       }
     ]
   },
@@ -1377,6 +2347,9 @@
             "value": 1
           }
         ],
+        "problemeEnMarche": {
+          "id": "renverse"
+        },
         "note": "Une roue se casse ou tombe, nécessitant des réparations avant que le véhicule ne puisse poursuivre sa route."
       }
     ]
@@ -1421,6 +2394,9 @@
               }
             }
           ]
+        },
+        "problemeEnMarche": {
+          "id": "renverse"
         },
         "note": "Une roue se casse ou tombe, nécessitant des réparations avant que le véhicule ne puisse poursuivre sa route. Un véhicule à deux roues se renverse, se débarrasse de son chargement et projette ses passagers au sol dans une chute d'1 mètre."
       }
@@ -1517,6 +2493,436 @@
           ]
         },
         "note": "L'attaque touche l'endroit où les gens sont assis ou bien là où les marchandises sont stockées, occasionnant un trou important dans le véhicule. La moitié des Dégâts de l'attaque est également infligée à un élément aléatoire du chargement ou à un passager à l'intérieur du véhicule. Une chaise ou une litière a l'un de ses brancards brisé, tombe au sol et demeure immobilisée."
+      }
+    ]
+  },
+  {
+    "id": "engin-a-vapeur-rouages",
+    "type": "critiques-de-coque",
+    "label": "Incidents d’un engin à vapeur",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 22,
+      "note": "EW 17 l.7-40"
+    },
+    "localisation": {
+      "id": "rouages"
+    },
+    "tables": [
+      "engin-a-vapeur"
+    ],
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 24,
+        "id": "engin-emballement",
+        "label": "Emballement",
+        "descRef": {
+          "book": "emperors-wrath",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "out-of-control",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "078a87d421d00799"
+            }
+          ]
+        },
+        "siVise": [
+          {
+            "localisation": {
+              "id": "piece"
+            },
+            "par": "engin-piece-hors-service"
+          }
+        ],
+        "relanceSi": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "condition": "vehicule-hors-d-usage"
+              },
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "condition": "emballement"
+              },
+              "op": ">=",
+              "value": 1
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "emballement"
+            },
+            "value": 1
+          }
+        ],
+        "sansAvarie": true
+      },
+      {
+        "min": 25,
+        "max": 49,
+        "id": "engin-fuite",
+        "label": "Fuite de vapeur",
+        "descRef": {
+          "book": "emperors-wrath",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "leaking-steam",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2b42c0066f95b03f"
+            }
+          ]
+        },
+        "siVise": [
+          {
+            "localisation": {
+              "id": "chaudiere"
+            },
+            "fois": 2
+          }
+        ],
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "fuite-de-vapeur"
+            },
+            "value": 1
+          }
+        ],
+        "crewHit": {
+          "crewTarget": {
+            "occupants": "un",
+            "bord": "dedans"
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              },
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        },
+        "sansAvarie": true
+      },
+      {
+        "min": 50,
+        "max": 74,
+        "id": "engin-surchauffe",
+        "label": "Surchauffe",
+        "descRef": {
+          "book": "emperors-wrath",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "overheating",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "48adfd2c7270a133"
+            }
+          ]
+        },
+        "siVise": [
+          {
+            "localisation": {
+              "id": "chaudiere"
+            },
+            "fois": 2
+          }
+        ],
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "surchauffe"
+            },
+            "value": 1
+          }
+        ],
+        "crewHit": {
+          "crewTarget": {
+            "occupants": "tous"
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              },
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        },
+        "sansAvarie": true
+      },
+      {
+        "min": 75,
+        "max": 94,
+        "id": "engin-piece-hors-service",
+        "label": "Pièce hors service",
+        "descRef": {
+          "book": "emperors-wrath",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "weapon-disabled",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "dd3f95db237fdc04"
+            }
+          ]
+        },
+        "siVise": [
+          {
+            "localisation": {
+              "id": "roues"
+            },
+            "par": "engin-immobilise"
+          }
+        ],
+        "relanceSi": {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "field": "piecesEnEtat"
+          },
+          "op": "<=",
+          "value": 0
+        },
+        "crewHit": {
+          "crewTarget": {
+            "poste": {
+              "horsService": true
+            }
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              },
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        },
+        "sansAvarie": true
+      },
+      {
+        "min": 95,
+        "max": 99,
+        "id": "engin-immobilise",
+        "label": "Immobilisé",
+        "descRef": {
+          "book": "emperors-wrath",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "immobilised",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "bda5a0fb416c9114"
+            }
+          ]
+        },
+        "siVise": [
+          {
+            "localisation": {
+              "id": "piece"
+            },
+            "par": "engin-piece-hors-service"
+          }
+        ],
+        "relanceSi": {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "condition": "vehicule-hors-d-usage"
+          },
+          "op": ">=",
+          "value": 1
+        },
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "vehicule-hors-d-usage"
+            },
+            "value": 1
+          }
+        ],
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "locomotion",
+              "chaudiere"
+            ]
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              },
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        },
+        "sansAvarie": true
+      },
+      {
+        "min": 100,
+        "max": 100,
+        "id": "engin-fusion",
+        "label": "Fusion",
+        "descRef": {
+          "book": "emperors-wrath",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "meltdown",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3b985747799fba00"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "points-de-vapeur"
+            },
+            "delta": {
+              "times": {
+                "of": {
+                  "reserve": "score"
+                },
+                "factor": -1
+              }
+            }
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "epave"
+            },
+            "value": 1
+          }
+        ],
+        "crewHit": {
+          "crewTarget": {
+            "occupants": "tous"
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "dice": {
+                  "n": 2,
+                  "sides": 10
+                }
+              },
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        },
+        "sansAvarie": true
+      }
+    ]
+  },
+  {
+    "id": "engin-a-vapeur-acces",
+    "type": "critiques-de-coque",
+    "label": "Accès d’un engin à vapeur",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 27,
+      "note": "EW 19 l.131"
+    },
+    "localisation": {
+      "id": "acces"
+    },
+    "tables": [
+      "engin-a-vapeur"
+    ],
+    "entries": [
+      {
+        "id": "engin-acces-detruit",
+        "label": "Accès détruit",
+        "descRef": {
+          "book": "emperors-wrath",
+          "ch": "19",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "battling-against-a-steam-tank",
+              "secOcc": 1,
+              "b0": 7,
+              "b1": 7,
+              "sum": "9e62b5ffac49e7ea"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "acces-detruit"
+            },
+            "value": 1
+          }
+        ],
+        "sansAvarie": true
       }
     ]
   },

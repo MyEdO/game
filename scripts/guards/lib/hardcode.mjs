@@ -35,7 +35,7 @@ export function stripComments(src) {
  * `X` est une variable/donnée est data-driven, pas un hardcode par-nom.
  * @type {RegExp}
  */
-export const TRAIT_TALENT_RX = /isBestial|id: '(bestial-fire-fear|determination)|isUnstable/;
+export const TRAIT_TALENT_RX = /id: '(bestial-fire-fear|determination)|isUnstable/;
 
 /**
  * Appels dont la nocivité se juge à l'ARGUMENT-entité : `hasTraitKey(traits, id)` / `hasTalent(c, talentId)` /

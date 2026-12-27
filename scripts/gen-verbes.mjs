@@ -9,41 +9,75 @@
 //
 //   node scripts/gen-verbes.mjs            écrit les cibles
 //   node scripts/gen-verbes.mjs --check    compare sans écrire
+import { tableTotale } from '../src/lib/tableTotale.ts'
 import { SORTIE_VERBES as SORTIE, SORTIE_NOMS_DE_PARAMETRE } from './docs/lib/cibles-registres.mjs'
 import { lancerDepuisCLI } from './docs/lib/ecriture-derives.mjs'
 import { partieLue } from './docs/lib/verbesDeLaPartie.mjs'
 import { parUnitesDeCode } from './guards/lib/lister.mjs'
 
-/** Les axes d'une table, une clé par ligne : la forme de la valeur de chacun de ses axes. */
-const lignesDesAxes = (table) => Object.entries(table).map(([cle, formes]) => `  ${JSON.stringify(cle)}: ${JSON.stringify(formes)},\n`).join('')
+/** En deçà de cette longueur, une forme répétée s'écrit à chaque place : la nommer coûterait autant. */
+const COURTE = 120
+
+/** L'écriture des `tables`, chaque forme longue qu'elles répètent nommée une fois : `ecrire` rend le texte d'une valeur,
+ *  `partagees` celui des formes nommées, chacune après celles qu'elle cite. */
+function ecritureAuxFormesPartagees(tables) {
+  const texteDe = new Map(), fois = new Map()
+  const compter = (v) => {
+    if (typeof v !== 'object' || v === null) return
+    if ('genre' in v) {
+      const texte = JSON.stringify(v)
+      texteDe.set(v, texte)
+      fois.set(texte, (fois.get(texte) ?? 0) + 1)
+      if (fois.get(texte) > 1) return
+    }
+    Object.values(v).forEach(compter)
+  }
+  tables.forEach(compter)
+  const noms = new Map(), partagees = []
+  const corps = (v) => Array.isArray(v) ? `[${v.map(ecrire).join(',')}]` : `{${Object.entries(v).map(([k, x]) => `${JSON.stringify(k)}:${ecrire(x)}`).join(',')}}`
+  const ecrire = (v) => {
+    if (typeof v !== 'object' || v === null) return JSON.stringify(v)
+    const texte = texteDe.get(v)
+    if (texte === undefined || texte.length < COURTE || fois.get(texte) === 1) return corps(v)
+    if (!noms.has(texte)) {
+      const forme = corps(v)
+      noms.set(texte, `F${noms.size}`)
+      partagees.push(`const ${noms.get(texte)}: Forme = ${forme};\n`)
+    }
+    return noms.get(texte)
+  }
+  return { ecrire, partagees }
+}
 
 /** Le texte de la cible : un verbe par ligne, ses paramètres en JSON ; un flux de jet par ligne, la forme de la valeur
  *  de chacun de ses réglages ; une fenêtre par ligne, la forme de la valeur de chacun de ses choix ; un type récursif
- *  par ligne, sa forme. */
+ *  par ligne, sa forme ; en tête, les formes que plusieurs lignes partagent. */
 const texteDeSortie = ({ verbes, reglages, choix, formes }) => {
-  const noms = Object.keys(verbes)
-  const lignesDesVerbes = (valeur) => noms.map((nom) => `  ${JSON.stringify(nom)}: ${JSON.stringify(valeur(nom))},\n`).join('')
+  const { ecrire, partagees } = ecritureAuxFormesPartagees([verbes, reglages, choix, formes])
+  const lignes = (table) => Object.entries(table).map(([cle, valeur]) => `  ${JSON.stringify(cle)}: ${ecrire(valeur)},\n`).join('')
+  const [lesVerbes, lesReglages, lesChoix, lesFormes] = [verbes, reglages, choix, formes].map(lignes)
   return `// GÉNÉRÉ par scripts/gen-verbes.mjs (#2898) — jamais édité, jamais commité.\n`
     + `import type { Forme, ParametreDeVerbe } from './formes';\n\n`
+    + `${partagees.join('')}\n`
     + `/** Les paramètres de chaque verbe de la partie, lus du type de \`ActionsDuNoyau\`. */\n`
     + `export const VERBES: Readonly<Record<string, readonly ParametreDeVerbe[]>> = {\n`
-    + lignesDesVerbes((nom) => verbes[nom])
+    + lesVerbes
     + `};\n\n`
     + `/** Les noms des verbes de la partie, lus du type de \`ActionsDuNoyau\`. */\n`
     + `export const NOM_DE_VERBE = {\n`
-    + lignesDesVerbes((nom) => nom)
+    + lignes(tableTotale(Object.keys(verbes), (nom) => nom))
     + `} as const;\n\n`
     + `/** La forme de la valeur de chaque réglage de chaque flux de jet, lue du type de \`ReglagesDuJet\`. */\n`
     + `export const REGLAGES: Readonly<Record<string, Readonly<Record<string, Forme>>>> = {\n`
-    + lignesDesAxes(reglages)
+    + lesReglages
     + `};\n\n`
     + `/** La forme de la valeur de chaque choix de chaque fenêtre, lue du type de \`ChoixDesFenetres\`. */\n`
     + `export const CHOIX: Readonly<Record<string, Readonly<Record<string, Forme>>>> = {\n`
-    + lignesDesAxes(choix)
+    + lesChoix
     + `};\n\n`
     + `/** La forme de chaque type récursif qu'une forme référence (\`{ genre: 'ref' }\`), par nom. */\n`
     + `export const FORMES: Readonly<Record<string, Forme>> = {\n`
-    + Object.entries(formes).map(([nom, f]) => `  ${JSON.stringify(nom)}: ${JSON.stringify(f)},\n`).join('')
+    + lesFormes
     + `};\n`
 }
 

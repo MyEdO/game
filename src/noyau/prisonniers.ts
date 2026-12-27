@@ -18,7 +18,7 @@ import { tenantDe } from '../engine/factions';
 import { fromBrass } from '../engine/money';
 import { actorStatus } from '../engine/social';
 import { garanti } from '../lib/garanti';
-import { payeursDeLAmende, payFromGroup, refusDuMontant } from './bourseFlow';
+import { creditBourse, payeursDeLAmende, payFromGroup, refusDuMontant, tresorierDeLaCompagnie } from './bourseFlow';
 import {
   captifDAilleurs,
   CAPTIFS_PAR_GARDE,
@@ -35,7 +35,16 @@ import {
   type Captif,
 } from './captifs';
 import { posteDuHeros } from './chefsDePoste';
-import { avecLaCompagnie, compagnieParId, designeLaCompagnie, effectifDeLaCompagnie, hommesDebout, membresDebout, reserveDuHeros } from './compagnies';
+import {
+  avecLaCompagnie,
+  compagnieParId,
+  designeLaCompagnie,
+  effectifDeLaCompagnie,
+  hommesDebout,
+  membresDebout,
+  partieDUneBande,
+  reserveDuHeros,
+} from './compagnies';
 import { commandeLeLieu, ecrireLesPrisonniers, engagerEnFiche, factionDuTenant, rejoindreUnLieu, rendreLaGarde, reprendreSonPoste } from './garde';
 import { attendusParLaJustice } from './justiceDuTour';
 import { capturer, ecrireLeDetenu, liberer, payerLAmende, remettreALaCompagnie } from './justiceFlow';
@@ -171,17 +180,22 @@ export function racheterLeCaptif(get: Get, set: SetFn, c: Captif, compagnie: IdD
     return !get().detenus.some((d) => d.heros.id === c.id);
   }
   if (!payFromGroup(get, set, fromBrass(c.rancon), { motif: 'amende' }, { compagnie })) return false;
-  const rachat = { captif: c.id, sort: 'rachat', montant: c.rancon, lieu: c.lieu } as const;
+  const rachat = { captif: c.id, sort: 'rachat', montant: c.rancon } as const;
   if (captifDAilleurs(get(), c)) laisserAuMonde(set, compagnie, rachat);
   else acheverLeRachat(get, set, compagnie, rachat);
   return true;
 }
 
 /** Achève le `rachat` que la compagnie `compagnie` a payé : la somme va à qui garde les captifs, libres ; ou lui revient s'ils ne sont plus en jeu. */
-export function acheverLeRachat(get: Get, set: SetFn, compagnie: IdDeCompagnie, { captif, montant, lieu }: Extract<CaptifARegler, { sort: 'rachat' }>): void {
+export function acheverLeRachat(get: Get, set: SetFn, compagnie: IdDeCompagnie, { captif, montant }: Extract<CaptifARegler, { sort: 'rachat' }>): void {
   const c = captifsEnJeu(get()).find((x) => x.id === captif);
-  toucherLaRancon(get, set, c ?? { lieu, gardien: compagnie }, montant);
-  if (c) rendreLaLiberte(get, set, c, 'rachetes', c.nombre, montant);
+  if (!c) {
+    const tresorier = tresorierDeLaCompagnie(get(), compagnie);
+    if (tresorier) creditBourse(get, set, tresorier.id, fromBrass(montant));
+    return;
+  }
+  toucherLaRancon(get, set, c, montant);
+  rendreLaLiberte(get, set, c, 'rachetes', c.nombre, montant);
 }
 
 /** Verse ce que la compagnie `c`, qui sort de la partie, a payé pour des captifs (`Compagnie.captifsARegler`). */
@@ -242,10 +256,11 @@ export const refusDePayer = (s: EnJeu, { detenu }: Pick<Captif, 'detenu'>, monta
   refusDuMontant(s, fromBrass(montant), detenu ? payeursDeLAmende(s, { heros: detenu.heros, compagnie }) : { compagnie });
 
 /** Qui peut payer `montant` sous pour le captif `c` : sa compagnie, ou d'un lot, une que l'IA mène dans sa faction ; à défaut, et hors d'un héros de joueur, la ville que tient
- *  sa faction et dont la caisse y suffit. Une compagnie de joueur en décide elle-même. `undefined` : personne. PUR. */
+ *  sa faction et dont la caisse y suffit. Une compagnie de joueur en décide elle-même, et une de l'IA dont la partie d'une bande ne porte pas les
+ *  membres (`partieDeLaBande`, MyEdO/game#7875), au monde. `undefined` : personne. PUR. */
 export function payeurDe(s: EnJeu, c: Captif, montant: number): { compagnie: Compagnie } | { lieu: IdDeLieu; g: Gouvernement } | undefined {
   const sienne = c.detenu && compagnieParId(s, c.detenu.compagnie);
-  const compagnie = (sienne ? [sienne] : s.compagnies.filter((x) => x.pilotage && x.faction === c.faction)).find((x) => !x.pilotage || refusDePayer(s, c, montant, x.id) === null);
+  const compagnie = (sienne ? [sienne] : s.compagnies.filter((x) => x.pilotage && x.faction === c.faction)).find((x) => !x.pilotage || (partieDUneBande(s) && !x.reserve.length) || refusDePayer(s, c, montant, x.id) === null);
   if (compagnie) return { compagnie };
   for (const place of c.faction === undefined ? [] : s.worldMap?.places ?? []) {
     const tenant = tenantDe(s, { lieu: place.id });

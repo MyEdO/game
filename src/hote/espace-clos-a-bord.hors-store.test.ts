@@ -10,7 +10,8 @@ import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import type { Combatant, LigneDeModificateur } from '../engine/types';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { seedBattleRng } from '../noyau/battleRng';
-import { maybeOpenDefense, openAttackCascade } from '../noyau/combatFlow';
+import { openAttackCascade } from '../noyau/combatFlow';
+import { ouvrirLaDefense } from '../noyau/defenseReactive.testkit';
 import type { BattleState, Jeu } from '../noyau/etat';
 import type { FlowKey } from '../noyau/flowVerbs';
 import { PASSE } from '../noyau/laissezPasser.testkit';
@@ -56,7 +57,7 @@ describe.each([['4e', catalogueDuBanc(), -20, [-20]], ['5e', catalogueDuJeu5e(),
   };
   const parer = (talents: Combatant['talents']) => {
     const { banc, heros, adverse } = abord(cat, talents);
-    expect(maybeOpenDefense(banc.getState, banc.setState, adverse, heros, adverse.weapons[0], { passe: PASSE }), 'la fenêtre s’ouvre').toBe(true);
+    expect(ouvrirLaDefense(banc.getState, banc.setState, adverse, heros, adverse.weapons[0], { passe: PASSE }), 'la fenêtre s’ouvre').toBe(true);
     banc.getState().jetRegler('defense', 'reaction', 'parade');
     return closEnVue(banc.getState(), 'defense', 'h');
   };

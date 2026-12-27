@@ -645,6 +645,8 @@ L'entrée **Construct** retire Intelligence, Willpower et Fellowship et règle l
 
 Reste ouverte la portée de « It has no Intelligence, Willpower, or Fellowship Characteristics, and need never Test them. » (`CRB 115 l.70`) : la même phrase dit que le *Construct* n'a jamais à tester ces Characteristics, et la suivante règle le cas où il y est appelé ; le livre ne dit pas si un Psychology Test en fait partie. Le Miracle *Death Mask* va dans ce sens sans le trancher : les Undead ne sont pas immunisés contre **cette** *Fear* « regardless of any Talents, Traits (including *Construct*) » (`CRB 067 l.69`), alors que l'entrée **Construct** ne nomme ni la *Fear* ni la Psychologie.
 
+**Lecture retenue** (#7422, valeur maison) : un Test d'Intelligence ou de Fellowship d'un *Construct* est réussi d'office, au DR d'un succès automatique (« achieving at least a Marginal Success », `CRB 024 l.39`), sauf si son profil imprime la Caractéristique ([Fenbeast](bestiaire.md#fenbeast)). Le Psychology Test reste un Test, sur la Toughness.
+
 ### Silence RAW — « fear » et « Everything » (Fearless)
 
 *Fearless (Enemy)* immunise contre la *fear* d'un groupe d'ennemis choisi (`CRB 021 l.258`) : l'entrée ne dit pas si la *Terror* est couverte (le chapitre distingue les deux traits, `CRB 041 l.39`). Le livre emploie aussi *Fearless (Everything)* (*Mark of Chaos*, Slaanesh, `CRB 115 l.164` ; *Beacon of Righteous Virtue*, `CRB 067 l.314`), alors que l'entrée du Talent demande de choisir « any enemy group, such as Giants, Skeletons, or Trolls » (`CRB 021 l.258`).

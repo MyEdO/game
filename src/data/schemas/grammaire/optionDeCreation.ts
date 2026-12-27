@@ -33,7 +33,9 @@ const reservesSchema = structureDuDomaine(nommerChamps(z.strictObject({
 }), RAISON);
 
 /** Une branche des ops de la naissance : la première dont `when` est tenue joue, seule. DPG 19 l.99 */
-const brancheSchema = structureDuDomaine(nommerChamps(z.strictObject({ when: conditionSchema.optional(), ops: executeesDe() }), {
+const brancheSchema = structureDuDomaine(nommerChamps(z.strictObject({ when: conditionSchema.optional(), ops: executeesDe() }).superRefine((b, ctx) => {
+  b.ops.forEach((op, i) => { if (op.op === 'rollMutation' && !op.table) ctx.addIssue({ code: 'custom', path: ['ops', i, 'table'], message: 'À la création, un tirage de mutation nomme sa table.' }); });
+}), {
   when: { label: 'Condition' },
   ops: { label: 'Effets' },
 }), RAISON);

@@ -37,7 +37,8 @@ export function appliquerLEchecDePrivation(get: Get, set: Set, hero: Combatant, 
 
 /** L'échec au dé `de` tombé, puis sa suite. */
 function jouerLEchec(get: Get, set: Set, hero: Combatant, besoin: Besoin, imposes: number, de: number | null): SortieDEchec {
-  const { log, perdLEndurance } = appliquerLeTestDePrivation(hero, besoin, imposes ? 'impose' : false, de, get().catalogue, crochetsDeBlessure(get, set).onPerteHorsCoup);
+  const { onPerteHorsCoup, martyrDe } = crochetsDeBlessure(get, set);
+  const { log, perdLEndurance } = appliquerLeTestDePrivation(hero, besoin, imposes ? 'impose' : false, de, get().catalogue, onPerteHorsCoup, martyrDe(hero));
   if (perdLEndurance) return { applique: log, insert: etapeDuDe(get, hero, besoin, imposes, DE_DE_L_ENDURANCE_PERDUE, true) };
   return joursSuivants(get, set, hero, besoin, imposes, log);
 }

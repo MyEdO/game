@@ -39,7 +39,7 @@ const [ICI, AILLEURS] = ['clairiere', 'bourg'].map(lieuDeTest);
 const coque = (id: string, voie: string, cargaisons: Id<'cargo'>[]) => ({
   id, type: 'vehicles', label: id, source, enc: 1, voies: [{ voie: { id: voie } }],
   hull: { char: { endurance: 30, B: 20 }, bodyShape: 'vehicule' }, ...(voie === 'aerien' ? { plafond: 800 } : {}),
-  ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, traits: [] },
+  manoeuvre: 0, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] },
   propulsions: cargaisons.length
     ? cargaisons.map((id) => ({ propulsion: { id: 'turbine-aeronautique' }, m: 5, crew: 1, carburant: { heures: 4, cargaison: { cargaison: { id }, enc: 3 } } }))
     : [{ propulsion: { id: 'avirons' }, m: 3, crew: 1 }],
@@ -177,6 +177,11 @@ describe('le matériel de bord se remplace là où l’on commerce (EER 014 l.79
       };
       return { ...banc, aBord, depense: () => avant - toBrass(partyMoneyTotal(banc.getState)) };
     };
+
+    it('la bataille finie, une torpille dont la minuterie court est éjectée, une torpille calée reste au tube (DPG 30 l.165-167)', () => {
+      const { aBord } = arme('nautilus', ([, , a, b]) => { a.minuterie = { rounds: 2, explosion: { dr: 9 } }; b.minuterie = { rounds: 1 }; });
+      expect(aBord().slice(2).map(([, , coffre]) => coffre)).toEqual([[1], [2]]);
+    });
 
     it('les munitions tirées se rachètent, au prix du catalogue ; les coffres pleins n’en prennent pas', () => {
       const { getState, setState, depense, aBord } = arme('dirigeable-petit', ([a, b]) => { a.ammo![0].qty = 9; b.ammo![0].qty = 8; });

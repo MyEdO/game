@@ -27,7 +27,7 @@ import {
 } from '../codex/editFields';
 import { valeurNeuveDe, variantesAChoisir } from '../valeursNeuves';
 import { jsonCanonique, memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
-import { estConteneur, lecteurDesPoints, type PointDuChemin } from '../../data/schemas/grammaire/descente';
+import { defDe, estConteneur, lecteurDesPoints, ouverts, type PointDuChemin } from '../../data/schemas/grammaire/descente';
 import { auChemin, estObjet } from '../../lib/objet.mjs';
 import { memoByRefDeps } from '../monde/sceneMemo';
 import { memoParIdentite } from '../../lib/memoParIdentite';
@@ -79,6 +79,13 @@ export function ecritureOfferte(offerts: CheminsOfferts, chemin: readonly Segmen
   return entrees.every(([cle, v]) => v === undefined || ecritureOfferte(offerts, [...chemin, cle], v));
 }
 
+/** Le nœud `noeud` est-il un record qui peut exiger une clé : zod en exige (`recordDuNoeud`), ou un contrôle ou une
+ *  transformation le juge entier ? */
+const peutExigerUneCle = (noeud: unknown): boolean => {
+  const record = recordDuNoeud(noeud);
+  return record !== undefined && (record.exigees.length > 0 || ouverts([noeud]).some((n) => defDe(n)?.type === 'transform' || !!defDe(n)?.checks?.length));
+};
+
 /** La clé présente au bout du chemin `chemin` de la donnée que lit `lire` (`lecteurDesPoints`) est-elle exigée par le
  *  record qui la porte : son retrait y pose une faute du parse de son nœud que le record ne portait pas (`fauteNeuve`,
  *  un nombre de clés au moins, sous le catalogue `cat`) ? */
@@ -86,7 +93,7 @@ function cleExigeeParSonRecord(lire: (chemin: readonly Segment[]) => PointDuChem
   const cle = chemin[chemin.length - 1];
   const { noeuds, valeur: record } = lire(chemin.slice(0, -1));
   if (typeof cle !== 'string' || !estObjet(record) || !(cle in record)) return false;
-  return noeuds.some((n) => recordDuNoeud(n) !== undefined && clesExigees(n as object)(record, [cat], () => new Set(Object.keys(record).filter((k) =>
+  return noeuds.some((n) => peutExigerUneCle(n) && clesExigees(n as object)(record, [cat], () => new Set(Object.keys(record).filter((k) =>
     fauteNeuve(n, record, Object.fromEntries(Object.entries(record).filter(([c]) => c !== k)), cat) !== undefined))).has(cle));
 }
 
@@ -123,14 +130,12 @@ const retirable = (noeud: unknown): boolean => { const r = retraitDuNoeud(noeud)
 const vidableANull = (noeud: unknown): boolean => { const r = retraitDuNoeud(noeud); return r !== false && r.vide === null; };
 
 /** La valeur `valeur` est-elle de la sorte du nœud `noeud`, où la valeur `actuelle` est écrite ? `undefined` : s'il
- *  admet le retrait ; d'un champ à choix, l'une de ses valeurs (`choixDuNoeud`) ; d'un objet, sa valeur neuve
- *  (`valeurNeuveDe`) ; d'une union, l'une de ses variantes à choisir (`variantesAChoisir`), ou de l'union ou de la liste
- *  qu'est sa variante courante ; sinon, et pour une union ou une liste saisie entière, une valeur que le nœud parse sous
+ *  admet le retrait ; d'un objet, sa valeur neuve (`valeurNeuveDe`) ; d'une union, l'une de ses variantes à choisir
+ *  (`variantesAChoisir`), ou de l'union ou de la liste qu'est sa variante courante ; d'un champ à choix, l'une de ses
+ *  valeurs (`choixDuNoeud`) ; sinon, et pour une union ou une liste saisie entière, une valeur que le nœud parse sous
  *  le catalogue `cat`. */
 function admise(noeud: unknown, actuelle: unknown, valeur: unknown, cat: Catalogue): boolean {
   if (valeur === undefined) return retirable(noeud);
-  const choix = choixDuNoeud(noeud, cat);
-  if (choix) return choix.some((o) => o.valeur === valeur);
   if (champsDeclares(noeud)) return memeJsonCanonique(valeur, valeurNeuveDe(noeud, cat));
   const parse = () => parserSousCatalogue(noeud as z.ZodType, valeur, cat).success;
   const union = unionDuNoeud(noeud, cat);
@@ -139,7 +144,8 @@ function admise(noeud: unknown, actuelle: unknown, valeur: unknown, cat: Catalog
     return variantesAChoisir(noeud, actuelle, cat)!.some((v) => memeJsonCanonique(v.valeur, valeur))
       || ((unionDuNoeud(courante, cat) !== undefined || elementDuNoeud(courante) !== undefined) && admise(courante, actuelle, valeur, cat)) || parse();
   }
-  return parse();
+  const choix = choixDuNoeud(noeud, cat);
+  return choix ? choix.some((o) => o.valeur === valeur) : parse();
 }
 
 /** Le conteneur `o` où le champ au chemin `[cle, ...reste]` vaut `valeur`, posé par `champ` (un élément de liste se

@@ -4,22 +4,29 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { avanceEtapeCascade } from './cascade.testkit';
 import {
-  maybeOpenDefense, openAttackCascade, startDisengage, openCastCascade,
-  openCastOpposition, shareCastStep, applyStructureCriticalToTarget, applyMiscast, resolveDeviation,
+  openAttackCascade,
+  startDisengage,
+  openCastCascade,
+  openCastOpposition,
+  shareCastStep,
+  applyMiscast,
+  resolveDeviation,
   previewCritEntry,
 } from './combatFlow';
+import { subirLeCritiqueDeStructure } from './critiqueDeStructure.testkit';
+import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { stakeAtTableRow } from './cascade';
 import { combatStakeRef } from '../data';
 import { ownsLocal } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
-import { seedBattleRng, battleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
 import { resolveCritique } from '../engine/critical';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { entreeDeNarration, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
 import { fixtureText } from '../i18n/fixtureText';
 import { PASSE } from './laissezPasser.testkit';
 
@@ -78,7 +85,7 @@ const etape = (jet: CascadeStep['jet']): CascadeStep | undefined =>
 describe('#1262 lot 5a — DÉFENSE : la fenêtre naît du pending, et va au siège du défenseur', () => {
   it('mêlée réactive : `pendingDefense` posé PUIS l’étape hôte mintée (jamais l’inverse)', () => {
     const { enemy, hero } = setup({ x: 1, y: 0 }, [sword]);
-    expect(maybeOpenDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })).toBe(true);
+    expect(ouvrirLaDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })).toBe(true);
     expect(banc.getState().pendingDefense, 'la donnée que la fenêtre rend').not.toBeNull();
     const st = etape('defense')!;
     // Id DÉRIVÉ du compteur de la séquence (#1852) : une seconde défense (attaque gratuite) rejoint la
@@ -91,7 +98,7 @@ describe('#1262 lot 5a — DÉFENSE : la fenêtre naît du pending, et va au si�
 
   it('COOP : la fenêtre de Défense est au siège de l’INVITÉ, jamais à l’hôte qui attaque', () => {
     const { enemy, hero } = setup({ x: 1, y: 0 }, [sword]);
-    maybeOpenDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE });
+    ouvrirLaDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE });
     expect(modalOwnerOf(banc.getState())).toBe(hero.id);
     expect(seatOwns(banc.getState(), 1, hero.id), 'le siège 1 tient le défenseur').toBe(true);
     expect(ownsLocal(banc.getState(), hero.id), 'chez l’hôte, la fenêtre n’est pas à lui').toBe(false);
@@ -99,7 +106,7 @@ describe('#1262 lot 5a — DÉFENSE : la fenêtre naît du pending, et va au si�
 
   it('tir réactif (Bout Portant) : même mint, même possession', () => {
     const { enemy, hero } = setup({ x: 1, y: 0 }, [bow]);
-    expect(maybeOpenDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })).toBe(true);
+    expect(ouvrirLaDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })).toBe(true);
     expect(banc.getState().pendingDefense!.modes).toContain('esquive');
     expect(etape('defense')!.actorId).toBe(hero.id);
     expect(modalOwnerOf(banc.getState())).toBe(hero.id);
@@ -242,7 +249,7 @@ describe('#1262 lot 5a — MALADRESSE : sa charge vit sur l’étape', () => {
     for (let sd = 1; sd <= 800 && !seed; sd++) {
       const { enemy, hero } = setup({ x: 1, y: 0 }, [sword]);
       seedBattleRng(sd);
-      if (!maybeOpenDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })) continue;
+      if (!ouvrirLaDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })) continue;
       banc.getState().jetLancer('defense');
       const pd = banc.getState().pendingDefense!;
       const d = pd.result?.defenderDetail;
@@ -252,10 +259,10 @@ describe('#1262 lot 5a — MALADRESSE : sa charge vit sur l’étape', () => {
 
     const { enemy, hero } = setup({ x: 1, y: 0 }, [sword]);
     seedBattleRng(seed);
-    maybeOpenDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE });
+    ouvrirLaDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE });
     banc.getState().jetLancer('defense');
     const res = banc.getState().pendingDefense!.result!;
-    const crit = resolveCritique('ldb', hero, 'corps', battleRng(), { forcedRoll: 30 });
+    const crit = resolveCritique('ldb', hero, 'corps', { forcedRoll: 30 });
     // Reprise d'une attaque SUSPENDUE par la fenêtre de Critique de la victime (`resolveDeviation` est
     // le corps de l'applier `deviation`) : c'est là que la Maladresse du défenseur s'appende.
     banc.setState({ pendingDefense: null, pendingCascade: null } as never);
@@ -297,16 +304,15 @@ describe('#1262 lot 5a — AFFICHAGES adossés aux situations de combat', () => 
     expect(st.icon).toBe('magie/puissance');
   });
 
-  it('Critique de Structure : table RÉSOLUE + charge riche, enjeu DESCENDU à la ligne tirée', () => {
+  it('Critique de Structure : le tirage à la Structure, enjeu DESCENDU à la ligne tirée', () => {
     const { hero } = setup({ x: 1, y: 0 }, [sword]);
     seedBattleRng(11);
     const structure = mk('s', 'ennemi', { x: 2, y: 0 }, []);
-    const log: EntreeDuJournal[] = [];
-    applyStructureCriticalToTarget(banc.getState, banc.setState, structure, { attackerId: hero.id, attackerKind: 'heros', weapon: 'Épée' }, log, { forcedRoll: 42 });
-    const st = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'critique')!;
+    const { battle } = banc.getState();
+    banc.setState({ battle: { ...battle!, combatants: [...battle!.combatants, structure] } });
+    const { etape: st } = subirLeCritiqueDeStructure(banc, structure, 42, { auteurId: hero.id });
     expect(st.actorId).toBe(structure.id);
-    expect(st.table!.result!.roll, 'le dé est POSÉ : la fenêtre ne le re-jette pas').toBe(42);
-    expect(st.reveal!.title).toBe('Critique de Structure');
+    expect(st.table!.result!.roll).toBe(42);
     // L'enjeu du mint est la référence de règle descendue à la ligne tirée (`stakeAtTableRow`), au champ près.
     const decl = st.table!;
     expect(st.stake).toEqual(stakeAtTableRow(combatStakeRef('structure-critique'), { passe: PASSE, ...decl, result: undefined } as never, decl.result!));

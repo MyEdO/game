@@ -88,9 +88,20 @@
       "book": "empire-en-ruine",
       "page": 37,
       "note": "EER 014 l.13"
-    }
+    },
+    "maison": "EER 014 l.13 laisse guetter tout changement du vent : on ne le guette que si une tempête est à un cran, seul cas où l’annonce change un choix. #7421"
   },
   "altitudeDeCroisiere": 100,
+  "hauteAltitude": {
+    "audelaDe": 500,
+    "tranche": 500,
+    "encParHeure": 2,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.45"
+    }
+  },
   "tempete": {
     "altitudePerdue": {
       "dice": {
@@ -122,7 +133,7 @@
       "page": 38,
       "note": "EER 014 l.43"
     },
-    "maison": "EER 014 l.43 fait brûler 1 Enc de charbon par Round à l’appareil forcé d’esquiver, ou de voler dans un vent Très fort de côté ou de face, sans dire si les deux se cumulent : 1 Enc par Round au plus, dès le premier coup auquel le pilote s’oppose, sinon en fin de Round sous ce vent. #7421"
+    "maison": "EER 014 l.43 fait brûler 1 Enc de charbon par Round à l’appareil forcé d’esquiver, ou de voler dans un vent Très fort de côté ou de face, sans dire si les deux se cumulent : 1 Enc par Round au plus, dès le premier coup auquel le pilote s’oppose, sinon en fin de Round sous ce vent. Un réservoir compté en heures n’y perd rien, et l’altitude non plus ne coûte rien en combat (EER 014 l.45). #7421"
   },
   "canonAVapeur": {
     "tirs": 2,
@@ -227,11 +238,11 @@
       "page": 108,
       "note": "DPG 29 l.21"
     },
-    "maison": "DPG 29 l.21 : un décollage ou un atterrissage raté retarde l’appareil ou l’abîme, sans chiffre. Une heure perdue par DR d’échec, une au moins, et 1d10 Dégâts de coque à l’Échec stupéfiant. #7421"
+    "maison": "DPG 29 l.21 : un décollage ou un atterrissage raté retarde l’appareil ou l’abîme, sans chiffre. Une heure perdue par DR d’échec, une au moins, et 1d10 Dégâts de coque à l’Échec stupéfiant. Un raté n’atteint ni les occupants ni la zone d’atterrissage. #7421"
   },
   "heuresParPilote": {
     "heures": 12,
-    "maison": "Ni EER ni DPG ne bornent le quart d’un pilote : douze heures de vol par jour chacun, et deux pilotes capables se relaient jour et nuit. #7421"
+    "maison": "Ni EER ni DPG ne bornent le quart d’un pilote : douze heures de vol par jour chacun, et deux pilotes capables se relaient jour et nuit. Le Mouvement s’y lit en kilomètres par heure, comme pour tout véhicule (LDB 51 l.193), non en milles (DPG 28 l.19). #7421"
   },
   "remorquage": {
     "kmh": 2,

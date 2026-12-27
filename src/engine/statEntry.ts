@@ -156,8 +156,9 @@ export interface TraitInstance extends SansFourchette {
    *  porté nativement ou accordé par un tiers (Haine d'une prière, LDB 226) n'est pas touché.
    *  Absent = instance NATIVE (statbloc/authoring). */
   src?: EffectSource;
-  /** L'objet porté ou tenu qui confère le Trait (`ItemInstance.uid`, `synchroniserLesTraitsDesObjets`). ADE II 04 l.482 */
-  objet?: string;
+  /** Qui confère le Trait tant qu'il le confère : l'objet porté ou tenu (`ItemInstance.uid`), ou le combattant dont un
+   *  passif le projette (`synchroniserLesTraitsConferes`). ADE II 04 l.482 ; LDB 48 l.595-603 */
+  donneur?: string;
   /** L'Indice s'ajoute à celui que le porteur inspire déjà (`grantTrait.sAjoute`). DPG 34 l.33 */
   sAjoute?: true;
   /** Identité de l'instance qui porte un état d'équipement. #3693 */

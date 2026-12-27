@@ -11,11 +11,13 @@ import {
   draftSpecies,
   draftLevel,
   carrieresOffertes,
+  especesOffertes,
   careerCharKeys,
   withCareer,
   caracteristiquesTirees,
   ilManqueUnDe,
   withEvenCareerSkillAdvances,
+  withSpecies,
   withSpeciesSkillDefaults,
   withDefaultCareerTalent,
   withEtatCivil,
@@ -70,9 +72,11 @@ function tirageOffert(d: CreatorDraft, page: 'species' | 'career' | 'chars' | 's
   return undefined;
 }
 
-/** L'espèce : le tirage accepté (LDB 04 l.91 ; CRB 006 l.5-17), refusé si aucune espèce n'offre la carrière choisie. */
+/** L'espèce : le tirage accepté (LDB 04 l.91 ; CRB 006 l.5-17), refusé si aucune espèce n'offre la carrière choisie ; la
+ *  première offerte quand l'origine choisie les restreint (`admis`). */
 function fillSpecies(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
   if (draftSpecies(d, cat)) return d;
+  if (d.admis?.especes) return withSpecies(d, especesOffertes(d, cat)[0].id, cat);
   if (!rangeesDuTirageDEspece(d, cat).length) return { refus: { motif: 'aucuneEspece', carriere: { id: d.careerId } } };
   return { brouillon: d, tirage: garanti(tirageOffert(d, 'species', 'tirerLEspece', cat), d.seed, 'tirage de l’espèce offert') };
 }
@@ -81,7 +85,7 @@ function fillSpecies(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRempl
 function fillCareer(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
   const sp = draftSpecies(d, cat);
   if (!sp || draftLevel(d, 1, cat)) return d;
-  if (!d.careerRolls.length) return { brouillon: d, tirage: garanti(tirageOffert(d, 'career', 'tirerLaCarriere', cat), d.seed, 'tirage de la carrière offert') };
+  if (!d.careerRolls.length && !d.admis?.carrieres) return { brouillon: d, tirage: garanti(tirageOffert(d, 'career', 'tirerLaCarriere', cat), d.seed, 'tirage de la carrière offert') };
   const [premiere] = carrieresOffertes(d, cat);
   return premiere ? withCareer(d, premiere.id) : d;
 }
@@ -188,10 +192,14 @@ function fillTrappings(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRem
   return ilManqueUnDe(d, 1, cat) ? { brouillon: d, tirage: tirerLaBourse() } : d;
 }
 
-/** Le nom : tiré à la banque de la race (LDB 05 l.590-633 ; ADE II 02 l.327) ; « Aventurier » sans banque. */
+/** Le nom : tiré à la banque de la race (LDB 05 l.590-633 ; ADE II 02 l.327) ; « Aventurier » sans banque. Puis la prédiction de
+ *  sa mort, quand son Talent l'ouvre. LDB 10 l.315 ; CRB 021 l.203 */
 function fillDetails(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
-  if (d.label.trim()) return d;
-  if (nomATirer(d, false, cat) === d) return withEtatCivil(d, { label: 'Aventurier' });
+  if (d.label.trim()) {
+    const tirage = tirageOffert(d, 'details', 'tirerLaDestinee', cat);
+    return tirage ? { brouillon: d, tirage } : d;
+  }
+  if (nomATirer(d, false, cat) === d) return fillDetails(withEtatCivil(d, { label: 'Aventurier' }), cat);
   return { brouillon: d, tirage: garanti(tirageOffert(d, 'details', 'tirerUnNom', cat), d.seed, 'tirage du nom offert') };
 }
 

@@ -17,8 +17,8 @@
  */
 import { relitLaBataille, runCombatHooks, type CombatHookCtx } from './combatHooks';
 import { inBattleId } from './monde/combatants';
-import { fireTriggers, type TriggerCtx } from './triggeredEffects';
-import type { EffectTrigger } from '../engine/flowCore';
+import { applyTriggeredEffects, fireTriggers, type TriggerCtx } from './triggeredEffects';
+import type { EffectTrigger, TriggeredEffect } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
 
@@ -29,6 +29,9 @@ export interface CombatEventCtx extends Omit<CombatHookCtx, 'battle'> {
   /** Contexte transmis aux triggers de données (victim/woundsDealt/location/attackKind/rng…). `set` est
    *  injecté depuis `ctx.set` (routage cadence-aware des Tests de trigger). */
   triggerCtx?: Omit<TriggerCtx, 'set'>;
+  /** Des effets de `self` hors de ses sources : les attributs du Sort dont naît l'événement (`effetsDesAttributs`), joués avant
+   *  l'audience. TOS 27 l.19 */
+  attributs?: TriggeredEffect[];
 }
 
 /** Rend le nombre d'effets de DONNÉES exercés (passés par l'enveloppe `ciblesDeLEffet`). */
@@ -38,6 +41,9 @@ export function emitCombatEvent(event: EffectTrigger, ctx: CombatEventCtx): numb
   // (b) Données : triggers d'entités.
   const audience = ctx.audience ?? (ctx.self ? [ctx.self] : []);
   const exercices = { n: 0 };
+  if (ctx.self && ctx.attributs?.length) {
+    for (const entree of applyTriggeredEffects(ctx.get, ctx.self, ctx.attributs, event, { ...ctx.triggerCtx, set: ctx.set, exercices })) ctx.sink(entree, ctx.self);
+  }
   for (const recu of audience) {
     const actor = (relitLaBataille(event) ? inBattleId(ctx.get().battle, recu.id) : undefined) ?? recu;
     for (const entree of fireTriggers(ctx.get, actor, event, { ...ctx.triggerCtx, set: ctx.set, exercices })) {

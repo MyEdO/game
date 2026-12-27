@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "sechoir-a-simples"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "corde",
+      "palette": "cuir",
+      "matiere": "prop--corde"
+    },
+    {
+      "nom": "vegetal",
+      "palette": "vegetal",
+      "matiere": "prop--feuillage"
+    },
+    {
+      "nom": "violet",
+      "palette": "vet1",
+      "matiere": "prop--petale-violet"
+    },
+    {
+      "nom": "ble",
+      "palette": "cuir",
+      "matiere": "prop--paille"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    }
+  ],
+  "glb": {
+    "sha256": "a90f939f2e0dfa455d39a5c5975c7bdde3f14a8d5e0543d40c298de6328ccdac",
+    "octets": 619156
+  }
+}

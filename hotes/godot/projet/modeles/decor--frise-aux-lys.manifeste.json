@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "frise-aux-lys"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "clair",
+      "palette": "bois",
+      "matiere": "prop--bois-blond"
+    },
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    }
+  ],
+  "glb": {
+    "sha256": "ccafb94a2c43d03a5eefe296c4c25216cdf82e3c2acae1115d30f2aa59290a17",
+    "octets": 91600
+  }
+}

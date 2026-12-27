@@ -6,9 +6,10 @@
  */
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { composerLaComposition, texteDuRefus, type Livre } from '../data/schemas/catalogue/composition';
+import type { Livre, Modifications } from '../data/schemas/catalogue/composition';
 import { adresseDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { FICHE_DE_HEROS_DE_TEST } from '../data/schemas/grammaire/ficheDeHeros.testkit';
+import { composerLeJeu } from './catalogue';
 import { CARRIERE_DE_LA_RECRUE, LIVRE_D_UNE_RECRUE, ESPECE_DE_LA_RECRUE } from './catalogue.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
@@ -60,18 +61,13 @@ const LIVRE: Livre = {
   }],
 };
 
+const BASE = composer(BIBLIOTHEQUE, { regles: {} });
+const MODIFICATIONS: Modifications = { mutationTables: { physique: { entries: [
+  { id: idDeFixtureSousCatalogue('mutation', MUTATION_PHYSIQUE, undefined, BASE), min: 1, max: 50 },
+  { id: idDeFixtureSousCatalogue('mutation', AUTRE_MUTATION_PHYSIQUE, undefined, BASE), min: 51, max: 90 },
+  { id: idDeFixtureSousCatalogue('mutation', MUTATION_A_SOUS_TABLE, undefined, BASE), min: 91, max: 100 },
+] } } };
+
 /** La bibliothèque augmentée du livre de la variante, la règle `facultatifs-a-la-creation` posée à `variantes`. */
-export function catalogueAVariantes(variantes: boolean): Catalogue {
-  const base = composer(BIBLIOTHEQUE, { regles: {} });
-  const c = composerLaComposition(BIBLIOTHEQUE, {
-    regles: { 'facultatifs-a-la-creation': variantes },
-    modifications: { mutationTables: { physique: { entries: [
-      { id: idDeFixtureSousCatalogue('mutation', MUTATION_PHYSIQUE, undefined, base), min: 1, max: 50 },
-      { id: idDeFixtureSousCatalogue('mutation', AUTRE_MUTATION_PHYSIQUE, undefined, base), min: 51, max: 90 },
-      { id: idDeFixtureSousCatalogue('mutation', MUTATION_A_SOUS_TABLE, undefined, base), min: 91, max: 100 },
-    ] } } },
-    livre: LIVRE,
-  });
-  if (!c.ok) throw new Error(c.refus.map(texteDuRefus).join('\n'));
-  return c.catalogue;
-}
+export const catalogueAVariantes = (variantes: boolean): Catalogue =>
+  composerLeJeu({ regles: { 'facultatifs-a-la-creation': variantes }, modifications: MODIFICATIONS, livre: LIVRE });

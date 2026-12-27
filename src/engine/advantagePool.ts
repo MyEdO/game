@@ -3,6 +3,7 @@
  * par `noyau/combat/advantagePool`. AA 11 l.3-67
  */
 import { poserLElan } from './elan';
+import { campOf } from './relations';
 import type { Combatant } from './types';
 import { regle, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueBranche, rule } from './policy';
@@ -22,10 +23,10 @@ export function groupAdvantage(cat?: Catalogue): boolean {
   return cat === undefined ? rule('combat-aa-avantage-groupe') : regle('combat-aa-avantage-groupe', cat);
 }
 
-/** Réserve d'un combattant : héros et PNJ alliés (`kind:'heros'`) → réserve des alliés ; PNJ hostile ou
- *  neutre (`ennemi`/`pnj`) → réserve des adversaires (AA 11 l.11-13). */
-export function advantageCampOf(c: Pick<Combatant, 'kind'>): AdvantageCamp {
-  return c.kind === 'heros' ? 'allies' : 'adversaires';
+/** Réserve d'un combattant : le camp du groupe (`campOf`) → réserve des alliés ; tout autre, neutre compris → réserve
+ *  des adversaires (AA 11 l.11-13). */
+export function advantageCampOf(c: Pick<Combatant, 'kind' | 'activeEffects'>): AdvantageCamp {
+  return campOf(c) === 'groupe' ? 'allies' : 'adversaires';
 }
 
 export function emptyPools(): AdvantagePools {

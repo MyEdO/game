@@ -51,6 +51,8 @@ et aux piquets ; le siège de l'affût a l'écorce de sa recette et la coupe de 
 gardent en toute saison le feuillage tel que bâti. Aucun emplacement de palette ne nomme la terre, la pierre, la
 plume, l'osier ni la fleur : ils prennent `corps` ; la corde et la corne, `accent`."""
 
+REFERENCES = ("aucune illustration au corpus",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 FEUILLAGE = {"feuillage": ("vegetal", "feuillage")}
 TERRE = {"terre": ("corps", "terre-battue")}

@@ -55,12 +55,15 @@ export function donnerUnTourNeuf(p: Pick<ProprietaireDuDuel, 'getState' | 'setSt
   p.setState({ battle: { ...b, turn: b.order.indexOf(id), acted: false, action: null, movementUsed: 0, ...aussi } });
 }
 
+/** La scène que pose `poser`, une seule identité : ce que le noyau en retient (`memoByRef`) sert à toutes les poses. */
+const PLAINE = { id: 's', label: '', dimensions: { w: 12, h: 12 }, layers: [{ z: 0, tiles: Array(144).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [], flags: {} } as never;
+
 /** Un combat posé à la main chez `p` : `actif` joue, parmi `combatants`, dans une scène vide. */
 export function poser(p: Pick<ProprietaireDuDuel, 'setState'>, combatants: Combatant[], actif: string): void {
   const order = combatants.map((c) => c.id);
   p.setState({
     mode: 'battle', party: [], pendingCascade: null, pendingLogQueue: [],
-    scene: { id: 's', label: '', dimensions: { w: 12, h: 12 }, layers: [{ z: 0, tiles: Array(144).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [], flags: {} } as never,
+    scene: PLAINE,
     battle: {
       combatants, order, baseOrder: order, turn: order.indexOf(actif), round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,

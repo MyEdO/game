@@ -1,21 +1,19 @@
 /**
  * Règles de déplacement étendu — Livre de base, ch.15 « Déplacement ».
  */
-import { RNG } from './dice';
 import { effectiveChar } from './characteristics';
 import type { MitigationDesBlessures } from './faits';
-import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type EffectSource } from './types';
-import { easeDifficulty, rollTest, cibleMesuree, type CibleMesuree, type JetDeTest, type JetPose } from './tests';
+import type { Combatant, Difficulty, EffectSource } from './types';
+import { easeDifficulty, cibleMesuree, type CibleMesuree, type JetPose } from './tests';
 import { effectiveMovement } from './encumbrance';
 import { casesDansLaPortee, casesDansLaPorteeSansPlancher, enUnites } from './grid';
-import type { Echelle } from '../geometry/grid';
-import { getTestPolicy } from './testPolicy';
+import { estContinue, type Echelle } from '../geometry/grid';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { issueDeMarge } from './issueDeTest';
+import { issueDeTest } from './issueDeTest';
 import { slBonus } from './formule';
-import { blessuresInfligeesPar } from './mitigation';
+import { blessuresInfligeesPar, degatsReduits, incomingDamageNullified, type SourceDeDegats } from './mitigation';
 import { hasLeap } from './traits/dispatch';
 import { sizeGap, type SizeCategory } from './size';
 
@@ -86,45 +84,20 @@ export function difficulteDuSaut(base: Difficulty, movement: number, cat: Catalo
   return easeDifficulty(base, movement <= mesure.plusDurJusqua ? -1 : movement >= mesure.plusFacileDes ? 1 : 0);
 }
 
-/**
- * Surface d'escalade trop difficile pour qui ne possède pas le Talent Grimpeur (LDB 15 l.57) : gate PUR,
- * partagé par `resolveSurfaceClimb` (moteur) et la résolution de scène (`noyau/monde/climbMove`).
- */
+/** Surface d'escalade fermée à qui n'a pas le Talent Grimpeur. LDB 15 l.57 */
 export function surfaceClimbImpossible(requiresGrimpeur: boolean, hasGrimpeur: boolean): boolean {
   return requiresGrimpeur && !hasGrimpeur;
 }
 
-/**
- * Coût en CASES de Mouvement pour gravir `metres` de hauteur à la MOITIÉ de la vitesse (LDB 15 l.55 :
- * « vous vous déplacez à la moitié de votre vitesse » ; CRB 032 l.13), celle de la Marche. Une case de budget vaut
- * `echelleDeMarche` m de Marche (`noyau/mount.ts`) ; à ½ vitesse, franchir `metres` de dénivelé en dépense
- * `2·metres` (arrondi supérieur — un dénivelé entamé coûte une case pleine). Pur.
- */
+/** Coût en cases de Mouvement pour gravir `metres` de hauteur à l'échelle `echelleDeMarche` de sa Marche
+ *  (`noyau/mount.ts`), une case entamée comptée pleine. LDB 15 l.55 ; CRB 032 l.13 */
 export function climbMovementCost(metres: number, echelleDeMarche: Echelle): number {
   return enUnites(2 * Math.max(0, metres), echelleDeMarche, Math.ceil);
 }
 
-/**
- * Escalade d'une surface À PRISES, deux mains libres (LDB 15 l.57) : « en utilisant votre Action du tour et
- * en réussissant un Test d'Escalade. Votre vitesse (de monte ou de descente) est (½ Mouvement + DR) mètres.
- * La difficulté du Test est définie par le MJ… Certaines escalades seront bien trop compliquées pour la
- * plupart des Personnages qui ne possèdent pas le Talent Grimpeur. » `tooHard` (surface exigeant Grimpeur) +
- * absence du Talent ⇒ escalade IMPOSSIBLE (0 m). Sur un échec de Test : aucune progression. Pur.
- */
-export function resolveSurfaceClimb(
-  jet: JetDeTest,
-  escalade: number,
-  movement: number,
-  rng: RNG,
-  opts: { difficulty?: Difficulty; requiresGrimpeur?: boolean; hasGrimpeur?: boolean } = {},
-  cat: Catalogue = catalogueDuProcessus(),
-): { success: boolean; roll: number; target: number; dr: number; metres: number; impossible: boolean } {
-  if (surfaceClimbImpossible(!!opts.requiresGrimpeur, !!opts.hasGrimpeur)) {
-    return { success: false, roll: 0, target: 0, dr: 0, metres: 0, impossible: true };
-  }
-  const t = rollTest(jet, escalade, opts.difficulty ?? DIFFICULTE_PAR_DEFAUT, rng, 0, getTestPolicy(cat));
-  return { success: t.success, roll: t.roll, target: t.target, dr: t.sl, metres: t.success ? Math.max(0, Math.floor(movement / 2) + t.sl) : 0, impossible: false };
-}
+/** Les mètres de dénivelé que gravit `mouvement` à la moitié de sa vitesse (`climbMovementCost`). LDB 15 l.55 ; CRB 032 l.13 */
+export const metresGravis = (mouvement: number, echelleDeMarche: Echelle): number =>
+  (mouvement * (estContinue(echelleDeMarche) ? echelleDeMarche.metresParUnite : echelleDeMarche)) / 2;
 
 /** Issue rangée d'une chute volontaire : le jet (cible mesurée) et la hauteur effective. */
 export type IssueDeChute = { success: boolean; roll: number; dr: number; effectiveMetres: number } & CibleMesuree;
@@ -133,7 +106,7 @@ export type IssueDeChute = { success: boolean; roll: number; dr: number; effecti
  *  joue sur la rangée jetée, influences comprises, sans recopier la formule. LDB 15 l.82 ; CRB 032 l.43 */
 export function fallFromTest(t: JetPose, metres: number, cat: Catalogue): IssueDeChute {
   const { aLaReussite, perSL } = garanti(entreeDe('regles', 'chute', cat)?.reductionDeChute, 'chute', 'réduction de la chute');
-  const reduction = (t.success ? aLaReussite : 0) + slBonus({ issue: issueDeMarge(t.sl) }, perSL);
+  const reduction = (t.success ? aLaReussite : 0) + slBonus({ issue: issueDeTest(t, { requis: 0 }, cat) }, perSL);
   return { success: t.success, roll: t.roll, ...cibleMesuree(t), dr: t.sl, effectiveMetres: Math.max(0, metres - reduction) };
 }
 
@@ -153,14 +126,16 @@ export const SOURCE_DE_CHUTE: EffectSource = { kind: 'regle', id: 'chute' };
 const EPSILON_M = 1e-9;
 
 /** CHUTE de `metres`, comptés entiers, appliquée à UN combattant : FOYER UNIQUE de la formule (`degatsDeChute`) dans tout
- *  `src/**`. LDB 15 l.80 ; CRB 037 l.45. Le dé de la règle entre PAR PARAMÈTRE (#1508), 0 quand elle n'en a pas ;
- *  `perdre` retire les Blessures, réduites par le seul Bonus d'Endurance. Rend ce que la règle ajoute au-delà de ce Bonus, que l'op `fall` joue, `null` en deçà. */
+ *  `src/**`. LDB 15 l.80 ; LDB 85 l.134 ; CRB 037 l.45 ; VDM 06 l.315. Le dé de la règle entre PAR PARAMÈTRE (#1508), 0 quand elle n'en a pas ;
+ *  `perdre` retire les Blessures, réduites par les atténuations du tombant et par le seul Bonus d'Endurance, augmenté de `ajoutAuBE` (LDB 43 l.107). Rend ce que la règle ajoute au-delà de ce Bonus, que l'op `fall` joue, `null` en deçà. */
 export function applyFall(
-  c: Combatant, metres: number, de: number, perdre: (blessures: number, mitigation: MitigationDesBlessures) => void, cat: Catalogue = catalogueDuProcessus(),
+  c: Combatant, metres: number, de: number, perdre: (blessures: number, mitigation: MitigationDesBlessures) => void, cat: Catalogue = catalogueDuProcessus(), ajoutAuBE = 0,
 ): ReturnType<typeof degatsDeChute>['auDelaDuBE'] | null {
-  const { parMetre, auDelaDuBE } = degatsDeChute(cat);
-  const be = Math.floor(effectiveChar(c, 'endurance', cat) / 10);
-  const blessures = Math.max(0, parMetre * Math.floor(Math.max(0, metres) + EPSILON_M) + de - be);
+  const { parMetre, auDelaDuBE, typeDeDegats } = degatsDeChute(cat);
+  const source: SourceDeDegats = { types: [typeDeDegats.id], magique: false, provenance: 'autre' };
+  const be = Math.floor(effectiveChar(c, 'endurance', cat) / 10) + ajoutAuBE;
+  const { degats, sansBlessure } = degatsReduits(c, parMetre * Math.floor(Math.max(0, metres) + EPSILON_M) + de, source, cat, true);
+  const blessures = sansBlessure || incomingDamageNullified(c, source, cat) ? 0 : Math.max(0, degats - be);
   perdre(blessuresInfligeesPar(undefined, c, blessures, cat), { pa: 'ignores', be: 'deduit' });
   return blessures > be ? auDelaDuBE : null;
 }

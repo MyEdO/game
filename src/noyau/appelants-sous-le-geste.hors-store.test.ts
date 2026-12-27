@@ -7,7 +7,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc, documentDAuteur } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { draineCascade } from './cascade.testkit';
 import { applyEffects, checkTriggers, runFlow } from './combatEffects';
 import { flowFromEffects } from './monde/flow';
 import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
@@ -175,12 +174,11 @@ describe('le porteur qui s’ouvre dans une séquence d’un autre `purpose` la 
     runFlowDeScene(sequence(effet({ type: 'fall', target: 'groupe', metres: 4 }), testDeForce(), journal('APRES')));
     const chute = get().pendingCascade!.participants[0];
     expect(chute.kind).toBe('chuteDe');
-    get().jetImposerLeResultat('cascadeTirage', 8, chute.id);
+    get().jetImposerLeResultat('cascadeTirage', 1, chute.id); // sans Blessure critique
     get().jetValider('cascade');
     expect(get().pendingTest).not.toBeNull();
     expect(marqueurs(), 'X ne se joue pas sous la modale du Test').toEqual([]);
     resoudreLeTest();
-    draineCascade(get); // la Blessure critique de la chute, LDB 18 l.17
     expect(marqueurs()).toEqual(['BRANCHE', 'APRES']);
   });
 });

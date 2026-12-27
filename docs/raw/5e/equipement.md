@@ -534,6 +534,12 @@ Montures et véhicules : le prix des animaux de monte du CRB (`CRB 094 l.15-24`)
 
 > « **Room, Common:** Guests sleeping in common rooms should be wary of thieves. » — `CRB 090 l.28`
 
+**Jouée par une valeur maison** (arbitrage du 2026-12-25, #7698) : le livre ne chiffre ni la chance, ni le Test, ni la perte. Chaque nuit réglée où un héros dort en chambre commune tire la table `voleurs-de-la-chambre-commune` (`src/data/tables.json`) sur un dormeur, désigné au dé s'ils sont plusieurs. La règle optionnelle du même nom, active par défaut, la coupe.
+
+- Chance : 10 % par nuit, de deux groupes de clients, chacun criminel une fois sur dix (`TAV 21 l.9-20`), coupe-bourse une fois sur deux (`TAV 22 l.15`).
+- Test : la Perception Intermédiaire (+0) du dormeur opposée à l'Escamotage du voleur (`DSLF 027 l.19`), à +20 parce qu'« il est généralement plus facile de passer inaperçu la nuit » (`LRCC 74 l.55`).
+- Perte : des pièces à hauteur du Statut (`DSLF 027 l.31`), au plus la bourse.
+
 > « **Room, Inn:** Accommodates 2 guests. Large rooms cost double the price and accommodate 4 guests. » — `CRB 090 l.30`
 
 Table FOOD, DRINK, AND LODGING : `CRB 090 l.7-22`.

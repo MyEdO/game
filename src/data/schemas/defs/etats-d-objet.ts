@@ -1,0 +1,40 @@
+/**
+ * Schéma de `etats-d-objet.json` — l'ÉTAT d'un vivre ou d'un objet (`ItemInstance.etat`), que pose l'op `poserLEtatDeLObjet` : ce qu'il
+ * ajoute au repas, ce dont il garde l'objet, et s'il passe avec sa cause. LDB 47 l.97 ; ISS 14 l.19 ; RM 48 l.119, l.179 ; VDM 10 l.465 ; ADE3 64 l.11
+ */
+import { z } from 'zod';
+import { document } from '../grammaire/document';
+import { flowDeConsommableSchema } from '../grammaire/mecanique';
+import { refs } from '../grammaire/ref';
+
+export const file = 'etats-d-objet.json';
+export const famille = 'entite';
+
+const doc = document(
+  'etats-d-objet',
+  famille,
+  {
+    repas: flowDeConsommableSchema.optional(),
+    sansMaladie: z.literal(true).optional(),
+    passager: z.literal(true).optional(),
+    aLAbri: z.literal(true).optional(),
+    empeche: refs('etatDObjet', { min: 1 }).optional(),
+  },
+  {
+    repas: { label: 'Au repas', hint: 'Ce que le vivre fait de plus à qui le mange ; une ration ainsi altérée quitte la réserve' },
+    sansMaladie: { label: 'Sans maladie', hint: 'Le vivre ne rend plus malade' },
+    passager: { label: 'Passe avec sa cause', hint: 'Vide : il reste' },
+    aLAbri: { label: 'À l’abri du temps', hint: 'Ni la pluie, ni la grêle, ni le vent ne l’endommagent' },
+    empeche: { label: 'Refuse les états', hint: 'Ceux que l’objet ne peut plus prendre' },
+  },
+  {
+    codex: { keys: ['etatsDObjet'] },
+    edit: { dataset: 'etatsDObjet' },
+  },
+  { exiges: ['source'] },
+);
+
+export const schema = doc.schema;
+export const meta = doc.meta;
+
+export const exposition = doc.exposition;

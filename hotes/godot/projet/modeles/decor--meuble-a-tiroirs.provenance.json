@@ -1,0 +1,13 @@
+{
+  "model": "decor--meuble-a-tiroirs.glb",
+  "model_sha256": "c62363a6bf30dae804d7e759012d5f13adab9a6a37ff5190494413bd4f95b9ad",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

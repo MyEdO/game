@@ -270,7 +270,28 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
     neutraliseLaRoute();
   }
 
-  it('transport (diligence), reprise le même jour : le jour interrompu entre au log, la journée neuve a sa météo', () => {
+  /** La nuit passée en scène, puis la route reprise. */
+  function dormirPuisReprendre(): void {
+    get().offrirLeRepos({ lieu: sceneLieu(get), places: { camp: true } });
+    get().fenetreValider('repos');
+    draineCascade(get);
+    get().reprendreLeVoyage();
+  }
+
+  it('transport (diligence), reprise le même jour : ses 6 heures sont faites, la halte clôt le jour : LDB 51 l.195 ; #4827', () => {
+    allumerLesEtapes();
+    setup(map({ km: 200, modes: ['diligence', 'pied'], ...embuscadeDeRoute }));
+    creditBourse(get, set, 'h', { gold: 5, silver: 0, brass: 0 });
+    get().partirEnVoyage('r1', 'diligence', { classeId: 'exterieur', cadence: 'jourParJour' });
+    interromptPuisVainc();
+    expect(get().travelDayHours.roule).toBeCloseTo(6, 1);
+    const { kmDone } = get().travelPlan!;
+    get().reprendreLeVoyage();
+    expect(get().pendingRest?.travelHalt).toBe(true);
+    expect(get().travelPlan!.kmDone).toBe(kmDone);
+  });
+
+  it('transport (diligence), nuit passée en scène puis reprise : le jour interrompu entre au log, la journée neuve a sa météo', () => {
     allumerLesEtapes();
     setup(map({ km: 200, modes: ['diligence', 'pied'], ...embuscadeDeRoute }));
     creditBourse(get, set, 'h', { gold: 5, silver: 0, brass: 0 });
@@ -278,7 +299,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
     interromptPuisVainc();
     const jours = get().travelPlan!.recap!.days;
     const jourInterrompu = jours[jours.length - 1];
-    get().reprendreLeVoyage();
+    dormirPuisReprendre();
     const log = get().travelPlan!.log!;
     expect(log, 'le jour interrompu est clos, tel quel').toEqual([jourInterrompu]);
     expect(ouvertureDEtape(), 'la journée neuve joue son trajet et passe le seuil de l’Étape suivante : la fin de la précédente, puis sa Météo').toEqual(['suiteDuTrajet', 'etapeFinDEtape', 'etape-meteo']);
@@ -289,10 +310,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
     setup(map({ km: 60, ...embuscadeDeRoute }));
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
     interromptPuisVainc();
-    get().offrirLeRepos({ lieu: sceneLieu(get), places: { camp: true } });
-    get().fenetreValider('repos');
-    draineCascade(get);
-    get().reprendreLeVoyage();
+    dormirPuisReprendre();
     const log = get().travelPlan!.log!;
     expect(log).toHaveLength(1);
     expect(log[0].hours).toBeLessThanOrEqual(6.01);
@@ -308,7 +326,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
     const premierPas = get().pendingCascade!.participants[0].kind;
     interromptPuisVainc();
     const nJournal = get().journal.length;
-    get().reprendreLeVoyage();
+    dormirPuisReprendre();
     const roulesHorsPorte = get().journal.slice(nJournal).filter((l) => /attelage/i.test(texteRedige(l)));
     expect(roulesHorsPorte.map((e) => texteRedige(e))).toEqual([]);
     expect(get().pendingCascade?.participants[0].kind, 'la journée neuve rouvre le jet du conducteur').toBe(premierPas);

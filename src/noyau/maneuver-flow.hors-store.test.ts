@@ -259,7 +259,7 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
 
 it.each<[string, () => Catalogue, string]>([
   ['au cœur 4e, l’Avantage', () => CAT, 'Avantage dépensé'],
-  ['au cœur 5e, le Momentum', () => composer(bibliothequeDe(CAT), { regles: CAT.composition.regles, coeur: '5e' }), 'Momentum dépensé'],
+  ['au cœur 5e, le Momentum', () => composer(bibliothequeDe(CAT), { regles: CAT.composition.regles, coeur: '5e' }), 'Élan dépensé'],
 ])('le réglage de l’élan dépensé d’une manœuvre se nomme dans l’unité du cœur, %s (LDB 85 l.290 ; CRB 037 l.11)', (_nom, cat, attendu) => {
   banc.recomposer(cat());
   bataille(porte(REGARD), 5);

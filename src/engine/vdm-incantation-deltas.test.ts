@@ -18,7 +18,7 @@ import type { Combatant } from './types';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import {
-  overcastBudget,
+  overcastStepCost,
   extraTargetCapacity,
   overcastDurationParts,
   effectiveRangeMetres,
@@ -32,14 +32,14 @@ const OFF = catalogueDeTest(LIVRE_D_INCANTATION);
 const ON = catalogueDeTest({ ...LIVRE_D_INCANTATION, regles: { [RULE]: true } });
 
 describe('Surincantation révisée — `VDM 02 l.194-215`', () => {
-  it('budget : option OFF = +2 DR par pas (LDB 47) ; ON = le surplus DR par DR', () => {
-    expect(overcastBudget('arcane', 8, OFF)).toBe(4);
-    expect(overcastBudget('arcane', 8, ON)).toBe(8);
+  it('pas : option OFF = +2 DR (LDB 47) ; ON = DR par DR', () => {
+    expect(overcastStepCost('arcane', OFF)).toBe(2);
+    expect(overcastStepCost('arcane', ON)).toBe(1);
   });
 
   it('Bénédictions et Miracles restent au barème du Livre de base sous l’option', () => {
-    expect(overcastBudget('blessing', 12, ON)).toBe(6);
-    expect(overcastBudget('miracle', 12, ON)).toBe(6);
+    expect(overcastStepCost('blessing', ON)).toBe(2);
+    expect(overcastStepCost('miracle', ON)).toBe(2);
   });
 
   it('option OFF : le barème du Livre de base est intact (×initial par pas)', () => {

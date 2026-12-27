@@ -194,11 +194,11 @@ export interface RegardSurLaGrille { arrete: boolean; cache: boolean; couvertes:
 /** Ce que la scène, hors fumée, cache de la case `vers` à un œil ou une flamme à la hauteur `oeil` (m) dans la case `de` :
  *  chaque segment vers une hauteur visée s'arrête à un plancher (`plancherFranchi`), au sol plein (`Occ.sols`), à une masse
  *  hors des extrémités, à une arête dressée à sa hauteur (`areteFranchie`) ; au même étage, une arête occultante de cette
- *  couche arrête tout (`wallOnSight`). */
+ *  couche arrête tout (`wallOnSight`), sauf `parDessus`, où chacune ne vaut que sa hauteur. */
 export function regardSurLaGrille(
-  scene: Scene, cat: Catalogue, occ: Occ, de: Pt, vers: Pt, oeil: number, visees: readonly number[],
+  scene: Scene, cat: Catalogue, occ: Occ, de: Pt, vers: Pt, oeil: number, visees: readonly number[], parDessus = false,
 ): RegardSurLaGrille {
-  const z = de.z ?? 0, memeEtage = z === (vers.z ?? 0), murees = edgeBlockerOf(occ);
+  const z = de.z ?? 0, memeEtage = !parDessus && z === (vers.z ?? 0), murees = edgeBlockerOf(occ);
   if (memeEtage) {
     const murs = murees.get(z);
     if (murs && wallOnSight(scene, de, vers, z, murs, cat)) return { arrete: true, cache: true, couvertes: visees.length };

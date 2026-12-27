@@ -97,9 +97,8 @@ export const feuDeCoqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
       localisation: { label: 'partie gagnée' },
       pions: { label: 'États ajoutés', hint: 'S’ajoutent à un feu déjà pris. Vide : le dé de la table, sur une partie qui ne brûle pas encore' },
     }), ADMISSION_DU_FEU).optional(),
-    gate: structureDuDomaine(nommerChamps(z.strictObject({ parPion: z.union([z.number().int().positive(), tirageSchema]), bien: ref('cargo').optional() }), {
+    gate: structureDuDomaine(nommerChamps(z.strictObject({ parPion: z.union([z.number().int().positive(), tirageSchema]) }), {
       parPion: { label: 'Encombrement perdu par État et par Round' },
-      bien: { label: 'marchandise', hint: 'Vide : toute marchandise qui ne résiste pas au feu' },
     }), ADMISSION_DU_FEU).optional(),
   }), {
     localisation: { label: 'localisation' },
@@ -107,7 +106,7 @@ export const feuDeCoqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
     acces: { label: 'pour l’atteindre', hint: 'Le Test à réussir avant d’éteindre ce foyer. Vide : aucun' },
     auDe: { label: 'modificateur au dé', hint: 'S’ajoute au dé de l’intensité du feu' },
     gagne: { label: 'où le feu se répand', hint: 'Vide : un tirage de localisation' },
-    gate: { label: 'cargaison perdue' },
+    gate: { label: 'cargaison perdue', hint: 'Les marchandises qui ne résistent pas au feu' },
   }), ADMISSION_DU_FEU)).optional(),
 }), {
   ignifuges: { label: 'ne brûlent pas' },

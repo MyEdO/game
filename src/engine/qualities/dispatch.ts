@@ -43,9 +43,9 @@ type ClauseDObjet = NonNullable<QualityData['selonLObjet']>[number];
  *  VDM 05 *Défaut*) — retirées APRÈS la fusion de famille ; `passive` : ops passives conférées par cette
  *  même altération, lues au MÊME point que le `passive` d'un Atout de registre (`weaponPassiveOps`). */
 export type QualityCarrier = { qualities: QualityInstance[]; weaponGroup?: string | null; subType?: string | null; noFamilyQualities?: boolean;
-  removedQualities?: string[]; removedTypes?: ('atout' | 'defaut')[]; passive?: OpPassive[]; passifDArme?: OpPassive[]; visiereOuverte?: true;
+  removedQualities?: string[]; removedTypes?: ('atout' | 'defaut')[]; defautsEmpires?: true; passive?: OpPassive[]; passifDArme?: OpPassive[]; visiereOuverte?: true;
   /** La magie de l'objet dort (`ItemInstance.magieEndormie`) : ses Qualités propres d'objet magique n'agissent pas. */
-  magieEndormie?: string
+  magieEndormie?: ItemInstance['magieEndormie']
   /** Le type d'arme de l'objet : `type` d'une `Weapon`, `kind` d'un `ItemInstance`, lus par `selonLObjet`. */
   type?: string; kind?: string;
   /** L'id du catalogue de l'objet, dont se lit la forme d'une rune. */
@@ -125,9 +125,9 @@ const reveillee = (q: QualityInstance): QualityInstance => (q.rune?.dort ? { ...
 export const magieDeFicheEndormie = (it: Pick<ItemInstance, 'artefact' | 'magieEndormie'>): boolean =>
   it.artefact !== undefined && it.magieEndormie !== undefined;
 
-/** Ce qui endort la magie de l'objet `it`, si le groupe connaît l'objet : sa Particularité, sinon le sommeil d'une de ses runes. */
-export const raisonDuSommeil = (it: Pick<ItemInstance, 'identified' | 'magieEndormie' | 'qualities'>): { id: string } | SommeilDeRune | null =>
-  (it.identified === false ? null : it.magieEndormie !== undefined ? { id: it.magieEndormie } : it.qualities.find((q) => q.rune?.dort)?.rune?.dort ?? null);
+/** Ce qui endort la magie de l'objet `it`, si le groupe connaît l'objet : ce qui l'endort tout entière, sinon le sommeil d'une de ses runes. */
+export const raisonDuSommeil = (it: Pick<ItemInstance, 'identified' | 'magieEndormie' | 'qualities'>): NonNullable<ItemInstance['magieEndormie']> | SommeilDeRune | null =>
+  (it.identified === false ? null : it.magieEndormie !== undefined ? it.magieEndormie : it.qualities.find((q) => q.rune?.dort)?.rune?.dort ?? null);
 
 /** Les griefs que valent à son porteur les Qualités de l'objet `it`, sa magie endormie comprise : aucun de celles qu'une
  *  Qualité `sauf` de l'objet délie. ADE II 04 l.160, l.361, l.363 */
@@ -321,7 +321,7 @@ export function lignesDAttaqueDeLObjet(w: ObjetALignes, coup: CoupPorte, cat: Ca
 
 /** Une qualité de l'arme déclenche-t-elle un Critique pour ce jet ? (Empaleuse `critOnRoll` multiple de 10). */
 export function qualityCritTriggered(w: QualityCarrier | undefined, roll: number, cat: Catalogue = catalogueDuProcessus()): boolean {
-  for (const op of weaponPassiveOps(w, cat)) if (op.op === 'critOnRoll' && roll % op.mod === op.equals) return true;
+  for (const op of weaponPassiveOps(w, cat)) if (op.op === 'critOnRoll' && !op.subi && roll % op.mod === op.equals) return true;
   return false;
 }
 
@@ -368,9 +368,10 @@ export function ajoutALInitiativeEnCombat(w: QualityCarrier | undefined, cat: Ca
   return rollModSum(w, 'caracteristiqueDInitiative', cat, 'flatMod');
 }
 
-/** +DR à TOUT Test de défense (Parade ET Esquive) contre l'arme de l'attaquant (Lente +1, LDB 62 l.331). */
+/** +DR à TOUT Test de défense (Parade ET Esquive) contre l'arme de l'attaquant (Lente +1, LDB 62 l.331 ; empirée, VDM 05 l.326). */
 export function vsDefenseDRAdjust(attackerWeapon: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return rollModSum(attackerWeapon, 'defenseAdverse', cat);
+  const empire = attackerWeapon?.defautsEmpires && resolveQualities(attackerWeapon, cat).some((r) => r.caps?.slowStrike) ? 1 : 0;
+  return rollModSum(attackerWeapon, 'defenseAdverse', cat) + empire;
 }
 
 /** L'arme peut-elle tirer au Combat rapproché (Atout Pistolet) ? */
@@ -431,9 +432,9 @@ export function crewedTeamRedoublePenalty(w: QualityCarrier | undefined, cat: Ca
   return resolveQualities(w, cat).find((r) => r.caps?.crewedTeam !== undefined)?.caps?.crewedTeam;
 }
 
-/** LDB 62 l.335 ; AA 10 l.236-241 */
+/** LDB 62 l.335 ; AA 10 l.236-241 ; VDM 05 l.326 */
 export function reloadDRTarget(w: (QualityCarrier & { reload?: number }) | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return (w?.reload ?? 0) * (crewedTeamIndice(w, cat) >= 2 ? 2 : 1);
+  return (w?.reload ?? 0) * (crewedTeamIndice(w, cat) >= 2 ? 2 : 1) * (w?.defautsEmpires ? 2 : 1);
 }
 
 /** Ce que perd la PARADE contre l'arme de l'attaquant : −10 contre une arme Rapide si l'arme de parade ne l'est pas, ou ce
@@ -475,6 +476,7 @@ export function dangerousNine(w: QualityCarrier | undefined, roll: number, succe
     for (const d of r.caps?.fumbleDigits ?? []) digits.add(d);
   }
   if (crewedTeamIndice(w, cat) >= 4 && !w?.removedQualities?.includes('dangereuse')) digits.add(9);
+  if (w?.defautsEmpires && digits.size) digits.add(8); // VDM 05 l.326
   if (success || digits.size === 0) return false;
   return digits.has(roll % 10) || digits.has(Math.floor(roll / 10) % 10);
 }
@@ -487,7 +489,7 @@ export function magazineSize(w: QualityCarrier | undefined, cat: Catalogue = cat
 }
 
 /** Indice d'À répétition de `w`, undefined sans la qualité. CRB 086 l.296 ; LDB 62 l.229 */
-export function indiceDeRepetition(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number | undefined {
+function indiceDeRepetition(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number | undefined {
   const r = resolveQualities(w, cat).find((x) => x.caps?.magazine);
   return r ? r.indice ?? 1 : undefined;
 }
@@ -605,6 +607,11 @@ export function bouclierQuiCompte(
   const pa = indiceDeProtectrice(arme, 'paDeBouclier', attaque, cat);
   return pa > (tenu?.pa ?? 0) ? { arme, pa, localisations: ['tete', 'corps', brasDeLaMain('secondaire')] } : tenu;
 }
+
+/** `c` sans aucun de ses boucliers : ni objet Protecteur tenu, ni targe sanglée. HEPG 42 l.69 */
+export const sansBouclier = (c: PorteurDeBouclier, cat: Catalogue): PorteurDeBouclier => ({
+  weapons: c.weapons.filter((w) => !qualiteACapacite(w, 'parryAP', cat) && !qualiteACapacite(w, 'paDeBouclier', cat)),
+});
 
 /** `w` est une arme Défensive : une de ses qualités porte la capacité `bonusDOpposition`. LDB 62 l.240 ; CRB 086 l.218 */
 export function estDefensive(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {

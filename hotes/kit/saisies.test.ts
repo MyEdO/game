@@ -177,6 +177,8 @@ describe('la liste à choisir', () => {
       .toEqual([`${(innerHeight - 68 - 4 - 2 * haut - 50) / 2}px`, `${haut}px`, `${haut}px`]);
     panneau.querySelector('.colonne')!.dispatchEvent(new Event('scroll'));
     expect(panneau.hidden, 'ses colonnes défilent sans la replier').toBe(false);
+    document.querySelector('.liste-a-choisir > .tete')!.dispatchEvent(new Event('scroll'));
+    expect(panneau.hidden, 'son champ défile sans la replier').toBe(false);
     document.querySelector('main')!.dispatchEvent(new Event('scroll'));
     expect(panneau.hidden, 'ce qui défile hors d’elle la replie').toBe(true);
   });

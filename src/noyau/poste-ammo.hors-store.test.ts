@@ -7,9 +7,12 @@ import { resolveVolley } from '../engine/volley';
 import { serveChef } from './monde/shipPostes';
 import { applyOups } from './combatFlow';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import {
+  avanceEtapeCascade,
+  tomberLesDes,
+  draineCascade,
+} from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
-import { makeRNG } from '../engine/dice';
 import type { Combatant, ItemInstance, ShipPoste, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Applique } from '../engine/faits';
@@ -83,7 +86,7 @@ describe('Stock de munitions du poste (MDG 12 l.412-426)', () => {
     const aide = mkCrew('aide');
     const hull = mkHull(poste);
     serveChef(chef, poste);
-    const volley = resolveVolley(hull, [poste], 2, true, [chef, aide], makeRNG(5));
+    const volley = resolveVolley(hull, [poste], 2, true, [chef, aide]);
     expect(volley).toHaveLength(1);
     expect(volley[0].ammo!.label).toBe('Boulet et poudre');
     expect(volley[0].ammo!.uid).toBe('boulet');
@@ -106,6 +109,7 @@ describe('Stock de munitions du poste (MDG 12 l.412-426)', () => {
     const p = banc.getState().pendingShipBattery!;
     for (const part of p.participants) banc.getState().jetLancer('tirDeBatterie', part.id);
     banc.getState().jetValider('tirDeBatterie');
+    tomberLesDes(banc.getState);
     expect(poste.ammo![0].qty).toBe(1); // 2 → 1 : un boulet parti avec la bordée
   });
 
@@ -134,6 +138,7 @@ describe('Stock de munitions du poste (MDG 12 l.412-426)', () => {
     const p = banc.getState().pendingShipBattery!;
     banc.setState({ pendingShipBattery: { ...p, participants: p.participants.map((x) => ({ ...x, result: { roll: 95, target: 55, sl: -4 } })) } } as never);
     banc.getState().jetValider('tirDeBatterie');
+    tomberLesDes(banc.getState);
 
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'target')!.wounds.current).toBe(before); // aucune Blessure
     expect(poste.loaded).toBe(false); // … mais la pièce a fait feu : déchargée
@@ -211,7 +216,7 @@ describe('Munition FIXÉE AU CHARGEMENT — pièces d’artillerie', () => {
 
     // La SÉLECTION revient au boulet APRÈS le chargement : le coup déjà chargé ne change pas pour autant.
     poste.ammoUid = 'boulet';
-    const volley = resolveVolley(hull, [poste], 2, true, [chef, aide], makeRNG(5));
+    const volley = resolveVolley(hull, [poste], 2, true, [chef, aide]);
     expect(volley[0].ammo!.uid).toBe('mitraille'); // ce qui part = ce qui a été CHARGÉ
   });
 
@@ -230,7 +235,7 @@ describe('Munition FIXÉE AU CHARGEMENT — pièces d’artillerie', () => {
 
     expect(poste.loaded).toBe(false); // la pièce est muette tant qu'elle n'est pas rechargée
     expect(poste.loadedAmmoUid).toBeUndefined();
-    const volley = resolveVolley(hull, [poste], 2, true, [chef, aide], makeRNG(5));
+    const volley = resolveVolley(hull, [poste], 2, true, [chef, aide]);
     expect(volley[0].ammo!.uid).not.toBe('boulet');
   });
 

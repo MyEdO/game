@@ -345,7 +345,7 @@ describe('#1262 B4 — la sonde de murage de `pushCombatStep` est TUEUSE', () =>
  * L'ENJEU D'UN TIRAGE EST REQUIS AU TYPE (#1262 V2 L6) — `TableSpec.stake` a perdu son `?`
  * (`rollSeam.ts`), et le cliquet textuel a perdu son volet `table:` dans le même geste
  * (`cascade-step-stake-guard.test.ts`). Le murage n'est complet qu'à DEUX serrures : celle-ci ferme
- * les mints (`tableStep`/`tableStepDone`), et `revealStep.ts` ferme la 3ᵉ fabrique exemptée du lint
+ * le mint (`tableStep`), et `revealStep.ts` ferme la 3ᵉ fabrique exemptée du lint
  * ci-dessus — son `opts.table` accepte seulement une déclaration RÉSOLUE (`CascadeTableDone`), mesuré
  * par `reveal.hors-store.test.ts`. Ce qui remplace le scan doit MORDRE : la sonde rejoue les DEUX signatures sur
  * un programme TypeScript réel — requise, la directive est consommée ; optionnelle, elle devient

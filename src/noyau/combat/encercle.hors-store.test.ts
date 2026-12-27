@@ -20,6 +20,7 @@ import { regle, type Catalogue, type Composition } from '../../data/schemas/cata
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { terrainDeTest } from '../monde/sceneCatalogue.testkit';
 import type { Combatant, LigneDeModificateur, Weapon } from '../../engine/types';
+import { jeterLeD100 } from '../battleRng.testkit';
 
 /**
  * L'Encerclé (#6163) par la production, aux deux cœurs : la ligne de l'attaque (`attackEnv` → `attackModifiers` → jet),
@@ -81,7 +82,7 @@ describe('l’Encerclé à l’attaque : la rangée `encercle` à la place du Su
     const rng = battleRng();
     poserBattleRng({ ...desEnSuite([1, 99], { borne: true, ensuite: 1 }), graine: () => 0 });
     try {
-      const { res } = resolveAttack(etat(CAT_5E, combattants, PLAINE), adversaires[0], cible, EPEE)!;
+      const { res } = resolveAttack(etat(CAT_5E, combattants, PLAINE), adversaires[0], cible, EPEE, jeterLeD100)!;
       const detail = res.attackerDetail!;
       expect([...(detail.mods ?? []), ...(detail.modsDR ?? []), ...(detail.sources ?? [])].filter((l) => l.ref?.id === SUPERIORITE)).toEqual(ENCERCLE(CAT_5E));
     } finally { poserBattleRng(rng); }

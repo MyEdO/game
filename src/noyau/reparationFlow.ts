@@ -81,7 +81,7 @@ export function refusDeReparerParLeMetier(s: EtatDeReparation, uid: string, ajus
   if ('refus' in porte) return porte.refus;
   const travail = travailDeReparation(s, porte, ajuster);
   if (!travail) return { motif: ajuster ? 'inajustable' : 'irreparable', objet: dataLabel(itemLabel(porte.item, cat)) };
-  const groupe = candidatsDuTestEtendu(s, travail.test, travail.contexte);
+  const groupe = candidatsDuTestEtendu(s, travail.test, { contexte: travail.contexte });
   if ('refus' in groupe) return groupe.refus;
   const { atelier } = travail.reparation;
   const ctx = conditionCtxDe(s);
@@ -118,7 +118,7 @@ export function creerActionsDeReparation(get: Get, set: Set) {
         ouvrirLeTestEtenduDuGroupe(get, test, { ...(contexte ? { contexte } : {}), minutesParRound: MINUTES_PAR_TEST, outcome: { kind: 'reparationDObjet', meta: { itemUid: uid, ajuster } } });
         return;
       }
-      const groupe = candidatsDuTestEtendu(s, test, contexte);
+      const groupe = candidatsDuTestEtendu(s, test, { contexte });
       if ('refus' in groupe) return;
       const artisan = garanti(porteurParId(s, groupe.propose.id), groupe.propose.id, 'héros qui répare');
       get().ecrireAuJournal(rendreLesPA(get, set, uid, artisan.id, paARendre(porte.item, cat, pour), pour));

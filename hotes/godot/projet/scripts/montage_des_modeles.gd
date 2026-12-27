@@ -110,7 +110,7 @@ func vider() -> void:
 ## son entité, son corps hors de son cap (un virage ne le remonte pas), son `centre` à la hauteur 0, au `cap` de son
 ## corps, sa `flottaison` si elle en porte une ; chaque pose d'un décor
 ## sous sa `cle` (`PoseDeDecor.cle`), son élément monté nu (`DECOR_NU`), peint de sa `palette` et ses `caches` cachés
-## (`MontageDeVehicule.monter`), son `ancre` à son `piedM`, à son `cap` et son `biaisDeg`, sa `case`, `luminaire` s'il éclaire, la
+## (`MontageDeVehicule.monter`), son `ancre` à son `piedM`, à son `cap` et son `biaisDeg`, à son `echelle`, sa `case`, `luminaire` s'il éclaire, la
 ## `nappe` qui la porte et le `navire` qui l'emporte.
 static func _poses_servies(coques: Dictionary, decors: Dictionary) -> Dictionary:
 	var poses := {}
@@ -127,6 +127,8 @@ static func _poses_servies(coques: Dictionary, decors: Dictionary) -> Dictionary
 			var servie := {corps = corps, decor = prop, x = p.ancre.x, y = p.ancre.y, piedM = p.piedM, cap = p.cap, case = p.case}
 			if p.has("biaisDeg"):
 				servie.biaisDeg = p.biaisDeg
+			if p.has("echelle"):
+				servie.echelle = p.echelle
 			if p.has("luminaire"):
 				servie.luminaire = true
 			if p.has("nappe"):
@@ -232,10 +234,11 @@ func _placer(cle: String, scene: Node3D) -> void:
 
 
 ## La transformée de la scène de la pose `cle` à la pose `servie` : depuis le repère de sa scène nue, à l'échelle
-## métrique du plateau, le +Z de son repère tourné vers son cap et son biais (`PoseDeDecor.biaisDeg`), son origine au point de la carte de la pose, à la
+## métrique du plateau, le +Z de son repère tourné vers son cap et son biais (`PoseDeDecor.biaisDeg`), agrandie de son `echelle`, son origine au point de la carte de la pose, à la
 ## hauteur de son pied.
 func _transformee(cle: String, servie: Dictionary) -> Transform3D:
-	return _repere_a_l_echelle(cle).rotated(Vector3.UP, MiseEnPage.lacet_de_la_pose(MiseEnPage.LACETS_DES_CAPS[servie.cap], servie.get("biaisDeg", 0.0))).translated(_origine(servie))
+	var taille: float = servie.get("echelle", 1.0)
+	return _repere_a_l_echelle(cle).scaled(Vector3(taille, taille, taille)).rotated(Vector3.UP, MiseEnPage.lacet_de_la_pose(MiseEnPage.LACETS_DES_CAPS[servie.cap], servie.get("biaisDeg", 0.0))).translated(_origine(servie))
 
 
 ## Le repère de la scène nue de la pose `cle`, à l'échelle métrique du plateau.

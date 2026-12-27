@@ -164,7 +164,7 @@ export function coupesAuCaractere(fichiers) {
         let trouve = false
         const visiteUsage = (n) => {
           if (trouve) return
-          if (ts.isIdentifier(n) && n !== cible.constante.name && constanteDe(n) === cible.constante
+          if (ts.isIdentifier(n) && n !== cible.constante.name && n.text === cible.constante.name.text && constanteDe(n) === cible.constante
             && transmise(n, cible.caracteres)) trouve = true
           else n.forEachChild(visiteUsage)
         }

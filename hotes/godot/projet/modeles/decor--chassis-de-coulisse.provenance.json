@@ -1,0 +1,13 @@
+{
+  "model": "decor--chassis-de-coulisse.glb",
+  "model_sha256": "ef392b2c70ef899a49f9636f331bc67dcbc11be6618305e4923e1b604d4e254d",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -144,10 +144,10 @@ export const avecLeMontant = (libelle: string, montant?: Money): string => (mont
 /** Épellation française COMPLÈTE d'un montant (#354 : la notation canon « 10/– » n'est pas
  *  auto-explicative — « 10 pistoles d'argent » l'est). SOURCE UNIQUE pour le `title` de `<Coins>`,
  *  jamais dupliquée par écran. */
-export function spellMoney(m: Money): string {
-  const parts: string[] = [];
-  if (m.gold) parts.push(t('money.gold', { n: m.gold, s: m.gold > 1 ? 's' : '' }));
-  if (m.silver) parts.push(t('money.silver', { n: m.silver, s: m.silver > 1 ? 's' : '' }));
-  if (m.brass) parts.push(t('money.brass', { n: m.brass, s: m.brass > 1 ? 's' : '' }));
-  return parts.length ? parts.join(', ') : t('money.none');
-}
+export const spellMoney = (m: Money): string => epeler(m, 'money').join(', ') || t('money.none');
+
+/** Un montant en toutes lettres, sans le métal de ses pièces : « 5 pistoles 9 sous ». */
+export const argentEnMots = (m: Money): string => epeler(m, 'money.court').join(' ') || t('money.none');
+
+const epeler = (m: Money, forme: 'money' | 'money.court'): string[] =>
+  (['gold', 'silver', 'brass'] as const).filter((piece) => m[piece]).map((piece) => t(`${forme}.${piece}`, { n: m[piece], s: m[piece] > 1 ? 's' : '' }));

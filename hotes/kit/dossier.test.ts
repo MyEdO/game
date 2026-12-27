@@ -113,10 +113,10 @@ describe('le dossier d’une possession', () => {
     expect(textes(cadre(poser(sterne('etat', [])), 'profil'), '.c')).toEqual(['M5', 'CT–']);
   });
 
-  it('montre les traits par leur pictogramme et les puces de l’état en états', () => {
-    const page = poser(sterne('etat', [entite('traits', 'Traits', [{ ...entite('trait/0', 'Robuste', [{ type: 'ligne', id: 'texte', ton: 'neutre', texte: '+2 DR.', detail: null, touche: null }]), icone: 'nautique/coque' }]),
+  it('montre les séquelles et les traits par leur pictogramme et les puces de l’état en états', () => {
+    const page = poser(sterne('etat', [entite('sequelles', 'Séquelles', [entite('trait/0', 'Boiteux', [])]), entite('traits', 'Traits', [{ ...entite('trait/0', 'Robuste', [{ type: 'ligne', id: 'texte', ton: 'neutre', texte: '+2 DR.', detail: null, touche: null }]), icone: 'nautique/coque' }]),
       { ...puce('eau', 'Eau (L)', '2900'), couple: { rubrique: 'Eau douce', valeur: '2 900 L' } }, puce('avaries', 'Avaries', '2')]));
-    expect(textes(page, '.arme.trait .texte')).toEqual(['Robuste+2 DR.']);
+    expect(textes(page, '.arme.trait .texte')).toEqual(['Boiteux', 'Robuste+2 DR.']);
     expect(textes(page, '.etats .etat-n')).toEqual(['Eau douce2 900 L', 'Avaries2']);
   });
 
@@ -172,6 +172,19 @@ describe('le dossier d’une possession', () => {
     expect(textes(page, '.carte')).toEqual(['La MouetteCogue · 0 / 300 Enc à bord']);
     expect(textes(page, '.quantite .rubrique')).toEqual(['La Sterne et sa charge · 12 Enc']);
     expect(jeuDuClic(page.querySelector('.quantite .plaque'))).toEqual({ type: 'embarquer', args: ['p1', 'n1'] });
+  });
+
+  it('la liste d’attelage pressée dit les véhicules où la bête a sa place ; l’attelage dit chaque bête, sa charge, son palier et le geste qui la dételle', () => {
+    const liste: Choix = { type: 'liste', id: 'attelage', ton: 'neutre', libelle: 'Atteler', focus: false, refus: null, valeurs: [
+      { ...bouton('attelage/0', 'La Patache', { type: 'attelerLaBete', args: ['p1', 'v1'] }), page: entite('vehicule', 'La Patache', [figure('vehicule'), puce('modele', 'Modèle', 'Charrette'), jauge('charge', 'Charge (Enc.)', 4, 25)]) }] };
+    const attelage = entite('attelage', 'Attelage', [entite('bete/0', 'Grisette', [figure('bete'), puce('modele', 'Modèle', 'Mule'), jauge('charge', 'Charge (Enc.)', 17, 14), puce('palier', 'Surcharge, palier', '1'),
+      bouton('deteler/0', 'Dételer', { type: 'detelerLaBete', args: ['b1'] })])]);
+    const page = poser(sterne('etat', [puce('vitesse/pas', 'Pas', '4,5 km/h'), attelage], [liste]), 'attelage');
+    expect(textes(page, '.etat-n')).toEqual(['Pas4,5 km/h']);
+    expect(textes(page, '.embarquee .sous-titre')).toEqual(['Mule · 17 / 14 Enc · Surcharge, palier 1']);
+    expect(jeuDuClic(page.querySelector('.embarquee .plaque'))).toEqual({ type: 'detelerLaBete', args: ['b1'] });
+    expect([textes(page, '.quantite .rubrique'), page.querySelector('.quantite .plaque')?.textContent]).toEqual([['La Sterne'], 'Atteler à La Patache']);
+    expect(jeuDuClic(page.querySelector('.quantite .plaque'))).toEqual({ type: 'attelerLaBete', args: ['p1', 'v1'] });
   });
 
   it('dit les lots d’une charrette chargée et les porteurs de leur transfert aux mots de tout bien, sans cale ni navire', () => {

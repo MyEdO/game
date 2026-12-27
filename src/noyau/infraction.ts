@@ -50,7 +50,7 @@ import type { CascadeStep, CascadeStepMeta, CoupRetenu, GesteRetenu, SortDuCoup 
 import { refuserGeste } from './refusVisible';
 import { choiceStep, idDansLaSequence, openSequence, ouvrirLEtape, surfaceDeLEtape } from './rollSeam';
 import { siegeDe, tenuParUnHumain } from './sieges';
-import { spellAffinity } from './targetingModes';
+import { spellAffinity } from '../engine/polariteDesOps';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 // eslint-disable-next-line murs/marques -- #7680 : l'unique cast de la marque — délivrer le laissez-passer EST le corps de métier de la porte (cf. JSDoc de `LaissezPasser`).

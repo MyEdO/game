@@ -5,7 +5,7 @@ import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Ban
 import { battleRng, poserBattleRng } from './battleRng';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
-import { castCommitZone, runEnemyAI } from './combatFlow';
+import { castCommitZone, runEnemyAI, tirerLaBordeeDeLIA } from './combatFlow';
 import { initialNet } from './etat';
 import { modalOwnerOf } from './modalArbiter';
 import { fenetreDuJeu } from './combatAuto';
@@ -462,7 +462,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
   it('l’IA de coque ne lâche pas la bordée d’un servant que son dieu retient (MDG 14 l.128 ; LDB 40 l.25-31)', () => {
     const tirer = (conditions: Combatant['conditions']) => {
       batterie(conditions);
-      return [g().tirerLaBordee('ship', 'e'), vif('ship').postes![0].loaded ?? true, vif().sinPoints ?? 0];
+      return [tirerLaBordeeDeLIA(banc.getState, banc.setState, vif('ship'), vif('ship'), 'e'), vif('ship').postes![0].loaded ?? true, vif().sinPoints ?? 0];
     };
     expect([tirer([]), tirer(SURPRIS)]).toEqual([[true, false, 0], [false, true, 0]]);
   });

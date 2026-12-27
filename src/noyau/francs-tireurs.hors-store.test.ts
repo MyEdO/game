@@ -233,7 +233,7 @@ describe('les biens d’un franc-tireur', () => {
     expect(francTireur(franc(), cat)).toBeDefined();
     const lance = objet(franc(), 'lance-de-cavalerie');
     const REFUS = { motif: 'objetIncessible' };
-    const visite = { s: s(), m: { compagnie: s().compagnieDuGroupe } };
+    const visite = { s: s(), m: { compagnie: s().compagnieDuGroupe, archetype: 'general' } };
     expect(sellRefusal(lance, objetDuNarratif(s().campaignNarratif, cat), visite, cat)).toMatchObject(REFUS);
     expect(optionsDeTroc(s(), visite.m as never, objetDuNarratif(s().campaignNarratif, cat), cat).filter((x) => x.heroId === id && x.article.startsWith('lance'))).toEqual([]);
     expect(gestesDeLObjet(s(), id, lance.uid)).toMatchObject({ donner: { refus: REFUS }, poser: { refus: REFUS } });
@@ -251,7 +251,7 @@ describe('les biens d’un franc-tireur', () => {
     if (!s().party.some((h) => h.id === id)) auSiege(o, 'engagerLeHeros', [id]);
     const cat = s().catalogue;
     const de = (heros: string) => placeDuHeros(s(), heros)!.heros.items!;
-    const visite = { s: s(), m: { compagnie: s().compagnieDuGroupe } };
+    const visite = { s: s(), m: { compagnie: s().compagnieDuGroupe, archetype: 'general' } };
     const vente = (uid: string, heros: string) => sellRefusal(de(heros).find((i) => i.uid === uid)!, objetDuNarratif(s().campaignNarratif, cat), { ...visite, s: s() }, cat);
     const sienne = de(id).find((i) => i.trappingId === 'lance-de-cavalerie')!;
     const confiee = itemFromTrappingById('lance-de-cavalerie', idsDeTest, undefined, undefined, cat)!;

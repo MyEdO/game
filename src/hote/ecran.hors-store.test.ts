@@ -32,6 +32,7 @@ import { estUneCle, t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import type { Bouton, Entite } from './elements';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from '../noyau/banc.testkit';
+import { netDuTest } from '../noyau/contre-sort.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { LIVRE_DE_LA_BETE, TRAITS_DE_DRESSAGE, beteDressee } from '../noyau/betesDeFixture.testkit';
 import { runFlow } from '../noyau/combatEffects';
@@ -73,7 +74,7 @@ import { ouvrirDialogue } from '../noyau/dialogue';
 import type { Dialogue } from '../noyau/monde/scene';
 import { bancDeLInterlude } from '../noyau/interlude.testkit';
 import { craftCatalog, learnableTalents, orderCatalog } from '../engine/activities';
-import { formatMoney, fromBrass, toBrass } from '../engine/money';
+import { argentEnMots, formatMoney, fromBrass, toBrass } from '../engine/money';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { reglerLaPartie, retablirLaPartie } from '../noyau/reglesDeLaPartie.testkit';
 import type { Choix } from './elements';
@@ -545,12 +546,12 @@ it('un établissement à Échelon et à scène, sans offre, montre l’accueil d
 });
 
 describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => {
-  const corpsDuRecit = (travelRecap: Jeu['travelRecap'], structure?: 'palissade-de-pieux' | 'mur-en-pierre') => {
+  const corpsDuRecit = (travelRecap: Jeu['travelRecap'], structure?: 'palissade-de-pieux' | 'mur-en-pierre', net = ouvrirLeBanc().getState().net) => {
     const banc = ouvrirLeBanc();
     const scene = emptyScene('bourg', 2, 2);
     if (structure) scene.walls = [{ x: 0, y: 0, side: 'E', structure }];
     banc.setState({
-      scene, mode: 'exploration', battle: null, travelRecap,
+      scene, mode: 'exploration', battle: null, travelRecap, net,
       worldMap: {
         id: 'carte', label: 'Carte',
         places: [
@@ -563,8 +564,8 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     const etat = banc.getState();
     return zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
   };
-  const recit = (travelRecap: Jeu['travelRecap']) => {
-    return corpsDuRecit(travelRecap).filter((e) => e.id.startsWith('recit/')).map((e) => e.type === 'entite'
+  const recit = (travelRecap: Jeu['travelRecap'], net?: Jeu['net']) => {
+    return corpsDuRecit(travelRecap, undefined, net).filter((e) => e.id.startsWith('recit/')).map((e) => e.type === 'entite'
       ? [e.id, e.nom, e.elements.map((l) => (l.type === 'ligne' ? [l.texte, l.ton] : l.type))]
       : [e.id, ...(e.type === 'ligne' ? [e.texte, e.ton] : [e.type])]);
   };
@@ -577,6 +578,12 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     const event = { source: { table: table.id, id: table.entries[0].id! }, title: 'Une rencontre', text: 'Des pas dans la brume.', jet: { naturel: 3, effectif: 4 }, tone: 'echec' as const };
     const lignes = recit({ ...base, status: 'arrived', km: 30, kmDone: 30, days: [{ ...jour, lines: [], events: [event] }] });
     expect(lignes).toContainEqual(['recit/jour/0', expect.any(String), [[expect.stringMatching(/^Une rencontre .*3 → 4$/), 'echec'], [event.text, 'neutre']]]);
+  });
+
+  it('une ligne du jour réservée à un siège ne se lit qu’à lui', () => {
+    const secrete = { entree: { ...entreeDeNarration(fixtureText('Un secret.')), auSiegeDe: 'mage' } };
+    const lues = [0, 1].map((siege) => JSON.stringify(recit({ ...base, status: 'interrupted', km: 12, kmDone: 11.7, days: [{ ...jour, lines: [...jour.lines, secrete] }] }, netDuTest('hote', siege, 'mage'))));
+    expect(lues.map((l) => [l.includes('La route est calme.'), l.includes('Un secret.')])).toEqual([[true, false], [true, true]]);
   });
 
   it('le vent, la dérive, l’échouage et le barreur absent au fleuve se disent par le chrome du jour', () => {
@@ -755,6 +762,19 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
     expect(partie('al-zahr').map((c) => c.nom)).toEqual(['gameId', 'opponent', 'stakeBrass', 'tablePlayers']);
   });
 
+  it('la table d’un PNJ qui a proposé la partie se joue contre lui, sans adversaire à choisir', () => {
+    const [hero] = tousLesHerosDeScenario(idsDeTest);
+    const joueuse = { id: 'joueuse', kind: 'personnage' as const, pos: { x: 2, y: 2 }, label: 'La joueuse', tavernGame: { id: 'dominos' }, statblock: { type: 'statblock' as const, label: 'La joueuse', char: { ...hero.characteristics } } };
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'jeux-de-taverne': true }), etat: { party: [hero], scene: { ...emptyScene('salle'), entities: [joueuse] } } });
+    banc.actions.ouvrirLesJeux(joueuse.id);
+    const s = banc.getState();
+    const z = zonesDeLEcran(s, projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(s), null, null, []);
+    const table = z['fenetre.corps'].find((e) => e.id === 'taverne/jeu/dominos');
+    expect(table?.type === 'entite' && table.elements[0]).toMatchObject({ type: 'formulaire', libelle: `${hero.label} joue contre La joueuse`, champs: [{}, { champs: [
+      { nom: 'gameId' }, { nom: 'opponent', type: 'fixe', valeur: { kind: 'pnj', id: joueuse.id } }, { nom: 'stakeBrass' },
+    ] }] });
+  });
+
   it('le blizzard au campement : le temps de chien en alerte, puis ce qui attend la dormeuse, dans l’ordre', () => {
     expect(nuit({ weather: 'blizzard', hemorragique: true, rien: true })).toEqual({
       corps: [['scene/moment', 'Campement — Le relais', 'neutre'], ['repos/temps', 'Temps de chien', 'alerte']],
@@ -793,7 +813,7 @@ describe('la conversation à l’écran (`Projection.conversation`, #4574)', () 
     expect(zones['dialogue.orateur'].map((l) => l.texte)).toEqual(['Isolde']);
     expect(zones['dialogue.reponses'].map((b) => [b.id, b.libelle, b.refus])).toEqual([
       ['reponse/sonder', '[Intuition — Difficile (−20)] La sonder', null],
-      ['reponse/chambre', 'Prendre une chambre 5/–', 'Pas assez d’argent : il faut 5/–.'],
+      ['reponse/chambre', 'Prendre une chambre 5/–', 'Pas assez d’argent : il faut 5 pistoles.'],
       ['reponse/partir', 'Partir', null],
     ]);
   });
@@ -868,7 +888,7 @@ describe('la fiche à l’écran compose ses données (`fiche.porteur`, `fiche.o
       const zones = (objet: string) => zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), { fiche: { porteur: heros.id, objet } }, null, []);
       const enMonnaie = formatMoney({ gold: 1, silver: 2, brass: 3 });
       const z = zones(bourse.uid);
-      expect(z['fiche.porteur'][0].elements.find((e) => e.id === 'bourse'), 'la bourse du héros').toMatchObject({ libelle: t('ecran.bourse'), valeur: enMonnaie });
+      expect(z['fiche.porteur'][0].elements.find((e) => e.id === 'bourse'), 'la bourse du héros').toMatchObject({ libelle: t('ecran.bourse'), valeur: argentEnMots({ gold: 1, silver: 2, brass: 3 }) });
       expect(z['fiche.objet'][0].elements.find((e) => e.id === 'argent'), 'l’argent de la Bourse').toMatchObject({ libelle: enMonnaie });
       expect(zones(dague.uid)['fiche.objet'][0].elements.find((e) => e.id === 'contenant'), 'le contenant de la dague')
         .toMatchObject({ libelle: t('ecran.objet.contenant', { contenant: itemLabel(besace) }) });

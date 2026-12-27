@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { applyCriticalToTarget, applyStructureCriticalToTarget } from '../noyau/combatFlow';
+import { applyCriticalToTarget, ouvrirLeCritiqueDeStructure } from '../noyau/combatFlow';
 import { ouvrirLesCritiques } from '../noyau/critiqueDeNavire';
 import { subirLesCritiques } from '../noyau/critiqueDeNavire.testkit';
 import { findVehicleById } from '../data';
@@ -12,7 +12,6 @@ import { evLines } from '../noyau/combatLog';
 import type { EntreeDuJournal, LigneDuJournal } from '../noyau/index';
 import { testScene } from '../scenes/test-fixture';
 import { resolveCritique } from '../engine/critical';
-import { desEnSuite } from '../engine/dice.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { zonesDeLEtat } from './ecran.testkit';
@@ -64,12 +63,8 @@ describe('la prose d’une rangée de Critique : l’hôte la lit dans la donné
   const cas: [string, string, (log: EntreeDuJournal[]) => void][] = [
     ['combattant (LDB 18)', PROSE.combattant, (log) => {
       const { H, E } = enPlace();
-      const crit = resolveCritique('ldb', H, 'tete', desEnSuite([5], { boucle: true }), { forcedRoll: 63 }, banc.getState().catalogue);
+      const crit = resolveCritique('ldb', H, 'tete', { forcedRoll: 63 }, banc.getState().catalogue);
       applyCriticalToTarget(H, 'tete', 0, log, banc.setState, { get: banc.getState, prerolled: crit, ctx: { attackerId: E.id, attackerKind: 'ennemi' } });
-    }],
-    ['Structure (AA 10)', PROSE.structure, (log) => {
-      const { H, E } = enPlace();
-      applyStructureCriticalToTarget(banc.getState, banc.setState, E, { attackerId: H.id, attackerKind: 'heros' }, log, { forcedRoll: 40 });
     }],
   ];
   it.each(cas)('fenêtre : %s', (_, prose, appliquer) => {
@@ -96,12 +91,17 @@ describe('la prose d’une rangée de Critique : l’hôte la lit dans la donné
     expect(journal.filter((texte) => texte?.includes(PROSE.navire)), 'le journal ne recopie pas la prose').toEqual([]);
   });
 
-  it('journal de combat, Structure entre ennemis (sans fenêtre) : la ligne du Critique porte la prose au détail', () => {
-    const { E } = enPlace();
-    const log: EntreeDuJournal[] = [];
-    applyStructureCriticalToTarget(banc.getState, banc.setState, E, { attackerId: 'autre', attackerKind: 'ennemi' }, log, { forcedRoll: 40 });
-    expect(banc.getState().pendingCascade, 'aucune fenêtre : seul le journal le dit').toBeNull();
-    expect(journalDeCombatRendu(log).map((l) => [l.texte, l.detail])).toEqual([['Critique de Structure : Fixture fixture-structure.', PROSE.structure]]);
+  it('Structure (AA 10) : la rangée tirée dit sa prose dans la fenêtre de son étape, et au détail de sa ligne de journal', () => {
+    const { H, E } = enPlace();
+    const avant = banc.getState().battle!.log.length;
+    ouvrirLeCritiqueDeStructure(banc.getState, banc.setState, E, 0, { auteurId: H.id });
+    const { participants, cursor } = banc.getState().pendingCascade!;
+    banc.getState().jetImposerLeResultat('cascadeTirage', 40, participants[cursor].id);
+    const corps = zonesDeLEtat(banc.getState())['fenetre.corps'];
+    expect(corps.flatMap((e) => (e.type === 'ligne' ? [e.texte] : [])), 'la fenêtre dit exactement la prose de la rangée').toEqual([PROSE.structure]);
+    banc.getState().jetValider('cascade');
+    const log = banc.getState().battle!.log.slice(avant).map((l) => l.entree).filter((e) => e.sorte === 'critiqueDeStructure');
+    expect(journalDeCombatRendu(log).map((l) => [l.texte, l.detail])).toEqual([['Critique de Structure : Fixture fixture-structure. (dé fixé)', PROSE.structure]]);
   });
 
   it('journal de partie, Critique du navire de campagne en mer : la ligne du Critique porte la prose au détail', () => {

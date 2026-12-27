@@ -23,7 +23,7 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { deDeLaTableTiree, findTableEntryIndex, tableOuverte, type DeDeTable } from './tables';
 import { DE_DIX, type DiceSpec, type LancerUnDe } from './dice';
-import { etatDeLaJauge, jaugeDuCatalogue, type JaugesPortees } from './jauges';
+import { etatDeLaJauge, jaugeDuCatalogue, scoreLu, type JaugesPortees } from './jauges';
 import type { Difficulty } from './types';
 import type { MeteoImposee } from '../data/schemas/grammaire/valeurs';
 import type { AggravationMeteo } from './ops';
@@ -64,7 +64,7 @@ export const modificateursAuCarenage = (mods: readonly ModificateurDuNavire[] | 
 export const sommeDesModificateurs = (mods: readonly ModificateurDuNavire[] | undefined, now: number, axe: 'm' | 'manDR'): number =>
   modificateursActifs(mods, now).reduce((s, m) => s + (m[axe] ?? 0), 0);
 /** Les météos imposées encore actives à la minute `now`, dans leur ordre de pose. PUR. */
-export const meteosActives = (meteos: readonly MeteoImposeeDuNavire[] | undefined, now: number): MeteoImposeeDuNavire[] =>
+export const meteosActives = <M extends { jusqua: number }>(meteos: readonly M[] | undefined, now: number): M[] =>
   (meteos ?? []).filter((m) => m.jusqua > now);
 
 /** Un Événement de bord ou d'escale (MDG 15 l.134, l.243), joué par `runFlow` (`consequence`). */
@@ -115,6 +115,7 @@ const BAREMES_DE_SURCHARGE: Record<ProcedureDeVoie, (cat: Catalogue) => BaremeDe
   route: surchargeDesBateaux,
   fleuve: (cat) => navigationFluviale(cat).surcharge,
   mer: surchargeDesBateaux,
+  plongee: surchargeDesBateaux,
   air: (cat) => navigationAerienne(cat).surcharge,
 };
 
@@ -172,7 +173,7 @@ export function overloadMaxEnc(capacity: number, procedure: ProcedureDeVoie, cat
 
 /** Le score d'Humeur de Manann parmi les jauges `portees` d'un navire : celui de la jauge que désigne `humeur.jauge`. */
 export const scoreDHumeur = (portees: JaugesPortees | undefined, cat: Catalogue): number =>
-  etatDeLaJauge(portees, jaugeDuCatalogue(evenementsMaritimes(cat).humeur.jauge.id, cat)).score;
+  scoreLu(etatDeLaJauge(portees, jaugeDuCatalogue(evenementsMaritimes(cat).humeur.jauge.id, cat)));
 
 // ── Événements (l.89 + l.127-129) ────────────────────────────────────────────────────────────────
 

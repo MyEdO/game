@@ -5,7 +5,7 @@
  */
 import { catalogueDu } from '../../engine/catalogueDu';
 import { BIBLIOTHEQUE } from '../../data/_racines-vivantes.generated';
-import { composer } from '../../data/schemas/catalogue/catalogue';
+import { composer, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc, type Banc } from '../banc.testkit';
 import { reposerPaquetDeCampagne } from '../monde/registreDesScenes';
 import { seedBattleRng } from '../battleRng';
@@ -23,15 +23,15 @@ export function sauverLeBanc(banc: Banc): string {
 }
 
 /** Charge la save `texte` sur le banc ouvert, qui en enregistre le paquet de campagne (`reposerPaquetDeCampagne`) ;
- *  lève si elle est refusée. */
-export function chargerSurLeBanc(banc: Banc, texte: string): void {
+ *  lève si elle est refusée. `catalogue`, celui d'une partie de fixture que la bibliothèque ne recompose pas. */
+export function chargerSurLeBanc(banc: Banc, texte: string, catalogue?: Catalogue): void {
   const cat = catalogueDu(banc.getState());
   const lue = lireSave(texte, null, cat);
   if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
   const { etat, regles, graine } = chargerLaSave(lue, cat);
   banc.setState(etat);
   reposerPaquetDeCampagne(etat.campaignDoc);
-  banc.recomposer(composer(BIBLIOTHEQUE, { ...cat.composition, regles }));
+  banc.recomposer(catalogue ?? composer(BIBLIOTHEQUE, { ...cat.composition, regles }));
   seedBattleRng(graine);
 }
 

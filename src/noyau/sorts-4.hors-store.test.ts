@@ -1,0 +1,319 @@
+/**
+ * LES SORTS DU LIVRE DE BASE, joués au cœur 4 et au cœur 5 : chacun fait ce que son livre annonce. LDB 47 ; LDB 48 ; CRB 070 ;
+ * CRB 071
+ */
+import { describe, expect, it } from 'vitest';
+import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { lesDesA } from './battleRng.testkit';
+import { draineCascade } from './cascade.testkit';
+import { jouerLesFinsDEffet } from './combat/triggeredTest';
+import { donnerUnTourNeuf } from './combatDeTest.testkit';
+import { advanceTurn, applyCast, castTargetBlock, commitPlacedZone, effectiveSpellOf, etatDeTourNeuf } from './combatFlow';
+import { magieDuLieu } from './magieDuLieu';
+import { decorVise } from './monde/decorVise';
+import { emptyScene, isWalkable, leFeuBrule, type Scene, type SceneEntity } from './monde/scene';
+import { casesContiennent, discTiles } from './monde/zones';
+import { aiDriven } from './netOwnership';
+import { auCombat, incanter, valider } from './optionsDeSurincantation.testkit';
+import { payeurDeLaRelance } from './relanceImposee';
+import { chanceDisponible } from './reserveCommune';
+import { sceneLightSources } from './visionState';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { hasCondition, stacks } from '../engine/conditions';
+import { dissipateSpell } from '../engine/dispel';
+import { detourneDe } from '../engine/engagement';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { castBlockedBy, lignesDuTestDeMagie, type CastResult } from '../engine/magic';
+import { applyOps, incomingTestLines } from '../engine/ops';
+import { vivresAssuresParmi } from '../engine/provisions';
+import { campOf } from '../engine/relations';
+import { possesses } from '../engine/skills';
+import { drFixe } from '../engine/tests.testkit';
+import { incomingDamageNullified } from '../engine/mitigation';
+import { immuneToSpellDomain } from '../engine/traits/dispatch';
+import { sommeDesModificateursDR, type Combatant, type ItemInstance } from '../engine/types';
+import { texteAuJournal } from '../hote/journal';
+import { PASSE } from './laissezPasser.testkit';
+
+type Coeur = '4e' | '5e';
+const COEURS: Coeur[] = ['4e', '5e'];
+const FM = 40;
+const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });
+const pion = (id: string, kind: Combatant['kind'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id, label: id, kind, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), characteristics: { 'force-mentale': FM, intelligence: 40, endurance: 30, initiative: 40 }, ...plus,
+} as Partial<Combatant>);
+const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'heros', 5, plus);
+const prop = (id: string, props: string, x: number, y = 5): SceneEntity => ({ id, kind: 'prop', decor: { id: props }, pos: { x, y } }) as SceneEntity;
+const objet = (id: string): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id });
+
+function ouvrir(coeur: Coeur, tous: Combatant[], scene: Partial<Scene> = {}, enCombat = true): Banc {
+  const catalogue = coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc(SANS_DEROUTE);
+  const banc = ouvrirLeBanc({ catalogue, ...(coeur === '5e' ? { jeu: JEU_DE_TEST_5E } : {}), desFixes: true });
+  for (const c of tous) if (c.items?.length) recomputeLoadout(c, catalogue);
+  const order = tous.map((c) => c.id);
+  banc.setState({
+    mode: enCombat ? 'battle' : 'exploration', scene: { ...emptyScene('scene-test', 30, 11), metresPerTile: 1, ...scene }, gameTime: 720, journal: [], partyPos: { x: 5, y: 5 },
+    party: tous.filter((c) => c.kind === 'heros'),
+    battle: enCombat ? { ...etatDeTourNeuf(), combatants: tous, order, baseOrder: order, turn: 0, round: 1, log: [], over: null } : null,
+  });
+  return banc;
+}
+const lu = (b: Banc, id: string): Combatant => (b.getState().battle?.combatants ?? b.getState().party).find((c) => c.id === id)!;
+const cat = (b: Banc) => b.getState().catalogue;
+interface Lancer { sur?: string[]; decor?: string; choix?: string; centre?: { x: number; y: number }; rayon?: number; dr?: number; option?: number; objet?: string; cap?: string }
+/** `mage` lance `id`, réussi à `dr` DR, et joue ses étapes. */
+function lancer(b: Banc, id: string, { sur = ['mage'], decor, choix, centre, rayon = 2, dr = 0, option, objet: uid, cap }: Lancer = {}): void {
+  const auteur = lu(b, 'mage');
+  const spell = effectiveSpellOf({ spellId: id, effetAuChoix: choix, directionDePoussee: cap } as Parameters<typeof effectiveSpellOf>[0], auteur, cat(b))!;
+  const cibles = decor ? [decorVise(b.getState().scene, decor, cat(b))!] : sur.map((x) => lu(b, x));
+  applyCast(b.getState, b.setState, PASSE, auteur, cibles, spell, jet(dr), false, undefined, {
+    ...(option ? { drDOption: option } : {}),
+    ...(uid ? { objetsVises: { [cibles[0].id]: uid } } : {}),
+    ...(centre ? { pose: { centre, cases: discTiles(centre, rayon), forme: { kind: 'disque', rayon } } } : {}),
+  });
+  draineCascade(b.getState, 200, undefined, (e) => (e.options?.some((o) => o.key === choix) ? choix : undefined));
+}
+const dites = (b: Banc): string => {
+  const s = b.getState();
+  return [...s.journal, ...(s.battle?.log ?? []).map((e) => e.entree)].flatMap((e) => texteAuJournal(e, s) ?? []).join('\n');
+};
+const finDuRound = (b: Banc): void => {
+  b.setState((s) => ({ battle: { ...s.battle!, turn: s.battle!.order.length - 1 } }));
+  advanceTurn(b.getState, b.setState);
+  draineCascade(b.getState, 40);
+  if (b.getState().pendingRoundStart) b.getState().fenetreValider('debutDuRound');
+};
+/** Le geste que `id` offre au mage, son Test au dé 1. */
+function jouerLeGeste(b: Banc, id: string): void {
+  donnerUnTourNeuf(b, 'mage');
+  b.getState().jouerLeGesteOffert('mage', `spells/${id}`);
+  draineCascade(b.getState, 20, (e) => (e.target != null ? 1 : undefined));
+}
+const TEST_DE = (c: Combatant, quoi: string, b: Banc, milieu?: 'rural' | 'urbain') => incomingTestLines(c, { skill: { id: quoi } }, milieu as never, cat(b));
+
+describe('la Magie mineure', () => {
+  it.each(COEURS)('Alerte dit le danger de l’objet visé, sans l’identifier (%s)', (c) => {
+    const b = ouvrir(c, [mage({ items: [objet('dague'), { ...objet('hallebarde'), identified: false }] }), pion('e', 'ennemi', 20)]);
+    lancer(b, 'alerte', { objet: 'dague' });
+    expect(dites(b)).toContain('ni poison ni piège');
+    lancer(b, 'alerte', { objet: 'hallebarde' });
+    expect(lu(b, 'mage').items!.map((i) => i.identified)).toEqual([undefined, false]);
+  });
+
+  it('Amitié animale lie une bête plus petite que soi, et elle seule', () => {
+    const BESTIAL = { id: 'bestial' }, bete = (id: string, x: number, size: string, ...traits: object[]) => pion(id, 'ennemi', x, { size, traits } as never);
+    const b = ouvrir('4e', [mage(), bete('petite', 6, 'petite', BESTIAL), bete('grande', 7, 'grande', BESTIAL), bete('gobelin', 8, 'petite')]);
+    for (const x of ['petite', 'grande', 'gobelin']) lancer(b, 'amitie-animale', { sur: [x] });
+    expect(['petite', 'grande', 'gobelin'].map((x) => campOf(lu(b, x)))).toEqual(['groupe', 'hostile', 'hostile']);
+    expect(aiDriven(b.getState(), lu(b, 'petite'))).toBe(true);
+  });
+
+  it.each(COEURS)('Coup de vent souffle la petite flamme visée, pas un grand feu ni sa voisine (%s)', (c) => {
+    const b = ouvrir(c, [mage()], { entities: [prop('brasero', 'brasero', 7), prop('voisin', 'brasero', 8), { ...prop('camp', 'feu-camp', 9), light: { radiusM: 20 } }] });
+    const brulent = () => ['brasero', 'voisin', 'camp'].map((id) => leFeuBrule(b.getState().scene!, id));
+    for (const d of ['brasero', 'camp']) lancer(b, 'coup-de-vent', { decor: d });
+    expect(brulent()).toEqual([false, true, true]);
+    const spell = effectiveSpellOf({ spellId: 'coup-de-vent' } as never, lu(b, 'mage'), cat(b))!;
+    expect(castTargetBlock(b.getState, lu(b, 'mage'), spell as never, lu(b, 'mage'))?.refus.motif).toBe('sansObjetVise');
+  });
+
+  it.each(COEURS)('Créer un petit animal amène celui que le lanceur choisit, et rien sans animal des environs (%s)', (c) => {
+    const b = ouvrir(c, [mage()], { milieux: ['prairie'] } as never);
+    lancer(b, 'creer-un-petit-animal', { choix: 'aucun' });
+    expect(b.getState().battle!.combatants).toHaveLength(1);
+    lancer(b, 'creer-un-petit-animal', { choix: 'lapin' });
+    const [, ...venus] = b.getState().battle!.combatants;
+    expect(venus.map((x) => [x.creatureId, campOf(x)])).toEqual([['lapin', 'neutre']]);
+  });
+
+  it.each([['lampes', 20], ['torches', 10]] as const)('Feux follets : des %s éclairent à %i mètres et suivent un Test de Focalisation', (choix, rayon) => {
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 20)], { ambiance: 'exterieur' });
+    const zone = () => b.getState().battle!.zones![0];
+    lancer(b, 'feux-follets', { choix, centre: { x: 10, y: 5 }, rayon: 1 });
+    while (b.getState().pendingZoneADeplacer) commitPlacedZone(b.getState, b.setState, { x: 10, y: 5 });
+    expect(sceneLightSources(b.getState()).map((l) => l.radiusTiles)).toContain(rayon);
+    jouerLeGeste(b, 'feux-follets');
+    commitPlacedZone(b.getState, b.setState, { x: 14, y: 5 });
+    expect([10, 14].map((x) => casesContiennent(zone().tiles, { x, y: 5 }, b.getState().scene, cat(b)))).toEqual([false, true]);
+  });
+
+  it.each(COEURS)('Flamme magique éclaire, et allume ce que le lanceur touche (%s)', (c) => {
+    const b = ouvrir(c, [mage(), pion('e', 'ennemi', 20)], { entities: [prop('contact', 'brasero', 6), prop('loin', 'brasero', 9)] });
+    for (const d of ['contact', 'loin']) lancer(b, 'coup-de-vent', { decor: d });
+    lancer(b, 'flamme-magique');
+    expect(lu(b, 'mage').activeEffects!.flatMap((e) => (e.light ? [[e.light.radiusM, e.light.feu]] : []))).toEqual([[10, true]]);
+    jouerLeGeste(b, 'flamme-magique');
+    expect(['contact', 'loin'].map((id) => leFeuBrule(b.getState().scene!, id))).toEqual([true, false]);
+  });
+
+  it.each([['4e', [-30], []], ['5e', [], [-3]]] as const)('Pas léger gêne le Pistage en milieu rural (%s)', (c, cible, dr) => {
+    const b = ouvrir(c, [mage()]);
+    lancer(b, 'pas-leger');
+    const lignes = (quoi: string, milieu: 'rural' | 'urbain') => { const l = TEST_DE(lu(b, 'mage'), quoi, b, milieu); return [l.surLaCible.map((x) => x.value), l.surLeDR.map((x) => x.dr)]; };
+    expect([lignes('pistage', 'rural'), lignes('pistage', 'urbain'), lignes('perception', 'rural')]).toEqual([[cible, dr], [[], []], [[], []]]);
+  });
+
+  it.each(COEURS)('Putréfaction pourrit un objet organique léger, ou use le cuir (%s)', (c) => {
+    const b = ouvrir(c, [mage(), pion('e', 'ennemi', 6, { items: [{ ...objet('justaucorps-de-cuir'), equipped: true }, objet('ration')] })]);
+    const cuir = () => Object.values(lu(b, 'e').armour).reduce((n, pa) => n + pa, 0);
+    const avant = cuir();
+    lancer(b, 'putrefaction', { sur: ['e'], choix: 'objet', objet: 'ration' });
+    expect([lu(b, 'e').items!.find((i) => i.uid === 'ration')?.destroyed, cuir()]).toEqual([true, avant]);
+    lancer(b, 'putrefaction', { sur: ['e'], choix: 'cuir' });
+    expect(cuir()).toBe(avant - 1);
+  });
+
+  it.each(COEURS)('Repères dit où est le nord ; Source assure l’eau du jour, pas les vivres (%s)', (c) => {
+    const b = ouvrir(c, [mage()], {}, false);
+    lancer(b, 'reperes');
+    expect(dites(b)).toMatch(/nord/i);
+    lancer(b, 'source');
+    const eau = () => lu(b, 'mage').activeEffects!.flatMap((e) => e.eauAssuree ?? []);
+    expect([eau(), vivresAssuresParmi(b.getState().party)]).toEqual([[true], false]);
+    b.getState().avancerLHorloge(24 * 60);
+    expect(eau()).toEqual([]);
+  });
+
+  it.each(COEURS)('Tendre l’oreille livre ce que la cible médite (%s)', (c) => {
+    const b = ouvrir(c, [mage(), pion('e', 'ennemi', 12)]);
+    lancer(b, 'tendre-l-oreille', { sur: ['e'] });
+    expect(dites(b)).toContain('e veut votre perte');
+  });
+});
+
+describe('la Magie des Arcanes', () => {
+  it('Bouclier magique donne son DR à la seule dissipation, le temps du Sort', () => {
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 12)]);
+    const dr = (kind: 'dissipation' | 'incantation') => sommeDesModificateursDR(lignesDuTestDeMagie(lu(b, 'mage'), kind, 'porteur', { spell: effectiveSpellOf({ spellId: 'carreau' } as never, undefined, cat(b)), env: magieDuLieu(b.getState(), lu(b, 'mage')) } as never, cat(b)));
+    lancer(b, 'bouclier-magique');
+    expect([dr('dissipation'), dr('incantation')]).toEqual([4, 0]);
+    for (let i = 0; i < 4; i++) finDuRound(b);
+    expect(dr('dissipation')).toBe(0);
+  });
+
+  it.each(COEURS)('Déplacement d’objet mène un décor au cap choisi, et pas un personnage (%s)', (c) => {
+    const b = ouvrir(c, [mage(), pion('e', 'ennemi', 20)], { entities: [prop('caisse', 'caisse', 8, 3)] });
+    lancer(b, 'deplacement-d-objet', { decor: 'caisse', cap: 'E', dr: 2 });
+    expect(b.getState().scene!.entities[0].pos).toMatchObject({ x: 12, y: 3 });
+    lancer(b, 'deplacement-d-objet', { decor: 'caisse', cap: 'E', dr: 2, option: 2 });
+    expect(b.getState().scene!.entities[0].pos).toMatchObject({ x: 20, y: 3 });
+    const spell = effectiveSpellOf({ spellId: 'deplacement-d-objet' } as never, lu(b, 'mage'), cat(b))!;
+    expect(castTargetBlock(b.getState, lu(b, 'mage'), spell as never, lu(b, 'e'))?.refus.motif).toBe('sansObjetVise');
+  });
+
+  it.each([[5, 12], [90, 8]] as const)('Déplacement d’objet : l’adversaire au contact de l’objet le retient d’un Test opposé ; à %i en Force, il finit en %i (LDB 47 l.400)', (force, x) => {
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 8, { pos: { x: 8, y: 4 }, characteristics: { force } } as never), pion('loin', 'ennemi', 25)], { entities: [prop('caisse', 'caisse', 8, 3)] });
+    lesDesA(50, 50, () => lancer(b, 'deplacement-d-objet', { decor: 'caisse', cap: 'E', dr: 2 }));
+    expect(b.getState().scene!.entities[0].pos).toMatchObject({ x, y: 3 });
+  });
+
+  it('Pont jette un sol sur l’eau, puis l’eau revient', () => {
+    const vide = emptyScene('scene-test', 30, 11);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 25)], { layers: [{ ...vide.layers[0], tiles: vide.layers[0].tiles.map((t, i) => (i % 30 === 12 ? 'eau' : t)) }] });
+    const passe = () => isWalkable(b.getState().scene!, 12, 5, 0, undefined, cat(b));
+    expect(passe()).toBe(false);
+    lancer(b, 'pont', { centre: { x: 12, y: 5 } });
+    expect(passe()).toBe(true);
+    for (let i = 0; i < 4; i++) finDuRound(b);
+    expect(passe()).toBe(false);
+  });
+
+  it.each([['oui', true, true], ['non', false, false]] as const)('Corrosive Blood, « %s » : le Trait, ou le sang purgé', (choix, trait, malade) => {
+    const b = ouvrir('5e', [mage({ diseases: [{ id: 'infection-du-sang', label: 'Infection du sang', symptoms: [] }] } as never)], {}, false);
+    lancer(b, 'sang-corrosif', { choix });
+    const m = lu(b, 'mage');
+    expect([!!m.traits?.some((t) => t.id === 'sang-corrosif'), !!m.diseases?.length]).toEqual([trait, malade]);
+  });
+});
+
+describe('les Domaines', () => {
+  it.each(COEURS)('Incarnation de Wyssan interdit toute Langue et tout Savoir, le temps du Sort (%s)', (c) => {
+    const skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }, { id: 'savoir', spec: 'histoire', characteristic: 'intelligence', advances: 20 }, { id: 'escalade', characteristic: 'force', advances: 5 }];
+    const b = ouvrir(c, [mage({ skills } as never), pion('e', 'ennemi', 25)]);
+    const permis = () => [['langue', 'magick'], ['savoir', 'histoire'], ['escalade']].map(([id, spec]) => possesses(lu(b, 'mage'), { id, ...(spec ? { spec } : {}) }, cat(b)));
+    expect(permis()).toEqual([true, true, true]);
+    lancer(b, 'incarnation-de-wyssan');
+    expect([permis(), castBlockedBy(lu(b, 'mage'), 'langue', cat(b)) !== null]).toEqual([[false, false, true], true]);
+    for (let i = 0; i < 4; i++) finDuRound(b);
+    expect(permis()).toEqual([true, true, true]);
+  });
+
+  it('La lance d’Ambre traverse tant qu’elle blesse, un Dégât de moins à chaque cible', () => {
+    const cible = (id: string, x: number, endurance = 30) => ({ id, x, plus: { characteristics: { endurance }, wounds: blessuresDeBase(200) } as Partial<Combatant> });
+    const combat = auCombat(cible('c', 4), cible('d', 5), cible('roc', 6, 990), cible('derriere', 7));
+    incanter(combat, 'la-lance-d-ambre', 'c');
+    valider(combat.banc);
+    const perdues = (id: string) => 200 - combat.qui(id).wounds.current;
+    expect(perdues('c') - perdues('d')).toBe(1);
+    expect(['roc', 'derriere'].map(perdues)).toEqual([0, 0]);
+    expect(['c', 'd', 'roc'].map((id) => stacks(combat.qui(id), 'hemorragique'))).toEqual([1, 1, 0]);
+  });
+
+  it('Maître de la bête : elle suit le lanceur, puis ne l’attaque plus', () => {
+    const b = ouvrir('4e', [mage(), pion('ami', 'heros', 4), pion('loup', 'ennemi', 6, { traits: [{ id: 'bestial' }] } as never), pion('e', 'ennemi', 7)]);
+    for (const x of ['loup', 'e']) lancer(b, 'maitre-de-la-bete', { sur: [x] });
+    const attaquerait = () => ['mage', 'ami'].map((x) => !detourneDe(lu(b, 'loup'), lu(b, x), b.getState().battle!.combatants, cat(b)));
+    expect([campOf(lu(b, 'loup')), aiDriven(b.getState(), lu(b, 'loup')), campOf(lu(b, 'e'))]).toEqual(['groupe', false, 'hostile']);
+    for (const { porteur, echus } of dissipateSpell(b.getState().battle!.combatants, 'maitre-de-la-bete', 'mage', [], cat(b))) jouerLesFinsDEffet(b.getState, b.setState, porteur, echus, true);
+    expect([campOf(lu(b, 'loup')), attaquerait()]).toEqual(['hostile', [false, true]]);
+  });
+
+  it('Vol du Destin aveugle tous ceux qu’il couvre, blesse qui n’est pas de la Bête, et change de proie', () => {
+    const b = ouvrir('4e', [mage({ skills: [{ id: 'emprise-sur-les-animaux', characteristic: 'force-mentale', advances: 20 }] } as never), pion('proie', 'ennemi', 12), pion('druide', 'ennemi', 13, { talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] } as never), pion('loin', 'ennemi', 20)]);
+    lancer(b, 'vol-du-destin', { centre: { x: 12, y: 5 } });
+    finDuRound(b);
+    const lus = () => ['proie', 'druide', 'loin'].map((id) => [60 - lu(b, id).wounds.current > 0, hasCondition(lu(b, id), 'aveugle', cat(b))]);
+    expect(lus()).toEqual([[true, true], [false, true], [false, false]]);
+    finDuRound(b);
+    expect(stacks(lu(b, 'druide'), 'aveugle', cat(b))).toBeLessThanOrEqual(1);
+    jouerLeGeste(b, 'vol-du-destin');
+    commitPlacedZone(b.getState, b.setState, { x: 20, y: 5 });
+    const avant = lu(b, 'proie').wounds.current;
+    finDuRound(b);
+    expect([lu(b, 'proie').wounds.current, lu(b, 'loin').wounds.current < 60]).toEqual([avant, true]);
+  });
+
+  it('Ironie du Destin met les Points de Chance en commun, le temps du Sort', () => {
+    const b = ouvrir('4e', [mage({ fortune: 1 }), pion('ami', 'heros', 6, { fortune: 3 }), pion('tiers', 'heros', 20, { fortune: 2 })]);
+    const chances = () => ['mage', 'ami', 'tiers'].map((id) => chanceDisponible(lu(b, id), b.getState().battle!.combatants));
+    expect(chances()).toEqual([1, 3, 2]);
+    lancer(b, 'ironie-du-destin', { sur: ['mage', 'ami'] });
+    expect(chances()).toEqual([4, 4, 2]);
+  });
+
+  it('Maudit : le lanceur paie la relance des Tests de sa cible, tant qu’il a de la Chance', () => {
+    const b = ouvrir('4e', [mage({ fortune: 1 }), pion('e', 'ennemi', 8), pion('f', 'ennemi', 9)]);
+    lancer(b, 'maudit', { sur: ['e'] });
+    const payeurs = () => ['e', 'f'].map((id) => payeurDeLaRelance(b.getState(), id)?.id ?? null);
+    expect(payeurs()).toEqual(['mage', null]);
+    lu(b, 'mage').fortune = 0;
+    expect(payeurs()).toEqual([null, null]);
+  });
+
+  it.each([['4e', 'inconscient'], ['5e', 'sonne']] as const)('Cautériser marque à vie qui échoue au pire, jamais un Mage du Feu (%s)', (c, etat) => {
+    const MARQUE = 'cicatrice-spectaculaire', FAIBLE = { characteristics: { 'force-mentale': 20, endurance: 20 } } as Partial<Combatant>;
+    const b = ouvrir(c, [mage(), pion('a', 'heros', 6, FAIBLE), pion('feu', 'heros', 4, { ...FAIBLE, talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] } as never)]);
+    for (const x of ['a', 'feu']) {
+      const auteur = lu(b, 'mage');
+      applyCast(b.getState, b.setState, PASSE, auteur, [lu(b, x)], effectiveSpellOf({ spellId: 'cauteriser' } as never, auteur, cat(b))!, jet(0), false, undefined, {});
+      draineCascade(b.getState, 20, (e) => (e.target != null ? 99 : undefined));
+    }
+    expect(['a', 'feu'].map((x) => [hasCondition(lu(b, x), etat, cat(b)), !!lu(b, x).traumas?.some((t) => t.traumaId === MARQUE)])).toEqual([[true, true], [false, false]]);
+  });
+
+  it('L’Égide d’Aqshy immunise au feu ordinaire et à l’État En flammes, pas aux Sorts du Feu', () => {
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 8)]);
+    lancer(b, 'l-egide-d-aqshy');
+    for (const id of ['mage', 'e']) applyOps(lu(b, id), [{ op: 'condition', id: { id: 'en-flammes' } }] as never, { idNeuf: idsDeTest, auteurId: null, catalogue: cat(b) } as never);
+    expect(['mage', 'e'].map((id) => { const c = lu(b, id); return [hasCondition(c, 'en-flammes', cat(b)), incomingDamageNullified(c, { types: ['feu'], magique: false, provenance: 'autre' }, cat(b)), immuneToSpellDomain(c.traits, 'feu', cat(b))]; })).toEqual([[false, true, false], [true, false, false]]);
+  });
+
+  it('Purification embrase la zone, décor compris, et rien au-delà', () => {
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 12)], { entities: [prop('dedans', 'brasero', 11), prop('dehors', 'brasero', 18)] });
+    for (const d of ['dedans', 'dehors']) lancer(b, 'coup-de-vent', { decor: d });
+    lancer(b, 'purification', { sur: ['e'], centre: { x: 12, y: 5 }, dr: 3 });
+    const DU_DOMAINE = 1;
+    expect([stacks(lu(b, 'e'), 'en-flammes', cat(b)), ...['dedans', 'dehors'].map((id) => leFeuBrule(b.getState().scene!, id))]).toEqual([3 + DU_DOMAINE, true, false]);
+  });
+});

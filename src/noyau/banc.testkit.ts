@@ -130,7 +130,7 @@ export const JEU_DE_TEST_5E = Object.freeze({ ...JEU_DE_TEST, composition: { reg
 export const catalogueDuBanc = (regles: Composition['regles'] = {}): Catalogue => composer(BIBLIOTHEQUE, { regles });
 
 /** Le catalogue du jeu des tests sous le cœur 5e (`JEU_DE_TEST_5E`). #6162 */
-export const catalogueDuJeu5e = (): Catalogue => composer(BIBLIOTHEQUE, JEU_DE_TEST_5E.composition);
+export const catalogueDuJeu5e = (regles: Composition['regles'] = {}): Catalogue => composer(BIBLIOTHEQUE, { ...JEU_DE_TEST_5E.composition, regles: { ...JEU_DE_TEST_5E.composition.regles, ...regles } });
 
 /** Les règles maison d'un banc qui joue une autre mécanique que la déroute d'une bande (`deroute.ts`) : ni fuite, ni Test
  *  avant que toute la bande soit tombée. */

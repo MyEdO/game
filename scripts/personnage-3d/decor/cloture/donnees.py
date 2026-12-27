@@ -25,6 +25,8 @@ Matières : celles des recettes. La clôture, dont la recette est toute de `bois
 clous ; les pieux de la palissade gardent `bois-mort`, dont la texture est une écorce, et leur pointe taillée prend
 `bois-chene`."""
 
+REFERENCES = ("dessin `svg` de la fiche dans `src/data/props.json`", "aucune illustration au corpus")
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 BOIS = {"bois": ("bois", "bois-chene")}
 MATERIAUX = {

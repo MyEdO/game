@@ -45,8 +45,10 @@ test('filet-de-main.yml : push de `main`, la suite entière sous la décision du
   const suite = /^ {2}suite:\n((?: {4}.*\n|\n)*)/m.exec(texte)?.[1] ?? ''
   assert.match(suite, /^ {4}if: \$\{\{ !cancelled\(\) && needs\.zone\.outputs\.filet != 'false' \}\}$/m,
     'seul un `filet=false` lu saute la suite : un job `zone` rouge la joue')
+  const parties = JSON.parse(/^ {8}partie: (\[.*\])$/m.exec(suite)?.[1] ?? '[]')
+  assert.ok(parties.length > 0, 'la matrice des parties du filet ne se lit plus')
   const noms = [...texte.matchAll(/^ {4}name: (.+)$/gm)].flatMap(([, nom]) =>
-    [1, 2, 3].map((i) => nom.replace('${{ matrix.partie }}', String(i)).replace('${{ strategy.job-total }}', '3')))
+    parties.map((i) => nom.replace('${{ matrix.partie }}', String(i)).replace('${{ strategy.job-total }}', String(parties.length))))
   const requis = new Set(contextesRequis())
   assert.deepEqual(noms.filter((n) => requis.has(n)), [], 'un check du filet porte le nom d’un check requis (scripts/ops/checks-requis.mjs)')
 })

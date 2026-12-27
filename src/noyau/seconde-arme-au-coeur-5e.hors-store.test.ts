@@ -17,6 +17,7 @@ import { issueDuCoupDeTest } from '../engine/journal.testkit';
 import type { Combatant, Main, Weapon } from '../engine/types';
 import { catalogueDuBanc, JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
+import { lesDesA } from './battleRng.testkit';
 import { bus, EVT, type ChargeDAttaque } from './bus';
 import { applyAttackResult, buildAiInput } from './combatFlow';
 import { fenetreDAttaque } from './fenetreDAttaque';
@@ -95,6 +96,12 @@ function attaquer(uid: string, res: AttackResult): void {
   banc.setState({ pendingAttack: { attackerId: 'h', targetId: 'f', weaponUid: uid, location: 'corps', result: res } as never });
   banc.getState().jetValider('attaque');
 }
+/** Le héros jette, puis valide, la frappe que sa fenêtre d'attaque tient. */
+function lancerLaFrappe(): void {
+  expect(banc.getState().pendingAttack?.result, 'la fenêtre attend le jet du héros').toBeNull();
+  banc.getState().jetLancer('attaque');
+  banc.getState().jetValider('attaque');
+}
 /** Le héros répond `reponse` à l'offre de la seconde arme. */
 function repondre(reponse: 'oui' | 'non'): void {
   const p = banc.getState().pendingCascade!;
@@ -113,6 +120,7 @@ describe('Seconde arme au cœur 5e (CRB 036 l.214)', () => {
     attaquer('m', touche());
     expect([elanDe(vif('h')), etapes()], 'Momentum acquis, puis l’offre').toEqual([1, ['choixDeclenche']]);
     repondre('oui');
+    lancerLaFrappe();
     expect(vif('h').freeAttacksThisTurn?.momentum, 'l’attaque achetée du Turn').toBe(1);
     expect(vif('h').freeAttacksThisRound?.['secondeArme']).toBe(1);
     expect(coups.map((c) => [c.uid, c.hand]), 'la seconde frappe part de la main secondaire').toEqual([['m', 'main'], ['o', 'secondaire']]);
@@ -124,6 +132,7 @@ describe('Seconde arme au cœur 5e (CRB 036 l.214)', () => {
     duel(heros(), ennemi());
     attaquer('m', touche());
     repondre('oui');
+    lancerLaFrappe();
     poserLElan(vif('h'), 1);
     attaquer('m', touche());
     expect(etapes()).toEqual([]);
@@ -133,6 +142,7 @@ describe('Seconde arme au cœur 5e (CRB 036 l.214)', () => {
     duel(heros(), ennemi());
     attaquer('o', touche());
     repondre('oui');
+    lancerLaFrappe();
     expect(coups.map((c) => c.uid)).toEqual(['o', 'm']);
     expect(coups[1].dr, 'la main principale, sans main faible').toBeUndefined();
   });
@@ -149,6 +159,7 @@ describe('Seconde arme au cœur 5e (CRB 036 l.214)', () => {
     attaquer('m', rate());
     expect(etapes()).toEqual(['choixDeclenche']);
     repondre('oui');
+    lancerLaFrappe();
     expect(vif('h').freeAttacksThisTurn?.momentum, 'le Turn n’est pas marqué').toBeUndefined();
     expect(coups.map((c) => c.uid)).toEqual(['m', 'o']);
     expect(etapes(), 'pas d’enchaînement').toEqual([]);
@@ -161,6 +172,7 @@ describe('Seconde arme au cœur 5e (CRB 036 l.214)', () => {
     duel(heros({ weapons: [arme('m', 'main'), arme('o', 'secondaire', { qualities: [...qualites] })] }), ennemi());
     attaquer('m', premier);
     repondre('oui');
+    lancerLaFrappe();
     expect(coups[1]?.opposee).toBe(opposee);
   });
 
@@ -168,6 +180,7 @@ describe('Seconde arme au cœur 5e (CRB 036 l.214)', () => {
     duel(heros({ talents: [{ talentId: idDeFixture('talent', DEUX_ARMES), times: 1 }], weapons: [arme('m', 'main'), arme('o', 'secondaire', { qualities: [{ id: PARADE }] })] }), ennemi());
     attaquer('m', rate());
     repondre('oui');
+    lancerLaFrappe();
     expect(coups[1]?.opposee).toBe(true);
   });
 
@@ -176,6 +189,7 @@ describe('Seconde arme au cœur 5e (CRB 036 l.214)', () => {
     attaquer('m', touche());
     expect(etapes(), 'l’offre de l’Assaut seule').toEqual(['choixDeclenche']);
     repondre('oui');
+    lancerLaFrappe();
     expect(vif('h').freeAttacksThisTurn?.momentum, 'l’Assaut est l’achat du Turn').toBe(1);
     expect(etapes(), 'aucune étape « Frapper de l’autre main »').toEqual([]);
     expect(coups.map((c) => c.uid)).toEqual(['m', 'm']);
@@ -187,6 +201,7 @@ describe('Seconde arme au cœur 5e (CRB 036 l.214)', () => {
     repondre('non');
     expect(etapes()).toEqual(['choixDeclenche']);
     repondre('oui');
+    lancerLaFrappe();
     expect(coups.map((c) => c.uid)).toEqual(['m', 'o']);
   });
 
@@ -212,6 +227,47 @@ describe('Seconde arme au cœur 5e (CRB 036 l.214)', () => {
     duel(heros({ weapons: [arme('m', 'main')] }), ennemi());
     attaquer('m', touche());
     expect(etapes()).toEqual([]);
+  });
+});
+
+/** L'attaque gratuite acceptée par un héros tenu se jette dans sa fenêtre d'attaque. LDB 85 l.41-43 ; #1474 */
+describe('La fenêtre de l’attaque gratuite d’un héros tenu', () => {
+  const pa = () => banc.getState().pendingAttack;
+  const parade = () => duel(heros({ weapons: [arme('m', 'main'), arme('o', 'secondaire', { qualities: [{ id: PARADE }] })] }), ennemi());
+
+  it('le oui ouvre la fenêtre, aucun dé n’est tombé ; l’arme et le prix sont acquis, l’annulation est refusée', () => {
+    parade();
+    attaquer('m', touche());
+    repondre('oui');
+    expect([coups.length, pa()?.result, pa()?.weapon?.uid], 'le seul premier coup a été porté').toEqual([1, null, 'o']);
+    const f = fenetreDAttaque(banc.getState())!;
+    expect([f.annulation, f.choixDArme, f.deuxArmes, f.empoigner, f.defense]).toEqual([{ motif: 'coupEngage' }, null, null, null, null]);
+    banc.getState().jetRegler('attaque', 'arme', 'm');
+    banc.getState().jetAnnuler('attaque');
+    expect(pa()?.weapon?.uid, 'la frappe reste due').toBe('o');
+    lancerLaFrappe();
+    expect(coups.map((c) => c.uid)).toEqual(['m', 'o']);
+    expect([pa(), banc.getState().battle!.acted], 'l’Action de l’attaque principale reste prise').toEqual([null, true]);
+  });
+
+  it('la frappe que nul n’oppose le reste à la relance (CRB 086 l.246)', () => {
+    parade();
+    attaquer('m', touche());
+    repondre('oui');
+    vif('h').fortune = 1;
+    lesDesA(5, 95, () => banc.getState().jetLancer('attaque'));
+    expect(pa()?.result?.defenderDetail, 'au jet').toBeUndefined();
+    lesDesA(5, 12, () => banc.getState().jetRelancer('attaque'));
+    expect([pa()?.rerolled, pa()?.result?.attackerRoll, pa()?.result?.defenderDetail]).toEqual([true, 12, undefined]);
+    banc.getState().jetValider('attaque');
+    expect(coups[1]?.opposee).toBe(false);
+  });
+
+  it('le héros en Auto-combat frappe sans fenêtre', () => {
+    duel(heros({ aiControlled: true }), ennemi());
+    const { a, d } = { a: vif('h'), d: vif('f') };
+    applyAttackResult(banc.getState, banc.setState, a, d, a.weapons[0], touche(), { suite: { passe: PASSE, gratuitesALaTouche: true } });
+    expect([pa(), coups.map((c) => c.uid)]).toEqual([null, ['m', 'o']]);
   });
 });
 

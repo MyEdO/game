@@ -5,6 +5,7 @@
  *  - la zone d'un sort lancé par l'Effet d'auteur `castSpell` `mode: 'forcerLaReussite'` est posée comme au lancer
  *    (`lancerLeSortGaranti` → `poserLaZoneDuSort`).
  */
+import type { Duration } from '../engine/duration';
 import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { applyTriggeredEffects } from './triggeredEffects';
@@ -21,8 +22,8 @@ const ZONE = { op: 'zone', shape: 'disc', radiusMeters: 2, blocksLoS: true, dura
 const feuilleDeZone = { kind: 'effet', effet: { type: 'ops', ops: [ZONE] } } as const;
 
 /** Les zones de la bataille du banc, par durée et par la case qu'elles couvrent. */
-const zonesEn = (zones: readonly { rounds: number; tiles: readonly { x: number; y: number }[] }[] | undefined, x: number, y: number) =>
-  (zones ?? []).map((z) => ({ rounds: z.rounds, couvre: z.tiles.some((t) => t.x === x && t.y === y) }));
+const zonesEn = (zones: readonly { duration: Duration; tiles: readonly { x: number; y: number }[] }[] | undefined, x: number, y: number) =>
+  (zones ?? []).map((z) => ({ duration: z.duration, couvre: z.tiles.some((t) => t.x === x && t.y === y) }));
 
 const bataille = (combatants: Combatant[]) => ({ party: combatants, battle: { combatants, zones: [], round: 1 } as never });
 
@@ -35,7 +36,7 @@ describe('zone de la branche d’un Test déclenché résolu inline (#5676)', ()
       flow: { kind: 'test', test: { characteristic: 'force-mentale' }, reussite: feuilleDeZone, echec: feuilleDeZone } as never,
     };
     applyTriggeredEffects(banc.getState, porteur, [effet], 'onRoundEnd', { set: banc.setState, deferInteractiveTest: true });
-    expect(zonesEn(banc.getState().battle?.zones, 4, 4)).toEqual([{ rounds: 3, couvre: true }]);
+    expect(zonesEn(banc.getState().battle?.zones, 4, 4)).toEqual([{ duration: { scale: 'rounds', left: 3 }, couvre: true }]);
   });
 });
 
@@ -57,7 +58,7 @@ describe('zone d’un sort lancé par `castSpell` forcerLaReussite (#5676)', () 
     jouerFlowEntier(runFlow(banc.getState, banc.setState, garanti));
     const entrees = [...(banc.getState().battle?.log ?? []).map((e) => e.entree), ...banc.getState().journal];
     expect(entrees.filter((e) => e.sorte === 'zone'))
-      .toEqual([{ sorte: 'zone', zone: { entite: { kind: 'sort', id: mur.id, lancer: { parId: lanceur.id, dr: 2 } }, libelle: 'Mur (fixture)' }, issue: 'posee', rounds: 3, bloqueLaVue: true }]);
+      .toEqual([{ sorte: 'zone', zone: { entite: { kind: 'sort', id: mur.id, lancer: { parId: lanceur.id, dr: 2 } }, libelle: 'Mur (fixture)' }, issue: 'posee', duree: { rounds: 3 }, bloqueLaVue: true }]);
   });
 
   it('la zone du sort se pose à son ancrage', () => {

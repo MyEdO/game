@@ -45,6 +45,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { etapeCourante } from './cargaison.testkit';
 import { avanceEtapeCascade, retenirLesParticipants } from './cascade.testkit';
 import { candidatsDeLEtape, participantsDuJet } from './rollSeam';
+import * as activites from '../engine/activities';
 import { secondReadOf } from './cascade';
 import type { CascadeRoll, CascadeStep } from './pendings';
 import { garanti } from '../lib/garanti';
@@ -638,6 +639,22 @@ describe('Test combiné d\'Activité (l.75/102) — un jet vs deux compétences'
     expect(secondReadOf(jete.second, jete.result as CascadeRoll)?.success).toBe(true);
     banc.getState().jetImposerLeResultat('cascade', haut, e.id);
     expect(etape()!.result, 'le dé choisi qui rate une lecture est refusé').toMatchObject({ roll: bas });
+  });
+
+  it.each([
+    ['une seule lecture réussie', 'entre', false],
+    ['les deux lectures ratées', 'au-dessus', true],
+  ])('un double, %s, dé %s : Maladresse %s (LDB 12 l.127, l.206)', (_cas, ou, maladresse) => {
+    start({}, groupeDeBataille().map((h) => aguerri(h, 'perception', 30)));
+    prep('reperage');
+    const e = etape()!;
+    const [bas, haut] = [e.target!, e.second!.target].sort((x, y) => x - y);
+    const double = garanti([11, 22, 33, 44, 55, 66, 77, 88].find((d) => (ou === 'entre' ? d > bas && d <= haut : d > haut)), ou, 'double de fixture');
+    const espion = vi.spyOn(activites, 'matchBattleOutcomes');
+    jeter(double);
+    const { issue } = garanti(espion.mock.calls[0], ou, 'bandes lues')[1];
+    espion.mockRestore();
+    expect(issue).toMatchObject({ reussi: false, maladresse });
   });
 
   it('Infiltration combinée : une seule lecture réussie NE réussit PAS l\'Activité', () => {

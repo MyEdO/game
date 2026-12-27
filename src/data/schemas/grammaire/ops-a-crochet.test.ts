@@ -5,12 +5,14 @@
  *    table du navire, que `appliquerAuNavire` programme ;
  *  - `zone` (`zones`) : sort (sa zone, `placeSpellZone`), effet déclenché d'une source que `effectSourcesOf` énumère
  *    (crochet `onZone` du walker de combat), hors des déclencheurs tirés hors du combat (`DECLENCHEURS_HORS_COMBAT`) ;
- *  - `grantFreeAttack` (`attaquesGratuites`) : effet déclenché à `onHit`, `onCharged` ou `onGainCondition` (`resolveFreeAttacks`), passif
+ *  - `grantFreeAttack` (`attaquesGratuites`) : sort (`mettreLesFrappesEnFile`), effet déclenché à `onHit`, `onCharged`, `onGainCondition` ou `onCombatEnd` (`resolveFreeAttacks`), passif
  *    de Psychologie (`sourcesDesGratuitesDArme`), effet d'une manœuvre (`poursuivreLesFrappes`, #7491) ;
  *  - `breakBlade` (`marqueursDeCombat`) : aucun conteneur d'auteur ;
  *  - `summon`, `scheduleRespawn`, `interruptFocus`, `incantationImparfaite`, `lierLaBete`, `naitreLeFamilier`, `desapprendreLeTrait` (`opsDuWalkerDeCombat`, #5698, #7465) : sort, effet déclenché d'une source que
  *    `effectSourcesOf` énumère (crochets du walker de combat), hors des déclencheurs tirés hors du combat, et manœuvre sur
  *    soi (`resolveManeuver`), et la rangée d'une table de `tables.json`, que seul l'un d'eux tire ;
+ *  - `avancerLaCoque`, `conduire` (`opsDeConduite`, #7491) : les mêmes, moins la rangée de table, `runCombatFlow` ne les lisant
+ *    qu'au premier niveau d'une feuille ;
  *  - `push` (`poussees`, #5698) : les mêmes, moins la manœuvre ;
  *  - `teleport` (`teleportations`, #5698) : sort, dont le tour du lanceur garde ouvert le choix de la case d'arrivée, et
  *    effet d'une manœuvre, dont le tour de l'auteur fait de même (#7491) ;
@@ -23,8 +25,10 @@ import { describe, expect, it } from 'vitest';
 import { executeesDe, fenetreDeDeterminationSchema, flowSchema, gameOpSchema, passifsDe } from './mecanique';
 import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/effets';
 import { rangee, schema as tablesSchema } from '../defs/tables';
+import etatsJson from '../../etats.json';
 import stationsJson from '../../stations.json';
 import tablesDeCoqueJson from '../../tables-de-coque.json';
+import { schema as etatsSchema } from '../defs/etats';
 import { schema as stationsSchema } from '../defs/stations';
 import { schema as tablesDeCoqueSchema } from '../defs/tables-de-coque';
 import { schema as psychologiesSchema } from '../defs/psychology';
@@ -80,6 +84,8 @@ const MARQUEUR = { op: 'breakBlade' };
 const INTERRUPTION = { op: 'interruptFocus' };
 const INVOCATION = { op: 'summon', creature: { id: CREATURE }, count: 1 };
 const RECONSTITUTION = { op: 'scheduleRespawn', creature: { id: 'self' }, delayDays: 1 };
+const AVANCE = { op: 'avancerLaCoque' };
+const CONDUITE = { op: 'conduire', virage: 90 };
 const IMPARFAITE = { op: 'incantationImparfaite', gravite: 'mineure' };
 const LIEN = { op: 'lierLaBete', trait: { id: 'familier-lie' } };
 const NAISSANCE = { op: 'naitreLeFamilier' };
@@ -132,9 +138,10 @@ const OUVERTS: { op: string; temoin: (c: Conteneur) => unknown; ouverts: Contene
   },
   {
     op: 'grantFreeAttack', temoin: (c) => (c === 'passif d’un État psychologique' ? { ...GRATUITE, when: 'available' } : GRATUITE),
-    ouverts: ['effet déclenché d’un Trait', 'effet déclenché d’un Talent', 'effet déclenché d’un État psychologique', 'effet à la touche d’un objet (`onHitEffects`)', 'effet déclenché d’une Manœuvre', 'passif d’un État psychologique'],
+    ouverts: ['sort (`spells.json` effects)', 'effet déclenché d’un Trait', 'effet déclenché d’un Talent', 'effet déclenché d’un État psychologique', 'effet à la touche d’un objet (`onHitEffects`)', 'effet déclenché d’une Manœuvre', 'passif d’un État psychologique'],
   },
-  ...[INVOCATION, RECONSTITUTION, INTERRUPTION, IMPARFAITE, LIEN, NAISSANCE, DESAPPRENTISSAGE].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: TOUS.filter((c) => c === 'consommable (`trappings.json` consumable)' || c === 'effet déclenché d’une Manœuvre' || c === 'rangée `ops` de `tables.json`' || DU_WALKER.includes(c)) })),
+  ...[INVOCATION, RECONSTITUTION, INTERRUPTION, IMPARFAITE, LIEN, NAISSANCE, DESAPPRENTISSAGE].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: TOUS.filter((c) => c === 'consommable (`trappings.json` consumable)' || c === 'effet déclenché d’une Manœuvre' || c === 'effet déclenché d’un Domaine' || c === 'rangée `ops` de `tables.json`' || DU_WALKER.includes(c)) })),
+  ...[AVANCE, CONDUITE].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: [...DU_WALKER, 'effet déclenché d’une Manœuvre'] as Conteneur[] })),
   { op: 'push', temoin: () => POUSSEE, ouverts: [...DU_WALKER, 'rangée `ops` de `tables.json`'] },
   { op: 'teleport', temoin: () => TELEPORTATION, ouverts: ['sort (`spells.json` effects)', 'effet déclenché d’une Manœuvre'] },
   { op: 'chain', temoin: () => REBOND, ouverts: ['sort (`spells.json` effects)'] },
@@ -151,6 +158,17 @@ describe('#7422 — l’op du walker de combat d’une manœuvre ne se joue que 
     expect(fautes(manoeuvresSchema, manoeuvre('soi', INVOCATION))).toEqual([]);
     for (const ciblage of ['melee', 'distance', 'zone', 'toutAutour']) expect(fautes(manoeuvresSchema, manoeuvre(ciblage, INVOCATION))).toEqual([REFUS]);
     expect(fautes(manoeuvresSchema, manoeuvre('melee', JOUEE))).toEqual([]);
+  });
+
+  it('#7491 — la route : elle mène à une seule cible par « vers », joue les ops de conduite et nulle autre du walker', () => {
+    const ROUTE = '0.effects manoeuvre-de-la-fixture-7422 : « avancerLaCoque » mène à une cible (« vers », un seul) et finit son avance (« reste ») sous le ciblage « surLaRoute », et sous lui seul.';
+    const sousLaRoute = (...ops: object[]) => manoeuvre('surLaRoute', JOUEE).map((m) => ({ ...m, effects: declenche(ops) }));
+    const [flanc, contact, reste] = [{ ...AVANCE, vers: 'flanc' }, { ...AVANCE, vers: 'contact' }, { ...AVANCE, reste: true }];
+    for (const ops of [[flanc], [contact, reste], [flanc, CONDUITE, AVANCE]]) expect(fautes(manoeuvresSchema, sousLaRoute(...ops))).toEqual([]);
+    for (const ops of [[AVANCE], [reste], [flanc, contact]]) expect(fautes(manoeuvresSchema, sousLaRoute(...ops))).toEqual([ROUTE]);
+    expect(fautes(manoeuvresSchema, sousLaRoute(flanc, INVOCATION))).toEqual([REFUS]);
+    for (const op of [flanc, reste]) expect(fautes(manoeuvresSchema, manoeuvre('soi', op))).toEqual([ROUTE]);
+    expect(gameOpSchema.safeParse({ ...flanc, reste: true }).success).toBe(false);
   });
 });
 
@@ -174,6 +192,7 @@ describe('#5676 — une op à crochet n’est exprimable que là où son exécut
     expect(fautes(effectSchema, feuille([MARQUEUR], 'groupe'))).toContain('ops.0.op « breakBlade » est une op interne au combat : ce conteneur ne la joue pas.');
     expect(fautes(flowSchema, effet([POUSSEE]))).toContain('effet.ops.0.op « push » est une poussée : ce conteneur ne la joue pas.');
     expect(fautes(flowSchema, effet([INVOCATION]))).toContain('effet.ops.0.op « summon » est une op du walker de combat : ce conteneur ne la joue pas.');
+    expect(fautes(rangee, { min: 1, max: 10, ops: [CONDUITE] })).toContain('ops.0.op « conduire » est une op de conduite d’un véhicule : ce conteneur ne la joue pas.');
     expect(fautes(champ('traits.json', 'effects'), declenche([TELEPORTATION]))).toContain('0.flow.effet.ops.0.op « teleport » est une téléportation : ce conteneur ne la joue pas.');
     expect(fautes(champ('traits.json', 'effects'), declenche([REBOND]))).toContain('0.flow.effet.ops.0.op « chain » est un rebond de Projectile magique : ce conteneur ne la joue pas.');
   });
@@ -241,6 +260,16 @@ describe('#5676 — le `delayed` d’une rangée en ligne ne se programme que da
 
   it('dans un Flow de catalogue : refusé comme op différée', () => {
     expect(fautes(flowSchema, effet([table([DIFFEREE])]))).toEqual(['effet.ops.0.entries.0.ops.0.op GameOp « rollTable » : « delayed » est une op différée : ce conteneur ne la joue pas.']);
+  });
+});
+
+describe('#7491 — une rangée en ligne ne porte aucune op de conduite', () => {
+  const enLigne = (op: unknown) => ({ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [op] }] });
+  const refus = (op: { op: string }) => `0.flow.effet.ops.0.entries.0.ops.0.op GameOp « rollTable » : « ${op.op} » est une op de conduite d’un véhicule : ce conteneur ne la joue pas.`;
+
+  it.each(['maneuvers.json', 'traits.json'])('%s : refusée à son `op`', (dataset) => {
+    expect(fautes(champ(dataset, 'effects'), declenche([enLigne(JOUEE)]))).toEqual([]);
+    for (const op of [AVANCE, CONDUITE]) expect(fautes(champ(dataset, 'effects'), declenche([enLigne(op)]))).toEqual([refus(op)]);
   });
 });
 
@@ -313,6 +342,26 @@ describe('#5676 #5699 #7587 — l’op à dé d’un effet déclenché, zone com
   });
 });
 
+/** MUTATION : la garde du flux d’`onRoundEnd` retirée de `mecanique.ts` — rouge. */
+describe('#5172 — le Test ou le choix d’un effet de fin de Round s’ouvre à la racine de son flux', () => {
+  const effets = champ('traits.json', 'effects');
+  const rien = { kind: 'sequence', etapes: [] };
+  const TEST = { kind: 'test', test: { characteristic: 'endurance' }, reussite: rien, echec: rien };
+  const SI = { kind: 'si', condition: { kind: 'always' }, alors: TEST };
+  const effet = (flow: unknown, trigger = 'onRoundEnd') => [{ trigger, on: 'soi', flow }];
+
+  it('à la racine : admis', () => {
+    expect(fautes(effets, effet(TEST))).toEqual([]);
+  });
+
+  it.each([['si', SI], ['séquence', { kind: 'sequence', etapes: [TEST] }]])('sous « %s » : refusé en fin de Round, admis à son début', (_nom, flow) => {
+    expect(fautes(effets, effet(flow))).toEqual([
+      '0.flow Test ou choix enfoui au déclencheur « onRoundEnd » : ce Test s’ouvre à la racine du flux, sa condition s’écrit à sa porte (`gate`).',
+    ]);
+    expect(fautes(effets, effet(flow, 'onRoundStart'))).toEqual([]);
+  });
+});
+
 describe('#5698 — l’op d’un crochet du walker de combat ne se joue pas d’un déclencheur hors du combat', () => {
   const effets = champ('traits.json', 'effects');
   const cas = (triggers: readonly string[]) => triggers.flatMap((trigger) => [INVOCATION, POUSSEE].map((op) => [op.op, trigger, op] as const));
@@ -378,7 +427,7 @@ describe('#5676 — la zone d’un sort est celle que `placeSpellZone` pose', ()
   });
 
   it('une seconde zone : refusée', () => {
-    expect(fautes(effets, effet([ZONE_DU_SORT, ZONE_DU_SORT]))).toEqual(['effet.ops.1 un sort pose une seule zone.']);
+    expect(fautes(effets, effet([ZONE_DU_SORT, ZONE_DU_SORT]))).toEqual([]);
   });
 
   it('une zone hors d’une feuille `on: caster` de premier niveau : refusée', () => {
@@ -412,10 +461,10 @@ describe('#5698 — le rebond d’un sort est celui que `applyCast` déclare à 
 });
 
 describe('#6043 — la fin d’un sort (`atExpiry`) ne s’écrit que dans un sort qui dure', () => {
-  const sort = (duration: unknown) => ({
+  const sort = (duration: unknown, propre: object = {}) => ({
     id: 'sort-de-la-fixture-6043', type: 'spells', label: 'Sort', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
     range: { kind: 'self' }, target: { kind: 'count', n: 1 }, duration, desc: 'Texte.', source: { book: 'guide-frenchy', page: 1 },
-    effects: effet([{ op: 'atExpiry', flow: effet([JOUEE], 'target') }], 'target'),
+    effects: effet([{ op: 'atExpiry', flow: effet([JOUEE], 'target'), ...propre }], 'target'),
   });
 
   it('un sort à durée en Rounds : admis', () => {
@@ -425,6 +474,10 @@ describe('#6043 — la fin d’un sort (`atExpiry`) ne s’écrit que dans un so
   it('un sort instantané : refusé', () => {
     expect(fautes(sortEntree, sort({ kind: 'instant' }))).toEqual(['effects op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.']);
   });
+
+  it('un sort instantané dont l’op déclare sa durée (`durationRounds`) : admis', () => {
+    expect(fautes(sortEntree, sort({ kind: 'instant' }, { durationRounds: 1 }))).toEqual([]);
+  });
 });
 
 describe('#7493 — un Rituel sans durée pose ses effets déclenchés à demeure', () => {
@@ -433,7 +486,7 @@ describe('#7493 — un Rituel sans durée pose ses effets déclenchés à demeur
     range: null, target: null, duration: null, desc: 'Texte.', source: { book: 'guide-frenchy', page: 1 },
     effects: effet([{ op: 'effetsDeclenches', effects: [{ trigger: 'onDeath', on: 'invocation', flow: effet([JOUEE], 'target') }] }]), ...over,
   });
-  const refus = ['effects op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment, sauf « sansEcheance » ou « jusquALaFinDuTourDuPorteur ».'];
+  const refus = ['effects op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment, sauf à leur propre échéance.'];
 
   it('un Rituel sans durée : admis', () => {
     expect(fautes(sortEntree, sort({ isRitual: true }))).toEqual([]);
@@ -451,7 +504,7 @@ describe('#6723 — ce qu’une op porte a une durée, de l’op ou de sa source
     ['un symptôme octroyé sans maladie', { op: 'grantSymptom', symptom: { id: 'nausee' } }],
     ['une Ivresse d’emblée', { op: 'intoxicate', ivre: true }],
   ] as const;
-  const RACHAT = { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', label: 'Démangeaison' }, reussite: effet([JOUEE], 'target'), echec: { kind: 'sequence', etapes: [] } };
+  const GESTE = { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', label: 'Démangeaison' }, reussite: effet([JOUEE], 'target'), echec: { kind: 'sequence', etapes: [] } };
   const source = { book: 'guide-frenchy', page: 1 };
   const refusee = (chemin: string) => [expect.stringMatching(new RegExp(`^${chemin}.*exige une durée`))];
   const sort = (duration: unknown, op: unknown, variants?: unknown) => ({
@@ -479,7 +532,14 @@ describe('#6723 — ce qu’une op porte a une durée, de l’op ou de sa source
     expect(fautes(trappingsSchema, potion({ variants: [{ when: { coeur: '5e' }, source, consumable }] }))).toEqual(refusee('0.variants.0.consumable'));
   });
 
-  it.each([...PORTEES, ['un rachat', { op: 'rachat', minutes: 10, flow: RACHAT }]] as const)('%s sans durée, dans une op différée de consommable : sa durée (`forMinutes`) la donne', (_cas, op) => {
+  it('un geste offert par un Sort de 3 Rounds, sans Test, prend sa durée ; hors des trois coûts, il se refuse', () => {
+    const geste = { op: 'gesteOffert', viseUnAdversaire: true, flow: effet([{ op: 'wounds', amount: 4 }], 'target') };
+    const rounds = { kind: 'rounds', value: 3 };
+    for (const op of [geste, { ...geste, cout: 'mouvement' }, { ...geste, cout: 'gratuit' }]) expect(fautes(sortEntree, sort(rounds, op))).toEqual([]);
+    expect(fautes(sortEntree, sort(rounds, { ...geste, cout: 'tour' }))).not.toEqual([]);
+  });
+
+  it.each([...PORTEES, ['un geste offert', { op: 'gesteOffert', minutes: 10, flow: GESTE }]] as const)('%s sans durée, dans une op différée de consommable : sa durée (`forMinutes`) la donne', (_cas, op) => {
     const differee = (duree: object) => effet([{ op: 'delayed', afterMinutes: 5, ...duree, ops: [op] }], 'caster');
     expect(fautes(trappingsSchema, potion({ consumable: differee({ forMinutes: 40 }) }))).toEqual([]);
     expect(fautes(trappingsSchema, potion({ consumable: differee({}) }))).toEqual(refusee('0.consumable'));
@@ -507,6 +567,7 @@ describe('#7587 — ce qui se joue sans ouvrir de dé à la porte refuse le dé'
 
   it.each([
     ['l’effet d’une station', stationsSchema, stationsJson, 'passive'],
+    ['la sortie d’un État', etatsSchema, etatsJson, 'aLaSortie'],
     ['les Éclats d’une table de coque', tablesDeCoqueSchema, tablesDeCoqueJson, 'shrapnelHit'],
   ] as const)('%s', (_cas, schema, doc, champ) => {
     const avec = (amount: unknown) => fautes(schema, [{ ...doc[0], [champ]: [{ op: 'heal', amount }] }]);

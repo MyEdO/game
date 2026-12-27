@@ -18,6 +18,10 @@ export function surmenageEncouru(c: Combatant, domaine: string | undefined, cat:
   return groupes && surmenage.onlyGroups.some((g) => groupMatch(g, groupes, cat)) ? surmenage : undefined;
 }
 
+/** Le risque de surmenage, en %, que `c` court à dépenser `depenses` DR de Surincantation dans `domaine`. HEPG 39 l.13 */
+export const chanceDeSurmenage = (c: Combatant, domaine: string | undefined, depenses: number, cat: Catalogue = catalogueDuProcessus()): number =>
+  Math.max(0, depenses - franchiseDuSurmenage(c, domaine, cat));
+
 /** Les DR de Surincantation que `c` dépense sans risque dans `domaine` : sans borne pour qui est exempt. */
 export function franchiseDuSurmenage(c: Combatant, domaine: string | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   const surmenage = surmenageEncouru(c, domaine, cat);

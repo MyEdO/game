@@ -126,8 +126,8 @@ test('refuse orphelin manuel et accepte ressource sous skill marqué', () => {
 });
 
 test('valide noms, descriptions et références des rôles', () => {
-  const claude = new Map([['codeur', '---\nname: codeur\ndescription: Exécute\n---\nLire CLAUDE.md et .claude/skills/demo/SKILL.md.\n']]);
-  const codex = new Map([['codeur', 'name = "codeur"\ndescription = "Exécute"\ndeveloper_instructions = """\nLire AGENTS.md et .agents/skills/demo/SKILL.md.\n"""']]);
+  const claude = new Map([['codeur', '---\nname: codeur\ndescription: Exécute\n---\nLire CLAUDE.md, .claude/rules/outils.md et .claude/skills/demo/SKILL.md.\n']]);
+  const codex = new Map([['codeur', 'name = "codeur"\ndescription = "Exécute"\ndeveloper_instructions = """\nLire AGENTS.md, .claude/rules/outils.md et .agents/skills/demo/SKILL.md.\n"""']]);
   assert.deepEqual(validateRolePairs(claude, codex), []);
   assert.equal(validateRolePairs(claude, new Map())[0].type, 'missing');
 });

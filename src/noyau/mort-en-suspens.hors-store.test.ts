@@ -12,6 +12,7 @@ import { appliquerLeTestDePrivation } from '../engine/provisions';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc, type EntreesDuBanc } from './banc.testkit';
+import { subirLaSeverite } from './cascade.testkit';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combatFlow';
@@ -105,6 +106,8 @@ describe('le porteur en suspens ne vit plus', () => {
     const h = mourant({ fate: 5, conditions: [{ id: 'empoisonne', value: 1 }] });
     const banc = installer([h, compagnon()], { catalogue, cadence: 'manuel', desFixes: true });
     passer(banc, 5);
+    subirLaSeverite(banc.getState, 100);
+    balayer(banc);
     expect(banc.getState().pendingFateSave).toMatchObject({ heroId: 'h', source: 'hit' });
     expect([banc.getState().fateSaveQueue, lu(banc).critEntriesSuffered?.length]).toEqual([[], 1]);
     choisir(banc, 'survivre');

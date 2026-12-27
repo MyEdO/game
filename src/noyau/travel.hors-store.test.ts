@@ -5,7 +5,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById, itemsEncumbrance, maxEncumbrance } from '../engine/items';
 import {
   catalogueDuJeu5e,
   ouvrirLeBanc,
@@ -481,6 +481,16 @@ describe('refus de départ (#3059) — `partirEnVoyage` refuse en le disant', ()
     expect(st.refus?.raison).toEqual({ motif: 'groupeTropCharge' });
   });
 
+  it('un membre que son sac immobilise : le refus le nomme, ce qu’il porte et ce qu’il peut porter', () => {
+    setup(map({}));
+    const [h] = banc.getState().party;
+    banc.setState({ party: [{ ...h, items: Array.from({ length: 40 }, () => itemFromTrappingById('hallebarde', idsDeTest)!) }] });
+    banc.getState().partirEnVoyage('r1', 'pied');
+    const st = banc.getState();
+    expect(st.travelPlan).toBeNull();
+    expect(st.refus?.raison).toEqual({ motif: 'membresTropCharges', membres: [{ qui: nomDe(h), porte: itemsEncumbrance(st.party[0].items!), max: maxEncumbrance(h) }] });
+  });
+
   it('bourse insuffisante : rien débité, le refus de la bourse dit le prix', () => {
     setup(map({ km: 600, modes: ['diligence'] }));
     banc.getState().partirEnVoyage('r1', 'diligence', { classeId: 'interieur' });
@@ -788,7 +798,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
   const mountPossession = (
     uid: string, ownerId: string, creatureId = 'cheval-de-monte',
     injury?: 'sangle-cassee' | 'perte-d-un-fer' | 'boiteux' | 'patte-brisee',
-  ): Possession => ({ uid, ownerId, nature: 'bete', ref: { id: creatureId }, location: { kind: 'avec-son-proprietaire' }, items: [], mountInjury: injury });
+  ): Possession => ({ uid, ownerId, nature: 'bete', ref: { id: creatureId }, location: { kind: 'avec-son-proprietaire' }, items: [], mountInjuries: injury && [injury] });
   /** Chien de trait (EDOC 07, BE 2) dressé à la monte : Dressé (Monture) appris (AA 09 l.23 ; #4816). */
   const chienDeTraitDresse = (uid: string, ownerId: string): Possession =>
     ({ ...mountPossession(uid, ownerId, 'chien-de-trait'), learnedTraits: ['dresse-monture'] }) as Possession;
@@ -854,7 +864,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     ]);
   });
 
-  it('budget EN SELLE (LDB 51 l.195) : les heures déjà chevauchées du jour l’épuisent, pas celles marchées', () => {
+  it('budget EN SELLE (LDB 51 l.195) : les heures déjà faites du jour l’épuisent, chevauchées ou marchées', () => {
     reglerLaPartie('voyage-allures', true);
     const h = hero();
     setup(map(), [h], [mountPossession('m1', h.id)]);
@@ -864,9 +874,13 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     banc.getState().partirEnVoyage('r1', 'monture', { allure: 'trot' });
     expect(banc.getState().travelPlan).toBeNull();
     expect(banc.getState().pendingDeparture?.cause).toBe('budget');
-    // Test opposé : 6 h MARCHÉES n'usent pas le budget en selle — le groupe monté part et arrive.
     banc.setState({ pendingDeparture: null, travelDayHours: { day: jour, foot: 6, mount: 0, marched: false } });
     banc.getState().partirEnVoyage('r1', 'monture', { allure: 'trot' });
+    expect(banc.getState().travelPlan).toBeNull();
+    expect(banc.getState().pendingDeparture?.cause).toBe('budget');
+    // Test opposé : une allure plus longue, choisie au départ, laisse des heures.
+    banc.setState({ pendingDeparture: null });
+    banc.getState().partirEnVoyage('r1', 'monture', { allure: 'trot', hoursPerDay: 12 });
     expect(banc.getState().pendingDeparture).toBeNull();
     expect(positionDuGroupe(banc.getState())?.lieu).toBe('pb');
   });
@@ -907,10 +921,10 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     expect(positionDuGroupe(st)?.lieu).toBe('pb'); // le voyage est bien ARRIVÉ (sinon l'assertion suivante serait vide)
     const injuryOf = (uid: string) => {
       const p = st.possessions.find((x) => x.uid === uid)!;
-      return p.nature === 'bete' ? p.mountInjury : undefined;
+      return p.nature === 'bete' ? p.mountInjuries : undefined;
     };
-    expect(injuryOf('m2')).toBeUndefined(); // TÉMOIN : les soins d'arrivée ont bien tourné
-    expect(injuryOf('m1')).toBe('patte-brisee'); // …et n'ont rien pu pour celle-ci (`notHealedByCare`)
+    expect(injuryOf('m2')).toEqual([]); // TÉMOIN : les soins d'arrivée ont bien tourné
+    expect(injuryOf('m1')).toEqual(['patte-brisee']); // …et n'ont rien pu pour celle-ci (`notHealedByCare`)
   });
 
   it('une bête laissée au lieu ne bride plus la marche (EDOC 07 l.157) et n’est pas soignée à l’arrivée du groupe (MyEdO/game#5474)', () => {
@@ -932,10 +946,10 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     expect(positionDuGroupe(st)?.lieu).toBe('pb');
     const injuryOf = (uid: string) => {
       const p = st.possessions.find((x) => x.uid === uid)!;
-      return p.nature === 'bete' ? p.mountInjury : undefined;
+      return p.nature === 'bete' ? p.mountInjuries : undefined;
     };
-    expect(injuryOf('m1')).toBeUndefined();
-    expect(injuryOf('m2')).toBe('boiteux');
+    expect(injuryOf('m1')).toEqual([]);
+    expect(injuryOf('m2')).toEqual(['boiteux']);
   });
 
   it('attelage forcé (diligence, l.229) : Tests de Conduite d’attelage par km ; Échec Stupéfiant → Problème de véhicule', () => {

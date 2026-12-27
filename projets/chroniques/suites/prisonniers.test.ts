@@ -44,7 +44,7 @@ it('à Kemperbad, sans captif nulle plaque ; ceux du groupe s’enrôlent ou se 
   presser('[data-commerce-voie=enrolement]');
   presser('[data-piece=page] [data-jeu*="enrolement"]:enabled');
   for (const geste of ['jetLancer', 'jetValider']) presser(`[data-jeu*="${geste}"]:enabled`);
-  presser('[data-commerce-service=siens]');
+  expect(lu('[data-piece=page]'), 'enrôlé, il n’est plus à garder').not.toContain('Otto Krebs');
   presser('[data-piece=page] [data-jeu*="racheterLeSien"]:enabled');
   const { data } = JSON.parse(stockage.getItem(SAUVEGARDE)!);
   expect(data.detenus.filter((d: { heros: { id: string } }) => d.heros.id === pris.id), 'il est rentré').toEqual([]);

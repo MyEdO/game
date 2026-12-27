@@ -111,7 +111,7 @@ describe('#1007 DIVERGENCE 4 — Martyr (LDB 43 l.107) : la Résistance de la ci
   const setup = (targetOver: Partial<Combatant>) => {
     const w = mk('heros', 'mage');
     const priest = mk('heros', 'pretre');
-    const t = mk('ennemi', 'orc', { ...targetOver, activeEffects: [{ label: 'Martyr', bonus: 0, duration: { rounds: 3 }, martyrGuard: 'pretre' }] as never });
+    const t = mk('ennemi', 'orc', { ...targetOver, activeEffects: [{ label: 'Martyr', bonus: 0, duration: { rounds: 3 }, martyrGuard: { pretre: 'pretre', ajoutAuBE: { bonusOf: 'endurance' } } }] as never });
     setBattle([w, priest, t]);
     castMissile(w, t, 4);
     return { priest, t };

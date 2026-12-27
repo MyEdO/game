@@ -842,23 +842,119 @@
     "rendu": null
   },
   {
-    "id": "remise-d-un-effet",
+    "id": "degagement-de-l-etrier",
     "type": "actions",
-    "label": "Se remettre d’un effet",
-    "icon": "journal/soin",
-    "surface": "gestes",
+    "label": "Dégager son pied",
+    "icon": "action/se-liberer",
+    "surface": "situation",
     "gate": [
       "action-libre",
-      "rachat-ouvert"
+      "etat-porte",
+      "etat-recuperable-par-test",
+      "remede-atteignable"
     ],
     "run": "seRemettre",
-    "candidates": "rachats-portes",
+    "coutAction": "action",
+    "rule": {
+      "id": "pied-dans-l-etrier",
+      "type": "etat"
+    },
+    "rendu": null
+  },
+  {
+    "id": "sangle-tranchee",
+    "type": "actions",
+    "label": "Trancher la sangle",
+    "icon": "action/se-liberer",
+    "surface": "situation",
+    "gate": [
+      "action-libre",
+      "etat-porte",
+      "etat-recuperable-par-test",
+      "remede-atteignable"
+    ],
+    "run": "seRemettre",
+    "coutAction": "action",
+    "rule": {
+      "id": "pied-dans-l-etrier",
+      "type": "etat"
+    },
+    "autrement": true,
+    "rendu": null
+  },
+  {
+    "id": "geste-offert",
+    "type": "actions",
+    "label": "Geste offert par un effet",
+    "icon": "action/commander",
+    "surface": "gestes",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "geste-offert-ouvert"
+    ],
+    "run": "jouerLeGesteOffert",
+    "candidates": "gestes-offerts",
     "coutAction": "action",
     "maison": "MSRC 04 l.211 : le livre ne dit pas ce que coûte le Test en combat ; il prend l’Action, comme un État se retire (LDB 16 l.66).",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 14,
       "note": "MSRC 04 l.211"
+    },
+    "rendu": null
+  },
+  {
+    "id": "secours-a-la-coque",
+    "type": "actions",
+    "label": "Porter secours au véhicule",
+    "icon": "voyage/reparer",
+    "surface": "gestes",
+    "gate": "secours-ouvert",
+    "run": "seRemettre",
+    "candidates": "etats-de-la-coque",
+    "coutAction": "action",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 115,
+      "note": "MDG 13 l.588, l.491, l.676"
+    },
+    "rendu": null
+  },
+  {
+    "id": "geste-offert-de-mouvement",
+    "type": "actions",
+    "label": "Geste de Mouvement offert par un effet",
+    "icon": "action/commander",
+    "surface": "gestes",
+    "gate": [
+      "mouvement-intact",
+      "hors-verrou-d-etat",
+      "geste-offert-ouvert"
+    ],
+    "run": "jouerLeGesteOffert",
+    "candidates": "gestes-offerts-de-mouvement",
+    "coutAction": "mouvement",
+    "rendu": null
+  },
+  {
+    "id": "geste-offert-gratuit",
+    "type": "actions",
+    "label": "Geste gratuit offert par un effet",
+    "icon": "action/commander",
+    "surface": "gestes",
+    "gate": [
+      "hors-verrou-d-etat",
+      "peut-agir",
+      "geste-offert-ouvert"
+    ],
+    "run": "jouerLeGesteOffert",
+    "candidates": "gestes-offerts-gratuits",
+    "coutAction": "gratuit",
+    "maison": "LDB 13 l.106 laisse au MJ ce qu’un Round permet : un geste gratuit offert se joue une fois par Round.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 158,
+      "note": "LDB 13 l.106 « Actions gratuites »"
     },
     "rendu": null
   },
@@ -1112,7 +1208,7 @@
     "run": "monterEnSelle",
     "candidates": "montures-adjacentes",
     "coutAction": "mouvement",
-    "maison": "enfourcher n’exige aucun Test : l’imputation au Mouvement est notre arbitrage (la guideline ne tranche que les actes à Test).",
+    "maison": "enfourcher n’exige aucun Test : l’imputation au Mouvement est notre arbitrage (la guideline ne tranche que les actes à Test). En marche, la règle « Sauter en marche » s’applique.",
     "rule": {
       "id": "combat-monte",
       "type": "regle"
@@ -1132,7 +1228,7 @@
     ],
     "run": "mettrePiedATerre",
     "coutAction": "mouvement",
-    "maison": "descendre n’exige aucun Test : l’imputation au Mouvement est notre arbitrage.",
+    "maison": "Descendre à l’arrêt n’exige aucun Test : l’imputation au Mouvement est notre arbitrage. En marche, la règle « Sauter en marche » s’applique.",
     "rule": {
       "id": "combat-monte",
       "type": "regle"
@@ -1224,12 +1320,13 @@
     "surface": "pastille-entite",
     "gate": [
       "mouvement-intact",
-      "hors-verrou-d-etat"
+      "hors-verrou-d-etat",
+      "place-a-bord"
     ],
     "run": "prendreLaStation",
     "candidates": "stations-a-prendre",
     "coutAction": "mouvement",
-    "maison": "prendre une station n’exige aucun Test : l’imputation au Mouvement est notre arbitrage, celui de « Monter ».",
+    "maison": "Prendre une station à l’arrêt n’exige aucun Test : l’imputation au Mouvement est notre arbitrage, celui de « Monter ». En marche, la règle « Sauter en marche » s’applique. L’allié avec qui l’on échange sa place change la sienne sans rien dépenser.",
     "rule": {
       "id": "combat-monte",
       "type": "regle"
@@ -1259,6 +1356,28 @@
     "rendu": null
   },
   {
+    "id": "service-poste-a-bord",
+    "type": "actions",
+    "label": "Servir cette pièce",
+    "icon": "action/servir-l-engin",
+    "surface": "pastille-entite",
+    "gate": [
+      "mouvement-intact",
+      "hors-verrou-d-etat",
+      "place-a-bord"
+    ],
+    "run": "servirLePoste",
+    "candidates": "pieces-a-bord",
+    "coutAction": "mouvement",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 21,
+      "note": "EW 16 l.31"
+    },
+    "rendu": null,
+    "maison": "l’allié avec qui l’on échange sa place change la sienne sans rien dépenser."
+  },
+  {
     "id": "abandon-poste",
     "type": "actions",
     "label": "Quitter la pièce",
@@ -1271,6 +1390,26 @@
       "book": "livre-de-base",
       "page": 158,
       "note": "LDB 13 l.106 « Actions gratuites »"
+    },
+    "rendu": null
+  },
+  {
+    "id": "abandon-poste-a-bord",
+    "type": "actions",
+    "label": "Quitter la pièce",
+    "icon": "action/quitter-le-poste",
+    "surface": "geste-d-etat",
+    "gate": [
+      "poste-a-bord-servi",
+      "mouvement-intact",
+      "hors-verrou-d-etat"
+    ],
+    "run": "quitterLePoste",
+    "coutAction": "mouvement",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 21,
+      "note": "EW 16 l.31"
     },
     "rendu": null
   },
@@ -1339,7 +1478,7 @@
         "when": {
           "coeur": "5e"
         },
-        "label": "Transmettre le Momentum",
+        "label": "Transmettre l’Élan",
         "source": {
           "book": "core-rulebook-5e",
           "page": 169,
@@ -1399,6 +1538,7 @@
     "surface": "situation",
     "gate": [
       "action-libre-hors-frenesie",
+      "influence-ouverte",
       "adversaire-a-intimider"
     ],
     "run": "tenterDIntimider",
@@ -1437,6 +1577,7 @@
     "gate": [
       "action-libre-hors-frenesie",
       "dressage-en-combat",
+      "influence-ouverte",
       "animal-a-dresser"
     ],
     "run": "tenterDIntimider",
@@ -1445,7 +1586,7 @@
       "id": "dresser-en-combat",
       "type": "regle"
     },
-    "maison": "L’IA ne dresse pas (M3, https://github.com/MyEdO/game/issues/6901#issuecomment-7718456576) ; un animal que la Peur de ce dresseur tient déjà n’est pas offert.",
+    "maison": "Un animal que la Peur de ce dresseur tient déjà n’est pas offert.",
     "source": {
       "book": "livre-de-base",
       "page": 121,
@@ -1471,7 +1612,7 @@
       "id": "emprise-en-combat",
       "type": "regle"
     },
-    "maison": "Un seul Test opposé, contre la meilleure Force Mentale des animaux en vue ; il touche jusqu’à Bonus de Force Mentale + DR d’entre eux, l’animal choisi d’abord, puis les plus proches (LDB 09 l.217-219). Est un animal ce que soigne Soin aux animaux. Un animal en Frénésie s’en détourne aussi. L’IA ne l’emploie pas ; un animal déjà détourné de l’auteur n’est pas offert.",
+    "maison": "Un seul Test opposé, contre la meilleure Force Mentale des animaux en vue ; il touche jusqu’à Bonus de Force Mentale + DR d’entre eux, l’animal choisi d’abord, puis les plus proches (LDB 09 l.217-219). Est un animal ce que soigne Soin aux animaux. Un animal en Frénésie s’en détourne aussi. Un animal déjà détourné de l’auteur n’est pas offert.",
     "source": {
       "book": "livre-de-base",
       "page": 122,
@@ -1497,7 +1638,7 @@
       "id": "charme-en-combat",
       "type": "regle"
     },
-    "maison": "Un seul Test opposé, contre le Calme le plus proche de la moyenne des adversaires sensibles en vue et à portée de voix (LDB 09 l.91) ; il touche jusqu’à Bonus de Sociabilité + DR d’entre eux, multiplié par Orateur (LDB 09 l.93), la plus faible Force Mentale d’abord, puis les plus proches. Une égalité parfaite ne change rien (LDB 12 l.160). L’IA ne l’emploie ni en Action ni en défense. La cible favorable, au Test incontesté (LDB 09 l.101), est sans objet entre adversaires. Un adversaire déjà détourné de l’auteur n’est pas visé.",
+    "maison": "Un seul Test opposé, contre le Calme le plus proche de la moyenne des adversaires sensibles en vue et à portée de voix (LDB 09 l.91) ; il touche jusqu’à Bonus de Sociabilité + DR d’entre eux, multiplié par Orateur (LDB 09 l.93), la plus faible Force Mentale d’abord, puis les plus proches. Une égalité parfaite ne change rien (LDB 12 l.160). L’IA ne l’emploie pas en défense. La cible favorable, au Test incontesté (LDB 09 l.101), est sans objet entre adversaires. Un adversaire déjà détourné de l’auteur n’est pas visé.",
     "source": {
       "book": "livre-de-base",
       "page": 119,
@@ -1508,7 +1649,7 @@
   {
     "id": "momentum-au-rang",
     "type": "actions",
-    "label": "Transmettre le Momentum au rang",
+    "label": "Transmettre l’Élan au rang",
     "icon": "action/commander",
     "surface": "situation",
     "gate": "rang-a-transmettre",
@@ -1532,7 +1673,10 @@
     "label": "Ramasser",
     "icon": "action/ramasser",
     "surface": "pastille-entite",
-    "gate": "action-libre-hors-frenesie",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "ramassable-par-l-actif"
+    ],
     "run": "ramasserLObjet",
     "candidates": "objets-au-sol",
     "coutAction": "action",
@@ -1611,6 +1755,108 @@
     "rendu": null
   },
   {
+    "id": "plongee",
+    "type": "actions",
+    "label": "Plonger",
+    "icon": "action/tenir-la-barre",
+    "surface": "geste-d-etat",
+    "gate": [
+      "coque-qui-plonge",
+      "plongee-ouverte",
+      "action-libre"
+    ],
+    "run": "plonger",
+    "coutAction": "action",
+    "maison": "DPG 30 l.107-111 donne moins d’une minute à la plongée, sans dire ce qu’elle coûte : une Action de qui tient la barre, qui prend effet en fin de Round. Chaque ordre de plonger descend d’une fois la profondeur sûre. Valeur maison révisable. #7491",
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 115,
+      "note": "DPG 30 l.107, l.111"
+    },
+    "rendu": null
+  },
+  {
+    "id": "remontee",
+    "type": "actions",
+    "label": "Remonter",
+    "icon": "action/tenir-la-barre",
+    "surface": "geste-d-etat",
+    "gate": [
+      "coque-qui-plonge",
+      "coque-en-plongee",
+      "action-libre"
+    ],
+    "run": "remonter",
+    "coutAction": "action",
+    "maison": "DPG 30 l.107-111 donne moins d’une minute à la plongée, sans dire ce qu’elle coûte : une Action de qui tient la barre, qui prend effet en fin de Round. Chaque ordre de plonger descend d’une fois la profondeur sûre. Valeur maison révisable. #7491",
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 115,
+      "note": "DPG 30 l.107, l.111"
+    },
+    "rendu": null
+  },
+  {
+    "id": "prendre-de-l-altitude",
+    "type": "actions",
+    "label": "Prendre de l’altitude",
+    "icon": "nautique/vent",
+    "surface": "geste-d-etat",
+    "gate": [
+      "appareil-en-vol",
+      "altitude-a-prendre",
+      "mouvement-intact",
+      "hors-verrou-d-etat"
+    ],
+    "run": "prendreDeLAltitude",
+    "coutAction": "mouvement",
+    "maison": "Aucun livre ne chiffre une montée en combat : tout le Mouvement du pilote, trois pieds par mètre, sans Test (DPG 28 l.19-21), jusqu’au plafond en vigueur. Le charbon de l’altitude (EER 014 l.45) ne se compte pas en Rounds. #7421",
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 105,
+      "note": "DPG 28 l.19"
+    },
+    "rendu": null
+  },
+  {
+    "id": "perdre-de-l-altitude",
+    "type": "actions",
+    "label": "Perdre de l’altitude",
+    "icon": "nautique/vent",
+    "surface": "geste-d-etat",
+    "gate": [
+      "appareil-en-vol",
+      "altitude-a-perdre",
+      "mouvement-intact",
+      "hors-verrou-d-etat"
+    ],
+    "run": "perdreDeLAltitude",
+    "coutAction": "mouvement",
+    "maison": "Aucun livre ne chiffre une descente en combat : tout le Mouvement du pilote, trois pieds par mètre, sans Test (DPG 28 l.19-21), jamais jusqu’à l’altitude où l’on s’écrase (EER 014 l.109) ; plus bas, on se pose. #7421",
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 105,
+      "note": "DPG 28 l.19"
+    },
+    "rendu": null
+  },
+  {
     "id": "eteindre-la-coque",
     "type": "actions",
     "label": "Éteindre le feu",
@@ -1648,10 +1894,10 @@
     ],
     "run": "manoeuvrerLeNavire",
     "coutAction": "mouvement",
-    "maison": "Le pilote d’un gyrocoptère tient aussi son canon (DPG 29 l.52) : manœuvrer prend son Mouvement, comme décoller ou se poser (l.58), et lui laisse son Action. Tout aéronef le suit, une seule manœuvre par appareil et par Round. #7421",
+    "maison": "Le pilote d’un gyrocoptère tient aussi son canon (DPG 29 l.52) : manœuvrer prend son Mouvement, comme décoller ou se poser (l.58), et lui laisse son Action. Avancer au plus de son Mouvement, virage compris, ne demande aucun Test (DPG 28 l.19-21 ; DPG 21 l.31) ; la pointe de vitesse, si. Tout aéronef le suit, une seule manœuvre par appareil et par Round. #7421",
     "rule": {
-      "id": "test-equipage-manoeuvre",
-      "type": "regle"
+      "id": "voile",
+      "type": "skill"
     },
     "source": {
       "book": "guide-des-nains",
@@ -1733,6 +1979,27 @@
     "rule": {
       "id": "recharge",
       "type": "quality"
+    },
+    "rendu": null
+  },
+  {
+    "id": "desamorcage-piece",
+    "type": "actions",
+    "label": "Désamorcer la pièce",
+    "icon": "journal/rechargement",
+    "surface": "situation",
+    "gate": "piece-a-desamorcer",
+    "run": "desarmerLaPiece",
+    "coutAction": "action",
+    "maison": "DPG 30 l.167 donne à l’équipage 2d3 Rounds pour éjecter la torpille ou en arrêter la minuterie, sans dire comment : une Action d’un servant de la pièce, Test de Métier (Ingénieur) Intermédiaire (+0) ; réussi, il choisit. Valeur maison révisable. #7491",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 116,
+      "note": "DPG 30 l.167"
     },
     "rendu": null
   },

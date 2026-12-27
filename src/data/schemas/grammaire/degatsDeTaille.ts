@@ -6,8 +6,7 @@
  * Structures du domaine (`structureDuDomaine`) : le barème des Tailles (`sizes.json`) seul les compose.
  */
 import { z } from 'zod';
-import { nommerChamps } from './meta';
-import { variante } from './mecanique';
+import { nommerChamps, variante } from './meta';
 import { refs } from './ref';
 import { sizeCategorySchema } from './valeurs';
 import { structureDuDomaine } from './interne/domaine';

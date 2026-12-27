@@ -1,6 +1,6 @@
 // STOCK CLIQUETÉ de l'intégrité du folio (#536) — consommé par
 // `src/data/book-source-integrity.test.ts`. Patron whitelist-en-lib du dépôt
-// (`rollSeamWhitelist.mjs`, `battleRngEngineLeakWhitelist.mjs`).
+// (`rollSeamWhitelist.mjs`).
 //
 // Chaque clé `<dataset>:<id>` est une entrée dont le `source.page` déclaré est RÉFUTÉ par
 // `folioIntegrity.mjs`, par l'une des deux voies : sa `desc` a été retrouvée VERBATIM dans le livre

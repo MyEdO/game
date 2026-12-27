@@ -382,7 +382,7 @@ const choisieSiOuverte = (p: Puce) => (p.ton === 'reussite' ? ' class="choisie"'
 
 /** La fiche du héros (`FICHE`) sur les zones `z` : l'identité (le portrait de son porteur par son id, `d.portrait`, ses
  *  réserves en jetons à côté de lui, son nom, qui porte le geste de la ligne qui le répéterait, ses lignes, ses mesures, sa bourse, ses PX et son renvoi au Compendium sur un rang, ses
- *  États, son profil en cases) ; en tête de la colonne du volet, ce que son propriétaire lui donne ;
+ *  États, son profil en cases) ; en tête de la colonne du volet, ce que son propriétaire lui donne et sa place dans la bande ;
  *  les sections, l'onglet de chacune à sa place tant que la table les prend toutes (celles qu'une place absorbe sans
  *  onglet), tous se partageant la largeur du
  *  cadre dès qu'une section est hors de la table ; l'ouverte (`o.pressee`, la première sinon) en page quand elle en a
@@ -402,7 +402,7 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
   const mesures = elementsDeLaPlace(identite.places.mesures, lues).flatMap((e) => (e.type === 'jauge' ? [mesureDe(e)] : []));
   const jetons = elementsDeLaPlace(identite.places.reserves, lues).filter((e): e is Puce => e.type === 'puce');
   const placesDuPorteur = Object.values(identite.places).flatMap((p) => elementsDeLaPlace(p, lues));
-  const don = porteur.elements.filter((e) => e.id.startsWith('proprietaire') || e.id === 'donner-des-px');
+  const don = porteur.elements.filter((e) => e.id.startsWith('proprietaire') || ['donner-des-px', 'mener', 'rang'].includes(e.id));
   const restes = [...porteur.elements.filter((e) => !placesDuPorteur.includes(e) && !don.includes(e)), ...(z['fiche.source'] ?? [])];
   const reste = (e: Element) => (e.type === 'puce' && !genreDe(e.id) ? `<span${choisieSiOuverte(e)} ${gesteDeLaPuce(e)}>${etiquette({ texte: esc(e.libelle), variante: e.jeu ? 'pastille' : 'rectangle', teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>` : dessinerLesElements([e], d));
   const possede = restes.some((e) => e.id === 'experience') ? ['bourse', 'experience', 'renvoi'] : ['bourse'];

@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { refLabel } from '../data';
 import { bourseOf } from '../engine/bourse';
 import { gainDeStatut, toBrass } from '../engine/money';
 import { makeRNG, rollDice } from '../engine/dice';
@@ -65,6 +66,7 @@ describe('la dotation d’un engagé se tire à la porte (#7589)', () => {
     recruterLesDeux(banc);
     const desDe = (id: string) => Array.from({ length: 2 + RICHESSE.n }, () => [idDuPretire(id), 1, 10]);
     expect(etapes(banc)).toEqual([...desDe(ANNA.id), ...desDe(BERT.id)]);
+    expect(banc.getState().pendingCascade!.participants.slice(0, 2).map((e) => e.label), 'le dé se dit à part').toEqual(['chiffons', 'calotte-de-cuir'].map((id) => refLabel('trappings', { id })));
     expect(banc.getState().party.map(recu)).toEqual([{ chiffons: 0, calottes: 0, sous: 0 }, { chiffons: 0, calottes: 0, sous: 0 }]);
     draineEtapes(banc.getState, 50);
     const { recus, suivant } = temoin(31);

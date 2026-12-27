@@ -4,6 +4,7 @@
  */
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
+import type { GameOp } from '../../engine/ops';
 import type { Combatant } from '../../engine/types';
 import type { RNG } from '../../engine/dice';
 import {
@@ -13,7 +14,7 @@ import {
   losBlockingTiles,
   sceneZonesToBattle,
   zoneCovers,
-  barrierTilesFor,
+  casesBarrees,
   type BattleZone,
 } from './zones';
 import type { SceneEffectZone } from './scene';
@@ -69,14 +70,16 @@ describe('wallTiles — Mur de feu perpendiculaire à l’axe lanceur→centre',
   });
 });
 
-describe('decayZones — TTL en Rounds', () => {
+describe('decayZones — durée en Rounds', () => {
   it('décrémente, dissipe à 0, et dit la dissipation par la zone nommée', () => {
     const SRC = { kind: 'sort', id: 'sort-de-la-fixture-6926' } as const;
     expect(decayZones([
-      { label: 'Fumée', tiles: [{ x: 1, y: 1 }], rounds: 2 },
-      { label: 'Mur (fixture)', source: SRC, tiles: [{ x: 2, y: 2 }], rounds: 1 },
-    ])).toEqual({
-      zones: [{ label: 'Fumée', tiles: [{ x: 1, y: 1 }], rounds: 1 }],
+      { label: 'Fumée', tiles: [{ x: 1, y: 1 }], duration: { scale: 'rounds', left: 2 } },
+      { label: 'Mur (fixture)', source: SRC, tiles: [{ x: 2, y: 2 }], duration: { scale: 'rounds', left: 1 } },
+    ], 0)).toEqual({
+      zones: [{ label: 'Fumée', tiles: [{ x: 1, y: 1 }], duration: { scale: 'rounds', left: 1 } }],
+      finies: [{ label: 'Mur (fixture)', source: SRC, tiles: [{ x: 2, y: 2 }], duration: { scale: 'rounds', left: 0 } }],
+      sols: [],
       journal: [{ sorte: 'zone', zone: { entite: SRC, libelle: 'Mur (fixture)' }, issue: 'dissipee' }],
     });
   });
@@ -84,8 +87,8 @@ describe('decayZones — TTL en Rounds', () => {
 
 describe('priseDeLaTraversee — « Quiconque traverse le mur de feu » (LDB 47)', () => {
   const wall: BattleZone = {
-    label: 'Mur de feu', tiles: [{ x: 4, y: 4 }, { x: 4, y: 5 }, { x: 4, y: 6 }], rounds: 3,
-    onCross: [{ op: 'wounds', amount: { bonusOf: 'force-mentale' }, ignoreTB: false, ignoreAP: false }, { op: 'condition', id: { id: 'en-flammes' } }],
+    label: 'Mur de feu', tiles: [{ x: 4, y: 4 }, { x: 4, y: 5 }, { x: 4, y: 6 }], duration: { scale: 'rounds', left: 3 },
+    onCross: surLOccupant({ op: 'wounds', amount: { bonusOf: 'force-mentale' }, ignoreTB: false, ignoreAP: false }, { op: 'condition', id: { id: 'en-flammes' } }),
     casterId: 'w',
   };
   const caster = mk({ id: 'w', label: 'Pyromancien', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 } as Combatant['characteristics'] });
@@ -117,7 +120,7 @@ describe('priseDeLaTraversee — « Quiconque traverse le mur de feu » (LDB 47)
 
 describe('prisesDuRound — « Quiconque se trouve dans la ZdE au début d’un Round » (Grands feux)', () => {
   const fire: BattleZone = {
-    label: "Grands feux d'U'Zhul", tiles: discTiles({ x: 5, y: 5 }, 2), rounds: 4,
+    label: "Grands feux d'U'Zhul", tiles: discTiles({ x: 5, y: 5 }, 2), duration: { scale: 'rounds', left: 4 },
     perRound: surLOccupant({ op: 'wounds', amount: { dice: { n: 1, sides: 10, plus: 6 } }, ignoreTB: false, ignoreAP: true }, { op: 'condition', id: { id: 'en-flammes' } }),
   };
   it('occupant : 1d10+6 Dégâts ignorant les PA (mitigés BE) + 1 En flammes', () => {
@@ -136,7 +139,7 @@ describe('prisesDuRound — « Quiconque se trouve dans la ZdE au début d’un 
 describe('le tour qu’une zone fait perdre a pour cause l’entité qui l’a posée (#5876)', () => {
   it('à chaque Round comme à la traversée, l’occupant perd son tour au nom du sort de la zone', () => {
     const source = { kind: 'sort' as const, id: SORT_DE_ZONE };
-    const zone: BattleZone = { label: 'Zone de test', tiles: [{ x: 5, y: 5 }], rounds: 1, source, perRound: surLOccupant({ op: 'loseTurn' }), onCross: [{ op: 'loseTurn' }] };
+    const zone: BattleZone = { label: 'Zone de test', tiles: [{ x: 5, y: 5 }], duration: { scale: 'rounds', left: 1 }, source, perRound: surLOccupant({ op: 'loseTurn' }), onCross: surLOccupant({ op: 'loseTurn' }) };
     const occupant = mk();
     passerUnRoundDansLesZones([zone], [occupant], rng, CAT);
     expect([occupant.loseNextAction, occupant.loseNextMovement]).toEqual([{ ...source, cause: 'perdue' }, source]);
@@ -148,10 +151,10 @@ describe('le tour qu’une zone fait perdre a pour cause l’entité qui l’a p
 
 describe('immunité au Domaine du sort qui pose une zone', () => {
   it('le Domaine figé sur la zone décide de la traversée et du Round', () => {
-    const ops: NonNullable<BattleZone['onCross']> = [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }];
+    const ops: GameOp[] = [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }];
     const zone: BattleZone = {
-      label: 'Zone de test', tiles: [{ x: 5, y: 5 }], rounds: 1, source: { kind: 'sort', id: SORT_DE_ZONE },
-      domainId: { id: 'bete' }, onCross: ops, perRound: surLOccupant(...ops),
+      label: 'Zone de test', tiles: [{ x: 5, y: 5 }], duration: { scale: 'rounds', left: 1 }, source: { kind: 'sort', id: SORT_DE_ZONE },
+      domainId: { id: 'bete' }, onCross: surLOccupant(...ops), perRound: surLOccupant(...ops),
     };
     const zoneDuFeu: BattleZone = { ...zone, domainId: { id: 'feu' } };
     const protege = mk({ traits: [{ id: 'manifestation-de-ghur' }] });
@@ -169,8 +172,8 @@ describe('immunité au Domaine du sort qui pose une zone', () => {
 describe('GameOp[] dans une zone — wounds mitigé + condition unlessCondition (traversée & perRound)', () => {
   // Zone authorée en vocabulaire UNIQUE : op:'wounds' mitigé (BE+PA déduits) + op:'condition' entretenu.
   const ward: BattleZone = {
-    label: 'Brasier corrosif', tiles: discTiles({ x: 5, y: 5 }, 1), rounds: 3,
-    onCross: [{ op: 'wounds', amount: 8, ignoreTB: false, ignoreAP: false }, { op: 'condition', id: { id: 'brise' }, unlessCondition: { id: 'brise' } }],
+    label: 'Brasier corrosif', tiles: discTiles({ x: 5, y: 5 }, 1), duration: { scale: 'rounds', left: 3 },
+    onCross: surLOccupant({ op: 'wounds', amount: 8, ignoreTB: false, ignoreAP: false }, { op: 'condition', id: { id: 'brise' }, unlessCondition: { id: 'brise' } }),
     perRound: surLOccupant({ op: 'wounds', amount: 8, ignoreTB: false, ignoreAP: false }, { op: 'condition', id: { id: 'brise' }, unlessCondition: { id: 'brise' } }),
   };
   it('priseDeLaTraversee : 8 − BE 3 − PA 2 = 3 Blessures + Brisé entretenu sans empiler', () => {
@@ -207,8 +210,8 @@ describe('sceneZonesToBattle — les zones DESCRIPTIVES (#782) ne polluent jamai
     const smoke: SceneEffectZone = { id: 'fumee', label: 'Fumée', area: { kind: 'rect', x: 0, y: 0, w: 1, h: 1 }, blocksLoS: true };
     expect(sceneZonesToBattle([smoke])).toHaveLength(1);
   });
-  it('zone avec barrier seul : toujours convertie (non-régression)', () => {
-    const ward: SceneEffectZone = { id: 'ward', label: 'Barrière', area: { kind: 'rect', x: 0, y: 0, w: 1, h: 1 }, barrier: {} };
+  it('zone avec barriere seule : toujours convertie (non-régression)', () => {
+    const ward: SceneEffectZone = { id: 'ward', label: 'Barrière', area: { kind: 'rect', x: 0, y: 0, w: 1, h: 1 }, barriere: {} };
     expect(sceneZonesToBattle([ward])).toHaveLength(1);
   });
 });
@@ -218,7 +221,7 @@ describe('z-blind — zones authorées d’étage (#799)', () => {
     id: 'piege-etage', label: 'Trappe', area: { kind: 'rect', x: 4, y: 4, w: 1, h: 1 }, z: 1,
     onCross: [{ op: 'wounds', amount: 5, ignoreTB: false, ignoreAP: false }],
     perRound: [{ op: 'condition', id: { id: 'en-flammes' } }],
-    barrier: {},
+    barriere: {},
   };
   it('sceneZonesToBattle propage z.z sur chaque case', () => {
     const [bz] = sceneZonesToBattle([trapUpstairs]);
@@ -243,20 +246,20 @@ describe('z-blind — zones authorées d’étage (#799)', () => {
     expect(upstairs.conditions.some((c) => c.id === 'en-flammes')).toBe(true);
     expect(ticks.every((t) => t.combatant.id === 'u')).toBe(true);
   });
-  it('barrierTilesFor : la case authorée porte z1 (consommée z-aware par tileKey en aval, combatGeometry.ts)', () => {
+  it('casesBarrees : la case authorée porte z1 (consommée z-aware par tileKey en aval, combatGeometry.ts)', () => {
     const [bz] = sceneZonesToBattle([trapUpstairs]);
-    const tiles = barrierTilesFor([bz], mk({ id: 'm' }), CAT);
+    const tiles = casesBarrees([bz], mk({ id: 'm' }), [], null, CAT);
     expect(tiles).toEqual([{ x: 4, y: 4, z: 1 }]);
   });
   it.each([[2, true], [1, false]])('un corps d’empreinte %i touche le mur par un bord : %s, à la traversée comme au Round (LDB 47 l.28)', (footprint, touche) => {
-    const mur: BattleZone = { label: 'Mur', tiles: [{ x: 5, y: 5 }], rounds: 2, onCross: [{ op: 'wounds', amount: 4 }] };
+    const mur: BattleZone = { label: 'Mur', tiles: [{ x: 5, y: 5 }], duration: { scale: 'rounds', left: 2 }, onCross: surLOccupant({ op: 'wounds', amount: 4 }) };
     const corps = mk({ id: 'corps', pos: { x: 4, y: 4 }, footprint });
     expect(zoneCovers(mur, corps)).toBe(touche);
     expect(traverserLesZones([mur], corps, [{ x: 4, y: 4 }], () => undefined, rng, CAT).length > 0).toBe(touche);
   });
 
   it('zoneCovers : rétro-compat z absent des deux côtés = z0 (aucune régression du legacy sans z)', () => {
-    const wall: BattleZone = { label: 'Mur de feu', tiles: [{ x: 4, y: 4 }], rounds: 3 };
+    const wall: BattleZone = { label: 'Mur de feu', tiles: [{ x: 4, y: 4 }], duration: { scale: 'rounds', left: 3 } };
     expect(zoneCovers(wall, { pos: { x: 4, y: 4 } })).toBe(true);
     expect(zoneCovers(wall, { pos: { x: 4, y: 4, z: 1 } })).toBe(false);
   });
@@ -265,13 +268,13 @@ describe('z-blind — zones authorées d’étage (#799)', () => {
 describe('losBlockingTiles — seules les zones opaques bloquent la vue', () => {
   it('fumée opaque vs feu transparent', () => {
     const tiles = losBlockingTiles([
-      { label: 'Fumée', tiles: [{ x: 1, y: 1 }], rounds: 2, blocksLoS: true },
-      { label: 'Mur de feu', tiles: [{ x: 2, y: 2 }], rounds: 2 },
+      { label: 'Fumée', tiles: [{ x: 1, y: 1 }], duration: { scale: 'rounds', left: 2 }, blocksLoS: true },
+      { label: 'Mur de feu', tiles: [{ x: 2, y: 2 }], duration: { scale: 'rounds', left: 2 } },
     ], null);
     expect(tiles).toEqual([{ x: 1, y: 1 }]);
   });
   it('percée, elle ne bloque plus ; en l’air, chaque case dit son altitude (DPG 34 l.183 ; LDB 85 l.437)', () => {
-    const fumees = [{ label: 'Au sol', tiles: [{ x: 1, y: 1 }], rounds: 2, blocksLoS: true }, { label: 'En l’air', tiles: [{ x: 2, y: 2 }], rounds: 2, blocksLoS: true, vapeur: true, altitude: 90 }];
+    const fumees = [{ label: 'Au sol', tiles: [{ x: 1, y: 1 }], duration: { scale: 'rounds' as const, left: 2 }, blocksLoS: true }, { label: 'En l’air', tiles: [{ x: 2, y: 2 }], duration: { scale: 'rounds' as const, left: 2 }, blocksLoS: true, vapeur: true, altitude: 90 }];
     expect([losBlockingTiles(fumees, null), losBlockingTiles(fumees, 'toutes')]).toEqual([[{ x: 1, y: 1 }, { x: 2, y: 2, altitude: 90 }], [{ x: 1, y: 1 }]]);
   });
 });

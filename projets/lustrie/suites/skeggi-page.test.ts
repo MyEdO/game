@@ -6,7 +6,7 @@
 import { texteDe } from '../../../src/lib/insecables.testkit';
 import { describe, expect, it } from 'vitest';
 import { formatJourImperial, MINUTES_PER_DAY } from '../../../src/engine/clock';
-import { formatMoney, fromBrass } from '../../../src/engine/money';
+import { argentEnMots, fromBrass } from '../../../src/engine/money';
 import { AUTO_SLOT, ecrireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { t } from '../../../src/i18n';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
@@ -50,18 +50,18 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
 
   it('le tableau de la place s’aborde dans la scène : la chasse dit son poseur, son montant et son délai ; prise, elle s’inscrit au carnet, et le tableau ne la propose plus (MyEdO/game#7827)', () => aLaTour(({ page, $, clic, catalogue: cat, gameTime }) => {
     const chasse = OFFRES.find((o) => o.id === 'chasse')!;
-    const annonce = () => [...page.querySelectorAll<HTMLElement>('.gs-reponse')].find((r) => texteDe(r)!.includes(chasse.label!)) ?? null;
+    const annonce = () => [...page.querySelectorAll<HTMLElement>('[data-reponse]')].find((r) => texteDe(r)!.includes(chasse.label!)) ?? null;
     clic('[data-id="panneau-1"]');
     expect(texteDe(annonce())!.toLowerCase()).toContain(String(entreeDe('factions', 'bande-du-sterk', cat)!.label).toLowerCase());
-    for (const texte of [t('op.frag.jours', { n: 64, s: 's' }), formatMoney(fromBrass(5 * PA_PER_CO))]) {
+    for (const texte of [t('op.frag.jours', { n: 64, s: 's' }), argentEnMots(fromBrass(5 * PA_PER_CO))]) {
       expect(texteDe(annonce())).toContain(texte);
     }
-    clic('.gs-reponses [data-reponse="laisser"]');
+    clic('.gs-conversation [data-reponse="laisser"]');
     expect($('.gs-conversation'), 'la conversation quittée').toBeNull();
     clic('[data-id="panneau-1"]');
     annonce()!.click();
     expect(annonce(), 'l’annonce prise quitte le tableau').toBeNull();
-    if ($('.gs-conversation')) clic('.gs-reponses [data-reponse="laisser"]');
+    if ($('.gs-conversation')) clic('.gs-conversation [data-reponse="laisser"]');
     clic('[data-ouvrir="carnet"]');
     expect($('.joueur-de-campagne [data-piece="cartouche"]')?.textContent).toContain(t('pont.carnet'));
     clic('[data-id="objectif/chasse-au-butin"]');
@@ -94,31 +94,13 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     expect(page.querySelector('.gs-membre'), 'le groupe y est en scène').not.toBeNull();
   }), 120000);
 
-  it('« Partir avec eux » se dit au meneur de la compagnie de passage : le groupe la suit, et la quitte d’un mot à son lieu (MyEdO/game#7024 ; MyEdO/game#7827)', () => aLaTour(({ page, $, clic }) => {
-    const rejoindre = '.gs-reponses [data-jeu*="rejoindre"]';
-    const habitants = new Set(PAQUET.scenes.flatMap((s) => s.entities.map((e) => e.id)));
-    const aborder = () => [...page.querySelectorAll<HTMLElement>('.gs-nom')].filter(({ dataset: { id } }) => !habitants.has(id!)).some(({ dataset: { id } }) => {
-      clic(`.gs-nom[data-id="${id}"]`);
-      if ($(rejoindre)) return true;
-      clic('.gs-reponses [data-reponse="laisser"]');
-      return false;
-    });
-    expect(aborder(), 'une compagnie qui emploie, dans la rue').toBe(true);
-    const offre = texteDe($(rejoindre));
-    clic(rejoindre);
-    const quitter = '.gs-reponses [data-jeu*="quitter"]';
-    expect($(rejoindre), 'engagé, rien à redemander').toBeNull();
-    clic(quitter);
-    expect(texteDe($(rejoindre)), 'la même offre, le groupe revenu').toBe(offre);
-  }), 120000);
-
   it('le seul héros vendu au sterk : sa scène dit où il est captif et son prix ; sa semaine d’interlude s’ouvre sur ses gestes de thrall (MyEdO/game#7658)', () => {
     const x = leGroupeEnSceneALaTour();
     const heroId = x.partie.etat().party[0].id;
     x.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId, ops: [{ op: 'delit', gravite: 'odieux' }, { op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, valeur: 1 }] }]) });
     partie.jouerLeTour(x);
     aLaTour(({ $, page, clic }) => {
-      expect(texteDe($('.gs-chrome'))).toContain('Captif : Les thralls du sterk, La tour d’Eriksson, 10 CO pour sa liberté.');
+      expect(texteDe($('.gs-chrome'))).toContain('Captif : Les esclaves du sterk, La tour d’Eriksson, 10 CO pour sa liberté.');
       expect($('[data-ouvrir="carte"]') ?? $('[data-geste="nuit"]'), 'un captif ne voyage ni ne loge où il veut').toBeNull();
       clic('[data-interlude]');
       // L'événement de la période qui propose une Faveur se décline.

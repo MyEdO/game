@@ -12,7 +12,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { hoverTargeting } from './targeting';
 import { availableAttacks } from './combatManeuvers';
-import { attackWeaponOf, maybeOpenDefense } from './combatFlow';
+import { attackWeaponOf } from './combatFlow';
+import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { createHero } from '../engine/character';
 import { attaqueNaturelle } from '../engine/creatureAttacks';
 import { testScene } from '../scenes/test-fixture';
@@ -77,7 +78,7 @@ function nomsDeLAttaque(kind: string): { option: string; reticule: string; modal
 function nomsDeLaDefense(): Map<string, string> {
   const { H, E } = engage('creature');
   const suite: SuiteDeCoup = { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { id: 'arme' }, enchainement: { mode: 'aucun' } };
-  expect(maybeOpenDefense(g, banc.setState, E, H, E.weapons[0], suite), 'la fenêtre de l’attaque d’Arme s’ouvre').toBe(true);
+  expect(ouvrirLaDefense(g, banc.setState, E, H, E.weapons[0], suite), 'la fenêtre de l’attaque d’Arme s’ouvre').toBe(true);
   const noms = new Map<string, string>();
   for (let garde = 0; garde < 10 && g().pendingDefense; garde++) {
     g().jetLancer('defense');

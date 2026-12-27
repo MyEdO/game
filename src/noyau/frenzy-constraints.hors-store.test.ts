@@ -1,7 +1,8 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { frenzyTarget } from './combatFlow';
+import { voileDuLieu } from './meteoDuLieu';
+import { cibleImposee } from './refusDuTour';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { cliquerSurLeCombattant } from './combatOrParty';
@@ -37,19 +38,19 @@ describe('Frénésie héros — cible imposée et déplacement contraint', () =>
     return { H, E1, E2 };
   }
 
-  it('frenzyTarget = l’ennemi le plus proche en Ligne de Vue', () => {
+  it('cibleImposee = l’ennemi le plus proche en Ligne de Vue', () => {
     const { H, E1 } = setup();
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(frenzyTarget(banc.getState, h)?.id).toBe(E1.id);
+    expect(cibleImposee(banc.getState(), () => voileDuLieu(banc.getState(), h), h, banc.getState().catalogue)?.id).toBe(E1.id);
   });
 
   it('le plus proche caché par une fumée opaque n’est pas la cible : l’ennemi vu le plus proche l’est (LDB 21 l.33)', () => {
     const { H, E2 } = setup();
     const b = banc.getState().battle!;
     b.combatants.find((c) => c.id === E2.id)!.pos = { x: 6, y: 13 };
-    banc.setState({ battle: { ...b, zones: [{ label: 'Fumée', tiles: [{ x: 7, y: 10 }], rounds: 2, blocksLoS: true } as never] } });
+    banc.setState({ battle: { ...b, zones: [{ label: 'Fumée', tiles: [{ x: 7, y: 10 }], duration: { scale: 'rounds', left: 2 }, blocksLoS: true } as never] } });
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(frenzyTarget(banc.getState, h)?.id).toBe(E2.id);
+    expect(cibleImposee(banc.getState(), () => voileDuLieu(banc.getState(), h), h, banc.getState().catalogue)?.id).toBe(E2.id);
   });
 
   it.each([[4, 'E2'], [12, 'E1']] as const)('le plus proche est protégé par son dieu et le plus blessé, l’autre en x = %i : la cible imposée est %s (LDB 21 l.33 ; LDB 40 l.25-31)', (x, attendue) => {
@@ -58,7 +59,7 @@ describe('Frénésie héros — cible imposée et déplacement contraint', () =>
     E1.groups = ['nain'];
     E1.wounds = { ...E1.wounds, current: 1 };
     E2.pos = { x, y: 10 };
-    expect(frenzyTarget(banc.getState, H)?.id).toBe({ E1, E2 }[attendue].id);
+    expect(cibleImposee(banc.getState(), () => voileDuLieu(banc.getState(), H), H, banc.getState().catalogue)?.id).toBe({ E1, E2 }[attendue].id);
   });
 
   it('attaquer un AUTRE ennemi que le plus proche est refusé ; le plus proche passe', () => {

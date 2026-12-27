@@ -4,8 +4,8 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
-import { imposerLesD100 } from './battleRng.testkit';
-import { avanceEtapeCascade, avanceJusquAuGenre, draineEtapes } from './cascade.testkit';
+import { jeterLeD100 } from './battleRng.testkit';
+import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import {
   applyAttackResult,
   applyCriticalToTarget,
@@ -32,6 +32,7 @@ import { evaluateMissile, type CastResult } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import { cibleDuJetDeCombat, evaluateTest } from '../engine/tests';
 import { resolveCritique } from '../engine/critical';
+import { lancerDuTableau } from '../engine/critical.testkit';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import type { FaitDObjet } from '../engine/faits';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -44,6 +45,8 @@ import { zonesDeLaFiche } from '../hote/fiche';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { PASSE } from './laissezPasser.testkit';
+import { elanDe } from '../engine/elan';
+import { porteurParId } from './monde/combatants';
 
 const ADE3 = catalogueDuBanc({ 'armures-ade3': true, 'combat-deviation-critique': true });
 const ETEINTE = catalogueDuBanc();
@@ -112,7 +115,7 @@ describe('le bassinet contre un tir de face (ADE3 27 l.15)', () => {
     const f = bataille(items, { cap });
     if (arme.type === 'melee') f.e.pos = { x: 2, y: 1 };
     for (let i = 0; i < 60; i++) {
-      const r = resolveAttack(f.banc.getState, f.e, f.lu(), arme, 'tete');
+      const r = resolveAttack(f.banc.getState, f.e, f.lu(), arme, jeterLeD100, 'tete');
       if (r?.res.hit && !r.res.critical) return r.res;
     }
     throw new Error('aucune touche');
@@ -155,7 +158,7 @@ describe('la salade et les Blessures d’un Critique à la tête (ADE3 27 l.34)'
   const perdues = (items: ItemInstance[], lieu: 'tete' | 'brasD', de: number, catalogue = ADE3) => {
     const f = bataille(items, { catalogue });
     const h = f.lu();
-    const crit = resolveCritique('ldb', h, lieu, { int: () => de } as never, { overkill: 0 });
+    const crit = resolveCritique('ldb', h, lieu, { forcedRoll: lancerDuTableau('ldb', lieu, { int: () => de } as never), overkill: 0 });
     applyCriticalToTarget(h, lieu, 0, [], f.banc.setState, { prerolled: crit, get: f.banc.getState });
     const annoncees = crit.ops.reduce((n, o) => n + (o.op === 'wounds' && typeof o.amount === 'number' ? o.amount : 0), 0);
     return { annoncees, subies: 10 - h.wounds.current };
@@ -255,7 +258,7 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
     const spell = garanti(entreeDe('spells', 'carreau', ADE3), 'carreau', 'sort');
     const jet: CastResult = { cast: true, roll: 40, target: 90, sl: drFixe(4), isCritical: true, isFumble: false };
     const touche = {
-      casterId: auteur.id, de: auteur.id, targetId: c.id, spell, zoneTalentMod: 0, critWound: true, overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0,
+      casterId: auteur.id, de: auteur.id, targetId: c.id, spell, margeSurLeNi: 0, zoneTalentMod: 0, critWound: true, overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0,
       critLocation: 'tete' as const, mres: evaluateMissile(auteur, c, spell, jet, 'tete', 0, ADE3),
     };
     if (sort) reprendreApresSauvegarde(f.banc.getState, f.banc.setState, { mode: 'projectile', touche }, {});
@@ -312,6 +315,15 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
       };
       return { ...f, frapper, des, etat, eviter };
     };
+
+    it.each(['heaume', 'armet'])('l’Avantage des deux armes se défait avec le coup, sous le %s (LDB 10 l.773)', (id) => {
+      const f = heros(porte(id), 2);
+      f.frapper(EPEE, true, { suite: { passe: PASSE, enchainement: { mode: 'aucun' }, deferAttackerAdvantage: true, secondeFrappe: true } } as ApplicationDuCoup);
+      const deE = () => elanDe(porteurParId(f.s(), f.e.id)!);
+      f.eviter();
+      expect(deE()).toBe(0);
+    });
+
     const intact = (pb: number) => ({ pb, usure: undefined, critiques: 0, etats: [], destin: 0, suspendus: [] });
 
     it.each<[string, Weapon, number, typeof ADE3]>([
@@ -323,22 +335,19 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
         expect(f.eviter(), `chemin : dés en attente sous ${id}`).toBe(des);
         f.drainer(3);
         expect([f.etat(), f.s().pendingCascade], id).toEqual([intact(pb), null]);
+        expect(elanDe(porteurParId(f.s(), f.e.id)!), `l’Avantage du coup évité, sous ${id}`).toBe(0);
       }
     });
 
-    it('le dé d’un coup précédent reste, et se joue', () => {
-      // Sous les Blessures d'Aux Armes, la sévérité se tire sans étape : le coup létal devance le dé en attente.
+    it('le dé d’un coup précédent se joue, et son usure reste', () => {
       const f = heros(porte('armet'), 40, catalogueDuBanc({ 'armures-ade3': true, 'combat-deviation-critique': false, 'combat-aa-blessures': 'aa' }));
       f.frapper(TAILLE, false);
-      const [precedent] = f.des();
+      expect(f.des()).toHaveLength(1);
       const avant = f.lu().wounds.current;
-      imposerLesD100(100);
       f.frapper(TAILLE, true);
-      vi.restoreAllMocks();
       chargerSurLeBanc(f.banc, sauverLeBanc(f.banc)); // la relecture sépare les copies de l'instantané
-      expect(f.eviter(), 'chemin : le dé de chaque coup en attente').toBe(2);
-      expect(f.des().map((x) => x.id)).toEqual([precedent.id]);
-      avanceJusquAuGenre(f.s, 'usureDArmure');
+      expect(f.eviter(), 'chemin : le seul dé du coup létal en attente').toBe(1);
+      expect(f.des()).toEqual([]);
       f.drainer(3);
       expect(f.etat()).toEqual({ ...intact(avant), usure: { tete: 1 } });
     });
@@ -440,7 +449,7 @@ describe('le mécanisme bloqué (ADE3 27 l.28)', () => {
   it('pris sur un vaincu, il ne se porte pas avant sa réparation', () => {
     const f = place([]);
     const e = combattantDeTest({ id: 'e', kind: 'ennemi', items: [bloque()], dead: true });
-    livrerLeButin(f.banc.getState, f.banc.setState, butinDesVaincus([e], 'hostile', idsDeTest, ADE3));
+    livrerLeButin(f.banc.getState, f.banc.setState, butinDesVaincus([e], 'hostile', new Set(), idsDeTest, ADE3));
     const lu = () => garanti(f.s().party[0].items!.find((i) => i.trappingId === 'armet'), 'armet', 'butin');
     const { uid } = lu();
     const gestes = () => gestesDeLObjet(f.s(), 'h', uid)!;

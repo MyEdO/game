@@ -131,16 +131,20 @@ export const TYPES = {
   tableDeSurincantation: { espace: 'surincantation.json', catalogue: 'tables de Surincantation' },
   // CRB 039 l.211-215 ; CRB 097 l.15-17 : `symptoms.json › groupeDeRemede` nomme un groupe de la règle des remèdes du commerce.
   groupeDeRemedes: { espace: 'regles.json#[remedes-du-commerce].groupesDeSymptomes', catalogue: 'groupes de remèdes du commerce' },
+  // LDB 47 l.97 ; RM 48 l.179
+  etatDObjet: { espace: 'etats-d-objet.json', catalogue: 'états d’un objet' },
   quality: { espace: 'qualities.json', catalogue: 'qualités' },
   characteristic: { espace: 'characteristics.json', catalogue: 'caractéristiques' },
-  steamBreakdown: { espace: 'steam-breakdown.json#entries', catalogue: 'pannes de navire à vapeur' },
   // MDG 13 l.475-499, l.514-537 : le péril d'une op `perilDeMer` et l'évitement d'une op `navireMod` résolvent AU PARSE.
   riverPeril: { espace: 'river-perils.json#perils', catalogue: 'périls fluviaux' },
   seaHazard: { espace: 'sea-perils.json#hazards', catalogue: 'périls en mer' },
   fallHeightTable: { espace: 'tables-de-coque.json#[navire].tablesDeChute', catalogue: 'tables de hauteur de chute' },
-  // EDOC 07 l.157-174 : la séquelle d'une monte (`Possession.mountInjury`) et l'op `sequelleDeMonte` résolvent AU PARSE.
+  // EDOC 07 l.157-174 : la séquelle d'une monte (`Possession.mountInjuries`) et l'op `sequelleDeMonte` résolvent AU PARSE.
   incidentDeMonte: { espace: 'incidents-monture.json#entries', catalogue: 'incidents de monte' },
+  // EDOC 07 l.259-264 ; SWC 05 l.91-95, l.169-174 : le problème qu'une op `subirUnProbleme` ou un Critique de coque nomme.
+  problemeDeVehicule: { espace: 'problemes-vehicule.json#entries', catalogue: 'problèmes de véhicule' },
   tourbillon: { espace: 'sea-perils.json#tourbillons', catalogue: 'tourbillons' },
+  detroit: { espace: 'sea-perils.json#detroits', catalogue: 'Détroits' },
   // MDG 13 l.170 : les axes d'une rangée de la météo marine et d'une op `meteoImposee` résolvent AU PARSE.
   seaPrecipitation: { espace: 'sea-weather.json#precipitations', catalogue: 'précipitations en mer' },
   // MDG 13 l.227-243 : la visibilité d'un jour de mer et celle d'une scène (`Scene.visibilite`).
@@ -199,6 +203,7 @@ export const TYPES = {
   faction: { espace: 'factions.json', catalogue: 'factions' },
   // VDM 12 l.147 ; MSRC 04 l.30-51 ; MyEdO/game#5491
   milieu: { espace: 'milieux.json', catalogue: 'milieux' },
+  jourIntercalaire: { espace: 'calendarIntercalary.json', catalogue: 'jours intercalaires' },
   terrainDElection: { espace: 'terrains-d-election.json', catalogue: 'terrains d’élection' },
   // MDG 12 l.133-135 ; MDG 13 l.17-19 ; #7491
   propulsion: { espace: 'propulsions.json', catalogue: 'propulsions' },

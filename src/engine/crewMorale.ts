@@ -9,7 +9,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import type { RNG } from './dice';
-import { etatDeLaJauge, jaugeDuCatalogue, type Jauge, type JaugesPortees } from './jauges';
+import { blessesDUneLigne } from './effectifs';
+import { etatDeLaJauge, jaugeDuCatalogue, scoreLu, type Jauge, type JaugesPortees } from './jauges';
 import {
   rollTest,
   easeDifficulty,
@@ -17,7 +18,6 @@ import {
   cibleMesuree,
   drCompte,
   ligneSansJet,
-  ECHEC_SANS_JET,
   type JetTente,
   type JetDeTest,
 } from './tests';
@@ -44,7 +44,7 @@ export type ConstatDuBord = Catalogue['crew-morale.json']['circonstances'][numbe
 export const jaugeDuMoral = (cat: Catalogue): Jauge => jaugeDuCatalogue(garanti(cat['crew-morale.json'], 'crew-morale.json', 'Moral d’équipage').jauge.id, cat);
 
 /** Le score de Moral parmi les jauges `portees` d'un navire. */
-export const scoreDuMoral = (portees: JaugesPortees | undefined, cat: Catalogue): number => etatDeLaJauge(portees, jaugeDuMoral(cat)).score;
+export const scoreDuMoral = (portees: JaugesPortees | undefined, cat: Catalogue): number => scoreLu(etatDeLaJauge(portees, jaugeDuMoral(cat)));
 
 const paies = (cat: Catalogue): readonly Paie[] => cat['crew-morale.json']?.paies ?? [];
 const paie = (facteur: string, cat: Catalogue): Paie | undefined => paies(cat).find((p) => p.facteur.id === facteur);
@@ -122,56 +122,6 @@ export function payChoiceCostBrass(wageBrass: number, factorId: string, cat: Cat
   return Math.round(Math.max(0, wageBrass) * (paie(factorId, cat)?.mul ?? 0));
 }
 
-/** Un contributeur à un Test d'équipage (un rôle tenu par un Personnage). `essential` → son DR compte DOUBLE. */
-export type CrewContributor = CrewContributorBase & (
-  /** Valeur de Compétence effective du contributeur pour ce Test, et son jet. */
-  | { value: number; jet: JetDeTest; refus?: undefined }
-  /** Contributeur qui ne peut pas tenter son Test (`crewRoleValue().refus`) : aucun jet, `ECHEC_SANS_JET`. */
-  | { value?: undefined; refus: RefusNonTentable }
-);
-interface CrewContributorBase {
-  /** Rôle ESSENTIEL (MDG 14) : « Tout DR, ou DR négatif, qu'il génère est alors doublé. » */
-  essential?: boolean;
-  /** Étiquette d'affichage (journal) — le rôle tenu. */
-  label: string;
-  /** Difficulté PROPRE à ce contributeur (sinon celle du Test) — sert au double-rôle « Manque de bras » (+2 crans). */
-  difficulty?: Difficulty;
-  /** Modificateurs SUR LA CIBLE de SON jet (`crewRoleTestMods`). */
-  modifier?: number;
-  drDeCompetence?: number;
-}
-
-export interface CrewTestResult {
-  /** Détail par contributeur (DR brut puis doublé si essentiel). */
-  contributions: { label: string; sl: number; essential: boolean; counted: number; refus?: RefusNonTentable }[];
-  /** Somme des DR (rôles essentiels doublés). */
-  baseTotal: number;
-  /** DR final = somme des contributions + `extraDR`. */
-  total: number;
-}
-
-/**
- * Résout un TEST D'ÉQUIPAGE (MDG 14) : chaque contributeur lance son Test à `difficulty` et son DR
- * s'ajoute au total (DR du rôle ESSENTIEL doublé), avec les DR plats `extraDR` du navire (`drPlatsDEquipage`, Manque de
- * bras…). PUR (RNG injecté). Ce n'est PAS le Test
- * Soutenu du LDB : on additionne des DR de jets distincts, on n'ajoute pas +10 à un jet unique.
- */
-export function resolveCrewTest(
-  contributors: CrewContributor[],
-  difficulty: Difficulty,
-  rng: RNG,
-  extraDR = 0,
-): CrewTestResult {
-  const contributions = contributors.map((c) => {
-    const t = c.refus != null ? ECHEC_SANS_JET : rollTest(c.jet, c.value, c.difficulty ?? difficulty, rng, c.modifier ?? 0);
-    const sl = t.sl + (c.refus == null ? c.drDeCompetence ?? 0 : 0);
-    const counted = c.essential ? sl * 2 : sl;
-    return { label: c.label, sl, essential: !!c.essential, counted, ...(c.refus != null ? { refus: c.refus } : {}) };
-  });
-  const baseTotal = contributions.reduce((s, c) => s + c.counted, 0);
-  return { contributions, baseTotal, total: baseTotal + extraDR };
-}
-
 /** Pénalité de MANQUE DE BRAS d'un navire (MDG 14 l.55). */
 export interface UndercrewPenalty {
   /** Tranches de 10 % d'équipage manquantes d'un grand navire ; 1 pour un petit équipage à qui il manque un bras. */
@@ -207,24 +157,29 @@ export function undercrewPenalty(minimum: number, present: number, grandNavire: 
   return tranches ? { tranches, dr: UNDERCREW_DR * tranches, capSuccesMinime: true } : { tranches: 0, dr: 0, capSuccesMinime: false };
 }
 
-/** Un poste d'équipage SALARIÉ embauché (barème `crew-roles.json`) — `count` PNJ payés à ce rôle. #216 */
+/** Un poste d'équipage SALARIÉ embauché (barème `crew-roles.json`) — `count` PNJ payés à ce rôle, et ce qu'il reste de Blessures à
+ *  chacun de ses blessés. #216 ; LDB 18 l.294-296 */
 export interface CrewHire {
   roleId: string;
   count: number;
+  blessures?: number[];
 }
 
 /** Une ligne de roster (`CrewHire`), sous le terme `jusqua` (minute de `gameTime`) d'un service sans solde. MDG 15 l.161 */
 export type CrewHireATerme = CrewHire & { jusqua?: number };
 
 /** `n` de plus au rôle `roleId` d'un roster, sous le terme `jusqua` (minute de `gameTime`) d'un roster sans solde : une
- *  ligne par couple (rôle, terme). PUR. */
-export function ajouterAuRoster(roster: readonly CrewHireATerme[] | undefined, roleId: string, n: number, jusqua?: number): CrewHireATerme[] {
+ *  ligne par couple (rôle, terme). `blesses` : le blessé qui la quitte (`sorti`), ceux qui y entrent. PUR. */
+export function ajouterAuRoster(
+  roster: readonly CrewHireATerme[] | undefined, roleId: string, n: number, jusqua?: number, blesses: { sorti?: number; entres?: readonly number[] } = {},
+): CrewHireATerme[] {
   const lignes = roster ?? [];
   const meme = (h: CrewHireATerme) => h.roleId === roleId && h.jusqua === jusqua;
   const premiere = lignes.findIndex(meme);
-  if (premiere < 0) return [...lignes, { roleId, count: n, ...(jusqua === undefined ? {} : { jusqua }) }];
+  if (premiere < 0) return [...lignes, { roleId, count: n, ...(jusqua === undefined ? {} : { jusqua }), ...blessesDUneLigne(undefined, n, undefined, blesses.entres) }];
   const count = lignes.reduce((total, h) => total + (meme(h) ? h.count : 0), n);
-  return lignes.flatMap((h, i) => i === premiere ? [{ ...h, count }] : meme(h) ? [] : [h]);
+  const blessures = blessesDUneLigne(lignes.flatMap((h) => (meme(h) ? h.blessures ?? [] : [])), count, blesses.sorti, blesses.entres);
+  return lignes.flatMap((h, i) => i === premiere ? [{ roleId, count, ...(jusqua === undefined ? {} : { jusqua }), ...blessures }] : meme(h) ? [] : [h]);
 }
 
 /** Barème d'embauche du rôle : celui de son profil du bestiaire (`embauche`). MDG 14 l.293-302 #216 */
@@ -256,8 +211,6 @@ export interface CrewAssignment {
   crew: Combatant;
   /** id du rôle tenu (crew-roles.json). */
   roleId: string;
-  /** Le membre cumule DEUX rôles (Manque de bras, MDG 14 l.53) : CE jet subit +2 crans de difficulté. */
-  doubleRole?: boolean;
 }
 
 /** COMPOSANTES du modificateur « Test d'équipage » porté par les effets ACTIFS du marin (op
@@ -276,10 +229,10 @@ export function crewTestModOf(c: Combatant): number {
   return crewTestModParts(c).reduce((s, m) => s + m.value, 0);
 }
 
-/** `ref` est-elle la Compétence d'une propulsion du catalogue, Spécialisation comprise quand la propulsion la fixe ?
+/** `ref` est-elle la Compétence d'une propulsion à équipage du catalogue, Spécialisation comprise quand la propulsion la fixe ?
  *  MDG 13 l.17-19 ; MDG 12 l.313. PUR. */
 export const estCompetenceDePropulsion = (ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean =>
-  collectionDuCatalogue('propulsions', cat).some((p) => refCouvre(p.competence, ref));
+  collectionDuCatalogue('propulsions', cat).some((p) => !p.station && refCouvre(p.competence, ref));
 
 /** Compétences du rôle `role` à bord d'un navire de Compétence de Navigation `navigation`
  *  (`PropulsionDuNavire.competence`) : un rôle à une seule Compétence de propulsion teste `navigation` ; un rôle qui en a
@@ -321,7 +274,7 @@ export type CrewRoleValue =
 
 /** Modificateurs SUR LA CIBLE du jet d'un rôle d'équipage en combat : Précipitations sur le pont
  *  (MDG 13 l.185, `Combatant.envPrecipitation`), keyées par la Compétence que le rôle tient. SOURCE UNIQUE du jet
- *  (`rollCrewRole`/`forceCrewRole`, `resolveCrewTestByRoles`) et de l'affichage des modales d'équipage. PUR. */
+ *  (`rollCrewRole`/`forceCrewRole`) et de l'affichage des modales d'équipage. PUR. */
 export function crewRoleTestMods(
   crew: Combatant, role: CrewRoleData, navigation: RefDesignee,
   sense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
@@ -337,7 +290,7 @@ export function crewRoleTestMods(
  *  `sense` (optionnel) : sens narratif du Test précis (Vigie du phare, MDG 13 l.337) — transmis à `crewRoleValue`. */
 export function rollCrewRole(
   crew: Combatant, roleId: string, navigation: RefDesignee, rng: RNG, cumul = false, sense: PairedSense | undefined = undefined,
-  critiques: readonly string[] | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+  navire: Pick<Combatant, 'critEntriesSuffered' | 'conditions'> | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
   contexte: ContexteDEquipage = 'equipage',
 ): { result: JetTente; refus?: RefusNonTentable } | null {
   const role = entreeDe('crewRoles', roleId, cat);
@@ -346,53 +299,13 @@ export function rollCrewRole(
   if (rv.refus != null) return ligneSansJet(rv.refus);
   const surCible = crewRoleTestMods(crew, role, navigation, sense, cat).reduce((s, m) => s + m.value, 0);
   const t = rollTest(jetDuRole(crew, rv.used, contexte), rv.value, difficulteDuRole(cumul), rng, surCible);
-  const b = bumpSL(t, drCompte(t, drDuCritiqueDeNavire(critiques, rv.used.id, cat)));
+  const b = bumpSL(t, drCompte(t, drDuCritiqueDeNavire(navire, rv.used, cat)));
   return { result: { roll: b.roll, sl: b.sl, ...cibleMesuree(b) } };
 }
 
 /** Difficulté du Test d'un rôle ; `cumul` : marin engagé dans un autre Test d'équipage ce Round — MDG 14 l.53. */
 export function difficulteDuRole(cumul: boolean): Difficulty {
   return cumul ? easeDifficulty('intermediaire', -2) : 'intermediaire';
-}
-
-/**
- * Test d'équipage PILOTÉ PAR LES RÔLES (MDG 14) — système PROPRE à la Mer des Griffes (vérifié ABSENT du
- * Compagnon de Mort sur le Reik, qui s'en tient au Personnage à la barre + Soutien LDB, déjà au moteur via
- * `candidatsDuGroupe`, et d'Aux Armes qui n'apporte que l'Atout « Arme d'équipe »). Pour chaque membre assigné à
- * un rôle, on lit sa VRAIE valeur de Compétence (la meilleure du rôle) ; le rôle désigné ESSENTIEL par le type
- * de Test voit son DR doublé ; on additionne via `resolveCrewTest`. Manque de bras : double rôle → +2 crans
- * sur SON jet (l.53) ; sous-effectif (`understaffed`) → −2 DR et jamais mieux qu'un Succès Minime (DR total
- * plafonné à 0, l.55). `extraDR` : modificateur PLAT au total — SABOTAGE (MDG 14 l.45-47 : le saboteur
- * « n'effectue pas ce Test… le MJ pourra imposer de -1 à -5 DR sur le Test d'équipage ») et tout « bonus ou
- * pénalité … en masse » (l.13). PUR (RNG injecté). NB : le bonus de chant du Chansonnier (l.32) n'est PAS
- * chiffré par le RAW (« des bonus ») — l'effet mécanisé vient des CHANSONS DE MARIN (MDG 09, `crewTestMod`).
- */
-export function resolveCrewTestByRoles(
-  assignments: CrewAssignment[],
-  testTypeId: string,
-  difficulty: Difficulty,
-  navigation: RefDesignee,
-  rng: RNG,
-  opts: { understaffed?: boolean; extraDR?: number; drParCompetence?: (id: string) => number } = {},
-  cat: Catalogue = catalogueDuProcessus(),
-): CrewTestResult {
-  const essentialRole = entreeDe('crewTestTypes', testTypeId, cat)?.essential.id;
-  const contributors: CrewContributor[] = assignments.map((a) => {
-    const role = entreeDe('crewRoles', a.roleId, cat);
-    if (!role) throw new Error(`Test d'équipage : rôle inconnu « ${a.roleId} »`);
-    const rv = crewRoleValue(a.crew, role, navigation, undefined, cat);
-    return {
-      ...(rv.refus != null ? { refus: rv.refus } : { value: rv.value, jet: jetDuRole(a.crew, rv.used) }),
-      modifier: crewRoleTestMods(a.crew, role, navigation, undefined, cat).reduce((s, m) => s + m.value, 0),
-      essential: a.roleId === essentialRole,
-      label: role.label,
-      difficulty: a.doubleRole ? easeDifficulty(difficulty, -2) : undefined,
-      drDeCompetence: rv.used && opts.drParCompetence?.(rv.used.id),
-    };
-  });
-  const res = resolveCrewTest(contributors, difficulty, rng, (opts.understaffed ? UNDERCREW_DR : 0) + (opts.extraDR ?? 0));
-  // MDG 14 l.55 · LDB 12 l.110
-  return opts.understaffed ? { ...res, total: capToSuccesMinime(res.total) } : res;
 }
 
 /** Le jet de `crew` à son rôle, de Compétence `used`, au contexte `contexte`. MDG 14 l.13 */

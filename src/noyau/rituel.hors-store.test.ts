@@ -5,6 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { avanceEtapeCascade, draineCascade, poseSansEffet, naitreDOffice } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { itemFromTrappingById } from '../engine/items';
@@ -572,5 +573,25 @@ describe('Le Rituel par les verbes de magie', () => {
       expect(banc.getState().refus?.raison).toEqual({ motif: 'rituelEnCombat', sort: { id: RITUEL } });
       expect([banc.getState().pendingCascade, banc.getState().pendingCast, lanceur().items!.length, lanceur().fortune]).toEqual([null, null, ...avant]);
     }
+  });
+});
+
+describe('Le Rituel rompu déclenche l’attribut du Domaine de son lanceur (TOS 27 l.19)', () => {
+  poserLeDataset('domains', (livre) => livre.map((d) => (d.id !== 'feu' ? d : { ...d, effects: [{
+    trigger: 'onRituelRompu', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruption', amount: 1 }] } },
+  }] } as never)));
+
+  it('manqué, une fois ; abouti, jamais', () => {
+    const jouerJusquAu = (de: number, rounds: number) => {
+      const { banc, id } = ouvrir();
+      pratiquer(banc.getState, id, ACTIVITE, { spellId: RITUEL });
+      payer(banc);
+      focaliserN(banc, rounds);
+      const avant = heros(banc).corruption ?? 0;
+      incanter(banc, de);
+      draineCascade(banc.getState);
+      return [(heros(banc).corruption ?? 0) - avant, objets(banc, 'baton-enchante').length];
+    };
+    expect([jouerJusquAu(MANQUE, 1), jouerJusquAu(REUSSI, ROUNDS_ACTIVITE)]).toEqual([[1, 0], [0, 1]]);
   });
 });

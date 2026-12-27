@@ -155,7 +155,7 @@ describe('#1030 — opposition de cible : même politique d’auto-résolution',
     banc.setState({
       pendingCastOpposition: null,
       pendingCast: {
-        casterId: H.id, targetId: target.id, spellId: 'parole-de-tzeentch', missile: false,
+        casterId: H.id, targetId: target.id, spellId: 'fauche-demon', missile: false,
         counterspellRouted: true, // le moment de la Dissipation est passé (aucun candidat)
         result: { cast: true, roll: 30, target: 70, sl: 4, isCritical: false, isFumble: false },
       },
@@ -173,7 +173,7 @@ describe('#1030 — opposition de cible : même politique d’auto-résolution',
   it('a — Auto-combat + siège MJ : la fenêtre d’opposition se résout SANS clic, la chaîne va au bout', () => {
     banc.getState().ensemencerLeTirage(11);
     setCadence('auto');
-    const { H, cibles } = setup(['parole-de-tzeentch'], 1, false);
+    const { H, cibles } = setup(['fauche-demon'], 1, false);
     seedBattleRng(11);
     frozenOpposedCast(H, cibles[0]);
     // TÉMOIN : la fenêtre passe VRAIMENT par l'opposition (sinon un « rien ne s'ouvre » serait vert).
@@ -198,7 +198,7 @@ describe('#1030 — opposition de cible : même politique d’auto-résolution',
 
   it('b — cadence MANUELLE : la rangée surfacée attend son joueur (inchangé)', () => {
     banc.getState().ensemencerLeTirage(11);
-    const { H, cibles } = setup(['parole-de-tzeentch'], 1, false); // cadence manuelle (défaut)
+    const { H, cibles } = setup(['fauche-demon'], 1, false); // cadence manuelle (défaut)
     seedBattleRng(11);
     frozenOpposedCast(H, cibles[0]);
     banc.getState().jetValider('incantation'); // le lanceur applique : l'opposition s'ouvre
@@ -218,7 +218,7 @@ describe('#1030 — opposition de cible : même politique d’auto-résolution',
   it('c — le drive ne re-tire plus à vide : plus aucun beat en vol une fois la chaîne close', () => {
     banc.getState().ensemencerLeTirage(11);
     setCadence('auto');
-    const { H, cibles } = setup(['parole-de-tzeentch'], 1, false);
+    const { H, cibles } = setup(['fauche-demon'], 1, false);
     seedBattleRng(11);
     frozenOpposedCast(H, cibles[0]);
     tickCombatAuto(banc.getState, banc.setState);
@@ -229,7 +229,7 @@ describe('#1030 — opposition de cible : même politique d’auto-résolution',
   it('d — l’issue auto est celle de l’agrégation d’`jetValider(\'opposition\')` (référence manuelle, même dé)', () => {
     // (1) référence MANUELLE : la rangée du MJ oppose son Test, « Appliquer » agrège.
     banc.getState().ensemencerLeTirage(11);
-    const manual = setup(['parole-de-tzeentch'], 1, false);
+    const manual = setup(['fauche-demon'], 1, false);
     seedBattleRng(23);
     frozenOpposedCast(manual.H, manual.cibles[0]);
     banc.getState().jetValider('incantation');
@@ -245,7 +245,7 @@ describe('#1030 — opposition de cible : même politique d’auto-résolution',
     // (2) MÊME dé, résolu par la CADENCE AUTO.
     banc.getState().ensemencerLeTirage(11);
     setCadence('auto');
-    const auto = setup(['parole-de-tzeentch'], 1, false);
+    const auto = setup(['fauche-demon'], 1, false);
     seedBattleRng(23);
     frozenOpposedCast(auto.H, auto.cibles[0]);
     const capA = captureOutcome();
@@ -261,7 +261,7 @@ describe('#1030 — opposition de cible : même politique d’auto-résolution',
    *  bloquait, via la garde d'idempotence, l'application d'une incantation NON opposée du suivant. */
   it('e — une fenêtre d’opposition ne SURVIT PAS à son combat (aucun orphelin ne bloque le combat suivant)', () => {
     banc.getState().ensemencerLeTirage(11);
-    const { H, cibles } = setup(['parole-de-tzeentch', 'flechette'], 1, false);
+    const { H, cibles } = setup(['fauche-demon', 'flechette'], 1, false);
     seedBattleRng(11);
     frozenOpposedCast(H, cibles[0]);
     banc.getState().jetValider('incantation');

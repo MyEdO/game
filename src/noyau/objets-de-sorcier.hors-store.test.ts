@@ -32,7 +32,7 @@ const [A, B, SOMBRE] = ['domaine-a-de-la-robe', 'domaine-b-de-la-robe', 'domaine
 const ARCANES = 'magie-des-arcanes-de-la-robe';
 const ROBE = 'robe-temoin';
 const BATON = 'baton-temoin';
-const domaine = (id: string, reste: Partial<Domaine> = {}): Domaine => ({ id, type: 'domains', label: id, arcane: { id: 'feu' }, source, ...reste } as Domaine);
+const domaine = (id: string, reste: Partial<Domaine> = {}): Domaine => ({ id, type: 'domains', label: id, arcane: { id: 'feu' }, windModifiers: [], source, ...reste } as Domaine);
 const SORT_A = sortDeTest('sort-a-de-la-robe', { domainId: { id: A } as never });
 const SORT_SOMBRE = sortDeTest('sort-sombre-de-la-robe', { domainId: { id: SOMBRE } as never });
 const PRIERE = sortDeTest('priere-de-la-robe', { family: 'beni' });
@@ -53,7 +53,7 @@ const catalogueDeLaRobe = (fond: Catalogue): Catalogue => {
   const coeur = fond.composition.coeur;
   return catalogueDeTest({
     ...livre, coeur,
-    'domains.json': [...(livre['domains.json'] ?? []), domaine(A), domaine(B), domaine(SOMBRE, { dark: true })],
+    'domains.json': [...(livre['domains.json'] ?? []), domaine(A), domaine(B), domaine(SOMBRE, { dark: true, windModifiers: undefined })],
     'spells.json': [...(livre['spells.json'] ?? []), SORT_A, SORT_SOMBRE, PRIERE, ...Object.values(SORTS_A_NI)] as never,
     'talents.json': [...(livre['talents.json'] ?? []), { id: ARCANES, type: 'talents', label: ARCANES, max: 1, test: null, specsSource: 'arcaneDomains', source, combat: { castingKind: 'arcane' } }],
     'trappings.json': [...(livre['trappings.json'] ?? []), {

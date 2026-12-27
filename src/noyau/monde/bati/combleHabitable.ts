@@ -101,7 +101,7 @@ export function combleDuPlan(plan: Emprise3, { maison, repere, comble: toit }: R
     sol: plan.h, aCiel: true, faites: [],
     hauteurLibre: (x, y) => (tours.some(({ contour }) => dansLeContour({ x, y }, contour)) ? 0 : Infinity),
   };
-  if (plan.h - (maison.floors - 1) * maison.story > SALLE_SANS_COMBLE_M) return;
+  if (maison.charpente || plan.h - (maison.floors - 1) * maison.story > SALLE_SANS_COMBLE_M) return;
   if (maison.rise < EYE_H + MARGE_SOUS_TOIT_M && !tours.some((t) => t.sommet >= EYE_H + MARGE_SOUS_TOIT_M)) return;
   const rapport = maison.visExterieure?.rapportSommet ?? 1;
   const ca = Math.cos(repere.a) / rapport, sa = Math.sin(repere.a) / rapport;

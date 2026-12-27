@@ -104,6 +104,8 @@ export function dropExpiredGrantedWeapons(
     if (!e.enchantRef) continue;
     const it = (c.items ?? []).find((i) => i.uid === e.enchantRef!.itemUid);
     if (it?.enchants?.length) {
+      const origine = it.enchants.find((x) => x.id === e.enchantRef!.enchantId)?.origine;
+      if (origine) Object.assign(it, { matiere: origine.matiere, subType: origine.subType, pa: origine.pa, qualities: origine.qualities, enc: origine.enc });
       it.enchants = it.enchants.filter((x) => x.id !== e.enchantRef!.enchantId);
       if (!it.enchants.length) delete it.enchants;
       enchantCleared = true;

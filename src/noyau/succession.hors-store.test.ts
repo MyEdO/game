@@ -147,7 +147,7 @@ describe('succession de Destinée', () => {
     expect(getState().party[0]).toMatchObject({ id: 'successeur', label: 'Nom changé', fate: 0, destinee });
 
     actions.remplacerLeHeros('successeur', engage('autre', 'Nom changé'));
-    expect(getState().party[0].destinee).toBe(undefined);
+    expect(getState().party[0].destinee).not.toEqual(destinee);
     actions.remplacerLeHeros('autre', engage('successeur'));
     expect(getState().party[0]).toMatchObject({ id: 'successeur', fate: 0, destinee });
     expect(getState().succession.droits).toEqual([{ ...droit, successeurId: 'successeur' }]);

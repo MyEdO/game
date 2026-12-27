@@ -4,8 +4,7 @@
  * une source de spécialisations (`grammaire/sourcesDeSpecs.ts`) y prend son univers ou ses libellés, un type
  * de `TYPES` (`grammaire/ref.ts`) son espace.
  * Le code les fige : la phase 2 de `npm run gen` (`scripts/gen-espaces.mts`) écrit à l'INDEX DES IDS ceux
- * qu'une source prend pour univers ou pool ou qu'un type prend pour espace, que le régime vivant suit
- * (`src/data/overrides.ts`), et refuse un vocabulaire de LIBELLÉS dont les ids ne sont pas exactement
+ * qu'une source prend pour univers ou pool ou qu'un type prend pour espace, et refuse un vocabulaire de LIBELLÉS dont les ids ne sont pas exactement
  * ceux de l'univers de sa source (Tailles : `sizes.json#cranCRB`).
  *
  * Un REGISTRE TS D'ART en est un (#2968 P-art) : sa table est la projection de ses defs

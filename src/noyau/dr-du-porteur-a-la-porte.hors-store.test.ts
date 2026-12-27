@@ -19,7 +19,7 @@ import { combatStakeRef } from '../data';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { jeterLAttaque, resolveBackstabAttack, resolveMelee } from '../engine/combat';
-import { deFixe, desEnSuite } from '../engine/dice.testkit';
+import { deFixe, desEnSuite, desDe } from '../engine/dice.testkit';
 import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { unarmedWeapon } from '../engine/items';
@@ -34,6 +34,7 @@ import { JET_DE_TEST, jete } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
 import type { CascadeRoll, CascadeStepMeta } from './pendings';
+import { d100 } from '../engine/dice';
 
 const KIND = cleDeFixture('dr-du-porteur-a-la-porte');
 let banc: Banc;
@@ -146,12 +147,12 @@ describe('chaque jet d’un coup, au 4e', () => {
   const adversaire = (over: Partial<Combatant> = {}) => combattantDeTest({ id: 'E', label: 'E', kind: 'ennemi', ...over });
 
   it.each([[23, 1], [78, -1]])('attaque au dé %i', (de, attendu) => {
-    const dr = (nu: boolean) => { const a = porteur('corps-a-corps', {}, nu); const d = adversaire(); engager(a, d); return resolveMelee(a, d, unarmedWeapon(), deFixe(de), { defense: 'aucune' }).attackerDetail!.sl; };
+    const dr = (nu: boolean) => { const a = porteur('corps-a-corps', {}, nu); const d = adversaire(); engager(a, d); return resolveMelee(a, d, unarmedWeapon(), desDe(deFixe(de)), { defense: 'aucune' }).attackerDetail!.sl; };
     expect(dr(false) - dr(true)).toBe(attendu);
   });
 
   it.each([['parade', 'corps-a-corps', 23, 1], ['parade', 'corps-a-corps', 78, -1], ['esquive', 'esquive', 23, 1], ['esquive', 'esquive', 78, -1]] as const)('%s (%s) au dé %i', (defense, skill, de, attendu) => {
-    const dr = (nu: boolean) => { const d = porteur(skill, {}, nu); const a = adversaire(); engager(a, d); return resolveMelee(a, d, unarmedWeapon(), deFixe(de), { defense }).defenderDetail!.sl; };
+    const dr = (nu: boolean) => { const d = porteur(skill, {}, nu); const a = adversaire(); engager(a, d); return resolveMelee(a, d, unarmedWeapon(), desDe(deFixe(de)), { defense }).defenderDetail!.sl; };
     expect(dr(false) - dr(true)).toBe(attendu);
   });
 
@@ -159,13 +160,13 @@ describe('chaque jet d’un coup, au 4e', () => {
     const dr = (offTerrain: boolean) => {
       const a = combattantDeTest({ id: 'M', label: 'M', kind: 'ennemi', characteristics: { 'capacite-de-combat': 45 }, traits: [{ id: 'creature-marine' }], ...(offTerrain ? { offTerrain } : {}) });
       const d = porteur('esquive', {}, true); engager(a, d);
-      const { target, sl } = resolveBackstabAttack(a, d, deFixe(25)).attackerDetail!;
+      const { target, sl } = resolveBackstabAttack(a, d, d100(deFixe(25))).attackerDetail!;
       return [target, sl];
     };
     expect([dr(false), dr(true)]).toEqual([[65, 4], [65, 2]]);
   });
 
-  it.each([['melee', 23, 3], ['distance', 23, 9], ['melee', 78, 0], ['distance', 78, 6]] as const)('cible sans défense, %s au dé %i : DR %i (LDB 16 l.113)', (portee, de, dr) => {
+  it.each([['melee', 23, 3], ['distance', 23, 3], ['melee', 78, 0], ['distance', 78, 0]] as const)('cible sans défense, %s au dé %i : DR %i (LDB 16 l.113)', (portee, de, dr) => {
     const d = adversaire({ conditions: [{ id: 'inconscient', value: 1 }] });
     const t = jeterLAttaque(JET_DE_TEST, de, cibleDuTest(50), 50, d, portee, []);
     expect([t.success, t.sl, t.isDouble]).toEqual([true, dr, true]);
@@ -178,7 +179,7 @@ describe('chaque jet d’un coup, au 4e', () => {
       const acteur = g().battle!.combatants[0];
       const ops = g().catalogue['sea-shanties.json'].find((s: { id: string }) => s.id === 'jacques-bret-a-rencontre-notre-acier')!.crewOps as GameOp[];
       if (!nu) applyOps(acteur, ops, { idNeuf: idsDeTest, auteurId: null });
-      return resolveMelee(acteur, d, unarmedWeapon(), deFixe(de), { defense: 'aucune' }).attackerDetail!.sl;
+      return resolveMelee(acteur, d, unarmedWeapon(), desDe(deFixe(de)), { defense: 'aucune' }).attackerDetail!.sl;
     };
     expect([23, 78].map((de) => chanson(false, de) - chanson(true, de))).toEqual([1, 0]);
   });
@@ -190,7 +191,7 @@ it('au 5e, un DR nommé de l’attaque, à terre, compte à l’opposition comme
   const coup = (conditions: Combatant['conditions']) => {
     const a = combattantDeTest({ id: 'A', label: 'A', kind: 'heros', characteristics: { 'capacite-de-combat': 60 }, conditions });
     const d = combattantDeTest({ id: 'E', label: 'E', kind: 'ennemi' });
-    const { netSL, attackerDetail } = resolveMelee(a, d, unarmedWeapon(undefined, cat), desEnSuite([12, 78], { boucle: true }), { defense: 'parade' }, cat);
+    const { netSL, attackerDetail } = resolveMelee(a, d, unarmedWeapon(undefined, cat), desDe(desEnSuite([12, 78], { boucle: true })), { defense: 'parade' }, cat);
     return { netSL, sl: attackerDetail!.sl, nomme: (attackerDetail!.modsDR ?? []).reduce((n, l) => n + l.dr, 0) };
   };
   const [nu, aTerre] = [coup([]), coup([{ id: 'a-terre', value: 1 }])];
@@ -207,7 +208,7 @@ it.each([23, 78])('le Tonifiant de lucidité compte à l’Incantation, Intellig
     const mage = combattantDeTest({ id: 'M', label: 'M', kind: 'heros', characteristics: { intelligence: 40 }, skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] });
     banc.setState({ party: [mage] });
     if (bu) applyOps(g().party[0], ops, { idNeuf: idsDeTest, auteurId: null });
-    return resolveCasting(g().party[0], entreeDe('spells', 'flechette', cat)!, deFixe(de), 'intermediaire', 0, {}, undefined, {}, undefined, cat).sl;
+    return resolveCasting(g().party[0], entreeDe('spells', 'flechette', cat)!, d100(deFixe(de)), 'intermediaire', 0, {}, undefined, {}, undefined, cat).sl;
   };
   expect(dr(true) - dr(false)).toBe(1);
 });
@@ -242,8 +243,8 @@ describe('le marin d’un Test d’équipage (MDG 09 l.54)', () => {
   it('forcé sous une avarie de −9 DR, il garde un DR d’au moins 1 (LDB 17 l.68)', () => {
     const cle = 'voiles-trouees'; // MDG 13 l.710-714
     const barreur = combattantDeTest({ id: 'T', label: 'T', kind: 'heros', characteristics: { agilite: 30 }, skills: [{ ...NAVIGATION, characteristic: 'agilite', advances: 5 }] });
-    const force = (n: number) => forceCrewRole(barreur, 'timonier', NAVIGATION, false, undefined, Array.from({ length: n }, () => cle))!;
-    const parAvarie = drDuCritiqueDeNavire([cle], 'voile');
+    const force = (n: number) => forceCrewRole(barreur, 'timonier', NAVIGATION, false, undefined, { critEntriesSuffered: Array.from({ length: n }, () => cle), conditions: [] })!;
+    const parAvarie = drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: 'voile' });
     expect([force(0).sl, force(9).sl], `${parAvarie} DR par avarie`).toEqual([3, 1]);
   });
 

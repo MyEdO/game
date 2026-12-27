@@ -1,4 +1,4 @@
-/** La carte de Huatl, Ambition de groupe des compagnies de Skeggi : la rumeur du Cast Away la révèle au carnet, un pillage
+/** La carte de Huatl, Ambition de groupe des compagnies de Skeggi : la rumeur du Naufragé la révèle au carnet, un pillage
  *  connu ouvre la vente du cartographe, qui n'en vend qu'une ; vendue à une rivale, le groupe rachète le brouillon.
  *  Lustria 81 l.20 ; CRB 017 l.68, l.70 ; MyEdO/game#7312, MyEdO/game#7315 */
 import { describe, expect, it } from 'vitest';
@@ -6,7 +6,7 @@ import { idDeLieuSchema, type RaisonDuRefus } from '../../../src/noyau';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { carnetEnVue } from '../../../src/noyau/campagne';
 import { offresDesObjets } from '../../../src/noyau/lieuFlow';
-import { avecLaCompagnieSauvee, leGroupeALaTour, rechargerAvec } from './skeggi.testkit';
+import { avecLaCompagnieSauvee, leGroupeALaTour, rechargerAvec, verserAuGroupe } from './skeggi.testkit';
 
 const AMBITION = 'trouver-une-carte';
 const CARTE = 'carte-de-huatl';
@@ -33,7 +33,7 @@ const vente = (x: Partie) => offresDesObjets(x.partie.etat(), QUARTIER, x.partie
 /** Les Ambitions que le carnet offre au groupe. */
 const offertesAuGroupe = (x: Partie) => carnetEnVue(x.partie.etat()).choix.filter((c) => c.heros === undefined).flatMap((c) => c.offertes.map((o) => o.ambition.id));
 
-/** Le groupe à la tour d'Eriksson, l'or de Pahuax pillé par une autre compagnie, puis au Cast Away où il écoute la rumeur
+/** Le groupe à la tour d'Eriksson, l'or de Pahuax pillé par une autre compagnie, puis au Naufragé où il écoute la rumeur
  *  et se fixe l'Ambition au carnet. */
 function lAmbitionFixee(): Partie {
   const x = allerA(leGroupeALaTour(), 'cast-away');
@@ -46,7 +46,9 @@ function lAmbitionFixee(): Partie {
 
 describe('la carte de Huatl', () => {
   it('le groupe l’achète au cartographe : l’Ambition est accomplie, un point de Destin à son héros, et la vente se ferme', () => {
-    const x = lAmbitionFixee();
+    const demunie = lAmbitionFixee();
+    expect(vente(demunie), 'la bourse du départ n’y suffit pas').toEqual([]);
+    const x = verserAuGroupe(demunie, 20);
     try {
       const destin = () => x.partie.etat().party[0]!.fate ?? 0;
       const avant = destin();

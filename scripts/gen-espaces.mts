@@ -20,7 +20,7 @@
  * ids de son univers —, la SOUS-LISTE MARQUÉE (`?!champ,…`) qu'une
  * source prend pour univers ou pool a la sienne, et le catalogue de spécialisations de chaque
  * entrée OUVERTE son espace de LIBELLÉS. Les ids de chaque clé sont ceux d'`idsDeLEspace`, le calcul
- * que le régime vivant fait sur les racines vivantes (`src/data/overrides.ts`), dans l'ORDRE DE LA
+ * que le catalogue du processus fait sur les racines vivantes (`src/data/catalogueDuProcessus.ts`), dans l'ORDRE DE LA
  * DONNÉE. Aucune validation n'y lit l'index : un espace neuf et son premier désignateur entrent dans
  * le même commit — et une table VIDE rend le même index : un index en conflit ou sans `IDS_PAR_ESPACE`
  * est remplacé par une table vide AVANT que les modules qui l'importent (`_registry.generated` → defs →
@@ -372,8 +372,8 @@ async function rendu(): Promise<{ textes: Map<string, string>; table: Map<string
     ` * INDEX DES IDS : les ids de chaque ESPACE DE NOMS de \`src/data\`, par CLÉ D'ESPACE\n` +
     ` * (\`grammaire/cle-d-espace.ts\`), figés au commit. Un parse n'en lit rien : \`idDe\` (\`grammaire/ref.ts\`)\n` +
     ` * juge l'id contre le catalogue de sa fenêtre (\`parserSousCatalogue\`, \`schemas/catalogue/references.ts\`).\n` +
-    ` * Le lit un appelant sans catalogue (\`src/data/lecturesDuProcessus.ts\`), après le régime vivant que pose\n` +
-    ` * \`src/data/overrides.ts\` : les ids recalculés sur les RACINES VIVANTES par le même calcul (\`idsDeLEspace\`).\n` +
+    ` * Aucune page ne le charge : les gardes et les scripts le lisent, et un test le tient égal aux ids du catalogue du\n` +
+    ` * processus (\`src/data/racines-vivantes.test.ts\`).\n` +
     ` */\n`;
   const entrees = [...table].map(([cle, ids]) => `  ${litteralJs(cle)}: [${ids.map(litteralJs).join(', ')}],\n`).join('');
   const body = enTete + `export const IDS_PAR_ESPACE: Readonly<Record<string, readonly string[]>> = {\n` + entrees + `};\n`;

@@ -43,6 +43,10 @@ const SUITES = { defaite: 'fenetre.defaite.suite', fuite: 'fenetre.fuite.suite',
 /** Le titre du récit : l'issue `nom` au ton `ton`, une ligne par morceau de sa `suite`. */
 export const titre = (nom: string, ton: Entite['ton'], suite: readonly string[]): Entite[] => [{ type: 'entite', id: 'issue', ton, nom, elements: suite.map((s, i) => ligne(`suite/${i}`, s)) }];
 
+/** Qui a versé le premier sang, et clôt ainsi le duel de `etat` ; aucun hors d'un duel. NADJ 06 l.175-177 */
+const premierSang = (etat: Jeu): string[] =>
+  (etat.battle?.combatants ?? []).filter((c) => c.exitReason === 'firstBlood').map((c) => t('ecran.issue.premierSang', { nom: garanti(nomEnVue(etat, c.id), c.id, 'combattant du duel') }));
+
 /** Ce que rapporte la victoire `v` sur `etat`, un morceau par gain : les PX par montant, du plus fort au plus faible,
  *  « pour chaque membre » quand un seul montant touche tout l'effectif (`herosPlaces`), puis l'argent réparti s'il
  *  n'est pas nul. */
@@ -108,6 +112,7 @@ function vaincus(v: Victoire, depecer: Element | undefined): Element[] {
  *  tués, les hors de combat, et les critiques et séquelles des survivants. MyEdO/game#6891 */
 function suiteDeLaPerte(etat: Jeu, cle: 'defaite' | 'fuite'): string {
   const pertes = etat.battle?.pertes ?? [];
+  const sang = premierSang(etat);
   const nom = (m: PertesDuMembre) => garanti(nomEnVue(etat, m.heroId), m.heroId, 'membre de la perte');
   const touches = (genre: Perte['genre']) => pertes.filter((m) => m.pertes.some((p) => p.genre === genre));
   const tues = touches('mort'), horsDeCombat = touches('horsDeCombat');
@@ -116,7 +121,7 @@ function suiteDeLaPerte(etat: Jeu, cle: 'defaite' | 'fuite'): string {
     return maux.length ? [`${nom(m)} (${listeEt(maux)})`] : [];
   });
   return [
-    t(cle === 'defaite' && etat.party.every((h) => h.dead) ? 'fenetre.defaite.sansSurvivant' : SUITES[cle]),
+    ...(sang.length ? sang : [t(cle === 'defaite' && etat.party.every((h) => h.dead) ? 'fenetre.defaite.sansSurvivant' : SUITES[cle])]),
     ...(tues.length ? [t('journal.jalon.combat.bilan.morts', { noms: listeEt(tues.map(nom)) })] : []),
     ...(horsDeCombat.length ? [t('journal.jalon.combat.bilan.horsDeCombat', { noms: listeEt(horsDeCombat.map(nom)) })] : []),
     ...(atteintes.length ? [t('ecran.issue.atteintes', { noms: listeEt(atteintes) })] : []),
@@ -140,7 +145,7 @@ export function recitDeLaFenetre(etat: Jeu): ZonesDuRecit | null {
   const v = garanti(etat.pendingVictory, cle, 'victoire de la fenêtre');
   const depecer = ouvert({ verbe: VERBE_DE_CHOIX, fenetre: cle, axe: 'depecer' });
   return {
-    'recit.titre': titre(t('fenetre.victoire'), 'reussite', [...bilan, ...gainsDeLaVictoire(etat, v)]),
+    'recit.titre': titre(t('fenetre.victoire'), 'reussite', [...bilan, ...premierSang(etat), ...gainsDeLaVictoire(etat, v)]),
     'recit.pertes': pertes,
     'recit.vaincus': vaincus(v, depecer && elementsDesGestes([depecer])[0]),
     'recit.butin': butin(etat, v, ouvert({ verbe: VERBE_DE_CHOIX, fenetre: cle, axe: 'ligne' })),

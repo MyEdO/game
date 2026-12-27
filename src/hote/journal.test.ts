@@ -27,7 +27,7 @@ import {
   type IssueDePrivation,
 } from '../engine/faits';
 import { modeleDe } from '../engine/modeleDeProgression';
-import { formatMoney, fromBrass } from '../engine/money';
+import { argentEnMots, formatMoney, fromBrass } from '../engine/money';
 import { perdreUnPointDeResilience, varierLaReserve } from '../engine/talentEffects';
 import { faitsDe } from '../engine/faits';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -35,7 +35,6 @@ import { rollMiscast, type TirageDeFiasco } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { critEntryCodexCategory, critTableRows, resolveCritique, type CritiqueDuCombattant } from '../engine/critical';
 import { critiqueDoc } from '../data/schemas/catalogue/criticals';
-import { makeRNG } from '../engine/dice';
 import { appliquerCritiqueDeNavire, type CritiqueDeCoque, type CritiqueDuNavire } from '../engine/shipCritical';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { garanti } from '../lib/garanti';
@@ -275,6 +274,13 @@ describe('le journal rédige la chute (LDB 15 l.80 ; MDG 13 l.684)', () => {
   });
 });
 
+describe('le journal rédige le Martyr hors d’un coup (LDB 43 l.107 ; CRB 067 l.288)', () => {
+  it('le prêtre, et celui dont il reçoit les Dégâts', () => {
+    expect(redigerLEntree(entreeDeFait(heros(), { genre: 'martyr', cible: 'h', camp: 'groupe', pretre: fixtureText('Prêtre'), valeur: 0 })))
+      .toBe('Martyr : Prêtre reçoit les Dégâts à la place de Cobaye.');
+  });
+});
+
 /** Un camp de Test : la Caractéristique `characteristic`, à la Difficulté `difficulte`. */
 const campDe = (characteristic: CharKey, extra: Partial<Pick<CampDuJet, 'nom' | 'sujet' | 'roll' | 'cible' | 'dr'>> = {}, difficulte: Difficulty = DIFFICULTE_PAR_DEFAUT): CampDuJet =>
   ({ ...campDuJet(fixtureText('Brawn'), { teste: { characteristic }, difficulte }, { roll: 45, target: 60, success: true, sl: 2 }), ...extra });
@@ -374,8 +380,10 @@ describe('le journal rédige un coup (#4574)', () => {
   it('un coup sans touche se dit par son issue', () => {
     expect(redigerLEntree({ sorte: 'coup', issue: { id: 'manque', ...camps } })).toBe('Brawn manque Gobelin.');
     expect(redigerLEntree({ sorte: 'coup', issue: { id: 'rateEtAvantage', ...camps, unite: 'avantage', n: 1 } })).toBe('Brawn rate son attaque ; Gobelin gagne +1 Avantage.');
-    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'rateEtAvantage', ...camps, unite: 'momentum', n: 3 } })).toBe('Brawn rate son attaque ; Gobelin gagne +3 Momentum.');
+    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'rateEtAvantage', ...camps, unite: 'momentum', n: 3 } })).toBe('Brawn rate son attaque ; Gobelin gagne +3 Élan.');
     expect(redigerLEntree({ sorte: 'coup', issue: { id: 'echangeNeutre', ...camps } })).toBe("Échange neutre : ni Brawn ni Gobelin ne prend l'avantage.");
+    // EERC 030 l.39
+    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'localisationAbsente', ...camps, lieu: 'tete' } })).toBe('Brawn touche Gobelin (Tête), mais cette Localisation est absente : le coup rate.');
     expect(redigerLEntree({ sorte: 'coup', issue: { id: 'horsDePortee', attaquant: camps.attaquant } })).toBe('Brawn : cible hors de portée.');
     // LDB 62 l.272
     expect(redigerLEntree({ sorte: 'coup', issue: { id: 'repoussement', ...camps, metres: 2, bloque: false } })).toBe('Brawn repousse Gobelin de 2 m (Perturbante).');
@@ -402,8 +410,8 @@ describe('le journal rédige un coup (#4574)', () => {
   it('une touche sans prise ne chiffre rien ; l’Éthéré, le Bouclier anti-flèches et l’Empoignade se disent (LDB 85 l.134 ; LDB 14 l.159)', () => {
     expect(redigerLEntree(coup(touche, {}, { sansPrise: 'sauvegarde' }))).toBe('Brawn touche Gobelin (Corps), mais la sauvegarde ignore le coup.');
     expect(redigerLEntree(coup({ ...touche, surSoi: true }, {}, {}))).toMatch(/^Brawn se touche \(Corps\) : /);
-    expect(redigerLEntree(entreeDeDonnee({ category: 'oups', id: 'arme-qui-explose' }, { nature: 'maladresse', nom: fixtureText('Brawn'), jet: 9, libelle: fixtureText('L’arme explose.') }))).toBe('Brawn — Maladresse ! 9 : L’arme explose.');
-    expect(redigerLEntree(coup(touche, {}, { sansPrise: 'ethere' }))).toBe('Brawn touche Gobelin… mais le coup passe au travers (seules les attaques magiques la blessent).');
+    expect(redigerLEntree(entreeDeDonnee({ category: 'issuesDIncidentDeTir', id: 'arme-qui-explose' }, { nature: 'maladresse', nom: fixtureText('Brawn'), jet: 9, libelle: fixtureText('L’arme explose.') }))).toBe('Brawn — Maladresse ! 9 : L’arme explose.');
+    expect(redigerLEntree(coup(touche, {}, { sansPrise: 'ethere' }))).toBe('Brawn touche Gobelin… mais le coup passe au travers, sans effet.');
     expect(redigerLEntree(coup(touche, {}, { sansPrise: 'bouclier-anti-fleches' }))).toBe('Le projectile se désagrège en entrant dans la zone — Gobelin est indemne (Bouclier anti-flèches).');
     expect(redigerLEntree(coup(touche, {}, { sansPrise: 'empoignade' }))).toBe('Brawn touche Gobelin (Corps). Brawn empoigne Gobelin : ils sont Empoignés et Gobelin gagne l’État Empêtré.');
   });
@@ -417,7 +425,7 @@ describe('le journal rédige un coup (#4574)', () => {
     expect(avec([{ id: 'riposte' }])).toBe(`${tete} Brawn contre-attaque en défendant.`);
     expect(avec([{ id: 'reactionDeBouclier' }])).toBe(`${tete} Brawn riposte du bouclier comme si c’était son Action.`);
     expect(avec([{ id: 'reveil' }, { id: 'riposte' }])).toBe(`${tete} Brawn réveille Gobelin en l’attaquant. Brawn contre-attaque en défendant.`);
-    expect(avec([{ id: 'martyr', pretre: fixtureText('Prêtre') }])).toBe('Brawn touche Gobelin (Corps). Martyr : Prêtre reçoit les Dégâts à la place de Gobelin (BE doublé).');
+    expect(avec([{ id: 'martyr', pretre: fixtureText('Prêtre') }])).toBe('Brawn touche Gobelin (Corps). Martyr : Prêtre reçoit les Dégâts à la place de Gobelin.');
     expect(redigerLEntree({ sorte: 'coup', issue: { id: 'manque', ...camps }, incidents: [{ id: 'riposte' }] })).toBe('Brawn manque Gobelin. Brawn contre-attaque en défendant.');
   });
 
@@ -529,9 +537,9 @@ describe('le journal rédige le Round d’un Test étendu, par son test et sa ph
       [{ sorte: 'etendu', test: 'scene', objet: serrure, cumul: 2, cible: 6 }, 'Serrure : DR cumulé 2 / 6.', 'neutre'],
       [{ sorte: 'etendu', test: 'scene', objet: serrure, cumul: 7, cible: 6 }, 'Serrure : réussi (DR cumulé 7 / 6).', 'neutre'],
       [{ sorte: 'etendu', test: 'scene', objet: serrure, cumul: 3, cible: 6, echoue: true }, 'Serrure : échoué (DR cumulé 3 / 6).', 'echec'],
-      [{ sorte: 'etendu', test: 'degagement', objet: debris, cumul: 3, cible: 6 }, 'Débris : le dégagement progresse (3/6 DR).', 'neutre'],
-      [{ sorte: 'etendu', test: 'degagement', objet: debris, cumul: 6, cible: 6 }, 'Débris : le dégagement progresse (6/6 DR).', 'neutre'],
-      [{ sorte: 'etendu', test: 'degagement', objet: debris, cumul: 0, cible: 6, echoue: true }, 'Débris : le dégagement échoue, il repart de zéro.', 'echec'],
+      [{ sorte: 'etendu', test: 'degagement', objet: debris, cumul: 3, cible: 6 }, 'Débris : l’effort de l’équipage progresse (3/6 DR).', 'neutre'],
+      [{ sorte: 'etendu', test: 'degagement', objet: debris, cumul: 6, cible: 6 }, 'Débris : l’effort de l’équipage progresse (6/6 DR).', 'neutre'],
+      [{ sorte: 'etendu', test: 'degagement', objet: debris, cumul: 0, cible: 6, echoue: true }, 'Débris : l’effort de l’équipage échoue, il repart de zéro.', 'echec'],
       [{ sorte: 'etendu', test: 'evasion', objet: remous, cumul: 4, cible: 10 }, 'Remous : évasion 4/10 DR.', 'neutre'],
       [{ sorte: 'etendu', test: 'evasion', objet: remous, cumul: 11, cible: 10 }, "Remous : le navire s'en arrache (11/10 DR).", 'neutre'],
       [{ sorte: 'etendu', test: 'evasion', objet: remous, cumul: 0, cible: 10, echoue: true }, "Remous : l'évasion échoue, elle repart de zéro.", 'echec'],
@@ -544,9 +552,9 @@ describe('le journal rédige le Round d’un Test étendu, par son test et sa ph
       [{ sorte: 'etendu', test: 'foyer', objet: fixtureText('Feu éteint'), cumul: 4, cible: 10 }, 'Feu éteint : le charbon se retire du foyer (4/10 DR).', 'neutre'],
       [{ sorte: 'etendu', test: 'foyer', objet: fixtureText('Feu éteint'), cumul: 11, cible: 10 }, 'Feu éteint : le foyer est vidé (11/10 DR).', 'neutre'],
       [{ sorte: 'etendu', test: 'foyer', objet: fixtureText('Feu éteint'), cumul: 0, cible: 10, echoue: true }, 'Feu éteint : le retrait du charbon échoue, il repart de zéro.', 'echec'],
-      [{ sorte: 'etendu', test: 'voile', objet: mouette, cumul: 5, cible: 80 }, 'La Mouette : voile improvisée, 5/80 DR.', 'neutre'],
-      [{ sorte: 'etendu', test: 'voile', objet: mouette, cumul: 80, cible: 80 }, 'L’équipage a installé une voile improvisée.', 'neutre'],
-      [{ sorte: 'etendu', test: 'voile', objet: mouette, cumul: 0, cible: 80, echoue: true }, "La Mouette : l'installation de la voile improvisée échoue, elle repart de zéro.", 'echec'],
+      [{ sorte: 'etendu', test: 'reparation', objet: mouette, cumul: 5, cible: 80 }, 'Réparation de « La Mouette » : 5/80 DR.', 'neutre'],
+      [{ sorte: 'etendu', test: 'reparation', objet: mouette, cumul: 80, cible: 80 }, 'Réparation de « La Mouette » : l’ouvrage est achevé.', 'neutre'],
+      [{ sorte: 'etendu', test: 'reparation', objet: mouette, cumul: 0, cible: 80, echoue: true }, 'Réparation de « La Mouette » : l’ouvrage échoue, il repart de zéro.', 'echec'],
     ];
     expect(cas.map(([e]) => [redigerLEntree(e), tonDeLEntree(e)])).toEqual(cas.map(([, phrase, ton]) => [phrase, ton]));
   });
@@ -635,7 +643,7 @@ describe('le journal rédige la Blessure critique d’un combattant (#4574)', ()
     const cible = combattantDeTest({ id: 'c', label: 'Cible' });
     const rangees = critTableRows('aa', 'corps');
     const derniere = rangees[rangees.length - 1];
-    const aa = resolveCritique('aa', cible, 'corps', makeRNG(1), { forcedRoll: derniere.min });
+    const aa = resolveCritique('aa', cible, 'corps', { forcedRoll: derniere.min });
     expect(redigerLEntree({ sorte: 'critique', critique: aa.critique })).toBe(`Blessure critique (Corps) — ${derniere.label} — MORT !`);
   });
 
@@ -646,7 +654,7 @@ describe('le journal rédige la Blessure critique d’un combattant (#4574)', ()
     expect(premiere.lethal, 'la première rangée du Corps n’est pas mortelle dans la donnée livrée').toBeFalsy();
     const mortelle = catalogueDeTest({ ...livre, 'criticals.json': (livre['criticals.json'] ?? []).map((d) =>
       d.id === docCorps.id ? { ...d, entries: d.entries.map((e) => (e.id === premiere.id ? { ...e, lethal: true } : e)) } : d) });
-    const tire = resolveCritique('ldb', combattantDeTest({ id: 'c', label: 'Cible' }), 'corps', makeRNG(1), { forcedRoll: premiere.min }, mortelle);
+    const tire = resolveCritique('ldb', combattantDeTest({ id: 'c', label: 'Cible' }), 'corps', { forcedRoll: premiere.min }, mortelle);
     expect(redigerLEntree({ sorte: 'critique', critique: tire.critique })).toBe(`Blessure critique (Corps) — ${premiere.label} — MORT !`);
   });
 
@@ -776,13 +784,13 @@ describe('le journal rédige la pose et la dissipation d’une zone de bataille 
   it('C11 : chaque issue, sa phrase et son ton', () => {
     const zone = (libelle: string) => ({ libelle: fixtureText(libelle) });
     const entrees: EntreeDuJournal[] = [
-      { sorte: 'zone', zone: zone('Fumée'), issue: 'posee', rounds: 4, bloqueLaVue: true },
-      { sorte: 'zone', zone: zone('Mur (fixture)'), issue: 'posee', rounds: 3 },
+      { sorte: 'zone', zone: zone('Fumée'), issue: 'posee', duree: { rounds: 4 }, bloqueLaVue: true },
+      { sorte: 'zone', zone: zone('Mur (fixture)'), issue: 'posee', duree: { rounds: 3 } },
       { sorte: 'zone', zone: zone('Mur (fixture)'), issue: 'dissipee' },
     ];
     expect(entrees.map((e) => [redigerLEntree(e), tonDeLEntree(e)])).toEqual([
-      ['Fumée : la zone persiste 4 Round(s) — Lignes de vue bloquées.', 'neutre'],
-      ['Mur (fixture) : la zone persiste 3 Round(s).', 'neutre'],
+      ['Fumée : la zone persiste 4 Rounds — Lignes de vue bloquées.', 'neutre'],
+      ['Mur (fixture) : la zone persiste 3 Rounds.', 'neutre'],
       ['Mur (fixture) se dissipe.', 'neutre'],
     ]);
   });
@@ -1007,7 +1015,7 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
     ['planque perdue', entreeDeFait(heros(), { ...depot, depot: 'planque', valeur: -1 }), `Cobaye — la planque a été découverte : ${M} perdus !`],
     ['Mécénat perdu', entreeDeFait(heros(), { ...depot, depot: 'mecenat', valeur: -1 }), `Cobaye perd son investissement de mécène (${M}).`],
     ['argent à la clôture', { sorte: 'differe', echeance: 'cloture', fait: { genre: 'argent', ...sur, valeur: 240 }, nom: fixtureText('Cobaye') },
-      `À la clôture de l’interlude : Cobaye gagne ${formatMoney(fromBrass(240))} (Effet).`],
+      `À la clôture de l’interlude : Cobaye gagne ${argentEnMots(fromBrass(240))} (Effet).`],
     ['objet au prochain interlude', { sorte: 'differe', echeance: 'prochainInterlude', fait: { genre: 'possession', ...sur, objet: { custom: fixtureText('Épée du banc') }, valeur: 1 }, nom: fixtureText('Cobaye') },
       'Au prochain interlude : Cobaye obtient Épée du banc (Effet).'],
     ['reconstitution dans 3 jours', { sorte: 'differe', echeance: { jours: 3 }, fait: { genre: 'presence', ...sur, raison: 'reconstitution', valeur: 1 }, nom: fixtureText('Cobaye') },
@@ -1041,7 +1049,7 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
 });
 
 describe('le journal rédige la sortie vivante de la rencontre, raison par raison (LDB 17 l.31 ; #215 ; #237)', () => {
-  const RAISONS = { reddition: true, prise: true, destin: true, naufrage: true, firstBlood: true, repousse: true, fuite: true, finDInvocation: true, damnation: true, retourABord: true, poursuite: true, perche: true } as const satisfies Record<RaisonDuRetrait, true>;
+  const RAISONS = { reddition: true, prise: true, destin: true, naufrage: true, firstBlood: true, repousse: true, fuite: true, finDInvocation: true, horsDuMonde: true, damnation: true, retourABord: true, poursuite: true, perche: true } as const satisfies Record<RaisonDuRetrait, true>;
   for (const raison of Object.keys(RAISONS) as RaisonDuRetrait[]) {
     it(`${raison} : \`sortirDeLaRencontre\` émet exactement son fait, que le journal dit`, () => {
       const c = heros();
@@ -1205,16 +1213,24 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     ],
     transform: [[{ op: 'transform' }, t('op.dejaDansLaForme', { name: 'Cobaye' })]],
     endTransform: [[{ op: 'endTransform' }, t('op.horsDeLaForme', { name: 'Cobaye' })]],
+    rollMutation: [[{ op: 'rollMutation' }, t('op.sansTableauDeMutation', { name: 'Cobaye' })]],
     removePsychTrait: [[{ op: 'removePsychTrait' }, t('op.sansPsychologieARetirer', { name: 'Cobaye' })]],
     sinMod: [[{ op: 'sinMod' }, t('op.sansPecheARetirer', { name: 'Cobaye' })]],
+    freeReroll: [[{ op: 'freeReroll' }, t('op.relancesAuPlafond', { name: 'Cobaye' })]],
     penitenceAchevee: [[{ op: 'penitenceAchevee' }, t('op.sansPenitenceDue', { name: 'Cobaye' })]],
     convalescenceAbregee: [[{ op: 'convalescenceAbregee' }, t('op.sansLesionAAbreger', { name: 'Cobaye' })]],
+    ranimer: [[{ op: 'ranimer' }, t('op.sansMortARanimer', { name: 'Cobaye' })]],
     cureDisease: [[{ op: 'cureDisease' }, t('op.sansMaladieAGuerir', { name: 'Cobaye' })]],
     abregerLaFracture: [[{ op: 'abregerLaFracture' }, t('op.sansFractureAAbreger', { name: 'Cobaye' })]],
     cureCriticalWound: [[{ op: 'cureCriticalWound' }, t('op.sansCritiqueAGuerir', { name: 'Cobaye' })]],
     reduceDiseaseDays: [
       [{ op: 'reduceDiseaseDays' }, t('rest.noDiseaseToBless', { name: 'Cobaye', ciblee: '', benie: '' })],
       [{ op: 'reduceDiseaseDays', ciblee: true, benie: true }, t('rest.noDiseaseToBless', { name: 'Cobaye', ciblee: t('rest.fragTargeted'), benie: t('rest.fragAlreadyBlessed') })],
+    ],
+    ouvrageEnCours: [
+      [{ op: 'ouvrageEnCours', cause: 'aucun' }, 'Cobaye n’a aucun ouvrage en cours, sans effet.'],
+      [{ op: 'ouvrageEnCours', cause: 'dejaAmeliore' }, 'Cobaye : son ouvrage en cours a déjà reçu un Sort, sans effet.'],
+      [{ op: 'ouvrageEnCours', cause: 'horsDeSaCible' }, 'Cobaye : ce Sort ne vise pas son ouvrage en cours, sans effet.'],
     ],
     aideMedicale: [[{ op: 'aideMedicale' }, t('op.sansAideMedicaleAttendue', { name: 'Cobaye' })]],
     nourrir: [
@@ -1225,7 +1241,16 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     preventInfection: [[{ op: 'preventInfection' }, t('op.sansCritiqueAPanser', { name: 'Cobaye' })]],
     suppressSymptom: [[{ op: 'suppressSymptom' }, t('op.sansInfectionATraiter', { name: 'Cobaye' })]],
     augmentWeapon: [[{ op: 'augmentWeapon' }, t('op.sansArmeAEnchanter', { name: 'Cobaye' })]],
+    objetPerdu: [[{ op: 'objetPerdu' }, t('op.sansObjetVise', { name: 'Cobaye' })]],
+    reparerUnObjet: [[{ op: 'reparerUnObjet' }, t('op.sansObjetVise', { name: 'Cobaye' })]],
+    prixFeint: [[{ op: 'prixFeint' }, t('op.sansObjetVise', { name: 'Cobaye' })]],
+    horsDuMonde: [[{ op: 'horsDuMonde' }, t('op.sansObjetVise', { name: 'Cobaye' })]],
+    poserLEtatDeLObjet: [[{ op: 'poserLEtatDeLObjet' }, t('op.sansObjetVise', { name: 'Cobaye' })]],
+    transformerLObjet: [[{ op: 'transformerLObjet' }, t('op.sansObjetVise', { name: 'Cobaye' })]],
+    prendreEnMain: [[{ op: 'prendreEnMain' }, t('op.sansObjetVise', { name: 'Cobaye' })]],
+    inapercu: [[{ op: 'inapercu' }, t('op.sansObjetVise', { name: 'Cobaye' })]],
     grantTalent: [[{ op: 'grantTalent', talent: { id: 'affable' } }, t('op.talentAccorde.maximum', { name: 'Cobaye', talent: refLabel('talents', { id: 'affable' }) })]],
+    suspendreLObjet: [[{ op: 'suspendreLObjet' }, t('op.rienASuspendre', { name: 'Cobaye' })]],
     effetDurable: [[{ op: 'effetDurable', objet: 'epee' }, t('op.sansObjetAEnduire', { name: 'Cobaye', objet: refLabel('trappings', { id: 'epee' }) })]],
     echecDExposition: [[{ op: 'echecDExposition', volet: 'froid' }, t('op.sansEchecDExposition', { name: 'Cobaye', volet: t('step.froid') })]],
     damageArmour: [
@@ -1247,7 +1272,11 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ op: 'leverLEffetDurable', sort: 'garde-du-wyrd' }, t('op.sansEffetDOrigine', { name: 'Cobaye', objet: refLabel('spells', { id: 'garde-du-wyrd' }) })],
       [{ op: 'leverLEffetDurable', origine: 'epee' }, t('op.sansEffetDOrigine', { name: 'Cobaye', objet: refLabel('trappings', { id: 'epee' }) })],
     ],
-    oublierLeSort: [[{ op: 'oublierLeSort' }, t('op.sortNonOublie', { name: 'Cobaye' })]],
+    oublierLeSort: [
+      [{ op: 'oublierLeSort' }, t('op.sortNonOublie', { name: 'Cobaye' })],
+      [{ op: 'oublierLeSort', auHasard: true }, t('op.sortNonOublie.auHasard', { name: 'Cobaye' })],
+    ],
+    perdreUnAcquis: [[{ op: 'perdreUnAcquis' }, t('op.acquisAbsent', { name: 'Cobaye' })]],
     suppressTalents: [[{ op: 'suppressTalents' }, t('op.talentDuSortAbsent', { name: 'Cobaye' })]],
     deityBan: [[{ op: 'deityBan' }, 'Cobaye : le lanceur n’a aucune divinité, sans effet.']],
     gardeDesCommandements: [[{ op: 'gardeDesCommandements' }, 'Cobaye : le lanceur n’a aucune divinité, sans effet.']],
@@ -1278,7 +1307,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     perilDeMer: [[{ op: 'perilDeMer', peril: PERIL.id, evitePar: fixtureText('Talisman') }, `Cobaye évite ${PERIL.label} (Talisman).`]],
     navireHostile: [[{ op: 'navireHostile' }, 'Cobaye : le navire ne lui paraît pas une cible vulnérable, il passe son chemin.']],
     retirerLIvresse: [[{ op: 'retirerLIvresse' }, 'Cobaye n’est pas sous les effets de l’alcool.']],
-    consacrerLeCorps: [[{ op: 'consacrerLeCorps' }, 'Le corps de Cobaye est déjà consacré.']],
+    consacrerLeCorps: [[{ op: 'consacrerLeCorps' }, 'Le corps de Cobaye est déjà soustrait aux Sorts.']],
   } as const satisfies { [O in Extract<RaisonSansObjet, { op: string }>['op']]: readonly (readonly [RaisonSansObjet & { op: O }, string])[] };
   const sort = (id: string) => refLabel('spells', { id });
   const MOTIFS = {
@@ -1292,6 +1321,12 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ motif: 'critiqueEcartee', cause: 'premiereDuJour' }, 'Cobaye ignore sa première Blessure Critique du jour.'],
       [{ motif: 'critiqueEcartee', cause: 'equipageEpargne' }, "Cobaye : le Critique vise l'Équipage, que ce voyage épargne."],
       [{ motif: 'critiqueEcartee', cause: 'sansTable' }, t('cf.coqueSansCritique', { name: 'Cobaye' })],
+      [{ motif: 'critiqueEcartee', cause: 'inapplicable', rangee: 'canon-perdu', par: 'canon-detache' },
+        `Cobaye : « ${refLabel('rangeesDeCritiqueDeCoque', { id: 'canon-perdu' })} » est sans objet à bord, « ${refLabel('rangeesDeCritiqueDeCoque', { id: 'canon-detache' })} » joue à la place.`],
+      [{ motif: 'critiqueEcartee', cause: 'inapplicable', localisation: 'equipements', vers: 'coque' },
+        `Cobaye n’a rien à la localisation ${refLabel('localisationsDeCoque', { id: 'equipements' })} : le Critique porte sur la localisation ${refLabel('localisationsDeCoque', { id: 'coque' })}.`],
+      [{ motif: 'critiqueEcartee', cause: 'immunite' }, t('cf.critiqueImmunite', { name: 'Cobaye' })],
+      [{ motif: 'critiqueEcartee', cause: 'localisationAbsente', localisation: 'tete' }, 'Localisation absente chez Cobaye (Tête) : la Blessure critique est écartée.'],
       [{ motif: 'critiqueEcartee', cause: 'armure', localisation: 'tete' }, t('cf.critiqueIgnoreParLArmure', { name: 'Cobaye', loc: locationLabel('tete') })],
       [{ motif: 'critiqueEcartee', cause: 'armure', localisation: 'brasG', forme: 'quadrupede' }, t('cf.critiqueIgnoreParLArmure', { name: 'Cobaye', loc: locationLabel('brasG', 'quadrupede') })],
     ],
@@ -1313,6 +1348,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ motif: 'meteoConjuree', volet: 'froid' }, t('eff.meteoConjuree', { name: 'Cobaye', what: t('eff.protectionDuFroid') })],
       [{ motif: 'meteoConjuree', volet: 'chaleur' }, t('eff.meteoConjuree', { name: 'Cobaye', what: t('rf.heat') })],
     ],
+    sortRenonce: [[{ motif: 'sortRenonce' }, 'Cobaye : le lanceur y renonce, sans effet.']],
     zoneSansCible: [[{ motif: 'zoneSansCible' }, t('cf.zoneSansCible', { spell: 'Cobaye' })]],
     zoneSansPlace: [[{ motif: 'zoneSansPlace' }, t('cf.zonePersiste', { spell: 'Cobaye' })]],
     invocationHorsRencontre: [[{ motif: 'invocationHorsRencontre' }, 'Cobaye : aucune rencontre où placer son invocation, sans effet.']],
@@ -1383,7 +1419,7 @@ describe('le journal dit la prose d’une donnée désignée, lue au Codex (#457
   /** MUTATION : rendre `libelle` au lieu de la `desc` de la fiche pour la nature `prose` (`texteDeDonnee`). */
   it('chaque entrée des collections désignées se dit par sa `desc`, celle que le noyau écrivait, en ton neutre', () => {
     const cat = catalogueDuProcessus();
-    for (const category of ['seaFastVoyage', 'seaPortEvents', 'steamBreakdowns'] as const) {
+    for (const category of ['seaFastVoyage', 'seaPortEvents'] as const) {
       for (const { id, desc } of collectionDuCatalogue(category, cat)) {
         const e = entreeDeDonnee({ category, id }, { nature: 'prose' });
         expect(redigerLEntree(e), `${category}/${id}`).toBe(desc);
@@ -1453,6 +1489,7 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['joueur sous la table', { flux: 'jeuDeTaverne', moment: 'arret', cause: 'sousLaTable', joueur: lieu('Anna') }, 'Anna roule sous la table : la partie s’arrête là.'],
     ['plus de miseur', { flux: 'jeuDeTaverne', moment: 'arret', cause: 'plusDeMiseur' }, 'Il ne reste personne pour miser : la partie s’arrête.'],
     ['pot vide', { flux: 'jeuDeTaverne', moment: 'potVide' }, 'Le pot est vide : la manche s’arrête.'],
+    ['detroit', { flux: 'detroit', moment: 'courant', detroit: lieu('Fort'), milles: -40 }, 'Fort : le courant entraîne le navire de -40 milles.'],
     ['tourbillon', { flux: 'tourbillon', moment: 'ouverture', tourbillon: lieu('Le Maelström'), cible: 6 }, 'Le Maelström : Évasion = Test étendu de Manœuvre pour 6 DR.'],
     ['Scène de bataille, ouverture', { flux: 'sceneDeBataille', moment: 'ouverture', scene }, "Scène « Duel de fixture » : les Personnages s'engagent dans la mêlée."],
     ['Scène de bataille remportée', { flux: 'sceneDeBataille', moment: 'cloture', scene, issue: 'victoire', touches: 4, neutralises: 3 }, 'Combat « Duel de fixture » remporté : 4 touche(s), 3 ennemi(s) neutralisé(s).'],

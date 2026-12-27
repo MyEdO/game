@@ -16,14 +16,13 @@ import { enPieces, fromBrass, gainDeStatut, priceToMoney, toBrass, type Status }
 import { nomDe } from '../engine/nom';
 import { actorStatus, statutTenu } from '../engine/social';
 import { garanti } from '../lib/garanti';
-import { creditBourse, payerLesGages } from './bourseFlow';
+import { payerLesGages, toucherPourLaCompagnie } from './bourseFlow';
 import {
-  avecLaCompagnie,
   compagnieParId,
-  effectifDeLaCompagnie,
+  estDetention,
   estDUnJoueur,
   hommesDebout,
-  membresDebout,
+  avecLaCompagnie,
   partieDUneBande,
   seJoueAilleurs,
 } from './compagnies';
@@ -53,7 +52,7 @@ export interface Captif extends Garde {
 
 /** Les captifs de la partie, ceux en fiche d'abord. PUR. */
 export const captifsEnJeu = (s: Pick<Jeu, 'detenus' | 'postesDesLieux' | 'compagnies'>): Captif[] => [
-  ...s.detenus.flatMap((detenu): Captif[] => (!detenu.captif ? [] : [{
+  ...s.detenus.filter(estDetention).flatMap((detenu): Captif[] => (!detenu.captif ? [] : [{
     id: detenu.heros.id, nom: nomDe(detenu.heros), nombre: 1, lieu: detenu.lieu.lieu, gardien: detenu.captif.gardien, depuis: detenu.depuis,
     faction: compagnieParId(s, detenu.compagnie)?.faction, rancon: detenu.amende, essai: detenu.essai, detenu,
   }])),
@@ -148,8 +147,7 @@ export function toucherLaRancon(get: Get, set: Set, g: Garde, montant: number): 
     return laisserAuMonde(set, s.compagnieDuGroupe, { verse: montant, lieu: g.lieu, ...(g.gardien === undefined ? {} : { gardien: g.gardien }) });
   }
   if ('ville' in bourse) return ecrireLaVille(get, set, bourse.ville, bourse.g, (v) => ({ ...v, caisse: v.caisse + montant }));
-  const [tresorier] = [...membresDebout(s, bourse.compagnie), ...effectifDeLaCompagnie(s, bourse.compagnie)];
-  if (tresorier) creditBourse(get, set, tresorier.id, fromBrass(montant));
+  get().ecrireAuJournal(toucherPourLaCompagnie(get, set, bourse.compagnie, fromBrass(montant)), bourse.compagnie);
 }
 
 /** Les semaines de revenu que vaut un captif, selon l'Échelon de son Statut. Valeur maison. DSLF 086 l.11 */

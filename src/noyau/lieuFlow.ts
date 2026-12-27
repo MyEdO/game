@@ -31,12 +31,15 @@ import {
 import { lieuAffame } from './etatsDesLieux';
 import type { IdDeCompagnie } from './designations';
 import type { RaisonDuRefus } from '../engine/journal';
+import { eprouverLaRegion, retenirLaRegion } from './maladiesDeRegion';
 import { controlerALEntree } from './controleDeCargaison';
 import { avecLeSiteVu } from './rumeurs';
+import { emettreLeDeplacement } from './combatPlacement';
+import { meneurDuMonde } from './monde/combatants';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
 import { declinerLaProposition, quitterLaCompagnie, rejoindreLaCompagnie, repondreALAffiche, seDirePret } from './compagnieRejointe';
-import { entreeDansLaScene } from './sortiesDeLaScene';
+import { aLInterieur, entreeDansLaScene } from './sortiesDeLaScene';
 import {
   lieuDuGroupe,
   refusDuNoeud,
@@ -69,6 +72,7 @@ import { OCCUPER_LE_TOUR, refusDOrdonner } from './tourDeCampagne';
 import { MARCHANDAGE, type SensDuPrix } from '../engine/bargain';
 import { estJete } from '../engine/tests';
 import { fromBrass, type Money } from '../engine/money';
+import { horsDeLaScene } from '../engine/persistence';
 import type { Applique } from '../engine/faits';
 import type { PlayerText } from '../i18n/playerText';
 import { ouvrirLeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
@@ -109,17 +113,20 @@ import { niveauxEffectifs } from './entreprises';
 import { lieuxDesMandats, offresDesMandats, type EtatDesMandats } from './mandats';
 
 /** Le groupe arrive au lieu `to` au bout d'un trajet ou d'un naufrage : l'état après l'op `deplacerCompagnie` qui l'y
- *  pose (`apresLeDeplacement`), son écran tient la main, le site qui s'y cache lui reste connu (`avecLeSiteVu`), et sa
- *  cargaison y entre (`controlerALEntree`). */
+ *  pose (`apresLeDeplacement`), son écran tient la main, il éprouve la région
+ *  (`eprouverLaRegion`), le site qui s'y cache lui reste connu (`avecLeSiteVu`), et sa cargaison y entre (`controlerALEntree`). */
 export function arriverAuLieu(get: Get, set: Set, to: MapPlace): void {
   set({ ...apresLeDeplacement({ op: 'deplacerCompagnie', vers: { lieu: { id: to.id } } }, get()), lieuOuvert: true });
+  eprouverLaRegion(get, set, get().compagnieDuGroupe);
   set((s: Jeu) => ({ rumeurs: avecLeSiteVu(s, s.compagnieDuGroupe, to.id) }));
+  const meneur = meneurDuMonde(get());
+  if (meneur) emettreLeDeplacement(get, set, meneur);
   controlerALEntree(get, set);
 }
 
 /** Le patch du groupe qui quitte son lieu et sa scène pour la route : l'état après l'op `deplacerCompagnie` qui le sort
- *  des lieux (`apresLeDeplacement`). */
-export const quitterLeLieu = (s: EtatDuDeplacement) => apresLeDeplacement({ op: 'deplacerCompagnie', vers: null }, s);
+ *  des lieux (`apresLeDeplacement`), la région qu'il quitte retenue (`retenirLaRegion`). */
+export const quitterLeLieu = (s: EtatDuDeplacement & Pick<Jeu, 'tourDeCampagne'>) => apresLeDeplacement({ op: 'deplacerCompagnie', vers: null }, { ...s, compagnies: retenirLaRegion(s) });
 
 type EtatDuDeplacement = Pick<Jeu, 'party' | 'travelPlan' | 'worldMap' | 'compagnies' | 'compagnieDuGroupe' | 'lieuOuvert' | 'enSceneDepuis'>;
 
@@ -150,13 +157,16 @@ function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu,
   return { ...apres, lieuOuvert: positionDuGroupe(s) === null || lieuOuvert, enSceneDepuis };
 }
 
-/** Joue l'op `o` sur l'état de la partie ; qui gagne un lieu garde en mémoire le site qui s'y cache (`avecLeSiteVu`) ; le groupe qui y gagne un lieu, par elle ou emmené par sa compagnie employeur, y
- *  entre avec sa cargaison (`controlerALEntree`). */
+/** Joue l'op `o` sur l'état de la partie, la région que la compagnie quitte puis celle où elle se pose relevées
+ *  (`eprouverLaRegion`) ; qui gagne un lieu garde en mémoire le site qui s'y cache (`avecLeSiteVu`) ; le groupe qui y gagne
+ *  un lieu, par elle ou emmené par sa compagnie employeur, y entre avec sa cargaison (`controlerALEntree`). */
 export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
   if (refusDuDeplacement(o, get()) !== null) return [];
   const compagnie = compagnieDeLOp(o, get());
   quitterLeTravail(get, set, compagnie);
+  eprouverLaRegion(get, set, compagnie);
   set(apresLeDeplacement(o, get()));
+  eprouverLaRegion(get, set, compagnie);
   const s = get();
   const emmeneLeGroupe = compagnie === s.compagnieDuGroupe || compagnie === employeurDuGroupe(s)?.id;
   for (const c of o.vers === null ? [] : [compagnie, ...(emmeneLeGroupe && compagnie !== s.compagnieDuGroupe ? [s.compagnieDuGroupe] : [])]) {
@@ -203,6 +213,12 @@ export function refusDuService(s: Jeu, svc: ResolvedPlaceService, compagnie?: Id
   return svc.acces ? refusDAcces(svc.acces, ctx) : null;
 }
 
+/** Les établissements du lieu où se tient le groupe que quelqu'un tient dans l'intérieur d'un autre (`PlaceService.scene`), et
+ *  si la porte de cet intérieur lui est ouverte (`refusDuService`). PUR. MyEdO/game#7875 */
+export const tenusALInterieur = (s: Jeu): ReadonlyMap<string, boolean> => new Map(servicesDuLieu(s).flatMap((porte) =>
+  (porte.scene ? sceneDuRegistre(porte.scene.id)?.entities ?? [] : []).flatMap(({ etablissement }) =>
+    (etablissement && etablissement.id !== porte.id ? [[etablissement.id, refusDuService(s, porte) === null] as const] : []))));
+
 /** La raison de la fermeture du service `id` du lieu (`refusDuService`), ou `null`. Un id qu'aucun service du lieu ne
  *  porte est laissé au geste, qui le refuse à sa façon. PUR. */
 export function refusDuServiceFerme(s: Jeu, id: string | undefined): RaisonDuRefus | null {
@@ -225,17 +241,22 @@ export function hebergementsDuLieu(s: EtatDesServices, compagnie?: IdDeCompagnie
   return servicesDuLieu(s, compagnie).filter((svc): svc is ServiceDHebergement => svc.category === 'auberge');
 }
 
-/** Un point d'intérêt du plan du lieu qui mène à une scène, nommé. */
+/** Une entrée du lieu qui mène à une scène, nommée. */
 export interface EntreeDuLieu { id: string; label: string; sceneId: NonNullable<PlacePoi['sceneId']> }
 
 /** Les points d'intérêt du plan du lieu où se tient le groupe qui mènent à une scène : la leur (`PlacePoi.sceneId`), ou
- *  celle de l'établissement qu'ils visent (`PlaceService.scene`), nommés par `nomDuPoi`. */
-export function entreesDuLieu(s: EtatDesServices): EntreeDuLieu[] {
+ *  celle de l'établissement qu'ils visent (`PlaceService.scene`), nommés par `nomDuPoi` ; à l'intérieur de l'un de ses
+ *  établissements (`aLInterieur`), la scène du lieu d'abord. MyEdO/game#7875 */
+export function entreesDuLieu(s: EtatDesServices & Pick<Jeu, 'scene'>): EntreeDuLieu[] {
   const services = servicesDuLieu(s);
-  return (lieuDuGroupe(s)?.poi ?? []).flatMap((poi): EntreeDuLieu[] => {
-    const sceneId = poi.sceneId ?? services.find((svc) => svc.id === poi.service.id)?.scene;
-    return sceneId ? [{ id: poi.id, label: nomDuPoi(poi, services), sceneId }] : [];
-  });
+  const ici = lieuDuGroupe(s);
+  return [
+    ...(ici && aLInterieur(s) ? [{ id: ici.scene.id, label: ici.label, sceneId: ici.scene }] : []),
+    ...(ici?.poi ?? []).flatMap((poi): EntreeDuLieu[] => {
+      const sceneId = poi.sceneId ?? services.find((svc) => svc.id === poi.service.id)?.scene;
+      return sceneId ? [{ id: poi.id, label: nomDuPoi(poi, services), sceneId }] : [];
+    }),
+  ];
 }
 
 /** Refus d'un choix de l'écran du lieu tant qu'une autre fenêtre tient la main : la raison, ou `null`. */
@@ -255,10 +276,10 @@ export function refusDeJouerLaCompagnie(s: Jeu, compagnie: IdDeCompagnie): Raiso
     ?? (c?.position ? null : { motif: 'compagnieHorsDesLieux', compagnie: dataLabel(c?.label, compagnie) });
 }
 
-/** Refus d'entrer au point d'intérêt `poi` du lieu : la raison, ou `null`. Hors de l'écran du lieu, au lieu
- *  qu'une autre bande joue (`refusDuLieuOccupe`), ou vers une scène absente du registre. */
+/** Refus de prendre l'entrée `poi` du lieu : la raison, ou `null`. Hors de l'écran du lieu, au lieu
+ *  qu'une autre bande joue (`refusDuLieuOccupe`) sauf pour en regagner la scène, ou vers une scène absente du registre. */
 export function refusDEntrerAuPoint(s: Jeu, poi: EntreeDuLieu): RaisonDuRefus | null {
-  return refusHorsDeLEcran(s) ?? refusDuLieuOccupe(s, s.compagnieDuGroupe) ?? (sceneDuRegistre(poi.sceneId.id) ? null : { motif: 'pointSansScene', lieu: dataLabel(poi.label) });
+  return refusHorsDeLEcran(s) ?? (poi.sceneId.id === lieuDuGroupe(s)?.scene.id ? null : refusDuLieuOccupe(s, s.compagnieDuGroupe)) ?? (sceneDuRegistre(poi.sceneId.id) ? null : { motif: 'pointSansScene', lieu: dataLabel(poi.label) });
 }
 
 /** L'offre `offre` ouvre-t-elle l'écran `boutique` de son établissement : un effet `ouvrirLEtablissement` à l'écran
@@ -655,7 +676,13 @@ export const TABLES = {
   generateursDEtal: { offreDuLieu: { gen: genererLOffreDuLieu } },
 } satisfies FragmentDeTables;
 
-/** Entre au point d'intérêt du lieu : l'écran se ferme sur la scène où il mène ; ou joue une autre compagnie
+/** La case où le groupe entre dans la scène `id` de son lieu (`entreeDansLaScene`) ; `undefined` ailleurs. */
+const entreeAuLieu = (s: Jeu, id: string) => {
+  const cible = lieuDuGroupe(s)?.scene.id === id ? sceneDuRegistre(id) : undefined;
+  return cible && entreeDansLaScene(s, cible);
+};
+
+/** Entre au point d'intérêt du lieu, ou en regagne la scène (`entreesDuLieu`) : l'écran se ferme sur la scène où il mène ; ou joue une autre compagnie
  *  (`jouerLaCompagnie`), l'écran ouvert sur son lieu ; ou part avec une compagnie du lieu, de lui-même ou en réponse à son affiche, qu'il peut décliner, se dit prêt à partir, et la quitte
  *  (`compagnieRejointe.ts`) ; ou achète et cède une rumeur (`passageDesRumeurs.ts`). */
 export function choixDuLieu(get: Get, set: Set) {
@@ -664,7 +691,7 @@ export function choixDuLieu(get: Get, set: Set) {
       entrer: (poi) => {
         const p = garanti(entreesDuLieu(get()).find((x) => x.id === poi), poi, 'entrée du lieu');
         set({ lieuOuvert: false });
-        get().quitterLaScene(p.sceneId.id);
+        get().quitterLaScene(p.sceneId.id, undefined, entreeAuLieu(get(), p.sceneId.id));
       },
       jouer: (compagnie) => jouerLaCompagnie(get, set, compagnie),
       rejoindre: (compagnie) => rejoindreLaCompagnie(get, set, compagnie),
@@ -680,17 +707,20 @@ export function choixDuLieu(get: Get, set: Set) {
 }
 
 /** « Explorer » : l'écran se ferme sur la scène du lieu, où le groupe entre s'il n'y est pas, au point que son lieu nomme
- *  (`MapPlace.entry`), sinon du côté d'où il vient (`entreeDansLaScene`), ou se tient de nouveau. */
+ *  (`MapPlace.entry`), sinon du côté d'où il vient (`entreeDansLaScene`), ou se tient de nouveau, là ou à l'intérieur
+ *  d'un de ses établissements (`aLInterieur`). */
 export function sortiesDuLieu(get: Get, set: Set) {
   return {
     ecranDuLieu: () => {
       const { scene } = get();
       const ici = lieuDuGroupe(get());
-      const resteIci = !!ici && scene?.id === ici.scene.id;
-      set({ lieuOuvert: false, ...(resteIci ? { enSceneDepuis: get().enSceneDepuis ?? get().gameTime } : {}) });
+      const resteIci = !!ici && (scene?.id === ici.scene.id || aLInterieur(get()));
+      const sortis: Applique = [];
+      const { party, enSceneDepuis, gameTime, catalogue } = get();
+      set({ lieuOuvert: false, ...(resteIci && enSceneDepuis === null ? { enSceneDepuis: gameTime, party: party.map((h) => horsDeLaScene(h, sortis, catalogue)) } : {}) });
+      if (sortis.length) get().ecrireAuJournal(sortis);
       if (!ici || resteIci) return;
-      const cible = ici.entry === undefined ? sceneDuRegistre(ici.scene.id) : undefined;
-      get().quitterLaScene(ici.scene.id, ici.entry, cible && entreeDansLaScene(get(), cible));
+      get().quitterLaScene(ici.scene.id, ici.entry, ici.entry === undefined ? entreeAuLieu(get(), ici.scene.id) : undefined);
     },
   } satisfies Partial<SortiesDeFenetre>;
 }

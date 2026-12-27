@@ -36,6 +36,13 @@
 .parcours-par-etapes #registre-des-etapes .registre-d-etapes{flex:1;min-height:0}
 /* le groupe en bande, dans la hauteur de son cadre */
 .parcours-par-etapes #groupe-en-bande>.fond{padding:4px 16px}
+/* le dé qui vient de tomber roule à sa place, la rangée qu'il atteint s'allume */
+.parcours-par-etapes .des-tires.tombe>*{animation:de-qui-roule .55s cubic-bezier(.2,.8,.3,1)}
+.parcours-par-etapes #choix.de-tombe .ligne-de-liste.choisie{animation:rangee-atteinte .9s ease-out .35s backwards}
+.parcours-par-etapes #choix>.fond>.place[inert]{opacity:.45}
+@keyframes de-qui-roule{0%{transform:translateX(-26px) rotate(-420deg) scale(.8);opacity:.2}70%{transform:translateX(3px) rotate(14deg)}100%{transform:none}}
+@keyframes rangee-atteinte{0%{filter:none;opacity:.4}35%{filter:brightness(1.7);opacity:1}100%{filter:none}}
+@media (prefers-reduced-motion:reduce){.parcours-par-etapes .des-tires.tombe>*,.parcours-par-etapes #choix.de-tombe .ligne-de-liste.choisie{animation:none}}
 /* la fenêtre qui tient la main, devant toutes les pièces du parcours */
 .parcours-par-etapes[inert]~#jet{z-index:5}
 /* sur un écran étroit : la frise dans le flux de son cadre, la croix à son bout ; les gestes de pas tenus au bas de la

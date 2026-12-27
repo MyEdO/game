@@ -1,0 +1,13 @@
+{
+  "model": "decor--tableau-des-varietes.glb",
+  "model_sha256": "f9b9e8c38287de8978e1e5b4c9ddd9587314b9c7b19c1a9a7ae304745841d498",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

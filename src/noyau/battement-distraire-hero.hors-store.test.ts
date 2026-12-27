@@ -59,7 +59,7 @@ describe('Battement & Distraire — le verdict d’offre porte la condition de C
     // Aucune Ligne de vue au prédicat (`distraireFoes`) — sources : `LDB 10 l.364` · `AA 13 l.51`.
     const b = banc.getState().battle!;
     banc.setState({
-      battle: { ...b, zones: [{ id: 'fumee', label: 'Fumée', tiles: [{ x: 8, y: 10 }], rounds: 1, permanent: true, blocksLoS: true }] } as typeof b,
+      battle: { ...b, zones: [{ id: 'fumee', label: 'Fumée', tiles: [{ x: 8, y: 10 }], duration: { scale: 'permanent' }, blocksLoS: true }] } as typeof b,
     });
     expect(actionGate('distraire', ctx(H)).ok, 'une fumée entre les deux ne ferme pas le geste').toBe(true);
     banc.getState().tenterDeDistraire();

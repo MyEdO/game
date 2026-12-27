@@ -356,8 +356,26 @@
     "label": "sourcesEnVue/sourcesPsyEnVue/etiquetteDeScene/etiquettesDesObjetsPortes/sourcePsyAuCombat",
     "fichier": "src/noyau/monde/porteurs.ts",
     "concept": "les combattants en Ligne de Vue d'un porteur (zones de fumée opaques comprises), parcourus paresseusement : chaque lecteur dit par `retenu`, jugé avant la Ligne de Vue, ceux qui comptent ; `sourcesPsyEnVue` les enveloppe en sources psychologiques et y joint l'étiquette de la scène (`etiquetteDeScene`, ses `Scene.groups`, en vue partout dans la scène, #3045) et les étiquettes des objets portés ou tenus en vue (groupes de leur fiche de possession, `etiquettesDesObjetsPortes`) ; `sourcePsyAuCombat` résout le nom de la source, combattant ou possession du roster, Sort d’une étiquette de Sort sans ancre, et l’ancre de position des approches, y compris pour une possession qui a quitté la vue",
-    "perimetre": "toute collecte des combattants vus d'un porteur : Tests de Psychologie (Peur, Terreur, Traits ciblés, héros et IA), fin d'une affliction ciblée (`cibleEnVue`), Condition `foeInLoS`, cible imposée de Frénésie (`frenzyTarget`) ; la visée de tir, qui juge la case visée d'une structure, n'en est pas",
+    "perimetre": "toute collecte des combattants vus d'un porteur : Tests de Psychologie (Peur, Terreur, Traits ciblés, héros et IA), fin d'une affliction ciblée (`cibleEnVue`), Condition `foeInLoS`, cible imposée par la Frénésie ou un effet (`cibleImposee`) ; la visée de tir, qui juge la case visée d'une structure, n'en est pas",
     "verrou": "src/noyau/monde/porteurs.test.ts"
+  },
+  {
+    "id": "faitsDuLieu",
+    "type": "primitives.manifest",
+    "label": "faitsDuLieu/circonstancesDuGroupe",
+    "fichier": "src/noyau/faitsDuLieu.ts",
+    "concept": "ce qu'un corps trouve là où il se tient, chaque fait calculé à la première Condition qui le lit : l'éclairage et le terrain de sa case, le plein air, les milieux du site, l'espace clos, l'adversaire en vue ou au plus près, l'Engagement ; passé en dernier à `combatConditionCtx` (`src/noyau/combat/flowEval.ts`), sans quoi `evalCondition` lève en nommant la Condition ; `circonstancesDuGroupe` rend l'heure et le plein air du groupe",
+    "perimetre": "tout contexte de Condition jugé sur un combattant au combat, dans un sort, un consommable, un Test ou la projection des passifs (`passifsProjetesSuivis`, op `tantQue`) ; la Condition d'une carte ou d'une scène, sans corps, n'en est pas",
+    "verrou": "src/noyau/faits-du-lieu.hors-store.test.ts"
+  },
+  {
+    "id": "apercoit",
+    "type": "primitives.manifest",
+    "label": "apercoit/reperagesOuverts",
+    "fichier": "src/engine/perception.ts",
+    "concept": "ce qu’un corps aperçoit d’un autre au-delà de la Ligne de Vue : son corps, un adversaire à viser, ou sa vue nette, sous les ops `inapercu`, `percer` et `revele` et le repérage (`ActiveEffect.repereePar`) ; et les Tests qui percent ce qui cache (`reperagesOuverts`)",
+    "perimetre": "toute vue d’un CORPS : cible d’une attaque (`peutPrendrePourCible`, `attackEnv`), vivier de l’IA (`adversairesDe`), combattants en vue d’un porteur (`sourcesEnVue`), cible d’un sort (`castTargetBlock`), porteur caché de ses adversaires (`faitsDuLieu`), combattants projetés (`combattantEnVue`) ; la vue d’une case n’en est pas",
+    "verrou": "src/engine/perception.test.ts, src/noyau/inapercu.hors-store.test.ts"
   },
   {
     "id": "pointVise",
@@ -572,7 +590,7 @@
     "label": "INSTANCIABLE_PAR_ID/DECLARABLE_PAR_UN_PORTEUR/CIBLE_D_APPARTENANCE",
     "fichier": "src/data/schemas/grammaire/sousListes.ts",
     "concept": "sous-listes marquées déclarées UNE fois (module feuille sans import) : les trappings que le moteur instancie par leur seul id ; les Groupes qu'un porteur déclare, jokers `matchesAll`, relatifs `relatif` et composites `inclut` exclus ; les Groupes qu'une Cible d'appartenance lit sans porteur de Trait psy, relatifs exclus",
-    "perimetre": "feuilles `idDe`/`refs` des trappings instanciés (op et Effet `giveTrapping`, `grantWeapon.form`, `merchants.curated`), `itemFromTrappingById`, `trappingsInstanciables` ; champs de Groupe d'un porteur (`grantGroups`, `CustomStatblock.groups`, `FlowTest.vsGroups`) ; Cibles d'appartenance (`onlyGroups`, `exceptGroups`, `blockGroups`, `inclut`, Condition `has`)",
+    "perimetre": "feuilles `idDe`/`refs` des trappings instanciés (op et Effet `giveTrapping`, `grantWeapon.form`, `merchants.curated`), `itemFromTrappingById`, `trappingsInstanciables` ; champs de Groupe d'un porteur (`grantGroups`, `CustomStatblock.groups`, `FlowTest.vsGroups`) ; Cibles d'appartenance (`onlyGroups`, `exceptGroups`, `inclut`, Condition `has`)",
     "verrou": "src/data/trappings-instanciables.test.ts, src/data/schemas/grammaire/refs-groupe.test.ts"
   },
   {
@@ -680,7 +698,7 @@
     "label": "VOCABULAIRES/lectureDuVocabulaire",
     "fichier": "src/data/schemas/grammaire/vocabulaires.ts",
     "concept": "une table FERMÉE `id → libellé` que le code déclare et qu'aucun document ne porte (Difficultés, Degrés d'Exposition, Tailles, et chaque registre TS d'art à option `vocabulaire`, projeté de ses defs), exposée comme ESPACE `vocabulaire:<nom>` : ses ids et ses libellés se lisent par la même clé d'espace qu'une collection de document, et un type de `TYPES` la prend pour espace de `ref(type)`",
-    "perimetre": "univers et libellés des sources de spécialisations (`SOURCES_DE_SPECS`) que nul document ne porte, espaces des types de `TYPES` (bandes d'ambiance, #2968 P-art), index des ids (`npm run gen`) et régime vivant (`src/data/overrides.ts`)",
+    "perimetre": "univers et libellés des sources de spécialisations (`SOURCES_DE_SPECS`) que nul document ne porte, espaces des types de `TYPES` (bandes d'ambiance, #2968 P-art), index des ids (`npm run gen`) et ids d'un catalogue (`src/data/schemas/catalogue/references.ts`)",
     "verrou": "src/data/schemas/espaces-contrat.test.ts"
   },
   {
@@ -868,7 +886,7 @@
     "type": "primitives.manifest",
     "label": "lecturesDesIds/idsDe/idsDeLaSousListe/refusDeLEntree/catalogueSpecs/specAuCatalogue/estSpecialisable/refusDeSpec/idsDeLEspaceSous/poolDeSpecs/specsLuesSous/refLueSous/competencesLuesSous/specCatalogOf",
     "fichier": "src/data/schemas/catalogue/ids.ts",
-    "concept": "les lectures d'ids et de spécialisations sous un catalogue passé (#5070), `cat` requis en dernier paramètre : une seule implémentation (`lecturesDesIds(lire, cat)`, `grammaire/ref.ts`, mémoïsée par la lecture puis par le catalogue), paramétrée par une lecture d'ids tolérante (`LectureDIds`, `undefined` : aucun espace ; la lecture DÉSIGNÉE lève) ; `ids.ts` la lie au lecteur de `cat` (`lecteurDe`, `references.ts`), qui lit les espaces de noms de chaque document au plan généré (`ESPACES_DU_FICHIER`, `espacesDuSchema`, `grammaire/collection-cle.ts`), sans le registre généré, et lit `undefined` sous une suite nichée d'un vocabulaire ; `poolDeSpecs(def, cat)` rend le pool de spécialisations d'une Compétence ou d'un Talent, sans le Groupe d'armes qui s'y lit sous un autre au cœur de la partie (`groupeLuSous`), que `specPoolOf` et `SPEC_SOURCES[…].pool()` lisent sous `catalogueDuProcessus()` (fossile 3) ; `specsLuesSous(def, specs, cat)` désigne des spécialisations sous `cat`, chacune d'une source de Groupes d'armes sous le Groupe où elle se lit, sans doublon : la seule normalisation des spécialisations, aux désignations, jamais aux comparaisons ; `refLueSous(dataset, ref, cat)` l'applique à une référence (spécialisation fixe ou au choix : emplacements de carrière, `slotOptionsFromRef`, `designer` ; fiches de carrière du Codex), `competencesLuesSous(list, cat)` aux Compétences imprimées d'un profil, une instance relue fusionnée à la valeur imprimée la plus haute (`competencesDesignees`, fiche de créature du Codex) et à celles d'une espèce de naissance, sans valeur (`naissanceDuFamilier.ts`) ; `specCatalogOf(def, cat)` énumère tous les ids de `specs[]`, y compris les entrées `pool: false`, ou le pool de la source partagée si `specsSource` est renseigné ; un appelant sans `cat` lit `lecturesDuProcessus()` (`src/data/lecturesDuProcessus.ts`, fossile 8)",
+    "concept": "les lectures d'ids et de spécialisations sous un catalogue passé (#5070), `cat` requis en dernier paramètre : une seule implémentation (`lecturesDesIds(lire, cat)`, `grammaire/ref.ts`, mémoïsée par la lecture puis par le catalogue), paramétrée par une lecture d'ids tolérante (`LectureDIds`, `undefined` : aucun espace ; la lecture DÉSIGNÉE lève) ; `ids.ts` la lie au lecteur de `cat` (`lecteurDe`, `references.ts`), qui lit les espaces de noms de chaque document au plan généré (`ESPACES_DU_FICHIER`, `espacesDuSchema`, `grammaire/collection-cle.ts`), sans le registre généré, et lit `undefined` sous une suite nichée d'un vocabulaire ; `poolDeSpecs(def, cat)` rend le pool de spécialisations d'une Compétence ou d'un Talent, sans le Groupe d'armes qui s'y lit sous un autre au cœur de la partie (`groupeLuSous`), que `specPoolOf` et `SPEC_SOURCES[…].pool()` lisent sous `catalogueDuProcessus()` (fossile 3) ; `specsLuesSous(def, specs, cat)` désigne des spécialisations sous `cat`, chacune d'une source de Groupes d'armes sous le Groupe où elle se lit, sans doublon : la seule normalisation des spécialisations, aux désignations, jamais aux comparaisons ; `refLueSous(dataset, ref, cat)` l'applique à une référence (spécialisation fixe ou au choix : emplacements de carrière, `slotOptionsFromRef`, `designer` ; fiches de carrière du Codex), `competencesLuesSous(list, cat)` aux Compétences imprimées d'un profil, une instance relue fusionnée à la valeur imprimée la plus haute (`competencesDesignees`, fiche de créature du Codex) et à celles d'une espèce de naissance, sans valeur (`naissanceDuFamilier.ts`) ; `specCatalogOf(def, cat)` énumère tous les ids de `specs[]`, y compris les entrées `pool: false`, ou le pool de la source partagée si `specsSource` est renseigné ; un appelant sans `cat` lit sous `catalogueDuProcessus()`",
     "perimetre": "toute lecture des ids, sous-listes et spécialisations d'un type hors du parse d'un schéma : sélecteurs, saisie au format livre (`refFormatLivre.ts`), création de personnage, emplacements de carrière (`slotCovers`, `wildcardSpecs`), éditeur, scénarios de test ; on lit sous le `cat` reçu en dernier paramètre ; dans un raffinement, ce `cat` vient de `lire.catalogueLu(…)`",
     "verrou": "src/data/schemas/catalogue/references.test.ts ; src/data/schemas/grammaire/grammaire.test.ts ; src/data/ids-vivants-regime.test.ts ; src/data/schemas/defs-scenes/spec-une-porte.test.ts ; src/data/schemas/grammaire/espacesDuSchema.test.ts ; src/engine/careerSlots.test.ts"
   },

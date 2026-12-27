@@ -9,7 +9,10 @@ import { bonus, effectiveChar } from '../engine/characteristics';
 import { createHero } from '../engine/character';
 import { resolveMelee } from '../engine/combat';
 import { resolveCritique } from '../engine/critical';
-import { deFixe, desDuTest } from '../engine/dice.testkit';
+import {
+  deFixe,
+  desDe,
+} from '../engine/dice.testkit';
 import { neAuxFaces } from './naissances.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -139,7 +142,7 @@ describe('portées en combat, à la place de celles de la fiche (l.497-499)', ()
     const [arme] = c.weapons;
     expect(arme).toMatchObject({ trappingId: 'fleau', damage: { plusBF: true, flat: 5 } });
     const cible = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Cible', seed: 1 });
-    const coup = resolveMelee(c, cible, arme, deFixe(5), { defense: 'aucune' }, cat);
+    const coup = resolveMelee(c, cible, arme, desDe(deFixe(5)), { defense: 'aucune' }, cat);
     expect(coup.hit).toBe(true);
     expect(coup.damage).toBe(bonus(effectiveChar(c, 'force', cat)) + 5 + coup.netSL!);
   });
@@ -214,7 +217,7 @@ describe('ses objets n’ont qu’une maison, son sac', () => {
   const armeDe = (b: Banc, id: string) => garanti(familier(b).items.find((i) => i.trappingId === id), id, 'arme').uid;
   /** Un Choc au bras lui fait lâcher son arme (LDB 18). */
   const desarmer = (b: Banc) => {
-    applyCriticalToTarget(copie(b), 'brasD', 0, [], b.setState, { prerolled: resolveCritique('ldb', copie(b), 'brasD', desDuTest, { forcedRoll: 5 }), get: b.getState });
+    applyCriticalToTarget(copie(b), 'brasD', 0, [], b.setState, { prerolled: resolveCritique('ldb', copie(b), 'brasD', { forcedRoll: 5 }), get: b.getState });
     draineCascade(b.getState);
   };
 

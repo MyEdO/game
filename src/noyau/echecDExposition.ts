@@ -51,7 +51,8 @@ function jouerLEchec(
 ): SortieDEchec {
   if (attendSonDestin(get(), hero)) return { applique: [] };
   const { catalogue, gameTime } = get();
-  const applique = applyExposureFailure(hero, exposureFailureRank(hero, kind), jet, kind, gameTime, catalogue, crochetsDeBlessure(get, set).onPerteHorsCoup, minutesDejaEcoulees).log;
+  const { onPerteHorsCoup, martyrDe } = crochetsDeBlessure(get, set);
+  const applique = applyExposureFailure(hero, exposureFailureRank(hero, kind), jet, kind, gameTime, catalogue, onPerteHorsCoup, minutesDejaEcoulees, martyrDe(hero)).log;
   const def = temperature === undefined ? undefined : temperatureDef(temperature, catalogue);
   if (!def?.consequence || !ouvertParSaRegle(def, catalogue)) return { applique };
   journaliser(get, set, applique, 'information', { actorId: hero.id });

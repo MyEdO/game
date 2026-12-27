@@ -8,8 +8,9 @@ import { elanFixe } from './elan.testkit';
 import {
   applyFullPower, castLandProbability, castOvercastBudget, counterspellOutcomeFrom, critiqueEtMaladresseDeFocalisation,
   critiqueDeFocalisation, degatsDuProjectile, dispelOwnSpellDR, evaluateCasting, focalisationCritiqueImparfaite, focusCriticalDR, incantationCritique,
-  incantationFocaliseeEchouee, lancerVideLaReserve, prendUnComposant, rederiveCastSL, tiragesDImparfaite, type CastResult,
+  incantationFocaliseeEchouee, lancerVideLaReserve, prendUnComposant, rederiveCastSL, type CastResult,
 } from './magic';
+import { suitesDuDe } from './contrecoup';
 import { cransDOption, overcastAxesFor } from './overcast';
 import { domainWindDR } from './domainAttributes';
 import { politiqueDIncantation } from './politiqueDIncantation';
@@ -100,7 +101,7 @@ describe('Surincantation (LDB 47 l.13-21 ; VDM 02 l.194-215 ; CRB 070 l.73-91)',
   });
 
   it('Miracles et Bénédictions : +2 DR par pas, sans plafond, sous les trois livres', () => {
-    for (const family of ['beni', 'invocation']) expect(sous((cat) => castOvercastBudget({ family }, { ...lance(1, 20), niRequired: undefined }, undefined, mage(), cat)), family).toEqual([10, 10, 10]);
+    for (const family of ['beni', 'invocation']) expect(sous((cat) => castOvercastBudget(sort({ family }), { ...lance(1, 20), niRequired: undefined }, undefined, mage(), cat)), family).toEqual([10, 10, 10]);
   });
 
   it('un Sort de Magie Mineure n’a aucun axe au CRB ; l’axe Dégâts d’un Projectile vient de la table', () => {
@@ -202,8 +203,13 @@ describe('Dissipation, Influences, composants (LDB 46 l.89, l.113, l.156 ; VDM 0
   });
 
   it('Influence malfaisante : les unités à 8, sous VDM le Test raté ; au CRB elle relève la table et n’en déclenche aucune', () => {
-    expect(sous((cat) => tiragesDImparfaite({ propre: null, roll: 38, reussi: true, influence: true, sorcellerie: false, composant: false }, cat))).toEqual([['mineure'], [], []]);
-    expect(sous((cat) => tiragesDImparfaite({ propre: 'mineure', roll: 38, reussi: true, influence: true, sorcellerie: false, composant: false }, cat))).toEqual([['majeure'], ['mineure'], ['mineure']]);
+    const tirages = (propre: 'mineure' | null) => sous((cat) => {
+      const { chiffres } = politiqueDIncantation('influenceCorruptrice', cat);
+      return suitesDuDe({ propre, roll: 38, reussi: true, composant: false }, [], chiffres ? [{ chiffres, source: { kind: 'regle', id: 'incantation' } }] : []).tirages.map((x) => x.severite);
+    });
+    expect(tirages(null)).toEqual([['mineure'], [], []]);
+    expect(tirages('mineure')).toEqual([['majeure'], ['mineure'], ['mineure']]);
+    expect(sous((cat) => politiqueDIncantation('influenceCorruptrice', cat).tableRelevee)).toEqual([undefined, undefined, true]);
   });
 
   it('le Vent du Domaine pèse sur l’incantation et la Focalisation, sauf où la variante le retire (VDM 04 l.48-56 ; CRB 071)', () => {

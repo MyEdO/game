@@ -201,6 +201,7 @@ describe('conversationEnVue — la conversation en données (#4574)', () => {
     expect(conversationEnVue(avec([{ id: 'gustav', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, label: 'Gustav', pos: { x: 0, y: 0 } }]))).toEqual({
       orateur: { id: 'gustav', nom: 'Gustav' },
       replique: '…',
+      nouvelles: null,
       reponses: [
         { id: 'sonder', rang: 1, label: 'Le sonder', test: { skill: { id: 'intuition' }, difficulty: 'difficile' }, geste: { verbe: 'fenetreChoisir', args: ['dialogue', 'reponse', 'sonder'] } },
         { id: 'payer', rang: 2, label: 'Payer', prix: { gold: 0, silver: 5, brass: 0 }, refus: { motif: 'bourseInsuffisante', cout: toMoney({ silver: 5 }) }, geste: { verbe: 'fenetreChoisir', args: ['dialogue', 'reponse', 'payer'] } },

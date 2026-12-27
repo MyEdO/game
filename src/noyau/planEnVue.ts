@@ -5,13 +5,16 @@
  * (`lignesDuLieu`) ; et le geste qui le lui fait suivre (`suivreLePlanDuHeros`). Lecteur PUR, lu par héros comme les
  * gestes d'un objet (`gestesDeLObjet`).
  */
+import { tientSaBourse } from './lieutenants';
 import type { RaisonDuRefus } from '../engine/journal';
+import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
 import type { GesteFermable } from './actionsDuNoyau';
 import { equipementManquant, planDuNiveau, type EtapeDuPlan, type ObjetDuPlan } from './monde/planDuNiveau';
 import { lignesDuLieu, selectionDuLieu, type LigneDAchat } from './merchantFlow';
-import { membreParId } from './compagnies';
+import { membreParId, placeDuHeros } from './compagnies';
 import { refusDeSuivreLePlan } from './delegationDuPlan';
+import { refusDeFixerLaProgression, suitDOffice } from './progressionDOffice';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { sourceDeLaGraine } from './rollSeam';
@@ -29,8 +32,9 @@ export type EtapeEnVue = Exclude<EtapeDuPlan, { genre: 'objet' }> extends infer 
 /** Un objet du plan qui manque au héros : sa référence, son nom, et ce qui le refuse au lieu (`null` : il s'y achète). */
 export interface ObjetEnVue { ref: ObjetDuPlan['ref']; nom: string; refus: RefusAuLieu | null }
 
-/** Le plan conseillé d'un héros : ses étapes, ses objets manquants, et le geste qui le lui fait suivre. */
-export interface PlanEnVue { heros: string; etapes: EtapeEnVue[]; objets: ObjetEnVue[]; suivre: GesteFermable }
+/** Le plan conseillé d'un héros : ses étapes, ses objets manquants, et le geste qui le lui fait suivre ; `dOffice` : s'il le suit d'office
+ *  (`suitDOffice`) et le geste qui en change, absent quand rien n'y suit son plan d'office. */
+export interface PlanEnVue { heros: string; etapes: EtapeEnVue[]; objets: ObjetEnVue[]; suivre: GesteFermable; dOffice?: GesteFermable & { suivi: boolean } }
 
 /** Le refus au lieu de l'objet `id` parmi les lignes `lignes` : aucune ligne, `horsDuLieu` ; une ligne qui l'offre sans
  *  refus, `null` ; sinon le refus de la première. */
@@ -41,17 +45,19 @@ function refusAuLieu(lignes: readonly LigneDAchat[], id: string): RefusAuLieu | 
   return refus === null ? null : { genre: 'etal', refus };
 }
 
-/** Le plan conseillé du membre `heroId` de l'état `s` ; `null` sans ce membre, ou sans étape ni objet à lui conseiller.
+/** Le plan conseillé du membre `heroId` de l'état `s` ; `null` sans ce membre placé (`placeDuHeros`), ou sans étape ni objet à lui conseiller.
  *  Le geste se ferme sur le refus du verbe (`refusDeSuivreLePlan`), sinon quand aucun objet ne s'achète au lieu et que
- *  ses PX ne paient pas la première étape (`pxDeLaPremiereEtape`) ; sans étape, sur le refus du premier objet. PUR. */
+ *  ses PX ne paient pas la première étape (`pxDeLaPremiereEtape`) ; sans étape, sur le refus du premier objet. Qui tient sa
+ *  bourse achète les siens lui-même (`tientSaBourse`). PUR. */
 export function planEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string): PlanEnVue | null {
-  const c = membreParId(s, heroId);
+  const c = placeDuHeros(s, heroId) && membreParId(s, heroId);
   if (!c) return null;
   const cat = catalogueDu(s);
   const etat = { ...s, catalogue: cat };
   const lignes = lignesDuLieu(etat, heroId);
+  const aLui = tientSaBourse(etat, c) ? { motif: 'acheteDeSaSolde' as const, qui: nomDe(c) } : null;
   const objets = equipementManquant(c, cat).map(({ ref }): ObjetEnVue => ({
-    ref, nom: garanti(entreeDe('trappings', ref.id, cat), ref.id, 'objet du plan').label, refus: refusAuLieu(lignes, ref.id),
+    ref, nom: garanti(entreeDe('trappings', ref.id, cat), ref.id, 'objet du plan').label, refus: aLui ? { genre: 'etal', refus: aLui } : refusAuLieu(lignes, ref.id),
   }));
   const etapes = planDuNiveau(c, sourceDeLaGraine, selectionDuLieu(etat, heroId), cat).map(({ geste: _geste, ...e }): EtapeEnVue => e);
   if (!objets.length && !etapes.length) return null;
@@ -60,5 +66,7 @@ export function planEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string)
   const refus: RaisonDuRefus | null = refusDeSuivreLePlan(s, heroId) ?? (objets.some((o) => o.refus === null) ? null
     : etapes[0] ? ((c.xp ?? 0) < etapes[0].cout ? { motif: 'pxDeLaPremiereEtape', px: etapes[0].cout } : null)
     : refusDesObjets);
-  return { heros: heroId, etapes, objets, suivre: { geste: { verbe: 'suivreLePlanDuHeros', args: [heroId] }, refus } };
+  const suivi = suitDOffice(c);
+  const reglage = refusDeFixerLaProgression(s, heroId) ? {} : { dOffice: { geste: { verbe: 'fixerLaProgression' as const, args: [heroId, !suivi] as [string, boolean] }, refus: null, suivi } };
+  return { heros: heroId, etapes, objets, suivre: { geste: { verbe: 'suivreLePlanDuHeros', args: [heroId] }, refus }, ...reglage };
 }

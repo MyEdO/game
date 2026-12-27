@@ -1,4 +1,4 @@
-/** La prime de Skeggi (MyEdO/game#7467) : le déserteur levé au Cast Away est affiché au tableau de la tour d'Eriksson, à
+/** La prime de Skeggi (MyEdO/game#7467) : le déserteur levé au Naufragé est affiché au tableau de la tour d'Eriksson, à
  *  côté de la chasse au butin ; la compagnie du joueur prend l'avis, le rejoint, le prend, et la Bande du sterk, à qui il
  *  est remis, paie cinq couronnes. Lustria 22 l.17 ; DSLF 102 ; DSLF 104 l.15-29, l.83 */
 import { describe, expect, it } from 'vitest';
@@ -21,7 +21,7 @@ const auJoueurEn = (x: Ouverte, id: string, lieu: typeof TOUR): Ouverte =>
 const jouerUnTour = (x: Ouverte): void => drainerCeQuiArrete(x, () => partie.jouerLeTour(x));
 
 describe('la prime du déserteur, au tableau de la tour d’Eriksson (MyEdO/game#7467)', () => {
-  it('levé au Cast Away, affiché à la tour ; pris par le joueur, il est remis à la Bande, qui paie cinq couronnes', () => {
+  it('levé au Naufragé, affiché à la tour ; pris par le joueur, il est remis à la Bande, qui paie cinq couronnes', () => {
     let x = partie.ouvrir(1);
     try {
       jouerUnTour(x);

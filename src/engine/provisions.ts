@@ -45,7 +45,7 @@ import type { EntreeDuJournal, SourceDuFait } from './journal';
 import { passiveMods, porteLOp } from './trauma';
 import { contexteDeNaissanceDObjet, isRation, itemFromGive, recevoirLObjet, retirerLesUnites, unitesDeLObjet, unitesDuTrapping } from './items';
 import type { FabriqueDId } from './fabriqueDId';
-import { entreeDeFait, faitDePossession, faitDePrivation, objetPossede, type Applique } from './faits';
+import { entreeDeFait, faitDeMartyr, faitDePossession, faitDePrivation, objetPossede, type Applique } from './faits';
 
 export { hungerCharPenalties, thirstCharPenalties } from './passifsDePrivation';
 
@@ -115,8 +115,8 @@ function solderLaPartDue(c: Combatant, facteurs: ReadonlyMap<string, number>, en
 }
 
 /** Nombre de rations portées par un héros, chaque unité de ses paquets. */
-export function rationCount(c: Combatant): number {
-  return (c.items ?? []).filter(isRation).reduce((n, i) => n + unitesDeLObjet(i), 0);
+export function rationCount(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return (c.items ?? []).filter((i) => isRation(i, cat)).reduce((n, i) => n + unitesDeLObjet(i), 0);
 }
 
 /** Donne `n` rations, une par une, au membre de `membres` qui en porte le moins (le premier à égalité), sans plafond
@@ -125,7 +125,7 @@ export function rationCount(c: Combatant): number {
 export function donnerLesRations(membres: readonly Combatant[], n: number, idNeuf: FabriqueDId, cat: Catalogue, source: SourceDuFait): Applique {
   const recues = new Map<Combatant, ItemInstance[]>();
   for (let i = 0; i < n && membres.length; i++) {
-    const h = membres.reduce((moins, m) => (rationCount(m) < rationCount(moins) ? m : moins));
+    const h = membres.reduce((moins, m) => (rationCount(m, cat) < rationCount(moins, cat) ? m : moins));
     const ration = itemFromGive({ trappingId: 'ration' }, idNeuf, undefined, undefined, contexteDeNaissanceDObjet(h, cat), cat);
     recevoirLObjet(h, ration, cat);
     recues.set(h, [...(recues.get(h) ?? []), ration]);
@@ -236,10 +236,11 @@ export const deDuProchainEchec = (c: Combatant, besoin: Besoin): DiceSpec | null
 
 /** Un Test de `besoin` de `c` à son issue : `true` réussi, `false` raté, `impose` pour l'échec d'un jour que l'aventure
  *  impose. `de` est le dé que l'échec demande (`deDuProchainEchec`), déjà tombé. La pénalité et la chute sont celles de la
- *  Faim et Soif (`penaliteDEchec`, `chuteSansCritique`) ; hors d'elle, `perdre` retire les Blessures. Rend `perdLEndurance` quand la faim fait tomber à zéro : la perte
- *  a son dé (`perdreLEndurance`). LDB 18 l.338-342 ; CRB 037 l.63-67 */
+ *  Faim et Soif (`penaliteDEchec`, `chuteSansCritique`) ; hors d'elle, `perdre` retire les Blessures, que `martyr` reçoit à la place de `c` (`OpsCtx.martyrDe`). Rend `perdLEndurance` quand la faim fait tomber à zéro : la perte
+ *  a son dé (`perdreLEndurance`). LDB 18 l.338-342 ; CRB 037 l.63-67 ; LDB 43 l.107 */
 export function appliquerLeTestDePrivation(
   c: Combatant, besoin: Besoin, issue: boolean | 'impose', de: number | null, cat: Catalogue, perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
+  martyr: ReturnType<NonNullable<OpsCtx['martyrDe']>> = null,
 ): { log: Applique; perdLEndurance?: true } {
   const log: Applique = [];
   if (c.dead) return { log };
@@ -258,14 +259,15 @@ export function appliquerLeTestDePrivation(
     return { log };
   }
   etat.failures++;
-  const degats = deDePrivation(etat.failures) ? degatsDePrivation(be, garanti(de, besoin, 'dé de la privation')) : 0;
+  const degats = deDePrivation(etat.failures) ? degatsDePrivation(martyr ? bonus(effectiveChar(martyr.pretre, 'endurance', cat)) + martyr.ajoutAuBE : be, garanti(de, besoin, 'dé de la privation')) : 0;
   const consequences: Applique = [];
   reconcilierLesBlessures(c, consequences, cat);
   const fait = faitDePrivation(c, besoin, degats ? { valeur: 1, aggrave: true } : { valeur: 1 });
   if (penaliteDEchec('faim-et-soif', cat) === 'desavantage') fait.desavantage = true;
   const sansCritique = chuteSansCritique('faim-et-soif', cat);
-  const perte = degats ? (sansCritique ? perteSansCritique(cat) : perdre)(c, { blessures: degats, lieu: 'corps', auteur: null, mitigation: { pa: 'ignores', be: 'deduit' } }, consequences) : 0;
-  const aZero = sansCritique && perte > 0 && !c.wounds.current && !c.dead;
+  if (martyr && degats) consequences.push(entreeDeFait(c, faitDeMartyr(c, martyr.pretre)));
+  const perte = degats ? (sansCritique ? perteSansCritique(cat) : perdre)(martyr?.pretre ?? c, { blessures: degats, lieu: 'corps', auteur: null, mitigation: { pa: 'ignores', be: 'deduit' } }, consequences) : 0;
+  const aZero = sansCritique && !martyr && perte > 0 && !c.wounds.current && !c.dead;
   if (aZero && besoin === 'soif' && c.thirst && c.thirst.joursAvantMort == null) {
     fait.joursAvantMort = c.thirst.joursAvantMort = be;
     if (!be) mourirDeSoif(c, consequences, cat);
@@ -315,7 +317,7 @@ export const vivresDuGroupe: GardeManger = () => 'repas';
 export function rationsDuSac(c: Combatant, cat: Catalogue = catalogueDuProcessus(), uids?: readonly string[]): GardeManger {
   return (besoin, a) => {
     let reste = besoin;
-    const prises = (c.items ?? []).filter((i) => isRation(i) && (!uids || uids.includes(i.uid))).flatMap((it) => {
+    const prises = (c.items ?? []).filter((i) => isRation(i, cat) && (!uids || uids.includes(i.uid))).flatMap((it) => {
       const n = Math.min(reste, unitesDeLObjet(it));
       reste -= n;
       return n ? [{ it, n }] : [];
@@ -369,7 +371,7 @@ export const eauAssureeParmi = (membres: readonly Combatant[]): boolean => membr
 export function joursDeVivres(c: Combatant, cat: Catalogue): number {
   if (porteLOp(c, 'noHunger', cat)) return Infinity;
   const { due, normale } = partsDuJour(c, facteursDesQualites(c, cat), cat);
-  const rations = rationCount(c);
+  const rations = rationCount(c, cat);
   return (Math.floor(rations / due) + Math.floor((rations % due) / normale)) * (subsisteAvecPeu(c, cat) ? 2 : 1) + (c.hunger?.coveredDay ? 1 : 0);
 }
 
@@ -513,6 +515,14 @@ export function dailyWaterUpkeep(
 
 /** Contenance d'un tonneau d'eau douce, en litres. MDG 14 l.242 */
 export const LITRES_PAR_TONNEAU = 145;
+
+/** Les tonneaux d'eau du bord, pleins et vides. MDG 14 l.242 ; MDG 02 l.213 */
+export const tonneauxDuBord = ({ waterLitres = 0, tonneauxDEau = 0 }: { waterLitres?: number; tonneauxDEau?: number }): number =>
+  Math.max(tonneauxDEau, Math.ceil(waterLitres / LITRES_PAR_TONNEAU));
+
+/** L'eau du bord une fois `litres` bus : les tonneaux vidés restent. MDG 14 l.242 */
+export const boireLEauDuBord = (bord: { waterLitres: number; tonneauxDEau?: number }, litres: number): { waterLitres: number; tonneauxDEau: number } =>
+  ({ waterLitres: Math.max(0, bord.waterLitres - litres), tonneauxDEau: tonneauxDuBord(bord) });
 
 /** Un lot de la cale : `rations` jours-homme d'un vivre (`sea-navigation.json` `longsVoyages.vivresDeCale`)
  *  embarqués à la minute `entre` (`gameTime`). MDG 14 l.238, l.245-252, l.263 */

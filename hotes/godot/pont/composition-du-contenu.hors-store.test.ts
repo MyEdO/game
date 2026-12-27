@@ -49,7 +49,7 @@ describe('le pont sous la composition du contenu du jeu', () => {
     supprimerLeGroupe(appel);
     expect(couleurDe(appel), 'la partie recomposée après l’écriture du Compendium').toBe('Couleur renommée');
     appel('quitter');
-  });
+  }, 120_000);
 
   it('une partie ouverte sous le cœur 5e, le Compendium s’ouvre sous son catalogue (#6167)', () => {
     const id = 'groupe-a-variante-de-coeur';

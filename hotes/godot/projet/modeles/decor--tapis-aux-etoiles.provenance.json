@@ -1,0 +1,13 @@
+{
+  "model": "decor--tapis-aux-etoiles.glb",
+  "model_sha256": "7a44c837c2ffe2b850d02d47237826b0b63d1fd38dd7b3b52818a5e065582c0a",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

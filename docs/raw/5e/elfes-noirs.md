@@ -841,16 +841,11 @@ Correspondances : les citations suivent l'ordre barvalk, hushalta, lotus noir, m
 
 **Source :** TOS 22 l.3-13 ; TOS 24 l.25-30
 
-| Item | Vehicle Enc | Carries | Availability | Motive Power | Toughness | Wounds | Strike |
-|---|---|---|---|---|---|---|---|
-| Scourgerunner | 15 | 26 | Exotic | 2 A | 50 | 18 | M |
-| Cold One Chariot | 20 | 30 | Scarce | 2 A | 60 | 20 | M+1 |
-
 **Fouetteur** (*Scourgerunner*, TOS 22 l.9) :
 
 > « Built to resemble a sleek boat, they run on a single central wheel, pulled along by dark steeds. Charioteers are armed with barbed nets and a Ravager Harpoon which they use to snare and immobilise their prey. » — TOS 22 l.9
 
-Règles de char : [`../4e/elfes.md`](../4e/elfes.md#chars--profils-et-allure).
+Profil et règles de char : [`../4e/chars.md`](../4e/chars.md#véhicules-et-profil-dun-char).
 
 **Implémente :** [État calculé](../implemente.generated.md#5eelfes-noirschars-des-elfes-noirs)
 

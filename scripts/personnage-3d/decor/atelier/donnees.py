@@ -54,6 +54,8 @@ froide d'`encre-noire`, sa cendre de `prop-ardoise` ; il n'a ni bière ni bouill
 (`eau-dormante` pour le moût et le ragoût). Aucun emplacement de palette ne nomme la pierre ni l'os : ils prennent
 `corps` ; le cuir, la corde, l'eau et les braises, `accent`."""
 
+REFERENCES = ("aucune illustration au corpus",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 BOIS = {"bois": ("bois", "bois-chene")}
 ECORCE = {"ecorce": ("bois", "bois-mort")}

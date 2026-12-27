@@ -413,6 +413,12 @@
         },
         {
           "files": [
+            "etats-d-objet.json"
+          ],
+          "desc": "États d'un vivre ou d'un objet (`repas` : ce qu'il ajoute à qui le mange ; `sansMaladie` : il ne rend plus malade ; `passager` : il cesse avec sa cause ; `empeche` : les états qu'il refuse) ; désignés par `ref('etatDObjet')` depuis l'op `poserLEtatDeLObjet`"
+        },
+        {
+          "files": [
             "disponibilite.json"
           ],
           "desc": "Tables numériques de « Faire son marché » (LDB 59) : `dispoPct` (% de Disponibilité par taille de colonie) + `barterRatios` (RATIOS DE TROC) — consommées par `src/engine/disponibilite.ts` (`dispoPct`/`barterRatios`)"
@@ -497,7 +503,7 @@
           "files": [
             "propulsions.json"
           ],
-          "desc": "Ce qui meut un véhicule (`competence` de ses Tests de Navigation, prise au `vent`, `colonne` et `localisations` des coups, `forcerLeRythme`, `periodeDeTravail`) ; désigné par `ref('propulsion')` depuis `vehicles.json`, `ship-construction.json` et l'Amélioration qui l'apporte (`naval-traits.json › apporte`)"
+          "desc": "Ce qui meut un véhicule (`competence` de ses Tests de Navigation, prise au `vent`, `colonne` et `localisations` des coups, `forcerLeRythme`, `periodeDeTravail`, le `machiniste` d’une machine, `passageLibre` hors des routes) ; désigné par `ref('propulsion')` depuis `vehicles.json`, `ship-construction.json` et l'Amélioration qui l'apporte (`naval-traits.json › apporte`)"
         },
         {
           "files": [
@@ -669,12 +675,6 @@
             "sea-shanties.json"
           ],
           "desc": "Chants de marins (`crewOps`)"
-        },
-        {
-          "files": [
-            "steam-breakdown.json"
-          ],
-          "desc": "Pannes de navire à vapeur"
         },
         {
           "files": [

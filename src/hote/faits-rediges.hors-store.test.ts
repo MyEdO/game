@@ -57,9 +57,9 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'corruption', ...sur, valeur: 1, total: 3 }, 'Cobaye : +1 Point de Corruption (total 3).'],
   [{ genre: 'corruption', ...sur, valeur: 2, total: 4 }, 'Cobaye : +2 Points de Corruption (total 4).'],
   [{ genre: 'corruption', ...sur, valeur: 0, contre: 'protection' }, 'Cobaye : une protection écarte la Corruption (aucun gain).'],
-  [{ genre: 'argent', ...sur, valeur: 250 }, 'Cobaye gagne 1 CO 10 sc (Effet).'],
-  [{ genre: 'argent', ...sur, valeur: -30 }, 'Cobaye perd 2/6 (Péage).', 'Péage'],
-  [{ genre: 'argent', ...sur, valeur: -30, pct: 10 }, 'La bourse de Cobaye perd 10 % (2/6).'],
+  [{ genre: 'argent', ...sur, valeur: 250 }, 'Cobaye gagne 1 couronne 10 sous (Effet).'],
+  [{ genre: 'argent', ...sur, valeur: -30 }, 'Cobaye perd 2 pistoles 6 sous (Péage).', 'Péage'],
+  [{ genre: 'argent', ...sur, valeur: -30, pct: 10 }, 'La bourse de Cobaye perd 10 % (2 pistoles 6 sous).'],
   [{ genre: 'prix', ...sur, valeur: -10, sens: 'achat' }, 'Cobaye marchande le prix d’achat : −10 %.'],
   [{ genre: 'prix', ...sur, valeur: 20, sens: 'vente', prix: { de: { gold: 200, silver: 0, brass: 0 }, vers: { gold: 240, silver: 0, brass: 0 } } }, 'Cobaye marchande le prix de vente : 240 CO au lieu de 200 CO (+20 %).'],
   // LDB 18 l.233-285
@@ -112,7 +112,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
   });
 
   it.each<[string, Catalogue, string[]]>([
-    ['au cœur 5e, le Momentum', catalogueDuJeu5e(), ['Cobaye gagne 1 Momentum.', 'Cobaye perd tout son Momentum.']],
+    ['au cœur 5e, l’Élan', catalogueDuJeu5e(), ['Cobaye gagne 1 Élan.', 'Cobaye perd tout son Élan.']],
     ['au cœur 4e, l’Avantage', catalogueDuBanc(), ['Cobaye gagne 1 Avantage.', 'Cobaye perd tous ses Avantages.']],
   ])('le fait d’élan se rédige dans l’unité que le noyau lui pose, %s (CRB 037 l.11)', (_nom, cat, phrases) => {
     const c = combattantDeTest({ id: 'h', label: 'Cobaye' });
@@ -245,6 +245,7 @@ describe('le ton d’une conséquence de maladie, de soin, d’alcool, de chute 
     ['convalescence raccourcie', { genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasD', valeur: 0, convalescence: { etape: 'raccourcie', jours: 2, reste: 20 } }, 'neutre'],
     ['Aide Médicale reçue', { genre: 'aideMedicale', ...sur, valeur: 1 }, 'reussite'],
     ['chute', { genre: 'chute', ...sur, valeur: 4 }, 'echec'],
+    ['Dégâts reçus par un Martyr', { genre: 'martyr', ...sur, pretre: fixtureText('Prêtre'), valeur: 0 }, 'neutre'],
     ['objet réparé', { genre: 'objet', ...sur, objet: { id: 'dague', nom: fixtureText('Dague') }, issue: 'reparee', valeur: 1 }, 'reussite'],
     ['objet identifié', { genre: 'objet', ...sur, objet: { id: 'dague', nom: fixtureText('Dague') }, issue: 'identifiee', valeur: 1 }, 'reussite'],
     ['objet évalué', { genre: 'objet', ...sur, objet: { id: 'dague', nom: fixtureText('Dague') }, issue: 'evaluee', valeur: 1 }, 'reussite'],
@@ -294,6 +295,7 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
       { genre: 'privation', ...lui, besoin: 'air', valeur: 1 },
       { genre: 'privation', ...lui, besoin: 'air', valeur: 0, roundsAvantMort: 1 },
       { genre: 'chute', ...lui, valeur: 4 },
+      { genre: 'martyr', ...lui, pretre: fixtureText('Prêtre'), valeur: 0 },
       { genre: 'objet', ...lui, objet: { id: 'dague', nom: fixtureText('Dague') }, issue: 'reparee', valeur: 1 },
       { genre: 'objet', ...lui, objet: { id: 'dague', nom: fixtureText('Dague') }, issue: 'ajustee', valeur: 1, pa: 2, reste: 1 },
       { genre: 'objet', ...lui, objet: { id: 'dague', nom: fixtureText('Dague') }, issue: 'ajustee', valeur: 1, pa: 1 },
@@ -325,6 +327,7 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
       ['Suffocation', '+1', null, 'echec'],
       ['Suffocation', 'mort dans 1 Round', null, 'neutre'],
       ['Chute de 4\u00a0m', null, null, 'echec'],
+      ['Martyr', 'Prêtre', null, 'neutre'],
       ['Dague', 'réparé', null, 'reussite'],
       ['Dague', 'ajustement en cours', null, 'reussite'],
       ['Dague', 'ajusté', null, 'reussite'],

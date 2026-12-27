@@ -69,7 +69,6 @@ export const PROSE_INLINE_TOLEREE: Readonly<Record<string, LigneProseInline>> = 
   maladies: { entrees: 4, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   symptoms: { entrees: 1, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   classes: { entrees: 5, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
-  'steam-breakdown': { entrees: 6, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   drunkenness: { entrees: 4, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`entries[]`) — refus au parse à la migration de la famille, Lot C' },
   'sea-perils': { entrees: 2, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`hazards[]`, `echouer`) — refus au parse à la migration de la famille, Lot C' },
   jauges: { entrees: 4, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`paliers[]`) — refus au parse à la migration de la famille, Lot C' },

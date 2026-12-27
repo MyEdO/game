@@ -26,7 +26,7 @@ import {
 } from './magic';
 import { resolveFocus } from './focalisation.testkit';
 import { sommeDesModificateursDR, type Combatant } from './types';
-import { makeRNG, type RNG } from './dice';
+import { makeRNG, type RNG, d100 } from './dice';
 import { politiqueDIncantation } from './politiqueDIncantation';
 import { effectiveCastingNumber } from './castingNumber';
 import { CAT_DE_SORTS, sortDeTest } from './grimoireCatalogue.testkit';
@@ -377,15 +377,15 @@ describe('câblage — l’Incantation, son estimation et la Focalisation lisent
   const lieu = { saturationLevelId: 'elevee', dominantWinds: ['feu'] };
 
   it('resolveCasting : +1 DR sur le MÊME jet dans une zone Élevée dominée par Aqshy', () => {
-    const sansLieu = resolveCasting(mk(), feu, makeRNG(7), 'intermediaire', undefined, undefined, undefined, {}, undefined, ON);
-    const avecLieu = resolveCasting(mk(), feu, makeRNG(7), 'intermediaire', 0, {}, {}, lieu, undefined, ON);
+    const sansLieu = resolveCasting(mk(), feu, d100(makeRNG(7)), 'intermediaire', undefined, undefined, undefined, {}, undefined, ON);
+    const avecLieu = resolveCasting(mk(), feu, d100(makeRNG(7)), 'intermediaire', 0, {}, {}, lieu, undefined, ON);
     expect(avecLieu.roll).toBe(sansLieu.roll);
     expect(avecLieu.sl - sansLieu.sl).toBe(1);
   });
 
   it('resolveCasting : l’option DÉSACTIVÉE rend le contexte de lieu inopérant (non-régression)', () => {
-    const sansLieu = resolveCasting(mk(), feu, makeRNG(7), 'intermediaire', undefined, undefined, undefined, {}, undefined, OFF);
-    const avecLieu = resolveCasting(mk(), feu, makeRNG(7), 'intermediaire', 0, {}, {}, lieu, undefined, OFF);
+    const sansLieu = resolveCasting(mk(), feu, d100(makeRNG(7)), 'intermediaire', undefined, undefined, undefined, {}, undefined, OFF);
+    const avecLieu = resolveCasting(mk(), feu, d100(makeRNG(7)), 'intermediaire', 0, {}, {}, lieu, undefined, OFF);
     expect(avecLieu.sl).toBe(sansLieu.sl);
   });
 
@@ -412,7 +412,7 @@ describe('câblage — l’Incantation, son estimation et la Focalisation lisent
   const priere = { ...feu, id: 'priere-d-essai', domainId: undefined, family: 'beni' as const };
   const pretre = () => mk({ skills: [{ id: 'priere', advances: 5 }] as never });
   const lance = (s: Parameters<typeof resolveCasting>[1], r: number, env = {}, c = mk(), cat = OFF) =>
-    resolveCasting(c, s, de(r), 'intermediaire', 0, {}, {}, env, undefined, cat);
+    resolveCasting(c, s, d100(de(r)), 'intermediaire', 0, {}, {}, env, undefined, cat);
 
   it('lieu « sur réussite » : +1 DR au Test réussi du Domaine visé, 0 au Test raté ; il fait partir un sort au NI manqué de 1 (EER 084 l.7)', () => {
     const ecart = (domaine: string, r: number) => lance(duDomaine(domaine), r, au('vent-empreint')).sl - lance(duDomaine(domaine), r).sl;

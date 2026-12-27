@@ -94,6 +94,6 @@ describe('`refusDuMontant` rend la raison typée du refus d’une dépense', () 
     const montant = { gold: 1_000_000, silver: 0, brass: 0 };
     const [manque, sansPayeur] = [refusDuMontant(get(), montant), refusDuMontant(get(), montant, { heros: undefined })];
     expect([manque, sansPayeur]).toEqual([{ motif: 'bourseInsuffisante', cout: montant }, { motif: 'prixSansPayeur' }]);
-    expect([humanizeRefus(manque!), humanizeRefus(sansPayeur!)]).toEqual(['Pas assez d’argent : il faut 1000000 CO.', 'Aucun héros ne paie ce prix.']);
+    expect([humanizeRefus(manque!), humanizeRefus(sansPayeur!)]).toEqual(['Pas assez d’argent : il faut 1000000 couronnes.', 'Aucun héros ne paie ce prix.']);
   });
 });

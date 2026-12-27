@@ -48,7 +48,7 @@ const cat = catalogueDeTest({
   'montures.json': [{ id: 'profil-de-bat', type: 'montures', label: 'Profil de bât', creatureIds: [BAT], m: 4, e: 45, trot: false, encPortee: 14, source }],
   'vehicles.json': [
     { id: CHARRETTE, type: 'vehicles', label: 'Charrette de test', enc: 10, chargement: 25, voies: [{ voie: { id: 'terrestre' } }], source },
-    { id: BARGE, type: 'vehicles', label: 'Barge de test', voies: [{ voie: { id: 'fluvial' } }], ship: { crew: 4, manoeuvre: 0, lengthM: 20, capacity: 300, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 4 }], source },
+    { id: BARGE, type: 'vehicles', label: 'Barge de test', voies: [{ voie: { id: 'fluvial' } }], manoeuvre: 0, ship: { crew: 4, lengthM: 20, capacity: 300, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 4 }], source },
   ],
   'siege-engines.json': [{
     id: ENGIN, type: 'siege-engines', label: 'Engin de test', categorie: 'distance', subType: { id: idDeFixtureSousCatalogue('weaponGroup', 'groupe-de-siege', undefined, vide) },
@@ -71,6 +71,7 @@ const cat = catalogueDeTest({
     blessures: BLESSURES_DU_BANC, cranCRB: { minuscule: 0, tresPetite: 0, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 },
     compteAuSurnombre: { minuscule: 0, tresPetite: 0, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 },
     shipboardEnc: { minuscule: 0, tresPetite: 1, petite: 3, moyenne: 6, grande: 18, enorme: 54, monstrueuse: 162 },
+    vehicleEnc: { minuscule: 0, tresPetite: 1, petite: 3, moyenne: 6, grande: 18, enorme: 54, monstrueuse: 162 },
     footprintSide: { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 },
   },
 });
@@ -134,12 +135,17 @@ describe('possessionRideable — EDOC 07 l.157-161 (Incidents de monte)', () => 
     expect(possessionRideable(bete({ destroyed: true }), cat)).toBe(false);
   });
 
+  it('bête Inconsciente : non montable (LDB 16 l.113)', () => {
+    expect(possessionRideable(bete({ corps: { conditions: [{ id: 'inconscient', value: 1 }] } }), cat)).toBe(false);
+    expect(possessionRideable(bete({ corps: { conditions: [{ id: 'extenue', value: 1 }] } }), cat)).toBe(true);
+  });
+
   it('un incident déclaré `preventsMount` rend la bête non montable', () => {
-    expect(possessionRideable(bete({ mountInjury: 'incident-bloquant' as never }), cat)).toBe(false);
+    expect(possessionRideable(bete({ mountInjuries: ['incident-benin', 'incident-bloquant'] as never[] }), cat)).toBe(false);
   });
 
   it('un incident sans `preventsMount` la laisse montable', () => {
-    expect(possessionRideable(bete({ mountInjury: 'incident-benin' as never }), cat)).toBe(true);
+    expect(possessionRideable(bete({ mountInjuries: ['incident-benin'] as never[] }), cat)).toBe(true);
   });
 
   it('un véhicule ne se « monte » pas (se conduit)', () => {

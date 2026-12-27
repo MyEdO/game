@@ -54,6 +54,7 @@ import { bandesDeLaRencontre, bandesDesJoueurs, siegeDe } from './sieges';
 import { caseDeZoneEnVue, caseEnVue, combattantEnVue, nomDejaVu, pourLeLecteur, sansLesNoms } from './visionDuGroupe';
 import { campDuGroupe, lumieresDe } from './visionState';
 import { compagniesDe, partieDeLaRencontre, refusSansTour } from './tourDeCampagne';
+import { bandesVuesNotees, regardDe } from './vueDesBandes';
 import { lieuDeLaScene, placeById, placeServiceMerchantId } from './worldMap';
 
 /** Ce qu'un joueur connaît d'une compagnie qui n'est pas la sienne : son nom, sa place et sa faction, sans membre. PUR. */
@@ -73,20 +74,31 @@ function clesNeuves(minute: number): Partial<EtatDeJeu> {
 /** La sauvegarde de la partie où la compagnie `compagnie` du monde `monde` est au groupe (`vuDeLaBande`), ses compagnies seules au
  *  participant local, celles que tenait ce dernier au sien, chaque clé selon sa part (`PART_DES_CLES`), ses dés, la graine de son tour et sa suite de brouillons au flux dérivé de `segments`.
  *  D'une compagnie que `portee` refuse, un autre joueur ne montre que son nom, sa faction et sa place, et des candidats que
- *  leur place ; d'un contrat `exclusif` qu'il tient, que sa prise (`Jeu.exclusifsTenus`), comme d'un personnage nommé (`Jeu.personnagesTenus`). PUR. */
-function partieDerivee(monde: Monde, compagnie: IdDeCompagnie, portee: (c: Compagnie) => boolean, segments: readonly (string | number)[]): SaveGame {
+ *  leur place ; sous `ReglageDuTour.vue`, une compagnie de l'IA que `portee` refuse non plus, d'aucune la place quand elle ne la
+ *  voit pas (`regardDe`), et de l'IA, ni ce qu'elle vise ni ce dont elle se souvient (MyEdO/game#7875) ; d'un contrat `exclusif` qu'il tient, que sa prise (`Jeu.exclusifsTenus`), comme d'un personnage nommé (`Jeu.personnagesTenus`). PUR. */
+function partieDerivee(source: Monde, compagnie: IdDeCompagnie, portee: (c: Compagnie) => boolean, segments: readonly (string | number)[]): SaveGame {
+  const monde: Monde = { ...source, ...bandesVuesNotees(source) };
+  const sienne = garanti(compagnieParId(monde, compagnie), compagnie, 'bande de la partie');
+  const voile = monde.reglageDuTour?.vue !== undefined;
+  const regard = regardDe(monde, sienne);
   const participant = participantDeLaCompagnie(monde, compagnie);
   const vue = { ...vuDeLaBande(monde, compagnie), catalogue: monde.catalogue };
+  const place = (c: Compagnie) => (regard(c).vue ? {} : { position: null });
   const entieres = new Set(vue.compagnies.filter(portee).map((c) => c.id));
   const compagnies = vue.compagnies.map((c): Compagnie => {
     const { participant: sien, ...locale } = c;
     if (c.candidats && !entieres.has(c.id)) return { ...c, reserve: [] };
     if (compagniesDuParticipant(monde, participant).some((x) => x.id === c.id)) return locale;
+    if (c.pilotage && voile) {
+      const { aVu: _souvenirs, ...montree } = c;
+      const { motif: _motif, grief: _grief, ...pilotage } = c.pilotage;
+      return { ...(entieres.has(c.id) ? montree : { ...compagnieAuLoin(c), ...place(c) }), pilotage };
+    }
     if (c.pilotage || c.candidats) return c;
-    const { flags: _flags, memoire: _memoire, captifsARegler: _decides, ...sansSecret } = locale;
+    const { flags: _flags, memoire: _memoire, captifsARegler: _decides, aVu: _aVu, ...sansSecret } = locale;
     const autre = { participant: sien || participant };
     return entieres.has(c.id) ? { ...sansSecret, ...autre }
-      : { ...compagnieAuLoin(c), ...autre };
+      : { ...compagnieAuLoin(c), ...autre, ...place(c) };
   });
   const etat = { ...vue, ...clesFiltrees(monde, vue, participant, (id) => entieres.has(id)), compagnies, lieuOuvert: positionDuGroupe(vue) !== null };
   const { graine, numero } = garanti(monde.tourDeCampagne, 'tourDeCampagne', 'tour de la partie du monde');
@@ -213,8 +225,9 @@ export function partieVueDuSiege<P extends Jeu & CatalogueDeLaPartie>(partie: P,
   const enVue = new Set(combattants.filter((c) => !caches.has(c.id)).map((c) => c.id));
   const cache = (id: string | null | undefined): boolean => !!id && caches.has(id);
   const lisible = <V,>(valeur: V | null, porteur: string | null | undefined): V | null => (cache(porteur) ? null : valeur);
+  const regard = regardDe(partie, garanti(compagnieParId(partie, sienne), sienne, 'bande du siège'));
   const compagnies = vue.compagnies.map((c): Compagnie => (siennes.has(c.id) ? c : {
-    ...compagnieAuLoin(c), reserve: c.reserve.filter((m) => enVue.has(m.heros.id)).map(({ heros }) => ({ heros, lieu: null })),
+    ...compagnieAuLoin(c), ...(regard(c).vue ? {} : { position: null }), reserve: c.reserve.filter((m) => enVue.has(m.heros.id)).map(({ heros }) => ({ heros, lieu: null })),
     ...(c.pilotage ? { pilotage: { profil: c.pilotage.profil, dernierTour: c.pilotage.dernierTour } } : c.candidats ? { candidats: true } : { participant: c.participant ?? PARTICIPANT_LOCAL }),
   }));
   const neuf = etatInitialDuJeu(partie.gameTime);
@@ -239,11 +252,12 @@ export function partieVueDuSiege<P extends Jeu & CatalogueDeLaPartie>(partie: P,
 }
 
 /** La partie de la semaine de la bande `compagnie` du monde `monde`, qui y forge ses ids au rang `ids` : ses compagnies, celles de
- *  l'IA et les candidats de son lieu y vont entiers. PUR. */
+ *  l'IA, sous `ReglageDuTour.vue` celles de son lieu, et les candidats de son lieu y vont entiers. PUR. */
 export function partieDeLaBande(monde: Monde, compagnie: IdDeCompagnie, ids: number): SaveGame {
   const participant = participantDeLaCompagnie(monde, compagnie);
   const lieu = compagnieParId(monde, compagnie)?.position?.lieu;
-  const portee = (c: Compagnie): boolean => !!c.pilotage || (c.candidats ? c.position?.lieu === lieu : participantDeLaCompagnie(monde, c.id) === participant);
+  const portee = (c: Compagnie): boolean => (c.pilotage ? !monde.reglageDuTour?.vue || (!c.cachee && c.position?.lieu === lieu)
+    : c.candidats ? c.position?.lieu === lieu : participantDeLaCompagnie(monde, c.id) === participant);
   const save = partieDerivee(monde, compagnie, portee, ['bande', compagnie, ids]);
   return { ...save, data: { ...save.data, prochainId: ids } };
 }
@@ -389,12 +403,12 @@ const vecuChezElle = (s: Jeu, chez: EtatDeJeu): Pick<Compagnie, 'vecu'> => {
  *  de la bande hors candidats. PUR. */
 function compagniesAuRetour(s: Jeu, chez: EtatDeJeu, { participant, siennes, rendues }: Retour): Compagnie[] {
   const rendue = (c: Compagnie): Compagnie => {
-    const { sortie: _sortie, ...reste } = c;
+    const { sortie: _sortie, aVu: _aVu, ...reste } = c;
     const engages = c.id === chez.compagnieDuGroupe ? chez.party.map(({ passifsProjetes: _p, ...heros }) => ({ heros, lieu: null })) : [];
-    const { participant: sien, flags, memoire } = compagnieParId(s, c.id) ?? (c.candidats || participant === PARTICIPANT_LOCAL ? {} : { participant });
+    const { participant: sien, flags, memoire, aVu } = compagnieParId(s, c.id) ?? (c.candidats || participant === PARTICIPANT_LOCAL ? {} : { participant });
     return {
       ...reste, reserve: [...engages, ...c.reserve].map((m) => membreRendu(m, s.gameTime)),
-      ...vecuChezElle(s, chez), ...(sien === undefined ? {} : { participant: sien }), ...(flags || c.flags ? { flags: { ...flags, ...c.flags } } : {}), ...(memoire && !c.memoire ? { memoire } : {}),
+      ...vecuChezElle(s, chez), ...(sien === undefined ? {} : { participant: sien }), ...(flags || c.flags ? { flags: { ...flags, ...c.flags } } : {}), ...(memoire && !c.memoire ? { memoire } : {}), ...(aVu ? { aVu } : {}),
     };
   };
   const nees = chez.compagnies.filter((c) => rendues.has(c.id) && !compagnieParId(s, c.id)).map(rendue);

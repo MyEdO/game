@@ -13,12 +13,13 @@ import type { AttackResult } from '../engine/combat';
 import { resolveMelee } from '../engine/combat';
 import { makeRNG } from '../engine/dice';
 import { emptyScene } from './monde/scene';
-import { MAIN_RENDUE } from './combatEffects';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { desDe } from '../engine/dice.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { MAIN_RENDUE } from './combatEffects';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -217,7 +218,7 @@ describe('combat-cible-inconsciente — cible Inconsciente (LDB 16 l.113)', () =
   it('défaut (critique) : resolveMelee NE marque PAS autoKill (comportement RAW = Critique)', () => {
     const atk = enemy({});
     const def = hero({ conditions: [{ id: 'inconscient', value: 1 }] });
-    const res = resolveMelee(atk, def, sword, makeRNG(1), { defense: 'aucune' }, banc.getState().catalogue);
+    const res = resolveMelee(atk, def, sword, desDe(makeRNG(1)), { defense: 'aucune' }, banc.getState().catalogue);
     expect(res.autoKill).toBeFalsy();
     expect(res.hit).toBe(true);
     expect(res.critical).toBe(true); // helpless → réussite critique (RAW)
@@ -226,7 +227,7 @@ describe('combat-cible-inconsciente — cible Inconsciente (LDB 16 l.113)', () =
   it('mort-auto : resolveMelee marque autoKill sur une cible Inconsciente en MÊLÉE', () => {
     const atk = enemy({});
     const def = hero({ conditions: [{ id: 'inconscient', value: 1 }] });
-    const res = resolveMelee(atk, def, sword, makeRNG(1), { defense: 'aucune' }, catalogueDeCibleInconsciente('mort-auto'));
+    const res = resolveMelee(atk, def, sword, desDe(makeRNG(1)), { defense: 'aucune' }, catalogueDeCibleInconsciente('mort-auto'));
     expect(res.autoKill).toBe(true);
     expect(res.hit).toBe(true);
   });
@@ -256,7 +257,7 @@ describe('combat-cible-inconsciente — cible Inconsciente (LDB 16 l.113)', () =
       critical: true, advantageTo: null, defenderDefeated: false, autoKill: true, issue: TOUCHE_DE_TEST,
     };
     const suspended = applyAttackResult(banc.getState, banc.setState, atk, victim, sword, res, { suite: { passe: PASSE } });
-    expect(suspended).toBeUndefined();
+    expect(suspended, 'l’après-coup attend le choix (LDB 17 l.32)').toBe(MAIN_RENDUE);
     const v = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;
     expect(v.dead).toBeFalsy();                                    // pas de mort sèche
     expect(banc.getState().pendingFateSave).not.toBeNull();    // sauvetage par Destin proposé

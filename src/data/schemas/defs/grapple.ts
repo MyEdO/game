@@ -1,8 +1,9 @@
 import { nommerChamps } from '../grammaire/meta';
-/** LDB 14 l.159-169 ; LDB 14 l.161. */
+/** LDB 14 l.159-169 ; LDB 14 l.161 ; VDM 04 l.483 ; VDM 11 l.507. */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { executeesDe } from '../grammaire/mecanique';
+import { LIBELLES_DES_ISSUES_D_EMPOIGNADE } from '../grammaire/valeurs';
 
 export const file = 'grapple.json';
 export const famille = 'config';
@@ -16,10 +17,14 @@ const doc = document(
       degats: executeesDe(),
       empetrer: executeesDe(),
       liberer: executeesDe(),
+      etrangler: executeesDe(),
+      dissoudre: executeesDe(),
     }), {
-      degats: { label: 'dégâts' },
-      empetrer: { label: 'entraver' },
-      liberer: { label: 'se libérer' },
+      degats: { label: LIBELLES_DES_ISSUES_D_EMPOIGNADE.degats },
+      empetrer: { label: LIBELLES_DES_ISSUES_D_EMPOIGNADE.empetrer },
+      liberer: { label: LIBELLES_DES_ISSUES_D_EMPOIGNADE.liberer },
+      etrangler: { label: LIBELLES_DES_ISSUES_D_EMPOIGNADE.etrangler },
+      dissoudre: { label: LIBELLES_DES_ISSUES_D_EMPOIGNADE.dissoudre },
     }),
   },
   {
@@ -29,7 +34,7 @@ const doc = document(
     },
     win: {
       label: 'Issues du Test opposé gagné',
-      hint: 'Les 3 issues offertes à CELUI des deux empoignés qui remporte le Test opposé de Force',
+      hint: 'Les issues offertes à CELUI des deux empoignés qui remporte le Test opposé de Force ; celles du Trait qui les nomme, sinon dégâts, entraver et se libérer',
     },
   },
   { codex: { keys: ['grapple'] }, edit: { object: 'unique' } },

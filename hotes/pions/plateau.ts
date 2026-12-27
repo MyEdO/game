@@ -80,6 +80,8 @@ type PlaceEnVue = NonNullable<CombattantProjete['pos']>;
  *  (`TerrainEnVue.hauteursParCouche`). */
 export interface Plateau extends SolDuCombat {
   svg: string;
+  /** Ce que le `<svg>` couvre : la carte et le hors-carte qui l'entoure. */
+  boite: Boite;
   /** Le point en cases continues, à la hauteur du plan en mètres. */
   projete(x: number, y: number, hM: number): [number, number];
 }
@@ -1188,7 +1190,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     return ax >= x0 - 1 && ax <= x1 + 1 && ay >= y0 - 1 && ay <= y1 + 1 ? [point(ax, ay)[1] + cadreDuDessin(e.dessin.svg)[1] * echelleDuDecor(e.id)] : [];
   }));
   return {
-    terrain, projete, recul: RECUL_DU_PLATEAU,
+    terrain, projete, recul: RECUL_DU_PLATEAU, boite,
     svg: `<svg class="plateau-sol" viewBox="${boite.x} ${boite.y} ${boite.largeur} ${boite.hauteur}" width="${boite.largeur}" height="${boite.hauteur}" style="left:${boite.x}px;top:${boite.y}px" aria-hidden="true"><defs><filter id="${FLOU}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2"/></filter><filter id="${OMBRE}"><feComponentTransfer><feFuncR type="linear" slope="${PENTE_DE_L_OMBRE}"/><feFuncG type="linear" slope="${PENTE_DE_L_OMBRE}"/><feFuncB type="linear" slope="${PENTE_DE_L_OMBRE}"/></feComponentTransfer></filter>${motifs.defs()}${appareils.defs()}${voiles.defs()}${[...pans.values()].join('')}${[...dessins.values()].map(([, element]) => element).join('')}</defs>${s}</svg>`,
     cadrage: { x: cadre[3][0] - TW / 2, y: dessus, largeur: cadre[1][0] - cadre[3][0] + TW, hauteur: cadre[2][1] + TH - dessus },
     centre: (x, y, n, z) => {
@@ -1359,11 +1361,15 @@ const RECUL_DE_LA_VILLE = { ouverture: 0.55, auPlusLoin: 0.3 };
  *  un id partagé se résout dans le premier venu, dont les motifs ne se peignent plus s'il est caché. */
 export const auxIdsPropres = (svg: string, cle: string): string => svg.replace(/(id="|#)plateau-/g, `$1plateau-${cle}-`);
 
+/** L'image du plateau `plateau` : son `<svg>` cadré sur `boite`, `largeur` × `hauteur` pixels. */
+export const imageDuPlateau = ({ svg }: Plateau, boite: Boite, largeur: number, hauteur: number): string =>
+  svg.replace(/^<svg class="plateau-sol" viewBox="[^"]*" width="[^"]*" height="[^"]*" style="[^"]*"/,
+    `<svg xmlns="http://www.w3.org/2000/svg" class="plateau-sol" viewBox="${boite.x} ${boite.y} ${boite.largeur} ${boite.hauteur}" width="${largeur}" height="${hauteur}"`);
+
 /** Le `<svg>` d'un plateau cadré sur sa fenêtre à montrer (`cadrage`) au lieu du hors-carte qui l'entoure, à l'échelle
  *  `k`. */
-export const plateauCadre = ({ svg, cadrage: { x, y, largeur, hauteur } }: Plateau, k: number): string =>
-  svg.replace(/^<svg class="plateau-sol" viewBox="[^"]*" width="[^"]*" height="[^"]*" style="[^"]*"/,
-    `<svg xmlns="http://www.w3.org/2000/svg" class="plateau-sol" viewBox="${x} ${y} ${largeur} ${hauteur}" width="${k * largeur}" height="${k * hauteur}"`);
+export const plateauCadre = (plateau: Plateau, k: number): string =>
+  imageDuPlateau(plateau, plateau.cadrage, k * plateau.cadrage.largeur, k * plateau.cadrage.hauteur);
 
 /** Pose le dessin `contenu` dans `cadre` à l'échelle `k`, cadré sur la fenêtre `boite` de son repère (`Plateau.cadrage`) :
  *  le cadre à la taille de la fenêtre fois `k`, le contenu mis à l'échelle depuis son coin, le coin de la fenêtre au coin

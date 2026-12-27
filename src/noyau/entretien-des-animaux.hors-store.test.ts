@@ -139,6 +139,8 @@ describe('répartition des bêtes entre les soigneurs (AA 09 l.15 ; LDB 09 l.523
 describe('à l’auberge, l’écurie soigne la bête du maître qui y dort (LDB 66 l.14)', () => {
   const NUIT = (b: Banc) => serviceBrass('ecurie-nuit', b.getState().catalogue);
   const solde = (b: Banc) => b.getState().party.reduce((n, h) => n + toBrass(bourseOf(h)), 0);
+  /** Seule l'écurie touche la bourse. */
+  const SANS_VOLEUR = { 'voleurs-de-la-chambre-commune': false };
   const crediter = (b: Banc, sous: number) => creditBourse(b.getState, b.setState as never, 'h1', fromBrass(sous));
 
   it.each(['chambre-1', 'commune'])('maître en %s, sans soigneur : une nuit payée, aucun Test', (couchage) => {
@@ -171,7 +173,7 @@ describe('à l’auberge, l’écurie soigne la bête du maître qui y dort (LDB
   });
 
   it('trois nuits : une écurie par nuit, jamais négligée', () => {
-    const b = banc([heros('h1')], [bete('mule', 'h1')]);
+    const b = banc([heros('h1')], [bete('mule', 'h1')], SANS_VOLEUR);
     crediter(b, 5 * NUIT(b));
     lesDesA(5, REUSSITE, () => {
       openRestNight(b.getState, b.setState as never, pendingDe(['h1'], { h1: 'commune' }, 3), 3);
@@ -182,7 +184,7 @@ describe('à l’auberge, l’écurie soigne la bête du maître qui y dort (LDB
 
   /** Le groupe se couche à chaque instant de `couchers` (jour, heure), à l'auberge ou sous `lodging`, un soigneur ou non,
    *  `nuits` écuries en bourse : celles qu'il paie, et les jours négligés de sa mule avant chaque coucher et au minuit `fin`. */
-  function sejour(couchers: [number, number][], { cat = catalogueDuBanc(), nuits = 20, fin, lodging = 'commune' }: { cat?: ReturnType<typeof catalogueDuBanc>; nuits?: number; fin?: number; lodging?: string } = {}) {
+  function sejour(couchers: [number, number][], { cat = catalogueDuBanc(SANS_VOLEUR), nuits = 20, fin, lodging = 'commune' }: { cat?: ReturnType<typeof catalogueDuBanc>; nuits?: number; fin?: number; lodging?: string } = {}) {
     const b = ouvrirLeBanc({ catalogue: cat, etat: {
       party: [heros('h1')], possessions: [bete('mule', 'h1')],
       gameTime: 10 * MINUTES_PER_DAY + 6 * 60, lastUpkeepDay: 10, derniereAubeDeLaReserve: 10, lastNightDay: 10,
@@ -215,7 +217,7 @@ describe('à l’auberge, l’écurie soigne la bête du maître qui y dort (LDB
       ['à 1 h, bourse trop courte : rien n’est couvert', [[11, 1]], { nuits: 0.5, fin: 12 }, { payees: 0, faims: [1, 2] }],
       ['à 1 h, dehors : rien n’est payé', [[11, 1]], { fin: 12, lodging: 'dehors' }, { payees: 0, faims: [1, 2] }],
     ])('%s', (_cas, couchers, plus, attendu) => {
-      expect(sejour(couchers, { cat: composer(), ...plus })).toEqual(attendu);
+      expect(sejour(couchers, { cat: composer(SANS_VOLEUR), ...plus })).toEqual(attendu);
     });
   });
 });

@@ -42,11 +42,11 @@ function indexDuChamp<R extends string, E extends { readonly id: string }>(
 const COEUR_DES_SUPPLEMENTS: Coeur = '4e';
 
 /** Une rangée en vigueur sous un catalogue : la rangée de la fiche effective, son échelle et son modificateur, nul pour
- *  une source (`sens`), qui n'en porte aucun. */
+ *  une source (`sens`) et pour une bande nue (`seuil` seul), qui n'en portent aucun. */
 export interface RangeeEnVigueur {
   readonly id: string;
   readonly rangee: RangeeDeRegleData;
-  readonly echelle: 'valeur' | 'dr' | 'source';
+  readonly echelle: 'valeur' | 'dr' | 'source' | 'bande';
   readonly mod: number;
 }
 
@@ -56,7 +56,8 @@ function lecture(r: RangeeDeRegleData, coeur: Coeur, converti: boolean): Pick<Ra
   if (r.sens !== undefined) return { echelle: 'source', mod: 0 };
   if (r.dr !== undefined) return { echelle: 'dr', mod: r.dr };
   if (r.palier !== undefined) return { echelle: POLITIQUES_DU_COEUR[coeur].echelle, mod: modificateurDeDifficulte(r.palier, coeur) };
-  return converti ? { echelle: 'dr', mod: drDuPourcentage(r.valeur!) } : { echelle: 'valeur', mod: r.valeur! };
+  if (r.valeur === undefined) return { echelle: 'bande', mod: 0 };
+  return converti ? { echelle: 'dr', mod: drDuPourcentage(r.valeur) } : { echelle: 'valeur', mod: r.valeur };
 }
 
 /** Les rangées EN VIGUEUR de la fiche effective `fiche` sous `cat` : aucune quand son livre n'est pas offert au cœur de la
@@ -72,16 +73,17 @@ export function rangeesEnVigueur(fiche: RegleData, cat: Catalogue): RangeeEnVigu
 const rangees = indexDuChamp<RegleChiffree, RangeeEnVigueur>((f, cat) => (f ? rangeesEnVigueur(f, cat) : []));
 const tests = indexDuChamp<RegleATest, TestDeRegleData>((f) => f?.tests ?? []);
 
-/** Un Test que nomme une règle, tel que son ouvreur le pose : compétence, Difficulté et libellé de l'entrée, et s'il ne
- *  s'oppose qu'à une assistance réticente. LDB 09 l.91 */
-export type TestNomme = Readonly<TestDeRegleData['test'] & Pick<TestDeRegleData, 'siReticente'> & { label: string }>;
+/** Un Test que nomme une règle, tel que son ouvreur le pose : compétence, Difficulté et libellé de l'entrée, s'il ne
+ *  s'oppose qu'à une assistance réticente, le DR qu'il cumule et la Structure qu'il garde. LDB 09 l.91, l.170-176 */
+export type TestNomme = Readonly<TestDeRegleData['test'] & Pick<TestDeRegleData, 'siReticente' | 'drCible' | 'structure'> & { label: string }>;
 
 /** Le Test `cle` que nomme la règle `id` : une copie neuve à chaque lecture, jamais l'objet de la fiche. */
 export function testDeRegle<R extends RegleATest>(
   id: R, cle: TestDe<R>, cat: Catalogue = catalogueDuProcessus(),
 ): TestNomme {
   const entree = tests(id, cat).get(cle)!;
-  return { ...structuredClone(entree.test), label: entree.label, ...(entree.siReticente ? { siReticente: true } : {}) };
+  return { ...structuredClone(entree.test), label: entree.label, ...(entree.siReticente ? { siReticente: true } : {}),
+    ...(entree.drCible === undefined ? {} : { drCible: entree.drCible }), ...(entree.structure ? { structure: entree.structure } : {}) };
 }
 
 /** Les rangées en vigueur de la règle `id`, dans l'ordre de sa fiche. */
@@ -107,8 +109,9 @@ export interface LectureDeRangee {
   canal?: Exclude<PorteeDAssaut, 'all'>;
 }
 
-function ligne(id: RegleChiffree, { rangee: r, echelle }: RangeeEnVigueur, mod: number): LigneDeModificateur {
+function ligne(id: RegleChiffree, { rangee: r, echelle }: RangeeEnVigueur, mod: number): LigneDeModificateur | null {
   switch (echelle) {
+    case 'bande': return null;
     case 'source': return { label: r.label, famille: r.famille, ref: refDeRegle(id), sens: r.sens!, cause: `regles/${id}/${r.id}` };
     case 'dr': return { label: r.label, famille: r.famille, ref: refDeRegle(id), dr: mod };
     case 'valeur': return { label: r.label, famille: r.famille, ref: refDeRegle(id), value: mod };
@@ -120,8 +123,8 @@ const vise = (r: RangeeEnVigueur, canal: LectureDeRangee['canal']): boolean =>
 
 /**
  * La ligne de la rangée `cle` de la règle `id` : libellé, famille et renvoi de la fiche, de valeur, de DR ou de source
- * selon la rangée en vigueur ; `null` quand elle n'est pas en vigueur sous le catalogue (variante qui la retire, livre retiré)
- * ou ne vise pas le `canal` lu.
+ * selon la rangée en vigueur ; `null` quand elle n'est pas en vigueur sous le catalogue (variante qui la retire, livre retiré),
+ * ne vise pas le `canal` lu, ou n'est qu'une bande.
  */
 export function ligneDeRegle<R extends RegleChiffree>(
   id: R, cle: RangeeDe<R>, opts: LectureDeRangee = {}, cat: Catalogue = catalogueDuProcessus(),

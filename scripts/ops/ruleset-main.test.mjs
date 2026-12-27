@@ -241,7 +241,7 @@ test('une course INVERSÉE sur un job de file, ou une condition absente, est un 
     assert.notEqual(rendu, texte, `fixture sans effet : ${motif}`)
     return ecartsDeCourse(blocsDeJobs({ texte: rendu }))
   }
-  assert.deepEqual(variante(/(\n {2}docs:\n[\s\S]*?)merge_group/, '$1push'), [`docs : \`if: ${SI_DE_COURSE.branche}\``])
+  assert.deepEqual(variante(/(\n {2}docs:\n[\s\S]*?)'push'/, "$1'merge_group'"), [`docs : \`if: ${SI_DE_COURSE.branche}\``])
   assert.deepEqual(variante(`\n  ${JOB_DE_BRANCHE}:\n    runs-on: ubuntu-latest\n    if: ${SI_DE_COURSE.branche}\n`, `\n  ${JOB_DE_BRANCHE}:\n    runs-on: ubuntu-latest\n`),
     [`${JOB_DE_BRANCHE} : \`if: (absent)\``])
   assert.deepEqual(variante(/(\n {2}suite:\n[\s\S]*?) {4}if: [^\n]*\n/, '$1'), ['suite : `if: (absent)`'])

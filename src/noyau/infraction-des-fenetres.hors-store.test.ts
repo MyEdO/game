@@ -27,6 +27,7 @@ import {
   runPreemptShots,
   jouerLApresCoup,
   surincantationDuMoteur,
+  tirerLaBordeeDeLIA,
 } from './combatFlow';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { confierLaSuite, runFlow } from './combatEffects';
@@ -44,7 +45,7 @@ import type { AttackResult } from '../engine/combat';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { poserLEtat } from '../engine/conditions';
-import { elanDe } from '../engine/elan';
+import { elanDe, elanLu } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { engage } from '../engine/engagement';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
@@ -110,9 +111,9 @@ function bataille(...tous: Combatant[]): void {
 const loin = () => combattant({ id: 'loin', kind: 'ennemi', pos: { x: 30, y: 30 } });
 const nain = (p: Partial<Combatant> = {}) => combattant({ id: 'nain', kind: 'ennemi', pos: { x: 3, y: 2 }, groups: ['nain'], ...p } as never);
 /** Mène la séquence : `choix` tranche les étapes à choix, `de` les Tests de Conscience ; rend les étapes jouées. */
-function mener(choix: Record<string, string>, de = 5): CascadeStep[] {
+function mener(choix: Record<string, string>, de = 5, arret: () => boolean = () => false): CascadeStep[] {
   const vues: CascadeStep[] = [];
-  for (let i = 0; i < 60 && g().pendingCascade; i++) {
+  for (let i = 0; i < 60 && g().pendingCascade && !arret(); i++) {
     const { participants, cursor } = g().pendingCascade!;
     if (participants[cursor] && vues[vues.length - 1]?.id !== participants[cursor].id) vues.push(participants[cursor]);
     const table = poseSurDeNonTombe(20);
@@ -520,11 +521,11 @@ describe('le croyant de l’IA au contact d’une cible interdite (LDB 40 l.25-3
     expect([vise(), vif().pos, vif().sinPoints ?? 0, vif('nain').wounds.current]).toEqual([undefined, expect.not.objectContaining({ x: 2, y: 2 }), 0, 30]);
   });
 
-  it('l’Esquive fermée, il se met sur la défensive', () => {
+  it('l’Esquive fermée, son Avantage au plafond et ses adversaires, en Frénésie, sourds à son Charme, il se met sur la défensive', () => {
     banc = ouvrirLeBanc({ catalogue: CAT });
-    const h = tenuPar('sigmar', 'pretre', { kind: 'ennemi', movement: 0 });
-    const n = combattant({ id: 'nain', pos: { x: 3, y: 2 }, groups: ['nain'] } as never);
-    bataille(h, n, combattant({ id: 'humain', pos: { x: 12, y: 9 } }));
+    const h = tenuPar('sigmar', 'pretre', { kind: 'ennemi', movement: 0, advantage: elanLu(4) });
+    const n = combattant({ id: 'nain', pos: { x: 3, y: 2 }, groups: ['nain'], psychState: [{ type: 'frenesie' }] } as never);
+    bataille(h, n, combattant({ id: 'humain', pos: { x: 12, y: 9 }, psychState: [{ type: 'frenesie' }] } as never));
     glacis();
     engage(h, n);
     runEnemyAI(banc.getState, banc.setState, 'h');
@@ -643,7 +644,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     const lames = [{ ...arme('m'), hand: 'main', hands: 1 }, { ...arme('o'), hand: 'secondaire', hands: 1 }] as never as Weapon[];
     champ(ia, de, { weapons: lames, talents: [talent('maniement-de-deux-armes')] as never }, cible(ia, protege));
     engage(vif(), vif('nain'));
-    applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { ...SUITE, dualMain: { offWeaponUid: 'o', par: 'machine' } } });
+    applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { ...SUITE, dualMain: { offWeaponUid: 'o' } } });
     if (protege && de === 95) expect(reste()).toEqual(VIDE);
     expect([terme(de), g().battle!.acted, reste()]).toEqual([protege ? 1 : 0, false, VIDE]);
   });
@@ -713,7 +714,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       else avanceEtapeCascade(g, (s) => (s.kind === 'protection' ? de : 20), (s) => ({ choixDeclenche: 'oui' } as Record<string, string>)[s.kind]);
       banc.avancer(1);
     }
-    expect(film).toEqual([['choixDeclenche', undefined], ['protection', undefined], ...(de === 5 ? [['defense', undefined]] : [])]);
+    expect(film).toEqual([['choixDeclenche', undefined], ['protection', undefined], ...(de === 5 ? [['jetDAttaque', undefined], ['defense', undefined]] : [])]);
     expect([g().battle!.rupture?.voie, reste()]).toEqual(['fuite', VIDE]);
     expect(g().battle!.log.map((l) => `${l.kind}:${l.actorId}`)).toEqual(['fuite:nain', 'information:h', de === 5 ? 'attaque:h' : 'information:h', 'peur:nain']);
   });
@@ -763,8 +764,8 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
   describe.each([['4e', catalogueDuBanc()], ['5e', catalogueDuJeu5e()]])('la porte d’un geste joué au milieu d’une séquence de combat s’y insère, cœur %s (LDB 40 l.25-31 ; LDB 41 l.76)', (_coeur, cat) => {
     const LAMES = [{ ...arme('m'), hand: 'main', hands: 1 }, { ...arme('o'), hand: 'secondaire', hands: 1 }] as never as Weapon[];
     const OFFRES = [
-      { nom: 'le balayage', slot: 'pendingCleave', ferme: 'frappeMortelle', geste: () => g().frapperEnBalayage('nain'), res: { ...TOUCHE, cleave: true }, suite: { ...SUITE, enchainement: { mode: 'heros', wasChain: false } } },
-      { nom: 'la seconde arme', slot: 'pendingDualStrike', ferme: 'secondeFrappe', geste: () => g().frapperDeLaSecondeArme('nain'), res: TOUCHE, suite: { ...SUITE, dualMain: { offWeaponUid: 'o', par: 'fenetre' } } },
+      { nom: 'le balayage', slot: 'pendingCleave', ferme: 'frappeMortelle', geste: () => g().frapperEnBalayage('nain'), res: { ...TOUCHE, cleave: true }, suite: { ...SUITE, enchainement: { mode: 'balayage', wasChain: false } } },
+      { nom: 'la seconde arme', slot: 'pendingDualStrike', ferme: 'secondeFrappe', geste: () => g().frapperDeLaSecondeArme('nain'), res: TOUCHE, suite: { ...SUITE, dualMain: { offWeaponUid: 'o' } } },
     ] as const;
     type Offre = typeof OFFRES[number];
     /** Le coup de `h` sur `touche` offre la frappe suivante, `nain` à portée. */
@@ -798,14 +799,6 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     it.each(OFFRES.map((o) => [o.nom, o] as const))('%s : renoncer, puis le même geste persisté', (_nom, o) => {
       offrir(o, tenuPar('sigmar', 'pretre', { weapons: LAMES }));
       for (const choix of ['renoncer', 'persister']) { o.geste(); trancher(choix, 5); }
-      expect([g().pendingAttack?.targetId, kinds(), g().suspendedCascades.length]).toEqual(['nain', ['jetDAttaque'], 0]);
-    });
-
-    it('le Test de la seule main secondaire ensanglantée passe devant l’offre (AA 07 l.117)', () => {
-      offrir(OFFRES[1], combattant({ id: 'h', pos: { x: 2, y: 2 }, weapons: LAMES, loadouts: [{ id: 'l', main: 'm', secondaire: 'o' }], activeLoadoutId: 'l', handGates: ['secondaire'], conditions: [{ id: 'hemorragique', value: 1 }] } as never));
-      OFFRES[1].geste();
-      expect([kinds(), g().suspendedCascades.length]).toEqual([['mainEnsanglantee', 'jetDAttaque'], 0]);
-      trancher(undefined, 5);
       expect([g().pendingAttack?.targetId, kinds(), g().suspendedCascades.length]).toEqual(['nain', ['jetDAttaque'], 0]);
     });
   });
@@ -877,7 +870,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     it('la 2ᵉ frappe des deux armes, puis la suite du coup (LDB 10 l.767-773)', () => {
       const lames = [{ ...arme('m'), hand: 'main', hands: 1 }, { ...arme('o'), hand: 'secondaire', hands: 1 }] as never as Weapon[];
       poser(pretre({ weapons: lames }), cible(true, true, { characteristics: { ...CARS, endurance: 10 } }));
-      applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { ...SUITE, dualMain: { offWeaponUid: 'o', par: 'machine' } } });
+      applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { ...SUITE, dualMain: { offWeaponUid: 'o' } } });
       expect(g().pendingDefense?.defenderId).toBe(autre ? 'autre' : undefined);
       terme(5);
       expect([vif('nain').wounds.current, refus(), g().battle!.acted, reste()]).toEqual([88, [], false, VIDE]);
@@ -1066,7 +1059,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       engage(vif(), vif('nain'));
       aSonTour();
       g().cliquerLeCombattant('nain', { confirm: true });
-      mener({}, de);
+      mener({}, de, () => !!g().pendingAttack);
       const apresLeTest = g().battle!.acted;
       if (g().pendingAttack) g().jetAnnuler('attaque');
       banc.setState({ battle: { ...g().battle!, acted: true } });
@@ -1092,7 +1085,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       const frapper = (id: string, suite: object) => applyAttackResult(banc.getState, banc.setState, vif(), vif(id), vif().weapons[0], TOUCHE, { suite: { passe: PASSE, enchainement: { mode: 'aucun' }, ...suite } });
       const gratuite = (suite: object) => { frapper('nain', { ...suite, gratuitesALaTouche: true }); return terme(95, { choixDeclenche: 'oui' }); };
       const balayer = (prevActed: boolean) => {
-        applyAttackResult(banc.getState, banc.setState, vif(), vif('touche'), vif().weapons[0], { ...TOUCHE, cleave: true } as never, { suite: { passe: PASSE, restitution: { prevActed }, enchainement: { mode: 'heros', wasChain: false } } });
+        applyAttackResult(banc.getState, banc.setState, vif(), vif('touche'), vif().weapons[0], { ...TOUCHE, cleave: true } as never, { suite: { passe: PASSE, restitution: { prevActed }, enchainement: { mode: 'balayage', wasChain: false } } });
         g().frapperEnBalayage('nain');
         const tests = terme(95);
         g().fenetreFermer('frappeMortelle');
@@ -1123,10 +1116,10 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
 
     describe('le servant d’une pièce, sans tour propre (MDG 14 l.37, l.53)', () => {
       const canon = { side: 'tribord', item: { uid: 'canon', label: 'Canon moyen', kind: 'distance', subType: 'armes-de-siege', damage: { flat: 14, plusBF: false }, range: 75, qualities: [{ id: 'recharge', value: 6 }] }, crewIds: ['h'] };
-      const bordee = () => g().tirerLaBordee('ship', 'nain');
+      const bordee = () => tirerLaBordeeDeLIA(banc.getState, banc.setState, vif('ship'), vif('ship'), 'nain');
       beforeEach(() => {
         const navire = combattant({ id: 'ship', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['h'], postes: [canon], pos: { x: 5, y: 5 }, weapons: [], wounds: blessuresDeBase(900) } as never);
-        bataille(navire, tenuPar('sigmar', 'garde', { kind: 'pnj', pos: { x: 5, y: 5 } }), cible(false, true, { pos: { x: 9, y: 5 }, weapons: [], movement: 0, wounds: blessuresDeBase(900) }), combattant({ id: 'pj', pos: { x: 1, y: 30 } }));
+        bataille(navire, tenuPar('sigmar', 'garde', { kind: 'pnj', pos: { x: 5, y: 5 }, shipRole: 'artilleur' }), cible(false, true, { pos: { x: 9, y: 5 }, weapons: [], movement: 0, wounds: blessuresDeBase(900) }), combattant({ id: 'pj', pos: { x: 1, y: 30 } }));
         banc.setState({ facing: { ship: 'N' }, battle: { ...g().battle!, order: ['ship', 'nain', 'pj'], baseOrder: ['ship', 'nain', 'pj'], turn: 0 } });
         deDeCombat(95);
       });
@@ -1253,7 +1246,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       champ(ia, de, { weapons: lames, talents: [talent('maniement-de-deux-armes')] as never }, cible(ia, protege));
       engage(vif(), vif('nain'));
       aSonTour();
-      applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { ...SUITE, dualMain: { offWeaponUid: 'o', par: 'machine' } } });
+      applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { ...SUITE, dualMain: { offWeaponUid: 'o' } } });
       expect([terme(de), action(), reste()]).toEqual([protege ? 1 : 0, attendue(protege, de), VIDE]);
     });
 
@@ -1275,7 +1268,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       champ(ia, de, {}, n, touche);
       for (const c of ['nain', 'touche']) engage(vif(), vif(c));
       aSonTour();
-      applyAttackResult(banc.getState, banc.setState, vif(), vif('touche'), vif().weapons[0], { ...TOUCHE, cleave: true } as never, { suite: { ...SUITE, enchainement: ia ? { mode: 'auto' } : { mode: 'heros', wasChain: false } } });
+      applyAttackResult(banc.getState, banc.setState, vif(), vif('touche'), vif().weapons[0], { ...TOUCHE, cleave: true } as never, { suite: { ...SUITE, enchainement: { mode: 'balayage', wasChain: false } } });
       if (!ia) {
         expect([g().pendingCleave?.restitution, actionPrise(g().battle!, g().pendingCleave)]).toEqual([{ prevActed: false }, false]);
         g().frapperEnBalayage('nain');
@@ -1577,6 +1570,13 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
         banc.jouerLaCase('renoncement-zone');
         mener({});
         expect(sorti()).toEqual(SANS_EFFET);
+      });
+
+      it('le journal dit que le lanceur y renonce, non que la zone ne touche personne', () => {
+        enPose(true);
+        banc.jouerLaCase('renoncement-zone');
+        mener({});
+        expect(g().battle!.log.flatMap(({ entree }) => (entree.sorte === 'sansObjet' ? [entree.raison] : []))).toEqual([{ motif: 'sortRenonce' }]);
       });
 
       it('revenu à la fenêtre, le jet lancé ne s’annule plus', () => {

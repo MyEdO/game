@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { resolveRanged } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { deDeLaPartie, deFixe, desEnSuite } from '../engine/dice.testkit';
+import { deDeLaPartie, deFixe, desEnSuite, desDe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { hydratePoste, itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { castBlockedBy } from '../engine/magic';
@@ -280,7 +280,7 @@ describe('runes d’ingénierie à usage compté (DPG 34 l.383, l.437)', () => {
   it('Forge : la Maladresse s’annule contre la charge, ou se subit sans la dépenser', () => {
     const tirer = (p: ReturnType<typeof piece>, choix: string): string[] => {
       const banc = auCombat([p.chef, p.cible]);
-      const res = resolveRanged(() => undefined, p.chef, p.cible, p.arme, desEnSuite([99], { ensuite: 50 }), 4, 'corps', undefined, undefined, 2, false, undefined, undefined, { deFace: false }, banc.getState().catalogue);
+      const res = resolveRanged(() => undefined, p.chef, p.cible, p.arme, desDe(desEnSuite([99], { ensuite: 50 })), 4, 'corps', undefined, undefined, 2, false, undefined, { deFace: false }, banc.getState().catalogue);
       applyAttackResult(banc.getState, banc.setState, p.chef, p.cible, p.arme, res, { suite: { passe: PASSE } });
       return draineCascade(banc.getState, 30, () => 5, (e) => (e.kind === 'maladresseAAnnuler' ? choix : undefined)).filter((k) => k !== 'sauvegarde');
     };

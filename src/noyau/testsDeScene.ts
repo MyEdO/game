@@ -21,13 +21,15 @@ import type { CloturesDuJet } from './rollFlowSpecs';
 import { armeDEnfoncement, bilanDuRound } from './enfoncerUnePorte';
 import { refuserGeste } from './refusVisible';
 import { hasQuality, isUnbreakable } from '../engine/qualities/dispatch';
-import { bus, EVT } from './bus';
+import { cederALaForce } from './verrous';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
-import { placeCombatant } from './monde/spawn';
+import { applyZoneCrossings } from './combatPlacement';
+import { memeCase } from './monde/seating';
 import { flowFromEffects } from './monde/flow';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { chuteSurEchecDEscalade } from './monde/climbMove';
 import { campGain } from './combat/advantagePool';
+import { gravir } from './combat/paroi';
 import { markActed } from './combatFlow';
 import { reprendreTestSubi } from './combat/triggeredTest';
 import { avecLesParticipants, EMPTY_FLOW } from '../engine/flowCore';
@@ -54,7 +56,7 @@ export function creerActionsDesTestsDeScene(get: Get, set: Set) {
     },
     // Enfoncer une porte à plusieurs (EDO Appendice 2) : flux multi PARALLÈLE (objet BE/B).
     enfoncerLaPorte: (opts) => {
-      set({ pendingForceDoor: { label: opts.label, doorBE: opts.doorBE, doorB: opts.doorB, flag: opts.flag,
+      set({ pendingForceDoor: { label: opts.label, doorBE: opts.doorBE, doorB: opts.doorB, flag: opts.flag, ...(opts.verrou ? { verrou: opts.verrou } : {}),
         participants: opts.heroIds.map((id) => ({ id, interactive: true, result: null })) } });
       // « Une situation = une modale » : l'enfoncement est hôté dans la cascade (rendu par CascadeModal
       // via l'étape `jet:'enfoncerLaPorte'`). `pendingForceDoor` reste le porteur des données/participants ;
@@ -185,6 +187,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
         sortirDeLHote(get, set, { pendingForceDoor: null }, () => { // la porte cède → ferme la situation (data + cascade hôte)
           get().ecrireAuJournal(compte);
           if (p.flag) set({ flags: { ...get().flags, [p.flag]: true } }); // ouverture en jeu (porte d'éditeur)
+          if (p.verrou) cederALaForce(get, set, p.verrou);
         });
       } else {
         // La porte tient : un nouveau Round s'ouvre (chacun re-frappe — jets remis à zéro).
@@ -231,13 +234,17 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
           if (pt.success) {
             if (!etat.battle) poserLeGroupe(get, set, pt.escalade.arrivee);
             else if (grimpeur) {
-              placeCombatant(grimpeur, etat.scene, pt.escalade.arrivee);
-              set(touchActors(get()));
-              bus.emit(EVT.SCENE_DIRTY);
+              const depart = { ...garanti(grimpeur.pos, grimpeur.id, 'case du grimpeur') };
+              const { arrivee, tour } = garanti(pt.escalade.tour && { arrivee: pt.escalade.arrivee, tour: pt.escalade.tour }, pt.actorId, 'mètres du Tour d’escalade');
+              gravir(get, set, grimpeur, arrivee, Math.max(0, tour.gain + pt.sl), tour.retour);
+              if (grimpeur.pos && !memeCase(grimpeur.pos, depart)) applyZoneCrossings(get, set, grimpeur, depart, [grimpeur.pos]);
             }
           } else {
             const chute = chuteSurEchecDEscalade(pt.escalade, pt.sl, lance, grimpeur, etat.catalogue);
-            if (chute) branch = flowFromEffects([chute]);
+            if (chute) {
+              if (grimpeur) grimpeur.escalade = undefined;
+              branch = flowFromEffects([chute]);
+            }
           }
         }
         const peche = actorIn(get(), pt.actorId)?.sinPoints ?? 0;
@@ -249,7 +256,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
         //    abdominales → Sonné/À Terre/Inconscient par paliers de DR. Elle suit l'issue même, avant ce qui suit le
         //    Test ; celle d'un sous-Test d'issue (`issueTue`) ne joue que sa Colère. MSRC 16 l.152 ; LDB 17 l.81
         const jet: JetDeTest = { porteur: pt.actorId, teste: designeGaranti(pt.sujet, pt.label), ...contexteDuJet(pt) };
-        const clotures: Cloture[] = [{ verbe: 'issueDuTest', actorId: pt.actorId, reussi: pt.success, sl: pt.sl, de: lance, jet, peche, ...(pt.issueTue ? { tue: true } : {}) }, ...issueDecideeDe(pt.actorId, pt)];
+        const clotures: Cloture[] = [{ verbe: 'issueDuTest', actorId: pt.actorId, issue, de: lance, jet, peche, ...(pt.issueTue ? { tue: true } : {}) }, ...issueDecideeDe(pt.actorId, pt)];
         cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : signal, clotures);
       });
     },

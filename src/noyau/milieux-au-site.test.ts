@@ -6,7 +6,7 @@
  * bois (x 60..70) qui déclare la prairie, un lac (x 80..90) sans milieu, une mer (y 50..90) et la côte boisée (y 0..40).
  */
 import { describe, expect, it } from 'vitest';
-import { milieuxAuSite } from './milieuxDeLaCarte';
+import { milieuxAuSite, naturelsALaRonde } from './milieuxDeLaCarte';
 import { carteEcrite, enVille, type WorldMap } from './worldMap';
 import { decorSchema, type ZoneDeCarte } from '../data/schemas/grammaire/decor';
 import { catalogueDeTest, NAVIGATION_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -15,7 +15,7 @@ import { CONIFERES, FORET, LIVRE_DES_MILIEUX, PRAIRIE, QUARTIER, VILLE } from '.
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const MOTIFS: Record<string, string> = { [CONIFERES]: 'vegetation/sapin', [FORET]: 'vegetation/feuillu', [QUARTIER]: 'eau/mer' };
-const CAT = catalogueDeTest({ ...NAVIGATION_DE_TEST, 'milieux.json': LIVRE_DES_MILIEUX['milieux.json'].map((m) => ({ ...m, ...(MOTIFS[m.id] && { motif: MOTIFS[m.id] }), ...(m.id === VILLE && { voie: { id: 'fluvial' } }), ...(m.id === QUARTIER && { voie: { id: 'maritime' } }) })) } as never); // motifs posés sur les milieux de la fixture
+const CAT = catalogueDeTest({ ...NAVIGATION_DE_TEST, 'milieux.json': LIVRE_DES_MILIEUX['milieux.json'].map((m) => ({ ...m, ...(MOTIFS[m.id] && { motif: MOTIFS[m.id] }), ...(m.id === VILLE && { bati: true, voie: { id: 'fluvial' } }), ...(m.id === QUARTIER && { voie: { id: 'maritime' } }) })) } as never); // motifs posés sur les milieux de la fixture
 
 const maison = { maison: 'fixture' };
 const zone = (id: string, motif: ZoneDeCarte['motif'], [x0, x1]: [number, number], [y0, y1]: [number, number] = [0, 40], milieu?: typeof FORET) => ({
@@ -67,6 +67,14 @@ describe('les milieux d’un lieu (`milieuxAuSite`)', () => {
     expect([enVille(carte(), { lieu: lieuDeTest('jardin') }, CAT), enVille(carte(), { lieu: lieuDeTest('chateau') }, CAT)]).toEqual([false, true]);
     const enQuartier = carte({ zones: [zone('faubourg', 'vegetation/sapin', [0, 10], undefined, VILLE)] });
     expect([auLieu('nu', enQuartier), enVille(enQuartier, { lieu: lieuDeTest('nu') }, CAT)]).toEqual([[VILLE], false]);
+  });
+
+  it('à la ronde d’un lieu, les milieux naturels et le lieu qui les porte ; la région bâtie ne s’y dit pas, une région naturelle si', () => {
+    const autour = (c: WorldMap) => naturelsALaRonde(c, lieuDeTest('chateau'), 0, CAT).filter(({ lieu: l }) => l === 'chateau').map(({ milieu }) => milieu);
+    const sauvage = carte();
+    sauvage.regions = sauvage.regions!.map((r) => (r.id === 'fief' ? { ...r, milieux: [PRAIRIE] } : r)) as never;
+    expect([auLieu('chateau'), autour(carte())]).toEqual([[VILLE], []]);
+    expect([auLieu('chateau', sauvage), autour(sauvage)]).toEqual([[PRAIRIE], [PRAIRIE]]);
   });
 
   it('nulle part, ou sans carte : aucun', () => {

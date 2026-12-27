@@ -54,7 +54,9 @@ const sort = (id: string, breathType?: string) => ({
   range: { kind: 'special', text: 'Spécial' }, target: { kind: 'special', text: 'Spécial' }, duration: { kind: 'instant' },
   effects: rien, missile: true, breathAttack: { indice: { bonusOf: 'endurance' }, portee: { sum: [20, { bonusOf: 'endurance' }] } }, ...(breathType ? { breathType: { id: breathType } } : {}),
 });
-const SORTS = [sort('flot-de-test', 'flot-de-test'), sort('poison-de-test', 'poison-de-test'), sort('souffle-de-test'), { ...sort('flot-ni6', 'flot-de-test'), cn: 6 }, { ...sort('flot-a-option', 'flot-de-test'), damagePerSL: { every: 2, amount: 2, de: 'option' } }, sort('endort-de-test', 'endort-de-test'), sort('maleflamme-de-test', 'maleflamme-de-test')];
+/** TOS 28 l.5, l'attribut d'un Domaine à la forme de sa donnée. */
+const ATTRIBUT = { trigger: 'onHit', on: 'victime', flow: { kind: 'si', condition: { kind: 'all', of: [{ kind: 'woundsDealt', op: '>', value: 0 }, { kind: 'slThreshold', op: '>=', value: 3 }] }, alors: ops([{ op: 'wounds', amount: { sl: true }, ignoreTB: true, ignoreAP: true }]) } };
+const SORTS = [sort('flot-de-test', 'flot-de-test'), sort('poison-de-test', 'poison-de-test'), sort('souffle-de-test'), { ...sort('souffle-a-attribut'), cn: 1, attributs: [ATTRIBUT] }, { ...sort('flot-ni6', 'flot-de-test'), cn: 6 }, { ...sort('flot-a-option', 'flot-de-test'), damagePerSL: { every: 2, amount: 2, de: 'option' } }, sort('endort-de-test', 'endort-de-test'), sort('maleflamme-de-test', 'maleflamme-de-test')];
 /** LDB 85 l.320, à la forme de sa donnée. */
 const SOUFFLE = {
   id: 'souffle', type: 'maneuvers', label: 'Souffle', kind: 'souffle', activation: 'free', coutEnAvantage: 2, stat: 'capacite-de-tir', defense: 'esquive',
@@ -149,6 +151,12 @@ describe('Sort Souffle — Projectile magique délivré par l’attaque de Souff
   it('Sort Souffle au Type du Domaine : les Dégâts du Projectile aussi', () => {
     incanter(combat('heros', [victime('t1', 'ennemi', 5)]), 'souffle-de-test', relu('t1'), 3);
     expect(perdues('t1')).toBe(6 + 3 + 4 - 3);
+  });
+
+  /** MUTATION : `margin` du Test opposé au lieu de `marge` (`acheverLaManoeuvre`, `noyau/combatManeuvers.ts`) — rouge. */
+  it.each([[4, 3], [3, 0]])('%i DR contre un NI de 1 : l’attribut du Domaine lit la marge de l’Incantation, +%i Blessures (TOS 28 l.5)', (dr, enPlus) => {
+    incanter(combat('heros', [victime('t1', 'ennemi', 5)]), 'souffle-a-attribut', relu('t1'), dr, 1);
+    expect(perdues('t1')).toBe(6 + dr + 4 - 3 + enPlus);
   });
 
   it.each([[0, 0], [2, 2], [4, 4]])('%i DR alloués à l’option : +%i Dégâts à la touche (LDB 51 l.17)', (dr, degats) => {

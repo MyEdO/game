@@ -22,6 +22,7 @@ import {
   ameliorationsAuChantier,
   devisDeChantier,
   devisDAmelioration,
+  reparationTemporaireTient,
   voyageShip,
 } from './seaVoyageFlow';
 import { resolvePortRef } from './worldMap';
@@ -94,7 +95,7 @@ describe('#3059 — chantier naval : un seul devis pour l’écran et le geste',
       graine: 2, catalogue: catalogueDuChantier, cadence: 'manuel',
       etat: etatAQuai(navire({ wounds: { current: B - 4, max: B } }), { gold: 100, silver: 0, brass: 0 }, 'local', {}),
     });
-    const devis = devisDeChantier(get().vessel!, null, get().party, get().catalogue);
+    const devis = devisDeChantier(get().vessel!, null, get().party, get().party, get().catalogue);
     expect(devis.refusReparation).toBeNull();
     expect(devis.missing).toBe(4);
     expect(devis.reparationGold, '1 CO par Blessure restaurée, coque non lissée (MDG 13 l.643)').toBe(4);
@@ -109,7 +110,7 @@ describe('#3059 — chantier naval : un seul devis pour l’écran et le geste',
     const vide = { gold: 0, silver: 0, brass: 0 };
     const partie = aQuai(navire({ wounds: { current: B - 4, max: B }, fouling: { level: 2, lastTestDay: 0 } }), vide);
     try {
-      const devis = devisDeChantier(partie.etat().vessel!, null, partie.etat().party, partie.etat().catalogue);
+      const devis = devisDeChantier(partie.etat().vessel!, null, partie.etat().party, partie.etat().party, partie.etat().catalogue);
       // MDG 13 l.643 : 1 CO par Blessure → 4 CO. MDG 13 l.152-159 : Salissures niveau 2 → 10 % du coût de base
       // de la cogue (300 CO) → 30 CO.
       expect(devis.refusReparation).toEqual({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 4 }) });
@@ -462,7 +463,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
   /** Un lot de cale de `enc` Enc de la marchandise `cargoId`. */
   const lot = (cargoId: string, enc: number): CargoLot => ({ uid: idNeuf(), cargoId, enc, basePriceGold: 7 });
   const CRITIQUE_SUBI = 'cordages-rompus';
-  const ENDOMMAGE = navire({ wounds: { current: B - 8, max: B }, criticals: [CRITIQUE_SUBI], reparationTemporaire: true });
+  const ENDOMMAGE = navire({ wounds: { current: B - 8, max: B }, criticals: [CRITIQUE_SUBI], conditions: [{ id: 'reparation-temporaire', value: 1 }] });
   /** Banc du noyau à quai : le groupe `party`, le navire `vessel` à quai au lieu `A`. */
   const bancDe = (party: Combatant[], vessel: CampaignVessel = ENDOMMAGE, etat: Partial<EtatDeJeu> = {}) =>
     ouvrirLeBanc({ graine: 2, cadence: 'manuel', etat: etatAQuai(vessel, bourse, 'local', { party, ...etat }) });
@@ -471,7 +472,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
   const enCale = (get: Get) => (get().vessel!.cargo ?? []).filter((l) => l.cargoId === PIECES).reduce((s, l) => s + l.enc, 0);
   const etape = (get: Get) => get().pendingCascade!.participants[0];
   const puces = (get: Get) => (etape(get).mods ?? []).filter((m) => m.ref && 'id' in m.ref && m.ref.id === 'reparer-les-navires');
-  const refus = (get: Get) => devisDeChantier(get().vessel!, null, get().party, get().catalogue).refusReparationParLeGroupe;
+  const refus = (get: Get) => devisDeChantier(get().vessel!, null, get().party, get().party, get().catalogue).refusReparationParLeGroupe;
   /** Ouvre le geste et joue le Test au d100 `d100`, puis ses dés d'issue `d10` (×10 pour `imposerLesD100`), jusqu'à la
    *  clôture de la séquence ; rend les `kind` joués. */
   function jouer(get: Get, d100: number, ...d10: number[]): string[] {
@@ -551,13 +552,13 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
   it('hors quai : refus du quai', () => {
     const h = reparateur({ [CONSTRUCTEUR]: 10 }, 10);
     const { getState: get } = bancDe([h], navire({ escale: lieuDeTest('B'), wounds: { current: B - 8, max: B } }));
-    expect(devisDeChantier(get().vessel!, refusAQuai(get()), get().party, get().catalogue).refusReparationParLeGroupe).toEqual({ motif: 'pasAQuai' });
+    expect(devisDeChantier(get().vessel!, refusAQuai(get()), get().party, get().party, get().catalogue).refusReparationParLeGroupe).toEqual({ motif: 'pasAQuai' });
     get().reparerParLeGroupe();
     expect(get().pendingCascade).toBeNull();
   });
 
   it('coque pleine portant un Critique : le constructeur passe, le refus du groupe ne dit pas la coque intacte', () => {
-    const d = devisDeChantier(navire({ wounds: { current: B, max: B }, criticals: [CRITIQUE_SUBI] }), null, [reparateur({ [CONSTRUCTEUR]: 10 }, 10)], catalogueDuBanc());
+    const d = devisDeChantier(navire({ wounds: { current: B, max: B }, criticals: [CRITIQUE_SUBI] }), null, [reparateur({ [CONSTRUCTEUR]: 10 }, 10)], [], catalogueDuBanc());
     expect(d.refusReparation).toBeNull();
     expect(d.refusReparationParLeGroupe).toEqual({ motif: 'aucuneBlessureARestaurer' });
   });
@@ -588,13 +589,13 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     jouer(get, 1, 6, 3);
     expect(get().vessel!.wounds).toEqual({ current: B - 2, max: B });
     expect(get().vessel!.criticals).toEqual([CRITIQUE_SUBI]);
-    expect(get().vessel!.reparationTemporaire).toBeUndefined();
+    expect(reparationTemporaireTient(get().vessel!)).toBe(false);
     expect(get().gameTime - avant).toBe(3 * 60);
     expect(piecesDe(get), '6 Blessures = 2 tranches = 4 Enc').toBe(10 - 4);
   });
 
   it('coque pleine sous le seul marqueur temporaire : la réussite lève « Réparation temporaire » (−1), sans dé de Blessures ni pièce dépensée (MDG 13 l.651)', () => {
-    const banc = bancDe([reparateur({ [CONSTRUCTEUR]: 10 }, 0)], navire({ wounds: { current: B, max: B }, reparationTemporaire: true }));
+    const banc = bancDe([reparateur({ [CONSTRUCTEUR]: 10 }, 0)], navire({ wounds: { current: B, max: B }, conditions: [{ id: 'reparation-temporaire', value: 1 }] }));
     const { getState: get } = banc;
     const journal = capterLesEntrees(banc);
     expect(refus(get)).toBeNull();
@@ -609,7 +610,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
       sorte: 'fait', nom: nomDe(garanti(voyageShip(get), 'navire-1', 'navire').hull), source: { libelle: t('sv.reparationDuGroupe') },
       fait: { genre: 'etat', cible: get().vessel!.uid, camp: 'groupe', id: 'reparation-temporaire', valeur: -1, tous: true },
     }]);
-    expect(get().vessel!.reparationTemporaire).toBeUndefined();
+    expect(reparationTemporaireTient(get().vessel!)).toBe(false);
     expect(get().vessel!.wounds).toEqual({ current: B, max: B });
   });
 
@@ -622,7 +623,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
 
   it('coque lissée : +50 % de pièces (MDG 12 l.297), Lissage conservé', () => {
     const { getState: get } = bancDe([reparateur({ [CONSTRUCTEUR]: 10 }, 10)], navire({ wounds: { current: B - 8, max: B }, upgrades: [{ id: 'lissage' } as never] }));
-    expect(devisDeChantier(get().vessel!, null, get().party, get().catalogue).lissage).toBe(true);
+    expect(devisDeChantier(get().vessel!, null, get().party, get().party, get().catalogue).lissage).toBe(true);
     jouer(get, 1, 6, 3);
     expect(get().vessel!.wounds!.current).toBe(B - 2);
     expect(piecesDe(get), '2 tranches × 2 Enc × 1,5 = 6 Enc').toBe(10 - 6);
@@ -689,7 +690,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     expect(avanceEtapeCascade(get)).toBe('mer-reparation-du-groupe');
     expect(get().pendingCascade?.participants.filter((s) => s.kind.startsWith('mer-reparation-du-groupe-')) ?? [], 'aucun dé d’issue hors quai').toEqual([]);
     expect(get().vessel!.wounds).toEqual({ current: B - 8, max: B });
-    expect(get().vessel!.reparationTemporaire).toBe(true);
+    expect(reparationTemporaireTient(get().vessel!)).toBe(true);
     expect(piecesDe(get)).toBe(10);
   });
 
@@ -698,7 +699,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     const avant = get().gameTime;
     jouer(get, 100, 4);
     expect(get().vessel!.wounds).toEqual({ current: B - 8, max: B });
-    expect(get().vessel!.reparationTemporaire).toBe(true);
+    expect(reparationTemporaireTient(get().vessel!)).toBe(true);
     expect(get().gameTime - avant).toBe(4 * 60);
     expect(piecesDe(get)).toBe(10);
   });

@@ -2,7 +2,8 @@
  * LES DÉS DES TESTS (#2817, `.claude/rules/tests.md`) : le seul site où un test obtient un `RNG`
  * (`src/engine/dice.ts`), semé ou imposé. Aucun test ne forge le sien.
  */
-import { makeRNG, rollDice, type LancerUnDe, type RNG, type RNGAGraine } from './dice';
+import type { DesDuCoup } from './combat';
+import { d100, makeRNG, rollDice, type LancerUnDe, type RNG, type RNGAGraine } from './dice';
 
 /** Chaque tirage rend la borne haute de sa plage. */
 export const deMax: RNG = { int: (_min, max) => max };
@@ -46,3 +47,6 @@ export const aucunDe: RNG = { int: () => { throw new Error('[dés du test] tirag
 
 /** Les dés que demande une fonction pure, lancés à `rng`. */
 export const auxDes = (rng: RNG): LancerUnDe => (de) => rollDice(de, rng);
+
+/** Les d100 d'un coup, tombés de `rng` : l'attaque, puis la défense quand le moteur la lit. */
+export const desDe = (rng: RNG): DesDuCoup => ({ attaque: d100(rng), get defense() { return d100(rng); } });

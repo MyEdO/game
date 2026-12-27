@@ -45,7 +45,7 @@ const ops = (on, ...liste) => ({ kind: 'effet', effet: { type: 'ops', on, ops: l
 const suite = (...etapes) => ({ kind: 'sequence', etapes });
 const repartition = (every, de, plus) => ({ kind: 'repartition', parDR: { every, formule: 1, de }, ...plus });
 const cible = (what, id) => ({ kind: 'has', who: 'target', what, ref: { id } });
-const PEAU_VERTE_ALLIEE = { kind: 'all', of: [{ kind: 'relation', who: 'target', is: 'allie' }, cible('group', 'peau-verte')] };
+const PEAU_VERTE_ALLIEE = { kind: 'all', of: [{ kind: 'relation', who: 'target', is: 'allie' }, cible('group', 'orcs-et-gobelins')] };
 const lit = (noeud, motif) => motif.test(JSON.stringify(noeud));
 
 /** Les effets d'après de chaque Sort, lus de son entrée. */

@@ -33,6 +33,7 @@ import { apprendre, avecLesConditions, catalogueDuDuel, combatDeLElan, herosDeLE
 import { vehiculeDeBord } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
+import { desDe } from '../engine/dice.testkit';
 import { PASSE } from './laissezPasser.testkit';
 
 const CRB = { book: 'core-rulebook-5e', page: 1 };
@@ -218,6 +219,7 @@ describe('Step Aside : l’Esquive réussie écarte et dégage (CRB 021 l.616)',
   it.each<[string, boolean, AttackResult]>([
     ['sans le Talent', false, esquive],
     ['à la Parade', true, coup(false)],
+    ['à la Localisation absente (EERC 030 l.39)', true, { ...coup(false, { defenderDetail: jet(false, 87, 'esquive') }), issue: { id: 'localisationAbsente', attaquant: 'E', cible: 'H', lieu: 'tete' } } as AttackResult],
     ['touché malgré l’Esquive', true, coup(true, { defenderDetail: jet(false, 87, 'esquive') })],
   ])('%s, aucun écart', (_nom, porteur, res) => {
     const { H, E } = duel();
@@ -337,7 +339,7 @@ describe('ce que le porteur change à son arme et à la défense adverse', () =>
       if (talentId) apprendre(vif(H), talentId);
       poserLElan(vif(H), elan);
       imposerLesD100(12);
-      const { damage } = resolveMelee(vif(H), vif(E), MELEE, battleRng(), { defense: 'aucune' }, CAT);
+      const { damage } = resolveMelee(vif(H), vif(E), MELEE, desDe(battleRng()), { defense: 'aucune' }, CAT);
       vi.restoreAllMocks();
       return damage!;
     };

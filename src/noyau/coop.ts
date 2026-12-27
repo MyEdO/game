@@ -13,6 +13,7 @@ import { activeCombatant, teleportationEnTete } from './combatFlow';
 import { mountOf } from './mount';
 import { preparerPoussee } from './pousseeDeCombat';
 import { moveEnv } from './monde/combatGeometry';
+import { servantsALeurPiece } from './monde/shipPostes';
 import { fleeReachable, moveReachFor, PorteeLibre, type Pt } from './monde/path';
 import type { Scene } from './monde/scene';
 import { reposerPaquetDeCampagne } from './monde/registreDesScenes';
@@ -92,7 +93,7 @@ export function appliquerLInstantane(data: Record<string, unknown>, mien: EtatDe
   const etat: EtatDeJeu = {
     ...etatInitialDuJeu(entrant.gameTime ?? mien.gameTime),
     ...entrant,
-    battle: entrant.battle ? { ...entrant.battle, reachable: porteeRecue(entrant.battle, entrant.battle.reachable as unknown as PorteeEnvoyee, entrant.scene ?? null, catalogueDu(mien)) } : null,
+    battle: entrant.battle ? { ...servantsALeurPiece(entrant.battle), reachable: porteeRecue(entrant.battle, entrant.battle.reachable as unknown as PorteeEnvoyee, entrant.scene ?? null, catalogueDu(mien)) } : null,
     cadenceHote: CADENCE_MODES.find((mode) => mode === cadenceHote) ?? CADENCE_DEFAULT,
     ...reposerPaquetDeCampagne(entrant.campaignDoc, catalogueDu(mien)),
     ...locales,

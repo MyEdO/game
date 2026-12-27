@@ -392,10 +392,10 @@ describe('édition de scène — patchZone et la poignée de la sélection', () 
   it('une zone d’effet coupe la vue et barre le passage, puis plus ; une zone couvre des entrées de fiche, `null` les retire', () => {
     const { scene, id } = addEffectZone(emptyScene('z', 8, 8, CAT), { x: 1, y: 1, w: 2, h: 2 }, 0, EFFECT_ZONE_SEEDS.room);
     const sel = { type: 'effectZone' as const, id };
-    const barree = patchZone(scene, sel, { blocksLoS: true, barrier: true, couvre: ['EDO-01#imp1'] });
-    expect(barree.effectZones![0]).toMatchObject({ blocksLoS: true, barrier: {}, couvre: ['EDO-01#imp1'] });
-    const ouverte = patchZone(barree, sel, { blocksLoS: false, barrier: false, couvre: null }).effectZones![0];
-    for (const champ of ['blocksLoS', 'barrier', 'couvre']) expect(ouverte).not.toHaveProperty(champ);
+    const barree = patchZone(scene, sel, { blocksLoS: true, barriere: true, couvre: ['EDO-01#imp1'] });
+    expect(barree.effectZones![0]).toMatchObject({ blocksLoS: true, barriere: {}, couvre: ['EDO-01#imp1'] });
+    const ouverte = patchZone(barree, sel, { blocksLoS: false, barriere: false, couvre: null }).effectZones![0];
+    for (const champ of ['blocksLoS', 'barriere', 'couvre']) expect(ouverte).not.toHaveProperty(champ);
     const trig = { type: 'trigger' as const, id: 'trig-0' };
     expect(patchZone(patchZone(s, trig, { couvre: ['EDO-01#imp1'] }), trig, { couvre: null }).triggers[0]).not.toHaveProperty('couvre');
   });

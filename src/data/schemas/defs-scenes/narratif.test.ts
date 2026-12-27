@@ -141,7 +141,7 @@ describe('narratifSchema — apparence d’un objet embarqué (#2972)', () => {
   it('le parse de mesure d’un objet à forme ne lève pas et rend ses références `apparence`, au chemin de la donnée', () => {
     const { reperes } = jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(narratifSchema, { ...vide, objets: [objet] }));
     expect(reperes.filter((r) => r.type === 'apparence').map((r) => r.path.join('.')).sort()).toEqual(
-      ['objets.0.formChoices.0', 'objets.0.formChoices.1', 'objets.0.shape.id'],
+      ['objets.0.formChoices.0', 'objets.0.formChoices.1', 'objets.0.formesALame.0', 'objets.0.formesALame.1', 'objets.0.shape.id'],
     );
   });
 

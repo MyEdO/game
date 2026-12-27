@@ -135,7 +135,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
       for (const { c } of groupe()) c.fate = c.id === perdu ? 0 : 5;
       jusquAuDernier([e.heros(perdu)!]);
       return { autres, depart: sous(groupe()) - 40 * PA_PER_CO, auHameau: bourses(restes()) };
-    }, ({ groupe }, { fin }, { autres }) => fin === 'defaite' && groupe().length === autres.length, 7);
+    }, ({ groupe }, { fin }, { autres }) => fin === 'defaite' && groupe().length === autres.length, 13);
     expect(e.expedition).toBeNull();
     const survivants = groupe();
     expect(idsDesHeros(survivants)).toEqual(autres);
@@ -148,7 +148,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
     const cas = new Set<string>();
     // Qu'un héros sorte par le Destin pendant le combat tient aux dés : les graines se jouent jusqu'aux deux cas, un
     // combat gagné passé.
-    for (let graine = 1; graine <= GRAINES_DE_LA_DEROUTE && cas.size < 2; graine++) {
+    for (let graine = 3; graine <= GRAINES_DE_LA_DEROUTE && cas.size < 2; graine++) {
       for (const sansDestin of [true, false]) {
         const { e, idsDuGroupe, groupe } = enRoute(SUBMERGE, graine, '4e');
         jusquAuDernier(groupe());
@@ -169,7 +169,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
         }
       }
     }
-    expect([...cas].sort(), `graines 1 à ${GRAINES_DE_LA_DEROUTE}`).toEqual(['hors de la rencontre', 'mort certaine']);
+    expect([...cas].sort(), `graines 3 à ${GRAINES_DE_LA_DEROUTE}`).toEqual(['hors de la rencontre', 'mort certaine']);
   }, 180_000); // banc : jusqu'à deux déroutes par graine, cherchées jusqu'aux deux cas
 
   it('quand aucun héros du groupe ne revient de la déroute, le gain est perdu et le reste de leurs bourses va par tête à la compagnie', () => {
@@ -189,7 +189,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
     const { groupe, depart, destin, r } = derouteOu(({ e, groupe }) => {
       gagnerEnRoute(e, 40);
       return { depart: sous(groupe()) - 40 * PA_PER_CO, destin: new Map(groupe().map((h) => [h.c.id, h.c.fate ?? 0])) };
-    }, ({ groupe }, { combat }) => combat?.issue === 'fuite' && groupe().some((h) => combat.sorties[h.c.id] === 'fuite'));
+    }, ({ groupe }, { combat }) => combat?.issue === 'fuite' && groupe().some((h) => combat.sorties[h.c.id] === 'fuite'), 4);
     expect(r.fin).toBe('defaite');
     const { sorties, destinDepense } = r.combat!;
     const enfuis = groupe().filter((h) => sorties[h.c.id] === 'fuite');

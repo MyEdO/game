@@ -95,7 +95,7 @@ describe('coque routière (EDOC 07 l.334) : ni Critique, ni collision, ni IA de 
   });
 });
 
-describe('coque routière au combat : la scène porte son corps, qui ne bouge pas (#4471)', () => {
+describe('coque routière au combat : la scène porte son corps, que seule la conduite déplace (#4471, #7491)', () => {
   const ANCRE = { x: 6, y: 6 };
   /** Une cour où la diligence est membre de la rencontre, le combat lancé par le jeu. */
   const auCombat = () => {
@@ -109,16 +109,15 @@ describe('coque routière au combat : la scène porte son corps, qui ne bouge pa
     const s = banc.getState();
     return { dil: s.battle!.combatants.find((c) => c.id === 'dil')!, heros: s.battle!.combatants.find((c) => c.kind === 'heros')! };
   };
-  const cases = footprintTiles(ANCRE, 2);
-
-  it('une avance refusée et nommée : la diligence reste en place, ses cases tenues par la scène seule', () => {
+  it('une avance déplace la diligence et son entité, ses cases tenues par la scène seule, celles qu’elle quitte rendues', () => {
     const { dil, heros } = auCombat();
-    expect(banc.getState().avancerLeNavire('dil', 3)).toBe(0);
+    expect(banc.getState().avancerLeNavire('dil', 3)).toBe(3);
     const s = banc.getState();
-    expect(dil.pos).toMatchObject(ANCRE);
-    expect(s.refus?.raison).toEqual({ motif: 'corpsImmobile', qui: nomDe(dil) });
+    const ici = { x: ANCRE.x, y: ANCRE.y - 3 };
+    expect([dil.pos, s.scene!.entities.find((e) => e.id === 'dil')!.pos]).toMatchObject([ici, ici]);
     const occ = occupied(null, s.battle!, heros, catalogueDuProcessus());
-    expect(cases.map((c) => [isWalkable(s.scene!, c.x, c.y, 0), occ.has(tileKey(c.x, c.y, 0))])).toEqual(Array(4).fill([false, false]));
+    const tenues = (pos: typeof ANCRE) => footprintTiles(pos, 2).map((c) => [isWalkable(s.scene!, c.x, c.y, 0), occ.has(tileKey(c.x, c.y, 0))]);
+    expect([tenues(ici), tenues(ANCRE)]).toEqual([Array(4).fill([false, false]), Array(4).fill([true, false])]);
   });
 
   it('une poussée (`translaterFormation`) et une pose (`placeCombatant`, Effet `to`) refusées', () => {

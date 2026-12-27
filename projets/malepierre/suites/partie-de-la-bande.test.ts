@@ -5,6 +5,7 @@ import {
   candidatsOfferts, compagnieParId, effectifDeLaCompagnie, exporterLaSauvegarde, fenetreDuJeu, flowFromEffects, gesteDeResoudreLeTour, lieuEnVue, lireSave, type SaveGame,
 } from '../../../src/noyau';
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
+import { neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { rangeesDesSites } from '../../../src/data/schemas/catalogue/sites';
 import type { GameOp } from '../../../src/engine/ops';
 import { jeuBranche } from '../../../src/noyau/branchement';
@@ -30,8 +31,8 @@ import { jouerLeTourDeCampagne, ouvrirLaRencontre, rendreLeRapport } from '../..
 import { REGLAGE_DU_TOUR } from '../contenu';
 import { COMPOSITION, type Bande } from '../livre';
 import { brouillonLeve, JEU, leverLaBande, leverLeMembre } from '../partie';
-import { ouvrirLaCampagne, recharger, sauver } from './bandes.testkit';
-import { draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
+import { IA_EN_LIGNE, ouvrirLaCampagne, recharger, sauver } from './bandes.testkit';
+import { attaquerAuCroisement, draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 
 const QUAND = '2026-01-01T00:00:00.000Z';
 const CATALOGUE = composerLeJeu(COMPOSITION);
@@ -134,6 +135,7 @@ describe('une bande de Malepierre chez son joueur', () => {
     expect([gesteDeResoudreLeTour(etat(o)).refus, ordresDAnna()], 'présente, le tour l’attend').toEqual([{ motif: 'ordresAttendus', sieges: ['Anna'] }, []]);
     etat(o).poserLeReseau(fermerLeSiege(net, 1));
     tenirLeGroupe(o);
+    neGarderQue(o.partie, { factions: ['soeurs-de-sigmar', 'peaux-vertes'], ...IA_EN_LIGNE });
     jouerLeTourDeCampagne(o, JEU);
     expect([ordresDAnna(), etat(o).tourDeCampagne!.numero]).toEqual([[tourDeCampagne!.numero], tourDeCampagne!.numero + 1]);
     expect([compagnieParId(etat(o), bande)!.pilotage, compagnieParId(etat(o), bande)!.participant]).toEqual([undefined, 1]);
@@ -386,7 +388,9 @@ describe('les scénarios de bataille traversent leur partie dérivée', () => {
   let menee: SaveGame;
   beforeAll(() => {
     const o = ouvrirLaCampagne(3, [LA_MIENNE]);
-    leverLaBande(o, 6);
+    leverLaBande(o, 1);
+    poser(o, ops({ op: 'money', montant: { brass: 24_000 } }));
+    leverLaBande(o, 5);
     jouerLesGestesAttendus(o, [], {}, () => null);
     menee = sauver(o, QUAND);
     o.partie.fermer();
@@ -413,6 +417,7 @@ describe('les scénarios de bataille traversent leur partie dérivée', () => {
       etat(o).ordonner(c.id, ordre as OrdreDeCampagne);
     }
     resoudreAuSiege(o);
+    draineLeTour(o, undefined, undefined, attaquerAuCroisement);
     auRepos(o);
     return { o, jeu, rivale, groupe: s.compagnieDuGroupe };
   };
@@ -423,7 +428,7 @@ describe('les scénarios de bataille traversent leur partie dérivée', () => {
     expect('camps' in rencontre && rencontre.camps.flat(), 'prémisse : la bande de l’hôte se bat').toContain(groupe);
     const derivee = ouvrirLaRencontre(o, jeu);
     expect(etat(derivee).scene!.startMessage!.texte, 'prémisse : le scénario se joue').toContain(SCENARIOS.find((x) => x.id === id)!.label);
-    const { issue } = jouerLeCombat(derivee, [derivee.lancement], { choisir: choisirSansJoueur });
+    const { issue } = jouerLeCombat(derivee, [derivee.lancement]);
     jouerLesGestesAttendus(derivee, [], { choisir: choisirSansJoueur }, () => null);
     etat(derivee);
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');

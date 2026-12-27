@@ -47,19 +47,33 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['hurlement-de-la-bete-indomptable', 'cri de zone — manœuvre gratuite 1 Avantage, 3 Assourdi + Calme→3 Brisé (creatureAttacks.ts + combatFlow)'],
   ['frisson-paralysant', 'attaque-Action de mêlée magique, 1 Sonné/DR sans dégât (creatureAttacks.ts + combatFlow)'],
   ['portail-vivant', 'Action sur soi — Test de Force Mentale puis `summon` de 1d10 (grantsManeuvers, selfManeuversOf) ; restent en desc le Test de Calme du Round blessé et la fermeture du portail pour la rencontre (EER 103 l.143)'],
+  ['conduite-de-char', 'manœuvres du conducteur d’un véhicule attelé (grantsManeuvers, `conduiteDeCoque.ts`) ; SWC 05 l.101-111, l.137-141'],
+  ['conduite-d-engin', 'manœuvre du conducteur d’un engin à réserve (grantsManeuvers, `conduiteDeCoque.ts`) ; EW 18 l.31-41'],
+  ['bete-d-attelage', 'Test de Conduite d’attelage à la mort d’une bête, le véhicule lancé : `effects` AUTHORÉ (onSlain, ciblage `{ station }`, op `subirUnProbleme`) ; SWC 05 l.161-174'],
+  ['chaudiere', 'manœuvres de qui sert la chaudière d’un véhicule (grantsManeuvers) et réserve choisie au début du combat (`effects`) ; EW 18 l.9, l.17-27'],
   ['declencheur-de-frenesie', 'attaque-Action de mêlée sans Dégâts, Test de Force Mentale de la cible → Frénésie (creatureAttacks.ts) ; restent en desc la première cible choisie et la fin à 1 Blessure (EERC 024 l.21)'],
   ['venin', 'Empoisonné sur PB infligés — `effects` AUTHORÉ du trait (Test de Résistance paramétré par l’arg, fireTriggers onHit)'],
+  ['morsure-du-crane-pourpre', 'Calme ou 1 point de Corruption, Focalisation et Langue (Magick) accrues au chaman — `effects` AUTHORÉ du trait (fireTriggers onHit)'],
   ['constricteur', 'Empêtré sur touche — `effects` AUTHORÉ du trait (condition empetre, escapeStrength=Force, fireTriggers onHit)'],
   ['contagieux', 'transmet au TOUCHER la maladie hébergée (`$arg`) — `effects` AUTHORÉ onHit on:victim → op `exposeDisease{difficultyShift:-2, incubation:\'instant\'}` (ops.ts:1576), moissonnée par `applyAttackResult` (combatFlow.ts:2124) et résolue au bilan de fin de combat (`decideCombatEndHeroTests`, combatFlow.ts:5029) ; cf. `noyau/contagieux.hors-store.test.ts`'],
   ['absorption', 'engloutissement de fin de Round MÉCANISÉ 100% data-driven (`absorption.effects` : onRoundEnd Empêtré×BF + Empoigné + Digéré ; digestion drain BF ignore PA/BE + créature guérit ; redirection onWoundLoss ; un/Round ; purge à la mort) — dispatché par `fireTriggers`, cf. `absorption.test.ts` (EDO 11 l.222)'],
   ['vampirique', 'drain de PB sur Morsure — `effects` AUTHORÉ du trait (Condition Flow `attackKind: morsure` + op `lifeSteal`, fireTriggers onHit)'],
   ['attaquant-immobile', 'confère Immunité Psychologique (`confereTrait`, `idsDesTraitsGagnes`) ; immobilité, allonge et embuscade restent en desc (Lustria 166)'],
+  ['etreinte-etouffante', '`capabilities.issuesDEmpoignade` lu par la prise tenue (VDM 04 l.483)'],
+  ['etreinte-gluante', '`capabilities.issuesDEmpoignade` lu par la prise tenue (VDM 11 l.504-512)'],
+  ['indestructible', '`mitigateIncoming` sans exception lu par `incomingDamageNullified` (VDM 10 l.400)'],
+  ['ombre-insaisissable', '`capabilities.inattaquable` et passif `inapercu` lus par le ciblage et `apercoit` (VDM 09 l.434)'],
+  ['flammes-vives', 'En flammes sur PB infligés — `effects` AUTHORÉ du trait (fireTriggers onHit, VDM 10 l.314)'],
+  ['guide-son-invocation', 'marqueur du lanceur lu par la Condition `has` des Épées sanguines et de l’Ombre errante (VDM 08 l.447 ; VDM 10 l.400)'],
+  ['prive-d-avantage', '`capabilities.pasDeGainDElan` lu par `peutGagnerLElan` (LDB 48 l.530)'],
   ['se-cabrer','Piétinement payé par l’Action de Mouvement — `capabilities.freeTrample` lu par `freeAttackCost` (LDB 85 l.314)'],
   // Bestiaire fluvial (MSRC 15) — mécanique AUTHORÉE en `effects` (fireTriggers), comme Constricteur/Venin.
   ['s-accrocher-pour-se-nourrir', 'attache post-Morsure + drain 1 PB/Round — `effects` AUTHORÉ (condition empetre grapple onHit + wounds onRoundStart on grappled, fireTriggers)'],
   ['engloutir', 'engloutit à la touche : Empêtré Force=créature + drain 1 PB/Round — `effects` AUTHORÉ (fireTriggers onHit + onRoundStart)'],
   ['salive-anticoagulante', 'Hémorragique sur Morsure — `effects` AUTHORÉ (condition hemorragique, fireTriggers onHit)'],
   ['hallucinogene', 'aura 2 m au début du Round → Test de FM → Sonné — `effects` AUTHORÉ (déclencheur onRoundStart near, fireTriggers)'],
+  ['coupee-en-deux', 'op passive `localisationAbsente` (Tête, Bras gauche, Jambe gauche), lue par `localisationsAbsentes` (combat.ts) ; EERC 030 l.39'],
+  ['tintamarre', 'aura 10 m au début du Round → Test d’Endurance → Assourdi — `effects` AUTHORÉ (déclencheur onRoundStart near, fireTriggers) ; EERC 034 l.21'],
   ['forme-de-guerriere-naiade', 'socle Peur 2 + Armure 2 à onCombatStart (grantTrait, `effects`) ; les 4 aspects tournants restent en desc (choix par Round = hook IA à câbler)'],
   ['capricieux', 'DR d’un Test de Sociabilité ENVERS la créature ±d10 (MSRC 15 l.162) MÉCANISÉ : modulateur `vsCapricieux` du Test social → `drDuCapricieux` (delta de DR de la table `capricieux.json`, son d10 tiré UNE fois par Test, appliqué au DR du Test résolu par `FLOWS.test`) ; authoré sur le Test d’un dialogue mené avec la créature, comme vsGroups (Animosité) / vsStatus (Statut) le sont (le contexte social de l’interlocuteur est authoré, pas auto-injecté depuis l’entité)'],
   // Psychologie — engine/psychology.ts (parsePsychTraits)
@@ -134,7 +148,6 @@ const JOURNAL_MJ = new Map<string, string>([
   ['dedoublement', 'scission en 2 horreurs bleues à la mort/Critique — pas de spawn-on-death dans le moteur (MJ/auteur)'],
   ['feu-de-tzeentch', 'aura de feu entre Horreurs du même type — pas de système d’aura inter-créatures (MJ)'],
   // Traits de créature EDO (Appendice 2) — desc verbatim, mécaniques complexes sans système support.
-  ['amorphe', 'demi-Blessures hors feu/froid/magie + immunité aux Critiques — pas de réduction de dégâts typée (MJ)'],
   ['decerebre', 'sans I/Int/FM/Soc, joue toujours en dernier — pas de système « sans Initiative » (MJ)'],
   ['voleur-de-chair', 'revêt la peau d’un humain tué (trait de Gideon) — pas de système de déguisement (MJ)'],
   // Traits ZI sans système support (desc verbatim, MJ).
@@ -147,7 +160,7 @@ const JOURNAL_MJ = new Map<string, string>([
   ['siphonnage-de-sort', 'se déclenche quand un ENNEMI résout une incantation : `onCastResolved` est émis sur le LANCEUR (`self: caster`, combatFlow.ts:4271) et `emitCombatEvent` diffuse à `audience ?? [self]` (combatEvents.ts:32), aucun Trigger n\'observe le cast d\'autrui ; la table `vdm-siphonnage-de-sort` (tables.json) existe et reste à câbler — #862'],
   // Traits VO (#5966) au seul texte : aucun champ de mécanique en donnée.
   ['telepathie', 'Lustria 151 — pas de canal de communication mentale'],
-  ['cameleon', 'Lustria 151 — aucun op de DR imposé au Test d’AUTRUI qui le vise : `incomingAttackMod` et `incomingTestMod` portent un modificateur en %, pas en DR (#5966)'],
+  ['cameleon', 'Lustria 151 — `incomingAttackMod` et `incomingTestMod` portent un DR, la donnée du Trait n’en porte aucun (#5966)'],
   ['telepathie-animale', 'ADE3 82 — le joueur mène lui-même le familier : aucune consigne à transmettre'],
   ['messager-ade3', 'ADE3 82 — le familier suit le groupe sur la carte : aucun message à porter'],
   ['sans-odorat', 'VDM 02 l.529 — aucun Test du jeu ne demande l’odorat'],
@@ -165,12 +178,14 @@ const JOURNAL_MJ = new Map<string, string>([
 // échoue le test de couverture — on n'oublie aucun trait dans un trou.
 const DISPATCH = new Set<string>([
   // Arboricole (LDB 85 l.29) : `passive` = `skillDRBonus{escalade, discretion}` borné à ses `milieux`. DISPATCH.
-  'a-sang-froid', 'affame', 'arboricole', 'armure', 'belliqueux', 'bestial', 'bond', 'brutal', 'champion', 'coriace',
+  'a-sang-froid', 'affame', 'amorphe', 'arboricole', 'armure', 'belliqueux', 'bestial', 'bond', 'brutal', 'champion', 'coriace',
   // Dressé (Guerre) : passive +10 CC (charMod) + marqueur du gate Nerveux (bruits). Dompté : suppression
   // GÉNÉRIQUE du Trait Bestial (suppressesCapabilities, lue par traitCapability ; +2d10 Soc = profil cuit
   // à l'authoring). Garde : confère Territorial (`confereTrait`, `idsDesTraitsGagnes`). Tous DISPATCH (LDB 85 l.106/108/110).
   // Dressé (Divertir) : passive +10 aux Tests de Divertissement/Musicien/Représentation (skillMod ×3,
   // LDB 85 l.104) — même canal passive que Dressé (Guerre) +10 CC. DISPATCH.
+  // Océanide appelée par un Sort : le chant et le tour qu'il lui prend (HEPG 46 l.205-209).
+  'chant-des-profondeurs', 'simple-chanteuse', 'chanteuse-guidee',
   'dresse-guerre', 'dresse-dompte', 'dresse-garde', 'dresse-divertir',
   'corruption-mentale', 'demoniaque', 'elite', 'endurant', 'ethere', 'fabrique', 'foulee', 'furtif',
   // Bestiaire non officiel, forme d'`ethere` : fiche `user-arbitrage-contenu-fan-sans-code-neuf`.
@@ -248,7 +263,7 @@ const DISPATCH = new Set<string>([
   // — lus par `combatFeatures/dispatch.traitEncumbranceFactor` (composé max talent/trait dans `items.maxEncumbrance`)
   // et `provisions.traitConsumptionFactor` (composé dans `dailyFoodUpkeep`). Canal
   // dispatch (capability lue par id, MÊME lecture ciblée `c.traits` que Marque de Khorne).
-  'ogre',
+  'ogre', 'lanceur-de-sorts-instinctif', 'lanceur-de-sorts-decerebre',
   // Pisteur (LDB 85 folio 341, #1011) : `passive` = `skillDRBonus{pistage, bonusOf:initiative}` — MÊME
   // canal que Furtif, lu par le collecteur `skillDRBonus` (ops.ts) que la couche de Test générique
   // applique (`rollFlowSpecs`, spec `test`). Dispatché (passive en donnée).
@@ -279,8 +294,8 @@ const DISPATCH = new Set<string>([
   // Facilement confus (ADE3 90 l.35-37) : `effects` onCombatStart (Test d’Intelligence Facile → Sonné) et onTurnStart
   // (Test d’Intelligence Facile → retire 1 Sonné). Dispatché comme tout `effects`.
   'facilement-confus',
-  // Danse de l'épée (HEPG 30) et Dons de Khaine (TOS 29) : `grantsManeuvers`, une manœuvre par technique. Dispatchés.
-  'coup-final-du-maitre', 'envol-du-phenix', 'ombres-de-loec', 'voie-de-la-pluie', 'voie-de-la-tempete', 'voie-des-eaux-vives', 'voie-du-faucon', 'voie-du-givre', 'voie-du-soleil',
+  // Danse de l'épée (HEPG 30), runes des Cadai (HEPG 40) et Dons de Khaine (TOS 29) : `grantsManeuvers`, une manœuvre par technique. Dispatchés.
+  'runes-des-cadai', 'coup-final-du-maitre', 'envol-du-phenix', 'ombres-de-loec', 'voie-de-la-pluie', 'voie-de-la-tempete', 'voie-des-eaux-vives', 'voie-du-faucon', 'voie-du-givre', 'voie-du-soleil',
   'cri-de-guerre-de-khaine', 'dague-de-khaine', 'danse-funeste-de-khaine', 'dard-de-khaine', 'lame-cachee-de-khaine', 'main-de-khaine', 'toucher-de-khaine', 'tourment-eternel-de-khaine',
   // Bénéfices de l'interlude (AA 12 l.9-18, l.28-30) : `grantsManeuvers`, une manœuvre déclarée à la fenêtre d'attaque
   // (`manoeuvresAccordees`, `engine/manoeuvreDuCoup.ts`).

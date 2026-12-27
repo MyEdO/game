@@ -9,14 +9,20 @@
  * le livre (`rangees`) et les Tests qu'elle nomme (`tests`), que le moteur LIT
  * (`src/engine/reglesChiffrees.ts`) : #1173, commentaire 2.
  */
+import { contrecoupSchema } from '../grammaire/sort';
 import { z } from 'zod';
-import { nommerChamps } from '../grammaire/meta';
+import { metaDesChamps, nommerChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
 import { opinionsExtremesSchema } from '../grammaire/opinionsExtremes';
 import { degatsDeChuteSchema } from '../grammaire/chute';
-import { composantSchema, perteDeFocalisationSchema, sansMalepierreSchema } from '../grammaire/incantation';
+import {
+  composantSchema,
+  perteDeFocalisationSchema,
+  sansMalepierreSchema,
+  influenceCorruptriceSchema,
+} from '../grammaire/incantation';
 import { desarconnementSchema } from '../grammaire/desarconnement';
-import { elanEnSelleSchema, renversementSchema, tirEnSelleSchema } from '../grammaire/enSelle';
+import { elanEnSelleSchema, renversementSchema, tirEnSelleSchema, traineSchema } from '../grammaire/enSelle';
 import { integriteSchema } from '../grammaire/integrite';
 import { faveurDuPacteSchema } from '../grammaire/pacte';
 import { passageSchema } from '../grammaire/passage';
@@ -29,6 +35,7 @@ import {
 import { courseComplexeSchema, epreuvesDePoursuiteSchema } from '../grammaire/poursuite';
 import {
   castingNumberModSchema,
+  cibleEtendueSchema,
   difficultySchema,
   enumNomme,
   formuleSansTirageSchema,
@@ -66,7 +73,7 @@ export const famille = 'entite';
 
 /** Une rangée chiffrée : le PALIER que le livre nomme (« Accessible (+20) »), la VALEUR nue qu'il
  *  donne (« bonus de +20 »), le DR qu'il donne (« +1 SL ») ou le SENS d'une source d'Avantage ou de
- *  Désavantage, sans montant, un seul des quatre. `famille` est celle de la ligne
+ *  Désavantage, sans montant, un seul des quatre ; aucun pour une bande nue, que borne son `seuil`. `famille` est celle de la ligne
  *  émise (`LDB 14 l.48`) ; `seuil` fait de la rangée un PALIER (`palierSchema`) de la grandeur qui la sélectionne
  *  (cibles, attaquants), `plafond` en est le plafond en facteur de la Portée d'une bande de tir, `plafondMetres` en
  *  mètres ; `canal` borne la rangée aux attaques de sa portée, absente elle les vise toutes ; `engageeAvec` nomme les
@@ -97,8 +104,9 @@ const rangeeSchema = nommerChamps(z.strictObject({
   when: conditionDuTestSchema.optional(),
   mendicite: z.literal(true).optional(),
 }).superRefine((r, ctx) => {
-  if ([r.palier, r.valeur, r.dr, r.sens].filter((x) => x !== undefined).length !== 1)
-    ctx.addIssue({ code: 'custom', path: ['palier'], message: `rangée « ${r.id} » : exactement un de \`palier\`, \`valeur\`, \`dr\` ou \`sens\`.` });
+  const montants = [r.palier, r.valeur, r.dr, r.sens].filter((x) => x !== undefined).length;
+  if (montants > 1 || (montants === 0 && r.seuil === undefined))
+    ctx.addIssue({ code: 'custom', path: ['palier'], message: `rangée « ${r.id} » : exactement un de \`palier\`, \`valeur\`, \`dr\` ou \`sens\`, ou aucun sur une bande à \`seuil\`.` });
   if (r.plafond !== undefined && r.plafondMetres !== undefined)
     ctx.addIssue({ code: 'custom', path: ['plafondMetres'], message: `rangée « ${r.id} » : \`plafond\` ou \`plafondMetres\`, pas les deux.` });
 }), {
@@ -133,6 +141,9 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   test: testFixeAVoiesSchema,
   /** LDB 09 l.91 */
   siReticente: z.literal(true).optional(),
+  /** LDB 09 l.170-176 ; EDO 11 l.89-95 */
+  ...cibleEtendueSchema.partial().shape,
+  structure: ref('structure').optional(),
 }).superRefine((t, ctx) => {
   if (t.siReticente && !t.test.opposed)
     ctx.addIssue({ code: 'custom', path: ['siReticente'], message: `test « ${t.id} » : seul un Test opposé dépend de la réticence de l’auditoire.` });
@@ -145,6 +156,8 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   maison: { label: 'arbitrage maison' },
   test: { label: 'Test' },
   siReticente: { label: 'Opposé à une assistance réticente seulement' },
+  ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
+  structure: { label: 'Ce qui cède à qui l’enfonce' },
 });
 
 /** Champs qu'une variante de `regles.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
@@ -196,10 +209,16 @@ const doc = document(
     /** LDB 15 l.82 ; CRB 032 l.43 */
     reductionDeChute: quantiteDuTestSchema.optional(),
     degatsDeChute: degatsDeChuteSchema.optional(),
+    /** EDOC 07 l.328 */
+    chuteDuSautManque: z.number().int().positive().optional(),
     /** CRB 032 l.23, l.39 */
     sautAuMouvement: sautAuMouvementSchema.optional(),
     /** AA 09 l.114, l.124-136 */
     desarconnement: desarconnementSchema.optional(),
+    /** EDOC 07 l.180-182 */
+    traine: traineSchema.optional(),
+    /** LDB 15 l.80 */
+    lachePrise: refs('etat', { min: 1 }).optional(),
     /** AA 09 l.40 */
     tirEnSelle: tirEnSelleSchema.optional(),
     /** AA 09 l.56-59 */
@@ -244,7 +263,8 @@ const doc = document(
     /** CRB 070 l.123 */
     grimoireSurincante: z.boolean().optional(),
     /** LDB 46 l.89 ; VDM 02 l.157 ; CRB 070 l.127-129 */
-    influenceCorruptrice: enumNomme({ unitesA8: 'Le dé des unités à 8', testRate: 'Tout Test raté', tableRelevee: 'La table mineure relevée à la majeure' }).optional(),
+    influenceCorruptrice: influenceCorruptriceSchema.optional(),
+    contrecoupDuChaos: contrecoupSchema.optional(),
     /** VDM 02 l.205-215 ; CRB 070 l.81-91 */
     table: ref('tableDeSurincantation').optional(),
     /** CRB 070 l.75 */
@@ -329,8 +349,11 @@ const doc = document(
     chuteSansCritique: { label: 'Chute sans Coup critique', hint: 'Vrai : à 0 Blessure, la privation n’inflige aucun Coup critique mais sa conséquence propre, chaque échec retirant ses Blessures à mesure' },
     reductionDeChute: { label: 'Réduction de la chute', hint: 'Les mètres que retire de la hauteur effective le Test d’une chute volontaire' },
     degatsDeChute: { label: 'Dégâts de chute', hint: 'Les Dégâts d’une chute, réduits par le seul Bonus d’Endurance, et ce qui suit une perte plus grande que lui' },
+    chuteDuSautManque: { label: 'Chute du saut manqué (m)', hint: 'La hauteur dont tombe qui manque son saut vers un véhicule ou une monture en marche, ou perd sa selle à qui l’y rejoint' },
     sautAuMouvement: { label: 'Saut au Mouvement', hint: 'La distance que couvre le Test de saut réussi et sa Difficulté selon le Mouvement ; vide : un tiers du Mouvement sans Test' },
     desarconnement: { label: 'Désarçonnement', hint: 'La hauteur dont tombe le cavalier, et les États qui le font tomber' },
+    traine: { label: 'Traîné au sol', hint: 'Ce que subit le cavalier tombé le pied pris dans l’étrier' },
+    lachePrise: { label: 'États qui font lâcher prise', hint: 'Qui en subit un sur une paroi ou une échelle tombe de la hauteur où il est' },
     tirEnSelle: { label: 'Tir en selle', hint: 'Les côtés où tire un cavalier, selon les mains de son arme' },
     elanEnSelle: { label: 'Avantage en selle', hint: 'Ce qu’il faut au cavalier pour combiner son Avantage à celui de sa monture dressée pour la guerre' },
     renversement: { label: 'Renversement', hint: 'Ce que subit une créature que renverse une Charge de cavalerie de choc' },
@@ -356,7 +379,8 @@ const doc = document(
     drApresContreSort: { label: 'DR après un Contre-sort perdu', hint: 'Le DR que garde le Sort que le Contre-sort n’a pas dissipé' },
     niDuGrimoire: { label: 'NI au grimoire', hint: 'Les modificateurs du NI d’un Sort lu au grimoire' },
     grimoireSurincante: { label: 'Surincantation au grimoire', hint: 'Vrai : un Sort lu au grimoire se surincante' },
-    influenceCorruptrice: { label: 'Influence corruptrice', hint: 'Ce que fait la proximité d’une Influence corruptrice : ce qui déclenche une Incantation Imparfaite, ou la table où elle se lit' },
+    contrecoupDuChaos: { label: 'Contrecoup des Sorts du Chaos', hint: 'Ce que lancer ou focaliser un Sort du Chaos fait risquer au lanceur, sous sa règle optionnelle' },
+    influenceCorruptrice: { label: 'Influence corruptrice', hint: 'Ce que fait la proximité d’une Influence corruptrice au Test d’Incantation ou de Focalisation' },
     table: { label: 'Table de Surincantation', hint: 'La table où se dépense le surplus d’un Sort, colonne Dégâts comprise ; absente : un pas par +2 DR, et le DR s’ajoute aux Dégâts d’un Projectile magique' },
     plafond: { label: 'Plafond de Surincantation', hint: 'Le plus grand nombre de DR dépensés en Surincantation ; absent : sans plafond' },
     reserve: { label: 'Réserve de Focalisation', hint: 'Ce que sert la réserve de Focalisation, et comment' },

@@ -4,7 +4,7 @@ import { nommerChamps } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { trappingCategorieSchema } from './trappings';
+import { trappingCategorieSchema } from '../grammaire/valeurs';
 
 export const file = 'merchantFamilies.json';
 export const famille = 'entite';

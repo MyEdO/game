@@ -7,8 +7,7 @@ import { listeSansCle } from './liste-sans-cle';
 import { qualityRefSchema } from './reference';
 import { ref, refs } from './ref';
 import { INSTANCIABLE_PAR_ID } from './sousListes';
-import { availabilitySchema, moneySchema } from './valeurs';
-import { trappingCategorieSchema } from '../defs/trappings';
+import { availabilitySchema, moneySchema, trappingCategorieSchema } from './valeurs';
 
 /** Qualités de Fabrication que porte au moins tout objet vendu, hors des catégories, des groupes et des objets que les
  *  `sauf…` nomment. HEPG 09 l.5 */

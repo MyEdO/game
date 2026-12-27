@@ -37,17 +37,22 @@
  * `flowTypes`), les porteurs à bord (`shipCrew`), le train de vie (`trainDeVie`), les gages (`gages`), les exploitations (`exploitations`), le travail des compagnies (`travailDesCompagnies`), la bourse (`bourseFlow`), `pendings` et les PNJ de la scène (`monde/sceneNpc`,
  * `monde/resolveursDuNarratif`).
  */
+import { reunirLesBourses } from '../engine/bourse';
 import { isWeatherWarded, mettreALAbri, perilDExposition } from '../engine/exposure';
 import { fateSaveOrDie } from '../engine/fortune';
 import { attendSonDestin } from './combat/hitModifiers';
 import { severiteDExposition, type Weather } from '../engine/travelStages';
 import { isIndoor } from './monde/scene';
-import { meteoDuLieu, tempsSubiPar } from './meteoDuLieu';
-import { engagerLesRecueillis, porteursABord, tickCampaignVesselWeek } from './shipCrew';
+import {
+  meteoDuLieu,
+  rendreLeCiel,
+  tempsSubiPar,
+} from './meteoDuLieu';
+import { engagerLesRecueillis, porteursABord, reposerLesBlesses, tickCampaignVesselWeek } from './shipCrew';
 import { cloreLAventureDesRunes } from './defautsDeRune';
 import { jugerLesTrainsDeVie } from './trainDeVie';
 import { soignerLesCompagnies } from './medicFlow';
-import { reglerLesGages } from './gages';
+import { reglerLesGages, repasPayes } from './gages';
 import { suivreLesAffiches } from './recrutement';
 import { noterLesExploitations } from './exploitations';
 import { payerLeTravail } from './travailDesCompagnies';
@@ -69,7 +74,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { aubeApresNuits, dawnMinute, dayIndex, joursParSemaine, MINUTES_PER_DAY, semainesCompletes, toDate } from '../engine/clock';
 import { faitsDuRecalcul } from '../engine/faitsDeJauge';
 import { desDuRecalcul, type DeDuRecalcul } from './jaugesALaPorte';
-import { jaugesTenues, reglerLesJauges, type Jauge } from '../engine/jauges';
+import { jaugesTenues, reglerLesJauges, relacherLesTenues, type Jauge } from '../engine/jauges';
 import {
   dailyFoodUpkeep,
   dailyWaterUpkeep,
@@ -91,7 +96,8 @@ import {
   type GardeManger,
   type LotDeVivres,
 } from '../engine/provisions';
-import { faitsDesVivres, navireVise } from './navireOps';
+import { coqueVisee, faitsDesVivres, navireVise } from './navireOps';
+import { persistHullWounds } from './seaVoyageFlow';
 import { rendreLesAvaries } from './reparationEnRoute';
 import { peutTenter, testValue } from '../engine/skills';
 import { estUnAnimal, HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
@@ -105,7 +111,9 @@ import {
   removeActiveEffects,
   syncDerivedConditions,
   finDEffet,
+  suivreLaSuspension,
 } from '../engine/conditions';
+import { prisesEntieres, recomputeLoadout, retirerLesUnites } from '../engine/items';
 import {
   type CastPenalty,
   type Combatant,
@@ -123,6 +131,7 @@ import { openSequence, rollStep, type LigneMontee } from './rollSeam';
 import { compteurDeSequence } from './cascade';
 import {
   applyRecoveryDay,
+  cureDiseases,
   cloreLEtapeDeRepos,
   reposeDepuisLAube,
   dailyDiseaseUpkeep,
@@ -138,7 +147,7 @@ import { tickTraumaRecovery } from '../engine/trauma';
 import { applyOps } from '../engine/ops';
 import { rechargerPourLAventure } from '../engine/recharge';
 import { traitCapability } from '../engine/traits/dispatch';
-import { fireWakeTriggers } from './clockHooks';
+import { coquesHorsBataille, fireWakeTriggers } from './clockHooks';
 import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
 import { bus, EVT } from './bus';
@@ -146,6 +155,7 @@ import { harmoniserLesBetes } from './dressageDInterlude';
 import { apportsEffectifs, entrepriseDe, entrepriseEnFonction, etablissementsDEntreprise } from './entreprises';
 import { estALOeuvre, marquesActives } from '../engine/croissances';
 import { memeVille } from '../engine/factions';
+import { eprouverLaRegion, finitHorsDeSaRegion } from './maladiesDeRegion';
 import {
   compagnieAuMonde,
   compagnieParId,
@@ -172,6 +182,8 @@ import {
   type ServiceDuLieu,
 } from './lieuDeLaReserve';
 import { cotisationDeLaCompagnie, faitsDuMouvement, payFromGroup, refusDuMontant, type Cotisation } from './bourseFlow';
+import { eauDuLieu } from './etatsPosesDesLieux';
+import { lieuDuFret } from './etatsDesLieux';
 import { contagionsDesCouchages, deferredUpkeepSteps, etapesDuCamp, serviceBrass, type PendingRest } from './restFlow';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { estVivante } from '../engine/possession';
@@ -219,6 +231,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { aDessouler, modificateursDuDessoulage } from '../engine/drunkenness';
 import { matinDe, nourrirLesObjets } from '../engine/magieDesObjets';
+import { tempsSuspendu } from '../engine/suspension';
 
 /** Un membre de la réserve soumis à l'entretien et ce que lui sert chacun de ses logements ; `membre` se relit après une
  *  note impayée (`sejourClos`). */
@@ -284,8 +297,8 @@ const minuitNonEntretenu = (s: Pick<Jeu, 'lastUpkeepDay'>): number => (s.lastUpk
 
 /** Fait vivre aux maladies le pas d'horloge parti de la minute `depuis` : celles d'une fiche suivie jusqu'au minuit que
  *  l'entretien doit encore (`minuitNonEntretenu`), celles de l'équipage collectif jusqu'à l'heure, leurs minuits et ses repas à
- *  l'escale compris. Sous `maladie-mode` éteinte, une fiche ne vit pas ce temps, qui ne lui sera plus dû. Ce qu'elles doivent
- *  s'ouvre à la porte (`avecLesDus`) ; les lignes attendent le prochain bilan. LDB 20 l.10-14 ; MDG 14 l.39, l.208, l.232 */
+ *  l'escale compris. Sous `maladie-mode` éteinte, ou son temps suspendu, une fiche ne vit pas ce temps, qui ne lui sera plus dû. Ce qu'elles doivent
+ *  s'ouvre à la porte (`avecLesDus`) ; les lignes attendent le prochain bilan. LDB 20 l.10-14 ; MDG 14 l.39, l.208, l.232 ; ADE3 47 l.57 */
 export function vivreLesMaladiesDuPas(get: Get, set: Set, depuis: number): void {
   const { gameTime, vessel, catalogue: cat } = get();
   const jusqua = Math.min(gameTime, minuitNonEntretenu(get()));
@@ -296,7 +309,7 @@ export function vivreLesMaladiesDuPas(get: Get, set: Set, depuis: number): void 
     const lignes: LigneDEntretien[] = [];
     surLesPorteursDHorloge(get, set, (h, { suivi, sceneId }) => {
       if (!suivi || h.dead || attendSonDestin(get(), h) || !(h.diseases?.length || h.finsDeSymptome)) return false;
-      if (eteinte) for (const dz of h.diseases ?? []) dz.vecueJusqua = gameTime;
+      if (eteinte || tempsSuspendu(h)) for (const dz of h.diseases ?? []) dz.vecueJusqua = gameTime;
       else {
         const defer = differer(h, sceneId);
         lignes.push(...lignesDEntretien(vivreLesMaladiesDeLaFiche(h, { depuis, jusqua }, tempsALEntretien(defer, cat), defer, incubation && ((id) => incubation(h.id, id)), cat, perdre), h.id));
@@ -317,25 +330,28 @@ export function vivreLesMaladiesDuPas(get: Get, set: Set, depuis: number): void 
 }
 
 /** Joue `geste` sur chaque porteur que l'horloge suit : le groupe, les réservistes suivis (MyEdO/game#5302), les détenus,
- *  les bêtes et serviteurs suivis (`betesEntretenues`, #6159, #6536, #7726), les combattants d'une bataille en cours et les fiches de PNJ
- *  gardées. `geste` reçoit si l'entretien suit aussi ce porteur (un adversaire n'en est pas) et la scène qui garde sa fiche ; il
- *  rend `true` s'il a touché son porteur ; l'état s'écrit alors. */
+ *  les bêtes et serviteurs suivis (`betesEntretenues`, #6159, #6536, #7726), la coque du trajet et celle du navire de campagne, les combattants
+ *  d'une bataille en cours, les fiches de PNJ gardées et, hors d'une bataille, la coque du trajet. `geste` reçoit si l'entretien suit aussi ce porteur (un adversaire n'en
+ *  est pas) et la scène qui garde sa fiche ; il rend `true` s'il a touché son porteur ; l'état s'écrit alors. */
 function surLesPorteursDHorloge(get: Get, set: Set, geste: (h: Combatant, place: { suivi: boolean; sceneId?: string }) => boolean): void {
   const reserve = reserveSoumiseALEntretien(get()).map((m) => m.heros);
   const detenus = get().detenus.map((d) => d.heros);
   const gardees = fichesGardees(get());
   // Chaque porteur une fois, sur sa copie vivante : un héros ou un PNJ de scène en bataille l'est par sa copie, que la
   // sortie de rencontre reporte sur sa fiche (`REPORT_DE_COMBATTANT`).
-  const suivis = [...get().party, ...reserve, ...detenus, ...betesEntretenues(get()).map((b) => b.heros), ...gardees.map((g) => g.fiche)];
+  const coques = coquesHorsBataille(get());
+  const suivis = [...get().party, ...reserve, ...detenus, ...betesEntretenues(get()).map((b) => b.heros), ...coques, ...gardees.map((g) => g.fiche)];
   const idsSuivis = new Set(suivis.map((h) => h.id));
   let touche = false;
   for (const h of avecLaBataille(get(), suivis)) {
     touche = geste(h, { suivi: idsSuivis.has(h.id), sceneId: gardees.find((g) => g.fiche.id === h.id)?.sceneId }) || touche;
   }
   if (touche) {
+    const { travelPlan } = get();
     const { compagnies, detenus: gardes } = ecrireActeur(get(), [...reserve, ...detenus].map((h) => h.id), (h) => h);
-    set({ party: [...get().party], compagnies, detenus: gardes, possessions: possessionsDesBetesTouchees(get()) });
+    set({ party: [...get().party], compagnies, detenus: gardes, possessions: possessionsDesBetesTouchees(get()), ...(travelPlan?.vehicle && coques.includes(travelPlan.vehicle) ? { travelPlan: { ...travelPlan } } : {}) });
     garderSousLeursScenes(get, set, gardees);
+    for (const coque of coques) persistHullWounds(get, set, coque);
   }
 }
 
@@ -351,19 +367,27 @@ const contrecoupEchu = (a: number) => (p: CastPenalty): boolean => p.untilTime !
 /** Un État d'horloge échu à la minute `a`. LDB 72 l.18 */
 const etatEchu = (a: number) => (x: ConditionInstance): boolean => x.untilTime != null && x.untilTime <= a;
 
+/** L'objet resté hors du monde à son échéance `jusquA`, passée à la minute `a`. VDM 08 l.484 */
+const horsDuMondeEchu = (a: number) => (i: ItemInstance): boolean => i.horsDuMonde?.jusquA !== undefined && i.horsDuMonde.jusquA <= a;
+
+/** L'état qu'un sort a posé sur l'objet (`ItemInstance.etat`) échoit-il à la minute `a` ? LDB 47 l.97 ; ISS 14 l.19 */
+const etatDObjetEchu = (a: number) => (i: ItemInstance): boolean => (i.etat?.jusquA ?? Infinity) <= a;
+
 /** Une purge d'horloge est-elle due chez `h` d'ici la minute `a` (`purgerLHorlogeDuPorteur`), lue sur ses prédicats
- *  d'échéance : contrecoup, effet, État ou pion lié échu, ou péril d'exposition à rejuger. #6400 */
+ *  d'échéance : contrecoup, effet, État ou pion lié échu, objet perdu hors du monde (`horsDuMondeEchu`), ou péril d'exposition à rejuger. #6400 */
 export function purgeDHorlogeDue(h: Readonly<Combatant>, a: number): boolean {
   return (h.castPenalties ?? []).some(contrecoupEchu(a))
+    || (h.items ?? []).some((i) => horsDuMondeEchu(a)(i) || etatDObjetEchu(a)(i))
     || (h.activeEffects ?? []).some((e) => echuAHorloge(a)(e) || perilDExposition(e))
     || h.conditions.some((x) => etatEchu(a)(x) || !!x.pionsLies?.some(pionLieEchu(a)));
 }
 
 /** Ce qui, chez `h`, est échu à la minute `a` : contrecoups, effets (`echoirLesEffets` : le « + » gelé, le reste
- *  retiré, fins jouées) et États d'horloge. Rend le journal, et si un gel a muté le porteur sans rien dire. */
+ *  retiré, fins jouées), États d'horloge et objets restés hors du monde (`horsDuMondeEchu`), perdus. Rend le journal, et si un gel a muté le porteur sans rien dire. */
 function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): { lignes: EntreeDuJournal[]; mute: boolean } {
   const { catalogue: cat } = get();
   const lignes: EntreeDuJournal[] = [];
+  const repoussees = suivreLaSuspension(h, a);
   const exp = (h.castPenalties ?? []).filter(contrecoupEchu(a));
   const abri: Applique = [];
   if (exp.length) {
@@ -394,9 +418,19 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   const sortie: Applique = [];
   echoirPionsLies(h, a, sortie, cat);
   lignes.push(...sortie, ...purgerLesEtats(h, echu, cat));
+  // DSLF 018 l.51
+  const rendus = (h.items ?? []).filter((i) => i.horsDuMonde?.rendu && horsDuMondeEchu(a)(i));
+  for (const it of rendus) delete it.horsDuMonde;
+  if (rendus.length) reunirLesBourses(h);
+  if (rendus.length) recomputeLoadout(h, cat);
+  for (const it of (h.items ?? []).filter(horsDuMondeEchu(a))) {
+    if (h.items!.includes(it)) retirerLesUnites(h, prisesEntieres(h, [it]), lignes, { entite: { kind: 'sort', id: it.horsDuMonde!.sort } }, cat);
+  }
+  const libres = (h.items ?? []).filter(etatDObjetEchu(a));
+  for (const it of libres) delete it.etat;
   // LDB 20 l.170
   lignes.push(...syncDerivedConditions(h, cat));
-  return { lignes, mute: reveilDiffere || geles.length > 0 };
+  return { lignes, mute: repoussees || reveilDiffere || geles.length > 0 || rendus.length > 0 || libres.length > 0 };
 }
 
 /** La purge d'horloge de `h` à l'instant `a` d'un Round écoulé hors combat (`reprendreEntretienDesRounds`) ou d'une
@@ -430,11 +464,27 @@ export function dissipationsEnAttente(get: Get): LigneDEntretien[] {
  *  mer diffèrent l'entretien à la cascade de nuit). Les lignes attendent le prochain bilan. */
 export function purgeSurAvanceDHorloge(get: Get, set: Set, minutes: number): void {
   rouvrirLesPremiersDuJour(get, set, minutes);
+  rendreLeCiel(get, set);
   dissipationsEnAttente(get).push(
     ...purgeClockEffects(get, set, minutes),
+    ...lignesDEntretien(purgerLesEffetsDuNavire(get, set)),
     ...lignesDEntretien(jeterLesVivresPourris(get, set)),
     ...lignesDEntretien(engagerLesRecueillisEchus(get, set)),
   );
+  const { vessel, gameTime } = get();
+  const jauges = vessel && relacherLesTenues(vessel.jauges, gameTime);
+  if (vessel && jauges && jauges !== vessel.jauges) set({ vessel: { ...vessel, jauges } });
+}
+
+/** Dissipe les effets échus que porte le navire de campagne hors de la bataille, qui purge sa propre coque. HEPG 46 l.137 */
+function purgerLesEffetsDuNavire(get: Get, set: Set): EntreeDuJournal[] {
+  const { vessel, gameTime } = get();
+  if (!vessel?.effets?.some(echuAHorloge(gameTime))) return [];
+  const visee = coqueVisee(get, set);
+  if (!visee) return [];
+  const { lignes } = purgerLHorlogeDuPorteur(get, set, visee.coque, gameTime);
+  visee.persister([]);
+  return lignes;
 }
 
 /** Au changement de jour, puis à l'aube, ce qui s'évite une fois par période s'évite de nouveau (`eviterLePremier`).
@@ -479,7 +529,7 @@ const rechargee = (it: ItemInstance): ItemInstance => {
 };
 
 /** Rend leurs usages par aventure aux objets de chaque héros placé (`herosPlaces`), aux `items` de chaque possession non détruite, à la pièce d'un engin
- *  et à celles du navire de campagne (MyEdO/game#7464 ; #6267), mène à terme les défauts de rune (`cloreLAventureDesRunes`), et purge des héros, des bêtes et des serviteurs les effets « pour la prochaine aventure » (`ActiveEffect.duration.scale === 'adventure'` —
+ *  et à celles du navire de campagne (MyEdO/game#7464 ; #6267), mène à terme les défauts de rune (`cloreLAventureDesRunes`), et purge des héros, des bêtes et des serviteurs les effets d'une aventure (`ActiveEffect.duration.scale === 'adventure'` —
  *  LDB 23 l.209/218/234 : Entraînement au Combat, Observer une cible, Réputation ; l'échange de ravitaillement et le
  *  blocus et le Guet renforcé des lieux, Lustria 86 l.37, Lustria 87 l.75, DSLF 084 l.18 ; les réparations de fortune du navire, DPG 28 l.25) : la borne « fin d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE
  *  ouverture d'interlude (`ouvrirLInterlude`, seul appelant). RENVOIE les dissipations, déjà au journal. */
@@ -667,9 +717,17 @@ export function enfilerLEntretien(get: Get, set: Set, etapes: readonly BuiltCasc
 /** Le Test d'entretien DIFFÉRÉ du héros `h` au jour `d`, sinon à celui de la minute où il est dû (`testDEntretien`), remis à `onDeferTest` (cascade de nuit, pas
  *  d'horloge) au lieu d'être roulé ici (sinon témoin pré-résolu). Le Test
  *  d'un membre hors du groupe, que personne ne voit (`estMembreHorsGroupe`), s'ouvre à son instant par la porte des
- *  jets (`openSequence`) : ses conséquences précèdent les actes qui le suivent dans la boucle. MyEdO/game#5803 */
+ *  jets (`openSequence`) : ses conséquences précèdent les actes qui le suivent dans la boucle. La maladie dont la région est quittée
+ *  finit sans son Test (`finitHorsDeSaRegion`). MyEdO/game#5803 ; Lustria 79 l.126 */
 export function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest: (t: DeferredUpkeepTest) => void, cat: Catalogue): UpkeepDeferTest {
   return (spec, minute) => {
+    if ((spec.kind === 'epreuve-de-maladie' || spec.kind === 'maladie-fin-de-duree') && finitHorsDeSaRegion(get(), h.id, String(spec.meta?.diseaseName))) {
+      const lignes = lignesDEntretien(cureDiseases(h, 1, String(spec.meta?.diseaseName), undefined, cat), h.id);
+      set(touchActors(get()));
+      ecrireLesLignes(get, lignes);
+      dissipationsEnAttente(get).push(...lignes);
+      return;
+    }
     const test = testDEntretien(h, minute === undefined ? d : dayIndex(minute), spec, tempsDuVoyageur(get(), h.id), cat);
     if (!estMembreHorsGroupe(get(), h.id)) return onDeferTest(test);
     openSequence(get, set, { title: dataLabel(spec.label), purpose: 'upkeep', steps: nightBands(deferredUpkeepSteps(get(), [test], compteurDeSequence(get(), 'upkeep'), cat)) });
@@ -769,6 +827,7 @@ function journeeDuCorps(
   c: Combatant, d: number, maintenant: number, defer: UpkeepDeferTest, soin: boolean, peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
   perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
 ): EntreeDuJournal[] {
+  if (tempsSuspendu(c)) return []; // ADE3 47 l.57
   delete c.dosesDuJour;
   if (c.protectionsDeMaladie) c.protectionsDeMaladie = c.protectionsDeMaladie.filter((p) => p.jour >= d - 1);
   const lignes = [
@@ -858,7 +917,7 @@ export function runDailyUpkeep(
     /** Le camp de la compagnie du groupe à l'aube du jour `day` : ses `campeurs`. LDB 09 l.554 ; MyEdO/game#5859 */
     onCamp: (campeurs: Combatant[], day: number) => void },
 ): LigneDEntretien[] {
-  const absent = (c: Readonly<Combatant>): boolean => !!c.dead || attendSonDestin(get(), c);
+  const absent = (c: Readonly<Combatant>): boolean => !!c.dead || tempsSuspendu(c) || attendSonDestin(get(), c); // ADE3 47 l.57
   /** `c` jeûne-t-il (`jeuneurs`) le jour qui finit à `minuit`, pendant le repos ? */
   const jeune = (c: Readonly<Combatant>, minuit: number): boolean => !!opts.jeuneurs?.has(c.id) && minuit > (opts.reposDepuis ?? minuit);
   // Dissipations d'effets d'horloge : au FRANCHISSEMENT de jour, elles font partie du rapport
@@ -947,6 +1006,8 @@ export function runDailyUpkeep(
   const aBord = get().travelPlan?.sea != null;
   const waterLitres = aBord ? get().vessel?.waterLitres : undefined;
   const eauDuPays = regle('penurie-d-eau', cat) !== true;
+  /** L'eau que donne le lieu `lieu`, sinon le pays. LDB 48 l.712 ; LDB 49 l.20 */
+  const eauAuLieu = (lieu: IdDeLieu | undefined): boolean => (lieu === undefined ? undefined : eauDuLieu(etat, lieu)) ?? eauDuPays;
   // Lustria 88 l.68 ; LSS 36 l.15
   const auMonde = [...party, ...servicesDeLaReserve.map(({ membre }) => membre.heros).filter((h) => idsAuMonde.has(h.id))];
   const compagniesDe = (tient: (h: Combatant) => boolean): ReadonlySet<IdDeCompagnie | undefined> => new Set(auMonde.filter(tient).map((h) => compagnieParHeros.get(h.id)));
@@ -973,7 +1034,7 @@ export function runDailyUpkeep(
     const parJour = depensesDatees.get(id) ?? new Map<number, number>();
     depensesDatees.set(id, parJour.set(jour, (parJour.get(jour) ?? 0) + brass));
   };
-  const couvertDuTour: CouvertDuJour | undefined = etat.reglageDuTour?.giteEtCouvert && 'paye';
+  const couvertDuTour: CouvertDuJour | undefined = repasPayes(etat) ? 'paye' : undefined;
   const expulses = new Set<ServicesDuMembre>();
   // LDB 08 l.112 ; MyEdO/game#5906
   const travailDuMembre = new Map(etat.compagnies.flatMap((c) => Object.entries(c.travail?.depuis ?? {})));
@@ -1168,7 +1229,7 @@ export function runDailyUpkeep(
         const defer = differe(get, set, h, d, opts.onDeferTest, cat);
         const lignesDuJour = journeeDuHeros(h, {
           gardeManger: jeune(h, minuit) ? AUCUNS_VIVRES : nourris.has(h.id) || assure(h) ? vivresDuGroupe : cale && duGroupe ? rationsDeLaCale(cale, minuit, cat) : vivresDuVoyageur(get, h, tableDe(h), cat),
-          hasWater: abreuvees.has(compagnie) || (duGroupe && waterLitres != null ? waterLitres > 0 : eauDuPays),
+          hasWater: abreuvees.has(compagnie) || (duGroupe && waterLitres != null ? waterLitres > 0 : duGroupe ? eauAuLieu(lieuDuFret(etat)) : eauDuPays),
           soigne: soigne(h, { bande: compagnie }, reposeDepuisLAube(d - 1, reposDepuis, cat)),
           joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(get, h.id),
           ...(incubation ? { peutDeclarer: (maladieId: string) => incubation(h.id, maladieId) } : {}),
@@ -1191,7 +1252,7 @@ export function runDailyUpkeep(
           for (const c of contagionsDesCouchages(service!.nuit, prise, h, dayIndex(debut), cat)) contagion(c);
         }
         const lignesDuJour = journeeDuHeros(h, {
-          gardeManger: nourris.has(h.id) || (!lieu && assure(h)) ? vivresDuGroupe : vivresDuVoyageur(get, h, tableDe(h), cat), hasWater: eauDuPays || (!lieu && assure(h)), soigne: soigne(h, lieu, !nourriParSonTravail(h.id, minuit)),
+          gardeManger: nourris.has(h.id) || (!lieu && assure(h)) ? vivresDuGroupe : vivresDuVoyageur(get, h, tableDe(h), cat), hasWater: eauAuLieu(borne?.noeud.lieu) || (!lieu && assure(h)), soigne: soigne(h, lieu, !nourriParSonTravail(h.id, minuit)),
           joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(get, h.id),
         }, d, gameTime, defer, cat, perdre);
         entretienDesPlaies(h, d, defer);
@@ -1274,7 +1335,7 @@ export function runDailyUpkeep(
         }
       }
       lines.push(...harmoniserLesBetes(get, set));
-      if (!quotidien && d === etat.lastNightDay && bandesDuJour[0]?.compagnie === etat.compagnieDuGroupe) lines.push(...fireWakeTriggers(get, party));
+      if (!quotidien && d === etat.lastNightDay && bandesDuJour[0]?.compagnie === etat.compagnieDuGroupe) lines.push(...fireWakeTriggers(get, set, party));
     }
     if (d <= derniereAube || d > jourDeLaDerniereAube) continue;
     const aube = d * MINUTES_PER_DAY + minuteDAube;
@@ -1312,7 +1373,7 @@ export function runDailyUpkeep(
       dormirLaBete(heros, d);
     }
     set({ possessions: possessionsDesBetesTouchees(get()) });
-    lines.push(...fireWakeTriggers(get, dormeurs));
+    lines.push(...fireWakeTriggers(get, set, dormeurs));
     // LDB 09 l.554 ; Lustria 83 l.17 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17
     for (const compagnie of compagniesAuMonde) {
       const campeurs = servicesDeLaReserve.flatMap(({ membre }) =>
@@ -1434,6 +1495,7 @@ export function runDailyUpkeep(
     for (const [id, part] of Object.entries(nuitPayee ?? {})) dater(id, today, toBrass(part));
     garderSousLeursScenes(get, set, gardees);
     if (reposDesGardes.length) get().ecrireAuJournal(reposDesGardes);
+    lines.push(...lignesDEntretien(reposerLesBlesses(get, set, today - last)));
     lines.push(...lignesDEntretien(tickCampaignVesselWeek(get, set, today, (de) => opts.onDeferTest({ ...de, heroId: WORLD_STEP_OWNER, day: today }))));
     lines.push(...reglerLesGages(get, set, today).map(({ entree, compagnie }) => ({ entree, actorId: compagnie })));
     suivreLesAffiches(get, set, today);
@@ -1444,8 +1506,9 @@ export function runDailyUpkeep(
     }))), today, depensesDatees));
   }
   ecrireLesLignes(get, lines);
+  if (entretienDu) for (const id of compagniesAuMonde) eprouverLaRegion(get, set, id);
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);
   // les dissipations du jour font partie du bilan affiché ; MyEdO/game#5585
-  return [...(entretienDu ? purged : []), ...lines].filter(({ actorId }) => actorId === undefined
+  return [...(entretienDu ? [...purged, ...(dissipationsDHorloge.get(get)?.splice(0) ?? [])] : []), ...lines].filter(({ actorId }) => actorId === undefined
     || !(compagnieParId(etat, actorId) ? actorId !== etat.compagnieDuGroupe : estMembreHorsGroupe(etat, actorId)));
 }

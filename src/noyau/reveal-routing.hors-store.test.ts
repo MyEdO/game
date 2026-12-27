@@ -15,6 +15,7 @@ import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { critiqueAuDe } from '../engine/critical.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -36,7 +37,7 @@ describe('routage des révélations (spec coop §4bis)', () => {
   it('Critique ennemi↔ennemi → AUCUNE modale (journal seul)', () => {
     const log: EntreeDuJournal[] = [];
     applyCriticalToTarget(mkEnemy('e1'), 'corps', 0, log, banc.setState,
-      { ctx: { attackerId: 'e2', attackerKind: 'ennemi' }, get: banc.getState });
+      { prerolled: critiqueAuDe(mkEnemy('e1'), 'corps', 20), ctx: { attackerId: 'e2', attackerKind: 'ennemi' }, get: banc.getState });
     expect(banc.getState().pendingCascade).toBeNull();
     expect(log.length).toBeGreaterThan(0); // le détail vit dans le journal
   });
@@ -44,7 +45,7 @@ describe('routage des révélations (spec coop §4bis)', () => {
   it('un HÉROS inflige le Critique à un ennemi → séquence inline', () => {
     const log: EntreeDuJournal[] = [];
     applyCriticalToTarget(mkEnemy('e1'), 'corps', 0, log, banc.setState,
-      { ctx: { attackerId: 'h1', attackerKind: 'heros' }, get: banc.getState });
+      { prerolled: critiqueAuDe(mkEnemy('e1'), 'corps', 20), ctx: { attackerId: 'h1', attackerKind: 'heros' }, get: banc.getState });
     const crit = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'critique');
     expect(crit).toBeTruthy();
   });
@@ -53,7 +54,7 @@ describe('routage des révélations (spec coop §4bis)', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 3 });
     const log: EntreeDuJournal[] = [];
     applyCriticalToTarget(hero, 'corps', 0, log, banc.setState,
-      { ctx: { attackerId: 'e1', attackerKind: 'ennemi' }, get: banc.getState });
+      { prerolled: critiqueAuDe(hero, 'corps', 20), ctx: { attackerId: 'e1', attackerKind: 'ennemi' }, get: banc.getState });
     const crit = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'critique');
     expect(crit).toBeTruthy();
   });

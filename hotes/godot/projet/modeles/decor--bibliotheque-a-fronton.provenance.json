@@ -1,0 +1,13 @@
+{
+  "model": "decor--bibliotheque-a-fronton.glb",
+  "model_sha256": "a428da14ffcc3db60913809f6aef0ad2915e2bc4ae4c083cdce75ba4b14eace5",
+  "importe_le": "2026-12-26",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

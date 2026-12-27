@@ -126,7 +126,7 @@ describe('Clôture — le devis est ce que le geste applique', () => {
     const VIVRES = 'vivres-du-banc';
     const vivres = { id: VIVRES, type: 'trappings' as const, label: 'Vivres du banc', accord: 'masculinPluriel' as const, categorie: 'trapping' as const, subType: null,
       availability: 'commune' as const, qualities: [], price: null, capabilities: { isRations: true }, source: { book: 'livre-de-base', page: 1 } };
-    const rations = (banc: Banc) => JSON.stringify(banc.getState().party.map((h) => (h.items ?? []).filter(isRation)));
+    const rations = (banc: Banc) => JSON.stringify(banc.getState().party.map((h) => (h.items ?? []).filter((i) => isRation(i))));
     const [nourri, paye] = [true, false].map((gaspiller) => {
       const catalogue = catalogueAvec({ 'trappings.json': [vivres] }, sousLaRegle(gaspiller).composition);
       const veteran = heros('Vétéran', 1601, 3, { gold: 2, silver: 0, brass: 0 });

@@ -86,7 +86,7 @@ describe('Comète de Cassandora : l’attente', () => {
     lancer(banc);
     expect([perdu(banc, 'vise'), etats(banc, 'vise')]).toEqual([0, []]);
     expect(zones(banc)).toHaveLength(1);
-    expect(zones(banc)[0]).toMatchObject({ casterId: 'lanceur', rounds: 2, impact: { centre: { x: 12, y: 10 } } });
+    expect(zones(banc)[0]).toMatchObject({ casterId: 'lanceur', duration: { scale: 'rounds', left: 2 }, impact: { centre: { x: 12, y: 10 } } });
     expect(zones(banc)[0].tiles).toHaveLength(9);
   });
 

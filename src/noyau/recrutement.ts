@@ -10,7 +10,7 @@ import { dayIndex, joursParSemaine, semainesCompletes } from '../engine/clock';
 import { hashSeed } from '../engine/dice';
 import { fabriqueLocale } from '../engine/fabriqueDId';
 import { memeVille } from '../engine/factions';
-import { gagesConvenus, gagesHebdo } from '../engine/gages';
+import { contratDe, gagesHebdo } from '../engine/gages';
 import { entreeDeNarration, type RaisonDuRefus } from '../engine/journal';
 import { fromBrass, toBrass, type Money } from '../engine/money';
 import { nomOuAbsence } from '../engine/nom';
@@ -21,20 +21,21 @@ import { levelsForCareer, premierNiveau } from '../data/schemas/catalogue/porteu
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import { t } from '../i18n';
+import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { cotisationQuiPaieLeHeros, refusDuMontant } from './bourseFlow';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { especesQuiOffrent, newDraft } from './creation/brouillon';
 import { herosDeLEngagement, type RemplacantEngage } from './creation/engagement';
+import { caractereDe, caractereTire } from './caractereDesCompagnons';
 import { cleDuPosteARecruter, type Besoin, type PosteARecruter } from './besoinsDeCompagnie';
 import type { IdDeCandidat, IdDeCompagnie } from './designations';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { etablissementDuLieu } from './justiceFlow';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { recruterLeHeros, refusDeRecruter } from './partyFlow';
+import { recruterLeHeros, refusDeRecruter, type OptionsDeRecrutement } from './partyFlow';
 import { engagementDeLaRecrue } from './piloteDesCompagnies';
 import { sourceDeLaGraine } from './rollSeam';
 import { designeLeLieu, villeDuLieu } from './worldMap';
@@ -126,7 +127,7 @@ function leverLeCandidat(lire: Get, cle: string, metiers: readonly MetierDuPoste
   const { carriere, niveau } = sourceDeLaGraine(flux).parmi(metiers, t('recrutement.metier'))!;
   const employeur = c.affiche === undefined ? undefined : compagnieParId(lire(), c.affiche);
   const engagement = engagementDeLaRecrue(lire(), lire(), { carriere, niveau }, graine, employeur?.faction);
-  return engagement ? [{ ...c, id: cle, engagement: structuredClone(engagement) }] : [];
+  return engagement ? [{ ...c, id: cle, engagement: { ...structuredClone(engagement), ...caractereTire(lire(), cle) } }] : [];
 }
 
 /** Le hasard de la clé `cle` dans la partie : vrai à la chance `chance`, en pour cent. */
@@ -185,9 +186,12 @@ export const retirerLAffiche = (set: Set, a: Pick<AfficheDeRecrutement, 'compagn
 export const candidatsAuPoste = (s: Pick<Jeu, 'candidats'>, compagnie: IdDeCompagnie, lieu: IdDeLieu, poste: PosteARecruter): CandidatALaRoute[] =>
   s.candidats.filter((c) => c.lieu === lieu && memePoste(c.poste, poste) && !c.engage && (c.affiche === undefined || c.affiche === compagnie));
 
-/** Un candidat tel qu'on le lit : son nom, son métier, la Compétence du poste (aucune à qui entre dans les rangs) et sa valeur, ses gages de la semaine et ce
- *  qui refuse son engagement par la compagnie `compagnie`. */
-export interface CandidatEnVue { id: IdDeCandidat; heros: Combatant; metier: string; competence: { id: string; spec?: string } | undefined; valeur: number; cible: number; gages: Money; refus: RaisonDuRefus | null }
+/** Un candidat tel qu'on le lit : son nom, son métier, son trait de caractère s'il en a un, la Compétence du poste (aucune à qui entre dans les rangs) et sa valeur, ses gages de la semaine, l'avance de son
+ *  engagement (`contratDe`) et ce qui le refuse par la compagnie `compagnie`. */
+export interface CandidatEnVue { id: IdDeCandidat; heros: Combatant; metier: string; trait: PlayerText | null; competence: { id: string; spec?: string } | undefined; valeur: number; cible: number; gages: Money; avance: Money; refus: RaisonDuRefus | null }
+
+/** Un candidat s'engage à gages, à ceux qu'on lui a promis. */
+const optionsDuCandidat = ({ promis }: CandidatALaRoute): OptionsDeRecrutement => ({ aGages: true, ...(promis !== undefined && { promis }) });
 
 /** Le candidat `c` tel que le lit la compagnie `compagnie`. PUR. */
 export function candidatEnVue(s: EtatDuRecrutement, compagnie: IdDeCompagnie, c: CandidatALaRoute): CandidatEnVue {
@@ -195,10 +199,10 @@ export function candidatEnVue(s: EtatDuRecrutement, compagnie: IdDeCompagnie, c:
   const heros = futurHeros(cat)(c.engagement);
   const spec = 'activite' in c.poste ? travelActivitySpec(heros, activiteDuPoste(c.poste.activite, cat), {}, cat) : null;
   const niveau = garanti(levelsForCareer(heros.career ?? '', cat).find((l) => l.level === (heros.careerLevel ?? 1)), c.id, 'niveau du candidat');
-  const gages = gagesConvenus(niveau.status, c.promis, cat);
+  const { semaine: gages, avance } = contratDe(heros, niveau.status, cat, c.promis);
   return {
-    id: c.id, heros, metier: niveau.label, competence: spec?.test?.skill, valeur: spec?.value ?? 0, cible: spec?.refus ? 0 : spec?.target ?? 0, gages,
-    refus: refusDeRecruter(s, c.engagement, compagnie) ?? refusDuMontant(s, gages, cotisationQuiPaieLeHeros(s, compagnie, undefined)),
+    id: c.id, heros, metier: niveau.label, trait: caractereDe(heros, cat)[0]?.libelle ?? null, competence: spec?.test?.skill, valeur: spec?.value ?? 0, cible: spec?.refus ? 0 : spec?.target ?? 0, gages, avance,
+    refus: refusDeRecruter(s, c.engagement, compagnie, optionsDuCandidat(c)),
   };
 }
 
@@ -206,7 +210,7 @@ export function candidatEnVue(s: EtatDuRecrutement, compagnie: IdDeCompagnie, c:
  *  retire l'affiche qui l'amène ; rend s'il est engagé. LDB 75 l.5 */
 export function engagerLeCandidat(get: Get, set: Set, id: IdDeCandidat, compagnie: IdDeCompagnie): boolean {
   const c = garanti(get().candidats.find((x) => x.id === id), id, 'candidat à la route');
-  if (!recruterLeHeros(get, set, c.engagement, compagnie, { aGages: true, ...(c.promis !== undefined && { promis: c.promis }) })) return false;
+  if (!recruterLeHeros(get, set, c.engagement, compagnie, optionsDuCandidat(c))) return false;
   set((s: Jeu) => ({ candidats: s.candidats.map((x) => (x === c ? { ...x, engage: true as const } : x)) }));
   retirerLAffiche(set, { compagnie, lieu: c.lieu, poste: c.poste });
   return true;

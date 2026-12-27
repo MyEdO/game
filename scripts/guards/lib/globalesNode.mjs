@@ -369,14 +369,22 @@ export function sitesDeGlobalesNode(source, chemin, garde, analyse) {
   const liens = []
   const imports = []
   const expressions = []
+  // Les identifiants dont l'évaluation demandera le symbole, demandés au vérificateur en un lot.
+  const demandes = new Set()
+  const demander = (e) => { if (ts.isIdentifier(nu(e))) demandes.add(nu(e)) }
   const parcourir = (n) => {
     if (ts.isImportDeclaration(n)) imports.push(n)
     else if ((ts.isVariableDeclaration(n) || ts.isParameterDeclaration(n)) && n.initializer) liens.push([n.name, n.initializer])
     else if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.EqualsToken) liens.push([n.left, n.right])
-    if (produitTerminal(n)) expressions.push(n)
+    if (produitTerminal(n)) {
+      expressions.push(n)
+      demander(ts.isIdentifier(n) ? n : n.expression)
+    }
     n.forEachChild(parcourir)
   }
   parcourir(sf)
+  for (const lien of liens) lien.forEach(demander)
+  if (demandes.size) checker.getSymbolAtLocation([...demandes])
 
   const { valeursDe, sites } = pointFixe(imports, liens, symboleDe)
   const trouvees = new Set()

@@ -18,13 +18,14 @@ import type { IconId } from '../data/schemas/icons';
 import type { CharKey, Difficulty } from '../engine/types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { fromBrass, toBrass, type Money } from '../engine/money';
-import { evalCondition, type ConditionCtx, type FlowTest } from '../engine/flowCore';
+import { evalCondition, opsRetenues, type ConditionCtx, type FlowTest } from '../engine/flowCore';
 import { resoudreFlowTest, type ContexteDuTest } from '../engine/decisionDuTest';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { speakerEntity, type Dialogue, type DialogueChoice, type SceneEntity } from './monde/scene';
 import { nomDEntite } from './monde/sceneNpc';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
+import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Condition } from '../data/schemas/grammaire/mecanique';
@@ -35,16 +36,29 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { EtatDialogue } from './pendings';
 import { condCtx, conditionCtxDe, prixHorsChoix, refusDuPrix, type EtatDesConditions, type PrixResolu } from './bourseFlow';
 import { refusDOuvrirLeFlow, voiesDuTestDeFlux } from './combatEffects';
+import { engagementDuPersonnage, gagesDeLEngagement } from './creation/engagement';
 import { facteurDuPrixDesAliments, refusDuPrixDesAliments } from './opsDIntermede';
 import { refusDeLOffreDuService, servicesDuLieu } from './lieuFlow';
 import { ownsGroupDecision } from './netOwnership';
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
 import { surfaceTientLaMain } from './modalArbiter';
+import { nouvellesDuMonde, type Nouvelle } from './nouvelles';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeReponseDeDialogue } from './designations';
 import { sourceDeLaGraine } from './rollSeam';
+
+/** Les effets qu'une parole produit de loin ; toute autre réponse exige d'être sur place. VDM 07 l.382 */
+const EFFETS_DE_LA_PAROLE: ReadonlySet<unknown> = new Set(['setFlag', 'poserEtat', 'setObjective', 'clearObjective', 'poserAmbition', 'journal', 'document', 'revealClue', 'discreditClue', 'endDialogue']);
+
+/** Le dialogue `d` tel qu'il se tient de loin : les réponses sans prix ni effet sur le lieu ; un nœud qui n'en garde aucune offre de se taire. */
+function aDistance(d: Dialogue): Dialogue {
+  return { ...d, nodes: d.nodes.map((n) => {
+    const choices = n.choices.filter((c) => !c.prix && opsRetenues(c.flow, (x) => typeof x.type === 'string' && !EFFETS_DE_LA_PAROLE.has(x.type)).next().done);
+    return { ...n, choices: choices.length || !n.choices.length ? choices : [{ id: 'se-taire', label: t('dlg.seTaire') }] };
+  }) };
+}
 
 /**
  * OUVRE une conversation : l'état de dialogue AVEC sa `session`. Couture UNIQUE de tous les ouvreurs
@@ -59,15 +73,17 @@ import { sourceDeLaGraine } from './rollSeam';
  * Deux ouvertures SANS tour archivé entre elles rendent le même id — sans conséquence atteignable :
  * une conversation qu'on quitte sans répondre n'archive rien, donc rien ne porte cet id à la
  * relecture (épinglé par `dialogue.test.ts`).
+ * `absent` : la scène d'un interlocuteur à qui l'on parle de loin (`aDistance`).
  */
 export function ouvrirDialogue(
   etat: EtatDesConditions & Pick<Jeu, 'dialogueHistory'> & Partial<CatalogueDeLaPartie>,
   dialogue: Dialogue,
   speakerId?: string,
+  absent?: string,
 ): EtatDialogue {
   const { noeud = dialogue.start } = dialogue.reprises?.find((r) => evalCondition(r.when, conditionCtxDe(etat), catalogueDu(etat))) ?? {};
   const session = etat.dialogueHistory.reduce((max, t) => Math.max(max, t.session), 0) + 1;
-  return { dialogue: structuredClone(dialogue), nodeId: noeud.id, ...(speakerId ? { speakerId } : {}), session }; // #2097
+  return { dialogue: structuredClone(absent === undefined ? dialogue : aDistance(dialogue)), nodeId: noeud.id, ...(speakerId ? { speakerId } : {}), ...(absent === undefined ? {} : { absent }), session }; // #2097
 }
 
 /**
@@ -122,6 +138,8 @@ export interface ReponseDeDialogue {
   test?: TestAnnonce;
   /** Elle ouvre un combat sur-le-champ. */
   combat?: true;
+  /** Les gages d'une semaine de qui elle engage. */
+  gages?: Money;
   /** Ce que le personnage sait d'avance de la réponse (`DialogueChoice.note`). */
   note?: string;
   /** Ce qu'un héros du groupe est, sait ou porte, et qui lui vaut la réponse (`titreDeLaCondition`). MyEdO/game#7827 */
@@ -152,6 +170,16 @@ function ouvreUnCombat(flow: Flow, ctx: ConditionCtx, cat: Catalogue): boolean {
   if (flow.kind === 'sequence') return flow.etapes.some((e) => ouvreUnCombat(e, ctx, cat));
   const branche = flow.kind === 'si' ? (evalCondition(flow.condition, ctx, cat) ? flow.alors : flow.sinon) : undefined;
   return !!branche && ouvreUnCombat(branche, ctx, cat);
+}
+
+/** Les gages d'une semaine du personnage de la scène que le Flow `flow` engage (`engagerAGages`) ; `undefined` sans lui, ou venu pour sa part du butin. PUR. */
+function gagesDeQuiEstEngage(s: Jeu, flow: Flow, cat: Catalogue): Money | undefined {
+  if (flow.kind === 'sequence') return flow.etapes.reduce<Money | undefined>((gages, etape) => gages ?? gagesDeQuiEstEngage(s, etape, cat), undefined);
+  if (flow.kind !== 'effet' || flow.effet.type !== 'engagerAGages' || flow.effet.personne === 'expert' || !('entite' in flow.effet.personne) || flow.effet.personne.sansGages) return undefined;
+  const { id } = flow.effet.personne.entite;
+  const personne = s.scene?.entities.find((x) => x.id === id);
+  const engagement = personne && engagementDuPersonnage(personne, cat);
+  return engagement ? gagesDeLEngagement(engagement, cat) : undefined;
 }
 
 /** L'offre d'établissement que la réponse `choix` prend (`DialogueChoice.offre`) ; `undefined` sans elle, ou hors de son lieu. */
@@ -197,6 +225,7 @@ export function reponsesDuNoeud(s: Jeu & Partial<CatalogueDeLaPartie>): ReponseD
     const titre = c.when && titreDeLaCondition(c.when, cc, cat);
     const flow = c.flow ?? offreDeLaReponse(s, c)?.flow;
     const test = testAnnonce(flow, { cc, groupe: s.party, catalogue: cat });
+    const gages = c.flow && gagesDeQuiEstEngage(s, c.flow, cat);
     const refus = devis.refus ?? (c.flow ? refusDOuvrirLeFlow(s, c.flow) : null) ?? test?.refus ?? null;
     out.push({
       id: c.id,
@@ -207,6 +236,7 @@ export function reponsesDuNoeud(s: Jeu & Partial<CatalogueDeLaPartie>): ReponseD
       ...(refus ? { refus } : {}),
       ...(test ? { test } : {}),
       ...(flow && ouvreUnCombat(flow, cc, cat) ? { combat: true } : {}),
+      ...(gages ? { gages } : {}),
       ...(c.note === undefined ? {} : { note: c.note }),
       ...(titre ? { titre } : {}),
     });
@@ -244,6 +274,8 @@ export function testAnnonce(flow: Flow | undefined, ctx: ContexteDuTest): TestAn
     case 'choix':
     case 'repartition':
     case 'pourChaque':
+    case 'quantite':
+    case 'repeter':
       return undefined;
     default:
       return flow satisfies never;
@@ -275,6 +307,8 @@ export interface ConversationEnVue {
   orateur: { id: string; nom: string } | null;
   /** La réplique du nœud, en Markdown verbatim ; `null` sans réplique. */
   replique: string | null;
+  /** Les nouvelles du monde qu'il raconte ensuite (`nouvellesDuMonde`) ; `null` : ce nœud n'en demande pas. */
+  nouvelles: Nouvelle[] | null;
   reponses: ReponseEnVue[];
 }
 
@@ -283,7 +317,8 @@ export interface ConversationEnVue {
 export function entiteInterlocutrice(s: Pick<Jeu, 'dialogue' | 'scene'>): SceneEntity | undefined {
   const etat = s.dialogue;
   const node = etat?.dialogue.nodes.find((n) => n.id === etat.nodeId);
-  return etat && node ? speakerEntity(s.scene?.entities ?? [], node, etat) : undefined;
+  const scene = etat?.absent === undefined ? s.scene : sceneAuteurDuRegistre(etat.absent);
+  return etat && node ? speakerEntity(scene?.entities ?? [], node, etat) : undefined;
 }
 
 /** L'interlocuteur du nœud courant (`entiteInterlocutrice`), son id et son nom (`nomDEntite`), ou le héros du groupe que la
@@ -308,6 +343,7 @@ export function conversationEnVue(s: Jeu): ConversationEnVue | null {
   return {
     orateur: interlocuteur(s) ?? null,
     replique: node.desc ?? null,
+    nouvelles: node.nouvelles ? nouvellesDuMonde(s, node.nouvelles) : null,
     reponses: reponsesDuNoeud(s).map((r) => ({ ...r, geste: { verbe: 'fenetreChoisir', args: ['dialogue', 'reponse', r.id] } })),
   };
 }

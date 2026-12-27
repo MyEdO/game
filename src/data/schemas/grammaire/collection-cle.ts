@@ -802,8 +802,7 @@ export function elementDeLaListe(schema: unknown, racine: unknown, prefixe: stri
 }
 
 /** Le document d'un FICHIER, tel qu'un lecteur d'espace le reçoit : ses espaces de noms (`espacesDuSchema`) et sa
- *  racine (le JSON disque en phase 2 de `npm run gen`, la racine vivante au régime vivant, le document d'un
- *  `Catalogue`) ; `undefined` : aucun. */
+ *  racine (le JSON disque en phase 2 de `npm run gen`, le document d'un `Catalogue`) ; `undefined` : aucun. */
 export type AccesAuxDocuments = (fichier: string) => { readonly espaces: readonly EspaceDuDocument[]; readonly racine: unknown } | undefined;
 
 type DocumentLu = NonNullable<ReturnType<AccesAuxDocuments>>;
@@ -904,8 +903,8 @@ export function lectureDeLEspace(cle: string, acces: AccesAuxDocuments): Lecture
 }
 
 /** Les ids de l'espace `cle` par `lire` (`lectureDeLEspace`, ou sa lecture mémorisée), l'univers d'une
- *  `specsSource` suivi. SEUL suivi de l'univers : phase 2 de `npm run gen` (JSON disque) et régime vivant
- *  (`src/data/overrides.ts`, racines vivantes). */
+ *  `specsSource` suivi. SEUL suivi de l'univers : phase 2 de `npm run gen` (JSON disque) et catalogue
+ *  (`schemas/catalogue/references.ts`). */
 export function idsDeLEspace<Ids>(cle: string, lire: (cle: string) => { readonly ids: Ids } | { readonly univers: string } | undefined): Ids | undefined {
   const lecture = lire(cle);
   return lecture && ('ids' in lecture ? lecture.ids : idsDeLEspace(lecture.univers, lire));

@@ -34,6 +34,16 @@ it('un geste qui ne le lève pas lui-même le voit se lever sans carton ; un aut
   expect([joue, voile.tenu(), noir.hidden]).toEqual([1, false, true]);
 });
 
+it('un passage qui fait attendre le dit sur le noir, jusqu’à ce que son geste soit joué', () => {
+  vi.stubGlobal('Worker', class {});
+  const { voile, noir } = monter();
+  let dit = '';
+  voile.passer(() => { dit = noir.textContent!; }, { titre: 'La Côte', sous: 'Ouverture…' });
+  expect(noir.textContent).toBe('La CôteOuverture…');
+  vi.advanceTimersByTime(400);
+  expect([dit, noir.textContent]).toEqual(['La CôteOuverture…', '']);
+});
+
 it('sans Worker, le geste se joue sur-le-champ', () => {
   const { voile, noir } = monter();
   let joue = false;

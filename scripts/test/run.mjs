@@ -30,6 +30,7 @@ import {
   separerArguments,
   cheminsGlobSuspects,
   FICHIER_RENDU,
+  jugerLeTravail,
   SILENCE_MAX_MS,
   TAS_UTILISE,
   ateliersMorts,
@@ -178,11 +179,16 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
   let tasMaxMo = null
   // Les fichiers de la partie sans verdict, et l'heure de la dernière ligne de Vitest.
   const sansVerdict = new Set()
+  const durees = {}
   let derniereLigne = null
   const observer = (ligne, erreur) => {
     if (porteBilan(ligne)) vu.bilan = true
     derniereLigne = Date.now()
-    sansVerdict.delete(ligne.match(FICHIER_RENDU)?.[1])
+    const rendu = ligne.match(FICHIER_RENDU)
+    if (rendu) {
+      sansVerdict.delete(rendu[1])
+      durees[rendu[1]] = Number(rendu[2])
+    }
     const tas = ligne.match(TAS_UTILISE)
     if (tas) tasMaxMo = Math.max(tasMaxMo ?? 0, Number(tas[1]))
     const ajout = compterSentinelles([ligne])
@@ -335,7 +341,14 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
     fs.mkdirSync(ATELIER, { recursive: true })
     for (const f of tranche.fichiers) sansVerdict.add(f)
     derniereLigne = Date.now()
-    return lancer(['--config', ecrireConfig('partie', tranche.fichiers), ...ARGV])
+    const joue = await lancer(['--config', ecrireConfig('partie', tranche.fichiers), ...ARGV])
+    const { bilan, refus } = jugerLeTravail(durees, PARTIE.k)
+    for (const l of [`[travail] partie ${PARTIE.i}/${PARTIE.k} : ${bilan}`, ...refus.map((r) => `[travail] REFUS — ${r}`)]) {
+      process.stdout.write(`${l}\n`)
+      ecrireCapture(`${l}\n`)
+      observer(l, false)
+    }
+    return joue || (refus.length ? 1 : 0)
   }
 
   let code

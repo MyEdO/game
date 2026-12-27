@@ -1294,6 +1294,12 @@ Règle-cadre des armes magiques et Atouts tirés au d100 → [`combat.md`](comba
 
 > LDB 66 l.26 : « **Chambre, commune :** les invités qui dorment dans des chambres communes doivent se méfier des voleurs. »
 
+**Jouée par une valeur maison** (arbitrage du 2026-12-25, #7698) : le livre ne chiffre ni la chance, ni le Test, ni la perte. Chaque nuit réglée où un héros dort en chambre commune tire la table `voleurs-de-la-chambre-commune` (`src/data/tables.json`) sur un dormeur, désigné au dé s'ils sont plusieurs. La règle optionnelle du même nom, active par défaut, la coupe.
+
+- Chance : 10 % par nuit, de deux groupes de clients, chacun criminel une fois sur dix (`TAV 21 l.9-20`), coupe-bourse une fois sur deux (`TAV 22 l.15`).
+- Test : la Perception Intermédiaire (+0) du dormeur opposée à l'Escamotage du voleur (`DSLF 027 l.19`), à +20 parce qu'« il est généralement plus facile de passer inaperçu la nuit » (`LRCC 74 l.55`).
+- Perte : des pièces à hauteur du Statut (`DSLF 027 l.31`), au plus la bourse.
+
 **Implémente :** [État calculé](../implemente.generated.md#4eequipementchambre-commune-voleurs)
 
 ### Offre d'un établissement — asile de nuit (ACE)
@@ -1882,7 +1888,7 @@ Les **Traits** sont intégrés à la construction initiale et, contrairement aux
 
 **Quand.** Un double ou un Échec Stupéfiant sur un Test raté de Métier (Ingénieur), ou une Blessure Critique à la coque. (MDG 12 l.315)
 
-Table : table/steamBreakdowns
+Table : critiquesDeCoque/navire-moteur
 
 ### Preuves
 
@@ -2362,12 +2368,12 @@ Yenlui becomes Balanced : `HEPG 09 l.157`.
 
 | Char | End. | Bless. | Choc | Enc. | Porte |
 |---|---|---|---|---|---|
-| Du fouetteur | 50 | 18 | M | 15 | 26 |
-| À sang-froids | 60 | 20 | M + 1 | 20 | 30 |
+| Char Scourgerunner | = | = | = | = | = |
+| Char de Sang-Froid | = | = | = | = | = |
 
 (TOS 24 l.29-30)
 
-**Deux bêtes chacun.** Le char du fouetteur porte un harpon du ravageur. (TOS 22 l.9, TOS 24 l.29-30)
+**Deux bêtes chacun.** Le Char Scourgerunner porte un harpon du ravageur. (TOS 22 l.9, TOS 24 l.29-30)
 
 #### Équipement des Elfes noirs › Navires
 
@@ -2377,9 +2383,9 @@ Yenlui becomes Balanced : `HEPG 09 l.157`.
 | Barque-tempête | = | = | – | – | = | = | = | = |
 | Soute-épave | = | = | = | – | = | = | = | = |
 | Fléau des marées | = | = | = | = | = | = | = | = |
-| Doomreaver | 10 | 6, une bête | – | +2 DR | 30 m | 60 | 100 | 300 |
-| Forteresse de mort | 20 | 6, une bête | – | – | 50 m | 60 | 200 | 600 |
-| Harbinger | 2 | 4, une bête | – | +2 DR | 15 m | 30 | 40 | 80 |
+| Moissonneur funeste | = | 6, une bête | – | = | = | = | = | = |
+| Forteresse de mort | = | 6, une bête | – | – | = | = | = | = |
+| Avant-coureur | = | 4, une bête | – | = | = | = | = | = |
 
 (TOS 24 l.36-39, TOS 24 l.45-47)
 
@@ -2485,6 +2491,8 @@ Yenlui becomes Balanced : `HEPG 09 l.157`.
 | Scourgerunner | 15 | 26 | Exotic | 2 A | 50 | 18 | M | TOS 24 l.29 |
 |---|---|---|---|---|---|---|---|---|
 | Cold One Chariot | 20 | 30 | Scarce | 2 A | 60 | 20 | M+1 | TOS 24 l.30 |
+
+Les règles qui jouent ces chars : [`chars.md`](chars.md#véhicules-et-profil-dun-char).
 
 | Ravenship | 65 | 10 (18) | 4 (30) | + 1 SL | 50 | 75 | 180 | 350 | Armoured, Flying Jib | TOS 24 l.36 |
 |---|---|---|---|---|---|---|---|---|---|---|

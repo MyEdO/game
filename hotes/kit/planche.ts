@@ -381,6 +381,7 @@ const jets = (D: Dessins) => {
       gauche: rubrique({ texte: 'Tableau des Races aléatoires' }), centre: glose({ texte: 'Un d100 : la rangée atteinte est la race du personnage.' }),
     }, [plaque('Lancer le dé', '', { taille: 'geste', armee: true })]))), 640)),
     piece('avisDeLaScene(texte)', reduite('Avis', avisDeLaScene('Engagé : se désengager avant de rejoindre une autre cible.')), 640),
+    piece('avisDeLaScene(texte, { consigne: true })', reduite('Consigne', avisDeLaScene('Pose de la zone : cliquez l’endroit où poser la zone.', { consigne: true })), 640),
     suite(piece('bascule(libelle, allumee)', `${jet.bascule('Charge', true)}${jet.bascule('Riposte')}`),
       piece("silhouette(86, { tete: 'choisie', brasD: 'touchee' })", jet.silhouette(86, { tete: 'choisie', brasD: 'touchee' })),
       piece('consequences(liste)', `<div id="jet">${jet.consequences(touches)}</div>`)));

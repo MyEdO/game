@@ -132,8 +132,8 @@ describe('choix dû : une branche se paie, sans renoncer (VDM 02 l.612, l.505)',
     const banc = ouvrir({ fortune: 1, resolve: 1, fate: 1 }, false);
     const h = banc.getState().party[0];
     const cat = banc.getState().catalogue;
-    expect(refusDeLaBranche(du('caster'), h, cat)).toBeNull();
-    expect(refusDeLaBranche(du('caster'), { ...h, fortune: 0, resolve: 0, fate: 0 }, cat)).toMatchObject({ motif: 'reserveInsuffisante', reserve: 'fortune', n: 1, stock: 0 });
+    expect(refusDeLaBranche(du('caster'), h, [], cat)).toBeNull();
+    expect(refusDeLaBranche(du('caster'), { ...h, fortune: 0, resolve: 0, fate: 0 }, [], cat)).toMatchObject({ motif: 'reserveInsuffisante', reserve: 'fortune', n: 1, stock: 0 });
   });
 });
 

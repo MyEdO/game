@@ -142,7 +142,7 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, {
   const quoi = (e: Enseigne): string => {
     if (e.lieu.quoi) return e.lieu.quoi;
     const pressee = e.activites.find((b) => b.presse), tout = [...e.activites, ...e.gestes];
-    if (pressee) return pressee.libelle;
+    if (pressee) return (actif && composee(actif)?.nom) ?? pressee.libelle;
     const [seule] = tout;
     return tout.length === 1 && 'libelle' in seule ? seule.libelle : `${tout.length} ${MOTS.activites}`;
   };

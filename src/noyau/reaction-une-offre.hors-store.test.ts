@@ -18,7 +18,8 @@ import { createHero } from '../engine/character';
 import { setCadence } from '../engine/cadence';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
-import { DECLENCHEURS_D_ATTAQUE_GRATUITE } from '../engine/flowCore';
+import { DECLENCHEURS_D_ATTAQUE_GRATUITE, opsRetenues } from '../engine/flowCore';
+import { applyOps, type GameOp } from '../engine/ops';
 import { mecaniqueDe, REGIMES_DES_EFFETS_DECLENCHES } from '../data/schemas/grammaire/mecanique';
 import { jetDe } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
@@ -251,6 +252,8 @@ describe('#3159 — classe : le bus ne joue aucun Flow à attaque gratuite, reso
     it.each(PORTEURS)(`${nom} — porteur %s`, (qui) => {
       const { porteur, tiers } = scene(qui);
       const weapon = poser(porteur, eff, enAtout);
+      const durables = [...opsRetenues(eff.flow, (n) => n.kind === 'effetDurable')].map(({ id }) => ({ op: 'effetDurable', effet: id }) as GameOp);
+      applyOps(porteur, durables, { auteurId: null, idNeuf: idsDeTest });
       const attackType = eff.attackType ?? 'melee';
       const avant = { adv: vif(porteur.id).advantage, log: banc.getState().battle!.log.length, file: banc.getState().pendingLogQueue?.length ?? 0 };
       const sink: string[] = [];

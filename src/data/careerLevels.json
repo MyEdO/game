@@ -61130,6 +61130,554 @@
     }
   },
   {
+    "id": "pretre-forgeron-de-vaul-3",
+    "type": "careerLevels",
+    "label": "Prêtre-forgeron",
+    "labelF": "Prêtresse-forgeronne",
+    "career": {
+      "id": "pretre-forgeron-de-vaul"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "art",
+        "spec": "gravure"
+      },
+      {
+        "id": "focalisation",
+        "spec": "haute-magie"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "metier",
+        "spec": "forgeron"
+      }
+    ],
+    "gain": {
+      "id": "metier",
+      "spec": "forgeron"
+    },
+    "talents": [
+      {
+        "id": "artiste",
+        "spec": "gravure"
+      },
+      {
+        "id": "meditation-des-cadai"
+      },
+      {
+        "id": "maitre-artisan",
+        "spec": "forgeron"
+      },
+      {
+        "id": "haute-magie"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "livre-religion"
+      },
+      {
+        "id": "symbole-religieux",
+        "spec": "Vaul"
+      },
+      {
+        "id": "outils-professionnels-forgeron"
+      }
+    ],
+    "characteristics": [
+      "capacite-de-combat",
+      "dexterite",
+      "intelligence",
+      "force-mentale",
+      "sociabilite"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 2
+    },
+    "maison": "HEPG 44 l.209 renvoie à la Compétence en italique du niveau 3, que HEPG 45 l.23 n’imprime pas ; lecture maison révisable : Métier (Forgeron).",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 100,
+      "note": "HEPG 45 l.21"
+    }
+  },
+  {
+    "id": "pretre-forgeron-de-vaul-4",
+    "type": "careerLevels",
+    "label": "Maître prêtre-forgeron",
+    "labelF": "Maîtresse prêtresse-forgeronne",
+    "career": {
+      "id": "pretre-forgeron-de-vaul"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "marchandage"
+      },
+      {
+        "id": "intuition"
+      }
+    ],
+    "talents": [
+      {
+        "id": "travailleur-qualifie",
+        "spec": "forgeron"
+      },
+      {
+        "id": "l-esprit-domine-le-corps"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "perseverant"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Cécité",
+        "nature": "intangible"
+      },
+      {
+        "id": "atelier-forgeron"
+      }
+    ],
+    "characteristics": [
+      "force"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 4
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 100,
+      "note": "HEPG 45 l.29"
+    }
+  },
+  {
+    "id": "pretre-forgeron-de-vaul-5",
+    "type": "careerLevels",
+    "label": "Archiprêtre de la forge",
+    "labelF": "Archiprêtresse de la forge",
+    "career": {
+      "id": "pretre-forgeron-de-vaul"
+    },
+    "level": 5,
+    "skills": [
+      {
+        "id": "commandement"
+      }
+    ],
+    "talents": [
+      {
+        "id": "visions-sacrees"
+      },
+      {
+        "id": "magnum-opus"
+      },
+      {
+        "id": "sixieme-sens"
+      },
+      {
+        "id": "obstine"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "minerai-d-ithilmar"
+      },
+      {
+        "text": "Objet magique"
+      },
+      {
+        "label": "Apprenti prêtre-forgeron",
+        "nature": "personne"
+      }
+    ],
+    "characteristics": [
+      "initiative"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 7
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 100,
+      "note": "HEPG 45 l.37"
+    }
+  },
+  {
+    "id": "tisseur-de-tempetes-3",
+    "type": "careerLevels",
+    "label": "Mage des brumes",
+    "career": {
+      "id": "tisseur-de-tempetes"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "focalisation",
+        "spec": "haute-magie"
+      },
+      {
+        "id": "ramer"
+      },
+      {
+        "id": "voile",
+        "choix": true
+      },
+      {
+        "id": "natation"
+      }
+    ],
+    "gain": {
+      "id": "voile",
+      "choix": true
+    },
+    "talents": [
+      {
+        "id": "harmonisation-aethyrique"
+      },
+      {
+        "id": "meditation-des-cadai"
+      },
+      {
+        "id": "haute-magie"
+      },
+      {
+        "id": "oeil-de-la-tempete"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "livre-religion"
+      },
+      {
+        "id": "symbole-religieux",
+        "spec": "Mathlann"
+      },
+      {
+        "id": "barque-fluviale",
+        "type": "vehicle",
+        "label": "Barque"
+      }
+    ],
+    "characteristics": [
+      "capacite-de-combat",
+      "dexterite",
+      "intelligence",
+      "force-mentale",
+      "sociabilite"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 2
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 104,
+      "note": "HEPG 46 l.19"
+    }
+  },
+  {
+    "id": "tisseur-de-tempetes-4",
+    "type": "careerLevels",
+    "label": "Tisseur de tempêtes",
+    "labelF": "Tisseuse de tempêtes",
+    "career": {
+      "id": "tisseur-de-tempetes"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "orientation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sans-peur",
+        "spec": "monstres"
+      },
+      {
+        "id": "sens-de-l-orientation"
+      },
+      {
+        "id": "pied-marin"
+      },
+      {
+        "id": "nageur-endurant"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "carte-marine"
+      },
+      {
+        "id": "sextant"
+      }
+    ],
+    "characteristics": [
+      "initiative"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 5
+    },
+    "maison": "HEPG 46 l.31 dit Sans peur (monstres marins) ; aucun Groupe ne réunit ces seules créatures : lecture maison révisable, le Groupe des monstres.",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 104,
+      "note": "HEPG 46 l.27"
+    }
+  },
+  {
+    "id": "tisseur-de-tempetes-5",
+    "type": "careerLevels",
+    "label": "Appeleur du Maelström",
+    "labelF": "Appeleuse du Maelström",
+    "career": {
+      "id": "tisseur-de-tempetes"
+    },
+    "level": 5,
+    "skills": [
+      {
+        "id": "commandement"
+      }
+    ],
+    "talents": [
+      {
+        "id": "visions-sacrees"
+      },
+      {
+        "id": "loup-de-mer"
+      },
+      {
+        "id": "voyageur-aguerri"
+      },
+      {
+        "id": "mage-de-guerre"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Navire et son équipage",
+        "nature": "vehicule"
+      },
+      {
+        "id": "longue-vue"
+      }
+    ],
+    "characteristics": [
+      "agilite"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 7
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 104,
+      "note": "HEPG 46 l.35"
+    }
+  },
+  {
+    "id": "maitre-du-savoir-de-hoeth-3",
+    "type": "careerLevels",
+    "label": "Maître du savoir",
+    "labelF": "Maîtresse du savoir",
+    "career": {
+      "id": "maitre-du-savoir-de-hoeth"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "focalisation",
+        "spec": "haute-magie"
+      },
+      {
+        "id": "langue",
+        "choix": true
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "priere"
+      },
+      {
+        "id": "recherche"
+      }
+    ],
+    "gain": {
+      "id": "recherche"
+    },
+    "talents": [
+      {
+        "id": "studieux"
+      },
+      {
+        "id": "meditation-des-cadai"
+      },
+      {
+        "id": "haute-magie"
+      },
+      {
+        "id": "sanctuaire-de-l-esprit"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "livre-religion"
+      },
+      {
+        "id": "symbole-religieux",
+        "spec": "Hoeth"
+      },
+      {
+        "id": "necessaire-d-ecriture"
+      }
+    ],
+    "characteristics": [
+      "capacite-de-combat",
+      "dexterite",
+      "intelligence",
+      "force-mentale",
+      "sociabilite"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 2
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 108,
+      "note": "HEPG 47 l.19"
+    }
+  },
+  {
+    "id": "maitre-du-savoir-de-hoeth-4",
+    "type": "careerLevels",
+    "label": "Grand maître du savoir",
+    "labelF": "Grande maîtresse du savoir",
+    "career": {
+      "id": "maitre-du-savoir-de-hoeth"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "langue",
+        "choix": true
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "diction-instinctive"
+      },
+      {
+        "id": "linguistique"
+      },
+      {
+        "id": "lecture-rapide"
+      },
+      {
+        "id": "tour-des-souvenirs"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "robes",
+        "qualityChoice": "qualite"
+      },
+      {
+        "id": "livre",
+        "spec": "livres rares"
+      }
+    ],
+    "characteristics": [
+      "agilite"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 5
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 108,
+      "note": "HEPG 47 l.27"
+    }
+  },
+  {
+    "id": "maitre-du-savoir-de-hoeth-5",
+    "type": "careerLevels",
+    "label": "Haut maître du savoir",
+    "labelF": "Haute maîtresse du savoir",
+    "career": {
+      "id": "maitre-du-savoir-de-hoeth"
+    },
+    "level": 5,
+    "skills": [
+      {
+        "id": "savoir",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "visions-sacrees"
+      },
+      {
+        "id": "ame-pure"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Bibliothèque",
+        "nature": "immeuble"
+      },
+      {
+        "label": "Bureau",
+        "nature": "immeuble"
+      }
+    ],
+    "characteristics": [
+      "initiative"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 7
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 108,
+      "note": "HEPG 47 l.35"
+    }
+  },
+  {
     "id": "contrebandier-terrestre-1",
     "type": "careerLevels",
     "label": "Porteur de nuit",

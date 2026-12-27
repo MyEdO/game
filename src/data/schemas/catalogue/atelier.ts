@@ -18,6 +18,7 @@ import { jugerSousCatalogue } from './references';
 import { bibliothequeDe, collectionDuCatalogue, type Catalogue } from './catalogue';
 import { entryKey } from './libelles';
 import { auChemin, estObjet } from '../../../lib/objet.mjs';
+import { memoParIdentite } from '../../../lib/memoParIdentite';
 
 type Entry = Record<string, unknown>;
 
@@ -92,7 +93,7 @@ export interface EcritureDEnTete {
 
 /** Références non déclarées par la grammaire, lues sous un sous-objet ou un sous-tableau (#173). */
 const NESTED_REF_FIELDS: { key: string; ds: 'etats' | 'trappings'; get: (entry: Entry) => (string | undefined)[] }[] = [
-  { key: 'castBonus.perCondition', ds: 'etats', get: (e) => [(e.castBonus as { perCondition?: string } | undefined)?.perCondition] },
+  { key: 'castBonus.compte.etat', ds: 'etats', get: (e) => [(e.castBonus as { compte?: { etat?: string } } | undefined)?.compte?.etat] },
   { key: 'prosthesis[].id', ds: 'trappings', get: (e) => ((e.prosthesis as { id?: string }[] | undefined) ?? []).map((p) => p.id) },
 ];
 
@@ -157,8 +158,8 @@ interface Designation {
   readonly chemin: readonly (string | number)[];
 }
 
-/** Les occurrences d'ids des documents et des paquets : les références typées, par `cleDeReference`, et toute autre
- *  chaîne, par sa valeur. */
+/** Les occurrences d'ids d'un document : les références typées, par `cleDeReference`, et toute autre chaîne, par sa
+ *  valeur. */
 interface IndexDesReferences {
   readonly typees: ReadonlyMap<string, readonly Designation[]>;
   readonly chaines: ReadonlyMap<string, readonly Designation[]>;
@@ -166,9 +167,6 @@ interface IndexDesReferences {
 
 /** Les documents qui portent une clé de dataset (`DATASET_FICHIER_DERIVE`). */
 const FICHIERS_DES_DATASETS: readonly string[] = [...new Set(Object.values(DATASET_FICHIER_DERIVE))];
-
-/** Le dernier index des références (`indexDesReferences`), avec les paquets qu'il a lus et le catalogue qui l'a jugé. */
-let dernierIndex: { paquets: readonly PaquetLu[]; cat: Catalogue; index: IndexDesReferences } | undefined;
 
 /** La clé d'index d'une référence : sa cible et l'id désigné. */
 const cleDeReference = (type: CibleDeReference, id: string): string => `${type}|${id}`;
@@ -191,21 +189,47 @@ function entreesDesCollections(bib: Bibliotheque): ReadonlySet<unknown> {
   return entrees;
 }
 
-/**
- * Les occurrences d'ids de chaque document de la bibliothèque de `cat` qui porte une clé de dataset et de chaque paquet
- * `paquets`, sur leur forme disque (`versDisque`) : chaque référence typée mesurée au parse sous `cat`
- * (`reperesDuParse`, `jugerSousCatalogue`), par `cleDeReference` (la valeur au chemin du repère, ou la clé de record
- * qui la porte, `parCle`) ; et toute autre chaîne, par sa valeur (#4020, `.claude/rules/donnees.md`), hors de la clé
- * d'identité d'une entrée de collection (`entreesDesCollections`) et des chemins qu'une référence typée attribue à son
- * espace. Relu pour d'autres paquets ou un autre catalogue.
- */
-function indexDesReferences(paquets: readonly PaquetLu[], cat: Catalogue): IndexDesReferences {
-  if (dernierIndex?.paquets === paquets && dernierIndex.cat === cat) return dernierIndex.index;
+/** Un document où un id se cherche, sous le nom et le schéma de son fichier. */
+interface DocumentLu {
+  readonly fichier: string;
+  readonly schema: unknown;
+  readonly document: object;
+}
+
+/** Chaque document de la bibliothèque de `cat` qui porte une clé de dataset, et chaque paquet `paquets`. */
+const documentsLus = (paquets: readonly PaquetLu[], cat: Catalogue): readonly DocumentLu[] => {
   const bib = bibliothequeDe(cat);
-  const typees = new Map<string, Designation[]>();
-  const chaines = new Map<string, Designation[]>();
-  const identites = entreesDesCollections(bib);
-  const lire = (fichier: string, schema: unknown, document: unknown) => {
+  return [
+    ...FICHIERS_DES_DATASETS.map((fichier) => ({ fichier, schema: schemaForFile(fichier), document: bib[fichier] as object })),
+    ...paquets.map(({ fichier, projet }) => ({ fichier, schema: projetSchema, document: projet as object })),
+  ];
+};
+
+/** Les mots d'un document, chaque chaîne et chaque clé d'objet : un id qu'aucun mot n'écrit n'y est pas désigné. */
+const motsDuDocument = (document: object): ReadonlySet<string> => {
+  const mots = new Set<string>();
+  const parcourir = (valeur: unknown): void => {
+    if (typeof valeur === 'string') mots.add(valeur);
+    else if (Array.isArray(valeur)) valeur.forEach(parcourir);
+    else if (estObjet(valeur)) for (const [cle, v] of Object.entries(valeur)) { mots.add(cle); parcourir(v); }
+  };
+  parcourir(document);
+  return mots;
+};
+
+/**
+ * Les occurrences d'ids d'un document qui écrit l'id cherché (`motsDuDocument`), `undefined` d'un autre : le document
+ * est lu une fois par catalogue `cat`, la base vivante s'écrivant en place, sur sa forme disque (`versDisque`). Chaque
+ * référence typée mesurée au parse sous `cat` (`reperesDuParse`, `jugerSousCatalogue`), par `cleDeReference` (la valeur
+ * au chemin du repère, ou la clé de record qui la porte, `parCle`) ; et toute autre chaîne, par sa valeur (#4020,
+ * `.claude/rules/donnees.md`), hors de la clé d'identité d'une entrée de collection (`entreesDesCollections`) et des
+ * chemins qu'une référence typée attribue à son espace.
+ */
+const lecteurDesReferences = memoParIdentite((cat: Catalogue): (lu: DocumentLu, id: string) => IndexDesReferences | undefined => {
+  const identites = entreesDesCollections(bibliothequeDe(cat));
+  const lire = ({ fichier, schema, document }: DocumentLu): IndexDesReferences => {
+    const typees = new Map<string, Designation[]>();
+    const chaines = new Map<string, Designation[]>();
     const cheminsTypes = new Set<string>();
     for (const r of jugerSousCatalogue(cat, () => reperesDuParse(schema as Parameters<typeof reperesDuParse>[0], versDisque(document)))) {
       const chemin = r.path as readonly (string | number)[];
@@ -225,13 +249,17 @@ function indexDesReferences(paquets: readonly PaquetLu[], cat: Catalogue): Index
       }
     };
     parcourir(document, []);
+    return { typees, chaines };
   };
-  for (const fichier of FICHIERS_DES_DATASETS) lire(fichier, schemaForFile(fichier), bib[fichier]);
-  for (const { fichier, projet } of paquets) lire(fichier, projetSchema, projet);
-  const index = { typees, chaines };
-  dernierIndex = { paquets, cat, index };
-  return index;
-}
+  const motsDe = memoParIdentite(motsDuDocument);
+  const lus = new WeakMap<object, IndexDesReferences>();
+  return (lu, id) => {
+    if (!motsDe(lu.document).has(id)) return undefined;
+    const index = lus.get(lu.document) ?? lire(lu);
+    lus.set(lu.document, index);
+    return index;
+  };
+});
 
 /** Les types de référence (`TYPES`) dont l'espace est porté par le dataset-liste de la catégorie `categoryKey`
  *  (`DATASET_DE_L_ESPACE`). */
@@ -259,13 +287,16 @@ const rangeeRepubliee = (d: Designation, hors: unknown): boolean => {
     && estObjet(d.document) && Array.isArray(d.document.entries) && d.document.entries.includes(hors);
 };
 
-/** Les désignations de l'id `id` (`indexDesReferences`, sous le catalogue `cat`) : une référence typée de l'une des
+/** Les désignations de l'id `id` (`lecteurDesReferences`, sous le catalogue `cat`) : une référence typée de l'une des
  *  cibles `cibles`, ou une chaîne égale à `id` qu'aucune référence typée n'attribue à un autre espace, hors de l'objet
  *  `hors` qui le porte ; chacune dite « fichier › chemin » (`cheminLisible`). Une collision d'ids entre espaces non
  *  typés désigne. */
 function designationsHors(cibles: readonly CibleDeReference[], id: string, hors: unknown, paquets: readonly PaquetLu[], cat: Catalogue, memeDocument?: (d: Designation) => boolean): string[] {
-  const { typees, chaines } = indexDesReferences(paquets, cat);
-  return [...cibles.flatMap((cible) => (typees.get(cleDeReference(cible, id)) ?? []).filter((d) => !cible.startsWith('local:') || memeDocument!(d))), ...(chaines.get(id) ?? []).filter((d) => !rangeeRepubliee(d, hors))]
+  const lire = lecteurDesReferences(cat);
+  const index = documentsLus(paquets, cat).flatMap((lu) => lire(lu, id) ?? []);
+  const typees = cibles.flatMap((cible) => index.flatMap((i) => i.typees.get(cleDeReference(cible, id)) ?? []).filter((d) => !cible.startsWith('local:') || memeDocument!(d)));
+  const chaines = index.flatMap((i) => i.chaines.get(id) ?? []).filter((d) => !rangeeRepubliee(d, hors));
+  return [...typees, ...chaines]
     .filter((d) => hors === undefined || !traverse(d.document, d.chemin, hors))
     .map((d) => `${d.fichier} › ${cheminLisible(lieuDe(d.schema, d.document, d.chemin, cat))}`);
 }

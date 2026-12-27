@@ -5,8 +5,11 @@ import {
   careersForSpecies,
   carriereSousLEdition,
   especesOffertes,
+  fromBrass,
   idDeLieuSchema,
   lireSave,
+  PA_PER_CO,
+  toBrass,
   withCareer,
   withSpecies,
   type ItemInstance,
@@ -74,6 +77,13 @@ export function leGroupeALaTour(): Ouverte {
     return avecLaCompagnieSauvee(d, autre, (c) => ({ ...greverLePremierObjet(c, data.gameTime), position: tour }));
   });
 }
+
+/** La partie `x` rechargée, `or` couronnes en plus dans la bourse de qui mène le groupe. */
+export const verserAuGroupe = (x: Ouverte, or: number): Ouverte => rechargerAvec(x, (data) => {
+  const [meneur, ...suite] = data.party;
+  const bourse = meneur.items!.find((i) => i.money)!;
+  return { ...data, party: [{ ...meneur, items: meneur.items!.map((i) => (i === bourse ? { ...i, money: fromBrass(toBrass(i.money!) + or * PA_PER_CO) } : i)) }, ...suite] };
+});
 
 /** `leGroupeALaTour`, entré dans la scène de la tour. */
 export function leGroupeEnSceneALaTour(): Ouverte {

@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import type { Combatant, Weapon } from './types';
 import { skillAdvantageCap, combatAdvantageSkills, combatSubstitute, fearsBy } from './skillCombatApps';
 import { defenseValue, defenseModifiers, rollMeleeDefender, finishMelee, substitutionJetee, type ModLine } from './combat';
-import { makeRNG } from './dice';
+import { makeRNG, d100 } from './dice';
 import { ligneDe } from './modLine.testkit';
 import { refDeRegle } from './reglesChiffrees';
 import { RULE_REF } from './ruleRefs';
@@ -108,7 +108,7 @@ describe('Mode de défense « substituee » branché dans le moteur (LDB 09 l.28
   it('finishMelee(substituee) : le breakdown défenseur porte le libellé, la base et l’id de la Compétence', () => {
     const def = defender(); const atk = attacker();
     const sub = substitutionJetee(def, { id: 'intimidation' }, cat);
-    const dRoll = rollMeleeDefender(def, 'substituee', makeRNG(1), undefined, undefined, atk.weapons[0], sub, cat);
+    const dRoll = rollMeleeDefender(def, 'substituee', d100(makeRNG(1)), undefined, undefined, atk.weapons[0], sub, cat);
     const aRoll = { roll: 55, target: 40, success: verdictFixe(false), sl: drFixe(-1), isDouble: false };
     const res = finishMelee(atk, def, atk.weapons[0], aRoll, dRoll, 'substituee', {}, undefined, [], undefined, undefined, undefined, false, sub, undefined, undefined, cat);
     expect(res.defenderDetail?.mode).toBe('substituee');

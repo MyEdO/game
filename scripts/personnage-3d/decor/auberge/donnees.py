@@ -52,6 +52,8 @@ fraction de la primitive qui la porte (son rang dans la recette).
 Matières ajoutées à celles des recettes : `fer-noirci` pour les boutons des casiers et les attelles du collier, `cire` pour la craie du tableau, `cire-a-cacheter` pour le sceau des
 lettres, `braises` pour les flammes des bougies."""
 
+REFERENCES = ("proportions d'adaptation, aucune illustration relevée",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 BOIS = {"bois": ("bois", "bois-chene")}
 FER = {"fer": ("metal", "fer-noirci")}

@@ -15,7 +15,7 @@ import {
   type Livre,
   type Modifications,
 } from '../data/schemas/catalogue/composition';
-import { memoByDeps } from '../lib/memoParIdentite';
+import { memoByDeps, memoParIdentite } from '../lib/memoParIdentite';
 
 /** La bibliothèque de l'hôte du processus : `BIBLIOTHEQUE` au départ. */
 let bibliotheque: Readonly<Record<string, unknown>> = BIBLIOTHEQUE;
@@ -41,6 +41,10 @@ const AUCUN_LIVRE: Livre = Object.freeze({});
  *  celles que les suites ont jugées, ne la juge que sur une bibliothèque éditée. #7810 */
 const aJuger = (): boolean => import.meta.env?.DEV !== false || bibliotheque !== BIBLIOTHEQUE || versionDeLaBibliotheque() > 0;
 
+/** Les compositions jugées sans refus sur la bibliothèque courante à sa version : par leurs modifications, puis leur livre,
+ *  l'empreinte de leurs règles et leur cœur. Une composition reprise après une autre se rebâtit sans se rejuger. */
+const jugeesSurLaBibliotheque = memoByDeps<(m: Modifications) => (l: Livre) => Set<string>>();
+
 /** Le catalogue de la bibliothèque de l'hôte (`bibliothequeDeLHote`) sous `composition` (`composerLaComposition`), mémoïsé
  *  par la bibliothèque, la version de la base vivante (#5068), l'identité de ses modifications, celle de son livre,
  *  l'empreinte de ses règles, un mémo par cœur (`coeurDeLaComposition` : le défaut et le cœur qui le nomme partagent leur
@@ -49,10 +53,16 @@ export function composerLeJeu(composition: CompositionAJuger): Catalogue {
   const coeur = coeurDeLaComposition(composition);
   let retenu = retenus.get(coeur);
   if (!retenu) retenus.set(coeur, (retenu = memoByDeps<Catalogue>()));
-  return retenu([bibliotheque, versionDeLaBibliotheque(), composition.modifications ?? AUCUNE_MODIFICATION, composition.livre ?? AUCUN_LIVRE, empreinte(composition.regles)], () => {
-    if (!aJuger()) return composerSansJuger(bibliotheque, composition);
+  const { modifications = AUCUNE_MODIFICATION, livre = AUCUN_LIVRE } = composition;
+  const base = [bibliotheque, versionDeLaBibliotheque()];
+  const regles = empreinte(composition.regles);
+  return retenu([...base, modifications, livre, regles], () => {
+    const jugees = jugeesSurLaBibliotheque(base, () => memoParIdentite(() => memoParIdentite(() => new Set<string>())))(modifications)(livre);
+    const cle = `${coeur}${regles}`;
+    if (!aJuger() || jugees.has(cle)) return composerSansJuger(bibliotheque, composition);
     const composee = composerLaComposition(bibliotheque, composition);
     if (!composee.ok) throw new Error(`Composition refusée :\n${composee.refus.map(texteDuRefus).join('\n')}`);
+    jugees.add(cle);
     return composee.catalogue;
   });
 }

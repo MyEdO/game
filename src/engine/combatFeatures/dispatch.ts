@@ -4,6 +4,7 @@
  * rollFlowSpecs / store. Aucune mutation. Même patron que `engine/qualities/dispatch.ts`.
  */
 import type {
+  ActiveEffect,
   Combatant,
   EffectSource,
   LigneDeDR,
@@ -33,7 +34,7 @@ import { refCouvre, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { ModeDeTouche, RoleDansLaPoursuite } from '../../data/schemas/grammaire/valeurs';
 import { effectiveTalents, type PorteurDeTalents } from '../talentsPossedes';
 import { featuresOf, levelSum } from './talents';
-import { effetsAgissants } from '../suspension';
+import { effetsAgissants, passifsPosesSur } from '../suspension';
 import { groupMatch } from '../groups';
 import { toBrass } from '../money';
 import { viseLeTest } from '../talentsPossedes';
@@ -158,10 +159,11 @@ export function talentRangedAPIgnore(c: Combatant, cat: Catalogue = catalogueDuP
 
 /** La pénalité `mod` de la Localisation visée `location`, ce que les capacités de `c` en laissent au `canal`, dans la
  *  circonstance `du` (`localisationVisee`) ; nulle en mêlée à la Tête, quand l'arme `weapon` porte l'une des qualités que
- *  nomme un `ignoreCalledShotHead` de `c`. LDB 10 ; CRB 021 l.101, l.175 */
+ *  nomme un `ignoreCalledShotHead` de `c`, et contre la cible que vise son Sort (op `localisationVisee`). LDB 10 ; CRB 021 l.101, l.175 ; PDTC 27 l.63 */
 export function penaliteDeLocalisationVisee(
-  c: Combatant, mod: number, canal: Weapon['type'], location: string, weapon: Weapon, du: CirconstancesDuCoup, cat: Catalogue = catalogueDuProcessus(),
+  c: Combatant, mod: number, canal: Weapon['type'], location: string | undefined, weapon: Weapon, du: CirconstancesDuCoup, cat: Catalogue = catalogueDuProcessus(), cible?: Pick<Combatant, 'id'>,
 ): number {
+  if (cible && passifsPosesSur(c).some((op) => op.op === 'localisationVisee' && op.cibleDuSort === cible.id)) return 0;
   const features = featuresOf(c, cat);
   if (canal === 'melee' && location === 'tete') {
     const qualites = new Set(resolveQualities(weapon, cat).map((r) => r.id));
@@ -325,10 +327,18 @@ export function contresEpuisees(c: Combatant, contre: ContreSurDefense): number 
   return contre.plafond != null && portees >= contre.plafond ? portees : null;
 }
 
-/** Le porteur lance-t-il deux fois le dé `genre` pour garder l'un, par ses capacités de combat ou un effet actif
- *  (op `critTwice`) ? MSRC 17 l.307 ; LDB 41 l.170 */
+/** Le porteur lance-t-il deux fois le dé `genre` pour garder l'un par ses capacités de combat ? MSRC 17 l.307 ; AA 13 l.57 */
+export const capaciteDeDeuxJets = (c: Combatant, genre: GenreDeDeuxJets, cat: Catalogue): boolean =>
+  featuresOf(c, cat).some(({ def }) => def.deuxJets?.includes(genre));
+
+/** L'effet actif (op `critTwice`) qui fait lancer deux fois au porteur le dé `genre`. LDB 41 l.170 */
+export const effetDeDeuxJets = (c: Combatant, genre: GenreDeDeuxJets): ActiveEffect | undefined =>
+  effetsAgissants(c).find((e) => e.deuxJets?.includes(genre));
+
+/** Le porteur lance-t-il deux fois le dé `genre` pour garder l'un, par ses capacités de combat ou un effet actif ?
+ *  MSRC 17 l.307 ; LDB 41 l.170 */
 export function lanceDeuxFois(c: Combatant, genre: GenreDeDeuxJets, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.deuxJets?.includes(genre)) || effetsAgissants(c).some((e) => e.deuxJets?.includes(genre));
+  return capaciteDeDeuxJets(c, genre, cat) || effetDeDeuxJets(c, genre) !== undefined;
 }
 
 /** Les personnes que la Maîtrise du combat de `c` ajoute à son camp `camp` du Surnombre. LDB 10 l.765 ; CRB 021 l.137 */

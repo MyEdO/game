@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { schema } from './miscast';
 import vivant from '../../miscast.json';
+import domainsJson from '../../domains.json';
 import { versDisque } from '../grammaire/prose';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
@@ -110,8 +111,10 @@ describe('miscast.json — gravité, remplacement et relance d’une table', () 
     expect(refus(modifie((t) => t.id === 'miscast-majeure' ? { ...t, gravite: 'mineure' } : t))).toMatch(/« mineure » a 2 table.*« majeure » a 0 table/);
   });
 
-  it('une table sans gravité ni remplacement est REFUSÉE', () => {
-    expect(refus([...miscastJson, { ...miscastJson[1], id: 'orpheline', gravite: undefined }])).toContain('elle ne se tire jamais');
+  it('toute table sans gravité ni remplacement est celle des Imparfaites d’un Domaine', () => {
+    const tirees = new Set((domainsJson as { contrecoup?: { imparfaites?: { table: { id: string } } } }[]).map((d) => d.contrecoup?.imparfaites?.table.id));
+    const seules = (miscastJson as { id: string; gravite?: string; remplace?: object }[]).filter((t) => !t.gravite && !t.remplace);
+    expect(seules.map((t) => t.id).filter((id) => !tirees.has(id)), 'tables que rien ne tire').toEqual([]);
   });
 
   it('un remplacement : cycle, table inconnue, Colère et Condition que le tirage ne nourrit pas sont REFUSÉS', () => {

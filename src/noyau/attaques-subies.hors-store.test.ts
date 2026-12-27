@@ -29,6 +29,7 @@ import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { applyOps } from '../engine/ops';
 import { touchActors } from './combatOrParty';
 import { fenetreDeDefense } from './fenetreDeDefense';
+import { fenetreDAttaque } from './fenetreDAttaque';
 import { actorIn, combattantsDeLaSerie, porteurParId } from './monde/combatants';
 import { sansCorps } from './slotsDeJet';
 import { testScene } from '../scenes/test-fixture';
@@ -193,6 +194,22 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id, defenderId: H.id });
   });
 
+  it('sous un siège MJ, l’assaillant jette dans sa fenêtre d’attaque, puis le héros se défend (#1474)', () => {
+    const { banc, H, etape } = deOuvert();
+    banc.setState({ net: { ...banc.getState().net, gmSeat: 0 } });
+    imposerLesD100(20, 23);
+    banc.getState().jetImposerLeResultat('cascadeTirage', 2, etape.id);
+    banc.getState().jetValider('cascade');
+    const assaillantId = banc.getState().serieSubie!.assaillant.id;
+    expect(banc.getState()).toMatchObject({ pendingDefense: null, pendingAttack: { attackerId: assaillantId, targetId: H.id, result: null } });
+    expect(fenetreDAttaque(banc.getState())).toMatchObject({ attaquantId: assaillantId, cibleId: H.id, bloque: null });
+    banc.getState().jetLancer('attaque');
+    banc.getState().jetValider('attaque');
+    expect(banc.getState()).toMatchObject({ pendingAttack: null, pendingDefense: { attackerId: assaillantId, defenderId: H.id } });
+    defendre(banc, 5);
+    expect(banc.getState(), 'la deuxième attaque de la série attend son jet').toMatchObject({ serieSubie: { restantes: 1 }, pendingAttack: { attackerId: assaillantId, result: null } });
+  });
+
   it('Défense surfacée gagnée : aucune Blessure, la ligne du coup au journal', () => {
     const { banc, H } = serieOuverte([20, 23]);
     const avant = banc.getState().party[0].wounds.current;
@@ -279,7 +296,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   });
 
   /** La série de 2 attaques d'où le héros sort après un Critique encaissé (« Subir ») à la première, la sévérité POSÉE à
-   *  `severite`, la localisation au d100 `lieu`, sa révélation validée, la seconde attaque parée : la série fermée. */
+   *  `severite`, la localisation au d100 `lieu`, sa révélation validée, la seconde attaque parée : la rencontre terminée. */
   function serieFermeeApresUnCritique(severite: number, lieu: number, catalogue?: EntreesDuBanc['catalogue']) {
     const { banc, H } = serieOuverte([22, 23, lieu, 20], 2, undefined, catalogue);
     defendre(banc, 97);
@@ -287,7 +304,6 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const pc = banc.getState().pendingCascade!;
     if (pc.participants[pc.cursor].kind === 'critique') banc.getState().jetValider('cascade');
     expect(defendre(banc, 5).hit).toBe(false);
-    expect(banc.getState().serieSubie).toBeNull();
     return { banc, H, etape };
   }
 
@@ -297,6 +313,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
 
   it('Critique encaissé pendant la série, maladies « full » : l’Infection mineure s’ouvre à la fermeture et frappe le héros rendu au groupe : LDB 20 l.90', () => {
     const { banc, H } = serieFermeeApresUnCritique(1, 50, composerLeJeu({ regles: { 'maladie-mode': 'full' } }));
+    expect(banc.getState().serieSubie).toBeNull();
     const [etape, ...autres] = etapesDeFinDeRencontre(banc.getState());
     expect(autres).toEqual([]);
     expect(etape).toMatchObject({ kind: 'maladieDeFinDeCombat', meta: { entry: 'infection', disease: 'infection-mineure' } });
@@ -310,6 +327,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
 
   it('Critique encaissé pendant la série, maladies « off » : aucune étape de fin de rencontre : LDB 20 l.90', () => {
     const { banc } = serieFermeeApresUnCritique(1, 50, composerLeJeu({ regles: { 'maladie-mode': 'off' } }));
+    expect(banc.getState().serieSubie).toBeNull();
     expect(etapesDeFinDeRencontre(banc.getState())).toEqual([]);
     expect(banc.getState().party[0].diseases ?? []).toEqual([]);
   });
@@ -321,6 +339,14 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     return ouvertes[0];
   }
 
+  /** Le héros résiste à l'Infection mineure, dernier Test de la fin de rencontre. LDB 20 l.90 */
+  function resisterALInfection(banc: Banc, H: Combatant) {
+    expect(etapesDeFinDeRencontre(banc.getState()).filter((x) => !x.committed).map((x) => x.kind)).toEqual(['maladieDeFinDeCombat']);
+    imposerLesD100(1);
+    banc.getState().jetLancer('cascadeEnBande', H.id);
+    banc.getState().jetValider('cascade');
+  }
+
   /** Lance l'étape `id` de la séquence au d100 `de` POSÉ, puis la valide. */
   function lancerLEtape(banc: Banc, id: string, de: number) {
     imposerLesD100(de);
@@ -328,7 +354,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     banc.getState().jetValider('cascade');
   }
 
-  it('« Coupure à l’orteil » encaissée pendant la série : le Test s’ouvre à la fermeture en étape de la séquence, son échec ampute le héros rendu au groupe : LDB 18 l.171', () => {
+  it('« Coupure à l’orteil » encaissée pendant la série : le Test s’ouvre à la fin de la rencontre en étape de la séquence, son échec ampute le héros : LDB 18 l.171', () => {
     const { banc, H, etape } = serieFermeeApresUnCritique(46, 85);
     expect(etape.table?.result?.id).toBe('coupure-a-l-orteil');
     let s = banc.getState();
@@ -346,11 +372,31 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const [amputation] = amputations;
     expect(suite.participants[suite.cursor]).toBe(amputation);
     expect(amputation).toMatchObject({ actorId: H.id, difficulty: 'accessible', label: 'Plaie d’amputation' });
+    expect(banc.getState().serieSubie, 'le héros sort de la série après le dernier de ses Tests').toMatchObject({ cibleId: H.id });
     expect(banc.getState().party[0].traumas?.find((t) => t.traumaId === 'orteil-ampute')).toMatchObject({ location: 'jambeG', count: 1 });
     lancerLEtape(banc, amputation.id, 5);
+    resisterALInfection(banc, H);
     s = banc.getState();
     expect(s.serieSubie).toBeNull();
     expect(s.party[0].traumas?.find((t) => t.traumaId === 'orteil-ampute')).toMatchObject({ location: 'jambeG', count: 1 });
+  });
+
+  /** MUTATION : `sortirDeLaSerieSubie` joué sans attendre les Tests (`cloturer` sans `enAttente`) — rouge, le héros reste
+   *  Inconscient et Sonné au groupe. */
+  it('le Test d’amputation raté de 4 DR en fin de série : l’Inconscient et le Sonné tombent avec la rencontre, comme en bataille : LDB 18 l.53, l.171, l.237 ; #4984', () => {
+    const { banc, H } = serieFermeeApresUnCritique(46, 85);
+    banc.setState({ party: banc.getState().party.map((h) => ({ ...h, characteristics: { ...h.characteristics, endurance: 20 } })) });
+    const enAttente = () => banc.getState().pendingCascade!.participants[banc.getState().pendingCascade!.cursor];
+    lancerLEtape(banc, enAttente().id, 99);
+    const poses = () => faitsDe(banc.getState().journal).filter((f) => f.genre === 'etat' && f.cible === H.id && f.valeur > 0).map((f) => (f.genre === 'etat' ? f.id : ''));
+    const deja = poses().length;
+    lancerLEtape(banc, enAttente().id, 99);
+    expect(poses().slice(deja)).toEqual([COND.aTerre, COND.sonne, COND.inconscient]);
+    resisterALInfection(banc, H);
+    const s = banc.getState();
+    expect(s.serieSubie).toBeNull();
+    expect([COND.sonne, COND.inconscient].map((id) => stacks(s.party[0], id))).toEqual([0, 0]);
+    expect(s.party[0].traumas?.find((x) => x.traumaId === 'orteil-ampute')).toMatchObject({ location: 'jambeG' });
   });
 
   it('« Orteil contusionné » encaissé pendant la série : son Test est la seule fenêtre, sa clôture ouvre la Défense suivante, la série se ferme au compte juste : criticals.json `orteil-contusionne`, LDB 18 l.164 ; #4011', () => {
@@ -683,6 +729,14 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(banc.getState().serieSubie).toBeNull();
   });
 
+  it('l’assaillant qui perd ce Round (`ceRound`), son attaque déjà portée, porte la suivante', () => {
+    const { banc } = serieOuverte([20, 20], 3);
+    applyOps(banc.getState().serieSubie!.assaillant, [{ op: 'loseTurn', what: 'action', ceRound: true }], { source: { kind: 'trait', id: 'stupide' }, auteurId: null, idNeuf: banc.getState().forgerUnId });
+    banc.setState(touchActors(banc.getState()));
+    defendre(banc, 5);
+    expect(banc.getState().serieSubie).toMatchObject({ restantes: 2 });
+  });
+
   /** Le héros sous Bénédiction de Protection (op `attackWardFM`, 6 Rounds), la série ouverte au dé `nombre` posé, les
    *  d100 `des` imposés. */
   function serieSurLeBeni(des: number[], nombre: number) {
@@ -898,6 +952,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     const s = banc.getState();
     expect(s.serieSubie).toBeNull();
     expect(s.party).toEqual([H]);
+    expect(s.vessel?.crew).toEqual([{ roleId: 'timonier', count: 15, blessures: [membre().wounds.current] }]);
     expect(presences(s.journal, membre().id)).toEqual([[1, 'assailli', 'Timonier', 'Rats géants'], [-1, 'retourABord', 'Timonier', undefined]]);
     expect(s.journal.filter((e) => e.sorte === 'sansObjet')).toEqual([]);
   });
@@ -978,12 +1033,12 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     expect(courante(banc)).toMatchObject({ kind: 'nombreDAttaquesSubies', actorId: H.id });
   });
 
-  it('`combat-mort-subite` figurants : le membre tombe Inconscient et revient à l’équipage, effectif et registre inchangés (LDB 18 l.46)', () => {
+  it('`combat-mort-subite` figurants : le membre tombe Inconscient et revient à l’équipage, l’effectif du registre inchangé, sa Blessure inscrite (LDB 18 l.46)', () => {
     const { banc, membre } = serieSurLeMembre({ crew: [{ roleId: 'timonier', count: 15 }] }, touches, 10);
     expect(membre().conditions, 'l’Inconscient a pour source l’assaillant (#5347)').toContainEqual({ id: 'inconscient', value: 1, sourceId: expect.stringMatching(/^assaillant-/) });
     expect(membre().dead).toBeFalsy();
     const s = banc.getState();
-    expect(s.vessel).toMatchObject({ crew: [{ roleId: 'timonier', count: 15 }] });
+    expect(s.vessel?.crew).toEqual([{ roleId: 'timonier', count: 15, blessures: [0] }]);
     expect(presences(s.journal, membre().id)).toEqual([[1, 'assailli', 'Timonier', 'Rats géants'], [-1, 'retourABord', 'Timonier', undefined]]);
   });
 
@@ -1016,7 +1071,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     poserLEtat(membre, COND.inconscient, 1, cat, { auteur: null });
     membre.criticalWounds = limiteDeCritiques(membre, cat) + 1;
     expect({ dead: membre.dead, mortLente: inDeathCondition(membre, cat) }, 'précondition : en condition de mort, pas encore mort').toEqual({ dead: undefined, mortLente: true });
-    rendreALEquipage(banc.getState, banc.setState, membre, poste);
+    banc.getState().ecrireAuJournal(rendreALEquipage(banc.getState, banc.setState, membre, poste));
     const coque = navireVise(banc.getState())!.coque;
     expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'mort' || f.genre === 'equipage')).toEqual([
       { genre: 'mort', cible: membre.id, camp: 'neutre', cause: 'agonie', valeur: -1 },

@@ -19,6 +19,8 @@ const coup = (r: Partial<AttackResult>): AttackResult => {
   const res = { hit: true, critical: false, ...r };
   return { ...res, issue: issueDuCoupDeTest(res.hit) } as AttackResult;
 };
+/** Le résultat d'un coup que la défense emporte. */
+const PAREE = { hit: false, advantageTo: 'defenseur' } as const;
 const incantation = (r: Partial<MissileResult>): CastResult & Partial<MissileResult> => ({ cast: true, roll: 10, target: 50, sl: 4, isCritical: false, isFumble: false, ...r }) as CastResult & Partial<MissileResult>;
 /** La charge telle que le noyau l'émet : un coup d'arme porte l'entrée de son résultat (`coupApplique`). */
 type ChargeSansCoup = ChargeDAttaque extends infer C ? (C extends { coup: unknown } ? Omit<C, 'coup'> : C) : never;
@@ -191,9 +193,9 @@ describe('effetsDeLAppel — une arme contondante touche par le choc, une lame p
 
   it('chaque arme de corps à corps a sa parade : la masse, le poing, l’attaque naturelle', () => {
     const epee = arme({ subType: 'base', shape: { id: 'epee' } });
-    expect(effet(epee, { hit: false }, arme({ subType: 'base', shape: { id: 'massue' } }))).toMatchObject([{ issue: 'pare', arrivee: { visuel: 'choc', son: { id: 'parade' } } }]);
-    expect(effet(epee, { hit: false }, arme({ subType: 'bagarre' }))).toMatchObject([{ issue: 'pare', arrivee: { visuel: 'choc', son: { id: 'impact' } } }]);
-    expect(effet(epee, { hit: false }, arme({ natural: true, attackKind: 'morsure' }))).toMatchObject([{ issue: 'pare', arrivee: { visuel: 'choc', son: { id: 'impact' } } }]);
+    expect(effet(epee, PAREE, arme({ subType: 'base', shape: { id: 'massue' } }))).toMatchObject([{ issue: 'pare', arrivee: { visuel: 'choc', son: { id: 'parade' } } }]);
+    expect(effet(epee, PAREE, arme({ subType: 'bagarre' }))).toMatchObject([{ issue: 'pare', arrivee: { visuel: 'choc', son: { id: 'impact' } } }]);
+    expect(effet(epee, PAREE, arme({ natural: true, attackKind: 'morsure' }))).toMatchObject([{ issue: 'pare', arrivee: { visuel: 'choc', son: { id: 'impact' } } }]);
   });
 });
 
@@ -210,7 +212,7 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
 
   it('une épée parée : la parade de l’arme qui pare, sans trajet ; un critique se dit', () => {
     const epee = arme({ subType: 'base' });
-    expect(unSeul(emis({ kind: 'melee', from: 'a', to: 'b', defense: 'parade', result: coup({ hit: false }), weapon: epee, parryWeapon: epee }))).toMatchObject({ issue: 'pare', trajet: null, arrivee: { visuel: 'etincelles', son: { id: 'parade' } } });
+    expect(unSeul(emis({ kind: 'melee', from: 'a', to: 'b', defense: 'parade', result: coup(PAREE), weapon: epee, parryWeapon: epee }))).toMatchObject({ issue: 'pare', trajet: null, arrivee: { visuel: 'etincelles', son: { id: 'parade' } } });
     expect(unSeul(emis({ kind: 'melee', from: 'a', to: 'b', defense: 'aucune', result: coup({ critical: true }), weapon: epee }))).toMatchObject({ issue: 'critique', arrivee: { son: { id: 'tranche' } } });
   });
 
@@ -271,7 +273,7 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
     expect(flottants('aucune', { woundsLost: 4 })).toEqual([['blessures', '-4', TEINTE_DU_FLOTTANT.blessures]]);
     expect(flottants('aucune', { woundsLost: 4, critical: true, defenderDefeated: true })).toEqual([['blessures', '-4', TEINTE_DU_CRITIQUE], ['horsDeCombat', '✦ hors de combat', TEINTE_DU_FLOTTANT.horsDeCombat]]);
     expect(flottants('aucune', { woundsLost: 0 })).toEqual([['encaisse', 'Encaissé', TEINTE_DU_FLOTTANT.encaisse]]);
-    expect(flottants('parade', { hit: false })).toEqual([['defense', 'Paré / Esquivé', TEINTE_DU_FLOTTANT.defense]]);
+    expect(flottants('parade', PAREE)).toEqual([['defense', 'Paré / Esquivé', TEINTE_DU_FLOTTANT.defense]]);
     expect(flottants('aucune', { hit: false })).toEqual([['rate', 'Raté', TEINTE_DU_FLOTTANT.rate]]);
   });
 

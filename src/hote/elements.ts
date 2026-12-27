@@ -6,23 +6,27 @@
  */
 import type { IssuesDuJet } from '../data/schemas/catalogue/enjeux';
 import type { IdDeMotif } from '../data/schemas/motifs';
+import { garanti } from '../lib/garanti';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { favorLevelSchema } from '../data/schemas/grammaire/valeurs';
 import {
-  humanizeRefus, type RaisonDuRefus,
+  humanizeRefus,
+  type RaisonDuRefus,
   CADRE_DES_MOTIFS,
   DESSINS_DES_MOTIFS,
-  entreeDe,
+  fenetreDuJeu,
   formatMoney,
   spellMoney,
   gardeRobe,
   heureImperiale,
   jourImperial,
   memoByRef,
+  rangeesAPoser,
   toDate,
   verbeDeJetDe,
   type Catalogue,
   type Coeur,
+  entreeDe,
 } from '../noyau/index';
 import type {
   CoutDeLaValeur,
@@ -43,10 +47,12 @@ import type {
 } from '../noyau/index';
 import { sensDeLaDate } from './ficheDePnj';
 import type { ArgumentDuGeste, GesteDeLaFenetre } from './gestes';
+import type { EtatPourLaProjection } from './projection';
 import type { AnySlot, SaveSlot } from './sauvegardes';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { t } from '../i18n';
+import { NOM_DE_VERBE } from './verbes.generated';
 
 /** Les tons qu'une variation du thème de l'hôte dessine, chacun à son nom. */
 export const TONS_DU_THEME = ['reussite', 'echec', 'alerte'] as const;
@@ -76,7 +82,7 @@ export interface Ligne {
   /** L'événement raconté que son texte dit : son titre, le dé qui l'a tiré. */
   evenement?: ChampDuKit<{ titre: string; de: string | null }>;
   /** Ce que le récit du groupe tait : un fait du tour où ni lui ni son lieu n'ont part, l'ordre qu'il vient de donner, des
-   *  tirages. MyEdO/game#7827 */
+   *  tirages, ce qui arrive au membre d'une autre compagnie. MyEdO/game#7827 ; MyEdO/game#7875 */
   horsRecit?: ChampDuKit<true>;
   /** Le code d'une partie en ligne, que le texte dit dans sa phrase. */
   code?: ChampDuKit<string>;
@@ -185,6 +191,8 @@ export interface Jet {
   verdict: string | null;
   /** le Test tombé est critique (`DeDuTest.critique`) ; absent sinon. Le kit le rend, Godot non (`ChampDuKit`). */
   critique?: ChampDuKit<true>;
+  /** les chances d'un Test que le dé attend, dans la scène où l'on marche. Le kit les rend, Godot non (`ChampDuKit`). */
+  chances?: ChampDuKit<string>;
   /** les modificateurs de la cible ou des DR, une puce par part. */
   modificateurs: Puce[];
   /** la composition de la cible (base, Difficulté et ses paliers, écrêtage) et ce que le dé deviendrait, une ligne par part. */
@@ -254,7 +262,7 @@ export type PanneauDeLHote = { fiche: FicheOuverte } | { creation: CreationOuver
 
 /** Un geste de la création : l'ouvrir sur un brouillon neuf, ou sur celui du héros du groupe `heroId` à éditer, jouer
  *  un geste de son brouillon, aller à une page, engager le héros dans le groupe. */
-export type GesteDeLaCreation = { geste: 'ouvrir'; args: [heroId?: string] } | { geste: 'engager'; args: [] } | { geste: 'page'; args: [PageDeCreation] } | GesteDuBrouillon;
+export type GesteDeLaCreation = { geste: 'ouvrir'; args: [heroId?: string, origine?: string] } | { geste: 'engager'; args: [] } | { geste: 'page'; args: [PageDeCreation] } | GesteDuBrouillon;
 
 /** Un geste sur le roster de l'hôte : recruter au groupe le héros d'une entrée, retirer l'entrée du roster, ou
  *  l'exporter en fichier, chacune par l'id de son héros ; demander le choix d'un fichier d'export à importer
@@ -374,8 +382,8 @@ export interface Choix {
 }
 
 /** Une valeur d'une saisie à choix : ce qu'elle dit, ce qu'elle vaut, ce que son libellé tait (`detail`), si elle
- *  est la valeur courante, pourquoi elle est refusée. */
-export interface Valeur { libelle: string; detail?: string; valeur: unknown; presse: boolean; refus: string | null }
+ *  est la valeur courante, pourquoi elle est refusée, si la donnée la recommande. */
+export interface Valeur { libelle: string; detail?: string; valeur: unknown; presse: boolean; refus: string | null; recommandee?: boolean }
 
 /** Une saisie d'un formulaire : sa position parmi les arguments du verbe (`nom`), et son contrôle. `fixe` : posée par
  *  la fenêtre, jamais saisie ; `saisieChoix` : `attente`, ce qui ferme le formulaire tant qu'aucune de ses valeurs
@@ -641,6 +649,18 @@ export const appelDuGeste = (g: GesteDeLaFenetre): Appel => ({ type: g.verbe, ar
 /** Au-delà de ce nombre de valeurs, un choix se rend en liste plutôt qu'en rangée de boutons. */
 export const CHOIX_EN_BOUTONS = 7;
 
+/** Une rangée de la table que tire l'étape courante, et l'appel qui la pose. */
+export type RangeePosable = ReturnType<typeof rangeesAPoser>[number] & { jeu: Appel };
+
+/** Les rangées que le geste qui fixe le dé, s'il s'offre parmi `gestes`, laisse poser à l'étape courante de `etat`
+ *  (`rangeesAPoser`). */
+export function rangeesPosables(etat: EtatPourLaProjection, gestes: readonly GesteDeLaFenetre[]): RangeePosable[] {
+  const etape = fenetreDuJeu(etat)?.etape;
+  const fixer = gestes.find((g) => g.verbe === NOM_DE_VERBE.jetImposerLeResultat && g.ouvert && !g.raison);
+  const libre = fixer?.arguments.find((a) => a.saisie === 'nombre');
+  return etape && fixer && libre ? rangeesAPoser(etat, etape).map((r) => ({ ...r, jeu: { type: fixer.verbe, args: argumentsAvec(fixer, libre.nom, r.naturel) } })) : [];
+}
+
 /** La valeur `valeur` de l'argument `a` est-elle retenue : la valeur courante d'un choix ; d'une sélection, celle dont
  *  la liste ôte un membre à la liste courante (le clic qui le retire). */
 function estPressee(a: ArgumentDuGeste, valeur: unknown): boolean {
@@ -652,13 +672,22 @@ function estPressee(a: ArgumentDuGeste, valeur: unknown): boolean {
 /** La valeur objet d'un choix sérialisée (`jsonCanonique`), retenue par identité (#6574). */
 const canoniqueDeLObjet = memoByRef((valeur: object): string => jsonCanonique(valeur));
 
+type ValeurDeLArgument = NonNullable<ArgumentDuGeste['valeurs']>[number];
+
+/** L'argument que le geste `g` fait choisir. */
+const argumentAChoisir = (g: GesteDeLaFenetre): ArgumentDuGeste => garanti(g.arguments.find((a) => a.nom === g.aChoisir), g.cle, 'argument à choisir');
+
+/** La valeur que la donnée recommande dans la rangée de choix `g`, si elle est ouverte. */
+const valeurRecommandee = (g: GesteDeLaFenetre): ValeurDeLArgument | undefined =>
+  (g.rendu === 'choix' && !g.raison ? argumentAChoisir(g).valeurs?.find((v) => v.recommandee && !v.refus) : undefined);
+
 /** Les valeurs de l'argument à choisir `a` du geste `g`, chacune un bouton qui joue le geste avec elle, refusée avec
  *  le geste, le oui d'une bascule détaillé par la note de son réglage ; son id, la clé du
- *  geste et la valeur sérialisée, ne dépend pas de son rang ni de son libellé. */
-const valeursDuChoix = (g: GesteDeLaFenetre, a: ArgumentDuGeste): Bouton[] =>
+ *  geste et la valeur sérialisée, ne dépend pas de son rang ni de son libellé. `focus` : la valeur qui le prend. */
+const valeursDuChoix = (g: GesteDeLaFenetre, a: ArgumentDuGeste, focus?: ValeurDeLArgument): Bouton[] =>
   (a.valeurs ?? []).map((v): Bouton => ({
     type: 'bouton', id: `${g.cle}/${typeof v.valeur === 'object' && v.valeur !== null ? canoniqueDeLObjet(v.valeur) : jsonCanonique(v.valeur)}`, libelle: v.libelle, jeu: { type: g.verbe, args: argumentsAvec(g, a.nom, v.valeur) },
-    presse: estPressee(a, v.valeur), focus: false, detail: v.detail ?? (v.valeur === true ? a.note : null), touche: null, refus: v.refus ?? g.raison,
+    presse: estPressee(a, v.valeur), focus: v === focus, detail: v.detail ?? (v.valeur === true ? a.note : null), touche: null, refus: v.refus ?? g.raison,
   }));
 
 /** Le geste `g` n'a qu'un oui à dire : sa valeur porte alors son nom, sans libellé au-dessus. */
@@ -698,23 +727,25 @@ function saisie(id: string, a: ArgumentDuGeste): Saisie {
 const DEROULE_LE_JET: ReadonlySet<ReturnType<typeof verbeDeJetDe>> = new Set([null, 'lancer', 'valider']);
 
 /** Les gestes ouverts de la fenêtre, chacun en élément d'après son rendu, refusé avec sa raison. Le geste que le
- *  drive de la fenêtre joue maintenant (`attendu`) prend le focus quand il en prend un (une rangée de choix n'en prend pas), à
- *  défaut le premier bouton qui n'est pas un réglage et, parmi les verbes de jet, celui qui lance ou qui valide. */
+ *  drive de la fenêtre joue maintenant (`attendu`) prend le focus quand il en prend un ; à défaut, dans une rangée de choix, la valeur
+ *  que la donnée recommande (`ValeurDuReglage.recommandee`, #7289) ; à défaut le premier bouton qui n'est pas un réglage et, parmi les verbes de jet, celui qui lance ou qui valide. */
 export function elementsDesGestes(gestes: readonly GesteDeLaFenetre[]): (Bouton | Choix | Formulaire)[] {
   const ouverts = gestes.filter((g) => g.ouvert);
-  const focus = ouverts.find((g) => g.attendu && g.rendu !== 'choix' && g.rendu !== 'selection') ?? ouverts.find((g) => g.rendu === 'bouton' && !g.reglage && DEROULE_LE_JET.has(verbeDeJetDe(g.verbe)));
+  const attendu = ouverts.find((g) => g.attendu && g.rendu !== 'choix' && g.rendu !== 'selection');
+  const recommandee = attendu ? undefined : ouverts.map(valeurRecommandee).find((v) => v !== undefined);
+  const focus = attendu ?? (recommandee ? undefined : ouverts.find((g) => g.rendu === 'bouton' && !g.reglage && DEROULE_LE_JET.has(verbeDeJetDe(g.verbe))));
   return ouverts.map((g) => {
     const enFocus = g === focus;
     switch (g.rendu) {
       case 'bouton': return { type: 'bouton', id: g.cle, libelle: g.libelle, jeu: appelDuGeste(g), presse: false, focus: enFocus, detail: null, touche: null, refus: g.raison };
       case 'choix': {
-        const valeurs = valeursDuChoix(g, g.arguments.find((a) => a.nom === g.aChoisir)!);
+        const valeurs = valeursDuChoix(g, argumentAChoisir(g), recommandee);
         const nommee = seuleConsentie(g) ? { libelle: '', valeurs: valeurs.map((v) => ({ ...v, libelle: g.libelle })) } : { libelle: g.libelle, valeurs };
         return { type: 'choix', id: g.cle, ton: 'neutre', focus: enFocus, refus: g.raison, ...nommee };
       }
-      case 'liste': return { type: 'liste', id: g.cle, ton: 'neutre', libelle: g.libelle, focus: enFocus, refus: g.raison, valeurs: valeursDuChoix(g, g.arguments.find((a) => a.nom === g.aChoisir)!) };
+      case 'liste': return { type: 'liste', id: g.cle, ton: 'neutre', libelle: g.libelle, focus: enFocus, refus: g.raison, valeurs: valeursDuChoix(g, argumentAChoisir(g)) };
       case 'selection': {
-        const valeurs = valeursDuChoix(g, g.arguments.find((a) => a.nom === g.aChoisir)!);
+        const valeurs = valeursDuChoix(g, argumentAChoisir(g));
         return { type: valeurs.length > CHOIX_EN_BOUTONS ? 'liste' : 'choix', id: g.cle, ton: 'neutre', libelle: g.libelle, focus: enFocus, refus: g.raison, valeurs };
       }
       case 'formulaire': return { type: 'formulaire', id: g.cle, libelle: g.libelle, verbe: g.verbe, focus: enFocus, refus: g.raison, champs: g.arguments.map((a) => saisie(`${g.cle}/${a.nom}`, a)) };

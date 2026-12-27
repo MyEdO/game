@@ -6,7 +6,7 @@
 import { resolveQualities } from '../../engine/qualities/dispatch';
 import type { Combatant, EffectSource, Weapon } from '../../engine/types';
 import type { OpsCtx } from '../../engine/ops';
-import type { AttackResult } from '../../engine/combat';
+import { rateSurLocalisationAbsente, type AttackResult } from '../../engine/combat';
 import type { CompteDesCritiques } from '../../engine/critical';
 import { isDoubleRoll } from '../../engine/tests';
 import type { PendingAttack } from '../pendings';
@@ -76,6 +76,19 @@ export function appliquerLAvantage(get: Get, faits: readonly (FaitDAvantage | nu
       pools[advantageCampOf(c)] = f.total;
       mirrorPools(pools, battle.combatants);
     } else poserLElan(c, f.total);
+  }
+}
+
+/** Le coup que `victime` évite n'a pas porté : l'Avantage `faits` qu'il a déplacé se défait, celui que `victime` tient étant déjà
+ *  rendu ; l'issue d'un coup qui n'avait pas touché (`touche` faux) reste acquise, celle de `victime` comprise. LDB 17 l.32 ;
+ *  LDB 14 l.3, l.219 */
+export function defaireLAvantage(get: Get, faits: readonly FaitDAvantage[], victime: string, touche: boolean, porteurs: readonly Combatant[]): void {
+  const enReserve = !!reserveDe(get().battle);
+  for (const f of faits) {
+    const c = porteurs.find((p) => p.id === f.cible);
+    if (!c || (enReserve ? !touche : touche === (f.cible === victime))) continue;
+    const avant = reserveDe(get().battle)?.[advantageCampOf(c)] ?? elanDe(c);
+    appliquerLAvantage(get, [{ ...f, total: Math.max(0, avant + (touche ? -f.valeur : f.valeur)) }], [c]);
   }
 }
 
@@ -221,7 +234,7 @@ function deAvantLApresCoup(res: AttackResult, arme: Weapon, compte: CompteDesCri
   const ad = res.attackerDetail;
   const dd = res.defenderDetail;
   if (arme.type !== 'melee' || !dd) return false;
-  return (!!ad?.success && isDoubleRoll(ad.roll) && !res.hit) || (dd.success && isDoubleRoll(dd.roll) && !!res.parryWeapon);
+  return (!!ad?.success && isDoubleRoll(ad.roll) && !res.hit && !rateSurLocalisationAbsente(res)) || (dd.success && isDoubleRoll(dd.roll) && !!res.parryWeapon);
 }
 
 /** L'entrée du coup `entree` dite d'après l'élan qu'il a fait gagner à sa cible `cible` (`faits`) : un coup `rate`, sans

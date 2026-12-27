@@ -6,6 +6,8 @@ depuis le centre de la plinthe. Les pinacles terminent le dossier de part et d�
 Provenance : modèle fait par Codex pour l’utilisateur, `effigie.obj` compris (utilisateur, 2026-12-21, #7142 : « La statue
 d Ulric et de magnum ainsi que les autres statues sont de codex »)."""
 
+REFERENCES = ("Livre d’Ubersreik : chapelle d’Ulric", "modèle fait par Codex pour l’utilisateur (#7142)")
+
 # WH4_FR_BI_Livre_Ubersreik 05 l.131
 MATERIAUX = {
     "statue-d-ulric": {

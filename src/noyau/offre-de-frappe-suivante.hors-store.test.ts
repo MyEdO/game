@@ -3,6 +3,7 @@
  * LDB 85 l.362) est UNE étape `attaque` de l'attaquant, poussée derrière ce que le coup a poussé, dans la fenêtre
  * d'insertion de son hôte (`cascade.sortirDeLHote`) ; la frappe suivante pose son slot sur elle.
  */
+import { jouerLaFrappe } from './cascade.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { poserLElan } from '../engine/elan';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -51,7 +52,7 @@ function monte(gmSeat: number | undefined): Combatant {
   return h;
 }
 
-/** La frappe primaire sur `e1`, ouverte par la porte de l'attaque (`openAttackCascade`) et validée par sa fenêtre ; rend les ids des étapes au curseur publiées en hôte orphelin. */
+/** La frappe primaire sur `e1`, ouverte par la porte de l'attaque (`openAttackCascade`) et validée par sa fenêtre, puis la gratuite d'Assaut féroce, jetée dans la sienne ; rend les ids des étapes au curseur publiées en hôte orphelin. */
 function frappePrimaire(): string[] {
   const fautes: string[] = [];
   const desabonner = banc.subscribe((s) => {
@@ -62,6 +63,7 @@ function frappePrimaire(): string[] {
   openAttackCascade(g, banc.setState, { attackerId: 'h', targetId: 'e1', location: null, result: null }, 'Attaque', 'action/attaquer');
   banc.setState({ pendingAttack: { passe: PASSE, ...g().pendingAttack!, result: touche(), defenseEnv: { parade: [], esquive: [] } } });
   g().jetValider('attaque');
+  jouerLaFrappe(g, 12);
   desabonner();
   return fautes;
 }

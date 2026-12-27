@@ -5,7 +5,7 @@ import type { Combatant } from '../engine/types';
 import { maxEncumbrance, totalEncumbrance } from '../engine/items';
 import { mutationsComptees } from '../engine/corruption';
 import { activeSymptoms } from '../engine/passifsDeMaladie';
-import { isPsychAfflictionActive } from '../engine/psychology';
+import { afflictionsDe, isPsychAfflictionActive } from '../engine/psychology';
 import { identiteDeCiblage, libelleDePsy, type NomDIndividu } from '../engine/psych/ciblage';
 
 /** Une affliction du héros : `key` d'identité, `label` porteur du compte ou du degré. */
@@ -41,7 +41,7 @@ export function sheetAlarms(
   const activeTraumasList = (hero.traumas ?? []).filter((t) => !t.cosmetic);
   if (activeTraumasList.length > 0) out.push({ key: 'traumas', label: `Séquelles ${activeTraumasList.length}` });
 
-  for (const p of hero.psychState ?? []) {
+  for (const p of afflictionsDe(hero, cat)) {
     if (!isPsychAfflictionActive(p, cat)) continue;
     out.push({ key: `psych-${identiteDeCiblage(p.type, p.cible)}`, label: libelleDePsy(p.type, p.cible, nomDIndividu, cat) });
   }

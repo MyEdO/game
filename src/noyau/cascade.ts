@@ -74,6 +74,7 @@ import {
   entreeDOppositionFigee,
   participantsDuJet,
   surfaceDesEtapes,
+  surfaceDeLEtapeA,
   surfaceOf,
 } from './rollSeam';
 import { rangeesDuRound, rangeesDuRoundCourant, roundsOuverts } from './progresEtendu';
@@ -92,7 +93,9 @@ import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { touchActors } from './combatOrParty';
 import { pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import {
+  jeterLeD100,
   jeterLeDe,
+  type DeJete,
   jeterLeCombine,
   bumpSL,
   cibleBrute,
@@ -123,19 +126,29 @@ import {
   jetPose,
   type IssueDecidee,
 } from '../engine/tests';
+import { issueDeTest } from '../engine/issueDeTest';
 import { trancherParLaTaille } from '../engine/size';
 import { battleRng } from './battleRng';
 import { laisserPartirLesSortants, piloteInterrompu } from './partyWipe';
 import { type AuteurDuGeste, journaliser } from './combatLog';
 import { tablesPosees } from './tablesPosees';
-import { cloturer, comptePorteursDeSuite, confierAuGeste, confierLaSuite, gesteOuvert, MAIN_RENDUE } from './combatEffects';
+import {
+  cloturer,
+  comptePorteursDeSuite,
+  confierAuGeste,
+  confierLaSuite,
+  gesteOuvert,
+  MAIN_RENDUE,
+  rendreALEquipage,
+  type SignalDeSuite,
+} from './combatEffects';
 import { siegeDe, tenuParUnHumain } from './sieges';
 import { voyageursDuMeta } from './voyageursDuTrajet';
 import { FENETRE_DU_JET, jouerLaPaireDuJet, jouerLeDrive, prendreLesReglagesDeLaDecision, TOUT_RESOUDRE } from './combatAuto';
 import { declarationDuReglageNomme, estFluxRegle } from './reglagesDuJet';
 import { fermetureDuReglage } from './rollFlowSpecs';
 import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
-import { KINDS_HORS_ORDRES, noterAuProcesVerbal } from './voyageCadence';
+import { noterAuProcesVerbal } from './voyageCadence';
 import { faitsDe } from '../engine/faits';
 import { infirmerieDuRound, testDeSortie } from './sortieDeLEtat';
 
@@ -503,14 +516,8 @@ export function tableStepResolved(step: CascadeStep, decl: CascadeTableDecl, res
   return { ...plie, foldMemo: { ...(memo ?? {}), [cle]: plie } };
 }
 
-/** LA PART PURE de la pose ci-dessus — la déclaration qui a tiré, son résultat, l'enjeu redescendu, et
- *  RIEN d'autre. Réservée à l'étape poussée DÉJÀ TIRÉE (`rollSeam.tableStepDone`), dont le tirage a eu
- *  lieu chez son PRODUCTEUR : ce qui se dérive du dé y est déjà calculé, et il n'y a aucune fenêtre où
- *  poser un pli. `tableStepDone` REFUSE d'ailleurs un `kind` qui en déclare un — un pli sauté rendrait
- *  une étape tirée sans sa dérivée. */
-export function tableStepPosee(
-  step: CascadeStep, decl: CascadeTableDecl, result: CascadeTableResult, cat: Catalogue = catalogueDuProcessus(),
-): CascadeStep {
+/** LA PART PURE de la pose ci-dessus — la déclaration qui a tiré, son résultat, l'enjeu redescendu, et RIEN d'autre. */
+export function tableStepPosee(step: CascadeStep, decl: CascadeTableDecl, result: CascadeTableResult, cat: Catalogue): CascadeStep {
   const stake = stakeAtTableRow(step.stake, decl, result, cat);
   return { ...step, table: { ...decl, result }, ...(stake ? { stake } : {}) };
 }
@@ -582,7 +589,7 @@ export function clampStepAmount(q: NonNullable<CascadeStep['quantity']>, n: numb
 /** La SECONDE LECTURE du jet `result` d'un Test combiné, sous la déclaration `second` de son étape : celle que son dé a
  *  mesurée (`TestResult.secondeLecture`). `undefined` sans déclaration ni jet. LDB 12 l.202-208 */
 export function secondReadOf(second: CascadeSecondRead | undefined, result: CascadeRoll | null | undefined):
-{ label: string; target: number; base?: number; difficulty?: Difficulty; roll: number; sl: number; success: boolean } | undefined {
+{ label: string; target: number; base?: number; difficulty?: Difficulty; roll: number; sl: number; success: boolean; sansDe?: true } | undefined {
   if (!second || !result) return undefined;
   const b = garanti(result.secondeLecture, second.teste.skill?.id ?? second.teste.characteristic, 'seconde lecture du jet');
   return {
@@ -593,6 +600,7 @@ export function secondReadOf(second: CascadeSecondRead | undefined, result: Casc
     roll: b.roll,
     sl: b.sl,
     success: b.success,
+    ...(result.sansDe && b.success ? { sansDe: true as const } : {}),
   };
 }
 
@@ -698,12 +706,13 @@ const jetDuSecond = ({ malus: _malus, ...jet }: JetDeTest, second: CascadeSecond
  *  lecture sur le même dé (`jeterLeCombine`), chacune observée. `force` : la réussite forcée (Résilience ;
  *  `forcedTR`), que la seconde lecture suit à son propre DR. LDB 12 l.206 ; LDB 17 l.68 */
 export function jeterLEtape(
-  jet: JetDeTest, p: CibleMesuree & { second?: CascadeSecondRead }, roll: number, force?: { plancher: number },
+  jet: JetDeTest, p: CibleMesuree & { second?: CascadeSecondRead }, tire: number | DeJete, force?: { plancher: number },
   cat: Catalogue = catalogueDuProcessus(),
 ): TestResult {
   const cible = cibleDe(p);
+  const roll = typeof tire === 'number' ? tire : tire.roll;
   if (force) return avecLaSeconde(jet, p, forcedTR(jet, roll, cible, force, undefined, undefined, cat), (j, r, c) => forcedTR(j, r, c, { plancher: 0 }, undefined, undefined, cat));
-  return p.second ? jeterLeCombine(jet, jetDuSecond(jet, p.second), roll, cible, cibleDe(p.second), undefined, cat) : jeterLeDe(jet, roll, cible, undefined, undefined, cat);
+  return p.second ? jeterLeCombine(jet, jetDuSecond(jet, p.second), roll, cible, cibleDe(p.second), undefined, cat) : jeterLeDe(jet, tire, cible, undefined, undefined, cat);
 }
 
 /** Le jet `t` d'une étape ou d'une rangée `p`, sa seconde lecture jugée par `lire` sur le même dé quand elle en déclare
@@ -727,13 +736,14 @@ export function deciderLEtape(jet: JetDeTest, p: Parameters<typeof drDuJetDeCasc
 }
 
 /**
- * LE ROULAGE d'un dé d'étape — UN d100 dans les deux modes (parité de flux RNG garantie), puis
- * `lireDeEtape`. En mode `'test'` la cible passe par `rollTest` (qui l'écrête aux bornes de
+ * LE ROULAGE d'un dé d'étape — UN d100 dans les deux modes (parité de flux RNG garantie), aucun quand l'étape
+ * porte son dé (`meta.deImpose`), puis `lireDeEtape`. En mode `'test'` la cible passe par `rollTest` (qui l'écrête aux bornes de
  * `TestPolicy`) ; en mode `'seuil'` le dé est NU et la cible intacte.
  */
 export function roulerDeEtape(st: CascadeRollStep, rng: RNG): CascadeRoll {
   if (st.evaluation === 'seuil') return lireDeEtape(d100(rng), st.target, st.evaluation);
-  return drDuJetDeCascade(st, jeterLEtape(jetDeLEtape(st), st, d100(rng)), stepOpposedFreeze(st));
+  const jet = jetDeLEtape(st);
+  return drDuJetDeCascade(st, jeterLEtape(jet, st, st.meta?.deImpose ?? jeterLeD100(jet, cibleDe(st), rng)), stepOpposedFreeze(st));
 }
 
 /** Jet d'UN participant batch — GÉNÉRIQUE : d100 contre sa cible EFFECTIVE (`target`, difficulté déjà
@@ -744,7 +754,8 @@ export function roulerDeEtape(st: CascadeRollStep, rng: RNG): CascadeRoll {
  *  et son issue vient d'`opposedCascadeRoll`, pas de `roll ≤ cible`. UNE opposition figée vaut pour
  *  TOUTES les rangées de l'étape (LDB 13 l.67) — c'est le producteur qui l'a jetée, une seule fois. */
 export function rollBatchParticipant(p: BatchParticipant, rng: RNG, opposed?: OpposedRowFreeze, cat: Catalogue = catalogueDuProcessus()): CascadeRoll {
-  return drDuJetDeCascade(p, jeterLEtape(jetDeLaRangee(p), p, d100(rng), undefined, cat), opposed);
+  const jet = jetDeLaRangee(p);
+  return drDuJetDeCascade(p, jeterLEtape(jet, p, jeterLeD100(jet, cibleDe(p), rng, cat), undefined, cat), opposed);
 }
 
 /** LE DR d'un jet de cascade `t` (dé naturel, saisi, fixé, forcé ou inversé), étape mono comme rangée de bande `p` :
@@ -1106,6 +1117,19 @@ export function naturalRollForTableRow(decl: CascadeTableDecl, row: TableStepRow
   const hi = Math.min(plage.max, max);
   if (lo > hi) return null;
   return decl.inverse ? reverseRoll(lo) : lo;
+}
+
+/** Les rangées que la table de l'étape `cur`, encore à tirer, laisse poser : chacune son libellé, sa plage au dé de la
+ *  table et le dé naturel qui y mène (`naturalRollForTableRow`) ; aucune hors d'une table, ni une fois tirée. PUR. */
+export function rangeesAPoser(s: Jeu & Partial<CatalogueDeLaPartie>, cur: CascadeStep): { id: string; libelle: string; de: DeDeTable; min: number; max: number; naturel: number }[] {
+  if (!cur.table || cur.table.result) return [];
+  const cat = catalogueDu(s);
+  const decl = liveTableDecl(s, cur);
+  const { die: de, rows, lines } = tableDuTirage(decl, cat);
+  return rows.flatMap((r) => {
+    const naturel = naturalRollForTableRow(decl, r, cat);
+    return naturel === null ? [] : [{ id: r.id, libelle: r.label ?? lines(r.min)[0] ?? r.id, de, min: r.min, max: r.max, naturel }];
+  });
 }
 
 /** Les dés qui, divisés (`deDivise`), tombent de `min` à `max`. ADE II 04 l.293 */
@@ -1516,16 +1540,30 @@ export function startCascade(
   });
 }
 
-/** L'issue entière (`issueEntiere`) de chaque Test joué de l'étape, sous le Péché d'avant sa conséquence ; un pourcentage pur
- *  (`'seuil'`) n'est pas un Test. MSRC 16 l.152-158 ; LDB 17 l.81 ; LDB 40 l.36 */
+/** L'issue entière (`issueEntiere`) de chaque Test joué de l'étape, sous le Péché d'avant sa conséquence, et l'épreuve du moteur de
+ *  la coque sur laquelle il porte (`meta.hullId`, MDG 12 l.315), puis l'issue du Test figé qui s'y oppose
+ *  (`OpposedFreeze.issueDuFige`) ; un pourcentage pur (`'seuil'`) n'est pas un Test. MSRC 16 l.152-158 ; LDB 12 l.160 ; LDB 17 l.81 ; LDB 40 l.36 */
 function issuesDeLEtape(get: Get, step: CascadeStep): Cloture[] {
+  const coqueId = step.meta?.hullId;
+  const { catalogue } = get();
+  const pecheDe = (actorId: string): number => porteurParId(get(), actorId)?.sinPoints ?? 0;
   const issueDe = (actorId: string, result: CascadeStep['result'], jet: JetDeTest, tue: boolean): Cloture[] =>
     (!result ? [] : [{
-      verbe: 'issueDuTest', actorId, reussi: result.success, sl: result.sl, de: estJete(result) ? result.roll : null, jet, peche: porteurParId(get(), actorId)?.sinPoints ?? 0,
+      verbe: 'issueDuTest', actorId, issue: issueDeTest(result, { gagne: result.success, net: result.sl }, catalogue), de: estJete(result) ? result.roll : null, jet, peche: pecheDe(actorId),
       ...(tue ? { tue } : {}), ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : {}),
-    }]);
+    }, ...(coqueId !== undefined && jet.teste.skill && !tue && estJete(result) && !result.statuQuo
+      ? [{ verbe: 'eprouverLeMoteur' as const, coqueId, teste: structuredClone(jet.teste.skill), reussi: result.success, sl: result.sl, roll: result.roll }] : [])]);
   if (stepInteraction(step) === 'batch') return (step.participants ?? []).flatMap((p) => issueDe(p.id, issueEntiere(p), jetDeLaRangee(p), (step.meta?.issueTue ?? p.meta?.issueTue) === true));
-  return step.target != null && step.evaluation !== 'seuil' && step.actorId ? issueDe(step.actorId, issueEntiere(step), jetDeLEtape(step), step.meta?.issueTue === true) : [];
+  if (step.target == null || step.evaluation === 'seuil' || !step.actorId) return [];
+  const { result, meta } = step;
+  const { attackerId, test, aT } = (estJete(result) && meta?.opposed?.issueDuFige && meta.opposed) || {};
+  return [
+    ...issueDe(step.actorId, issueEntiere(step), jetDeLEtape(step), meta?.issueTue === true),
+    ...(attackerId && test && aT && result ? [{
+      verbe: 'issueDuTest' as const, actorId: attackerId, issue: issueDeTest(aT, { gagne: !result.success, net: aT.sl }, catalogue), de: aT.roll, jet: { porteur: attackerId, teste: test }, peche: pecheDe(attackerId),
+      ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : {}),
+    }] : []),
+  ];
 }
 
 /** LA conséquence d'une RANGÉE de bande, posée sur elle (`outcome`, `faits`) : le pendant, rangée par rangée, de ce
@@ -1544,6 +1582,10 @@ export const issueDecideeDe = (actorId: string, { decidee }: Pick<PendingBase, '
 /** Les issues décidées des jets de l'étape `step`. HEPG 17 l.21 */
 const issuesDecideesDeLEtape = (step: CascadeStep): Cloture[] =>
   [...(step.actorId ? issueDecideeDe(step.actorId, step) : []), ...(step.participants ?? []).flatMap((r) => issueDecideeDe(r.id, r))];
+
+/** La suite d'une étape-hôte qui se clôt (`sortirDeLHote`) : `MAIN_RENDUE` dit que la fenêtre ou le coup qu'elle a ouvert tient
+ *  la main, et que la suite confiée à l'hôte lui revient. */
+type SuiteDeLHote = () => SignalDeSuite | void;
 
 /**
  * CE QUE LE PILOTE DIT AU GOULOT (#1508) — `commitStep` ne devine rien de la séquence qu'il
@@ -1569,7 +1611,7 @@ interface PiloteDuCommit {
    *  les écrit au compte rendu du trajet (`noterAuProcesVerbal`). */
   rowSurface?: RowSurface;
   /** La SUITE d'une étape-hôte qui se clôt (`sortirDeLHote`, #3981) : sa conséquence, jouée dans la fenêtre d'insertion. */
-  suiteDeLHote?: () => void;
+  suiteDeLHote?: SuiteDeLHote;
 }
 
 /** Marque le Round où `jeteurId`, au combat, a réussi le Test `test` au DR d'un Chef de guerre en vue
@@ -1634,14 +1676,14 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
     const differesAvant = comptePorteursDeSuite(get());
     const issues = issuesDeLEtape(get, step);
     out = applierDe(step.kind)?.(get, set, step, hero, { steps, index: i });
-    pilote.suiteDeLHote?.();
+    const signal = pilote.suiteDeLHote?.();
     // `applique` (#295 Lot 0, #4574) : rendu en LIGNES STRUCTURÉES (#349, `recapDe`) — seule voie de
     // dénouement. Le journal reçoit les mêmes entrées (`l.entree`), par le routage UNIQUE `journaliser` : combat
     // ouvert → `battle.log`, sinon `journal`.
     lines = out?.applique ? recapDe(out.applique) : [];
     if (out?.dejaDites) assertDejaDitesPorteSesLignes(step, lines);
     else journaliser(get, set, lines.map((l) => l.entree), 'information', auteur);
-    const differe = comptePorteursDeSuite(get()) > differesAvant ? MAIN_RENDUE : undefined;
+    const differe = signal === MAIN_RENDUE || comptePorteursDeSuite(get()) > differesAvant ? MAIN_RENDUE : undefined;
     // La CONSÉQUENCE est dite ; la CONTINUATION que l'étape porte (#1508 — le reste du lot/de la pile que
     // son dé a fait attendre) se joue MAINTENANT, jamais avant : c'est ce qui garde l'ordre de l'auteur
     // dans le journal, et ce qui laisse la conséquence se mesurer sur l'état qu'elle a elle-même produit.
@@ -1867,16 +1909,19 @@ export function reprendreLaPile(get: Get, set: Set): void {
 /** LA SORTIE UNIQUE des PNJ hébergés (`pnjsHeberges`) : chacun quitte les acteurs en jeu quand plus rien ne le porte —
  *  ni l'incantation (`pendingCast`), ni une étape de la séquence au slot ou en pile (`porteursDeLEtape`),
  *  Colère des dieux et Test qui la suit compris —, et sa fiche se garde telle quelle sous SA scène
- *  (`garderLesFichesDesPnj`) : héberger n'est pas une rencontre. #5166 #2333 #5350 */
+ *  (`garderLesFichesDesPnj`) : héberger n'est pas une rencontre ; un membre du bord revient à l'équipage (`rendreALEquipage`). #5166 #2333 #5350 */
 export function libererLesPnjsHeberges(get: Get, set: Set): void {
   const s = get();
   const etapes = [s.pendingCascade, ...s.suspendedCascades].flatMap((c) => c?.participants ?? []);
   etapes.push(...s.deferredUpkeepQueue);
-  const portes = new Set([...(s.pendingCast ? [s.pendingCast.casterId] : []), ...etapes.flatMap((st) => porteursDeLEtape(st))]);
+  const portes = new Set([...(s.pendingCast ? [s.pendingCast.casterId, s.pendingCast.targetId] : []), ...etapes.flatMap((st) => porteursDeLEtape(st))]);
   const libres = s.pnjsHeberges.filter((h) => !portes.has(h.fiche.id));
   if (!libres.length) return;
   set({ pnjsHeberges: s.pnjsHeberges.filter((h) => !libres.includes(h)) });
-  for (const h of libres) garderLesFichesDesPnj(get, set, [h.fiche], h.sceneId);
+  for (const h of libres) {
+    if (h.sceneId === undefined) get().ecrireAuJournal(rendreALEquipage(get, set, h.fiche, h.poste));
+    else garderLesFichesDesPnj(get, set, [h.fiche], h.sceneId);
+  }
 }
 
 /** La séquence du slot est celle d'un pilote À CONTEXTE, hors combat (#4075) : la condition sous laquelle
@@ -1919,9 +1964,9 @@ function rendreLHoteAuCurseur(set: Set, libere: PatchDeFlux): void {
  * application en cours : `retires`) et sa suite se joue, une fois. Seule la sortie la plus externe reprend la pile
  * (`reprendreLaPile`, muette tant qu'une sortie joue sa suite), après sa suite entière. La suite CONFIÉE à
  * l'étape-hôte (`meta.apresSuite`, #2689) suit toujours la sienne : au commit quand l'hôte est validé, ici sinon —
- * annulation comprise.
+ * annulation comprise ; elle passe à ce que la suite a ouvert quand celui-ci tient la main (`SuiteDeLHote`).
  */
-export function sortirDeLHote(get: Get, set: Set, libere: PatchDeFlux, suite: () => void): void {
+export function sortirDeLHote(get: Get, set: Set, libere: PatchDeFlux, suite: SuiteDeLHote): void {
   const sequence = get().pendingCascade;
   const externe = !enSortieDHote.has(get);
   enSortieDHote.add(get);
@@ -1933,8 +1978,8 @@ export function sortirDeLHote(get: Get, set: Set, libere: PatchDeFlux, suite: ()
    *  qu'elle a ouvert. */
   const suiviDeLaSuiteConfiee = (hote: CascadeStep | undefined): void => {
     const avant = comptePorteursDeSuite(get());
-    suite();
-    cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, hote?.meta?.apresSuite ?? []);
+    const signal = suite();
+    cloturer(get, set, signal === MAIN_RENDUE || comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, hote?.meta?.apresSuite ?? []);
   };
   try {
     const auCurseur = sequence?.participants[sequence.cursor];
@@ -2087,7 +2132,7 @@ function tirageSansSiege(get: Get, st: CascadeStep | undefined): boolean {
   const interaction = stepInteraction(st);
   if (interaction !== 'table' && interaction !== 'de' && interaction !== 'jet') return false;
   if (interaction === 'jet' && (st.result || st.target == null)) return false;
-  return !surfaceOf(get, porteurDe(st));
+  return !surfaceDeLEtapeA(get, st, porteurDe(st));
 }
 
 /** Le CHOIX que l'étape `st` prend d'office : son défaut authoré, quand personne ne tient son porteur, hors cadence
@@ -2326,7 +2371,7 @@ export function advanceCascade(get: Get, set: Set): PendingCascade | null {
 export function franchirLeTirageDOuverture(get: Get, set: Set): void {
   const p = get().pendingCascade;
   const cur = p?.participants[p.cursor];
-  if (!cur || !(cur.result || cur.de?.result) || surfaceOf(get, porteurDe(cur))) return;
+  if (!cur || !(cur.result || cur.de?.result) || surfaceDeLEtapeA(get, cur, porteurDe(cur))) return;
   franchirLEtape(get, set);
 }
 
@@ -2347,7 +2392,7 @@ function franchirLEtape(get: Get, set: Set): void {
 }
 
 /** `advanceCascade`, la première étape validée portant la suite d'un hôte qui se clôt (`sortirDeLHote`). */
-function avancerDepuis(get: Get, set: Set, suiteDeLHote: (() => void) | undefined): PendingCascade | null {
+function avancerDepuis(get: Get, set: Set, suiteDeLHote: SuiteDeLHote | undefined): PendingCascade | null {
   // BOUCLE, jamais récursion : une séquence enchaîne autant d'étapes résolues d'office que sa donnée
   // en déclare (cadence déférée, périls d'auteur, journée de voyage) — une récursion y épuise la pile
   // (`RangeError`) et laisse la cascade OUVERTE sur son curseur, sans dénouement.
@@ -2361,7 +2406,7 @@ function avancerDepuis(get: Get, set: Set, suiteDeLHote: (() => void) | undefine
  *  rend la main à la fenêtre) et d'une cascade finalisée. */
 const ENCORE = Symbol('cascade.encore');
 
-function avanceUnPas(get: Get, set: Set, suiteDeLHote: (() => void) | undefined): PendingCascade | null | typeof ENCORE {
+function avanceUnPas(get: Get, set: Set, suiteDeLHote: SuiteDeLHote | undefined): PendingCascade | null | typeof ENCORE {
   const p = get().pendingCascade;
   if (!p) return null;
   const cur = p.participants[p.cursor];
@@ -2383,7 +2428,7 @@ function avanceUnPas(get: Get, set: Set, suiteDeLHote: (() => void) | undefined)
   // (`surfaceOf(porteurDe)`), jamais d'un champ d'étape : rien n'entre dans la sauvegarde.
   // Un DÉ NU (#1508) posé d'office se lit à la MÊME condition, mais pas à la même interaction : une
   // fois tiré il n'est plus `'de'` (son `result` est là), donc c'est le PORTEUR DE DÉ qui le dit.
-  const dOffice = !!cur && (stepInteraction(cur) === 'jet' || !!cur.de?.result) && !surfaceOf(get, porteurDe(cur));
+  const dOffice = !!cur && (stepInteraction(cur) === 'jet' || !!cur.de?.result) && !surfaceDeLEtapeA(get, cur, porteurDe(cur));
   if (cur) {
     // Une séquence que le pilote immédiat a parquée garde la surface de rangées DÉCLARÉE à son lancement.
     const r = commitStep(get, set, steps, p.cursor, { seq, purpose: p.purpose, liveMerge: true, unwitnessed: dOffice, rowSurface: p.piloteImmediat?.rowSurface, suiteDeLHote }); // liveMerge : préserve les appends d'une conséquence foldée
@@ -2475,7 +2520,7 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
     const interaction = stepInteraction(st);
     if (interaction === 'jet' || interaction === 'table' || interaction === 'de') {
       const porteur = porteurDe(st);
-      if (surfaceOf(get, porteur) && !resoutLaRangeeIci(get(), porteur)) {
+      if (surfaceDeLEtapeA(get, st, porteur) && !resoutLaRangeeIci(get(), porteur)) {
         set({ pendingCascade: curseurPose(get, { ...fondu, participants: steps, seq }, i) });
         return null;
       }
@@ -2593,7 +2638,7 @@ export function finalizeCascade(get: Get, set: Set): PendingCascade | null {
  * `ctx.arret` : l'étape où le pilote rend la main, parquée au curseur (`curseurPose`) avant tout jet ou défaut —
  * `'vraisChoix'` (`attendUnVraiChoix`, #3534), `'tenues'` : la surface de CETTE étape n'est pas `'I'`
  * (`rollSeam.surfaceDesEtapes`, #5042), la loi qui a jugé l'ouverture, rejouée à chaque étape de la séquence ;
- * `'horsOrdres'` : la même loi, sur les seules étapes qu'aucun ordre ne commande (`KINDS_HORS_ORDRES`).
+ * `'horsOrdres'` : la même loi, sur les seules étapes qu'aucun ordre ne commande (`meta.horsOrdres`).
  */
 export function runCascadeImmediate(
   get: Get, set: Set, steps: CascadeStep[], ctx?: ContexteDuPilote, finSurArret?: BuiltCascadeStep,
@@ -2625,7 +2670,7 @@ export function attendUnVraiChoix(get: Get, st: CascadeStep): boolean {
   const p = porteurDe(st);
   const tirage = (tire: boolean) => !tire && surfaceOf(get, p) && (canFixDie(get(), p) || !influencesLocally(get(), p));
   switch (stepInteraction(st)) {
-    case 'jet': return !st.result && surfaceOf(get, p);
+    case 'jet': return !st.result && surfaceDeLEtapeA(get, st, p);
     case 'batch': return st.participants!.some((r) => r.interactive !== false && !r.result);
     case 'table': return tirage(!!st.table!.result);
     case 'de': return tirage(!!st.de!.result);
@@ -2637,7 +2682,7 @@ export function attendUnVraiChoix(get: Get, st: CascadeStep): boolean {
 /** Le pilote rend-il la main à l'étape `st`, sous son `arret` ? */
 function arreteLePilote(get: Get, st: CascadeStep, arret: NonNullable<ReprisePilote['arret']>): boolean {
   if (arret === 'vraisChoix') return attendUnVraiChoix(get, st);
-  return (arret === 'tenues' || KINDS_HORS_ORDRES.has(st.kind)) && surfaceDesEtapes(get, [st]) !== 'I';
+  return (arret === 'tenues' || st.meta?.horsOrdres === true) && surfaceDesEtapes(get, [st]) !== 'I';
 }
 
 /**

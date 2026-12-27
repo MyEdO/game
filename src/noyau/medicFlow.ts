@@ -92,7 +92,7 @@ import {
   surfaceDesEtapes,
   surfaceDuChoix,
 } from './rollSeam';
-import { cloturer, drainPendingLog, revealPurpose, comptePorteursDeSuite, lierLaSuite, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
+import { cloturer, drainPendingLog, revealPurpose, comptePorteursDeSuite, lierLaSuite, MAIN_RENDUE } from './combatEffects';
 import { TIME_COST } from '../engine/timeCost';
 import {
   cibleDeLOperation,
@@ -265,8 +265,7 @@ export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, de?: nu
     perdreDesBlessures(get, set, patient, { blessures: garanti(de, patient.id, 'dé de Blessures de la passe'), lieu: plaie?.location ?? 'corps', auteur: null, mitigation: 'sans' }, log, avantLaPasse); // #5173 c.7261759180 Q2
   }
   finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
-  if (destinEnAttente(get(), patient.id)) return;
-  suivreLaPasse(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, extraction?.minutes);
+  cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'suivreLaPasse', heroId: patient.id, minutes: extraction?.minutes ?? TIME_COST.combatRound }]);
 }
 
 /** La passe de l'opération `sg` sur `patient` lui inflige-t-elle Hémorragie et Blessures ? Ni la rééducation, ni l'extraction, ni la
@@ -274,10 +273,11 @@ export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, de?: nu
 const passeQuiBlesse = (patient: Combatant, sg: NonNullable<MedicState['surgery']>, cat: Catalogue): boolean =>
   sg.drCible != null && sg.kind !== 'reeducation' && !extractionDe(patient, sg.traumaUid, cat);
 
-/** Le Round de la passe écoulé (LDB 12 l.172), ou ses `minutes` (RM 31 l.33), puis l'opération poursuivie (`poursuivreLOperation`), du bon côté d'un dé
- *  que la passe a ouvert (`cloturer`). */
-function suivreLaPasse(get: Get, set: Set, applique: SignalDeSuite, minutes: number = TIME_COST.combatRound): void {
-  cloturer(get, set, applique, [{ verbe: 'avancerHorloge', minutes }, { verbe: 'poursuivreLOperation' }]);
+/** Le Round de la passe écoulé (LDB 12 l.172), ou ses `minutes` (RM 31 l.33), puis l'opération poursuivie (`poursuivreLOperation`) ; rien tant
+ *  que le Destin du patient `heroId` attend (`reprendreLOperationApresLeDestin`). */
+function suivreLaPasse(get: Get, set: Set, { heroId, minutes }: Pick<Extract<Cloture, { verbe: 'suivreLaPasse' }>, 'heroId' | 'minutes'>): void {
+  if (destinEnAttente(get(), heroId)) return;
+  cloturer(get, set, undefined, [{ verbe: 'avancerHorloge', minutes }, { verbe: 'poursuivreLOperation' }]);
 }
 
 /** Ferme l'opération armée et sa passe (`retirerLOperation`) : le cumul du Test étendu est perdu (LDB 12 l.170-174),
@@ -363,7 +363,7 @@ function reparerLaPlaie(get: Get, patient: Combatant, sg: NonNullable<MedicState
 export function reprendreLOperationApresLeDestin(get: Get, set: Set, heroId: string, issue: ChoixDesFenetres['destin']['issue']): void {
   const m = get().medic;
   if (!m?.surgery || get().pendingSurgery || m.patientId !== heroId) return;
-  if (issue === 'eviter') suivreLaPasse(get, set, undefined);
+  if (issue === 'eviter') suivreLaPasse(get, set, { heroId, minutes: TIME_COST.combatRound });
   else fermerLOperation(get, set);
 }
 
@@ -709,5 +709,6 @@ export const TABLES = {
   clotures: {
     poursuivreLOperation: (get, set) => poursuivreLOperation(get, set),
     poserLaPeineDeReeducation,
+    suivreLaPasse,
   },
 } satisfies FragmentDeTables;

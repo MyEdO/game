@@ -75,7 +75,7 @@ import { reglerLaPartie } from '../../../src/noyau/reglesDeLaPartie.testkit';
 import { COMPOSITION } from '../livre';
 import { JEU } from '../partie';
 import { attabler, compagnieDe, secretDe, troisBandesFondees, TROIS_FACTIONS } from './bandes.testkit';
-import { draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
+import { attaquerAuCroisement, draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 
 const QUAND = '2026-01-01T00:00:00.000Z';
 const CATALOGUE = composerLeJeu(COMPOSITION);
@@ -93,7 +93,7 @@ const rouvrir = (save: SaveGame, jeu: typeof JEU = JEU): PartieDeLHote => {
   return o;
 };
 const auRepos = (o: PartieAuGroupe) => {
-  draineLeTour(o);
+  draineLeTour(o, undefined, undefined, attaquerAuCroisement);
   jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
 };
 
@@ -101,9 +101,10 @@ const auRepos = (o: PartieAuGroupe) => {
 let fondees: SaveGame;
 beforeAll(() => { fondees = troisBandesFondees(QUAND); }, 240_000);
 
-/** `save`, où nulle bande de joueur ne rompt au Test de déroute, où chacun tient vingt Blessures de plus, et où le premier de chacune connaît un Sort et sait le lancer. */
+/** `save`, où nulle bande de joueur ne rompt au Test de déroute, où chacun tient vingt Blessures de plus, et où le premier de chacune connaît un Sort et sait le lancer ; à la première
+ *  graine de tour où chaque vaincu laisse un mort. */
 const avecUnSorcier = (save: SaveGame): SaveGame => {
-  const { party, compagnies } = save.data;
+  const { party, compagnies, tourDeCampagne } = save.data;
   const tenace = (h: Combatant): Combatant => {
     const porteur = { ...h, characteristics: { ...h.characteristics, sociabilite: 99 } };
     return { ...porteur, wounds: blessuresPosees(porteur, h.wounds.max + 20) };
@@ -113,6 +114,7 @@ const avecUnSorcier = (save: SaveGame): SaveGame => {
     skills: [...h.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }],
   } as Combatant);
   return { ...save, data: { ...save.data,
+    tourDeCampagne: { ...tourDeCampagne!, graine: 1 },
     party: party.map((h, i) => (i ? tenace : sorcier)(h)),
     compagnies: compagnies.map((c) => (c.participant ? { ...c, reserve: c.reserve.map((m, i) => ({ ...m, heros: (i ? tenace : sorcier)(m.heros) })) } : c)),
   } };
@@ -287,10 +289,10 @@ const auRound = (d: PartieAuGroupe, round: number) => () => !etat(d).battle || e
 const membres = (s: EtatDeJeu, compagnie: string) => effectifDeLaCompagnie(s, compagnie).map((h) => ({ id: h.id, mort: h.dead ?? false, blessures: h.wounds.current, sac: (h.items ?? []).filter((i) => !i.capabilities?.isRations).map((i) => i.uid).sort() }));
 /** La table passe la bataille `d` en Auto, à ses réglages. */
 const passerEnAuto = (d: PartieAuGroupe): ResultatDeLAppel => jouerUnReglage(null, {}, { type: 'preference', args: ['combat-cadence', 'auto'] }, d.partie).reprise!;
-/** Laisse à l'ordinateur la fin de la bataille `d` : l'hôte en Auto, chaque siège d'un autre joueur fermé. */
+/** Laisse à l'ordinateur la fin de la bataille `d` : l'hôte en Auto, qui répond aux fenêtres du monde, chaque siège d'un autre joueur fermé. */
 const finirParLOrdinateur = (d: PartieAuGroupe): void => {
   etat(d).poserLeReseau(Object.keys(etat(d).net.seatNames).map(Number).filter((k) => k !== MARC).reduce(fermerLeSiege, etat(d).net));
-  jouer(d, [], () => etat(d).battle!.over !== null, [passerEnAuto(d)]);
+  jouer(d, [MARC], () => etat(d).battle!.over !== null, [passerEnAuto(d)]);
 };
 /** Ouvre la rencontre de `o`, jusqu'au repos. */
 const ouvrirAuRepos = (o: PartieAuGroupe, jeu: typeof JEU) => {
@@ -434,6 +436,7 @@ describe('la bataille entre deux joueurs', () => {
 
     if (!finie()) finirParLOrdinateur(d);
     etat(d).poserLeReseau(net);
+    jouer(d, sieges, () => fenetreDuJeu(etat(d))?.cle !== 'cascade');
     const issue = garanti(etat(d).battle!.over, 'over', 'issue de la bataille');
     const [vaincue, gagnante] = issue === 'victoire' ? [1, 0] : [0, 1];
     for (const [rang, siege] of sieges.entries()) {
@@ -460,7 +463,8 @@ describe('la bataille entre deux joueurs', () => {
 
     const rendues = bandes.map((b) => membres(etat(d), b));
     const vuDeMarc = etat(o).explored;
-    const dit = (e: EntreeDuJournal) => JSON.stringify(e.sorte === 'fait' ? e.fait : e);
+    // Le nom d'un inconnu se tait à qui ne l'a jamais vu : une ligne se reconnaît sans ses noms.
+    const dit = (e: EntreeDuJournal) => JSON.stringify(e.sorte === 'fait' ? e.fait : e, (cle, valeur) => (cle === 'nom' ? undefined : valeur));
     const deja = new Set([etat(o).journal, ...etat(o).compagnies.map((c) => c.memoire?.journal ?? [])].flat().map(dit));
     const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: etat(d) });
     runFlow(banc.getState, banc.setState, flowFromEffects([{ type: 'setFlag', flag: 'terrain-connu', value: true } as Effect]));

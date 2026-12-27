@@ -101,6 +101,12 @@ it('renomme la bête du propriétaire et la débarque par le dossier du navire q
   };
   actions.renommerLaPossession(bete, 'Marguerite');
   expect(ouvrir(bete).nom).toBe('Marguerite');
+  const sequelles = () => (ouvrir(bete).elements.find((e) => e.id === 'contenu') as Entite).elements.find((e) => e.id === 'sequelles');
+  expect(sequelles()).toBeUndefined();
+  setState((s) => ({ possessions: s.possessions.map((x) => (x.uid === bete && x.nature === 'bete' ? { ...x, mountInjuries: ['boiteux', 'patte-brisee'] } : x)) }));
+  expect(sequelles()).toMatchObject({ elements: [
+    { nom: 'Boiteux', elements: [{ id: 'texte', texte: expect.stringContaining('la moitié de sa vitesse de marche') }] }, { nom: 'Patte (Jambe) brisée' },
+  ] });
   expect(ouvrir(bete).elements).toContainEqual(expect.objectContaining({
     id: 'profil', elements: expect.arrayContaining([expect.objectContaining({ id: 'profil/m' })]),
   }));

@@ -22,6 +22,7 @@ import type { IdDeCompagnie } from './designations';
 import type { Jeu } from './etat';
 import { lancementDuProjet } from './lancementDeScenario';
 import { lieuEnVue } from './lieuEnVue';
+import { premierTour } from './tourDeCampagne';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import { afficheDe, gagesOffertsAuPoste, poserLAffiche } from './recrutement';
 import { A, CONQUERANTS, ENTREES, JEU_D_UN_JOUR, carte, poserSous, sceneDu } from './tourDeCampagne.testkit';
@@ -61,6 +62,22 @@ describe('la compagnie que le groupe veut rejoindre', () => {
   it('prend le groupe quand un de ses héros a le métier qui lui manque, et nul autre', () => {
     expect(auLieu(profil(metierDeLEngage(), metierDeLEngage())).refus()).toBeNull();
     expect(auLieu(profil(metierDeLEngage(), AUTRE)).refus()).toEqual({ motif: 'compagnieSansPlace', qui: 'Voyageurs' });
+  });
+
+  it('ne se propose pas quand le tour rend la main au groupe où il arrive : il mène sa propre histoire (MyEdO/game#7939)', () => {
+    const { banc, s } = auLieu(profil(metierDeLEngage(), metierDeLEngage()));
+    expect(gestesAupresDesCompagnies(s())).toHaveLength(1);
+    banc.setState({ reglageDuTour: { duree: { semaines: 1 }, rencontre: 'rencontre', rendLaMain: true } as never });
+    expect([gestesAupresDesCompagnies(s()), peutSOffrir(s())]).toEqual([[], false]);
+  });
+
+  it('un jeu où nul ne se loue n’en propose aucune, et le groupe ne s’y offre pas (#7875)', () => {
+    const { banc, s } = auLieu(profil(metierDeLEngage(), metierDeLEngage()));
+    const offre = () => [gestesAupresDesCompagnies(s()).length > 0, peutSOffrir(s())];
+    banc.setState((x: Jeu) => ({ reglageDuTour: { duree: { semaines: 1 }, rencontre: 'rencontre', rencontres: 'jouees' }, tourDeCampagne: premierTour(x.gameTime, 1) }));
+    expect(offre()).toEqual([true, true]);
+    banc.setState((x: Jeu) => ({ reglageDuTour: { ...x.reglageDuTour!, sansLouage: true } }));
+    expect(offre()).toEqual([false, false]);
   });
 
   it('un métier se tient aussi par sa Compétence de gain, une Augmentation au moins', () => {

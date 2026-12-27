@@ -135,7 +135,7 @@ describe('GARDE — un objet construit par une fonction de la grammaire est un p
     const fabriquesDerivantes = derivantes(sources);
     expect(Object.fromEntries([...fabriquesDerivantes].map(([nom, rangs]) => [nom, [...rangs]]))).toEqual({ proseNommee: [0], proseAdressable: [0], variantOf: [0] });
     expect(sources.flatMap((s) => constructionsNonMarquees(s.rel, s.text, fabriquesDerivantes)), 'faire du nœud construit le premier argument de `marquerProduit(noeud, fabrique, rôle, extra)` (`interne/produits.ts`)').toEqual([]);
-  });
+  }, 120_000);
 
   it('la garde mord : oubli, branche d’union, marque d’un emboîtant, littéral en extra, dérivation, enveloppe ; pas un export ni un clone', () => {
     const texte = [

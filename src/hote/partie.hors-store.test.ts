@@ -28,7 +28,9 @@ import { jouerLeJeu, panneauDesEvenements, type PartieDeLHote } from './jouerLeJ
 import { zonesDeLaCreation } from './creation';
 import { idDEntropie } from './entropie';
 import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
-import type { Jeu, PanneauDeLHote } from './elements';
+import type { Bouton, Choix, Jeu, PanneauDeLHote } from './elements';
+import { fenetreADessiner } from './gestes';
+import { DES_FIXES_DEFAULT, setDesFixes } from '../engine/fixedDie';
 import { zonesDeLEcran } from './ecran';
 import { PROJECTION_SANS_BORNE, projeter } from './projection';
 import { brouillonComplet } from '../noyau/creation/engagement.testkit';
@@ -327,6 +329,33 @@ describe('la création en cours à l’écran de l’hôte (#6048)', () => {
       expect(z['creation.titre'].map((l) => l.texte), 'à sa première page').toEqual([expect.stringMatching(/^Race · 1\//)]);
     } finally {
       r.partie.fermer();
+    }
+  });
+
+  it('un tirage de la création se joue d’un geste, dé lancé et lu ; un dé que le joueur fixe attend, chaque rangée à sa plage jouable dans la liste de la page et au dé. MyEdO/game#7883', () => {
+    const o = tenue(ouvrirAuGroupe(nouvellesEntrees({ graine: 7 }), JEU_DE_TEST, () => {}));
+    const zones = (panneau: PanneauDeLHote) => zonesDeLEcran(o.partie.etat(), projeter(o.partie.etat(), 0, 0, PROJECTION_SANS_BORNE), fenetreADessiner(o.partie.etat()), panneau, null, []);
+    const corps = (panneau: PanneauDeLHote, id: string) => zones(panneau)['creation.corps'].find((e) => e.id === id);
+    const tirer = (panneau: PanneauDeLHote) => jouerLeJeu(o, (corps(panneau, 'tirage') as Bouton).jeu, panneau);
+    try {
+      let { panneau } = jouerLeJeu(o, OUVRIR, null);
+      ({ panneau } = tirer(panneau));
+      expect([o.partie.etat().pendingCascade, corps(panneau, 'tirage')!.type], 'le dé tombé à sa place').toEqual([null, 'jet']);
+
+      jouerLeJeu(o, { creation: null }, panneau);
+      setDesFixes(true);
+      ({ panneau } = jouerLeJeu(o, OUVRIR, null));
+      ({ panneau } = tirer(panneau));
+      const rangees = zones(panneau)['fenetre.gestes'].find((g): g is Choix => g.id === 'rangees')!.valeurs;
+      const famille = (corps(panneau, 'famille') as Choix).valeurs;
+      expect(famille.map((v) => v.jeu), 'témoin : plusieurs rangées, chacune à sa place dans la liste').toEqual(expect.arrayContaining(rangees.map((v) => v.jeu)));
+      const voulue = famille[1];
+      jouerLeJeu(o, voulue.jeu, panneau);
+      expect(o.partie.etat().pendingCascade, 'la rangée posée, le jet lu').toBeNull();
+      expect((corps(panneau, 'famille') as Choix).valeurs.filter((v) => v.presse).map((v) => v.libelle)).toEqual([voulue.libelle]);
+    } finally {
+      setDesFixes(DES_FIXES_DEFAULT);
+      o.partie.fermer();
     }
   });
 

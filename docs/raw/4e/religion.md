@@ -105,7 +105,7 @@ Un personnage avec Invocation peut pratiquer l'un des Miracles de son culte (lis
 | *Protection* | Pour l'attaquer, il faut réussir un Test de Force Mentale Accessible (+20) |
 | *Puissance* | +10 en Force |
 | *Sagesse* | +10 en Intelligence |
-| *Sauvagerie* | Au prochain Critique infligé, deux jets, garde le meilleur |
+| *Sauvagerie* | Aux Blessures critiques infligées ensuite, deux jets, garde le meilleur |
 | *Souffle* | Plus besoin de respirer |
 | *Ténacité* | Instantané. Retire 1 État |
 | *Vigueur* | +10 en Endurance |

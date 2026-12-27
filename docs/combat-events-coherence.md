@@ -23,7 +23,7 @@ l'algorithme générique qui le lit)`.
 **Restent machinerie légitime** (ne nomment aucune entité, itèrent génériquement) : décrément des
 durées, `tick-death` (règle de mort), `clear-psych-of-dead`, `purge-expired-summons`,
 ré-ordonnancement d'initiative, surnombre (la règle ; les exemptions sont des traits = donnée),
-`suffocation-tick` (règle environnementale universelle, gatée par le drapeau d'effet éditable
+`suffocationTick` (règle environnementale universelle, gatée par le drapeau d'effet éditable
 `suffocates`/`noBreath`).
 
 **Garde-fou (cliquet)** : `src/combat-hardcode-guard.test.ts` scanne `PORTEE_HARDCODE` (`scripts/guards/lib/hardcode.mjs`) et
@@ -146,8 +146,20 @@ Triggers DÉFENSEURS (#6026, #6089) : `onHitTaken` (le visé est touché) et `on
 résolue, touché ou non) partent sur le visé, audience lui seul, l'attaquant en `victime` et les faits de son arme à plat
 (`faitsDeLArmeAdverse`), jamais l'arme elle-même.
 
+Triggers du LANCEUR (#7492) : `onSonSortDissipe` part quand son Sort est dissipé, à son lancer (`applyCast`) comme plus tard
+(`appliquerLaDissipation`), `onRituelRompu` quand son Rituel finit sans être lancé (`poursuivreLeRituel`) ; un Rituel dissipé n'émet
+que le second. `CombatEventCtx.attributs` leur joint les effets du Domaine du Sort (`effetsDesAttributs`), que `applyCast` joue aussi
+à `onHit` et `onCastResolved`, la marge sur le NI (`margeSurLeNi`) et les Blessures infligées en contexte. Les trois partent hors
+combat comme en combat : `battle` nul n'y tait que la machinerie. TOS 27 l.19.
+`onSortSubi` part de `applyCast` sur chaque cible d'un Sort lancé et non dissipé, le lanceur en `victime` ; une Prière n'est pas un
+Sort. TT 11 l.108.
+
 Trigger de l'ATTAQUANT qui perd (#7696) : `onAttaquePerdue` part sur lui après `onAttackResolved`, quand sa cible remporte le
 Test opposé ; une égalité n'émet rien.
+`TriggerCtx.issue` est l'issue du jet du PORTEUR de l'effet (`issueDeTest`) : verdict, DR net signé vu de lui, Maladresse de
+son propre dé. À `onHit` et `onAttackResolved`, le jet d'attaque ; à `onHitTaken` et `onAttacked`, la défense du visé, sans
+Maladresse quand il n'a rien jeté ; à `onOwnTestFailed`, le Test raté, à son propre DR. Une Maladresse que le porteur
+ignore (`maladresseIgnoree`) n'y est pas dite.
 
 Triggers CÂBLÉS par #316 (jadis orphelins) : `onAttackResolved` (fin de résolution d'attaque),
 `onCastResolved` (post-`runCastFlow`/`applyCast`), `onMiscast` (`applyMiscast`), `onCharged`

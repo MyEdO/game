@@ -82,6 +82,7 @@ const LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
   'miscast-majeure-vdm': { die: { n: 1, sides: 100 }, ref: 'VDM 02 l.243' },
   'miscast-mineure-crb': { die: { n: 1, sides: 100 }, ref: 'CRB 070 l.161' },
   'miscast-majeure-crb': { die: { n: 1, sides: 100 }, ref: 'CRB 070 l.186' },
+  'miscast-waaagh': { die: { n: 1, sides: 100 }, ref: 'TT 11 l.59' },
   'miscast-colere': { die: { n: 1, sides: 100 }, ref: 'LDB 40 l.54' },
   'mendier-ennuis': { die: { n: 1, sides: 10 }, ref: 'maison, LDB 09 l.97' },
   'expedition-lustrienne': { die: { n: 1, sides: 100 }, ref: 'Lustria 88 l.78' },
@@ -138,7 +139,6 @@ const LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
   'criticals-crb-jambe': { die: { n: 1, sides: 100 }, ref: 'CRB 038 l.45' },
   'tableau-des-oups': { die: { n: 1, sides: 100 }, ref: 'LDB 14 l.23-30 (« bandes 01-00 »)' },
   'tableau-des-evenements': { die: { n: 1, sides: 100 }, ref: 'LDB 22 l.5' },
-  'panne-de-vapeur': { die: { n: 1, sides: 100 }, ref: 'MDG 12 l.325' },
   'signes-astrologiques': { die: { n: 1, sides: 100 }, ref: 'ADE II 03 l.42' },
   peripeties: { die: { n: 1, sides: 10 }, ref: 'LDB 51 l.210' },
   'rencontres-positives': { die: { n: 1, sides: 100 }, ref: 'EDOC 08 l.190' },
@@ -231,7 +231,7 @@ describe('dé de tirage — en donnée, lu par le lecteur (#1667)', () => {
   });
 
   it('les tables à dé hors fabrique portent le dé imprimé par le livre, tel que leur lecteur le tire', () => {
-    expect(collectionDuCatalogue('critiquesDeCoque', catalogueDuProcessus()).flatMap((d) => (d.die ? [d.die] : [])), 'critiques-de-coque (MDG 13 l.692)').toEqual(Array(5).fill({ n: 1, sides: 10 }));
+    expect(collectionDuCatalogue('critiquesDeCoque', catalogueDuProcessus()).flatMap((d) => (d.die ? [d.die] : [])), 'critiques-de-coque (MDG 13 l.692 ; MDG 12 l.325 ; MSRC 12 l.259 ; EW 17 l.9)').toEqual([...Array(5).fill({ n: 1, sides: 10 }), ...Array(3).fill({ n: 1, sides: 100 })]);
     expect(starSubDie(), 'stars.json › sub (ADE II 03 l.63)').toEqual({ n: 1, sides: 10 });
     expect(massBattleHazardsDie(), 'mass-battle.json › hazards (ADE II 08 l.311)').toEqual({ n: 1, sides: 10 });
     expect(deDuTableauDeCouleur('eyes', catalogueDeTest(BIBLIOTHEQUE)), 'eyes.json › tirage (LDB 05 l.744)').toEqual({ n: 2, sides: 10 });

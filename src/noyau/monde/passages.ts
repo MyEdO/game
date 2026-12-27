@@ -3,7 +3,7 @@
  * `regles.json › passage`). Qui y tient, debout ou À Terre, et ce qu'y subit chaque occupant se lit de la seule donnée.
  * LSS 38 l.13-27
  */
-import { COND, hasCondition, isOutOfAction, poserLEtat } from '../../engine/conditions';
+import { COND, conditionGating, hasCondition, isOutOfAction, poserLEtat } from '../../engine/conditions';
 import { conditionLockCtx } from '../../engine/actorView';
 import { evalCondition } from '../../engine/flowCore';
 import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
@@ -34,12 +34,9 @@ export const passageDeLaCase = (scene: Scene, { x, y, z = 0 }: { x: number; y: n
 const tientDebout = (c: Combatant, { debout }: Passage): boolean => SIZE_ORDER[effectiveSize(c.size)] <= SIZE_ORDER[debout];
 const tientATerre = (c: Combatant, { rampant }: Passage): boolean => !rampant || SIZE_ORDER[effectiveSize(c.size)] <= SIZE_ORDER[rampant];
 
-/** Un État de `c` ne lui laisse que ramper (`gating.movement`). LDB 16 l.35 */
-const rampe = (c: Combatant, cat: Catalogue): boolean => c.conditions.some(({ id }) => entreeDe('etats', id, cat)?.gating?.movement === 'crawl');
-
-/** Les terrains où `c` ne tient pas (`MoveEnv.terrainsFermes`), dans sa posture ou `aTerre` : trop grand pour s'y tenir
- *  debout, il n'y entre qu'À Terre, si sa Taille l'y admet ; `undefined` quand aucun ne lui est fermé. LSS 38 l.15, l.25 */
-export function terrainsFermesA(c: Combatant, cat: Catalogue, aTerre: boolean = rampe(c, cat)): ReadonlySet<string> | undefined {
+/** Les terrains où `c` ne tient pas (`MoveEnv.terrainsFermes`), dans la posture que ses statuts lui laissent
+ *  (`conditionGating`) ou `aTerre` : trop grand pour s'y tenir debout, il n'y entre qu'À Terre, si sa Taille l'y admet ; `undefined` quand aucun ne lui est fermé. LSS 38 l.15, l.25 */
+export function terrainsFermesA(c: Combatant, cat: Catalogue, aTerre: boolean = conditionGating(c, cat).rampe): ReadonlySet<string> | undefined {
   const fermes = tousLesTerrains(cat).filter(({ id }) => {
     const p = passageDuTerrain(id, cat)?.passage;
     return p && !tientDebout(c, p) && !(tientATerre(c, p) && aTerre);

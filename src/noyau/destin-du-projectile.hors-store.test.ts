@@ -83,6 +83,9 @@ const vivant = (banc: Banc, id: string): Combatant => banc.getState().battle!.co
 const coupsSur = (banc: Banc, nom: string) =>
   banc.getState().battle!.log.map((e) => e.entree).filter((e) => e.sorte === 'coup' && 'cible' in e.issue && e.issue.cible === nom);
 
+/** Les genres des effets du coup qui attendent le Destin de sa victime. */
+const effetsEnAttente = (banc: Banc) => { const p = banc.getState().pendingFateSave; return p?.source === 'hit' ? (p.effets ?? []).map((e) => e.genre) : []; };
+
 describe('cœur 5e : une fenêtre de Destin par cible touchée, dans l’ordre des cibles : CRB 025 l.25 ; CRB 070 l.31', () => {
   it('deux héros touchés : H1 nie, puis H2 garde ; chacun une seule application, le journal dans l’ordre', () => {
     const H1 = heros('h1', 3);
@@ -167,7 +170,7 @@ describe('cœur 4e : LDB 17 l.29-32', () => {
     lancer(banc, mage, [H1], ETOURDISSANT);
     expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100))).toBe('deviation');
     expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: 'h1', source: 'hit' });
-    expect(banc.getState().pendingCascade!.participants.filter((x) => x.kind === 'testDeclenche'), 'chemin : le Test du Projectile en attente').toHaveLength(1);
+    expect(effetsEnAttente(banc), 'chemin : les effets du Projectile attendent').toContain('projectile');
     banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
     draineCascade(banc.getState, 50, poseSurDeNonTombe(100));
     const h = vivant(banc, 'h1');
@@ -180,7 +183,7 @@ describe('cœur 4e : LDB 17 l.29-32', () => {
     lancer(banc, mage, [H1], { ...findSpellById('brulure')!, damage: 8 });
     expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100))).toBe('deviation');
     expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: 'h1', source: 'hit' });
-    expect(banc.getState().pendingCorruption, 'chemin : l’Exposition du Projectile due').toMatchObject({ heroId: 'h1', level: 'mineure' });
+    expect(effetsEnAttente(banc), 'chemin : l’Exposition du Projectile attend').toContain('projectile');
     banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
     expect([banc.getState().pendingCorruption, banc.getState().corruptionQueue, vivant(banc, 'h1').conditions, vivant(banc, 'h1').corruption ?? 0]).toEqual([null, [], [], 0]);
   });
@@ -195,7 +198,7 @@ describe('cœur 4e : LDB 17 l.29-32', () => {
     lancer(banc, mage, [h], { ...CORRUPTEUR, damage: 40 });
     avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100), () => 'subir');
     expect(banc.getState().pendingFateSave, 'chemin : les deux instantanés égaux').toMatchObject({ source: 'hit', avantLeCoup: premier!.avantLeCoup });
-    expect(banc.getState().corruptionQueue, 'chemin : celle du second due').toHaveLength(1);
+    expect(effetsEnAttente(banc), 'chemin : celle du second attend').toContain('projectile');
     banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
     expect([banc.getState().pendingCorruption?.level, banc.getState().corruptionQueue]).toEqual(['mineure', []]);
   });

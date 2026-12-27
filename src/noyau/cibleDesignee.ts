@@ -108,7 +108,7 @@ function nomDeLaPersonne(s: Jeu & Partial<CatalogueDeLaPartie>, p: Personne): Pl
 /** Les ids de chaque partie des attentes à deux parties : la liste fermée des Tests qu'un adversaire, une cible ou une
  *  source concerne, hors de l'étape de la séquence (`partiesDeLEtape`). */
 const PARTIES_DES_ATTENTES = {
-  pendingAttack: (p) => [p.attackerId, p.targetId, p.victimId],
+  pendingAttack: (p) => [p.attackerId, p.targetId],
   pendingDefense: (p) => [p.attackerId, p.defenderId],
   pendingDisengage: (p) => [p.moverId, p.foeId],
   pendingCast: (p) => [p.casterId, p.targetId],

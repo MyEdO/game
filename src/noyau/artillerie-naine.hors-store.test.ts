@@ -1,7 +1,10 @@
 /** L'artillerie naine au combat : le pointage du canon Tonnerre, le tir surchargé du canon à flammes, la table des
- *  Incidents de Tir. DPG 24 l.9, l.19 ; DPG 27 l.11-18, l.38, l.42, l.54, l.133 */
-import { describe, expect, it } from 'vitest';
+ *  Incidents de Tir ; la portée d'une pièce et l'Incident de Tir d'une bordée. DPG 24 l.9, l.19 ; DPG 27 l.11-18, l.38, l.42,
+ *  l.54, l.133 ; LDB 62 l.198-206 ; MDG 12 l.412-426, l.466 ; MDG 14 l.39, l.128 */
+import { beforeEach, describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';
+import { resolveVolley } from '../engine/volley';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { armeDePosteDeTest } from '../engine/objetsDeTest.testkit';
@@ -9,15 +12,29 @@ import { hydratePoste } from '../engine/items';
 import { desDOups, incidentDeTir } from '../engine/oups';
 import { attackModifiers } from '../engine/combat';
 import { refDeRegle } from '../engine/reglesChiffrees';
-import { weaponLoaded } from '../engine/weaponLoad';
+import { weaponLoaded, type WeaponLoadState } from '../engine/weaponLoad';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { Combatant } from '../engine/types';
-import type { Scene } from './monde/scene';
-import { applyShipPostes, armeDeLaRecharge, seuilDeRecharge } from './monde/shipPostes';
-import { applyOups, attackEnv, openAttackCascade, ouvrirLaRecharge, placedZoneValidAt } from './combatFlow';
+import type { AuthoredShipPoste, Combatant, ShipPoste } from '../engine/types';
+import { emptyScene, type Scene } from './monde/scene';
+import { applyShipPostes, armeDeLaRecharge, seuilDeRecharge, serveChef } from './monde/shipPostes';
+import {
+  applyOups,
+  attackEnv,
+  jouerLesTirsDeBordee,
+  openAttackCascade,
+  ouvrirLaRecharge,
+  placedZoneValidAt,
+  runEnemyAI,
+  tirerLaBordeeDeLIA,
+} from './combatFlow';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
+import { seedBattleRng } from './battleRng';
+import { capEnCombat } from './planDeNavire';
+import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { currentTargetingMode } from './targetingModes';
+import { PASSE } from './laissezPasser.testkit';
 
 const CARACS = { 'capacite-de-combat': 30, 'capacite-de-tir': 60, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 40, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 const NU = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
@@ -25,9 +42,7 @@ const membre = (id: string, kind: Combatant['kind'], x: number, over: Partial<Co
   combattantDeTest({ id, label: id, kind, characteristics: { ...CARACS }, wounds: blessuresDeBase(40), advantage: elanFixe(0), conditions: [],
     skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 0 }, { id: 'projectiles', spec: 'ingenierie', characteristic: 'capacite-de-tir', advances: 0 }, { id: 'metier', spec: 'ingenierie', characteristic: 'dexterite', advances: 0 }],
     talents: [], weapons: [], armour: { ...NU }, movement: 4, pos: { x, y: 5 }, ...over });
-const terrain = (): Scene =>
-  ({ id: 's', name: 's', dimensions: { w: 40, h: 40 }, ambiance: 'jour', metresPerTile: 2,
-    layers: [{ z: 0, tiles: new Array(40 * 40).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;
+const terrain = (): Scene => ({ ...emptyScene('s', 40, 40), metresPerTile: 2 });
 
 let banc: Banc;
 
@@ -132,18 +147,42 @@ describe('table des Incidents de Tir du Dwarf Player’s Guide (DPG 27 l.11-18)'
     expect(recharge()).toEqual({ seuil: 3, parTest: false });
   });
 
-  it('46-85, à la suite d’un tir : le coup resté en chambre ne coûte qu’une munition, tiré au Round suivant', () => {
-    const { vif, arme, poste, declarer } = servir('canon-de-campagne-nain', avecLaTable());
-    const boulets = () => vif('chef').mannedPoste!.ammo!.reduce((n, a) => n + (a.qty ?? 0), 0);
-    expect([poste.ammo!.length, boulets()]).toEqual([1, 5]);
+  /** Le chef tire sur la cible, un 88 validé. */
+  function tirerRate(declarer: () => boolean) {
     declarer();
     banc.jusquA((st) => !!st.pendingAttack);
     banc.getState().jetLancer('attaque');
     banc.getState().jetImposerLeResultat('attaque', 88);
     banc.getState().jetValider('attaque');
+  }
+
+  it('46-85, à la suite d’un tir : le coup resté en chambre ne coûte qu’une munition, tiré au Round suivant', () => {
+    const { vif, arme, poste, declarer } = servir('canon-de-campagne-nain', avecLaTable());
+    const boulets = () => vif('chef').mannedPoste!.ammo!.reduce((n, a) => n + (a.qty ?? 0), 0);
+    expect([poste.ammo!.length, boulets()]).toEqual([1, 5]);
+    tirerRate(declarer);
     expect(boulets(), 'le tir décompte sa munition').toBe(4);
     for (const de of [60, 50]) avanceEtapeCascade(banc.getState, () => de);
     expect([weaponLoaded(vif('chef'), arme()), boulets()], 'le long feu la garde').toEqual([true, 5]);
+  });
+
+  it('46-85, la partie rechargée : le long feu garde la charge et rend la munition à la pièce, le raté la dégage', () => {
+    const relu = (...des: number[]) => {
+      const { vif, declarer } = servir('canon-de-campagne-nain', avecLaTable());
+      const texte = sauverLeBanc(banc);
+      banc = ouvrirLeBanc({ catalogue: avecLaTable() });
+      chargerSurLeBanc(banc, texte);
+      tirerRate(declarer);
+      const piece = () => vif('affut').postes![0];
+      const boulets = () => piece().ammo!.reduce((n, a) => n + (a.qty ?? 0), 0);
+      const apresLeTir = boulets();
+      for (const de of des) avanceEtapeCascade(banc.getState, () => de);
+      return { chargee: piece().loaded, boulets: [apresLeTir, boulets()], degagement: (piece() as WeaponLoadState).degagement };
+    };
+    expect([relu(60, 50), relu(60, 51, 3)]).toEqual([
+      { chargee: true, boulets: [4, 5], degagement: undefined },
+      { chargee: false, boulets: [4, 4], degagement: 3 },
+    ]);
   });
 
   it('86-00 : l’arme explose, au plus de ses Dégâts, sur chacun de ses servants, chacun à sa Localisation tirée (DPG 24 l.9)', () => {
@@ -235,5 +274,131 @@ describe('tir indirect (DPG 27 l.38, l.54 ; AA 10 l.169, l.171)', () => {
     servir('mortier-nain');
     banc.setState({ scene: { ...terrain(), walls: Array.from({ length: 40 }, (_, y) => ({ x: 10, y, side: 'E' as const })) } });
     expect([false, true].map((aVue) => placedZoneValidAt(banc.getState, { source: 'siege', casterId: 'chef', rangeTiles: null, aVue }, { x: 15, y: 5 }))).toEqual([true, false]);
+  });
+});
+
+const g = () => banc.getState();
+const de = (id: string): Combatant => g().battle!.combatants.find((c) => c.id === id)!;
+const perdues = (id: string): number => de(id).wounds.max - de(id).wounds.current;
+const pieces = (): ShipPoste[] => de('nef').postes!;
+const marin = (id: string, kind: Combatant['kind'], x: number): Combatant => membre(id, kind, x, {
+  characteristics: { ...CARACS, 'capacite-de-tir': 40 }, wounds: blessuresDeBase(60),
+  skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }, { id: 'voile', spec: 'cogue', characteristic: 'agilite', advances: 60 }] });
+const coque = (id: string, over: Partial<Combatant>): Combatant => combattantDeTest({
+  id, label: id, bodyShape: 'vehicule', creatureId: 'cogue', wounds: blessuresDeBase(400), characteristics: { endurance: 40 }, ...over });
+const briseur = (over: Partial<AuthoredShipPoste> = {}): AuthoredShipPoste => ({
+  engin: { id: 'canon-briseur' }, side: 'tribord', crewIds: ['chef', 'aide'], ammo: { 'boulet-et-poudre': 5, 'mitraille-et-poudre': 5 }, ...over } as AuthoredShipPoste);
+
+interface Monture { postes: AuthoredShipPoste[]; cases: number; metres?: number; camp?: 'heros' | 'ennemi' }
+/** La nef et ses pièces au travers d'une cible à `cases` cases de `metres` mètres. */
+function monter({ postes, cases, metres = 2, camp = 'heros' }: Monture): void {
+  const cat = g().catalogue;
+  const equipage = ['chef', 'aide', 'mousse'];
+  const marins = equipage.map((id) => marin(id, camp, 5));
+  const nef = coque('nef', { kind: camp, crewIds: equipage, pos: { x: 5, y: 5 }, postes: postes.map((p, i) => hydratePoste(p, `nef-poste-${i}`, cat)) });
+  const cible = coque('cible', { kind: camp === 'heros' ? 'ennemi' : 'heros', pos: { x: 5 + cases, y: 5 }, crewIds: ['vigie'] });
+  for (const poste of nef.postes!) { const chef = marins.find((m) => m.id === poste.crewIds?.[0]); if (chef) serveChef(chef, poste, cat); }
+  banc.setState({
+    scene: { ...emptyScene('mer', 120, 12), metresPerTile: metres }, party: [], facing: { nef: 'N', cible: 'N' }, refus: null, pendingCascade: null, suspendedCascades: [], pendingShipBattery: null,
+    battle: { combatants: [nef, ...marins, cible, marin('vigie', cible.kind, 5 + cases)], order: ['nef', 'cible'], turn: 0, round: 1, log: [], over: null, movementUsed: 0, movedPreAction: false, acted: false, action: 'bordee' } as never,
+  });
+}
+
+describe('portée d’une pièce : celle de la munition qu’elle porte (LDB 62 l.198-206 ; MDG 12 l.412-426)', () => {
+  beforeEach(() => { banc = ouvrirLeBanc(); seedBattleRng(7); });
+  const survolRefuse = (): unknown => currentTargetingMode(banc.getState).affordance?.(banc.getState, de('nef'), de('cible'));
+  const refusDuGeste = () => { banc.setState({ refus: null }); g().ouvrirLaBordee('nef', 'cible'); const r = g().refus?.raison ?? null; banc.setState({ pendingShipBattery: null }); return r; };
+  const servie = [briseur({ selectedAmmo: { id: 'mitraille-et-poudre' } })];
+
+  it.each([
+    ['servie', servie, 2],
+    ['à l’équipage abstrait', servie.map((p) => ({ ...p, crewIds: [] })), 4],
+  ])('mitraille, pièce %s : 44 m portent, 48 m se refusent à l’offre, au geste et à l’IA', (_cas, postes, metres) => {
+    monter({ postes, metres, cases: 44 / metres });
+    expect([survolRefuse(), refusDuGeste()]).toEqual([expect.objectContaining({ kind: 'ok' }), null]);
+    monter({ postes, metres, cases: 48 / metres });
+    expect([survolRefuse(), refusDuGeste(), tirerLaBordeeDeLIA(g, banc.setState, de('nef'), de('nef'), 'cible')])
+      .toEqual([{ kind: 'invalid', reason: 'range' }, { motif: 'bordeeHorsPortee', navire: 'nef' }, false]);
+    monter({ postes: postes.map((p) => ({ ...p, selectedAmmo: { id: 'boulet-et-poudre' as const } })), metres, cases: 48 / metres });
+    expect([refusDuGeste(), tirerLaBordeeDeLIA(g, banc.setState, de('nef'), de('nef'), 'cible')], 'le boulet y porte').toEqual([null, true]);
+  });
+
+  it('une munition à Portée ×10 tire à 900 m, où le boulet se refuse', () => {
+    const livre = livreDe(g().catalogue);
+    const boulet = livre['trappings.json']!.find((t) => t.id === 'boulet-et-poudre')!;
+    banc.recomposer(catalogueDeTest({
+      ...livre,
+      'trappings.json': [...livre['trappings.json']!, { ...boulet, id: 'long-boulet', label: 'Long boulet', ammoRangeMod: { mult: 10 } }] as never,
+      'siege-engines.json': livre['siege-engines.json']!.map((e) => (e.id === 'canon-briseur' ? { ...e, munitions: [...e.munitions!, 'long-boulet'] } : e)) as never,
+    }));
+    const a900m = (id: string) => { monter({ postes: [briseur({ ammo: { [id]: 5 }, selectedAmmo: { id } as never })], cases: 90, metres: 10 }); return refusDuGeste(); };
+    expect([a900m('long-boulet'), a900m('boulet-et-poudre')]).toEqual([null, { motif: 'bordeeHorsPortee', navire: 'nef' }]);
+  });
+
+  it('dans la volée, la pièce hors de sa bande ne tire pas et ne se décharge pas', () => {
+    monter({ postes: [briseur(), briseur({ crewIds: ['mousse'], selectedAmmo: { id: 'mitraille-et-poudre' } })], cases: 30 });
+    expect(tirerLaBordeeDeLIA(g, banc.setState, de('nef'), de('nef'), 'cible')).toBe(true);
+    expect(pieces().map((p) => p.loaded)).toEqual([false, true]);
+  });
+
+  it('l’IA de la coque fait feu dans la bande du joueur, et approche au-delà', () => {
+    const tour = (cases: number) => { monter({ postes: [briseur()], cases, camp: 'ennemi' }); runEnemyAI(banc.getState, banc.setState, 'nef'); return { chargee: pieces()[0].loaded, cap: capEnCombat(g(), 'nef') }; };
+    expect(tour(89), '178 m : bande Extrême').toEqual({ chargee: false, cap: 'N' });
+    expect(tour(91), '182 m : au-delà, elle vire vers la cible').toEqual({ chargee: true, cap: 'E' });
+  });
+});
+
+describe('bordée ratée : chaque pièce lit son Incident sur son d100 (MDG 14 l.128)', () => {
+  beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'incidents-de-tir-dpg': true }) }); seedBattleRng(7); });
+  const TABLE = 'incidentDeTir';
+  /** Le tirage de la table posé sur `die`, les autres dés sur `autres`. */
+  const incident = (die: number, autres = 1): PoseDe => (e) => (e.table && !e.table.result ? (e.table.tableId === TABLE ? die : 50) : e.de && !e.de.result ? autres : undefined);
+  const joues = (poser: PoseDe): string[] => draineEtapes(banc.getState, 40, poser).map((e) => e.table?.tableId ?? e.kind);
+  /** La volée des pièces de la nef, leurs d100 à `jets`, ratée sauf `reussie`. */
+  function volee(jets: number[], { merScale = false, reussie = false } = {}): boolean {
+    const nef = de('nef');
+    const tirs = nef.postes!.flatMap((p, i) => resolveVolley(nef, [p], reussie ? 2 : -2, reussie, nef.crewIds!.map(de), { merScale }, g().catalogue)
+      .map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, issue: s.issue, de: jets[i] })));
+    return jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: 'cible', actedAvant: false, tirs });
+  }
+
+  it('deux pièces, 33 et 34 : la première seule s’enraye', () => {
+    monter({ postes: [briseur(), briseur({ crewIds: ['mousse'] })], cases: 30 });
+    volee([33, 34]); joues(incident(1, 2));
+    expect(pieces().map((p: WeaponLoadState) => p.degagement)).toEqual([2, undefined]);
+  });
+
+  it('une bordée réussie sur 33 n’en a aucun', () => {
+    monter({ postes: [briseur()], cases: 30 });
+    volee([33], { reussie: true });
+    expect(joues(incident(1))).not.toContain(TABLE);
+  });
+
+  it('équipage abstrait : l’explosion touche l’équipage exposé jusqu’à l’effectif de la pièce, et la détruit', () => {
+    monter({ postes: [briseur({ crewIds: [] })], cases: 15, metres: 4 });
+    volee([33], { merScale: true }); joues(incident(100));
+    expect([perdues('chef'), perdues('aide'), perdues('mousse'), !!pieces()[0].item.destroyed], '12 + 9 − BE 3').toEqual([18, 18, 0, true]);
+  });
+
+  it('canon de MDG au cœur 4e : raté sur 44, l’arme explose sur son équipe ; sur 33, ni Incident ni Oups', () => {
+    banc = ouvrirLeBanc();
+    const canon = { ...briseur(), engin: { id: 'canon-petit' } } as AuthoredShipPoste;
+    monter({ postes: [canon], cases: 20 });
+    volee([33]); expect(joues(incident(1))).toEqual([]);
+    expect([perdues('chef'), !!pieces()[0].item.destroyed]).toEqual([0, false]);
+    monter({ postes: [canon], cases: 20 });
+    volee([44]); expect(joues(incident(1))).toEqual([]);
+    expect([perdues('chef'), perdues('aide'), !!pieces()[0].item.destroyed], '10 + DR 4 − BE 3').toEqual([11, 11, true]);
+  });
+
+  it('deux pièces ratées : l’une après l’autre, la partie rechargée au milieu de la première grappe', () => {
+    monter({ postes: [briseur(), briseur({ crewIds: ['mousse'] })], cases: 30 });
+    expect(volee([33, 55])).toBe(true);
+    draineEtapes(banc.getState, 1, incident(1, 3));
+    const texte = sauverLeBanc(banc);
+    banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'incidents-de-tir-dpg': true }) });
+    chargerSurLeBanc(banc, texte);
+    expect(joues(incident(1, 3)).filter((t) => t === TABLE), 'la grappe de la seconde').toHaveLength(1);
+    expect(pieces().map((p: WeaponLoadState) => p.degagement)).toEqual([3, 3]);
   });
 });

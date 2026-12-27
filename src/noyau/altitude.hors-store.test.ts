@@ -23,6 +23,7 @@ import { draineCascade } from './cascade.testkit';
 import { runCombatHooks } from './combatHooks';
 import { wardedAgainst } from './combat/hitModifiers';
 import { areaTargets } from './combatArea';
+import { apportDeLaFoule } from './fouleDuDomaine';
 import { armeALaBandeDuTir } from '../engine/combat';
 import { reglesIgnorees } from '../engine/combatFeatures/dispatch';
 import { donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTest.testkit';
@@ -34,7 +35,6 @@ import {
   castWardLine,
   finalizeBattle,
   inFiringBand,
-  domainCastBonus,
   overcastTargetCandidates,
   placedZoneValidAt,
   previewAttack,
@@ -81,10 +81,10 @@ const TRAIT = sortDeTest('trait', { missile: true, damage: 12, range: { kind: 'd
 const CHAINE = sortDeTest('chaine', {
   missile: TRAIT.missile, damage: TRAIT.damage, range: TRAIT.range, target: TRAIT.target, effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', si: { kind: 'always' }, maxBounces: 3, hopMeters: 8 }] } } as never,
 });
-const BRULURE = [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }];
+const BRULURE = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }] } };
 const NUAGE = sortDeTest('nuage', {
   range: BOULE.range, target: AIRE, duration: { kind: 'rounds', value: 3 },
-  effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', onCross: BRULURE, perRound: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: BRULURE } } }] } } as never,
+  effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', onCross: BRULURE, perRound: BRULURE }] } } as never,
 });
 poserLesSorts(BOULE, TOUCHER, TRAIT, CHAINE, NUAGE);
 
@@ -182,9 +182,9 @@ describe('la portée d’une cible en vol', () => {
     const navire = { ...lu('ballon'), id: 'navire', kind: 'heros', creatureId: 'cogue', altitude: undefined, crewIds: [hero.id], postes: [poste], pos: { x: 31, y: 5 } } as unknown as Combatant;
     tous().push(navire);
     banc.setState({ battle: { ...g().battle! }, facing: { ...g().facing, navire: 'S' } });
-    expect(batteryBlock(banc.getState, navire, lu('ballon'))?.reason).toBe('range');
+    expect(batteryBlock(banc.getState, navire, lu('ballon'))).toMatchObject({ reason: 'range' });
     poserLAltitude(tous(), lu('ballon'), 0);
-    expect(batteryBlock(banc.getState, navire, lu('ballon'))).toBeNull();
+    expect(batteryBlock(banc.getState, navire, lu('ballon'))).toHaveProperty('postes');
   });
 });
 
@@ -256,7 +256,7 @@ describe('les aires et l’altitude', () => {
     lancer(90);
     const souffle = entreeDe('maneuvers', 'souffle', cat())!;
     const def = { ...souffle, ciblage: 'zone', range: { plus: 40 }, blast: { plus: 4 } } as never;
-    const vises = () => ciblesDeManoeuvre(g().scene, g().battle!, voileDuLieu(g(), lu(g().party[0].id)), { ...lu(g().party[0].id), pos: { x: 8, y: 5 } }, def, lu('p'), cat());
+    const vises = () => ciblesDeManoeuvre(g().scene, g().battle!, voileDuLieu(g(), lu(g().party[0].id)), g().possessions, { ...lu(g().party[0].id), pos: { x: 8, y: 5 } }, def, lu('p'), cat());
     expect([vises().center?.id, vises().affected.map((c) => c.id)]).toEqual(['s', ['s']]);
     poserLAltitude(tous(), lu('ballon'), 0);
     expect(vises().center?.id).toBe('p');
@@ -421,7 +421,7 @@ describe('les Sorts et l’altitude (LDB 85 l.437 ; LDB 47 l.28)', () => {
     expect(genres).not.toContain('localisationDeNavire');
     const entrees = g().battle!.log.map((l) => l.entree);
     expect(critiquesDeNavireDe(entrees).map((c) => c.localisation)).toEqual([lieu]);
-    expect(entrees.flatMap((e) => (e.sorte === 'coup' && 'chiffres' in e ? [e.chiffres.emplacement] : []))).toEqual([lieu]);
+    expect(entrees.flatMap((e) => (e.sorte === 'coup' && 'chiffres' in e ? [e.chiffres.emplacement] : []))).toEqual([{ id: lieu }]);
     expect(entrees.filter((e) => e.sorte === 'coup').map((e) => redigerLEntree(e)).join('\n')).toMatch(new RegExp(`\\(${lieu}\\)`, 'i'));
     expect(altitudes('ballon', 'p')).toEqual([85, 85]);
   });
@@ -480,8 +480,10 @@ describe('l’IA d’un sorcier au sol, face à un groupe en vol et un groupe au
       lu('adversaire').pos = { x: 7, y: 6 };
       lu('s').pos = { x: 8, y: 6 };
       runEnemyAI(banc.getState, banc.setState, 'adversaire');
+      while (!g().pendingCast && banc.reprendreLesEnAttente());
+      const visee = g().pendingCast?.targetId;
       jouer();
-      return g().pendingCast?.targetId;
+      return visee;
     };
     expect([vise(90), vise()]).toEqual(['s', 'ballon']);
   });
@@ -527,7 +529,7 @@ describe('une aura vaut à l’altitude de son porteur', () => {
     const couverts = (porteur: string) => {
       for (const c of tous()) c.activeEffects = [];
       lu(porteur).activeEffects = [{ label: 'Aura', bonus: 0, duration: { scale: 'rounds', left: 5 }, castWard: { radiusMeters: 8, mod: -20 }, arrowWard: { radiusMeters: 8 } }] as Combatant['activeEffects'];
-      return ['p', 'q', 's'].map((id) => [!!castWardLine(g(), lu(id), TRAIT), wardedAgainst(tous(), hero, lu(id), 'arrowWard', g().scene)]);
+      return ['p', 'q', 's'].map((id) => [!!castWardLine(g(), lu(id), TRAIT), wardedAgainst(tous(), hero, lu(id), { ...ARC, organicProjectile: true }, g().scene, cat())]);
     };
     const [oui, non] = [[true, true], [false, false]];
     expect(couverts('s')).toEqual([non, non, oui]);
@@ -589,7 +591,7 @@ describe('la fumée a l’altitude de sa pose (LDB 85 l.437 ; maison #7421)', ()
   const vue = (libre: boolean, fumee: number, de: number, a: number, x = 6) => {
     const scene = { ...g().scene!, ...(libre ? { deplacement: 'libre' as const } : {}) };
     const tiles = libre ? [{ x: 10, y: 5, forme: { kind: 'disque' as const, rayon: 1.5 } }] : [9, 10, 11].map((c) => ({ x: c, y: 5 }));
-    const voile = voileDuLieu({ ...g(), battle: { ...g().battle!, zones: [{ label: fixtureText('Fumée'), tiles, rounds: 3, blocksLoS: true, ...(fumee ? { altitude: fumee } : {}) }] } }, null);
+    const voile = voileDuLieu({ ...g(), battle: { ...g().battle!, zones: [{ label: fixtureText('Fumée'), tiles, duration: { scale: 'rounds', left: 3 }, blocksLoS: true, ...(fumee ? { altitude: fumee } : {}) }] } }, null);
     const [oeil, vise] = [{ x, y: 5, altitude: de }, { x: 14, y: 5, altitude: a }];
     return [losClear(scene, oeil, vise, voile, cat()), losClear(scene, vise, oeil, voile, cat())];
   };
@@ -610,7 +612,7 @@ describe('la fumée a l’altitude de sa pose (LDB 85 l.437 ; maison #7421)', ()
     hero.weapons = [{ ...ARC, uid: 'arc' }];
     lu('s').pos = { x: 5, y: 9 };
     const tiles = [8, 9, 10].flatMap((x) => Array.from({ length: 16 }, (_, y) => ({ x, y })));
-    banc.setState({ battle: { ...g().battle!, zones: [{ label: fixtureText('Fumée'), tiles, rounds: 3, blocksLoS: true, rendu: { id: 'souffle-de-fumee' }, ...(fumee ? { altitude: fumee } : {}) }] } });
+    banc.setState({ battle: { ...g().battle!, zones: [{ label: fixtureText('Fumée'), tiles, duration: { scale: 'rounds', left: 3 }, blocksLoS: true, rendu: { id: 'souffle-de-fumee' }, ...(fumee ? { altitude: fumee } : {}) }] } });
     return hero;
   };
 
@@ -696,7 +698,7 @@ describe('ce qui se compte à une altitude', () => {
     lancer(90);
     for (const id of ['q', 's']) poserLEtat(lu(id), 'en-flammes', id === 'q' ? 1 : 2, cat(), { auteur: null });
     lu('p').characteristics['force-mentale'] = lu('s').characteristics['force-mentale'] = 60;
-    const bonus = (id: string) => domainCastBonus(g(), lu(id), { domainId: { id: 'feu' } }, cat());
+    const bonus = (id: string) => apportDeLaFoule(g(), lu(id), 'feu', 'incantation', cat()).mod;
     expect([bonus('p'), bonus('s')]).toEqual([10, 20]);
   });
 
@@ -712,7 +714,7 @@ describe('ce qui se compte à une altitude', () => {
 
   it('une zone sans Corruption au sol ne protège pas qui la survole (LDB 48 l.393)', () => {
     const { id } = Object.assign(lancer(90), { altitude: 90, pos: { x: 5, y: 5 } });
-    banc.setState({ battle: { ...g().battle!, zones: [{ label: fixtureText('Protection'), tiles: [{ x: 5, y: 5 }], rounds: 3, noCorruption: true }] } });
+    banc.setState({ battle: { ...g().battle!, zones: [{ label: fixtureText('Protection'), tiles: [{ x: 5, y: 5 }], duration: { scale: 'rounds', left: 3 }, noCorruption: true }] } });
     const gain = () => faitDuGainDeCorruption(g(), lu(id), 2, cat())?.valeur;
     expect(gain()).toBe(2);
     delete lu(id).altitude;

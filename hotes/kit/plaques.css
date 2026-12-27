@@ -62,12 +62,12 @@ button.plaque:is(.armee,[aria-pressed=true]):hover:not(:disabled)>div{color:var(
 .cartes.liste>.carte :is(.n,.c){-webkit-line-clamp:1}
 .cartes.liste>.carte.deux-lignes{height:44px}
 .cartes.liste>.carte.deux-lignes .c{-webkit-line-clamp:2}
-/* des cartes au long texte : chacune de la hauteur du sien, que rien ne coupe, son nom au-dessus */
+/* des cartes au long texte : chacune de la hauteur du sien, que rien ne coupe, son nom à gauche */
 .cartes.liste.longues{padding:2px}
 .cartes.liste.longues>.carte{height:auto;min-height:38px}
 .cartes.liste.longues>.carte>div{padding-block:6px}
-.cartes.liste.longues>.carte .qui{display:block}
-.cartes.liste.longues>.carte .c{-webkit-line-clamp:none}
+.cartes.liste.longues>.carte .n{flex:none;max-width:38%}
+.cartes.liste.longues>.carte :is(.n,.c){-webkit-line-clamp:none}
 /* la carte courte, à la hauteur d'une bande : son nom à gauche et la valeur qui décide à droite, sur une ligne */
 .plaque.carte.courte{height:26px}
 .plaque.carte.courte>div{gap:6px;padding:0 8px}
@@ -75,7 +75,7 @@ button.plaque:is(.armee,[aria-pressed=true]):hover:not(:disabled)>div{color:var(
 .plaque.carte.courte .n{font-size:13px;line-height:12px}
 .plaque.carte.courte .c{flex:none;font-family:"Grenze Gotisch";font-weight:600;font-size:14px;line-height:15px;-webkit-line-clamp:1}
 .plaque.carte:is(.armee,[aria-pressed=true]):not(.choisie) :is(.n,.valeur){color:var(--encre)}
-.plaque.carte:is(.armee,[aria-pressed=true]):not(.choisie) :is(.c,.rub,.glose){color:var(--encre-2);text-shadow:none}
+.plaque.carte:is(.armee,[aria-pressed=true]):not(.choisie) :is(.c,.rub,.glose){color:var(--encre);text-shadow:none}
 .plaque.carte.fermee :is(.n,.c){color:var(--eteint)}
 /* la carte à corps (une mesure, une ligne d'état sous le sous-titre) : sa hauteur suit, son sous-titre sur une ligne,
    tronqué par points de suspension, son nom sur une ligne au corps où il tient entier

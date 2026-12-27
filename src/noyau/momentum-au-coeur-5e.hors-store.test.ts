@@ -245,7 +245,7 @@ describe('Momentum au cœur 5e, à la taverne (Middenball, NADJ 16 l.119)', () =
   });
 
   it.each<[string, () => ReturnType<typeof catalogueDuJeu5e>, string[]]>([
-    ['au cœur 5e, le Codex nomme le Momentum', () => CAT_5E, ['gagne 1 Momentum', 'voit son Momentum porté à au moins 1', "donne +1 Momentum à qui l'attaque", 'dépense 1 de Momentum', 'perd tout son Momentum']],
+    ['au cœur 5e, le Codex nomme le Momentum', () => CAT_5E, ['gagne 1 Élan', 'voit son Élan porté à au moins 1', "donne +1 Élan à qui l'attaque", 'dépense 1 d’Élan', 'perd tout son Élan']],
     ['au cœur 4e, l’Avantage', () => catalogueDuBanc(), ['gagne 1 Avantage', 'voit son Avantage porté à au moins 1', "donne +1 Avantage à qui l'attaque", "dépense 1 point d'Avantage", 'perd tous ses Avantages']],
   ])('%s : gain, plancher, subi, dépense (CRB 037 l.11)', (_nom, cat, attendus) => {
     const ops: GameOp[] = [{ op: 'gainAdvantage', amount: 1 }, { op: 'topUpAdvantage', amount: 1 }, { op: 'incomingAdvantage', mode: 'all', amount: 1 }, { op: 'spendAdvantage', amount: 1 }, { op: 'spendAdvantage' }];
@@ -254,7 +254,7 @@ describe('Momentum au cœur 5e, à la taverne (Middenball, NADJ 16 l.119)', () =
 
   it.each<[string, Catalogue, boolean, number, string]>([
     ['au cœur 5e, l’Esquive gagnée ne donne rien', CAT_5E, false, 0, 'Mutant manque Héros.'],
-    ['au cœur 5e, la Parade gagnée donne le Momentum', CAT_5E, true, 0, 'Mutant rate son attaque ; Héros gagne +1 Momentum.'],
+    ['au cœur 5e, la Parade gagnée donne le Momentum', CAT_5E, true, 0, 'Mutant rate son attaque ; Héros gagne +1 Élan.'],
     ['au cœur 4e, l’Esquive gagnée donne l’Avantage', catalogueDuBanc(), false, 0, 'Mutant rate son attaque ; Héros gagne +1 Avantage.'],
     ['au cœur 4e, la Parade gagnée d’un porteur du vol d’Avantage prend les 3 de l’attaquant', CATALOGUE_DU_VOL, true, 3, 'Mutant rate son attaque ; Héros gagne +3 Avantage.'],
   ])('le coup manqué ne dit le gain du défenseur que s’il a eu lieu, %s (LDB 13 l.123 ; CRB 037 l.11)', (_nom, cat, parade, elanDeLAttaquant, attendu) => {

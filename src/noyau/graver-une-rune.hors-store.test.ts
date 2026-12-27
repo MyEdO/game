@@ -10,7 +10,7 @@ import { findSpeciesById } from '../data';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { resolveMelee } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { desEnSuite } from '../engine/dice.testkit';
+import { desEnSuite, desDe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { nomDe } from '../engine/nom';
@@ -90,7 +90,7 @@ function seance(banc: Banc, sl: number, cle: 'oui' | 'non' = 'oui', id = A): voi
 const degats = (a: Combatant): number => {
   const c = structuredClone(a);
   recomputeLoadout(c);
-  return resolveMelee(c, combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60) }), c.weapons[0], desEnSuite([12], { ensuite: 50 }), { defense: 'aucune', location: 'corps' }, cat).damage!;
+  return resolveMelee(c, combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60) }), c.weapons[0], desDe(desEnSuite([12], { ensuite: 50 })), { defense: 'aucune', location: 'corps' }, cat).damage!;
 };
 
 describe('du Talent au coup porté', () => {

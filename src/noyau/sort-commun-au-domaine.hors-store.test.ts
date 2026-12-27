@@ -197,7 +197,7 @@ describe('l’application d’un sort commun lit le Domaine de son lanceur', () 
   it('Sorcellerie : Imparfaite Mineure et Corruption, sauf composant (LDB 49 l.5)', () => {
     banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'magie-sorcellerie': true }) });
     lancer(duel('sorcellerie'), 'carreau');
-    expect(contrecoups()).toEqual([expect.objectContaining({ severity: 'mineure', domaine: 'sorcellerie', sorceryCorruption: true })]);
+    expect(contrecoups()).toEqual([expect.objectContaining({ severity: 'mineure', domaine: 'sorcellerie', corruptionParTirage: 1 })]);
     banc.abandonner();
     const muni = duel('sorcellerie');
     muni.mage.items = [objetDeTest('composant-d-incantation', { sortLie: 'carreau' })];
@@ -257,6 +257,7 @@ describe('la Focalisation d’un sort commun lit le Domaine de son lanceur', () 
 describe('la zone d’un sort commun garde le Domaine de son lanceur', () => {
   it('elle épargne l’immunisé à ce Domaine, même son lanceur parti, et se teint de lui', () => {
     const poser = (domaine: string) => {
+      banc = ouvrirLeBanc();
       const d = duel(domaine);
       lancer(d, BRASIER_COMMUN.id);
       const [zone] = banc.getState().battle!.zones!;

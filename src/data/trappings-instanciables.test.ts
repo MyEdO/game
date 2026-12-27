@@ -23,7 +23,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { estMagique } from '../engine/qualities/dispatch';
 import { isConsumable, usagesCuratifs } from '../engine/consumables';
 import { resolveMelee, resolveRanged } from '../engine/combat';
-import { weaponFromItem } from '../engine/items';
+import { isRation, weaponFromItem } from '../engine/items';
 import type { RNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
@@ -40,6 +40,7 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { giveTrappingSchema } from './schemas/defs-scenes/effets';
 import { gameOpSchema } from './schemas/grammaire/mecanique';
 import { parserSousCatalogue } from './schemas/catalogue/references';
+import { desDe } from '../engine/dice.testkit';
 
 const LIVRES: TrappingData[] = [...trappings];
 afterEach(() => setDataset('trappings', LIVRES));
@@ -81,7 +82,7 @@ describe('producteurs d’ids d’objet — aucun id hors de la vue', () => {
   });
 });
 
-describe('régime vivant — le marqueur posé au seam déplace l’entrée partout', () => {
+describe('racine vivante — le marqueur posé au seam déplace l’entrée partout', () => {
   const service = trappings.find((t) => t.service)!;
   const objet = trappings.find((t) => t.id === 'dague')!;
 
@@ -170,7 +171,7 @@ describe('attaque magique sans objet magique : qualité `capabilities.magic` (LR
   poserLeDataset('qualities', (livre) => [...livre, qualite(ATTAQUE_MAGIQUE, { magic: true }), qualite(OBJET_MAGIQUE, { objetMagique: true })]);
   poserLeDataset('traits', (livre) => [...livre, {
     id: IMMATERIEL, type: 'traits', label: IMMATERIEL, desc: 'Trait de fixture.', source: SOURCE,
-    passive: [{ op: 'mitigateIncoming', mode: 'nullify', unlessKeyword: 'magic' }],
+    passive: [{ op: 'mitigateIncoming', mode: 'nullify', contre: { magique: false } }],
   }]);
   poserLeDataset('trappings', (livre) => [...livre, armeDeFixture(ARME_DE_JET, 'distance', ATTAQUE_MAGIQUE), armeDeFixture(ARME_DE_MELEE, 'melee', OBJET_MAGIQUE)]);
 
@@ -182,7 +183,7 @@ describe('attaque magique sans objet magique : qualité `capabilities.magic` (LR
   const immateriel = () => combattant('d', { traits: [{ id: IMMATERIEL }] });
 
   it('un immatériel frappé par une arme à qualité d’attaque magique subit ses Dégâts', () => {
-    const res = resolveRanged(findTrappingById, combattant('a'), immateriel(), arme(ARME_DE_JET), des, undefined, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false });
+    const res = resolveRanged(findTrappingById, combattant('a'), immateriel(), arme(ARME_DE_JET), desDe(des), undefined, undefined, undefined, undefined, 2, undefined, undefined, { deFace: false });
     expect(res.hit).toBe(true);
     expect(res.sansPrise).toBeUndefined();
     expect(res.woundsLost).toBeGreaterThan(0);
@@ -193,7 +194,7 @@ describe('attaque magique sans objet magique : qualité `capabilities.magic` (LR
   });
 
   it('une arme à qualité d’objet magique blesse l’immatériel et reste hors des armes choisissables', () => {
-    const res = resolveMelee(combattant('a'), immateriel(), arme(ARME_DE_MELEE), des, { defense: 'aucune' });
+    const res = resolveMelee(combattant('a'), immateriel(), arme(ARME_DE_MELEE), desDe(des), { defense: 'aucune' });
     expect(res.sansPrise).toBeUndefined();
     expect(res.woundsLost).toBeGreaterThan(0);
     expect(armesChoisissables().map((a) => a.id)).not.toContain(ARME_DE_MELEE);
@@ -256,9 +257,9 @@ describe('arme au choix — réservée à un peuple (arbitrage #4110, 2026-11-16
 });
 
 describe('consommables du catalogue livré', () => {
-  it('chaque objet à `consumable` offre un usage (Flow non vide), à qui le prend ou à qui l’administre', () => {
+  it('chaque objet à `consumable` offre un usage (Flow non vide), à qui le prend ou à qui l’administre, ou se mange de la réserve (`isRation`)', () => {
     const vides = trappings
-      .filter((t) => t.consumable)
+      .filter((t) => t.consumable && !isRation(t))
       .filter((t) => !isConsumable({ trappingId: t.id }, findTrappingById) && !usagesCuratifs(t).length)
       .map((t) => t.id);
     expect(vides).toEqual([]);

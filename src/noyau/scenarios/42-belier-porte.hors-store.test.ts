@@ -15,6 +15,7 @@ import type { Combatant } from '../../engine/types';
 import { chebyshev } from '../../engine/grid';
 import { donnerUnTourNeuf } from '../combatDeTest.testkit';
 import { draineEtapes } from '../cascade.testkit';
+import { jeterLeD100 } from '../battleRng.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -101,7 +102,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
     // Arme EXPLICITE (Bélier) : le Soldat garde SON arme personnelle en plus du poste servi (kind-agnostique,
     // comme un canonnier qui garde sa dague) — l'auto-sélection `attackWeapon` prendrait sinon sa propre arme.
     const belier = soldat.weapons.find((w) => w.label === 'Bélier')!;
-    const r = resolveAttack(() => banc.getState(), soldat, porte, firedWeapon(resolveurDObjetDuBanc(), banc.getState().scene, soldat, porte, belier.uid, banc.getState().battle!.combatants), undefined, false, false, false);
+    const r = resolveAttack(() => banc.getState(), soldat, porte, firedWeapon(resolveurDObjetDuBanc(), banc.getState().scene, soldat, porte, belier.uid, banc.getState().battle!.combatants), jeterLeD100, undefined, false, false, false);
     expect(r).not.toBeNull();
     expect(r!.weapon.resolveChar).toBe('force'); // le jet qui vient de se résoudre était bien un Test de Force
     expect(r!.res.hit).toBe(true); // Force 90 → Test quasi-garanti
@@ -279,7 +280,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
     expect(ram.pos).toEqual({ x: 4, y: 5 }); // formation rigide : offset chef↔engin inchangé après 2 poussées cumulées
     seedBattleRng(1);
     const belier = soldat.weapons.find((w) => w.label === 'Bélier')!;
-    const r = resolveAttack(() => banc.getState(), soldat, porte, firedWeapon(resolveurDObjetDuBanc(), banc.getState().scene, soldat, porte, belier.uid, banc.getState().battle!.combatants), undefined, false, false, false);
+    const r = resolveAttack(() => banc.getState(), soldat, porte, firedWeapon(resolveurDObjetDuBanc(), banc.getState().scene, soldat, porte, belier.uid, banc.getState().battle!.combatants), jeterLeD100, undefined, false, false, false);
     expect(r).not.toBeNull();
     expect(r!.res.hit).toBe(true); // Force 90 → Test quasi-garanti
     expect(r!.res.woundsLost ?? 0).toBeGreaterThan(0); // la porte encaisse RÉELLEMENT, après le trajet poussé

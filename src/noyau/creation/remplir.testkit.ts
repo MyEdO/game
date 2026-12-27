@@ -75,7 +75,7 @@ export function avecLePhysique(d: CreatorDraft, cat: Catalogue = catalogueDuProc
 /** Le brouillon `d` rempli jusqu'à l'étape `upto` incluse, chaque tirage répondu par sa transition au jet de `jets`
  *  (`avecLeJetDEspece`, `avecLeJetDeCarriere`, `avecLesFaces`, `avecLeJetDuSigne`, `avecLesTalents`, `avecLaSpecialisation`,
  *  `avecLeNom`, que jouent les appliers `tirageDEspece`, `tirageDeCarriere`, `jetDeCaracteristique`, `tirageDuSigne`,
- *  `tirageDeTalent`, `specialisationDeTalent` et `jetDuNom`) ; le refus d'une étape lève. */
+ *  `tirageDeTalent`, `specialisationDeTalent`, `jetDuNom` et `tirageDeLaDestinee`) ; le refus d'une étape lève. */
 export function brouillonAuxJets(d: CreatorDraft, upto: StepId, cat: Catalogue = catalogueDuProcessus(), jets: JetsDuRemplissage = {}): CreatorDraft {
   let cur = d;
   for (;;) {
@@ -90,6 +90,7 @@ export function brouillonAuxJets(d: CreatorDraft, upto: StepId, cat: Catalogue =
     else if (geste === 'tirerLesTalents') cur = avecLesTalents(pas.brouillon, cat);
     else if (geste === 'tirerLaSpecialisation') cur = avecLaSpecialisation(pas.brouillon, pas.tirage.args[0], specialisationsLibres(pas.brouillon, pas.tirage.args[0], cat)[0], cat);
     else if (geste === 'tirerUnNom') cur = avecLeNom(pas.brouillon, cat);
+    else if (geste === 'tirerLaDestinee') cur = { ...pas.brouillon, jetDeLaDestinee: 1 };
     else if (geste === 'tirerLaBourse') {
       const { tier, standing } = draftStatus(pas.brouillon, 1, cat);
       const [bourse, possessions] = ['bourse', 'possessions'].map((flux) => fluxDerive(d.seed, flux));

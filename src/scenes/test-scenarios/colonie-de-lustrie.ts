@@ -41,7 +41,11 @@ export const scenario: TestScenario = {
     worldMap: carteEcrite({
       id: 'test-colonie-carte',
       label: 'Carte de la colonie',
-      regions: [{ id: 'lustrie', label: 'Lustrie', nouveauMonde: true }],
+      regions: [{
+        id: 'lustrie', label: 'Lustrie', nouveauMonde: true,
+        // Lustria 79 l.111, l.126
+        maladiesALArrivee: ['brouillard-des-pensees'], provenanceDesMaladiesALArrivee: { source: { book: 'lustria', page: 187 } },
+      }],
       places: [{
         id: 'colonie-de-lustrie', label: 'Colonie', pos: { x: 50, y: 50 }, scene: { id: SCENE }, region: { id: 'lustrie' },
         croissance: { id: 'colonie' },

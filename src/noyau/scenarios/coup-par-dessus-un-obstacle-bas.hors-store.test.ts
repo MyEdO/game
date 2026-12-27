@@ -14,6 +14,7 @@ import { combatGeomOf } from '../mount';
 import { seedBattleRng } from '../battleRng';
 import { ligneDe } from '../../engine/modLine.testkit';
 import { montantDe, type Combatant, type LigneDeModificateur, type ModLine, type Weapon } from '../../engine/types';
+import { jeterLeD100 } from '../battleRng.testkit';
 import { PASSE } from '../laissezPasser.testkit';
 
 /**
@@ -59,7 +60,7 @@ describe('#4105 lot 2 — un muret de l’enceinte', () => {
     expect(couvertDe(nomme(previewAttack(banc.getState, H, E, undefined, { weapon: MELEE })))).toBe(-10);
     expect(couvertMelee(E, H)).toBe(-10);
     seedBattleRng(1);
-    const r = resolveAttack(banc.getState, H, E, MELEE, undefined, false, false, false);
+    const r = resolveAttack(banc.getState, H, E, MELEE, jeterLeD100, undefined, false, false, false);
     expect(couvertDe(nomme(r!.res.attackerDetail!))).toBe(-10);
     expect(lineOfSightCover(scene(), DEDANS, DEHORS, []).blocked).toBe(false);
     expect(wallBetween(scene(), DEDANS.x, DEDANS.y, DEHORS.x, DEHORS.y, 0)).toBe(true);

@@ -28,6 +28,8 @@ import { zonesDeLEcran } from '../hote/ecran';
 import { projeter } from '../hote/projection';
 import { fenetreADessiner } from '../hote/gestes';
 import { t } from '../i18n';
+import { chancesDeLaLigne, jetsEnVue } from './jetsEnVue';
+import { catalogueDu } from '../engine/catalogueDu';
 import type { Jeu } from './index';
 
 /** Les puces de la Chance que l'écran de jet de la fenêtre de `etat` montre, chacune par la valeur qu'elle affiche. */
@@ -80,6 +82,15 @@ describe('l’Advantage acheté par la Chance sur un Test (CRB 025 l.9)', () => 
     imposerLesD100(72);
     b.getState().jetLancer('test');
     expect([b.getState().pendingTest?.roll, b.getState().pendingTest?.success]).toEqual([27, true]);
+  });
+
+  it('acheté, les chances du Test à jeter le comptent (CRB 021 l.652)', () => {
+    const { banc: b } = banc('5e');
+    ouvrir(b);
+    const chances = () => jetsEnVue(b.getState())[0].lignes.map((l) => (l.genre === 'test' ? chancesDeLaLigne(l, catalogueDu(b.getState())) : null))[0]!;
+    const sans = chances();
+    b.getState().jetGagnerUnAvantage('test');
+    expect(chances()).toBeGreaterThan(sans);
   });
 
   it('au résultat, l’écran du Test montre la Chance en source d’Avantage ; sans achat, aucune', () => {

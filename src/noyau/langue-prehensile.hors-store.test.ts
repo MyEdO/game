@@ -70,7 +70,7 @@ function toucher(porteur: Combatant, cible: Combatant, avecArme: boolean, def: M
 
 /** Ce qui écarte `cible` de la Langue `def` de `porteur`. */
 const refus = (porteur: string, cible: string, def: ManeuverDef) =>
-  refusDeCibleDeManoeuvre(banc.getState().scene, banc.getState().battle!, voileDuLieu(banc.getState(), vif(porteur)), vif(porteur), def, vif(cible), banc.getState().catalogue);
+  refusDeCibleDeManoeuvre(banc.getState().scene, banc.getState().battle!, voileDuLieu(banc.getState(), vif(porteur)), banc.getState().possessions, vif(porteur), def, vif(cible), banc.getState().catalogue);
 
 const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 const empetre = (id: string) => vif(id).conditions.find((c) => c.id === 'empetre')?.value ?? 0;
@@ -138,7 +138,7 @@ describe('Langue préhensile : Portée, Ligne de Vue et proie entraînée (LDB 8
 
   it('la fumée qui coupe la Ligne de Vue écarte la cible', () => {
     poser(combattant('e', 'ennemi', 1), combattant('h', 'heros', 5));
-    banc.setState({ battle: { ...banc.getState().battle!, zones: [{ label: 'Fumée', tiles: [{ x: 3, y: 4 }, { x: 3, y: 5 }, { x: 3, y: 6 }], rounds: 2, blocksLoS: true }] } as never });
+    banc.setState({ battle: { ...banc.getState().battle!, zones: [{ label: 'Fumée', tiles: [{ x: 3, y: 4 }, { x: 3, y: 5 }, { x: 3, y: 6 }], duration: { scale: 'rounds', left: 2 }, blocksLoS: true }] } as never });
     expect(refus('e', 'h', LANGUE)).toBe('los');
   });
 

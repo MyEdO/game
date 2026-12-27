@@ -12,8 +12,8 @@ const replacements = [
 
 /** Une référence de surface Claude dans un profil Codex, hors des fichiers de `.claude/` que les deux
  *  surfaces lisent tels quels : le credo (injecté à Codex par `inject-project-credo.mjs`), les règles
- *  communes des sous-agents, la mémoire du dépôt. */
-const SURFACE_CLAUDE_HORS_PARTAGE = /CLAUDE\.md|\.claude\/(?!credo\.md|sous-agents\.md|memory\/)|\.Codex\//;
+ *  communes des sous-agents, la mémoire du dépôt, les règles de `.claude/rules/`. */
+const SURFACE_CLAUDE_HORS_PARTAGE = /CLAUDE\.md|\.claude\/(?!credo\.md|sous-agents\.md|memory\/|rules\/)|\.Codex\//;
 
 export function normalizeText(text) {
   return `${text.replace(/\r\n?/g, '\n').replace(/\n+$/g, '')}\n`;

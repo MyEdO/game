@@ -18,13 +18,14 @@ import {
   type EntreeDuDataset,
 } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents } from './talentsPossedes';
+import { collecteDeLaFiche, surFichesFigees } from './fichesFigees';
 import { prixRemise } from './talentEffects';
 import type { CastingKind } from './combatFeatures/types';
 import { itemCapability } from './capabilities';
 import type { CastingNumberMod } from './castingNumber';
 import { flowPorteUneOp } from './flowCore';
 import { groupesDe, groupMatch } from './groups';
-import { sortsDisponibles, sortsOuverts } from './sortsDuPnj';
+import { sortsDisponibles, sortsOublies, sortsOuverts } from './sortsDuPnj';
 import { activeLoadout, canauxDuDomaine, deuxMainsUtilisables } from './items';
 import type { RaisonDuRefus } from './journal';
 import { carrieresAtteintes } from './advancement';
@@ -76,6 +77,10 @@ function sortsDuTalentBorne(c: Combatant, talent: RefDesignee, cat: Catalogue): 
 /** Talents de lanceur du porteur — lus du REGISTRE de talents (castingKind), specs = `spec` de l'instance
  *  (« Invocation (Sigmar) » → 'Sigmar'), jamais un name-match : ajouter un Talent de lanceur = une def. */
 export function casterTalents(c: Combatant, cat: Catalogue = catalogueDuProcessus()): CasterTalent[] {
+  return collecteDeLaFiche(c, 'talentsDeLanceur', cat, () => collecterLesTalentsDeLanceur(c, cat));
+}
+
+function collecterLesTalentsDeLanceur(c: Combatant, cat: Catalogue): CasterTalent[] {
   const out: CasterTalent[] = [];
   for (const t of effectiveTalents(c, cat)) {
     const combat = entreeDe('talents', t.talentId, cat)?.combat;
@@ -237,6 +242,10 @@ export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec' | 'seulDomaine
 export const sortDeLEdition = (spell: SpellData, cat: Catalogue): boolean =>
   entreeDeLEdition(spell, collectionDuCatalogue('spells', cat), coeurDeLaPartie(cat), cat);
 
+/** Les Sorts de n'importe quel Domaine que l'édition offre, Rituels et sort de l'effet `source` exceptés. EDOC 13 l.416 */
+export const sortsDeToutDomaine = (source: string | undefined, cat: Catalogue): SpellData[] =>
+  collectionDuCatalogue('spells', cat).filter((s) => (s.family === 'arcane' || s.family === 'chaos') && s.cn !== null && !s.isRitual && s.id !== source && sortDeLEdition(s, cat));
+
 /**
  * Le porteur des Groupes `groupes` peut-il apprendre `spell`, de l'édition de la partie (`entreeDeLEdition`) : l'un des
  * siens quand le Sort nomme les Groupes qui l'apprennent (`onlyGroups`, Lustria 53 l.136), et au regard des listes PROPRES d'un Groupe (`groups.json` `pettySpells`) : un sort qu'un Groupe liste n'est ouvert qu'à ses membres (LRCC 23 l.37) ; le membre d'un Groupe à
@@ -291,6 +300,10 @@ export function canaliseSesVents(c: Combatant, spell: SpellData, cat: Catalogue 
 export function domainesDuLancement(c: Combatant, spell: Pick<SortAuDomaine, 'id'>, cat: Catalogue = catalogueDuProcessus()): string[] {
   const sp = entreeDe('spells', spell.id, cat);
   if (sp?.family !== 'arcane' || sp.ritual) return [];
+  return collecteDeLaFiche(c, `domaines|${sp.id}`, cat, () => collecterLesDomaines(c, sp, cat));
+}
+
+function collecterLesDomaines(c: Combatant, sp: SpellData, cat: Catalogue): string[] {
   const ouvrants = domainesOuvrant(c, sp, cat);
   const admis = arcaneDomainsOf(sp, cat);
   if (admis) return admis.filter((d) => ouvrants.includes(d));
@@ -393,10 +406,10 @@ export function talentSuspenduDuSort(c: Combatant, spell: SpellData, cat: Catalo
   return eligibleTalent(sansSuspension, spell, cat)?.talentId ?? null;
 }
 
-/** Le Rituel `spell` se joue-t-il : il déclare ses effets et ses conséquences (`ritual.echec`, séquence vide quand le
+/** Le Rituel `spell` se joue-t-il : il déclare ses effets et ses conséquences (`echec`, séquence vide quand le
  *  livre n'en imprime aucune). Sinon sa dette est au manifeste. VDM 02 l.391-393 */
 export function rituelJouable(spell: SpellData): boolean {
-  return spell.ritual?.echec !== undefined && spell.effects !== undefined && flowPorteUneOp(spell.effects, () => true);
+  return spell.ritual !== undefined && spell.echec !== undefined && spell.effects !== undefined && flowPorteUneOp(spell.effects, () => true);
 }
 
 /** Valeur réduite d'un Rituel (`SpellData['ritual']['reduced']`) et la clause qui l'ouvre. */
@@ -490,13 +503,13 @@ export interface SortApprenable { spell: SpellData; domaine?: string; cost: numb
 /** Tous les sorts apprenables MAINTENANT par le héros, une fois par Domaine où il peut les retenir, de son `maitre` s'il
  *  les tient de lui, avec leur coût. */
 export function learnableSpells(c: Combatant, cat: Catalogue = catalogueDuProcessus(), maitre?: MaitreDesSorts): SortApprenable[] {
-  return collectionDuCatalogue('spells', cat).flatMap((spell) => {
+  return surFichesFigees([c], () => collectionDuCatalogue('spells', cat).flatMap((spell) => {
     const domaines = domainesOuRetenir(c, spell, cat);
     return (domaines.length ? domaines : [undefined]).flatMap((domaine) => {
       const cost = spellCost(c, spell, cat, { domaine, maitre });
       return cost === null ? [] : [{ spell, cost, ...(domaine ? { domaine } : {}) }];
     });
-  });
+  }));
 }
 
 /** Les grimoires lisibles du paquetage de `c` : capacité par objet `isGrimoire`, non gatée sur le port. LDB 47 l.19-21 */
@@ -579,15 +592,16 @@ export function ecrireLesGrimoires(c: Combatant, cat: Catalogue = catalogueDuPro
 }
 
 /** Le prédicat « `c` lit ce Sort à son grimoire », ses sorts, Groupes et Talents lus une fois : un Sort d'Arcane à NI
- *  imprimé, qu'un de ses grimoires contient (`ItemInstance.sortsEcrits`), hors de ceux qu'il lance sans livre (`sortsDisponibles`), qu'un de ses Talents ouvre (`talentOuvre`).
+ *  imprimé, qu'un de ses grimoires contient (`ItemInstance.sortsEcrits`), hors de ceux qu'il lance sans livre (`sortsDisponibles`) ou qu'il a oubliés (`sortsOublies`), qu'un de ses Talents ouvre (`talentOuvre`).
  *  LDB 46 l.95-97 ; LDB 47 l.19-21 ; VDM 12 l.644-652 ; CRB 070 l.123 */
 function lectureAuGrimoire(c: Combatant, cat: Catalogue): (spell: SpellData) => boolean {
   const ecrits = new Set(grimoiresPortes(c).flatMap((i) => i.sortsEcrits ?? []));
   if (!ecrits.size) return () => false;
   const disponibles = new Set(sortsDisponibles(c, cat));
+  const oublies = sortsOublies(c);
   const groupes = groupesDe(c, cat);
   const talents = casterTalents(c, cat).filter((ct) => !ct.apprentissage?.domaines);
-  return (spell) => ecrits.has(spell.id) && spell.family === 'arcane' && spell.cn != null && !disponibles.has(spell.id)
+  return (spell) => ecrits.has(spell.id) && spell.family === 'arcane' && spell.cn != null && !disponibles.has(spell.id) && !oublies.has(spell.id)
     && talents.some((ct) => talentOuvre(ct, spell, cat)) && sortAccessible(groupes, spell, cat) && canaliseSesVents(c, spell, cat);
 }
 

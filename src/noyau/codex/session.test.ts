@@ -21,7 +21,7 @@ import { reverseGroups } from './relations';
 import { datasetArray, datasetObject, entreesDuDataset, deDeLaTable } from '../../data/overrides';
 import { noeudDeLEntree, noeudsDesEntrees } from '../../data/schemas/validate';
 import { enregistrerEntree } from '../../data/atelierDuCodex';
-import { champsDeclares, choixDuNoeud } from './editFields';
+import { champsDeclares, champsOfferts, choixDuNoeud, elementDuNoeud } from './editFields';
 import { cleDuChapitre } from '../edition/adresseDeProse';
 import { valeurNeuveDe } from '../valeursNeuves';
 import { apparencesChoisissablesDObjet, findTrappingById, objetsAApparenceChoisie } from '../../data/apparencesObjets';
@@ -205,16 +205,16 @@ describe('atelier', () => {
 
   it('identifier un élément de liste à clé : refusé vide, pris par un autre élément, désigné hors de lui, figé par le code ; accepté sinon, au seul brouillon', () => {
     const perils = jouer(ouvert(), { geste: 'categorie', categorie: 'seaPerils' }, { geste: 'modifier' });
-    const { hazards, tourbillons } = datasetObject('seaPerils');
+    const { hazards, detroits } = datasetObject('seaPerils');
     const designe = hazards.findIndex((h) => h.id === 'debris-marins');
     expect(compendium(perils, { geste: 'identifier', chemin: ['hazards', 0], id: '  ' }).refus).toBe('L’identifiant ne peut pas être vide.');
     expect(compendium(perils, { geste: 'identifier', chemin: ['hazards', 0], id: hazards[1].id }).refus).toBe(`L’identifiant « ${hazards[1].id} » est déjà pris par un autre élément de la liste.`);
     expect(compendium(perils, { geste: 'identifier', chemin: ['hazards', designe], id: 'debris-renommes' }).refus).toMatch(/^D’autres données désignent « debris-marins », son identifiant ne change pas : .*sea-events\.json › /);
     expect(compendium(perils, { geste: 'identifier', chemin: ['hazards'], id: 'x' }).refus).toBe('Cet élément de liste ne porte pas d’identifiant.');
-    const libre = tourbillons.findIndex((t) => t.id === 'maelstrom-primordial');
-    const renomme = compendium(perils, { geste: 'identifier', chemin: ['tourbillons', libre], id: ' maelstrom-ultime ' });
-    expect([renomme.refus, (renomme.atelier!.entree.tourbillons as { id: string }[])[libre].id]).toEqual([null, 'maelstrom-ultime']);
-    expect(datasetObject('seaPerils').tourbillons[libre].id).toBe('maelstrom-primordial');
+    const libre = detroits.findIndex((d) => d.id === 'faible');
+    const renomme = compendium(perils, { geste: 'identifier', chemin: ['detroits', libre], id: ' detroit-infime ' });
+    expect([renomme.refus, (renomme.atelier!.entree.detroits as { id: string }[])[libre].id]).toEqual([null, 'detroit-infime']);
+    expect(datasetObject('seaPerils').detroits[libre].id).toBe('faible');
     const fleuve = jouer(ouvert(), { geste: 'categorie', categorie: 'riverNavigation' }, { geste: 'modifier' });
     expect(compendium(fleuve, { geste: 'identifier', chemin: ['windDirections', 'entries', 0], id: 'travers' }).refus).toBe('L’identifiant « arriere » est déclaré par le moteur : il ne change pas.');
   });
@@ -292,5 +292,20 @@ describe('#5081 — l’atelier lit l’entrée BRUTE de la bibliothèque de son
     expect(entreeDe('talents', premier.id as string, cat)?.label).toBe('Libellé de la variante active');
     const atelier = jouer(ouvert('talents', premier.id as string, cat), { geste: 'modifier' }).atelier!;
     expect(atelier.entree).toEqual(brut);
+  });
+});
+
+describe('la variante dont une adresse de prose dérive le texte', () => {
+  it('offre les mêmes champs qu’avant son texte : ceux que son schéma déclare', () => {
+    const { noeud, donnee } = (() => {
+      const { champs, donnee } = formulaireDeLAtelier(jouer(ouvert('regles', 'sort-de-contact'), { geste: 'modifier' }))!;
+      return { noeud: elementDuNoeud(champs.find((f) => f.key === 'variants')!.noeud), donnee };
+    })();
+    const [variante] = donnee.variants as Record<string, unknown>[];
+    expect(variante.descRef && variante.desc, 'variante sans texte adressé').toBeTruthy();
+    const { desc: _, ...sansTexte } = variante;
+    const cles = (v: Record<string, unknown>) => champsOfferts(noeud, v).map((f) => f.key);
+    expect(cles(variante)).toEqual(cles(sansTexte));
+    expect(cles(variante).filter((cle) => !(cle in variante)).length).toBeGreaterThan(0);
   });
 });

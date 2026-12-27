@@ -14,6 +14,10 @@ export function monterLeVoile(racine: HTMLElement) {
   let suite: ReturnType<typeof setTimeout> | undefined;
   let tenu = false;
   const immediat = () => typeof Worker === 'undefined';
+  const ecrire = (carton?: CartonDePassage) => voile.replaceChildren(...(carton ? [
+    Object.assign(document.createElement('h1'), { textContent: carton.titre }),
+    Object.assign(document.createElement('p'), { textContent: carton.sous }),
+  ] : []));
   const teindre = (opacite: 0 | 1, ms: number) => {
     voile.style.transition = ms ? `opacity ${ms}ms linear` : 'none';
     voile.style.opacity = String(opacite);
@@ -25,10 +29,7 @@ export function monterLeVoile(racine: HTMLElement) {
     voile.hidden = false;
     tenu = true;
     teindre(1, 0);
-    voile.replaceChildren(...(carton ? [
-      Object.assign(document.createElement('h1'), { textContent: carton.titre }),
-      Object.assign(document.createElement('p'), { textContent: carton.sous }),
-    ] : []));
+    ecrire(carton);
     suite = setTimeout(() => {
       tenu = false;
       teindre(0, TEMPS.leve);
@@ -44,11 +45,11 @@ export function monterLeVoile(racine: HTMLElement) {
     lever, couvrir,
     /** Le noir couvre la page : aucun geste ne part. */
     tenu: () => tenu,
-    /** Fait tomber le noir, puis joue `agir` dessous (`couvrir`). */
-    passer(agir: () => void): void {
+    /** Fait tomber le noir, `attente` écrite dessus, puis joue `agir` dessous (`couvrir`). */
+    passer(agir: () => void, attente?: CartonDePassage): void {
       if (immediat()) return agir();
       clearTimeout(suite);
-      voile.replaceChildren();
+      ecrire(attente);
       voile.hidden = false;
       tenu = true;
       teindre(0, 0);

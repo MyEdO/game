@@ -19,7 +19,7 @@ import { lancerLeScenario } from '../../../src/noyau/lancementDeScenario';
 import { lancementDuScenario } from '../../../src/scenes/test-scenarios/_shared';
 import { testScenarios } from '../../../src/scenes/test-scenarios';
 import { seedBattleRng } from '../../../src/noyau/battleRng';
-import { cascadeDeTest, tirerLesLocalisations, draineEtapes } from '../../../src/noyau/cascade.testkit';
+import { cascadeDeTest, tirerLaSeverite, tirerLesLocalisations, draineEtapes } from '../../../src/noyau/cascade.testkit';
 import type { Weapon } from '../../../src/engine/types';
 import { applyEffects } from '../../../src/noyau/combatEffects';
 import { emptyScene } from '../../../src/noyau/monde/scene';
@@ -89,8 +89,8 @@ describe('projection.jets[].consequences : la prévision d’attaque', () => {
   });
 });
 
-describe('projection.fenetre.etape.consequences', () => {
-  it('le Coup Critique sec d’un héros blindé (LDB 14 l.3 ; LDB 63 l.30), sans table : sa fenêtre prévoit la Localisation par son id', () => {
+describe('projection.jets[].consequences : la sévérité tirée d’une Blessure critique', () => {
+  it('le Coup Critique sec d’un héros blindé (LDB 14 l.3 ; LDB 63 l.30), sans table : son dé prévoit la Localisation par son id', () => {
     const { sauvegarde, heros, lieu } = surUnBancHorsTest((banc) => {
       const g = banc.getState;
       lancerLeScenario(g, banc.setState, lancementDuScenario(testScenarios.find((sc) => sc.id === 'siege-enceinte')!, idsDeTest, banc.getState().catalogue));
@@ -102,17 +102,17 @@ describe('projection.fenetre.etape.consequences', () => {
       seedBattleRng(7);
       applyCoupCritiqueSec(g, banc.setState, cible, 11, 'double', {}, [], undefined, instantaneAvantLeCoup(cible));
       tirerLesLocalisations(g);
-      const etape = g().pendingCascade!.participants[g().pendingCascade!.cursor];
-      expect(etape.deviation?.mode, 'la fenêtre du Critique pré-tiré, sans table').toBe('self');
+      const etape = tirerLaSeverite(g);
+      expect(etape.deviation?.mode, 'la fenêtre du Critique, sa sévérité tirée').toBe('self');
       return { sauvegarde: snapshotSave(g(), '2026-11-23T10:00:00Z'), heros: cible.id, lieu: etape.deviation!.mode === 'self' ? etape.deviation!.location : null };
     });
     const { pont, appel, stockage } = table();
     ouvert = pont;
     expect(ecrireLaSauvegarde(stockage, contenuDeTest, 1, sauvegarde)).toBe(true);
     const { suite } = drainer(appel, appel('charger', { charger: 1 }));
-    const etape = JSON.parse(JSON.stringify(suite.vue.projection.fenetre?.etape)) as NonNullable<typeof suite.vue.projection.fenetre>['etape'];
-    expect(etape?.genre).toBe('deviation');
-    expect(etape?.consequences?.[0]).toEqual({ genre: 'localisation', valeur: lieu, qui: heros, ton: 'echec' });
+    expect(suite.vue.projection.fenetre?.etape?.genre).toBe('deviation');
+    const json = JSON.parse(JSON.stringify(suite.vue.projection.jets)) as typeof suite.vue.projection.jets;
+    expect(json.find((j) => j.flux === 'cascadeTirage')?.lignes[0]?.consequences?.[0]).toEqual({ genre: 'localisation', valeur: lieu, qui: heros, ton: 'echec' });
   });
 });
 

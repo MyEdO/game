@@ -31,6 +31,7 @@ import { initialNet } from './etat'; // `resolveAttack` lit `net` (surfaçage de
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { entiteDeLaLigne } from './combatLog';
+import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
@@ -164,7 +165,7 @@ describe('(B) Service — `serveAtPoste` rend chef tout combattant (mannedPoste,
     const w = firedWeapon((id) => entreeDe('trappings', id, banc.getState().catalogue), banc.getState().scene, gunner, cible, poste.item.uid, all);
     expect(w.uid).toBe(poste.item.uid); // c'est bien la baliste servie qui tire
     const get = mkGet(groundScene(), all, { gunner: 'N' });
-    const r = resolveAttack(get, gunner, cible, w, undefined, false, false, false);
+    const r = resolveAttack(get, gunner, cible, w, jeterLeD100, undefined, false, false, false);
     expect(r).not.toBeNull();
     expect(r!.res.hit).toBe(true);
     expect(r!.res.woundsLost ?? 0).toBeGreaterThan(0);
@@ -310,7 +311,7 @@ describe('(E) Affordance IA — un combattant IA adjacent PEUT servir', () => {
     clearAiTurnLog();
     runEnemyAI(banc.getState, banc.setState, 'e');
     expect(poste.crewIds![0]).toBe('e'); // chef de la pièce
-    expect(aiTurnLog()[aiTurnLog().length - 1]?.action).not.toMatch(/^manPoste/); // l'Action reste à jouer : l'IA a re-décidé
+    expect(aiTurnLog().map((t) => t.action).join()).not.toMatch(/manPoste$/); // l'Action reste à jouer : l'IA a re-décidé
   });
 
   it('sans poste servable, le même ennemi immobile/désarmé passe la main (pas de candidat fantôme)', () => {

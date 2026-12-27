@@ -1,10 +1,9 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runDailyUpkeep } from './upkeep';
 import { sleepParty } from './restFlow';
-import { spellEffectOps, flowHasTest } from '../engine/flowCore';
+import { spellEffectOps } from '../engine/flowCore';
 import { createHero } from '../engine/character';
 import { attacherLaMutation } from '../engine/items';
 import { applyOps } from '../engine/ops';
@@ -37,7 +36,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  *    l'horloge — le Désespoir ne tire pas au-delà de sa semaine (VDM 09 l.280) ;
  *  - n nuits DORMIES sont n réveils (`sleepParty`), jamais une seule aube ;
  *  - les effets d'une mutation sont lus AU REGISTRE (`mutations.json`), jamais sur l'instance portée ;
- *  - aucun nœud `test` n'est authoré sous `onWake`, qui n'ouvre pas de canal de jet DIFFÉRÉ (`onDeferTest`).
+ *  - le Test d'un effet du réveil s'ouvre à la porte des jets.
  */
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
@@ -247,43 +246,22 @@ describe('Effets de mutation lus AU REGISTRE (jamais sur l’instance)', () => {
   });
 });
 
-describe('CADENCE — aucun jet authoré sous `onWake` tant que le canal DIFFÉRÉ manque', () => {
-  /** Tous les documents authorés des deux racines (mêmes racines que les gardes de structure).
-   *  `tests: true` parce que c'est l'INCLUSION qui est le contrat : la mesure porte sur TOUT document
-   *  authoré. Aucun `.json` ne porte `.test.` aujourd'hui — sans l'option, un document nommé ainsi
-   *  demain sortirait du scan sans un mot. */
-  const documents = (): { rel: string; json: unknown }[] =>
-    readCorpus(['src/data', 'src/scenes'], { exts: ['.json'], tests: true })
-      .map(({ rel, text }) => ({ rel, json: JSON.parse(text) as unknown }));
+describe('le Test d’un effet du réveil s’ouvre à la porte (TOS 28 l.125)', () => {
+  it.each([[1, 0, false], [99, 1, true]])('Cauchemars paralysants, au dé %i : %i émission d’Exténué, le Sort porté encore : %s', (de, emissions, porte) => {
+    const sort = findSpellById('cauchemars-paralysants')!;
+    const victime = hero('Victime');
+    set({ party: [victime], gameTime: 12 * 60, lastUpkeepDay: 0, lastNightDay: -1, battle: null, pendingCascade: null });
+    applyOps(victime, spellEffectOps(sort.effects), { auteurId: null, idNeuf: idsDeTest, now: get().gameTime, label: sort.label, source: { kind: 'sort', id: sort.id }, sourceSpellId: sort.id, defaultUntilTime: 9 * MINUTES_PER_DAY });
 
-  /** Chaque `TriggeredEffect` authoré d'un document, quel que soit le champ qui le porte. */
-  const effetsDeclenches = (node: unknown, out: { trigger: string; flow: unknown }[] = []): { trigger: string; flow: unknown }[] => {
-    if (Array.isArray(node)) { for (const v of node) effetsDeclenches(v, out); return out; }
-    if (node && typeof node === 'object') {
-      const o = node as Record<string, unknown>;
-      if (typeof o.trigger === 'string' && o.flow != null) out.push({ trigger: o.trigger, flow: o.flow });
-      for (const v of Object.values(o)) effetsDeclenches(v, out);
-    }
-    return out;
-  };
+    sleepParty(get, set, 1);
+    expect(get().pendingCascade?.participants.map((e) => e.kind)).toEqual(['jetDeTestDeScene']);
+    get().jetLancer('test');
+    get().jetImposerLeResultat('test', de);
+    get().jetValider('test');
+    expect(draineEtapes(get, 60).map((e) => e.kind)).not.toContain('jetDeTestDeScene');
 
-  it('la marche des documents VOIT les effets d’horloge (sans quoi la garde serait un no-op vert)', () => {
-    const horloge = documents().flatMap((d) => effetsDeclenches(d.json).filter((e) => e.trigger === 'onHorloge' || e.trigger === 'onWake'));
-    expect(horloge.length, 'aucun effet d’horloge trouvé dans les données : la marche a divergé.').toBeGreaterThanOrEqual(2);
-  });
-
-  it('aucun nœud `test` sous `onWake` : `fireWakeTriggers` est appelé SANS canal `onDeferTest` (upkeep.ts)', () => {
-    const fautifs = documents().flatMap((d) =>
-      effetsDeclenches(d.json)
-        .filter((e) => e.trigger === 'onWake' && flowHasTest(e.flow as Parameters<typeof flowHasTest>[0]))
-        .map((e) => `${d.rel} › ${e.trigger}`),
-    );
-    expect(
-      fautifs,
-      'un Test authoré sous `onWake` serait PRÉ-RÉSOLU inline (témoin), ce que la cascade ' +
-        'de nuit interdit (upkeep.ts, `onDeferTest`) : ouvrir le canal différé à `fireWakeTriggers` avant ' +
-        'de poser ce jet en donnée.',
-    ).toEqual([]);
+    expect(get().journal.filter((x) => x.sorte === 'fait' && x.fait.genre === 'etat' && x.fait.id === 'extenue' && (x.fait.valeur ?? 0) > 0)).toHaveLength(emissions);
+    expect(get().party[0].activeEffects?.some((e) => e.effects?.length)).toBe(porte);
   });
 });
 

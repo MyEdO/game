@@ -1,6 +1,6 @@
 /**
- * L'attaque re-dérivée (relance, forçage, inversion) part de l'échange visé et garde sa victime ; la lire ne tire aucun
- * dé. LDB 17 l.23, l.68 ; LDB 12 l.40 ; LDB 14 l.106, l.116 ; LDB 23 l.209 ; #4883, #7853
+ * L'attaque re-dérivée (relance, forçage, inversion) reste l'échange visé, dont se lit qui elle frappe ; la lire ne tire
+ * aucun dé. LDB 17 l.23, l.68 ; LDB 12 l.40 ; LDB 14 l.106, l.116 ; LDB 23 l.209 ; #4883, #7853
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
@@ -9,6 +9,7 @@ import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { elanDe } from '../engine/elan';
+import type { AttackResult } from '../engine/combat';
 import type { Combatant, Weapon } from '../engine/types';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { JEU_DE_TEST_5E, ouvrirLeBanc } from './banc.testkit';
@@ -19,7 +20,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { bus, EVT, type TestJete } from './bus';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { MELEE, poser } from './combatDeTest.testkit';
-import { doAttack, openAttackCascade } from './combatFlow';
+import { doAttack, openAttackCascade, victimeEnVue } from './combatFlow';
 import { fermerLeSiege } from './sieges';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { FLOWS } from './rollFlowSpecs';
@@ -96,7 +97,17 @@ function attaqueJetee(arme: Weapon, cases: number, defense = 50, de = 97) {
   } };
 }
 
-/** Le tir de `A` que `B` esquive, tombé dans la seule pénalité du tir dans la mêlée : il a dévié sur `C`. `manque`, le
+/** Ce que frappe l'attaque en attente de `banc` au jet posé (`victimeEnVue`) : ses `victimes`, une seule ou celles qu'un dé
+ *  départagera, et sa `touche` sur `parmi`, la première par défaut, l'échange visé quand elle ne frappe que sa cible. */
+function frappe(banc: ReturnType<typeof attaqueOuverte>, parmi = 0): { victimes: string[]; touche: AttackResult } {
+  const s = banc.getState();
+  const pa = s.pendingAttack!;
+  const [tireur, visee] = [pa.attackerId, pa.targetId].map((id) => s.battle!.combatants.find((c) => c.id === id)!);
+  const vue = victimeEnVue(s, tireur, visee, pa.weapon!, pa, pa.result!);
+  return vue.eligibles ? { victimes: vue.eligibles.map((c) => c.id), touche: vue.touche(vue.eligibles[parmi]) } : { victimes: [vue.victime.id], touche: vue.lance };
+}
+
+/** Le tir de `A` que `B` esquive, tombé dans la seule pénalité du tir dans la mêlée : il dévie sur `C`. `manque`, le
  *  même tir sans touche possible. */
 function tirDevie() {
   const { pose: manque } = attaqueJetee(ARC, 2, 20);
@@ -104,8 +115,9 @@ function tirDevie() {
   const devie = manque.attackerDetail!.target + 5;
   const { banc } = attaqueJetee(ARC, 2, 20, devie);
   const pa = () => banc.getState().pendingAttack!;
-  expect(pa(), 'prémisse : le tir a dévié').toMatchObject({ victimId: 'C', result: { hit: true } });
-  expect(pa().result!.defenderDetail, 'l’engagé touché ne s’est pas défendu').toBeUndefined();
+  const { victimes, touche } = frappe(banc);
+  expect([victimes, touche.hit], 'prémisse : le tir dévie').toEqual([['C'], true]);
+  expect(touche.defenderDetail, 'l’engagé touché ne s’est pas défendu').toBeUndefined();
   return { banc, manque, devie, pa };
 }
 
@@ -122,19 +134,18 @@ describe('relancer son attaque', () => {
   });
 
   it('un tir défendu que la seule ligne du tir dans la mêlée fait manquer dévie sur l’engagé de la cible', () => {
-    const { pose, relancer } = attaqueJetee(ARC, 2, 20);
+    const { banc, pose, relancer } = attaqueJetee(ARC, 2, 20);
     expect(pose.defenderDetail?.success, 'prémisse : la cible s’est défendue').toBe(true);
-    const { result, victimId } = relancer(pose.attackerDetail!.target + 5);
-    expect(result!.hit).toBe(true);
-    expect(victimId).toBe('C');
+    relancer(pose.attackerDetail!.target + 5);
+    const { victimes, touche } = frappe(banc);
+    expect([victimes, touche.hit]).toEqual([['C'], true]);
   });
 
   it('un tir que la cible n’oppose pas se relance', () => {
-    const { pose, relancer } = attaqueJetee(ARC, 6);
+    const { banc, pose, relancer } = attaqueJetee(ARC, 6);
     expect(pose.defenderDetail, 'prémisse : aucune défense').toBeUndefined();
-    const { result, victimId } = relancer(4);
-    expect(result).toMatchObject({ hit: true, attackerRoll: 4 });
-    expect(victimId).toBeUndefined();
+    expect(relancer(4).result).toMatchObject({ hit: true, attackerRoll: 4 });
+    expect(frappe(banc).victimes).toEqual(['B']);
   });
 
   it('un tir défendu puis dévié, relancé par le Pacte : le seul dé de l’attaquant, contre la défense posée de la cible visée', () => {
@@ -144,20 +155,20 @@ describe('relancer son attaque', () => {
     const taire = bus.on(EVT.TEST_JETE, (jet) => { jets.push(jet); });
     try { banc.getState().jetPactiser('attaque'); } finally { taire(); }
     expect(jets.map(({ porteur, relance }) => ({ porteur, relance }))).toEqual([{ porteur: 'A', relance: true }]);
-    expect(pa().victimId).toBeUndefined();
+    expect(frappe(banc).victimes).toEqual(['B']);
     expect(pa().result).toMatchObject({ hit: false, attackerRoll: 97 });
     expect(pa().result!.attackerDetail!.target, 'la cible du tir visé').toBe(manque.attackerDetail!.target);
     expect(pa().result!.defenderDetail).toEqual(manque.defenderDetail);
 
     imposerLesD100(devie, 1);
     banc.getState().jetPactiser('attaque');
-    expect(pa(), 'la déviation se rejoue').toMatchObject({ victimId: 'C', result: { hit: true, attackerRoll: devie } });
+    expect(frappe(banc), 'la déviation se rejoue').toMatchObject({ victimes: ['C'], touche: { hit: true, attackerRoll: devie } });
   });
 
   it('un dé imposé sur un tir dévié rejoue l’échange contre la cible visée', () => {
     const { banc, manque, pa } = tirDevie();
     banc.getState().jetImposerLeResultat('attaque', 4);
-    expect(pa().victimId).toBeUndefined();
+    expect(frappe(banc).victimes).toEqual(['B']);
     expect(pa().result!.attackerDetail!.target).toBe(manque.attackerDetail!.target);
     expect(pa().result!.defenderDetail).toEqual(manque.defenderDetail);
   });
@@ -165,12 +176,12 @@ describe('relancer son attaque', () => {
   it('+1 DR à un tir dévié s’ajoute au Test du tir visé, contre la défense posée', () => {
     const { banc, manque, devie, pa } = tirDevie();
     banc.getState().jetImposerLeResultat('attaque', devie);
-    const { sl } = pa().result!.echangeVise!.attackerDetail!;
-    expect(pa().victimId, 'prémisse : toujours dévié').toBe('C');
+    const { sl } = pa().result!.attackerDetail!;
+    expect(frappe(banc).victimes, 'prémisse : toujours dévié').toEqual(['C']);
     banc.getState().jetAjouterUnDR('attaque');
-    expect(pa().victimId).toBe('C');
-    expect(pa().result!.echangeVise!.attackerDetail!.sl).toBe(sl + 1);
-    expect(pa().result!.echangeVise!.defenderDetail).toEqual(manque.defenderDetail);
+    expect(frappe(banc).victimes).toEqual(['C']);
+    expect(pa().result!.attackerDetail!.sl).toBe(sl + 1);
+    expect(pa().result!.defenderDetail).toEqual(manque.defenderDetail);
   });
 
   it.each([['opposé', 2, true], ['non opposé', 6, false]] as const)('un tir %s que le dé caché dévierait, forcé avant le jet : l’issue du tir visé', (_nom, cases, defendu) => {
@@ -178,12 +189,12 @@ describe('relancer son attaque', () => {
       const banc = attaqueOuverte(ARC, cases);
       imposerLesD100(cache, 30);
       banc.getState().jetForcerLaReussite('attaque');
-      return banc.getState().pendingAttack!;
+      return { ...banc.getState().pendingAttack!, victimes: frappe(banc).victimes };
     };
     const temoin = force(97);
     expect(!!temoin.result!.defenderDetail, 'prémisse : la défense').toBe(defendu);
-    const { result, victimId } = force(attaqueJetee(ARC, cases).pose.attackerDetail!.target + 5);
-    expect(victimId).toBeUndefined();
+    const { result, victimes } = force(attaqueJetee(ARC, cases).pose.attackerDetail!.target + 5);
+    expect(victimes).toEqual(['B']);
     expect(result).toMatchObject({ hit: true, attackerDetail: temoin.result!.attackerDetail });
     expect(result).toEqual(temoin.result);
   });
@@ -203,19 +214,19 @@ describe('relancer son attaque', () => {
     expect(battleRng().graine()).toBe(graine);
 
     banc.getState().jetInverser('attaque');
-    expect(banc.getState().pendingAttack).toMatchObject({ victimId: 'C', result: { hit: true, attackerRoll: 67 } });
-    expect(des, 'le seul tirage de la victime').toHaveBeenCalledTimes(1);
+    expect(frappe(banc)).toMatchObject({ victimes: ['C'], touche: { hit: true, attackerRoll: 67 } });
+    expect(des).not.toHaveBeenCalled();
   });
 });
 
 describe('la victime d’un tir', () => {
   afterEach(() => { vi.restoreAllMocks(); });
-  /** Le tir de `A` au dé `de` sur la mêlée à trois autour de `B`, hors de sa défense ; `choix`, le dé de la victime. */
-  const tirer = (dansLeTas: boolean, de: number, choix: number) => {
+  /** Le tir de `A` au dé `de` sur la mêlée à trois autour de `B`, hors de sa défense. */
+  const tirer = (dansLeTas: boolean, de: number) => {
     const banc = attaqueOuverte(ARC, 6, {}, { aTrois: true, dansLeTas });
-    imposerLesD100(de, choix);
+    imposerLesD100(de);
     banc.getState().jetLancer('attaque');
-    return { banc, pa: () => banc.getState().pendingAttack! };
+    return banc;
   };
   const chance = (banc: ReturnType<typeof attaqueOuverte>) => {
     vi.restoreAllMocks();
@@ -224,80 +235,92 @@ describe('la victime d’un tir', () => {
     expect(des, 'aucun dé').not.toHaveBeenCalled();
   };
 
-  it('dans le tas, +1 DR frappe la même victime, à ses Blessures', () => {
-    const { banc, pa } = tirer(true, 12, 50);
-    expect(pa(), 'prémisse : l’autre que la cible').toMatchObject({ victimId: 'C', result: { hit: true } });
-    const avant = pa().result!;
+  it('dans le tas, +1 DR frappe les mêmes, à ses Blessures', () => {
+    const banc = tirer(true, 12);
+    const avant = frappe(banc);
+    expect([avant.victimes, avant.touche.hit], 'prémisse').toEqual([['B', 'C', 'D'], true]);
     chance(banc);
-    expect(pa().victimId).toBe('C');
-    expect(pa().result).toMatchObject({ damage: avant.damage! + 1, woundsLost: avant.woundsLost! + 1, incidents: [{ id: 'tirDansLeTas', reussiteDueAuBonus: false }] });
+    const { victimes, touche } = frappe(banc);
+    expect(victimes).toEqual(avant.victimes);
+    expect(touche).toMatchObject({ damage: avant.touche.damage! + 1, woundsLost: avant.touche.woundsLost! + 1, incidents: [{ id: 'tirDansLeTas', reussiteDueAuBonus: false }] });
   });
 
   it('dans le tas, réussi par le seul bonus : 0 DR, puis 1 DR par la Chance', () => {
-    const { banc, pa } = tirer(true, 80, 50);
-    expect(pa()).toMatchObject({ victimId: 'C', result: { attackerDetail: { sl: 0 }, incidents: [{ id: 'tirDansLeTas', reussiteDueAuBonus: true }] } });
+    const banc = tirer(true, 80);
+    expect(frappe(banc).touche).toMatchObject({ attackerDetail: { sl: 0 }, incidents: [{ id: 'tirDansLeTas', reussiteDueAuBonus: true }] });
     chance(banc);
-    expect(pa()).toMatchObject({ victimId: 'C', result: { attackerDetail: { sl: 1 }, incidents: [{ id: 'tirDansLeTas', reussiteDueAuBonus: true }] } });
+    expect(frappe(banc).touche).toMatchObject({ attackerDetail: { sl: 1 }, incidents: [{ id: 'tirDansLeTas', reussiteDueAuBonus: true }] });
   });
 
   it('dans le tas, le Critique garde sa Localisation choisie', () => {
-    const { banc, pa } = tirer(true, 97, 50);
+    const banc = tirer(true, 97);
     banc.getState().jetForcerLaReussite('attaque');
     banc.getState().jetImposerLeResultat('attaque', 11);
-    const { victimId } = pa();
-    expect(pa().result!.critLocation, 'prémisse : un Critique à localiser').toBe('aTirer');
+    const surC = () => frappe(banc, 1).touche.critLocation;
+    expect(surC(), 'prémisse : un Critique à localiser').toBe('aTirer');
     banc.getState().jetRegler('attaque', 'localisationDuCritique', 'tete');
-    expect(pa().result!.critLocation).toBe('tete');
+    expect(surC()).toBe('tete');
     chance(banc);
-    expect(pa()).toMatchObject({ victimId, result: { critLocation: 'tete' } });
+    expect(surC()).toBe('tete');
   });
 
   it.each([['réussi', 40], ['manqué de la seule pénalité', 80]] as const)('un tir %s que la défense pare même sans la pénalité ne frappe personne', (_nom, de) => {
     const banc = attaqueOuverte(ARC, 2, { skills: [{ id: 'esquive', characteristic: 'agilite', advances: 60 }] });
     imposerLesD100(de, 1);
     banc.getState().jetLancer('attaque');
-    const { result, victimId } = banc.getState().pendingAttack!;
-    expect([result!.hit, victimId]).toEqual([false, undefined]);
-    expect(result!.attackerDetail, 'l’échange visé').toMatchObject({ target: 75, success: de <= 75 });
-    expect(result!.defenderDetail!.sl, 'l’échange visé').toBe(9);
+    const { victimes, touche } = frappe(banc);
+    expect([touche.hit, victimes]).toEqual([false, ['B']]);
+    expect(touche.attackerDetail, 'l’échange visé').toMatchObject({ target: 75, success: de <= 75 });
+    expect(touche.defenderDetail!.sl, 'l’échange visé').toBe(9);
   });
 
   it('un tir réussi que la seule pénalité fait parer dévie, et la Résilience reprend l’échange perdu', () => {
     const { banc, pose } = attaqueJetee(ARC, 2, 20, 70);
-    expect(pose.echangeVise, 'prémisse : réussi et paré').toMatchObject({ hit: false, attackerDetail: { success: true, sl: 0 }, defenderDetail: { sl: 1 } });
-    expect(banc.getState().pendingAttack!.victimId).toBe('C');
+    expect(pose, 'prémisse : réussi et paré').toMatchObject({ hit: false, attackerDetail: { success: true, sl: 0 }, defenderDetail: { sl: 1 } });
+    expect(frappe(banc).victimes).toEqual(['C']);
     expect(FLOWS.attaque.fermetures(banc.getState).forcerLaReussite).toBeNull();
   });
 
-  it('dévié, +1 DR qui ne suffit pas garde la victime', () => {
-    const { banc, pa } = tirer(false, 60, 90);
-    expect(pa(), 'prémisse : la seconde des deux').toMatchObject({ victimId: 'D', result: { hit: true, echangeVise: { hit: false } } });
-    const { sl } = pa().result!.attackerDetail!;
+  it('dévié, +1 DR qui ne suffit pas garde les victimes', () => {
+    const banc = tirer(false, 60);
+    const avant = frappe(banc);
+    expect(avant, 'prémisse').toMatchObject({ victimes: ['C', 'D'], touche: { hit: true, echangeVise: { hit: false } } });
     chance(banc);
-    expect(pa()).toMatchObject({ victimId: 'D', result: { hit: true, attackerDetail: { sl: sl + 1 } } });
+    expect(frappe(banc)).toMatchObject({ victimes: ['C', 'D'], touche: { hit: true, attackerDetail: { sl: avant.touche.attackerDetail!.sl + 1 } } });
   });
 
-  it('dévié, la Chance relance le Test manqué de la cible visée ; la victime se retire', () => {
-    const { banc, pa } = tirer(false, 60, 90);
+  it('dévié, la Chance relance le Test manqué de la cible visée', () => {
+    const banc = tirer(false, 60);
     expect(FLOWS.attaque.fermetures(banc.getState).relancer, 'l’offre').toBeNull();
     const jets: TestJete[] = [];
-    imposerLesD100(65, 10);
+    imposerLesD100(65);
     const taire = bus.on(EVT.TEST_JETE, (jet) => { jets.push(jet); });
     try { banc.getState().jetRelancer('attaque'); } finally { taire(); }
     expect(jets.map(({ porteur }) => porteur)).toEqual(['A']);
-    expect(pa()).toMatchObject({ rerolled: true, victimId: 'C', result: { hit: true, attackerRoll: 65 } });
+    expect(banc.getState().pendingAttack!.rerolled).toBe(true);
+    expect(frappe(banc)).toMatchObject({ victimes: ['C', 'D'], touche: { hit: true, attackerRoll: 65 } });
   });
 
-  it('dévié et défendu, la Chance garde la défense posée ; la victime se retire', () => {
+  it('dévié et défendu, la Chance garde la défense posée', () => {
     const banc = attaqueOuverte(ARC, 2, {}, { aTrois: true });
-    const pa = () => banc.getState().pendingAttack!;
-    imposerLesD100(80, 20, 90);
+    imposerLesD100(80, 20);
     banc.getState().jetLancer('attaque');
-    expect(pa(), 'prémisse : dévié sur la seconde').toMatchObject({ victimId: 'D', result: { hit: true } });
-    const { defenderDetail } = pa().result!.echangeVise!;
-    imposerLesD100(80, 10);
+    expect(frappe(banc), 'prémisse : dévié').toMatchObject({ victimes: ['C', 'D'], touche: { hit: true } });
+    const { defenderDetail } = banc.getState().pendingAttack!.result!;
+    imposerLesD100(80);
     banc.getState().jetRelancer('attaque');
-    expect(pa()).toMatchObject({ rerolled: true, victimId: 'C', result: { echangeVise: { defenderDetail } } });
+    expect(banc.getState().pendingAttack).toMatchObject({ rerolled: true, result: { defenderDetail } });
+    expect(frappe(banc).victimes).toEqual(['C', 'D']);
+  });
+
+  it.each([[1, 'C'], [2, 'D']] as const)('dévié entre deux engagés, le dé jeté à la validation choisit : au %i, %s', (de, victime) => {
+    const banc = tirer(false, 60);
+    const plein = Object.fromEntries(banc.getState().battle!.combatants.map((c) => [c.id, c.wounds.current]));
+    banc.getState().jetValider('attaque');
+    const { participants, cursor } = banc.getState().pendingCascade!;
+    expect(participants[cursor]!.kind).toBe('victimeDuTir');
+    for (let k = 0; k < 20 && banc.getState().pendingCascade; k++) avanceEtapeCascade(banc.getState, (e) => poseSurDeNonTombe(e.kind === 'victimeDuTir' ? de : 1)(e));
+    expect(banc.getState().battle!.combatants.filter((c) => c.wounds.current < plein[c.id]!).map((c) => c.id)).toEqual([victime]);
   });
 });
 
@@ -314,7 +337,7 @@ describe.each([['du siège', false], ['de la machine', true]] as const)('un tir 
     if (machine) doAttack(g, banc.setState, PASSE, lu('A'), lu('B'));
     else {
       g().jetLancer('attaque');
-      expect(g().pendingAttack!.victimId, 'aucune victime avant la défense').toBeUndefined();
+      expect(frappe(banc).victimes, 'aucun dévié avant la défense').toEqual(['B']);
       expect(fenetreDAttaque(g())).toMatchObject({ defenseAttendue: true, issue: null });
       g().jetValider('attaque');
     }
@@ -440,11 +463,11 @@ describe('un tir du siège qui n’ouvre aucune défense, contre un défenseur j
     banc.setState({ net: { ...g().net, gmSeat: g().net.mySeat } });
     imposerLesD100(de);
     g().jetLancer('attaque');
-    return g;
+    return banc;
   };
 
   it('dans le tas, manqué : l’issue est dite, aucune fenêtre ne s’ouvre (LDB 14 l.106)', () => {
-    const g = jeter(100, { dansLeTas: true });
+    const g = jeter(100, { dansLeTas: true }).getState;
     expect(g().pendingAttack!.result!.hit, 'prémisse').toBe(false);
     expect(fenetreDAttaque(g())!.defenseAttendue).toBe(false);
     g().jetValider('attaque');
@@ -452,7 +475,7 @@ describe('un tir du siège qui n’ouvre aucune défense, contre un défenseur j
   });
 
   it('en pilonnage, manqué de la seule pénalité : l’engagé est touché sans attendre (AA 10 l.169)', () => {
-    expect(jeter(80, { siege: true })().pendingAttack).toMatchObject({ victimId: 'C', result: { hit: true } });
+    expect(frappe(jeter(80, { siege: true }))).toMatchObject({ victimes: ['C'], touche: { hit: true } });
   });
 });
 
@@ -533,23 +556,23 @@ describe('le tir dévié d’un échange défendu d’office', () => {
   };
 
   it('la Maladresse de la défense se joue, une fois (LDB 14 l.19)', () => {
-    const { banc, pa } = tirer(80, 33);
-    expect(pa, 'prémisse').toMatchObject({ victimId: 'C', result: { echangeVise: { defenderDetail: { success: false } } } });
+    const { banc } = tirer(80, 33);
+    expect(frappe(banc), 'prémisse').toMatchObject({ victimes: ['C'], touche: { echangeVise: { defenderDetail: { success: false } } } });
     banc.getState().jetValider('attaque');
     derouler(banc);
     expect(auJournal(banc, '"nature":"maladresse"')).toBe(1);
   });
 
   it('la volée du tir jette son nombre une seule fois (ADE II 04 l.287)', () => {
-    const { banc, pa } = tirer(19, 25, {}, CAT_5E, { weapons: [{ ...ARC, qualities: [{ id: VOLEE }] }] });
-    expect(pa.victimId, 'prémisse').toBe('C');
+    const { banc } = tirer(19, 25, {}, CAT_5E, { weapons: [{ ...ARC, qualities: [{ id: VOLEE }] }] });
+    expect(frappe(banc).victimes, 'prémisse').toEqual(['C']);
     banc.getState().jetValider('attaque');
     expect(derouler(banc).filter((e) => e.startsWith('nombreDeLaVolee'))).toEqual(['nombreDeLaVolee:A']);
   });
 
   it('l’ennemi prend l’écart de son Esquive (CRB 021 l.616)', () => {
-    const { banc, pa } = tirer(19, 25, { talents: [{ talentId: ECART, times: 1 }] }, CAT_5E);
-    expect(pa.victimId, 'prémisse').toBe('C');
+    const { banc } = tirer(19, 25, { talents: [{ talentId: ECART, times: 1 }] }, CAT_5E);
+    expect(frappe(banc).victimes, 'prémisse').toEqual(['C']);
     banc.getState().jetValider('attaque');
     derouler(banc);
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'B')!.pos).not.toEqual({ x: 2, y: 0 });
@@ -559,12 +582,12 @@ describe('le tir dévié d’un échange défendu d’office', () => {
     const FAIBLE: Partial<Combatant> = { skills: [], characteristics: { ...ENDURANT, 'capacite-de-tir': 20 } };
     let rates = 0;
     for (let de = 45; de <= 95; de += 4) for (const defense of [45, 65, 85]) {
-      const melee = tirer(de, defense, {}, catalogue, FAIBLE).pa;
+      const { victimes: [victime], touche } = frappe(tirer(de, defense, {}, catalogue, FAIBLE).banc);
       const seul = tirer(de, defense, { engagedWith: [] }, catalogue, FAIBLE).pa.result!;
-      expect(melee.result!.hit, `dé ${de}, défense ${defense}`).toBe(seul.hit);
-      if (melee.victimId === 'C' && !melee.result!.attackerDetail!.success) {
+      expect(touche.hit, `dé ${de}, défense ${defense}`).toBe(seul.hit);
+      if (victime === 'C' && !touche.attackerDetail!.success) {
         rates++;
-        expect(melee.result).toMatchObject({ netSL: 0, critical: false });
+        expect(touche).toMatchObject({ netSL: 0, critical: false });
       }
     }
     expect(rates, 'prémisse : des Tests ratés qui touchent').toBeGreaterThan(0);
@@ -578,13 +601,14 @@ describe('dans le tas, réussi par le seul bonus, à 0 DR (LDB 14 l.106)', () =>
     reglerLaPartie('test-dr-rapide', rapide);
     imposerLesD100(80, 50);
     banc.getState().jetLancer('attaque');
-    const sl = () => banc.getState().pendingAttack!.result!.attackerDetail!.sl;
-    expect(banc.getState().pendingAttack!.result!.incidents).toEqual([{ id: 'tirDansLeTas', reussiteDueAuBonus: true }]);
+    const sl = () => frappe(banc).touche.attackerDetail!.sl;
+    expect(frappe(banc).touche.incidents).toEqual([{ id: 'tirDansLeTas', reussiteDueAuBonus: true }]);
     expect(sl()).toBe(0);
     banc.getState().jetAjouterUnDR('attaque');
     expect(sl()).toBe(1);
-    const { damage } = banc.getState().pendingAttack!.result!;
+    const { damage } = frappe(banc).touche;
     banc.getState().jetValider('attaque');
+    derouler(banc);
     expect(auJournal(banc, `"degats":${damage},`), 'validé tel que posé').toBe(1);
   });
 });
@@ -645,17 +669,17 @@ describe('le siège du défenseur, repris entre le jet et la validation, ne chan
       tenir(repris);
       imposerLesD100(de);
       g().jetRelancer('attaque');
-      const relance = structuredClone(g().pendingAttack!);
+      const relance = frappe(banc);
       g().jetAjouterUnDR('attaque');
-      const plusUn = structuredClone(g().pendingAttack!);
+      const plusUn = frappe(banc);
       const plein = C();
       g().jetValider('attaque');
       expect(g().pendingDefense).toBeNull();
       derouler(banc);
-      return { victimes: [relance.victimId, plusUn.victimId], resultats: [relance.result, plusUn.result], perdues: plein - C() };
+      return { victimes: [relance.victimes, plusUn.victimes], touches: [relance.touche, plusUn.touche], perdues: plein - C() };
     };
     const stable = jouer(false);
-    expect(stable.victimes, 'témoin').toEqual(['C', 'C']);
+    expect(stable.victimes, 'témoin').toEqual([['C'], ['C']]);
     expect(stable.perdues, 'témoin').toBeGreaterThan(0);
     expect(jouer(true)).toEqual(stable);
   });
@@ -668,17 +692,18 @@ describe('le double d’un tir se lit sur le Test joué (LDB 13 l.183 ; LDB 14 l
     const banc = attaqueOuverte(ARC, cases);
     imposerLesD100(de, ...defense);
     banc.getState().jetLancer('attaque');
-    const { victimId, result } = banc.getState().pendingAttack!;
-    expect(result!.echangeVise!.attackerDetail!.success, 'prémisse').toBe(false);
-    expect([victimId, result!.hit, result!.critical, result!.netSL > 0]).toEqual(['C', true, false, true]);
+    const { victimes, touche } = frappe(banc);
+    expect(banc.getState().pendingAttack!.result!.attackerDetail!.success, 'prémisse').toBe(false);
+    expect([victimes, touche.hit, touche.critical, touche.netSL > 0]).toEqual([['C'], true, false, true]);
     banc.getState().jetValider('attaque');
     expect(derouler(banc).filter((e) => e.startsWith('jetDeMaladresse'))).toEqual(['jetDeMaladresse:A']);
   });
 
   it('réussi, paré par la seule pénalité : l’engagé subit un Critique, le tireur ne fait aucune Maladresse', () => {
     const { banc, pose } = attaqueJetee(ARC, 2, 10, 66);
-    expect(pose.echangeVise, 'prémisse : réussi et paré').toMatchObject({ hit: false, attackerDetail: { success: true, roll: 66 } });
-    expect([banc.getState().pendingAttack!.victimId, pose.hit, pose.critical]).toEqual(['C', true, true]);
+    expect(pose, 'prémisse : réussi et paré').toMatchObject({ hit: false, attackerDetail: { success: true, roll: 66 } });
+    const { victimes, touche } = frappe(banc);
+    expect([victimes, touche.hit, touche.critical]).toEqual([['C'], true, true]);
     banc.getState().jetValider('attaque');
     expect(derouler(banc).filter((e) => e.startsWith('jetDeMaladresse'))).toEqual([]);
   });
@@ -691,7 +716,7 @@ describe('le double d’un tir se lit sur le Test joué (LDB 13 l.183 ; LDB 14 l
     const banc = attaqueOuverte(ARC, cases, {}, { ...geste, catalogue: CAT_ISSUES, tireur: { talents: [{ talentId: ISSUES, times: 1 }] } as Partial<Combatant> });
     imposerLesD100(de, 20);
     banc.getState().jetLancer('attaque');
-    expect(banc.getState().pendingAttack!.result!.echangeVise, 'prémisse : porté sur un autre').toBeDefined();
+    expect(frappe(banc).touche.echangeVise, 'prémisse : au hasard').toBeDefined();
     banc.getState().jetValider('attaque');
     derouler(banc);
     const etats = banc.getState().battle!.combatants.find((c) => c.id === 'A')!.conditions.map(({ id }) => id);
@@ -700,25 +725,25 @@ describe('le double d’un tir se lit sur le Test joué (LDB 13 l.183 ; LDB 14 l
 
   it('le jet qui a dévié oppose à qui il traverse le Test joué, raté : qui ne peut esquiver n’est pas pris (EW 19 l.66)', () => {
     const traverse = (de: number) => {
-      const banc = attaqueOuverte({ ...ARC, qualities: [{ id: ZONE, value: 1 }, { id: JET }] }, 6, {}, { aTrois: true, catalogue: CAT_JET });
+      const banc = attaqueOuverte({ ...ARC, qualities: [{ id: ZONE, value: 1 }, { id: JET }] }, 6, { engagedWith: ['C'] }, { aTrois: true, catalogue: CAT_JET });
       const D = banc.getState().battle!.combatants.find((c) => c.id === 'D')!;
       Object.assign(D, { pos: { x: 3, y: 0 }, engagedWith: [], conditions: [{ id: 'surpris', value: 1 }] });
       const plein = D.wounds.current;
       imposerLesD100(de, 45);
       banc.getState().jetLancer('attaque');
-      const { victimId } = banc.getState().pendingAttack!;
+      const { victimes } = frappe(banc);
       banc.getState().jetValider('attaque');
       derouler(banc);
-      return { victimId, pris: banc.getState().battle!.combatants.find((c) => c.id === 'D')!.wounds.current < plein };
+      return { victimes, pris: banc.getState().battle!.combatants.find((c) => c.id === 'D')!.wounds.current < plein };
     };
-    expect(traverse(1), 'témoin : le Test réussi').toEqual({ victimId: undefined, pris: true });
-    expect(traverse(60)).toEqual({ victimId: 'C', pris: false });
+    expect(traverse(1), 'témoin : le Test réussi').toEqual({ victimes: ['B'], pris: true });
+    expect(traverse(60)).toEqual({ victimes: ['C'], pris: false });
   });
 
   it.each([
     ['sur le trajet', 7, 1, false], ['sur le trajet, un siège la tenant', 7, 1, true], ['dans l’aire, au-delà de l’engagé', 5, 4, false],
   ] as const)('le jet dévié ne se compare pas deux fois à la cible visée, %s (EW 19 l.66)', (_n, xDeC, aire, siege) => {
-    const banc = attaqueOuverte({ ...ARC, qualities: [{ id: ZONE, value: aire }, { id: JET }] }, 6, {}, { aTrois: true, catalogue: CAT_JET });
+    const banc = attaqueOuverte({ ...ARC, qualities: [{ id: ZONE, value: aire }, { id: JET }] }, 6, { engagedWith: ['C'] }, { aTrois: true, catalogue: CAT_JET });
     const g = banc.getState;
     const de = (id: string) => g().battle!.combatants.find((c) => c.id === id)!;
     de('C').pos = { x: xDeC, y: 0 };
@@ -731,7 +756,7 @@ describe('le double d’un tir se lit sur le Test joué (LDB 13 l.183 ; LDB 14 l
       imposerLesD100(60, 45);
       g().jetLancer('attaque');
       if (siege) { g().jetValider('attaque'); imposerLesD100(45); g().jetLancer('defense'); g().jetValider('defense'); }
-      else { expect(g().pendingAttack!.victimId, 'prémisse : dévié').toBe('C'); g().jetValider('attaque'); }
+      else { expect(frappe(banc).victimes, 'prémisse : dévié').toEqual(['C']); g().jetValider('attaque'); }
       etapes = derouler(banc);
     } finally { taire(); }
     expect(auJournal(banc, 'tirDevieDansLaMelee'), 'prémisse : dévié').toBe(1);
@@ -744,7 +769,7 @@ describe('le double d’un tir se lit sur le Test joué (LDB 13 l.183 ; LDB 14 l
     const banc = attaqueOuverte(ARC, 6, {}, { aTrois: true, dansLeTas: true });
     imposerLesD100(de, 50);
     banc.getState().jetLancer('attaque');
-    expect(banc.getState().pendingAttack!.result).toMatchObject({ hit: true, critical: true, incidents: [{ id: 'tirDansLeTas', reussiteDueAuBonus }] });
+    expect(frappe(banc).touche).toMatchObject({ hit: true, critical: true, incidents: [{ id: 'tirDansLeTas', reussiteDueAuBonus }] });
     banc.getState().jetValider('attaque');
     expect(derouler(banc).filter((e) => e.startsWith('jetDeMaladresse'))).toEqual([]);
   });
@@ -756,9 +781,9 @@ describe('le double d’un tir se lit sur le Test joué (LDB 13 l.183 ; LDB 14 l
       banc.getState().jetLancer('attaque');
       return banc;
     };
-    for (let de = 11; de < 100; de += 11) for (const cases of [2, 6]) expect(tirer(de, cases).getState().pendingAttack!.victimId, `dé ${de}`).toBeUndefined();
+    for (let de = 11; de < 100; de += 11) for (const cases of [2, 6]) expect(frappe(tirer(de, cases)).victimes, `dé ${de}`).toEqual(['B']);
     const banc = tirer(19, 6, [{ id: 'dangereuse' }]);
-    expect(banc.getState().pendingAttack, 'prémisse').toMatchObject({ victimId: 'C', result: { attackerRoll: 19, critical: false, echangeVise: { attackerRoll: 91 } } });
+    expect(frappe(banc), 'prémisse').toMatchObject({ victimes: ['C'], touche: { attackerRoll: 19, critical: false, echangeVise: { attackerRoll: 91 } } });
     banc.getState().jetValider('attaque');
     expect(derouler(banc).filter((e) => e.startsWith('jetDeMaladresse'))).toEqual(['jetDeMaladresse:A']);
   });

@@ -135,8 +135,8 @@ const MONDE_A_SORTIES = (() => {
       { route: 'gue-port', de: 'gue', vers: 'port', trace: [{ x: 0.5, y: 0.5 }, { x: 1, y: 0.5 }], depuisIci: false },
       { route: 'fort-port', de: 'fort', vers: 'port/mer', trace: [{ x: 0.7, y: 0.6 }, { x: 0.9, y: 0.7 }, { x: 0.95, y: 0.5 }], depuisIci: false }],
     compagnies: [...MONDE.compagnies,
-      { id: 'caravane', nom: 'La Caravane', faction: null, membres: [], ou: { marche: { route: 'gue-port', de: 'gue', vers: 'port', depart: 0, arrivee: 600, part: 0.5 } } },
-      { id: 'flotte', nom: 'La Flotte', faction: null, membres: [], ou: { marche: { route: 'fort-port', de: 'fort', vers: 'port/mer', depart: 0, arrivee: 600, part: 0.5 } } }],
+      { id: 'caravane', nom: 'La Caravane', faction: null, membres: [], effectif: 0, ou: { marche: { route: 'gue-port', de: 'gue', vers: 'port', depart: 0, arrivee: 600, part: 0.5 } } },
+      { id: 'flotte', nom: 'La Flotte', faction: null, membres: [], effectif: 0, ou: { marche: { route: 'fort-port', de: 'fort', vers: 'port/mer', depart: 0, arrivee: 600, part: 0.5 } } }],
   };
 })();
 

@@ -67,7 +67,7 @@ const survivreAuDestin = () => {
 const lePatient = () => s().party.find((c) => c.id === 'p')!;
 const leChirurgien = () => s().party.find((c) => c.id === 'doc')!;
 
-/** Arme l'opération sur la Fracture et joue sa première passe, au jet imposé `jet` (Guérison 70). */
+/** Arme l'opération sur la Fracture et joue sa première passe, au jet imposé `jet` (Guérison 70), sa Critique comprise. */
 function opererUnePasse(p: Combatant, jet: number, doc: Combatant = chirurgien()): void {
   banc.setState({ mode: 'exploration', battle: null, party: [doc, p], pendingHeal: null, pendingSurgery: null, medic: null, pendingCascade: null, journal: [], gameTime: 0 });
   s().ouvrirLeMedecin('p');
@@ -80,7 +80,7 @@ function passe(jet: number): void {
   s().jetLancer('chirurgie');
   s().jetImposerLeResultat('chirurgie', jet);
   s().jetValider('chirurgie');
-  if (s().pendingCascade?.participants[s().pendingCascade!.cursor]?.kind === 'blessuresDeChirurgie') avanceEtapeCascade(s);
+  for (const genre of ['blessuresDeChirurgie', 'deviation']) if (s().pendingCascade?.participants[s().pendingCascade!.cursor]?.kind === genre) avanceEtapeCascade(s);
 }
 
 /** L'opération reste armée sans passe posée : le brouillon de l'infirmerie en offre la reprise. */

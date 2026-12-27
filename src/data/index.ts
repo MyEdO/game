@@ -8,7 +8,6 @@ import { dataLabel } from './schemas/dataLabel';
 import type { TrappingData } from './schemas/trappings.types';
 import type { CreatureData } from './schemas/creatures.types';
 import type { SourceRef, SpecsSource } from './schemas/grammaire/valeurs';
-import { lecturesDuProcessus } from './lecturesDuProcessus';
 import {
   type FeuilleDeSpec,
   type FeuilleDId,
@@ -110,6 +109,7 @@ import {
   choixDeLaSpec as choixDeLaSpecSousCatalogue,
 } from './schemas/catalogue/choix';
 import { idsDeLEspaceSous, poolDeSpecs, specAuCatalogue, specCatalogOf as specCatalogOfSousCatalogue } from './schemas/catalogue/ids';
+import { findArcanePhenomenonById } from './schemas/catalogue/arcanePhenomena';
 import { porteLeMarqueur } from './schemas/catalogue/marqueurs';
 import {
   ensembleDe,
@@ -192,6 +192,7 @@ import type * as modelesDeBatimentDef from './schemas/defs/modeles-de-batiment';
 import type * as structuresDef from './schemas/defs/structures';
 import type * as calendarWeekdaysDef from './schemas/defs/calendarWeekdays';
 import type * as qualitySubtypesDef from './schemas/defs/qualitySubtypes';
+import type * as etatsDObjetDef from './schemas/defs/etats-d-objet';
 import type * as qualityTypesDef from './schemas/defs/qualityTypes';
 import type * as weatherDef from './schemas/defs/weather';
 import type * as planDeBestiaireDef from './schemas/defs/planDeBestiaire';
@@ -258,6 +259,7 @@ import crewTestTypesJson from './crew-test-types.json';
 import stationsJson from './stations.json';
 import weaponGroupsJson from './weaponGroups.json';
 import qualitySubtypesJson from './qualitySubtypes.json';
+import etatsDObjetJson from './etats-d-objet.json';
 import qualityTypesJson from './qualityTypes.json';
 import groupsJson from './groups.json';
 import breathTypesJson from './breath-types.json';
@@ -351,7 +353,6 @@ import axesJson from './axes.json';
 import seaNavigationJson from './sea-navigation.json';
 import seaPerilsJson from './sea-perils.json';
 import seaEventsJson from './sea-events.json';
-import steamBreakdownJson from './steam-breakdown.json';
 import seaWeatherJson from './sea-weather.json';
 import shipConstructionJson from './ship-construction.json';
 import riverNavigationJson from './river-navigation.json';
@@ -370,7 +371,6 @@ import type * as waterExposureDef from './schemas/defs/water-exposure';
 import type * as seaPerilsDef from './schemas/defs/sea-perils';
 import type * as seaShantiesDef from './schemas/defs/sea-shanties';
 import type * as seaEventsDef from './schemas/defs/sea-events';
-import type * as steamBreakdownDef from './schemas/defs/steam-breakdown';
 import type * as landCargoDef from './schemas/defs/land-cargo';
 import type * as contrebandeDef from './schemas/defs/contrebande';
 
@@ -485,6 +485,10 @@ const STAKE_ENTRY_POOLS = {
   sortesDAmbition: (id) => sortesDAmbition.some((s) => s.id === id),
   jauges: (id) => jauges.some((j) => j.id === id),
   optionsDeCreation: (id) => optionsDeCreation.some((o) => o.id === id),
+  // La pression d'une voie sous la surface (`pression.effects`, source `voieDeDeplacement`) : sa fiche porte la règle. DPG 30 l.119
+  voiesDeDeplacement: (id) => voiesDeDeplacement.some((v) => v.id === id),
+  // L'effet d'un lieu sur le dé d'une incantation (`chiffres`, source `phenomene`) : sa fiche porte la règle. EDOC 13 l.258
+  arcanePhenomena: (id) => findArcanePhenomenonById(id, catalogueDuProcessus()) !== undefined,
   // L'effet d'un Domaine au lancement (`casterOps`, source `domaine`) : sa fiche porte la règle. MyEdO/game#5888
   domains: (id) => findDomainById(id) !== undefined,
   // Le dieu dont un commandement est enfreint, ou l'attribut d'un Dieu Sombre (`effects`), source `dieu` : sa fiche porte la règle.
@@ -501,6 +505,8 @@ const STAKE_ENTRY_POOLS = {
   imparfaiteRows: (id) => catalogueDuProcessus()['miscast.json'].some((table) => table.entries.some((r) => r.id === id)),
   // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 08 l.27
   profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
+  // L'incident de monte dont la séquelle porte le Test (`siForcee.prix`) : le foyer de son enjeu. EDOC 07 l.159
+  incidentsMonture: (id) => entreeDe('incidentsMonture', id, catalogueDuProcessus()) !== undefined,
   // Le temps d'Étape qui porte le Test de son épreuve ou de sa suite (`epreuve`, `consequence`) : le foyer de son enjeu.
   // EDOC 08 l.86 ; LSS 35 l.65 ; Lustria 83 l.56
   weatherConditions: (id) => entreeDe('weatherConditions', id, catalogueDuProcessus()) !== undefined,
@@ -983,9 +989,6 @@ export const shipConstruction = datasetDe<typeof shipConstructionDef>(shipConstr
 /** Événements de bord et d'escale, Voyage rapide (MDG 15 l.32-262), lus par `engine/seaVoyage.ts`. */
 export type SeaEventsData = DatasetDe<typeof seaEventsDef>;
 export const seaEvents = datasetDe<typeof seaEventsDef>(seaEventsJson);
-/** Le tableau PANNE DE VAPEUR (MDG 12 l.315-354), lu par `engine/shipBuild.ts`. */
-export type SteamBreakdownEntry = RangeeDe<typeof steamBreakdownDef>;
-export const STEAM_BREAKDOWNS: SteamBreakdownEntry[] = rangeesDe<typeof steamBreakdownDef>(steamBreakdownJson);
 
 /** MSRC 07 */
 export const riverNavigation = datasetDe<typeof riverNavigationDef>(riverNavigationJson);
@@ -1430,6 +1433,8 @@ const sousTypeQualiteParId = indexParId('qualitySubtypes', qualitySubtypes);
 export function findQualitySubtypeById(id: string | null | undefined): QualitySubtypeData | undefined {
   return sousTypeQualiteParId(id);
 }
+/** Les états d'un vivre ou d'un objet (`etats-d-objet.json`). LDB 47 l.97 ; RM 48 l.179 */
+export const etatsDObjet = datasetDe<typeof etatsDObjetDef>(etatsDObjetJson);
 /** Type d'une QUALITÉ : Atout (bénéfique) / Défaut (handicap) — classification RAW (LDB 62/63). */
 export type QualityTypeData = EntreeDe<typeof qualityTypesDef>;
 export const qualityTypes = datasetDe<typeof qualityTypesDef>(qualityTypesJson);
@@ -1617,7 +1622,7 @@ export const SPEC_SOURCES = tableTotale(
       pool: () => poolDeSpecs({ specsSource: src }, catalogueDuProcessus()),
       label: (id) => libelleDeSpecSource(src, id, catalogueDuProcessus()),
       entree,
-      admetEntree: (entree) => filtre ? retenuParFiltre(filtre, entree as Readonly<Record<string, unknown>>) : (lecturesDuProcessus().idsDeLEspace(decl.univers)?.has(entree.id) ?? false),
+      admetEntree: (entree) => filtre ? retenuParFiltre(filtre, entree as Readonly<Record<string, unknown>>) : (idsDeLEspaceSous(decl.univers, catalogueDuProcessus('bibliotheque'))?.has(entree.id) ?? false),
     };
   },
 );

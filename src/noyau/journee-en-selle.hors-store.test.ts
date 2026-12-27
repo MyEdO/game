@@ -12,7 +12,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { t } from '../i18n';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applierDe } from './cascade';
-import { draineCascade } from './cascade.testkit';
+import { deAuDR, draineCascade, draineEtapes } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { porteurParId } from './monde/combatants';
@@ -32,7 +32,7 @@ const cavalier = (): Combatant => blessuresSurLeProfil({
 
 /** Le Palefroi (BE 4 : 2 h au galop, 21 km/h) ou le Chien de trait dressé à la monte (BE 2 : 1 h au galop, 12 km/h). */
 const monture = (creature: 'cheval-de-monte' | 'chien-de-trait', mountInjury?: MountInjury): Possession => ({
-  uid: BETE, ownerId: 'h', nature: 'bete', ref: { id: creature }, location: { kind: 'avec-son-proprietaire' }, items: [], mountInjury,
+  uid: BETE, ownerId: 'h', nature: 'bete', ref: { id: creature }, location: { kind: 'avec-son-proprietaire' }, items: [], mountInjuries: mountInjury && [mountInjury],
   ...(creature === 'chien-de-trait' ? { learnedTraits: ['dresse-monture'] } : {}),
 }) as Possession;
 
@@ -127,7 +127,7 @@ describe('le tirage des Incidents de monte (EDOC 07 l.148-174)', () => {
     const tirage = ouvrirLeTirage(monture('cheval-de-monte'));
     const { applique, insert } = tirer(tirage, 'sangle-cassee');
     expect(applique).toEqual([incident('sangle-cassee')]);
-    expect(registre().mountInjury).toBe('sangle-cassee');
+    expect(registre().mountInjuries).toEqual(['sangle-cassee']);
     expect(insert).toEqual([expect.objectContaining({ kind: 'rythmeEnSelleChute', actorId: 'h', difficulty: 'complexe', meta: { beteLiee: BETE, hours: 1, chuteMetres: 2 } })]);
     expect(insert[0].mods ?? []).toEqual([]);
   });
@@ -155,7 +155,7 @@ describe('le tirage des Incidents de monte (EDOC 07 l.148-174)', () => {
 
   it('Boiteux : la bête ne porte plus personne, sa journée s’arrête', () => {
     expect(tirer(ouvrirLeTirage(monture('cheval-de-monte')), 'boiteux')).toEqual({ applique: [incident('boiteux')], insert: [] });
-    expect(registre()).toMatchObject({ mountInjury: 'boiteux' });
+    expect(registre()).toMatchObject({ mountInjuries: ['boiteux'] });
     expect(registre().destroyed).toBeFalsy();
   });
 
@@ -165,6 +165,21 @@ describe('le tirage des Incidents de monte (EDOC 07 l.148-174)', () => {
     expect(applique[0]).toEqual(incident('patte-brisee'));
     expect(applique[1]).toMatchObject({ sorte: 'fait', source: { libelle: t('tf.abandonSurLaRoute') } });
     expect(registre().destroyed).toBe(true);
+  });
+});
+
+describe('le pied dans l’étrier, en route (EDOC 07 l.176-182)', () => {
+  /** Les États du cavalier que le journal dit, dans l'ordre. */
+  const dits = () => banc.getState().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.cible === 'h' ? [`${e.fait.id} ${e.fait.valeur}`] : []));
+  it.each([
+    [-6, -1, ['a-terre 1', 'pied-dans-l-etrier 1', 'traine-au-sol 1', 'empetre 1', 'traine-au-sol -1', 'empetre -1', 'pied-dans-l-etrier -1']],
+    [-6, 1, ['a-terre 1']],
+    [-2, -1, ['a-terre 1']],
+  ])('la selle quittée à %i DR, l’Esquive à %i : un Round traîné, dit en entier, puis le pied dégagé', (selle, esquive, etatsDits) => {
+    partir(monture('cheval-de-monte'), 80);
+    draineEtapes(banc.getState, 80, (e, rangee) => (e.table || e.de ? 1 : deAuDR(rangee ?? e, e.kind === 'rythmeEnSelleChute' ? selle : e.kind === 'testDeclenche' ? esquive : -1)));
+    expect(dits()).toEqual(etatsDits);
+    expect(banc.getState().party[0].conditions.map((c) => c.id)).toEqual(['a-terre']);
   });
 });
 
@@ -180,7 +195,7 @@ describe('la chaîne jouée de bout en bout', () => {
 
   it('l’étape remet en état la bête menée, et le dit', () => {
     partir(monture('cheval-de-monte', 'perte-d-un-fer'), 12, 'pas');
-    expect(registre().mountInjury).toBeUndefined();
+    expect(registre().mountInjuries).toEqual([]);
     expect(banc.getState().journal).toContainEqual(incident('perte-d-un-fer', true));
   });
 });

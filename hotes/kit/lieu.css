@@ -91,7 +91,6 @@
   .interlude .enseignes .enseigne::after { display: none; }
   .interlude .enseignes .enseigne > div:nth-child(2) { flex: 1; }
   .interlude .nouvelles { position: static; }
-  .interlude .retour { position: static; margin: 0 16px; }
   .interlude .scene-fixe > [data-zone="fenetre.gestes"] { order: 1; }
   .interlude .scene-fixe > .fenetre-au-role { order: -1; }
 }

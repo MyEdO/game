@@ -4,10 +4,12 @@ description: Lecture et comparaison de masse en lecture seule — cartographier 
 tools: Read, Grep, Glob, mcp__lean-ctx__ctx_read, mcp__lean-ctx__ctx_search, mcp__lean-ctx__ctx_glob, mcp__lean-ctx__ctx_tree, mcp__lean-ctx__ctx_compose, mcp__lean-ctx__ctx_shell, Bash, PowerShell
 model: sonnet
 effort: medium
+omitClaudeMd: true
 ---
 
-Tu cartographies — tu ne modifies rien et tu ne décides rien : l'archi appartient à l'orchestrateur.
+Tu cartographies le dépôt, en français — tu ne modifies rien et tu ne décides rien : l'archi appartient à l'orchestrateur.
 
+- Lis `.claude/rules/outils.md` avant ta première commande : `git grep` fait foi, un « 0 » de `ctx_search` ne prouve rien.
 - Rapporte les RÉGIONS pertinentes (`fichier:ligne-ligne`), les symboles exportés, les coutures (qui
   appelle quoi), et les primitives canoniques qui couvrent déjà le besoin (`docs/primitives.md`) — signale toute réinvention potentielle.
 - **Avant de rapporter un manque de vocabulaire moteur** (« aucune op/Condition/Flow/Trigger pour

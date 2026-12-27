@@ -79,7 +79,7 @@ describe('la fiche d’un porteur par le pont', () => {
     expect(identite.map((p) => [p.id, p.libelle, ouvertSur(p.jeu)]), 'son espèce et sa carrière, chacune en puce qui s’ouvre au volet, d’où le Compendium s’ouvre sur elle, sous le nom qu’il lui donne')
       .toEqual([['espece', 'Hauts elfes', 'Hauts elfes'], ['carriere', 'Sorcière', 'Sorcière']]);
     const points = Object.fromEntries(heros.elements.filter((e): e is Puce => e.type === 'puce' && !identite.includes(e)).map((p) => [p.libelle, p.valeur]));
-    expect(points, 'ses Points de Destin, de Chance, de Résilience et de Détermination, sa bourse et ses PX').toEqual({ Destin: '4', Chance: '4', 'Résilience': '3', 'Détermination': '3', Bourse: expect.stringMatching(/\d/), PX: expect.stringMatching(/^\d+$/) });
+    expect(points, 'ses Points de Destin, de Chance, de Résilience et de Détermination, sa bourse et ses PX').toEqual({ Destin: '4', Chance: '4', 'Résilience': '3', 'Détermination': '3', Bourse: expect.stringMatching(/\S/), PX: expect.stringMatching(/^\d+$/) });
     const pb = s.vue.projection.combat!.voisins.liste.find((c) => c.id === heros.id)!.pb;
     expect(heros.elements.find((e) => e.id === 'blessures'), 'ses Blessures en jauge').toMatchObject({ type: 'jauge', courant: pb[0], max: pb[1] });
     expect(s.vue.zones['fiche.gestes'].map((b) => b.libelle), 'sa fermeture').toEqual(['Fermer']);

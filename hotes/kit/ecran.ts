@@ -62,7 +62,7 @@ export const CADRES = {
   /* la partie qui se fonde : ce que l'écran demande et ses règles, la faction regardée, sa bande et le geste qui la fonde,
      les écus à choisir ; la bande à lever, son titre et ses comptes, ses chefs ou ses membres, ses recrues ; la table en ligne */
   demande: [48, 26, 760, 20], regles: [980, 20, 260, 28], presentation: [48, 92, 396, 440], bande: [430, 150, 850, 414], fonder: [1004, 532, 236, 46], ecus: [40, 584, 1200, 118],
-  'titre-de-la-bande': [48, 22, 592, 67], 'comptes-de-la-bande': [640, 26, 600, 48], 'code-de-la-table': [700, 24, 540, 36], chefs: [0, 0, 1280, 720], membres: [0, 96, 1280, 430], recrues: [40, 552, 1200, 146],
+  'titre-de-la-bande': [48, 22, 592, 67], 'comptes-de-la-bande': [640, 26, 600, 56], 'code-de-la-table': [700, 24, 540, 36], chefs: [0, 0, 1280, 720], membres: [0, 96, 1280, 430], recrues: [40, 552, 1200, 146],
   joueurs: [0, 0, 1280, 720], 'gestes-de-la-table': [40, 650, 1200, 44],
   /* la consultation : la barre, la liste, la fiche ; l'Index posé par-dessus la liste et la fiche */
   'barre-du-compendium': [16, 8, 1248, 44], 'liste-du-compendium': [16, 60, 300, 644], 'fiche-du-compendium': [328, 60, 936, 644], 'index-du-compendium': [16, 60, 1248, 644],
@@ -235,15 +235,16 @@ export const aLaPlace = (cadre: string, nom: string, primitive: string, [ox, oy]
   return `data-primitive="${primitive}" data-emplacement="place" data-place="${cadre}/${nom}" style="position:absolute;left:${x - ox}px;top:${avecSaPart(y - oy, descend)};width:${l}px;height:${avecSaPart(h, grandit)}"`;
 };
 
-/** Le refus d'un geste sur la scène, dit en bulle au-dessus de la fenêtre et du socle, au milieu ; `texte` : HTML déjà rendu. */
-export const avisDeLaScene = (texte: string): string => {
+/** Le refus d'un geste sur la scène, ou ce qu'elle attend du joueur (`consigne`), dit en bulle au-dessus de la fenêtre et du
+ *  socle, au milieu ; `texte` : HTML déjà rendu. */
+export const avisDeLaScene = (texte: string, { consigne = false }: { consigne?: boolean } = {}): string => {
   const [x, y, l] = CADRES.fenetre;
-  return `<div class="avis-de-la-scene" role="alert" ${place([x, y, l, 0])} data-primitive="avisDeLaScene">${bulle(texte)}</div>`;
+  return `<div class="avis-de-la-scene${consigne ? ' consigne' : ''}" role="${consigne ? 'status' : 'alert'}" ${place([x, y, l, 0])} data-primitive="avisDeLaScene">${bulle(texte)}</div>`;
 };
 
-/** Chaque contenu `contenus` du cadre `cadre` à sa place (`aLaPlace`). */
-export const auxPlaces = (cadre: string, contenus: AuxPlaces, primitive: string, origine: readonly number[] = [0, 0]): string =>
-  Object.entries(contenus).flatMap(([nom, html]) => (html ? [`<div class="place" ${aLaPlace(cadre, nom, primitive, origine)}>${html}</div>`] : [])).join('');
+/** Chaque contenu `contenus` du cadre `cadre` à sa place (`aLaPlace`), inerte à celles de `inertes`. */
+export const auxPlaces = (cadre: string, contenus: AuxPlaces, primitive: string, origine: readonly number[] = [0, 0], inertes: readonly string[] = []): string =>
+  Object.entries(contenus).flatMap(([nom, html]) => (html ? [`<div class="place" ${aLaPlace(cadre, nom, primitive, origine)}${inertes.includes(nom) ? ' inert' : ''}>${html}</div>`] : [])).join('');
 
 /** La colonne `parts` (`colonne`) d'un panneau au rôle `cadre` : chaque part à sa place (`<cadre>/tete`, `corps`, `pied`,
  *  `geste`, `note`) ; sans tête, le corps prend aussi sa bande (`<cadre>/plein`), et sans geste, la sienne là où le cadre

@@ -13,7 +13,7 @@ import { mutationById } from '../data/mutations';
 import type { Combatant, Weapon, ItemInstance } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { emptyScene } from './monde/scene';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, tirerLaSeverite } from './cascade.testkit';
 import { stepInteraction } from './cascade';
 import { MAIN_RENDUE } from './combatEffects';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -135,20 +135,6 @@ function comptesDes(acte: () => void): number {
   return n;
 }
 
-/** LANCE le d100 de sévérité DANS la fenêtre ouverte, comme le joueur : l'étape unique se présente en
- *  `'table'` tant que le dé n'est pas tombé, puis en `'choix'` (Dévier/Subir) sur la MÊME étape. Rend
- *  l'étape RELUE — c'est le PLI post-dé qui y pose le Critique. */
-function tireLaSeverite() {
-  const avant = banc.getState().pendingCascade!.participants.filter((s) => s.kind === 'deviation');
-  expect(avant, 'une seule étape porte le tirage ET la décision').toHaveLength(1);
-  expect(stepInteraction(avant[0])).toBe('table');
-  banc.getState().jetLancer('cascadeTirage', avant[0].id);
-  const apres = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'deviation')!;
-  expect(stepInteraction(apres), 'le dé tombé, la MÊME étape offre ses voies').toBe('choix');
-  expect(apres.deviation?.crit, 'le pli post-dé n’a pas posé le Critique').toBeTruthy();
-  return apres;
-}
-
 describe('Déviation Critique — flux (LDB 63 l.30-32 + EDO App.2 l.196)', () => {
   beforeEach(() => { seedBattleRng(424242); });
 
@@ -176,7 +162,7 @@ describe('Déviation Critique — flux (LDB 63 l.30-32 + EDO App.2 l.196)', () =
     const h = hero({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 }, items: [wornPiece(3)], criticalWounds: 0 });
     setBattle([e, h]);
     expect(applyAttackResult(banc.getState, banc.setState, e, h, critWeapon, critRes(), { suite: { passe: PASSE } }), 'suspendu').toBe(MAIN_RENDUE);
-    expect(tireLaSeverite().options?.map((o) => o.key)).toEqual(['devier', 'subir']);
+    expect(tirerLaSeverite(banc.getState).options?.map((o) => o.key)).toEqual(['devier', 'subir']);
     const hh = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;
     expect(degatsSubis(hh.items!.find((i) => i.uid === 'arm1')!)).toBe(0);
   });
@@ -187,7 +173,7 @@ describe('Déviation Critique — flux (LDB 63 l.30-32 + EDO App.2 l.196)', () =
     setBattle([e, h]);
     const suspended = applyAttackResult(banc.getState, banc.setState, e, h, critWeapon, critRes(), { suite: { passe: PASSE } });
     expect(suspended).toBe(MAIN_RENDUE);
-    const tiree = tireLaSeverite();
+    const tiree = tirerLaSeverite(banc.getState);
     resolveDeviation(banc.getState, banc.setState, tiree.id, tiree.deviation!, true); // « Dévier »
     const hh = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;
     expect(degatsSubis(hh.items!.find((i) => i.uid === 'arm1')!)).toBe(1); // pièce endommagée (−1 PA)
@@ -234,7 +220,7 @@ describe('Déviation Critique — flux (LDB 63 l.30-32 + EDO App.2 l.196)', () =
     setBattle([h, e]);
     banc.setState({ net: { ...banc.getState().net, mode: 'hote', mySeat: 0, gmSeat: 1 } });
     applyAttackResult(banc.getState, banc.setState, h, e, critWeapon, critRes(), { suite: { passe: PASSE } });
-    const tiree = tireLaSeverite();
+    const tiree = tirerLaSeverite(banc.getState);
     resolveDeviation(banc.getState, banc.setState, tiree.id, tiree.deviation!, false); // « Subir »
     const ee = banc.getState().battle!.combatants.find((c) => c.id === 'e1')!;
     expect(ee.armour.corps, 'aucun PA sacrifié : le MJ a refusé la Déviation').toBe(3);
@@ -260,7 +246,7 @@ describe('Déviation Critique — flux (LDB 63 l.30-32 + EDO App.2 l.196)', () =
     setBattle([e, h]);
     const suspended = applyAttackResult(banc.getState, banc.setState, e, h, critWeapon, critRes(), { suite: { passe: PASSE } });
     expect(suspended).toBe(MAIN_RENDUE);
-    const tiree = tireLaSeverite();
+    const tiree = tirerLaSeverite(banc.getState);
     resolveDeviation(banc.getState, banc.setState, tiree.id, tiree.deviation!, true);
     const hh = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;
     expect(degatsSubis(hh.items!.find((i) => i.uid === 'arm1')!)).toBe(1); // pièce portée endommagée

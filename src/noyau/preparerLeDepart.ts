@@ -15,13 +15,15 @@ import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { dataLabel } from '../data/schemas/dataLabel';
 import type { IconId } from '../data/schemas/icons';
+import type { NomDeDonnee } from '../i18n/playerText';
 import { emplettesDesPreparatifs, faireLesEmplettes, type EmpletteALEtal } from './achatsALEtal';
-import { conditionCtxDe, cotisationDeLaCompagnie, porteursDeLaCotisation, totalDesBourses, trajetEnLecture } from './bourseFlow';
+import { conditionCtxDe, cotisationDeLaCompagnie, trajetEnLecture, bourseDeLaCotisation } from './bourseFlow';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { VERBE_DE_CHOIX, type AxeDe, type ChoixDesFenetres, type CorpsDesChoix } from './choixDesFenetres';
 import { voiesDuTestDeFlux } from './combatEffects';
-import { avecLaCompagnie, compagnieParId, type VoyageursDuTrajet } from './compagnies';
+import { avecLaCompagnie, avecLaPosition, compagnieParId, type VoyageursDuTrajet } from './compagnies';
 import { transmettreLObjet } from './partyFlow';
 import { besoinsDuConvoi, cargaisonDe, donsDeLaCargaison } from './convoi';
 import type { IdDActivite, IdDeModeDeVoyage, IdDePreparatif, IdDeRoute } from './designations';
@@ -57,15 +59,18 @@ import { refuserGeste } from './refusVisible';
 import { testeurDOffice } from './rollSeam';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { cheminVers, joursDuTour, refusDOrdonner, routesDepuis, type OrdreDeCampagne } from './tourDeCampagne';
-import { devisDeTrajet, refusDeDepart } from './travelFlow';
+import { devisDeTrajet, refusDeDepart, type OptionsDeDepart } from './travelFlow';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { marcheursDe, postesDeLaRoute } from './voyageursDuTrajet';
 import { lieuDuGroupe, otherEnd, placeById, profilDeVoyageDeLaRoute, routesCliquables, saisonDeLaRoute, type MapRoute } from './worldMap';
 
 /** Le départ que le groupe prépare : sa première route, son mode de voyage, et le lieu où il mène au-delà d'elle ; absent :
  *  l'autre bout de la route ; `poste` : le poste à pourvoir qu'il y cherche, `gages` : ce que son affiche en offre, en sous de
- *  cuivre par semaine. */
-export interface DepartEnPreparation { route: IdDeRoute; mode: IdDeModeDeVoyage; vers?: IdDeLieu; poste?: IdDActivite; gages?: number }
+ *  cuivre par semaine ; `conduite` : comment il mène son véhicule. */
+export interface DepartEnPreparation { route: IdDeRoute; mode: IdDeModeDeVoyage; vers?: IdDeLieu; poste?: IdDActivite; gages?: number; conduite?: Conduite }
+
+/** L'allure de l'attelage ou le rythme forcé de la machine que le groupe mène. */
+type Conduite = Pick<OptionsDeDepart, 'allure' | 'rythme'>;
 
 type EtatDuDepart = Jeu & CatalogueDeLaPartie;
 
@@ -84,8 +89,8 @@ const ICONE_DE_LA_SORTE: Record<SorteDePreparatif, IconId> = {
 const quiPart = (s: Jeu): VoyageursDuTrajet => (s.tourDeCampagne ? { compagnie: s.compagnieDuGroupe } : 'groupe');
 
 /** Le tronçon de la route `route` depuis `depuis` en `mode`, à son devis (`devisDeTrajet`) ; aucun sans plan. */
-function tronconDe(s: EtatDuDepart, route: MapRoute, depuis: IdDeLieu, mode: TravelMode): TronconPaye[] {
-  const { plan, passage, peages, etapes } = devisDeTrajet(s, quiPart(s), route, depuis, mode);
+function tronconDe(s: EtatDuDepart, route: MapRoute, depuis: IdDeLieu, mode: TravelMode, opts: Conduite = {}): TronconPaye[] {
+  const { plan, passage, peages, etapes } = devisDeTrajet(s, quiPart(s), route, depuis, mode, opts);
   return plan ? [{ route, mode, vers: otherEnd(route, depuis), jours: plan.days, passage: passage?.cost ? toBrass(passage.cost) : 0, peages, etapes }] : [];
 }
 
@@ -99,11 +104,12 @@ function departLu(s: EtatDuDepart): { route: MapRoute; mode: TravelMode; depuis:
   const mode = s.preparation!.mode as TravelMode;
   const bout = otherEnd(route, ici.id);
   const vers = s.preparation!.vers ?? bout;
-  const premier = tronconDe(s, route, ici.id, mode);
+  const { conduite } = s.preparation!;
+  const premier = tronconDe(s, route, ici.id, mode, conduite);
   const suite = vers === bout ? [] : cheminVers(s, s.compagnieDuGroupe, bout, vers, undefined);
   if (!premier.length || (vers !== bout && !suite.length)) return null;
   const revient = routesCliquables(s.worldMap!, bout, conditionCtxDe(s)).some((r) => r.route.id === route.id);
-  const retour = vers !== bout ? cheminVers(s, s.compagnieDuGroupe, vers, ici.id, undefined) : revient ? tronconDe(s, route, vers, mode) : [];
+  const retour = vers !== bout ? cheminVers(s, s.compagnieDuGroupe, vers, ici.id, undefined) : revient ? tronconDe(s, route, vers, mode, conduite) : [];
   const voyageurs = quiPart(s);
   return { route, mode, depuis: ici.id, vers, voyageurs, previsions: previsionsDeTrajet(s, voyageurs, { aller: [...premier, ...suite], sejour: joursDuTour(s), retour }) };
 }
@@ -141,7 +147,7 @@ export function expeditionsDepuis(s: EtatDuDepart, ici: IdDeLieu): ExpeditionEnV
 }
 
 /** Ce que la bourse commune de la compagnie du groupe porte, en sous de cuivre. */
-const bourseDuGroupe = (s: Jeu): number => toBrass(totalDesBourses(porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, s.compagnieDuGroupe))));
+const bourseDuGroupe = (s: Jeu): number => toBrass(bourseDeLaCotisation(s, cotisationDeLaCompagnie(s, s.compagnieDuGroupe)));
 
 /** Ce que la compagnie du groupe garde au cas où, en sous de cuivre : son réglage (`Compagnie.epargne`), sinon
  *  `EPARGNE_DE_DEPART`, au plus ce que sa bourse porte. */
@@ -155,6 +161,20 @@ const achatDe = (s: EtatDuDepart, voyageurs: VoyageursDuTrajet, { passages, peag
   emplettesDesPreparatifs(s, s.compagnieDuGroupe, marcheursDe(s, voyageurs).filter((h) => !h.dead).map((h) => h.id), preparatifs, { reserve: Math.ceil(passages + peages + auberges + epargneDuGroupe(s)), etals });
 
 const prixDes = (emplettes: readonly EmpletteALEtal[]): Money => fromBrass(emplettes.reduce((n, { prix }) => n + prix, 0));
+
+/** Les clés d'étal de l'objet `o` d'une voie, une par sujet. PUR. */
+const clesDe = (o: Preparatif['voies'][number][number]): string[] => o.sujets?.map((x) => refKey(o.id, x)) ?? [o.id];
+
+/** Les étals de chaque autre lieu que `ici` où la compagnie du groupe pourrait acheter, sous le nom du lieu. PUR. MyEdO/game#7939 */
+const etalsDAilleurs = (s: EtatDuDepart, ici: IdDeLieu): { lieu: NomDeDonnee; etals: EtalDuLieu[] }[] =>
+  s.worldMap!.places.filter((p) => p.id !== ici && p.services?.length)
+    .map((p) => ({ lieu: dataLabel(p.label), etals: etalsDuLieu({ ...s, ...avecLaPosition(s, { lieu: p.id }) }, s.compagnieDuGroupe) }));
+
+/** Pourquoi le préparatif `p` ne s'achète pas au lieu : le premier des lieux `ailleurs` dont les étals tiennent une de ses voies, sinon aucun. PUR. */
+function refusDesEtals(p: Preparatif, ailleurs: ReturnType<typeof etalsDAilleurs>): RaisonDuRefus {
+  const la = ailleurs.find(({ etals }) => p.voies.some((voie) => voie.every((o) => clesDe(o).some((cle) => etals.some(({ lignes }) => lignes.some((l) => l.id === cle))))));
+  return la ? { motif: 'enVenteAilleurs', lieu: la.lieu } : { motif: 'absentDesEtals' };
+}
 
 /** Un préparatif en vue : son id, sa sorte, l'Activité qu'il ouvre, son dessin (`ICONE_DE_LA_SORTE`), les noms de ses voies, s'il est nécessaire ou utile, ce
  *  qu'il en faut et ce que le groupe en porte, ce qu'il apporte au Test au départ ; les unités qui en manquent à l'étal et
@@ -183,7 +203,7 @@ interface PosteEnVue { activite: { id: string; nom: string } | null; qui: string
  *  il n'y en a pas) et celui qui la pose ou la retire. MyEdO/game#5602 */
 export interface RecrutementEnVue {
   poste: string;
-  candidats: (Pick<CandidatEnVue, 'id' | 'metier' | 'valeur' | 'gages' | 'refus'> & { nom: string; competence: string; geste: GesteDuNoyau })[];
+  candidats: (Pick<CandidatEnVue, 'id' | 'metier' | 'trait' | 'valeur' | 'gages' | 'refus'> & { nom: string; competence: string; geste: GesteDuNoyau })[];
   affiche: (AfficheEnVue & { posee: boolean; autresGages: GesteDuNoyau | null; geste: GesteDuNoyau }) | null;
   retour: GesteDuNoyau;
 }
@@ -208,7 +228,7 @@ export interface DepartEnVue {
   argent: { bourse: Money; passages: Money; peages: Money; auberges: Money; epargne: Money };
   /** Garder moins, ou plus, au cas où ; `null` : à sa borne. */
   epargner: { moins: GesteDuNoyau | null; plus: GesteDuNoyau | null };
-  /** Tout ce qui manque et s'achète ici ; `null` : rien. */
+  /** Tout ce qui manque et s'achète ici, d'un coup ; `null` : un achat au plus. */
   tout: { prix: Money; geste: GesteDuNoyau } | null;
   refus: RaisonDuRefus | null;
 }
@@ -300,8 +320,8 @@ function recrutementEnVue(s: EtatDuDepart, vers: IdDeLieu): RecrutementEnVue | n
   const suivants = affiche && affiche.offres[(affiche.offres.indexOf(affiche.gages) + 1) % affiche.offres.length];
   return {
     poste: garanti(entreeDe('activities', poste, cat), poste, 'poste cherché').label,
-    candidats: candidatsDuDepart(s).map(({ id, heros, metier, competence, valeur, gages, refus }) => ({
-      id, nom: heros.label, metier, competence: competence ? refLabel('skills', competence, undefined, cat) : '', valeur, gages, refus, geste: choix('engager', id),
+    candidats: candidatsDuDepart(s).map(({ id, heros, metier, trait, competence, valeur, gages, refus }) => ({
+      id, nom: heros.label, metier, trait, competence: competence ? refLabel('skills', competence, undefined, cat) : '', valeur, gages, refus, geste: choix('engager', id),
     })),
     affiche: affiche && {
       ...afficheEnVue(s, { compagnie: s.compagnieDuGroupe, poste: { activite: poste }, vers, gages: affiche.gages }), posee: affiche.posee,
@@ -319,6 +339,7 @@ export function departEnVue(s: EtatDuDepart): DepartEnVue | null {
   const cat = catalogueDu(s);
   const aFlot = vaSurLEau(mode, cat);
   const etals = etalsDuLieu(s, s.compagnieDuGroupe);
+  const ailleurs = etalsDAilleurs(s, lu.depuis);
   const manquants = previsions.preparatifs.filter((p) => p.present < p.requis);
   const profil = profilDeVoyageDeLaRoute(s.worldMap, route.id, cat);
   const activites = new Map(activitesDeVoyage([profil], cat).map((def) => [def.id, def]));
@@ -326,13 +347,13 @@ export function departEnVue(s: EtatDuDepart): DepartEnVue | null {
     const manque = p.present < p.requis;
     const def = p.activite === undefined ? undefined : garanti(activites.get(p.activite), p.activite, 'Activité de la route');
     const { emplettes, reste, refus } = manque ? achatDe(s, voyageurs, previsions, [p], () => etals) : { emplettes: [], reste: [p], refus: null };
-    const vendues = p.voies.filter((voie) => voie.every((o) => (o.sujets?.map((x) => refKey(o.id, x)) ?? [o.id]).some((cle) => etals.some(({ lignes }) => lignes.some((l) => l.id === cle && l.refus === null)))));
+    const vendues = p.voies.filter((voie) => voie.every((o) => clesDe(o).some((cle) => etals.some(({ lignes }) => lignes.some((l) => l.id === cle && l.refus === null)))));
     return {
       id: idDuPreparatif(p), sorte: p.sorte, activite: def ? { id: def.id, nom: def.label } : null, icone: def?.icon ?? ICONE_DE_LA_SORTE[p.sorte],
       objets: [...new Set(voiesNommees(vendues.length ? vendues : p.voies).map((voie) => voie.map((o) => nomDeLObjet(o, etals, cat)).join(' + ')))],
       necessaire: SORTES_NECESSAIRES.includes(p.sorte), requis: p.requis, present: p.present, aide: p.aide ?? null,
       achat: emplettes.length ? { unites: reste[0].present - p.present, prix: prixDes(emplettes), geste: choix('acheter', idDuPreparatif(p)) } : null,
-      refus: manque && !emplettes.length ? refus ?? { motif: 'absentDesEtals' } : null,
+      refus: manque && !emplettes.length ? refus ?? refusDesEtals(p, ailleurs) : null,
     };
   };
   const { emplettes } = achatDe(s, voyageurs, previsions, manquants, () => etals);
@@ -352,7 +373,7 @@ export function departEnVue(s: EtatDuDepart): DepartEnVue | null {
     vivres: vivres ? { jours: Math.floor(vivres.present / bouches), sur: previsions.aNourrir } : null,
     argent: { bourse: fromBrass(bourseDuGroupe(s)), passages: fromBrass(previsions.passages), peages: fromBrass(previsions.peages), auberges: fromBrass(previsions.auberges), epargne: fromBrass(epargne) },
     epargner: { moins: epargne > min ? choix('epargne', Math.max(min, epargne - pas)) : null, plus: epargne < max ? choix('epargne', Math.min(max, epargne + pas)) : null },
-    tout: emplettes.length ? { prix: prixDes(emplettes), geste: choix('acheter', TOUT) } : null,
+    tout: emplettes.length > 1 ? { prix: prixDes(emplettes), geste: choix('acheter', TOUT) } : null,
     refus: refusDePartir(s),
   };
 }
@@ -374,7 +395,7 @@ export function idsAAcheter(s: EtatDuDepart): IdDePreparatif[] {
 function refusDePartir(s: Jeu): RaisonDuRefus | null {
   if (!s.preparation) return { motif: 'fenetreFermee' };
   const marche = marcheDuDepart(s, s.preparation);
-  return marche ? refusDOrdonner(s, s.compagnieDuGroupe, marche) : refusDeDepart(s, s.preparation.route, s.preparation.mode as TravelMode);
+  return marche ? refusDOrdonner(s, s.compagnieDuGroupe, marche) : refusDeDepart(s, s.preparation.route, s.preparation.mode as TravelMode, s.preparation.conduite);
 }
 
 /** L'ordre de marche du départ `route` en `mode`, sous un tour de campagne ; `null` hors du tour. */
@@ -386,8 +407,8 @@ function marcheDuDepart(s: Jeu, { route: id, mode }: DepartEnPreparation): Extra
 
 export function creerActionsDesPreparatifs(get: Get, set: Set) {
   return {
-    ouvrirLesPreparatifs: (route, mode, vers) => {
-      set({ preparation: { route, mode, ...(vers && { vers }) } });
+    ouvrirLesPreparatifs: (route, mode, vers, conduite) => {
+      set({ preparation: { route, mode, ...(vers && { vers }), ...(conduite && { conduite }) } });
       const refus = departLu(get()) ? refusDePartir(get()) : { motif: 'routeAbsente' as const };
       if (!refus) return;
       set({ preparation: null });
@@ -451,7 +472,7 @@ export function validationsDesPreparatifs(get: Get, set: Set) {
       set({ preparation: null });
       for (const { uid, vers } of donsDeLaCargaison(get(), get().compagnieDuGroupe)) transmettreLObjet(get, set, uid, vers);
       if (marche) get().ordonner(get().compagnieDuGroupe, marche);
-      else get().partirEnVoyage(depart.route, depart.mode as TravelMode);
+      else get().partirEnVoyage(depart.route, depart.mode as TravelMode, depart.conduite);
     },
   } satisfies Partial<ValidationsDeFenetre>;
 }

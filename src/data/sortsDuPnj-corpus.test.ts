@@ -41,14 +41,30 @@ describe('le choix du Domaine d’un Trait octroyé', () => {
 
   it('le registre propose des identifiants de Domaines et réserve la Gueule aux Ogres', () => {
     const clefs = choixDuTrait(choix.trait.id, pnj()).map((o) => o.key);
-    expect(clefs).toHaveLength(16);
-    expect(new Set(clefs).size).toBe(16);
+    expect(clefs).toHaveLength(17);
+    expect(new Set(clefs).size).toBe(17);
     expect(clefs).toEqual(expect.arrayContaining(['feu', 'demonologie', 'tzeentch', 'nurgle', 'slaanesh']));
     expect(clefs).not.toEqual(expect.arrayContaining(['gueule']));
     expect(clefs).not.toContain('khorne');
     expect(clefs).not.toContain('arcane');
     expect(clefs).not.toContain('mineure');
     expect(choixDuTrait(choix.trait.id, combattantDeTest({ groups: ['ogre'] }))).toContainEqual({ key: 'gueule', label: 'Gueule' });
+  });
+
+  it('un Domaine réservé ne s’offre et ne s’octroie qu’à ses Groupes', () => {
+    const base = catalogueDuBanc();
+    const catalogue = catalogueDeTest({
+      ...livreDe(base),
+      'domains.json': [{ ...entreeDe('domains', 'bete', base)!, onlyGroups: ['gobelins'] }, entreeDe('domains', 'feu', base)!] as never,
+      'gods.json': [],
+    });
+    const lire = (groups: string[]) => {
+      const porteur = combattantDeTest({ groups });
+      const offres = choixDuTrait(choix.trait.id, porteur, catalogue).map((o) => o.key).sort();
+      applyOps(porteur, [choix], { auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 2, catalogue });
+      return [offres, porteur.traits?.[0]?.arg];
+    };
+    expect([lire(['gobelins-et-snotlings']), lire(['humains'])]).toEqual([[['bete', 'feu'], 'bete'], [['feu'], 'feu']]);
   });
 
   it('transmet au choix et à l’octroi le catalogue du contexte', () => {

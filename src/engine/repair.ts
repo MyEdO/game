@@ -11,6 +11,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { critTableKeyFor } from '../data/schemas/catalogue/criticals';
 import { entreeDe, regle, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { maxBy } from './pick';
+import type { QualityRef } from '../data/schemas/grammaire/reference';
 
 type ObjetAReparer = Pick<ItemInstance, 'kind' | 'pa' | 'locs' | 'mesures' | 'trappingId' | 'damage' | 'damageTaken' | 'usure' | 'qualities' | 'subType' | 'capabilities'>;
 type PieceAReparer = Pick<ItemInstance, 'pa' | 'usure' | 'qualities' | 'subType' | 'locs' | 'mesures'>;
@@ -63,6 +64,21 @@ export function remettreEnEtat(item: ItemInstance, cat: Catalogue, pa?: number, 
     else delete usure[pire];
   }
   item.usure = usure;
+}
+
+/** Remet l'objet `it` en état s'il est endommagé ou détruit ; sinon il gagne `qualite`, ajoutée à celle qu'il porte déjà quand
+ *  elle a un Indice. Rend ce qui s'est joué. LSS 41 l.113 ; LDB 60 l.26 ; VDM 05 l.488 ; ISS 09 l.47 */
+export function reprendreLObjet(it: ItemInstance, qualite: QualityRef | undefined, cat: Catalogue): 'reparee' | 'amelioree' | undefined {
+  if (it.destroyed || it.mecanismeBloque || degatsSubis(it) > 0) {
+    delete it.destroyed;
+    remettreEnEtat(it, cat);
+    return 'reparee';
+  }
+  if (!qualite) return undefined;
+  const portee = it.qualities.find((q) => q.id === qualite.id);
+  if (!portee) it.qualities.push(structuredClone(qualite)); // #2097
+  else if (qualite.value !== undefined) portee.value = (portee.value ?? 0) + qualite.value;
+  return 'amelioree';
 }
 
 /** Ce que demande à un héros la réparation de l'objet abîmé `item` (`isRepairable`), de l'armure à son Groupe

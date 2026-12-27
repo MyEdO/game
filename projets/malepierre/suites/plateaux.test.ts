@@ -2,18 +2,20 @@
  *  MyEdO/game#5215) : aucun avertissement d'auteur, chaque bande debout à son bord, sa colonne pleine, aucune poche,
  *  trois passages séparés d'un bord à l'autre, trois à cinq lieux nommés à tenir. */
 import { describe, expect, it } from 'vitest';
+import { chebyshev } from '../../../src/engine/grid';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { paquetDuJeu } from '../../../src/noyau';
 import { reachableCells } from '../../../src/noyau/mapQC';
 import { sceneEnJeu } from '../../../src/noyau/lisiere';
 import { formationDeCombat, inRect } from '../../../src/noyau/monde/combatGeometry';
 import { pathTo } from '../../../src/noyau/monde/path';
-import { dansLaZoneJouable, isWalkable, rectJouable } from '../../../src/noyau/monde/scene';
+import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
+import { dansLaZoneJouable, isWalkable, rectJouable, type Scene } from '../../../src/noyau/monde/scene';
 import { sceneZoneTiles } from '../../../src/noyau/monde/zones';
 import { bordsDuDeploiement, lieuxDuPlateau } from '../../../src/noyau/scenariosDeBataille';
 import { validateScene } from '../../../src/noyau/validateScene';
 import { malepierre, REGLAGE_DU_TOUR, RENCONTRE_DE_LA_BATAILLE } from '../contenu';
-import { COMPOSITION } from '../livre';
+import { COMPOSITION, IDS_DES_BANDES } from '../livre';
 import { JEU } from '../partie';
 
 const EFFECTIF = JEU.tailleDuGroupe;
@@ -30,11 +32,12 @@ const AVERTISSEMENTS = validateScene(scenes, worldMap, undefined, CATALOGUE);
 /** Chaque plateau de bataille : les ruines de la page, puis celui de chaque lieu de la carte qui rapporte. */
 const PLATEAUX = ['ruines', ...worldMap!.places.filter((p) => p.rapporte).map((p) => p.scene.id)];
 
+const cle = (p: { x: number; y: number }) => `${p.x},${p.y}`;
+
 describe.each(PLATEAUX)('le plateau « %s »', (id) => {
   const scene = scenes.find((s) => s.id === id)!;
   const depart = scene.entities.find((e) => e.kind === 'heroStart')!.pos!;
   const adverse = scene.entryPoints!.adverse!;
-  const cle = (p: { x: number; y: number }) => `${p.x},${p.y}`;
   const ouest = formationDeCombat(scene, depart, EFFECTIF);
   const est = formationDeCombat(scene, adverse, EFFECTIF, new Set(ouest.map(cle)));
 
@@ -87,6 +90,76 @@ describe.each(PLATEAUX)('le plateau « %s »', (id) => {
       return chemin;
     });
     expect(passages.map((p) => p !== null)).toEqual(Array.from({ length: PASSAGES }, () => true));
+  });
+});
+
+const sceneDe = (id: string) => scenes.find((s) => s.id === id)!;
+const gens = (s: Scene) => s.entities.filter((e) => e.kind === 'personnage');
+/** Les seuils et les gens de la scène que nul ne joint à pied depuis son départ, une case libre à côté d'eux. */
+function horsDAtteinte(scene: Scene): string[] {
+  const occupees = new Set(scene.entities.filter((e) => e.kind !== 'heroStart').map((e) => cle(e.pos!)));
+  const libres = [...reachableCells(scene, scene.entities.find((e) => e.kind === 'heroStart')!.pos!)].map((c) => c.split(',').map(Number)).filter(([x, y]) => !occupees.has(`${x},${y}`));
+  return [...new Set([...gens(scene), ...scene.entities.filter((e) => e.etablissement)])].filter((e) => !libres.some(([x, y]) => chebyshev({ x: x!, y: y! }, e.pos!) === 1)).map((e) => e.id);
+}
+
+it('chaque scène du projet a l’échelle du bourg (MyEdO/game#7875)', () => {
+  const bourg = scenes.find((s) => s.id === 'bourg')!.metresPerTile;
+  expect(scenes.filter((s) => s.metresPerTile !== bourg).map((s) => [s.id, s.metresPerTile])).toEqual([]);
+});
+
+describe('les camps où la bande marche (MyEdO/game#7875)', () => {
+  const CAMPS = worldMap!.places.filter((p) => !p.site);
+
+  it('les camps sont les lieux où nul combat ne se livre', () => {
+    expect(CAMPS.map((p) => p.id).sort()).toEqual(['bourg', 'brigandsburg', 'coupe-gorges', 'havre']);
+  });
+
+  it.each(CAMPS.map((p) => [p.id, p] as const))('« %s » : chaque service est tenu par quelqu’un, dans la rue ou derrière sa porte, et la bande y joint chacun à pied', (_id, lieu) => {
+    const scene = sceneDe(lieu.scene.id);
+    const seuils = scene.entities.filter((e) => e.etablissement);
+    expect(seuils.map((e) => e.etablissement!.id).sort()).toEqual(lieu.services!.map((s) => s.id).sort());
+    for (const s of lieu.services!) expect((s.scene ? gens(sceneDe(s.scene.id)) : seuils.filter((e) => e.etablissement!.id === s.id && e.kind === 'personnage')).length, `« ${s.label} » sans personne`).toBeGreaterThan(0);
+    expect(gens(scene).filter((e) => !e.label).map((e) => e.id), 'sans nom').toEqual([]);
+    expect(horsDAtteinte(scene), 'hors d’atteinte').toEqual([]);
+    expect(gens(scene).filter((e) => !isWalkable(scene, e.pos!.x, e.pos!.y)).map((e) => e.id), 'sur une case fermée').toEqual([]);
+  });
+});
+
+describe('le camp de chaque faction dans son quartier (MyEdO/game#7875)', () => {
+  const DEPARTS = worldMap!.places.filter((p) => p.site).flatMap((p) => (p.compagnies ?? []).filter((c) => IDS_DES_BANDES.some((id) => id === c.faction?.id)).map((c) => [c.faction!.id, p] as const));
+
+  it('sept factions partent d’un quartier', () => {
+    expect(DEPARTS).toHaveLength(IDS_DES_BANDES.length - 1);
+  });
+
+  it.each(DEPARTS)('« %s » : la partie s’ouvre dans son camp, derrière une porte de son quartier, et chacun s’y joint à pied', (faction, lieu) => {
+    const quartier = sceneDe(lieu.scene.id);
+    const porte = lieu.services!.find((s) => s.id === 'campement')!;
+    const camp = sceneDe(porte.scene!.id);
+    expect(camp.id).toBe(`camp-${faction}`);
+    expect([camp.zoneJouable!.w <= 24, camp.zoneJouable!.h <= 18]).toEqual([true, true]);
+    expect(quartier.entities.filter((e) => e.etablissement?.id === porte.id && e.label).length, 'sa porte dans la rue').toBe(1);
+    expect([horsDAtteinte(quartier), horsDAtteinte(camp)], 'hors d’atteinte').toEqual([[], []]);
+    expect(gens(camp).filter((e) => !e.label || !isWalkable(camp, e.pos!.x, e.pos!.y)).map((e) => e.id), 'sans nom, ou sur une case fermée').toEqual([]);
+
+    const tenus = new Set(gens(camp).flatMap((e) => (e.etablissement ? [e.etablissement.id] : [])));
+    expect(lieu.services!.filter((s) => !tenus.has(s.id) && (s.id === porte.id || !s.scene)).map((s) => s.id), 'services que nul ne tient').toEqual([]);
+    expect(lieu.services!.filter((s) => tenus.has(s.id)).map((s) => s.kind.id)).toEqual(expect.arrayContaining(['forgeron', 'fournitures-d-expedition']));
+    expect(lieu.services!.filter((s) => tenus.has(s.id) && !(s.hostLine && s.offres?.length)).map((s) => s.id), 'sans un mot pour la bande').toEqual([]);
+    expect(camp.dialogues.filter((d) => JSON.stringify(d).includes('"medicalAid"')).map((d) => gens(camp).some((e) => e.dialogueId?.id === d.id)), 'qui panse').toEqual([true]);
+
+    const effets = (quartier.triggers.find((t) => t.id === 'fil')!.flow as { etapes: { effet: Effect }[] }).etapes.map((e) => e.effet);
+    const objectif = effets.find((e) => e.type === 'setObjective')!;
+    expect(objectif.vers?.lieu, 'le premier pas se fait au camp').toEqual({ id: lieu.id });
+    const recruteur = gens(camp).find((e) => e.id === objectif.vers!.qui)!;
+    expect(recruteur.etablissement).toEqual({ id: porte.id });
+    expect(effets[effets.length - 1]).toEqual({ type: 'transition', scene: { id: camp.id }, entry: 'arrivee' });
+    const arrivee = camp.entryPoints!.arrivee!;
+    expect(chebyshev(arrivee, recruteur.pos!), 'à quelques pas du recruteur').toBeLessThanOrEqual(4);
+  });
+
+  it('sans aucun avertissement d’auteur', () => {
+    expect(AVERTISSEMENTS.filter((w) => w.sceneId?.startsWith('camp-') || DEPARTS.some(([, { id }]) => id === w.refId))).toEqual([]);
   });
 });
 

@@ -3,9 +3,8 @@
  * une table recopiée :
  *  - chaque clé de `CLES_DE_DATASET` a pour binding de la couche donnée (`datasetArray`,
  *    `datasetObject`) la MÊME instance que `collectionDuDataset`, lue sur `RACINES_VIVANTES` ;
- *  - chaque espace de l'INDEX DES IDS se lit au régime vivant, par le même calcul (`lectureDeLEspace`),
- *    à la même liste dans le même ordre, sur l'image de `DATASET_FICHIER_DERIVE` (`RACINES_VIVANTES`) ;
- *    ailleurs le régime vivant rend `undefined`, et l'index généré fait foi ;
+ *  - chaque espace de l'INDEX DES IDS se lit sous le catalogue du processus, par le même calcul (`lectureDeLEspace`),
+ *    à la même liste dans le même ordre ;
  *  - chaque suite de `niche.categories` mène à une collection marquée du JSON disque.
  */
 import { describe, it, expect } from 'vitest';
@@ -16,9 +15,9 @@ import { CLES_DE_DATASET } from './schemas/_cles-de-dataset.generated';
 import { DATASET_FICHIER_DERIVE, DATASET_SUITE_DERIVE } from './schemas/exposition-derivee';
 import { IDS_PAR_ESPACE } from './_ids.generated';
 import { SCHEMA_DEFS } from './schemas/_registry.generated';
-import { idsVivants } from './lecturesDuProcessus';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { idsDeLEspaceSous } from './schemas/catalogue/ids';
 import { collectionALaCle } from './schemas/grammaire/collection-cle';
-import { lireCleDEspace } from './schemas/grammaire/cle-d-espace';
 
 const OBJETS: ReadonlySet<string> = new Set(OBJECT_DATASET_KEYS);
 
@@ -42,23 +41,12 @@ describe('CLÉS DE DATASET — le binding de la couche donnée EST la collection
   });
 });
 
-describe('RÉGIME VIVANT — vivant = généré sur l’image de `DATASET_FICHIER_DERIVE`, `undefined` ailleurs', () => {
-  it('pour chaque clé d’`IDS_PAR_ESPACE`, le régime vivant rend la même liste, dans le même ordre, ou `undefined` hors de l’image', () => {
-    const image = new Set(Object.values(DATASET_FICHIER_DERIVE));
+describe('CATALOGUE DU PROCESSUS — ses ids sont ceux de l’INDEX DES IDS', () => {
+  it('pour chaque clé d’`IDS_PAR_ESPACE`, le catalogue du processus rend la même liste, dans le même ordre', () => {
     const cles = Object.keys(IDS_PAR_ESPACE);
-    const parCas = { image: 0, horsImage: 0 };
-    const fautes = cles.flatMap((cle) => {
-      const vivant = idsVivants(cle);
-      if (!image.has(lireCleDEspace(cle).fichier)) {
-        parCas.horsImage++;
-        return vivant === undefined ? [] : [`${cle} : hors de l’image, vivant`];
-      }
-      parCas.image++;
-      return vivant && JSON.stringify([...vivant]) === JSON.stringify(IDS_PAR_ESPACE[cle]) ? [] : [`${cle} : vivant ≠ généré`];
-    });
-    expect(fautes).toEqual([]);
-    expect(parCas.image).toBeGreaterThan(0);
-    expect(parCas.horsImage).toBeGreaterThan(0);
+    const cat = catalogueDuProcessus('bibliotheque');
+    expect(cles.length).toBeGreaterThan(0);
+    expect(cles.filter((cle) => JSON.stringify([...(idsDeLEspaceSous(cle, cat) ?? [])]) !== JSON.stringify(IDS_PAR_ESPACE[cle]))).toEqual([]);
   });
 });
 

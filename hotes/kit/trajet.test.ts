@@ -2,7 +2,7 @@
 /** La route, la descente, la mer, la poursuite et l'arrivée où elles mènent. MyEdO/game#5236, #6504, #7160, #4411. */
 import { expect, it } from 'vitest';
 import type { Element } from '../../src/hote/elements';
-import { bouton, choix, entite, ligne, type Entite, type Paysage } from '../../src/hote/elements';
+import { bouton, choix, entite, ligne, type Bouton, type Entite, type Paysage } from '../../src/hote/elements';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
 import { trajetDuPanneau } from './trajet';
 
@@ -84,11 +84,14 @@ it('la relâche et le conseil restent jouables au port, après disparition de la
   expect(jeux(port, '#evenement')).toEqual(relache.map((b) => b.jeu));
   const paie = bouton('paie', 'Paie régulière', { type: 'fenetreChoisir', args: ['conseil', 'paie', 'paie-reguliere'] }, false, 'Bourse insuffisante.');
   const gratuite = bouton('gratuite', 'Pas de paie', { type: 'fenetreChoisir', args: ['conseil', 'paie', 'pas-de-paie'] });
-  const conseil = montrer({ ...z, 'fenetre.corps': [{ type: 'puce', id: 'conseil/solde', ton: 'neutre', libelle: 'Solde due', valeur: '4 CO', detail: null, jeu: null }],
-    'fenetre.gestes': [choix('fenetreChoisir@conseil#paie', 'Payer', [paie, gratuite])] }, 'conseil');
+  const payer = (valeurs: Bouton[]) => montrer({ ...z, 'fenetre.corps': [{ type: 'puce', id: 'conseil/solde', ton: 'neutre', libelle: 'Solde due', valeur: '4 CO', detail: null, jeu: null }],
+    'fenetre.gestes': [choix('fenetreChoisir@conseil#paie', 'Payer', valeurs)] }, 'conseil');
+  const conseil = payer([paie, gratuite]);
   expect(conseil.querySelector('[data-id="paie"]:disabled')).not.toBeNull();
   expect(jeuDuClic(conseil.querySelector('[data-id="gratuite"]'))).toEqual(gratuite.jeu);
   expect(conseil.textContent).toContain('Solde due : 4 CO');
+  const recommandee = payer([{ ...paie, refus: null, focus: true }, gratuite]);
+  expect([...recommandee.querySelectorAll('#evenement .carte.armee')].map((c) => c.getAttribute('data-id'))).toEqual(['paie']);
 });
 
 it('la fuite de vapeur ouvre son Test au bas du carton et garde l’écran des postes du navire', () => {

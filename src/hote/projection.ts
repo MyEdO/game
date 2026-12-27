@@ -15,7 +15,9 @@ import type { WallPart } from '../data/schemas/structureAppearance.types';
 import { coqueDesPonts } from '../data/schemas/grammaire/carte-ascii';
 import { depuisBase64 } from '../lib/base64';
 import { garanti } from '../lib/garanti';
-import { t } from '../i18n';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { listeEt, t } from '../i18n';
+import { texteDeLaRevelation } from './journal';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
 import type { PlayerText } from '../i18n/playerText';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
@@ -28,15 +30,20 @@ import {
   ambientScalar,
   ARMES_DU_LIEU,
   boitesAuNiveau,
+  candidatsDuDepart,
   campaignStart,
   ECU,
   CLIC_DU_CHAMP,
   coupe,
   enTeteDuPorteur,
-  interlocuteursEnScene,
+  etatDeLaJauge,
+  jaugesTenues,
+  sureteDe,
   isEngagedWith,
   offreArmee,
   mouvementDuTour,
+  corpsQuiPorte,
+  pointsDuCorps,
   echelleDe,
   sceneMetresPerTile,
   fenetreDuJeu,
@@ -73,6 +80,8 @@ import {
   capEnCombat,
   fermeturesDeLaFenetre,
   combattantEnVue,
+  formeInapercue,
+  consigneDuCiblage,
   entiteConnue,
   nomEnVue,
   porteurEnVue,
@@ -90,6 +99,7 @@ import {
   marcheEnVue,
   siteEnVue,
   catalogueDu,
+  estDetention,
   libreAuTerme,
   fromBrass,
   formatMoney,
@@ -101,6 +111,7 @@ import {
   toutesLesAretesDeLaScene,
   dessinsDesAretes,
   masqueDuRegard,
+  campOf,
   casesDuGroupe,
   coquesDeLaScene,
   provenanceDesNavires,
@@ -170,7 +181,9 @@ import {
   regardsDuGroupe,
   solDuTour,
   solEnVue,
+  touchesDeLaPose,
   zoneEnPose,
+  zoneSousLeCurseur,
   zonesQuiDurentEnVue,
   type CheminVise,
   type PartDeZone,
@@ -204,8 +217,11 @@ import {
   fabriqueLocale,
   type RaisonDuRefus,
   lanceurDeLaCorde,
+  presencesRevelees,
+  type PresenceRevelee,
   couperLeTrajet,
   type EndroitDeLaCarte,
+  interlocuteursEnScene,
 } from '../noyau/index';
 
 /** La boîte `b` du plan `monde`, au repère de son cadre, ne coupe-t-elle aucun nom montré au niveau d'indice `niveau`,
@@ -353,7 +369,7 @@ export interface CombattantProjete {
   engage: boolean;
   /** Ses États (`conditions`), chacun avec sa valeur. */
   etats: { id: string; valeur: number }[];
-  /** La hauteur de son vol, en pieds (`Combatant.altitude`) ; 0 au sol. */
+  /** La hauteur de son vol, en pieds (`Combatant.altitude`) ; 0 au sol, négative sous la surface de l'eau. */
   altitude: number;
   /** D'une coque (`isVehicle`), l'id de la rangée de chacun de ses Critiques en vigueur (`critEntriesSuffered`) ; vide pour un corps. */
   critiques: string[];
@@ -364,6 +380,8 @@ export interface CombattantProjete {
   /** Sorti vivant de la rencontre (`outOfRencontre`, quelle qu'en soit la raison, `exitReason`) : hors du combat sans y
    *  être tombé. */
   sorti: boolean;
+  /** Ce qui le cache à ses adversaires, que le groupe sait (`formeInapercue`) ; `null` : rien. */
+  inapercu: 'invisible' | 'leurre' | null;
   /** Ce qu'il porte (`porteeDuCombattant`) ; `null` : son espèce n'a aucune race de rendu. */
   portee: PorteeDeComposition | null;
   /** La forme de son corps (`formeDuCombattant`) ; `null` : son espèce n'a aucun plan de bestiaire, ou y est omise. */
@@ -373,6 +391,8 @@ export interface CombattantProjete {
   /** Le dessin du véhicule entier qu'il est, à son cap, et son sommet (`vueDuVehicule`) ; `null` : ni véhicule, ni
    *  dessin. */
   vue: (VueDuVehicule & { sommet: number }) | null;
+  /** La réserve du véhicule qu'il est (`VehicleData.reserve`) : son score et sa plage sûre ; absente sans réserve. EW 18 l.7-15 */
+  reserve?: { id: string; libelle: string; score: number; surete: [min: number, max: number] };
   /** Le côté de l'empreinte de son corps, en cases (`footprintN` : 2 pour un Grand). */
   empreinte: number;
   /** Le rayon (m) de son corps (`rayonDuCorps`), sur une scène au déplacement libre. */
@@ -678,6 +698,8 @@ export interface Projection {
   /** Ce que le groupe peut jouer hors combat, chaque geste prêt à jouer (`gestesDExploration`), avec ou sans scène ;
    *  `null` en combat. */
   gestes: { liste: GesteDExploration[]; enPlus: number } | null;
+  /** Les êtres que des sorts en cours révèlent au siège local (`presencesRevelees`), au combat comme hors de lui. */
+  presences: PresenceRevelee[];
   /** Le plateau d'exploration, `null` en combat ou sans scène. */
   exploration: null | {
     /** La case du groupe, son étage quand la scène en a plusieurs, son cap (`capDuGroupe`). */
@@ -694,12 +716,14 @@ export interface Projection {
   journal: number;
 }
 
-/** L'aperçu du premier clic : son genre, sa cible ou sa case, son coût, et le couvert de sa cible que l'attaque aperçue
+/** L'aperçu du premier clic : son genre, sa cible ou sa case, les cases que couvre en chemin le corps qui se déplace
+ *  (`casesDuTrajet`, vide sans déplacement), son coût, et le couvert de sa cible que l'attaque aperçue
  *  applique (`couvertDeLApercu`), `null` sans couvert ou sans attaque. */
 export interface Apercu {
   genre: string;
   cible: string | null;
   case: [x: number, y: number, z: number] | null;
+  chemin: [x: number, y: number, z: number][];
   cout: number | null;
   couvert: ModLine | null;
 }
@@ -731,11 +755,12 @@ const pretireDuCatalogue = (cat: Catalogue, id: string): Combatant | undefined =
 
 /** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), un candidat
  *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`) ou un porte-parole du lieu (`porteParoleAuLieu`), sinon, à l'id de son aperçu
- *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon un pré-tiré du catalogue
- *  de la partie (`pretireDuCatalogue`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
+ *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon qui s'offre au départ en préparation
+ *  (`candidatsDuDepart`), sinon un pré-tiré du catalogue de la partie (`pretireDuCatalogue`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
 export const combattantDeLEcran = (etat: EtatPourLaProjection, id: string): Combatant | undefined => {
   const brouillon = id === ID_D_APERCU ? creationDuSiege(etat)?.brouillon : undefined;
   return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? porteParoleAuLieu({ ...etat, catalogue: catalogueDu(etat) }).find((p) => p.heros.id === id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
+    ?? candidatsDuDepart({ ...etat, catalogue: catalogueDu(etat) }).find((c) => c.id === id)?.heros
     ?? pretireDuCatalogue(catalogueDu(etat), id);
 };
 
@@ -776,14 +801,16 @@ export function piecesDessineesPortees(portee: PorteeDeComposition | null | unde
   return [...pieces, ...deRace].map(({ cle }) => dessinDeLaPiece(cle));
 }
 
-/** Les données d’apparence d’un combattant pour les hôtes, sous le catalogue `cat`, ses armes au poing (`auPoing`) ou rangées. */
+/** Les données d’apparence d’un combattant pour les hôtes, son camp courant (`campOf`) compris, sous le catalogue `cat`, ses armes au poing (`auPoing`) ou rangées. */
 export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus(), auPoing = true): Pick<CombattantProjete, 'portee' | 'forme'> {
   return { portee: porteeDuCombattant(c, cat, auPoing), forme: formeDuCombattant(c, cat) };
 }
 
-/** Le camp du combattant `c` par les yeux de qui la bataille se voit (`campDuGroupe`) : `heros` s'il en est. MyEdO/game#6358 */
-export const campEnVue = (etat: Parameters<typeof campDuGroupe>[0], c: Pick<Combatant, 'kind'>): Combatant['kind'] =>
-  (campDuGroupe(etat) !== 'hostile' ? c.kind : ({ heros: 'ennemi', ennemi: 'heros', pnj: 'pnj' } as const)[c.kind]);
+/** Le camp courant du combattant `c` (`campOf`) par les yeux de qui la bataille se voit (`campDuGroupe`) : `heros` s'il en est. MyEdO/game#6358 */
+export const campEnVue = (etat: Parameters<typeof campDuGroupe>[0], c: Parameters<typeof campOf>[0]): Combatant['kind'] => {
+  const camp = campOf(c);
+  return camp === 'neutre' ? 'pnj' : (camp === 'groupe') === (campDuGroupe(etat) !== 'hostile') ? 'heros' : 'ennemi';
+};
 
 /** Le combattant `c` de la file, projeté : sa place et ses engagements y sont lus, son corps (Blessures, États, apparence) sur
  *  l'acteur que rend l'état (`actorIn`), qui n'est plus sa copie après le report de fin de rencontre ; `nom` : celui que le groupe lui connaît. #4860 ; #7465 */
@@ -792,6 +819,8 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
   const d = actif ? distanceDeCombat(etat.scene, actif, c, cat) : Infinity;
   const corps = etat.battle ? garanti(actorIn(etat, c.id), c.id, 'corps du combattant projeté') : c;
   const vehicule = vehiculeDuCombattant(c, capEnCombat(etat, c.id), cat);
+  const reserve = jaugesTenues(corps, cat).find((j) => j.surete);
+  const surete = reserve && sureteDe(corps, reserve, cat);
   return {
     id: c.id,
     nom,
@@ -808,9 +837,11 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
     horsCombat: horsCombat(c) || horsCombat(corps),
     horsDAction: isOutOfAction(c, cat) || isOutOfAction(corps, cat),
     sorti: !!c.outOfRencontre && !corps.dead,
+    inapercu: formeInapercue(etat, c),
     ...apparenceDuCombattant(corps, cat, !!etat.battle),
     vehicule,
     vue: vehicule && vueDuVehicule(vehicule, cat),
+    ...(surete && { reserve: { id: reserve.id, libelle: reserve.label, score: etatDeLaJauge(corps.jauges, reserve).score, surete: [surete.min, surete.max] as [number, number] } }),
     empreinte: footprintN(c, cat),
     ...(etat.scene?.deplacement === 'libre' && { rayonM: rayonDuCorps(c, sceneMetresPerTile(etat.scene), cat) }),
     creature: c.creatureId ?? null,
@@ -949,7 +980,7 @@ function formesBaties(scene: Scene, cat: Catalogue) {
   const poses = posesDesDecors(scene, cat);
   const idDeLaPose = (pose: (typeof poses)[number]) => pose.entId ?? pose.cle;
   const faces = new Map(poses.flatMap((pose) => {
-    const volume = facesDuDecor(pose.prop, { ancre: pose.ancre, facing: pose.cap, biaisDeg: pose.biaisDeg, baseHeightM: pose.piedM }, metresParCase, cat);
+    const volume = facesDuDecor(pose.prop, { ancre: pose.ancre, facing: pose.cap, biaisDeg: pose.biaisDeg, echelle: pose.echelle, baseHeightM: pose.piedM }, metresParCase, cat);
     return volume ? [[idDeLaPose(pose), volume.map((f) => faceEnVue(f, cat))] as const] : [];
   }));
   const toits = buildRoofs(scene, undefined, cat).map((r) => ({
@@ -1211,17 +1242,29 @@ const herosMeneurDAbord = (etat: Jeu): Combatant[] => {
 
 const tranche = <T>(liste: readonly T[], n: number): { liste: T[]; enPlus: number } => ({ liste: liste.slice(0, n), enPlus: Math.max(0, liste.length - n) });
 
+/** Les cases que couvre, chacune une fois et jusqu'à son arrivée, le corps qui suit le déplacement de l'aperçu de `b` : celui
+ *  de l'actif, ou celui qui le porte (`corpsQuiPorte`, `pointsDuCorps`). */
+function casesDuTrajet(etat: EtatPourLaProjection, b: NonNullable<Jeu['battle']>): Apercu['chemin'] {
+  const a = b.preview, actif = activeCombatant(b);
+  if (!a || !actif || !('path' in a)) return [];
+  const cat = catalogueDu(etat);
+  const fin = 'dest' in a ? a.dest : a.tile, corps = corpsQuiPorte(b.combatants, actif);
+  const arrivee = a.path.findIndex((p) => p.x === fin.x && p.y === fin.y && (p.z ?? 0) === (fin.z ?? 0));
+  const cases = a.path.slice(0, arrivee < 0 ? undefined : arrivee + 1).flatMap((p) => pointsDuCorps(etat.scene, corps, p, cat));
+  return [...new Map(cases.map(({ x, y, z = 0 }) => [cleDeLaCase(x, y, z), [x, y, z] as Apercu['chemin'][number]])).values()];
+}
+
 /** L'aperçu du premier clic (`battle.preview`), `null` sans aperçu ou pour une cible hors de vue pendant
  *  `personneChoisie` ; son couvert, celui de l'aperçu d'attaque (`apercuDuPreview`). */
-export function apercuDe(etat: Jeu): Apercu | null {
+export function apercuDe(etat: EtatPourLaProjection): Apercu | null {
   const a = etat.battle?.preview;
   if (!a) return null;
   if ('targetId' in a) {
     if (fenetreDuJeu(etat)?.etape?.kind === 'personneChoisie' && !porteurEnVue(etat, a.targetId)) return null;
     const attaque = apercuDuPreview(() => etat);
-    return { genre: a.kind, cible: a.targetId, case: null, cout: 'cost' in a ? a.cost : null, couvert: attaque ? couvertDeLApercu(attaque) : null };
+    return { genre: a.kind, cible: a.targetId, case: null, chemin: casesDuTrajet(etat, etat.battle!), cout: 'cost' in a ? a.cost : null, couvert: attaque ? couvertDeLApercu(attaque) : null };
   }
-  return { genre: a.kind, cible: null, case: [a.tile.x, a.tile.y, a.tile.z ?? 0], cout: 'cost' in a ? a.cost : null, couvert: null };
+  return { genre: a.kind, cible: null, case: [a.tile.x, a.tile.y, a.tile.z ?? 0], chemin: casesDuTrajet(etat, etat.battle!), cout: 'cost' in a ? a.cost : null, couvert: null };
 }
 
 /** Une case que le champ peint au tour de l'actif : sa zone (`porteesDuTour`, `pose` sous une zone en pose), la case, son coût. */
@@ -1250,11 +1293,22 @@ export interface SolDuTourEnVue extends Pick<SolDuTour, 'portees'> {
 }
 const MOTS_DE_L_ALLURE = { marche: 'ecran.sol.marche', course: 'ecran.sol.course', charge: 'ecran.sol.charge' } as const;
 
-/** Ce que coûte d'aller à la case `c`, dans les mots du sol : la marche ou la Course et sa distance ; la distance seule sous
- *  une autre intention armée. */
-export function motsDeLaCase({ zone, cout }: CaseAtteignable): string {
+/** Ce que dit la case `c` au survol : ce que coûte d'y aller, dans les mots du sol (la marche ou la Course et sa distance ; la
+ *  distance seule sous une autre intention armée), ou ceux en vue que toucherait la zone en pose déposée là (`touchesDeLaPose`). */
+export function motsDeLaCase(etat: EtatPourLaProjection, { zone, case: ou, cout }: CaseAtteignable): string {
+  if (zone === 'pose') {
+    const touches = touchesDeLaPose(() => etat, ou).filter((c) => combattantEnVue(etat, c));
+    return touches.length ? t('ecran.pose.touche', { noms: listeEt(touches.map((c) => nomEnVue(etat, c.id) ?? c.label)) }) : t('ecran.pose.personne');
+  }
   const distance = distanceEnMots(cout);
   return zone === 'marche' || zone === 'course' ? t(MOTS_DE_L_ALLURE[zone], { distance }) : distance;
+}
+
+/** Les cases que couvrirait la zone en pose déposée sur `c`, en clés (`cleDeLaCase`), et si elle s'y pose ; `null` sans zone
+ *  en pose. */
+export function zoneSurLaCase(etat: EtatPourLaProjection, c: Pt): { cles: string[]; valide: boolean } | null {
+  const zone = zoneEnPose(etat) && laCarteAttend(etat) ? zoneSousLeCurseur(() => etat, c) : null;
+  return zone && { cles: zone.cases.map((p) => cleDeLaCase(p.x, p.y, p.z ?? 0)), valide: zone.valide };
 }
 
 /** La carte attend-elle un geste de l'actif du joueur : sa barre est ouverte (`etatDeLaBarre`), ou tenue par la zone qu'il
@@ -1262,6 +1316,12 @@ export function motsDeLaCase({ zone, cout }: CaseAtteignable): string {
 function laCarteAttend(etat: EtatPourLaProjection): boolean {
   const { forme } = etatDeLaBarre(etat);
   return forme === 'ouverte' || (forme === 'tenue' && !!zoneEnPose(etat) && !fenetreDuJeu(etat));
+}
+
+/** Ce que la carte attend du joueur au tour de son actif (`consigneDuCiblage`), en mots ; `null` sous un ciblage ordinaire. */
+export function consigneDeLaCarte(etat: EtatPourLaProjection): string | null {
+  const attendue = etatDeLaBarre(etat).forme === 'spectatrice' ? null : consigneDuCiblage(() => etat);
+  return attendue && t('consigne.phase', { phase: attendue.phase, consigne: t(attendue.consigne) });
 }
 
 /** Ce que l'actif peut faire du sol de la scène au déplacement libre (`solDuTour`) ; `null` hors du tour du joueur (par
@@ -1405,6 +1465,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
         }
       : null,
     gestes: b ? null : tranche(gestesDExploration(etat), bornes.gestes),
+    presences: presencesRevelees({ ...etat, catalogue: cat }).map(({ faits, ...p }) => (faits ? { ...p, nom: dataLabel(faits.map(texteDeLaRevelation).join(' ')) } : p)),
     exploration: b || !etat.scene
       ? null
       : {
@@ -1424,9 +1485,10 @@ export function dessinDuPaysage(couches: readonly string[]): string {
   return couches.map((id) => COUCHES_DE_PAYSAGE[id]?.svg ?? '').join('');
 }
 
-/** Où le détenu `d` est gardé, et ce qui l'en sort : le montant à payer, la rançon d'un captif de guerre, ou son
+/** Où le retenu `d` est gardé, hors du jeu ou en geôle, et ce qui l'en sort : le montant à payer, la rançon d'un captif de guerre, ou son
  *  terme au jour impérial, qui le libère (`libreAuTerme`) ou décide de son sort. MyEdO/game#7658 */
 export function texteDeLaGeole(etat: Jeu & { readonly catalogue?: Catalogue }, d: Jeu['detenus'][number]): PlayerText {
+  if (!estDetention(d)) return d.terme === undefined ? t('ecran.horsDuMonde') : t('ecran.horsDuMonde.terme', { jour: formatJourImperial(d.terme, catalogueDu(etat)) });
   const { lieu, terme, amende, captif } = d;
   const place = etat.worldMap?.places.find((p) => p.id === lieu.lieu);
   const ou = [place?.services?.find((sv) => sv.id === lieu.etablissement)?.label, place?.label].filter(Boolean).join(', ');

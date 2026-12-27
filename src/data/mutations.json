@@ -2727,9 +2727,14 @@
           "id": "peur",
           "value": 2
         }
+      },
+      {
+        "op": "localisationAbsente",
+        "localisations": [
+          "tete"
+        ]
       }
     ],
-    "note": "Les coups portés à la tête sont considérés comme ratés.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67

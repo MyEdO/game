@@ -35,6 +35,7 @@ import { basculerLaPorteBatie, emptyScene, type Scene, type SceneEntity } from '
 import { positionPosee } from './monde/spawn';
 import { casesCouvrent, casesDeLaZdE, clampZoneTiles, discTiles, wallTiles, zoneTraversee, type BattleZone } from './monde/zones';
 import { connaissanceDuGroupe, corpsEnVue } from './visionDuGroupe';
+import { surLOccupant, traverseeGardee } from './monde/zones.testkit';
 import { computeStateVisible, exploreAvec, type VisionInput } from './visionState';
 import { PASSE } from './laissezPasser.testkit';
 
@@ -133,11 +134,11 @@ describe('le regard', () => {
   });
 });
 
-const zone = (tiles: BattleZone['tiles'], over: Partial<BattleZone> = {}): BattleZone => ({ label: 'z', tiles, rounds: 3, ...over });
+const zone = (tiles: BattleZone['tiles'], over: Partial<BattleZone> = {}): BattleZone => ({ label: 'z', tiles, duration: { scale: 'rounds', left: 3 }, ...over });
 describe('les zones', () => {
   const scene = bati([maison('m', M_10_20)]), echelle = echelleDe(scene);
   it('un disque ne prend pas la diagonale de son carré, ni l’étage du dessus', () => {
-    const cases = casesDeLaZdE({ kind: 'disque', rayon: 1.5 }, en(0, 0), en(15, 13), undefined, echelle);
+    const cases = casesDeLaZdE({ kind: 'disque', rayon: 1.5 }, en(0, 0), en(15, 13), undefined, scene);
     const dans = (p: Lieu) => casesCouvrent(cases, { pos: p }, scene, cat);
     expect([en(18, 13), en(18.01, 13), en(17, 15), en(17.2, 15.2), en(15, 13, 1)].map(dans)).toEqual([true, false, true, false, false]);
     expect(discTiles({ x: 0, y: 0 }, 1)).toHaveLength(9);
@@ -145,7 +146,7 @@ describe('les zones', () => {
   });
 
   it('une ligne a la largeur et la longueur de son sort, et part devant le lanceur', () => {
-    const cases = casesDeLaZdE({ kind: 'ligne', longueur: 5, largeur: 1 }, en(0, 5), en(3, 5), undefined, echelle);
+    const cases = casesDeLaZdE({ kind: 'ligne', longueur: 5, largeur: 1 }, en(0, 5), en(3, 5), undefined, scene);
     expect([en(0, 5), en(1, 5.9), en(1, 6.1), en(10, 5), en(10.1, 5)].map((p) => casesCouvrent(cases, { pos: p }, scene, cat))).toEqual([false, true, false, true, false]);
   });
 
@@ -164,7 +165,7 @@ describe('les zones', () => {
     const [homme, geant] = [{}, { size: 'monstrueuse' }] as const;
     const pris = (tiles: BattleZone['tiles'], ...p: Lieu[]) => p.map((pos) => [homme, geant].map((c) => casesCouvrent(tiles, { ...c, pos }, scene, cat)));
     expect(pris(discTiles(en(5, 5), 1, 0, echelle), en(6.9, 5), en(8.8, 5), en(8.9, 5))).toEqual([[true, true], [false, true], [false, false]]);
-    const ligne = casesDeLaZdE({ kind: 'ligne', longueur: 5, largeur: 1 }, en(5, 5), en(8, 5), undefined, echelle);
+    const ligne = casesDeLaZdE({ kind: 'ligne', longueur: 5, largeur: 1 }, en(5, 5), en(8, 5), undefined, scene);
     expect(pris(ligne, en(5, 5), en(4, 5), en(10, 7.8), en(10, 7.9), en(16.8, 5), en(16.8, 7.8)))
       .toEqual([[false, false], [false, true], [false, true], [false, false], [false, true], [false, false]]);
     const mur = zone(wallTiles(en(0, 5), en(5, 5), 2, undefined, echelle)), disque = zone(discTiles(en(5, 5), 1, 0, echelle));
@@ -176,7 +177,7 @@ describe('les zones', () => {
     const banc = ouvrirLeBanc(), mur = wallTiles(en(0, 5), en(5, 5), 2, undefined, echelle), e = pose(scene, en(7, 5), { id: 'e', kind: 'ennemi' });
     banc.setState({ scene, mode: 'battle', battle: {
       combatants: [e], order: ['e'], baseOrder: ['e'], turn: 0, round: 1, reachable: new Map(), log: [], over: null,
-      zones: [zone(mur, { onCross: [{ op: 'condition', id: { id: 'empoisonne' } }] }), zone(mur, { crossTest: { characteristic: 'agilite', difficulty: 'intermediaire' } })],
+      zones: [zone(mur, { onCross: surLOccupant({ op: 'condition', id: { id: 'empoisonne' } }) }), zone(mur, { onCross: traverseeGardee({ characteristic: 'agilite', difficulty: 'intermediaire' }) })],
     } as unknown as BattleState });
     applyZoneCrossings(banc.getState, banc.setState, banc.getState().battle!.combatants[0], en(3, 5), [en(3, 5), en(7, 5)].map((p) => ({ ...p, z: 1, h: 0.2 })));
     draineEtapes(banc.getState, 20, poseSurDeNonTombe(4));
@@ -186,7 +187,7 @@ describe('les zones', () => {
   });
 
   it('une barrière arrête le centre du corps, en disque', () => {
-    const c = pose(scene, en(0, 0), { id: 'a' }), battle = { combatants: [c], zones: [zone(discTiles(en(5, 5), 1, 0, echelle), { barrier: {} })] } as unknown as BattleState;
+    const c = pose(scene, en(0, 0), { id: 'a' }), battle = { combatants: [c], zones: [zone(discTiles(en(5, 5), 1, 0, echelle), { barriere: {} })] } as unknown as BattleState;
     const env = moveEnv(scene, battle, c, cat);
     expect(env.blocked.size).toBe(0);
     expect(env.corps).toEqual([{ p: expect.objectContaining({ x: 5 / M, y: 5 / M }), rayonM: 2 - 0.36 }]);

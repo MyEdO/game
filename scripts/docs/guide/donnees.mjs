@@ -4,11 +4,13 @@ import { tableTotale } from '../../../src/lib/tableTotale.ts'
 import { entreesDe, faitEnClair, nu, plat } from './catalogue.mjs'
 import CATALOGUE from './catalogue.json' with { type: 'json' }
 
-/** Un titre de colonne court, pour le fait qu'il abrège. */
+/** Ce que porte un bateau, ou un véhicule sur la route. */
+const PORTE = ['Capacité', 'Chargement']
+/** Un titre de colonne court, pour le fait qu'il abrège, ou les faits dont le premier connu vaut. */
 const EN_LONG = {
   "1 Enc": 'Valeur (1 Enc, conservé)', 'Atout': 'Atouts', 'Avir.': 'Avirons', 'Atouts et Défauts': 'Qualités', 'B': 'Blessures', 'Bless.': 'Blessures', "Celle de l'ennemi": 'Puissance ennemie',
-  'CO': 'Prix', 'Compétence': 'Compétences', 'Charge': 'Capacité', 'Chg': 'Capacité', 'Cont.': 'Capacité', 'Dispo.': 'Disponibilité', 'E': 'Endurance', 'Enc.': 'Enc', 'End.': 'Endurance', 'Éq.': 'Équipage',
-  'Équip.': 'Équipage', 'Long.': 'Longueur', 'Man': 'Manœuvrabilité', 'Man.': 'Manœuvrabilité', 'Mouv.': 'Mouvement', 'Mvt': 'Propulsions', 'Où': 'Emplacement', 'Porte': 'Capacité', 'Produits': 'Production', 'PX': 'PX d’apprentissage', 'R': 'Richesse', 'Rames': 'Avirons', 'Rich.': 'Richesse', 'Sa Puissance': 'Puissance alliée', 'T/R': 'Taille/Richesse', 'Soldats': 'Garnison ; Milice', 'T': 'Taille', 'Une dose': 'Prix', 'Voiles': 'Voile',
+  'CO': 'Prix', 'Compétence': 'Compétences', 'Charge': PORTE, 'Chg': PORTE, 'Cont.': PORTE, 'Dispo.': 'Disponibilité', 'E': 'Endurance', 'Enc.': 'Enc', 'End.': 'Endurance', 'Éq.': 'Équipage',
+  'Équip.': 'Équipage', 'Long.': 'Longueur', 'Man': 'Manœuvrabilité', 'Man.': 'Manœuvrabilité', 'Mouv.': 'Mouvement', 'Mvt': 'Propulsions', 'Où': 'Emplacement', 'Porte': PORTE, 'Produits': 'Production', 'PX': 'PX d’apprentissage', 'R': 'Richesse', 'Rames': 'Avirons', 'Rich.': 'Richesse', 'Sa Puissance': 'Puissance alliée', 'T/R': 'Taille/Richesse', 'Soldats': 'Garnison ; Milice', 'T': 'Taille', 'Une dose': 'Prix', 'Voiles': 'Voile',
 }
 /** Les lettres du livre pour la valeur d'une troupe (LSS 15 l.140-144). */
 const TROUPES = [['soldats entraînés et équipés', 'a'], ['troupes moyennes', 'b'], ['troupes mal entraînées', 'c']]
@@ -19,7 +21,9 @@ const nomNu = (nom) => plat(nu(nom).replaceAll('*', '')).replace(/’/g, "'").tr
 
 /** Ce qu'une entrée dit sous un titre de colonne : un fait de son en-tête, d'une de ses sections ou de son texte, ou les noms d'une section. */
 function valeurDe(e, colonne) {
-  const long = EN_LONG[colonne] ?? colonne, [lien] = / ; |\//.exec(long) ?? []
+  const long = EN_LONG[colonne] ?? colonne
+  if (Array.isArray(long)) return long.map((c) => valeurDe(e, c)).find(Boolean) ?? ''
+  const [lien] = / ; |\//.exec(long) ?? []
   if (lien) {
     const faits = long.split(lien).map((c) => valeurDe(e, c))
     return faits.every(Boolean) ? faits.join(lien) : ''

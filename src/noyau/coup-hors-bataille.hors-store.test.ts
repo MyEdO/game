@@ -97,7 +97,7 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
     pretre.id = 'pretre';
     pretre.label = 'Prêtre';
     banc.setState({ party: [H, pretre] });
-    H.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: pretre.id }] as never;
+    H.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: { pretre: pretre.id, ajoutAuBE: { bonusOf: 'endurance' } } }] as never;
     const hAvant = H.wounds.current;
     const pAvant = pretre.wounds.current;
     const { res, prevu } = frapperEnPrevoyant(banc, E, H, [23, 95]);
@@ -114,7 +114,7 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
   });
 });
 
-/** Variante Aux Armes : la sévérité se tire au résolveur, sans étape (`critSeverityInSeam`). AA 07. */
+/** AA 07 */
 describe('coup encaissé hors bataille sous `combat-aa-blessures: aa` (#3892)', () => {
   it('le coup qui fait tomber à 0 inflige la Blessure critique : AA 07 l.36', () => {
     const { banc, H, E } = horsBataille(testScene());
@@ -122,6 +122,7 @@ describe('coup encaissé hors bataille sous `combat-aa-blessures: aa` (#3892)', 
     H.wounds.current = 1;
     const res = frapper(banc, E, H, [23, 95, 50, 50]);
     expect(res.woundsLost!).toBeGreaterThanOrEqual(1);
+    draineCascade(banc.getState);
     expect(H.criticalWounds).toBe(1);
   });
 

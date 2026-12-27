@@ -4,7 +4,7 @@ import { armesChoisissables, findCreatureById, findTrappingById } from '../../da
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { attackModifiers, combatBaseValue, resolveMelee } from '../../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import { desEnSuite } from '../../engine/dice.testkit';
+import { desEnSuite, desDe } from '../../engine/dice.testkit';
 import { meleeReachRank, reachTiles } from '../../engine/engagement';
 import { loadoutSetActive, recomputeLoadout } from '../../engine/items';
 import { ligneDe } from '../../engine/modLine.testkit';
@@ -300,14 +300,14 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
 
 describe('le total imprimé d’une arme de fiche comprend ce que ses Qualités ajoutent à plat (LDB 85 l.35 ; LSS 23 l.23-29 ; DPG 34 l.15)', () => {
   /** Ce que le coup de Kazgar inflige au-delà de son DR, sa grande hache portant aussi `gagnees`, sa magie endormie par `sommeil`. */
-  const horsDR = (gagnees: QualityInstance[] = [], sommeil?: string): number => {
+  const horsDR = (gagnees: QualityInstance[] = [], sommeil?: QualityInstance['id']): number => {
     const kazgar = { ...porteur('kazgar-rognisson'), pos: { x: 0, y: 0 } };
     const hache = kazgar.items!.find((i) => i.trappingId === 'grande-hache')!;
     hache.qualities = [...hache.qualities, ...gagnees];
-    hache.magieEndormie = sommeil;
+    hache.magieEndormie = sommeil === undefined ? undefined : { category: 'qualities', id: sommeil };
     recomputeLoadout(kazgar);
     const cible = combattantDeTest({ id: 'cible', kind: 'ennemi', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60) });
-    const coup = resolveMelee(kazgar, cible, kazgar.weapons.find((w) => w.uid === hache.uid)!, desEnSuite([12], { ensuite: 50 }), { defense: 'aucune', location: 'corps' });
+    const coup = resolveMelee(kazgar, cible, kazgar.weapons.find((w) => w.uid === hache.uid)!, desDe(desEnSuite([12], { ensuite: 50 })), { defense: 'aucune', location: 'corps' });
     return coup.damage! - coup.netSL;
   };
 

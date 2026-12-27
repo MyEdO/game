@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { dessinerLesCompagnies, type MarquesDesCompagnies } from './compagnies';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
-import { piedsDesPions, pointDeLEndroit } from '../../src/hote/projection';
+import { MINUTES_PER_DAY } from '../../src/engine/clock';
+import { piedsDesPions, pointDeLEndroit, quandDuMonde } from '../../src/hote/projection';
 import { EMBLEME_DE_FIXTURE, MOTIFS } from './carte.testkit';
 
 const [LANCIERS, GARDE, COLONNE] = MONDE.compagnies;
@@ -60,6 +61,19 @@ describe('le calque des compagnies (`dessinerLesCompagnies`)', () => {
   it('chaque pion garde sa taille à l’écran : sa taille au plan divisée par le zoom du niveau', () => {
     const largeur = (niveau: number) => Number(calque(niveau).querySelector('.pion-de-compagnie .effectif')!.getAttribute('style')!.match(/[\d.]+/)![0]);
     expect(largeur(2)).toBeCloseTo(largeur(0) / 4, 9);
+  });
+});
+
+describe('une compagnie que la bande ne voit plus (MyEdO/game#7875)', () => {
+  it('son pion est pâli et daté du jour où elle l’a vue ; celui d’une compagnie en vue, ni l’un ni l’autre', () => {
+    const monde = { ...MONDE, compagnies: MONDE.compagnies.map((c) => (c.id === GARDE.id ? { ...c, membres: [], effectif: 7, vueLe: 3 * MINUTES_PER_DAY } : c)) };
+    const racine = document.createElement('div');
+    racine.innerHTML = `<svg>${dessinerLesCompagnies(monde, 0, 1, MARQUES)}</svg>`;
+    const lu = (id: string) => {
+      const pion = racine.querySelector(`.pion-de-compagnie[data-compagnie="${id}"]`)!;
+      return [pion.classList.contains('hors-de-vue'), pion.querySelector('.vue-le')?.textContent, pion.querySelector('.effectif')!.textContent];
+    };
+    expect([lu(GARDE.id), lu(LANCIERS.id)]).toEqual([[true, quandDuMonde(3 * MINUTES_PER_DAY), '7'], [false, undefined, '2']]);
   });
 });
 

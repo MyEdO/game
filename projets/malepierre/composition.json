@@ -1,5 +1,128 @@
 {
  "modifications": {
+  "activities": {
+   "revenus": {
+    "contexts": []
+   },
+   "revenus-5e": {
+    "contexts": []
+   },
+   "mendier": {
+    "contexts": []
+   }
+  },
+  "creatures": {
+   "rat-geant": {
+    "embauche": {
+     "semaines": 30
+    }
+   },
+   "jeune-skaven": {
+    "embauche": {
+     "semaines": 50
+    }
+   },
+   "skaven": {
+    "embauche": {
+     "semaines": 80
+    }
+   },
+   "coureur-nocturne": {
+    "embauche": {
+     "semaines": 120
+    }
+   },
+   "coureur-d-egouts": {
+    "embauche": {
+     "semaines": 180
+    }
+   },
+   "rat-ogre": {
+    "embauche": {
+     "semaines": 300
+    }
+   },
+   "gobelin": {
+    "embauche": {
+     "semaines": 40
+    }
+   },
+   "squig": {
+    "embauche": {
+     "semaines": 100
+    }
+   },
+   "archer-orc": {
+    "embauche": {
+     "semaines": 130
+    }
+   },
+   "guerrier-orc": {
+    "embauche": {
+     "semaines": 140
+    }
+   },
+   "chamane-orc-sauvage": {
+    "embauche": {
+     "semaines": 180
+    }
+   },
+   "troll": {
+    "embauche": {
+     "semaines": 300
+    }
+   },
+   "zombie": {
+    "embauche": {
+     "semaines": 50
+    }
+   },
+   "goule-de-crypte": {
+    "embauche": {
+     "semaines": 80
+    }
+   },
+   "loup-funeste": {
+    "embauche": {
+     "semaines": 100
+    }
+   },
+   "necromancien": {
+    "embauche": {
+     "semaines": 160
+    }
+   },
+   "vampire": {
+    "embauche": {
+     "semaines": 300
+    }
+   },
+   "cultiste-du-chaos": {
+    "embauche": {
+     "semaines": 60
+    }
+   },
+   "mutant": {
+    "embauche": {
+     "semaines": 80
+    }
+   },
+   "gor": {
+    "embauche": {
+     "semaines": 140
+    }
+   },
+   "sorcier-du-chaos": {
+    "embauche": {
+     "semaines": 180
+    }
+   },
+   "chien-de-chasse": {
+    "embauche": {
+     "semaines": 50
+    }
+   }
+  },
   "factions": {
    "repurgateurs": {
     "especes": [

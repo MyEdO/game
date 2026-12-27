@@ -2,13 +2,15 @@ import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { activeCombatant, aiCreatureFreeAttacks, resolveRoundBoundary, runEnemyAI } from './combatFlow';
+import { activeCombatant, aiCreatureFreeAttacks, resolveRoundBoundary } from './combatFlow';
+import type { Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 
 import { areGrappling, empoigner, membreDeLaPrise } from '../engine/grapple';
 import { setCadence } from '../engine/cadence';
 import { draineCascade } from './cascade.testkit';
+import { jouerPourLIA } from './cascade';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { reluDans } from './combatDeTest.testkit';
@@ -43,6 +45,12 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     banc.setState({ battle: { ...b, turn: b.order.indexOf(E.id), acted: false } });
     return { H: reluDans(banc.getState, H), E: reluDans(banc.getState, E) };
   }
+
+  /** L'IA arme l'attaque de trait `attaque` de `E` et clique `H`. */
+  const jouerLAttaque = (E: Combatant, attaque: string, H: Combatant) => jouerPourLIA(banc.getState, E.id, (a) => {
+    a.armerLAttaque(attaque);
+    a.cliquerLaCase({ ...H.pos! }, H.id, { confirm: true });
+  });
 
   it('Morsure : touche, dégâts infligés, Action NON consommée (gratuite)', () => {
     banc.getState().ensemencerLeTirage(2);
@@ -178,16 +186,16 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     const smoke = (banc.getState().battle!.zones ?? []).find((z) => z.blocksLoS)!;
     expect(smoke).toBeTruthy();
     expect(smoke.tiles.length).toBeGreaterThan(0);
-    expect(smoke.rounds).toBe(4); // durée = Bonus d'Endurance (40 → 4)
+    expect(smoke.duration).toEqual({ scale: 'rounds', left: 4 }); // durée = Bonus d'Endurance (40 → 4)
     expect(smoke.tiles.some((s) => s.x === H.pos!.x && s.y === H.pos!.y)).toBe(true); // la cible est dans la fumée
   });
 
   it('Fumée : −1 Round par frontière de Round, dissipation à 0, dite par la zone', () => {
     setup();
     const b0 = banc.getState().battle!;
-    banc.setState({ battle: { ...b0, zones: [{ label: 'Fumée', tiles: [{ x: 5, y: 5 }], rounds: 2, blocksLoS: true }] } });
+    banc.setState({ battle: { ...b0, zones: [{ label: 'Fumée', tiles: [{ x: 5, y: 5 }], duration: { scale: 'rounds', left: 2 }, blocksLoS: true }] } });
     resolveRoundBoundary(banc.getState, banc.setState);
-    expect(banc.getState().battle!.zones).toEqual([{ label: 'Fumée', tiles: [{ x: 5, y: 5 }], rounds: 1, blocksLoS: true }]);
+    expect(banc.getState().battle!.zones).toEqual([{ label: 'Fumée', tiles: [{ x: 5, y: 5 }], duration: { scale: 'rounds', left: 1 }, blocksLoS: true }]);
     const l0 = banc.getState().battle!.log.length;
     resolveRoundBoundary(banc.getState, banc.setState);
     expect(banc.getState().battle!.zones ?? []).toEqual([]); // épuisée → dissipée
@@ -205,28 +213,28 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     const l0 = banc.getState().battle!.log.length;
     aiCreatureFreeAttacks(banc.getState, E);
     expect(banc.getState().battle!.log.slice(l0).map((e) => e.entree).filter((e) => e.sorte === 'zone'))
-      .toEqual([{ sorte: 'zone', zone: { libelle: 'Fumée' }, issue: 'posee', rounds: 4, bloqueLaVue: true }]);
+      .toEqual([{ sorte: 'zone', zone: { libelle: 'Fumée' }, issue: 'posee', duree: { rounds: 4 }, bloqueLaVue: true }]);
   });
 
-  it('Regard pétrifiant, joué au tour de l’IA par le geste du joueur : dépense tout l’Avantage, marge ≥ 6 DR → cible Pétrifiée', () => {
+  it('Regard pétrifiant, joué par l’IA par le geste du joueur : dépense tout l’Avantage, marge ≥ 6 DR → cible Pétrifiée', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     E.traits = [{ id: 'regard-petrifiant' }]; poserLElan(E, 6); E.characteristics['capacite-de-tir'] = 90; // +6 DR d'Avantage + CT élevée
     H.characteristics.initiative = 1; H.skills = H.skills.filter((s) => s.id !== 'initiative');
-    runEnemyAI(banc.getState, banc.setState, E.id);
+    jouerLAttaque(E, 'regard-petrifiant', H);
     banc.avancer(4000);
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.conditions.some((c) => c.id === 'petrifie') || h.wounds.current === 0).toBe(true);
     expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.advantage).toBe(0); // tout dépensé
   });
 
-  it('Étreinte glaciale, jouée au tour de l’IA par le geste du joueur : 2 Avantages, succès → 1d10+DR Blessures ignorant BE et PA', () => {
+  it('Étreinte glaciale, jouée par l’IA par le geste du joueur : 2 Avantages, succès → 1d10+DR Blessures ignorant BE et PA', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     E.traits = [{ id: 'etreinte-glaciale' }]; poserLElan(E, 2); E.characteristics['capacite-de-combat'] = 90;
     H.armour = { tete: 6, brasG: 6, brasD: 6, corps: 6, jambeG: 6, jambeD: 6 }; // PA ignorés
     const before = H.wounds.current;
-    runEnemyAI(banc.getState, banc.setState, E.id);
+    jouerLAttaque(E, 'etreinte-glaciale', H);
     banc.avancer(4000);
     draineCascade(banc.getState);
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.wounds.current).toBeLessThan(before);

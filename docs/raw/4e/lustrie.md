@@ -810,7 +810,7 @@ Défauts au Source : `Trade (Cartography)` (Lustria 83 l.84) quand la Carrière 
 
 Table : effectTables/poxes-du-chaudron
 
-**Brouillard des pensées**, en voyant la Lustrie pour la première fois, puis chaque semaine jusqu'à un Test réussi. Raté : *Désorientation*. (Lustria 79 l.111, Lustria 79 l.126, Lustria 79 l.128)
+**Brouillard des pensées**, en voyant la Lustrie pour la première fois, puis chaque semaine que tu y passes, jusqu'à un Test réussi. Si tu quittes la Lustrie et que tu y reviens, c'est à refaire. Raté : *Désorientation*. (Lustria 79 l.111, Lustria 79 l.126, Lustria 79 l.128)
 
 | 1d10 | Le Test à faire |
 |---|---|

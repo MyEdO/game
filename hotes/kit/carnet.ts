@@ -117,18 +117,18 @@ function intrigue(i: Entite): string {
 }
 
 /** La page d'un objectif ouvert, d'une rumeur (`rumeur/<id>`, son bloc sans rubrique) ou d'une annonce d'un tableau (`offre/<id>`) : son titre et, pour l'annonce, le geste
- *  qui la prend (`prendre`, fermé par sa raison), puis trois blocs, chacun absent sans rien à dire : son récit (`recit`) ; son
+ *  qui la prend (`prendre`, fermé par sa raison), pour l'objectif celui qui le suit (`suivre`), puis trois blocs, chacun absent sans rien à dire : son récit (`recit`) ; son
  *  contrat, chaque puce valuée en ligne libellé-valeur, son état en étiquette ; le lieu que vise sa condition de solde
  *  (`lieu`) ; l'intrigue qu'il porte (`intrigue`) dessous, le tout défilé. */
 function objectif(o: Entite): string {
-  const prendre = boutonDe(o, 'prendre');
+  const prendre = boutonDe(o, 'prendre') ?? boutonDe(o, 'suivre');
   const recit = texteDe(o, 'recit');
   const puces = pucesDe(o);
   const lieu = puces.find((p) => p.id === 'lieu');
   const etat = puces.find((p) => p.id === 'etat');
   const termes = puces.filter((p) => p !== lieu && p.valeur !== null);
   const menee = o.elements.find((e): e is Entite => e.type === 'entite' && e.id === 'intrigue');
-  const geste = prendre ? plaque(esc(prendre.libelle), gesteDuBouton(prendre), { taille: 'petite', armee: !prendre.refus, fermee: prendre.refus !== null, titre: esc(prendre.refus ?? '') }) : '';
+  const geste = prendre ? plaque(esc(prendre.libelle), gesteDuBouton(prendre), { taille: 'petite', armee: !prendre.refus && !prendre.presse, fermee: prendre.refus !== null, titre: esc(prendre.refus ?? '') }) : '';
   const blocs = `<div class="blocs">${[
     recit ? `<section class="bloc recit">${prose([recit], 'récit de l’objectif')}</section>` : '',
     termes.length || etat ? `<section class="bloc contrat">${etat || (termes.length > 1 && !o.id.startsWith('rumeur/')) ? rubrique({ texte: MOTS.contrat, fin: etat ? etiquette({ texte: esc(etat.libelle), teinte: TEINTE[etat.ton] }) : '' }) : ''}${enLignes(termes)}</section>` : '',

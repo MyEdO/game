@@ -5,14 +5,14 @@ import { effectiveTalents } from '../talentsPossedes';
 import type { PorteurDeTalents, SujetDeLaLigneTests } from '../talentsPossedes';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import type { Combatant, LigneDeDR } from '../types';
-import { isPsychAfflictionActive } from '../psychology';
+import { afflictionsDe, isPsychAfflictionActive } from '../psychology';
 import type { CombatFeature, CombatFeatureCtx } from './types';
 
 /** Capacités de combat présentes sur le combattant, lues de la DONNÉE (`combat`) de ses afflictions psychologiques
  *  actives, au niveau 1, et des talents POSSÉDÉS (`effectiveTalents` : niveau = times ; un talent ACCORDÉ
  *  par un effet actif, op `grantTalent`, au niveau 1 tant que l'effet dure ; un talent SUSPENDU, op
  *  `suppressTalents`, absent). La définition provient du catalogue composé (#563/#564). CRB 021 l.5, l.137 */
-export function featuresOf(c: PorteurDeTalents & Pick<Combatant, 'psychState'>, cat: Catalogue = catalogueDuProcessus()): { def: CombatFeature; ctx: CombatFeatureCtx }[] {
+export function featuresOf(c: Combatant | (PorteurDeTalents & { psychState?: undefined }), cat: Catalogue = catalogueDuProcessus()): { def: CombatFeature; ctx: CombatFeatureCtx }[] {
   const out: { def: CombatFeature; ctx: CombatFeatureCtx }[] = [];
   for (const t of effectiveTalents(c, cat)) {
     const def = entreeDe('talents', t.talentId, cat)?.combat;
@@ -22,7 +22,7 @@ export function featuresOf(c: PorteurDeTalents & Pick<Combatant, 'psychState'>, 
     if (def.parPrise) out.push({ def: def.parPrise[Math.min(t.times, def.parPrise.length) - 1], ctx: { source, level: 1, spec: t.spec } });
   }
   // CRB 041 l.31
-  for (const p of c.psychState ?? []) {
+  for (const p of c.psychState ? afflictionsDe(c, cat) : []) {
     const def = entreeDe('psychologies', p.type, cat)?.combat;
     if (def && isPsychAfflictionActive(p, cat)) out.push({ def, ctx: { source: { kind: 'psychologie', id: p.type }, level: 1 } });
   }

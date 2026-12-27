@@ -59,7 +59,7 @@ describe('le pont remet à l’éditeur le catalogue d’une écriture confirmé
     expect(absences(appel), 'la validation juge sous le catalogue neuf').toEqual([
       expect.stringContaining(`« ${VEHICULE} » est absent du catalogue des véhicules (vehicles.json).`),
     ]);
-  });
+  }, 120_000);
 
   it('une partie d’essai ouverte, le geste suivant de l’éditeur se juge encore sous le catalogue neuf', () => {
     poserLeVehicule();

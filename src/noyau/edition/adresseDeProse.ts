@@ -19,6 +19,7 @@ import { estConteneur, noeudsAuChemin, ouverts, pasDeDonnee, type PointDuChemin 
 import { coupeAuMot } from '../../lib/coupeAuMot.mjs';
 import { jsonCanonique, memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { auChemin, estObjet } from '../../lib/objet.mjs';
+import { memoParIdentite } from '../../lib/memoParIdentite';
 import { memoByRefDeps } from '../monde/sceneMemo';
 import type { ChoixDuContexte } from '../codex/editFields';
 import type { Segment } from './formulaire';
@@ -189,23 +190,34 @@ function avecLAdresse(donnee: unknown, chemin: readonly Segment[], adresse: Desc
   return memeJsonCanonique(ecrit, ici) ? donnee : pose(donnee, porteur, ecrit);
 }
 
+/** Les textes de `sansLAdresse` d'un porteur, par clé d'adresse. */
+const textesSansAdresse = memoParIdentite((_porteur: object) => new Map<Segment, string>());
+
 /** Le porteur `porteur` d'une adresse de clé `cle`, sans elle : ce qui l'identifie hors de son adresse, la prose
- *  qu'elle lui donne comprise. */
+ *  qu'elle lui donne comprise. Un porteur que l'écriture n'a pas touché garde sa référence, et son texte. #6574 */
 const sansLAdresse = (porteur: unknown, cle: Segment): string => {
+  const textes = textesSansAdresse(porteur as object);
+  const lu = textes.get(cle);
+  if (lu !== undefined) return lu;
   const { [cle]: _adresse, ...reste } = porteur as Record<Segment, unknown>;
-  return jsonCanonique(reste);
+  const texte = jsonCanonique(reste);
+  textes.set(cle, texte);
+  return texte;
 };
 
 /** `o` où chaque objet sans adresse que `retires` reconnaît (`sansLAdresse`), qui porte encore exactement la prose que
- *  son adresse lui donnait, la perd (`desc`) ; `o` lui-même si aucun ne la porte. */
-function sansLaProseDesAdressesRetirees(o: unknown, retires: ReadonlyMap<string, Segment>): unknown {
+ *  son adresse lui donnait, la perd (`desc`) ; `o` lui-même si aucun ne la porte. Ce qu'`avant` tient au même chemin, par la
+ *  même référence, n'a rien retiré. */
+function sansLaProseDesAdressesRetirees(o: unknown, avant: unknown, retires: ReadonlyMap<string, Segment>): unknown {
+  if (o === avant) return o;
+  const ici = (cle: string | number): unknown => (estObjet(avant) || Array.isArray(avant) ? (avant as Record<Segment, unknown>)[cle] : undefined);
   if (Array.isArray(o)) {
-    const suite = o.map((e) => sansLaProseDesAdressesRetirees(e, retires));
+    const suite = o.map((e, i) => sansLaProseDesAdressesRetirees(e, ici(i), retires));
     return suite.every((e, i) => e === o[i]) ? o : suite;
   }
   if (!estObjet(o)) return o;
   const objet = o as Record<Segment, unknown>;
-  const enfants = Object.entries(objet).map(([k, v]) => [k, sansLaProseDesAdressesRetirees(v, retires)] as const);
+  const enfants = Object.entries(objet).map(([k, v]) => [k, sansLaProseDesAdressesRetirees(v, ici(k), retires)] as const);
   const neuf = enfants.some(([k, v]) => v !== objet[k]) ? Object.fromEntries(enfants) : objet;
   const { desc: _desc, ...sans } = neuf;
   const cle = 'desc' in neuf ? [...retires].find(([identite, c]) => !(c in neuf) && sansLAdresse(neuf, c) === identite) : undefined;
@@ -237,7 +249,7 @@ export function adressesScellees(schema: unknown, avant: unknown, apres: unknown
     if (!proses.has(cle) && parts.length > 0 && !chapitre) return undefined;
     return avecLAdresse(donnee, chemin, ecrite, proses.has(cle) ? proses.get(cle) : texteResolu(chapitre, ecrite));
   }, apres);
-  return scellee === undefined ? undefined : sansLaProseDesAdressesRetirees(scellee, retires);
+  return scellee === undefined ? undefined : sansLaProseDesAdressesRetirees(scellee, avant, retires);
 }
 
 /** La donnée `donnee`, de schéma `schema`, l'adresse de prose au chemin `chemin` rescellée après relecture : chaque

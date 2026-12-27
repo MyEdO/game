@@ -201,12 +201,12 @@ describe('la Compétence à la place d’une autre (VDM 13 l.469-485)', () => {
       talents: [{ talentId, times: 1 }], skills: [{ id: 'focalisation', spec: vent, characteristic: 'force-mentale', advances: 20 }] as Skills,
     };
   };
-  const PORTEURS = () => collectionDuCatalogue('talents', cat()).flatMap((x) => (x.passive ?? []).flatMap((op) => (op.op === 'competenceALaPlace' ? [{ id: x.id, op }] : [])));
+  const PORTEURS = () => collectionDuCatalogue('talents', cat()).flatMap((x) => (x.passive ?? []).flatMap((op) => (op.op === 'competenceALaPlace' && op.skill ? [{ id: x.id, op, vent: op.skill.spec! }] : [])));
 
   it('les huit Talents d’Empreint, chaque Test remplacé à la valeur de la Focalisation, sa ligne le dit', () => {
     expect(PORTEURS()).toHaveLength(8);
-    for (const { id, op } of PORTEURS()) {
-      const c = porteur(id, op.skill.spec!);
+    for (const { id, op, vent } of PORTEURS()) {
+      const c = porteur(id, vent);
       for (const { skill, characteristic, psych } of op.tests) {
         const sujet = { ...(skill ? { skill } : {}), ...(characteristic ? { characteristic } : {}), ...(psych ? { psych: psych.id } : {}) };
         expect([id, testValue(c, sujet, undefined, cat())]).toEqual([id, 50]);
@@ -224,9 +224,9 @@ describe('la Compétence à la place d’une autre (VDM 13 l.469-485)', () => {
   });
 
   it('une valeur propre meilleure reste, un autre Test aussi', () => {
-    const { id, op } = PORTEURS().find((p) => p.op.tests.some((x) => x.skill))!;
+    const { id, op, vent } = PORTEURS().find((p) => p.op.tests.some((x) => x.skill))!;
     const skill = op.tests.find((x) => x.skill)!.skill!;
-    const c = porteur(id, op.skill.spec!);
+    const c = porteur(id, vent);
     c.skills.push({ ...skill, characteristic: 'intelligence', advances: 40 } as Skills[number]);
     expect(testValue(c, { skill }, undefined, cat())).toBe(70);
     expect(testValueParts(c, { skill }, undefined, cat())).toEqual([]);

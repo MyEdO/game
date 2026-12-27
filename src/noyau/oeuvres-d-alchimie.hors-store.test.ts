@@ -106,7 +106,7 @@ describe('le prisme de pouvoir (VDM 03 l.771-789)', () => {
     banc.actions.poserLePrisme(uid, voie);
     expect(banc.getState().pendingExtendedTest).toMatchObject({ drCible });
     for (let i = 0; i < 20 && banc.getState().pendingExtendedTest; i++) tester(1);
-    expect(ventsDominants(magieDuLieu(banc.getState()))).toEqual(dominants);
+    expect(ventsDominants(magieDuLieu(banc.getState(), banc.getState().party[0]))).toEqual(dominants);
     expect(poses(uid)).toHaveLength(2);
   });
 
@@ -117,7 +117,7 @@ describe('le prisme de pouvoir (VDM 03 l.771-789)', () => {
     expect(poses(uid).map((c) => [c.geste.args[1], !c.refus])).toEqual([['attirer', true], ['alterer', true]]);
     banc.actions.poserLePrisme(uid, 'alterer');
     for (let i = 0; i < 20 && banc.getState().pendingExtendedTest; i++) tester(1);
-    const env = magieDuLieu(banc.getState());
+    const env = magieDuLieu(banc.getState(), banc.getState().party[0]);
     expect(env.refraction).toEqual({ de: { id: 'vie' }, vers: { id: 'feu' }, echange: true });
     const feu = { domainId: { id: 'feu' } } as SpellLike;
     const focalise = (lieu: MagicEnvironment) => [sommeDesModificateursDR(lignesDuTestDeMagie(banc.getState().party[0], 'focalisation', 'toujours', { spell: feu, sea: { atSea: true }, env: lieu })),

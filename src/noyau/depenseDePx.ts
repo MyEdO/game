@@ -22,6 +22,7 @@ import {
   refKey,
   talentMaxReached,
 } from '../engine/careerSlots';
+import { domaineOuvertAuxGroupes, groupesDe } from '../engine/groups';
 import {
   eligibleTalent,
   spellCost,
@@ -72,7 +73,7 @@ function refusDeCompetenceHorsCarriere(hero: Combatant, competence: RefDesignee,
 }
 
 /** Refus d'acquérir le Talent (id, spec) propre au Talent : prise fermée (`refusDeLaPrise`), puis Domaine
- *  arcanique refusé (`arcaneDomainGate`, LDB 46 l.177), après l'accès réservé du Talent (`when`), dont chaque Condition manquante est nommée (HEPG 35 l.37). Verdict UNIQUE d'`acheterLeTalent` et de la vue
+ *  arcanique réservé à d'autres Groupes (`domaineOuvertAuxGroupes`, TT 11 l.25-57) ou refusé (`arcaneDomainGate`, LDB 46 l.177), après l'accès réservé du Talent (`when`), dont chaque Condition manquante est nommée (HEPG 35 l.37). Verdict UNIQUE d'`acheterLeTalent` et de la vue
  *  d'avancement ; le combat et les PX se refusent à part (`refusDepensePx`). */
 export function refusDAcquerirLeTalent(hero: Combatant, talentId: string, spec: string | undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const quoi = { talent: { id: talentId, spec } };
@@ -83,6 +84,7 @@ export function refusDAcquerirLeTalent(hero: Combatant, talentId: string, spec: 
   const manque = when ? conditionsManquantes(when, { flags: {}, gameTime: 0, party: [hero], caster: porteur }, cat) : [];
   if (manque.length) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: { motif: 'conditionsManquantes', texte: dataLabel(garanti(refus, talentId, 'refus du Talent').texte), manque } };
   if (spec == null || !grantsArcaneDomain) return null;
+  if (!domaineOuvertAuxGroupes(spec, groupesDe(hero, cat), cat)) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: { motif: 'interditALEspece' } };
   const gate = arcaneDomainGate(hero, spec, cat);
   return gate.ok ? null : { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: gate.reason };
 }

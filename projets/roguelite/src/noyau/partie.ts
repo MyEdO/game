@@ -183,7 +183,7 @@ export function combattreEnAuto(groupe: readonly Combatant[], ennemis: readonly 
   const scene = areneDuCombat({ effectif: groupe.length, adversaires: ennemis.map((id) => ({ creature: { id } })), lumiere: lieu.lumiere, terrain: lieu.terrain, lisiere: lieu.lisiere, victoire });
   const o = ouvrirLaPartieAuto(graine, () => ({ party: groupe.map((h) => structuredClone(h)), scene, projet: null, combatDirect: RENCONTRE_DE_L_ARENE }), cat);
   try {
-    const issue = jouerLeCombat(o, [o.lancement], { choisir: choisirSansJoueur });
+    const issue = jouerLeCombat(o, [o.lancement]);
     return issue.issue === 'victoire' ? { ...issue, groupe: ramasser(groupe, issue.groupe, issue.auSol) } : issue;
   } finally {
     o.partie.fermer();
@@ -246,7 +246,7 @@ export function ramassageDesLots(o: PartieAuGroupe): (close: RencontreClose) => 
 
 /** Joue sans écran, jusqu'à son issue, le combat entré dans la partie de la compagnie (`entrerEnCombat`), le résultat de
  *  son entrée non repris (`jouerLeCombat`), sans joueur aux choix sans défaut (`choisirSansJoueur`). */
-export const jouerLeCombatDansLaPartie = (o: PartieAuGroupe, entree: Resultat): IssueDuCombat => jouerLeCombat(o, [entree], { choisir: choisirSansJoueur });
+export const jouerLeCombatDansLaPartie = (o: PartieAuGroupe, entree: Resultat): IssueDuCombat => jouerLeCombat(o, [entree]);
 
 /** Ouvre la partie (`ouvrirLaPartieAuto`) sous le catalogue `cat` et en reprend les jetons de son lancement ; chaque
  *  résultat reçu passe d'abord à `ecouter`. */

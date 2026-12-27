@@ -18,6 +18,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { flowPorteUneOp } from '../engine/flowCore';
 import type { GameOp } from '../engine/ops';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { spellEffectOps } from '../engine/flowCore';
 import { drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { naitreDOffice } from './cascade.testkit';
@@ -52,8 +53,8 @@ describe('L11 — zones persistantes posées par les sorts', () => {
     castCommitZone(banc.getState, banc.setState, T.pos!);
     const wall = (banc.getState().battle!.zones ?? []).find((z) => z.label === 'Mur de feu')!;
     expect(wall).toBeTruthy();
-    expect(wall.rounds).toBe(4); // (BFM 4) Rounds
-    expect(wall.onCross?.some((o) => o.op === 'condition' && o.id.id === 'en-flammes')).toBe(true);
+    expect(wall.duration).toEqual({ scale: 'rounds', left: 4 }); // (BFM 4) Rounds
+    expect(spellEffectOps(wall.onCross).some((o) => o.op === 'condition' && o.id.id === 'en-flammes')).toBe(true);
     // axe O→E → mur VERTICAL passant par le point ; longueur : BFM 4 m + 6 DR alloués / 2 × 4 m = 16 m → 8 cases
     expect(wall.tiles.every((t) => t.x === 10)).toBe(true);
     expect(wall.tiles).toHaveLength(8);
@@ -70,7 +71,7 @@ describe('L11 — zones persistantes posées par les sorts', () => {
     castCommitZone(banc.getState, banc.setState, { x: 8, y: 10 });
     const zone = (banc.getState().battle!.zones ?? []).find((z) => z.label === 'Forêt d\'épines')!;
     expect(zone).toBeTruthy();
-    const empetreOp = zone.onCross?.find((o): o is Extract<GameOp, { op: 'condition' }> => o.op === 'condition' && o.id.id === 'empetre');
+    const empetreOp = spellEffectOps(zone.onCross).find((o): o is Extract<GameOp, { op: 'condition' }> => o.op === 'condition' && o.id.id === 'empetre');
     expect(empetreOp?.escapeStrength).toEqual({ charOf: 'force-mentale' });
   });
 
@@ -88,12 +89,13 @@ describe('L11 — zones persistantes posées par les sorts', () => {
     // Géométrie : héros adjacent au porteur = couvert vs un tireur lointain…
     const ally = { ...caster, id: 'ally', activeEffects: [], pos: { x: 6, y: 10 } } as Combatant;
     const combatants = [caster, ally, T];
+    const ARC = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, qualities: [], organicProjectile: true } as unknown as Weapon;
     const terre = banc.getState().scene;
     const mer = { ...terre!, metresPerTile: 10 };
-    expect(wardedAgainst(combatants, T, ally, 'arrowWard', terre)).toBe(true);
+    expect(wardedAgainst(combatants, T, ally, ARC, terre, banc.getState().catalogue)).toBe(true);
     // …mais un attaquant DANS la zone n'est pas gêné (le projectile n'« entre » pas).
     const inside = { ...T, id: 'in', pos: { x: 5, y: 11 } } as Combatant;
-    expect(wardedAgainst([caster, ally, inside], inside, ally, 'arrowWard', terre)).toBe(false);
+    expect(wardedAgainst([caster, ally, inside], inside, ally, ARC, terre, banc.getState().catalogue)).toBe(false);
     // ÉCHELLE DE LA SCÈNE (#1507) : l'aura reste chiffrée en MÈTRES, et sa conversion en cases est la
     // primitive partagée (`porteeEnCases`, plancher d'UNE case — formule verrouillée par
     // `echelle-de-scene.test.ts`). Avec la ZdE du RAW (4 m de DIAMÈTRE → 2 m de rayon), ce rayon tient
@@ -101,10 +103,10 @@ describe('L11 — zones persistantes posées par les sorts', () => {
     // contraste « couvert à terre, découvert en mer » que ces lignes montraient tenait à un rayon de
     // 4 m — la zone DOUBLÉE que ce lot corrige (LDB 47 l.28 : une ZdE est un diamètre).
     const loin = { ...caster, id: 'loin', activeEffects: [], pos: { x: 7, y: 10 } } as Combatant;
-    expect(wardedAgainst([caster, loin, T], T, loin, 'arrowWard', terre)).toBe(false);
-    expect(wardedAgainst([caster, loin, T], T, loin, 'arrowWard', mer)).toBe(false);
+    expect(wardedAgainst([caster, loin, T], T, loin, ARC, terre, banc.getState().catalogue)).toBe(false);
+    expect(wardedAgainst([caster, loin, T], T, loin, ARC, mer, banc.getState().catalogue)).toBe(false);
     // …et la case ADJACENTE au porteur reste couverte à toute échelle (plancher d'UNE case).
-    expect(wardedAgainst(combatants, T, ally, 'arrowWard', mer)).toBe(true);
+    expect(wardedAgainst(combatants, T, ally, ARC, mer, banc.getState().catalogue)).toBe(true);
   });
 
   it('gabarit de zone : 4 m de rayon = 2 cases à 2 m/case, 0 case à 10 m/case', () => {
@@ -134,7 +136,7 @@ describe('L11 — zones persistantes posées par les sorts', () => {
     applyCast(banc.getState, banc.setState, PASSE, caster, [T], findSpellById('grands-feux-d-u-zhul')!, ok, true);
     const fire = (banc.getState().battle!.zones ?? []).find((z) => z.label === "Grands feux d'U'Zhul")!;
     expect(fire).toBeTruthy();
-    expect(fire.rounds).toBe(4); // (BFM) Rounds
+    expect(fire.duration).toEqual({ scale: 'rounds', left: 4 }); // (BFM) Rounds
     expect(flowPorteUneOp(fire.perRound!, (o) => o.op === 'wounds' && o.ignoreAP === true)).toBe(true);
     expect(fire.tiles).toHaveLength(9);
     expect(fire.tiles.some((t) => t.x === 10 && t.y === 10)).toBe(true);

@@ -9,6 +9,7 @@ import { engage } from '../engine/engagement';
 import type { Weapon } from '../engine/types';
 import type { Dir8 } from '../geometry/dir8';
 import { PASSE } from './laissezPasser.testkit';
+import { jeterLeD100 } from './battleRng.testkit';
 
 const EPEE = { label: 'Épée', type: 'melee', subType: 'base', qualities: [], damage: { flat: 4 } } as unknown as Weapon;
 
@@ -41,7 +42,7 @@ describe('une créature de deux cases de côté', () => {
 
   it('le coup les tourne l’un vers l’autre', () => {
     const { banc, ogre, homme } = contact('S', { x: 6, y: 4 });
-    const { res, weapon } = resolveAttack(banc.getState, homme, ogre, EPEE)!;
+    const { res, weapon } = resolveAttack(banc.getState, homme, ogre, EPEE, jeterLeD100)!;
     applyAttackResult(banc.getState, banc.setState, homme, ogre, weapon, res, { suite: { passe: PASSE } });
     expect(banc.getState().facing).toMatchObject({ homme: 'S', ogre: 'N' });
   });

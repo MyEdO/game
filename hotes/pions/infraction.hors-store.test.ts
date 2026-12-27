@@ -9,7 +9,8 @@ import { fenetreDuCombat } from '../../src/hote/fenetreDeCombat';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { casesAtteignables, champDuClic, cleDeLaCase, projeter } from '../../src/hote/projection';
 import { zoneSousLeCurseur } from '../../src/noyau/combatFlow';
-import { poserLaMain } from './mainDuJoueur';
+import { montrerLaZone, poserLaMain } from './mainDuJoueur';
+import { t } from '../../src/i18n';
 import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { mettreUneZoneEnPose, ouvrirUneInfraction, PRIX_DU_NAIN } from '../../src/scenes/infractionDeTest.testkit';
 
@@ -49,7 +50,7 @@ it('sur une scène à cases, chaque case où la zone se pose se clique, un comba
   const cles = Array.from({ length: w * h }, (_, i) => ({ x: i % w, y: Math.floor(i / w) }));
   const [plateau, chrome, main] = [0, 1, 2].map(() => document.createElement('div'));
   const combattants = jeu().battle!.combatants;
-  plateau.innerHTML = cles.map(({ x, y }) => `<i class="case" data-cle="${cleDeLaCase(x, y, 0)}"></i>`).join('') + combattants.map((c) => `<i class="pion camp-${c.kind === 'heros' ? 'heros' : 'ennemis'}" data-id="${c.id}"></i>`).join('');
+  plateau.innerHTML = `<svg class="plateau-sol">${cles.map(({ x, y }) => `<path class="case" data-cle="${cleDeLaCase(x, y, 0)}" d="M0 0"/>`).join('')}</svg>` + combattants.map((c) => `<i class="pion camp-${c.kind === 'heros' ? 'heros' : 'ennemis'}" data-id="${c.id}"></i>`).join('');
   const poser = () => poserLaMain(plateau, chrome, main, { partie: { etat: jeu }, lignes: 0 } as never, null as never, null, DESSINS, null);
   const jouables = () => [...plateau.querySelectorAll<HTMLElement>('.case[data-jeu]')];
   poser();
@@ -57,6 +58,14 @@ it('sur une scène à cases, chaque case où la zone se pose se clique, un comba
   expect(valides.length).toBeGreaterThan(0);
   expect(jouables().map((c) => c.dataset.cle)).toEqual(valides);
   for (const { id } of combattants) expect(plateau.querySelector<HTMLElement>(`.pion[data-id="${id}"]`)!.dataset.jeu, id).toContain('cliquerLaCase');
+  expect(main.querySelector('.avis-de-la-scene.consigne')?.textContent, 'la carte dit ce qu’elle attend').toContain(t('consigne.poseDeLaZone'));
+  const nain = plateau.querySelector<HTMLElement>(`.pion[data-id="${combattants.find((c) => c.groups?.includes('nain'))!.id}"]`)!;
+  const surLeNain = zoneSousLeCurseur(jeu, JSON.parse(nain.dataset.jeu!).args[0])!;
+  montrerLaZone(plateau, jeu(), nain);
+  expect(plateau.querySelectorAll('.zone-visee path')).toHaveLength(surLeNain.cases.length);
+  expect(jouables().find((c) => c.dataset.bulle?.includes('Nain'))?.dataset.bulle, 'qui serait touché, le lanceur compris').toMatch(/^Touche /);
+  montrerLaZone(plateau, jeu(), null);
+  expect(plateau.querySelector('.zone-visee')).toBeNull();
   const loin = jouables().find((c) => !zoneSousLeCurseur(jeu, JSON.parse(c.dataset.jeu!).args[0])!.cases.some((z) => combattants.some((k) => k.pos!.x === z.x && k.pos!.y === z.y)))!;
   const { type, args } = JSON.parse(loin.dataset.jeu!) as { type: 'cliquerLaCase'; args: Parameters<ReturnType<typeof jeu>['cliquerLaCase']> };
   jeu()[type](...args);

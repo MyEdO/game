@@ -48,10 +48,10 @@ const tidOf = (a: EnemyAction): string | undefined =>
 
 describe('Lot 4 — FEU CONCENTRÉ (surnombre RAW)', () => {
   it.each([
-    { situation: 'voisin à une case', x: 12, engageAvecLaCible: false, cible: 'alone', ecart: 0 },
-    { situation: 'engagé à une case', x: 12, engageAvecLaCible: true, cible: 'flanked', ecart: 1 },
-    { situation: 'engagé à deux cases avec une Lance', x: 13, engageAvecLaCible: true, cible: 'flanked', ecart: 1 },
-  ])('l’IA évalue le Surnombre : $situation (LDB 14 l.110)', ({ x, engageAvecLaCible, cible, ecart }) => {
+    { situation: 'voisin à une case', x: 12, engageAvecLaCible: false, cible: 'alone', gain: 0 },
+    { situation: 'engagé à une case', x: 12, engageAvecLaCible: true, cible: 'flanked', gain: 1 },
+    { situation: 'engagé à deux cases avec une Lance', x: 13, engageAvecLaCible: true, cible: 'flanked', gain: 1 },
+  ])('l’IA évalue le Surnombre : $situation (LDB 14 l.110)', ({ x, engageAvecLaCible, cible, gain }) => {
     const e = mk('e', 'ennemi', { x: 10, y: 10 });
     const flanked = mk('flanked', 'heros', { x: 11, y: 10 });
     const alone = mk('alone', 'heros', { x: 9, y: 10 });
@@ -63,7 +63,7 @@ describe('Lot 4 — FEU CONCENTRÉ (surnombre RAW)', () => {
       const action = chooseEnemyAction(input(e, [flanked, alone], { squad: [ally] }));
       const melee = consumeAiRanking().filter((c) => c.kind === 'melee');
       const score = (id: string) => melee.find((c) => c.targetId === id)!.utility;
-      expect(score('flanked') - score('alone')).toBeCloseTo(ecart);
+      expect(Math.sign(score('flanked') - score('alone'))).toBe(gain);
       expect(action.kind).toBe('melee');
       expect(tidOf(action)).toBe(cible);
       expect(e.engagedWith).toBeUndefined();

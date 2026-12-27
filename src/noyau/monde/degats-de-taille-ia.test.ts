@@ -3,7 +3,7 @@
  * LDB 85 l.35, l.340, l.361 ; CRB 115 l.218-226, l.294-300
  */
 import { describe, it, expect } from 'vitest';
-import { expectedDamage, hitProbability } from './aiSpellValue';
+import { expectedDamage } from './aiSpellValue';
 import { creatureToCombatant } from './spawn';
 import { armeDeMainPrincipale, resolveMeleePassive } from '../../engine/combat';
 import { drFixe, verdictFixe } from '../../engine/tests.testkit';
@@ -30,8 +30,10 @@ const CRB = sousLesTaillesDuCoup(banc, '5e');
 const LAME: Weapon = { label: 'Lame de test', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], sizeless: true };
 const frappeur = (size: SizeCategory, over: Partial<Combatant> = {}) => combattantDeTest({ id: 'a', size, characteristics: { force: 40, 'capacite-de-combat': 50 }, ...over } as never);
 const cible = combattantDeTest({ id: 'c', size: 'moyenne', characteristics: { endurance: 30 } } as never);
+/** La cible livrée au coup : la touche y est acquise. LDB 12 l.160 */
+const livree: Combatant = { ...cible, conditions: [{ id: 'inconscient', value: 1 }] };
 /** Les Blessures d'un coup qui touche, telles que l'IA les espère. */
-const touche = (cat: typeof CRB, a: Combatant, gratuite?: true) => expectedDamage(a, cible, LAME, { kind: 'melee', gratuite }, cat) / hitProbability(a, cible, LAME, { kind: 'melee' }, cat);
+const touche = (cat: typeof CRB, a: Combatant, gratuite?: true) => expectedDamage(a, livree, LAME, { kind: 'melee', gratuite }, cat);
 /** Les Blessures d'un coup joué, au DR moyen de l'IA près : l'écart entre deux Tailles est celui de la part de Taille. */
 const joue = (cat: typeof CRB, a: Combatant, gratuite?: true) => resolveMeleePassive(a, cible, LAME, { roll: 30, target: 50, success: verdictFixe(true), sl: drFixe(2), isDouble: false }, { catalogue: cat }, 'corps', [], gratuite && { gratuite }).woundsLost!;
 

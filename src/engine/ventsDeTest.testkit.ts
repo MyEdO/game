@@ -34,6 +34,18 @@ export const SORT_B = sort('sort-b-de-test', DOMAINE_B.id);
 /** Un Sort d'Arcane commun, qu'alimente tout Vent. */
 export const SORT_COMMUN = sort('sort-commun-de-test');
 
+/** Le contrecoup de la Sorcellerie, sous sa règle optionnelle. LDB 49 l.5 */
+export const CONTRECOUP_DE_SORCELLERIE = { gatedByRule: { id: 'magie-sorcellerie' }, sansComposant: 'mineure', composantSansEffet: true, corruptionParTirage: 1 } as const satisfies Domaine['contrecoup'];
+/** Le contrecoup de Dhar à la 4e. EDOC 13 l.230-232 */
+export const CONTRECOUP_DE_DHAR = {
+  toutSortCanalise: true, pasDeSurincantation: 1,
+  chiffres: [
+    { quand: { valeur: 88 }, zone: { rayon: { charOf: 'force-mentale' }, onlyGroups: ['vivant'] }, ops: [{ op: 'corruptionExposure', level: 'majeure' }], imparfaite: 'majeure' },
+    { quand: { contient: 8 }, zone: { rayon: { charOf: 'force-mentale' }, onlyGroups: ['vivant'] }, ops: [{ op: 'corruptionExposure', level: 'mineure' }], imparfaite: 'mineure' },
+    { quand: { double: true }, ops: [{ op: 'corruptionExposure', level: 'mineure' }] },
+  ],
+} satisfies Domaine['contrecoup'];
+
 /** Le catalogue `fond` sous les règles `regles`, ses Domaines et Sorts étendus des fixtures des deux Vents et de `sorts`. */
 export function catalogueDesVents(fond: Catalogue, regles: Composition['regles'], ...sorts: readonly Sort[]): Catalogue {
   const livre = livreDe(fond);

@@ -5,8 +5,8 @@
  */
 import { type PlayerText } from '../../i18n/playerText';
 import type { z } from 'zod';
-import { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../../engine/fabriqueDId';
-import { idDuPretire, type IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
+import { fabriqueLocale, idDuGenre, type FabriqueDId, type FabriqueDuRoster } from '../../engine/fabriqueDId';
+import { GENRE_DU_HEROS, idDuPretire, type IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant } from '../../engine/types';
 import { fromBrass, gainDeStatut, type Money } from '../../engine/money';
@@ -14,7 +14,7 @@ import { actorStatus, statutTenu, type PorteurDeStatut } from '../../engine/soci
 import type { Jeu } from '../etat';
 import type { Intention } from '../partie';
 import type { RosterEntry } from '../persistance/roster';
-import type { IdDeCompagnie, IdDeHeros, IdDeHerosPlace, IdDePlanDeCarriere, IdDePretire } from '../designations';
+import type { IdDeCompagnie, IdDeHeros, IdDeHerosPlace, IdDOrigine, IdDePlanDeCarriere, IdDePretire } from '../designations';
 import type { HorsDesignation } from '../actionsDuNoyau';
 import { decidingSeat, refusDeDecisionDeGroupe } from '../netOwnership';
 import {
@@ -64,6 +64,7 @@ import type { RaisonDuRefus } from '../../engine/journal';
 import { cleDeProgression, type Coeur } from '../../engine/modeleDeProgression';
 import { sourceAuxFaces, type JetDeSource } from '../rollSeam';
 import type { FacesDeNaissance, SourceDeDes } from '../../engine/dice';
+import type { TirageDuGenerateur } from '../../data/schemas/grammaire/generateur';
 import { tirerLePlan, type GesteDuBrouillon } from './vueDeLaCreation';
 
 /** La fiche de recrutement peut prévoir des spécialisations et des objets hors de sa dotation de création. */
@@ -87,7 +88,8 @@ export function refusDuBudget(b: BudgetDEngagement): RaisonDuRefus | null {
 /** Un brouillon de création engagé : l'id du héros qu'il bâtit posé quand le roster du siège le garde (absent : un id
  *  neuf), l'id de son entrée de roster quand ce n'est pas le sien (`Combatant.idDeRoster`), le plan de carrière qu'il
  *  suit (`Combatant.planDeCarriere`), l'initialisation de sa fiche de recrutement, le niveau de sa carrière où il
- *  entre (absent : le premier) ou son budget, qui le porte au niveau qu'il atteint (`niveauDeLEngagement`). */
+ *  entre (absent : le premier) ou son budget, qui le porte au niveau qu'il atteint (`niveauDeLEngagement`), et les tirages de personnage qu'il porte déjà
+ *  (`Combatant.tirages`). */
 interface EngagementDuBrouillon {
   brouillon: HorsDesignation<CreatorDraft>;
   id?: HorsDesignation<string>;
@@ -96,12 +98,13 @@ interface EngagementDuBrouillon {
   initialisation?: HorsDesignation<InitialisationDuRecrute>;
   niveau?: number;
   budget?: BudgetDEngagement;
+  tirages?: HorsDesignation<TirageDuGenerateur[]>;
 }
 
 /** Une fiche de créature de la donnée, portée à un parcours de carrière s'il en a un : les champs de la branche `ref` de
  *  `PorteurDeFiche`, et le nom et le sexe de la personne qu'elle est ; sans sexe, ceux de la créature ; sans nom, tiré aux dés de sa
- *  naissance (`ficheDeLEngage`). MyEdO/game#5958 ; MyEdO/game#7489 */
-export interface FicheDeCreature extends Pick<Extract<PorteurDeFiche, { ref: string }>, 'ref' | 'parcours' | 'gabarits'> { nom?: string; sexe?: Sexe }
+ *  naissance (`ficheDeLEngage`) ; les tirages de personnage qu'elle porte déjà (`Combatant.tirages`). MyEdO/game#5958 ; MyEdO/game#7489 */
+export interface FicheDeCreature extends Pick<Extract<PorteurDeFiche, { ref: string }>, 'ref' | 'parcours' | 'gabarits'> { nom?: string; sexe?: Sexe; tirages?: TirageDuGenerateur[] }
 
 /** La personne qu'une offre propose d'engager : son profil, sa carrière et le Niveau qu'elle y a atteint. */
 export type PersonneAEngager = z.output<typeof executantSchema>;
@@ -118,14 +121,14 @@ export function engagementDeLaPersonne(p: PersonneAEngager, cat: Catalogue): Eng
   return { fiche: { ...porteurDeLExecutant(p, cat), ...(sexe && { sexe }) } };
 }
 
-/** L'engagement du personnage `ent` de la scène : à son nom, à son sexe et à son parcours de carrière sous l'édition de
+/** L'engagement du personnage `ent` de la scène : sous le nom `nom`, le sien par défaut, à son sexe, au caractère que son auteur lui donne (`SceneEntity.tirage`) et à son parcours de carrière sous l'édition de
  *  `cat` ; `null` sans profil du Bestiaire ni carrière. PUR. LDB 75 l.5-7 ; CRB 101 l.13 ; MyEdO/game#7827 */
-export function engagementDuPersonnage(ent: SceneEntity, cat: Catalogue): EngagementDUneFiche | null {
+export function engagementDuPersonnage(ent: SceneEntity, cat: Catalogue, nom = ent.label): EngagementDUneFiche | null {
   const parcours = parcoursDe(ent);
   if (!ent.creature || !parcours) return null;
   const sexe = ent.appearance?.sex ?? individuDuProfil(ent.creature.id, cat)?.sexe;
   const carrieres = Object.fromEntries(Object.entries(parcours.carrieres).map(([id, niveau]) => [carriereSousLEdition(id, cat) ?? id, niveau]));
-  return { fiche: { ref: ent.creature.id, parcours: { ...parcours, carrieres }, ...(ent.label ? { nom: ent.label } : {}), ...(sexe && { sexe }) } };
+  return { fiche: { ref: ent.creature.id, parcours: { ...parcours, carrieres }, ...(nom ? { nom } : {}), ...(sexe && { sexe }), ...(ent.tirage ? { tirages: [ent.tirage] } : {}) } };
 }
 
 /** L'individu de race qu'est la personne du profil `profil` (`individuDeRace`). */
@@ -140,14 +143,18 @@ function nomDeLaPersonne(profil: string, id: string, des: SourceDeDes, cat: Cata
 
 /** La personne `id` qu'engage la fiche `f`, aux dés de `des`, sous son nom et son sexe, sans l'argent que tire sa Richesse
  *  de départ (`richesseDeLEngagement`). MyEdO/game#5958 ; MyEdO/game#7489 ; #7589 */
-export function ficheDeLEngage({ nom: donne, sexe, ...porteur }: FicheDeCreature, id: string, des: SourceDeDes, cat: Catalogue): Combatant {
+export function ficheDeLEngage({ nom: donne, sexe, tirages, ...porteur }: FicheDeCreature, id: string, des: SourceDeDes, cat: Catalogue): Combatant {
   const nom = donne ?? (sexe && nomDeLaPersonne(porteur.ref, id, des, cat));
-  return { ...spawnEnemy(porteur, id, undefined, des, { sansBourse: true, ...(sexe && { appearance: { sex: sexe } }) }, cat), ...(nom ? { label: dataLabel(nom) } : {}) };
+  return { ...spawnEnemy(porteur, id, undefined, des, { sansBourse: true, ...(sexe && { appearance: { sex: sexe } }) }, cat), ...(nom ? { label: dataLabel(nom) } : {}), ...(tirages ? { tirages } : {}) };
 }
 
-/** Les gages d'une semaine de la personne `p`, au Statut de sa carrière sous l'édition de `cat`. LDB 75 l.5 ; CRB 101 l.13 */
-export const gagesDeLaPersonne = (p: PersonneAEngager, cat: Catalogue): Money =>
-  contratDe({ creatureId: p.profil.id }, statutTenu(carriereDeLEngagement(engagementDeLaPersonne(p, cat), cat), cat), cat).semaine;
+/** Les gages d'une semaine de l'engagé `e`, ceux que fixe sa fiche ou ceux du Statut de sa carrière sous l'édition de
+ *  `cat` (`contratDe`). LDB 75 l.5 ; CRB 101 l.13 */
+export const gagesDeLEngagement = (e: EngagementDUneFiche, cat: Catalogue): Money =>
+  contratDe({ creatureId: e.fiche.ref }, statutTenu(carriereDeLEngagement(e, cat), cat), cat).semaine;
+
+/** Les gages d'une semaine de la personne `p` (`gagesDeLEngagement`). */
+export const gagesDeLaPersonne = (p: PersonneAEngager, cat: Catalogue): Money => gagesDeLEngagement(engagementDeLaPersonne(p, cat), cat);
 
 /** Le métier de la personne `p`, de sexe `sexe` : le libellé de sa carrière sous l'édition de `cat`. */
 export const metierDeLaPersonne = (p: PersonneAEngager, sexe: Sexe | undefined, cat: Catalogue): PlayerText =>
@@ -252,6 +259,11 @@ export function herosDeLEngagement(h: HerosABatir, idNeuf: FabriqueDId, cat: Cat
   return herosDuBrouillon(h, idNeuf, desDuPlanDe(h.brouillon).des, cat);
 }
 
+/** Le héros que bâtirait l'engagement `h` s'il entrait aussitôt dans la partie `s`, aux ids de `idNeuf` : sa fiche sous l'id et
+ *  aux faces qu'elle a déjà, sinon aux dés de l'id que la partie forgera. MyEdO/game#5215 */
+export const apercuDeLEngagement = (h: HerosEngage | HerosABatir, { catalogue, prochainId }: Pick<Jeu & CatalogueDeLaPartie, 'catalogue' | 'prochainId'>, idNeuf: FabriqueDId): Combatant =>
+  herosDeLEngagement('fiche' in h ? { id: idDuGenre(GENRE_DU_HEROS, prochainId), faces: {}, ...h } : h, idNeuf, catalogue);
+
 /** Le héros du brouillon engagé `h`, aux ids de `idNeuf` : bâti sous son plan de carrière, ses dotations
  *  d'initialisation remises et portées (`remettreEtPorter`), puis porté par son budget (`porterParLeBudget`) ou au
  *  niveau de son engagement (`porterAuNiveau`) ; un PNJ (`CreatorDraft.pnj`) est désigné important, sinon il perd son Destin et sa
@@ -269,6 +281,7 @@ function herosDuBrouillon(h: EngagementDuBrouillon, idNeuf: FabriqueDId, des: So
   const aPorter = { ...hero, id: h.brouillon.desDuPlan?.porteur ?? id };
   hero = { ...(h.budget ? porterParLeBudget(aPorter, h.budget, idNeuf, des, cat) : porterAuNiveau(aPorter, h.niveau ?? 1, idNeuf, des, cat)), id };
   if (h.brouillon.pnj) hero = pnjDeLEngagement(hero, h.brouillon.pnj);
+  if (h.tirages) hero = { ...hero, tirages: h.tirages };
   return h.idDeRoster ? { ...hero, idDeRoster: h.idDeRoster } : hero;
 }
 
@@ -423,7 +436,7 @@ export function herosDuRosterOfferts(s: EtatDeLEntree, roster: readonly RosterEn
 }
 
 /** Un héros offert à gages à une compagnie, ou rappelé par celle d'où il est détaché : son nom, son espèce, sa carrière
- *  en cours, ses gages de la semaine et la prime d'un franc-tireur (`contratDe`), absente d'un membre déjà à gages, l'intention qui le fait passer à cette compagnie
+ *  en cours, ses gages de la semaine et la prime de son engagement (`contratDe`), absente d'un membre déjà à gages ou qui se détache, l'intention qui le fait passer à cette compagnie
  *  (`changerDeCompagnie`) et le refus de ce passage, celui de la tenue (`sujetsDuTransfert`) puis le sien
  *  (`refusDeTransfererLeReserviste`), `null` s'il passe. MyEdO/game#5236 ; MyEdO/game#7018 */
 export interface CandidatOffert {
@@ -456,7 +469,7 @@ function candidatOffert(s: EtatDesOffres, h: Combatant, compagnie: IdDeCompagnie
     espece: entreeDe('species', h.species, cat)?.label ?? planDeLEspece(h.species, cat)?.label ?? null,
     carriere: h.career ? carriereDansLeCatalogue(h, cat) : null,
     gages: semaine,
-    prime: h.gages ? undefined : prime,
+    prime,
     engagement: { type: 'changerDeCompagnie', args: [h.id, compagnie, options] },
     refus: refusDeLaTenue(premiereCompagnieTenante(s, sujetsDuTransfert(s, h.id, compagnie, options))) ?? refusDeTransfererLeReserviste(s, h.id, compagnie, options),
   };
@@ -478,7 +491,7 @@ export function placesOffertes(s: EtatDesOffres & Parameters<typeof refusDeLaCom
   const reserve = s.compagnies.filter((c) => c.id === s.compagnieDuGroupe).flatMap(herosDeLaReserve).filter((h) => !ensemble || ensemble.includes(h.id));
   return compagniesAuLieuDuGroupe(s).flatMap((c) => reserve.map((h) => {
     const offert = candidatOffert(s, h, c.id);
-    return { ...offert, refus: offert.refus ?? refusDeLaCompagnie(s, c.id, ensemble ? reserve : [h]) };
+    return { ...offert, prime: undefined, refus: offert.refus ?? refusDeLaCompagnie(s, c.id, ensemble ? reserve : [h]) };
   }));
 }
 
@@ -519,11 +532,12 @@ export function engagement(d: CreatorDraft, idDuRoster: FabriqueDuRoster, heroId
 /** L'intention qui fait entrer un brouillon engagé au groupe. */
 export type IntentionDEngagement = Extract<Intention, { type: 'recruterLeHeros' | 'remplacerLeHeros' }>;
 
-/** Où entre le brouillon engagé : son entrée de roster sous l'id `idDeLEntree`, en édition en place du héros `heroId` ;
+/** Où entre le brouillon engagé : son entrée de roster sous l'id `idDeLEntree`, en édition en place du héros `heroId`, né de
+ *  l'origine `origine` s'il l'a choisie d'abord (`admisParLOrigine`) ;
  *  ou, sans roster, la compagnie `compagnie` qui le lève, aux options `options` ; ou nulle part, hors du groupe
  *  (`horsGroupe`) : l'hôte garde le brouillon. */
 export type EntreeDeLEngagement =
-  | { idDeLEntree: HorsDesignation<IdDeHerosDuRoster>; heroId?: IdDeHeros }
+  | { idDeLEntree: HorsDesignation<IdDeHerosDuRoster>; heroId?: IdDeHeros; origine?: IdDOrigine }
   | { compagnie: IdDeCompagnie; options: OptionsDeRecrutement }
   | { horsGroupe: true };
 

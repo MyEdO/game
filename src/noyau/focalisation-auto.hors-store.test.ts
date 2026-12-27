@@ -26,7 +26,7 @@ it('Auto-combat : Fléchette connue, le Sorcier focalise Grands feux d’U’Zhu
   const [w] = groupeDeScenario(idsDeTest, 'sorcier');
   w.spells = ['flechette', 'grands-feux-d-u-zhul'];
   w.skills = w.skills.map((s) => (s.id === 'focalisation' ? { ...s, advances: 40 } : s));
-  const banc = ouvrirLeBanc({ graine: 3, cadence: 'auto', etat: { party: [w] } });
+  const banc = ouvrirLeBanc({ graine: 1, cadence: 'auto', etat: { party: [w] } });
   clearAiTurnLog();
   banc.getState().lancerLaScene(testScene());
   banc.getState().lancerLeCombat('enc-mutants');

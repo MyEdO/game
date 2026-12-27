@@ -36,6 +36,7 @@ import type { CascadeStep } from '../pendings';
 import { CHAR_KEYS, type Combatant, type Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
 import { MAIN_RENDUE } from '../combatEffects';
+import { lesDesA } from '../battleRng.testkit';
 import { avanceEtapeCascade, cascadeDeTest, draineEtapes, jouerLaMaladresse } from '../cascade.testkit';
 import { cannotDefend } from '../../engine/conditions';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
@@ -305,7 +306,7 @@ describe('un dé déclaré ARRÊTE la chaîne des modifiers', () => {
     const pretre = mk('heros', 'pretre', { pos: { x: 4, y: 5 } });
     const cible = mk('heros', 'couvert', {
       pos: { x: 6, y: 5 },
-      activeEffects: ([{ label: 'Martyr', bonus: 0, duration: { scale: 'permanent' }, martyrGuard: 'pretre' }] as unknown as Combatant['activeEffects']),
+      activeEffects: ([{ label: 'Martyr', bonus: 0, duration: { scale: 'permanent' }, martyrGuard: { pretre: 'pretre', ajoutAuBE: { bonusOf: 'endurance' } } }] as unknown as Combatant['activeEffects']),
     });
     const archer = mk('ennemi', 'archer', { pos: { x: 20, y: 5 } });
     setBattle([gardien, pretre, cible, archer]);
@@ -392,14 +393,14 @@ describe('ce que l’appelant allait faire APRÈS le coup est parqué sur SON é
   it('ATTAQUE GRATUITE : l’Action n’est pas consommée quand la cible a une sauvegarde', () => {
     const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
     // Frappeur sûr de sa touche / démon sans défense : le contrat porte sur l'Action, pas sur le jet.
-    const frappeur = mk('heros', 'frappeur', { pos: { x: 0, y: 0 }, weapons: [epee], characteristics: { ...CHARS, 'capacite-de-combat': 90 } } as never);
+    const frappeur = mk('pnj', 'frappeur', { pos: { x: 0, y: 0 }, weapons: [epee], characteristics: { ...CHARS, 'capacite-de-combat': 90 } } as never);
     const nul = tableTotale(CHAR_KEYS, () => 1);
     const demon = mk('ennemi', 'demon', { pos: { x: 1, y: 0 }, characteristics: nul, traits: [{ id: 'demoniaque', value: 8 }] } as never);
     setBattle([frappeur, demon]);
     const { vu, unsub } = suitLAction(demon.id);
     try {
-      accorderLAttaqueGratuite(banc.getState, banc.setState, frappeur,
-        { op: 'grantFreeAttack' } as never, { targetId: demon.id, cap: 1, key: 'frappe-reactive' }, {});
+      lesDesA(5, 12, () => accorderLAttaqueGratuite(banc.getState, banc.setState, frappeur,
+        { op: 'grantFreeAttack' } as never, { targetId: demon.id, cap: 1, key: 'frappe-reactive' }, {}));
       const st = etapeCourante();
       expect(st?.kind, 'la frappe gratuite a bien ouvert la sauvegarde du démon').toBe('sauvegarde');
       expect({ pb: demon.wounds.current, marquages: vu.marquages, restitutions: vu.restitutions }, 'avant le dé : ni Blessure, ni Action marquée, ni Action rendue').toEqual({ pb: 30, marquages: 0, restitutions: 0 });
@@ -472,7 +473,7 @@ describe('une fenêtre DE PLUS sur le même coup ne perd pas la suite (sauvegard
     const dev = etapesDeviation();
     expect(dev, 'UNE fenêtre de Déviation, ouverte APRÈS la sauvegarde').toHaveLength(1);
     expect(dev[0].kind).toBe('deviation');
-    expect(dev[0].critSeverity?.suite, 'la charge de la 2ᵉ fenêtre porte la suite du coup').toEqual({ passe: PASSE, deferAttackerAdvantage: true });
+    expect(dev[0].critSeverity, 'la charge de la 2ᵉ fenêtre porte la suite du coup').toMatchObject({ suite: { passe: PASSE, deferAttackerAdvantage: true } });
 
     // 3) Le joueur joue la fenêtre : d100 de sévérité DANS l'étape (patron `tireLaSeverite`, `deviation-paths.hors-store.test.ts`),
     //    puis « Dévier » — et la reprise finale honore toujours la suite.
@@ -626,8 +627,8 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     } as AttackResult;
     banc.setState({ pendingAttack: { attackerId: heros.id, targetId: cible.id, location: 'corps', dualMode: true, result: premiere } as never });
     banc.getState().jetValider('attaque');
-    const crits = (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'critique');
     draineJusquALaSecondeMain();
+    const crits = (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'critique');
     return { crits, jet: banc.getState().pendingDualStrike?.jet };
   }
 

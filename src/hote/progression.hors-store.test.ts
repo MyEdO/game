@@ -16,6 +16,8 @@ import {
   refKey,
   type Jeu,
 } from '../noyau/index';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { premierNiveau } from '../data/schemas/catalogue/porteurs';
 import { lignesJouablesDeTest, poserLaCarriereDeTest, poserLesLignesJouables } from '../data/carriereDeTest.testkit';
 import { emptyScene } from '../noyau/monde/scene';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -204,6 +206,8 @@ describe('le volet de la carrière : un niveau alternatif et une carrière qui c
 describe('le volet de la carrière : le niveau suivant et le changement de carrière', () => {
   /** Le volet ouvert sur la carrière, et ses listes `parcours` ou `classe/<id>`. */
   const listesDe = (v: Entite, debut: string) => v.page!.elements.filter((e): e is Choix => e.type === 'liste' && e.id.startsWith(debut));
+  /** Le niveau par lequel on entre dans la carrière. */
+  const niveauDEntree = (career: string): number => premierNiveau(career, catalogueDuProcessus())!.level;
 
   it('chaque autre carrière dans sa Classe, au coût de la vue : elle s’ouvre au volet, qui y passe au coût et au refus du geste', () => {
     const o = partie(heros(0));
@@ -217,13 +221,13 @@ describe('le volet de la carrière : le niveau suivant et le changement de carri
       expect(carrieres.some((b) => b.id === `niveau/${CARRIERE}/1`)).toBe(false);
       for (const b of carrieres) {
         const career = b.id.split('/')[1];
-        expect([b.detail, b.jeu]).toEqual([t('ecran.px', { px: vue.changeCostFor(career) }), fiche(`niveau/${career}/1`)]);
+        expect([b.detail, b.jeu]).toEqual([t('ecran.px', { px: vue.changeCostFor(career) }), fiche(`niveau/${career}/${niveauDEntree(career)}`)]);
       }
       const [premiere] = carrieres;
       const career = premiere.id.split('/')[1];
       const ouvert = volet(etat, premiere.id);
-      const attendu = changementVers(etat, membre, vue, career, 1);
-      expect(boutonDe(ouvert.elements, 'devenir')).toMatchObject({ jeu: { type: 'changerDeCarriere', args: [ID, career, 1] }, refus: humanizeRefus(attendu.refus) });
+      const attendu = changementVers(etat, membre, vue, career, niveauDEntree(career));
+      expect(boutonDe(ouvert.elements, 'devenir')).toMatchObject({ jeu: { type: 'changerDeCarriere', args: [ID, career, niveauDEntree(career)] }, refus: humanizeRefus(attendu.refus) });
       expect(attendu.refus, 'sans PX, le noyau refuse').not.toBeNull();
       expect(ouvert.page!.elements.some((e) => e.type === 'entite' && e.id.startsWith('apport/')), 'il montre ce que le niveau donne').toBe(true);
       expect(boutonDe(ouvert.elements, 'carriere')?.jeu, 'et ramène à la carrière tenue').toEqual(fiche('carriere'));
@@ -283,6 +287,15 @@ describe('le volet de la carrière : le niveau suivant et le changement de carri
       expect(o.partie.etat().party[0].spells).toContain('drain');
       expect(o.partie.etat().party[0].xp).toBe(10);
       expect(offert()).toBeUndefined();
+    } finally { o.partie.fermer(); }
+  });
+
+  it('un Miracle s’apprend sous les Prières du prêtre, jamais sous ses Sorts', () => {
+    const o = partie({ ...sorcier(), spells: [], xp: 500, talents: [{ talentId: 'invocation', spec: 'sigmar', times: 1 }] });
+    try {
+      const offerts = (id: string) => section(o.partie.etat(), id).filter((e) => e.id.startsWith('sort/offert/')).map((e) => e.id);
+      expect(offerts('prieres')).toContain('sort/offert/comete-a-deux-queues');
+      expect(offerts('sorts')).toEqual([]);
     } finally { o.partie.fermer(); }
   });
 });

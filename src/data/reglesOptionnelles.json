@@ -1369,6 +1369,31 @@
     "hint": "Part du barème que reçoit un membre engagé à gages : chaque semaine, 24 fois son Statut. Par défaut : 100 %."
   },
   {
+    "id": "gages-equipement-pct",
+    "type": "reglesOptionnelles",
+    "label": "Équipement des mercenaires (%)",
+    "ref": "LDB 75 l.5",
+    "maison": "LDB 75 l.5 fixe la paie d’un mercenaire sans dire qui paie l’équipement qu’il apporte. Par défaut, il ne coûte rien.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 0,
+    "min": 0,
+    "max": 500,
+    "step": 5,
+    "hint": "Part de la valeur de son équipement qu’un membre engagé à gages demande en prime, une seule fois, à son engagement. Par défaut : 0 %."
+  },
+  {
+    "id": "solde-des-hommes-de-main",
+    "type": "reglesOptionnelles",
+    "label": "Solde et butin des hommes de main",
+    "ref": "CRB 101 l.17, l.22",
+    "maison": "Arbitrage utilisateur du 26 décembre 2026 (#7875) : « Ils devraient surtout suivre leur plan, et acheter leur équipement avec leur part du butin et leur solde ? » Le livre donne à un homme de main la moitié de l’Expérience ; sa part d’un gain suit la même moitié, valeur maison révisable.",
+    "group": "Marché",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un homme de main garde sa bourse : sa solde et sa demi-part de chaque gain. Il ne paie aucune dépense commune, répare et achète lui-même son équipement, et ne reçoit pas celui que la bande gagne. Désactivé, sa bourse sert à tous."
+  },
+  {
     "id": "cout-de-la-guerre",
     "type": "reglesOptionnelles",
     "label": "Le coût de la guerre",
@@ -1688,6 +1713,20 @@
     "kind": "flag",
     "default": false,
     "hint": "À la clôture de l’interlude, tout l’argent restant aux héros est dépensé, hors dépôts ; les Revenus de l’interlude sont remis après, et le gîte et le couvert du repos de clôture sont payés. Désactivée, rien n’est gaspillé, et chaque jour de ce repos la compagnie de chaque héros paie le coût d’un jour de son Statut, ou il passe à l’entretien ordinaire."
+  },
+  {
+    "id": "operations-bancaires",
+    "type": "reglesOptionnelles",
+    "label": "Opérations bancaires",
+    "ref": "LDB 21 l.108-110 / LDB 23 l.164-170 / CRB 048 l.51 / ACE 12 l.45-49",
+    "source": {
+      "book": "livre-de-base",
+      "page": 192
+    },
+    "group": "Activités",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un héros place, planque ou engage son argent pendant l’interlude. Désactiver ferme tout nouveau dépôt ; l’argent déjà déposé se retire toujours."
   },
   {
     "id": "interlude-avancement-par-endeavour",
@@ -2032,6 +2071,21 @@
     "hint": "Les Sorts de Sorcellerie appliquent les règles de ce Domaine (LDB 49) : +1 Point de Corruption à chaque jet d’Incantation Imparfaite et possibilité d’infliger l’État Hémorragique à la cible. Sans les ingrédients requis, une Incantation Imparfaite Mineure est systématique. Ces ingrédients coûtent le Niveau d’Incantation en sous de cuivre. L’option est désactivée par défaut."
   },
   {
+    "id": "sorts-du-chaos",
+    "type": "reglesOptionnelles",
+    "label": "Sorts du Chaos",
+    "ref": "EDOC 13 l.293-295",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 79
+    },
+    "group": "Magie",
+    "kind": "flag",
+    "default": false,
+    "coeur": "4e",
+    "hint": "Les ingrédients ne protègent pas des Sorts du Chaos. Tout double à leur Test de Langue (Magick) ou de Focalisation fait perdre une Augmentation, au choix, dans une Compétence hors de la Carrière actuelle ; à défaut, un Talent hors de cette Carrière ; à défaut, 1d10 Intelligence, à jamais. L’option est désactivée par défaut."
+  },
+  {
     "id": "magie-vdm-incantation",
     "type": "reglesOptionnelles",
     "label": "Règles d'incantation révisées (VDM)",
@@ -2045,6 +2099,20 @@
     "default": false,
     "coeur": "4e",
     "hint": "Les Vents de Magie révisent les règles d’incantation du Livre de base : « Elles remplacent celles du Livre de Règles de WFJDR » (VDM 02 l.5), « Bien entendu, vous êtes libre d’utiliser celles que vous souhaitez » (l.7). Activé : les Dégâts d’un Projectile magique valent Dégâts du Sort + Bonus de Force Mentale du lanceur, sans le DR du Test d’Incantation (l.68) ; « Puissance totale », sur une Incantation Critique, ajoute le chiffre des dizaines du lancer d’Incantation au DR pour obtenir une Surincantation (l.55) ; les Incantations Imparfaites se tirent sur les tableaux des Vents de Magie (l.218-263) — dont la rangée « Marqué par la Magie », qui tire sur les Marques arcaniques du Vent du lanceur, ou relance sur le tableau Majeur si sa tradition n’en a pas ; la Surincantation suit le Tableau de Surincantation par palier de DR (l.194-215), les DR au-delà du NI étant dépensables un par un ; près d’une Influence corruptrice, tout lancer d’Incantation ou de Focalisation raté impose une Imparfaite Mineure — Majeure si une Mineure était déjà due (l.157-159) ; et le Sorcier du Chaos (Talent Magie du Chaos) ignore les armures du Chaos pour « Repousser les Vents » (VDM 02 l.169) ; la Focalisation amasse une réserve d’énergie du Vent canalisé, « Chaque DR obtenu de cette manière réduit le NI d'un Sort de 1, jusqu'à un minimum de 0 », pour tout Sort de ce Vent (l.131-133) ; dépenser son Action à autre chose avec une réserve en cours est une Interruption (l.139), qu’une Action en début de tour évite en évacuant l’énergie (l.141). Désactivé par défaut (règles du Livre de base)."
+  },
+  {
+    "id": "magie-tt-petite-waaagh",
+    "type": "reglesOptionnelles",
+    "label": "Petite Waaagh ! de Tribes and Tribulations",
+    "ref": "TT 11 l.178, l.226, l.250, l.260",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 98
+    },
+    "group": "Magie",
+    "kind": "flag",
+    "default": false,
+    "hint": "Tribes and Tribulations réécrit quatre Sorts de la Petite Waaagh ! que L’Empire en ruine a publiés d’abord. Activée, cette option leur donne la version de Tribes and Tribulations : Rayon de haine passe au NI 7 ; Couteau dans le dos au NI 8, sur une zone de Bonus de Force Mentale mètres autour du chaman ; Gork va t’avoir au NI 5, avec un seul État Exténué quel que soit le DR ; Linceul de nuit porte à Bonus de Force mètres et n’aveugle pas non plus qui a l’Infravision. Désactivée par défaut (L’Empire en ruine)."
   },
   {
     "id": "grimoire-rituel-pourcent",
@@ -2203,6 +2271,17 @@
     "kind": "flag",
     "default": false,
     "hint": "Activée, quand un héros suit une Motivation que le livre dit ruineuse (Changement, Débauche, Trouver l’espoir, Un bon combat), son joueur peut prendre un Point de Détermination de plus contre un Point de Corruption. Désactivée, ces Motivations rendent la même Détermination que les autres."
+  },
+  {
+    "id": "caractere-des-compagnons",
+    "type": "reglesOptionnelles",
+    "label": "Compagnons à caractère (maison)",
+    "ref": "GMB 36 l.154-209 ; GMI 01 l.38-64",
+    "maison": "GMB 36 l.154-156 offre ces tables à qui veut un personnage ou un groupe plus vivants, sans dire quand on les tire. Un compagnon qu’on engage arrive avec son trait, sa manie et un lien avec un autre engagé, jamais avec le héros d’un joueur (MyEdO/game#7915).",
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Quiconque s’engage à gages arrive avec un trait de caractère et une manie, et connaît déjà un autre engagé de votre compagnie. Rien n’y change les règles. Désactivée, un engagé n’a que ses chiffres."
   },
   {
     "id": "tables-de-personnage",
@@ -2675,6 +2754,17 @@
     "hint": "Chaque jour calendaire franchi SANS nuit de sommeil jouée inflige 1 État Exténué (« privation de sommeil ») à chaque héros vivant. Il se dissipe au prochain vrai repos. Débrayable ici."
   },
   {
+    "id": "voleurs-de-la-chambre-commune",
+    "type": "reglesOptionnelles",
+    "label": "Voleurs de la chambre commune",
+    "ref": "LDB 66 l.26",
+    "maison": "LDB 66 l.26 affirme les voleurs de la chambre commune sans les chiffrer : la table maison `voleurs-de-la-chambre-commune` les tire (arbitrage du 2026-12-25 sur #7698). Activée par défaut : le livre affirme les voleurs, seule leur fréquence est maison.",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": true,
+    "hint": "Chaque nuit où au moins un héros dort en chambre commune, 10 % de chance qu’un voleur vise l’un des dormeurs, au hasard : Test de Perception Intermédiaire (+0) du dormeur opposé à l’Escamotage du voleur, à +20 la nuit. Le voleur l’emporte : le dormeur perd des pièces à hauteur de son Statut, au plus sa bourse. Désactivée, une nuit en chambre commune ne coûte que son prix."
+  },
+  {
     "id": "mer-voguer-de-nuit",
     "type": "reglesOptionnelles",
     "label": "Voguer de nuit (équipage & installations)",
@@ -2907,6 +2997,17 @@
     "modificateur": "malus",
     "step": 5,
     "hint": "LDB 65 l.44 dit seulement « des pénalités » sans les chiffrer : valeur maison retirée au Test de Résistance contre le froid sans Manteau/Cape porté(e)."
+  },
+  {
+    "id": "boulet-traverse-une-file",
+    "type": "reglesOptionnelles",
+    "label": "Un boulet traverse une file",
+    "ref": "EW 19 l.58",
+    "maison": "EW 19 l.58 laisse au MJ les cibles alignées qu’un boulet peut toucher. Valeur maison : derrière sa cible, dans l’axe du tir et à portée, chacun prend les Dégâts que le précédent n’a pas encaissés, jusqu’à ce qu’il n’en reste plus. Par défaut, seule l’Explosion frappe les voisins.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un boulet de canon qui touche continue sa course : derrière sa cible, dans l’axe du tir, chaque personnage subit les Dégâts que le précédent n’a pas absorbés avec son Bonus d’Endurance et son armure. Personne n’esquive. Qui est pris dans l’explosion du boulet ne le reçoit pas une seconde fois."
   },
   {
     "id": "engin-de-siege-vitesse-de-poussee",
@@ -3370,6 +3471,20 @@
     "hint": "Chaque manche d’une poursuite tire son épreuve selon le lieu : courir, sauter un ruisseau, passer une porte gardée. Le bonus de Mouvement ne vaut qu’aux manches courues. Sans effet sous la Poursuite complexe, qui a ses propres Obstacles."
   },
   {
+    "id": "voyage-tests-contre-un-etat-par-jour",
+    "type": "reglesOptionnelles",
+    "label": "Tests par jour contre l’avarie qui retarde le navire",
+    "ref": "LDB 12 l.174 ; MDG 12 l.331-350 ; MSRC 12 l.262-264",
+    "maison": "Chaque Test prend un Round, comme un Test étendu (LDB 12 l.174). Les livres relancent ces Tests jusqu’à la réussite sans en borner le nombre : au vingtième Test de la journée, l’équipage remet l’ouvrage au lendemain, et le navire perd le reste du jour. Un État qui s’aggrave à chaque Round se combat sans cette borne. #7491",
+    "group": "Voyage",
+    "kind": "param",
+    "default": 20,
+    "min": 1,
+    "max": 100,
+    "step": 1,
+    "hint": "En voyage, le nombre de Tests que l’équipage tente chaque jour contre les États qui ralentissent son navire sans s’aggraver."
+  },
+  {
     "id": "choix-du-creancier",
     "type": "reglesOptionnelles",
     "label": "Entreprises : sanction du créancier",
@@ -3447,6 +3562,25 @@
     "default": true,
     "hint": "Entre deux aventures, dans un lieu que tiennent les Royaumes nains, le groupe tire après les Événements l’humeur des Nains, que ses Rancunes réglées ou perdues améliorent ou gâtent. Désactivée : aucun tirage.",
     "maison": "LSS 48 l.39 laisse au MJ de tirer la table ou d’en choisir le résultat. Le tirage est une adaptation."
+  },
+  {
+    "id": "chaudiere-manquee",
+    "type": "reglesOptionnelles",
+    "label": "Chaudière : Test manqué",
+    "ref": "EW 18 l.23",
+    "maison": "EW 18 l.23 laisse au MJ d’augmenter ou de réduire la quantité annoncée, dans la limite des DR négatifs. Réduite par défaut.",
+    "group": "Combat",
+    "kind": "mode",
+    "default": "reduire",
+    "options": [
+      "reduire",
+      "augmenter"
+    ],
+    "libelles": {
+      "reduire": "Quantité réduite",
+      "augmenter": "Quantité augmentée"
+    },
+    "hint": "Quand le Test de qui sert une chaudière est un Échec, la quantité annoncée change d’autant de points que de DR négatifs, un au moins. « Quantité réduite » : la réserve varie moins, sans jamais varier à l’inverse. « Quantité augmentée » : elle varie davantage et peut quitter sa plage sûre."
   },
   {
     "id": "marchandage-contre-faveur",

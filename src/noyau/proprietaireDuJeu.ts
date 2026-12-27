@@ -28,8 +28,9 @@ import { patchAvecIdsNeufs } from './idsDuMonde';
 import { planifierLeTickAuto } from './combatAuto';
 import { battleRng, poserBattleRng, seedBattleRng } from './battleRng';
 import { brancherLeCatalogue, signalerLesRegles, surchargesHorsPartie } from '../engine/policy';
-import { cadence, setCadence, type Cadence } from '../engine/cadence';
-import { desFixes, setDesFixes } from '../engine/fixedDie';
+import { setCadence } from '../engine/cadence';
+import { setDesFixes } from '../engine/fixedDie';
+import { preferenceDef, type IdDePreference, type PrefValue } from './preferences';
 import type { RNGAGraine } from '../engine/dice';
 import { patchDeLEquipement } from './monde/carrier';
 import { narratifDuPaquet, poserLeRegistre, reposerPaquetDeCampagne, retirerLeRegistre, type SceneDuRegistre } from './monde/registreDesScenes';
@@ -61,9 +62,20 @@ export interface ProprietaireDuJeu {
 /** Ce qu'un propriétaire suspendu garde des singletons de module qu'il pose hors du branchement. */
 interface Garde {
   rng: RNGAGraine;
-  cadence: Cadence;
-  desFixes: boolean;
+  preferences: Map<IdDePreference, PrefValue>;
   scenes: Record<string, SceneDuRegistre>;
+}
+
+/** Les préférences que chaque partie tient à elle. */
+const PREFERENCES_DE_LA_PARTIE = ['combat-cadence', 'des-fixes'] as const satisfies readonly IdDePreference[];
+
+/** Ce que gardent les propriétaires suspendus. */
+const gardes = new Set<Garde>();
+
+/** Règle la préférence `id` à `valeur`, choisie par le joueur : elle vaut pour la partie branchée et pour toute partie suspendue. */
+export function choisirLaPreference(id: IdDePreference, valeur: PrefValue): void {
+  preferenceDef(id)!.set(valeur);
+  for (const { preferences } of gardes) if (preferences.has(id)) preferences.set(id, valeur);
 }
 
 /** Ouvre le propriétaire sur `etatInitial`, sa couche narrative re-dérivée de son paquet (`narratifDuPaquet`), et les
@@ -149,7 +161,8 @@ export function ouvrirLeProprietaire(
     get,
     set,
     suspendre: () => {
-      garde = { rng: battleRng(), cadence: cadence(), desFixes: desFixes(), scenes: retirerLeRegistre() };
+      garde = { rng: battleRng(), preferences: new Map(PREFERENCES_DE_LA_PARTIE.map((id) => [id, preferenceDef(id)!.get()])), scenes: retirerLeRegistre() };
+      gardes.add(garde);
       debrancherSonCatalogue();
       retirerLaPlateforme();
       couper();
@@ -191,10 +204,10 @@ export function ouvrirLeProprietaire(
       if (!garde) throw new Error('[noyau] propriétaire débranché sans suspension : il ne se rebranche pas');
       const g = garde;
       suspendreLeJeuBranche();
+      gardes.delete(g);
       garde = null;
       poserBattleRng(g.rng);
-      setCadence(g.cadence);
-      setDesFixes(g.desFixes);
+      for (const [id, valeur] of g.preferences) preferenceDef(id)!.set(valeur);
       poserLeRegistre(g.scenes);
       poser();
     },
@@ -209,6 +222,7 @@ export function ouvrirLeProprietaire(
         debrancherLeJeu();
         couper();
       }
+      if (garde) gardes.delete(garde);
       garde = null;
       ecoutes.length = 0;
       enVol.clear();

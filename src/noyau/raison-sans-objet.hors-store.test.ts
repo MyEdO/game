@@ -37,7 +37,7 @@ describe('les gardes d’op révélées à l’application disent leur raison ty
   it('S2 : un Martyr écrit à l’atelier, sans lanceur pour recevoir les Dégâts, reste sans objet', () => {
     const heros = combattantDeTest({ id: 'heros', label: 'Héros', kind: 'heros' });
     const banc = ouvrirLeBanc({ etat: { party: [heros], battle: null, journal: [] } });
-    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'groupe', ops: [{ op: 'martyr' }] }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'groupe', ops: [{ op: 'martyr', ajoutAuBE: { bonusOf: 'endurance' } }] }]);
     expect(banc.getState().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: nomDe(heros), raison: { op: 'martyr' } }]);
   });
 });

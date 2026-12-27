@@ -8,7 +8,7 @@ type OpDe<K extends GameOp['op']> = Extract<GameOp, { op: K }>;
 export type OpDuCycleCertain =
   | (OpDe<'aggravateSymptom'> & { otherwise?: OpDuCycleCertain[] })
   | (OpDe<'grantSymptom'> & { disease: NonNullable<OpDe<'grantSymptom'>['disease']> })
-  | (Omit<OpDe<'contractDisease'>, 'contraction'> & { disease: NonNullable<OpDe<'contractDisease'>['disease']> })
+  | (Omit<OpDe<'contractDisease'>, 'contraction' | 'parLAuteur'> & { disease: NonNullable<OpDe<'contractDisease'>['disease']> })
   | OpDe<'kill'>
   | (Pick<OpDe<'wounds'>, 'op'> & { amount: number; ignoreTB: true; ignoreAP: true })
   | (Pick<OpDe<'charDamage'>, 'op' | 'characteristic'> & { amount: number })

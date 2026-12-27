@@ -36,12 +36,12 @@ export type UsageDuPrisme = NonNullable<TrappingData['refraction']>[number];
 function refractionIci(s: Jeu, hero: Combatant, usage: UsageDuPrisme, cat: Catalogue): Refraction | null {
   const scene = sceneDuLieu(s);
   if (!scene) return null;
-  const { refraction: _pose, ...nu } = magieDuLieu(s);
+  const { refraction: _pose, ...nu } = magieDuLieu(s, hero);
   const sea = seaMagicContext(s);
   const { environment } = scene;
   const faveur = (vent: string, env: MagicEnvironment): number => faveurDuVent(hero, vent, { env, sea }, cat) * 2
     + (domainEnvironmentBonus(sousLePrisme({ domainId: { id: vent } }, env), environment, 'focalisation', cat) || ventsDominants(env)?.includes(vent) ? 1 : 0);
-  const refractes = usage.de ? [usage.de.id] : collectionDuCatalogue('domains', cat).flatMap((d) => (d.wind && d.arcane ? [d.id] : []));
+  const refractes = usage.de ? [usage.de.id] : collectionDuCatalogue('domains', cat).flatMap((d) => (d.wind && d.arcane && !d.famille ? [d.id] : []));
   const paires = domainesPratiques(hero, cat).filter((v) => entreeDe('domains', v, cat)?.wind)
     .flatMap((vers) => refractes.map((de) => {
       const refraction = { de: { id: de }, vers: { id: vers }, ...(usage.de ? {} : { echange: true as const }) } as Refraction;

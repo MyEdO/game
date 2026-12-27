@@ -48,7 +48,7 @@ function roundSuivant(get: Get, noye: Combatant, etat: string, applique: Appliqu
     const etape = acteur && etapeDeRecuperation(get, noye, etat, {
       id, kind: GENRES_D_ETAPE[0], icon: 'nautique/natation',
       label: t('step.noyade', { nom: nomDe(noye) }), meta: { choiceTargetId: noye.id },
-    }, acteur);
+    }, { acteur });
     if (etape) return { applique, insert: [etape] };
     finirLeRound(noye, etat, applique, cat);
   }

@@ -230,12 +230,12 @@ describe('les compagnies sur le plan du monde (#5858) : chacune à son lieu, ou 
 
   it('la bande à son lieu, sa faction nommée ; la colonne au quart de sa route ; la compagnie sans membre à son lieu ; pas le groupe, sans position ; la carrière d’un membre à son genre (#7525) ; un mort n’y compte pas, une compagnie que la mort a vidée n’y est plus', () => {
     expect(plan().compagnies).toEqual([
-      { id: 'bande', nom: 'La bande', faction: { id: GUILDE, nom: 'La guilde' }, membres: [{ id: 'b1', nom: 'Ulla', carriere: null }], ou: { lieu: COL } },
+      { id: 'bande', nom: 'La bande', faction: { id: GUILDE, nom: 'La guilde' }, membres: [{ id: 'b1', nom: 'Ulla', carriere: null }], effectif: 1, ou: { lieu: COL } },
       {
-        id: 'colonne', nom: 'La colonne', faction: null, membres: [{ id: 'c1', nom: 'Rolf', carriere: null }, { id: 'c2', nom: 'Hanna', carriere: careerLabelFor(SOLDATE, catalogueDuBanc()) }],
+        id: 'colonne', nom: 'La colonne', faction: null, membres: [{ id: 'c1', nom: 'Rolf', carriere: null }, { id: 'c2', nom: 'Hanna', carriere: careerLabelFor(SOLDATE, catalogueDuBanc()) }], effectif: 2,
         ou: { marche: { route: 'r-col', de: BOURG, vers: COL, depart: 0, arrivee: 240, part: 0.25 } },
       },
-      { id: 'vide', nom: 'La vide', faction: null, membres: [], ou: { lieu: BOURG } },
+      { id: 'vide', nom: 'La vide', faction: null, membres: [], effectif: 0, ou: { lieu: BOURG } },
     ]);
   });
 });

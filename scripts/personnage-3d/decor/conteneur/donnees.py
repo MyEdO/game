@@ -18,6 +18,8 @@ Le coffre est modelé fermé : sa fiche n'a pas d'état ouvert.
 Matières : celles des recettes. La caisse, dont la recette est toute de `bois-chene`, prend `fer-noirci` pour ses
 clous."""
 
+REFERENCES = ("aucune illustration au corpus",)
+
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 BOIS_ET_FER = {"bois": ("bois", "bois-chene"), "fer": ("metal", "fer-noirci")}
 MATERIAUX = {

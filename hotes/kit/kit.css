@@ -25,6 +25,8 @@
 
 /* une surface qui se glisse (`reconnaitreLesGestes`, `gestes.ts`), son curseur au repos en `--repos` : ce qu'elle porte garde le
    sien pendant qu'elle le change, sans que le navigateur en recalcule le style */
+/* le doigt la glisse, le navigateur n'en défile rien */
+.a-glisser{touch-action:none}
 .a-glisser,.a-glisser>*{cursor:var(--repos,auto)}
 .a-glisser.glisse{cursor:grabbing}
 

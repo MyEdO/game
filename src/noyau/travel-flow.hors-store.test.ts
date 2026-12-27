@@ -18,6 +18,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { activitiesFor } from '../engine/activities';
 import { describe, it, expect, beforeEach, afterEach, vi, onTestFinished } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { avecLesProfils, saisonsDuCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { battleRng, seedBattleRng } from './battleRng';
@@ -27,7 +28,7 @@ import { makeRNG } from '../engine/dice';
 import { contractDisease } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';
 import { findTableEntry, tableOuverte } from '../engine/tables';
-import { stageWeatherRows } from './travelFlow';
+import { prevoirLaMeteo, stageWeatherRows } from './travelFlow';
 import { voyageEnVue } from './voyageEnVue';
 import { recitEnVue } from './recitEnVue';
 import { garanti } from '../lib/garanti';
@@ -64,7 +65,7 @@ import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { etapeDeLEpreuve, buildStageSteps } from './travelPostes';
-import { currentSeason, weatherFromRoll, type Season, type Weather } from '../engine/travelStages';
+import { currentSeason, saisonDuProfil, weatherFromRoll, type Season, type Weather } from '../engine/travelStages';
 import { creditBourse } from './bourseFlow';
 import { modificateurDeDifficulte, montantDe, type Combatant, type ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
@@ -950,13 +951,14 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     const etapes = draineEtapes(get, 60, (e) => des[e.kind]).filter((e) => e.kind.startsWith('rythmeForceATerreBete'));
     return { etapes, entrees: get().journal.slice(avant) };
   }
-  /** Ce que chaque bête perd, dans l'ordre du journal : son genre et sa valeur. */
-  const pertesDesBetes = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) => (e.sorte === 'fait' && e.nom === t('step.beteDeLAttelage') && (e.fait.genre === 'etat' || e.fait.genre === 'blessures') ? [[e.fait.genre, e.fait.valeur]] : []));
+  /** Ce que chaque bête du transporteur perd, dans l'ordre du journal : son genre et sa valeur. #6875 */
+  const pertesDesBetes = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) => (e.sorte === 'fait' && ['attelage-1', 'attelage-2'].includes(e.fait.cible) && (e.fait.genre === 'etat' || e.fait.genre === 'blessures') ? [[e.fait.genre, e.fait.valeur]] : []));
 
   it.each([
     ['réussite', 5, []], ['échec', 50, [['etat', 1]]], ['Échec Impressionnant', 90, [['etat', 2]]],
   ] as const)('%s d’une bête repassée au pas : un Test du monde par bête, posé, puis ses États (l.229, l.253)', (_nom, d100, attendu) => {
     const { etapes, entrees } = repasserAuPas(d100);
+    expect(etapes.map((e) => e.meta?.beteLiee), 'chacune la sienne').toEqual(['attelage-1', 'attelage-2']);
     expect(etapes.map((e) => [e.kind, e.worldOwner, e.target])).toEqual([['rythmeForceATerreBete', true, 45], ['rythmeForceATerreBete', true, 45]]);
     expect(entrees, 'le retour au pas').toContainEqual(expect.objectContaining({ sorte: 'geste', geste: { verbe: 'repasserAuPas' } }));
     expect(pertesDesBetes(entrees)).toEqual([...attendu, ...attendu]);
@@ -997,6 +999,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     return get().journal.slice(avant);
   }
   const etatsDe = (c: Combatant) => c.conditions.map((e) => e.id);
+  const etapeEnCours = () => get().pendingCascade?.participants[get().pendingCascade!.cursor];
 
   it('EDOC 07 l.253 — un Échec ordinaire du conducteur ne tire aucun Problème de véhicule', () => {
     ouvreJournee();
@@ -1042,6 +1045,22 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     for (let pas = 0; pas < 10 && desOuverts().length; pas++) avanceEtapeCascade(get, () => 20);
     draineCascade(get);
     get().party.forEach((h, i) => expect(h.wounds.current, h.id).toBeLessThan(indemnes[i]));
+  });
+
+  describe('« Cassé » sans l’Accident de la course (EDOC 07 l.268)', () => {
+    poserLeDataset('problemesVehicule', (l) => l.map((r) => (r.id === 'casse' ? { ...r, plusViteQueLaMarche: undefined } : r)) as never);
+    it.each([[95, true], [1, false]])('qui mène l’attelage, seul, tâche de ne pas tomber de 2 mètres : au dé %i, chute %s', (d100, chute) => {
+      raterLeKm(80);
+      const [avant, roulante] = [get().party.map((h) => h.wounds.current), coque()];
+      const epreuves: unknown[] = [];
+      for (let e = etapeEnCours(); e && ['operationsDe', 'testDeclencheEnBande', 'chuteDe'].includes(e.kind); e = etapeEnCours()) {
+        if (e.kind === 'testDeclencheEnBande') epreuves.push(...e.participants!.map((r) => [r.id, r.teste, r.difficulty]));
+        avanceEtapeCascade(get, (x) => (x.de ? 5 : d100));
+      }
+      expect(epreuves).toEqual([['lead', { skill: { id: 'athletisme' } }, 'intermediaire']]);
+      const perdues = get().party.map((h, k) => avant[k] - h.wounds.current);
+      expect([perdues[0] > 0, perdues[1], etatsDe(roulante)], 'la Blessure de chacun déjà prise').toEqual([chute, 0, ['vehicule-hors-d-usage']]);
+    });
   });
 
   it('la journée ne s’achève qu’une fois tombé le dernier dé de l’accident (EDOC 07 l.229, l.284)', () => {
@@ -1673,6 +1692,49 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
       { mod: 20, id: 'pluie', die: 90 },
       { mod: -20, id: 'beau', die: 50 },
     ]);
+  });
+
+  it('le temps prévu tombe à l’Étape prévue, quel que soit le dé posé alors, et s’arrête à la saison (ISS 12 l.33-35)', () => {
+    partir(200);
+    const auxPrevues = (naturel: number): PoseDe => (etape, rangee) => (etape.kind === 'meteoPrevue' ? naturel : poser(() => 4)(etape, rangee));
+    jouer(poser(() => 4), () => meteos.length >= 1 && !get().pendingCascade);
+    const ouvertes = get().travelPlan!.etapesOuvertes!;
+    banc.setState({ gameTime: get().gameTime - 20 * 24 * 60 });
+    expect(prevoirLaMeteo(get, set, 400, get().party[0])).toBe(true);
+    jouer(auxPrevues(95), () => !get().pendingCascade);
+    const prevues = get().travelPlan!.meteosPrevues!;
+    expect([Object.keys(prevues).map(Number)[0], new Set(Object.values(prevues).map((p) => p.roll))]).toEqual([ouvertes, new Set([95])]);
+    expect(get().journal.filter((e) => e.sorte === 'revelation')).toHaveLength(Object.keys(prevues).length);
+    expect(prevoirLaMeteo(get, set, 400, get().party[0])).toBe(true);
+    jouer(auxPrevues(10), () => !get().pendingCascade);
+    expect(get().travelPlan!.meteosPrevues, 'un temps prévu ne se retire pas').toEqual(prevues);
+    const deja = meteos.length;
+    jouer(poser(() => 4), () => meteos.length > deja);
+    expect(meteos[deja].id).toBe('blizzard');
+  });
+
+  it('la prévision ne passe ni ses jours, ni la saison, ni un trajet sans route (ISS 12 l.35)', () => {
+    partir(200);
+    jouer(poser(() => 4), () => meteos.length >= 1 && !get().pendingCascade);
+    const compter = (jours: number, gameTime: number) => {
+      const avant = { travelPlan: get().travelPlan, gameTime: get().gameTime };
+      banc.setState({ gameTime });
+      prevoirLaMeteo(get, set, jours, get().party[0]);
+      jouer((etape) => (etape.kind === 'meteoPrevue' ? 50 : undefined), () => !get().pendingCascade);
+      const n = Object.keys(get().travelPlan!.meteosPrevues ?? {}).length;
+      banc.setState(avant);
+      return n;
+    };
+    const jour = 24 * 60, ici = get().gameTime - 20 * jour;
+    const saison = (minute: number) => saisonDuProfil(minute, get().catalogue['profils-de-voyage.json']![0], () => false, get().catalogue).id;
+    let veille = ici;
+    while (saison(veille + jour) === saison(ici)) veille += jour;
+    const tout = compter(400, ici);
+    expect(tout).toBeGreaterThan(1);
+    expect(compter(1, ici)).toBeLessThan(tout);
+    expect(compter(400, veille)).toBeLessThan(tout);
+    banc.setState({ travelPlan: null });
+    expect(prevoirLaMeteo(get, set, 3, get().party[0])).toBe(false);
   });
 
   it('un trajet qui arrive emporte le modificateur : le trajet suivant tire sa première Météo à +0', () => {

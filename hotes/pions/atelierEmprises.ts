@@ -249,7 +249,7 @@ function planTourelle({ x, y }: Point, rayon: number, coiffe: TourelleDeToit['co
 export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAtelier): void {
   const {
     axeDuPortail, batimentsDeLEmpriseRenommee, batimentsSansLEmprise, completerParallelogramme, couperEmprise, creerEmprise, encombrementDHabillage, estHabillageDeMur, fichierEnseigneSchema, guiderPoint, hauteurAuxNiveaux, verifierLesTraces, lireEmprises, modifierContour, modifierTourelle,
-    MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRAIL, segmentsDeToit, toitAPenteEgale, toitAutomatique, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes,
+    MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRAIL, segmentsDeToit, toitAPenteEgale, toitAutomatique, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes, maisonsConfondues,
   } = options.trace;
   const { repere, fond } = options;
   const signalement = entreeDuSignalement();
@@ -293,6 +293,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
             <span class="ae-ronde">Chemin de ronde</span><span class="ae-barrage">Herses et chaînes</span>
           </small>
         </details>` : ''}
+        <details data-habitants hidden><summary>Habitants</summary></details>
         <details><summary>Image et calage</summary>
           <div class="ae-ligne"><button data-image>Charger…</button><button data-original>Plan initial</button></div>
           <input type="file" data-fond accept="image/*" hidden>
@@ -445,6 +446,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
           <div data-bardeaux>
             <label>Pointe recourbée<input data-recourbee type="checkbox"></label>
           </div>
+          <label>Fût tortueux<input data-tortueuse type="checkbox"></label>
           <div class="ae-ligne" data-editer-tour><button data-hauteur-tour>Appliquer</button><button data-retirer-tour>Retirer</button></div>
           <small>Placez le centre en façade ou au milieu du toit. Le fût se mesure depuis le haut des murs et la coiffe depuis le haut du fût.</small>
           <small>Pour un étage accessible depuis les combles, prévoyez environ 2 m de rayon et ${FUT_PAR_DEFAUT_M.toLocaleString('fr-FR')} m de fût. L’escalier doit aussi avoir un passage libre sous le toit.</small>
@@ -1489,6 +1491,29 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       if (refus) throw new Error(`Intérieur de « ${b.label || emprises.find((e) => e.id === b.emprises[0])?.label || b.id} » : ${refus}`);
     }
   }
+  /** Refuse l'état `suite` si une maison qu'il change en recouvre une autre. */
+  function verifierLesPlaces(suite: Etat) {
+    const anciennes = new Set(emprisesDe(etat)), emprises = emprisesDe(suite), nom = (e: Emprise) => e.label || e.id;
+    const [paire] = maisonsConfondues(emprises, repere.metresPerTile, new Set(emprises.filter((e) => !anciennes.has(e))));
+    if (paire) throw new Error(`« ${nom(paire[0])} » et « ${nom(paire[1])} » occupent la même place.`);
+  }
+  function verifierLesFixations(suite: Etat) {
+    const secteurs = new Map(suite.secteurs.map((s) => [s.id, s]));
+    for (const secteur of etat.secteurs) {
+      const suivant = secteurs.get(secteur.id);
+      if (!suivant?.decors.length || suivant.emprises === secteur.emprises) continue;
+      const gardees = new Set(suivant.emprises), anciennes = new Set(secteur.emprises);
+      const retirees = secteur.emprises.filter((e) => !gardees.has(e));
+      if (!retirees.length) continue;
+      const nouvelles = suivant.emprises.filter((e) => !anciennes.has(e));
+      for (const d of suivant.decors) {
+        const appui = (e: Emprise) => options.trace.surelevationMaximale(d, e, repere, options.catalogue);
+        const mur = retirees.find((e) => appui(e) !== undefined);
+        if (!mur || nouvelles.some((e) => (appui(e) ?? -1) >= (d.sureleveM ?? 0))) continue;
+        throw new Error(`Retirez d’abord le décor fixé en façade de « ${mur.label || mur.id} » dans le volet Intérieur.`);
+      }
+    }
+  }
   /** Le secteur du bâtiment `b` ; aucun si son emprise manque au tracé. */
   const secteurDuBatiment = (b: Batiment) => etat.secteurs.find((s) => s.emprises.some((e) => e.id === b.emprises[0]));
   /** Pose `decors` à la place de ceux du secteur du bâtiment `b`. */
@@ -1509,7 +1534,9 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
    *  gardent le secteur ouvert ; l'outil devient `suivant`. */
   function poser(suite: Etat, mouvement: 'fait' | 'undo' | 'redo' = 'fait', suivant: Outil = 'choisir') {
     if (mouvement === 'fait') {
+      verifierLesFixations(suite);
       verifierLesInterieurs(suite);
+      verifierLesPlaces(suite);
       apres.length = 0;
     }
     else (mouvement === 'undo' ? avant : apres).pop();
@@ -1632,6 +1659,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     heritageCoiffe.checked = !t?.couleurDeCoiffe;
     if (t?.couleurDeCoiffe) teinteCoiffe.value = t.couleurDeCoiffe;
     entree('recourbee').checked = !!t?.recourbee;
+    entree('tortueuse').checked = !!t?.tortueuse;
     figureDuSommet.value = t?.couronnement ?? '';
     entree('lacet-de-la-figure').valueAsNumber = t?.lacetDeLaFigure ?? 180;
     legenderCoiffe();
@@ -1649,6 +1677,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
         ...(figureDuSommet.value && { couronnement: figureDuSommet.value as Figure, lacetDeLaFigure: entree('lacet-de-la-figure').valueAsNumber }),
       }),
       ...(coiffeChoisie() === 'poivriere' && entree('recourbee').checked && { recourbee: true }),
+      ...(entree('tortueuse').checked && { tortueuse: true }),
     }));
   }
   /** L'id que demande « Id du prochain tracé », ou le premier libre des `genre` du secteur ouvert, dont `voisins` sont ceux de la ville. */
@@ -2169,7 +2198,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   const modificateurs = new Set(['shift', ' ', 'p', 'r', 'd', 'a']);
   function clavier(ev: KeyboardEvent) {
     if (!cadre.isConnected || !cadre.getClientRects().length) return;
-    if (ev.target instanceof Element && ev.target.closest('input[type="text"], input[type="number"], textarea, [contenteditable], select, [data-fortifications]')) return;
+    if (ev.target instanceof Element && ev.target.closest('input[type="text"], input[type="number"], textarea, [contenteditable], select, [data-fortifications], [data-habitants]')) return;
     const touche = ev.key.toLowerCase();
     const commande = ev.ctrlKey || ev.metaKey;
     if (commande && (touche === 'z' || touche === 'y')) {

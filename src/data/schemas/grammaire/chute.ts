@@ -1,6 +1,7 @@
 /** Les Dégâts d'une chute, par cœur. LDB 15 l.80, l.84 ; CRB 037 l.45 */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
+import { ref } from './ref';
 import { diceSpecSchema } from './valeurs';
 import { executeesDe, flowSchema, noeudTestFixe } from './mecanique';
 import { structureDuDomaine } from './interne/domaine';
@@ -19,10 +20,12 @@ const auDelaDuBESchema = structureDuDomaine(nommerChamps(z.strictObject({
 export const degatsDeChuteSchema = structureDuDomaine(nommerChamps(z.strictObject({
   parMetre: z.number().int().positive(),
   de: diceSpecSchema.optional(),
+  typeDeDegats: ref('damageType'),
   auDelaDuBE: auDelaDuBESchema,
 }), {
   parMetre: { label: 'Dégâts par mètre' },
   de: { label: 'Dé ajouté' },
+  typeDeDegats: { label: 'Type de Dégâts' },
   auDelaDuBE: { label: 'Blessures au-delà du Bonus d’Endurance' },
 }), {
   raison: 'les Dégâts d’une chute, que seule la fiche de la chute compose', ticket: 7368,

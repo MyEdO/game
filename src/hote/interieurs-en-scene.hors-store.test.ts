@@ -64,6 +64,11 @@ const cliquer = (banc: Banc, id: string) => {
 };
 const bourse = (banc: Banc) => toBrass(bourseOf(banc.getState().party[0]));
 
+const sortir = (banc: Banc) => {
+  const { jeu } = departEnScene(partie(banc), BOURG)!;
+  for (const { type, args } of (jeu as { suite: { type: 'ouvrirLeLieu' | 'fenetreChoisir'; args: never }[] }).suite) (banc.getState()[type] as (...a: unknown[]) => void)(...(args as unknown[]));
+};
+
 describe('la porte d’un établissement', () => {
   it('se dit « entrer » quand elle a un intérieur, « s’approcher » sans lui', () => {
     expect(enScene(partie(dansLaRue()))!.porteurs.map((p) => [p.id, p.role])).toEqual([['porte', t('ecran.enScene.entrer')], ['affiche', t('ecran.enScene.approcherDe')]]);
@@ -76,9 +81,16 @@ describe('la porte d’un établissement', () => {
     const dedans = enScene(partie(banc))!;
     expect([banc.getState().scene!.id, aLInterieur(partie(banc)), dedans.lieu]).toEqual(['atelier', true, 'Chez Berthe']);
     expect(dedans.sorties).toMatchObject([{ pos: { x: 3, y: 4 }, nom: 'Le Bourg', depart: { lieu: BOURG, geste: t('ecran.enScene.sortir'), surLeChamp: true } }]);
-    const { jeu } = departEnScene(partie(banc), BOURG)!;
-    for (const { type, args } of (jeu as { suite: { type: 'ouvrirLeLieu' | 'fenetreFermer'; args: never }[] }).suite) (banc.getState()[type] as (...a: unknown[]) => void)(...(args as unknown[]));
+    sortir(banc);
     expect([banc.getState().scene!.id, chebyshev(banc.getState().partyPos, { x: 5, y: 2 })], 'une case devant la porte').toEqual(['rue', 1]);
+  });
+
+  it('laisser qui l’on aborde à l’intérieur ne met personne à la rue (MyEdO/game#7875)', () => {
+    const banc = dansLaRue();
+    cliquer(banc, 'porte');
+    banc.getState().ouvrirLeLieu();
+    banc.getState().fenetreFermer('ecranDuLieu');
+    expect([banc.getState().scene!.id, banc.getState().lieuOuvert]).toEqual(['atelier', false]);
   });
 
   it('est ce qui mène, de la rue, à la personne qui se tient derrière', () => {

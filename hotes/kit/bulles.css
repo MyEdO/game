@@ -19,8 +19,9 @@
 .bulle-refus{position:absolute;left:50%;bottom:calc(100% + 11px);transform:translateX(-50%);width:max-content;max-width:320px;padding:4px 11px 5px;font-family:"Spectral";font-style:italic;font-weight:400;font-size:13px;line-height:17px;letter-spacing:0;white-space:normal;color:var(--encre);box-shadow:0 6px 14px var(--ombre),0 0 0 1px var(--contour),inset 0 0 14px var(--brou);border-radius:2px;z-index:4}
 .bulle-refus::before{content:"";position:absolute;left:calc(50% - 5px);bottom:-5px;width:9px;height:9px;background:var(--parchemin);transform:rotate(45deg);translate:var(--pointe,0) 0;box-shadow:2px 2px 0 var(--contour)}
 .bulle-refus.dessous::before{top:-5px;bottom:auto;box-shadow:-2px -2px 0 var(--contour)}
-/* le refus d'un geste sur la scène (`avisDeLaScene`, `ecran.ts`) : au-dessus de ce qui tient le bas, sans pointe */
+/* le refus d'un geste sur la scène, ou ce qu'elle attend du joueur (`avisDeLaScene`, `ecran.ts`) : au-dessus de ce qui tient le bas, sans pointe */
 .avis-de-la-scene{position:absolute;pointer-events:none!important}
 .avis-de-la-scene>.bulle-refus{font-size:15px;line-height:20px;max-width:520px;padding:6px 16px 7px;color:var(--encre-rouge)}
+.avis-de-la-scene.consigne>.bulle-refus{color:var(--encre)}
 .avis-de-la-scene>.bulle-refus::before{content:none}
 @media (max-width:899px){.avis-de-la-scene{order:-1}.avis-de-la-scene>.bulle-refus{position:static;display:block;width:auto;margin:6px auto;transform:none}}

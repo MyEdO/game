@@ -16,10 +16,10 @@ import { planFranchissement } from './fallMove';
 import { draineCascade } from './cascade.testkit';
 import { gesteDArete } from './gesteDArete';
 import type { GesteDeplacant } from './aretes';
-import { climbMovementCost } from '../engine/movement';
-import { sceneMetresPerTile } from '../geometry/grid';
 import { t } from '../i18n';
 import type { Pt } from './monde/path';
+import type { BattleZone } from './monde/zones';
+import { surLOccupant } from './monde/zones.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { humanizeRefus } from './codex/refus';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -105,6 +105,38 @@ const aAgi = (id: string, de: Pt): boolean => {
   const p = g().battle!.combatants.find((c) => c.id === id)!.pos!;
   return p.x !== de.x || p.y !== de.y;
 };
+
+describe('une zone à l’arrivée prend qui y grimpe, y saute ou enjambe (LDB 47 l.15)', () => {
+  const zoneEn = (vers: Pt): BattleZone => ({ label: 'Zone (fixture)', tiles: [{ ...vers }], duration: { scale: 'permanent' }, onCross: surLOccupant({ op: 'condition', id: { id: 'assourdi' }, durationRounds: 3 } as never) } as unknown as BattleZone);
+  const poserLaZone = (vers: Pt): void => banc.setState((s) => ({ battle: { ...s.battle!, zones: [zoneEn(vers)] } }));
+  const etatsDe = (id: string) => g().battle!.combatants.find((c) => c.id === id)!.conditions.map((c) => c.id);
+  it.each(CAS)('$geste', ({ scene, de, vers, agir }) => {
+    const { H } = combat(scene(), de);
+    poserLaZone(vers);
+    agir(vers);
+    draineCascade(g);
+    expect(etatsDe(H.id)).toContain('assourdi');
+  });
+  it('escalade à Test, réussie', () => {
+    const { H } = combat(falaise({ kind: 'surface' }), foot);
+    poserLaZone(top);
+    g().franchirLArete(top, 'escalade');
+    expect(etatsDe(H.id)).not.toContain('assourdi');
+    g().jetLancer('test');
+    g().jetImposerLeResultat('test', 1);
+    g().jetValider('test');
+    draineCascade(g);
+    expect([g().battle!.combatants.find((c) => c.id === H.id)!.pos, etatsDe(H.id).includes('assourdi')]).toMatchObject([top, true]);
+  });
+  it('hors combat, une barrière refuse le geste avant son Test', () => {
+    combat(falaise({ kind: 'surface' }), foot);
+    banc.setState({ battle: null, mode: 'exploration', partyPos: foot });
+    banc.setState((s) => ({ scene: { ...s.scene!, zonesPosees: [{ ...zoneEn(top), id: 'mur', barriere: {} }] } }));
+    g().franchirLArete(top, 'escalade');
+    dit({ motif: 'horsDePas' });
+    expect([g().partyPos, g().pendingTest]).toEqual([foot, null]);
+  });
+});
 
 describe('Engagé (LDB 15 l.43-49) : les TROIS gestes refusent, et se rouvrent au Désengagement', () => {
   for (const c of CAS) {
@@ -215,21 +247,26 @@ describe('couple monté (LDB 14 l.179 ; CRB 032 l.53 ; #2205) : refus NOMMÉ qui
 });
 
 describe('coûts et refus NOMMÉS (A4)', () => {
-  it('escalade, combat : Mouvement restant sous le coût → refus NOMMÉ, rien ne bouge', () => {
+  it('échelle, combat : le Mouvement qui reste en gravit sa part, et l’on y reste accroché (LDB 15 l.55)', () => {
     const { H } = combat(falaise({ kind: 'ladder' }), foot, { movementUsed: 3 });
     g().franchirLArete(top, 'escalade');
-    expect(aAgi(H.id, foot)).toBe(false);
-    expect(g().battle!.movementUsed).toBe(3);
-    dit({ motif: 'mouvementInsuffisant', qui: H.label, cout: climbMovementCost(4, sceneMetresPerTile(g().scene!)), geste: 'grimper' });
+    expect([aAgi(H.id, foot), g().battle!.movementUsed, H.escalade?.gravis]).toEqual([false, 4, 1]);
   });
 
-  it('escalade/chute, combat : Mouvement épuisé (`refusDuMouvement`) → refus NOMMÉ', () => {
-    for (const c of CAS.slice(0, 2)) {
-      const { H } = combat(c.scene(), c.de, { movementUsed: 4 });
-      c.agir(c.vers);
-      expect(aAgi(H.id, c.de), c.geste).toBe(false);
-      dit({ motif: 'mouvementEpuise', qui: H.label });
-    }
+  it('chute, combat : Mouvement épuisé (`refusDuMouvement`) → refus NOMMÉ', () => {
+    const { H } = combat(CAS[1].scene(), CAS[1].de, { movementUsed: 4 });
+    CAS[1].agir(CAS[1].vers);
+    expect(aAgi(H.id, CAS[1].de)).toBe(false);
+    dit({ motif: 'mouvementEpuise', qui: H.label });
+  });
+
+  it('échelle, combat : Mouvement épuisé, l’Action ouvre le Test ; elle aussi prise → refus NOMMÉ (LDB 15 l.55)', () => {
+    const { H } = combat(falaise({ kind: 'ladder' }), foot, { movementUsed: 4 });
+    g().franchirLArete(top, 'escalade');
+    expect(g().pendingTest?.actorId).toBe(H.id);
+    combat(falaise({ kind: 'ladder' }), foot, { movementUsed: 4, acted: true });
+    g().franchirLArete(top, 'escalade');
+    dit({ motif: 'mouvementEpuise', qui: 'H' });
   });
 
   it('escalade à Test, Action déjà prise → refus NOMMÉ (pas d’Action gratuite)', () => {

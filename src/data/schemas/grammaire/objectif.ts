@@ -5,8 +5,7 @@
  * Structures du domaine (`structureDuDomaine`) : la rencontre de la scène seule les compose.
  */
 import { z } from 'zod';
-import { variante } from './mecanique';
-import { nommerChamps } from './meta';
+import { nommerChamps, variante } from './meta';
 import { refs, type PorteeLocale } from './ref';
 import { rectDeCasesSchema } from './valeurs';
 import { structureDuDomaine } from './interne/domaine';

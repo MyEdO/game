@@ -81,6 +81,7 @@ const aEcrire = [];
 const bilan = [];
 for (const { rel, sites } of CIBLES) {
   const chemin = path.join(ROOT, rel);
+  if (!fs.existsSync(chemin)) continue;
   const texte = fs.readFileSync(chemin, 'utf8');
   const doc = JSON.parse(texte);
   if (serializeDataset(doc) !== texte) { fautes.push(`${rel} : formatage non canonique`); continue; }

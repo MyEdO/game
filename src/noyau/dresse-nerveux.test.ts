@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { fireTriggers } from './triggeredEffects';
 import { hasCondition, stacks, COND } from '../engine/conditions';
 import { effectiveChar } from '../engine/characteristics';
-import { isBestial } from '../engine/traits/dispatch';
+import { traitCapability } from '../engine/traits/dispatch';
 import { creatureToCombatant } from './monde/spawn';
 import { findCreatureById } from '../data';
 import type { Combatant } from '../engine/types';
@@ -85,13 +85,13 @@ describe('Dressé (Guerre) — passive +10 CC (charMod, LDB 85 l.110) quand la d
 });
 
 describe('Dressé (Dompté) — ignore le Trait Bestial (suppression générique, LDB 85 l.106)', () => {
-  it('Bestial + Dompté → isBestial false (capacité supprimée)', () => {
+  it('Bestial + Dompté → capacité `bestial` false (capacité supprimée)', () => {
     const c = mk({ traits: [{ id: 'bestial' }, { id: 'dresse-dompte' }] as never });
-    expect(isBestial(c.traits)).toBe(false);
+    expect(traitCapability(c.traits, 'bestial')).toBe(false);
   });
-  it('Bestial seul → isBestial true (la suppression vient de Dompté)', () => {
+  it('Bestial seul → capacité `bestial` true (la suppression vient de Dompté)', () => {
     const c = mk({ traits: [{ id: 'bestial' }] as never });
-    expect(isBestial(c.traits)).toBe(true);
+    expect(traitCapability(c.traits, 'bestial')).toBe(true);
   });
 });
 

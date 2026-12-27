@@ -1,16 +1,24 @@
 /**
  * Camp & relation entre combattants — SOURCE UNIQUE de la notion de « camp », dérivée du `Combatant.kind`
- * (`heros` = groupe joueur, `pnj` = neutre, `ennemi` = hostile). Les comparaisons `kind` éparses
+ * (`heros` = groupe joueur, `pnj` = neutre, `ennemi` = hostile), sauf d'un combattant dont un effet change l'allégeance
+ * (op `allegeance`). Les comparaisons `kind` éparses
  * (psychologie, ciblage, IA) expriment la MÊME idée ; cette brique la nomme une fois pour que la donnée
  * authorée (Condition Flow `relation`) ET le code partagent un seul vocabulaire.
  */
 import type { Combatant } from './types';
 import { isInanimate } from './structures';
+import { effetAgissant } from './suspension';
 
 /** Camp ABSOLU d'un combattant (indépendant d'un observateur). */
 export type Camp = 'groupe' | 'neutre' | 'hostile';
-export const campOf = (c: Pick<Combatant, 'kind'>): Camp =>
+/** Le camp de NATURE d'un combattant, celui de son `kind`, sous toute allégeance passagère : la défaite, le butin, les
+ *  pertes et le relevé de fin de combat le lisent. */
+export const campDeNature = (c: Pick<Combatant, 'kind'>): Camp =>
   c.kind === 'heros' ? 'groupe' : c.kind === 'pnj' ? 'neutre' : 'hostile';
+/** Le camp COURANT d'un combattant : celui de l'allégeance qui agit sur lui (`ActiveEffect.allegeance`), sinon
+ *  `campDeNature`. */
+export const campOf = (c: Pick<Combatant, 'kind' | 'activeEffects'>): Camp =>
+  (c.activeEffects?.length ? effetAgissant(c, 'allegeance')?.allegeance?.camp : undefined) ?? campDeNature(c);
 
 /** Côté d'une confrontation vu des Personnages : le leur (`allie`) ou l'autre (`ennemi`) — armée d'une bataille de
  *  masse, membre de rencontre, poste, portrait, ligne de récit. */
@@ -40,7 +48,7 @@ export const estPersonnageJoueur = (h: Combatant): boolean =>
 
 /** Ce tireur tire-t-il la munition qu'il porte (chargée, décomptée, Salve) : tout combattant du camp des héros, et tout
  *  héros quel que soit son camp (`estUnHeros`). LDB 62 l.121, l.231 ; #126 */
-export const tireSesMunitions = (c: Pick<Combatant, 'kind' | 'porteurDeFiche' | 'bodyShape' | 'inert'>): boolean =>
+export const tireSesMunitions = (c: Pick<Combatant, 'kind' | 'activeEffects' | 'porteurDeFiche' | 'bodyShape' | 'inert'>): boolean =>
   campOf(c) === 'groupe' || estUnHeros(c);
 
 /** Ce combattant suit-il les règles de PERSONNAGE (#143) ? — prédicat UNIQUE, DISTINCT du camp

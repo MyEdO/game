@@ -13,9 +13,9 @@ import { VERBE_DE_REGLAGE, declarationDuReglageNomme, type EffetDuChoix, type Fl
 import { declarationDuChoixNomme } from './choixDesFenetres';
 import type { SansMarqueNonAffichable } from '../i18n/playerText';
 
-/** Une valeur qu'un argument prend : celle que le verbe reçoit, son libellé, ce qu'elle engage (`detail`), et la raison
- *  qui la ferme (`null` : ouverte). */
-export interface ValeurDuReglage { valeur: string | number | boolean | readonly string[] | null; libelle: SansMarqueNonAffichable; refus: RaisonDuRefus | null; detail?: string }
+/** Une valeur qu'un argument prend : celle que le verbe reçoit, son libellé, ce qu'elle engage (`detail`), la raison
+ *  qui la ferme (`null` : ouverte), et si la donnée la recommande (`recommandee`). */
+export interface ValeurDuReglage { valeur: string | number | boolean | readonly string[] | null; libelle: SansMarqueNonAffichable; refus: RaisonDuRefus | null; detail?: string; recommandee?: boolean }
 
 /** Un choix d'une fenêtre : le geste qui le règle (`GesteDuJeu`), le paramètre qu'il règle (absent : le premier argument
  *  libre du verbe), son libellé, la valeur retenue et les valeurs offertes, chacune avec la raison qui la ferme

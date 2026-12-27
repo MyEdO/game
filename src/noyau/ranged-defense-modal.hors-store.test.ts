@@ -3,7 +3,8 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { applyIncomingMeleeAdvantage, doAttack, maybeOpenDefense } from './combatFlow';
+import { applyIncomingMeleeAdvantage, doAttack } from './combatFlow';
+import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { MAIN_RENDUE } from './combatEffects';
 import { inBattleId } from './monde/combatants';
 import { COND, poserLEtat } from '../engine/conditions';
@@ -44,7 +45,7 @@ function setup(heroWeapons: Weapon[], enemyPos: { x: number; y: number }, enemyW
 describe('maybeOpenDefense — tir sur un héros (T3)', () => {
   it('héros à bouclier Protectrice 2+, tir à distance moyenne → modale (Parade, arme = bouclier)', () => {
     const { enemy, hero } = setup([sword, shield], { x: 10, y: 0 }); // 10 tuiles : pas bout portant
-    expect(maybeOpenDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })).toBe(true);
+    expect(ouvrirLaDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })).toBe(true);
     const pd = banc.getState().pendingDefense!;
     expect(pd.weapon.type).toBe('distance');
     expect(pd.modes).toEqual(['parade']);
@@ -55,13 +56,13 @@ describe('maybeOpenDefense — tir sur un héros (T3)', () => {
 
   it('héros nu, tir à distance moyenne → PAS de modale (tir non opposable → false)', () => {
     const { enemy, hero } = setup([sword], { x: 10, y: 0 });
-    expect(maybeOpenDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })).toBe(false);
+    expect(ouvrirLaDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })).toBe(false);
     expect(banc.getState().pendingDefense).toBeNull();
   });
 
   it('héros nu, tir à Bout Portant (1 tuile) → modale (Esquive)', () => {
     const { enemy, hero } = setup([sword], { x: 1, y: 0 });
-    expect(maybeOpenDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })).toBe(true);
+    expect(ouvrirLaDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })).toBe(true);
     expect(banc.getState().pendingDefense!.modes).toContain('esquive');
   });
 });

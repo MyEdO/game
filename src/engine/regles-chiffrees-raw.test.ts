@@ -13,13 +13,20 @@ import { oupsTable } from '../data/oups';
  * rangées sous le cœur 4e, `CRB` celles des règles que le CRB republie, sous le cœur 5e ; ensemble, elles couvrent
  * EXACTEMENT le vocabulaire `RANGEES_DE_REGLE` : une rangée neuve y entre avec sa valeur du livre.
  */
-type Attendu = { mod: number; echelle?: 'dr' | 'source'; sens?: SensDuJeton; seuil?: number; plafond?: number; plafondMetres?: number; ref: string };
+type Attendu = { mod: number; echelle?: 'dr' | 'source' | 'bande'; sens?: SensDuJeton; seuil?: number; plafond?: number; plafondMetres?: number; ref: string };
 type TableDuCoeur = { [R in RegleChiffree]?: Partial<Record<(typeof RANGEES_DE_REGLE)[R][number], Attendu>> };
 
 const CAT_4E: Catalogue = composer(BIBLIOTHEQUE, { regles: {} });
 const CAT_5E: Catalogue = composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' });
 
 const LIVRE: Required<TableDuCoeur> = {
+  'conduite-de-coque': {
+    pas: { mod: 0, echelle: 'bande', seuil: 1, ref: 'SWC 05 l.31-45' },
+    trot: { mod: -1, echelle: 'dr', seuil: 5, ref: 'SWC 05 l.31-45' },
+    'petit-galop': { mod: -2, echelle: 'dr', seuil: 9, ref: 'SWC 05 l.31-45' },
+    galop: { mod: -3, echelle: 'dr', seuil: 13, ref: 'SWC 05 l.31-45' },
+    'ventre-a-terre': { mod: -4, echelle: 'dr', seuil: 17, ref: 'SWC 05 l.31-45' },
+  },
   'objet-d-un-autre-domaine': { 'domaine-non-pratique': { mod: -1, echelle: 'dr', ref: 'VDM 12 l.23' } },
   'lieu-de-l-entretien-du-navire': {
     'en-mer': { mod: -20, ref: 'MDG 15 l.302-306' },
@@ -41,7 +48,10 @@ const LIVRE: Required<TableDuCoeur> = {
     'tenue-inappropriee': { mod: -1, echelle: 'dr', ref: 'LDB 46 l.150' },
   },
   viser: { viser: { mod: 20, ref: 'LDB 14 l.52-86' } },
-  'viser-une-localisation': { localisation: { mod: -20, ref: 'LDB 14 l.52-86' } },
+  'viser-une-localisation': {
+    localisation: { mod: -20, ref: 'LDB 14 l.52-86' },
+    'vehicule-en-marche': { mod: -20, ref: 'EDOC 07 l.314 ; SWC 05 l.49' },
+  },
   'superiorite-numerique': {
     'deux-contre-un': { mod: 20, seuil: 2, ref: 'LDB 14 l.110' },
     'trois-contre-un': { mod: 40, seuil: 3, ref: 'LDB 14 l.110' },
@@ -82,13 +92,16 @@ const LIVRE: Required<TableDuCoeur> = {
     'cibler-le-cavalier': { mod: -10, ref: 'LDB 14 l.181' },
   },
   'esquive-montee': { 'esquive-montee': { mod: -20, ref: 'LDB 14 l.184' } },
+  'plate-forme-de-combat': { 'cible-plus-petite': { mod: 2, echelle: 'dr', ref: 'SWC 05 l.157' } },
   'possession-pas-a-sa-taille': { 'possession-pas-a-sa-taille': { mod: -20, ref: 'ADE II 2 l.753' } },
   'cible-dissimulee': {
     penombre: { mod: -20, ref: 'LDB 14 l.75' },
     noir: { mod: -30, ref: 'LDB 14 l.85' },
     'combat-rapproche-dans-le-noir': { mod: -20, ref: 'LDB 14 l.79' },
     'regard-dans-le-noir': { mod: -30, ref: 'LSS 38 l.43' },
+    invisible: { mod: -3, echelle: 'dr', ref: 'VDM 12 l.556' },
   },
+  'adversaire-invisible': { reperer: { mod: -10, ref: 'VDM 12 l.556' } },
   'climat-extreme': { 'climat-extreme': { mod: -20, ref: 'LDB 14 l.76' } },
   'neige-eau-terrain-difficile': {
     profond: { mod: -30, ref: 'LDB 14 l.82' },
@@ -168,11 +181,15 @@ const CRB: TableDuCoeur = {
     extreme: { mod: -2, echelle: 'dr', plafond: 3, ref: 'CRB 036 l.158' },
   },
   viser: { viser: { mod: 1, echelle: 'dr', ref: 'CRB 036 l.160' } },
-  'viser-une-localisation': { localisation: { mod: -2, echelle: 'dr', ref: 'CRB 036 l.179' } },
+  'viser-une-localisation': {
+    localisation: { mod: -2, echelle: 'dr', ref: 'CRB 036 l.179' },
+    'vehicule-en-marche': { mod: -2, echelle: 'dr', ref: 'EDOC 07 l.314 ; CRB 036 l.179' },
+  },
   'superiorite-numerique': {
     'deux-contre-un': { mod: 1, echelle: 'dr', seuil: 2, ref: 'CRB 036 l.167' },
     encercle: { mod: 2, echelle: 'dr', ref: 'CRB 036 l.167' },
   },
+  'sur-la-defensive': { 'sur-la-defensive': { mod: 2, echelle: 'dr', ref: 'CRB 034 l.43' } },
   'tir-en-mouvement': { 'tir-en-mouvement': { mod: -1, echelle: 'dr', ref: 'CRB 036 l.161' } },
   'tir-en-vol': { 'tir-en-vol': { mod: -2, echelle: 'dr', ref: 'CRB 115 l.110' } },
   'cible-en-contrebas': {
@@ -188,6 +205,7 @@ const CRB: TableDuCoeur = {
     penombre: { mod: -1, echelle: 'dr', ref: 'CRB 036 l.160' },
     noir: { mod: -3, echelle: 'dr', ref: 'CRB 036 l.160' },
     obscurite: { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 024 l.31' },
+    invisible: { mod: -3, echelle: 'dr', ref: 'VDM 12 l.556' },
   },
   'tir-dans-un-combat-au-corps-a-corps': { 'tir-dans-la-melee': { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 036 l.203' } },
   'tirer-dans-le-tas': { groupe: { mod: 0, echelle: 'source', sens: 'avantage', seuil: 6, ref: 'CRB 036 l.199' } },
@@ -288,6 +306,16 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'des
     'avec-elan': { skill: 'athletisme', difficulty: 'accessible', ref: 'LDB 15 l.76' },
     'sans-elan': { skill: 'athletisme', difficulty: 'intermediaire', ref: 'LDB 15 l.76' },
   },
+  'sauter-en-marche': {
+    'meme-allure': { skill: 'athletisme', difficulty: 'intermediaire', ref: 'EDOC 07 l.328' },
+    'allure-differente': { skill: 'athletisme', difficulty: 'difficile', ref: 'EDOC 07 l.330' },
+    'monture-nerveuse': { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'EDOC 07 l.328' },
+    'monture-montee': { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'EDOC 07 l.328' },
+  },
+  eperonner: { esquiver: { skill: 'esquive', difficulty: 'intermediaire', ref: 'EW 18 l.37' } },
+  'grimper-sur-un-engin': { grimper: { skill: 'athletisme', difficulty: 'intermediaire', ref: 'EW 19 l.13' } },
+  'traine-au-sol': { 'sortir-son-pied': { skill: 'esquive', difficulty: 'intermediaire', ref: 'EDOC 07 l.180' } },
+  escalade: { echelle: { skill: 'escalade', difficulty: 'accessible', ref: 'LDB 15 l.55 ; CRB 032 l.13' } },
   fuite: { 'touche-en-fuyant': { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 15 l.66' } },
   'calme-d-approche': {
     'se-rapprocher': { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 21 l.27' },
@@ -344,6 +372,10 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'des
     'eviter-en-selle': { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'DSLF 099 l.9' },
     'eviter-en-voiture': { skill: 'conduite-d-attelage', difficulty: 'intermediaire', ref: 'DSLF 099 l.9' },
   },
+  'suivre-une-bande': {
+    pister: { skill: 'pistage', difficulty: 'accessible', ref: 'DSLF 118 l.66' },
+    'se-cacher': { skill: 'discretion', difficulty: 'intermediaire', ref: 'DSLF 118 l.66 ; LDB 12 l.166 (maison)' },
+  },
   detroussement: {
     menacer: { skill: 'intimidation', difficulty: 'intermediaire', ref: 'DSLF 099 l.19 ; LDB 12 l.166 (maison)' },
     'tenir-bon': { skill: 'calme', difficulty: 'intermediaire', ref: 'DSLF 099 l.19 ; LDB 12 l.166 (maison)' },
@@ -360,6 +392,13 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'des
     'achever-la-magie': { skill: 'savoir', difficulty: 'intermediaire', ref: 'ADE II 04 l.104' },
     'achever-l-ouvrage': { skill: 'metier', difficulty: 'intermediaire', ref: 'ADE II 04 l.104' },
   },
+  serrures: {
+    loquet: { skill: 'crochetage', difficulty: 'accessible', ref: 'LDB 09 l.172' },
+    classique: { skill: 'crochetage', difficulty: 'intermediaire', ref: 'LDB 09 l.173' },
+    securisee: { skill: 'crochetage', difficulty: 'complexe', ref: 'LDB 09 l.174' },
+    coffre: { skill: 'crochetage', difficulty: 'difficile', ref: 'LDB 09 l.175' },
+    blindee: { skill: 'crochetage', difficulty: 'tresDifficile', ref: 'LDB 09 l.176' },
+  },
   'sort-de-contact': { toucher: { skill: 'corps-a-corps', difficulty: 'intermediaire', ref: 'LDB 46 l.105' } },
 };
 
@@ -370,6 +409,13 @@ const CRB_TESTS: TestsDuCoeur = {
   chute: { tenter: { skill: 'athletisme', difficulty: 'intermediaire', ref: 'CRB 032 l.43' } },
   'guerison-des-blessures': { 'aide-medicale': { skill: 'guerison', difficulty: 'intermediaire', ref: 'LDB 18 l.306-312 ; CRB 038 l.82 (maison)' } },
   'traitement-des-maladies': { 'protection-du-soignant': { skill: 'guerison', difficulty: 'intermediaire', ref: 'CRB 039 l.201' } },
+  serrures: {
+    loquet: { skill: 'crochetage', difficulty: 'accessible', ref: 'CRB 027 l.163-170' },
+    classique: { skill: 'crochetage', difficulty: 'intermediaire', ref: 'CRB 027 l.163-170' },
+    securisee: { skill: 'crochetage', difficulty: 'complexe', ref: 'CRB 027 l.163-170' },
+    coffre: { skill: 'crochetage', difficulty: 'difficile', ref: 'LDB 09 l.175 (maison)' },
+    blindee: { skill: 'crochetage', difficulty: 'tresDifficile', ref: 'CRB 027 l.163-170' },
+  },
 };
 
 describe.each([

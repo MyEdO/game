@@ -5,7 +5,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { resolveRanged } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { pionsPortes, raisonVerrouEtat, retirerLEtat } from '../engine/conditions';
-import { deDeLaPartie, deFixe, deMin } from '../engine/dice.testkit';
+import { deDeLaPartie, deFixe, deMin, desDe } from '../engine/dice.testkit';
 import { detourneDe } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout, weaponFromItem } from '../engine/items';
@@ -84,7 +84,7 @@ describe('Remède de Lurek (l.537)', () => {
 });
 
 describe('Camouflarbre (l.583-587)', () => {
-  const discretion = (banc: Banc) => (lu(banc).activeEffects ?? []).flatMap((e) => e.testMod ?? []);
+  const discretion = (banc: Banc) => (lu(banc).activeEffects ?? []).flatMap((e) => (e.passive ?? []).flatMap((o) => (o.op === 'testMod' ? [o.amount] : [])));
   it('tout le corps : +40 et la dose entière', () => {
     const banc = enPaix(['camouflarbre']);
     expect([prendre(banc, 'camouflarbre-0'), discretion(banc), lu(banc).items!.length]).toEqual([null, [40], 0]);
@@ -153,7 +153,7 @@ describe('les flasques qui se lancent', () => {
     const h = lu(banc);
     const arme = weaponFromItem(h.items![0], undefined, undefined, undefined, catalogue);
     h.weapons = [arme];
-    const res = resolveRanged((t) => entreeDe('trappings', t, catalogue), h, lu(banc, 'e'), arme, deMin, 1, undefined, [], undefined, 1, false, undefined, undefined, { deFace: false }, catalogue);
+    const res = resolveRanged((t) => entreeDe('trappings', t, catalogue), h, lu(banc, 'e'), arme, desDe(deMin), 1, undefined, [], undefined, 1, false, undefined, { deFace: false }, catalogue);
     expect(res.hit).toBe(true);
     applyAttackResult(banc.getState, banc.setState, h, lu(banc, 'e'), arme, { ...res, netSL: 3 }, { suite: { passe: PASSE } });
     draineEtapes(banc.getState, 60, () => 1);

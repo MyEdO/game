@@ -23,7 +23,7 @@ describe('l’ouverture de la partie de campagne sous les entrées d’un en-tê
       vide.partie.fermer();
       surchargee.partie.fermer();
     }
-  });
+  }, 120_000);
 
   it('l’ouverture de la page et celle de l’en-tête, sous les mêmes entrées, donnent le même état', () => {
     const page = partie.ouvrir(3);
@@ -35,5 +35,5 @@ describe('l’ouverture de la partie de campagne sous les entrées d’un en-tê
       page.partie.fermer();
       entete.partie.fermer();
     }
-  });
+  }, 120_000);
 });

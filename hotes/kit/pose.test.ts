@@ -31,6 +31,19 @@ const evenement = (cible: Element, type: string) => cible.dispatchEvent(new Even
 const souris = (cible: Element, type: string) => cible.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0 }));
 
 describe('la pose d’un écran', () => {
+  it('le second clic d’un double-clic ne presse pas un bouton amené sous le pointeur, mais represse le même (MyEdO/game#7898)', () => {
+    poser({ gauche: '<button aria-label="Chance">*</button><button>Résilience</button>' });
+    const presses: string[] = [];
+    racine.addEventListener('click', (ev) => presses.push((ev.target as Element).textContent!));
+    const [chance, resilience] = racine.querySelectorAll('[data-zone-posee="atelier-gauche/corps"] button');
+    const clic = (cible: Element, detail: number) => cible.dispatchEvent(new MouseEvent('click', { bubbles: true, detail }));
+    clic(chance, 1);
+    clic(resilience, 2);
+    clic(chance, 2);
+    clic(resilience, 1);
+    expect(presses).toEqual(['*', '*', 'Résilience']);
+  });
+
   it('ne remplace que la zone dont la chaîne change', () => {
     poser({ gauche: '<b>liste</b>', droite: '<p>Greta</p>' });
     const [liste, plein] = [zone('gauche/corps').firstChild, racine.querySelector('.ecran-plein')];

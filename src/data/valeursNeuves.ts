@@ -20,9 +20,12 @@ export function emptyStatblock(label: string | undefined = undefined, cat: Catal
   return emptyStatblockSousCatalogue(label, cat);
 }
 
+/** Ce qu'un Test NEUF éprouve, à compléter. */
+export const testANommer = () => ({ skill: { id: '' }, difficulty: 'intermediaire' as const });
+
 /** Nœud `test` NEUF : la compétence est la seule saisie laissée à l'auteur (sentinelle vide). Un nœud de
  *  document de scène, donc une instance de tout Flow de feuille `Effect`. */
-export const noeudTestNeuf = (): Extract<FlowDeScene, { kind: 'test' }> => ({ kind: 'test', test: { skill: { id: '' }, difficulty: 'intermediaire' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW });
+export const noeudTestNeuf = (): Extract<FlowDeScene, { kind: 'test' }> => ({ kind: 'test', test: testANommer(), reussite: EMPTY_FLOW, echec: EMPTY_FLOW });
 
 /** Bloc NEUF du menu « + Bloc » d'un Flow : condition, test de compétence ou choix du joueur. */
 export function blocNeuf(kind: Exclude<FlowDeScene['kind'], 'sequence' | 'effet' | 'repartition'>): FlowDeScene {

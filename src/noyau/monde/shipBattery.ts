@@ -22,12 +22,12 @@ export function mostArmedSide(pieces: readonly ShipPoste[]): FireArc | null {
   return best;
 }
 
-/** Pièces d'un navire qui peuvent FAIRE FEU : **chargées** (`loaded !== false`, MDG 12 / LDB 62 l.333), hors de celles
+/** Pièces d'un navire qui peuvent FAIRE FEU : **chargées** (`loaded !== false`, MDG 12 / LDB 62 l.333), sans coup coincé (DPG 30 l.165-167), hors de celles
  *  qui se larguent (DPG 27 l.115). PUR —
  *  source unique lue par la bordée (`bearingPostes` → `batteryBlock`, commit de `ouvrirLaBordee`) et par
  *  le gate d'offre `pieces-au-navire`. */
 export function postesPretsAFaireFeu(ship: Combatant, cat: Catalogue = catalogueDuProcessus()): ShipPoste[] {
-  return (ship.postes ?? []).filter((p) => p.loaded !== false && !seLargue(p.item, cat));
+  return (ship.postes ?? []).filter((p) => p.loaded !== false && !p.minuterie && !seLargue(p.item, cat));
 }
 
 /** Pièces prêtes à faire feu (`postesPretsAFaireFeu`) montées sur le bord `side` : « le bord qui peut lâcher
@@ -36,7 +36,7 @@ export function bearingPostes(ship: Combatant, side: FireArc): ShipPoste[] {
   return postesPretsAFaireFeu(ship).filter((p) => p.side === side);
 }
 
-/** Les pièces du bord `side` de `ship` que son équipage sert dans la rencontre `battle` (`piecesServies`). MDG 14 l.39 */
-export function piecesDuBord(scene: Scene | null, battle: Pick<BattleState, 'combatants'> | null, ship: Combatant, side: FireArc, cat: Catalogue): ReturnType<typeof piecesServies> {
-  return piecesServies(ship, bearingPostes(ship, side), (ship.crewIds ?? []).flatMap((id) => inBattleId(battle, id) ?? []), isMerScene(scene), cat);
+/** Les pièces de `postes` que l'équipage de `ship` sert dans la rencontre `battle` (`piecesServies`). MDG 14 l.39 */
+export function piecesDuBord(scene: Scene | null, battle: Pick<BattleState, 'combatants'> | null, ship: Combatant, postes: readonly ShipPoste[], cat: Catalogue): ReturnType<typeof piecesServies> {
+  return piecesServies(ship, postes, (ship.crewIds ?? []).flatMap((id) => inBattleId(battle, id) ?? []), isMerScene(scene), cat);
 }

@@ -2,18 +2,21 @@ import type { TriggeredEffect } from '../../engine/flowCore';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { effectOnSchema, effectTriggerSchema } from '../../data/schemas/grammaire/mecanique';
 import { genreDArmeSchema, type PeriodeDHorloge } from '../../data/schemas/grammaire/valeurs';
-import { estPeriodeDHorloge } from '../../engine/clock';
+import { MINUTES_PER_DAY, estPeriodeDHorloge } from '../../engine/clock';
 import { pluriel, t } from '../../i18n';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { humanizeCondition, humanizeFormula } from './humanize';
 
 /** Libellé de la CIBLE d'un effet déclenché — chaîne simple (nœud `effectOnSchema`), géométrie
- *  (`{near, radiusMeters, radiusInnerMeters?, centreCompris?, parmi?, auHasard?}`) ou sélection limitée d'un adversaire engagé (`{pick, sizeAtMost, max}`) :
- *  les deux formes OBJET n'ont pas d'univers de valeurs, elles se composent ici. */
+ *  (`{near, radiusMeters, radiusInnerMeters?, centreCompris?, parmi?, auHasard?}`), sélection limitée d'un adversaire
+ *  engagé (`{pick, sizeAtMost, max}`) ou station d'un véhicule (`{station, enMarche?, vacante?}`) : les formes OBJET
+ *  n'ont pas d'univers de valeurs, elles se composent ici. */
 export const onLabel = (on: TriggeredEffect['on'], cat: Catalogue): string =>
   typeof on === 'object'
-    ? 'pick' in on
+    ? 'station' in on
+      ? t(on.vacante ? 'codex.on.stationVacante' : 'codex.on.station', { station: refLabel('stations', on.station, undefined, cat) }) + (on.enMarche ? t('codex.on.enMarche') : '')
+      : 'pick' in on
       ? t(on.sizeAtMost === 'soi' ? 'codex.on.engagesTaille' : 'codex.on.engages', { n: on.max, s: pluriel(on.max) })
       : t(on.auHasard ? 'codex.on.uneAuHasard' : 'codex.on.lesCibles')
         + t(on.near === 'soi' ? 'codex.on.rayonSoi' : 'codex.on.rayonVictime', { m: humanizeFormula(on.radiusMeters, cat) })
@@ -24,6 +27,7 @@ export const onLabel = (on: TriggeredEffect['on'], cat: Catalogue): string =>
 
 /** Une période d'horloge, telle qu'elle se lit. */
 export const libelleDePeriode = (tousLes: PeriodeDHorloge): string => {
+  if ('minutes' in tousLes && tousLes.minutes > MINUTES_PER_DAY && tousLes.minutes % MINUTES_PER_DAY === 0) return t('codex.periode.jours', { n: tousLes.minutes / MINUTES_PER_DAY });
   if ('minutes' in tousLes) return tousLes.minutes === 1 ? t('codex.periode.minute') : t('codex.periode.minutes', { n: tousLes.minutes });
   if ('jours' in tousLes) return tousLes.jours === 1 ? t('codex.periode.jour') : t('codex.periode.jours', { n: tousLes.jours });
   if ('semaines' in tousLes) return tousLes.semaines === 1 ? t('codex.periode.semaine') : t('codex.periode.semaines', { n: tousLes.semaines });
@@ -35,4 +39,4 @@ const momentLabel = ({ trigger, tousLes }: TriggeredEffect): string => (estPerio
 
 /** L'en-tête d'un effet déclenché : son moment et le type d'attaque qui le filtre, puis la cible de son effet. */
 export const enteteDEffetDeclenche = (e: TriggeredEffect, cat: Catalogue): string =>
-  `${momentLabel(e)}${e.attackType ? ` (${libelleDeValeur(genreDArmeSchema, e.attackType)})` : ''}${e.psych ? ` (${refLabel('psychologies', { id: e.psych }, undefined, cat)})` : ''}${e.memeRange ? t('codex.trigger.memeRange') : ''} — ${onLabel(e.on, cat)}`;
+  `${momentLabel(e)}${e.attackType ? ` (${libelleDeValeur(genreDArmeSchema, e.attackType)})` : ''}${e.psych ? ` (${refLabel('psychologies', { id: e.psych }, undefined, cat)})` : ''}${e.memeRange ? t('codex.trigger.memeRange') : ''}${e.surLeSortOuvert ? t('codex.declencheur.surLeSortOuvert') : ''}${e.parLeLanceur ? t('codex.declencheur.parLeLanceur') : ''} — ${onLabel(e.on, cat)}`;

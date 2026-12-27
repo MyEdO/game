@@ -121,6 +121,10 @@ describe('flux MULTI — possession par participant (dérivée de FLOW_VERBS)', 
         if (estVerbeDeFenetre(v)) continue;
         const intent = NOM_DU_VERBE_DE_JET[v];
         const args = (x: string) => argsDuGeste(flux, v, x);
+        if (v === 'imposerLaRelance') { // au siège du lanceur qui la paie : ici, personne. LDB 48 l.197
+          expect([0, 1, 2].map((siege) => intentAllowedFor(s, siege, intent, args(H_OWNER))), intent).toEqual([false, false, false]);
+          continue;
+        }
         // Le participant du siège 1 : SON siège agit, l'hôte et le siège TIERS sont refusés.
         expect(intentAllowedFor(s, 1, intent, args(H_OWNER)), `${intent}(${H_OWNER}) siège propriétaire`).toBe(true);
         expect(intentAllowedFor(s, 2, intent, args(H_OWNER)), `${intent}(${H_OWNER}) siège TIERS`).toBe(false);

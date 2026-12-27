@@ -74,7 +74,12 @@
           },
           "fallM": 2
         },
-        "forcedAllure": "pas"
+        "forcedAllure": "pas",
+        "siForcee": {
+          "devient": {
+            "id": "boiteux"
+          }
+        }
       }
     },
     {
@@ -98,8 +103,88 @@
       },
       "mount": {
         "preventsMount": true,
-        "halfWalkPace": true
-      }
+        "preventsLoad": true,
+        "halfWalkPace": true,
+        "etapeDePlus": true,
+        "siForcee": {
+          "prix": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      "ignoreTB": true,
+                      "ignoreAP": true
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "target",
+                    "field": "blessuresRecues"
+                  },
+                  "op": ">=",
+                  "value": 8
+                },
+                "alors": {
+                  "kind": "test",
+                  "test": {
+                    "stake": {
+                      "key": {
+                        "dataset": "voyage",
+                        "kind": "route-monture-forcee",
+                        "entryId": "boiteux"
+                      }
+                    },
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "characteristic": "endurance",
+                    "difficulty": "intermediaire"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "blessureCritique",
+                          "lieu": "jambe"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              }
+            ]
+          }
+        }
+      },
+      "maison": "EDOC 07 l.159 fait payer 1d10 Blessures à « toute tentative » de forcer l’animal boiteux, sans dire combien dure une tentative. Valeur maison (2026-12-25, MyEdO/game#7478), révisable : une tentative par jour ; le prix se paie au plus une fois par jour, en route chaque jour où la bête est forcée ou emmenée chargée (le jour de retard de l’Étape n’en est pas un), hors voyage quand le joueur la force."
     },
     {
       "min": 99,

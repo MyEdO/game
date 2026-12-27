@@ -4,7 +4,7 @@
  * comparaison se fait sur les cinq crans du CRB (CRB 115 l.206-216). « Moyenne » = standard implicite des espèces
  * jouables (LDB 14 l.128), sans Trait. Cf. analyse : docs/superpowers/specs/2026-06-07-taille-analyse-reference.md
  *
- * Données règles (cranCRB, shipboardEnc, blessures, degatsDeTaille) : document `sizes.json` du catalogue.
+ * Données règles (cranCRB, shipboardEnc, blessures, vehicleEnc, degatsDeTaille) : document `sizes.json` du catalogue.
  */
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type * as sizesDef from '../data/schemas/defs/sizes';
@@ -43,6 +43,9 @@ const taillesDe = (cat: Catalogue) => datasetDe<typeof sizesDef>(garanti(cat['si
 
 /** Enc qu'un être occupe à bord (place d'Équipage/Contenance selon sa Taille), au catalogue `cat`. MDG 12 l.27-35 */
 export const sizeShipboardEnc = (cat: Catalogue): Record<SizeCategory, number> => taillesDe(cat).shipboardEnc;
+
+/** Enc qu'un être occupe dans le chargement d'un véhicule terrestre selon sa Taille, au catalogue `cat`. SWC 05 l.11 */
+export const sizeVehicleEnc = (cat: Catalogue): Record<SizeCategory, number> => taillesDe(cat).vehicleEnc;
 
 /** PX que chaque Taille ajoute à la valeur d'un combattant, au catalogue `cat`. MyEdO/game#6609 */
 export const sizeValeur = (cat: Catalogue): Partial<Record<SizeCategory, number>> => taillesDe(cat).valeur;

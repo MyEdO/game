@@ -49,6 +49,27 @@
           "amount": 1
         }
       }
+    ],
+    "etrangler": [
+      {
+        "op": "suffocate",
+        "durationRounds": 1
+      }
+    ],
+    "dissoudre": [
+      {
+        "op": "damageArmour",
+        "material": "cuir",
+        "loc": "toutes"
+      },
+      {
+        "op": "objetPerdu",
+        "tirage": "vise",
+        "cibleObjet": {
+          "dans": "possessions",
+          "matiere": "leather"
+        }
+      }
     ]
   },
   "source": {

@@ -9,7 +9,8 @@ import type { Combatant, HitLocation } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
-import { applyCriticalToTarget, applyMiscast, resolveCritSeverity } from './combatFlow';
+import { applyCriticalToTarget, applyMiscast } from './combatFlow';
+import { critiqueAuDe } from '../engine/critical.testkit';
 
 function situation(coeur: Coeur = '4e', over: Partial<Combatant> = {}) {
   const banc = ouvrirLeBanc({ ...(coeur === '5e' ? { catalogue: catalogueDuJeu5e() } : {}), desFixes: true, cadence: 'manuel' });
@@ -25,7 +26,7 @@ function jouer(get: ReturnType<typeof situation>['get'], faces: Record<string, n
 }
 
 function subir(s: ReturnType<typeof situation>, lieu: HitLocation, de: number) {
-  const { crit } = resolveCritSeverity(s.lu(), lieu, 0, undefined, de, { get: s.get });
+  const crit = critiqueAuDe(s.lu(), lieu, de, s.get().catalogue);
   applyCriticalToTarget(s.lu(), lieu, 0, [], s.banc.setState, { get: s.get, prerolled: crit });
   return crit;
 }

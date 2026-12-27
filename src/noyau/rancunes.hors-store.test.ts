@@ -68,7 +68,7 @@ function recruter(banc: Banc, id: string, elfe: boolean): void {
   banc.getState().recruterLeHeros(engage(id, undefined, CAT));
   accorder(banc, id, elfe);
 }
-const accorder = (banc: Banc, id: string, elfe: boolean) => banc.setState((s) => ecrireActeur(s, id, (h) => ({ ...h, progression: '5e' as const, xp: 0, species: elfe ? 'hauts-elfes' : 'humains-reiklander', psychTraits: undefined } as typeof h)));
+const accorder = (banc: Banc, id: string, elfe: boolean) => banc.setState((s) => ecrireActeur(s, id, (h) => ({ ...h, progression: '5e' as const, xp: 0, species: elfe ? 'hauts-elfes' : 'humains-reiklander', psychTraits: undefined, talents: h.talents.filter((x) => x.talentId !== 'destinee-5e') } as typeof h)));
 const heros = (banc: Banc, id: string) => garanti(placeDuHeros(banc.getState(), id), id, 'héros placé').heros;
 const prendre = (banc: Banc, qui: string, ...ids: string[]) => { for (const id of ids) banc.getState().fixerLAmbition(id, qui); };
 const relire = (banc: Banc) => relireLesConditionsDEtat(banc.getState, banc.setState);

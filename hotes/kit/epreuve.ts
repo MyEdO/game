@@ -65,7 +65,7 @@ export function fenetreDuTest(t: Testeur, ts: readonly Testeur[], z: Zones, arre
   const corps = z['fenetre.corps'] ?? [], { jet } = t, enBande = ts.length > 1;
   const enjeux = jet.poste?.enjeux ?? [];
   const { titre, question } = nommerLeTest([arret?.nomme ? '' : textesDe(z['fenetre.etape']), enBande ? textesDe(z['fenetre.titre']) : '', jet.libelle]);
-  const phrase = [question, arret?.nomme ? '' : ['voyage/enjeu', 'cascade/enjeu', 'phrase'].map((id) => texteDe(corps, id)).find(Boolean) ?? ''].filter(Boolean).join(' · ');
+  const phrase = [question, arret?.nomme ? '' : ['voyage/enjeu', 'cascade/enjeu', 'phrase'].map((id) => texteDe(corps, id)).find(Boolean) ?? '', enBande ? '' : jet.chances ?? ''].filter(Boolean).join(' · ');
   const sur = arret ? [arret.titre, arret.jour].filter(Boolean).join(' · ') : '';
   const suivants = (z['fenetre.gestes'] ?? []).map((g) => (enBande && g.type === 'bouton' && g.id === 'jetLancer@cascade*' ? { ...g, libelle: MOTS.suite, detail: MOTS.suiteDetail } : g));
   return fenetreDeCombat({
@@ -100,7 +100,14 @@ export function epreuveDuGroupe(z: Zones, d: DessinsDeLHote): string {
 export function fenetreHorsDuCombat(z: Zones, d: DessinsDeLHote): string {
   const [titre, etape, corps, reglages, gestes] = [z['fenetre.titre'] ?? [], z['fenetre.etape'] ?? [], z['fenetre.corps'] ?? [], z['fenetre.reglages'] ?? [], z['fenetre.gestes'] ?? []];
   const auJet = nommerLeTest([textesDe(titre), ...de(corps, 'jet').map((j) => j.libelle)]);
-  if (corps.some(auDe)) return fenetreDeCombat({ 'fenetre.titre': auJet.question ? [ligneDit('titre', auJet.titre)] : titre, 'fenetre.etape': etape, 'fenetre.corps': auJet.question ? [ligneDit('sujet', auJet.question), ...corps] : corps, 'fenetre.reglages': reglages, 'fenetre.gestes': gestes }, d);
+  if (corps.some(auDe)) {
+    const jets = de(corps, 'jet'), dite = jets.length === 1 ? [texteDe(corps, 'cascade/enjeu'), jets[0].chances ?? ''].filter(Boolean).join(' ') : '';
+    const dits = dite ? [...corps.filter((e) => e.id !== 'cascade/enjeu'), ligneDit(jets[0].verdict === null ? 'phrase' : 'issue', dite)] : corps;
+    return fenetreDeCombat({
+      'fenetre.titre': auJet.question ? [ligneDit('titre', auJet.titre)] : titre, 'fenetre.etape': etape,
+      'fenetre.corps': auJet.question ? [ligneDit('sujet', auJet.question), ...dits] : dits, 'fenetre.reglages': reglages, 'fenetre.gestes': gestes,
+    }, d);
+  }
   const choix = choixDe([...reglages, ...gestes]), question = estUneQuestion(titre);
   return fenetreDeCombat({
     'fenetre.titre': question ? [ligneDit('titre', MOTS.decision)] : titre,

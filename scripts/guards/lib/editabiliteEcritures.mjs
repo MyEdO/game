@@ -5,6 +5,14 @@ import { auChemin, estObjet } from '../../../src/lib/objet.mjs';
 const conteneur = (v) => estObjet(v) || Array.isArray(v);
 const memeChemin = (a, b) => a.length === b.length && a.every((pas, i) => pas === b[i]);
 
+const textes = new WeakMap();
+/** Le JSON canonique d'un élément de liste, retenu par référence : un élément que l'écriture n'a pas touché garde la sienne. */
+function texteDe(v) {
+  if (!conteneur(v)) return jsonCanonique(v);
+  if (!textes.has(v)) textes.set(v, jsonCanonique(v));
+  return textes.get(v);
+}
+
 /** Les rangs dont la clé ne désigne qu'un élément dans cette liste. */
 function rangsUniques(cles) {
   const rangs = new Map();
@@ -96,8 +104,8 @@ function rangsApparies(e, avant, apres, cheminAvant, chemin) {
   for (const [valeur, j] of parReferenceApres) if (j !== undefined) lier(parReferenceAvant.get(valeur), j);
 
   if (paires.size < Math.min(avant.length, apres.length)) {
-    const parValeurAvant = rangsUniques(avant.map(jsonCanonique));
-    const parValeurApres = rangsUniques(apres.map(jsonCanonique));
+    const parValeurAvant = rangsUniques(avant.map(texteDe));
+    const parValeurApres = rangsUniques(apres.map(texteDe));
     for (const [valeur, j] of parValeurApres) {
       const i = parValeurAvant.get(valeur);
       if (i !== undefined && j !== undefined && isDeepStrictEqual(avant[i], apres[j])) lier(i, j);

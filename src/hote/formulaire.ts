@@ -13,6 +13,7 @@ import {
 import { t } from '../i18n';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { estObjet } from '../lib/objet.mjs';
 import { bouton, choix, elementsDesGestes, ligne, SANS_BORNE, type Bouton, type Choix, type Formulaire, type Jeu, type Ligne } from './elements';
 import { renduDe, type ArgumentDuGeste, type GesteDeLaFenetre } from './gestes';
@@ -71,9 +72,28 @@ export function elementsDuFormulaireTire<P>(ecrivain: EcrivainDuFormulaire<P>, c
   return retraits.reduce((els, chemin) => retraitDeclare(ecrivain as EcrivainDuFormulaire, els, [...chemin]), elements);
 }
 
-/** Les chemins `a` et `b` ont-ils les mêmes pas ? */
-const memeChemin = (a: unknown, b: unknown): boolean =>
-  Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((pas, i) => pas === b[i]);
+/** Les jeux des valeurs de chaque choix des éléments `elements`, par le chemin qu'ils écrivent, en JSON ; retenus par
+ *  identité des éléments. */
+const jeuxDesChoix = memoParIdentite((elements: readonly ElementDuFormulaire[]): ReadonlyMap<string, unknown[]> => {
+  const parChemin = new Map<string, unknown[]>();
+  let lu: unknown;
+  let jeux: unknown[] = [];
+  for (const e of elements) {
+    if (e.type !== 'choix' && e.type !== 'liste') continue;
+    for (const { jeu } of e.valeurs) {
+      const args = (jeu as { args?: unknown }).args;
+      if (!Array.isArray(args) || !Array.isArray(args[1])) continue;
+      if (args[1] !== lu) {
+        lu = args[1];
+        const cle = JSON.stringify(lu);
+        jeux = parChemin.get(cle) ?? [];
+        parChemin.set(cle, jeux);
+      }
+      jeux.push(jeu);
+    }
+  }
+  return parChemin;
+});
 
 /** Ce que joue le formulaire `jeu` du verbe `valeur` parmi les éléments `elements` : son porteur, son chemin et sa
  *  valeur saisie (absente : le champ se retire), quand un formulaire des éléments porte ce porteur et ce chemin, ou
@@ -91,10 +111,7 @@ export function valeurDuFormulaire(elements: readonly unknown[], jeu: unknown): 
       ? { geste: 'valeur', porteur, chemin: [...(chemin as Segment[]), saisie], valeur: posee } : undefined;
   }
   const offert = formulaire !== undefined
-    || els.some((e) => (e.type === 'choix' || e.type === 'liste') && e.valeurs.some((b) => {
-      const args = (b.jeu as { args?: unknown }).args;
-      return Array.isArray(args) && memeChemin(args[1], chemin) && memeJsonCanonique(b.jeu, jeu);
-    }));
+    || (Array.isArray(chemin) && (jeuxDesChoix(els).get(JSON.stringify(chemin)) ?? []).some((offert) => memeJsonCanonique(offert, jeu)));
   return offert && valeur.length <= 1 ? { geste: 'valeur', porteur, chemin: chemin as Segment[], ...(valeur.length ? { valeur: valeur[0] } : {}) } : undefined;
 }
 
@@ -341,19 +358,20 @@ function elementsDeLaListe(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur:
   const element = elementDuNoeud(f.noeud);
   const elements = liste.flatMap((e, rang) => {
     if (!dessines(rang)) return [];
-    const { label } = champ(e, rang);
+    const range = champ(e, rang);
+    const { label } = range;
     const la = [...ici, rang];
     return [
-      ...elementsDuChamp(ecrivain, champ(e, rang), e, la, identiteTenue(f.noeud, e)),
+      ...elementsDuChamp(ecrivain, range, e, la, identiteTenue(f.noeud, e)),
       ...identiteDeLElement(ecrivain, f, e, la),
       ...(dessine(ecrivain.branches, `${id}/${rang}/retirer`) ? [bouton(`${id}/${rang}/retirer`, t('ecran.formulaire.valeur.retirer', { libelle: label }), ecrire(ecrivain, la))] : []),
       ...(rang && dessine(ecrivain.branches, `${id}/${rang}/monter`) ? [bouton(`${id}/${rang}/monter`, t('ecran.formulaire.valeur.monter', { libelle: label }), ecrivain.emballe({ geste: 'monter', porteur: ecrivain.porteur, chemin: la }))] : []),
     ];
   });
-  const ajouter = ajoutALaListe(ecrivain, f, liste, ici, element);
-  if (!ajouter) return [elementDeValeur(id, ecrivain, ici, f, argumentDeValeur(f, valeur, ici))];
-  const ajout = ajoutDessine ? [ajouter] : [];
-  return valeur === undefined ? ajout : [ligne(id, f.label), ...elements, ...ajout];
+  const ajout = ajoutDessine || valeurNeuveDe(element, cat) === undefined ? ajoutALaListe(ecrivain, f, liste, ici, element) : null;
+  if (ajout === undefined) return [elementDeValeur(id, ecrivain, ici, f, argumentDeValeur(f, valeur, ici))];
+  const ajouts = ajout && ajoutDessine ? [ajout] : [];
+  return valeur === undefined ? ajouts : [ligne(id, f.label), ...elements, ...ajouts];
 }
 
 /** « Ajouter » au rang neuf `rangNeuf` de la liste du champ `f`, d'id `valeur/<chemin>/ajouter`, là où son contexte

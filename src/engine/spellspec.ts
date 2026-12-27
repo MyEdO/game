@@ -46,7 +46,7 @@ export function spellSupport(
 
 /** Les ops qu'un sort porte, options de Surincantation comprises. LDB 47 l.17 */
 export function opsDuSort(spell: Pick<SpellData, 'effects' | 'surincantation'>): GameOp[] {
-  return [spell, ...(spell.surincantation ?? []).flatMap((g) => g.options ?? [])].flatMap((porteur) => spellEffectOps(porteur.effects));
+  return [spell, ...(spell.surincantation ?? []).flatMap((g) => g.options ?? []).flatMap((o) => (o.epreuve ? [o, o.epreuve, { effects: o.epreuve.echec }] : [o]))].flatMap((porteur) => spellEffectOps(porteur.effects));
 }
 
 /** `spellSupport` d'un sort de la donnée : ses ops et celles de ses options de Surincantation par `spellEffectOps`, son

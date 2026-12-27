@@ -9,7 +9,7 @@ import { makeRNG } from '../engine/dice';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { profilDeLaBete, type Possession } from '../engine/possession';
 import { testValue } from '../engine/skills';
-import { isBestial } from '../engine/traits/dispatch';
+import { traitCapability } from '../engine/traits/dispatch';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
 import { creditBourse } from './bourseFlow';
@@ -131,10 +131,8 @@ const unMolosse = (coeur?: Coeur) => unMaitreEtSaBete({ semaines: 3, coeur, ref:
 
 /** La partie de `banc` sauvée puis rechargée sous son catalogue, le groupe hors de toute carte. */
 function recharger(banc: Banc) {
-  const { catalogue } = banc.getState();
   banc.setState((s) => avecLaPosition(s, null));
-  chargerSurLeBanc(banc, sauverLeBanc(banc));
-  banc.recomposer(catalogue);
+  chargerSurLeBanc(banc, sauverLeBanc(banc), banc.getState().catalogue);
 }
 
 const dompter = { animalUid: 'pos-bete', disciplineId: APPRIVOISE };
@@ -270,8 +268,8 @@ describe('Dressage d’un animal possédé (LDB 23 l.130 ; CRB 048 l.49)', () =>
     expect(getState().pendingCascade).toBeNull();
     recharger(banc);
     const apres = projeter();
-    expect(isBestial(base.traits)).toBe(true);
-    expect(isBestial(apres.traits)).toBe(false);
+    expect(traitCapability(base.traits, 'bestial')).toBe(true);
+    expect(traitCapability(apres.traits, 'bestial')).toBe(false);
     expect(effectiveChar(apres, 'sociabilite')).toBe(effectiveChar(base, 'sociabilite') + bonus);
     expect(effectiveChar(apres, 'capacite-de-combat')).toBe(effectiveChar(base, 'capacite-de-combat') + 10);
     expect(effectiveChar(projeter(), 'sociabilite')).toBe(effectiveChar(apres, 'sociabilite'));
@@ -299,7 +297,7 @@ describe('Apprivoisement d’un animal doué (ADE3 70 l.5)', () => {
     expect(banc.getState().pendingActivity).toMatchObject({ teste: EMPRISE, difficulty, dressage: dompter });
     reussir(banc);
     expect(bete().learnedTraits).toEqual([APPRIVOISE]);
-    expect(isBestial([...profilDeLaBete(bete()).traits])).toBe(false);
+    expect(traitCapability([...profilDeLaBete(bete()).traits], 'bestial')).toBe(false);
   });
 
   it('la bête mature durcit aussi la voie de Dressage, retenue quand elle est la meilleure', () => {

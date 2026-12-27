@@ -26,7 +26,7 @@ export function etapeDAgonie(get: Get, c: Combatant): BuiltCascadeStep | undefin
   const { catalogue } = get();
   const de = deDAgonie(c, catalogue);
   return de && dieStep({
-    id: idDansLaSequence(get, `${AGONIE}-${c.id}`), kind: AGONIE, actorId: c.id, icon: 'etat/hemorragique', label: t('step.agonie', { seuil: de.seuil }), spec: de.spec,
+    id: idDansLaSequence(get, `${AGONIE}-${c.id}`, get().battle ? undefined : 'upkeep'), kind: AGONIE, actorId: c.id, icon: 'etat/hemorragique', label: t('step.agonie', { seuil: de.seuil }), spec: de.spec,
     stake: combatStakeRef(regimeDesBlessures(catalogue).regime === 'crb' ? 'combat-crb-agonie' : 'combat-agonie', undefined, catalogue),
     meta: { differeLaSuite: true, seuilDAgonie: de.seuil },
   });

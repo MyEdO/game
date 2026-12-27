@@ -780,6 +780,20 @@ describe('applyOps — opérations unitaires', () => {
     ]);
   });
 
+  it('damageWornGear met en jeu les seuls objets qu’il endommage ; sans aucun, le Défaut ne se pose pas (TOS 27 l.42)', () => {
+    const arme = (uid: string, plus: object) => ({ uid, label: uid, kind: 'melee', equipped: true, qualities: [], enc: 1, damage: { plusBF: true, flat: 4 }, ...plus }) as never;
+    const defauts = (...items: never[]) => {
+      const c = hero({ items });
+      c.loadouts = [{ id: 'l1', main: 'epee' }];
+      c.activeLoadoutId = 'l1';
+      recomputeLoadout(c, cat);
+      applyOps(c, [{ op: 'damageWornGear' }, { op: 'poserDesQualites', qualites: [{ id: 'laid' }] }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Matière' });
+      return c.items!.filter((i) => i.qualities?.some((q) => q.id === 'laid')).map((i) => i.uid);
+    };
+    expect(defauts(arme('epee', {}), arme('rangee', { equipped: false }))).toEqual(['epee']);
+    expect(defauts()).toEqual([]);
+  });
+
   it('reduceToZero : la perte de tous les PB, l’Avantage perdu, À Terre ; aucune ligne (LDB 40 l.79 ; LDB 18 l.15 ; LDB 14 l.219)', () => {
     const c = hero({ advantage: elanFixe(3)});
     const journal = applyOps(c, [{ op: 'reduceToZero' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });

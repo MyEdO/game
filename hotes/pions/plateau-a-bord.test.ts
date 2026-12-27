@@ -13,7 +13,15 @@ import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import { coqueDesPonts } from '../../src/data/schemas/grammaire/carte-ascii';
 import { cadreDeLaCoque, cadreDeLEmpreinte } from '../../src/data/schemas/grammaire/svg';
 import { sousLaCadence } from '../../src/hote/cadence.testkit';
-import { casesAtteignables, cleDeLaCase, plateauEnVue, terrainEnVue, type TerrainEnVue } from '../../src/hote/projection';
+import {
+  casesAtteignables,
+  cleDeLaCase,
+  plateauEnVue,
+  PROJECTION_SANS_BORNE,
+  projeter,
+  terrainEnVue,
+  type TerrainEnVue,
+} from '../../src/hote/projection';
 import { provenanceDesNavires, seMontreParLeMonde, tileFromKey } from '../../src/noyau/index';
 import { edgeKey } from '../../src/noyau/monde/facades';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
@@ -204,6 +212,29 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
       expect(rang?.getAttribute('data-ton'), 'la barge au rang des héros de l’ordre du tour').not.toBe('echec');
       expect(rang?.querySelector('.qui > :first-child')?.textContent).toBe(barge.nom);
       expect(rang?.querySelector('.pv')?.textContent).toBe(barge.pb.join(' / '));
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('marque et nomme la case de chaque être qu’un sort en cours révèle', () => {
+    const o = partieDuScenario('embuscade-fluviale', 3, 'manuel');
+    try {
+      const heros = o.partie.etat().battle!.combatants.find((c) => c.kind === 'heros' && c.pos)!;
+      heros.activeEffects = [{ label: 'Veille', bonus: 0, duration: { scale: 'rounds', left: 9 }, passive: [{ op: 'reveler', quoi: 'presences', radiusMeters: 200 }] }];
+      const ecran = document.createElement('div');
+      document.body.replaceChildren(ecran);
+      ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, partie: { ...o, lignes: 0, jour: null }, recus: [o.lancement], dessins: DESSINS, stockage: null, fin: () => {} });
+      const racine = ecran.firstElementChild as HTMLElement;
+      avancerJusquALaMain(ecran, racine);
+      const etat = o.partie.etat();
+      const { presences } = projeter(etat, 0, 0, PROJECTION_SANS_BORNE);
+      const marquees = [...racine.querySelectorAll<SVGElement>('.plateau .case.presence')];
+      expect(marquees.length).toBeGreaterThan(0);
+      for (const el of marquees) {
+        const ici = presences.filter((p) => cleDeLaCase(p.pos.x, p.pos.y, p.pos.z ?? 0) === el.dataset.cle);
+        expect(ici.some((p) => el.dataset.bulle!.startsWith(p.nom)), el.dataset.cle).toBe(true);
+      }
     } finally {
       o.partie.fermer();
     }

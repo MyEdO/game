@@ -10,6 +10,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Combatant, Weapon } from '../engine/types';
 import { porteurParId } from './monde/combatants';
+import { vehiculeDeBord } from './monde/shipPostes';
 import { avantageDiffere, coupDApresLElan, spendableAdvantage } from './combat/advantagePool';
 import type { FaitApplique } from '../engine/faits';
 import { cibleDeLaDefense, defenseSubOf, parryWeaponOf } from './rollFlowSpecs';
@@ -74,9 +75,9 @@ export interface FenetreDeDefense {
   /** Le jet de la réaction avant le dé, monté comme le flux le jette (`ligneDeDefense`), et le texte de sa
    *  Difficulté (`difficultyText`) ; `null` une fois jeté, ou sans jet (`renonce`). */
   jet: (ReturnType<typeof ligneDeDefense> & { difficulte: string }) | null;
-  /** L'issue du coup une fois jeté : son genre, son entrée au jet (`coupAuJet`) et ses faits prévus (`faitsAuJet`) ;
-   *  `null` avant le dé. */
-  issue: { genre: 'critique' | 'degats' | 'parade' | 'esquive'; coup: EntreeDuCoup; faits: FaitApplique[] } | null;
+  /** L'issue du coup une fois jeté : son genre, `attaque` quand il ne touche pas sans que la défense l'emporte (LDB 12 l.160 ;
+   *  EERC 030 l.39), son entrée au jet (`coupAuJet`) et ses faits prévus (`faitsAuJet`) ; `null` avant le dé. */
+  issue: { genre: 'critique' | 'degats' | 'attaque' | 'parade' | 'esquive'; coup: EntreeDuCoup; faits: FaitApplique[] } | null;
 }
 
 /** Le libellé d'une arme de parade : la main secondaire se dit. */
@@ -94,10 +95,10 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   const jete = !!pd.result;
   const imposee = pd.feinte || pd.cibleId !== undefined;
   const ouvert = (m: ModeDeDefenseArmee) => !imposee && (!pd.modes || pd.modes.includes(m));
-  // LDB 09 l.103-105, l.207, l.287 ; LDB 85 l.59 ; CRB 021 l.262 ; DPG 28 l.23
+  // LDB 09 l.103-105, l.207, l.287 ; LDB 85 l.59 ; CRB 021 l.262 ; EDOC 07 l.314 ; DPG 28 l.23 ; EW 19 l.116
   const substituts = imposee ? (pd.competenceSubstituee ? [{ competence: pd.competenceSubstituee, gate: null }] : [])
     : pd.weapon.type === 'melee' && ouvert('parade')
-      ? combatSubstitute(defenseur, attaquant, 'defense', cat).filter(({ gate }) => gate !== 'sensible' || !!s.battle).map(({ skillId, gate }) => ({ competence: { id: skillId }, gate })) : [];
+      ? combatSubstitute(defenseur, attaquant, 'defense', cat, vehiculeDeBord(s.battle?.combatants ?? [], defenseur, cat)).filter(({ gate }) => gate !== 'sensible' || !!s.battle).map(({ skillId, gate }) => ({ competence: { id: skillId }, gate })) : [];
   const enCompetence = (competence: RefDesignee) => ({ valeur: `substituee:${competence.id}` as const, competence, libelle: refLabel('skills', competence, undefined, cat) });
   const substituees = substituts.map(({ competence, gate }) => ({ ...enCompetence(competence), gate }));
   const armesDeParade = defenseur.weapons.filter((w) => w.type === 'melee' && !isUnarmed(w) && !!w.uid);
@@ -167,6 +168,6 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
       : null,
     renonce: !!pd.renonce,
     jet: ligne && { ...ligne, difficulte: difficultyText(ligne.difficulty, ligne.difficultyCombined) },
-    issue: res && coup ? { genre: coup.compte.critiques.length ? 'critique' : res.hit ? 'degats' : pd.mode === 'parade' ? 'parade' : 'esquive', coup: coupDApresLElan(coup.entree, !res.hit, faits, defenseur), faits } : null,
+    issue: res && coup ? { genre: coup.compte.critiques.length ? 'critique' : res.hit ? 'degats' : res.advantageTo !== 'defenseur' ? 'attaque' : pd.mode === 'parade' ? 'parade' : 'esquive', coup: coupDApresLElan(coup.entree, !res.hit, faits, defenseur), faits } : null,
   };
 }

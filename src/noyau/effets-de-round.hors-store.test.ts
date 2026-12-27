@@ -7,6 +7,7 @@ import { composerLeJeu } from '../hote/catalogue';
 import { blessuresDeBase, combattantDeTest, profilDeTest } from '../engine/combattantDeTest.testkit';
 import { ecoulerLeTourDe, poserLEtat, retirerLEtat, stacks } from '../engine/conditions';
 import { dissipateSpell } from '../engine/dispel';
+import type { Formula } from '../engine/ops';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import type { EntreeVivante } from '../data/schemas/datasets';
@@ -20,6 +21,7 @@ import type { BattleState } from './etat';
 import { castCommitZone, castZoneSpell } from './combatFlow';
 import type { CascadeStep } from './pendings';
 import { emptyScene } from './monde/scene';
+import { surLOccupant } from './monde/zones.testkit';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 
 const DR = 7;
@@ -31,7 +33,7 @@ const JET = 13;
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const suite = (...etapes: object[]) => ({ kind: 'sequence', etapes });
 const etat = (id: string) => ({ op: 'condition', id: { id } });
-const PAR_DR = { perSL: { every: 1, amount: 1, de: 'incantation' } };
+const PAR_DR = { perSL: { every: 1, amount: 1, de: 'incantation' } } as const;
 const BRUT = { ignoreTB: true, ignoreAP: true };
 const FRAPPE = { op: 'wounds', amount: 8, ...PAR_DR, ...BRUT };
 /** Un Test dont les deux issues posent l'État. */
@@ -42,7 +44,7 @@ const sort = (nom: string, effects: object, champs: object = {}): EntreeVivante<
   cn: 2, range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 5 }, effects, ...champs,
 } as Partial<SpellData>);
 const EMPETRE = { kind: 'compare', subject: { who: 'target', condition: 'empetre' }, op: '>=', value: 1 };
-const DEUX_BFM = { sum: [{ bonusOf: 'force-mentale' }, { bonusOf: 'force-mentale' }] };
+const DEUX_BFM: Formula = { sum: [{ bonusOf: 'force-mentale' }, { bonusOf: 'force-mentale' }] };
 
 const ZONE = sort('zone-degats-puis-test', ops('caster', { op: 'zone', shape: 'disc', radiusMeters: 1, perRound: suite(ops('target', FRAPPE), testPuis('extenue')) }));
 const AU_TOUR = sort('frappe-au-tour-de-la-cible', ops('target', { op: 'effetsDeclenches', jusquALaFinDuTourDuPorteur: true, effects: [{ trigger: 'onTurnStart', on: 'soi', flow: ops('target', FRAPPE) }] }));
@@ -57,7 +59,7 @@ const A_CHAQUE_ROUND = sort('tirage-a-chaque-round', ops('target', {
     op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [etat('extenue')] }],
   }) }],
 }), { duration: { kind: 'instant' } });
-const MUR = sort('mur-qui-frappe', ops('caster', { op: 'zone', shape: 'wall', lengthMeters: 4, onCross: [{ op: 'wounds', amount: DEUX_BFM, ...PAR_DR, ignoreTB: false, ignoreAP: true }] }));
+const MUR = sort('mur-qui-frappe', ops('caster', { op: 'zone', shape: 'wall', lengthMeters: 4, onCross: surLOccupant({ op: 'wounds', amount: DEUX_BFM, ...PAR_DR, ignoreTB: false, ignoreAP: true }) }));
 const DES_CIEUX = sort('eclair-des-cieux', ops('target', { op: 'wounds', amount: 1, ...BRUT }), { domainId: { id: 'cieux' } });
 const FOUET = sort('fouet', suite(
   ops('target', { op: 'wounds', amount: 5, ...BRUT, localisationAuHasard: true }),

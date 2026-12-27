@@ -51,15 +51,13 @@ export function aplatir(contenu) {
     brut += morceau;
   });
   // Espaces compactés : on garde, index par index, la ligne d'origine du caractère retenu.
-  let plat = '';
+  let plat = '', dernier = '';
   /** @type {number[]} */
   const carte = [];
   for (let i = 0; i < brut.length; i++) {
-    const c = brut[i];
-    if (c === ' ' || c === '\t') {
-      if (plat.endsWith(' ')) continue;
-      plat += ' ';
-    } else plat += c;
+    const c = brut[i] === '\t' ? ' ' : brut[i];
+    if (c === ' ' && dernier === ' ') continue;
+    plat += dernier = c;
     carte.push(ligneParIndex[i]);
   }
   return { plat, ligneDe: (i) => carte[i] ?? carte[carte.length - 1] ?? 1 };

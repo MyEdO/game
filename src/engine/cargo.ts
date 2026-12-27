@@ -187,9 +187,8 @@ export function gaterLesLotsNonEtanches(lots: readonly CargoLot[], cat: Catalogu
   return { lots: lots.filter(etanche), pertes: lots.filter((l) => !etanche(l) && l.enc > 0).map(({ cargoId, enc }) => ({ cargoId, enc })) };
 }
 
-/** Le feu prend-il le lot `l` : il ne lui résiste pas et, quand le feu ne gâte que `bien`, il en est. MDG 13 l.592 ; EER 014 l.68. PUR. */
-export const lotQuiBrule = (l: CargoLot, bien: string | undefined, cat: Catalogue): boolean =>
-  findCargoById(l.cargoId, cat)?.resisteAuFeu !== true && (bien === undefined || l.cargoId === bien);
+/** Le feu prend-il le lot `l` : il ne lui résiste pas. MDG 13 l.592 ; EER 014 l.68. PUR. */
+export const lotQuiBrule = (l: CargoLot, cat: Catalogue): boolean => findCargoById(l.cargoId, cat)?.resisteAuFeu !== true;
 
 /** RETIRE un POURCENTAGE de l'Enc TOTAL (pillage/vol gradué) — arrondi à l'entier le plus proche, réparti
  *  au fil des lots (`spoilCargoByEnc`). `pct` borné 0..100. PUR (nouvelle liste). */

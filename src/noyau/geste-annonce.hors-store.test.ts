@@ -35,6 +35,7 @@ import { entiteDeLaLigne } from './combatLog';
 import type { AttackResult } from '../engine/combat';
 import type { Weapon } from '../engine/types';
 import type { Combatant, EffectSource, ItemInstance } from '../engine/types';
+import { surLOccupant } from './monde/zones.testkit';
 import type { PendingTest } from './pendings';
 import { PASSE } from './laissezPasser.testkit';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
@@ -73,6 +74,7 @@ const catalogue = catalogueDeTest({
   'stakes.json': [
     { id: 'course-test', type: 'stakes', cascade: 'flux', label: 'Course', template: 'Course de fixture.', form: 'descripteur', rule: { id: 'course', type: 'regle' }, source: SOURCE },
     { id: 'critique-localisation', type: 'stakes', cascade: 'combat', label: 'Localisation', template: 'Localisation de fixture.', form: 'descripteur', source: SOURCE },
+    { id: 'critique-severite', type: 'stakes', cascade: 'combat', label: 'Sévérité', template: 'Sévérité de fixture.', form: 'descripteur', source: SOURCE },
     { id: 'critique-ligne-test', type: 'stakes', cascade: 'combat', label: 'Test de blessure', template: 'Critique de fixture.', form: 'descripteur', entryFromSource: true, source: SOURCE },
   ],
   'localisation.json': { ...LOCALISATION_DU_COMBAT, shapes: { humanoide: [{ min: 1, max: 100, loc: 'corps' }] } },
@@ -404,7 +406,7 @@ describe('la traversée d’une zone se dit par les faits de ses ops, sourcés p
   it('une zone de fixture qui blesse de 1 : le seul fait des Blessures', () => {
     const h = combattant({ id: 'h', label: 'Hans', pos: { x: 2, y: 4 } });
     poser(banc, [h], 'h');
-    banc.setState({ battle: { ...g().battle!, zones: [{ label: 'Zone (fixture)', tiles: [{ x: 3, y: 4 }], rounds: 3, onCross: [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }] }] } });
+    banc.setState({ battle: { ...g().battle!, zones: [{ label: 'Zone (fixture)', tiles: [{ x: 3, y: 4 }], duration: { scale: 'rounds', left: 3 }, onCross: surLOccupant({ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }) }] } });
     const n = g().battle!.log.length;
     applyZoneCrossings(g, banc.setState, g().battle!.combatants[0]!, { x: 2, y: 4 }, [{ x: 3, y: 4 }]);
     expect(g().battle!.log.slice(n).map((l) => l.entree)).toEqual([

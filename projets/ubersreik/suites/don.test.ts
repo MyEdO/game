@@ -5,7 +5,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../../../src/noyau/ban
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { draineEtapes } from '../../../src/noyau/cascade.testkit';
-import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
+import { COUTS_DE_L_INTERLUDE, refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { applyOps } from '../../../src/engine/ops';
@@ -46,6 +46,10 @@ describe('le don à son culte, à Ubersreik (LDB 40 l.50)', () => {
   it('La Marktplatz : un prêtre de Sigmar à 2 Péchés paie 1 CO et une Activité, puis l’offre d’absolution s’ouvre', () => {
     const banc = pretreA('marktplatz', 'sigmar', 2);
     expect(refus(banc)).toBeNull();
+    const cout = { prix: fromBrass(COURONNE) };
+    expect(COUTS_DE_L_INTERLUDE.activite!(banc.getState(), lui(banc).id).get(DON), 'le prix se lit avant de choisir').toEqual(cout);
+    banc.getState().fenetreChoisir('interlude', 'activite', DON, lui(banc).id);
+    expect(COUTS_DE_L_INTERLUDE.pratiquer!(banc.getState(), lui(banc).id).get('true'), 'et au geste qui l’engage').toEqual(cout);
     const [bourse, reste] = [toBrass(bourseOf(lui(banc))), banc.getState().interlude!.perHero[lui(banc).id].left];
     pratiquer(banc.getState, lui(banc).id, DON);
     expect([bourse - toBrass(bourseOf(lui(banc))), reste - banc.getState().interlude!.perHero[lui(banc).id].left]).toEqual([COURONNE, 1]);

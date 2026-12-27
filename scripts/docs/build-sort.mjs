@@ -328,6 +328,9 @@ Cas particuliers, mesurés sur la donnée :
   arme tenue ne l'établit) : ${CONTACTS_A_LA_MAIN}.
 - ⚠ **Deux vocabulaires de mitigation à ne pas confondre** : l'op \`wounds\` porte \`ignoreTB\`/
   \`ignoreAP\`, tandis que les champs de Projectile de l'entrée portent \`bypass\`/\`ignoreBE\`.
+- **Dégât ou perte** — une op \`wounds\` à \`ignoreTB: true\` porte \`degats: true\` quand le texte nomme des « Dégâts » ou fait
+  « subir » des Blessures qui ignorent le Bonus d'Endurance ou les PA ; elle ne le porte pas quand il fait « perdre » des
+  Blessures. Le Martyr ne prend que les Dégâts (LDB 43 l.107).
 - Toute référence vers un autre dataset (invocation, sort de créature, liste d'un culte) se fait par
   **id stable**, jamais par libellé.
 

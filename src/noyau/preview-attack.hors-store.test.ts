@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, beforeEach, expect } from 'vitest';
@@ -30,6 +31,7 @@ import { ligneDe, renvoieA } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { RULE_REF } from '../engine/ruleRefs';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { jeterLeD100 } from './battleRng.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -60,7 +62,7 @@ const scene = (): Scene =>
 // Mode local : l'actif héros est piloté à la main (`controlsCombatant` → surfaçage des cibles éligibles).
 const NET_LOCAL = { mode: 'local', mySeat: 0, ownership: {}, slots: [0, 0, 0, 0] };
 const mkGet = (combatants: Combatant[]): (() => JeuDuNoyau) =>
-  (() => ({ scene: scene(), battle: { combatants, movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {}, net: NET_LOCAL, party: [], compagnies: [], detenus: [], possessions: [] })) as unknown as () => JeuDuNoyau;
+  (() => ({ scene: scene(), catalogue: catalogueDuProcessus(), battle: { combatants, movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {}, net: NET_LOCAL, party: [], compagnies: [], detenus: [], possessions: [] })) as unknown as () => JeuDuNoyau;
 
 describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
   it('la valeur de toucher prévue == la cible du jet réellement résolu', () => {
@@ -70,7 +72,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     const preview = previewAttack(get, a, b);
     expect(preview.inRange).toBe(true);
     seedBattleRng(1);
-    const r = resolveAttack(get, a, b, firedWeapon(findTrappingById, get().scene, a, b, undefined, get().battle?.combatants));
+    const r = resolveAttack(get, a, b, firedWeapon(findTrappingById, get().scene, a, b, undefined, get().battle?.combatants), jeterLeD100);
     expect(r).not.toBeNull();
     expect(preview.target).toBe(r!.res.attackerDetail!.target); // l'aperçu ne ment pas
   });
@@ -102,7 +104,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
 
     const apercu = previewAttack(get, a, b);
     seedBattleRng(1);
-    const jet = resolveAttack(get, a, b, apercu.weapon)?.res.attackerDetail;
+    const jet = resolveAttack(get, a, b, apercu.weapon, jeterLeD100)?.res.attackerDetail;
     expect({ apercu: apercu.target, jet: jet?.target }).toEqual({ apercu: cibleDuJet, jet: cibleDuJet });
     expect(a.engagedWith).toBeUndefined();
   });
@@ -144,7 +146,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
 
     const cibleDuJet = () => {
       seedBattleRng(1);
-      return resolveAttack(get, a1, b1, firedWeapon(findTrappingById, get().scene, a1, b1))?.res.attackerDetail?.target;
+      return resolveAttack(get, a1, b1, firedWeapon(findTrappingById, get().scene, a1, b1), jeterLeD100)?.res.attackerDetail?.target;
     };
     expect(cibleDuJet()).toBe(70); // A1 et A2 contre B1
     engage(a1, b2);
@@ -163,7 +165,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     const get = mkGet([cavalier, destrier, cible, allie]);
     const apercu = previewAttack(get, destrier, cible);
     seedBattleRng(1);
-    const jet = resolveAttack(get, destrier, cible, apercu.weapon)?.res.attackerDetail;
+    const jet = resolveAttack(get, destrier, cible, apercu.weapon, jeterLeD100)?.res.attackerDetail;
     expect({ apercu: apercu.target, jet: jet?.target }).toEqual({ apercu: 70, jet: 70 });
   });
 
@@ -179,7 +181,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     const get = mkGet([a, cavalier, destrier, allie]);
     const apercu = previewAttack(get, a, destrier);
     seedBattleRng(1);
-    const jet = resolveAttack(get, a, destrier, apercu.weapon)?.res.attackerDetail;
+    const jet = resolveAttack(get, a, destrier, apercu.weapon, jeterLeD100)?.res.attackerDetail;
     expect({ apercu: apercu.target, jet: jet?.target }).toEqual({ apercu: 70, jet: 70 });
   });
 
@@ -196,7 +198,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     engage(cavalier, cible);
     const apercu = previewAttack(get, a, cible);
     seedBattleRng(1);
-    const jet = resolveAttack(get, a, cible, apercu.weapon)?.res.attackerDetail;
+    const jet = resolveAttack(get, a, cible, apercu.weapon, jeterLeD100)?.res.attackerDetail;
     expect({ apercu: apercu.target, jet: jet?.target }).toEqual({ apercu: 70, jet: 70 });
   });
 
@@ -220,7 +222,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     expect(ligneDe(off.mods, MAIN_SECONDAIRE)).toBeUndefined();
     expect(off.target, 'le −20 reste porté par la cible, palier ou chip').toBe(main.target - 20);
     seedBattleRng(2);
-    const r = resolveAttack(get, a, b, off.weapon);
+    const r = resolveAttack(get, a, b, off.weapon, jeterLeD100);
     expect(r!.weapon.label).toBe('Dague'); // parité : la résolution utilise la même arme choisie
   });
 
@@ -481,7 +483,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
     const p = previewAttack(get, a, b);
     expect(p.difficultyCombined, 'la fixture doit VRAIMENT tomber hors des crans — sinon elle ne juge pas le régime').toEqual(expect.any(Number));
     seedBattleRng(3);
-    const r = resolveAttack(get, a, b, firedWeapon(findTrappingById, get().scene, a, b, undefined, get().battle?.combatants));
+    const r = resolveAttack(get, a, b, firedWeapon(findTrappingById, get().scene, a, b, undefined, get().battle?.combatants), jeterLeD100);
     const d = r!.res.attackerDetail!;
     expect(d.difficulty).toBe(p.difficulty);
     expect(d.difficultyCombined).toBe(p.difficultyCombined);
@@ -498,7 +500,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
     const p = previewAttack(get, a, b, 'tete');
     expect(p.difficulty, 'entrée de la table `LDB 14 l.73`').toBe('difficile');
     seedBattleRng(4);
-    const r = resolveAttack(get, a, b, firedWeapon(findTrappingById, get().scene, a, b, undefined, get().battle?.combatants), 'tete');
+    const r = resolveAttack(get, a, b, firedWeapon(findTrappingById, get().scene, a, b, undefined, get().battle?.combatants), jeterLeD100, 'tete');
     const d = r!.res.attackerDetail!;
     expect(d.difficulty).toBe('difficile');
     expect(d.difficultyCombined).toBeUndefined();
@@ -531,7 +533,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
     expect(pending.difficulty, 'la circonstance compose le palier').toBe('difficile');
 
     seedBattleRng(6);
-    const r = resolveAttack(monte, a, b, firedWeapon(findTrappingById, monte().scene, a, b, undefined, monte().battle?.combatants));
+    const r = resolveAttack(monte, a, b, firedWeapon(findTrappingById, monte().scene, a, b, undefined, monte().battle?.combatants), jeterLeD100);
     const dd = r!.res.defenderDetail!;
     expect(dd.difficulty, 'le résultat dit la MÊME Difficulté que la rangée pré-jet').toBe(pending.difficulty);
     expect(dd.difficultyParts).toEqual(pending.difficultyParts);
@@ -564,7 +566,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
     expect(pending.difficulty).toBe('difficile');
 
     seedBattleRng(8);
-    const dd = resolveAttack(monte, archer, b, firedWeapon(findTrappingById, monte().scene, archer, b, undefined, monte().battle?.combatants))!.res.defenderDetail!;
+    const dd = resolveAttack(monte, archer, b, firedWeapon(findTrappingById, monte().scene, archer, b, undefined, monte().battle?.combatants), jeterLeD100)!.res.defenderDetail!;
     expect(dd.difficulty, 'le tir défendu applique la MÊME pénalité d’esquive que l’aperçu').toBe(pending.difficulty);
     expect(dd.difficultyParts).toEqual(pending.difficultyParts);
     expect(inexplique({ base: dd.base, mods: dd.mods, target: dd.target, difficulty: dd.difficulty, difficultyCombined: dd.difficultyCombined, clamped: dd.clamped })).toBe(0);
@@ -587,7 +589,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
       net: { mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} },
     } as never);
     seedBattleRng(5);
-    const r = resolveAttack(banc.getState, a, b, firedWeapon(findTrappingById, banc.getState().scene, a, b, undefined, banc.getState().battle?.combatants), 'tete')!; // Localisation visée : entrée de la table (−20)
+    const r = resolveAttack(banc.getState, a, b, firedWeapon(findTrappingById, banc.getState().scene, a, b, undefined, banc.getState().battle?.combatants), jeterLeD100, 'tete')!; // Localisation visée : entrée de la table (−20)
     const avant = r.res.attackerDetail!;
     expect(avant.difficulty, 'la fixture doit VRAIMENT composer un palier depuis l’env').toBe('tresDifficile');
 

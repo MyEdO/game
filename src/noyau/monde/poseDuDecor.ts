@@ -23,9 +23,10 @@ import { sceneMetresPerTile } from '../../geometry/grid';
 
 /** Le dessus du décor `support` à l'aplomb du point `p` (cases), en mètres depuis son pied ; `undefined` sans dessus. */
 function dessusA(support: SceneEntity, p: { x: number; y: number }, mpt: number, cat: Catalogue): number | undefined {
-  const a = ancreDuDecor(support, mpt, cat);
+  const a = ancreDuDecor(support, mpt, cat), { echelle = 1 } = support, m = mpt / echelle;
   // LE site de conversion cases → mètres de l'appui (#1507, déclaré par `noyau/monde/echelle-de-scene.test.ts`).
-  return dessusSous(entreeDe('props', support.decor?.id, cat), support, (p.x - a.x) * mpt, (p.y - a.y) * mpt);
+  const dessus = dessusSous(entreeDe('props', support.decor?.id, cat), support, (p.x - a.x) * m, (p.y - a.y) * m);
+  return dessus === undefined ? undefined : dessus * echelle;
 }
 
 const entite = (scene: SceneDuVolume, id: string): SceneEntity | undefined => scene.entities.find((e) => e.id === id);
@@ -81,13 +82,13 @@ export function solDEtage(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue
 export const solDuDecor = (scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number =>
   solDEtage(scene, ent, cat) ?? (scene.deplacement === 'libre' ? 0 : heightAt(scene, ent.pos.x, ent.pos.y, ent.z ?? 0));
 
-/** Le PIED d'un décor, en mètres : le dessus de son support à l'aplomb de son ancre quand son appui tient, sinon le sol
- *  sous lui (`solDuDecor`). */
+/** Le pied du décor au-dessus de son appui ou du sol, surélévation comprise. */
 export function piedDuDecor(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number {
   const support = ent.sur && !fauteDAppui(scene, ent, cat) ? entite(scene, ent.sur) : undefined;
-  if (!support) return solDuDecor(scene, ent, cat);
+  const hausse = ent.sureleveM ?? 0;
+  if (!support) return solDuDecor(scene, ent, cat) + hausse;
   const mpt = sceneMetresPerTile(scene);
-  return piedDuDecor(scene, support, cat) + dessusA(support, ancreDuDecor(ent, mpt, cat), mpt, cat)!;
+  return piedDuDecor(scene, support, cat) + dessusA(support, ancreDuDecor(ent, mpt, cat), mpt, cat)! + hausse;
 }
 
 /** Le décor de la couche `z` dont le dessus est le plus haut à l'aplomb du point `p` (cases), hors du décor `pose` et de

@@ -75,7 +75,7 @@ const totalPA = (c: Combatant): number => Object.values(c.armour).reduce((n, pa)
 const bordee = (cible: Combatant, tirs: JetDePiece[], gmSeat?: number): boolean => {
   seedBattleRng(424242);
   poser([mk('heros', 'tireur', { pos: { x: 5, y: 0 } }), cible], gmSeat);
-  return jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: cible.id, actedAvant: false, tirs: tirs.map((jet) => ({ tireurId: 'tireur', weapon: canon, jet })) });
+  return jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: cible.id, actedAvant: false, tirs: tirs.map((jet) => ({ tireurId: 'tireur', weapon: canon, issue: { success: jet.success, sl: jet.sl }, de: jet.roll })) });
 };
 const brute = (p: Partial<Combatant> = {}): Combatant => mk('ennemi', 'brute', { armour: { ...PA3 }, ...p });
 const LIEU: HitLocation = 'brasD';
@@ -240,7 +240,7 @@ function critiqueDEquipageAuProjectile(marin: Combatant): { lieuDeTouche: HitLoc
   poser([mage, nav, marin]);
   const sort = findSpellById('carreau')!;
   const mres = evaluateMissile(mage, nav, sort, { cast: true, roll: 21, target: 90, sl: drFixe(4), isCritical: true, isFumble: false });
-  const coup: CoupDeTouche = { mode: 'projectile', touche: { casterId: mage.id, de: mage.id, targetId: nav.id, spell: sort, mres, zoneTalentMod: 0, critWound: true, overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0 } };
+  const coup: CoupDeTouche = { mode: 'projectile', touche: { casterId: mage.id, de: mage.id, targetId: nav.id, spell: sort, mres, margeSurLeNi: 0, zoneTalentMod: 0, critWound: true, overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0 } };
   critiqueALEquipage(mage, nav, sort.label, coup);
   return { lieuDeTouche: mres.location };
 }

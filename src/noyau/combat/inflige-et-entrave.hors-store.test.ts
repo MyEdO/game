@@ -1,5 +1,6 @@
 /** Immobilisante et Inflict (Condition) à la touche, sous chaque cœur, et l'arme qui entrave. LDB 62 l.256-258 ;
  *  CRB 086 l.181, l.200, l.236-238 ; CRB 042 l.79 ; #6968 */
+import { issueDeMarge } from '../../engine/issueDeTest';
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../../data/catalogueAvec.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -130,7 +131,7 @@ describe('Inflict (Condition) : l’État à la touche, rien à l’échec (CRB 
     const voisin = combattant('voisin', 2);
     banc.setState({ battle: { ...banc.getState().battle!, combatants: [...banc.getState().battle!.combatants, voisin] } as never });
     const b = banc.getState().battle!;
-    resolveWeaponArea(banc.getState, banc.setState, { passe: PASSE, attacker: b.combatants[0], primaryTarget: b.combatants[1], weapon: w, damage: 8, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 1 },
+    resolveWeaponArea(banc.getState, banc.setState, { passe: PASSE, attacker: b.combatants[0], primaryTarget: b.combatants[1], weapon: w, damage: 8, jet: { roll: 31, critical: false }, issue: issueDeMarge(0), location: 'corps', distanceTiles: 1 },
       areaTargets(null, b.combatants, 2));
     expect(hasCondition(vivant(banc, 'voisin'), 'assourdi', CAT['5e'])).toBe(true);
   });

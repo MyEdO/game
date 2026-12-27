@@ -382,7 +382,7 @@ describe('mise en selle hors combat : monter, descendre (#4804, LDB 85 l.112)', 
     remiserLaPossession(get, set, a);
     expect(refus(a)).toEqual({ motif: 'pasAvecLeGroupe' });
     expect(refus(ajouterLaPossession(get, set, vehicule('h1', 'charrette')))).toEqual({ motif: 'pasMontable' });
-    set((s) => ({ possessions: s.possessions.map((p) => (p.uid === b && p.nature === 'bete' ? { ...p, mountInjury: 'boiteux' as const } : p)) }));
+    set((s) => ({ possessions: s.possessions.map((p) => (p.uid === b && p.nature === 'bete' ? { ...p, mountInjuries: ['boiteux' as const] } : p)) }));
     expect(refus(b)).toEqual({ motif: 'pasMontable' });
     set((s) => ({ party: s.party.map((h) => ({ ...h, size: 'enorme' as const })) }));
     expect(refus(ajouterLaPossession(get, set, cheval('h1')))).toEqual({ motif: 'refuseLeCavalier' });

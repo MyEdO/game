@@ -66,7 +66,7 @@ import { t as tr } from '../i18n';
 /** Ce que désigne le Test d'une ligne (#4848) : sa Compétence, sinon sa Caractéristique ; `undefined` s'il ne
  *  nomme ni l'une ni l'autre. */
 export function designeDuSujet(test: SujetDuJet | undefined): TestDesigne | undefined {
-  if (test?.skill) return { skill: structuredClone(test.skill) }; // #2097
+  if (test?.skill) return { skill: structuredClone(test.skill), ...(test.characteristic ? { characteristic: test.characteristic } : {}) }; // #2097
   return test?.characteristic ? { characteristic: test.characteristic } : undefined;
 }
 
@@ -391,7 +391,7 @@ export function rollLine(declaree: RollLineSpec, cat: Catalogue = catalogueDuPro
   if (compo) assertSeparabilite(surLaCible, combine, compo.circCombined);
   const policy = getTestPolicy(cat);
   // CRB 024 l.58-63 ; CRB 028 l.220
-  const surLeDR = [...(spec.surLeDR ?? []), ...(spec.actor ? drDesEffets(spec.actor, { ...t, skill: t.skill?.id }, cat) : []), ...crans.filter(estLigneDeDR)].filter((l) => !imposee || l.dr < 0);
+  const surLeDR = [...(spec.surLeDR ?? []), ...(spec.actor ? drDesEffets(spec.actor, { ...contexteDesEtats(spec.actor, t, t.sense, cat), skill: t.skill?.id }, cat) : []), ...crans.filter(estLigneDeDR)].filter((l) => !imposee || l.dr < 0);
   const cible = cibleDuTest(value, spec.difficulty, combine, policy, sommeDesModificateursDR(surLeDR));
   const sens = spec.actor && t.sense ? atteinteDuSens(spec.actor, entreeDe('skills', t.skill?.id, cat), t.sense, cat) : [];
   const siennes = spec.actor && (t.skill || t.characteristic) ? sourcesDAvantage(spec.actor, t, spec.whenHolds ?? (() => false), cat) : [];

@@ -8,7 +8,7 @@ import { document } from '../grammaire/document';
 import { coutDArtefactSchema } from '../grammaire/creationDArtefact';
 import { formeRuniqueSchema } from '../grammaire/fabrication';
 import { availabilitySchema } from '../grammaire/valeurs';
-import { trappingCategorieSchema } from './trappings';
+import { trappingCategorieSchema } from '../grammaire/valeurs';
 
 export const file = 'artefacts.json';
 export const famille = 'entite';

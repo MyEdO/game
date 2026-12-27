@@ -5,7 +5,6 @@ import { CHAR_LABELS, type CharKey, type QualityInstance } from '../../../engine
 import { listeEt, t, type MsgKey } from '../../../i18n';
 import type { NomDeDonnee, PlayerText } from '../../../i18n/playerText';
 import { garanti } from '../../../lib/garanti';
-import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { estObjet } from '../../../lib/objet.mjs';
 import { dataLabel } from '../dataLabel';
 import { DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE } from '../_cles-de-dataset.generated';
@@ -17,8 +16,10 @@ import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, sourceAuCatalogue, type SourceDeCat
 import type { CountSpec, Sexe, SourceRef, SpecsSource } from '../grammaire/valeurs';
 import { VOCABULAIRES } from '../grammaire/vocabulaires';
 import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
+import { findArcanePhenomenonById } from './arcanePhenomena';
 import { rangeeDeSite } from './sites';
 import { rangeesNommees } from './effectTables';
+import { tablesDIncidentDeTir } from './oups';
 import { rangeesDeCritiqueDeCoque } from './shipCriticals';
 import { estDotationDArgent, estMention, type BrancheDeDotation } from './objets';
 import type { SkillRef, TalentRef } from './refFormatLivre';
@@ -53,19 +54,6 @@ export function groupLabel(id: string | null | undefined, cat: Catalogue): Playe
 export function groupesLabel(ids: readonly string[], cat: Catalogue): PlayerText {
   return dataLabel(ids.map((id) => groupLabel(id, cat)).join('/'));
 }
-
-const etatsParLivre = memoParIdentite((cat: Catalogue) => {
-  const index = new Map<string, Set<string>>();
-  for (const { id, source } of collectionDuCatalogue('etats', cat)) {
-    if (!source?.book) continue;
-    const ids = index.get(source.book) ?? new Set<string>();
-    ids.add(id);
-    index.set(source.book, ids);
-  }
-  return index;
-});
-
-export const idsDesEtatsDuLivre = (livre: string, cat: Catalogue): ReadonlySet<string> | undefined => etatsParLivre(cat).get(livre);
 
 export function charAbr(k: CharKey, cat: Catalogue): PlayerText {
   const caracteristique = entreeDe('characteristics', k, cat);
@@ -194,12 +182,14 @@ export function entreeDuCodex(category: string, id: string, cat: Catalogue): { i
     case 'breathTypes': return entreeDe('breathTypes', id, cat);
     case 'damageTypes': return entreeDe('damageTypes', id, cat);
     case 'qualityTypes': return entreeDe('qualityTypes', id, cat);
+    case 'arcanePhenomena': return findArcanePhenomenonById(id, cat);
     case 'effectTableRows': {
       const rangee = rangeesNommees(cat).find((r) => r.rangee.id === id)?.rangee;
       return rangee && typeof rangee.label === 'string' ? { id, label: rangee.label } : undefined;
     }
     case 'rangeesDeSite': return rangeeDeSite(id, cat);
     case 'rangeesDeCritiqueDeCoque': return rangeesDeCritiqueDeCoque(cat).find((r) => r.rangee.id === id)?.rangee;
+    case 'issuesDIncidentDeTir': return [...tablesDIncidentDeTir(cat).values()].flatMap((table) => table.entries).find((r) => r.id === id);
     case 'imparfaiteRows': {
       const rangee = collectionDuCatalogue('imparfaites', cat).flatMap((table) => table.entries).find((r) => r.id === id);
       return rangee && { id, label: rangee.label };
@@ -334,6 +324,9 @@ export function trappingRefLabel(ref: BrancheDeDotation, cat: Catalogue): Player
   const libelle = base + count + quality;
   return 'valeur' in ref && ref.valeur ? t('ref.valant', { base: libelle, somme: libelleDeLaSomme(ref.valeur) }) : dataLabel(libelle);
 }
+/** Le nom de la dotation `ref` au jet de son dé, qui se dit à part (`trappingRefLabel` sans son nombre) ; une somme garde sa formule. */
+export const nomAuDeDeLaDotation = (ref: BrancheDeDotation, cat: Catalogue): PlayerText =>
+  trappingRefLabel('count' in ref && !estDotationDArgent(ref) ? { ...ref, count: undefined } : ref, cat);
 /** La formule joueur d'une somme (« 3d10 pistoles d'argent », « 20 couronnes d'or »). */
 const libelleDeLaSomme = (s: Somme): string => formuleDeMonnaie('fixed' in s.count ? { n: 0, sides: 0, plus: s.count.fixed } : s.count.roll, s.monnaie);
 

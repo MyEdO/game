@@ -1,3 +1,4 @@
+import { issueDeMarge } from '../engine/issueDeTest';
 import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -17,6 +18,7 @@ import type { Scene } from './monde/scene';
 import { initialNet } from './etat'; // `resolveAttack` lit `net` (surfaçage de la défense, #989) — l'état forgé le porte
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
+import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 
@@ -133,7 +135,7 @@ describe('(B) Tir — le chef sert la pièce et touche la cible (resolveAttack, 
 
     const tiree = firedWeapon(findTrappingById, scene, chef, cible, poste.item.uid, all);
     expect(tiree).toMatchObject({ uid: poste.item.uid, trappingId: id, damage: { plusBF: false, flat: degats }, reload: recharge });
-    const r = resolveAttack(get, chef, cible, tiree, undefined, false, false, false);
+    const r = resolveAttack(get, chef, cible, tiree, jeterLeD100, undefined, false, false, false);
     expect(r?.res.hit).toBe(true);
     expect(r?.res.woundsLost ?? 0).toBeGreaterThan(0);
   });
@@ -248,7 +250,7 @@ describe('(E) AoE — mortier + bombe explosion frappe un groupe au sol (branche
     banc.setState({ battle: { combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [], zones: [] } as never, scene: groundScene() as never, party: [], facing: {}, pendingShipBattery: null });
     const get = () => banc.getState();
     const set = ((p: never) => banc.setState(p)) as never;
-    const hit: AreaHit = { passe: PASSE, attacker: chef, primaryTarget: cible, weapon: w, damage: 12, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 10 };
+    const hit: AreaHit = { passe: PASSE, attacker: chef, primaryTarget: cible, weapon: w, damage: 12, jet: { roll: 31, critical: false }, issue: issueDeMarge(0), location: 'corps', distanceTiles: 10 };
 
     const wa = a.wounds.current, wb = b.wounds.current, wf = far.wounds.current;
     const { lines } = resolveWeaponArea(get, set, hit, areaTargets(null, combatants, 2));

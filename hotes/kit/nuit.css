@@ -81,5 +81,4 @@
   #maison .offres{grid-template-columns:minmax(0,1fr) auto auto}
   #maison .l{white-space:normal}
   #maison .prix-de-la-maison{padding-inline:8px}
-  .nuit>.ecran-plein .retour{order:9}
 }

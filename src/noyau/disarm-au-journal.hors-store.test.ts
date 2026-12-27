@@ -5,6 +5,7 @@ import { applyCriticalToTarget, openAttackCascade } from './combatFlow';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { resolveCritique } from '../engine/critical';
+import { lancerDuTableau } from '../engine/critical.testkit';
 import { ELAN_NUL } from '../engine/elan';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import type { Combatant } from '../engine/types';
@@ -38,7 +39,7 @@ describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalT
   it('statbloc touché en brasD par « Choc au bras » : le journal nomme l’arme lâchée, qui a quitté ses mains', () => {
     seedBattleRng(1);
     const gobelin = mk({ id: 'g', label: 'Gobelin', weapons: [{ uid: 's1', label: 'Hachoir', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] as never });
-    const crit = resolveCritique('ldb', gobelin, 'brasD', seq(5), { overkill: 0 });
+    const crit = resolveCritique('ldb', gobelin, 'brasD', { forcedRoll: lancerDuTableau('ldb', 'brasD', seq(5)), overkill: 0 });
     expect(crit.critique.rangee.id).toBe('choc-au-bras');
     const log: EntreeDuJournal[] = [];
     applyCriticalToTarget(gobelin, 'brasD', 0, log, banc.setState, { prerolled: crit, get: banc.getState });
@@ -53,7 +54,7 @@ describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalT
     const heros = mk({ id: 'h', label: 'Héros', kind: 'heros', items: [{ ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: 'w1', equipped: true }], loadouts: [{ id: 'l1', main: 'w1' }] as never, activeLoadoutId: 'l1', pos: { x: 0, y: 0 } });
     banc.setState({ scene: emptyScene('scene-test'), party: [heros] });
     recomputeLoadout(heros);
-    const crit = resolveCritique('ldb', heros, 'brasD', seq(5), { overkill: 0 });
+    const crit = resolveCritique('ldb', heros, 'brasD', { forcedRoll: lancerDuTableau('ldb', 'brasD', seq(5)), overkill: 0 });
     const log: EntreeDuJournal[] = [];
     applyCriticalToTarget(heros, 'brasD', 0, log, banc.setState, { prerolled: crit, get: banc.getState });
     const c = banc.getState().pendingCascade!;
@@ -73,7 +74,7 @@ describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalT
   it('État à valeur TIRÉE (Commotion cérébrale, Sonné 1d10) : chaque fenêtre porte ses faits, le Sonné à la valeur de son dé', () => {
     const heros = mk({ id: 'h', label: 'Héros', kind: 'heros', wounds: blessuresDeBase(12) });
     banc.setState({ party: [heros] });
-    const crit = resolveCritique('ldb', heros, 'tete', seq(78), { overkill: 0 });
+    const crit = resolveCritique('ldb', heros, 'tete', { forcedRoll: lancerDuTableau('ldb', 'tete', seq(78)), overkill: 0 });
     expect(crit.critique.rangee.id).toBe('commotion-cerebrale');
     applyCriticalToTarget(heros, 'tete', 0, [], banc.setState, { prerolled: crit, get: banc.getState });
     const etatsDe = (e: CascadeStep) => e.faits?.flatMap((f) => (f.genre === 'etat' ? [[f.id, f.valeur]] : []));
