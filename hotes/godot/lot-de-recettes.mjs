@@ -51,7 +51,7 @@ export const JEUX_DU_PARCOURS = {
   fin: { fin: [] },
   dialogue: { dialogue: ['--scenario', 'dialogue-multi'] },
   document: { document: ['--scenario', 'liasse-de-documents'] },
-  incantation: { incantation: ['--scenario', 'magie'] },
+  incantation: { incantation: ['--scenario', 'magie', '--graine', '8'] },
   soin: { soin: ['--scenario', 'magie'] },
   voyage: { voyage: ['--scenario', 'voyage'] },
   marche: { marche: ['--scenario', 'commerce-fluvial'] },

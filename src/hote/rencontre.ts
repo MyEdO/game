@@ -79,8 +79,8 @@ export interface EcouteDeLaRencontre {
 export const intentionDuGeste = (g: GesteDuJeu): Intention => ({ type: g.verbe, args: g.flux ? [g.flux] : g.fenetre ? [g.fenetre] : [] }) as unknown as Intention;
 
 /** Le choix qu'une étape sans défaut reçoit quand personne ne pilote, par son genre : l'infraction renoncée (LDB 40 l.25-31),
- *  la mort écartée de la prédiction (LDB 10 l.315). */
-const CHOIX_SANS_JOUEUR: Partial<Record<string, string>> = { infraction: 'renoncer', choixDeDestinee: 'ecartee' };
+ *  la mort écartée de la prédiction (LDB 10 l.315), la mutation subie (LDB 17 l.67). */
+const CHOIX_SANS_JOUEUR: Partial<Record<string, string>> = { infraction: 'renoncer', choixDeDestinee: 'ecartee', renierLaMutation: 'muter' };
 
 /** Ce que l'étape `etape` d'un Test laisse à décider : un point de Chance à dépenser, avant le dé pour l'Avantage ou après un échec pour le
  *  reprendre (`aDecider`), le dé tombé à lire, ou rien (`null`), le dé restant à jeter. PUR. LDB 17 l.23-24 ; CRB 025 l.9-10 ;

@@ -213,7 +213,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
     const deMetier = venus.filter((c) => !estFranc(c));
     expect(deMetier.map((c) => fiche(c.id).career).sort()).toEqual(manquants);
     expect(venus.filter(estFranc).map((c) => fiche(c.id).creatureId)).toEqual(francs);
-    if (lieu === 'petit-moot') expect(deMetier.map((c) => fiche(c.id).species)).toEqual(Array(4).fill('halflings'));
+    if (lieu === 'petit-moot') expect(deMetier.map((c) => fiche(c.id).species)).toEqual(Array(manquants.length).fill('halflings'));
     expect(refusDesOffres(o, 'recruteur')).toEqual([refusDit(o, { motif: 'candidatsDejaLa' })]);
     const [recrue] = venus;
     expect(recrue!.refus).toBeNull();

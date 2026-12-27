@@ -5,12 +5,13 @@
 import { bandesCroisees, fenetreDuJeu, sceneDuLieu, type Jeu, type PresenceAuCroisement } from '../noyau/index';
 import { pluriel, t } from '../i18n';
 
-/** Une bande en face : son nom, le combattant qui la mène, ses hommes et ce qu'elle fait là. */
+/** Une bande croisée : son nom, le combattant qui la mène, ses hommes et ce qu'elle fait là. */
 export interface BandeEnFace { id: string; nom: string; chef: string | null; combien: string; presence: string }
 export interface RencontreEnScene { lieu: string; vous: string; bandes: BandeEnFace[] }
 
 const PRESENCES = {
   garde: 'ecran.rencontre.garde', tient: 'ecran.rencontre.tient', fouille: 'ecran.rencontre.fouille', passe: 'ecran.rencontre.passe',
+  neutre: 'ecran.rencontre.neutre',
 } as const satisfies Record<PresenceAuCroisement, string>;
 
 /** La rencontre dont la fenêtre de `etat` attend le choix ; `null` hors d'elle. PUR. */
@@ -18,7 +19,7 @@ export function rencontreEnScene(etat: Jeu): RencontreEnScene | null {
   const croisee = bandesCroisees(etat, fenetreDuJeu(etat)?.etape);
   return croisee ? {
     lieu: croisee.lieu, vous: t('ecran.rencontre.vous', { n: croisee.siens }),
-    bandes: croisee.hostiles.map(({ bande, effectif, chef, presence }) => ({
+    bandes: croisee.bandes.map(({ bande, effectif, chef, presence }) => ({
       id: bande.id, nom: bande.label, chef: chef?.id ?? null, presence: t(PRESENCES[presence]),
       combien: t(chef ? 'ecran.rencontre.chef' : 'ecran.rencontre.combien', { n: effectif, s: pluriel(effectif), chef: chef?.nom ?? '' }),
     })),

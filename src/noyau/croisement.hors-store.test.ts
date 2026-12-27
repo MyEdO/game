@@ -140,12 +140,14 @@ describe('deux bandes hostiles au même lieu (MyEdO/game#7875)', () => {
     expect(etape.options!.every((x) => !!x.detail)).toBe(true);
   }, 60_000);
 
-  it('l’écran du groupe distingue la bande qui garde les lieux de celle qui y fouille', () => {
+  it('l’écran du groupe distingue la bande qui garde les lieux, celle qui y fouille, et celle qui n’en a pas après lui', () => {
     const o = lancee();
     duJoueur(o, GUILDE, 'Guilde');
     const [l, x] = [auxRuines(o, LIGUE, 'Ligue'), auxRuines(o, BELLIGERANTE, 'Tierce', 1, 'gardiens')];
+    const amie = auxRuines(o, GUILDE, 'Amie');
     jusquAuxChoix(o);
-    expect(Object.fromEntries(rencontreEnScene(etat(o))!.bandes.map((b) => [b.id, b.presence]))).toEqual({ [l]: 'Venue fouiller au même endroit que vous.', [x]: 'Cette bande garde les lieux.' });
+    expect(Object.fromEntries(rencontreEnScene(etat(o))!.bandes.map((b) => [b.id, b.presence]))).toEqual({ [l]: 'Venue fouiller au même endroit que vous.', [x]: 'Cette bande garde les lieux.',
+      [amie]: 'Elle n’en a pas après vous. Contre la même bande, vous vous battez côte à côte.' });
   }, 60_000);
 
   it('une seule qui attaque suffit à la bataille', () => {

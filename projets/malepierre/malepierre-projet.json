@@ -682,7 +682,137 @@
     }
    }
   ],
-  "documents": []
+  "documents": [],
+  "recits": [
+   {
+    "rangee": "destinee-5e-01",
+    "prose": "Une vieille femme dira ton nom devant un feu. Tu n’iras pas plus loin."
+   },
+   {
+    "rangee": "destinee-5e-04",
+    "prose": "Le jour du soleil rouge, une lame te trouvera."
+   },
+   {
+    "rangee": "destinee-5e-07",
+    "prose": "Tu rêveras trop longtemps. On t’enterrera les yeux clos."
+   },
+   {
+    "rangee": "destinee-5e-10",
+    "prose": "L’arbre mort n’est pas mort. Ne marche pas sur ses racines."
+   },
+   {
+    "rangee": "destinee-5e-13",
+    "prose": "Sous la lune verte, retiens ton souffle : la poussière luit, et elle tue."
+   },
+   {
+    "rangee": "destinee-5e-16",
+    "prose": "Un chat noir te montrera le chemin. Ce ne sera pas le bon."
+   },
+   {
+    "rangee": "destinee-5e-19",
+    "prose": "Tu tomberas là où aucun oiseau ne chante."
+   },
+   {
+    "rangee": "destinee-5e-22",
+    "prose": "Tu blasphémeras une nuit d’hiver. Tu n’en verras pas d’autre."
+   },
+   {
+    "rangee": "destinee-5e-25",
+    "prose": "Un jour de repos, un pont cédera sous toi."
+   },
+   {
+    "rangee": "destinee-5e-29",
+    "prose": "Les loups hurleront. Tu courras, et tu tomberas."
+   },
+   {
+    "rangee": "destinee-5e-32",
+    "prose": "Après une nuit sans chanson, personne ne pourra te réveiller."
+   },
+   {
+    "rangee": "destinee-5e-35",
+    "prose": "Une porte fermée, une clé perdue : c’est là que tu finiras."
+   },
+   {
+    "rangee": "destinee-5e-39",
+    "prose": "L’ogre te dira son ami. Ce sera avant le repas."
+   },
+   {
+    "rangee": "destinee-5e-42",
+    "prose": "Une cloche sonnera trois fois dans la ville vide. La troisième est pour toi."
+   },
+   {
+    "rangee": "destinee-5e-45",
+    "prose": "Une autre main que la tienne te poussera vers ta mort."
+   },
+   {
+    "rangee": "destinee-5e-48",
+    "prose": "Tu voudras parler comme les dieux. Ils te feront taire."
+   },
+   {
+    "rangee": "destinee-5e-51",
+    "prose": "Une bête dort dans les ruines. Tu la réveilleras."
+   },
+   {
+    "rangee": "destinee-5e-53",
+    "prose": "Méfie-toi d’un nain qui a bu, et de ce qu’il tient à la main."
+   },
+   {
+    "rangee": "destinee-5e-56",
+    "prose": "La maladie te mettra à genoux. Tu ne te relèveras pas."
+   },
+   {
+    "rangee": "destinee-5e-59",
+    "prose": "L’épée ne te rendra pas justice. Elle te tuera."
+   },
+   {
+    "rangee": "destinee-5e-63",
+    "prose": "Ta dernière bouchée sera la meilleure. Une tourte, je crois."
+   },
+   {
+    "rangee": "destinee-5e-66",
+    "prose": "Tu lasseras celle qui panse les plaies. Elle regardera ailleurs."
+   },
+   {
+    "rangee": "destinee-5e-69",
+    "prose": "Près du trésor, quelqu’un de petit et de vert t’attend."
+   },
+   {
+    "rangee": "destinee-5e-72",
+    "prose": "Paie ce que tu dois. Un créancier te suivra jusque dans les ruines."
+   },
+   {
+    "rangee": "destinee-5e-75",
+    "prose": "Le vin aura un goût de fer. Il sera déjà trop tard."
+   },
+   {
+    "rangee": "destinee-5e-79",
+    "prose": "Ne triche pas contre un elfe. Il a vu passer plus de dés que toi."
+   },
+   {
+    "rangee": "destinee-5e-82",
+    "prose": "Tu riras d’un ventre malade. Le tien pourrira."
+   },
+   {
+    "rangee": "destinee-5e-85",
+    "prose": "Tu mourras noyé, loin de la mer."
+   },
+   {
+    "rangee": "destinee-5e-88",
+    "prose": "À ton dernier souffle, un enfant poussera son premier cri."
+   },
+   {
+    "rangee": "destinee-5e-92",
+    "prose": "Une voix chantera dans le brouillard. Ton cœur s’arrêtera pour l’écouter."
+   },
+   {
+    "rangee": "destinee-5e-95",
+    "prose": "Lève-toi après le coq. Avant lui, la mort est debout."
+   },
+   {
+    "rangee": "destinee-5e-98",
+    "prose": "Morr t’enverra une jeune fille en noir. Suis-la."
+   }
+  ]
  },
  "scenes": [
   {

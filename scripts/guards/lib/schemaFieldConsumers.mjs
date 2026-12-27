@@ -274,7 +274,7 @@ function relierChargements(root, session, { files, definitions = SCHEMA_DEFS, le
       }
       if (ts.isParameterDeclaration(d) && (ts.isArrowFunction(d.parent) || ts.isFunctionExpression(d.parent))) {
         const call = d.parent.parent
-        if (ts.isCallExpression(call) && ts.isPropertyAccessExpression(call.expression) && ['map', 'filter', 'find', 'forEach', 'some', 'every'].includes(call.expression.name.text) && d.parent.parameters[0] === d) {
+        if (ts.isCallExpression(call) && ts.isPropertyAccessExpression(call.expression) && ['map', 'flatMap', 'filter', 'find', 'forEach', 'some', 'every'].includes(call.expression.name.text) && d.parent.parameters[0] === d) {
           const o = origin(call.expression.expression, seen)
           return o && { ...o, path: [...o.path, '[]'] }
         }

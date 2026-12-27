@@ -652,7 +652,8 @@ function seuilRate(get: Get, set: Set, hero: Combatant, due: CorruptionDue): Ent
   if (!depenseOfferteDe('resilience', 'je-te-renie', cat) || valeurDeLaReserve(hero, 'perteDeResilience') <= 0) return applyMutation(get, set, hero, suiteDe(due), undefined, due.mutation);
   pushStep(set, (index) => choiceStep({
     id: `${RENIER_LA_MUTATION}-${hero.id}-${index}`, kind: RENIER_LA_MUTATION, actorId: hero.id, icon: 'navigation/mutation', label: t('cor.renounceTitle'),
-    options: [{ key: RENIER, label: t('cor.renier') }, { key: MUTER, label: t('cor.muter') }], defaultChoice: MUTER,
+    options: [{ key: RENIER, label: t('cor.renier') }, { key: MUTER, label: t('cor.muter') }],
+    ...(tenuParUnHumain(get(), hero.id) ? {} : { defaultChoice: MUTER }),
     meta: { corruption: chargeDe(due) }, survitAuCombat: true, attendLaFin: true,
   }), accueilDuCorrompu);
   return [];

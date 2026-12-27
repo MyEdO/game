@@ -14,6 +14,7 @@ import { t } from '../../../src/i18n';
 import { garanti } from '../../../src/lib/garanti';
 import * as ecranDeCombat from '../../../hotes/pions/ecranDeCombat';
 import { lire, livrer, pagesEnLigne } from '../../../hotes/pions/enLigne.testkit';
+import { basculer } from '../../../hotes/pions/ecranDeCombat.testkit';
 import { AUX_ORDRES } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { pageDeCampagne } from '../../../hotes/pions/pageDeCampagne';
 import { malepierre, OUVERTURE, REGLAGE_DU_TOUR } from '../contenu';
@@ -57,12 +58,13 @@ type Joueur = ReturnType<typeof joueur>;
 let fondees: SaveGame;
 beforeAll(() => { fondees = troisBandesFondees(QUAND); }, 240_000);
 
-/** `fondees`, les bandes des sièges `sieges` au même lieu, la troisième ailleurs ; le nom de chacun des membres de chaque siège. */
+/** `fondees`, les bandes des sièges `sieges` au même lieu, qui n'est le repaire d'aucune (`MapPlace.heberge`), la troisième ailleurs ; le nom de chacun des membres de chaque siège. */
 function auMemeLieu(sieges: readonly number[]): { save: SaveGame; membres: string[][] } {
   const o = recharger(fondees);
   const s = o.partie.etat();
   const lieux = s.worldMap!.places;
-  const route = s.worldMap!.routes.find((r) => [r.a.id, r.b.id].every((l) => lieux.find((p) => p.id === l)!.rapporte) && !r.when)!;
+  const lieu = (id: string) => lieux.find((p) => p.id === id)!;
+  const route = s.worldMap!.routes.find((r) => [r.a.id, r.b.id].every((l) => lieu(l).rapporte) && !r.when && !lieu(r.a.id).heberge)!;
   const ailleurs = lieux.find((p) => p.id !== route.a.id && p.id !== route.b.id)!.id;
   const ops = [MARC, ANNA, CARL].map((siege) => ({ op: 'deplacerCompagnie', compagnie: { id: compagnieDe(s, siege) }, vers: { lieu: { id: sieges.includes(siege) ? route.a.id : ailleurs } } }));
   if (s.lieuOuvert) o.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] } as never);
@@ -136,6 +138,13 @@ async function faireJouer(joueurs: readonly Joueur[], encore: () => boolean, vit
   expect(encore(), `la bataille avance : ${joueurs.map((j) => `${j.nom} ${j.toursFinis()} ${j.avis()} ${j.combat()?.textContent!.replace(/\s+/g, ' ')}`)}`).toBe(false);
 }
 
+/** Met la table en Auto-combat : Marc, l'hôte, le règle dans les options de son combat ; à la table, il l'avait déjà réglé. */
+const enAuto = (marc: Joueur): void => {
+  const ecran = marc.combat();
+  if (ecran) basculer(ecran, 'auto');
+  else reglerUnePreference(null, 'combat-cadence', 'auto');
+};
+
 describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', () => {
   tenirLesPages('manuel');
   beforeEach(unEcranParPage);
@@ -163,7 +172,7 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
     }
     for (const nom of membres.filter((_, k) => !sieges.includes(k as never)).flat()) expect(battus.some((j) => j.dit().includes(nom)), nom).toBe(false);
 
-    reglerUnePreference(null, 'combat-cadence', 'auto');
+    enAuto(marc);
     await faireJouer(battus, () => battus.some((j) => j.seBat()), true);
     await livrer(1_000);
     expect(tous.map((j) => j.seBat())).toEqual([false, false, false]);
@@ -226,7 +235,7 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
     await marc.presser(t('ecran.table.confier', { nom: 'Anna' }));
     await livrer(1_000);
     expect(marc.avis()).toBe('');
-    reglerUnePreference(null, 'combat-cadence', 'auto');
+    enAuto(marc);
     await faireJouer([marc], () => marc.seBat(), true);
     await semaineSuivante(relais, [marc, carl], [MARC, ANNA]);
   }, 600_000);

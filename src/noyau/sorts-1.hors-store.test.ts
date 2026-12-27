@@ -248,10 +248,10 @@ describe('Ghyran, le Domaine de la Vie', () => {
   const mort = (minutes: number, plus: Partial<Combatant> = {}) => E('c', 4, { dead: true, wounds: { current: 0, max: 60, base: 60 } as never, deces: { genre: 'coup', a: auCombat().banc.getState().gameTime - minutes }, ...plus } as Partial<Combatant>);
   const vivant = (combat: Combat) => [!combat.qui('c').dead, combat.qui('c').wounds.current];
 
-  it.each([['à l’instant', 1, [true, 1]], ['depuis trop longtemps', 2, [false, 0]]] as const)('Apothéose verdoyante : le mort %s (VDM 06 l.270)', (_, minutes, attendu) => {
+  it.each([['à l’instant', 1, [true, 1], 2], ['depuis trop longtemps', 2, [false, 0], 0]] as const)('Apothéose verdoyante : le mort %s, exposé à la Corruption s’il revient (VDM 06 l.270)', (_, minutes, attendu, corruption) => {
     const combat = lancer(auCombat(mort(minutes), E('v', 5, {}, 'heros')), 'apotheose-verdoyante', { en: { x: 4, y: 4 }, de: RATE });
     expect(vivant(combat)).toEqual(attendu);
-    expect([combat.qui('c').corruption ?? 0, combat.qui('v').corruption ?? 0]).toEqual([0, 0]);
+    expect([combat.qui('c').corruption ?? 0, combat.qui('v').corruption ?? 0]).toEqual([corruption, 0]);
   });
 
   it('Cercueil de Jade : le mort de l’heure sert le lanceur, muet, puis retombe (VDM 06 l.284)', () => {

@@ -22,11 +22,11 @@ function semaineDOrc(trouble: boolean) {
   leverLaBande(o, 3);
   jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
   const orc = o.partie.etat().party.find((h) => h.psychTraits?.some((p) => p.type === 'animosite'))!;
-  const natif = orc.psychTraits!.find((p) => p.type === 'animosite')!;
+  const natifs = orc.psychTraits!.map((p) => identiteDeCiblage(p.type, p.cible));
   if (trouble) orc.psychTraits = [...orc.psychTraits!, PHOBIE];
   const semaine = preparerLaSemaine(o, partie);
   ouvertes.push({ o, semaine });
-  return { id: orc.id, semaine, inne: identiteDeCiblage(natif.type, natif.cible), vue: () => semaine.enVue([orc.id]) };
+  return { id: orc.id, semaine, natifs, vue: () => semaine.enVue([orc.id]) };
 }
 const missionDe = (v: SemaineEnVue, id: string) => [...v.meneurs, ...v.groupes.flat()].find((m) => m.id === id)!.mission;
 /** Les boutons des Traits offerts à la Convalescence. */
@@ -38,19 +38,19 @@ describe('la Convalescence de la semaine (ADE II 09 l.33)', () => {
   sousLaCadence('auto');
 
   it('le Trait de son profil ne la donne jamais d’office ; choisie, elle attend le Trait à retirer', () => {
-    const { id, semaine, inne, vue } = semaineDOrc(false);
+    const { id, semaine, natifs, vue } = semaineDOrc(false);
     expect(missionDe(vue(), id)?.id).not.toBe(CONVALESCENCE);
     semaine.prendre(vue().choix.missions.find((m) => m.id === CONVALESCENCE)!.jeu, [id]);
     expect([missionDe(vue(), id)?.id, missionDe(vue(), id)?.manque, vue().refus]).toEqual([CONVALESCENCE, expect.any(String), expect.any(String)]);
-    expect(traits(vue())).toEqual([[inne, false]]);
+    expect(traits(vue())).toEqual(natifs.map((x) => [x, false]));
   }, 60_000);
 
   it('un Trait acquis la donne d’office, et la vise ; un autre Trait se choisit à sa place', () => {
-    const { id, semaine, inne, vue } = semaineDOrc(true);
+    const { id, semaine, natifs, vue } = semaineDOrc(true);
     const acquis = identiteDeCiblage(PHOBIE.type, PHOBIE.cible);
     expect([missionDe(vue(), id)?.id, missionDe(vue(), id)?.manque]).toEqual([CONVALESCENCE, null]);
-    expect(traits(vue())).toEqual([[acquis, true], [inne, false]]);
+    expect(traits(vue())).toEqual([[acquis, true], ...natifs.map((x) => [x, false])]);
     semaine.prendre(boutons(vue())[1]!.jeu, [id]);
-    expect(traits(vue())).toEqual([[acquis, false], [inne, true]]);
+    expect(traits(vue())).toEqual([[acquis, false], ...natifs.map((x, k) => [x, k === 0])]);
   }, 60_000);
 });

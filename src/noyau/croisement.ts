@@ -83,26 +83,27 @@ export function choixDuTemperament({ rapport, lieuAPrendre, guerre, allie }: Tem
 /** Le lieu `lieu` a-t-il un site à fouiller ? */
 const aFouiller = (s: Jeu, lieu: IdDeLieu): boolean => !!s.worldMap?.places.find((p) => p.id === lieu)?.site;
 
-/** Ce qu'une bande fait au lieu où une autre la croise : elle le garde, sa faction le tient, elle le fouille, ou elle passe. */
-export type PresenceAuCroisement = 'garde' | 'tient' | 'fouille' | 'passe';
-/** Une bande hostile que croise celle qui choisit : ses hommes tels qu'elle les voit (`effectifEnVue`), son chef, ce qu'elle fait là. */
+/** Ce qu'une bande fait au lieu où une autre la croise : elle le garde, sa faction le tient, elle le fouille, ou elle passe ; `neutre` : elles ne se battent pas. */
+export type PresenceAuCroisement = 'garde' | 'tient' | 'fouille' | 'passe' | 'neutre';
+/** Une bande que croise celle qui choisit : ses hommes tels qu'elle les voit (`effectifEnVue`), son chef, ce qu'elle fait là, ou qu'elle ne se bat pas avec elle (`neutre`). */
 export interface BandeCroisee { readonly bande: Compagnie; readonly effectif: number; readonly chef: Designe | undefined; readonly presence: PresenceAuCroisement }
 
 const designeLeMembre = (h: Combatant | undefined): Designe | undefined => h && { id: h.id, nom: nomDe(h) };
 
-/** Les bandes `hostiles` que croise, au lieu de nom `lieu`, celle de l'étape `etape`, de genre `croisement`, et les hommes debout de celle-ci (`siens`) ;
+/** Les bandes que croise, les hostiles d'abord, au lieu de nom `lieu`, celle de l'étape `etape`, de genre `croisement`, et les hommes debout de celle-ci (`siens`) ;
  *  `undefined` : une autre étape. PUR. */
-export function bandesCroisees(s: Jeu, etape: CascadeStep | null | undefined): { lieu: string; siens: number; hostiles: BandeCroisee[] } | undefined {
+export function bandesCroisees(s: Jeu, etape: CascadeStep | null | undefined): { lieu: string; siens: number; bandes: BandeCroisee[] } | undefined {
   const { lieu, compagnies: [id] = [], allies } = (etape?.kind === 'croisement' && etape.meta) || {};
   const bande = id === undefined ? undefined : compagnieParId(s, id);
   const x = lieu && croisementAuLieu(s, lieu, allies);
   if (!x || !bande) return undefined;
   const tenant = s.worldMap?.places.find((p) => p.id === lieu)?.tenant?.faction?.id;
+  const hostiles = hostilesDe(x, bande);
   return {
     lieu: designeLeLieu(s.worldMap, x.lieu).nom, siens: hommesDebout(s, bande.id),
-    hostiles: hostilesDe(x, bande).map((d) => ({
+    bandes: [...hostiles, ...x.presentes.filter((d) => d !== bande && !hostiles.includes(d))].map((d) => ({
       bande: d, effectif: effectifEnVue(s, bande, d), chef: designeLeMembre(chefDeBande(s, d.id)),
-      presence: gardeSonLieu(s, d) ? 'garde' : tenant !== undefined && tenant === d.faction ? 'tient' : aFouiller(s, lieu) ? 'fouille' : 'passe',
+      presence: !hostiles.includes(d) ? 'neutre' : gardeSonLieu(s, d) ? 'garde' : tenant !== undefined && tenant === d.faction ? 'tient' : aFouiller(s, lieu) ? 'fouille' : 'passe',
     })),
   };
 }

@@ -628,15 +628,15 @@ describe('la fenêtre place par place', () => {
     expect(ronds).toEqual([91, 11, 100, 2].map((n) => ({ type: 'jetImposerLeResultat', args: ['corruption', n] })));
   });
 
-  it('avant le dé, montre le testeur par la page de son jet, sa jauge en pas sur son seuil, la nature en cartes courtes et ses réserves au pied', () => {
+  it('avant le dé, montre le testeur par la page de son jet, sa jauge en pas sur son seuil, la réaction en cartes courtes et ses réserves au pied', () => {
     const berta = { ...mira([ligne('exposition', 'Exposition modérée'), jauge('corruption', 'Points de Corruption', [2, 6])]), id: 'heros/berta' };
-    const nature = choix('jetRegler@corruption#nature', 'Nature', [
-      { ...bouton('physique', 'Résistance', { type: 'jetRegler', args: ['corruption', 'nature', 'physique'] }, true), detail: '≤ 45' },
-      { ...bouton('spirituelle', 'Calme', { type: 'jetRegler', args: ['corruption', 'nature', 'spirituelle'] }), detail: '≤ 40' },
+    const reaction = choix('jetRegler@defense#reaction', 'Réaction', [
+      { ...bouton('esquive', 'Esquive', { type: 'jetRegler', args: ['defense', 'reaction', 'esquive'] }, true), detail: '≤ 45' },
+      { ...bouton('parade', 'Parade', { type: 'jetRegler', args: ['defense', 'reaction', 'parade'] }), detail: '≤ 40' },
     ]);
     const page = fenetre({
-      ...zones, 'fenetre.corps': [{ ...avant, page: berta, reserves: [puce('reserve/fortune', 'Chance', '2')] }, ligne('nature', 'Nature de la Corruption'), ligne('sorte', 'Test simple')],
-      'fenetre.reglages': [nature],
+      ...zones, 'fenetre.corps': [{ ...avant, page: berta, reserves: [puce('reserve/fortune', 'Chance', '2')] }, ligne('sorte', 'Test simple')],
+      'fenetre.reglages': [reaction],
     });
     const camp = page.querySelector('[data-place="fenetre/gauche"] .camp')!;
     expect(camp.querySelector('.sous-titre')?.textContent).toBe('Exposition modérée');
@@ -644,8 +644,8 @@ describe('la fenêtre place par place', () => {
     expect(camp.querySelectorAll('.points [data-primitive="rangDePas"] > *').length).toBe(6);
     expect(camp.querySelector('[data-primitive="d10"]')).toBeNull();
     const cartes = [...page.querySelectorAll('.carte.courte')];
-    expect(cartes.map((c) => [c.querySelector('.n')?.textContent, c.querySelector('.c')?.textContent, c.classList.contains('armee')])).toEqual([['Résistance', '≤ 45', true], ['Calme', '≤ 40', false]]);
-    expect(jeuDuClic(cartes[1] as HTMLElement)).toEqual({ type: 'jetRegler', args: ['corruption', 'nature', 'spirituelle'] });
+    expect(cartes.map((c) => [c.querySelector('.n')?.textContent, c.querySelector('.c')?.textContent, c.classList.contains('armee')])).toEqual([['Esquive', '≤ 45', true], ['Parade', '≤ 40', false]]);
+    expect(jeuDuClic(cartes[1] as HTMLElement)).toEqual({ type: 'jetRegler', args: ['defense', 'reaction', 'parade'] });
     expect(page.querySelector('.en-reserve [data-element="puce"][data-id="reserve/fortune"]')).not.toBeNull();
   });
 

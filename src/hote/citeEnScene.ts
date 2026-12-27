@@ -73,7 +73,7 @@ function gestesDuLieu(s: Partie, l: LieuVuDuCamp, ici: readonly CompagnieDuPlan[
   const mots = {
     sortir: { nom: t(l.sien ? 'ecran.cite.garder' : 'ecran.cite.aller'), precision: t(ici.length ? 'ecran.cite.aller.bataille' : 'ecran.cite.aller.fouille') },
     embusquer: { nom: t('ecran.cite.guetter'), precision: t('ecran.cite.guetter.effet') },
-    camper: { nom: t('ecran.cite.camper'), precision: t('ecran.cite.camper.effet') },
+    camper: { nom: t('ecran.cite.camper'), precision: t(ici.length && !l.treve ? 'ecran.cite.camper.bataille' : 'ecran.cite.camper.effet') },
   };
   return [
     ...l.gestes.map((g) => ({ id: g.ordre, ...mots[g.ordre], refus: humanizeRefus(g.refus, cat), semaine: true, jeu: jeuDe(g) })),
