@@ -104,6 +104,11 @@ test('une entrée à variantes garde ses propres textes et ses variantes ; ses d
   assert.deepEqual(donnee, attendue)
 })
 
+test('le volume d’un décor et les listes de noms d’une race sortent, si courts soient-ils (#7810)', () => {
+  assert.deepEqual(sortir([{ id: 'banc', volume: { primitives: [{ kind: 'box' }], capIdentite: 'S' } }, { id: 'humain', lastNames: ['Voss'] }]),
+    { places: [[[0, 'volume'], ['primitives']], [[1], ['lastNames']]], valeurs: [[{ kind: 'box' }], ['Voss']] })
+})
+
 test('une page dont l’entrée attend un paquet trop lourd ne se construit pas (#7810)', async () => {
   const racine = mkdtempSync(join(tmpdir(), 'construire-une-page-'))
   try {

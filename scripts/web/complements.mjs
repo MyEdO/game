@@ -9,6 +9,8 @@ const COMPLETER = fileURLToPath(new URL('complement/completer.ts', import.meta.u
 const LONG = 50;
 /** Ce que la donnée dit d'elle-même, de toute longueur, part au complément : l'adresse au livre, la justification. */
 const JUSTIFICATIONS = new Set(['descRef', 'maison', 'note']);
+/** Ce que la page ne lit qu'en dessinant un décor ou en nommant un personnage, de toute longueur, part au complément. */
+const A_LA_DEMANDE = new Set(['primitives', 'maleFirstNames', 'femaleFirstNames', 'lastNames']);
 /** Ce qui nomme une entrée reste, de toute longueur : l'ouverture de la page le lit. */
 const NOMS = new Set(['id', 'label']);
 /** Sous ce nombre de caractères sortis, un dataset reste entier : une demande de plus coûterait davantage. */
@@ -20,13 +22,13 @@ const PAQUET = /-projet\.json$/;
 /** Ce qu'un paquet porte hors de son identité. */
 const CORPS_DU_PAQUET = ['scenes', 'worldMap'];
 
-/** Vide `donnee` de ses longs textes et de ses `JUSTIFICATIONS` ; rend leurs places et leurs valeurs, dans l'ordre. Ce que
- *  la composition d'un catalogue recopie (`composer`) reste entier : un objet hors de toute liste, le premier niveau d'une
- *  entrée à variantes et de chacune (`remplacerLesChamps`). */
+/** Vide `donnee` de ses longs textes, de ses `JUSTIFICATIONS` et de ce qui se lit `A_LA_DEMANDE` ; rend leurs places et
+ *  leurs valeurs, dans l'ordre. Ce que la composition d'un catalogue recopie (`composer`) reste entier : un objet hors de
+ *  toute liste, le premier niveau d'une entrée à variantes et de chacune (`remplacerLesChamps`). */
 export function sortir(donnee) {
   const places = [], valeurs = [];
   const visiter = (o, chemin, enListe, recopie = Object.hasOwn(o, 'variants')) => {
-    const cles = enListe && !recopie && !Array.isArray(o) ? Object.keys(o).filter((k) => JUSTIFICATIONS.has(k) || (typeof o[k] === 'string' && !NOMS.has(k) && o[k].length > LONG)) : [];
+    const cles = enListe && !recopie && !Array.isArray(o) ? Object.keys(o).filter((k) => JUSTIFICATIONS.has(k) || A_LA_DEMANDE.has(k) || (typeof o[k] === 'string' && !NOMS.has(k) && o[k].length > LONG)) : [];
     for (const cle of cles) {
       valeurs.push(o[cle]);
       o[cle] = 0;
