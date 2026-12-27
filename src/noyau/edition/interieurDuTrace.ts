@@ -12,6 +12,7 @@ import { battantsOuverts } from '../monde/bati/charniere';
 import type { RepereTrace } from '../monde/bati/tracerEmprise';
 import { emptyScene, type Emprise } from '../monde/scene';
 import { ancreDuDecor } from '../monde/footprint';
+import { reperesDuReleve } from '../monde/reperesDuReleve';
 import { EYE_H } from '../monde/relief';
 import { contourAuNiveau } from '../monde/volume/partsDesCases';
 import { decorsDuBati, obstaclesDesDecors } from '../monde/volume/passagesDuCorps';
@@ -40,7 +41,10 @@ const boite = (emprises: readonly Emprise[], mpc: number) => boiteDe(emprises.fl
 export function interieurDuTrace(emprises: readonly Emprise[], b: Batiment, decors: readonly DecorPose[], rep: RepereTrace, cat: Catalogue): InterieurDuTrace {
   const lecture = parserSousCatalogue(batimentSchema, b, cat);
   if (!lecture.success) return { refus: lecture.error.issues[0].message, signalements: [], meubles: [] };
-  const siennes = emprises.filter((e) => b.emprises.includes(e.id)), ici = boite(siennes, rep.metresPerTile), marge = VOISINAGE_M / rep.metresPerTile;
+  const { enScene } = reperesDuReleve(rep);
+  /** Les caves, qui sortent parfois de sous la maison, en cases. */
+  const caves = (lecture.data.pieces ?? []).filter((p) => p.niveau < 0).map((p) => p.contour.map(({ x, z }) => enScene({ x, y: z })));
+  const siennes = emprises.filter((e) => b.emprises.includes(e.id)), ici = boiteDe([...siennes.flatMap((e) => contourAuNiveau(e, 0, rep.metresPerTile)), ...caves.flat()]), marge = VOISINAGE_M / rep.metresPerTile;
   const voisines = emprises.filter((e) => {
     const l = boite([e], rep.metresPerTile);
     return l.x0 < ici.x1 + marge && l.x1 > ici.x0 - marge && l.y0 < ici.y1 + marge && l.y1 > ici.y0 - marge;
@@ -58,8 +62,9 @@ export function interieurDuTrace(emprises: readonly Emprise[], b: Batiment, deco
     const obstacles = obstaclesDesDecors(scene, cat, EYE_H), sien = ({ emprise }: { emprise: string }) => b.emprises.includes(emprise);
     const fautes = signalementsDesMeubles(scene, cat, { portes: portes.filter(sien), conduits, vitres, plans }, (id) => nom(decors.find((d) => d.id === id)));
     const meubles = poses.flatMap(({ d, ancre, surelevationMaxM }) => {
-      if (surelevationMaxM === undefined && !siennes.some((e) => dansLeContour(ancre, contourAuNiveau(e, d.z ?? 0, rep.metresPerTile)))) return [];
-      return [{ id: d.id, nom: nom(d), niveau: d.z ?? 0, contour: contourDuMeuble(d, rep, cat), signale: fautes.some((f) => f.decor === d.id), surelevationMaxM }];
+      const niveau = d.z ?? 0, contours = [...siennes.map((e) => contourAuNiveau(e, niveau, rep.metresPerTile)), ...(niveau < 0 ? caves : [])];
+      if (surelevationMaxM === undefined && !contours.some((c) => dansLeContour(ancre, c))) return [];
+      return [{ id: d.id, nom: nom(d), niveau, contour: contourDuMeuble(d, rep, cat), signale: fautes.some((f) => f.decor === d.id), surelevationMaxM }];
     });
     const rang = batiments.findIndex((x) => x.emprises.includes(siennes[0].id));
     const isoles = sansAcces.filter((s) => b.emprises.includes(s.emprise)).flatMap((s) => {

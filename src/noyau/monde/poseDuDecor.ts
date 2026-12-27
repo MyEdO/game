@@ -20,6 +20,7 @@ import { ancreDuDecor } from './footprint';
 import { contourAuNiveau } from './volume/partsDesCases';
 import { heightAt, type Scene, type SceneDuVolume, type SceneEntity } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
+import { reperesDuReleve } from './reperesDuReleve';
 
 /** Le dessus du décor `support` à l'aplomb du point `p` (cases), en mètres depuis son pied ; `undefined` sans dessus. */
 function dessusA(support: SceneEntity, p: { x: number; y: number }, mpt: number, cat: Catalogue): number | undefined {
@@ -67,6 +68,12 @@ export function solDEtage(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue
   const z = ent.z ?? 0;
   if (z === 0 || !scene.emprises?.length || scene.layers.some((l) => l.z === z)) return undefined;
   const mpt = sceneMetresPerTile(scene), ancre = ancreDuDecor(ent, mpt, cat);
+  if (z === -1) {
+    // Une pièce de cave sort parfois de sous sa maison.
+    const ici = reperesDuReleve(scene).enReleve(ancre);
+    const creusee = scene.batiments?.find((b) => b.caveM && b.pieces?.some((p) => p.niveau === z && dansLeContour(ici, p.contour.map(({ x, z: y }) => ({ x, y })))));
+    if (creusee) return -creusee.caveM!;
+  }
   for (const emprise of scene.emprises) {
     const { id, batisseur } = emprise;
     if (batisseur?.type !== 'maisonMarchande' || z >= batisseur.floors || !dansLeContour(ancre, contourAuNiveau(emprise, z, mpt))) continue;

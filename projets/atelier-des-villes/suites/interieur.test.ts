@@ -122,6 +122,18 @@ describe('volet « Intérieur » de l’Atelier des villes', () => {
     expect(m.decors()).toEqual([]);
   });
 
+  it('un meuble se pose dans un souterrain creusé hors de la maison, jamais dans la terre autour', () => {
+    const niveau = m.cadre.querySelector<HTMLSelectElement>('[data-niveau-interieur]')!;
+    niveau.value = '-1';
+    niveau.dispatchEvent(new Event('change'));
+    m.interieur.terminer('piece', [{ x: 3, y: 1 }, { x: 9, y: 1 }, { x: 9, y: 2 }, { x: 3, y: 2 }]);
+    poser('coffre', 8, 1.5);
+    expect(pose()).toMatchObject({ niveau: -1 });
+    m.revoir();
+    expect(m.dedans().some((l) => l?.startsWith('Coffre'))).toBe(true);
+    expect(() => poser('coffre', 8, 3)).toThrow('Restez entre les murs');
+  });
+
   it('règle la lumière du meuble seul, la déplace et revient au modèle sans changer la pose', () => {
     const lumiere = m.cadre.querySelector<HTMLFieldSetElement>('[data-lumiere-du-meuble]')!;
     const ton = lumiere.querySelector('select')!, rayon = lumiere.querySelector('input')!;

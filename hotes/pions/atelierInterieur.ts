@@ -205,9 +205,9 @@ export function monterLInterieur(options: OptionsDInterieur) {
   /** Le contour (cases) du meuble qu'un clic en `p` (cases) poserait. */
   const meubleVise = (p: Point): Point[] =>
     options.trace.poserLeMeuble([], 'vise', propAPoser(), poseVisee(p), repere, catalogue).flatMap((d) => options.trace.contourDuMeuble(d, repere, catalogue).map(enCases));
-  /** Refuse un meuble dont l'ancre `p` (cases) sort des murs du niveau. */
+  /** Refuse un meuble dont l'ancre `p` (cases) sort des murs du niveau : ceux de la maison, ou d'une cave creusée plus loin. */
   function verifierDedans(p: Point) {
-    if (!contours().slice(0, siennes(batiment()).length).some((c) => options.trace.dansLeContour(p, c))) throw new Error('Restez entre les murs de la maison.');
+    if (!(niveau < 0 ? contours() : contours().slice(0, siennes(batiment()).length)).some((c) => options.trace.dansLeContour(p, c))) throw new Error('Restez entre les murs de la maison.');
   }
   /** Déplace le meuble ouvert, ou le tourne. */
   function bouger(b: Batiment, d: Decor, vers: Partial<ReturnType<OperationsDuTrace['poseDuMeuble']>>) {

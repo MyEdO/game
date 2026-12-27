@@ -11,11 +11,11 @@ Rien ne se dessine avant l'étape 3. Aucune image intermédiaire ne part à l'ut
 ## 1. Le dossier
 - `node chantier/references/registre/dossier.mjs <lieu> --depot <ce dépôt>` (dépôt privé). « Registre périmé » : le reconstruire d'abord.
 - Le texte entier du lieu, à chaque passage du dossier et par `git grep` de son nom et de ses habitants dans `Source/`, suppléments compris.
-- Le lieu au prototype, s'il y existe : ses modèles se reprennent, jamais en moins bien.
+- Le lieu au prototype, s'il y existe, est une interprétation à dépasser : on le regarde, son code et ses modèles n'entrent jamais ici (fiche `user-doctrine-le-prototype-se-depasse`).
 
 ## 2. Les images, regardées une par une
 Chaque « Image du lieu » s'ouvre par `Read`, portraits et intérieurs compris, puis ses détails se recadrent en grand.
-La légende du registre ne suffit pas ; fausse, elle se corrige dans `index.json`.
+La légende du registre ne suffit pas. Image mal décrite, absente ou introuvable : se corrige dans le geste, section « Corriger ce que la recherche rend mal » de `chantier/references/LISEZ-MOI.md`.
 
 ## 3. La liste de ce qui doit se voir
 Au dépôt privé, `chantier/lieux/<lieu>.md`, une ligne par élément, avec sa provenance (image ou passage) et son état (`à faire`, `fait`, `écart`) :
@@ -28,7 +28,7 @@ Le lieu doit offrir le recul que ce cadre demande : la place se règle avant les
 
 ## 4. Le dessin
 - Pièces, portes, meubles : les pages de `chantier/references/travaux/`. Un décor neuf : skill `creer-un-personnage-3d`, son `REFERENCES` à `donnees.py` nomme les images et les passages de l'étape 3.
-- Un décor existant se pose, il ne se refait pas ; une matière absente de l'illustration ne s'emploie pas.
+- Un décor existant se pose, il ne se refait pas ; ce que le catalogue ou l'Atelier ne sait pas faire s'y ajoute d'abord ; une matière absente de l'illustration ne s'emploie pas.
 - Ce que ni l'image ni le texte ne montrent est une adaptation : la liste le dit.
 
 ## 5. Le dedans se parcourt, puis la photo et la planche

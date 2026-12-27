@@ -943,14 +943,14 @@ Deux constructions donnent les mêmes octets (aléa semé des codes de caractèr
 manifeste au publié, exige un modèle pour chaque `decor--*` publié et passe la garde du gabarit sur chaque GLB publié,
 sans le reconstruire. Publier comme un véhicule (chapitre 9, « Publier »).
 
-**Revue.** `decor/revue.py` rend AVANT (les primitives de la recette) et APRÈS (le GLB), habillés comme le jeu, dans le
-studio de `rendu.py`, de face, de trois-quarts et de dessus, dans une `planche.png` :
+**Revue.** `decor/revue.py` rend chaque GLB, habillé comme le jeu, dans le studio de `rendu.py`, au cadrage de sa
+recette, de face, de trois-quarts et de dessus, une planche `<id>.png` par décor :
 
 ```sh
-node scripts/personnage-3d/environnement.mjs scripts/personnage-3d/decor/revue.py <id> --modeles /atelier/<modele> --sortie /atelier/revue-<id> [--saison <saison>]
+node scripts/personnage-3d/environnement.mjs scripts/personnage-3d/decor/revue.py <id>... --modeles /atelier/<modele> --sortie /atelier/revue [--saison <saison>]
 ```
 
-`--saison` montre APRÈS comme le jeu en cette saison (nœuds cachés, palette du `selon`) ; sans elle, le décor tel que
+`--saison` montre le décor comme le jeu en cette saison (nœuds cachés, palette du `selon`) ; sans elle, le décor tel que
 bâti. Un décor saisonnier se regarde en chacune de ses saisons. La recette rendue
 `hotes/godot/projet/recettes/saisons-du-decor.gd` (`npm run godot:rendus`) lit aux pixels le chêne en chaque saison.
 

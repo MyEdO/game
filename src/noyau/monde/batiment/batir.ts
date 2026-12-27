@@ -11,6 +11,8 @@ import { battantDePorte } from '../bati/charniere';
 import { CHENE, MAIN_COURANTE, NOYAU } from '../bati/escalierEnBois';
 import type { PorteDuBati } from '../bati/portesDuBati';
 import { RAYON_DE_L_OEIL_M } from '../relief';
+import { vantailDerobe } from './porteDerobee';
+import { voute } from './voute';
 import { boutsDeVolee, dansUn, entrePoints, HAUTEUR_DE_GARDE_CORPS_M, tremiesDe, type Paroi, type PlanDuBatiment, type Point, type VoleeDuPlan } from './plan';
 
 /** Le parement d'un mur du dedans : sa matière du volume et sa teinte. */
@@ -72,16 +74,18 @@ function cloison(a: AtelierDeBati, { a: p, b: q, epaisseur: ep, bas, haut: plafo
   };
   const percees = [...baies].sort((m, n) => m.debut - n.debut);
   let debut = 0;
-  for (const { debut: g, fin: d, bas: seuil, haut: linteau } of percees) {
+  for (const { debut: g, fin: d, bas: seuil, haut: linteau, derobee } of percees) {
     pan(debut, g, bas, haut);
     lambrisser(debut, g - 0.09);
     pan(g, d, bas, bas + seuil);
     lambrisser(g, d, bas + seuil);
     pan(g, d, bas + linteau, haut);
-    if (!pierre) lisse(debut, g - 0.09, bas + 0.07, 0.14);
+    if (!pierre) lisse(debut, g - (derobee ? 0 : 0.09), bas + 0.07, 0.14);
+    debut = d;
+    // Une porte dérobée n'a pas d'huisserie : rien ne la dit dans son mur.
+    if (derobee) continue;
     for (const u of [g - 0.045, d + 0.045]) a.box(u, bas + linteau / 2, 0, 0.09, linteau, ep + 0.03, bois, brun);
     a.box((g + d) / 2, bas + linteau + 0.05, 0, d - g + 0.18, 0.1, ep + 0.03, bois, brun);
-    debut = d;
   }
   pan(debut, l, bas, haut);
   lambrisser(debut ? debut + 0.09 : 0, l);
@@ -213,7 +217,7 @@ export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: s
   a.rattacher(emprise, null, 'habillage');
   const murs = plan.planchers.flatMap((c) => c.parois).filter((p) => p.nature !== 'gardeCorps');
   const volees = new Set(plan.volees.map((v) => v.passage));
-  for (const { niveau, sol, plafond, contour, pieces, trous, parois, emprise: portee, balcon } of plan.planchers) {
+  for (const { niveau, sol, plafond, contour, trous, parois, emprise: portee, balcon, voute: voutee } of plan.planchers) {
     // Les ajouts de l'emprise gardent son balcon, sauf où une volée y monte.
     if (balcon) {
       if (parois.some((p) => p.baies.some((o) => volees.has(o.passage)))) for (const p of parois) gardeCorps(a, p, rampeDeFer);
@@ -224,8 +228,10 @@ export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: s
       if (p.nature === 'gardeCorps') gardeCorps(a, p);
     }
     if (niveau < 0) {
-      for (const p of pieces) plancherPerce(a, p.contour, sol, [], SOL_DE_PIERRE);
-      plancherPerce(a, contour, plafond - 0.14, plan.planchers.filter((c) => c.niveau === 0).flatMap((c) => c.trous));
+      const percent = plan.planchers.filter((c) => c.niveau === 0).flatMap((c) => c.trous);
+      plancherPerce(a, contour, sol, [], SOL_DE_PIERRE);
+      if (voutee) voute(a, { contour, sol, plafond }, plan.planchers.filter((c) => c.niveau < 0).flatMap((c) => c.parois), percent, PAREMENTS.stone);
+      else plancherPerce(a, contour, plafond - 0.14, percent);
     }
     else if (!portee && niveau > 0) for (const y of [sol, sol - 0.14]) plancherPerce(a, contour, y, trous);
   }
@@ -274,7 +280,7 @@ export function pendreLesPortesDuRez(plan: PlanDuBatiment, portes: readonly Port
 }
 
 /** Les portes que le plan pose hors des façades du rez, seuil au milieu du mur, double entre deux maisons mitoyennes. Une porte sur le dehors s'ouvre vers le dedans, une porte
- *  entre deux pièces dans celle qui a le moins de passages : la chambre, pas le couloir. */
+ *  entre deux pièces dans celle qui a le moins de passages, la chambre et pas le couloir, et une porte dérobée hors de la pièce qui ne la voit pas. */
 export function portesDuDedans(plan: PlanDuBatiment, emprise: string): PorteDuBati[] {
   const vues = new Set<string>();
   return [...new Set(plan.planchers.map((c) => c.niveau))].flatMap((niveau) => {
@@ -283,11 +289,11 @@ export function portesDuDedans(plan: PlanDuBatiment, emprise: string): PorteDuBa
     return baies.flatMap(({ o, nature, contour, x, z, n, cotes, pieces: [devant, derriere] }): PorteDuBati[] => {
       if (!o.battant || !o.passage.startsWith(`${plan.id}|`) || vues.has(o.passage)) return [];
       vues.add(o.passage);
-      const sens = (nature === 'facade' && !(devant && derriere) ? dansLeContour(cotes[0], contour) : passages(devant) < passages(derriere)) ? -1 : 1;
+      const sens = o.derobee ? (devant?.id === o.derobee ? 1 : -1) : (nature === 'facade' && !(devant && derriere) ? dansLeContour(cotes[0], contour) : passages(devant) < passages(derriere)) ? -1 : 1;
       const percees = baies.filter((v) => v.o.passage === o.passage), faces = percees.flatMap((v) => [-0.5, 0.5].map((s) => (v.x - x) * n.x + (v.z - z) * n.y + s * v.epaisseur));
       const de = Math.min(...faces), a = Math.max(...faces), milieu = (de + a) / 2;
       return [pendre(plan, niveau, { id: o.passage, emprise, cote: -1, x: x + milieu * n.x, z: z + milieu * n.y, nx: sens * n.x, nz: sens * n.y, largeur: o.fin - o.debut, hauteur: o.haut,
-        baseM: Math.max(...percees.map((v) => v.sol)), epaisseurM: a - de, ...(o.battant === 'ouvert' && { ouverteAuDepart: true as const }) }, baies)];
+        baseM: Math.max(...percees.map((v) => v.sol)), epaisseurM: a - de, ...(o.battant === 'ouvert' && { ouverteAuDepart: true as const }), ...(o.derobee && { vantail: vantailDerobe(o.fin - o.debut, o.haut, a - de) }) }, baies)];
     });
   });
 }

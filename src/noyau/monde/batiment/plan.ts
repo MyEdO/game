@@ -24,8 +24,8 @@ type Passage = NonNullable<Batiment['passages']>[number];
 export type NatureDeParoi = 'facade' | 'cloison' | 'gardeCorps';
 
 /** Un percement, en mètres le long de l'axe de sa paroi ; `bas` et `haut` au-dessus du plancher ; `battant`, sa porte
- *  à l'arrivée du groupe. `passage` nomme la porte de l'emprise, ou `<bâtiment>|<passage>`. */
-export interface BaieDuPlan { passage: string; debut: number; fin: number; bas: number; haut: number; battant?: Extract<Passage, { type: 'baie' }>['battant']; balcon?: true }
+ *  à l'arrivée du groupe, et `derobee`, la pièce d'où une bibliothèque la cache. `passage` nomme la porte de l'emprise, ou `<bâtiment>|<passage>`. */
+export interface BaieDuPlan { passage: string; debut: number; fin: number; bas: number; haut: number; battant?: Extract<Passage, { type: 'baie' }>['battant']; derobee?: string; balcon?: true }
 /** Un mur ou un garde-corps de `a` à `b`, son axe, de la cote `bas` à la cote `haut`. */
 export interface Paroi {
   nature: NatureDeParoi; a: Point; b: Point; epaisseur: number; bas: number; haut: number; baies: BaieDuPlan[];
@@ -34,12 +34,14 @@ export interface Paroi {
 /** Une part de volée : une montée droite, ou un palier (`marches` nul) ; `contour` la borne au sol. */
 export interface Troncon { a: Point; b: Point; bas: number; haut: number; marches: number; contour: Point[] }
 export interface VoleeDuPlan { passage: string; bas: number; haut: number; largeur: number; troncons: Troncon[]; trappe?: true; pierre?: true }
-/** Un plancher : celui d'un niveau d'une emprise, ou celui d'une pièce du dehors ; `trous`, des convexes. */
+/** Un plancher : celui d'un niveau d'une emprise, ou celui d'une pièce de cave ou du dehors ; `trous`, des convexes. */
 export interface PlancherDuPlan {
   niveau: number; sol: number; plafond: number; contour: Point[]; trous: Point[][];
   /** L'emprise dont `contour` est la façade ; aucune pour une cave ou une pièce du dehors. */
   emprise?: string;
   comble?: true;
+  /** Une cave voûtée de pierre. */
+  voute?: true;
   /** Une terrasse, que borde un parapet et que rien ne couvre. */
   aCiel?: true;
   /** Les fûts des tourelles où ce comble se prolonge. */
@@ -250,8 +252,7 @@ export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seu
 
   const caves = pieces.filter((p) => p.niveau < 0 && !p.dehors);
   if (caves.length && !b.caveM) return refuser(b.id, `la pièce « ${caves[0].id} » est à la cave, dont la profondeur manque.`);
-  const cave: PlancherDuPlan | undefined = caves.length ? { niveau: -1, sol: -b.caveM!, plafond: 0, contour: corps[0].contour, pieces: caves, trous: [], parois: [] } : undefined;
-  if (cave) planchers.push(cave);
+  for (const p of caves) planchers.push({ niveau: -1, sol: -b.caveM!, plafond: 0, contour: p.contour, pieces: [p], trous: [], parois: [], ...(p.voute && { voute: p.voute }) });
   for (const p of pieces) {
     if (caves.includes(p)) continue;
     if (p.dehors) {
@@ -294,13 +295,15 @@ export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seu
       }
     }
     // Les pièces : leurs bords communs, et ceux qui ne donnent sur aucune autre.
-    const chez = (p: Point) => plancher.pieces.find((q) => dansLeContour(p, q.contour))?.id;
+    const cave = niveau < 0, voisines = cave ? caves : plancher.pieces;
+    const chez = (p: Point) => voisines.find((q) => dansLeContour(p, q.contour))?.id;
     const dedans = emprise ? contourRecule(contour, RETOUR_DE_POSE_M).map((boucle) => boucle.map(({ debut }): Point => debut)) : [];
-    for (const { a, b: q, gauche, droite, horsBornes } of bordsPartages(plancher.pieces.map((p) => p.contour), chez, dedans)) {
-      if (gauche === droite || horsBornes) continue;
+    for (const { a, b: q, gauche, droite, horsBornes } of bordsPartages(voisines.map((p) => p.contour), chez, dedans)) {
+      // Deux caves voisines ont chacune leur plancher, et un seul mur.
+      if (gauche === droite || horsBornes || (cave && (gauche ?? droite) !== plancher.pieces[0].id)) continue;
       const limite = b.limites?.find(({ entre }) => entre.length === (gauche && droite ? 2 : 1) && entre.every((id) => id === gauche || id === droite));
-      if (limite?.forme === 'ouverte' || (!limite && !emprise && plancher !== cave)) continue;
-      const { matiere, epaisseurM } = limite?.forme === 'cloison' ? limite : plancher === cave && !(gauche && droite) ? MUR_DE_CAVE : parDefaut;
+      if (limite?.forme === 'ouverte' || (!limite && !emprise && !cave)) continue;
+      const { matiere, epaisseurM } = limite?.forme === 'cloison' ? limite : cave && !(gauche && droite) ? MUR_DE_CAVE : parDefaut;
       parois.push(limite?.forme === 'gardeCorps' ? gardeCorps(a, q)
         : { nature: 'cloison', a, b: q, epaisseur: epaisseurM, bas: sol, haut: plafond, baies: [], matiere });
     }
@@ -337,8 +340,12 @@ export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seu
   for (const p of b.passages ?? []) {
     if (p.type === 'volee') continue;
     const murs = planchers.filter((c) => c.niveau === p.niveau).flatMap((c) => c.parois).filter((m) => m.nature !== 'gardeCorps');
-    const percees = percer(murs, { x: p.x, y: p.z }, { passage: `${b.id}|${p.id}`, bas: 0, haut: p.hauteurM, ...(p.battant && { battant: p.battant }) }, p.largeurM);
+    const percees = percer(murs, { x: p.x, y: p.z }, { passage: `${b.id}|${p.id}`, bas: 0, haut: p.hauteurM, ...(p.battant && { battant: p.battant }), ...(p.derobee && { derobee: p.derobee.id }) }, p.largeurM);
     if (!percees.length) return refuser(b.id, `le passage « ${p.id} » n’est sur aucun mur du niveau ${p.niveau}.`);
+    if (p.derobee) {
+      const cachee = pieces.find((q) => q.id === p.derobee!.id)!;
+      if (cachee.niveau !== p.niveau || !aBord({ x: p.x, y: p.z }, cachee.contour, PORTEE_DU_PASSAGE_M)) return refuser(b.id, `le passage « ${p.id} » se dérobe à la pièce « ${cachee.id} », où il ne donne pas.`);
+    }
     if (p.niveau === 0 && percees.length === 1 && percees[0].nature === 'facade') return refuser(b.id, `le passage « ${p.id} » est sur la façade du rez-de-chaussée, où la porte se pose sur l’emprise.`);
     for (const { a, b: q, baies } of percees) {
       const { debut, fin } = baies[baies.length - 1];

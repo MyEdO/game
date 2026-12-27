@@ -1,4 +1,4 @@
-"""Les échoppes du Chemin du Magicien (#7264) : un GLB par décor de `DECORS`, chaque matériau un nœud à son nom, chaque pièce
+"""Les échoppes du Chemin du Magicien et l'apothicairerie qui le termine (#7264, #7949) : un GLB par décor de `DECORS`, chaque matériau un nœud à son nom, chaque pièce
 une coque close (`geometrie.par_noeuds`), par les gestes de `gestes.py`."""
 import math
 
@@ -460,20 +460,35 @@ def meuble_a_tiroirs(g):
         g.t(m, x, 0, h + .125, [(0, .05), (.01, .068), (q * .66, .068), (q * .82, .038), (q, .04)], 10); g.t("clair", x, 0, h + .125 + q, [(0, .034), (.025, .036)], 8); g.b("papier", x, .067, h + .125 + q * .25, .06, .004, .06)
 
 
+def poids(g, x, f, z, r):
+    g.t("laiton", x, f, z, [(0, r), (r * 1.5, r * .85), (r * 1.8, r * .35), (r * 2.4, r * .5)], 8)
+
+
+def balance(g, x, f, z, h, bras, r, simples):
+    """Une balance de laiton, haute de `h` : sa colonne, son fléau et ses deux plateaux, l'un chargé par `simples(u, f, y)`, l'autre de poids."""
+    g.t("bois", x, f, z, [(0, r * 1.3), (.02, r * 1.4), (.035, r * 1.1)], 14); tourne(g, "laiton", x, f, z + .035, h - .06, .021, 3, 9); g.t("laiton", x, f, z + h - .03, [(0, .018), (.03, .028), (.055, .012), (.07, .004)], 8)
+    g.fus("laiton", [(x - bras, f, z + h - .025), (x, f, z + h), (x + bras, f, z + h - .045)], [(.006, .009), (.01, .02), (.006, .009)], 6)
+    for s in (-1, 1):
+        u, haut = x + s * bras, z + h - (.045 if s > 0 else .025); y = haut - h * .62
+        for k in range(3):
+            a = TOUR * k / 3 + .5; g.fil("laiton", (u, f, haut), (u + r * .93 * math.cos(a), f + r * .93 * math.sin(a), y + .032), .0032, 4)
+        g.t("laiton", u, f, y, [(0, r * .3), (.01, r * .74), (.034, r)], 16)
+        if s < 0:
+            simples(u, f, y + r * .3)
+        else:
+            for k, (p, q) in enumerate(((-.03, 0), (.026, .02), (.018, -.03))):
+                poids(g, u + p, f + q, y + .012, .024 - .004 * k)
+
+
 def comptoir_a_balance(g):
     """Un comptoir bas, à la taille d'un halfling : la balance aux deux plateaux, les poids, un pot et la pelle."""
     g.b("bois", 0, 0, 0, 1.6, .58, .08, .008); g.b("canard", 0, 0, .08, 1.5, .5, .56)
     for x in (-.76, -.38, 0, .38, .76):
         g.b("bois", x, .255, .08, .06, .03, .56, .006)
-    g.b("bois", 0, 0, .64, 1.7, .68, .05, .012); x, z = .22, .69
-    g.t("bois", x, 0, z, [(0, .13), (.02, .14), (.04, .11)], 14); tourne(g, "laiton", x, 0, z + .04, .4, .022, 2, 9); g.b("laiton", x, 0, z + .43, .56, .018, .022, .004); g.t("laiton", x, 0, z + .45, [(0, .02), (.03, .026), (.06, .006)], 9)
-    for s in (-1, 1):
-        u, y = x + s * .26, z + (.13 if s > 0 else .1)
-        for k in range(3):
-            a = TOUR * k / 3 + .5; g.fil("laiton", (u, 0, z + .435), (u + .095 * math.cos(a), .095 * math.sin(a), y + .028), .0035, 4)
-        g.t("laiton", u, 0, y, [(0, .03), (.012, .08), (.03, .105)], 14); g.t("vegetal" if s < 0 else "ocre", u, 0, y + .029, [(0, .088), (.02, .06), (.036, .02)], 9)
+    g.b("bois", 0, 0, .64, 1.7, .68, .05, .012); z = .69
+    balance(g, .22, 0, z, .53, .26, .105, lambda u, f, y: g.t("vegetal", u, f, y, [(0, .092), (.02, .06), (.036, .02)], 9))
     for k in range(5):
-        r = .034 - .005 * k; g.t("laiton", -.14 - .075 * k, .2, z, [(0, r), (r * 1.5, r * .85), (r * 1.8, r * .35), (r * 2.4, r * .5)], 8)
+        poids(g, -.14 - .075 * k, .2, z, .034 - .005 * k)
     pot(g, "rouge", -.6, -.06, z, .12, .22, 12); g.t("bois", -.6, -.06, z + .215, [(0, .1), (.02, .104), (.03, .03), (.055, .026)], 10)
     for k in range(3):
         g.b("papier", -.3 + .01 * k, -.12, z + .006 * k, .2, .16, .005)
@@ -610,6 +625,226 @@ def etabli_de_tresseuse(g):
         g.t(m, u, f, z + .01, [(0, .036), (.045, .042), (.09, .036)], 10); g.nappe(m, [[(u - .02, f + .04, z + .06), (u + .02, f + .04, z + .06)], [(u - .02, f + .07, z + .008), (u + .02, f + .07, z + .008)], [(u - .01, f + .26, z + .006), (u + .03, f + .26, z + .006)]], (0, 0, .003))
     for k in range(6):
         g.fil("vegetal", (-.62 + .03 * k, .1, z + .006), (-.5 + .025 * k, .28, z + .008), .005, 4); fleur(g, "marguerite", (-.62 + .03 * k, .1, z + .018 + .012 * (k % 2)), (-.4, -.6, .8), .8)
+
+
+# l'apothicaire
+def albarelle(g, x, f, z, r, h, motif=0):
+    """Un pot de pharmacie de faïence : sa taille creusée, ses filets et son rinceau bleus, son couvercle à bouton."""
+    p = lambda t: r * (1 if t < .1 or t > .84 else .84 + .16 * abs(2 * (t - .47) / .74) ** 2.4)
+    g.t("faience", x, f, z, [(0, r * .74), (h * .03, r * .95)] + [(h * t, p(t)) for t in (.1, .2, .34, .47, .6, .74, .84)] + [(h * .9, r * .78), (h * .96, r * .82)], 14)
+    g.t("faience", x, f, z + h * .96, [(0, r * .86), (h * .03, r * .88), (h * .09, r * .5), (h * .12, r * .16), (h * .16, r * .2), (h * .19, r * .08)], 14)
+    for t in (.12, .24, .72, .83):
+        g.tore("azur", "z", x, f, z + h * t, p(t) + .0005, r * .035, (14, 3))
+    for k in range(7):
+        a = TOUR * k / 7 + motif; q = lambda d, t: (x + (p(t) + .001) * math.cos(a + d), f + (p(t) + .001) * math.sin(a + d), z + h * t)
+        g.tube("azur", [q(-.3, .32), q(-.08, .4), q(.08, .56), q(.3, .64)], r * .03, 3); petale(g, "azur", q(0, .48), (math.cos(a), math.sin(a), 0), .8 + motif, r * .34, r * .1, .15, 0)
+
+
+def bocal(g, mat, x, f, z, r, h):
+    """Une fiole de verre bouchée de liège, son étiquette au col."""
+    g.t(mat, x, f, z, [(0, r * .8), (h * .04, r), (h * .55, r), (h * .7, r * .42), (h * .88, r * .36), (h * .92, r * .46)], 10); g.t("clair", x, f, z + h * .92, [(0, r * .32), (h * .1, r * .36)], 7)
+    g.b("papier", x, f + r * .98, z + h * .16, r * 1.1, .004, h * .26, .001)
+
+
+def sachet(g, x, f, z, r, h):
+    g.sac("jute", x, f, z, r, h); g.tore("corde", "z", x, f, z + h * .8, r * .3, .005, (8, 3))
+
+
+def mortier(g, x, f, z, r, h, mat="bois", pilon="clair"):
+    """Un mortier creux et son pilon appuyé au bord."""
+    g.t(mat, x, f, z, [(0, r * .62), (h * .08, r * .66), (h * .16, r * .5), (h * .3, r * .62), (h * .8, r * .96), (h, r), (h * 1.001, r * .84), (h * .62, r * .7)], 14)
+    a, b = (x - r * .1, f, z + h * .66), (x + r * 1.0, f + r * .15, z + h * 1.75); m = lambda t: tuple(p + t * (q - p) for p, q in zip(a, b))
+    g.fus(pilon, [m(0), m(.12), m(.4), m(.86), m(.94), m(1)], [(r * .2,) * 2, (r * .22,) * 2, (r * .1,) * 2, (r * .1,) * 2, (r * .17,) * 2, (r * .09,) * 2], 8)
+
+
+def grille_de_tiroirs(g, x0, x1, f, z0, z1, n, rangs):
+    """Des tiroirs d'apothicaire serrés : la façade biseautée, l'étiquette d'émail au cadre de laiton, l'anneau pendu."""
+    l, h = (x1 - x0) / n, (z1 - z0) / rangs
+    for i in range(n):
+        for j in range(rangs):
+            x, z = x0 + l * (i + .5), z0 + h * j; tire = .05 if (i * 5 + j * 3) % 17 == 4 else 0
+            g.b("clair" if (i * 3 + j) % 5 == 0 else "bois", x, f + tire / 2, z + .006, l - .012, .03 + tire, h - .012, .006)
+            F = f + .016 + tire
+            g.b("laiton", x, F, z + h * .56, l * .56, .006, h * .28, .001); g.b("faience", x, F + .003, z + h * .59, l * .48, .006, h * .22, .001); g.b("azur", x, F + .0065, z + h * .675, l * .3, .002, h * .04)
+            g.t("laiton", x, F - .002, z + h * .36, [(0, .013), (.008, .009), (.016, .006)], 7, "f"); g.tore("laiton", "f", x, F + .012, z + h * .27, h * .09, .0035, (10, 3))
+
+
+def mur_de_tiroirs_d_apothicaire(g):
+    """Le mur de l'apothicaire : quarante tiroirs sous une tablette, trois rayons de faïences, de fioles, de boîtes et de sachets, et la corniche au mortier."""
+    l, p, bas, h = 1.86, .44, 1.08, 2.42
+    g.b("brun", 0, 0, 0, l, p, .09, .008); g.b("brun", 0, -.02, .09, l - .03, p - .06, bas - .09); grille_de_tiroirs(g, -l / 2 + .05, l / 2 - .05, p / 2 - .045, .11, bas - .01, 8, 5)
+    for s in (-1, 1):
+        g.b("brun", s * (l / 2 - .02), p / 2 - .04, .09, .045, .05, bas - .09, .006)
+    g.b("brun", 0, .01, bas, l + .03, p + .02, .04, .012); planches(g, "brun", -l / 2 + .03, l / 2 - .03, -p / 2 + .012, bas + .04, h, 8, .02, 0, .004)
+    etages = (bas + .04, 1.55, 1.97)
+    for s in (-1, 0, 1):
+        g.b("brun", s * (l / 2 - .025), -.07, bas + .04, .045, .28, h - bas - .04, .006)
+    for z in etages[1:]:
+        g.b("brun", 0, -.07, z - .03, l - .06, .29, .03, .004); g.b("laiton", 0, .066, z + .045, l - .08, .006, .008)
+    for k, z in enumerate(etages):
+        n = 14
+        for j in range(n):
+            x = -l / 2 + .11 + (l - .22) * j / (n - 1)
+            if abs(x) < .045:
+                continue
+            f, t = -.07 + .02 * math.sin(j * 2.1 + k), (j * 5 + k * 3) % 8
+            if t < 4 if k == 1 else t < 2:
+                albarelle(g, x, f, z, .056, .27 + .03 * math.sin(j + k), j * .7)
+            elif t < 6:
+                bocal(g, ("vert", "ambre", "verre")[(j + k) % 3], x, f, z, .046 + .008 * math.sin(j * 1.7), .24 + .05 * math.cos(j * 1.3 + k))
+            elif t == 6:
+                sachet(g, x, f, z, .056, .2)
+            else:
+                g.b("clair", x, f, z, .1, .16, .09, .004); g.b("brun", x, f, z + .09, .108, .168, .02, .004); g.b("papier", x, f + .083, z + .02, .06, .004, .045); g.b("jade", x, f, z + .11, .094, .15, .075, .004)
+    g.b("brun", 0, -.06, h, l + .02, p - .08, .05, .01); g.b("brun", 0, -.05, h + .05, l + .06, p - .05, .04, .014); g.t("jade", 0, .152, h + .012, [(0, .2), (.02, .19)], 18, "f")
+    g.plaque("or", [(u, .174, h - .06 + v) for u, v in ((-.045, 0), (.045, 0), (.03, .025), (.055, .05), (.08, .13), (-.08, .13), (-.055, .05), (-.03, .025))], FACE, .012); g.fil("or", (0, .18, h + .06), (.09, .18, h + .15), .011, 6)
+
+
+def comptoir_d_apothicaire(g):
+    """Le comptoir : panneaux de vert, plateau usé ; la balance, le mortier de buis, la jatte de trèfle, les faïences, le torchon rayé, le registre des crédits."""
+    l, p, h = 2.2, .56, .9; g.b("bois", 0, 0, 0, l, p, .08, .008); g.b("bois", 0, 0, .08, l - .08, p - .07, h - .08); plateau(g, "bois", 0, 0, h, l + .1, p + .08, 3, .05, .004, .01)
+    for k in range(5):
+        x = -.84 + .42 * k
+        g.b("jade", x, p / 2 - .03, .15, .34, .025, h - .24, .012); g.b("bois", x, p / 2 - .022, .24, .22, .025, h - .42, .012); g.plaque("or", [(x + u, p / 2 - .008, .5 + v) for u, v in ((0, -.07), (.03, 0), (0, .07), (-.03, 0))], FACE, .004, .001)
+    for k in range(6):
+        g.b("bois", -1.05 + .42 * k, p / 2 - .022, .08, .055, .035, h - .08, .006)
+    z = h + .052
+    def bleuets(u, f, y):
+        for k in range(9):
+            a, d = k * 2.4, .065 * math.sqrt(k / 9); fleur(g, "bleuet", (u + d * math.cos(a), f + d * math.sin(a), y + .013 + .02 * (1 - k / 9)), (.5 * math.cos(a), .5 * math.sin(a), 1), .72)
+    balance(g, -.28, -.06, z, .5, .2, .09, bleuets); mortier(g, .3, .1, z, .105, .15)
+    g.t("faience", .02, .16, z, [(0, .05), (.012, .055), (.02, .05), (.06, .115), (.075, .13)], 16); g.tore("azur", "z", .02, .16, z + .068, .125, .003, (16, 3))
+    for k in range(16):
+        a, d = k * 2.4, .1 * math.sqrt(k / 16); fleur(g, "rose" if k % 3 else "marguerite", (.02 + d * math.cos(a), .16 + d * math.sin(a), z + .085 + .025 * (1 - k / 16)), (.5 * math.cos(a), .5 * math.sin(a), 1), .75)
+    for x, f, r, k in ((-.95, -.08, .095, .34), (-.8, .1, .075, .25), (-.98, .15, .062, .2)):
+        albarelle(g, x, f, z, r, k, x)
+    bocal(g, "ambre", -.68, -.15, z, .05, .24); bocal(g, "vert", -.62, .14, z, .04, .17)
+    for k in range(4):
+        g.b("papier", .66 + .006 * (k % 2), -.08, z + .012 * k, .3, .2, .01, .002)
+    g.b("rouge", .66, -.08, z + .05, .32, .22, .035, .006); g.b("or", .66, -.08, z + .0851, .1, .07, .002); g.t("noir", .9, -.12, z, [(0, .035), (.03, .04), (.045, .026), (.055, .02)], 9); g.fil("papier", (.9, -.12, z + .04), (.98, -.17, z + .26), .004, 4)
+    x0, x1 = .56, .86; e = lambda f, y: [(x0 + (x1 - x0) * j / 8, f + .006 * math.sin(j * 1.9), y + .004 * math.sin(j * 2.6)) for j in range(9)]
+    g.nappe("ecru", [e(.12, z + .004), e(.27, z + .006), e(.335, z - .005), e(.34, .72), e(.336, .56)], (0, .006, .006))
+    for u in (.1, .2, .8, .9):
+        g.nappe("rouge", [[(x0 + (x1 - x0) * (u + w), f, y) for w in (-.022, .022)] for f, y in ((.13, z + .014), (.27, z + .016), (.345, z + .002), (.35, .72), (.346, .57))], (0, .003, .003))
+    for k in range(5):
+        a = (.38 + .035 * k, .24, z + .012); feuille(g, a, (0, 0, 1), 1.2 + .3 * k, .13, .022, .1)
+
+
+def couronne_de_simples(g):
+    """Un cercle de bois pendu aux solives par trois fers, ses quinze bottes et sa tresse d'ail."""
+    r, z = .5, 2.72
+    g.tore("bois", "z", 0, 0, z, r, .02, (32, 6))
+    for k in range(3):
+        a = TOUR * k / 3 + .3; g.fil("fer", (r * math.cos(a), r * math.sin(a), z), (0, 0, z + .28), .007, 5)
+    g.tore("fer", "f", 0, 0, z + .3, .022, .006, (10, 4)); g.fil("fer", (0, 0, z + .3), (0, 0, 3.05), .008, 5)
+    for k in range(14):
+        a = TOUR * k / 14; x, f = r * math.cos(a), r * math.sin(a)
+        g.tore("corde", "x", x, f, z, .024, .006, (8, 3))
+        if k % 7 == 3:
+            for j in range(7):
+                b = j * 2.4; g.t("ivoire", x + .034 * math.cos(b), f + .034 * math.sin(b), z - .14 - .045 * j, [(-.03, .008), (-.018, .028), (0, .034), (.018, .022), (.036, .006)], 8)
+            g.fil("corde", (x, f, z), (x, f, z - .42), .007, 4)
+        else:
+            botte(g, x, f, z - .02, .28 + .07 * math.cos(k * 2.2), k % 3 == 0, k * 1.3)
+
+
+def rideau_d_arriere_boutique(g):
+    """Un rideau rouge sur sa tringle, tiré à demi devant la porte."""
+    g.fil("bois", (-.68, .02, 2.2), (.68, .02, 2.2), .018, 7)
+    for s in (-1, 1):
+        g.t("bois", s * .66 - .02, .02, 2.2, [(0, .03), (.02, .036), (.04, .02)], 9, "x"); g.b("bois", s * .6, -.045, 2.16, .05, .09, .08, .006)
+    def rang(z, droite, large, creux):
+        return [(droite - large * (1 - j / 48), .02 + creux * math.cos(j * .86 + .9 * math.sin(j * .31)) * (.75 + .25 * math.sin(j * .47)), z + (.012 * math.sin(j * .4) if z < .1 else 0)) for j in range(49)]
+    g.nappe("rouge", [rang(*q) for q in ((2.24, .6, .63, .012), (2.17, .6, .63, .016), (1.7, .6, .6, .034), (1.25, .61, .4, .042), (1.06, .62, .24, .032), (.98, .62, .23, .03), (.8, .62, .33, .04), (.4, .61, .42, .046), (.04, .6, .45, .05))], (0, -.008, 0))
+    g.tore("laiton", "z", .505, .02, 1.02, .125, .012, (16, 4)); g.fil("laiton", (.62, .0, 1.02), (.66, -.06, 1.04), .01, 5); g.b("bois", .66, -.075, .98, .06, .03, .12, .006)
+    for k in range(9):
+        g.tore("laiton", "x", -.03 + .63 * k / 8, .02, 2.2, .026, .0045, (10, 3))
+
+
+def enseigne_au_mortier(g):
+    """L'enseigne en relief : la potence de fer à volute, ses deux chaînes, le grand mortier de bois peint et son pilon."""
+    g.b("fer", 0, .01, 0, .07, .02, 1.12, .004); clous(g, "fer", [(0, .02, z) for z in (.06, .5, 1.06)], .016); c, z, r = .62, .14, .25
+    g.fil("fer", (0, .02, 1.0), (0, .95, 1.0), .017, 7); g.tube("fer", [(0, .02 + .4 * math.sin(k * math.pi / 20), .99 - .47 * math.cos(k * math.pi / 20)) for k in range(11)], .012, 6)
+    volute = lambda y, z, r, s: [(0, y + s * r * (1 - k / 22) * math.sin(k * .42), z + r * .5 + (r * (1 - k / 22)) * -math.cos(k * .42)) for k in range(17)]
+    g.tube("fer", volute(.915, .955, .075, 1), .012, 6); g.tube("fer", volute(.24, 1.045, .06, 1), .009, 5)
+    for s in (-1, 1):
+        a, b = (0, c + s * .26, 1.0), (0, c + s * (r + .02), z + .42)
+        for k in range(8):
+            g.tore("fer", "x" if k % 2 else "f", *[p + (q - p) * (k + .5) / 8 for p, q in zip(a, b)], .024, .0055, (8, 3))
+        g.b("laiton", 0, b[1] - s * .012, z + .37, .05, .02, .07, .004)
+    g.t("jade", 0, c, z, [(0, .15), (.03, .17), (.05, .165), (.075, .11), (.11, .12), (.17, .185), (.3, .236), (.36, r - .006)], 20); g.t("rouge", 0, c, z + .36, [(0, r), (.02, r + .016), (.05, r + .014), (.06, r - .002), (.0601, r - .04), (-.08, r - .07), (-.17, .1)], 20)
+    for y, q, m in ((.035, .172, "or"), (.092, .117, "rouge"), (.345, .247, "or")):
+        g.tore(m, "z", 0, c, z + y, q, .008, (20, 4))
+    for k in range(9):
+        a = TOUR * k / 9; q = .216; n = (math.cos(a), math.sin(a), -.35); p = (q * n[0], c + q * n[1], z + .238)
+        fleur(g, ("marguerite", "coquelicot", "souci")[k % 3], tuple(o + .004 * m for o, m in zip(p, dirige(n))), n, 1.5)
+        for s in (-1, 1):
+            b = a + s * .2; feuille(g, (q * .99 * math.cos(b), c + q * .99 * math.sin(b), z + .22), (math.cos(b), math.sin(b), -.35), 1.57 + s * 1.1, .07, .017, .12)
+    a, b = (0, c - .06, z + .3), (.12, c + .22, z + .68); m = lambda t: tuple(p + t * (q - p) for p, q in zip(a, b))
+    g.fus("ocre", [m(0), m(.1), m(.45), m(.82), m(.9), m(1)], [(.05, .05), (.055, .055), (.026, .026), (.027, .027), (.046, .046), (.02, .02)], 10)
+
+
+def guirlande_de_simples(g):
+    """La guirlande au-dessus de la porte : une corde en feston, des bottes d'herbes et de fleurs qui tombent plus bas aux deux bouts."""
+    l, z = 1.9, 1.02; q = lambda t: (l / 2 * t, .05, z - .07 * (1 - t * t))
+    for s in (-1, 0, 1):
+        g.t("fer", s * l / 2, 0, z + (.0 if s else -.07), [(0, .014), (.05, .01), (.055, .016)], 7, "f")
+    for k in range(12):
+        g.fil("corde", q(-1 + k / 6), q(-1 + (k + 1) / 6), .009, 5)
+    for k in range(84):  # le feuillage lié à la corde
+        a = k * 2.4; feuille(g, q(-1 + 2 * k / 83), (.5 * math.cos(k * 1.7), .9, .8 * math.sin(k * 2.9)), a, .11 + .03 * math.sin(k * 1.3), .026, .4)
+    for k in range(13):
+        t = -1 + k / 6; x, f, y = q(t); bas = .2 + .5 * abs(t) ** 2.2
+        botte(g, x, f + .02 * (k % 2), y, bas, k % 2, k * 1.3)
+        for j in range(7):
+            a = j * 2.4 + k; d = .03 + .055 * math.sqrt(j / 7); c = (x + d * math.cos(a), f + .05 + .03 * abs(math.sin(a)), y - .1 - bas * (.45 + .5 * j / 7))
+            fleur(g, ("souci", "rose", "marguerite", "coquelicot", "bleuet")[(k + j // 3) % 5], c, (.4 * math.cos(a), 1, -.4), 1.05)
+    for s in (-1, 1):  # les baies aux bouts
+        for j in range(16):
+            a = j * 2.4; g.t("rougevif", s * l / 2 + .045 * math.cos(a), .06 + .03 * math.sin(a), z - .02 - .012 * j, [(-.014, .005), (0, .015), (.014, .005)], 6)
+
+
+def jardiniere_de_simples(g):
+    """Une caisse de planches où poussent lavande, soucis et marguerites, sur deux tasseaux."""
+    for s in (-1, 1):
+        g.b("bois", s * .42, 0, 0, .07, .3, .05); planches(g, "bois", -.58, .58, s * .15, .05, .36, 6, .022); g.b("bois", s * .575, 0, .05, .024, .28, .3); g.b("fer", s * .5, .164, .06, .03, .006, .28)
+    g.b("noir", 0, 0, .05, 1.12, .27, .25)
+    for k, e in enumerate(("lavande", "souci", "marguerite", "lavande", "bleuet")):
+        bouquet(g, -.46 + .23 * k, .02 * (-1) ** k, .3, .26 + .04 * math.sin(k * 2.1), .105, e, 9)
+
+
+def dames_jeannes(g):
+    """Trois dames-jeannes d'élixir dans leur osier, et l'entonnoir de cuivre."""
+    for x, f, k, m in ((-.36, -.02, 1.0, "vert"), (.08, -.06, .86, "ambre"), (.42, .02, .72, "vert")):
+        g.t(m, x, f, .02, [(0, .16 * k), (.05 * k, .2 * k), (.26 * k, .21 * k), (.38 * k, .13 * k), (.44 * k, .045 * k), (.54 * k, .04 * k), (.55 * k, .052 * k)], 14); g.t("clair", x, f, .02 + .55 * k, [(0, .036 * k), (.05 * k, .042 * k)], 8)
+        g.t("ble", x, f, 0, [(0, .2 * k), (.02, .215 * k), (.17 * k, .226 * k)], 16)
+        for j in range(5):
+            g.tore("ble", "z", x, f, (.03 + .036 * j) * k, .226 * k, .011, (16, 3))
+        for j in range(8):
+            a = TOUR * j / 8; g.fil("ble", (x + .226 * k * math.cos(a), f + .226 * k * math.sin(a), .17 * k), (x + .216 * k * math.cos(a), f + .216 * k * math.sin(a), .29 * k), .008, 4)
+        g.tore("ble", "z", x, f, .29 * k, .22 * k, .009, (16, 3)); g.b("papier", x, f + .21 * k, .2 * k, .1 * k, .006, .07 * k, .001)
+    g.t("cuivre", .1, .19, 0, [(0, .09), (.02, .092), (.09, .02), (.17, .014)], 12)
+
+
+def table_a_remedes(g):
+    """La paillasse de l'arrière-boutique : le réchaud et sa cornue, le ballon qui reçoit, le mortier de pierre, le pilulier et ses rangs, le couteau à racines."""
+    g.table("bois", 0, 0, 1.56, .62, .84, .055, .085); plateau(g, "bois", 0, 0, .2, 1.4, .46, 3, .025); z = .84
+    x = -.48; g.t("terre", x, -.02, z, [(0, .12), (.02, .13), (.13, .115), (.15, .125), (.1501, .095), (.09, .09)], 14); g.t("braises", x, -.02, z + .09, [(0, .088), (.02, .05)], 9)
+    g.t("cuivre", x, -.02, z + .152, [(0, .06), (.03, .105), (.09, .125), (.15, .1), (.19, .05), (.23, .046)], 14); g.fus("cuivre", [(x, -.02, z + .37), (x + .06, -.02, z + .45), (x + .2, -.01, z + .42), (x + .37, 0, z + .24)], [(.046, .046), (.042, .042), (.024, .024), (.014, .014)], 9)
+    g.t("verre", x + .4, 0, z, [(0, .04), (.02, .075), (.08, .085), (.14, .04), (.23, .022), (.24, .028)], 12); g.t("ambre", x + .4, 0, z + .006, [(0, .034), (.02, .066), (.05, .07)], 12)
+    mortier(g, .18, -.08, z, .1, .14, "granit", "granit"); g.b("clair", .5, .1, z, .34, .22, .018, .004)
+    for k in range(9):
+        g.b("laiton", .38 + .03 * k, .1, z + .018, .006, .2, .006)
+    for k in range(14):
+        g.t("jade", .42 + .026 * (k % 7), .06 + .07 * (k // 7), z + .025, [(-.007, .004), (0, .009), (.007, .004)], 6)
+    g.plaque("acier", [(.02, .2, z + .004), (.2, .17, z + .004), (.2, .2, z + .004), (.02, .222, z + .004)], (0, 0, 1), .004, .001); g.fil("bois", (.2, .186, z + .01), (.3, .17, z + .01), .013, 7)
+    for k in range(4):
+        g.fus("ocre", [(-.12 + .04 * k, .14, z + .014), (-.1 + .04 * k, .2, z + .016), (-.07 + .05 * k, .27, z + .01)], [(.014, .014), (.011, .011), (.004, .004)], 6)
+    for k, (m, q) in enumerate((("vert", .2), ("ambre", .25), ("verre", .18), ("vert", .23))):
+        bocal(g, m, .42 + .095 * k, -.2, z, .038, q)
+    for x, m in ((-.5, 0), (-.18, 1), (.16, 2)):
+        albarelle(g, x, 0, .225, .085, .28, m)
+    panier(g, .5, 0, .225, .16, .2); botte(g, .5, .0, .62, .1, 1)
 
 
 def construire(D, id_):

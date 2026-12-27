@@ -370,6 +370,11 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'panneau-sculpte', 'volets-du-graal', 'gobelet-terni', 'cierge-eteint', 'colonne-de-balcon', 'tableau-des-varietes', 'masque-dore',
       'tete-de-loup-de-pierre', 'depouille-de-loup-blanc', 'marteaux-du-loup-blanc',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
+    // #7949 — l'apothicairerie de Cordelia, à Ubersreik.
+    ...tableTotale([
+      'mur-de-tiroirs-d-apothicaire', 'couronne-de-simples', 'rideau-d-arriere-boutique', 'enseigne-au-mortier', 'jardiniere-de-simples', 'dames-jeannes', 'table-a-remedes',
+    ], () => ({ ns: [1, 1], eo: [1, 1] })),
+    ...tableTotale(['comptoir-d-apothicaire', 'guirlande-de-simples'], () => ({ ns: [2, 1], eo: [1, 2] })),
     ...tableTotale(['gradin-de-balcon', 'gradin-de-balcon-haut'], () => ({ ns: [2, 1], eo: [1, 2] })),
     ...tableTotale(['cadre-de-scene'], () => ({ ns: [4, 1], eo: [1, 4] })),
     ...tableTotale(['flamme-d-ulric'], () => ({ ns: [2, 2], eo: [2, 2] })),

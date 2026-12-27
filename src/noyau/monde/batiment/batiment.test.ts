@@ -7,6 +7,7 @@ import { portesDuDedans } from './batir';
 import { espaceLibre } from './espaceLibre';
 import { type CorpsDuNiveau, HAUTEUR_DE_TETE_M, planDuBatiment, tronconsDeVolee, type PlanDuBatiment } from './plan';
 import { atteindre, signalementsDuBatiment } from './verifications';
+import { profilDeLaVoute } from './voute';
 import { accesAuxVolees, desservir } from './volees';
 
 const rectangle = (x0: number, y0: number, x1: number, y1: number) => [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
@@ -78,6 +79,44 @@ describe('planDuBatiment', () => {
     const plan = batir(avec({ caveM: 2.4, pieces: [...MAISON.pieces!, { id: 'cave', label: 'Cave', niveau: -1, contour: releve(1, 1, 6, 6) }] }));
     expect(au(plan, -1)).toMatchObject({ sol: -2.4, plafond: 0 });
     expect(au(plan, -1).parois.map((p) => p.matiere)).toEqual(['stone', 'stone', 'stone', 'stone']);
+  });
+
+  /** Une cave sous la boutique, d'où un souterrain voûté sort de sous la maison par une porte dérobée. */
+  const souterraine = (change: Partial<Batiment> = {}) => avec({
+    caveM: 2.6,
+    pieces: [...MAISON.pieces!, { id: 'reserve', label: 'Réserve', niveau: -1, contour: releve(1, 1, 6, 6), commune: true },
+      { id: 'tunnel', label: 'Souterrain', niveau: -1, contour: releve(6, 2, 20, 4), voute: true, commune: true }],
+    passages: [...MAISON.passages!, { type: 'volee', id: 'descente', niveau: -1, trajet: [{ x: 1.8, z: 5.4 }, { x: 1.8, z: 1.8 }], largeurM: 0.8 },
+      { type: 'baie', id: 'derobee', niveau: -1, x: 6, z: 3, largeurM: 1, hauteurM: 1.9, battant: 'ferme', derobee: { id: 'reserve' } }],
+    ...change,
+  });
+
+  it('creuse un souterrain hors de la maison, un seul mur entre deux caves, et le mène à pied sec', () => {
+    const plan = batir(souterraine()), caves = plan.planchers.filter((c) => c.niveau < 0);
+    expect(caves.map((c) => [c.pieces[0].id, !!c.voute])).toEqual([['reserve', false], ['tunnel', true]]);
+    const mitoyens = caves.flatMap((c) => c.parois).filter((p) => p.a.x === 6 && p.b.x === 6 && Math.min(p.a.y, p.b.y) === 2 && Math.max(p.a.y, p.b.y) === 4);
+    expect(mitoyens).toHaveLength(1);
+    const pas = (ouvertes: readonly string[]) => espaceLibre([plan], { ouverte: (id) => ouvertes.includes(id), dehors: () => 0 }).aller({ x: 5, y: 3 }, { x: 19, y: 3 }, -2.6);
+    expect([pas([]), pas(['essai|derobee'])]).toEqual([null, -2.6]);
+    expect(signalementsDuBatiment(souterraine(), plan).filter((s) => s.includes('tunnel') || s.includes('reserve'))).toEqual([]);
+  });
+
+  it('ouvre la porte dérobée hors de la pièce qu’elle trompe, et refuse celle qui n’y donne pas', () => {
+    const porte = portesDuDedans(batir(souterraine()), 'maison').find((p) => p.id === 'essai|derobee')!;
+    expect(porte.nx, 'sa bibliothèque regarde la réserve').toBeCloseTo(-1);
+    expect(porte.vantail!.length).toBeGreaterThan(0);
+    const [descente, derobee] = souterraine().passages!.slice(-2);
+    expect(() => batir(souterraine({ passages: [descente, { ...derobee, derobee: { id: 'salle' } } as typeof derobee] }))).toThrow(/se dérobe à la pièce « salle »/);
+  });
+
+  it('bande une voûte au-dessus des portes, de la naissance au mur à la clé au milieu', () => {
+    const plan = batir(souterraine()), tunnel = plan.planchers.find((c) => c.voute)!;
+    const { nu, portee, naissance, cle, cote } = profilDeLaVoute(tunnel, plan.planchers.filter((c) => c.niveau < 0).flatMap((c) => c.parois));
+    expect([nu, portee]).toEqual([0.2, expect.closeTo(1, 1)]);
+    expect(naissance).toBeGreaterThan(tunnel.sol + 1.9);
+    expect(cle).toBeLessThan(tunnel.plafond);
+    expect([cote(0), cote(portee)]).toEqual([naissance, expect.closeTo(cle, 5)]);
+    expect(cote(0.4)).toBeLessThan(cote(0.7));
   });
 
   it.each<[string, Partial<Batiment>, RegExp]>([

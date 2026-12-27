@@ -118,6 +118,13 @@ describe('les meubles de cave', () => {
     for (const { bas, haut } of corps) expect([bas, haut > -2.5, haut < 0]).toEqual([-2.6, true, true]);
   });
 
+  it('tiennent aussi au sol d’un souterrain qui sort de sous la maison', () => {
+    const caisse = (id: string, xM: number) => ({ id, kind: 'prop' as const, decor: { id: 'coffre' as const }, z: -1, pos: { x: xM / m, y: 14 / m } });
+    const tunnel = { id: 'tunnel', label: 'Souterrain', niveau: -1, contour: rectangle(12, 12, 26, 16).map(([x, z]) => ({ x, z })) };
+    const scene = sceneDe(30, [maison('auberge', rectangle(4, 10, 14, 18))], [caisse('au-bout', 23), caisse('plus-loin', 28)], [{ id: 'auberge', emprises: ['auberge'], caveM: 2.6, pieces: [tunnel] }]);
+    expect(scene.entities.slice(0, 2).map((e) => solDEtage(scene, e, cat))).toEqual([-2.6, undefined]);
+  });
+
   it('se signalent quand ils percent le plancher du rez, sauf sous un vide', () => {
     const jambons = { id: 'jambons', kind: 'prop' as const, decor: { id: 'barre-a-salaisons' as const }, z: -1, pos: { x: 9 / m, y: 14 / m } };
     const dits = (caveM: number, vides: { x: number; z: number }[][] = []) => {

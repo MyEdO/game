@@ -54109,5 +54109,276 @@
         }
       ]
     }
+  },
+  {
+    "id": "mur-de-tiroirs-d-apothicaire",
+    "type": "props",
+    "label": "Mur de tiroirs d’apothicaire",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.318
+          },
+          "size": {
+            "xM": 1.94,
+            "yM": 0.52,
+            "hM": 2.636
+          },
+          "material": "noyer"
+        }
+      ]
+    }
+  },
+  {
+    "id": "comptoir-d-apothicaire",
+    "type": "props",
+    "label": "Comptoir d’apothicaire",
+    "searchable": true,
+    "solid": true,
+    "cover": "moyenne",
+    "source": {
+      "book": "livre-de-base",
+      "page": 161,
+      "note": "LDB 14 l.81 « Cible protégée par une couverture moyenne (une barrière en bois, par exemple). »"
+    },
+    "maison": "Couverture moyenne retenue pour la façade du comptoir en bois, par analogie avec la barrière en bois (LDB 14 l.81)",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.48
+          },
+          "size": {
+            "xM": 2.34,
+            "yM": 0.72,
+            "hM": 0.96
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.05,
+            "yM": 0,
+            "hM": 1.22
+          },
+          "size": {
+            "xM": 2.2,
+            "yM": 0.6,
+            "hM": 0.52
+          },
+          "material": "laiton-dore"
+        }
+      ]
+    }
+  },
+  {
+    "id": "couronne-de-simples",
+    "type": "props",
+    "label": "Couronne de simples",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 2.5
+          },
+          "axis": "h",
+          "radiusM": 0.63,
+          "longueurM": 0.9,
+          "sides": 16,
+          "material": "feuillage"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 2.99
+          },
+          "axis": "h",
+          "radiusM": 0.1,
+          "longueurM": 0.14,
+          "sides": 16,
+          "material": "fer-noirci"
+        }
+      ]
+    }
+  },
+  {
+    "id": "rideau-d-arriere-boutique",
+    "type": "props",
+    "label": "Rideau d’arrière-boutique",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.02,
+            "hM": 1.125
+          },
+          "size": {
+            "xM": 1.4,
+            "yM": 0.28,
+            "hM": 2.25
+          },
+          "material": "toile-ecarlate"
+        }
+      ]
+    }
+  },
+  {
+    "id": "enseigne-au-mortier",
+    "type": "props",
+    "label": "Enseigne au mortier",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.5,
+            "hM": 0.565
+          },
+          "size": {
+            "xM": 0.54,
+            "yM": 1,
+            "hM": 1.13
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "guirlande-de-simples",
+    "type": "props",
+    "label": "Guirlande de simples",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.06,
+            "hM": 0.68
+          },
+          "size": {
+            "xM": 2.14,
+            "yM": 0.3,
+            "hM": 0.92
+          },
+          "material": "feuillage"
+        }
+      ]
+    }
+  },
+  {
+    "id": "jardiniere-de-simples",
+    "type": "props",
+    "label": "Jardinière de simples",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.017,
+            "yM": 0.01,
+            "hM": 0.325
+          },
+          "size": {
+            "xM": 1.23,
+            "yM": 0.37,
+            "hM": 0.65
+          },
+          "material": "feuillage"
+        }
+      ]
+    }
+  },
+  {
+    "id": "dames-jeannes",
+    "type": "props",
+    "label": "Dames-jeannes",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.01,
+            "hM": 0.312
+          },
+          "size": {
+            "xM": 1.2,
+            "yM": 0.56,
+            "hM": 0.624
+          },
+          "material": "verre-bouteille-vert"
+        }
+      ]
+    }
+  },
+  {
+    "id": "table-a-remedes",
+    "type": "props",
+    "label": "Paillasse à remèdes",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.42
+          },
+          "size": {
+            "xM": 1.58,
+            "yM": 0.64,
+            "hM": 0.84
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.09
+          },
+          "size": {
+            "xM": 1.4,
+            "yM": 0.56,
+            "hM": 0.5
+          },
+          "material": "cuivre"
+        }
+      ]
+    }
   }
 ]
