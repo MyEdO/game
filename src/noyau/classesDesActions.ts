@@ -17,7 +17,6 @@
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { LOCALES_AU_CLIENT } from './coop';
 import type { NomDeVerbeDeJet } from './flowVerbs';
-import type { OuvreurParMonde } from './intentionsDeSiege';
 
 export type ClasseCoop = 'invité' | 'monde' | 'hôte' | 'local';
 
@@ -33,9 +32,8 @@ export type ActionManuscrite<S = ActionsDuNoyau> = Exclude<
  */
 const ELECTIONS_LOCALES = { designerLeSupport: 'dispelCarrierId' } as const satisfies { [A in ActionManuscrite]?: (typeof LOCALES_AU_CLIENT)[number] };
 
-/** Classe qu'une action manuscrite peut prendre : un ouvreur de flux `parMonde` prend la sienne (`Ouverture`). */
-type ClasseAdmise<A> = A extends OuvreurParMonde ? 'monde'
-  : A extends keyof typeof ELECTIONS_LOCALES ? 'local' : ClasseCoop;
+/** Classe qu'une action manuscrite peut prendre. */
+type ClasseAdmise<A> = A extends keyof typeof ELECTIONS_LOCALES ? 'local' : ClasseCoop;
 
 /** Table TOTALE des classes coop d'un état de store `S`. */
 export type TableDesClasses<S = ActionsDuNoyau> = { [A in ActionManuscrite<S>]: ClasseAdmise<A> };

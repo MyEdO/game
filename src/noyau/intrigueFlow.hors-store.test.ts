@@ -27,6 +27,7 @@ import { emptyScene, type Scene } from './monde/scene';
 import type { CascadeStep } from './pendings/cascade';
 import { garanti } from '../lib/garanti';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 type Pose = Extract<Effect, { type: 'setObjective' }>;
 type Intrigue = NonNullable<Pose['intrigue']>;
@@ -365,8 +366,8 @@ describe.each([['4e', 'emissaire', 'soldat', 'revenus', 0], ['5e', 'emissaire-5e
     entrer();
     mener(INTRIGANT, OBSERVER, { dr: { acteDIntrigue: -4 } });
     pratiquer(banc.getState, INTRIGANT, REDORER);
-    s().jetRegler('test', 'voie', voie);
-    expect(s().pendingTest?.sujet).toMatchObject({ skill: { id: voie } });
+    s().jetRegler('cascade', 'voie', voie, idDuTest(s()));
+    expect(testOuvert(s())?.sujet).toMatchObject({ skill: { id: voie } });
     confirmerLeTestDuFlow(banc, true, 1);
     expect(entache(INTRIGANT)).toBe(0);
   });

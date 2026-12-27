@@ -38,6 +38,7 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { sleepParty } from './restFlow';
 import { beginShipwreck } from './shipwreck';
 import { siegeDe } from './sieges';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -78,13 +79,13 @@ const tuer = (id: string) => {
 };
 const etapes = (): readonly CascadeStep[] => g().pendingCascade?.participants ?? [];
 /** L'épreuve : l'étape d'un Test de Calme déclenché en rencontre, celle d'un Test subi hors d'elle. */
-const estLEpreuve = (e: CascadeStep) => (e.kind === 'testDeclenche' && !!e.teste && 'skill' in e.teste && e.teste.skill?.id === 'calme') || e.jet === 'test';
+const estLEpreuve = (e: CascadeStep) => (e.kind === 'testDeclenche' && !!e.teste && 'skill' in e.teste && e.teste.skill?.id === 'calme') || e.kind === 'testDeScene';
 const SUITES = ['traitDeTraumatisme', 'destinDeLaSurvivante'];
 const nommees = (id: string, de: readonly CascadeStep[]) => de.filter((e) => e.actorId === id && (estLEpreuve(e) || SUITES.includes(e.kind))).map((e) => (estLEpreuve(e) ? 'epreuve' : e.kind));
 const duLien = (id: string) => nommees(id, etapes());
 const difficulteDeLEpreuve = (id: string) => {
   const e = etapes().find((x) => estLEpreuve(x) && x.actorId === id)!;
-  return e.jet === 'test' ? g().pendingTest!.difficulty : e.difficulty;
+  return e.kind === 'testDeScene' ? testOuvert(g())!.difficulty : e.difficulty;
 };
 const PREMIER: ChoisitCle = (e) => e.defaultChoice ?? e.options?.[0].key;
 /** Joue tout ce que la mort ouvre, le Test à l'issue `reussi`, la survivante selon `esprit`. */
@@ -94,11 +95,11 @@ const jouer = (reussi: boolean, choisir: ChoisitCle = PREMIER) => {
   for (let i = 0; i < 40 && g().pendingCascade; i++) {
     const p = g().pendingCascade!;
     const cur = p.participants[p.cursor];
-    if (cur?.jet === 'test') {
+    if (cur?.kind === 'testDeScene') {
       jouees.push(cur);
-      g().jetLancer('test');
-      g().jetImposerLeResultat('test', de);
-      g().jetValider('test');
+      g().jetLancer('cascade', idDuTest(g()));
+      g().jetImposerLeResultat('cascade', de, idDuTest(g()));
+      g().jetValider('cascade');
     } else jouees.push(...draineEtapes(banc.getState, 1, (e) => (estLEpreuve(e) ? de : undefined), choisir));
   }
   return jouees;

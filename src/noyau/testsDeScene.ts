@@ -8,7 +8,8 @@ import { retirerLesUnites } from '../engine/items/inventaire';
 import { runFlow } from './effets/effets';
 import { cloturer, comptePorteursDeSuite } from './effets/suites';
 import { drainPendingLog } from './effets/journal';
-import { MAIN_RENDUE } from './effets/marche';
+import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
+import { TEST_DE_SCENE } from './effets/testDuFlux';
 import { jouerLIssueChoisie, jouerLIssueDuTest } from './triggeredEffects';
 import { touchActors } from './combatOrParty';
 import { evDuGeste, journaliser, prolonger } from './combatLog';
@@ -16,11 +17,11 @@ import { nomDe } from '../engine/nom';
 import type { BuiltCascadeStep } from './stepBrand';
 import { pousseSi, hostStep, idDansLaSequence, openSequence, participantsDuJet } from './rollSeam';
 import { progresDuRound, rangeesDuRound, roundsOuverts } from './progresEtendu';
-import { issueDeTest } from '../engine/issueDeTest';
-import { issueAgregee } from '../engine/tests';
+import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
+import { estJete } from '../engine/tests';
 import { t } from '../i18n';
-import { issueDecideeDe, poserLaVoie, poserLesParticipants, sortirDeLHote } from './cascade';
-import { tablesPosees, type FragmentDeTables } from './tablesPosees';
+import { poserLesParticipants, sortirDeLHote } from './cascade';
+import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
 import type { CloturesDuJet } from './rollFlowSpecs';
 import { armeDEnfoncement, bilanDuRound } from './enfoncerUnePorte';
 import { refuserGeste } from './refusVisible';
@@ -31,17 +32,15 @@ import { applyZoneCrossings } from './combatPlacement';
 import { memeCase } from './monde/seating';
 import { flowFromEffects } from './monde/flow';
 import { poserLeGroupe } from './marcheDuGroupe';
-import { chuteSurEchecDEscalade } from './monde/climbMove';
+import { chuteSurEchecDEscalade, type EscaladeEnAttente } from './monde/climbMove';
 import { campGain } from './combat/advantagePool';
 import { gravir } from './combat/paroi';
 import { markActed } from './combat/tourPilote';
 import { reprendreTestSubi } from './combat/triggeredTest';
-import { avecLesParticipants, EMPTY_FLOW } from '../engine/flowCore';
-import { contexteDuJet, type JetDeTest } from '../engine/tests';
+import { avecLesParticipants } from '../engine/flowCore';
+import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { garanti } from '../lib/garanti';
 import { diviseurDeReparation } from '../engine/repair';
-import { designeGaranti } from './ligneDeJet';
-import type { Cloture } from './pendings/cloture';
 import type { PendingExtendedTest } from './pendings/testEtendu';
 import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -77,7 +76,7 @@ export function creerActionsDesTestsDeScene(get: Get, set: Set) {
 }
 
 /** Les réglages des Tests de scène (`CorpsDesReglages`) : `jetRegler` les joue, dans leur phase. */
-export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglages, 'enfoncerLaPorte' | 'test' | 'testEtendu'> {
+export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglages, 'enfoncerLaPorte' | 'testEtendu'> {
   return {
     enfoncerLaPorte: {
       /** L'arme de la rangée `heroId`, parmi `armesDEnfoncement`, ou ses mains nues (`null`). EDO 11 l.93 */
@@ -92,10 +91,6 @@ export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglag
         const { armeUid: _ancienne, ...reste } = part;
         set({ pendingForceDoor: { ...p, participants: p.participants.map((x) => (x.id === part.id ? { ...reste, ...(armeUid ? { armeUid } : {}) } : x)) } });
       },
-    },
-    test: {
-      participants: (ids) => poserLesParticipants(get, set, ids),
-      voie: (voie) => poserLaVoie(get, set, voie),
     },
     testEtendu: {
       participants: (ids) => poserLesParticipants(get, set, ids),
@@ -137,8 +132,61 @@ export function arreterLeTestEtendu(get: Get, set: Set, p: PendingExtendedTest):
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetEtendu', 'enfoncerLaPorte'] as const;
 
+/** Ce qu'une réussite ou un échec d'Escalade fait du grimpeur `actorId` ; la branche que sa chute substitue à la sienne,
+ *  `undefined` sans chute. */
+function denouerLEscalade(get: Get, set: Set, actorId: string, escalade: EscaladeEnAttente, issue: IssueDeTest, de: number): Flow | undefined {
+  const etat = get();
+  const grimpeur = actorIn(etat, actorId);
+  if (!issue.reussi) {
+    const chute = chuteSurEchecDEscalade(escalade, issue.sl, de, grimpeur, etat.catalogue);
+    if (chute && grimpeur) grimpeur.escalade = undefined;
+    return chute && flowFromEffects([chute]);
+  }
+  if (!etat.battle) poserLeGroupe(get, set, escalade.arrivee);
+  else if (grimpeur) {
+    const depart = { ...garanti(grimpeur.pos, grimpeur.id, 'case du grimpeur') };
+    const tour = garanti(escalade.tour, actorId, 'mètres du Tour d’escalade');
+    gravir(get, set, grimpeur, escalade.arrivee, Math.max(0, tour.gain + issue.sl), tour.retour);
+    if (grimpeur.pos && !memeCase(grimpeur.pos, depart)) applyZoneCrossings(get, set, grimpeur, depart, [grimpeur.pos]);
+  }
+  return undefined;
+}
+
+/** Les genres d'étape que ce module applique (table `appliers`). */
+export const GENRES_D_ETAPE = [TEST_DE_SCENE] as const;
+
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
+  appliers: {
+    /** Le Test de scène (`openSkillTest`) : la casse de son outil, ce qu'il gagne ou ce que coûte l'escalade, puis sa
+     *  branche, par le marcheur qui parle son vocabulaire — d'ACTEUR pour un Test SUBI, sinon de SCÈNE, cuite sur ses
+     *  participants (`avecLesParticipants`). Rien sur un Test annulé avant son dé. */
+    [TEST_DE_SCENE]: (get, set, step, hero) => {
+      const { result } = step;
+      if (!estJete(result) || !hero) return;
+      const test = garanti(step.meta?.testDeScene, step.id, 'Test de scène de l’étape');
+      const issue = issueDeTest(result, { requis: step.requireSL ?? 0 }, get().catalogue);
+      const outil = step.itemUid ? hero.items?.find((i) => i.uid === step.itemUid) : undefined;
+      // LDB 60 l.50
+      if (outil && issue.maladresse && hasQuality(outil, 'bacle') && !isUnbreakable(outil)) {
+        outil.destroyed = true;
+        set(touchActors(get(), [hero.id]));
+        get().ecrireAuJournal(entreeDeFait(hero, faitDObjet(hero, objetTenu(outil), 'brisee')));
+      }
+      const { combatAdvantage: gain, escalade } = test;
+      const battle = gain ? get().battle : null;
+      if (gain && battle) {
+        const c = inBattleId(battle, gain.combatantId);
+        if (c && issue.reussi && elanDe(c) < gain.cap) campGain(get, c, 1, 'contenu');
+        const b = markActed(get, set);
+        set({ battle: { ...b, action: null, log: c ? prolonger(get(), b.log, [evDuGeste('information', { id: c.id, nom: nomDe(c) }, { verbe: 'joue', entite: { kind: 'action', id: 'avantage' } })]) : b.log } });
+      }
+      const chute = escalade && denouerLEscalade(get, set, hero.id, escalade, issue, result.roll);
+      if (test.subi) reprendreTestSubi(get, set, hero.id, test, issue);
+      else jouerFlowEntier(runFlow(get, set, avecLesParticipants(chute ?? (issue.reussi ? test.onSuccess : test.onFailure), participantsDuJet({ ...step, actorId: hero.id })), step.label, test.porteur, issue));
+      return { applique: [] };
+    },
+  } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     /** L'issue d'un Test — verbe de CLÔTURE (#1508) : elle APPLIQUE des ops (Crampes abdominales → Sonné/À Terre par
      *  paliers de DR, MSRC 16 l.152), donc elle attend le dé comme le reste. */
@@ -199,71 +247,6 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
         set({ pendingForceDoor: { ...p, doorB, participants: p.participants.map((x) => ({ ...x, result: null, rerolled: false, forcee: undefined })) } });
         get().ecrireAuJournal(compte);
       }
-    },
-    /** Acquitte un test de compétence : applique la branche réussite/échec. */
-    test: () => {
-      const pt = get().pendingTest;
-      if (!pt) return;
-      const lance = garanti(pt.roll, pt.actorId, 'jet du Test');
-      const issue = issueDeTest({ ...pt, roll: lance, ...issueAgregee(pt.sl, pt.success || !!pt.sousLeDR) }, { requis: pt.requireSL }, get().catalogue);
-      // Le Test EST une étape-hôte de sa séquence (rendue par CascadeModal) : la sortie d'hôte libère son slot et joue la
-      // branche comme sa conséquence (ce qu'elle ouvre — combat, autre Test… — la suit), puis reprend la pile après la suite.
-      sortirDeLHote(get, set, { pendingTest: null }, () => {
-        const actor = get().party.find((c) => c.id === pt.actorId);
-        const tool = pt.itemUid ? actor?.items?.find((i) => i.uid === pt.itemUid) : undefined;
-        // LDB 60 l.50
-        if (actor && tool && issue.maladresse && hasQuality(tool, 'bacle') && !isUnbreakable(tool)) {
-          tool.destroyed = true;
-          set({ party: [...get().party] }); // persiste la casse + re-render
-          get().ecrireAuJournal(entreeDeFait(actor, faitDObjet(actor, objetTenu(tool), 'brisee')));
-        }
-        // `combatAdvantage` de la Compétence : LDB 09 l.305-308, l.419.
-        const ca = pt.combatAdvantage;
-        const battle = ca ? get().battle : null;
-        if (ca && battle) {
-          const c = inBattleId(battle, ca.combatantId);
-          if (c && pt.success && elanDe(c) < ca.cap) campGain(get, c, 1, 'contenu');
-          const b = markActed(get, set);
-          set({ battle: { ...b, action: null, log: c ? prolonger(get(), b.log, [evDuGeste('information', { id: c.id, nom: nomDe(c) }, { verbe: 'joue', entite: { kind: 'action', id: 'avantage' } })]) : b.log } });
-        }
-        // Branche choisie, jouée par le marcheur qui parle SON vocabulaire — même aiguillage que
-        // `reprendreFlow`/`reprendreFlowDeCombat` : un Test SUBI (`pt.subi`) parle `target`/`caster` et repart chez
-        // le marcheur d'ACTEUR ; un Test de scène parle `party`/`hero`/`participants` et reste chez `runFlow` (butin de
-        // Test → fenêtre d'attribution), cuite sur ses participants (`avecLesParticipants`). La continuation du Flow parent est
-        // la suite confiée à l'étape-hôte : la sortie d'hôte la joue APRÈS les clôtures ci-dessous.
-        const avant = comptePorteursDeSuite(get());
-        let branch = issue.reussi ? pt.onSuccess : pt.onFailure;
-        if (pt.escalade) {
-          const etat = get();
-          const grimpeur = actorIn(etat, pt.actorId);
-          if (pt.success) {
-            if (!etat.battle) poserLeGroupe(get, set, pt.escalade.arrivee);
-            else if (grimpeur) {
-              const depart = { ...garanti(grimpeur.pos, grimpeur.id, 'case du grimpeur') };
-              const { arrivee, tour } = garanti(pt.escalade.tour && { arrivee: pt.escalade.arrivee, tour: pt.escalade.tour }, pt.actorId, 'mètres du Tour d’escalade');
-              gravir(get, set, grimpeur, arrivee, Math.max(0, tour.gain + pt.sl), tour.retour);
-              if (grimpeur.pos && !memeCase(grimpeur.pos, depart)) applyZoneCrossings(get, set, grimpeur, depart, [grimpeur.pos]);
-            }
-          } else {
-            const chute = chuteSurEchecDEscalade(pt.escalade, pt.sl, lance, grimpeur, etat.catalogue);
-            if (chute) {
-              if (grimpeur) grimpeur.escalade = undefined;
-              branch = flowFromEffects([chute]);
-            }
-          }
-        }
-        const peche = actorIn(get(), pt.actorId)?.sinPoints ?? 0;
-        const signal = pt.subi
-          ? reprendreTestSubi(get, set, pt, issue)
-          : runFlow(get, set, avecLesParticipants(branch ?? EMPTY_FLOW, participantsDuJet(pt)), pt.label, pt.porteur, issue);
-        // CLÔTURES du Test (#1508) — elles suivent la branche, et attendent son dé s'il y en a un :
-        //  · l'issue du Test (chemin modal JOUEUR — convergence des Tests de scène/compétence/combat) : Crampes
-        //    abdominales → Sonné/À Terre/Inconscient par paliers de DR. Elle suit l'issue même, avant ce qui suit le
-        //    Test ; celle d'un sous-Test d'issue (`issueTue`) ne joue que sa Colère. MSRC 16 l.152 ; LDB 17 l.81
-        const jet: JetDeTest = { porteur: pt.actorId, teste: designeGaranti(pt.sujet, pt.label), ...contexteDuJet(pt) };
-        const clotures: Cloture[] = [{ verbe: 'issueDuTest', actorId: pt.actorId, issue, de: lance, jet, peche, ...(pt.issueTue ? { tue: true } : {}) }, ...issueDecideeDe(pt.actorId, pt)];
-        cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : signal, clotures);
-      });
     },
   } satisfies Partial<CloturesDuJet>;
 }

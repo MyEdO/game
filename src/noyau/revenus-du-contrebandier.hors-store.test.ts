@@ -26,6 +26,7 @@ import { garanti } from '../lib/garanti';
 import { lireSave } from './persistance/save';
 import { sauverLeBanc } from './persistance/save.testkit';
 import { auxDes } from '../engine/dice.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 const VILLE = 'ville-de-fixture';
 const [PORT, HALLE, AILLEURS] = [lieuDeTest('port-de-la-ville'), lieuDeTest('halle-de-la-ville'), lieuDeTest('bourg')];
@@ -63,8 +64,8 @@ function tirer(banc: Banc, rangee: number, { reussi = true, paye = false, de = 4
   pratiquer(banc.getState, H, revenusDe(banc));
   let test: { difficulte?: string } | undefined;
   let des = 0;
-  for (let i = 0; i < 60 && !activiteOuverte(banc.getState()) && (banc.getState().pendingCascade || banc.getState().pendingTest); i++) {
-    const enCours = banc.getState().pendingTest;
+  for (let i = 0; i < 60 && !activiteOuverte(banc.getState()) && (banc.getState().pendingCascade || testOuvert(banc.getState())); i++) {
+    const enCours = testOuvert(banc.getState());
     if (enCours) {
       test = { difficulte: enCours.difficulty };
       confirmerLeTestDuFlow(banc, reussi, reussi ? 1 : -1);
@@ -206,17 +207,17 @@ describe('le tirage', () => {
   it('ne se rejoue pas : pratiquer de nouveau est refusé tant que le tirage, son Test ou celui des Revenus est ouvert', () => {
     const banc = monter();
     const refuse = (quand: string) => {
-      const avant = JSON.stringify([banc.getState().pendingCascade, banc.getState().pendingTest, activiteOuverte(banc.getState()), st(banc).modificateurs]);
+      const avant = JSON.stringify([banc.getState().pendingCascade, testOuvert(banc.getState()), activiteOuverte(banc.getState()), st(banc).modificateurs]);
       pratiquer(banc.getState, H, 'revenus');
-      expect(JSON.stringify([banc.getState().pendingCascade, banc.getState().pendingTest, activiteOuverte(banc.getState()), st(banc).modificateurs]), quand).toBe(avant);
+      expect(JSON.stringify([banc.getState().pendingCascade, testOuvert(banc.getState()), activiteOuverte(banc.getState()), st(banc).modificateurs]), quand).toBe(avant);
     };
     pratiquer(banc.getState, H, 'revenus');
     refuse('le dé ouvert');
     let premier = true;
-    while (banc.getState().pendingCascade && !banc.getState().pendingTest) {
+    while (banc.getState().pendingCascade && !testOuvert(banc.getState())) {
       avanceEtapeCascade(banc.getState, (e) => (e.de && premier ? (premier = false, 6) : undefined));
     }
-    expect(banc.getState().pendingTest, 'témoin : le Test de la rangée est ouvert').toBeTruthy();
+    expect(testOuvert(banc.getState()), 'témoin : le Test de la rangée est ouvert').toBeTruthy();
     refuse('le Test de la rangée ouvert');
     confirmerLeTestDuFlow(banc, true, 1);
     expect(activiteOuverte(banc.getState())?.heroId).toBe(H);

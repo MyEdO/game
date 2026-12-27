@@ -23,6 +23,7 @@ import { poserLElan } from '../engine/elan';
 import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { naitreDOffice } from './cascade.testkit';
 import { estJete } from '../engine/tests';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: SANS_DEROUTE }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -54,11 +55,11 @@ describe('événements du noyau — lus par la seule surface', () => {
     const partie = creerPartie({ ...etatInitialDuJeu(), screen: 'campaign', party: heros, scene }, ENTREES);
     try {
       expect(testsJetes(partie.envoyer({ type: 'jouerAction', args: ['autel', 'contempler'] })), 'ouvrir la fenêtre ne jette rien').toEqual([]);
-      const jetes = testsJetes(partie.envoyer({ type: 'jetLancer', args: ['test'] }));
-      const pose = partie.etat().pendingTest!;
+      const jetes = testsJetes(partie.envoyer({ type: 'jetLancer', args: ['cascade', idDuTest(partie.etat())] }));
+      const pose = testOuvert(partie.etat())!;
       expect(jetes).toEqual([{ porteur: heros[0].id, reference: { genre: 'competence', id: 'calme' }, issue: { roll: pose.roll, cible: pose.target, dr: pose.sl, reussi: pose.success } }]);
       expect(JSON.parse(JSON.stringify(jetes)), 'le Test jeté traverse le JSON sans perte').toStrictEqual(jetes);
-      expect(testsJetes(partie.envoyer({ type: 'jetValider', args: ['test'] })), 'valider ne rejette rien').toEqual([]);
+      expect(testsJetes(partie.envoyer({ type: 'jetValider', args: ['cascade'] })), 'valider ne rejette rien').toEqual([]);
     } finally {
       partie.fermer();
     }
@@ -228,11 +229,11 @@ describe('événements du noyau — lus par la seule surface', () => {
     try {
       partie.envoyer({ type: 'jouerAction', args: ['autel', 'contempler'] });
       const jetes = [
-        ...testsJetes(partie.envoyer({ type: 'jetForcerLaReussite', args: ['test'] })),
-        ...testsJetes(partie.envoyer({ type: 'jetImposerLeResultat', args: ['test', 5] })),
-        ...testsJetes(partie.envoyer({ type: 'jetImposerLeResultat', args: ['test', 3] })),
+        ...testsJetes(partie.envoyer({ type: 'jetForcerLaReussite', args: ['cascade', idDuTest(partie.etat())] })),
+        ...testsJetes(partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', 5, idDuTest(partie.etat())] })),
+        ...testsJetes(partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', 3, idDuTest(partie.etat())] })),
       ];
-      expect(partie.etat().pendingTest?.roll, 'le dé choisi réécrit le jet forcé').toBe(3);
+      expect(testOuvert(partie.etat())?.roll, 'le dé choisi réécrit le jet forcé').toBe(3);
       expect(jetes).toMatchObject([{ porteur: heros[0].id, reference: { genre: 'competence', id: 'calme' }, forcee: true }]);
       expect(jetes).toHaveLength(1);
     } finally {

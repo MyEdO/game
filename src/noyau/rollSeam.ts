@@ -910,12 +910,12 @@ export function testeurDOffice<V extends VoieDuTest = VoieDuTest>(
   return c ? { actor: c.actor, voie: c.voie, value: c.soutenue, support: c.support ?? SANS_SOUTIEN } : null;
 }
 
-/** Les champs de la ligne d'un Test que la désignation remplace (`ligneDuCandidat`, sa Difficulté, son Soutien) : chaque
+/** Les champs de la ligne d'un Test que la désignation remplace (`ligneDuCandidat`, sa Difficulté, son Soutien, son outil) : chaque
  *  clé de `CibleMesuree`, ni plus ni moins, sans quoi la liste ne compile pas. */
 const CHAMPS_DE_LA_LIGNE: readonly string[] = Object.keys({
-  base: true, mods: true, modsDR: true, difficulty: true, support: true, aidants: true,
+  base: true, mods: true, modsDR: true, difficulty: true, support: true, aidants: true, itemUid: true, drSiRate: true,
   target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, deEcarte: true, soldeDAvantage: true, combat: true, sources: true, plafondDR: true, forcee: true, secondeLecture: true, sansDe: true,
-} satisfies Record<keyof CibleMesuree | 'base' | 'mods' | 'modsDR' | 'difficulty' | 'support' | 'aidants', true>);
+} satisfies Record<keyof CibleMesuree | 'base' | 'mods' | 'modsDR' | 'difficulty' | 'support' | 'aidants' | 'itemUid' | 'drSiRate', true>);
 
 /** La ligne montée du jet `c` : base, lignes et cible mesurée, ses champs absents omis. */
 const ligneDuCandidat = (c: JetDuGroupe): LigneMontee => ({ base: c.base, ...(c.mods ? { mods: c.mods } : {}), ...(c.modsDR ? { modsDR: c.modsDR } : {}), ...cibleMesuree(c) });
@@ -923,12 +923,15 @@ const ligneDuCandidat = (c: JetDuGroupe): LigneMontee => ({ base: c.base, ...(c.
 /** Le Soutien du jet `c` : ses aidants qui jettent avec lui (Test étendu au `5e`, CRB 076 l.115), sinon son Soutien fondu. */
 const soutienDuCandidat = (c: JetDuGroupe) => (c.aidants ? { aidants: c.aidants } : c.support ? { support: c.support } : {});
 
+/** L'outil du jet `c`, et ce qu'il ajoute à son Test raté. LDB 60 l.22, l.50, l.58 */
+const outilDuCandidat = (c: JetDuGroupe) => ({ ...(c.itemUid !== undefined ? { itemUid: c.itemUid } : {}), ...(c.drSiRate ? { drSiRate: c.drSiRate } : {}) });
+
 /** `porteur` sans les champs de sa ligne. */
 const sansLaLigne = (porteur: object) => Object.fromEntries(Object.entries(sansCibleMesuree(porteur)).filter(([k]) => !CHAMPS_DE_LA_LIGNE.includes(k)));
 
 /** `porteur` (l'étape ou le pending qui porte le Test) avec la ligne du jet `c` à la place de la sienne. */
 export function avecLaLigneDe<T extends object>(porteur: T, c: JetDuGroupe): T {
-  return { ...sansLaLigne(porteur), ...ligneDuCandidat(c), ...soutienDuCandidat(c), difficulty: c.difficulty } as T;
+  return { ...sansLaLigne(porteur), ...ligneDuCandidat(c), ...soutienDuCandidat(c), ...outilDuCandidat(c), difficulty: c.difficulty } as T;
 }
 
 /** `porteur` qui ne tient que la cible mesurée (le Test étendu, sa Difficulté fondue dans `target`), avec celle de `c`. */
@@ -1422,7 +1425,7 @@ export function quantityStep(spec: QuantitySpec): BuiltCascadeStep | undefined {
 
 /** Ce qui est vrai de TOUTE étape mono : un porteur, un jet, sa situation. `actorId`/`base`/`mods`/
  *  `target` ne sont PAS des champs de déclaration — le mint les pose. */
-interface MonoBase extends Pick<CascadeStep, 'annulable' | 'decideur' | 'aLaMain'> {
+interface MonoBase extends Pick<CascadeStep, 'annulable' | 'decideur' | 'aLaMain' | 'autrePartie' | 'vsGroups' | 'vsStatus' | 'etat'> {
   id: string;
   kind: GenreDEtape;
   label: PlayerText;
@@ -1559,10 +1562,8 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     teste,
     ...parts,
     result: parts.result ?? null,
-    ...(menace ? { menace } : {}),
-    ...(contexte ? { contexte } : {}),
+    ...contexteDuJet({ ...spec, contexte, menace }),
     ...(sujet && 'competenceAdverse' in sujet ? { competenceAdverse: sujet.competenceAdverse, vsStatus: sujet.vsStatus } : {}),
-    ...(spec.domaine ? { domaine: spec.domaine } : {}),
     ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
     ...(spec.cadreDuTest ? { cadreDuTest: spec.cadreDuTest } : {}),
     ...(spec.extendedDrTarget != null ? { extendedDrTarget: spec.extendedDrTarget } : {}),
@@ -1588,12 +1589,20 @@ export const libelleDuTeste = (teste: CeQueTeste, cat: Catalogue): string =>
  *  `undefined` : personne ne peut tenter. */
 function etapeDuGroupe(spec: Extract<MonoSpec, { groupe: GroupeDuTest }>, cat: Catalogue): BuiltCascadeStep | undefined {
   const { groupe, test, ligne, ...base } = spec;
-  const g = candidatsDuTest(groupe, test, { ...ligne, ...contexteDuJet(spec), difficulty: spec.difficulty }, cat);
-  if (!g) return undefined;
-  const teste = g.propose.teste;
-  if (!teste) return refusSansSujet(`mono « ${spec.id} » (${spec.kind})`);
-  const etape = monoStep({ ...base, rollLabel: libelleDuTeste(teste, cat), difficulty: g.propose.difficulty, actor: g.acteur, montee: ligneDuCandidat(g.propose), teste }, cat);
-  return etape && { ...etape, ...(g.propose.support ? { support: g.propose.support } : {}), ...champsDuJeuDeGroupe(g) };
+  const jeu = candidatsDuTest(groupe, test, { ...ligne, ...contexteDuJet(spec), difficulty: spec.difficulty }, cat);
+  return jeu ? etapeDuJeuDeGroupe(base, jeu, cat) : undefined;
+}
+
+/** L'étape du Test de groupe `jeu`, déjà préparé par la porte (`candidatsDuTest`) : `etapeDuGroupe`, et le Test de scène,
+ *  dont l'ouvreur habille chaque candidat de son outil. */
+export function etapeDuJeuDeGroupe(
+  base: Omit<MonoBase, 'difficulty' | 'rollLabel'>, jeu: { propose: JetDuGroupe; acteur: Combatant; candidats: CandidatDuTest[] } & Pick<CascadeStep, 'voie' | 'voies'>, cat: Catalogue,
+): BuiltCascadeStep | undefined {
+  const { propose, acteur } = jeu;
+  const { teste } = propose;
+  if (!teste) return refusSansSujet(`mono « ${base.id} » (${base.kind})`);
+  const etape = monoStep({ ...base, rollLabel: libelleDuTeste(teste, cat), difficulty: propose.difficulty, actor: acteur, montee: ligneDuCandidat(propose), teste }, cat);
+  return etape && { ...etape, ...soutienDuCandidat(propose), ...outilDuCandidat(propose), ...champsDuJeuDeGroupe(jeu) };
 }
 
 /** DÉCLARATION d'une étape à TABLE : quel tirage, pour qui. La DÉCLARATION du tirage (`table`) est

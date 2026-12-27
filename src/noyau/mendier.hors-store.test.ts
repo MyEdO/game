@@ -48,6 +48,7 @@ import { pointsDesEffets } from '../engine/auStatut.testkit';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { desDuTest } from '../engine/dice.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -326,7 +327,7 @@ describe('Mendier de bout en bout, par le Flow de son offre (LDB 09 l.97-99)', (
    *  table tirée garde son dé. Rend les étapes jouées. */
   function joue(success: boolean, sl: number, surpris = 1): CascadeStep[] {
     pratiquer(banc.getState, heroId(), 'mendier');
-    expect(banc.getState().pendingTest?.actorId).toBe(heroId());
+    expect(testOuvert(banc.getState())?.actorId).toBe(heroId());
     confirmerLeTestDuFlow(banc, success, sl);
     return draineEtapes(banc.getState, 200, (e) => (e.de && !e.de.result && e.de.spec.sides === 100 ? surpris : undefined));
   }
@@ -342,7 +343,7 @@ describe('Mendier de bout en bout, par le Flow de son offre (LDB 09 l.97-99)', (
   it('les modificateurs de situation du Test entrent à la ligne du Test ouvert', () => {
     reglerLaPartie('mendier-discours', -20);
     pratiquer(banc.getState, heroId(), 'mendier');
-    expect((banc.getState().pendingTest?.mods ?? []).filter((m) => m.label === 'Discours').map((m) => m.value)).toEqual([-20]);
+    expect((testOuvert(banc.getState())?.mods ?? []).filter((m) => m.label === 'Discours').map((m) => m.value)).toEqual([-20]);
     retablirLaPartie('mendier-discours');
   });
 

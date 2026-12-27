@@ -3167,6 +3167,23 @@
     }
   },
   {
+    "id": "test-simple",
+    "type": "stakes",
+    "label": "Test simple",
+    "cascade": "flux",
+    "template": "Réussi, le personnage fait ce qu’il tentait ; raté, il n’y arrive pas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "tests-simples",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 149,
+      "note": "LDB 12 l.7-15"
+    }
+  },
+  {
     "id": "test-etendu",
     "type": "stakes",
     "label": "Test étendu — un Round",

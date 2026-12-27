@@ -29,6 +29,7 @@ import { lesDesA } from './battleRng.testkit';
 import { LIVRE_DE_LA_BETE, TRAITS_DE_DRESSAGE, beteDressee } from './betesDeFixture.testkit';
 import { fenetreDesParticipants } from './cascade';
 import { jetsEnVue, libelleDeLaLigne } from './jetsEnVue';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const source = { book: 'deft-steps-light-fingers', page: 130 };
 const MONTAGNE = idDeFixtureSousCatalogue('milieu', 'montagne-de-fixture', undefined, catalogueDeTest({}));
@@ -118,7 +119,7 @@ function chasse(options?: Parameters<typeof interlude>[0]): Banc {
   return banc;
 }
 const etape = (banc: Banc) => { const p = banc.getState().pendingCascade; return p?.participants[p.cursor]; };
-const drDe = (banc: Banc) => garanti(banc.getState().pendingTest?.sl, 'pendingTest', 'DR du Test lancé');
+const drDe = (banc: Banc) => garanti(testOuvert(banc.getState())?.sl, 'testDeScene', 'DR du Test lancé');
 /** Les options du choix de gibier ouvert, `[]` sans lui. */
 const options = (banc: Banc) => (etape(banc)?.kind === 'chasse' ? etape(banc)?.options ?? [] : []);
 const offertes = (banc: Banc) => options(banc).map((o) => o.key);
@@ -157,7 +158,7 @@ describe('Chasser entre deux aventures (DSLF 121 l.17)', () => {
     const drs = (cle: string, niveau: number, depart: string | null = 'hameau') => {
       const banc = chasse({ niveau, depart });
       choisir(banc, cle);
-      lesDesA(1, 10, () => banc.actions.jetLancer('test'));
+      lesDesA(1, 10, () => banc.actions.jetLancer('cascade', idDuTest(banc.getState())));
       return drDe(banc);
     };
     expect([drs('petitGibier', 2) - drs('petitGibier', 0), drs(LAPIN, 2) - drs(LAPIN, 0)]).toEqual([2, 0]);
@@ -170,7 +171,7 @@ describe('Chasser entre deux aventures (DSLF 121 l.17)', () => {
     tenter(banc, LAPIN, true, 0);
     expect(etape(banc)?.label).toContain('2');
     choisir(banc, 'rentrer');
-    expect([sac(banc), banc.getState().pendingCascade, banc.getState().pendingTest]).toEqual([{ [LAPIN]: 2 }, null, null]);
+    expect([sac(banc), banc.getState().pendingCascade, testOuvert(banc.getState())]).toEqual([{ [LAPIN]: 2 }, null, null]);
   });
 
   it('offre les bêtes du lieu et des lieux à une journée de marche, pas celles d’au-delà', () => {
@@ -194,8 +195,8 @@ describe('Chasser entre deux aventures (DSLF 121 l.17)', () => {
   it.each([['4e', 'difficile', 2], ['5e', 'complexe', 1]] as const)('sous %s, le cerf se teste à la Difficulté %s et 2 DR en prennent %i', (coeur, difficulte, cerfs) => {
     const banc = chasse({ coeur });
     choisir(banc, CERF);
-    const { pendingTest } = banc.getState();
-    expect([pendingTest?.difficulty, pendingTest?.sujet?.skill?.id]).toEqual([difficulte, 'survie-en-exterieur']);
+    const test = testOuvert(banc.getState());
+    expect([test?.difficulty, test?.sujet.skill?.id]).toEqual([difficulte, 'survie-en-exterieur']);
     confirmerLeTestDuFlow(banc, true, 2);
     expect(sac(banc)).toEqual({ [CERF]: cerfs });
   });
@@ -227,17 +228,17 @@ describe('Chasser entre deux aventures (DSLF 121 l.17)', () => {
     };
     choisir(banc, CERF);
     recharger();
-    banc.actions.jetLancer('test');
-    const roll = banc.getState().pendingTest?.roll;
+    banc.actions.jetLancer('cascade', idDuTest(banc.getState()));
+    const roll = testOuvert(banc.getState())?.roll;
     recharger();
-    expect(banc.getState().pendingTest?.roll).toBe(roll);
+    expect(testOuvert(banc.getState())?.roll).toBe(roll);
     confirmerLeTestDuFlow(banc, true, 0);
     expect([sac(banc), etape(banc)?.meta?.chasse?.tests]).toEqual([{ [CERF]: 1 }, 2]);
   });
 });
 
 describe('les bêtes de chasse aident à chaque Test de l’interlude (DSLF 126 l.61)', () => {
-  const enJeu = (banc: Banc) => { const { pendingTest: p } = banc.getState(); return [p?.target, p?.support?.ids ?? []]; };
+  const enJeu = (banc: Banc) => { const p = testOuvert(banc.getState()); return [p?.target, p?.support?.ids ?? []]; };
   const avecRex = (options?: Parameters<typeof chasse>[0]) => {
     const banc = chasse(options);
     return { banc, rex: banc.actions.ajouterLaPossession(beteDressee(H, 'Rex')) };
@@ -250,7 +251,7 @@ describe('les bêtes de chasse aident à chaque Test de l’interlude (DSLF 126 
     expect(ids).toEqual([rex]);
     expect(jetsEnVue(banc.getState()).flatMap((v) => v.lignes).flatMap((l) => (l.genre === 'test' ? (l.mods ?? []).map(libelleDeLaLigne) : []))).toEqual([expect.stringMatching(/ \(Rex\)$/)]);
     expect(fenetreDesParticipants(banc.getState())?.participants?.options.map((o) => o.libelle)).toEqual(['Chasseur', 'Rex']);
-    banc.actions.jetRegler('test', 'participants', [H]);
+    banc.actions.jetRegler('cascade', 'participants', [H], idDuTest(banc.getState()));
     expect(enJeu(banc)).toEqual([Number(aidee) - 10, []]);
     confirmerLeTestDuFlow(banc, true, 0);
     choisir(banc, LAPIN);

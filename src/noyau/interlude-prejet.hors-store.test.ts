@@ -29,6 +29,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -160,7 +161,7 @@ describe('Activité d’offre — le Test que son Flow pose, porté par le héro
     const h = vétéran();
     const b = banc([h]);
     pratiquer(b.getState, h.id, 'convalescence', { traitPsy: 'peur' });
-    const pt = b.getState().pendingTest;
+    const pt = testOuvert(b.getState());
     expect(activiteOuverte(b.getState()), 'aucun jet d’Activité : le Flow pose son Test').toBeNull();
     expect({ heros: pt?.actorId, porteur: pt?.porteur, sujet: pt?.sujet, valeur: pt?.skillValue, difficulte: pt?.difficulty })
       .toEqual({ heros: h.id, porteur: { heroId: h.id, activite: 'convalescence' }, sujet: { skill: { id: 'calme' } }, valeur: 42, difficulte: 'tresDifficile' });
@@ -185,7 +186,7 @@ describe('Activité d’offre — le Test que son Flow pose, porté par le héro
     h.talents.push({ talentId: 'coude-a-coude', times: 2 });
     const b = banc([h]);
     pratiquer(b.getState, h.id, id, activityById(id)?.designe ? { cible: faireConnaitreUnLieu(b) } : {});
-    const pt = b.getState().pendingTest;
+    const pt = testOuvert(b.getState());
     expect({ heros: pt?.actorId, porteur: pt?.porteur, sujet: pt?.sujet, valeur: pt?.skillValue, difficulte: pt?.difficulty })
       .toEqual({ heros: h.id, porteur: { heroId: h.id, activite: id }, sujet, valeur, difficulte });
   });
@@ -197,7 +198,7 @@ describe('Activité d’offre — le Test que son Flow pose, porté par le héro
     const h = vétéran();
     const b = banc([h]);
     const dit = ditParLeGeste(b, () => pratiquer(b.getState, h.id, id));
-    expect([b.getState().pendingTest, dit, b.getState().interlude!.perHero[h.id].left])
+    expect([testOuvert(b.getState()), dit, b.getState().interlude!.perHero[h.id].left])
       .toEqual([null, { journal: [], refus }, 3]);
   });
 });

@@ -17,6 +17,7 @@ import { skillBaseValue } from '../engine/skills';
 import { skillAdvantageCap } from '../engine/skillCombatApps';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { testAvec, testOuvert } from './testDeScene.testkit';
 
 const documents = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(documents);
@@ -105,10 +106,10 @@ describe('Cumuler l’Avantage par une Compétence LIVE (LDB 09 l.305-308)', () 
     const cap = skillAdvantageCap(H, 'intuition', cat); // = Bonus d'Intelligence, > 0 (Intuition possédée)
     expect(cap).toBeGreaterThan(0);
     banc.getState().gagnerLAvantage('intuition');
-    const pt = banc.getState().pendingTest!;
+    const pt = testOuvert(banc.getState())!;
     expect(pt.combatAdvantage).toEqual({ combatantId: H.id, cap });
-    banc.setState({ pendingTest: { ...pt, roll: 5, success: verdictFixe(true), sl: drFixe(2) } });
-    banc.getState().jetValider('test');
+    banc.setState({ pendingCascade: testAvec(banc.getState(), { roll: 5, success: verdictFixe(true), sl: drFixe(2) }) });
+    banc.getState().jetValider('cascade');
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.advantage).toBe(1);
     expect(b.acted).toBe(true);
@@ -117,9 +118,8 @@ describe('Cumuler l’Avantage par une Compétence LIVE (LDB 09 l.305-308)', () 
   it('Intuition ratée → aucun gain, mais l’Action est tout de même consommée', () => {
     const { H } = combat();
     banc.getState().gagnerLAvantage('intuition');
-    const pt = banc.getState().pendingTest!;
-    banc.setState({ pendingTest: { ...pt, roll: 99, success: verdictFixe(false), sl: drFixe(-3) } });
-    banc.getState().jetValider('test');
+    banc.setState({ pendingCascade: testAvec(banc.getState(), { roll: 99, success: verdictFixe(false), sl: drFixe(-3) }) });
+    banc.getState().jetValider('cascade');
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.advantage).toBe(0);
     expect(b.acted).toBe(true);
@@ -129,13 +129,13 @@ describe('Cumuler l’Avantage par une Compétence LIVE (LDB 09 l.305-308)', () 
     const { H } = combat();
     poserLElan(H, skillAdvantageCap(H, 'intuition', cat)); // = Bonus d'Int (plafond de la méthode)
     banc.getState().gagnerLAvantage('intuition');
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
   });
 
   it('Compétence sans application « Avantage » (Corps à corps) → aucune action ouverte', () => {
     combat();
     banc.getState().gagnerLAvantage('corps-a-corps');
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
   });
 });
 
@@ -154,7 +154,7 @@ describe('Cumuler l’Avantage par une Compétence suit le cœur de la partie', 
     const { H } = combat();
     expect(offresDAvantage(H)).toContain('intuition');
     banc.getState().gagnerLAvantage('intuition');
-    expect(banc.getState().pendingTest?.combatAdvantage?.combatantId).toBe(H.id);
+    expect(testOuvert(banc.getState())?.combatAdvantage?.combatantId).toBe(H.id);
   });
 
   it('sous cœur 5e, aucune Compétence ne s’offre ni n’ouvre de Test d’Avantage', () => {
@@ -163,7 +163,7 @@ describe('Cumuler l’Avantage par une Compétence suit le cœur de la partie', 
     expect(offresDAvantage(H)).toEqual([]);
     for (const id of ['intuition', 'savoir', 'survie-en-exterieur', 'priere']) {
       banc.getState().gagnerLAvantage(id);
-      expect(banc.getState().pendingTest, id).toBeNull();
+      expect(testOuvert(banc.getState()), id).toBeNull();
     }
   });
 });

@@ -44,12 +44,13 @@ function enRoute(avecContagion = false) {
   }
   expect(contagions.length > 0, 'les heures de route exposent d’abord les marcheurs').toBe(avecContagion);
   const depart = s.vue.projection.fenetre;
-  expect(depart?.etape?.genre, 'le départ s’arrête au Test d’Orientation du groupe, un Test de scène (EDOC 8 l.27)').toBe('jetDeTestDeScene');
+  expect(depart?.etape?.genre, 'le départ s’arrête au Test d’Orientation du groupe, un Test de scène (EDOC 8 l.27)').toBe('testDeScene');
   expect(depart?.gestes.some((g) => g.verbe === 'jetRegler' && g.reglage === 'participants'), 'le groupe y choisit qui participe').toBe(true);
-  for (let pas = 0; s.vue.disposition !== 'voyage'; pas++) {
+  for (let pas = 0; s.vue.projection.fenetre?.etape?.genre === 'testDeScene'; pas++) {
     expect(pas, 'le Test d’Orientation se joue en deux gestes').toBeLessThan(2);
-    s = jouer((geste(s, 'Lancer') ?? geste(s, 'Appliquer'))!.jeu);
+    s = jouer((geste(s, 'Lancer') ?? geste(s, 'Continuer'))!.jeu);
   }
+  expect(s.vue.disposition, 'la journée se joue dans la scène du voyage').toBe('voyage');
   return { suite: s, contagions, lignes, jouer, appel, stockage };
 }
 

@@ -32,6 +32,7 @@ import { buildSeaPlan } from './voyageEnMer/traversee';
 import { runSeaDay } from './voyageEnMer/journee';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { documentDeProjet, parseProject, type WorldMap } from './worldMap';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const surLaCible = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
 const duLanceur = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops } });
@@ -104,9 +105,9 @@ describe('Réussite acquise au prochain Test (HEPG 47 l.175, l.181)', () => {
   function tester(banc: Banc, skill: object) {
     const get = banc.getState;
     runFlow(get, banc.setState, { kind: 'test', test: { skill, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } } as never, 'Test', { heroId: 'lanceur' });
-    get().jetLancer('test');
-    const { success, sl } = get().pendingTest!;
-    banc.setState({ pendingTest: null, pendingCascade: null });
+    get().jetLancer('cascade', idDuTest(get()));
+    const { success, sl } = testOuvert(get())!;
+    banc.setState({ pendingCascade: null });
     return { success, sl };
   }
   const SAVOIR = { id: 'savoir', spec: 'histoire' };

@@ -37,6 +37,7 @@ import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -85,9 +86,9 @@ const heros = (banc: Banc, heroId: string): Combatant => banc.getState().party.f
 
 /** Lance le Test que pose le Flow de l'Activité, le pose (`success`, `sl`), puis le confirme. */
 function confirmerLeTest(banc: Banc, success: boolean, sl: number): void {
-  banc.actions.jetLancer('test');
-  banc.setState((s) => ({ pendingTest: { ...s.pendingTest!, roll: success ? 10 : 95, success: verdictFixe(success), sl: drFixe(sl) } }));
-  banc.actions.jetValider('test');
+  banc.actions.jetLancer('cascade', idDuTest(banc.getState()));
+  banc.setState((s) => ({ pendingCascade: testAvec(s, { roll: success ? 10 : 95, success: verdictFixe(success), sl: drFixe(sl) }) }));
+  banc.actions.jetValider('cascade');
 }
 
 
@@ -103,8 +104,8 @@ describe('Catalogue — aucune Activité d’interlude n’est muette', () => {
     const s = banc.getState();
     if (verdict == null && def.flow) {
       expect(s.interlude!.perHero[heroId].left, 'l’entrée d’offre prise dépense son temps').toBe(left - coutDeLActivite(s, heroId, def));
-      if (testConfie(def.flow)?.test.secret) expect([s.pendingTest, s.journal.some((e) => e.sorte === 'jetCache')], 'le Test secret se tire sans fenêtre').toEqual([null, true]);
-      else if (activityRolls(def)) expect(s.pendingTest?.porteur, 'les verdicts ouvrent, le Flow pose son Test, porté par le héros').toEqual({ heroId, activite: def.id });
+      if (testConfie(def.flow)?.test.secret) expect([testOuvert(s), s.journal.some((e) => e.sorte === 'jetCache')], 'le Test secret se tire sans fenêtre').toEqual([null, true]);
+      else if (activityRolls(def)) expect(testOuvert(s)?.porteur, 'les verdicts ouvrent, le Flow pose son Test, porté par le héros').toEqual({ heroId, activite: def.id });
     } else if (verdict == null) {
       expect(s.interlude!.perHero[heroId].left, 'ouvrir ne consomme rien').toBe(left);
       expect(activiteOuverte(s)?.activityId, 'les verdicts ouvrent, le geste ouvre').toBe(def.id);
@@ -212,7 +213,7 @@ describe('Convalescence — le Trait psychologique est une cible choisie (ADE II
   it('réussite : élimine le Trait CHOISI, pas le premier porté', () => {
     const { banc, heroId } = auLieu({ psychTraits: TRAITS });
     pratiquer(banc.getState, heroId, 'convalescence', { traitPsy: 'peur' });
-    expect(banc.getState().pendingTest?.actorId, 'témoin : le héros qui pratique jette le Test').toBe(heroId);
+    expect(testOuvert(banc.getState())?.actorId, 'témoin : le héros qui pratique jette le Test').toBe(heroId);
     confirmerLeTest(banc, true, 1);
     expect(heros(banc, heroId).psychTraits).toEqual([{ type: 'frenesie' }]);
     expect((heros(banc, heroId).activeEffects ?? []).filter((e) => e.reverseToken), 'la réussite ne pose aucun jeton').toEqual([]);
@@ -222,7 +223,7 @@ describe('Convalescence — le Trait psychologique est une cible choisie (ADE II
     const haines: PsychTrait[] = [{ type: 'haine', cible: ciblePsy.groupe('nain') }, { type: 'haine', cible: ciblePsy.groupe('elfe') }];
     const { banc, heroId } = auLieu({ psychTraits: haines });
     pratiquer(banc.getState, heroId, 'convalescence', { traitPsy: identiteDeCiblage('haine', ciblePsy.groupe('elfe')) });
-    expect(banc.getState().pendingTest?.actorId, 'témoin : le héros qui pratique jette le Test').toBe(heroId);
+    expect(testOuvert(banc.getState())?.actorId, 'témoin : le héros qui pratique jette le Test').toBe(heroId);
     confirmerLeTest(banc, true, 1);
     expect(heros(banc, heroId).psychTraits).toEqual([{ type: 'haine', cible: 'nain' }]);
   });
@@ -230,7 +231,7 @@ describe('Convalescence — le Trait psychologique est une cible choisie (ADE II
   it('Trait choisi disparu avant la confirmation : la réussite ne retire AUCUN autre Trait', () => {
     const { banc, heroId } = auLieu({ psychTraits: TRAITS });
     pratiquer(banc.getState, heroId, 'convalescence', { traitPsy: 'peur' });
-    expect(banc.getState().pendingTest?.actorId, 'témoin : le héros qui pratique jette le Test').toBe(heroId);
+    expect(testOuvert(banc.getState())?.actorId, 'témoin : le héros qui pratique jette le Test').toBe(heroId);
     const h = heros(banc, heroId);
     applyOps(h, [{ op: 'removePsychTrait', psychType: { id: 'peur' } }], { auteurId: null, idNeuf: idsDeTest }); // la Peur part entre l'ouverture et la confirmation
     banc.setState((s) => ({ party: [...s.party] }));

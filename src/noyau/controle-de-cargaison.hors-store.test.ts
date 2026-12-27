@@ -30,6 +30,7 @@ import { applyEffects } from './effets/effets';
 import { persistCarriersCargo } from './carriers';
 import { avecLaPosition, estDetention, placeDuHeros } from './compagnies';
 import { beginShipwreck } from './shipwreck';
+import { testOuvert } from './testDeScene.testkit';
 
 const [A, B, C] = ['depart', 'poterne', 'bourg'].map((id) => lieuDeTest(`controle-${id}`));
 const [CHARRETTE, NAVIRE] = ['charrette-de-fixture', 'navire-de-fixture'];
@@ -75,7 +76,7 @@ function mener(banc: Banc, o: Issues = {}): Joue {
   const vu: Joue = { genres: [], tests: [], invites: [] };
   let des = 0;
   for (let i = 0; i < 80; i++) {
-    const test = banc.getState().pendingTest;
+    const test = testOuvert(banc.getState());
     const p = banc.getState().pendingCascade;
     if (test) {
       const skill = garanti(test.sujet.skill, 'test', 'Compétence du Test').id;

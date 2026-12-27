@@ -193,8 +193,8 @@ describe('Plaies ouvertes', () => {
     expect(get().lastUpkeepDay).toBe(0);
     set({ pendingCascade: structuredClone(get().pendingCascade) });
     const jets = draineEtapes(get, 40, (e) => e.kind === 'plaie-ouverte' ? 100 : 1).map((e) => e.kind);
-    expect(jets.filter((k) => ['jetDeTestDeScene', 'plaie-ouverte', 'infection-plaie'].includes(k)))
-      .toEqual(['jetDeTestDeScene', 'plaie-ouverte', 'infection-plaie']);
+    expect(jets.filter((k) => ['testDeScene', 'plaie-ouverte', 'infection-plaie'].includes(k)))
+      .toEqual(['testDeScene', 'plaie-ouverte', 'infection-plaie']);
     expect(get().flags['premier-minuit']).toBe(true);
     expect(get().lastUpkeepDay).toBe(2);
     expect(get().gameTime).toBe(480 + 2 * MINUTES_PER_DAY);

@@ -22,6 +22,7 @@ import { issue } from '../engine/tests.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { purgerLHorlogeAuRound } from './upkeep';
+import { testAvec, testOuvert } from './testDeScene.testkit';
 
 const source = { book: 'livre-des-temoins', page: 1 };
 const neutre = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 1, enorme: 1, monstrueuse: 1 };
@@ -64,10 +65,10 @@ const porteur = (b: Banc) => b.getState().party[0]!;
 const offre = (b: Banc, uid: string) => gestesDeLObjet(b.getState(), 'h', uid)?.utiliser;
 function boire(b: Banc, dr: number) {
   b.actions.utiliserLObjet('a');
-  const test = b.getState().pendingTest!;
+  const test = testOuvert(b.getState())!;
   expect(test).toMatchObject({ actorId: 'h', sujet: { skill: { id: 'resistance' } }, difficulty: 'accessible' });
-  b.setState({ pendingTest: { ...test, roll: dr >= 0 ? 21 : 98, ...issue(dr, dr >= 0) } });
-  b.actions.jetValider('test');
+  b.setState({ pendingCascade: testAvec(b.getState(), { roll: dr >= 0 ? 21 : 98, ...issue(dr, dr >= 0) }) });
+  b.actions.jetValider('cascade');
 }
 
 describe('Remède préparé contre une Infection', () => {
@@ -105,7 +106,7 @@ describe('Remède préparé contre une Infection', () => {
     expect(offre(b, 'a')?.refus).toBeTruthy();
     b.actions.utiliserLObjet('a');
     expect(porteur(b).items).toHaveLength(2);
-    expect(b.getState().pendingTest).toBeNull();
+    expect(testOuvert(b.getState())).toBeNull();
   });
   it('non soignée, la plaie forme la maladie que nomme le symptôme de l’Infection, et se résorbe (CRB 039 l.173-175)', () => {
     const b = partie(1);

@@ -394,7 +394,7 @@ export interface RollFlowLens<P extends PendingBase, Slot extends PendingBase = 
 }
 
 export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = P> {
-  /** Clé du pending dans le store (ex. `'pendingTest'`). */
+  /** Clé du pending dans le store (ex. `'pendingCascade'`). */
   key: Exclude<keyof Jeu, 'journal'> & string;
   /**
    * MULTI (N jets dans une modale) : énumère les SLOTS de jet du pending, leur id, et les ré-injecte.
@@ -1535,8 +1535,6 @@ export interface RollParticipant extends PendingBase {
    *  elle n'est JAMAIS une chip de `mods` (réservées au circonstanciel). Sa valeur reste comprise
    *  dans la cible déjà calculée par le flux. */
   difficulty?: Difficulty;
-  /** Difficulté ALLÉGÉE (`FlowTest.easierIf`) : libellé de la Compétence/du Talent qui l'a permis. */
-  easedBy?: string;
   /** Le cadre du Test de CE jet (`JetDeTest.cadre`). LDB 10 l.19 */
   cadreDuTest?: CadreDuTest;
   /** Valeur cible d'un Test ÉTENDU : sa présence fait de ce jet un Test étendu. LDB 12 l.174 */

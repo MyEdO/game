@@ -32,6 +32,7 @@ import { intentAllowedFor } from './netOwnership';
 import { refusDAjoutAuGroupe } from './partyFlow';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { engage } from './creation/engagement.testkit';
+import { cascadeDuTest, idDuTest } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -326,13 +327,14 @@ describe('#3311 — chaque verbe de jet, joué par un siège, suit la possession
   /** Le verbe suit la possession du flux : la relance imposée est au siège du lanceur (`relance-imposee.hors-store.test.ts`). */
   const duPorteur = (v: RollVerb): boolean => v !== 'imposerLaRelance';
 
-  it.each(FLOW_VERBS.test.verbs.filter(duPorteur).map((v) => [NOM_DU_VERBE_DE_JET[v], v] as const))('Test (mono) : %s — le siège du testeur joue, un tiers est refusé', (_nom, v) => {
+  it.each(FLOW_VERBS.cascade.verbs.filter(duPorteur).map((v) => [NOM_DU_VERBE_DE_JET[v], v] as const))('Test (mono) : %s — le siège du testeur joue, un tiers est refusé', (_nom, v) => {
     setup();
-    const pendingTest = { actorId: 'h2', label: 'Escalade', sujet: { skill: { id: 'escalade' } }, skillValue: 40, difficulty: 'intermediaire', requireSL: 0, target: 40, roll: null, success: false, sl: 0, cancellable: true };
-    banc.setState({ pendingTest } as never);
-    expect(applyIntent(2, NOM_DU_VERBE_DE_JET[v], args('test', v))).toBe('refusee');
-    expect(banc.getState().pendingTest).toBe(pendingTest);
-    expect(applyIntent(1, NOM_DU_VERBE_DE_JET[v], args('test', v))).toBe('appliquee');
+    const pendingCascade = cascadeDuTest({ actorId: 'h2', sujet: { skill: { id: 'escalade' } }, target: 40, annulable: {} });
+    banc.setState({ pendingCascade });
+    const pid = v === 'valider' || v === 'annuler' ? undefined : idDuTest(banc.getState());
+    expect(applyIntent(2, NOM_DU_VERBE_DE_JET[v], args('cascade', v, pid))).toBe('refusee');
+    expect(banc.getState().pendingCascade).toBe(pendingCascade);
+    expect(applyIntent(1, NOM_DU_VERBE_DE_JET[v], args('cascade', v, pid))).toBe('appliquee');
   });
 
   /** L'étape courante de la séquence. */

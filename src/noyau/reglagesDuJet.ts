@@ -167,12 +167,6 @@ export interface ReglagesDuJet {
     /** Représentation (Acrobaties) au lieu de l'Esquive. CRB 035 l.49 */
     acrobaties: boolean;
   };
-  test: {
-    /** Les participants du Test de scène (`CascadeStep.candidats`). LDB 12 l.187-200 ; #6561 */
-    participants: readonly IdDeCombattant[];
-    /** La voie du Test de scène « de X ou de Y » (`CascadeStep.voies`). LDB 12 l.195 ; EDOC 08 l.27 */
-    voie: IdDeVoie;
-  };
   testEtendu: {
     /** Les participants du Test étendu (`CascadeStep.candidats`). LDB 12 l.170-200 ; #6561 */
     participants: readonly IdDeCombattant[];
@@ -300,7 +294,6 @@ export const REGLAGES_DU_JET = {
     fuir: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canFuir !== false ? null : 'nonOffert') },
     acrobaties: { ...avant, offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.acrobaties ? null : 'nonOffert') },
   },
-  test: { participants: { ...avant, offre: offreDesParticipants }, voie: { ...avant, offre: offreDeLaVoie } },
   testEtendu: { participants: { ...avant, offre: offreDesParticipants } },
   manoeuvreDuNavire: { virage: horsDuJet, distance: { ...avant, offre: (s) => (s.pendingShipManeuver?.distance === undefined ? 'nonOffert' : null) } },
   enfoncerLaPorte: { arme: { ...avant, portee: 'rangee' } },

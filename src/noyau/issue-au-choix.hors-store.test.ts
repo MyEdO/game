@@ -27,6 +27,7 @@ import { FLOWS } from './rollFlowSpecs';
 import { bandRowOfStep, monoStep } from './rollSeam';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { corruptionDue } from './corruptionDue.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const COEURS = ['4e', '5e'] as const;
@@ -55,16 +56,16 @@ const banc = (coeur: Coeur = '4e', talents: Combatant['talents'] = [VOISIN, DECI
   const b = ouvrirLeBanc({ catalogue: cat });
   const h = combattantDeTest({ id: 'H', kind: 'heros', fortune: 2, fate: 2, resilience: 2, talents });
   h.characteristics.force = 40;
-  b.setState({ party: [h], battle: null, mode: 'exploration', journal: [], pendingTest: null });
+  b.setState({ party: [h], battle: null, mode: 'exploration', journal: [], pendingCascade: null });
   return b;
 };
 const lui = (b: Banc): Combatant => b.getState().party[0];
 const ouvrir = (b: Banc, contexte: ContexteDeTest | undefined, reussite: Flow = EMPTY_FLOW, echec: Flow = EMPTY_FLOW): void => {
   runFlow(b.getState, b.setState, testFlow({ characteristic: 'force', difficulty: 'intermediaire', noSupport: true, ...(contexte ? { contexte } : {}) }, reussite as never, echec as never));
 };
-const issue = (b: Banc) => { const { success, sl } = garanti(b.getState().pendingTest, 'test', 'Test ouvert'); return { success, sl }; };
-const offertes = (b: Banc, flux: 'test' | 'cascade' = 'test', pid?: string) =>
-  (['reussite', 'echec'] as const).map((i) => FLOWS[flux].fermetureDeLIssue(b.getState, i, pid));
+const issue = (b: Banc) => { const { success, sl } = garanti(testOuvert(b.getState()), 'test', 'Test ouvert'); return { success, sl }; };
+const offertes = (b: Banc, pid: string = idDuTest(b.getState())) =>
+  (['reussite', 'echec'] as const).map((i) => FLOWS.cascade.fermetureDeLIssue(b.getState, i, pid));
 
 const etape = (b: Banc): CascadeStep => garanti(monoStep({
     id: 'e', kind: 'fouilleDuSite', actor: lui(b), label: 'e', rollLabel: 'e', difficulty: 'intermediaire', stake: flowStakeRef('site-decouverte'),
@@ -79,14 +80,14 @@ describe('l’issue décidée selon le contexte du Test', () => {
       const b = banc(coeur);
       ouvrir(b, 'course');
       expect(offertes(b), 'autre contexte').toEqual(['sansIssueOfferte', 'sansIssueOfferte']);
-      b.getState().jetLancer('test');
-      b.getState().jetValider('test');
+      b.getState().jetLancer('cascade', idDuTest(b.getState()));
+      b.getState().jetValider('cascade');
       ouvrir(b, 'psych');
       expect(offertes(b)).toEqual([null, null]);
-      b.getState().jetDeciderLIssue('test', i);
+      b.getState().jetDeciderLIssue('cascade', i, idDuTest(b.getState()));
       expect(issue(b), i).toEqual({ success, sl: 0 });
       expect(lui(b).usagesDeSeance).toEqual({ [DECIDEUR]: 1 });
-      b.getState().jetValider('test');
+      b.getState().jetValider('cascade');
       ouvrir(b, 'psych');
       expect(offertes(b), 'l’usage pris').toEqual(['sansIssueOfferte', 'sansIssueOfferte']);
     }
@@ -96,7 +97,7 @@ describe('l’issue décidée selon le contexte du Test', () => {
     const b = banc();
     ouvrir(b, 'tempeteEnMer');
     expect(offertes(b)).toEqual([null, 'sansIssueOfferte']);
-    b.getState().jetDeciderLIssue('test', 'reussite');
+    b.getState().jetDeciderLIssue('cascade', 'reussite', idDuTest(b.getState()));
     expect(issue(b)).toEqual({ success: true, sl: 3 });
   });
 
@@ -107,9 +108,9 @@ describe('l’issue décidée selon le contexte du Test', () => {
     for (const _ of [1, 2]) {
       ouvrirAu('ragot');
       expect(offertes(b)).toEqual([null, 'sansIssueOfferte']);
-      b.getState().jetDeciderLIssue('test', 'reussite');
+      b.getState().jetDeciderLIssue('cascade', 'reussite', idDuTest(b.getState()));
       expect(issue(b)).toEqual({ success: true, sl: 0 });
-      b.getState().jetValider('test');
+      b.getState().jetValider('cascade');
     }
     expect([lui(b).usagesDeSeance, lui(b).conditions]).toEqual([undefined, []]);
     ouvrirAu('charme');
@@ -126,8 +127,8 @@ describe('l’issue décidée selon le contexte du Test', () => {
       const b = banc(coeur);
       lui(b).activeEffects = [{ label: 'Porte', bonus: 0, duration: { scale: 'adventure' }, drBonus }] as never;
       ouvrir(b, 'psych');
-      b.getState().jetDeciderLIssue('test', i);
-      const { success, sl, drDeSequelle, drDeReussite } = garanti(b.getState().pendingTest, 'test', 'Test ouvert');
+      b.getState().jetDeciderLIssue('cascade', i, idDuTest(b.getState()));
+      const { success, sl, drDeSequelle, drDeReussite } = garanti(testOuvert(b.getState()), 'test', 'Test ouvert');
       return { success, sl, drDeSequelle, drDeReussite };
     };
     expect(decidee('reussite')).toEqual({ success: true, ...reussite });
@@ -138,14 +139,14 @@ describe('l’issue décidée selon le contexte du Test', () => {
     const b = banc();
     ouvrir(b, 'psych');
     imposerLesD100(3);
-    b.getState().jetLancer('test');
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
     expect([issue(b).success, offertes(b)], 'prémisse : réussi').toEqual([true, ['jetReussi', null]]);
-    b.getState().jetDeciderLIssue('test', 'echec');
+    b.getState().jetDeciderLIssue('cascade', 'echec', idDuTest(b.getState()));
     expect(issue(b)).toEqual({ success: false, sl: 0 });
     const autre = banc();
     ouvrir(autre, 'psych');
     imposerLesD100(97);
-    autre.getState().jetLancer('test');
+    autre.getState().jetLancer('cascade', idDuTest(autre.getState()));
     expect(offertes(autre)).toEqual([null, 'jetRate']);
   });
 
@@ -161,30 +162,30 @@ describe('l’issue décidée selon le contexte du Test', () => {
   it.each([3, 97])('l’échec imposé, au dé %i, ne survit pas à l’issue qui le remplace', (de) => {
     const b = sansLangue('5e');
     imposerLesD100(de);
-    b.getState().jetLancer('test');
-    expect(b.getState().pendingTest, 'prémisse : échec imposé').toMatchObject({ success: false, echecImpose: true });
-    b.getState().jetDeciderLIssue('test', 'reussite');
-    expect([issue(b).success, b.getState().pendingTest?.echecImpose]).toEqual([true, undefined]);
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
+    expect(testOuvert(b.getState()), 'prémisse : échec imposé').toMatchObject({ success: false, echecImpose: true });
+    b.getState().jetDeciderLIssue('cascade', 'reussite', idDuTest(b.getState()));
+    expect([issue(b).success, testOuvert(b.getState())?.echecImpose]).toEqual([true, undefined]);
   });
 
   it.each(COEURS)('au cœur %s : l’échec imposé, même à un dé bas, se lit raté et ferme Chance, Pacte, inversion, Résilience et dé choisi', (coeur) => {
     const b = sansLangue(coeur);
-    expect(fermeturesDuFlux(b.getState(), 'test').forcerLaReussite, 'avant le jet').toBe('jetImpose');
-    b.getState().jetForcerLaReussite('test');
-    expect([b.getState().pendingTest?.roll ?? null, lui(b).resilience]).toEqual([null, 2]);
+    expect(fermeturesDuFlux(b.getState(), 'cascade', idDuTest(b.getState())).forcerLaReussite, 'avant le jet').toBe('jetImpose');
+    b.getState().jetForcerLaReussite('cascade', idDuTest(b.getState()));
+    expect([testOuvert(b.getState())?.roll ?? null, lui(b).resilience]).toEqual([null, 2]);
     imposerLesD100(3);
-    b.getState().jetLancer('test');
-    expect(FLOWS.test.outcomeOf(b.getState, undefined)).toMatchObject({ won: false, echecImpose: true });
-    const { relancer, ajouterUnDR, pactiser, forcerLaReussite, imposerLeResultat, inverser } = fermeturesDuFlux(b.getState(), 'test');
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
+    expect(FLOWS.cascade.outcomeOf(b.getState, idDuTest(b.getState()))).toMatchObject({ won: false, echecImpose: true });
+    const { relancer, ajouterUnDR, pactiser, forcerLaReussite, imposerLeResultat, inverser } = fermeturesDuFlux(b.getState(), 'cascade', idDuTest(b.getState()));
     expect([relancer, ajouterUnDR, pactiser, forcerLaReussite, imposerLeResultat, inverser])
       .toEqual(['jetImpose', 'jetImpose', 'jetImpose', 'jetImpose', 'jetImpose', coeur === '4e' ? 'jetImpose' : 'nonOffert']);
-    const pose = b.getState().pendingTest;
-    b.getState().jetRelancer('test');
-    b.getState().jetAjouterUnDR('test');
-    b.getState().jetPactiser('test');
-    b.getState().jetForcerLaReussite('test');
-    b.getState().jetImposerLeResultat('test', 1);
-    expect(b.getState().pendingTest).toEqual(pose);
+    const pose = testOuvert(b.getState());
+    b.getState().jetRelancer('cascade', idDuTest(b.getState()));
+    b.getState().jetAjouterUnDR('cascade', idDuTest(b.getState()));
+    b.getState().jetPactiser('cascade', idDuTest(b.getState()));
+    b.getState().jetForcerLaReussite('cascade', idDuTest(b.getState()));
+    b.getState().jetImposerLeResultat('cascade', 1, idDuTest(b.getState()));
+    expect(testOuvert(b.getState())).toEqual(pose);
     expect([lui(b).fortune, lui(b).resilience]).toEqual([2, 2]);
   });
 
@@ -192,20 +193,20 @@ describe('l’issue décidée selon le contexte du Test', () => {
     const b = banc();
     ouvrir(b, 'psych');
     imposerLesD100(97);
-    b.getState().jetLancer('test');
-    const avant = fermeturesDuFlux(b.getState(), 'test');
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
+    const avant = fermeturesDuFlux(b.getState(), 'cascade', idDuTest(b.getState()));
     expect([avant.relancer, avant.ajouterUnDR, avant.pactiser, avant.forcerLaReussite], 'prémisse : offerts').toEqual([null, null, null, null]);
-    b.getState().jetDeciderLIssue('test', 'reussite');
-    const { relancer, ajouterUnDR, pactiser, forcerLaReussite, imposerLeResultat, deciderLIssue } = fermeturesDuFlux(b.getState(), 'test');
+    b.getState().jetDeciderLIssue('cascade', 'reussite', idDuTest(b.getState()));
+    const { relancer, ajouterUnDR, pactiser, forcerLaReussite, imposerLeResultat, deciderLIssue } = fermeturesDuFlux(b.getState(), 'cascade', idDuTest(b.getState()));
     expect([relancer, ajouterUnDR, pactiser, deciderLIssue]).toEqual(['jetImpose', 'jetImpose', 'jetImpose', 'jetImpose']);
     expect([forcerLaReussite, imposerLeResultat]).not.toContain(null);
-    const pose = b.getState().pendingTest;
-    b.getState().jetRelancer('test');
-    b.getState().jetAjouterUnDR('test');
-    b.getState().jetPactiser('test');
-    b.getState().jetForcerLaReussite('test');
-    b.getState().jetImposerLeResultat('test', 1);
-    expect(b.getState().pendingTest).toEqual(pose);
+    const pose = testOuvert(b.getState());
+    b.getState().jetRelancer('cascade', idDuTest(b.getState()));
+    b.getState().jetAjouterUnDR('cascade', idDuTest(b.getState()));
+    b.getState().jetPactiser('cascade', idDuTest(b.getState()));
+    b.getState().jetForcerLaReussite('cascade', idDuTest(b.getState()));
+    b.getState().jetImposerLeResultat('cascade', 1, idDuTest(b.getState()));
+    expect(testOuvert(b.getState())).toEqual(pose);
     expect([lui(b).fortune, lui(b).resilience]).toEqual([2, 2]);
   });
 
@@ -213,12 +214,12 @@ describe('l’issue décidée selon le contexte du Test', () => {
     const b = banc();
     const dits = () => b.getState().journal.filter((e) => e.sorte === 'usageDeSeance');
     ouvrir(b, 'course');
-    b.getState().jetDeciderLIssue('test', 'reussite');
+    b.getState().jetDeciderLIssue('cascade', 'reussite', idDuTest(b.getState()));
     expect(dits(), 'refusé').toEqual([]);
-    b.getState().jetLancer('test');
-    b.getState().jetValider('test');
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
+    b.getState().jetValider('cascade');
     ouvrir(b, 'psych');
-    b.getState().jetDeciderLIssue('test', 'echec');
+    b.getState().jetDeciderLIssue('cascade', 'echec', idDuTest(b.getState()));
     expect(dits()).toEqual([expect.objectContaining({ source: { category: 'talents', id: DECIDEUR } })]);
   });
 
@@ -244,9 +245,9 @@ describe('ce que l’usage déclenche à la clôture du Test (HEPG 17 l.21)', ()
     const b = banc();
     const suite = { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'condition', id: { id: 'aveugle' } }, { op: 'removeCondition', id: { id: 'sonne' }, all: true }] } } as unknown as Flow;
     ouvrir(b, 'psych', suite, suite);
-    b.getState().jetDeciderLIssue('test', i);
+    b.getState().jetDeciderLIssue('cascade', i, idDuTest(b.getState()));
     expect(posees(b), 'avant la clôture').toEqual([false, false]);
-    b.getState().jetValider('test');
+    b.getState().jetValider('cascade');
     expect(posees(b)).toEqual([true, false]);
     expect(hasCondition(lui(b), 'aveugle'), 'la suite du Test, qui lève Sonné, s’est jouée d’abord').toBe(true);
   });
@@ -254,8 +255,8 @@ describe('ce que l’usage déclenche à la clôture du Test (HEPG 17 l.21)', ()
   it('un Test jeté, issue non décidée, ne déclenche rien', () => {
     const b = banc();
     ouvrir(b, 'psych');
-    b.getState().jetLancer('test');
-    b.getState().jetValider('test');
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
+    b.getState().jetValider('cascade');
     expect(posees(b)).toEqual([false, false]);
   });
 

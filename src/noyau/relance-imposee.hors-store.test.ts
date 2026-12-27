@@ -31,6 +31,7 @@ import { relanceDeLIA } from './rollFlowFactory';
 import { openBand, openSequence } from './rollSeam';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 const s = () => banc.getState();
@@ -311,17 +312,16 @@ describe('le lanceur que joue l’IA', () => {
     lu('e1').fortune = chance;
     maudire('h2', 'e1');
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'escalade' as never }, difficulty: 'intermediaire', requireSL: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW), 'h2' as never);
-    const pt = s().pendingTest!;
-    banc.setState({ pendingTest: { ...pt, actorId: 'h2' } } as never);
+    banc.setState({ pendingCascade: testAvec(s(), null, { champs: { actorId: 'h2' } }) });
     des(...faces);
-    s().jetLancer('test');
-    return [s().pendingTest!.roll, lu('e1').fortune];
+    s().jetLancer('cascade', idDuTest(s()));
+    return [testOuvert(s())!.roll, lu('e1').fortune];
   };
 
   it('réussi : relancé à la porte des jets, 1 Chance payée ; la relance n’est plus offerte au jeteur', () => {
     expect(tester(2, 5, 95, 4)).toEqual([95, 1]);
     lu('h2').fortune = 3;
-    expect(fermeturesDuFlux(s(), 'test').relancer).toBe('dejaRelance');
+    expect(fermeturesDuFlux(s(), 'cascade', idDuTest(s())).relancer).toBe('dejaRelance');
   });
 
   it('raté, ou réserve vide : le dé reste', () => {

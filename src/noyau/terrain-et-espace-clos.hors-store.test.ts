@@ -22,6 +22,7 @@ import { terrainDeTest } from './monde/sceneCatalogue.testkit';
 import type { Combatant, LigneDeModificateur, Weapon } from '../engine/types';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 /**
  * Le sol sous le combattant (`terrains.json › difficulte`) et l'espace clos de sa case, par la production (`attackEnv` →
@@ -286,9 +287,9 @@ describe('l’Esquive réussie du Talent Combattant en espace clos (LDB 10 l.19 
       const c = agile({ kind: 'heros', pos: undefined, characteristics: { agilite: 40 } });
       const banc = ouvrirLeBanc({ catalogue: cat, cadence: 'manuel', desFixes: true, etat: { scene, partyPos: { x: 3, y: 1 }, party: [c] } });
       runFlow(banc.getState, banc.setState, { kind: 'test', test: { ...ESQUIVE, difficulty: 'intermediaire' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW });
-      banc.getState().jetLancer('test');
-      banc.getState().jetImposerLeResultat('test', de);
-      const { success, sl } = banc.getState().pendingTest!;
+      banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+      banc.getState().jetImposerLeResultat('cascade', de, idDuTest(banc.getState()));
+      const { success, sl } = testOuvert(banc.getState())!;
       return { success, sl };
     };
     const gain = (cat: Catalogue, de: number) => {

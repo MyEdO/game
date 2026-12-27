@@ -31,6 +31,7 @@ import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { emptyScene } from './monde/scene';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const UNE_CIBLE = { range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'count', n: 1 } } as const;
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
@@ -212,9 +213,9 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
     routeTriggeredTest(jeu, setState, cible, lanceur, DANS_L_ECHEC.effects as Flow, {
       catalogue: jeu().catalogue, auteurId: lanceur.id, idNeuf: idsDeTest, issue: issueDeMarge(7), drDIncantation: 7, drDOption: 4,
     });
-    expect(jeu().pendingTest?.actorId).toBe('cible');
-    jeu().jetLancer('test');
-    jeu().jetValider('test');
+    expect(testOuvert(jeu())?.actorId).toBe('cible');
+    jeu().jetLancer('cascade', idDuTest(jeu()));
+    jeu().jetValider('cascade');
     expect(aveugles(jeu().party.find((c) => c.id === 'cible')!)).toBe(3);
   });
 

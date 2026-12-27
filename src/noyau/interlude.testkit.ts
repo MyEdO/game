@@ -60,6 +60,7 @@ import { cleDeLaCible } from '../engine/cibleDesignee';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
+import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
 
 /** Ce que compose l'Activité : ses cibles, l'option d'Entraînement (`cleDEntrainement`), l'ouvrage à engager et ses
  *  Atouts, Défauts et capacités magiques, l'ouvrage à poursuivre (`chantier`) et les options d'un travail à DR fixe, l'associé de l'artefact (`associe`) et l'ingrédient de sa séance (`ingredient`), la structure à bâtir et sa Bénédiction, l'établissement visé, le bateau et le montant, l'apport de
@@ -193,9 +194,9 @@ function sousDesFixes(geste: () => void): void {
 
 /** Lance le Test que pose le Flow d'une entrée d'offre, le pose (`success`, `sl`, d100 `roll`), puis le confirme. */
 export function confirmerLeTestDuFlow(banc: Banc, success: boolean, sl: number, roll = success ? 10 : 95): void {
-  banc.actions.jetLancer('test');
-  banc.setState((s) => ({ pendingTest: { ...s.pendingTest!, roll, success: verdictFixe(success), sl: drFixe(sl) } }));
-  banc.actions.jetValider('test');
+  banc.actions.jetLancer('cascade', idDuTest(banc.getState()));
+  banc.setState((s) => ({ pendingCascade: testAvec(s, { roll, success: verdictFixe(success), sl: drFixe(sl) }) }));
+  banc.actions.jetValider('cascade');
 }
 
 /** Un expert connu de fixture (`Combatant.expertConnu`), `pour` par-dessus. */
@@ -233,9 +234,9 @@ export const piecesDe = (get: Banc['getState'], id: string): ItemInstance[] =>
 export function depecer(banc: Banc, creature: string, pour: string): void {
   banc.setState({ screen: 'campaign', pendingVictory: { xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, gear: [], defeated: [{ nom: creature, count: 1, creatureId: creature, enVue: true }], harvested: [] } } as never);
   banc.actions.fenetreChoisir('victoire', 'depecer', creature);
-  banc.actions.jetLancer('test');
-  if (!banc.getState().pendingTest?.success) throw new Error(`Dépeçage de ${creature} raté`);
-  banc.actions.jetValider('test');
+  banc.actions.jetLancer('cascade', idDuTest(banc.getState()));
+  if (!testOuvert(banc.getState())?.success) throw new Error(`Dépeçage de ${creature} raté`);
+  banc.actions.jetValider('cascade');
   const [ligne] = banc.getState().pendingLoot!.gear!;
   banc.actions.fenetreChoisir('butin', 'ligne', ligne.uid, pour);
   banc.setState({ pendingVictory: null, pendingLoot: null });

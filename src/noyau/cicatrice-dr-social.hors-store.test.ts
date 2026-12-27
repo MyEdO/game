@@ -16,6 +16,7 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
+import { cascadeDuTest, idDuTest, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -35,23 +36,23 @@ const hero = (scarId?: string): Combatant =>
 function rollIntimidation(c: Combatant, seed: number) {
   banc.setState({ party: [c] });
   banc.setState({
-    pendingTest: {
+    pendingCascade: cascadeDuTest({
       actorId: c.id, label: 'Test d’Intimidation', sujet: { skill: { id: 'intimidation' } },
       skillValue: testValue(c, { skill: { id: 'intimidation' } }), difficulty: 'intermediaire', requireSL: 0,
       target: testValue(c, { skill: { id: 'intimidation' } }), roll: null, success: false, sl: 0,
       onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW,
-    } as never,
+    } as never),
   });
   seedBattleRng(seed);
-  banc.getState().jetLancer('test');
-  return banc.getState().pendingTest!;
+  banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+  return testOuvert(banc.getState())!;
 }
 
 const SEED_38 = 49; // 1er d100 = 38 (> 35)
 const SEED_12 = 135; // 1er d100 = 12 (≤ 35)
 
 beforeEach(() => {
-  banc.setState({ battle: null, scene: null, mode: 'exploration', party: [], journal: [], pendingTest: null });
+  banc.setState({ battle: null, scene: null, mode: 'exploration', party: [], journal: [], pendingCascade: null });
 });
 
 describe('Cicatrice impressionnante (LDB 18 l.61) — le bonus vit au DR, pas à la valeur du Test', () => {

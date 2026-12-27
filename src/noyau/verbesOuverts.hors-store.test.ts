@@ -26,17 +26,16 @@ import type { CascadeStep, PendingCascade } from './pendings/cascade';
 import type { OppositionParticipant, PendingCast, PendingCastOpposition } from './pendings/incantation';
 import type { PendingAttack } from './pendings/attaque';
 import type { PendingDefense } from './pendings/defense';
-import type { PendingTest } from './pendings/test';
 import type { HostJet } from './slotsDeJet';
 import type { FermetureDuJet } from '../engine/journal';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { fixtureText } from '../i18n/fixtureText';
 import { tableTotale } from '../lib/tableTotale';
-import { TESTE_DE_TEST } from './cascade.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { LIGNE_D_ANIMOSITE, cascadeDuTest, type TestEcrit } from './testDeScene.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -72,9 +71,9 @@ const defense = (jete: boolean, def = tr(60, 40)): PendingDefense => ({
   result: jete ? COUP : null,
   suite: { mode: 'pilotee', pa: { passe: PASSE, attackerId: E.id, targetId: H.id, location: null, result: COUP, defenseEnv: { parade: [], esquive: [] } } },
 });
-const test = (jete: boolean, cancellable = true): PendingTest => ({
-  sujet: TESTE_DE_TEST, actorId: H.id, label: 'Escalade', skillValue: 40, difficulty: 'intermediaire', requireSL: 0, target: 40, cancellable,
-  ...(jete ? { roll: 25, success: verdictFixe(true), sl: drFixe(1) } : { roll: null, success: verdictFixe(false), sl: drFixe(0) }),
+/** Un Test de scène, annulable avant son dé, lancé ou non. */
+const test = (jete: boolean, surcharge: Partial<TestEcrit> = {}): PatchDePartie => ({
+  pendingCascade: cascadeDuTest({ actorId: H.id, target: 40, annulable: {}, ...(jete ? { roll: 25, success: verdictFixe(true), sl: drFixe(1) } : {}), ...surcharge }),
 });
 const incantation = (jete: boolean, isCritical = false): PendingCast => ({
   casterId: H.id, targetId: E.id, spellId: 'alerte', missile: false,
@@ -137,14 +136,14 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
   });
 
   it('Test : avant le jet, lancer, annuler ou la Résilience, la Détermination sans malus psychologique fermée ; après, la clôture', () => {
-    const avant = verbes(enEtape('test', { pendingTest: test(false) }));
-    expect(avant.ouverts).toEqual(['jetAnnuler@test', 'jetForcerLaReussite@test', 'jetLancer@test']);
-    expect(avant.fermes).toMatchObject({ 'jetValider@test': 'jetNonLance', 'jetImposerLeResultat@test': 'jetNonLance' });
-    expect(immunite(enEtape('test', { pendingTest: test(false) })), 'sans malus psychologique, la Détermination offerte se ferme').toEqual([{ valeur: H.id, libelle: H.label, refus: { motif: 'determinationSansMalusPsy' } }]);
-    const apres = verbes(enEtape('test', { pendingTest: test(true) }));
-    expect(apres.ouverts).toEqual(['jetAjouterUnDR@test', 'jetImposerLeResultat@test', 'jetPactiser@test', 'jetValider@test']);
-    expect(apres.fermes).toMatchObject({ 'jetLancer@test': 'jetLance', 'jetAnnuler@test': 'jetLance', 'jetRelancer@test': 'jetReussi', 'jetForcerLaReussite@test': 'jetReussi' });
-    expect(verbes(enEtape('test', { pendingTest: test(false, false) })).fermes['jetAnnuler@test'], 'un Test de scène ne s’annule pas').toBe('nonOffert');
+    const avant = verbes(test(false));
+    expect(avant.ouverts).toEqual(['jetAnnuler@cascade', 'jetForcerLaReussite@cascade', 'jetLancer@cascade']);
+    expect(avant.fermes).toMatchObject({ 'jetValider@cascade': 'jetNonLance', 'jetImposerLeResultat@cascade': 'jetNonLance' });
+    expect(immunite(test(false)), 'sans malus psychologique, la Détermination offerte se ferme').toEqual([{ valeur: H.id, libelle: H.label, refus: { motif: 'determinationSansMalusPsy' } }]);
+    const apres = verbes(test(true));
+    expect(apres.ouverts).toEqual(['jetAjouterUnDR@cascade', 'jetImposerLeResultat@cascade', 'jetPactiser@cascade', 'jetValider@cascade']);
+    expect(apres.fermes).toMatchObject({ 'jetLancer@cascade': 'jetLance', 'jetAnnuler@cascade': 'jetLance', 'jetRelancer@cascade': 'jetReussi', 'jetForcerLaReussite@cascade': 'jetReussi' });
+    expect(verbes(test(false, { annulable: undefined })).fermes['jetAnnuler@cascade'], 'un Test de scène ne s’annule pas').toBe('nonOffert');
   });
 
   it('incantation : avant le jet, le jet ou la Résilience ; après, la clôture et les influences d’un jet réussi', () => {
@@ -196,10 +195,11 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
   });
 
   it('Détermination : un malus psychologique l’ouvre avant le jet, tant que la réserve n’est pas vide (LDB 17 l.59)', () => {
-    const psy = (resolve: number): Partial<Jeu> => ({ ...enEtape('test', { pendingTest: { ...test(false), psychMod: -20 } }), ...reserves({ resolve }) });
+    const GREVE = { base: 40, mods: [LIGNE_D_ANIMOSITE], target: 20 };
+    const psy = (resolve: number): PatchDePartie => ({ ...test(false, GREVE), ...reserves({ resolve }) });
     expect(immunite(psy(2))).toEqual([{ valeur: H.id, libelle: H.label, refus: null }]);
     expect(immunite(psy(0))).toEqual([{ valeur: H.id, libelle: H.label, refus: { motif: 'sansDetermination' } }]);
-    expect(immunite({ ...psy(2), pendingTest: { ...test(true), psychMod: -20 } }), 'après le jet, le malus a pesé').toEqual([{ valeur: H.id, libelle: H.label, refus: { motif: 'jetFerme', fermeture: 'jetLance' } }]);
+    expect(immunite({ ...psy(2), ...test(true, GREVE) }), 'après le jet, le malus a pesé').toEqual([{ valeur: H.id, libelle: H.label, refus: { motif: 'jetFerme', fermeture: 'jetLance' } }]);
   });
 
   it('incantation Critique d’un Sort : la clôture attend le choix de l’effet (LDB 46 l.28-32)', () => {

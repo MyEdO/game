@@ -22,6 +22,7 @@ import type { Combatant, LigneDeSource } from '../engine/types';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { capterLeJournal } from '../hote/journal.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -43,13 +44,13 @@ const soutienDeLaLigne = (mods: readonly ModLine[] | undefined) => mods?.find((m
 /** Test de SCÈNE : les joueurs retiennent les participants (réglage `test.participants`) ; le plus fort d'entre eux jette,
  *  les autres le soutiennent. LDB 12 l.187-200 ; #6561 */
 describe('Test de scène — les participants que les joueurs retiennent', () => {
-  beforeEach(() => { banc.setState({ battle: null, pendingTest: null }); });
+  beforeEach(() => { banc.setState({ battle: null, pendingCascade: null }); });
   const dexterite = () => runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
 
   it('défaut : le plus fort jette, soutenu par l’autre ; chaque option pose l’équipe sans le membre retenu', () => {
     banc.setState({ party: [mk('h1', { dex: 55 }), mk('h2', { dex: 35 })] });
     dexterite();
-    expect(banc.getState().pendingTest).toMatchObject({ actorId: 'h1', skillValue: 65, support: { count: 1, bonus: 10, ids: ['h2'] } });
+    expect(testOuvert(banc.getState())).toMatchObject({ actorId: 'h1', skillValue: 65, support: { count: 1, bonus: 10, ids: ['h2'] } });
     expect(selection()?.choisies).toEqual(['h1', 'h2']);
     expect(options()).toEqual([['h1', ['h2'], null], ['h2', ['h1'], null]]);
   });
@@ -57,9 +58,9 @@ describe('Test de scène — les participants que les joueurs retiennent', () =>
   it('retirer le plus fort fait jeter le suivant, sur l’étape comme sur le Test', () => {
     banc.setState({ party: [mk('h1', { dex: 55 }), mk('h2', { dex: 35 })] });
     dexterite();
-    banc.getState().jetRegler('test', 'participants', ['h2']);
-    expect(banc.getState().pendingTest).toMatchObject({ actorId: 'h2', skillValue: 35, target: 35 });
-    expect(banc.getState().pendingTest!.support).toBeUndefined();
+    banc.getState().jetRegler('cascade', 'participants', ['h2'], idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())).toMatchObject({ actorId: 'h2', skillValue: 35, target: 35 });
+    expect(testOuvert(banc.getState())!.support).toBeUndefined();
     const pc = banc.getState().pendingCascade!;
     expect(pc.participants[pc.cursor].actorId).toBe('h2');
     expect(selection()?.choisies).toEqual(['h2']);
@@ -79,8 +80,8 @@ describe('Test de scène — les participants que les joueurs retiennent', () =>
     banc.setState({ party: [mk('h1', { dex: 55 }), mk('h2', { dex: 35 }), { ...mk('h3', { dex: 70 }), dead: true }] });
     dexterite();
     const journal = capterLeJournal(banc);
-    banc.getState().jetRegler('test', 'participants', ['h3']);
-    expect(banc.getState().pendingTest!.actorId).toBe('h1');
+    banc.getState().jetRegler('cascade', 'participants', ['h3'], idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())!.actorId).toBe('h1');
     expect([journal, banc.getState().refus?.raison]).toEqual([[], { motif: 'sansJeteur' }]);
   });
 
@@ -88,15 +89,15 @@ describe('Test de scène — les participants que les joueurs retiennent', () =>
     banc.setState({ party: [mk('h1', { dex: 40 })] });
     dexterite();
     expect(selection()).toBeUndefined();
-    expect(banc.getState().pendingTest!.actorId).toBe('h1');
+    expect(testOuvert(banc.getState())!.actorId).toBe('h1');
   });
 
   it('le dé tombé, les participants ne se règlent plus', () => {
     banc.setState({ party: [mk('h1', { dex: 55 }), mk('h2', { dex: 35 })] });
     dexterite();
-    banc.getState().jetLancer('test');
-    banc.getState().jetRegler('test', 'participants', ['h2']);
-    expect(banc.getState().pendingTest!.actorId).toBe('h1');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetRegler('cascade', 'participants', ['h2'], idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())!.actorId).toBe('h1');
     expect(selection()).toBeUndefined();
   });
 
@@ -105,8 +106,8 @@ describe('Test de scène — les participants que les joueurs retiennent', () =>
     runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', requireSL: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
     expect(selection()?.choisies).toEqual(['h1']);
     expect(options()).toEqual([['h1', [], { motif: 'sansParticipant' }], ['h2', ['h2'], null]]);
-    banc.getState().jetRegler('test', 'participants', ['h2']);
-    expect(banc.getState().pendingTest).toMatchObject({ actorId: 'h2', skillValue: 35 });
+    banc.getState().jetRegler('cascade', 'participants', ['h2'], idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())).toMatchObject({ actorId: 'h2', skillValue: 35 });
   });
 
   it('un seul candidat imposé, soutenu par un aidant : la sélection s’offre, et retirer l’aidant le fait jeter seul', () => {
@@ -114,8 +115,8 @@ describe('Test de scène — les participants que les joueurs retiennent', () =>
     openSkillTest(banc.getState, banc.setState, { characteristic: 'dexterite' } as never, condCtx(banc.getState), EMPTY_FLOW, EMPTY_FLOW, { actorId: 'h1' });
     expect(candidatsDeLEtape(banc.getState()).map((c) => c.id)).toEqual(['h1']);
     expect(selection()?.choisies).toEqual(['h1', 'h2']);
-    banc.getState().jetRegler('test', 'participants', ['h1']);
-    expect(banc.getState().pendingTest).toMatchObject({ actorId: 'h1', skillValue: 35 });
+    banc.getState().jetRegler('cascade', 'participants', ['h1'], idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())).toMatchObject({ actorId: 'h1', skillValue: 35 });
   });
 
   it('une feuille `participants` touche chaque participant, jeteur et aidant (LDB 12 l.189, l.199)', () => {
@@ -124,9 +125,9 @@ describe('Test de scène — les participants que les joueurs retiennent', () =>
     const blesse: FlowDeScene = { kind: 'effet', effet: { type: 'ops', on: 'participants', ops: [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }] } };
     const avant = party.map((h) => h.wounds.current);
     runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', requireSL: 0 }, blesse, blesse));
-    banc.getState().jetRegler('test', 'participants', ['h1', 'h3']);
-    banc.getState().jetLancer('test');
-    banc.getState().jetValider('test');
+    banc.getState().jetRegler('cascade', 'participants', ['h1', 'h3'], idDuTest(banc.getState()));
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetValider('cascade');
     banc.reprendreTout();
     expect(banc.getState().party.map((h, i) => avant[i] - h.wounds.current)).toEqual([1, 0, 1]);
   });
@@ -134,7 +135,7 @@ describe('Test de scène — les participants que les joueurs retiennent', () =>
 
 /** Test de GROUPE hors scène (`openPartyTest`) : la même porte, le réglage `cascade.participants`. LDB 12 l.187-200 ; #6561 */
 describe('Test de groupe — la porte compose le jet des participants', () => {
-  beforeEach(() => { banc.setState({ battle: null, pendingTest: null, pendingCascade: null }); });
+  beforeEach(() => { banc.setState({ battle: null, pendingCascade: null }); });
   const franchir = () => openPartyTest(banc.getState, banc.setState, { skill: { id: 'athletisme' }, actionLabel: 'Franchir le mur', difficulty: 'intermediaire', stake: { key: { dataset: 'combat', kind: 'mutation' } } }, cleDeFixture('testDeGroupe'));
   const etape = () => banc.getState().pendingCascade!.participants[0];
 

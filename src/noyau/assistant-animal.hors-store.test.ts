@@ -31,6 +31,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { testFlow } from './monde/flow';
 import { openPartyTest, participantsDuJet, sourceDeLaGraine } from './rollSeam';
+import { testOuvert } from './testDeScene.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 const TALENT = 'assistant-animal';
@@ -103,7 +104,7 @@ const PORTES = [
   }],
   ['le Flow de scène', (skill: string) => {
     runFlow(g, banc.setState, testFlow({ skill: { id: skill }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    return g().pendingTest!;
+    return testOuvert(g())!;
   }],
 ] as const;
 

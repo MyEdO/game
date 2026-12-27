@@ -27,6 +27,7 @@ import { findCreatureById } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { etapeDuGenre } from './cargaison.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -201,10 +202,9 @@ describe('victory.depecer : la récolte suit le DR du jet, et chaque candidat je
   function recolter(creatureId: string, roll: number, target: number, h: Combatant = heros('a', { skills: [{ id: 'savoir', spec: 'betes-sauvages', characteristic: 'intelligence', advances: 10 }] as never })) {
     banc.setState({ party: [h], pendingVictory: victoire({ defeated: [{ nom: fixtureText('X'), count: 1, creatureId, enVue: true }] }) } as never);
     g().fenetreChoisir('victoire', 'depecer', creatureId);
-    const pt = g().pendingTest!;
     const sl = Math.floor(target / 10) - Math.floor(roll / 10);
-    banc.setState({ pendingTest: { ...pt, roll, target, success: verdictFixe(roll <= target), sl: drFixe(sl) } });
-    g().jetValider('test');
+    banc.setState({ pendingCascade: testAvec(banc.getState(), { roll, target, success: verdictFixe(roll <= target), sl: drFixe(sl) }) });
+    g().jetValider('cascade');
     return (g().pendingLoot?.gear ?? []).map((l) => l.label);
   }
   const pieces = (creatureId: string, enc: number) => `Pièces de créature (${findCreatureById(creatureId)!.label}) ×${enc}`;
@@ -229,10 +229,10 @@ describe('victory.depecer : la récolte suit le DR du jet, et chaque candidat je
     const METIER = { skill: { id: 'metier', spec: 'empoisonneur' } };
     const SAVOIR = { skill: { id: 'savoir', spec: 'betes-sauvages' } };
     expect(candidatsDuTest(g()).map((c) => [c.id, c.teste]), 'le naturaliste, sans Métier (Empoisonneur), ne le tente pas').toEqual([['a', METIER]]);
-    expect([g().pendingTest?.actorId, g().pendingTest?.sujet]).toEqual(['a', METIER]);
-    g().jetRegler('test', 'voie', 'savoir|betes-sauvages');
+    expect([testOuvert(g())?.actorId, testOuvert(g())?.sujet]).toEqual(['a', METIER]);
+    g().jetRegler('cascade', 'voie', 'savoir|betes-sauvages', idDuTest(g()));
     expect(candidatsDuTest(g()).map((c) => [c.id, c.teste])).toEqual([['a', SAVOIR], ['b', SAVOIR]]);
-    expect([g().pendingTest?.actorId, g().pendingTest?.sujet, g().pendingTest?.support?.ids]).toEqual(['b', SAVOIR, ['a']]);
+    expect([testOuvert(g())?.actorId, testOuvert(g())?.sujet, testOuvert(g())?.support?.ids]).toEqual(['b', SAVOIR, ['a']]);
   });
 });
 

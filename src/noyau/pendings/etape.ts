@@ -159,6 +159,7 @@ export interface CascadeStepMeta {
     | string[]
     | [import('../../data/schemas/grammaire/reference').TrappingRef]
     | readonly (readonly string[])[]
+    | import('./test').TestDeScene
     | import('../effets/testDuFlux').TestSocialEnAttente
     | TirAuHasardDu
     | TirsDeBordee
@@ -369,6 +370,8 @@ export interface CascadeStepMeta {
    *  donne (`interlude/activiteConfiee.ouvrirLeTravailPaye`), et le modificateur de l'employé qui le bâcle faute d'ordre.
    *  AA 09 l.450-471 */
   travail?: Extract<Effect, { type: 'confierUneActivite' | 'seFaireAider' }>;
+  /** Ce que joue le Test de scène de l'étape (`openSkillTest`), une fois validé. */
+  testDeScene?: import('./test').TestDeScene;
   /** Ce que porte le Test d'une Activité (`openCatalogActivity`). LDB 23 l.5 */
   activiteEnCours?: import('../interlude/activite').ActiviteEnCours;
   malus?: number;
@@ -645,11 +648,11 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Héros qui lance (résolu via `actorIn`). Absent → étape de groupe (rare). */
   actorId?: string;
   icon?: IconId;
-  /** Étape-JET : le jet d'attaque/défense/magie/Test/désengagement/porte EST l'étape 0 de
+  /** Étape-JET : le jet d'attaque/défense/magie/Test étendu/désengagement/porte EST l'étape 0 de
    *  la séquence, rendu dans la fenêtre de la cascade → une seule fenêtre. Les données vivent dans `pendingAttack`/
-   *  `pendingDefense`/`pendingCast`/`pendingTest`/`pendingExtendedTest`/`pendingDisengage`/
+   *  `pendingDefense`/`pendingCast`/`pendingExtendedTest`/`pendingDisengage`/
    *  `pendingForceDoor` (coexistants — comme l'attaque), résolus par leur `jetValider(flux)` qui ferme la cascade. */
-  jet?: 'attaque' | 'defense' | 'incantation' | 'test' | 'testEtendu' | 'desengagement' | 'enfoncerLaPorte';
+  jet?: 'attaque' | 'defense' | 'incantation' | 'testEtendu' | 'desengagement' | 'enfoncerLaPorte';
   /** Étape de GROUPE (action collective : enfoncer une porte à plusieurs) — l'arbitre coop lui donne
    *  l'owner '*' (chacun pilote ses héros) au lieu de `actorId` (une étape forceDoor n'a pas d'acteur
    *  unique). Absent sur les autres `kind` → repli sur `actorId` (identique à aujourd'hui). */
@@ -697,11 +700,18 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   competenceAdverse?: string;
   /** L'autre partie du Test (`JetDeTest.autrePartie`). LDB 43 l.200 */
   autrePartie?: string;
+  /** Les Groupes de l'interlocuteur, et l'État que la réussite retire (`JetDeTest`). DPG 34 l.249 ; LDB 48 l.353 */
+  vsGroups?: readonly string[];
+  etat?: string;
   /** Le Test de l'étape défend son porteur (`JetDeTest.enDefense`). CRB 036 l.175 */
   enDefense?: true;
   /** Le DR exigé du Test de l'étape (`FlowTest.requireSL`), lu par la suite (`auDRRequis`) ; le verdict du d100 reste
    *  l'issue du jet. LDB 12 l.92-94 ; ZI 02 l.176 */
   requireSL?: number;
+  /** L'outil du jeteur (uid), qu'une Maladresse peut casser, et les lignes de DR qu'il ajoute au Test raté au DR exigé
+   *  (`drDuJetDeCascade`). LDB 60 l.22, l.50, l.58 */
+  itemUid?: string;
+  drSiRate?: LigneDeDR[];
   /** ENJEU de l'étape (#331/#1117) : ce que le jet met en jeu — une RÉFÉRENCE de donnée (`StakeRef` :
    *  clé de dataset + valeurs calculées), JAMAIS un texte. Le résolveur UNIQUE (`resolveStake`) rend
    *  le texte ET la fiche de règle au moment de l'affichage : un producteur ne peut ni écrire l'enjeu

@@ -170,6 +170,7 @@ import { humanizeRefus } from './codex/refus';
 import { toMoney } from '../engine/money';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDe, moralDeTest } from '../engine/moralDeTest.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 /** L'entrée d'une manche de Poursuite en mer (MDG 13 l.354-370). */
 const estMancheEnMer = (e: EntreeDuJournal): boolean => e.sorte === 'compte' && e.compte.flux === 'poursuite' && 'enMer' in e.compte;
@@ -454,17 +455,17 @@ describe('Contagion de proximité en mer (LDB 20 l.206 ; MDG 14 l.208)', () => {
     stepCascade(); // le palier
     expect(get().gameTime - debut).toBe(60);
     expect(get().pendingShoreLeave).toBeNull();
-    expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind).toBe('jetDeTestDeScene');
+    expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind).toBe('testDeScene');
     expect(get().flags['echeance-mer']).toBeUndefined();
     expect(get().scheduledEffects).toEqual([]);
-    get().jetLancer('test');
-    get().jetValider('test');
+    get().jetLancer('cascade', idDuTest(get()));
+    get().jetValider('cascade');
     expect(get().gameTime - debut).toBe(60);
     expect(get().pendingShoreLeave).toBeNull();
-    expect(get().pendingTest?.sujet?.characteristic).toBe('endurance');
+    expect(testOuvert(get())?.sujet?.characteristic).toBe('endurance');
     expect(get().flags['echeance-mer']).toBeUndefined();
-    get().jetLancer('test');
-    get().jetValider('test');
+    get().jetLancer('cascade', idDuTest(get()));
+    get().jetValider('cascade');
     draineEtapes(get);
     expect(get().flags['echeance-mer']).toBe(true);
     expect(get().gameTime - debut).toBe(jours * MINUTES_PER_DAY);
@@ -4356,7 +4357,7 @@ describe('Précipitations sur le pont — Tests d’équipage du jour de mer (MD
   it('un Test de Caractéristique SANS Compétence ouvert en mer (`runFlow` → `openSkillTest`) porte « Météo » (−10) sur la cible', () => {
     sousLaPluie('tres-abondantes', 'jourParJour');
     runFlow(get, set, { kind: 'test', test: { characteristic: 'force', difficulty: 'intermediaire' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW });
-    const pt = get().pendingTest!;
+    const pt = testOuvert(get())!;
     expect(pt.sujet?.skill?.id).toBeUndefined();
     expect(pt.mods).toContainEqual(expect.objectContaining(METEO_CARAC));
   });
@@ -5603,15 +5604,15 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       expect(pile(), `le jour attend sous le Test (${cas})`).toEqual(['travelDay']);
       const humeurAvant = scoreDHumeur(get().vessel!.jauges, get().catalogue);
       let prieres = 0;
-      for (let i = 0; i < 80 && (get().pendingTest || get().pendingCascade); i++) {
+      for (let i = 0; i < 80 && (testOuvert(get()) || get().pendingCascade); i++) {
         expect(journeesVivantes().length, `jamais deux journées vivantes (${cas})`).toBeLessThanOrEqual(1);
-        if (get().pendingTest) {
+        if (testOuvert(get())) {
           prieres++;
           expect(pile(), `le Test de Prière se joue sous le jour en vol (${cas})`).toEqual(['travelDay']);
           expect(get().travelPlan!.sea!.daysAtSea, `aucune journée comptée sous le Test (${cas})`).toBe(0);
-          get().jetLancer('test');
-          get().jetImposerLeResultat('test', issue === 'reussi' ? 1 : 99);
-          get().jetValider('test');
+          get().jetLancer('cascade', idDuTest(get()));
+          get().jetImposerLeResultat('cascade', issue === 'reussi' ? 1 : 99, idDuTest(get()));
+          get().jetValider('cascade');
         } else unPas();
       }
       expect(prieres, `un Test de Prière joué (${cas})`).toBe(1);
@@ -5673,13 +5674,13 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     const pjs = get().party.map((h) => h.id).sort();
 
     runSeaDay(get, set);
-    expect(get().pendingTest?.sujet?.skill?.id).toBe('priere');
+    expect(testOuvert(get())?.sujet?.skill?.id).toBe('priere');
     expect(pile()).toEqual(['travelDay']);
     expect(get().gameTime).toBe(debut);
     expect(get().pendingRest).toBeNull();
-    get().jetLancer('test');
-    get().jetImposerLeResultat('test', 1);
-    get().jetValider('test');
+    get().jetLancer('cascade', idDuTest(get()));
+    get().jetImposerLeResultat('cascade', 1, idDuTest(get()));
+    get().jetValider('cascade');
     banc.reprendreTout();
 
     const heures = new Set<number>();
@@ -6130,15 +6131,15 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     const evenementQuiOuvre = (ouvrir: boolean) => applierQuiOuvre('mer-evenement-de-bord', ouvrir ? TEST_DE_SCENE : null);
     /** Le Test de scène au slot, le jour en pile derrière son événement ; joué jusqu'à sa clôture, le jour reprend. */
     const jouerLeTest = (cas: string) => {
-      expect([get().pendingCascade?.purpose, etapeAuSlot(), !!get().pendingTest], `le Test de scène tient le slot (${cas})`).toEqual(['test', 'jetDeTestDeScene', true]);
+      expect([get().pendingCascade?.purpose, etapeAuSlot(), !!testOuvert(get())], `le Test de scène tient le slot (${cas})`).toEqual(['test', 'testDeScene', true]);
       expect(get().suspendedCascades.map((c) => [c.purpose, c.cursor]), `le jour attend en pile derrière son événement (${cas})`).toEqual([['travelDay', 1]]);
       let tours = 0;
-      for (; tours < 10 && get().pendingTest; tours++) {
+      for (; tours < 10 && testOuvert(get()); tours++) {
         expect(journeesVivantes().map((c) => c!.cursor), `le jour attend derrière son événement (${cas})`).toEqual([1]);
         expect(get().travelPlan!.sea!.daysAtSea, `aucune journée comptée sous le Test (${cas})`).toBe(0);
         expect(get().pendingRest, `aucune halte sous le Test (${cas})`).toBeNull();
         expect(get().pendingShoreLeave, `aucun accostage sous le Test (${cas})`).toBeNull();
-        get().jetLancer('test'); get().jetValider('test');
+        get().jetLancer('cascade', idDuTest(get())); get().jetValider('cascade');
         banc.reprendreTout();
       }
       expect(tours, `le Test s’est clos (${cas})`).toBeLessThan(10);

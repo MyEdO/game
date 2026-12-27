@@ -14,11 +14,12 @@ import { runFlow } from './effets/effets';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
-import type { PendingTest } from './pendings/test';
 import { isPsychImmune, sourceInterlocuteur } from '../engine/psychology';
 import { socialPsychMod, socialPsychLabel } from '../engine/skills';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { LIGNE_D_ANIMOSITE, cascadeDuTest, idDuTest, testOuvert, type TestEcrit } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -31,15 +32,8 @@ const mk = (id: string, resolve: number): Combatant =>
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [], weapons: [], resolve,
   }) as unknown as Combatant);
 
-/** Test social OUVERT avec Animosité (−20) : le malus est DÉJÀ intégré à `skillValue` ET `target`
- *  (cf. `PendingTest.psychMod`), et conservé à part pour l'affichage. */
-const pending = (): PendingTest =>
-  ({
-    actorId: 'h1', label: 'Convaincre', skill: 'Charme', sujet: { skill: { id: 'charme' } },
-    skillValue: 25, target: 25, difficulty: 'intermediaire', requireSL: 0,
-    psychMod: -20, psychDetail: 'Animosité −20 envers Elfe',
-    roll: null, success: false, sl: 0,
-  } as unknown as PendingTest);
+/** Un Test social ouvert, une Animosité dans sa ligne, avec l'`issue` de son dé s'il est jeté. */
+const ouvert = (issue: Partial<TestEcrit> = {}) => cascadeDuTest({ actorId: 'h1', sujet: { skill: { id: 'charme' } }, base: 45, mods: [LIGNE_D_ANIMOSITE], target: 25, ...issue });
 
 /** Le même héros, porteur d'une Animosité CIBLÉE (LDB 21) — c'est ce trait qui produit le −20 des
  *  Tests sociaux envers ce groupe, calculé par `socialPsychMod` (siège unique). */
@@ -47,16 +41,15 @@ const avecAnimosite = (resolve: number): Combatant =>
   ({ ...mk('h1', resolve), psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] } as unknown as Combatant);
 
 describe('Test de scène — Détermination contre un malus psy social (LDB 17 l.59)', () => {
-  beforeEach(() => { banc.setState({ battle: null, pendingTest: null }); });
+  beforeEach(() => { banc.setState({ battle: null, pendingCascade: null }); });
 
   it('dépense 1 Détermination et RETIRE le malus de la valeur ET de la cible', () => {
-    banc.setState({ party: [mk('h1', 2)], pendingTest: pending() });
+    banc.setState({ party: [mk('h1', 2)], pendingCascade: ouvert() });
     banc.getState().depenserLaDetermination('h1', 'immuniserALaPsychologie');
-    const pt = banc.getState().pendingTest!;
+    const pt = testOuvert(banc.getState())!;
     expect(pt.skillValue).toBe(45);
     expect(pt.target).toBe(45);
-    expect(pt.psychMod).toBe(0);
-    expect(pt.psychDetail).toBeUndefined();
+    expect(pt.mods).toBeUndefined();
     expect(banc.getState().party[0].resolve).toBe(1);
   });
 
@@ -64,7 +57,7 @@ describe('Test de scène — Détermination contre un malus psy social (LDB 17 l
    *  durée est portée par un `ActiveEffect` de 2 Rounds (même mécanique que la Détermination de combat,
    *  `spendResolveForPsychImmunity`) ; l'immunité se lit par `isPsychImmune`, jamais par-nom. */
   it('pose l’IMMUNITÉ à la Psychologie (pas seulement la levée du malus du Test courant)', () => {
-    banc.setState({ party: [mk('h1', 2)], pendingTest: pending() });
+    banc.setState({ party: [mk('h1', 2)], pendingCascade: ouvert() });
     expect(isPsychImmune(banc.getState().party[0]), 'précondition : pas immunisé avant la dépense').toBe(false);
     banc.getState().depenserLaDetermination('h1', 'immuniserALaPsychologie');
     const hero = banc.getState().party[0];
@@ -76,11 +69,11 @@ describe('Test de scène — Détermination contre un malus psy social (LDB 17 l
   /**
    * RAW LDB 17 l.59 : l'immunité vaut « jusqu'à la fin du prochain Round » — donc pour TOUS les Tests
    * de sa fenêtre, pas seulement celui qu'on avait sous les yeux. Le malus social se calcule au SIÈGE
-   * UNIQUE `socialPsychMod` (`engine/skills`, consommé par `openSkillTest` pour poser `psychMod`) :
+   * UNIQUE `socialPsychMod` (`engine/skills`, consommé par `openSkillTest` pour poser sa ligne) :
    * c'est LÀ que l'immunité se lit, sinon le Test SUIVANT re-facturerait un point de Détermination.
    */
   it('le Test social SUIVANT de la fenêtre n’a plus le malus — sans nouvelle dépense', () => {
-    banc.setState({ party: [avecAnimosite(2)], pendingTest: pending() });
+    banc.setState({ party: [avecAnimosite(2)], pendingCascade: ouvert() });
     expect(socialPsychMod(banc.getState().party[0], sourceInterlocuteur(['elfe'])), 'précondition : Animosité −20 envers Elfe').toBe(-20);
     banc.getState().depenserLaDetermination('h1', 'immuniserALaPsychologie');
     const hero = banc.getState().party[0];
@@ -90,24 +83,24 @@ describe('Test de scène — Détermination contre un malus psy social (LDB 17 l
   });
 
   it('sans point de Détermination : aucun effet (ni sur le Test, ni sur la réserve)', () => {
-    banc.setState({ party: [mk('h1', 0)], pendingTest: pending() });
+    banc.setState({ party: [mk('h1', 0)], pendingCascade: ouvert() });
     banc.getState().depenserLaDetermination('h1', 'immuniserALaPsychologie');
-    const pt = banc.getState().pendingTest!;
+    const pt = testOuvert(banc.getState())!;
     expect(pt.skillValue).toBe(25);
-    expect(pt.psychMod).toBe(-20);
+    expect(pt.mods).toEqual([LIGNE_D_ANIMOSITE]);
     expect(banc.getState().party[0].resolve).toBe(0);
     expect(isPsychImmune(banc.getState().party[0]), 'aucune immunité gratuite').toBe(false);
   });
 
   it('APRÈS le jet : refusé (le malus a déjà pesé sur le dé)', () => {
-    banc.setState({ party: [mk('h1', 2)], pendingTest: { ...pending(), roll: 30, success: false, sl: -1 } as PendingTest });
+    banc.setState({ party: [mk('h1', 2)], pendingCascade: ouvert({ roll: 30, success: verdictFixe(false), sl: drFixe(-1) }) });
     banc.getState().depenserLaDetermination('h1', 'immuniserALaPsychologie');
-    expect(banc.getState().pendingTest!.skillValue).toBe(25);
+    expect(testOuvert(banc.getState())!.skillValue).toBe(25);
     expect(banc.getState().party[0].resolve).toBe(2);
   });
 
   it('sans malus psy : rien à ignorer, la réserve n’est pas entamée', () => {
-    banc.setState({ party: [mk('h1', 2)], pendingTest: { ...pending(), skillValue: 45, target: 45, psychMod: 0, psychDetail: undefined } as PendingTest });
+    banc.setState({ party: [mk('h1', 2)], pendingCascade: ouvert({ mods: undefined, target: 45 }) });
     banc.getState().depenserLaDetermination('h1', 'immuniserALaPsychologie');
     expect(banc.getState().party[0].resolve).toBe(2);
   });
@@ -115,10 +108,10 @@ describe('Test de scène — Détermination contre un malus psy social (LDB 17 l
     const autre = { ...mk('h2', 0), characteristics: { ...mk('h2', 0).characteristics, sociabilite: 40 } } as Combatant;
     banc.setState({ party: [{ ...avecAnimosite(2), characteristics: { ...mk('h1', 2).characteristics, sociabilite: 70 } } as Combatant, autre] });
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'charme' }, vsGroups: ['elfe'], requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    expect(banc.getState().pendingTest!.actorId, 'h1 proposé : 70 − 20 l’emporte sur 40').toBe('h1');
+    expect(testOuvert(banc.getState())!.actorId, 'h1 proposé : 70 − 20 l’emporte sur 40').toBe('h1');
     banc.getState().depenserLaDetermination('h1', 'immuniserALaPsychologie');
     expect(candidatsDuTest(banc.getState())).toEqual([]);
-    banc.getState().jetRegler('test', 'participants', ['h2']);
-    expect(banc.getState().pendingTest).toMatchObject({ actorId: 'h1', skillValue: 70, target: 70, psychMod: 0 });
+    banc.getState().jetRegler('cascade', 'participants', ['h2'], idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())).toMatchObject({ actorId: 'h1', skillValue: 70, target: 70, mods: undefined });
   });
 });

@@ -80,6 +80,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { etapeDuGenre, marchanderChezLeMarchand, validerLeMarchandage } from './cargaison.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { cascadeDuTest, idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -112,7 +113,6 @@ function reset() {
     journal: [],
     dialogue: null,
     battle: null,
-    pendingTest: null,
     pendingAttack: null,
     pendingDefense: null,
     pendingDisengage: null,
@@ -316,7 +316,7 @@ describe('Boucle de jeu (store)', () => {
   });
 
   // ── Outil d'un Test hors combat : Pratique, Bâclé, Peu Fiable (LDB 60 l.22, l.50, l.58) ──
-  it('Effect.test : outil résolu par trappingId (id catalogue) vers pendingTest.itemUid', () => {
+  it('Effect.test : outil résolu par trappingId (id catalogue) vers l’`itemUid` de l’étape', () => {
     const chars = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 55, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
     const hero = combattantDeTest(blessuresSurLeProfil({
       id: 'h1', label: 'Lest', kind: 'heros', characteristics: chars, wounds: blessuresDeBase(10),
@@ -327,7 +327,7 @@ describe('Boucle de jeu (store)', () => {
     }) as never);
     banc.setState({ party: [hero] });
     runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', tool: 'marteau', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    const pt = banc.getState().pendingTest!;
+    const pt = testOuvert(banc.getState())!;
     expect(pt.itemUid).toBe('t1');
   });
 
@@ -342,27 +342,27 @@ describe('Boucle de jeu (store)', () => {
     }) as never);
     banc.setState({ party: [hero] });
     runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', tool: 'outils-de-crochetage', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    expect(banc.getState().pendingTest!.itemUid).toBe('t2');
+    expect(testOuvert(banc.getState())!.itemUid).toBe('t2');
   });
 
   // LDB 60 l.50
-  it('jetValider@test : l’outil Bâclé d’un Test raté sur un double se brise, et le journal le dit par son seul fait', () => {
+  it('jetValider@cascade : l’outil Bâclé d’un Test raté sur un double se brise, et le journal le dit par son seul fait', () => {
     const outil = { uid: 't2', label: 'Rossignols', trappingId: 'outils-de-crochetage', kind: 'trapping', qualities: [{ id: 'bacle' }], enc: 0, equipped: false } as unknown as ItemInstance;
     const hero = combattantDeTest({ id: 'h1', label: 'Lest', kind: 'heros', items: [outil] });
     banc.setState({
       party: [hero], flags: {}, journal: [],
-      pendingTest: {
+      pendingCascade: cascadeDuTest({
         sujet: TESTE_DE_TEST, actorId: 'h1', label: 'Test', skillValue: 50, difficulty: 'intermediaire', itemUid: 't2',
         requireSL: 0, target: 50, roll: 66, success: verdictFixe(false), sl: drFixe(-1), onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW,
-      },
+      }),
     });
-    banc.getState().jetValider('test');
+    banc.getState().jetValider('cascade');
     expect(banc.getState().party[0].items![0].destroyed).toBe(true);
     expect(banc.getState().journal.map((e) => e.sorte)).toEqual(['fait']);
     expect(faitsDe(banc.getState().journal)).toEqual([{ genre: 'objet', cible: 'h1', camp: 'groupe', objet: { id: 'outils-de-crochetage', nom: 'Rossignols' }, valeur: -1, issue: 'brisee' }]);
   });
 
-  it('jetValider@test : un Test raté suit sa branche d’échec', () => {
+  it('jetValider@cascade : un Test raté suit sa branche d’échec', () => {
     const hero = combattantDeTest({
       id: 'h1', label: 'Lest', kind: 'heros',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 50, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
@@ -371,14 +371,14 @@ describe('Boucle de jeu (store)', () => {
     });
     banc.setState({
       party: [hero], flags: {}, journal: [],
-      pendingTest: {
+      pendingCascade: cascadeDuTest({
         sujet: TESTE_DE_TEST, actorId: 'h1', label: 'Test', skillValue: 50, difficulty: 'intermediaire',
         requireSL: 1, target: 50, roll: 48, success: verdictFixe(false), sl: drFixe(0),
         onSuccess: flowFromEffects([{ type: 'setFlag', flag: 'reussi', value: true }]),
         onFailure: flowFromEffects([{ type: 'setFlag', flag: 'rate', value: true }]),
-      },
+      }),
     });
-    banc.getState().jetValider('test');
+    banc.getState().jetValider('cascade');
     expect(banc.getState().flags['rate']).toBe(true);
   });
 
@@ -690,7 +690,7 @@ describe('Boucle de jeu (store)', () => {
     banc.setState({
       party: [hero],
       flags: {},
-      pendingTest: {
+      pendingCascade: cascadeDuTest({
         sujet: TESTE_DE_TEST, actorId: hero.id,
         label: 'Test de Force',
         skillValue: 95,
@@ -702,23 +702,23 @@ describe('Boucle de jeu (store)', () => {
         sl: drFixe(0),
         onSuccess: flowFromEffects([{ type: 'setFlag', flag: 'reussi', value: true }]),
         onFailure: EMPTY_FLOW,
-      },
+      }),
     });
     // Acquittement bloqué tant que le jet n'a pas eu lieu.
-    banc.getState().jetValider('test');
-    expect(banc.getState().pendingTest).not.toBeNull();
+    banc.getState().jetValider('cascade');
+    expect(testOuvert(banc.getState())).not.toBeNull();
     // « Lancer » : le jet se fait.
-    banc.getState().jetLancer('test');
-    expect(banc.getState().pendingTest!.roll).not.toBeNull();
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())!.roll).not.toBeNull();
     // Forcer un jet propre RATÉ (cible 95) pour exercer la relance (gate « jet raté », LDB 12 l.13).
-    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 99, success: verdictFixe(false) } });
+    banc.setState({ pendingCascade: testAvec(banc.getState(), { roll: 99, success: verdictFixe(false) }) });
     // Chance : relance et consomme un point.
-    banc.getState().jetRelancer('test');
+    banc.getState().jetRelancer('cascade', idDuTest(banc.getState()));
     expect(banc.getState().party[0].fortune).toBe(1);
-    expect(banc.getState().pendingTest!.roll).not.toBeNull();
+    expect(testOuvert(banc.getState())!.roll).not.toBeNull();
     // Acquittement : ferme la modale.
-    banc.getState().jetValider('test');
-    expect(banc.getState().pendingTest).toBeNull();
+    banc.getState().jetValider('cascade');
+    expect(testOuvert(banc.getState())).toBeNull();
   });
 
   it('attaquer une cible Sonnée en mêlée donne +1 Avantage à l’attaquant (LDB 16 l.125)', () => {
@@ -2146,12 +2146,12 @@ describe('Chance : relance 1×/Test et seulement sur jet propre raté (LDB 12 l.
     hero.fortune = 2;
     banc.setState({
       party: [hero],
-      pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 0, target: 50, roll: 20, success: verdictFixe(true), sl: drFixe(3), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+      pendingCascade: cascadeDuTest({ sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
+        requireSL: 0, target: 50, roll: 20, success: verdictFixe(true), sl: drFixe(3), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW }),
     });
-    banc.getState().jetRelancer('test');
+    banc.getState().jetRelancer('cascade', idDuTest(banc.getState()));
     expect(banc.getState().party[0].fortune).toBe(2); // rien dépensé (jet réussi)
-    expect(banc.getState().pendingTest!.roll).toBe(20); // jet inchangé
+    expect(testOuvert(banc.getState())!.roll).toBe(20); // jet inchangé
   });
 
   it('jetRelancer@test : autorisée une seule fois sur un jet raté', () => {
@@ -2159,13 +2159,13 @@ describe('Chance : relance 1×/Test et seulement sur jet propre raté (LDB 12 l.
     hero.fortune = 2;
     banc.setState({
       party: [hero],
-      pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 5, difficulty: 'intermediaire',
-        requireSL: 0, target: 5, roll: 95, success: verdictFixe(false), sl: drFixe(-9), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+      pendingCascade: cascadeDuTest({ sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 5, difficulty: 'intermediaire',
+        requireSL: 0, target: 5, roll: 95, success: verdictFixe(false), sl: drFixe(-9), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW }),
     });
-    banc.getState().jetRelancer('test'); // 1re relance OK (jet raté)
+    banc.getState().jetRelancer('cascade', idDuTest(banc.getState())); // 1re relance OK (jet raté)
     expect(banc.getState().party[0].fortune).toBe(1);
-    expect(banc.getState().pendingTest!.rerolled).toBe(true);
-    banc.getState().jetRelancer('test'); // 2e relance refusée (déjà relancé)
+    expect(testOuvert(banc.getState())!.rerolled).toBe(true);
+    banc.getState().jetRelancer('cascade', idDuTest(banc.getState())); // 2e relance refusée (déjà relancé)
     expect(banc.getState().party[0].fortune).toBe(1); // pas de 2e dépense
   });
 
@@ -2174,16 +2174,16 @@ describe('Chance : relance 1×/Test et seulement sur jet propre raté (LDB 12 l.
     hero.fortune = 3;
     banc.setState({
       party: [hero],
-      pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 2, target: 50, roll: 45, success: verdictFixe(false), sl: drFixe(0), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+      pendingCascade: cascadeDuTest({ sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
+        requireSL: 2, target: 50, roll: 45, success: verdictFixe(true), sl: drFixe(0), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW }),
     });
-    banc.getState().jetAjouterUnDR('test'); // DR 0 → 1 (< 2)
+    banc.getState().jetAjouterUnDR('cascade', idDuTest(banc.getState())); // DR 0 → 1 (< 2)
     expect(banc.getState().party[0].fortune).toBe(2);
-    expect(banc.getState().pendingTest!.success).toBe(false);
-    banc.getState().jetAjouterUnDR('test'); // DR 1 → 2 (≥ requireSL 2) → succès
+    expect(testOuvert(banc.getState())!.success).toBe(false);
+    banc.getState().jetAjouterUnDR('cascade', idDuTest(banc.getState())); // DR 1 → 2 (≥ requireSL 2) → succès
     expect(banc.getState().party[0].fortune).toBe(1);
-    expect(banc.getState().pendingTest!.sl).toBe(2);
-    expect(banc.getState().pendingTest!.success).toBe(true);
+    expect(testOuvert(banc.getState())!.sl).toBe(2);
+    expect(testOuvert(banc.getState())!.success).toBe(true);
   });
 
   it('jetAjouterUnDR@test : la Chance (+1 DR) ne fabrique PAS de réussite depuis un d100 RATÉ (sans seuil de DR exigé)', () => {
@@ -2192,12 +2192,12 @@ describe('Chance : relance 1×/Test et seulement sur jet propre raté (LDB 12 l.
     banc.setState({
       party: [hero],
       // d100 95 > cible 50 : l'issue tient au dé (LDB 12 l.90-94), `requireSL` 0 = aucun seuil de DR exigé.
-      pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 0, target: 50, roll: 95, success: verdictFixe(false), sl: drFixe(-5), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+      pendingCascade: cascadeDuTest({ sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
+        requireSL: 0, target: 50, roll: 95, success: verdictFixe(false), sl: drFixe(-5), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW }),
     });
-    banc.getState().jetAjouterUnDR('test');
-    expect(banc.getState().pendingTest!.sl).toBe(-4); // le DR monte
-    expect(banc.getState().pendingTest!.success).toBe(false); // l'échec du dé tient
+    banc.getState().jetAjouterUnDR('cascade', idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())!.sl).toBe(-4); // le DR monte
+    expect(testOuvert(banc.getState())!.success).toBe(false); // l'échec du dé tient
   });
 });
 
@@ -2212,25 +2212,25 @@ describe('Chance interdite aux Tests sociaux pendant la prochaine aventure (CRB 
     applyOps(hero, [{ op: 'chanceInterdite', characteristic: 'sociabilite', pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, label: 'Rumeurs' });
     banc.setState({
       party: [hero],
-      pendingTest: { sujet, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 0, target: 50, roll: 95, success: verdictFixe(false), sl: drFixe(-5), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+      pendingCascade: cascadeDuTest({ sujet, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
+        requireSL: 0, target: 50, roll: 95, success: verdictFixe(false), sl: drFixe(-5), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW }),
     });
     return hero;
   }
 
   it('Test de Compétence de Sociabilité : ni relance ni +1 DR, aucun point dépensé', () => {
     rate({ skill: { id: 'charme' } });
-    banc.getState().jetRelancer('test');
-    banc.getState().jetAjouterUnDR('test');
+    banc.getState().jetRelancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetAjouterUnDR('cascade', idDuTest(banc.getState()));
     expect(banc.getState().party[0].fortune).toBe(2);
-    expect(banc.getState().pendingTest).toMatchObject({ roll: 95, sl: -5, rerolled: false });
+    expect(testOuvert(banc.getState())).toMatchObject({ roll: 95, sl: -5, rerolled: false });
   });
 
   it('Test d’une autre Caractéristique : la Chance reste ouverte', () => {
     rate(TESTE_DE_TEST);
-    banc.getState().jetRelancer('test');
+    banc.getState().jetRelancer('cascade', idDuTest(banc.getState()));
     expect(banc.getState().party[0].fortune).toBe(1);
-    expect(banc.getState().pendingTest!.rerolled).toBe(true);
+    expect(testOuvert(banc.getState())!.rerolled).toBe(true);
   });
 });
 
@@ -2705,11 +2705,11 @@ describe('Résilience — « Je ne faillirai pas ! » (LDB 17 l.68)', () => {
     hero.resilience = 1;
     banc.setState({
       party: [hero],
-      pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 30, difficulty: 'intermediaire',
-        requireSL: 0, target: 30, roll: 95, success: verdictFixe(false), sl: drFixe(-6), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+      pendingCascade: cascadeDuTest({ sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 30, difficulty: 'intermediaire',
+        requireSL: 0, target: 30, roll: 95, success: verdictFixe(false), sl: drFixe(-6), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW }),
     });
-    banc.getState().jetForcerLaReussite('test');
-    expect(banc.getState().pendingTest!.success).toBe(true);
+    banc.getState().jetForcerLaReussite('cascade', idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())!.success).toBe(true);
     expect(banc.getState().party[0].resilience).toBe(0);
   });
 });

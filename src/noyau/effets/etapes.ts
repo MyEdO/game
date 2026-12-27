@@ -70,9 +70,6 @@ import { ouvrirLaRecolte } from './appliquer';
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, RECOLTE, CHASSE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'effetDe', DE_DU_TEST_SOCIAL, 'choixDOp', 'chuteDe', CHUTE_RATTRAPEE, 'echeanceDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
 
-/** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
-export const GENRES_HOTES = ['jetDeTestDeScene'] as const;
-
 /** Les tables tirées du catalogue, sauf celles d'intermède, que `interlude/` déclare (`tablesDIntermedeDe`). */
 function tablesDeLOperation(cat: Catalogue): ReadonlyMap<string, TableStepDef> {
   const tables = new Map<string, TableStepDef>();

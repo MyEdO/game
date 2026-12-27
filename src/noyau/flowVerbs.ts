@@ -60,9 +60,6 @@ export const FLOW_VERBS = {
   // « Fuir » : MULTI hétérogène (coup dans le dos du frappeur + Test `fuite` du fuyard) — `imposerLeResultat`
   // sert le dé CHOISI du coup dans le dos (double 11 → Coup Critique, LDB 13 l.183).
   fuite:        { kind: 'multi', pidIsActor: true, verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'valider'] },
-  // Test générique : `actorId` est MUTABLE (réglage `test.participants` — le Test change de jeteur en place) ; la
-  // possession se résout À LA LECTURE de l'état, donc sur le jeteur COURANT.
-  test:         { kind: 'mono', verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'deciderLIssue', 'annuler', 'inverser', 'valider'], jetOwner: { pending: 'pendingTest', field: 'actorId' } },
   // `pid` = id d'ÉTAPE (`CascadeStep.id`), pas un combattant : la possession d'un geste de cascade
   // vient du owner de la modale (`modalArbiter` : acteur de l'étape courante / '*' / siège MONDE).
   // `deciderLIssue`, `inverser`, `jouerSansMalus` et `jouerLeModificateur` font exception : ils DÉPENSENT la ressource de l'acteur de l'étape (talent, effet,

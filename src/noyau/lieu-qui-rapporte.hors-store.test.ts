@@ -34,6 +34,7 @@ import type { MapPlace } from './worldMap';
 import { A, B, C, D, E, ENTREES, JEU, LIEUX, carte, faitsDuTour, jouerLesOps, ordonnerAuSiege, poserSous, sceneDu } from './tourDeCampagne.testkit';
 import { resoudreAuSiege } from '../tourAuSiege.testkit';
 import { corruptionDue, draineJusquALaCorruption, corruptionsDues, poserLeDeDeCorruption } from './corruptionDue.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
@@ -154,7 +155,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
       const ligue = poserSous(o, 'Ligue', ['l1'], E, LIGUE, undefined);
       const avant = [fortune(o, groupe), fortune(o, ligue)];
       clore(o, groupe, ligue);
-      expect(o.partie.etat().pendingTest?.actorId).toBe('meneur');
+      expect(testOuvert(o.partie.etat())?.actorId).toBe('meneur');
       expect([tour(o), rapports(o).length, gains(o, ligue, avant[1])], 'le lieu suivant attend, et rien n’est dit avant le jet').toEqual([1, 0, [0]]);
       draineCascade(() => o.partie.etat());
       expect([tour(o), gains(o, groupe, avant[0]), gains(o, ligue, avant[1])]).toEqual([2, [2 * SOUS], [SOUS]]);
@@ -229,7 +230,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
       const vus: number[] = [];
       while (o.partie.etat().pendingCascade) {
         o = rouverteChangee(o, (data) => data, JEU);
-        expect([tour(o), o.partie.etat().pendingTest?.actorId], 'le jet attend encore').toEqual([1, 'meneur']);
+        expect([tour(o), testOuvert(o.partie.etat())?.actorId], 'le jet attend encore').toEqual([1, 'meneur']);
         vus.push(rapports(o).length);
         avanceEtapeCascade(() => o.partie.etat());
       }

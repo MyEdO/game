@@ -17,6 +17,7 @@ import { poserBattleRng } from './battleRng';
 import { condCtx } from './bourseFlow';
 import { openSkillTest } from './effets/testDuFlux';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const COMMANDEMENT = { id: 'commandement' };
 const LIEU = lieuDeTest('port-de-test');
@@ -100,11 +101,11 @@ describe('le palier de Moral et les Tests de Commandement du capitaine', () => {
 
   it.each([['réussi', 21], ['raté', 82]])('joue au Test de Commandement %s', (_issue, de) => {
     const jouer = (score: number): number => {
-      banc.setState({ vessel: navire(score), pendingTest: null });
+      banc.setState({ vessel: navire(score), pendingCascade: null });
       poserBattleRng(deDeLaPartie(deFixe(de)));
       openSkillTest(banc.getState, banc.setState, { skill: COMMANDEMENT, difficulty: 'intermediaire', label: 'Haranguer' } as never, condCtx(banc.getState), EMPTY_FLOW, EMPTY_FLOW, { actorId: 'cap' });
-      banc.getState().jetLancer('test');
-      return banc.getState().pendingTest!.sl!;
+      banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+      return testOuvert(banc.getState())!.sl!;
     };
     expect(jouer(101) - jouer(75)).toBe(2);
     expect(jouer(76) - jouer(75)).toBe(1);

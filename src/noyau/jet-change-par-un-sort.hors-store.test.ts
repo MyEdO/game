@@ -26,6 +26,7 @@ import { testFlow } from './monde/flow';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 const s = () => banc.getState();
@@ -38,8 +39,8 @@ const poser = (id: string, op: object, defaultDurationRounds = 5): void => {
 const des = (...faces: number[]): void => poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 50 })));
 const ouvrir = (skill: string) => runFlow(banc.getState, banc.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', requireSL: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
 /** Le Test de scène de `skill` que jette `h1`, aux faces `faces`, resté ouvert. */
-const tester = (skill: string, ...faces: number[]) => { banc.setState({ pendingTest: null, pendingCascade: null, suspendedCascades: [] }); ouvrir(skill); des(...faces); s().jetLancer('test'); return s().pendingTest!; };
-const relance = () => fermeturesDuFlux(s(), 'test').relancer;
+const tester = (skill: string, ...faces: number[]) => { banc.setState({ pendingCascade: null, suspendedCascades: [] }); ouvrir(skill); des(...faces); s().jetLancer('cascade', idDuTest(s())); return testOuvert(s())!; };
+const relance = () => fermeturesDuFlux(s(), 'cascade', idDuTest(s())).relancer;
 const finDuRound = (id = 'h1'): ActiveEffect[] => endOfRound(lu(id), idsDeTest, undefined, s().catalogue).echus;
 const OPS = (ops: object[], on = 'target'): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops } } as unknown as Flow);
 
@@ -60,10 +61,10 @@ describe('l’issue dite au choix du porteur', () => {
     enScene('h1');
     poser('h1', AU_CHOIX);
     ouvrir('escalade');
-    s().jetJouerLeModificateur('test');
+    s().jetJouerLeModificateur('cascade', idDuTest(s()));
     des(95);
-    s().jetLancer('test');
-    expect(s().pendingTest!.success).toBe(true);
+    s().jetLancer('cascade', idDuTest(s()));
+    expect(testOuvert(s())!.success).toBe(true);
     expect(lu('h1').activeEffects ?? []).toHaveLength(0);
   });
 });
@@ -73,8 +74,8 @@ describe('la relance à cadence', () => {
     poser('h1', { op: 'freeReroll', cadence: 'round' });
     tester('escalade', 95, 90);
     expect(relance()).toBeNull();
-    s().jetRelancer('test');
-    expect(s().pendingTest!.roll).toBe(90);
+    s().jetRelancer('cascade', idDuTest(s()));
+    expect(testOuvert(s())!.roll).toBe(90);
     tester('escalade', 95);
     expect(relance()).not.toBeNull();
     finDuRound();
@@ -87,10 +88,10 @@ describe('la relance à cadence', () => {
     for (let i = 0; i < 3; i++) {
       tester('escalade', 95, 94, 1);
       expect(relance()).toBeNull();
-      s().jetRelancer('test');
+      s().jetRelancer('cascade', idDuTest(s()));
       expect(relance()).not.toBeNull();
-      s().jetRelancer('test');
-      expect(s().pendingTest!.roll).toBe(94);
+      s().jetRelancer('cascade', idDuTest(s()));
+      expect(testOuvert(s())!.roll).toBe(94);
     }
   });
 
@@ -105,10 +106,10 @@ describe('la relance à cadence', () => {
     const pv = lu('h1').wounds.current;
     tester('escalade', 95, 94);
     expect(lu('h1').wounds.current).toBe(pv);
-    s().jetRelancer('test');
+    s().jetRelancer('cascade', idDuTest(s()));
     expect(lu('h1').wounds.current).toBe(pv - 2);
     tester('escalade', 95, 94);
-    s().jetRelancer('test');
+    s().jetRelancer('cascade', idDuTest(s()));
     expect(lu('h1').wounds.current).toBe(pv - 4);
   });
 });
@@ -204,8 +205,8 @@ describe('la réserve de Chance commune (LDB 48 l.157)', () => {
     lier(0, 1, 3);
     tester('escalade', 95, 90);
     expect(relance()).toBeNull();
-    s().jetRelancer('test');
-    expect([s().pendingTest!.roll, chances()]).toEqual([90, [0, 0, 3]]);
+    s().jetRelancer('cascade', idDuTest(s()));
+    expect([testOuvert(s())!.roll, chances()]).toEqual([90, [0, 0, 3]]);
     tester('escalade', 95);
     expect(relance()).toBe('sansChance');
   });
@@ -237,7 +238,7 @@ describe('la réserve de Chance commune (LDB 48 l.157)', () => {
     if (typeof lue === 'string') throw new Error(lue);
     banc.setState({ party: chargerLaSave(lue, s().catalogue).etat.party });
     tester('escalade', 95, 90);
-    s().jetRelancer('test');
+    s().jetRelancer('cascade', idDuTest(s()));
     expect(chances()).toEqual([0, 1, 3]);
   });
 });

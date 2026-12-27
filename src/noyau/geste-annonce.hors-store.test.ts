@@ -39,9 +39,9 @@ import type { AttackResult } from '../engine/combat';
 import type { Weapon } from '../engine/types';
 import type { Combatant, EffectSource, ItemInstance } from '../engine/types';
 import { surLOccupant } from './monde/zones.testkit';
-import type { PendingTest } from './pendings/test';
 import { PASSE } from './laissezPasser.testkit';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
+import { LIGNE_D_ANIMOSITE, cascadeDuTest } from './testDeScene.testkit';
 
 const EPEE = 'epee-de-la-fixture-6998';
 const DAGUE = 'dague-de-la-fixture-6998';
@@ -207,10 +207,9 @@ describe('agir en premier : le geste, puis la Chance dépensée (C5 ; LDB 17 l.2
 describe('la Détermination contre la Psychologie : le seul fait de sa dépense (C22 ; LDB 17 l.59)', () => {
   it('sur un Test ouvert grevé d’un malus psychologique, le journal dit la dépense sourcée par son action, rien d’autre', () => {
     const h = combattant({ id: 'h1', label: 'Hans', resolve: 2 });
-    banc.setState({ battle: null, party: [h], pendingTest: {
-      actorId: 'h1', label: 'Convaincre', skill: 'Charme', sujet: { skill: { id: 'charme' } }, skillValue: 25, target: 25, difficulty: 'intermediaire',
-      requireSL: 0, psychMod: -20, psychDetail: 'Animosité', roll: null, success: false, sl: 0,
-    } as unknown as PendingTest });
+    banc.setState({ battle: null, party: [h], pendingCascade: cascadeDuTest({
+      actorId: 'h1', sujet: { skill: { id: 'charme' } }, base: 45, mods: [LIGNE_D_ANIMOSITE], target: 25,
+    }) });
     const journal = capterLesEntrees(banc);
     g().depenserLaDetermination('h1', 'immuniserALaPsychologie');
     expect(journal).toEqual([

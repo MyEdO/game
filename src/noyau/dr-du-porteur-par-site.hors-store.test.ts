@@ -35,6 +35,7 @@ import { rollCrewRole } from '../engine/crewMorale';
 import { forceCrewRole } from './shipManeuver';
 import { tableTotale } from '../lib/tableTotale';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 type Coeur = '4e' | '5e';
 const JEU: Record<Coeur, Catalogue> = { '4e': catalogueDuBanc(), '5e': catalogueDuJeu5e() };
@@ -263,11 +264,11 @@ describe('un jet relancé ne garde rien de l’ancien porteur (CRB 024 l.58-63)'
     banc.setState({ battle: null, mode: 'exploration', party: [h] });
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'escalade' }, difficulty: 'intermediaire', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     imposerLesD100(72, 21);
-    banc.getState().jetLancer('test');
-    expect(banc.getState().pendingTest).toMatchObject({ drComptes: -2, drDeSequelle: -2 });
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())).toMatchObject({ drComptes: -2, drDeSequelle: -2 });
     banc.setState({ party: banc.getState().party.map((c) => ({ ...c, activeEffects: [] })) });
-    banc.getState().jetRelancer('test');
-    const p = banc.getState().pendingTest!;
+    banc.getState().jetRelancer('cascade', idDuTest(banc.getState()));
+    const p = testOuvert(banc.getState())!;
     expect(p.roll).toBe(21);
     expect([p.drComptes, p.drDeSequelle, p.drDAvantage]).toEqual([undefined, undefined, undefined]);
   });

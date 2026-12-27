@@ -31,6 +31,7 @@ import { A, B, C, CONQUERANTS, REGLAGE, carte } from './tourDeCampagne.testkit';
 import { DIFFICULTES, type Difficulty } from '../engine/types';
 import type { GameOp } from '../engine/ops';
 import type { WorldMap } from './worldMap';
+import { testOuvert } from './testDeScene.testkit';
 
 const [POSTE, PRISON] = ['guerite-de-fixture', 'bagne-de-fixture'];
 const GARDE = factionDeTest('garde-de-fixture');
@@ -299,7 +300,7 @@ describe('la justice du tour sur la compagnie du joueur', () => {
       banc.setState((s) => ({ party: s.party.map((h) => (h.id === 'g1' ? { ...h, casier: { horsLaLoi: [ou] } } : h)) }));
       const entrees = capterLesEntrees(banc);
       jugerLeTour(banc.getState, banc.setState);
-      const enCours = [banc.getState().pendingCascade, banc.getState().pendingTest].some((p) => p) || entrees.length > 0;
+      const enCours = [banc.getState().pendingCascade, testOuvert(banc.getState())].some((p) => p) || entrees.length > 0;
       expect(enCours, ou).toBe(ouvert);
     }
   });

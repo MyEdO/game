@@ -24,6 +24,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { offresDeLActif } from './actionRegistry';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -62,10 +63,10 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
   };
   /** Le Test de Commandement ouvert, jeté au résultat `d100` et validé ; rend son DR. */
   function jeterLeTest(d100: number): number {
-    banc.getState().jetLancer('test');
-    banc.getState().jetImposerLeResultat('test', d100);
-    const sl = banc.getState().pendingTest!.sl;
-    banc.getState().jetValider('test');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', d100, idDuTest(banc.getState()));
+    const sl = testOuvert(banc.getState())!.sl;
+    banc.getState().jetValider('cascade');
     return sl;
   }
   const peurs = (c: Combatant) => (vif(c).psychState ?? []).filter(sousPeur).map((p) => [p.sourceId, indiceDePeur(p)]);
@@ -77,7 +78,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
       briser(B, 5);
       expect(offres(M, 'encourager').map((o) => o.porteurId).sort(), 'un candidat par allié à portée de voix').toEqual([A.id, B.id].sort());
       banc.getState().encourager(A.id, COND.brise);
-      expect(banc.getState().pendingTest?.sujet.skill?.id, 'prémisse : le Test de Commandement').toBe('commandement');
+      expect(testOuvert(banc.getState())?.sujet.skill?.id, 'prémisse : le Test de Commandement').toBe('commandement');
       const sl = jeterLeTest(1);
       const total = 1 + Math.max(0, sl - 1);
       expect(total, 'prémisse : un excédent au-delà de l’allié choisi').toBeGreaterThan(1);
@@ -109,7 +110,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
       briser(A, 1);
       expect(offres(M, 'encourager').every((o) => !o.gate.ok), 'l’offre fermée').toBe(true);
       banc.getState().encourager(A.id, COND.brise);
-      expect(banc.getState().pendingTest).toBeNull();
+      expect(testOuvert(banc.getState())).toBeNull();
     });
   });
 

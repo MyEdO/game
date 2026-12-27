@@ -100,7 +100,6 @@ export const FENETRE_DU_JET: Record<NonNullable<CascadeStep['jet']>, { flux: Flo
       { flux: 'opposition', rangees: (s) => s.pendingCastOpposition?.participants, drive: [{ verbe: 'jetLancer', flux: 'opposition' }, { verbe: 'jetValider', flux: 'opposition' }] },
     ],
   },
-  test: { flux: 'test', verbes: VERBES_DE_LA_DETERMINATION },
   testEtendu: { flux: 'testEtendu', rangees: (s) => s.pendingExtendedTest?.rounds, verbes: VERBES_DE_LA_DETERMINATION },
   desengagement: {
     flux: 'desengagement',
@@ -155,7 +154,6 @@ export function jouerLaPaireDuJet(get: Get, jet: HostJet): void {
 export const JET_AUTO: Record<NonNullable<CascadeStep['jet']>, AutoPolicy> = {
   attaque: { mode: 'self', drive: paireDuJet('attaque') },
   defense: { mode: 'self', drive: paireDuJet('defense') },
-  test: { mode: 'self', drive: paireDuJet('test') },
   incantation: { mode: 'choice', autoDrive: paireDuJet('incantation') }, // Rapide : le joueur décide (surincantation) ; Auto-combat : l'IA incante et surincante (`aiOvercastPlan`)
   desengagement: { mode: 'choice', autoDrive: paireDuJet('desengagement') }, // Rapide : le joueur choisit (Fuir / Esquiver / sacrifier) ; Auto-combat : la décision de l'IA l'a réglé
   testEtendu: { mode: 'choice' },   // multi-participant (rare en combat)

@@ -37,6 +37,7 @@ import { modificateursDeLActivite } from './verdictsDInterlude/periode';
 import { pctDuTuteur } from './verdictsDInterlude/tuteur';
 import { devisDeDepot } from './verdictsDInterlude/banque';
 import { applyOps } from '../engine/ops';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const REGIONAUX = 'evenements-regionaux';
 const PERSONNAGE = 'evenements-de-personnage';
@@ -170,7 +171,7 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
     const des: Record<string, number> = { [ev('Q')]: calme(LDB), [ev('R')]: jetDe(r) };
     let vu: unknown;
     for (let i = 0; i < 60 && banc.getState().pendingCascade && vu === undefined; i++) {
-      vu = banc.getState().pendingTest ?? undefined;
+      vu = testOuvert(banc.getState()) ?? undefined;
       avanceEtapeCascade(banc.getState, (e) => (e.table && !e.table.result ? des[e.id] : undefined));
     }
     expect(vu).toMatchObject({ actorId: 'R', porteur: { heroId: 'R', source: r.id }, difficulty: spec.difficulty, sujet: { skill: { id: spec.skill!.id } } });
@@ -248,11 +249,11 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
       let teste = false;
       for (let i = 0; i < 60 && banc.getState().pendingCascade; i++) {
         const p = banc.getState().pendingCascade!;
-        if (p.participants[p.cursor]?.jet === 'test') {
+        if (p.participants[p.cursor]?.kind === 'testDeScene') {
           teste = true;
-          banc.actions.jetLancer('test');
-          banc.actions.jetImposerLeResultat('test', d100);
-          banc.actions.jetValider('test');
+          banc.actions.jetLancer('cascade', idDuTest(banc.getState()));
+          banc.actions.jetImposerLeResultat('cascade', d100, idDuTest(banc.getState()));
+          banc.actions.jetValider('cascade');
         } else avanceEtapeCascade(banc.getState, (e) => (e.table && !e.table.result ? des[e.id] : undefined), () => 'oui');
       }
       expect(teste, 'le Test de défense passe par la séquence').toBe(competent);

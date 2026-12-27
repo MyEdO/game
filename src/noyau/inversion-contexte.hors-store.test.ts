@@ -31,6 +31,7 @@ import { monoStep } from './rollSeam';
 import { fixtureText } from '../i18n/fixtureText';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { lesDesA } from './battleRng.testkit';
+import { cascadeDuTest, idDuTest, testOuvert } from './testDeScene.testkit';
 
 const CHARS = { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 55, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 };
 const heros = (id: string, over: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({
@@ -174,8 +175,8 @@ describe('Pansement de fortune (LDB 10 l.899) : seulement avec des Bandages', ()
   it('Test de Guérison raté sans Bandages déclarés : non offert', () => {
     const banc = ouvrirLeBanc();
     const h = heros('H', { talents: [{ talentId: 'pansement-de-fortune', times: 1 }] as never });
-    banc.setState({ party: [h], pendingTest: { actorId: 'H', label: 'Guérison', sujet: { skill: { id: 'guerison' } }, skillValue: 40, difficulty: 'intermediaire', requireSL: 0, target: 40, roll: 82, success: false, sl: -4 } as never });
-    expect(FLOWS.test.reverseAvailable(banc.getState)).toBe(false);
+    banc.setState({ party: [h], pendingCascade: cascadeDuTest({ actorId: 'H', label: 'Guérison', sujet: { skill: { id: 'guerison' } }, skillValue: 40, difficulty: 'intermediaire', requireSL: 0, target: 40, roll: 82, success: false, sl: -4 } as never) });
+    expect(FLOWS.cascade.reverseAvailable(banc.getState, idDuTest(banc.getState()))).toBe(false);
   });
 });
 
@@ -188,9 +189,9 @@ describe('Pratiquer une Compétence (EDOC 8 l.172)', () => {
     const spec = travelActivitySpec(h, def, { freeSkill: { id: 'athletisme' } })!;
     appliquerIssueActivite(banc.getState, banc.setState, h, def, spec, { roll: 10, target: 40, sl: drFixe(3), success: verdictFixe(true) });
     expect(h.activeEffects!.map((e) => [e.reverseToken, e.duration])).toEqual([[{ skill: { id: 'athletisme' } }, { scale: 'adventure' }]]);
-    banc.setState({ party: [h], pendingTest: { actorId: 'H', label: 'Athlétisme', sujet: { skill: { id: 'athletisme' } }, skillValue: 40, difficulty: 'intermediaire', requireSL: 0, target: 40, roll: 82, success: false, sl: -4 } as never });
-    banc.getState().jetInverser('test');
-    expect(banc.getState().pendingTest!.roll).toBe(28);
+    banc.setState({ party: [h], pendingCascade: cascadeDuTest({ actorId: 'H', label: 'Athlétisme', sujet: { skill: { id: 'athletisme' } }, skillValue: 40, difficulty: 'intermediaire', requireSL: 0, target: 40, roll: 82, success: false, sl: -4 } as never) });
+    banc.getState().jetInverser('cascade', idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())!.roll).toBe(28);
     expect(jetonsDe(banc, 'H').filter((e) => e.reverseToken)).toEqual([]);
   });
 

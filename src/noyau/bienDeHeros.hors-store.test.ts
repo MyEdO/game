@@ -26,6 +26,7 @@ import { testScene } from '../scenes/test-fixture';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { hasCondition } from '../engine/conditions';
+import { testOuvert } from './testDeScene.testkit';
 
 const REPAIRE = 'repaire-de-fixture';
 const FONDER = 'fonder-de-fixture';
@@ -142,13 +143,13 @@ describe('le développer', () => {
     expect([refus(monter({ niveau: 1, ici: CAMPAGNE }), AGRANDIR), refus(monter({ niveau: 1 }), AGRANDIR, AUTRE)]).toEqual([{ motif: 'accesReserve', texte: `Refus ${AGRANDIR}` }, { motif: 'accesReserve', texte: `Refus ${AGRANDIR}` }]);
     const pauvre = monter({ niveau: 2, brass: COUTS[2] - 1 });
     pratiquer(pauvre.getState, BOSS, AGRANDIR);
-    expect([pauvre.getState().pendingTest, bourse(pauvre)]).toEqual([null, COUTS[2] - 1]);
+    expect([testOuvert(pauvre.getState()), bourse(pauvre)]).toEqual([null, COUTS[2] - 1]);
   });
 
   it('à son dernier niveau, ne se développe plus', () => {
     const banc = monter({ niveau: COUTS.length });
     pratiquer(banc.getState, BOSS, AGRANDIR);
-    expect([banc.getState().pendingTest, bourse(banc)]).toEqual([null, 30000]);
+    expect([testOuvert(banc.getState()), bourse(banc)]).toEqual([null, 30000]);
   });
 
   it('ne se développe par aucune offre de son lieu', () => {

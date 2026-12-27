@@ -22,6 +22,7 @@ import { confirmerLeTestDuFlow, offreALOp, pratiquer, tirerSansEffet, expertDeTe
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { tableDIntermede, evenementDuJet } from './verdictsDInterlude/tirage';
 import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
+import { testOuvert } from './testDeScene.testkit';
 
 const REGIONAUX = 'evenements-regionaux';
 const PERSONNAGE = 'evenements-de-personnage';
@@ -83,9 +84,9 @@ describe('They’re a Witch! — accusé jusqu’à laver son nom (CRB 047 l.87-
     expect(refusDeLActivite(banc.getState(), 'A', laver)).toBeNull();
     expect(refusDeLActivite(banc.getState(), 'B', laver)).toEqual({ motif: 'accesReserve', texte: laver.refus!.texte });
     pratiquer(banc.getState, 'B', laver.id);
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
     pratiquer(banc.getState, 'A', laver.id);
-    expect(banc.getState().pendingTest?.actorId).toBe('A');
+    expect(testOuvert(banc.getState())?.actorId).toBe('A');
   });
 
   it('la réussite lève l’accusation de l’accusé ; l’échec la laisse', () => {
@@ -113,7 +114,7 @@ describe('They’re a Witch! — accusé jusqu’à laver son nom (CRB 047 l.87-
 
     const avant = recharge.getState().interlude!.perHero.A.left;
     recharge.actions.fenetreChoisir('interlude', 'pratiquer', true, 'A');
-    expect(recharge.getState().pendingTest).toBeNull();
+    expect(testOuvert(recharge.getState())).toBeNull();
     expect(recharge.getState().interlude!.perHero.A.left).toBe(avant);
   });
 });

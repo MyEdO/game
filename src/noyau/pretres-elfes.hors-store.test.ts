@@ -48,6 +48,7 @@ import { emptyScene } from './monde/scene';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { purgeExpiredSummons } from './summonFlow';
 import { fireTriggers } from './triggeredEffects';
+import { idDuTest } from './testDeScene.testkit';
 
 const source = { book: 'guide-des-hauts-elfes', page: 100 };
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
@@ -254,10 +255,10 @@ describe('Offres d’un héros (HEPG 44 l.195 ; HEPG 45 l.55, l.69)', () => {
       const { participants, cursor } = get().pendingCascade!;
       const etape = participants[cursor];
       if (etape?.de) des.push(etape.de.spec);
-      if (etape?.jet !== 'test') { avanceEtapeCascade(get, poser); continue; }
-      get().jetLancer('test');
-      get().jetImposerLeResultat('test', d100);
-      get().jetValider('test');
+      if (etape?.kind !== 'testDeScene') { avanceEtapeCascade(get, poser); continue; }
+      get().jetLancer('cascade', idDuTest(get()));
+      get().jetImposerLeResultat('cascade', d100, idDuTest(get()));
+      get().jetValider('cascade');
     }
     return des;
   }

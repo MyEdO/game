@@ -57,7 +57,6 @@ import type * as tavernFlow from './tavernFlow';
 import type { ChargeDeChoc, PendingDisengage } from './pendings/fuite';
 import type { PendingVictory, PertesDuMembre, ScheduledEffect } from './pendings/echeances';
 import type { PendingLoot } from './pendings/butin';
-import type { PendingTest } from './pendings/test';
 import type { PendingAttack, PendingSiegeAim, PendingZoneADeplacer, PendingCleave, PendingDualStrike } from './pendings/attaque';
 import type { PendingShipManeuver, PendingShipBattery } from './pendings/navire';
 import type { PendingDefense } from './pendings/defense';
@@ -1233,7 +1232,6 @@ export interface EtatDeJeu {
   /** Les scènes où le groupe est entré, par `scene.id`, leurs PNJ nés (`ouvrirLesNaissances`) ; une scène construite en
    *  sort à chaque entrée (`entrerDansLaScene`). Même portée que `sceneInstances`. #7589 */
   scenesNees: string[];
-  pendingTest: PendingTest | null;
   /** Les Expositions à la Corruption de l'instant courant chez un maître et ses bêtes liées, une par porteur et par source
    *  (`crochetsDeCorruption`). ADE3 70 l.47 */
   expositionsDesLies: ExpositionDUnLie[];

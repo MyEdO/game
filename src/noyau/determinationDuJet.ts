@@ -1,6 +1,6 @@
 /**
  * LA DÉTERMINATION DANS UN JET (LDB 17 l.59) : l'immunité à la Psychologie que pose `depenserLaDetermination` frappe le
- * jet de son porteur encore ouvert — le malus psychologique du Test de scène (`PendingTest.psychMod`), sa rangée de
+ * jet de son porteur encore ouvert — le malus psychologique du Test de scène (`testDeSceneDe`), sa rangée de
  * la bande de Psychologie (`BatchParticipant.immune`, `jetImmunise`). Ce module dit ce jet, le refus de l'immunité
  * qu'il fonde, et l'offre du verbe dans la fenêtre du jet (`fenetreDeDetermination`, lecteur PUR comme `fenetreDuButin`,
  * `reglages.ts`).
@@ -15,7 +15,7 @@ import type { OptionDeDetermination } from './combatSlice';
 import type { ChoixNomme } from './reglages';
 import type { IdDeCombattant } from './designations';
 import { fenetreDuJeu } from './combatAuto';
-import { bandeCourante, testeDuTestEtendu } from './rollFlowSpecs';
+import { bandeCourante, testDeSceneDe, testeDuTestEtendu } from './rollFlowSpecs';
 import { actorIn } from './monde/combatants';
 import { poseDeterminationCanceller, refusDeDetermination } from '../engine/conditions';
 import { passifsPosesSur } from '../engine/suspension';
@@ -43,8 +43,8 @@ const DEPENSER = 'depenserLaDetermination';
 /** Le jet du combattant `id` que joue l'étape ouverte — le Test de scène qu'il tient, sa rangée de la bande courante —,
  *  s'il est de Psychologie, et s'il est lancé ; `null` : aucun. */
 function jetDuPorteur(s: Jeu, id: IdDeCombattant): { psy: boolean; lance: boolean } | null {
-  const test = s.pendingTest;
-  if (test?.actorId === id) return { psy: !!test.psychMod, lance: test.roll != null };
+  const test = testDeSceneDe(s, id);
+  if (test) return { psy: !!test.malusPsy, lance: !!test.etape.result };
   const bande = bandeCourante(s);
   const rangee = bande?.participants?.find((p) => p.id === id);
   return bande && rangee ? { psy: !!(bande.psychologieDeCombat || bande.psychologieDeRencontre), lance: !!rangee.result } : null;
@@ -152,7 +152,7 @@ export function fenetreDeDetermination(s: Jeu & Partial<CatalogueDeLaPartie>): F
   const auTestEtendu = etendu === undefined ? undefined : actorIn(s, etendu);
   if (auTestEtendu ? !testEtenduDuPorteur(s, auTestEtendu) : !etape) return null;
   const sortie = testDeSortie(s);
-  const ids = auTestEtendu ? [auTestEtendu.id] : sortie ? [sortie.porteur.id] : !etape ? null : etape.jet === 'test' ? [s.pendingTest?.actorId] : bandeCourante(s) === etape ? (etape.participants ?? []).filter((p) => p.interactive !== false).map((p) => p.id) : null;
+  const ids = auTestEtendu ? [auTestEtendu.id] : sortie ? [sortie.porteur.id] : !etape ? null : etape.meta?.testDeScene ? [etape.actorId] : bandeCourante(s) === etape ? (etape.participants ?? []).filter((p) => p.interactive !== false).map((p) => p.id) : null;
   if (!ids) return null;
   const option: OptionDeDetermination = auTestEtendu ? 'ignorerLesCritiques' : sortie ? 'retirerUnEtat' : 'immuniserALaPsychologie';
   const options = ids.flatMap((id) => {

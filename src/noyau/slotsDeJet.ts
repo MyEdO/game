@@ -24,7 +24,6 @@ export const PENDING_BY_JET = {
   attaque: 'pendingAttack',
   defense: 'pendingDefense',
   incantation: 'pendingCast',
-  test: 'pendingTest',
   testEtendu: 'pendingExtendedTest',
   desengagement: 'pendingDisengage',
   enfoncerLaPorte: 'pendingForceDoor',
@@ -97,7 +96,7 @@ export function sansCorps(s: Partial<Jeu>, step: CascadeStep | undefined): boole
     case 'attaque': return !present(s.pendingAttack?.attackerId) || !present(s.pendingAttack?.targetId);
     case 'defense': return !present(s.pendingDefense?.attackerId) || !present(s.pendingDefense?.defenderId);
     case 'testEtendu': return !present(s.pendingExtendedTest?.actorId) && !s.detenus?.some((d) => d.heros.id === s.pendingExtendedTest?.actorId);
-    default: return false; // cast / test / disengage / forceDoor : leur corps ne tient qu'au slot
+    default: return false; // cast / disengage / forceDoor : leur corps ne tient qu'au slot
   }
 }
 

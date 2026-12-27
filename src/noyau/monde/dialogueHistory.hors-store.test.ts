@@ -90,7 +90,7 @@ describe('speakerEntity (helper pur)', () => {
 
 describe('dialogue.reponse — archivage (#718)', () => {
   beforeEach(() => {
-    banc.setState({ screen: 'campaign', battle: null, scene: null, mode: 'exploration', flags: {}, journal: [], dialogueHistory: [], pendingTest: null, dialogue: null });
+    banc.setState({ screen: 'campaign', battle: null, scene: null, mode: 'exploration', flags: {}, journal: [], dialogueHistory: [], pendingCascade: null, dialogue: null });
   });
 
   it('un choix archive un DialogueTurn : nodeText/choiceText/speaker/dialogueId corrects', () => {
@@ -144,7 +144,7 @@ describe('dialogue.reponse — archivage (#718)', () => {
 
 describe('dialogueHistory / journal — survie cross-scène (quitterLaScene)', () => {
   it('les DEUX slots SURVIVENT à une transition de scène (campagne-scopés)', () => {
-    banc.setState({ screen: 'campaign', battle: null, mode: 'exploration', flags: {}, dialogue: null, pendingTest: null });
+    banc.setState({ screen: 'campaign', battle: null, mode: 'exploration', flags: {}, dialogue: null, pendingCascade: null });
     banc.getState().lancerLaScene(testScene());
     banc.setState({ party: [hero()] });
     banc.getState().ecrireAuJournal(entreeDeNarration(fixtureText('événement récent')));

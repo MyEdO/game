@@ -33,6 +33,7 @@ import { hitProbability } from './monde/aiSpellValue';
 import { testFlow } from './monde/flow';
 import { tableTotale } from '../lib/tableTotale';
 import { d100 } from '../engine/dice';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 type Coeur = '4e' | '5e';
 type Issue = { success: boolean; sl: number };
@@ -70,7 +71,7 @@ const testDeScene = (h: Combatant, coeur: Coeur): Banc => {
   return banc;
 };
 const issueDeScene = (banc: Banc): Issue => {
-  const p = banc.getState().pendingTest!;
+  const p = testOuvert(banc.getState())!;
   return { success: p.success!, sl: p.sl! };
 };
 /** L'étape de cascade d'un Test déclenché de `skill` par le porteur `h` en combat. */
@@ -94,7 +95,7 @@ const SITES: Record<string, (bonus: number, de: number, coeur: Coeur) => Issue> 
   'Test de scène': (bonus, de, coeur) => {
     const banc = testDeScene(porteur(bonus), coeur);
     imposerLesD100(de);
-    banc.getState().jetLancer('test');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
     return issueDeScene(banc);
   },
   'Test déclenché en cascade': (bonus, de, coeur) => declenche(porteur(bonus), 'commandement', de, coeur),
@@ -161,8 +162,8 @@ describe('le DR de l’effet, une fois sur un dé choisi, relu ou annoncé (CRB 
   it('le dé fixé d’un Test de scène rend l’issue du dé lancé', () => {
     const banc = testDeScene(porteur(-1), '5e');
     imposerLesD100(12);
-    banc.getState().jetLancer('test');
-    banc.getState().jetImposerLeResultat('test', 43);
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', 43, idDuTest(banc.getState()));
     expect(issueDeScene(banc)).toEqual(SITES['Test de scène'](-1, 43, '5e'));
     expect(issueDeScene(banc)).toEqual({ success: false, sl: -1 });
   });
@@ -219,7 +220,7 @@ describe('le DR de l’effet, une fois sur un dé choisi, relu ou annoncé (CRB 
     const sous = (coeur: Coeur, de: number): Issue => {
       const banc = testDeScene(porteur(0, { talents: [{ talentId: 'au-dr', times: 1 }] }), coeur);
       imposerLesD100(de);
-      banc.getState().jetLancer('test');
+      banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
       return issueDeScene(banc);
     };
     expect([sous('5e', 47), sous('4e', 47), sous('5e', 32), sous('4e', 32)])

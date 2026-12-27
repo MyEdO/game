@@ -237,6 +237,7 @@ export { peutTenter, testValue, type TestDesigne } from '../engine/skills';
 export {
   cibleDuJetDeCombat,
   cibleDuTest,
+  auDRRequis,
   libellesDesDifficultes,
   type VerdictDuJet,
 } from '../engine/tests';

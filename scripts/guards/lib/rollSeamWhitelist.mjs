@@ -103,9 +103,7 @@ export function rollSeamExcluded(rel) {
  * Population figée AVANT le lot d'affichage #1064 : ce qui n'est pas ici est une régression.
  * @type {Map<string, StockEntry>}
  */
-export const PENDING_JET_FABRICATION_STOCK = new Map([
-  ['src/noyau/effets/testDuFlux.ts', { n: 1, kind: 'canonique', why: 'canonique : le corps d\'`openSkillTest` — LA fabrique du `pendingTest` de la famille Flow authorée, le pending y est monté UNE fois pour tous ses appelants.' }],
-]);
+export const PENDING_JET_FABRICATION_STOCK = new Map();
 
 /**
  * (D) ROULAGE DÉLÉGUÉ AU MOTEUR — fichier → { call-sites mesurés, kind, justification }. Un site = un
@@ -154,7 +152,7 @@ export const SEAM_CALLERS = [
   { name: 'openWorldTest', file: 'src/noyau/rollSeam.ts', exported: true, role: 'Porte du jet de MONDE (aucun acteur porteur) — propriétaire = le siège MJ via `worldOwner`.' },
   { name: 'makeRollFlow', file: 'src/noyau/rollFlowFactory.ts', exported: true, role: 'La FABRIQUE de flux de jet : une spec (`resolve`/`reresolve`/`rollActor`…) devient un flux à modale.' },
   { name: 'FLOWS', file: 'src/noyau/rollFlowSpecs.ts', exported: true, role: 'Le CATALOGUE des specs de flux montées par `makeRollFlow` — position (S) du garde d\'exclusivité.' },
-  { name: 'openSkillTest', file: 'src/noyau/effets/testDuFlux.ts', exported: true, role: 'Ouvre le `pendingTest` d\'un nœud `test` de Flow AUTHORÉ (donnée : sorts, effets déclenchés, consommables).' },
+  { name: 'openSkillTest', file: 'src/noyau/effets/testDuFlux.ts', exported: true, role: 'Ouvre l\'étape `testDeScene` d\'un nœud `test` de Flow AUTHORÉ (donnée : sorts, effets déclenchés, consommables).' },
   { name: 'rollTableStep', file: 'src/noyau/cascade.ts', exported: true, role: 'Étape de cascade « à table » : le dé est lu en table (d100 → fourchette), surfacé comme une étape.' },
   { name: 'openCrewTestPending', file: 'src/noyau/combatSlice.ts', exported: false, role: '3ᵉ famille NAVALE (Test d\'équipage : manœuvre, batterie, type libre) — MODULE-LOCALE, 3 call-sites internes ; sa localité est exactement ce qui l\'a tenue hors registre jusqu\'ici (-> #1474).' },
 ];

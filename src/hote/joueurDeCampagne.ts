@@ -121,7 +121,7 @@ function decisionEnRoute(s: Partie): boolean {
   if (offre(NOM_DE_VERBE.depenserLaDetermination)) return true;
   const enjeu = enjeuDuTest(s, etape);
   if (enjeu) return enjeu === 'aDecider';
-  return etape.jet !== 'test' && !etape.de && !LUES_EN_CHEMIN.has(etape.kind) && (interaction === 'choix' || interaction === 'quantite' || interaction === 'affichage');
+  return !etape.de && !LUES_EN_CHEMIN.has(etape.kind) && (interaction === 'choix' || interaction === 'quantite' || interaction === 'affichage');
 }
 
 /** La fenêtre qui tient la main sur `s` n'a-t-elle rien à dire ? MyEdO/game#7875 */

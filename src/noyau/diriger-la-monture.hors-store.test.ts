@@ -18,6 +18,7 @@ import { refusDeCourse } from './refusDuTour';
 import { actionDeLaMonturePrise, ciblesDeLaMonture, mountUp, sansTourPropre } from './mount';
 import { seedBattleRng } from './battleRng';
 import { sourceDeLaGraine } from './rollSeam';
+import { testOuvert } from './testDeScene.testkit';
 
 const EPEE = { uid: 'ep', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
 const CENTRE = { x: 10, y: 10 };
@@ -110,7 +111,7 @@ describe('la monture dirigée au cœur 4e', () => {
   it('dressée pour la guerre, elle frappe sans Test, pour l’Action du cavalier. AA 09 l.27', () => {
     selle({ traits: [GUERRE, NERVEUX] });
     banc.getState().dirigerLaMonture(second.id);
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
     banc.reprendreTout();
     draineCascade(banc.getState);
     expect(aFrappe()).toBe(true);

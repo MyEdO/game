@@ -38,6 +38,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Combatant } from '../engine/types';
+import { testOuvert } from './testDeScene.testkit';
 
 const CATALOGUE = catalogueDuBanc();
 const entree = (op: Parameters<typeof offreALOp>[1], forme: (a: ActivityDef) => boolean = () => true): ActivityDef => {
@@ -271,7 +272,7 @@ describe('l’identité d’emprunt', () => {
       const banc = ouvert({ plus: { talents: spec === undefined ? [] : [{ talentId: TALENT, spec, times: 1 }] } });
       banc.setState((s) => ({ party: s.party.slice(0, 1), interlude: null }));
       runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'charme' }, difficulty: 'intermediaire', vsStatus: { tier: 'argent', standing: 5 } }, EMPTY_FLOW, EMPTY_FLOW));
-      return banc.getState().pendingTest!.skillValue;
+      return testOuvert(banc.getState())!.skillValue;
     };
     const statutDe = (c: string) => levelsForCareer(c, CATALOGUE)[0].status;
     const offertes = catalogueSpecs('talent', TALENT, CATALOGUE);

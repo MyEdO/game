@@ -36,6 +36,7 @@ import { fromBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { delayedEffectSchema, type FlowDeScene } from '../data/schemas/defs-scenes/effets';
+import { testOuvert } from './testDeScene.testkit';
 
 const ACTIVITE = 'observer-une-cible';
 const aide: FlowDeScene = ops({ op: 'modificateurDActivite', activites: [ACTIVITE], mod: 20, uneFois: true });
@@ -54,7 +55,7 @@ describe('l’offre d’un mercenaire de scène', () => {
     expect([participant(banc, 'a').modificateurs, participant(banc, 'b').modificateurs?.length]).toEqual([undefined, 1]);
     const { left } = participant(banc, 'b');
     pratiquer(banc.getState, 'b', ACTIVITE, { cible: faireConnaitreUnLieu(banc) });
-    expect(banc.getState().pendingTest).toMatchObject({ actorId: 'b', mods: [{ label: MERCENAIRE, value: 20 }] });
+    expect(testOuvert(banc.getState())).toMatchObject({ actorId: 'b', mods: [{ label: MERCENAIRE, value: 20 }] });
     expect([left - participant(banc, 'b').left, participant(banc, 'b').modificateurs]).toEqual([1, []]);
   });
 
@@ -102,12 +103,12 @@ describe('la file à l’ouverture de l’interlude', () => {
     jouer(banc, differe(choix), 'a');
     ouvrir(banc);
     const etapes = draineCascade(banc.getState, 200, undefined, (e) => (e.kind === 'choixDeFlux' ? 'non' : undefined));
-    expect(etapes.filter((k) => k === 'jetDeTestDeScene' || k === 'choixDeFlux' || k === 'evenementDInterlude'))
-      .toEqual(['jetDeTestDeScene', 'jetDeTestDeScene', 'choixDeFlux', 'evenementDInterlude', 'evenementDInterlude']);
-    const { flags, interlude, pendingTest, pendingCascade, suspendedCascades } = banc.getState();
+    expect(etapes.filter((k) => k === 'testDeScene' || k === 'choixDeFlux' || k === 'evenementDInterlude'))
+      .toEqual(['testDeScene', 'testDeScene', 'choixDeFlux', 'evenementDInterlude', 'evenementDInterlude']);
+    const { flags, interlude, pendingCascade, suspendedCascades } = banc.getState();
     expect(flags).toMatchObject({ jete: true, 'apres-le-test': true, renonce: true, 'apres-le-choix': true });
     expect(flags.suivi).toBeUndefined();
-    expect([interlude?.phase, pendingTest, pendingCascade, suspendedCascades]).toEqual(['activities', null, null, []]);
+    expect([interlude?.phase, pendingCascade, suspendedCascades]).toEqual(['activities', null, []]);
   });
 
   it('le drapeau d’annulation posé avant l’ouverture consomme l’entrée sans la jouer', () => {

@@ -31,7 +31,6 @@ export type PendingKey = { [K in keyof EtatDeJeu]-?: K extends `pending${string}
  *  `satisfies` borne chaque clé à `keyof EtatDeJeu` ET lie `init` au type du champ : bidirectionnel
  *  (clé fantôme ou `init` mal typé = compile rouge). */
 const STATE_FIELDS = {
-  pendingTest: { init: null, resetOn: ['scene'] },
   expositionsDesLies: { init: [], resetOn: ['combatStart'] },
   pendingAttack: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingSiegeAim: { init: null, resetOn: ['scene', 'combatStart'] },

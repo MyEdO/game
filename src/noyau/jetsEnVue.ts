@@ -67,6 +67,7 @@ import {
   type CeQueTeste,
   type JetDeTest,
   type OpposedResult,
+  auDRRequis,
   type OrigineDuJet,
   palierDuJet,
   probabiliteDeReussite,
@@ -147,7 +148,7 @@ import { ventsAnnonces } from './combatOrParty';
 import { RULE_REF, type CodexTarget } from '../engine/ruleRefs';
 import { nomEnVue, porteurEnVue } from './visionDuGroupe';
 import { drDuPorteur } from '../engine/apportsDeLaFiche';
-import { designeDuSujet, drDeLaDifficulte } from './ligneDeJet';
+import { drDeLaDifficulte } from './ligneDeJet';
 import { partieDuPorteur, porteurDuJet } from './soldeDuJet';
 import type { MenaceId } from '../engine/menace';
 import { mancheOpposeeDeTaverneEnVue } from './tavernFlow';
@@ -750,6 +751,8 @@ export type LigneDeJet = DonneesDeLigne & {
 /** Une ligne telle que son lecteur la pose, avant ce que le groupe en voit : une ligne masquée garde son Test jeté
  *  (`jete`), que le groupe ne voit pas encore. */
 type LigneLue = DonneesDeLigne & { id?: string; objet?: string; porteur?: string; masque?: boolean; reference?: ReferenceDeJet | null; faits?: FaitApplique[]; jete?: TestJete;
+  /** L'étape dont elle est le jet, quand `id` ne la nomme pas (`lireEtape`). */
+  slot?: string;
   /** La valeur bornée et les modificateurs de DR dont `cible` est le seuil, avant le jet. */
   annonce?: { target: number; drComptes: number } };
 
@@ -808,9 +811,6 @@ export const libelleDuSoin = (test: TestDeSoin, cat: Catalogue, mode?: HealMode)
 
 /** Le libellé de ligne d'un Test que nomme une règle (`TestNomme`) : sa Compétence. */
 const libelleDuTestNomme = (test: Pick<TestNomme, 'skill'>, cat: Catalogue): string => refLabel('skills', test.skill, undefined, cat);
-
-/** Le libellé de ligne du Test d'un `pendingTest` : la Compétence affichée, à défaut le libellé de l'ouvreur. */
-export const libelleDuTestDeScene = (pt: { skill?: string; label: string }): string => pt.skill ?? pt.label;
 
 /** Ce que nomme la ligne du Test d'incantation du `sort` d'id `spellId` : la Compétence testée (`castInfo`), et le sort. LDB 40 l.13 ; LDB 46 l.22-24 */
 const referencesDIncantation = (sort: SpellLike | undefined, spellId: string): { reference: ReferenceDeJet | null; sort: ReferenceDeSort } =>
@@ -946,18 +946,19 @@ function surLaReussite(s: Jeu & Partial<CatalogueDeLaPartie>, qui: string, x: Te
 }
 
 /** Ce qui pèse sur le DR du Test `x` de `qui`, chaque part nommée : sa Difficulté au cœur qui la compte au DR, ses modificateurs
- *  déclarés (`modsDR`), puis ceux de toute issue de la fiche du porteur (`drDuPorteur`) ; le jet posé `r` en garde la
+ *  déclarés (`modsDR`), ceux de l'outil d'un Test raté (`drSiRate`), puis ceux de toute issue de la fiche du porteur (`drDuPorteur`) ; le jet posé `r` en garde la
  *  somme (`drDeSequelle`), seule dite quand le porteur a changé depuis. CRB 024 l.58-63 ; CRB 042 l.13 ; MyEdO/game#7024 */
 function surLeDR(
   s: Jeu & Partial<CatalogueDeLaPartie>, qui: string | null | undefined,
-  x: TestEnVue & { difficulty?: Difficulty; modsDR?: LigneDeDR[] },
-  r: Pick<TestResult, 'drDeSequelle'> | null, cat: Catalogue,
+  x: TestEnVue & { difficulty?: Difficulty; modsDR?: LigneDeDR[]; drSiRate?: LigneDeDR[] },
+  r: Pick<TestResult, 'drDeSequelle'> & Pick<CascadeRoll, 'drSiRate'> | null, cat: Catalogue,
 ): LigneDeDR[] {
   const duPorteur = partsDuPorteur(s, qui, x, cat).toute;
   const compte = r ? r.drDeSequelle ?? 0 : null;
   return [
     ...drDeLaDifficulte(x.difficulty, cat),
     ...(x.modsDR ?? []),
+    ...(r?.drSiRate ? x.drSiRate ?? [] : []),
     ...(compte === null || compte === sommeDesModificateursDR(duPorteur) ? duPorteur : compte === 0 ? [] : [{ label: t('jet.duPorteur'), dr: compte, famille: 'jet' as const, ref: RULE_REF['difficulte-et-modificateurs-du-personnage'] }]),
   ];
 }
@@ -1185,10 +1186,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     ];
     return vue('fuite', lignes);
   },
-  test: (s, cat) => {
-    const p = s.pendingTest;
-    return p && vue('test', [ligne(p.actorId, libelleDuTestDeScene(p), p.roll != null ? { ...cibleMesuree(p), roll: p.roll, sl: p.sl, success: p.success } : null, p, { reference: referenceDuSujet(p.sujet), mods: p.mods, modsDR: surLeDR(s, p.actorId, { ...p, teste: designeDuSujet(p.sujet) }, p.roll != null ? p : null, cat), sources: p.sources, support: p.support }, cat)]);
-  },
   manoeuvreDuNavire: (s, cat) => s.pendingShipManeuver && vue('manoeuvreDuNavire', rangees(manoeuvreSansTest(s) ? [] : s.pendingShipManeuver.participants, (p) => rangeeDEquipage(s, p, cat))),
   tirDeBatterie: (s, cat) => {
     const p = s.pendingShipBattery;
@@ -1332,9 +1329,10 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
   if (step.refus != null) return [];
   if (step.target != null) {
     const r = jete(step.result);
+    const reussi = r && { ...r, success: auDRRequis(r, step.requireSL ?? 0) };
     const annoncee = etapeAnnoncee(s, step, cat);
     const poste = step.actorId && porteurEnVue(s, step.actorId) ? posteDeLEtape(step.stake, cat) : undefined;
-    const reponse = [{ ...(poste ? { poste } : {}), ...(step.porteurDuMonde ? { porteur: step.porteurDuMonde } : {}), ...ligne(step.actorId, step.rollLabel, jetPropre(r, !!step.meta?.opposed, step.forcee, cat), annoncee, { reference: referenceDuSujet(step.teste), ...(step.evaluation === 'seuil' ? { seuil: step.verdict } : {}), mods: annoncee.mods, modsDR: surLeDR(s, step.actorId, step, r, cat), sources: cibleMesuree(step).sources, support: step.support, forcee: step.forcee, critique: !!r && tablesPosees().critiques[step.kind]?.(s, step, cat) }, cat), ...faitsPublies(s, step, faitsDeLEtape(s, step)) },
+    const reponse = [{ slot: step.id, ...(poste ? { poste } : {}), ...(step.porteurDuMonde ? { porteur: step.porteurDuMonde } : {}), ...ligne(step.actorId, step.rollLabel, jetPropre(reussi, !!step.meta?.opposed, step.forcee, cat), annoncee, { reference: referenceDuSujet(step.teste), ...(step.evaluation === 'seuil' ? { seuil: step.verdict } : {}), mods: annoncee.mods, modsDR: surLeDR(s, step.actorId, step, r, cat), sources: cibleMesuree(step).sources, support: step.support, forcee: step.forcee, critique: !!r && tablesPosees().critiques[step.kind]?.(s, step, cat) }, cat), ...faitsPublies(s, step, faitsDeLEtape(s, step)) },
       ...(step.second ? [ligne(step.actorId, step.second.label, secondReadOf(step.second, r) ?? null, step.second, { reference: referenceDuSujet(step.second.teste), forcee: step.forcee }, cat)] : [])];
     return [courante || step.meta?.opposed ? opposeDEtape(s, step, reponse, r, step.base, cat) : vue('cascade', reponse, null, undefined, estEtendue(step) ? 'etendu' : undefined)];
   }
@@ -1406,7 +1404,7 @@ export function libelleDeLaLigne(m: Pick<ModLine, 'label' | 'by'>): string {
 export function jetsEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): JetEnVue[] {
   return jetsLus(s).filter((j) => j.lignes.length).map((lu) => ({ ...lu, lignes: lignesSousLesPrises(s, lu) })).map((j) => ({
     ...j,
-    lignes: j.lignes.map(({ id, masque, reference, faits, jete: _jete, annonce: _annonce, ...l }, i): LigneDeJet => {
+    lignes: j.lignes.map(({ id, masque, reference, faits, jete: _jete, annonce: _annonce, slot: _slot, ...l }, i): LigneDeJet => {
       const porteurHorsDeVue = l.qui !== null && !porteurEnVue(s, l.qui);
       const qui = porteurHorsDeVue ? null : l.qui;
       const quiUnique = qui && j.lignes.filter((r) => r.qui === qui).length === 1 ? qui : null;
@@ -1436,7 +1434,7 @@ function lignesSousLesPrises(s: Jeu & Partial<CatalogueDeLaPartie>, j: JetLuEnVu
   return j.lignes.map((l) => {
     if (l.genre !== 'test' || l.jet || l.masque || l.qui === null || !l.annonce || vues.has(l.qui)) return l;
     vues.add(l.qui);
-    const prises = FLOWS[j.flux].prisesEnAttente(() => s, l.id ?? l.qui);
+    const prises = FLOWS[j.flux].prisesEnAttente(() => s, l.slot ?? l.id ?? l.qui);
     if (prises?.porteur !== l.qui || !prises.sources.length) return l;
     const cat = catalogueDu(s);
     const policy = getTestPolicy(cat);

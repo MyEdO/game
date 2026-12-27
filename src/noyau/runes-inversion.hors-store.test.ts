@@ -32,6 +32,7 @@ import { soldeAttendu } from './soldeDuJet';
 import { PASSE } from './laissezPasser.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { corruptionDue } from './corruptionDue.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const CATS = { '4e': catalogueAvec({}, { regles: {}, coeur: '4e' }), '5e': catalogueAvec({}, { regles: {}, coeur: '5e' }) } as const;
 type Coeur = keyof typeof CATS;
@@ -66,7 +67,7 @@ function auCombat(coeur: Coeur, combatants: Combatant[], ...faces: number[]): Ba
   poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 50 })));
   return banc;
 }
-type FluxMono = 'attaque' | 'defense' | 'incantation' | 'cascadeEnBande' | 'test' | 'cascade' | 'opposition';
+type FluxMono = 'attaque' | 'defense' | 'incantation' | 'cascadeEnBande' | 'cascade' | 'opposition';
 /** Lance le jet du flux `flux`, l'inverse s'il l'offre, et rend le dé retenu. */
 function joue(banc: Banc, flux: FluxMono, de: () => number | null | undefined, pid?: string): number | null | undefined {
   const { getState: get, setState: set } = banc;
@@ -153,10 +154,10 @@ describe.each(COEURS)('le jet du porteur, cœur %s', (coeur) => {
   it('Royauté : Charme, Intimidation et Commandement envers un nain s’inversent, ni un autre Test ni un autre peuple (DPG 34 l.249)', () => {
     const social = (skill: string, groupe: 'nain' | 'elfe', ...runes: string[]) => {
       const banc = ouvrirLeBanc({ catalogue: CATS[coeur] });
-      banc.setState({ battle: null, scene: emptyScene('forge', 6, 4), party: [corps('h', 0, grave('amulette', runes), { skills: [{ id: skill, advances: 5 }] as Combatant['skills'] })], pendingTest: null, pendingCascade: null });
+      banc.setState({ battle: null, scene: emptyScene('forge', 6, 4), party: [corps('h', 0, grave('amulette', runes), { skills: [{ id: skill, advances: 5 }] as Combatant['skills'] })], pendingCascade: null });
       poserBattleRng(deDeLaPartie(desEnSuite([82], { ensuite: 50 })));
       runFlow(banc.getState, banc.setState, testFlow({ skill: { id: skill }, vsGroups: [groupe] }, EMPTY_FLOW, EMPTY_FLOW));
-      return joue(banc, 'test', () => banc.getState().pendingTest?.roll);
+      return joue(banc, 'cascade', () => testOuvert(banc.getState())?.roll, idDuTest(banc.getState()));
     };
     const RUNE = 'rune-maitresse-de-royaute';
     expect([social('charme', 'nain'), ...['charme', 'intimidation', 'commandement', 'ragot'].map((s) => social(s, 'nain', RUNE)), social('charme', 'elfe', RUNE)]).toEqual([82, 28, 28, 28, 82, 82]);

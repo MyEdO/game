@@ -22,6 +22,7 @@ import { testFlow } from './monde/flow';
 import { lireSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { monoStep } from './rollSeam';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const talent = (id: string, matches: NonNullable<Talent['test']>['matches']): Talent =>
@@ -55,8 +56,8 @@ const FLUX: Record<string, (h: Combatant, de: number) => number | null> = {
     const banc = banque(h);
     runFlow(banc.getState, banc.setState, testFlow({ ...ESCALADE, difficulty: 'intermediaire', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     imposerLesD100(de);
-    banc.getState().jetLancer('test');
-    const p = banc.getState().pendingTest!;
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    const p = testOuvert(banc.getState())!;
     return p.success ? p.sl : null;
   },
   cascade: (h, de) => {

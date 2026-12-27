@@ -17,6 +17,7 @@ import { reliefEtToitureDeTest } from '../scenes/test-fixture';
 import type { FlowDeScene as Flow } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';
 import { texteRedige } from '../hote/journal.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 /** Le narratif du paquet de test, et deux documents que la sonde A ouvre l'un après l'autre. */
@@ -55,14 +56,14 @@ const runFlowDeScene = (flow: Flow): void => { runFlow(get, banc.setState, flow)
 
 /** Lance puis valide le Test de scène ouvert. */
 function resoudreLeTest(): void {
-  get().jetLancer('test');
-  get().jetValider('test');
+  get().jetLancer('cascade', idDuTest(get()));
+  get().jetValider('cascade');
 }
 
 beforeEach(() => {
   banc.setState({
     screen: 'campaign', battle: null, mode: 'exploration', party: [heros(1), heros(2)], partyPos: { x: 2, y: 2 },
-    flags: {}, etats: {}, journal: [], dialogue: null, document: null, pendingTest: null, pendingDesignationHeros: null,
+    flags: {}, etats: {}, journal: [], dialogue: null, document: null, pendingDesignationHeros: null,
     pendingExtendedTest: null, pendingCascade: null, scheduledEffects: [],
     campaignNarratif: NARRATIF,
   });
@@ -111,7 +112,7 @@ describe('déclencheurs de la même case (sonde A) : le suivant attend le geste 
   it('nœud `test` : branche, suite du premier, puis le suivant — rien sous la modale', () => {
     banc.setState({ scene: scene([declencheur('t1', sequence(testDeForce(), journal('APRES'))), declencheur('t2', journal('SUIVANT'))]) });
     checkTriggers(get, banc.setState);
-    expect(get().pendingTest).not.toBeNull();
+    expect(testOuvert(get())).not.toBeNull();
     expect(marqueurs()).toEqual([]);
     resoudreLeTest();
     expect(marqueurs()).toEqual(['BRANCHE', 'APRES', 'SUIVANT']);
@@ -124,7 +125,7 @@ describe('action jouée sur un décor : l’horloge et le sort du décor suivent
       usable: { actions: [{ id: 'forcer', label: 'Forcer', temps: { minutes: 30 }, consume: true, flow: testDeForce() }] } }]) } as never);
     const avant = get().gameTime;
     get().jouerAction('caisse', 'forcer');
-    expect(get().pendingTest).not.toBeNull();
+    expect(testOuvert(get())).not.toBeNull();
     expect(get().gameTime, 'l’horloge ne court pas sous la modale').toBe(avant);
     expect(get().scene!.entities.some((e) => e.id === 'caisse')).toBe(true);
     resoudreLeTest();
@@ -177,7 +178,7 @@ describe('le porteur qui s’ouvre dans une séquence d’un autre `purpose` la 
     expect(chute.kind).toBe('chuteDe');
     get().jetImposerLeResultat('cascadeTirage', 1, chute.id); // sans Blessure critique
     get().jetValider('cascade');
-    expect(get().pendingTest).not.toBeNull();
+    expect(testOuvert(get())).not.toBeNull();
     expect(marqueurs(), 'X ne se joue pas sous la modale du Test').toEqual([]);
     resoudreLeTest();
     expect(marqueurs()).toEqual(['BRANCHE', 'APRES']);

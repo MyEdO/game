@@ -16,7 +16,7 @@ import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { fixtureText } from '../i18n/fixtureText';
+import { dataLabel } from '../data/schemas/dataLabel';
 
 export const HERO: Combatant = blessuresSurLeProfil({
   id: 'H', name: 'H', label: 'Héros', kind: 'heros',
@@ -49,8 +49,6 @@ export interface Fixture {
 const P = <T2,>(s: object, k: string): T2 => (s as Record<string, T2>)[k];
 /** Participant d'un Test d'équipage (jet à 3 champs) ; Compétence de Navigation par `propulsionsDuNavire` (MDG 13 l.18-19). */
 const part3 = (id = 'H'): ShipManeuverParticipant => ({ id, roleId: 'mousse', essential: false, interactive: true, cumul: false, contexte: 'equipage', navigation: propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence, result: { roll: 88, target: T, sl: drFixe(-4) } });
-/** Jet à PLAT sur le pending. */
-const flatRead = (k: string) => (s: object) => ({ roll: P<{ roll: number }>(s, k).roll, success: P<{ success: boolean }>(s, k).success });
 /** Participant à 3 champs : la réussite est le d100 propre (≤ cible). */
 const partRead = (get: (s: object) => { roll: number }) => (s: object) => { const r = get(s); return { roll: r.roll, success: r.roll <= T }; };
 /** Tests OPPOSÉS binaires : `def` = jet de l'acteur, `atk` figé, issue `'reussite'`. */
@@ -122,10 +120,6 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
       return { roll: r.attackerRoll, success: r.attackerDetail.success };
     },
   },
-  test: {
-    state: { pendingTest: { sujet: TESTE_DE_TEST, actorId: 'H', label: 'T', skillValue: T, difficulty: 'intermediaire', requireSL: 0, ...rate, onSuccess: [], onFailure: [] } },
-    read: flatRead('pendingTest'),
-  },
   testEtendu: {
     state: { pendingExtendedTest: { actorId: 'H', label: 'X', skillLabel: 'Force', characteristic: 'force', target: T, drCible: 6, total: 0, rounds: [{ id: 'r1', interactive: true, result: { roll: 88, sl: -4, success: false } }] } },
     pid: 'r1',
@@ -136,7 +130,7 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
   },
   // Dés du monde d'une étape : ils tombent, ni réussite ni échec ; la garde lit la valeur posée contre la cible commune.
   lotDeDes: {
-    state: { pendingCascade: cascadeDeTest([{ id: 'l1', kind: 'lotDeDes', worldOwner: true, lot: { lot: { cible: 'milieu' }, participants: [{ id: 'de-1', label: fixtureText('Présence d’un marchand (≤ 90)'), spec: { n: 1, sides: 100 }, value: 88, interactive: true, result: null }] } }]) },
+    state: { pendingCascade: cascadeDeTest([{ id: 'l1', kind: 'lotDeDes', worldOwner: true, lot: { lot: { cible: 'milieu' }, participants: [{ id: 'de-1', label: dataLabel(HERO.label), spec: { n: 1, sides: 100 }, value: 88, interactive: true, result: null }] } }]) },
     pid: 'de-1',
     read: (s) => { const v = P<{ participants: { lot: { participants: { value: number }[] } }[] }>(s, 'pendingCascade').participants[0].lot.participants[0].value; return { roll: v, success: v <= T }; },
   },

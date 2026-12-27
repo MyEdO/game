@@ -13,6 +13,7 @@ import { adresseDeCreation } from '../engine/adresseDeCreation';
 import type { JeuDeRegles } from '../engine/policy';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneDe } from '../engine/modLine.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 const catalogueDeBase = catalogueDuBanc();
 const documents = livreDe(catalogueDeBase);
 const composerLeJeu = (composition: { regles: JeuDeRegles }) => catalogueDeTest({ ...documents, ...composition });
@@ -38,11 +39,11 @@ function ouvrirLeTest(spec: Parameters<typeof testFlow>[0], options: {
     characteristic: spec.skill.id === 'intimidation' ? 'force' : 'sociabilite',
     advances: 5,
   }] : [];
-  banc.setState({ party: [h], pendingTest: null, battle: null });
+  banc.setState({ party: [h], pendingCascade: null, battle: null });
   seedBattleRng(1);
   const int = vi.spyOn(battleRng(), 'int').mockImplementation((_min, max) => max === 100 ? 65 : face ?? max);
   runFlow(banc.getState, banc.setState, testFlow({ difficulty: 'intermediaire', noSupport: true, ...spec }, EMPTY_FLOW, EMPTY_FLOW));
-  return { banc, pt: banc.getState().pendingTest!, int };
+  return { banc, pt: testOuvert(banc.getState())!, int };
 }
 
 const REACTION = { 'social-reaction-au-statut': true } as const;
@@ -57,8 +58,7 @@ describe('Tables sociales — tirées au dé de leur table', () => {
     });
     const { pt, int } = ouvrirLeTest({ skill: { id: 'charme' }, difficulty: 'intermediaire', vsCapricieux: true }, { catalogue });
     expect(int.mock.calls).toEqual([[1, 4]]);
-    expect(pt.capriciousRoll).toBe(4);
-    expect(pt.capriciousDR).toBeUndefined(); // face 4 : « Utiliser le DR indiqué »
+    expect(pt.modsDR).toBeUndefined(); // face 4 : « Utiliser le DR indiqué »
   });
 
   it('Réaction au Statut : un seul tirage, au d2 posé sur la table, « Braver le Statut » annule le mod', () => {
@@ -101,11 +101,11 @@ describe('Opinions extrêmes dans le flux du Test de scène', () => {
     expect(int.mock.calls).toEqual([[1, 10]]);
     expect(ligneDe(pt.mods, refDeRegle('statut'))).toMatchObject({ value: mod, famille: 'jet', ref: refDeRegle('statut') });
     expect(pt).toMatchObject({ base: 50, skillValue: 50 + mod, target: 50 + mod });
-    banc.getState().jetLancer('test');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
     expect(int.mock.calls).toEqual([[1, 10], [1, 100]]);
-    expect(banc.getState().pendingTest).toMatchObject({ roll: 65, success: 65 <= 50 + mod });
-    banc.getState().jetValider('test');
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toMatchObject({ roll: 65, success: 65 <= 50 + mod });
+    banc.getState().jetValider('cascade');
+    expect(testOuvert(banc.getState())).toBeNull();
   });
 
   it.each([

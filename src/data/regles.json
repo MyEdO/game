@@ -8750,6 +8750,30 @@
     }
   },
   {
+    "id": "tests-simples",
+    "type": "regles",
+    "label": "Tests simples",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tests-simples",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "cc041fcea01ddc33"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 149,
+      "note": "LDB 12 l.3-13"
+    }
+  },
+  {
     "id": "tests-opposes",
     "type": "regles",
     "label": "Tests opposés",

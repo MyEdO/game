@@ -21,6 +21,7 @@ import { redigerLEntree } from '../hote/journal';
 import { nomDe } from '../engine/nom';
 import { fenetreDuJeu } from './combatAuto';
 import { libelleDuGeste } from './libelles';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 describe('Dépenses du Momentum au cœur 5e', () => {
   let banc: Banc;
@@ -115,10 +116,10 @@ describe('Dépenses du Momentum au cœur 5e', () => {
     const { H: [M, A] } = combat([herosDeLElan(), herosDeLElan('A')], 1);
     poserLElan(M, 1);
     banc.getState().transmettreLeMomentum(A.id);
-    expect(banc.getState().pendingTest?.sujet.skill?.id, 'prémisse : le Test de Commandement').toBe('commandement');
-    banc.getState().jetLancer('test');
-    banc.getState().jetImposerLeResultat('test', reussi ? 1 : 100);
-    banc.getState().jetValider('test');
+    expect(testOuvert(banc.getState())?.sujet.skill?.id, 'prémisse : le Test de Commandement').toBe('commandement');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', reussi ? 1 : 100, idDuTest(banc.getState()));
+    banc.getState().jetValider('cascade');
     expect([elanDe(vif(M)), elanDe(vif(A))]).toEqual([0, attendu]);
   });
 
@@ -131,9 +132,9 @@ describe('Dépenses du Momentum au cœur 5e', () => {
     expect(offres.map((o) => o.porteurId).sort(), 'un candidat par allié').toEqual([A.id, B.id].sort());
     const { verbe, args } = offres.find((o) => o.porteurId === B.id)!.geste!;
     (s[verbe] as (...a: unknown[]) => void)(...args);
-    banc.getState().jetLancer('test');
-    banc.getState().jetImposerLeResultat('test', 1);
-    banc.getState().jetValider('test');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', 1, idDuTest(banc.getState()));
+    banc.getState().jetValider('cascade');
     expect([elanDe(vif(M)), elanDe(vif(A)), elanDe(vif(B))]).toEqual([0, 0, 1]);
   });
 });

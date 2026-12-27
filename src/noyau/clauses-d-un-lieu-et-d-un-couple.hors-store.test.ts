@@ -39,6 +39,7 @@ import { drFixe } from '../engine/tests.testkit';
 import { finDeSaison } from '../engine/travelStages';
 import { AVAILABILITIES, type ItemInstance } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest } from './testDeScene.testkit';
 
 const CAT = catalogueDuProcessus();
 const CONTEXTE = { auteurId: null, idNeuf: idsDeTest, catalogue: CAT };
@@ -248,9 +249,9 @@ describe('`gesteOffert.cumul` (RM 48 l.83)', () => {
   };
   const suivre = (banc: Banc, roll: number): number | undefined => {
     banc.actions.jouerLeGesteOffert('h', geste(banc).id);
-    banc.getState().jetLancer('test');
-    banc.getState().jetImposerLeResultat('test', roll);
-    banc.getState().jetValider('test');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', roll, idDuTest(banc.getState()));
+    banc.getState().jetValider('cascade');
     draineCascade(banc.getState);
     return membre(banc, 'h').activeEffects?.find((e) => e.gesteOffert)?.gesteOffert?.cumul?.total;
   };

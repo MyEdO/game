@@ -20,6 +20,9 @@ export interface CascadeRoll extends JetPose {
    *  porteuse de la conséquence n'est pas prise, et ce n'est PAS un Test raté (aucun `onOwnTestFailed`).
    *  Posé par `opposedCascadeRoll` seul ; absent partout ailleurs. */
   statuQuo?: true;
+  /** Les DR que l'outil du jeteur a mis dans `sl`, le Test étant raté (`CascadeStep.drSiRate`) : retirés avant que le DR
+   *  ne change, ils se recomptent sur la nouvelle issue. LDB 60 l.22, l.58 */
+  drSiRate?: number;
 }
 /** Sentinel d'owner d'une étape `worldOwner` (seam de jet #275 Décision 3 — désertion, Moral) : aucun
  *  `actorId` à router — `sieges.seatOwns` le reconnaît pour router au siège du monde

@@ -28,6 +28,8 @@ import { herosDeScenario, tousLesHerosDeScenario } from '../scenes/test-scenario
 import { voyageStakeRef } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import type { BuiltCascadeStep } from './stepBrand';
+import type { CascadeStep } from './pendings/cascade';
+import { TEST_DE_SCENE } from './effets/testDuFlux';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import type { GenreDeCascade } from './tablesPosees';
@@ -55,6 +57,7 @@ import type { Jeu } from './etat';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -265,7 +268,7 @@ function groupe(): void {
   const [a, b] = tousLesHerosDeScenario(idsDeTest).slice(0, 2);
   const meneur = { ...a, aiControlled: false, characteristics: { ...a.characteristics, force: 8, agilite: 5 } };
   const automate = { ...b, aiControlled: true, characteristics: { ...b.characteristics, force: 4, agilite: 60 } };
-  set({ party: [meneur, automate], flags: {}, pendingTest: null, pendingExtendedTest: null, pendingForceDoor: null } as never);
+  set({ party: [meneur, automate], flags: {}, pendingCascade: null, pendingExtendedTest: null, pendingForceDoor: null } as never);
 }
 /** Le Sorcier, Langue (Magick) à 10 avances au moins, tenu par le siège local ou conduit par l'IA. */
 function sorcier(aiControlled: boolean): ReturnType<typeof herosDeScenario> {
@@ -302,8 +305,8 @@ describe('#4006 — la sortie d’hôte d’un Test de scène reprend la séquen
 
   it('Test de scène validé : sa branche se joue, puis la séquence parquée est reprise', () => {
     parquerSous({ kind: 'test', test: { characteristic: 'force' }, reussite: posee('branche'), echec: posee('branche') });
-    get().jetLancer('test');
-    get().jetValider('test');
+    get().jetLancer('cascade', idDuTest(get()));
+    get().jetValider('cascade');
     expect(get().flags.branche, 'la suite du Test est jouée').toBe(true);
     reprise();
   });
@@ -383,10 +386,10 @@ describe('#4006 — la sortie d’hôte d’un Test de scène reprend la séquen
     parquerSous({ kind: 'test', test: { characteristic: 'force' }, reussite: interne, echec: interne });
     const meneur = get().party[0];
     seedBattleRng(3);
-    get().jetLancer('test');
-    expect(get().pendingTest?.actorId, 'le Test externe est celui du Meneur').toBe(meneur.id);
-    expect(get().pendingTest?.success, 'précondition : le Test externe est raté (sa clôture `issueDuTest` se joue)').toBe(false);
-    get().jetValider('test');
+    get().jetLancer('cascade', idDuTest(get()));
+    expect(testOuvert(get())?.actorId, 'le Test externe est celui du Meneur').toBe(meneur.id);
+    expect(testOuvert(get())?.success, 'précondition : le Test externe est raté (sa clôture `issueDuTest` se joue)').toBe(false);
+    get().jetValider('cascade');
     expect(get().flags.interne, 'le Test interne s’est joué d’office').toBe(true);
     expect(ratesVus.filter((r) => r.actorId === meneur.id), 'la clôture du Test externe voit encore la séquence parquée').toEqual([{ actorId: meneur.id, sousLaPile: 'Parquée' }]);
     reprise();
@@ -396,7 +399,7 @@ describe('#4006 — la sortie d’hôte d’un Test de scène reprend la séquen
     parquerSous({ kind: 'test', test: { characteristic: 'force' }, reussite: posee('branche'), echec: posee('branche') });
     set({ battle: COMBAT });
     let suite = 0;
-    sortirDeLHote(get, set, { pendingTest: null }, () => { suite++; });
+    sortirDeLHote(get, set, { pendingCascade: null }, () => { suite++; });
     expect(suite, 'la suite est jouée').toBe(1);
     expect(get().pendingCascade, 'le slot est libéré').toBeNull();
     expect(get().suspendedCascades.map((c) => c.title), 'la séquence parquée reste au teardown du combat').toEqual(['Parquée']);
@@ -424,15 +427,15 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
   const pile = () => get().suspendedCascades.map((c) => c.title);
   /** Le Test de Force du Meneur, ouvert par l'applier, joué puis validé par son siège. */
   function jouerLeTestDeForce(): void {
-    expect(get().pendingTest?.actorId, 'le Test ouvert est celui du Meneur').toBe(get().party[0].id);
-    get().jetLancer('test');
-    get().jetValider('test');
+    expect(testOuvert(get())?.actorId, 'le Test ouvert est celui du Meneur').toBe(get().party[0].id);
+    get().jetLancer('cascade', idDuTest(get()));
+    get().jetValider('cascade');
     expect(get().flags.force, 'la branche du Test est jouée').toBe(true);
   }
-  /** La journée reprise une fois depuis son curseur ; la séquence du Test, puis la journée, dénouées une fois chacune. */
+  /** La journée reprise une fois depuis son curseur, et dénouée une fois ; le Test s'est clos au geste qui l'a validé. */
   function journeeDenouee(): void {
     expect(apples, 'l’étape jouée n’est pas rejouée, la suivante est jouée une fois').toBe(2);
-    expect(denouements, 'le Test, puis la journée, dénoués une fois chacun').toEqual(['Force', 'Journée']);
+    expect(denouements, 'la journée, dénouée une fois').toEqual(['Journée']);
     expect(get().suspendedCascades, 'la pile est vide').toEqual([]);
   }
 
@@ -575,13 +578,13 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
     flowOuvert = testDeForce;
     setClotureDeCascade((done) => { if (done) denouements.push(`${done.title}@${apples}`); dispatchCascadeDone(banc.getState, set, done); });
     expect(piloter(KIND_PILOTE_IMBRIQUE), 'rien n’est rendu').toBeUndefined();
-    expect(get().pendingTest?.actorId, 'prémisse : l’applier imbriqué a ouvert le Test du Meneur').toBe(get().party[0].id);
+    expect(testOuvert(get())?.actorId, 'prémisse : l’applier imbriqué a ouvert le Test du Meneur').toBe(get().party[0].id);
     expect(apples, 'ni l’imbriquée ni l’externe ne jouent leur suite par-dessus le Test').toBe(2);
     expect(pile(), 'pile [externe, imbriquée]').toEqual(['Journée', 'Imbriquée']);
     expect(get().pendingCascade?.purpose, 'le Test ouvert tient le slot').toBe('test');
     expect(denouements, 'aucun dénouement avant la clôture du Test').toEqual([]);
     jouerLeTestDeForce();
-    expect(denouements, 'le Test, puis l’imbriquée (3 étapes jouées), puis l’externe (4), une fois chacun').toEqual(['Force@2', 'Imbriquée@3', 'Journée@4']);
+    expect(denouements, 'l’imbriquée (3 étapes jouées), puis l’externe (4), une fois chacune').toEqual(['Imbriquée@3', 'Journée@4']);
     expect(get().suspendedCascades, 'la pile est vide').toEqual([]);
   });
 
@@ -658,9 +661,9 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
     const SEMIS_INCANTATION_SANS_SUITE = 7;
     /** Le Sorcier rejoint le groupe, derrière le Meneur et l'Automate. */
     const rejoint = (w: ReturnType<typeof sorcier>) => { set({ party: [...get().party, w] }); return w; };
-    const CAS: { cas: string; kind: GenreDeCascade; flow: () => Flow; ouverte: string; denouee: string; slotOuvert: () => unknown; clore: () => void }[] = [
-      { cas: 'l’applier ouvre un Test', kind: KIND_OUVRE_FLOW, flow: () => testDeForce, ouverte: 'test', denouee: 'Force', slotOuvert: () => get().pendingCascade?.purpose, clore: jouerLeTestDeForce },
-      { cas: 'l’applier ouvre un Test puis le parque, slot libre', kind: KIND_OUVRE_FLOW_PUIS_QUITTE, flow: () => testDeForce, ouverte: 'test', denouee: 'Force', slotOuvert: () => get().pendingCascade?.purpose, clore: jouerLeTestDeForce },
+    const CAS: { cas: string; kind: GenreDeCascade; flow: () => Flow; ouverte: string; denouee?: string; slotOuvert: () => unknown; clore: () => void }[] = [
+      { cas: 'l’applier ouvre un Test', kind: KIND_OUVRE_FLOW, flow: () => testDeForce, ouverte: 'test', slotOuvert: () => get().pendingCascade?.purpose, clore: jouerLeTestDeForce },
+      { cas: 'l’applier ouvre un Test puis le parque, slot libre', kind: KIND_OUVRE_FLOW_PUIS_QUITTE, flow: () => testDeForce, ouverte: 'test', slotOuvert: () => get().pendingCascade?.purpose, clore: jouerLeTestDeForce },
       { cas: 'l’applier ouvre l’incantation d’un lanceur tenu, validée', kind: KIND_OUVRE_FLOW, flow: () => incanter(rejoint(sorcier(false))), ouverte: 'incantation', denouee: 'Incantation', slotOuvert: () => get().pendingCascade?.participants[get().pendingCascade!.cursor].jet, clore: () => {
         seedBattleRng(SEMIS_INCANTATION_SANS_SUITE);
         get().jetLancer('incantation');
@@ -683,7 +686,7 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
       expect(slotEtPile(), 'la sortie ne reprend rien par-dessus l’ouverte').toEqual(finDeSuite);
       expect(denouements, 'aucun dénouement avant la clôture de l’ouverte').toEqual([]);
       clore();
-      expect(denouements, 'l’ouverte, puis la journée, dénouées une fois chacune').toEqual([denouee, 'Journée']);
+      expect(denouements, 'l’ouverte, puis la journée, dénouées une fois chacune').toEqual([...(denouee ? [denouee] : []), 'Journée']);
       laParqueeReprend(['p1', 'j1', 'suite-fin', 'j2']);
     });
 
@@ -696,7 +699,7 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
       laParqueeReprend(['p1', 'j1', 'j2', 'suite-fin']);
     });
 
-    it('l’hôte AU CURSEUR de sa séquence : le Test que l’applier ouvre la rejoint derrière l’hôte, elle puis la journée dénouées une fois chacune, puis la séquence parquée d’avant', () => {
+    it('l’hôte AU CURSEUR de sa séquence : le Test que l’applier ouvre passe devant elle, elle se dénoue, puis la journée, puis la séquence parquée d’avant', () => {
       flowOuvert = testDeForce;
       const meneur = get().party[0];
       startCascade(get, set, { title: 'Parquée', purpose: 'affichage', steps: [
@@ -704,23 +707,24 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
         displayStep({ id: 'p2', kind: KIND_INERTE, actorId: meneur.id, label: fixtureText('Reste') })!,
       ] });
       get().jetValider('cascade');
-      runFlow(get, set, { kind: 'test', test: { characteristic: 'force' }, reussite: posee('hote'), echec: posee('hote') });
-      expect(slotEtPile(), 'prémisse : l’hôte au curseur de sa séquence, la séquence d’avant parquée à son curseur').toEqual({ slot: ['Force', 0], pile: [['Parquée', 1]] });
-      get().jetLancer('test');
+      const lanceur = rejoint(sorcier(false));
+      lanceur.characteristics.force = 5; // le Test de Force reste au Meneur
+      runFlow(get, set, incanter(lanceur));
+      expect(slotEtPile(), 'prémisse : l’hôte au curseur de sa séquence, la séquence d’avant parquée à son curseur').toEqual({ slot: ['Incantation', 0], pile: [['Parquée', 1]] });
       let retour: ReturnType<typeof openSequence>;
       let finDeSuite: ReturnType<typeof slotEtPile> | undefined;
-      sortirDeLHote(banc.getState, set, { pendingTest: null }, () => {
+      sortirDeLHote(banc.getState, set, { pendingCast: null }, () => {
         retour = piloter(KIND_OUVRE_FLOW);
         finDeSuite = slotEtPile();
         joues.push('suite-fin');
       });
       expect(retour!, 'rien n’est rendu').toBeUndefined();
-      expect(finDeSuite, 'en fin de suite, l’hôte encore au curseur, la journée parquée au-dessus de la séquence d’avant').toEqual({ slot: ['Force', 0], pile: [['Parquée', 1], ['Journée', 1]] });
-      expect(slotEtPile(), 'le Test ouvert rejoint la séquence de l’hôte, au curseur derrière lui').toEqual({ slot: ['Force', 1], pile: [['Parquée', 1], ['Journée', 1]] });
-      expect(denouements, 'aucun dénouement avant la clôture du Test ouvert').toEqual([]);
+      expect(finDeSuite, 'en fin de suite, le Test au slot, l’hôte encore au curseur de sa séquence, sous la journée').toEqual({ slot: ['Force', 0], pile: [['Parquée', 1], ['Incantation', 0], ['Journée', 1]] });
+      expect(slotEtPile(), 'l’hôte validé, sa séquence allée au bout quitte la pile').toEqual({ slot: ['Force', 0], pile: [['Parquée', 1], ['Journée', 1]] });
+      expect(denouements, 'la séquence de l’hôte est dénouée, la journée attend').toEqual(['Incantation']);
       expect(joues, 'ordre des étapes jouées').toEqual(['p1', 'j1', 'suite-fin']);
       jouerLeTestDeForce();
-      expect(denouements, 'la séquence de l’hôte, puis la journée, dénouées une fois chacune').toEqual(['Force', 'Journée']);
+      expect(denouements, 'la journée, dénouée une fois à son tour').toEqual(['Incantation', 'Journée']);
       laParqueeReprend(['p1', 'j1', 'suite-fin', 'j2']);
     });
   });
@@ -783,37 +787,38 @@ describe('#4075 — borne : une révélation émise sous une séquence au slot h
   });
 });
 
-describe('#3981 — la clôture d’un jet hôte hors combat rend le slot à son état d’avant', () => {
+describe('#3981 — la clôture d’un Test de scène hors combat rend le slot à son état d’avant', () => {
   beforeEach(groupe);
   const testDeForce: Flow = { kind: 'test', test: { characteristic: 'force' }, reussite: posee('force'), echec: posee('force') };
+  const nom = (s: CascadeStep) => (s.kind === TEST_DE_SCENE ? 'test' : s.id);
   const note = () => displayStep({ id: 'note', kind: KIND_INERTE, actorId: get().party[0].id, label: fixtureText('Note') })!;
 
   it('une séquence [hôte test, note] arrive à `note` après `jetValider(\'test\')`', () => {
     runFlow(get, set, testDeForce);
     startCascade(get, set, { title: 'Suite', purpose: 'test', steps: [note()] });
-    expect(get().pendingCascade?.participants.map((s) => s.jet ?? s.id), 'prémisse : la séquence porte l’hôte puis la note').toEqual(['test', 'note']);
-    get().jetLancer('test');
-    get().jetValider('test');
+    expect(get().pendingCascade?.participants.map((s) => nom(s)), 'prémisse : la séquence porte le Test puis la note').toEqual(['test', 'note']);
+    get().jetLancer('cascade', idDuTest(get()));
+    get().jetValider('cascade');
     expect(get().flags.force, 'la branche du Test est jouée').toBe(true);
     const slot = get().pendingCascade;
     expect(slot?.participants[slot.cursor]?.id, 'le curseur est posé sur la note').toBe('note');
-    expect(get().pendingTest).toBeNull();
+    expect(testOuvert(get())).toBeNull();
   });
 
   it('une cascade « Autre » suspendue par `openSkillTest` revient au slot après la clôture du Test', () => {
     startCascade(get, set, { title: 'Autre', purpose: 'affichage', steps: [note()] });
     runFlow(get, set, testDeForce);
     expect(get().suspendedCascades.map((c) => c.title), 'prémisse : « Autre » est suspendue sous le Test').toEqual(['Autre']);
-    get().jetLancer('test');
-    get().jetValider('test');
+    get().jetLancer('cascade', idDuTest(get()));
+    get().jetValider('cascade');
     expect(get().pendingCascade?.title, '« Autre » tient le slot').toBe('Autre');
     expect(get().suspendedCascades).toEqual([]);
   });
 
   it('un Test seul se ferme : slot vide, pile vide', () => {
     runFlow(get, set, testDeForce);
-    get().jetLancer('test');
-    get().jetValider('test');
+    get().jetLancer('cascade', idDuTest(get()));
+    get().jetValider('cascade');
     expect(get().pendingCascade).toBeNull();
     expect(get().suspendedCascades).toEqual([]);
   });
@@ -821,8 +826,8 @@ describe('#3981 — la clôture d’un jet hôte hors combat rend le slot à son
     runFlow(get, set, { ...testDeForce, reussite: posee('x'), echec: posee('x') });
     const jet = monoStep({ id: 'jet-auto', kind: KIND_VOIT_LES_FLAGS, actor: get().party[1], label: fixtureText('Jet auto'), difficulty: 'intermediaire', stake: voyageStakeRef('equipage-progression'), ligne: { valeur: 50 }, teste: TESTE_DE_TEST })!;
     startCascade(get, set, { title: 'Suite', purpose: 'test', steps: [jet] });
-    get().jetLancer('test');
-    get().jetValider('test');
+    get().jetLancer('cascade', idDuTest(get()));
+    get().jetValider('cascade');
     expect(flagsVus, 'le jet d’office s’applique une fois, sur l’état que la branche a produit').toEqual([{ x: true }]);
     expect(get().pendingCascade, 'la séquence allée au bout est dénouée').toBeNull();
   });
@@ -831,75 +836,67 @@ describe('#3981 — la clôture d’un jet hôte hors combat rend le slot à son
     const testB: Flow = { ...testDeForce, reussite: posee('B'), echec: posee('B') };
     runFlow(get, set, { ...testDeForce, reussite: testB, echec: testB });
     startCascade(get, set, { title: 'Suite', purpose: 'test', steps: [note()] });
-    get().jetLancer('test');
-    get().jetValider('test');
+    get().jetLancer('cascade', idDuTest(get()));
+    get().jetValider('cascade');
     const slot = get().pendingCascade!;
-    expect(slot.participants.map((s) => s.jet ?? s.id), 'B s’insère juste derrière A').toEqual(['test', 'test', 'note']);
+    expect(slot.participants.map((s) => nom(s)), 'B s’insère juste derrière A').toEqual(['test', 'test', 'note']);
     expect(slot.cursor, 'le curseur est posé sur B').toBe(1);
-    get().jetLancer('test');
-    get().jetValider('test');
+    get().jetLancer('cascade', idDuTest(get()));
+    get().jetValider('cascade');
     expect(get().flags.B, 'la branche de B est jouée').toBe(true);
     const apres = get().pendingCascade!;
     expect(apres.participants[apres.cursor]?.id, 'le curseur est posé sur la note').toBe('note');
-    expect(get().pendingTest).toBeNull();
+    expect(testOuvert(get())).toBeNull();
   });
 
-  it('#4429 — un hôte DERNIER dont la branche ouvre un Test : B suit l’hôte dans la MÊME séquence, qui se dénoue une fois à la fin', () => {
-    const denouees: { titre: string; etapes: string[] }[] = [];
-    setClotureDeCascade((done) => {
-      if (done) denouees.push({ titre: done.title, etapes: done.participants.map((s) => `${s.jet ?? s.id}${s.committed ? '[C]' : ''}`) });
-      dispatchCascadeDone(banc.getState, set, done);
-    });
+  it('#4429 — un Test DERNIER dont la branche ouvre un Test : B suit le Test dans la MÊME séquence', () => {
     const testB: Flow = { ...testDeForce, reussite: posee('B'), echec: posee('B') };
     runFlow(get, set, { ...testDeForce, reussite: testB, echec: testB });
     const hote = get().pendingCascade!;
-    expect(hote.participants.map((s) => s.jet ?? s.id), 'prémisse : l’hôte est la dernière étape de sa séquence').toEqual(['test']);
-    get().jetLancer('test');
-    get().jetValider('test');
+    expect(hote.participants.map((s) => nom(s)), 'prémisse : le Test est la dernière étape de sa séquence').toEqual(['test']);
+    get().jetLancer('cascade', idDuTest(get()));
+    get().jetValider('cascade');
     const slot = get().pendingCascade!;
-    expect(slot.title, 'la séquence de l’hôte tient le slot').toBe(hote.title);
-    expect(slot.participants.map((s) => `${s.jet ?? s.id}${s.committed ? '[C]' : ''}`), 'l’hôte validé, B derrière lui').toEqual(['test[C]', 'test']);
-    expect(slot.participants[0].id, 'l’hôte est la même étape').toBe(hote.participants[0].id);
+    expect(slot.title, 'la séquence de le Test tient le slot').toBe(hote.title);
+    expect(slot.participants.map((s) => `${nom(s)}${s.committed ? '[C]' : ''}`), 'le Test validé, B derrière lui').toEqual(['test[C]', 'test']);
+    expect(slot.participants[0].id, 'le Test est la même étape').toBe(hote.participants[0].id);
     expect(slot.cursor, 'le curseur est posé sur B').toBe(1);
-    expect(denouees, 'aucun dénouement tant que B attend').toEqual([]);
-    get().jetLancer('test');
-    get().jetValider('test');
+    get().jetLancer('cascade', idDuTest(get()));
+    get().jetValider('cascade');
     expect(get().flags.B, 'la branche de B est jouée').toBe(true);
     expect(get().pendingCascade, 'la séquence allée au bout quitte le slot').toBeNull();
-    expect(denouees, 'la séquence se dénoue une fois, l’hôte et B validés').toEqual([{ titre: hote.title, etapes: ['test[C]', 'test[C]'] }]);
   });
 
-  it('#4429 — aucun état publié ne pose le curseur sur un hôte orphelin : sortie d’hôte suivie d’étapes (#1852 cond. 3)', () => {
+  it('#4429 — aucun état publié ne pose le curseur sur un Test orphelin : sortie d’hôte suivie d’étapes (#1852 cond. 3)', () => {
     runFlow(get, set, testDeForce);
     startCascade(get, set, { title: 'Suite', purpose: 'test', steps: [note()] });
-    get().jetLancer('test');
-    expect(orphelinsPublies(banc.subscribe, () => get().jetValider('test')), 'le slot se vide et l’hôte se valide dans le MÊME état').toEqual([]);
+    get().jetLancer('cascade', idDuTest(get()));
+    expect(orphelinsPublies(banc.subscribe, () => get().jetValider('cascade')), 'le slot se vide et le Test se valide dans le MÊME état').toEqual([]);
     expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.id, 'prémisse : la sortie a mené à la note').toBe('note');
   });
 
-  /** L'hôte appendu hors du curseur n'a pas la main (#6586) : ses verbes sont refusés et l'étape au curseur n'est pas
+  /** Le Test appendu hors du curseur n'a pas la main (#6586) : ses verbes sont refusés et l'étape au curseur n'est pas
    *  appliquée à sa place ; elle jouée, l'hôte prend le curseur et sa branche se joue. */
   const hoteHorsDuCurseur = (auCurseur: BuiltCascadeStep) => {
     startCascade(get, set, { title: 'Avant', purpose: 'test', steps: [auCurseur] });
     runFlow(get, set, { ...testDeForce, reussite: posee('x'), echec: posee('x') });
-    expect(get().pendingCascade?.participants.map((s) => s.jet ?? s.id), 'prémisse : l’hôte est appendu derrière le curseur').toEqual([auCurseur.id, 'test']);
+    expect(get().pendingCascade?.participants.map((s) => nom(s)), 'prémisse : le Test est appendu derrière le curseur').toEqual([auCurseur.id, 'test']);
     const sequence = get().pendingCascade!.participants.map((s) => s.id);
-    get().jetLancer('test');
-    get().jetValider('test');
-    expect(get().pendingTest?.roll ?? null, 'le Test hors du curseur ne se lance pas').toBeNull();
+    get().jetLancer('cascade', sequence[1]);
+    expect(get().pendingCascade?.participants[1].result ?? null, 'le Test hors du curseur ne se lance pas').toBeNull();
     expect(get().flags.x, 'sa branche attend').toBeUndefined();
     expect(apples, 'l’étape au curseur n’est pas appliquée à la place de l’hôte').toBe(0);
     const slot = get().pendingCascade;
     expect(slot?.title, 'le slot « Avant » est conservé').toBe('Avant');
     expect([slot?.participants.map((s) => s.id), slot?.cursor], 'la séquence est intacte, le curseur sur son étape').toEqual([sequence, 0]);
     avanceEtapeCascade(get);
-    expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.jet, 'l’hôte prend le curseur').toBe('test');
+    expect(testOuvert(get())?.id, 'le Test prend le curseur').toBe(sequence[1]);
     avanceEtapeCascade(get);
     expect(get().flags.x, 'la branche du Test est jouée').toBe(true);
-    expect(get().pendingTest).toBeNull();
+    expect(testOuvert(get())).toBeNull();
   };
-  it('un hôte derrière une note au curseur attend la note', () => hoteHorsDuCurseur(note()));
-  it('un hôte derrière un jet du meneur non lancé attend ce jet, et sa branche n’est pas perdue', () => hoteHorsDuCurseur(
+  it('un Test derrière une note au curseur attend la note', () => hoteHorsDuCurseur(note()));
+  it('un Test derrière un jet du meneur non lancé attend ce jet, et sa branche n’est pas perdue', () => hoteHorsDuCurseur(
     monoStep({ id: 'jet-meneur', kind: KIND_INERTE, actor: get().party[0], label: fixtureText('Jet meneur'), difficulty: 'intermediaire', stake: voyageStakeRef('equipage-progression'), ligne: { valeur: 50 }, teste: TESTE_DE_TEST })!,
   ));
 
@@ -912,8 +909,8 @@ describe('#3981 — la clôture d’un jet hôte hors combat rend le slot à son
       runFlow(get, set, testDeForce);
       const jet = monoStep({ id: 'jet-auto', kind: KIND_VOIT_LES_FLAGS, actor: get().party[1], label: fixtureText('Jet auto'), difficulty: 'intermediaire', stake: voyageStakeRef('equipage-progression'), ligne: { valeur: 50 }, teste: TESTE_DE_TEST })!;
       startCascade(get, set, { title: 'Interne', purpose: 'test', steps: [jet] });
-      get().jetLancer('test');
-      get().jetValider('test');
+      get().jetLancer('cascade', idDuTest(get()));
+      get().jetValider('cascade');
       expect(flagsVus, 'prémisse : la séquence interne est allée au bout').toHaveLength(1);
       pendantLaSuite.push(get().suspendedCascades.map((c) => c.title));
     });

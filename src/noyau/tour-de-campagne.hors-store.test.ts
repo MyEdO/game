@@ -1244,7 +1244,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
     const o = tourDUnGroupeIvre(1300);
     try {
       resoudreAuSiege(o);
-      expect(videEnTenantLeTour(o)).toEqual(['jetDeTestDeScene', 'dessoulage']);
+      expect(videEnTenantLeTour(o)).toEqual(['testDeScene', 'dessoulage']);
       expect(issuesDuTest(o), 'le Test, joué une fois').toHaveLength(1);
     } finally {
       o.partie.fermer();
@@ -1255,7 +1255,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
     const o = tourDUnGroupeIvre(120);
     try {
       resoudreAuSiege(o);
-      expect(videEnTenantLeTour(o)).toEqual(['jetDeTestDeScene', 'dessoulage']);
+      expect(videEnTenantLeTour(o)).toEqual(['testDeScene', 'dessoulage']);
       expect(issuesDuTest(o), 'le Test, joué une fois').toHaveLength(1);
     } finally {
       o.partie.fermer();

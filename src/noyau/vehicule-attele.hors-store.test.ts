@@ -43,6 +43,7 @@ import { tableDesProblemes } from './problemeDeVehicule';
 import type { SceneEntity } from './monde/scene';
 import { HORIZON_DE_BENEFICE, valeurDeLaManoeuvre } from './monde/aiSpellValue';
 import { fermeturesDuFlux } from './verbesOuverts';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const SOURCE = { book: 'LDB', page: 0 };
 const feuille = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: liste } });
@@ -1303,8 +1304,8 @@ describe('un véhicule incontrôlable', () => {
     expect(secours(), 'à terre, il n’y peut rien').toEqual([]);
     g().prendreLaStation('char', 'conduite');
     expect(lu('frappeur').station).toBe('conduite');
-    expect(g().pendingTest?.sujet.skill?.id, 'il y saute en marche').toBe('athletisme');
-    lesDesA(5, 1, () => { g().jetLancer('test'); g().jetValider('test'); });
+    expect(testOuvert(g())?.sujet.skill?.id, 'il y saute en marche').toBe('athletisme');
+    lesDesA(5, 1, () => { g().jetLancer('cascade', idDuTest(g())); g().jetValider('cascade'); });
     banc.abandonner();
     aLui('frappeur');
     expect(secours()).toEqual([['frappeur', true]]);

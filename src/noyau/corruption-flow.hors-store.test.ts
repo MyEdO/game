@@ -32,6 +32,7 @@ import type { ExposureLevel } from '../engine/corruption';
 import type { EntreeDuJournal } from '../engine/journal';
 import { actorIn } from './monde/combatants';
 import { corruptionDue, corruptionsDues, poserLeDeDeCorruption, reniementAPoser, reniementDu, trancherLeReniement } from './corruptionDue.testkit';
+import { cascadeDuTest, idDuTest, testOuvert } from './testDeScene.testkit';
 
 const REGLES_DE_CORRUPTION = LIVRE_DE_CORRUPTION['regles.json'].map((r) => r.id === 'influences-corruptrices'
   ? { ...r, tests: r.tests?.map((test) => test.id === 'spirituelle' ? { ...test, label: 'Test du catalogue de la partie' } : test) }
@@ -49,7 +50,7 @@ function party2() {
 }
 
 beforeEach(() => {
-  banc.setState({ catalogue: catalogueDeCorruption(), battle: null, party: [], journal: [], pendingCascade: null, suspendedCascades: [], pendingTest: null });
+  banc.setState({ catalogue: catalogueDeCorruption(), battle: null, party: [], journal: [], pendingCascade: null, suspendedCascades: [] });
   banc.getState().ensemencerLeTirage(13);
 });
 
@@ -243,7 +244,7 @@ describe('le Test de Corruption dû s’annonce par le jalon `corruption` (#7074
       expect(tranche.length, 'l’oracle n’est pas vide').toBeGreaterThan(0);
 
       const jumeau = ouvrirLeBanc();
-      jumeau.setState({ catalogue: banc.getState().catalogue, party: [], journal: [], pendingCascade: null, suspendedCascades: [], pendingTest: null });
+      jumeau.setState({ catalogue: banc.getState().catalogue, party: [], journal: [], pendingCascade: null, suspendedCascades: [] });
       const e = ennemi();
       surLaBataille(jumeau, e);
       expect(tranche).toEqual(crochetsDeCorruption(jumeau.getState, jumeau.setState).onCorruptionExposure(e, { niveau: 'mineure', auteurId: null }, 'physique'));
@@ -436,15 +437,15 @@ describe('Sombre Pacte (LDB 19 l.17)', () => {
     a.fortune = 0; // aucune Chance — le Pacte marche quand même
     banc.setState({
       party,
-      pendingTest: {
+      pendingCascade: cascadeDuTest({
         sujet: TESTE_DE_TEST, actorId: a.id, label: 'Test important', skillValue: 40,
         difficulty: 'intermediaire', requireSL: 0, target: 40,
         roll: 95, sl: -6, success: false, isDouble: false, rerolled: true, onSuccess: [], onFailure: [],
-      } as never,
+      } as never),
     });
     banc.getState().ensemencerLeTirage(1); // reseed JUSTE avant la relance → d100 déterministe (indépendant du setup)
-    banc.getState().jetPactiser('test');
-    const pt = banc.getState().pendingTest as { roll?: number } | null;
+    banc.getState().jetPactiser('cascade', idDuTest(banc.getState()));
+    const pt = testOuvert(banc.getState()) as { roll?: number } | null;
     expect(pt?.roll).not.toBe(95); // relancé (seed fixe → valeur stable ≠ 95)
     expect(banc.getState().party.find((h) => h.id === a.id)!.corruption).toBe(1);
   });
@@ -454,15 +455,15 @@ describe('Sombre Pacte (LDB 19 l.17)', () => {
     a.fortune = 0;
     banc.setState({
       party,
-      pendingTest: {
+      pendingCascade: cascadeDuTest({
         sujet: TESTE_DE_TEST, actorId: a.id, label: 'Test', skillValue: 40,
         difficulty: 'intermediaire', requireSL: 0, target: 40,
         roll: 12, sl: 2, success: true, isDouble: false, onSuccess: [], onFailure: [],
-      } as never,
+      } as never),
     });
     banc.getState().ensemencerLeTirage(1); // reseed JUSTE avant la relance → d100 déterministe
-    banc.getState().jetPactiser('test');
-    expect((banc.getState().pendingTest as { roll?: number }).roll, 'le Test réussi a été relancé').not.toBe(12);
+    banc.getState().jetPactiser('cascade', idDuTest(banc.getState()));
+    expect((testOuvert(banc.getState()) as { roll?: number }).roll, 'le Test réussi a été relancé').not.toBe(12);
     expect(banc.getState().party.find((h) => h.id === a.id)!.corruption).toBe(1);
   });
 
@@ -471,17 +472,17 @@ describe('Sombre Pacte (LDB 19 l.17)', () => {
     a.fortune = 0;
     banc.setState({
       party,
-      pendingTest: {
+      pendingCascade: cascadeDuTest({
         sujet: TESTE_DE_TEST, actorId: a.id, label: 'Test', skillValue: 40,
         difficulty: 'intermediaire', requireSL: 0, target: 40,
         roll: 95, sl: -6, success: false, isDouble: false, rerolled: true, onSuccess: [], onFailure: [],
-      } as never,
+      } as never),
     });
     banc.getState().ensemencerLeTirage(1);
-    banc.getState().jetPactiser('test');
-    const apres1 = (banc.getState().pendingTest as { roll?: number }).roll;
-    banc.getState().jetPactiser('test');
-    const apres2 = (banc.getState().pendingTest as { roll?: number }).roll;
+    banc.getState().jetPactiser('cascade', idDuTest(banc.getState()));
+    const apres1 = (testOuvert(banc.getState()) as { roll?: number }).roll;
+    banc.getState().jetPactiser('cascade', idDuTest(banc.getState()));
+    const apres2 = (testOuvert(banc.getState()) as { roll?: number }).roll;
     expect(apres2, 'le 2ᵉ Pacte a re-jeté').not.toBe(apres1);
     expect(banc.getState().party.find((h) => h.id === a.id)!.corruption, 'chaque usage corrompt').toBe(2);
   });

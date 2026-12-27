@@ -28,6 +28,7 @@ import { garderLesFichesDesPnj } from './combatPlacement';
 import { battleRng } from './battleRng';
 import { sourcesDEtats } from './triggeredEffects';
 import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
+import { idDuTest, testOuvert as testDeSceneOuvert } from './testDeScene.testkit';
 
 function espionneEffets(c: Combatant, effets: unknown[]): { lectures: number } {
   const sonde = { lectures: 0 };
@@ -160,16 +161,16 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     const prerolled = resolveCritique('ldb', h, 'brasG', { forcedRoll: 77 });
     expect(prerolled.critique.rangee.id).toBe('epaule-luxee');
     applyCriticalToTarget(h, 'brasG', 0, [], banc.setState, { get, prerolled, suppressReveal: true });
-    get().jetLancer('test');
-    get().jetImposerLeResultat('test', 1);
-    expect(get().pendingTest?.success).toBe(true);
-    get().jetValider('test');
+    get().jetLancer('cascade', idDuTest(get()));
+    get().jetImposerLeResultat('cascade', 1, idDuTest(get()));
+    expect(testDeSceneOuvert(get())?.success).toBe(true);
+    get().jetValider('cascade');
 
     const debut = get().gameTime;
     avancer(banc, 480);
 
     expect(get().gameTime).toBe(debut + 480 * TIME_COST.combatRound);
-    expect(get().pendingTest).toBeNull();
+    expect(testDeSceneOuvert(get())).toBeNull();
     expect(get().pendingCascade).toBeNull();
     expect(porteur(banc, c).conditions).toContainEqual(expect.objectContaining({ id: 'sonne', value: 1, unlockBy: 'medicalAid' }));
     expect(sourcesDEtats(porteur(banc, c), get().catalogue).some((s) => s.key === 'cond:sonne'), 'le Sonné verrouillé n’offre aucun effet de fin de Round : son porteur ne retient pas les Rounds (MyEdO/game#7043)').toBe(false);

@@ -28,6 +28,7 @@ import { avecLaPosition } from './compagnies';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { flowFromEffects } from './monde/flow';
 import type { Jeu } from './etat';
+import { testOuvert } from './testDeScene.testkit';
 
 const hero = (brass = 0): Combatant =>
   withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }), { gold: 0, silver: 0, brass }, idsDeTest);
@@ -47,7 +48,7 @@ const dlg: Dialogue = {
 
 function monter(over: Partial<Jeu> = {}) {
   banc.setState({
-    screen: 'campaign', battle: null, scene: null, mode: 'exploration', flags: {}, journal: [], pendingTest: null,
+    screen: 'campaign', battle: null, scene: null, mode: 'exploration', flags: {}, journal: [], pendingCascade: null,
     party: [hero(12)], dialogueHistory: [],
     dialogue: { dialogue: dlg, nodeId: 'n1', session: 1 },
     ...over,
@@ -61,15 +62,14 @@ describe('dialogue.reponse — la fenêtre de jet SUSPEND la conversation', () =
   it('une seconde réponse sous la modale de jet n’archive rien et n’écrase pas le pending', () => {
     banc.getState().fenetreChoisir('dialogue', 'reponse', 'tenter');
     const avant = banc.getState();
-    expect(avant.pendingTest, 'le Test a bien ouvert la fenêtre de jet ORDINAIRE').toBeTruthy();
+    expect(testOuvert(avant), 'le Test a bien ouvert la fenêtre de jet ORDINAIRE').toBeTruthy();
     expect(avant.dialogueHistory).toHaveLength(1);
-    const pendingAvant = avant.pendingTest;
 
     banc.getState().fenetreChoisir('dialogue', 'reponse', 'tenter'); // le joueur re-clique / la touche est restée vive
 
     const apres = banc.getState();
     expect(apres.dialogueHistory, 'un second tour archivé serait une réponse jouée deux fois').toHaveLength(1);
-    expect(apres.pendingTest, 'le pending ne doit pas être remplacé').toBe(pendingAvant);
+    expect(apres.pendingCascade, 'le Test ne doit pas être remplacé').toBe(avant.pendingCascade);
   });
 
 });
@@ -192,7 +192,7 @@ describe('dialogue.reponse — le siège qui ne DÉCIDE pas n’avance rien', ()
     monter({ net: { ...banc.getState().net, mode: 'invite', mySeat: 1, gmSeat: 0 } as Jeu['net'] });
     banc.getState().fenetreChoisir('dialogue', 'reponse', 'tenter');
     expect(banc.getState().dialogue?.nodeId).toBe('n1');
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
     expect(banc.getState().dialogueHistory).toHaveLength(0);
   });
 });

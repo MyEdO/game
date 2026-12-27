@@ -4,7 +4,7 @@
  * Un Test SUBI (effet déclenché : Critique, symptôme, État, sort) s'ouvre hors combat par la porte
  * `routeTriggeredTest` → `openSkillTest`, et sa branche parle le vocabulaire `target`/`caster`.
  * Seul le marcheur d'ACTEUR (`runCombatFlow`) honore ce vocabulaire : le marcheur de SCÈNE (`runFlow`)
- * parle `party`/`hero`+`heroId` et ne connaît ni sujet ni lanceur. Le marqueur `PendingTest.subi`
+ * parle `party`/`hero`+`heroId` et ne connaît ni sujet ni lanceur. Le marqueur `TestDeScene.subi`
  * NOMME le vocabulaire de la branche, et `jetValider('test')` la confie au marcheur qui le parle
  * (`reprendreTestSubi`).
  *
@@ -42,6 +42,7 @@ import { CRITIQUE_DOCS } from '../data/criticals';
 import { findTalentById, spells } from '../data';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
+import { testAvec, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -61,18 +62,16 @@ const etatsDe = (id: string): string[] => (heros(id).conditions ?? []).map((c) =
 /** Empreinte JSON des héros AUTRES que le sujet — la preuve « personne d'autre n'a bougé ». */
 const lesAutres = (sujetId: string): string => JSON.stringify(get().party.filter((c) => c.id !== sujetId));
 
-/** Résout le `pendingTest` ouvert par la porte : issue IMPOSÉE, jamais un dé qui décide du test. */
+/** Résout le Test de scène ouvert par la porte : issue IMPOSÉE, jamais un dé qui décide du test. */
 function acquitter(opts: { success: boolean; sl: number }): void {
-  const pt = get().pendingTest;
-  expect(pt, 'aucune modale de jet ouverte : la porte n’a pas routé le Test').toBeTruthy();
-  set({ pendingTest: { ...pt!, roll: opts.success ? 1 : 99, success: verdictFixe(opts.success), sl: drFixe(opts.sl) } });
-  get().jetValider('test');
+  expect(testOuvert(get()), 'aucune modale de jet ouverte : la porte n’a pas routé le Test').toBeTruthy();
+  set({ pendingCascade: testAvec(get(), { roll: opts.success ? 1 : 99, success: verdictFixe(opts.success), sl: drFixe(opts.sl) }) });
+  get().jetValider('cascade');
 }
 
 /** Aller-retour JSON du COUPLE suspendu (save, coop, pending sérialisé) — réinjecté tel quel. */
 function allerRetourJSON(): void {
-  const snap = JSON.parse(JSON.stringify({ pendingTest: get().pendingTest, pendingCascade: get().pendingCascade }));
-  set({ pendingTest: snap.pendingTest, pendingCascade: snap.pendingCascade });
+  set({ pendingCascade: JSON.parse(JSON.stringify(get().pendingCascade)) });
 }
 
 // ── La DONNÉE, trouvée par sa FORME (jamais par un id recopié) ─────────────────────────────────
@@ -180,7 +179,7 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
     const rangee = rangeeSonneSurLaCible();
     const avant = lesAutres(sujet.id);
     routeTriggeredTest(get, set, sujet, sujet, rangee.test, { auteurId: null, idNeuf: idsDeTest, label: rangee.label });
-    expect(get().pendingTest!.actorId, 'la modale s’ouvre chez le sujet').toBe('h3');
+    expect(testOuvert(get())!.actorId, 'la modale s’ouvre chez le sujet').toBe('h3');
     acquitter({ success: false, sl: -3 });
     expect(etatsDe('h3')).toContain('sonne');
     expect(lesAutres(sujet.id), 'un camarade a encaissé la conséquence du sujet').toBe(avant);
@@ -319,7 +318,7 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
     if (node === undefined) throw new Error('aucun nœud de Critique de coque à branche `fall` — le scan a glissé');
     const sujet = decor();
     routeTriggeredTest(get, set, sujet, sujet, node, { auteurId: null, idNeuf: idsDeTest, label: 'Critique de coque' });
-    expect(get().pendingTest!.subi, 'aucun `hull` n’entre dans le marqueur').toEqual({ label: 'Critique de coque', auteurId: null });
+    expect(testOuvert(get())!.subi, 'aucun `hull` n’entre dans le marqueur').toEqual({ label: 'Critique de coque', auteurId: null });
     expect(() => acquitter({ success: false, sl: -2 })).toThrow(/fall/);
   });
 
@@ -333,7 +332,7 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
     } as unknown as Flow;
     openSkillTest(get, set, { skill: { id: 'commandement' }, difficulty: 'intermediaire', label: 'Commandant d’équipe' },
       condCtx(get), onSuccess, EMPTY_FLOW, { actorId: 'h1' });
-    expect(get().pendingTest!.subi, 'aucun marqueur : ce n’est pas un Test SUBI').toBeUndefined();
+    expect(testOuvert(get())!.subi, 'aucun marqueur : ce n’est pas un Test SUBI').toBeUndefined();
     acquitter({ success: true, sl: 1 });
     expect(heros('h4').commandePar, 'le `heroId` de scène doit rester honoré').toEqual(['h1']);
     expect(heros('h1').commandePar).toBeUndefined();

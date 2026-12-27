@@ -27,6 +27,7 @@ import { deDeLaTableTiree } from '../engine/tables';
 import { entreeDeNarration } from '../engine/journal';
 import { dePoseDe, MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
+import { cascadeDuTest, idDuTest, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 /** Les entrées du journal de combat (`journaliser` : combat ouvert → `battle.log`). */
@@ -167,11 +168,9 @@ describe('option OFF — l’option gate l’AFFORDANCE de celui qui clique, pas
 
 describe('Résilience — le choix du dé reste OFFERT sans l’option (deux affordances, un sélecteur)', () => {
   it('le choix du dé n’est plus le privilège des flux à `caps.picker` : un flux à LENTILLE l’expose aussi', () => {
-    // `test`/`cascade` ne déclarent AUCUN `caps.picker` — la fabrique le dérive de
-    // leur lentille (`dieTarget` + `actorTR`), suggestion `bestForcedRoll` avant le jet.
-    for (const key of ['test', 'cascade'] as const) {
-      expect(typeof FLOWS[key].picker, key).toBe('function');
-    }
+    // `cascade` ne déclare AUCUN `caps.picker` — la fabrique le dérive de
+    // sa lentille (`dieTarget` + `actorTR`), suggestion `bestForcedRoll` avant le jet.
+    expect(typeof FLOWS.cascade.picker).toBe('function');
   });
 });
 
@@ -180,18 +179,18 @@ describe('provenance & re-dérivation — le dé courant fait foi (sonde `lens` 
   function ouvrirLeTest() {
     banc.setState({
       battle: { combatants: [C({ id: 'H', label: 'Héros', resilience: 3 })], log: [] } as never,
-      pendingTest: { sujet: { characteristic: 'force' }, actorId: 'H', label: 'T', skillValue: 60, difficulty: 'intermediaire', requireSL: 0, target: 60, roll: 88, sl: -3, success: false, onSuccess: [], onFailure: [] } as never,
+      pendingCascade: cascadeDuTest({ sujet: { characteristic: 'force' }, actorId: 'H', label: 'T', skillValue: 60, difficulty: 'intermediaire', requireSL: 0, target: 60, roll: 88, sl: -3, success: false, onSuccess: [], onFailure: [] } as never),
     });
   }
 
   it('Résilience puis DEUX changements de dé successifs : chacun re-dérive (la cible reste lisible)', () => {
     ouvrirLeTest();
-    banc.getState().jetForcerLaReussite('test');
-    expect(banc.getState().pendingTest!.roll).toBe(bestForcedRoll(60));
-    banc.getState().jetImposerLeResultat('test', 11);
-    expect(banc.getState().pendingTest!.roll).toBe(11);
-    banc.getState().jetImposerLeResultat('test', 55);
-    const p = banc.getState().pendingTest!;
+    banc.getState().jetForcerLaReussite('cascade', idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())!.roll).toBe(bestForcedRoll(60));
+    banc.getState().jetImposerLeResultat('cascade', 11, idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())!.roll).toBe(11);
+    banc.getState().jetImposerLeResultat('cascade', 55, idDuTest(banc.getState()));
+    const p = testOuvert(banc.getState())!;
     expect(p.roll).toBe(55);
     expect(p.sl).toBe(Math.max(evaluateTest(55, cibleDuTest(60)).sl, 1));
     expect(p.success).toBe(true);
@@ -200,34 +199,35 @@ describe('provenance & re-dérivation — le dé courant fait foi (sonde `lens` 
   it('dé FIXÉ raté PUIS Résilience : la Résilience RE-TIRE le dé, la provenance « dé fixé » s’efface (LDB 17 l.68)', () => {
     ouvrirLeTest();
     setDesFixes(true);
-    banc.getState().jetImposerLeResultat('test', 95);
-    expect(banc.getState().pendingTest!.fixed).toBe(true);
-    expect(banc.getState().pendingTest!.success, 'évalué au naturel : 95 > 60').toBe(false);
-    banc.getState().jetForcerLaReussite('test');
-    const p = banc.getState().pendingTest!;
+    banc.getState().jetImposerLeResultat('cascade', 95, idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())!.fixed).toBe(true);
+    expect(testOuvert(banc.getState())!.success, 'évalué au naturel : 95 > 60').toBe(false);
+    banc.getState().jetForcerLaReussite('cascade', idDuTest(banc.getState()));
+    const p = testOuvert(banc.getState())!;
     expect([p.forcee, p.success, !!p.fixed]).toEqual([true, true, false]);
   });
 
   it('pending FERMÉ (post-Appliquer) : le verbe est inerte, aucun crash', () => {
     ouvrirLeTest();
     setDesFixes(true);
-    banc.setState({ pendingTest: null });
-    expect(() => banc.getState().jetImposerLeResultat('test', 11)).not.toThrow();
-    expect(banc.getState().pendingTest).toBeNull();
+    const id = idDuTest(banc.getState());
+    banc.setState({ pendingCascade: null });
+    expect(() => banc.getState().jetImposerLeResultat('cascade', 11, id)).not.toThrow();
+    expect(testOuvert(banc.getState())).toBeNull();
   });
 
   it('un dé FIXÉ ne consomme ni ne marque la Résilience', () => {
     ouvrirLeTest();
     setDesFixes(true);
-    banc.getState().jetImposerLeResultat('test', 41);
-    expect(banc.getState().pendingTest!.forcee).toBeFalsy();
+    banc.getState().jetImposerLeResultat('cascade', 41, idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())!.forcee).toBeFalsy();
     expect(banc.getState().battle!.combatants[0].resilience).toBe(3);
   });
 
   it('journal : mention NOMINATIVE de la valeur appliquée', () => {
     ouvrirLeTest();
     setDesFixes(true);
-    banc.getState().jetImposerLeResultat('test', 41);
+    banc.getState().jetImposerLeResultat('cascade', 41, idDuTest(banc.getState()));
     expect(entreesDeCombat()).toContainEqual({ ...dePoseDe(fixtureText('Héros'), 41), deFixe: true });
   });
 });

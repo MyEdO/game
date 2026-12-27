@@ -24,6 +24,7 @@ import { poserBattleRng, seedBattleRng } from './battleRng';
 import { pursuitOf } from './pursuitFlow';
 import type { Combatant } from '../engine/types';
 import type { WorldMap } from './worldMap';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); setDesFixes(true); });
@@ -130,7 +131,7 @@ function voyager(poserLeDe?: PoseDe, arret: () => boolean = () => false, choisir
       const genre = avanceEtapeCascade(get, poserLeDe, choisir);
       if (genre) jouees.genres.push(genre);
       if (table) jouees.tables.push(table);
-    } else if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); }
+    } else if (testOuvert(get())) { get().jetLancer('cascade', idDuTest(get())); get().jetValider('cascade'); }
     else if (get().pendingRest) get().fenetreValider('repos');
     else banc.reprendreTout();
   }

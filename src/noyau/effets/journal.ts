@@ -4,7 +4,7 @@ import type { CascadeTableDone, PendingCascade } from '../pendings/cascade';
 import type { RevealEntry } from '../pendings/critique';
 import { revealToStep } from '../revealStep';
 import type { FaitApplique } from '../../engine/faits';
-import { pushStep, sequenceDuPiloteAContexteHorsCombat, ouvrirAuSlotLibre } from '../cascade';
+import { pushStep, sequenceDuPiloteAContexteHorsCombat, sequenceDuPiloteImmediat, ouvrirAuSlotLibre } from '../cascade';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { ev } from '../combatLog';
 import type { CombatEvent } from '../combatLog';
@@ -28,13 +28,13 @@ import type { EntreeDuJournal } from '../../engine/journal';
  *    mutation (`corruptionFlow`) sont suivis de « Mutation — X », qui doit s'appender et non parquer
  *    la séquence en cours de commit ; de même, un abordage qui s'ouvre PENDANT une séquence de voyage
  *    ne doit pas la faire parquer une seconde fois par sa propre révélation ;
- *  - slot libre EN COMBAT : `'combat'`, la séquence de l'arène (inchangé) ;
+ *  - slot libre EN COMBAT : la séquence du pilote immédiat qui applique l'étape, sinon `'combat'`, celle de l'arène ;
  *  - sinon : le `site` déclaré par l'appelant (l'entretien quotidien a le sien), à défaut `'affichage'`.
  * Lu tel quel par les lecteurs dont l'étape doit être JOUÉE par la séquence en vol. `pushReveal`, lui, ouvre
  * le `site` sous la séquence d'un pilote à contexte hors combat tenue au slot (`sequenceDuPiloteAContexteHorsCombat`).
  */
 export const revealPurpose = (site: PendingCascade['purpose'], own: boolean) => (s: Jeu): PendingCascade['purpose'] =>
-  own ? site : (s.pendingCascade?.purpose ?? (s.battle ? 'combat' : site));
+  own ? site : s.pendingCascade?.purpose ?? (s.battle ? sequenceDuPiloteImmediat() ?? 'combat' : site);
 
 /** Empile une révélation en étape d'AFFICHAGE de cascade (`pushStep` : append à la séquence d'accueil,
  *  sinon elle l'ouvre). `purpose` = la séquence du SITE d'émission quand il en a une naturelle ;

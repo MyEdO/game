@@ -646,9 +646,6 @@ export interface RollBreakdown extends JetPose {
    *  mode plafonné de `rollLine`) : ces lignes ne sont PLUS dans `mods` — le palier les porte, et son
    *  popover les détaille. Absente = Difficulté déclarée, `mods` porte tout. */
   difficultyParts?: ModLine[];
-  /** Difficulté ALLÉGÉE (`FlowTest.easierIf`) : libellé de la Compétence/du Talent qui l'a permis —
-   *  annoté avec la difficulté sur la ligne. */
-  easedBy?: string;
   /** Mode de défense STRUCTUREL (≠ libellé d'affichage) — renseigné sur le jet du DÉFENSEUR pour que
    *  le moteur branche sur la nature de la défense (Esquive = Test de Déplacement) sans matcher le texte. */
   mode?: DefenseMode;

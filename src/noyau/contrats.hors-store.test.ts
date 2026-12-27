@@ -48,6 +48,7 @@ import type { WorldMap } from './worldMap';
 import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { GUILDE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const SORTE = 'bureau-de-test';
 const CATALOGUE = catalogueAvec({ 'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Bureau de test' }], ...LIVRE_DES_FACTIONS });
@@ -182,10 +183,10 @@ describe('le paiement au solde', () => {
   it('le Flow joue un Test différé avant de poser l’objectif : le montant figé au jet résolu, payé au solde', () => {
     const { banc } = ouvrir();
     prendre(banc, 'differe');
-    expect(banc.getState().pendingTest, 'le jet attend son geste').not.toBeNull();
+    expect(testOuvert(banc.getState()), 'le jet attend son geste').not.toBeNull();
     expect(pile(banc)).toEqual([]);
-    banc.getState().jetLancer('test');
-    banc.getState().jetValider('test');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetValider('cascade');
     expect(banc.getState().objectives).toMatchObject([{ id: 'livraison', montantAuSolde: MONTANT }]);
     prendre(banc, 'livrer');
     relire(banc);
@@ -212,7 +213,7 @@ describe('le paiement au solde', () => {
   it('le Test d’une prise par une compagnie se joue par son membre, aux dés du monde sans siège, et son objectif est le sien', () => {
     const { banc, bande } = ouvrir();
     prendre(banc, 'differe', bande);
-    expect(banc.getState().pendingTest, 'aucun siège ne tient le membre : le jet se résout d’office').toBeNull();
+    expect(testOuvert(banc.getState()), 'aucun siège ne tient le membre : le jet se résout d’office').toBeNull();
     expect(pile(banc)).toEqual([[bande, 'livraison']]);
     expect(banc.getState().objectives[0]?.montantAuSolde).toBe(MONTANT);
   });

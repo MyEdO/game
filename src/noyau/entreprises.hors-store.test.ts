@@ -88,6 +88,7 @@ import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneDe } from '../engine/modLine.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const source = { book: 'archives-de-l-empire-3', page: 7 };
 const ENTREPRISE = 'entreprise-de-fixture';
@@ -1123,9 +1124,9 @@ describe('les Événements des sortes et leurs suites (ADE3 10-19)', () => {
       mort(banc, ASSOCIE);
       const statutDuTest = () => {
         runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'ragot' }, difficulty: 'intermediaire', noSupport: true, vsStatus: statut('or', 1) }, EMPTY_FLOW, EMPTY_FLOW));
-        const valeur = ligneDe(banc.getState().pendingTest!.mods, refDeRegle('statut'))?.value;
-        banc.getState().jetLancer('test');
-        banc.getState().jetValider('test');
+        const valeur = ligneDe(testOuvert(banc.getState())!.mods, refDeRegle('statut'))?.value;
+        banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+        banc.getState().jetValider('cascade');
         return valeur;
       };
       const pendant = statutDuTest();

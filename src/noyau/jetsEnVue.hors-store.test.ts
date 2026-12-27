@@ -24,7 +24,6 @@ import { evaluateTest, type TestResult, cibleDuTest } from '../engine/tests';
 import type { AttackResult, RollBreakdown } from '../engine/combat';
 import type { TestNomme } from '../engine/reglesChiffrees';
 import { fixtureText } from '../i18n/fixtureText';
-import { TESTE_DE_TEST } from './cascade.testkit';
 import { catalogueDuBanc } from './banc.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import { castInfoIsPrayer } from '../engine/magic';
@@ -97,7 +96,6 @@ const ETAPES_HOTES: Record<HostJet, Fixture> = {
     },
     flux: ['incantation', 'opposition'],
   },
-  test: { patch: { pendingCascade: cascade(etapeHote('test')), pendingTest: { sujet: TESTE_DE_TEST, actorId: H.id, label: 'Escalade', skillValue: 40, difficulty: 'intermediaire', requireSL: 0, target: 40, roll: 25, success: verdictFixe(true), sl: drFixe(1) } }, flux: ['test'] },
   testEtendu: {
     patch: {
       pendingCascade: cascade(etapeHote('testEtendu')),

@@ -18,6 +18,6 @@ describe('fixedJetOpen — sur l’état initial du jeu', () => {
   });
 
   it('un slot ouvert SANS dé fixé : faux', () => {
-    expect(fixedJetOpen({ ...initial, pendingTest: { fixed: false } as never })).toBe(false);
+    expect(fixedJetOpen({ ...initial, pendingCast: { fixed: false } as never })).toBe(false);
   });
 });

@@ -27,6 +27,7 @@ import { critiqueAuDe } from '../engine/critical.testkit';
 import { rollTableStep } from './cascade';
 import { aucunDe } from '../engine/dice.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const source = { book: 'core-rulebook-5e', page: 173 };
 const tables = (['corps', 'tete', 'bras', 'jambe'] as const).map((localisation) => ({
@@ -95,17 +96,17 @@ function tomber(lieu: 'combat' | 'exploration', metres: number, jet: number, { b
     { kind: 'effet', effet: { type: 'setFlag', flag: 'apres' } },
   ] })).toBe(get().pendingCascade ? MAIN_RENDUE : undefined);
   let tests = 0;
-  for (let i = 0; i < 30 && (get().pendingTest || get().pendingCascade); i++) {
+  for (let i = 0; i < 30 && (testOuvert(get()) || get().pendingCascade); i++) {
     const etape = get().pendingCascade?.participants[get().pendingCascade!.cursor];
     const localisation = etape?.kind === 'localisationDeCritique';
     if (etape?.kind !== 'critique' && etape?.kind !== 'deviation' && !localisation) {
       tests++;
       expect(get().flags.apres, 'la suite du Flow attend le Test').toBeUndefined();
     }
-    if (get().pendingTest) {
-      get().jetLancer('test');
-      get().jetImposerLeResultat('test', jet);
-      get().jetValider('test');
+    if (testOuvert(get())) {
+      get().jetLancer('cascade', idDuTest(get()));
+      get().jetImposerLeResultat('cascade', jet, idDuTest(get()));
+      get().jetValider('cascade');
     } else avanceEtapeCascade(get, () => (localisation ? tirage : jet));
   }
   expect(get().flags.apres).toBe(true);
@@ -163,15 +164,15 @@ it.each(['modale', 'cascade'] as const)('le dernier Test en %s précède les PB 
   const id = cible.critiquesEnCours![0].id;
   expect(cible.critiquesEnCours).toEqual([{ id, enResolution: true }]);
   expect(cible.wounds.current).toBe(3);
-  const { pendingTest, pendingCascade } = get();
-  banc.setState(structuredClone({ pendingTest, pendingCascade }));
+  const { pendingCascade } = get();
+  banc.setState(structuredClone({ pendingCascade }));
   if (voie === 'modale') {
-    expect(get().pendingTest?.subi).toMatchObject({ critiqueId: id, origineDuCoup: 'critique', location: 'corps' });
-    get().jetLancer('test');
-    get().jetImposerLeResultat('test', 99);
-    get().jetValider('test');
+    expect(testOuvert(get())?.subi).toMatchObject({ critiqueId: id, origineDuCoup: 'critique', location: 'corps' });
+    get().jetLancer('cascade', idDuTest(get()));
+    get().jetImposerLeResultat('cascade', 99, idDuTest(get()));
+    get().jetValider('cascade');
   } else {
-    expect(get().pendingTest).toBeFalsy();
+    expect(testOuvert(get())).toBeFalsy();
     draineEtapes(get, 10, poseSurDeNonTombe(99));
   }
   const victime = get().battle?.combatants.find((c) => c.id === cible.id) ?? get().party[0];

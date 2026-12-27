@@ -29,6 +29,7 @@ import { emptyScene, type SceneEntity } from './monde/scene';
 import { groupesDesPresents } from './personneChoisie';
 import { runDailyUpkeep } from './upkeep';
 import { corruptionsDues } from './corruptionDue.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const DU_LIVRE = ['runes-naines', 'nature-solitaire', 'phare-des-vents', 'faim-anormale', 'poussiere-de-malepierre', 'morceau-de-malepierre'] as const;
 const fixtures = (BIBLIOTHEQUE['qualities.json'] as { id: string }[])
@@ -144,9 +145,9 @@ describe.each(jumelles('nature-solitaire'))('%s : seul ou non (l.168)', (qualite
     const partie = creerPartie({ ...etatInitialDuJeu(), screen: 'campaign', party: [heros(CAT_4E, [marteau], { pos: { x: 0, y: 0 } }), ...compagnons], scene, flags: {} }, entrees);
     try {
       partie.envoyer({ type: 'jouerAction', args: ['etabli', 'ouvrager'] });
-      partie.envoyer({ type: 'jetLancer', args: ['test'] });
-      partie.envoyer({ type: 'jetImposerLeResultat', args: ['test', de] });
-      return dr((partie.etat().pendingTest!.modsDR ?? []) as never);
+      partie.envoyer({ type: 'jetLancer', args: ['cascade', idDuTest(partie.etat())] });
+      partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', de, idDuTest(partie.etat())] });
+      return dr((testOuvert(partie.etat())!.modsDR ?? []) as never);
     } finally { partie.fermer(); }
   });
   it('à l’outil d’un Test de scène, réussi ou raté', () => {

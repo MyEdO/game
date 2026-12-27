@@ -88,7 +88,7 @@ export const PART_DES_CLES = {
   travelPlan: 'partie', billetEnMain: 'partie', marchandagesDeBillet: 'partie', travelRecap: 'partie', worldMapOpen: 'partie', cadreDeLaCarte: 'partie',
   expositionsDesLies: 'partie', fateSaveQueue: 'partie', deferredUpkeepQueue: 'partie', suspendedCascades: 'partie', sequence: 'partie',
   actorAim: 'partie', actorMove: 'partie', actorAoe: 'partie', preemptAiming: 'partie',
-  pendingOuverture: 'partie', pendingChapterRecap: 'partie', pendingTest: 'partie', pendingAttack: 'partie',
+  pendingOuverture: 'partie', pendingChapterRecap: 'partie', pendingAttack: 'partie',
   pendingSiegeAim: 'partie', pendingZoneADeplacer: 'partie', pendingDefense: 'partie', pendingDisengage: 'partie', pendingInteract: 'partie',
   pendingCast: 'partie', pendingExtendedTest: 'partie', pendingForceDoor: 'partie', pendingDesignationHeros: 'partie',
   pendingCascade: 'partie', pendingCastOpposition: 'partie', pendingRest: 'partie',

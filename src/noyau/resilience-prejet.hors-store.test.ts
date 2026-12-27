@@ -5,6 +5,7 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
+import { cascadeDuTest, idDuTest, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -16,20 +17,20 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  */
 function setPendingTest(over: Partial<any> = {}) {
   banc.setState({
-    party: [combattantDeTest({ id: 'h1', label: 'Héros', resilience: 2 })],
-    pendingTest: {
+    party: [combattantDeTest({ id: 'h1', label: 'Héros', kind: 'heros', resilience: 2 })],
+    pendingCascade: cascadeDuTest({
       sujet: TESTE_DE_TEST, actorId: 'h1', label: 'Test', skillValue: 40, difficulty: 'intermediaire',
       requireSL: 0, target: 40, roll: null, success: false, sl: 0,
       ...over,
-    } as any,
+    } as any),
   });
 }
 
 describe('jetForcerLaReussite@test — Résilience AVANT le jet', () => {
   it('avant le jet (roll==null) : réussite garantie, DR ≥ 1, dé choisi, 1 Résilience dépensée', () => {
     setPendingTest();
-    banc.getState().jetForcerLaReussite('test');
-    const pt = banc.getState().pendingTest!;
+    banc.getState().jetForcerLaReussite('cascade', idDuTest(banc.getState()));
+    const pt = testOuvert(banc.getState())!;
     expect(pt.success).toBe(true);
     expect(pt.sl).toBeGreaterThanOrEqual(1);
     expect(pt.roll).toBe(1); // « vous choisissez le résultat » → 01
@@ -39,14 +40,14 @@ describe('jetForcerLaReussite@test — Résilience AVANT le jet', () => {
 
   it('respecte le DR requis (Test étendu) : DR ≥ requireSL', () => {
     setPendingTest({ requireSL: 3 });
-    banc.getState().jetForcerLaReussite('test');
-    expect(banc.getState().pendingTest!.sl).toBeGreaterThanOrEqual(3);
+    banc.getState().jetForcerLaReussite('cascade', idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())!.sl).toBeGreaterThanOrEqual(3);
   });
 
   it('APRÈS un Test échoué (RAW l.73 « vous choisissez le résultat ») : dé CHOISI 01 → DR max', () => {
     setPendingTest({ roll: 88, success: false, sl: -2 });
-    banc.getState().jetForcerLaReussite('test');
-    const pt = banc.getState().pendingTest!;
+    banc.getState().jetForcerLaReussite('cascade', idDuTest(banc.getState()));
+    const pt = testOuvert(banc.getState())!;
     expect(pt.success).toBe(true);
     expect(pt.roll).toBe(1); // sans enjeu de double, le choix rationnel est le score le plus bas
     expect(pt.sl).toBe(4); // dizaine(40) − dizaine(01) : le DR maximal atteignable contre une cible de 40
@@ -56,15 +57,15 @@ describe('jetForcerLaReussite@test — Résilience AVANT le jet', () => {
 
   it('Test déjà réussi : no-op (pas de gaspillage de Résilience)', () => {
     setPendingTest({ roll: 12, success: true, sl: 2 });
-    banc.getState().jetForcerLaReussite('test');
+    banc.getState().jetForcerLaReussite('cascade', idDuTest(banc.getState()));
     expect(banc.getState().party[0].resilience).toBe(2);
   });
 
   it('sans Résilience : no-op', () => {
     setPendingTest();
     banc.setState({ party: [combattantDeTest({ id: 'h1', label: 'Héros', resilience: 0 })] });
-    banc.getState().jetForcerLaReussite('test');
-    expect(banc.getState().pendingTest!.success).toBe(false);
+    banc.getState().jetForcerLaReussite('cascade', idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())!.roll).toBeNull();
   });
 });
 

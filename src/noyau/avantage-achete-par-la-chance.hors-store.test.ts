@@ -32,6 +32,7 @@ import { chancesDeLaLigne, jetsEnVue } from './jetsEnVue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Jeu } from './index';
 import { corruptionDue } from './corruptionDue.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 /** Les puces de la Chance que l'écran de jet de la fenêtre de `etat` montre, chacune par la valeur qu'elle affiche. */
 const pucesDeLaChance = (etat: Jeu): unknown[] =>
@@ -59,7 +60,7 @@ describe('l’Advantage acheté par la Chance sur un Test (CRB 025 l.9)', () => 
     const b = ouvrirLeBanc({ catalogue: avecLaChance(coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc()), desFixes });
     const h = combattantDeTest({ id: 'H', kind: 'heros', fortune: 2 });
     h.characteristics.force = 30;
-    b.setState({ party: [h], battle: null, mode: 'exploration', journal: [], pendingTest: null });
+    b.setState({ party: [h], battle: null, mode: 'exploration', journal: [], pendingCascade: null });
     const j0 = b.getState().journal.length;
     return {
       banc: b,
@@ -70,7 +71,7 @@ describe('l’Advantage acheté par la Chance sur un Test (CRB 025 l.9)', () => 
   /** Ouvre le Test de Force du héros. */
   const ouvrir = (b: Banc): void => {
     runFlow(b.getState, b.setState, testFlow({ characteristic: 'force', difficulty: 'intermediaire', noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
-    const p = b.getState().pendingTest;
+    const p = testOuvert(b.getState());
     expect(p?.target, 'témoin : 27 réussit, 72 et 91 échouent').toBeGreaterThanOrEqual(27);
     expect(p!.target).toBeLessThan(72);
   };
@@ -78,11 +79,11 @@ describe('l’Advantage acheté par la Chance sur un Test (CRB 025 l.9)', () => 
   it('acheté avant le jet : 72 se lit 27, réussi, un Point de Chance dépensé et dit', () => {
     const { banc: b, heros, reserves } = banc('5e');
     ouvrir(b);
-    b.getState().jetGagnerUnAvantage('test');
+    b.getState().jetGagnerUnAvantage('cascade', idDuTest(b.getState()));
     expect([heros().fortune, reserves()]).toEqual([1, [{ genre: 'reserve', cible: 'H', camp: 'groupe', champ: 'fortune', valeur: -1, total: 1 }]]);
     imposerLesD100(72);
-    b.getState().jetLancer('test');
-    expect([b.getState().pendingTest?.roll, b.getState().pendingTest?.success]).toEqual([27, true]);
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
+    expect([testOuvert(b.getState())?.roll, testOuvert(b.getState())?.success]).toEqual([27, true]);
   });
 
   it('acheté, les chances du Test à jeter le comptent (CRB 021 l.652)', () => {
@@ -90,7 +91,7 @@ describe('l’Advantage acheté par la Chance sur un Test (CRB 025 l.9)', () => 
     ouvrir(b);
     const chances = () => jetsEnVue(b.getState())[0].lignes.map((l) => (l.genre === 'test' ? chancesDeLaLigne(l, catalogueDu(b.getState())) : null))[0]!;
     const sans = chances();
-    b.getState().jetGagnerUnAvantage('test');
+    b.getState().jetGagnerUnAvantage('cascade', idDuTest(b.getState()));
     expect(chances()).toBeGreaterThan(sans);
   });
 
@@ -98,13 +99,13 @@ describe('l’Advantage acheté par la Chance sur un Test (CRB 025 l.9)', () => 
     const sans = banc('5e').banc;
     ouvrir(sans);
     imposerLesD100(72);
-    sans.getState().jetLancer('test');
+    sans.getState().jetLancer('cascade', idDuTest(sans.getState()));
     expect(pucesDeLaChance(sans.getState()), 'témoin : sans achat').toEqual([]);
     const { banc: b } = banc('5e');
     ouvrir(b);
-    b.getState().jetGagnerUnAvantage('test');
+    b.getState().jetGagnerUnAvantage('cascade', idDuTest(b.getState()));
     imposerLesD100(72);
-    b.getState().jetLancer('test');
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
     expect(pucesDeLaChance(b.getState())).toEqual([t('ecran.jet.avantage')]);
   });
 
@@ -124,43 +125,43 @@ describe('l’Advantage acheté par la Chance sur un Test (CRB 025 l.9)', () => 
   it('un second achat sur le même Test est refusé, sans dépense', () => {
     const { banc: b, heros } = banc('5e');
     ouvrir(b);
-    b.getState().jetGagnerUnAvantage('test');
-    expect(fermeturesDuFlux(b.getState(), 'test').gagnerUnAvantage).toBe('dejaPris');
-    b.getState().jetGagnerUnAvantage('test');
+    b.getState().jetGagnerUnAvantage('cascade', idDuTest(b.getState()));
+    expect(fermeturesDuFlux(b.getState(), 'cascade', idDuTest(b.getState())).gagnerUnAvantage).toBe('dejaPris');
+    b.getState().jetGagnerUnAvantage('cascade', idDuTest(b.getState()));
     expect(heros().fortune).toBe(1);
   });
 
   it('la relance du même Test garde l’Advantage ; le Test suivant ne l’a plus', () => {
     const { banc: b, heros } = banc('5e');
     ouvrir(b);
-    b.getState().jetGagnerUnAvantage('test');
+    b.getState().jetGagnerUnAvantage('cascade', idDuTest(b.getState()));
     imposerLesD100(72, 91);
-    b.getState().jetLancer('test');
-    b.getState().jetRelancer('test');
-    expect([b.getState().pendingTest?.roll, heros().fortune], 'relancé : 91 se lit 19').toEqual([19, 0]);
-    b.getState().jetValider('test');
-    expect(b.getState().pendingTest, 'prémisse : le Test clos').toBeNull();
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
+    b.getState().jetRelancer('cascade', idDuTest(b.getState()));
+    expect([testOuvert(b.getState())?.roll, heros().fortune], 'relancé : 91 se lit 19').toEqual([19, 0]);
+    b.getState().jetValider('cascade');
+    expect(testOuvert(b.getState()), 'prémisse : le Test clos').toBeNull();
     ouvrir(b);
     imposerLesD100(72);
-    b.getState().jetLancer('test');
-    expect(b.getState().pendingTest?.roll).toBe(72);
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
+    expect(testOuvert(b.getState())?.roll).toBe(72);
   });
 
   it('le dé fixé à la main est un jet du porteur : 72 saisi se lit 27', () => {
     const { banc: b } = banc('5e', true);
     ouvrir(b);
-    b.getState().jetGagnerUnAvantage('test');
+    b.getState().jetGagnerUnAvantage('cascade', idDuTest(b.getState()));
     imposerLesD100(95);
-    b.getState().jetLancer('test');
-    b.getState().jetImposerLeResultat('test', 72);
-    expect([b.getState().pendingTest?.roll, b.getState().pendingTest?.success]).toEqual([27, true]);
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
+    b.getState().jetImposerLeResultat('cascade', 72, idDuTest(b.getState()));
+    expect([testOuvert(b.getState())?.roll, testOuvert(b.getState())?.success]).toEqual([27, true]);
   });
 
   it('au cœur 4e, l’achat n’est pas offert', () => {
     const { banc: b, heros } = banc('4e');
     ouvrir(b);
-    expect(fermeturesDuFlux(b.getState(), 'test').gagnerUnAvantage).toBe('nonOffert');
-    b.getState().jetGagnerUnAvantage('test');
+    expect(fermeturesDuFlux(b.getState(), 'cascade', idDuTest(b.getState())).gagnerUnAvantage).toBe('nonOffert');
+    b.getState().jetGagnerUnAvantage('cascade', idDuTest(b.getState()));
     expect(heros().fortune).toBe(2);
   });
 });

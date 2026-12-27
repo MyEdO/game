@@ -43,7 +43,7 @@ export function mineDuMonde(worldMap: WorldMap | undefined, catalogue: Catalogue
     let adversaires: readonly string[] = [];
     for (let p = banc.getState().pendingCascade; p; p = banc.getState().pendingCascade) {
       adversaires = pursuitOf(banc.getState())?.fiches?.map(nomDe) ?? adversaires;
-      if (dr !== undefined && p.participants[p.cursor]?.jet === 'test') confirmerLeTestDuFlow(banc, dr >= 0, dr);
+      if (dr !== undefined && p.participants[p.cursor]?.kind === 'testDeScene') confirmerLeTestDuFlow(banc, dr >= 0, dr);
       else avanceEtapeCascade(banc.getState, (e) => (e.table && !e.table.result && !e.critSeverity ? (e.table.tableId === 'evenements-de-la-mine' ? evenement : jetSansEffet(e.table.tableId)) : e.kind === 'mouvementDePoursuite' ? poursuite : de));
     }
     return adversaires;

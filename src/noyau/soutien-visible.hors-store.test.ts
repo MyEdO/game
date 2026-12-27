@@ -11,6 +11,7 @@ import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -32,19 +33,19 @@ const skilled = (id: string, pos: { x: number; y: number } | undefined, skillId 
 const battleOf = (combatants: Combatant[], turn = 0) => ({ combatants, order: combatants.map((c) => c.id), turn, round: 1, log: [], acted: false, action: null, movementUsed: 0, over: null } as never);
 
 describe('#1064 — le pending PORTE le détail du Soutien (couture)', () => {
-  it('Test de scène/dialogue soutenu : `pendingTest.support` = {count, bonus} à côté de la valeur soutenue', () => {
+  it('Test de scène/dialogue soutenu : `support` = {count, bonus} à côté de la valeur soutenue', () => {
     const leader = skilled('h1', undefined, 'perception', 5); // Ag 30 + 5 → 35
     const help1 = skilled('h2', undefined);
     const help2 = skilled('h3', undefined);
     banc.setState({ party: [leader, help1, help2] });
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'perception' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    const pt = banc.getState().pendingTest!;
+    const pt = testOuvert(banc.getState())!;
     expect(pt.skillValue).toBe(55); // 35 + 2×10 (Soutien FONDU, inchangé)
     // …et DÉTAILLÉ pour l'affichage, NOMS COMPRIS (`ids` : la provenance de la chip « +20 Soutien »).
     expect(pt.support).toEqual({ count: 2, bonus: 20, ids: ['h2', 'h3'] });
     // Le détail suit les participants retenus (réglage `test.participants`), sa ligne nommant ses seuls aidants.
-    banc.getState().jetRegler('test', 'participants', ['h1', 'h3']);
-    const retenus = banc.getState().pendingTest!;
+    banc.getState().jetRegler('cascade', 'participants', ['h1', 'h3'], idDuTest(banc.getState()));
+    const retenus = testOuvert(banc.getState())!;
     expect([retenus.skillValue, retenus.support]).toEqual([45, { count: 1, bonus: 10, ids: ['h3'] }]);
     expect(retenus.mods?.find((m) => m.ref?.id === 'soutien')?.by).toEqual([{ id: 'h3' }]);
   });
@@ -53,10 +54,10 @@ describe('#1064 — le pending PORTE le détail du Soutien (couture)', () => {
     const leader = skilled('h1', undefined, 'perception', 5);
     banc.setState({ party: [leader] });
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'perception' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    expect(banc.getState().pendingTest!.support).toBeUndefined();
+    expect(testOuvert(banc.getState())!.support).toBeUndefined();
   });
 
-  it('Difficulté ALLÉGÉE (`easierIf`) : le pending PORTE la raison (`easedBy`), pas seulement la difficulté adoucie', () => {
+  it('Difficulté ALLÉGÉE (`easierIf`) : la Difficulté adoucie est celle de l’étape', () => {
     const leader = skilled('h1', undefined, 'perception', 5);
     const crocheteur = skilled('h2', undefined, 'crochetage', 3);
     banc.setState({ party: [leader, crocheteur] });
@@ -64,36 +65,35 @@ describe('#1064 — le pending PORTE le détail du Soutien (couture)', () => {
       { skill: { id: 'perception' }, requireSL: 0, difficulty: 'intermediaire', easierIf: { hasSkill: { id: 'crochetage' }, steps: 1 } },
       EMPTY_FLOW, EMPTY_FLOW,
     ));
-    const pt = banc.getState().pendingTest!;
+    const pt = testOuvert(banc.getState())!;
     expect(pt.difficulty).toBe('accessible'); // allégée d'un cran
-    expect(pt.easedBy).toBe('Crochetage'); // …et on sait POURQUOI
   });
 
-  it('Difficulté NON allégée (personne ne porte la compétence) : aucune raison affichée', () => {
+  it('Difficulté NON allégée (personne ne porte la compétence)', () => {
     const leader = skilled('h1', undefined, 'perception', 5);
     banc.setState({ party: [leader] });
     runFlow(banc.getState, banc.setState, testFlow(
       { skill: { id: 'perception' }, requireSL: 0, difficulty: 'intermediaire', easierIf: { hasSkill: { id: 'crochetage' }, steps: 1 } },
       EMPTY_FLOW, EMPTY_FLOW,
     ));
-    expect(banc.getState().pendingTest!.easedBy).toBeUndefined();
+    expect(testOuvert(banc.getState())!.difficulty).toBe('intermediaire');
   });
 
-  it('ÉCRÊTAGE de cible : `pendingTest.clamped` est MESURÉ, jamais déduit d’une cible qui vaut 99', () => {
+  it('ÉCRÊTAGE de cible : `clamped` est MESURÉ, jamais déduit d’une cible qui vaut 99', () => {
     // Cible calculée 135 (Ag 30 + 105 Augmentations) → bornée à 99 : l'écrêtage réel est −36.
     const colosse = skilled('h1', undefined, 'perception', 105);
     banc.setState({ party: [colosse] });
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'perception' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    const pt = banc.getState().pendingTest!;
+    const pt = testOuvert(banc.getState())!;
     expect(pt.target).toBe(99);
     expect(pt.clamped).toBe(-36); // 99 − 135
 
     // Cible qui VAUT 99 sans aucun bornage : rien à nommer.
     const juste = skilled('h2', undefined, 'perception', 69);
-    banc.setState({ party: [juste], pendingTest: null });
+    banc.setState({ party: [juste], pendingCascade: null });
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'perception' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    expect(banc.getState().pendingTest!.target).toBe(99);
-    expect(banc.getState().pendingTest!.clamped).toBeUndefined();
+    expect(testOuvert(banc.getState())!.target).toBe(99);
+    expect(testOuvert(banc.getState())!.clamped).toBeUndefined();
   });
 
   it('PORTE du seam (`openPartyTest`) : base NUE + Soutien en ligne de mod NOMMÉE, cible soutenue', () => {
@@ -114,11 +114,11 @@ describe('#1064 — Cumuler l’Avantage passe par la COUTURE (LDB 09 l.305-308)
     const help = skilled('h2', { x: 6, y: 5 }, 'intuition', 2, { intelligence: 40 }); // adjacent + Augmentation
     banc.setState({ battle: battleOf([observer, help]), party: [observer, help] });
     banc.getState().gagnerLAvantage('intuition');
-    const pt = banc.getState().pendingTest!;
+    const pt = testOuvert(banc.getState())!;
     expect(pt.actorId).toBe('h1'); // l'observateur reste l'acteur imposé
     expect(candidatsDuTest(banc.getState())).toEqual([]); // …aucun autre candidat n'est offert
     expect(pt.combatAdvantage?.combatantId).toBe('h1'); // l'octroi d'Avantage voyage par le pending
-    expect(pt.cancellable).toBe(true); // Action pas encore dépensée
+    expect(pt.annulable).toEqual({}); // Action pas encore dépensée
     // Test PERSONNEL (LDB 09 l.308) : aucun Soutien, même avec un camarade adjacent et capable.
     expect(pt.support).toBeUndefined();
     expect(pt.skillValue).toBe(35); // Ag 30 + 5 Augmentations, rien d'autre
@@ -137,7 +137,7 @@ describe('LDB 12 l.197 — un Test SUBI ne se soutient pas (défaut de la VOIE, 
     const b = skilled('h3', undefined, 'resistance', 2);
     banc.setState({ party: [victime, a, b] });
     routeTriggeredTest(banc.getState, banc.setState, victime, victime, subi({ skill: { id: 'resistance' } }));
-    const pt = banc.getState().pendingTest!;
+    const pt = testOuvert(banc.getState())!;
     expect(pt.support).toBeUndefined();
     expect(pt.skillValue).toBe(35); // base seule (Ag 30 + 5), pas 55
   });
@@ -147,6 +147,6 @@ describe('LDB 12 l.197 — un Test SUBI ne se soutient pas (défaut de la VOIE, 
     const aide = skilled('h2', undefined, 'guerison', 2);
     banc.setState({ party: [soigne, aide] });
     routeTriggeredTest(banc.getState, banc.setState, soigne, soigne, subi({ skill: { id: 'guerison' }, noSupport: false }));
-    expect(banc.getState().pendingTest!.support).toEqual({ count: 1, bonus: 10, ids: ['h2'] });
+    expect(testOuvert(banc.getState())!.support).toEqual({ count: 1, bonus: 10, ids: ['h2'] });
   });
 });

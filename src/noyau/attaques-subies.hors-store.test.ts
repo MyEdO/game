@@ -65,6 +65,7 @@ import { membreDuBord } from './shipCrew';
 import { sourceDeLaGraine } from './rollSeam';
 import { composerLeJeu } from '../hote/catalogue';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -365,7 +366,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const pc = s.pendingCascade!;
     const test = pc.participants[pc.cursor];
     expect(test).toMatchObject({ kind: 'testDeclenche', actorId: H.id, difficulty: 'intermediaire', rollLabel: 'Résistance' });
-    expect(s.pendingTest).toBeNull();
+    expect(testOuvert(s)).toBeNull();
     expect(s.party[0].traumas?.some((t) => t.pendingAmputation)).toBe(false);
     expect(s.party[0].traumas?.find((t) => t.traumaId === 'orteil-ampute')).toBeUndefined();
     lancerLEtape(banc, test.id, 99);
@@ -413,7 +414,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     let s = banc.getState();
     const test = seuleEtapeOuverte(banc);
     expect(test).toMatchObject({ actorId: H.id, difficulty: 'accessible', rollLabel: 'Résistance' });
-    expect(s.pendingTest).toBeNull();
+    expect(testOuvert(s)).toBeNull();
     expect(s.pendingDefense).toBeNull();
     expect(s.serieSubie).toMatchObject({ restantes: 2 });
     lancerLEtape(banc, test.id, 99);
@@ -494,7 +495,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const test = seuleEtapeOuverte(banc);
     expect(test).toMatchObject({ actorId: H.id, label: 'Force Mentale (crampes)' });
     expect(s.party[0].conditions).toContainEqual({ id: 'sonne', value: 1 });
-    expect(s.pendingTest).toBeNull();
+    expect(testOuvert(s)).toBeNull();
     expect(s.pendingDefense).toBeNull();
     expect(s.serieSubie).toMatchObject({ restantes: 2 });
     banc.getState().jetLancer('cascade', test.id);
@@ -515,7 +516,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const s = banc.getState();
     expect(s.serieSubie).toBeNull();
     expect(etapesDeFinDeRencontre(s)).toEqual([]);
-    expect(s.pendingTest).toBeNull();
+    expect(testOuvert(s)).toBeNull();
   });
 
   /** Un Critique LÉTAL encaissé pendant la série (sévérité 100, « Subir ») au héros à Destin : la mort suspendue au

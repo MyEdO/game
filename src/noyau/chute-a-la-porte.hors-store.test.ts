@@ -46,6 +46,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { jetsEnVue } from './jetsEnVue';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -420,15 +421,15 @@ describe('(v) ORDRE AUTHORÉ : ce qui suit une feuille à dé attend le dé, il 
       { kind: 'test', test: { skill: { id: 'escalade' }, difficulty: 'intermediaire' },
         reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
     ] } as unknown as Flow;
-    banc.setState({ pendingTest: null } as never);
+    banc.setState({ pendingCascade: null } as never);
     runFlow(banc.getState, banc.setState, flow);
-    expect(banc.getState().pendingTest, 'une modale de jet ouverte par-dessus un dé en vol').toBeNull();
+    expect(testOuvert(banc.getState()), 'une modale de jet ouverte par-dessus un dé en vol').toBeNull();
     expect(heros().wounds.current).toBe(190);
     const st = banc.getState().pendingCascade!.participants[0];
     banc.getState().jetImposerLeResultat('cascadeTirage', 8, st.id);
     banc.getState().jetValider('cascade');
     expect(heros().wounds.current, 'la chute s’est encaissée la première').toBe(190 - 17);
-    expect(banc.getState().pendingTest, 'le nœud `test` a repris sa place en tête de la continuation').not.toBeNull();
+    expect(testOuvert(banc.getState()), 'le nœud `test` a repris sa place en tête de la continuation').not.toBeNull();
   });
 
   it('walker de COMBAT, nœud `if` : même invariant sur une pile d’effet déclenché', () => {
@@ -623,11 +624,11 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
   const poseLeDe = (v: number): void => { avanceEtapeCascade(banc.getState, () => v); };
 
   it('DIALOGUE : « le dialogue n’avance jamais sous une modale de jet » vaut aussi d’un DÉ', () => {
-    // Une branche de Test qui ouvre un dé laisse `pendingTest` nul : le dialogue attend quand même le dé.
+    // Une branche de Test qui ouvre un dé ne tient plus de Test : le dialogue attend quand même le dé.
     seedBattleRng(3);
     const d = dialogueDUnSaut();
     banc.setState({
-      battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null,
+      battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       scene: { ...emptyScene('scene-test'), dialogues: [d] } as never, gameTime: 1000, party: [marinBlesse('h1')],
       screen: 'campaign', dialogue: ouvrirDialogue({ ...banc.getState(), dialogueHistory: [] }, d),
     });
@@ -650,7 +651,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
       nodes: [{ id: 'n1', desc: '.', choices: [{ id: 'sauter', label: 'Sauter', flow: CHUTE }] }],
     } as unknown as Dialogue;
     banc.setState({
-      battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null,
+      battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       scene: { ...emptyScene('scene-test'), dialogues: [d] } as never, gameTime: 1000, party: [marinBlesse('h1')],
       scheduledEffects: [{ executeAt: 1003, flow: DIT('événement programmé') }],
       screen: 'campaign', dialogue: ouvrirDialogue({ ...banc.getState(), dialogueHistory: [] }, d),
@@ -693,7 +694,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
     seedBattleRng(3);
     const d = dialogueDeDeuxSauts();
     banc.setState({
-      battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null,
+      battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       scene: { ...emptyScene('scene-test'), dialogues: [d] } as never, gameTime: 1000, party: [marinBlesse('h1')],
       screen: 'campaign', dialogue: ouvrirDialogue({ ...banc.getState(), dialogueHistory: [] }, d),
     });
@@ -781,7 +782,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
     seedBattleRng(3);
     const d = dialogueDeDeuxSauts();
     banc.setState({
-      battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null,
+      battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       scene: { ...emptyScene('scene-test'), dialogues: [d] } as never, gameTime: 1000, party: [marinBlesse('h1')],
       screen: 'campaign', dialogue: ouvrirDialogue({ ...banc.getState(), dialogueHistory: [] }, d),
     });
@@ -818,7 +819,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     seedBattleRng(3);
     const r = route(perils);
     banc.setState({
-      battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null,
+      battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       party: [marinBlesse('h1')], gameTime: 1000,
       worldMap: { routes: [r] } as never, travelPlan: { routeId: 'r1' } as never,
     });
@@ -871,7 +872,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
       { label: 'Trouvaille', chancePct: 100, effects: [{ type: 'journal', desc: 'PERIL-2' }] },
     ]);
     banc.setState({
-      battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null,
+      battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       party: [marinBlesse('h1')], gameTime: 1000,
       worldMap: { routes: [r] } as never, travelPlan: { routeId: 'r1' } as never,
     });
@@ -912,7 +913,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     seedBattleRng(3);
     const r = route(deuxChutes);
     banc.setState({
-      battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null,
+      battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       party: [marinBlesse('h1')], gameTime: 1000,
       worldMap: { routes: [r] } as never, travelPlan: { routeId: 'r1' } as never,
     });
@@ -1056,7 +1057,7 @@ describe('(xii) ROUTE RÉELLE : la chute d’un Test RATÉ passe par la porte, d
     seedBattleRng(3);
     banc.setState({
       battle: { combatants: [...victimes, coqueMoyenne()], order: victimes.map((v) => v.id), log: [], round: 1, turn: 0, over: false } as never,
-      pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null, party: sieges,
+      pendingCascade: null, suspendedCascades: [], journal: [], party: sieges,
     } as never);
   };
 
@@ -1094,7 +1095,7 @@ describe('(xii) ROUTE RÉELLE : la chute d’un Test RATÉ passe par la porte, d
     const ott = marinPoste('ott', 'greement');
     seedBattleRng(3);
     banc.setState({
-      battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null,
+      battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       party: [ott], travelPlan: { vehicle: coqueMoyenne() } as never,
     } as never);
     ouvrirLaBande([ott], 'travelDay');
@@ -1157,7 +1158,7 @@ describe('(xiii) IDENTITÉ sous RÉENTRANCE : deux compteurs vivants, aucun id e
   }, 'x-imm': (_g, set) => { fab(set, 'imm'); return {}; }, 'x-note': (_g, _s, step) => { marque.push(`${step.id}/${step.label}`); return {}; } } }); });
 
   const monte = (): void => {
-    banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null } as never);
+    banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [] } as never);
     startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [{ id: 'PERE', kind: 'x-pere', label: 'p' } as never] });
   };
 

@@ -21,6 +21,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -197,9 +198,9 @@ function jouerJusquAuBout(borne = 40): { armes: string[]; reperes: string[]; dou
       continue;
     }
     // Épreuve hôtée (Test de Résistance d'un État, d'un effet d'arme…) : Lancer → Appliquer.
-    if (cur?.jet === 'test' && g().pendingTest) {
-      if (g().pendingTest!.roll == null) g().jetLancer('test');
-      g().jetValider('test');
+    if (cur?.kind === 'testDeScene' && testOuvert(g())) {
+      if (testOuvert(g())!.roll == null) g().jetLancer('cascade', idDuTest(g()));
+      g().jetValider('cascade');
       continue;
     }
     if (pc) {
@@ -315,7 +316,7 @@ describe('#1852 — la file des gratuites S’ARRÊTE à la première fenêtre o
 });
 
 describe('#1852 — hôte ORPHELIN : le prédicat est TOTAL, et le curseur ne s’y pose jamais', () => {
-  const JETS: HostJet[] = ['attaque', 'defense', 'incantation', 'test', 'testEtendu', 'desengagement', 'enfoncerLaPorte'];
+  const JETS: HostJet[] = ['attaque', 'defense', 'incantation', 'testEtendu', 'desengagement', 'enfoncerLaPorte'];
 
   // Le prédicat dit « cette étape a de quoi rendre un corps » : il doit couvrir TOUTES les causes de
   // `null` du hook de props du jet (`useXJetProps`), slot ET acteurs, sinon le renderer inconditionnel
@@ -325,7 +326,6 @@ describe('#1852 — hôte ORPHELIN : le prédicat est TOTAL, et le curseur ne s�
     attaque: { battle: battleDe('a', 'h'), pendingAttack: { attackerId: 'a', targetId: 'h' } },
     defense: { battle: battleDe('a', 'h'), pendingDefense: { attackerId: 'a', defenderId: 'h' } },
     incantation: { pendingCast: {} },
-    test: { pendingTest: {} },
     testEtendu: { battle: battleDe('h'), pendingExtendedTest: { actorId: 'h' } },
     desengagement: { pendingDisengage: {} },
     enfoncerLaPorte: { pendingForceDoor: {} },
@@ -380,11 +380,11 @@ describe('#1852 — hôte ORPHELIN : le prédicat est TOTAL, et le curseur ne s�
 });
 
 describe('#1852 — garde d’unicité d’id d’étape (portes `startCascade` / `pushStep`)', () => {
-  // `pendingTest` posé : les étapes d'épreuve sont des HÔTES, et le curseur refuse un hôte SANS sa
+  // `pendingDisengage` posé : les étapes d'épreuve sont des HÔTES, et le curseur refuse un hôte SANS sa
   // donnée (garde d'orphelin ci-dessus) — c'est l'unicité d'id qu'on mesure ici, pas elle.
-  beforeEach(() => { banc.setState({ pendingCascade: null, suspendedCascades: [], pendingTest: {} } as never); });
+  beforeEach(() => { banc.setState({ pendingCascade: null, suspendedCascades: [], pendingDisengage: {} } as never); });
 
-  const hote = (id: string): CascadeStep => ({ id, kind: cleDeFixture('testJet'), jet: 'test', actorId: 'h' });
+  const hote = (id: string): CascadeStep => ({ id, kind: cleDeFixture('testJet'), jet: 'desengagement', actorId: 'h' });
   const affichage = (id: string): CascadeStep => ({ id, kind: cleDeFixture('display'), actorId: 'h' });
 
   it('deux étapes HÔTES du MÊME id dans une séquence : refus bruyant', () => {

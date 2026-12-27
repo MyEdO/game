@@ -34,6 +34,7 @@ import { alliesAPorteeDeVoix } from './monde/commandTeam';
 import { auCombat, CAT, dits, incanter, MORT_VIVANT, repondre, sort, valider } from './optionsDeSurincantation.testkit';
 import { mettreLeMJ, type Banc } from './banc.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const objet = (id: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...plus });
 const cles = (banc: Banc) => { const c = banc.getState().pendingCascade; return c?.participants[c.cursor]?.options?.map((o) => o.key) ?? []; };
@@ -260,12 +261,12 @@ describe('Ce que prend le prochain Test', () => {
       runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'calme' }, difficulty: 'intermediaire', noSupport: true }, EMPTY_FLOW, EMPTY_FLOW), undefined);
       if (lanceAvant) {
         imposerLesD100(99);
-        banc.getState().jetLancer('test');
+        banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
         poser(qui('l'), ajout(2, { unite: 'dr' }, 'calme'), 'suivant');
       }
-      banc.getState().jetForcerLaReussite('test');
-      const t = banc.getState().pendingTest!;
-      banc.getState().jetValider('test');
+      banc.getState().jetForcerLaReussite('cascade', idDuTest(banc.getState()));
+      const t = testOuvert(banc.getState())!;
+      banc.getState().jetValider('cascade');
       return [t.success, qui('l').activeEffects!.map((e) => e.label)];
     };
     expect([forcer(false), forcer(true)]).toEqual([[true, []], [true, ['suivant']]]);

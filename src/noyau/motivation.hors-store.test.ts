@@ -26,6 +26,7 @@ import { testFlow } from './monde/flow';
 import { cleDeFixture } from './noyau.testkit';
 import { jouerLActivite, jouerLIssueDuTest } from './triggeredEffects';
 import { issueDeMarge } from '../engine/issueDeTest';
+import { idDuTest } from './testDeScene.testkit';
 
 const cat = catalogueDuProcessus();
 let banc: Banc;
@@ -116,7 +117,7 @@ describe('l’acte reconnu (LDB 17 l.81-83)', () => {
   it('joué en scène : le Test résolu par sa fenêtre paie l’acte', () => {
     seul({ motivation: 'curieux' });
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'ragot' } }, EMPTY_FLOW, EMPTY_FLOW), 'Rumeurs', { heroId: heros().id });
-    lesDesA(1, 1, () => { banc.getState().jetLancer('test'); banc.getState().jetValider('test'); });
+    lesDesA(1, 1, () => { banc.getState().jetLancer('cascade', idDuTest(banc.getState())); banc.getState().jetValider('cascade'); });
     expect(heros().resolve).toBe(1);
   });
 

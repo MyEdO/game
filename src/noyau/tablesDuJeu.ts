@@ -157,6 +157,7 @@ function uniques<T extends CombatHook | HitModifier>(table: string, liste: reado
 function assembler() {
   const appliers = disjointes('appliers',
     agonie.appliers,
+    testsDeScene.appliers,
     airVoyageFlow.appliers,
     pieceCoincee.appliers,
     plongee.appliers,

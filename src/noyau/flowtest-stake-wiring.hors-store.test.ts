@@ -47,7 +47,7 @@ function cliff(): Scene {
 const firstStep = () => banc.getState().pendingCascade!.participants[0];
 
 describe('l’enjeu d’un `FlowTest` DESCEND jusqu’à l’étape qui lance, voie `runFlow` (#1117)', () => {
-  beforeEach(() => { banc.setState({ battle: null, pendingTest: null, pendingCascade: null, party: [hero()] }); });
+  beforeEach(() => { banc.setState({ battle: null, pendingCascade: null, party: [hero()] }); });
 
   it('`openSkillTest` transporte `spec.stake` jusqu’à l’étape de la cascade', () => {
     const stake = combatStakeRef('escalade-test', { values: { metres: 4 } });
@@ -58,9 +58,9 @@ describe('l’enjeu d’un `FlowTest` DESCEND jusqu’à l’étape qui lance, v
     expect(resolveStake(step.stake!).rule).toEqual({ category: 'skills', id: 'escalade' });
   });
 
-  it('sans enjeu déclaré NI porteur, l’étape reste sans `stake` (le transport n’en invente pas)', () => {
+  it('sans enjeu déclaré NI porteur, l’étape dit celui du Test simple (LDB 12 l.7-15)', () => {
     runFlow(banc.getState, banc.setState, testFlow<Effect>({ skill: { id: 'escalade' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    expect(firstStep().stake).toBeUndefined();
+    expect(firstStep().stake).toEqual({ key: { dataset: 'flux', kind: 'test-simple' } });
   });
 
   /**

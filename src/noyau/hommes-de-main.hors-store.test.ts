@@ -47,6 +47,7 @@ import { constaterDeces } from '../engine/fortune';
 import type { Combatant } from '../engine/types';
 import { participantsDuJet } from './rollSeam';
 import { capterLeJournal } from '../hote/journal.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 /** Un banc hôte à trois sièges d'un jeu qui tient une réserve, ses deux compagnies : `a`, `b`, `c` engagés au groupe (`a` et `b` au siège 1, `c`
  *  au siège 2), `r` dans la réserve des candidats, au siège 1. */
@@ -304,8 +305,8 @@ describe('la moitié des PX du patron (lot C)', () => {
     const banc = lie();
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'charme' } }, flowFromEffects([pxA(20, { on: 'participants' })]), EMPTY_FLOW), 'Test', { heroId: 'a' });
     // LDB 12 l.189, l.199
-    expect(participantsDuJet(banc.getState().pendingTest!)).toEqual(['a', 'b', 'c']);
-    expect(gains(banc, () => lesDesA(1, 1, () => { banc.getState().jetLancer('test'); banc.getState().jetValider('test'); }))).toEqual({ a: 20, b: 10, c: 20, r: 0 });
+    expect(participantsDuJet(testOuvert(banc.getState())!)).toEqual(['a', 'b', 'c']);
+    expect(gains(banc, () => lesDesA(1, 1, () => { banc.getState().jetLancer('cascade', idDuTest(banc.getState())); banc.getState().jetValider('cascade'); }))).toEqual({ a: 20, b: 10, c: 20, r: 0 });
   });
 
   it('en combat : la part de l’Homme de main de la file survit au report', () => {

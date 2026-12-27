@@ -102,6 +102,7 @@ export type RuleId =
   | 'navigation-greement'
   | 'navigation-chavirage'
   | 'apprentissage-particulier'
+  | 'plan-de-l-invention'
   /** Modificateurs d'exposition aux maladies transmises par l'eau (`MSRC 16`). */
   | 'exposition-hydrique'
   /** Précipitations de la Mer des Griffes, qui modulent les Tests en mer (`MDG 13`). */
@@ -293,6 +294,7 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gel
   'navigation-greement': { category: 'regles', id: 'navigation-greement' },
   'navigation-chavirage': { category: 'regles', id: 'navigation-chavirage' },
   'apprentissage-particulier': { category: 'activities', id: 'learn' },
+  'plan-de-l-invention': { category: 'activities', id: 'invention-5e' },
   'exposition-hydrique': { category: 'regles', id: 'exposition-hydrique' },
   'meteo-maritime': { category: 'seaWeather', id: 'seaWeather' },
   'navigation-maritime': { category: 'seaNavigation', id: 'seaNavigation' },

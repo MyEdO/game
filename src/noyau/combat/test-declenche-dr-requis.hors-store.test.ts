@@ -95,7 +95,7 @@ describe('Bonus de DR du jeteur (`FlowTest.bonusSL`) : chaque voie l’ajoute à
     const H = heros();
     imposerLesD100(75);
     runFlow(banc.getState, banc.setState, { kind: 'test', test: BONUS, reussite: REUSSITE, echec: EMPTY_FLOW }, 'Bonus de DR');
-    expect(jouer()).toBe('jetDeTestDeScene');
+    expect(jouer()).toBe('testDeScene');
     expect(marque(H), 'branche réussite jouée').toBe(true);
   });
 

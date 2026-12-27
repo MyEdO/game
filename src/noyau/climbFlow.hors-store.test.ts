@@ -9,15 +9,16 @@ import { placeCombatant } from './monde/spawn';
 import { memeCase } from './monde/seating';
 import { testScene } from '../scenes/test-fixture';
 import { draineCascade, naitreDOffice } from './cascade.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
 
 function resoudreLeTest(de: number, sl: number, success = false) {
-  banc.getState().jetLancer('test');
-  banc.getState().jetImposerLeResultat('test', de);
-  expect(banc.getState().pendingTest).toMatchObject({ target: 40, roll: de, sl, success });
-  banc.getState().jetValider('test');
+  banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+  banc.getState().jetImposerLeResultat('cascade', de, idDuTest(banc.getState()));
+  expect(testOuvert(banc.getState())).toMatchObject({ target: 40, roll: de, sl, success });
+  banc.getState().jetValider('cascade');
 }
 
 function chutesOuvertes() {

@@ -55,6 +55,7 @@ import {
 import { testDeSoinDe } from '../engine/healing';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { issueDeMarge } from '../engine/issueDeTest';
+import { testAvec, testOuvert } from './testDeScene.testkit';
 
 /** Le banc du balayage, ouvert à la collecte du `describe` (`surUnBancHorsTest`) : les tests ne lisent que ses relevés. */
 let banc: Banc;
@@ -138,7 +139,7 @@ function brancheInerteIci(n: Noeud, issue: boolean): boolean {
   if (leve !== undefined) throw new Error(`ORACLE — ${String(leve)}`);
   return consequenceSurLeSujet() === avant
     && lignesDeJournal() + get().pendingLogQueue.length <= jAvant
-    && !get().pendingTest;
+    && !testOuvert(get());
 }
 
 /** Toutes les `GameOp` des branches d'un nœud — la matière du prédicat de porte. */
@@ -316,7 +317,7 @@ function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
 function imposerLIssue(issue: boolean): void {
   const p = get().pendingCascade;
   const etape = p?.participants.find((s) => s.kind === 'testDeclenche' && s.actorId === 'h3' && !s.result);
-  if (!p || !etape) throw new Error(`porte sans étape \`testDeclenche\` : l’issue n’a pas pu être imposée (pendingTest : ${get().pendingTest ? 'ouvert' : 'aucun'})`);
+  if (!p || !etape) throw new Error(`porte sans étape \`testDeclenche\` : l’issue n’a pas pu être imposée (Test de scène : ${testOuvert(get()) ? 'ouvert' : 'aucun'})`);
   set({ pendingCascade: { ...p, participants: p.participants.map((s) => (s === etape
     ? { ...s, result: { roll: issue ? 1 : 99, target: s.target!, success: verdictFixe(issue), sl: drFixe(slDe(issue)) } } : s)) } });
   draineCascade(get);
@@ -388,7 +389,7 @@ function jouerParSaPorte(n: Noeud, issue: boolean, branchesVides: boolean): Joue
     }
     case 'scene': {
       runFlow(get, set, n.node, n.entryId, porteurDuNoeud(n));
-      return { jouee: !!get().pendingTest, poses };
+      return { jouee: !!testOuvert(get()), poses };
     }
     case 'consommable': {
       // Le Test de soin d'un remède se jette par le soigneur, jamais par le sujet : hors de la classe (`remede.hors-store.test.ts`).
@@ -469,14 +470,10 @@ function jouerUnSite(n: Noeud, issue: boolean, opts?: { branchesVides?: boolean 
   const { jouee, poses } = jouerParSaPorte(n, issue, !!opts?.branchesVides);
   if (!jouee) return { jouee: false, autresAvant, autres: autresAvant, etat: etatAvant, lignes: 0, file: false };
   tomberLesDes(get, poseLeMaximum);
-  const pt = get().pendingTest;
-  if (pt) {
-    set({ pendingTest: {
-      ...pt,
-      ...(opts?.branchesVides ? { onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW, after: EMPTY_FLOW } : {}),
-      roll: issue ? 1 : 99, success: verdictFixe(issue), sl: drFixe(slDe(issue)),
-    } });
-    get().jetValider('test');
+  if (testOuvert(get())) {
+    set({ pendingCascade: testAvec(get(), { roll: issue ? 1 : 99, success: verdictFixe(issue), sl: drFixe(slDe(issue)) },
+      opts?.branchesVides ? { branches: { onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW } } : {}) });
+    get().jetValider('cascade');
     tomberLesDes(get, poseLeMaximum);
   }
   return {

@@ -22,6 +22,7 @@ import { depenserDesActivites, jouerLOpDIntermede } from './opsDIntermede';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { entreeDeCompte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -336,7 +337,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     h.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
     const itl = banc.getState().interlude!;
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 2 };
-    banc.setState({ interlude: { ...itl, modificateurs: undefined }, party: [...banc.getState().party], pendingTest: null });
+    banc.setState({ interlude: { ...itl, modificateurs: undefined }, party: [...banc.getState().party], pendingCascade: null });
     pratiquer(banc.getState, h.id, 'revenus');
     banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
     banc.setState((s) => issueDActivite(s, { roll: 99, success: verdictFixe(false), sl: drFixe(-4) }));
@@ -372,7 +373,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(stacks(hero(), 'sonne')).toBe(1);
     tomberLesDes(get);
     expect(etape()).toMatchObject({ kind: 'choixDeclenche', actorId: h.id });
-    expect(get().pendingTest).toBeNull();
+    expect(testOuvert(get())).toBeNull();
     get().jetRegler('cascade', 'choix', 'oui', etape().id);
     get().jetValider('cascade');
 

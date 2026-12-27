@@ -13,15 +13,16 @@ import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 import { t } from '../../src/i18n';
 import { humanizeRefus } from '../../src/noyau/index';
 import { projeter, rendreLaVue } from './vue';
+import { idDuTest } from '../../src/noyau/testDeScene.testkit';
 
 const heros = (id: string, dexterite: number) => combattantDeTest({ id, label: id, kind: 'heros', characteristics: { dexterite } });
 
 describe('participants d’un Test de groupe à l’hôte texte', () => {
   it('la vue nomme les participants retenus et la liste que pose chaque option, ou son refus', () => {
     const vue = surUnBancHorsTest((banc) => {
-      banc.setState({ battle: null, pendingTest: null, party: [heros('h1', 55), heros('h2', 35)] });
+      banc.setState({ battle: null, pendingCascade: null, party: [heros('h1', 55), heros('h2', 35)] });
       runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-      banc.getState().jetRegler('test', 'participants', ['h2']);
+      banc.getState().jetRegler('cascade', 'participants', ['h2'], idDuTest(banc.getState()));
       return projeter(banc.getState(), 0, 0);
     });
     expect(vue.fenetre?.selection).toMatchObject({ choisies: ['h2'] });

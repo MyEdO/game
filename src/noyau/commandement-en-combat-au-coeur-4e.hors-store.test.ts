@@ -33,6 +33,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import type { IdDIntimidation } from './designations';
 import { startIntimider } from './combatManeuvers';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -84,9 +85,9 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
   /** Le Test de scène ouvert, jeté au résultat `d100` et validé ; rend son DR. */
   function jeterLeTest(d100: number): number {
     imposerLesD100(d100);
-    banc.getState().jetLancer('test');
-    const sl = banc.getState().pendingTest!.sl;
-    banc.getState().jetValider('test');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    const sl = testOuvert(banc.getState())!.sl;
+    banc.getState().jetValider('cascade');
     return sl;
   }
   const peurs = (c: Combatant) => (vif(c).psychState ?? []).filter(sousPeur).map((p) => [p.sourceId, indiceDePeur(p)]);
@@ -362,7 +363,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       const { H: [M, A, B, C] } = combat([herosDeLElan(), herosDeLElan('A'), herosDeLElan('B'), herosDeLElan('C')], 1);
       vif(M).characteristics.sociabilite = 10;
       banc.getState().encourager(B.id, 'brise');
-      expect([banc.getState().pendingTest?.sujet.skill?.id, banc.getState().battle!.acted], 'le Test de Commandement est l’Action').toEqual(['commandement', true]);
+      expect([testOuvert(banc.getState())?.sujet.skill?.id, banc.getState().battle!.acted], 'le Test de Commandement est l’Action').toEqual(['commandement', true]);
       const sl = jeterLeTest(10);
       const n = Math.min(3, 1 + Math.max(0, sl));
       expect(n, 'prémisse : un allié au moins hors du compte').toBeLessThan(3);
@@ -381,10 +382,10 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       const rangee = (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'psychologieDeCombat')
         .flatMap((s) => s.participants ?? []).find((p) => p.id === A.id);
       expect((rangee?.mods ?? []).map((m) => m.value), 'le Test de Peur').toContain(10);
-      banc.setState({ pendingCascade: null, pendingTest: null });
+      banc.setState({ pendingCascade: null });
       openSkillTest(banc.getState, banc.setState, { skill: { id: 'calme' }, difficulty: 'intermediaire', label: 'Calme' } as never,
         combatConditionCtx(vif(A), {}), EMPTY_FLOW, EMPTY_FLOW, { actorId: A.id });
-      expect((banc.getState().pendingTest?.mods ?? []).map((m) => m.value), 'un Test de Calme hors Psychologie').not.toContain(10);
+      expect((testOuvert(banc.getState())?.mods ?? []).map((m) => m.value), 'un Test de Calme hors Psychologie').not.toContain(10);
       void M;
     });
 
@@ -422,7 +423,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
   describe('Seigneur de guerre (LDB 10 l.1079-1085)', () => {
     /** Ouvre le Test de Force Mentale de `A`. */
     function ouvrirLaForceMentale(A: Combatant): void {
-      banc.setState({ pendingTest: null });
+      banc.setState({ pendingCascade: null });
       openSkillTest(banc.getState, banc.setState, { characteristic: 'force-mentale', difficulty: 'intermediaire', label: 'Force Mentale' } as never,
         combatConditionCtx(vif(A), {}), EMPTY_FLOW, EMPTY_FLOW, { actorId: A.id });
     }
@@ -470,37 +471,37 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       vif(A).activeEffects = [{ label: fixtureText('Pratiquer'), bonus: 0, duration: { scale: 'adventure' }, reverseToken: {} }] as never;
       ouvrirLaForceMentale(A);
       imposerLesD100(91);
-      banc.getState().jetLancer('test');
+      banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
       expect(vif(A).chefDeGuerreRound, 'le raté ne prend rien').toBeUndefined();
-      banc.getState().jetInverser('test');
-      expect([banc.getState().pendingTest!.success, vif(A).chefDeGuerreRound]).toEqual([true, 1]);
+      banc.getState().jetInverser('cascade', idDuTest(banc.getState()));
+      expect([testOuvert(banc.getState())!.success, vif(A).chefDeGuerreRound]).toEqual([true, 1]);
     });
 
     it('4e : le dé qui en remplace un le rend, puis le reprend s’il réussit', () => {
       const { H: [M, A] } = combat([herosDeLElan(), herosDeLElan('A')], 1, SEIGNEUR_4E, true);
       const jeu = () => banc.getState();
-      const jetPose = () => [jeu().pendingTest!.sl, vif(A).chefDeGuerreRound];
+      const jetPose = () => [testOuvert(jeu())!.sl, vif(A).chefDeGuerreRound];
       const nu = testDeForceMentale(A, 10);
       apprendre(vif(M), SEIGNEUR);
       vif(A).resilience = 1;
       vif(A).resolve = 1;
       ouvrirLaForceMentale(A);
       imposerLesD100(91);
-      jeu().jetLancer('test');
-      jeu().jetForcerLaReussite('test');
+      jeu().jetLancer('cascade', idDuTest(jeu()));
+      jeu().jetForcerLaReussite('cascade', idDuTest(jeu()));
       expect(vif(A).chefDeGuerreRound, 'la réussite achetée le prend').toBe(1);
-      jeu().jetImposerLeResultat('test', 10);
+      jeu().jetImposerLeResultat('cascade', 10, idDuTest(jeu()));
       expect(jetPose(), 'le dé choisi').toEqual([nu + 1, 1]);
-      jeu().jetValider('test');
+      jeu().jetValider('cascade');
       expect(testDeForceMentale(A, 10), 'pris par un Test d’avant').toBe(nu);
 
       vif(A).chefDeGuerreRound = undefined;
       ouvrirLaForceMentale(A);
       imposerLesD100(10);
-      jeu().jetLancer('test');
-      jeu().jetImposerLeResultat('test', 91);
+      jeu().jetLancer('cascade', idDuTest(jeu()));
+      jeu().jetImposerLeResultat('cascade', 91, idDuTest(jeu()));
       expect(vif(A).chefDeGuerreRound, 'le dé fixé raté le rend').toBeUndefined();
-      jeu().jetImposerLeResultat('test', 10);
+      jeu().jetImposerLeResultat('cascade', 10, idDuTest(jeu()));
       expect(jetPose(), 'le dé fixé réussi le reprend').toEqual([nu + 1, 1]);
     });
 
@@ -537,7 +538,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       const { H: [M, A] } = combat([herosDeLElan(), herosDeLElan('A')], 1, DUEL_5E);
       poserLElan(vif(M), 1);
       banc.getState().transmettreLeMomentum(A.id);
-      expect([banc.getState().battle!.acted, banc.getState().pendingTest?.sujet.skill?.id]).toEqual([false, 'commandement']);
+      expect([banc.getState().battle!.acted, testOuvert(banc.getState())?.sujet.skill?.id]).toEqual([false, 'commandement']);
       jeterLeTest(100);
       void M;
     });

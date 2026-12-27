@@ -163,13 +163,6 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
       { id: 'A', kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: win ? WIN : LOSE },
     ] } },
   }) },
-  // ── Tests numériques « jet propre » (soin/activité/test) ──
-  test: {
-    make: (win) => ({ battle: arena(), pendingTest: { sujet: TESTE_DE_TEST, actorId: 'A', skillValue: 40, difficulty: 'intermediaire', target: 40, requireSL: 0, roll: win ? 8 : 95, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }),
-    // Seuil de DR EXIGÉ manqué (`requireSL`, `meetsRequiredSL`) : le d100 est réussi (8 ≤ 40), l'issue
-    // métier ne l'est pas. L'issue canonique doit rester celle du d100 (`LDB 12 l.11`).
-    composite: () => ({ battle: arena(), pendingTest: { sujet: TESTE_DE_TEST, actorId: 'A', skillValue: 40, difficulty: 'intermediaire', target: 40, requireSL: 3, roll: 8, sl: drFixe(1), success: verdictFixe(false) } }),
-  },
   // ── MULTI (participant/round/étape « A ») ──
   opposition: { pid: 'A', plancherOppose: 2, make: (win) => ({
     battle: arena(),

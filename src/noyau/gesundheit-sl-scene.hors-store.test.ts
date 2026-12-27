@@ -14,6 +14,7 @@ import { seedBattleRng } from './battleRng';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { testAvec, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -51,13 +52,13 @@ describe('Gesundheit hors combat (#458) — le DR du Test de scène atteint redu
     banc.setState({ party: [h] });
 
     banc.getState().utiliserLObjet('g1');
-    const pt = banc.getState().pendingTest!;
+    const pt = testOuvert(banc.getState())!;
     expect(pt).toBeTruthy();
     expect(pt.actorId).toBe('h1');
 
     const before = banc.getState().party.find((c) => c.id === 'h1')!.diseases![0].minutesLeft;
-    banc.setState({ pendingTest: { ...pt, roll: 1, success: verdictFixe(true), sl: drFixe(3) } });
-    banc.getState().jetValider('test');
+    banc.setState({ pendingCascade: testAvec(banc.getState(), { roll: 1, success: verdictFixe(true), sl: drFixe(3) }) });
+    banc.getState().jetValider('cascade');
 
     const after = banc.getState().party.find((c) => c.id === 'h1')!.diseases![0].minutesLeft;
     expect(before - after).toBe(3 * MINUTES_PER_DAY);
@@ -69,10 +70,9 @@ describe('Gesundheit hors combat (#458) — le DR du Test de scène atteint redu
     banc.setState({ party: [h] });
 
     banc.getState().utiliserLObjet('g1');
-    const pt = banc.getState().pendingTest!;
     const before = banc.getState().party.find((c) => c.id === 'h1')!.diseases![0].minutesLeft;
-    banc.setState({ pendingTest: { ...pt, roll: 1, success: verdictFixe(true), sl: drFixe(0) } });
-    banc.getState().jetValider('test');
+    banc.setState({ pendingCascade: testAvec(banc.getState(), { roll: 1, success: verdictFixe(true), sl: drFixe(0) }) });
+    banc.getState().jetValider('cascade');
 
     const after = banc.getState().party.find((c) => c.id === 'h1')!.diseases![0].minutesLeft;
     expect(before - after).toBe(0);

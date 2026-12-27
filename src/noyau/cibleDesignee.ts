@@ -113,7 +113,6 @@ const PARTIES_DES_ATTENTES = {
   pendingDisengage: (p) => [p.moverId, p.foeId],
   pendingCast: (p) => [p.casterId, p.targetId],
   pendingCastOpposition: (p, s) => [s.pendingCast?.casterId, ...p.participants.map((x) => x.id)],
-  pendingTest: (p) => [p.actorId, p.subi?.casterId],
   sequence: (p) => (p.definition === TAVERN_SEQUENCE ? [(p.chargeUtile as TavernPayload).challengerId, (p.chargeUtile as TavernPayload).opponentId] : []),
 } satisfies { [K in keyof EtatDeJeu]?: (p: NonNullable<EtatDeJeu[K]>, s: EtatDeJeu) => readonly (string | undefined)[] };
 
