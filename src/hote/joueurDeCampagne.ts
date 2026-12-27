@@ -13,7 +13,6 @@ import {
   careerLabelFor,
   departVers,
   entreeDe,
-  estFrancTireur,
   fabriqueLocale,
   ficheDuPorteur,
   flowFromEffects,
@@ -35,7 +34,6 @@ import {
   type Catalogue,
   type Coeur,
   type Combatant,
-  type EntreeDeLEngagement,
   type FxDuLieu,
   type HerosEngage,
   type Jeu as Partie,
@@ -64,6 +62,8 @@ import {
   type Intention,
   hebergementsDuLieu,
   originesDuGroupe,
+  optionsDuMembre,
+  sansCommandement,
   type CreatorDraft,
 } from '../noyau/index';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -153,10 +153,6 @@ export function lierAuChef(o: PartieDeLHote, compagnie: Partie['compagnieDuGroup
   return chef ? suivants.map((h) => jouerLeJeu(o, intentionDAffectationAuPatron(h.id, chef.id), panneau)) : [];
 }
 
-/** Les options d'un membre levé dans la compagnie `compagnie` de `o` : à gages quand elle a déjà son chef. */
-export const optionsDuMembre = (o: PartieDeLHote, compagnie: Partie['compagnieDuGroupe']): Extract<EntreeDeLEngagement, { compagnie: string }>['options'] =>
-  (effectifDeLaCompagnie(o.partie.etat(), compagnie).some((h) => h.patron === undefined && !h.dead) ? { aGages: true } : {});
-
 /** La fenêtre `f` montre-t-elle la fin d'une bande : son récap, ou son anéantissement. */
 const estUneFin = (f: FenetreDuJeu): boolean => f.cle === 'finDeChapitre' || f.cle === 'aneantissement';
 /** Le geste qui clôt la fin d'une bande que montre la fenêtre `f` ; `null` hors d'elle. */
@@ -169,21 +165,25 @@ interface ChefPret { engagement: HerosEngage; heros: Combatant }
 /** Combien de chefs prêts une compagnie sans membre se voit offrir. Valeur d'adaptation MyEdO/game#5215 */
 const CHEFS_PRETS = 3;
 
-/** Les chefs prêts de la compagnie du groupe de `o` : `CHEFS_PRETS` recrues de l'offre `recrues` de son lieu, hors les francs-tireurs, un de chaque
+/** Les chefs prêts de la compagnie du groupe de `o` : `CHEFS_PRETS` recrues de l'offre `recrues` de son lieu, qui commandent (`sansCommandement`), un de chaque
  *  métier avant un second du même, chacun de la graine de la partie et de son rang ; aucun hors du lieu qui la porte.
  *  MyEdO/game#5215 */
 function chefsPrets(o: PartieDeLHote, recrues: OffreDuRepaire): ChefPret[] {
   const s = o.partie.etat();
   const flow = lieuDuGroupe(s)?.services?.find((x) => x.id === recrues.etablissement)?.offres?.find((x) => x.id === recrues.offre)?.flow;
   const profil = flow?.kind === 'effet' && flow.effet.type === 'offrirDesRecrues' ? s.profilsDeCompagnie[flow.effet.profil] : undefined;
-  const liste = (profil?.recrues ?? []).filter((r) => !estFrancTireur(r, s.catalogue));
+  const liste = profil?.recrues ?? [];
   const metier = (r: (typeof liste)[number]) => ('fiche' in r ? r.fiche.ref : r.carriere);
   const premier = (r: (typeof liste)[number], i: number) => liste.findIndex((x) => metier(x) === metier(r)) === i;
-  return [...liste.filter(premier), ...liste.filter((r, i) => !premier(r, i))].slice(0, CHEFS_PRETS).flatMap((r) => {
+  const prets: ChefPret[] = [];
+  for (const r of [...liste.filter(premier), ...liste.filter((r, i) => !premier(r, i))]) {
+    if (prets.length === CHEFS_PRETS) break;
     const graine = hashSeed(`chef/${s.suiteDesBrouillons.graine}/${liste.indexOf(r)}`);
     const engagement = o.partie.leverUneRecrue(() => engagementDeLaRecrue(o.partie, s, r, graine, compagnieParId(s, s.compagnieDuGroupe)?.faction));
-    return engagement ? [{ engagement, heros: { ...apercuDeLEngagement(engagement, s, fabriqueLocale(`chef-${liste.indexOf(r)}`)), id: `chef-pret/${liste.indexOf(r)}` } }] : [];
-  });
+    const heros = engagement && { ...apercuDeLEngagement(engagement, s, fabriqueLocale(`chef-${liste.indexOf(r)}`)), id: `chef-pret/${liste.indexOf(r)}` };
+    if (heros && !sansCommandement(heros, s.catalogue)) prets.push({ engagement, heros });
+  }
+  return prets;
 }
 
 /** Les verbes qui changent l'effectif de la compagnie qui se fonde : engager, recruter, renvoyer. #6048 */
@@ -321,7 +321,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
      *  que l'écran ne la montre ; rien ailleurs, ou sur une création en cours. */
     ouvrirLaCreation(panneau: PanneauDeLHote): CoupJoue[] {
       const compagnie = etat().compagnieDuGroupe;
-      return aUnPatron() && !creationDuSiege(etat()) ? [jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLaCreation, args: [{ compagnie, options: optionsDuMembre(o, compagnie) }] }, panneau)] : [];
+      return aUnPatron() && !creationDuSiege(etat()) ? [jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLaCreation, args: [{ compagnie, options: optionsDuMembre(etat(), compagnie) }] }, panneau)] : [];
     },
     /** Ce qui suit le geste `jeu` : dans une compagnie à chef, chaque membre lié à son chef (`lierAuChef`), et le candidat
      *  engagé à gages, au groupe (`engagerLeHeros`) ; avant le départ, les recrues de la faction présentées au chef

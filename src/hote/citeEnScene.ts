@@ -55,7 +55,7 @@ function apportsEnPhrases(apports: readonly ApportDuLieu[], cat: Catalogue): str
   const gains = apports.flatMap((a) => (a.genre === 'bourse' ? [argentEnMots(fromBrass(a.sous))] : a.genre === 'objet' ? [objetEnMots(a, cat)] : a.genre === 'tirage' ? [tirageEnMots(a.objets, cat)] : []));
   return [
     ...(gains.length ? [t('ecran.cite.rapporte', { gains: listeEt(gains) })] : []),
-    ...apports.flatMap((a) => (a.genre === 'exposition' ? [t(RISQUES[a.niveau])] : a.genre === 'hostilite' ? [t('ecran.cite.hostile', { faction: entreeDe('factions', a.faction, cat)?.label ?? a.faction })] : [])),
+    ...apports.flatMap((a) => (a.genre === 'exposition' ? [t(RISQUES[a.niveau])] : a.genre === 'hostilite' ? [t('ecran.cite.hostile', { faction: enPhrase(entreeDe('factions', a.faction, cat)?.label ?? a.faction) })] : [])),
   ];
 }
 
@@ -114,7 +114,7 @@ function quartierChoisi(s: Partie, monde: PlanMisEnPage, l: LieuVuDuCamp, noms: 
     id: l.id, titre: nom,
     tenant: l.sien ? t('ecran.cite.aVous') : l.treve ? t('ecran.cite.treve') : tenant ? t('ecran.lieuTenu.tenant', { tenant }) : t('ecran.lieuTenu.sansTenant'),
     phrases: [
-      ...(ici.length ? [t('ecran.cite.enVue', { bandes: listeEt(ici.map(bandeEtNombre)) })] : []),
+      ...(ici.length ? [t('ecran.cite.enVue', { bandes: listeEt(ici.map((c) => enPhrase(bandeEtNombre(c)))) })] : []),
       ...vues.map((c) => t('ecran.cite.dejaVue', { bande: bandeEtNombre(c), quand: quandDuMonde(c.vueLe!) })),
       ...vues.flatMap((c) => (c.composition?.length ? [t('ecran.cite.composition', { bande: c.nom, hommes: listeEt([...new Set(c.composition)].map((nom) => nomEtNombre({ nom, nombre: c.composition!.filter((x) => x === nom).length }))) })] : [])),
       ...(l.eclaireur ? [t('ecran.cite.eclaireur', { heros: l.eclaireur })] : []),
@@ -166,7 +166,7 @@ export function citeEnScene(s: Partie, monde: PlanMisEnPage, choisi: string | nu
       const { ici } = bandesAuLieu(s, monde, id);
       return [{
         id, nom, x, y, etat: l.aPortee ? 'offert' : 'loin', sien: l.sien, couleur: tenant?.couleur ?? null,
-        dessous: l.ferme ? t('ecran.cite.fermeAVous') : ici.length ? listeEt(ici.map(bandeEtNombre)) : l.aPortee ? t(l.sien ? 'ecran.cite.aVous' : 'ecran.cite.personne') : null, signes: l.aPortee ? signesDuLieu(l, cat) : [],
+        dessous: l.ferme ? t('ecran.cite.fermeAVous') : ici.length ? listeEt(ici.map((c) => enPhrase(bandeEtNombre(c)))) : l.aPortee ? t(l.sien ? 'ecran.cite.aVous' : 'ecran.cite.personne') : null, signes: l.aPortee ? signesDuLieu(l, cat) : [],
       }];
     }),
     choisi: quartier ? quartierChoisi(s, monde, quartier, noms, cat) : campChoisi(vue, monde, noms, cat),

@@ -213,7 +213,7 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     tour({ verbe: 'tenir' });
     const seule = etat().journal.find((e) => e.sorte === 'tour' && e.fait.genre === 'croisement')!;
     expect(seule).toMatchObject({ fait: { lieu: { id: D }, compagnies: [{ id: x }], fouilles: [{ id: x }] } });
-    expect(redigerLEntree(seule)).toBe('Fouilleurs ne trouve personne à Lieu 3, et fouille les lieux.');
+    expect(redigerLEntree(seule)).toBe('Fouilleurs ne trouve personne à Lieu 3.');
   }, 60_000);
 
   it('la partie rouverte garde le camp et l’ordre de la semaine ; une save sans camp le prend où sa bande se tient', () => {

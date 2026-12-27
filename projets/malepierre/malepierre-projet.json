@@ -158541,7 +158541,7 @@
   "places": [
    {
     "id": "porte-sud",
-    "label": "Porte Sud",
+    "label": "La porte Sud",
     "pos": {
      "x": 59.66,
      "y": 66.37
@@ -158612,7 +158612,7 @@
    },
    {
     "id": "statue",
-    "label": "Statue de Gotthard",
+    "label": "La statue de Gotthard",
     "pos": {
      "x": 42.29,
      "y": 11.67
@@ -158643,7 +158643,7 @@
    },
    {
     "id": "palais",
-    "label": "Palais Steinhardt",
+    "label": "Le Palais Steinhardt",
     "pos": {
      "x": 43.39,
      "y": 32.55
@@ -158658,7 +158658,7 @@
     },
     "compagnies": [
      {
-      "label": "Courtisans mutés",
+      "label": "Les courtisans mutés",
       "profil": "courtisans-mutes",
       "faction": {
        "id": "courtisans-mutes"
@@ -158760,7 +158760,7 @@
    },
    {
     "id": "quartier-riche",
-    "label": "Quartier Riche",
+    "label": "Le Quartier Riche",
     "pos": {
      "x": 37.32,
      "y": 19.43
@@ -158791,7 +158791,7 @@
    },
    {
     "id": "horloge",
-    "label": "Tour de l’Horloge",
+    "label": "La tour de l’Horloge",
     "pos": {
      "x": 77.98,
      "y": 67.3
@@ -159330,7 +159330,7 @@
    },
    {
     "id": "executions",
-    "label": "Place des Exécutions",
+    "label": "La place des Exécutions",
     "pos": {
      "x": 43.24,
      "y": 48.52
@@ -159348,7 +159348,7 @@
     ],
     "compagnies": [
      {
-      "label": "Répurgateurs",
+      "label": "Les répurgateurs",
       "profil": "repurgateurs",
       "faction": {
        "id": "repurgateurs"
@@ -159538,7 +159538,7 @@
    },
    {
     "id": "quartier-pauvre",
-    "label": "Quartier Pauvre",
+    "label": "Le Quartier Pauvre",
     "pos": {
      "x": 69.32,
      "y": 58.71
@@ -159556,7 +159556,7 @@
     ],
     "compagnies": [
      {
-      "label": "Clan Eshin",
+      "label": "Le clan Eshin",
       "profil": "clan-eshin",
       "faction": {
        "id": "clan-eshin"
@@ -159924,7 +159924,7 @@
    },
    {
     "id": "coupe-gorges",
-    "label": "Coupe-gorges",
+    "label": "Les Coupe-gorges",
     "pos": {
      "x": 10.29,
      "y": 42.17
@@ -160316,7 +160316,7 @@
     ],
     "compagnies": [
      {
-      "label": "Culte des Possédés",
+      "label": "Le Culte des Possédés",
       "profil": "culte-des-possedes",
       "faction": {
        "id": "culte-des-possedes"
@@ -160351,7 +160351,7 @@
    },
    {
     "id": "manoir-des-sorciers",
-    "label": "Manoir des Sorciers",
+    "label": "Le Manoir des Sorciers",
     "pos": {
      "x": 82.91,
      "y": 60.03
@@ -160369,7 +160369,7 @@
     ],
     "compagnies": [
      {
-      "label": "Mercenaires de Marienburg",
+      "label": "Les mercenaires de Marienburg",
       "profil": "mercenaires-de-marienburg",
       "faction": {
        "id": "mercenaires-de-marienburg"
@@ -160624,7 +160624,7 @@
    },
    {
     "id": "receleurs",
-    "label": "Allée des Receleurs",
+    "label": "L’Allée des Receleurs",
     "pos": {
      "x": 74.25,
      "y": 22.95
@@ -160701,7 +160701,7 @@
    },
    {
     "id": "porte-riviere",
-    "label": "Porte de la Rivière",
+    "label": "La porte de la Rivière",
     "pos": {
      "x": 55.51,
      "y": 7.07
@@ -160732,7 +160732,7 @@
    },
    {
     "id": "quartier-nain",
-    "label": "Quartier Nain",
+    "label": "Le Quartier Nain",
     "pos": {
      "x": 23.03,
      "y": 41.74
@@ -160788,7 +160788,7 @@
    },
    {
     "id": "temple-de-morr",
-    "label": "Temple de Morr",
+    "label": "Le Temple de Morr",
     "pos": {
      "x": 45.03,
      "y": 61.78
@@ -161009,7 +161009,7 @@
     ],
     "compagnies": [
      {
-      "label": "Morts-Vivants",
+      "label": "Les Morts-Vivants",
       "profil": "morts-vivants",
       "faction": {
        "id": "morts-vivants"
@@ -161056,7 +161056,7 @@
    },
    {
     "id": "temple-de-sigmar",
-    "label": "Temple de Sigmar",
+    "label": "Le Temple de Sigmar",
     "pos": {
      "x": 84.72,
      "y": 29.19
@@ -161134,7 +161134,7 @@
    },
    {
     "id": "jardins",
-    "label": "Jardins du Souvenir",
+    "label": "Les Jardins du Souvenir",
     "pos": {
      "x": 31.11,
      "y": 27.77
@@ -161206,7 +161206,7 @@
    },
    {
     "id": "artisans",
-    "label": "Quartier des Artisans",
+    "label": "Le Quartier des Artisans",
     "pos": {
      "x": 32.85,
      "y": 41.05
@@ -161262,7 +161262,7 @@
    },
    {
     "id": "baraquements",
-    "label": "Baraquements",
+    "label": "Les Baraquements",
     "pos": {
      "x": 30.07,
      "y": 13.23
@@ -161673,7 +161673,7 @@
     },
     "compagnies": [
      {
-      "label": "Forçats",
+      "label": "Les forçats",
       "profil": "forcats-evades",
       "faction": {
        "id": "forcats-evades"
@@ -161703,7 +161703,7 @@
    },
    {
     "id": "marche",
-    "label": "Place du Marché",
+    "label": "La place du Marché",
     "pos": {
      "x": 74.64,
      "y": 32.61
@@ -161994,7 +161994,7 @@
     ],
     "compagnies": [
      {
-      "label": "Sœurs de Sigmar",
+      "label": "Les Sœurs de Sigmar",
       "profil": "soeurs-de-sigmar",
       "faction": {
        "id": "soeurs-de-sigmar"
@@ -162041,7 +162041,7 @@
    },
    {
     "id": "marchands",
-    "label": "Quartier des Marchands",
+    "label": "Le Quartier des Marchands",
     "pos": {
      "x": 62.78,
      "y": 29.72
@@ -162133,7 +162133,7 @@
     },
     "compagnies": [
      {
-      "label": "Morts sans repos",
+      "label": "Les morts sans repos",
       "profil": "morts-sans-repos",
       "faction": {
        "id": "morts-sans-repos"
@@ -162178,7 +162178,7 @@
     },
     "compagnies": [
      {
-      "label": "Choses du Bois mort",
+      "label": "Les choses du Bois mort",
       "profil": "choses-du-bois-mort",
       "faction": {
        "id": "choses-du-bois-mort"
@@ -162387,7 +162387,7 @@
    },
    {
     "id": "porte-est",
-    "label": "Porte Est",
+    "label": "La porte Est",
     "pos": {
      "x": 85.48,
      "y": 46.88
@@ -162418,7 +162418,7 @@
    },
    {
     "id": "porte-ouest",
-    "label": "Porte Ouest",
+    "label": "La porte Ouest",
     "pos": {
      "x": 22.92,
      "y": 20.97
@@ -162456,7 +162456,7 @@
     ],
     "compagnies": [
      {
-      "label": "Peaux-vertes",
+      "label": "Les Peaux-vertes",
       "profil": "peaux-vertes",
       "faction": {
        "id": "peaux-vertes"
@@ -162626,7 +162626,7 @@
    },
    {
     "id": "amphitheatre",
-    "label": "Amphithéâtre",
+    "label": "L’Amphithéâtre",
     "pos": {
      "x": 64.34,
      "y": 46.22
@@ -162681,7 +162681,7 @@
     },
     "compagnies": [
      {
-      "label": "Gladiateurs mutés",
+      "label": "Les gladiateurs mutés",
       "profil": "gladiateurs-mutes",
       "faction": {
        "id": "gladiateurs-mutes"
@@ -162711,7 +162711,7 @@
    },
    {
     "id": "pont",
-    "label": "Pont du Milieu",
+    "label": "Le Pont du Milieu",
     "pos": {
      "x": 54.77,
      "y": 38.86
@@ -162742,7 +162742,7 @@
    },
    {
     "id": "bibliotheque",
-    "label": "Grande Bibliothèque",
+    "label": "La grande bibliothèque",
     "pos": {
      "x": 71.07,
      "y": 10.13
@@ -162862,7 +162862,7 @@
    },
    {
     "id": "hotel-de-ville",
-    "label": "Hôtel de ville",
+    "label": "L’Hôtel de ville",
     "pos": {
      "x": 82.55,
      "y": 37.55

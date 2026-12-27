@@ -185,12 +185,13 @@ export function refusDuMontant(s: EtatDesRangs, montant: Money, cotisation?: Cot
   return refusDesPorteurs(porteursDeLaCotisation(s, cotisation), montant);
 }
 
-/** Paie `montant` de gages par la cotisation `cotisation`, défaut le groupe, au seul motif des gages, ou rend son refus sans rien débiter : la solde d'un
- *  équipage (`shipCrew.ts`) ou d'une troupe (`soldeDesTroupes.ts`), qu'aucun héros ne reçoit ; les gages d'un héros passent par `payerLesGagesDuHeros`.
- *  MDG 14 l.143 */
-export function payerLesGages(get: Get, set: Set, montant: Money, cotisation?: Cotisation): RaisonDuRefus | null {
+/** Paie `montant` de gages par la cotisation `cotisation`, défaut le groupe, au seul motif des gages, chaque bourse débitée au journal sous `source`, ou rend
+ *  son refus sans rien débiter : la solde d'un équipage (`shipCrew.ts`) ou d'une troupe (`soldeDesTroupes.ts`), qu'aucun héros ne reçoit ; les gages d'un
+ *  héros passent par `payerLesGagesDuHeros`. MDG 14 l.143 ; MyEdO/game#7875 */
+export function payerLesGages(get: Get, set: Set, montant: Money, source: SourceDuFait, cotisation?: Cotisation): RaisonDuRefus | null {
   const refus = refusDuMontant(get(), montant, cotisation);
-  if (!refus) payFromGroup(get, set, montant, { motif: 'gages' }, cotisation);
+  const debits = refus ? null : payFromGroup(get, set, montant, { motif: 'gages' }, cotisation);
+  if (debits) get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, source));
   return refus;
 }
 
@@ -499,7 +500,7 @@ export const payerLesGagesDuHeros = (get: Get, set: Set, compagnie: IdDeCompagni
 
 /** Le fait d'argent de chaque héros de l'allocation `mouvement` (`payFromGroup`, `mouvementDeLaBourseDuGroupe`…), débitée
  *  (`signe` −1) ou créditée (1), sous `source`, dans l'ordre de l'allocation. */
-export const faitsDuMouvement = (s: Jeu, mouvement: Record<string, Money>, signe: 1 | -1, source: SourceDuFait | undefined): EntreeDuJournal[] =>
+export const faitsDuMouvement = (s: Jeu, mouvement: Record<string, Money>, signe: 1 | -1, source: SourceDuFait): EntreeDuJournal[] =>
   Object.entries(mouvement).map(([id, part]) => {
     const heros = garanti(membreParId(s, id), id, 'héros d’une allocation de bourse');
     return entreeDeFait(heros, faitDArgent(heros, signe * toBrass(part)), source);
@@ -603,13 +604,13 @@ export function tresorierDeLaCompagnie(s: EtatDesRangs, id: IdDeCompagnie): Comb
   return debout.find((h) => duPot?.has(h.id)) ?? debout[0] ?? effectifDeLaCompagnie(s, id)[0];
 }
 
-/** La compagnie `id` touche le gain `montant` : son trésorier (`tresorierDeLaCompagnie`), qui le partage (`partagerLeGain`) ; rend les
- *  faits du partage. MyEdO/game#7875 */
-export function toucherPourLaCompagnie(get: Get, set: Set, id: IdDeCompagnie, montant: Money): EntreeDuJournal[] {
+/** La compagnie `id` touche le gain `montant` sous `source` : son trésorier (`tresorierDeLaCompagnie`), qui le partage (`partagerLeGain`) ; rend les
+ *  faits du gain et du partage. MyEdO/game#7875 */
+export function toucherPourLaCompagnie(get: Get, set: Set, id: IdDeCompagnie, montant: Money, source: SourceDuFait): EntreeDuJournal[] {
   const tresorier = tresorierDeLaCompagnie(get(), id);
   if (!tresorier) return [];
-  creditBourse(get, set, tresorier.id, montant);
-  return partagerLeGain(get, set, tresorier.id, toBrass(bourseOf(tresorier)));
+  const recu = encaisserLePaiement(get, set, {}, { id: tresorier.id, montant }, source);
+  return [...recu, ...partagerLeGain(get, set, tresorier.id, toBrass(bourseOf(tresorier)))];
 }
 
 /** Partage entre les siens (`partsDuGain`) ce que le membre `heroId` a touché pour sa compagnie depuis qu'il tenait `avant` sous de

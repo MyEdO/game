@@ -4,14 +4,13 @@
  */
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
-import { francTireur } from '../engine/gages';
 import type { RaisonDuRefus } from '../engine/journal';
 import { garanti } from '../lib/garanti';
 import { compagnieDeLaPlace, placeDuHeros } from './compagnies';
 import type { IdDeHerosPlace } from './designations';
 import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
-import { aLaFondation, chefDeBande, ecrireLesLieutenants, lieutenantsDe, rangsDeLaBande } from './lieutenants';
+import { aLaFondation, chefDeBande, ecrireLesLieutenants, lieutenantsDe, rangsDeLaBande, sansCommandement } from './lieutenants';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { affecterAuPatron, refusDAffecterAuPatron } from './partyFlow';
 import { refuserGeste } from './refusVisible';
@@ -30,7 +29,7 @@ export function refusDeNommer(s: EnJeu, heros: string): RaisonDuRefus | null {
   if (rang) return { motif: rang === 'chef' ? 'dejaChef' : 'dejaLieutenant', qui };
   const composition = refusDAffecterAuPatron(s, heros, null);
   if (composition && composition.motif !== 'sansPatron') return composition;
-  if (place.heros.dead || francTireur(place.heros, catalogueDu(s))) return { motif: 'sansRang', qui };
+  if (place.heros.dead || sansCommandement(place.heros, catalogueDu(s))) return { motif: 'sansRang', qui };
   const nommes = lieutenantsDe(s, id).length;
   if (nommes >= regle.max) return { motif: 'lieutenantsAuComplet', max: regle.max };
   return (aLaFondation(s) && nommes < regle.fondation) || (place.heros.batailles ?? 0) >= regle.batailles ? null

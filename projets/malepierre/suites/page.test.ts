@@ -231,13 +231,13 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect(p.tous('[data-tour]:enabled'), 'aucun geste ne finit la semaine sans ordre').toEqual([]);
     p.clic('.gs-quartier[data-quartier="porte-sud"]');
     const panneau = () => p.$('.gs-cite > .gs-panneau')!.textContent!;
-    expect(panneau(), 'ce que le quartier rapporte et ouvre').toMatch(/^Porte Sud.*2 couronnes.*le corps de garde/s);
+    expect(panneau(), 'ce que le quartier rapporte et ouvre').toMatch(/^La porte Sud.*2 couronnes.*le corps de garde/s);
     presser('Enter');
     menerALaScene(p);
     expect([lieuEnScene(p), p.gardee()!.tourDeCampagne!.numero, tenantDe(p.gardee()!, { lieu: 'porte-sud' as never })], 'un clic joue la semaine : le quartier est pris, la bande est rentrée').toEqual(['Essen', 2, { faction: { id: MORDHEIM } }]);
     p.clic(`${EN_SCENE} [data-quartier="bourg"]`);
     p.clic('.gs-cite [data-id="passer/porte-sud"]');
-    expect([lieuEnScene(p), p.gardee()!.scene!.id, p.gardee()!.tourDeCampagne!.numero], 'elle passe chez elle sans y perdre la semaine').toEqual(['Porte Sud', 'quartier-porte-sud', 2]);
+    expect([lieuEnScene(p), p.gardee()!.scene!.id, p.gardee()!.tourDeCampagne!.numero], 'elle passe chez elle sans y perdre la semaine').toEqual(['La porte Sud', 'quartier-porte-sud', 2]);
     p.clic(`${EN_SCENE} [data-offre="service/recruteur"]`);
     expect(p.$(reponse('engager/')) ?? p.$(reponse('recru')), 'ce que le quartier ouvre à qui le tient').not.toBeNull();
     p.clic(reponse('laisser'));

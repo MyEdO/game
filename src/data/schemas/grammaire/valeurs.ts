@@ -253,6 +253,10 @@ export const genreDArmeSchema = enumNomme({ melee: 'Corps à corps', distance: '
 export const qualiteDeReposSchema = enumNomme({ pietre: 'Piètre', normale: 'Normale', grande: 'Grande' });
 export type QualiteDeRepos = z.output<typeof qualiteDeReposSchema>;
 
+/** Ce dont parle qui raconte des nouvelles : les places et ceux qui les tiennent, les routes, le travail et les primes. MyEdO/game#7917 */
+export const sujetDeNouvelleSchema = enumNomme({ places: 'Les places', routes: 'Les routes', travail: 'Le travail' });
+export type SujetDeNouvelle = z.infer<typeof sujetDeNouvelleSchema>;
+
 /** Les rôles d'animation d'ambiance d'une entité de scène. */
 export const roleAmbiantSchema = enumNomme({ repas: 'Se nourrit', priere: 'Prie', tapi: 'Se recroqueville', debout: 'Se tient debout', hurlement: 'Hurle' });
 export type RoleAmbiant = z.infer<typeof roleAmbiantSchema>;

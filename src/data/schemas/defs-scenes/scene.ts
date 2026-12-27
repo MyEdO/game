@@ -27,6 +27,7 @@ import {
   qualiteDeReposSchema,
   rectDeCasesSchema,
   roleAmbiantSchema,
+  sujetDeNouvelleSchema,
   tailleDeGrilleSchema,
   environnementDeSceneSchema,
 } from '../grammaire/valeurs';
@@ -687,10 +688,6 @@ export const dialogueChoiceSchema = nommerChamps(z.strictObject({
   path: ['offre'],
   message: 'une réponse qui prend une offre en a le prix et le Flow : elle n’écrit ni « prix » ni « flow ».',
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, icon: { label: "icône" , texte: { regime: "technique"} }, when: { label: "condition" }, prix: { label: "prix" }, offre: { label: "offre prise" }, aliment: { label: "Aliment vendu" }, note: { label: "ce qu’elle engage", texte: { regime: "designation"} }, flow: { label: "enchaînement", transparent: true }, next: { label: "nœud suivant" , texte: { regime: "technique"} } });
-/** Ce dont parle qui raconte des nouvelles : les places et ceux qui les tiennent, les routes, le travail et les primes. MyEdO/game#7917 */
-const sujetDeNouvelleSchema = enumNomme({ places: 'Les places', routes: 'Les routes', travail: 'Le travail' });
-export type SujetDeNouvelle = z.infer<typeof sujetDeNouvelleSchema>;
-
 /** `DialogueNode` — `speakerId` = personnage de la scène dont le portrait/nom porte CE nœud. Réplique :
  *  `descRef` (verbatim) ⊕ `adapteDe` (`grammaire/prose.ts`). */
 export const dialogueNodeSchema = proseNommee(nommerChamps(z.strictObject({

@@ -426,6 +426,10 @@ type OuCommande = { lieu: Designe; poste: PosteDuLieu } | { compagnie: Designe }
  *  la porte à l'assaut, ou y sème le désordre. MyEdO/game#7710 */
 export type ApprocheDite = { issue: 'compte'; hommes: number } | { issue: 'rien' | 'repousse' | 'complice' | 'decouvert' | 'porteOuverte' | 'sabotage' };
 
+/** Un fait du tour qui se raconte. MyEdO/game#7917 */
+export type Nouvelle = Extract<FaitDuTour, { genre: 'prise' | 'issue' | 'accord' | 'defection' | 'siege-d-une-place' | 'refugies' | 'delit' | 'embuscade'
+  | 'expedition-partie' | 'expedition-rentree' | 'expedition-perdue' | 'contrat-offert' | 'chasse' }>;
+
 /** Un fait du tour de campagne `numero` (MyEdO/game#5753) : l'ordre révélé d'une compagnie (`vers` : le lieu où elle
  *  marche, `null` : elle tient ou travaille ; `travail` : elle travaille à son lieu, MyEdO/game#7147 ; `guet` : les deux bouts de la route qu'elle y guette, MyEdO/game#7467 ; `but` et `cible` : le but de l'IA qui l'a choisi et le lieu qu'il vise, MyEdO/game#5956), son départ (`mode` : son mode de voyage, MyEdO/game#5894 ; `arrivee`, minute de jeu), son arrivée, une rencontre révélée, où elle se
  *  tient (`OuDuFait`), sur une route (`idDeRoute`, son id, MyEdO/game#5982) à la minute de son croisement (`minute`, minute de jeu), et ses deux camps, son issue (`vainqueurs` : le camp qui l'emporte, `null` : sans issue ; `cause` : la règle qui l'a résumée sans combat, MyEdO/game#7010 ; `engages` : les membres à gages de ses compagnies ; `fouilles` : les compagnies qu'elle laisse fouiller le site du lieu, MyEdO/game#5215), la prise d'un lieu (`tenant` : la faction
@@ -792,6 +796,7 @@ export type RaisonDuRefus =
   | { motif: 'montantAChoisir'; min: number; max: number }
   | { motif: 'specialisationDOuvrageAChoisir'; source: NomDeDonnee }
   | { motif: 'activiteHorsDuFamilier'; qui: NomDeDonnee; activite: NomDeDonnee }
+  | { motif: 'activiteDUneBete'; qui: NomDeDonnee }
   | { motif: 'activiteFermee' | 'activiteHorsCatalogue' | 'activiteSansCompetence' | 'activiteSansVoie' | 'activiteDUnAutreLieu' | 'reserveeAuxDetenus' | 'apresLaBanque'; activite: NomDeDonnee }
   | { motif: 'changementALIntermede' | 'expertRequis'; qui: NomDeDonnee; activite: NomDeDonnee }
   | { motif: 'reussiteSansObjet'; qui: NomDeDonnee; activite: NomDeDonnee; sansObjet: RaisonSansObjet | FaitDeDureeDeMaladie }
@@ -1212,7 +1217,10 @@ export type EntreeDuJournal = HabitCommun & (
   /** Les runes de `objet` s'endorment, ou se réveillent (`null`). DPG 33 l.37, l.43 */
   | { sorte: 'sommeilDeRune'; objet: PlayerText; sommeil: SommeilDeRune | null }
   | { sorte: 'consequencePerdue'; source: SourceDuFait; absent: 'cible' | 'navire' | 'repos' }
-  | { sorte: 'narration'; texte: PlayerText; nombre?: number }
+  /** `acteur` : celui dont l'Activité d'interlude l'a écrite. MyEdO/game#7875 */
+  | { sorte: 'narration'; texte: PlayerText; nombre?: number; acteur?: Designe }
+  /** Ce que `acteur` a appris du monde, rien sans `faits`. LDB 23 l.110-126 ; CRB 048 l.180-182 ; MyEdO/game#7875 */
+  | { sorte: 'nouvelles'; acteur: Designe; faits: Nouvelle[] }
   /** La pose d'une zone de bataille pour `rounds` Rounds, ou sa dissipation ; `zone`, son entité et son libellé (`sourceDuLot`) ;
    *  `bloqueLaVue`, une zone qui coupe les Lignes de vue. LDB 47 l.15, l.28 ; LDB 85 l.329 */
   | { sorte: 'zone'; zone: SourceDuFait; issue: 'posee'; duree?: { rounds: number } | { minutes: number }; bloqueLaVue?: true }
@@ -1488,7 +1496,7 @@ export const entreeDeRefus = (raison: RaisonDuRefus): EntreeDuJournal => ({ sort
 export type EntreeDuCoup = Extract<EntreeDuJournal, { sorte: 'coup' }>;
 
 /** L'entrée `narration` de la prose d'auteur `texte`, dite telle quelle. */
-export const entreeDeNarration = (texte: PlayerText): EntreeDuJournal => ({ sorte: 'narration', texte });
+export const entreeDeNarration = (texte: PlayerText): Extract<EntreeDuJournal, { sorte: 'narration' }> => ({ sorte: 'narration', texte });
 
 /** L'entrée de la conséquence de `source` non appliquée, ce qu'elle visait (`absent`) n'étant pas en jeu. */
 export const entreeDeConsequencePerdue = (source: SourceDuFait, absent: 'cible' | 'navire' | 'repos'): EntreeDuJournal => ({ sorte: 'consequencePerdue', source, absent });

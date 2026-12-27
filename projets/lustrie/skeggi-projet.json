@@ -93202,21 +93202,21 @@
     ],
     "compagnies": [
      {
-      "label": "Négociant de la Playa",
+      "label": "Le négociant de la Playa",
       "profil": "negociant-de-la-playa",
       "faction": {
        "id": "maisonnee-du-negociant"
       }
      },
      {
-      "label": "Défricheurs du Cap",
+      "label": "Les Défricheurs du Cap",
       "profil": "compagnie-de-defricheurs",
       "faction": {
        "id": "defricheurs-du-cap"
       }
      },
      {
-      "label": "Défricheurs de la Baie",
+      "label": "Les Défricheurs de la Baie",
       "profil": "compagnie-de-defricheurs",
       "faction": {
        "id": "defricheurs-de-la-baie"
@@ -93363,7 +93363,7 @@
     },
     "compagnies": [
      {
-      "label": "Garnison de la Dodvakt",
+      "label": "La garnison de la Dodvakt",
       "profil": "garnison-de-la-dodvakt",
       "faction": {
        "id": "dodvakt"
@@ -93502,14 +93502,14 @@
     ],
     "compagnies": [
      {
-      "label": "Bande du sterk",
+      "label": "La bande du sterk",
       "profil": "bande-du-sterk",
       "faction": {
        "id": "bande-du-sterk"
       }
      },
      {
-      "label": "Sterk de la tour",
+      "label": "Le sterk de la tour",
       "profil": "sterk-de-la-tour",
       "faction": {
        "id": "bande-du-sterk"
@@ -93596,7 +93596,7 @@
     ],
     "compagnies": [
      {
-      "label": "Défricheurs du Cap",
+      "label": "Les Défricheurs du Cap",
       "profil": "compagnie-de-defricheurs",
       "faction": {
        "id": "defricheurs-du-cap"
@@ -93604,7 +93604,7 @@
       "ambitionId": "trouver-une-carte"
      },
      {
-      "label": "Défricheurs de la Baie",
+      "label": "Les Défricheurs de la Baie",
       "profil": "compagnie-de-defricheurs",
       "faction": {
        "id": "defricheurs-de-la-baie"

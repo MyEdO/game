@@ -41,7 +41,7 @@ import { biensDesHeros, refusDeBatir, refusDeDevelopper } from './developpement'
 import { refusDeLaMarque } from './marques';
 import { etablissementsARejoindre, quotasDeCloture, type QuotaDeCloture } from './adhesions';
 import { fretDuLieu } from './etatsDesLieux';
-import { nomDeLaSourceDeSpecs } from '../engine/traits/dispatch';
+import { activitesDeLaBete, nomDeLaSourceDeSpecs } from '../engine/traits/dispatch';
 import { facteurDePrixALaNaissance } from '../engine/size';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { settlementSchema, type SpecsSource } from '../data/schemas/grammaire/valeurs';
@@ -217,6 +217,7 @@ import { sortDeLaFiche, sortsLiables } from '../engine/lecture';
 import { reussiteSansObjet, type GameOp } from '../engine/ops';
 import { ciblesDeRancune, type PsychTrait } from '../engine/psychology';
 import { identiteDeCiblage, refDeCible, type RefDeCible } from '../engine/psych/ciblage';
+import { parsePsychTraits } from '../engine/psych/registry';
 import {
   actorStatus,
   metiersIllegaux,
@@ -378,15 +379,22 @@ function refusDAccueil(s: EtatDInterlude, heroId: string, activiteId: string | u
   return !permises || permises.some((id) => id === activiteId) ? null : { motif: 'activiteHorsAccueil', qui: nomDuHeros(s, heroId) };
 }
 
+/** Refus à `h`, sans Carrière, d'un geste hors des seules Activités que son Trait lui laisse (`activitesDeLaBete`).
+ *  LDB 85 l.59, l.142, l.335 ; MyEdO/game#7875 */
+export function refusDeLaBete(s: Partial<CatalogueDeLaPartie>, h: Combatant | undefined, activiteId: string | undefined): RaisonDuRefus | null {
+  const ouvertes = h && activitesDeLaBete(h, catalogueDu(s));
+  return !ouvertes || ouvertes.some((id) => id === activiteId) ? null : { motif: 'activiteDUneBete', qui: nomDe(h!) };
+}
+
 /** Refus d'un geste qui CONSOMME `n` Activités d'interlude, au titre de l'Activité `activiteId` du catalogue : sa phase
- *  attendue, l'accueil du lieu (`refusDAccueil`), moins d'Activités restantes, puis, hors
+ *  attendue, ce que son Trait laisse à une bête (`refusDeLaBete`), l'accueil du lieu (`refusDAccueil`), moins d'Activités restantes, puis, hors
  *  des Revenus eux-mêmes (`pourLesRevenus`), la dépense qui laisserait au héros moins que les Revenus que la période
  *  l'oblige à prendre (`obligationDeRevenus`). Verdict UNIQUE des gestes d'Activité et de l'écran. LDB 23 l.5 ;
  *  CRB 048 l.131 ; ADE3 09 l.31, l.55 */
 export function refusDActivite(s: EtatDInterlude, heroId: string, activiteId?: string, n = 1, pourLesRevenus = false): RaisonDuRefus | null {
   const left = s.interlude?.perHero[heroId]?.left ?? 0;
   const h = herosDe(s, heroId);
-  const refus = refusAvantLesActivites(s, heroId) ?? (h && isOutOfAction(h, catalogueDu(s)) ? { motif: 'unableToAct' } : null) ?? refusDAccueil(s, heroId, activiteId) ?? (left < n ? { motif: 'noActivityLeft', qui: nomDuHeros(s, heroId) } : null);
+  const refus = refusAvantLesActivites(s, heroId) ?? refusDeLaBete(s, h, activiteId) ?? (h && isOutOfAction(h, catalogueDu(s)) ? { motif: 'unableToAct' } : null) ?? refusDAccueil(s, heroId, activiteId) ?? (left < n ? { motif: 'noActivityLeft', qui: nomDuHeros(s, heroId) } : null);
   if (refus || pourLesRevenus) return refus;
   const obligees = obligationDeRevenus(s, heroId);
   return obligees !== undefined && left - n < obligees ? { motif: 'revenusObliges', qui: nomDuHeros(s, heroId) } : null;
@@ -1625,7 +1633,7 @@ export function ciblesDActivite(s: EtatDInterlude, h: Combatant, def: ActivityDe
     sorts: def.resolver === 'memorizeDiscount' ? learnableSpells(h, cat).filter((x) => x.cost > 0)
       : def.resolver === 'ritualFocus' ? collectionDuCatalogue('spells', cat).filter((spell) => spell.isRitual && (sortsConnus(h, cat).includes(spell.id) || (rituelJouable(spell) && canCastFromGrimoire(h, spell, cat)))).map((spell) => ({ spell }))
         : [],
-    traitsPsy: retireUnTraitAuChoix(def) ? traitsPsyChoisissables(h) : [],
+    traitsPsy: retireUnTraitAuChoix(def) ? acquisDAbord(h, cat) : [],
     aEcouler: objetsAEcouler(s, h, def),
     aGraver: ouvrageDeRuneDe(def) ? objetsAGraver(s, h, cat) : [],
   };
@@ -1672,6 +1680,18 @@ export function traitsPsyChoisissables(h: Combatant): TraitPsyChoisissable[] {
   for (const p of h.psychTraits ?? []) vus.set(identiteDeCiblage(p.type, p.cible), p);
   return [...vus].map(([cle, trait]) => ({ cle, trait, vise: { type: trait.type, ...(trait.cible !== undefined ? { cible: refDeCible(trait.cible) } : {}) } }));
 }
+
+/** `x`, un Trait psychologique porté par `h`, est-il acquis : ni de son espèce ni de son profil (`Combatant.traits` sans provenance) ? ADE II 09 l.5 */
+function estAcquis(h: Combatant, { cle, trait }: TraitPsyChoisissable, cat: Catalogue): boolean {
+  const natifs = parsePsychTraits((h.traits ?? []).filter((x) => !x.src), cat).psychTraits ?? [];
+  return trait.src !== undefined || !natifs.some((p) => identiteDeCiblage(p.type, p.cible) === cle);
+}
+/** Les Traits psychologiques portés par `h`, les acquis (`estAcquis`) les premiers. */
+const acquisDAbord = (h: Combatant, cat: Catalogue): TraitPsyChoisissable[] =>
+  traitsPsyChoisissables(h).map((x) => ({ x, natif: !estAcquis(h, x, cat) })).sort((a, b) => Number(a.natif) - Number(b.natif)).map(({ x }) => x);
+/** L'Activité `def` se donne-t-elle d'office à `h` : celle qui retire un Trait psychologique au choix attend un Trait acquis. ADE II 09 l.33 ; MyEdO/game#7875 */
+export const seDonneDOffice = (h: Combatant, def: ActivityDef, cat: Catalogue): boolean =>
+  !retireUnTraitAuChoix(def) || traitsPsyChoisissables(h).some((x) => estAcquis(h, x, cat));
 
 /** La visée du Trait psychologique porté par `h` de clé `cle` (`traitsPsyChoisissables`), ou `undefined`. */
 export const viseDuTrait = (h: Combatant, cle: IdDeTraitPsyPorte | undefined): TraitPsyVise | undefined =>

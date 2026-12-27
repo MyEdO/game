@@ -129,7 +129,7 @@ describe('la rencontre résumée (MyEdO/game#7010, ADE II 08 l.120-124)', () => 
       const vaincu = issue && (issue === 'Ligue' ? g : l);
       if (vaincu) expect(compagnie(vaincu)?.vaincue ?? 'dissoute', 'le vaincu, vaincu au lieu, ou dissous sans vivant').toSatisfy((v: unknown) => v === true || v === 'dissoute');
       const libelle = t('tour.journal.issueParLaRegle', {
-        issue: issue ? t('tour.journal.victoire', { lieu: 'Lieu 3', camp: issue, nt: '' }) : t('tour.journal.impasse', { lieu: 'Lieu 3' }),
+        issue: issue ? t('tour.journal.victoire', { lieu: 'Lieu 3', camp: issue, nb: 1 }) : t('tour.journal.impasse', { lieu: 'Lieu 3' }),
         regle: entreeDe('regles', REGLE.id, etat.catalogue)!.label,
       });
       const lue = lireSave(JSON.stringify(snapshotSave(etat, '2026-12-16T00:00:00.000Z')), null);

@@ -34,7 +34,7 @@ export interface VueDeLaFiche {
 
 /** Ce que le kit écrit lui-même à la fiche. */
 const MOTS = {
-  blessures: 'Blessures', sur: 'sur', charge: 'Charge', px: 'PX', co: 'CO', pistoles: 'Pistoles', qualites: 'Talents et traits', moment: 'En ce moment', rapides: 'Sous la main en bataille',
+  blessures: 'Blessures', sur: 'sur', px: 'PX', co: 'CO', pistoles: 'Pistoles', qualites: 'Talents et traits', moment: 'En ce moment', rapides: 'Sous la main en bataille',
   libre: 'Libre', armure: 'Armure portée', biens: 'Ses biens', vide: 'Rien', sorts: 'Sorts', caracs: 'Caractéristiques', competences: 'Compétences', talents: 'Talents', traits: 'Traits', bande: 'Dans la bande',
   test: 'Au Test', garder: 'Garder', ferme: 'Impossible pour le moment',
 };
@@ -340,7 +340,6 @@ export function ficheDeScene(v: VueDeLaFiche, d: DessinsDeLHote): string {
   const blessures = elementDe(porteur.elements, 'jauge', 'blessures');
   const chiffres: ScoreDeScene[] = [
     ...zones['fiche.profil'].filter((p) => p.id !== 'profil/b').map((p) => ({ valeur: p.valeur ?? '', nom: p.libelle, attrs: gesteDeLaPuce(p), tenue: p.ton === 'reussite' })),
-    ...(scene.charge ? [{ valeur: `${scene.charge.porte}/${scene.charge.limite}`, nom: MOTS.charge, mal: scene.charge.porte > scene.charge.limite, bulle: scene.charge.bulle }] : []),
     ...puces(porteur.elements).filter((p) => p.id === 'experience' || p.id.startsWith('reserve/')).map((p) => ({ valeur: p.valeur ?? '', nom: p.id === 'experience' ? MOTS.px : p.libelle })),
     ...(scene.bourse ? [scene.bourse.gold ? { valeur: String(scene.bourse.gold), nom: MOTS.co } : { valeur: `${scene.bourse.silver}/${scene.bourse.brass || '–'}`, nom: MOTS.pistoles }] : []),
   ];

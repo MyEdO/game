@@ -44,6 +44,7 @@ import {
   moneyPartialSchema,
   natureDInfluenceSchema,
   qualiteDeReposSchema,
+  sujetDeNouvelleSchema,
 } from '../grammaire/valeurs';
 import {
   arbreDeFlow,
@@ -284,8 +285,13 @@ export const startDialogueSchema = nommerChamps(z.strictObject({
   speakerId: ref(PERSONNAGES_DE_LA_SCENE).optional(),
 }), { type: { label: "type"  }, dialogue: { label: "dialogue" , texte: { regime: "technique"} }, speakerId: { label: "locuteur" , texte: { regime: "technique"} } });
 
-/** Ligne de journal : `descRef` (verbatim) ⊕ `adapteDe` (`grammaire/prose.ts`). */
-export const journalSchema = proseNommee(nommerChamps(z.strictObject({ type: z.literal('journal') }), { type: { label: "type"  } }), 'journal.desc');
+/** Ligne de journal : `descRef` (verbatim) ⊕ `adapteDe` (`grammaire/prose.ts`) ; sous `nouvelles`, dans une partie à tours de campagne, ce que son
+ *  porteur apprend du monde sur ces sujets, une nouvelle, et une de plus par DR sous `uneParDR`. LDB 23 l.110-126 ; CRB 048 l.180-182 ; MyEdO/game#7875 */
+export const journalSchema = proseNommee(nommerChamps(z.strictObject({
+  type: z.literal('journal'),
+  nouvelles: listeSansCle(z.array(sujetDeNouvelleSchema).min(1)).optional(),
+  uneParDR: z.literal(true).optional(),
+}), { type: { label: "type"  }, nouvelles: { label: 'nouvelles apprises' }, uneParDR: { label: 'une nouvelle de plus par DR' } }), 'journal.desc');
 
 /** Écarte un indice comme fausse piste (barré, relisible au carnet) — mécanique MAISON (#670). */
 export const discreditClueSchema = nommerChamps(z.strictObject({ type: z.literal('discreditClue'), indiceId: z.string() }), { type: { label: "type"  }, indiceId: { label: "indice" , texte: { regime: "technique"} } });

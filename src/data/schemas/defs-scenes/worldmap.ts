@@ -93,7 +93,7 @@ export const portProfileSchema = nommerChamps(z
 
 /** `LandMarketProfile` (`engine/landCargo.ts`) sans sa Taille ni sa Richesse, que porte le lieu (`tailleEcrite`,
  *  `richesseEcrite`) — indices de commerce terrestre/fluvial (`MSRC 13`). */
-export const landMarketProfileSchema = nommerChamps(z.strictObject({
+export const landMarketProfileSchema = proseNommee(nommerChamps(z.strictObject({
   /** Colonne Produits : ids d'entrées de la voie `terre` de `cargoes.json` (marchandises ET marqueurs). */
   produits: refs('cargo', { sousListe: 'terre' }),
   demande: refs('cargo', { sousListe: 'terre' }).optional(),
@@ -103,9 +103,8 @@ export const landMarketProfileSchema = nommerChamps(z.strictObject({
   commerceRichesse: z.boolean().optional(),
   /** Régions à Vin/Eau-de-vie supérieurs (`MSRC 13 l.95`). */
   wineBonusEchelons: z.number().optional(),
-  hostLine: z.string().optional(),
   backdrop: ref('fond').optional(),
-}), { produits: { label: "produits" , texte: { regime: "technique"} }, demande: { label: "demande" , texte: { regime: "technique"} }, trafic: { label: "trafic" }, commerceRichesse: { label: "richesse commerciale" }, wineBonusEchelons: { label: "bonus du vin" }, hostLine: { label: "ligne d’accueil" , texte: { regime: "narration",horsContrat: { motif: "sans-saisie-campagne",preuve: "src/ui/editor/WorldMapPlacePanel.tsx:WorldMapPlacePanel"}} }, backdrop: { label: "fond" } });
+}), { produits: { label: "produits" , texte: { regime: "technique"} }, demande: { label: "demande" , texte: { regime: "technique"} }, trafic: { label: "trafic" }, commerceRichesse: { label: "richesse commerciale" }, wineBonusEchelons: { label: "bonus du vin" }, backdrop: { label: "fond" } }), 'worldMap.places[].landMarket.hostLine');
 
 /** Les établissements d'un lieu (`MapPlace.services`), que désigne hors du catalogue le point d'intérêt de son plan
  *  (`PlacePoi.service`) ; le lieu l'ouvre (`mapPlaceSchema`). #4277 */
@@ -130,11 +129,10 @@ export const niveauAtteintSchema = z.number().int().min(1);
  *  `when`/`refus` : son accès réservé (`champsDAcces`) ; `bienDeHeros` : réservé au bien d'un héros, sans tenant d'auteur,
  *  que la partie donne au héros dont une mention désigne sa sorte (`poserLesBiensDuHeros`). #4277 ; MyEdO/game#5474 ;
  *  MyEdO/game#5484 */
-export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObject({
+export const placeServiceSchema = proseNommee(nommerChamps(affinerAvecCatalogues(z.strictObject({
   id: idDEtablissementSchema,
   kind: ref('serviceDeLieu'),
   label: z.string().optional(),
-  hostLine: z.string().optional(),
   niveau: niveauAtteintSchema.optional(),
   ravitaillementEnPlus: z.literal(1).optional(),
   echelon: echelonDeStatutSchema.optional(),
@@ -170,7 +168,7 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
     const benediction = fauteDeLaBenediction(service, cat());
     if (benediction) ctx.addIssue({ code: 'custom', path: [benediction.champ], message: benediction.message });
   };
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, hostLine: { label: "ligne d’accueil" , texte: { regime: "narration",horsContrat: { motif: "sans-saisie-campagne",preuve: "src/ui/editor/WorldMapPlacePanel.tsx:WorldMapPlacePanel"}} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, echelon: { label: "Échelon de ses gens" }, savoirVivre: { label: "étiquette du lieu" , texte: { regime: "technique"} }, habitue: { label: "on l’y connaît" }, accueil: { label: "table d’accueil" , texte: { regime: "technique"} }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, tirage: { label: "tirage du générateur" }, evasion: { label: "issues de l’évasion" , texte: { regime: "technique"} }, ...META_DE_L_ACCES });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, echelon: { label: "Échelon de ses gens" }, savoirVivre: { label: "étiquette du lieu" , texte: { regime: "technique"} }, habitue: { label: "on l’y connaît" }, accueil: { label: "table d’accueil" , texte: { regime: "technique"} }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, tirage: { label: "tirage du générateur" }, evasion: { label: "issues de l’évasion" , texte: { regime: "technique"} }, ...META_DE_L_ACCES }), 'worldMap.places[].services[].hostLine');
 
 /** La faute du niveau d'un établissement : un niveau que sa sorte (`lieux-services.json`) ne déclare pas ; `null` sans faute.
  *  `docs/plans/2026-12-01-lieu-unique.md` § 3.3 */

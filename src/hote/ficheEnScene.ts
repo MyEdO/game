@@ -93,27 +93,24 @@ export function ficheEnScene(etat: Partie, ouverte: FicheOuverte): FicheEnScene 
 }
 
 /** Ce qu'un membre montre de lui à la page de la bande, ou ce que plusieurs ont en commun : ses scores, ce qu'il porte, ce qu'il a dans son sac, ses Talents et ses Traits. */
-export interface CommunDesMembres { scores: (PartDuCalcul & { mal?: boolean })[]; porte: { nom: string; precision: string }[]; sac: string[]; distingue: string[] }
+export interface CommunDesMembres { scores: PartDuCalcul[]; porte: { nom: string; precision: string }[]; sac: string[]; distingue: string[] }
 
 const ESQUIVE_ET_CALME = ['esquive', 'calme'];
 /** Les Traits que disent déjà les armes et l'armure d'un membre. */
 const D_EQUIPEMENT = ['arme', 'a-distance', 'armure'];
 
-function ceQueMontre(etat: Partie, f: FicheDuPorteur): CommunDesMembres {
-  const membre = membreParId(etat, f.id), cat = catalogueDu(etat);
+function ceQueMontre(f: FicheDuPorteur): CommunDesMembres {
   const meilleure = (nom: string, armes: readonly Arme[]): PartDuCalcul[] => (armes.length ? [{ nom, valeur: String(Math.max(...armes.map((a) => a.valeur))) }] : []);
   const [tete, ...reste] = f.armure;
   const armure = f.armure.length === LOCALISATIONS_DE_COUP.length && reste.every((l) => l.pa === tete.pa) ? t('ecran.bande.partout', { pa: tete.pa }) : f.armure.map((l) => `${l.localisation.nom} ${l.pa}`).join(', ');
   const portees = f.possessions.filter((p) => p.etat?.sorte === 'portee').map((p) => p.libelle);
   const nombre = (p: FicheDuPorteur['possessions'][number]) => (p.nombre > 1 ? `${p.libelle} ×${p.nombre}` : p.libelle);
-  const charge = membre && chargeDuMembre(membre, cat);
   return {
     scores: [
       ...meilleure(t('ecran.bande.melee'), f.armes.filter((a) => a.profil.portee === null)),
       ...meilleure(t('ecran.bande.tir'), f.armes.filter((a) => a.profil.portee !== null)),
       ...ESQUIVE_ET_CALME.flatMap((id) => f.competences.filter((c) => c.id === id).map((c) => ({ nom: c.libelle, valeur: String(c.valeur) }))),
       { nom: t('ecran.jauge.blessures'), valeur: f.blessures.join('/') },
-      ...(charge ? [{ nom: t('ecran.bande.charge'), valeur: `${charge.porte}/${charge.limite}`, mal: charge.porte > charge.limite }] : []),
     ],
     porte: [
       ...f.armes.map((a) => {
@@ -132,7 +129,7 @@ function ceQueMontre(etat: Partie, f: FicheDuPorteur): CommunDesMembres {
 
 /** Ce que les membres `ids` ont tous, dans l'ordre du premier : à un seul, tout ce qu'il montre. MyEdO/game#7875 */
 export function enCommun(etat: Partie, ids: readonly string[]): CommunDesMembres {
-  const montres = ids.flatMap((id) => { const f = ficheDuPorteur(etat, id); return f ? [ceQueMontre(etat, f)] : []; });
+  const montres = ids.flatMap((id) => { const f = ficheDuPorteur(etat, id); return f ? [ceQueMontre(f)] : []; });
   const partage = <T>(lire: (m: CommunDesMembres) => readonly T[]): T[] => {
     const [premier, ...autres] = montres.map((m) => new Map(lire(m).map((x) => [JSON.stringify(x), x])));
     return premier ? [...premier].flatMap(([cle, x]) => (autres.every((a) => a.has(cle)) ? [x] : [])) : [];

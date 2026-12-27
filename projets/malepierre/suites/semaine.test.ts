@@ -66,7 +66,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
   }, 120_000);
 
   it('un ordre se donne au groupe, ou à un seul homme, qui en sort ; ce qu’il ne peut pas mener se ferme sur ce qui lui manque', () => {
-    const p = enBande('clan-eshin', 'moins-cheres');
+    const p = enBande('bande-de-mordheim', 'moins-cheres');
     presser('r');
     const groupes = () => p.tous(dans('.gs-groupe'));
     const mission = (nom: string) => p.tous(dans('.gs-panneau .gs-corps button.gs-ligne')).find((b) => b.querySelector('b')!.textContent === nom)!;

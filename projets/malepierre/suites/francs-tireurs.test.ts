@@ -197,6 +197,13 @@ describe('la recherche d’un personnage célèbre', () => {
 });
 
 describe('l’IA et les francs-tireurs', () => {
+  it('chaque bande qu’elle mène paie la solde de tous ses membres, son chef excepté, comme celle d’un joueur (CRB 101 l.17)', () => {
+    const s = auLieu('bourg').partie.etat();
+    const bandes = s.compagnies.filter((c) => c.pilotage && IDS_DES_BANDES.some((id) => (c.faction as string) === id));
+    expect(bandes.length).toBeGreaterThan(0);
+    for (const c of bandes) expect(effectifDeLaCompagnie(s, c.id).map((h) => !!h.gages), c.label).toEqual(effectifDeLaCompagnie(s, c.id).map((_, i) => i > 0));
+  });
+
   it('à l’effectif, elle engage dans l’ordre ceux de sa liste que ses moyens permettent, à leur prime et à leur semaine, jamais un célèbre', () => {
     for (const id of IDS_DES_BANDES) expect(PROFILS[id]!.recrues.filter((r) => 'fiche' in r && entreeDe('creatures', r.fiche.ref, CATALOGUE)?.named)).toEqual([]);
     for (const [couronnes, attendus] of [[0, []], [200, ['eclaireur-elfe', 'tueur-de-trolls-a-louer']]] as const) {
