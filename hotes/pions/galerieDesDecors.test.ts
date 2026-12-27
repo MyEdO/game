@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // MyEdO/game#6457
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { props, siegeEngines, structureAppearances, terrains, vehicles } from '../../src/data';
 import { coqueDesPonts, grilleDesPonts } from '../../src/data/schemas/grammaire/carte-ascii';
 import { cadreDeLaCoque, cadreDeLEmpreinte } from '../../src/data/schemas/grammaire/svg';
@@ -10,7 +10,22 @@ import { monterLaGalerie } from './galerieDesDecors';
 
 const sections = sectionsDesDecors();
 const racine = document.createElement('main');
+/** Ce que chaque place dessine à son approche : ses plateaux, et ses corps posés dessus. */
+const dessins = new Map<Element, { plateaux: number; corps: number }>();
+// Chaque place s'approche, se lit et s'éloigne : la galerie entière ne tient pas dans le tas d'un worker.
+vi.stubGlobal('IntersectionObserver', class {
+  constructor(readonly voir: (vues: { target: Element; isIntersecting: boolean }[]) => void) {}
+  observe(target: Element) {
+    this.voir([{ target, isIntersecting: true }]);
+    dessins.set(target, { plateaux: target.querySelectorAll('svg.plateau-sol').length, corps: target.querySelectorAll('svg.plateau-sol .coque').length });
+    this.voir([{ target, isIntersecting: false }]);
+  }
+});
 monterLaGalerie(racine, sections);
+afterAll(() => { vi.unstubAllGlobals(); });
+
+/** Ce qu'a dessiné la place de la vignette `v`. */
+const dessinDe = (v: Element) => dessins.get(v.querySelector('.plateaux')!);
 
 /** Les ids des vignettes de la section `id`, et ceux qui y sont marqués sans dessin. */
 const ids = (id: string) => [...racine.querySelectorAll(`[data-section="${id}"] .decor-de-galerie`)].map((v) => v.querySelector('code')!.textContent);
@@ -28,7 +43,7 @@ describe('la galerie des décors', () => {
   it('montre chaque décor au cap S et au cap E, et marque ceux qui n’ont pas de dessin', () => {
     expect(ids('decors').sort()).toEqual(props.map((p) => p.id).sort());
     expect(sansDessin('decors').sort()).toEqual(props.filter((p) => !p.svg).map((p) => p.id).sort());
-    expect([...racine.querySelectorAll('[data-section="decors"] .decor-de-galerie')].every((v) => v.querySelectorAll('svg.plateau-sol').length === 2)).toBe(true);
+    expect([...racine.querySelectorAll('[data-section="decors"] .decor-de-galerie')].every((v) => dessinDe(v)?.plateaux === 2)).toBe(true);
     for (const v of sections.find((s) => s.id === 'decors')!.groupes.flatMap((g) => g.vignettes).filter((v) => !v.sansDessin)) {
       expect(v.plateaux.map((p) => p.decors.map((d) => d.dessin?.miroir)), `${v.id} : tel quel au cap S, retourné au cap E`).toEqual([[false], [true]]);
     }
@@ -98,8 +113,8 @@ describe('la galerie des décors', () => {
       expect(vignette.libelle, v.id).toContain(`« ${x} ${y} ${largeur} ${hauteur} »`);
       expect(vignette.plateaux.map((p) => p.coques.map((c) => [c.dessin.svg, c.dessin.miroir])), v.id)
         .toEqual([[[v.vues!.S, false]], [[v.vues!.S, true]], [[v.vues!.N, false]], [[v.vues!.N, true]]]);
-      const figure = [...racine.querySelectorAll(`[data-section="${section}"] .decor-de-galerie`)].find((f) => f.querySelector('code')!.textContent === v.id);
-      expect(figure?.querySelectorAll('svg.plateau-sol .coque').length, v.id).toBe(4);
+      const figure = [...racine.querySelectorAll(`[data-section="${section}"] .decor-de-galerie`)].find((f) => f.querySelector('code')!.textContent === v.id)!;
+      expect(dessinDe(figure)?.corps, v.id).toBe(4);
     }
   });
 
