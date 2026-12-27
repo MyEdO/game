@@ -28,6 +28,7 @@ import {
   PARTICIPANT_LOCAL,
   partieEnCours,
   refusDeLancer,
+  refusDeLInterlude,
   refusDePrendreLOffre,
   refusDeRecruter,
   refusDuRepos,
@@ -416,13 +417,12 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       const auberge = hebergementsDuLieu(s).find((h) => refusDuRepos(s, h.id) === null);
       return auberge ? jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLeRepos, args: [auberge.id] }, panneau) : jouer([{ type: 'rest', lodging: 'camp', days: 1 }], panneau);
     },
-    /** Une autre compagnie de ce joueur que celle du groupe attend-elle un ordre ? MyEdO/game#7875 */
-    autresAOrdonner: (): boolean => aOrdonner().some((c) => c !== etat().compagnieDuGroupe),
     /** Donne l'ordre de tenir à chaque compagnie de ce joueur qui en attend un (`aOrdonner`). MyEdO/game#5325 */
     tenirLesAutres: (panneau: PanneauDeLHote): CoupJoue[] => aOrdonner()
       .map((compagnie) => jouerLeJeu(o, { type: NOM_DE_VERBE.ordonner, args: [compagnie, { verbe: 'tenir' }] }, panneau)),
     ouvrirLeLieu,
-    semaine: (panneau: PanneauDeLHote) => jouer([{ type: 'interlude', weeks: 1 }], panneau),
+    /** Ouvre l'interlude d'une semaine ; d'une bande qui vit à son camp et n'en a plus l'usage (`refusDeLInterlude`), rien : sa semaine s'y passe. */
+    semaine: (panneau: PanneauDeLHote): CoupJoue => (etat().reglageDuTour?.depuisLeCamp && refusDeLInterlude(etat()) ? { panneau, journal: [], resultats: [] } : jouer([{ type: 'interlude', weeks: 1 }], panneau)),
     /** Le tour se déroule-t-il de lui-même (`tourADerouler`), rien n'attendant le joueur. MyEdO/game#7827 */
     tourDu: () => tourADerouler(etat()) && !etat().battle && !fenetreDuJeu(etat()),
     /** Résout le tour de campagne (`gesteDeResoudreLeTour`) de l'écran du lieu du groupe, ses fenêtres laissées au joueur, et cède

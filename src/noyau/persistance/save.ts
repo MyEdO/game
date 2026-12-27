@@ -793,7 +793,9 @@ const ORDRES_DU_TOUR = {
   travailler: z.strictObject({ verbe: z.literal('travailler') }),
   rejoindre: z.strictObject({ verbe: z.literal('rejoindre') }),
   assaillir: z.strictObject({ verbe: z.literal('assaillir') }),
-  embusquer: z.strictObject({ verbe: z.literal('embusquer'), route: z.string() }),
+  embusquer: z.strictObject({ verbe: z.literal('embusquer'), route: z.string().optional(), lieu: idDeLieuSchema.optional() }).refine((o) => (o.route === undefined) !== (o.lieu === undefined)),
+  sortir: z.strictObject({ verbe: z.literal('sortir'), lieu: idDeLieuSchema }),
+  camper: z.strictObject({ verbe: z.literal('camper'), lieu: idDeLieuSchema }),
   reperer: z.strictObject({ verbe: z.literal('reperer'), lieu: idDeLieuSchema }),
   infiltrer: z.strictObject({ verbe: z.literal('infiltrer'), lieu: idDeLieuSchema }),
   pister: z.strictObject({ verbe: z.literal('pister'), proie: z.string() }),
@@ -813,7 +815,7 @@ const tourDeCampagneSchema = z.strictObject({
   numero: z.int().positive(),
   debut: z.number(),
   graine: z.int().nonnegative(),
-  ordres: z.record(z.string(), z.discriminatedUnion('verbe', [ORDRES_DU_TOUR.tenir, ORDRES_DU_TOUR.travailler, ORDRES_DU_TOUR.rejoindre, ORDRES_DU_TOUR.assaillir, ORDRES_DU_TOUR.embusquer, ORDRES_DU_TOUR.reperer, ORDRES_DU_TOUR.infiltrer, ORDRES_DU_TOUR.pister, ORDRES_DU_TOUR.deplacer])),
+  ordres: z.record(z.string(), z.discriminatedUnion('verbe', [ORDRES_DU_TOUR.tenir, ORDRES_DU_TOUR.travailler, ORDRES_DU_TOUR.rejoindre, ORDRES_DU_TOUR.assaillir, ORDRES_DU_TOUR.embusquer, ORDRES_DU_TOUR.reperer, ORDRES_DU_TOUR.infiltrer, ORDRES_DU_TOUR.pister, ORDRES_DU_TOUR.sortir, ORDRES_DU_TOUR.camper, ORDRES_DU_TOUR.deplacer])),
   trajets: z.record(z.string(), z.strictObject({
     route: z.string(), mode: z.string(), depuis: refDeLieuEtatSchema, vers: refDeLieuEtatSchema, depart: z.number(), heures: z.number().positive(), H: z.number().positive(), arrivee: z.number(),
     aConfronterDepuis: z.number(), tranchesJugees: z.int().nonnegative(), faitDuDepart: z.int().nonnegative(), ...champsDeLEtatDEtape,
@@ -911,7 +913,7 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean, ca
   const compagnies = new Set((data.compagnies ?? []).map((c) => c.id));
   const nommees = [...Object.keys(ordres), ...Object.values(ordres).flatMap((o) => (o?.verbe === 'pister' ? [o.proie] : [])), ...Object.keys(trajets), ...rencontres.flatMap((r) => ('visite' in r ? [r.visite] : [...r.camps[0], ...r.camps[1]]))];
   const lieux = [
-    ...Object.values(ordres).flatMap((o) => (o?.verbe === 'deplacer' ? [o.vers] : o && 'lieu' in o ? [{ lieu: o.lieu }] : [])),
+    ...Object.values(ordres).flatMap((o) => (o?.verbe === 'deplacer' ? [o.vers] : o && 'lieu' in o && o.lieu !== undefined ? [{ lieu: o.lieu }] : [])),
     ...Object.values(trajets).flatMap((t) => (t ? [t.depuis, t.vers] : [])),
     ...rencontres.flatMap((r) => ('lieu' in r ? [r.lieu] : [])),
     ...disperses,
@@ -926,7 +928,7 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean, ca
     ...Object.values(ordres).flatMap((o) => (o?.verbe === 'deplacer' ? [o] : [])),
     ...Object.values(trajets).flatMap((t) => (t ? [t] : [])),
   ];
-  const routesNommees = [...voyages.map((v) => v.route), ...Object.values(trajets).flatMap((t) => t?.piste?.routes ?? []), ...Object.values(ordres).flatMap((o) => (o?.verbe === 'embusquer' ? [o.route] : [])), ...rencontres.flatMap((r) => ('lieu' in r ? [] : [r.route]))];
+  const routesNommees = [...voyages.map((v) => v.route), ...Object.values(trajets).flatMap((t) => t?.piste?.routes ?? []), ...Object.values(ordres).flatMap((o) => (o?.verbe === 'embusquer' && o.route !== undefined ? [o.route] : [])), ...rencontres.flatMap((r) => ('lieu' in r ? [] : [r.route]))];
   const modeNonDesservi = voyages.some((v) => {
     const route = routes.get(v.route);
     return route !== undefined && !modeDesservi(route, v.mode);
@@ -958,7 +960,7 @@ function detenusRefuses(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean
  *  (`parseSceneDeProjet`), le repos d'un établissement de la carte de l'état par la porte du repos
  *  (`reposDAubergeSchema`), le niveau d'un établissement que sa sorte ne déclare pas (`fauteDuNiveau`), son ravitaillement
  *  en plus autre que 1 ou sur une sorte dont le niveau n'en apporte pas (`fauteDuRavitaillementEnPlus`), une Bénédiction d'établissement fautive (`fauteDeLaBenediction`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), un logement ou la
- *  position d'une compagnie qui ne désigne aucun nœud de la carte de l'état (`noeudDe`), son travail (`travailSchema`), ses ventes (`ventesSchema`), ses routes finies (`routesFiniesSchema`), ses captifs à régler (`captifsAReglerSchema`), ce qu'elle a vu des autres (`Compagnie.aVu`) hors de sa forme, daté à venir ou d'un lieu hors de cette carte, le
+ *  position d'une compagnie qui ne désigne aucun nœud de la carte de l'état (`noeudDe`), son travail (`travailSchema`), ses ventes (`ventesSchema`), ses routes finies (`routesFiniesSchema`), ses captifs à régler (`captifsAReglerSchema`), ce qu'elle a vu des autres (`Compagnie.aVu`) hors de sa forme, daté à venir ou d'un lieu hors de cette carte, son camp (`Compagnie.camp`) hors de cette carte, le
  *  motif gardé de son pilotage (`Compagnie.pilotage.motif`) par sa forme ou par une cible hors de cette carte, sa
  *  défaite (`Compagnie.vaincue`), sa cachette (`Compagnie.cachee`) ou sa marque de candidats (`Compagnie.candidats`) autre que `true` ou hors de toute position, ses drapeaux (`Compagnie.flags`) ou son attente (`Compagnie.enAttente`) hors de leur forme, un participant
  *  (`Compagnie.participant`) inconnu de la campagne, une faction d'une compagnie, d'un
@@ -1058,6 +1060,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     if (!z.record(idDeLieuSchema, z.partialRecord(z.enum(APPROCHES), z.number().max(data.gameTime))).optional().safeParse(compagnie.approches).success) return true;
     if (!z.record(z.string(), z.strictObject({ lieu: idDeLieuSchema, minute: z.number().max(data.gameTime), effectif: z.int().nonnegative() })).optional().safeParse(compagnie.aVu).success
       || Object.values(compagnie.aVu ?? {}).some(({ lieu }) => !resolu({ lieu }))) return true;
+    if (compagnie.camp !== undefined && !resolu({ lieu: compagnie.camp })) return true;
     if (!z.array(z.string().min(1)).optional().safeParse(compagnie.lieutenants).success) return true;
     if (!participantSchema.optional().safeParse(compagnie.participant).success) return true;
     if (!parserSousCatalogue(memoireSchema, compagnie.memoire, cat).success || !sortieSchema.safeParse(compagnie.sortie).success || !vecuSchema.safeParse(compagnie.vecu).success) return true;

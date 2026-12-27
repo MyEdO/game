@@ -27,7 +27,7 @@ describe('les affaires d’un invité (MyEdO/game#5325)', () => {
   const auCombatDAnna = async () => {
     const table = await enCite(ESHIN), { marc, anna } = table;
     changer(monde(), ({ compagnies }) => ({ compagnies: compagnies.map((c) => (c.position?.lieu === IA_EN_LIGNE.garde ? { ...c, reserve: c.reserve.slice(0, 1) } : c)) }));
-    await anna.clic(`.gs-sortie[data-partir="${QUARTIER}"]`);
+    for (const sel of [AUX_ORDRES, `.gs-quartier[data-quartier="${QUARTIER}"]`, '.gs-cite [data-id="sortir"]']) await anna.clic(sel);
     await marc.ordonner();
     await marc.mener();
     return table;

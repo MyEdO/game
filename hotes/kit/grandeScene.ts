@@ -7,7 +7,7 @@ import type { EnScene, MarcheurEnScene, MarqueDeReponse, ReponseEnScene } from '
 import { joue, type DessinsDeLHote } from './elements';
 import { esc } from './kit';
 import { enLigne } from './pages';
-import { appelDeScene, ligneDeScene, outilsDeScene, panneauDeScene, rondDeScene, vieDeScene, type OutilDeScene } from './piecesDeScene';
+import { appelDeScene, bourseDeScene, ligneDeScene, outilsDeScene, panneauDeScene, rondDeScene, vieDeScene, type OutilDeScene } from './piecesDeScene';
 
 /** Un membre du groupe au pied de l'écran : son visage, sa santé, ses États, l'attribut qui ouvre sa fiche. */
 export interface MembreEnScene extends Pick<MarcheurEnScene, 'id' | 'nom' | 'vie' | 'rang'> { etats: readonly string[]; attrs: string }
@@ -15,6 +15,7 @@ export interface MembreEnScene extends Pick<MarcheurEnScene, 'id' | 'nom' | 'vie
 export interface VueDeLaGrandeScene {
   scene: EnScene;
   outils: readonly OutilDeScene[];
+  bourse: Parameters<typeof bourseDeScene>[0];
   equipe: readonly MembreEnScene[];
   /** Les gestes au pied : la nuit, la ville. */
   pied: readonly OutilDeScene[];
@@ -32,7 +33,8 @@ export interface VueDeLaGrandeScene {
 /** Le gabarit de la grande scène. */
 export const GRANDE_SCENE = { cadres: [], socle: [], classe: 'grande-scene' } as const;
 
-const filDeLHistoire = ({ ambition, but }: EnScene, mener: VueDeLaGrandeScene['mener']): string => (ambition || but ? `<div class="gs-fil">
+/** Le fil de l'histoire : l'Ambition, ce qu'il faut faire et pourquoi, le geste qui y mène. */
+export const filDeLHistoire = ({ ambition, but }: Pick<EnScene, 'ambition' | 'but'>, mener: VueDeLaGrandeScene['mener']): string => (ambition || but || mener ? `<div class="gs-fil">
   ${ambition ? `<div class="gs-ambition">${esc(ambition)}</div>` : ''}
   ${but ? `<div class="gs-but">${esc(but.titre)}</div>${but.texte ? `<p class="gs-pourquoi">${esc(but.texte)}</p>` : ''}` : ''}
   ${mener ? appelDeScene({ ...mener, precision: mener.precisions.join(' · ') }) : ''}
@@ -43,6 +45,9 @@ const prenom = (nom: string): string => nom.split(' ')[0];
 
 const membre = ({ id, nom, vie, etats, rang, attrs }: MembreEnScene, d: DessinsDeLHote): string =>
   `<button type="button" class="gs-membre" ${attrs} data-bulle="${esc(`${nom} : ${vie.join(' / ')} Blessures${etats.length ? `, ${etats.join(', ')}` : ''}`)}">${rondDeScene(id, rang, d)}${vieDeScene(vie)}${esc(prenom(nom))}${etats.map((e) => `<small class="gs-etat">${esc(e)}</small>`).join('')}</button>`;
+
+/** Le groupe au pied de l'écran. */
+export const membresAuPied = (equipe: readonly MembreEnScene[], d: DessinsDeLHote): string => `<div class="gs-equipe">${equipe.map((m) => membre(m, d)).join('')}</div>`;
 
 const marque = ({ genre, texte }: MarqueDeReponse): string => `<em class="gs-marque-${genre}">${esc(texte)}</em>`;
 
@@ -76,9 +81,9 @@ export function grandeScene(v: VueDeLaGrandeScene, d: DessinsDeLHote): string {
   const recentes = `<div class="gs-nouvelles" role="status">${nouvelles.map((n) => `<p>${esc(n)}</p>`).join('')}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}</div>`;
   return `<div class="gs-chrome${parle ? ' parle' : ''}">
     ${v.fenetre ? '' : filDeLHistoire(scene, libre ? v.mener : null)}
-    ${libre ? outilsDeScene(outils) : ''}
+    ${libre ? bourseDeScene(v.bourse, d) + outilsDeScene(outils) : ''}
     ${libre ? '' : recentes}
-    ${parle ? conversation(parle, d) : libre ? `<div class="gs-au-pied">${recentes}<div class="gs-equipe">${equipe.map((m) => membre(m, d)).join('')}</div>
-    <div class="gs-lieu">${scene.lieu === null ? '' : `<h1>${esc(scene.lieu)}</h1>`}<p>${esc(scene.quand)} · ${esc(scene.bourse)}</p>${outilsDeScene(pied)}</div></div>` : ''}
+    ${parle ? conversation(parle, d) : libre ? `<div class="gs-au-pied">${recentes}${membresAuPied(equipe, d)}
+    <div class="gs-lieu">${scene.lieu === null ? '' : `<h1>${esc(scene.lieu)}</h1>`}<p>${esc(scene.quand)}</p>${outilsDeScene(pied)}</div></div>` : ''}
   </div>`;
 }

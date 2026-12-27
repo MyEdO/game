@@ -809,6 +809,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // L'ordre d'une compagnie au tour de campagne et l'affectation des hommes qu'elle commande, leur solde, l'indemnité qu'elle paie, ses captifs et les siens, la place qu'elle assiège ou défend, et le poste que prend un des siens : le siège qui la tient (`siegeDeLaCompagnie`), la compagnie en sujet
     // (MyEdO/game#5221).
     ['ordonner', PAR_LA_COMPAGNIE_ARG0],
+    ['passerChezSoi', PAR_LA_COMPAGNIE_ARG0],
     ['affecterDesHommes', PAR_LA_COMPAGNIE_ARG0],
     ['fixerLaSolde', PAR_LA_COMPAGNIE_ARG0],
     ['indemniserLesHabitants', PAR_LA_COMPAGNIE_ARG0],

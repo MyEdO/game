@@ -313,8 +313,10 @@ function classesDuPassage(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute
 }
 
 /** Chaque trajet que la carte trace depuis le lieu `ici` (`routesCliquables`), dans l'ordre de ses routes, et ses modes, chacun refusé par la raison
- *  de son départ (`refusDeDepart`) ; un trajet qui se prépare (`sePrepare`) ouvre ses préparatifs ; sous un tour de campagne, l'ordre de la compagnie du groupe (`gesteDeMarcher`), et ceux qui se donnent au bout de sa route (`gestesDeLaRoute`). PUR. */
+ *  de son départ (`refusDeDepart`) ; un trajet qui se prépare (`sePrepare`) ouvre ses préparatifs ; sous un tour de campagne, l'ordre de la compagnie du groupe (`gesteDeMarcher`), et ceux qui se donnent au bout de sa route (`gestesDeLaRoute`) ;
+ *  aucun depuis un camp (`ReglageDuTour.depuisLeCamp`), dont les sorties sont à `campEnVue`. PUR. */
 export function trajetsDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap, ici: MapPlace): TrajetEnVue[] {
+  if (s.reglageDuTour?.depuisLeCamp) return [];
   const cat = catalogueDu(s);
   const groupeMonte = !!rule('voyage-allures') && partyFullyMounted(s.party, s.possessions);
   return routesCliquables(map, ici.id, condCtx(() => s)).map(({ route }): TrajetEnVue => ({

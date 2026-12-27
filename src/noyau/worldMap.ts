@@ -154,6 +154,8 @@ export interface MapPlace extends ChampsDAmarrage {
   tenant?: TenantDAuteur;
   /** Les factions déclarées présentes au lieu (`factionsPresentes`). #5473 */
   presences?: Id<'faction'>[];
+  /** Les factions dont une bande peut y camper (`noyau/camps.ts`). MyEdO/game#7875 */
+  heberge?: Id<'faction'>[];
   /** Les compagnies qu'une partie neuve pose au lieu (`poserLesCompagniesDeDepart`). MyEdO/game#5585 */
   compagnies?: CompagnieDeDepart[];
   /** Qui y siège et comment s'y tranche une affaire (`noyau/affairesDeVille.ts`). MyEdO/game#7769 */

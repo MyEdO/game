@@ -18,6 +18,8 @@ import type { pageDeCampagne } from './pageDeCampagne';
 
 /** Une prédiction de Destinée à trancher, posée par-dessus la scène (`noyau/instructionDeDestinee.ts`). */
 const PREDICTION = '.vue [data-jeu*="ecartee"]:enabled';
+/** Le geste de la carte qui passe la semaine au camp. */
+export const RESTER = '.gs-cite [data-interlude]';
 
 /** La compression du navigateur (`compression.ts`), rendue d'un coup : un monde nu dépasse ce que le relay porte. */
 export const lire = (b64: string) => inflateRawSync(Buffer.from(b64, 'base64')).toString();
@@ -190,12 +192,14 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
       table: () => ($('.table-en-ligne')?.textContent ?? '').replace(/\s/g, ' '),
       /** Ce que la table dit sur son écran de combat. */
       avis: () => (combat()?.querySelector('.avis-de-la-table:not([hidden])')?.textContent ?? '').replace(/\s/g, ' '),
-      /** Mène ses fenêtres jusqu'à sa scène, puis y finit sa semaine depuis la carte. */
+      /** Mène ses fenêtres jusqu'à sa scène, passe sa semaine au camp depuis la carte, puis mène ce qu'elle lui demande. */
       async ordonner() {
         await j.mener();
         await clic(AUX_ORDRES);
-        for (let n = 0; n < 50 && j.suite() && !$('[data-tour]:enabled'); n++) await j.pas();
-        await clic('[data-tour]:enabled');
+        // La mort que son geste révèle se tranche avant la carte.
+        while ($(PREDICTION)) await j.pas();
+        await clic(RESTER);
+        await j.mener();
       },
       /** Ce que son écran attend de lui : sa fenêtre, sa visite d'un site, ou, devant une bande qu'il croise, de l'attaquer. */
       suite: () => [

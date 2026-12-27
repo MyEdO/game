@@ -112,7 +112,7 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
     expect(anna.titre()).toBe(t('ecran.table.semaine', { n: 1 }));
     expect(anna.sieges()).toEqual([['Marc', nomDe(MORDHEIM), t('ecran.table.joue')], ['Anna', nomDe(SIGMAR), t('ecran.table.ordres')]]);
     await anna.presser(t('ecran.table.voirLaCarte'));
-    expect(anna.$('.carte-du-tour')!.hidden).toBe(false);
+    expect([anna.$('.gs-cite') !== null, anna.tous('.gs-cite .gs-ligne').length], 'la cité, à regarder seulement').toEqual([true, 0]);
     await anna.clic('[data-observer]:enabled');
     await anna.presser(t('ecran.table.voirMaBande'));
     await anna.clic('[data-observer]:enabled');

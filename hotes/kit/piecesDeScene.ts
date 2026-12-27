@@ -79,10 +79,10 @@ export const pucesDeScene = (puces: readonly PuceDeScene[]): string => (puces.le
   return attrs === undefined ? `<span class="${classe}">${dedans}</span>` : `<button type="button" class="${classe}" aria-pressed="${!!tenue}" ${presser({ touche: t, attrs })}>${dedans}</button>`;
 }).join('')}</div>` : '');
 
-/** L'argent `argent` en grand à côté de sa pièce, ses couronnes puis ses pistoles et ses sous, et ce qu'on en dit dessous. */
+/** L'argent `argent` en grand à côté de sa pièce, ses couronnes, même aucune, puis ses pistoles et ses sous, et ce qu'on en dit dessous. */
 export function bourseDeScene({ argent: { gold, silver, brass }, precision }: { argent: Readonly<Record<'gold' | 'silver' | 'brass', number>>; precision?: string | null }, d: DessinsDeLHote): string {
   const monnaie = silver || brass ? `${silver}/${brass || '–'}` : '';
-  return `<div class="gs-bourse"><i>${picto(d.icone('ressource/bourse'))}</i><span><b>${gold || !monnaie ? `${gold} CO ` : ''}<em>${monnaie}</em></b>${dessous(precision)}</span></div>`;
+  return `<div class="gs-bourse"><i>${picto(d.icone('ressource/bourse'))}</i><span><b>${gold} CO <em>${monnaie}</em></b>${dessous(precision)}</span></div>`;
 }
 
 /** La barre des Blessures qui restent. */

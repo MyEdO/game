@@ -3,9 +3,7 @@
  *  bande. MyEdO/game#7875 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mondeEnVue } from '../../../src/noyau';
-import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import type { Stockage } from '../../../src/lib/stockage';
-import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { combatOuvert } from '../../../hotes/pions/ecranDeCombat';
 import { jouerAuClic } from '../../../hotes/pions/ecranDeCombat.testkit';
@@ -14,7 +12,6 @@ import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { demarrer } from '../page';
 import { JEU, partie } from '../partie';
 
-const JOUEUR = { ...JEU, id: `${JEU.id}-joueur` };
 const ouvrirLaPage = (stockage?: Stockage) => pageDeLaFaction({ demarrer, jeu: JEU, partie }, stockage);
 type Page = ReturnType<typeof ouvrirLaPage>;
 
@@ -37,10 +34,9 @@ function menerALaScene(p: Page): void {
   }
   expect(p.$(AUX_ORDRES), 'la scène, et les ordres à donner').not.toBeNull();
 }
-/** Finit la semaine sans ordre, depuis la carte. */
-function finirLaSemaine(p: Page): void {
-  presser('o');
-  presser('Enter');
+/** Passe la semaine au camp. */
+function resterAuCamp(p: Page): void {
+  presser('r');
   menerALaScene(p);
 }
 
@@ -79,7 +75,7 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
     rangDe(second);
     p.clic('.joueur-de-campagne [data-id="lieutenant"]');
     fermer();
-    finirLaSemaine(p);
+    resterAuCamp(p);
     expect(rangDe(second), 'la fondation passée').toEqual({ rang: null, geste: 'Nommer lieutenant', refus: expect.stringContaining('pas survécu à assez de batailles') });
   }, 120_000);
 
@@ -140,40 +136,21 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
     expect([p.gardee()!.party[0].suitSonPlan, plaques()[1]]).toEqual([false, 'Suit son plan seul : non']);
   }, 60_000);
 
-  it('sur la carte, le panneau d’une bande en vue met la bande du groupe sur sa piste ; l’ordre donné se montre, et se retire du même geste', () => {
+  it('sur la cité, le lieu où se voit une bande offre de la suivre : l’ordre joue la semaine, et la bande rentre (MyEdO/game#7875)', () => {
     const p = enVille();
     const suivie = () => mondeEnVue(p.gardee()!)!.compagnies.find((c) => c.piste);
-    for (let n = 0; n < 6 && !suivie(); n++) {
-      finirLaSemaine(p);
-    }
+    for (let n = 0; n < 6 && !suivie(); n++) resterAuCamp(p);
     const proie = suivie()!;
-    expect(proie.piste).toMatchObject({ refus: null, donne: false });
-    const { groupe, tour } = (({ compagnieDuGroupe, tourDeCampagne }) => ({ groupe: compagnieDuGroupe, tour: tourDeCampagne!.numero }))(p.gardee()!);
-    const surSaPiste = (page: Page) => {
-      presser('o');
-      page.$(`.carte-du-tour [data-compagnie="${proie.id}"]`)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      return page.$('.carte-du-tour .fiche-de-la-carte [data-jeu*="ordonner"]');
-    };
-    const save = p.stockage.getItem(p.cle)!;
-    const geste = surSaPiste(p);
-    expect(geste?.textContent).toBe('Suivre sa piste');
-    p.cliquer(geste);
+    expect(proie.piste).toMatchObject({ refus: null });
+    const { compagnieDuGroupe: groupe, tourDeCampagne } = p.gardee()!;
+    p.clic(AUX_ORDRES);
+    p.clic(`.gs-quartier[data-quartier="${(proie.ou as { lieu: string }).lieu}"]`);
+    p.clic(`.gs-cite [data-id="suivre/${proie.id}"]`);
     menerALaScene(p);
     const s = p.gardee()!;
-    expect(s.tourDeCampagne!.numero, 'l’ordre donné finit la semaine').toBe(tour + 1);
+    expect(s.tourDeCampagne!.numero, 'l’ordre donné finit la semaine').toBe(tourDeCampagne!.numero + 1);
     expect(s.faitsDuTour.flatMap(({ fait }) => (fait.genre === 'piste' ? [[fait.compagnie.id, fait.suivie.id]] : []))).toEqual([[groupe, proie.id]]);
-
-    const stockage = stockageEnMemoire();
-    stockage.setItem(p.cle, save);
-    const o = partie.recharger(lireLaSauvegarde(stockage, JOUEUR, AUTO_SLOT)!);
-    o.partie.envoyer({ type: proie.piste!.geste.verbe, args: proie.piste!.geste.args } as never);
-    ecrireLaSauvegarde(stockage, JOUEUR, AUTO_SLOT, partie.sauver(o, '2026-01-01T00:00:00.000Z'));
-    o.partie.fermer();
-    const relue = ouvrirLaPage(stockage);
-    const donne = surSaPiste(relue);
-    expect([donne?.textContent, relue.$('.carte-du-tour .cartouche .etiquette')?.textContent]).toEqual(['Ne plus suivre sa piste', `Suivre sa piste · ${proie.nom}`]);
-    relue.cliquer(donne);
-    expect([relue.gardee()!.tourDeCampagne!.numero, relue.gardee()!.tourDeCampagne!.ordres[groupe], relue.$('.carte-du-tour .fiche-de-la-carte [data-jeu*="ordonner"]')?.textContent])
-      .toEqual([tour, { verbe: 'tenir' }, 'Suivre sa piste']);
+    const moi = s.compagnies.find((c) => c.id === groupe)!;
+    expect(moi.position?.lieu, 'rentrée').toBe(moi.camp);
   }, 240_000);
 });

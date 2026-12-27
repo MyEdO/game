@@ -159101,6 +159101,12 @@
       "id": "camp-de-brigandsburg"
      }
     },
+    "heberge": [
+     "mercenaires-de-marienburg",
+     "bande-de-mordheim",
+     "repurgateurs",
+     "soeurs-de-sigmar"
+    ],
     "region": {
      "id": "hors-les-murs-est"
     },
@@ -159376,6 +159382,11 @@
       "id": "camp-du-havre"
      }
     },
+    "heberge": [
+     "mercenaires-de-marienburg",
+     "bande-de-mordheim",
+     "repurgateurs"
+    ],
     "region": {
      "id": "hors-les-murs-nord"
     },
@@ -159409,6 +159420,9 @@
       "id": "repurgateurs"
      }
     },
+    "heberge": [
+     "repurgateurs"
+    ],
     "compagnies": [
      {
       "label": "Répurgateurs",
@@ -159614,6 +159628,9 @@
       "id": "clan-eshin"
      }
     },
+    "heberge": [
+     "clan-eshin"
+    ],
     "compagnies": [
      {
       "label": "Clan Eshin",
@@ -160072,6 +160089,14 @@
       "id": "camp-des-coupe-gorges"
      }
     },
+    "heberge": [
+     "mercenaires-de-marienburg",
+     "bande-de-mordheim",
+     "culte-des-possedes",
+     "clan-eshin",
+     "morts-vivants",
+     "peaux-vertes"
+    ],
     "region": {
      "id": "hors-les-murs-ouest"
     },
@@ -160286,6 +160311,9 @@
       "id": "culte-des-possedes"
      }
     },
+    "heberge": [
+     "culte-des-possedes"
+    ],
     "compagnies": [
      {
       "label": "Culte des Possédés",
@@ -160336,6 +160364,9 @@
       "id": "mercenaires-de-marienburg"
      }
     },
+    "heberge": [
+     "mercenaires-de-marienburg"
+    ],
     "compagnies": [
      {
       "label": "Mercenaires de Marienburg",
@@ -160973,6 +161004,9 @@
       "id": "morts-vivants"
      }
     },
+    "heberge": [
+     "morts-vivants"
+    ],
     "compagnies": [
      {
       "label": "Morts-Vivants",
@@ -161553,6 +161587,12 @@
       "id": "camp-d-essen"
      }
     },
+    "heberge": [
+     "mercenaires-de-marienburg",
+     "bande-de-mordheim",
+     "repurgateurs",
+     "soeurs-de-sigmar"
+    ],
     "region": {
      "id": "hors-les-murs-sud"
     },
@@ -161949,6 +161989,9 @@
       "id": "soeurs-de-sigmar"
      }
     },
+    "heberge": [
+     "soeurs-de-sigmar"
+    ],
     "compagnies": [
      {
       "label": "Sœurs de Sigmar",
@@ -162408,6 +162451,9 @@
       "id": "peaux-vertes"
      }
     },
+    "heberge": [
+     "peaux-vertes"
+    ],
     "compagnies": [
      {
       "label": "Peaux-vertes",
