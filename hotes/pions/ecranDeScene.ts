@@ -336,7 +336,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
   addEventListener('keydown', (e) => {
     if (racine.hidden || !racine.isConnected) return;
     if (marche?.attendue) return void (e.preventDefault(), marche.finir());
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || (e.target as Element | null)?.closest?.(`input, textarea, select, dialog, .pause${e.key !== 'Escape' && racine.matches('.en-fond, .sous-fenetre') ? ', .vue' : ''}`)) return;
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || (e.target as Element | null)?.closest?.(`input, textarea, select, dialog, .pause${e.key !== 'Escape' && racine.matches('.en-fond, .sous-fenetre') ? ', .vue:not(:empty)' : ''}`)) return;
     const touche = nomDeLaTouche(e);
     if (touche === 'Entrée' && repondAEntree(pose)) return;
     const reponses = pose.querySelectorAll<HTMLElement>('[data-reponse]');

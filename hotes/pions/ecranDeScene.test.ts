@@ -233,6 +233,20 @@ it('la page du groupe se pose devant la scène assombrie : ses membres debout, c
   expect([...racine.querySelectorAll<HTMLDetailsElement>('.gs-famille')].map((f) => [f.open, f.querySelector('p')?.textContent ?? null, [...f.querySelectorAll('.gs-ligne')].map((r) => r.textContent)]), 'les rôles par famille, l’effet qu’ils partagent écrit une fois, le refus en clair').toEqual([
     [true, null, ['Guet de BrunoVoir venir']], [false, null, ['PisterAucun gibier ici']], [false, 'Progresser', ['Nage', 'Chant']],
   ]);
+  // Une fenêtre fermée laisse le focus à sa vue vide : la page du fond garde ses touches ; une fenêtre ouverte garde les siennes.
+  const outil = racine.querySelector<HTMLElement>('.gs-compagnie [data-touche]:not([data-touche="Échap"])')!;
+  let presses = 0;
+  outil.addEventListener('click', () => presses++);
+  const vue = Object.assign(document.createElement('div'), { className: 'vue', tabIndex: -1 });
+  racine.after(vue);
+  const depuisLaVue = () => vue.dispatchEvent(new KeyboardEvent('keydown', { key: outil.dataset.touche!.toLowerCase(), bubbles: true }));
+  vue.textContent = 'Corruption';
+  depuisLaVue();
+  expect(presses, 'la fenêtre ouverte tient ses touches').toBe(0);
+  vue.replaceChildren();
+  depuisLaVue();
+  expect(presses, 'la vue vide les laisse à la page').toBe(1);
+  vue.remove();
   ecran.enFond(null);
   expect(racine.querySelector('.gs-compagnie')).toBeNull();
 });
