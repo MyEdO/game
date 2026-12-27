@@ -18,6 +18,7 @@ import type { VueDeLaGrandeScene } from '../kit/grandeScene';
 import type { VueDeLaComposition, VueDesOrigines, VueDesPersonnages } from '../kit/origines';
 import { poserLEcran } from '../kit/pose';
 import { poserLesInsecables } from '../kit/survols';
+import type { VueDuComptoirDeScene } from '../kit/comptoirDeScene';
 import type { VueDuRecrutement } from '../kit/recrutementDeScene';
 import { hauteurDeLaFigurine } from './figures';
 import { poserLePas } from './ecranDeCombat';
@@ -314,7 +315,8 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || (e.target as Element | null)?.closest?.(`input, textarea, select, dialog, .pause${e.key !== 'Escape' && racine.matches('.en-fond, .sous-fenetre') ? ', .vue' : ''}`)) return;
     const touche = e.key === 'Enter' ? 'Entrée' : e.key === 'Escape' ? 'Échap' : e.key.toUpperCase();
     // Le bouton qui tient le focus répond lui-même à Entrée, hors le début déjà choisi.
-    if (touche === 'Entrée' && pose.contains(document.activeElement) && document.activeElement!.getAttribute('aria-pressed') !== 'true') return;
+    const tenu = document.activeElement?.closest('button, summary, a');
+    if (touche === 'Entrée' && tenu && pose.contains(tenu) && tenu.getAttribute('aria-pressed') !== 'true') return;
     const reponses = pose.querySelectorAll<HTMLElement>('[data-reponse]');
     const bouton = [...pose.querySelectorAll<HTMLElement>('[data-touche]')].find((b) => b.dataset.touche === touche)
       ?? (touche === 'Entrée' && reponses.length === 1 ? reponses[0] : undefined)
@@ -374,12 +376,13 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
   };
   return {
     cacher: () => { racine.hidden = true; },
-    /** Assombrit la scène montrée derrière la page du groupe, celle de son recrutement ou la fiche d'un membre, ou une fenêtre
+    /** Assombrit la scène montrée derrière la page du groupe, celle de son recrutement, le comptoir d'une échoppe ou la fiche d'un membre, ou une fenêtre
      *  (`null`) ; aucune scène montrée encore : rien, hors la fiche. */
-    enFond(ecran: { fiche: VueDeLaFiche } | { compagnie: VueDeLaCompagnie } | { recrutement: VueDuRecrutement } | null): void {
+    enFond(ecran: { fiche: VueDeLaFiche } | { compagnie: VueDeLaCompagnie } | { recrutement: VueDuRecrutement } | { comptoir: VueDuComptoirDeScene } | null): void {
       if (!sol && !(ecran && 'fiche' in ecran)) return;
       const page = !ecran ? monterLeGabarit('fondDeScene', null, dessins) : 'fiche' in ecran ? monterLeGabarit('ficheDeScene', ecran.fiche, dessins)
-        : 'compagnie' in ecran ? monterLeGabarit('compagnieDeScene', ecran.compagnie, dessins) : monterLeGabarit('recrutementDeScene', ecran.recrutement, dessins);
+        : 'compagnie' in ecran ? monterLeGabarit('compagnieDeScene', ecran.compagnie, dessins) : 'comptoir' in ecran ? monterLeGabarit('comptoirDeScene', ecran.comptoir, dessins)
+          : monterLeGabarit('recrutementDeScene', ecran.recrutement, dessins);
       montrer(page, { moment: racine.dataset.moment ?? 'jour', au: 'fond' });
     },
     /** Joue `suite` quand la marche en cours arrive, sur-le-champ sans elle ; jamais si un autre geste l'interrompt. */

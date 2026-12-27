@@ -67,8 +67,6 @@
   [data-theme-du-kit] .en-scene .jauge.cire > i { border-radius: 0; box-shadow: none; }
 
   @media (min-width: 900px) {
-    /* l'échoppe : ses rayons et ses services sur toute la hauteur, au-dessus de sa sortie */
-    [data-theme-du-kit] .en-scene .echoppe .place-cadre:has(> .services) { height: 450px !important; }
     /* le départ : la feuille sur presque toute la hauteur, les usages en clair, seuls les intitulés en or */
     [data-theme-du-kit] .en-scene .place-cadre:has(> .preparer-le-depart) { top: 40px !important; height: 530px !important; }
     [data-theme-du-kit] .en-scene .preparer-le-depart :is(.preparatif, .poste-de-la-route, .candidat, .vers) .sous-titre { font-weight: 400 !important; font-size: 14px !important; color: var(--encre-pale) !important; }

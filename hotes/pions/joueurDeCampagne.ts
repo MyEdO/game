@@ -24,6 +24,7 @@ import {
   sansChemin,
   type SujetDeConversation,
 } from '../../src/hote/enScene';
+import { comptoirEnScene, REGARD_NEUF, type RegardAuComptoir } from '../../src/hote/comptoirEnScene';
 import type { ChoixDuPersonnage } from '../../src/hote/herosPrets';
 import { groupeALaTable, ouvrirLaPartieJoueur, type AffaireOuverte, type LancementDePartie } from '../../src/hote/joueurDeCampagne';
 import { recitDeLaFenetre } from '../../src/hote/recit';
@@ -199,6 +200,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     let aNommer = false;
     // L'onglet de la fiche en scène, qui tient d'un membre à l'autre, et le geste à choix que le joueur y a déroulé.
     let onglet: OngletDeFiche = 'combat';
+    /** Ce que le joueur regarde de l'échoppe ouverte. */
+    let regard: RegardAuComptoir = REGARD_NEUF;
     let deroule = '';
     // Le lieu dont le groupe a rejoint la scène : l'écran d'un lieu où il vient d'arriver, ou que le tour a rouvert, y mène.
     let enPlace: string | undefined = reprise && etat().scene ? joueur.lieu() : undefined;
@@ -470,6 +473,13 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         return true;
       }
       if ((auLieu && !v.conversation) || (panneau && !s.dialogue)) return false;
+      if (!s.merchant) regard = REGARD_NEUF;
+      const comptoir = disposition === 'marchand' ? comptoirEnScene(s, regard) : null;
+      if (comptoir) {
+        posee({ type: 'repos', refus: null });
+        grandeScene.enFond({ comptoir: { comptoir, sortie: t(v.commande ? 'ecran.comptoir.revenirAuCamp' : 'ecran.comptoir.sortir'), refus } });
+        return true;
+      }
       if (ouvert === 'carnet' && vue['carnet.titre'].length && !disposition) {
         grandeScene.enFond(null);
         posee({ type: 'panneau', zones: vue, monde: null, refus, auCarnet: () => { ouvert = null; rendre(); } });
@@ -918,6 +928,12 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       const lu = cible.closest<HTMLElement>('[data-chapitre-lu]')?.dataset.chapitreLu;
       if (lu !== undefined) {
         chapitreLu = lu;
+        return rendre();
+      }
+      const regarde = cible.closest<HTMLElement>('[data-regard]')?.dataset.regard;
+      if (regarde) {
+        regard = { ...regard, ...(JSON.parse(regarde) as Partial<RegardAuComptoir>) };
+        refus = null;
         return rendre();
       }
       const versLOnglet = cible.closest<HTMLElement>('[data-onglet-de-fiche]')?.dataset.ongletDeFiche;

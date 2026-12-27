@@ -736,6 +736,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'designee'
   | 'dessoulage'
   | 'destin'
+  | 'destinataire'
   | 'destinee'
   | 'destructions'
   | 'detail'

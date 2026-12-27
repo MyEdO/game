@@ -45871,7 +45871,8 @@
       "book": "guide-des-nains",
       "page": 95,
       "note": "DPG 25 l.73"
-    }
+    },
+    "horsCommerce": true
   },
   {
     "id": "heaume-ouvert-en-gromril",
@@ -45921,7 +45922,8 @@
       "book": "guide-des-nains",
       "page": 95,
       "note": "DPG 25 l.74"
-    }
+    },
+    "horsCommerce": true
   },
   {
     "id": "brassards-en-gromril",
@@ -45966,7 +45968,8 @@
       "book": "guide-des-nains",
       "page": 95,
       "note": "DPG 25 l.75"
-    }
+    },
+    "horsCommerce": true
   },
   {
     "id": "jambieres-en-gromril",
@@ -46019,7 +46022,8 @@
       "book": "guide-des-nains",
       "page": 95,
       "note": "DPG 25 l.76"
-    }
+    },
+    "horsCommerce": true
   },
   {
     "id": "heaume-en-gromril",
@@ -46072,7 +46076,8 @@
       "book": "guide-des-nains",
       "page": 95,
       "note": "DPG 25 l.77"
-    }
+    },
+    "horsCommerce": true
   },
   {
     "id": "eclat-de-pierre-gardienne",

@@ -24,7 +24,7 @@ import type { ObjetDuPreparatif, Preparatif } from './preparatifs';
 export interface PriseSurUnMort { uid: string; vers: string; main?: { set: string; slot: Main } }
 
 /** Un essai : le vivant une fois l'objet pris et tenu, et ce qu'il y gagne. */
-interface Essai { apres: Combatant; gain: number; main?: PriseSurUnMort['main'] }
+export interface Essai { apres: Combatant; gain: number; main?: PriseSurUnMort['main'] }
 
 /** Le vivant `h`, `it` ajouté à son sac. */
 const avec = (h: Combatant, it: ItemInstance): Combatant => {
@@ -72,7 +72,7 @@ function essaiDArme(h: Combatant, it: ItemInstance, cat: Catalogue): Essai | nul
 }
 
 /** L'essai de `it` pour `h` sous `cat`, une fois par référence, par sa sorte ; `null` pour ce qui ne se porte ni ne se tient au combat. */
-const essaiDe = memoParIdentite((cat: Catalogue) => memoParIdentite((h: Combatant) => memoParIdentite((it: ItemInstance): Essai | null =>
+export const essaiDe = memoParIdentite((cat: Catalogue) => memoParIdentite((h: Combatant) => memoParIdentite((it: ItemInstance): Essai | null =>
   (it.destroyed ? null : it.kind === 'armor' ? essaiDArmure(h, it, cat) : it.kind === 'melee' || it.kind === 'distance' ? essaiDArme(h, it, cat) : null))));
 
 /** L'objet `it` répond-il à l'objet `o` d'un préparatif : son trapping, et l'un de ses sujets s'il en demande. */
@@ -137,13 +137,15 @@ export function porterSiPossible(actions: ActionsDuNoyau, get: Get, heroId: stri
   if (porter && !porter.porte && porter.refus === null) actions.equiperLObjet(uid, true);
 }
 
-/** Met aux mains de `heroId` l'arme ou le bouclier `uid` de son sac, qu'aucune de ses panoplies ne tient, s'il y gagne (`essaiDe`). */
+/** Met aux mains de `heroId` l'arme ou le bouclier `uid` de son sac, qu'aucune de ses panoplies ne tient, ou sur lui l'armure, s'il y gagne (`essaiDe`). */
 export function tenirSiMieux(actions: ActionsDuNoyau, get: Get, heroId: string, uid: string): void {
   const h = membreParId(get(), heroId);
   const it = h?.items?.find((i) => i.uid === uid);
-  if (h?.loadouts?.some((l) => l.main === uid || l.secondaire === uid)) return;
+  if (it?.equipped || h?.loadouts?.some((l) => l.main === uid || l.secondaire === uid)) return;
   const essai = h && it && essaiDe(get().catalogue)({ ...h, items: h.items!.filter((i) => i !== it) })(it);
-  if (essai?.main && essai.gain > 0) actions.garnirLaPanoplie(heroId, essai.main.set, essai.main.slot, uid);
+  if (!essai || essai.gain <= 0) return;
+  if (essai.main) actions.garnirLaPanoplie(heroId, essai.main.set, essai.main.slot, uid);
+  else actions.equiperLObjet(uid, true);
 }
 
 /** Joue les `prises`, chacune portée ou tenue. */

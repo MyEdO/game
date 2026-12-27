@@ -29,6 +29,7 @@ import {
   refusDeJugerLeDressage,
   sellGain,
   sellRefusal,
+  type LigneDAchat,
   type MerchantState,
 } from './merchantFlow';
 import { totalDesBourses } from './bourseFlow';
@@ -44,9 +45,9 @@ import type { PlayerText } from '../i18n/playerText';
 import type { UniteAchetable } from '../data/schemas/merchants.types';
 
 /** Un article de l'étal : son nom, sa quantité en stock, son prix unitaire (`null` : sans prix), ce que le panier en
- *  tient, et son ajout au panier ; pour une bête, ses Traits Dressé reconnus (`null` : pas encore) et le geste qui les juge.
- *  AA 09 l.67 */
-export interface ArticleEnVue { id: string; nom: string; stock: number; prix: Money | null; auPanier: number; recoursDeGuilde: boolean; ajouter: GesteFermable; dressage?: { reconnus: string[] | null; juger: GesteFermable } }
+ *  tient, et son ajout au panier ; pour une bête, ses Traits Dressé reconnus (`null` : pas encore) et le geste qui les juge ;
+ *  `surCommande`, s'il se fabrique. AA 09 l.67 */
+export interface ArticleEnVue { id: string; nom: string; stock: number; prix: Money | null; auPanier: number; recoursDeGuilde: boolean; surCommande?: LigneDAchat['surCommande']; ajouter: GesteFermable; dressage?: { reconnus: string[] | null; juger: GesteFermable } }
 
 /** Une famille de l'étal et ses articles, du plus courant au plus rare puis par nom. */
 export interface FamilleEnVue { id: string; nom: string; articles: ArticleEnVue[] }
@@ -55,10 +56,10 @@ export interface FamilleEnVue { id: string; nom: string; articles: ArticleEnVue[
  *  qui en ôte une unité. */
 export interface LigneDuPanierEnVue { id: string; nom: string; qty: number; unitaire: Money | null; sousTotal: Money | null; oter: GesteDuNoyau }
 
-/** Une possession d'un héros, vendable à l'échoppe : son uid (le premier de celles comptées ensemble), l'id du trapping dont elle dérive (`null` : objet custom),
- *  combien sont pareilles (`possessionsAvecCle`), au même gain, au même refus et toutes au lot ou toutes hors de lui, le
+/** Une possession d'un héros, vendable à l'échoppe : son uid (le premier de `uids`), l'id du trapping dont elle dérive (`null` : objet custom),
+ *  celles qui sont pareilles (`uids`, `possessionsAvecCle`), au même gain, au même refus et toutes au lot ou toutes hors de lui, le
  *  gain d'une, ce qui l'empêche de se vendre, si elle est au lot, et le geste qui y met ou en retire une. */
-export interface PossessionAVendre { uid: string; objet: string | null; nom: string; nombre: number; gain: Money; refus: RaisonDuRefus | null; auLot: boolean; basculer: GesteDuNoyau }
+export interface PossessionAVendre { uid: string; objet: string | null; nom: string; uids: string[]; gain: Money; refus: RaisonDuRefus | null; auLot: boolean; basculer: GesteDuNoyau }
 
 /** Les possessions d'un héros. */
 export interface HerosVendeur { id: string; nom: PlayerText; possessions: PossessionAVendre[] }
@@ -116,7 +117,7 @@ export function renvoiDeLArticle(id: string, nom: string, cat: Catalogue): Renvo
 /** L'étal de l'échoppe `m`, dans l'ordre de `merchantFamilies`. */
 function etalDe(s: Jeu, m: MerchantState, cat: Catalogue): FamilleEnVue[] {
   const lignes = lignesDAchat(s, m, cat)
-    .filter((l) => l.qty > 0 || l.demandeALaGuilde)
+    .filter((l) => l.qty > 0 || l.demandeALaGuilde || l.surCommande)
     .sort((a, b) => rangDeRarete(a.id, cat) - rangDeRarete(b.id, cat) || a.nom.localeCompare(b.nom));
   const betes = new Set(betesDuRayon(m, cat));
   const article = (l: (typeof lignes)[number]): ArticleEnVue => ({
@@ -126,6 +127,7 @@ function etalDe(s: Jeu, m: MerchantState, cat: Catalogue): FamilleEnVue[] {
     prix: l.prix,
     auPanier: l.auPanier,
     recoursDeGuilde: !!l.demandeALaGuilde,
+    ...(l.surCommande ? { surCommande: l.surCommande } : {}),
     ajouter: { geste: choix('ajouterAuPanier', l.id), refus: l.refus },
     ...(betes.has(l.id) ? { dressage: {
       reconnus: dressagesReconnus(s, m, l.id, cat)?.map((d) => refLabel('traits', d, undefined, cat)) ?? null,
@@ -154,11 +156,11 @@ export function marchandEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): 
       const cleDeVente = cle && `${cle}|${jsonCanonique(vendue)}`;
       const meme = cleDeVente ? pareilles.get(cleDeVente) : undefined;
       if (meme) {
-        meme.nombre++;
+        meme.uids.push(it.uid);
         return [];
       }
       const possession: PossessionAVendre = {
-        uid: it.uid, objet: it.trappingId ?? null, nom: itemLabel(it, cat), nombre: 1, ...vendue,
+        uid: it.uid, objet: it.trappingId ?? null, nom: itemLabel(it, cat), uids: [it.uid], ...vendue,
         basculer: choix(vendue.auLot ? 'retirerDeLaVente' : 'ajouterALaVente', it.uid),
       };
       if (cleDeVente) pareilles.set(cleDeVente, possession);

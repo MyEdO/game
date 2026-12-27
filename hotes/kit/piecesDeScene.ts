@@ -1,5 +1,5 @@
 /**
- * LES PIÈCES D'UN ÉCRAN EN SCÈNE (MyEdO/game#7875) : la page et sa tête, le panneau, l'appel, l'outil, la ligne qui se choisit,
+ * LES PIÈCES D'UN ÉCRAN EN SCÈNE (MyEdO/game#7875) : la page et sa tête, le panneau, l'appel, la carte, l'outil, la ligne qui se choisit,
  * les onglets, les modes, la tuile, les scores, les puces, la bourse, la barre de Blessures, le membre en rond ou en pied. Chaînes HTML que dessine `piecesDeScene.css`,
  * aux teintes `--gs-*` du thème ; un texte s'y donne nu, un `corps`, un `pied` ou une `sous` en HTML.
  */
@@ -30,6 +30,10 @@ export const outilsDeScene = (outils: readonly GesteDeScene[]): string => (outil
 /** Le grand bouton ; sa `precision` sous son nom, ou la raison qui le ferme. */
 export const appelDeScene = ({ precision, ...g }: GesteDeScene & { precision?: string }): string =>
   `<button type="button" class="gs-appel" ${presser(g)}>${touche(g.touche)}<span>${esc(g.nom)}${dessous(g.fermee ?? precision)}</span></button>`;
+
+/** La carte d'un geste de la page : sa touche, son nom, sa `precision` dessous, ou la raison qui le ferme. */
+export const carteDeScene = ({ precision, ...g }: GesteDeScene & { precision?: string }): string =>
+  `<button type="button" class="gs-carte" ${presser(g)}>${touche(g.touche)}<span><b>${esc(g.nom)}</b>${dessous(g.fermee ?? precision)}</span></button>`;
 
 /** Le panneau sous son liseré : son titre à l'insigne de `rang`, ce qu'il est, son corps qui défile, gardé où il était tant que `cle` est la même, son pied. */
 export const panneauDeScene = ({ titre, rang, sousTitre, corps, pied = '', cle }: { titre?: string; rang?: Rang; sousTitre?: string | null; corps: string; pied?: string; cle?: string }, d: DessinsDeLHote): string =>
@@ -66,9 +70,9 @@ const unScore = ({ valeur, nom, attrs, tenue }: ScoreDeScene): string => (attrs 
 export const scoresDeScene = (scores: readonly ScoreDeScene[], parRang: number): string =>
   (scores.length ? `<div class="gs-scores" style="--par-rang:${parRang}">${scores.map(unScore).join('')}</div>` : '');
 
-/** La tuile qui se choisit : son nom, sa précision, ses chiffres à droite ; `pale` : vide ou à venir. */
-export const tuileDeScene = ({ nom, precision, scores = [], attrs, tenue, pale }: { nom: string; precision?: string | null; scores?: readonly ScoreDeScene[]; attrs: string; tenue: boolean; pale?: boolean }): string =>
-  `<button type="button" class="gs-tuile${pale ? ' pale' : ''}" aria-pressed="${tenue}" ${attrs}><span><b>${esc(nom)}</b>${dessous(precision)}</span>${scores.map(unScore).join('')}</button>`;
+/** La tuile qui se choisit : son nom, sa précision, à droite ses chiffres, ou son `prix` (HTML) et ce qui la distingue ; `pale` : vide ou à venir. */
+export const tuileDeScene = ({ nom, precision, scores = [], prix, mention, attrs, tenue, pale }: { nom: string; precision?: string | null; scores?: readonly ScoreDeScene[]; prix?: string | null; mention?: string | null; attrs: string; tenue: boolean; pale?: boolean }): string =>
+  `<button type="button" class="gs-tuile${pale ? ' pale' : ''}" aria-pressed="${tenue}" ${attrs}><span><b>${esc(nom)}</b>${dessous(precision)}</span>${scores.map(unScore).join('')}${prix || mention ? `<span class="gs-prix"><strong>${prix ?? ''}</strong>${dessous(mention)}</span>` : ''}</button>`;
 
 /** Une chose dite d'un mot : son nom, sa valeur ; `mal` : elle dessert, `pale` : vide ou à venir. */
 export interface PuceDeScene { nom: string; valeur?: string | null; attrs?: string; tenue?: boolean; mal?: boolean; pale?: boolean; touche?: string }
@@ -79,11 +83,15 @@ export const pucesDeScene = (puces: readonly PuceDeScene[]): string => (puces.le
   return attrs === undefined ? `<span class="${classe}">${dedans}</span>` : `<button type="button" class="${classe}" aria-pressed="${!!tenue}" ${presser({ touche: t, attrs })}>${dedans}</button>`;
 }).join('')}</div>` : '');
 
-/** L'argent `argent` en grand à côté de sa pièce, ses couronnes puis ses pistoles et ses sous, et ce qu'on en dit dessous. */
-export function bourseDeScene({ argent: { gold, silver, brass }, precision }: { argent: Readonly<Record<'gold' | 'silver' | 'brass', number>>; precision?: string | null }, d: DessinsDeLHote): string {
+type Argent = Readonly<Record<'gold' | 'silver' | 'brass', number>>;
+/** L'argent `argent` : ses couronnes, puis ses pistoles et ses sous. */
+export function montantDeScene({ gold, silver, brass }: Argent): string {
   const monnaie = silver || brass ? `${silver}/${brass || '–'}` : '';
-  return `<div class="gs-bourse"><i>${picto(d.icone('ressource/bourse'))}</i><span><b>${gold || !monnaie ? `${gold} CO ` : ''}<em>${monnaie}</em></b>${dessous(precision)}</span></div>`;
+  return `${gold || !monnaie ? `${gold} CO ` : ''}<em>${monnaie}</em>`;
 }
+/** L'argent `argent` en grand à côté de sa pièce, et ce qu'on en dit dessous. */
+export const bourseDeScene = ({ argent, precision }: { argent: Argent; precision?: string | null }, d: DessinsDeLHote): string =>
+  `<div class="gs-bourse"><i>${picto(d.icone('ressource/bourse'))}</i><span><b>${montantDeScene(argent)}</b>${dessous(precision)}</span></div>`;
 
 /** La barre des Blessures qui restent. */
 export function vieDeScene([courant, max]: MarcheurEnScene['vie']): string {

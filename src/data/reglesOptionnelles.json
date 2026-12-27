@@ -1394,6 +1394,17 @@
     "hint": "Un homme de main garde sa bourse : sa solde et sa demi-part de chaque gain. Il ne paie aucune dépense commune, répare et achète lui-même son équipement, et ne reçoit pas celui que la bande gagne. Désactivé, sa bourse sert à tous."
   },
   {
+    "id": "commande-au-comptoir",
+    "type": "reglesOptionnelles",
+    "label": "Commandes chez le forgeron du camp",
+    "ref": "LDB 23 l.178-184 ; CRB 048 l.78-84",
+    "maison": "Arbitrage utilisateur du 26 décembre 2026 (MyEdO/game#7875) : « Mmm, si c'est épuisé, ca peut etre donc sur commande non ? » Le livre fait trouver l’artisan par « Consulter un expert » : le forgeron du camp est cet artisan, déjà connu. L’Activité de la semaine se solde à l’interlude qui suit la commande, l’objet arrive au suivant, valeur maison révisable.",
+    "group": "Marché",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un marchand fabrique les armes, armures et munitions qu’il ne tient pas ou n’a plus. Le héros qui commande paie tout de suite et y passe son Activité de l’interlude suivant, sans consulter d’expert. L’objet lui est remis à l’interlude d’après."
+  },
+  {
     "id": "cout-de-la-guerre",
     "type": "reglesOptionnelles",
     "label": "Le coût de la guerre",
