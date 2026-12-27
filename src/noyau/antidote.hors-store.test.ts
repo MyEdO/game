@@ -4,6 +4,7 @@
  * combat comme hors combat.
  * Poisons et solvant de fixture. ZI 13 l.520, l.549-551 ; CRB 040 l.5
  */
+import { imposerAuSoin, lancerLeSoin, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { describe, expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -96,11 +97,11 @@ const administrer = (banc: Banc, uid: string, roll: number) => {
   const g = banc.getState;
   const { refus } = ditParLeGeste(banc, () => banc.actions.ouvrirLeMedecin('h'));
   if (refus) return refus;
-  g().jetRegler('soins', 'mode', 'remede');
-  g().jetRegler('soins', 'fourniture', uid);
-  g().jetLancer('soins');
-  g().jetImposerLeResultat('soins', roll);
-  g().jetValider('soins');
+  reglerLeSoin(banc, 'acte', 'remede');
+  reglerLeSoin(banc, 'fourniture', uid);
+  lancerLeSoin(banc);
+  imposerAuSoin(banc, roll);
+  validerLeSoin(banc);
   g().fenetreFermer('infirmerie');
   return null;
 };
@@ -215,16 +216,16 @@ describe('l’antidote à l’infirmerie', () => {
 });
 
 describe('les voies du Test de l’antidote, chacune à sa Difficulté (CRB 040 l.5)', () => {
-  const soin = (banc: Banc) => { const ph = banc.getState().pendingHeal!; return [ph.mode, ph.test, ph.difficulty]; };
+  const soin = (banc: Banc) => { const ph = soinTenu(banc.getState())!; return [ph.mode, ph.test, ph.difficulty]; };
 
   it('à l’infirmerie : la plus sûre est présélectionnée, le joueur retient l’autre', () => {
     const banc = bancDe(heros(porte(POISON, 'p'), antidoteDe(POISON)));
     empoisonner(banc, 'p');
     banc.actions.ouvrirLeMedecin('h');
-    banc.getState().jetRegler('soins', 'mode', 'remede');
-    banc.getState().jetRegler('soins', 'fourniture', 'antidote');
+    reglerLeSoin(banc, 'acte', 'remede');
+    reglerLeSoin(banc, 'fourniture', 'antidote');
     expect(soin(banc)).toEqual(['remede', 'metier-empoisonneur', 'accessible']);
-    banc.getState().jetRegler('soins', 'test', 'guerison');
+    reglerLeSoin(banc, 'test', 'guerison');
     expect(soin(banc)).toEqual(['remede', 'guerison', 'complexe']);
   });
 
@@ -239,10 +240,10 @@ describe('les voies du Test de l’antidote, chacune à sa Difficulté (CRB 040 
     banc.setState({ battle: { ...banc.getState().battle!, action: 'soins' } });
     banc.getState().ouvrirLaGuerison(H.id);
     expect(soin(banc)).toEqual(['remede', 'metier-empoisonneur', 'accessible']);
-    banc.getState().jetLancer('soins');
-    banc.getState().jetImposerLeResultat('soins', 5);
+    lancerLeSoin(banc);
+    imposerAuSoin(banc, 5);
     expect(malus(soigne())).toHaveLength(1);
-    banc.getState().jetValider('soins');
+    validerLeSoin(banc);
     expect(malus(soigne())).toEqual([]);
     expect([soigne().items, banc.getState().battle!.acted]).toEqual([[], true]);
   });

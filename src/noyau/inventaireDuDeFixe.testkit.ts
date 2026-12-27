@@ -125,14 +125,6 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     state: { pendingTest: { sujet: TESTE_DE_TEST, actorId: 'H', label: 'T', skillValue: T, difficulty: 'intermediaire', requireSL: 0, ...rate, onSuccess: [], onFailure: [] } },
     read: flatRead('pendingTest'),
   },
-  soins: {
-    state: { pendingHeal: { healerId: 'H', targetId: 'H', mode: 'blessures', intBonus: 4, test: 'guerison', fourniture: null, skillValue: T, difficulty: 'intermediaire', ...rate } },
-    read: flatRead('pendingHeal'),
-  },
-  chirurgie: {
-    state: { pendingSurgery: { healerId: 'H', targetId: 'H', ligne: { base: T, mods: [], target: T, difficulty: 'intermediaire' }, ...rate } },
-    read: flatRead('pendingSurgery'),
-  },
   testEtendu: {
     state: { pendingExtendedTest: { actorId: 'H', label: 'X', skillLabel: 'Force', characteristic: 'force', target: T, drCible: 6, total: 0, rounds: [{ id: 'r1', interactive: true, result: { roll: 88, sl: -4, success: false } }] } },
     pid: 'r1',

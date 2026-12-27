@@ -63,8 +63,6 @@ const STATE_FIELDS = {
   deferredUpkeepQueue: { init: [], resetOn: ['scene', 'combatStart'] },
   sequence: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingCastOpposition: { init: null, resetOn: ['combatStart'] }, // MÊME portée que l'incantation qu'elle oppose (pendingCast) : la fenêtre ne survit pas à son Sort
-  pendingHeal: { init: null, resetOn: ['combatStart'] },
-  pendingSurgery: { init: null, resetOn: [] }, // hors-combat, vit DANS l'infirmerie (medic, resetOn []) — purgé avec elle
   medic: { init: null, resetOn: [] },
   pendingRest: { init: null, resetOn: [] },
   pendingCouncil: { init: null, resetOn: [] },

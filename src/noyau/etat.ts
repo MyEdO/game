@@ -63,7 +63,6 @@ import type { PendingShipManeuver, PendingShipBattery } from './pendings/navire'
 import type { PendingDefense } from './pendings/defense';
 import type { PendingCast, PendingCastOpposition } from './pendings/incantation';
 import type { PendingExtendedTest, PendingForceDoor, PendingDesignationHeros, PendingEtalLot } from './pendings/testEtendu';
-import type { PendingHeal, PendingSurgery } from './pendings/soin';
 import type { ExpositionDUnLie, DeviationCtx } from './pendings/critique';
 import type { PendingCascade } from './pendings/cascade';
 import type { EtatDialogue, CommandeDOuvrage } from './pendings/dialogue';
@@ -1296,10 +1295,6 @@ export interface EtatDeJeu {
    *  sort de zone d'un lanceur IA ne se résolve, pour lire « où l'aire va tomber » (parité avec
    *  `actorAim` du missile, qui ne sait montrer qu'une ligne from→to inadaptée à une case). */
   actorAoe: { casterId: string; cases: PartDeZone[] } | null;
-  /** Soin de Guérison en cours (modale interactive, combat ou hors-combat). */
-  pendingHeal: PendingHeal | null;
-  /** Passe de Chirurgie en cours (jet INFLUENÇABLE du chirurgien, modale embarquée dans l'infirmerie). */
-  pendingSurgery: PendingSurgery | null;
   /** Infirmerie ouverte (modale de soins persistante, hors combat — noyau/medicFlow). */
   medic: MedicState | null;
   /** Modale de Repos (nuit à l'auberge / chez soi / campement — noyau/restFlow). */

@@ -4,6 +4,7 @@
  * même `fenetreDeDefense` (réaction et cible de chaque mode comprises) et la même `fenetreDuSoin` (l'acte et ses
  * refus), au masque près ; le réglage de l'invité arrive chez l'hôte.
  */
+import { etapeDuSoinDe, soinTenu } from '../../noyau/soin.testkit';
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { FakeTransport } from './transport.testkit';
@@ -63,7 +64,7 @@ function combat(banc: Banc, combatants: Combatant[], turn: number): void {
     combatants, order, baseOrder: order, turn, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
-  banc.setState({ battle, mode: 'battle', scene: testScene(), party: combatants.filter((c) => c.kind === 'heros'), pendingDefense: null, pendingAttack: null, pendingCascade: null, pendingHeal: null });
+  banc.setState({ battle, mode: 'battle', scene: testScene(), party: combatants.filter((c) => c.kind === 'heros'), pendingDefense: null, pendingAttack: null, pendingCascade: null });
 }
 
 describe('Défense et soin en coop : la même fenêtre des deux côtés', () => {
@@ -92,11 +93,11 @@ describe('Défense et soin en coop : la même fenêtre des deux côtés', () => 
     banc.setState({ battle: { ...banc.getState().battle!, action: 'soins' } });
     guest.sendIntent('cliquerLaCase', [{ x: 1, y: 0 }, 'al']);
     const vueHote = fenetreDuSoin(banc.getState());
-    expect(vueHote?.mode.choisie, 'chemin : le soin du héros de l’invité s’ouvre chez l’hôte').toBe('blessures');
+    expect(vueHote?.acte?.choisie, 'chemin : le soin du héros de l’invité s’ouvre chez l’hôte').toBe('blessures');
     const vueInvite = fenetreDuSoin(chezLInvite());
     expect(auMasque(vueInvite)).toEqual(auMasque(vueHote));
-    expect(vueInvite!.mode.options.map((o) => o.refus === null), 'chez l’invité, les mêmes actes s’offrent').toEqual(vueHote!.mode.options.map((o) => o.refus === null));
-    guest.sendIntent('jetRegler', ['soins', 'mode', 'hemorragique']);
-    expect(banc.getState().pendingHeal!.mode, 'l’Hémorragie de l’invité est posée chez l’hôte').toBe('hemorragique');
+    expect(vueInvite!.acte!.options.map((o) => o.refus === null), 'chez l’invité, les mêmes actes s’offrent').toEqual(vueHote!.acte!.options.map((o) => o.refus === null));
+    guest.sendIntent('jetRegler', ['cascade', 'acte', 'hemorragique', etapeDuSoinDe(banc).id]);
+    expect(soinTenu(banc.getState())!.mode, 'l’Hémorragie de l’invité est posée chez l’hôte').toBe('hemorragique');
   });
 });

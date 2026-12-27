@@ -6,6 +6,7 @@
  * LDB 21 l.25 ; LDB 10 l.184 ; CRB 038 l.142, l.192 ; LDB 46 l.128-136, l.160 ; VDM 02 l.145 ; LDB 23 l.78, l.102 ;
  * MDG 15 l.274-286 ; MDG 13 l.491, l.528, l.533-537, l.718 ; MDG 14 l.100 ; EDOC 08 l.161
  */
+import { imposerAuSoin, lancerLeSoin, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import {
@@ -130,15 +131,15 @@ describe('C1-e — la passe de soin dit son cumul, et sa rupture ferme l’opér
   /** Ouvre l'infirmerie de `doc` sur `patient` sous `cat`. */
   function infirmerie(cat: Catalogue, patient: Combatant): void {
     banc = ouvrirLeBanc({ catalogue: cat, desFixes: true, cadence: 'manuel' });
-    banc.setState({ mode: 'exploration', battle: null, party: [soignant(), patient], pendingHeal: null, pendingSurgery: null, medic: null, pendingCascade: null, journal: [] });
+    banc.setState({ mode: 'exploration', battle: null, party: [soignant(), patient], medic: null, pendingCascade: null, journal: [] });
     g().ouvrirLeMedecin(patient.id);
   }
   /** Lance l'acte `mode` et joue sa passe au dé `de(cible)`. */
   function passe(mode: 'chirurgie' | 'reeducation', de: (cible: number) => number): void {
-    g().jetRegler('soins', 'mode', mode);
-    g().jetLancer('soins');
-    g().jetImposerLeResultat('chirurgie', de(garanti(g().pendingSurgery?.target, mode, 'cible de la passe')));
-    g().jetValider('chirurgie');
+    reglerLeSoin(banc, 'acte', mode);
+    lancerLeSoin(banc);
+    imposerAuSoin(banc, de(garanti(soinTenu(g())?.target, mode, 'cible de la passe')));
+    validerLeSoin(banc);
     tomberLesDes(g);
   }
 
@@ -153,7 +154,7 @@ describe('C1-e — la passe de soin dit son cumul, et sa rupture ferme l’opér
     const patient = combattantDeTest({ kind: 'heros', id: 'p', label: 'Patient', wounds: blessuresDeBase(24), traumas: [{ uid: 'epaule', location: 'brasD', label: 'Épaule de test', drCible: 6 }] });
     infirmerie(catalogue({ regles: {}, coeur: '5e' }), patient);
     passe('reeducation', () => 98);
-    expect(etendus(g().journal)).toEqual([{ sorte: 'etendu', test: 'reeducation', porteur: 'Doc', objet: 'Patient', cumul: 0, cible: 6, echoue: true }]);
+    expect(etendus(g().journal)).toEqual([{ sorte: 'etendu', test: 'reeducation', porteur: 'Doc', objet: 'Patient', cumul: 0, cible: 6, echoue: true, deFixe: true }]);
     expect(g().journal.filter((e) => e.sorte === 'chirurgie')).toEqual([]);
     expect(g().medic?.surgery).toBeUndefined();
   });

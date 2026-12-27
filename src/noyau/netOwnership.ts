@@ -630,6 +630,8 @@ const routeDuVerbeDeJet = (verbe: RollVerb): Route => ({
     if (payeur && !depenseDuPorteur(verbe) && (w.kind === 'mono' ? etape.jet === flux : !w.pidIsActor || (etape.actorId !== undefined && rangeeDuGeste(verbe, args) === etape.actorId))) {
       return seatInfluences(s, seat, etape.actorId && tenuParUnHumain(s, etape.actorId) ? etape.actorId : payeur);
     }
+    // Un porteur sans siège n'a aucune ressource à dépenser (`CascadeStep.decideur`).
+    if (flux === 'cascade' && etape?.decideur && depenseDuPorteur(verbe)) return false;
     if (w.kind === 'mono') return routeJet(w.jetOwner, depenseDuPorteur(verbe)).rule(s, seat, args);
     if (flux === 'cascade' && (verbe === 'deciderLIssue' || verbe === 'inverser' || verbe === 'jouerSansMalus' || verbe === 'jouerLeModificateur')) return acteurDEtape(s, seat, rangeeDuGeste(verbe, args));
     if (!w.pidIsActor || estVerbeDeFenetre(verbe)) return null;

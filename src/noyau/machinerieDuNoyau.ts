@@ -16,6 +16,7 @@ import type { MassBattleSpec } from '../engine/massBattle';
 import type { LignesDesArmees, SuiteDeBataille } from './massBattleFlow';
 import type { PossessionInput } from '../engine/possession';
 import type { CandidatDuTest } from './pendings/test';
+import type { SoinPret } from './pendings/soin';
 import type { PendingDesignationHeros, PendingExtendedTest } from './pendings/testEtendu';
 import type { CibleMesuree } from '../engine/tests';
 import type { Scene } from './monde/scene';
@@ -148,7 +149,7 @@ export interface MachinerieDuNoyau {
   /** Maniement de deux armes (LDB 10 l.767-773) : 2ᵉ frappe (main secondaire) contre la cible choisie. */
   frapperDeLaSecondeArme: (targetId: IdDeCombattant) => void;
   /** Guérison (LDB 09-Compétences) — ouvre la modale de soin EN COMBAT (soi/allié adjacent). */
-  ouvrirLaGuerison: (targetId: IdDeCombattant) => void;
+  ouvrirLaGuerison: (targetId: IdDeCombattant, voulu?: SoinPret) => void;
   /** Ouvre l'étape du Test de Course vers `dest`, par `chemin` ou par le chemin du clic-sol (`resolveMovement`). LDB 15 l.41 */
   ouvrirLaCourse: (dest: Pt, chemin?: readonly Pt[]) => void;
   /** Bordée (« Tir de batterie », MDG 14 l.128) : ouvre la modale du Test d'équipage des Artilleurs sur `targetId`. */

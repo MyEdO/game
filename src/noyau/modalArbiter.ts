@@ -23,7 +23,6 @@ import { WORLD_STEP_OWNER } from './pendings/cascade';
 import type { PendingKey } from './stateFields';
 import { PORTEURS_D_ETAPE, sansCorps } from './slotsDeJet';
 import { refusDuLieuOccupe } from './compagnies';
-import { porteurParId } from './monde/combatants';
 import { payeurDeLEtape } from './relanceImposee';
 import { siegeDe, tenuParUnHumain } from './sieges';
 import type { FermetureDuJet } from '../engine/journal';
@@ -69,18 +68,9 @@ export type QuiValideLaFenetre = QuiFermeLaFenetre | 'mondeAuQuorum';
 /** Une rangée d'une fenêtre à plusieurs jets : l'id que ses verbes désignent (`pid`). */
 export interface RangeeDeFenetre { id: string; interactive?: boolean; result?: unknown }
 
-/** Un soin est-il en cours à l'infirmerie : un soin lancé, une passe d'opération ou une opération armée ? Ferme la
- *  sortie de l'infirmerie et verrouille son patient (`OUVERTS_DU_CHOIX.infirmerie.patient`). */
-export const soinEnCours = (s: Partial<Pick<Jeu, 'pendingHeal' | 'pendingSurgery' | 'medic'>>): boolean =>
-  s.pendingHeal?.roll != null || !!s.pendingSurgery || !!s.medic?.surgery;
-
-/** Le DÉCIDEUR du soin lancé ou de la passe à l'infirmerie : le soigneur s'il est un combattant, sinon le patient (un
- *  PNJ soigneur n'a pas de siège) ; tous (`'*'`) tant qu'aucun jet n'est lancé. */
-function decideurDuSoin(s: Partial<Jeu>): string {
-  const jet = s.pendingHeal?.roll != null ? s.pendingHeal : s.pendingSurgery;
-  if (!jet) return '*';
-  return porteurParId(s as Jeu, jet.healerId) ? jet.healerId : jet.targetId; // le soin existe à l'infirmerie : `party` est posé
-}
+/** Une opération étendue est-elle en cours à l'infirmerie ? Elle ferme sa sortie et verrouille son patient
+ *  (`OUVERTS_DU_CHOIX.infirmerie.patient`). */
+export const soinEnCours = (s: Partial<Pick<Jeu, 'medic'>>): boolean => !!s.medic?.surgery;
 
 /**
  * Politique d'auto-résolution d'une modale (Cadence Rapide/Auto). Les gestes de `drive` sont des
@@ -159,21 +149,15 @@ export const MODAL_DEFS = [
   { key: 'cibleDeMonture', when: (s) => !!s.pendingMountTarget, owner: (s) => (s.battle ? s.battle.order[s.battle.turn] : undefined), auto: { mode: 'choice' }, covers: ['pendingMountTarget'], sortie: 'proprietaire' }, // l'attaquant actif qui a cliqué le couple
   { key: 'manoeuvreDuNavire', when: (s) => !!s.pendingShipManeuver, owner: (s) => s.pendingShipManeuver?.shipId, auto: { mode: 'choice' }, covers: ['pendingShipManeuver'], flux: ['manoeuvreDuNavire'], rangees: (s) => s.pendingShipManeuver?.participants }, // Test d'équipage MULTI : chaque PJ pilote SON jet (cf. RollRow), pas d'auto-drive mono
   { key: 'tirDeBatterie', when: (s) => !!s.pendingShipBattery, owner: (s) => s.pendingShipBattery?.shipId, auto: { mode: 'choice' }, covers: ['pendingShipBattery'], flux: ['tirDeBatterie'], rangees: (s) => s.pendingShipBattery?.participants }, // Tir de batterie MULTI (Artilleurs) — idem manœuvre
-  // Infirmerie OUVERTE : c'est ELLE qui rend les jets EMBARQUÉS (soin OU passe de Chirurgie) — la modale
-  // autonome `soins` (entrée ci-dessous) ne sert qu'au combat, et la Chirurgie est toujours hors combat.
-  // Owner : le décideur du soin lancé ou de la passe (`decideurDuSoin`), sinon tous. `pendingSurgery` vit
-  // DANS l'infirmerie (rendu par MedicModal), comme `pendingHeal` ici.
-  // L'infirmerie CÈDE le devant à une CASCADE en cours (`!s.pendingCascade`) — le Test d'infection
-  // post-opératoire (LDB 10 l.184) est un jet INFLUENÇABLE qui doit passer AU-DESSUS du panneau ; à sa
-  // clôture l'infirmerie RÉAPPARAÎT (même patron que `soins` cédant à `infirmerie`).
-  { key: 'infirmerie', when: (s) => !!s.medic && !s.pendingCascade, owner: decideurDuSoin, auto: { mode: 'never' }, covers: ['pendingSurgery'], flux: ['soins', 'chirurgie'], sortie: 'proprietaire', sortieFermee: (s) => (soinEnCours(s) ? 'soinEnCours' : null) }, // pendingHeal COUVERT par 'heal' ci-dessous (l'infirmerie le lit aussi, mais n'en est pas l'unique propriétaire)
+  // L'infirmerie cède le devant à une CASCADE en cours : le soin qu'elle ouvre s'y joue (`etapeDuSoin.ts`), comme le Test
+  // d'infection post-opératoire (LDB 10 l.184), et elle réapparaît à sa clôture.
+  { key: 'infirmerie', when: (s) => !!s.medic && !s.pendingCascade, owner: () => '*', auto: { mode: 'never' }, covers: [], validation: 'proprietaire', sortie: 'proprietaire', sortieFermee: (s) => (soinEnCours(s) ? 'soinEnCours' : null) },
   // Repos (nuit) : chacun règle SES héros et se dit prêt, le siège du monde dort au quorum — modale chez tous.
   { key: 'repos', when: (s) => !!s.pendingRest, owner: () => '*', auto: { mode: 'never' }, covers: ['pendingRest'], validation: 'mondeAuQuorum', sortie: 'monde', sortieFermee: (s) => (s.pendingRest?.travelHalt ? 'halteDeVoyage' : null) },
   // Conseil de bord (paie hebdomadaire + Moral, #229) : décision de bourse PARTAGÉE → le siège du monde (comme
   // les autres actions à l'argent du groupe, `CHOIX_DES_FENETRES.conseil`) ; hors-combat, jamais auto (la cadence
   // auto ne l'ouvre pas). Son bilan cède la main aux dés du recalcul qu'il montre.
   { key: 'conseil', when: (s) => !!s.pendingCouncil && !(s.pendingCouncil.phase === 'bilan' && s.pendingCascade?.participants[s.pendingCascade.cursor]?.kind === 'echeance-de-jauge'), owner: () => WORLD_STEP_OWNER, auto: { mode: 'never' }, covers: ['pendingCouncil'], sortie: 'monde', sortieFermee: (s) => (s.pendingCouncil?.phase === 'bilan' ? null : 'paieDue') },
-  { key: 'soins', when: (s) => !!s.pendingHeal && !s.medic, owner: (s) => s.pendingHeal?.healerId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'soins' }, { verbe: 'jetValider', flux: 'soins' }] }, covers: ['pendingHeal'], flux: ['soins'] },
   // (Le Contre-sort (Dissipation) est une RÉACTION au Sort figé dans `pendingCast` : l'hôte d'incantation lui cède la
   //  main, et il se joue en étapes de la cascade ci-dessous — une déclaration par candidat tenu, puis la bande des
   //  jeteurs —, avant l'hôte qui reprend le jet figé.)
@@ -205,6 +189,7 @@ export const MODAL_DEFS = [
     const partie = s as Jeu;
     const payeur = cur && payeurDeLEtape(partie, cur);
     if (payeur) return !tenuParUnHumain(partie, cur.actorId) ? payeur : siegeDe(partie, payeur) === siegeDe(partie, cur.actorId) ? cur.actorId : '*';
+    if (cur?.decideur) return cur.decideur;
     if (!cur?.actorId && cur?.worldOwner) return WORLD_STEP_OWNER;
     return cur?.actorId;
   }, auto: { mode: 'partial' },

@@ -2,6 +2,7 @@
  * La Blessure critique d'une perte de Blessures hors d'un coup, par chaque chemin du jeu.
  * LDB 18 l.17, l.44-46, l.53 ; AA 07 l.25 ; LDB 16 l.115 ; CRB 037 l.43, l.67 ; CRB 038 l.9
  */
+import { poserLIssue, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { describe, expect, it } from 'vitest';
 import { blesseDeTest, blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -77,10 +78,11 @@ const FAMILLES: Famille[] = [
   {
     nom: 'soin raté (LDB 09 l.263)', porteur: { skills: [{ id: 'guerison', advances: 10, characteristic: 'intelligence' }] },
     jouer: (b) => {
+      drainer(b);
       b.setState({ mode: 'exploration', medic: { patientId: 'h' } as never });
-      b.getState().jetRegler('soins', 'mode', 'blessures');
-      b.setState({ pendingHeal: { ...b.getState().pendingHeal!, roll: 99, ...issue(-PERTE - b.getState().pendingHeal!.intBonus, false) } });
-      b.getState().jetValider('soins');
+      reglerLeSoin(b, 'acte', 'blessures');
+      poserLIssue(b, { roll: 99, ...issue(-PERTE - soinTenu(b.getState())!.intBonus, false) });
+      validerLeSoin(b);
     },
   },
 ];

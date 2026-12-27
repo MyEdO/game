@@ -570,7 +570,7 @@ function healAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   if (!soignablesAPortee(s, active).some((c) => c.id === target.id)) return { kind: 'none' };
   const ouverture = ouvertureDuSoin(s, active, target);
   if (!estUneOuverture(ouverture)) return { kind: 'invalid', reason: 'sans-soin-de-combat' };
-  return { kind: 'ok', line: 'solid', title: 'Soigner', skill: libelleDuSoin(ouverture.test, cat, null, ouverture.mode), base: 0, mod: 0, dmg: null };
+  return { kind: 'ok', line: 'solid', title: 'Soigner', skill: libelleDuSoin(ouverture.test, cat, ouverture.mode), base: 0, mod: 0, dmg: null };
 }
 
 /** Sorts dissipables (`sortsDissipables`) dont un combattant donné est un support (`carriers`). PUR :
@@ -906,7 +906,7 @@ const HEAL_MODE = {
     const s = get();
     return soignablesAPortee(s, active).filter((c) => estUneOuverture(ouvertureDuSoin(s, active, c)));
   },
-  // L'acte d'ouverture et son refus vivent dans `ouvrirLaGuerison` ; la modale bascule l'acte (`jetRegler('soins', 'mode')`).
+  // L'acte d'ouverture et son refus vivent dans `ouvrirLaGuerison` ; la fenêtre bascule l'acte (`jetRegler('cascade', 'acte')`).
   commitCombatant: (get, _set, _active, id) => get().ouvrirLaGuerison(id),
 } satisfies TargetingMode;
 /** ≥2 Sorts dissipables sur ce porteur : il reste un PARAMÈTRE à demander (le panneau borné de la

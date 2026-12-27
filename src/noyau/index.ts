@@ -76,7 +76,7 @@ export {
   type Money,
 } from '../engine/money';
 export { actorStatus } from '../engine/social';
-export { joursALaTable, rationCount } from '../engine/provisions';
+export { joursALaTable, rationCount, vivresAssuresParmi } from '../engine/provisions';
 export { isPrayerFamily } from '../engine/combatFeatures/types';
 export { designeDe, seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
 export { nomDeLObjetOuvre } from '../engine/ouvrages';
@@ -248,7 +248,6 @@ export { voiesDuTestDeFlux } from './effets/testDuFlux';
 export { TIME_COST } from '../engine/timeCost';
 export { chargeSurLeMouvement, encumbrancePenalties, palierDEncombrement } from '../engine/encumbrance';
 export { butinDuSac, refusDeRepartir } from './repartitionDeLaCharge';
-export { vivresAssuresParmi } from '../engine/provisions';
 export { penalitesEnVigueur } from '../engine/wearPenalty';
 export { consommableDe, isConsumable } from '../engine/consumables';
 export { effectiveWeaponDamage } from '../engine/weaponDamage';
@@ -264,15 +263,14 @@ export { formatDiseaseTime, sansEcheance } from '../engine/disease';
 export { corruptionThreshold } from '../engine/corruption';
 export { HEAL_SKILL, actesDeSoin, retraitParSoins, type HealMode } from '../engine/healing';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
-export type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique/valeursDOp';
+export type { Prix, PrixSansTirage, SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 export { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 export { champsDeChoix, parAdresse } from '../data/schemas/grammaire/choixDeCreation';
 export { quantiteImprimee } from '../data/schemas/grammaire/ficheDeHeros';
 export { parserSousCatalogue } from '../data/schemas/catalogue/references';
 export { fluxDeCreation } from '../engine/character';
-export { tableDeTalents } from '../data/schemas/catalogue/creation';
+export { libelleDeCouleur, tableDeTalents } from '../data/schemas/catalogue/creation';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
-export type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 export { estLigneDeTable, parseTable } from '../data/schemas/source/decoupe';
 export { arena, buildScene } from './mapSpec';
 export { avecRencontres, type AuthoredEnemy, type EnnemiSansPosition } from './monde/encounterAuthoring';
@@ -869,6 +867,7 @@ export {
   chancesDeLaLigne,
   jetsEnVue,
   libelleDeLaLigne,
+  libelleDuSoin,
   lectureDuTotal,
   referenceDuSujet,
   type ConsequenceEnVue,
@@ -1112,7 +1111,7 @@ export {
   type DeDeTable,
   findTableEntry,
 } from '../engine/tables';
-export { charAbr } from '../data/schemas/catalogue/libelles';
+export { charAbr, refLabel as refLabelSousCatalogue } from '../data/schemas/catalogue/libelles';
 export { maniementDeLaForme } from './animation';
 export type { VerrouDesMots } from './fabriquesDuNoyau';
 export {
@@ -1292,7 +1291,7 @@ export { cleDuNoeud, idDeLieuSchema, idDEtablissementSchema, idDeRegionSchema, t
 export { placeServiceSchema } from '../data/schemas/defs-scenes/worldmap';
 export { niveauDe } from './developpement';
 export { refusDeConsommer } from './verdictDeConsommation';
-export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient, soinAEngager } from './acteDeSoin';
+export { estOperation, refusDeLActeALInfirmerie, refusDuPatient, soinAEngager, soinDeLInfirmerie } from './acteDeSoin';
 export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
 export { isVehicle, premiereVoie, procedureDeLaVoie, voieSansVehicule } from '../engine/coque';
@@ -1300,7 +1299,6 @@ export { cleDuContact } from './contacts';
 export { contactPresent, type Contact } from '../engine/contacts';
 export { tailleEcrite } from '../engine/croissances';
 export { rangeeDeSite } from '../data/schemas/catalogue/sites';
-export { refLabel as refLabelSousCatalogue } from '../data/schemas/catalogue/libelles';
 export {
   coeurDeLaPartie,
   entreeDe,
@@ -1321,7 +1319,6 @@ export {
   niveauxProlonges,
   premierNiveau,
 } from '../data/schemas/catalogue/porteurs';
-export { libelleDeCouleur } from '../data/schemas/catalogue/creation';
 export { choixDeLaSpec } from '../data/schemas/catalogue/choix';
 export { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
 export { estSpecialisable } from '../data/schemas/catalogue/ids';

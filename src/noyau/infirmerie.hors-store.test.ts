@@ -2,6 +2,7 @@
  * L'infirmerie d'un PNJ (`medicalAid`, LDB 75) : elle s'ouvre sur la fiche de l'entité soigneuse, que la validation
  * d'atelier résout par le même `sceneNpc`, et le joueur y choisit le patient.
  */
+import { lancerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -42,7 +43,7 @@ describe('l’infirmerie d’un PNJ (`medicalAid`, LDB 75)', () => {
   it('medicalAid ouvre l’infirmerie du PNJ : nom/id viennent de l’entité (pas codés en dur), jamais dans le groupe', () => {
     const party = groupeVitrineDeScenario(idsDeTest);
     party[1].wounds = { ...party[1].wounds, current: party[1].wounds.current - 6 };
-    banc.setState({ party, scene: INFIRMERIE, battle: null, pendingHeal: null, medic: null });
+    banc.setState({ party, scene: INFIRMERIE, battle: null, medic: null });
     creditBourse(banc.getState, banc.setState, party[1].id, { gold: 1, silver: 10, brass: 0 }); // le patient (party[1]) paie son acte (soloPayer)
     applyEffects(banc.getState, banc.setState, [{ type: 'medicalAid', acts: [{ act: 'blessures', montant: { brass: 60 } }], entityId: { id: 'medecin' } }]);
     const m = banc.getState().medic!;
@@ -50,16 +51,16 @@ describe('l’infirmerie d’un PNJ (`medicalAid`, LDB 75)', () => {
     expect(m.npc!.label).toBe('Médecin'); // le label de l'entité (renommable)
     expect(banc.getState().party.some((h) => h.id === m.npc!.id)).toBe(false);
     expect(m.patientId).toBe(party[1].id); // défaut = un patient soignable
-    const ph = banc.getState().pendingHeal!; // le brouillon de l'acte, au PNJ ; rien n'est débité avant le lancer
+    const ph = soinTenu(banc.getState())!; // le soin de l'acte, au PNJ ; rien n'est débité avant que le soin se joue
     // La valeur JOUÉE vient de la FICHE référencée par l'entité ; l'effet n'en porte aucune.
     const fiche = sceneNpc(INFIRMERIE, 'medecin', presetPnjById, sourceDeLaGraine)!;
     expect(ph.skillValue).toBe(testValue(fiche, { skill: { id: 'guerison' } }));
     expect(m.npc!.intBonus).toBe(bonus(effectiveChar(fiche, 'intelligence')));
     expect(bourseOf(banc.getState().party.find((h) => h.id === ph.targetId)!).silver).toBe(10);
-    banc.getState().jetLancer('soins');
-    expect(bourseOf(banc.getState().party.find((h) => h.id === ph.targetId)!).silver).toBe(5); // 10 − 5 pistoles débitées au lancer, à la bourse du patient
-    banc.getState().jetValider('soins');
-    expect(banc.getState().pendingHeal).toBeNull();
+    lancerLeSoin(banc);
+    validerLeSoin(banc);
+    expect(bourseOf(banc.getState().party.find((h) => h.id === ph.targetId)!).silver).toBe(5); // 10 − 5 pistoles débitées au soin joué, à la bourse du patient
+    expect(soinTenu(banc.getState())).toBeNull();
     expect(banc.getState().medic).not.toBeNull(); // l'infirmerie reste ouverte (autre acte/patient)
     banc.getState().fenetreFermer('infirmerie');
   });
@@ -67,7 +68,7 @@ describe('l’infirmerie d’un PNJ (`medicalAid`, LDB 75)', () => {
   it('PORTE : un soigneur sans fiche de Guérison n’ouvre AUCUNE infirmerie — rien à lire, rien à inventer (L2 #1548)', () => {
     const party = groupeVitrineDeScenario(idsDeTest);
     party[1].wounds = { ...party[1].wounds, current: party[1].wounds.current - 6 };
-    banc.setState({ party, scene: INFIRMERIE, battle: null, pendingHeal: null, medic: null });
+    banc.setState({ party, scene: INFIRMERIE, battle: null, medic: null });
     // `fidele` est un figurant : sa fiche ne porte aucune Guérison.
     applyEffects(banc.getState, banc.setState, [{ type: 'medicalAid', acts: [{ act: 'blessures' }], entityId: { id: 'fidele' } }]);
     expect(banc.getState().medic).toBeNull();
@@ -97,7 +98,7 @@ describe('l’infirmerie d’un PNJ (`medicalAid`, LDB 75)', () => {
     };
     const party = groupeVitrineDeScenario(idsDeTest);
     party[1].wounds = { ...party[1].wounds, current: party[1].wounds.current - 6 };
-    banc.setState({ party, scene: infirmerie, battle: null, pendingHeal: null, medic: null });
+    banc.setState({ party, scene: infirmerie, battle: null, medic: null });
     creditBourse(banc.getState, banc.setState, party[1].id, { gold: 0, silver: 5, brass: 0 }); // l'acte tarifé s'offre
     applyEffects(banc.getState, banc.setState, [{ type: 'medicalAid', acts: [{ act: 'blessures', montant: { brass: 60 } }], entityId: { id: 'soigneur' } }]);
     const m = banc.getState().medic!;
@@ -111,17 +112,17 @@ describe('l’infirmerie d’un PNJ (`medicalAid`, LDB 75)', () => {
     const party = groupeVitrineDeScenario(idsDeTest);
     party[0].wounds = { ...party[0].wounds, current: party[0].wounds.current - 3 };
     party[2].wounds = { ...party[2].wounds, current: party[2].wounds.current - 8 };
-    banc.setState({ party, scene: INFIRMERIE, battle: null, pendingHeal: null, medic: null });
+    banc.setState({ party, scene: INFIRMERIE, battle: null, medic: null });
     applyEffects(banc.getState, banc.setState, [{ type: 'medicalAid', acts: [{ act: 'blessures' }], entityId: { id: 'medecin' } }]);
     banc.getState().fenetreChoisir('infirmerie', 'patient', party[2].id);
     expect(banc.getState().medic!.patientId).toBe(party[2].id);
     banc.getState().fenetreFermer('infirmerie');
   });
 
-  it('sans patient pertinent, aucun acte ne s’offre (pas de brouillon, pas de jet)', () => {
-    banc.setState({ party: groupeVitrineDeScenario(idsDeTest), scene: INFIRMERIE, battle: null, pendingHeal: null, medic: null }); // groupe au max de PB
+  it('sans patient pertinent, aucun acte ne s’offre (aucun jet)', () => {
+    banc.setState({ party: groupeVitrineDeScenario(idsDeTest), scene: INFIRMERIE, battle: null, medic: null }); // groupe au max de PB
     applyEffects(banc.getState, banc.setState, [{ type: 'medicalAid', acts: [{ act: 'blessures' }], entityId: { id: 'medecin' } }]);
-    expect(banc.getState().pendingHeal).toBeNull();
+    expect(soinTenu(banc.getState())).toBeNull();
     banc.getState().fenetreFermer('infirmerie');
   });
 });

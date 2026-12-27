@@ -1,9 +1,7 @@
 /**
  * Fabrique générique des « flux de jet différé ».
  *
- * Chaque modale de jet (Piétinement, Course, Focalisation, Psychologie, Frénésie, Rechargement,
- * Se libérer/Étouffer, Test de compétence, Évaluation, Marchandage, Soin…) suit le MÊME cycle de
- * vie, jusqu'ici copié-collé par flux dans le store (~6 actions × ~10 lignes chacune) :
+ * Chaque jet suit le MÊME cycle de vie :
  *
  *   ouvrir (pending posé) → Lancer (`lancer`) → Chance : relancer (`relancer`) ou +1 DR (`ajouterUnDR`) →
  *   réussite forcée (`forcerLaReussite`), chaque dépense telle que sa réserve l'offre (`characteristics.options`) →
@@ -14,10 +12,8 @@
  * (cf. `rollFlowSpecs.ts`). Le corps de « Appliquer » (`CloturesDuJet`, joué par `jetValider(flux)`) reste écrit à la
  * main : ses effets sont tous différents — c'est la règle, pas la plomberie.
  *
- * Garde-fou : les primitives de résolution (RNG, moteur) ne sont appelées QUE par `resolve`/
- * `reresolve`/`bonus.derive`/`force.derive`, eux-mêmes invoqués uniquement par les résolveurs
- * générés ici — câblés dans le store sous des noms `*Roll`/`*Reroll`/… que le test statique
- * `roll-modal-invariant.hors-store.test.ts` continue de vérifier.
+ * Garde-fou : les primitives de résolution (RNG, moteur) ne sont appelées QUE par `resolve`/`reresolve`/`bonus.derive`/
+ * `force.derive`, que seuls les résolveurs générés ici invoquent (`roll-modal-invariant.hors-store.test.ts`).
  */
 import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
@@ -59,11 +55,7 @@ import { surfaceOf } from './rollSeam';
 import { tenuParUnHumain } from './sieges';
 import { payerLaRelance } from './combat/triggeredTest';
 import { requeteDuTesteur } from './voyageursDuTrajet';
-import {
-  corrompreParLaChance,
-  depenserLaChance,
-  payerLePacte,
-} from './corruptionFlow';
+import { corrompreParLaChance, depenserLaChance, payerLePacte } from './corruptionFlow';
 import { faveurDuPacte, recoitLaCorruption, type FaveurDuPacte } from '../engine/corruption';
 import { effectivelyHostile, estUnHeros } from '../engine/relations';
 
@@ -402,7 +394,7 @@ export interface RollFlowLens<P extends PendingBase, Slot extends PendingBase = 
 }
 
 export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = P> {
-  /** Clé du pending dans le store (ex. `'pendingHeal'`). */
+  /** Clé du pending dans le store (ex. `'pendingTest'`). */
   key: Exclude<keyof Jeu, 'journal'> & string;
   /**
    * MULTI (N jets dans une modale) : énumère les SLOTS de jet du pending, leur id, et les ré-injecte.
@@ -420,6 +412,8 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
     /** Le jet sans rangée de la fenêtre, quand il n'est pas celui de chaque rangée à lancer (`rangeesALancer`) : la
      *  séquence entière (« Tout résoudre », `cascade`). Absent : chaque rangée à lancer. */
     sansRangee?: (get: Get, set: Set) => void;
+    /** Le slot `pid` se joue maintenant sans jet : ses réglages d'avant le dé se jouent, aucun verbe de jet. */
+    slotSansJet?: (p: P, pid: string) => boolean;
   };
   /** Le jet du slot porte une attaque. PDTC 35 l.13 */
   attaque?: true;
@@ -1229,7 +1223,8 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const fenetre = !!spec.multi && pid == null;
       const valider = spec.clotures?.valider === 'toujours' || jetPose(p, s) ? spec.cloture?.(p, s) ?? null : 'jetNonLance';
       const slot = fenetre ? slotDe(p, s) : slotLu(get, p, pid);
-      if (!slot) return fenetre ? { ...partout('sansJet'), annuler: fermetureDeLAnnulation(s, p), valider } : partout('sansJet');
+      const seJoueSansJet = !fenetre && pid != null && !!spec.multi?.slotSansJet?.(p, pid);
+      if (!slot) return fenetre || seJoueSansJet ? { ...partout(fenetre ? 'sansJet' : 'nonOffert'), annuler: fermetureDeLAnnulation(s, p), valider } : partout('sansJet');
       const actor = spec.actor(s, slot, p);
       const rolled = spec.rolled(slot, s);
       const faits: RollInfluenceView = { rolled, failed: isFailed(slot, s), rerolled: slot.rerolled, relanceTenue: slot.relanceTenue, forcee: slot.forcee };

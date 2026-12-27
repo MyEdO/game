@@ -543,7 +543,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   forcerLeMecanisme: (uid: IdDObjet) => void;
 
   /** INFIRMERIE (hors combat, noyau/medicFlow) : modale de soins persistante — patients (`fenetreChoisir('infirmerie', …)`),
-   *  actes (`jetRegler('soins', 'mode', …)` sur le brouillon du soin, joué par `jetLancer('soins')`) ; le PNJ payant
+   *  acte (`fenetreChoisir('infirmerie', 'acte', …)`), que `fenetreValider('infirmerie')` ouvre en étape ; le PNJ payant
    *  s'ouvre par l'effet `medicalAid`. */
   ouvrirLeMedecin: (patientId?: IdDePatient) => void;
   /** REPOS (noyau/restFlow) : modale de nuit — réglages PAR HÉROS (couchage + pitance, `fenetreChoisir('repos', …)`,

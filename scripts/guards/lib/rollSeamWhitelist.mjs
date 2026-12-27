@@ -104,7 +104,6 @@ export function rollSeamExcluded(rel) {
  * @type {Map<string, StockEntry>}
  */
 export const PENDING_JET_FABRICATION_STOCK = new Map([
-  ['src/noyau/acteDeSoin.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['pendingHeal'] } }],
   ['src/noyau/effets/testDuFlux.ts', { n: 1, kind: 'canonique', why: 'canonique : le corps d\'`openSkillTest` — LA fabrique du `pendingTest` de la famille Flow authorée, le pending y est monté UNE fois pour tous ses appelants.' }],
 ]);
 

@@ -91,7 +91,7 @@ export const PART_DES_CLES = {
   pendingOuverture: 'partie', pendingChapterRecap: 'partie', pendingTest: 'partie', pendingAttack: 'partie',
   pendingSiegeAim: 'partie', pendingZoneADeplacer: 'partie', pendingDefense: 'partie', pendingDisengage: 'partie', pendingInteract: 'partie',
   pendingCast: 'partie', pendingExtendedTest: 'partie', pendingForceDoor: 'partie', pendingDesignationHeros: 'partie', pendingEtalLot: 'partie',
-  pendingCascade: 'partie', pendingCastOpposition: 'partie', pendingHeal: 'partie', pendingSurgery: 'partie', pendingRest: 'partie',
+  pendingCascade: 'partie', pendingCastOpposition: 'partie', pendingRest: 'partie',
   pendingCouncil: 'partie', pendingCleave: 'partie', pendingDualStrike: 'partie', pendingLogQueue: 'partie', pendingShipManeuver: 'partie',
   pendingShipBattery: 'partie', pendingRoundStart: 'partie', pendingFateSave: 'partie', pendingVictory: 'partie',
   pendingLoot: 'partie', pendingCampaign: 'partie', pendingMountTarget: 'partie', pendingDeparture: 'partie',

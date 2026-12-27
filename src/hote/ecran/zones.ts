@@ -121,6 +121,8 @@ export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesD
   'soins.patient'?: ZoneDuKit<Entite[]>;
   /** le praticien qui tient l'infirmerie, le titre de sa page en ligne `soins`, son Test et sa valeur en ligne `sous` ; aucun quand les héros se soignent. */
   'soins.praticien'?: ZoneDuKit<Entite[]>;
+  /** entre héros, celui qui soignera (`heros/<id>`), son Test en ligne `test` ; aucun chez un praticien ou sans soin à jouer. */
+  'soins.soigneur'?: ZoneDuKit<Entite[]>;
   /** ce que l'acte choisi coûte (`aPayer`) et la bourse qui le paie (`bourse`) ; aucune quand il est gratuit. */
   'soins.compte'?: ZoneDuKit<Puce[]>;
   /** les services du lieu de commerce, chacun une entité : ce qui se pose dans sa scène (`offre/<id>`, un porteur et ses lots

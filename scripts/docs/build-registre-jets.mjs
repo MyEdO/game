@@ -160,7 +160,7 @@ function rendu() {
     ouvrirLeTestDuFlow: 'nœud `test` de `runFlow` : les dés sociaux du Test (Réaction au Statut, Capricieux) tombent d\'abord au monde, puis la modale de Test s\'ouvre.',
     runCombatFlow: 'hôte de COMBAT d\'`executerFlow` : remet le nœud et la continuation à `resolveFlowTest`.',
     runSceneConsumableFlow: 'hôte du consommable bu HORS combat : modale restreinte au buveur.',
-    runConsumable: 'remède administré : le Test de soin s\'est jeté dans la fenêtre du soin (`FLOWS.soins`), sa branche se joue sur le patient.',
+    runConsumable: 'remède administré : le Test de soin s\'est jeté dans la fenêtre du soin (`etapeDuSoin.ts`), sa branche se joue sur le patient.',
     runPureFlowLines: 'hôte PUR des effets déclenchés sans voie de jet : il LÈVE sur un nœud `test`, jamais de branche muette.',
     resolveFlowTest: 'Test d’acteur en combat et hors combat. Le siège qui tient le porteur joue une étape influençable dans la séquence d’accueil. Les automates résolvent le Test directement.',
     resolveInlineFlowTest: 'nœud `test` RACINE d\'un effet déclenché que personne ne tient : jet par `rollSansPilote`, branche jouée par `runPureFlowLines`.',

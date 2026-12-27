@@ -9,6 +9,7 @@
  * Frénésie LDB 21 l.31 ; Approche LDB 21 l.27 ; Corruption LDB 19 l.29 ; Main ensanglantée AA 07 l.117 ; Chirurgie
  * LDB 10 l.184 ; Évaluation LDB 59 l.41 ; bornes de la cible LDB 12 l.25-28.
  */
+import { etapeDuSoinDe, lancerLeSoin } from './soin.testkit';
 import { etapeCourante } from './cargaison.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
@@ -16,7 +17,6 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openAttackCascade } from './combat/attaque';
 import { startDisengage } from './combat/deplacement';
 import { fleeTouche } from './pendings/fuite';
-import { passeDeLOperation } from './acteDeSoin';
 import { evaluerLObjet } from './merchantFlow';
 import { applyEffects } from './effets/effets';
 import { ligneDuTestNomme } from './rollFlowSpecs';
@@ -189,20 +189,19 @@ describe('flux figés : la ligne posée à l’ouverture est celle que le résol
   it('Chirurgie (Rééducation, Accessible) : la passe jette la ligne posée à son ouverture', () => {
     const banc = ouvrirLeBanc();
     const chirurgien = heros('c');
-    const patient = heros('p');
+    const patient = heros('p', { traumas: [{ uid: 't1', label: 'Épaule luxée', location: 'brasD', drCible: 6 } as never] });
     banc.setState({
       battle: null, party: [chirurgien, patient],
-      medic: { patientId: 'p', surgery: { kind: 'reeducation', difficulty: 'accessible', healerId: 'c', healerName: 'c', skill: 81, intBonus: 6, drCible: 6, cumDR: 0 } } as never,
+      medic: { patientId: 'p', surgery: { kind: 'reeducation', difficulty: 'accessible', healerId: 'c', healerName: 'c', skill: 81, test: 'guerison', intBonus: 6, drCible: 6, cumDR: 0 } } as never,
     });
     seedBattleRng(7);
-    banc.setState({ pendingSurgery: passeDeLOperation(banc.getState()) });
-    const ligne = banc.getState().pendingSurgery!.ligne;
+    const ligne = etapeDuSoinDe(banc);
     expect(ligne.difficulty).toBe('accessible');
     exterue(banc, 'c');
-    banc.getState().jetLancer('chirurgie');
-    const ps = banc.getState().pendingSurgery!;
-    expect(ps.ligne).toEqual(ligne);
-    expect(cibleMesuree(ps)).toEqual(cibleMesuree(ligne));
+    lancerLeSoin(banc);
+    const jetee = etapeCourante(banc.getState);
+    expect({ base: jetee.base, mods: jetee.mods }).toEqual({ base: ligne.base, mods: ligne.mods });
+    expect(jetee.result?.target).toBe(ligne.target);
   });
 
   it('Évaluation au-delà de la borne (Int 60 + 50) : la cible annoncée avant le jet est la cible bornée du jet', () => {

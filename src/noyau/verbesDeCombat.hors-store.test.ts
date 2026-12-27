@@ -3,6 +3,7 @@
  * publics du Soin, de la Focalisation et de la Dissipation se jouent sans store, sur le duel de
  * `combatDeTest.testkit.ts`. Chaque État se pose par la couture que le jeu appelle (`poserLEtat`, `engage`).
  */
+import { soinTenu } from './soin.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -391,7 +392,7 @@ describe('Commits publics sous un État qui verrouille l’Action (LDB 16 l.52) 
     const { banc, H } = duelSurLeBanc();
     poserLEtat(H, 'brise', 1, catalogueDuProcessus());
     banc.getState().ouvrirLaGuerison(H.id);
-    expect(banc.getState().pendingHeal).toBeNull();
+    expect(soinTenu(banc.getState())).toBeNull();
     expect(banc.getState().refus?.raison).toEqual(verrouDuBrise(H));
   });
 });

@@ -2,6 +2,7 @@
  * Le dé des unités qu'un Talent donne à un Test réussi, le même par chaque flux : fenêtre, étape de cascade,
  * soin, Test étendu, save relue. CRB 021 l.680 ; CRB 038 l.17, l.19 ; CRB 076 l.111-113
  */
+import { etapeDuSoinDe, imposerAuSoin, lancerLeSoin, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -9,7 +10,6 @@ import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.test
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { cibleDe } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
@@ -70,10 +70,10 @@ const FLUX: Record<string, (h: Combatant, de: number) => number | null> = {
     return r.success ? r.sl : null;
   },
   soin: (h, de) => {
-    const { get } = infirmerie(h);
+    const { banc, get } = infirmerie(h);
     imposerLesD100(de);
-    get().jetLancer('soins');
-    const p = get().pendingHeal!;
+    lancerLeSoin(banc);
+    const p = soinTenu(get())!;
     return p.success ? p.sl : null;
   },
 };
@@ -89,6 +89,13 @@ function infirmerie(h: Combatant, cat: Catalogue = CAT) {
   return { banc, get: banc.getState };
 }
 
+/** Les sources que la ligne du soin à l'étape montre. */
+const sourcesEnVue = (banc: Banc) => {
+  etapeDuSoinDe(banc);
+  const ligne = jetsEnVue(banc.getState()).find((j) => j.flux === 'cascade')?.lignes[0];
+  return ligne?.genre === 'test' ? ligne.sources : undefined;
+};
+
 describe('le même résultat par chaque flux', () => {
   it.each(Object.keys(FLUX))('%s', (flux) => {
     const lu = (de: number, id?: string) => FLUX[flux](heros(id), de);
@@ -97,60 +104,60 @@ describe('le même résultat par chaque flux', () => {
   });
 
   it('la source se voit avant le jet, puis sur le jet posé', () => {
-    const { get } = infirmerie(heros());
-    expect(cibleDe(get().pendingHeal!).sources).toMatchObject([{ sens: 'unites', cause: CAUSE }]);
+    const { banc, get } = infirmerie(heros());
+    expect(sourcesEnVue(banc)).toMatchObject([{ sens: 'unites', cause: CAUSE }]);
     imposerLesD100(47);
-    get().jetLancer('soins');
-    expect(get().pendingHeal!.sources).toMatchObject([{ cause: CAUSE }]);
-    expect(jetsEnVue(get()).find((j) => j.flux === 'soins')?.lignes[0]).toMatchObject({ jet: { d100: 47, dr: 7, reussi: true } });
+    lancerLeSoin(banc);
+    expect(sourcesEnVue(banc)).toMatchObject([{ cause: CAUSE }]);
+    expect(jetsEnVue(get()).find((j) => j.flux === 'cascade')?.lignes[0]).toMatchObject({ jet: { d100: 47, dr: 7, reussi: true } });
     expect(t('ecran.jet.unites')).toMatch(/unités/);
   });
 
   it('le dé fixé avant le jet et la validation du soin gardent les unités (CRB 038 l.17)', () => {
-    const { get } = infirmerie(heros());
-    get().jetImposerLeResultat('soins', 39);
-    expect(get().pendingHeal).toMatchObject({ roll: 39, sl: 9 });
-    get().jetValider('soins');
+    const { banc, get } = infirmerie(heros());
+    imposerAuSoin(banc, 39);
+    expect(soinTenu(get())).toMatchObject({ roll: 39, sl: 9 });
+    validerLeSoin(banc);
     expect(get().party.find((c) => c.id === 'patient')?.wounds.current).toBe(2 + 4 + 9);
   });
 
   it('le Test étendu cumule les unités et les +2 DR de sa Difficulté (CRB 076 l.111 ; CRB 024 l.71)', () => {
     for (const [de, cumul] of [[32, 5], [37, 9]] as const) {
-      const { get } = infirmerie(heros());
-      get().jetRegler('soins', 'mode', 'reeducation');
-      get().jetLancer('soins');
-      expect(cibleDe(get().pendingSurgery!).sources).toMatchObject([{ cause: CAUSE }]);
-      get().jetImposerLeResultat('chirurgie', de);
-      const { sl } = get().pendingSurgery!;
-      get().jetValider('chirurgie');
+      const { banc, get } = infirmerie(heros());
+      reglerLeSoin(banc, 'acte', 'reeducation');
+      lancerLeSoin(banc);
+      expect(sourcesEnVue(banc)).toMatchObject([{ cause: CAUSE }]);
+      imposerAuSoin(banc, de);
+      const { sl } = soinTenu(get())!;
+      validerLeSoin(banc);
       expect(sl, String(de)).toBe(cumul);
       if (get().medic?.surgery) expect(get().medic!.surgery!.cumDR).toBe(cumul);
     }
   });
 
   it('la 4e lit le même champ', () => {
-    const { get } = infirmerie(heros(), catalogueAvec({ 'talents.json': TALENTS }, JEU_DE_TEST.composition));
-    get().jetImposerLeResultat('soins', 39);
-    expect(get().pendingHeal!.sl).toBe(9);
+    const { banc, get } = infirmerie(heros(), catalogueAvec({ 'talents.json': TALENTS }, JEU_DE_TEST.composition));
+    imposerAuSoin(banc, 39);
+    expect(soinTenu(get())!.sl).toBe(9);
   });
 });
 
 describe('une save prise fenêtre de soin ouverte (CRB 021 l.680)', () => {
   it('se relit au jet près', () => {
     const { banc, get } = infirmerie(heros());
-    get().jetImposerLeResultat('soins', 47);
-    const pose = structuredClone(get().pendingHeal);
+    imposerAuSoin(banc, 47);
+    const pose = structuredClone(soinTenu(get()));
     const texte = sauverLeBanc(banc);
-    banc.setState({ pendingHeal: null });
+    banc.setState({ pendingCascade: null });
     chargerSurLeBanc(banc, texte);
-    expect(get().pendingHeal).toEqual(pose);
-    expect(get().pendingHeal).toMatchObject({ sl: 7, sources: [{ sens: 'unites' }] });
+    expect(soinTenu(get())).toEqual(pose);
+    expect(soinTenu(get())).toMatchObject({ sl: 7 });
   });
 
   it('au format d’avant (le choix `unitesDuJet`), elle est refusée et dite', () => {
     const { banc } = infirmerie(heros());
-    const save = JSON.parse(sauverLeBanc(banc)) as { data: { pendingHeal: object } };
-    const ancienne = { ...save, version: '2605974563068927', data: { ...save.data, pendingHeal: { ...save.data.pendingHeal, unitesDuJet: 47 } } };
+    const save = JSON.parse(sauverLeBanc(banc)) as { data: object };
+    const ancienne = { ...save, version: '2605974563068927', data: { ...save.data, pendingHeal: { unitesDuJet: 47 } } };
     expect(lireSave(JSON.stringify(ancienne), null, CAT)).toBe('autreFormat');
   });
 });

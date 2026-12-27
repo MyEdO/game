@@ -1,3 +1,4 @@
+import { etapeDuSoinDe, lancerLeSoin, poserLIssue, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { describe, expect, it } from 'vitest';
 import { composer, regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -8,7 +9,6 @@ import { fromBrass, toBrass } from '../engine/money';
 import { nomDe } from '../engine/nom';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
-import { jetsEnVue } from './jetsEnVue';
 import { refusDeLActeALInfirmerie, type MedicNpc } from './acteDeSoin';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
@@ -39,9 +39,9 @@ it('arme et paie la Chirurgie selon le catalogue de sa partie', () => {
     banc.setState({ mode: 'exploration', party: [patient] });
     creditBourse(banc.getState, banc.setState, patient.id, fromBrass(100));
     ouvrirLeMedecin(banc.getState, banc.setState, patient.id, medecin);
-    banc.getState().jetRegler('soins', 'mode', 'chirurgie');
+    reglerLeSoin(banc, 'acte', 'chirurgie');
     expect(banc.getState().medic?.patientId).toBe(patient.id);
-    expect(banc.getState().pendingHeal?.mode).toBe('chirurgie');
+    expect(soinTenu(banc.getState())?.mode).toBe('chirurgie');
     return banc;
   };
 
@@ -50,11 +50,11 @@ it('arme et paie la Chirurgie selon le catalogue de sa partie', () => {
   expect(catalogueDu({})).toBe(ambiantA.getState().catalogue);
   expect(regle('chirurgie-dr-cible', catalogueDu({}))).toBe(5);
   const soldeA = toBrass(partyMoneyTotal(bancA.getState));
-  bancA.getState().jetLancer('soins');
-  expect(bancA.getState().medic?.surgery).toMatchObject({
-    kind: 'chirurgie', healerId: medecin.id, drCible: 7, stake: { values: { drCible: 7 } },
-  });
-  expect(bancA.getState().pendingSurgery?.drCible).toBe(7);
+  lancerLeSoin(bancA);
+  expect(etapeDuSoinDe(bancA)).toMatchObject({ extendedDrTarget: 7, stake: { values: { drCible: 7 } } });
+  poserLIssue(bancA, { roll: 40, ...issue(1, true) });
+  validerLeSoin(bancA);
+  expect(bancA.getState().medic?.surgery).toMatchObject({ kind: 'chirurgie', healerId: medecin.id, drCible: 7 });
   expect(toBrass(partyMoneyTotal(bancA.getState))).toBe(soldeA - tarif);
 
   const bancCible = ouvrirInfirmerie();
@@ -64,9 +64,9 @@ it('arme et paie la Chirurgie selon le catalogue de sa partie', () => {
   expect(catalogueDu({})).toBe(bancAmbiant.getState().catalogue);
   expect(catalogueDu({})).not.toBe(bancCible.getState().catalogue);
   const soldeB = toBrass(partyMoneyTotal(bancCible.getState));
-  expect(() => bancCible.getState().jetLancer('soins')).toThrow(/flux\/chirurgie-test/);
+  expect(() => lancerLeSoin(bancCible)).toThrow(/flux\/chirurgie-test/);
   expect(toBrass(partyMoneyTotal(bancCible.getState))).toBe(soldeB);
-  expect(bancCible.getState().pendingSurgery).toBeNull();
+  expect(bancCible.getState().pendingCascade).toBeNull();
   expect(bancCible.getState().medic?.surgery).toBeUndefined();
 });
 
@@ -88,26 +88,17 @@ function operationDuCoeur({ talent = true, animal = false, aa = false, soinUtili
   });
   banc.setState({ mode: 'exploration', battle: null, party: [doc, patient], medic: { patientId: patient.id } });
   if (talent) {
-    banc.getState().jetRegler('soins', 'mode', 'chirurgie');
-    banc.getState().jetLancer('soins');
-    expect(banc.getState().pendingSurgery?.ligne.difficulty).toBe('intermediaire');
-    expect(banc.getState().pendingSurgery?.drCible).toBeUndefined();
-    expect(banc.getState().medic?.surgery?.stake).toMatchObject({ key: { kind: 'chirurgie-simple' } });
-    expect(jetsEnVue(banc.getState())).toContainEqual(expect.objectContaining({ flux: 'chirurgie', sorte: 'simple' }));
+    reglerLeSoin(banc, 'acte', 'chirurgie');
+    const etape = etapeDuSoinDe(banc);
+    expect(etape).toMatchObject({ difficulty: 'intermediaire', stake: { key: { kind: 'chirurgie-simple' } } });
+    expect(etape.extendedDrTarget).toBeUndefined();
+    banc.getState().jetAnnuler('cascade');
   }
   function valider(roll: number, success: boolean) {
-    const ps = banc.getState().pendingSurgery!;
-    banc.setState({ pendingSurgery: { ...ps, roll, ...issue(success ? 0 : -3, success) } });
-    banc.getState().jetValider('chirurgie');
-    expect(banc.getState().pendingSurgery).toBeNull();
+    poserLIssue(banc, { roll, ...issue(success ? 0 : -3, success) });
+    validerLeSoin(banc);
     if (roll === 88) {
       expect(banc.getState().party[1].wounds.current).toBe(2);
-      expect(banc.getState().pendingHeal).toBeNull();
-      banc.getState().jetLancer('soins');
-      banc.getState().jetLancer('chirurgie');
-      banc.getState().jetImposerLeResultat('chirurgie', 99);
-      banc.getState().jetValider('chirurgie');
-      expect(banc.getState().pendingSurgery).toBeNull();
       banc.setState({ pendingCascade: structuredClone(banc.getState().pendingCascade) });
       expect(draineEtapes(banc.getState, 10, poseSurDeNonTombe(4)).filter((e) => e.kind === 'maladresseDeSoin')).toHaveLength(1);
     }
@@ -147,7 +138,7 @@ it('un échec laisse la plaie, seule la Maladresse coûte des PB sans rouvrir le
 
 it('le chirurgien emploie Soin aux animaux pour une bête', () => {
   const { banc, valider } = operationDuCoeur({ animal: true });
-  expect(banc.getState().pendingSurgery?.test).toBe('soin-aux-animaux');
+  expect(soinTenu(banc.getState())?.test).toBe('soin-aux-animaux');
   expect(valider(38, true).traumas).toEqual([]);
 });
 
@@ -156,7 +147,7 @@ it('la chirurgie ne répare que la plaie choisie sur un même membre', () => {
   const choix = reglageDuChoixDeFenetre(banc.getState(), 'infirmerie', 'plaie');
   const seconde = choix.valeurs![1].valeur;
   banc.getState().fenetreChoisir('infirmerie', 'plaie', String(seconde));
-  expect(banc.getState().medic!.surgery!.traumaUid).toBe(seconde);
+  expect(soinTenu(banc.getState())!.plaie).toBe(seconde);
   expect(valider(49, true).traumas).toMatchObject([{ label: 'Lésion' }]);
 });
 
@@ -177,26 +168,13 @@ describe.each(['guerison', 'soin-aux-animaux'] as const)('CRB 038 l.27 · %s', (
     banc.setState({ mode: 'exploration', battle: null, party: [doc, patient] });
     banc.getState().ouvrirLeMedecin(patient.id);
     const mode = acte === 'fracture' || acte === 'dechirure' ? 'traumatisme' : acte;
-    banc.getState().jetRegler('soins', 'mode', mode);
-    expect(banc.getState().pendingHeal?.mode).toBe(mode);
-    expect(banc.getState().pendingHeal?.test).toBe(test);
-    const rate = { roll: 99, ...issue(-5, false) };
-    if (mode === 'reeducation') {
-      banc.getState().jetLancer('soins');
-      expect(banc.getState().pendingSurgery?.drCible).toBe(6);
-      expect(banc.getState().pendingSurgery?.test ?? 'guerison').toBe(test);
-      banc.setState({ pendingSurgery: { ...banc.getState().pendingSurgery!, ...rate } });
-      banc.getState().jetValider('chirurgie');
-    } else {
-      banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, ...rate } });
-      banc.getState().jetValider('soins');
-    }
+    reglerLeSoin(banc, 'acte', mode);
+    expect(soinTenu(banc.getState())?.mode).toBe(mode);
+    expect(soinTenu(banc.getState())?.test).toBe(test);
+    expect(etapeDuSoinDe(banc).extendedDrTarget).toBe(mode === 'reeducation' ? 6 : undefined);
+    poserLIssue(banc, { roll: 99, ...issue(-5, false) });
+    validerLeSoin(banc);
     expect(banc.getState().party[1].wounds.current).toBe(2);
-    expect(banc.getState().pendingHeal).toBeNull();
-    banc.getState().jetLancer('soins');
-    banc.getState().jetImposerLeResultat('soins', 99);
-    banc.getState().jetValider('soins');
-    expect(banc.getState().pendingSurgery).toBeNull();
     expect(draineEtapes(banc.getState, 10, poseSurDeNonTombe(3)).filter((e) => e.kind === 'maladresseDeSoin')).toMatchObject([
       { actorId: 'patient', de: { spec: { n: 1, sides: 10 } } },
     ]);

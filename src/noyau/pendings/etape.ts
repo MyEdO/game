@@ -55,7 +55,7 @@ import type { ColonnesDeMutation, PendingMutationStep, PendingMiscastStep, Pendi
 import type { CorruptionDue, CoupALocaliser, CritiqueSansTouche, IllusionDeCritique, RevealEntry, PendingDeviation, PendingCritSeverity } from './critique';
 import type { CritiqueDeStructureDu, TirAuHasardDu, TirsDeBordee } from './coup';
 import type { EtapeDeVortex, PendingAmorti, QueueDuCoup, RenvoiDuCoup, PendingWardSave, PendingAbsorption, PendingCasseDArme } from './suiteDuCoup';
-import type { PendingHeal, PendingSurgery } from './soin';
+import type { SoinDeclare, SoinJoue } from './soin';
 import type { PorteurDuFlow } from './dialogue';
 import type { RepartitionEnCours } from './butin';
 import type { SeuilVerdict, CascadeRoll, CascadeTableDecl, CascadeDeDecl, CascadeStep, CascadeSecondRead, BatchParticipant, CascadeAggregate } from './cascade';
@@ -137,9 +137,7 @@ export interface CascadeStepMeta {
     | LancerRetenu
     | readonly import('../noeudDeChoix').OptionPortee[]
     | PendingCast
-    | PendingHeal
     | IllusionDeCritique
-    | PendingSurgery
     | PorteurDuFlow
     | PosteDuBord
     | QueueDuCoup
@@ -148,6 +146,7 @@ export interface CascadeStepMeta {
     | import('../../engine/contacts').RefDeContact
     | import('../../data/schemas/grammaire/lieu').RefDeLieu
     | RenvoiDuCoup
+    | SoinDeclare
     | RepartitionEnCours
     | import('../restFlow').RepriseDuRepos
     | RituelEnCours
@@ -427,7 +426,9 @@ export interface CascadeStepMeta {
   /** LDB 85 l.106 ; CRB 115 l.338 */
   apprentissageDeDressage?: import('../verdictsDInterlude/confirmation').CibleDeDressage;
   /** Le soin ou la passe dont le Test est validé, et dont la conséquence attend son d10. CRB 038 l.19 ; LDB 10 l.184 */
-  soinEnAttente?: PendingHeal | PendingSurgery;
+  soinEnAttente?: SoinJoue;
+  /** Le soin que joue l'étape (`etapeDuSoin.ts`). */
+  soin?: SoinDeclare;
   /** L'étude d'un objet dont l'étape `qualiteDObjet` désigne `parmi` la prochaine Particularité soupçonnée à tort.
    *  ADE II 04 l.51-52 */
   etude?: SoupconDObjet & { parmi: string[] };
@@ -652,6 +653,10 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  l'owner '*' (chacun pilote ses héros) au lieu de `actorId` (une étape forceDoor n'a pas d'acteur
    *  unique). Absent sur les autres `kind` → repli sur `actorId` (identique à aujourd'hui). */
   groupOwner?: boolean;
+  /** Le combattant dont le siège joue l'étape d'un porteur qu'aucun ne tient : le patient d'un PNJ soigneur. */
+  decideur?: string;
+  /** L'étape garde sa fenêtre en cadence rapide, ses réglages au joueur : le soin de l'infirmerie. */
+  aLaMain?: true;
   /** La scène où la conséquence de l'étape se joue (`worldStep`) : la séquence parquée derrière elle ne reprend pas hors
    *  de cette scène, ses étapes restantes tombent (`resumeSuspendedCascade`). #4115 */
   sceneDeLEtape?: Scene['id'];
@@ -758,6 +763,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** L'étape s'annule avant son dé (`annulerLEtapeCourante`) : elle se valide sans jet, son applier n'y faisant rien,
    *  et les étapes de `remplacement` prennent sa place. */
   annulable?: { remplacement?: readonly CascadeStep[] };
+  /** L'étape d'affichage attend qu'un réglage engage ce dont elle vit (`acteDeSoin.soinAEngager`) : elle ne se valide pas,
+   *  elle se règle ou s'annule. */
+  aEngager?: true;
   /** Conséquence appliquée à la validation (journal) — gardée pour rester lisible dans la pile.
    *  Ligne STRUCTURÉE (#349) : `RecapLine[]`. */
   outcome?: RecapLine[];

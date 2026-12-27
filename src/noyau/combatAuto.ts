@@ -516,6 +516,7 @@ function autoResolveCascade(get: Get, set: Set, siege: number): void {
     }
     return;
   }
+  if (cur.aEngager || (cur.aLaMain && !choixTranches(get()))) return; // l'objet à engager et le soin de l'infirmerie restent au joueur
   // Étape GÉNÉRIQUE non-jet. Une QUANTITÉ : laissée au joueur en Rapide, prise à son nombre d'ouverture en Auto.
   if (stepInteraction(cur) === 'quantite' && !choixTranches(get())) return;
   // Un CHOIX : laissé au joueur en Rapide. En Auto-combat, tranché via le DÉFAUT
@@ -552,7 +553,7 @@ function stepAutoResolved(s: Jeu, step: CascadeStep, siege: number): boolean {
   }
   if (stepInteraction(step) === 'choix') return choixTranches(s) && (step.defaultChoice != null || mainReprise(s)); // choix : auto SEULEMENT si un défaut est authoré (sinon décision au joueur, pas de hang)
   if (stepInteraction(step) === 'quantite') return choixTranches(s);
-  return true; // jet/affichage générique (nuit/voyage) → tout résoudre (`jetLancer('cascade')`)
+  return !step.aEngager && (!step.aLaMain || choixTranches(s)); // jet/affichage générique (nuit/voyage) → tout résoudre (`jetLancer('cascade')`)
 }
 
 /**

@@ -1,4 +1,15 @@
-import { cleDuGeste, formatMoney, catalogueDu, entreeDe, fenetreDuSoin, infirmerieEnVue, locationLabel, nomEnVue } from '../../noyau/index';
+import {
+  cleDuGeste,
+  formatMoney,
+  catalogueDu,
+  entreeDe,
+  fenetreDuSoin,
+  infirmerieEnVue,
+  libelleDuSoin,
+  locationLabel,
+  nomEnVue,
+  VERBE_DE_CHOIX,
+} from '../../noyau/index';
 import type { Catalogue, HealMode, Jeu } from '../../noyau/index';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
@@ -22,13 +33,14 @@ const DESSIN_DE_L_ACTE = {
 } as const satisfies Partial<Record<HealMode, string>>;
 const dessinDeLActe = (acte: HealMode, cat: Catalogue): string => DESSIN_DE_L_ACTE[acte as keyof typeof DESSIN_DE_L_ACTE] ?? entreeDe('etats', acte, cat)?.icon ?? DESSIN_DE_L_ACTE.blessures;
 
+const CHOIX_DE_L_ACTE = cleDuGeste({ verbe: VERBE_DE_CHOIX, fenetre: 'infirmerie', axe: 'acte' });
+
 /** L'infirmerie ouverte (`infirmerieEnVue`) : le patient, le praticien, le compte de l'acte choisi, et le choix de l'acte des
- *  réglages `reglages`, chacun à son dessin, ce qu'il exige et son prix. */
+ *  réglages `reglages`, chacun à son dessin, ce qu'il exige et son prix ; le héros qui soignera, entre héros. */
 export function infirmerie(etat: Jeu & { readonly catalogue?: Catalogue }, reglages: ZonesDeLEcran['fenetre.reglages']): Partial<ZonesDeLEcran> {
   const v = infirmerieEnVue(etat);
   if (!v) return {};
-  const soin = fenetreDuSoin(etat), reglageDeLActe = soin && cleDuGeste(soin.mode.geste);
-  const { patient } = v, prix = etat.pendingHeal ? v.actes.get(etat.pendingHeal.mode)?.prix : null;
+  const { patient, aJouer } = v, prix = aJouer && v.actes.get(aJouer.mode)?.prix;
   const nommer = (b: Bouton): Bouton => {
     const [, , valeur] = 'args' in b.jeu ? b.jeu.args : [];
     const [acte, a] = [...v.actes].find(([id]) => id === valeur) ?? [];
@@ -46,7 +58,10 @@ export function infirmerie(etat: Jeu & { readonly catalogue?: Catalogue }, regla
       type: 'entite', id: 'praticien', ton: 'neutre', nom: v.praticien.nom,
       elements: [ligne('soins', t('ecran.soin.chez', { praticien: v.praticien.nom })), ...(v.praticien.valeur === null ? [] : [ligne('sous', t('ecran.soin.praticien', { test: v.praticien.test, valeur: v.praticien.valeur }))])],
     }] : [],
+    'soins.soigneur': aJouer && !v.praticien ? [{
+      type: 'entite', id: `heros/${aJouer.healerId}`, ton: 'neutre', nom: aJouer.healerName, elements: [ligne('test', libelleDuSoin(aJouer.test, catalogueDu(etat), aJouer.mode))],
+    }] : [],
     'soins.compte': prix ? [puce('aPayer', t('ecran.soin.aPayer'), formatMoney(prix)), puceDeBourse(v.bourse, t('ecran.soin.bourseDuGroupe'))] : [],
-    'fenetre.reglages': reglages.map((g) => ((g.type === 'choix' || g.type === 'liste') && g.id === reglageDeLActe ? { ...g, valeurs: g.valeurs.map(nommer) } : g)),
+    'fenetre.reglages': reglages.map((g) => ((g.type === 'choix' || g.type === 'liste') && g.id === CHOIX_DE_L_ACTE ? { ...g, valeurs: g.valeurs.map(nommer) } : g)),
   };
 }

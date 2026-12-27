@@ -9,7 +9,6 @@
  */
 import { categorieDeLEntreeDeLEnjeu, interpolerLEnjeu, type IssuesDuJet } from '../data/schemas/catalogue/enjeux';
 import type { Jeu } from './etat';
-import { roundSansTest, soinAEngager } from './acteDeSoin';
 import { marchandageEnVue, type MarchandageEnVue } from './marchandageEnVue';
 import { activityById, type GenreDeDepot } from '../engine/activities';
 import { soinSansTest, type HealMode, type TestDeSoin } from '../engine/healing';
@@ -803,8 +802,8 @@ export type TestFixe = keyof typeof TESTS_FIXES;
 export const libelleDeTest = (cle: TestFixe, cat: Catalogue = catalogueDuProcessus()): string => TESTS_FIXES[cle].libelle(cat);
 
 /** CRB 042 l.57 ; MSRC 04 l.23 */
-export const libelleDuSoin = (test: TestDeSoin, cat: Catalogue, roll: number | null = null, mode?: HealMode): string =>
-  (soinSansTest(test, cat, roll, mode) ? t(mode === 'remede' ? 'heal.remedeSansTest' : 'heal.bandageSeul') : libelleDeTest(test, cat));
+export const libelleDuSoin = (test: TestDeSoin, cat: Catalogue, mode?: HealMode): string =>
+  (soinSansTest(test, cat, null, mode) ? t(mode === 'remede' ? 'heal.remedeSansTest' : 'heal.bandageSeul') : libelleDeTest(test, cat));
 
 /** Le libellé de ligne d'un Test que nomme une règle (`TestNomme`) : sa Compétence. */
 const libelleDuTestNomme = (test: Pick<TestNomme, 'skill'>, cat: Catalogue): string => refLabel('skills', test.skill, undefined, cat);
@@ -1183,19 +1182,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
       ...(touche ? [ligne(touche.id, libelleDuTestNomme(touche.test, cat), touche.jet, cibleDuLecteur(s, touche.id, (c) => ligneDuTestNomme(c, touche.test, cat)), { reference: referenceDuSujet(touche.test) }, cat)] : []),
     ];
     return vue('fuite', lignes);
-  },
-  soins: (s, cat) => {
-    const p = s.pendingHeal;
-    const attente = p && (soinSansTest(p.test, cat, p.roll, p.mode) || soinAEngager(p) ? libelleDuSoin(p.test, cat, p.roll, p.mode)
-      : roundSansTest(s, p) ? t('heal.traitementSansTest') : null);
-    if (p && attente) return vue('soins', [ligne(p.healerId, attente, null, null, {}, cat)]);
-    return p && vue('soins', [ligneFixe(p.healerId, p.test, p.roll != null ? { ...cibleMesuree(p), roll: p.roll, sl: p.sl, success: p.success } : null, p, undefined, cat)]);
-  },
-  chirurgie: (s, cat) => {
-    const p = s.pendingSurgery;
-    return p && vue('chirurgie', [ligneFixe(p.healerId, p.test ?? 'guerison', p.roll != null
-      ? { ...cibleMesuree(p), roll: p.roll, sl: p.sl, success: p.success } : null, p, undefined, cat)],
-    null, undefined, p.drCible == null ? 'simple' : 'etendu');
   },
   test: (s, cat) => {
     const p = s.pendingTest;

@@ -11,6 +11,7 @@
  *     désignent le MÊME siège ;
  *  6. SOLO bit-à-bit, en combat ET hors combat : le joueur unique garde TOUTES ses dépenses.
  */
+import { etapeDuSoinDe, soinTenu } from './soin.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { nomDe } from '../engine/nom';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -67,7 +68,6 @@ const etapeDeCourse = () => g().pendingCascade?.participants.find((e) => e.kind 
 
 const INFLUENCE: RollVerb[] = ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat'];
 const CORRUPTION_VERBS = verbs('cascadeEnBande', [...INFLUENCE, 'deciderLIssue']);
-const HEAL_VERBS = verbs('soins', INFLUENCE);
 const RUN_VERBS = verbs('cascade', ['lancer', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser']);
 const DISENGAGE_VERBS = verbs('desengagement', ['relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat']);
 const ACTIVITY_VERBS = verbs('cascade', INFLUENCE);
@@ -92,21 +92,16 @@ describe('#1015 — sonde 1 : `corruption` sous une fenêtre PRIORITAIRE d’un 
 });
 
 describe('#1015 — sonde 2 : `heal` par un SOIGNEUR PNJ (hors `actorIn`)', () => {
-  it('AUCUN siège n’influence le jet d’un soigneur PNJ ; son lancer suit le repli universel', () => {
-    // Un PNJ n'a ni Chance ni Résilience à dépenser : personne n'influence son jet, et l'AFFICHAGE
-    // comme l'INTENT répondent pareil (même prédicat `seatInfluences`). Le pending porte l'id du PNJ
-    // (`soinDeLActe` : `healerId: soigneur.id ?? 'pnj-soigneur'`), absent du groupe ET du combat — le Test
-    // roule sur une valeur BAKÉE (`p.skillValue`, `jetDuSoin` de `rollFlowSpecs.ts`).
+  it('AUCUN siège n’influence le jet d’un soigneur PNJ ; celui de son patient le lance', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Blessé', seed: 1 });
     hero.id = 'b';
     hero.wounds = { ...hero.wounds, current: hero.wounds.max - 5 };
     banc.setState({ battle: null, mode: 'exploration', scene: testScene(), party: [hero], net: NET_COOP });
     ouvrirLeMedecin(g, banc.setState, 'b', { id: 'medecin-de-scene', label: nomDe({ id: 'medecin-de-scene', label: 'Barbier-chirurgien' }), skill: { id: 'guerison', value: 45 }, intBonus: 3, acts: [{ act: 'blessures' }] });
-    expect(g().pendingHeal?.healerId, 'précondition : le brouillon du soin, au PNJ de scène').toBe('medecin-de-scene');
-    for (const i of HEAL_VERBS.filter((v) => v !== 'jetLancer@soins')) expect(seats(i), `${i} : un PNJ n’a ni Chance ni Résilience à dépenser`).toEqual([false, false, false]);
-    // Le lancer ne dépense rien : sans siège au porteur, il suit le repli universel — l'infirmerie, à tous tant
-    // qu'aucun jet n'est lancé (`decideurDuSoin`).
-    expect(seats('jetLancer@soins')).toEqual([true, true, true]);
+    const { id } = etapeDuSoinDe(banc);
+    expect(soinTenu(g())?.healerId, 'précondition : le soin est au PNJ de scène').toBe('medecin-de-scene');
+    for (const i of RUN_VERBS.filter((v) => v !== 'jetLancer@cascade')) expect(seats(i, id), `${i} : un PNJ n’a ni Chance ni Résilience à dépenser`).toEqual([false, false, false]);
+    expect(seats('jetLancer@cascade', id)).toEqual([false, true, false]);
   });
 });
 

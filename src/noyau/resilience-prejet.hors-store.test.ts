@@ -1,3 +1,4 @@
+import { forcerLeSoin, soinTenu } from './soin.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -69,14 +70,12 @@ describe('jetForcerLaReussite@test — Résilience AVANT le jet', () => {
 
 describe('Résilience pré-jet — autres modales (synthèse de succès)', () => {
   it('soin : avant le jet → réussite garantie (01), 1 Résilience dépensée', () => {
-    // Hors combat, un soin sans jet est le brouillon de l'infirmerie ouverte sur son patient (`brouillonTenu`).
     banc.setState({
-      party: [combattantDeTest({ id: 'h1', label: 'Soigneur', resilience: 1, wounds: blessuresDeBase(12, 4), skills: [{ id: 'guerison', advances: 10, characteristic: 'intelligence' }] })],
+      party: [combattantDeTest({ id: 'h1', kind: 'heros', label: 'Soigneur', resilience: 1, wounds: blessuresDeBase(12, 4), skills: [{ id: 'guerison', advances: 10, characteristic: 'intelligence' }] })],
       battle: null, medic: { patientId: 'h1' },
-      pendingHeal: { healerId: 'h1', healerName: 'Soigneur', targetId: 'h1', mode: 'blessures', intBonus: 3, test: 'guerison', fourniture: null, sl: 0, success: false, roll: null, target: 50 } as any,
     });
-    banc.getState().jetForcerLaReussite('soins');
-    const ph = banc.getState().pendingHeal!;
+    forcerLeSoin(banc);
+    const ph = soinTenu(banc.getState())!;
     expect(ph.success).toBe(true);
     expect(ph.roll).toBe(1);
     expect(banc.getState().party[0].resilience).toBe(0);

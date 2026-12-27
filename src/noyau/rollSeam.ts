@@ -16,21 +16,6 @@
  * entretien, voyage terrestre et fluvial — n'appellent PAS la porte : leur population est inventoriée
  * dans `docs/registre-jets.md` (#1066). La garde d'exclusivité `roll-seam-exclusivity-guard.test.ts`
  * (#274) verrouille l'usage.
- *
- * ÉCARTS documentés vs le doc de conception (justifiés, à réconcilier aux rondes suivantes) :
- *  1. **Porteur MONDE → propriétaire MJ.** FERMÉ Ronde 1 : `monoStep` (porteur `monde`) et `worldStep`
- *     marquent `worldOwner:true` sur une étape sans `actorId` ; `modalArbiter.ts` (entrée `cascade`) route ce marqueur vers
- *     le sentinel `WORLD_STEP_OWNER`, que `sieges.seatOwns` résout au siège du monde (`worldSeat`)
- *     — couture la PLUS PETITE (aucune extension d'`intentAllowedFor`, le repli
- *     générique `seatOwns(s, seat, owner)` suffit déjà). `batch` (agrégat, pas de `worldOwner`) reste
- *     hors de cet écart — cf. 2.
- *  2. **`batch` utilise `CascadeStep.participants`.** FERMÉ Ronde 2 cran 2, DÉ-NAVALISÉ Ronde batch
- *     (#328) : `buildBatchStep` pose une étape À PARTICIPANTS GÉNÉRIQUES (`BatchParticipant`, flux
- *     `cascadeBatch`) — l'AGRÉGAT (`step.aggregate`) est calculé GÉNÉRIQUEMENT par
- *     `cascade.aggregateBatchStep` à la VALIDATION, kind-agnostique du nombre de contributeurs. Les
- *     paramètres de formule que `RollRequest` ne porte pas (Moral, Manque de bras, sabotage) transitent
- *     DÉJÀ CHIFFRÉS par le flux propriétaire via `meta` NEUTRE (`aggregateFlatDR`/`aggregateCapTo`/
- *     `aggregateOpposeSl`, `CascadeStepMeta`) ; par défaut 0/absent.
  */
 import type { Weather } from '../engine/travelStages';
 import { difficulteEnversLesFideles } from '../engine/magic';
@@ -447,9 +432,10 @@ export const deNuDOffice = (s: Pick<Jeu, 'reglageDuTour' | 'net' | 'battle'>, st
 /** Les dés du monde se montrent-ils à qui le tient (`surfaceOf`) ? MyEdO/game#7875 */
 export const surfaceDuMonde = (get: Get<Jeu>): boolean => !jetteLesDesDuMonde(get()) && surfaceOf(get, WORLD_STEP_OWNER);
 
-/** L'étape `step` se surface-t-elle : son jet (`surfaceDuJet`, une relance déjà payée comprise), sinon son porteur (`surfaceOf`). */
+/** L'étape `step` se surface-t-elle : son jet (`surfaceDuJet`, une relance déjà payée comprise), sinon son porteur
+ *  (`surfaceOf`), ou, à la main de son joueur (`CascadeStep.aLaMain`), comme un choix (`surfaceDuChoix`). */
 export const surfaceDeLEtapeA = (get: Get<Jeu>, step: CascadeStep, porteurId: string | undefined): boolean =>
-  !deDuMondeDOffice(get(), step) && (surfaceOf(get, porteurId) || (!cadenceAuto() && relanceOfferte(get(), step, porteurId)));
+  !deDuMondeDOffice(get(), step) && ((step.aLaMain ? surfaceDuChoix : surfaceOf)(get, porteurId) || (!cadenceAuto() && relanceOfferte(get(), step, porteurId)));
 
 /** Un siège humain peut-il faire relancer le jet de `step`, ou de sa rangée `porteurId`, ou l'a-t-il déjà payé ? */
 const relanceOfferte = (s: Jeu, step: CascadeStep, porteurId: string | undefined): boolean =>
@@ -1037,7 +1023,7 @@ export function openRoll(get: Get, set: Set, req: RollRequest, kind: GenreDEtape
  *  l'étape tenue que les ordres d'une traversée commandent ; M/V : la fenêtre, `undefined`. Cette surface porte
  *  la cadence ; celle d'un choix (`openChoice`) passe par `openSequence`, qui ne la subit pas. */
 export function ouvrirLEtape(get: Get, set: Set, step: CascadeStep, title: string): CascadeStep[] | undefined {
-  if (surfaceDeLEtape(get, step) === 'I') {
+  if (!step.aLaMain && surfaceDeLEtape(get, step) === 'I') {
     const commandee = porteursDeLEtape(step).some((id) => surfaceOf(get, id));
     return runCascadeImmediate(get, set, [step], commandee ? undefined : { title, purpose: 'test', arret: 'vraisChoix' });
   }
@@ -1436,7 +1422,7 @@ export function quantityStep(spec: QuantitySpec): BuiltCascadeStep | undefined {
 
 /** Ce qui est vrai de TOUTE étape mono : un porteur, un jet, sa situation. `actorId`/`base`/`mods`/
  *  `target` ne sont PAS des champs de déclaration — le mint les pose. */
-interface MonoBase {
+interface MonoBase extends Pick<CascadeStep, 'annulable' | 'decideur' | 'aLaMain'> {
   id: string;
   kind: GenreDEtape;
   label: PlayerText;
@@ -1480,8 +1466,6 @@ interface MonoBase {
   /** Les issues du jet tombé, que l'étape porte en `options` : la première, son défaut (`defaultChoice`), retenue
    *  d'avance (`chosen`), que le réglage `cascade.issue` remplace par l'autre. */
   issues?: readonly [defaut: NonNullable<CascadeStep['options']>[number], autre: NonNullable<CascadeStep['options']>[number]];
-  /** L'étape s'annule avant son dé (`annulerLEtapeCourante`), ses étapes de `remplacement` posées derrière elle. */
-  annulable?: CascadeStep['annulable'];
 }
 
 /**
@@ -1590,6 +1574,8 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     ...(spec.meta ? { meta: spec.meta } : {}),
     ...(spec.issues ? { options: spec.issues.map((o) => ({ ...o })), defaultChoice: spec.issues[0].key, chosen: spec.issues[0].key } : {}),
     ...(spec.annulable ? { annulable: spec.annulable } : {}),
+    ...(spec.decideur ? { decideur: spec.decideur } : {}),
+    ...(spec.aLaMain ? { aLaMain: spec.aLaMain } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `monoStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }
@@ -1840,7 +1826,7 @@ function deGarde(etape: DieStepSpec, garde: CascadeDeResult): BuiltCascadeStep |
 
 /** Ce qui est vrai de TOUTE étape d'AFFICHAGE : une conséquence DÉJÀ arrivée, donnée à LIRE. Zéro dé,
  *  zéro décision — l'étape est l'interaction `'affichage'` (`stepInteraction`), acquittée par « Continuer ». */
-interface DisplayBase {
+interface DisplayBase extends Pick<CascadeStep, 'annulable' | 'decideur' | 'aLaMain'> {
   id: string;
   kind: GenreDeCascade;
   label: PlayerText;
@@ -1853,6 +1839,8 @@ interface DisplayBase {
    *  rangs de Brisé attendent la fin du coup gratuit (LDB 15 l.68). */
   fuite?: NonNullable<CascadeStep['fuite']>;
   meta?: CascadeStepMeta;
+  /** L'étape attend ce qu'un réglage engage (`CascadeStep.aEngager`). */
+  aEngager?: true;
 }
 
 /**
@@ -1876,8 +1864,8 @@ export type DisplaySpec = DisplayBase & (
  * plus, ce mint DÉRIVE `id` et `kind` de la `RevealEntry`, ce que les appliers déclarés par `kind`
  * ne survivraient pas.
  *
- * Rien à refuser ici : une étape d'affichage est toujours prête (`stepReady`), il n'existe pas de
- * déclaration qui la rendrait injouable.
+ * Rien à refuser ici : une étape d'affichage est prête (`stepReady`) dès que rien ne lui reste à engager
+ * (`aEngager`).
  */
 export function displayStep(spec: DisplaySpec): BuiltCascadeStep {
   return {
@@ -1890,6 +1878,10 @@ export function displayStep(spec: DisplaySpec): BuiltCascadeStep {
     ...(spec.faits ? { faits: spec.faits } : {}),
     ...(spec.fuite ? { fuite: spec.fuite } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
+    ...(spec.annulable ? { annulable: spec.annulable } : {}),
+    ...(spec.decideur ? { decideur: spec.decideur } : {}),
+    ...(spec.aLaMain ? { aLaMain: spec.aLaMain } : {}),
+    ...(spec.aEngager ? { aEngager: true } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `displayStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }

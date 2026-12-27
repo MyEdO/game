@@ -5,6 +5,7 @@
  *
  * Scènes FABRIQUÉES (doctrine : jamais une scène de campagne utilisée comme fixture).
  */
+import { lancerLeSoin, soinTenu } from './soin.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene, type ActionAuthoree, type SceneEntity } from './monde/scene';
@@ -55,7 +56,7 @@ function poser(flow: Flow, party: Combatant[], porteur: SceneEntity = soeur(true
   const sc = emptyScene('hospice', 8, 8, banc.getState().catalogue);
   const action: ActionAuthoree = { id: 'soigner', label: 'Se faire soigner', unique, flow };
   sc.entities = [{ ...porteur, usable: { actions: [action] } } as SceneEntity];
-  banc.setState({ scene: sc, mode: 'exploration', partyPos: { x: 1, y: 1 }, dialogue: null, flags: {}, party, medic: null, pendingHeal: null, pendingSurgery: null, journal: [], ...etat });
+  banc.setState({ scene: sc, mode: 'exploration', partyPos: { x: 1, y: 1 }, dialogue: null, flags: {}, party, medic: null, pendingCascade: null, journal: [], ...etat });
 }
 
 const effet = (e: Effect): Flow => ({ kind: 'effet', effet: e });
@@ -98,9 +99,9 @@ describe('chaque soin `medicalAid` offert : le refus de l’offre est celui que 
     const offerte = jouerLOffre();
     expect(offerte.refus, 'l’offre s’ouvre').toBeUndefined();
     expect(banc.getState().medic?.npc?.acts.map((a) => a.act)).toEqual([acte]);
-    expect(banc.getState().pendingHeal?.mode, 'le brouillon de l’acte offert').toBe(acte);
-    banc.getState().jetLancer('soins');
-    expect(estOperation(acte) ? banc.getState().pendingSurgery : banc.getState().pendingHeal?.roll, 'l’acte se joue').toBeTruthy();
+    expect(soinTenu(banc.getState())?.mode, 'le soin de l’acte offert').toBe(acte);
+    lancerLeSoin(banc);
+    expect(estOperation(acte) ? soinTenu(banc.getState()) : soinTenu(banc.getState())?.roll, 'l’acte se joue').toBeTruthy();
 
     // Le contre-exemple doit lui aussi avoir accès aux soins de son édition.
     const autre = acte === 'blessures' ? 'hemorragique' : 'blessures';
@@ -178,7 +179,7 @@ describe('`jouerAction` sous une fenêtre qui tient la main', () => {
     poser(effet({ type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: 'blessures' }] }), [PATIENTS.blessures()], soeur(true), {}, false);
     banc.getState().jouerAction(SOEUR, 'soigner');
     expect(banc.getState().medic, 'l’infirmerie tient la main').not.toBeNull();
-    const photo = () => { const s = banc.getState(); return structuredClone({ gameTime: s.gameTime, flags: s.flags, medic: s.medic, pendingHeal: s.pendingHeal, party: s.party }); };
+    const photo = () => { const s = banc.getState(); return structuredClone({ gameTime: s.gameTime, flags: s.flags, medic: s.medic, pendingCascade: s.pendingCascade, party: s.party }); };
     const avant = photo();
     const r = jouerLOffre();
     expect(r.refus).toEqual({ motif: 'mainTenue' });
