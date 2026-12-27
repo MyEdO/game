@@ -63,7 +63,7 @@ import { exposureFailureRank } from './exposure';
 import { deDExposition } from './passifsDePrivation';
 
 /** Les ops de NAVIRE : résolues sur la seule cible `navire` d'une feuille de scène (`noyau/navireOps.ts`), inertes
- *  partout ailleurs ; seule une famille mécanique au régime `opsDuNavire` les admet (`data/schemas/grammaire/mecanique.ts`).
+ *  partout ailleurs ; seule une famille mécanique au régime `opsDuNavire` les admet (`data/schemas/grammaire/mecanique/`).
  *  #5663 */
 const OPS_DU_NAVIRE = ['shipCritical', 'navireMod', 'cargaison', 'provisions', 'equipage', 'perilDeMer', 'navireHostile', 'infestation', 'combatEnMer', 'commission', 'constructeurDEscale', 'rationsDEscale'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuNavire = (typeof OPS_DU_NAVIRE)[number];
@@ -84,7 +84,7 @@ export type OpParcourue = { readonly op: string; readonly jauge?: { readonly id:
 /** Les ops qu'une feuille de scène à `on: 'navire'` joue EN PLACE, chacune à son chemin depuis `ops` : les siennes, les
  *  rangées en ligne d'un `rollTable` et les ops d'un `delayed`, récursivement. Lue par `appliquerAuNavire`
  *  (`noyau/navireOps.ts`), qui déplie et programme, et par la feuille de scène de la grammaire
- *  (`data/schemas/grammaire/mecanique.ts`), qui refuse une op de navire hors de `on: 'navire'`. #5663 */
+ *  (`data/schemas/grammaire/mecanique/`), qui refuse une op de navire hors de `on: 'navire'`. #5663 */
 export function opsJoueesEnPlace(ops: readonly OpParcourue[], chemin: readonly (string | number)[] = []): { o: OpParcourue; chemin: (string | number)[] }[] {
   return ops.flatMap((o, i) => {
     const ici = [...chemin, i];
@@ -274,7 +274,7 @@ export const estNomDAlteration = (op: string): op is 'prixFeint' | 'horsDuMonde'
 export const estOpDAttaquesSubies = (o: GameOp): o is Extract<GameOp, { op: 'attaquesSubies' }> => estNomDAttaquesSubies(o.op);
 
 /** Les ops À CROCHET, inertes dans `applyOps` et jouées par un seul site chacune ; seule une famille mécanique au régime de
- *  leur classe les admet (`data/schemas/grammaire/mecanique.ts`). #5676
+ *  leur classe les admet (`data/schemas/grammaire/mecanique/`). #5676
  *  - `delayed` : programmée par `applyLeafOps` (`noyau/combatEffects.ts`) au premier niveau d'une feuille ;
  *  - `zone` : posée par le crochet `onZone` (`crochetDeZone`) à sa durée, ou par le sort qui la porte (`placeSpellZone`) ;
  *  - `grantFreeAttack` : jouée par `resolveFreeAttacks` (effet déclenché) ou par le plafond des attaques d'Arme gratuites
@@ -316,7 +316,7 @@ export const estNomDePoussee = (op: string): boolean => op === 'push';
 /** `teleport` : mise en file par `onTeleportation` (`crochetDeTeleportation`), sa case d'arrivée choisie au mode
  *  `teleportation` du tour en cours, que le début d'un tour referme (`etatDeTourNeuf`). #5698 */
 export const estNomDeTeleportation = (op: string): boolean => op === 'teleport';
-/** `chain` : le rebond d'un Projectile magique, déclaré par `applyCast` (`noyau/combatFlow.ts`) sur sa touche. #5698 */
+/** `chain` : le rebond d'un Projectile magique, déclaré par `applyCast` (`noyau/combat/enchainement.ts`) sur sa touche. #5698 */
 export const estNomDeRebond = (op: string): boolean => op === 'chain';
 /** Op À CROCHET (cf. ci-dessus) : un Flow qui en porte une ne passe jamais par `runPureFlowLines`. */
 export const estNomDOpACrochet = (op: string): boolean =>

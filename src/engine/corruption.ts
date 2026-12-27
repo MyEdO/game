@@ -45,7 +45,7 @@ import { traitsPortes } from './talentsPossedes';
 import type { CeQueTeste } from './tests';
 import { groupesDe } from './groups';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import type { ParadeDeCorruption } from '../data/schemas/grammaire/mecanique';
+import type { ParadeDeCorruption } from '../data/schemas/grammaire/mecanique/valeursDOp';
 
 export type ExposureLevel = 'mineure' | 'moderee' | 'majeure';
 

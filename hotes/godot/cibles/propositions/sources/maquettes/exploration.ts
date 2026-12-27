@@ -22,7 +22,7 @@ const chose = (id: string, nom: string, geste: keyof typeof DESSIN_DU_GESTE, lib
   ...bouton(id, `${nom} : ${libelle}`, { type: 'jouerAction', args: [id, geste] }), focus, place: 'champ', sur: id, icone: DESSIN_DU_GESTE[geste],
   page: entite(id, nom, [ligne('geste', libelle), ...(savoir ? [ligne('savoir', savoir)] : [])]),
 });
-/** Ce qui est à portée dans la salle (`usable.*`, `arete.*`, `src/i18n/messages/fr.ts`). */
+/** Ce qui est à portée dans la salle (`usable.*`, `arete.*`, `src/i18n/messages/fr/`). */
 const CHOSES = {
   porte: chose('porte', 'Porte de la cour', 'franchir', 'Sortie extérieure'),
   cocher: chose('cocher', 'Le cocher', 'parler', 'Parler'),

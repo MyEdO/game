@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
-import { checkBattleOver } from './combatFlow';
+import { checkBattleOver } from './combat/finDeCombat';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { structureIsDown, structureDownKey } from './monde/scene';

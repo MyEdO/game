@@ -105,7 +105,7 @@ describe('Absorption (EDO 11 l.222) — engloutissement de fin de Round, data-dr
       armour: { tete: 4, brasG: 4, brasD: 4, corps: 4, jambeG: 4, jambeD: 4 },
       characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 25, force: 35, endurance: 55, initiative: 30, agilite: 30, dexterite: 30, intelligence: 25, 'force-mentale': 25, sociabilite: 25 },
     }));
-    // onWoundLoss émis sur la créature (cf. combatFlow) avec les PB réellement perdus ce coup = 7.
+    // onWoundLoss émis sur la créature (cf. combat/) avec les PB réellement perdus ce coup = 7.
     fireTriggers(get(b, v), b, 'onWoundLoss', { woundsDealt: 7 });
     expect(v.wounds.current).toBe(13); // 20 − 7 (égal, PA & BE ignorés)
   });

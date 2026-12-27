@@ -11,7 +11,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { castingValue, incantationArcane } from '../engine/magic';
 import { findSpellById } from '../data';
-import { previewCast } from './combatFlow';
+import { previewCast } from './combat/apercu';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 

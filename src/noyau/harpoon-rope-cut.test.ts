@@ -6,7 +6,7 @@ import type { Combatant } from '../engine/types';
 import { customTrapping } from '../engine/items';
 import { armeDeTest, objetDeTest } from '../engine/objetsDeTest.testkit';
 import type { PendingAttack } from './pendings';
-import { firedWeapon, weaponContextOf } from './combatFlow';
+import { firedWeapon, weaponContextOf } from './combat/arme';
 import * as capabilities from '../engine/capabilities';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 

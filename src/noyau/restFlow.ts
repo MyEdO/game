@@ -1,5 +1,5 @@
 /**
- * REPOS — source UNIQUE de la nuit de sommeil (remplace le POC restPartyOvernight de combatFlow).
+ * REPOS — source UNIQUE de la nuit de sommeil (remplace le POC restPartyOvernight de combat/).
  *
  * `sleepParty` est LE moteur de nuit : horloge jusqu'à l'aube (chaque journée de repos se termine
  * à l'aube — le « temps minimum entre deux repos » est le temps lui-même), entretien quotidien #T3
@@ -19,7 +19,7 @@
  *  - Prix et chambres : LDB 66 l.12-16, l.28 (`CHAMBRES`, `prixDuCouchage`) ; qualité : `QUALITE_DU_REPOS` (LDB 66 l.5) ;
  *  - Couchages d'un établissement : ACE 04 l.247 (`PendingRest.couchages`) ;
  *  - Dehors : le Test du camp de chaque campeur (LDB 09 l.554, `etapesDuCampDuGroupe`), puis l'Exposition (LDB 18 l.326-334 —
- *    engine/exposure) selon `expositionDeLaNuit` (combatFlow) ;
+ *    engine/exposure) selon `expositionDeLaNuit` (combat/meteo) ;
  *  - Faim (LDB 18 l.337-343) : un héros sans pitance ne récupère pas (engine/provisions).
  */
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -134,7 +134,7 @@ import { checkPartyWiped } from './partyWipe';
 import { appliquerLEchecDePrivation, appliquerLeDeDePrivation } from './echecDePrivation';
 import { appliquerLEchecDExposition, appliquerLeDeDExposition } from './echecDExposition';
 import { continueTravelAfterNight } from './travelFlow';
-import { expositionDeLaNuit } from './combatFlow';
+import { expositionDeLaNuit } from './combat/meteo';
 import { meteoDuLieu, tempsSubiPar } from './meteoDuLieu';
 import { localisationTiree, tableDeLocalisation, tablesDeLocalisation } from './tablesDeLocalisation';
 import { bus, EVT } from './bus';

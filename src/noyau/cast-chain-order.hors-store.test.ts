@@ -8,7 +8,7 @@ import { setDataset } from '../data/overrides';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { castZoneSpell } from './combatFlow';
+import { castZoneSpell } from './combat/incantation';
 import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
 import { naitreDOffice } from './cascade.testkit';

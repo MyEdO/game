@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ELAN_NUL } from '../../engine/elan';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import type { BattleState } from '../etat';
-import { applyAttackResult } from '../combatFlow';
+import { applyAttackResult } from './enchainement';
 import { seedBattleRng, battleRng } from '../battleRng';
 import { draineEtLit } from '../cascade.testkit';
 import type { Combatant, Weapon } from '../../engine/types';

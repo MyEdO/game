@@ -11,7 +11,7 @@ import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { candidatsDuSlot, designationsFor, refKey, skillSlots } from '../engine/careerSlots';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { createHero } from '../engine/character';
-import { sortsDissipables } from './combatFlow';
+import { sortsDissipables } from './combat/incantation';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { canauxDuDomaine, itemFromTrappingById } from '../engine/items';
 import { focusSkillFor } from '../engine/magic';

@@ -6,7 +6,7 @@
 import { projeterLesEtats } from '../engine/conditions';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { openAttackCascade } from './combatFlow';
+import { openAttackCascade } from './combat/attaque';
 import { actionALaClotureDeLaFrenesie, deDeCombat, franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';

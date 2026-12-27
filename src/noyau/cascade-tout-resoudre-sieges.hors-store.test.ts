@@ -11,7 +11,7 @@ import { initialNet, type BattleState } from './etat';
 import { initialFields } from './stateFields';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { startCascade } from './cascade';
-import { approachFearTrigger } from './combatFlow';
+import { approachFearTrigger } from './combat/tourPilote';
 import { seedBattleRng } from './battleRng';
 import { TOUT_RESOUDRE } from './combatAuto';
 import { cleDuGeste } from './modalArbiter';

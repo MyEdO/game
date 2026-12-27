@@ -18,7 +18,8 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { garanti } from '../lib/garanti';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { offresDeLActif, refusDeFocalisation } from './actionRegistry';
-import { counterspellCandidates, refusDuLancer } from './combatFlow';
+import { counterspellCandidates } from './combat/contreSort';
+import { refusDuLancer } from './combat/incantation';
 import { voileDuLieu } from './meteoDuLieu';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 

@@ -29,16 +29,11 @@ import {
   stakeFormSchema,
   statutDesGainsSchema,
 } from '../grammaire/valeurs';
-import {
-  REGIMES_DU_MONDE,
-  executeesDe,
-  mecaniqueDe,
-  prixDActiviteSchema,
-  REGIMES_DES_HEROS_VISES,
-  stageOutcomeSchema,
-  testFixeSchema,
-  conditionAuxKinds,
-} from '../grammaire/mecanique';
+import { REGIMES_DU_MONDE, REGIMES_DES_HEROS_VISES } from '../grammaire/mecanique/regimes';
+import { executeesDe, mecaniqueDe } from '../grammaire/mecanique/opsRecursives';
+import { prixDActiviteSchema, stageOutcomeSchema } from '../grammaire/mecanique/valeursDOp';
+import { testFixeSchema } from '../grammaire/mecanique/tests';
+import { conditionAuxKinds } from '../grammaire/mecanique/conditions';
 import { activiteEnGeoleSchema, evasionSchema } from '../grammaire/geole';
 import { refuserLAccesMuet } from '../grammaire/acces';
 import { champsDuPrixEtDeLAcces, tempsDActiviteSchema } from '../grammaire/offre';

@@ -12,7 +12,8 @@ import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { buildAiInput, castSpell } from './combatFlow';
+import { buildAiInput } from './combat/vueIA';
+import { castSpell } from './combat/incantation';
 import { touchActors } from './combatOrParty';
 import { inBattleId, porteurParId } from './monde/combatants';
 

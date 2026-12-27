@@ -20,14 +20,14 @@ import type { Applique } from '../engine/faits';
 import type { Combatant } from '../engine/types';
 import { denouerLaRangee, type CascadeApplier } from './cascade';
 import { touchActors } from './combatOrParty';
-import type { Get, Set } from './flowTypes';
+import type { Get, Set as SetState } from './flowTypes';
 import { porteurParId } from './monde/combatants';
 import type { CascadeStep, CascadeStepMeta, BatchParticipant } from './pendings';
 import { bandRowOfStep, bandCommonMeta, bandStep, makeBandFactory } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 
 /** Les `kind` d'étape que cette fabrique regroupe — ceux dont l'applier exige des RANGÉES. */
-const COMBAT_END_KINDS: ReadonlySet<string> = new globalThis.Set(['maladieDeFinDeCombat', 'expositionALaCorruption', 'seuilDeCorruption']);
+const COMBAT_END_KINDS: ReadonlySet<string> = new Set(['maladieDeFinDeCombat', 'expositionALaCorruption', 'seuilDeCorruption']);
 
 /** Discriminants d'ENTRÉE DE RÈGLE d'une étape de fin de combat, lus dans son `meta` : l'entrée
  *  (`entry` — Infection post-critique vs Contagion vs suites d'opération), la maladie visée et le
@@ -122,7 +122,7 @@ export function bandesReunies(tenue: CascadeStep, neuve: CascadeStep): BuiltCasc
  * dans la fenêtre), jamais en bloc d'étape — deux porteurs ne partagent pas une issue.
  */
 export function bandeDeFinDeCombat(
-  rowFn: (get: Get, set: Set, band: CascadeStep, row: BatchParticipant, hero: Combatant, meta: CascadeStepMeta) => Applique,
+  rowFn: (get: Get, set: SetState, band: CascadeStep, row: BatchParticipant, hero: Combatant, meta: CascadeStepMeta) => Applique,
 ): CascadeApplier {
   return (get, set, step) => {
     if (!step.participants) return;

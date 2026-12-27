@@ -7,7 +7,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDe
 
 /**
  * Grimpant (LDB 85 l.160-162) : une créature à `traverse.climb`+`climbFullSpeed` (`EnemyTurnInput.env`,
- * le `moveEnv` du geste, posé par `combatFlow.buildAiInput`) exploite AUTOMATIQUEMENT
+ * le `moveEnv` du geste, posé par `combat/vueIA.buildAiInput`) exploite AUTOMATIQUEMENT
  * les cases atteignables par-delà une arête `WallSeg.climb` — aucun branchement par-nom, `chooseEnemyAction`
  * réutilise le MÊME `reach` que `path-climb.test.ts` valide au niveau BFS.
  */

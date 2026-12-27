@@ -14,7 +14,9 @@ import { familleDuRepere, idDe, mesureDuParse, recordDIds, reperesDuParse, decla
 import { idsDe } from '../catalogue/ids';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { INSTANCIABLE_PAR_ID } from './sousListes';
-import { famillesConstruites, gameOpSchema, refDEtatSchema } from './mecanique';
+import { famillesConstruites } from './mecanique/familles';
+import { gameOpSchema } from './mecanique/opsRecursives';
+import { refDEtatSchema } from './mecanique/valeursDOp';
 import { OBJETS_DU_PROJET, ouReserve } from './valeurs';
 import { declarationDEnfants, descendre } from './descente';
 import { IDS_PAR_ESPACE } from '../../_ids.generated';

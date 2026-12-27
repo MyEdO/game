@@ -1,7 +1,7 @@
 /**
  * Les OPTIONS du Désengagement (LDB 15 l.43-49 ; CRB 035 l.45-51), une par prédicat PUR. Chacune est la source unique que
  * lisent le gate `desengagement` (`noyau/actionRegistry.ts`), l'économie du tour (`noyau/turnEconomy.ts`)
- * et le flux (`startDisengage`, `noyau/combatFlow.ts`). Purs, ils ne lisent que l'acteur, son combat, le catalogue et sa scène,
+ * et le flux (`startDisengage`, `noyau/combat/deplacement.ts`). Purs, ils ne lisent que l'acteur, son combat, le catalogue et sa scène,
  * jamais le store ; ils importent du noyau `combat/advantagePool`, `combat/surnombre`, `mount` et `refusDuTour`.
  */
 import { elanDe, regleDElanJoue } from '../../engine/elan';
@@ -9,7 +9,7 @@ import { campOf } from '../../engine/relations';
 import type { Combatant } from '../../engine/types';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
-import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { possesses, testValue } from '../../engine/skills';
 import type { BattleState } from '../etat';
 import { type Scene } from '../monde/scene';

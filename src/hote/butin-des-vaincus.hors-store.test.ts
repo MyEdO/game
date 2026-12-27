@@ -29,7 +29,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { BOURSE_TRAPPING_ID } from '../engine/bourse';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { poserLeCombat } from '../noyau/combatOrParty.testkit';
-import { checkBattleOver } from '../noyau/combatFlow';
+import { checkBattleOver } from '../noyau/combat/finDeCombat';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDeFait, faitDeConnaissance } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';

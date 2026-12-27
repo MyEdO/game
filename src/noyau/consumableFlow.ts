@@ -80,7 +80,7 @@ import {
   jouerFlowEntier,
   MAIN_RENDUE,
 } from './combatEffects';
-import { ouvrirLesContagions } from './combatFlow';
+import { ouvrirLesContagions } from './combat/finDeCombat';
 import { touchActors } from './combatOrParty';
 import { estUnVerre, fireBoisson } from './triggeredEffects';
 import type { Get, Set as SetFn } from './flowTypes';

@@ -130,7 +130,7 @@ import { redigerLEntree } from '../hote/journal';
 import { t } from '../i18n';
 import { hasCoat } from '../engine/exposure';
 import { applyOps, entreeSansObjet } from '../engine/ops';
-import { checkBattleOver } from './combatFlow';
+import { checkBattleOver } from './combat/finDeCombat';
 import {
   modDuVoyageRapide,
   paliersDeVoyageRapide,
@@ -523,7 +523,7 @@ describe('#296 — state.vessel SOURCE UNIQUE de la coque de trajet (non-diverge
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
     set({ travelPlan: { ...plan, interrupted: true } }); // voyage interrompu, coque de trajet = état D'AVANT combat
     const intactMax = plan.vehicle!.wounds.max;
-    // `finalizeBattle` (combatFlow.ts) a déjà écrit la fin du combat naval sur `vessel.wounds` — la copie
+    // `finalizeBattle` (combat/finDeCombat.ts) a déjà écrit la fin du combat naval sur `vessel.wounds` — la copie
     // de travail embarquée dans `travelPlan.vehicle` n'a pas bougé (objet distinct de la coque de bataille).
     set({ vessel: { ...get().vessel!, wounds: { current: intactMax - 15, max: intactMax } } });
     expect(get().travelPlan!.vehicle!.wounds.current).not.toBe(intactMax - 15); // toujours périmée avant la reprise

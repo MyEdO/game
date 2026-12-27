@@ -6,7 +6,9 @@
 import { describe, expect, it } from 'vitest';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { advanceTurn, applyCast, etatDeTourNeuf, menerLeCouple } from './combatFlow';
+import { advanceTurn, applyCast } from './combat/enchainement';
+import { etatDeTourNeuf } from './combat/tour';
+import { menerLeCouple } from './combat/crochets';
 import { applyZoneCrossings } from './combatPlacement';
 import { emptyScene, type Scene } from './monde/scene';
 import { arriveeOccupee, moveEnv } from './monde/combatGeometry';

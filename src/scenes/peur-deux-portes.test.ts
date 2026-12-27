@@ -2,7 +2,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { fearSourceFor, agressifEnvers, sourceCombattant } from '../engine/psychology';
 import { psychDRAdjust } from '../engine/combat';
-import { collectRoundStartPsych, collectRoundEndPsych } from '../noyau/combatFlow';
+import { collectRoundStartPsych, collectRoundEndPsych } from '../noyau/combat/psychologie';
 import { testScene } from './test-fixture';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';

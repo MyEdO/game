@@ -18,7 +18,7 @@ import { sommeDesModificateursDR, type Combatant, type ItemInstance, type SkillI
 import { testValue } from '../engine/skills';
 import { cibleDuTest } from '../engine/tests';
 import { garanti } from '../lib/garanti';
-import { applyOups } from './combatFlow';
+import { applyOups } from './combat/oups';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import type { BattleState } from './etat';
 import { magieDuLieu } from './magieDuLieu';

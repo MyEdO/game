@@ -48,7 +48,7 @@ import type { DotationResolue } from '../../engine/items';
 import { individuDeRace } from '../monde/sceneNpc';
 import { generateName } from '../../engine/names';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
-import type { ExpertConnu, executantSchema } from '../../data/schemas/grammaire/mecanique';
+import type { ExpertConnu, executantSchema } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Sexe } from '../../data/schemas/grammaire/valeurs';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { careerLabelFor as carriereDansLeCatalogue } from '../../data/schemas/catalogue/libelles';
@@ -144,17 +144,19 @@ function nomDeLaPersonne(profil: string, id: string, des: SourceDeDes, cat: Cata
 /** Combien de noms se tirent avant d'en laisser deux pareils. */
 const NOMS_ESSAYES = 24;
 
-/** Le nom de la recrue de la fiche `f`, de la graine `graine` : tiré à la liste de l'embauche de sa créature, sinon à la banque de la
+/** Le nom de la recrue de la fiche `f`, de la graine `graine` : celui de la fiche si nul des héros `places` ne le porte, sinon tiré à la liste de l'embauche de sa créature, sinon à la banque de la
  *  race que nomme cette embauche, sinon de la sienne (`generateName`) ; un prénom et un surnom, à défaut un prénom, à défaut un nom, qu'aucun des héros `places` ne
- *  porte ; `null` sans rien où le tirer. PUR. MyEdO/game#7875 */
-export function nomDeLaRecrue(f: Pick<FicheDeCreature, 'ref' | 'sexe'>, graine: number, places: readonly Combatant[], cat: Catalogue): string | null {
+ *  porte ; celui de la fiche, ou `null`, sans rien où le tirer. PUR. MyEdO/game#7875 */
+export function nomDeLaRecrue(f: Pick<FicheDeCreature, 'ref' | 'sexe' | 'nom'>, graine: number, places: readonly Combatant[], cat: Catalogue): string | null {
   const embauche = entreeDe('creatures', f.ref, cat)?.embauche;
   const { noms, race } = embauche && ('noms' in embauche || 'race' in embauche) ? embauche : {};
   const individu = individuDuProfil(f.ref, cat);
   const banque = race?.id ?? individu?.race;
-  if (!noms && !banque) return null;
+  const portes = new Set<string>(places.map((h) => nomDe(h)));
+  if (f.nom !== undefined && !portes.has(f.nom)) return f.nom;
+  if (!noms && !banque) return f.nom ?? null;
   const prenom = (nom: string) => nom.split(' ')[0];
-  const portes = new Set<string>(places.map((h) => nomDe(h))), prenoms = new Set([...portes].map(prenom)), mots = new Set([...portes].flatMap((nom) => nom.split(' ')));
+  const prenoms = new Set([...portes].map(prenom)), mots = new Set([...portes].flatMap((nom) => nom.split(' ')));
   const essais = Array.from({ length: NOMS_ESSAYES }, (_, k) => (noms ? noms[(graine + k) % noms.length]
     : generateName(banque!, f.sexe ?? individu?.sexe ?? 'M', `${graine}/${k}`, sourceDeLaGraine, cat))).filter((nom) => nom !== null);
   return essais.find((nom) => !nom.split(' ').some((mot) => mots.has(mot))) ?? essais.find((nom) => !prenoms.has(prenom(nom))) ?? essais.find((nom) => !portes.has(nom)) ?? essais[0] ?? null;

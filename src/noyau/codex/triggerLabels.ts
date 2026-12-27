@@ -1,6 +1,6 @@
 import type { TriggeredEffect } from '../../engine/flowCore';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
-import { effectOnSchema, effectTriggerSchema } from '../../data/schemas/grammaire/mecanique';
+import { effectOnSchema, effectTriggerSchema } from '../../data/schemas/grammaire/mecanique/declencheurs';
 import { genreDArmeSchema, type PeriodeDHorloge } from '../../data/schemas/grammaire/valeurs';
 import { MINUTES_PER_DAY, estPeriodeDHorloge } from '../../engine/clock';
 import { pluriel, t } from '../../i18n';

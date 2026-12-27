@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { bestAdjacentReachable } from './combatFlow';
+import { bestAdjacentReachable } from './combat/deplacement';
 import type { Combatant } from '../engine/types';
 
 const corps = (x: number, y: number, footprint = 1) => ({ id: `c${x}-${y}`, pos: { x, y }, footprint }) as Combatant;

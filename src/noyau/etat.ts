@@ -10,7 +10,7 @@ import type { Geole, Gravite } from '../data/schemas/grammaire/justice';
 import type { GameOp } from '../engine/ops';
 import type { PlayerText } from '../i18n/playerText';
 import type { Abattu } from '../engine/abattus';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { TenueDeLaReserve } from '../engine/magic';
 import type { CauseDuDeces, Combatant, ItemInstance } from '../engine/types';
 import type { IssueDuGroupe } from '../engine/combat';
@@ -313,7 +313,7 @@ export interface BattleState {
   /** Le TOUR EN COURS de la clé `round:turn:id` (#1852, #3058, #3059) : la décision de l'IA s'il l'a décidé
    *  (`decide`, posé par `runEnemyAI` seul) et le geste différé de ce tour, de l'IA ou du joueur. Une clé différente de
    *  celle du tour courant = un enregistrement périmé. `armerLaSuite` est le seul armeur de sa suite, `jouerLaSuite`
-   *  sa seule garde, `maybeRunEnemyTurn` son seul point de reprise (`combatFlow.ts`). Porté par `battle` : il naît
+   *  sa seule garde, `maybeRunEnemyTurn` son seul point de reprise (`combat/enchainement.ts`). Porté par `battle` : il naît
    *  et meurt avec le combat. */
   tourEnCours?: TourEnCours;
   /** Les tireurs déjà passés de la boucle des Tirs rapides de l'IA (`runPreemptShots`) que le Destin suspend, repris par

@@ -21,7 +21,9 @@ import { catalogueDuBanc, JEU_DE_TEST, ouvrirLeBanc, SANS_DEROUTE, type Banc } f
 import { actionGate, offresDeLActif } from './actionRegistry';
 import { applyEffects } from './combatEffects';
 import { reculPerturbant, displaceSmaller } from './combatPlacement';
-import { attackEnv, crochetDePoussee, resolveMovement } from './combatFlow';
+import { attackEnv } from './combat/environnement';
+import { crochetDePoussee } from './combat/enchainement';
+import { resolveMovement } from './combat/deplacement';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { buildScene } from './mapSpec';
 import { attackGeomOfList, combatGeomOfList, corpsQuiPorte } from './mount';

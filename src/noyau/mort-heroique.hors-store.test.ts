@@ -4,19 +4,18 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { combatReduit } from './combatDeTest.testkit';
-import {
-  approachFearTrigger,
-  constaterLesMisesHorsDeCombat,
-  openRoundEndCascade,
-  openRoundStartPsych,
-  resolveFreeAttacks,
-  retenuParLaPeur,
-} from './combatFlow';
+import { approachFearTrigger } from './combat/tourPilote';
+import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
+import { openRoundEndCascade } from './combat/enchainement';
+import { openRoundStartPsych } from './combat/psychologie';
+import { resolveFreeAttacks } from './combat/gratuites';
+import { retenuParLaPeur } from './combat/deplacement';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { effetDeclencheHorsSourcesSchema, flowSchema, triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
+import { effetDeclencheHorsSourcesSchema } from '../data/schemas/grammaire/mecanique/usages';
+import { flowSchema, triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { fixtureText } from '../i18n/fixtureText';
 import { garanti } from '../lib/garanti';
 import { DECLENCHEURS_HORS_COMBAT } from '../engine/flowCore';

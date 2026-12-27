@@ -13,7 +13,7 @@ import { porteeEnCases } from '../engine/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { castSpell } from './combatFlow';
+import { castSpell } from './combat/incantation';
 import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
 

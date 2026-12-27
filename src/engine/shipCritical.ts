@@ -455,7 +455,7 @@ function crewHitVictims(hull: Combatant, exposes: Combatant[], crewTarget: CrewT
  *  - `ops` → conséquence CERTAINE, RENDUE (MSRC 07 l.82) ;
  *  - `test` → le nœud est RENDU (jamais roulé ici) : la porte canonique décide de la surface.
  * La branche d'ÉCHEC porte seule la conséquence (une réussite n'applique rien), verrouillé par
- * `echecSeulServi` (`grammaire/mecanique.ts`) ; c'est la porte qui la joue. PUR ; `des` désigne le poste ou l'occupant
+ * `echecSeulServi` (`grammaire/mecanique/`) ; c'est la porte qui la joue. PUR ; `des` désigne le poste ou l'occupant
  * parmi plusieurs (MDG 13 l.763 ; EDOC 07 l.347).
  */
 export function applyCrewHit(

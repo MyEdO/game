@@ -2,7 +2,7 @@
  * L'EXPOSITION à une Influence corruptrice en combat (#4202) : Test de Résistance ou de Calme (LDB 19 l.29),
  * Points selon le niveau et le DR (LDB 19 l.35 ; LDB 19 l.48 ; LDB 19 l.58). Les crochets de Corruption
  * (`corruptionFlow.crochetsDeCorruption`) sont installés aux portes qui tiennent l'état ; ce banc les joue
- * par le dispatch réel des armes du catalogue (`emitCombatEvent`, le MÊME appel que `combatFlow`), par la
+ * par le dispatch réel des armes du catalogue (`emitCombatEvent`, le MÊME appel que `combat/`), par la
  * porte d'une feuille (`applyLeafOps`) et par la reprise d'un contexte porté (`ctxRepris`).
  * Armes : ZI 13 l.205 (pistolet à malepierre) ; ZI 13 l.197 (canon ratling) ; ZI 13 l.201 (lance-maleflamme) ;
  * LRCC 21 l.19 (Atout Malepierre).
@@ -43,7 +43,7 @@ function setup(): { H: Combatant; E: Combatant } {
   return { H: b.combatants.find((c) => c.kind === 'heros')!, E: b.combatants.find((c) => c.kind === 'ennemi')! };
 }
 
-/** La touche (ou le Critique) telle que `combatFlow` l'émet : porteur, victime, arme, Blessures infligées. */
+/** La touche (ou le Critique) telle que `combat/` l'émet : porteur, victime, arme, Blessures infligées. */
 function frapper(evenement: 'onHit' | 'onCrit', attaquant: Combatant, victime: Combatant, weapon: Weapon, woundsDealt = 3): void {
   emitCombatEvent(evenement, {
     get, set: banc.setState, battle: get().battle!, self: attaquant, sink: (l) => get().ecrireAuJournal(l),

@@ -10,7 +10,7 @@ import { engage } from '../engine/engagement';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { MELEE, poser } from './combatDeTest.testkit';
-import { buildAiInput } from './combatFlow';
+import { buildAiInput } from './combat/vueIA';
 import { decisionNotee, type DecisionDeLIA } from './monde/ai';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 

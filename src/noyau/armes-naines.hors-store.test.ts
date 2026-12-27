@@ -12,7 +12,8 @@ import { composerLeJeu } from '../hote/catalogue';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { attackerFumbled, openAttackCascade } from './combatFlow';
+import { attackerFumbled } from './combat/focalisation';
+import { openAttackCascade } from './combat/attaque';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { fenetreDAttaque } from './fenetreDAttaque';
 

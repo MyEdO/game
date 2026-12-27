@@ -62,7 +62,7 @@ export interface ItemCapabilities {
    *  période avec pénalité de -20). Lue par-objet (`itemCapability`), pas gatée sur le port : l'arme est
    *  fixée à la main qui la tient. */
   disarmImmune?: boolean;
-  /** Objet lancé détruit, qui ne tombe pas au sol (`appliquerLaTouche`, `noyau/combatFlow.ts`). #4330 */
+  /** Objet lancé détruit, qui ne tombe pas au sol (`appliquerLaTouche`, `noyau/combat/enchainement.ts`). #4330 */
   detruitAuLancer?: boolean;
   /** Employé contre une porte ou un mur, il en vient à bout (`enfoncerUnePorte.ts`). VDM 03 l.752 */
   dissoutLObstacle?: boolean;
@@ -70,7 +70,7 @@ export interface ItemCapabilities {
   armureDeMonture?: boolean;
   /** Arme à corde séparable (Lance-harpon, ADE II 02 l.720 : « Si la corde est séparée de la flèche, la
    *  portée passe à 60 et l'arme ne possède plus l'Atout Immobilisante ») — active le mode de tir
-   *  `WeaponContext.harpoonRopeCut` (`effectiveWeapon`, `noyau/combatFlow.ts` `weaponContextOf`), choisi
+   *  `WeaponContext.harpoonRopeCut` (`effectiveWeapon`, `noyau/combat/arme.ts` `weaponContextOf`), choisi
    *  par le joueur avant le jet (`PendingAttack.harpoonRopeCut`). Lue par-objet (`itemCapability`). */
   ropeMode?: boolean;
   /** Contenant d'eau (Outre à eau, LDB 64 l.18 / Seau, LDB 67 l.59) : consommé par l'action de combat « Asperger

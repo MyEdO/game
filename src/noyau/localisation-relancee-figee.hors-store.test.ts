@@ -3,7 +3,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { openAttackCascade } from './combatFlow';
+import { openAttackCascade } from './combat/attaque';
 import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';

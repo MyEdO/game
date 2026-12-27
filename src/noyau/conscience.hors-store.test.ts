@@ -5,7 +5,7 @@ import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './ba
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { fireTurnEndTriggers } from './combat/turnHooks';
 import { deDeCombat } from './ouvertureDuTour.testkit';
-import { runEnemyAI } from './combatFlow';
+import { runEnemyAI } from './combat/enchainement';
 import { ficheDuCombattant } from './ficheDuPorteur';
 import { emptyScene } from './monde/scene';
 import { testScene } from '../scenes/test-fixture';

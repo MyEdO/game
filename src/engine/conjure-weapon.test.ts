@@ -7,7 +7,7 @@ import { effectiveWeaponDamage } from './weaponDamage';
 import { damageString, itemFromTrappingById, isShieldItem, isUnarmed } from './items';
 import { findSpellById, findTrappingById, trappings } from '../data';
 import { schema as catalogueDesSorts } from '../data/schemas/defs/spells';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { versDisque } from '../data/schemas/grammaire/prose';
 import { conjureFormOptions } from './conjuredWeapons';
 import { runPureFlowLines } from '../noyau/combat/flowEval';

@@ -3,12 +3,9 @@
 import { z } from 'zod';
 import { COUCHES_DE_PAYSAGE } from '../paysages';
 import { structureDuDomaine } from './interne/domaine';
-import {
-  executeesDe,
-  mecaniqueDe,
-  REGIMES_DES_EFFETS_DECLENCHES,
-  coutEnReserveSchema,
-} from './mecanique';
+import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
+import { REGIMES_DES_EFFETS_DECLENCHES } from './mecanique/regimes';
+import { coutEnReserveSchema } from './mecanique/valeursDOp';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 import {
   raffinementDeCatalogue,

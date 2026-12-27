@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { findEffectTableById } from '../data/effectTables';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';

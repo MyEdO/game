@@ -6,7 +6,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
-import { checkBattleOver } from '../noyau/combatFlow';
+import { checkBattleOver } from '../noyau/combat/finDeCombat';
 import { emptyScene } from '../noyau/monde/scene';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { COND } from '../engine/conditions';

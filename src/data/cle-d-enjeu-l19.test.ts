@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { STAKES, combatStakeRef, flowStakeRef, nightStakeRef, resolveStake, voyageStakeRef } from './index';
 import type { z } from 'zod';
-import { catalogStakeSchema, flowTestSchema, stakeRefSchema } from './schemas/grammaire/mecanique';
+import { catalogStakeSchema, flowTestSchema, stakeRefSchema } from './schemas/grammaire/mecanique/tests';
 import { sceneFlowSchema } from './schemas/defs-scenes/effets';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import seaEvents from './sea-events.json';

@@ -10,7 +10,7 @@ import { RefIrresoluble, spawnEnemy } from './monde/spawn';
 import { ficheDEntite, FicheAbsente } from './monde/sceneNpc';
 import type { SceneEntity } from './monde/scene';
 import type { Combatant } from '../engine/types';
-import { inFiringBand } from './combatFlow';
+import { inFiringBand } from './combat/oups';
 import { weaponLoaded } from '../engine/weaponLoad';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { sourceDeLaGraine } from './rollSeam';

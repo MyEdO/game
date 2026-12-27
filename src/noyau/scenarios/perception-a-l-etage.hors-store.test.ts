@@ -3,7 +3,7 @@ import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { heroDuDuel, ouvrirLeDuel } from '../combatDeTest.testkit';
 import { avecRencontres } from '../monde/encounterAuthoring';
 import { sceneDeScenarioPosee } from '../../scenes/fixtures/scenesPosees.testkit';
-import { buildAiInput } from '../combatFlow';
+import { buildAiInput } from '../combat/vueIA';
 import { chooseEnemyAction, consumeAiRanking, setAiTrace } from '../monde/ai';
 import type { CustomStatblock } from '../../engine/statblock';
 import type { Weapon } from '../../engine/types';

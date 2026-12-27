@@ -20,7 +20,7 @@ import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { jouerLesFinsDEffet, runCombatFlow } from './combat/triggeredTest';
 import { donnerUnTourNeuf, heroFaceAUnEnnemi } from './combatDeTest.testkit';
-import { applyCast, franchirLeTour } from './combatFlow';
+import { applyCast, franchirLeTour } from './combat/enchainement';
 import { fireTriggers, sourcesDEtats } from './triggeredEffects';
 import { PASSE } from './laissezPasser.testkit';
 

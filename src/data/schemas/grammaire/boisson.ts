@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { listeSansCle } from './liste-sans-cle';
-import { executeesDe } from './mecanique';
+import { executeesDe } from './mecanique/opsRecursives';
 import { nommerChamps } from './meta';
 import { charKeySchema, drunkennessOutcomeSchema } from './valeurs';
 

@@ -17,7 +17,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { runFlow } from './combatEffects';
-import { castCommitZone } from './combatFlow';
+import { castCommitZone } from './combat/enchainement';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { applyZoneCrossings } from './combatPlacement';
 import { avecLaPosition } from './compagnies';

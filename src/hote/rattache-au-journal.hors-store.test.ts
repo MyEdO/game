@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { applyCriticalToTarget } from '../noyau/combatFlow';
+import { applyCriticalToTarget } from '../noyau/combat/critique';
 import { journaliser } from '../noyau/combatLog';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { seedBattleRng } from '../noyau/battleRng';

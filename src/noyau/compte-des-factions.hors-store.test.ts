@@ -12,7 +12,7 @@ import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue'
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { evalCondition } from '../engine/flowCore';
-import type { Condition } from '../data/schemas/grammaire/mecanique';
+import type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
 import { garanti } from '../lib/garanti';
 import { jeuBranche } from './branchement';
 import { jouerFlowEntier, runFlow } from './combatEffects';

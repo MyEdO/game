@@ -5,7 +5,7 @@
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction, type EnemyTurnInput } from './ai';
-import { aiApproachPlan } from '../combatFlow';
+import { aiApproachPlan } from '../combat/deplacement';
 import { engage } from '../../engine/engagement';
 import { emptyScene } from './scene';
 import type { Combatant, Weapon } from '../../engine/types';

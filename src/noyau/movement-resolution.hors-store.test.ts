@@ -5,7 +5,7 @@ import { createHero } from '../engine/character';
 import { effectiveMovement } from '../engine/encumbrance';
 import { testScene } from '../scenes/test-fixture';
 import { bus, EVT } from './bus';
-import { resolveMovement } from './combatFlow';
+import { resolveMovement } from './combat/deplacement';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 
 let banc: Banc;

@@ -1,6 +1,6 @@
 /**
  * CE QU'UNE OP CHANGE À SON PORTEUR, sans référence à une autre op : ses réserves et ses Blessures (`attrMod`), le premier effet évité (`premierEvite`), sa Caractéristique perdue (`charDamage`), l'acquis perdu
- * (`perdreUnAcquis`), son Mouvement (`moveMod`) ; et les champs que plusieurs ops partagent, leur milieu et leur échéance. Lus par `mecanique.ts`.
+ * (`perdreUnAcquis`), son Mouvement (`moveMod`) ; et les champs que plusieurs ops partagent, leur milieu et leur échéance. Lus par `mecanique/`.
  */
 import { z } from 'zod';
 import { nommerChamps, variante } from './meta';

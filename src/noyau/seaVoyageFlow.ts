@@ -336,7 +336,7 @@ import { appliquerAuNavire, faitsDesVivres, lierLesRetoursDesMarins, navireVise,
 import type { PlayerText } from '../i18n/playerText';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { tablesPosees, type FragmentDeTables, type GenreDEtape, type PartDeTable } from './tablesPosees';
-import { refusDuLancer } from './combatFlow';
+import { refusDuLancer } from './combat/incantation';
 import { nomDe } from '../engine/nom';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { talentQuiDispense } from '../engine/talentsPossedes';

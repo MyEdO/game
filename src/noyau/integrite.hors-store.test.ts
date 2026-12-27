@@ -4,7 +4,8 @@
  * LSS 38 l.78-118
  */
 import { describe, it, expect } from 'vitest';
-import { applyAttackResult, resolveAttack } from './combatFlow';
+import { applyAttackResult } from './combat/enchainement';
+import { resolveAttack } from './combat/resolution';
 import { poserBattleRng } from './battleRng';
 import { runCombatFlow } from './combat/triggeredTest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

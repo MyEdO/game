@@ -31,7 +31,7 @@ vignettes des arrêts ; `sources/voyage/navale.js` la mer du combat et les voile
 silhouettes, sa feuille `dossier.css`), sur l'entité `dossier/<uid>` que l'hôte ouvre à la fiche (`fiche.objet`,
 `dossierDeLaFiche` de `src/hote/fiche.ts`), le groupe au bandeau du kit (`hotes/kit/bandeau.ts`).
 
-Textes repris du jeu : libellés de `src/i18n/messages/fr.ts` (« Arrivée à {lieu} », « Voyage de {duree}. »
+Textes repris du jeu : libellés de `src/i18n/messages/fr/` (« Arrivée à {lieu} », « Voyage de {duree}. »
 l.3151-3167 ; « Journée de descente », « Navigation », « Vent de côté capté » l.3223-3281 ; « Journée en mer »,
 « Progression », « Coque », « Moral » l.3480-3539) ; rôles et compétences de `src/data/crew-roles.json` ; profil et
 traits de la Cogue de `src/data/vehicles.json` et `src/data/naval-traits.json` (la phrase mécanique de chaque trait,
@@ -292,7 +292,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
 - À valider : le virage par crans de 45° et ses libellés (« Bâbord 45° », « Cap tenu », « Tribord 45° ») ; les
   rangées listées à droite, chacune lancée à son tour ; le navire adverse dans l'ordre avec sa Coque en barre ; cases
   dorées pour l'avance possible, cases rouges pour le bord où porte la batterie adverse ; lignes du journal
-  réécrites (le jeu écrit « Bordée {side} de {ship} sur {target}… », `fr.ts:1943-1949`) ; le tour de Mira hors
+  réécrites (le jeu écrit « Bordée {side} de {ship} sur {target}… ») ; le tour de Mira hors
   manœuvre (plaques « Manœuvrer », « Bordée », « Attaque ») n'est plus l'image ; la Distance de course-poursuite
   (MDG 13 l.354-403) se joue pendant la traversée, son écran est `course-poursuite-en-mer`.
 

@@ -14,7 +14,11 @@ import { catalogueDuBanc, catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Ba
 import { poserBattleRng } from './battleRng';
 import { bus, EVT, type ChargeDAttaque } from './bus';
 import { draineCascade } from './cascade.testkit';
-import { buildAiInput, applyAttackResult, castCommitZone, finalizeBattle, openAttackCascade, previewAttack, previewCast } from './combatFlow';
+import { buildAiInput } from './combat/vueIA';
+import { applyAttackResult, castCommitZone } from './combat/enchainement';
+import { finalizeBattle } from './combat/finDeCombat';
+import { openAttackCascade } from './combat/attaque';
+import { previewAttack, previewCast } from './combat/apercu';
 import { armesDuCombattant } from './equipementDessine';
 import type { BattleState } from './etat';
 import { fenetreDAttaque } from './fenetreDAttaque';

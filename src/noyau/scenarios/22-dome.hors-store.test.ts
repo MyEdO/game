@@ -3,7 +3,7 @@ import { donnerUnTourNeuf } from '../combatDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/22-dome';
-import { applyAttackResult, runEnemyAI, applyCast } from '../../noyau/combatFlow';
+import { applyAttackResult, runEnemyAI, applyCast } from '../combat/enchainement';
 import { findSpellById } from '../../data';
 import type { CastResult } from '../../engine/magic';
 import { seedBattleRng } from '../../noyau/battleRng';

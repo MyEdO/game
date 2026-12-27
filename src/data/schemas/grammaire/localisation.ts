@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
 import { structureDuDomaine } from './interne/domaine';
-import { jetSchema, sujetDuJetSchema } from './mecanique';
+import { jetSchema, sujetDuJetSchema } from './mecanique/valeursDOp';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 import { recordDIds, ref } from './ref';
 import { difficultySchema, enumNomme, formulaSchema, hitLocationSchema, plageOuverteSchema, plageSchema, shipSizeSchema, tirageSchema } from './valeurs';

@@ -21,7 +21,8 @@ import {
 } from '../monde/scene';
 import { lineOfSightCover } from '../monde/lineOfSight';
 import { aretesA } from '../monde/wallIndex';
-import { attackEnv, attackPlan } from '../combatFlow';
+import { attackEnv } from '../combat/environnement';
+import { attackPlan } from '../combat/resolution';
 import { cliquerSurLeCombattant } from '../combatOrParty';
 import { effectifAuContactParmi } from '../combat/surnombre';
 import { isStructure } from '../../engine/structures';

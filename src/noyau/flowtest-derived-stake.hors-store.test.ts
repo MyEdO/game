@@ -395,7 +395,7 @@ describe('#1262 V2 L6d — TOUT `FlowTest` de la donnée dit ce qui se joue', ()
   });
 
   /** Natures sans `case` dans `findById` (#2820) : l'enjeu dérivé nomme le libellé de la fiche, lu par
-   *  `entreeDeCategorie` — la règle de l'Empoignade (`GRAPPLE_SOURCE`, `combatFlow.ts`), une Activité,
+   *  `entreeDeCategorie` — la règle de l'Empoignade (`GRAPPLE_SOURCE`, `combat/deplacement.ts`), une Activité,
    *  un jeu de taverne. */
   it.each([
     ['regle', 'empoignade', regles],

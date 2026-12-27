@@ -17,7 +17,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { lancerLeScenario } from './lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios';
-import { advanceTurn } from './combatFlow';
+import { advanceTurn } from './combat/enchainement';
 import { armeADistanceParDefaut, estVerbeDeLaBarre, etatDeLaBarre, offresDeLActif, refusDuGeste } from './actionRegistry';
 import { seedBattleRng } from './battleRng';
 import { mountablesNear } from './mount';

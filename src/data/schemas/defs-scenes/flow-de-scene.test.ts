@@ -9,7 +9,9 @@
  * La `Condition`, elle, est bien PARTAGÉE (même algèbre des deux côtés).
  */
 import { describe, it, expect } from 'vitest';
-import { flowSchema, conditionSchema, mecaniqueDe, REGIMES_DE_SCENE } from '../grammaire/mecanique';
+import { flowSchema, mecaniqueDe } from '../grammaire/mecanique/opsRecursives';
+import { conditionSchema } from '../grammaire/mecanique/conditions';
+import { REGIMES_DE_SCENE } from '../grammaire/mecanique/regimes';
 import { effectSchema, sceneFlowSchema } from './effets';
 import { feuillesDo } from './feuillesDo.testkit';
 import paquetDeTest from '../../../scenes/fixtures/paquet-de-test.json';
@@ -72,7 +74,7 @@ describe.each([
 });
 
 /**
- * Le nœud `test` est déclaré UNE fois (`noeudTest`, `grammaire/mecanique.ts`) et paramétré par sa
+ * Le nœud `test` est déclaré UNE fois (`noeudTest`, `grammaire/mecanique/tests.ts`) et paramétré par sa
  * branche : les deux instances du Flow en reçoivent la MÊME forme (#1657). Ce contrat est POSITIF et
  * SYMÉTRIQUE — il nomme les clés attendues des deux côtés et refuse la clé inconnue des deux côtés :
  * une clé renommée dans la fabrique fait rougir les deux, jamais un seul.

@@ -29,18 +29,14 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import type { Applique } from '../engine/faits';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import {
-  applyCast,
-  buildAiInput,
-  previewAttack,
-  refusDeLApercu,
-  castTargetBlock,
-  checkBattleOver,
-  ciblesDuBalayage,
-  cleaveTargets,
-  leverLeSort,
-  sortsDissipables,
-} from './combatFlow';
+import { applyCast } from './combat/enchainement';
+import { buildAiInput } from './combat/vueIA';
+import { previewAttack } from './combat/apercu';
+import { refusDeLApercu } from './combat/resolution';
+import { castTargetBlock, sortsDissipables } from './combat/incantation';
+import { checkBattleOver } from './combat/finDeCombat';
+import { ciblesDuBalayage, cleaveTargets } from './combat/attaque';
+import { leverLeSort } from './combat/etapes';
 import { ATTACK_MODE } from './targetingModes';
 import { runCombatHooks } from './combatHooks';
 import { combatantClickActs, touchActors } from './combatOrParty';

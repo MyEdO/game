@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { listeCle } from '../grammaire/collection-cle';
-import { conditionSchema } from '../grammaire/mecanique';
+import { conditionSchema } from '../grammaire/mecanique/conditions';
 import { accesDOptionSchema, augmentationsDOptionSchema, rangeeDOptionSchema } from '../grammaire/optionDeCreation';
 import { ref } from '../grammaire/ref';
 import { ecartsDeCouverture } from '../grammaire/valeurs';

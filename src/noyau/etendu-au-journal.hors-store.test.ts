@@ -13,7 +13,7 @@ import {
   draineCascade,
   tomberLesDes,
 } from './cascade.testkit';
-import { franchirLeTour, openRoundEndCascade } from './combatFlow';
+import { franchirLeTour, openRoundEndCascade } from './combat/enchainement';
 import { testScene } from '../scenes/test-fixture';
 import { imposerLesD100 } from './battleRng.testkit';
 import { seedBattleRng } from './battleRng';

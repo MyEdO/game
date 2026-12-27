@@ -16,7 +16,7 @@ import {
   type TableStepDef,
 } from './cascade';
 import { spyApplier } from './cascade.testkit';
-import { STRUCTURE_CRIT_TABLE } from './combatFlow';
+import { STRUCTURE_CRIT_TABLE } from './combat/critique';
 import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structureCriticals';
 import { stripBookMarker, hasBookMarker } from '../data/bookMarker';
 import { combatStakeRef, resolveStake } from '../data';

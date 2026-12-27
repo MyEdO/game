@@ -38,7 +38,7 @@ import { INSTANCIABLE_PAR_ID } from './schemas/grammaire/sousListes';
 import { idsDeLaSousListe } from './schemas/catalogue/ids';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { giveTrappingSchema } from './schemas/defs-scenes/effets';
-import { gameOpSchema } from './schemas/grammaire/mecanique';
+import { gameOpSchema } from './schemas/grammaire/mecanique/opsRecursives';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { desDe } from '../engine/dice.testkit';
 

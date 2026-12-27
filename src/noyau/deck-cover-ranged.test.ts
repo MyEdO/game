@@ -1,7 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { ligneDeRegle, refDeRegle } from '../engine/reglesChiffrees';
 import { describe, it, expect } from 'vitest';
-import { attackEnv } from './combatFlow';
+import { attackEnv } from './combat/environnement';
 import type { Get } from './flowTypes';
 import type { Combatant, Weapon, ShipPoste } from '../engine/types';
 import type { Scene } from './monde/scene';

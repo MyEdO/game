@@ -1,7 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { openCombatEndCascade } from './combatFlow';
+import { openCombatEndCascade } from './combat/finDeCombat';
 import { applyEffects } from './combatEffects';
 import { gainCorruption } from './corruptionFlow';
 import { seedBattleRng } from './battleRng';

@@ -10,15 +10,12 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { elanFixe } from '../engine/elan.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import {
-  approachFearTrigger,
-  declarerLaCharge,
-  ouvertureDeLaDissipation,
-  etapeDeFrenesie,
-  finishPlayerAction,
-  resolveFreeAttacks,
-  runEnemyAI,
-} from './combatFlow';
+import { approachFearTrigger } from './combat/tourPilote';
+import { declarerLaCharge, resolveFreeAttacks } from './combat/gratuites';
+import { ouvertureDeLaDissipation } from './combat/contreSort';
+import { etapeDeFrenesie } from './combat/etapes';
+import { finishPlayerAction } from './combat/finDeCombat';
+import { runEnemyAI } from './combat/enchainement';
 import { ouvrirLEtape } from './rollSeam';
 import { entiteDeLaLigne } from './combatLog';
 import { heroDuDuel, ouvrirLeCombat, poser } from './combatDeTest.testkit';

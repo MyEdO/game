@@ -3,6 +3,7 @@
  * elle (`leveUneRecrue`) ou les cherche hors de ses rangs (`recruesCherchees`), et ce qu'elle répond à qui veut partir avec
  * elle (`refusDeLaCompagnie`). Lu par son pilote, son tour, ses affiches et l'écran du lieu.
  */
+import { nomDe } from '../engine/nom';
 import type { RaisonDuRefus } from '../engine/journal';
 import { travelActivitySpec, type ActivityDef } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -46,21 +47,21 @@ export const carriereDeLaRecrue = (r: Pick<RecrueDeCarriere<Livre>, 'carriere'>,
 const gabaritsDe = (f: Pick<PorteurDeFiche, 'gabarits'> | undefined): string => (f?.gabarits ?? []).map((g) => g.id).join(' ');
 
 /** Ce qui apparie un membre à la recrue `r` : la carrière d'une recrue de la création (`carriereDeLaRecrue`), la créature
- *  d'une recrue de la donnée (`Combatant.creatureId`), les gabarits de sa fiche, dans leur ordre, et le nom qu'elle porte. MyEdO/game#5958 ; CRB 113 ; MyEdO/game#7495 */
+ *  d'une recrue de la donnée (`Combatant.creatureId`) et les gabarits de sa fiche, dans leur ordre. MyEdO/game#5958 ; CRB 113 ; MyEdO/game#7495 */
 const appariement = (r: RecrueDuProfil<Livre>, cat: Catalogue): ((h: Combatant) => boolean) =>
-  'fiche' in r ? (h) => h.creatureId === r.fiche.ref && gabaritsDe(h.porteurDeFiche) === gabaritsDe(r.fiche) && (r.fiche.nom === undefined || h.label === r.fiche.nom) : (h) => h.career === carriereDeLaRecrue(r, cat);
+  'fiche' in r ? (h) => h.creatureId === r.fiche.ref && gabaritsDe(h.porteurDeFiche) === gabaritsDe(r.fiche) : (h) => h.career === carriereDeLaRecrue(r, cat);
 
 /** Les recrues du profil `p` qu'aucun des membres vivants `vivants` ne couvre, dans leur ordre, chacun couvrant une recrue qui
- *  l'apparie (`appariement`), et les membres `enPlus` qui n'en couvrent aucune. */
+ *  l'apparie (`appariement`), d'abord celle qui porte son nom, et les membres `enPlus` qui n'en couvrent aucune. */
 function rangsDuProfil(p: Pick<ProfilDeCompagnie<Livre>, 'recrues'>, vivants: readonly Combatant[], cat: Catalogue): { vides: RecrueDuProfil<Livre>[]; enPlus: Combatant[] } {
-  const enPlus = [...vivants];
-  const vides = p.recrues.filter((r) => {
-    const i = enPlus.findIndex(appariement(r, cat));
-    if (i < 0) return true;
-    enPlus.splice(i, 1);
-    return false;
-  });
-  return { vides, enPlus };
+  const enPlus = [...vivants], parNom = new Map<string, Combatant>(vivants.map((h) => [nomDe(h), h]));
+  const couvrir = (r: RecrueDuProfil<Livre>, h: Combatant | undefined): boolean => {
+    const i = h && appariement(r, cat)(h) ? enPlus.indexOf(h) : -1;
+    if (i >= 0) enPlus.splice(i, 1);
+    return i >= 0;
+  };
+  const anonymes = p.recrues.filter((r) => !('fiche' in r && r.fiche.nom !== undefined && couvrir(r, parNom.get(r.fiche.nom))));
+  return { vides: anonymes.filter((r) => !couvrir(r, enPlus.find(appariement(r, cat)))), enPlus };
 }
 
 /** Les recrues de la liste du profil `p` qu'aucun des vivants `vivants` ne couvre (`rangsDuProfil`). MyEdO/game#5958 ; MyEdO/game#5215 */

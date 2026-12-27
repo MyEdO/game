@@ -6,13 +6,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { jeterLeD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
-import {
-  applyAttackResult,
-  applyCriticalToTarget,
-  reprendreApresSauvegarde,
-  resolveAttack,
-  type ApplicationDuCoup,
-} from './combatFlow';
+import { applyAttackResult, reprendreApresSauvegarde } from './combat/enchainement';
+import { applyCriticalToTarget } from './combat/critique';
+import { resolveAttack } from './combat/resolution';
+import { type ApplicationDuCoup } from './combat/coup';
 import { resolveManeuver } from './combatManeuvers';
 import { butinDesVaincus, livrerLeButin } from './combatEffects';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';

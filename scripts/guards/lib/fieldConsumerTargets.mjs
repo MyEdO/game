@@ -8,20 +8,22 @@ import { nomDeNoeud } from '../../../src/data/schemas/grammaire/meta'
 import * as valeurs from '../../../src/data/schemas/grammaire/valeurs'
 import * as reference from '../../../src/data/schemas/grammaire/reference'
 import { talentDEspece } from '../../../src/data/schemas/grammaire/avancement'
-import * as mecanique from '../../../src/data/schemas/grammaire/mecanique'
+import * as conditions from '../../../src/data/schemas/grammaire/mecanique/conditions'
+import { flowTestSchema } from '../../../src/data/schemas/grammaire/mecanique/tests'
+import { shipCrewHitSchema, shipCritEntrySchema } from '../../../src/data/schemas/grammaire/mecanique/usages'
 import { sequelleDeMonteSchema } from '../../../src/data/schemas/grammaire/tablesDeVoyage'
 import { critEscalationSchema } from '../../../src/data/schemas/defs/criticals'
 import {
   propVolumeRecipeSchema, propPrimitiveSchema, propSeatSlotSchema, propPoint3Schema, propSize3Schema,
 } from '../../../src/data/schemas/defs/props'
 
-const FOYER_MECANIQUE = 'src/data/schemas/grammaire/mecanique.ts'
+const FOYER_DES_CONDITIONS = 'src/data/schemas/grammaire/mecanique/conditions.ts'
 const formesMecaniquesNommees = new Map()
-for (const schema of new Set(Object.values(mecanique))) {
+for (const schema of new Set(Object.values(conditions))) {
   const type = nomDeNoeud(schema)?.typeNomme
   if (!type) continue
   if (formesMecaniquesNommees.has(type)) throw new Error(`Deux formes mécaniques portent le type ${type}.`)
-  formesMecaniquesNommees.set(type, { schema, type, home: FOYER_MECANIQUE })
+  formesMecaniquesNommees.set(type, { schema, type, home: FOYER_DES_CONDITIONS })
 }
 
 /** `type` + `home` = l'IDENTITÉ de la cible : `scanFieldReads` résout la déclaration de ce type DANS
@@ -40,11 +42,11 @@ export const CIBLES_DE_GRAMMAIRE = [
   { schema: reference.trappingRefSchema, type: 'TrappingRef', home: 'src/data/schemas/grammaire/reference.ts' },
   { schema: talentDEspece, type: 'AdvancementRef', home: 'src/data/schemas/catalogue/libelles.ts' },
   { schema: valeurs.entityAppearanceSchema, type: 'EntityAppearance', home: 'src/engine/authoringAppearance.ts' },
-  { schema: mecanique.flowTestSchema, type: 'FlowTest', home: 'src/engine/flowCore.ts' },
+  { schema: flowTestSchema, type: 'FlowTest', home: 'src/engine/flowCore.ts' },
   ...formesMecaniquesNommees.values(),
   { schema: sequelleDeMonteSchema, type: 'MountIncidentEffects', home: 'src/engine/travelTables.ts' },
-  { schema: mecanique.shipCrewHitSchema, type: 'ShipCrewHit', home: 'src/data/schemas/catalogue/shipCriticals.ts' },
-  { schema: mecanique.shipCritEntrySchema, type: 'ShipCritEntry', home: 'src/data/schemas/catalogue/shipCriticals.ts' },
+  { schema: shipCrewHitSchema, type: 'ShipCrewHit', home: 'src/data/schemas/catalogue/shipCriticals.ts' },
+  { schema: shipCritEntrySchema, type: 'ShipCritEntry', home: 'src/data/schemas/catalogue/shipCriticals.ts' },
   { schema: propVolumeRecipeSchema, type: 'PropVolumeRecipe', home: 'src/data/schemas/props.types.ts' },
   { schema: propPrimitiveSchema, type: 'PropPrimitive', home: 'src/data/schemas/props.types.ts' },
   { schema: propSeatSlotSchema, type: 'PropSeatSlot', home: 'src/data/schemas/props.types.ts' },

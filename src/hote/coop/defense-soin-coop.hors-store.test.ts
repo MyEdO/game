@@ -10,7 +10,7 @@ import { FakeTransport } from './transport.testkit';
 import { HostSession, GuestSession } from './session';
 import { ouvrirLeBanc, type Banc } from '../../noyau/banc.testkit';
 import { appliquerLIntentionDUnSiege } from '../../noyau/intentionsDeSiege';
-import { openAttackCascade } from '../../noyau/combatFlow';
+import { openAttackCascade } from '../../noyau/combat/attaque';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { testScene } from '../../scenes/test-fixture';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../../noyau/coop';

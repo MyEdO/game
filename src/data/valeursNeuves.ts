@@ -4,7 +4,7 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import type { Catalogue } from './schemas/catalogue/catalogue';
 import { emptyStatblock as emptyStatblockSousCatalogue, recastSousCatalogue } from './schemas/catalogue/valeursNeuves';
 import type { FlowDeScene } from './schemas/defs-scenes/effets';
-import type { Condition } from './schemas/grammaire/mecanique';
+import type { Condition } from './schemas/grammaire/mecanique/conditions';
 
 export { CONDITION_TOUJOURS, ficheDeHerosDuPretire, recastSousCatalogue } from './schemas/catalogue/valeursNeuves';
 

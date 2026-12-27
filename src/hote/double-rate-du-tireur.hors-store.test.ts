@@ -7,7 +7,7 @@ import { catalogueDuJeu5e, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { imposerLesD100 } from '../noyau/battleRng.testkit';
 import { avanceEtapeCascade, poseSurDeNonTombe } from '../noyau/cascade.testkit';
 import { MELEE, poser } from '../noyau/combatDeTest.testkit';
-import { openAttackCascade } from '../noyau/combatFlow';
+import { openAttackCascade } from '../noyau/combat/attaque';
 import { t } from '../i18n';
 import { zonesDeLEcran } from './ecran';
 import { fenetreDuCombat } from './fenetreDeCombat';

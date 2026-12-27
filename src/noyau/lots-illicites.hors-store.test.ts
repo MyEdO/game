@@ -11,7 +11,7 @@ import { evalCondition, type Condition } from '../engine/flowCore';
 import { toBrass } from '../engine/money';
 import type { CargoLot } from '../engine/cargo';
 import type { GameOp } from '../engine/ops';
-import type { Prix } from '../data/schemas/grammaire/mecanique';
+import type { Prix } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { applyEffects } from './combatEffects';
 import { conditionCtxDe, resoudreLePrix } from './bourseFlow';
 import { avecLaPosition } from './compagnies';

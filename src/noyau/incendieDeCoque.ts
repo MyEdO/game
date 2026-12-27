@@ -24,7 +24,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { accueilDuMonde, pushStep } from './cascade';
 import { pousserPourLaCoque } from './critiqueDeNavire';
-import { payerLesActions } from './combatFlow';
+import { payerLesActions } from './combat/etapes';
 import { tientSonCamp } from './objectifDeBataille';
 import { touchActors } from './combatOrParty';
 import type { Get, Set } from './flowTypes';

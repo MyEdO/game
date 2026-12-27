@@ -2,7 +2,11 @@ import { nommerChamps } from '../grammaire/meta';
 /** LDB 20. */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { flowDuSymptomeSchema, hasConditionSchema, noeudTestFixe, passifsDe, sujetDuJetSchema, type SujetDuJet } from '../grammaire/mecanique';
+import { flowDuSymptomeSchema } from '../grammaire/mecanique/usages';
+import { hasConditionSchema } from '../grammaire/mecanique/conditions';
+import { noeudTestFixe } from '../grammaire/mecanique/tests';
+import { passifsDe } from '../grammaire/mecanique/opsRecursives';
+import { sujetDuJetSchema, type SujetDuJet } from '../grammaire/mecanique/valeursDOp';
 import { idDe, raffinementDeCatalogue, ref } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
 import { delaiDeMaladieSchema, difficultySchema, enumNomme } from '../grammaire/valeurs';

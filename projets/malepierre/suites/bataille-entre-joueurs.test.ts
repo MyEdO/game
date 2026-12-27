@@ -38,19 +38,13 @@ import { blessuresPosees } from '../../../src/engine/characteristics';
 import { campOf } from '../../../src/engine/relations';
 import { ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
 import { appliquerLIntentionDUnSiege, intentionAuJeu } from '../../../src/noyau/intentionsDeSiege';
-import {
-  applyMiscast,
-  attackEnv,
-  castSpell,
-  crochetsDInvocation,
-  heldGroundStanceBlock,
-  finishCombatEnd,
-  franchirLeTour,
-  hoteDIncantation,
-  intoCrowdStanceBlock,
-  openAttackCascade,
-  zoneSousLeCurseur,
-} from '../../../src/noyau/combatFlow';
+import { applyMiscast, franchirLeTour } from '../../../src/noyau/combat/enchainement';
+import { attackEnv } from '../../../src/noyau/combat/environnement';
+import { castSpell, hoteDIncantation, zoneSousLeCurseur } from '../../../src/noyau/combat/incantation';
+import { crochetsDInvocation } from '../../../src/noyau/combat/crochets';
+import { heldGroundStanceBlock, intoCrowdStanceBlock } from '../../../src/noyau/combat/defense';
+import { finishCombatEnd } from '../../../src/noyau/combat/finDeCombat';
+import { openAttackCascade } from '../../../src/noyau/combat/attaque';
 import { ev } from '../../../src/noyau/combatLog';
 import { fenetreDAttaque } from '../../../src/noyau/fenetreDAttaque';
 import type { PendingAttack } from '../../../src/noyau/pendings';
@@ -318,7 +312,7 @@ describe('la bataille entre deux joueurs', () => {
     const s = etat(ouvrirAuRepos(o, jeu));
     const morts = effectifDeLaCompagnie(s, bandes[0]).map((h) => h.id);
     const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: {
-      ...s, pendingCascade: null, suspendedCascades: [], net: { ...s.net, presence: { ...s.net.presence, [ANNA]: presence } },
+      ...s, pendingRoundStart: null, pendingCascade: null, suspendedCascades: [], net: { ...s.net, presence: { ...s.net.presence, [ANNA]: presence } },
       battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (morts.includes(c.id) ? { ...c, dead: true, wounds: { ...c.wounds, current: 0 } } : c)) },
     } });
     finishCombatEnd(banc.getState, banc.setState, 'defaite');

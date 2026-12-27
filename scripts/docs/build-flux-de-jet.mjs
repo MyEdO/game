@@ -280,7 +280,7 @@ Pour ajouter une étape de Test, un choix ou une conséquence :
 1. **L'étape mono à porteur fixé** se construit par \`monoStep\` (\`${site('src/noyau/rollSeam.ts', 'monoStep').site}\`), qui monte
    la ligne par \`rollStep\` ou reçoit celle de \`rollLine\` (\`src/noyau/ligneDeJet.ts\`). \`stake\` déclare l'enjeu,
    \`annulable\` rend l'étape annulable, \`meta.source\` porte l'entité du geste que lit le journal (#5876) et
-   \`requireSL\` le seuil de DR exigé. Modèles : \`etapeDeFrenesie\` (\`${site('src/noyau/combatFlow.ts', 'etapeDeFrenesie').site}\`) et l'étape
+   \`requireSL\` le seuil de DR exigé. Modèles : \`etapeDeFrenesie\` (\`${site('src/noyau/combat/etapes.ts', 'etapeDeFrenesie').site}\`) et l'étape
    \`liberation\` du verbe \`seRemettre\` (\`${site('src/noyau/combatSlice.ts', 'seRemettre').site}\`).
 2. **L'opposition** se fige à l'ouverture dans \`meta.opposed\` (\`OpposedFreeze\`, \`${site('src/noyau/pendings.ts', 'OpposedFreeze').site}\`),
    \`defenderMustWin\` compris quand le jeteur doit l'emporter. \`oppositionDeLEtape\` (\`${site('src/noyau/cascade.ts', 'oppositionDeLEtape').site}\`) la
@@ -297,9 +297,9 @@ Pour ajouter une étape de Test, un choix ou une conséquence :
    \`pushMono\`, \`pushChoice\` et \`pushBand\` (\`${site('src/noyau/rollSeam.ts', 'pushBand').site}\`) posent le but \`combat\` en dur : ils
    servent seulement à ajouter une étape à une cascade de combat en cours.
 6. **La conséquence** est un applier keyé par le genre de l'étape : le genre se déclare à \`GENRES_D_ETAPE\`
-   (\`${site('src/noyau/combatFlow.ts', 'GENRES_D_ETAPE').site}\`) et son corps à \`TABLES.appliers\` (\`${site('src/noyau/combatFlow.ts', 'TABLES').site}\`) du module ; la cascade
+   (\`${site('src/noyau/combat/registre.ts', 'GENRES_D_ETAPE').site}\`) et son corps à \`TABLES.appliers\` (\`${site('src/noyau/combat/registre.ts', 'TABLES').site}\`) du module ; la cascade
    l'appelle par genre (\`applierDe\`, \`${site('src/noyau/cascade.ts', 'applierDe').site}\`). Modèle : \`appliquerLaFrenesie\`
-   (\`${site('src/noyau/combatFlow.ts', 'appliquerLaFrenesie').site}\`).
+   (\`${site('src/noyau/combat/etapes.ts', 'appliquerLaFrenesie').site}\`).
 7. **Un réglage de l'étape** (la voie, les participants, l'issue…) se déclare à plat sous \`REGLAGES_DU_JET.cascade\`,
    une clé par concept, avec sa phase, sa portée et son offre, et se joue par le seul verbe
    \`jetRegler('cascade', reglage, valeur)\`.

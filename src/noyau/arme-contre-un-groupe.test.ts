@@ -9,7 +9,7 @@ import { resolveMelee } from '../engine/combat';
 import { hasQuality } from '../engine/qualities/dispatch';
 import { makeRNG } from '../engine/dice';
 import type { Weapon } from '../engine/types';
-import { firedWeapon } from './combatFlow';
+import { firedWeapon } from './combat/arme';
 import { creatureToCombatant } from './monde/spawn';
 import { desDe } from '../engine/dice.testkit';
 import { sourceDeLaGraine } from './rollSeam';

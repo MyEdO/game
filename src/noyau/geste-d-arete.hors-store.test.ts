@@ -9,7 +9,7 @@ import { placeCombatant } from './monde/spawn';
 import { testScene } from '../scenes/test-fixture';
 import { engage, disengageFrom } from '../engine/engagement';
 import { mountUp } from './mount';
-import { computeMoveReach, resolveMovement } from './combatFlow';
+import { computeMoveReach, resolveMovement } from './combat/deplacement';
 import { intentAllowedFor } from './netOwnership';
 import { appliquerLIntentionDUnSiege, GUEST_INTENTS } from './intentionsDeSiege';
 import { planFranchissement } from './fallMove';

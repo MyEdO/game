@@ -3,7 +3,7 @@ import { nommerChamps, metaDesChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { document, tableTiree } from '../grammaire/document';
 import { ecartsDuDeDeLaTable, enumNomme, plageSchema } from '../grammaire/valeurs';
-import { testFixeSchema, porteurDeTestFixe } from '../grammaire/mecanique';
+import { testFixeSchema, porteurDeTestFixe } from '../grammaire/mecanique/tests';
 import { idDe } from '../grammaire/ref';
 
 export const file = 'water-exposure.json';

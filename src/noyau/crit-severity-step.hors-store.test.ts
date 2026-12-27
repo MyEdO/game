@@ -1,7 +1,8 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyAttackResult, critSeverityDecl, CRIT_TABLE_IDS, STRUCTURE_CRIT_TABLE } from './combatFlow';
+import { applyAttackResult } from './combat/enchainement';
+import { critSeverityDecl, CRIT_TABLE_IDS, STRUCTURE_CRIT_TABLE } from './combat/critique';
 import { stepInteraction, rollTableStep, tableSpec, tableStepDef } from './cascade';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { seedBattleRng, battleRng } from './battleRng';

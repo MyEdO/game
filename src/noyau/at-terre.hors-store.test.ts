@@ -2,7 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult } from './combat/enchainement';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { hasCondition } from '../engine/conditions';

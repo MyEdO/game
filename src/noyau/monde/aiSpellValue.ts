@@ -163,7 +163,7 @@ import { contexteDeQuiSOppose, jeteurDuTest, resoudreFlowTest } from '../../engi
 import { chanceInterdite, contexteDesEtats, rawCombatTestBase, skillBaseValue, testValue, type SujetContextualise } from '../../engine/skills';
 import { determinationDe, reserveALIA, valeurDeLaReserve } from '../../engine/talentEffects';
 import { elanDe, poserLElan } from '../../engine/elan';
-import { deSaReserve, type CoutDuChoix } from '../../data/schemas/grammaire/mecanique';
+import { deSaReserve, type CoutDuChoix } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { prixSurLElan } from '../../engine/creatureAttacks';
 import { adversairesEngages } from '../combat/surnombre';
 import { adversairesADesigner } from './combatGeometry';

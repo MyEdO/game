@@ -33,7 +33,7 @@ import type {
   HitLocation,
 } from '../../engine/types';
 import { ctxDeLaDuree, type FormuleSansTirage, type GameOp, type OpPassive, type OpsCtx, type RaisonSansObjet } from '../../engine/ops';
-import type { FormuleParDR } from '../../data/schemas/grammaire/mecanique';
+import type { FormuleParDR } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { quantiteParDR, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
 import { EMPTY_FLOW, evalCondition, flowHasTest, type Condition, type Flow, type FlowTest } from '../../engine/flowCore';
 import { tickRound, type Duration } from '../../engine/duration';

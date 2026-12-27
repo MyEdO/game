@@ -10,15 +10,12 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, loadWeapon, recomputeLoadout } from '../engine/items';
 import { weaponLoaded } from '../engine/weaponLoad';
 import { ouvrirLeBanc } from './banc.testkit';
-import {
-  buildAiInput,
-  castTargetSightBlocked,
-  gaterLaPoudreAuDebutDuCombat,
-  previewAttack,
-  runEnemyAI,
-  stampEnvWeatherAtCombatStart,
-  tirerLaBordeeDeLIA,
-} from './combatFlow';
+import { buildAiInput } from './combat/vueIA';
+import { castTargetSightBlocked } from './combat/deplacement';
+import { gaterLaPoudreAuDebutDuCombat, stampEnvWeatherAtCombatStart } from './combat/meteo';
+import { previewAttack } from './combat/apercu';
+import { runEnemyAI } from './combat/enchainement';
+import { tirerLaBordeeDeLIA } from './combat/navireIA';
 import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import type { BattleState, Jeu } from './etat';

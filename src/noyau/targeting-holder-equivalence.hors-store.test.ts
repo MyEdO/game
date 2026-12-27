@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { TARGETING_HOLDERS, targetingHolder } from './targetingHolder';
 import { currentTargetingMode } from './targetingModes';
-import { placingZoneOf } from './combatFlow';
+import { placingZoneOf } from './combat/incantation';
 import { horsModalByPending } from './modalArbiter';
 import type { Jeu } from './etat';
 

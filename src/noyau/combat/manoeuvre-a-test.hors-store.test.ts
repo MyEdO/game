@@ -17,7 +17,7 @@ import { testScene } from '../../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { imposerLesD100, lesDesA } from '../battleRng.testkit';
 import { donnerUnTourNeuf, heroFaceAUnEnnemi, reluDans } from '../combatDeTest.testkit';
-import { jouerLaManoeuvreSansTest, jouerLaManoeuvre } from '../combatFlow';
+import { jouerLaManoeuvreSansTest, jouerLaManoeuvre } from './passive';
 import { cliquerSurLeCombattant } from '../combatOrParty';
 import { humanizeRefus } from '../codex/refus';
 import { issuesDeLaManoeuvre } from '../monde/aiSpellValue';

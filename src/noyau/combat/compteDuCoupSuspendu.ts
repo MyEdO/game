@@ -1,7 +1,7 @@
 /**
  * LE COMPTE d'un coup suspendu, PUR : arme, Projectile magique ou touche sans jet propre, relu sur la cible intacte. Lu par
- * l'application (`combatFlow`) et par la décision de l'automate (`combatAuto`, module feuille qui n'importe rien de
- * `combatFlow`).
+ * l'application (`combat/`) et par la décision de l'automate (`combatAuto`, module feuille qui n'importe rien de
+ * `combat/`).
  */
 import {
   apresDeviations,

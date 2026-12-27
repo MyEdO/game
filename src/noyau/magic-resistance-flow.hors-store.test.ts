@@ -4,7 +4,7 @@
  *  - Projectile : les Dégâts suivent le DR réduit, et le Martyr (`LDB 43 l.107`) encaisse ces Dégâts-là ;
  *  - Sort à État/durée : `ctx.issue` réduit → magnitude moindre ;
  *  - ZONE : le plus haut score du TALENT parmi les CIBLES du lancement vaut pour tout le lancement —
- *    un porteur présent sur le terrain mais non ciblé ne compte pas (`applyCast`, `combatFlow.ts`) ;
+ *    un porteur présent sur le terrain mais non ciblé ne compte pas (`applyCast`, `combat/enchainement.ts`) ;
  *  - NI par cible (sous-point #1007) : DR réduit sous le NI → le Sort n'affecte plus cette cible ;
  *  - DIFFÉRENTIEL : une cible sans résistance PROPRE ne bouge sur aucun de ces chemins, SAUF si un
  *    porteur du Talent figure parmi les cibles du lancement (clause de zone).
@@ -13,7 +13,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { applyCast } from './combatFlow';
+import { applyCast } from './combat/enchainement';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { emptyScene } from './monde/scene';
 

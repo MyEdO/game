@@ -13,7 +13,7 @@ import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { combatAdvanceBlocked } from './combatGate';
-import { buildAiInput } from './combatFlow';
+import { buildAiInput } from './combat/vueIA';
 import { gesteVoulu } from './gestesDeLIA';
 import { chooseEnemyAction, decisionNotee } from './monde/ai';
 import { tientLeTour } from './monde/combatants';

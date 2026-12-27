@@ -22,7 +22,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { computeChargeReach, computeRunReach, displayedReach } from './combatFlow';
+import { computeChargeReach, computeRunReach, displayedReach } from './combat/deplacement';
 import { intentReach, armedIntentPortee, porteesDuTour } from './localIntent';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { GUEST_INTENTS } from './intentionsDeSiege';

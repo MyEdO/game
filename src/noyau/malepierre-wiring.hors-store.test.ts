@@ -8,7 +8,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { castNearCorruption } from './combatFlow';
+import { castNearCorruption } from './combat/finDeCombat';
 import { FLOWS } from './rollFlowSpecs';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { itemFromTrappingById } from '../engine/items';

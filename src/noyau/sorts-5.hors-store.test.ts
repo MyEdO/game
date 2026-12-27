@@ -7,7 +7,10 @@ import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrir
 import { draineCascade } from './cascade.testkit';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { advanceTurn, applyCast, castTargetBlock, commitPlacedZone, effectiveSpellOf, etatDeTourNeuf } from './combatFlow';
+import { advanceTurn, applyCast, commitPlacedZone } from './combat/enchainement';
+import { castTargetBlock } from './combat/incantation';
+import { effectiveSpellOf } from './combat/surincantation';
+import { etatDeTourNeuf } from './combat/tour';
 import { barrieresContre } from './monde/combatGeometry';
 import { emptyScene, type Scene } from './monde/scene';
 import { discTiles } from './monde/zones';

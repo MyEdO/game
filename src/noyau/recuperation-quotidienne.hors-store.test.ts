@@ -13,7 +13,7 @@ import { catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { applyEffects } from './combatEffects';
-import { openCombatEndCascade } from './combatFlow';
+import { openCombatEndCascade } from './combat/finDeCombat';
 import { openRestNight, sleepParty, type PendingRest } from './restFlow';
 import { jetsDeCompetence } from '../engine/journal.testkit';
 

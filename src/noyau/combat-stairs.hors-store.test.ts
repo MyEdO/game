@@ -6,7 +6,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { placeCombatant } from './monde/spawn';
 import { testScene } from '../scenes/test-fixture';
-import { displayedReach, resolveMovement } from './combatFlow';
+import { displayedReach, resolveMovement } from './combat/deplacement';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

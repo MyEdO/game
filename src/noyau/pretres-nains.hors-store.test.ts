@@ -25,7 +25,7 @@ import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
-import { openAttackCascade } from './combatFlow';
+import { openAttackCascade } from './combat/attaque';
 import type { BattleState } from './etat';
 import { buildAdvancementView } from './monde/advancement';
 import { HORS_COMBAT } from './monde/planDuNiveau';

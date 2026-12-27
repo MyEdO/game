@@ -14,7 +14,7 @@
  *                      les `effects` de `traits.json` (substituée par `withArg`, noyau/triggeredEffects).
  *
  * EXCLUSION `miscast.json` (famille 3) : ses Formules portent le terme de Péché (`opsAuPecheSchema`,
- * `grammaire/mecanique.ts`), lié à l'expansion par `engine/miscast.ts::lierLesOps`. Ses `op` restent
+ * `grammaire/mecanique/opsRecursives.ts`), lié à l'expansion par `engine/miscast.ts::lierLesOps`. Ses `op` restent
  * vérifiés (famille 2).
  */
 import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../engine/indiceDeLInstance';
@@ -23,7 +23,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isValidFormula } from '../engine/ops';
 import { ICON_DEFS } from './schemas/icons';
-import { OP_DEFS } from './schemas/grammaire/mecanique';
+import { OP_DEFS } from './schemas/grammaire/mecanique/opsRecursives';
 import { sinPointsSchema } from './schemas/grammaire/valeurs';
 import { ACTIVITIES } from './index';
 import { ruleDef } from '../engine/policy';

@@ -7,7 +7,10 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { findActionById } from '../data/index';
 import { actionGate } from './actionRegistry';
-import { attackEnv, openAttackCascade, previewAttack, STANCE_BLOCK } from './combatFlow';
+import { attackEnv } from './combat/environnement';
+import { openAttackCascade } from './combat/attaque';
+import { previewAttack } from './combat/apercu';
+import { STANCE_BLOCK } from './combat/defense';
 import type { Combatant } from '../engine/types';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
@@ -162,7 +165,7 @@ describe('G5 — posture de tir pré-armée (`battle.stances`)', () => {
 
 /**
  * MATRICE kind × ARMABLE × GAIN (sonde du juge adversarial promue en contrat). `attackEnv` ne donne le
- * choix qu'au HÉROS (`combatFlow.ts`, « l'IA/ennemi (pas d'option) ») : un tireur piloté ne gagne RIEN
+ * choix qu'au HÉROS (`combat/defense.ts`, « l'IA/ennemi (pas d'option) ») : un tireur piloté ne gagne RIEN
  * à la posture, il ne doit donc ni pouvoir l'armer ni en payer le Mouvement.
  */
 describe('G5 — postures et KIND du tireur (parité stricte avec `attackEnv`)', () => {
@@ -314,6 +317,6 @@ describe('G5 — le prédicat de posture n’est recodé nulle part', () => {
       expect(lire(rel), `${rel} recode le prédicat de posture`).not.toMatch(/movementUsed\s*===\s*0/);
     }
     // … et le prédicat, lui, l'exprime bien (une garde qui ne mesure rien serait verte pour rien).
-    expect(lire('../noyau/combatFlow.ts')).toMatch(/battle\.movementUsed > 0/);
+    expect(lire('../noyau/combat/defense.ts')).toMatch(/battle\.movementUsed > 0/);
   });
 });

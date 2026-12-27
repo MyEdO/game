@@ -15,7 +15,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { reglesMaisonMutables } from './reglesMaison';
 import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
 import { resetRule, OPTIONAL_RULES } from '../engine/policy';
-import { resolveRoundBoundary } from './combatFlow';
+import { resolveRoundBoundary } from './combat/enchainement';
 import { createHero } from '../engine/character';
 import { findTrappingById } from '../data';
 import { itemFromTrappingById, itemFromTrappingRef, loadedAmmo, loadWeapon, recomputeLoadout, weaponFromItem, weaponWithAmmo } from '../engine/items';

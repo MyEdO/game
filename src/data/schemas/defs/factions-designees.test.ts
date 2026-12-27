@@ -7,7 +7,9 @@ import { describe, expect, it } from 'vitest';
 import { parserSousCatalogue } from '../catalogue/references';
 import { schema as factionsSchema } from './factions';
 import { mapPlaceSchema } from '../defs-scenes/worldmap';
-import { conditionSchema, mecaniqueDe, REGIMES_DU_MONDE } from '../grammaire/mecanique';
+import { conditionSchema } from '../grammaire/mecanique/conditions';
+import { mecaniqueDe } from '../grammaire/mecanique/opsRecursives';
+import { REGIMES_DU_MONDE } from '../grammaire/mecanique/regimes';
 import { bibliothequeAvecLesFactions, GUILDE, LIGUE } from '../../../engine/factionsDeTest.testkit';
 
 const CAT = bibliothequeAvecLesFactions();

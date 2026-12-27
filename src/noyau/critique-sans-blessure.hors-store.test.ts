@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { jouerLaFile } from './critiqueDeNavire.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { applyAttackResult, jouerLesTirsDeBordee } from './combatFlow';
+import { applyAttackResult, jouerLesTirsDeBordee } from './combat/enchainement';
 import { MAIN_RENDUE } from './combatEffects';
 import { draineCascade, tirerLesLocalisations } from './cascade.testkit';
 import { resolveVolley } from '../engine/volley';

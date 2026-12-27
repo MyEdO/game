@@ -69,11 +69,9 @@ import {
   axeDuCielSchema,
 } from '../../data/schemas/grammaire/valeurs';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
+import { capaciteDeCombatSchema, domaineDuChaosSchema, type EcartDeStatut } from '../../data/schemas/grammaire/mecanique/conditions';
 import {
-  capaciteDeCombatSchema,
   cibleObjetSchema,
-  domaineDuChaosSchema,
-  type EcartDeStatut,
   loseTurnWhatSchema,
   reserveVarieeSchema,
   cibleSelonLePorteurSchema,
@@ -83,7 +81,7 @@ import {
   champsRevelesSchema,
   natureDesLieuxSchema,
   stageOutcomeSchema,
-} from '../../data/schemas/grammaire/mecanique';
+} from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import {
   avecLArgument,
   optionDOffice,
@@ -179,9 +177,9 @@ import {
   type TenantDesigne,
   type CoutDuChoix,
   usageDeTestModSchema,
-  type PassifDInversion,
   type SujetDuJet,
-} from '../../data/schemas/grammaire/mecanique';
+} from '../../data/schemas/grammaire/mecanique/valeursDOp';
+import { type PassifDInversion } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { RefDeLieuEcrite } from '../../data/schemas/grammaire/lieu';
 import { libelleDElan } from '../../engine/elan';
 

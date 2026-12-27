@@ -70,7 +70,7 @@ même `sink`. `ctx.battle` est nullable : hors bataille (coup encaissé hors bat
 pas, (b) joue.
 
 **Mise hors de combat — un seul balayage (#5347).** `onZeroWounds`, `onSlain`, `onKill` et `onDeath` ne s'émettent qu'au
-balayage `constaterLesMisesHorsDeCombat` (`src/noyau/combatFlow.ts`), qui lit l'état et non le chemin : il est
+balayage `constaterLesMisesHorsDeCombat` (`src/noyau/combat/finDeCombat.ts`), qui lit l'état et non le chemin : il est
 appelé par `checkBattleOver`, avant le calcul de victoire, et à la fin de chaque verbe de premier niveau chez l'hôte
 (`appeler`, `src/noyau/partie.ts`), hors bataille compris. `onZeroWounds` part le premier, une fois par chute à 0 Blessure,
 hors de combat ou non (garde `zeroNotifie`, réarmée quand les Blessures remontent, #5578). `onSlain` part une fois par bascule de `isOutOfAction`
@@ -87,7 +87,7 @@ registre, où qu'elles soient. Il offre aussi le Destin d'une mort en suspens (`
 `fateSaveOrDie`) : une fenêtre pour un héros qu'un humain tient, la dépense d'office sinon ; jusqu'à ce choix, le porteur ne vit
 ni Round, ni nuit, ni jour (`attendSonDestin`), et la fin de partie attend (`checkPartyWiped`). LDB 17 l.29-32
 
-**Lien de vie (ADE3 70 l.49).** Après l'`onDeath` d'un propriétaire, `eprouverLeLien` (`src/noyau/combatFlow.ts`) émet
+**Lien de vie (ADE3 70 l.49).** Après l'`onDeath` d'un propriétaire, `eprouverLeLien` (`src/noyau/combat/critique.ts`) émet
 `onMortDuMaitre` sur ses bêtes ; l'`onDeath` d'une bête atteint son propriétaire par la cible `maitre`. Les deux lisent
 l'autre bout du lien par `autresDuLien` (`src/noyau/monde/combatants.ts`), en rencontre ou non. Le Trait qui porte
 `capabilities.lienDeVie` y ajoute le Trauma du survivant, sauf d'une mort par maladie (`Combatant.deces`), et, pour la
@@ -177,7 +177,7 @@ aucune entité, §3) — elle ÉMET l'événement, elle n'est pas convertie en h
 le contexte d'attaque riche — roll/arme/attaquant — qu'exige la résolution du Critique opposé).
 
 **Psychologie de combat — deux passes de Round, un collecteur par passe.** `collectRoundStartPsych` et
-`collectRoundEndPsych` (`noyau/combatFlow.ts`) énumèrent les Tests dus à tout combattant debout, face
+`collectRoundEndPsych` (`noyau/combat/psychologie.ts`) énumèrent les Tests dus à tout combattant debout, face
 aux sources qu'une passe lit une fois (`sourcesPsyEnVue` : combattants en Ligne de Vue, étiquette de la
 scène) ; `passeDePsy` route chaque rangée par `surfaceRow` : surfacée, elle rejoint une bande de la cascade ; sinon
 son jet sans pilote est résolu sur-le-champ par la même `resolveCombatPsychRow` (patron
@@ -203,10 +203,10 @@ Modèle de mort (RAW LDB 18, `engine/conditions.ts`) :
 - Passage Inconscient seulement quand `roundsAtZero > BE`, compteur avancé **1×/round** dans `tickDeath`,
   dans les deux modes de `combat-aa-blessures` (#1595 c.6219559935) ; jamais pour un objet inanimé (`isInanimate`).
 - Mort finalisée seulement si **Inconscient + 0 PB + `criticalWounds > BE`** (`inDeathCondition`),
-  vérifiée au franchissement de round (`resolveRoundBoundary`, `noyau/combatFlow.ts`).
+  vérifiée au franchissement de round (`resolveRoundBoundary`, `noyau/combat/enchainement.ts`).
 
-Côté IA (`noyau/monde/ai.ts`, `noyau/combatFlow.ts`) :
-- Le filtre `heroes` (plusieurs sites de `combatFlow.ts`) n'exclut que `!isOutOfAction` → un héros à
+Côté IA (`noyau/monde/ai.ts`, `noyau/combat/enchainement.ts`) :
+- Le filtre `heroes` (plusieurs sites de `combat/enchainement.ts`) n'exclut que `!isOutOfAction` → un héros à
   0 PB **conscient y reste** une cible valide.
 - L'IA cible par **menace composite** (`targetThreat`, `noyau/monde/ai.ts` : atteignabilité × fragilité ×
   danger — PAS un tri simple par PB). La fragilité (`1 + (PBmax−PBcourant)/PBmax`) double le score
@@ -214,7 +214,7 @@ Côté IA (`noyau/monde/ai.ts`, `noyau/combatFlow.ts`) :
   entre ennemis.
 
 ⇒ Un héros tombé à 0 reste conscient ~**BE rounds** (3-4), focalisé par **tous** les ennemis, chacun
-incrémentant `target.criticalWounds` (`noyau/combatFlow.ts`), **sans mourir** tant que la porte
+incrémentant `target.criticalWounds` (`noyau/combat/`), **sans mourir** tant que la porte
 (Inconscient ET `crit > BE`) n'est pas franchie, hors ligne mortelle du Tableau des Critiques.
 
 ### 4b. Suspecté (non clos par lecture statique) : « X est hors combat » puis ils continuent (#2661)

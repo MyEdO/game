@@ -126,7 +126,9 @@ import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { parcheminsDe, type ParcheminPorte } from '../engine/lecture';
 import { nomDuSort, refusDeLireAuGrimoire, sortsDuGrimoire } from '../engine/grimoire';
 import { combatAdvantageSkills } from '../engine/skillCombatApps';
-import { activeCombatant, placingZoneOf, runesAPortee, sortsDissipables, STANCE_BLOCK } from './combatFlow';
+import { activeCombatant } from './combat/arme';
+import { placingZoneOf, runesAPortee, sortsDissipables } from './combat/incantation';
+import { STANCE_BLOCK } from './combat/defense';
 import { voileDuLieu } from './meteoDuLieu';
 import type { VoileDeVue } from './monde/lineOfSight';
 import { placeAPrendre, sautEnMarche, stationsAPrendre, type StationAPrendre } from './stationABord';
@@ -508,7 +510,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
         ? no({ motif: 'plafondDElan', n: methode.cap })
         : ok;
     })(ctx),
-  /** Postures de tir (spec §1a G5) — PRÉDICATS UNIQUES de `combatFlow`, partagés avec le store
+  /** Postures de tir (spec §1a G5) — PRÉDICATS UNIQUES de `combat/`, partagés avec le store
    *  (`basculerLaPosture`), le versement dans le pending et la fenêtre de jet. Le refus est celui
    *  du prédicat : la raison appartient à `STANCE_BLOCK`, jamais au gate. */
   'tir-immobile-armable': (ctx) => {

@@ -80,7 +80,7 @@ import {
 } from '../data/schemas/catalogue/catalogue';
 import { possessionRequiseManquante } from '../engine/casesDeCarriere';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { facesDuDe, findTableEntry } from '../engine/tables';
 import {
@@ -102,7 +102,7 @@ import {
 } from '../data';
 import { valeurAuxDes, valeurSansActeur, valeurSansTirage } from '../engine/formule';
 import { totalDuDe, type DiceSpec } from '../engine/dice';
-import type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique';
+import type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { refusDAccesDuPreneur, refusDeLOffre } from './interactionsDExploration';
 import { estUneRecoltePerdue, recolteDuLieu, recoltePerdue } from './etatsPosesDesLieux';
 import { coutDesMateriaux, type EtatDuMarche, type ModificateurDIntermede } from './opsDIntermede';

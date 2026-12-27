@@ -1,37 +1,32 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { programmerHorsDesSites } from '../../scripts/guards/lib/gesteDeTour.mjs';
 
 /**
  * ARMEMENT UNIQUE d'un tour en cours (#3058, #3059) : un geste différé du tour, de l'IA ou du joueur, part au plus une
  * fois parce qu'il n'a qu'un armeur, qui l'écrit sous la clé du tour et le numérote (`armerLaSuite`), et une seule
- * garde (`jouerLaSuite`). Un différé ajouté ailleurs dans le module du tour — `programmer(…)` sous quelque nom que ce
+ * garde (`jouerLaSuite`). Un différé ajouté ailleurs dans les modules du combat — `programmer(…)` sous quelque nom que ce
  * soit, ou le différeur passé en valeur — ré-ouvrirait un geste lié à aucune clé (frappe ou « avancer » joué sur le
- * tour suivant). Table FIXE de deux sites, zéro violation tolérée.
+ * tour suivant). Table FIXE de deux sites, zéro violation tolérée. Les modules du combat se lisent ensemble.
  */
+const modules = () => readCorpus(['src/noyau/combat']);
 
-const ROOT = fileURLToPath(new URL('../..', import.meta.url));
-const MODULE = 'src/noyau/combatFlow.ts';
-
-/** Les SEULS sites de geste différé du module, chacun avec sa raison. */
+/** Les SEULS sites de geste différé du combat, chacun avec sa raison. */
 const SITES = new Map<string, { corpsAppelle?: string; raison: string }>([
   ['armerLaSuite', { raison: 'seul armeur d’un geste différé du tour en cours : la suite écrite sous la clé du tour, numérotée' }],
   ['maybeRunEnemyTurn', { corpsAppelle: 'runEnemyAI', raison: 'seul point de reprise : programme la seule DÉCISION d’un tour non décidé (#1852)' }],
 ]);
 
-const texte = () => readFileSync(join(ROOT, MODULE), 'utf8');
 const hors = (t: string, sites: ReadonlyMap<string, { corpsAppelle?: string }> = SITES) => programmerHorsDesSites('src/noyau/fixture.ts', t, sites);
 
 describe('armement unique d’un tour en cours (#3058, #3059)', () => {
-  it('aucun geste différé du module hors des deux sites de la table', () => {
-    const vus = programmerHorsDesSites(MODULE, texte(), SITES).map((h) => `${MODULE}:${h.line} ${h.appele} (${h.fonction ?? 'hors fonction'})`);
+  it('aucun geste différé du combat hors des deux sites de la table', () => {
+    const vus = modules().flatMap(({ rel, text }) => programmerHorsDesSites(rel, text, SITES).map((h) => `${rel}:${h.line} ${h.appele} (${h.fonction ?? 'hors fonction'})`));
     expect(vus, `Geste différé programmé hors de \`armerLaSuite\` — l'armer par elle :\n${vus.join('\n')}`).toEqual([]);
   });
 
   it('chaque site de la table programme bien (la table est EXACTE)', () => {
-    const parSite = [...SITES.keys()].map((site) => [site, programmerHorsDesSites(MODULE, texte(), new Map([...SITES].filter(([s]) => s !== site))).length > 0]);
+    const parSite = [...SITES.keys()].map((site) => [site, modules().some(({ rel, text }) => programmerHorsDesSites(rel, text, new Map([...SITES].filter(([s]) => s !== site))).length > 0)]);
     expect(parSite).toEqual([...SITES.keys()].map((site) => [site, true]));
   });
 

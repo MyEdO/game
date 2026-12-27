@@ -12,7 +12,7 @@ import {
   sourceRefSchema,
 } from '../grammaire/valeurs';
 import { baremeDeSurchargeSchema } from '../grammaire/deplacement';
-import { testFixeSchema, porteurDeTestFixe } from '../grammaire/mecanique';
+import { testFixeSchema, porteurDeTestFixe } from '../grammaire/mecanique/tests';
 
 export const file = 'sea-cargo.json';
 export const famille = 'config';

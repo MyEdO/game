@@ -7,7 +7,9 @@
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { DEFS_DE_DOCUMENT } from '../validate';
-import { OP_DEFS, conditionSchema, facilitationSchema, flowTestSchema } from './mecanique';
+import { OP_DEFS } from './mecanique/opsRecursives';
+import { conditionSchema } from './mecanique/conditions';
+import { facilitationSchema, flowTestSchema } from './mecanique/tests';
 import { descendre, enfantsDe } from './descente';
 import { declarationDeRefASpecialisation, refOuSpec } from './ref';
 import { nommerChamps } from './meta';

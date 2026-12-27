@@ -212,7 +212,7 @@ describe('tables migrées — sweep d\'application', () => {
   it('« Je trouve inquiétant votre manque de foi » (LDB 40 l.62) : les Points de Péché ENTRENT dans la durée', () => {
     // Contrat du terme `{sinPoints:true}` : la durée est `1d10 + (Points de Péché)`, donc la fenêtre
     // se DÉCALE avec le Péché — [1,10] à 0, [4,13] à 3. Le Péché est substitué à l'EXPANSION de la
-    // rangée (`rollMiscast`), pas à l'application : `noyau/combatFlow.ts` l'expie AVANT `applyOps`,
+    // rangée (`rollMiscast`), pas à l'application : `noyau/combat/` l'expie AVANT `applyOps`,
     // et une résolution paresseuse rendrait `sin − 1`.
     //
     // Le dé NATUREL est injecté (`forcedRoll`) parce que le Péché décale AUSSI le jet lui-même
@@ -317,7 +317,7 @@ describe('81-87 Purifier la chair — Inconscient pour 1d10 Rounds, porté par s
   }
 
   /** Pose le palier sur un héros à PB > 0, avec le libellé et la source que le dénouement passe en
-   *  `OpsCtx` (`finishMiscast`, `noyau/combatFlow.ts`). */
+   *  `OpsCtx` (`finishMiscast`, `noyau/combat/enchainement.ts`). */
   function palier(seed: number) {
     const c = hero();
     const log = opsAuxDes(c, opsDuPalier(), { catalogue: cat, auteurId: null,

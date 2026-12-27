@@ -11,7 +11,7 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { aiOvercastPlan } from './combatFlow';
+import { aiOvercastPlan } from './combat/incantation';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import type { BattleState } from './etat';
 import { fenetreDIncantation, refusDesOptionsDeSurincantation } from './fenetreDIncantation';

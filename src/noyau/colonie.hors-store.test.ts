@@ -59,7 +59,7 @@ import { lireSave } from './persistance/save';
 import { sauverLeBanc } from './persistance/save.testkit';
 import { t } from '../i18n';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import type { PrixSansTirage } from '../data/schemas/grammaire/mecanique';
+import type { PrixSansTirage } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { MapPlace, PlaceService } from './worldMap';
 import { fixtureText } from '../i18n/fixtureText';
 import { dataLabel } from '../data/schemas/dataLabel';

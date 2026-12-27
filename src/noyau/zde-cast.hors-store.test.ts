@@ -10,7 +10,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { spawnEnemy } from './monde/spawn';
 import { zdeDiameterMeters, formeDeLaZdE, spellRangeTiles } from '../engine/magic';
-import { formeDuLancer } from './combatFlow';
+import { formeDuLancer } from './combat/incantation';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';

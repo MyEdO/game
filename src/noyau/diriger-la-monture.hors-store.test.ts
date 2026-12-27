@@ -11,7 +11,7 @@ import { COND, poserLEtat } from '../engine/conditions';
 import { spawnEnemy } from './monde/spawn';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { advanceTurn, runEnemyAI } from './combatFlow';
+import { advanceTurn, runEnemyAI } from './combat/enchainement';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { offresDeLActif } from './actionRegistry';
 import { refusDeCourse } from './refusDuTour';

@@ -23,7 +23,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { lotDeLObjet, patchDuTransfert } from './monde/carrier';
 import { ecrireLePorteur, inBattleId, laBeteEnJeu, porteurParId } from './monde/combatants';

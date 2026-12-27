@@ -13,7 +13,7 @@ import {
 } from './skills';
 import { candidatsDuGroupe } from './testDeGroupe';
 import { Combatant, SkillInstance } from './types';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DES_COMPETENCES } from './competencesDeTest.testkit';

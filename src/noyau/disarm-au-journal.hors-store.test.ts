@@ -1,7 +1,8 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { applyCriticalToTarget, openAttackCascade } from './combatFlow';
+import { applyCriticalToTarget } from './combat/critique';
+import { openAttackCascade } from './combat/attaque';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { resolveCritique } from '../engine/critical';

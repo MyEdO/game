@@ -10,7 +10,7 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { categorieDeLaNiche } from './schemas/catalogue/libelles';
 import { suiteDesEntrees } from './schemas/grammaire/cle-d-espace';
-import { exigeLInterlude } from './schemas/grammaire/mecanique';
+import { exigeLInterlude } from './schemas/grammaire/mecanique/conditions';
 
 /**
  * PARITÉ des CHAMPS DÉCLARÉS qui tiennent lieu de branchement par id (#1318 E4/C4-δ2).

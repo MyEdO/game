@@ -10,7 +10,8 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { castSpell, castTargetBlock, overcastTargetCandidates, castOutOfSightTargetIds, spellSightOf } from './combatFlow';
+import { castSpell, castTargetBlock, overcastTargetCandidates, spellSightOf } from './combat/incantation';
+import { castOutOfSightTargetIds } from './combat/deplacement';
 import { ciblesHorsDeVue } from './targetingModes';
 import { herosDeScenario, tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { spawnEnemy } from './monde/spawn';

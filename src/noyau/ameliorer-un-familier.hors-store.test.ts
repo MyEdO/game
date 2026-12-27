@@ -8,7 +8,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { effectOpDeSceneSchema } from '../data/schemas/grammaire/mecanique';
+import { effectOpDeSceneSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { createHero } from '../engine/character';
 import { sourceDeLaGraine } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

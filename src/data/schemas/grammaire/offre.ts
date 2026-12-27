@@ -8,7 +8,7 @@
 import { porteUneCibleADesigner } from './cibleDesignee';
 import { z } from 'zod';
 import { metaDesChamps, nommerChamps } from './meta';
-import { prixSchema } from './mecanique';
+import { prixSchema } from './mecanique/valeursDOp';
 import { champsDAcces, champsDAccesDuPorteur, META_DE_L_ACCES, refuserLAccesMuet } from './acces';
 import { sceneFlowSchema } from '../defs-scenes/effets';
 import { estUneCle } from '../../../i18n';

@@ -2,7 +2,9 @@
 import { PASSE } from './laissezPasser.testkit';
 import { catalogueDuBanc, catalogueDuJeu5e, JEU_DE_TEST_5E, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { advanceTurn, applyCast, effectiveSpellOf, etatDeTourNeuf } from './combatFlow';
+import { advanceTurn, applyCast } from './combat/enchainement';
+import { effectiveSpellOf } from './combat/surincantation';
+import { etatDeTourNeuf } from './combat/tour';
 import { emptyScene, type Scene } from './monde/scene';
 import { discTiles } from './monde/zones';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';

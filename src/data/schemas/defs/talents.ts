@@ -15,20 +15,12 @@ import {
 import type { ContexteDeTest } from '../../../engine/types';
 import { destineeDuTalentSchema } from '../grammaire/destinee';
 import { document } from '../grammaire/document';
-import {
-  chefDeGuerreSchema,
-  conditionDe,
-  controlerLeTestVise,
-  exigerLeRenduDuGeste,
-  mecaniqueDe,
-  META_DU_TEST_VISE,
-  passifsDe,
-  porteLaCondition,
-  REGIMES_DES_EFFETS_DECLENCHES,
-  type EntreeAGeste,
-  champsDuTestVise,
-  champsDAura,
-} from '../grammaire/mecanique';
+import { chefDeGuerreSchema, controlerLeTestVise, META_DU_TEST_VISE, champsDuTestVise } from '../grammaire/mecanique/tests';
+import { conditionDe } from '../grammaire/mecanique/conditions';
+import { exigerLeRenduDuGeste, type EntreeAGeste } from '../grammaire/mecanique/usages';
+import { mecaniqueDe, passifsDe } from '../grammaire/mecanique/opsRecursives';
+import { porteLaCondition, REGIMES_DES_EFFETS_DECLENCHES } from '../grammaire/mecanique/regimes';
+import { champsDAura } from '../grammaire/mecanique/valeursDOp';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marque';
 import { champsDAccesDuPorteur, META_DE_L_ACCES, refuserLAccesMuet } from '../grammaire/acces';
 import { metierIllegalSchema } from '../grammaire/metierIllegal';

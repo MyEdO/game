@@ -10,7 +10,7 @@ import { emptyNarratif } from '../../../noyau/monde/campaignNarratif';
 import { parseProject, ProjetRefuse } from '../../../noyau/worldMap';
 import { validateScene } from '../../../noyau/validateScene';
 import { refusDeLaPorteDuProjet } from '../../../noyau/persistance/refusDeLaPorte';
-import { gameOpSchema } from './mecanique';
+import { gameOpSchema } from './mecanique/opsRecursives';
 import { listeCle } from './collection-cle';
 import { document } from './document';
 import { defDe, ouverts } from './descente';

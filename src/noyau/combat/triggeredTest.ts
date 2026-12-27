@@ -110,8 +110,8 @@ import { refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles'
 import { catalogueDu } from '../../engine/catalogueDu';
 import { getTestPolicy } from '../../engine/testPolicy';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
-import { deSaReserve, type CoutChiffre, type SujetDuJet } from '../../data/schemas/grammaire/mecanique';
-import type { AuChoixDeLAuteur } from '../../data/schemas/grammaire/mecanique';
+import { deSaReserve, type CoutChiffre, type SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursDOp';
+import type { AuChoixDeLAuteur } from '../../data/schemas/grammaire/mecanique/fabrique';
 import {
   evalCondition,
   optionDOffice,
@@ -299,19 +299,13 @@ import { deElide, pluriel, t } from '../../i18n';
 import { depenserLaChance } from '../corruptionFlow';
 import { payerLePrix, prixDeLEtape } from '../bourseFlow';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
-import {
-  accorderLAttaqueGratuite,
-  applyFocusInterruption,
-  applyBladeTrap,
-  confierLaSuiteDeLEtape,
-  coupEnCours,
-  adversaireAuContact,
-  toucherLesCouverts,
-  interrompreParUnEtat,
-  resolveFreeAttacks,
-  poursuivreLesFrappes,
-  taireLesDons,
-} from '../combatFlow';
+import { accorderLAttaqueGratuite, applyFocusInterruption, toucherLesCouverts } from './enchainement';
+import { applyBladeTrap } from './piege';
+import { confierLaSuiteDeLEtape } from './attaque';
+import { coupEnCours } from './defense';
+import { adversaireAuContact, resolveFreeAttacks, poursuivreLesFrappes } from './gratuites';
+import { interrompreParUnEtat } from './focalisation';
+import { taireLesDons } from './deplacement';
 import { isVehicle } from '../../engine/coque';
 import { ouvrirLesCritiques, tetesDeLOp } from '../critiqueDeNavire';
 import { ralentirLaCharge } from './chargeDeChoc';
@@ -361,7 +355,7 @@ export interface ExecCtx {
    *  le chargeur pour Frappe réactive `onCharged`, la victime touchée pour Assaut féroce `onHit` — distinct
    *  de `target`/`caster` qui sont le porteur), + le plafond /Round (`cap` = niveau du talent) et la `key`
    *  d'imputation (`freeAttacksThisRound`). Threadé par `resolveFreeAttacks` ; `accorderLAttaqueGratuite`
-   *  (couche combatFlow) l'emploie quand `runCombatFlow` rencontre un `effet` portant `grantFreeAttack`. Tout
+   *  (couche combat/enchainement) l'emploie quand `runCombatFlow` rencontre un `effet` portant `grantFreeAttack`. Tout
    *  est sérialisable (ids/nombres) → mirroir dans `meta.freeAttack` pour la voie cascade (héros manuel).
    *  Sans `targetId`, celle d'une manœuvre : ses frappes entrent en file à sa `key` (`mettreLesFrappesEnFile`). #7491 */
   freeAttack?: FreeAttackFreeze | FrappesDeManoeuvre;
@@ -369,7 +363,7 @@ export interface ExecCtx {
   acte?: ActeReconnu;
   /** Contexte de la CONSÉQUENCE d'un Test opposé de Piège-lame GAGNÉ (op `breakBlade`) : l'attaquant désarmé,
    *  la lame visée et le régime de la Qualité — le hook `piegeALame` (couche
-   *  combatFlow) l'emploie quand `runCombatFlow` rencontre un `effet` portant `breakBlade`. Tout est sérialisable
+   *  combat/) l'emploie quand `runCombatFlow` rencontre un `effet` portant `breakBlade`. Tout est sérialisable
    *  (ids/nombres) → mirroir dans `meta.piegeALame` pour la voie cascade (héros manuel). */
   piegeALame?: BladeTrapFreeze;
   /** Le groupe que lisent les Conditions de groupe de ce Flow (`ConditionCtx.party`), à défaut son seul porteur : un
@@ -1082,17 +1076,17 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       if (!unit) return undefined;
       // Trait psy envers une personne CHOISIE (VDM 10 l.327) : la personne est désignée AVANT `applyOps`.
       if (node.effet.ops.some(visePersonneChoisie)) return designerLaPersonne(ctx, unit, node.effet, oc, reste);
-      // Ops IMPURES `grantFreeAttack` : résolues par `accorderLAttaqueGratuite` (combatFlow) — la frappe
+      // Ops IMPURES `grantFreeAttack` : résolues par `accorderLAttaqueGratuite` (combat/enchainement) — la frappe
       // vise le TIERS de `ctx.freeAttack` (chargeur/victime), pas `unit` (le porteur). `applyOps` les
       // laisse inertes → on les passe quand même (no-op) pour garder le journal des autres ops.
-      // Gratuite terminale : `refuserLaGratuiteNonTerminale` (data/schemas/grammaire/mecanique.ts, #4011).
+      // Gratuite terminale : `refuserLaGratuiteNonTerminale` (data/schemas/grammaire/mecanique/fabrique.ts, #4011).
       if (ctx.freeAttack && node.effet.ops.some((op) => op.op === 'grantFreeAttack')) {
         if (!('targetId' in ctx.freeAttack)) return mettreLesFrappesEnFile(ctx, ctx.freeAttack, unit, node.effet, oc, [...seuils, ...reste().etapes]);
         for (const op of node.effet.ops) {
           if (op.op === 'grantFreeAttack' && accorderLAttaqueGratuite(ctx.get, ctx.set, unit, op, ctx.freeAttack, oc)) break;
         }
       }
-      // Op IMPURE `interruptFocus` (LDB 46 l.144) : `applyFocusInterruption` (combatFlow) résout l'interruption
+      // Op IMPURE `interruptFocus` (LDB 46 l.144) : `applyFocusInterruption` (combat/enchainement) résout l'interruption
       // sur `unit` (le focaliseur) — perte des DR + Imparfaite Mineure (qui peut appender sa propre étape).
       for (const op of node.effet.ops) if (op.op === 'interruptFocus') applyFocusInterruption(ctx.get, ctx.set, unit, op.sansContrecoup);
       // AA 09 l.88, l.116-136 ; EDOC 07 l.180-182, l.328
@@ -1104,7 +1098,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
         if (op.op === 'ralentirLaCharge') ralentirLaCharge(ctx.get, ctx.caster);
         if (op.op === 'quitterLaRencontre') quitterLaRencontre(ctx.get, ctx.set, unit);
       }
-      // Op IMPURE `breakBlade` (LDB 62 l.280) : `applyBladeTrap` (combatFlow) désarme/brise la lame de
+      // Op IMPURE `breakBlade` (LDB 62 l.280) : `applyBladeTrap` (combat/piege) désarme/brise la lame de
       // l'attaquant ciblé (`ctx.piegeALame`). `unit` = le défenseur piégeur ; le DR net du Test (`ctx.opsCtx.issue`)
       // dit la victoire Stupéfiante (→ bris). Le hook EMPILE sa conséquence comme étape
       // d'affichage propre (mirroir du Coup Critique) → rien à journaliser ici.
@@ -1837,7 +1831,7 @@ export function routeTriggeredTest(
 
 /**
  * REPRISE de la branche d'un Test SUBI (`PendingTest.subi`, posé par la porte ci-dessus) — le pendant
- * de la clôture `reprendreFlowDeCombat` (`combatFlow.ts`) pour la modale de Test : la branche et
+ * de la clôture `reprendreFlowDeCombat` (`combat/`) pour la modale de Test : la branche et
  * la continuation d'un Test SUBI parlent `target`/`caster`, vocabulaire que seul `runCombatFlow`
  * honore (sa `feuille` : `on === 'caster'` → lanceur, sinon cible). Le contexte est RECONSTRUIT depuis
  * `get()` par ids — jamais capturé : entre l'ouverture et la reprise il y a une modale, donc

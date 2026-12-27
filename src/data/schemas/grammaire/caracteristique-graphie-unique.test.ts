@@ -5,7 +5,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
-import { conditionSchema, gameOpSchema, OPS_NON_TYPEES } from './mecanique';
+import { conditionSchema } from './mecanique/conditions';
+import { gameOpSchema } from './mecanique/opsRecursives';
+import { OPS_NON_TYPEES } from './mecanique/regimes';
 import { noeudDuChamp } from '../validate';
 
 const OPS: Record<string, Record<string, unknown>> = {

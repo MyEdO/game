@@ -15,7 +15,7 @@ import type { Combatant, LigneDeSource } from '../engine/types';
 import type { Catalogue, Composition } from '../data/schemas/catalogue/catalogue';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { terrainDeTest } from './monde/sceneCatalogue.testkit';
-import { testDeSceneSchema } from '../data/schemas/grammaire/mecanique';
+import { testDeSceneSchema } from '../data/schemas/grammaire/mecanique/tests';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 
 /**

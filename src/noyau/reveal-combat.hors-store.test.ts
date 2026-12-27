@@ -3,7 +3,7 @@ import { entreeDeNarration } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, cascadeDeTest } from './cascade.testkit';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult } from './combat/enchainement';
 import { combatAdvanceBlocked } from './combatGate';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';

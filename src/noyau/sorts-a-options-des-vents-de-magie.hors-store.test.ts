@@ -12,7 +12,8 @@ import { weaponFromItem } from '../engine/items';
 import { liveMorphRef } from '../engine/polymorph';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { castCommitZone, effectiveSpellOf } from './combatFlow';
+import { castCommitZone } from './combat/enchainement';
+import { effectiveSpellOf } from './combat/surincantation';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { runCombatHooks } from './combatHooks';
 import {

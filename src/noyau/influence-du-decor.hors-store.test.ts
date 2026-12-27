@@ -6,7 +6,8 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import type { Pt } from './monde/path';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { advanceTurn, castNearCorruption, openCombatEndCascade } from './combatFlow';
+import { advanceTurn } from './combat/enchainement';
+import { castNearCorruption, openCombatEndCascade } from './combat/finDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

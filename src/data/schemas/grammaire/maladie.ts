@@ -18,7 +18,9 @@ import {
 } from './valeurs';
 import { tableTiree } from './document';
 import { idDe, ref, refs } from './ref';
-import { executeesDe, hasConditionSchema, porteurDeTestFixe, testFixeSchema } from './mecanique';
+import { executeesDe } from './mecanique/opsRecursives';
+import { hasConditionSchema } from './mecanique/conditions';
+import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
 import { estOpDuCycleCertain } from '../../../engine/opsDuCycleCertain';
 import { structureDuDomaine } from './interne/domaine';
 

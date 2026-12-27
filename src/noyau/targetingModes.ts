@@ -8,7 +8,7 @@
  *
  * `.claude/memory/user-arbitrage-survol-rt-strict-refus-au-clic.md`
  *
- * Importe combatFlow, qui l'atteint en retour par combatOrParty (`touchActors`…) : un cycle de modules
+ * Importe combat/, qui l'atteint en retour par combatOrParty (`touchActors`…) : un cycle de modules
  * que seuls des appels de fonction traversent, jamais une valeur lue au chargement. Consommé par
  * targeting.ts, combatSlice.ts, combatCursor.ts, combatOrParty.ts.
  */
@@ -97,48 +97,33 @@ import { bus, EVT } from './bus';
 import type { BattleState, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
+import { attackPlan, apercuDeLaSeconde, ciblesDeLaDoubleFrappe } from './combat/resolution';
+import { previewAttack, previewCast, outOfSightTargetIds, difficultyOf, type AttackPreview } from './combat/apercu';
+import { firedAttackBlock } from './combat/environnement';
+import { refusDuDetourne, firedWeapon, armeDeLaGratuite, activeCombatant } from './combat/arme';
+import { refusDuPrudent, castOutOfSightTargetIds, retenuParLaPeur, castTargetSightBlocked, type AttackPlan } from './combat/deplacement';
+import { noteApproachMove, frappePiloteeEnAttente } from './combat/tourPilote';
 import {
-  attackPlan,
-  previewAttack,
-  previewCast,
-  firedAttackBlock,
-  refusDuDetourne,
-  refusDuPrudent,
-  outOfSightTargetIds,
-  castOutOfSightTargetIds,
-  retenuParLaPeur,
-  noteApproachMove,
   placingZoneOf,
   placedZoneValidAt,
-  commitPlacedZone,
   overcastTargetCandidates,
-  ciblesDuBalayage,
-  apercuDeLaSeconde,
-  ciblesDeLaDoubleFrappe,
-  etapeDeProtection,
-  atteintsDeLAttaque,
-  withArmedStance,
   castZoneSpell,
-  souffleDuSort,
   castSpell,
   sortElu,
   spellSightOf,
-  firedWeapon,
-  armeDeLaGratuite,
-  difficultyOf,
-  activeCombatant,
   castTargetBlock,
-  castTargetSightBlocked,
-  declarerLaCharge,
-  frappePiloteeEnAttente,
-  poserLeTeleporte,
-  type AttackPreview,
-  type AttackPlan,
-  jouerLaManoeuvreSansTest,
   sortsDissipables,
-  piecesQuiTirent,
-  effectiveSpellOf,
-} from './combatFlow';
+} from './combat/incantation';
+import { commitPlacedZone } from './combat/enchainement';
+import { ciblesDuBalayage } from './combat/attaque';
+import { etapeDeProtection } from './combat/protection';
+import { atteintsDeLAttaque } from './combat/critique';
+import { withArmedStance } from './combat/defense';
+import { souffleDuSort, poserLeTeleporte } from './combat/crochets';
+import { declarerLaCharge } from './combat/gratuites';
+import { jouerLaManoeuvreSansTest } from './combat/passive';
+import { piecesQuiTirent } from './combat/meteo';
+import { effectiveSpellOf } from './combat/surincantation';
 import { voileDuLieu } from './meteoDuLieu';
 import {
   selectedAttackOption,

@@ -7,7 +7,7 @@ import type { TestResult } from '../engine/tests';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { spawnEnemy } from './monde/spawn';
 import { seedBattleRng } from './battleRng';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult } from './combat/enchainement';
 import { jouerLaFile } from './critiqueDeNavire.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';

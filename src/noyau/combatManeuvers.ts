@@ -4,7 +4,7 @@
  * Distraire (LDB 10 l.364) et du Désarmer (LDB 10 l.306), étapes de la cascade. La géométrie, la portée et l'opposition sont moteur (dérivées de
  * `ManeuverDef.ciblage`, `range`, `blast`) ; les Dégâts et États sont la donnée (`ManeuverDef.effects`).
  *
- * Module FEUILLE : n'importe RIEN de `combatFlow`.
+ * Module FEUILLE : n'importe RIEN de `combat/enchainement`.
  *
  * Le jet d'attaquant d'une manœuvre de créature est l'étape `manoeuvre`, la même pour le joueur et l'IA ; le jet
  * d'un défenseur tenu par un humain est l'étape `defenseDeManoeuvre`, celui d'un autre est jeté dans le résolveur.
@@ -262,7 +262,7 @@ function floatTag(tgt: Combatant, text: string): void {
 }
 
 /** Conséquence POST-TOUCHE d'une manœuvre (op IMPURE de géométrie, `TablesDuJeu.apresToucheDeManoeuvre`) —
- *  l'entraînement de la Langue préhensile (LDB 85 l.213 ; pathing impur qui vit dans combatFlow). Appelée
+ *  l'entraînement de la Langue préhensile (LDB 85 l.213 ; pathing impur qui vit dans combat/). Appelée
  *  par `applyManeuverEffects` avec le nombre de pions *Empêtré* AVANT l'application des effets, pour que la
  *  voie SILENCIEUSE (non-héros/Surpris) ET la voie CASCADE (héros influençable) tirent à l'identique. */
 export type ManeuverPostHitHook = (get: Get, set: SetFn, attacker: Combatant, def: ManeuverDef, tgt: Combatant, hadEmpetre: number) => EntreeDuJournal[] | void;
@@ -1017,7 +1017,7 @@ export function resolveManeuver(
   // être écartée — morte, hors portée — et le souffle recentré sur le plus proche). UNE écriture par
   // manœuvre ; cible = SOI (transformation) ou case identique ⇒ delta nul, facing inchangé ; population
   // centrée sur l'attaquant (`toutAutour`/`adversairesAutour`) ⇒ rien à viser. Seul l'ATTAQUANT tourne, à la
-  // différence de la passe d'armes d'`applyAttackResult` (`combatFlow.ts`) qui tourne AUSSI le
+  // différence de la passe d'armes d'`applyAttackResult` (`combat/enchainement.ts`) qui tourne AUSSI le
   // défenseur : une manœuvre touche N cibles ou une zone, et son défenseur n'y répond par aucun jet orienté.
   const faceTarget = (tgt?: Combatant | null): void => {
     const from = attacker.pos!, to = tgt?.pos;
@@ -1091,7 +1091,7 @@ export function resolveManeuver(
     const dur = roundsDeLaFumee(attacker, def, cat);
     if (dur > 0) {
       const rawTiles = clampZoneTiles(smokeZone(attacker.pos!, center.pos!, blast!, !!def.trajet, echelleDe(get().scene)), get().scene?.dimensions); // bornée à la carte au site d'écriture
-      // z propagé (cf. placeZoneFromOp/combatFlow, zoneAreaTiles §782/#799) : la fumée posée à l'étage du centre
+      // z propagé (cf. placeZoneFromOp, combat/coup, zoneAreaTiles §782/#799) : la fumée posée à l'étage du centre
       // ne bloque pas la Ligne de Vue à un autre étage de même (x,y).
       const cz = center.pos!.z;
       const tiles = cz ? rawTiles.map((tl) => ({ ...tl, z: cz })) : rawTiles;
@@ -1205,7 +1205,7 @@ function openManeuverDefenseCascade(
  *  pénalité d'Encombrement incluse) — la plus haute valeur ; l'Esquive seule quand il ne pare pas
  *  (`esquiveSeule`). Avec `combatants`, la Compétence que lui ouvre sa station d'un véhicule en marche
  *  (`substitutDeLaStation`) quand elle vaut mieux. EDOC 07 l.314. Vit ICI (feuille) : SOURCE UNIQUE, importée par
- *  combatFlow/rollFlowSpecs sans cycle. */
+ *  `combat/` et `rollFlowSpecs` sans cycle. */
 export function bestDefenseMode(defender: Combatant, cat?: Catalogue): 'parade' | 'esquive';
 export function bestDefenseMode(defender: Combatant, cat: Catalogue, combatants: readonly Combatant[]): DefenseMode;
 export function bestDefenseMode(defender: Combatant, cat: Catalogue = catalogueDuProcessus(), combatants: readonly Combatant[] = []): DefenseMode {
@@ -1309,7 +1309,7 @@ export function resolveDistraire(get: Get, set: SetFn, mover: Combatant, foe: Co
 }
 
 /** Adversaires ÉLIGIBLES au Battement de `attacker` (LDB 10 l.103) — SOURCE UNIQUE : gate de la case de la barre
- *  (`battement-cible-eligible`), candidats de `faireUnBattement`, choix de l'IA (`combatFlow`). Pur. */
+ *  (`battement-cible-eligible`), candidats de `faireUnBattement`, choix de l'IA (`combat/`). Pur. */
 export function battementFoes(attacker: Combatant, battle: BattleState, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   return battle.combatants.filter((c) => battementEligible(attacker, c, cat));
 }

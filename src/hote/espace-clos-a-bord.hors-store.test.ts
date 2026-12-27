@@ -10,7 +10,7 @@ import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import type { Combatant, LigneDeModificateur } from '../engine/types';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { seedBattleRng } from '../noyau/battleRng';
-import { openAttackCascade } from '../noyau/combatFlow';
+import { openAttackCascade } from '../noyau/combat/attaque';
 import { ouvrirLaDefense } from '../noyau/defenseReactive.testkit';
 import type { BattleState, Jeu } from '../noyau/etat';
 import type { FlowKey } from '../noyau/flowVerbs';

@@ -1,5 +1,5 @@
 /**
- * #1262 V1 lot 5c — POSSESSION des BANDES, SÉQUENCES et étapes de combat (`combatFlow`). Même défaut
+ * #1262 V1 lot 5c — POSSESSION des BANDES, SÉQUENCES et étapes de combat (`combat/`). Même défaut
  * de fond que les lots précédents, sur les quatre derniers producteurs seat-locaux : la composition
  * lisait l'affordance LOCALE (`humanControlled`/`pilotedByHuman` — « qui a la main devant CET écran »)
  * au lieu de la SURFACE (`surfaceOf`/`jetSurfaced` — « un siège humain QUELCONQUE tient ce porteur »).
@@ -21,10 +21,12 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { tirerLesLocalisations } from './cascade.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
-import {
-  applySurprise, approachFearTrigger, applyAttackResult, applyCoupCritiqueSec, instantaneAvantLeCoup,
-  openCombatEndCascade, openRoundStartPsych,
-} from './combatFlow';
+import { applySurprise } from './combat/protection';
+import { approachFearTrigger } from './combat/tourPilote';
+import { applyAttackResult, applyCoupCritiqueSec } from './combat/enchainement';
+import { instantaneAvantLeCoup } from './combat/critique';
+import { openCombatEndCascade } from './combat/finDeCombat';
+import { openRoundStartPsych } from './combat/psychologie';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { surfaceOf } from './rollSeam';

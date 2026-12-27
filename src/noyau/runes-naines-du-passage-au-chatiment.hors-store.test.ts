@@ -19,16 +19,10 @@ import { vapeursPercees } from '../engine/perception';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { livrerLeButin } from './combatEffects';
-import {
-  applyAttackResult,
-  applyCast,
-  attackPlan,
-  budgetDeCharge,
-  castTargetSightBlocked,
-  computeMoveReach,
-  computeRunReach,
-  firedAttackBlock,
-} from './combatFlow';
+import { applyAttackResult, applyCast } from './combat/enchainement';
+import { attackPlan } from './combat/resolution';
+import { budgetDeCharge, castTargetSightBlocked, computeMoveReach, computeRunReach } from './combat/deplacement';
+import { firedAttackBlock } from './combat/environnement';
 import type { BattleState, Jeu } from './etat';
 import { emptyScene, type Scene } from './monde/scene';
 import { applyShipPostes } from './monde/shipPostes';

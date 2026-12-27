@@ -20,7 +20,9 @@ import { massBattleSpecSchema, setObjectiveSchema, grantFavorSchema, journalSche
 import { dialogueNodeSchema, messageIntroductionSchema } from '../defs-scenes/scene';
 import { landMarketProfileSchema, mapPlaceSchema, placeServiceSchema } from '../defs-scenes/worldmap';
 import { refusDAccesSchema } from './acces';
-import { authoredStakeSchema, OP_DEFS, OPS_NON_TYPEES } from './mecanique';
+import { authoredStakeSchema } from './mecanique/tests';
+import { OP_DEFS } from './mecanique/opsRecursives';
+import { OPS_NON_TYPEES } from './mecanique/regimes';
 import { TOUTES_LES_OPS } from './toutesLesOps.testkit';
 import { coDescendre, descendre, enfantsDe, declarationDEnfants, defDe } from './descente';
 import { fautesProseFinale, classificationsProseLocale } from '../../../../scripts/guards/lib/proseNommee.mjs';
@@ -65,7 +67,7 @@ const SITES: Record<keyof typeof PROSES_NOMMEES, { schema: z.ZodType; nu: Record
 
 describe('prose nommée — déclaration et provenance locales', () => {
   const primitives = { descendre, enfantsDe, metaDesChamps, nomDeNoeud, declarationProseNommee, declarationDEnfants, defDe };
-  const corpus = detenteur(() => [...readCorpus(['src/data/schemas/defs-scenes']).filter(f => !f.rel.endsWith('.test.ts')), ...readCorpus(['src/data/schemas/grammaire']).filter(f => f.rel.endsWith('/mecanique.ts'))]);
+  const corpus = detenteur(() => [...readCorpus(['src/data/schemas/defs-scenes']).filter(f => !f.rel.endsWith('.test.ts')), ...readCorpus(['src/data/schemas/grammaire']).filter(f => f.rel.includes('/mecanique/'))]);
   const mesurer = detenteur(() => classificationsProseLocale(resolve('.'), corpus()));
   it('le corpus local classe ses sorties ouvertes avant toute donnée', { timeout: 60_000 }, () => {
     const mesure = mesurer();

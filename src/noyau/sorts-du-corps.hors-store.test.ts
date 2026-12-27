@@ -8,14 +8,10 @@ import type { Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { applyLeafOps } from './combatEffects';
-import {
-  advanceTurn,
-  applyCast,
-  castTargetBlock,
-  constaterLesMisesHorsDeCombat,
-  effectiveSpellOf,
-  refusDIncanter,
-} from './combatFlow';
+import { advanceTurn, applyCast } from './combat/enchainement';
+import { castTargetBlock, refusDIncanter } from './combat/incantation';
+import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
+import { effectiveSpellOf } from './combat/surincantation';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { auCombat, incanter, valider } from './optionsDeSurincantation.testkit';
 import { jet, pion, mage, loin, ouvrir, lu, cat, jouer, lancer, finDuRound, tourDe } from './sortsJoues.testkit';

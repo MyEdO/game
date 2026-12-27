@@ -12,7 +12,7 @@ import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { checkBattleOver } from './combatFlow';
+import { checkBattleOver } from './combat/finDeCombat';
 import { combatReduit, reluDans } from './combatDeTest.testkit';
 import { auContact } from './monde/footprint';
 

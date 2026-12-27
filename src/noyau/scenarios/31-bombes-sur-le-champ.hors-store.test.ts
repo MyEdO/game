@@ -9,7 +9,7 @@ import { lesDesA } from '../battleRng.testkit';
 import { draineCascade } from '../cascade.testkit';
 import { donnerUnTourNeuf } from '../combatDeTest.testkit';
 import { availableAttacks } from '../combatManeuvers';
-import { commitPlacedZone, runEnemyAI } from '../combatFlow';
+import { commitPlacedZone, runEnemyAI } from '../combat/enchainement';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { lancerLeRoundDu } from '../ouvertureDuTour.testkit';
 import { applyShipManeuver } from '../shipManeuver';

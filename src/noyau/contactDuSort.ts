@@ -41,20 +41,14 @@ import { t as tr } from '../i18n';
 import { pushStep } from './cascade';
 import { revealPurpose } from './combatEffects';
 import { dansUnEvenement, figerLeJet } from './combat/triggeredTest';
-import {
-  applyCast,
-  armeDeLaParade,
-  attackEnv,
-  ciblesDeLIncantation,
-  defenseEnv,
-  departagerLElan,
-  ecrireLaMaladresse,
-  effectiveSpellOf,
-  ligneDeDefense,
-  objetsQueViseLeSort,
-  testMaladroit,
-  drDeSurincantation,
-} from './combatFlow';
+import { applyCast } from './combat/enchainement';
+import { armeDeLaParade, testMaladroit } from './combat/oups';
+import { attackEnv, defenseEnv } from './combat/environnement';
+import { ciblesDeLIncantation, objetsQueViseLeSort } from './combat/incantation';
+import { departagerLElan } from './combat/crochets';
+import { ecrireLaMaladresse } from './combat/passive';
+import { effectiveSpellOf, drDeSurincantation } from './combat/surincantation';
+import { ligneDeDefense } from './combat/apercu';
 import { bestDefenseMode } from './combatManeuvers';
 import type { Get, Set } from './flowTypes';
 import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';

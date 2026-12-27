@@ -20,7 +20,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
-import { advanceTurn, openRoundEndCascade } from './combatFlow';
+import { advanceTurn, openRoundEndCascade } from './combat/enchainement';
 import { ouvrirLeTestDePerteDeSang } from './combat/turnHooks';
 import { runCombatHooks } from './combatHooks';
 import { collectHeroRoundEndUpkeep } from './combat/roundHooks';

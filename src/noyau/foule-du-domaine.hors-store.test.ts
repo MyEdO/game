@@ -16,7 +16,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { jouerDesOps } from './combatEffects';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { etapeDeFocalisation, jetNaturelDIncantation } from './combatFlow';
+import { etapeDeFocalisation, jetNaturelDIncantation } from './combat/incantation';
 import { refusDAcquerirLeTalent } from './depenseDePx';
 import { pratiquer } from './interlude.testkit';
 import type { Scene } from './monde/scene';

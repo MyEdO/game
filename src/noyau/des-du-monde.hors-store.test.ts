@@ -11,7 +11,7 @@ import { startCascade, tirageSansLecture } from './cascade';
 import { avanceJusquAuGenre } from './cascade.testkit';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { MELEE, poser } from './combatDeTest.testkit';
-import { openAttackCascade } from './combatFlow';
+import { openAttackCascade } from './combat/attaque';
 import { dieStep, openPartyTest, openSequence } from './rollSeam';
 import type { ReglageDuTour } from './tourDeCampagne';
 import { etapeDuVentVariable } from './ventVariable';

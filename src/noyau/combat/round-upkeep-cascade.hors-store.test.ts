@@ -2,7 +2,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { lesDesA } from '../battleRng.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { openRoundEndCascade } from '../combatFlow';
+import { openRoundEndCascade } from './enchainement';
 import { startCascade } from '../cascade';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -259,7 +259,7 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
     const { H, E } = setup();
     const battle = banc.getState().battle!;
     banc.setState({ battle: { ...battle, turn: battle.order.indexOf(E.id) } });
-    // Fragment 1 : la séquence de fin de Round, telle que l'ouvre `openRoundEndCascade` (combatFlow).
+    // Fragment 1 : la séquence de fin de Round, telle que l'ouvre `openRoundEndCascade` (combat/enchainement).
     startCascade(banc.getState, banc.setState, {
       title: 'Fin de Round', icon: 'temps/heure', purpose: 'combat', roundBoundary: true,
       steps: [{ id: 'fear', kind: cleDeFixture('note'), actorId: H.id, outcome: [{ entree: entreeDeNarration(fixtureText('Peur de fin de Round')) }]}],

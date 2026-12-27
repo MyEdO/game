@@ -1,7 +1,9 @@
 /** De quel côté un attaquant prend une créature de plusieurs cases. LDB 14 l.62 */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
-import { applyAttackResult, attackEnv, resolveAttack } from './combatFlow';
+import { applyAttackResult } from './combat/enchainement';
+import { attackEnv } from './combat/environnement';
+import { resolveAttack } from './combat/resolution';
 import { battle as batailleDeTest } from './pionsEtages.testkit';
 import { emptyScene } from './monde/scene';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';

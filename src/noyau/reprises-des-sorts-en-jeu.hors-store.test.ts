@@ -31,16 +31,13 @@ import { codexLookupById } from './codex/registry';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { jouerLEscaladeDesTraumas } from './combat/roundHooks';
 import { runCombatFlow } from './combat/triggeredTest';
-import {
-  applyAttackResult,
-  applyCast,
-  collectRoundEndPsych,
-  crochetDeLaFrayeur,
-  defenseEnv,
-  jouerLeSortLance,
-  openCastOpposition,
-  poserLeRecul,
-} from './combatFlow';
+import { applyAttackResult, applyCast } from './combat/enchainement';
+import { collectRoundEndPsych } from './combat/psychologie';
+import { crochetDeLaFrayeur } from './combat/crochets';
+import { defenseEnv } from './combat/environnement';
+import { jouerLeSortLance } from './combat/imparfaite';
+import { openCastOpposition } from './combat/incantation';
+import { poserLeRecul } from './combat/coup';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { prisesDuRound, type BattleZone } from './monde/zones';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';

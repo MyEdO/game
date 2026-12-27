@@ -14,7 +14,7 @@ import { effectiveChar } from '../engine/characteristics';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { heroDuDuel, ouvrirLeCombat } from './combatDeTest.testkit';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
-import { advanceTurn } from './combatFlow';
+import { advanceTurn } from './combat/enchainement';
 import { mountMovement } from './mount';
 import { seedBattleRng } from './battleRng';
 import { attacherLaMutation } from '../engine/items';

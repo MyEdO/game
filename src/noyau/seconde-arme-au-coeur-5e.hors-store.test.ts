@@ -19,7 +19,8 @@ import { catalogueDuBanc, JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc
 import { seedBattleRng } from './battleRng';
 import { lesDesA } from './battleRng.testkit';
 import { bus, EVT, type ChargeDAttaque } from './bus';
-import { applyAttackResult, buildAiInput } from './combatFlow';
+import { applyAttackResult } from './combat/enchainement';
+import { buildAiInput } from './combat/vueIA';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { emptyScene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';

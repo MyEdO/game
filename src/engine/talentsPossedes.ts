@@ -17,7 +17,8 @@ import {
   passifsRecus,
   acquisSuspendus,
 } from './suspension';
-import type { SujetDuJet, TestVise } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
+import type { TestVise } from '../data/schemas/grammaire/mecanique/tests';
 import type { Condition } from './flowCore';
 import type { MenaceId } from './menace';
 import { contexteTenu, DIFFICULTY_LADDER } from './tests';

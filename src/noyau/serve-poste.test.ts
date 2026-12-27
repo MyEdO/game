@@ -2,7 +2,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { availableAttacks } from './combatManeuvers';
-import { firedAttackBlock } from './combatFlow';
+import { firedAttackBlock } from './combat/environnement';
 import type { Combatant, ShipPoste } from '../engine/types';
 import type { BattleState } from './etat';
 import type { JeuDuNoyau } from './machinerieDuNoyau';

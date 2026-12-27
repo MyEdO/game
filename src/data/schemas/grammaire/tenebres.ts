@@ -5,7 +5,7 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { flowSchema, passifsDe } from './mecanique';
+import { flowSchema, passifsDe } from './mecanique/opsRecursives';
 import { structureDuDomaine } from './interne/domaine';
 
 export const tenebresSchema = structureDuDomaine(nommerChamps(z.strictObject({

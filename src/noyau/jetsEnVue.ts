@@ -101,12 +101,10 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { accorder, t } from '../i18n';
 import { MODAL_DEFS, type ModalDef } from './modalArbiter';
-import {
-  attackWeaponOf,
-  contreSortAttendu,
-  effectiveSpellOf,
-  faitsPrevusDuCritique,
-} from './combatFlow';
+import { attackWeaponOf } from './combat/arme';
+import { contreSortAttendu } from './combat/contreSort';
+import { effectiveSpellOf } from './combat/surincantation';
+import { faitsPrevusDuCritique } from './combat/critique';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FENETRE_DU_JET, fenetreDuJeu } from './combatAuto';
 import { faitsAnnonces, resoudreOppositionDeCascade, secondReadOf, stepOpposedFreeze, tableStepDef } from './cascade';

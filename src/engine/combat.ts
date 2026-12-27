@@ -76,7 +76,7 @@ import { regimeDesBlessures } from './regimeDesBlessures';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { coteDeCoqueSchema } from '../data/schemas/grammaire/localisation';
 import type { z } from 'zod';
@@ -801,7 +801,7 @@ export interface AttackResult {
   /** Qui a jeté la défense à la place de la cible (`SubstitutionJetee.par`). DPG 28 l.23 */
   opposant?: string;
   /** Frappe Mortelle (LDB 14 l.9 / 85 l.299) : touche de mêlée réussie d'un attaquant plus grand
-   *  → balayage possible vers un autre adversaire à portée. Orchestré par le store/combatFlow. */
+   *  → balayage possible vers un autre adversaire à portée. Orchestré par le store/combat/. */
   cleave?: boolean;
   /** Arme avec laquelle le défenseur a PARÉ (mode parade uniquement) — sert aux Critiques du Test
    *  opposé (Piège-lame, LDB 62 l.278) et à la Maladresse défensive d'une arme Dangereuse. */
@@ -1188,7 +1188,7 @@ export function attackModifiers(
   const groupe = groupeDeLArme(weapon, cat);
   if (tested.consequence?.dr && groupe) out.modsDR.push({ label: entreeDe('weaponGroups', groupe, cat)?.label ?? groupe, dr: tested.consequence.dr, famille: 'jet', ref: { category: 'weaponGroups', id: groupe } });
   // Modificateurs WEAPON-CONTEXTUELS dérivés de la SCÈNE (couvert / obscurité / météo au TIR /
-  // mouvement / tir-mêlée), calculés côté state (combatFlow) et injectés ici — la table de
+  // mouvement / tir-mêlée), calculés côté state (combat/) et injectés ici — la table de
   // Difficultés de Combat n'est pas exhaustive.
   if (opts.env) verser(out, ...opts.env);
   if (opts.kind === 'melee' && target && effetActif(target, EFFET_BATTU)) verser(out, { label: t('ecran.jet.battue'), famille: 'circonstance', ref: RULE_REF.battement, sens: 'avantage', cause: 'talents/battement' }); // CRB 021 l.63
@@ -1423,16 +1423,16 @@ export interface AttackOptions {
   emplacement?: DerivationDeTouche['emplacement'];
   /** Le côté de la coque d'où vient l'attaque. EER 014 l.49 */
   cote?: DerivationDeTouche['cote'];
-  /** Modificateurs dérivés de la scène (couvert/obscurité/météo/mouvement/tir-mêlée), injectés par combatFlow. */
+  /** Modificateurs dérivés de la scène (couvert/obscurité/météo/mouvement/tir-mêlée), injectés par combat/environnement. */
   env?: LigneDeModificateur[];
-  /** Lignes de contexte de la défense, par mode (`defenseEnv`), injectées par combatFlow. */
+  /** Lignes de contexte de la défense, par mode (`defenseEnv`), injectées par combat/environnement. */
   defenseEnv?: LignesDeDefense;
   /** Ce qui change les DÉGÂTS du coup sans toucher au jet : en Charge montée, la Force (Bonus `sb`) et la Taille de la
    *  MONTURE (LDB 14 l.183) ; `gratuite`, une attaque gratuite ou supplémentaire (CRB 115 l.220). */
   dmgProxy?: { sb?: number; size?: Combatant['size']; gratuite?: true };
   /** « Retenir vos coups », déclaré avant le jet : LDB 18 l.30 ; AA 07 l.59, l.61 (`peutRetenirSesCoups`). */
   withhold?: boolean;
-  /** L'attaque frappe par le FLANC ou le DERRIÈRE de la cible (facing établi par combatFlow) : active le
+  /** L'attaque frappe par le FLANC ou le DERRIÈRE de la cible (facing établi par combat/) : active le
    *  bonus SUPPLÉMENTAIRE d'Assourdi (+10, LDB 16 l.29) dans `meleeAttackerBonus`. Absent = de face. */
   flankRear?: boolean;
   /** Bouclier du binôme du défenseur (`bouclierDuBinome`, noyau) : il compte à sa défense (`protectriceQuiCompte`,

@@ -4,7 +4,9 @@
  * Maladresse et l'IA. LSS 38 l.13-27
  */
 import { describe, it, expect } from 'vitest';
-import { applyAttackResult, attackEnv, resolveAttack, runEnemyAI } from './combatFlow';
+import { applyAttackResult, runEnemyAI } from './combat/enchainement';
+import { attackEnv } from './combat/environnement';
+import { resolveAttack } from './combat/resolution';
 import { defenseDeMelee } from './combatManeuvers';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

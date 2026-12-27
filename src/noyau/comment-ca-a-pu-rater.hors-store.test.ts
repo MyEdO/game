@@ -18,7 +18,7 @@ import {
 import { faitsDuJournal } from './combatLog.testkit';
 import { heroDuDuel, heroFaceAUnEnnemi, INCANTATION_CRITIQUE, MELEE, ouvrirLeDuel, SORT_A_DEGATS } from './combatDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { applyAttackResult, applyCast } from './combatFlow';
+import { applyAttackResult, applyCast } from './combat/enchainement';
 import { fireTriggers } from './triggeredEffects';
 import { createHero } from '../engine/character';
 import { setEngaged } from '../engine/engagement';

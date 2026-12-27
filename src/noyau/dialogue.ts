@@ -28,7 +28,7 @@ import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { Condition } from '../data/schemas/grammaire/mecanique';
+import type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { libelleDeDifficulte } from '../engine/types';

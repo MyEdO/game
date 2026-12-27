@@ -11,7 +11,7 @@ import type { Combatant } from '../engine/types';
 import type { Jeu } from '../noyau/index';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { auContact, heroDuDuel } from '../noyau/combatDeTest.testkit';
-import { attackPlan } from '../noyau/combatFlow';
+import { attackPlan } from '../noyau/combat/resolution';
 import { bancDeLInterlude } from '../noyau/interlude.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { choiceStep, openSequence } from '../noyau/rollSeam';

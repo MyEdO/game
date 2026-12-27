@@ -24,7 +24,8 @@ import { composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/ca
 import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
-import { applyAttackResult, applyCast, applyCriticalToTarget, frapperLeMarin } from './combatFlow';
+import { applyAttackResult, applyCast, frapperLeMarin } from './combat/enchainement';
+import { applyCriticalToTarget } from './combat/critique';
 import { refusDuPatient } from './acteDeSoin';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { emptyScene } from './monde/scene';

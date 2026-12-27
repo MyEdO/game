@@ -18,6 +18,7 @@ import {
   perimetreDeLaRacine,
   RACINES,
 } from '../scripts/guards/lib/editabiliteDesChamps.mjs';
+import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 import { repoProgram, virtualProgram, VIRTUAL_ROOT } from '../scripts/guards/lib/tsProgram.mjs';
 import { ecrituresDesPorteursSeuls, ecrituresJouees, garderLaRacine } from './ecrituresJouees.testkit';
 import { auChemin, estObjet } from './lib/objet.mjs';
@@ -561,13 +562,13 @@ export interface Trait { id: string }\n`;
     // composant vit dans un AUTRE module. La marche part de `sceneSchema` et suit les IDENTITÉS, jusque dans le corps
     // de la fabrique.
     const program = virtualProgram({
-      'src/data/schemas/grammaire/mecanique.ts': `declare function forme<T>(shape: T): { readonly sortie: T };
+      'src/data/schemas/grammaire/mecanique/conditions.ts': `declare function forme<T>(shape: T): { readonly sortie: T };
 function conditionDe() { return forme({ flag: '' }); }
 export const conditionSchema = conditionDe();\n`,
       'src/data/schemas/defs-scenes/communs.ts': `declare function forme<T>(shape: T): { readonly sortie: T };
 export const moneySchema = forme({ gold: 0 });\n`,
       'src/data/schemas/defs-scenes/scene.ts': `import { moneySchema } from './communs';
-import { conditionSchema } from '../grammaire/mecanique';
+import { conditionSchema } from '../grammaire/mecanique/conditions';
 declare function forme<T>(shape: T): { readonly sortie: T };
 export const sceneSchema = forme({ id: '', cost: moneySchema.sortie, when: conditionSchema.sortie });\n`,
       'src/noyau/monde/scene.ts': `import type { sceneSchema } from '../../data/schemas/defs-scenes/scene';
@@ -666,8 +667,11 @@ export interface Scene { id: string; walls: (typeof murSchema)['sortie'][]; voc:
 
   it('la frontière par identité conserve les déclarations composées dans les trois documents', { timeout: 120_000 }, () => {
     const programme = perimetre();
-    const mecanique = programme.program.getSourceFile(path.resolve(ROOT, 'src/data/schemas/grammaire/mecanique.ts'));
-    if (!mecanique) throw new Error('grammaire mécanique absente du programme');
+    const mecanique = readCorpus(['src/data/schemas/grammaire/mecanique']).map(({ rel }) => {
+      const module = programme.program.getSourceFile(path.resolve(ROOT, rel));
+      if (!module) throw new Error(`${rel} absent du programme`);
+      return module;
+    });
     const temoins = new Map([
       ['GameOp', 'suppressEnchants: z.boolean().optional()'],
       ['Condition', "kind: z.literal('has')"],
@@ -685,7 +689,7 @@ export interface Scene { id: string; walls: (typeof murSchema)['sortie'][]; voc:
       }
       n.forEachChild(relever);
     }
-    relever(mecanique);
+    mecanique.forEach(relever);
     for (const [nom, racine] of Object.entries(RACINES)) {
       const modulesDuDocument = [racine.fichierType, racine.fichierSchema];
       const module = (r: { decl: ts.Declaration }) =>

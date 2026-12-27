@@ -3,16 +3,11 @@ import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { avanceEtapeCascade } from './cascade.testkit';
-import {
-  openAttackCascade,
-  startDisengage,
-  openCastCascade,
-  openCastOpposition,
-  shareCastStep,
-  applyMiscast,
-  resolveDeviation,
-  previewCritEntry,
-} from './combatFlow';
+import { openAttackCascade } from './combat/attaque';
+import { startDisengage } from './combat/deplacement';
+import { openCastCascade, openCastOpposition, shareCastStep } from './combat/incantation';
+import { applyMiscast, resolveDeviation } from './combat/enchainement';
+import { previewCritEntry } from './combat/critique';
 import { subirLeCritiqueDeStructure } from './critiqueDeStructure.testkit';
 import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { stakeAtTableRow } from './cascade';

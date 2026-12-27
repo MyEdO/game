@@ -4,7 +4,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IconId } from '../data/schemas/icons';
 import type { DureeEnJours, JourDuCalendrier, PeriodeDHorloge } from '../data/schemas/grammaire/valeurs';
-import type { creneauHoraireSchema } from '../data/schemas/grammaire/mecanique';
+import type { creneauHoraireSchema } from '../data/schemas/grammaire/mecanique/conditions';
 import { findTierEntry } from './tables';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';

@@ -8,7 +8,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { advanceTurn } from './combatFlow';
+import { advanceTurn } from './combat/enchainement';
 import { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
 import { jetDe } from '../engine/journal.testkit';
 import { corruptionDue, corruptionsDues } from './corruptionDue.testkit';

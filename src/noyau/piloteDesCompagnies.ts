@@ -100,7 +100,7 @@ function sortsDuPlan(d: CreatorDraft, r: RecrueAuNiveau, cat: Catalogue): Creato
 /** Une recrue de la création : toute recrue d'un profil sans fiche de la donnée, ou celle qui entre à un niveau. */
 type RecrueDeLaCreation = Exclude<RecrueDuProfil<Livre>, { fiche: unknown }> | (RecrueAuNiveau & { niveau: number });
 
-/** L'engagement de la recrue `r` par la faction `faction` (absente : sans faction) sous la graine `graine`, dans la partie dont la machinerie lève les brouillons : la fiche d'une recrue de la donnée, sous le nom qu'elle porte, sinon tiré (`nomDeLaRecrue`) ; pour une recrue de la
+/** L'engagement de la recrue `r` par la faction `faction` (absente : sans faction) sous la graine `graine`, dans la partie dont la machinerie lève les brouillons : la fiche d'une recrue de la donnée, sous son nom (`nomDeLaRecrue`) ; pour une recrue de la
  *  création, un brouillon de création de cette graine, d'un PNJ important ou non selon elle (`CreatorDraft.pnj`,
  *  LDB 17 l.9), à sa carrière, à l'espèce et à l'apparence qu'elle fixe, levé dans la partie
  *  (`MachinerieDuNoyau.leverLeBrouillon`) jusqu'à l'étape des Compétences, son espèce sinon tirée par la porte parmi
@@ -115,7 +115,7 @@ export function engagementDeLaRecrue(machinerie: MachineDesBrouillons, etat: Eta
 export function engagementDeLaRecrue({ leverLeBrouillon, leverLeTirage }: MachineDesBrouillons, etat: EtatDeLaLevee, r: RecrueDuProfil<Livre> | RecrueDeLaCreation, graine: number, faction: Id<'faction'> | undefined): HerosEngage | undefined {
   const { catalogue: cat, prochainId } = etat;
   if ('fiche' in r) {
-    const nom = r.fiche.nom ?? nomDeLaRecrue(r.fiche, graine, herosPlaces(etat), cat);
+    const nom = nomDeLaRecrue(r.fiche, graine, herosPlaces(etat), cat);
     return { fiche: { ...r.fiche, ...(nom === null ? {} : { nom }) } };
   }
   const { apparence, ...neuf } = withFaction(newDraft(graine, cat), faction, cat);

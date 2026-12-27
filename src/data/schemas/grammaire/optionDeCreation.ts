@@ -5,7 +5,8 @@
 import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { listeSansCle } from './liste-sans-cle';
-import { conditionSchema, executeesDe, mecaniqueDe } from './mecanique';
+import { conditionSchema } from './mecanique/conditions';
+import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
 import { metaDesChamps, nommerChamps } from './meta';
 import { ref } from './ref';
 import { diceSpecSchema, plageOuverteSchema } from './valeurs';

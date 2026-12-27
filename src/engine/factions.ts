@@ -6,7 +6,7 @@
 import type { EnvironnementDeScene, Sexe } from '../data/schemas/grammaire/valeurs';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Attitude, Tenant, TenantDAuteur } from '../data/schemas/grammaire/faction';
-import type { TenantDesigne } from '../data/schemas/grammaire/mecanique';
+import type { TenantDesigne } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { EffetsDuPays } from '../data/schemas/grammaire/palierDeJauge';
 import type { StatusTier } from './money';

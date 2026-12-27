@@ -41,4 +41,13 @@ describe('des exposés ensemble', () => {
     banc.getState().jetLancer('cascadeEnBande');
     expect([etape()?.participants?.map((r) => r.result?.success), demandeLeJoueur(banc.getState(), fenetreDuJeu(banc.getState())!)]).toEqual([[true, false, false], attendu]);
   });
+  it('chacun a sa Chance dans la même fenêtre : la relance de l’un ne touche pas le dé de l’autre', () => {
+    porteurs(2, 1);
+    imposerLesD100(99, 98, 1);
+    banc.getState().jetLancer('cascadeEnBande');
+    const relances = () => fenetreADessiner(banc.getState())!.gestes.filter((g) => g.verbe === 'jetRelancer' && g.ouvert).map((g) => g.rangee);
+    expect(relances()).toEqual(['h0', 'h1']);
+    banc.getState().jetRelancer('cascadeEnBande', 'h1');
+    expect([etape()?.participants?.map((r) => r.result?.roll), banc.getState().party.map((h) => h.fortune), relances()]).toEqual([[99, 1], [1, 0], ['h0']]);
+  });
 });

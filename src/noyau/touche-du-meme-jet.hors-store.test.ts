@@ -7,7 +7,7 @@ import { issueDeMarge } from '../engine/issueDeTest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { applyOups } from './combatFlow';
+import { applyOups } from './combat/oups';
 import { frapper } from './coupHorsBataille.testkit';
 import { MELEE } from './combatDeTest.testkit';
 import { resolveWeaponArea, type AreaHit } from './combatArea';

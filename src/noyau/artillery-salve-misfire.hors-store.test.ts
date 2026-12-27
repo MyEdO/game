@@ -1,6 +1,6 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
-import { applyOups } from './combatFlow';
+import { applyOups } from './combat/oups';
 import { MAIN_RENDUE } from './combatEffects';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { CascadeStep } from './pendings';

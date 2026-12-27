@@ -81,7 +81,9 @@ import { designeGaranti } from './ligneDeJet';
 import { bandesDesJoueurs, tenantPresent, tenuParUnHumain } from './sieges';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { RaisonDuRefus } from '../engine/journal';
-import { finishPlayerAction, instantaneAvantLeCoup, openContractionCascade, perdreDesBlessures } from './combatFlow';
+import { finishPlayerAction, openContractionCascade } from './combat/finDeCombat';
+import { instantaneAvantLeCoup } from './combat/critique';
+import { perdreDesBlessures } from './combat/enchainement';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { destinEnAttente } from './combat/hitModifiers';
 import {

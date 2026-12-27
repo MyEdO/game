@@ -68,10 +68,14 @@ import { DR_DU_DESARMEMENT } from './combat/hitModifiers';
 import { alliesSansBouclier, prixDeLaReaction } from './combat/porteBouclier';
 import { adversairesEngages } from './combat/surnombre';
 import { spendableAdvantage } from './combat/advantagePool';
-import {
-  aiApproachPlan, attackEnv, aUneActionADonner, bestAdjacentReachable, budgetDeCharge, budgetDeCourse, buildAiInput, casesDuMouvement, crowdEligible, etapeDeDissipation, etapeDeFrenesie, firedWeapon,
-  immuniseALaPeurDe, conduiteAuChoixDuJoueur, sortsDissipables,
-} from './combatFlow';
+import { aiApproachPlan, bestAdjacentReachable, budgetDeCharge, budgetDeCourse, casesDuMouvement } from './combat/deplacement';
+import { attackEnv } from './combat/environnement';
+import { aUneActionADonner, etapeDeFrenesie } from './combat/etapes';
+import { buildAiInput } from './combat/vueIA';
+import { crowdEligible, firedWeapon } from './combat/arme';
+import { etapeDeDissipation, sortsDissipables } from './combat/incantation';
+import { immuniseALaPeurDe } from './combat/psychologie';
+import { conduiteAuChoixDuJoueur } from './combat/gratuites';
 import {
   adversairesADesarmer, adversairesAIntimider, alliesDuRang, animauxADresser, animauxAInfluencer, ciblesGagnees, dressageContre, sensiblesACharmer, avantageDebite, availableAttacks, battementFoes, battementRemoval, bestDefenseMode, ciblesDeManoeuvre,
   distraireFoes, frappesDArmeDuTour, gratuitesRestantes, meilleurTestDuDistraire, refusDeCibleDeManoeuvre, roundsDeLaFumee,

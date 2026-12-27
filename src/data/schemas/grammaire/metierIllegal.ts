@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
-import { conditionSchema } from './mecanique';
+import { conditionSchema } from './mecanique/conditions';
 import { nommerChamps } from './meta';
 import { ref, refs } from './ref';
 import { sommeSchema } from './reference';

@@ -7,7 +7,7 @@ import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { draineCascade, poseSansEffet } from '../../../src/noyau/cascade.testkit';
 import { avecLaPosition } from '../../../src/noyau/compagnies';
-import { constaterLesMisesHorsDeCombat } from '../../../src/noyau/combatFlow';
+import { constaterLesMisesHorsDeCombat } from '../../../src/noyau/combat/finDeCombat';
 import { clore, confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { jouerLaRangee } from '../../../src/noyau/rangeesDeTable';

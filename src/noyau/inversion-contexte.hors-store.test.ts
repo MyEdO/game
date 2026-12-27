@@ -18,7 +18,7 @@ import { FLOWS } from './rollFlowSpecs';
 import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { appliquerIssueActivite } from './activityIssue';
-import { retenuParLaPeur } from './combatFlow';
+import { retenuParLaPeur } from './combat/deplacement';
 import { applyOps, type GameOp } from '../engine/ops';
 import { activityById, travelActivitySpec } from '../engine/activities';
 import { getTestPolicy } from '../engine/testPolicy';

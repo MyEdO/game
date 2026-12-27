@@ -39,7 +39,7 @@ function corpus(roots: string[]): { file: string; src: string }[] {
 
 /** Tous les fichiers scannés, tous dossiers de couverture confondus. */
 const scanned = () => corpus(SCAN_ROOTS);
-/** Clé de baseline d'un fichier scanné : chemin RELATIF à `src/` (`noyau/combatFlow.ts`). */
+/** Clé de baseline d'un fichier scanné : chemin RELATIF à `src/` (`noyau/combat/`). */
 const keyOf = (f: string) => f.slice(SRC.length + 1).split(sep).join('/');
 
 /** `stripLiterals` mémoïsé par CONTENU — jamais par chemin : une fixture ne peut pas usurper le
@@ -261,7 +261,7 @@ const BASELINE_REQ: Record<string, number> = {};
  * TROISIÈME forme qui lance : un `FlowTest` passé à `testFlow(…)` et joué par `runCombatFlow` —
  * `resolveFlowTest` en fait une étape via `simpleTriggeredTestStep`, DANS le seam. Le littéral
  * d'étape est donc générique : les deux scans ci-dessus ne peuvent pas le voir muet (trou trouvé en
- * recette L2 sur l'Approche menaçante, `combatFlow.approachFearTrigger`). Un détecteur ne mesure que
+ * recette L2 sur l'Approche menaçante, `combat/tourPilote.approachFearTrigger`). Un détecteur ne mesure que
  * sa couverture : celle-ci est le 1ᵉʳ argument littéral de `testFlow(`.
  */
 export function flowTestsWithoutStake(src: string): number[] {
@@ -412,13 +412,13 @@ describe('une étape de cascade qui LANCE dit son ENJEU (#1117)', () => {
    * l'arbre COURANT — dont le compte est nul (les `FlowTest` sont ABSOLUS).
    */
   const CORPUS_FIGE = [
-    // Test SIMPLE à difficulté fixe (Focalisation interrompue, `combatFlow`).
+    // Test SIMPLE à difficulté fixe (Focalisation interrompue, `combat/`).
     `const flow = testFlow({ skill: 'calme', difficulty: 'difficile', label: 'Focalisation interrompue' }, EMPTY_FLOW, brise);`,
-    // Test OPPOSÉ sans difficulté propre (Piège-lame, `combatFlow`).
+    // Test OPPOSÉ sans difficulté propre (Piège-lame, `combat/`).
     `const flow = testFlow({ characteristic: 'force', label: 'Piège-lame', opposed: { attacker: 'force', attackerLabel: 'Force', bonusSL: pbt.defSL } }, gagne, EMPTY_FLOW);`,
     // Difficulté portée par une EXPRESSION (Escalade, `climbMove`).
     `flow: testFlow({ skill: 'Escalade', difficulty: c.difficulty ?? DIFFICULTE_PAR_DEFAUT, label: 'Escalade' }, EMPTY_FLOW, chute),`,
-    // Descripteur multi-lignes avec opposition (Surprise d'embuscade, `combatFlow`).
+    // Descripteur multi-lignes avec opposition (Surprise d'embuscade, `combat/`).
     `const flow = testFlow(\n  { skill: 'perception', difficulty: 'intermediaire', label: 'Surprise',\n    opposed: { attacker: 'agilite', attackerSkill: { id: 'discretion' } } },\n  EMPTY_FLOW,\n  onLose,\n);`,
   ];
 

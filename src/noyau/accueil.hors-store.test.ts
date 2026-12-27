@@ -23,7 +23,7 @@ import { seedBattleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
 import { retenirLesParticipants } from './cascade.testkit';
 import { EFFECT_HANDLERS } from './combatEffects';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import { touchActors } from './combatOrParty';
 import { garderLesFichesDesPnj } from './combatPlacement';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';

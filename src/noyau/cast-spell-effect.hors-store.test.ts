@@ -1,6 +1,6 @@
 /**
  * Effet d'auteur `castSpell` (#98) : lancer scripté depuis un dialogue/trigger. EN COMBAT, route par
- * le flux d'incantation STANDARD (`castSpell`, combatFlow) — même chemin que l'IA. HORS COMBAT, un
+ * le flux d'incantation STANDARD (`castSpell`, combat/incantation) — même chemin que l'IA. HORS COMBAT, un
  * héros du groupe route par `incanterLeSort` (couture D, jet réel) ; un personnage de la scène à fiche
  * incante hébergé, sans bataille ouverte (`pnj-de-scene-prie.hors-store.test.ts`, #5166) ; un id qui ne
  * désigne ni l'un ni l'autre est refusé. `mode:'forcerLaReussite'` (arbitrage d'auteur) joue le Flow du
@@ -62,7 +62,7 @@ describe('Effet castSpell (#98)', () => {
       const pc = banc.getState().pendingCast;
       expect(pc).not.toBeNull();
       expect(pc!.casterId).toBe(E.id);
-      expect(pc!.result).not.toBeNull(); // IA : `jetLancer('incantation')` auto-roulé (même branche que `castSpell` direct, combatFlow)
+      expect(pc!.result).not.toBeNull(); // IA : `jetLancer('incantation')` auto-roulé (même branche que `castSpell` direct, combat/incantation)
     });
 
     it('mode "forcerLaReussite" EN COMBAT : applique les effets du sort SANS jet, aucun `pendingCast` ouvert', () => {

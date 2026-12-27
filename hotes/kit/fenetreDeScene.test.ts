@@ -135,6 +135,26 @@ describe('la fenêtre où un dé se joue', () => {
     const enBulle = document.querySelector<HTMLElement>('.gs-issue')!.dataset.bulle!.includes(compte);
     expect([document.querySelector('.gs-jet')!.textContent!.includes(compte), enBulle, dit('.gs-puces')]).toEqual([enPhrase, !enPhrase, 'Blessures −5']);
   });
+  it('plusieurs au même Test : l’origine et les issues une fois, une ligne chacun avec sa Chance, un seul geste pour tous les dés', () => {
+    const rangees = [jet({ id: 'jets/0/0' }), jet({ id: 'jets/0/1', qui: 'Ratichon', combattant: 'r', reserves: [{ id: 'chance', libelle: 'Chance', valeur: '2' }] as never })];
+    const sien = bouton('jetInfluencer/avantage/r', 'Avantage', 'jetInfluencer', ['cascadeEnBande', 'r']), tous = bouton('jetLancer@cascadeEnBande*', 'Tout lancer', 'jetLancer', ['cascadeEnBande'], { focus: true });
+    const un = bouton('jetLancer@cascadeEnBande', 'Lancer', 'jetLancer', ['cascadeEnBande', 's']);
+    auDe({}, { 'fenetre.corps': [...rangees, ligne('phrase', 'La pierre luit.'), enjeu], 'fenetre.gestes': [sien, un, tous] });
+    const lignesDeLaBande = [...document.querySelectorAll('.gs-rangees > li')];
+    expect(lignesDeLaBande.map((l) => [l.querySelector('b')!.textContent, l.querySelector('small')!.textContent, l.querySelector('em')!.textContent, [...l.querySelectorAll('button')].map((b) => b.textContent)])).toEqual([
+      ['Skritt', 'Endurance', '45 %', []], ['Ratichon', 'Endurance · Chance 2', '45 %', ['Avantage']],
+    ]);
+    expect([document.body.textContent!.split('La pierre luit.').length - 1, document.querySelectorAll('.gs-issues').length, [...document.querySelectorAll('.gs-appel, footer button')].map((b) => b.textContent!.includes('Tout lancer'))]).toEqual([1, 1, [true]]);
+    lignesDeLaBande[1].querySelector('button')!.click();
+    appuyer('Enter');
+    expect(presses).toEqual([sien.jeu, tous.jeu]);
+  });
+  it('les dés de la bande tombés : à chaque ligne son verdict et ce qu’il lui coûte, les issues ne se disent plus', () => {
+    const tombes = [jet({ id: 'jets/0/0', resultat: '12', dr: '+3 DR', verdict: 'réussite', ton: 'reussite', chances: undefined }), jet({ id: 'jets/0/1', qui: 'Ratichon', combattant: 'r', resultat: '88', dr: '−4 DR', verdict: 'échec', ton: 'echec', chances: undefined, suites: [{ ...puce('consequence/0', 'Corruption', '+1'), ton: 'echec' }] })];
+    auDe({}, { 'fenetre.corps': [...tombes, enjeu], 'fenetre.gestes': [VALIDER] });
+    expect([...document.querySelectorAll('.gs-rangees > li')].map((l) => [l.querySelector(':scope > em')!.className, l.querySelector(':scope > em')!.textContent, l.textContent!.includes('Corruption')])).toEqual([['reussite', 'Réussite', false], ['echec', 'Échec', true]]);
+    expect(document.querySelector('.gs-issues')).toBeNull();
+  });
   it('une fenêtre qui n’a rien à faire lire se dit à passer', () => {
     poser({ zones: zones({ 'fenetre.corps': [jet({ resultat: '6' })], 'fenetre.reglages': [], 'fenetre.gestes': [VALIDER] }), passe: true });
     expect(document.querySelector('.gs-fenetre.nue .gs-appel')).not.toBeNull();

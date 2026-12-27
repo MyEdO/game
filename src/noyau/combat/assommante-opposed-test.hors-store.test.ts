@@ -15,7 +15,7 @@ import type { Weapon } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { heroFaceAUnEnnemi } from '../combatDeTest.testkit';
 import { imposerLesD100 } from '../battleRng.testkit';
-import { doAttack } from '../combatFlow';
+import { doAttack } from './enchainement';
 import { armeDeTest } from '../../engine/objetsDeTest.testkit';
 import { PASSE } from '../laissezPasser.testkit';
 

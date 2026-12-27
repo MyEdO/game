@@ -166,26 +166,26 @@ const MARQUAGE: Site[] = [
   },
 ];
 
-/* ── V8c₀ : la narration de combat rendue au catalogue (`noyau/combatFlow.ts`, invariant ZÉRO) ───*/
+/* ── V8c₀ : la narration de combat rendue au catalogue (`noyau/combat/`, invariant ZÉRO) ───*/
 
 const COMBAT: Site[] = [
   {
-    site: 'combatFlow.ts — sort introuvable',
+    site: 'combat/ — sort introuvable',
     avant: `Sort « Dard de feu » introuvable.`,
     apres: humanizeRefus({ motif: 'sortAbsent', id: 'Dard de feu' }),
   },
   {
-    site: 'combatFlow.ts — incantation bloquée',
+    site: 'combat/ — incantation bloquée',
     avant: `Gustav ne peut pas incanter : Propos ésotériques.`,
     apres: t('refus.incantationBloquee', { qui: 'Gustav', par: 'Propos ésotériques' }),
   },
   {
-    site: 'combatFlow.ts — prière bloquée',
+    site: 'combat/ — prière bloquée',
     avant: `Gustav ne peut pas prier : Vous abusez de ma patience.`,
     apres: t('refus.priereBloquee', { qui: 'Gustav', par: 'Vous abusez de ma patience' }),
   },
   {
-    site: 'combatFlow.ts — pas de ligne de vue',
+    site: 'combat/ — pas de ligne de vue',
     avant: `Dard de feu : pas de ligne de vue.`,
     apres: t('refus.sansLigneDeVue', { sort: 'Dard de feu' }),
   },
@@ -465,7 +465,7 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
   it('le recensement couvre les TROIS lots — un site migré s’y ajoute', () => {
     expect(SEQUENCE.length, 'les 8 positions de séquence migrées (V8b)').toBe(8);
     expect(MARQUAGE.length, 'les sites rougis par le MARQUAGE du contrat (V8b₂), panneau compris').toBe(9);
-    expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(4);
+    expect(COMBAT.length, 'les littéraux de combat/ rendus au catalogue (V8c₀)').toBe(4);
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse)').toBe(7);
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(8);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(5);

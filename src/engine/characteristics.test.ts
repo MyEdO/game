@@ -20,7 +20,7 @@ function mk(activeEffects: { characteristic: CharKey; bonus: number; label?: str
   }) as Combatant;
 }
 
-/** Source frappée par tout lancement, Prières comprises (`runCastFlow`, `src/noyau/combatFlow.ts`) :
+/** Source frappée par tout lancement, Prières comprises (`runCastFlow`, `src/noyau/combat/lancer.ts`) :
  *  le pool se lit à l'id du catalogue, jamais au `kind`. */
 const SORT = (id: string): EffectSource => ({ kind: 'sort', id });
 

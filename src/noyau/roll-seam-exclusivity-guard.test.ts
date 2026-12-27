@@ -733,7 +733,7 @@ describe('CLIQUET — l’arithmétique de ligne vit dans le monteur, pas dans l
  * (`const st = {...}; st.target = …`) échappe au scanner.
  */
 const HORS_PERIMETRE_COMBAT = [
-  'src/state/combat/', 'src/noyau/combat/', 'src/noyau/combatFlow.ts', 'src/noyau/combatSlice.ts', 'src/noyau/combatEffects.ts',
+  'src/state/combat/', 'src/noyau/combat/', 'src/noyau/combatSlice.ts', 'src/noyau/combatEffects.ts',
   'src/noyau/combatManeuvers.ts', 'src/noyau/encounterPsychFlow.ts', 'src/noyau/shipManeuver.ts',
   'src/noyau/targetingModes.ts', 'src/noyau/rollFlowSpecs.ts', 'src/noyau/rollFlowFactory.ts',
 ];
@@ -1069,7 +1069,7 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
     const etal = 'export function lot(base, min, max) { return base.int(min, max); }\n';
     expect(scanDesHorsPorte('src/state/x.ts', etal, desRollers()).map((s) => s.name), 'un RNG sous un autre nom').toEqual(['rng.int']);
     const battle = 'export function victime(crowd) { return crowd[battleRng().int(0, crowd.length - 1)]; }\n';
-    expect(scanDesHorsPorte('src/state/x.ts', battle, desRollers()).map((s) => s.name), 'forme de combatFlow.ts:797').toEqual(['rng.int']);
+    expect(scanDesHorsPorte('src/state/x.ts', battle, desRollers()).map((s) => s.name), 'un indice tiré du RNG de bataille').toEqual(['rng.int']);
   });
 
   it('zéro faux positif : un `roll` LOCAL (déclencheur de flux, non importé du moteur) n’est pas un dé', () => {
@@ -1103,7 +1103,7 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
  *  `SignalDeSuite` — leur suspension porte la suite du coup (`SuiteDeCoup`, `pendings.ts`). */
 const POINTS_DU_COUP = ['applyAttackResult', 'doAttack', 'applyTalentFreeAttack'];
 /** Les fonctions qui appliquent des Effets/des ops et rendent `SignalDeSuite` (`noyau/combatEffects` ; et
- *  les deux points d'application de COMBAT dont la grappe de dés part à la porte — `noyau/combatFlow`
+ *  les deux points d'application de COMBAT dont la grappe de dés part à la porte — `noyau/combat`
  *  `applyOups`/`applyBladeTrap`, #1508 T3b-4), plus les points d'application d'un coup. */
 const POINTS_DAPPLICATION = ['applyEffects', 'applyEffectsLoot', 'applyLeafOps', 'runFlow', 'applyOups', 'applyBladeTrap', ...POINTS_DU_COUP];
 /** Les CONSOMMATEURS nommés — recevoir le retour en argument de l'un d'eux EST le consommer. */
@@ -1430,35 +1430,35 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
     // (`appelsPerdus` scanne les noms des relais). Le dispatcher d'ops de `runCombatFlow` consomme le
     // retour de `accorderLAttaqueGratuite` et rompt sa boucle à la première fenêtre ouverte
     // (`combat/triggeredTest.ts`, #1852). Le signal MEURT là : `runCombatFlow` rend `void`, et son
-    // appelant `resolveFreeAttacks` le redérive de l'état par `coupEnCours` (`combatFlow.ts`).
+    // appelant `resolveFreeAttacks` le redérive de l'état par `coupEnCours` (`combat/defense.ts`).
     // Une seule représentation jusqu'au dispatcher : #2639.
     expect(sondeVoit('function relais() { return applyTalentFreeAttack(g, s, a, op, fa); } relais();'), 'le scan par NOM voit le point, pas le relais').toBe(1);
     expect(relaisDuCoup().sites, 'un relais NEUF d’un point du coup : son appelant doit consommer son retour').toEqual([
-      'src/noyau/combatFlow.ts accorderLAttaqueGratuite',
-      'src/noyau/combatFlow.ts attaqueDeLaSerie',
-      'src/noyau/combatFlow.ts autoCleave',
-      'src/noyau/combatFlow.ts commencerLaSerieSubie',
-      'src/noyau/combatFlow.ts coupNonParti',
-      'src/noyau/combatFlow.ts denouerLeCoupRetenu',
-      'src/noyau/combatFlow.ts frapperDeLaSecondeParLaMachine',
-      'src/noyau/combatFlow.ts guiderLImpact',
-      'src/noyau/combatFlow.ts jouerLApresCoup',
-      'src/noyau/combatFlow.ts jouerLaDefenseVisee',
-      'src/noyau/combatFlow.ts jouerLaFrappePassive',
-      'src/noyau/combatFlow.ts jouerLaSuiteDuCoup',
-      'src/noyau/combatFlow.ts jouerLaVolee',
-      'src/noyau/combatFlow.ts jouerLeTirRapide',
-      'src/noyau/combatFlow.ts jouerLeTourbillon',
-      'src/noyau/combatFlow.ts jouerLesTirsDeBordee',
-      'src/noyau/combatFlow.ts porterLImpact',
-      'src/noyau/combatFlow.ts porterLeCoup',
-      'src/noyau/combatFlow.ts poursuivreLaSerie',
-      'src/noyau/combatFlow.ts poursuivreSansLeCoup',
-      'src/noyau/combatFlow.ts rendreLeCoup',
-      'src/noyau/combatFlow.ts resumeCleaveChain',
-      'src/noyau/combatFlow.ts runCleaveChain',
-      'src/noyau/combatFlow.ts runPreemptShots',
-      'src/noyau/combatFlow.ts tirerDeLaVolee',
+      'src/noyau/combat/enchainement.ts accorderLAttaqueGratuite',
+      'src/noyau/combat/enchainement.ts attaqueDeLaSerie',
+      'src/noyau/combat/enchainement.ts autoCleave',
+      'src/noyau/combat/enchainement.ts commencerLaSerieSubie',
+      'src/noyau/combat/enchainement.ts coupNonParti',
+      'src/noyau/combat/enchainement.ts denouerLeCoupRetenu',
+      'src/noyau/combat/enchainement.ts frapperDeLaSecondeParLaMachine',
+      'src/noyau/combat/enchainement.ts guiderLImpact',
+      'src/noyau/combat/enchainement.ts jouerLApresCoup',
+      'src/noyau/combat/enchainement.ts jouerLaDefenseVisee',
+      'src/noyau/combat/enchainement.ts jouerLaFrappePassive',
+      'src/noyau/combat/enchainement.ts jouerLaSuiteDuCoup',
+      'src/noyau/combat/enchainement.ts jouerLaVolee',
+      'src/noyau/combat/enchainement.ts jouerLeTirRapide',
+      'src/noyau/combat/enchainement.ts jouerLeTourbillon',
+      'src/noyau/combat/enchainement.ts jouerLesTirsDeBordee',
+      'src/noyau/combat/enchainement.ts porterLImpact',
+      'src/noyau/combat/enchainement.ts porterLeCoup',
+      'src/noyau/combat/enchainement.ts poursuivreLaSerie',
+      'src/noyau/combat/enchainement.ts poursuivreSansLeCoup',
+      'src/noyau/combat/enchainement.ts rendreLeCoup',
+      'src/noyau/combat/enchainement.ts resumeCleaveChain',
+      'src/noyau/combat/enchainement.ts runCleaveChain',
+      'src/noyau/combat/enchainement.ts runPreemptShots',
+      'src/noyau/combat/enchainement.ts tirerDeLaVolee',
       'src/noyau/combatSlice.ts applyBatteryVolley',
       'src/noyau/combatSlice.ts resoudreLeCoup',
     ]);

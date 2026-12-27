@@ -21,7 +21,7 @@ import { BIBLIOTHEQUE } from '../../../src/data/_racines-vivantes.generated';
 import { composerSansJuger, type Livre } from '../../../src/data/schemas/catalogue/composition';
 import type { Catalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { defDe, descendre, enfantsDe, declarationDEnfants } from '../../../src/data/schemas/grammaire/descente';
-import { OP_DEFS } from '../../../src/data/schemas/grammaire/mecanique';
+import { OP_DEFS } from '../../../src/data/schemas/grammaire/mecanique/opsRecursives';
 import { nomDeDocument, RACINE_DES_PAQUETS, type OccurrenceDeReference, type ReferencesParPorteur } from './structures-scan.mjs';
 import { memoParIdentite } from '../../../src/lib/memoParIdentite';
 import { parUnitesDeCode } from '../../guards/lib/lister.mjs';

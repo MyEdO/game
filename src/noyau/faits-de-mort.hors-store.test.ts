@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { finalizeHeroDeath, instantaneAvantLeCoup } from './combatFlow';
+import { finalizeHeroDeath, instantaneAvantLeCoup } from './combat/critique';
 import { faitsDuJournal } from './combatLog.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { catalogueDeCibleInconsciente, frapper } from './coupHorsBataille.testkit';
