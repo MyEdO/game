@@ -392,9 +392,9 @@ static func boutons_a_l_ecran(racines: Array, defiles := false) -> Array:
 			if not barre.is_visible_in_tree():
 				continue
 			for rang in barre.tab_count:
-				var cadre := barre.get_tab_rect(rang)
-				var milieu: Vector2 = barre.get_global_transform().translated_local(cadre.get_center()).get_origin()
-				var tenu: bool = rang == barre.get_tab_offset() or rang > barre.get_tab_offset() and cadre.position.x > 0.0
+				var centre := barre.get_tab_rect(rang).get_center()
+				var milieu: Vector2 = barre.get_global_transform().translated_local(centre).get_origin()
+				var tenu: bool = rang == barre.get_tab_idx_at_point(centre)
 				if not barre.is_tab_hidden(rang) and (defiles or tenu and a_l_ecran(barre, milieu)):
 					boutons.append({texte = barre.get_tab_title(rang), x = milieu.x, y = milieu.y, onglet = true})
 		for bouton in racine.find_children("*", "BaseButton", true, false):
