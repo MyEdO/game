@@ -58,6 +58,7 @@ export const VOLET_DE_L_INTERIEUR = (outil: (id: OutilDInterieur, texte: string)
   <label class="ae-modele">Train de vie<select data-train-de-vie></select></label>
   <div class="ae-ligne"><button type="button" data-cloisonner>Cloisonner les niveaux d’une pièce</button></div>
   <div class="ae-ligne"><button type="button" data-meubler>Meubler les niveaux vides</button></div>
+  <div class="ae-ligne"><button type="button" data-vider>Vider la maison</button></div>
   <fieldset class="ae-formulaire" data-pose-facade>
     <legend>Fixation en façade</legend>
     <label class="ae-modele">Côté<input data-cote-facade type="number" step="1" min="0" value="0" required></label>
@@ -524,6 +525,14 @@ export function monterLInterieur(options: OptionsDInterieur) {
     if (!poses.length) throw new Error('Chaque niveau de cette maison a déjà ses meubles, ou n’a pas la place d’en recevoir.');
     ouverte = undefined;
     options.ecrireLesDecors(b, [...secteur.decors, ...poses]);
+  }));
+  // Le bâtiment part d'abord : refusé, il ne dirait plus ses meubles.
+  chercher('[data-vider]').addEventListener('click', () => options.tenter(() => {
+    ouverte = undefined;
+    const plein = batiment();
+    ecrire(plein, { id: plein.id, emprises: plein.emprises });
+    const b = batiment(), dedans = new Set(lire(b).meubles.filter((m) => !m.dehors && !m.enFacade).map((m) => m.id));
+    options.ecrireLesDecors(b, options.secteur(b).decors.filter((d) => !dedans.has(d.id)));
   }));
   chercher('[data-fixer-facade]').addEventListener('click', () => options.tenter(() => {
     const b = batiment(), pose = { cote: cote.valueAsNumber, x: decalage.valueAsNumber, sureleveM: elevation.valueAsNumber, niveau };

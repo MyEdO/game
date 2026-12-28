@@ -113,7 +113,7 @@ export function cloisonnerLesNiveaux(
           const ids = [pieces.get(m)!.id, pieces.get(vers)!.id];
           if (porte) {
             const marches = marchesDeLaPorte(m, vers, porte);
-            passages.push({ type: 'baie', id: libre('porte'), niveau: c.niveau, x: auMillieme(porte.x), z: auMillieme(porte.y), ...PORTE, ...(!marches && de() >= sansPorte && { battant: de() < 0.35 ? 'ouvert' as const : 'ferme' as const }) });
+            passages.push({ type: 'baie', id: libre('baie'), niveau: c.niveau, x: auMillieme(porte.x), z: auMillieme(porte.y), ...PORTE, ...(!marches && de() >= sansPorte && { battant: de() < 0.35 ? 'ouvert' as const : 'ferme' as const }) });
             if (marches) passages.push({ type: 'volee', id: libre('marches'), niveau: c.niveau, ...auReleveDesMarches(marches) });
             if (de() < planches) limites.push({ forme: 'cloison', entre: ids, matiere: 'worn', epaisseurM: PLANCHES_M });
           } else {

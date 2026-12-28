@@ -6,7 +6,7 @@ import type { Delabrement } from './fenetresEnRuine';
 
 /** La largeur moyenne d'un bardeau, ce qu'un rang en montre et sa longueur (m). */
 const LARGE_M = 0.2, PUREAU_M = 0.27, LONG_M = 0.34;
-/** La part de ceux qui manquent, et de ceux qui ne tiennent plus que d'un clou. */
+/** La part de ceux qui manquent, et de ceux qu'un seul clou tient. */
 const PARTIS = { legere: 0.03, forte: 0.09 }, BRANLANTS = { legere: 0.09, forte: 0.24 };
 /** Le bois qui paraît sous la grisaille. */
 const VIF = 0x7d6c5a;

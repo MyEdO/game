@@ -301,6 +301,16 @@ describe('volet « Intérieur » de l’Atelier des villes', () => {
     expect(erreurs).toEqual(['Chaque niveau de cette maison a déjà ses pièces.']);
   });
 
+  it('vide une maison de ses pièces et de ses meubles, sans toucher à la rue ni à sa façade', () => {
+    const rue = trace.poserLeMeuble([], 'tonneau-de-la-rue', 'tonneau', { x: 104, z: 209, lacet: 0, niveau: 0 }, repere, catalogue);
+    m = monte(maison, trace.poserLeMeuble(rue, 'lit-du-haut', 'lit', { x: 103, z: 203, lacet: 0, niveau: 1 }, repere, catalogue));
+    m.cadre.querySelector<HTMLButtonElement>('[data-cloisonner]')!.click();
+    expect(m.batiments()[0].pieces!.length).toBeGreaterThan(1);
+    m.cadre.querySelector<HTMLButtonElement>('[data-vider]')!.click();
+    expect(m.batiments()).toEqual([]);
+    expect(m.decors()).toEqual(rue);
+  });
+
   it('refuse une pièce relevée devant la porte d’une mitoyenne que ses propres voisines enclavent', () => {
     const maisonDe = (id: string, x0: number, y0: number, x1: number, y1: number) => trace.creerEmprise(id, [{ x: x0, y: y1 }, { x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }], repere, formulaire.empriseNeuve(catalogue));
     const enclavee = maisonDe('enclavee', 4, 0, 6, 3), autour = [maisonDe('nord', 4, -3, 6, 0), maisonDe('sud', 4, 3, 6, 6), maisonDe('fond', 6, -3, 9, 6)];

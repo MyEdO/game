@@ -18,6 +18,7 @@
 //   * prendre <id> | …                          la pièce, le passage ou le meuble `id`, ouvert et réglé ;
 //   * retirer                                   ce qui est ouvert, retiré ;
 //   * remplacer <modèle> | semblables=oui       le meuble ouvert, changé pour ce modèle, avec ses semblables du secteur ;
+//   * vider                                     les pièces, les passages et les meubles de la maison ouverte, retirés ;
 //   * cloisonner <train de vie>                 les niveaux d'une seule pièce de la maison ouverte, coupés en pièces à ce train de vie ;
 //   * meubler <train de vie>                    les niveaux vides de la maison ouverte, meublés à ce train de vie (`misere`, `modeste`, `aise`) ;
 //   * ajout <type>|#rang | x=… | …             un ajout de façade neuf, ou celui de ce rang, réglé dans l'ordre écrit ;
@@ -32,7 +33,7 @@ import { join } from 'node:path';
 const PIXELS_PAR_METRE = 80;
 
 const GESTES = {
-  ouvrir: 1, reunir: 1, mur: 2, batiment: 0, niveau: 1, piece: 3, couloir: 3, vide: 3, porte: 1, escalier: 2, meuble: 2, enFacade: 4, prendre: 1, retirer: 0, remplacer: 1, cloisonner: 1, meubler: 1, ajout: 1, sansAjout: 1, decaler: 3, tourelle: 1, sol: 5, sansSol: 1, vue: 1,
+  ouvrir: 1, reunir: 1, mur: 2, batiment: 0, niveau: 1, piece: 3, couloir: 3, vide: 3, porte: 1, escalier: 2, meuble: 2, enFacade: 4, prendre: 1, retirer: 0, remplacer: 1, vider: 0, cloisonner: 1, meubler: 1, ajout: 1, sansAjout: 1, decaler: 3, tourelle: 1, sol: 5, sansSol: 1, vue: 1,
 };
 
 /** Le geste de la ligne `l` (`* geste arguments | valeurs`) ; `refuser` lève le refus du lot. */
@@ -205,7 +206,7 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
       await reglerLeMeuble(g.ligne, g.valeurs);
     },
     async prendre(g) {
-      const ligne = p.locator(`[data-dedans] [data-dedans-id="${g.arguments[0]}"]`), liste = await ligne.getAttribute('data-dedans-liste', { timeout: 3000 });
+      const ligne = p.locator(`[data-dedans] [data-dedans-id="${g.arguments[0]}"]`), liste = await ligne.getAttribute('data-dedans-liste', { timeout: 30_000 });
       if (await ligne.getAttribute('aria-pressed') !== 'true') await ligne.click();
       await (liste === 'meubles' ? reglerLeMeuble : reglerLOuvert)(g.ligne, g.valeurs);
     },
@@ -215,6 +216,7 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
       await dansLeVolet('remplacer').click();
       await refus(g.ligne);
     },
+    async vider(g) { await dansLeVolet('vider').click({ timeout: 120_000 }); await refus(g.ligne); },
     async cloisonner(g) {
       await dansLeVolet('train-de-vie').selectOption(g.arguments[0]);
       await dansLeVolet('cloisonner').click({ timeout: 120_000 });

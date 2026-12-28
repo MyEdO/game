@@ -234,6 +234,10 @@ float grain(vec2 p) {
  float bas=mix(dot(pente2(i),f),dot(pente2(i+vec2(1,0)),f-vec2(1,0)),s.x),haut=mix(dot(pente2(i+vec2(0,1)),f-vec2(0,1)),dot(pente2(i+1.),f-1.),s.x);
  return clamp(.5+1.24*mix(bas,haut,s.y),0.,1.);
 }
+/** \`grain\`, qui rend sa moyenne quand sa maille, dont un pixel couvre la part \`part\`, est trop fine pour l'écran. */
+float grainNet(vec2 p,float part) {
+ return part>.75?.5:mix(grain(p),.5,smoothstep(.3,.75,part));
+}
 `;
 
 /** Ce que l'enduit tombé découvre, au point `mur` (m) d'une façade : la brique au pied et par endroits, ailleurs l'osier tressé du clayonnage. */
@@ -245,16 +249,16 @@ const SOUS_L_ENDUIT = `vec2 maille=vec2(mur.x/.27,mur.y/.05);
          terre=mix(osier,brique,smoothstep(.5,.54,grain(mur*.55+soil.y*.1+11.)+.3*(1.-smoothstep(.3,2.2,surLeSol))));`;
 const murEnRuine = (dessous = '') => `if(vUsure.z>.01) {
          float ruine=vUsure.z,plaques=grain(soil*.9+site.y*.7)*.6+grain(soil*3.7+site.y*2.9)*.4;
-         float couleM=dot(site,wallAxis),coule=grain(vec2(couleM*5.1,site.y*.42))*.6+grain(vec2(couleM*17.,site.y*.9))*.4;
+         float couleM=dot(site,wallAxis),coule=grain(vec2(couleM*5.1,site.y*.42))*.6+grainNet(vec2(couleM*17.,site.y*.9),17.*pas)*.4;
          diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.52,.48,.42),ruine*.85*smoothstep(.42,.72,coule));
          diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.69,.63),ruine*smoothstep(.5,.62,plaques)*.8);
          vec2 mur=vec2(couleM,site.y);
-         #define LEVE(m) (grain((m)*1.3+soil.x*.2)*.44+grain((m)*4.7+7.)*.3+grain((m)*17.)*.17+grain((m)*61.)*.09+.16*(1.-smoothstep(0.,1.7,surLeSol)))
-         float bord=clamp(fwidth(LEVE(mur))*.7,.004,.05),ecaille=ruine*smoothstep(.62-bord,.62+bord,LEVE(mur)),dessus=1.-smoothstep(.62-bord,.62+bord,LEVE(mur+vec2(.006,.024)));
-         vec3 terre=vec3(.062,.042,.026)*(.6+.5*grain(mur*vec2(7.,43.))+.35*grain(mur*37.));
+         #define LEVE(m) (grain((m)*1.3+soil.x*.2)*.44+grain((m)*4.7+7.)*.3+grainNet((m)*17.,17.*pas)*.17+grainNet((m)*61.,61.*pas)*.09+.16*(1.-smoothstep(0.,1.7,surLeSol)))
+         float leve=LEVE(mur),bord=clamp(fwidth(leve),.006,.06),ecaille=ruine*smoothstep(.62-bord,.62+bord,leve),dessus=1.-smoothstep(.62-bord,.62+bord,LEVE(mur+vec2(.006,.024)));
+         vec3 terre=vec3(.062,.042,.026)*(.6+.5*grainNet(mur*vec2(7.,43.),43.*pas)+.35*grainNet(mur*37.,37.*pas));
          ${dessous}
          diffuseColor.rgb=mix(diffuseColor.rgb,terre*(1.-.72*dessus),ecaille);
-         creuse-=.016*ecaille;
+         creuse-=.016*ruine*smoothstep(.62-3.*bord,.62+2.*bord,leve);
          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.05,.066,.025)*(.5+plaques),.6*ruine*smoothstep(.55,.95,plaques*.6+.6*(1.-smoothstep(0.,1.9,surLeSol))));
        }`;
 /** Ce que le délabrement (`vUsure.z`) fait d'une matière : le bois grisonne, se fend le long de son fil et pourrit par le pied et par plaques ;
@@ -279,15 +283,18 @@ const DELABREMENT: Readonly<Record<Patine, string>> = {
   pierre: `diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.55,.15))*vec3(1.12,.86,.68),.62*vUsure.z);
        ${murEnRuine()}`,
   enduit: `vec2 pan=vec2(dot(site,wallAxis),site.y);
-       float crasse=grain(pan*vec2(2.4,.8))*.46+grain(pan*vec2(8.,3.1))*.34+grain(pan*31.)*.2;
+       float crasse=grain(pan*vec2(2.4,.8))*.46+grain(pan*vec2(8.,3.1))*.34+grainNet(pan*31.,31.*pas)*.2;
        diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.55,.15))*vec3(2.05,1.5,.93),.82*vUsure.z);
-       float file=pan.x+.05*grain(pan*vec2(2.7,1.9))+.018*grain(pan*9.),ruissele=grain(vec2(file*3.1,pan.y*.21+7.))*.5+grain(vec2(file*11.,pan.y*.34))*.32+grain(vec2(file*31.,pan.y*.5))*.18;
+       float file=pan.x+.05*grain(pan*vec2(2.7,1.9))+.018*grain(pan*9.),ruissele=grain(vec2(file*3.1,pan.y*.21+7.))*.5+grain(vec2(file*11.,pan.y*.34))*.32+grainNet(vec2(file*31.,pan.y*.5),31.*pas)*.18;
        diffuseColor.rgb*=1.-vUsure.z*(.06+.36*smoothstep(.62,.3,crasse)+.46*smoothstep(.44,.8,ruissele)*vec3(.9,.98,1.08));
        // La peau de l'enduit s'écaille en plaques minces et se fendille.
-       float peau=grain(pan*1.6)*.55+grain(pan*7.)*.28+grain(pan*41.)*.17,levee=smoothstep(.54,.57,peau)*vUsure.z,fendille=grain(pan*vec2(2.3,1.5)+.22*grain(pan*9.)+.1*grain(pan*37.));
-       fendille=vUsure.z*smoothstep(.011,.002,abs(fendille-.5))*smoothstep(.5,.66,grain(pan*1.7+5.));
+       float peau=grain(pan*1.6)*.55+grain(pan*7.)*.28+grainNet(pan*41.,41.*pas)*.17,flou=max(.015,2.*fwidth(peau)),levee=smoothstep(.555-flou,.555+flou,peau)*vUsure.z,fendille=grain(pan*vec2(2.3,1.5)+.22*grain(pan*9.)+.1*grainNet(pan*37.,37.*pas));
+       float sable=grainNet(pan*140.,140.*pas)*.55+grainNet(pan*370.+3.,370.*pas)*.45-.5;
+       diffuseColor.rgb*=1.+.5*sable;
+       float fil=max(.0045,1.3*fwidth(fendille));
+       fendille=vUsure.z*min(1.,.0065/fil)*smoothstep(fil+.0045,0.,abs(fendille-.5))*smoothstep(.5,.66,grain(pan*1.7+5.));
        diffuseColor.rgb*=1.-.2*levee-.55*fendille;
-       creuse=-.007*levee-.007*fendille+.0035*grain(pan*31.)*vUsure.z;
+       creuse=-.007*levee-.007*fendille+.0035*grainNet(pan*31.,31.*pas)*vUsure.z+.0016*sable;
        ${murEnRuine(SOUS_L_ENDUIT)}`,
   toile: `float lez=${MOTIF_DE_LOQUE_M.toFixed(1)}*vMapUv.x,bas=${MOTIF_DE_LOQUE_M.toFixed(1)}*vMapUv.y,brin=grain(vec2((lez+.006*sin(bas*40.+lez*9.))*150.,3.)),pixel=fwidth(lez)+fwidth(bas);
        float effile=.02+.15*grain(vec2(lez*6.,2.))*grain(vec2(lez*21.,5.));
@@ -391,6 +398,7 @@ function patina(m: MeshStandardMaterial, patine: Patine, { surface: arm, filDebo
        float suie=vUsure.x*(1.-.62*vUsure.z),noir=smoothstep(0.,.1,suie)*smoothstep(.87-.85*suie,1.17-.7*suie,coulure+.12);
        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.15,.143,.138)+vec3(.005),noir*.94);
        float creuse=0.;
+       float pas=length(fwidth(vec2(dot(site,wallAxis),site.y)));
        vec2 fibre=vMapUv${filDebout ? '.yx' : ''};
        ${DELABREMENT[patine]}
        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.06,.041,.025)*(.6+.8*grain(soil*7.+site.y*5.)),.9*vUsure.z*(1.-smoothstep(.12,.75,surLeSol+.5*(plaque-.4))));`,

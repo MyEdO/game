@@ -1,12 +1,22 @@
 /** Une seule atmosphère pour le décor, le ciel et les reflets, du sol à la vue en plan. */
 import {
   Color, DirectionalLight, EquirectangularReflectionMapping, FogExp2, HemisphereLight, MathUtils, PCFShadowMap,
-  RepeatWrapping, SRGBColorSpace, Vector3, type PerspectiveCamera, type Scene, type Texture, type WebGLRenderer,
+  RepeatWrapping, ShaderChunk, SRGBColorSpace, Vector3, type PerspectiveCamera, type Scene, type Texture, type WebGLRenderer,
 } from 'three';
 import { type sceneSun, voilesDuLieu } from '../../src/noyau/index';
 import type { Atmosphere, InstantDuCiel } from './atmosphere';
 import { miroirDuPanorama, type EauDuPanorama } from './eau';
 import { vouteDuCiel } from './horizon';
+
+/** L'ombre du soleil au point `shadowCoord`, sur neuf lectures pesées en tente de cinq texels de côté (« 5×5 tent », Castaño). */
+const OMBRE_EN_TENTE = `vec2 auTexel=shadowCoord.xy*shadowMapSize,base=floor(auTexel+.5),part=auTexel+.5-base;
+ base-=.5;
+ vec3 poidsX=vec3(4.-3.*part.x,7.,1.+3.*part.x),poidsY=vec3(4.-3.*part.y,7.,1.+3.*part.y);
+ vec3 pasX=vec3((3.-2.*part.x)/poidsX.x-2.,(3.+part.x)/7.,part.x/poidsX.z+2.),pasY=vec3((3.-2.*part.y)/poidsY.x-2.,(3.+part.y)/7.,part.y/poidsY.z+2.);
+ shadow=0.;
+ for(int i=0;i<3;i++) for(int j=0;j<3;j++) shadow+=poidsX[i]*poidsY[j]*texture(shadowMap,vec3((base+vec2(pasX[i],pasY[j]))/shadowMapSize,shadowCoord.z));
+ shadow/=144.;`;
+ShaderChunk.shadowmap_pars_fragment = ShaderChunk.shadowmap_pars_fragment.replace(/vec2 texelSize = [^]*?\* 0\.2;/, () => OMBRE_EN_TENTE);
 
 /** Le facteur qui porte une énergie du noyau à une intensité three. */
 export const ENERGIE_EN_THREE = Math.PI;
@@ -77,7 +87,7 @@ export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosph
   scene.fog = brume;
   const soleil = new DirectionalLight();
   soleil.castShadow = true;
-  soleil.shadow.mapSize.setScalar(Math.min(2048, rendu.capabilities.maxTextureSize));
+  soleil.shadow.mapSize.setScalar(Math.min(4096, rendu.capabilities.maxTextureSize));
   soleil.shadow.bias = -0.00008;
   const hemi = new HemisphereLight(0xcadaf4, 0x897165);
   const direction = new Vector3(0, 1, -1).normalize();
