@@ -1,7 +1,7 @@
 /** Les meubles d'une maison tracée dans l'Atelier des villes, posés par leur ancre et leur cap au relevé. PUR. MyEdO/game#7260 */
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { DecorPose } from '../../data/schemas/grammaire/entiteDeScene';
-import { angleDuDecor, empriseLocaleM } from '../../data/schemas/props.types';
+import { angleDuDecor, encombrementDuProp } from '../../data/schemas/props.types';
 import { aireOrientee, dansLeContour, enveloppeConvexe } from '../../geometry/contour';
 import { DIR4_ORDER } from '../../geometry/dir8';
 import type { RepereTrace } from '../monde/bati/tracerEmprise';
@@ -74,13 +74,7 @@ export function poseAdossee(prop: string, p: { x: number; z: number }, niveau: n
   return { x: auMillieme(p.x + n.x * recul), z: auMillieme(p.z + n.z * recul), lacet: Math.round(tourPlein(Math.atan2(sens * n.x, -sens * n.z) * 180 / Math.PI) * 100) / 100, niveau };
 }
 
-function encombrement(prop: string, cat: Catalogue) {
-  const corps = entreeDe('props', prop, cat)!.volume.primitives.map(empriseLocaleM);
-  return {
-    x0: Math.min(...corps.map((p) => p.x0)), x1: Math.max(...corps.map((p) => p.x1)),
-    y0: Math.min(...corps.map((p) => p.y0)), haut: Math.max(...corps.map((p) => p.haut)),
-  };
-}
+const encombrement = (prop: string, cat: Catalogue) => encombrementDuProp(entreeDe('props', prop, cat)!);
 
 /** Le milieu et la normale extérieure de chaque côté de rue, au relevé. */
 function facadesDuTrace(e: Emprise, rep: RepereTrace, niveau: number) {

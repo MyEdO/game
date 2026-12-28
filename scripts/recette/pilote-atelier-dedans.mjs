@@ -56,16 +56,16 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
     const [x, y, l] = svg.getAttribute('viewBox').split(' ').map(Number), r = svg.getBoundingClientRect();
     return { x, y, k: r.width / l, gauche: r.left, haut: r.top, largeur: r.width, hauteur: r.height };
   });
-  /** Le pixel du point `q` du relevé, la vue rapprochée ou élargie pour l'y voir. */
-  async function viser(q) {
+  /** Le pixel du point `q` du relevé, la vue rapprochée jusqu'à `echelle` (pixels par mètre) ou élargie pour l'y voir. */
+  async function viser(q, echelle = PIXELS_PAR_METRE) {
     for (let essai = 0; essai < 60; essai++) {
       const v = await vue(), a = ((q.x - ox) / m - v.x) * v.k, b = ((q.z - oz) / m - v.y) * v.k, k = v.k / m;
       if (a < 60 || b < 60 || a > v.largeur - 60 || b > v.hauteur - 60) {
         await p.mouse.move(v.gauche + v.largeur / 2, v.haut + v.hauteur / 2);
         await p.mouse.wheel(0, 300);
-      } else if (k < PIXELS_PAR_METRE * 0.95) {
+      } else if (k < echelle * 0.95) {
         await p.mouse.move(v.gauche + a, v.haut + b);
-        await p.mouse.wheel(0, Math.max(-600, Math.log(k / PIXELS_PAR_METRE) / 0.0014));
+        await p.mouse.wheel(0, Math.max(-600, Math.log(k / echelle) / 0.0014));
       } else return [v.gauche + a, v.haut + b];
       await p.waitForTimeout(30);
     }
@@ -76,8 +76,12 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
     await refus(texte);
   }
   async function tirer(de, vers) {
-    const b = await viser(vers), a = await viser(de), c = await viser(vers);
-    if (Math.hypot(b[0] - c[0], b[1] - c[1]) > 0.5) throw new Error('trop loin pour être tiré d’un geste');
+    let a, b, c, echelle = PIXELS_PAR_METRE;
+    for (;; echelle /= 2) {
+      b = await viser(vers, echelle); a = await viser(de, echelle); c = await viser(vers, echelle);
+      if (Math.hypot(b[0] - c[0], b[1] - c[1]) <= 0.5) break;
+      if (echelle < 2) throw new Error('trop loin pour être tiré d’un geste');
+    }
     await p.mouse.move(...a);
     await p.mouse.down();
     await p.mouse.move(...c, { steps: 5 });
@@ -101,7 +105,12 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
       else if (cle === 'ton') await dansLeVolet('ton-du-meuble').selectOption(valeur);
       else if (cle === 'rayon') await ecrireAuChamp(dansLeVolet('rayon-du-meuble'), valeur);
       else if (cle === 'hauteur') await ecrireAuChamp(dansLeVolet('surelevation-meuble'), valeur);
-      else if (cle === 'en') await tirer(await milieuDuMeuble(), auReleve(valeur));
+      else if (cle === 'en') {
+        const de = await milieuDuMeuble(), vers = auReleve(valeur);
+        await tirer(de, vers);
+        const la = await milieuDuMeuble();
+        if (Math.hypot(la.x - de.x, la.z - de.z) < 0.01 && Math.hypot(vers.x - de.x, vers.z - de.z) > 0.1) throw new Error('le meuble n’a pas bougé : retirez-le et reposez-le');
+      }
       else throw new Error(`${quoi} : un meuble ne se règle pas par « ${cle} »`);
       await refus(`${quoi} ${cle}=${valeur}`);
     }

@@ -367,6 +367,16 @@ export function empriseLocaleM(p: PropPrimitive): { x0: number; x1: number; y0: 
   return { x0, x1, y0, y1, bas, haut };
 }
 
+/** L'encombrement (m) du corps entier d'un décor, dans son repère : les murs qu'il touche, le sol qu'il couvre, sa cime. */
+export function encombrementDuProp({ volume }: PropData): { x0: number; x1: number; y0: number; y1: number; haut: number } {
+  const corps = volume.primitives.map(empriseLocaleM);
+  return {
+    x0: Math.min(...corps.map((p) => p.x0)), x1: Math.max(...corps.map((p) => p.x1)),
+    y0: Math.min(...corps.map((p) => p.y0)), y1: Math.max(...corps.map((p) => p.y1)),
+    haut: Math.max(...corps.map((p) => p.haut)),
+  };
+}
+
 /**
  * LA PLACE dont cette primitive est le SIÈGE, s'il y en a une — discriminant STRUCTUREL du tabouret,
  * jamais un nom de ref : la primitive dont l'emprise au plan CONTIENT l'ancre d'une place ET qui ne

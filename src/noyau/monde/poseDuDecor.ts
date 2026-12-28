@@ -15,7 +15,7 @@
 import { dansLeContour } from '../../geometry/contour';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { calageDuDecalage, dessusSous, empreinteDuProp, estAccroche, offsetAncre, type Calage } from '../../data/schemas/props.types';
+import { calageDuDecalage, dessusSous, empreinteDuProp, encombrementDuProp, estAccroche, offsetAncre, type Calage } from '../../data/schemas/props.types';
 import { ancreDuDecor } from './footprint';
 import { contourAuNiveau } from './volume/partsDesCases';
 import { heightAt, type Scene, type SceneDuVolume, type SceneEntity } from './scene';
@@ -101,16 +101,25 @@ export function piedDuDecor(scene: SceneDuVolume, ent: SceneEntity, cat: Catalog
   return piedDuDecor(scene, support, cat) + dessusA(support, ancreDuDecor(ent, mpt, cat), mpt, cat)! + hausse;
 }
 
-/** Le décor de la couche `z` dont le dessus est le plus haut à l'aplomb du point `p` (cases), hors du décor `pose` et de
- *  ce qu'il porte : celui sur lequel `pose` se poserait en `p`, s'il n'est pas accroché. */
+/** L'aire (m²) que couvre un décor ; nulle pour un type que le catalogue n'a pas. */
+function aireCouverte(decor: SceneEntity['decor'], cat: Catalogue): number {
+  const prop = entreeDe('props', decor?.id, cat);
+  if (!prop) return 0;
+  const { x0, x1, y0, y1 } = encombrementDuProp(prop);
+  return (x1 - x0) * (y1 - y0);
+}
+
+/** Le décor de la couche `z` dont le dessus est le plus haut à l'aplomb du point `p` (cases), hors du décor `pose`, de
+ *  ce qu'il porte et des supports plus petits que lui, comme une table pour un tapis : celui sur lequel `pose` se
+ *  poserait en `p`, s'il n'est pas accroché. */
 export function appuiSous(scene: Scene, p: { x: number; y: number }, z: number, pose: Pick<SceneEntity, 'id' | 'decor'>, cat: Catalogue = catalogueDuProcessus()): SceneEntity | undefined {
   if (estAccroche(entreeDe('props', pose.decor?.id, cat))) return undefined;
-  const mpt = sceneMetresPerTile(scene);
+  const mpt = sceneMetresPerTile(scene), aire = aireCouverte(pose.decor, cat);
   let meilleur: { e: SceneEntity; haut: number } | undefined;
   for (const e of scene.entities) {
     if (e.kind !== 'prop' || (e.z ?? 0) !== z || portePar(scene, e, pose.id)) continue;
     const dessus = dessusA(e, p, mpt, cat);
-    if (dessus === undefined) continue;
+    if (dessus === undefined || aireCouverte(e.decor, cat) < aire) continue;
     const haut = piedDuDecor(scene, e, cat) + dessus;
     if (!meilleur || haut > meilleur.haut) meilleur = { e, haut };
   }

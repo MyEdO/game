@@ -173,6 +173,12 @@ describe('appui d’un décor posé sur un autre', () => {
     expect(appuiSous(s, { x: 4, y: 1 }, 0, { id: 'lettre-1' }, cat)).toBeUndefined();
   });
 
+  it('un tapis plus grand que la table reste au sol, et la table se pose dessus', () => {
+    const avecTapis = catalogueDeTest({ ...livreDe(cat), 'props.json': [tableHaute, lettrePosee, avecVolume('tapis', boite(4, 4, 0.02))] }), tapis = decor('tapis-1', 'tapis', 2, 1);
+    expect(appuiSous(scene([table]), { x: 2, y: 1 }, 0, tapis, avecTapis)).toBeUndefined();
+    expect(appuiSous(scene([tapis]), { x: 2, y: 1 }, 0, table, avecTapis)?.id).toBe('tapis-1');
+  });
+
   it('un décor accroché au mur ou au plafond ne repose sur rien, et rien ne repose sur lui', () => {
     const haut = { ...boite(1, 0.8, 0.4), center: { xM: 0, yM: 0, hM: 2.4 } }, avecLustre = catalogueDeTest({ ...livreDe(cat), 'props.json': [tableHaute, lettrePosee, avecVolume('lustre-a-bougies', haut)] });
     const lustre = decor('lustre-1', 'lustre-a-bougies', 2, 1), s = scene([lustre]);
