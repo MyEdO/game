@@ -85,7 +85,7 @@ const TABLE = [
     default: CADENCE_DEFAULT,
     aides: {
       manuel: 'Chaque jet d’un héros attend votre geste.',
-      rapide: 'Les jets se lancent et s’appliquent seuls, sans dépenser Chance, Résilience ni Sombre Pacte ; seul le sauvetage par le Destin vous est demandé.',
+      rapide: 'Les jets se lancent et s’appliquent seuls, sans dépenser Chance, Résilience ni Sombre Pacte ; vos choix, dont le sauvetage par le Destin, vous restent demandés.',
       auto: 'L’IA joue aussi les héros et dépense le Destin pour leur éviter la mort.',
     } satisfies Record<Cadence, string>,
     get: cadence,
