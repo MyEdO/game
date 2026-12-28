@@ -5,9 +5,9 @@ Illustration directrice : ligne de `INDEX.md` du recueil `illustrations-wfrp` «
 Livre de Base | 94 | certaine » (hors dépôt). Elle ne montre aucune bourse lisible : la forme est celle d'une bourse à
 cordon, petite poche de cuir froncée au col, toutes dimensions HYPOTHÈSES à trancher en revue.
 
-Repère de la prise `main` de la base, qui est aussi celui du rangement (`hotes/godot/pont/CONTRAT.md`, `bases`) : rangée,
+Repère de la prise `main` de la base, qui est aussi celui du rangement (`hotes/godot/asset/evaluateur/ranger.ts`) : rangée,
 +Y descend le long du corps, +Z sort sur la normale de l'emplacement, l'origine (la poignée) est sur l'emplacement ; la face
-arrière se pose sur ce qui est porté dessous (`MontageDeComposition._appuyer`). La bourse pend sous l'origine (y > 0), son dos sur z = 0. Mètres.
+arrière se pose sur ce qui est porté dessous (`hotes/godot/asset/evaluateur/ranger.ts`). La bourse pend sous l'origine (y > 0), son dos sur z = 0. Mètres.
 """
 
 MANIFESTE = {

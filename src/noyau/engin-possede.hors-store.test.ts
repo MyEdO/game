@@ -27,7 +27,7 @@ import { ecrireLExemplaire, exemplairesDuHeros, resolveCarrier } from './monde/c
 import { inBattleId } from './monde/combatants';
 import type { Scene } from './monde/scene';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { purgeAdventureEffects } from './upkeep';
+import { purgeAdventureEffects } from './entretien/horloge';
 import { PASSE } from './laissezPasser.testkit';
 
 const FORGE = 'rune-de-forge';

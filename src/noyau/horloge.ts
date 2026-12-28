@@ -17,15 +17,10 @@ import {
 } from './clockHooks';
 import { persistHullWounds } from './voyageEnMer/coque';
 import { touchActors } from './combatOrParty';
-import {
-  dissipationsEnAttente,
-  enfilerLEntretien,
-  purgerLHorlogeAuRound,
-  purgeSurAvanceDHorloge,
-  vieillirAuNouvelAn,
-  vivreLesMaladiesDuPas,
-  prochaineAubeDuCamp,
-} from './upkeep';
+import { dissipationsEnAttente, purgerLHorlogeAuRound, purgeSurAvanceDHorloge, vieillirAuNouvelAn, vivreLesMaladiesDuPas } from './entretien/horloge';
+import { enfilerLEntretien, type DeferredUpkeepTest } from './entretien/tests';
+import { prochaineAubeDuCamp } from './entretien/journee';
+import { runDailyUpkeep } from './upkeep';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { isWeatherWarded } from '../engine/exposure';
 import { temperatureDef, weatherCondition } from '../engine/travelStages';
@@ -41,7 +36,6 @@ import { TIME_COST } from '../engine/timeCost';
 import { tempsSuspendu } from '../engine/suspension';
 import { jouerLEntretienDesRoundsEcoules, reprendreEntretienDesRounds } from './outOfCombatUpkeep';
 import { releaseSeatsOfDowned } from './combat/finDeCombat';
-import { type DeferredUpkeepTest, runDailyUpkeep } from './upkeep';
 import { nightBands } from './nightBands';
 import { etapesDeContagion, type ContagionSpec } from './contagion';
 import { calculerLesTestsDExposition, groupeAuMemeLieu, incubationPendantLeVoyage } from './expositionAMaladie';

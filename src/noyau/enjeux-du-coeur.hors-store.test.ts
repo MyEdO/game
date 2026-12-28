@@ -14,7 +14,7 @@ import type { Coeur } from '../engine/modeleDeProgression';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { exposureWaveBand } from './nightBands';
 import { deferredUpkeepSteps } from './restFlow';
-import type { DeferredUpkeepTest } from './upkeep';
+import type { DeferredUpkeepTest } from './entretien/tests';
 
 /** Un enjeu de fixture : son texte au cœur 4e, et celui de sa variante au cœur 5e. */
 const enjeu = (id: string, cascade: StakeCascade) => ({

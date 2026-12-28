@@ -31,13 +31,12 @@ import { avecSigne } from '../lib/avecSigne';
 import { t, type MsgKey } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { Stockage } from '../lib/stockage';
-import { entite, ligne, type Appel, type Bouton, type Choix, type Curseur, type Element, type Entite, type Ligne, type Ton, type ZoneDuKit } from './elements';
+import { entite, ligne, type Appel, type Bouton, type Choix, type Curseur, type Element, type Entite, type Ligne, type Ton } from './elements';
 import { reglerUnePreference } from './preferences';
 import { ErreurDeGeste } from './partie';
 import { prendreLeTemoinDesReglesMaison, reglerUneRegleMaison, remettreUneRegleMaison, type PartieReglee } from './reglesMaison';
 
 /**
- * @contrat Vue
  * Les zones des réglages, que la méthode `reglages` rend avec ou sans partie ouverte. Chaque entrée y est rendue par
  * la forme de son contrôle : `flag` en choix « Non » ou « Oui », `mode` en choix de ses options, chacune à son libellé, en liste au-delà de
  * trois (`OPTIONS_EN_RANGEE`), `param` en curseur à ses bornes et à son pas. Le `jeu` d'une valeur, ou le geste du
@@ -64,14 +63,13 @@ export interface ZonesDesReglages {
 /** Les zones que la page des réglages ajoute pour le kit. */
 export interface ZonesDeLaPageDesReglages {
   /** l'entité qui nomme l'écran, ce qu'il règle en ligne (`sous`). */
-  'reglages.titre': ZoneDuKit<Entite[]>;
+  'reglages.titre': Entite[];
   /** chaque volet des préférences en entité (`volet/<volet>`), dans l'ordre de la table : ses préférences, chacune
    *  son contrôle puis son aide, comme `reglages.preferences`. */
-  'reglages.volets': ZoneDuKit<Entite[]>;
+  'reglages.volets': Entite[];
 }
 
 /**
- * @contrat Vue
  * Un feuillet du registre des règles maison, entité nommée de son domaine : douze règles au plus
  * (`REGLES_PAR_PAGE` sur chacune de ses deux pages), dans l'ordre du registre.
  */

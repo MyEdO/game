@@ -7,6 +7,7 @@ import type { RecitEnScene } from '../../src/hote/recit';
 import type { RencontreEnScene } from '../../src/hote/rencontreEnScene';
 import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
+import type { ZonesDuCompendium } from '../../src/hote/compendium';
 import { clesARetenir, cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { zonesDeLaPartie, zonesDuMenuDeLaPartie } from '../../src/hote/groupe';
 import type { Stockage } from '../../src/lib/stockage';
@@ -78,6 +79,7 @@ type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'faction'; decor: readonly string[]; pressee?: string; retour: GesteDePage; zones: Parameters<typeof monterLeGabarit<'faction'>>[1] }
   | { type: 'salon'; zones: Parameters<typeof monterLeGabarit<'salon'>>[1]; aide: string }
   | { type: 'table'; decor: readonly string[]; retour: GesteDePage; zones: Parameters<typeof monterLeGabarit<'table'>>[1] }
+  | { type: 'compendium'; zones: ZonesDuCompendium }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
   | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: Consigne; sortie?: PagesDuLieu['sortie']; avis?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
   | { type: 'panneau'; disposition?: string; scene?: { rencontre: RencontreEnScene | null; gravure?: string | null }; garde?: true; monde: MondeAMontrer | null; surLaCarte?: true; auCarnet?: () => void; quitterLeLieu?: () => void; rolesDeRoute?: string; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; pagesDuLieu?: Record<PageDuLieu, (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null>; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
@@ -353,6 +355,21 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
     if (service && window.innerWidth < 900) vue.querySelector('#lieu')?.scrollIntoView({ block: 'start' });
   });
 
+  /** Montre par `montrer` le Compendium des zones `z` de la vue `v`, et rend à la liste et à la fiche leur défilement. */
+  const montrerLeCodex = (v: Vue, z: Partial<ZonesDeLEcran>, montrer: (ecran: EcranMonte, apres: () => void) => void): void => {
+    const lue = JSON.stringify(z['compendium.fiche']?.[0] ?? null);
+    const liste = (z['compendium.liste'] ?? []).flatMap((c) => [c.id, ...c.valeurs.map((b) => b.id)]).join();
+    const [relue, memeListe, ouvert] = [codex?.lue === lue, codex?.liste === liste, !!codex];
+    codex = { vue: v, tenue: codex?.tenue ?? {}, lue, liste };
+    // La liste garde son défilement tant qu'elle montre les mêmes entrées, le corps de la fiche tant que la même est lue.
+    const defiles = () => [...(memeListe ? ['[data-piece="liste-du-compendium"] [data-defile]'] : []), ...(relue ? ['[data-piece="fiche-du-compendium"] .gauche > [data-defile]'] : [])].map((s) => vue.querySelector<HTMLElement>(s));
+    const hauts = defiles().map((e) => e?.scrollTop ?? 0);
+    montrer(monterLeGabarit('compendium', z, dessins, codex.tenue), () => {
+      defiles().forEach((e, k) => { if (e) e.scrollTop = hauts[k]; });
+      // Sur une colonne, ce que le geste vient de changer vient en vue : l'entrée lue, sinon la liste.
+      if (ouvert && window.innerWidth < 900 && !(relue && memeListe)) vue.querySelector(`[data-piece="${relue ? 'liste' : 'fiche'}-du-compendium"]`)?.scrollIntoView({ block: 'start' });
+    });
+  };
   /** Dessine la vue `v` ; `suite` suit la pose de son écran, que l'appui en cours peut retarder. */
   const afficher = (v: Vue, suite?: () => void): void => {
     // Le combat ouvert tient l'écran et la main : la vue ne dessine rien sous lui.
@@ -452,20 +469,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
     const desDuParcours = () => [...vue.querySelectorAll('.parcours-par-etapes [data-piece="choix"] .des-tires')];
     const tires = memeEtape ? desDuParcours().map((e) => e.textContent) : null;
     parcours = zones && !fiche && etape ? { vue: v, etape, ...(memeEtape ? { pressee: parcours!.pressee, tire: parcours!.tire } : { pressee: '', tire: '' }) } : undefined;
-    const lue = JSON.stringify(zones?.['compendium.fiche']?.[0] ?? null);
-    const listee = (zones?.['compendium.liste'] ?? []).flatMap((c) => [c.id, ...c.valeurs.map((b) => b.id)]).join();
-    const [relue, memeListe, ouvert] = [codex?.lue === lue, codex?.liste === listee, !!codex];
-    codex = zones?.['compendium.familles'] ? { vue: v, tenue: codex?.tenue ?? {}, lue, liste: listee } : undefined;
-    if (zones && codex) {
-      // La liste garde son défilement tant qu'elle montre les mêmes entrées, le corps de la fiche tant que la même est lue.
-      const defiles = () => [...(memeListe ? ['[data-piece="liste-du-compendium"] [data-defile]'] : []), ...(relue ? ['[data-piece="fiche-du-compendium"] .gauche > [data-defile]'] : [])].map((s) => vue.querySelector<HTMLElement>(s));
-      const hauts = defiles().map((e) => e?.scrollTop ?? 0);
-      return sansRonds(monterLeGabarit('compendium', zones, dessins, codex.tenue), () => {
-        defiles().forEach((e, k) => { if (e) e.scrollTop = hauts[k]; });
-        // Sur une colonne, ce que le geste vient de changer vient en vue : l'entrée lue, sinon la liste.
-        if (ouvert && window.innerWidth < 900 && !(relue && memeListe)) vue.querySelector(`[data-piece="${relue ? 'liste' : 'fiche'}-du-compendium"]`)?.scrollIntoView({ block: 'start' });
-      });
-    }
+    if (v.type === 'compendium') return montrerLeCodex(v, v.zones, sansRonds);
+    if (zones?.['compendium.familles']) return montrerLeCodex(v, zones, sansRonds);
+    codex = undefined;
     // La fiche et le parcours se ferment à leur croix : du coin, le seul menu, sans les pages de l'hôte.
     if (zones && (fiche || parcours)) {
       const haut = fiche && fichee?.porteur === fiche.porteur ? vue.querySelector('.ecran-plein')?.scrollTop ?? 0 : 0;

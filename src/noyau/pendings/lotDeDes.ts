@@ -5,7 +5,7 @@
 import type { DiceSpec } from '../../engine/dice';
 import type { PlayerText } from '../../i18n/playerText';
 import type { LotDuMarche } from '../etalLotFlow';
-import type { MultiPending, RollParticipant } from '../rollFlowFactory';
+import type { MultiPending, RollParticipant } from '../fluxDeJet/contrat';
 
 /** UN dé du lot : une rangée POSABLE, sans acteur. `value` est le total NATUREL de ses dés `spec`, tombé ou reposé ; `auMJ` :
  *  seul le siège MJ le lit. */

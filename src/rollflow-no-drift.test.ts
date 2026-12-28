@@ -87,7 +87,7 @@ describe('Anti-dérive du système de jet — tout passe par la fabrique + les a
 
   it('les atomes partagés du système sont bien la source (bumpSL / bestForcedRoll / forcedTR / hydrateTR présents chez les flux et leur fabrique)', () => {
     // Preuve POSITIVE minimale : si un refactor les retire au profit d'un recodage local, ce test tombe (avec les gardes ci-dessus).
-    const flux = readFileSync(REGISTRE_DES_FLUX, 'utf8') + readFileSync(resolve(__dirname, './noyau/rollFlowFactory.ts'), 'utf8');
+    const flux = readFileSync(REGISTRE_DES_FLUX, 'utf8') + readFileSync(resolve(__dirname, './noyau/fluxDeJet/verbes.ts'), 'utf8');
     for (const atom of ['bumpSL', 'bestForcedRoll', 'forcedTR', 'hydrateTR']) {
       expect(flux.includes(atom), `atome partagé « ${atom} » absent des flux et de leur fabrique — le système de jet a-t-il été contourné ?`).toBe(true);
     }

@@ -173,7 +173,7 @@ activer la règle, **puis** rejouer le geste avant de conclure.
 
 ## Activer / désactiver une règle
 
-Dans Godot, ouvrir les réglages du jeu puis la rubrique Règles. Le pont délègue à
+Ouvrir les réglages du jeu puis la rubrique Règles. L’hôte délègue à
 \`src/hote/reglages.ts\` la projection et l’écriture, avec le verrou du noyau
 \`reglesMaisonMutables\` pendant le combat et pour un invité. Les surcharges passent par
 \`${STORE}\` et la clé \`${CLE_PERSISTANCE}\` du stockage de l’hôte.

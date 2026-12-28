@@ -1,7 +1,7 @@
 /** #6926 : la fin d'un effet actif ou d'un contrecoup d'incantation se dit par le fait `effet` (`effetActif`), au flux réel. */
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
-import { purgeAdventureEffects, purgeClockEffects } from './upkeep';
+import { purgeAdventureEffects, purgeClockEffects } from './entretien/horloge';
 import { reserveDuGroupe } from './compagnies';
 import { runFlow } from './effets/effets';
 import { jouerFlowEntier } from './effets/marche';

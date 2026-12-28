@@ -9,7 +9,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync }
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { MARQUE, sortir } from './complements.mjs'
+import { MARQUE, sortir, sortirLeCorps } from './complements.mjs'
 import { construireUnePage, construireUnePlanche, deposerLesRessourcesDImmersion } from './construire-une-page.mjs'
 import { clotureDImports } from '../guards/lib/importGraph.mjs'
 import { cheminDuDepot, fichiersAdresses } from '../source/adresses.mjs'
@@ -124,6 +124,12 @@ test('une entrée à variantes garde ses propres textes et ses variantes ; ses d
 test('le volume d’un décor et les listes de noms d’une race sortent, si courts soient-ils (#7810)', () => {
   assert.deepEqual(sortir([{ id: 'banc', volume: { primitives: [{ kind: 'box' }], capIdentite: 'S' } }, { id: 'humain', lastNames: ['Voss'] }]),
     [[{ kind: 'box' }], ['Voss']])
+})
+
+test('le corps d’un paquet de campagne sort dans l’ordre de ses clés, son identité reste (#5004)', () => {
+  const paquet = { narratif: { objectifs: ['but'] }, id: 'arene', scenes: ['cour'], label: 'L’Arène', worldMap: { places: ['bourg'] } }
+  assert.deepEqual(sortirLeCorps(paquet), [{ objectifs: ['but'] }, ['cour'], { places: ['bourg'] }])
+  assert.deepEqual(paquet, { narratif: MARQUE, id: 'arene', scenes: MARQUE, label: 'L’Arène', worldMap: MARQUE })
 })
 
 test('une page dont l’entrée attend un paquet trop lourd ne se construit pas (#7810)', async () => {

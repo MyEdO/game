@@ -1,6 +1,6 @@
 import { nommerChamps } from '../../grammaire/meta';
 /**
- * Lumière, visibilité et météo des regards Godot (`AmbianceDef`, `src/data/index.ts`).
+ * Lumière, visibilité et météo des regards (`AmbianceDef`, `src/data/index.ts`).
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
@@ -13,7 +13,7 @@ export const famille = 'config';
 const povFogSchema = nommerChamps(z.strictObject({
   farTiles: z.number(),
   fogStartT: z.number(),
-  /** Exposant de la courbe de brume projetée vers Godot (`lumiereDeLaScene`). */
+  /** Exposant de la courbe de brume projetée vers l'hôte (`lumiereDeLaScene`). */
   fogGamma: z.number().positive().min(0.1),
 }), {
   farTiles: { label: 'portée en cases' },

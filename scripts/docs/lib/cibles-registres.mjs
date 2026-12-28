@@ -56,15 +56,6 @@ export const REGISTRIES = [
     vocabulaire: { nom: 'fonds', id: 'id', libelle: 'label' },
   },
   {
-    // Cadres de panneau (dessin SVG en neuf tranches que l'hôte trace à ses couleurs) : 1 cadre = 1 fichier defs/.
-    dir: 'src/data/schemas/cadres/defs',
-    out: 'src/data/schemas/cadres/_registry.generated.ts',
-    exportName: 'cadre',
-    arrayName: 'CADRE_DEFS',
-    type: 'CadreDef',
-    typeFrom: './types',
-  },
-  {
     // Couches de paysage (dessin SVG que l'hôte trace à ses couleurs, empilées en un paysage) : 1 famille = 1 fichier defs/.
     dir: 'src/data/schemas/paysages/defs',
     out: 'src/data/schemas/paysages/_registry.generated.ts',
@@ -154,6 +145,3 @@ export const SORTIE_COMBATTANTS_DE_L_ETAT = 'src/noyau/combattantsDeLEtat.genera
 
 /** La cible de `scripts/gen-etats-a-auteur.mjs` : les États dont la pose nomme son auteur, que `conditions.ts` type. */
 export const SORTIE_ETATS_A_AUTEUR = 'src/engine/etatsAAuteur.generated.ts'
-
-/** La cible de `scripts/gen-noyau-godot.mjs` : les ids que le noyau émet vers Godot, que ses scripts lisent (`Noyau`). */
-export const SORTIE_NOYAU_GODOT = 'hotes/godot/projet/scripts/noyau.generated.gd'

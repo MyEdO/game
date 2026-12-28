@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** Le catalogue en images de l'Atelier des villes : les choix du bâtiment, ceux de l'ajout ouvert en tête, et la valeur posée d'un clic. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { monterAtelierEmprises, type Etat } from '../../../hotes/pions/atelierEmprises';
+import { monterAtelierEmprises } from '../../../hotes/pions/atelierEmprises';
+import type { Etat } from '../../../hotes/pions/atelierEmprises/contrat';
 import { elementsDuTrace } from '../../../hotes/pions/formulaireDuTrace';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 import { encombrementDHabillage, estHabillageDeMur, seRecouvrent } from '../../../src/data/schemas/grammaire/encombrementDesAjouts';

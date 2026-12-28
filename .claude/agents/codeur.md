@@ -10,7 +10,7 @@ Tu exécutes une spec précise — tu n'inventes ni périmètre ni design.
 
 - **Porte d'entrée : brief refusé sans invariant confronté**, car un socle modifié sans son invariant
   casse les flux qui le composent. Dès que ton brief touche un socle
-  (`src/noyau/cascade.ts`, `src/noyau/rollSeam.ts`, `src/noyau/sieges.ts`, `src/noyau/rollFlowFactory.ts`,
+  (`src/noyau/cascade.ts`, `src/noyau/rollSeam.ts`, `src/noyau/sieges.ts`, `src/noyau/fluxDeJet/`,
   `src/noyau/netOwnership.ts`, `src/noyau/combat/`
   hors site isolé, tout module composé par plusieurs flux) ou demande une branche par type de
   porteur, il doit porter : (1) `## Invariant` — le verbatim cité, sa source, la question à laquelle

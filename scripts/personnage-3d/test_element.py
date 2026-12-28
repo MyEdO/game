@@ -1,5 +1,5 @@
 """Construction des éléments sur base (#3743) : chaque élément d'`element/<base>/` reconstruit depuis le dépôt, sur les GLB
-épinglés lus dans le cache des modèles (`CACHE_DES_MODELES` de `hotes/godot/asset/release.ts`, que remplit `godot:sonde`
+épinglés lus dans le cache des modèles (`CACHE_DES_MODELES` de `hotes/godot/asset/release.ts`, que remplit `hotes/godot/asset/recuperer-modeles.mjs`
 avant ce test en CI), reproduit le manifeste publié sous `hotes/godot/projet/modeles/` (`ecarts_du_manifeste`), son empreinte de GLB à part,
 et la forme du GLB publié (`forme`, `ecarts`), au flottant près, avec l'enveloppe de production et les licences des packs
 de la base : sur la même roue bpy, la file de fusion de #3795 a reconstruit chaque GLB à quelques dizaines d'octets du

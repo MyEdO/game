@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { MAQUETTES_VALIDEES, ecartsAuxValidees, empreinte } from '../../hotes/godot/planches.mjs'
+import { MAQUETTES_VALIDEES, ecartsAuxValidees, empreinte } from './validees.mjs'
 
 const ICI = fileURLToPath(new URL('.', import.meta.url))
 /** Les planches du kit des maquettes (`kit/planche-*.html`). */

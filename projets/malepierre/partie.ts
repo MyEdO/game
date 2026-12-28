@@ -37,7 +37,7 @@ export const JEU: ContenuDUnJeu<typeof LIVRE> = {
   tailleDuGroupe: 20, formatDuContenu: null, successionDuPatron: { skill: { id: 'commandement' } }, offreLesPretires: false,
   richesseDeDepartDeCompagnie: { gold: 50, silver: 0, brass: 0 }, profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
   composition: COMPOSITION,
-  campagnes: [malepierre], scenarios: [], dossiers: [],
+  campagnes: [malepierre], scenarios: [],
 };
 
 /** La richesse de départ dont une bande du banc de bataille paie l'avance de quinze membres. */

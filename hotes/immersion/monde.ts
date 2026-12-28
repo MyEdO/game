@@ -1,6 +1,6 @@
 /**
- * La géométrie du monde du noyau (`volumeDuMonde`, `toitsDuMonde`, `couronnesDuMonde`, contrat « Monde ») en maillages
- * three : jumeau de `VolumeDeScene._maillage_de` de l'hôte Godot. Le repère du noyau (mètres, X à l'est, Y en haut, Z
+ * La géométrie du monde du noyau (`volumeDuMonde`, `toitsDuMonde`, `couronnesDuMonde`) en maillages
+ * three. Le repère du noyau (mètres, X à l'est, Y en haut, Z
  * au sud) est celui de three.
  */
 import { BufferAttribute, BufferGeometry, Color, SRGBColorSpace } from 'three';

@@ -228,7 +228,7 @@ stock d'exceptions, contrôlée aux identifiants déclarés/importés par cette 
 le comptage d'icônes en DONNÉE est textuel (clé \`"icon"\` d'un JSON de \`src/data/\`) — une icône
 référencée sous un AUTRE nom de champ, ou depuis du TS, n'est pas comptée ici (la garde de
 \`src/data/data-wellformed.test.ts\`, elle, résout vraiment) ; la QUALITÉ d'un dessin (lisibilité à
-14 px, unicité de métaphore) ne se mesure pas — elle se juge dans Godot, sur un écran qui l’utilise ; les conseils de
+14 px, unicité de métaphore) ne se mesure pas — elle se juge dans la page, sur un écran qui l’utilise ; les conseils de
 geste sont de l'ÉDITORIAL fixé dans le script.
 
 Toute AFFORDANCE de l'UI (bouton, badge, libellé d'action, icône de donnée JSON) passe par le
@@ -295,13 +295,10 @@ compteur de fichiers (\`${CHAMPS_ENTREE.arrayName} ← N fichiers\`) ; le fichie
 Le nouvel id devient un littéral du type fermé \`${ALIAS_ID}\` (\`src/data/schemas/icons/types.ts\`) — un id
 inventé côté TS ne compile pas.
 
-## 4. Rendu Godot
+## 4. Rendu
 
-Le registre fournit le dessin par identifiant : un tracé nu (\`trace\`) ou une pièce peinte (\`svg\`). Le kit web le
-rend par \`picto\` (\`hotes/kit/kit.ts\`), qui peint un tracé nu au trait de la primitive qui le porte. Dans Godot,
-\`Dessin\` (\`hotes/godot/projet/scripts/dessin.gd\`) et \`IconeDuCatalogue\`
-(\`hotes/godot/projet/scripts/icone_du_catalogue.gd\`) le rendent par le catalogue des dessins, un tracé nu à leur
-\`epaisseur\` exportée (0 : celle du catalogue), aux couleurs du thème. La donnée valide l’identifiant par \`idDIconeSchema\`
+Le registre fournit le dessin par identifiant : un tracé nu (\`trace\`) ou une pièce peinte (\`svg\`). Le kit le
+rend par \`picto\` (\`hotes/kit/kit.ts\`), qui peint un tracé nu au trait de la primitive qui le porte. La donnée valide l’identifiant par \`idDIconeSchema\`
 (\`src/data/schemas/grammaire/valeurs/enums.ts\`).
 
 ## 5. Icône portée par une DONNÉE (JSON)
@@ -326,7 +323,7 @@ ${CAS_ICONE.map((t) => `- « ${t} »`).join('\n')}
 
 ## 6. Vérification visuelle
 
-Jouer dans Godot le parcours qui ouvre l’écran consommateur. Vérifier à la taille du contrôle
+Jouer dans la page le parcours qui ouvre l’écran consommateur. Vérifier à la taille du contrôle
 que le tracé reste lisible et qu’il prend sa couleur du thème.
 
 ## 7. Bannir les émojis (garde \`src/no-emoji-affordance.test.ts\`)

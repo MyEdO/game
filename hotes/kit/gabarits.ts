@@ -1,5 +1,5 @@
 /**
- * LES GABARITS D'ÉCRAN DU KIT (#5236) : chaque gabarit est une table sérialisable, sans fonction, que Godot peut lire
+ * LES GABARITS D'ÉCRAN DU KIT (#5236) : chaque gabarit est une table sérialisable, sans fonction
  * aussi : le titre s'il en a un (son icône, la zone qui le nomme, au cartouche ou en bannière d'issue), ses cadres à
  * leur rôle (`RECTS`), chacun son ruban, son fond, sa rangée et les zones qu'il porte dans leur ordre ou, place par
  * place (`PLACES`), sa zone, sa rubrique et ce qu'elle dit vide, les zones de son socle et celle du geste qui le ferme. `monterLeGabarit` en est le
@@ -109,7 +109,7 @@ type Zone = keyof Zones;
 
 /** Une place d'un cadre (`PLACES`, `<role>/<place>`) : les éléments qu'elle prend à sa zone, ceux de ses `ids` s'il en
  *  nomme, un id fini par `/` nommant chaque id qui commence par lui (une famille aux ids tirés de la donnée), le seul de
- *  rang `rang` parmi eux s'il en a un (`hotes/godot/projet/scripts/zone.gd`) ; `rubrique`, celle sous laquelle elle les
+ *  rang `rang` parmi eux s'il en a un ; `rubrique`, celle sous laquelle elle les
  *  montre, `vide` ce qu'elle dit sans élément, `classe` qui la nomme à sa feuille (`recit.css`). */
 export interface PlaceDuGabarit { zone: Zone; ids?: readonly string[]; rang?: number; rubrique?: string; vide?: string; classe?: string }
 

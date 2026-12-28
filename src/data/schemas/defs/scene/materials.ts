@@ -137,7 +137,7 @@ const doc = document(
     ridgeCap: { label: 'Couleur de faîtière' },
     kit: {
       label: 'Famille du kit de toit',
-      hint: 'Les pièces 3D (faîtière) que l’hôte Godot pose sur les faîtes d’une nappe de cette couverture',
+      hint: 'Les pièces 3D (faîtière) que l’immersion pose sur les faîtes d’une nappe de cette couverture',
     },
     motif: {
       label: 'Tuile de couverture',

@@ -20,7 +20,7 @@ import type { CiblesAcquises, TypeAcquis } from '../../engine/psychology';
 import type { CiblePsy } from '../../engine/psych/ciblage';
 import type { RecapLine } from '../recapLine';
 import type { FaitApplique } from '../../engine/faits';
-import type { RollParticipant } from '../rollFlowFactory';
+import type { RollParticipant } from '../fluxDeJet/contrat';
 import type { PlayerText } from '../../i18n/playerText';
 import type { SupportDetail } from '../../engine/skills';
 import type { Id } from '../../data/schemas/grammaire/ref';

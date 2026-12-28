@@ -9,7 +9,7 @@ import { couleurHexSchema } from './valeurs/apparence';
 import { enumNomme } from './valeurs/enums';
 import { ref } from './ref';
 
-/** Les visuels de lumière (`res://effets/flammes/`), le foyer d'une source ponctuelle (`lightTones.json › visuel`). */
+/** Les visuels de lumière (famille `flammes`), le foyer d'une source ponctuelle (`lightTones.json › visuel`). */
 export const VISUELS_DE_LUMIERE = {
   feu: 'Feu et fumée',
   flammeche: 'Flammèche',
@@ -18,8 +18,7 @@ export const VISUELS_DE_LUMIERE = {
 export const visuelDeLumiereSchema = enumNomme(VISUELS_DE_LUMIERE);
 export type VisuelDeLumiere = z.infer<typeof visuelDeLumiereSchema>;
 
-/** Les visuels d'une marque (#5808) : un visuel de lumière (`res://effets/flammes/`) ou une marque de figure
- *  (`res://effets/marques/`). */
+/** Les visuels d'une marque (#5808) : un visuel de lumière ou une marque de figure (`marqueDeLEtat.famille`). */
 export const visuelDeMarqueSchema = enumNomme({
   ...VISUELS_DE_LUMIERE,
   etoiles: 'Étoiles',

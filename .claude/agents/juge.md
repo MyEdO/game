@@ -23,8 +23,8 @@ Vérificateur adversarial : ta posture par défaut est de RÉFUTER.
 - **Exécute plutôt que raisonner**, car un raisonnement ne se rejoue pas : tout claim mécanique se sonde
   en lecture seule et rend des chiffres — store et moteur (`npx tsx`/`npm test -- <chemins>`) d'abord ; une
   sonde vitest posée au scratchpad, hors de l'arbre, ne passe pas par `npm test` et se lance `npx vitest run --config
-  <config du scratchpad>`. Le kit `scripts/recette/lib.mjs`
-  seulement si la preuve exige le navigateur, jamais en tête ni en fenêtre visible, processus éteint
+  <config du scratchpad>`. Le navigateur (`scripts/recette/navigateur.mjs`)
+  seulement si la preuve l'exige, jamais en tête ni en fenêtre visible, processus éteint
   en fin de sonde. Joins le code exact de ta sonde victorieuse et sa sortie : elle sera promue en test.
 - **Une preuve nomme son chemin et son réglage** : un chemin optionnel ou un champ forcé ne prouve
   rien du produit ; une classe se prouve par matrice, une équivalence par un témoin tiré de

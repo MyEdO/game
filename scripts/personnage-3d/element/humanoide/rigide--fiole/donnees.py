@@ -7,7 +7,7 @@ tubes de verre droits (deux verts, un sombre) fermés à chaque bout d'une pièc
 l'autre, une bague sous le bouchon ; la plus lisible fait ~73 px de long (12,8 cm) et ~16 px de diamètre (2,8 cm), vue de
 biais. Échelle relevée : environ 570 px/m (1,75 m de la semelle au sommet du crâne, HYPOTHÈSE du contrat).
 
-Repère de la prise `main` de la base, qui est aussi celui du rangement (section « Atelier 3D » du contrat du pont) :
+Repère de la prise `main` de la base, qui est aussi celui du rangement :
 rangé, +Y suit le bas de l'emplacement, +Z sort sur sa normale, l'origine sur l'emplacement ; la face arrière se pose sur
 ce qui est porté dessous. La fiole est centrée sur l'origine, glissée par le milieu dans sa case, le bouchon vers -Y, son
 dos sur z = 0. Mètres.

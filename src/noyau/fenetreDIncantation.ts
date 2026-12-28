@@ -9,7 +9,7 @@
  */
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { FermeturesDuJet } from './rollFlowFactory';
+import type { FermeturesDuJet } from './fluxDeJet/fermetures';
 import { REGLAGE_DE_L_AXE, type ReglageDu } from './reglagesDuJet';
 import type {
   IdDeCapDePoussee,

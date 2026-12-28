@@ -4,7 +4,7 @@
  * un littéral `{won, sl}` n'est pas assignable (échec STRUCTUREL) — « un contournement ne compile pas ».
  *
  * `TestOutcome.seal` est le SEUL point de scellement (whitelist de quarantaine posée en Ronde 4, #274) :
- * `rollSeam.ts`, `rollFlowFactory.ts`, `cascade.ts` (résolveur générique), `rollFlowSpecs.ts` (resolveurs
+ * `rollSeam.ts`, `fluxDeJet/`, `cascade.ts` (résolveur générique), `rollFlowSpecs.ts` (resolveurs
  * de spec). Le TYPE `TestOutcome` (lecture) reste libre partout — seule la CONSTRUCTION est scellée.
  *
  * Écart documenté vs le squelette du doc (Décision 2) : `detail` (`RollBreakdown`) est ici OPTIONNEL

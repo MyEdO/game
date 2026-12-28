@@ -29,7 +29,7 @@ Lire ces noms dans le manifeste livré ; aucun nombre d'os personnel ni chemin a
 Une autre forme de corps reçoit sa propre base ; un élément ne greffe pas un sous-squelette.
 
 Avant de commencer, vérifier la porte sur tous les clips, les 13 gabarits, les six surcharges de
-race et les extrêmes de silhouettes : mesure Node, témoin de jupe animé dans Godot, juge neuf,
+race et les extrêmes de silhouettes : mesure Node, témoin de jupe animé, juge neuf,
 puis revue utilisateur. Sans cette preuve, préparer le contrat ; la construction
 compatible et sa validation restent **bloquées par L1**, jamais déduites d'un export réussi.
 
@@ -73,7 +73,7 @@ arrête la construction en nommant son état, son image et sa profondeur.
 
 Une retouche de la pose des bras d'un clip (clés de geste de `deux_mains.py`, passe de `membres.py`) s'itère au banc
 avant de cuire la base. Le banc importe la base publiée, `~/.cache/wfrp-modeles-3d/<glb.sha256 du manifeste>.glb` que
-`npm run godot:sonde` y tire, rejoue les clips nommés avec le code de l'arbre (`--deux-mains` : dérivés de
+`node hotes/godot/asset/recuperer-modeles.mjs` y tire, rejoue les clips nommés avec le code de l'arbre (`--deux-mains` : dérivés de
 `deux_mains.CLIPS` et jugés sur les états du gabarit comme dans la construction ; `--pack` : passe de `membres.py`, `tous` pour le pack entier), réécrit les rotations des bras, des
 clavicules et du dos de ces clips dans une copie du GLB, écrit à côté le manifeste à son empreinte et imprime la
 commande `npm run godot:evaluer` à lancer sur cette copie :
@@ -205,8 +205,8 @@ nom (`--silhouettes`) ; sous `--preset <id>`, ils posent celles que le jeu pose 
 validateur (`hotes/godot/asset/element.ts`, `godot:valider` et l'import) exige que les shape keys du GLB soient
 exactement les silhouettes et les `formesDeTete` déclarées, plus, hors liaison `rigide`, les clés `gabarit_*` du GLB de
 la base (`shape-key-non-declaree`, `shape-key-absente`). L'hôte pose leurs poids : le preset
-(`formesDeTete`) ou les Mutations du combattant (`formesDeTete` de `mutations.json`) les donnent, le pont les
-verse dans `morphes` (`hotes/godot/pont/composition.ts`).
+(`formesDeTete`) ou les Mutations du combattant (`formesDeTete` de `mutations.json`) les donnent, la
+composition du noyau les verse dans `morphes` (`src/noyau/apparence/composition.ts`).
 
 Une **zone** est une région du corps ; un **emplacement**, un point d'accroche ; une
 **localisation**, une localisation de règle d'armure ; une **prise**, main ou secondaire.
@@ -247,7 +247,7 @@ surface `blason` d'un autre objet, la couverture du livre de prières (#3867).
 Le matériau d'une surface `blason` ne couvre que la face porteuse : toute face de ce matériau reçoit
 l'emblème. Son îlot UV de `TEXCOORD_0` remplit le carré [0,1]², à l'échelle uniforme, sans miroir,
 rien hors du carré ; l'emblème, un SVG à `viewBox` carré (`refusDeSvg`,
-`src/data/schemas/grammaire/svg.ts`), occupe ce carré entier. L'export glTF retourne v et Godot le
+`src/data/schemas/grammaire/svg.ts`), occupe ce carré entier. L'export glTF retourne v et le jeu le
 lit sans retournement ; u n'est pas retourné. Contrôler avant l'export dans la vue 3D de Blender, une
 image asymétrique appliquée au matériau, la surface vue côté normale extérieure : l'image s'y lit à
 l'endroit, sans miroir ni rotation.
@@ -274,8 +274,8 @@ Un élément sur base se construit **dans le dépôt**, comme un véhicule (#374
   à défaut de matière au catalogue (peau), un gris de construction `(couleur, métal, rugosité)`.
   Une matière à `opacity` (entre 0 et 1, absente : opaque) laisse voir ce qui est derrière elle, d'autant par face
   traversée (une vitre en volume clos en montre deux) : le GLB la porte en
-  alpha de sa couleur (`alphaMode` `BLEND`), que la palette du montage garde (`MontageDeComposition.peindre`), et elle
-  se dessine avant le voile de son mesh (`MontageDeComposition.scene_lue`, recette `recettes/vitre-transparente.gd`) ;
+  alpha de sa couleur (`alphaMode` `BLEND`), que la palette du montage garde, et elle
+  se dessine avant le voile de son mesh ;
   son ombre reste entière. Une vitre prend `verre` ; un verre qui ne laisse pas voir, glace d'un miroir ou
   fiole à la couleur de son contenu, `verre-opaque`.
   Une matière qui manque s'ajoute au catalogue (texture CC0, provenance, entrée `prop`) avant la pièce (#4313), sa
@@ -284,17 +284,17 @@ Un élément sur base se construit **dans le dépôt**, comme un véhicule (#374
   compare aux sommes épinglées ; une texture sans image source (un bruit, un grain) a pour `source`
   « fabriquée par ImageMagick, sans image source » et son générateur, graine `-seed` comprise, en tête du traitement
   (`origineDe`, `hotes/godot/asset/texture.ts`). `npm run godot:textures -- --epingler <fichier>.jpg ...` dépose les
-  textures d'un traitement modifié, inscrit leurs sommes et imprime la commande de leur transfert. Une texture couvre 2 m (`MiseEnPage.METRES_PAR_MOTIF`), soit 2 mm par
+  textures d'un traitement modifié, inscrit leurs sommes et imprime la commande de leur transfert. Une texture couvre 2 m, soit 2 mm par
   pixel à 1024 px : une trame réelle tombe sous le pixel. Elle se réduit puis se tuile dans son traitement jusqu'à la
   plus petite période encore lisible, environ 4 px de la texture finale, soit environ 8 mm (#4527). Un relief fait
   512 px ; celui d'une trame que 512 px effacent (`toile-ecrue`, `corde`) en fait 1024. Une couverture de toit
   (`roof--<id>`, domaine `roof`) ne porte que sa neutre et son relief : une nappe de toit ou une couronne lit la neutre,
   projetée sur le plan de chaque face, ses rangs le long de l'égout, et teinte par la couleur de ses sommets, celle de
-  `materials.json` (`VolumeDeScene._matiere`, `nappe` de `art/monde.gdshader`, recette `recettes/nappe-texturee.gd`).
+  `materials.json`.
   Le bardage d'un pignon (`structure--<apparence>` du mur qu'il prolonge, face de sa nappe) ne porte de même que sa
   neutre et son relief, ses planches le long de l'horizontale de la face, teinte par la couleur du mur (#4471).
   Toute surface du monde dont la matière a sa neutre la lit et la teint de la couleur de ses sommets, morceau, nappe
-  ou couronne (`VolumeDeScene.albedo_de`, `teinte_des_sommets` de `art/monde.gdshader`) : un terrain la dérive de sa
+  ou couronne : un terrain la dérive de sa
   texture (`; dérivée de terrain--<id>.jpg`), et son sol horizontal la relit à grande échelle pour casser la
   répétition du motif.
   Ses rangs se lisent sur une ligne horizontale de la source, au pas de `detail.courses.hM` : une source au pas plus fin
@@ -424,13 +424,11 @@ la porte est la matrice des cinq passes, jamais la passe neutre seule.
 Un rigide rangé (`rangement` de son trapping ou `rangementsObjets` du preset) ne s'écarte ni ne se bascule lui-même :
 il se bâtit dans le repère de sa prise, et l'hôte le pose sur ce qui est porté au repos, corps et éléments skinnés
 montés, à 5 mm, pivoté si le bas touche, à plat ; plusieurs objets au même point se posent côte à côte autour de
-l'os, dans l'ordre des `objets` du preset, sauf sur les cases qu'une pièce offre (`MontageDeComposition._ranger`,
-section « Atelier 3D » du contrat du pont). Un objet glissé en travers d'une sangle se centre sur son origine ; une
+l'os, dans l'ordre des `objets` du preset, sauf sur les cases qu'une pièce offre (`hotes/godot/asset/evaluateur/ranger.ts`). Un objet glissé en travers d'une sangle se centre sur son origine ; une
 arme pend par le haut de son fourreau, poignée au-dessus. Un fourreau est un objet du même GLB qui porte la propriété
 `fourreau` : l'hôte ne le montre que l'arme rangée. Un écart cuit dans l'élément le ferait flotter sur un autre porteur
-(#3743, #3844). Cette pose ne vit que dans Godot : `rendu.py --preset <id>` et `npm run godot:evaluer -- … --preset <id>`
-la lui demandent (`hotes/godot/asset/posesDesRanges.mjs`, un lancement de l'éditeur épinglé par appel, sous le verrou
-de l'appelant), au repos et à chaque instant rendu ou échantillonné, et posent chaque rigide rangé où le jeu le pose ;
+(#3743, #3844). Cette pose vit dans l'évaluateur : `rendu.py --preset <id>` et `npm run godot:evaluer -- … --preset <id>`
+la lui demandent (`hotes/godot/asset/posesDesRanges.mjs`), au repos et à chaque instant rendu ou échantillonné, et posent chaque rigide rangé où le jeu le pose ;
 la garde `rigideRange` de l'évaluateur le mesure alors contre ce qui est porté (`objet-dans-un-vetement`), hors de la
 pièce qui offre sa case, au repos sous les facteurs et silhouettes de la passe : la profondeur où il s'enfonce derrière
 un vêtement qu'il traverse, quelle que soit la longueur qui ressort devant ; tout entier derrière, comme sous une cape,
@@ -480,11 +478,11 @@ Une pose utile absente relève de la base et de sa porte, pas d'un nouveau clip 
 Une arme à deux mains déclare `liaison.secondePrise`, le repère de prise de la main libre dans celui
 de sa prise, le long du manche : au-dessus sur le +Y (vers le fer) pour une hampe, au-dessous vers le talon pour une
 arme lourde (`hotes/godot/asset/element.ts`) ; tenue à la prise
-`main`, Godot y pose la main `secondaire` (`hotes/godot/projet/scripts/seconde_prise.gd`, #3319). Son côté
+`main`, la main `secondaire` s'y pose (#3319). Son côté
 et son roulis sont ceux du maniement de l'arme dans les clips dérivés (`SECONDES` de
-`scripts/personnage-3d/base/deux_mains.py`, test `SecondesPrises`). La vérifier au rendu Godot sur
+`scripts/personnage-3d/base/deux_mains.py`, test `SecondesPrises`). La vérifier au rendu sur
 repos, attaque et marche : poing fermé sur le manche, bras sans torsion. Un rendu Blender des clips montre la main
-gauche ouverte à la cote du clip : seul Godot la ferme et la ramène sur la seconde prise (`seconde_prise.gd`). Le poing
+gauche ouverte à la cote du clip. Le poing
 fermé de la base r24 ne laisse qu'un passage d'environ 7 mm de rayon, et l'origine de la prise `main` est sur la paume :
 centrer le manche au meilleur passage (`AXE_DANS_LA_PRISE`, `scripts/personnage-3d/base/anatomie.py`) et consigner l'écart restant.
 
@@ -559,7 +557,7 @@ Pour les autres catégories, appliquer la table et les champs de la section 2. C
 est le nom d'un matériau de l'export ; `blason`, s'il est présent, vaut `true` ; `matiere`, s'il est
 présent, nomme la matière de décor du monde dont la surface s'habille (`prop--<id>`, `matiere-inconnue`) : sa
 texture vient du catalogue unique `hotes/godot/projet/textures/`, jamais du GLB (fiche
-`user-doctrine-atelier-godot-unique-catalogue-de-textures-unique`). Ne pas ajouter
+`user-doctrine-atelier-3d-unique-catalogue-de-textures-unique`). Ne pas ajouter
 provenance, captures, chemin du GLB ou décision utilisateur dans ce JSON fermé : fichier séparé.
 
 La CLI canonique appelle validerElement avec les octets du GLB pour vérifier forme, ids de clé
@@ -668,10 +666,8 @@ Base à 14 500 : décision utilisateur du 2026-11-13 (#3287), la base mesurée �
 La tête humanoïde MakeHuman garde le maillage `body` de MakeHuman (#4413) : ses cibles fines (joues, oreilles, bouche)
 ne s'expriment que sur lui, et sa pleine définition sert aux portraits ; ce n'est pas une décimation ni une retopologie
 à la construction. Plafond assemblé à 24 000 au niveau de détail 0 : décision utilisateur du 2026-11-19 (#4413). Les
-modèles de `modeles/` se lisent à l'exécution (`GLTFDocument`), sans import (`export_presets.cfg` exclut `modeles/*`) :
-Godot n'en tire aucun niveau de détail ; il les génère à l'exécution, par `MontageDeComposition.poser_les_niveaux`
-(`ImporterMesh.generate_lods`, `hotes/godot/projet/scripts/montage_de_composition.gd`), sur chaque mesh d'un GLB lu, sur
-chaque mesh cuit et sur le mesh fondu du personnage ; le rendu simplifie le personnage qui s'éloigne.
+modèles se lisent à l'exécution, sans niveau de détail tout fait : le rendu simplifie un modèle qui s'éloigne
+(`hotes/immersion/ebauche.ts`).
 
 Ne pas créer de plafond véhicule absent du contrat. Le budget assemblé de l'évaluateur ne compte pas
 les meshes que la pile des couches masque (`hotes/godot/asset/evaluateur/evaluer.ts`, `masques`).
@@ -696,33 +692,12 @@ retraits/remises de toutes les interfaces nommées. Une zone cachée reste NON V
 Présenter ensuite les preuves à l’utilisateur ; consigner sa réponse **verbatim et datée** au ticket,
 et son pointeur dans la provenance, avant d’entériner ; une consigne qui en naît va à son porteur (cette procédure,
 une règle, un agent), et une fiche `.claude/memory/user-*.md` n'en garde que le verbatim, avec sa ligne `Porteur :`. Aucun des prototypes historiques n'est un précédent approuvé.
-Un rendu Blender ne prouve pas Godot ; garder ce dernier contrôle ouvert jusqu'à sa recette : la capture du preset
-dans l'atelier, en natif, `npm run godot:regarder -- preset:<id>` (face, trois-quarts, profil, dos, puis `gros-plan` : le visage de face, au zoom
-minimal de la molette, sous `dist/godot-regards/preset-<id>/`), ou posé au clip `<clip>` à l'instant `<s>` par `preset:<id>:<clip>:<s>`, montrées à
-côté de l'illustration comme tout rendu. La capture attend que chaque élément de la
-composition soit monté dans la scène : un objet absent d'une seule vue se cherche dans sa pose, pas dans le délai.
-
-Un modèle sans base (véhicule, décor, arête) se regarde dans Godot par les mêmes outils, une fois importé au dossier
-des modèles du projet (`--sans-publier`). L'atelier le montre tel que le jeu le sert : un véhicule à sa liste de tête,
-un décor et un mur dans la scène d'échantillon de leur famille (`src/noyau/monde/echantillons.ts`), le mur d'une
-apparence en un enclos qui porte chacune de ses pièces ; la recette `atelier-du-decor.gd` (`npm run godot:sonde`)
-pose un mur de chaque famille dont le modèle d'arête est servi. Posé dans une scène, il se capture au regard d'un
-joueur, sans export, par le parcours des cadrages d'un scénario de test qui le pose :
-
-```sh
-node hotes/godot/recette.mjs --natif --rendu gl_compatibility --parcours cadrages --scenario <id> \
-  --vues /atelier/vues.json --captures /atelier/cadrages
-```
-
-`vues.json` est un tableau de vues nommées, `{ "nom", "regard": "immersion", "case": { "x", "y" }, "etage"?, "lacet",
-"tangage" }` (l'œil sur la case, en exploration, tangage dans ±80°) ou `{ "nom", "regard": "tactique" | "plateau",
-"case", "etage"?, "lacet", "zoom" }` (la caméra regarde la case depuis `zoom` mètres, de 6 à 40) ; le lacet est un
-azimut en degrés, 90 vers l'est ; le plateau regarde à la verticale, l'immersion et la tactique montrent la face d'un
-mur. Chaque vue se capture en `<nom>.png`, et le journal imprime le plan de sa couche, l'œil marqué : il donne les
-cases. Exemple : `hotes/godot/cadrages/a-bord-de-la-caraque.json`. Les arêtes d'un scénario se comptent par famille
-de kit par `aretesDeLaScene` (`src/noyau/monde/aretes.ts`) sur sa scène (`construire` de
-`src/scenes/test-scenarios/`) ; une famille qu'aucun scénario ne pose se regarde à l'atelier, ou dans un scénario
-qu'on lui écrit (skill `creer-un-scenario-de-test`).
+Un rendu Blender ne prouve pas le jeu ; garder ce dernier contrôle ouvert jusqu'à une capture de l'hôte qui montre
+l'élément. Un décor, un mur, un toit ou un escalier se regarde dans la ville en 3D (`hotes/immersion/`), une fois importé
+au dossier des modèles (`--sans-publier`) : la page d'une ville où il est posé, au regard du passant puis d'en haut, à côté
+de l'illustration comme tout rendu (skill `refaire-un-lieu`). Aucun hôte ne montre encore un personnage sur base ni un
+véhicule : ses preuves restent l'évaluateur et la planche de `rendu.py`. Les arêtes d'un scénario se comptent par famille de kit par
+`aretesDeLaScene` (`src/noyau/monde/aretes.ts`).
 
 ## 8. Livrer et définir le fini
 
@@ -836,17 +811,8 @@ sans plancher sous une case). Au noyau, le test du plan du navire (`src/noyau/pl
 pièce montée et son servant ne recouvrent ni meuble, ni fût de mât, ni trappe, ni échelle, ni la pièce d'un autre poste,
 ne franchissent ni mur ni porte, et reposent sur un plancher. Une garde qui refuse un poste se passe en décalant la pièce
 d'une case ou en la tournant, jamais en la retirant ni en vidant une cabine dessinée : le nombre de pièces par bord est
-celui de l'illustration qui les place (MDG 12 pour la caraque). Dans le jeu, la route à bord
-(`hotes/godot/recettes/route-a-bord.hors-store.test.ts`, une par scénario `a-bord-de-*`) prouve que chaque case
-s'atteint depuis le départ par les échelles et qu'au regard `plateau` chacune est la plus haute que le monde montre à
-la verticale de son point (aucun décor du pont du dessous ne la traverse : `src/noyau/planDeNavire.test.ts`), et la
-rejoue au clic dans l'export Web, au regard `plateau` :
-
-```sh
-ROUTE=/atelier/routes npx vitest run --config vitest.noyau.config.ts hotes/godot/recettes/route-a-bord.hors-store.test.ts
-node hotes/godot/construire.mjs --export --sortie /atelier/web
-node hotes/godot/recette.mjs --web /atelier/web --captures /atelier/bord --parcours bord --scenario a-bord-de-la-caraque --route /atelier/routes/a-bord-de-la-caraque.json
-``` Rendre un GLB seul par `rendu.py --input` ; un véhicule sans ponts par `planche.py`, de profil, de trois-quarts et
+celui de l'illustration qui les place (MDG 12 pour la caraque). Aucun décor du pont du dessous ne traverse une case
+(`src/noyau/planDeNavire.test.ts`). Rendre un GLB seul par `rendu.py --input` ; un véhicule sans ponts par `planche.py`, de profil, de trois-quarts et
 de dessus dans une `planche.png`, AVANT au-dessus d'APRÈS quand `--avant` nomme le dossier du GLB d'avant la retouche :
 
 ```sh
@@ -855,7 +821,7 @@ node scripts/personnage-3d/environnement.mjs scripts/personnage-3d/vehicule/plan
 
 Les configurations d'un navire par `revue.py`, d'après la `REVUE` des
 données (le véhicule, la pièce des postes, les configurations et les vues de l'intérieur), avec les textures que
-`npm run godot:sonde` dépose sous `hotes/godot/projet/textures/` :
+`node hotes/godot/asset/recuperer-modeles.mjs` dépose sous `hotes/godot/projet/textures/` :
 
 ```sh
 node scripts/personnage-3d/environnement.mjs scripts/personnage-3d/vehicule/revue.py caraque --modeles /atelier/caraque --modeles /atelier/affut --sortie /atelier/revue [--seules 01-nue] [--gros-plans]
@@ -912,7 +878,7 @@ fois, la plus lourde des deux tenues.
 
 **Ce qui luit.** Le GLB d'un décor a un nœud `emet` (`NOEUD_EMISSIF` de `decor/gabarit.py`) si et seulement si sa
 recette a une primitive `emet` (`test_decor.py`) : il porte ce qui luit à l'aplomb du centre de cette primitive, que l'hôte
-allume sur une pose qui éclaire (`MontageDesModeles._allumer`).
+allume sur une pose qui éclaire.
 
 **Gabarit.** Les primitives de la recette (`volume.primitives`) restent la seule source du gabarit de jeu (empreinte,
 dessus, assise, foyer, rayon du pointeur) : le modèle les lit par `decor/gabarit.py`, jamais une copie de leurs cotes ni
@@ -951,8 +917,7 @@ node scripts/personnage-3d/environnement.mjs scripts/personnage-3d/decor/revue.p
 ```
 
 `--saison` montre APRÈS comme le jeu en cette saison (nœuds cachés, palette du `selon`) ; sans elle, le décor tel que
-bâti. Un décor saisonnier se regarde en chacune de ses saisons. La recette rendue
-`hotes/godot/projet/recettes/saisons-du-decor.gd` (`npm run godot:rendus`) lit aux pixels le chêne en chaque saison.
+bâti. Un décor saisonnier se regarde en chacune de ses saisons.
 
 Puis la porte artistique et la revue utilisateur de la section 7, consignée avant d'entériner.
 
@@ -969,7 +934,7 @@ apparence de `src/data/structureAppearance.json`) se construisent depuis le dép
 longueur d'une case ; Y depuis son pied, sur la hauteur de l'apparence ; Z son épaisseur, centrée, le dehors vers +Z
 (`arete/geometrie.py`). Un demi-poteau ou une chaîne de pierres à chaque bout se complète de celui de la pièce voisine.
 L'hôte porte la boîte du kit à la longueur de chaque arête et à la hauteur de son mur, l'épaisseur à l'échelle du
-plateau (`MiseEnPage.echelle_d_arete_servie`).
+plateau.
 
 **Échelle.** La pièce `echelle` habille une arête qu'on franchit par une échelle : deux montants et des barreaux de
 bois (`menuiserie.echelle`, ses cotes dans `ECHELLE_DE_MEUNIER`), du pied à la `HAUTEUR` du kit, centrés sur l'arête,
@@ -993,7 +958,7 @@ de menuiserie (`accent`, `planche`, `vet1`, `vitre`, `metal`, `barreau`, `traver
 **Famille neuve.** Ajouter d'abord la famille au `kitSchema` (`src/data/schemas/defs/scene/structureAppearance.ts`), puis
 une apparence de `structureAppearance.json` qui la porte (le jeu de données s'édite au fichier). L'hôte pose une
 arête par le modèle `arete--<kit>` s'il est servi, sinon par une boîte, comme une arête dont le modèle est
-illisible ou n'a pas la pièce (`VolumeDeScene._groupe`). Un kit bâtit donc les pièces de `PIECES_D_ARETE`
+illisible ou n'a pas la pièce. Un kit bâtit donc les pièces de `PIECES_D_ARETE`
 (`src/data/schemas/piecesDArete.ts`, `test_arete.py`) : une pièce sans objet pour lui reprend la forme d'une autre (le talus
 plein pour la fenêtre d'un terrassement, la grille baissée pour la porte d'une herse).
 
@@ -1032,7 +997,7 @@ reçoivent cette forme, étirée par l'hôte à la hauteur de leur mur. Un mur p
 **Lire l'illustration, juger le kit.** Une aide de jeu coupe souvent le mur d'enceinte pour laisser voir la façade :
 les moignons de part et d'autre sont ce mur coupé, et le bloc central qui reste peut être le portail de l'enceinte, non
 un porche du bâtiment ; lire l'illustration ainsi avant d'attribuer une pièce. La teinte et la lisibilité d'un kit se
-jugent sur une capture Godot (`npm run godot:regarder`), jamais sur la revue Blender : la palette, la texture et la
+jugent sur une capture de la ville en 3D (`hotes/immersion/`), jamais sur la revue Blender : la palette, la texture et la
 lumière de la scène les font dériver ; mesurer un pixel au soleil et le comparer à l'illustration. Une pièce `mur` se
 répète sur chaque arête : un détail ponctuel (pierre apparente, fissure) y devient un motif régulier ; le garder pour
 une pièce rare (`breche`) ou pour une variante.
@@ -1055,11 +1020,8 @@ communes aux kits d'escalier et de toit vivent dans `banc_des_kits.py`, la doubl
 reconstruit chaque kit dont une entrée a changé, compare chaque manifeste au publié, exige un kit pour chaque
 `arete--*` publié et un modèle pour chaque famille qu'une apparence porte. Les pièces qu'il exige sont celles de `PIECES_D_ARETE`, et le `LONGUEUR` de
 chaque kit la longueur d'un pan, `LONGUEUR_DE_PAN_M`, toutes deux lues du noyau par `arete/pieces.mjs`.
-Regarder le kit dans Godot comme tout modèle sans base (chapitre 7) : l'atelier en montre chaque pièce par
-l'échantillon « Mur et ouverture », et la capture `cadrages` le montre posé dans une scène, au regard d'un joueur.
-Une illustration de façade se compare à cette capture, jamais à une pièce seule. Recettes Godot des arêtes
-(`godot:sonde`) : `arete-au-pied.gd` (pied, échelle, nœuds par position), `aretes-en-instances.gd`,
-`atelier-du-decor.gd`. Publier comme un véhicule (chapitre 9, « Publier »).
+Regarder le kit posé dans une ville en 3D comme tout modèle sans base (chapitre 7).
+Une illustration de façade se compare à cette capture, jamais à une pièce seule. Publier comme un véhicule (chapitre 9, « Publier »).
 
 ## 12. Escalier
 
@@ -1205,7 +1167,7 @@ Ces dépendances se vérifient dans le checkout utilisé, sans déduire leur liv
 | constructeur de l'élément (rigide, skinné, tête) | `scripts/personnage-3d/element/` (`construire.py`, `tissu.py`, `tete.py`) | #3743, migration des éléments publiés |
 | couverture, liaison et autres gardes complètes | appels de gardes de l'évaluateur Node | L1 |
 | import contrôlé schéma 3, unicité, rapport de couverture | importeur d'assets et ses tests | L3 |
-| montage par ids, couches et emplacements, contrôles de retrait | pont et hôte Godot | L4 |
+| montage par ids, couches et emplacements, contrôles de retrait | évaluateur (`hotes/godot/asset/evaluateur/`) et rendu 3D (`hotes/immersion/`) | L4 |
 
 ## Importer une base et ses éléments
 

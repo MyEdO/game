@@ -47,7 +47,7 @@ export function facadeStructureAppearance(id: string | undefined = undefined, ca
  *  RÉELLE, pas le repli d'un id inconnu : celui-là est le ton d'alarme de `noyau/monde/volume/missing.ts` (#877). */
 const defaultWindow = (cat: Catalogue) => structureAppearance('plain', cat).window;
 
-/** Couleur de base d’une partie de mur dans la palette servie à Godot. Elle vient des champs de
+/** Couleur de base d’une partie de mur dans la palette servie à l'hôte. Elle vient des champs de
  *  l’apparence et de leurs replis (`?? face` pour une apparence incomplète). */
 export function wallPartColor(app: ApparenceDeStructure, part: WallPart, cat: Catalogue = catalogueDuProcessus()): string {
   switch (part) {

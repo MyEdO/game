@@ -21,7 +21,7 @@ const EMPREINTE = createHash('sha256').update(TEXTE_EXIGENCES).digest('hex').sli
 export const PYTHON = TEXTE_EXIGENCES.match(/python_version\s*==\s*"(\d+\.\d+)"/)?.[1]
 if (!PYTHON) throw new Error(`${EXIGENCES} : aucun marqueur python_version == "X.Y"`)
 
-/** Le venv, hors de l'arbre, sur le patron du `CACHE` de `hotes/godot/construire.mjs`. */
+/** Le venv, hors de l'arbre. */
 const CACHE = join(homedir(), '.cache', 'wfrp-personnage-3d', EMPREINTE)
 const WINDOWS = process.platform === 'win32'
 const PYTHON_DU_VENV = WINDOWS ? join(CACHE, 'Scripts', 'python.exe') : join(CACHE, 'bin', 'python')

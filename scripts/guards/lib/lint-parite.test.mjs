@@ -193,7 +193,7 @@ test('les murs mordent dans leur portée et passent leurs témoins neutres ou ex
     ['scripts/docs/parite-locale.mjs','a.localeCompare(b);','murs/ordre-total-locale',1],
     ['src/parite-locale.test.ts','a.localeCompare(b);','murs/ordre-total-locale',0],
     ['src/noyau/parite-base64.ts','export const a=btoa(x);','murs/base64',1],
-    ['hotes/godot/pont/parite-base64.ts','export const a=atob(x);','murs/base64',1],
+    ['hotes/texte/parite-base64.ts','export const a=atob(x);','murs/base64',1],
     ['src/web/parite-base64-hote.ts','export const a=globalThis.btoa(x);','murs/base64-hote',1],
     ['src/lib/base64.ts','export const a=btoa(x)+atob(x);','murs/base64',0],
     ['src/noyau/parite-base64.test.ts','export const a=btoa(x);','murs/base64',1],

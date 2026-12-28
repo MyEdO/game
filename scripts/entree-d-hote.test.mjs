@@ -2,9 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { entreeDHote } from './entree-d-hote.mjs'
 
-test("l'entrée virtuelle préserve les déclarations du pont, de l'hôte texte et des assets", () => {
+test("l'entrée virtuelle préserve les déclarations d'un import latéral, de l'hôte texte et des assets", () => {
   const entrees = {
-    'wfrp-pont': ["import '/hotes/godot/pont/entree.ts';"],
+    'import-lateral': ["import '/hotes/texte/serveur.ts';"],
     'hote-texte': [
       "export { creerHote } from '/hotes/texte/serveur.ts';",
       "export { testScenarios } from '/src/scenes/test-scenarios/index.ts';",

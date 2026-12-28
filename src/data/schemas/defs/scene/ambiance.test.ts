@@ -1,5 +1,5 @@
 /**
- * `fogTint` fixe la lumière des cases visibles, explorées et inconnues pour les regards Godot.
+ * `fogTint` fixe la lumière des cases visibles, explorées et inconnues pour les regards.
  * Le schéma refuse un facteur hors de [0,1], un ordre inversé et un facteur `explored` nul.
  */
 import { describe, expect, it } from 'vitest';

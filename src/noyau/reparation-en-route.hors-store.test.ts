@@ -23,7 +23,7 @@ import { navireVise } from './navireOps';
 import { devisDAvitaillement } from './portFlow';
 import { refusDeReparerEnRoute } from './reparationEnRoute';
 import { creditBourse, totalDesBourses } from './bourseFlow';
-import { purgeAdventureEffects } from './upkeep';
+import { purgeAdventureEffects } from './entretien/horloge';
 import type { WorldMap } from './worldMap';
 
 const [A, B] = ['A', 'B'].map(lieuDeTest);

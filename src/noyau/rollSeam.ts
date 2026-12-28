@@ -90,7 +90,6 @@ import {
   cleDuTeste,
   cranDuSoutien,
   peutTenter,
-  testValue,
   employesQuiAssistent,
   soutienDe,
   soutienDuMeneurEtendu,
@@ -134,6 +133,7 @@ import {
   type EchecSansJet,
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
+import { cibleDuTesteur } from '../engine/conditions';
 import type { DiceSpec, FacesDeNaissance } from '../engine/dice';
 import {
   hashSeed,
@@ -194,9 +194,8 @@ type StakeRef = NonNullable<CascadeStep['stake']>;
  *  de table d'un adversaire abstrait, `tavernFlow.combinedSecondRead`) : un acteur désigné calcule
  *  TOUJOURS `testValue` ICI. */
 export function effectiveTarget(actor: Combatant | undefined, test: RollRequest['test'], difficulty: Difficulty, baseOverride: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {
-  const value = baseOverride ?? (actor ? testValue(actor, test, test.sense, cat) : 0);
   const policy = getTestPolicy(cat);
-  return clampTarget(cibleDuTest(value, difficulty, 0, policy), policy, cat);
+  return clampTarget(actor ? cibleDuTesteur(actor, test, difficulty, cat, { valeur: baseOverride }) : cibleDuTest(baseOverride ?? 0, difficulty, 0, policy), policy, cat);
 }
 
 /**
@@ -1519,7 +1518,7 @@ interface MonoBase extends Pick<CascadeStep, 'annulable' | 'decideur' | 'aLaMain
  *  - `ligne` : la déclaration du jet (même forme qu'une rangée de bande), MONTÉE par le mint. Régime
  *    normal : elle nomme son `test`, ou pose une valeur d'une autre formule et dit alors son `teste` ;
  *  - `montee` : ligne DÉJÀ étalée, fournie par le producteur. Régime des jets dont le MONTAGE et
- *    l'ASSEMBLAGE ne tombent pas au même moment : les Tests d'entretien différés (`upkeep.ts` monte la
+ *    l'ASSEMBLAGE ne tombent pas au même moment : les Tests d'entretien différés (`entretien/tests.ts` monte la
  *    ligne pendant l'entretien, `restFlow.deferredUpkeepSteps` assemble l'étape après) — remonter la
  *    ligne à l'assemblage la calculerait sur un héros que l'entretien a entre-temps changé (États,
  *    Blessures), donc sur une AUTRE cible. Ce que `bandStep` admet déjà pour ses rangées.

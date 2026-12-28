@@ -110,14 +110,11 @@ final = données brutes », UN livrable, `npm run test:perimetre` au lieu d'une 
 - **Un brief de juge ne prescrit JAMAIS de mutation** : elle est au codeur, le juge la vérifie.
 - **Code de règle : jamais de « parité de comportement »** : le codeur rouvre `Source/`, migre la version
   CORRIGÉE ; un commentaire qui avoue une interprétation ou cite le RAW se re-vérifie au `Source/`.
-- **Écran Godot** : nommer la maquette et les primitives en jeu. Citer `docs/primitives.md` et
-  `.claude/rules/ecrans-godot.md`.
-- **Bascule Godot** : aucune fonctionnalité de l'ancien hôte ne se perd (coop, sauvegardes, roster,
-  préférences) ; un comportement à garder va à #3009, un outil d'auteur (Compendium, atelier,
-  galeries) à #3006, et le schéma typé et ses catalogues s'exposent à Godot (#3072)
-  (`user-doctrine-bascule-godot-parite-fonctionnelle`). Un écran Godot qui n'est pas en place ne se
-  recette pas : ni constat ni besoin de parité tiré de son état
-  (`user-doctrine-recette-web-suspendue-migration-godot`). Un système hérité dont la forme vient
+- **Écran** : nommer la maquette et les primitives en jeu. Citer `docs/primitives.md` et
+  `.claude/rules/maquettes.md`.
+- **Changement d'hôte** : aucune fonctionnalité de l'ancien hôte ne se perd (coop, sauvegardes, roster,
+  préférences, Compendium, éditeurs) quand le jeu de rôle passe à l'hôte web 2D
+  (`user-doctrine-changement-d-hote-parite-fonctionnelle`). Un système hérité dont la forme vient
   d'une limite de l'ancien moteur se redessine contre les capacités du moteur cible, sans porter le
   contournement, cicatrices de la donnée comprises ; la parité ne vaut que pour ce qui marchait et
   plaisait, et ce qui ne plaît pas, l'utilisateur le dit sur pièce, jamais une déduction
@@ -179,7 +176,7 @@ status` ; le brief de relance porte l'état VÉRIFIÉ et dit « si le livrable e
   principal, `commande-piege` refuse toute attente en fond et au premier plan celle sans borne (#2603).
 
 **6. Vérification — par MOI, jamais sur la foi du rapport.** `npm run typecheck:fast` et `npm run
-test:perimetre` avant commit et relire le diff. Pour un écran Godot, suivre `.claude/rules/ecrans-godot.md`.
+test:perimetre` avant commit et relire le diff. Pour un écran, suivre `.claude/rules/maquettes.md`.
 - **Effets à distance qu'un agent ne voit pas** : ses tests ciblés n'en disent rien, le brief exige la
   preuve.
   - Dataset ou champ retiré : rejouer chaque migration de `scripts/migrations/` qui le nomme (sortie 0,

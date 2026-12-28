@@ -5,7 +5,7 @@
 import { tableTotale } from '../lib/tableTotale';
 import type { CascadeStep } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
-import type { PendingBase } from './rollFlowFactory';
+import type { PendingBase } from './fluxDeJet/contrat';
 
 type CleDeCharge = 'coup' | 'incantation';
 /** La charge que porte la clé `C`. */

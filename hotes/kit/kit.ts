@@ -17,7 +17,7 @@ const NS = 'http://www.w3.org/2000/svg';
 /** Le dessin d'une icône du catalogue (`src/data/schemas/icons`), intérieur d'un `viewBox` 0 0 24 24 : un tracé nu (`trace`)
  *  ou une pièce peinte (`svg`). */
 export type DessinDIcone = ReturnType<typeof dessinDeLIcone>;
-/** La peinture d'un tracé nu, que le pictogramme pose sur son `<svg>` ; l'hôte Godot la reçoit au catalogue des dessins. */
+/** La peinture d'un tracé nu, que le pictogramme pose sur son `<svg>`. */
 export const PEINTURE_DU_PICTO = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
 /** Le trait d'un tracé nu quand la primitive qui le porte n'en nomme pas d'autre. */
 export const TRAIT_DU_PICTO = 1.6;

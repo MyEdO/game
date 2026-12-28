@@ -7,7 +7,8 @@ import { compagnieParId } from '../compagnies';
 import { lieuDuGroupe, otherEnd, routesCliquables } from '../worldMap';
 import type { MapRoute } from '../worldMap';
 import { conditionCtxDe } from '../bourseFlow';
-import { baseHoursPerDay, vitesseAPied, vivresDuTrajet } from '../travelFlow';
+import { baseHoursPerDay, refusDeDepart, vitesseAPied, vivresDuTrajet } from '../travelFlow';
+import type { OptionsDeDepart } from '../travelFlow';
 import type { TravelMode } from '../../engine/travel';
 import { toBrass } from '../../engine/money';
 import { sePrepare } from '../previsionsDeTrajet';
@@ -27,11 +28,13 @@ export const offreDOrdres = (s: Jeu, compagnie: IdDeCompagnie): OrdreDeCampagne[
 
 /** L'offre de marcher de la compagnie `compagnie` par la route `route` depuis `lieu` au mode `mode` : son ordre
  *  (`ordonner`), l'ordre déjà reçu (`donne`), celui de tenir, qui le retire (`TENIR`), et son refus (`refusDOrdonner`) ;
- *  `surLeChamp` : la marche ne prend pas le tour (`marcheSurLeChamp`). PUR. MyEdO/game#7024 */
-export function gesteDeMarcher(s: Jeu, compagnie: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, mode: TravelMode): GesteFermable & { donne: boolean; surLeChamp: boolean } {
+ *  `surLeChamp` : la marche ne prend pas le tour (`marcheSurLeChamp`) ; sans tour de campagne, le départ en voyage du groupe, sous la conduite `conduite`, et son
+ *  refus (`refusDeDepart`). PUR. MyEdO/game#7024 ; MyEdO/game#5004 */
+export function gesteDeMarcher(s: Jeu, compagnie: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, mode: TravelMode, conduite?: OptionsDeDepart): GesteFermable & { donne: boolean; surLeChamp: boolean } {
+  if (!s.tourDeCampagne) return { geste: { verbe: 'partirEnVoyage', args: conduite ? [route.id, mode, conduite] : [route.id, mode] }, refus: refusDeDepart(s, route.id, mode, conduite), donne: false, surLeChamp: false };
   const vers = otherEnd(route, lieu);
   const marche: OrdreDeCampagne = { verbe: 'deplacer', route: route.id, vers: { lieu: vers }, mode };
-  const recu = s.tourDeCampagne?.ordres[compagnie];
+  const recu = s.tourDeCampagne.ordres[compagnie];
   const donne = recu !== undefined && memeOrdre(recu, marche);
   const ordre = donne ? TENIR : marche;
   return { geste: { verbe: 'ordonner', args: [compagnie, ordre] }, refus: refusDOrdonner(s, compagnie, ordre), donne, surLeChamp: marcheSurLeChamp(s, compagnie, route, vers) };

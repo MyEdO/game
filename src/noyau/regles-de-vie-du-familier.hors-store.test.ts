@@ -34,7 +34,7 @@ import { gesteDIncantation } from './combat/gestes/magie';
 import { choixDuMarchand, devisDeTroc, type DemandeDeTroc, type MerchantState } from './merchantFlow';
 import { refusDuRituel } from './rituelFlow';
 import { sourcesDEtats } from './triggeredEffects';
-import { purgeAdventureEffects } from './upkeep';
+import { purgeAdventureEffects } from './entretien/horloge';
 import { naitreDOffice } from './cascade.testkit';
 
 type Bete = Possession & { nature: 'bete' };

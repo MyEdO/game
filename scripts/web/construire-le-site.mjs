@@ -22,7 +22,7 @@ const SORTIE = join(DEPOT, 'dist/site');
 
 /**
  * Dépose sous `sortie` chaque fichier des sons d'effet du registre (`sonsDEffet`, musique exclue), pris au dossier
- * épinglé des sons du projet Godot (`deposerLesEpingles`).
+ * épinglé des sons du dépôt (`deposerLesEpingles`).
  * @param {string} sortie
  */
 export async function deposerLesSons(sortie) {

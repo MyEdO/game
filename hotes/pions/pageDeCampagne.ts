@@ -12,7 +12,9 @@ import { graineDEntropie } from '../../src/hote/entropie';
 import { ICONES_DE_LA_CARTE, ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert } from './ecranDeLaCarte';
 import { ouvrirLeCombat } from './ecranDeCombat';
 import type { Visite } from './immersion';
-import { campagneAReprendre, partieEnLigne, type ReseauDeLaPage } from './enLigne';
+import { campagneAReprendre } from './enLigne/garde';
+import { partieEnLigne } from './enLigne';
+import type { ReseauDeLaPage } from './enLigne/etat';
 import { joueurDeCampagne } from './joueurDeCampagne';
 import type { MondeGarde } from '../../src/hote/coop/protocol';
 import { portsDeLaPage } from '../../src/hote/coop/page';
@@ -316,11 +318,11 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     seuil.hidden = true;
     seuil.querySelector('.vue')!.replaceChildren();
   };
-  // La partie en ligne est d'une campagne à bandes dont chaque joueur choisit la sienne. MyEdO/game#5325
-  const enLigne = partie.contenu.reglageDuTour !== null && depart === undefined;
+  // Le monde ne s'observe que de tour en tour ; la partie en ligne est d'une campagne à bandes dont chaque joueur choisit la sienne. MyEdO/game#5325
+  const duTour = partie.contenu.reglageDuTour !== null, enLigne = duTour && depart === undefined;
   const titrer = () => {
     page.dataset.theme = 'gestion';
-    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne, decor: [...decor] }, ['jouer', ...(enLigne ? ['salon' as const] : []), 'observer'], enScene !== undefined);
+    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne, decor: [...decor] }, ['jouer', ...(enLigne ? ['salon' as const] : []), ...(duTour ? ['observer' as const] : [])], enScene !== undefined);
     afficher({ ...vue, zones: { ...vue.zones, 'partie.gestes': [] }, refus: null });
   };
   /** Ce que l'écran titre demande avant d'ouvrir : `texte`, ses `gestes`, et « Annuler ». */

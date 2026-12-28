@@ -1,0 +1,189 @@
+/** Chaque geste écrit dans la ville tenue, vérifié puis annulable. */
+import { type Atelier, message, secteurDuBatiment, selection, tenter, texteDErreur, toit, valider } from './atelier';
+import type { Jeu } from '../../../src/hote/elements';
+import { type GesteDuFormulaire, refusDeValeurDit } from '../../../src/hote/formulaire';
+import type { Batiment, Decor, Emprise, SecteurTrace } from '../documentEmprises';
+import { gesteDuTrace } from '../formulaireDuTrace';
+import { ouvertApres } from './formulaire';
+import { ouvrirLeCatalogue } from '../catalogueDuTrace';
+import type { Etat, Outil, Point } from './contrat';
+import { avecBatiments, batimentsDe, emprisesDe, estVide, redistribuer } from './ville';
+import { distance } from './geometrie';
+import { basculer, lister } from './menu';
+import { verifierEncadrements } from './facades';
+import { contourDuNiveau } from '../../../src/geometry/contour';
+
+/** Ce qu'écrit le geste du formulaire `jeu` sur l'emprise choisie : la valeur à son chemin, la hauteur suivant ses
+ *  niveaux (`hauteurAuxNiveaux`), ou l'élément de liste monté ; ou son refus. */
+function ecritureDuJeu(atelier: Atelier, jeu: Jeu): { geste: GesteDuFormulaire<unknown>; emprise: Emprise } | string | undefined {
+  const e = selection(atelier), montre = atelier.formulaireMontre;
+  if (!e || !montre || montre.emprise !== e || atelier.conteneurDuFormulaire.disabled) return undefined;
+  const geste = gesteDuTrace(jeu, [...montre.valeurs, ...montre.ajout]);
+  if (!geste || geste.porteur !== e.id) return undefined;
+  const ecrite = geste.geste === 'valeur' ? atelier.options.formulaire.ecritureDEmprise(e, geste.chemin, geste.valeur, atelier.options.catalogue, atelier.repere.metresPerTile)
+    : atelier.options.formulaire.monteeDEmprise(e, geste.chemin, atelier.options.catalogue, atelier.repere.metresPerTile);
+  if (!ecrite.ok) return refusDeValeurDit(ecrite.refus, geste.chemin);
+  const [tete, cle] = geste.chemin;
+  return { geste, emprise: tete === 'batisseur' && (cle === 'floors' || cle === 'story') ? atelier.options.trace.hauteurAuxNiveaux(e, ecrite.valeur) : ecrite.valeur };
+}
+/** Joue le geste du formulaire `jeu` sur l'emprise choisie (`ecritureDuJeu`). */
+export function jouerLeFormulaire(atelier: Atelier, jeu: Jeu) {
+  const ecrite = ecritureDuJeu(atelier, jeu), e = selection(atelier), montre = atelier.formulaireMontre;
+  if (typeof ecrite === 'string') return message(atelier, ecrite, true);
+  if (!ecrite || !e || !montre) return;
+  const [tete, cle] = ecrite.geste.chemin;
+  if (tete === 'id') return renommer(atelier, e, ecrite.emprise.id);
+  if (tete === 'ajouts' && typeof cle === 'number') montre.ouvert = ouvertApres(montre.ouvert, ecrite.geste, e.ajouts?.length ?? 0);
+  remplacer(atelier, ecrite.emprise);
+}
+/** Le catalogue en images des choix du formulaire montré, ceux de l'ajout ouvert en tête. */
+export function montrerLeCatalogue(atelier: Atelier) {
+  const montre = atelier.formulaireMontre;
+  if (!montre) return;
+  ouvrirLeCatalogue(atelier.cadre, {
+    elements: [...montre.ajout, ...montre.valeurs],
+    peindre(jeu, taille) {
+      const ecrite = ecritureDuJeu(atelier, jeu);
+      if (!ecrite) return '';
+      if (typeof ecrite === 'string') return ecrite;
+      const [tete, rang] = ecrite.geste.chemin;
+      try {
+        return atelier.options.trace.vignetteDuTrace(ecrite.emprise, atelier.repere, atelier.options.catalogue, taille, tete === 'ajouts' && typeof rang === 'number' ? rang : undefined);
+      } catch (refus) { return texteDErreur(refus); }
+    },
+    jouer: (jeu) => tenter(atelier, () => jouerLeFormulaire(atelier, jeu)),
+  });
+}
+/** Le geste qui rend la liste aplatie `emprises` et la sélection `choisie` : ses secteurs redistribués, puis
+ *  l'outil `suivant`. */
+export function appliquer(atelier: Atelier, emprises: Emprise[], choisie = atelier.etat.selection, suivant: Outil = 'choisir') {
+  valider(atelier, emprises);
+  poser(atelier, { ...atelier.etat, secteurs: redistribuer(atelier.etat, emprises, atelier.options.trace.batimentsSansLEmprise), selection: choisie }, 'fait', suivant);
+}
+/** Refuse l'état `suite` si un bâtiment qu'il change, ou dont il change une emprise, n'a plus de plan : la ville ne
+ *  s'ouvrirait plus. */
+function verifierLesInterieurs(atelier: Atelier, suite: Etat) {
+  const anciens = new Set(batimentsDe(atelier.etat)), anciennes = new Set(emprisesDe(atelier.etat)), emprises = emprisesDe(suite);
+  const changees = new Map(emprises.filter((e) => !anciennes.has(e)).map((e) => [e.id, e]));
+  for (const b of batimentsDe(suite)) {
+    if (anciens.has(b) && !b.emprises.some((id) => changees.has(id))) continue;
+    const refus = atelier.interieur.refus(b, emprises);
+    if (refus) throw new Error(`Intérieur de « ${b.label || emprises.find((e) => e.id === b.emprises[0])?.label || b.id} » : ${refus}`);
+  }
+}
+/** Refuse l'état `suite` si une maison qu'il change en recouvre une autre. */
+function verifierLesPlaces(atelier: Atelier, suite: Etat) {
+  const anciennes = new Set(emprisesDe(atelier.etat)), emprises = emprisesDe(suite), nom = (e: Emprise) => e.label || e.id;
+  const [paire] = atelier.options.trace.maisonsConfondues(emprises, atelier.repere.metresPerTile, new Set(emprises.filter((e) => !anciennes.has(e))));
+  if (paire) throw new Error(`« ${nom(paire[0])} » et « ${nom(paire[1])} » occupent la même place.`);
+}
+function verifierLesFixations(atelier: Atelier, suite: Etat) {
+  const secteurs = new Map(suite.secteurs.map((s) => [s.id, s]));
+  for (const secteur of atelier.etat.secteurs) {
+    const suivant = secteurs.get(secteur.id);
+    if (!suivant?.decors.length || suivant.emprises === secteur.emprises) continue;
+    const gardees = new Set(suivant.emprises), anciennes = new Set(secteur.emprises);
+    const retirees = secteur.emprises.filter((e) => !gardees.has(e));
+    if (!retirees.length) continue;
+    const nouvelles = suivant.emprises.filter((e) => !anciennes.has(e));
+    for (const d of suivant.decors) {
+      const appui = (e: Emprise) => atelier.options.trace.surelevationMaximale(d, e, atelier.repere, atelier.options.catalogue);
+      const mur = retirees.find((e) => appui(e) !== undefined);
+      if (!mur || nouvelles.some((e) => (appui(e) ?? -1) >= (d.sureleveM ?? 0))) continue;
+      throw new Error(`Retirez d’abord le décor fixé en façade de « ${mur.label || mur.id} » dans le volet Intérieur.`);
+    }
+  }
+}
+/** Pose `decors` à la place de ceux du secteur du bâtiment `b`. */
+export function ecrireLesDecors(atelier: Atelier, b: Batiment, decors: Decor[]) {
+  const secteur = secteurDuBatiment(atelier, b)!;
+  poser(atelier, { ...atelier.etat, secteurs: atelier.etat.secteurs.map((s) => (s === secteur ? { ...s, decors } : s)) }, 'fait', atelier.mode);
+}
+/** Pose `suite` à la place du bâtiment `b`, ou le retire ; ses emprises sont d'un même secteur. */
+export function ecrireLeBatiment(atelier: Atelier, b: Batiment, suite?: Batiment) {
+  const secteur = secteurDuBatiment(atelier, b)!;
+  const etrangere = suite?.emprises.find((id) => !secteur.emprises.some((e) => e.id === id));
+  if (etrangere) throw new Error(`« ${etrangere} » n’est pas du secteur « ${secteur.id} » : passez-la d’abord dans ce secteur.`);
+  const anciens = secteur.batiments ?? [], poses = suite ? [suite] : [];
+  const batiments = anciens.includes(b) ? anciens.flatMap((x) => (x === b ? poses : [x])) : [...anciens, ...poses];
+  poser(atelier, { ...atelier.etat, secteurs: atelier.etat.secteurs.map((s) => (s === secteur ? avecBatiments(s, batiments) : s)) }, 'fait', atelier.mode === 'vide' || atelier.mode === 'volee' ? 'choisir' : atelier.mode);
+}
+/** Pose l'état `suite`, à l'historique et à la file d'écriture, qui l'envoie après l'image ; Annuler et Rétablir
+ *  gardent le secteur ouvert ; l'outil devient `suivant`. */
+export function poser(atelier: Atelier, suite: Etat, mouvement: 'fait' | 'undo' | 'redo' = 'fait', suivant: Outil = 'choisir') {
+  if (mouvement === 'fait') {
+    verifierLesFixations(atelier, suite);
+    verifierLesInterieurs(atelier, suite);
+    verifierLesPlaces(atelier, suite);
+    atelier.apres.length = 0;
+  }
+  else (mouvement === 'undo' ? atelier.avant : atelier.apres).pop();
+  const pile = mouvement === 'undo' ? atelier.apres : atelier.avant;
+  pile.push(atelier.etat);
+  if (pile.length > 100) pile.shift();
+  atelier.etat = mouvement === 'fait' ? suite : { ...suite, secteurOuvert: atelier.etat.secteurOuvert };
+  const { ecriture } = atelier.options;
+  if (ecriture) {
+    ecriture.geste(atelier.etat.secteurs);
+    requestAnimationFrame(() => setTimeout(() => ecriture.envoyer(), 0));
+  }
+  if (atelier.reference) {
+    const [u, v] = atelier.reference;
+    const correspond = (a: Point, b: Point) => (distance(a, u) < 1e-8 && distance(b, v) < 1e-8)
+      || (distance(a, v) < 1e-8 && distance(b, u) < 1e-8);
+    if (!emprisesDe(atelier.etat).some((e) => e.contour.some((a, i) => correspond(a, e.contour[(i + 1) % e.contour.length]))
+      || toit(atelier, e).some(([a, b]) => correspond(a, b)))) atelier.reference = undefined;
+  }
+  lister(atelier);
+  basculer(atelier, suivant);
+}
+export function verifierHabillages(atelier: Atelier, e: Emprise): Emprise {
+  if (e.batisseur?.type !== 'maisonMarchande') return e;
+  const maison = e.batisseur;
+  if (maison.visExterieure || maison.retraitsDeNiveau || atelier.mode === 'decaler') valider(atelier, [e]);
+  if (maison.visExterieure) atelier.tracesVis.set(e, atelier.options.trace.trajetDeVis(e, atelier.repere));
+  if (maison.retraitsDeNiveau && e.contour !== emprisesDe(atelier.etat).find((a) => a.id === e.id)?.contour)
+    for (const etage of new Set(maison.retraitsDeNiveau.map((r) => r.niveau)))
+      verifierEncadrements(atelier, e, maison, etage, contourDuNiveau(e.contour, maison.retraitsDeNiveau, etage, atelier.repere.metresPerTile));
+  return e;
+}
+/** `voisins` arrivent déjà passés par `verifierHabillages`, sous le nom de chacun (`finir`). */
+export function remplacer(atelier: Atelier, choisie: Emprise, ...voisins: Emprise[]) {
+  const parId = new Map([verifierHabillages(atelier, choisie), ...voisins].map((e) => [e.id, e]));
+  appliquer(atelier, emprisesDe(atelier.etat).map((a) => parId.get(a.id) ?? a), choisie.id);
+}
+/** Renomme l'emprise `e` en `id` à son rang dans son secteur, et les liaisons suivies qui la citent
+ *  (`portailVers.pilier`, `courtines`), chacune dans le sien. */
+function renommer(atelier: Atelier, e: Emprise, id: string) {
+  const suivre = (a: Emprise): Emprise => {
+    const b = a.batisseur;
+    if (b?.type === 'cloture' && b.portailVers?.pilier === e.id) return { ...a, batisseur: { ...b, portailVers: { ...b.portailVers, pilier: id } } };
+    if (b?.type === 'maisonMarchande' && b.courtines?.some((c) => c.vers === e.id))
+      return { ...a, batisseur: { ...b, courtines: b.courtines.map((c) => (c.vers === e.id ? { ...c, vers: id } : c)) } };
+    return a;
+  };
+  const renommee = { ...suivre(e), id };
+  const secteurs = atelier.etat.secteurs.map((secteur) => {
+    const emprises = secteur.emprises.map((a) => (a === e ? renommee : suivre(a)));
+    if (emprises.every((a, i) => a === secteur.emprises[i])) return secteur;
+    return avecBatiments({ ...secteur, emprises }, atelier.options.trace.batimentsDeLEmpriseRenommee(secteur.batiments ?? [], e.id, id));
+  });
+  valider(atelier, secteurs.flatMap((secteur) => secteur.emprises));
+  poser(atelier, { ...atelier.etat, secteurs, selection: id });
+}
+/** Passe l'emprise choisie, et le bâtiment qu'elle fait seule, à la fin du secteur ouvert. */
+export function versLeSecteurOuvert(atelier: Atelier) {
+  const e = selection(atelier), cible = atelier.etat.secteurOuvert;
+  if (!e || !cible) return;
+  const batiment = batimentsDe(atelier.etat).find((b) => b.emprises.includes(e.id));
+  if (batiment && batiment.emprises.length > 1) throw new Error('Cette maison est réunie à d’autres : sortez-la d’abord de leur bâtiment.');
+  const a = <T,>(secteur: SecteurTrace, liste: readonly T[], el?: T) => [...liste.filter((x) => x !== el), ...(secteur.id === cible && el ? [el] : [])];
+  const deplacee = (secteur: SecteurTrace) => avecBatiments({ ...secteur, emprises: a(secteur, secteur.emprises, e) }, a(secteur, secteur.batiments ?? [], batiment));
+  const secteurs = atelier.etat.secteurs.flatMap((secteur): SecteurTrace[] => {
+    if (secteur.id !== cible && !secteur.emprises.includes(e)) return [secteur];
+    const suite = deplacee(secteur);
+    return estVide(suite) ? [] : [suite];
+  });
+  if (!atelier.etat.secteurs.some((secteur) => secteur.id === cible)) secteurs.push(avecBatiments({ id: cible, emprises: [e], decors: [] }, batiment ? [batiment] : []));
+  poser(atelier, { ...atelier.etat, secteurs });
+}

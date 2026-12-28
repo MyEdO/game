@@ -29,8 +29,8 @@ test('naturesDeLAnnexe ne lit que les lignes de module de l’annexe A', () => {
 })
 
 test('compter : OUTIL est un outil, toute autre nature une garde, la structure prime sur l’annexe, un module sans nature est nommé', () => {
-  const c = compter(modulesComptes(['garde.mjs', 'outil.mjs', 'mursLint.mjs', 'gdscript.mjs', 'inconnu.mjs', 'garde.test.mjs', 'garde.d.mts']), naturesDeLAnnexe(PLAN))
-  assert.deepEqual(c, { modules: 5, gardes: ['garde.mjs'], outils: ['gdscript.mjs', 'outil.mjs'], structure: ['mursLint.mjs'], sansNature: ['inconnu.mjs'] })
+  const c = compter(modulesComptes(['garde.mjs', 'outil.mjs', 'mursLint.mjs', 'fileBornee.mjs', 'inconnu.mjs', 'garde.test.mjs', 'garde.d.mts']), naturesDeLAnnexe(PLAN))
+  assert.deepEqual(c, { modules: 5, gardes: ['garde.mjs'], outils: ['fileBornee.mjs', 'outil.mjs'], structure: ['mursLint.mjs'], sansNature: ['inconnu.mjs'] })
   assert.equal(ligneDuCompte('arbre', c), 'arbre : modules=5 gardes=1 outils=2 structure=1 sans-nature=1 (inconnu.mjs)')
 })
 

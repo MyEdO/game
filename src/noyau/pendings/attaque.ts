@@ -5,7 +5,7 @@ import type { Dir8 } from '../../geometry/dir8';
 import type { AttackResult, LignesDeDefense, DerivationDeTouche } from '../../engine/combat';
 import type { ReactionDeBouclier } from './test';
 import type { SuiteDeCoup } from './coup';
-import type { PendingBase } from '../rollFlowFactory';
+import type { PendingBase } from '../fluxDeJet/contrat';
 
 /** L'ATTAQUE DUE, que porte l'étape qui la joue (`CascadeStepMeta.coup`) : ce que l'attaquant déclare avant le dé, puis le
  *  résultat de son jet. */

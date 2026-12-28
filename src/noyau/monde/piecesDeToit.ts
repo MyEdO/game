@@ -38,7 +38,6 @@ const EPS = 1e-6;
 const TRONCON_MAX = 1.5;
 
 /**
- * @contrat Vue
  * Une pièce de toit telle qu'un hôte la pose (méthode `aretes`, `piecesDeToit`) : un tronçon d'un faîte, d'un arêtier ou
  * d'une noue, posé comme une arête.
  */
@@ -53,9 +52,9 @@ export interface PieceDeToitPosee {
   couverture: string;
   /** La famille du kit de toit de sa couverture (`kit` de `materials.json`), modèle `toit--<famille>`. */
   famille: KitDeToit;
-  /** Sa pièce (`Noyau.PieceDeToit`). */
+  /** Sa pièce (`PieceDeToit`). */
   piece: PieceDeToit;
-  /** Sa place (`Noyau.Position`) : toujours `seule`. */
+  /** Sa place : toujours `seule`. */
   position: 'seule';
   /** Sa palette : `corps`, le `ridgeCap` de sa couverture. */
   palette: { corps: string };

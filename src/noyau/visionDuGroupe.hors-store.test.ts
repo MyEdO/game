@@ -11,7 +11,7 @@ import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios/index';
 import { depuisBase64 } from '../lib/base64';
 import { t } from '../i18n';
-import { combattantEnVue, connaissanceDuGroupe, cleDeLaVision, entiteConnue, nomEnVue, pnjDeSceneEnVue, visionDuMonde } from './visionDuGroupe';
+import { combattantEnVue, connaissanceDuGroupe, entiteConnue, nomEnVue, pnjDeSceneEnVue, visionDuMonde } from './visionDuGroupe';
 import { effetsDeLAppel, type Effet } from './effetsDeLAppel';
 import { lumiereDeLaScene } from './lumiereDeLaScene';
 import { computeStateVisible } from './visionState';
@@ -144,14 +144,6 @@ describe('connaissanceDuGroupe, visionDuMonde — vue, explorée, inconnue', () 
     const DEHORS: Case = { x: 0, y: 0, z: 0 };
     expect([connue(cle(VUE_LIBRE)), connue(cle(DEHORS)), connue(cle(LOIN)), connue(cle(NON_VUE))]).toEqual(['visible', 'explored', 'unknown', 'unknown']);
     expect(connue(cle({ x: -1, y: 0, z: 0 })), 'hors grille : rien n’est connu').toBe('unknown');
-  });
-
-  it('la clé de la vision : la même sur une relecture du même état, une autre après le pas d’un héros', () => {
-    const avant = cleDeLaVision(avecScene());
-    banc.setState({ flags: { ...etat().flags, relue: true } });
-    expect(cleDeLaVision(avecScene())).toBe(avant);
-    poserLesCombattants({ [SOLDAT]: { pos: { ...parId(SOLDAT).pos!, x: 13, y: 39 } } });
-    expect(cleDeLaVision(avecScene())).not.toBe(avant);
   });
 });
 

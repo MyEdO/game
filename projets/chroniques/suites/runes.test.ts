@@ -72,7 +72,7 @@ function enclume(banc: Banc): number[] {
 
 /** Les Faveurs dues du graveur, leur niveau et leur créancier. */
 const dues = (banc: Banc) => (banc.getState().favors ?? []).filter((f) => f.heroId === lui(banc).id && f.sens === 'due').map((f) => [f.niveau, f.owedTo]);
-/** Le graveur a composé sa gravure : ce que lui dit de s'engager l'hôte Godot, puis l'hôte texte. */
+/** Le graveur a composé sa gravure : ce que lui dit de s'engager la page, puis l'hôte texte. */
 function annonce(banc: Banc): (string | undefined)[] {
   const { id, items } = lui(banc);
   const choisir = (axe: 'activite' | 'objet' | 'ajouterLaQualite', valeur: string) => banc.actions.fenetreChoisir('interlude', axe, valeur, id);
@@ -80,8 +80,8 @@ function annonce(banc: Banc): (string | undefined)[] {
   choisir('objet', items!.find((i) => i.trappingId === 'epee')!.uid);
   choisir('ajouterLaQualite', DECOUPE);
   const s = banc.getState();
-  const godot = boutonsDuVerbe(s, 'fenetreChoisir').find(({ jeu }) => 'args' in jeu && jeu.args[1] === 'pratiquer' && jeu.args[3] === id);
-  return [godot?.libelle, projeter(s, 0, 0).fenetre?.choixNommes?.find((c) => c.key === `${id} · pratiquer true`)?.label];
+  const page = boutonsDuVerbe(s, 'fenetreChoisir').find(({ jeu }) => 'args' in jeu && jeu.args[1] === 'pratiquer' && jeu.args[3] === id);
+  return [page?.libelle, projeter(s, 0, 0).fenetre?.choixNommes?.find((c) => c.key === `${id} · pratiquer true`)?.label];
 }
 
 describe('les runes aux karaks de Chroniques (MyEdO/game#7464)', () => {

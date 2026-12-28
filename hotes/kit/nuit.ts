@@ -233,7 +233,7 @@ export function nuit(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', jeux 
       moment && !gauche ? recitDeLaScene({ sur: moment.detail ?? '', textes: [moment.texte] }) : '',
       gauche, soiree(corps, aTable ? 'table' : 'salle', d), friseDuTrajet(corps),
       aTable ? partie(z, tenue, avis, d) : dortoir(z, avis, d),
-      bandeauDesHeros(heros, d, '', (h) => ({ ...ditDuHeros(lieu, h, d), ...(joueur ? { choisi: portraitDe(h) === joueur } : {}), ...(heros.length > CASES ? {} : { suite: surSaCase(h, d) }) })),
+      heros.length ? bandeauDesHeros(heros, d, '', (h) => ({ ...ditDuHeros(lieu, h, d), ...(joueur ? { choisi: portraitDe(h) === joueur } : {}), ...(heros.length > CASES ? {} : { suite: surSaCase(h, d) }) })) : '',
       fermer ? retour(esc(fermer.libelle), d.icone(fermer.icone ?? 'interface/sortir'), `data-piece="retour" ${place(CADRES.retour)} ${gesteDuBouton(fermer)}${fermer.refus !== null ? ` disabled data-bulle="${esc(fermer.refus)}"` : ''}`) : '',
     ].join(''),
   })}</div>`;

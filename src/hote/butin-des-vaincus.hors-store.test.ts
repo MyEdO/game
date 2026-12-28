@@ -27,11 +27,14 @@ import { isOutOfAction } from '../engine/conditions';
 import { campOf } from '../engine/relations';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById, objetTenu } from '../engine/items/gabarit';
+import { laisserTomber } from '../engine/items/lacher';
+import { recevoirEnMainLibre } from '../engine/items/reception';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { BOURSE_TRAPPING_ID } from '../engine/bourse';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { poserLeCombat } from '../noyau/combatOrParty.testkit';
 import { checkBattleOver } from '../noyau/combat/finDeCombat';
+import { lacherAuSol, ramasserDuSol } from '../noyau/objetsAuSol';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDeFait, faitDeConnaissance } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -41,7 +44,7 @@ import { t } from '../i18n';
 import { tableTotale } from '../lib/tableTotale';
 import { lesDesA } from '../noyau/battleRng.testkit';
 
-const ENTREES = { graine: 6, regles: {}, cadence: 'auto', desFixes: false } as const;
+const ENTREES = { graine: 5, regles: {}, cadence: 'auto', desFixes: false } as const;
 const TAILLE = 4;
 const JEU = { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } } as const;
 const GROUPE = ['b1', 'b2', 'b3', 'b4'];
@@ -189,6 +192,27 @@ describe('#5204 — le butin des vaincus', () => {
     allie.items = [objet('dague')];
     const lignes = butinDesVaincus(vaincusADepouiller([tombe, blesse, enFuite, debout, allie], 'hostile', new Set(['blesse']), catalogueDuBanc()), idsDeTest, catalogueDuBanc());
     expect(lignes.map((g) => [g.transfert?.porteur, g.transfert?.lot.map((i) => i.uid)])).toEqual([['tombe', [sac.uid, dague.uid]], ['tombe', [epee.uid]]]);
+  });
+
+  it.each([
+    ['ramassée au sol', (banc: ReturnType<typeof ouvrirLeBanc>, tombee: ItemInstance) => {
+      lacherAuSol(banc.getState, banc.setState, tombee, { x: 7, y: 6 });
+      ramasserDuSol(banc.getState, banc.setState, Object.keys(banc.getState().objetsAuSol)[0], 'e1');
+    }],
+    ['saisie au vol', (banc: ReturnType<typeof ouvrirLeBanc>, tombee: ItemInstance) => {
+      recevoirEnMainLibre(banc.getState().battle!.combatants.find((c) => c.id === 'e1')!, tombee, catalogueDuBanc());
+    }],
+  ])('rencontre sans `butinDesVaincus` : l’arme d’un héros %s par l’adversaire qui tombe revient au groupe, seule (MyEdO/game#5042)', (_cas, prendre) => {
+    const banc = ouvrirLeBanc({ desFixes: true });
+    const { ally, enemy } = poserLeCombat(banc.setState);
+    const h1 = { ...heros('h1', 40, ['epee-batarde']), pos: { x: 6, y: 6 } };
+    enemy.items = [itemFromTrappingById('dague', idsDeTest)!];
+    banc.setState({ party: [structuredClone(h1), ally], battle: { ...banc.getState().battle!, combatants: [h1, ally, enemy] } });
+    prendre(banc, laisserTomber(h1, h1.weapons[0], idsDeTest, [], catalogueDuBanc())!);
+    const { battle } = banc.getState();
+    banc.setState({ battle: { ...battle!, combatants: battle!.combatants.map((c) => (c.id === 'e1' ? { ...c, dead: true } : c)) } });
+    expect(checkBattleOver(banc.getState, banc.setState)).toBe(true);
+    expect(banc.getState().pendingVictory?.gear?.map((g) => [g.transfert?.porteur, g.transfert?.lot.map((i) => i.trappingId)])).toEqual([['e1', ['epee-batarde']]]);
   });
 
   it('les bourses des vaincus se vident dans celles de la compagnie du vainqueur', () => {

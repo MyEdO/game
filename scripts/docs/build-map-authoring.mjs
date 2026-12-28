@@ -512,8 +512,8 @@ ${tableChamps(ENC_FIELDS)}
 - La \`pos\` d'un PNJ attablé **est** la case d'abord résolue de sa place, et cet abord doit être
   PRATICABLE. Le prédicat est unique (\`seatIsOccupiable\`, \`src/noyau/monde/seating.ts\`) : ce que le geste
   refuse, \`validateScene\` et \`buildScene\` le refusent aussi.
-- À la souris, ce champ s'authore dans l'inspecteur de l'éditeur
-  dans l’éditeur Godot. Toute mutation d’entité passe par \`normaliseAssises\` (\`src/noyau/sceneEdit/entites.ts\`).
+- À la souris, ce champ s'authore dans l'inspecteur de l'éditeur de campagne
+  (\`npm run editeur:ouvrir\`). Toute mutation d’entité passe par \`normaliseAssises\` (\`src/noyau/sceneEdit/entites.ts\`).
 
 ## Ordre de compilation (${ETAPES} étapes, cité au JSDoc de tête de \`${MAPSPEC}\`)
 
@@ -590,7 +590,7 @@ Fonctions de \`${MAPQC}\` (démontrées par \`src/noyau/mapQC.test.ts\`) :
 
 ${tableauMarkdown(['Fonction', 'Site', 'Rôle (JSDoc)'], QC.map((e) => [`\`${e.name}\``, `\`${MAPQC}:${e.line}\``, `${e.role ?? '—'}`]))}
 
-**Jugement visuel**. Joue la carte avec \`hotes/godot/recette.mjs\`. Regarde les étages et les
+**Jugement visuel**. Joue la carte dans l’éditeur (\`npm run editeur:ouvrir\`) ou dans la page de son projet. Regarde les étages et les
 rotations, le plan source en regard. La réfutation vérifie les pièces, les ouvertures et les proportions.
 
 ## Où voir quoi — repères d'authoring

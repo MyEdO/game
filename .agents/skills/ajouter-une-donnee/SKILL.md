@@ -11,4 +11,4 @@ d'homonymes). Check-first, routage vers un skill de domaine, champ = Source RAW 
 forme selon l'intention du RAW et canonicalisation : `.claude/rules/donnees.md`, chargée dès qu'un
 `src/data/*.json` est lu ou écrit ; fusion de collections, variantes multi-livres, spécialisations, livres
 fan et donnée VO : `.claude/rules/donnees-catalogue.md`, chargée de même. La place de
-l'entrée dans le guide des règles du site : `.claude/rules/guide-des-regles.md`, chargée de même. Pour une donnée visible au Compendium, jouer le geste correspondant dans Godot.
+l'entrée dans le guide des règles du site : `.claude/rules/guide-des-regles.md`, chargée de même. Pour une donnée visible au Compendium, la montrer dans la page qui l'emploie.

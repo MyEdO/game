@@ -1,15 +1,15 @@
 /**
- * L'ALLER-RETOUR DE L'ÉDITEUR GODOT (#3606, garde #841, #4234) : un banc par racine de `RACINES` — la scène
+ * L'ALLER-RETOUR DE L'ÉDITEUR (#3606, garde #841, #4234) : un banc par racine de `RACINES` — la scène
  * (`ecrituresJouees`, `ecrituresDesPorteursSeuls`), la carte du monde (`ecrituresDeLaCarte`) et le narratif
- * (`ecrituresDuNarratif`) —, chacun la liste des écritures que les zones de l'éditeur offrent, jouées comme la méthode
- * `editer` du pont les joue (`hotes/godot/pont/pont.ts`) : le jeu d'un élément des zones passé en JSON, validé par
+ * (`ecrituresDuNarratif`) —, chacun la liste des écritures que les zones de l'éditeur offrent, jouées comme un
+ * hôte les joue : le jeu d'un élément des zones passé en JSON, validé par
  * `gesteDuFormulaire` ou `boutonDeLEdition`, puis joué par `editer` sur la session d'édition ; le document relu avant et
  * après. La garde décide de ce qu'une écriture crédite (`scripts/guards/lib/editabiliteDesChamps.mjs`) ; `garderLaRacine`
  * en pilote l'audit, une fois par racine (`src/{scene,carte,narratif}-field-editability-guard.test.ts`).
  */
 import { fileURLToPath } from 'node:url';
 import { it, expect } from 'vitest';
-import { campagneDeTest, contenu } from './scenes/fixtures/contenuDuCommun';
+import { campagneDeTest, fichesDuCommun } from './scenes/fixtures/contenuDuCommun';
 import { paquetDuJeu } from './noyau/index';
 import {
   editer,
@@ -79,11 +79,10 @@ const JAUGES_DU_BANC = [...['a', 'b'].map((id) => ({
   facteurs: ['a', 'b'].map((f) => ({ id: `facteur-de-test-${f}`, label: `Facteur de test ${f}`, effect: { sign: 1, dice: { n: 0, sides: 10, plus: 1 } }, source: PAGE_DE_TEST })),
 })), { id: 'jauge-de-vehicule-de-test', type: 'jauges', label: 'Jauge de véhicule de test', porteur: 'vehicule', base: 0, surete: { min: 0, max: 5 }, facteurs: [], source: PAGE_DE_TEST }];
 
-/** La session d'édition du paquet `paquet`, ouverte comme le pont l'ouvre (`hotes/godot/pont/pont.ts`, méthode
- *  `ouvrir`) : le manifeste du corpus du banc (`CORPUS`) et les entrées des fiches du contenu de test servis, sous
+/** La session d'édition du paquet `paquet`, ouverte comme un hôte l'ouvre : le manifeste du corpus du banc (`CORPUS`) et les entrées des fiches de test servis, sous
  *  `catalogue` (celui du processus et `JAUGES_DU_BANC` à défaut). */
 const ouvrir = (paquet: ReturnType<typeof paquetDuJeu>, catalogue: Catalogue = catalogueAvec({ 'jauges.json': JAUGES_DU_BANC } as never)): SessionDEdition =>
-  ouvrirLEdition(paquet, { duDepot: false, manifeste: manifesteDe(CORPUS), entreesDeFiche: entreesDesFiches(contenu.dossiers) }, catalogue);
+  ouvrirLEdition(paquet, { duDepot: false, manifeste: manifesteDe(CORPUS), entreesDeFiche: entreesDesFiches(fichesDuCommun) }, catalogue);
 
 /** Les zones d'une session réduites à son inspecteur (`inspecteurDeLaSession`), seul lu par le jeu de ses offres, sous
  *  les préfixes d'id `branches` quand il les rend seuls. */

@@ -1,5 +1,5 @@
 /**
- * L'écran de la partie `etat` lu comme Godot le reçoit (`zonesDeLEcran`), et ses éléments à toute profondeur, pour les
+ * L'écran de la partie `etat` lu comme un hôte le reçoit (`zonesDeLEcran`), et ses éléments à toute profondeur, pour les
  * tests qui jugent ce qu'un siège voit (#5298).
  */
 import { refaire } from './ecran/siege';

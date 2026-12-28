@@ -70,7 +70,6 @@ import {
   type Ligne,
   type Puce,
   type RangeePosable,
-  type ZoneDuKit,
 } from './elements';
 
 /** Les options au plus d'un choix montré en rangée ; au-delà, en liste. */
@@ -685,7 +684,6 @@ function element(r: RubriqueDeCreation, faits: () => Puce[], cat: Catalogue, ran
 }
 
 /**
- * @contrat Vue
  * Les zones de la création : le bouton qui l'ouvre, la reprend ou l'abandonne, puis la création ouverte
  * (`rubriquesDeLaPage`, surface du noyau).
  */
@@ -710,7 +708,7 @@ export interface ZonesDeLaCreation {
    */
   'creation.gestes': Bouton[];
   /** La création montrée est hors du groupe (`EntreeDeLEngagement`) : zone vide, présente dans ce seul cas. */
-  'creation.horsGroupe'?: ZoneDuKit<Ligne[]>;
+  'creation.horsGroupe'?: Ligne[];
 }
 
 /** La rubrique `r` au récit que la campagne donne à sa prédiction (`recitDeLaRangee`). */
@@ -755,12 +753,4 @@ export function zonesDeLaCreation(etat: Parameters<typeof recitDeLaRangee>[0] & 
     ],
     ...('horsGroupe' in entree ? { 'creation.horsGroupe': [] } : {}),
   };
-}
-
-/** Le bouton des zones `z`, cartes du groupe comprises, qui joue le geste de la création `creation`, égal en profondeur
- *  (`memeJsonCanonique`) ; `undefined` quand l'écran n'en offre aucun. */
-export function boutonDeLaCreation(z: ZonesDeLaCreation & { 'groupe.heros': Entite[] }, creation: unknown): (Bouton & { jeu: { creation: GesteDeLaCreation | null } }) | undefined {
-  const joue = { creation };
-  return [...z['groupe.gestes'], ...z['groupe.heros'].flatMap((h) => h.elements.filter((e) => e.type === 'bouton')), ...z['creation.gestes'], ...z['creation.corps'].flatMap((e) => (e.type === 'bouton' ? [e] : e.type === 'choix' || e.type === 'liste' ? e.valeurs : []))]
-    .find((b): b is Bouton & { jeu: { creation: GesteDeLaCreation | null } } => 'creation' in b.jeu && memeJsonCanonique(b.jeu, joue));
 }

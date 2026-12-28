@@ -819,9 +819,13 @@ export function prisesDuRound(
   ];
 }
 
+/** Le rayon, en cases, du disque `zone` posé en `centre`. */
+const rayonDeLaPorte = (zone: Pick<BattleZone, 'tiles'>, centre: Pt): number =>
+  Math.max(...zone.tiles.map((t) => (t.forme?.kind === 'disque' ? t.forme.rayon : chebyshev(t, centre))));
+
 /** La zone posée en `centre`, et sa jumelle devant `lanceur` du côté du centre, chacune la porte de l'autre pour qui n'y est pas déjà. TOS 28 l.31-33 */
 export function portesJumelles(zone: BattleZone, centre: Pt, lanceur: Pt, idNeuf: () => string, combatants: readonly Combatant[], scene: Scene | null, cat: Catalogue): [BattleZone, BattleZone] {
-  const rayon = Math.max(...zone.tiles.map((t) => (t.forme?.kind === 'disque' ? t.forme.rayon : chebyshev(t, centre))));
+  const rayon = rayonDeLaPorte(zone, centre);
   const ecart = Math.hypot(centre.x - lanceur.x, centre.y - lanceur.y), part = ecart ? Math.min(1, (rayon + 1) / ecart) : 0;
   const pas = (de: number, vers: number): number => (estContinue(echelleDe(scene)) ? de + (vers - de) * part : Math.round(de + (vers - de) * part));
   const pres = { ...lanceur, x: pas(lanceur.x, centre.x), y: pas(lanceur.y, centre.y) };
@@ -831,6 +835,23 @@ export function portesJumelles(zone: BattleZone, centre: Pt, lanceur: Pt, idNeuf
   const porte = (z: BattleZone, id: string, la: Pt, sortie: string): BattleZone =>
     ({ ...z, id, porte: { centre: { ...la }, sortie, dedans: combatants.filter((c) => zoneCovers(z, c, scene, cat)).map((c) => c.id) } });
   return [porte(zone, loin, centre, proche), porte({ ...zone, tiles: tuiles }, proche, pres, loin)];
+}
+
+/** Une porte magique, la zone jumelle d'où ressort qui la traverse, et si le passant s'y tient déjà (`dedans`) : elle ne l'emporte
+ *  alors qu'une fois quittée. TOS 28 l.31 */
+export interface PorteMagique { entree: BattleZone; sortie: BattleZone; arrivee: Pt; dedans: boolean }
+/** Les portes de `zones`, comme `c` les trouve. */
+export const portesMagiquesPour = (zones: readonly BattleZone[], c: Pick<Combatant, 'id'>): PorteMagique[] => zones.flatMap((entree) => {
+  const sortie = entree.porte && zones.find((z) => z.id === entree.porte!.sortie);
+  return sortie?.porte ? [{ entree, sortie, arrivee: sortie.porte.centre, dedans: entree.porte!.dedans.includes(c.id) }] : [];
+});
+/** Les places au bord de la porte `entree`, hors d'elle, d'où un corps de `rayonM` mètres y entre d'un pas. */
+export function abordsDeLaPorte(scene: Scene, entree: BattleZone, rayonM = 0): Pt[] {
+  if (!entree.porte) return [];
+  const { centre } = entree.porte, rayon = rayonDeLaPorte(entree, centre), z = centre.z ?? 0, echelle = echelleDe(scene);
+  if (!estContinue(echelle)) return discTiles(centre, rayon + 1, z, undefined, scene.dimensions).filter((p) => chebyshev(p, centre) > rayon);
+  const loin = rayon + Math.max(1, porteeEnCases(rayonM, echelle));
+  return Array.from({ length: 16 }, (_, i) => ({ x: centre.x + loin * Math.cos(i * Math.PI / 8), y: centre.y + loin * Math.sin(i * Math.PI / 8), z }));
 }
 
 /** Longueur d'un mur en mètres : base + extension « +X m par +N DR » (Mur de feu, LDB 47). */

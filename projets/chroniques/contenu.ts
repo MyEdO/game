@@ -245,5 +245,4 @@ export const contenu: ContenuDUnJeu<typeof LIVRE> = {
   tailleDuGroupe: 4,
   campagnes: [chroniques],
   scenarios: [],
-  dossiers: [],
 };

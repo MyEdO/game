@@ -55,7 +55,7 @@ describe('Atouts optionnels (AA 08 l.69-77, l.302)', () => {
     expect(fenetreDAttaque(banc.getState())?.choixDAtout).toBeNull();
   });
 
-  it('le choix porté par le pont change l’arme du Test et reste figé au jet et à la relance', () => {
+  it('le choix porté par l’hôte change l’arme du Test et reste figé au jet et à la relance', () => {
     const { banc, arme, armeDuCoup } = ouvrirLattaque(true);
     const etat = banc.getState;
     expect(profil(armeDuCoup())).toEqual(['defensive', 'taille']);

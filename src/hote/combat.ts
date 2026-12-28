@@ -49,7 +49,7 @@ export interface Coup { de: string; vers: string; genre: 'melee' | 'distance' | 
 /** Un État qu'un combattant gagne pendant le pas (la `marqueGagnee` d'un État, de la partie). */
 export interface EtatGagne { porteur: string; etat: string }
 /** Un pas de l'écran de combat : le plateau projeté, par id de chacun de ses combattants les
- *  marques durables (`marquesEnVue`, comme `vue.marques` de Godot), le terrain connu (`terrainEnVue`, l'objet du
+ *  marques durables (`marquesEnVue`), le terrain connu (`terrainEnVue`, l'objet du
  *  pas précédent tant qu'il ne change pas), les coups portés, ce qu'ils donnent à voir tel que le groupe le voit
  *  (`effetsDeLAppel`, le contrat des effets de tout hôte), l'actif et l'ordre du round tels que le groupe les voit
  *  (`ordreEnVue`), l'actif `null` hors de sa vue ; le round, le tour, l'ordre du tour et le titre du journal en zones de
