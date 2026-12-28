@@ -207,6 +207,7 @@ export const combat = {
   'cf.contactManque': 'Le contact échoue : {spell} reste sans effet sur {name}.',
   'cf.sortResiste': '{name} résiste à {spell} (Test opposé).',
   'cf.priereInterdite': '{spell} échoue automatiquement sur {name}.',
+  'cf.partDeSortSeule': '{spell} : la part est lancée, celle de l’autre lanceur l’attend avant la fin du Round.',
   'cf.sortRenonce': '{spell} : le lanceur y renonce, sans effet.',
   'cf.zoneSansCible': '{spell} : la zone ne touche personne.',
   'cf.immuniteAuxSorts': '{name} est immunisé : {spell} est sans effet.',

@@ -1,4 +1,5 @@
 import { placeAPrendre, stationsAPrendre } from '../stationABord';
+import { partsDuSort } from '../../engine/grimoire';
 import type { StationAPrendre } from '../stationABord';
 import { traitsPortes } from '../../engine/talentsPossedes';
 import { gestesDesEffets } from '../../engine/gesteOffert';
@@ -122,6 +123,7 @@ import {
   contreLanceurDOffice,
   runesAPortee,
   refusDIncanter,
+  autrePart,
   refusDuSupport,
   sortAuSupport,
   jetNaturelDIncantation,
@@ -346,6 +348,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   for (const { id, supportUid, prixDeLaLecture, pose } of lances) {
     const spell = resolveSpell(id, get().catalogue);
     if (!spell || spell.isRitual || (refusDeMagieDuTour(battle, spell) ?? refusDIncanter(get(), enemy, spell, supportUid) ?? refusDuSupport(get(), enemy, spell, supportUid))) continue; // `refusDuRituel`
+    if (partsDuSort(spell, get().catalogue).length && !autrePart(get(), enemy, spell, get().catalogue)) continue; // seule, sa part reste sans effet. VDM 15 l.407
     const data = supportUid === undefined ? spell : sortAuSupport(get(), enemy, spell, supportUid);
     const affects = filtreDeCiblesDuSort(data.target, undefined);
     const offensif = spellIsOffensive(data, get().catalogue);

@@ -63071,6 +63071,16 @@
     "ecole": "Magie des Arcanes",
     "subType": null,
     "cn": null,
+    "parts": [
+      {
+        "id": "vie",
+        "cn": 1
+      },
+      {
+        "id": "bete",
+        "cn": 3
+      }
+    ],
     "range": {
       "kind": "special",
       "texte": "le Sort fait effet sur l'un des deux lanceurs."
@@ -63111,10 +63121,7 @@
               {
                 "op": "charMod",
                 "characteristic": "endurance",
-                "mod": 20,
-                "durationRounds": {
-                  "bonusOf": "force-mentale"
-                }
+                "mod": 20
               }
             ]
           }

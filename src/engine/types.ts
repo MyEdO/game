@@ -2572,6 +2572,8 @@ export interface Combatant {
   /** Réaction de Porte-Bouclier (variante AA 13 l.84) déjà employée ce Round : « une fois par Round ».
    *  Posé par `applyShieldReaction`, purgé au franchissement de Round. */
   usedShieldReactionRound?: boolean;
+  /** La part d'un Sort uni qu'il a lancée ce Round, et la minute d'horloge où il l'a lancée. VDM 15 l.407 */
+  partDeSort?: { sort: string; domaine: string; minute: number };
   /** Le Round où le combattant a pris le DR d'un Chef de guerre en vue (`drDuChefDeGuerreEnVue`) : une fois par Round.
    *  LDB 10 l.1085 */
   chefDeGuerreRound?: number;
