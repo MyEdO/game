@@ -7947,10 +7947,6 @@
                       }
                     ]
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "ou qu'il soit lié à un artefact"
                 }
               ]
             }
@@ -17285,12 +17281,9 @@
                     "quoi": "personne",
                     "champs": [
                       "destinee",
-                      "malefices"
+                      "malefices",
+                      "presages"
                     ]
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "dont les symboles et symboles inversés d'Augure actifs"
                   }
                 ]
               }

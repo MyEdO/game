@@ -118,6 +118,8 @@ export const journal = {
   'journal.revelation.mutations.aucune': '{nom} ne porte aucune mutation.',
   'journal.revelation.sorts': 'Sorts qui tiennent sur {nom} : {ids}.',
   'journal.revelation.sorts.aucun': 'Aucun sort ne tient sur {nom}.',
+  'journal.revelation.presages': 'Présages qui attendent {nom} : {presages}.',
+  'journal.revelation.presages.aucun': 'Aucun présage n’attend {nom}.',
   'journal.revelation.malefices': 'Maléfices qui tiennent sur {nom} : {malefices}.',
   'journal.revelation.malefices.aucun': 'Aucun maléfice ne tient sur {nom}.',
   'journal.revelation.malefice.rounds': 'encore {n} Round{s}',

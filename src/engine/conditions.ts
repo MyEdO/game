@@ -1258,10 +1258,10 @@ export function isMagicallyAsleep(c: Combatant): boolean {
 }
 
 /** Ce qu'un `testMod` lit du Test pour sa portée (`porteeDuTestMod`). */
-export type PorteeDuTest = Pick<EtatTestCtx, 'skill' | 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace'>;
+export type PorteeDuTest = Pick<EtatTestCtx, 'skill' | 'spec' | 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace'>;
 
 /** La portée d'un `testMod`, passif ou effet actif. */
-type PorteeDuModificateur = Pick<Extract<GameOp, { op: 'testMod' }>, 'contexte' | 'saufContexte' | 'menace' | 'siVise'> & { skills?: readonly { readonly id: string }[]; psych?: readonly string[]; groupes?: readonly string[]; domains?: readonly string[] };
+type PorteeDuModificateur = Pick<Extract<GameOp, { op: 'testMod' }>, 'contexte' | 'saufContexte' | 'menace' | 'siVise'> & { skills?: readonly { readonly id: string; readonly spec?: string }[]; psych?: readonly string[]; groupes?: readonly string[]; domains?: readonly string[] };
 
 /** Un `testMod` borné aux Compétences `skills`, au contexte `contexte` ou à tout autre que `saufContexte`, sous le contexte
  *  `psych` aux Traits Psychologiques `psych`, sous le contexte `incantation` aux Domaines `domains`, aux Tests qui résistent
@@ -1270,7 +1270,7 @@ type PorteeDuModificateur = Pick<Extract<GameOp, { op: 'testMod' }>, 'contexte' 
  *  lit au Contre-sort seul (`drContreLeSortQuiVise`).
  *  LDB 09 l.126 ; CRB 028 l.220 ; DSLF 060 l.49 ; GMB 23 l.23 ; HEPG 16 l.42 ; HEPG 30 l.57 ; MSRC 04 l.128 ; RM 48 l.183 */
 export function porteeDuTestMod(portee: PorteeDuModificateur, ctx: PorteeDuTest, cat: Catalogue): boolean {
-  return !portee.siVise && (portee.skills == null || portee.skills.some((r) => r.id === ctx.skill))
+  return !portee.siVise && (portee.skills == null || portee.skills.some((r) => r.id === ctx.skill && (r.spec === undefined || r.spec === ctx.spec)))
     && (portee.contexte == null || contexteTenu(portee.contexte, ctx, cat))
     && (portee.saufContexte == null || !contexteTenu(portee.saufContexte, ctx, cat))
     && (portee.menace == null || portee.menace === ctx.menace)
@@ -1417,7 +1417,7 @@ export type SujetDAvantage = SujetDeLaLigneTests & Omit<EtatTestCtx, 'skill' | '
  *  donne l'Avantage ou le dé des unités (`matchApplies`, `whenHolds` pour ses Conditions). Seul lieu qui les rend.
  *  CRB 024 l.50-54 ; CRB 115 l.62 ; CRB 021 l.5, l.680 */
 export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds: JugeDesConditions, cat: Catalogue): LigneDeSource[] {
-  const ctx: EtatTestCtx = { ...sujet, skill: sujet.skill?.id, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) };
+  const ctx: EtatTestCtx = { ...sujet, skill: sujet.skill?.id, spec: sujet.skill?.spec, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) };
   const sources: { ref: CodexTarget; sens: LigneDeSource['sens'] }[] = [
     ...passifsAvecLesTraits(c, cat).flatMap((m) => (m.op.op === 'testMod' && (m.op.unite === 'avantage' || (m.op.unite === 'desavantage' && m.kind !== 'etat')) && m.src && etatScopeApplies(c, m.op, ctx, cat) ? [{ ref: m.src, sens: m.op.unite }] : [])),
     ...effectiveTalents(c, cat)
@@ -1552,7 +1552,10 @@ export function isMovementSkill(skill: string | undefined = undefined, cat: Cata
 /** CONTEXTE d'un Test lu par le pool d'États (LDB 16 l.13) : Compétence testée, sens sollicité,
  *  maladie à laquelle le Test résiste, déplacement déclaré, Caractéristique testée (absente : celle de la Compétence),
  *  portée de l'attaque quand le Test en est une. */
-export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: string; movement?: boolean; characteristic?: CharKey; attaque?: Exclude<PorteeDAssaut, 'all'>; contexte?: ContexteDeTest; psych?: string;
+export interface EtatTestCtx { skill?: string;
+  /** La Spécialisation de la Compétence testée. VDM 03 l.485 */
+  spec?: string;
+  sense?: PairedSense; disease?: string; movement?: boolean; characteristic?: CharKey; attaque?: Exclude<PorteeDAssaut, 'all'>; contexte?: ContexteDeTest; psych?: string;
   /** Le Domaine d'une incantation (`JetDeTest.domaine`). */
   domaine?: string;
   /** Les Groupes de l'interlocuteur du Test (`FlowTest.vsGroups`). */
@@ -1612,7 +1615,7 @@ function porteeAtteinte(c: Combatant, op: PorteeDUnPassif, ctx: EtatTestCtx, cat
 function contexteDuJetDe(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue, monde?: () => ConditionCtx['monde']): EtatTestCtx | null {
   const { teste, contexte, psych, domaine, menace, attaque, autrePartie } = jet;
   return 'puissance' in teste ? null : {
-    skill: teste.skill?.id, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, psych, domaine, menace, autrePartie,
+    skill: teste.skill?.id, spec: teste.skill?.spec, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, psych, domaine, menace, autrePartie,
     ...(attaque ? { attaque: attaque.mode, autrePartie: attaque.contre } : {}),
     get monde() { return monde?.(); },
   };
@@ -1621,7 +1624,21 @@ function contexteDuJetDe(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Cat
 /** Les effets de `c` dont un `testMod` ne sert qu'au prochain Test de sa portée, et que le jet `jet` éteint. VDM 07 l.439 */
 export function prochainsConsommes(c: Combatant, jet: JetDeTest, cat: Catalogue): ActiveEffect[] {
   const ctx = contexteDuJetDe(c, jet, cat);
-  return ctx ? effetsAgissants(c).filter((e) => e.passive?.some((o) => o.op === 'testMod' && o.usage === 'prochain' && etatScopeApplies(c, o, ctx, cat))) : [];
+  return ctx ? effetsAgissants(c).filter((e) => e.passive?.some((o) => estUnProchain(o) && etatScopeApplies(c, o, ctx, cat))) : [];
+}
+
+const estUnProchain = (o: OpPassive): o is Extract<OpPassive, { op: 'testMod' }> => o.op === 'testMod' && o.usage === 'prochain';
+
+/** Éteint les modificateurs que le jet `jet` consomme (`prochainsConsommes`), et rend les effets qui n'en gardent aucun autre à jouer.
+ *  VDM 03 l.485 */
+export function consommerLesProchains(c: Combatant, jet: JetDeTest, cat: Catalogue): ActiveEffect[] {
+  const ctx = contexteDuJetDe(c, jet, cat);
+  return prochainsConsommes(c, jet, cat).filter((e) => {
+    const restent = e.passive!.filter((o) => !(estUnProchain(o) && etatScopeApplies(c, o, ctx!, cat)));
+    if (!restent.some(estUnProchain)) return true;
+    e.passive = restent;
+    return false;
+  });
 }
 
 /** Les ops `issueDuTest` de portée `ctx`, d'une Empoignade déclarée si `empoigne`, sinon de tout autre Test. */

@@ -375,7 +375,7 @@ export function rollLine(declaree: RollLineSpec, cat: Catalogue = catalogueDuPro
   if (spec.combat && spec.temps) throw new Error('rollLine : `temps` sur un canal de combat — le moteur de combat lit `Combatant.envWeather`, la ligne serait comptée deux fois.');
   if (spec.combat && spec.pont) throw new Error('rollLine : `pont` sur un canal de combat — le moteur de combat lit `Combatant.envPrecipitation`, la ligne serait comptée deux fois.');
   const crans = spec.actor
-    ? cransPassifs(spec.actor, { skill: t.skill?.id, characteristic: t.characteristic, sense: t.sense, contexte: t.contexte, psych: t.psych }, spec.difficulty, cat)
+    ? cransPassifs(spec.actor, { skill: t.skill?.id, spec: t.skill?.spec, characteristic: t.characteristic, sense: t.sense, contexte: t.contexte, psych: t.psych }, spec.difficulty, cat)
     : [];
   const circonstances = [...(spec.surLaCible ?? []), ...precipitationTestMods(spec.pont, t.skill, cat),
     ...weatherTestMods(spec.temps, spec.actor && (t.skill || t.characteristic) ? effectiveSkillCharKey(spec.actor, t, undefined, cat) : null, cat),

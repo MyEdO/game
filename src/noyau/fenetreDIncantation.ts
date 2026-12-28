@@ -30,12 +30,12 @@ import {
   formesEnAttente,
   blessuresContreDREnAttente,
 } from './reglagesDIncantation';
-import { acteursEnJeu, actorIn } from './monde/combatants';
+import { actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { magieDuLieu } from './magieDuLieu';
 import { fermetureDuReglage } from './rollFlowSpecs';
-import { capaciteDeCibles, ciblesDeLIncantation, poseDuSupport, formeDuLancer, overcastTargetCandidates, surincantationRejugee } from './combat/incantation';
+import { capaciteDeCibles, ciblesDeLIncantation, poseDuSupport, formeDuLancer, candidatesDeLIncantation, surincantationRejugee } from './combat/incantation';
 import { castOvercastAxes, effectiveSpellOf, optionsEnTrop } from './combat/surincantation';
 import { contreSortAttendu } from './combat/contreSort';
 import { libelleDuLancement, previewCast } from './combat/apercu';
@@ -312,7 +312,6 @@ function surincantationEnVue(s: EtatDIncantation, cat: Catalogue): Surincantatio
   const capacite = lance ? capaciteDeCibles(sort, oc.targets, lanceur, cat) : 0;
   if (!aPrixFixe && !capacite && ((e.budget <= 0 && !aOption) || !e.axes.length)) return null;
   const source = overcastSourceOf(sort);
-  const pool = acteursEnJeu(s);
   const tableau = refusDuReglage(s, 'jetsDeTable');
   const choisis = pc.chosenTableRolls ?? oc.duration;
   return {
@@ -331,7 +330,7 @@ function surincantationEnVue(s: EtatDIncantation, cat: Catalogue): Surincantatio
     cibles: capacite > 0
       ? {
           capacite, designees: pc.extraTargetIds?.length ?? 0, surLaCarte: !!s.battle,
-          candidats: overcastTargetCandidates(s.scene, pool, lanceur, pc.targetId, sort, oc.range, undefined, cat).map((c) => c.id),
+          candidats: candidatesDeLIncantation(s, { ...pc, overcast: oc }, lanceur, sort).map((c) => c.id),
         }
       : null,
     surmenage: surmenageEncouru(lanceur, domaine, cat) ? chanceDeSurmenage(lanceur, domaine, e.surplus - e.drRestants, cat) : null,

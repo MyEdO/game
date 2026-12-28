@@ -27,6 +27,8 @@ import { apercoit } from '../engine/perception';
 import { testValue } from '../engine/skills';
 import { COND, stacks, tenuSansDefense } from '../engine/conditions';
 import { semble } from '../engine/trauma';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { deployerLesOptions } from '../engine/optionsDuChoix';
 import { itemFromTrappingById } from '../engine/items';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -367,6 +369,22 @@ describe('prévoir, faire pousser, déceler', () => {
     lancer(b, 'enchanter-une-plante', { choix });
     const plante = lu(b, 'mage').items!.filter((i) => i.trappingId === 'ration');
     expect([plante.reduce((n, i) => n + (i.qty ?? 1), 0), plante[0].etat?.id, plante[0].enchants?.some((e) => e.addQualities?.includes('magique'))]).toEqual([qty, etat, true]);
+  });
+
+  it.each([['elementaire', 'elementaire-petite', false], ['demon', 'demons-mineurs-profil-generique', true], ['ame', 'fantome', false]])('Enchanter une plante « réceptacle » : le Rituel y lie « %s » (%s), que la Détection de démon dit : %s (HEPG 37 l.13 ; LDB 50 l.23)', (choix, esprit, dit) => {
+    const b = auChamp(mage({ items: [objet('ration'), objet('dague')] }));
+    const lier = () => lancer(b, 'lier-un-esprit-a-une-pierre-de-pouvoir', { choix: `${choix}/ration` });
+    const plante = () => lu(b, 'mage').items!.find((i) => i.trappingId === 'ration')!.etat;
+    const { effects } = entreeDe('spells', 'lier-un-esprit-a-une-pierre-de-pouvoir', b.getState().catalogue)!;
+    const offerts = () => (effects?.kind === 'choix' ? deployerLesOptions(effects.options, lu(b, 'mage'), b.getState().catalogue).map((o) => o.id) : []);
+    expect(offerts()).toEqual(['aucun']);
+    lancer(b, 'enchanter-une-plante', { choix: 'receptacle/ration' });
+    expect(plante()).toEqual({ id: 'receptacle' });
+    expect(offerts()).toEqual(['elementaire/ration', 'demon/ration', 'ame/ration', 'aucun']);
+    lier();
+    expect(plante()).toEqual({ id: 'habite', esprit });
+    lancer(b, 'detection-de-demon');
+    expect(reveles(b).slice(-1)).toEqual([{ quoi: 'presences', noms: dit ? ['Vivres, 1 jour'] : [], metres: 40 }]);
   });
 
   it.each([[[], [true, false]], [['dr-3'], [true, true]]])('Divination par les pierres, options %j : minéraux rares et ithilmar trouvés : %j (HEPG 45 l.169, l.175)', (options, trouves) => {

@@ -27296,10 +27296,6 @@
                     }
                   ]
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "ou qu'il soit lié à un artefact"
               }
             ]
           }
@@ -27374,10 +27370,6 @@
                         }
                       ]
                     }
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "bound into an artefact"
                   }
                 ]
               }
@@ -51234,12 +51226,9 @@
                   "quoi": "personne",
                   "champs": [
                     "destinee",
-                    "malefices"
+                    "malefices",
+                    "presages"
                   ]
-                },
-                {
-                  "op": "narrative",
-                  "text": "dont les symboles et symboles inversés d'Augure actifs"
                 }
               ]
             }
@@ -65521,8 +65510,104 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": []
+      "kind": "choix",
+      "invite": "Quel esprit lier, et à quel réceptacle ?",
+      "options": [
+        {
+          "id": "elementaire",
+          "label": "Élémentaire mineur",
+          "parmi": {
+            "de": "objetsDeLaCible",
+            "enEtat": {
+              "id": "receptacle"
+            },
+            "enc": 99
+          },
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "poserLEtatDeLObjet",
+                  "etat": {
+                    "id": "habite"
+                  },
+                  "esprit": {
+                    "id": "elementaire-petite"
+                  },
+                  "objet": "$arg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "demon",
+          "label": "Démon mineur",
+          "parmi": {
+            "de": "objetsDeLaCible",
+            "enEtat": {
+              "id": "receptacle"
+            },
+            "enc": 99
+          },
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "poserLEtatDeLObjet",
+                  "etat": {
+                    "id": "habite"
+                  },
+                  "esprit": {
+                    "id": "demons-mineurs-profil-generique"
+                  },
+                  "objet": "$arg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "ame",
+          "label": "Âme",
+          "parmi": {
+            "de": "objetsDeLaCible",
+            "enEtat": {
+              "id": "receptacle"
+            },
+            "enc": 99
+          },
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "poserLEtatDeLObjet",
+                  "etat": {
+                    "id": "habite"
+                  },
+                  "esprit": {
+                    "id": "fantome"
+                  },
+                  "objet": "$arg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "aucun",
+          "label": "Aucun réceptacle"
+        }
+      ]
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -65547,7 +65632,8 @@
       "conditions": "Si le Rituel se déroule à une Jonction tellurique (page 197) ou à un Appui arcanique (page 198), le NI est réduit de moitié.",
       "sacrifices": "Aucun sacrifice n'est requis.",
       "consequences": "Aucune."
-    }
+    },
+    "maison": "Le réceptacle est une plante enchantée du lanceur (HEPG 37 l.13) ; l’élémentaire mineur est le Petit élémentaire, le démon mineur le profil générique, l’âme un Fantôme. Valeurs maison révisables (#6255)."
   },
   {
     "id": "materialiser-le-marais-vivant",
@@ -85396,7 +85482,48 @@
       "quoi": [
         "structure",
         "batiment"
-      ]
+      ],
+      "entreLesCibles": {
+        "largeurM": 2,
+        "profondeurM": 4,
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "esquive"
+            },
+            "difficulty": "intermediaire",
+            "menace": "magie"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": "<=",
+              "value": -2
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "fall",
+                    "hauteur": {
+                      "metres": 4
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     },
     "duration": {
       "kind": "instant"
@@ -100186,8 +100313,24 @@
       "unit": "minutes"
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": []
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "porteeDuLien",
+            "metres": {
+              "times": {
+                "of": {
+                  "charOf": "force-mentale"
+                },
+                "factor": 1609
+              }
+            }
+          }
+        ]
+      }
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -102318,8 +102461,9 @@
                 "on": "caster",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "The property of an Arcane Fulcrum that enables control of Magical Flux is negated"
+                    "op": "phenomene",
+                    "auLieu": true,
+                    "fluxSansMaitre": true
                   }
                 ]
               }
@@ -104597,8 +104741,46 @@
         "on": "target",
         "ops": [
           {
-            "op": "narrative",
-            "text": "Targets slain by this spell cannot manifest as Ghosts, nor can their souls be bound into leylines, Power Stones, Tree Kin, or similar vessels."
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onSlain",
+                "on": "soi",
+                "parLeLanceur": true,
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "consacrerLeCorps",
+                        "ame": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "trigger": "onDeath",
+                "on": "soi",
+                "parLeLanceur": true,
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "consacrerLeCorps",
+                        "ame": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "durationRounds": 1
           }
         ]
       }
@@ -105190,6 +105372,11 @@
         {
           "id": "receptacle",
           "label": "Réceptacle",
+          "parmi": {
+            "de": "objetsDeLaCible",
+            "nature": "aliment",
+            "enc": 99
+          },
           "flow": {
             "kind": "effet",
             "effet": {
@@ -105197,8 +105384,18 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "A Lesser Daemon, Minor Elemental, or soul can be bound into the plant as if it was a Power Stone."
+                  "op": "poserLEtatDeLObjet",
+                  "etat": {
+                    "id": "receptacle"
+                  },
+                  "objet": "$arg"
+                },
+                {
+                  "op": "augmentWeapon",
+                  "objet": "$arg",
+                  "addQualities": [
+                    "magique"
+                  ]
                 }
               ]
             }
@@ -105229,7 +105426,7 @@
       "page": 81,
       "note": "HEPG 37 l.13"
     },
-    "maison": "Valeur maison : la plante est un vivre du lanceur ; Nourricière, elle nourrit deux fois plus au même poids ; Rustique, elle ne se gâte pas ; magique, elle ne s’enchante plus."
+    "maison": "Valeur maison : la plante est un vivre du lanceur ; Nourricière, elle nourrit deux fois plus au même poids ; Rustique, elle ne se gâte pas ; magique, elle ne s’enchante plus ; Réceptacle, elle reçoit un esprit par le Rituel « Lier un esprit à une pierre de pouvoir »."
   },
   {
     "id": "horreur-noire-d-arnzipal",

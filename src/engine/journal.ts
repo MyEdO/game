@@ -111,6 +111,8 @@ export type FaitRevele =
   | { quoi: 'talents'; nom: PlayerText; talents: readonly { id: string; spec?: string; rang: number }[] }
   | { quoi: 'traits' | 'mutations'; nom: PlayerText; ids: readonly string[] }
   | { quoi: 'sorts'; nom: PlayerText; ids: readonly string[] }
+  /** Les effets durables (`effetDurableSchema`) des symboles d'Augure qui l'attendent. VDM 03 l.485 */
+  | { quoi: 'presages'; nom: PlayerText; effets: readonly string[] }
   | { quoi: 'malefices'; nom: PlayerText; malefices: readonly MaleficeRevele[] }
   | { quoi: 'magie'; nom: PlayerText; vents: readonly string[]; /** Un Sort tient sur elle. */ sort?: true }
   /** Son apparence cache quelque chose. EDOC 13 l.288 */

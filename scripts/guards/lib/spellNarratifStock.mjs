@@ -20,7 +20,5 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'invocation-de-demon', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'les-faux-croisees', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'lever-une-malediction', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'lien-spirituel-superieur', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'lier-un-esprit-a-une-pierre-de-pouvoir', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'lier-une-bete-monstrueuse', occurrence: 1 },
 ];

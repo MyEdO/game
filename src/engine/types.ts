@@ -1221,8 +1221,8 @@ export interface ActiveEffect {
   /** Aura anti-Sort (op `castWard`, LDB 43 l.145) : tout SORT (Langue (Magick)) ciblant quelqu'un à
    *  `radiusMeters` du porteur subit `mod` au Test d'incantation ; `sorts` : ceux-là seuls. HEPG 37 l.71 */
   castWard?: { radiusMeters: number; mod: number; sorts?: readonly string[] };
-  /** Ce que l'op `phenomene` pose ou neutralise, lu par `magieDuLieu`. HEPG 42 l.51-53, l.81 */
-  phenomene?: { pose?: NonNullable<import('./magicEnvironment').MagicEnvironment['poses']>[number]; neutralise?: readonly string[]; auLieu?: true };
+  /** Ce que l'op `phenomene` pose ou neutralise, lu par `magieDuLieu`. HEPG 42 l.51-53, l.71, l.81 */
+  phenomene?: { pose?: NonNullable<import('./magicEnvironment').MagicEnvironment['poses']>[number]; neutralise?: readonly string[]; fluxSansMaitre?: true; auLieu?: true };
   /** Aura de combat posée par l'op `aura` (LRCC 23 l.411), projetée par `aurasDuCombat` comme celle d'un Trait. */
   aura?: Omit<Extract<import('./ops').GameOp, { op: 'aura' }>, 'op'>;
   /** Le porteur SUFFOQUE (Noyade et Suffocation, LDB 18 l.346 — Ombres étrangleuses,
@@ -1733,8 +1733,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   horsDuMonde?: { sort: string; jusquA?: number; rendu?: true; parLeSort?: true };
   /** Nul ne perçoit l'objet, jusqu'à la minute `jusquA` ou à demeure (`inapercu.cibleObjet`). LDB 42 l.203 */
   inapercu?: { jusquA?: number };
-  /** L'état d'un vivre ou d'un objet (`etats-d-objet.json`), jusqu'à la minute `jusquA` ou à demeure (`poserLEtatDeLObjet`). LDB 47 l.97 ; RM 48 l.179 ; VDM 10 l.465 */
-  etat?: { id: string; jusquA?: number };
+  /** L'état d'un vivre ou d'un objet (`etats-d-objet.json`), jusqu'à la minute `jusquA` ou à demeure (`poserLEtatDeLObjet`). `esprit` : la créature qui y est liée. LDB 47 l.97 ; RM 48 l.179 ; VDM 10 l.465 ; HEPG 37 l.13 */
+  etat?: { id: string; jusquA?: number; esprit?: string };
   /** Le combattant (`Combatant.id`) de qui vient l'objet : pris à son corps, volé, reçu de lui (`patchDuTransfert`). EDOC 13 l.363, l.493 */
   provenance?: string;
   /** Contenant (sac/sac à dos, LDB 64) : capacité de rangement en Enc (« Contenu »). Propagé de TrappingData.container. */
@@ -2498,6 +2498,8 @@ export interface Combatant {
   /** Son corps est perdu (op `consacrerLeCorps` sans Domaine) : aucun Sort ne le vise ni ne le relève, rien ne le reconstitue, jusqu'à la minute de
    *  jeu `jusqua`, à jamais sans elle. HEPG 42 l.151, l.213 */
   corpsPerdu?: { jusqua?: number };
+  /** Son âme est partie (op `consacrerLeCorps` d'`ame`) : rien ne le reconstitue. HEPG 42 l.201 */
+  ameBannie?: true;
   /** PNJ important : utilise le système complet de critiques au lieu de la Mort Subite. */
   important?: boolean;
   /** Sorti vivant de la rencontre (`sortirDeLaRencontre`). */

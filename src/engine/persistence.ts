@@ -148,6 +148,7 @@ export const REPORT_DE_COMBATTANT = {
   cadavresRencontres: rencontre(REGLE, []), // LDB 85 l.17 ; #5576
   corpsConsacre: PERSISTE, // LDB 42 l.110 ; CRB 067 l.93
   corpsPerdu: PERSISTE, // HEPG 42 l.151, l.213
+  ameBannie: PERSISTE, // HEPG 42 l.201
   outOfRencontre: rencontre(REGLE), // LDB 17 l.31
   exitReason: rencontre(REGLE), // LDB 17 l.31
   summon: PERSISTE, // LDB 46 l.93, l.160

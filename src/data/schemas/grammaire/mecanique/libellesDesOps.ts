@@ -40,6 +40,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   sansVoix: 'Privé de voix',
   sonEtouffe: 'Sons étouffés (aura)',
   porteeDeVoix: 'Voix qui porte plus loin',
+  porteeDuLien: 'Lien avec le familier à longue portée',
   etatRetenu: 'État impossible à retirer',
   piecesMaintenues: 'Pièces de créature conservées à jamais',
   entrerEnCarriere: 'Entrer dans une Carrière sans PX',

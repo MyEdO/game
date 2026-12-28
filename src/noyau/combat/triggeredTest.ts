@@ -555,7 +555,7 @@ const dansSonContexte = (ft: FlowTest, echec: Flow): FlowTest => {
  *  ligne : leur part à la cible et au DR.
  *  ADE II 04 l.160 ; CRB 024 l.58-63 ; LDB 14 l.215 */
 export function apportsAuJetBrut(c: Combatant, ft: FlowTest & Pick<SujetContextualise, 'adversaire'>, difficulty: Difficulty, cc: ConditionCtx, cat: Catalogue, battle: Pick<BattleState, 'combatants'> | null = null): { value: number; dr: number } {
-  const crans = cransPassifs(c, { skill: ft.skill?.id, characteristic: ft.characteristic, sense: ft.sense, contexte: ft.contexte }, difficulty, cat);
+  const crans = cransPassifs(c, { skill: ft.skill?.id, spec: ft.skill?.spec, characteristic: ft.characteristic, sense: ft.sense, contexte: ft.contexte }, difficulty, cat);
   const { surLaCible, surLeDR } = lignesDuJeteur(ft, c, cc, cat, battle);
   const lignes = [...crans.filter((l): l is ModLine => !estLigneDeDR(l)), ...(ft.opposed ? [] : elanDuTestDeCombat(c, ft, cat)), ...surLaCible];
   return { value: lignes.reduce((s, l) => s + l.value, 0), dr: sommeDesModificateursDR([...crans.filter(estLigneDeDR), ...drDesEffets(c, { ...contexteDesEtats(c, ft, ft.sense, cat), skill: ft.skill?.id }, cat), ...surLeDR]) };

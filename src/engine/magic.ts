@@ -125,7 +125,7 @@ import {
   avantageDuLieu,
 } from './domainAttributes';
 import type { WindContext } from './domainAttributes';
-import { lignesDuLieu, environmentWidensCrit, environmentNIMods, sousLePrisme, ventsDominants } from './magicEnvironment';
+import { lignesDuLieu, favoriDuFlux, environmentWidensCrit, environmentNIMods, sousLePrisme, ventsDominants } from './magicEnvironment';
 import type { MagicEnvironment } from './magicEnvironment';
 import { contrecoupDuChaos, contrecoupsDuTest, pasSousLeContrecoup, regimeDeLImparfaite, type ContrecoupEnJeu } from './contrecoup';
 import { issueDeMarge } from './issueDeTest';
@@ -330,7 +330,7 @@ export function testDuLancement(caster: Combatant, spell: SpellLike, cat: Catalo
 
 /** Le Test de lancement `test` de `c` tel que le lisent les effets et les passifs qui le bornent. LDB 46 l.119 ; HEPG 16 l.42 */
 export const etatsDuLancement = (c: Combatant, { teste, contexte, domaine }: ReturnType<typeof testDuLancement>, cat: Catalogue): EtatTestCtx =>
-  ({ skill: teste.skill.id, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, domaine });
+  ({ skill: teste.skill.id, spec: teste.skill.spec, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, domaine });
 
 /** Vrai pour les Sorts d'Arcane/Domaine pouvant être alimentés par Focalisation. */
 export function isArcaneSpell(spell: SpellLike): boolean {
@@ -1651,6 +1651,7 @@ function jugeDeLIncantation(
   const ni = info.requireNI || (spell.lecture && !estUneRune(spell)) ? garanti(castingNumberOf(spell, env, niMods, caster, cat), spell.id, 'NI du Sort incanté') : undefined;
   const elargiEnMer = domainSeaWidensCritFumble(auVentDuLieu(caster, spell, env, cat), atSea, cat);
   const elargiAuLieu = !castInfoIsPrayer(spell) && environmentWidensCrit(env, cat);
+  const favori = favoriDuFlux(spell, env, caster, cat);
   const reserve = reserveAuDr(caster, spell, cat);
   // `base` : le Niveau de Compétence du lanceur, RELU à sa source canonique — jamais `t.base`, que le
   // seam de jet a chargé de la valeur TESTÉE (Avantage, contrecoup, ward, Soutien fondus). LDB 12 l.160.
@@ -1659,7 +1660,7 @@ function jugeDeLIncantation(
   const surplusDuTalent = castInfoIsPrayer(spell) ? 0 : surplusDesTalents(caster, domaineDuLancement(caster, spell, cat), cat);
   return (jet) => {
     const finitParZero = jet.roll % 10 === 0;
-    const isCritical = (jet.isDouble || (finitParZero && (elargiEnMer || elargiAuLieu))) && jet.success && !sansCritique;
+    const isCritical = jet.success && (favori || ((jet.isDouble || (finitParZero && (elargiEnMer || elargiAuLieu))) && !sansCritique));
     const isFumble = (jet.isDouble || (finitParZero && elargiEnMer)) && !jet.success;
     const focalises = isFumble ? 0 : reserve;
     const lance = avecLaReserve(jet, isFumble, focalises, cat);

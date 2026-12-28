@@ -18,6 +18,9 @@ import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { applyCast } from './combat/enchainement';
+import { PASSE } from './laissezPasser.testkit';
+import { drFixe } from '../engine/tests.testkit';
 import { finalizeBattle } from './combat/finDeCombat';
 import { touchActors } from './combatOrParty';
 import { creerPartie } from './index';
@@ -158,6 +161,18 @@ describe('en combat', () => {
     ecarter('pos-a', maitre.id, metres);
     expect(octrois(maitre.id)).toEqual(attendu);
     expect(g().battle!.combatants.filter((c) => c.passifsProjetes).map((c) => c.id)).toEqual(attendu.length ? [maitre.id] : []);
+  });
+
+  it('Lien spirituel supérieur : les Talents viennent à distance, l’Assistance reste à 4 mètres (HEPG 47 l.127)', () => {
+    const maitre = heros('Maître', 1);
+    poser(maitre, familier(maitre.id));
+    engager();
+    applyOps(lu('pos-a'), [{ op: 'aura', rangeMeters: 4, affects: 'maitre', passive: [{ op: 'assistance', tests: [{ skill: { id: 'focalisation' } }] }] }], { auteurId: null, idNeuf: idsDeTest });
+    const recus = (cases: number) => { ecarter('pos-a', maitre.id, cases); return [octrois(maitre.id), (lu(maitre.id).passifsProjetes ?? []).filter(({ op }) => op.op === 'assistance').length]; };
+    expect([recus(4), recus(9)]).toEqual([[DE_LA_BETE, 1], [[], 0]]);
+    const sort = entreeDe('spells', 'lien-spirituel-superieur', cat())!;
+    applyCast(banc.getState, banc.setState, PASSE, lu(maitre.id), [lu(maitre.id)], { ...sort, spec: undefined } as never, { cast: true, roll: 11, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0 }, false);
+    expect([recus(4), recus(9)]).toEqual([[DE_LA_BETE, 1], [DE_LA_BETE, 0]]);
   });
 
   it('bête Inconsciente ou sans lien : rien', () => {

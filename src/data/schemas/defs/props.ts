@@ -115,6 +115,8 @@ const doc = document(
     light: lumiereDuModeleSchema.optional(),
     /** VDM 06 l.347 */
     vegetal: z.literal(true).optional(),
+    /** TOS 23 l.9-21 */
+    mat: z.literal(true).optional(),
     corruptionExposure: exposureLevelSchema.optional(),
     profondeurM: z.number().positive().optional(),
     /** DPG 26 l.41-47 */
@@ -131,6 +133,7 @@ const doc = document(
     cover: { label: 'Couvert', hint: 'Degré de couvert offert (imparfaite/moyenne/totale)' },
     light: { label: 'Source lumineuse', hint: 'Rayon éclairé (en mètres) et ton optionnel de la source' },
     vegetal: { label: 'Plante ou arbre', hint: 'Un sort le fait pousser' },
+    mat: { label: 'Mât', hint: 'Dressé au plan d’un navire, il compte parmi ses mâts' },
     corruptionExposure: { label: 'Influence corruptrice', hint: 'Degré d’Exposition à la Corruption de qui commence son tour sur ce décor ou à son contact' },
     profondeurM: { label: 'Profondeur sous le sol', hint: 'Jusqu’où le décor plonge sous le sol de sa case, en mètres : pieu battu, épave ou tour dans l’eau' },
     objet: { label: 'Objet montré', hint: 'L’objet que ce décor est, posé dans la scène : son aura et ses runes s’y jouent' },

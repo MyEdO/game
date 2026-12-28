@@ -33,6 +33,7 @@ import { resolveFormula } from '../../engine/formule';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
 import { ouvrirLInvocation, purgeExpiredSummons } from '../summonFlow';
 import { payerLaCharge, payerLUsage } from '../consumableFlow';
+import { findArcaneTableById } from '../../data/schemas/catalogue/arcanePhenomena';
 import { deDesVents, documentDesVents } from '../../data/schemas/catalogue/vents-tourbillonnants';
 import { windsModFromRoll } from '../../engine/windsOfMagic';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
@@ -1200,6 +1201,14 @@ export const TABLES = {
         label: dataLabel(label), die: deDesVents(cat), rows, lines: (die) => [findTableEntry(rows, die).label], entryCategory: 'ventsTourbillonnants',
       }]]);
     }),
+    memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
+      (cat['arcane-phenomena.json']?.phenomena ?? []).flatMap(({ fluxTableId }) => {
+        if (!fluxTableId) return [];
+        const table = findArcaneTableById(fluxTableId.id, cat), { id, label, entries } = table;
+        const rows = entries.map(({ min, max, label: rangee }) => ({ min, max, id: `${id}-${min}`, label: rangee }));
+        return [[id, { label: dataLabel(label), die: deDeLaTableTiree(table), rows, lines: (de: number) => [findTableEntry(rows, de).label] }] as const];
+      }),
+    )),
     memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
       miscastTables(cat).map((table) => {
         const rows = miscastTableRows(table.id, cat);

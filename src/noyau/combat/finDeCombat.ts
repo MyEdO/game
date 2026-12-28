@@ -284,7 +284,7 @@ function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lin
   if (aZero) c.zeroNotifie = true;
   else delete c.zeroNotifie;
   const debout = !isOutOfAction(c, get().catalogue);
-  if (debout) delete c.corpsPerdu;
+  if (debout) { delete c.corpsPerdu; delete c.ameBannie; }
   if (debout || absentDuMonde(c)) delete c.slainNotified;
   else if (!c.slainNotified) {
     c.slainNotified = true;

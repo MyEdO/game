@@ -146,7 +146,7 @@ export function reussiteDOfficeDe(c: Combatant, sujet: SujetDuJet, cat: Catalogu
 /** Le contexte où se juge la portée d'un État ou d'un effet sur le Test `sujet` de `c`, hors combat : lu par la valeur, ses
  *  composantes et ce que le combat en retire (`testStatePenalty`). LDB 16 l.13, l.105 ; DSLF 060 l.49 */
 export const contexteDesEtats = (c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined, cat: Catalogue): Omit<EtatTestCtx, 'skill'> =>
-  ({ ...porteeDuSujet(sujet), sense, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) });
+  ({ ...porteeDuSujet(sujet), spec: sujet.skill?.spec, sense, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) });
 
 /** Le contexte où se jugent les modificateurs de la Caractéristique testée : celui des États, et si le Test est de déplacement. */
 const contexteDuNiveau = (c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined, cat: Catalogue) =>

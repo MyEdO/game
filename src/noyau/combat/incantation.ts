@@ -222,7 +222,8 @@ import { effectiveSpellOf, choixDuLanceur, castOvercastAxes, formeDuMoteur, suri
 import { etapeDeProtection } from './protection';
 import { aUneActionADonner, DISSIPATION_KIND, FOCALISATION_KIND, jetNaturelDeFocalisation, sortDeLaFocalisation } from './etapes';
 import { zonesDuSort, poseVoisine } from './zoneDuSort';
-import { agitApresSaPose, ancreDuLanceur, poseDirecte, aireDuSort, dureeDeLaZone, poserLesVortex, poserLImpact, ctxDuLancer } from './lancer';
+import { agitApresSaPose, ancreDuLanceur, poseDirecte, aireDuSort, dureeDeLaZone, poserLesVortex, poserLImpact, ctxDuLancer, resteDuBatiment } from './lancer';
+import { isStructure } from '../../engine/structures';
 import type { ToucheAppliquee } from './lancer';
 import { sourceDuLancer } from './critique';
 import { placeZoneFromOp } from './coup';
@@ -1317,7 +1318,7 @@ export function surincantationRejugee(s: JeuAvecCatalogue, pc: PendingCast): Pen
     targets: permis('targets', oc.targets), damage: permis('damage', oc.damage), option: permis('option', oc.option),
   };
   const eligibles = pc.extraTargetIds?.length
-    ? overcastTargetCandidates(s.scene, acteursEnJeu(s), caster, pc.targetId, spell, overcast?.range ?? 0, spellSightOf(() => s), cat).map((c) => c.id) : [];
+    ? candidatesDeLIncantation(s, { ...pc, overcast }, caster, spell, spellSightOf(() => s)).map((c) => c.id) : [];
   return {
     ...pc,
     ...(overcast ? { overcast } : {}),
@@ -1371,7 +1372,7 @@ export function aiOvercastPlan(
   const cible = pool.find((c) => c.id === pc.targetId);
   // Un Sort bénéfique donné à un adversaire de son lanceur sert le camp de cette cible.
   const sens = cible && !spellIsOffensive(spell, cat) && effectivelyHostile(caster, cible) ? -1 : 1;
-  const retenues = (sort: SortJoue, r: number, capacite: number): Combatant[] => (capacite <= 0 ? [] : overcastTargetCandidates(scene, pool, caster, pc.targetId, sort, r, sight, cat)
+  const retenues = (sort: SortJoue, r: number, capacite: number): Combatant[] => (capacite <= 0 ? [] : overcastTargetCandidates(scene, pool, caster, pc.targetId, sort, r, sight, cat, capacite)
     .filter((t) => !(viseAutrui(sort) && effectivelyHostile(caster, t)) && sens * spellActionValue(caster, sort, { kind: 'unit', subject: t }, evalCtx) > 0 && !priereFeraitPecher(caster, sort.id, t.id, cat) && !interdite(sort, t))
     // Hors combat, sans position, l'écart est NaN : 0 garde l'ordre du groupe.
     .sort((a, b) => distanceDeCombat(scene, caster, a, cat) - distanceDeCombat(scene, caster, b, cat) || 0)
@@ -1449,7 +1450,8 @@ export function aiOvercastPlan(
 
 /** Cibles SUPPLÉMENTAIRES proposables pour la Surincantation « Cible », hors cible principale, à portée quand les
  *  positions existent, en état d'être ciblées : un sort offensif (`spellIsOffensive`) vise un adversaire encore en
- *  combat, un sort bénéfique un allié de la cible principale non mort ni évacué ; tourné vers autrui (`viseAutrui`), les deux camps.
+ *  combat, un sort bénéfique un allié de la cible principale non mort ni évacué ; tourné vers autrui (`viseAutrui`), les deux camps ; un
+ *  Sort qui ouvre le sol entre ses cibles (`entreLesCibles`), les `capacite` autres bâtiments les plus proches de la première (Lustria 53 l.162).
  *  LDB 47 l.28-31 ; LDB 18 l.42-46 ; VDM 11 l.467 */
 export function overcastTargetCandidates(
   scene: Scene | null,
@@ -1461,16 +1463,32 @@ export function overcastTargetCandidates(
   rangeSteps: number,
   sight: SpellSight | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
+  capacite = Infinity,
 ): Combatant[] {
   const offensif = spellIsOffensive(spell, cat);
-  const camp = campOf(pool.find((m) => m.id === targetId) ?? caster);
-  return pool.filter((m) => {
+  const premiere = pool.find((m) => m.id === targetId);
+  const camp = campOf(premiere ?? caster);
+  const candidats = pool.filter((m) => {
     if (m.id === targetId || (toucheParLIncantation(spell) && detourneDe(caster, m, pool, cat))) return false;
     if (viseAutrui(spell) ? m.dead || m.outOfRencontre
       : offensif ? !peutPrendrePourCible(caster, m, cat) : campOf(m) !== camp || m.dead || m.outOfRencontre) return false;
     return aPorteeEnVue(scene, caster, m, spell, rangeSteps, sight, cat);
   });
+  if (!premiere || spell.target?.kind !== 'decor' || !spell.target.entreLesCibles) return candidats;
+  const batiment = (c: Combatant): string[] => [c, ...resteDuBatiment({ battle: { combatants: pool }, scene, catalogue: cat }, spell, c)].map((x) => x.id);
+  const ecart = (c: Combatant): number => distanceDeCombat(scene, premiere, c, cat);
+  const pris = new Set(batiment(premiere)), retenues: Combatant[] = [];
+  for (const c of candidats.filter(isStructure).sort((a, b) => ecart(a) - ecart(b))) {
+    if (retenues.length >= capacite || pris.has(c.id)) continue;
+    retenues.push(c);
+    for (const id of batiment(c)) pris.add(id);
+  }
+  return retenues;
 }
+
+/** Les cibles supplémentaires (`overcastTargetCandidates`) que l'incantation `pc` peut désigner, à ses pas de Surincantation. */
+export const candidatesDeLIncantation = (s: JeuAvecCatalogue, pc: PendingCast, caster: Combatant, spell: SortJoue, sight?: SpellSight): Combatant[] =>
+  overcastTargetCandidates(s.scene, acteursEnJeu(s), caster, pc.targetId, spell, pc.overcast?.range ?? 0, sight, catalogueDu(s), capaciteDeCibles(spell, pc.overcast?.targets ?? 0, caster, catalogueDu(s)));
 
 /** `m` est-il à la Portée du Sort `spell` de `caster`, étendue de `pasDePortee` pas, quand les positions existent, et visible de
  *  lui ? Au contact, un Sort de Toucher. LDB 46 l.121 */

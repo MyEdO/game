@@ -432,6 +432,8 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   sonEtouffe: (op, m) => (op.sens === 'interieur' ? -m.rounds * magie(m, m.sujet, 1) : -VALEUR_DUN_TEST),
   // Les ordres qu'il donne plus loin.
   porteeDeVoix: () => VALEUR_DUN_TEST,
+  // Les Talents qu'il tient de son familier au loin.
+  porteeDuLien: () => VALEUR_DUN_TEST,
   ventsSurLesSorts: (_op, m) => -m.rounds * magie(m, m.sujet, PART_DUNE_GARDE),
   imposeLeDe: (op, m) => PART_DUNE_GARDE * (op.test === 'tirCritique' ? POIDS_DUN_CRITIQUE : magie(m, m.adverse, 1)),
   // Tests et réserves.
