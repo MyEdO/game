@@ -23,7 +23,7 @@
 
 /* une figure en scène, son ombre au sol, et le liseré vert de la cité */
 .fig{position:absolute;transform:translateX(-50%);filter:drop-shadow(0 4px 5px rgba(0,0,0,.7));pointer-events:none}
-.fig svg .corps{filter:url(#f-gravure)}
+.fig svg .corps{filter:url(#f-scene)}
 .fig svg{position:relative;display:block;overflow:visible;height:100%;width:auto}
 .fig>svg>:is(path,ellipse){display:none}
 .fig::before{content:"";position:absolute;left:50%;bottom:9%;width:44%;height:9%;transform:translateX(-50%);border-radius:50%;background:rgba(0,0,0,.55);filter:blur(5px)}

@@ -53,6 +53,17 @@ export function postureDe(a: Attitude, s: Squelette): Deformation {
   };
 }
 
+/** La déformation d'un corps de squelette `s` planté face à qui le regarde : les pieds écartés de `ecart`, leurs pointes
+ *  au dehors, la taille serrée sous des épaules larges. */
+export function deFace(ecart: number, s: Squelette): Deformation {
+  return (x, y) => {
+    const bas = borne(y / s.hanche, -0.2, 1), v = borne((y - s.hanche) / (s.epaule - s.hanche), 0, 1.2);
+    const cote = 2 * adoucie((x + 3) / 6) - 1, u = borne(x / s.largeur, -1, 1);
+    const pointe = 1.8 * borne(1 + y / 5) * u;
+    return [0.88 * x * (1 - 0.1 * Math.sin(Math.PI * borne(v)) + 0.1 * borne(v)) + cote * ecart * (1 - bas) + pointe, y];
+  };
+}
+
 /** La rotation d'un dessin de face en trois quarts autour de son axe : sa ligne médiane avancée de `tourne`, ses bords,
  *  à `largeur` de l'axe, en place. */
 const tournee = (tourne: number, largeur: number): Deformation => (x, y) => [x + tourne * (1 - borne(x / largeur, -1, 1) ** 2), y];
