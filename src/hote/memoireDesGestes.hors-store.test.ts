@@ -114,6 +114,17 @@ describe('MyEdO/game#7765 : la mémoire des gestes', () => {
     expect(atteint).toEqual(arrivee);
   });
 
+  it('une recrue levée au dernier appel d’une page se refait avec elle', () => {
+    const o = lancer(false);
+    const lever = () => o.partie.leverUneRecrue(() => o.partie.leverLeBrouillon(newDraft(7, o.partie.etat().catalogue), 'presentation'));
+    for (let n = 0; n < APPELS_PAR_PAGE; n++) lever();
+    const { retenue, arrivee } = signalee(o);
+    expect(retenue.appels.length).toBeGreaterThanOrEqual(APPELS_PAR_PAGE);
+    const { ecart, atteint } = refaire(retenue);
+    expect(ecart).toBeNull();
+    expect(atteint).toEqual(arrivee);
+  });
+
   it('un appel qui ne rend plus ce qu’il rendait est le premier écart', () => {
     const o = lancer(false);
     o.partie.poserLeGroupe({ x: 1, y: 1 });

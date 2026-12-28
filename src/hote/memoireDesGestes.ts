@@ -142,7 +142,7 @@ export function retenir(partie: Partie, { cadence, desFixes }: PartieRetenue['pi
     const { depart, premierJeton, appels } = precedente ?? derniere;
     return { depart, premierJeton, appels: precedente ? [...appels, ...derniere.appels] : [...appels], pilotage: { cadence, desFixes }, net: enJson([partie.etat().net])[0] as EtatDeJeu['net'] };
   };
-  const noter = (geste: AppelRetenu['geste'], args: unknown[], appeler: () => unknown): unknown => {
+  const noter = (geste: AppelRetenu['geste'], args: unknown[], appeler: (appel: AppelRetenu) => unknown): unknown => {
     retenues.delete(lire);
     retenues.add(lire);
     for (const ancienne of [...retenues].slice(0, -PARTIES_AU_PLUS)) retenues.delete(ancienne);
@@ -154,7 +154,7 @@ export function retenir(partie: Partie, { cadence, desFixes }: PartieRetenue['pi
     appels.push(appel);
     const debut = performance.now();
     try {
-      const resultat = appeler();
+      const resultat = appeler(appel);
       for (const jeton of jetonsProgrammes(resultat)) rangs.set(jeton, programmes++);
       return resultat;
     } catch (erreur) {
@@ -172,9 +172,9 @@ export function retenir(partie: Partie, { cadence, desFixes }: PartieRetenue['pi
     rangs.delete(jeton);
     return noter('reprendre', [rang], () => partie.reprendre(jeton)) as ResultatDeLAppel;
   };
-  const leverUneRecrue: Partie['leverUneRecrue'] = (mener, compagnie) => noter('leverUneRecrue', compagnie ? [compagnie] : [], () => {
+  const leverUneRecrue: Partie['leverUneRecrue'] = (mener, compagnie) => noter('leverUneRecrue', compagnie ? [compagnie] : [], (appel) => {
     const autour = dedans;
-    dedans = (autour ?? page().appels).slice(-1)[0].dedans = [];
+    dedans = appel.dedans = [];
     try {
       return partie.leverUneRecrue(mener, compagnie);
     } finally {
