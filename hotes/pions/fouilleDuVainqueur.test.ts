@@ -14,7 +14,7 @@ import { AUTO_SLOT, ecrireLaSauvegarde } from '../../src/hote/sauvegardes';
 import { stockageEnMemoire } from '../../src/lib/stockage.testkit';
 import { heros } from '../../src/noyau/herosDeRencontre.testkit';
 import { snapshotSave, type SaveGame } from '../../src/noyau/persistance/save';
-import { FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite } from '../../src/noyau/sites.testkit';
+import { FOUILLES, GRAVURE, OBJETS, RANGEES, RUINES, carteAuSite } from '../../src/noyau/sites.testkit';
 import { REGLAGE, jouerLesOps, poserSous } from '../../src/noyau/tourDeCampagne.testkit';
 import { combatOuvert } from './ecranDeCombat';
 import { jouerAuClic } from './ecranDeCombat.testkit';
@@ -93,6 +93,7 @@ describe('La fouille du vainqueur à la partie joueur', () => {
       expect(objets(bretteur), 'le butin au héros').toContain(OBJETS.or);
       const panneau = $('.gs-fenetre:has([data-fouille-lue])')!;
       expect(panneau.textContent).toContain(findTrappingById(OBJETS.or)!.label);
+      expect(panneau.querySelector(`.gs-gravure [id^="${GRAVURE}"]`), 'la gravure de sa rangée').not.toBeNull();
       expect(panneau.textContent, 'qui l’a trouvé').toContain(nomDe(bretteur));
       expect(panneau.querySelector('.gs-trouvaille > div > .gs-rond .portrait'), 'son visage devant son nom').not.toBeNull();
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
@@ -113,6 +114,7 @@ describe('La fouille du vainqueur à la partie joueur', () => {
       victorieux(({ $, clic, etat }) => {
         const [bretteur] = etat().party;
         expect(etat().pendingCascade?.participants[0].kind, 'témoin : la question').toBe('ramassage');
+        expect($(`.gs-fenetre > .gs-gravure [id^="${GRAVURE}"]`), 'la gravure de sa rangée').not.toBeNull();
         expect($('.gs-fenetre .gs-corps')!.textContent, 'son nom à sa ligne seule').not.toContain(nomDe(bretteur));
         clic('.gs-fenetre .gs-ligne:last-of-type');
         expect([etat().pendingCascade, $('[data-fouille-lue]') !== null, objets(bretteur).includes(OBJETS.or)]).toEqual([null, true, false]);

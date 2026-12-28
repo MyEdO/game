@@ -61,6 +61,8 @@ const parametres = {
   'parametre.reparerParLeMetier.ajuster': 'L’ajuster à son porteur',
   'parametre.reparerLeMecanisme.uid': 'Armure',
   'parametre.forcerLeMecanisme.uid': 'Armure',
+  'parametre.poserLeCombattant.aPlacerId': 'Combattant',
+  'parametre.poserLeCombattant.vers': 'Case',
   'parametre.armerLeMode.mode': 'Action à cibler',
   'parametre.deposerALaBanque.kind': 'Opération',
   'parametre.jouerALaTaverne.kind': 'Type d’adversaire',

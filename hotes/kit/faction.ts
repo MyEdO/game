@@ -59,5 +59,5 @@ export function factionAChoisir(z: Partial<ZonesDeLaFondation & Pick<ZonesDeLaPa
       return `<button type="button" class="${e === regardee ? 'ici' : ''}${refus === null ? '' : ' prise'}" ${refus === null ? presse(e, e === regardee) : 'disabled'} aria-label="${esc([e.nom, refus].filter(Boolean).join(', '))}">${refus === null ? '' : `<em>${esc(refus)}</em>`}${ecu(e.blason ?? {}, d)}<span>${texteDeLaLigne(e, 'court')}</span></button>`;
     }).join('')}</nav>`,
   ].join('');
-  return `<div class="faction-a-choisir">${ecran({ nom: (z['fondation.monde'] ?? []).map((l) => l.texte).join(' · '), classe: 'entier', decor, cadres })}</div>`;
+  return `<div class="faction-a-choisir en-scene">${ecran({ nom: (z['fondation.monde'] ?? []).map((l) => l.texte).join(' · '), classe: 'entier', decor, cadres })}</div>`;
 }

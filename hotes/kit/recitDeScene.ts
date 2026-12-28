@@ -6,7 +6,7 @@
 import type { LotEnScene, PreneurEnScene, RecitEnScene } from '../../src/hote/recit';
 import { gesteDuBouton, joue, type DessinsDeLHote } from './elements';
 import { esc, picto } from './kit';
-import { appelDeScene, gainsDeScene, panneauDeScene, pucesDeScene, rondDeScene } from './piecesDeScene';
+import { appelDeScene, gainsDeScene, gravureDeScene, panneauDeScene, pucesDeScene, rondDeScene } from './piecesDeScene';
 
 export interface VueDuRecit { recit: RecitEnScene; refus: string | null }
 
@@ -16,8 +16,11 @@ export const RECIT_DE_SCENE = { cadres: [], socle: [], classe: 'gs-devant' } as 
 /** Ce que le kit écrit lui-même au récit. */
 const MOTS = {
   butin: 'Le butin', change: 'Un clic sur un visage lui donne la ligne.', partager: 'Partager', reste: 'reste sur place, personne ne peut le porter', nombreux: 'restent sur place, personne ne peut les porter',
-  charge: 'Charge', vaincus: 'Vaincus', pertes: 'Chez les vôtres', rien: 'Aucun butin : les morts n’avaient rien, et les blessés ont fui avec leurs affaires.',
+  charge: 'Charge', vaincus: 'Vaincus', depecer: 'Dépecer demande un Test et donne des pièces à vendre en ville.', pertes: 'Chez les vôtres', rien: 'Aucun butin : les morts n’avaient rien, et les blessés ont fui avec leurs affaires.',
 };
+
+/** Le champ de bataille après l'issue. */
+const CHAMP = { victoire: 'moment-victoire', defaite: 'moment-defaite' };
 
 /** Le membre `p` à qui le lot peut aller : son visage, combien il en a quand il ne les a pas tous. */
 const preneur = (p: PreneurEnScene, seul: boolean, d: DessinsDeLHote): string => {
@@ -42,10 +45,10 @@ const lot = (l: LotEnScene, d: DessinsDeLHote): string => {
 export function recitDeScene({ recit: r, refus }: VueDuRecit, d: DessinsDeLHote): string {
   const bilan = gainsDeScene(r.gains, d)
     + (r.pertes.length ? `<h2>${MOTS.pertes}</h2><ul class="gs-pertes">${r.pertes.map((p) => `<li${p.mort ? ' class="mort"' : ''}>${rondDeScene(p.id, undefined, d)}<span><b>${esc(p.nom)}</b><small>${p.maux.map(esc).join(' · ')}</small></span></li>`).join('')}</ul>` : '')
-    + (r.vaincus ? `<p class="gs-vaincus"><b>${MOTS.vaincus}</b> ${esc(r.vaincus.texte)}</p>${pucesDeScene(r.vaincus.depecer.map((b) => ({ nom: b.libelle, attrs: gesteDuBouton(b) })))}` : '')
+    + (r.vaincus ? `<p class="gs-vaincus"><b>${MOTS.vaincus}</b> ${esc(r.vaincus.texte)}</p>${pucesDeScene(r.vaincus.depecer.map((b) => ({ nom: b.libelle, attrs: gesteDuBouton(b) })))}${r.vaincus.depecer.length ? `<p class="gs-vaincus">${MOTS.depecer}</p>` : ''}${r.vaincus.recoltes.map((x) => `<p class="gs-vaincus">${esc(x)}</p>`).join('')}` : '')
     + (r.sansButin ? `<p class="gs-rien">${MOTS.rien}</p>` : '');
   const [premier, ...autres] = r.geste;
-  return `<div class="gs-devant gs-chrome gs-recit${r.victoire ? ' victoire' : ''}${r.butin.length ? ' a-butin' : ''}">
+  return `<div class="gs-devant gs-chrome gs-recit${r.victoire ? ' victoire' : ''}${r.butin.length ? ' a-butin' : ''}">${gravureDeScene(r.victoire ? CHAMP.victoire : CHAMP.defaite, d)}
     <header><h1>${esc(r.titre)}</h1>${r.suite.map((x) => `<p>${esc(x)}</p>`).join('')}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}</header>
     ${bilan ? `<div class="gs-constat">${bilan}</div>` : ''}
     ${r.butin.length ? panneauDeScene({ titre: MOTS.butin, sousTitre: MOTS.change, cle: 'butin', corps: r.butin.map((l) => lot(l, d)).join('') }, d) : ''}

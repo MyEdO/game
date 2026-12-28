@@ -811,13 +811,13 @@ export function lignesPareilles(lignes: readonly LootGear[]): LootGear[][] {
   return [...groupes.values()];
 }
 
-/** Ce que portaient les héros avant la réécriture de fin de combat (`finalizeBattle`), par id : le nombre de leurs
+/** Ce que portaient les héros avant la réécriture de fin de combat (`finalizeBattle`), par id : s'ils étaient déjà morts, le nombre de leurs
  *  critiques subis, les `uid` de leurs séquelles. */
-export type AvantLesPertes = ReadonlyMap<string, { critiques: number; sequelles: ReadonlySet<string> }>;
+export type AvantLesPertes = ReadonlyMap<string, { mort: boolean; critiques: number; sequelles: ReadonlySet<string> }>;
 
 /** L'instantané `AvantLesPertes` des héros `heros`. */
 export const avantLesPertes = (heros: readonly Combatant[]): AvantLesPertes =>
-  new Map(heros.map((h) => [h.id, { critiques: h.critEntriesSuffered?.length ?? 0, sequelles: new Set((h.traumas ?? []).map((t) => t.uid)) }]));
+  new Map(heros.map((h) => [h.id, { mort: !!h.dead, critiques: h.critEntriesSuffered?.length ?? 0, sequelles: new Set((h.traumas ?? []).map((t) => t.uid)) }]));
 
 /** Les pertes du combat des héros réécrits `heros` (`PertesDuMembre`), depuis leur instantané `avant` et leurs
  *  combattants de la bataille `combattants` : la tranche neuve de `critEntriesSuffered`, répétitions comprises, et les
@@ -830,7 +830,7 @@ export function pertesDuCombat(avant: AvantLesPertes, heros: readonly Combatant[
     if ((!!c && campDeNature(c) === 'hostile') !== (camp === 'hostile')) return [];
     const deja = avant.get(h.id);
     const pertes: Perte[] = [
-      ...(h.dead ? [{ genre: 'mort' } as const] : []),
+      ...(h.dead && !deja?.mort ? [{ genre: 'mort' } as const] : []),
       ...(c?.exitReason ? [{ genre: 'sortie', raison: c.exitReason } as const] : []),
       ...(c && !h.dead && !c.exitReason && hasCondition(c, COND.inconscient, cat) ? [{ genre: 'horsDeCombat' } as const] : []),
       ...(h.critEntriesSuffered ?? []).slice(deja?.critiques ?? 0).map((critId) => ({ genre: 'critique', critId }) as const),

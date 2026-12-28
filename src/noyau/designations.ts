@@ -58,6 +58,7 @@ import { libelleDePsy } from '../engine/psych/ciblage';
 import { travelModeLabels, travelVehicles, vehicleTravel } from '../engine/travel';
 import { actionsDe, libelleDAction } from './monde/usable';
 import { creneauxDuHeros } from './partyFlow';
+import { combattantsAPlacer } from './deploiement';
 import { actFirstIds } from './turnEconomy';
 import { preemptShooterIds } from './targeting';
 import { BENCHED, chansonsDuChanteur, choixDePaieOuverts } from './shipCrew';
@@ -169,6 +170,8 @@ export type IdDEntiteDeScene = string;
 export type IdDuClic = string;
 /** Un combattant que le choix `debutDuRound.promouvoir` accepte (`actFirstIds`, `turnEconomy.ts`). */
 export type IdDeCombattantPromouvable = string;
+/** Un combattant que le siège place encore au déploiement (`combattantsAPlacer`). */
+export type IdDeCombattantAPlacer = string;
 /** Un tireur que le choix `debutDuRound.viser` et `declencherLeTirPreventif` acceptent (`preemptShooterIds`, `targeting.ts`). */
 export type IdDeTireurRapide = string;
 /** Une chanson que le réglage `chansonDeMarin.chanson` accepte (`chansonsDuChanteur`, `shipCrew.ts`). */
@@ -610,6 +613,7 @@ export const DESIGNATIONS = {
     nom: (s) => (s.battle ? nomDeCombattant(s) : parLabel(s.scene?.entities ?? [])),
   },
   IdDeCombattantPromouvable: { mot: 'id de combattant promouvable', lire: actFirstIds, nom: nomDeCombattant },
+  IdDeCombattantAPlacer: { mot: 'id de combattant à placer', lire: combattantsAPlacer, nom: nomDeCombattant },
   IdDeTireurRapide: { mot: 'id de tireur rapide', lire: (s) => preemptShooterIds(() => s), nom: nomDeCombattant },
   IdDeChanson: { mot: 'id de chanson', lire: chansonsDuChanteur, nom: nomDeLEntree('seaShanties') },
   IdDeFormeConjuree: {

@@ -19,13 +19,33 @@
       "matiere": "prop--fer-noirci"
     },
     {
+      "nom": "acier",
+      "palette": "metal2",
+      "matiere": "prop--acier-battu"
+    },
+    {
       "nom": "eau",
       "palette": "accent",
       "matiere": "prop--eau-dormante"
+    },
+    {
+      "nom": "rougi",
+      "palette": "accent",
+      "matiere": "prop--braises"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal",
+      "matiere": "prop--laiton-dore"
+    },
+    {
+      "nom": "cuir",
+      "palette": "cuir",
+      "matiere": "prop--cuir-tanne"
     }
   ],
   "glb": {
-    "sha256": "4094354faf590e231101a8e15d1054ad9b142c4493e8a52b488dcd2f5bfa60fe",
-    "octets": 70088
+    "sha256": "fce0d9faaf6d96e3f5f28768f707fbe802d2d5154fb3729791696ef57de3b7df",
+    "octets": 44436
   }
 }

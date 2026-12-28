@@ -147,7 +147,9 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
       }
     });
     const nom = p.gardee()!.party[0]!.label;
-    expect(p.$('.gs-fondation [data-regarde^="membre/"] > b')!.textContent).toBe(nom);
+    p.clic('.gs-fondation .gs-modes [data-regarde^="membre/"]');
+    expect(p.$('.gs-fondation .gs-compagnon > b')!.textContent).toBe(nom);
+    p.clic('.gs-fondation .gs-modes [data-regarde=""]');
     p.engager(1);
     const [chef, membre] = p.gardee()!.party;
     expect([chef!.gages, chef!.patron, !!membre!.gages, membre!.patron]).toEqual([undefined, undefined, true, undefined]);
@@ -177,22 +179,20 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect(graineDe(p)).toBe(9);
   }, 60_000);
 
-  it('en ville, la fiche d’un membre lui donne la tête de la bande et son rang au départ de la bataille, gardés (MyEdO/game#7160)', () => {
+  it('au camp, la page de la bande donne à un membre la tête et son rang au départ de la bataille, gardés (MyEdO/game#7160)', () => {
     const p = enVille();
     const [chef, second] = p.gardee()!.party.map((h) => h.id);
-    const presse = (id: string) => p.$(`.joueur-de-campagne [data-id="${id}"]`)?.getAttribute('aria-pressed');
-    const ouvrirLaFiche = (id: string) => {
-      p.clic(`${EN_SCENE} .gs-membre[data-jeu*="${id}"]`);
-      p.clic(`${EN_SCENE} [data-onglet-de-fiche="progression"]`);
-    };
-    ouvrirLaFiche(chef);
-    expect([presse('mener'), presse('rang/devant'), presse('rang/derriere')], 'le chef mène, au premier rang').toEqual(['true', 'true', 'false']);
-    p.clic('.joueur-de-campagne [data-id="fermer"]');
-    ouvrirLaFiche(second);
-    expect(presse('mener')).toBe('false');
-    p.clic('.joueur-de-campagne [data-id="mener"]');
-    p.clic('.joueur-de-campagne [data-id="rang/derriere"]');
-    expect([presse('mener'), presse('rang/devant'), presse('rang/derriere')]).toEqual(['true', 'false', 'true']);
+    const MENER = '.gs-compagnie [data-jeu*="designerLeMeneur"]';
+    const place = () => [p.$(MENER) !== null, ...['devant', 'derriere'].map((r) => p.$(`.gs-compagnie [data-id="rang/${r}"]`)?.getAttribute('aria-pressed'))];
+    const choisir = (id: string) => p.clic(`.gs-compagnie [data-membre-en-scene="${id}"]`);
+    p.clic(`${EN_SCENE} [data-ouvrir="compagnie"]`);
+    choisir(chef);
+    expect(place(), 'le chef mène, au premier rang').toEqual([false, 'true', 'false']);
+    choisir(second);
+    expect(place(), 'un autre peut prendre sa place').toEqual([true, 'true', 'false']);
+    p.clic(MENER);
+    p.clic('.gs-compagnie [data-id="rang/derriere"]');
+    expect(place()).toEqual([false, 'false', 'true']);
     const garde = p.gardee()!;
     expect([garde.meneurChoisi, garde.party[1].rangDeCombat]).toEqual([second, 'derriere']);
   }, 60_000);
@@ -204,13 +204,13 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect([lieuEnScene(p), p.$('.lieu-ouvert'), p.$(`${EN_SCENE} .gs-ambition`)?.textContent]).toEqual(['Essen', null, 'Faire fortune dans les ruines']);
     const depart = p.gardee()!.partyPos;
     p.clic('.gs-nom[data-id="hedda"]');
-    expect(orateur()).toBe('Hedda la Borgne');
+    expect(orateur()).toBe('Hedda l’Ardoise');
     expect(p.gardee()!.partyPos, 'la bande a marché jusqu’à elle').not.toEqual(depart);
     p.clic(reponse('sujet/recrues'));
-    p.clic(reponse('engager/'));
+    p.engager(1);
     expect(p.gardee()!.party, 'la recrue à ses gages').toHaveLength(4);
-    expect(p.$(reponse('engager/')), 'les autres restent devant la bande').not.toBeNull();
-    p.clic(reponse('sujet/revenir'));
+    expect(p.$('.gs-fondation [data-id^="engager/"]'), 'les autres restent devant la bande').not.toBeNull();
+    p.clic('[data-geste="recrues-vues"]');
     p.clic(reponse('laisser'));
     expect([orateur(), lieuEnScene(p)], 'la scène rendue').toEqual([undefined, 'Essen']);
     presser('Enter');
@@ -243,16 +243,16 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect(p.gardee()!.scene!.id).toBe('camp-clan-eshin');
     expect(p.tous('.grande-scene .gs-nom').map((e) => e.dataset.id).sort()).toEqual(['grith', 'kratch', 'nikkit', 'skitch', 'snikt']);
     expect(Object.fromEntries(p.tous('.grande-scene .gs-nom').map((e) => [e.dataset.id, e.querySelector('small')?.textContent ?? null])), 'le métier de chacun, pris à ce qu’il offre').toEqual({
-      kratch: 'Recruteur', grith: 'Forgeron', skitch: 'Marchande de vivres', snikt: 'Guérisseur', nikkit: null,
+      kratch: 'Recruteur', grith: 'Forgeron', skitch: 'Marchande', snikt: 'Guérisseur', nikkit: null,
     });
     expect(p.$(EN_SCENE)!.textContent, 'le premier pas se fait au camp').toContain('Lever des rats pour le clan');
     expect(p.$(EN_SCENE)!.textContent, 'les repas sont payés, pas portés').not.toContain('vivre');
     p.clic('.gs-nom[data-id="kratch"]');
     expect(orateur()).toBe('Kratch l’Œil Blanc');
     p.clic(reponse('sujet/recrues'));
-    p.clic(reponse('engager/'));
+    p.engager(1);
     expect(p.gardee()!.party).toHaveLength(4);
-    p.clic(reponse('sujet/revenir'));
+    p.clic('[data-geste="recrues-vues"]');
     p.clic(reponse('laisser'));
     p.clic('.gs-nom[data-id="snikt"]');
     expect(orateur()).toBe('Snikt le Recouseur');
@@ -284,7 +284,8 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     p.choisir(MORDHEIM);
     p.prendreUnChef();
     p.engager(2);
-    const membres = () => p.tous('.gs-fondation [data-regarde^="membre/"]'), noms = () => membres().map((m) => m.querySelector('b')!.textContent!);
+    p.clic('.gs-fondation .gs-modes [data-regarde^="membre/"]');
+    const membres = () => p.tous('.gs-fondation .gs-compagnon[data-regarde^="membre/"]'), noms = () => membres().map((m) => m.querySelector('b')!.textContent!);
     const avant = noms();
     expect(avant).toHaveLength(3);
     const renvoyer = (rang: number) => {

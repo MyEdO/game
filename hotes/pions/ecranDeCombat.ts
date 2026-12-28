@@ -31,7 +31,7 @@ import { combatAutomatique } from './cadence';
 import { idDuRang, montrerLaZone, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { libelleDeLaSource, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
-import { portesDuTour, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
+import { deploiementEnVue, portesDuTour, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
 import { esc, jauge, plaque, portrait, rondsDuZoom, ruban } from '../kit/kit';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
 import { poserLeDialogue } from '../kit/pose';
@@ -76,7 +76,7 @@ import { lecteurDeSons, type Son } from '../kit/sons';
 import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, refermeLeMenu, repriseDuMenu, type OptionsTenues } from './pause';
 import { ouvrirLaPauseDeScene, type PartieEnPause } from './pauseDeScene';
 import { t } from '../../src/i18n';
-import { presserDevant } from './touches';
+import { gesteALaTouche, nomDeLaTouche, presserDevant } from './touches';
 
 /** Le lecteur des sons de l'écran de combat, au gain que les préférences du joueur donnent à chacun (`gainDuSon`). */
 const sons = lecteurDeSons(gainDuSon);
@@ -282,7 +282,7 @@ export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine 
     el.classList.toggle('couche', seCouche(c, pas.marques[c.id]));
     el.style.setProperty('--gisant', poseGisante(c.camp === 'heros' ? 1 : -1));
     el.classList.toggle('sorti', c.sorti);
-    el.classList.toggle('sans-blessures', c.pb[1] === 0);
+    el.classList.toggle('sans-blessures', c.pb[1] === 0 || (pas.terrain.parLeMonde.includes(c.id) && c.pb[0] === c.pb[1]));
     el.classList.toggle('actif', c.id === pas.actif);
     el.dataset.bulle = c.nom;
     el.style.setProperty('--haut', `${hauteurDeLaFigurine(c) + 14}px`);
@@ -346,7 +346,7 @@ const DEFAUTS_DE_L_ECRAN: Required<Pick<CombatDuProjet, 'gloser' | 'stockage'>> 
 
 /** La source vivante ouverte : la partie, le relevé de son combat, le témoin de sa rencontre et la rencontre close qu'il a
  *  rendue (`null` avant), le panneau tenu et le refus du dernier geste ; les clés des valeurs que la fenêtre retient avant de
- *  les jouer (`clesARetenir`) et celle que le joueur a retenue ; ce que la barre de l'actif `actif` tient ouvert (`barre`) :
+ *  les jouer (`clesARetenir`) et celle que le joueur a retenue ; celui des siens qu'il tient au déploiement (`tenu`) ; ce que la barre de l'actif `actif` tient ouvert (`barre`) :
  *  l'onglet pressé, et la liste d'une offre par candidat ou l'emplacement rapide qu'on garnit, jusqu'au geste suivant. */
 interface Vivant extends SourceVivante {
   releve: ReturnType<typeof releveDuCombat>;
@@ -356,6 +356,7 @@ interface Vivant extends SourceVivante {
   refus: string | null;
   aRetenir: ReadonlySet<string>;
   retenue: string | null;
+  tenu: string | null;
   barre: { actif: string | null; onglet: string | null; liste: string | null; garnie: string | null };
 }
 
@@ -732,7 +733,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): Ecra
     return planifier();
   }
   const releve = releveDuCombat(source.partie);
-  const v: Vivant = { ...source, releve, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, refus: null, retenue: null, aRetenir: new Set(), barre: { actif: null, onglet: null, liste: null, garnie: null } };
+  const v: Vivant = { ...source, releve, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, refus: null, retenue: null, tenu: null, aRetenir: new Set(), barre: { actif: null, onglet: null, liste: null, garnie: null } };
   enCours = { ...etat, i: -1, pas: releve.pas, fige: null, vivant: v };
   poserLeRondDuMenu();
   for (const r of source.recus.length ? source.recus : [v.partie.partie.relever()]) jouerDansLaPartie(() => jouerLeResultat(v.partie, r, v.panneau, v.releve.relever));
@@ -962,6 +963,14 @@ function suivreLeCurseur(champ: HTMLElement) {
     dernier = null;
     if (auSol() && !tactile(ev)) viserLeSol(null);
   });
+  // un combattant qui ne se vise pas laisse le clic à la cible qu'il recouvre
+  champ.addEventListener('click', (ev) => {
+    if (!(ev.target as Element).closest('.pion:not(.ciblable)') || !champ.querySelector('.pion.ciblable')) return;
+    const recouverte = document.elementsFromPoint(ev.clientX, ev.clientY).find((el) => el.closest('.pion.ciblable'));
+    if (!recouverte) return;
+    ev.stopPropagation();
+    recouverte.dispatchEvent(new MouseEvent('click', ev));
+  }, { capture: true });
   champ.addEventListener('click', (ev) => {
     const laCase = (ev.target as Element).closest('.case.jouable[data-jeu]'), dejaTouchee = touchee;
     touchee = laCase;
@@ -998,10 +1007,37 @@ function offrirLesPortes(etat: Parameters<typeof portesDuTour>[0]) {
   }
 }
 
-/** Joue le seul geste d'une pause que rien n'occupe (`.fenetre-nue`, `.gs-fenetre.nue`) quand nul autre siège ne l'attend. MyEdO/game#7827 */
+/** Offre au clic du plateau, le temps du déploiement (`deploiementEnVue`), ceux que le joueur place et les cases de celui qu'il tient. */
+function offrirLeDeploiement(v: Vivant) {
+  const enVue = deploiementEnVue(v.partie.partie.etat(), v.tenu);
+  v.tenu = enVue?.tenu ?? null;
+  if (!enVue) return;
+  for (const el of $('.pions').querySelectorAll<HTMLElement>('.pion')) {
+    el.classList.toggle('a-placer', enVue.siens.includes(el.dataset.id!));
+    el.classList.toggle('en-main', el.dataset.id === enVue.tenu);
+  }
+  for (const el of $('.plateau').querySelectorAll<SVGElement>('.case')) {
+    const geste = enVue.cases.get(el.dataset.cle!);
+    el.classList.toggle('jouable', !!geste);
+    if (geste) el.dataset.jeu = JSON.stringify({ type: geste.verbe, args: geste.args });
+    else delete el.dataset.jeu;
+  }
+}
+
+/** Le temps laissé à l'issue d'un jet que rien ne suit : au moins `LECTURE_MS`, plus `PAR_SIGNE_MS` par signe écrit, `LECTURE_MAX_MS` au plus. */
+const LECTURE_MS = 900, PAR_SIGNE_MS = 14, LECTURE_MAX_MS = 4000;
+
+/** Joue le seul geste d'une pause que rien n'occupe (`.fenetre-nue`, `.gs-fenetre.nue`) quand nul autre siège ne l'attend ; celui d'une
+ *  issue à lire (`.gs-fenetre.lue`), une fois lue et sans pointeur dessus. MyEdO/game#7827 ; MyEdO/game#7875 */
 function passerLaPauseNue() {
-  const seul = scene?.querySelector<HTMLButtonElement>('.main :is(.fenetre-nue, .gs-fenetre.nue) [data-jeu]:enabled');
-  if (seul && enCours!.vivant!.partie.partie.etat().net.mode === 'local') differer(() => { if (seul.isConnected) seul.click(); }, 0);
+  const seul = scene?.querySelector<HTMLButtonElement>('.main :is(.fenetre-nue, .gs-fenetre:is(.nue, .lue)) [data-jeu]:enabled');
+  if (!seul || enCours!.vivant!.partie.partie.etat().net.mode !== 'local') return;
+  const issue = seul.closest<HTMLElement>('.gs-fenetre.lue'), jouer = () => { if (seul.isConnected) seul.click(); };
+  if (!issue) return void differer(jouer, 0);
+  const lecture = Math.min(LECTURE_MAX_MS, LECTURE_MS + PAR_SIGNE_MS * issue.textContent!.trim().length) / vitesseDuCombat();
+  issue.style.setProperty('--lecture', `${lecture}ms`);
+  const passer = () => { if (issue.matches(':hover')) differer(passer, LECTURE_MS); else jouer(); };
+  differer(passer, lecture);
 }
 
 /** La file rattrapée : la source figée termine (`terminerLeCombat`) ; la vivante pose la main du joueur tant que la
@@ -1017,6 +1053,7 @@ function rattraper() {
     const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue, v.barre.liste ?? v.barre.onglet ?? undefined, v.barre.garnie);
     v.aRetenir = aRetenir;
     offrirLesPortes(v.partie.partie.etat());
+    offrirLeDeploiement(v);
     if (plateau!.libre) porterLeTour(solDuTourEnVue(v.partie.partie.etat()));
     // Lors d'une réaction, le héros qui se défend n'est pas le personnage qui joue son tour.
     for (const rang of $('.chrome-du-combat').querySelectorAll<HTMLElement>(RANGS_A_JOUER)) {
@@ -1622,6 +1659,11 @@ function cliquer(ev: MouseEvent) {
   }
   const rond = cible.closest<HTMLElement>('[data-zoom]');
   if (rond) return zoom!.zoomer(Number(rond.dataset.zoom));
+  const pris = cible.closest<HTMLElement>('.pion.a-placer')?.dataset.id;
+  if (pris) {
+    r.vivant!.tenu = pris;
+    return offrirLeDeploiement(r.vivant!);
+  }
   const presse = cible.closest<HTMLElement>('.main #barre :is([data-a="onglet"], [data-element="choix"], [data-element="liste"])');
   if (presse) {
     const { barre } = r.vivant!;
@@ -1640,7 +1682,7 @@ function cliquer(ev: MouseEvent) {
 }
 
 /** Les touches de l'écran de combat ouvert : 1 à 6 pressent la case de ce rang (`TOUCHES_RAPIDES`), à sa place au clavier quelle
- *  que soit la langue ; Échap referme la liste ouverte, sinon reprend la partie en pause. MyEdO/game#7796 */
+ *  que soit la langue, une lettre le geste qui la porte (`data-touche`) ; Échap referme la liste ouverte, sinon reprend la partie en pause. MyEdO/game#7796 */
 function auClavier(ev: KeyboardEvent) {
   const r = enCours!;
   if (ev.repeat || ev.ctrlKey || ev.altKey || ev.metaKey || (ev.target as Element).closest?.('input, select, textarea')) return;
@@ -1654,6 +1696,7 @@ function auClavier(ev: KeyboardEvent) {
   if (r.pause === null && presserDevant($('.main'), ev)) return;
   const rang = r.pause === null ? /^(?:Digit|Numpad)([1-6])$/.exec(ev.code)?.[1] : undefined;
   if (rang) $('.main').querySelector<HTMLElement>(`#rapides .case-r:nth-child(${rang}) .plaque`)?.click();
+  else if (r.pause === null) gesteALaTouche($('.main'), nomDeLaTouche(ev))?.click();
 }
 
 /** Ouvre l'emplacement rapide `rapide` de l'actif sur ce qu'on y range, à la place de la liste ouverte, ou le referme (`null`). */

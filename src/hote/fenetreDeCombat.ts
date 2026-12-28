@@ -8,7 +8,10 @@ import {
   armesDuCombattant,
   bandeCourante,
   catalogueDu,
+  chancesDeLaLigne,
   codexLookupById,
+  combattantsAPlacer,
+  compagnieParId,
   enTeteDuPorteur,
   entreeDe,
   faitsDeLEtape,
@@ -17,6 +20,7 @@ import {
   formatDice,
   formatMoney,
   freeActFirst,
+  nomDuLieuDe,
   nomEnVue,
   opposedAttackerLabel,
   porteurParId,
@@ -28,13 +32,14 @@ import {
   type LigneDeJet,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
-import { t } from '../i18n';
+import { listeEt, t } from '../i18n';
 import { faitsDuJet, puceDuFait, rangeeDuCritique, visage, type FaitVisible, type ZonesDeLEcran } from './ecran';
-import { bouton, entite, ligne, puce, type Bouton, type Choix, type Element, type Jet, type Puce } from './elements';
+import { bouton, entite, ligne, puce, type Bouton, type Choix, type Element, type Jet, type Ligne, type Puce } from './elements';
 import { reservesDuPorteur } from './fiche';
 import type { FenetreADessiner } from './gestes';
 import type { Projection } from './projection';
 import { enjeuDuTest } from './rencontre';
+import { NOM_DE_VERBE } from './verbes.generated';
 
 type Fenetre = Pick<ZonesDeLEcran, 'fenetre.titre' | 'fenetre.etape' | 'fenetre.corps' | 'fenetre.reglages' | 'fenetre.gestes'>;
 
@@ -155,6 +160,15 @@ function defense(etat: Partie, p: Projection, corps: readonly Element[]): Elemen
     ...opposition(vu, repond ? vu!.lignes.indexOf(repond) : 1, tenu?.ton === 'reussite'),
     ...(issue ? [{ ...issue, id: 'issue' }] : []),
   ];
+}
+
+/** Les `reglages` de la Défense, chaque réaction à ses chances. */
+function chancesDesReactions(etat: Partie, reglages: Fenetre['fenetre.reglages']): Fenetre['fenetre.reglages'] {
+  const reaction = fenetreDeDefense(etat)!.reaction;
+  if (!reaction) return reglages;
+  const chances = reaction.options.map((o) => chancesDeLaLigne({ cible: o.cible, jet: null, sources: o.sources }, catalogueDu(etat)));
+  return reglages.map((e) => (e.type === 'choix' && e.libelle === reaction.libelle && e.valeurs.length === chances.length
+    ? { ...e, valeurs: e.valeurs.map((b, k) => (chances[k] === null ? b : { ...b, detail: t('ecran.enScene.chances', { chances: chances[k] }) })) } : e));
 }
 
 /** Un Coup Critique révélé : celui dont c'est le tour à gauche s'il ne le subit pas, le touché à droite, sa partie marquée ; au centre, le nom de
@@ -325,6 +339,17 @@ function confirmer(valeurs: readonly Bouton[]): Bouton {
   return { ...bouton('confirmer', t('parametre.confirm'), (tenue ?? valeurs[0]).jeu, false, tenue ? null : t('ecran.choix.refus')), focus: true };
 }
 
+/** Le joueur place-t-il encore les siens avant le premier Round (`combattantsAPlacer`) ? */
+export const seDeploie = (etat: Partie): boolean => combattantsAPlacer(etat).length > 0;
+
+/** Où se livre la bataille du tour, et les bandes d'en face. */
+function contreQui(etat: Partie): Ligne[] {
+  const rencontre = etat.tourDeCampagne?.rencontres[0];
+  if (!rencontre || !('camps' in rencontre)) return [];
+  const enFace = rencontre.camps.find((camp) => !camp.includes(etat.compagnieDuGroupe)) ?? [];
+  return [ligne('ou', t('ecran.deploiement.ou', { lieu: nomDuLieuDe(etat, rencontre), bandes: listeEt(enFace.flatMap((id) => compagnieParId(etat, id)?.label ?? [])) }))];
+}
+
 /** La fenêtre `fenetre` sous les ids que le gabarit de la fenêtre de combat place. Son étape la titre quand elle est un jet
  *  de son flux, une révélation (Défense, Coup Critique, Maladresse) ou la suite d'un jet qui a nommé la séquence (Déroute,
  *  Blessure critique) ; sinon elle dit sur quoi le jet porte. `retenue`, la clé (`cleDuJeu`) de la valeur retenue ;
@@ -344,7 +369,7 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
     'fenetre.titre': [ligne('titre', titre)], 'fenetre.etape': situe ? [ligne('etape', fenetre.etape!)] : [],
     'fenetre.corps': c, 'fenetre.reglages': r, 'fenetre.gestes': g,
   });
-  if (etape?.jet === 'defense' && fenetreDeDefense(etat)) return rendre(defense(etat, p, corps));
+  if (etape?.jet === 'defense' && fenetreDeDefense(etat)) return rendre(defense(etat, p, corps), chancesDesReactions(etat, reglages));
   const testeur = places(jetsDe(corps)).get('jet');
   if (testeur) {
     const repond = places(corps).has('defense');
@@ -391,6 +416,10 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
     return fait ? ligne('cout', [fait.libelle, fait.valeur].filter(Boolean).join(' ')) : e;
   });
   const motifs = [...(etat.pendingRoundStart ? [ligne('sous', t('ecran.debut.sous'))] : []), ...(situe ? [ligne('motif', fenetre.etape!)] : []), ...(enChoix ? dits : [])];
+  const deploie = seDeploie(etat);
+  if (deploie && !regles.length) {
+    return { ...rendre([...contreQui(etat), ligne('consigne', t('ecran.deploiement.consigne'))], [], gestes.flatMap((g) => (g.type === 'bouton' && 'type' in g.jeu && g.jeu.type === NOM_DE_VERBE.fenetreValider ? [{ ...g, libelle: t('ecran.deploiement.engager') }] : []))), 'fenetre.titre': [ligne('titre', t('ecran.deploiement'))], 'fenetre.etape': [] };
+  }
   return { ...rendre([
     ...(qui ? [entite(`heros/${qui}`, nomEnVue(etat, qui) ?? '', [...visage(etat, qui), ...motifs])]
       : etape?.reveal ? [] : [entite('annonce', p.combat ? t('ecran.round', { round: p.combat.round }) : titre, motifs)]),

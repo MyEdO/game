@@ -28,6 +28,7 @@ export const verbe = {
   'verbe.forcerLeMecanisme': 'Forcer le mécanisme',
   'verbe.basculerLaVisiere': 'Ouvrir ou fermer la visière',
   'verbe.reveillerLaRune': 'Réveiller une rune',
+  'verbe.poserLeCombattant': 'Placer',
   'verbe.depenserLaDetermination': 'Détermination',
   'verbe.ouvrirLeMedecin': 'Soigner',
   'verbe.cascadeTirage.lancer': 'Lancer le dé',

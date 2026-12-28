@@ -171,10 +171,13 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
         await clic(`.rang-des-ecus [data-id="faction/${faction}"]`);
         await clic(`.fonder [data-id="choisir/${faction}"]:enabled`);
       },
-      /** Fonde sa bande de cinq, une recrue partie sitôt payée remplacée par la suivante ; rend les noms de ses membres. */
+      /** Fonde sa bande de trois, une recrue partie sitôt payée remplacée par la suivante ; rend les noms de ses membres. */
       async fonder() {
         await clic('[data-id^="recruter/chef-pret/"]:enabled');
-        for (let n = 0; n < 12 && j.membres().length < 3; n++) await clic('[data-id^="engager/"]:not([aria-disabled="true"])');
+        for (let n = 0; n < 12 && j.membres().length < 3; n++) {
+          await clic('.gs-fondation [data-regarde^="recrue/"]');
+          await clic('[data-id^="engager/"]:not([aria-disabled="true"])');
+        }
         return j.membres();
       },
       /** Répond à la question de l'écran titre : reprendre la campagne en hôte, ou ouvrir le salon. */
@@ -182,7 +185,15 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
         racine.querySelector<HTMLElement>(`[data-en-ligne="${reponse}"]`)!.click();
         await livrer();
       },
-      membres: () => tous('.gs-fondation [data-regarde^="membre/"] > b').map((e) => e.textContent!),
+      /** Les noms de sa bande à la fondation, lus à son onglet. */
+      membres(): string[] {
+        const onglet = $('.gs-fondation [data-regarde^="membre/"]');
+        if (!onglet) return [];
+        onglet.click();
+        const noms = tous('.gs-fondation .gs-compagnon[data-regarde^="membre/"] > b').map((e) => e.textContent!);
+        $('.gs-fondation [data-regarde=""]')!.click();
+        return noms;
+      },
       /** Chaque siège de la table : son nom, sa faction, où il en est. */
       sieges: () => tous('.table-en-ligne .siege .pied').map((p) => [...p.children].map((c) => c.textContent)),
       titre: () => $('.table-en-ligne [role="heading"]')?.textContent,

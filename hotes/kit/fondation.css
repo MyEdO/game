@@ -1,6 +1,6 @@
 /* La faction à choisir et la table en ligne (`faction.ts`, `tableEnLigne.ts`, MyEdO/game#5215, MyEdO/game#5325) : la cité
    en ruine sous ses voiles, une bande en scène, sa tête, les écus. */
-:is(.faction-a-choisir,.table-en-ligne) .entiere{font:16px/normal "Fell",serif;color:var(--ivoire)}
+:is(.faction-a-choisir,.table-en-ligne) .entiere{font:16px/normal Alegreya,serif,serif;color:var(--ivoire)}
 :is(.faction-a-choisir,.table-en-ligne) :is(ul,h1,p,dl,dd){margin:0;padding:0;list-style:none}
 :is(.faction-a-choisir,.table-en-ligne) .decor-d-ecran::after{content:"";position:absolute;inset:0;background:var(--voile)}
 .table-en-ligne .decor-d-ecran>svg{transform:scale(1.33333);transform-origin:50% 100%}
@@ -29,25 +29,25 @@
 .fig.loin{filter:brightness(.74) saturate(.85) drop-shadow(0 0 1.5px rgba(176,255,130,.5))}
 
 /* la faction à choisir */
-.faction-a-choisir .demande{font:400 15px "Fell SC";letter-spacing:2.4px;color:var(--creme-2)}
+.faction-a-choisir .demande{font:400 15px "Alegreya Sans",sans-serif;color:var(--creme-2)}
 .faction-a-choisir .regles{display:flex;justify-content:flex-end}
-.faction-a-choisir .choix-des-regles{display:flex;align-items:center;gap:10px;font:14px "Fell SC";letter-spacing:1.6px;color:var(--creme-2)}
+.faction-a-choisir .choix-des-regles{display:flex;align-items:center;gap:10px;font:14px "Alegreya Sans",sans-serif;color:var(--creme-2)}
 .faction-a-choisir .choix-des-regles .rubrique{font:inherit;letter-spacing:inherit}
 .faction-a-choisir .choix-des-regles .deux{display:flex;gap:6px}
-.faction-a-choisir .choix-des-regles .plaque{text-transform:uppercase}
 .presentation h1{font:600 58px/56px "Grenze Gotisch";color:#f7ead0;text-shadow:0 3px 14px #000}
 .presentation h1.long{font-size:44px;line-height:44px}
-.presentation .dep{margin:12px 0 0;font:18px "Fell SC";letter-spacing:1.6px;color:var(--or)}
-.presentation .mot{margin:18px 0 0;font:italic 19px/26px "Fell";color:#eaddc2;text-shadow:0 1px 6px #000}
-.presentation .faits{margin:20px 0 0;display:grid;grid-template-columns:86px 1fr;gap:10px 14px;align-items:center;font:17px/21px "Fell";color:#f2e6cd}
-.presentation .faits dt{font:14px "Fell SC";letter-spacing:1.4px;color:var(--creme-2)}
+.presentation .dep{margin:12px 0 0;font:18px "Alegreya Sans",sans-serif;color:var(--or)}
+.presentation .mot{margin:18px 0 0;font:italic 19px/26px Alegreya,serif;color:#eaddc2;text-shadow:0 1px 6px #000}
+.presentation .faits{margin:20px 0 0;display:grid;grid-template-columns:86px 1fr;gap:10px 14px;align-items:center;font:17px/21px Alegreya,serif;color:#f2e6cd}
+.presentation .faits dt{font:14px "Alegreya Sans",sans-serif;color:var(--creme-2)}
 .presentation .ecus{display:flex;gap:5px}
 .presentation .ecu{width:27px;height:31px;--bord:#c2482f}
-.fonder .plaque{width:100%;height:46px;font-size:19px}
+.fonder .plaque{width:100%;height:50px}
+.fonder .plaque>div{font:500 24px/1 "Grenze Gotisch",serif}
 .rang-des-ecus{display:flex;justify-content:space-between;align-items:center}
 .rang-des-ecus>button{all:unset;position:relative;cursor:pointer;width:122px;display:grid;justify-items:center;gap:7px;opacity:.78}
 .rang-des-ecus .ecu{width:58px;height:67px;filter:saturate(.75) brightness(.85) drop-shadow(0 3px 5px #000)}
-.rang-des-ecus span{font:14px/16px "Fell SC";letter-spacing:.9px;text-align:center;color:#d8c9a8;white-space:nowrap}
+.rang-des-ecus span{font:14px/16px "Alegreya Sans",sans-serif;text-align:center;color:#d8c9a8;white-space:nowrap}
 .rang-des-ecus>button:hover:enabled{opacity:1}
 .rang-des-ecus>.ici{opacity:1}
 .rang-des-ecus>.ici .ecu{width:82px;height:95px;--bord:#f2cf74;filter:drop-shadow(0 0 13px rgba(255,214,120,.55)) drop-shadow(0 4px 6px #000)}
@@ -57,12 +57,31 @@
 .rang-des-ecus>.prise span{color:#8f8470}
 .rang-des-ecus>.prise em{position:absolute;top:22px;left:50%;transform:translateX(-50%) rotate(-7deg);z-index:1;box-sizing:border-box;max-width:122px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 10px 2px;background:linear-gradient(180deg,#e9dcc0,#c9b58a);border:1px solid #4a361c;border-radius:2px;color:#2a1807;font:600 17px "Grenze Gotisch";box-shadow:0 2px 5px #000}
 
+/* sur un téléphone droit : tout s'empile, les écus sur deux rangs, la bande réduite de moitié */
+@media (max-width:899px) and (orientation:portrait){
+  .faction-a-choisir>.ecran-plein{overflow:hidden auto}
+  .faction-a-choisir .entiere{position:relative;box-sizing:border-box;width:100%;height:auto;min-height:100dvh;transform:none!important;display:flex;flex-direction:column;gap:14px;padding:14px 16px 18px}
+  .faction-a-choisir .entiere>[data-rect]{position:static;width:100%!important;height:auto!important}
+  .faction-a-choisir .regles{justify-content:flex-start}
+  .faction-a-choisir .rang-des-ecus{order:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 4px;align-items:end}
+  .faction-a-choisir .rang-des-ecus>button{width:100%}
+  .faction-a-choisir .rang-des-ecus :is(.ecu,.ici .ecu){width:46px;height:53px}
+  .faction-a-choisir .rang-des-ecus span{font-size:14px;white-space:normal}
+  .faction-a-choisir .presentation{order:2}
+  .presentation h1,.presentation h1.long{font-size:38px;line-height:38px}
+  .presentation .mot{margin-top:10px;font-size:18px;line-height:24px}
+  .presentation .faits{margin-top:12px;gap:8px 12px}
+  .faction-a-choisir .entiere>.figures{order:3;position:relative;left:0!important;top:0!important;flex:1 0 210px}
+  .faction-a-choisir .figures>.fig{zoom:.44}
+  .faction-a-choisir .fonder{order:4;position:sticky;bottom:12px;z-index:9}
+}
+
 /* la tête d'une table, et ses comptes */
 .tete-de-bande,div.tete-de-bande>button{display:flex;gap:16px;align-items:center}
 .tete-de-bande .ecu{flex:none;width:58px;height:67px;--bord:#f2cf74;filter:drop-shadow(0 3px 5px #000)}
 .tete-de-bande .titre{display:block;margin:0;font:600 38px/38px "Grenze Gotisch";color:#f7ead0;text-shadow:0 2px 10px #000;white-space:nowrap}
 .tete-de-bande .titre.long{font-size:28px}
-.tete-de-bande .sous{display:block;margin:3px 0 0;font:16px "Fell SC";letter-spacing:1.4px;color:var(--or)}
+.tete-de-bande .sous{display:block;margin:3px 0 0;font:16px "Alegreya Sans",sans-serif;color:var(--or)}
 
 /* la table : un joueur par place, sa bande derrière lui */
 .table-en-ligne .tete-de-bande{align-items:flex-start}
@@ -72,9 +91,9 @@
 .joueurs .siege .pied{position:absolute;left:0;right:0;bottom:92px;z-index:4;text-align:center;text-shadow:0 1px 5px #000,0 0 9px #000}
 .joueurs .siege .pied b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 34px/34px "Grenze Gotisch";color:#f7ead0}
 .joueurs .siege .pied b.long{font-size:22px}
-.joueurs .siege .pied i{display:block;margin-top:2px;font:15px "Fell SC";letter-spacing:1px;color:#d8c9a8;white-space:nowrap}
-.joueurs .siege .pied i.long{font-size:12px;letter-spacing:.4px}
-.joueurs .siege .etat{display:inline-flex;align-items:center;gap:8px;margin-top:9px;padding:4px 14px 5px;border-radius:3px;background:rgba(12,8,8,.8);border:1px solid rgba(184,146,76,.55);font:italic 17px "Fell";color:#eaddc2}
+.joueurs .siege .pied i{display:block;margin-top:2px;font:15px "Alegreya Sans",sans-serif;color:#d8c9a8;white-space:nowrap}
+.joueurs .siege .pied i.long{font-size:12px}
+.joueurs .siege .etat{display:inline-flex;align-items:center;gap:8px;margin-top:9px;padding:4px 14px 5px;border-radius:3px;background:rgba(12,8,8,.8);border:1px solid rgba(184,146,76,.55);font:italic 17px Alegreya,serif;color:#eaddc2}
 .joueurs .siege .etat::before{content:"";width:9px;height:9px;border-radius:50%;background:#8d7c5c}
 .joueurs .siege.pret .etat{border-color:#f2cf74;color:#ffe9b0}
 .joueurs .siege.pret .etat::before{background:#f2cf74;box-shadow:0 0 8px #f2cf74}
@@ -82,8 +101,8 @@
 .joueurs .siege.absent .etat::before{background:#c2482f}
 .joueurs .siege.pense .fig{filter:brightness(.62) saturate(.7) drop-shadow(0 4px 5px rgba(0,0,0,.6))}
 .joueurs .siege.absent .fig{filter:brightness(.3) saturate(.3)}
-.joueurs .siege .neuf{position:absolute;left:50%;transform:translateX(-50%);bottom:208px;width:170px;height:280px;margin:0;box-sizing:border-box;padding:0 14px;border:2px dashed rgba(242,207,116,.6);border-radius:75px 75px 8px 8px;display:grid;place-items:center;background:rgba(10,7,12,.35);font:italic 18px/23px "Fell";color:#eaddc2;text-align:center}
-.comptes.code{display:flex;justify-content:flex-end;text-align:right;align-items:center;gap:14px;font:14px "Fell SC";letter-spacing:1.4px;color:var(--creme-2)}
+.joueurs .siege .neuf{position:absolute;left:50%;transform:translateX(-50%);bottom:208px;width:170px;height:280px;margin:0;box-sizing:border-box;padding:0 14px;border:2px dashed rgba(242,207,116,.6);border-radius:75px 75px 8px 8px;display:grid;place-items:center;background:rgba(10,7,12,.35);font:italic 18px/23px Alegreya,serif;color:#eaddc2;text-align:center}
+.comptes.code{display:flex;justify-content:flex-end;text-align:right;align-items:center;gap:14px;font:14px "Alegreya Sans",sans-serif;color:var(--creme-2)}
 .comptes.code span{display:flex;gap:4px}
 .comptes.code u{width:30px;height:36px;display:grid;place-items:center;text-decoration:none;background:linear-gradient(180deg,#e9dcc0,#cdb98d);border:1px solid #4a361c;border-radius:3px;color:#2a1807;font:600 23px "Chiffres","Grenze Gotisch"}
 .gestes-de-la-table{display:flex;gap:16px;justify-content:center}

@@ -9,6 +9,39 @@
    },
    "mendier": {
     "contexts": []
+   },
+   "invention": {
+    "contexts": []
+   },
+   "invention-5e": {
+    "contexts": []
+   },
+   "observer-une-cible": {
+    "contexts": []
+   },
+   "observer-une-cible-5e": {
+    "contexts": []
+   },
+   "reputation": {
+    "contexts": []
+   },
+   "reputation-5e": {
+    "contexts": []
+   },
+   "identite-d-emprunt": {
+    "contexts": []
+   },
+   "campagne-de-rumeurs": {
+    "contexts": []
+   },
+   "etablir-un-contact": {
+    "contexts": []
+   },
+   "fonder-une-entreprise": {
+    "contexts": []
+   },
+   "fonder-un-gang": {
+    "contexts": []
    }
   },
   "creatures": {
@@ -403,6 +436,157 @@
    "ration": {
     "icon": "ressource/vivres"
    }
+  },
+  "merchants": {
+   "armurier": {
+    "category": {
+     "categories": [
+      "melee",
+      "distance",
+      "armor",
+      "ammunition"
+     ],
+     "subTypes": [
+      "armes-d-hast",
+      "bagarre",
+      "base",
+      "deux-mains",
+      "fleau",
+      "escrime",
+      "parade",
+      "arbalete",
+      "arc",
+      "entraves",
+      "explosifs",
+      "fronde",
+      "lancer",
+      "poudre-noire",
+      "poudre-noire-et-ingenierie",
+      "cuir-souple",
+      "cuir-bouilli",
+      "mailles",
+      "plate",
+      "doublure",
+      "brigandine"
+     ]
+    },
+    "unitKinds": [],
+    "exclus": [
+     "lame-de-guerre-eonir",
+     "lance-eonir",
+     "javelot-noireronce",
+     "arc-elfique",
+     "fleche-elfique",
+     "fleche-lumiere-des-astres",
+     "grande-epee-de-hoeth",
+     "lame-epineuse",
+     "heaume-elfe-noir",
+     "cape-de-lion-blanc",
+     "plastron-en-ithilmar",
+     "heaume-ouvert-en-ithilmar",
+     "brassards-en-ithilmar",
+     "jambieres-en-ithilmar",
+     "heaume-en-ithilmar",
+     "heaume-ithiltaen",
+     "plastron-draconique",
+     "heaume-ouvert-draconique",
+     "brassards-draconiques",
+     "jambieres-draconiques",
+     "heaume-draconique",
+     "hache-a-barbe",
+     "marteau-nain",
+     "hache-naine",
+     "grande-hache-naine",
+     "grand-marteau-nain",
+     "pioche-naine",
+     "hache-de-tueur",
+     "hache-de-lancer-naine",
+     "arbalete-naine",
+     "arquebuse-naine",
+     "pistolet-nain",
+     "heaume-de-mineur",
+     "hachoir-de-mamie",
+     "poele-en-fer",
+     "massue-ogre",
+     "grande-massue-ogre",
+     "pistolet-ogre",
+     "pansiere-ogre",
+     "canon-crache-plomb",
+     "balle-crache-plomb",
+     "boulet-crache-plomb",
+     "massue-d-obsinite",
+     "masse-cloutee-d-obsinite"
+    ]
+   },
+   "fournitures-d-expedition": {
+    "rayon": [
+     "bandages",
+     "cataplasme-de-guerison",
+     "potion-de-guerison",
+     "necessaire-antipoison"
+    ]
+   },
+   "herboriste": {
+    "rayon": [
+     "cataplasme-de-guerison",
+     "potion-de-guerison",
+     "potion-de-vitalite",
+     "faxtoryll",
+     "soude-commune",
+     "elixir-de-bravoure",
+     "racine-vipere",
+     "crachat-d-araignee",
+     "mystracine"
+    ]
+   },
+   "marche-couvert": {
+    "rayon": [
+     "bandages",
+     "baton-de-combat",
+     "lance",
+     "massue",
+     "dague",
+     "fronde",
+     "projectile-de-pierre",
+     "bouclier-targe",
+     "cape-2",
+     "calotte-de-cuir",
+     "veste-de-cuir",
+     "jambieres-en-cuir"
+    ]
+   },
+   "avitailleur": {
+    "category": {
+     "subTypes": [
+      "drogues-et-poisons",
+      "explosifs",
+      "lancer",
+      "parade",
+      "escrime",
+      "poudre-noire",
+      "poudre-noire-et-ingenierie"
+     ]
+    },
+    "curated": [
+     "potion-de-guerison"
+    ],
+    "exclus": [
+     "javelot-noireronce",
+     "hache-de-lancer-naine",
+     "arquebuse-naine",
+     "pistolet-nain",
+     "pistolet-ogre",
+     "canon-crache-plomb",
+     "balle-crache-plomb",
+     "boulet-crache-plomb",
+     "poison-a-rats",
+     "racine-vipere",
+     "lotus-noir-en-feuilles",
+     "dent-de-demon",
+     "bile-de-nain",
+     "crachat-d-araignee"
+    ]
+   }
   }
  },
  "livre": {
@@ -424,6 +608,8 @@
       "max": 10,
       "label": "Pierres nues",
       "desc": "D’autres sont passés avant vous.",
+      "vaine": "Pas un éclat, pas un clou.",
+      "gravure": "fouille-pierres-nues",
       "fouilles": [
        "retourner-les-pierres"
       ]
@@ -434,6 +620,8 @@
       "max": 35,
       "label": "Demeure effondrée",
       "desc": "Le toit a cédé, l’escalier ne mène plus à rien.",
+      "vaine": "Vos gens retournent les gravats jusqu’au soir, pour rien.",
+      "gravure": "fouille-demeure-effondree",
       "fouilles": [
        "fouiller-la-demeure"
       ]
@@ -444,6 +632,8 @@
       "max": 60,
       "label": "Échoppe abandonnée",
       "desc": "Le marchand a fui sans fermer sa porte.",
+      "vaine": "Les étagères sont vides jusqu’à la dernière.",
+      "gravure": "fouille-echoppe-abandonnee",
       "fouilles": [
        "vider-l-echoppe"
       ]
@@ -454,6 +644,8 @@
       "max": 75,
       "label": "Cave murée",
       "desc": "On a muré cette porte de l’intérieur.",
+      "vaine": "La voûte s’effondre avant qu’ils n’atteignent le coffre.",
+      "gravure": "fouille-cave-muree",
       "fouilles": [
        "ouvrir-la-cave"
       ]
@@ -464,6 +656,8 @@
       "max": 90,
       "label": "Maison noble",
       "desc": "Les tapisseries pourrissent sur les murs.",
+      "vaine": "Tout ce qui brille est peint sur du plâtre.",
+      "gravure": "fouille-maison-noble",
       "fouilles": [
        "fouiller-la-maison-noble"
       ]
@@ -474,6 +668,7 @@
       "max": 97,
       "label": "Lueur verte",
       "desc": "Quelque chose luit sous les gravats.",
+      "gravure": "fouille-lueur-verte",
       "fouilles": [
        "ramasser-l-eclat"
       ]
@@ -484,6 +679,7 @@
       "max": null,
       "label": "Filon",
       "desc": "La rue entière luit sous la suie.",
+      "gravure": "fouille-filon",
       "fouilles": [
        "vider-le-filon"
       ]

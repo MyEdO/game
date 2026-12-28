@@ -66,6 +66,6 @@ describe('le plan conseillé d’un héros en vue (MyEdO/game#5214 D2)', () => {
     const lu = ouvrirLeBancDuPlan(0, true);
     const vue = garanti(planEnVue(lu.banc.getState(), 'a1'), 'a1', 'plan en vue');
     expect(vue.objets).toEqual([{ ...ARTICLE, refus: { genre: 'horsDuLieu' } }]);
-    expect(vue.suivre.refus).toEqual({ motif: 'pxDeLaPremiereEtape', px: vue.etapes[0].cout });
+    expect(vue.suivre.refus).toEqual({ motif: 'pxDeLaPremiereEtape', etape: vue.etapes[0].label, px: vue.etapes[0].cout });
   });
 });

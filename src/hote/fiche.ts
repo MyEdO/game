@@ -68,6 +68,7 @@ import {
   possessionsEnVue,
   rangeSpecLabel,
   rangsDeLaBande,
+  sansCommandement,
   refKey,
   refusDeDesignerLeMeneur,
   refusDeFixerLaProgression,
@@ -91,6 +92,7 @@ import {
   type CatalogueDeLaPartie,
   type ChampDeReserve,
   type Combatant,
+  type RangDuMembre,
   type EntreeDeLaFiche,
   type FicheDuPorteur,
   type FaitAccompli,
@@ -122,7 +124,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { apercuDuRenvoyable, termeDuCodex } from './ficheDePnj';
 import { parLibelle } from '../lib/ordre.mjs';
-import { elision, listeEt, pluriel, t, type MsgKey } from '../i18n';
+import { enPhrase, elision, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { RESERVES } from './journal';
 import { raccourcisDeLaFiche } from './rapides';
@@ -596,14 +598,19 @@ function placeDansLaBande(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string):
   ];
 }
 
+/** Le rang `rang` d'un membre et ce qu'il vaut, `homme` sans rang. MyEdO/game#7875 */
+export const puceDuRang = (rang: RangDuMembre | 'homme'): Puce => puce(`rang-de-bande/${rang}`, t(`ecran.bande.${rang}`), null, t(`ecran.bande.${rang}.detail`));
+
 /** Le rang du membre `id` dans la bande du groupe (`rangsDeLaBande`), et le geste qui le nomme lieutenant ou le lui retire ; vide sans
- *  lieutenants au jeu (`ReglageDuTour.lieutenants`). MyEdO/game#7875 */
-function lieutenance(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): Element[] {
+ *  lieutenants au jeu (`ReglageDuTour.lieutenants`), et à qui ne commande personne (`sansCommandement`). MyEdO/game#7875 */
+export function lieutenance(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): Element[] {
   if (!etat.reglageDuTour?.lieutenants) return [];
   const cat = catalogueDu(etat);
   const rang = rangsDeLaBande(etat, etat.compagnieDuGroupe)(id);
+  const h = membreParId(etat, id);
+  if (!h || (!rang && sansCommandement(h, cat))) return [];
   return [
-    ...(rang ? [puce('rang-de-bande', t(`ecran.bande.${rang}`), null)] : []),
+    puceDuRang(rang ?? 'homme'),
     ...(rang === 'chef' ? [] : [rang
       ? boutonDeGeste('lieutenant', t('ecran.bande.retirer'), { verbe: NOM_DE_VERBE.retirerLeLieutenant, args: [id] }, humanizeRefus(refusDeRevoquer(etat, id), cat))
       : boutonDeGeste('lieutenant', t('ecran.bande.nommer'), { verbe: NOM_DE_VERBE.designerLeLieutenant, args: [id] }, humanizeRefus(refusDeNommer(etat, id), cat))]),
@@ -679,6 +686,23 @@ const SECTIONS_DU_STATBLOC = {
 const idDuTalent = (r: { id: string; spec?: string }) => `talent/${refKey(r.id, r.spec)}`;
 /** Les Talents de `f` sous le catalogue `cat`, chacun en puce (`terme`, `idDuTalent`) et son nombre. */
 export const talentsDeLaFiche = (f: FicheDuPorteur, cat: Catalogue): Puce[] => f.talents.map((x) => terme(puce(idDuTalent(x), x.libelle, nombre(x.fois)), x, cat));
+
+/** Les Attaques de `f` (`pageDesAttaques`), la meilleure au contact et la meilleure à distance d'abord, puis par valeur de Test, chacune sous la puce qui la nomme (`arme`). */
+function attaquesParValeur(f: FicheDuPorteur, cat: Catalogue): Entite[] {
+  const parValeur = [...f.armes].sort((a, b) => b.valeur - a.valeur);
+  const tetes = [parValeur.find((a) => a.profil.portee === null), parValeur.find((a) => a.profil.portee !== null)].filter((a) => a !== undefined);
+  const armes = [...tetes, ...parValeur.filter((a) => !tetes.includes(a))];
+  return pageDesAttaques({ ...f, armes }, cat, (p) => p).elements.flatMap((a, i) => (a.type === 'entite' ? [{ ...a, elements: [terme(puce('arme', a.nom, null), armes[i], cat), ...a.elements] }] : []));
+}
+
+/** La fiche de `f` hors de l'écran de la fiche, sous le catalogue `cat` : son profil (`profilDeLaFiche`), chacune de ses Attaques, la meilleure d'abord (`attaquesParValeur`), ses Compétences par nom, ses Talents puis ses Traits ; chaque terme montre au survol ce qu'en dit le livre (`terme`). */
+export const ficheEnBref = (f: FicheDuPorteur, cat: Catalogue): Element[] => [
+  ...profilDeLaFiche(f, cat),
+  ...attaquesParValeur(f, cat),
+  ...[...f.competences].sort((a, b) => parLibelle(a.libelle, b.libelle)).map((x, i) => terme(puce(`competence/${i}`, x.libelle, String(x.valeur)), x, cat)),
+  ...talentsDeLaFiche(f, cat),
+  ...f.traits.map((x, i) => terme(puce(`trait/${i}`, x.libelle, null), x, cat)),
+];
 
 /** L'intertitre des choses qu'un héros peut apprendre, à la suite de celles qu'il a, et elles ; rien sans elles. */
 const aApprendre = (puces: Puce[]): Element[] => (puces.length ? [ligne('groupe/offerts', t('ecran.progression.offertes')), ...puces] : []);
@@ -918,6 +942,7 @@ const pageDesAttaques = (f: FicheDuPorteur, cat: Catalogue, ouvrir: Ouvrir): Ent
     ...(degats ? [puce('degats', t('codex.fiche.degats'), damageString(degats.formule)), puce('degats/total', t('codex.fiche.degats'), String(degats.total))] : []),
     ...(portee !== null ? [puce('portee', t('codex.fiche.portee'), rangeSpecLabel(portee))] : allonge ? [puce('allonge', t('codex.fiche.allonge'), allonge)] : []),
     ...(note ? [puce('conditionnels', note, null)] : []),
+    ...(a.munitionManquante ? [puce('munition', t('ecran.arme.sansMunition', { munition: enPhrase(a.munitionManquante) }), null, null, 'alerte')] : []),
     ...qualitesOuvrables(a, i, cat, ouvrir),
     ...boutonDuRenvoi(a),
   ]);
@@ -1099,6 +1124,9 @@ function expertDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPor
   return [{ ...entite('expert', nom, boutonDuRenvoi(renvoyable('careers', carriereSousLEdition(carriere, cat) ?? carriere, nom, cat))), page }];
 }
 
+/** Combien d'étapes du plan son geste nomme. */
+const ETAPES_NOMMEES = 3;
+
 /** Le parcours de `f`, chaque part une entité : pour un héros (`achats`), sa carrière, son niveau et son Statut, ce que ce
  *  niveau demande encore (`passageDuNiveau`), le geste qui passe au suivant, celui qui ouvre toutes les carrières au
  *  volet, et, là où un plan se suit d'office (`PlanEnVue.dOffice`), celui qui le suit et ce réglage ; ses Ambitions en cours et celles de la partie, leur récit, leurs étapes franchies au ton `reussite` et la première qui reste ; la
@@ -1117,7 +1145,7 @@ function elementsDuParcours(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
       ...(suivant ? [achatAuVolet('passer', t('ecran.progression.passer', { niveau: suivant.label }), { ...suivant, cout: suivant.cost }, cat)] : []),
       boutonDeFiche('carrieres', t('ecran.parcours.carrieres'), { porteur: heros.id, objet: 'carriere' }, false),
       ...(plan?.dOffice ? [
-        boutonDeGeste('suivre-le-plan', t('plan.suivre'), plan.suivre.geste, humanizeRefus(plan.suivre.refus, cat)),
+        { ...boutonDeGeste('suivre-le-plan', t('plan.suivre'), plan.suivre.geste, humanizeRefus(plan.suivre.refus, cat)), detail: plan.etapes.length ? t('plan.dAbord', { etapes: listeEt(plan.etapes.slice(0, ETAPES_NOMMEES).map((e) => enPhrase(e.label))) }) : null },
         boutonDeGeste('plan-d-office', t('plan.dOffice', { valeur: t(plan.dOffice.suivi ? 'codex.fiche.oui' : 'codex.fiche.non') }), plan.dOffice.geste, humanizeRefus(plan.dOffice.refus, cat), plan.dOffice.suivi),
       ] : []),
     ]),

@@ -6,11 +6,11 @@
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import type { Money } from '../engine/money';
-import { attackTestOf, hasWeaponGroupSkill } from '../engine/combat';
+import { armeDeMainPrincipale, attackTestOf, hasWeaponGroupSkill } from '../engine/combat';
 import { effectiveArmourAt, forceDuPorteur } from '../engine/characteristics';
-import { chargeLArme, isShieldItem, itemLabel, maxEncumbrance, totalEncumbrance, unitesDeLObjet, weaponFromItem } from '../engine/items';
+import { chargeLArme, isShieldItem, isUnarmed, itemLabel, unitesDeLObjet, weaponFromItem } from '../engine/items';
 import { profilDArme } from '../engine/weaponStats';
-import { testValue, type TestDesigne } from '../engine/skills';
+import { testValue } from '../engine/skills';
 import { objetsAuMonde } from '../engine/capabilities';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -38,16 +38,19 @@ export interface ObjetAuComptoir { objet: ItemInstance; sorte: SorteDObjet; grou
 /** Une chose que porte un membre : son nom et l'accord de son article. */
 export interface ChosePortee { nom: string; accord: NonNullable<ReturnType<typeof accordDe>> }
 
-/** Ce qu'un membre ferait d'un objet : ce qu'il a déjà de cette sorte ; son Test, et s'il en a la Spécialisation ; ses Dégâts et ses Points d'Armure avant et
- *  après ; sa charge avant, après et sa limite ; ses munitions restantes ; `gain` : ce que l'équiper lui apporte (`essaiDe`). */
+/** Ce qu'un membre ferait d'un objet : ce qu'il a déjà de cette sorte ; son Test avant (`null` : il n'a rien de tel en main) et après, et s'il en a la
+ *  Spécialisation ; ses Dégâts et ses Points d'Armure avant et après ; `charge` : lui, l'objet et `pris` sur lui ; ses munitions restantes ; `gain` : ce que
+ *  l'équiper lui apporte (`essaiDe`). */
 export interface EssaiDUnMembre {
   id: string;
   nom: PlayerText;
   porte: ChosePortee | null;
-  test: { valeur: number; designe: TestDesigne; sait: boolean } | null;
+  /** Sans rien en main, l'arme de son corps. */
+  frappe: string | null;
+  test: { valeurs: [avant: number | null, apres: number]; sait: boolean } | null;
   degats: [avant: number | null, apres: number] | null;
   armure: [avant: number, apres: number] | null;
-  charge: [avant: number, apres: number, limite: number];
+  charge: Combatant;
   reste: number | null;
   gain: number;
 }
@@ -103,7 +106,6 @@ export function objetAuComptoir(s: Jeu, m: MerchantState, id: string, cat: Catal
 export function essaiDUnMembre(s: Jeu, h: Combatant, it: ItemInstance, pris: readonly ItemInstance[], cat: Catalogue): EssaiDUnMembre {
   const sorte = sorteDeLObjet(it), essai = essaiDe(cat)(h)(it), apres = essai?.apres ?? h;
   const arme = it.kind === 'melee' || it.kind === 'distance' ? armesDe(apres).find((w) => w.uid === it.uid) ?? weaponFromItem(it, undefined, undefined, undefined, cat) : null;
-  const designe = arme && attackTestOf(apres, arme, arme.type, { cat });
   const degatsDe = (c: Combatant, w: Weapon) => profilDArme(w, forceDuPorteur(c, cat), cat).degats?.total ?? null;
   const objetDe = (uid: string | undefined) => h.items?.find((i) => i.uid === uid);
   const tenue = arme && armesDuCombattant(h, cat).tenues.map((x) => x.arme).find((w) => w.type === arme.type && objetDe(w.uid) && isShieldItem(objetDe(w.uid)!) === (sorte === 'bouclier'));
@@ -111,16 +113,16 @@ export function essaiDUnMembre(s: Jeu, h: Combatant, it: ItemInstance, pris: rea
   const surLui = it.locs && (h.items ?? []).find((i) => i.equipped && i.kind === 'armor' && i.locs?.some((l) => it.locs!.includes(l)));
   const porte = tenue ? objetDe(tenue.uid) : chargee ? objetDe(chargee.uid) : surLui;
   const pa = (c: Combatant) => Math.max(...it.locs!.map((l) => effectiveArmourAt(c, l, cat)));
-  const avant = totalEncumbrance({ ...h, items: [...(h.items ?? []), ...pris] }, cat);
-  const enPlus = essai && essai.gain > 0 ? totalEncumbrance(essai.apres, cat) - totalEncumbrance(h, cat)
-    : totalEncumbrance({ ...h, items: [...(h.items ?? []), { ...it, equipped: false }] }, cat) - totalEncumbrance(h, cat);
+  const enMain = tenue ?? (sorte === 'melee' ? armeDeMainPrincipale(h, cat) : undefined);
+  const testDe = (c: Combatant, w: Weapon) => testValue(c, attackTestOf(c, w, w.type, { cat }), undefined, cat);
   const degats = arme && sorte !== 'bouclier' ? degatsDe(apres, arme) : null;
   return {
     id: h.id, nom: nomDuMembre(s, h), porte: porte ? chose(porte, cat) : null,
-    test: arme && designe ? { valeur: testValue(apres, designe, undefined, cat), designe, sait: hasWeaponGroupSkill(apres, arme, arme.type, cat) } : null,
-    degats: degats === null ? null : [tenue ? degatsDe(h, tenue) : null, degats],
+    test: arme ? { valeurs: [enMain ? testDe(h, enMain) : null, testDe(apres, arme)], sait: hasWeaponGroupSkill(apres, arme, arme.type, cat) } : null,
+    frappe: !porte && enMain && !isUnarmed(enMain) ? enMain.label : null,
+    degats: degats === null ? null : [enMain ? degatsDe(h, enMain) : null, degats],
     armure: it.kind === 'armor' && it.locs?.length ? [pa(h), essai ? pa(apres) : pa(h)] : null,
-    charge: [avant, avant + enPlus, maxEncumbrance(h, cat)],
+    charge: essai && essai.gain > 0 ? { ...essai.apres, items: [...(essai.apres.items ?? []), ...pris] } : { ...h, items: [...(h.items ?? []), ...pris, { ...it, equipped: false }] },
     reste: it.kind === 'ammo' ? (h.items ?? []).filter((i) => i.trappingId === it.trappingId).reduce((n, i) => n + unitesDeLObjet(i), 0) : null,
     gain: essai?.gain ?? 0,
   };

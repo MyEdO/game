@@ -2063,8 +2063,8 @@ export type Cloture =
   /** Les affaires suivantes du tour après la fouille du vainqueur d'une rencontre de lieu, puis ses bras de fer et sa
    *  clôture (`tourDeCampagne.ts`). MyEdO/game#5274 */
   | { verbe: 'reprendreApresLeLieu' }
-  /** La suite du tour après ses bras de fer : les rixes qui en restent, sinon sa clôture (`tourDeCampagne.ts`). MyEdO/game#7194 */
-  | { verbe: 'cloreApresLesRixes' }
+  /** La suite du tour après ses bras de fer : les rixes qui en restent, sinon sa clôture (`tourDeCampagne.ts`) ; `morts` : ceux d'avant l'agonie des vaincus, jouée. MyEdO/game#7194 */
+  | { verbe: 'cloreApresLesRixes'; morts?: string[] }
   /** La clôture du tour de campagne après ses bras de fer (`tourDeCampagne.ts`). MyEdO/game#7191 */
   | { verbe: 'cloreLeTour' }
   /** La solde des troupes du tour, avant sa clôture (`noyau/soldeDesTroupes.ts`). ADE II 08 l.55-56 ; MyEdO/game#7672 */
