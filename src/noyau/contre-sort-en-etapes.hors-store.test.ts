@@ -638,7 +638,7 @@ describe('#6586 — l’incantation cède la main au Contre-sort (« Valider » 
     expect(courante()).toMatchObject({ jet: 'incantation', actorId: 'h' });
     const fermes = fermeturesDuFlux(g(), 'incantation');
     const figes = (['relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'inverser'] as const).filter((v) => fluxAccepte('incantation', v));
-    expect(figes, 'prémisse : l’incantation offre six de ces gestes').toHaveLength(6);
+    expect(figes, 'prémisse : l’incantation offre ces sept gestes').toHaveLength(7);
     expect(tableTotale(figes, (v) => fermes[v])).toEqual(tableTotale(figes, () => 'jetFige'));
     expect(fermes.valider, 'la clôture reste ouverte').toBeNull();
     const avant = { cast: g().pendingCast, fortune: combattant('h').fortune, resilience: combattant('h').resilience };
@@ -649,6 +649,7 @@ describe('#6586 — l’incantation cède la main au Contre-sort (« Valider » 
       ['forcerLaReussite', () => g().jetForcerLaReussite('incantation')],
       ['imposerLeResultat', () => g().jetImposerLeResultat('incantation', 1)],
       ['annuler', () => g().jetAnnuler('incantation')],
+      ['inverser', () => g().jetInverser('incantation')],
     ];
     for (const [verbe, geste] of gestes.filter(([v]) => fluxAccepte('incantation', v))) {
       banc.setState({ refus: null });

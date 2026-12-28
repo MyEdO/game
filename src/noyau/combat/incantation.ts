@@ -58,6 +58,7 @@ import {
   isDispellableSpell,
   soutenuPartners,
   castTestOf,
+  cibleDuLancement,
   duChaos,
   lignesDuTestDeMagie,
   counterspellOutcomeFrom,
@@ -412,12 +413,14 @@ function lancerSansTest(get: Get, set: SetFn): void {
   if (spell && caster && !pc.missile && castInfo(spell).sansTest) poserLIncantation(get, set, pc, caster, spell, lancementSansTest());
 }
 
-/** Le jet d'Incantation `de` de l'attente `p` de `lanceur` sur `cible`, à son contexte naturel (`jetNaturelDIncantation`). */
+/** Le jet d'Incantation `de` de l'attente `p` de `lanceur` sur `cible`, à son contexte naturel (`jetNaturelDIncantation`) ; celui
+ *  qui en refait un se juge contre la cible du jet posé (`cibleDuLancement`). LDB 12 l.40 */
 export function jeterLIncantation(s: Jeu, p: PendingCast, lanceur: Combatant, cible: Combatant, spell: SortNomme, de: De, cat: Catalogue): CastResult {
   const { difficulty, extraMod, sources, sea, env, missile } = jetNaturelDIncantation(s, p, lanceur, cible, spell, cat);
+  const posee = p.result && p.result.target > 0 ? cibleDe(cibleDuLancement(p.result)) : undefined;
   return missile
-    ? resolveMagicMissile(lanceur, cible, spell, de, extraMod, sea, undefined, env, cat, sources)
-    : resolveCasting(lanceur, spell, de, difficulty, extraMod, sea, undefined, env, p.rituel?.niMods, cat, sources);
+    ? resolveMagicMissile(lanceur, cible, spell, de, extraMod, sea, undefined, env, cat, sources, posee)
+    : resolveCasting(lanceur, spell, de, difficulty, extraMod, sea, undefined, env, p.rituel?.niMods, cat, sources, posee);
 }
 
 /** Test d'Incantation (verbe `lancer` du flux `incantation`, `FLOWS.incantation.onRoll`). */
@@ -428,11 +431,11 @@ export function lancerLIncantation(get: Get, set: SetFn, jeter: Jeteur): void {
   const target = actorIn(get(), pc.targetId);
   const spell = effectiveSpellOf(pc, caster, get().catalogue); // NI ×2 si lecture au grimoire (LDB 47 l.21)
   if (!caster || !target || !spell) return;
-  const incanter = (): CastResult => jeterLIncantation(get(), pc, caster, target, spell, jeter, get().catalogue);
-  const premier = incanter();
+  const incanter = (attente: PendingCast): CastResult => jeterLIncantation(get(), attente, caster, target, spell, jeter, get().catalogue);
+  const premier = incanter(pc);
   // Conduit par le moteur, il relance une réussite qui ne lance pas le Sort. TT 11 l.96
   const relance = aiDriven(get(), caster) && !premier.cast && castTestOf(premier, get().catalogue).success && relanceTenueDe(caster, 'incantation', undefined, get().catalogue);
-  poserLIncantation(get, set, pc, caster, spell, relance ? relancer(incanter) : premier);
+  poserLIncantation(get, set, pc, caster, spell, relance ? relancer(() => incanter({ ...pc, result: premier })) : premier);
 }
 
 /** Pose l'issue `res` de l'Incantation en attente `pc`, avec les choix du moteur pour le lanceur qu'il conduit. */

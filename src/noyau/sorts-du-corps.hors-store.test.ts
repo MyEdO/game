@@ -7,12 +7,17 @@ import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
 import type { Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
+import { jouerPourLIA } from './cascade';
 import { draineCascade } from './cascade.testkit';
 import { applyLeafOps } from './combatEffects';
 import { advanceTurn, applyAttackResult, applyCast } from './combat/enchainement';
 import { castTargetBlock, refusDIncanter } from './combat/incantation';
 import { emitMiscastTriggered } from './combat/imparfaite';
 import { lancerLeGesteOffert } from './consumableFlow';
+import { resolveManeuver } from './combatManeuvers';
+import { reculPerturbant } from './combatPlacement';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { drFixe } from '../engine/tests.testkit';
 import { ciblesDuGesteOffert } from './visee';
 import { voileDuLieu } from './meteoDuLieu';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
@@ -143,6 +148,19 @@ describe('Corps de feu (VDM 10 l.342)', () => {
     poserLEtat(lu(b, 'mage'), 'empetre' as string, 1, cat(b), { auteur: 'lutteur' });
     finDuRound(b, { de });
     expect([areGrappling(lu(b, 'mage'), lu(b, 'lutteur')), stacks(lu(b, 'mage'), 'empetre') > 0, stacks(lu(b, 'lutteur'), 'en-flammes') > 0]).toEqual([tient, tient, true]);
+  });
+});
+
+describe('Corps de feu, contre l’étreinte ou les tentacules d’une créature (VDM 10 l.342)', () => {
+  it.each([['etreinte-glaciale', true], ['tentacules', true], ['morsure', false]] as const)('%s : qui la porte brûle, %s', (trait, brule) => {
+    const b = ouvrir('4e', [mage({ aiControlled: true, conditions: [{ id: 'surpris', stacks: 1 }] as never }), pion('e', 'ennemi', 6, { traits: [{ id: trait, value: 5 }] as never, advantage: elanFixe(3), characteristics: { 'capacite-de-combat': 90, force: 30, endurance: 30 } as never }), loin()]);
+    lancer(b, 'corps-de-feu', { dr: 2 });
+    tourDe(b, 'e');
+    lesDesA(1, 1, () => {
+      jouerPourLIA(b.getState, 'e', (a) => { a.armerLAttaque(trait); a.cliquerLaCase({ ...lu(b, 'mage').pos! }, 'mage', { confirm: true }); });
+      jouer(b);
+    });
+    expect([lu(b, 'mage').wounds.current < 60, 60 - lu(b, 'e').wounds.current]).toEqual([true, brule ? 8 + 2 - 3 : 0]);
   });
 });
 
@@ -466,6 +484,28 @@ describe('Qui ne peut être déplacé (VDM 11 l.440 ; VDM 08 l.532)', () => {
     expect([libre > 0, temoin > 0]).toEqual([true, true]);
     const [transe, voisin] = pousses('transe-ambree');
     expect([transe, voisin > 0]).toEqual([0, true]);
+  });
+  describe.each([['libre', undefined, true], ['sous la Transe ambrée', 'transe-ambree', false]] as const)('%s', (_, id, bouge) => {
+    const cible = () => {
+      const b = ouvrir('4e', [mage(), pion('c', 'heros', 9), pion('e', 'ennemi', 6, { size: 'grande', characteristics: { 'capacite-de-tir': 90, force: 40 } as never }), loin()]);
+      if (id) lancer(b, id, { sur: ['c'] });
+      return b;
+    };
+    it(`la langue qui la prend l’attire : ${bouge} (VDM 11 l.440)`, () => {
+      const b = cible();
+      resolveManeuver(b.getState, b.setState, PASSE, lu(b, 'e'), entreeDe('maneuvers', 'langue-prehensile', cat(b))!, 6, { roll: 10, target: 90, base: 90, success: true, sl: drFixe(5), isDouble: false, isCritical: false, isFumble: false } as never, 0, lu(b, 'c'));
+      jouer(b, { de: 99 });
+      expect([stacks(lu(b, 'c'), 'empetre') > 0, lu(b, 'c').pos!.x < 9]).toEqual([true, bouge]);
+    });
+    it(`le Sort d’un autre la téléporte : ${bouge} (VDM 11 l.440)`, () => {
+      const b = cible();
+      lancer(b, 'ailes-grises', { sur: ['c'] });
+      expect((b.getState().battle!.teleportes ?? []).map((t) => t.id)).toEqual(bouge ? ['c'] : []);
+    });
+    it(`le coup Perturbant la fait reculer : ${bouge} (VDM 11 l.440)`, () => {
+      const b = cible();
+      expect(reculPerturbant(b.getState(), lu(b, 'e'), lu(b, 'c'), 4, cat(b))!.pushed > 0).toBe(bouge);
+    });
   });
   it('dans l’ombre d’un autre, la cible ne se pousse pas', () => expect(pousses('substance-de-l-ombre', 'cible')[0]).toBe(0));
 });
