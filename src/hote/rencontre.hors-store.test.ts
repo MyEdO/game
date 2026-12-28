@@ -84,7 +84,7 @@ describe('jouerLaRencontre (#4829)', () => {
   });
 
   it('liste par porteur le lot qu’un héros a laissé au sol : le javelot lancé, et le décor qui le montre', () => {
-    const o = ouvrir(1, [heros('h1', 60, ['javelot', 'epee-batarde']), heros('h2', 60, ['epee-batarde'])], ['jeune-gobelin']);
+    const o = ouvrir(1, [heros('h1', 60, ['javelot', 'epee-batarde']), heros('h2', 60, ['epee-batarde'])], ['rat-geant']);
     const javelot = o.partie.etat().party[0].items!.find((i) => i.trappingId === 'javelot')!;
     const { issue, apres } = jouer(o);
     const { auSol, groupe } = close(issue);

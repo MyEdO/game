@@ -4,7 +4,7 @@
  *  - ciblage par MENACE (`targetThreat`) plutôt que par PV bas (un caster fragile et dangereux préféré
  *    à un PV-bas inoffensif hors d'atteinte) ;
  *  - `killSecure` (achève une cible à portée) ;
- *  - `overkillPenalty` (ignore la cible au sol — déjà couvert ailleurs, renforcé ici) ;
+ *  - `overkillPenalty` (ignore la cible Brisée — déjà couvert ailleurs, renforcé ici) ;
  *  - `controlValue` (préfère un débuff utile quand pertinent) ;
  *  - `positionValue` (un tireur ne vient pas au contact s'il peut tirer ; recherche du flanc/dos gratuit).
  * Pur : `chooseEnemyAction` est déterministe — on donne des Caractéristiques RÉELLES pour que les
@@ -89,9 +89,9 @@ describe('Lot 3 — killSecure : achève une cible à portée', () => {
 });
 
 describe('Lot 3 — overkill : ignore la cible neutralisée', () => {
-  it('cible au sol (À Terre, finissable) délaissée pour une cible debout, même moins fragile', () => {
+  it('cible Brisée, finissable, délaissée pour une cible debout, même moins fragile (LDB 16 l.52)', () => {
     const e = mk('e', 'ennemi', { x: 10, y: 10 }, { weapons: [MELEE] });
-    const downed = mk('downed', 'heros', { x: 10, y: 11 }, { wounds: blessuresDeBase(12, 1), conditions: [{ id: 'a-terre', value: 1 }] });
+    const downed = mk('downed', 'heros', { x: 10, y: 11 }, { wounds: blessuresDeBase(12, 1), conditions: [{ id: 'brise', value: 1 }] });
     const standing = mk('standing', 'heros', { x: 11, y: 10 }, { wounds: blessuresDeBase(12, 10) });
     expect(tidOf(chooseEnemyAction(input(e, [downed, standing])))).toBe('standing');
   });

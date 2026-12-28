@@ -1728,7 +1728,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   inapercu?: { jusquA?: number };
   /** L'état d'un vivre ou d'un objet (`etats-d-objet.json`), jusqu'à la minute `jusquA` ou à demeure (`poserLEtatDeLObjet`). LDB 47 l.97 ; RM 48 l.179 ; VDM 10 l.465 */
   etat?: { id: string; jusquA?: number };
-  /** Le combattant (`Combatant.id`) de qui vient l'objet : pris à son corps, volé, reçu de lui (`patchDuTransfert`). EDOC 13 l.363, l.493 */
+  /** Le combattant (`Combatant.id`) de qui vient l'objet : pris à son corps, volé, reçu de lui (`patchDuTransfert`), lâché par lui (`laisserTomber`). EDOC 13 l.363, l.493 */
   provenance?: string;
   /** Contenant (sac/sac à dos, LDB 64) : capacité de rangement en Enc (« Contenu »). Propagé de TrappingData.container. */
   container?: { capacity: number };
@@ -2088,7 +2088,7 @@ export interface Combatant {
    *  effectifs se lisent par `groupesDe` (`engine/groups.ts`), jamais ici. LDB 21. */
   groups?: string[];
   /** La doctrine tactique posée sur le combattant (`doctrines.json`) : l'IA la prend telle quelle (`pickDoctrine`,
-   *  `noyau/monde/ai.ts`). Absente, l'IA la déduit de la fiche. Elle ne touche que les poids du cœur discrétionnaire
+   *  `noyau/monde/aiDoctrine.ts`). Absente, l'IA la déduit de la fiche. Elle ne touche que les poids du cœur discrétionnaire
    *  de l'IA : aucune garde forcée (fuite Bestial, Frénésie, Brisé…) n'en dépend. */
   aiDoctrine?: Id<'doctrine'>;
   psychTraits?: import('./psychology').PsychTrait[];

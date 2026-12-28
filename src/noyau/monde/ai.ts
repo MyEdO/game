@@ -28,7 +28,7 @@ import { campOf, effectivelyHostile } from '../../engine/relations';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { Combatant, Weapon } from '../../engine/types';
-import { Scene } from './scene';
+import { isWalkable, type Scene } from './scene';
 import { echelleDe, sceneMetresPerTile, type Echelle } from '../../geometry/grid';
 import { parUnitesDeCode } from '../../lib/ordre.mjs';
 import { bordQuiSepare } from './shipPostes';
@@ -40,11 +40,13 @@ import {
   porteeFiltree,
   reachable,
   flyReachable,
+  cheminsDepuis,
   distancesDeMarcheVers,
   approcheUtile,
   distancesDeTirVers,
   manhattan,
   placesAPortee,
+  pointDeCase,
   Pt,
   tileKey,
   tileFromKey,
@@ -71,7 +73,7 @@ import type { IdDePorte } from '../designations';
 import { attackGeomOfList, combatGeomOfList, corpsQuiPorte, meleeWeaponInRangeList, sourcesDeMonture } from '../mount';
 import { bouclierDuBinome, surnombreDeLAttaque } from '../combat/surnombre';
 import { plateauAQuitter, surUneIssue } from '../combat/sortieDuCombat';
-import { cibleDegagee, couvertDuTir, makeLosMemo, pointDeVueDe, pointVise, type LosMemo, type VoileDeVue } from './lineOfSight';
+import { cibleDegagee, couvertDuTir, makeLosMemo, pointDeVueDe, pointVise, tilesBetween, trajetDroit, type LosMemo, type VoileDeVue } from './lineOfSight';
 import { COVER_ORDER } from '../../engine/cover';
 import { foyersDeLaCoque, gestesDExtinction, intensiteDuFoyer } from '../../engine/feuDeCoque';
 import { shipOfCrew } from './shipPostes';
@@ -81,13 +83,9 @@ import { type TrappingResolver } from '../../data/schemas/trappings.types';
 import { weaponLoaded } from '../../engine/weaponLoad';
 import { seLargue } from '../../engine/weaponGroup';
 import { structureImmune } from '../../engine/structures';
-import { effectiveChar } from '../../engine/characteristics';
 import {
-  finite,
   harmOfOps,
   expectedDamage,
-  hitProbability,
-  type OptionsDeLaFrappe,
   HORIZON_DE_BENEFICE,
   isNeutralized,
   spellActionValue,
@@ -98,6 +96,8 @@ import {
   valeurDeLaManoeuvre,
   cloneSousLesOps,
 } from './aiSpellValue';
+import { finite, hitProbability, type OptionsDeLaFrappe } from './chanceDeToucher';
+import { doctrineDe, pickDoctrine } from './aiDoctrine';
 import { effectSourcesOf } from '../triggeredEffects';
 import { elanDe } from '../../engine/elan';
 import { opIsDamage, spellIsOffensive } from '../../engine/polariteDesOps';
@@ -114,18 +114,14 @@ import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps'
 import { garanti } from '../../lib/garanti';
 import { maxBy } from '../../engine/pick';
 
-import { findTrappingById, type DoctrineData, type SpellData } from '../../data';
-import type { DoctrineDeLaSelection } from '../../data/schemas/defs/combat/doctrines';
-import type { Id } from '../../data/schemas/grammaire/ref';
+import { findTrappingById, type SpellData } from '../../data';
 import {
-  hasCondition,
   inattaquable,
   canTakeAction,
   conditionGating,
   isActionLocked,
   isOutOfAction,
   restrictingConditions,
-  COND,
   pionsQuiBlessent,
   raisonVerrouEtat,
 } from '../../engine/conditions';
@@ -134,22 +130,19 @@ import { cibleDeMeleeOuverte, detourneDe, isEngaged, isEngagedWith, meleeReachTi
 import { isFlankOrRear } from './combatGeometry';
 import type { SautDeLaScene } from './jumpMove';
 import type { Dir8 } from '../../geometry/dir8';
-import { groupMatch, groupesDe } from '../../engine/groups';
-import {
-  hasAutoClimb,
-  traitCapability,
-  isTerritorial,
-  isMindless,
-  isStupid,
-} from '../../engine/traits/dispatch';
+import { hasAutoClimb, traitCapability, isTerritorial } from '../../engine/traits/dispatch';
 import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import { areGrappling, membreDeLaPrise, voieDEmpoignade } from '../../engine/grapple';
 import { ciblesAPulsion, isFrenzied, sourceCombattant, vise } from '../../engine/psychology';
 import { castInfoIsPrayer, prayerForActionBy, priereFeraitPecher, type FormeDeZdE } from '../../engine/magic';
 import {
+  abordsDeLaPorte,
   casesCouvrent,
   casesDeLaZdE,
+  zoneTraversee,
   type PartDeZone,
+  type BattleZone,
+  type PorteMagique,
   type PoseDeZone,
 } from './zones';
 import { meilleurePose } from './vortex';
@@ -313,6 +306,10 @@ export interface EnemyTurnInput {
   /** Les sauts de la scène que la réussite du Test couvre pour le corps qui se déplace (`sautsDeLaScene`), que sa route
    *  emprunte ; ABSENT = aucun. LDB 15 l.76 ; CRB 032 l.39 */
   sauts?: readonly SautDeLaScene[];
+  /** Les portes magiques qui l'emportent s'il les traverse sans s'y tenir déjà (`portesMagiquesPour`), et où il en ressort. TOS 28 l.31 */
+  portes?: readonly PorteMagique[];
+  /** Son allure, Charge ou Course, se joue d'un trait : il n'a plus de Mouvement au sortir d'une porte. LDB 15 l.35-41 */
+  dUnTrait?: true;
   /** Le saut vers `arrivee`, de sa case, est-il ouvert au geste du joueur (`sautsOuverts`) ? ABSENT = non. */
   sautOuvert?: (arrivee: Pt) => boolean;
   /** La zone que le geste du joueur accepte, posée sur la bataille (`battle.reachable`, `displayedReach`) : celle d'une
@@ -419,108 +416,11 @@ export const nouveauMemoDeLaDecision = (): MemoDeLaDecision => ({
   approches: new Map(), degatsSubis: new Map(), menaces: new Map(), dangers: new Map(), couverts: new Map(), contacts: new Map(), lancers: new Map(),
 });
 
-/** Ce qui reste à fermer depuis une case (clé) vers une cible ; `parLesPortes` : une route que seules des portes fermées
+/** Ce qui reste à fermer depuis une case (clé) vers une cible, ou au sortir d'une porte magique ; `parLesPortes` : une route que seules des portes fermées
  *  barrent, comptée portes ouvertes (`sceneAuxPortesOuvertes`). */
-export interface Approche { vers: (k: string) => number | undefined; parLesPortes?: true }
+export interface Approche { vers: (k: string) => number | undefined; auSortir?: (porte: PorteMagique) => number | undefined; parLesPortes?: true }
 /** L'approche de chaque cible, ou `null` sans route vers le contact. */
 export type MemoDesApproches = Map<string, Approche | null>;
-
-// ════════════════════════════════════════════════════════════════════════════════════════════════
-// DOCTRINES TACTIQUES — leurs poids vivent en DONNÉE (`doctrines.json`, def `src/data/schemas/defs/combat/doctrines.ts`).
-// L'utilité d'un candidat est une SOMME pondérée de grandeurs dérivées du moteur (Blessures espérées, États,
-// géométrie) ; plus le score est HAUT, meilleur le candidat (argmax). L'unité commune est la Blessure espérée ;
-// les primes de position et de contrôle sont calibrées sur cette échelle. Une doctrine porte le jeu de poids
-// COMPLET et, au besoin, un seuil de repli (`retreatBelow`). Elle est SÉLECTIONNÉE par des signaux de la fiche
-// (`pickDoctrine`), jamais par un nom de créature. Elle ne module QUE le scoring discrétionnaire : les gardes
-// forcées (fuite Bestial, Frénésie, Brisé, Territorial, filtre Animosité/Haine) restent EN
-// AMONT. Le feu concentré passe par le bonus de toucher `outnumberMod` (LDB 14), injecté dans l'espérance de
-// dégâts ; la valeur d'un sort vient de l'évaluateur op-driven (`spellActionValue`/`opValue`,
-// `src/noyau/monde/aiSpellValue.ts`). Les valeurs sont de la latitude d'IA, pas des règles.
-// ════════════════════════════════════════════════════════════════════════════════════════════════
-
-/** La doctrine d'id `id` dans `cat` ; un id hors du catalogue LÈVE (l'élagage du chargement les a retirés, `elaguerLePersiste`). */
-function doctrineDe(id: Id<'doctrine'>, cat: Catalogue): DoctrineData {
-  const d = entreeDe('doctrines', id, cat);
-  if (!d) throw new Error(`Doctrine « ${id} » absente du catalogue des doctrines.`);
-  return d;
-}
-
-/**
- * Choisit la DOCTRINE d'un ennemi à partir de signaux de sa fiche (PURE, déterministe — aucun dé, aucun store).
- * Priorité : (1) la doctrine POSÉE sur le combattant (`enemy.aiDoctrine`, la consigne qu'un hôte donne à un
- * héros) ; (2) le SIGNAL D'EMBUSCADE (État Surpris du camp adverse, cf. ci-dessous) ; (3) la classification par
- * traits/Intelligence/groups/équipement. DÉFAUT NEUTRE `standard` dès qu'aucun signal n'est franc. AUCUN nom de
- * créature/carrière en dur : on lit des capacités (`traitCapability`), une Caractéristique (`Int`), des `groups` et un
- * État (`Surpris`).
- *
- * @param enemy l'ennemi qui agit (traits/characteristics/groups/spells/weapons/conditions).
- * @param squad ses alliés (réservé à de futurs signaux d'escouade — non requis par les règles actuelles).
- * @param heroes les héros de la rencontre (non filtrés par perception — `chooseEnemyAction` passe
- *  `input.heroes`) : sert UNIQUEMENT au signal d'embuscade ci-dessous. ABSENT ⇒ aucun signal.
- */
-export function pickDoctrine(enemy: Combatant, _squad: Combatant[] = [], heroes: Combatant[] = [], cat: Catalogue = catalogueDuProcessus()): Id<'doctrine'> {
-  // (1) La doctrine posée sur le combattant prime.
-  return enemy.aiDoctrine ?? classerLaDoctrine(enemy, heroes, cat);
-}
-
-/** La doctrine que les signaux de `enemy` classent, face à `heroes` : une doctrine de la sélection du moteur. */
-function classerLaDoctrine(enemy: Combatant, heroes: Combatant[], cat: Catalogue): DoctrineDeLaSelection {
-  // (2) SIGNAL RÉEL DE CHARGE D'EMBUSCADE (#127) : `applySurprise` (LDB 13 l.52-81) pose l'État Surpris
-  // (LDB 16 l.131-139) SEULEMENT sur le camp PRIS en embuscade, JAMAIS sur l'embusqueur, et l'État est
-  // retiré en fin de Round (etats.json `surpris.effects[0]` onRoundEnd) — le signal est donc borné au(x)
-  // Round(s) où l'embuscade est encore active. Un héros Surpris ET cet ennemi lui-même NON Surpris (il subit
-  // sinon, il ne mène pas l'embuscade) ⇒ CET ennemi a l'initiative de la frappe d'ouverture.
-  if (heroes.some((h) => hasCondition(h, COND.surpris, cat)) && !hasCondition(enemy, COND.surpris, cat)) return 'embuscade';
-
-  const traits = enemy.traits;
-  const bestial = traitCapability(traits, 'bestial', cat);
-  const mindless = isMindless(traits, cat);
-  const stupid = isStupid(traits, cat);
-  // Intelligence effective (garde NaN : caractéristiques absentes sur un combattant de test → on traite
-  // comme « non chiffrable », donc aucun signal Int — la classification tombe sur les autres signaux/standard).
-  const int = finite(effectiveChar(enemy, 'intelligence', cat), NaN);
-  const hasInt = Number.isFinite(int);
-  const hasSpells = (enemy.spells?.length ?? 0) > 0;
-  const hasRangedWeapon = enemy.weapons.some((w) => w.type === 'distance');
-  const ag = finite(effectiveChar(enemy, 'agilite', cat), NaN);
-  // SIGNAL « groupe » data-driven (≠ folder.includes fragile, ≠ nom en dur) : on matche les `groups`
-  // (ids auto-dérivés en donnée : racial, carrière, catégorie bestiaire) contre des CATÉGORIES d'id, via
-  // `groupMatch` (appartenance STRICTE par id). Un combattant martial appartient à un groupe militaire ;
-  // un humanoïde « racaille » à un groupe racial/criminel. ABSENCE de groupe ⇒ pas de signal (fixtures
-  // génériques → standard).
-  const groups = groupesDe(enemy, cat);
-  const inGroup = (ids: string[]) => ids.some((id) => groupMatch(id, groups, cat));
-  // Signaux MILITAIRE et RACAILLE — UNIQUEMENT des ids qui matchent VRAIMENT un Groupe émis par
-  // `groupesDe` (`engine/groups.ts`), pour une classification HONNÊTE (relecture L6). Deux familles de
-  // signaux réels :
-  //  • Catégories de Groupe DÉCLARÉES par l'entrée du bestiaire (`CreatureData.grantGroups`) : `cultiste`, `peau-verte`, `skaven`.
-  //  • Carrières PRÉCISES poussées par `groupesDe` (CAREER_RULES) : `soldat`, `garde`, `chevalier` sont de
-  //    vraies carrières (`careers.json`) — PAS la classe `guerriers` entière (trop large : Cavalier,
-  //    Gladiateur, Archer, Tueur… n'en font pas partie). `criminel` est auto-dérivé de la CLASSE
-  //    `roublards` (Hors-la-loi, Voleur, Receleur, Pilleur de tombes…) → couvre toute la racaille criminelle.
-  const MILITARY = ['soldat', 'garde', 'chevalier'];
-  const RABBLE = ['criminel', 'cultiste', 'peau-verte', 'skaven'];
-  const isMilitary = inGroup(MILITARY);
-  const isRabble = inGroup(RABBLE);
-
-  // (2) Classification par signaux, du plus DISCRIMINANT au plus général (ordre = priorité). Tous les
-  // prédicats reposent sur des SIGNAUX FRANCS (trait/sort/Agilité/groupe) qu'une fixture GÉNÉRIQUE (sans
-  // groups, sans trait spécial, Ag moyenne, sans sort) NE possède PAS → elle tombe en `standard` (parité).
-  // HORDE : un esprit absent/Stupide (mort-vivant Fabriqué, créature Stupide) avance droit sans se préserver.
-  if (mindless || stupid) return 'horde';
-  // ARTILLERIE : un LANCEUR (possède des sorts) à l'esprit vif (Int haute) reste loin et arrose les paquets.
-  if (hasSpells && hasInt && int >= 30) return 'artillerie';
-  // MEUTE : prédateur Bestial à l'esprit animal (Int basse/non chiffrable), SANS sorts ni arme à distance.
-  if (bestial && (!hasInt || int < 25) && !hasSpells && !hasRangedWeapon) return 'meute';
-  // TIRAILLEURS : tireur AGILE (Ag franche) qui n'est pas un pur mêlée → kiting (garde la distance, vise les casters).
-  if (hasRangedWeapon && Number.isFinite(ag) && ag >= 40) return 'tirailleurs';
-  // SOLDATS : appartient à un groupe MILITAIRE (entraîné/organisé), ni Bestial ni Stupide → tient la ligne, feu concentré.
-  if (isMilitary && !bestial) return 'soldats';
-  // RACAILLE : humanoïde d'un groupe racaille/criminel (sans signal militaire/magique) → opportuniste, tape le faible.
-  if (isRabble && !bestial) return 'racaille';
-  // DÉFAUT NEUTRE : aucun signal franc (fixtures génériques, caractéristiques absentes…).
-  return 'standard';
-}
 
 /**
  * MENACE d'un héros pour l'ennemi (Lot 3 — REMPLACE le « PV le plus bas » comme critère de cible) :
@@ -553,31 +453,53 @@ function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant, hero:
 const centreSur = (c: Combatant): PoseDeZone['centre'] => ({ ...c.pos!, ...(c.altitude ? { altitude: c.altitude } : {}) });
 
 /** Ceux de `pool` que couvre la ZdE `forme` visée en `centre` par un lanceur en `origine` (`occupants`, comme `castCommitZone`). */
-const couvertureDeLaZdE = (scene: Scene, forme: FormeDeZdE, origine: Pt, centre: PoseDeZone['centre'], cat: Catalogue): ((pool: readonly Combatant[]) => Combatant[]) => {
+const couvertureDeLaZdE = (scene: Scene, forme: FormeDeZdE, origine: Pt, centre: PoseDeZone['centre'], cat: Catalogue, admis?: (c: Combatant) => boolean): ((pool: readonly Combatant[]) => Combatant[]) => {
   const cases = casesDeLaZdE(forme, origine, centre, centre.z, scene);
-  return (pool) => occupants(scene, pool, { centre, cases }, cat, { forme, origine });
+  return (pool) => occupants(scene, pool, { centre, cases }, cat, { forme, origine }, admis);
 };
+/** La clé de case du point `p`. */
+const cleCase = (p: Pt): string => tileKey(p.x, p.y, p.z ?? 0);
+
+/** La marche `env` qui contourne `portes` : qui en traverse une n'est plus là où il allait. TOS 28 l.31 */
+const autourDesPortes = (scene: Scene, env: MoveEnv, portes: readonly PorteMagique[]): MoveEnv => (!portes.length ? env : {
+  ...env,
+  blocked: new Set([...env.blocked, ...portes.flatMap(({ entree }) => entree.tiles.map(cleCase))]),
+  corps: [...env.corps ?? [], ...portes.flatMap(({ entree }) => entree.tiles.flatMap((p) => (p.forme?.kind === 'disque' ? [{ p, rayonM: p.forme.rayon * sceneMetresPerTile(scene) }] : [])))],
+});
+
 /** Distances de marche aux `buts` (`distancesDeMarcheVers`) d'un combattant qui franchit aussi une arête par son geste
- *  (`franchissementsDeLaScene`) ou un gouffre d'un saut (`sauts`) : au plus un franchissement, compté du Mouvement qu'il
- *  coûte. */
-function routeAvecFranchissements(scene: Scene, buts: readonly Pt[], env: MoveEnv, sauts: readonly SautDeLaScene[], cat?: Catalogue, echelle?: Echelle): DistancesDeMarche {
-  const marche = distancesDeMarcheVers(scene, buts, env, cat);
+ *  (`franchissementsDeLaScene`) ou un gouffre d'un saut (`sauts`), au plus un, compté du Mouvement qu'il coûte, et autant de
+ *  `portes` magiques que sa route en demande ; `auSortir` : ce qui lui reste, une porte traversée. */
+function routeAvecFranchissements(scene: Scene, buts: readonly Pt[], env: MoveEnv, sauts: readonly SautDeLaScene[], portes: readonly PorteMagique[], cat?: Catalogue, echelle?: Echelle): DistancesDeMarche & Required<Pick<Approche, 'auSortir'>> {
+  const abords = new Map(portes.map(({ entree }) => [entree, abordsDeLaPorte(scene, entree, env.rayonM)]));
+  let restes = new Map<BattleZone, number>();
+  /** La marche de qui se tient dans les portes `dedans` : elles ne l'emportent qu'une fois quittées. */
+  const marcheDans = (dedans: (porte: PorteMagique) => boolean): DistancesDeMarche => distancesDeMarcheVers(scene,
+    [...buts, ...[...restes].flatMap(([entree, reste]) => abords.get(entree)!.map((p) => ({ ...p, distance: reste + 1 })))],
+    autourDesPortes(scene, env, portes.filter((porte) => !dedans(porte))), cat);
+  // Une route optimale ne traverse pas deux fois la même porte.
+  for (let i = 0; i < portes.length; i++) restes = new Map(portes.flatMap(({ entree, sortie, arrivee }): [BattleZone, number][] => {
+    const reste = marcheDans((porte) => porte.entree === sortie).vers(cleCase(arrivee));
+    return reste === undefined ? [] : [[entree, reste]];
+  }));
+  const marche = marcheDans(({ dedans }) => dedans);
   const relais = [...franchissementsDeLaScene(scene, cat, echelle), ...sauts.map(({ de, arrivee, cases }) => ({ de, arrivee, mouvement: cases }))].flatMap((f) => {
-    const apres = marche.vers(tileKey(f.arrivee.x, f.arrivee.y, f.arrivee.z ?? 0));
+    const apres = marche.vers(cleCase(f.arrivee));
     return apres === undefined ? [] : [{ ...f.de, distance: f.mouvement + apres }];
   });
-  const parUnFranchissement = distancesDeMarcheVers(scene, relais, env, cat);
+  const parUnFranchissement = distancesDeMarcheVers(scene, relais, autourDesPortes(scene, env, portes.filter(({ dedans }) => !dedans)), cat);
   return {
+    auSortir: ({ entree }) => restes.get(entree),
     vers(k) {
-      const [aPied, franchie] = [marche.vers(k), parUnFranchissement.vers(k)];
-      return aPied === undefined || franchie === undefined ? aPied ?? franchie : Math.min(aPied, franchie);
+      const longueurs = [marche.vers(k), parUnFranchissement.vers(k)].filter((n) => n !== undefined);
+      return longueurs.length ? Math.min(...longueurs) : undefined;
     },
   };
 }
 
 /** Un placement utile d'un sort : l'action qui l'y lance, ce qu'il vaut s'il aboutit (Blessures-équivalent), sa chance d'aboutir
  *  sous une fiabilité, et l'utilité d'une valeur attendue, à l'échelle du coup. */
-interface Placement extends Pick<Candidate, 'targetId' | 'coord'> {
+interface Placement extends Pick<Candidate, 'targetId' | 'coord' | 'appui'> {
   action: Extract<EnemyAction, { kind: 'incantation' | 'incantationDeZone' }>;
   abouti: number;
   chance: (fiabilite: CastableSpell['landProb']) => number;
@@ -602,6 +524,8 @@ interface Candidate {
   coord: Pt | null;
   /** Le Mouvement qu'un pas d'approche dépense (départage) : à route restante égale, le plus court. */
   mouvement?: number;
+  /** Sur les siens : la part de `menaceEnJeu` que l'utilité attend encore. */
+  appui?: number;
 }
 
 // Paliers d'action (cascade historique, du plus prioritaire au moins). Au Lot 3 ils ne servent plus de
@@ -858,18 +782,19 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   };
   /** Ce que coûte de s'en prendre à qui est neutralisé, tant qu'un autre adversaire tient debout. */
   const acharnement = (target: Combatant): number => (isNeutralized(target, cat) && heroes.some((h) => !isNeutralized(h, cat)) ? Weff.overkill : 0);
+  /** La menace que laisse le coup qu'un geste sur les siens remplace : celle de la cible de la meilleure attaque, la plus haute faute d'attaque. */
+  let menaceEnJeu = Weff.threat * Math.max(0, ...heroes.map(threatOf));
   /** L'utilité d'un effet de `valeur` sur les `adversaires` qu'il atteint ensemble, comme un coup sur chacun (`attackUtility`) :
-   *  leur menace, et la mise hors de combat de ceux à qui il fait perdre, `seul`, assez de Blessures, l'effet abouti (sa `chance` ôtée de `valeur`) ; sans adversaire, comme sur un allié (`peser`). */
+   *  leur menace, et la mise hors de combat de ceux à qui il fait perdre, `seul`, assez de Blessures, l'effet abouti (sa `chance` ôtée de `valeur`). */
   const utiliteSurTous = (atteints: readonly Combatant[], valeur: number, seul: (c: Combatant) => number, chance = 1): number => {
-    if (!atteints.length) return peser(enemy, valeur);
     const vises = atteints.filter((c) => !acharnement(c));
     const achevables = valeur > 0 ? vises.filter((c) => c.wounds.current > 0 && valeur >= chance * c.wounds.current && seul(c) >= c.wounds.current) : [];
-    return Weff.damageDealt * valeur + Weff.threat * vises.reduce((n, c) => n + threatOf(c), 0) + Weff.killSecure * achevables.length - (vises.length ? 0 : Weff.overkill);
+    return Weff.damageDealt * valeur + Weff.threat * vises.reduce((n, c) => n + threatOf(c), 0) + Weff.killSecure * achevables.length - (vises.length || !atteints.length ? 0 : Weff.overkill);
   };
 
   const peser: DecisionDeLIA['peser'] = (cible, valeur, blessures, chance) => (effectivelyHostile(enemy, cible)
     ? attackUtility(cible, { kind: 'spell', value: valeur, blessures, chance })
-    : Weff.damageDealt * valeur + Weff.threat * Math.max(0, ...heroes.map(threatOf)));
+    : Weff.damageDealt * valeur + menaceEnJeu);
   // Gardes FORCÉES (psychologie/RAW, hors scoring) : la trace = action forcée, classement VIDE.
   const forced = (action: EnemyAction): DecisionDeLIA => { if (AI_TRACE) _lastRanking = []; return { action, utilite: 0, poids: Weff.damageDealt, peser }; };
   const imposer = (imposee: CauseDeLaDecision, action: EnemyAction): DecisionDeLIA => ({ ...forced(action), ...(action.kind !== 'fin' ? { imposee } : {}) });
@@ -895,7 +820,6 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   // Portée de mêlée = Allonge de l'arme (RAW-3, LDB 62 l.163/164) ; 1 case par défaut. Source unique partagée avec le héros et la résolution → symétrie héros/ennemi.
   const mpt = sceneMetresPerTile(scene); // LDB 15 l.12
   const mr = meleeReachTiles(enemy.weapons, echelleDe(scene));
-  const cleCase = (t: Pt): string => `${t.x},${t.y},${t.z ?? 0}`;
   // Au contact depuis la case candidate `a`, l'ennemi posé là (`positionPosee`), mesuré par `distanceDeContact`.
   // Mémoïsé par décision (`MemoDeLaDecision.contacts`).
   const withinMelee = (a: Pt, h: Combatant): boolean => {
@@ -1011,8 +935,15 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   // ligne directe, seules les cases d'atterrissage doivent être praticables et libres.
   const portee = movement > 0 && input.zonePosee ? input.zonePosee : (flying ? flyReachable : reachable)(scene, pos, movement, envDeMarche, input.catalogue);
   const hereKey = tileKey(pos.x, pos.y, pos.z ?? 0);
-  const { deplacementRetenu } = input;
-  const reach = deplacementRetenu ? porteeFiltree(portee, (k) => k === hereKey || !deplacementRetenu(tileFromKey(k))) : portee;
+  const { deplacementRetenu, portes = [] } = input;
+  const portesOuvertes = portes.filter(({ dedans }) => !dedans);
+  const chemins = portesOuvertes.length && !flying ? cheminsDepuis(scene, pos, envDeMarche, cat) : null;
+  /** Son chemin jusqu'à `k` traverse-t-il une porte magique ? */
+  const emporte = (k: string): boolean => {
+    const chemin = chemins ? chemins.vers(tileFromKey(k)) ?? [] : trajetDroit(scene, pos, tileFromKey(k));
+    return portesOuvertes.some(({ entree }) => zoneTraversee(entree, enemy, chemin, scene, cat));
+  };
+  const reach = deplacementRetenu || portesOuvertes.length ? porteeFiltree(portee, (k) => k === hereKey || (!deplacementRetenu?.(tileFromKey(k)) && !(portesOuvertes.length && emporte(k)))) : portee;
 
   // Un combattant qui PORTE une arme à distance (ou un sort offensif) se positionne en TIREUR : il vise sa
   // PORTÉE de tir, pas le contact — même s'il garde une arme de mêlée de secours. La mêlée au contact (cible
@@ -1023,7 +954,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
 
   // La route de marche jusqu'à l'une des `buts` sur `terrain`, `null` si aucune n'y mène.
   const aPied = (terrain: Scene, buts: readonly Pt[], env = envDeMarche): Approche | null => {
-    const route = routeAvecFranchissements(terrain, buts, env, input.sauts ?? [], input.catalogue, input.echelleDeMarche);
+    const route = routeAvecFranchissements(terrain, buts, env, input.sauts ?? [], portes, input.catalogue, input.echelleDeMarche);
     // Départ où l'empreinte ne tient pas (`walkReachableFrom`) : la marche en sort par ses voisins de pas (`reach` à 1).
     // Au déplacement libre, celui que balaie une porte ouverte de `terrain` : elle en sort par toute son atteinte.
     const enSort = (d: number) => (scene.deplacement === 'libre' ? terrain !== scene : d === 1);
@@ -1033,7 +964,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
       if (r !== undefined && (depart === undefined || r + d < depart)) depart = r + d;
     }
     const departConnu = depart;
-    return departConnu === undefined ? null : { vers: (k) => (k === hereKey ? departConnu : route.vers(k)) };
+    return departConnu === undefined ? null : { auSortir: route.auSortir, vers: (k) => (k === hereKey ? departConnu : route.vers(k)) };
   };
   // La ligne directe jusqu'à la plus proche des `buts`, par l'écart `ecart`.
   const enVol = (buts: readonly Pt[], ecart = (a: Pt, b: Pt) => distanceEntre(echelleDe(scene), a, b)): Approche | null =>
@@ -1067,7 +998,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
       const contact = isShooterOrCaster ? [t] : places();
       approche = enVol(contact, isShooterOrCaster ? (a, b) => manhattan(a, b, echelleDe(scene)) : undefined);
     } else if (isShooterOrCaster) {
-      approche = (auxPortes !== scene && !aPied(scene, places()) ? parLesPortes() : null) ?? distancesDeTirVers(scene, t, places, envDeMarche, input.catalogue);
+      approche = (auxPortes !== scene && !aPied(scene, places()) ? parLesPortes() : null) ?? distancesDeTirVers(scene, t, places, autourDesPortes(scene, envDeMarche, portesOuvertes), input.catalogue);
     } else approche = aPied(scene, places()) ?? parLesPortes() ?? (squad.length ? aPied(scene, places(), sansLesSiens()) : null);
     aFermer.set(target.id, approche);
     return approche;
@@ -1094,10 +1025,10 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
     return !input.sansAction || (!f.parAction && input.movement > 0);
   };
   /** Les pas d'approche de `target` depuis sa case, sa route restante mesurée par son approche : chaque case atteignable qui vaut
-   *  son pas (`approcheUtile`), chaque geste d'arête (`franchissementsDeLaScene`) qui la raccourcit, Mouvement couvert, et
+   *  son pas (`approcheUtile`), chaque porte magique, d'où il va au contact si son Mouvement y suffit, et chaque geste d'arête (`franchissementsDeLaScene`) qui la raccourcit, Mouvement couvert, et
    *  chaque saut ouvert qui la raccourcit plus que toute case où il marche. Un combattant de mêlée ne retient jamais une case
    *  d'où sa route s'allonge ; un tireur ou un lanceur, si (portée préférée). */
-  const pasVers = (target: Combatant, { vers: mesure }: Approche): { action: EnemyAction; arrivee: Pt; reste: number; mouvement: number }[] => {
+  const pasVers = (target: Combatant, { vers: mesure, auSortir = ({ arrivee }) => mesure(cleCase(arrivee)) }: Approche): { action: EnemyAction; arrivee: Pt; reste: number; mouvement: number }[] => {
     const ici = mesure(hereKey);
     const pas: { action: EnemyAction; arrivee: Pt; reste: number; mouvement: number }[] = [];
     for (const [k, mouvement] of reach) {
@@ -1105,6 +1036,18 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
       if (k === hereKey || reste === undefined || !approcheUtile(echelleDe(scene), ici, reste) || (!isShooterOrCaster && ici !== undefined && reste > ici)) continue;
       const to = tileFromKey(k);
       pas.push({ action: { kind: 'deplacement', to, thenTargetId: target.id }, arrivee: to, reste, mouvement });
+    }
+    for (const porte of portesOuvertes) {
+      const { entree, arrivee } = porte, reste = auSortir(porte);
+      const seuil = maxBy(entree.tiles.filter((p) => portee.has(cleCase(p)) && !deplacementRetenu?.(p)), (p) => -portee.get(cleCase(p))!)?.item;
+      if (!seuil || reste === undefined || (ici !== undefined && reste >= ici)) continue;
+      const mouvement = portee.get(cleCase(seuil))!;
+      const contact = !isShooterOrCaster && !input.dUnTrait && mouvement + reste <= movement
+        ? maxBy(placesAPortee(scene, corps, corpsDe(target)!, mr, cat).filter((p) => withinMelee(p, target)), (p) => -distanceEntre(echelleDe(scene), arrivee, p))?.item : undefined;
+      pas.push({
+        action: { kind: 'deplacement', to: pointDeCase(seuil.x, seuil.y, seuil.z), thenTargetId: target.id },
+        ...(contact ? { arrivee: contact, reste: 0, mouvement: mouvement + reste } : { arrivee, reste, mouvement }),
+      });
     }
     for (const f of franchissementsDeLaScene(scene, input.catalogue, input.echelleDeMarche)) {
       if (tileKey(f.de.x, f.de.y, f.de.z ?? 0) !== hereKey || !grimpable(f)) continue;
@@ -1433,7 +1376,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   // offre ouvertes et qui prennent l'Action concourent (`manoeuvresSurSoiOffertes`) ; l'argmax décide vs frapper. Une
   // gratuite ne remplace aucune Action : la boucle de dépense de `deciderLeTour` la joue.
   for (const { action, valeur } of capacitesSurSoi(refEnemy)) {
-    candidates.push({ action, kind: 'manoeuvreSurSoi', utility: Weff.damageDealt * valeur + (refEnemy ? Weff.threat * threatOf(refEnemy) : 0), targetId: enemy.id, coord: pos });
+    candidates.push({ action, kind: 'manoeuvreSurSoi', utility: Weff.damageDealt * valeur, appui: 1, targetId: enemy.id, coord: pos });
   }
 
   // === GESTES OFFERTS par ses effets (op `gesteOffert`) : ce que l'adversaire choisi en subit, compté comme un coup, et ce
@@ -1489,7 +1432,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   // === SORTS : un seul calcul du meilleur lancer, pour toute forme et toute polarité, lues des OPS (`spellActionValue`). Un
   // sort se mesure abouti, une fois par décision et par cible (`MemoDeLaDecision.lancers`) ; sa chance s'y applique, celle de son
   // incantation d'un jet ou celle du NI 0 de sa Focalisation. Un frénétique ne lance rien (LDB 21 l.33).
-  const evaluation = (sp: CastableSpell) => ({ landProb: 1, refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, lieu: input.lieu, arrivee: sp.arrivee, combatants: combattants });
+  const evaluation = (sp: CastableSpell) => ({ landProb: 1, refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, lieu: input.lieu, arrivee: sp.arrivee, combatants: combattants, scene });
   /** Ce que vaut `sp` abouti (`mesure`), prix de sa lecture déduit, sur ce que nomme `cle`. */
   const abouti = (sp: CastableSpell, cle: string, mesure: () => LancerAbouti): LancerAbouti => {
     const k = `${sp.id}|${sp.supportUid ?? ''}|${cle}`;
@@ -1504,6 +1447,8 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   const reserveAboutie = spells.some((sp) => sp.focusState === 'ready');
   // Pas menacé au contact avec un repli. LDB 46 l.144
   const focaliseEnPaix = !reserveAboutie && !(adjacentFoes.length > 0 && (hasMeleeWeapon || canShoot));
+  /** L'utilité d'un lancer sur les siens, sa menace attendue (`menaceEnJeu`). */
+  const surLesSiens = { utilite: (v: number): number => Weff.damageDealt * v, appui: 1 };
   /** `sp` peut-il aboutir ainsi, d'un jet ou focalisé ? */
   const aboutit = (sp: CastableSpell, chance: Placement['chance']): boolean => chance(sp.landProb) > 0 || (focaliseEnPaix && focalisable(sp) && chance(sp.focusState.landProbNI0) > 0);
   const surLui = (sp: CastableSpell, c: Combatant): SpellPlacement => (sp.shape === 'self' ? { kind: 'self' } : { kind: 'unit', subject: c, ...(effectivelyHostile(enemy, c) ? suitesDe(sp, c) : {}) });
@@ -1517,31 +1462,38 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   /** Ceux qu'il combat au corps à corps sans les apercevoir. */
   const caches = combattants.filter((c) => enemy.engagedWith?.includes(c.id) && effectivelyHostile(enemy, c) && !isOutOfAction(c, cat) && !apercoit(enemy, c, cat, 'adversaire'));
 
-  /** Les placements de zone utiles de `sp` : centrée sur son ancre, sinon sur chacun de ceux qu'elle sert ou combat. Une zone
+  /** Les cases du segment qui mène à `h` et qu'on ne foule pas : là où un sol posé ouvre une route. */
+  const infranchissablesVers = (h: Combatant): Pt[] => tilesBetween(pos, h.pos!).filter((p) => !isWalkable(scene, p.x, p.y, p.z, undefined, cat));
+
+  /** Les placements de zone utiles de `sp` : centrée sur son ancre, sinon sur chacun de ceux qu'elle sert ou combat, et, pour un
+   *  sol à fouler, sur ce qui barre la route de ceux-ci. Une zone
    *  touche les deux camps (`valeurNetteDeZone`). LDB 47 l.28 */
   const zonesDe = (sp: CastableSpell, forme: FormeDeZdE, sort: { spell: string }): Placement[] => {
     const offensive = spellIsOffensive(sp.data, cat);
     const admis = (c: Combatant): boolean => sp.vise?.(c) !== false;
     const siens = [...auCamp, ...tombes.filter((c) => c.dead && viseLesMorts(sp.data))];
+    const zonesPosees = spellOps(sp.data.effects, 'caster').filter((o) => o.op === 'zone');
+    const ouvreUnSol = zonesPosees.some((o) => !!entreeDe('terrains', o.sol?.terrain?.id, cat)?.walkable), ouvreUnePorte = zonesPosees.some((o) => o.jumelle);
+    const ouvreUneRoute = ouvreUnSol || ouvreUnePorte;
     const auLanceur = sp.pose || ancreDeLaZdE(sp.data) === 'caster';
     const centres: PoseDeZone['centre'][] = auLanceur ? (admis(enemy) ? [sp.pose ?? pos] : [])
-      : (sp.pourLesDeuxCamps ? [...siens, ...shootableHeroes] : offensive ? shootableHeroes : siens).filter(admis).map(centreSur).filter((p) => (sp.range == null || distanceEntre(echelleDe(scene), pos, p) <= sp.range) && losAt(p));
+      : [...(sp.pourLesDeuxCamps || ouvreUnePorte ? [...siens, ...shootableHeroes] : offensive ? shootableHeroes : siens).filter(admis).map(centreSur), ...(ouvreUnSol ? shootableHeroes.flatMap(infranchissablesVers) : [])].filter((p) => (sp.range == null || distanceEntre(echelleDe(scene), pos, p) <= sp.range) && losAt(p));
     const placement = (centre: PoseDeZone['centre'], adverses: Combatant[], chance: Placement['chance'], valeur: number, seul: (c: Combatant) => number): Placement => ({
       action: { kind: 'incantationDeZone', ...sort, center: centre }, targetId: '', coord: centre, abouti: valeur, chance,
-      utilite: (v) => utiliteSurTous(offensive ? adverses : [], v, seul, v / valeur),
+      ...(offensive && adverses.length ? { utilite: (v: number) => utiliteSurTous(adverses, v, seul, v / valeur) } : surLesSiens),
     });
     // Ses vortex partent du lanceur, ses groupes se désignent à portée. VDM 02 l.78-79 ; VDM 07 l.465
-    if (forme.kind === 'disque' && toucheApresSaPose(sp.data.effects)) {
+    if (forme.kind === 'disque' && auLanceur && toucheApresSaPose(sp.data.effects)) {
       const chance: Placement['chance'] = (fiabilite) => fiabilite(null);
       if (!aboutit(sp, chance)) return [];
       const presents = [...auCamp, ...shootableHeroes].filter((c) => c.pos);
       const { valeur, cases = [] } = abouti(sp, 'pose', () => meilleurePose({ ...enemy, pos }, sp.data, forme.rayon, presents, (c) => (sp.range == null || distanceEntre(echelleDe(scene), pos, c.pos!) <= sp.range) && losAt({ ...c.pos!, altitude: c.altitude }), scene, evaluation(sp), cat));
       return centres.map((centre) => placement(centre, shootableHeroes.filter((c) => casesCouvrent(cases, c, scene, cat)), chance, valeur, () => 0));
     }
-    const nette = (adverses: Combatant[], proches: Combatant[]): number =>
-      abouti(sp, `zone|${[...adverses, ...proches].map((c) => c.id).join()}`, () => ({ valeur: valeurNetteDeZone(enemy, sp.data, adverses, proches, evaluation(sp)) })).valeur;
+    const nette = (centre: Pt, adverses: Combatant[], proches: Combatant[]): number =>
+      abouti(sp, `zone|${[...adverses, ...proches].map((c) => c.id).join()}${ouvreUneRoute ? `|${cleCase(centre)}` : ''}`, () => ({ valeur: valeurNetteDeZone(enemy, sp.data, adverses, proches, { ...evaluation(sp), ...(ouvreUneRoute ? { pose: casesDeLaZdE(forme, pos, centre, centre.z, scene) } : {}) }) })).valeur;
     const poses = centres.flatMap((centre) => {
-      const couverts = couvertureDeLaZdE(scene, forme, pos, centre, cat);
+      const couverts = couvertureDeLaZdE(scene, forme, pos, centre, cat, viseLesMorts(sp.data) ? (c) => c.dead || !isOutOfAction(c, cat) : undefined);
       const touches = (qui: readonly Combatant[]): Combatant[] => couverts(qui).filter((c) => sp.touche?.(c, centre) !== false);
       if (offensive && !touches(heroes).every(permise)) return [];
       const adverses = touches([...shootableHeroes, ...caches]), proches = touches(siens);
@@ -1549,12 +1501,12 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
       const tous = [...adverses, ...proches];
       return aboutit(sp, chance) ? [{ centre, adverses, proches, chance, ...(sp.pourLesDeuxCamps ? { voulus: tous, subis: tous } : offensive ? { voulus: adverses, subis: proches } : { voulus: proches, subis: adverses }) }] : [];
     });
-    // Une pose qui n'en atteint pas plus de voulus, ni moins de subis, ni plus sûrement qu'une autre ne se mesure pas.
+    // Hors d'un sol qu'elle ouvre là où elle tombe, une pose qui n'en atteint pas plus de voulus, ni moins de subis, ni plus sûrement qu'une autre ne se mesure pas.
     const parmi = (a: readonly Combatant[], b: readonly Combatant[]): boolean => a.every((c) => b.includes(c));
     const vautAuMoins = (a: typeof poses[number], b: typeof poses[number]): boolean => parmi(b.voulus, a.voulus) && parmi(a.subis, b.subis)
       && a.chance(sp.landProb) >= b.chance(sp.landProb) && (!focalisable(sp) || a.chance(sp.focusState.landProbNI0) >= b.chance(sp.focusState.landProbNI0));
-    return poses.filter((p, i) => !poses.some((q, j) => vautAuMoins(q, p) && (j < i || !vautAuMoins(p, q))))
-      .map(({ centre, adverses, proches, chance }) => placement(centre, adverses, chance, nette(adverses, proches), (c) => blessuresDuSort(sp, c)));
+    return poses.filter((p, i) => ouvreUneRoute || !poses.some((q, j) => vautAuMoins(q, p) && (j < i || !vautAuMoins(p, q))))
+      .map(({ centre, adverses, proches, chance }) => placement(centre, adverses, chance, nette(centre, adverses, proches), (c) => blessuresDuSort(sp, c)));
   };
 
   /** Les placements de `sp`, sur lui-même, sur une cible ou en zone, où il vaut quelque chose s'il aboutit. */
@@ -1570,35 +1522,39 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
       const chance: Placement['chance'] = (fiabilite) => fiabilite(c);
       if (!aboutit(sp, chance)) return [];
       const { valeur } = abouti(sp, c.id, () => ({ valeur: spellActionValue(enemy, sp.data, surLui(sp, c), evaluation(sp)) }));
-      return valeur > 0 ? [{ action: { kind: 'incantation', targetId: c.id, ...sort }, targetId: c.id, coord: c.pos, abouti: valeur, chance, utilite: (v) => peser(c, v, () => blessuresDuSort(sp, c), v / valeur) }] : [];
+      return valeur > 0 ? [{ action: { kind: 'incantation', targetId: c.id, ...sort }, targetId: c.id, coord: c.pos, abouti: valeur, chance, ...(effectivelyHostile(enemy, c) ? { utilite: (v: number) => peser(c, v, () => blessuresDuSort(sp, c), v / valeur) } : surLesSiens) }] : [];
     });
   };
 
-  /** Le meilleur lancer parmi `placements` sous `fiabilite`. */
-  const meilleurLancer = (placements: readonly Placement[], fiabilite: CastableSpell['landProb']): Candidate | null => argmax(placements.flatMap(({ action, targetId, coord, abouti: valeur, chance, utilite }) => {
-    const attendue = chance(fiabilite) * valeur;
-    return attendue > 0 ? [{ action, kind: action.kind, targetId, coord, utility: utilite(attendue) }] : [];
-  }));
+  /** Les meilleurs lancers parmi `placements` sous `fiabilite` : sur l'adversaire, et sur les siens. */
+  const meilleursLancers = (placements: readonly Placement[], fiabilite: CastableSpell['landProb']): Candidate[] => {
+    const lancers = placements.flatMap(({ action, targetId, coord, abouti: valeur, chance, utilite, appui }): Candidate[] => {
+      const attendue = chance(fiabilite) * valeur;
+      return attendue > 0 ? [{ action, kind: action.kind, targetId, coord, utility: utilite(attendue), appui }] : [];
+    });
+    return [lancers.filter((c) => !c.appui), lancers.filter((c) => c.appui)].flatMap((groupe) => argmax(groupe) ?? []);
+  };
 
   // Un sort offensif se lance ce tour : le lanceur garde sa distance (`positionValue`) et n'approche pas qui il vise de sa place.
   let canCast = false;
   const ciblesDUnSort = new Set<string>();
   if (!frenzied) for (const sp of spells) {
     const placements = placementsDe(sp);
-    const lancer = meilleurLancer(placements, sp.landProb);
+    const lancers = meilleursLancers(placements, sp.landProb);
     const offensif = spellIsOffensive(sp.data, cat);
-    if (lancer) candidates.push(lancer);
-    if (lancer && offensif && !sp.pose) {
+    candidates.push(...lancers);
+    if (lancers.length && offensif && !sp.pose) {
       canCast = true;
       for (const p of placements) if (p.targetId && p.chance(sp.landProb) > 0) ciblesDUnSort.add(p.targetId);
     }
     // Focalisation (LDB 46 l.128-132) : l'utilité de son meilleur lancer au NI 0, répartie sur ses Rounds et celui de
     // l'incantation, escomptée par la survie du lanceur (danger entrant contre Blessures).
     if (!focalisable(sp) || !focaliseEnPaix) continue;
-    const focalise = meilleurLancer(placements, sp.focusState.landProbNI0);
-    if (!focalise || focalise.utility <= 0) continue;
+    const focalises = meilleursLancers(placements, sp.focusState.landProbNI0).filter((c) => c.utility > 0);
+    if (!focalises.length) continue;
     const survie = Math.max(0.1, Math.min(1, 1 - dangerAt(pos, true) / Math.max(1, enemy.wounds.current)));
-    candidates.push({ action: { kind: 'focalisation', spell: sp.id }, kind: 'focalisation', utility: focalise.utility * survie / (sp.focusState.rounds + 1), targetId: '', coord: null });
+    const part = survie / (sp.focusState.rounds + 1);
+    candidates.push(...focalises.map(({ utility, appui = 0 }): Candidate => ({ action: { kind: 'focalisation', spell: sp.id }, kind: 'focalisation', utility: utility * part, appui: appui * part, targetId: '', coord: null })));
     committingPrep ||= offensif;
   }
 
@@ -1634,7 +1590,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   // (suspendue en PRÉPARATION) pour les cibles non attaquables ce tour.
   const heldInMelee = hasRanged && adjacentFoes.length > 0;
   const here = (heldInMelee ? adjacentFoes : heroes.filter(meleeReachableNow)).filter(permise);
-  const baseVivier = here.length ? here : heroes.filter(permise);
+  const baseVivier = here.some((h) => !acharnement(h)) ? here : heroes.filter(permise);
   const vivier = restrict(fpick ? [fpick] : baseVivier);
   // Estimation d'attaque pour scorer une cible (utilité d'arme de mêlée si on en a une, sinon menace seule
   // — un caster hors de portée qui s'approche n'a pas de dégât d'arme mais score la menace/fragilité).
@@ -1746,12 +1702,16 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
     candidates.push({ action: { kind: 'fin' }, kind: 'tenir', utility: tenirLeBut, targetId: '', coord: null });
   }
   candidates.push(...versLeBut);
-  // TRACE (DEV gated) : classement des candidats par utilité décroissante = l'« intention » du tour.
-  if (AI_TRACE) _lastRanking = [...candidates].sort((a, b) => b.utility - a.utility).map((c) => ({ kind: c.kind, action: c.action, targetId: c.targetId || undefined, utility: Math.round(c.utility * 100) / 100 }));
   const jouables = candidates.filter((c) => !((c.kind === 'melee' || c.kind === 'tir') && input.attaqueRetenue?.(c.targetId))
     && !input.cibleInterdite?.(c.targetId)
     && (!input.sansAction || SANS_L_ACTION.has(c.kind)) && (!input.incantationSeule || c.kind === 'incantation' || c.kind === 'incantationDeZone'));
   const permis = priereImposee ? jouables.filter((c) => permisSousPriereImposee(c.action, spells, hasAutoClimb(enemy.traits, input.catalogue))) : jouables;
+  const visee = argmax(permis.filter((c) => !c.appui && adversaires.some((h) => h.id === c.targetId)))?.targetId;
+  const attaque = adversaires.find((h) => h.id === visee);
+  if (attaque) menaceEnJeu = Weff.threat * threatOf(attaque);
+  for (const c of candidates) c.utility += (c.appui ?? 0) * menaceEnJeu;
+  // TRACE (DEV gated) : classement des candidats par utilité décroissante = l'« intention » du tour.
+  if (AI_TRACE) _lastRanking = [...candidates].sort((a, b) => b.utility - a.utility).map((c) => ({ kind: c.kind, action: c.action, targetId: c.targetId || undefined, utility: Math.round(c.utility * 100) / 100 }));
   const meilleur = argmax(permis);
   // Un geste offert gratuit, ou d'un Mouvement que l'action retenue ne prend pas, ne remplace rien : il se joue avant elle.
   const enPlus = argmax(permis.filter(({ action }) => {

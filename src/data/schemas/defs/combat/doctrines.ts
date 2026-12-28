@@ -39,7 +39,7 @@ const grandeurSchema = enumNomme({
 
 const poidsSchema = z.record(grandeurSchema, z.number());
 
-/** Les doctrines que la sélection du moteur nomme (`pickDoctrine`, `src/noyau/monde/ai.ts`) : le catalogue les porte
+/** Les doctrines que la sélection du moteur nomme (`pickDoctrine`, `src/noyau/monde/aiDoctrine.ts`) : le catalogue les porte
  *  toutes, et aucune ne se supprime. */
 const DOCTRINES_DE_LA_SELECTION = ['standard', 'meute', 'racaille', 'soldats', 'tirailleurs', 'artillerie', 'horde', 'embuscade'] as const;
 /** Une doctrine que la sélection du moteur nomme. */

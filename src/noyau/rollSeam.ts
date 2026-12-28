@@ -90,7 +90,6 @@ import {
   cleDuTeste,
   cranDuSoutien,
   peutTenter,
-  testValue,
   employesQuiAssistent,
   soutienDe,
   soutienDuMeneurEtendu,
@@ -134,6 +133,7 @@ import {
   type EchecSansJet,
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
+import { cibleDuTesteur } from '../engine/conditions';
 import type { DiceSpec, FacesDeNaissance } from '../engine/dice';
 import {
   hashSeed,
@@ -194,9 +194,8 @@ type StakeRef = NonNullable<CascadeStep['stake']>;
  *  de table d'un adversaire abstrait, `tavernFlow.combinedSecondRead`) : un acteur désigné calcule
  *  TOUJOURS `testValue` ICI. */
 export function effectiveTarget(actor: Combatant | undefined, test: RollRequest['test'], difficulty: Difficulty, baseOverride: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {
-  const value = baseOverride ?? (actor ? testValue(actor, test, test.sense, cat) : 0);
   const policy = getTestPolicy(cat);
-  return clampTarget(cibleDuTest(value, difficulty, 0, policy), policy, cat);
+  return clampTarget(actor ? cibleDuTesteur(actor, test, difficulty, cat, { valeur: baseOverride }) : cibleDuTest(baseOverride ?? 0, difficulty, 0, policy), policy, cat);
 }
 
 /**
