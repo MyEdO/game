@@ -44,7 +44,7 @@ import { bouclierDuBinomeEnJeu } from './surnombre';
 type Partie = Jeu & Partial<CatalogueDeLaPartie>;
 type LectureDuCoup = Pick<Jeu, 'scene' | 'battle' | 'facing' | 'campaignNarratif'> & Partial<CatalogueDeLaPartie>;
 
-/** L'étape qui joue une défense, à jouer ou jetée et pas encore validée : dans la séquence ouverte, une séquence parquée, ou
+/** L'étape qui joue une défense, à jouer ou jetée, que rien n'a validée : dans la séquence ouverte, une séquence parquée, ou
  *  poussée par l'étape en cours de validation. Celle-ci ne l'est plus : son coup se porte. */
 export function etapeDeLaDefense(s: Pick<Jeu, 'pendingCascade' | 'suspendedCascades'>): CascadeStep | null {
   const { pendingCascade, suspendedCascades } = s;
