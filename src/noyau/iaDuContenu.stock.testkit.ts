@@ -4,7 +4,7 @@
 import type { Coeur } from '../engine/modeleDeProgression';
 
 /** Pourquoi l'IA ne sert pas une entrée : elle n'a pas d'effet en combat, ou n'apporte rien à un camp que l'IA mène tout entier
- *  (`horsCombat`), elle coûte au camp qui la joue plus qu'elle ne lui rend (`aSesDepens`), elle n'est pas une décision mais une commande de l'écran (`interface`), les situations qui l'ouvrent à l'autre
+ *  (`horsCombat`), elle coûte au camp du lanceur du banc plus qu'elle ne lui rend (`aSesDepens`), elle n'est pas une décision mais une commande de l'écran (`interface`), les situations qui l'ouvrent à l'autre
  *  cœur ne l'ouvrent pas à celui-ci (`autreCoeur`), aucune situation posée ne l'ouvre (`situationAbsente`), ou le
  *  catalogue n'en porte que le texte (`sansDonnee`). Une entrée ouverte que l'IA ne retient pas n'a pas de raison : elle se pèse. */
 type Raison = 'horsCombat' | 'aSesDepens' | 'interface' | 'autreCoeur' | 'situationAbsente' | 'sansDonnee';

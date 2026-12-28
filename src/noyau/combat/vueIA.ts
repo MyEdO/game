@@ -50,7 +50,8 @@ import { etatDeLaJauge, jaugeDuCatalogue } from '../../engine/jauges';
 import { mouvementDeVol } from '../../engine/encumbrance';
 import { isOutOfAction } from '../../engine/conditions';
 import { attaqueDeCle, selfManeuversOf } from '../../engine/creatureAttacks';
-import { portesOuvertesA, type PoseDeZone } from '../monde/zones';
+import { portesMagiquesPour, type PoseDeZone } from '../monde/zones';
+import { placeDArrivee } from '../combatPlacement';
 import { surFichesFigees } from '../../engine/fichesFigees';
 import { effectiveWeapon } from '../../engine/weaponDamage';
 import { lancerDe, isSpellActive } from '../../engine/dispel';
@@ -397,7 +398,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   return {
     lieu: faitsDuLieu(get), echelleDeMarche: echelleDeMarche(battle, enemy, echelleDe(scene), get().catalogue), enemy, heroes, resolveTrapping, catalogue: get().catalogue, but: butDeLIA(get(), battle, scene, enemy, get().catalogue), ...(doitFuir(battle, enemy, get().catalogue) ? { doitFuir: true as const } : {}), ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env: moveEnv(scene, battle, geom, get().catalogue), movement, spells,
     ...(mouvementDeVol(geom) == null ? { sauts: sautsDeLaScene(scene, mouvementDeSaut(geom, get().catalogue), footprintN(geom, get().catalogue), get().catalogue), sautOuvert: (arrivee: Pt) => !('refus' in sautVersLaCase(get, enemy, arrivee)) } : {}),
-    portes: portesOuvertesA(battle.zones ?? [], enemy),
+    portes: portesMagiquesPour(battle.zones ?? [], enemy).map((p) => ({ ...p, arrivee: placeDArrivee(scene, battle, enemy, p.arrivee, get().catalogue) })),
     ...(battle.action === null && battle.reachable.size > 0 ? { zonePosee: battle.reachable } : auContact && movement > 0 ? zoneDuDesengagementAVenir(scene, battle, enemy, get().catalogue) : {}),
     // La case que le geste a refusée à une décision de ce tour, qui n'approche pas de la cible imposée, ou qui
     // rapproche d'une source de Peur après l'échec du Test (`retenuParLaPeur`, LDB 21 l.27).

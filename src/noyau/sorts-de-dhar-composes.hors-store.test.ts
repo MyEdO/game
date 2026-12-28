@@ -126,29 +126,38 @@ describe('Les portes jumelles (TOS 28 l.27-33)', () => {
     expect([but(true), but(false)]).toEqual([{ marche: true, franchie: true }, { marche: true, franchie: false }]);
   });
 
-  it('une porte qui barre le droit chemin ne ramène jamais l’IA en arrière, et celle qui mène à l’adversaire la porte au contact', () => {
-    const EPEE = { weapons: [{ uid: 'epee', label: 'Épée', type: 'melee' as const, damage: { flat: 6, plusBF: false }, qualities: [] }] };
-    const parcours = (depuis: number, proie: number): number[] => {
-      const { banc, acteur } = ouvrir({ pos: { x: 14, y: 6 } }, [temoin('passant', depuis, 6, { movement: 5, ...EPEE }), temoin('proie', proie, 6, { kind: 'heros' })], { kind: 'ennemi', pos: { x: 2, y: 6 } });
-      banc.setState({ scene: { ...emptyScene('large', 40, 12), metresPerTile: 2 } });
-      incanterEnCombat(banc, PORTES);
-      const { battle } = banc.getState();
-      const reste = battle!.combatants.filter((c) => c.id !== 'cible'), ordre = reste.map((c) => c.id);
-      banc.setState({ battle: { ...battle!, combatants: reste, order: ordre, baseOrder: ordre } });
-      deDeCombat(50);
-      setCadence('auto');
-      banc.setState((s) => ({ net: { ...s.net, gmSeat: undefined } }));
-      const cases = [depuis];
-      while (cases.length < 6 && Math.abs(cases[cases.length - 1] - proie) > 1) {
-        jouerLeTourDeLIA(banc, 'lanceur', 'passant');
-        cases.push(acteur('passant').pos!.x);
-      }
-      return cases;
-    };
-    const loin = parcours(9, 34);
-    expect(loin).toEqual([...loin].sort((a, b) => a - b));
-    expect(Math.abs(loin[loin.length - 1] - 34)).toBeLessThanOrEqual(1);
-    expect(parcours(18, 1)).toHaveLength(2);
+  const EPEE = { weapons: [{ uid: 'epee', label: 'Épée', type: 'melee' as const, damage: { flat: 6, plusBF: false }, qualities: [] }] };
+  /** Les cases x du passant, au Mouvement `movement`, d'une porte ouverte en `porte` à sa proie. */
+  const parcours = (depuis: number, proie: number, movement: number, porte = 14): number[] => {
+    const { banc, acteur } = ouvrir({ pos: { x: porte, y: 6 } }, [temoin('passant', depuis, 6, { movement, ...EPEE }), temoin('proie', proie, 6, { kind: 'heros' })], { kind: 'ennemi', pos: { x: 2, y: 6 } });
+    banc.setState({ scene: { ...emptyScene('large', 40, 12), metresPerTile: 2 } });
+    incanterEnCombat(banc, PORTES);
+    const { battle } = banc.getState();
+    const reste = battle!.combatants.filter((c) => c.id !== 'cible'), ordre = reste.map((c) => c.id);
+    banc.setState({ battle: { ...battle!, combatants: reste, order: ordre, baseOrder: ordre } });
+    deDeCombat(50);
+    setCadence('auto');
+    banc.setState((s) => ({ net: { ...s.net, gmSeat: undefined } }));
+    const cases = [depuis];
+    while (cases.length < 6 && Math.abs(cases[cases.length - 1] - proie) > 1) {
+      jouerLeTourDeLIA(banc, 'lanceur', 'passant');
+      cases.push(acteur('passant').pos!.x);
+    }
+    return cases;
+  };
+  it.each([3, 4, 5])('au Mouvement %i, l’IA ne prend jamais la porte qui l’éloigne de son adversaire', (movement) => {
+    const [pres, loin] = [parcours(9, 20, movement), parcours(9, 34, movement)];
+    expect([pres.includes(4), loin.includes(4), loin[loin.length - 1] >= 27]).toEqual([false, false, true]);
+    expect(Math.abs(pres[pres.length - 1] - 20)).toBeLessThanOrEqual(1);
+  });
+
+  it('celle qui mène à l’adversaire porte l’IA au contact', () => {
+    expect(parcours(18, 1, 5)).toHaveLength(2);
+  });
+
+  it.each([[4, 18], [4, 9], [5, 18], [5, 9]])('au Mouvement %i, une porte ouverte sur l’adversaire laisse l’IA partie de %i venir au contact', (movement, depuis) => {
+    const pas = parcours(depuis, 14, movement);
+    expect(Math.abs(pas[pas.length - 1] - 14)).toBeLessThanOrEqual(1);
   });
 });
 

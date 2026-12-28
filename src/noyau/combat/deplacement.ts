@@ -747,7 +747,7 @@ export function aiApproachPlan(
   // `buildAiInput` ; un appel PUR sans mémo en reçoit ici) — une case ou une cible n'est évaluée qu'une fois.
   const inp: EnemyTurnInput = { ...input, losMemo: input.losMemo ?? makeLosMemo(input.scene, input.voile, cat), memoDeLaDecision: input.memoDeLaDecision ?? nouveauMemoDeLaDecision() };
   const cibleDuPas = (a: Extract<EnemyAction, { kind: 'deplacement' }>) => adversaires.find((h) => h.id === a.thenTargetId);
-  const vite = { ...inp, env: enCourant(inp.env) };
+  const vite: EnemyTurnInput = { ...inp, env: enCourant(inp.env), dUnTrait: true };
   const chargeA = (movement: number) => (movement > input.movement ? chooseEnemyAction({ ...vite, movement }) : null);
   let charge = budgets.charge != null && !action.versLeBut ? chargeA(budgets.charge) : null;
   const elue = charge && atContact(charge) ? cibleDuPas(charge) : undefined;

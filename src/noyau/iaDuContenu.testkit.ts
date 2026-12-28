@@ -979,8 +979,9 @@ export const ecartsAuStock = (nonServis: readonly NonServie[], coeur: Coeur, fam
 /** Le stock du `coeur` ne porte-t-il pas l'entrée `id` de la `famille` ? */
 const horsDuStock = (coeur: Coeur) => (famille: Famille, id: string): boolean => !(id in STOCK[coeur][famille]);
 
-/** L'entrée `id` de la `famille` est-elle au stock des deux cœurs pour un même motif : son relevé en 4e vaut-il pour la 5e ? */
+/** L'entrée `id` de la `famille` est-elle au stock des deux cœurs pour un même motif, que les nombres du cœur ne décident pas : son
+ *  relevé en 4e vaut-il pour la 5e ? */
 export const jugeeEn4e = (coeur: Coeur, famille: Famille, id: string): boolean => {
   const motif = STOCK['4e'][famille][id];
-  return coeur === '5e' && motif !== undefined && motif === STOCK['5e'][famille][id];
+  return coeur === '5e' && motif !== undefined && motif !== 'aSesDepens' && motif === STOCK['5e'][famille][id];
 };

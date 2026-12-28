@@ -769,6 +769,7 @@ function opposedBinaryFlow<P extends import('./rollFlowFactory').PendingBase & {
   /** L'acte se choisit sans jet, et ce qui ferme alors sa clôture (`RollFlowSpec`). */
   sansJet?: RollFlowSpec<P>['sansJet'];
   cloture?: RollFlowSpec<P>['cloture'];
+  malus?: RollFlowSpec<P>['malus'];
   /** Garde et patch du jet INITIAL (phase ouverte au jet, dé du foe tombé puis figé), `null` quand le jet est refusé ;
    *  absent, le jet se joue dès que le foe a jeté. Le jet lui-même reste `rollActor` + `opposedPatch`. */
   ouvrirLeJet?: (s: Jeu & Partial<CatalogueDeLaPartie>, p: P) => Partial<P> | null;
@@ -782,6 +783,7 @@ function opposedBinaryFlow<P extends import('./rollFlowFactory').PendingBase & {
     ...(cfg.refusDAnnuler ? { refusDAnnuler: cfg.refusDAnnuler } : {}),
     ...(cfg.sansJet ? { sansJet: cfg.sansJet } : {}),
     ...(cfg.cloture ? { cloture: cfg.cloture } : {}),
+    ...(cfg.malus ? { malus: cfg.malus } : {}),
     ...(cfg.ouvrirLeJet ? {
       onRoll: (get: Get, set: Set, p: P) => {
         const s = get(); const actor = porteurParId(s, cfg.actorId(p)); const ouverture = actor && cfg.ouvrirLeJet!(s, p);
@@ -996,6 +998,33 @@ const jetDeLaLigne = (jet: JetDeTest, ligne: RollLineParts, cat: Catalogue = cat
 
 /** Le d100 du jeteur, dans sa fenêtre. */
 const jeterAuDe = (cat: Catalogue): Jeteur => (jet, cible) => jeterLeD100(jet, cible, battleRng(), cat);
+
+/** La ligne du Test de la chanson de marin de `actor`. MDG 09 l.32 */
+const ligneDeLaChanson = (actor: Combatant | undefined, cat: Catalogue): RollLineParts => rollLine({ actor, test: TEST_DE_CHANSON, difficulty: 'intermediaire' }, cat);
+
+/** Le jet de `actor` contre la porte, à l'arme de sa rangée `r`, et sa ligne. */
+function coupDeLEnfonceur(actor: Combatant, r: ForceDoorParticipant, cat: Catalogue): { jet: JetDeTest; ligne: RollLineParts } {
+  const teste = testDEnfoncement(actor, armeDEnfoncement(actor, r, cat), cat);
+  return { jet: { porteur: actor.id, teste }, ligne: rollLine({ actor, test: teste, difficulty: 'intermediaire' }, cat) };
+}
+
+/** Le jet par lequel `actor` se désengage : son Esquive (lignes d'Esquive de `defenseEnv`, sans attaquant) ou sa Représentation
+ *  (Acrobaties), la source du partant en Surnombre comprise. LDB 15 l.49 ; CRB 035 l.49 */
+function jetDuDesengagement(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingDisengage, actor: Combatant): { jet: JetDeTest; cible: Cible; base: number } {
+  const cat = catalogueDu(s);
+  const enSurnombre = ligneDeRegle('desengagement', 'en-surnombre', undefined, cat);
+  if (enSurnombre && !('sens' in enSurnombre)) throw new Error('Règle « desengagement » : la rangée « en-surnombre » en vigueur n’est pas une source de Désavantage.');
+  const sources = enSurnombre && s.battle && surnombreSubi(s.battle.combatants, actor, cat) ? [enSurnombre] : [];
+  if (p.parAcrobaties) {
+    const sujet = { skill: ACROBATIES }, ligne = rollLine({ actor, test: sujet, difficulty: 'intermediaire', sources }, cat);
+    return { jet: { porteur: actor.id, teste: sujet, malus: malusDeLaLigne(ligne, cat) }, cible: cibleDe(ligne), base: skillBaseValue(actor, sujet, cat) };
+  }
+  const { parade, esquive } = defenseEnv(s, actor, undefined, undefined);
+  const { jet, cible, base, modsDR } = testDuDefenseur(actor, 'esquive', { parade, esquive: [...esquive, ...sources] }, undefined, undefined, undefined, cat);
+  const { apresLeDe = 0, ...malus } = garanti(jet.malus, actor.id, 'malus de la défense');
+  // Le jet du foe est figé : ses DR se comptent sur sa cible.
+  return { jet: { ...jet, malus: { ...malus, dr: malus.dr + apresLeDe } }, cible: avecDR(cible, sommeDesDRComptes(cible, modsDR)), base };
+}
 
 /** Le jet du Test que nomme une fiche (`TestNomme`), jeté par `actor`. */
 const jetDuTestNomme = (actor: Combatant, test: TestNomme, menace?: MenaceId): JetDeTest => ({ porteur: actor.id, teste: designeGaranti(test, test.label), ...contexteDuJet({ contexte: test.contexte, menace }) });
@@ -1732,13 +1761,11 @@ export const FLOWS = paresseux({
     multi: { slots: (p) => p.participants, idOf: (r) => r.id, replace: (p, parts) => ({ ...p, participants: parts }) },
     rolled: (r) => !!r.result,
     actor: (s, r) => porteurParId(s, r.id),
+    malus: (s, r, actor) => (actor ? malusDeLaLigne(coupDeLEnfonceur(actor, r, catalogueDu(s)).ligne, catalogueDu(s)) : undefined),
     resolve: (s, r, actor, _get, forced, p) => {
       if (!actor || !p) return null;
       const cat = catalogueDu(s);
-      const arme = armeDEnfoncement(actor, r, cat);
-      const teste = testDEnfoncement(actor, arme, cat);
-      const jet: JetDeTest = { porteur: actor.id, teste };
-      const ligne = rollLine({ actor, test: teste, difficulty: 'intermediaire' }, cat);
+      const { jet, ligne } = coupDeLEnfonceur(actor, r, cat);
       if (forced) {
         // Résilience « Je ne faillirai pas ! » : DR maximal (dé MEILLEUR) → dégâts max (LDB 17 l.68).
         const f = forcedTR(jet, bestForcedRoll(ligne.target), cibleDe(ligne), { plancher: 1 }, undefined, undefined, cat);
@@ -1767,20 +1794,10 @@ export const FLOWS = paresseux({
     key: 'pendingDisengage',
     rolled: (p) => !!p.result,
     actorId: (p) => p.moverId,
-    // Esquive (lignes d'Esquive de `defenseEnv`, sans attaquant), ou Représentation (Acrobaties), et la source du partant
-    // en Surnombre. LDB 15 l.49 ; CRB 035 l.49
+    malus: (s, p, actor) => (actor ? jetDuDesengagement(s, p, actor).jet.malus : undefined),
     rollActor: (s: Jeu & Partial<CatalogueDeLaPartie>, actor) => {
-      const cat = catalogueDu(s);
-      const enSurnombre = ligneDeRegle('desengagement', 'en-surnombre', undefined, cat);
-      if (enSurnombre && !('sens' in enSurnombre)) throw new Error('Règle « desengagement » : la rangée « en-surnombre » en vigueur n’est pas une source de Désavantage.');
-      const sources = enSurnombre && s.battle && surnombreSubi(s.battle.combatants, actor, cat) ? [enSurnombre] : [];
-      if (!s.pendingDisengage?.parAcrobaties) {
-        const { parade, esquive } = defenseEnv(s, actor, undefined, undefined);
-        const { jet, cible, base, modsDR } = testDuDefenseur(actor, 'esquive', { parade, esquive: [...esquive, ...sources] }, undefined, undefined, undefined, cat);
-        return { ...jeterLeDe(jet, jeterAuDe(cat), avecDR(cible, sommeDesDRComptes(cible, modsDR)), undefined, undefined, cat), base };
-      }
-      const sujet = { skill: ACROBATIES };
-      return { ...jetDeLaLigne({ porteur: actor.id, teste: sujet }, rollLine({ actor, test: sujet, difficulty: 'intermediaire', sources }, cat), cat), base: skillBaseValue(actor, sujet, cat) };
+      const { jet, cible, base } = jetDuDesengagement(s, garanti(s.pendingDisengage, actor.id, 'désengagement en cours'), actor);
+      return { ...jeterLeDe(jet, jeterAuDe(catalogueDu(s)), cible, undefined, undefined, catalogueDu(s)), base };
     },
     teste: (actor, s) => designeGaranti(testeDuDesengagement(actor, !!s.pendingDisengage?.parAcrobaties, catalogueDu(s)), actor.id),
     actorTR: (p) => p.def, putActorTR: (tr) => ({ def: tr }),
@@ -2012,12 +2029,13 @@ export const FLOWS = paresseux({
     rolled: (p) => !!p.result,
     actor: (s, p) => porteurParId(s, p.singerId),
     caps: { forcer: true },
+    malus: (s, _slot, actor) => (actor ? malusDeLaLigne(ligneDeLaChanson(actor, catalogueDu(s)), catalogueDu(s)) : undefined),
     resolve: (s, p, actor) => p.shantyId && actor // chanson non choisie → pas de jet
-      ? { result: jetPose(jetDeLaLigne({ porteur: actor.id, teste: TEST_DE_CHANSON }, rollLine({ actor, test: TEST_DE_CHANSON, difficulty: 'intermediaire' }, catalogueDu(s)), catalogueDu(s))) }
+      ? { result: jetPose(jetDeLaLigne({ porteur: actor.id, teste: TEST_DE_CHANSON }, ligneDeLaChanson(actor, catalogueDu(s)), catalogueDu(s))) }
       : null,
     outcome: (p) => testOutcome(p.result),
     // Chance/Résilience GLOBALES via la lentille `result` (LDB 17) : +1 DR = +1 min de chant (MDG 09 l.38, durée ∝ DR).
-    lens: resultRollLens((_p, actor, s) => cibleDe(rollLine({ actor, test: TEST_DE_CHANSON, difficulty: 'intermediaire' }, catalogueDu(s ?? {}))), TEST_DE_CHANSON),
+    lens: resultRollLens((_p, actor, s) => cibleDe(ligneDeLaChanson(actor, catalogueDu(s ?? {}))), TEST_DE_CHANSON),
   }),
 
   /** Activité (LDB 23 interlude / EDOC voyage / MDG mer) : Test de Compétence dont l'issue est appliquée par

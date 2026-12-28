@@ -34,6 +34,8 @@ import { resolveManeuver } from './combatManeuvers';
 import { PASSE } from './laissezPasser.testkit';
 import { TEST_DE_CHANSON } from './shipCrew';
 import { ligneDuRole } from './shipManeuver';
+import { porteurParId } from './monde/combatants';
+import { fermeturesDuFlux } from './verbesOuverts';
 import { frequenceDuDe } from './frequenceDuDe.testkit';
 import { previewCast } from './combat/apercu';
 import { hitProbability } from './monde/aiSpellValue';
@@ -49,9 +51,10 @@ const TALENT_AU_DR: Talent = {
 };
 const TALENT_A_L_AVANTAGE: Talent = { ...TALENT_AU_DR, id: 'a-l-avantage', label: 'a-l-avantage', test: { matches: [{ skill: { id: 'escalade' }, donne: 'avantage' }] } };
 const TALENT_HORS_COMBAT: Talent = { ...TALENT_AU_DR, id: 'hors-combat', label: 'hors-combat', test: { matches: [{ skill: { id: 'escalade' }, when: { kind: 'not', of: { kind: 'roundDeCombat' } } }] } };
+const TALENT_SANS_MALUS: Talent = { ...TALENT_AU_DR, id: 'sans-malus', label: 'sans-malus', test: null, combat: { sansMalusParSeance: true } };
 const CATALOGUES: Record<Coeur, Catalogue> = {
-  '4e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_HORS_COMBAT] }, JEU_DE_TEST.composition),
-  '5e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_A_L_AVANTAGE, TALENT_HORS_COMBAT] }, JEU_DE_TEST_5E.composition),
+  '4e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_HORS_COMBAT, TALENT_SANS_MALUS] }, JEU_DE_TEST.composition),
+  '5e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_A_L_AVANTAGE, TALENT_HORS_COMBAT, TALENT_SANS_MALUS] }, JEU_DE_TEST_5E.composition),
 };
 const PRIERE = { id: 'temoin', label: 'Témoin', ecole: 'Béni', family: 'beni', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 } } as never;
 const COMPETENCES = ['escalade', 'commandement', 'priere', 'corps-a-corps', 'guerison'] as const;
@@ -429,7 +432,17 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le dé jeté lit les DR que s
     subir(pions[qui], portee);
     return { banc, ...pions };
   };
-  type Joue = (portee: Portee | null) => Issue;
+  type Joue = (portee: Portee | null, leve?: true) => Issue;
+  /** Lance le jet `flux` de `id` au dé 23, ses malus levés d'abord quand `leve`. */
+  const lancer = (banc: Banc, flux: 'soins' | 'chansonDeMarin' | 'enfoncerLaPorte' | 'desengagement', id: string, leve?: true, rangee?: string): void => {
+    if (leve) {
+      porteurParId(banc.getState(), id)!.talents = [{ talentId: 'sans-malus', times: 1 }];
+      expect(fermeturesDuFlux(banc.getState(), flux, rangee).jouerSansMalus, 'la levée s’offre').toBeNull();
+      banc.getState().jetJouerSansMalus(flux, rangee);
+    }
+    imposerLesD100(23, 23);
+    banc.getState().jetLancer(flux, rangee);
+  };
   const SITES_DU_DE: Record<string, [NonNullable<Portee['characteristic']>, Joue]> = {
     'Test sans pilote': ['force-mentale', (portee) => {
       const { banc, E } = combat('E', portee);
@@ -455,22 +468,20 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le dé jeté lit les DR que s
       expect(result!.oppose.drComptes ?? 0, 'la ligne et son dé').toBe(ligne.modsDR?.reduce((n, l) => n + l.dr, 0) ?? 0);
       return lu(result!.oppose);
     }],
-    soin: ['intelligence', (portee) => {
+    soin: ['intelligence', (portee, leve) => {
       const h = porteur(0, { items: [{ uid: 'b', label: 'Bandage', trappingId: 'bandages', kind: 'misc', enc: 0, equipped: false, qualities: [] }] });
       subir(h, portee);
       const banc = banqueAvec([h, combattantDeTest({ kind: 'heros', id: 'patient', wounds: blessuresDeBase(24, 2) })], coeur, true);
       banc.getState().ouvrirLeMedecin('patient');
-      imposerLesD100(23);
-      banc.getState().jetLancer('soins');
+      lancer(banc, 'soins', 'h', leve);
       return lu(banc.getState().pendingHeal!);
     }],
-    'Chanson de marin': ['sociabilite', (portee) => {
+    'Chanson de marin': ['sociabilite', (portee, leve) => {
       const h = porteur(0, { skills: [{ ...TEST_DE_CHANSON.skill, advances: 1, characteristic: 'sociabilite' }] });
       subir(h, portee);
       const banc = banqueAvec([h], coeur, true);
       banc.setState({ pendingShanty: { shipId: 'navire', singerId: 'h', shantyId: 'tous-a-la-vigie', result: null } });
-      imposerLesD100(23);
-      banc.getState().jetLancer('chansonDeMarin');
+      lancer(banc, 'chansonDeMarin', 'h', leve);
       return lu(banc.getState().pendingShanty!.result!);
     }],
     'rôle d’équipage': ['initiative', (portee) => {
@@ -500,23 +511,21 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le dé jeté lit les DR que s
       if (!etape.teste || etape.target == null) throw new Error('étape sans Test');
       return lu(jeterLEtape(jetDeLEtape({ ...etape, teste: etape.teste }), { ...etape, target: etape.target }, 23));
     }],
-    'porte enfoncée': ['capacite-de-combat', (portee) => {
+    'porte enfoncée': ['capacite-de-combat', (portee, leve) => {
       const { banc, H } = combat('H', portee);
       banc.getState().enfoncerLaPorte({ label: 'Porte', doorBE: 0, doorB: 90, heroIds: [H.id] });
-      imposerLesD100(23);
-      banc.getState().jetLancer('enfoncerLaPorte', H.id);
+      lancer(banc, 'enfoncerLaPorte', H.id, leve, H.id);
       const { sl, target, roll } = banc.getState().pendingForceDoor!.participants[0].result as { sl: number; target: number; roll: number };
       return { success: coeur === '4e' ? roll <= target : sl >= 0, sl };
     }],
-    ...Object.fromEntries([false, true].map((parAcrobaties): [string, [NonNullable<Portee['characteristic']>, Joue]] => [`désengagement ${parAcrobaties ? 'par Acrobaties' : 'à l’Esquive'}`, ['agilite', (portee) => {
+    ...Object.fromEntries([false, true].map((parAcrobaties): [string, [NonNullable<Portee['characteristic']>, Joue]] => [`désengagement ${parAcrobaties ? 'par Acrobaties' : 'à l’Esquive'}`, ['agilite', (portee, leve) => {
       const { banc, H, E } = combat('H', portee);
       H.engagedWith = [E.id]; E.engagedWith = [H.id];
       donnerUnTourNeuf(banc, H.id);
       banc.getState().rompreLEngagement();
       const p = banc.getState().pendingDisengage!;
       banc.setState({ pendingDisengage: parAcrobaties ? { ...p, parAcrobaties } : p });
-      imposerLesD100(23, 23);
-      banc.getState().jetLancer('desengagement');
+      lancer(banc, 'desengagement', H.id, leve);
       const def = banc.getState().pendingDisengage!.def!;
       expect(lu(evaluateTest(def.roll, cibleBrute(def), def.base, undefined, cat)), 'le dé relu garde ses DR').toEqual(lu(def));
       return lu(def);
@@ -529,5 +538,10 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le dé jeté lit les DR que s
     expect(nu.success, 'prémisse : le dé réussit sans l’effet').toBe(true);
     const sousLEffet = { success: coeur === '4e' || nu.sl >= 4, sl: nu.sl - 4 };
     expect([joue({ characteristic }), joue({}), joue({ characteristic: 'force' })]).toEqual([sousLEffet, sousLEffet, nu]);
+  });
+
+  it.each(['soin', 'Chanson de marin', 'porte enfoncée', 'désengagement par Acrobaties', 'désengagement à l’Esquive'])('%s : joué sans modificateur négatif, il ne perd plus ces DR (CRB 021 l.652)', (site) => {
+    const [characteristic, joue] = SITES_DU_DE[site];
+    expect(joue({ characteristic }, true)).toEqual(joue(null));
   });
 });
