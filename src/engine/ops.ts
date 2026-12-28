@@ -1181,7 +1181,7 @@ export interface OpsCtx {
   formeChoisie?: string;
   /** EXPOSITION corruptrice (op `corruptionExposure`) de `cible` à `source`, tout abri laissé au crochet — fourni par
    *  `noyau/corruptionFlow.crochetsDeCorruption`. Sans crochet, l'op dit le Test dû (jalon `corruption`) sans le jouer. */
-  onCorruptionExposure?: (cible: Combatant, source: SourceDExposition, nature: NatureDInfluence, difficulty?: Difficulty) => EntreeDuJournal[];
+  onCorruptionExposure?: (cible: Combatant, source: SourceDExposition, nature: NatureDInfluence, difficulty: Difficulty | undefined, sortie: Applique) => void;
   /** Libellé de la source (sort/table) — ActiveEffect.label + journal ; se LIT par `nomDeSource`. */
   label?: string;
   /** ENTITÉ SOURCE des ops en cours (sort, talent, trait, objet, maladie, mutation…) — marquée sur TOUT
@@ -1355,7 +1355,7 @@ export interface OpsCtx {
   incantationCritique?: boolean;
   /** Gain de Corruption de `cible` AVEC seuil → mutation (`noyau/corruptionFlow.crochetsDeCorruption`) ;
    *  sans hook, l'op `corruption` incrémente simplement le compteur. */
-  onCorruption?: (cible: Combatant, n: number, suite: SuiteDeCorruption) => Applique;
+  onCorruption?: (cible: Combatant, n: number, suite: SuiteDeCorruption, sortie: Applique) => void;
   /** Perte de Blessures hors d'un coup, ou touche sans jet propre (`PerteHorsCoup.touche`) (`noyau/combat/perteHorsCoup.crochetsDeBlessure`), suivie de ses Blessures critiques ;
    *  rend les Blessures perdues. Absent, `perteSansCritique`. LDB 18 l.17 ; CRB 038 l.9 */
   onPerteHorsCoup?: (cible: Combatant, perte: PerteHorsCoup, sortie: Applique) => number;
@@ -2828,9 +2828,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         } else if (dUnSort(ctx) && !recoitLaCorruption(target, cat, true)) {
           break;
         } else if (ctx.onCorruption) {
-          absorber(ctx.onCorruption(target, amount, {
+          ctx.onCorruption(target, amount, {
             ...(o.align ? { align: o.align } : {}), ...(o.natureDeLaMutation ? { natureDeLaMutation: o.natureDeLaMutation } : {}), ...(source?.lancer ? { source } : {}),
-          }));
+          }, sortie);
         } else if (recoitLaCorruption(target, cat)) {
           // Sans contexte store (moteur pur, tests unitaires) : simple incrément — align ignoré.
           target.corruption = (target.corruption ?? 0) + amount;
@@ -2872,7 +2872,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const niveau = garanti(o.niveau, 'corruptionExposure', 'niveau de l’Exposition');
         if (dUnSort(ctx) && !recoitLaCorruption(target, cat, true)) break;
         if (ctx.onCorruptionExposure) {
-          lines.push(...ctx.onCorruptionExposure(target, { niveau, ...(o.surEchec === undefined ? {} : { surEchec: o.surEchec }), ...(o.mutation && { mutation: o.mutation.id }), entite: ctx.source, auteurId: ctx.auteurId, sort: ctx.sortDuContrecoup ?? ctx.sourceSpellId, ...(o.align ? { align: o.align } : {}), ...(ctx.label !== undefined && { origine: ctx.label }) }, garanti(o.nature, 'corruptionExposure', 'nature de l’Influence'), o.difficulty));
+          ctx.onCorruptionExposure(target, { niveau, ...(o.surEchec === undefined ? {} : { surEchec: o.surEchec }), ...(o.mutation && { mutation: o.mutation.id }), entite: ctx.source, auteurId: ctx.auteurId, sort: ctx.sortDuContrecoup ?? ctx.sourceSpellId, ...(o.align ? { align: o.align } : {}), ...(ctx.label !== undefined && { origine: ctx.label }) }, garanti(o.nature, 'corruptionExposure', 'nature de l’Influence'), o.difficulty, sortie);
           break;
         }
         const level = easeExposure(niveau, corruptionEaseSteps(target));

@@ -47,7 +47,7 @@ export function jetDeScene(z: Zones, question: string, d: DessinsDeLHote): strin
   const corps = z['fenetre.corps'] ?? [], testeurs = testeursDe(z), courant = testeurs.find((x) => TENU.has(x.jet.id)) ?? courantDe(testeurs);
   const [entites, puces, lignes] = [de(corps, 'entite'), de(corps, 'puce').filter((p) => !TUS.test(p.id)), de(corps, 'ligne').filter((l) => !TUS.test(l.id))];
   const [tenant, ...presents] = entites.filter((e) => /^(heros|autre)\//.test(e.id)), duTenant = tenant?.elements ?? [];
-  const jet = courant?.jet, qui = jet?.combattant ?? tenant?.id.split('/')[1] ?? null, nom = (jet && quiJette(jet)) || tenant?.nom || '';
+  const jet = courant?.jet, qui = jet?.combattant ?? duTenant.find((e) => e.type === 'portrait')?.combattant ?? null, nom = (jet && quiJette(jet)) || tenant?.nom || '';
   const tombe = !!jet && jet.resultat !== null, tranche = lignes.find((l) => l.id === 'verdict');
   const issue = tranche ? { texte: tranche.texte, ton: tranche.ton } : tombe && jet.verdict ? { texte: majuscule(jet.verdict), ton: jet.ton } : null;
   const enjeux = enjeuxDe(corps);

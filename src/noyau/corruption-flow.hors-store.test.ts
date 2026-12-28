@@ -21,7 +21,7 @@ import { jetsEnVue } from './jetsEnVue';
 import { faitsDe } from '../engine/faits';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { nomDe } from '../engine/nom';
-import { entreeDeFait } from '../engine/faits';
+import { type Applique, entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import {
   corruptionGain,
@@ -115,7 +115,9 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
     banc.setState({ catalogue: catalogueDeCorruption({ 'skills.json': COMPETENCES_DE_CORRUPTION }), battle: { combatants: [npc], log: [] } as never });
     const { onCorruptionExposure } = crochetsDeCorruption(banc.getState, banc.setState);
 
-    expect(onCorruptionExposure(npc, { niveau: 'mineure', auteurId: null }, 'spirituelle')).toEqual([]);
+    const sortie: Applique = [];
+    onCorruptionExposure(npc, { niveau: 'mineure', auteurId: null }, 'spirituelle', undefined, sortie);
+    expect(sortie).toEqual([]);
     expect(banc.getState().battle!.log.map((e) => e.entree).find((e) => e.sorte === 'jet')).toMatchObject({ camp: { cible: 70 } });
     expect(corruptionDue(banc.getState())).toBeNull();
   });
@@ -173,7 +175,9 @@ describe('le Test de Corruption dû s’annonce par le jalon `corruption` (#7074
   it('le crochet, porteur tenu : la fenêtre s’ouvre et le jalon `exposition` l’annonce', () => {
     const { a, party } = party2();
     banc.setState({ party });
-    expect(crochetsDeCorruption(banc.getState, banc.setState).onCorruptionExposure(a, { niveau: 'mineure', auteurId: null }, 'physique')).toEqual([jalonDExposition(a, 'mineure')]);
+    const sortie: Applique = [];
+    crochetsDeCorruption(banc.getState, banc.setState).onCorruptionExposure(a, { niveau: 'mineure', auteurId: null }, 'physique', undefined, sortie);
+    expect(sortie).toEqual([jalonDExposition(a, 'mineure')]);
     expect(corruptionDue(banc.getState())).toMatchObject({ heroId: a.id, niveau: 'mineure' });
   });
 
@@ -234,12 +238,14 @@ describe('le Test de Corruption dû s’annonce par le jalon `corruption` (#7074
 
     it('porteur que personne ne tient : le Test se joue sans fenêtre, comme par le crochet', () => {
       const ennemi = () => combattantDeTest({ id: 'e', label: 'Kurt', kind: 'ennemi', followsCharacterRules: true });
+      const auCombat = (b: Banc) => b.getState().battle!.log.map((e) => e.entree);
       const surLaBataille = (b: Banc, e: Combatant) => {
         b.setState({ battle: { combatants: [e], log: [] } as never });
         b.getState().ensemencerLeTirage(21);
       };
       surLaBataille(banc, ennemi());
-      const tranche = jouer('e', 'mineure');
+      jouer('e', 'mineure');
+      const tranche = auCombat(banc);
       expect(corruptionDue(banc.getState())).toBeNull();
       expect(tranche.length, 'l’oracle n’est pas vide').toBeGreaterThan(0);
 
@@ -247,8 +253,8 @@ describe('le Test de Corruption dû s’annonce par le jalon `corruption` (#7074
       jumeau.setState({ catalogue: banc.getState().catalogue, party: [], journal: [], pendingCascade: null, suspendedCascades: [] });
       const e = ennemi();
       surLaBataille(jumeau, e);
-      crochetsDeCorruption(jumeau.getState, jumeau.setState).onCorruptionExposure(e, { niveau: 'mineure', auteurId: null }, 'physique');
-      expect(tranche).toEqual(jumeau.getState().journal);
+      crochetsDeCorruption(jumeau.getState, jumeau.setState).onCorruptionExposure(e, { niveau: 'mineure', auteurId: null }, 'physique', undefined, []);
+      expect(tranche).toEqual(auCombat(jumeau));
       expect(actorIn(banc.getState(), 'e')!.corruption ?? 0).toEqual(actorIn(jumeau.getState(), 'e')!.corruption ?? 0);
     });
   });

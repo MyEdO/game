@@ -14,7 +14,7 @@ import { t } from '../../../src/i18n';
 import { garanti } from '../../../src/lib/garanti';
 import * as ecranDeCombat from '../../../hotes/pions/ecranDeCombat';
 import { lire, livrer, pagesEnLigne } from '../../../hotes/pions/enLigne.testkit';
-import { basculer } from '../../../hotes/pions/ecranDeCombat.testkit';
+import { cliquer } from '../../../hotes/pions/ecranDeCombat.testkit';
 import { AUX_ORDRES } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { pageDeCampagne } from '../../../hotes/pions/pageDeCampagne';
 import { malepierre, OUVERTURE, REGLAGE_DU_TOUR } from '../contenu';
@@ -141,8 +141,11 @@ async function faireJouer(joueurs: readonly Joueur[], encore: () => boolean, vit
 /** Met la table en Auto-combat : Marc, l'hôte, le règle dans les options de son combat ; à la table, il l'avait déjà réglé. */
 const enAuto = (marc: Joueur): void => {
   const ecran = marc.combat();
-  if (ecran) basculer(ecran, 'auto');
-  else reglerUnePreference(null, 'combat-cadence', 'auto');
+  if (!ecran) {
+    reglerUnePreference(null, 'combat-cadence', 'auto');
+    return;
+  }
+  for (const sel of ['.combat-tete [data-geste="menu"]', '[data-pause="options"]', '[data-geste="section/combat"]', '[data-id="preference/combat-cadence/auto"]', '[data-pause="fermer"]']) cliquer(ecran.querySelector(sel)!);
 };
 
 describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', () => {

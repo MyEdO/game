@@ -534,8 +534,8 @@ describe('(viii) un contexte que la reprise ne saurait pas rebâtir REFUSE de se
   it('`onCorruptionExposure` se porte et se rebâtit après un aller-retour JSON : le Test d’Exposition s’ouvre chez sa cible (LDB 19 l.29)', () => {
     banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       party: [marin('h1', { kind: 'heros' } as Partial<Combatant>)] });
-    const porte = JSON.parse(JSON.stringify(porterOpsCtx({ auteurId: null, idNeuf: idsDeTest, onCorruptionExposure: () => [] })));
-    ctxRepris(banc.getState, banc.setState, porte)!.onCorruptionExposure!(banc.getState().party[0], { niveau: 'mineure', auteurId: null }, 'physique');
+    const porte = JSON.parse(JSON.stringify(porterOpsCtx({ auteurId: null, idNeuf: idsDeTest, onCorruptionExposure: () => {} })));
+    ctxRepris(banc.getState, banc.setState, porte)!.onCorruptionExposure!(banc.getState().party[0], { niveau: 'mineure', auteurId: null }, 'physique', undefined, []);
     expect(corruptionDue(banc.getState())).toMatchObject({ heroId: 'h1', niveau: 'mineure', nature: 'physique' });
   });
 

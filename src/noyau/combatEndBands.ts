@@ -19,6 +19,7 @@
 import type { Applique } from '../engine/faits';
 import type { Combatant } from '../engine/types';
 import { denouerLaRangee, type CascadeApplier } from './cascade';
+import { journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
 import type { Get, Set as SetState } from './flowTypes';
 import { porteurParId } from './monde/combatants';
@@ -119,7 +120,7 @@ export function bandesReunies(tenue: CascadeStep, neuve: CascadeStep): BuiltCasc
  * calque de `bandeDeNuit`. Une étape sans rangées RENONCE (fail-closed) : un jet de bilan de combat
  * ne s'applique qu'en bande.
  *
- * Aucune `applique` d'étape : les lignes partent au journal PAR RANGÉE (`denouerLaRangee`, `row.outcome` les rend
+ * Aucune `applique` d'étape : les lignes partent PAR RANGÉE au journal du combat qui se joue, sinon à celui de la partie (`denouerLaRangee`, `row.outcome` les rend
  * dans la fenêtre), jamais en bloc d'étape — deux porteurs ne partagent pas une issue.
  */
 export function bandeDeFinDeCombat(
@@ -130,7 +131,9 @@ export function bandeDeFinDeCombat(
     for (const row of step.participants) {
       const hero = porteurParId(get(), row.id);
       if (!hero || !row.result) { row.outcome = []; continue; }
-      for (const l of denouerLaRangee(row, rowFn(get, set, step, row, hero, combatEndRowMeta(step, row)))) get().ecrireAuJournal(l.entree);
+      const entrees = denouerLaRangee(row, rowFn(get, set, step, row, hero, combatEndRowMeta(step, row))).map((l) => l.entree);
+      if (get().battle?.over) get().ecrireAuJournal(entrees, hero.id);
+      else journaliser(get, set, entrees, 'information', { actorId: hero.id });
     }
     set(touchActors(get()));
     return {};

@@ -86,7 +86,7 @@ describe('sans pilote', () => {
     const m = malade({ aiControlled: true, characteristics: { endurance: 1, 'force-mentale': 1 } });
     banc.setState({ party: [m], journal: [] });
     seedBattleRng(1);
-    crochetsDeCorruption(banc.getState, banc.setState).onCorruptionExposure(m, { niveau: 'mineure', auteurId: null }, 'physique');
+    crochetsDeCorruption(banc.getState, banc.setState).onCorruptionExposure(m, { niveau: 'mineure', auteurId: null }, 'physique', undefined, []);
     const { journal } = banc.getState();
     expect(jetsDe(journal, 'resistance')[0]).toMatchObject({ reussi: false });
     expect(sonnes(journal)).toHaveLength(1);

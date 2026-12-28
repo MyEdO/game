@@ -30,6 +30,8 @@ beforeEach(() => { banc = ouvrirLeBanc(); banc.getState().ensemencerLeTirage(7);
 const get = () => banc.getState();
 const arme = (id: string): Weapon => weaponFromItem(itemFromTrappingById(id, idsDeTest)!);
 const combattant = (id: string): Combatant => get().battle!.combatants.find((c) => c.id === id)!;
+/** Ce que dit le journal du combat. */
+const auCombat = () => get().battle!.log.map((e) => e.entree);
 const EXPOSITION = { op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' } as const;
 
 /** Un héros du groupe et un ennemi en combat. */
@@ -87,16 +89,18 @@ describe('Exposition à la Corruption en combat — LDB 19 l.29', () => {
     expect(corruptionsDues(get()).slice(1)).toEqual([expect.objectContaining({ heroId: H.id, ...PENDING_MINEURE })]);
   });
 
-  it('PNJ personnage sans siège : le Test se joue sans modale, sa ligne de dé au journal, le gain suit la table', () => {
+  it('PNJ personnage sans siège : le Test se joue sans modale, sa ligne de dé puis son gain au journal du combat, le gain suit la table', () => {
     const { H, E } = setup();
     Object.assign(combattant(E.id), { followsCharacterRules: true, corruption: 0 });
-    banc.setState({ journal: [] });
     frapper('onHit', H, combattant(E.id), arme('pistolet-a-malepierre'));
     expect(corruptionDue(get())).toBeNull();
-    const trace = get().journal.find((e) => jetDe({ skill: 'resistance' }, { nom: E.label }).asymmetricMatch(e));
-    expect(trace, JSON.stringify(get().journal)).toBeTruthy();
-    const echec = trace!.sorte === 'jet' && !trace!.reussi;
-    expect(combattant(E.id).corruption ?? 0).toBe(echec ? 1 : 0);
+    const dits = auCombat();
+    const rang = dits.findIndex((e) => jetDe({ skill: 'resistance' }, { nom: E.label }).asymmetricMatch(e));
+    const trace = dits[rang];
+    expect(trace, JSON.stringify(dits)).toBeTruthy();
+    const gain = trace.sorte === 'jet' && !trace.reussi ? 1 : 0;
+    expect(combattant(E.id).corruption ?? 0).toBe(gain);
+    expect(dits.slice(rang + 1)).toEqual(gain ? [expect.objectContaining({ fait: expect.objectContaining({ genre: 'corruption', cible: E.id, valeur: gain }) })] : []);
   });
 
   it('ennemi personnage tenu par le siège MJ : la modale s’ouvre chez lui', () => {
@@ -144,11 +148,10 @@ describe('Exposition à la Difficulté imprimée par la source (ZI 13 l.197, l.2
   it('PNJ personnage sans siège blessé par un canon ratling : le Test sans pilote est Accessible (+20)', () => {
     const { H, E } = setup();
     Object.assign(combattant(E.id), { followsCharacterRules: true, corruption: 0 });
-    banc.setState({ journal: [] });
     frapper('onHit', H, combattant(E.id), arme('canon-ratling'));
     expect(corruptionDue(get())).toBeNull();
-    expect(get().journal, JSON.stringify(get().journal)).toContainEqual(expect.objectContaining({
-      sorte: 'jet', camp: expect.objectContaining({ nom: E.label, sujet: { teste: { skill: expect.objectContaining({ id: 'resistance' }) }, difficulte: 'accessible' } }),
+    expect(auCombat()).toContainEqual(expect.objectContaining({
+      sorte: 'jet', camp: expect.objectContaining({ nom: E.label, sujet: expect.objectContaining({ teste: { skill: expect.objectContaining({ id: 'resistance' }) }, difficulte: 'accessible' }) }),
     }));
   });
 

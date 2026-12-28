@@ -956,7 +956,7 @@ describe("op:'corruptionExposure' — Test d'Exposition (LDB 19 l.29)", () => {
   it('avec ctx.onCorruptionExposure : le hook reçoit la CIBLE de l’op, le niveau de la source avant tout abri et la nature', () => {
     const c = hero({ activeEffects: [{ label: 'Abri', bonus: 0, duration: { scale: 'permanent' }, corruptionEase: 1 }] });
     const seen: unknown[] = [];
-    const lines = applyOps(c, [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, onCorruptionExposure: (cible, { niveau }, nature) => { seen.push([cible, niveau, nature]); return [entreeDeNarration(fixtureText('ouvert'))]; },
+    const lines = applyOps(c, [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, onCorruptionExposure: (cible, { niveau }, nature, _, sortie) => { seen.push([cible, niveau, nature]); sortie.push(entreeDeNarration(fixtureText('ouvert'))); },
     });
     expect(seen).toEqual([[c, 'mineure', 'physique']]);
     expect(lines).toEqual([entreeDeNarration(fixtureText('ouvert'))]);
@@ -973,7 +973,7 @@ describe("op:'corruption' amount négatif — Absolution (LDB 19 l.167-182, #97 
   it('décrément direct plancher 0, sans passer par ctx.onCorruption (aucun seuil/mutation déclenché)', () => {
     const c = hero({ corruption: 3 });
     let onCorruptionCalls = 0;
-    const lines = applyOps(c, [{ op: 'corruption', amount: -2 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, onCorruption: () => { onCorruptionCalls++; return [entreeDeNarration(fixtureText('ne devrait jamais apparaître'))]; },
+    const lines = applyOps(c, [{ op: 'corruption', amount: -2 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, onCorruption: () => { onCorruptionCalls++; },
     });
     expect(c.corruption).toBe(1);
     expect(onCorruptionCalls).toBe(0);
@@ -990,7 +990,7 @@ describe("op:'corruption' amount négatif — Absolution (LDB 19 l.167-182, #97 
   it('amount positif : passe par ctx.onCorruption, qui reçoit la CIBLE de l’op', () => {
     const c = hero();
     const seen: unknown[] = [];
-    applyOps(c, [{ op: 'corruption', amount: 2 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, onCorruption: (cible, n) => { seen.push([cible, n]); return [entreeDeNarration(fixtureText('gain'))]; },
+    applyOps(c, [{ op: 'corruption', amount: 2 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, onCorruption: (cible, n) => { seen.push([cible, n]); },
     });
     expect(seen).toEqual([[c, 2]]);
     expect(c.corruption ?? 0).toBe(0); // le hook gère le total lui-même (store) — non simulé ici

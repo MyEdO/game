@@ -31,8 +31,8 @@ export const testeursDe = (z: Zones): Testeur[] => [
   ...(z['groupe.heros'] ?? []).flatMap((h) => de(h.elements, 'jet').map((jet) => ({ h, jet: { ...jet, qui: jet.qui ?? h.nom }, gestes: h.elements.filter(estUnGeste) }))),
   ...de(z['fenetre.corps'] ?? [], 'jet').map((jet) => ({ h: null, jet: { ...jet, qui: quiJette(jet) }, gestes: [] })),
 ];
-/** Celui dont le Test se joue : le premier dont un geste s'offre, le premier sans dé, sinon le dernier. */
-export const courantDe = (ts: readonly Testeur[]): Testeur | undefined => ts.find((t) => t.gestes.some((e) => e.type !== 'bouton' || e.refus === null)) ?? ts.find((t) => t.jet.resultat === null) ?? ts[ts.length - 1];
+/** Celui dont le Test se joue : celui qui porte le geste attendu, le premier dont un geste s'offre, le premier sans dé, sinon le dernier. */
+export const courantDe = (ts: readonly Testeur[]): Testeur | undefined => ts.find((t) => t.gestes.some((e) => e.type === 'bouton' && e.focus)) ?? ts.find((t) => t.gestes.some((e) => e.type !== 'bouton' || e.refus === null)) ?? ts.find((t) => t.jet.resultat === null) ?? ts[ts.length - 1];
 
 /** La bande des Tests de `ts` au large de la fenêtre, celui de `t` en lumière : le Test qu'ils passent, une case par
  *  testeur, ce qu'il joue et ce qu'il décide. */

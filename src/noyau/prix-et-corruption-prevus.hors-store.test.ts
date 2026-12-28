@@ -62,7 +62,7 @@ describe('la fenêtre de Corruption prévoit le gain que sa validation applique 
   function valideEtCompare(h: Combatant, prevu: FaitDeCorruption): void {
     const avant = h.corruption ?? 0;
     get().jetValider('cascade');
-    expect(get().journal, 'le fait prévu est celui que l’application journalise').toContainEqual(expect.objectContaining({ sorte: 'fait', fait: prevu }));
+    expect(get().battle?.log.map((e) => e.entree) ?? get().journal, 'le fait prévu est celui que l’application journalise').toContainEqual(expect.objectContaining({ sorte: 'fait', fait: prevu }));
     expect(h.corruption ?? 0).toBe('total' in prevu ? prevu.total : avant);
   }
 

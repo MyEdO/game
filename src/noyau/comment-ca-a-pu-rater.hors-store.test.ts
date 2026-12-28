@@ -445,7 +445,7 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
   type LeBanc = ReturnType<typeof ouvrirLeBanc>;
   /** Le niveau de chaque Exposition due, le slot puis la file ; `seuil` pour un Test de seuil. */
   const dues = ({ getState }: LeBanc) => corruptionsDues(getState()).flatMap((p) => (p ? [[p.heroId, p.niveau ?? 'seuil']] : []));
-  const exposer = (banc: LeBanc, h: Combatant, level: 'moderee' | 'majeure') => crochetsDeCorruption(banc.getState, banc.setState).onCorruptionExposure(h, { niveau: level, auteurId: null }, 'physique', undefined);
+  const exposer = (banc: LeBanc, h: Combatant, level: 'moderee' | 'majeure') => crochetsDeCorruption(banc.getState, banc.setState).onCorruptionExposure(h, { niveau: level, auteurId: null }, 'physique', undefined, []);
   /** Le coup létal de E, la mort suspendue au Destin. */
   const coupLetal = (banc: LeBanc, H: Combatant, E: Combatant, arme: Weapon = MALEPIERRE) => {
     frapper(banc, E, H, [10, 90], arme);

@@ -178,7 +178,7 @@ describe.each(COEURS)('le jet du porteur, cœur %s', (coeur) => {
       ouvre(banc, banc.getState().battle!.combatants[1]);
       return joue(banc, 'cascadeEnBande', () => corruptionDue(banc.getState())?.roll, 'n');
     };
-    const exposition = (b: Banc, n: Combatant) => { crochetsDeCorruption(b.getState, b.setState).onCorruptionExposure(n, { niveau: 'mineure', auteurId: null }, 'physique'); };
+    const exposition = (b: Banc, n: Combatant) => { crochetsDeCorruption(b.getState, b.setState).onCorruptionExposure(n, { niveau: 'mineure', auteurId: null }, 'physique', undefined, []); };
     const seuil = (b: Banc, n: Combatant) => { gainCorruption(b.getState, b.setState, n, 1); };
     expect([jet(exposition), jet(exposition, BANNISSEMENT), jet(seuil), jet(seuil, BANNISSEMENT)]).toEqual([82, 28, 82, 28]);
   });

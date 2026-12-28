@@ -26,6 +26,7 @@ import { etatDeLaJauge, jaugesTenues, sureteDe, varier, type Jauge } from '../en
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs/enums';
 import { EXPOSURE_LADDER } from '../engine/corruption';
+import type { Applique } from '../engine/faits';
 import type { OpsCtx, SourceDExposition } from '../engine/ops';
 import { crochetsDeCorruption } from './corruptionFlow';
 import type { Jeu } from './etat';
@@ -222,7 +223,6 @@ export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { minute, cle
     const i = retenues.findIndex((r) => r.cible === cible.id);
     if (i < 0) retenues.push({ cible: cible.id, source, nature, difficulty });
     else if (EXPOSURE_LADDER.indexOf(source.niveau) > EXPOSURE_LADDER.indexOf(retenues[i].source.niveau)) retenues[i] = { cible: cible.id, source, nature, difficulty };
-    return [];
   };
   const effet = source.effects[rang], { vessel, catalogue } = get();
   const lignes = applyTriggeredEffects(get, h, [effet], 'onHorloge', { set, now: minute, stacks, affliction, actif, onCorruptionExposure });
@@ -234,10 +234,12 @@ export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { minute, cle
 /** Un Test d'Exposition par cible des Influences `retenues`, tous en une fenêtre. ADE II 04 l.166, l.183 */
 export function jouerLesExpositions(get: Get, set: SetFn, retenues: readonly ExpositionRetenue[]): EntreeDuJournal[] {
   const { onCorruptionExposure } = crochetsDeCorruption(get, set);
-  return retenues.flatMap(({ cible, source, nature, difficulty }) => {
+  const sortie: Applique = [];
+  for (const { cible, source, nature, difficulty } of retenues) {
     const c = porteurParId(get(), cible);
-    return c && !c.dead && !attendSonDestin(get(), c) ? onCorruptionExposure(c, source, nature, difficulty) : [];
-  });
+    if (c && !c.dead && !attendSonDestin(get(), c)) onCorruptionExposure(c, source, nature, difficulty, sortie);
+  }
+  return sortie;
 }
 
 /**
