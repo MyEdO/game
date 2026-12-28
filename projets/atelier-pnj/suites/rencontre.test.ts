@@ -51,7 +51,7 @@ function membres(nom: string): [string | undefined, string][] {
   return (enc?.members ?? []).map((m) => [r.scene.entities.find((x) => x.id === m.entityId.id)?.label, m.side === 'allie' ? 'allie' : 'ennemi']);
 }
 /** Le bouton de l'éditeur du plateau d'id `id`. */
-const boutonDeLEditeur = (racine: HTMLElement, id: string) => racine.querySelector<HTMLElement>(`.placement [data-element="bouton"][data-id="${id}"]`)!;
+const boutonDeLEditeur = (racine: HTMLElement, id: string) => racine.querySelector<HTMLButtonElement>(`.placement [data-element="bouton"][data-id="${id}"]`)!;
 /** Appuie le premier personnage posé de la rencontre gardée `nom` sur le plateau et le relâche à `vers`, sa case d'office. */
 function toucher(racine: HTMLElement, nom: string, vers?: { x: number; y: number }): void {
   const { scene } = rencontresGardees().find((x) => x.nom === nom)!;
@@ -292,18 +292,34 @@ describe('la page Rencontres', () => {
       expect(pions().map((p) => [p.dataset.bulle, p.classList.contains('camp-heros'), p.classList.contains('camp-ennemi'), p.querySelectorAll('svg.figurine').length]))
         .toEqual([['Carrière de test', true, false, 1], ['Profil de test', false, true, 1]]);
       expect([lieu.querySelectorAll('[data-repere], .plateau text, .plateau circle[data-id]').length, lieu.querySelector('.edition-inspecteur'), lieu.querySelector('[data-a="fermer-panneau"]')]).toEqual([0, null, null]);
-      expect(ids('.hud')).toEqual(['rencontre', 'terrain', 'annuler', 'retablir', 'dupliquer', 'terminer', 'aide']);
+      expect(ids('.hud')).toEqual(['rencontre', 'terrain', 'annuler', 'retablir', 'dupliquer', 'terminer', 'jouer', 'aide']);
       expect(ids('.plateau')).toHaveLength(2);
     });
 
     it('les figurines, leurs camps et leurs places sont ceux du combat', () => {
-      const { racine, lieu, pions } = placement();
+      const { racine, pions } = placement();
       const lire = (ps: HTMLElement[]) => ps.map((p) => [p.dataset.id, p.style.left, p.style.top, p.classList.contains('camp-ennemi'), p.querySelector('svg.figurine')!.outerHTML]).sort();
       const places = lire(pions());
-      cliquer(lieu.querySelector<HTMLElement>('[data-id="terminer"]')!);
-      presser(racine, 'jouerLaRencontre');
+      cliquer(boutonDeLEditeur(racine, 'jouer'));
       expect(lire([...racine.querySelectorAll<HTMLElement>('.combat .plateau .pion')])).toEqual(places);
       expect(places).toHaveLength(2);
+    });
+
+    it('« Jouer » y lance le combat, dont on revient à la rencontre ; un camp vide le ferme et dit pourquoi', () => {
+      const { racine, lieu } = placement();
+      cliquer(boutonDeLEditeur(racine, 'jouer'));
+      vi.runAllTimers();
+      const vue = racine.querySelector<HTMLElement>('.vue')!;
+      expect([combatOuvert(), lieu.hidden, lieu.childElementCount, vue.hidden]).toEqual([true, true, 0, true]);
+      quitter(racine.querySelector<HTMLElement>('.combat')!);
+      expect([combatOuvert(), lieu.hidden, vue.hidden, document.activeElement]).toEqual([false, true, false, bouton(racine, 'jouerLaRencontre')]);
+      presser(racine, 'placerSurLePlateau');
+      toucher(racine, 'Duel');
+      cliquer(boutonDeLEditeur(racine, 'pion/ennemi'));
+      const ferme = boutonDeLEditeur(racine, 'jouer');
+      expect([ferme.disabled, texte(lieu, '.edition-pied')]).toEqual([true, expect.stringContaining('Ajoutez au moins un personnage aux alliés pour lancer la rencontre.')]);
+      cliquer(boutonDeLEditeur(racine, 'annuler'));
+      expect(boutonDeLEditeur(racine, 'jouer').disabled).toBe(false);
     });
 
     it('le personnage choisi se nomme, et son inspecteur n’offre que son camp et son retrait', () => {
@@ -325,7 +341,7 @@ describe('la page Rencontres', () => {
       expect([places(), texte(lieu, '.edition-pied')]).toEqual([[{ x: 5, y: 4 }, autre], 'Glissez un personnage sur sa case.']);
     });
 
-    it('dupliquer, retirer, annuler et changer de camp s’écrivent dans la scène ; « Terminé » ramène à la rencontre, qui les relit', () => {
+    it('dupliquer, retirer, annuler et changer de camp s’écrivent dans la scène ; « Retour » ramène à la rencontre, qui les relit', () => {
       const { racine, lieu, pions } = placement(rencontreComposee('Duel', [[CARRIERE, 'allie']]));
       toucher(racine, 'Duel');
       cliquer(boutonDeLEditeur(racine, 'dupliquer'));

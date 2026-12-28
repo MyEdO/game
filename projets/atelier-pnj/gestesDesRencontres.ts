@@ -30,7 +30,7 @@ const nombreLu = (n: number): string => Math.round(n).toLocaleString('fr-FR');
 
 /** Pourquoi la rencontre `r` ne se lance pas, `undefined` si elle se lance : chaque camp a au moins un membre.
  *  MyEdO/game#6549 */
-function refusDeLancer(r: RencontreGardee): string | undefined {
+export function refusDeLancer(r: RencontreGardee): string | undefined {
   const membres = membresDe(r);
   const vides = CAMPS.filter(([camp]) => !membres.some((m) => campDe(m) === camp)).map(([, titre]) => titre.toLowerCase());
   return vides.length ? `Ajoutez au moins un personnage ${vides.length === 2 ? 'à chaque camp' : `aux ${vides[0]}`} pour lancer la rencontre.` : undefined;

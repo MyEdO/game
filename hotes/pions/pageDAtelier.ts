@@ -37,9 +37,10 @@ const HAUTEUR_LIMITE = 0.6 * 283;
 
 type Session = Parameters<typeof monterLEditeurDuPlateau>[1];
 type Scene = PlateauDuProjet['scene'];
-/** La scène d'une rencontre, à placer : le combat qu'elle lance, et ce que l'éditeur en écrit. */
+/** La scène d'une rencontre, à placer : le combat qu'elle lance, ce qui empêche de le jouer, et ce que l'éditeur en écrit. */
 type Rencontre = {
   combat: () => string | null;
+  refus: () => string | undefined;
   edition: () => Session;
   editer: (session: Session) => void;
 };
@@ -360,9 +361,12 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     const { terrain } = projet.pageDesRencontres.donnees().ouverte!;
     cacherLaVue();
     placement.hidden = false;
-    const terminer = () => {
+    const fermer = () => {
       editeur.fermer();
       placement.hidden = true;
+    };
+    const terminer = () => {
+      fermer();
       vue.hidden = false;
       afficher();
       rendreLeFocus('placerSurLePlateau');
@@ -372,12 +376,25 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
       quandEdite: r.editer,
       pions: (session) => pionsDuPlacement(session, r.combat()),
       projet: {
-        zones: (session) => ({
-          'editeur.titre': [ligne('rencontre', nom), ligne('terrain', terrain)],
-          'editeur.presse': [{ ...bouton('terminer', 'Terminé', { type: 'terminer', args: [] }), focus: true }],
-          'editeur.inspecteur': inspecteurDuPion(session, r.combat()),
-        }),
-        jouer: { terminer },
+        zones(session) {
+          const refus = r.refus();
+          return {
+            'editeur.titre': [ligne('rencontre', nom), ligne('terrain', terrain)],
+            'editeur.presse': [
+              bouton('terminer', 'Retour', { type: 'terminer', args: [] }),
+              { ...bouton('jouer', 'Jouer', { type: 'jouer', args: [] }, false, refus ?? null), focus: true },
+            ],
+            'editeur.inspecteur': inspecteurDuPion(session, r.combat()),
+            'editeur.pointee': refus ? [ligne('jouer/refus', refus)] : [],
+          };
+        },
+        jouer: {
+          terminer,
+          jouer() {
+            fermer();
+            jouerLaRencontre();
+          },
+        },
       },
     });
   }

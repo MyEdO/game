@@ -857,7 +857,8 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             Les cadres se renouvellent sans perdre la surface. Les planches de référence passent par
                             `hotes/kit/fichier.ts` et restent dans le stockage local du navigateur via `calquesDEdition.ts`.
                             Pour une rencontre, l'Atelier demande une session `placementDePersonnages`. Le noyau limite
-                            les gestes aux personnages. L'hôte ajoute le nom de la rencontre, son terrain et « Terminé » (`pageDAtelier.ts`).
+                            les gestes aux personnages. L'hôte ajoute le nom de la rencontre, son terrain, « Retour » et
+                            « Jouer » (`pageDAtelier.ts`).
                             La page d'aventure (`hotes/pions/pageDAventure.ts`) garde la position du panorama, pose
                             les aperçus du livre (`bulles.ts`), cadre le groupe sur son plateau (`fondDeGroupe.ts`)
                             et transmet les gestes du carton ouvert ou de la page.
