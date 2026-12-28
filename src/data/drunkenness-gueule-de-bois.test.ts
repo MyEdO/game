@@ -6,7 +6,8 @@
 import { describe, it, expect } from 'vitest';
 import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from './schemas/grammaire/mecanique/typesDesOps';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { issueDeMarge } from '../engine/issueDeTest';

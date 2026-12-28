@@ -10,7 +10,7 @@
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { carteAvecLeNoeud, refusDuNoeud, type WorldMap } from './worldMap';
-import type { OpDeLaTenue } from '../engine/ops';
+import type { OpDeLaTenue } from '../engine/famillesDOps';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Tenant } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';

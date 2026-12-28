@@ -9,7 +9,8 @@ import { z } from 'zod';
 import { listeCle } from './collection-cle';
 import { troupeDeCreaturesSchema } from './effectif';
 import { nommerChamps } from './meta';
-import { enumNomme, maisonSchema } from './valeurs';
+import { enumNomme } from './valeurs/enums';
+import { maisonSchema } from './valeurs/source';
 import { ref, refs } from './ref';
 import { structureDuDomaine } from './interne/domaine';
 
@@ -21,10 +22,10 @@ export type Attitude = z.output<typeof attitudeSchema>;
 export const relationSchema = nommerChamps(z.strictObject({ faction: ref('faction'), attitude: attitudeSchema }), { faction: { label: 'envers' }, attitude: { label: 'attitude' } });
 export type Relation = z.output<typeof relationSchema>;
 
-/** Les Activités d'interlude que la règle optionnelle `regle` ouvre à qui l'accueil refuse. LSS 40 l.9 */
+/** Les Activités d'interlude que la règle optionnelle `rule` ouvre à qui l'accueil refuse. LSS 40 l.9 */
 const exceptionsDAccueilSchema = structureDuDomaine(nommerChamps(
-  z.strictObject({ regle: ref('regleOptionnelle'), activites: refs('activity', { min: 1 }) }),
-  { regle: { label: 'Règle optionnelle' }, activites: { label: 'Activités ouvertes aux autres' } },
+  z.strictObject({ rule: ref('regleOptionnelle'), activites: refs('activity', { min: 1 }) }),
+  { rule: { label: 'Règle optionnelle' }, activites: { label: 'Activités ouvertes aux autres' } },
 ), { raison: 'les exceptions d’un accueil : seul l’accueil d’une faction les déclare', ticket: 7493 });
 
 /** L'accueil des lieux que tient une faction, réservé aux membres de `groupes`, sauf ses `exceptions`. LSS 40 l.7-9 */
@@ -51,7 +52,7 @@ const presentationSchema = structureDuDomaine(nommerChamps(
 /** Une compagnie de départ d'un lieu : son libellé, l'id du profil de compagnie que le jeu déclare, la faction qui la
  *  rallie, l'Ambition de groupe du narratif qu'elle porte (`ambitionId`), sa `presentation`, et, si elle se loue entière, les
  *  semaines qui restent à son contrat (`franche`), 0 : libre, elle n'a pas de faction, et les `hommes` qu'elle amène, ses
- *  membres en plus (`poserLesCompagniesDeDepart`, `noyau/tourDeCampagne.ts`). MyEdO/game#5585 ; MyEdO/game#7020 ; MyEdO/game#7860 */
+ *  membres en plus (`poserLesCompagniesDeDepart`, `noyau/tourDeCampagne/levees.ts`). MyEdO/game#5585 ; MyEdO/game#7020 ; MyEdO/game#7860 */
 export const compagnieDeDepartSchema = structureDuDomaine(nommerChamps(z.strictObject({
   label: z.string(),
   profil: z.string(),

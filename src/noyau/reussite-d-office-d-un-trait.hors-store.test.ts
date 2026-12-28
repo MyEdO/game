@@ -18,7 +18,7 @@ import { drFixe } from '../engine/tests.testkit';
 import type { CharKey, Combatant } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
 import { testScene } from '../scenes/test-fixture';
-import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, SANS_DEROUTE, type Banc, mettreLeMJ } from './banc.testkit';
 import { battleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
 import { heroDuDuel, ouvrirLeCombat } from './combatDeTest.testkit';
@@ -26,6 +26,8 @@ import { resolvePresetCreature } from './monde/resolveursDuNarratif';
 import { spawnEnemy, statblockDeLaCreature, type SpawnExtras } from './monde/spawn';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chancesDuJet, seuilDuJet } from './soldeDuJet';
+import { rangeeOpposee } from './oppositionAuSort.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 const COEURS = ['4e', '5e'] as const;
 const CATALOGUES = tableTotale(COEURS, (coeur) => composerLeJeu({ coeur, regles: SANS_DEROUTE }));
@@ -198,13 +200,14 @@ it('4e : une incantation figée à DR +3 l’emporte de 2 sur un Fabriqué, qui 
   H.pos = { x: 10, y: 10 };
   banc.setState({
     battle: { ...b, combatants: b.combatants.map((c) => (c.id === E.id ? zombie : c.kind === 'ennemi' ? { ...c, dead: true } : c)) },
-    pendingCast: { casterId: H.id, targetId: E.id, spellId: 'chair-de-pierre', missile: false,
-      result: { cast: true, roll: 40, target: 70, base: 70, sl: drFixe(3), isCritical: false, isFumble: false } } as never,
+    ...incantationPosee({ casterId: H.id, targetId: E.id, spellId: 'chair-de-pierre', missile: false,
+      result: { cast: true, roll: 40, target: 70, base: 70, sl: drFixe(3), isCritical: false, isFumble: false } } as never),
   });
+  mettreLeMJ(banc);
   imposerLesD100(99);
-  banc.getState().jetValider('incantation');
-  const part = banc.getState().pendingCastOpposition!.participants.find((p) => p.id === E.id)!;
-  expect(part.result).toMatchObject({ resisted: false, margin: 2, oppose: { success: true, sl: 1 } });
+  banc.getState().jetValider('cascade');
+  banc.getState().jetLancer('cascadeEnBande', E.id);
+  expect(rangeeOpposee(banc.getState(), E.id).result).toMatchObject({ success: false, sl: 1, forcee: true });
 });
 
 it.each(COEURS)('%s : l’élémentaire de mer jette son incantation, sur la Force (MDG 16 l.113)', (coeur) => {

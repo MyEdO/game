@@ -3,11 +3,12 @@ import { readFileSync } from 'node:fs';
 import { listerDossier } from '../../../scripts/guards/lib/lister.mjs';
 import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
-import { CODEX, depuisEnveloppe } from './registry';
+import { CODEX } from './registry';
+import { depuisEnveloppe } from './fiche';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { file as fichierDesLivres } from '../../data/schemas/defs/books';
+import { file as fichierDesLivres } from '../../data/schemas/defs/regles/books';
 import { EXEMPTS } from '../../data/schemas/exposition-derivee';
 import { CATEGORIE_CODEX_DU_FICHIER } from '../../data/schemas/_cles-de-dataset.generated';
 
@@ -562,7 +563,7 @@ describe('Codex — défaut d’enveloppe (#1467 L1b)', () => {
 });
 
 describe('depuisEnveloppe — le défaut lui-même', () => {
-  const livre = { id: 'livre-de-test-enveloppe', type: 'books', label: 'Livre de test', abbr: 'LTE', language: null, folder: null } as const;
+  const livre = { id: 'livre-de-test-enveloppe', type: 'books', label: 'Livre de test', abbr: 'LTE', langue: null, folder: null } as const;
   const cat = catalogueDeTest({ [fichierDesLivres]: [livre] });
   const enveloppe = { id: 'x', label: 'X', desc: 'prose', source: { book: livre.id, page: 42 } };
 

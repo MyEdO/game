@@ -3,7 +3,7 @@
     "id": "armurier",
     "type": "merchants",
     "label": "Armurier",
-    "category": {
+    "categorie": {
       "categories": [
         "melee",
         "distance",
@@ -21,7 +21,7 @@
     "id": "avitailleur",
     "type": "merchants",
     "label": "Avitailleur",
-    "category": {
+    "categorie": {
       "subTypes": [
         "nourriture-boisson-et-hebergement",
         "possessions-diverses",
@@ -44,7 +44,7 @@
     "id": "commerce-de-vivres",
     "type": "merchants",
     "label": "Commerce de vivres",
-    "category": {
+    "categorie": {
       "subTypes": [
         "nourriture-boisson-et-hebergement"
       ]
@@ -60,7 +60,7 @@
     "id": "costumier",
     "type": "merchants",
     "label": "Costumier",
-    "category": {
+    "categorie": {
       "subTypes": [
         "vetements-et-accessoires",
         "outils-et-necessaires"
@@ -81,7 +81,7 @@
     "id": "fournitures-d-expedition",
     "type": "merchants",
     "label": "Fournitures d’expédition",
-    "category": {
+    "categorie": {
       "subTypes": [
         "possessions-diverses",
         "outils-et-necessaires",
@@ -105,7 +105,7 @@
     "id": "materiel-d-explorateur",
     "type": "merchants",
     "label": "Matériel d’explorateur",
-    "category": {
+    "categorie": {
       "subTypes": [
         "possessions-diverses",
         "outils-et-necessaires",
@@ -131,7 +131,7 @@
     "id": "herboriste",
     "type": "merchants",
     "label": "Herboriste",
-    "category": {
+    "categorie": {
       "subTypes": [
         "herbes-et-potions",
         "drogues-et-poisons"
@@ -144,7 +144,7 @@
     "id": "magasin-de-luxe",
     "type": "merchants",
     "label": "Magasin de luxe",
-    "category": {
+    "categorie": {
       "subTypes": [
         "vetements-et-accessoires",
         "escrime",
@@ -173,7 +173,7 @@
     "id": "maquignon",
     "type": "merchants",
     "label": "Maquignon",
-    "category": {
+    "categorie": {
       "subTypes": [
         "animaux-et-vehicules"
       ]
@@ -189,7 +189,7 @@
     "id": "marche-couvert",
     "type": "merchants",
     "label": "Marché couvert",
-    "category": {
+    "categorie": {
       "subTypes": [
         "nourriture-boisson-et-hebergement",
         "vetements-et-accessoires",
@@ -215,7 +215,7 @@
     "id": "medecin",
     "type": "merchants",
     "label": "Médecin",
-    "category": {
+    "categorie": {
       "subTypes": [
         "herbes-et-potions",
         "protheses"
@@ -242,7 +242,7 @@
     "id": "taverniere",
     "type": "merchants",
     "label": "Tavernière",
-    "category": {
+    "categorie": {
       "subTypes": [
         "nourriture-boisson-et-hebergement"
       ]
@@ -261,7 +261,7 @@
     "id": "uniformes",
     "type": "merchants",
     "label": "Uniformes",
-    "category": {
+    "categorie": {
       "subTypes": [
         "vetements-et-accessoires"
       ]
@@ -280,7 +280,7 @@
     "id": "marche-elfique",
     "type": "merchants",
     "label": "Marché elfique",
-    "category": {
+    "categorie": {
       "subTypes": [
         "base",
         "cavalerie",
@@ -306,7 +306,7 @@
     },
     "resaleRate": 0.5,
     "qualitesMinimales": {
-      "qualites": [
+      "qualities": [
         {
           "id": "solide",
           "value": 1

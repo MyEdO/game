@@ -33,7 +33,7 @@ import {
 import { BANDAGES } from '../../../src/engine/healing';
 import { placeDuHeros, positionDuGroupe } from '../../../src/noyau/compagnies';
 import { contratsOuverts } from '../../../src/noyau/lieuFlow';
-import { cheminVers } from '../../../src/noyau/tourDeCampagne';
+import { cheminVers } from '../../../src/noyau/tourDeCampagne/conduite';
 import { engagementDuPersonnage } from '../../../src/noyau/creation/engagement';
 import { griefsDuMonde } from '../../../src/noyau/griefs';
 import { catalogueDeLaPartie } from '../../../src/hote/contenu';

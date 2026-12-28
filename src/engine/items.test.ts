@@ -1,39 +1,20 @@
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import {
-  recomputeLoadout,
-  totalEncumbrance,
-  maxEncumbrance,
-  itemFromTrappingById,
-  emptyArmour,
-  damageArmour,
-  deviatableArmourAt,
-  endommagerLEquipementPorte,
-  buildWeapon,
-  weaponHands,
-  activeLoadout,
-  ensureDefaultLoadout,
-  unarmedWeapon,
-  loadoutCreate,
-  loadoutDelete,
-  loadoutSetActive,
-  loadoutSetSlot,
-  loadoutLabel,
-  isOffHandEligible,
-  itemLabel,
-  customTrapping,
-  wornArmourPoints,
-  isWearable,
-  reachIdOf,
-  reachRankOf,
-  isUnarmed,
-  lacherLArme,
-  tientUneArme,
-  porteeDeTir,
-  prisesEntieres,
-  retirerLesUnites,
-} from './items';
+import { recomputeLoadout, ensureDefaultLoadout, tientUneArme } from './items/armesDuPorteur';
+import { totalEncumbrance, maxEncumbrance, emptyArmour } from './items/charge';
+import { itemFromTrappingById } from './items/gabarit';
+import { damageArmour, deviatableArmourAt, endommagerLEquipementPorte } from './items/usure';
+import { buildWeapon, reachIdOf, reachRankOf, isUnarmed } from './items/arme';
+import { weaponHands, isOffHandEligible } from './items/maniement';
+import { activeLoadout, loadoutCreate, loadoutDelete, loadoutSetActive, loadoutSetSlot, loadoutLabel } from './items/lots';
+import { unarmedWeapon } from './items/mainsNues';
+import { itemLabel, customTrapping } from './items/don';
+import { wornArmourPoints } from './items/armure';
+import { isWearable } from './items/port';
+import { lacherLArme } from './items/lacher';
+import { porteeDeTir } from './items/munitions';
+import { prisesEntieres, retirerLesUnites } from './items/inventaire';
 import { LOCALISATIONS_DE_COUP, type Combatant, type ItemInstance, type Weapon } from './types';
 import type { FaitDObjet } from './faits';
 import type { Mutation } from './corruption';
@@ -660,7 +641,7 @@ describe('endommagerLEquipementPorte — toutes les Armures et Armes portées su
   });
   it('héros muté : une pièce portée prend l’usure à sa Localisation, la mutation l’ailleurs ; une Localisation sans PA n’est pas comptée', () => {
     const c = porteur([item({ uid: 'casque', kind: 'armor', pa: 2, locs: ['tete'], equipped: true })]);
-    c.mutations = [{ ...mutationAP('cornes', 1), passive: [{ op: 'ap', loc: 'corps', amount: 1 }] }];
+    c.mutations = [{ ...mutationAP('cornes', 1), passive: [{ op: 'ap', localisation: 'corps', amount: 1 }] }];
     recomputeLoadout(c, CAT);
     expect(issues(endommagerLEquipementPorte(c, CAT).faits)).toEqual([['tete', 'usee'], ['corps', 'usee']]);
     recomputeLoadout(c, CAT);

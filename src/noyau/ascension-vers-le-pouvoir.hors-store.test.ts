@@ -37,8 +37,8 @@ const CATALOGUE = catalogueAvec({
   'careerLevels.json': ([ELU, AUTRE] as const).flatMap((career) => ([
     [1, CARACTERISTIQUES_DU_N1], [2, ['capacite-de-tir']], [3, ['initiative']], [4, ['sociabilite']],
   ] as const).map(([level, characteristics]) => ({
-    id: `${career}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source: SOURCE, career: { id: career }, level,
-    skills: level === 1 ? COMPETENCES : [], talents: level === 1 ? TALENTS : [], characteristics, status: { tier: 'argent', standing: level }, trappings: [],
+    id: `${career}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source: SOURCE, carriere: { id: career }, niveau: level,
+    skills: level === 1 ? COMPETENCES : [], talents: level === 1 ? TALENTS : [], characteristics, statut: { tier: 'argent', standing: level }, trappings: [],
   }))),
 } as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 

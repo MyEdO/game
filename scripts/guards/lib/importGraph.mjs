@@ -7,7 +7,8 @@
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { analyserCorpus, EXTENSIONS_DE_SCRIPT, typescript } from './dialecte.mjs';
-import { cheminAbsent, correspondGlob } from './lister.mjs';
+import { cheminAbsent, correspondGlob, listerArbre } from './lister.mjs';
+import { estFichierVitest } from './fichierVitest.mjs';
 import { exigerLaPorte } from './serrureDesProjets.mjs';
 import { METHODES_VITEST, OBJETS_VITEST } from './arcsDImport.mjs';
 import { createRequire } from 'node:module';
@@ -568,12 +569,15 @@ export function grapheInverse(cache) {
 /**
  * Closure transitive des imports RELATIFS depuis un jeu de modules racines, bornée à `src/` : la
  * MARCHE ci-dessus, avec le prédicat `src/` posé ici, par l'appelant.
- * @param {string[]} roots
+ * @param {string[]} roots des fichiers ; une racine finie par `/` vaut tous les modules de ce dossier
  * @param {{ racine?: string, cache?: Map<string, Arc[]|null> }} [options]
  * @returns {Set<string>} chemins POSIX relatifs à `racine`
  */
 export function closureOf(roots, { racine, cache } = {}) {
-  return clotureDImports(roots, { racine, retenir: (abs) => abs.includes('/src/'), cache });
+  const fichiers = roots.flatMap((r) => (r.endsWith('/')
+    ? listerArbre(resolve(racine ?? '.', r), { filtre: (f) => estModule(f) && !estFichierVitest(f) }).map((f) => `${r}${f}`)
+    : r));
+  return clotureDImports(fichiers, { racine, retenir: (abs) => abs.includes('/src/'), cache });
 }
 
 /**

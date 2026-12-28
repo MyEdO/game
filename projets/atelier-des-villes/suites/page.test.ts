@@ -134,7 +134,7 @@ describe('page de l’Atelier des villes', () => {
     expect($('.avis-du-signalement').textContent).toContain('votre travail');
     $('[data-signalement="enregistrer"]').click();
     $('[data-signalement="fermer"]').click();
-    const { ouvrage } = lireLeSignalement(await enregistre!.text());
+    const { ouvrage } = await lireLeSignalement(await enregistre!.text());
     expect(ouvrage!.nom).toBe('bourg');
     const { ville } = preparerVilleDuCommun(JSON.parse(ouvrage!.contenu));
     expect(ville.secteurs.map((s) => s.emprises.map((e) => e.id))).toEqual([['a']]);

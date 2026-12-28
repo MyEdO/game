@@ -10,7 +10,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { finalizeBattle } from './combat/finDeCombat';
 import { createHero } from '../engine/character';
 import { makeRNG } from '../engine/dice';
-import { attacherLaMutation } from '../engine/items';
+import { attacherLaMutation } from '../engine/items/usure';
 import { TIME_COST } from '../engine/timeCost';
 import { testScene } from '../scenes/test-fixture';
 import { mutationAuxDes } from '../engine/mutationsDeTest.testkit';

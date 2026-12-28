@@ -4,7 +4,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { certainFlowOps, EMPTY_FLOW, testFlow, type Flow } from './flowCore';
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 const OPS: GameOp[] = [{ op: 'condition', id: { id: 'sonne' }, value: 1 }];
 const AUTRES: GameOp[] = [{ op: 'wounds', amount: 3 }];

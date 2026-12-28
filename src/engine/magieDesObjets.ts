@@ -16,7 +16,8 @@ import { evalCondition, type Condition, type MagieEnLecture } from './flowCore';
 import { castBlockedBy, priestCult } from './magic';
 import { qualitesDeLObjet } from './qualities/dispatch';
 import { memeSource, sommeilDesObjetsMagiques } from './suspension';
-import { itemLabel, recomputeLoadout } from './items';
+import { itemLabel } from './items/don';
+import { recomputeLoadout } from './items/armesDuPorteur';
 import { loseWounds } from './conditions';
 import { capricesDe, type RuneReveillee } from './defautDeRune';
 import type { Applique } from './faits';
@@ -126,7 +127,7 @@ export function jugerLesRunesVoisines<L>(presents: readonly ObjetPresent<L>[], r
   const touches = new Set<ItemInstance>();
   const dits: EntreeDuJournal[] = [];
   if (objets.size < 2 && ![...objets.values()].some((o) => o.runes.some(({ q }) => q.rune?.dort || q.rune?.defaut === 'capricieuse'))) return { touches, dits };
-  const { voisinageMeters } = garanti(entreeDe('regles', 'runes-naines-regles', cat)?.runesNaines, 'runes-naines-regles', 'voisinage de deux objets runiques');
+  const { voisinageM } = garanti(entreeDe('regles', 'runes-naines-regles', cat)?.runesNaines, 'runes-naines-regles', 'voisinage de deux objets runiques');
   const parUid = [...objets.values()];
   const caprices = new Map(parUid.map((o) => [o, capricesDe(o.objet, o.chance ?? 0, reveillees, cat)]));
   /** Chaque candidat qu'un plus ancien de même `cle`, qui agit et voisin, endort. */
@@ -135,7 +136,7 @@ export function jugerLesRunesVoisines<L>(presents: readonly ObjetPresent<L>[], r
     const veillent = new Map<string, C[]>();
     for (const c of candidats.sort(parAnciennete)) {
       const aines = veillent.get(c.cle) ?? [];
-      const aine = aines.find((a) => ecartMeters(a.objet.ou, c.objet.ou) <= voisinageMeters);
+      const aine = aines.find((a) => ecartMeters(a.objet.ou, c.objet.ou) <= voisinageM);
       if (aine) dorment.set(c, { motif, objet: itemLabel(aine.objet.objet, cat), ...(aine.objet.porteur === undefined ? {} : { porteur: aine.objet.porteur() }) });
       else if (c.agit) veillent.set(c.cle, [...aines, c]);
     }

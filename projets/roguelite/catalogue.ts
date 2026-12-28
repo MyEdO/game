@@ -72,7 +72,7 @@ export function catalogue(): string {
   const forge = tableauMarkdown(['Groupe', 'Armes'], Object.entries(ARMES_DE_LA_FORGE).map(([g, ids]) =>
     [`${nomEtId(nomDeGroupe(g), g)}${GROUPES_SANS_COMPETENCE.has(g as keyof typeof ARMES_DE_LA_FORGE) ? ', sans Compétence' : ''}`, ids.map(objet).join(', ')]));
   const relais = carteDuHameau(composerLeJeu(JEU_DU_ROGUELITE.composition)).places[0].services!.find((sv) => sv.id === LOGEMENT_DU_RELAIS.etablissement)!;
-  const chambres = [relais.rest!.quality!, ...SORTES_DU_HAMEAU.relais.niveaux.map((n) => n.apporte!.rest.quality)];
+  const chambres = [relais.rest!.qualiteDuRepos!, ...SORTES_DU_HAMEAU.relais.niveaux.map((n) => n.apporte!.rest.qualiteDuRepos)];
   const destinations = tableauMarkdown(['Destination', 'Palier', 'Salles', 'Meutes', 'Élites', 'Maître'], DESTINATIONS.map((d) => [
     nomEtId(d.nom, d.id), String(d.palier), String(d.salles), d.meutes.map(creatures).join(' ; '), d.elites.map(creatures).join(' ; '), creatures(d.boss),
   ]));

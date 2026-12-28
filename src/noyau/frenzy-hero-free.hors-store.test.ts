@@ -7,6 +7,8 @@ import type { AttackResult } from '../engine/combat';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { attaquePosee } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -18,7 +20,7 @@ const HIT: AttackResult = {
 
 describe('Frénésie du héros — attaque de CC GRATUITE chaque Round (LDB 21 l.33)', () => {
   beforeEach(() => {
-    banc.setState({ battle: null, pendingAttack: null });
+    banc.setState({ battle: null, pendingCascade: null });
   });
 
   function setup() {
@@ -40,8 +42,8 @@ describe('Frénésie du héros — attaque de CC GRATUITE chaque Round (LDB 21 l
   it('1re attaque du Round = gratuite (Action préservée) + comptée (freeAttacksThisTurn)', () => {
     const { H, E } = setup();
     (H.psychState ??= []).push({ type: 'frenesie' });
-    banc.setState({ battle: { ...banc.getState().battle!, acted: false }, pendingAttack: { passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] } } });
-    banc.getState().jetValider('attaque');
+    banc.setState({ battle: { ...banc.getState().battle!, acted: false }, ...attaquePosee({ passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] } }) });
+    banc.getState().jetValider('cascade');
     const st = banc.getState();
     const h = st.battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.freeAttacksThisTurn?.['arme']).toBe(1);
@@ -52,15 +54,15 @@ describe('Frénésie du héros — attaque de CC GRATUITE chaque Round (LDB 21 l
     const { H, E } = setup();
     (H.psychState ??= []).push({ type: 'frenesie' });
     H.freeAttacksThisTurn = { arme: 1 }; // attaque d'arme libre déjà utilisée ce Round (plafond atteint)
-    banc.setState({ battle: { ...banc.getState().battle!, acted: false }, pendingAttack: { passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] } } });
-    banc.getState().jetValider('attaque');
+    banc.setState({ battle: { ...banc.getState().battle!, acted: false }, ...attaquePosee({ passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] } }) });
+    banc.getState().jetValider('cascade');
     expect(banc.getState().battle!.acted).toBe(true);
   });
 
   it('héros NON frénétique → l’attaque consomme l’Action', () => {
     const { H, E } = setup();
-    banc.setState({ battle: { ...banc.getState().battle!, acted: false }, pendingAttack: { passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] } } });
-    banc.getState().jetValider('attaque');
+    banc.setState({ battle: { ...banc.getState().battle!, acted: false }, ...attaquePosee({ passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] } }) });
+    banc.getState().jetValider('cascade');
     expect(banc.getState().battle!.acted).toBe(true);
   });
 
@@ -71,6 +73,6 @@ describe('Frénésie du héros — attaque de CC GRATUITE chaque Round (LDB 21 l
     const turn = b.order.indexOf(H.id);
     banc.setState({ battle: { ...b, turn, action: null, acted: true } }); // Action déjà dépensée (Test de FM d'entrée)
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
-    expect(banc.getState().pendingAttack).not.toBeNull(); // l'attaque libre s'ouvre malgré `acted`
+    expect(attaqueEnCours(banc.getState())).not.toBeNull(); // l'attaque libre s'ouvre malgré `acted`
   });
 });

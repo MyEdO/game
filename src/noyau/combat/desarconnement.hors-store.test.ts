@@ -16,7 +16,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { spawnEnemy } from '../monde/spawn';
 import { corpsQuiForce, mountUp } from '../mount';
 import { checkBattleOver } from './finDeCombat';
-import { drainPendingLog } from '../combatEffects';
+import { drainPendingLog } from '../effets/journal';
 import { seedBattleRng } from '../battleRng';
 import { chebyshev } from '../../engine/grid';
 import { draineCascade } from '../cascade.testkit';

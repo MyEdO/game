@@ -2,14 +2,15 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyMutation, gainCorruption } from './corruptionFlow';
 import { bonus, effectiveChar } from '../engine/characteristics';
-import { stepInteraction, rollTableStep, tableStepDef } from './cascade';
+import { rollTableStep, tableStepDef } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG, d100 } from '../engine/dice';
 import { deDeLaTableTiree } from '../engine/tables';
 import {
   mutationKindFor, mutationLimitExceeded, mutationTableIdFor, corruptionThresholdExceeded,
 } from '../engine/corruption';
-import { attacherLaMutation } from '../engine/items';
+import { attacherLaMutation } from '../engine/items/usure';
 import {
   mutationTableIds, mutationAt, mutationSubTableFor, mutationTableDie, mutationTableRows, tirerLaMutation, natureDeMutationDe,
 } from '../data/schemas/catalogue/mutations';

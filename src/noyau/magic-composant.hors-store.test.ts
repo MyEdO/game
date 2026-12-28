@@ -10,7 +10,9 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { applyCast, applyFocusInterruption, applyMiscast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
+import { applyFocusInterruption } from './combat/tirsPreventifs';
+import { applyMiscast } from './combat/contrecoupDuSort';
 import { useSpellComponent } from './combat/gratuites';
 import { refusDeDesignation } from './partyFlow';
 import { gestesDeLObjet } from './gestesDeLObjet';
@@ -156,7 +158,7 @@ describe('achat d’un composant (LDB 46 l.113 ; LDB 49 l.5)', () => {
         objet.id === composantId ? { ...objet, label: libelle } : objet),
       'spells.json': [...fond['spells.json'], sort],
       'domains.json': fond['domains.json'].map((domaine) =>
-        domaine.id === modele.domainId!.id ? { ...domaine, composant: { prixAuNi: true } } : domaine),
+        domaine.id === modele.domain!.id ? { ...domaine, composant: { prixAuNi: true } } : domaine),
     });
     const ambiant = ouvrirLeBanc();
     banc.recomposer(catalogue);

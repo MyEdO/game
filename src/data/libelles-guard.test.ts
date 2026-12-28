@@ -63,7 +63,7 @@ function rangees(): Rangee[] {
  * (`_ [ ] { } | @ $ ~ ^ * & < > " “ ” ‘ – ° ² ³ ?`) n'en comptent aucune non plus — les admettre
  * ouvrirait la porte à « Couleur ${face} » ou « payload|null » sous une garde censée FERMER le
  * répertoire. Le ban des ACCOLADES vaut pour les hints de gabarit : un trou nommé se DIT en français
- * (`defs/stakes.ts`, `template`).
+ * (`defs/regles/stakes.ts`, `template`).
  * Un signe légitime qui apparaîtra plus tard fera ROUGE, et s'inscrira ici avec son compte.
  *
  * Tout le reste est un caractère ÉTRANGER — un mojibake (`Ã©`) est refusé par sa lettre `Ã`, une

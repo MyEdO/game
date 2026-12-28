@@ -31,7 +31,7 @@ import {
   weatherAttackLine,
 } from '../engine/travelStages';
 import { dailyWaterLitres } from '../engine/seaWeather';
-import { saisonSchema } from './schemas/grammaire/valeurs';
+import { saisonSchema } from './schemas/grammaire/valeurs/meteo';
 import { t } from '../i18n';
 import { weatherTestMods } from '../engine/weatherTestMod';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -226,7 +226,7 @@ describe('effets météo TERRESTRES en DONNÉE (EDOC 8 « conditions »)', () =>
     expect(weatherVisibiliteM('neige', cat)).toBe(45);
     expect(weatherMovementWalkOnly('neige', cat)).toBe(true);
     expect(weatherCondition('neige', cat).epreuve).toMatchObject({ kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible', chacun: 'pourSoi' }, echec: { effet: { ops: [{ op: 'condition', id: { id: 'extenue' } }] } } });
-    expect(weatherCondition('neige', cat).enjeu).toContain('Résistance Accessible (+20)'); // enjeu verbatim EDOC 8 l.86
+    expect(weatherCondition('neige', cat).stake).toContain('Résistance Accessible (+20)'); // enjeu verbatim EDOC 8 l.86
   });
   it('Blizzard : visibilité ~0, tir inutile, marche seule, Résistance Intermédiaire ou Exténué', () => {
     const cat = catalogueDuProcessus();
@@ -234,7 +234,7 @@ describe('effets météo TERRESTRES en DONNÉE (EDOC 8 « conditions »)', () =>
     expect(weatherRangedUseless('blizzard', cat)).toBe(true);
     expect(weatherMovementWalkOnly('blizzard', cat)).toBe(true);
     expect(weatherCondition('blizzard', cat).epreuve).toMatchObject({ kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', chacun: 'pourSoi' }, echec: { effet: { ops: [{ op: 'condition', id: { id: 'extenue' } }] } } });
-    expect(weatherCondition('blizzard', cat).enjeu).toContain('Résistance Intermédiaire (+0)'); // enjeu verbatim EDOC 8 l.127
+    expect(weatherCondition('blizzard', cat).stake).toContain('Résistance Intermédiaire (+0)'); // enjeu verbatim EDOC 8 l.127
   });
   it('Temps sec / beau : aucun effet de combat/mouvement', () => {
     const cat = catalogueDuProcessus();

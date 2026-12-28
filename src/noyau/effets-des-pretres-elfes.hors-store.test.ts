@@ -10,42 +10,48 @@ import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '.
 import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { avecLesProfils } from '../engine/profilsDeVoyageDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { runFlow } from './combatEffects';
-import { castCommitZone } from './combat/enchainement';
+import { runFlow } from './effets/effets';
+import { castCommitZone } from './combat/lancement';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { applyZoneCrossings } from './combatPlacement';
 import { avecLaPosition } from './compagnies';
 import { fenetreDeDetermination, refusDeDepenserLaDetermination } from './determinationDuJet';
 import type { BattleState } from './etat';
-import { expertDeTest, outiller, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { expertDeTest, outiller, pratiquer, tirerSansEffet, activiteOuverte, idDeLActivite } from './interlude.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { emptyScene } from './monde/scene';
 import { casesBarrees } from './monde/zones';
 import { AILLEURS, CLAN, FORGE, monter, PATRON, VILLE } from './personnel.testkit';
-import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
+import { buildSeaPlan } from './voyageEnMer/traversee';
+import { runSeaDay } from './voyageEnMer/journee';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { documentDeProjet, parseProject, type WorldMap } from './worldMap';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { jeterAuRound, testEtendu } from './testEtendu.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const surLaCible = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
 const duLanceur = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops } });
-const commun = { cn: 2, range: { kind: 'distance', value: 40, unit: 'm' }, duration: { kind: 'rounds', value: 3 } };
-const dansUnDisque = { target: { kind: 'area', span: 'radius', meters: 4 } };
+const commun = { cn: 2, range: { kind: 'distance', value: 40, unite: 'm' }, duration: { kind: 'rounds', value: 3 } };
+const dansUnDisque = { target: { kind: 'area', span: 'radius', metres: 4 } };
 const sort = (nom: string, champs: object) => sortDeTest(nom, { ...commun, ...champs } as unknown as Partial<SpellData>);
 
 const prochain = (dr: unknown, champs: object = {}) => ({ op: 'reussiteDOffice', skills: ['savoir', 'langue'], prochainTest: { dr, sauf: [{ id: 'langue', spec: 'magick' }], ...champs } });
 const BRUME = sort('brume', { ...dansUnDisque, effects: surLaCible({ op: 'effetDurable', effet: 'brumes-tournoyantes', dansLAire: true, passive: [{ op: 'incomingAttackMod', mode: 'distance', amount: -20 }] }) });
-const MEMOIRE = sort('memoire', { target: { kind: 'self' }, effects: surLaCible(prochain({ sl: true })) });
-const errante = (nombre?: number) => duLanceur({ op: 'zone', shape: 'disc', vortex: { mouvements: { id: 'vdm-mouvements-du-vortex' }, auPoint: true, ...(nombre ? { nombre } : {}) } });
+const MEMOIRE = sort('memoire', { target: { kind: 'self' }, effects: surLaCible(prochain({ dr: true })) });
+const errante = (nombre?: number) => duLanceur({ op: 'zone', shape: 'disc', vortex: { mouvements: { id: 'vdm-mouvements-du-vortex' }, auPoint: true, ...(nombre ? { count: nombre } : {}) } });
 const ESPRITS = sort('esprits', { ...dansUnDisque, effects: errante(), surincantation: [{ options: [2, 3].map((n) => ({ id: `esprits-${n}`, label: `Esprits ${n}`, dr: n, remplace: true, effects: errante(n) })) }] });
-const PURETE = sort('purete', { ...dansUnDisque, duration: { kind: 'clock', value: 10, unit: 'minutes' }, effects: duLanceur({
-  op: 'zone', shape: 'disc', barriere: { si: { kind: 'has', who: 'target', what: 'group', ref: { id: 'demon' } } },
-  onCross: surLaCible({ op: 'wounds', amount: { times: { of: { surLaCible: { mutations: true } }, factor: 6 } }, onlyGroups: ['mutants'], ignoreTB: true, ignoreAP: true, degats: true }),
+const PURETE = sort('purete', { ...dansUnDisque, duration: { kind: 'clock', value: 10, unite: 'minutes' }, effects: duLanceur({
+  op: 'zone', shape: 'disc', barriere: { when: { kind: 'has', who: 'target', what: 'group', ref: { id: 'demon' } } },
+  onCross: surLaCible({ op: 'wounds', amount: { times: { of: { surLaCible: { mutations: true } }, facteur: 6 } }, onlyGroups: ['mutants'], ignoreTB: true, ignoreAP: true, enDegats: true }),
 }) });
 const DARDS = sort('dards', { target: { kind: 'count', n: 1 }, effects: surLaCible({ op: 'condition', id: { id: 'sonne' }, value: 1 }) });
 const SORTS = [BRUME, MEMOIRE, ESPRITS, PURETE, DARDS];
@@ -76,11 +82,11 @@ function combattre(...combatants: Combatant[]) {
 function repandre(banc: Banc, s: EntreeVivante<SpellData>, options: string[] = []) {
   banc.getState().incanterLeSort('lanceur', s.id);
   cliquerSurLeCombattant(banc.getState, 'lanceur', { confirm: true });
-  banc.getState().jetLancer('incantation');
-  banc.getState().jetImposerLeResultat('incantation', 13);
-  if (options.length) banc.getState().jetRegler('incantation', 'optionsDeSurincantation', options.map((o) => `spells:${s.id}:${o}`));
+  jeterLIncantation(banc.getState());
+  banc.getState().jetImposerLeResultat('cascade', 13, idDeLIncantation(banc.getState()));
+  if (options.length) banc.getState().jetRegler('cascade', 'optionsDeSurincantation', options.map((o) => `spells:${s.id}:${o}`), idDeLIncantation(banc.getState()));
   castCommitZone(banc.getState, banc.setState, { x: 6, y: 6 });
-  banc.getState().jetValider('incantation');
+  banc.getState().jetValider('cascade');
   draineEtapes(banc.getState, 60);
 }
 
@@ -103,9 +109,9 @@ describe('Réussite acquise au prochain Test (HEPG 47 l.175, l.181)', () => {
   function tester(banc: Banc, skill: object) {
     const get = banc.getState;
     runFlow(get, banc.setState, { kind: 'test', test: { skill, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } } as never, 'Test', { heroId: 'lanceur' });
-    get().jetLancer('test');
-    const { success, sl } = get().pendingTest!;
-    banc.setState({ pendingTest: null, pendingCascade: null });
+    get().jetLancer('cascade', idDuTest(get()));
+    const { success, sl } = testOuvert(get())!;
+    banc.setState({ pendingCascade: null });
     return { success, sl };
   }
   const SAVOIR = { id: 'savoir', spec: 'histoire' };
@@ -114,10 +120,10 @@ describe('Réussite acquise au prochain Test (HEPG 47 l.175, l.181)', () => {
   it('le Sort la donne aux DR de son incantation, pour un seul Test', () => {
     const banc = ouvrir();
     banc.getState().incanterLeSort('lanceur', MEMOIRE.id, 'lanceur');
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetImposerLeResultat('incantation', 13);
-    const { sl } = banc.getState().pendingCast!.result!;
-    banc.getState().jetValider('incantation');
+    jeterLIncantation(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', 13, idDeLIncantation(banc.getState()));
+    const { sl } = incantationEnCours(banc.getState())!.result!;
+    banc.getState().jetValider('cascade');
     draineEtapes(banc.getState, 40);
     expect(reste(banc)).toBe(1);
     expect(tester(banc, SAVOIR)).toMatchObject({ success: true, sl });
@@ -135,8 +141,8 @@ describe('Réussite acquise au prochain Test (HEPG 47 l.175, l.181)', () => {
   it.each([['admise', { ouContexte: 'incantation' }, true], ['refusée', {}, false]] as const)('à l’incantation, %s', (_nom, champs, prise) => {
     const banc = ouvrir(prochain(9, champs));
     banc.getState().incanterLeSort('lanceur', DARDS.id, 'lanceur');
-    banc.getState().jetLancer('incantation');
-    expect([banc.getState().pendingCast!.result!.sl === 9, reste(banc)]).toEqual([prise, prise ? 0 : 1]);
+    jeterLIncantation(banc.getState());
+    expect([incantationEnCours(banc.getState())!.result!.sl === 9, reste(banc)]).toEqual([prise, prise ? 0 : 1]);
   });
 });
 
@@ -208,7 +214,7 @@ describe('Détermination contre les Critiques à un Test étendu (HEPG 45 l.73)'
     return banc;
   }
   const heros = (banc: Banc) => banc.getState().party[0];
-  const cible = (banc: Banc) => banc.getState().pendingExtendedTest!.target;
+  const cible = (banc: Banc) => testEtendu(banc.getState())!.target;
 
   it('le point rend la valeur au Test ouvert, pour tous ses Rounds, une seule fois', () => {
     const banc = etudier({ ...PLAIE, ...inspire });
@@ -217,11 +223,9 @@ describe('Détermination contre les Critiques à un Test étendu (HEPG 45 l.73)'
     expect(fenetreDeDetermination(banc.getState())).toMatchObject({ porteur: { options: [{ valeur: 'lanceur', refus: null }] }, option: { options: [{ valeur: IGNORER }] } });
     banc.getState().depenserLaDetermination('lanceur', IGNORER);
     expect([cible(banc), heros(banc).resolve, heros(banc).activeEffects?.length]).toEqual([pleine, 0, 1]);
-    const round = banc.getState().pendingExtendedTest!.rounds[0].id;
-    banc.getState().jetLancer('testEtendu', round);
-    banc.getState().jetImposerLeResultat('testEtendu', 11, round);
-    banc.getState().jetValider('testEtendu');
-    expect([cible(banc), banc.getState().pendingExtendedTest!.rounds.length]).toEqual([pleine, 2]);
+    jeterAuRound(banc, 11);
+    banc.getState().jetValider('cascade');
+    expect([cible(banc), testEtendu(banc.getState())!.round]).toEqual([pleine, 2]);
     banc.setState({ party: [{ ...heros(banc), resolve: 1 }] });
     expect(refusDeDepenserLaDetermination(banc.getState(), heros(banc), IGNORER)).not.toBeNull();
   });
@@ -247,13 +251,13 @@ describe('Détermination contre les Critiques à un Test étendu (HEPG 45 l.73)'
       pratiquer(banc.getState, 'A', 'craft');
       return banc;
     };
-    const visee = (banc: Banc) => banc.getState().pendingActivity!.target;
+    const visee = (banc: Banc) => activiteOuverte(banc.getState())!.target;
     const [sain, blesse] = [forger(false), forger(true)];
     expect(visee(sain) - visee(blesse)).toBe(20);
     expect(fenetreDeDetermination(blesse.getState())).toMatchObject({ porteur: { options: [{ valeur: 'A', refus: null }] } });
     blesse.getState().depenserLaDetermination('A', IGNORER);
     expect([visee(blesse), heros(blesse).resolve]).toEqual([visee(sain), 0]);
-    sain.getState().jetLancer('activite');
+    sain.getState().jetLancer('cascade', idDeLActivite(sain.getState()));
     expect(refusDeDepenserLaDetermination(sain.getState(), heros(sain), IGNORER)).toMatchObject({ motif: 'jetFerme', fermeture: 'jetLance' });
   });
 });
@@ -262,11 +266,9 @@ it('l’étude gagne ses DR dans l’Entreprise du héros à la marque voulue, l
   const ajoute = (champs: Parameters<typeof monter>[0]) => {
     const banc = monter(champs);
     const bonusSL = [{ when: { kind: 'etablissements', sortes: [FORGE], min: 1, duHeros: true, marque: { id: 'veilleurs' } }, dr: 2, label: 'Bibliothèque' }];
-    runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'extendedTest', characteristic: 'intelligence', difficulty: 'intermediaire', label: 'Étude', drCible: 30, bonusSL } } as never, 'Étude', { heroId: PATRON });
-    const p = banc.getState().pendingExtendedTest!;
-    banc.getState().jetLancer('testEtendu', p.rounds[0].id);
-    banc.getState().jetImposerLeResultat('testEtendu', 11, p.rounds[0].id);
-    return Number(banc.getState().pendingExtendedTest!.rounds[0].result!.sl);
+    runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'extendedTest', characteristic: 'intelligence', difficulty: 'intermediaire', label: 'Étude', drCible: 30, drAjoutes: bonusSL } } as never, 'Étude', { heroId: PATRON });
+    jeterAuRound(banc, 11);
+    return Number(testEtendu(banc.getState())!.rangees[0].result!.sl);
   };
   const marques = [{ id: 'veilleurs', compte: 2 }];
   const nu = ajoute({});

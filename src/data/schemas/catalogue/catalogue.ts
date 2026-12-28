@@ -345,7 +345,7 @@ const LANGUE_VO = 'VO';
 /** Les racines `effectifs`, chaque prose VO remplacée par ce que `dire` en rend ; `documents` : les entrées hors de toute variante. Une
  *  racine ou une entrée sans prose VO garde son identité. */
 function proseDite(effectifs: Readonly<Record<string, unknown>>, documents: Readonly<Record<string, unknown>>, cat: Catalogue, dire: DireLaVO): Record<string, unknown> {
-  const enVO = (n: Champs): boolean => typeof n.desc === 'string' && estObjet(n.descRef) && entreeDe('books', n.descRef.book as string, cat)?.language === LANGUE_VO;
+  const enVO = (n: Champs): boolean => typeof n.desc === 'string' && estObjet(n.descRef) && entreeDe('books', n.descRef.book as string, cat)?.langue === LANGUE_VO;
   /** `racine` : l'entrée de `v` hors de toute variante, quand il est une entrée de racine ; un autre nœud muet garde son nom. */
   function dite(v: unknown, racine?: { readonly base: unknown }): unknown {
     if (Array.isArray(v)) {

@@ -7,7 +7,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { findCareerById, findSpeciesById, offreDuJet, substitutionsDe, varianteDe } from '.';
 import { resetRule, setRule } from '../engine/policy';
-import { schema } from './schemas/defs/careers';
+import { schema } from './schemas/defs/personnages/careers';
 import careersJson from './careers.json';
 import { versDisque } from './schemas/grammaire/prose';
 import { parserSousCatalogue } from './schemas/catalogue/references';

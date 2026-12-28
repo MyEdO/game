@@ -14,11 +14,12 @@ import { createHero } from '../../../src/engine/character';
 import { etablissementDeTest, lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { cleDuNoeud } from '../../../src/data/schemas/grammaire/lieu';
 import { composerLeJeu } from '../../../src/hote/catalogue';
-import { applyEffects } from '../../../src/noyau/combatEffects';
+import { applyEffects } from '../../../src/noyau/effets/effets';
 import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
 import { fromBrass, toBrass } from '../../../src/engine/money';
-import type { GameOp } from '../../../src/engine/ops';
+import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { contenu } from '../skeggi';
+import { testOuvert } from '../../../src/noyau/testDeScene.testkit';
 
 const COMPAGNON = 'compagnon';
 
@@ -41,9 +42,9 @@ const blesse = (banc: Banc) => !!lui(banc).criticalWounds || !!lui(banc).traumas
 /** Le voleur, pris pour un délit de gravité `gravite`, répond devant les Gardes, son Test de Bagarre réussi ou manqué. */
 function juger(banc: Banc, gravite: 'mineur' | 'grave', reussi = true): string {
   const id = lui(banc).id;
-  const ops: GameOp[] = [{ op: 'delit', gravite, flagrant: true }, { op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, valeur: 1 }];
+  const ops: GameOp[] = [{ op: 'delit', gravite, flagrant: true }, { op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, value: 1 }];
   applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: id, ops }], undefined, undefined, { heroId: id });
-  if (banc.getState().pendingCascade || banc.getState().pendingTest) {
+  if (banc.getState().pendingCascade || testOuvert(banc.getState())) {
     if (gravite === 'grave') confirmerLeTestDuFlow(banc, reussi, reussi ? 1 : -1);
     draineCascade(banc.getState);
   }

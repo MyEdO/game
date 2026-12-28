@@ -37,6 +37,7 @@ import {
 } from '../compagnies';
 import type { IdDeCompagnie } from '../designations';
 import { decorVise } from './decorVise';
+import { ciblesDesLancements } from '../etapeDIncantation';
 
 /** Le report de fin de rencontre est-il fait (`battle.over`, posé après `finalizeBattle`) ? #4860 */
 export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
@@ -47,14 +48,14 @@ export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
  *  (`apresLeReport`), les héros placés (`herosPlaces`, #5252) et les combattants de la
  *  file hors d'eux (par id), une bête ou un serviteur possédé par sa projection (`acteurApresLeReport`, #7465 ; #6536) ; hors combat, le groupe,
  *  les combattants de la série d'attaques subies (`combattantsDeLaSerie`), les fiches d'une course, les PNJ de scène
- *  hébergés (`pnjsHeberges`), les bêtes qui y agissent (`betesActrices`) et la coque du trajet que vise l'Incantation en cours ; le décor qu'elle vise (`decorVise`), partout. Le groupe seul se lit par `groupeEnJeu` ;
+ *  hébergés (`pnjsHeberges`), les bêtes qui y agissent (`betesActrices`) et la coque du trajet que vise un lancement (`ciblesDesLancements`) ; le décor qu'il vise (`decorVise`), partout. Le groupe seul se lit par `groupeEnJeu` ;
  *  `porteurParId` y ajoute les héros hors de la file. #4860 #7465 */
-export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'detenus' | 'serieSubie' | 'sequence' | 'pnjsHeberges' | 'pendingCast' | 'possessions' | 'travelPlan' | 'scene'> & CatalogueDeLaPartie>): readonly Combatant[] {
+export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'detenus' | 'serieSubie' | 'sequence' | 'pnjsHeberges' | 'pendingCascade' | 'suspendedCascades' | 'possessions' | 'travelPlan' | 'scene'> & CatalogueDeLaPartie>): readonly Combatant[] {
   const party = s.party ?? [];
-  const decor = s.pendingCast ? decorVise(s.scene, s.pendingCast.targetId, s.catalogue) : undefined, vises = decor ? [decor] : [];
+  const cibles = ciblesDesLancements(s), vises = cibles.flatMap((id) => decorVise(s.scene, id, s.catalogue) ?? []);
   if (!s.battle) {
     const coque = s.travelPlan?.vehicle;
-    return [...party, ...combattantsDeLaSerie(s), ...fichesDeLaCourse(s), ...(s.pnjsHeberges ?? []).map((h) => h.fiche), ...betesActrices(s), ...(coque && coque.id === s.pendingCast?.targetId ? [coque] : []), ...vises];
+    return [...party, ...combattantsDeLaSerie(s), ...fichesDeLaCourse(s), ...(s.pnjsHeberges ?? []).map((h) => h.fiche), ...betesActrices(s), ...(coque && cibles.includes(coque.id) ? [coque] : []), ...vises];
   }
   if (!s.battle.over) {
     const deLaCourse = fichesDeLaCourse(s);
@@ -94,15 +95,16 @@ const betesPossedees = memoParIdentite((possessions: readonly Possession[]) => {
 });
 
 /** Hors combat, les bêtes et serviteurs possédés parmi les acteurs, chacun par sa projection : les bêtes nées en Personnage
- *  qui accompagnent le groupe (`betesHorsRencontre`), et la bête ou le serviteur que vise l'Incantation en cours. ADE3 70 l.11-17 ; VDM 02 l.509 */
+ *  qui accompagnent le groupe (`betesHorsRencontre`), et ceux que vise un lancement (`ciblesDesLancements`). ADE3 70 l.11-17 ; VDM 02 l.509 */
 export function betesActrices(s: Parameters<typeof acteursEnJeu>[0]): Combatant[] {
-  const { party, possessions, compagnies, compagnieDuGroupe, detenus = [], pendingCast, catalogue } = s;
+  const { party, possessions, compagnies, compagnieDuGroupe, detenus = [], catalogue } = s;
   if (!possessions?.length) return [];
   const { betes, nees } = betesPossedees(possessions);
-  const visee = betes.find((p) => p.uid === pendingCast?.targetId);
+  const cibles = ciblesDesLancements(s);
+  const visees = betes.filter((p) => cibles.includes(p.uid));
   const suivent = nees.size && party && compagnies && compagnieDuGroupe !== undefined
     ? betesHorsRencontre({ battle: null, party, possessions, compagnies, compagnieDuGroupe, detenus, catalogue }).filter((c) => nees.has(c.id)) : [];
-  return visee && !suivent.some((c) => c.id === visee.uid) ? [...suivent, tablesPosees().projeterLaBeteHorsRencontre(visee, catalogue)] : suivent;
+  return [...suivent, ...visees.filter((p) => !suivent.some((c) => c.id === p.uid)).map((p) => tablesPosees().projeterLaBeteHorsRencontre(p, catalogue))];
 }
 
 /** Les membres vivants du groupe engagé (`party`), damnés exclus (LDB 19 l.89), lus dans `acteursEnJeu` : en combat comme après le report, jamais une

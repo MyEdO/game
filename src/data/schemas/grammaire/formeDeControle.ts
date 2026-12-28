@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { ruleValueSchema } from './valeurs';
+import type { ruleValueSchema } from './valeurs/variantes';
 
 /** La forme du contrôle qu'un réglage (règle optionnelle, préférence de `noyau/preferences.ts`) fait auto-rendre au
  *  panneau, celle que juge `ecartDeValeur`. */

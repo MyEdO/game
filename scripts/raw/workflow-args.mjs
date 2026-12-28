@@ -3,7 +3,7 @@
 // peut donc pas lire `src/data/books.json`. Le registre lui ENTRE par le global `args` (#1825 : le
 // code ne nomme AUCUN livre ; un livre de plus est UNE entrée de `books.json`, zéro ligne ici).
 //   node scripts/raw/workflow-args.mjs <coeur> --avec-supplements|--coeur-seul --domaines a,b [--reprise <rendu.json>]
-// Forme rendue : `{ coeur, supplements, domaines: [{ cle, titre }], lot: [cle], livres: [{ ab, dir, coeur, language }], reprise? }`.
+// Forme rendue : `{ coeur, supplements, domaines: [{ cle, titre }], lot: [cle], livres: [{ ab, dir, coeur, langue }], reprise? }`.
 // `domaines` est la CARTE du cœur, projetée de `scripts/raw/domaines.json` (le workflow s'en sert
 // pour tenir chaque domaine dans son périmètre) ; `lot` est ce que CE run traite, déclaré par
 // l'appelant — un lot deviné relâcherait des agents sur des domaines que personne n'a demandés.
@@ -59,7 +59,7 @@ const CHOIX_DITS = Object.keys(CHOIX).join(' | ')
  * @param {string} coeur clé `coeur` de `src/data/books.json`
  * @param {{ supplements: boolean, lot: string[], reprise?: object|null, registre?: Array<object>, registreDomaines?: object }} options
  *   `supplements` et `lot` OBLIGATOIRES ; `reprise` = le rendu d'un domaine (`lireRendu`)
- * @returns {{ coeur: string, supplements: boolean, domaines: Array<{ cle: string, titre: string }>, lot: string[], livres: Array<{ ab: string, dir: string, coeur: string|null, language: string }>, reprise?: object }}
+ * @returns {{ coeur: string, supplements: boolean, domaines: Array<{ cle: string, titre: string }>, lot: string[], livres: Array<{ ab: string, dir: string, coeur: string|null, langue: string }>, reprise?: object }}
  */
 export function perimetreDeCoeur(coeur, options = {}) {
   const { supplements, lot, reprise = null, registre = REGISTRE_LIVRES, registreDomaines } = options
@@ -77,11 +77,11 @@ export function perimetreDeCoeur(coeur, options = {}) {
     )
   const retenus = registre.filter((b) =>
     estLivreExtrait(b) && (b.coeur === coeur || (supplements && (b.coeur ?? null) === null)))
-  const sansLangue = retenus.filter((b) => !b.language)
+  const sansLangue = retenus.filter((b) => !b.langue)
   if (sansLangue.length)
     throw new Error(
-      `workflow-args: ${sansLangue.length} livre(s) du périmètre sans champ \`language\` (${sansLangue.map((b) => b.abbr).join(', ')}) — `
-      + 'la langue des citations ne se devine pas : renseigner `language` dans `src/data/books.json`',
+      `workflow-args: ${sansLangue.length} livre(s) du périmètre sans champ \`langue\` (${sansLangue.map((b) => b.abbr).join(', ')}) — `
+      + 'la langue des citations ne se devine pas : renseigner `langue` dans `src/data/books.json`',
     )
   const domaines = domainesDe(coeur, registreDomaines)
   const clesDites = domaines.map((d) => d.cle).join(', ')
@@ -110,7 +110,7 @@ export function perimetreDeCoeur(coeur, options = {}) {
     supplements,
     domaines: domaines.map((d) => ({ cle: d.cle, titre: d.titre })),
     lot: [...lot],
-    livres: retenus.map((b) => ({ ab: b.abbr, dir: b.dir, coeur: b.coeur ?? null, language: b.language })),
+    livres: retenus.map((b) => ({ ab: b.abbr, dir: b.dir, coeur: b.coeur ?? null, langue: b.langue })),
     ...(reprise ? { reprise } : {}),
   }
 }

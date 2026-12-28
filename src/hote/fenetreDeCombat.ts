@@ -33,7 +33,10 @@ import {
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { listeEt, t } from '../i18n';
-import { faitsDuJet, puceDuFait, rangeeDuCritique, visage, type FaitVisible, type ZonesDeLEcran } from './ecran';
+import { faitsDuJet } from './ecran/fenetreDeJet';
+import { puceDuFait, rangeeDuCritique, type FaitVisible } from './ecran/etape';
+import { visage } from './ecran/ensemble';
+import { type ZonesDeLEcran } from './ecran/zones';
 import { bouton, entite, ligne, puce, type Bouton, type Choix, type Element, type Jet, type Ligne, type Puce } from './elements';
 import { reservesDuPorteur } from './fiche';
 import type { FenetreADessiner } from './gestes';
@@ -143,7 +146,7 @@ function tirage(etat: Partie, e: Jet, table: boolean, dits: readonly string[], t
 function defense(etat: Partie, p: Projection, corps: readonly Element[]): Element[] {
   const d = fenetreDeDefense(etat);
   if (!d) return [];
-  const vu = p.jets.find((j) => j.flux === 'defense');
+  const vu = p.jets.find((j) => j.flux === 'cascade');
   const rangees = places(vu?.lignes ?? []);
   const repond = rangees.get('defenseur');
   const jets = jetsDe(corps);
@@ -358,8 +361,8 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
   const pc = etat.pendingCascade;
   const etape = pc?.participants[pc.cursor];
   const [ouvrante] = pc?.participants ?? [];
-  const nommeeParSonOuverture = etape !== ouvrante && !!(ouvrante?.jet || ouvrante?.reveal);
-  const propre = !!fenetre.etape && !!(etape?.jet || etape?.reveal || nommeeParSonOuverture);
+  const seNomme = (e: typeof etape): boolean => !!(e?.reveal || e?.meta?.incantation || e?.meta?.defense || e?.meta?.coup);
+  const propre = !!fenetre.etape && (seNomme(etape) || seNomme(ouvrante));
   const titre = propre ? fenetre.etape! : fenetre.titre;
   // Un Marchandage dit son lot ; son étape redit son titre.
   const situe = !propre && !!fenetre.etape && fenetre.etape !== titre && !p.jets[0]?.marchandage;
@@ -369,7 +372,7 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
     'fenetre.titre': [ligne('titre', titre)], 'fenetre.etape': situe ? [ligne('etape', fenetre.etape!)] : [],
     'fenetre.corps': c, 'fenetre.reglages': r, 'fenetre.gestes': g,
   });
-  if (etape?.jet === 'defense' && fenetreDeDefense(etat)) return rendre(defense(etat, p, corps), chancesDesReactions(etat, reglages));
+  if (etape?.meta?.defense && fenetreDeDefense(etat)) return rendre(defense(etat, p, corps), chancesDesReactions(etat, reglages));
   const testeur = places(jetsDe(corps)).get('jet');
   if (testeur) {
     const repond = places(corps).has('defense');
@@ -377,7 +380,7 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
     const net = places(corps).get('drNet');
     const zone = places(corps).get('zone');
     return rendre([
-      ...(testeur.resultat === null && etape?.jet === 'attaque' ? [ligne('sorte', t(`ecran.sorte.${repond ? 'oppose' : 'simple'}`))] : []),
+      ...(testeur.resultat === null && etape?.meta?.coup ? [ligne('sorte', t(`ecran.sorte.${repond ? 'oppose' : 'simple'}`))] : []),
       ...corps.filter((e) => e !== net).map((e) => (e.type === 'jet' ? jetSous(e, e.id, masquees.has(e === testeur ? 'attaquant' : 'defenseur')) : e === zone ? { ...e, id: 'modificateur/zone' } : e)),
       ...opposition(p.jets.find((j) => j.oppose), 0, testeur.ton === 'reussite'),
       ...consequences(etat, p),

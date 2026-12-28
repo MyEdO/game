@@ -146,11 +146,13 @@ const litType = (t) => (ts.isLiteralTypeNode(t) && ts.isStringLiteralLikeNode(t.
 
 /** SCHÉMAS DÉRIVÉS du canon, par module qui les exporte : les seuls récepteurs dont un
  *  `.extract(…)`/`.exclude(…)` SÉLECTIONNE dans le canon (leurs options SONT le tuple, cf.
- *  `src/data/schemas/grammaire/valeurs.ts`). Un `.extract` posé sur n'importe quel autre objet ne
+ *  `src/data/schemas/grammaire/valeurs/`). Un `.extract` posé sur n'importe quel autre objet ne
  *  prouve rien — il ne blanchit donc rien.
  * @type {Readonly<Record<string, readonly string[]>>} */
 export const SCHEMAS_DU_CANON = Object.freeze({
-  'src/data/schemas/grammaire/valeurs.ts': ['availabilitySchema', 'stakeFormSchema', 'harvestRaritySchema'],
+  'src/data/schemas/grammaire/valeurs/enums.ts': ['availabilitySchema'],
+  'src/data/schemas/grammaire/valeurs/enjeu.ts': ['stakeFormSchema'],
+  'src/data/schemas/grammaire/valeurs/recolte.ts': ['harvestRaritySchema'],
 });
 
 /** Le tableau est-il l'argument d'un `.extract(…)`/`.exclude(…)` posé sur un schéma DU canon ? zod

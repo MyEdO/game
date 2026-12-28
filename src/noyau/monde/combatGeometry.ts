@@ -32,7 +32,7 @@ import { adversairesEngages } from '../combat/surnombre';
 import { cibleDegagee, losClear, pointDeVueDe, type VoileDeVue } from './lineOfSight';
 import { sizeGap } from '../../engine/size';
 import type { FormeDeZdE } from '../../engine/magic';
-import { requiredTerrains } from '../../engine/ops';
+import { requiredTerrains } from '../../engine/ops/passifs';
 import { opsDuPorteur, passiveMods } from '../../engine/trauma';
 import { isOutOfAction } from '../../engine/conditions';
 import type { Designe } from '../../engine/journal';
@@ -515,9 +515,9 @@ export function entreDansLaZone(scene: Scene, rect: { x: number; y: number; z?: 
  * UNIQUE du motif « collecter les combattants dans un rayon PUIS appliquer un effet par cible » — l'ORCHESTRATEUR
  * d'aire partagé par TOUS les systèmes à effet de zone, quel que soit leur applicateur (pluggable) :
  *  - résolveur d'aire des munitions (`combatArea` : terre = rayon métrique, applique le pipeline d'arme) ;
- *  - souffle de zone (`zoneBlast`, combatEffects : applique des `GameOp[]` via `applyOps`) ;
+ *  - souffle de zone (`zoneBlast`, effets/ : applique des `GameOp[]` via `applyOps`) ;
  *  - manœuvres de créature (`resolveManeuver`, combatManeuvers : Souffle/Hurlement, applique `TriggeredEffect`) ;
- *  - effets DÉCLENCHÉS d'aire (`TriggeredEffect.on = {near, radiusMeters}`, triggeredEffects : tout
+ *  - effets DÉCLENCHÉS d'aire (`TriggeredEffect.on = {near, radiusM}`, triggeredEffects : tout
  *    Trait/Talent/Atout/État qui pose une zone SOURCE-AGNOSTIQUE → `GameOp[]` à chaque cible).
  * Le tri par distance sert le plafond « N plus proches » (Tir de zone) ; les autres applicateurs sont
  * insensibles à l'ordre (effet indépendant par cible). `dist` (défaut : du centre au corps du combattant, `distanceAuSol`,

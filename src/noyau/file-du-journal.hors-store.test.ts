@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
-import { drainPendingLog, enfilerAuJournal } from './combatEffects';
+import { drainPendingLog, enfilerAuJournal } from './effets/journal';
 import { entreeDeNarration } from '../engine/journal';
 import { fixtureText } from '../i18n/fixtureText';
 

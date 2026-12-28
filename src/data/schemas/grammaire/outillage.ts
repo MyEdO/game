@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { specDe } from './ref';
-import { enumNomme } from './valeurs';
+import { enumNomme } from './valeurs/enums';
 
 /** Des Spécialisations de Métier. LDB 23 l.76 */
 export const metiersSchema = z.array(specDe('skill', 'metier')).min(1);

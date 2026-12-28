@@ -12,9 +12,9 @@ import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
 import { MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
-import { applyEffects } from '../../../src/noyau/combatEffects';
+import { applyEffects } from '../../../src/noyau/effets/effets';
 import { poserLesDes } from '../../../src/engine/desDesTests.testkit';
-import { premierTour } from '../../../src/noyau/tourDeCampagne';
+import { premierTour } from '../../../src/noyau/tourDeCampagne/reglage';
 import { createHero } from '../../../src/engine/character';
 import { etablissementDeTest, lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { cleDuNoeud } from '../../../src/data/schemas/grammaire/lieu';
@@ -70,7 +70,7 @@ describe('un membre de gang à Ubersreik (MyEdO/game#7651)', () => {
     poserLesDes({ charme: 1, divertissement: 1, commandement: 1 });
     const { id } = lui(banc);
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: id, ops: [
-      { op: 'delit', gravite: 'modere', flagrant: true }, { op: 'rangeeDeTable', table: { id: 'justice-du-lieu' }, valeur: 1 },
+      { op: 'delit', gravite: 'modere', flagrant: true }, { op: 'rangeeDeTable', table: { id: 'justice-du-lieu' }, value: 1 },
     ] }], undefined, undefined, { heroId: id });
     draineCascade(banc.getState, 50, poseSansEffet);
     const { avancerLHorloge } = banc.getState();

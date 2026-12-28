@@ -5,7 +5,11 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, itemsEncumbrance, porteeDeTir, trappingDuCatalogue, weaponFromItem } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { itemsEncumbrance } from '../engine/items/charge';
+import { porteeDeTir } from '../engine/items/munitions';
+import { trappingDuCatalogue } from '../engine/items/naissance';
+import { weaponFromItem } from '../engine/items/lots';
 
 const VIDE = catalogueDeTest({});
 const ARME = 'arme-a-variante-de-coeur-de-test';

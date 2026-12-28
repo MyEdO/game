@@ -17,7 +17,7 @@ import { sourceDeLaGraine } from '../rollSeam';
 import { choixParDefaut, naitreEnPersonnage, type ChoixDeNaissance } from '../../engine/naissanceDuFamilier';
 import { grantPsychTrait } from '../../engine/grantedTraits';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { attacherLaMutation } from '../../engine/items';
+import { attacherLaMutation } from '../../engine/items/usure';
 import { applyOps } from '../../engine/ops';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { PSY } from '../../engine/psychology';
@@ -99,7 +99,7 @@ describe.each(FICHES)('$id : naissance en Personnage', (f) => {
     expect(relue).toEqual(nee);
     const c = projeterLaBete(relue, undefined, cat);
     expect(c).toMatchObject(sienne);
-    expect(levelsForCareer(c.career!, cat).map((n) => n.level)).toEqual([1, 2, 3, 4]);
+    expect(levelsForCareer(c.career!, cat).map((n) => n.niveau)).toEqual([1, 2, 3, 4]);
     expect(ecrireLeCorpsDeLaBete(relue, c)).toBe(relue);
   });
 

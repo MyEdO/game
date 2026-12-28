@@ -3,7 +3,8 @@ import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/cat
 import { compareEquip } from './equipCompare';
 import type { Combatant, ItemInstance, Weapon } from './types';
 import { REACH_LABELS } from './types';
-import { type GabaritDObjet, unarmedWeapon } from './items';
+import { type GabaritDObjet } from './items/gabarit';
+import { unarmedWeapon } from './items/mainsNues';
 
 // « Actuellement équipé » = l'arme tenue dans le set actif (Weapon dérivés `c.weapons`) ; l'armure reste pilotée
 // par `items.equipped`. On modélise donc l'équipement courant via `weapons` (armes) et `items` (armure).

@@ -8,15 +8,17 @@ import { structureDuDomaine } from './interne/domaine';
 import { listeSansCle } from './liste-sans-cle';
 import { metaDesChamps, nommerChamps } from './meta';
 import { ref, refs } from './ref';
-import { difficultySchema, plageSchema, sourceRefSchema } from './valeurs';
+import { difficultySchema } from './valeurs/difficulte';
+import { plageSchema } from './valeurs/plages';
+import { sourceRefSchema } from './valeurs/source';
 
 const ADMISSION = { raison: 'le barème de la contrebande : seul `contrebande.json` le déclare', ticket: 7473 };
 
 /** Des cargaisons illicites, au moins une, chacune à la nature de son délit. */
 const cargaisonsIllicitesSchema = listeSansCle(z.array(nommerChamps(z.strictObject({
-  cargaison: ref('cargo', undefined, 'terre'),
+  cargo: ref('cargo', undefined, 'terre'),
   nature: ref('natureDeContrebande'),
-}), { cargaison: { label: 'cargaison' }, nature: { label: 'nature' } })).min(1));
+}), { cargo: { label: 'cargaison' }, nature: { label: 'nature' } })).min(1));
 
 /** Les cargaisons d'un statut : l'offre d'une rumeur, le trafic d'un lieu. */
 export const traficSchema = nommerChamps(z.strictObject({
@@ -34,12 +36,12 @@ export const natureDeContrebandeSchema = structureDuDomaine(nommerChamps(z.stric
 
 /** Les chances de trouver une cargaison ou un acheteur, et le Test de Ragot qui les cherche. Salzenmund 71 l.13, l.43, l.57 */
 export const rechercheDeContrebandeSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  multiplicateur: z.number(),
+  facteur: z.number(),
   bonusDeCommerce: z.number(),
   ragot: difficultySchema,
   source: sourceRefSchema,
 }), {
-  multiplicateur: { label: 'multiplicateur de Taille + Richesse' },
+  facteur: { label: 'multiplicateur de Taille + Richesse' },
   bonusDeCommerce: { label: 'bonus de Commerce' },
   ragot: { label: 'Difficulté du Ragot' },
   source: { label: 'source' },

@@ -6,7 +6,7 @@ import type { CaptifARegler, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { IdDeCaptif, IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -28,7 +28,8 @@ import { t } from '../i18n';
 import { battleRng } from './battleRng';
 import { captifDAilleurs, captifsEnJeu, laisserAuMonde, prixDuCaptif, toucherLaRancon, type Captif } from './captifs';
 import { oppositionDeLEtape } from './cascade';
-import { cloturer, comptePorteursDeSuite, confierLaSuite, MAIN_RENDUE, sequenceEnAttente } from './combatEffects';
+import { cloturer, comptePorteursDeSuite, confierLaSuite, sequenceEnAttente } from './effets/suites';
+import { MAIN_RENDUE } from './effets/marche';
 import {
   compagnieParId,
   detentionDe,
@@ -59,7 +60,7 @@ import {
 import { refuserGeste } from './refusVisible';
 import { monoStep, openSequence, sourceDeLaGraine } from './rollSeam';
 import { jetSansPorteur } from './testSansFenetre';
-import { evadeursPossibles } from './verdictsDInterlude';
+import { evadeursPossibles } from './verdictsDInterlude/revenus';
 import { juger } from './viesDesChefs';
 import { noterLEntente, partiesDe } from './ententes';
 import { placeById } from './worldMap';
@@ -240,7 +241,7 @@ function livrerALaJustice(get: Get, set: SetFn, compagnie: IdDeCompagnie, c: Cap
   direLeSort(get, 'livres', c, 1);
   jouerLesOpsDuTour(get, set, {
     heros: c.id, label: garanti(entreeDe('effectTables', TABLE_DU_CAPTIF, get().catalogue), TABLE_DU_CAPTIF, 'table de la justice').label,
-    ops: [{ op: 'rangeeDeTable', table: { id: TABLE_DU_CAPTIF }, valeur: 1 }], detenu: true,
+    ops: [{ op: 'rangeeDeTable', table: { id: TABLE_DU_CAPTIF }, value: 1 }], detenu: true,
   }, [{ verbe: 'relacherLeCaptif', captif: c.id }]);
 }
 

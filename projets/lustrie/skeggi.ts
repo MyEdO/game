@@ -17,7 +17,7 @@ const paquet: BuiltinCampaign = campagneDuPaquet(skeggiProjet, 'skeggi-projet.js
 const surLeHeros = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops } });
 
 /** Ce que rapporte au thrall une semaine réussie au service du sterk : deux couronnes d'or, et une par DR. */
-const PECULE = surLeHeros({ op: 'money', montant: { brass: { times: { of: { sum: [2, { sl: true }] }, factor: PA_PER_CO } } } });
+const PECULE = surLeHeros({ op: 'money', montant: { brass: { times: { of: { sum: [2, { dr: true }] }, facteur: PA_PER_CO } } } });
 const auService = (skill: object) => ({ kind: 'test', test: { skill, difficulty: 'intermediaire' }, reussite: PECULE, echec: { kind: 'sequence', etapes: [] } });
 
 /** Le livre de Skeggi : ses peuples (`PEUPLES_DE_SKEGGI`), et le service du thrall, qui se bat pour son sterk ou endure,

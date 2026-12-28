@@ -103,7 +103,7 @@
     "passive": [
       {
         "op": "skillDRBonus",
-        "testType": {
+        "crewTestType": {
           "id": "affaler"
         },
         "bonus": 2
@@ -291,7 +291,7 @@
     "icon": "objet/arme",
     "kind": "amelioration",
     "choc": {
-      "qualites": [
+      "qualities": [
         {
           "id": "percutante"
         }
@@ -330,7 +330,7 @@
     "passive": [
       {
         "op": "ap",
-        "loc": "corps",
+        "localisation": "corps",
         "amount": 1
       }
     ],
@@ -402,7 +402,7 @@
     "passive": [
       {
         "op": "ap",
-        "loc": "corps",
+        "localisation": "corps",
         "amount": 2
       }
     ],
@@ -1108,7 +1108,7 @@
     "passive": [
       {
         "op": "skillDRBonus",
-        "testType": {
+        "crewTestType": {
           "id": "progression-poursuite"
         },
         "bonus": 1

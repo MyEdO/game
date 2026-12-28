@@ -8,7 +8,7 @@ de campagne et le Compendium, des écrans sans image d'intention ni cible écrit
 `sources/maquettes/maquette.ts`, dessinés par `sources/rendu.html` (`node scripts/maquettes/rendre.mjs <écran> <sortie.png>
 --format 16:9 [--etat <état>]`) : `coop` (`ouvrir`, `salon`), `halle` (`la-main`), `editeur-de-scene` (`porte`,
 `outil-terrain`, `supprimer`), `editeur-carte-du-monde` et `compendium` (`consultation`, `atelier`, `index`, `recherche`) ;
-Les deux éditeurs s'écrivent en zones de l'éditeur (`ZonesDeLEditeur`, `src/hote/editeur.ts`), que le kit monte
+Les deux éditeurs s'écrivent en zones de l'éditeur (`ZonesDeLEditeur`, `src/hote/editeur/zones.ts`), que le kit monte
 (`GABARITS.edition`, `hotes/kit/gabarits.ts`) comme l'éditeur web : Clément a adopté ce rendu le 2026-12-14
 (https://github.com/MyEdO/game/issues/6789#issuecomment-7692374121) ; `maquettes/editeur.ts` porte le cadre commun aux
 deux documents. L'esquisse de la scène vit dans `sources/outils/editeur.js`. Le Compendium s'écrit en zones de l'hôte
@@ -71,7 +71,7 @@ L'éditeur prend celles du kit (`barreDEdition`, `voletsDEdition`, `inspecteurDE
 - État `porte` de l'écran `editeur-de-scene`.
 - Un plan de travail, pas un lieu. Barre : projet, documents « Scène », « Carte du monde », « Narratif », les réglages du
   projet, « Annuler », « Rétablir », « Copier », « Coller », « Dupliquer », « Enregistrer », « Tester la scène »
-  (`zonesDeLEditeur`, `src/hote/editeur.ts`).
+  (`zonesDeLEditeur`, `src/hote/editeur/vues.ts`).
 - À gauche, un volet à onglets « Scènes » et « Outil » (« Lieux », « Routes », « Outil » sur la carte) : les quatre
   scènes du projet Diligence, « Nouvelle scène », « Dupliquer la scène », « Retirer la scène » ; palette des quinze
   outils du jeu, « Sélection » armé.
@@ -135,7 +135,7 @@ L'éditeur prend celles du kit (`barreDEdition`, `voletsDEdition`, `inspecteurDE
 ## compendium-atelier
 - État `atelier` de l'écran `compendium` : la bascule « Atelier » armée, les mêmes rects ; le corps de la fiche porte
   le formulaire de l'entrée, sous-titrée « Atelier · Talents ». Champs tirés du schéma du Talent
-  (`src/data/schemas/defs/talents.ts:89-90` : « Maximum » et son aide, « Test associé » et ses correspondances),
+  (`src/data/schemas/defs/personnages/talents.ts:89-90` : « Maximum » et son aide, « Test associé » et ses correspondances),
   « Nom », « Identifiant », « Description » (le Markdown de la donnée, verbatim) sur la hauteur qui reste, livre et
   page ; « Champs que l'entrée ne porte pas » : une puce par champ facultatif absent (`ecran.formulaire.valeur.ajouter`).
 - À droite, les renvois sous « Désignent cette entrée : « Supprimer » est fermé », en liens.
@@ -153,12 +153,12 @@ L'éditeur prend celles du kit (`barreDEdition`, `voletsDEdition`, `inspecteurDE
   porte les options de l'outil : « Pinceau » (1×1, 3×3 armé, 5×5, « Rectangle ») et « Terrains », les vingt-six de
   `src/data/terrains.json`, « Pavés » armé. Sous la palette, le « Calque de référence » replié. Sur le plan, le pinceau de 3×3 sous le pointeur et les cases déjà
   peintes ; au pied, « Case 10, 16 · couche 0 · Terre battue · 0 m » (`ecran.editeur.pointee`).
-- Gestes (`options`, `src/hote/editeur.ts`) : `{ geste: 'outil', outil: { mode: 'terrain', terrain } }`,
+- Gestes (`options`, `src/hote/editeur/`) : `{ geste: 'outil', outil: { mode: 'terrain', terrain } }`,
   `{ geste: 'pinceau', taille }` (1, 3, 5), `{ geste: 'rectangle', actif }`.
 
 ## editeur-supprimer
 - État `supprimer` de l'écran `editeur-de-scene` : un personnage choisi sur le plan (« Gustav », nom d'exemple). Inspecteur de l'entité
-  (`inspecteurDEntite`, `src/hote/editeur.ts`) : « Nom », « Fiche », « Orientation », « Couche », « Inventaire »,
+  (`inspecteurDEntite`, `src/hote/editeur/pion.ts`) : « Nom », « Fiche », « Orientation », « Couche », « Inventaire »,
   « Copies » et « Poser une troupe » (formulaire `troupe`), « Carrière », « Rencontres (0) », « Autres propriétés »,
   puis « Supprimer » au pied (`{ geste: 'supprimer' }`).
 - Sur le plan, « Retirer cette couche » est fermée pour le rez, sa raison au survol (« Le rez ne se retire pas »,

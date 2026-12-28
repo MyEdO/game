@@ -14,8 +14,8 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
 import { garanti } from '../../lib/garanti';
 import { bus, EVT } from '../bus';
-import { libelleDeLEntite } from '../codex/humanize';
-import { enfilerAuJournal } from '../combatEffects';
+import { libelleDeLEntite } from '../codex/mots/noms';
+import { enfilerAuJournal } from '../effets/journal';
 import type { BattleState } from '../etat';
 import type { Get, Set } from '../flowTypes';
 import { inBattleId } from '../monde/combatants';

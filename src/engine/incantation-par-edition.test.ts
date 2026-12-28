@@ -15,7 +15,8 @@ import { cransDOption, overcastAxesFor } from './overcast';
 import { domainWindDR } from './domainAttributes';
 import { politiqueDIncantation } from './politiqueDIncantation';
 import { slBonus } from './formule';
-import { applyOps, type GameOp } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { fabriqueLocale } from './fabriqueDId';
 import type { Combatant } from './types';
 import type { TestResult } from './tests';
@@ -27,12 +28,12 @@ import { drFixe, verdictFixe } from './tests.testkit';
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const LIVRE = {
   ...LIVRE_D_INCANTATION,
-  'domains.json': [{ id: 'domaine-du-temoin', type: 'domains', label: 'Domaine du témoin', wind: 'Vent du témoin', desc: '', source: SOURCE,
+  'domains.json': [{ id: 'domaine-du-temoin', type: 'domains', label: 'Domaine du témoin', ventDeMagie: 'Vent du témoin', desc: '', source: SOURCE,
     windModifiers: [{ tests: ['incantation', 'focalisation'], dr: -1, source: SOURCE, desc: 'Vent de fixture.' }],
     variants: [{ when: { coeur: '5e' }, windModifiers: [] }] }],
   'spells.json': [{
-    id: 'sort-du-temoin', type: 'spells', label: 'Sort du témoin', ecole: 'Magie des Arcanes', family: 'arcane', subType: null, cn: 4, commun: true,
-    range: { kind: 'distance', value: 6, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, desc: '', source: SOURCE,
+    id: 'sort-du-temoin', type: 'spells', label: 'Sort du témoin', ecole: 'Magie des Arcanes', famille: 'arcane', subType: null, cn: 4, commun: true,
+    range: { kind: 'distance', value: 6, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, desc: '', source: SOURCE,
   }],
 } satisfies LivreDeTest;
 const LDB = catalogueDeTest(LIVRE);
@@ -55,7 +56,7 @@ function mage(p: Partial<Combatant> = {}): Combatant {
 
 const sort = (champs: object = {}) => ({ ...LIVRE['spells.json'][0], ...champs }) as never;
 const ARCANE = sort();
-const MINEUR = sort({ id: 'mineur-du-temoin', family: 'mineure', cn: 0 });
+const MINEUR = sort({ id: 'mineur-du-temoin', famille: 'mineure', cn: 0 });
 const PROJECTILE = sort({ id: 'projectile-du-temoin', missile: true, damage: 4 });
 
 const lance = (roll: number, sl: number, ni = 0): CastResult => ({ cast: sl >= ni, roll, target: 60, sl: drFixe(sl), isCritical: roll % 11 === 0, isFumble: false, niRequired: ni });
@@ -101,7 +102,7 @@ describe('Surincantation (LDB 47 l.13-21 ; VDM 02 l.194-215 ; CRB 070 l.73-91)',
   });
 
   it('Miracles et Bénédictions : +2 DR par pas, sans plafond, sous les trois livres', () => {
-    for (const family of ['beni', 'invocation']) expect(sous((cat) => castOvercastBudget(sort({ family }), { ...lance(1, 20), niRequired: undefined }, undefined, mage(), cat)), family).toEqual([10, 10, 10]);
+    for (const family of ['beni', 'invocation']) expect(sous((cat) => castOvercastBudget(sort({ famille: family }), { ...lance(1, 20), niRequired: undefined }, undefined, mage(), cat)), family).toEqual([10, 10, 10]);
   });
 
   it('un Sort de Magie Mineure n’a aucun axe au CRB ; l’axe Dégâts d’un Projectile vient de la table', () => {
@@ -111,7 +112,7 @@ describe('Surincantation (LDB 47 l.13-21 ; VDM 02 l.194-215 ; CRB 070 l.73-91)',
 });
 
 describe('Option d’un Sort payée en Surincantation (`PerSL.de: \'option\'`, CRB 070 l.77)', () => {
-  const FORTUNE: GameOp[] = [{ op: 'gainResource', resource: 'fortune', amount: 1, perSL: { every: 2, amount: 1, de: 'option' } }];
+  const FORTUNE: GameOp[] = [{ op: 'gainResource', resource: 'fortune', amount: 1, parDR: { every: 2, amount: 1, de: 'option' } }];
   const flux = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: FORTUNE } } as const;
   const chance = ({ sl, ...drs }: { sl: number; drDOption?: number }) => {
     const c = mage({ fortune: 0, fate: 3 } as Partial<Combatant>);
@@ -168,9 +169,9 @@ describe('Réserve de Focalisation (LDB 46 l.128-136 ; VDM 02 l.131-145 ; CRB 07
   });
 
   it('tout lancer d’un Sort vide la réserve au CRB, une Prière jamais ; ailleurs, le seul Sort servi', () => {
-    const autre = sort({ id: 'autre-sort', family: 'arcane', domainId: { id: 'domaine-du-temoin' } });
+    const autre = sort({ id: 'autre-sort', famille: 'arcane', domain: { id: 'domaine-du-temoin' } });
     expect(sous((cat) => lancerVideLaReserve(focalise(6), autre, {}, cat))).toEqual([false, false, true]);
-    expect(sous((cat) => lancerVideLaReserve(focalise(6), sort({ id: 'priere', family: 'beni', cn: null }), {}, cat))).toEqual([false, false, false]);
+    expect(sous((cat) => lancerVideLaReserve(focalise(6), sort({ id: 'priere', famille: 'beni', cn: null }), {}, cat))).toEqual([false, false, false]);
   });
 
   it('un lancer raté ne vaut pas d’Imparfaite au CRB ; il en vaut une ailleurs', () => {
@@ -213,7 +214,7 @@ describe('Dissipation, Influences, composants (LDB 46 l.89, l.113, l.156 ; VDM 0
   });
 
   it('le Vent du Domaine pèse sur l’incantation et la Focalisation, sauf où la variante le retire (VDM 04 l.48-56 ; CRB 071)', () => {
-    const domaine = { domainId: { id: 'domaine-du-temoin' } } as never;
+    const domaine = { domain: { id: 'domaine-du-temoin' } } as never;
     for (const test of ['incantation', 'focalisation'] as const) expect(sous((cat) => domainWindDR(domaine, test, {}, cat)), test).toEqual([-1, -1, 0]);
   });
 

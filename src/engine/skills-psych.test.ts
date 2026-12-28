@@ -13,7 +13,7 @@ const source = { book: 'livre-de-base', page: 190 } as const;
 /** Trait psychologique ciblé dont le malus social « contenu » vaut `containedSocialMod`. */
 type Psychologie = NonNullable<LivreDeTest['psychology.json']>[number];
 const psy = (id: string, label: string, containedSocialMod: number): Psychologie =>
-  ({ id, type: 'psychology', marqueCouleur: '#c86a30', rendu: null, label, cibles: ['groupe', 'individu'], source, containedSocialMod });
+  ({ id, type: 'psychology', marqueCouleur: '#c86a30', rendu: null, label, targets: ['groupe', 'individu'], source, containedSocialMod });
 const sous = (animosite: Psychologie) => catalogueDeTest({
   ...LIVRE_DES_COMPETENCES,
   'psychology.json': [animosite, psy('prejuge', 'Préjugé', -10)],

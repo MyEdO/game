@@ -23,7 +23,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
 import { combattantDeTest, blessuresDeBase, distraitDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { entreeDEtapeDuSort, type EntreeDuJournal, type EtapeDuSort, type Designe, type IssueDeLIncantation } from '../engine/journal';
 import { entreeDeFait, sourceDuLot } from '../engine/faits';
 import { campOf } from '../engine/relations';
@@ -33,10 +33,11 @@ import { effectRef, type ActiveEffect, type Combatant } from '../engine/types';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import type { SpellData } from '../data';
 import { useSpellComponent } from './combat/gratuites';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { fenetreDIncantation } from './fenetreDIncantation';
-import type { PendingCast } from './pendings';
+import type { IncantationEnCours } from './pendings/incantation';
 import type { Scene } from './monde/scene';
+import { incantationPosee, jeterLIncantation } from './incantation.testkit';
 
 type Sort = NonNullable<LivreDeTest['spells.json']>[number];
 
@@ -61,8 +62,8 @@ const PP = 'pp-de-test';
 const FORCE: Sort['effects'] = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: 30 }] } };
 const RIEN: Sort['effects'] = { kind: 'sequence', etapes: [] };
 const sort = (id: string, champs: Partial<Sort> = {}): Sort => ({
-  id, type: 'spells', label: id, family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 2,
-  range: { kind: 'distance', value: 20, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 },
+  id, type: 'spells', label: id, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 2,
+  range: { kind: 'distance', value: 20, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 },
   desc: 'Sort de test.', source: SOURCE, effects: FORCE, ...champs,
 });
 const projectile = (id: string, champs: Partial<Sort>): Sort =>
@@ -88,7 +89,7 @@ const CAT = catalogueDeTest({
   'surincantation.json': TABLES_DE_SURINCANTATION,
   'localisation.json': LOCALISATION_DU_COMBAT,
   'etats.json': [...ETATS_DU_COMBAT, { id: 'a-terre', type: 'etats', label: 'À terre', marqueCouleur: '#6a6a90', source: SOURCE }],
-  'stakes.json': [enjeu('colere-des-dieux', 'combat'), enjeu('incantation-imparfaite-table', 'combat'), enjeu('focalisation-test', 'flux')],
+  'stakes.json': [enjeu('colere-des-dieux', 'combat'), enjeu('incantation-imparfaite-table', 'combat'), enjeu('combat-manoeuvre-defense', 'combat'), enjeu('focalisation-test', 'flux')],
   'miscast.json': (['mineure', 'majeure', 'colere'] as const).map((gravite) => ({
     id: `miscast-${gravite}`, type: 'miscast', label: gravite, gravite, die: { n: 1, sides: 100 }, source: SOURCE,
     entries: [{ id: `${gravite}-de-test`, label: gravite, min: 1, max: null }],
@@ -102,7 +103,7 @@ const CAT = catalogueDeTest({
   'domains.json': [{ id: FEU, type: 'domains', label: FEU, desc: 'Domaine de test.', source: SOURCE }] as never,
   'trappings.json': [MAINS_NUES_DE_TEST, {
     id: COMPOSANT, type: 'trappings', label: 'Composant de test', accord: 'masculin', capabilities: { isSpellComponent: true }, categorie: 'trapping',
-    subType: null, enc: 0, availability: null, reach: null, loc: null, pa: null, damage: null, qualities: [], price: null, source: SOURCE,
+    subType: null, enc: 0, availability: null, reach: null, localisation: null, pa: null, damage: null, qualities: [], price: null, source: SOURCE,
   }] as never,
   'maneuvers.json': [SOUFFLE] as never,
   'spells.json': [
@@ -111,13 +112,13 @@ const CAT = catalogueDeTest({
     sort(SO, { opposed: { characteristic: 'force-mentale' } }),
     projectile(SC, {
       damage: 4,
-      effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', si: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, dansLaPortee: true, maxBounces: { bonusOf: 'force-mentale' }, hopMeters: { bonusOf: 'force-mentale' } }] } }] },
+      effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', when: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, dansLaPortee: true, maxBounces: { bonusOf: 'force-mentale' }, hopM: { bonusOf: 'force-mentale' } }] } }] },
     }),
     projectile(SP, { cn: 4, damage: 8 }),
-    sort(SF, { domainId: { id: FEU } as never }),
-    projectile(SB, { breathAttack: { indice: { bonusOf: 'endurance' }, portee: { sum: [20, { bonusOf: 'endurance' }] } } }),
-    sort(P, { family: 'invocation', ecole: 'Invocation' }),
-    projectile(PP, { family: 'invocation', ecole: 'Invocation', damage: 4 }),
+    sort(SF, { domain: { id: FEU } as never }),
+    projectile(SB, { breathAttack: { indice: { bonusOf: 'endurance' }, range: { sum: [20, { bonusOf: 'endurance' }] } } }),
+    sort(P, { famille: 'invocation', ecole: 'Invocation' }),
+    projectile(PP, { famille: 'invocation', ecole: 'Invocation', damage: 4 }),
   ],
 });
 
@@ -171,10 +172,10 @@ function tranche(geste: () => void): EntreeDuJournal[] {
 
 /** `lanceur` lance `sort` sur `cible` au jet `result`, puis valide comme la modale ; le jet d'un Projectile porte sa touche
  *  sur la cible, comme au lancer. */
-function valider(lanceur: Combatant, cible: Combatant, sort: string, result: CastResult, champs: Partial<PendingCast> = {}): void {
+function valider(lanceur: Combatant, cible: Combatant, sort: string, result: CastResult, champs: Partial<IncantationEnCours> = {}): void {
   const jete = champs.missile ? evaluateMissile(relu(lanceur.id), relu(cible.id), sortDe(sort), result, undefined, 0, CAT) : result;
-  banc.setState({ pendingCast: { casterId: lanceur.id, targetId: cible.id, spellId: sort, missile: false, result: jete, ...champs } });
-  get().jetValider('incantation');
+  banc.setState({ ...incantationPosee({ casterId: lanceur.id, targetId: cible.id, spellId: sort, missile: false, result: jete, ...champs }) });
+  get().jetValider('cascade');
 }
 const lancer = (...args: Parameters<typeof valider>): EntreeDuJournal[] => tranche(() => valider(...args));
 
@@ -280,7 +281,7 @@ describe('Colère des dieux (LDB 40 l.36, l.46)', () => {
     const A = pion('a', 'heros', 1);
     combat([H, A, pion('e', 'ennemi', 8)]);
     const t = lancer(H, A, P, jet({ roll: 22, sl: 2 }));
-    expect({ tranche: t, table: get().pendingCascade?.participants[0]?.table?.tableId }).toEqual({
+    expect({ tranche: t, table: get().pendingCascade?.participants.find((e) => e.table)?.table?.tableId }).toEqual({
       tranche: [INC(H, P, { id: 'lance', dr: 2 }), EFF(relu(A.id), H, 2, P, { rounds: 3 }, 'priere'), E({ etape: 'colere', lanceur: D(H), unites: 2, peche: 3 })],
       table: 'miscast-colere',
     });
@@ -380,7 +381,7 @@ describe('lancer garanti d’un Effet d’auteur (#98)', () => {
     const A = pion('a', 'heros', 1);
     horsCombat([H, A]);
     const entrees = capterLesEntrees(banc);
-    applyEffects(get, banc.setState, [{ type: 'castSpell', casterId: H.id, sort: { id: S }, targetId: A.id, mode: 'forcerLaReussite' }]);
+    applyEffects(get, banc.setState, [{ type: 'castSpell', casterId: H.id, spell: { id: S }, targetId: A.id, mode: 'forcerLaReussite' }]);
     expect(entrees).toEqual([EFF(relu(A.id), H, 2), INC(H, S, { id: 'lance', dr: 2, garanti: true })]);
   });
 });
@@ -390,7 +391,7 @@ describe('Surincantation en Durée (LDB 47 l.28-31)', () => {
     const H = pion('h', 'heros', 0, [LANCEUR]);
     const A = pion('a', 'heros', 1);
     combat([H, A, pion('e', 'ennemi', 8)]);
-    const t = lancer(H, A, S, jet({ sl: 4, niRequired: 2 }), { overcast: { range: 0, zone: 0, duration: 1, targets: 0, damage: 0, option: 0 } } as Partial<PendingCast>);
+    const t = lancer(H, A, S, jet({ sl: 4, niRequired: 2 }), { overcast: { range: 0, zone: 0, duration: 1, targets: 0, damage: 0, option: 0 } } as Partial<IncantationEnCours>);
     expect(t).toEqual([INC(H, S, { id: 'lance', dr: 4 }), EFF(relu(A.id), H, 4, S, { rounds: 6 })]);
   });
 });
@@ -410,7 +411,7 @@ describe('Sort Souffle (LDB 47 l.509 ; LDB 51 l.17)', () => {
     const X = pion('e', 'ennemi', 3);
     combat([H, X, pion('f', 'ennemi', 11)]);
     expect(lancer(H, X, SB, jet({ sl: 4, niRequired: 2 }))).toEqual([INC(H, SB, { id: 'lance', dr: 4 }), SO_(H, { motif: 'souffleSansType' })]);
-    const etape = get().pendingCascade!.participants[0]!;
+    const [, etape] = get().pendingCascade!.participants;
     expect(etape).toMatchObject({ kind: 'souffleDeSort', actorId: H.id, meta: { souffleDeSort: { cible: X.id, projectile: { sort: { id: SB } } } } });
     expect(etape.result ?? null, 'le dé reste à jeter').toBeNull();
     const suite = tranche(() => { get().jetLancer('cascade', etape.id); get().jetValider('cascade'); });
@@ -419,7 +420,7 @@ describe('Sort Souffle (LDB 47 l.509 ; LDB 51 l.17)', () => {
 });
 
 describe('aura anti-Sort (LDB 43 l.139-145)', () => {
-  const AURA: ActiveEffect = { label: 'Aura de test', bonus: 0, duration: { scale: 'rounds', left: 5 }, castWard: { radiusMeters: 4, mod: -20 } };
+  const AURA: ActiveEffect = { label: 'Aura de test', bonus: 0, duration: { scale: 'rounds', left: 5 }, castWard: { radiusM: 4, mod: -20 } };
 
   /** H vise un ennemi près de W, porteur ou non de l'aura, et lance : les modificateurs du jet, les entrées écrites. */
   function viser(aura: boolean): { mods: unknown; entrees: EntreeDuJournal[] } {
@@ -432,8 +433,8 @@ describe('aura anti-Sort (LDB 43 l.139-145)', () => {
     const X = pion('e', 'ennemi', 5);
     combat([H, X, W]);
     const capte = capterLesEntrees(banc);
-    banc.setState({ pendingCast: { casterId: H.id, targetId: X.id, spellId: S, missile: false, result: null } });
-    const t = tranche(() => get().jetLancer('incantation'));
+    banc.setState({ ...incantationPosee({ casterId: H.id, targetId: X.id, spellId: S, missile: false, result: null }) });
+    const t = tranche(() => jeterLIncantation(get()));
     return { mods: fenetreDIncantation(get())!.ligne!.mods, entrees: [...t, ...capte] };
   }
 

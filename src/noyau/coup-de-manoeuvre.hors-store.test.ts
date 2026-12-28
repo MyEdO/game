@@ -2,7 +2,7 @@
  * LE COUP D'UNE ATTAQUE SPÉCIALE DE CRÉATURE (#5928) : une manœuvre à cible unique (`melee`, `distance`) émet sur le bus
  * (`EVT.ANIM_ATTACK`, `kind: 'creature'`) son coup de l'attaquant vers sa cible, et `effetsDeLAppel` en rend un `coup` au
  * rendu de sa manœuvre : touché quand ses effets s'appliquent, manqué quand la cible l'évite ou y résiste. Le chemin
- * réel : `resolveManeuver`, la défense en cascade d'un héros (`defenseDeManoeuvre`) ou le chemin silencieux (`hitOne`).
+ * réel : `resolveManeuver`, la défense de sa cible (`defenseDeManoeuvre`) ou celle qui ne réagit pas.
  */
 import { projeterLesEtats } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

@@ -41,7 +41,9 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
-import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
+import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
+import { drainPendingLog } from './effets/journal';
+import { MAIN_RENDUE, type SignalDeSuite } from './effets/marche';
 import { applyTriggeredEffects, sourcesDEtats, sourcesDesEffetsActifs } from './triggeredEffects';
 import {
   minuteVecue,
@@ -55,7 +57,7 @@ import { jouerLaPriseDeZone, jouerLesFinsDEffet } from './combat/triggeredTest';
 import { jouerLEscaladeDesTraumas, offrirLesProlongations } from './combat/roundHooks';
 import { purgeDHorlogeDue, purgerLHorlogeAuRound } from './upkeep';
 import { reserveSoumiseALEntretien } from './compagnies';
-import { persistHullWounds } from './seaVoyageFlow';
+import { persistHullWounds } from './voyageEnMer/coque';
 import { isInanimate } from '../engine/structures';
 import { ficheGardee, fichesGardees } from './monde/sceneNpc';
 import { hebergerLePnjGarde } from './combatPlacement';
@@ -374,10 +376,9 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       // CRB 038 l.92 ; CRB 042 l.53-55. L'Inconscient reçu au Test ne consomme pas le premier Round de son délai.
       if (avecAgonie && !entretien.perteDeSangTraitee && regimeDesBlessures(get().catalogue).regime === 'crb') {
         const perte = testDePerteDeSang(get, c, 'crb');
-        if (Array.isArray(perte)) direLEntretien(get, set, c, perte);
-        else if (perte) {
+        if (perte) {
           const avant = comptePorteursDeSuite(get());
-          openSequence(get, set, { title: t('step.perteDeSang'), icon: perte.icon, purpose: 'upkeep', steps: [perte] });
+          jouerLaSequence(get, set, { title: t('step.perteDeSang'), icon: perte.icon, purpose: 'upkeep', steps: [perte] });
           if (comptePorteursDeSuite(get()) > avant) {
             return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: [], perteDeSangTraitee: true } }));
           }

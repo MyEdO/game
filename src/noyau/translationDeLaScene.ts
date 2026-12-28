@@ -12,7 +12,7 @@ import { ptSchema } from '../data/schemas/defs-scenes/communs';
 import { setDoorSchema } from '../data/schemas/defs-scenes/effets';
 import { ajoutDEmpriseSchema, drapSchema, tourelleDeToitSchema } from '../data/schemas/grammaire/bati';
 import { sceneMetresPerTile } from '../geometry/grid';
-import { cell2Schema, pointDuPlanSchema, rectDeCasesSchema } from '../data/schemas/grammaire/valeurs';
+import { cell2Schema, pointDuPlanSchema, rectDeCasesSchema } from '../data/schemas/grammaire/valeurs/plan';
 import { casesDeLArete, coteVers, type CellSide, type Scene } from './monde/scene';
 import type { Pt } from './monde/path';
 

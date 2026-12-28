@@ -12,15 +12,17 @@ import { applyContraction, expositionSansObjet } from '../engine/disease';
 import { isHealable, raisonDeModeDeSoin } from '../engine/healing';
 import { auxDes } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { isPrayerFamily } from '../engine/combatFeatures/types';
-import { opSansObjet, type GameOp, type OpsCtx } from '../engine/ops';
+import { opSansObjet } from '../engine/ops/sansObjet';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { applyRecoveryDay } from '../engine/rest';
 import type { Combatant, Weapon } from '../engine/types';
 import { composerLeJeu } from '../hote/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refusDuPatient } from './acteDeSoin';
-import { humanizeSansObjet } from './codex/humanize';
+import { humanizeSansObjet } from './codex/mots/sansObjet';
 import { humanizeRefus } from './codex/refus';
 import { contagionsDues } from './combat/finDeCombat';
 import { spellActionValue } from './monde/aiSpellValue';
@@ -40,7 +42,7 @@ const personnage = (): Combatant => createHero({ idNeuf: idsDeTest, speciesId: '
 const TEMOINS: [string, () => Combatant][] = [['un personnage', personnage], ['un familier animal', () => bete('chat-familier')]];
 
 const sortDeFamille = (prieres: boolean, famille?: string): string =>
-  collectionDuCatalogue('spells', CAT).find((s) => isPrayerFamily(s.family) === prieres && (!famille || s.family === famille))!.id;
+  collectionDuCatalogue('spells', CAT).find((s) => isPrayerFamily(s.famille) === prieres && (!famille || s.famille === famille))!.id;
 const arme = (id: string): Weapon => itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)! as unknown as Weapon;
 
 type Source = [nom: string, ctx: (cible: Combatant) => Partial<OpsCtx>];
@@ -123,7 +125,7 @@ describe('les suites d’un mal magique en viennent aussi (VDM 13 l.514, l.518)'
   });
 
   it('le Malaise d’une maladie magique le laisse Exténué', () => {
-    const id = collectionDuCatalogue('maladies', CAT).find((m) => m.symptoms.some((s) => s.symptomId === 'malaise'))!.id;
+    const id = collectionDuCatalogue('maladies', CAT).find((m) => m.symptoms.some((s) => s.symptom === 'malaise'))!.id;
     const c = bete(FICHES[0]);
     jouer(c, [{ op: 'contractDisease', disease: { id }, incubation: 'instant' }], SORT);
     syncDerivedConditions(c, CAT);

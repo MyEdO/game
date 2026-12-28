@@ -44,6 +44,8 @@ import { tailleDuHeros } from '../engine/character';
 import { evalCondition, type ActorView, type Condition, type TriggeredEffect } from '../engine/flowCore';
 import { d100 } from '../engine/dice';
 import { jeterLeD100 } from './battleRng.testkit';
+import type { CascadeRoll } from './pendings/cascade';
+import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
 
 const CAT_5E = catalogueDuJeu5e();
 const CAT_4E = catalogueDuBanc();
@@ -66,7 +68,7 @@ const scene = (over: Partial<Scene> = {}): Scene =>
 /** L'attaque de `a` sur `c` à l'arme `w`, de l'environnement de la scène au Test : ses modificateurs rangés par colonne. */
 function attaque(a: Combatant, c: Combatant, w: Weapon, o: { cat?: Catalogue; scene?: Scene; location?: HitLocation; autres?: Combatant[] } = {}): ModificateursDuTest {
   const cat = o.cat ?? CAT_5E;
-  const get = (() => ({ scene: o.scene ?? scene(), battle: { combatants: [a, c, ...(o.autres ?? [])], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, catalogue: cat })) as unknown as Get;
+  const get = (() => ({ suspendedCascades: [], scene: o.scene ?? scene(), battle: { combatants: [a, c, ...(o.autres ?? [])], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, catalogue: cat })) as unknown as Get;
   const { env } = attackEnv(get, a, c, w, { tirImmobile: true });
   const distanceTiles = Math.abs(c.pos!.x - a.pos!.x);
   return w.type === 'distance'
@@ -100,7 +102,7 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
     const m = attaque(tireur, mk('c', 25), ARC, { location: 'tete' });
     expect([drDe(m, 'viser'), drDe(m, 'viser-une-localisation')]).toEqual([1, -2]);
     const enMarche = mk('h', 5, { kind: 'heros' });
-    const get = (() => ({ scene: scene(), battle: { combatants: [enMarche, mk('c', 25)], order: ['h', 'c'], turn: 0, movementUsed: 2, movedPreAction: true }, facing: {}, gameTime: 12 * 60, catalogue: CAT_5E })) as unknown as Get;
+    const get = (() => ({ suspendedCascades: [], scene: scene(), battle: { combatants: [enMarche, mk('c', 25)], order: ['h', 'c'], turn: 0, movementUsed: 2, movedPreAction: true }, facing: {}, gameTime: 12 * 60, catalogue: CAT_5E })) as unknown as Get;
     expect(attackEnv(get, enMarche, mk('c', 25), ARC).env.find((l) => l.ref?.id === 'tir-en-mouvement')).toMatchObject({ dr: -1 });
   });
 
@@ -134,7 +136,7 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
   it('la butte qui ne laisse voir que la tête de la cible : à couvert, −1 au 5e, −30 au 4e (CRB 036 l.159 ; LDB 14 l.86 ; #5844)', () => {
     const butte = (hauteur: number) => scene({ layers: [{ z: 0, tiles: new Array(60 * 20).fill('herbe'), height: new Array(60 * 20).fill(0).map((_, i) => (i === 5 * 60 + 24 ? hauteur : 0)) }] } as Partial<Scene>);
     const couvert = (catalogue: typeof CAT_5E, hauteur: number) => {
-      const get = (() => ({ scene: butte(hauteur), battle: { combatants: [mk('t', 5), mk('c', 25)], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, catalogue })) as unknown as Get;
+      const get = (() => ({ suspendedCascades: [], scene: butte(hauteur), battle: { combatants: [mk('t', 5), mk('c', 25)], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, catalogue })) as unknown as Get;
       return attackEnv(get, mk('t', 5), mk('c', 25), ARC, { tirImmobile: true }).env.filter((l) => l.ref?.id === 'cible-sous-couverture');
     };
     expect(couvert(CAT_5E, 1.2)).toEqual([expect.objectContaining({ dr: -1 })]);
@@ -150,7 +152,7 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
     ] } as Partial<Scene>);
     const couvert = (catalogue: Catalogue, x: number) => {
       const tireur = mk('t', 5), cible = mk('c', x, { pos: { x, y: 5, z: 1 } });
-      const get = (() => ({ scene: balcon, battle: { combatants: [tireur, cible], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, catalogue })) as unknown as Get;
+      const get = (() => ({ suspendedCascades: [], scene: balcon, battle: { combatants: [tireur, cible], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, catalogue })) as unknown as Get;
       return attackEnv(get, tireur, cible, ARC, { tirImmobile: true }).env.filter((l) => l.ref?.id === 'cible-sous-couverture');
     };
     expect(couvert(CAT_5E, 11)).toEqual([expect.objectContaining({ dr: -1 })]);
@@ -162,13 +164,13 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
     expect(drDe(attaque(mk('t', 5), mk('c', 16), ARC, { scene: scene({ weather: { id: 'pluie' } }) }), 'tir-sous-la-pluie')).toBe(-2);
     expect(drDe(attaque(mk('t', 5), mk('c', 7), ARC, { scene: scene({ weather: { id: 'pluie-diluvienne' } }) }), 'tir-sous-la-pluie-diluvienne')).toBe(-2);
     expect(attaque(mk('t', 5), mk('c', 6), EPEE, { scene: scene({ weather: { id: 'blizzard' } }) }).modsDR, 'mêlée sous le blizzard').toEqual([]);
-    const blizzard = (() => ({ scene: scene({ weather: { id: 'blizzard' } }), battle: { combatants: [mk('t', 5), mk('c', 25)], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, catalogue: CAT_5E })) as unknown as Get;
+    const blizzard = (() => ({ suspendedCascades: [], scene: scene({ weather: { id: 'blizzard' } }), battle: { combatants: [mk('t', 5), mk('c', 25)], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, catalogue: CAT_5E })) as unknown as Get;
     expect(attackEnv(blizzard, mk('t', 5), mk('c', 25), ARC).blocked, 'tir sous le blizzard').toBe('temps');
   });
 
   it('témoin 4e, à portée de vue sous la pluie : « Météo : Pluie » précède le couvert et l’obscurité (LDB 14 l.75 ; EDOC 08 l.76, l.82)', () => {
     const sousBois = scene({ weather: { id: 'pluie' }, layers: [{ z: 0, tiles: new Array(60 * 20).fill('herbe').map((t, i) => (i === 5 * 60 + 15 ? 'bois' : t)) }] } as Partial<Scene>);
-    const nuit = (sc: Scene, x: number) => (() => ({ scene: sc, battle: { combatants: [mk('t', 5), mk('c', x)], movementUsed: 0 }, facing: {}, gameTime: 23 * 60, catalogue: CAT_4E })) as unknown as Get;
+    const nuit = (sc: Scene, x: number) => (() => ({ suspendedCascades: [], scene: sc, battle: { combatants: [mk('t', 5), mk('c', x)], movementUsed: 0 }, facing: {}, gameTime: 23 * 60, catalogue: CAT_4E })) as unknown as Get;
     expect(attackEnv(nuit(sousBois, 16), mk('t', 5), mk('c', 16), ARC, { tirImmobile: true }).env.map((l) => [l.ref?.id, l.label])).toEqual([
       ['tir-sous-la-pluie', 'Météo : Pluie'],
       ['cible-sous-couverture', expect.any(String)],
@@ -300,7 +302,7 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
   const NUIT = 23 * 60;
   /** L'état d'un combat forgé sous `cat` : la scène, ses combattants, l'heure. */
   const etat = (cat: Catalogue, combattants: Combatant[], gameTime = 12 * 60, sc: Scene = scene()) =>
-    (() => ({ scene: sc, battle: { combatants: combattants, movementUsed: 0 }, facing: {}, gameTime, catalogue: cat, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as Get & (() => JeuDuNoyau);
+    (() => ({ suspendedCascades: [], scene: sc, battle: { combatants: combattants, movementUsed: 0 }, facing: {}, gameTime, catalogue: cat, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as Get & (() => JeuDuNoyau);
   const deLaRegle = (env: readonly LigneDeModificateur[], id: RegleChiffree) => env.filter((l) => l.ref?.id === id);
   /** Le tir de `a` sur `c` résolu par la production, le d100 imposé `d`, celui de sa défense `defense`. */
   function tirer(get: Get, a: Combatant, c: Combatant, d: number, dansLeTas = false, defense = 1) {
@@ -443,8 +445,9 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
       h.engagedWith = E.map((e) => e.id);
       for (const e of E) reluDans(banc.getState, e).engagedWith = [H.id];
       banc.getState().rompreLEngagement();
-      banc.getState().jetLancer('desengagement');
-      return banc.getState().pendingDisengage!.def!;
+      prendreLaVoie(banc.getState, 'esquive');
+      banc.getState().jetLancer('cascade', etapeTenue(banc.getState(), 'esquiveDuDesengagement')!.id);
+      return etapeTenue(banc.getState(), 'esquiveDuDesengagement')!.result as CascadeRoll;
     };
     expect(jete(CAT_5E, 2).sources?.map((s) => [s.cause, s.sens])).toEqual([['regles/desengagement/en-surnombre', 'desavantage']]);
     expect(jete(CAT_5E, 1).sources, 'un contre un').toBeUndefined();

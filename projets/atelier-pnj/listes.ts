@@ -124,7 +124,7 @@ export function ficheDuCodex(cle: CleDuCodex, id: string, niveaux?: readonly num
   }
   if (cle === 'careers') {
     const entrees = entreesDeNiveau(id, catalogue());
-    const montres = (x.tabs?.[0]?.sections ?? []).filter((_, i) => niveaux === undefined || (niveaux.includes(entrees[i].level) && !entrees[i].alternatifA));
+    const montres = (x.tabs?.[0]?.sections ?? []).filter((_, i) => niveaux === undefined || (niveaux.includes(entrees[i].niveau) && !entrees[i].alternatifA));
     return ficheDe(x, faits, montres.map((s) => ({ titre: s.title, lignes: rangees(s.rows) })));
   }
   return ficheDe(x, faits);

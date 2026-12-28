@@ -57,7 +57,7 @@ const perte = (amount: number) => ({ kind: 'effet' as const, effet: { type: 'ops
 
 describe('les passifs du facteur (ADE II 08 l.313, l.318)', () => {
   const LENT: Effets = { occupants: [
-    { si: { kind: 'compare', subject: { who: 'target', field: 'size' }, op: '<', value: 4 }, passive: [malusDeMelee, { op: 'moveScale', num: 1, den: 2 }] },
+    { when: { kind: 'compare', subject: { who: 'target', field: 'size' }, op: '<', value: 4 }, passive: [malusDeMelee, { op: 'moveScale', num: 1, den: 2 }] },
   ] };
 
   it('visent, dans les deux camps, ceux que leur Condition retient, une seule fois', () => {
@@ -85,7 +85,7 @@ describe('la bande de terrain (ADE II 08 l.319)', () => {
     bande: { metres: 4, rendu: { id: 'souffle-de-froid' } },
     occupants: [{ passive: [malusDeMelee, { op: 'effetsDeclenches', effects: [{ trigger: 'onTurnEnd', on: 'soi', flow: {
       kind: 'test', test: { characteristic: 'force', difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] },
-      echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'push', meters: 4, direction: 'courant' }] } },
+      echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'push', metres: 4, direction: 'courant' }] } },
     } }] }] }],
   };
 
@@ -132,7 +132,7 @@ describe('la visibilité, la Maladresse et le déplacement (ADE II 08 l.314, l.3
   });
 
   it('se déplacer le joue une fois par déplacement, pour qui il vise', () => {
-    const { banc, de } = ouvrir({ occupants: [{ si: { kind: 'personnageJoueur', who: 'target' }, passive: [{ op: 'effetsDeclenches', effects: [{ trigger: 'onDeplacement', on: 'soi', flow: perte(3) }] }] }] },
+    const { banc, de } = ouvrir({ occupants: [{ when: { kind: 'personnageJoueur', who: 'target' }, passive: [{ op: 'effetsDeclenches', effects: [{ trigger: 'onDeplacement', on: 'soi', flow: perte(3) }] }] }] },
       [mk('h', 2, 3), mk('e', 9, 3, { kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST })]);
     expect(['h', 'e'].map((id) => emettreLeDeplacement(banc.getState, banc.setState, de(id)))).toEqual([true, false]);
     expect(['h', 'e'].map((id) => 30 - de(id).wounds.current)).toEqual([3, 0]);

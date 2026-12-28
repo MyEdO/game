@@ -7,7 +7,7 @@ import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeChef, IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RaisonDuRefus } from '../engine/journal';

@@ -22,10 +22,10 @@ import type { Get, Set } from './flowTypes';
 import { betesAttelees, betesDemandees, vehiculesDeRoute } from './attelage';
 import { coquesAQuai, faitsDeCargaison, nomDuNavire } from './carriers';
 import { catalogueDu } from '../engine/catalogueDu';
-import { cleDeDe, type DemandeDe } from '../engine/ops';
+import { cleDeDe, type DemandeDe } from '../engine/faitsDOp';
 import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
-import { hydratePoste } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
 import { garanti } from '../lib/garanti';
 import { actorIn, ecrireActeur, ecrireLePorteur, rencontreEngagee } from './monde/combatants';
 import { tireLaCoque } from '../engine/shipCritical';
@@ -52,7 +52,7 @@ function genererLesDotations({ party, possessions, gameTime, catalogue }: EtatDe
   const dotees = party.flatMap((hero) => {
     if (!hero.career || possessions.some((p) => p.ownerId === hero.id)) return [];
     // #2089 « Semis des Possessions : les choix de dotation du créateur sont ignorés »
-    const niveaux = ligneDuHeros(hero, hero.career, catalogue).filter((l) => l.level <= (hero.careerLevel ?? 1));
+    const niveaux = ligneDuHeros(hero, hero.career, catalogue).filter((l) => l.niveau <= (hero.careerLevel ?? 1));
     const refs = resolveTrappingChoices(dotationsEchangeables([...dotationsDeLaClasse(hero.career, catalogue), ...niveaux.flatMap((l) => l.trappings)], hero, catalogue), hero.choixDeDotation ?? {}, catalogue).map(({ ref }) => ref);
     return possessionGrantsFromRefs(refs, hero.id, (spec, dotee) => tirer({
       id: `${hero.id}:${idDuCatalogue(dotee)}`, label: t('possession.deDeDotation', { dotation: possessionLabel(dotee, catalogue), name: nomDe(hero) }), spec,

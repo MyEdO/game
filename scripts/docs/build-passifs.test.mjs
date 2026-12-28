@@ -60,7 +60,7 @@ function trauma({ importee = "import { produire } from './source';", appel = 'pr
 function fichiers(tr = trauma(), sources = { 'src/engine/source.ts': PRODUCTEUR }) {
   return {
     '.gitignore': 'node_modules/\n',
-    'src/engine/ops.ts': OPS,
+    'src/engine/ops/passifs.ts': OPS,
     'src/engine/trauma.ts': tr,
     ...sources,
     ...Object.fromEntries(['a', 'b', 'c'].flatMap((nom) => [

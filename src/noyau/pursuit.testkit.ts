@@ -1,13 +1,13 @@
 /** La séquence de poursuite EN COURS d'un test : le groupe d'un côté, ses adversaires `foes` (`foe-1`, …) de l'autre. */
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
+import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs/poursuite';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import type { CoureurDePoursuite } from './coureurs';
 import type { Jeu } from './etat';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { PURSUIT_POLICY_DEFAUT, type PursuitPayload } from './pursuitFlow';
 import type { EtatDeFamille, MancheClose } from './sequenceContract';
 

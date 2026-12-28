@@ -3,7 +3,7 @@ import { SCHEMA_DEFS } from '../../data/schemas/_registry.generated';
 import { EXEMPTS } from '../../data/schemas/exposition-derivee';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { bibliothequeDe, composer } from '../../data/schemas/catalogue/catalogue';
-import { coeurSchema } from '../../data/schemas/grammaire/valeurs';
+import { coeurSchema } from '../../data/schemas/grammaire/valeurs/enums';
 import { categoryByKey, CODEX } from './registry';
 
 /**

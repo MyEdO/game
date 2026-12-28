@@ -8,7 +8,7 @@ import { runesDeDotation, runesDuGenre } from './ids';
 import { catalogueDeTest } from './catalogueDeTest.testkit';
 import { capacitesMagiques, supportRunique } from './objets';
 import { parserSousCatalogue } from './references';
-import { schema as schemaDesGenres } from '../defs/artefacts';
+import { schema as schemaDesGenres } from '../defs/magie/artefacts';
 
 const source = { book: 'livre-de-fixture', page: 1 } as const;
 const genre = (id: string, champs: object) => ({ id, type: 'artefacts', label: id, source, ...champs });
@@ -21,14 +21,14 @@ const capacite = (id: string, artefacts: string[], rune?: object) => ({
 const enMetal = { matiere: 'metal' };
 
 const cat = catalogueDeTest({
-  'books.json': [{ id: source.book, type: 'books', label: 'Livre de fixture', abbr: 'LF', language: 'VF', folder: null }],
+  'books.json': [{ id: source.book, type: 'books', label: 'Livre de fixture', abbr: 'LF', langue: 'VF', folder: null }],
   'artefacts.json': [
     genre('arme', { cout: { base: 'prix', facteur: 50 }, semaines: 8, categories: ['melee', 'distance'] }),
     genre('rune-de-lame', {
       runique: { supports: { groupes: ['base'], ...enMetal, objets: ['hache-longue'] }, voisins: { groupes: ['armes-d-hast'], ...enMetal }, malusDesVoisins: -20, dotes: ['massue'] },
     }),
     genre('rune-de-plates', { runique: { eveil: 'attaque', supports: { objets: ['plastron-nain'] } } }),
-    genre('rune-de-peuple', { runique: { eveil: 'attaque', supports: { objets: ['banniere'] }, rayonMeters: 6, supportsAuRayonDouble: ['banniere'] } }),
+    genre('rune-de-peuple', { runique: { eveil: 'attaque', supports: { objets: ['banniere'] }, radiusM: 6, supportsAuRayonDouble: ['banniere'] } }),
     genre('rune-de-machine', { runique: { eveil: 'attaque', supports: { engins: ['baliste'] }, voisins: { engins: ['cracheur'] }, malusDesVoisins: -20 } }),
   ],
   'trappings.json': [
@@ -99,7 +99,7 @@ describe('artefacts.json — le bloc `runique`', () => {
     ['des voisins et leur malus', { runique: { eveil: 'attaque', supports, voisins: { objets: ['hache'] }, malusDesVoisins: -20 } }, []],
     ['des voisins sans malus', { runique: { eveil: 'attaque', supports, voisins: { objets: ['hache'] } } }, ['0.runique.malusDesVoisins']],
     ['un malus sans voisins', { runique: { eveil: 'attaque', supports, malusDesVoisins: -20 } }, ['0.runique.malusDesVoisins']],
-    ['un rayon doublé sans rayon', { runique: { eveil: 'attaque', supports, supportsAuRayonDouble: ['banniere'] } }, ['0.runique.rayonMeters']],
+    ['un rayon doublé sans rayon', { runique: { eveil: 'attaque', supports, supportsAuRayonDouble: ['banniere'] } }, ['0.runique.radiusM']],
     ['des supports vides', { runique: { eveil: 'attaque', supports: {} } }, ['0.runique.supports']],
     ['une matière sans Groupes', { runique: { eveil: 'attaque', supports: { ...supports, matiere: 'metal' } } }, ['0.runique.supports']],
     ['un genre runique qui couvre des catégories', { runique: { eveil: 'attaque', supports }, categories: ['melee'], cout: { base: 'prix', facteur: 50 }, semaines: 8 }, ['0.cout', '0.semaines', '0.categories']],

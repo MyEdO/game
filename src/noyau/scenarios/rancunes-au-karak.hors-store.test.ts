@@ -12,10 +12,10 @@ import { carnetEnVue } from '../campagne';
 import { draineCascade, draineEtapes, jetSansEffet } from '../cascade.testkit';
 import { battleRng } from '../battleRng';
 import { imposerLesD100 } from '../battleRng.testkit';
-import { applyAttackResult } from '../combat/enchainement';
+import { applyAttackResult } from '../combat/toucheDuCoup';
 import { checkBattleOver } from '../combat/finDeCombat';
 import { resolveMelee } from '../../engine/combat';
-import { relireLesConditionsDEtat } from '../combatEffects';
+import { relireLesConditionsDEtat } from '../effets/effets';
 import { ouvrirDialogue } from '../dialogue';
 import { clore } from '../interlude.testkit';
 import { lancerLeScenario } from '../lancementDeScenario';
@@ -34,7 +34,7 @@ const dire = (choix: string) => {
 const prendre = (ambition: string) => { get().fixerLAmbition(ambition, 'durin'); relire(); };
 /** Ce que vaut le Test de Charme de la doyenne pour le premier Nain. */
 const charme = () => {
-  const { flow } = get().scene!.dialogues[0].nodes[0].choices!.find((c) => c.id === 'plaider-pour-le-groupe')!;
+  const { flow } = get().scene!.dialogues[0].nodes[0].choix!.find((c) => c.id === 'plaider-pour-le-groupe')!;
   if (flow?.kind !== 'test') throw new Error('le choix ouvre un Test');
   return testValue(get().party[0], flow.test as FlowTest);
 };

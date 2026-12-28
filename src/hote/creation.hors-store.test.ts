@@ -8,7 +8,7 @@ import { catalogueAVariantes, ESPECE, ORDINAIRE } from './varianteDEspece.testki
 import { CARRIERE_DE_LA_RECRUE } from './catalogue.testkit';
 import { cleDuTrait } from '../engine/statEntry';
 import { zonesDeLaCreation } from './creation';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { PROJECTION_SANS_BORNE, projeter } from './projection';
 import {
@@ -180,12 +180,19 @@ describe('l’hôte compose la création depuis ses données', () => {
   it('la bourse ouverte : ses dés et leurs faces, le Statut du niveau 1, la formule de son gain par Standing (LDB 05 l.576-578)', () => {
     const d = { ...soldat(), facesDeLaBourse: [7] };
     const { faces } = draftWealth(d)!;
-    const statut = draftLevel(d, 1)!.status;
+    const statut = draftLevel(d, 1)!.statut;
     const page = de<Jet>(d, 'trappings', 'bourse').page!;
     const puceDe = (id: string) => page.elements.find((e): e is Puce => e.type === 'puce' && e.id === id);
     expect([puceDe('de')?.libelle, puceDe('de')?.valeur]).toEqual([formatDice({ n: faces.length, sides: 10 }), faces.join(' · ')]);
     expect(puceDe('statut')).toMatchObject({ libelle: 'Statut', valeur: libelleDuStatut(statut) });
     expect(page.elements.find((e): e is Ligne => e.id === 'formule')!.texte).toBe(`${formuleDeRevenus(statut.tier)} × Standing`);
+  });
+
+  it('en 5e, la formule dit aussi les pièces fixes de l’Échelon (CRB 016 l.15-21, #7145)', () => {
+    const d: CreatorDraft = { ...soldat(), procedure: '5e', facesDeLaBourse: [1] };
+    const bourse = de<Jet>(d, 'trappings', 'bourse');
+    const formule = bourse.page!.elements.find((e): e is Ligne => e.id === 'formule')!;
+    expect([draftLevel(d, 1)!.statut, bourse.resultat, formule.texte]).toEqual([{ tier: 'argent', standing: 1 }, '11/–', '1d10 pistoles d\'argent × Standing, plus 10 pistoles d\'argent']);
   });
 
   it('la bourse d’un Statut sans dé (Or) : le tirage de ses dotations, puis son montant sans dé ni face (LDB 05 l.552, l.578)', () => {
@@ -401,7 +408,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(heros.elements.flatMap((e) => (e.type === 'puce' && civil.includes(e.id) ? [[e.id, e.libelle, e.valeur]] : []))).toEqual([
       ['espece', dataLabel(draftSpecies(d)!.label), null], ['carriere', displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF), null],
       ['classe', dataLabel(entreeDe('classes', entreeDe('careers', 'soldat', catalogueDuProcessus())!.class.id, catalogueDuProcessus())!.label), null],
-      ['statut', 'Statut', libelleDuStatut(niveau.status)], ['bourse', 'Bourse', formatMoney(draftWealth(d)!.montant)],
+      ['statut', 'Statut', libelleDuStatut(niveau.statut)], ['bourse', 'Bourse', formatMoney(draftWealth(d)!.montant)],
       ['age', 'Âge', `${d.age} ans`], ['taille', 'Taille', `${d.height} cm`], ['yeux', 'Yeux', expect.any(String)], ['cheveux', 'Cheveux', expect.any(String)],
     ]);
     expect(zonesDeLaCreation(creant(humain(7)), { page: 'species' })['groupe.gestes'][0].page!.elements.filter((e) => e.type !== 'entite').map((e) => e.id)).toEqual(['px', 'espece']);
@@ -429,8 +436,8 @@ describe('l’hôte compose la création depuis ses données', () => {
     const jets = d.jetsDuPhysique!;
     const deDe = (id: string) => de<Puce>(d, 'details', id).page!.elements.find((e): e is Puce => e.id === 'de');
     expect([deDe('age')?.libelle, deDe('age')?.valeur]).toEqual([formatDice(deDAge(race, catalogueDuProcessus())), String(jets.age)]);
-    expect([deDe('yeux')?.libelle, deDe('yeux')?.valeur]).toEqual([formatDice(deDuTableauDeCouleur('eyes', catalogueDuProcessus())), jets.eyes!.join(' · ')]);
-    expect(deDe('cheveux')?.valeur).toBe(String(jets.hair));
+    expect([deDe('yeux')?.libelle, deDe('yeux')?.valeur]).toEqual([formatDice(deDuTableauDeCouleur('yeux', catalogueDuProcessus())), jets.yeux!.join(' · ')]);
+    expect(deDe('cheveux')?.valeur).toBe(String(jets.cheveux));
     expect(corps(soldat(), 'details').find((e) => e.id === 'age')).toBeUndefined();
   });
 
@@ -538,7 +545,7 @@ describe('l’hôte compose la création depuis ses données', () => {
       ...(carriere.desc ?? '').split('\n\n').filter(Boolean).map((_x, k) => `texte/${k}`)]);
     const classe = dataLabel(entreeDe('classes', carriere.class.id, catalogueDuProcessus())!.label);
     expect((page.elements[0] as Ligne).texte).toBe(`${classe} · ${displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF)}`);
-    expect(page.elements[1]).toMatchObject({ libelle: 'Statut', valeur: libelleDuStatut(niveau.status) });
+    expect(page.elements[1]).toMatchObject({ libelle: 'Statut', valeur: libelleDuStatut(niveau.statut) });
     expect((page.elements[4] as Entite).elements.map((e) => (e as Puce).libelle)).toEqual(niveau.skills.map((a) => advancementLabel('skills', a)));
     expect((page.elements[2] as Entite).elements.map((e) => [e.id, (e as Puce).libelle, (e as Puce).apercu?.nom])).toEqual(niveau.trappings.map((r, k) => [`objet/${k}`, trappingRefLabel(r), 'id' in r ? trappingRefLabel(r) : undefined]));
   });

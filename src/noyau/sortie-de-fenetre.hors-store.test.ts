@@ -10,7 +10,7 @@ import { fermeturesDeLaFenetre } from './verbesOuverts';
 import { intentAllowedFor } from './netOwnership';
 import { cleDeFixture } from './noyau.testkit';
 import { fixtureText } from '../i18n/fixtureText';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 
 /** Une séquence de trois étapes d'affichage, curseur sur la première. */
 const TROIS_ETAPES: CascadeStep[] = ['e1', 'e2', 'e3'].map((id) => ({ id, kind: cleDeFixture('note'), label: fixtureText(id) }));
@@ -54,9 +54,9 @@ describe('fenetreFermer', () => {
     expect(banc.getState().pendingChapterRecap).toBeNull();
   });
 
-  it('l’infirmerie ne se ferme pas tant qu’une passe d’opération est posée : refusée et dite', () => {
+  it('l’infirmerie ne se ferme pas tant qu’une opération est en cours : refusée et dite', () => {
     const banc = ouvrirLeBanc();
-    banc.setState({ medic: { patientId: null }, pendingSurgery: { healerId: 'h1' } as never });
+    banc.setState({ medic: { patientId: null, surgery: { kind: 'chirurgie' } } as never });
     expect(fermeturesDeLaFenetre(banc.getState()).get('fenetreFermer@infirmerie')).toBe('soinEnCours');
     banc.getState().fenetreFermer('infirmerie');
     expect(banc.getState().medic, 'l’infirmerie reste ouverte').not.toBeNull();

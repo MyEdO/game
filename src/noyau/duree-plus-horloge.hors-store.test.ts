@@ -18,7 +18,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Flow } from '../engine/flowCore';
 import type { Scene } from './monde/scene';
 import { lesDesA } from './battleRng.testkit';
-import { franchirLeTour } from './combat/enchainement';
+import { franchirLeTour } from './combat/passageDuTour';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { testScene } from '../scenes/test-fixture';
 import { modalOwnerOf } from './modalArbiter';
@@ -26,11 +26,11 @@ import { seatOwns } from './sieges';
 import { initialNet } from './etat';
 import { COND, projeterLesEtats } from '../engine/conditions';
 import type { ActiveEffect, Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
-const SOUILLURE = sortDeTest('souillure-d-horloge', { duration: { kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'minutes', plus: true } });
+const SOUILLURE = sortDeTest('souillure-d-horloge', { duration: { kind: 'clock', value: { bonusOf: 'force-mentale' }, unite: 'minutes', plus: true } });
 poserLaPrierePnj([SOUILLURE]);
 
 /** L'effet d'horloge « + » de `SOUILLURE`, échu à la minute `until`. */

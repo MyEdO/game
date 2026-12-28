@@ -19,7 +19,8 @@ import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { avecLaPosition } from './compagnies';
-import { MAIN_RENDUE, applyLeafOps } from './combatEffects';
+import { MAIN_RENDUE } from './effets/marche';
+import { applyLeafOps } from './effets/ops';
 import { draineCascade, poseSansEffet } from './cascade.testkit';
 import { clore, pratiquer } from './interlude.testkit';
 import { nourri } from '../engine/privation.testkit';
@@ -34,7 +35,7 @@ import { sauverLeBanc } from './persistance/save.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { BattleState } from './etat';
 import type { Combatant } from '../engine/types';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { MapPlace, PlaceService } from './worldMap';
 
 const source = { book: 'lustria', page: 212 };
@@ -43,10 +44,10 @@ const VENUE = 'venue-de-fixture';
 const CHANTIER = 'chantier-de-fixture';
 const COMMUNION = 'communion-de-fixture';
 /** Deux Bénédictions de la base, et deux divinités de fixture : `DIEU` les donne toutes deux, `AILLEURS` la première. */
-const [BENI, AUTRE] = collectionDuCatalogue('spells', catalogueDuProcessus()).filter((sp) => sp.family === 'beni').map((sp) => sp.id);
+const [BENI, AUTRE] = collectionDuCatalogue('spells', catalogueDuProcessus()).filter((sp) => sp.famille === 'beni').map((sp) => sp.id);
 const DIEU = 'dieu-de-fixture';
 const AILLEURS = 'autre-dieu-de-fixture';
-const niveau = (ops: object[]) => ({ cout: { montant: { brass: 0 }, payeur: 'groupe' }, apporte: { auSejour: { ops } }, source });
+const niveau = (ops: object[]) => ({ price: { montant: { brass: 0 }, payeur: 'groupe' }, apporte: { auSejour: { ops } }, source });
 const LIVRE = {
   'lieux-services.json': [
     { id: MONUMENT, type: 'lieux-services', label: 'Monument de fixture', niveaux: [niveau([
@@ -76,7 +77,7 @@ const sorte = (id: string) => idDeFixtureSousCatalogue('serviceDeLieu', id, unde
 /** La Faveur des cieux : +20 aux Prières des Bénédictions ouvertes, pour le groupe. Lustria 87 l.143 */
 const FAVEUR = {
   id: 'faveur-de-fixture', label: 'Faveur de fixture', ops: [] as GameOp[],
-  consequence: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'castPenalty', skill: { id: 'priere' }, mod: 20, sort: 'ouvert', pourLaProchaineAventure: 'pendant' }] } },
+  consequence: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'castPenalty', skill: { id: 'priere' }, mod: 20, spell: 'ouvert', pourLaProchaineAventure: 'pendant' }] } },
 } as never;
 
 const ICI = lieuDeTest('colonie');

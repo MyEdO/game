@@ -233,14 +233,14 @@ describe('vague 12b — la donnée porte son `type` et RIEN d’autre n’a boug
     expect('desc' in tileens!, 'la purge DÉCLARÉE de la vague 12b retire la clé, elle ne la vide pas').toBe(false);
   });
 
-  it('`creatures › group` est MORT de la donnée, et `title` y SURVIT (#1541)', () => {
+  it('`creatures › group` est MORT de la donnée, et `titre` y SURVIT (#1541)', () => {
     const creatures = lu('creatures.json');
     expect(creatures.filter((e) => 'group' in e), '`group` est soldé : 0 porteur, 0 consommateur').toEqual([]);
-    // Le contre-témoin : la même vague qui tue `group` ne touche PAS `title`, qualificatif de statbloc
+    // Le contre-témoin : la même vague qui tue `group` ne touche PAS `titre`, qualificatif de statbloc
     // recopié du livre (règle 5 — on ne détruit pas de la donnée sourcée).
-    const porteurs = creatures.filter((e) => 'title' in e);
-    expect(porteurs.length, '`title` est REQUIS (nullable ≠ optional) : toutes les entrées le portent').toBe(creatures.length);
-    expect(porteurs.filter((e) => e.title !== null).length, 'aucun `title` renseigné : la vague l’aurait vidé').toBeGreaterThan(0);
+    const porteurs = creatures.filter((e) => 'titre' in e);
+    expect(porteurs.length, '`titre` est REQUIS (nullable ≠ optional) : toutes les entrées le portent').toBe(creatures.length);
+    expect(porteurs.filter((e) => e.titre !== null).length, 'aucun `titre` renseigné : la vague l’aurait vidé').toBeGreaterThan(0);
   });
 });
 

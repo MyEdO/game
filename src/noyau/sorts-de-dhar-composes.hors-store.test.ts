@@ -10,12 +10,12 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { setCadence } from '../engine/cadence';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { effectivePsychTraits } from '../engine/psychology';
 import { ciblePsy } from '../engine/psych/ciblage';
 import type { Combatant } from '../engine/types';
 import type { Banc } from './banc.testkit';
-import { applyMiscast } from './combat/enchainement';
+import { applyMiscast } from './combat/contrecoupDuSort';
 import { openAttackCascade } from './combat/attaque';
 import { buildAiInput } from './combat/vueIA';
 import { avanceEtapeCascade, draineEtapes, jouerLaFrappe } from './cascade.testkit';
@@ -26,6 +26,9 @@ import { lireSave, snapshotSave } from './persistance/save';
 import { decisionNotee } from './monde/ai';
 import { emptyScene } from './monde/scene';
 import { poserLesSorts } from './sortDeTest.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { jouerLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const RIEN = enSequence();
 const CALME = { id: 'calme' };
@@ -33,28 +36,28 @@ const INSTANT = { duration: { kind: 'instant' } };
 const surLaCible = (...ops: object[]) => feuilleDOps('target', ...ops);
 const AVEUGLE = { op: 'condition', id: { id: 'aveugle' } };
 
-const AUTOUR = sortEnCombat('autour', { kind: 'pourChaque', qui: { auChoix: { nombre: 2, portee: 4, autourDeLaCible: true } }, faire: surLaCible(AVEUGLE) });
+const AUTOUR = sortEnCombat('autour', { kind: 'pourChaque', who: { auChoix: { count: 2, range: 4, autourDeLaCible: true } }, faire: surLaCible(AVEUGLE) });
 const ENTRAVE = sortEnCombat('entrave', surLaCible({ op: 'condition', id: { id: 'empetre' }, value: 3 }, { op: 'effetsDeclenches', sansEcheance: true, effects: [{ trigger: 'onTurnStart', on: 'soi',
   flow: { kind: 'test', test: { characteristic: 'force', difficulty: 'intermediaire', parPion: { id: 'empetre' } }, reussite: surLaCible({ op: 'removeCondition', id: { id: 'empetre' }, value: 1 }), echec: RIEN } }] }));
 const MARCHE = sortEnCombat('marche', surLaCible({ op: 'effetsDeclenches', sansEcheance: true, effects: [{ trigger: 'onTurnStart', on: 'soi',
-  flow: surLaCible({ op: 'push', meters: { times: { of: { mouvement: true }, factor: 2 } }, direction: 'auChoixAChaqueFois' }) }] }));
+  flow: surLaCible({ op: 'push', metres: { times: { of: { movement: true }, facteur: 2 } }, direction: 'auChoixAChaqueFois' }) }] }));
 const PERTE_AU_TOUR = sortEnCombat('perte-au-tour', surLaCible({ op: 'effetsDeclenches', sansEcheance: true, effects: [{ trigger: 'onTurnStart', on: 'soi',
   flow: { kind: 'test', test: { characteristic: 'force', difficulty: 'intermediaire' }, reussite: RIEN, echec: surLaCible({ op: 'loseTurn' }) } }] }));
-const PORTES = sortEnCombat('portes', feuilleDOps('caster', { op: 'zone', shape: 'disc', jumelle: true }), { target: { kind: 'area', span: 'diameter', meters: 4 } });
-const POUSSE = sortEnCombat('pousse', surLaCible({ op: 'push', meters: 4, direction: 'O' }), INSTANT);
+const PORTES = sortEnCombat('portes', feuilleDOps('caster', { op: 'zone', shape: 'disc', jumelle: true }), { target: { kind: 'area', span: 'diameter', metres: 4 } });
+const POUSSE = sortEnCombat('pousse', surLaCible({ op: 'push', metres: 4, direction: 'O' }), INSTANT);
 const SPASME = sortEnCombat('spasme', surLaCible({ op: 'grantFreeAttack', weapon: 'mainHand', when: 'immediate', aLaRonde: 1, nue: true }), INSTANT);
-const VIDE = sortEnCombat('vide', surLaCible({ op: 'perdreUnAcquis', parmi: ['competence'], auHasard: true, aNu: true, ouvreALAuteur: true }), INSTANT);
+const VIDE = sortEnCombat('vide', surLaCible({ op: 'perdreUnAcquis', parmi: ['skill'], auHasard: true, aNu: true, ouvreALAuteur: true }), INSTANT);
 const hantise = (autre: string) => ({ op: 'grantPsychTrait', auChoix: ['haine', autre].map((id) => ({ psychType: { id } })) });
-const HANTE = sortEnCombat('hante', surLaCible({ op: 'aura', rangeMeters: 8, affects: 'tous', passive: [{ ...hantise('phobie'), envers: 'porteur' }] }));
+const HANTE = sortEnCombat('hante', surLaCible({ op: 'aura', rangeM: 8, affects: 'tous', passive: [{ ...hantise('phobie'), envers: 'porteur' }] }));
 const RAGE = sortEnCombat('rage', surLaCible({ ...hantise('frenesie'), envers: 'personneChoisie', durationRounds: 2 }), INSTANT);
 const CIEL = sortEnCombat('ciel', feuilleDOps('caster', { op: 'meteoImposee', heures: 2, auChoix: ['temps', 'vent', 'visibilite'] }), { target: { kind: 'self' }, ...INSTANT });
 const CHARME = sortEnCombat('charme', surLaCible({ op: 'testDAgir', tests: [{ skill: CALME, difficulty: 'intermediaire' }], contre: 'lunLAutre', echec: [{ op: 'condition', id: { id: 'surpris' } }] }));
-const NAPPE = sortEnCombat('nappe', surLaCible({ op: 'wounds', amount: 2, ignoreTB: true, ignoreAP: true }), { target: { kind: 'area', span: 'diameter', meters: 8 }, ...INSTANT });
+const NAPPE = sortEnCombat('nappe', surLaCible({ op: 'wounds', amount: 2, ignoreTB: true, ignoreAP: true }), { target: { kind: 'area', span: 'diameter', metres: 8 }, ...INSTANT });
 const OUVERT = sortEnCombat('ouvert', RIEN, { missile: true, damage: 2, ...INSTANT });
 const DON = sortEnCombat('don', feuilleDOps('caster', { op: 'sortOuvert', auChoix: true }, { op: 'effetsDeclenches', effects: [{ trigger: 'onMiscast', on: 'soi', surLeSortOuvert: true,
-  flow: surLaCible({ op: 'leverLEffetDurable', sort: { id: 'don' } }, { op: 'oublierLeSort', sort: { id: 'don' }, ecrits: true }) }] }), { target: { kind: 'self' }, duration: { kind: 'rounds', value: 9 } });
+  flow: surLaCible({ op: 'leverLEffetDurable', spell: { id: 'don' } }, { op: 'oublierLeSort', spell: { id: 'don' }, ecrits: true }) }] }), { target: { kind: 'self' }, duration: { kind: 'rounds', value: 9 } });
 
-const DU_CHAOS = sortEnCombat('du-chaos', RIEN, { family: 'chaos', ...INSTANT });
+const DU_CHAOS = sortEnCombat('du-chaos', RIEN, { famille: 'chaos', ...INSTANT });
 
 const SORTS = [DU_CHAOS, AUTOUR, ENTRAVE, MARCHE, PERTE_AU_TOUR, PORTES, POUSSE, SPASME, VIDE, HANTE, RAGE, CIEL, CHARME, NAPPE, OUVERT, DON];
 const ouvrir = (cible: SurchargeDeCombattant = {}, autres: Combatant[] = [], lanceur: SurchargeDeCombattant = {}) => ouvrirLeCombatDeSorts(SORTS, cible, autres, { lanceur });
@@ -171,13 +174,11 @@ describe('La frappe à la ronde (TOS 28 l.73)', () => {
     const jeu = banc.getState;
     const tus = () => (acteur('cible').activeEffects ?? []).filter((e) => e.suppressedSource).length;
     const frappes: [string, number][] = [];
-    for (let i = 0; i < 4 && jeu().pendingAttack; i++) {
+    for (let i = 0; i < 4 && attaqueEnCours(jeu()); i++) {
       jouerLaFrappe(jeu, 11);
-      frappes.push([jeu().pendingDefense!.defenderId, tus()]);
-      jeu().jetLancer('defense');
-      jeu().jetImposerLeResultat('defense', 97);
-      jeu().jetValider('defense');
-      for (let n = 0; n < 20 && jeu().pendingCascade && !jeu().pendingAttack; n++) avanceEtapeCascade(jeu);
+      frappes.push([defenseEnCours(jeu())!.defenderId, tus()]);
+      jouerLaDefense(jeu, 97);
+      for (let n = 0; n < 20 && jeu().pendingCascade && !attaqueEnCours(jeu()); n++) avanceEtapeCascade(jeu);
     }
     expect([frappes, tus()]).toEqual([[['ami', 1], ['autre', 1]], 0]);
     expect(['ami', 'autre', 'loin', 'cible'].map((id) => perdues(acteur(id)) > 0)).toEqual([true, true, false, false]);
@@ -280,8 +281,8 @@ describe('Le Test avant un acte hostile (TOS 28 l.13)', () => {
       incanterEnCombat(banc, CHARME);
       openAttackCascade(banc.getState, banc.setState, { attackerId: 'lanceur', targetId: 'cible', location: null, result: null, interrupt: true, tirImmobile: true, weaponUid: 'arc' }, 'Tir rapide', 'action/tirer');
       const vue = avanceEtapeCascade(banc.getState, () => de);
-      banc.jusquA((e) => !!e.pendingAttack, 5);
-      return [vue, !!banc.getState().pendingAttack];
+      banc.jusquA((e) => !!attaqueEnCours(e), 5);
+      return [vue, !!attaqueEnCours(banc.getState())];
     };
     expect([jouer(1), jouer(99)]).toEqual([['protection', true], ['protection', false]]);
   });

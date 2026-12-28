@@ -21,10 +21,11 @@ import type { Combatant, EffectSource, Weapon } from '../../engine/types';
 import { echelleDe } from '../../geometry/grid';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
-import { libelleDeLEntite } from '../codex/humanize';
-import { drainPendingLog } from '../combatEffects';
+import { libelleDeLEntite } from '../codex/mots/noms';
+import { drainPendingLog } from '../effets/journal';
 import { journaliser } from '../combatLog';
-import { armerLaSuite, maybeRunEnemyTurn } from './enchainement';
+import { armerLaSuite } from './tourDeLIA';
+import { maybeRunEnemyTurn } from './passageDuTour';
 import { attackPlan } from './resolution';
 import { budgetDeCharge } from './deplacement';
 import { declarerLaCharge } from './gratuites';
@@ -39,7 +40,9 @@ import { moveReachFor, tileKey, type Pt } from '../monde/path';
 import { meleeWeaponInRange, prendreToutLeMouvement, mountOf, mouvementDeMarche } from '../mount';
 import { agressionDe, enfreint, franchirLaPorte } from '../infraction';
 import { jouerLAgression } from '../triggeredEffects';
-import type { CascadeStep, ChargeDeChoc, PendingAttack } from '../pendings';
+import type { CascadeStep } from '../pendings/cascade';
+import type { ChargeDeChoc } from '../pendings/fuite';
+import type { AttaqueDue } from '../pendings/attaque';
 import { pushChoice } from '../rollSeam';
 import { tenuParUnHumain } from '../sieges';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
@@ -63,7 +66,7 @@ const renversables = (battle: BattleState, chargeur: Combatant, monture: Combata
 /** Ouvre la Charge de `chargeur` sur `cible` par `chemin` quand sa monture y renverse quelqu'un (`premierHeurt`) : le joueur renverse ou
  *  écarte, l'IA renverse. Rend `false` quand la Charge ne renverse personne. AA 09 l.86 ; LDB 85 l.373-374 */
 export function ouvrirLaChargeDeChoc(
-  get: Get, set: Set, chargeur: Combatant, cible: Combatant, chemin: readonly Pt[], option: Pick<AttackOption, 'freeManeuverId' | 'weaponUid' | 'reach' | 'forceMelee'> & Pick<PendingAttack, 'coutPaye'>,
+  get: Get, set: Set, chargeur: Combatant, cible: Combatant, chemin: readonly Pt[], option: Pick<AttackOption, 'freeManeuverId' | 'weaponUid' | 'reach' | 'forceMelee'> & Pick<AttaqueDue, 'coutPaye'>,
 ): boolean {
   const { battle, scene, catalogue: cat } = get();
   const monture = battle && mountOf(battle, chargeur);
@@ -167,7 +170,7 @@ export function poursuivreLaChargeDeChoc(get: Get, set: Set, c: ChargeDeChoc): v
 
 /** Les Dégâts d'une créature renversée, lus sur la monture qui la renverse et qu'elle ralentit. AA 09 l.86-88 ; LDB 13 l.137-145 */
 const renversement = (cat: Catalogue): Flow =>
-  flowFromEffects<Effect>([{ type: 'ops', on: 'target', ops: [{ op: 'ralentirLaCharge' }, { op: 'wounds', amount: ficheDe(cat).degats, ignoreTB: false, ignoreAP: false, localisationAuHasard: true }] }]);
+  flowFromEffects<Effect>([{ type: 'ops', on: 'target', ops: [{ op: 'ralentirLaCharge' }, { op: 'wounds', amount: ficheDe(cat).damage, ignoreTB: false, ignoreAP: false, localisationAuHasard: true }] }]);
 
 /** L'arme en main dont `victime` peut frapper `corps`, à l'Allonge ; aucune si elle a déjà agi ce Round ou ne peut agir. AA 09 l.90 */
 const armeDeLaRiposte = (get: Get, victime: Combatant, corps: Combatant): Weapon | undefined => {

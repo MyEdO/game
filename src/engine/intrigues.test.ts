@@ -17,7 +17,7 @@ const acteDe = (m: MethodeDIntrigue, id: string) => m.actes.find((a) => a.id ===
 const [PERSUADER, OBSERVER, SE_RENSEIGNER, SONDER, CALOMNIER] = ['persuader', 'observer', 'se-renseigner', 'sonder', 'calomnier'].map((id) => acteDe(METHODE, id));
 
 const neuve = (methode: MethodeDIntrigue, plus: Partial<DefinitionDIntrigue> = {}): EtatDIntrigue =>
-  ouvrirLIntrigue({ methode: { id: methode.id }, cible: { presetId: 'prince' }, complexite: { id: methode.complexites[0].id }, leviers: [], ...plus });
+  ouvrirLIntrigue({ methode: { id: methode.id }, target: { presetId: 'prince' }, complexite: { id: methode.complexites[0].id }, leviers: [], ...plus });
 const CTX = { heros: 'A', maintenant: 1000 };
 const jouer = (etat: EtatDIntrigue, m: MethodeDIntrigue, effets: Parameters<typeof appliquerLesEffets>[2] | undefined, ctx: Partial<Parameters<typeof appliquerLesEffets>[3]> = {}) =>
   (effets ? appliquerLesEffets(etat, m, effets, { ...CTX, ...ctx }) : etat);
@@ -46,9 +46,9 @@ describe('la table de développement (HEPG 51 l.197-208)', () => {
     for (const verdict of reussi === undefined ? [true, false] : [reussi]) {
       const { issue, rang } = issueDIntrigue(PERSUADER, complexite, 'charme', { sl, reussi: verdict });
       expect(PERSUADER.issues[rang]).toBe(issue);
-      const suite = jouer(neuve(METHODE, { complexite: { id: complexite } }), METHODE, issue.effets);
+      const suite = jouer(neuve(METHODE, { complexite: { id: complexite } }), METHODE, issue.effects);
       expect({
-        adhesion: suite.adhesion?.id, vers: suite.complexite.id, conclut: issue.effets?.conclut, demasque: issue.effets?.demasque, bonus: suite.modificateurs.map((m) => m.dr),
+        adhesion: suite.adhesion?.id, vers: suite.complexite.id, conclut: issue.effects?.conclut, demasque: issue.effects?.demasque, bonus: suite.modificateurs.map((m) => m.dr),
       }).toEqual({
         adhesion: attendu.adhesion, vers: attendu.vers ?? complexite, conclut: attendu.conclut, demasque: attendu.demasque, bonus: attendu.bonus ? [attendu.bonus] : [],
       });
@@ -61,8 +61,8 @@ describe('la table de développement (HEPG 51 l.197-208)', () => {
       expect(r.success).toBe(de <= 50);
       return issueDIntrigue(PERSUADER, 'mineure', 'charme', { sl: r.sl, reussi: r.success });
     };
-    expect(jet(59, 1).issue.effets).toEqual({ adhesion: { id: 'sympathie' } });
-    expect(jet(45, -2).issue).toMatchObject({ on: 'echec', minSL: -1, maxSL: 0 });
+    expect(jet(59, 1).issue.effects).toEqual({ adhesion: { id: 'sympathie' } });
+    expect(jet(45, -2).issue).toMatchObject({ on: 'echec', drMin: -1, drMax: 0 });
   });
 });
 
@@ -72,7 +72,7 @@ describe('découvrir un levier (HEPG 51 l.137-160)', () => {
     [3, { precision: 'raison', contrecoup: 10 }], [1, { precision: 'indice', contrecoup: 15 }], [-1, undefined], [-3, undefined], [-4, 'demasque'],
   ] as const)('à %s DR, observer et se renseigner lisent la même ligne', (sl, attendu) => {
     for (const acte of [OBSERVER, SE_RENSEIGNER]) {
-      const { effets } = issueDIntrigue(acte, 'mineure', undefined, { sl, reussi: sl > 0 }).issue;
+      const { effects: effets } = issueDIntrigue(acte, 'mineure', undefined, { sl, reussi: sl > 0 }).issue;
       expect(attendu === 'demasque' ? effets?.demasque : effets?.revele, acte.id).toEqual(attendu === 'demasque' ? true : attendu);
     }
   });
@@ -91,9 +91,9 @@ describe('découvrir un levier (HEPG 51 l.137-160)', () => {
 });
 
 describe('sonder la cible (HEPG 51 l.210-219)', () => {
-  const avecReponse = { ...neuve(METHODE), reponse: { acte: { id: 'persuader' }, issue: 0, sl: 6, heros: 'A' } };
+  const avecReponse = { ...neuve(METHODE), reponse: { acte: { id: 'persuader' }, issue: 0, dr: 6, heros: 'A' } };
   it.each([[4, true, 'tout'], [3, true, 'humeur'], [0, true, 'humeur'], [0, false, undefined], [-3, false, undefined], [-4, false, undefined]] as const)('à %s DR (jet réussi : %s), il lit : %s', (sl, reussi, attendu) => {
-    const { effets } = issueDIntrigue(SONDER, 'mineure', undefined, { sl, reussi }).issue;
+    const { effects: effets } = issueDIntrigue(SONDER, 'mineure', undefined, { sl, reussi }).issue;
     const suite = jouer(avecReponse, METHODE, effets);
     expect(suite.reponse?.devinee).toBe(attendu);
     expect(suite.modificateurs).toEqual(sl === -4 ? [{ dr: -1, heros: 'A', label: expect.any(String) }] : []);
@@ -106,7 +106,7 @@ describe('sonder la cible (HEPG 51 l.210-219)', () => {
 describe('calomnier (SWC 07 l.169-177)', () => {
   it.each([[0, true, 1, false], [3, true, 1, false], [0, false, -1, false], [-5, false, -1, false], [-6, false, -1, true]] as const)('à %s DR (jet réussi : %s) : %s DR ; réputation entachée : %s', (sl, reussi, dr, entache) => {
     const { issue } = issueDIntrigue(CALOMNIER, 'mineure', undefined, { sl, reussi });
-    expect([issue.effets?.modificateur?.dr, issue.effets?.demasque, issue.ops]).toEqual([dr, undefined, entache ? METHODE.demasque : undefined]);
+    expect([issue.effects?.modificateur?.dr, issue.effects?.demasque, issue.ops]).toEqual([dr, undefined, entache ? METHODE.demasque : undefined]);
   });
 });
 
@@ -170,11 +170,11 @@ describe('les effets (HEPG 51 l.197-208 ; HEPG 52 l.21-41)', () => {
   });
 
   it('un rival joue dès maintenant, ses Tests écrits ou tirés ; un seul effet les écarte tous', () => {
-    const complication = (jet: number) => findTableEntry(METHODE.complications, jet).effets;
+    const complication = (jet: number) => findTableEntry(METHODE.complications, jet).effects;
     const deux = jouer(jouer(neuve(METHODE), METHODE, complication(93)), METHODE, complication(100), { tirages: { rival: 7 } });
     expect(deux.rivaux).toEqual([{ tests: 1, prochain: 1000 }, { tests: 7, prochain: 1000 }]);
     expect(complication(100)?.rival?.tests).toEqual({ n: 1, sides: 10, plus: 1 });
-    expect(jouer(deux, METHODE, issueDIntrigue(OBSERVER, 'mineure', undefined, { sl: 4, reussi: true }).issue.effets).rivaux).toEqual([]);
+    expect(jouer(deux, METHODE, issueDIntrigue(OBSERVER, 'mineure', undefined, { sl: 4, reussi: true }).issue.effects).rivaux).toEqual([]);
   });
 
   it('41 donne un levier de Ragot, 42 d’Intimidation', () => {
@@ -185,7 +185,7 @@ describe('les effets (HEPG 51 l.197-208 ; HEPG 52 l.21-41)', () => {
 describe('ce qui refuse un acte (HEPG 51 l.170, l.187, l.210 ; SWC 07 l.177)', () => {
   const H = 60;
   const refus = (e: Partial<EtatDIntrigue>, acte: typeof PERSUADER, maintenant = 0, contexte: 'jeu' | 'interlude' = 'jeu') => refusDeLActe({ ...neuve(METHODE), ...e }, acte, { maintenant, contexte });
-  const reponse = { acte: { id: 'persuader' }, issue: 0, sl: 1, heros: 'A' };
+  const reponse = { acte: { id: 'persuader' }, issue: 0, dr: 1, heros: 'A' };
 
   it('persuader se rouvre 48 heures après, à la minute près ; l’interlude n’attend pas', () => {
     const faits = { persuader: 100 };
@@ -214,11 +214,11 @@ describe('une seconde méthode, par la seule donnée', () => {
   it('lit ses issues par tactique, ses rangs, ses leviers, son délai et ses passages', () => {
     const etat = neuve(RUMEUR, { complexite: { id: 'palais' }, leviers: [{ id: 'curieuse' }] });
     expect(lignesDeLaTactique(etat, RUMEUR, 'murmure', 'A', []).map((l) => l.dr)).toEqual([-2]);
-    const su = jouer(etat, RUMEUR, issueDIntrigue(ecouter, 'palais', undefined, { sl: 2, reussi: true }).issue.effets);
+    const su = jouer(etat, RUMEUR, issueDIntrigue(ecouter, 'palais', undefined, { sl: 2, reussi: true }).issue.effects);
     expect(lignesDeLaTactique(su, RUMEUR, 'murmure', 'A', []).map(({ dr, contrecoup }) => [dr, contrecoup])).toEqual([[2, 20]]);
-    const parFracas = jouer(su, RUMEUR, issueDIntrigue(repandre, 'palais', 'fracas', { sl: 1, reussi: true }).issue.effets);
+    const parFracas = jouer(su, RUMEUR, issueDIntrigue(repandre, 'palais', 'fracas', { sl: 1, reussi: true }).issue.effects);
     expect([parFracas.complexite.id, parFracas.adhesion]).toEqual(['rue', undefined]);
-    expect(jouer(su, RUMEUR, issueDIntrigue(repandre, 'palais', 'murmure', { sl: 1, reussi: true }).issue.effets).adhesion).toEqual({ id: 'vive' });
+    expect(jouer(su, RUMEUR, issueDIntrigue(repandre, 'palais', 'murmure', { sl: 1, reussi: true }).issue.effects).adhesion).toEqual({ id: 'vive' });
     expect(refusDeLActe({ ...su, faits: { repandre: 0 } }, repandre, { maintenant: 0, contexte: 'jeu' })).toEqual({ motif: 'tropTot', a: 360 });
     expect([1, 2].map((n) => refusDeLActe({ ...su, faitsALInterlude: { ecouter: n } }, ecouter, { maintenant: 0, contexte: 'interlude' })?.motif)).toEqual([undefined, 'dejaALInterlude']);
   });
@@ -244,7 +244,7 @@ describe('les Tests dus aux rivaux (HEPG 52 l.40-41)', () => {
 
 describe('ce que lisent la devination et la Condition `intrigue`', () => {
   it('au DR 0, l’issue seule départage la réponse favorable', () => {
-    const favorable = (sl: number, reussi: boolean) => reponseFavorable({ acte: { id: 'persuader' }, issue: issueDIntrigue(PERSUADER, 'mineure', 'charme', { sl, reussi }).rang, sl, heros: 'A' }, METHODE);
+    const favorable = (sl: number, reussi: boolean) => reponseFavorable({ acte: { id: 'persuader' }, issue: issueDIntrigue(PERSUADER, 'mineure', 'charme', { sl, reussi }).rang, dr: sl, heros: 'A' }, METHODE);
     expect([favorable(0, true), favorable(0, false), favorable(3, true), favorable(-3, false)]).toEqual([true, false, true, false]);
   });
 

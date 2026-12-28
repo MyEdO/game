@@ -6,7 +6,9 @@ import { combattantDeTest } from './combattantDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { canCastFromGrimoire, casterTalents, talentOuvre } from './grimoire';
 import { castInfoIsPrayer } from './magic';
-import { opSansObjet, applyOps, type GameOp } from './ops';
+import { opSansObjet } from './ops/sansObjet';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { demandesDeDes } from './faitsDOp';
 import { opsAuxFaces } from './opsAuxDes.testkit';
 import { sortsAOublier, sortsConnus, sortsDisponibles } from './sortsDuPnj';
@@ -21,7 +23,7 @@ const JOUR = 24 * 60;
 const OP: GameOp = { op: 'oublierLeSort', auHasard: true, durationDays: 3 } as GameOp;
 const PRIERE = cat['spells.json'].find((s) => castInfoIsPrayer(s))!.id;
 const sorcier = (plus: Partial<Combatant> = {}): Combatant => combattantDeTest({ id: 's', kind: 'ennemi', talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }], ...plus } as never);
-const LISIBLES = cat['spells.json'].filter((s) => s.family === 'arcane' && s.cn != null && !s.ritual && casterTalents(sorcier(), cat).some((ct) => talentOuvre(ct, s, cat))).slice(0, 3).map((s) => s.id);
+const LISIBLES = cat['spells.json'].filter((s) => s.famille === 'arcane' && s.cn != null && !s.ritual && casterTalents(sorcier(), cat).some((ct) => talentOuvre(ct, s, cat))).slice(0, 3).map((s) => s.id);
 
 describe('un Sort tiré au sort, oublié un temps', () => {
   it('tombe au dé de la porte parmi les Sorts, prières exclues ; un seul part sans dé', () => {
@@ -53,7 +55,7 @@ describe('un Sort tiré au sort, oublié un temps', () => {
     expect(sortsAOublier(c, cat)).toEqual(LISIBLES.slice(1));
   });
   it('le tirage ne nomme pas de Sort', () => {
-    const lus = [OP, { op: 'oublierLeSort' }, { op: 'oublierLeSort', auHasard: true, sort: { id: LISIBLES[0] } }].map((o) => jugerSousCatalogue(cat, () => gameOpSchema.safeParse(o).success));
+    const lus = [OP, { op: 'oublierLeSort' }, { op: 'oublierLeSort', auHasard: true, spell: { id: LISIBLES[0] } }].map((o) => jugerSousCatalogue(cat, () => gameOpSchema.safeParse(o).success));
     expect(lus).toEqual([true, true, false]);
   });
 });

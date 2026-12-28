@@ -4,9 +4,9 @@ import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { applyIncomingMeleeAdvantage } from './combat/arme';
-import { doAttack } from './combat/enchainement';
+import { doAttack } from './combat/porterLeCoup';
 import { ouvrirLaDefense } from './defenseReactive.testkit';
-import { MAIN_RENDUE } from './combatEffects';
+import { MAIN_RENDUE } from './effets/marche';
 import { inBattleId } from './monde/combatants';
 import { COND, poserLEtat } from '../engine/conditions';
 import { seedBattleRng } from './battleRng';
@@ -14,11 +14,12 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-// T3 — ennemi qui TIRE sur un héros : la modale de défense (pendingDefense) s'ouvre UNIQUEMENT si le
+// T3 — ennemi qui TIRE sur un héros : la modale de défense s'ouvre UNIQUEMENT si le
 // RAW autorise une défense contre le tir (Protectrice 2+/Bout Portant/tireur Engagé), sinon résolution
 // simple (false). Arc portée 60 m → Bout Portant si dist×2 ≤ 6, soit ≤ 3 tuiles.
 const chars = { 'capacite-de-combat': 35, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
@@ -39,7 +40,7 @@ function setup(heroWeapons: Weapon[], enemyPos: { x: number; y: number }, enemyW
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   };
-  banc.setState({ battle, mode: 'battle', scene: testScene(), pendingDefense: null });
+  banc.setState({ battle, mode: 'battle', scene: testScene() });
   return { enemy, hero };
 }
 
@@ -47,7 +48,7 @@ describe('maybeOpenDefense — tir sur un héros (T3)', () => {
   it('héros à bouclier Protectrice 2+, tir à distance moyenne → modale (Parade, arme = bouclier)', () => {
     const { enemy, hero } = setup([sword, shield], { x: 10, y: 0 }); // 10 tuiles : pas bout portant
     expect(ouvrirLaDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })).toBe(true);
-    const pd = banc.getState().pendingDefense!;
+    const pd = defenseEnCours(banc.getState())!;
     expect(pd.weapon.type).toBe('distance');
     expect(pd.modes).toEqual(['parade']);
     expect(pd.mode).toBe('parade');
@@ -58,13 +59,13 @@ describe('maybeOpenDefense — tir sur un héros (T3)', () => {
   it('héros nu, tir à distance moyenne → PAS de modale (tir non opposable → false)', () => {
     const { enemy, hero } = setup([sword], { x: 10, y: 0 });
     expect(ouvrirLaDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })).toBe(false);
-    expect(banc.getState().pendingDefense).toBeNull();
+    expect(defenseEnCours(banc.getState())).toBeNull();
   });
 
   it('héros nu, tir à Bout Portant (1 tuile) → modale (Esquive)', () => {
     const { enemy, hero } = setup([sword], { x: 1, y: 0 });
     expect(ouvrirLaDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })).toBe(true);
-    expect(banc.getState().pendingDefense!.modes).toContain('esquive');
+    expect(defenseEnCours(banc.getState())!.modes).toContain('esquive');
   });
 });
 
@@ -74,7 +75,7 @@ describe('le coup de l’IA résout son arme une fois : tireur à profil [mêlé
   it('doAttack : le tir sur un héros à bouclier ouvre la fenêtre de défense AU TIR', () => {
     const { enemy, hero } = setup([sword, shield], { x: 10, y: 0 }, [sword, arc]);
     expect(doAttack(banc.getState, banc.setState, PASSE, enemy, hero)).toBe(MAIN_RENDUE);
-    expect(banc.getState().pendingDefense!.weapon.type).toBe('distance');
+    expect(defenseEnCours(banc.getState())!.weapon.type).toBe('distance');
   });
 
   it('applyIncomingMeleeAdvantage : cible Sonnée, le tir ne donne aucun Avantage, la mêlée +1 (LDB 16 l.125)', () => {

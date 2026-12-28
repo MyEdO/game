@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
-import { schema } from '../../data/schemas/defs/buildings';
+import { schema } from '../../data/schemas/defs/lieux/buildings';
 import { buildingFeatures, buildingRoofMaterial, buildingsMeta } from './buildings';
 
 const catalogueVide = catalogueDeTest({});

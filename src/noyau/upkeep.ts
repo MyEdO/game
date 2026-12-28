@@ -56,7 +56,7 @@ import { reglerLesGages, repasPayes } from './gages';
 import { suivreLesAffiches } from './recrutement';
 import { noterLesExploitations } from './exploitations';
 import { payerLeTravail } from './travailDesCompagnies';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import {
   etapeResumee,
   ouSeTient,
@@ -97,7 +97,7 @@ import {
   type LotDeVivres,
 } from '../engine/provisions';
 import { coqueVisee, faitsDesVivres, navireVise } from './navireOps';
-import { persistHullWounds } from './seaVoyageFlow';
+import { persistHullWounds } from './voyageEnMer/coque';
 import { rendreLesAvaries } from './reparationEnRoute';
 import { peutTenter, testValue } from '../engine/skills';
 import { estUnAnimal, HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
@@ -113,7 +113,8 @@ import {
   finDEffet,
   suivreLaSuspension,
 } from '../engine/conditions';
-import { prisesEntieres, recomputeLoadout, retirerLesUnites } from '../engine/items';
+import { prisesEntieres, retirerLesUnites } from '../engine/items/inventaire';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import {
   type CastPenalty,
   type Combatant,
@@ -145,6 +146,7 @@ import { incubationPendantLeVoyage } from './expositionAMaladie';
 import { t } from '../i18n';
 import { tickTraumaRecovery } from '../engine/trauma';
 import { applyOps } from '../engine/ops';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { rechargerPourLAventure } from '../engine/recharge';
 import { traitCapability } from '../engine/traits/dispatch';
 import { coquesHorsBataille, fireWakeTriggers } from './clockHooks';
@@ -220,7 +222,6 @@ import { sceneDuRegistre } from './monde/registreDesScenes';
 
 import type { Get, Set } from './flowTypes';
 import type { BuiltCascadeStep } from './stepBrand';
-import type { OpsCtx } from '../engine/ops';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { pitanceDeLaCreature } from '../data/schemas/catalogue/porteurs';
 import { entreeDeFait, faitDeLogement, type Applique } from '../engine/faits';
@@ -286,7 +287,7 @@ export function vieillirAuNouvelAn(get: Get, set: Set, depuis: number): void {
   const { catalogue: cat, gameTime } = get();
   surLesPorteursDHorloge(get, set, (h) => {
     if (h.dead || h.details?.age === undefined) return false;
-    const ans = toDate(gameTime, cat).year - toDate(Math.max(depuis, minuteVecue(get(), h.id) ?? depuis), cat).year;
+    const ans = toDate(gameTime, cat).annee - toDate(Math.max(depuis, minuteVecue(get(), h.id) ?? depuis), cat).annee;
     if (ans <= 0 || !regle('vieillissement-au-nouvel-an', cat)) return false;
     h.details = { ...h.details, age: h.details.age + ans };
     return true;
@@ -805,7 +806,7 @@ function journeeDuHeros(
   );
   const lignes: EntreeDuJournal[] = [...r.log];
   const lassitude = regle('maladie-mode', cat) !== 'off' ? lassitudeDuJour(h, cat) : undefined;
-  if (lassitude) defer({ kind: 'risque-de-maladie', label: refLabel('maladies', lassitude.maladie, undefined, cat), pourcent: lassitude.chance, meta: { diseaseName: lassitude.maladie.id } });
+  if (lassitude) defer({ kind: 'risque-de-maladie', label: refLabel('maladies', lassitude.disease, undefined, cat), pourcent: lassitude.chance, meta: { diseaseName: lassitude.disease.id } });
   // LDB 18 l.340
   const w = dailyWaterUpkeep(
     h, service.hasWater, testValue(h, RESISTANCE, undefined, cat), defer, cat,

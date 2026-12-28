@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { draineCascade } from './cascade.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { transmettreLObjet } from './partyFlow';
-import { butinDesVaincus, livrerLeButin } from './combatEffects';
+import { butinDesVaincus, livrerLeButin } from './effets/butin';
 import { marqueDuDeclencheur } from './monde/decouvertePorteSecrete';
 import { tileAt, type Scene } from './monde/scene';
 import { auCombat, CAT, poserUnDecor } from './optionsDeSurincantation.testkit';
@@ -15,7 +15,7 @@ import { E, lancer, passerLeRound, RATE, REUSSIT, scene, type Combat } from './s
 import { franchirLeRound } from './ouvertureDuTour.testkit';
 import { echecsDExpositionPoses } from '../engine/exposure';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Combatant, ItemInstance } from '../engine/types';
 
 const objet = (id: string, uid: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid, ...plus });
@@ -32,7 +32,7 @@ describe('Purification (LDB 48 l.296)', () => {
     const c = auBonus(8, E('e', 9), E('loin', 20));
     c.qui('e').items = [objet('corde', 'saine'), objet('corde', 'mineure', { qualities: [{ id: 'malepierre' }] }), objet('corde', 'moderee', { qualities: [{ id: 'morceau-de-malepierre' }] })] as Combatant['items'];
     c.qui('loin').items = [objet('corde', 'hors', { qualities: [{ id: 'malepierre' }] })];
-    const trigger = (id: string, x: number, level: string) => ({ id, rect: { x, y: 4, w: 1, h: 1 }, flow: { kind: 'effet', effet: { type: 'corruptionExposure', level, nature: 'physique' } } });
+    const trigger = (id: string, x: number, niveau: string) => ({ id, rect: { x, y: 4, w: 1, h: 1 }, flow: { kind: 'effet', effet: { type: 'corruptionExposure', niveau, nature: 'physique' } } });
     scene(c, { triggers: [trigger('autel', 9, 'mineure'), trigger('puits', 20, 'mineure')] } as unknown as Partial<Scene>);
     poserUnDecor(c.banc, 'lot', 'tonneau');
     c.banc.setState((s) => ({ scene: { ...s.scene!, entities: s.scene!.entities.map((x) => (x.id === 'lot' ? { ...x, pos: { x: 9, y: 4 } } : x)) }, objetsAuSol: { lot: [objet('corde', 'au-sol', { qualities: [{ id: 'malepierre' }] })] } }));

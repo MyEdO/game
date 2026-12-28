@@ -30,8 +30,8 @@ const catalogue = catalogueDeTest({
   }],
   'calendarMonths.json': MOIS_DE_FIXTURE,
   'weather.json': { id: 'weather', type: 'weather', label: 'Météo de fixture', physicalTestChars: [], conditions: [], temperatures: [],
-    seasons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }]) },
-  'merchants.json': [{ id: 'artisan-de-fixture', type: 'merchants', label: 'Artisan de fixture', category: { categories: ['melee'] }, resaleRate: 0.5, bargainSkill: 45 }],
+    saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }]) },
+  'merchants.json': [{ id: 'artisan-de-fixture', type: 'merchants', label: 'Artisan de fixture', categorie: { categories: ['melee'] }, resaleRate: 0.5, bargainSkill: 45 }],
 });
 
 describe('marchand.reparer dit la dépense et l’objet remis en état par leurs faits (LDB 62 l.135)', () => {
@@ -41,7 +41,7 @@ describe('marchand.reparer dit la dépense et l’objet remis en état par leurs
       damageTaken: 1, qualities: [], enc: 1, equipped: false } as ItemInstance;
     const h = combattantDeTest({ id: 'h1', label: 'Hardi', kind: 'heros', conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(12), items: [lame] });
     const scene = emptyScene('echoppe-de-fixture', 4, 4);
-    scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'artisan-de-fixture' }, settlement: 'ville', guild: false, marketMode: 'sans-disponibilite', tenirComptes: false } });
+    scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'artisan-de-fixture' }, settlement: 'ville', guild: false, marketMode: 'sans-disponibilite', tenirComptes: false } });
     banc.setState({ party: [h], scene });
     creditBourse(banc.getState, banc.setState, 'h1', { gold: 5, silver: 0, brass: 0 });
     banc.getState().ouvrirLeMarchand('pnj');

@@ -6,7 +6,7 @@ import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import type { EntreeVivante } from '../../../data/schemas/datasets';
 import { structureAppearance } from './structures';
 import { FASCIA_THICK_M, roofFasciaThickM, roofMaterial } from './matieres';
-import { RELIEF_PART_KEYS, schema } from '../../../data/schemas/defs/structureAppearance';
+import { RELIEF_PART_KEYS, schema } from '../../../data/schemas/defs/scene/structureAppearance';
 import { parserSousCatalogue } from '../../../data/schemas/catalogue/references';
 import { catalogueDeTest } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
 

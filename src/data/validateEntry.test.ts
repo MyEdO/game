@@ -47,8 +47,8 @@ describe('validateEntry — #173 : réf par ID écrasée par un LIBELLÉ (datali
   it('domains.castBonus.compte.etat (réf NICHÉE) : id d’État résolvable → OK ; libellé → bloquant', () => {
     const cat = catalogueDuProcessus();
     const base = entreesDeLaCategorie('domains', bibliothequeDe(cat))[0];
-    expect(validateEntry('domains', { ...base, castBonus: { compte: { etat: 'en-flammes' }, rayon: { bonusOf: 'force-mentale' }, mod: 10 } }, 0, cat)).toEqual([]);
-    const errs = validateEntry('domains', { ...base, castBonus: { compte: { etat: 'En flammes' }, rayon: { bonusOf: 'force-mentale' }, mod: 10 } }, 0, cat);
+    expect(validateEntry('domains', { ...base, castBonus: { compte: { etat: 'en-flammes' }, radiusM: { bonusOf: 'force-mentale' }, mod: 10 } }, 0, cat)).toEqual([]);
+    const errs = validateEntry('domains', { ...base, castBonus: { compte: { etat: 'En flammes' }, radiusM: { bonusOf: 'force-mentale' }, mod: 10 } }, 0, cat);
     expect(errs.some((e) => /castBonus\.compte\.etat.*introuvable/.test(e))).toBe(true);
   });
 

@@ -20,7 +20,7 @@ import { projetSchema } from '../../../src/data/schemas/defs-scenes/projet';
 import { identiteSchema, motifEnMot } from '../../../src/data/schemas/grammaire/campagne';
 import { identitesDe, nommer } from '../../../src/noyau/monde/identites';
 import { metaDesChamps } from '../../../src/data/schemas/grammaire/meta';
-import { sexeSchema } from '../../../src/data/schemas/grammaire/valeurs';
+import { sexeSchema } from '../../../src/data/schemas/grammaire/valeurs/apparence';
 
 /**
  * Garde TRANSVERSE (#809) : tout paquet livré `projets/<projet>/…/<x>-projet.json` doit se relire dans
@@ -70,9 +70,9 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
     const rencontres = docs.flatMap((d) => d.scenes.flatMap((sc) => sc.encounters));
     const muettes = Object.entries({
       'amélioration navale d’instance': entites.some((e) => e.upgrades?.length),
-      'coffre à munitions de poste': entites.some((e) => (e.postes ?? []).some((p) => p.ammo)),
+      'coffre à munitions de poste': entites.some((e) => (e.postes ?? []).some((p) => p.munitions)),
       'équipage exposé (crewIds)': entites.some((e) => e.crewIds?.length),
-      'marchand à archétype': entites.some((e) => e.merchant?.archetype),
+      'marchand à archétype': entites.some((e) => e.merchant?.merchantArchetype),
       'CustomStatblock d’auteur': entites.some((e) => e.statblock),
       'victoire par seuil de Blessures': rencontres.some((enc) => enc.victoryCondition?.type === 'woundsThreshold'),
       'dialogue joueur': docs.some((d) => d.scenes.some((sc) => sc.dialogues.length > 0)),
@@ -162,8 +162,8 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
       if (eff.type === 'setVessel') {
         if (!findVehicleById(eff.navire.id)) fautifs.push(`${sceneId} : setVessel « ${eff.navire.id} » absent de vehicles.json`);
         for (const hire of eff.crew ?? []) {
-          if (!findCrewRoleById(hire.roleId)) fautifs.push(`${sceneId} : rôle d’équipage « ${hire.roleId} » absent de crew-roles.json`);
-          if (hire.count <= 0) fautifs.push(`${sceneId} : rôle d’équipage « ${hire.roleId} » embauché à ${hire.count}`);
+          if (!findCrewRoleById(hire.role)) fautifs.push(`${sceneId} : rôle d’équipage « ${hire.role} » absent de crew-roles.json`);
+          if (hire.count <= 0) fautifs.push(`${sceneId} : rôle d’équipage « ${hire.role} » embauché à ${hire.count}`);
         }
       }
       if (eff.type === 'setObjective' && !eff.id) fautifs.push(`${sceneId} : setObjective sans id stable`);
@@ -191,13 +191,13 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
    */
   it.each(bundledFiles.map((f) => [f] as const))('%s : aucun jargon technique dans les textes joueur', (file) => {
     const doc = parseProject(lireProjetLivre(file), catalogueDuPaquet(file));
-    const jargon = /`|INEXPRIMABLE|CONTOURN|\bstate\.|\bvessel\.|\bTODO\b|seaVoyageFlow|op:'testMod'|engine\/ops\.ts|adjustVessel|setVessel|setObjective|saboteurDR|factorId|woundsThreshold|[A-Z]{2,4} \d+ l\.\d/;
+    const jargon = /`|INEXPRIMABLE|CONTOURN|\bstate\.|\bvessel\.|\bTODO\b|voyageEnMer\/|op:'testMod'|engine\/ops\.ts|adjustVessel|setVessel|setObjective|saboteurDR|factorId|woundsThreshold|[A-Z]{2,4} \d+ l\.\d/;
     const fautifs: string[] = [];
     for (const sc of doc.scenes)
       for (const d of sc.dialogues)
         for (const n of d.nodes) {
           if (n.desc && jargon.test(n.desc)) fautifs.push(`${sc.id}/${d.id}/${n.id} : node.desc`);
-          for (const c of n.choices) if (jargon.test(c.label)) fautifs.push(`${sc.id}/${d.id}/${n.id} : choix « ${c.label} »`);
+          for (const c of n.choix) if (jargon.test(c.label)) fautifs.push(`${sc.id}/${d.id}/${n.id} : choix « ${c.label} »`);
         }
     for (const { sceneId, eff } of effetsDuProjet(doc)) {
       if (eff.type === 'journal' && eff.desc && jargon.test(eff.desc)) fautifs.push(`${sceneId} : journal « ${eff.desc} »`);
@@ -366,7 +366,7 @@ describe('identité d’un état `heros` dans les paquets livrés (EDO 02 l.112-
   it('chaque valeur `source` est contenue À L’OCTET dans son livre', () => {
     const citations = identites.flatMap(({ f, etat, identite }) => identite.lignes.flatMap((l) => l.valeurs
       .flatMap((v): Citation[] => (v.source
-        ? [{ book: v.source.book, texte: v.valeur, manque: `${f} ${etat} ${l.espece} ${l.sexe} ${v.repere} : « ${v.valeur} » absent de ${v.source.book}` }]
+        ? [{ book: v.source.book, texte: v.value, manque: `${f} ${etat} ${l.race} ${l.sex} ${v.repere} : « ${v.value} » absent de ${v.source.book}` }]
         : []))));
     expect(absentsDeLeurLivre(citations)).toEqual([]);
   });
@@ -400,7 +400,7 @@ describe('identité d’un état `heros` dans les paquets livrés (EDO 02 l.112-
 
   it('chaque identité couvre la totalité race du catalogue × sexe', () => {
     const manquants = identites.flatMap(({ f, etat, identite }) => races.map((r) => r.id).flatMap((espece) => sexeSchema.options
-      .filter((sexe) => !identite.lignes.some((l) => l.espece === espece && l.sexe === sexe))
+      .filter((sexe) => !identite.lignes.some((l) => l.race === espece && l.sex === sexe))
       .map((sexe) => `${f} ${etat} : ${espece} ${sexe}`)));
     expect(manquants).toEqual([]);
   });

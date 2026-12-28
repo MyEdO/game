@@ -10,7 +10,7 @@ Le noyau résout chaque effet au catalogue ; Godot et l'hôte 2D dessinent et jo
 Contrat : `hotes/godot/pont/CONTRAT.md`, sections « Effets », « Musique » et « Lumière ». Épique #3770.
 
 ## 1. Le rendu, en donnée
-- Un coup, une incantation, une zone : un rendu de `src/data/rendus.json` (schéma `src/data/schemas/defs/rendus.ts`) porte
+- Un coup, une incantation, une zone : un rendu de `src/data/rendus.json` (schéma `src/data/schemas/defs/scene/rendus.ts`) porte
   la couleur, les phases `depart`, `impact`, `manque`, `parade`, `zone` (un visuel et un son chacune) et le trajet
   (`projectile`, `vitesseMs`, `cloche`). Réutiliser un rendu existant avant d'en créer un.
 - Le lier par `rendu` à ce qui le joue : Groupe d'arme (`weaponGroups.json`), forme d'arme (racine d'`apparences.json`,

@@ -2,7 +2,7 @@
  * Gardes GÉNÉRIQUES du catalogue d'Activités livré (`activities.json`), jouées sur toutes ses entrées.
  *
  * Une Activité consomme un créneau du budget d'Activités (LDB 23 l.5). Une entrée sans issue mécanique — ni
- * `resolver`, ni ouvrage à faire, ni `onSuccess`, ni bande d'`outcomes`, ni effet d'Étape/de Scène, ni effet dans le Flow d'une entrée
+ * `resolver`, ni ouvrage à faire, ni `reussite`, ni bande d'`issues`, ni effet d'Étape/de Scène, ni effet dans le Flow d'une entrée
  * d'offre — dépense donc ce créneau contre rien : ou l'entrée porte son issue, ou elle porte sa dette `blocked`, que
  * `activitiesFor` retire de tous les catalogues jouables (#735).
  */
@@ -29,7 +29,7 @@ const ACTES_DE_PENITENCE = new Set<string>(regles.flatMap((r) => r.actesDeFoi?.p
 function produitQuelqueChose(def: ActivityDef): boolean {
   if (ACTES_DE_PENITENCE.has(def.id)) return true;
   if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'effet' ? 'stop' : undefined));
-  return !!(def.ouvrage || def.resolver || def.onSuccess?.length || def.outcomes?.length || def.stageOutcome || def.sceneKind || def.grantsFlag || def.convoi);
+  return !!(def.ouvrage || def.resolver || def.reussite?.length || def.issues?.length || def.stageOutcome || def.sceneKind || def.grantsFlag || def.convoi);
 }
 
 describe('catalogue d’Activités livré', () => {
@@ -64,7 +64,7 @@ describe('catalogue d’Activités livré', () => {
     for (const a of activitiesFor('voyage')) {
       const hasTest = (a.tests?.length ?? 0) > 0 || (a.freeSkill?.length ?? 0) > 0;
       if (!hasTest) expect(a.failExtenue, a.id).toBeUndefined();
-      else if (!a.failExtenue) expect(paliers.filter((p) => !a.outcomes?.some((o) => o.on === 'echec' && o.palier === p && o.ops?.some((op) => op.op === 'condition'))), a.id).toEqual([]);
+      else if (!a.failExtenue) expect(paliers.filter((p) => !a.issues?.some((o) => o.on === 'echec' && o.palier === p && o.ops?.some((op) => op.op === 'condition'))), a.id).toEqual([]);
     }
   });
 

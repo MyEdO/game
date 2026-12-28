@@ -5,7 +5,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { SORT_COMMUN } from '../engine/ventsDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -18,6 +19,9 @@ import { gesteVoulu } from './gestesDeLIA';
 import { chooseEnemyAction, decisionNotee } from './monde/ai';
 import { tientLeTour } from './monde/combatants';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { incantationEnCours } from './etapeDIncantation';
+import { jeterLIncantation } from './incantation.testkit';
 
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const objet = (id: string, champs: object) => ({
@@ -42,7 +46,7 @@ const CAT = catalogueAvec({
   'spells.json': [
     { ...SORT_COMMUN, id: FOUDRE, label: 'Foudre de test', cn: 0, effects: brule(8) } as never,
     { ...SORT_COMMUN, id: ETINCELLE, label: 'Étincelle de test', cn: 0, effects: brule(1) } as never,
-    { ...SORT_COMMUN, id: NUEE, label: 'Nuée de test', cn: 0, effects: brule(12), target: { kind: 'area', span: 'diameter', meters: 2 } } as never,
+    { ...SORT_COMMUN, id: NUEE, label: 'Nuée de test', cn: 0, effects: brule(12), target: { kind: 'area', span: 'diameter', metres: 2 } } as never,
   ],
   'trappings.json': [
     objet(POTION, { dose: 'rencontre', consumable: ops({ op: 'heal', amount: 4 }) }),
@@ -50,9 +54,9 @@ const CAT = catalogueAvec({
     objet(DROGUE, { consumable: ops({ op: 'heal', amount: 4 }, { op: 'delayed', afterHours: 3, ops: [{ op: 'wounds', amount: 9, ignoreTB: true, ignoreAP: true }] }) }),
     objet(PARCHEMIN_NOIR, {
       specsSource: 'sorts',
-      lecture: { talent: { id: LIT }, langue: 'magick', difficulte: 'intermediaire', difficulteDesAutresLangues: 'difficile', effets: ops({ op: 'corruptionExposure', level: 'moderee', nature: 'physique' }) },
+      lecture: { talent: { id: LIT }, langue: 'magick', difficulty: 'intermediaire', difficulteDesAutresLangues: 'difficile', effects: ops({ op: 'corruptionExposure', niveau: 'moderee', nature: 'physique' }) },
     }),
-    objet(PARCHEMIN, { specsSource: 'sorts', lecture: { talent: { id: LIT }, langue: 'magick', difficulte: 'intermediaire', difficulteDesAutresLangues: 'difficile' } }),
+    objet(PARCHEMIN, { specsSource: 'sorts', lecture: { talent: { id: LIT }, langue: 'magick', difficulty: 'intermediaire', difficulteDesAutresLangues: 'difficile' } }),
     objet(ANNEAU, { subType: { id: 'vetements-et-accessoires' }, specsSource: 'sorts', lecture: { sansTest: true }, recharge: { heures: 24 } }),
     objet(BAGUETTE, {
       categorie: 'melee', subType: { id: 'base' }, enc: 0, damage: { plusBF: true, flat: 1 }, enMainPrincipale: true, recharge: { heures: 24 },
@@ -87,7 +91,7 @@ function tour({ H, E }: { H: Combatant; E: Combatant }) {
   const depart = { ...E.pos! };
   banc.setState({ utiliserLObjet: (uid, usage) => { usages.push(uid); utiliserLObjet(uid, usage); } });
   const fin = banc.subscribe((s, avant) => {
-    if (s.pendingCast && !avant.pendingCast && s.pendingCast.casterId === E.id) supports.push(s.pendingCast.support?.uid);
+    if (incantationEnCours(s)?.casterId === E.id && !incantationEnCours(avant)) supports.push(incantationEnCours(s)!.support?.uid);
   });
   try {
     jouerLeTourDeLIA(banc, H.id, E.id);
@@ -96,9 +100,9 @@ function tour({ H, E }: { H: Combatant; E: Combatant }) {
       draineCascade(g);
       banc.jusquA((s) => combatAdvanceBlocked(s) || !tientLeTour(s.battle, E.id));
     }
-    if (g().pendingCast) {
-      if (!g().pendingCast!.result) g().jetLancer('incantation');
-      g().jetValider('incantation');
+    if (incantationEnCours(g())) {
+      if (!incantationEnCours(g())!.result) jeterLIncantation(g());
+      g().jetValider('cascade');
     }
     draineCascade(g);
   } finally { fin(); banc.setState({ utiliserLObjet }); }
@@ -121,7 +125,7 @@ describe('le consommable qui sert', () => {
     const d = buveur(POTION, 5);
     const avant = d.E.wounds.current;
     const frappes: string[] = [];
-    const fin = banc.subscribe((s, precedent) => { if (s.pendingDefense && !precedent.pendingDefense) frappes.push(s.pendingDefense.attackerId); });
+    const fin = banc.subscribe((s, precedent) => { const d = defenseEnCours(s); if (d && !defenseEnCours(precedent)) frappes.push(d.attackerId); });
     expect(tour(d).usages).toEqual([POTION]);
     fin();
     expect([reluDans(g, d.E).wounds.current - avant, objetDe(d.E, POTION)]).toEqual([4, undefined]);

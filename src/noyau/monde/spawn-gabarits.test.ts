@@ -44,84 +44,84 @@ const chars = (valeurs: readonly number[]) => tableTotale(CHAR_KEYS, (_k, i) => 
 
 const TROLL_SEUL = { seulement: ['troll-de-test'] };
 /** TT 03 l.343, l.537-565 */
-const monture = (id: string, pour: string[]) => ({ id, monture: { id: 'sanglier-de-guerre-de-test' }, pour, competences: [g(15, { id: 'chevaucher', choix: true })] });
+const monture = (id: string, pour: string[]) => ({ id, monture: { id: 'sanglier-de-guerre-de-test' }, pour, skills: [g(15, { id: 'chevaucher', choix: true })] });
 /** TT 10 l.117-227, chaque table relevée colonne par colonne */
 const GABARITS_DE_TROLL = [
-  { id: 'riviere-de-test', label: 'Troll des rivières', source: TT, caracteristiques: chars([0, 0, 0, 0, 5, 0, 0, 0, 0, 0]),
+  { id: 'riviere-de-test', label: 'Troll des rivières', source: TT, characteristics: chars([0, 0, 0, 0, 5, 0, 0, 0, 0, 0]),
     ajouteTraits: [{ id: 'amphibie' }, { id: 'perturbant' }, { id: 'vision-nocturne' }, { id: 'furtif' }, { id: 'limicole' }], exclusif: 'type-de-troll', ...TROLL_SEUL },
-  { id: 'pierre-de-test', label: 'Troll de pierre', source: TT, caracteristiques: chars([0, 0, 0, 5, 0, 0, 0, 0, 0, 0]), competences: [g(10, sk('escalade'))],
+  { id: 'pierre-de-test', label: 'Troll de pierre', source: TT, characteristics: chars([0, 0, 0, 5, 0, 0, 0, 0, 0, 0]), skills: [g(10, sk('escalade'))],
     talents: [{ id: 'nomade' }, { id: 'bon-marcheur', spec: 'rocailleux' }],
     ajouteTraits: [{ id: 'armure', value: 3 }, { id: 'resistance-a-la-magie', value: 2 }, { id: 'vision-nocturne' }], exclusif: 'type-de-troll', ...TROLL_SEUL },
-  { id: 'vieux-de-test', label: 'Vieux troll', source: TT, caracteristiques: chars([10, 0, 10, 10, -5, 0, 0, 0, 5, 0]), mouvement: -1,
+  { id: 'vieux-de-test', label: 'Vieux troll', source: TT, characteristics: chars([10, 0, 10, 10, -5, 0, 0, 0, 5, 0]), movement: -1,
     talents: [{ id: 'bon-marcheur', choix: true }], ajouteTraits: [{ id: 'vision-nocturne' }, { id: 'insensible-a-la-douleur' }, { id: 'taille', arg: 'enorme' }], ...TROLL_SEUL },
-  { id: 'affame-de-test', label: 'Troll affamé', source: TT, caracteristiques: chars([10, 0, 0, 0, 10, 5, 0, -5, -10, 0]), mouvement: 1,
+  { id: 'affame-de-test', label: 'Troll affamé', source: TT, characteristics: chars([10, 0, 0, 0, 10, 5, 0, -5, -10, 0]), movement: 1,
     ajouteTraits: [{ id: 'frenesie' }, { id: 'affame' }], ...TROLL_SEUL },
-  { id: 'sorciere-de-test', label: 'Sorcière troll des rivières', source: TT, caracteristiques: chars([0, 0, 10, 10, 5, 0, 0, 30, 20, 0]),
-    competences: [g(20, sk('focalisation', 'mort'), sk('langue', 'magick'))],
+  { id: 'sorciere-de-test', label: 'Sorcière troll des rivières', source: TT, characteristics: chars([0, 0, 10, 10, 5, 0, 0, 30, 20, 0]),
+    skills: [g(20, sk('focalisation', 'mort'), sk('langue', 'magick'))],
     talents: [{ id: 'harmonisation-aethyrique' }, { id: 'magie-des-arcanes', spec: 'mort' }, { id: 'baratiner' }, { id: 'diction-instinctive' }, { id: 'perception-de-la-magie' }, { id: 'seconde-vue' }, { id: 'mage-de-guerre' }],
     ajouteTraits: [{ id: 'souffle', value: 10, arg: 'poison' }, { id: 'taille', arg: 'enorme' }],
     sortsConnus: ['reperes', 'pas-leger', 'drain', 'feux-follets', 'terrifiant', 'protection', 'caresse-de-laniph', 'vortex-d-ames', 'vol-de-vie'],
     requiert: 'riviere-de-test', ...TROLL_SEUL },
   /** TT 10 l.147-153 */
-  { id: 'chaos-de-test', label: 'Troll du Chaos', source: TT, caracteristiques: chars([10, 0, 5, 0, 5, 0, 0, 0, 10, 0]),
-    ajouteTraits: [{ id: 'mutation', value: 2, alignement: 'khorne' }, { id: 'vomissement', confere: [{ id: 'vomi-corrupteur-de-test' }] }],
+  { id: 'chaos-de-test', label: 'Troll du Chaos', source: TT, characteristics: chars([10, 0, 5, 0, 5, 0, 0, 0, 10, 0]),
+    ajouteTraits: [{ id: 'mutation', value: 2, align: 'khorne' }, { id: 'vomissement', confere: [{ id: 'vomi-corrupteur-de-test' }] }],
     exclusif: 'type-de-troll', ...TROLL_SEUL },
 ];
 
 /** CRB 113 l.83-97, l.31-45, l.103-121 ; TT 03 l.365-375, l.413-425, l.453-465 */
 const GABARITS = [
-  { id: 'elite-de-test', label: 'Élite', source: CRB, caracteristiques: chars([15, 0, 15, 15, 15, 0, 0, 0, 15, 0].map((n) => n || undefined!)),
-    competences: [g(15, sk('calme'), sk('esquive'), deuxArmes, sk('perception')), g(10, sk('intimidation')), g(5, sk('commandement'))],
+  { id: 'elite-de-test', label: 'Élite', source: CRB, characteristics: chars([15, 0, 15, 15, 15, 0, 0, 0, 15, 0].map((n) => n || undefined!)),
+    skills: [g(15, sk('calme'), sk('esquive'), deuxArmes, sk('perception')), g(10, sk('intimidation')), g(5, sk('commandement'))],
     talents: [{ id: 'vigilance' }, { id: 'combat-instinctif' }, { id: 'determine' }] },
-  { id: 'commandant-de-test', label: 'Commandant', source: CRB, caracteristiques: chars([20, 20, 20, 10, 20, 10, 0, 0, 20, 15].map((n) => n || undefined!)),
-    competences: [g(20, sk('calme'), sk('esquive'), sk('intimidation'), sk('savoir', 'guerre'), deuxArmes, sk('perception')), g(30, sk('commandement'))] },
-  { id: 'lanceur-de-test', label: 'Lanceur de sorts', source: CRB, caracteristiques: chars([0, 0, 0, 0, 10, 0, 0, 10, 10, 0].map((n) => n || undefined!)),
-    competences: [g(10, { id: 'focalisation', choix: true }, sk('calme'), sk('esquive'), sk('intuition'), baseOuHast, sk('perception')), g(15, sk('langue', 'magick'))],
+  { id: 'commandant-de-test', label: 'Commandant', source: CRB, characteristics: chars([20, 20, 20, 10, 20, 10, 0, 0, 20, 15].map((n) => n || undefined!)),
+    skills: [g(20, sk('calme'), sk('esquive'), sk('intimidation'), sk('savoir', 'guerre'), deuxArmes, sk('perception')), g(30, sk('commandement'))] },
+  { id: 'lanceur-de-test', label: 'Lanceur de sorts', source: CRB, characteristics: chars([0, 0, 0, 0, 10, 0, 0, 10, 10, 0].map((n) => n || undefined!)),
+    skills: [g(10, { id: 'focalisation', choix: true }, sk('calme'), sk('esquive'), sk('intuition'), baseOuHast, sk('perception')), g(15, sk('langue', 'magick'))],
     talents: [{ pick: 1, of: [{ id: 'harmonisation-aethyrique' }, { id: 'diction-instinctive' }] }, { pick: 1, of: [{ id: 'magie-des-arcanes', choix: true }, { id: 'magie-du-chaos', choix: true }] }, { id: 'magie-mineure' }, { id: 'seconde-vue' }],
-    sorts: { mineure: 3, domaine: 3 } },
-  { id: 'soldat-de-test', label: 'Soldat', source: TT, caracteristiques: chars([5, 0, 5, 5, 10, 0, 0, 0, 5, 0].map((n) => n || undefined!)),
-    competences: [g(10, sk('calme'), sk('esquive'), baseOuHast)], dotations: [{ id: 'arme-simple' }, { id: 'veste-de-cuir' }, { id: 'bouclier' }, { id: 'lance' }] },
-  { id: 'chef-de-test', label: 'Chef', source: TT, caracteristiques: chars([25, 10, 15, 15, 25, 20, 0, 10, 25, 10].map((n) => n || undefined!)),
-    competences: [g(15, sk('calme'), sk('esquive'), sk('intimidation'), sk('intuition'), sk('commandement'), deuxArmes), g(10, sk('savoir', 'guerre'), sk('perception'))],
+    spells: { mineure: 3, domain: 3 } },
+  { id: 'soldat-de-test', label: 'Soldat', source: TT, characteristics: chars([5, 0, 5, 5, 10, 0, 0, 0, 5, 0].map((n) => n || undefined!)),
+    skills: [g(10, sk('calme'), sk('esquive'), baseOuHast)], dotations: [{ id: 'arme-simple' }, { id: 'veste-de-cuir' }, { id: 'bouclier' }, { id: 'lance' }] },
+  { id: 'chef-de-test', label: 'Chef', source: TT, characteristics: chars([25, 10, 15, 15, 25, 20, 0, 10, 25, 10].map((n) => n || undefined!)),
+    skills: [g(15, sk('calme'), sk('esquive'), sk('intimidation'), sk('intuition'), sk('commandement'), deuxArmes), g(10, sk('savoir', 'guerre'), sk('perception'))],
     dotations: [{ id: 'arme-simple' }, { pick: 1, of: [{ id: 'chemise-de-mailles' }, { lot: [{ id: 'veste-de-cuir' }, { id: 'chemise-de-mailles' }] }, { id: 'plastron' }] }, { id: 'bouclier' }, { id: 'lance' }],
-    options: [{ id: 'arc', dotations: [{ id: 'arc' }, { id: 'fleche', count: { fixed: 12 } }] }, { id: 'projectiles-arc', competences: [g(10, sk('projectiles', 'arc'))], requiert: 'arc' },
+    options: [{ id: 'arc', dotations: [{ id: 'arc' }, { id: 'fleche', count: { fixed: 12 } }] }, { id: 'projectiles-arc', skills: [g(10, sk('projectiles', 'arc'))], requiert: 'arc' },
       monture('monture-de-test', ['gobelin-de-la-nuit-de-test']), monture('autre-monture-de-test', ['gobelin-de-la-nuit-de-test'])],
     exclut: ['troll-de-test'] },
   /** TT 03 l.457 : E +5, I +15, Dex +10, Int +15, FM +15 */
-  { id: 'chaman-de-test', label: 'Chaman', source: TT, caracteristiques: chars([0, 0, 0, 5, 15, 0, 10, 15, 15, 0].map((n) => n || undefined!)),
-    competences: [g(5, { id: 'focalisation', choix: true })], retireTraits: ['armure'], options: [monture('monture-de-test', ['gobelin-de-la-nuit-de-test'])],
+  { id: 'chaman-de-test', label: 'Chaman', source: TT, characteristics: chars([0, 0, 0, 5, 15, 0, 10, 15, 15, 0].map((n) => n || undefined!)),
+    skills: [g(5, { id: 'focalisation', choix: true })], retireTraits: ['armure'], options: [monture('monture-de-test', ['gobelin-de-la-nuit-de-test'])],
     exclut: ['ogre-de-test'] },
   /** TT 09 l.48-50, Butcher : le Chaman (TT 03 l.457) aux bonus d'Intelligence et d'Endurance échangés, E +15, I +15, Dex +10, Int +5, FM +15 */
-  { id: 'boucher-de-test', label: 'Boucher ogre', source: TT, caracteristiques: chars([0, 0, 0, 15, 15, 0, 10, 5, 15, 0].map((n) => n || undefined!)),
-    competences: [g(5, { id: 'focalisation', choix: true })], retireTraits: ['armure'], seulement: ['ogre-de-test'] },
+  { id: 'boucher-de-test', label: 'Boucher ogre', source: TT, characteristics: chars([0, 0, 0, 15, 15, 0, 10, 5, 15, 0].map((n) => n || undefined!)),
+    skills: [g(5, { id: 'focalisation', choix: true })], retireTraits: ['armure'], seulement: ['ogre-de-test'] },
   /** TOS 17 l.93-119, CCF 06 l.5-17 : une option qui donne un Talent, une variante qui republie Caractéristiques et options */
-  { id: 'chevalier-de-test', label: 'Chevalier', source: TT, caracteristiques: { force: 10, endurance: 10 }, talents: [{ id: 'vigilance' }],
+  { id: 'chevalier-de-test', label: 'Chevalier', source: TT, characteristics: { force: 10, endurance: 10 }, talents: [{ id: 'vigilance' }],
     options: [{ id: 'cavalier', talents: [{ id: 'acrobaties-equestres' }] }],
-    variants: [{ when: { coeur: '5e' }, source: CRB, caracteristiques: { force: 20 }, options: [{ id: 'fantassin', talents: [{ id: 'endurci' }] }] }] },
+    variants: [{ when: { coeur: '5e' }, source: CRB, characteristics: { force: 20 }, options: [{ id: 'fantassin', talents: [{ id: 'endurci' }] }] }] },
   ...GABARITS_DE_TROLL,
   /** TNP 14 l.11-15 ; TNP 12 l.7 */
-  { id: 'monture-relevee-de-test', label: 'Monture relevée', source: TNP, caracteristiques: chars([0, 0, 0, 0, -25, -20, 0, 0, 0, 0]), caracteristiquesFixees: { intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
-    moitie: { caracteristiques: ['capacite-de-combat'], traits: ['vol'] }, mouvement: -1, ajouteTraits: [{ id: 'peur', value: 2 }], options: [{ id: 'territorial', ajouteTraits: [{ id: 'territorial' }] }],
+  { id: 'monture-relevee-de-test', label: 'Monture relevée', source: TNP, characteristics: chars([0, 0, 0, 0, -25, -20, 0, 0, 0, 0]), caracteristiquesFixees: { intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
+    moitie: { characteristics: ['capacite-de-combat'], traits: ['vol'] }, movement: -1, ajouteTraits: [{ id: 'peur', value: 2 }], options: [{ id: 'territorial', ajouteTraits: [{ id: 'territorial' }] }],
     admet: { traits: ['dresse-monture'], tailleMax: 'grande' } },
   /** TNP 08 l.13-19 */
-  { id: 'liche-de-test', label: 'Liche', source: TNP, caracteristiques: chars([20, 20, 0, 20, 30, 0, 10, 65, 70, 20]),
+  { id: 'liche-de-test', label: 'Liche', source: TNP, characteristics: chars([20, 20, 0, 20, 30, 0, 10, 65, 70, 20]),
     talents: [{ id: 'magie-des-arcanes', spec: 'mort' }, { id: 'magie-des-arcanes', spec: 'necromancie' }, { id: 'magie-mineure' }],
-    sorts: { mineure: 4, domaine: 8, parDomaine: [{ domaine: { id: 'necromancie' }, nombre: 3 }] } },
+    spells: { mineure: 4, domain: 8, parDomaine: [{ domain: { id: 'necromancie' }, count: 3 }] } },
   /** TNP 07 l.13-19 */
-  { id: 'liche-mineure-de-test', label: 'Liche mineure', source: TNP, caracteristiques: chars([10, 20, 0, 10, 15, 0, 0, 40, 45, 10]),
+  { id: 'liche-mineure-de-test', label: 'Liche mineure', source: TNP, characteristics: chars([10, 20, 0, 10, 15, 0, 0, 40, 45, 10]),
     talents: [{ id: 'magie-des-arcanes' }, { id: 'magie-des-arcanes', spec: 'necromancie' }, { id: 'magie-mineure' }],
-    sorts: { mineure: 3, domaine: 2, parDomaine: [{ domaine: { id: 'necromancie' }, nombre: 1 }] } },
+    spells: { mineure: 3, domain: 2, parDomaine: [{ domain: { id: 'necromancie' }, count: 1 }] } },
   /** TNP 09 l.11 ; TNP 10 l.11 */
-  { id: 'revenant-de-test', label: 'Revenant', source: TNP, caracteristiques: chars([15, 10, 10, 15, 10, 0, 0, 10, 10, 10]) },
-  { id: 'champion-revenant-de-test', label: 'Champion revenant', source: TNP, caracteristiques: chars([30, 20, 20, 25, 20, 0, 0, 30, 40, 30]) },
-  { id: 'refabrique-de-test', label: 'Monture squelettique', source: TNP, caracteristiques: {}, ajouteTraits: [{ id: 'fabrique' }] },
-  { id: 'liche-sans-fabrique-de-test', label: 'Liche', source: TNP, caracteristiques: chars([10, 20, 0, 10, 15, 0, 0, 40, 45, 10]), retireTraits: ['fabrique'] },
+  { id: 'revenant-de-test', label: 'Revenant', source: TNP, characteristics: chars([15, 10, 10, 15, 10, 0, 0, 10, 10, 10]) },
+  { id: 'champion-revenant-de-test', label: 'Champion revenant', source: TNP, characteristics: chars([30, 20, 20, 25, 20, 0, 0, 30, 40, 30]) },
+  { id: 'refabrique-de-test', label: 'Monture squelettique', source: TNP, characteristics: {}, ajouteTraits: [{ id: 'fabrique' }] },
+  { id: 'liche-sans-fabrique-de-test', label: 'Liche', source: TNP, characteristics: chars([10, 20, 0, 10, 15, 0, 0, 40, 45, 10]), retireTraits: ['fabrique'] },
   /** WBM 14 l.5 */
-  { id: 'sorcier-de-test', label: 'Sorcier', source: TNP, caracteristiques: {}, retireTraits: ['armure'], options: [{ id: 'armure-du-chaos', ajouteTraits: [{ id: 'armure', value: 5, matiere: 'chaos' }] }] },
-].map((e) => ({ type: 'creatureTemplates', ...e, caracteristiques: Object.fromEntries(Object.entries(e.caracteristiques).filter(([, n]) => n !== undefined && n !== 0)) }));
+  { id: 'sorcier-de-test', label: 'Sorcier', source: TNP, characteristics: {}, retireTraits: ['armure'], options: [{ id: 'armure-du-chaos', ajouteTraits: [{ id: 'armure', value: 5, matiere: 'chaos' }] }] },
+].map((e) => ({ type: 'creatureTemplates', ...e, characteristics: Object.fromEntries(Object.entries(e.characteristics).filter(([, n]) => n !== undefined && n !== 0)) }));
 
 const creature = (id: string, profil: readonly number[], M: number, B: number, extra: object) => ({
-  id, type: 'creatures', label: id, title: null, folder: null, char: { M, ...chars(profil), B }, appearance: { species: 'humain' },
+  id, type: 'creatures', label: id, titre: null, folder: null, char: { M, ...chars(profil), B }, appearance: { species: 'humain' },
   optionals: [], talents: [], trappings: [], spells: [], source: { book: 'livre-de-base', page: 1 }, ...extra,
 });
 /** CRB 109 l.19-39 */
@@ -196,7 +196,7 @@ const refusDeLEntite = (ref: string, gabarits: object[]): string[] => {
   const r = parserSousCatalogue(sceneEntitySchema, { id: 'e', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: ref }, combat: { gabarits } }, cat);
   return r.success ? [] : r.error.issues.map((i) => i.path.join('.'));
 };
-const ARMES_SKRAKK = { competences: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'corps-a-corps', spec: 'deux-mains' }] };
+const ARMES_SKRAKK = { skills: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'corps-a-corps', spec: 'deux-mains' }] };
 
 describe('gabarit de créature — preuve d’instance CRB 114 (Ungrakk’s Brayherd)', () => {
   it('Gor + Élite = Skrakk (CRB 114 l.15, l.21, l.37)', () => {
@@ -209,7 +209,7 @@ describe('gabarit de créature — preuve d’instance CRB 114 (Ungrakk’s Bray
   });
 
   it('Gor + Commandant = Ungrakk (CRB 114 l.59, l.63-65, l.81), au Commandement près : 55 = Soc 25 + 30, le livre imprime 50', () => {
-    const c = spawn(GOR.id, [{ id: 'commandant-de-test', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'corps-a-corps', spec: 'deux-mains' }] } }]);
+    const c = spawn(GOR.id, [{ id: 'commandant-de-test', choix: { skills: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'corps-a-corps', spec: 'deux-mains' }] } }]);
     expect(profil(c)).toEqual([55, 50, 55, 50, 50, 45, 20, 20, 50, 25]);
     expect(c.wounds.max).toBe(20);
     expect(['calme', 'esquive', 'intimidation', 'perception'].map((id) => valeur(c, id))).toEqual([70, 65, 75, 70]);
@@ -218,7 +218,7 @@ describe('gabarit de créature — preuve d’instance CRB 114 (Ungrakk’s Bray
   });
 
   it('Gor + Lanceur de sorts = Swilegrakk (CRB 114 l.113, l.117-119, l.133)', () => {
-    const c = spawn(GOR.id, [{ id: 'lanceur-de-test', choix: { competences: [{ id: 'focalisation', spec: 'bete' }, { id: 'corps-a-corps', spec: 'base' }], talents: [{ id: 'diction-instinctive' }, { id: 'magie-des-arcanes', spec: 'bete' }] } }]);
+    const c = spawn(GOR.id, [{ id: 'lanceur-de-test', choix: { skills: [{ id: 'focalisation', spec: 'bete' }, { id: 'corps-a-corps', spec: 'base' }], talents: [{ id: 'diction-instinctive' }, { id: 'magie-des-arcanes', spec: 'bete' }] } }]);
     expect(profil(c)).toEqual([35, 30, 35, 40, 40, 35, 20, 30, 40, 10]);
     expect(c.wounds.max).toBe(15);
     expect([valeur(c, 'focalisation', 'bete'), valeur(c, 'calme'), valeur(c, 'esquive'), valeur(c, 'intuition'), valeur(c, 'langue', 'magick'), valeur(c, 'corps-a-corps', 'base'), valeur(c, 'perception')])
@@ -228,7 +228,7 @@ describe('gabarit de créature — preuve d’instance CRB 114 (Ungrakk’s Bray
   });
 
   it('le gabarit fixe les quotas de Magie mineure et du Domaine (CRB 113 l.119)', () => {
-    const gabarits = [{ id: 'lanceur-de-test', choix: { competences: [{ id: 'focalisation', spec: 'bete' }, { id: 'corps-a-corps', spec: 'base' }], talents: [{ id: 'harmonisation-aethyrique' }, { id: 'magie-des-arcanes', spec: 'bete' }] } }];
+    const gabarits = [{ id: 'lanceur-de-test', choix: { skills: [{ id: 'focalisation', spec: 'bete' }, { id: 'corps-a-corps', spec: 'base' }], talents: [{ id: 'harmonisation-aethyrique' }, { id: 'magie-des-arcanes', spec: 'bete' }] } }];
     const c = spawn(GOR.id, gabarits);
     expect(listesDeSorts(c, cat, quotasDesGabarits(fixtures(gabarits), cat)).map((l) => l.quota)).toEqual([3, 3]);
     expect(listesDeSorts(c, cat).map((l) => l.quota)).toEqual([undefined, 4]);
@@ -239,7 +239,7 @@ describe('gabarit de créature — preuve d’instance CRB 114 (Ungrakk’s Bray
 describe('gabarit de créature — preuve d’instance TT 03 l.345-359 (Night Goblin Chief)', () => {
   it('Gobelin de la Nuit + Chef, aux écarts de l’exemple près : FM +25 (exemple +15), Corps à corps +15 (exemple +20)', () => {
     const c = spawnEnemy({
-      ref: GOBELIN.id, gabarits: fixtures([{ id: 'chef-de-test', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'corps-a-corps', spec: 'armes-d-hast' }], dotations: { [adresseDeCreation.dotation([1])]: 1 } } }]),
+      ref: GOBELIN.id, gabarits: fixtures([{ id: 'chef-de-test', choix: { skills: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'corps-a-corps', spec: 'armes-d-hast' }], dotations: { [adresseDeCreation.dotation([1])]: 1 } } }]),
     }, 'n1', undefined, sourceDeLaGraine, undefined, cat);
     expect(profil(c)).toEqual([50, 45, 45, 45, 55, 55, 30, 35, 43, 30]);
     expect(c.wounds.max).toBe(16);
@@ -251,13 +251,13 @@ describe('gabarit de créature — preuve d’instance TT 03 l.345-359 (Night Go
 
 describe('gabarit de créature — Traits, dotations, refus', () => {
   it('Gobelin de la Nuit + Chaman : E +5, I +15, Dex +10, Int +15, FM +15 (TT 03 l.457), et le Trait Armure retiré (TT 03 l.485-487)', () => {
-    const c = spawn(GOBELIN.id, [{ id: 'chaman-de-test', choix: { competences: [{ id: 'focalisation', spec: 'bete' }] } }]);
+    const c = spawn(GOBELIN.id, [{ id: 'chaman-de-test', choix: { skills: [{ id: 'focalisation', spec: 'bete' }] } }]);
     expect(profil(c)).toEqual([25, 35, 30, 30 + 5, 30 + 15, 35, 30 + 10, 25 + 15, 18 + 15, 20]);
     expect(c.traits!.map((t) => t.id)).toEqual(['arme']);
   });
 
   it('une armure dotée remplace le Trait Armure là où elle couvre, sans double compte (LDB 85 l.39 ; #7798)', () => {
-    const c = spawn(GOBELIN.id, [{ id: 'soldat-de-test', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }] } }]);
+    const c = spawn(GOBELIN.id, [{ id: 'soldat-de-test', choix: { skills: [{ id: 'corps-a-corps', spec: 'base' }] } }]);
     expect([armourPhysiqueAt(c, 'corps', cat), armourPhysiqueAt(c, 'jambeG', cat)]).toEqual([1, 1]);
     expect((c.items ?? []).map((o) => o.trappingId)).toEqual(expect.arrayContaining(['arme-simple', 'veste-de-cuir', 'bouclier', 'lance']));
   });
@@ -272,9 +272,9 @@ describe('gabarit de créature — Traits, dotations, refus', () => {
     const refus = refusDeLEntite;
     expect(refus(GOR.id, [{ id: 'elite-de-test', choix: ARMES_SKRAKK }])).toEqual([]);
     expect(refus(GOR.id, [{ id: 'elite-de-test' }])).toEqual(['combat.gabarits']);
-    expect(refus(GOBELIN.id, [{ id: 'chef-de-test', choix: { competences: ARMES_SKRAKK.competences } }])).toEqual(['combat.gabarits']);
-    expect(refus(TROLL.id, [{ id: 'chef-de-test', choix: { competences: ARMES_SKRAKK.competences, dotations: { [adresseDeCreation.dotation([1])]: 0 } } }])).toEqual(['combat.gabarits']);
-    const lanceur = (talents: object[]) => [{ id: 'lanceur-de-test', choix: { competences: [{ id: 'focalisation', spec: 'bete' }, { id: 'corps-a-corps', spec: 'base' }], talents } }];
+    expect(refus(GOBELIN.id, [{ id: 'chef-de-test', choix: { skills: ARMES_SKRAKK.skills } }])).toEqual(['combat.gabarits']);
+    expect(refus(TROLL.id, [{ id: 'chef-de-test', choix: { skills: ARMES_SKRAKK.skills, dotations: { [adresseDeCreation.dotation([1])]: 0 } } }])).toEqual(['combat.gabarits']);
+    const lanceur = (talents: object[]) => [{ id: 'lanceur-de-test', choix: { skills: [{ id: 'focalisation', spec: 'bete' }, { id: 'corps-a-corps', spec: 'base' }], talents } }];
     expect(refus(GOR.id, lanceur([{ id: 'diction-instinctive' }, { id: 'magie-des-arcanes', spec: 'bete' }]))).toEqual([]);
     expect(refus(GOR.id, lanceur([{ id: 'diction-instinctive', spec: 'bete' }, { id: 'magie-des-arcanes', spec: 'bete' }]))).toContain('combat.gabarits');
     expect(() => spawn(GOR.id, [{ id: 'elite-de-test' }])).toThrow(/2 à retenir parmi/);
@@ -282,7 +282,7 @@ describe('gabarit de créature — Traits, dotations, refus', () => {
 });
 
 describe('gabarit de créature — options (TT 03 l.425, Chief « Options »)', () => {
-  const ARMES = { competences: ARMES_SKRAKK.competences, dotations: { [adresseDeCreation.dotation([1])]: 0 } };
+  const ARMES = { skills: ARMES_SKRAKK.skills, dotations: { [adresseDeCreation.dotation([1])]: 0 } };
   it('l’option prise ajoute sa dotation et la Compétence qui la requiert ; non prise, rien', () => {
     const avec = spawn(GOBELIN.id, [{ id: 'chef-de-test', choix: { ...ARMES, options: ['arc', 'projectiles-arc'] } }]);
     expect((avec.items ?? []).filter((o) => o.trappingId === 'arc' || o.trappingId === 'fleche').map((o) => o.trappingId)).toEqual(['arc', 'fleche']);
@@ -301,8 +301,8 @@ describe('gabarit de créature — options (TT 03 l.425, Chief « Options »)', 
 });
 
 describe('gabarit de créature — monture (TT 03 l.343, l.537-565)', () => {
-  const ARMES = { competences: [...ARMES_SKRAKK.competences, { id: 'chevaucher', spec: 'sanglier' }], dotations: { [adresseDeCreation.dotation([1])]: 0 } };
-  const CHAMAN = { id: 'chaman-de-test', choix: { competences: [{ id: 'focalisation', spec: 'bete' }, { id: 'chevaucher', spec: 'sanglier' }], options: ['monture-de-test'] } };
+  const ARMES = { skills: [...ARMES_SKRAKK.skills, { id: 'chevaucher', spec: 'sanglier' }], dotations: { [adresseDeCreation.dotation([1])]: 0 } };
+  const CHAMAN = { id: 'chaman-de-test', choix: { skills: [{ id: 'focalisation', spec: 'bete' }, { id: 'chevaucher', spec: 'sanglier' }], options: ['monture-de-test'] } };
 
   it('l’option de monture prise donne Chevaucher (au choix) +15', () => {
     const c = spawn(GOBELIN.id, [{ id: 'chef-de-test', choix: { ...ARMES, options: ['monture-de-test'] } }]);
@@ -323,15 +323,15 @@ describe('gabarit de créature — monture (TT 03 l.343, l.537-565)', () => {
 
 describe('gabarits d’Ogre (TT 03 l.302-304 ; TT 09 l.38-52)', () => {
   it('Ogre + Boucher : le Chaman aux bonus d’Intelligence et d’Endurance échangés (TT 09 l.50)', () => {
-    const c = spawn(OGRE.id, [{ id: 'boucher-de-test', choix: { competences: [{ id: 'focalisation', spec: 'bete' }] } }]);
+    const c = spawn(OGRE.id, [{ id: 'boucher-de-test', choix: { skills: [{ id: 'focalisation', spec: 'bete' }] } }]);
     expect(profil(c)).toEqual([30, 20, 45, 45 + 15, 20 + 15, 25, 20 + 10, 20 + 5, 30 + 15, 20]);
   });
 
   it('refuse un gabarit d’Ogre hors de l’Ogre, et un gabarit qui exclut l’Ogre', () => {
-    const boucher = [{ id: 'boucher-de-test', choix: { competences: [{ id: 'focalisation', spec: 'bete' }] } }];
+    const boucher = [{ id: 'boucher-de-test', choix: { skills: [{ id: 'focalisation', spec: 'bete' }] } }];
     expect(refusDeLEntite(OGRE.id, boucher)).toEqual([]);
     expect(refusDeLEntite(GOBELIN.id, boucher)).toEqual(['combat.gabarits']);
-    expect(refusDeLEntite(OGRE.id, [{ id: 'chaman-de-test', choix: { competences: [{ id: 'focalisation', spec: 'bete' }] } }])).toEqual(['combat.gabarits']);
+    expect(refusDeLEntite(OGRE.id, [{ id: 'chaman-de-test', choix: { skills: [{ id: 'focalisation', spec: 'bete' }] } }])).toEqual(['combat.gabarits']);
   });
 });
 
@@ -552,8 +552,8 @@ describe('gabarit de créature — le Domaine que pratique un peuple (TT 11 l.25
   const NOTRE = { ...GOBELIN, id: 'gobelin-du-peuple-de-test', grantGroups: ['gobelins-et-snotlings'] };
   const AUTRE = { ...GOBELIN, id: 'gor-du-peuple-de-test', grantGroups: ['humains'] };
   const GRAND_CHAMAN = {
-    id: 'grand-chaman-de-test', type: 'creatureTemplates', label: 'Grand chaman', source: TT, caracteristiques: {}, talents: [{ id: 'magie-des-arcanes', choix: true }], sorts: { domaine: 2 },
-    options: [{ id: 'second-domaine', talents: [{ id: 'magie-des-arcanes', spec: 'feu' }], parDomaine: [{ domaine: { id: 'feu' }, nombre: 1 }] }],
+    id: 'grand-chaman-de-test', type: 'creatureTemplates', label: 'Grand chaman', source: TT, characteristics: {}, talents: [{ id: 'magie-des-arcanes', choix: true }], spells: { domain: 2 },
+    options: [{ id: 'second-domaine', talents: [{ id: 'magie-des-arcanes', spec: 'feu' }], parDomaine: [{ domain: { id: 'feu' }, count: 1 }] }],
   };
   const CHAMAN_RESERVE = { ...GRAND_CHAMAN, id: 'chaman-reserve-de-test', talents: [{ id: 'magie-des-arcanes', choix: ['bete'] }] };
   const reserve = catalogueDeTest({
@@ -592,7 +592,7 @@ describe('gabarit de créature — le Domaine que pratique un peuple (TT 11 l.25
   it('l’option qui ouvre un second Domaine en donne le Talent et les Sorts, en plus ; pas deux fois le même', () => {
     const c = spawnEnemy({ ref: NOTRE.id, gabarits: gabarit('bete', ['second-domaine']) }, 'n', undefined, sourceDeLaGraine, undefined, reserve);
     expect(c.talents.filter((x) => x.talentId === 'magie-des-arcanes').map((x) => x.spec)).toEqual(['bete', 'feu']);
-    const domaines = c.spells!.map((id) => entreeDe('spells', id, reserve)?.domainId?.id);
+    const domaines = c.spells!.map((id) => entreeDe('spells', id, reserve)?.domain?.id);
     expect([c.spells!.length, domaines.filter((x) => x === 'feu').length]).toEqual([3, 1]);
     expect(refus(NOTRE.id, 'feu', ['second-domaine'])).toBe(1);
   });

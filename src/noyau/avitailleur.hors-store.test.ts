@@ -20,7 +20,7 @@ const ficheDeLAvitailleur = () => entreeDe('merchants', 'avitailleur', banc.getS
 describe('#220 — archétype avitailleur (registre)', () => {
   it('est chargé au registre avec son étiquette et sa catégorie', () => {
     expect(ficheDeLAvitailleur()).toMatchObject({ label: 'Avitailleur', resaleRate: 0.5, bargainSkill: 40 });
-    expect(ficheDeLAvitailleur()?.category.subTypes).toEqual(
+    expect(ficheDeLAvitailleur()?.categorie.subTypes).toEqual(
       expect.arrayContaining(['nourriture-boisson-et-hebergement', 'possessions-diverses', 'munition-de-siege']),
     );
   });
@@ -43,7 +43,7 @@ describe('#220 — archétype avitailleur (registre)', () => {
     const catalogue = banc.getState().catalogue;
     const arch = garanti(ficheDeLAvitailleur(), 'avitailleur', 'archétype de marchand');
     const articles: CatalogItem[] = collectionDuCatalogue('trappings', catalogue)
-      .filter((t) => !arch.category.categories && t.subType !== null && arch.category.subTypes!.some((id) => id === t.subType?.id))
+      .filter((t) => !arch.categorie.categories && t.subType !== null && arch.categorie.subTypes!.some((id) => id === t.subType?.id))
       .map((t) => ({ id: t.id, label: t.label, availability: (t.availability as CatalogItem['availability']) ?? null }));
     // seeds multiples : le curated doit ressortir quelle que soit l'issue du Test de Disponibilité du reste du stock
     for (const seed of [1, 2, 3, 42]) {
@@ -66,7 +66,7 @@ const hero = (): Combatant => combattantDeTest({ id: 'h', label: 'H', items: [],
 
 const sceneWithAvitailleur = (marketMode?: string) => {
   const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
-  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'avitailleur' }, settlement: 'ville', ...(marketMode ? { marketMode } : {}) } as never });
+  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'avitailleur' }, settlement: 'ville', ...(marketMode ? { marketMode } : {}) } as never });
   return sc;
 };
 

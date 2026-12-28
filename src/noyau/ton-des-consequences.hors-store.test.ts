@@ -13,7 +13,7 @@ import { type Applique, faitsDe } from '../engine/faits';
 import { entreeDeNarration } from '../engine/journal';
 import { startCascade, advanceCascade, type CascadeApplier } from './cascade';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

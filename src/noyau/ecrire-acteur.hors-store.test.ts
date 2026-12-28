@@ -4,7 +4,8 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { applyEffects, jouerFlowEntier } from './combatEffects';
+import { applyEffects } from './effets/effets';
+import { jouerFlowEntier } from './effets/marche';
 import { finalizeBattle } from './combat/finDeCombat';
 import { ecrireActeur, inBattleId } from './monde/combatants';
 import { seedBattleRng } from './battleRng';
@@ -46,7 +47,7 @@ const auCombat = (id: string) => inBattleId(banc.getState().battle, id)!;
 /** Chaque handler de la classe : l'effet, et ce qu'il a écrit sur une copie du héros. */
 const HANDLERS: { nom: string; effet: (id: string) => Effect; ecrit: (c: Combatant) => unknown; avant?: (id: string) => void }[] = [
   { nom: 'giveTrapping', effet: (id) => ({ type: 'giveTrapping', objet: { id: 'corde' }, heroId: id }), ecrit: (c) => (c.items ?? []).filter((i) => i.trappingId === 'corde').length },
-  { nom: 'learnSpell', effet: (id) => ({ type: 'learnSpell', sort: { id: 'sommeil' }, heroId: id }), ecrit: (c) => (c.spells ?? []).includes('sommeil') },
+  { nom: 'learnSpell', effet: (id) => ({ type: 'learnSpell', spell: { id: 'sommeil' }, heroId: id }), ecrit: (c) => (c.spells ?? []).includes('sommeil') },
   {
     nom: 'restoreFortune',
     avant: (id) => banc.setState((s) => ecrireActeur(s, id, (h) => ({ ...h, fortune: 0 }))),
@@ -54,7 +55,7 @@ const HANDLERS: { nom: string; effet: (id: string) => Effect; ecrit: (c: Combata
     ecrit: (c) => c.fortune,
   },
   { nom: 'inflictDisease', effet: (id) => ({ type: 'inflictDisease', disease: 'vers-de-carie', heroId: id }), ecrit: (c) => (c.diseases ?? []).some((d) => d.id === 'vers-de-carie') },
-  { nom: 'inflictTrauma', effet: (id) => ({ type: 'inflictTrauma', trauma: { id: 'dechirure-autre-mineure' }, location: 'brasD', heroId: id }), ecrit: (c) => [c.criticalWounds, (c.traumas ?? []).length] },
+  { nom: 'inflictTrauma', effet: (id) => ({ type: 'inflictTrauma', trauma: { id: 'dechirure-autre-mineure' }, localisation: 'brasD', heroId: id }), ecrit: (c) => [c.criticalWounds, (c.traumas ?? []).length] },
   { nom: 'inflictNightmares', effet: (id) => ({ type: 'inflictNightmares', heroId: id }), ecrit: (c) => c.nightmares === true },
   { nom: 'giveSin', effet: (id) => ({ type: 'giveSin', amount: 2, heroId: id }), ecrit: (c) => c.sinPoints },
   { nom: 'money au groupe', effet: () => effetDArgentDuGroupe({ gold: 3 }), ecrit: (c) => bourseOf(c).gold },
@@ -115,7 +116,7 @@ describe('ecrireActeur — chaque handler migré écrit là où le jeu lit (#231
   it('un sort appris en combat est lançable dans ce combat, et gardé après lui', () => {
     const hero = poserGroupe();
     entrerEnCombat();
-    jouer({ type: 'learnSpell', sort: { id: 'sommeil' }, heroId: hero.id });
+    jouer({ type: 'learnSpell', spell: { id: 'sommeil' }, heroId: hero.id });
     const battle = banc.getState().battle as BattleState;
     const sorts = ACTION_CANDIDATES['sorts-du-heros']({ active: auCombat(hero.id), battle, state: banc.getState() } as never);
     expect(sorts).toContainEqual({ id: 'sommeil', label: entreeDe('spells', 'sommeil', banc.getState().catalogue)!.label });

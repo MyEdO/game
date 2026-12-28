@@ -13,7 +13,7 @@ import { garanti } from '../lib/garanti';
 
 /** Un Sort d'arcane de fixture nommé `nom` (NI 0, Instantané, sans effet) que `champs` complète. */
 export const sortDeTest = (nom: string, champs: Partial<SpellData> = {}): EntreeVivante<SpellData> => ({
-  id: idDeFixture('spell', nom), type: 'spells', label: nom, ecole: 'sort', subType: null, family: 'arcane', cn: 0,
+  id: idDeFixture('spell', nom), type: 'spells', label: nom, ecole: 'sort', subType: null, famille: 'arcane', cn: 0,
   range: null, target: null, duration: { kind: 'instant' }, desc: '', source: { book: 'livre-de-base', page: 1 }, ...champs,
 } as EntreeVivante<SpellData>);
 
@@ -27,8 +27,8 @@ export function poserLesSorts(...sorts: readonly EntreeVivante<SpellData>[]): vo
  *  diamètre. LDB 47 l.28 */
 export const PROJECTILE_DE_ZONE = sortDeTest('projectile-de-zone', {
   label: 'Projectile de zone', cn: 4, missile: true,
-  range: { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' },
-  target: { kind: 'area', span: 'diameter', meters: { bonusOf: 'force-mentale' } },
+  range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' },
+  target: { kind: 'area', span: 'diameter', metres: { bonusOf: 'force-mentale' } },
 });
 
 /** Le dé d'un Test de cible `cible` qui réussit à `dr` DR (borné aux dizaines de la cible), jamais un double. LDB 12 l.90-94 */

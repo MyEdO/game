@@ -11,12 +11,13 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { stacks } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { effectiveSpellOf } from './combat/surincantation';
 import { spellFlowSection } from './codex/describe';
 import { netDuTest } from './contre-sort.testkit';
@@ -188,7 +189,7 @@ describe('Qui désigne', () => {
 });
 
 describe('La grammaire et le Codex', () => {
-  const REPARTITION = { kind: 'repartition', parDR: { every: 2, formule: 1, de: 'option' }, effets: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' } }] } } };
+  const REPARTITION = { kind: 'repartition', parDR: { every: 2, formule: 1, de: 'option' }, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' } }] } } };
   const VIDE = { kind: 'sequence', etapes: [] };
   const admis = (flow: unknown) => parserSousCatalogue(effetsDeSortSchema, flow, CAT).success;
 
@@ -198,9 +199,9 @@ describe('La grammaire et le Codex', () => {
     expect(admis({ kind: 'choix', invite: 'Lequel ?', options: [{ id: 'a', label: 'A', flow: REPARTITION }, { id: 'b', label: 'B' }] })).toBe(true);
     expect(admis({ kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire' }, reussite: VIDE, echec: REPARTITION })).toBe(false);
     expect(admis({ kind: 'sequence', etapes: [{ kind: 'choix', invite: 'Lequel ?', options: [{ id: 'a', label: 'A', flow: REPARTITION }, { id: 'b', label: 'B' }] }] })).toBe(false);
-    expect(admis({ ...REPARTITION, effets: REPARTITION })).toBe(false);
+    expect(admis({ ...REPARTITION, effects: REPARTITION })).toBe(false);
     const auRound = (flow: unknown) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'effetsDeclenches', effects: [{ trigger: 'onRoundStart', on: 'soi', flow }] }] } });
-    expect(admis(auRound(REPARTITION.effets))).toBe(true);
+    expect(admis(auRound(REPARTITION.effects))).toBe(true);
     expect(admis(auRound(REPARTITION))).toBe(false);
     expect(parserSousCatalogue(flowSchema, REPARTITION, CAT).success).toBe(false);
   });

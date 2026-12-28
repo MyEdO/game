@@ -46,7 +46,7 @@ describe('liasse-de-documents — la liasse sert le registre du scénario', () =
       banc.getState().jouerAction('liasse', 'lire');
       const dlg = banc.getState().dialogue!.dialogue;
       const racine = dlg.nodes.find((n) => n.id === dlg.start.id)!;
-      const chapitre = racine.choices.find((c) => dlg.nodes.find((n) => n.id === c.next?.id)?.choices.some((r) => r.id === `lire-${doc.id}`));
+      const chapitre = racine.choix.find((c) => dlg.nodes.find((n) => n.id === c.next?.id)?.choix.some((r) => r.id === `lire-${doc.id}`));
       expect(chapitre, `${doc.id} offert par un chapitre`).toBeDefined();
       banc.getState().fenetreChoisir('dialogue', 'reponse', chapitre!.id);
       banc.getState().fenetreChoisir('dialogue', 'reponse', `lire-${doc.id}`);

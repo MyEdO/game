@@ -8,7 +8,7 @@ import type { IdDeCompagnie } from './designations';
 import type { EffectSource } from '../engine/types';
 import type { FaitDuTour, RaisonDuRefus } from '../engine/journal';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { BuiltCascadeStep } from './stepBrand';
 import { nombreDHommes, troupesDe } from '../engine/effectifs';
 import { catalogueDu } from '../engine/catalogueDu';

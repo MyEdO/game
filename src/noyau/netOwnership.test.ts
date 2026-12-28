@@ -18,9 +18,11 @@ import { modalOwnerOf } from './modalArbiter';
 import { fermerLeSiege, seatOwns } from './sieges';
 import { setCadence, resetCadence } from '../engine/cadence';
 import { etatInitialDuJeu, initialNet, type Jeu } from './etat';
-import { cascadeDeTest } from './cascade.testkit';
+import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
+import { ACTIVITE_KIND } from './interlude/activite';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import { TAILLE_DU_GROUPE_DE_TEST } from './banc.testkit';
+import { etapeDIncantation } from './incantation.testkit';
 
 const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 
@@ -153,25 +155,15 @@ describe('possession réseau (netOwnership)', () => {
   });
 
   it('modale ouverte : seul son CONCERNÉ agit (défense du héros de l’invité)', () => {
-    // La défense est une étape `jet:'defense'` de la cascade `combat` (pendingDefense = porteur de
-    // données) ; l'owner de la modale `cascade` = l'actorId de l'étape (le défenseur h2).
-    const s = base({
-      pendingDefense: { attackerId: 'e1', defenderId: 'h2' } as Jeu['pendingDefense'],
-      pendingCascade: cascadeDeTest([{ id: 'd', jet: 'defense', kind: 'jetDeDefense', actorId: 'h2' }]),
-    });
+    const s = base({ pendingCascade: cascadeDeTest([{ id: 'd', kind: 'jetDeDefense', actorId: 'h2' }]) });
     expect(modalOwnerOf(s)).toBe('h2');
-    expect(intentAllowedFor(s, 1, 'jetLancer', ['defense'])).toBe(true);
-    expect(intentAllowedFor(s, 0, 'jetLancer', ['defense'])).toBe(false);
+    expect(intentAllowedFor(s, 1, 'jetLancer', ['cascade', 'd'])).toBe(true);
+    expect(intentAllowedFor(s, 0, 'jetLancer', ['cascade', 'd'])).toBe(false);
   });
 
   it("sort ENNEMI ('*') : tout le monde peut agir (Contre-sort multi)", () => {
-    // Wrapper-fold : l'incantation est une étape `jet:'incantation'` de la cascade. Sort ENNEMI → la cascade
-    // est ouverte avec `groupOwner:true` → l'entrée `cascade`
-    // met l'owner à '*' (moment partagé + Contre-sort multi en coop). `pendingCast` coexiste comme data.
-    const s = base({
-      pendingCast: { casterId: 'e1', targetId: 'h1' } as Jeu['pendingCast'],
-      pendingCascade: cascadeDeTest([{ id: 'c', jet: 'incantation', kind: 'incantation', actorId: 'e1', groupOwner: true }]),
-    });
+    const etape = etapeDIncantation({ casterId: 'e1', targetId: 'h1', spellId: 'x', missile: false, result: null });
+    const s = base({ pendingCascade: cascadeDeTest([{ ...etape, groupOwner: true }]) });
     expect(modalOwnerOf(s)).toBe('*');
     expect(intentAllowedFor(s, 1, 'castCounterspell')).toBe(true);
   });
@@ -308,7 +300,7 @@ describe('controlsCombatant / rôle MJ (bac-à-sable) — un ennemi conduit par 
 describe('Activités d’interlude en coop (audit M7/M8) — chacun mène SES héros', () => {
   const interludeState = (over: Partial<Jeu> = {}): Jeu => base({
     battle: null,
-    interlude: { weeks: 2, phase: 'activities', perHero: { h1: { left: 2, revenueBrass: 0 }, h2: { left: 2, revenueBrass: 0 } } },
+    interlude: { semaines: 2, phase: 'activities', perHero: { h1: { left: 2, revenueBrass: 0 }, h2: { left: 2, revenueBrass: 0 } } },
     bank: [{ uid: 'depot-h2', heroId: 'h2', kind: 'planque', brass: 100, rate: 0 }],
     ...over,
   } as Partial<Jeu>);
@@ -341,9 +333,9 @@ describe('Activités d’interlude en coop (audit M7/M8) — chacun mène SES h�
   });
 
   it('modale de jet d’Activité (arbitre M8) : owner = héros du pending', () => {
-    const s = interludeState({ pendingActivity: { heroId: 'h2', kind: 'catalog', activityId: 'revenus' } as Jeu['pendingActivity'] });
+    const s = interludeState({ pendingCascade: cascadeDeTest([{ id: 'a', kind: ACTIVITE_KIND, actorId: 'h2', rollLabel: 'Test', teste: TESTE_DE_TEST, difficulty: 'intermediaire', target: 40, result: null }]) });
     expect(modalOwnerOf(s)).toBe('h2');
-    expect(intentAllowedFor(s, 1, 'jetLancer', ['activite'])).toBe(true);
-    expect(intentAllowedFor(s, 0, 'jetLancer', ['activite'])).toBe(false);
+    expect(intentAllowedFor(s, 1, 'jetLancer', ['cascade', 'a'])).toBe(true);
+    expect(intentAllowedFor(s, 0, 'jetLancer', ['cascade', 'a'])).toBe(false);
   });
 });

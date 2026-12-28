@@ -44,7 +44,7 @@ const POSSESSION = idDeFixture('trapping', 'possession-de-la-suite');
 /** Le catalogue de la suite : la seule créature et la seule possession qu'elle déclare. */
 const CAT = catalogueDeTest({
   'creatures.json': [{
-    id: CREATURE, type: 'creatures', label: 'Créature de la suite', source: { book: 'LDB', page: 1 }, title: null, folder: null,
+    id: CREATURE, type: 'creatures', label: 'Créature de la suite', source: { book: 'LDB', page: 1 }, titre: null, folder: null,
     char: { B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' },
   }],
   'trappings.json': [{ id: POSSESSION, type: 'trappings', label: 'Possession de la suite', accord: 'feminin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source: { book: 'LDB', page: 1 } }],

@@ -18,11 +18,13 @@ import {
 import { firedWeapon } from './combat/arme';
 import { resolveAttack } from './combat/resolution';
 import { buildAiInput } from './combat/vueIA';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
 import { availableAttacks } from './combatManeuvers';
 import { chooseEnemyAction, type EnemyTurnInput } from './monde/ai';
-import { hydratePoste, recomputeLoadout, unarmedWeapon } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { unarmedWeapon } from '../engine/items/mainsNues';
 import { poserLEtat } from '../engine/conditions';
 import { crewedPenalty } from '../engine/crewedWeapon';
 import { seedBattleRng } from './battleRng';
@@ -86,7 +88,7 @@ const groundScene = (): Scene =>
     layers: [{ z: 0, tiles: new Array(40 * 40).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;
 
 const mkGet = (sc: Scene, combatants: Combatant[], facing: Record<string, string> = {}): (() => JeuDuNoyau) =>
-  (() => ({ scene: sc, battle: { combatants, movementUsed: 0 }, facing, catalogue: banc.getState().catalogue, gameTime: 0, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
+  (() => ({ suspendedCascades: [], scene: sc, battle: { combatants, movementUsed: 0 }, facing, catalogue: banc.getState().catalogue, gameTime: 0, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
 
 // ───────────────────────────────────────────────────────────────────────────────────────────────
 // (A) DISPONIBILITÉ kind-agnostique — `servablePostes` voit un poste NON servi pour un combattant adjacent.
@@ -104,7 +106,7 @@ it('le premier chargement de la pièce capture une munition compatible du catalo
   const b = catalogueDeLaPiece('carreau-nain-norse');
   for (const [cat, munition] of [[a, 'carreau-de-baliste'], [b, 'carreau-nain-norse'], [a, 'carreau-de-baliste']] as const) {
     const poste = hydratePoste({
-      engin: { id: 'baliste' }, ammo: { 'carreau-de-baliste': 1, 'carreau-nain-norse': 1 },
+      engin: { id: 'baliste' }, munitions: { 'carreau-de-baliste': 1, 'carreau-nain-norse': 1 },
     }, 'poste-du-catalogue', origine);
     const chef = mkActor('chef', 'pnj', { x: 5, y: 6 });
     serveAtPoste(PASSE, chef, poste, [chef], cat);
@@ -213,7 +215,7 @@ describe('(D) Affordance joueur — store `servirLePoste` / `quitterLePoste`', (
     banc.setState({
       battle: { combatants: [emplacement, hero, s1], order: ['hero', 'emplacement', 's1'], turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never,
       party: [hero], facing: {}, scene: groundScene() as never,
-      pendingCleave: null, pendingDualStrike: null, pendingCast: null,
+      pendingCleave: null, pendingDualStrike: null, pendingCascade: null,
     });
     return { poste, hero };
   };
@@ -346,7 +348,7 @@ describe('(F) Équipe — REJOINDRE une pièce servie en renfort (chef = seul ti
     serveAtPoste(PASSE, renfort, poste, all); // pièce SERVIE → SUPPORT
     expect(poste.crewIds).toEqual(['chef', 'renfort']); // appendu APRÈS le chef
     expect(renfort.mannedPoste!.item.uid).toBe(poste.item.uid); // occupe bien la pièce
-    // recomputeLoadout chef-gated (items.ts) : SEUL le chef dérive l'arme de tir.
+    // recomputeLoadout chef-gated (items/armesDuPorteur.ts) : SEUL le chef dérive l'arme de tir.
     recomputeLoadout(chef);
     recomputeLoadout(renfort);
     expect(chef.weapons.some((w) => w.uid === poste.item.uid)).toBe(true);
@@ -428,7 +430,7 @@ describe('(G) Token — `serveTargetPoste` + clic-pièce rejoignent l’équipe 
     banc.setState({
       battle: { combatants: [hullA, hullB, hero], order: ['hero', 'hullA', 'hullB'], turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never,
       party: [hero], facing: {}, scene: groundScene() as never,
-      pendingCleave: null, pendingDualStrike: null, pendingCast: null,
+      pendingCleave: null, pendingDualStrike: null, pendingCascade: null,
     });
     banc.getState().servirLePoste(posteB.item.uid);
     const h = banc.getState().battle!.combatants.find((c) => c.id === 'hero')!;
@@ -444,7 +446,7 @@ describe('(G) Token — `serveTargetPoste` + clic-pièce rejoignent l’équipe 
     banc.setState({
       battle: { combatants: [hull, hero], order: ['hero', 'emplacement'], turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never,
       party: [hero], facing: {}, scene: groundScene() as never,
-      pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingAttack: null,
+      pendingCleave: null, pendingDualStrike: null, pendingCascade: null,
     });
     cliquerSurLeCombattant(banc.getState, 'emplacement');
     const h = banc.getState().battle!.combatants.find((c) => c.id === 'hero')!;

@@ -9,7 +9,8 @@ import { buildScene, type EncounterSpec } from '../noyau/mapSpec';
 import { validateScene } from '../noyau/validateScene';
 import { creatureToCombatant } from '../noyau/monde/spawn';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant } from '../noyau/index';
 import { ouvrirLeLancement } from './partie';
@@ -35,7 +36,7 @@ function heros(id: string, cc: number): Combatant {
 describe('Bestiaire non officiel, livre de la base commune (#4916)', () => {
   it('est au registre des livres, sans extraction', () => {
     const livre = books.find((b) => b.id === LIVRE);
-    expect(livre).toMatchObject({ abbr: 'BNO', language: 'VF' });
+    expect(livre).toMatchObject({ abbr: 'BNO', langue: 'VF' });
     expect(livre).not.toHaveProperty('dir');
   });
 

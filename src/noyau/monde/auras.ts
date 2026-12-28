@@ -12,11 +12,12 @@ import { engagesDe, isEngagedWith } from '../../engine/engagement';
 import { surFichesFigees } from '../../engine/fichesFigees';
 import { valeurSansTirage } from '../../engine/formule';
 import { groupesDe, groupMatch } from '../../engine/groups';
-import type { OpPassive, PassiveMod } from '../../engine/ops';
+import type { OpPassive } from '../../data/schemas/grammaire/mecanique/typesDesOps';
+import type { PassiveMod } from '../../engine/ops/passifs';
 import { cleDuDonDeQualite } from '../../engine/passifsDObjet';
 import { donsRetenus, qualitesQuiServent } from '../../engine/pieceDArmure';
 import { estLieeAuMaitre, type Possession } from '../../engine/possession';
-import { itemFromTrappingById } from '../../engine/items';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { passifsDeLaFiche, resolveQualities, type ResolvedQuality } from '../../engine/qualities/dispatch';
 import { campOf } from '../../engine/relations';
 import { effetsAgissants, memeSource, traitSuspendu } from '../../engine/suspension';
@@ -32,7 +33,7 @@ import { type BattleZone, poseurDeLaZone, zoneCovers, zoneSansEffetSur, zoneTarg
 import { sceneMetresPerTile } from '../../geometry/grid';
 
 type AuraPortee = NonNullable<NonNullable<Combatant['activeEffects']>[number]['aura']>;
-type AuraEmise = Pick<PassiveMod, 'src' | 'kind' | 'de' | 'gravure'> & { aura: AuraPortee; porteeM: number; servants?: readonly string[] };
+type AuraEmise = Pick<PassiveMod, 'src' | 'kind' | 'de' | 'gravure'> & { aura: AuraPortee; rangeM: number; servants?: readonly string[] };
 
 /** Un objet posé dans la scène, à la case de son décor. */
 export interface ObjetPose { objet: ItemInstance; pos: Pt }
@@ -46,8 +47,8 @@ export const objetsPoses = (scene: Scene | null, objetsAuSol: Readonly<Record<st
     return [...(objetsAuSol[e.id] ?? []), ...(objet ? [objet] : [])].map((o) => ({ objet: o, pos: { ...e.pos, ...(e.z ? { z: e.z } : {}) } }));
   });
 
-const PORTEE_D_UN_ACTEUR = (c: Combatant, { rangeChar, rangeMeters }: AuraPortee, cat: Catalogue): number =>
-  (rangeMeters !== undefined ? valeurSansTirage(rangeMeters, c) : rangeChar ? bonusDe(c, rangeChar, undefined, cat) : 0);
+const PORTEE_D_UN_ACTEUR = (c: Combatant, { rangeChar, rangeM }: AuraPortee, cat: Catalogue): number =>
+  (rangeM !== undefined ? valeurSansTirage(rangeM, c) : rangeChar ? bonusDe(c, rangeChar, undefined, cat) : 0);
 
 /** Un passif d'aura au Niveau `n` de son Talent : son montant multiplié. DPG 21 l.117 */
 const auNiveau = (op: OpPassive, n: number): OpPassive =>
@@ -60,7 +61,7 @@ const subitUnEtat = (c: Combatant, cat: Catalogue): boolean =>
 /** Les auras qu'émet `c` de lui-même : celles de ses Traits, de ses Talents effectifs, de ses effets actifs, puis de ses passifs, sans
  *  celles que ses États suspendent (`horsDesEtats`) ; celles de ses objets, `aurasDeLObjet`. */
 export function aurasDeLActeur(c: Combatant, cat: Catalogue): AuraEmise[] {
-  const de = (aura: AuraPortee, src: AuraEmise['src'], kind?: PassiveMod['kind']): AuraEmise => ({ aura, src, kind, de: c.id, porteeM: PORTEE_D_UN_ACTEUR(c, aura, cat) });
+  const de = (aura: AuraPortee, src: AuraEmise['src'], kind?: PassiveMod['kind']): AuraEmise => ({ aura, src, kind, de: c.id, rangeM: PORTEE_D_UN_ACTEUR(c, aura, cat) });
   const auras = [
     ...traitAuras(c.traits?.filter((t) => !traitSuspendu(c, t.id)), cat).map(({ traitId, aura }) => de(aura, { category: 'traits', id: traitId })),
     ...effectiveTalents(c, cat).flatMap(({ talentId, times }) => {
@@ -76,7 +77,7 @@ export function aurasDeLActeur(c: Combatant, cat: Catalogue): AuraEmise[] {
 /** Le rayon runique que la Qualité `q` tient de son genre sur l'objet `it`. DPG 25 l.114 ; DPG 34 l.265 */
 function rayonDuGenre(q: ResolvedQuality, it: ItemInstance, cat: Catalogue): number {
   const rayons = (q.data?.artefacts ?? []).flatMap((id) => entreeDe('artefacts', id, cat)?.runique ?? [])
-    .map((r) => (r.rayonMeters ?? 0) * (r.supportsAuRayonDouble?.some((id) => id === it.trappingId) ? 2 : 1));
+    .map((r) => (r.radiusM ?? 0) * (r.supportsAuRayonDouble?.some((id) => id === it.trappingId) ? 2 : 1));
   return Math.max(0, ...rayons);
 }
 
@@ -88,13 +89,13 @@ const gravureDe = ({ rune }: QualityInstance): Pick<AuraEmise, 'gravure'> =>
 const aurasDeLObjet = (it: ItemInstance, qualites: readonly ResolvedQuality[], porteur: Combatant | undefined, cat: Catalogue): (AuraEmise & { cle: unknown })[] =>
   qualites.flatMap((q) => q.passive.flatMap((op) => (op.op !== 'aura' ? [] : [{
     aura: op, src: { category: 'qualities' as const, id: q.id }, kind: 'intrinseque' as const, ...(porteur ? { de: porteur.id } : {}), ...gravureDe(q.instance), cle: cleDuDonDeQualite(q, op),
-    porteeM: op.rayonRunique ? op.rayonRunique * rayonDuGenre(q, it, cat) : porteur ? PORTEE_D_UN_ACTEUR(porteur, op, cat) : 0,
+    rangeM: op.rayonRunique ? op.rayonRunique * rayonDuGenre(q, it, cat) : porteur ? PORTEE_D_UN_ACTEUR(porteur, op, cat) : 0,
   }])));
 
-/** Les auras que la fiche de l'objet posé `it` émet à son rayon (`rangeMeters`). DPG 26 l.43 */
+/** Les auras que la fiche de l'objet posé `it` émet à son rayon (`rangeM`). DPG 26 l.43 */
 const aurasDeLaFiche = (it: ItemInstance): (AuraEmise & { cle: unknown })[] =>
-  passifsDeLaFiche(it).flatMap((op) => (op.op === 'aura' && typeof op.rangeMeters === 'number' && it.trappingId
-    ? [{ aura: op, src: { category: 'trappings' as const, id: it.trappingId }, kind: 'intrinseque' as const, cle: op, porteeM: op.rangeMeters }] : []));
+  passifsDeLaFiche(it).flatMap((op) => (op.op === 'aura' && typeof op.rangeM === 'number' && it.trappingId
+    ? [{ aura: op, src: { category: 'trappings' as const, id: it.trappingId }, kind: 'intrinseque' as const, cle: op, rangeM: op.rangeM }] : []));
 
 /** Les auras de la pièce que `c` sert en chef, pour ceux qui la servent. DPG 34 l.407, l.413, l.419 */
 const aurasDeLaPiece = (c: Combatant, cat: Catalogue): (AuraEmise & { cle: unknown })[][] =>
@@ -127,7 +128,7 @@ function projeterLesAuras(scene: Scene | null, combatants: readonly Combatant[],
     const touche = ({ de, porteur }: (typeof sources)[number]) => {
       const ensemble = !!porteur && !porteur.pos && !c.pos && maitreOuSoi(c) === maitreOuSoi(porteur);
       let distance: number | undefined;
-      return ({ aura, porteeM, servants }: AuraEmise): boolean => {
+      return ({ aura, rangeM: porteeM, servants }: AuraEmise): boolean => {
         if (aura.affects === 'servants' ? !servants?.includes(c.id) : porteur?.id === c.id ? !aura.porteurCompris : aura.affects === 'ennemis' || aura.affects === 'engages' ? campOf(c) === campOf(de) : aura.affects === 'allies' && campOf(c) !== campOf(de)) return false;
         if (aura.affects === 'maitre' && !(porteur && maitres.get(porteur.id) === c.id)) return false;
         if (aura.affects === 'cavalier' && porteur?.riderId !== c.id) return false; // LDB 48 l.605

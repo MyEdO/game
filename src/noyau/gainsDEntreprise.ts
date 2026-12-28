@@ -11,7 +11,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { conditionCtxDe } from './bourseFlow';
-import { jouerDesOps } from './combatEffects';
+import { jouerDesOps } from './effets/ops';
 import { apportsEffectifs, avecLEntreprise, ecrireLesEntreprises, entrepriseApresRevenus, entrepriseDuHeros, type IdDeSource } from './entreprises';
 import type { Get, Set } from './flowTypes';
 

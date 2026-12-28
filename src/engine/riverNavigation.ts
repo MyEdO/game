@@ -1,5 +1,5 @@
 /** MSRC 07 l.11-17/21-41/72-105/119-166 */
-import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
+import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigation';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';

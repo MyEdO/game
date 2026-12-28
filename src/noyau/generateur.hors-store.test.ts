@@ -33,7 +33,7 @@ import {
   PROFIL,
   SANS_JUMELLE,
   TAVERNE,
-} from '../data/schemas/defs/generateurDeTest.testkit';
+} from '../data/schemas/defs/regles/generateurDeTest.testkit';
 
 const CAT = catalogueAvec(LIVRE_DU_GENERATEUR);
 const CAT_5E = catalogueAvec(LIVRE_DU_GENERATEUR, { regles: {}, coeur: '5e' });
@@ -80,7 +80,7 @@ describe('le tirage d’un générateur', () => {
 describe('le PNJ que rend un générateur', () => {
   const aubergiste = (porte: Partial<SceneEntity>): SceneEntity => ({ id: 'aubergiste', kind: 'personnage', pos: { x: 2, y: 3 }, z: 1, ...porte });
   const GARDES = {
-    label: 'Greta', dialogueId: { id: 'accueil' }, faction: { id: 'faction-de-fixture' as never }, merchant: { archetype: { id: 'armurier' as never } },
+    label: 'Greta', dialogueId: { id: 'accueil' }, faction: { id: 'faction-de-fixture' as never }, merchant: { merchantArchetype: { id: 'armurier' as never } },
     combat: { hiddenUntilCombat: true },
   } satisfies Partial<SceneEntity>;
   const tirage = (espece: number, lieu = 1) => ({ generateur: { id: PNJ.id }, des: { espece, carriere: 1, lieu } });
@@ -185,7 +185,7 @@ describe('l’établissement que rend un générateur', () => {
     if ('fautes' in r) throw new Error(JSON.stringify(r.fautes));
     return r.service;
   };
-  const prixDe = ({ offres }: PlaceService) => (offres ?? []).map((o) => [o.id, o.prix?.montant.brass]);
+  const prixDe = ({ offres }: PlaceService) => (offres ?? []).map((o) => [o.id, o.price?.montant.brass]);
   /** `TAVERNE` à l'apport `parRangee` de la cuisine. */
   const aLaCuisine = (parRangee: Gen['sortie']['apports'][number]['parRangee']): Gen =>
     ({ ...TAVERNE, sortie: { ...TAVERNE.sortie, apports: TAVERNE.sortie.apports.map((a) => (a.etape.id === 'cuisine' ? { ...a, parRangee } : a)) } });
@@ -227,16 +227,16 @@ describe('l’établissement que rend un générateur', () => {
     expect(prixDe(rendu(TAVERNE, relais))).toEqual([['ragot', undefined], ['roti', 39]]);
     const enBas = rendu(TAVERNE, { ...relais, rang: 3, cuisine: REDUIT, lit: SECOND_LIT });
     expect(prixDe(enBas)).toEqual([['ragot', undefined], ['mauvais-ragout', 8]]);
-    expect(enBas.rest?.couchages?.map((c) => c.prix)).toEqual([{ brass: 10 }]);
+    expect(enBas.rest?.couchages?.map((c) => c.price)).toEqual([{ brass: 10 }]);
     expect(prixDe(rendu(aLaCuisine({ complet: { prixPct: -130 } }), DES))).toEqual([['ragout', 0]]);
     const formule = { rule: 'regle-de-fixture' } as never;
-    const aFormule: Gen = { ...TAVERNE, sortie: { ...TAVERNE.sortie, offres: TAVERNE.sortie.offres.map((o) => ({ ...o, prix: { montant: { brass: formule }, payeur: 'groupe' } })) } };
+    const aFormule: Gen = { ...TAVERNE, sortie: { ...TAVERNE.sortie, offres: TAVERNE.sortie.offres.map((o) => ({ ...o, price: { montant: { brass: formule }, payeur: 'groupe' } })) } };
     expect(prixDe(rendu(aFormule, { ...DES, cuisine: REDUIT }))).toEqual([['mauvais-ragout', formule]]);
   });
 
   it('le repos réunit la qualité et les couchages de ses étapes ; une taverne sans lit écrit une liste vide', () => {
-    expect(rendu(TAVERNE, DES).rest).toEqual({ quality: 'pietre', couchages: [] });
-    expect(rendu(TAVERNE, { ...DES, rang: ARGENT, lit: SECOND_LIT }).rest).toMatchObject({ quality: 'normale', couchages: [{ id: 'commune' }, { id: 'chambre' }] });
+    expect(rendu(TAVERNE, DES).rest).toEqual({ qualiteDuRepos: 'pietre', couchages: [] });
+    expect(rendu(TAVERNE, { ...DES, rang: ARGENT, lit: SECOND_LIT }).rest).toMatchObject({ qualiteDuRepos: 'normale', couchages: [{ id: 'commune' }, { id: 'chambre' }] });
     const enDeux = aLaCuisine({ complet: { rest: { couchages: [{ id: 'repas', source: { book: 'livre-de-base', page: 1 } }] } } });
     expect(rendu(enDeux, DES).rest?.couchages?.map((c) => c.id)).toEqual(['repas']);
     expect(rendu(enDeux, { ...DES, lit: SECOND_LIT }).rest?.couchages?.map((c) => c.id)).toEqual(['repas', 'commune']);
@@ -246,7 +246,7 @@ describe('l’établissement que rend un générateur', () => {
   it('il réécrit le nom, le repos, les offres et le tirage ; tout autre champ de l’auteur reste', () => {
     const gardes = { tenant: { faction: { id: 'faction-de-fixture' as never } }, presences: ['faction-de-fixture' as never], scene: { id: 'salle' }, niveau: 1 } satisfies Partial<PlaceService>;
     const ancien = service(BOUTIQUE, {
-      ...gardes, label: 'Ancien nom', rest: { quality: 'grande' }, offres: [{ ...BOUTIQUE.sortie.offres[0], id: 'ancienne' }], tirage: { generateur: { id: TAVERNE.id }, des: DES },
+      ...gardes, label: 'Ancien nom', rest: { qualiteDuRepos: 'grande' }, offres: [{ ...BOUTIQUE.sortie.offres[0], id: 'ancienne' }], tirage: { generateur: { id: TAVERNE.id }, des: DES },
     });
     expect(rendu(BOUTIQUE, { nom: 3, etal: 3 }, ancien)).toEqual(service(BOUTIQUE, {
       ...gardes, label: 'Rangée 1', offres: [BOUTIQUE.sortie.offres[1], BOUTIQUE.sortie.offres[0]], tirage: { generateur: { id: BOUTIQUE.id }, des: { nom: 3, etal: 3 } },

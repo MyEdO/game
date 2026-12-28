@@ -62,8 +62,8 @@ const CAT = catalogueDeTest({
   ],
   'materials.json': [
     ...LIVRE_DE_SCENE['materials.json'].filter((m) => m.domain === 'prop'),
-    { id: BRONZE, type: 'materials', domain: 'prop', label: 'Bronze', color: '#886622', roughness: 0.6, metalness: 0.8 },
-    { id: TERRE_CUITE, type: 'materials', domain: 'prop', label: 'Terre cuite', color: '#992211', roughness: 0.8, metalness: 0 },
+    { id: BRONZE, type: 'materials', domain: 'prop', label: 'Bronze', couleur: '#886622', roughness: 0.6, metalness: 0.8 },
+    { id: TERRE_CUITE, type: 'materials', domain: 'prop', label: 'Terre cuite', couleur: '#992211', roughness: 0.8, metalness: 0 },
     { id: 'talus-du-banc', type: 'materials', domain: 'relief', label: 'Talus', face: '#553311' },
     { id: 'tablier-du-banc', type: 'materials', domain: 'relief', label: 'Tablier', face: '#555566', built: true },
     { id: 'plan-du-banc', type: 'materials', domain: 'roof', label: 'Plan', vueDeDessus: true, N: '#554422' },

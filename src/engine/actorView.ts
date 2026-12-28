@@ -38,7 +38,7 @@ import { sourcesDArmureA } from './armourBypass';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { armeAPoudre } from './oups';
-import { weaponIdentity } from './items';
+import { weaponIdentity } from './items/arme';
 import { sortsConnus } from './sortsDuPnj';
 import { effetsAgissants } from './suspension';
 import { champParesseux } from '../lib/paresseux';

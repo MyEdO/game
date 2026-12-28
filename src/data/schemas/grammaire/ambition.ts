@@ -40,7 +40,7 @@ const traitDAmbitionSchema = structureDuDomaine(nommerChamps(affinerAvecCatalogu
   const { estCibleType } = lireLesCiblesPsy(lire);
   const cat = lire.catalogueLu('psychology');
   return ({ trait }, ctx) => {
-    if (entreeDe('psychologies', trait.id, cat()) && !estCibleType(trait.id)) ctx.addIssue({ code: 'custom', path: ['trait'], message: `« ${trait.id} » ne vise aucune Cible : voir ses « cibles » (psychology.json).` });
+    if (entreeDe('psychologies', trait.id, cat()) && !estCibleType(trait.id)) ctx.addIssue({ code: 'custom', path: ['trait'], message: `« ${trait.id} » ne vise aucune Cible : voir ses « targets » (psychology.json).` });
   };
 }), {
   trait: { label: 'Trait' },
@@ -122,10 +122,10 @@ export interface SorteLue {
   coeurs: Partial<Record<string, z.output<typeof ambitionDUnCoeurSchema>>>;
   exemples?: readonly AmbitionLue[];
 }
-type AmbitionLue = Pick<z.output<typeof exempleDAmbitionSchema>, 'id' | 'cible' | 'heritiers' | 'etapes'>;
+type AmbitionLue = Pick<z.output<typeof exempleDAmbitionSchema>, 'id' | 'target' | 'heritiers' | 'etapes'>;
 
 /** Les Cibles dont `c` attend qu'elles soient abattues (`abattu`), hors de toute négation. DPG 22 l.53 */
-const ciblesAbattues = (c: Condition): CiblePsy[] => (c.kind === 'abattu' ? [cibleDeRef(c.cible)] : c.kind === 'all' || c.kind === 'any' ? c.of.flatMap(ciblesAbattues) : []);
+const ciblesAbattues = (c: Condition): CiblePsy[] => (c.kind === 'abattu' ? [cibleDeRef(c.target)] : c.kind === 'all' || c.kind === 'any' ? c.of.flatMap(ciblesAbattues) : []);
 
 /** Refuse, à son `chemin`, chaque Ambition de `jugees` sans étape, dont l'id ou celui d'une étape est déjà pris par une autre,
  *  `autres` comprises (la clé de leur objectif, MyEdO/game#7019), ou à Cible (`heritiers` compris) que le Trait psychologique de
@@ -142,16 +142,16 @@ export function refuserLesAmbitionsFautives(
     ids.add(ambition.id);
     if (!ambition.etapes.length) faute(['etapes'], 'aucune étape : une Ambition en porte au moins une.');
     const traits = Object.values(sorte?.coeurs ?? {}).flatMap((c) => c?.tantQuElleCourt?.trait.id ?? []).filter((id) => entreeDe('psychologies', id, cat));
-    const { cible, heritiers = [] } = ambition;
+    const { target: cible, heritiers = [] } = ambition;
     const nonVisee = (c: NonNullable<typeof cible>) => traits.some((trait) => !varianteAdmise(trait, varianteDe(cibleDeRef(c)), cat));
-    const NON_VISEE = 'Le Trait de sa sorte ne vise pas cette sorte de Cible : voir ses « cibles » (psychology.json).';
+    const NON_VISEE = 'Le Trait de sa sorte ne vise pas cette sorte de Cible : voir ses « targets » (psychology.json).';
     if (heritiers.length && !cible) faute(['heritiers'], 'Un héritier succède à une Cible : elle manque.');
-    if (cible && !traits.length) faute(['cible'], 'Cible sans effet : sa sorte ne fait tenir aucun Trait à Cible.');
-    if (cible && nonVisee(cible)) faute(['cible'], NON_VISEE);
-    const abattues = new Set(ambition.etapes.flatMap((e) => (e.quand ? ciblesAbattues(e.quand) : [])));
+    if (cible && !traits.length) faute(['target'], 'Cible sans effet : sa sorte ne fait tenir aucun Trait à Cible.');
+    if (cible && nonVisee(cible)) faute(['target'], NON_VISEE);
+    const abattues = new Set(ambition.etapes.flatMap((e) => (e.when ? ciblesAbattues(e.when) : [])));
     heritiers.forEach((h, j) => {
-      if (nonVisee(h.cible)) faute(['heritiers', j, 'cible'], NON_VISEE);
-      if (cible && abattues.has(cibleDeRef(cible)) && !abattues.has(cibleDeRef(h.cible))) faute(['heritiers', j, 'cible'], 'Aucune étape ne se franchit quand cet héritier est abattu, alors qu’une le fait pour la Cible.');
+      if (nonVisee(h.target)) faute(['heritiers', j, 'target'], NON_VISEE);
+      if (cible && abattues.has(cibleDeRef(cible)) && !abattues.has(cibleDeRef(h.target))) faute(['heritiers', j, 'target'], 'Aucune étape ne se franchit quand cet héritier est abattu, alors qu’une le fait pour la Cible.');
     });
     ambition.etapes.forEach((etape, j) => {
       const autre = ambitionDeLEtape.get(etape.id);

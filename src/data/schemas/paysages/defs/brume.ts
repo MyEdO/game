@@ -10,7 +10,7 @@ const haute = (nom: string, m: string, force: number) => brume(nom, m, 390, 580,
 /** La brume basse, sous la lisière, qui couvre aussi l'eau jusqu'au bas du cadre. */
 const basse = (nom: string, m: string, force: number) => brume(nom, m, 480, 900, 0.3, force);
 
-/* La brume entre deux plans du paysage, à la teinte du moment du jour (`TEINTE_DU_MOMENT`, `src/hote/ecran.ts`) : c'est
+/* La brume entre deux plans du paysage, à la teinte du moment du jour (`TEINTE_DU_MOMENT`, `src/hote/ecran/voyage.ts`) : c'est
    elle qui porte l'heure. */
 export const couches: FamilleDeCouches = [
   {

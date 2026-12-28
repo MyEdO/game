@@ -9,7 +9,7 @@
  *  - les entrées de `src/data/reglesOptionnelles.json` : `id`, `label`, `group`, `kind`, `default`,
  *    `options`, `min`/`max`/`step`, `ref`, `source`, présence de `maison`, présence d'`action`, et
  *    le `hint` VERBATIM (seul porteur de « ce que la règle change ») ;
- *  - les clés déclarées par le schéma `src/data/schemas/defs/reglesOptionnelles.ts` — c'est SUR
+ *  - les clés déclarées par le schéma `src/data/schemas/defs/regles/reglesOptionnelles.ts` — c'est SUR
  *    cette liste que s'appuie l'angle mort annoncé (aucune clé ne déclare le contenu gaté) ;
  *  - la clé du stockage de l’hôte, lue dans src/hote/reglesMaison.ts.
  * La part ÉDITORIALE (comment activer, quoi faire avant de rapporter une absence) vit ICI, en dur.
@@ -25,7 +25,7 @@ import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
 function rendu() {
   const OUTIL = 'build-regles-optionnelles'
   const DATA = 'src/data/reglesOptionnelles.json'
-  const DEF = 'src/data/schemas/defs/reglesOptionnelles.ts'
+  const DEF = 'src/data/schemas/defs/regles/reglesOptionnelles.ts'
   const STORE = 'src/hote/reglesMaison.ts'
   const POLICY = 'src/engine/policy.ts'
 
@@ -60,7 +60,7 @@ function rendu() {
   // ── Clés déclarées par le schéma (support de l'angle mort annoncé) ───────────────────────────────
 
   const DEF_SRC = lire(DEF)
-  // Le vocabulaire de `kind` est un enum NOMMÉ (`enumNomme`, `src/data/schemas/grammaire/valeurs.ts`) :
+  // Le vocabulaire de `kind` est un enum NOMMÉ (`enumNomme`, `src/data/schemas/grammaire/valeurs/enums.ts`) :
   // ses OPTIONS sont les clés de la table `{ option: 'Libellé FR' }` portée par le nœud (#1694).
   const KINDS_DECLARES = [
     ...capture(DEF_SRC, /kind: enumNomme\(\{([^}]+)\}\)/, "l'énumération `kind`", DEF).matchAll(

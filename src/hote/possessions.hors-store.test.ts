@@ -1,16 +1,17 @@
 /** Les porteurs et le navire dans la fiche partagée du groupe. MyEdO/game#5236, #614, #267 */
+import { lotOuvert } from '../noyau/cargaison.testkit';
 import { avanceEtapeCascade } from '../noyau/cascade.testkit';
 import { expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { garanti } from '../lib/garanti';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { emptyScene } from '../noyau/monde/scene';
 import { lancerLeScenario } from '../noyau/lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { scenario } from '../scenes/test-scenarios/14-voyage-maritime';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
 import type { Entite } from './elements';
@@ -225,7 +226,7 @@ it('à quai, Entrée reste sur la fermeture du port malgré les formulaires de r
   lancerLeScenario(getState, setState, lancementDuScenario(scenario, idsDeTest, getState().catalogue));
   for (let i = 0; i < 20 && getState().pendingCascade; i++) avanceEtapeCascade(getState);
   actions.ouvrirLePort();
-  if (getState().pendingEtalLot) actions.jetValider('etalLot');
+  if (lotOuvert(getState())) actions.jetValider('cascade');
   const etat = getState();
   const p = projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
   const zones = zonesDeLEcran(etat, p, fenetreADessiner(etat), null, null, []);
@@ -245,7 +246,7 @@ it.each([
   const [capitaine] = getState().party;
   setState({
     party: getState().party.map((h, i) => (i < petits ? { ...h, size: 'petite' } : h)),
-    vessel: { ...getState().vessel!, crew: [{ roleId: 'mousse', count: 11 }] },
+    vessel: { ...getState().vessel!, crew: [{ role: 'mousse', count: 11 }] },
   });
   if (cheval) actions.ajouterLaPossession({ ownerId: capitaine.id, location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'bete',
     ref: { custom: { type: 'statblock', label: 'Cheval', char: {}, traits: [{ id: 'taille', arg: 'Grande' }] } } } as never);

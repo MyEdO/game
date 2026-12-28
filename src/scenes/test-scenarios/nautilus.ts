@@ -19,7 +19,7 @@ function marin(id: string, label: string, pos: { x: number; y: number }, skills:
   } as SceneEntity;
 }
 
-const servie = (id: string, side: AuthoredShipPoste['side'], ammo: AuthoredShipPoste['ammo'], ...crewIds: string[]): AuthoredShipPoste => ({ engin: { id }, side, ammo, crewIds });
+const servie = (id: string, side: AuthoredShipPoste['side'], ammo: AuthoredShipPoste['munitions'], ...crewIds: string[]): AuthoredShipPoste => ({ engin: { id }, side, munitions: ammo, crewIds });
 const ammo = { 'boulet-et-poudre': 10 }, torpilles = { 'torpille-du-nautilus': 2 };
 
 /** Un *Nautilus* et une cogue à 150 mètres l'un de l'autre, le Nautilus dans `camp`. */

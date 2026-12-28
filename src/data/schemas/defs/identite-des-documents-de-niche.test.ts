@@ -3,8 +3,8 @@
  * `localisation`) de `criticals.json`, clé de recherche de `critiqueDoc`, est unique au parse.
  */
 import { describe, expect, it } from 'vitest';
-import { schema as schemaCritiques } from './criticals';
-import { schema as schemaMiscast } from './miscast';
+import { schema as schemaCritiques } from './combat/criticals';
+import { schema as schemaMiscast } from './magie/miscast';
 import { CRITIQUE_DOCS } from '../../criticals';
 import { versDisque } from '../grammaire/prose';
 import { parserSousCatalogue } from '../catalogue/references';

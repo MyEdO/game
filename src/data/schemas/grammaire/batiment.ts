@@ -13,7 +13,7 @@ import { listeCle, ouvrirPortees } from './collection-cle';
 import { pointDuReleveSchema } from './bati';
 import { nommerChamps, variante } from './meta';
 import { ref, refs, type PorteeLocale } from './ref';
-import { enumNomme } from './valeurs';
+import { enumNomme } from './valeurs/enums';
 
 const EMPRISES = { collection: 'emprises', catalogue: 'emprises voisines du bâtiment' } as const satisfies PorteeLocale;
 const LOCAUX = { collection: 'locaux', catalogue: 'locaux du bâtiment' } as const satisfies PorteeLocale;

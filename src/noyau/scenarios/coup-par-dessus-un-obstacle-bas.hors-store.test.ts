@@ -9,7 +9,7 @@ import { aretesA } from '../monde/wallIndex';
 import { edgeOf, wallBetween, type Scene } from '../monde/scene';
 import { lineOfSightCover } from '../monde/lineOfSight';
 import { attackEnv } from '../combat/environnement';
-import { doAttack } from '../combat/enchainement';
+import { doAttack } from '../combat/porterLeCoup';
 import { previewAttack } from '../combat/apercu';
 import { resolveAttack } from '../combat/resolution';
 import { cliquerSurLeCombattant } from '../combatOrParty';
@@ -19,6 +19,9 @@ import { ligneDe } from '../../engine/modLine.testkit';
 import { montantDe, type Combatant, type LigneDeModificateur, type ModLine, type Weapon } from '../../engine/types';
 import { jeterLeD100 } from '../battleRng.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { defenseEnCours } from '../combat/oppositionDuCoup';
+import { attaqueEnCours } from '../combat/attaqueEnCours';
+import { lancerLAttaque } from '../attaque.testkit';
 
 /**
  * #4105 lot 2 : le coup par-dessus un obstacle bas prend le couvert de l'arête qui abrite sa cible, celui du tir.
@@ -89,7 +92,7 @@ describe('#4105 lot 2 — un muret de l’enceinte', () => {
     poser(E, DEHORS);
     seedBattleRng(1);
     doAttack(banc.getState, banc.setState, PASSE, E, H);
-    expect(couvertDe(banc.getState().pendingDefense?.env)).toBe(-10);
+    expect(couvertDe(defenseEnCours(banc.getState())?.env)).toBe(-10);
   });
 
   it('la Charge du joueur par-dessus le muret porte la ligne, mesurée de sa case d’arrivée', () => {
@@ -98,11 +101,11 @@ describe('#4105 lot 2 — un muret de l’enceinte', () => {
     poser(H, aLEst(3));
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true, intentionId: 'charge' });
     banc.reprendreLesEnAttente();
-    expect(banc.getState().pendingAttack?.fromCharge).toBe(true);
+    expect(attaqueEnCours(banc.getState())?.fromCharge).toBe(true);
     expect(H.pos!.x, 'la case d’arrivée est du dedans, au bord du muret').toBe(DEDANS.x);
-    banc.getState().jetLancer('attaque');
+    lancerLAttaque(banc.getState());
     banc.reprendreLesEnAttente();
-    const detail = banc.getState().pendingAttack?.result?.attackerDetail;
+    const detail = attaqueEnCours(banc.getState())?.result?.attackerDetail;
     expect(couvertDe(nomme(detail!))).toBe(-10);
   });
 

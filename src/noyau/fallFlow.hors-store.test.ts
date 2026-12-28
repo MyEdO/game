@@ -9,12 +9,13 @@ import { placeCombatant } from './monde/spawn';
 import { testScene } from '../scenes/test-fixture';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
 import { estJete } from '../engine/tests';
 import { t } from '../i18n';
 import { blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
+import { testOuvert } from './testDeScene.testkit';
 
 /**
  * Chute VOLONTAIRE (LDB 15 l.80-84 ; LDB 13 l.86 ; EDO 01 l.231), jouée dans la cascade : `franchirLArete` ouvre au but
@@ -334,6 +335,6 @@ describe.each(GRIMPES)('franchirLArete, escalade — du $arete, la descente n’
     g().franchirLArete(foot, 'escalade');
     expect(g().pendingCascade?.participants.some((e) => e.kind === 'declaration-de-chute' || e.kind === 'chute-volontaire') ?? false).toBe(false);
     if (climb.kind === 'ladder') expect(g().partyPos).toMatchObject(foot);
-    else expect(g().pendingTest).toMatchObject({ sujet: { skill: { id: 'escalade' } } });
+    else expect(testOuvert(g())).toMatchObject({ sujet: { skill: { id: 'escalade' } } });
   });
 });

@@ -23,9 +23,9 @@ const dummy = (p: Partial<Combatant> = {}): Combatant =>
   }) as Combatant);
 
 describe('op gainResource', () => {
-  it('gainResource : incrément immédiat + échelle au DR (perSL), sans effet si non temporaire', () => {
+  it('gainResource : incrément immédiat + échelle au DR (parDR), sans effet si non temporaire', () => {
     const c = dummy({ fortune: 1 });
-    applyOps(c, [{ op: 'gainResource', resource: 'fortune', amount: 1, perSL: { every: 2, amount: 1 } }], { auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(4) }); // 1 + ⌊4/2⌋ = 3
+    applyOps(c, [{ op: 'gainResource', resource: 'fortune', amount: 1, parDR: { every: 2, amount: 1 } }], { auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(4) }); // 1 + ⌊4/2⌋ = 3
     expect(c.fortune).toBe(4);
     expect(c.activeEffects ?? []).toHaveLength(0);
   });

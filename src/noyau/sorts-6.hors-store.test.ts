@@ -7,7 +7,9 @@ import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrir
 import { draineCascade } from './cascade.testkit';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { advanceTurn, applyCast, castCommitZone } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyCast } from './combat/resolutionDuSort';
+import { castCommitZone } from './combat/lancement';
 import { castTargetBlock, refusDIncanter } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
@@ -31,7 +33,8 @@ import { hasCondition, issuesDuTest, removeActiveEffects, stacks } from '../engi
 import { evalCondition } from '../engine/flowCore';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { CastResult } from '../engine/magic';
 import { incomingDamageNullified } from '../engine/mitigation';
@@ -46,6 +49,7 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { texteAuJournal } from '../hote/journal';
 import { PASSE } from './laissezPasser.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 type Coeur = '4e' | '5e';
 const COEURS: Coeur[] = ['4e', '5e'];
@@ -211,7 +215,7 @@ describe('Morr', () => {
   });
   it('Seuil du Portail : 8 mètres, fermés au mort-vivant Fabriqué, tenus à un Test par les autres morts-vivants, ouverts aux vivants', () => {
     const b = ouvrir('4e', [mage(), pion('mv', 'ennemi', 14, traits('mort-vivant')), pion('fab', 'ennemi', 15, traits('mort-vivant', 'fabrique')), pion('v', 'ennemi', 16)]);
-    b.setState({ battle: { ...b.getState().battle!, action: 'incantation', selectedSpellId: 'seuil-du-portail' }, pendingCast: { casterId: 'mage', targetId: 'mage', spellId: 'seuil-du-portail', missile: false, result: jet(0), zone: { center: null, placing: true } } as never });
+    b.setState({ battle: { ...b.getState().battle!, action: 'incantation', selectedSpellId: 'seuil-du-portail' }, ...incantationPosee({ casterId: 'mage', targetId: 'mage', spellId: 'seuil-du-portail', missile: false, result: jet(0), zone: { center: null, placing: true } } as never) });
     castCommitZone(b.getState, b.setState, { x: 6, y: 5 });
     const zones = b.getState().battle!.zones!;
     expect(zones.map((z) => z.tiles.length)).toEqual([8, 8]);

@@ -10,8 +10,9 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { opPoseeDe } from '../engine/journal.testkit';
-import { attacherLaMutation, itemFromTrappingById } from '../engine/items';
-import { isRation } from '../engine/items';
+import { attacherLaMutation } from '../engine/items/usure';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { isRation } from '../engine/items/inventaire';
 import { contractDisease } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
@@ -27,7 +28,7 @@ import type { Scene, SceneEntity } from './monde/scene';
 import { avecLaCompagnie, avecLaPosition, membreParId, placeDuHeros, reserveDuGroupe, reserveDuHeros } from './compagnies';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
-import { premierTour } from './tourDeCampagne';
+import { premierTour } from './tourDeCampagne/reglage';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { IdDeCompagnie } from './designations';
 import { hasCondition } from '../engine/conditions';
@@ -36,7 +37,7 @@ import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { installerLeReserviste, noteDuJour, refusDesSejoursDus, serviceDuLieu } from './lieuDeLaReserve';
 import { niveauDe } from './developpement';
-import { refusDOuvrirLeFlow, runFlow } from './combatEffects';
+import { refusDOuvrirLeFlow, runFlow } from './effets/effets';
 import { surfaceTientLaMain } from './modalArbiter';
 import { creerPartie } from './partie';
 import type { Jeu } from './etat';
@@ -70,10 +71,10 @@ const HEBERGEMENT_A_NIVEAUX = 'hebergement-a-niveaux-de-test';
 function maladieATestQuotidien(id: string, difficulty: 'difficile' | 'tresDifficile'): NonNullable<LivreDeTest['maladies.json']>[number] {
   return {
     id, type: 'maladies', label: id, contractDifficulty: 'intermediaire',
-    incubation: { dice: { n: 0, sides: 0 }, unit: 'hours' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' },
-    symptoms: [{ symptomId: 'fievre' }],
+    incubation: { dice: { n: 0, sides: 0 }, unite: 'hours' }, duration: { dice: { n: 1, sides: 10 }, unite: 'days' },
+    symptoms: [{ symptom: 'fievre' }],
     dailyTest: {
-      symptomId: 'fievre',
+      symptom: 'fievre',
       test: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
     },
     source: SOURCE,
@@ -84,7 +85,7 @@ const CATALOGUE = catalogueAvec({
     { id: HEBERGEMENT, type: 'lieux-services', label: 'Hébergement de test', hebergement: true },
     {
       id: HEBERGEMENT_A_NIVEAUX, type: 'lieux-services', label: 'Hébergement à niveaux de test', hebergement: true,
-      niveaux: [{ cout: { montant: { brass: 0 }, payeur: 'groupe' }, apporte: { rest: { quality: 'grande' } }, source: SOURCE }],
+      niveaux: [{ price: { montant: { brass: 0 }, payeur: 'groupe' }, apporte: { rest: { qualiteDuRepos: 'grande' } }, source: SOURCE }],
     },
     { id: ECHOPPE, type: 'lieux-services', label: 'Échoppe de test' },
     { id: CASERNE, type: 'lieux-services', label: 'Caserne de test', nourritLesSiens: true },
@@ -123,7 +124,7 @@ function sceneDeTest(id: string, entites: SceneEntity[] = []): Scene {
 }
 
 const couchage = (id: 'commune' | 'chambre' | 'repas', brass = 0, risque?: CouchageDAuberge['risque']) =>
-  ({ id, prix: { brass }, ...(risque ? { risque } : {}), source: SOURCE });
+  ({ id, price: { brass }, ...(risque ? { risque } : {}), source: SOURCE });
 
 /** Le lieu de la carte de la suite, et la place où il mène. */
 const LIEU = lieuDeTest('lieu-de-test');
@@ -141,7 +142,7 @@ const placeDeTest = (id: MapPlace['id'], services: PlaceService[]): MapPlace =>
 
 /** Les établissements de la suite : le relais (chambre et repas offerts, la sœur veille à sa scène), la chambre, le
  *  village (repas sans couchage), le logis (salle commune), l'auberge payante, l'asile (salle commune à risque), l'échoppe. */
-const RELAIS = etablissement('relais', { quality: 'normale', couchages: [couchage('chambre'), couchage('repas')] }, 'scene-du-relais');
+const RELAIS = etablissement('relais', { qualiteDuRepos: 'normale', couchages: [couchage('chambre'), couchage('repas')] }, 'scene-du-relais');
 const ETABLISSEMENTS: PlaceService[] = [
   RELAIS,
   etablissement('chambre', { couchages: [couchage('chambre')] }),
@@ -251,8 +252,8 @@ describe('le logement de la réserve', () => {
 
   it('la qualité servie est celle de l’établissement de la carte de l’état', () => {
     const carte = carteDeTest([
-      etablissement('masure', { quality: 'pietre', couchages: [couchage('commune'), couchage('repas')] }),
-      etablissement('palais', { quality: 'grande', couchages: [couchage('commune'), couchage('repas')] }),
+      etablissement('masure', { qualiteDuRepos: 'pietre', couchages: [couchage('commune'), couchage('repas')] }),
+      etablissement('palais', { qualiteDuRepos: 'grande', couchages: [couchage('commune'), couchage('repas')] }),
     ]);
     const banc = bancALaReserve([hero('temoin')], [hero('pauvre'), hero('riche')], carte);
     banc.getState().installerLeMembre('pauvre', a('masure'));
@@ -537,7 +538,7 @@ describe('le logement de la réserve', () => {
     expect(avecLieu({ noeud, depuis: 'hier' })).toBe('sceneInvalide');
     expect(avecLieu({ noeud: a('nulle-part'), depuis })).toBe('sceneInvalide');
     expect(avecLieu({ noeud: { lieu: 'ailleurs' }, depuis })).toBe('sceneInvalide');
-    expect(lire((s) => { (s.data.worldMap!.places[0].services![0] as { rest: unknown }).rest = { quality: 'BOGUS', couchages: 42 }; })).toBe('sceneInvalide');
+    expect(lire((s) => { (s.data.worldMap!.places[0].services![0] as { rest: unknown }).rest = { qualiteDuRepos: 'BOGUS', couchages: 42 }; })).toBe('sceneInvalide');
   });
 
   it('la sauvegarde refuse un séjour passé inversé, superposé, hors de l’horloge ou qu’aucun nœud de sa carte ne porte', () => {
@@ -583,7 +584,7 @@ describe('le logement de la réserve', () => {
   });
 
   it('la salle commune expose aux risques de son offre le membre qui y dort, même sans repas, et la bande de Contagion le résout (ACE 04 l.247)', () => {
-    const asile = etablissement('asile', { couchages: [couchage('commune', 0, { maladie: { id: 'courante-galopante' }, pourcent: 100 })] });
+    const asile = etablissement('asile', { couchages: [couchage('commune', 0, { disease: { id: 'courante-galopante' }, pct: 100 })] });
     const banc = bancALaReserve([hero('temoin')], [hero('dormeur')], carteDeTest([asile]));
     banc.getState().installerLeMembre('dormeur', a('asile'));
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
@@ -591,7 +592,7 @@ describe('le logement de la réserve', () => {
   });
 
   it('le risque du repas est tiré à minuit et celui du couchage à l’aube, chacun une fois', () => {
-    const risque = { maladie: { id: 'courante-galopante' }, pourcent: 100 } as const;
+    const risque = { disease: { id: 'courante-galopante' }, pct: 100 } as const;
     const asile = etablissement('asile', { couchages: [couchage('commune', 0, risque), couchage('repas', 0, risque)] });
     const banc = bancALaReserve([hero('temoin')], [hero('dormeur')], carteDeTest([asile]));
     const risques = () => risquesDeContagion(banc.getState);
@@ -637,9 +638,9 @@ describe('les candidats du logement désignés par la carte de l’état', () =>
 });
 
 describe('le niveau qui change le repos d’un établissement de la carte de l’état', () => {
-  const GRAND_RELAIS = etablissement('grand-relais', { quality: 'normale', couchages: [couchage('chambre'), couchage('repas')] }, undefined, HEBERGEMENT_A_NIVEAUX);
+  const GRAND_RELAIS = etablissement('grand-relais', { qualiteDuRepos: 'normale', couchages: [couchage('chambre'), couchage('repas')] }, undefined, HEBERGEMENT_A_NIVEAUX);
   const carte = () => carteDeTest([...ETABLISSEMENTS, GRAND_RELAIS]);
-  const developper = { kind: 'effet', effet: { type: 'developper', cible: { lieu: { id: LIEU }, etablissement: { id: GRAND_RELAIS.id } } } } as const;
+  const developper = { kind: 'effet', effet: { type: 'developper', target: { lieu: { id: LIEU }, etablissement: { id: GRAND_RELAIS.id } } } } as const;
 
   it('sert la qualité du niveau atteint au membre qui y loge, et la carte rechargée la garde', () => {
     const banc = bancALaReserve([hero('temoin')], [hero('membre')], carte());
@@ -978,7 +979,7 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
   });
 
   it('la Contraction d’un membre hors du groupe logé à une salle commune à risque se résout dans l’appel d’entretien : l’appelant n’en reçoit aucune (MyEdO/game#5803)', () => {
-    const asile = etablissement('asile', { couchages: [couchage('commune', 0, { maladie: { id: 'courante-galopante' }, pourcent: 100 })] });
+    const asile = etablissement('asile', { couchages: [couchage('commune', 0, { disease: { id: 'courante-galopante' }, pct: 100 })] });
     const banc = bancAuLieu([hero('temoin')], []);
     banc.setState({ worldMap: carteDeTest([asile]) });
     seedBattleRng(10);
@@ -1049,7 +1050,7 @@ describe('la note d’un établissement payant (LDB 66 l.12-16, MyEdO/game#5906)
   });
 
   it('la nuit impayable clôt le séjour : le membre quitte l’établissement, n’y est exposé à aucun risque et dort comme un membre sans logement', () => {
-    const risque = { maladie: { id: 'courante-galopante' }, pourcent: 100 } as const;
+    const risque = { disease: { id: 'courante-galopante' }, pct: 100 } as const;
     const banc = bancAuLieu([hero('temoin')], [aLaBourse('fauche', 5, { wounds: blessuresDeBase(12, 3) })]);
     banc.setState({ worldMap: carteDeTest([etablissement('auberge', { couchages: [couchage('commune', 8, risque), couchage('repas', 3)] })]) });
     banc.getState().installerLeMembre('fauche', a('auberge'));

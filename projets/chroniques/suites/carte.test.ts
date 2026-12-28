@@ -2,7 +2,7 @@
  *  MyEdO/game#5584 ; MyEdO/game#5631 */
 import { describe, expect, it } from 'vitest';
 import { composerLeJeu } from '../../../src/hote/catalogue';
-import { idDeMotifDeTraceSchema, idDeMotifDeZoneSchema, idDeMotifPoseSchema } from '../../../src/data/schemas/grammaire/valeurs';
+import { idDeMotifDeTraceSchema, idDeMotifDeZoneSchema, idDeMotifPoseSchema } from '../../../src/data/schemas/grammaire/valeurs/motifs';
 import { parseProject } from '../../../src/noyau/worldMap';
 import chroniquesProjet from '../chroniques-projet.json';
 

@@ -1,5 +1,7 @@
 import { idsDeTest } from './idsDeTest.testkit';
-import { hydratePoste, itemFromTrappingById, weaponFromItem } from './items';
+import { hydratePoste } from './items/postes';
+import { itemFromTrappingById } from './items/gabarit';
+import { weaponFromItem } from './items/lots';
 import type { ItemInstance, Weapon } from './types';
 
 type EtatDObjetDeTest = Partial<Pick<ItemInstance, 'uid' | 'equipped' | 'sortLie' | 'sortsEcrits'>>;

@@ -4,8 +4,8 @@
  * `maison` exige de chaque variante qu'elle redéclare le sien. #1816 ; #6165 ; #7047
  */
 import { describe, expect, it } from 'vitest';
-import { schema as etatsSchema, VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../defs/etats';
-import { schema as psychologiesSchema, VARIANT_RESOLVED_FIELDS as CHAMPS_DE_PSYCHOLOGIE } from '../defs/psychology';
+import { schema as etatsSchema, VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../defs/combat/etats';
+import { schema as psychologiesSchema, VARIANT_RESOLVED_FIELDS as CHAMPS_DE_PSYCHOLOGIE } from '../defs/sante/psychology';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { entreeEffective } from '../../../engine/variantes';

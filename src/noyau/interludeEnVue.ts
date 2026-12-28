@@ -3,7 +3,7 @@
  * héros, ses Activités restantes et l'Événement de sa période, puis l'Activité qu'il compose, chacun de ses choix écrit
  * en choix de la fenêtre (`fenetreChoisir('interlude', …)`, `OUVERTS_DU_CHOIX`) et la pratique qui la conclut ; ses
  * Activités jouées par leur verbe (Commande, Faveurs dues, préparation de bataille), une par cible, fermées par le
- * verdict que leur verbe applique (`verdictsDInterlude.ts`) ; son dépôt en banque, en formulaire. Puis les dépôts en
+ * verdict que leur verbe applique (`verdictsDInterlude/`) ; son dépôt en banque, en formulaire. Puis les dépôts en
  * banque et leur retrait. Lecteur PUR de données : coûts, bourses et montants en nombres et en `Money`, que l'hôte
  * compose (`Projection.interlude`).
  */
@@ -17,20 +17,20 @@ import { bankPayout, type GenreDeDepot } from '../engine/activities';
 import { activitesDeLaBete } from '../engine/traits/dispatch';
 import { bourseOf } from '../engine/bourse';
 import { formatMoney, fromBrass, PA_PER_SC, toBrass, type Money } from '../engine/money';
-import { echoppesDInterlude, interludeCatalog, type BankDeposit } from './interludeFlow';
+import { echoppesDInterlude } from './interlude/evenement';
+import { interludeCatalog } from './interlude/catalogue';
+import { type BankDeposit } from './interlude/etat';
 import { armyMight, refusDePrepaDeBataille } from './massBattleFlow';
-import {
-  activiteDeLEdition, activiteDuVerbe,
-  devisDeCloture,
-  devisDeDepot,
-  evenementDuJet,
-  refusDAcquitterUneFaveur,
-  refusDActivite,
-  refusDeCommande,
-  refusDeRetrait,
-  articlesACommander,
-  type EtatDInterlude,
-} from './verdictsDInterlude';
+import { activiteDeLEdition, activiteDuVerbe } from './verdictsDInterlude/accueil';
+import { devisDeCloture } from './verdictsDInterlude/cloture';
+import { devisDeDepot } from './verdictsDInterlude/banque';
+import { evenementDuJet } from './verdictsDInterlude/tirage';
+import { refusDAcquitterUneFaveur } from './verdictsDInterlude/composition';
+import { refusDActivite } from './verdictsDInterlude/revenus';
+import { refusDeCommande } from './verdictsDInterlude/commande';
+import { refusDeRetrait } from './verdictsDInterlude/apprentissage';
+import { articlesACommander } from './verdictsDInterlude/inventions';
+import { type EtatDInterlude } from './verdictsDInterlude/etat';
 import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre, type CoutDeLaValeur } from './choixDeFenetre';
 import { CHOIX_DES_FENETRES, VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
 import { fenetreDuJeu } from './combatAuto';
@@ -273,7 +273,7 @@ export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): Interlude
   const cat = catalogueDu(s);
   const devis = itl.phase === 'activities' ? devisDeCloture({ ...s, interlude: itl }) : null;
   return {
-    semaines: itl.weeks,
+    semaines: itl.semaines,
     gaspille: devis?.gaspille ? fromBrass(devis.gaspille) : null,
     entretiensManques: (devis?.entretiensManques ?? []).map((ref) => ({
       sorte: refLabel('lieuxServices', garanti(etablissementDe(s.worldMap, ref), ref.lieu, 'établissement sans entretien').kind, undefined, cat),

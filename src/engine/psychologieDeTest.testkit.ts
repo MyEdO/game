@@ -4,7 +4,7 @@ const source = { book: 'livre-de-base', page: 190 };
 type PsyDeTest = NonNullable<LivreDeTest['psychology.json']>[number];
 type TraitDeTest = NonNullable<LivreDeTest['traits.json']>[number];
 const psy = (id: string, extra: Partial<PsyDeTest> = {}): PsyDeTest => ({ id, type: 'psychology', label: `Psy ${id}`, marqueCouleur: '#808080', rendu: null, source, ...extra });
-const CIBLEE: Partial<PsyDeTest> = { cibles: ['groupe', 'individu'] };
+const CIBLEE: Partial<PsyDeTest> = { targets: ['groupe', 'individu'] };
 const trait = (id: string, capabilities: TraitDeTest['capabilities'], extra: Partial<TraitDeTest> = {}): TraitDeTest =>
   ({ id, type: 'traits', label: `Trait ${id}`, capabilities, source, ...extra });
 type CapacitesDeTest = NonNullable<TraitDeTest['capabilities']>;
@@ -22,7 +22,7 @@ export const LIVRE_DE_LA_PSYCHOLOGIE = {
     psy('animosite', { ...CIBLEE, endedByOtherPsych: true }),
     psy('haine', CIBLEE),
     psy('prejuge', { ...CIBLEE, endedByOtherPsych: true }),
-    psy('amour', { cibles: ['individu'], triggerOn: 'threatened' }),
+    psy('amour', { targets: ['individu'], triggerOn: 'threatened' }),
     psy('camaraderie', { ...CIBLEE, triggerOn: 'threatened' }),
     psy('phobie', { ...CIBLEE, targetCauses: { kind: 'peur', indice: 1 } }),
     psy('frenesie', { psychImmune: true }),
@@ -35,7 +35,7 @@ export const LIVRE_DE_LA_PSYCHOLOGIE = {
     trait('frenesie', { frenzyCapable: true }),
     traitCible('animosite'), traitCible('haine'), traitCible('prejuge'), traitCible('amour'), traitCible('camaraderie'),
     traitCible('phobie', { psychIndice: 1 }),
-    trait('taille', { psychParTaille: [{ psych: { id: 'peur' }, ecartMin: 1, indice: 'ecart' }, { psych: { id: 'terreur' }, ecartMin: 2, indice: 'ecart' }] }),
+    trait('taille', { psychParTaille: [{ psychType: { id: 'peur' }, ecartMin: 1, indice: 'ecart' }, { psychType: { id: 'terreur' }, ecartMin: 2, indice: 'ecart' }] }),
   ],
   'talents.json': [
     { id: 'frenesie', type: 'talents', label: 'Frénésie', max: 1, test: null, specs: [], confereTrait: { id: 'frenesie' }, source },

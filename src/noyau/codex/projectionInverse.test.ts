@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { schema as mutationsSchema } from '../../data/schemas/defs/mutations';
+import { schema as mutationsSchema } from '../../data/schemas/defs/sante/mutations';
 import { listeCle, ouvrirPortees } from '../../data/schemas/grammaire/collection-cle';
 import { ouverts, pasDeDonnee } from '../../data/schemas/grammaire/descente';
 import { nommerChamps } from '../../data/schemas/grammaire/meta';
@@ -10,7 +10,7 @@ import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.te
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
-import { enumNomme } from '../../data/schemas/grammaire/valeurs';
+import { enumNomme } from '../../data/schemas/grammaire/valeurs/enums';
 import { projeterInversesCodex } from './projectionInverse';
 
 const OBJET = 'objet-de-fixture';

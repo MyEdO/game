@@ -14,7 +14,9 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { toucheAuJetPose, type AttackResult } from '../engine/combat';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout, unarmedWeapon } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { unarmedWeapon } from '../engine/items/mainsNues';
 import type { EntreeDuJournal } from '../engine/journal';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { evaluateMissile, type CastResult } from '../engine/magic';
@@ -28,7 +30,9 @@ import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { resolveWeaponArea } from './combatArea';
-import { applyAttackResult, applyCast, jouerLesTirsDeBordee } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyCast } from './combat/resolutionDuSort';
+import { jouerLesTirsDeBordee } from './combat/suiteDuCoup';
 import { applyOups } from './combat/oups';
 import { journaliser } from './combatLog';
 import { resolveManeuver } from './combatManeuvers';
@@ -37,7 +41,7 @@ import { catalogueDuDestin } from './destin.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { emptyScene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
-import type { CoupDeTouche } from './pendings';
+import type { CoupDeTouche } from './pendings/critique';
 import { sourceDeLaGraine } from './rollSeam';
 import { sortDeTest } from './sortDeTest.testkit';
 
@@ -46,9 +50,9 @@ const source = { book: 'livre-de-base', page: 257 };
 const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: liste } });
 const assourdi = { trigger: 'onHit', on: 'victime', flow: ops({ op: 'condition', id: { id: 'assourdi' }, value: 1 }) };
 const souffleDeSort = sortDeTest('souffle-de-fixture', {
-  family: 'arcane', commun: true, missile: true, effects: { kind: 'sequence', etapes: [] },
-  range: { kind: 'special', text: 'Spécial' }, target: { kind: 'special', text: 'Spécial' },
-  breathAttack: { indice: { bonusOf: 'endurance' }, portee: { sum: [20, { bonusOf: 'endurance' }] } },
+  famille: 'arcane', commun: true, missile: true, effects: { kind: 'sequence', etapes: [] },
+  range: { kind: 'special', texte: 'Spécial' }, target: { kind: 'special', texte: 'Spécial' },
+  breathAttack: { indice: { bonusOf: 'endurance' }, range: { sum: [20, { bonusOf: 'endurance' }] } },
 } as Partial<SpellData>) as SpellData;
 const TRAIT_MAGIQUE = sortDeTest('trait-de-fixture', { missile: true, damage: 8 }) as SpellData;
 const AJOUTS: Parameters<typeof catalogueAvec>[0] = {
@@ -195,7 +199,7 @@ describe('la manœuvre : la victime sauve avant tout effet (LDB 85 l.98, l.278, 
   });
 
   it.each([['magique', true, ['v:protection']], ['d’acier', false, []]] as const)('le Dôme contre une mêlée %s, venue du dehors (LDB 47 l.410)', (_nom, magic, jetees) => {
-    const dome = [{ label: 'Dôme', bonus: 0, duration: { scale: 'permanent' }, domeWard: { radiusMeters: 2, ward: { id: 'protection', value: 6 } } }] as unknown as Combatant['activeEffects'];
+    const dome = [{ label: 'Dôme', bonus: 0, duration: { scale: 'permanent' }, domeWard: { radiusM: 2, ward: { id: 'protection', value: 6 } } }] as unknown as Combatant['activeEffects'];
     const b = monter([corps('l', 7, { kind: 'ennemi' }), corps('v', 8), corps('mage', 9, { activeEffects: dome })]);
     const { magic: _, ...def } = entreeDe('maneuvers', 'etreinte-glaciale', CAT)!;
     resolveManeuver(b.getState, b.setState, PASSE, relu(b, 'l'), magic ? { ...def, magic } : def, 0, JET, 0, relu(b, 'v'));
@@ -339,7 +343,7 @@ describe('la bombe d’acide : ses Dégâts tirés sont ceux du coup déjà jug�
 
 describe('le rebond d’« Attaques en chaîne » est un autre coup (LDB 47 l.340 ; LDB 85 l.98 ; CRB 025 l.25)', () => {
   const CHAINE = sortDeTest('chaine-de-fixture', { missile: true, damage: 8, effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [
-    { op: 'chain', si: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, dansLaPortee: true, maxBounces: 3, hopMeters: 6 },
+    { op: 'chain', when: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, dansLaPortee: true, maxBounces: 3, hopM: 6 },
   ] } }] } } as Partial<SpellData>) as SpellData;
   const enchainer = (premier: Combatant, second: Fiche, catalogue: Catalogue = CAT) => {
     const b = monter([corps('l', 1, { kind: 'ennemi', characteristics: { 'force-mentale': 90, endurance: 30 } }), premier, corps('t1', 7, second)], catalogue);
@@ -462,7 +466,7 @@ describe('l’aire d’un tir (LDB 62 l.254 ; AA 08 l.93 ; LDB 47 l.24)', () => 
   });
 
   it.each([['le coup', {}], ['la mise hors de combat', { autoKill: true }]] as const)('un projectile détruit en vol n’a pas d’aire : %s', (_nom, over) => {
-    const garde = [{ label: 'Bouclier', bonus: 0, duration: { scale: 'permanent' }, arrowWard: { radiusMeters: 0 } }] as unknown as Combatant['activeEffects'];
+    const garde = [{ label: 'Bouclier', bonus: 0, duration: { scale: 'permanent' }, arrowWard: { radiusM: 0 } }] as unknown as Combatant['activeEffects'];
     const b = tirer({ activeEffects: garde }, tir(over));
     drainer(b);
     expect([perdues(b, 'cible'), perdues(b, 'v')]).toEqual([0, 0]);
@@ -471,7 +475,7 @@ describe('l’aire d’un tir (LDB 62 l.254 ; AA 08 l.93 ; LDB 47 l.24)', () => 
 
 describe('la bordée sur une cible déjà à terre (MDG 14 l.128 ; LDB 47 l.24)', () => {
   it.each([['sous le Bouclier anti-flèches : pas d’aire', true], ['sans lui : le voisin souffre l’Explosion', false]] as const)('%s', (_nom, garde) => {
-    const activeEffects = garde ? [{ label: 'Bouclier', bonus: 0, duration: { scale: 'permanent' }, arrowWard: { radiusMeters: 0 } }] as unknown as Combatant['activeEffects'] : [];
+    const activeEffects = garde ? [{ label: 'Bouclier', bonus: 0, duration: { scale: 'permanent' }, arrowWard: { radiusM: 0 } }] as unknown as Combatant['activeEffects'] : [];
     const b = monter([corps('auteur', 1), corps('cible', 10, { kind: 'ennemi', dead: true }), corps('mage', 9, { kind: 'ennemi', activeEffects }), corps('v', 12, { kind: 'ennemi' })]);
     relu(b, 'cible').wounds.current = 0;
     jouerLesTirsDeBordee(b.getState, b.setState, { passe: PASSE, targetId: 'cible', actedAvant: false, tirs: [{ tireurId: 'auteur', weapon: EXPLOSIF, issue: { success: verdictFixe(true), sl: drFixe(3) }, de: 31, depense: {} }] });

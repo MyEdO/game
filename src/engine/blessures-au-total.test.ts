@@ -1,7 +1,9 @@
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyOps, type GameOp, type OpsCtx } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import { blessuresPosees, effectiveChar } from './characteristics';
 import { endOfRound } from './conditions';
 import type { Combatant } from './types';

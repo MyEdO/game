@@ -164,8 +164,8 @@ import { effectiveChar, effectiveMaxWounds } from '../../engine/characteristics'
 import { effectiveSkillCharKey, skillBaseValue } from '../../engine/skills';
 import { blessuresDeTaille, tailleCourante, type BlessuresDUneTaille } from '../../engine/size';
 import { basesDesReserves } from '../../engine/talentEffects';
-import { gainDeStatut, type Money, type Status } from '../../engine/money';
-import { gabaritDObjet } from '../../engine/items';
+import { enPieces, gainDeStatut, type Money, type Status } from '../../engine/money';
+import { gabaritDObjet } from '../../engine/items/gabarit';
 import { modeleDe } from '../../engine/modeleDeProgression';
 import { hashSeed, type DiceSpec } from '../../engine/dice';
 import { deDeLaTableTiree, type DeDeTable } from '../../engine/tables';
@@ -193,7 +193,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { ficheDuCombattant, iconeDeLObjet, renvoyable, type PossessionDeLaFiche, type Renvoyable } from '../ficheDuPorteur';
 import { type CibleDuCompendium } from '../codex/registry';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
-import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
+import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs/apparence';
 import { t } from '../../i18n';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { ligneTestsEnVigueur } from '../../engine/talentsPossedes';
@@ -347,7 +347,7 @@ type JetDeCreation =
   | { tirage: 'espece'; de: DiceSpec; jet: number; especes: Nomme[] }
   | { tirage: 'carriere'; de: DiceSpec; jets: { jet: number; second: number | null }[] }
   | { tirage: 'signe'; de: DiceSpec; jet: number; signe: Nomme | null; gain: Gain; tables: TableDesVariantes[] }
-  | { tirage: 'bourse'; montant: Money; faces: number[]; de: DiceSpec; statut: Status };
+  | { tirage: 'bourse'; montant: Money; faces: number[]; de: DiceSpec; statut: Status; fixe: Money };
 
 /** La table du d10 d'un signe astral qui en porte une : ce signe, le dé de son sous-tirage, chaque variante à sa plage,
  *  la tirée, chacune refusée tant que le jet n'a pas tiré ce signe. ADE II 03 l.63 */
@@ -557,8 +557,8 @@ function physiqueDuBrouillon(d: CreatorDraft, cat: Catalogue): Extract<RubriqueD
       valeur('age', { genre: 'age', ans: d.age, jet: jetDe('age') }),
       ...(d.height === undefined ? [] : [valeur('taille', { genre: 'taille', cm: d.height, jet: jetDe('height') })]),
     ]),
-    ...(d.age !== undefined || d.eyes ? [valeur('yeux', { genre: 'yeux', couleurs: d.eyes?.flatMap((c) => couleurEnVue('eyes', c, cat) ?? []) ?? [], jet: jetDe('eyes') })] : []),
-    ...(d.age === undefined ? [] : [valeur('cheveux', { genre: 'cheveux', couleur: couleurEnVue('hairs', d.hair, cat), jet: jetDe('hair') })]),
+    ...(d.age !== undefined || d.yeux ? [valeur('yeux', { genre: 'yeux', couleurs: d.yeux?.flatMap((c) => couleurEnVue('yeux', c, cat) ?? []) ?? [], jet: jetDe('yeux') })] : []),
+    ...(d.age === undefined ? [] : [valeur('cheveux', { genre: 'cheveux', couleur: couleurEnVue('cheveux', d.cheveux, cat), jet: jetDe('cheveux') })]),
   ];
 }
 
@@ -890,7 +890,7 @@ function signeEnVue(signe: EntreeDuDataset<'stars'>, cat: Catalogue): Extract<Do
   const rangee = rangeeDuSigne(signe, cat);
   const lu = (v: string | undefined) => (v ? dataLabel(v) : null);
   return {
-    genre: 'signe', id: signe.id, nom: dataLabel(signe.label), renvoi: renvoyable('stars', signe.id, signe.label, cat).renvoi, constellation: lu(rangee.signe), classique: lu(rangee.classique), dates: lu(rangee.dates), apparence: lu(rangee.apparence),
+    genre: 'signe', id: signe.id, nom: dataLabel(signe.label), renvoi: renvoyable('stars', signe.id, signe.label, cat).renvoi, constellation: lu(rangee.signe), classique: lu(rangee.classique), dates: lu(rangee.dates), apparence: lu(rangee.appearance),
     attributs: (signe.ops ?? []).flatMap((op) => (op.op === 'charMod' ? [{ cle: op.characteristic, mod: montantDeNaissance(op) }] : [])),
   };
 }
@@ -1057,7 +1057,7 @@ function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
       return { genre: 'talent', nom, talent: talentEnVue(r, duNiveau, cat), geste: geste('talentDeCarriere', r), choisie: memeRef(d.careerTalent, r), refus: refusDuTalentVise(probe, r, cat) };
     })),
     ...choixDeSortsDuBrouillon(d, cat).map(({ cle, libelle, quota, retenus, offerts }) => {
-      const prieres = offerts.some((id) => isPrayerFamily(entreeDe('spells', id, cat)?.family));
+      const prieres = offerts.some((id) => isPrayerFamily(entreeDe('spells', id, cat)?.famille));
       const deCarriere = d.careerTalent && cle === cleDeLaListe({ talentId: d.careerTalent.id, spec: d.careerTalent.spec });
       return choix(deCarriere ? 'sorts' : `sorts/${cle}`, { genre: 'sorts', liste: libelle, prieres, quota }, offerts.map((id) => {
         const retenu = retenus.includes(id);
@@ -1105,12 +1105,13 @@ export const tirerLePlan = (porteur: string, jets: readonly JetDeSource[]): Gest
 const nomDeLaSource = (d: CreatorDraft, source: ReturnType<typeof dotationsParSource>[number]['source'], cat: Catalogue): PlayerText | null =>
   (source === 'classe' ? classeDeLaCarriere(d, cat) : nomDuNiveau(d, cat, source === 'niveau' ? 1 : 2));
 
-/** 5) Les possessions (LDB 05 l.542-583) : le tirage des dés qui manquent (`ilManqueUnDe`), sinon la bourse tombée, ses dés
- *  et le Statut qui les donne (`gainDeStatut`, LDB 05 l.576-578), puis chaque emplacement de dotation à trancher, les dotations de chaque source
+/** 5) Les possessions (LDB 05 l.542-583) : le tirage des dés qui manquent (`ilManqueUnDe`), sinon la bourse tombée, ses dés,
+ *  le Statut qui les donne et ses pièces fixes (LDB 05 l.576-578 ; CRB 016 l.15-21), puis chaque emplacement de dotation à trancher, les dotations de chaque source
  *  (`dotationsParSource`) et le bagage du héros (`bagageDuBrouillon`). LDB 05 l.552 ; CRB 016 l.9-11 */
 function pageDesPossessions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const bourse = draftLevel(d, undefined, cat) ? draftWealth(d, undefined, cat) : null;
   const statut = draftStatus(d, undefined, cat);
+  const { de, unite } = gainDeStatut(statut.tier, statut.standing);
   const parSource = dotationsParSource(d, cat);
   const dotations = parSource.flatMap(({ source, refs }) => {
     const nom = nomDeLaSource(d, source, cat);
@@ -1120,7 +1121,7 @@ function pageDesPossessions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation
     })) }] : [];
   });
   return [
-    ...(ilManqueUnDe(d, undefined, cat) ? [gesteDe('bourse', tirerLaBourse())] : bourse ? [jet('bourse', { tirage: 'bourse', montant: bourse.montant, faces: bourse.faces, de: gainDeStatut(statut.tier, statut.standing).de, statut })] : []),
+    ...(ilManqueUnDe(d, undefined, cat) ? [gesteDe('bourse', tirerLaBourse())] : bourse ? [jet('bourse', { tirage: 'bourse', montant: bourse.montant, faces: bourse.faces, de, statut, fixe: enPieces(unite, procedureDe(d).richesse[statut.tier]) })] : []),
     ...(draftLevel(d, undefined, cat)
       ? [
           ...emplacementsDeDotation(parSource.flatMap((s) => s.refs)).filter(estEmplacementRacine).flatMap((e) => dotation(d, e, cat)),
@@ -1142,11 +1143,11 @@ function couleurEnVue(tableau: TableauDeCouleur, c: CouleurDePersonnage | undefi
 function choixDeCouleurDesYeux(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const { couleurs, premierePourUnePaire } = choixDesYeux(d, cat);
   if (!couleurs.length) return [];
-  const de = deDuTableauDeCouleur('eyes', cat);
+  const de = deDuTableauDeCouleur('yeux', cat);
   const optionsDeCouleur = (rang: 0 | 1): OptionDeCreation[] => {
-    const actuelle = d.eyes?.[rang];
+    const actuelle = d.yeux?.[rang];
     return couleurs.map((c) => {
-      const { label, min, max } = garanti(rangeeDeCouleur('eyes', c, cat), c.id, 'rangée du tableau des yeux');
+      const { label, min, max } = garanti(rangeeDeCouleur('yeux', c, cat), c.id, 'rangée du tableau des yeux');
       return {
         ...nomme(dataLabel(label), geste('couleurDesYeux', rang, c.id), !!actuelle && 'id' in actuelle && actuelle.id === c.id && actuelle.colonne === c.colonne),
         plage: { de, min, max },
@@ -1156,7 +1157,7 @@ function choixDeCouleurDesYeux(d: CreatorDraft, cat: Catalogue): RubriqueDeCreat
   return [
     choix('choixYeux', null, optionsDeCouleur(0)),
     ...(premierePourUnePaire ? [choix('choixSecondeCouleur', null, [
-      { genre: 'uneSeuleCouleur', geste: geste('couleurDesYeux', 1, null), choisie: !d.eyes?.[1], refus: null },
+      { genre: 'uneSeuleCouleur', geste: geste('couleurDesYeux', 1, null), choisie: !d.yeux?.[1], refus: null },
       ...optionsDeCouleur(1),
     ])] : []),
   ];

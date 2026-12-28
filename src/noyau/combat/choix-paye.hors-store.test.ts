@@ -20,7 +20,7 @@ import { lesDesA } from '../battleRng.testkit';
 import { heroFaceAUnEnnemi, reluDans } from '../combatDeTest.testkit';
 import { jouerLaManoeuvre } from './passive';
 import { humanizeRefus } from '../codex/refus';
-import { humanizeFlow } from '../codex/humanize';
+import { humanizeFlow } from '../codex/mots/flux';
 import { issuesDeLaManoeuvre } from '../monde/aiSpellValue';
 import { setCadence } from '../../engine/cadence';
 import { PASSE } from '../laissezPasser.testkit';

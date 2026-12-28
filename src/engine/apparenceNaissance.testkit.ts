@@ -8,25 +8,25 @@ import { createHero } from './character';
 type Apparence = (typeof apparences)[number];
 let catalogueInitial: Apparence[] | undefined;
 
-/** Ce qu'un test règle d'une variante, en ids d'AUTEUR ; `especes: undefined` retire l'étiquette d'espèce. */
-interface ReglageDeVariante { id?: string; forme?: { id: string }; especes?: string[]; classes?: string[]; qualites?: string[] }
+/** Ce qu'un test règle d'une variante, en ids d'AUTEUR ; `species: undefined` retire l'étiquette d'espèce. */
+interface ReglageDeVariante { id?: string; shape?: { id: string }; species?: string[]; classes?: string[]; qualities?: string[] }
 
 export function varianteDeNaissance(reglage: ReglageDeVariante = {}): EntreeVivante<Apparence> {
-  const especes = 'especes' in reglage ? reglage.especes : ['nains'];
+  const especes = 'species' in reglage ? reglage.species : ['nains'];
   return {
     id: reglage.id ?? 'naissance-naine',
     type: 'apparences',
     label: 'Variante de naissance',
-    forme: { id: idDeFixture('apparence', reglage.forme?.id ?? 'epee') },
-    ...(especes && { especes: especes.map((e) => idDeFixture('species', e)) }),
+    shape: { id: idDeFixture('apparence', reglage.shape?.id ?? 'epee') },
+    ...(especes && { species: especes.map((e) => idDeFixture('species', e)) }),
     ...(reglage.classes && { classes: reglage.classes.map((c) => idDeFixture('classe', c)) }),
-    ...(reglage.qualites && { qualites: reglage.qualites.map((q) => idDeFixture('quality', q)) }),
+    ...(reglage.qualities && { qualities: reglage.qualities.map((q) => idDeFixture('quality', q)) }),
   };
 }
 
 export function poserVariantesDeNaissance(...variantes: EntreeVivante<Apparence>[]): void {
   catalogueInitial ??= apparences.slice();
-  setDataset('apparences', [...catalogueInitial.filter((a) => !a.forme), ...variantes]);
+  setDataset('apparences', [...catalogueInitial.filter((a) => !a.shape), ...variantes]);
 }
 
 export function restaurerApparencesDeNaissance(): void {

@@ -14,7 +14,9 @@ import { listeSansCle } from './liste-sans-cle';
 import { nommerChamps, type MetaChamp } from './meta';
 import { offresDEtablissementSchema } from './offre';
 import { ref, refs, refTypee, type PorteeLocale } from './ref';
-import { desDesEtapesSchema, enumNomme, sexeSchema } from './valeurs';
+import { desDesEtapesSchema } from './valeurs/difficulte';
+import { enumNomme } from './valeurs/enums';
+import { sexeSchema } from './valeurs/apparence';
 
 const DU_GENERATEUR = { raison: 'une forme du générateur composé, que lui seul compose', ticket: 7489 } as const;
 
@@ -78,33 +80,33 @@ const apportDeRangeeSchema = structureDuDomaine(nommerChamps(z.strictObject({
 }), DU_GENERATEUR);
 
 /** Ce que rend un générateur : un PNJ de carrière (EDO 11 l.17-21), une affaire, ce qu'un héros garde sur sa fiche sous la
- *  règle optionnelle `regle`, seul ou `avec` un compagnon, ou un établissement de la carte (`placeServiceSchema`) de la sorte
+ *  règle optionnelle `rule`, seul ou `avec` un compagnon, ou un établissement de la carte (`placeServiceSchema`) de la sorte
  *  `sorte`, composé dans l'ordre de ses `apports`. */
 export const sortieDuGenerateurSchema = z.discriminatedUnion('genre', [
   structureDuDomaine(nommerChamps(z.strictObject({
     genre: z.literal('pnj'),
-    espece: ref(ETAPES_DU_GENERATEUR),
+    race: ref(ETAPES_DU_GENERATEUR),
     carriere: ref(ETAPES_DU_GENERATEUR),
     niveau: lectureDEtape(z.number().int().min(1).max(4)),
-    sexe: lectureDEtape(sexeSchema),
+    sex: lectureDEtape(sexeSchema),
     vues: refs(ETAPES_DU_GENERATEUR).optional(),
   }), {
     genre: { label: 'Sorte' },
-    espece: { label: 'Étape de l’espèce', texte: { regime: 'technique' } },
+    race: { label: 'Étape de l’espèce', texte: { regime: 'technique' } },
     carriere: { label: 'Étape de la carrière', texte: { regime: 'technique' } },
     niveau: { label: 'Niveau' },
-    sexe: { label: 'Sexe' },
+    sex: { label: 'Sexe' },
     vues: { label: 'Étapes vues', hint: 'Les étapes dont la fiche du PNJ montre la rangée à tous ; le meneur lit aussi les autres', texte: { regime: 'technique' } },
   }, { label: 'PNJ' }), DU_GENERATEUR),
   structureDuDomaine(nommerChamps(z.strictObject({ genre: z.literal('affaire') }), { genre: { label: 'Sorte' } }, { label: 'Affaire' }), DU_GENERATEUR),
   structureDuDomaine(nommerChamps(z.strictObject({
     genre: z.literal('heros'),
     avec: z.literal(true).optional(),
-    regle: ref('regleOptionnelle'),
+    rule: ref('regleOptionnelle'),
   }), {
     genre: { label: 'Sorte' },
     avec: { label: 'Avec un compagnon', hint: 'Le tirage lie le héros à un autre membre du groupe' },
-    regle: { label: 'Règle optionnelle', hint: 'Celle qui offre ce tirage sur la fiche', texte: { regime: 'technique' } },
+    rule: { label: 'Règle optionnelle', hint: 'Celle qui offre ce tirage sur la fiche', texte: { regime: 'technique' } },
   }, { label: 'Héros' }), DU_GENERATEUR),
   structureDuDomaine(nommerChamps(z.strictObject({
     genre: z.literal('etablissement'),

@@ -11,12 +11,13 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { patchDeLaMiseEnReserve } from './partyFlow';
 import { shipDefaultRoles } from './shipCrew';
-import { rollCrewRole } from '../engine/crewMorale';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { condCtx } from './bourseFlow';
-import { openSkillTest } from './combatEffects';
+import { openSkillTest } from './effets/testDuFlux';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { jeterLeRole } from './equipageEnCombat.testkit';
 
 const COMMANDEMENT = { id: 'commandement' };
 const LIEU = lieuDeTest('port-de-test');
@@ -92,7 +93,7 @@ describe('le palier de Moral et les Tests de Commandement du capitaine', () => {
   it('compte une fois au jet du capitaine dans un Test d’équipage, et ne pèse sur aucun autre Test', () => {
     const jouer = (score: number, role: string): number => {
       banc.setState({ vessel: navire(score) });
-      return rollCrewRole(banc.getState().party.find((c) => c.id === 'cap')!, role, COMMANDEMENT, deFixe(82) as never)!.result.sl;
+      return jeterLeRole(banc.getState, banc.getState().party.find((c) => c.id === 'cap')!, role, deFixe(82)).sl;
     };
     expect(jouer(101, 'capitaine') - jouer(75, 'capitaine')).toBe(2);
     expect(combatTestPenaltyParts(banc.getState().party.find((c) => c.id === 'cap')!, { skill: 'charme' }, banc.getState().catalogue)).toEqual([]);
@@ -100,11 +101,11 @@ describe('le palier de Moral et les Tests de Commandement du capitaine', () => {
 
   it.each([['réussi', 21], ['raté', 82]])('joue au Test de Commandement %s', (_issue, de) => {
     const jouer = (score: number): number => {
-      banc.setState({ vessel: navire(score), pendingTest: null });
+      banc.setState({ vessel: navire(score), pendingCascade: null });
       poserBattleRng(deDeLaPartie(deFixe(de)));
       openSkillTest(banc.getState, banc.setState, { skill: COMMANDEMENT, difficulty: 'intermediaire', label: 'Haranguer' } as never, condCtx(banc.getState), EMPTY_FLOW, EMPTY_FLOW, { actorId: 'cap' });
-      banc.getState().jetLancer('test');
-      return banc.getState().pendingTest!.sl!;
+      banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+      return testOuvert(banc.getState())!.sl!;
     };
     expect(jouer(101) - jouer(75)).toBe(2);
     expect(jouer(76) - jouer(75)).toBe(1);

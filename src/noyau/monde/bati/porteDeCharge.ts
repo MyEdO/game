@@ -6,7 +6,7 @@ import { patine, type AtelierDeBati } from './atelier';
 export type PorteDeCharge = Extract<NonNullable<Emprise['ajouts']>[number], { type: 'porteDeCharge' }>;
 const FER = 0x3f4040, PLANCHES = 3;
 
-export function poserPorteDeCharge({ box, rod }: AtelierDeBati, { x, y, largeur, hauteur, teinte }: PorteDeCharge) {
+export function poserPorteDeCharge({ box, rod }: AtelierDeBati, { x, y, largeurM: largeur, hauteurM: hauteur, teinte }: PorteDeCharge) {
   const bois = couleur(teinte), battant = largeur / 2 - 0.03, planche = battant / PLANCHES;
   for (const sens of [-1, 1]) {
     const gond = x + sens * (largeur / 2 + 0.15), axe = gond + sens * battant / 2;

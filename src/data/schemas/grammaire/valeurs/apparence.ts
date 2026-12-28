@@ -1,0 +1,52 @@
+import { nommerChamps } from '../meta';
+import { z } from 'zod';
+import type { Slot } from '../../../../lib/palette';
+import type { Sexe as SexeDApparence } from '../../../../lib/sexe';
+import { ref } from '../ref';
+import { enumNomme } from './enums';
+import { especeDApparenceSchema, tenueFermeeSchema, apparencesDObjetsSchema, emblemeSchema } from './objets';
+
+/** Couleur `#rrggbb` en minuscules, la SEULE graphie de couleur du dépôt : toute couleur persistée, dont
+ *  chaque surcharge de palette (#1903). */
+export const couleurHexSchema = z.string().regex(/^#[0-9a-f]{6}$/, 'couleur hexadécimale « #rrggbb » attendue');
+
+/** Le libellé de chaque emplacement de palette (`SLOTS`, `src/lib/palette.ts`). */
+const LIBELLES_DES_SLOTS = {
+  peau: 'Peau', cheveux: 'Cheveux', yeux: 'Yeux', vet1: 'Étoffe principale', vet2: 'Étoffe secondaire', cuir: 'Cuir', metal: 'Métal',
+  metal2: 'Métal secondaire', corps: 'Corps', accent: 'Accent', bois: 'Bois', corne: 'Corne', fourrure: 'Fourrure', plume: 'Plume', vegetal: 'Végétal',
+  planche: 'Planche', joint: 'Joint', gravats: 'Gravats', barreau: 'Barreau', traverse: 'Traverse', vitre: 'Vitre',
+} as const satisfies Readonly<Record<Slot, string>>;
+
+/** Un emplacement de palette. */
+export const slotSchema = enumNomme(LIBELLES_DES_SLOTS);
+
+/** Palette de couleurs persistée : clés dans `SLOTS`, valeurs `couleurHexSchema` (#1903) — palette des teintes d'objet
+ *  de `materials.json`. */
+export const surchargePaletteSchema = z.partialRecord(slotSchema, couleurHexSchema);
+
+/** Le libellé de chaque sexe d'une apparence (`SEXES`, `src/lib/sexe.ts`). */
+const LIBELLES_DES_SEXES = { M: 'Masculin', F: 'Féminin' } as const satisfies Readonly<Record<SexeDApparence, string>>;
+
+/** Sexe d'une apparence — UNE déclaration pour `entityAppearanceSchema` et `defs/personnages/pregens.ts`.
+ *  Chaque affichage lit le libellé par
+ *  `libelleDeValeur(sexeSchema, v)`. */
+export const sexeSchema = enumNomme(LIBELLES_DES_SEXES);
+export type Sexe = z.infer<typeof sexeSchema>;
+
+/** Palette d'un personnage ou d'un élément 3D : une couleur du nuancier (`materials.json`, domaine `couleur`) par
+ *  emplacement de palette. */
+export const couleursSchema = z.partialRecord(slotSchema, ref('material', undefined, 'couleur'));
+
+/** `EntityAppearance` (`src/engine/authoringAppearance.ts`) — apparence d'entité, composée par
+ *  `creatures`, la scène (`SceneEntity.appearance`) et le narratif. */
+export const entityAppearanceSchema = nommerChamps(z.strictObject({
+  sex: sexeSchema.optional(),
+  species: especeDApparenceSchema.optional(),
+  tenue: tenueFermeeSchema.optional(),
+  /** Armure de statbloc (PA par localisation, sans inventaire) portée et dessinée (#774) ; absente : portée quand la
+   *  matière lue de son Trait Armure n'est pas la peau (`SourceDArmure.portee`, #6487). LDB 85 l.39 */
+  armurePortee: z.boolean().optional(),
+  apparencesObjets: apparencesDObjetsSchema.optional(),
+  embleme: emblemeSchema.optional(),
+  couleurs: couleursSchema.optional(),
+}), { embleme: { label: 'emblème' }, couleurs: { label: 'couleurs', hint: 'Couleur du nuancier par emplacement de palette ; absente, celle de la créature ou de la race de rendu, sinon la matière du modèle ; la teinte d’un objet passe devant' }, sex: { label: "sexe" }, species: { label: "espèce" }, tenue: { label: "tenue" }, armurePortee: { label: "armure portée", hint: "Armure de statbloc dessinée ; absente : dessinée si la matière lue du Trait Armure n’est pas la peau ; non : jamais" }, apparencesObjets: { label: "apparences d’objets", texte: { regime: "technique" } } });

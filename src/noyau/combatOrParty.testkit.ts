@@ -3,7 +3,7 @@
  * celui du décideur au noyau (`combatOrParty.hors-store.test.ts`).
  */
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { unarmedWeapon } from '../engine/items';
+import { unarmedWeapon } from '../engine/items/mainsNues';
 import { spawnEnemy } from './monde/spawn';
 import { emptyScene } from './monde/scene';
 import type { EtatDeJeu } from './etat';

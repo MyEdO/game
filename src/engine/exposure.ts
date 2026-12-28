@@ -18,7 +18,8 @@ import { fateSaveOrDie } from './fortune';
 import { bonusDe } from './characteristics';
 import { entreeDeFait, faitDeMartyr, type Applique } from './faits';
 import { campOf } from './relations';
-import { applyActiveEffect, type OpsCtx } from './ops';
+import { applyActiveEffect } from './effetsActifs';
+import type { OpsCtx } from './ops/contexte';
 import { hasCapability, itemCapability } from './capabilities';
 import { garanti } from '../lib/garanti';
 import {
@@ -30,7 +31,10 @@ import {
   penaliteDEchec,
   PREMIER_ECHEC,
 } from './passifsDePrivation';
-import { encombrementPorte, estUneArmureDuPorteur, itemLabel, prisesEntieres, retirerLesUnites, unitesDeLObjet } from './items';
+import { encombrementPorte } from './items/charge';
+import { estUneArmureDuPorteur } from './items/dotations';
+import { itemLabel } from './items/don';
+import { prisesEntieres, retirerLesUnites, unitesDeLObjet } from './items/inventaire';
 import { t } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';

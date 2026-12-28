@@ -6,10 +6,10 @@ import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { libererLesPnjsHeberges } from './cascade';
 import { draineCascade } from './cascade.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { castTargetBlock, objetsQueViseLeSort } from './combat/incantation';
 import { netDuTest } from './contre-sort.testkit';
-import { gesteDIncantation } from './combatSlice';
+import { gesteDIncantation } from './combat/gestes/magie';
 import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { poserLObjet, ramasserHorsCombat } from './objetsAuSol';
 import { presencesRevelees } from './revelation';
@@ -22,7 +22,8 @@ import { mecaniqueDe, passifsDe } from '../data/schemas/grammaire/mecanique/opsR
 import { effetsDeSortSchema } from '../data/schemas/grammaire/sort';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { CastResult } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -32,6 +33,7 @@ import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 import { rendreLaCarte } from '../../hotes/texte/vue';
 import { PASSE } from './laissezPasser.testkit';
+import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
 
 const surLaCible = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } }) as SpellData['effects'];
 const sortQui = (nom: string, op: object, champs: object = {}) =>
@@ -43,11 +45,11 @@ const RANGER = sortQui('ranger', { op: 'horsDuMonde', durationHours: 2 }, SUR_UN
 const SONDER = sortQui('sonder', { op: 'reveler', quoi: 'objet' }, SUR_UN_OBJET);
 const TOUT_DIRE = sortQui('tout-dire', { op: 'reveler', quoi: 'personne', champs: ['corruption', 'motivation', 'destinee', 'intention'] });
 const PISTER = sortQui('pister', { op: 'reveler', quoi: 'indice' });
-const VEILLER = sortQui('veiller', { op: 'reveler', quoi: 'presences', radiusMeters: 6 }, { duration: { kind: 'rounds', n: 2 } });
-const VEILLER_LES_BETES = sortQui('veiller-les-betes', { op: 'reveler', quoi: 'presences', radiusMeters: 6, parmi: { kind: 'has', who: 'target', what: 'trait', ref: { id: 'bestial' } } });
+const VEILLER = sortQui('veiller', { op: 'reveler', quoi: 'presences', radiusM: 6 }, { duration: { kind: 'rounds', n: 2 } });
+const VEILLER_LES_BETES = sortQui('veiller-les-betes', { op: 'reveler', quoi: 'presences', radiusM: 6, parmi: { kind: 'has', who: 'target', what: 'trait', ref: { id: 'bestial' } } });
 const GOUTER = sortQui('gouter', { op: 'reveler', quoi: 'mort', champs: ['cause', 'date'] });
-const EXHUMER = sortQui('exhumer', { op: 'reveler', quoi: 'mort', champs: ['date', 'espece'], radiusMeters: 6, nombre: 1 });
-const GIROUETTE = sortQui('girouette-de-test', { op: 'reveler', quoi: 'meteo', nombre: 2 });
+const EXHUMER = sortQui('exhumer', { op: 'reveler', quoi: 'mort', champs: ['date', 'espece'], radiusM: 6, count: 1 });
+const GIROUETTE = sortQui('girouette-de-test', { op: 'reveler', quoi: 'meteo', count: 2 });
 poserLesSorts(GOUTER, EXHUMER, GIROUETTE, DORER, TERNIR, RANGER, SONDER, TOUT_DIRE, PISTER, VEILLER, VEILLER_LES_BETES);
 
 const jet = (over: Partial<CastResult> = {}): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0, ...over });
@@ -187,17 +189,17 @@ describe('`reveler` une personne', () => {
     expect(revelations).toHaveLength(4);
     expect(revelations.some((e) => seLitAuSiege(e, s))).toBe(false);
   });
-  const DIALOGUE = { id: 'd', start: 'n', nodes: { n: { id: 'n', text: 'Halte.', choices: [{ label: 'Non.', flow: { kind: 'effet', effet: { type: 'startCombat', encounter: { id: 'e' } } } }] } } };
+  const DIALOGUE = { id: 'd', start: 'n', nodes: { n: { id: 'n', texte: 'Halte.', choix: [{ label: 'Non.', flow: { kind: 'effet', effet: { type: 'startCombat', encounter: { id: 'e' } } } }] } } };
   it.each([[true, 'journal.revelation.intention.attaque'], [false, 'journal.revelation.intention.rien']] as const)('hors combat, un PNJ de la scène dont le dialogue mène au combat (%s) le trahit', (mene, cle) => {
     const banc = ouvrir([pion('mage', 'heros', 0, { spells: [TOUT_DIRE.id] })], false, { dialogues: [DIALOGUE] as never, entities: [habitant('garde', 1, mene ? { dialogueId: { id: 'd' } } : {})] });
     expect(gesteDIncantation(banc.getState(), 'mage', TOUT_DIRE.id, 'garde')?.refus).toBeNull();
     banc.getState().incanterLeSort('mage' as never, TOUT_DIRE.id as never, 'garde' as never);
-    const pc = banc.getState().pendingCast!;
+    const pc = incantationEnCours(banc.getState())!;
     expect([pc.targetId, banc.getState().pnjsHeberges.map((h) => h.fiche.id)]).toEqual(['garde', ['garde']]);
     libererLesPnjsHeberges(banc.getState, banc.setState);
     expect(banc.getState().pnjsHeberges, 'la cible du lancement en attente reste en jeu').toHaveLength(1);
-    banc.setState({ pendingCast: { ...pc, result: jet() } });
-    banc.getState().jetValider('incantation');
+    reglerLIncantation(banc.setState, { result: jet() });
+    banc.getState().jetValider('cascade');
     draineCascade(banc.getState);
     expect(dites(banc)).toContain(t(cle, { nom: fixtureText('garde') }));
     expect([banc.getState().battle, banc.getState().pnjsHeberges]).toEqual([null, []]);
@@ -291,8 +293,8 @@ describe('`mort` et `meteo` : ADE II 02 l.829 ; VDM 09 l.465 ; ISS 12 l.33-35', 
   it('le schéma tient chaque champ à ce qu’il révèle ; un passif ne révèle que les présences', () => {
     const lu5 = (op: object) => jugerSousCatalogue(catalogueDuJeu5e(), () => effetsDeSortSchema.safeParse(surLaCible(op)).success);
     const passifsLus = (op: object) => jugerSousCatalogue(catalogueDuJeu5e(), () => passifsDe(mecaniqueDe({ opsDuWalkerDeCombat: 'admis' }).gameOp).safeParse([op]).success);
-    const mort = { op: 'reveler', quoi: 'mort', champs: ['cause'] }, presences = { op: 'reveler', quoi: 'presences', radiusMeters: 6 };
-    expect([lu5(mort), lu5({ ...mort, champs: ['corruption'] }), lu5({ ...mort, nombre: 1 }), lu5({ op: 'reveler', quoi: 'meteo' }), lu5({ op: 'reveler', quoi: 'personne', champs: ['date'] })]).toEqual([true, false, false, false, false]);
+    const mort = { op: 'reveler', quoi: 'mort', champs: ['cause'] }, presences = { op: 'reveler', quoi: 'presences', radiusM: 6 };
+    expect([lu5(mort), lu5({ ...mort, champs: ['corruption'] }), lu5({ ...mort, count: 1 }), lu5({ op: 'reveler', quoi: 'meteo' }), lu5({ op: 'reveler', quoi: 'personne', champs: ['date'] })]).toEqual([true, false, false, false, false]);
     const passifs = [presences, { op: 'reveler', quoi: 'indice' }, mort].map((op) => passifsLus(op));
     expect(passifs).toEqual([true, false, false]);
   });

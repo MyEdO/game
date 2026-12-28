@@ -4,20 +4,17 @@
  *
  * Le chemin mesuré : chez l'HÔTE (siège 0), le héros `H1` appartient au siège 1 (invité). Le jet de
  * `H1` a un joueur — c'est l'invité qui le roulera — donc il doit remonter en fenêtre (surface `M`)
- * et non se résoudre en silence chez l'hôte. Même invariant pour la porte de repli sans-pilote
- * (`rollSansPilote`), qui garde le MÊME prédicat que la porte de surface.
+ * et non se résoudre en silence chez l'hôte.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
+import { spyApplier } from './cascade.testkit';
 import { openRoll, type RollRequest } from './rollSeam';
-import { rollSansPilote } from './testSansFenetre';
 import { humanControlled } from './netOwnership';
 import { jetSurfaced } from './sieges';
 import type { Combatant } from '../engine/types';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
-import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 const KIND = cleDeFixture('sonde-siege-invite');
@@ -70,19 +67,11 @@ describe('#1262 — le jet du héros d’un AUTRE siège se surface (jamais roul
     expect(applied).toHaveLength(0);
   });
 
-  it('rollSansPilote REFUSE le héros d’un siège invité (il a un pilote — ailleurs)', () => {
-    hoteAvecHerosDInvite();
-    const h = banc.getState().party[0];
-    expect(() => rollSansPilote(banc.getState, h, TESTE_DE_TEST, 45, 'intermediaire', desDuTest, () => [])).toThrow(/jet silencieux/);
-  });
-
-  it('un héros conduit par l’IA (aiControlled) n’a AUCUN pilote : il reste inline, et le repli l’accepte', () => {
+  it('un héros conduit par l’IA (aiControlled) n’a AUCUN pilote : son jet tombe sur place', () => {
     banc.setState({ party: [hero('H1', { aiControlled: true } as Partial<Combatant>)] });
     banc.setState({ net: { ...banc.getState().net, mode: 'hote', mySeat: 0, ownership: { H1: 1 } } });
     openRoll(banc.getState, banc.setState, req('H1'), KIND);
     expect(banc.getState().pendingCascade, 'aucun pilote : aucune fenêtre').toBeNull();
     expect(applied, 'résolu d’office, conséquence appliquée').toHaveLength(1);
-    const h = banc.getState().party[0];
-    expect(() => rollSansPilote(banc.getState, h, TESTE_DE_TEST, 45, 'intermediaire', desDuTest, () => [])).not.toThrow();
   });
 });

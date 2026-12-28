@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { applyOps, type GameOp, type OpsCtx } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import { cleDeDe, demandesDeDes, tablesDepliees } from './faitsDOp';
 import { exposerALaMaladie } from './disease';
 import { combattantDeTest } from './combattantDeTest.testkit';

@@ -79,7 +79,7 @@ describe('les colons en Lustrie', () => {
       const repos = c.commandes.find((a) => a.id === 'convalescence')!.jouer();
       if (!('issue' in repos)) throw Error('Interlude attendu');
       expect(jouerLeResultat(o, repos, null).resultats.filter((x) => x.refus)).toEqual([]);
-      expect(o.partie.etat().interlude?.weeks).toBe(1);
+      expect(o.partie.etat().interlude?.semaines).toBe(1);
     } finally { o.partie.fermer(); }
   });
 

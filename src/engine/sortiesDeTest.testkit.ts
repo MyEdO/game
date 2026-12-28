@@ -3,7 +3,7 @@
  * la sortie que la donnée livrée lui déclare.
  */
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 type PoseDeSortie = Extract<GameOp, { op: 'condition' }>;
 

@@ -7,7 +7,7 @@ import { HORS_PROJET } from '../monde/idsDEntites';
 import { describe, it, expect } from 'vitest';
 import { appuyer, type ContexteDuPointeur, type PointDeCarte } from './pointeur';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { addArchitectureBody, addFacadeSection } from '../sceneEdit';
+import { addArchitectureBody, addFacadeSection } from '../sceneEdit/architecture';
 import { emptyScene } from '../monde/scene';
 import type { Layers } from '../sceneEditLecture';
 

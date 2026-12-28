@@ -1,13 +1,13 @@
 /**
- * CONTRAT de la famille du kit d'escalier des terrains (#4471) — `kitDEscalier`, `schemas/defs/terrains.ts` : exigée sur
+ * CONTRAT de la famille du kit d'escalier des terrains (#4471) — `kitDEscalier`, `schemas/defs/scene/terrains.ts` : exigée sur
  * un terrain bâti sans bloc plein, refusée ailleurs (le mur), et d'une énumération propre (`kitDEscalierSchema`), que la
  * famille du kit d'une apparence de mur (`kitSchema`) refuse. Les fautes sont injectées dans une COPIE du dataset réel.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { schema } from './schemas/defs/terrains';
-import { kitSchema } from './schemas/defs/structureAppearance';
+import { schema } from './schemas/defs/scene/terrains';
+import { kitSchema } from './schemas/defs/scene/structureAppearance';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 

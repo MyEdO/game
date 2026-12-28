@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
-import { humanizeDonneDuTest } from './humanize';
+import { humanizeDonneDuTest } from './mots/flux';
 
 type Test = NonNullable<NonNullable<LivreDeTest['talents.json']>[number]['test']>;
 const CAT = catalogueAvec({}, { regles: {}, coeur: '5e' });

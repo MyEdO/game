@@ -6,7 +6,7 @@
     "kit": "colombage",
     "detail": {
       "courses": {
-        "hM": 0.3,
+        "hauteurM": 0.3,
         "joint": "#54432e",
         "jointW": 0.022,
         "edgeWobble": 0.012,
@@ -42,7 +42,7 @@
     "kit": "colombage",
     "detail": {
       "courses": {
-        "hM": 0.3,
+        "hauteurM": 0.3,
         "joint": "#54432e",
         "jointW": 0.022,
         "edgeWobble": 0.012,
@@ -51,8 +51,8 @@
       "timber": {
         "postEveryM": 2,
         "braces": "X",
-        "wM": 0.08,
-        "color": "#3b2e1f"
+        "largeurM": 0.08,
+        "couleur": "#3b2e1f"
       }
     },
     "face": "#6e5940",
@@ -83,7 +83,7 @@
     "kit": "colombage",
     "detail": {
       "courses": {
-        "hM": 0.3,
+        "hauteurM": 0.3,
         "joint": "#54432e",
         "jointW": 0.022,
         "edgeWobble": 0.012,
@@ -92,8 +92,8 @@
       "timber": {
         "postEveryM": 1.4,
         "braces": "X",
-        "wM": 0.1,
-        "color": "#43301c"
+        "largeurM": 0.1,
+        "couleur": "#43301c"
       }
     },
     "face": "#cdbb9a",
@@ -124,7 +124,7 @@
     "kit": "colombage",
     "detail": {
       "courses": {
-        "hM": 0.3,
+        "hauteurM": 0.3,
         "joint": "#54432e",
         "jointW": 0.022,
         "edgeWobble": 0.012,
@@ -133,8 +133,8 @@
       "timber": {
         "postEveryM": 1.4,
         "braces": "X",
-        "wM": 0.1,
-        "color": "#43301c"
+        "largeurM": 0.1,
+        "couleur": "#43301c"
       }
     },
     "face": "#cdbb9a",
@@ -166,7 +166,7 @@
     "wallHeightM": 1.25,
     "detail": {
       "courses": {
-        "hM": 0.3,
+        "hauteurM": 0.3,
         "joint": "#54432e",
         "jointW": 0.022,
         "edgeWobble": 0.012,
@@ -175,8 +175,8 @@
       "timber": {
         "postEveryM": 1.4,
         "braces": "X",
-        "wM": 0.1,
-        "color": "#43301c"
+        "largeurM": 0.1,
+        "couleur": "#43301c"
       }
     },
     "face": "#cdbb9a",
@@ -205,7 +205,7 @@
     "kit": "colombage",
     "detail": {
       "courses": {
-        "hM": 0.3,
+        "hauteurM": 0.3,
         "joint": "#54432e",
         "jointW": 0.022,
         "edgeWobble": 0.012,
@@ -241,7 +241,7 @@
     "kit": "colombage",
     "detail": {
       "courses": {
-        "hM": 0.3,
+        "hauteurM": 0.3,
         "joint": "#54432e",
         "jointW": 0.022,
         "edgeWobble": 0.012,
@@ -277,7 +277,7 @@
     "kit": "moellons",
     "detail": {
       "courses": {
-        "hM": 0.35,
+        "hauteurM": 0.35,
         "joint": "#33302b",
         "jointW": 0.035,
         "stagger": 0.5,
@@ -324,7 +324,7 @@
     "kit": "moellons",
     "detail": {
       "courses": {
-        "hM": 0.35,
+        "hauteurM": 0.35,
         "joint": "#33302b",
         "jointW": 0.035,
         "stagger": 0.5,
@@ -361,7 +361,7 @@
     "kit": "porterie",
     "detail": {
       "courses": {
-        "hM": 0.35,
+        "hauteurM": 0.35,
         "joint": "#33302b",
         "jointW": 0.035,
         "stagger": 0.5,
@@ -422,7 +422,7 @@
     "wallHeightM": 1.25,
     "detail": {
       "courses": {
-        "hM": 0.09,
+        "hauteurM": 0.09,
         "joint": "#453c26",
         "jointW": 0.018,
         "edgeWobble": 0.05,
@@ -430,8 +430,8 @@
       },
       "timber": {
         "postEveryM": 0.55,
-        "wM": 0.05,
-        "color": "#3d331f"
+        "largeurM": 0.05,
+        "couleur": "#3d331f"
       }
     },
     "face": "#7a6b45",
@@ -483,7 +483,7 @@
     "kit": "cloture",
     "detail": {
       "courses": {
-        "hM": 0.22,
+        "hauteurM": 0.22,
         "joint": "#332c20",
         "jointW": 0.02,
         "edgeWobble": 0.02,
@@ -512,7 +512,7 @@
     "kit": "moellons",
     "detail": {
       "courses": {
-        "hM": 0.4,
+        "hauteurM": 0.4,
         "joint": "#2c2925",
         "jointW": 0.03,
         "stagger": 0.5,
@@ -560,7 +560,7 @@
     "kit": "moellons",
     "detail": {
       "courses": {
-        "hM": 0.5,
+        "hauteurM": 0.5,
         "joint": "#1f1d1a",
         "jointW": 0.02,
         "stagger": 0.5,
@@ -608,7 +608,7 @@
     "kit": "moellons",
     "detail": {
       "courses": {
-        "hM": 0.32,
+        "hauteurM": 0.32,
         "joint": "#2e2b24",
         "jointW": 0.028,
         "stagger": 0.5,
@@ -643,7 +643,7 @@
     "kit": "enduit",
     "detail": {
       "courses": {
-        "hM": 0.32,
+        "hauteurM": 0.32,
         "joint": "#898889",
         "jointW": 0.028,
         "stagger": 0.5,
@@ -676,7 +676,7 @@
     "kit": "enduit",
     "detail": {
       "courses": {
-        "hM": 0.32,
+        "hauteurM": 0.32,
         "joint": "#898889",
         "jointW": 0.028,
         "stagger": 0.5,
@@ -709,7 +709,7 @@
     "kit": "enduit",
     "detail": {
       "courses": {
-        "hM": 0.32,
+        "hauteurM": 0.32,
         "joint": "#898889",
         "jointW": 0.028,
         "stagger": 0.5,
@@ -743,7 +743,7 @@
     "wallHeightM": 1,
     "detail": {
       "courses": {
-        "hM": 0.28,
+        "hauteurM": 0.28,
         "joint": "#5d5646",
         "jointW": 0.015,
         "stagger": 0.35,
@@ -774,7 +774,7 @@
     "kit": "cloture",
     "detail": {
       "courses": {
-        "hM": 0.5,
+        "hauteurM": 0.5,
         "joint": "#3a2f1c",
         "jointW": 0.03,
         "edgeWobble": 0.06,
@@ -782,8 +782,8 @@
       },
       "timber": {
         "postEveryM": 0.5,
-        "wM": 0.09,
-        "color": "#241c11"
+        "largeurM": 0.09,
+        "couleur": "#241c11"
       }
     },
     "face": "#5a4a30",
@@ -808,7 +808,7 @@
     "kit": "terrassement",
     "detail": {
       "courses": {
-        "hM": 0.55,
+        "hauteurM": 0.55,
         "joint": "#4f4530",
         "jointW": 0.025,
         "edgeWobble": 0.07,
@@ -831,7 +831,7 @@
     "kit": "colombage",
     "detail": {
       "courses": {
-        "hM": 0.3,
+        "hauteurM": 0.3,
         "joint": "#231a10",
         "jointW": 0.024,
         "edgeWobble": 0.014,
@@ -868,7 +868,7 @@
     "wallHeightM": 1,
     "detail": {
       "courses": {
-        "hM": 0.3,
+        "hauteurM": 0.3,
         "joint": "#54432e",
         "jointW": 0.022,
         "edgeWobble": 0.012,
@@ -877,8 +877,8 @@
       "timber": {
         "postEveryM": 1.4,
         "braces": "X",
-        "wM": 0.1,
-        "color": "#43301c"
+        "largeurM": 0.1,
+        "couleur": "#43301c"
       }
     },
     "face": "#cdbb9a",
@@ -899,7 +899,7 @@
     "kit": "colombage",
     "detail": {
       "courses": {
-        "hM": 0.3,
+        "hauteurM": 0.3,
         "joint": "#54432e",
         "jointW": 0.022,
         "edgeWobble": 0.012,
@@ -908,8 +908,8 @@
       "timber": {
         "postEveryM": 2,
         "braces": "X",
-        "wM": 0.08,
-        "color": "#3b2e1f"
+        "largeurM": 0.08,
+        "couleur": "#3b2e1f"
       }
     },
     "face": "#6e5940",
@@ -930,7 +930,7 @@
     "kit": "colombage",
     "detail": {
       "courses": {
-        "hM": 0.3,
+        "hauteurM": 0.3,
         "joint": "#54432e",
         "jointW": 0.022,
         "edgeWobble": 0.012,
@@ -939,8 +939,8 @@
       "timber": {
         "postEveryM": 2,
         "braces": "X",
-        "wM": 0.08,
-        "color": "#3b2e1f"
+        "largeurM": 0.08,
+        "couleur": "#3b2e1f"
       }
     },
     "face": "#6e5940",

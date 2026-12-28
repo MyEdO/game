@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { resolveRanged } from '../engine/combat';
 import { deDeLaPartie, deFixe, desEnSuite, desDe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { trappingDuCatalogue, endommagerLArmeTenue } from '../engine/items';
+import { trappingDuCatalogue } from '../engine/items/naissance';
+import { endommagerLArmeTenue } from '../engine/items/usure';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
@@ -17,7 +18,7 @@ import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { finalizeBattle } from './combat/finDeCombat';
 import { DESIGNATIONS } from './designations';
 import { buildScene } from './mapSpec';
@@ -79,7 +80,7 @@ describe('l’engin possédé', () => {
       walls: [{ x: 6, y: 5, side: 'N', structure: 'porte-de-ville' }],
       encounters: [{ id: 'assaut', siege: 'groupe', enemies: [{ creature: { id: 'gobelin' }, pos: { x: 6, y: 2 } }] }],
     });
-    scene.entities.push({ id: 'armurier', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 7, y: 10 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } });
+    scene.entities.push({ id: 'armurier', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 7, y: 10 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } });
     banc.actions.lancerLaScene(scene);
     banc.setState({ possessions: [] });
     const [{ id }] = party;
@@ -216,7 +217,7 @@ describe('les pièces du navire de campagne', () => {
   const navale = (coque: string, postes = ['canon-moyen', 'canon-moyen', 'pierrier']): Scene => ({
     ...buildScene({ id: `mer-${coque}`, label: 'Bataille navale', size: [30, 24], terrain: 'eau', ambientLight: 'jour', heroStart: [2, 2] }),
     entities: [
-      { id: coque, kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 7, y: 9 }, postes: postes.map((id, i) => ({ engin: { id }, crewIds: [CHEFS[i]], ...(id === 'pierrier' ? { ammo: { 'balles-et-poudre-pierrier': 5 } } : {}) })) },
+      { id: coque, kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 7, y: 9 }, postes: postes.map((id, i) => ({ engin: { id }, crewIds: [CHEFS[i]], ...(id === 'pierrier' ? { munitions: { 'balles-et-poudre-pierrier': 5 } } : {}) })) },
       { id: 'ennemie', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 20, y: 9 } },
       { id: 'pirate', kind: 'personnage', creature: { id: 'gobelin' }, pos: { x: 20, y: 10 } },
     ],

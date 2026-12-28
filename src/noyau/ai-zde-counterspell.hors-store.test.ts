@@ -20,18 +20,20 @@ import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
-import { openCastCascade } from './combat/incantation';
+import { ouvrirLIncantation } from './combat/incantation';
 import { texteRedige } from '../hote/journal.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { incantationEnCours } from './etapeDIncantation';
+import { incantationPosee } from './incantation.testkit';
 
 poserLesSorts(PROJECTILE_DE_ZONE);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-describe('ZdE ennemie — fenêtre de Contre-sort (parité missile, chemin PARTAGÉ jetValider@incantation)', () => {
+describe('ZdE ennemie — fenêtre de Contre-sort (parité missile, chemin PARTAGÉ jetValider@cascade)', () => {
   beforeEach(() => {
     banc.getState().ensemencerLeTirage(17);
   });
@@ -48,7 +50,7 @@ describe('ZdE ennemie — fenêtre de Contre-sort (parité missile, chemin PARTA
     return h;
   }
 
-  /** Un sort de ZdE FIGÉ dans pendingCast (zone NON posée + autoCenter) — état EXACT que `case 'castArea'`
+  /** Une incantation de ZdE au jet FIGÉ (zone NON posée + autoCenter) — état EXACT que `case 'castArea'`
    *  produit juste avant la fenêtre de Contre-sort (jet réussi, centre auto-choisi mémorisé). */
   const okCast = () => ({ cast: true, roll: 11, target: 80, sl: 4, isCritical: false, isFumble: false });
 
@@ -68,71 +70,67 @@ describe('ZdE ennemie — fenêtre de Contre-sort (parité missile, chemin PARTA
     } as never;
     const scene = { id: 's', dimensions: { w: 20, h: 20 }, layers: [{ z: 0, tiles: [] }], entities: [], dialogues: [], triggers: [], encounters: [] } as never;
     banc.setState({ battle, scene, party: [] });
-    // Pose l'état figé : zone non posée + centre auto-choisi sur le paquet (8,8).
-    banc.setState({
-      pendingCast: {
-        casterId: 'caster', targetId: 'caster', spellId: spell.id, missile: true,
-        result: okCast() as never,
-        zone: { center: null, autoCenter: { x: 8, y: 8 } },
-      } as never,
+    const ouvrir = () => ouvrirLIncantation(banc.getState, banc.setState, e, {
+      casterId: 'caster', targetId: 'caster', spellId: spell.id, missile: true, result: okCast() as never, zone: { center: null, autoCenter: { x: 8, y: 8 } },
     });
-    return { e, h1, h2 };
+    return { e, h1, h2, ouvrir };
   }
 
   it('les candidats passent → l’hôte qui reprend POSE la zone sur autoCenter (caster aiDriven, pas de soft-lock, pas de mono-cible)', () => {
-    const { e } = setupZoneAwaitingCounter();
-    openCastCascade(banc.getState, banc.setState, e);
-    banc.getState().jetValider('incantation'); // cède la main : h1 et h2 déclarent
+    const { ouvrir } = setupZoneAwaitingCounter();
+    ouvrir();
+    banc.getState().jetValider('cascade'); // cède la main : h1 et h2 déclarent
     for (let k = 0; k < 2; k++) expect(avanceEtapeCascade(banc.getState, undefined, () => 'passer')).toBe('declaration-de-contre-sort');
-    banc.getState().jetValider('incantation'); // l'hôte qui reprend pose la zone sur (8,8)
-    expect(banc.getState().pendingCast).toBeNull(); // pending fermé (zone posée → pas de soft-lock)
+    banc.getState().jetValider('cascade'); // l'hôte qui reprend pose la zone sur (8,8)
+    expect(incantationEnCours(banc.getState())).toBeNull(); // pending fermé (zone posée → pas de soft-lock)
     const hp = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!.wounds;
     expect(hp('h1').current).toBeLessThan(hp('h1').max); // dans le rayon → touché par la zone
     expect(hp('h2').current).toBeLessThan(hp('h2').max);
   });
 
   it('le refus de la pose automatique de l’ennemi n’est pas dit, après la déclaration d’un invité non plus', () => {
-    const { e, h1, h2 } = setupZoneAwaitingCounter();
+    const { e, h1, h2, ouvrir } = setupZoneAwaitingCounter();
     e.characteristics['force-mentale'] = 2;
     h2.dispelledThisRound = true;
     banc.setState({ journal: [], net: { ...initialNet(), mode: 'hote', ownership: { [h1.id]: 1 }, slots: [1, 0, 0, 0] } });
-    openCastCascade(banc.getState, banc.setState, e);
-    banc.getState().jetValider('incantation');
+    ouvrir();
+    banc.getState().jetValider('cascade');
     const refus = vi.fn();
     expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'jetAnnuler', ['cascade'], refus), 'l’invité passe').toBe('appliquee');
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     expect([banc.getState().refus, banc.getState().journal.map((e) => texteRedige(e)).filter((l) => l.startsWith(`${PROJECTILE_DE_ZONE.label} : zone hors de portée`))]).toEqual([null, []]);
     expect(refus).not.toHaveBeenCalled();
   });
 
-  it('DISSIPATION (Contre-sort gagnant) → jetValider@incantation NE POSE RIEN, pending fermé proprement (pas de soft-lock)', () => {
-    const { e, h1, h2 } = setupZoneAwaitingCounter();
+  it('DISSIPATION (Contre-sort gagnant) → jetValider@cascade NE POSE RIEN, pending fermé proprement (pas de soft-lock)', () => {
+    const { h1, h2, ouvrir } = setupZoneAwaitingCounter();
     h1.resilience = 1;
-    openCastCascade(banc.getState, banc.setState, e);
-    banc.getState().jetValider('incantation'); // cède la main : h1 contre seul, h2 passe
+    ouvrir();
+    banc.getState().jetValider('cascade'); // cède la main : h1 contre seul, h2 passe
     for (const choix of ['solo', 'passer']) avanceEtapeCascade(banc.getState, undefined, () => choix);
     banc.getState().jetForcerLaReussite('cascadeEnBande', h1.id);
     const hpBefore = banc.getState().battle!.combatants.find((c) => c.id === h2.id)!.wounds.current;
     banc.getState().jetValider('cascade');
-    expect(banc.getState().pendingCast!.result, 'prémisse : le Contre-sort dissipe').toMatchObject({ dispelled: true });
-    banc.getState().jetValider('incantation');
-    expect(banc.getState().pendingCast).toBeNull(); // fermé proprement même dissipé (pas de soft-lock)
+    expect(incantationEnCours(banc.getState())!.result, 'prémisse : le Contre-sort dissipe').toMatchObject({ dispelled: true });
+    banc.getState().jetValider('cascade');
+    expect(incantationEnCours(banc.getState())).toBeNull(); // fermé proprement même dissipé (pas de soft-lock)
     // Sort dissipé → aucune zone appliquée : les cibles du paquet sont INTACTES.
     expect(banc.getState().battle!.combatants.find((c) => c.id === h1.id)!.wounds.current).toBe(99);
     expect(banc.getState().battle!.combatants.find((c) => c.id === h2.id)!.wounds.current).toBe(hpBefore);
   });
 
-  it('ZdE IA SANS candidat (jetValider@incantation direct) → la zone se pose toute seule sur autoCenter (le paquet est touché)', () => {
-    const { h1, h2 } = setupZoneAwaitingCounter();
+  it('ZdE IA SANS candidat (jetValider@cascade direct) → la zone se pose toute seule sur autoCenter (le paquet est touché)', () => {
+    const { h1, h2, ouvrir } = setupZoneAwaitingCounter();
+    ouvrir();
     h1.dispelledThisRound = true; h2.dispelledThisRound = true; // essais du Round consommés : aucun Contre-sort dû
-    banc.getState().jetValider('incantation');
-    expect(banc.getState().pendingCast).toBeNull(); // posé → pending fermé
+    banc.getState().jetValider('cascade');
+    expect(incantationEnCours(banc.getState())).toBeNull(); // posé → pending fermé
     const hp = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!.wounds;
     expect(hp('h1').current).toBeLessThan(hp('h1').max);
     expect(hp('h2').current).toBeLessThan(hp('h2').max);
   });
 
-  it('SYMÉTRIE — héros MANUEL : jetValider@incantation sur une ZdE non posée RESTE en pose (attend le clic, PAS d\'auto-pose)', () => {
+  it('SYMÉTRIE — héros MANUEL : jetValider@cascade sur une ZdE non posée RESTE en pose (attend le clic, PAS d\'auto-pose)', () => {
     const spell = PROJECTILE_DE_ZONE;
     const w = dispeller(2, 2, 'wiz'); // héros lanceur (kind hero → non aiDriven en cadence manuelle)
     w.spells = [spell.id, ...(w.spells ?? [])];
@@ -145,14 +143,14 @@ describe('ZdE ennemie — fenêtre de Contre-sort (parité missile, chemin PARTA
     const scene = { id: 's', dimensions: { w: 20, h: 20 }, layers: [{ z: 0, tiles: [] }], entities: [], dialogues: [], triggers: [], encounters: [] } as never;
     banc.setState({ battle, scene, party: [] });
     banc.setState({
-      pendingCast: {
+      ...incantationPosee({
         casterId: w.id, targetId: w.id, spellId: spell.id, missile: true,
         result: okCast() as never,
         zone: { center: null }, // PAS d'autoCenter (pose joueur)
-      } as never,
+      } as never),
     });
-    banc.getState().jetValider('incantation'); // héros manuel → passe EN POSE, n'applique rien
-    const pc = banc.getState().pendingCast;
+    banc.getState().jetValider('cascade'); // héros manuel → passe EN POSE, n'applique rien
+    const pc = incantationEnCours(banc.getState());
     expect(pc).not.toBeNull(); // pending vivant (attend le clic réel)
     expect(pc!.zone!.placing).toBe(true); // gabarit qui suit le curseur
     expect(pc!.zone!.center).toBeNull(); // zone non posée à ce stade

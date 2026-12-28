@@ -12,18 +12,10 @@ import { catalogueDeTest, livreDe } from '../../../data/schemas/catalogue/catalo
 import { catalogueDuBanc } from '../../banc.testkit';
 import { jsonCanonique } from '../../../lib/jsonCanonique.mjs';
 import type { Dir8 } from '../../../geometry/dir8';
-import {
-  addArchitectureBody,
-  addFacadeSection,
-  addLayer,
-  moveEntityTo,
-  paintHeight,
-  paintTiles,
-  patchFacadeSection,
-  removeLayer,
-  resizeGrid,
-  setEdgeWall,
-} from '../../sceneEdit';
+import { addArchitectureBody, addFacadeSection, patchFacadeSection } from '../../sceneEdit/architecture';
+import { addLayer, paintTiles, removeLayer, resizeGrid } from '../../sceneEdit/terrain';
+import { moveEntityTo } from '../../sceneEdit/entites';
+import { paintHeight, setEdgeWall } from '../../sceneEdit/murs';
 
 const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
 const W = 16;

@@ -1,10 +1,11 @@
 /**
- * L'ACTE DU SOIN EN DONNÉES (#3059, J5) : `fenetreDuSoin(s).mode` porte chaque acte avec sa raison de refus, et le
- * réglage `soins.mode` refuse un acte exactement là où la fenêtre le dit refusé, de la même raison
+ * L'ACTE DU SOIN EN DONNÉES (#3059, J5) : `fenetreDuSoin(s).acte` porte chaque acte avec sa raison de refus, et le
+ * réglage `cascade.acte` refuse un acte exactement là où la fenêtre le dit refusé, de la même raison
  * (`refusDuModeDuSoin`). Contrat sans écart à l'arbre de départ (le refus du réglage et le filtre du sélecteur
  * jugeaient déjà par `raisonDeModeDeSoinEnCombat` puis `refusDuTestDeSoin`) ; la fenêtre ne portait pas l'acte.
  * LDB 09 l.255-261 ; LDB 74 l.41 ; LDB 62 l.250 ; LDB 18 l.222.
  */
+import { lancerLeSoin, poserLIssue, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -15,7 +16,7 @@ import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { fenetreDuSoin } from './soin';
 import { actesDeSoinOfferts, type HealMode } from '../engine/healing';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { garanti } from '../lib/garanti';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -46,26 +47,25 @@ function enCombat(soigneur: Combatant, patient: Combatant): void {
       combatants, order, baseOrder: order, turn: 0, round: 1,
       action: 'soins', selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], over: null,
     } as never,
-    pendingHeal: null,
   });
 }
 
-/** Pour chaque acte : la raison de la fenêtre, puis celle que le réglage `soins.mode` prononce (`refus`), l'état du soin
+/** Pour chaque acte : la raison de la fenêtre, puis celle que le réglage `cascade.acte` prononce (`refus`), l'état du soin
  *  restauré entre deux actes. */
 function confronter(): { mode: HealMode; fenetre: RaisonDuRefus | null; reglage: RaisonDuRefus | null }[] {
-  const ph0 = garanti(g().pendingHeal, 'soin', 'soin ouvert');
+  const ph0 = garanti(soinTenu(g()), 'soin', 'soin ouvert'), { pendingCascade } = g();
   return actesDeSoinOfferts(g().catalogue).map((mode) => {
-    banc.setState({ pendingHeal: ph0, refus: null });
-    const fenetre = garanti(fenetreDuSoin(g())?.mode.options.find((o) => o.valeur === mode), mode, 'acte de la fenêtre').refus ?? null;
-    g().jetRegler('soins', 'mode', mode);
+    banc.setState({ pendingCascade, refus: null });
+    const fenetre = garanti(fenetreDuSoin(g())?.acte?.options.find((o) => o.valeur === mode), mode, 'acte de la fenêtre').refus ?? null;
+    reglerLeSoin(banc, 'acte', mode);
     const reglage = g().refus?.raison ?? null;
-    if (reglage === null) expect(g().pendingHeal!.mode, `${mode} : le réglage accepté pose l’acte`).toBe(mode);
-    else expect(g().pendingHeal!.mode, `${mode} : le réglage refusé laisse l’acte`).toBe(ph0.mode);
+    if (reglage === null) expect(soinTenu(g())!.mode, `${mode} : le réglage accepté pose l’acte`).toBe(mode);
+    else expect(soinTenu(g())!.mode, `${mode} : le réglage refusé laisse l’acte`).toBe(ph0.mode);
     return { mode, fenetre, reglage };
   });
 }
 
-describe('fenêtre du soin — l’acte, refusé comme le réglage `soins.mode` le refuse', () => {
+describe('fenêtre du soin — l’acte, refusé comme le réglage `cascade.acte` le refuse', () => {
   it('« le patient aux trois maux », soigné à la Guérison : Blessures, Hémorragie et Munition s’offrent, les actes au long cours non', () => {
     const doc = cb({ id: 'doc', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }] });
     const al = cb({ id: 'al', label: 'Blessé', wounds: blessuresDeBase(12, 3), conditions: [{ id: 'hemorragique', value: 2 }, { id: 'munition-logee', value: 1 }], pos: { x: 2, y: 1 } });
@@ -91,19 +91,19 @@ describe('fenêtre du soin — l’acte, refusé comme le réglage `soins.mode` 
     const al = cb({ id: 'al', label: 'Blessé', wounds: blessuresDeBase(12, 3), conditions: [{ id: 'hemorragique', value: 2 }, { id: 'munition-logee', value: 1 }], pos: { x: 2, y: 1 } });
     enCombat(doc, al);
     g().ouvrirLaGuerison('al');
-    expect(g().pendingHeal, 'chemin : la Dextérité sous Bandages ouvre l’Hémorragie').toMatchObject({ test: 'dexterite', mode: 'hemorragique' });
+    expect(soinTenu(g()), 'chemin : la Dextérité sous Bandages ouvre l’Hémorragie').toMatchObject({ test: 'dexterite', mode: 'hemorragique' });
     const lignes = confronter();
     for (const l of lignes) expect(l.reglage, `${l.mode} : même verdict, même raison`).toEqual(l.fenetre);
     expect(lignes.filter((l) => l.fenetre === null).map((l) => l.mode)).toEqual(['hemorragique']);
   });
 
-  it('après le dé, tout acte est refusé à la fenêtre', () => {
+  it('après le dé, plus rien ne se choisit à la fenêtre', () => {
     const doc = cb({ id: 'doc', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }] });
     const al = cb({ id: 'al', label: 'Blessé', wounds: blessuresDeBase(12, 3), conditions: [{ id: 'hemorragique', value: 2 }], pos: { x: 2, y: 1 } });
     enCombat(doc, al);
     g().ouvrirLaGuerison('al');
-    g().jetLancer('soins');
-    expect(fenetreDuSoin(g())!.mode.options.every((o) => o.refus), 'aucun acte ne se règle une fois le dé tombé').toBe(true);
+    lancerLeSoin(banc);
+    expect(fenetreDuSoin(g())).toMatchObject({ patientId: 'al', soigneur: null, acte: null, test: null, fourniture: null });
   });
 });
 
@@ -116,9 +116,9 @@ describe('Infection de plaie', () => {
       ...(test === 'soin-aux-animaux' ? { groups: ['bete'], traits: [{ id: 'bestial' }] } : {}) });
     banc.setState({ mode: 'exploration', battle: null, party: [doc, al] });
     g().ouvrirLeMedecin(al.id);
-    expect(g().pendingHeal).toMatchObject({ mode: 'infection', test, difficulty: 'complexe' });
-    banc.setState({ pendingHeal: { ...g().pendingHeal!, roll: 23, ...issue(1, true) } });
-    g().jetValider('soins');
+    expect(soinTenu(g())).toMatchObject({ mode: 'infection', test, difficulty: 'complexe' });
+    poserLIssue(banc, { roll: 23, ...issue(1, true) });
+    validerLeSoin(banc);
     expect(g().party[1]).toMatchObject({ infectionsDePlaie: 1, soinRencontreUtilise: true, wounds: { current: 10 } });
   });
 
@@ -128,9 +128,9 @@ describe('Infection de plaie', () => {
     const al = cb({ id: 'al', pos: { x: 2, y: 1 }, wounds: blessuresDeBase(12, 2), soinRencontreUtilise: true, infectionsDePlaie: 1 });
     enCombat(doc, al);
     g().ouvrirLaGuerison(al.id);
-    expect(g().pendingHeal).toMatchObject({ mode: 'infection', difficulty: 'complexe' });
-    banc.setState({ pendingHeal: { ...g().pendingHeal!, roll: 99, ...issue(-5, false) } });
-    g().jetValider('soins');
+    expect(soinTenu(g())).toMatchObject({ mode: 'infection', difficulty: 'complexe' });
+    poserLIssue(banc, { roll: 99, ...issue(-5, false) });
+    validerLeSoin(banc);
     expect(draineEtapes(g).filter((e) => e.kind === 'maladresseDeSoin')).toHaveLength(1);
     expect(g().battle?.combatants[1]).toMatchObject({ infectionsDePlaie: 1, soinRencontreUtilise: true, wounds: { current: 1 } });
   });
@@ -140,11 +140,11 @@ describe('Infection de plaie', () => {
     const al = cb({ id: 'al', pos: { x: 2, y: 1 }, infectionsDePlaie: 1 });
     enCombat(doc, al);
     g().ouvrirLaGuerison(al.id);
-    const options = fenetreDuSoin(g())!.mode.options.map((o) => o.valeur);
+    const options = fenetreDuSoin(g())!.acte!.options.map((o) => o.valeur);
     expect(options).not.toContain('infection');
-    g().jetRegler('soins', 'mode', 'infection');
+    reglerLeSoin(banc, 'acte', 'infection');
     expect(g().refus).toBeTruthy();
-    expect(g().pendingHeal!.mode).toBe('blessures');
+    expect(soinTenu(g())!.mode).toBe('blessures');
   });
 });
 
@@ -162,19 +162,19 @@ describe('Plaie ouverte', () => {
       banc.setState({ mode: 'exploration', battle: null, party: [doc, al] });
       g().ouvrirLeMedecin(al.id);
     }
-    expect(g().pendingHeal).toMatchObject({ mode: 'bandage', fourniture: null });
-    g().jetValider('soins');
-    expect(g().pendingHeal?.fourniture).toBeNull();
+    expect(soinTenu(g())).toMatchObject({ mode: 'bandage', fourniture: null });
+    validerLeSoin(banc);
+    expect(soinTenu(g())?.fourniture).toBeNull();
     expect(g().party[0].items).toHaveLength(2);
-    g().jetRegler('soins', 'fourniture', 'b1');
-    g().jetLancer('soins');
-    expect(g().pendingHeal?.roll).toBeNull();
-    g().jetValider('soins');
+    reglerLeSoin(banc, 'fourniture', 'b1');
+    lancerLeSoin(banc);
+    expect(soinTenu(g())?.roll).toBeNull();
+    validerLeSoin(banc);
     const groupe = g().battle?.combatants ?? g().party;
     expect(groupe[0].items).toHaveLength(1);
     expect(groupe[1].plaieOuverte).toBeFalsy();
     expect(groupe[1]).toMatchObject({ soinRencontreUtilise: true, wounds: { current: 10 } });
-    expect(g().pendingHeal).toBeNull();
+    expect(soinTenu(g())).toBeNull();
   });
 
   it('le Bandage prévient l’infection sans lever la Chirurgie du seul pion verrouillé', () => {
@@ -184,9 +184,9 @@ describe('Plaie ouverte', () => {
       conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'surgery' }] });
     enCombat(doc, al);
     g().ouvrirLaGuerison(al.id);
-    expect(g().pendingHeal).toMatchObject({ mode: 'bandage', fourniture: null });
-    g().jetRegler('soins', 'fourniture', 'b1');
-    g().jetValider('soins');
+    expect(soinTenu(g())).toMatchObject({ mode: 'bandage', fourniture: null });
+    reglerLeSoin(banc, 'fourniture', 'b1');
+    validerLeSoin(banc);
     const [soigneur, patient] = g().battle!.combatants;
     expect(soigneur.items).toHaveLength(0);
     expect(patient.plaieOuverte).toBeFalsy();
@@ -200,10 +200,10 @@ describe('Plaie ouverte', () => {
     const al = cb({ id: 'al', pos: { x: 2, y: 1 }, plaieOuverte: true, conditions: [{ id: 'hemorragique', value: 1 }] });
     enCombat(doc, al);
     g().ouvrirLaGuerison(al.id);
-    expect(g().pendingHeal?.mode).toBe('hemorragique');
-    g().jetRegler('soins', 'mode', 'bandage');
+    expect(soinTenu(g())?.mode).toBe('hemorragique');
+    reglerLeSoin(banc, 'acte', 'bandage');
     expect(g().refus).toBeTruthy();
-    expect(g().pendingHeal?.mode).toBe('hemorragique');
+    expect(soinTenu(g())?.mode).toBe('hemorragique');
   });
 
   it('le soigneur passe de la Guérison au pansement sans Test et revient à son Test', () => {
@@ -212,10 +212,10 @@ describe('Plaie ouverte', () => {
     const al = cb({ id: 'al', pos: { x: 2, y: 1 }, plaieOuverte: true });
     enCombat(doc, al);
     g().ouvrirLaGuerison(al.id);
-    expect(g().pendingHeal).toMatchObject({ mode: 'blessures', test: 'guerison' });
-    g().jetRegler('soins', 'mode', 'bandage');
-    expect(g().pendingHeal).toMatchObject({ mode: 'bandage', test: 'dexterite', fourniture: null });
-    g().jetRegler('soins', 'mode', 'blessures');
-    expect(g().pendingHeal).toMatchObject({ mode: 'blessures', test: 'guerison' });
+    expect(soinTenu(g())).toMatchObject({ mode: 'blessures', test: 'guerison' });
+    reglerLeSoin(banc, 'acte', 'bandage');
+    expect(soinTenu(g())).toMatchObject({ mode: 'bandage', test: 'dexterite', fourniture: null });
+    reglerLeSoin(banc, 'acte', 'blessures');
+    expect(soinTenu(g())).toMatchObject({ mode: 'blessures', test: 'guerison' });
   });
 });

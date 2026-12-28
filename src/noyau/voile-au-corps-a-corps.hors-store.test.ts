@@ -5,9 +5,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { elanDe } from '../engine/elan';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { combatSubstitute } from '../engine/skillCombatApps';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { COND, poserLEtat } from '../engine/conditions';
@@ -21,8 +22,9 @@ import { draineCascade } from './cascade.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { buildAirPlan, type AirVoyageState } from './airVoyageFlow';
 import { quiDefend } from './conduiteDeCoque';
-import { applyEffects } from './combatEffects';
-import { doAttack, runEnemyAI } from './combat/enchainement';
+import { applyEffects } from './effets/effets';
+import { doAttack } from './combat/porterLeCoup';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { tirerLaBordeeDeLIA } from './combat/navireIA';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import type { CampaignVessel } from './etat';
@@ -34,6 +36,10 @@ import { distanceDeCombat } from './monde/lineOfSight';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { manoeuvrerParLeBarreur, mouvementEnVol } from './shipManeuver';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const ADVERSE = 'enemy-e-0', PILOTE_ADVERSE = 'enemy-e-1', GUERRIER_ADVERSE = 'enemy-e-2';
 const AMIE = 'enemy-e-3', PILOTE_AMI = 'enemy-e-4', GUERRIER_AMI = 'enemy-e-5';
@@ -106,11 +112,11 @@ function viser(qui: string, cible: string): void {
 function frapper(qui: string, cible: string, jet: number, parade = RATE) {
   viser(qui, cible);
   imposerLesD100(jet, parade);
-  g().jetLancer('attaque');
+  lancerLAttaque(g());
   vi.restoreAllMocks();
-  return g().pendingAttack!.result!;
+  return attaqueEnCours(g())!.result!;
 }
-const valider = (jet = 'attaque' as 'attaque' | 'defense'): void => lesDesA(5, 11, () => { g().jetValider(jet); draineCascade(g); });
+const valider = (): void => lesDesA(5, 11, () => { g().jetValider('cascade'); draineCascade(g); });
 const IMMOBILE = 'Défenseur immobile (−10 DR)';
 const lignes = (r: { attackerDetail?: { modsDR?: LigneDeDR[] } }) => (r.attackerDetail?.modsDR ?? []).map((l) => l.label);
 const sansOpposition = (r: ReturnType<typeof frapper>) => [r.opposant, r.defenderRoll, lignes(r).includes(IMMOBILE)];
@@ -132,7 +138,7 @@ function tourDeLIA(qui: string, jet: number): void {
   banc.setState({ battle: { ...g().battle!, tourEnCours: undefined } });
   lesDesA(5, jet, () => {
     runEnemyAI(banc.getState, banc.setState, qui);
-    banc.jusquA((s) => !!s.pendingDefense || !!s.battle?.acted || s.battle?.order[s.battle.turn] !== qui);
+    banc.jusquA((s) => !!defenseEnCours(s) || !!s.battle?.acted || s.battle?.order[s.battle.turn] !== qui);
   });
 }
 
@@ -192,7 +198,7 @@ describe('le pilote d’une coque en marche jette sa Voile (DPG 28 l.23)', () =>
     expect(g().battle!.survolees).toEqual({});
     expect(quiDefend(g(), lu(GUERRIER_AMI), lu(ADVERSE))?.id).toBe(PILOTE_ADVERSE);
     expect(frapper(GUERRIER_AMI, ADVERSE, 31).opposant).toBe(PILOTE_ADVERSE);
-    g().jetAnnuler('attaque');
+    g().jetAnnuler('cascade');
     manoeuvrer(PILOTE_ADVERSE, ADVERSE, 0);
     expect(quiDefend(g(), lu(GUERRIER_AMI), lu(ADVERSE)), 'il s’est arrêté').toBeUndefined();
     roundSuivant(GUERRIER_AMI);
@@ -202,14 +208,14 @@ describe('le pilote d’une coque en marche jette sa Voile (DPG 28 l.23)', () =>
   it('4. l’attaquant qui a peur du pilote : l’Intimidation ne s’offre pas, sa Voile seule, que rien ne remplace', () => {
     lancer({ xAmie: 26 });
     manoeuvrer(PILOTE_AMI, AMIE);
-    applyOps(lu(GUERRIER_ADVERSE), [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: PILOTE_AMI, cause: { id: 'intimider' }, indice: 1 } as GameOp], { auteurId: PILOTE_AMI, idNeuf: idsDeTest, catalogue: g().catalogue });
+    applyOps(lu(GUERRIER_ADVERSE), [{ op: 'beginPsych', psychType: { id: 'peur' }, sourceId: PILOTE_AMI, cause: { id: 'intimider' }, indice: 1 } as GameOp], { auteurId: PILOTE_AMI, idNeuf: idsDeTest, catalogue: g().catalogue });
     expect(combatSubstitute(lu(PILOTE_AMI), lu(GUERRIER_ADVERSE), 'defense', g().catalogue), 'prémisse').toContainEqual({ skillId: 'intimidation', gate: 'peur' });
     lIAFrappe(GUERRIER_ADVERSE, AMIE, 12);
-    const avant = g().pendingDefense!;
+    const avant = defenseEnCours(g())!;
     expect(fenetreDeDefense(g())).toMatchObject({ substituees: [{ valeur: 'substituee:voile', gate: null }], reaction: { choisie: 'substituee:voile' } });
     expect(fenetreDeDefense(g())!.reaction!.options.map((o) => o.valeur)).toEqual(['substituee:voile']);
-    for (const reaction of ['parade', 'esquive', 'substituee:intimidation', 'renoncement'] as const) g().jetRegler('defense', 'reaction', reaction);
-    expect(g().pendingDefense).toEqual(avant);
+    for (const reaction of ['parade', 'esquive', 'substituee:intimidation', 'renoncement'] as const) g().jetRegler('cascade', 'reaction', reaction, idDeLaDefense(g()));
+    expect(defenseEnCours(g())).toEqual(avant);
   });
 
   it('4. son jet perdu joue sur lui la fin de l’influence de sa Compétence, jamais sur la coque (LDB 09 l.108)', () => {
@@ -229,19 +235,19 @@ describe('le pilote d’une coque en marche jette sa Voile (DPG 28 l.23)', () =>
     lu(PILOTE_AMI).fortune = 1;
     lu(PILOTE_AMI).fate = 1;
     lIAFrappe(GUERRIER_ADVERSE, AMIE, 12);
-    expect(g().pendingDefense).toMatchObject({ attackerId: GUERRIER_ADVERSE, defenderId: PILOTE_AMI, cibleId: AMIE, mode: 'substituee' });
+    expect(defenseEnCours(g())).toMatchObject({ attackerId: GUERRIER_ADVERSE, defenderId: PILOTE_AMI, cibleId: AMIE, mode: 'substituee' });
     expect(fenetreDeDefense(g())).toMatchObject({ defenseurId: PILOTE_AMI, cibleId: AMIE, substituees: [{ libelle: 'Voile (Aéronef)', gate: null }], armeDeParade: null, porteBouclier: null, riposte: null, renonce: false });
     imposerLesD100(RATE);
-    g().jetLancer('defense');
-    const avant = g().pendingDefense!.result!;
+    g().jetLancer('cascade', idDeLaDefense(g()));
+    const avant = defenseEnCours(g())!.result!;
     expect([avant.hit, avant.opposant, avant.defenderRoll]).toEqual([true, PILOTE_AMI, RATE]);
     vi.restoreAllMocks();
     imposerLesD100(95);
-    g().jetRelancer('defense');
+    g().jetRelancer('cascade', idDeLaDefense(g()));
     vi.restoreAllMocks();
-    expect([lu(PILOTE_AMI).fortune, g().pendingDefense!.result!.defenderRoll]).toEqual([0, 95]);
+    expect([lu(PILOTE_AMI).fortune, defenseEnCours(g())!.result!.defenderRoll]).toEqual([0, 95]);
     const pv = [AMIE, PILOTE_AMI].map((id) => lu(id).wounds.current);
-    valider('defense');
+    valider();
     expect(lu(AMIE).wounds.current).toBeLessThan(pv[0]);
     expect(lu(PILOTE_AMI).wounds.current).toBe(pv[1]);
   });
@@ -254,12 +260,12 @@ describe('le pilote d’une coque en marche jette sa Voile (DPG 28 l.23)', () =>
     const r = frapper(GUERRIER_AMI, ADVERSE, RATE, 41);
     expect([r.hit, r.defenderRoll]).toEqual([false, 41]);
     imposerLesD100(2, 3);
-    g().jetRelancer('attaque');
+    g().jetRelancer('cascade', idDeLAttaque(g()));
     vi.restoreAllMocks();
-    const apres = g().pendingAttack!.result!;
+    const apres = attaqueEnCours(g())!.result!;
     expect([apres.attackerRoll, apres.defenderRoll, apres.opposant, apres.hit, lignes(apres)]).toEqual([2, 41, PILOTE_ADVERSE, true, []]);
-    g().jetAjouterUnDR('attaque');
-    const pousse = g().pendingAttack!.result!;
+    g().jetAjouterUnDR('cascade', idDeLAttaque(g()));
+    const pousse = attaqueEnCours(g())!.result!;
     expect([lu(GUERRIER_AMI).fortune, pousse.netSL, pousse.defenderDetail?.label, pousse.opposant]).toEqual([0, apres.netSL + 1, 'Voile (Aéronef)', PILOTE_ADVERSE]);
   });
 
@@ -295,16 +301,16 @@ describe('le pilote d’une coque en marche jette sa Voile (DPG 28 l.23)', () =>
     const epee = (uid: string, hand: 'main' | 'secondaire') => ({ uid, label: uid, type: 'melee', group: 'base', hand, damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1 }) as Weapon;
     lu(GUERRIER_AMI).weapons = [epee('droite', 'main'), epee('gauche', 'secondaire')];
     viser(GUERRIER_AMI, ADVERSE);
-    g().jetRegler('attaque', 'deuxArmes', true);
+    g().jetRegler('cascade', 'deuxArmes', true, idDeLAttaque(g()));
     imposerLesD100(12, RATE);
-    g().jetLancer('attaque');
+    lancerLAttaque(g());
     vi.restoreAllMocks();
     valider();
     expect(g().pendingDualStrike).toMatchObject({ attackerId: GUERRIER_AMI, jet: 21 });
     imposerLesD100(41);
     g().frapperDeLaSecondeArme(ADVERSE);
     vi.restoreAllMocks();
-    const seconde = g().pendingAttack!;
+    const seconde = attaqueEnCours(g())!;
     expect([seconde.dualSecond, seconde.result!.attackerRoll, seconde.result!.opposant, seconde.result!.defenderRoll, lignes(seconde.result!)]).toEqual([true, 21, PILOTE_ADVERSE, 41, []]);
   });
 
@@ -327,11 +333,11 @@ describe('l’esquive et le vent Très fort brûlent le charbon (EER 014 l.43)',
   /** Le guerrier adverse frappe la coque du groupe, le pilote jette `parade`, `relance` s'il relance. */
   const esquive = (parade: number, relance?: number) => {
     lIAFrappe(GUERRIER_ADVERSE, AMIE, 12);
-    expect(g().pendingDefense?.cibleId).toBe(AMIE);
+    expect(defenseEnCours(g())?.cibleId).toBe(AMIE);
     imposerLesD100(parade);
-    g().jetLancer('defense');
+    g().jetLancer('cascade', idDeLaDefense(g()));
     vi.restoreAllMocks();
-    if (relance !== undefined) { imposerLesD100(relance); g().jetRelancer('defense'); vi.restoreAllMocks(); }
+    if (relance !== undefined) { imposerLesD100(relance); g().jetRelancer('cascade', idDeLaDefense(g())); vi.restoreAllMocks(); }
   };
 
   it('l’effet `startCombat` ouvre la bataille pendant le vol : la coque de campagne y vole à l’altitude du trajet, sa charge pesée', () => {
@@ -349,11 +355,11 @@ describe('l’esquive et le vent Très fort brûlent le charbon (EER 014 l.43)',
     const charge = lu(AMIE).cargoEnc!;
     esquive(41, 21);
     expect(charbon(), 'au jet, rien').toBe(30);
-    valider('defense');
+    valider();
     expect([charbon(), lu(AMIE).cargoEnc]).toEqual([29, charge - 1]);
     expect(JSON.stringify(g().battle!.log.map((l) => l.entree))).toContain('"id":"charbon"');
     esquive(41);
-    valider('defense');
+    valider();
     expect(charbon()).toBe(29);
   });
 
@@ -363,7 +369,7 @@ describe('l’esquive et le vent Très fort brûlent le charbon (EER 014 l.43)',
     expect(charbon()).toBe(29);
     manoeuvrer(PILOTE_AMI, AMIE);
     esquive(41);
-    valider('defense');
+    valider();
     expect(charbon()).toBe(28);
     roundSuivant(GUERRIER_AMI);
     expect(charbon(), 'la défense l’a déjà brûlé').toBe(28);
@@ -404,7 +410,7 @@ describe('le canon à vapeur use la réserve (DPG 29 l.52)', () => {
     if (lu(PILOTE_AMI).mannedPoste !== piece(engin)) g().servirLePoste(piece(engin).item.uid);
     if (g().battle!.selectedAttack !== 'poste') g().armerLAttaque('poste');
     cliquer(ADVERSE);
-    lesDesA(1, 81, () => { g().jetLancer('attaque'); g().jetValider('attaque'); draineCascade(g); });
+    lesDesA(1, 81, () => { lancerLAttaque(g()); g().jetValider('cascade'); draineCascade(g); });
     expect(g().battle!.acted, 'le coup est parti').toBe(true);
   };
   const auVol = (vehicule = 'gyrocoptere', minutesDeMarche = 0, plus: Mise = {}): void => {

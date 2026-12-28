@@ -58,7 +58,7 @@ const cataloguePrive = (
     capabilities: { psychType: idDeFixtureSousCatalogue('psychology', psychologie, undefined, vide) },
   }],
   'spells.json': [{
-    id: idSort, type: 'spells', label: 'Invocation du banc', family: 'arcane', ecole: 'Magie des Arcanes',
+    id: idSort, type: 'spells', label: 'Invocation du banc', famille: 'arcane', ecole: 'Magie des Arcanes',
     subType: null, cn: null, range: null, target: null, duration: { kind: 'rounds', value: 2 },
     desc: 'Invoque deux créatures du banc.', source,
     effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{
@@ -104,7 +104,7 @@ describe('applySummon', () => {
   it('Réanimation : invoque BFM + DR créatures alliées, placées et insérées dans l’ordre', () => {
     const c = caster(); // BFM = 4
     const h = harness(battle([c]));
-    const lines = applySummon(h.get, h.set, c, { creature: { id: zombie }, count: { bonusOf: 'force-mentale' }, countPerSL: { every: 1, amount: 1 }, camp: 'lanceur', despawnIfCasterDown: true }, { issue: issueDeMarge(2), rounds: null, label: 'Réanimation', spellId: idSort });
+    const lines = applySummon(h.get, h.set, c, { creature: { id: zombie }, count: { bonusOf: 'force-mentale' }, countParDR: { every: 1, amount: 1 }, camp: 'lanceur', despawnIfCasterDown: true }, { issue: issueDeMarge(2), rounds: null, label: 'Réanimation', spellId: idSort });
     const summons = h.state().battle.combatants.filter((x) => x.summon);
     expect(summons.length).toBe(4 + 2); // BFM(4) + DR(2)
     expect(summons.every((s) => s.kind === 'heros')).toBe(true); // camp du lanceur héros
@@ -207,7 +207,7 @@ describe('purgeExpiredSummons', () => {
  *  une op `summon` sans créature n'atteint jamais le spawn. */
 describe('summon — la créature est un id du bestiaire, tenu au parse (#1882)', () => {
   it('accepte un id de `creatures.json`, refuse la créature vide ou inconnue en la NOMMANT', () => {
-    const ok = parserSousCatalogue(TOUTES_LES_OPS.gameOp, { op: 'summon', creature: { id: squelette }, count: 1, countPerSL: { every: 1, amount: 1 }, camp: 'lanceur' }, catalogue);
+    const ok = parserSousCatalogue(TOUTES_LES_OPS.gameOp, { op: 'summon', creature: { id: squelette }, count: 1, countParDR: { every: 1, amount: 1 }, camp: 'lanceur' }, catalogue);
     expect(ok.success, JSON.stringify(ok.error?.issues)).toBe(true);
     for (const id of ['', 'goule-imaginaire']) {
       const ko = parserSousCatalogue(TOUTES_LES_OPS.gameOp, { op: 'summon', creature: { id }, count: 1 }, catalogue);

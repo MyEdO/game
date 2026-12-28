@@ -18,13 +18,15 @@ import { JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { estEncerclee } from './combat/surnombre';
-import { advanceTurn, runEnemyAI } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { buildAiInput } from './combat/vueIA';
 import { completeFlee } from './combat/finDeCombat';
 import { computeMoveReach } from './combat/deplacement';
 import { emptyScene } from './monde/scene';
 import { mountUp, mouvementDuTour, movementRemaining, refusDuMouvement } from './mount';
 import { siegeDe } from './sieges';
+import { esquiver, prendreLaVoie } from './rompreLeContact.testkit';
 
 const QUAND_5E = { when: { coeur: '5e' }, source: sourceDuCoeur('5e') } as const;
 const FUYARD = 'fuyard-de-fixture';
@@ -70,12 +72,12 @@ const marcher = ({ banc }: Champ, x: number, y = 10): void => banc.getState().cl
 /** Quitte le contact par le Momentum. */
 function parMomentum({ banc }: Champ): void {
   banc.getState().rompreLEngagement();
-  banc.getState().jetRegler('desengagement', 'sacrifier', true);
+  prendreLaVoie(banc.getState, 'sacrifier');
 }
 /** Quitte le contact par l'Esquive, dont l'issue est posée. */
-function parEsquive({ banc, b }: Champ, moverId: string, foeId: string, result: 'reussite' | 'echec'): void {
-  banc.setState({ battle: { ...b() }, pendingDisengage: { moverId, foeId, phase: 'esquive', canSacrifice: false, atk: null, def: null, result } as never });
-  banc.getState().jetValider('desengagement');
+function parEsquive({ banc }: Champ, issue: 'gagne' | 'perdu'): void {
+  banc.getState().rompreLEngagement();
+  esquiver(banc.getState, banc.setState, issue);
 }
 const zone = (c: Champ): number => Math.max(0, ...c.b().reachable.values());
 
@@ -84,7 +86,7 @@ describe('Le Move de plus de qui se Désengage (CRB 021 l.278)', () => {
 
   it.each([['le Momentum', false], ['l’Esquive', true]] as const)('versé par %s, à part du Mouvement ; il se dépense en premier, et l’Action reste comme elle est', (_nom, esquive) => {
     const c = face();
-    if (esquive) parEsquive(c, 'h', 'e', 'reussite'); else parMomentum(c);
+    if (esquive) parEsquive(c, 'gagne'); else parMomentum(c);
     expect(c.b().moveDeFuite).toEqual({ corps: 'h', total: 8, reste: 8, devant: 'e' });
     expect(zone(c), 'deux Moves').toBe(16);
     marcher(c, 24);
@@ -117,7 +119,7 @@ describe('Le Move de plus de qui se Désengage (CRB 021 l.278)', () => {
   it.each([
     ['sans le Talent', () => { const c = face({ talents: [] }); parMomentum(c); return c; }, 8],
     ['au cœur 4e', () => { const c = face({}, CATALOGUES['4e']); parMomentum(c); return c; }, 4],
-    ['l’Esquive ratée', () => { const c = face(); parEsquive(c, 'h', 'e', 'echec'); return c; }, 0],
+    ['l’Esquive ratée', () => { const c = face(); parEsquive(c, 'perdu'); return c; }, 0],
     ['la Fuite, qui n’est pas un Désengagement', () => { const c = face(); completeFlee(c.banc.getState, c.banc.setState as never, 'h', 'e', 0); return c; }, 8],
     ['un lien d’Engagement périmé', () => { const c = face(); poserLEtat(c.ici('e'), 'inconscient', 1, c.cat, { auteur: null }); c.banc.getState().rompreLEngagement(); return c; }, 0],
   ] as const)('%s : rien', (_nom, jouer, cases) => {
@@ -149,7 +151,7 @@ describe('Le Move de plus de qui se Désengage (CRB 021 l.278)', () => {
     for (const [over, cases] of [[{}, 8], [{ talents: [] }, 0]] as const) {
       const c = face(over);
       c.banc.setState({ battle: { ...c.b(), movementUsed: 3, movedPreAction: true } });
-      parEsquive(c, 'h', 'e', 'reussite');
+      parEsquive(c, 'gagne');
       expect(zone(c)).toBe(cases);
       expect(refusDuMouvement(c.b(), c.ici('h'), 2, c.cat)).toBe(cases ? null : 'mouvementEntrelace');
     }

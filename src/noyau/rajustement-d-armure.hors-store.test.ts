@@ -7,7 +7,7 @@ import { porteHorsDeSaTaille } from '../engine/wearPenalty';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { toBrass } from '../engine/money';
 import type { Combatant, ItemInstance } from '../engine/types';
 

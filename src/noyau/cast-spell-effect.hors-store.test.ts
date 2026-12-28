@@ -9,10 +9,11 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { entreeDeRefus } from '../engine/journal';
+import { incantationEnCours } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -37,10 +38,10 @@ describe('Effet castSpell (#98)', () => {
       return { W, A, E };
     }
 
-    it('route par le MÊME flux standard que `castSpell` direct (héros manuel → `pendingCast` ouvert, jet non résolu)', () => {
+    it('route par le MÊME flux standard que `castSpell` direct (héros manuel → son étape s’ouvre, jet non résolu)', () => {
       const { W, A } = setup();
-      applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: W.id, sort: { id: 'chute' }, targetId: A.id }]);
-      const pc = banc.getState().pendingCast;
+      applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: W.id, spell: { id: 'chute' }, targetId: A.id }]);
+      const pc = incantationEnCours(banc.getState());
       expect(pc).not.toBeNull();
       expect(pc!.casterId).toBe(W.id);
       expect(pc!.targetId).toBe(A.id);
@@ -48,43 +49,43 @@ describe('Effet castSpell (#98)', () => {
       expect(pc!.result).toBeNull(); // jet DIFFÉRÉ (modale influençable) — jamais un jet silencieux
     });
 
-    it('lanceur introuvable → refus journalisé, aucun `pendingCast`', () => {
+    it('lanceur introuvable → refus journalisé, aucune incantation', () => {
       const { A } = setup();
       const avant = banc.getState().journal.length;
-      applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: 'inconnu', sort: { id: 'chute' }, targetId: A.id }]);
-      expect(banc.getState().pendingCast).toBeNull();
+      applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: 'inconnu', spell: { id: 'chute' }, targetId: A.id }]);
+      expect(incantationEnCours(banc.getState())).toBeNull();
       expect(banc.getState().journal.slice(avant)).toEqual([entreeDeRefus({ motif: 'lanceurAbsent', id: 'inconnu' })]);
     });
 
-    it('lanceur ENNEMI (IA) : le jet est auto-roulé (`pendingCast.result` posé), comme un cast d’IA normal', () => {
+    it('lanceur ENNEMI (IA) : le jet est auto-roulé (son étape porte son résultat), comme un cast d’IA normal', () => {
       const { E, A } = setup();
-      applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: E.id, sort: { id: 'chute' }, targetId: A.id }]);
-      const pc = banc.getState().pendingCast;
+      applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: E.id, spell: { id: 'chute' }, targetId: A.id }]);
+      const pc = incantationEnCours(banc.getState());
       expect(pc).not.toBeNull();
       expect(pc!.casterId).toBe(E.id);
       expect(pc!.result).not.toBeNull(); // IA : `jetLancer('incantation')` auto-roulé (même branche que `castSpell` direct, combat/incantation)
     });
 
-    it('mode "forcerLaReussite" EN COMBAT : applique les effets du sort SANS jet, aucun `pendingCast` ouvert', () => {
+    it('mode "forcerLaReussite" EN COMBAT : applique les effets du sort SANS jet, aucune étape ouverte', () => {
       const { W, A } = setup();
       const before = A.wounds.current;
       A.wounds.current = Math.max(0, before - 3);
       const wounded = banc.getState().battle!.combatants.find((c) => c.id === A.id)!.wounds.current;
       applyEffects(banc.getState, banc.setState, [
-        { type: 'castSpell', casterId: W.id, sort: { id: 'benediction-de-guerison' }, targetId: A.id, mode: 'forcerLaReussite' },
+        { type: 'castSpell', casterId: W.id, spell: { id: 'benediction-de-guerison' }, targetId: A.id, mode: 'forcerLaReussite' },
       ]);
-      expect(banc.getState().pendingCast).toBeNull();
+      expect(incantationEnCours(banc.getState())).toBeNull();
       const after = banc.getState().battle!.combatants.find((c) => c.id === A.id)!;
       expect(after.wounds.current).toBe(wounded + 1); // « Bénédiction de Guérison » : +1 PB — appliqué directement (op `heal`)
     });
   });
 
   describe('HORS COMBAT (couture D)', () => {
-    it('un héros du groupe route par `incanterLeSort` (jet réel, `pendingCast` ouvert)', () => {
+    it('un héros du groupe route par `incanterLeSort` (jet réel, étape ouverte)', () => {
       const wiz = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', careerTalent: { id: 'magie-mineure' }, seed: 707 });
-      banc.setState({ party: [wiz], battle: null, pendingCast: null });
-      applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: wiz.id, sort: { id: 'chute' } }]);
-      const pc = banc.getState().pendingCast;
+      banc.setState({ party: [wiz], battle: null, pendingCascade: null });
+      applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: wiz.id, spell: { id: 'chute' } }]);
+      const pc = incantationEnCours(banc.getState());
       expect(pc).not.toBeNull();
       expect(pc!.casterId).toBe(wiz.id);
       expect(pc!.targetId).toBe(wiz.id); // pas de cible fournie → le lanceur (soi)
@@ -92,23 +93,23 @@ describe('Effet castSpell (#98)', () => {
 
     it('un id qui ne désigne ni un acteur ni un personnage de la scène est refusé, sans bataille ouverte', () => {
       const wiz = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', careerTalent: { id: 'magie-mineure' }, seed: 707 });
-      banc.setState({ party: [wiz], battle: null, pendingCast: null, journal: [] });
-      applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: 'pnj-rituel', sort: { id: 'chute' } }]);
-      expect(banc.getState().pendingCast).toBeNull();
+      banc.setState({ party: [wiz], battle: null, pendingCascade: null, journal: [] });
+      applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: 'pnj-rituel', spell: { id: 'chute' } }]);
+      expect(incantationEnCours(banc.getState())).toBeNull();
       expect(banc.getState().battle).toBeNull();
       expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'lanceurAbsent', id: 'pnj-rituel' })]);
     });
 
-    it('mode "forcerLaReussite" HORS COMBAT : applique les effets du sort directement (aucun `pendingCast`)', () => {
+    it('mode "forcerLaReussite" HORS COMBAT : applique les effets du sort directement (aucune étape)', () => {
       const wiz = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', careerTalent: { id: 'magie-mineure' }, seed: 707 });
       const ally = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 13 });
       ally.wounds.current = Math.max(0, ally.wounds.current - 3);
       const before = ally.wounds.current;
-      banc.setState({ party: [wiz, ally], battle: null, pendingCast: null, journal: [] });
+      banc.setState({ party: [wiz, ally], battle: null, pendingCascade: null, journal: [] });
       applyEffects(banc.getState, banc.setState, [
-        { type: 'castSpell', casterId: wiz.id, sort: { id: 'benediction-de-guerison' }, targetId: ally.id, mode: 'forcerLaReussite' },
+        { type: 'castSpell', casterId: wiz.id, spell: { id: 'benediction-de-guerison' }, targetId: ally.id, mode: 'forcerLaReussite' },
       ]);
-      expect(banc.getState().pendingCast).toBeNull();
+      expect(incantationEnCours(banc.getState())).toBeNull();
       const after = banc.getState().party.find((h) => h.id === ally.id)!;
       expect(after.wounds.current).toBe(before + 1);
     });
@@ -116,8 +117,8 @@ describe('Effet castSpell (#98)', () => {
 
   it('sort introuvable → refus journalisé', () => {
     const wiz = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', careerTalent: { id: 'magie-mineure' }, seed: 707 });
-    banc.setState({ party: [wiz], battle: null, pendingCast: null, journal: [] });
-    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: wiz.id, sort: { id: 'inexistant' } }]);
+    banc.setState({ party: [wiz], battle: null, pendingCascade: null, journal: [] });
+    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: wiz.id, spell: { id: 'inexistant' } }]);
     expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'sortAbsent', id: 'inexistant' })]);
   });
 });

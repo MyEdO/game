@@ -25,7 +25,7 @@ import { initialNet } from './etat';
 import { siegeDe } from './sieges';
 import { creerPartie } from './partie';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
-import { pushReveal } from './combatEffects';
+import { pushReveal } from './effets/journal';
 import { suspendActiveCascade } from './cascade';
 import { fenetreDuJeu } from './combatAuto';
 

@@ -7,17 +7,17 @@ import { listeCle } from './collection-cle';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps, nommerNoeud } from './meta';
 import { ref } from './ref';
-import { enumNomme } from './valeurs';
+import { enumNomme } from './valeurs/enums';
 
 /** Le nombre d'hommes d'une troupe. */
 export const nombreDHommesSchema = nommerNoeud(z.number().int().min(1), { nom: 'effectif' });
 
 /** Des hommes d'un même profil, et leur nombre. MSRC 13 l.276-282 ; Lustria 84 l.44-51 */
-export const troupeDeCreaturesSchema = ref('creature', { nombre: nombreDHommesSchema });
+export const troupeDeCreaturesSchema = ref('creature', { count: nombreDHommesSchema });
 
 /** Des hommes en armes, et ce qu'il reste de Blessures à chacun de leurs blessés. LDB 18 l.294-296 */
 const hommesDUnPosteSchema = structureDuDomaine(ref('creature', {
-  nombre: nombreDHommesSchema,
+  count: nombreDHommesSchema,
   blessures: nommerNoeud(z.array(z.number().int().min(0)).min(1).optional(), { nom: 'Blessures restantes des blessés' }),
 }), {
   raison: 'Seuls les postes d’un lieu gardent les Blessures de leurs hommes ; la sauvegarde du lieu les reprend.',

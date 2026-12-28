@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { spells } from '../../data/index';
 import { CODEX } from './registry';
-import type { CodexItem } from './registry';
+import type { CodexItem } from './fiche';
 
 const items = new Map<string, CodexItem>(CODEX.find((c) => c.key === 'spells')!.items.map((i) => [i.id, i]));
 const origineVO = (id: string): string | undefined => (items.get(id)!.meta ?? []).find((f) => f.label === 'Origine VO')?.value;

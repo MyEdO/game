@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
-import { schema } from '../../data/schemas/defs/maneuvers';
+import { schema } from '../../data/schemas/defs/creatures/maneuvers';
 import { composer } from '../../data/schemas/catalogue/catalogue';
 import { BIBLIOTHEQUE } from '../../data/_racines-vivantes.generated';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
@@ -28,6 +28,7 @@ import { footprintN } from '../monde/footprint';
 import { mountMovement } from '../mount';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu, ouvrirLeTourSuivant } from '../ouvertureDuTour.testkit';
+import { attaqueEnCours } from './attaqueEnCours';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const effets = (on: string, op: object) => [{ trigger: 'onHit', on, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } } }];
@@ -37,10 +38,10 @@ const manoeuvre = (id: string, plus: object) => ({
 });
 const FLOT = { kind: 'vomi', activation: 'action', stat: 'capacite-de-tir', difficulty: 'facile', defense: 'esquive', range: { plus: 2 }, effects: SONNE };
 const MANOEUVRES = {
-  soi: manoeuvre('elan-de-test', { mouvement: 'entier' }),
-  melee: manoeuvre('ruade-de-test', { kind: 'morsure', ciblage: 'melee', damage: { plus: 2 }, effects: [], mouvement: 'entier' }),
-  zone: manoeuvre('jet-de-test', { ...FLOT, ciblage: 'zone', range: { plus: 20 }, blast: { plus: 2 }, mouvement: 'entier' }),
-  autour: manoeuvre('flot-de-test', { ...FLOT, ciblage: 'toutAutour', mouvement: 'entier', delaiHeures: 12 }),
+  soi: manoeuvre('elan-de-test', { movement: 'entier' }),
+  melee: manoeuvre('ruade-de-test', { kind: 'morsure', ciblage: 'melee', damage: { plus: 2 }, effects: [], movement: 'entier' }),
+  zone: manoeuvre('jet-de-test', { ...FLOT, ciblage: 'zone', range: { plus: 20 }, blast: { plus: 2 }, movement: 'entier' }),
+  autour: manoeuvre('flot-de-test', { ...FLOT, ciblage: 'toutAutour', movement: 'entier', delaiHeures: 12 }),
   engagee: manoeuvre('hargne-de-test', { ouverte: { kind: 'engaged', auDebutDuTour: true } }),
 };
 poserLeDataset('maneuvers', (livre) => [...livre, ...Object.values(MANOEUVRES)] as never);
@@ -111,13 +112,13 @@ describe('une manœuvre qui prend tout le Mouvement', () => {
     donner(H[0], 'trait-ruade-de-test');
     E[0].pos = { x: 13, y: 10 };
     frapper('ruade-de-test', E[0]);
-    expect([g().pendingAttack ?? null, g().battle!.movementUsed, reluDans(g, H[0]).pos]).toEqual([null, 0, { x: 10, y: 10 }]);
+    expect([attaqueEnCours(g()) ?? null, g().battle!.movementUsed, reluDans(g, H[0]).pos]).toEqual([null, 0, { x: 10, y: 10 }]);
     reluDans(g, E[0]).pos = { x: 11, y: 10 };
     donnerUnTourNeuf(banc, H[0].id, { movementUsed: 1, selectedAttack: undefined });
     expect(fermeture(H[0], 'ruade-de-test')).toEqual(DEPENSE);
     banc.setState({ battle: { ...g().battle!, movementUsed: 0 } });
     frapper('ruade-de-test', E[0]);
-    expect([g().pendingAttack?.targetId, g().battle!.movementUsed]).toEqual([E[0].id, plein(H[0])]);
+    expect([attaqueEnCours(g())?.targetId, g().battle!.movementUsed]).toEqual([E[0].id, plein(H[0])]);
   });
 
   it.each([['en zone', 'jet-de-test'], ['alentour', 'flot-de-test']])('%s : l’étape validée prend le Mouvement et l’Action', (_nom, id) => {
@@ -297,7 +298,7 @@ describe('ce que le schéma refuse', () => {
     ['un sujet que le tour ne pose pas', { ouverte: { kind: 'always' }, ...variante({ ouverte: { kind: 'timeOfDay', phase: 'nuit' } }) }, ['variants.0.ouverte.kind']],
     ['un délai nul', { delaiHeures: 0 }, ['delaiHeures']],
     ['une variante qui étend à tous un Test de l’auteur', { kind: 'technique', ciblage: 'melee', effects: jete, ...variante({ ciblage: 'toutAutour' }) }, ['variants.0.ciblage']],
-    ['la même à une seule cible', { kind: 'technique', ciblage: 'melee', effects: jete, ...variante({ mouvement: 'entier' }) }, []],
+    ['la même à une seule cible', { kind: 'technique', ciblage: 'melee', effects: jete, ...variante({ movement: 'entier' }) }, []],
   ])('%s', (_nom, plus, refus) => {
     expect(juger(manoeuvre('x', plus))).toEqual(refus);
   });

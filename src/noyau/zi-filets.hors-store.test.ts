@@ -50,7 +50,7 @@ function mountBattle(combatants: Combatant[]) {
   seedBattleRng(1);
   banc.setState({ battle: { combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [], zones: [] } as never,
     scene: { ...emptyScene('s', 10, 10), label: 's' },
-    party: [], facing: {}, pendingShipBattery: null });
+    party: [], facing: {} });
   return banc.getState;
 }
 

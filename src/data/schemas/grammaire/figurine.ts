@@ -6,7 +6,9 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { structureDuDomaine } from './interne/domaine';
-import { enumNomme, plageSchema, pointDuPlanSchema } from './valeurs';
+import { enumNomme } from './valeurs/enums';
+import { plageSchema } from './valeurs/plages';
+import { pointDuPlanSchema } from './valeurs/plan';
 
 const DE_LA_GARDE_ROBE = { raison: 'la coupe d’une pièce, les flancs d’un corps de race et la place d’un emblème sur un écu, que seul `garde-robe.json` compose', ticket: 6485 } as const;
 

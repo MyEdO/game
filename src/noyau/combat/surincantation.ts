@@ -1,5 +1,6 @@
 import { maxBy } from '../../engine/pick';
-import type { PendingCast, SortJoue, SupportDuSort } from '../pendings';
+import type { IncantationEnCours } from '../pendings/incantation';
+import type { SortJoue, SupportDuSort } from '../pendings/coup';
 import type { Combatant } from '../../engine/types';
 import { isMagicMissile, coutDuPasDeSurincantation, portDeLaForme, reprouve } from '../../engine/magic';
 import type { SpellLike } from '../../engine/magic';
@@ -10,7 +11,7 @@ import type { OptionDuLancement } from '../../engine/optionsDuLancement';
 import { optionDesignee } from '../../engine/optionsDuChoix';
 import { spellOps, reecrireLesOps } from '../../engine/flowCore';
 import type { faitsDuLieu } from '../faitsDuLieu';
-import type { Formula, FormuleSansTirage } from '../../engine/ops';
+import type { Formula, FormuleSansTirage } from '../../engine/ops/formules';
 import { formesAuChoix } from '../../engine/formesAuChoix';
 import { auDomaineDuLancement } from '../../engine/grimoire';
 import { politiqueDIncantation } from '../../engine/politiqueDIncantation';
@@ -28,7 +29,7 @@ import { lierLesDesDuSort } from './lancer';
 
 /** Axes de Surincantation OUVERTS au lancement `pc` : ceux de CE sort (`overcastAxesFor`), tant que
  *  le gabarit de zone n'est pas posé (`LDB 47 l.15`, `l.28`), aucun pour un Sort lu au grimoire (`CRB 070 l.123`). Lu par la modale et les réglages `incantation.surincantation…`. */
-export function castOvercastAxes(pc: Pick<PendingCast, 'zone' | 'support'>, spell: OvercastSpell & SpellLike, cat: Catalogue = catalogueDuProcessus()): OvercastAxis[] {
+export function castOvercastAxes(pc: Pick<IncantationEnCours, 'zone' | 'support'>, spell: OvercastSpell & SpellLike, cat: Catalogue = catalogueDuProcessus()): OvercastAxis[] {
   return surincantationFermee(pc, cat) ? [] : overcastAxesFor(spell, isMagicMissile(spell), cat);
 }
 
@@ -37,13 +38,13 @@ const luAuGrimoire = (support: SupportDuSort | undefined): boolean => !!support 
 
 /** Le lancement `pc` ne se surincante-t-il plus : gabarit de zone posé (`LDB 47 l.15`, `l.28`), ou lecture au grimoire quand
  *  la règle l'interdit (`CRB 070 l.123`) ? */
-export const surincantationFermee = (pc: Pick<PendingCast, 'zone' | 'support'>, cat: Catalogue): boolean =>
+export const surincantationFermee = (pc: Pick<IncantationEnCours, 'zone' | 'support'>, cat: Catalogue): boolean =>
   !!pc.zone?.center || (!!luAuGrimoire(pc.support) && !politiqueDIncantation('grimoireSurincante', cat));
 
 /** Un geste a changé le budget de Surincantation après une allocation (effet d'Incantation Critique,
  *  jet relancé ou choisi, Contre-sort) : l'allocation retombe à zéro, options comprises, avec ce qui en dérive (cibles
  *  supplémentaires, jets au Tableau ; la forme de la ZdE suit, dérivée de l'allocation). Décision #3059. */
-export function overcastReset(): Partial<PendingCast> {
+export function overcastReset(): Partial<IncantationEnCours> {
   return { overcast: undefined, optionsDeSurincantation: undefined, extraTargetIds: undefined, chosenTableRolls: undefined };
 }
 
@@ -60,7 +61,7 @@ export const optionsEnTrop = (prises: readonly OptionDuLancement[], effects: Flo
   (prises.filter((o) => o.remplace).length > 1 ? 'remplace' : poseEnDouble(effects, propres));
 
 /** Les DR que l'incantation `pc` de `lanceur` dépense en Surincantation : pas des axes, échelle et options prises. HEPG 39 l.13 */
-export const drDeSurincantation = (lanceur: Combatant, pc: Pick<PendingCast, 'overcast' | 'optionsDeSurincantation'>, spell: SpellData, cat: Catalogue): number =>
+export const drDeSurincantation = (lanceur: Combatant, pc: Pick<IncantationEnCours, 'overcast' | 'optionsDeSurincantation'>, spell: SpellData, cat: Catalogue): number =>
   -drRestantsDeSurincantation(coutDuPasDeSurincantation(lanceur, spell, cat), 0, pc.overcast ?? {}, optionsPrises(optionsDuLancement(lanceur, spell, cat), pc.optionsDeSurincantation));
 
 /** La forme que le moteur retient pour le lanceur qu'il conduit : hors celles que son dieu réprouve tant qu'il lui en reste
@@ -79,7 +80,7 @@ export function formeDuMoteur(caster: Combatant, spell: SpellData, cat: Catalogu
  *  LDB 47 l.15-17 ; HEPG 42 l.35), le cap de ses poussées au
  *  choix (`directionDePoussee`, à l'opposé du lanceur par défaut ; VDM 06 l.427), le Domaine de l'objet que lie son Rituel
  *  (`RituelEnCours.domaine` ; VDM 12 l.48), le familier qu'il crée (`RituelEnCours.familier` ; VDM 02 l.507-533). */
-export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<PendingCast, 'effetAuChoix' | 'directionDePoussee' | 'rituel'> = {}, options: readonly (OptionDuLancement & { dAbord?: SpellData['effects'] })[] = []): S & AuxValeursInitiales {
+export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<IncantationEnCours, 'effetAuChoix' | 'directionDePoussee' | 'rituel'> = {}, options: readonly (OptionDuLancement & { dAbord?: SpellData['effects'] })[] = []): S & AuxValeursInitiales {
   const e = spell.effects;
   type Effets = NonNullable<SpellData['effects']>;
   const auLancement = choixDuLancement(e);
@@ -91,41 +92,41 @@ export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<Pendin
   const { domaine, familier } = choix.rituel ?? {};
   const effects = dirige && domaine ? reecrireLesOps(dirige, (o) => {
     if (o.op === 'giveTrapping' && o.objet && !o.objet.spec) return { ...o, objet: { ...o.objet, spec: domaine } };
-    if (o.op === 'naitreLeFamilier' && familier?.creature) return { ...o, creation: { creature: { id: familier.creature }, domaine: { id: domaine }, traits: familier.traits } };
+    if (o.op === 'naitreLeFamilier' && familier?.creature) return { ...o, creation: { creature: { id: familier.creature }, domain: { id: domaine }, traits: familier.traits } };
     return o;
   }) : dirige;
   if (!options.length) return effects === e ? spell : { ...spell, effects };
-  const change: S = Object.assign({ ...spell, effects }, ...options.map((o) => o.sort));
+  const change: S = Object.assign({ ...spell, effects }, ...options.map((o) => o.valeursDuSort));
   const plus = <F extends Formula>(valeur: F, quoi: keyof NonNullable<OptionDuLancement['ajoute']>): F | { sum: (F | FormuleSansTirage)[] } => {
     const ajouts = options.flatMap((o) => o.ajoute?.[quoi] ?? []);
     return ajouts.length ? { sum: [valeur, ...ajouts] } : valeur;
   };
   const { target, duration } = change;
-  const auMur = options.some(({ ajoute }) => ajoute?.lengthMeters !== undefined || ajoute?.largeurM !== undefined || ajoute?.hauteurM !== undefined);
+  const auMur = options.some(({ ajoute }) => ajoute?.longueurM !== undefined || ajoute?.largeurM !== undefined || ajoute?.hauteurM !== undefined);
   return {
     ...change,
     ...(auMur && effects ? { effects: reecrireLesOps(effects, (o) => (o.op !== 'zone' || o.shape !== 'wall' ? o : {
-      ...o, lengthMeters: plus(garanti(o.lengthMeters, 'lengthMeters', 'longueur du mur'), 'lengthMeters'),
+      ...o, longueurM: plus(garanti(o.longueurM, 'longueurM', 'longueur du mur'), 'longueurM'),
       ...(o.largeurM === undefined ? {} : { largeurM: plus(o.largeurM, 'largeurM') }), ...(o.hauteurM ? { hauteurM: { ...o.hauteurM, metres: plus(o.hauteurM.metres, 'hauteurM') } } : {}),
     })) } : {}),
-    ...(target?.kind === 'area' ? { target: { ...target, meters: plus(target.meters, 'zone') } } : {}),
-    ...(target?.kind === 'count' ? { target: { ...target, n: plus(target.n, 'cibles') } } : {}),
-    ...(duration?.kind === 'rounds' || duration?.kind === 'clock' ? { duration: { ...duration, value: plus(duration.value, 'duree') } } : {}),
+    ...(target?.kind === 'area' ? { target: { ...target, metres: plus(target.metres, 'zone') } } : {}),
+    ...(target?.kind === 'count' ? { target: { ...target, n: plus(target.n, 'targets') } } : {}),
+    ...(duration?.kind === 'rounds' || duration?.kind === 'clock' ? { duration: { ...duration, value: plus(duration.value, 'duration') } } : {}),
     initiales: { range: spell.range, target: spell.target, duration: spell.duration },
     ...(options.some((o) => o.attribut) ? { attributs: options.flatMap((o) => o.attribut ?? []) } : {}),
   };
 }
 
-/** Sort effectif d'un pendingCast : au Domaine où `lanceur` le lance (`domaine`, `domaineDuLancement`), sous les choix de `lanceur` (`choixDuLanceur`), les options de Surincantation prises dans
+/** Sort effectif d'une incantation : au Domaine où `lanceur` le lance (`domaine`, `domaineDuLancement`), sous les choix de `lanceur` (`choixDuLanceur`), les options de Surincantation prises dans
  *  son offre (`optionsDuLancement`) comprises, NI d'une lecture au grimoire (`niDuGrimoire` ; LDB 47 l.21 ; `VDM 12 l.647`,
  *  `VDM 02 l.369` ; `CRB 070 l.123`), NI réduit compris (`VDM 02 l.398`), lu sur
  *  son parchemin (ADE II 04 l.420), sans cible ni effet quand il s'inscrit sur un écrit (VDM 12 l.79). */
 export function effectiveSpellOf(
-  pc: Pick<PendingCast, 'spellId' | 'support' | 'domaine' | 'effetAuChoix' | 'directionDePoussee' | 'optionsDeSurincantation' | 'formeChoisie' | 'rituel' | 'desDuSort' | 'epreuvesDesOptions'>, lanceur: Combatant | undefined, cat: Catalogue = catalogueDuProcessus(),
+  pc: Pick<IncantationEnCours, 'spellId' | 'support' | 'domaine' | 'effetAuChoix' | 'directionDePoussee' | 'optionsDeSurincantation' | 'formeChoisie' | 'rituel' | 'desDuSort' | 'epreuvesDesOptions'>, lanceur: Combatant | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): SortJoue | undefined {
   const imprime = entreeDe('spells', pc.spellId, cat);
   if (!imprime) return imprime;
-  const lu = lanceur ? auDomaineDuLancement(lanceur, pc.domaine ? { ...imprime, domainId: { id: pc.domaine } as SpellData['domainId'] } : imprime, cat) : imprime;
+  const lu = lanceur ? auDomaineDuLancement(lanceur, pc.domaine ? { ...imprime, domain: { id: pc.domaine } as SpellData['domain'] } : imprime, cat) : imprime;
   const { support } = pc;
   const cles = pc.optionsDeSurincantation;
   const joue: SortJoue = { ...choixDuLanceur(lu, pc, lanceur && cles?.length ? optionsPrises(optionsDuLancement(lanceur, lu, cat, pc.formeChoisie), cles).map((o) => sousSonEpreuve(o, pc.epreuvesDesOptions?.[o.cle])) : []), ...(pc.desDuSort ? { desDuSort: pc.desDuSort } : {}) };
@@ -133,7 +134,7 @@ export function effectiveSpellOf(
   if (support && !('grimoire' in support)) return { ...joue, lecture: support };
   const spell = support?.inscription ? sortInscrit(lu, support.uid) : joue;
   if (!support?.grimoire || spell.cn == null) return spell;
-  const subject = { id: spell.id, domainId: spell.domainId?.id, kind: spell.isRitual ? ('rituel' as const) : ('sort' as const) };
+  const subject = { id: spell.id, domain: spell.domain?.id, kind: spell.isRitual ? ('rituel' as const) : ('sort' as const) };
   const auGrimoire = (cn: number): number => effectiveCastingNumber(cn, subject, politiqueDIncantation('niDuGrimoire', cat));
   const reduit = spell.ritual?.reduced;
   return { ...spell, cn: auGrimoire(spell.cn), ...(spell.ritual && reduit ? { ritual: { ...spell.ritual, reduced: { ...reduit, cn: auGrimoire(reduit.cn) } } } : {}) };
@@ -141,10 +142,10 @@ export function effectiveSpellOf(
 
 /** L'option `o` une fois son Test tranché : les valeurs et les effets de sa réussite, ou ceux de son échec. HEPG 42 l.247 ; TOS 28 l.97 */
 const sousSonEpreuve = (o: OptionDuLancement, reussie: boolean | undefined): OptionDuLancement & { dAbord?: SpellData['effects'] } => (!o.epreuve || reussie === undefined ? o
-  : reussie ? { ...o, sort: { ...o.sort, ...o.epreuve.sort }, dAbord: o.epreuve.effects } : { ...o, dAbord: o.epreuve.echec });
+  : reussie ? { ...o, valeursDuSort: { ...o.valeursDuSort, ...o.epreuve.valeursDuSort }, dAbord: o.epreuve.effects } : { ...o, dAbord: o.epreuve.echec });
 
 /** La première option prise par l'incantation `pc` dont le Test reste à jeter. HEPG 42 l.95, l.247 */
-export function epreuveDue(pc: PendingCast, caster: Combatant, cat: Catalogue): OptionDuLancement | undefined {
+export function epreuveDue(pc: IncantationEnCours, caster: Combatant, cat: Catalogue): OptionDuLancement | undefined {
   const sort = pc.optionsDeSurincantation?.length ? effectiveSpellOf({ spellId: pc.spellId, domaine: pc.domaine }, caster, cat) : undefined;
   return sort && optionsPrises(optionsDuLancement(caster, sort, cat, pc.formeChoisie), pc.optionsDeSurincantation).find((o) => o.epreuve && pc.epreuvesDesOptions?.[o.cle] === undefined);
 }

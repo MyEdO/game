@@ -1,5 +1,5 @@
 /** Ce qu'un test lit d'une ligne de table de Blessure critique. */
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { hitLocationByShape } from './localisationDuCoup';
 import { critTableKeyFor, jeuDeCritique, resolveCritique, type CriticalResolved, type JeuDeCritique } from './critical';
 import { critiqueDie } from '../data/schemas/catalogue/criticals';

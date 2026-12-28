@@ -7,7 +7,7 @@ import { hasCondition, stacks, COND } from '../engine/conditions';
 import { flowPorteUneOp } from '../engine/flowCore';
 import { makeRNG } from '../engine/dice';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { createHero } from '../engine/character';
 import { findSpellById } from '../data';
 import { testScene } from '../scenes/test-fixture';

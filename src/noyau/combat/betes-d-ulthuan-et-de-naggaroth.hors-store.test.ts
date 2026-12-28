@@ -28,7 +28,7 @@ import { draineCascade } from '../cascade.testkit';
 import { applyCriticalToTarget } from './critique';
 import { buildAiInput } from './vueIA';
 import { checkBattleOver, constaterLesMisesHorsDeCombat } from './finDeCombat';
-import { franchirLeTour } from './enchainement';
+import { franchirLeTour } from './passageDuTour';
 import { chooseEnemyAction } from '../monde/ai';
 import { runCombatHooks } from '../combatHooks';
 import { faitsDeLArmeAdverse, fireTriggers } from '../triggeredEffects';

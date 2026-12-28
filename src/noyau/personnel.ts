@@ -15,7 +15,7 @@ import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { Jeu } from './etat';
 import { enEquipe, enGeole } from './compagnies';
 import { conscienceEnSilence, conscienceTiree } from './conscience';

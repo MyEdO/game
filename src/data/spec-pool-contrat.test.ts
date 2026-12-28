@@ -10,8 +10,8 @@ import activitiesJson from './activities.json';
 import talentsJson from './talents.json';
 import tavernGamesJson from './tavernGames.json';
 import crewRolesJson from './crew-roles.json';
-import { schema as activitiesSchema } from './schemas/defs/activities';
-import { schema as talentsSchema } from './schemas/defs/talents';
+import { schema as activitiesSchema } from './schemas/defs/regles/activities';
+import { schema as talentsSchema } from './schemas/defs/personnages/talents';
 import { versDisque } from './schemas/grammaire/prose';
 import { refOuSpec } from './schemas/grammaire/ref';
 import { SOURCES_DE_SPECS } from './schemas/grammaire/sourcesDeSpecs';
@@ -171,7 +171,7 @@ const fichiersDeDonnees = (dir: string): string[] =>
  */
 describe('L2 #1548 — `refOuSpec` refuse la sentinelle AU PARSE (`ref.ts#SENTINELLE_DE_SPEC`)', () => {
   /** LE nœud du statbloc de créature : `refOuSpec('skill', { value }, 'specOuChoixFacultatifs')`
-   *  (`defs/creatures.ts`, porteur d'EMPLACEMENT) — la sonde porte donc sa `value`. */
+   *  (`defs/creatures/creatures.ts`, porteur d'EMPLACEMENT) — la sonde porte donc sa `value`. */
   const skillRef = refOuSpec('skill', { value: nommerNoeud(z.number().optional(), { nom: 'valeur' }) }, 'specOuChoixFacultatifs');
 
   it('refuse le littéral « au choix » posé en `spec` d’une Compétence spécialisable', () => {

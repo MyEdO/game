@@ -5,7 +5,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { EFFECT_HANDLERS, applyEffects } from './combatEffects';
+import { EFFECT_HANDLERS, applyEffects } from './effets/effets';
 import { createHero } from '../engine/character';
 
 let banc: Banc;

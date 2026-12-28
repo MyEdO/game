@@ -49,7 +49,7 @@ const construireRue = (cat: Catalogue): Scene => buildScene({
     nodes: [{
       id: 'accueil',
       desc: '« Des habits d’un rang au-dessus du vôtre ? Pour la journée, sans questions. »',
-      choices: [
+      choix: [
         { id: 'louer', label: 'Louer des habits de cour pour tous.', when: { kind: 'flag', expr: `!${HABITS}` }, flow: flowFromEffects([
           { type: 'setFlag', flag: HABITS },
           { type: 'ops', on: 'groupe', pendantJours: 1, ops: [{ op: 'statusMod', amount: 0, groupes: ['noble'], plancher: { tier: 'or', standing: 1 } }] },
@@ -70,7 +70,7 @@ const construireSalon = (cat: Catalogue): Scene => buildScene({
   heroStart: [3, 3],
   entities: [
     { id: 'dame', kind: 'personnage', creature: { id: 'humain' }, carrieres: { noble: 1 }, label: 'La dame', pos: { x: 4, y: 3 }, facing: 'O', dialogueId: { id: 'dlg-dame' } },
-    { id: 'cadet', kind: 'personnage', creature: { id: 'humain' }, carrieres: { noble: 1 }, label: 'Le cadet marchand', pos: { x: 4, y: 2 }, facing: 'O', merchant: { archetype: { id: 'magasin-de-luxe' }, settlement: 'ville' } },
+    { id: 'cadet', kind: 'personnage', creature: { id: 'humain' }, carrieres: { noble: 1 }, label: 'Le cadet marchand', pos: { x: 4, y: 2 }, facing: 'O', merchant: { merchantArchetype: { id: 'magasin-de-luxe' }, settlement: 'ville' } },
     { id: 'valet', kind: 'personnage', creature: { id: 'serviteur' }, label: 'Le valet', pos: { x: 4, y: 4 }, facing: 'O', dialogueId: { id: 'dlg-valet' } },
   ],
   triggers: [{ id: 'salon-vers-rue', rect: { x: 0, y: 3, w: 1, h: 1 }, flow: flowFromEffects([{ type: 'transition', scene: { id: RUE } }]) }],
@@ -80,7 +80,7 @@ const construireSalon = (cat: Catalogue): Scene => buildScene({
     nodes: [{
       id: 'accueil',
       desc: '« On vous a laissés entrer. Que voulez-vous ? »',
-      choices: [
+      choix: [
         { id: 'complimenter', label: 'Complimenter la dame sur son salon.', flow: {
           kind: 'test',
           test: { skill: { id: 'charme' }, difficulty: 'intermediaire', label: 'Complimenter la dame', stake: { authored: 'Obtenir un sourire de la dame : sinon elle regarde ailleurs.' }, vsStatus: { tier: 'or', standing: 1 }, vsGroups: ['noble'] },
@@ -93,7 +93,7 @@ const construireSalon = (cat: Catalogue): Scene => buildScene({
   }, {
     id: 'dlg-valet',
     start: { id: 'accueil' },
-    nodes: [{ id: 'accueil', desc: '« Moi, je sers tout le monde. »', choices: [{ id: 'partir', label: 'Le laisser à son plateau.' }] }],
+    nodes: [{ id: 'accueil', desc: '« Moi, je sers tout le monde. »', choix: [{ id: 'partir', label: 'Le laisser à son plateau.' }] }],
   }],
 }, cat);
 

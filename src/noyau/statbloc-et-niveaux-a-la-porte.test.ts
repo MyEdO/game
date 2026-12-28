@@ -24,8 +24,8 @@ const QUADRUPEDE = espece('espece-quadrupede-de-la-fixture-niveaux');
 const CARRIERE = idDeFixtureSousCatalogue('career', 'carriere-de-la-fixture-niveaux', undefined, catalogueDeTest({}));
 
 const niveau = (level: number) => ({
-  id: `${CARRIERE}-${level}`, type: 'careerLevels' as const, label: `Niveau ${level}`, source, career: { id: CARRIERE }, level,
-  skills: [], talents: [], characteristics: [], status: { tier: 'bronze' as const, standing: level }, trappings: [],
+  id: `${CARRIERE}-${level}`, type: 'careerLevels' as const, label: `Niveau ${level}`, source, carriere: { id: CARRIERE }, niveau: level,
+  skills: [], talents: [], characteristics: [], statut: { tier: 'bronze' as const, standing: level }, trappings: [],
 });
 
 const livre = catalogueDeTest({
@@ -36,7 +36,7 @@ const livre = catalogueDeTest({
 describe('le statbloc copié d’un profil du bestiaire rend la fiche du personnage de ce profil (#5762, #5766)', () => {
   const ARME = idDeFixtureSousCatalogue('trapping', 'arme-de-la-fixture-statbloc', undefined, catalogueDeTest({}));
   const profil = (id: string, traits: CreatureData['traits'], B: number, species: typeof RACE): EntreeVivante<CreatureData> => ({
-    id, type: 'creatures', label: `Profil ${id}`, source, title: null, folder: null,
+    id, type: 'creatures', label: `Profil ${id}`, source, titre: null, folder: null,
     char: { M: 4, 'capacite-de-combat': 35, 'capacite-de-tir': null, force: 45, endurance: 30, initiative: 30, agilite: 30, dexterite: null, intelligence: 20, 'force-mentale': 20, sociabilite: null, B },
     traits, optionals: [],
     skills: [{ id: 'competence-de-force-de-la-fixture', value: 60 }, { id: 'competence-a-specialites-de-la-fixture', choix: true, value: 50 }],
@@ -114,7 +114,7 @@ describe('le statbloc copié d’un profil du bestiaire rend la fiche du personn
 
 describe('niveaux d’une carrière à la porte, sous le catalogue passé', () => {
   it('suivent le catalogue passé, dans l’ordre des niveaux, et non celui du processus', () => {
-    expect(levelsForCareer(CARRIERE, livre).map((l) => l.level)).toEqual([1, 2]);
+    expect(levelsForCareer(CARRIERE, livre).map((l) => l.niveau)).toEqual([1, 2]);
     expect(levelsForCareer(CARRIERE, catalogueDuProcessus())).toEqual([]);
   });
 });

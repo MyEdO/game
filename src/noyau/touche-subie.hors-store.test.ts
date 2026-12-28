@@ -7,7 +7,7 @@ import { issueDeMarge } from '../engine/issueDeTest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { appliquerLaManoeuvreSurCible } from './combatManeuvers';
 import { resolveWeaponArea, areaTargets } from './combatArea';
 import { createHero } from '../engine/character';

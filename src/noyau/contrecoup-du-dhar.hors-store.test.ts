@@ -16,14 +16,16 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import type { Scene } from './monde/scene';
 import { corruptionsDues } from './corruptionDue.testkit';
+import { idDeLIncantation, incantationPosee, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const DE = { talents: 'talent-du-noir', phenomene: 'lieu-du-neuf' };
 /** Le Domaine A est le Vent noir ; le Domaine B se focalise par lui ; le Domaine C n'a rien de lui. */
-const DOMAINE_C = { ...DOMAINE_A, id: 'domaine-c-de-test', label: 'Domaine Vent C', wind: 'Vent C' };
-const SORT_C = { ...SORT_A, id: 'sort-c-de-test', label: 'Sort C', domainId: { id: DOMAINE_C.id } as never };
+const DOMAINE_C = { ...DOMAINE_A, id: 'domaine-c-de-test', label: 'Domaine Vent C', ventDeMagie: 'Vent C' };
+const SORT_C = { ...SORT_A, id: 'sort-c-de-test', label: 'Sort C', domain: { id: DOMAINE_C.id } as never };
 const NOIR_5E = {
   toutesMajeuresSauf: ['diction-instinctive'], composantSansEffet: true,
-  chiffres: [{ quand: { unites: 8 }, ops: [{ op: 'corruption', amount: 1 }], imparfaite: 'majeure' }],
+  chiffres: [{ resultat: { unites: 8 }, ops: [{ op: 'corruption', amount: 1 }], imparfaite: 'majeure' }],
 } as const;
 
 let fond: Catalogue;
@@ -42,7 +44,7 @@ function catalogue(coeur: '4e' | '5e' = '4e'): Catalogue {
       ...livre['arcane-phenomena.json']!,
       phenomena: [...livre['arcane-phenomena.json']!.phenomena, {
         id: DE.phenomene, label: 'Lieu du neuf', kind: 'site', source: { book: 'livre-de-base', page: 1 }, desc: 'Lieu de test.',
-        chiffres: [{ quand: { contient: 9 }, imparfaite: 'mineure', ops: [{ op: 'grantTalent', talent: { id: 'empreint-de-magie' }, durationRounds: 1 }] }],
+        chiffres: [{ resultat: { contient: 9 }, imparfaite: 'mineure', ops: [{ op: 'grantTalent', talent: { id: 'empreint-de-magie' }, durationRounds: 1 }] }],
       }],
     } as never,
   });
@@ -63,7 +65,7 @@ function poser(c: Combatant, { autres = [], enCombat = false, lieu }: { autres?:
   const tous = [c, ...autres];
   banc.setState({
     mode: 'exploration', enSceneDepuis: 0, scene: { ...SCENE, ...(lieu ? { magie: { phenomena: [{ id: lieu }] } } : {}) } as never,
-    party: tous.filter((x) => x.kind === 'heros'), pendingCascade: null, suspendedCascades: [], pendingCast: null, pendingLogQueue: [], journal: [], flags: {},
+    party: tous.filter((x) => x.kind === 'heros'), pendingCascade: null, suspendedCascades: [], pendingLogQueue: [], journal: [], flags: {},
     battle: enCombat ? { combatants: tous, order: tous.map((x) => x.id), turn: 0, round: 1, log: [], over: null, movementUsed: 0, movedPreAction: false, acted: false } as never : null,
   });
 }
@@ -79,12 +81,12 @@ function ouvert() {
 type Pose = Parameters<typeof poser>[1];
 function incanter(de: number, sort: string, c = mage(), pose?: Pose) {
   poser(c, pose);
-  if (pose?.enCombat) banc.setState({ pendingCast: { casterId: 'w', targetId: 'w', spellId: sort, missile: false, result: null } });
+  if (pose?.enCombat) banc.setState({ ...incantationPosee({ casterId: 'w', targetId: 'w', spellId: sort, missile: false, result: null }) });
   else g().incanterLeSort('w', sort, 'w');
-  g().jetLancer('incantation');
-  g().jetImposerLeResultat('incantation', de);
-  if (g().pendingCast?.result?.isCritical) g().jetRegler('incantation', 'effetCritique', 'ineluctable');
-  g().jetValider('incantation');
+  jeterLIncantation(g());
+  g().jetImposerLeResultat('cascade', de, idDeLIncantation(g()));
+  if (incantationEnCours(g())?.result?.isCritical) g().jetRegler('cascade', 'effetCritique', 'ineluctable', idDeLIncantation(g()));
+  g().jetValider('cascade');
   return ouvert();
 }
 function focaliser(de: number, sort: string, c = mage(), pose?: Pose) {
@@ -160,9 +162,9 @@ describe('la zone (EDOC 13 l.232)', () => {
     poser(mage());
     banc.setState({ flags: { corruption: true } });
     g().incanterLeSort('w', SORT_A.id, 'w');
-    g().jetLancer('incantation');
-    g().jetImposerLeResultat('incantation', 18);
-    g().jetValider('incantation');
+    jeterLIncantation(g());
+    g().jetImposerLeResultat('cascade', 18, idDeLIncantation(g()));
+    g().jetValider('cascade');
     expect(ouvert()).toEqual(DU_LANCEUR('majeure'));
   });
 });

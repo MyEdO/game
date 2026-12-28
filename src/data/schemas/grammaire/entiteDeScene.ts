@@ -8,7 +8,8 @@ import { estIdDEtiquetteDObjet, sortDeLEtiquette } from '../../../lib/entityId';
 import { listeCle } from './collection-cle';
 import { nommerChamps, type MetaDesChamps } from './meta';
 import { idDe, ref } from './ref';
-import { cell2Schema, dir8Schema, enumNomme, pointDuPlanSchema } from './valeurs';
+import { cell2Schema, pointDuPlanSchema } from './valeurs/plan';
+import { dir8Schema, enumNomme } from './valeurs/enums';
 
 /** Rôle d'une entité de scène. `personnage` = tout être animé (apparence libre via `ref` +
  *  dialogue/quête optionnel), au combat (encounters) comme à l'interaction (dialogueId). */

@@ -81,7 +81,7 @@ function main() {
   const racine = racineDExtraction(sortieMarkerDe(cle))
   const pages = restituerPages(pagesDeMarker(mdsDeMarker(racine)), pagesDeMarker(mdsDeRestitutions(racine)))
   const niveaux = [...new Set(signets.map(([n]) => n))].sort((a, b) => a - b)
-  const mesures = niveaux.map((niveau) => ({ niveau, ...listeDesSignets(signets, pages, niveau, livre.language === 'VF' ? 'Couverture' : 'Cover') }))
+  const mesures = niveaux.map((niveau) => ({ niveau, ...listeDesSignets(signets, pages, niveau, livre.langue === 'VF' ? 'Couverture' : 'Cover') }))
   for (const m of mesures) console.error(`niveau ${m.niveau} : ${m.retenus - m.sansTitre.length}/${m.retenus} signets à titre retrouvé, ${m.fichiers.length} fichiers`)
   const niveau = opt('--niveau') === null ? profondeurParDefaut(mesures) : Number(opt('--niveau'))
   const choisie = mesures.find((m) => m.niveau === niveau)

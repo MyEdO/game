@@ -56,7 +56,7 @@
                     "kind": "compare",
                     "subject": {
                       "who": "target",
-                      "condition": "sonne"
+                      "etat": "sonne"
                     },
                     "op": ">",
                     "value": 0
@@ -65,7 +65,7 @@
                     "kind": "compare",
                     "subject": {
                       "who": "target",
-                      "condition": "inconscient"
+                      "etat": "inconscient"
                     },
                     "op": ">",
                     "value": 0
@@ -88,7 +88,7 @@
               "ops": [
                 {
                   "op": "endPsych",
-                  "type": {
+                  "psychType": {
                     "id": "frenesie"
                   }
                 },
@@ -105,7 +105,7 @@
       },
       {
         "trigger": "onGainCondition",
-        "condition": "sonne",
+        "etat": "sonne",
         "on": "soi",
         "flow": {
           "kind": "si",
@@ -124,7 +124,7 @@
               "ops": [
                 {
                   "op": "endPsych",
-                  "type": {
+                  "psychType": {
                     "id": "frenesie"
                   }
                 },
@@ -141,7 +141,7 @@
       },
       {
         "trigger": "onGainCondition",
-        "condition": "inconscient",
+        "etat": "inconscient",
         "on": "soi",
         "flow": {
           "kind": "si",
@@ -160,7 +160,7 @@
               "ops": [
                 {
                   "op": "endPsych",
-                  "type": {
+                  "psychType": {
                     "id": "frenesie"
                   }
                 },
@@ -237,7 +237,7 @@
                         "kind": "compare",
                         "subject": {
                           "who": "target",
-                          "condition": "sonne"
+                          "etat": "sonne"
                         },
                         "op": ">",
                         "value": 0
@@ -246,7 +246,7 @@
                         "kind": "compare",
                         "subject": {
                           "who": "target",
-                          "condition": "inconscient"
+                          "etat": "inconscient"
                         },
                         "op": ">",
                         "value": 0
@@ -272,7 +272,7 @@
                       "ops": [
                         {
                           "op": "endPsych",
-                          "type": {
+                          "psychType": {
                             "id": "frenesie"
                           }
                         }
@@ -312,7 +312,7 @@
           },
           {
             "trigger": "onGainCondition",
-            "condition": "sonne",
+            "etat": "sonne",
             "on": "soi",
             "flow": {
               "kind": "si",
@@ -334,7 +334,7 @@
                       "ops": [
                         {
                           "op": "endPsych",
-                          "type": {
+                          "psychType": {
                             "id": "frenesie"
                           }
                         }
@@ -374,7 +374,7 @@
           },
           {
             "trigger": "onGainCondition",
-            "condition": "inconscient",
+            "etat": "inconscient",
             "on": "soi",
             "flow": {
               "kind": "si",
@@ -396,7 +396,7 @@
                       "ops": [
                         {
                           "op": "endPsych",
-                          "type": {
+                          "psychType": {
                             "id": "frenesie"
                           }
                         }
@@ -440,7 +440,7 @@
         "pasDeGainDElan": null,
         "saufAllies": null,
         "testUniqueAuPlusHaut": null,
-        "cibles": null,
+        "targets": null,
         "endedByOtherPsych": null,
         "immuneToFromTarget": null,
         "enversLaCibleToujours": null,
@@ -448,7 +448,7 @@
           "degatsEnPlus": [
             {
               "canal": "melee",
-              "degats": 1
+              "damage": 1
             }
           ]
         },
@@ -558,7 +558,7 @@
         "pasDeGainDElan": true,
         "saufAllies": true,
         "testUniqueAuPlusHaut": true,
-        "cibles": null,
+        "targets": null,
         "endedByOtherPsych": null,
         "immuneToFromTarget": null,
         "enversLaCibleToujours": null,
@@ -678,7 +678,7 @@
         "pasDeGainDElan": null,
         "saufAllies": true,
         "testUniqueAuPlusHaut": true,
-        "cibles": null,
+        "targets": null,
         "endedByOtherPsych": null,
         "immuneToFromTarget": null,
         "enversLaCibleToujours": null,
@@ -728,7 +728,7 @@
     "type": "psychology",
     "label": "Animosité",
     "icon": "drapeau/hostilite",
-    "cibles": [
+    "targets": [
       "groupe",
       "individu"
     ],
@@ -802,7 +802,7 @@
       },
       {
         "trigger": "onGainCondition",
-        "condition": "sonne",
+        "etat": "sonne",
         "on": "soi",
         "flow": {
           "kind": "effet",
@@ -812,7 +812,7 @@
             "ops": [
               {
                 "op": "endPsych",
-                "type": {
+                "psychType": {
                   "id": "animosite"
                 }
               }
@@ -822,7 +822,7 @@
       },
       {
         "trigger": "onGainCondition",
-        "condition": "inconscient",
+        "etat": "inconscient",
         "on": "soi",
         "flow": {
           "kind": "effet",
@@ -832,7 +832,7 @@
             "ops": [
               {
                 "op": "endPsych",
-                "type": {
+                "psychType": {
                   "id": "animosite"
                 }
               }
@@ -905,7 +905,7 @@
         "pasDeGainDElan": null,
         "saufAllies": null,
         "testUniqueAuPlusHaut": null,
-        "cibles": [
+        "targets": [
           "groupe",
           "individu"
         ],
@@ -952,7 +952,7 @@
     "type": "psychology",
     "label": "Haine",
     "icon": "drapeau/hostilite",
-    "cibles": [
+    "targets": [
       "groupe",
       "individu"
     ],
@@ -1026,7 +1026,7 @@
       },
       {
         "trigger": "onGainCondition",
-        "condition": "inconscient",
+        "etat": "inconscient",
         "on": "soi",
         "flow": {
           "kind": "effet",
@@ -1036,7 +1036,7 @@
             "ops": [
               {
                 "op": "endPsych",
-                "type": {
+                "psychType": {
                   "id": "haine"
                 }
               }
@@ -1109,7 +1109,7 @@
         "pasDeGainDElan": null,
         "saufAllies": null,
         "testUniqueAuPlusHaut": null,
-        "cibles": [
+        "targets": [
           "groupe",
           "individu"
         ],
@@ -1159,7 +1159,7 @@
     "type": "psychology",
     "label": "Préjugé",
     "icon": "drapeau/hostilite",
-    "cibles": [
+    "targets": [
       "groupe",
       "individu"
     ],
@@ -1227,7 +1227,7 @@
       },
       {
         "trigger": "onGainCondition",
-        "condition": "sonne",
+        "etat": "sonne",
         "on": "soi",
         "flow": {
           "kind": "effet",
@@ -1237,7 +1237,7 @@
             "ops": [
               {
                 "op": "endPsych",
-                "type": {
+                "psychType": {
                   "id": "prejuge"
                 }
               }
@@ -1247,7 +1247,7 @@
       },
       {
         "trigger": "onGainCondition",
-        "condition": "inconscient",
+        "etat": "inconscient",
         "on": "soi",
         "flow": {
           "kind": "effet",
@@ -1257,7 +1257,7 @@
             "ops": [
               {
                 "op": "endPsych",
-                "type": {
+                "psychType": {
                   "id": "prejuge"
                 }
               }
@@ -1276,7 +1276,7 @@
     "type": "psychology",
     "label": "Amour",
     "icon": "drapeau/attachement",
-    "cibles": [
+    "targets": [
       "individu"
     ],
     "descRef": {
@@ -1328,7 +1328,7 @@
     "type": "psychology",
     "label": "Camaraderie",
     "icon": "drapeau/attachement",
-    "cibles": [
+    "targets": [
       "groupe",
       "individu"
     ],
@@ -1378,7 +1378,7 @@
     "type": "psychology",
     "label": "Phobie",
     "icon": "drapeau/peur",
-    "cibles": [
+    "targets": [
       "groupe",
       "individu"
     ],
@@ -1441,7 +1441,7 @@
         "pasDeGainDElan": null,
         "saufAllies": null,
         "testUniqueAuPlusHaut": null,
-        "cibles": [
+        "targets": [
           "groupe",
           "individu"
         ],

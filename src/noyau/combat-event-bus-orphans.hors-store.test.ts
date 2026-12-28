@@ -4,7 +4,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { type EntreeDuJournal } from '../engine/journal';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { emitCombatEvent } from './combatEvents';
-import { applyCoupCritiqueSec } from './combat/enchainement';
+import { applyCoupCritiqueSec } from './combat/critiquesDuCoup';
 import { instantaneAvantLeCoup } from './combat/critique';
 import { traits } from '../data';
 import { setDataset } from '../data/overrides';

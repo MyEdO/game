@@ -3,6 +3,7 @@
  * (CRB 021 l.652), la réussite d'office contre une menace (CRB 021 l.514 ; LDB 10 l.1016-1020), l'objet prévu
  * (CRB 021 l.740 ; LDB 10) et les Blessures guéries en plus (CRB 021 l.534). #7376
  */
+import { poserLIssue, soinTenu, validerLeSoin } from './soin.testkit';
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -13,7 +14,7 @@ import { poserLEtat } from '../engine/conditions';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { issuesOffertes } from '../engine/issueDeSeance';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { toBrass, fromBrass } from '../engine/money';
@@ -30,7 +31,7 @@ import { battleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
 import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { reluDans } from './combatDeTest.testkit';
-import { applyEffects, runFlow } from './combatEffects';
+import { applyEffects, runFlow } from './effets/effets';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { catalogueDuDuel, combatDeLElan, herosDeLElan } from './elanDuDuel.testkit';
 import { initialNet, type Jeu } from './etat';
@@ -40,10 +41,12 @@ import { testFlow } from './monde/flow';
 import { intentAllowedFor } from './netOwnership';
 import { objetsPrevusEnVue, refusDeLObjetPrevu } from './objetPrevu';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { rollLine } from './ligneDeJet';
-import { viseeDuSoinDeclare } from './rollFlowSpecs';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { corruptionDue } from './corruptionDue.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -65,7 +68,7 @@ const heros = (over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => 
 };
 const seul = (catalogue: Catalogue, h: Combatant = heros(), etat: Partial<Jeu> = {}): Banc => {
   const b = ouvrirLeBanc({ catalogue });
-  b.setState({ party: [h], battle: null, mode: 'exploration', journal: [], pendingTest: null, ...etat });
+  b.setState({ party: [h], battle: null, mode: 'exploration', journal: [], pendingCascade: null, ...etat });
   return b;
 };
 const usages = (b: Banc, i = 0): Record<string, number> | undefined => b.getState().party[i].usagesDeSeance;
@@ -83,11 +86,11 @@ describe('le Test sans modificateur négatif (CRB 021 l.652)', () => {
   const jouer = (coeur: Coeur, leve: boolean, difficulty: Difficulty, de: number, h = heros()) => {
     const b = seul(catAvec(SANS_MALUS, coeur), h);
     ouvrirLeTest(b, difficulty);
-    if (leve) b.getState().jetJouerSansMalus('test');
+    if (leve) b.getState().jetJouerSansMalus('cascade', idDuTest(b.getState()));
     const annonce = ligneDuJet(b);
     imposerLesD100(de);
-    b.getState().jetLancer('test');
-    const p = b.getState().pendingTest!;
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
+    const p = testOuvert(b.getState())!;
     return { cible: annonce.cible, dit: annonce.sources?.map((s) => s.sens) ?? [], sl: p.sl, success: p.success, b };
   };
 
@@ -103,36 +106,36 @@ describe('le Test sans modificateur négatif (CRB 021 l.652)', () => {
   it('un Test que rien ne pénalise ne prend pas l’usage : le verbe se ferme et le geste est refusé', () => {
     const b = seul(catAvec(SANS_MALUS));
     ouvrirLeTest(b, 'accessible');
-    expect(fermeturesDuFlux(b.getState(), 'test').jouerSansMalus).toBe('sansMalusALever');
-    expect(ditParLeGeste(b, () => b.getState().jetJouerSansMalus('test')).refus).toEqual({ motif: 'jetFerme', fermeture: 'sansMalusALever' });
+    expect(fermeturesDuFlux(b.getState(), 'cascade', idDuTest(b.getState())).jouerSansMalus).toBe('sansMalusALever');
+    expect(ditParLeGeste(b, () => b.getState().jetJouerSansMalus('cascade', idDuTest(b.getState()))).refus).toEqual({ motif: 'jetFerme', fermeture: 'sansMalusALever' });
     expect(usages(b)).toBeUndefined();
   });
 
   it('sans le Talent, le verbe n’est pas offert ; le dé tombé, il est trop tard', () => {
     const sans = seul(catAvec(SANS_MALUS), heros({ talents: [] }));
     ouvrirLeTest(sans);
-    expect(fermeturesDuFlux(sans.getState(), 'test').jouerSansMalus).toBe('nonOffert');
+    expect(fermeturesDuFlux(sans.getState(), 'cascade', idDuTest(sans.getState())).jouerSansMalus).toBe('nonOffert');
     const { b } = jouer('5e', false, 'difficile', 23);
-    expect(fermeturesDuFlux(b.getState(), 'test').jouerSansMalus).toBe('jetLance');
+    expect(fermeturesDuFlux(b.getState(), 'cascade', idDuTest(b.getState())).jouerSansMalus).toBe('jetLance');
   });
 
   it('une fois par séance : l’usage se dit, se sauvegarde, ferme le Test suivant, et la séance neuve le rend', () => {
     const { b } = jouer('5e', true, 'difficile', 23);
     expect(b.getState().journal.filter((e) => e.sorte === 'usageDeSeance')).toHaveLength(1);
-    expect(fermeturesDuFlux(b.getState(), 'test').jouerSansMalus).toBe('jetLance');
-    b.getState().jetValider('test');
+    expect(fermeturesDuFlux(b.getState(), 'cascade', idDuTest(b.getState())).jouerSansMalus).toBe('jetLance');
+    b.getState().jetValider('cascade');
     const { catalogue } = b.getState();
     chargerSurLeBanc(b, sauverLeBanc(b));
     expect(usages(b)).toEqual({ [TALENT]: 1 });
     b.setState({ catalogue });
     ouvrirLeTest(b);
-    expect(fermeturesDuFlux(b.getState(), 'test').jouerSansMalus).toBe('usageDeSeancePris');
-    b.getState().jetLancer('test');
-    b.getState().jetValider('test');
+    expect(fermeturesDuFlux(b.getState(), 'cascade', idDuTest(b.getState())).jouerSansMalus).toBe('usageDeSeancePris');
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
+    b.getState().jetValider('cascade');
     b.getState().restaurerLaFortune();
     expect(usages(b)).toBeUndefined();
     ouvrirLeTest(b);
-    expect(fermeturesDuFlux(b.getState(), 'test').jouerSansMalus).toBeNull();
+    expect(fermeturesDuFlux(b.getState(), 'cascade', idDuTest(b.getState())).jouerSansMalus).toBeNull();
   });
 
   it('l’usage pris pendant une rencontre reste pris au sortir d’elle', () => {
@@ -146,16 +149,7 @@ describe('le Test sans modificateur négatif (CRB 021 l.652)', () => {
     const b = seul(catAvec(SANS_MALUS));
     ouvrirLeTest(b);
     const s: Jeu = { ...b.getState(), net: { ...initialNet(), mode: 'hote', seats: [0, 1], ownership: { H: 1 } } as Jeu['net'] };
-    expect([0, 1].map((siege) => intentAllowedFor(s, siege, 'jetJouerSansMalus', ['test']))).toEqual([false, true]);
-  });
-
-  it('les chances du soin annoncé en tiennent compte', () => {
-    const b = seul(catAvec(SANS_MALUS));
-    const soinA = (difficulty: 'difficile' | 'intermediaire') => ({ healerId: 'H', targetId: 'H', mode: 'blessures', test: 'guerison', bandages: false, skillValue: 40, difficulty, ligne: rollLine({ difficulty, valeur: 40 }, b.getState().catalogue), intBonus: 3, roll: null }) as unknown as NonNullable<Jeu['pendingHeal']>;
-    const soin = soinA('difficile');
-    const chances = (p: typeof soin & { sansMalus?: true }) => viseeDuSoinDeclare({ ...b.getState(), pendingHeal: p }, p).chances;
-    expect(chances({ ...soin, sansMalus: true })).toBeCloseTo(chances(soinA('intermediaire')));
-    expect(chances(soin)).toBeLessThan(chances({ ...soin, sansMalus: true }));
+    expect([0, 1].map((siege) => intentAllowedFor(s, siege, 'jetJouerSansMalus', ['cascade', idDuTest(s)]))).toEqual([false, true]);
   });
 
   describe('à l’attaque, dont les modificateurs de DR se comptent après le dé', () => {
@@ -169,13 +163,13 @@ describe('le Test sans modificateur négatif (CRB 021 l.652)', () => {
       const order = [H.id, E.id];
       b.setState({ battle: { ...b.getState().battle!, order, baseOrder: order, turn: 0 } });
       cliquerSurLeCombattant(b.getState, E.id, { confirm: true });
-      b.getState().jetRegler('attaque', 'localisation', 'tete');
-      expect(b.getState().pendingAttack?.location, 'prémisse : la Tête visée').toBe('tete');
-      if (leve) b.getState().jetJouerSansMalus('attaque');
+      b.getState().jetRegler('cascade', 'localisation', 'tete', idDeLAttaque(b.getState()));
+      expect(attaqueEnCours(b.getState())?.location, 'prémisse : la Tête visée').toBe('tete');
+      if (leve) b.getState().jetJouerSansMalus('cascade', idDeLAttaque(b.getState()));
       const { cible } = ligneDuJet(b);
       imposerLesD100(31, 99);
-      b.getState().jetLancer('attaque');
-      const r = b.getState().pendingAttack?.result ?? b.getState().pendingDefense?.result;
+      lancerLAttaque(b.getState());
+      const r = attaqueEnCours(b.getState())?.result ?? defenseEnCours(b.getState())?.result;
       return { cible, usages: reluDans(b.getState, H).usagesDeSeance, sl: garanti(r?.attackerDetail, H.id, 'jet d’attaque').sl };
     };
     it('viser la Tête ne coûte plus rien', () => {
@@ -203,10 +197,10 @@ describe('la réussite d’office contre une menace, prise avant le jet (CRB 021
     const b = seul(cat, immunise());
     contre(b, SPEC);
     imposerLesD100(72);
-    b.getState().jetLancer('test');
-    expect(b.getState().pendingTest?.roll, 'sans l’usage, aucun Avantage').toBe(72);
-    b.getState().jetValider('test');
-    const exposer = () => applyEffects(b.getState, b.setState, [{ type: 'corruptionExposure', level: 'majeure', nature: 'physique', heroId: 'H' }]);
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
+    expect(testOuvert(b.getState())?.roll, 'sans l’usage, aucun Avantage').toBe(72);
+    b.getState().jetValider('cascade');
+    const exposer = () => applyEffects(b.getState, b.setState, [{ type: 'corruptionExposure', niveau: 'majeure', nature: 'physique', heroId: 'H' }]);
     exposer();
     contreLaMenace(b);
     b.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', corruptionDue(b.getState())!.heroId);
@@ -216,19 +210,19 @@ describe('la réussite d’office contre une menace, prise avant le jet (CRB 021
     expect(b.getState().party[0].corruption, 'Majeure à +0 DR : CRB 043 l.40').toBe(2);
     contre(b, SPEC);
     imposerLesD100(72);
-    b.getState().jetLancer('test');
-    expect(b.getState().pendingTest?.roll, '72 se lit 27').toBe(27);
-    b.getState().jetValider('test');
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
+    expect(testOuvert(b.getState())?.roll, '72 se lit 27').toBe(27);
+    b.getState().jetValider('cascade');
     contre(b, 'poison');
     imposerLesD100(72);
-    b.getState().jetLancer('test');
-    expect(b.getState().pendingTest?.roll, 'une autre menace').toBe(72);
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
+    expect(testOuvert(b.getState())?.roll, 'une autre menace').toBe(72);
   });
 
   it('le dé tombé, il est trop tard ; au moment « à tout moment » du LDB, l’échec se rattrape', () => {
     const essai = (catalogue: Catalogue) => {
       const b = seul(catalogue, immunise());
-      applyEffects(b.getState, b.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: 'H' }]);
+      applyEffects(b.getState, b.setState, [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: 'H' }]);
       contreLaMenace(b);
       imposerLesD100(98);
       b.getState().jetLancer('cascadeEnBande', corruptionDue(b.getState())!.heroId);
@@ -368,12 +362,13 @@ describe('les Blessures guéries en plus par Test (CRB 021 l.534)', () => {
   const cat = catAvec({ guerisonEnPlus: 2 });
   const GUERISON = [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }] as never;
   const soigner = (healerId: 'H' | 'A', success: boolean) => {
-    const b = seul(cat, heros({ wounds: blessuresDeBase(20, 5), skills: GUERISON }));
-    const autre = combattantDeTest({ id: 'A', kind: 'heros', skills: GUERISON });
-    b.setState({ party: [b.getState().party[0], autre], pendingHeal: {
-      healerId, targetId: 'H', mode: 'blessures', test: 'guerison', bandages: false, skillValue: 60, intBonus: 3, difficulty: 'intermediaire', roll: 20, target: 60, success: verdictFixe(success), sl: drFixe(success ? 2 : -2),
-    } as never });
-    b.getState().jetValider('soins');
+    const b = seul(cat, heros({ wounds: blessuresDeBase(20, 5), skills: healerId === 'H' ? GUERISON : [] }));
+    const bandages = garanti(itemFromTrappingById('bandages', idsDeTest), 'bandages', 'Bandages');
+    const autre = combattantDeTest({ id: 'A', kind: 'heros', skills: healerId === 'A' ? GUERISON : [], items: [bandages] });
+    b.setState({ party: [b.getState().party[0], autre], medic: { patientId: 'H' } });
+    poserLIssue(b, { roll: 20, success: verdictFixe(success), sl: drFixe(success ? 2 : -2) });
+    expect(soinTenu(b.getState())?.healerId).toBe(healerId);
+    validerLeSoin(b);
     return b.getState().party[0].wounds.current - 5;
   };
   it('le porteur qui se soigne lui-même en guérit deux de plus ; soigné par un autre, non ; à l’échec, rien', () => {

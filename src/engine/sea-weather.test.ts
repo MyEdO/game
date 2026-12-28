@@ -29,7 +29,7 @@ const modManoeuvre = (mod: number) => ({ mod, skills: ['commandement', 'orientat
 const navigation = navigationDeTest(source);
 const catMeteo = catalogueDeTest({
   ...NAVIGATION_DE_TEST,
-  'books.json': [{ id: source.book, type: 'books', label: 'Météo de test', abbr: 'TEST', language: 'VF', folder: null }],
+  'books.json': [{ id: source.book, type: 'books', label: 'Météo de test', abbr: 'TEST', langue: 'VF', folder: null }],
   'sea-navigation.json': navigation,
   'trappings.json': [...navigation.longsVoyages.vivresDeCale, navigation.longsVoyages.tonneauDeCale].map(({ id }) => ({
     id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null,
@@ -40,7 +40,7 @@ const catMeteo = catalogueDeTest({
     group: 'Voyage', kind: 'param', default: 3, min: 2, max: 3, source,
   }],
   'weather.json': {
-    type: 'weather', id: 'weather', label: 'Météo de test', seasons: [], physicalTestChars: [], conditions: [],
+    type: 'weather', id: 'weather', label: 'Météo de test', saisons: [], physicalTestChars: [], conditions: [],
     temperatures: [
       { ...axe('caniculaire'), testEveryHours: 2, difficulty: 'intermediaire', exposure: 'chaleur', litresParJour: 4 },
       { ...axe('chaude'), testEveryHours: 4, difficulty: 'accessible', exposure: 'chaleur', litresParJour: 3 },

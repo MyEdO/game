@@ -1,12 +1,11 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { Jeu } from './etat';
-import { castSpell, isDispellableCast, openCastCascade, refusDeSUnir } from './combat/incantation';
+import { castSpell, isDispellableCast, refusDeSUnir, ouvrirLIncantation } from './combat/incantation';
 import { contreSortAttendu, counterspellCandidates } from './combat/contreSort';
 import { refusDeDefenseReactive } from './combat/defense';
 import { cannotDefend, poserLEtat } from '../engine/conditions';
-import { unarmedWeapon } from '../engine/items';
+import { unarmedWeapon } from '../engine/items/mainsNues';
 import { effectivelyHostile } from '../engine/relations';
 import type { SpellLike } from '../engine/magic';
 import { createHero } from '../engine/character';
@@ -17,9 +16,11 @@ import { reluDans } from './combatDeTest.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { nomDe } from '../engine/nom';
 import { composer } from '../data/schemas/catalogue/catalogue';
-import type { GatingDeStatut as Gating } from '../data/schemas/grammaire/valeurs';
+import type { GatingDeStatut as Gating } from '../data/schemas/grammaire/valeurs/enums';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { voileDuLieu } from './meteoDuLieu';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -63,23 +64,18 @@ function setup() {
   heroes.forEach((h, i) => { h.pos = { x: 10, y: 10 + i }; h.wounds = blessuresDeBase(99, 99, h); });
   E.pos = { x: 12, y: 10 };
   if (E2) E2.pos = { x: 12, y: 11 };
-  banc.setState({ battle: { ...b }, pendingCast: null, pendingCascade: null });
+  banc.setState({ battle: { ...b }, pendingCascade: null });
   return { heroes: (heroes as Combatant[]).map((c) => reluDans(banc.getState, c)), E: reluDans(banc.getState, E), E2: reluDans(banc.getState, E2) };
 }
 
 /** Incantation FIGÉE de `caster` sur `target` (aucun aléa : le sujet est l'aiguillage). */
 function freeze(caster: Combatant, target: Combatant, result: Record<string, unknown>, extra: Record<string, unknown> = {}) {
-  banc.setState({
-   
-    pendingCast: {
-      casterId: caster.id, targetId: target.id, spellId: 'carreau', missile: true,
-      result, ...extra,
-    },
-  } as unknown as Partial<Jeu>);
+  banc.setState({ pendingCascade: null });
+  ouvrirLIncantation(banc.getState, banc.setState, caster, { casterId: caster.id, targetId: target.id, spellId: 'carreau', missile: true, result, ...extra } as never);
 }
 
 /** Les ids des candidats au Contre-sort de l'incantation figée. */
-const attendus = (): string[] => contreSortAttendu(banc.getState(), banc.getState().pendingCast!).map((c) => c.id);
+const attendus = (): string[] => contreSortAttendu(banc.getState(), incantationEnCours(banc.getState())!).map((c) => c.id);
 
 /** L'étape au curseur de la séquence. */
 const auCurseur = () => { const p = banc.getState().pendingCascade!; return p.participants[p.cursor]; };
@@ -113,8 +109,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     chanteur.characteristics.intelligence = 115;
     chanteur.characteristics['force-mentale'] = 115;
     freeze(E, chanteur, { cast: true, roll: 50, target: 50, sl: 0, isCritical: false, isFumble: false });
-    openCastCascade(banc.getState, banc.setState, E);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     for (const choix of ['solo', 'passer']) declarer(choix);
     const resultat = () => {
       const r = auCurseur().participants!.find((p) => p.id === chanteur.id)!.result!;
@@ -139,13 +134,13 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     freeze(E, heroes[0], { ...CRIT, cast: true }, { missile: false, critChoice: 'ineluctable' });
     expect(attendus()).toEqual([]);
     // Le MÊME choix sans le DR (« si vous obtenez suffisamment de DR ») ne verrouille rien.
-    const SORT: SpellLike = { label: 'Carreau', ecole: 'Sort', family: 'arcane', cn: 4, duration: null };
+    const SORT: SpellLike = { label: 'Carreau', ecole: 'Sort', famille: 'arcane', cn: 4, duration: null };
     freeze(E, heroes[0], { ...CRIT, cast: false }, { missile: false, critChoice: 'ineluctable' });
-    expect(isDispellableCast(banc.getState().pendingCast!, SORT, banc.getState().catalogue)).toBe(true);
+    expect(isDispellableCast(incantationEnCours(banc.getState())!, SORT, banc.getState().catalogue)).toBe(true);
     // Et SANS choix enregistré, rien n'est « inéluctable » : LDB 46 l.28 — sans choix, l'effet est le
     // lancer sur les Imparfaites Mineures, PAS un des trois. La garde ne lit QUE `pc.critChoice`.
     freeze(E, heroes[0], { ...CRIT, cast: true }, { missile: false });
-    expect(isDispellableCast(banc.getState().pendingCast!, SORT, banc.getState().catalogue),
+    expect(isDispellableCast(incantationEnCours(banc.getState())!, SORT, banc.getState().catalogue),
       'un Critique non tranché n’est pas une Force inéluctable implicite').toBe(true);
   });
 
@@ -155,21 +150,20 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     expect(attendus()).toContain(heroes[0].id);
   });
 
-  it('MOMENT : lanceur SURFACÉ à Critique — le Contre-sort suit le choix d’effet (jetValider@incantation)', () => {
+  it('MOMENT : lanceur SURFACÉ à Critique — le Contre-sort suit le choix d’effet (jetValider@cascade)', () => {
     banc.getState().ensemencerLeTirage(9);
     const { heroes, E } = setup();
     const [H] = heroes;
     freeze(H, E, { ...CRIT, cast: true }); // le héros manuel tient sa modale : le choix de Critique est DÛ
-    openCastCascade(banc.getState, banc.setState, H);
     expect(attendus(), 'les candidats sont dus dès le jet, l’effet choisi ou non : le jet leur reste caché').toContain(E.id);
     // AUCUN clic : « Appliquer » n'applique RIEN (LDB 46 l.28 — sans choix, l'effet retenu n'est aucun
     // des trois) ; la situation reste ouverte au lieu d'avancer sur un défaut lu en douce.
-    banc.getState().jetValider('incantation');
-    expect(banc.getState().pendingCast, 'l’incantation attend le choix').toBeTruthy();
-    expect(banc.getState().pendingCast!.critChoice).toBeUndefined();
+    banc.getState().jetValider('cascade');
+    expect(incantationEnCours(banc.getState()), 'l’incantation attend le choix').toBeTruthy();
+    expect(incantationEnCours(banc.getState())!.critChoice).toBeUndefined();
     expect(E.dispelledThisRound, 'aucune Dissipation tant que le choix n’est pas écrit').toBeFalsy();
-    banc.getState().jetRegler('incantation', 'effetCritique', 'puissance'); // choix tranché → dissipable (l.31)
-    banc.getState().jetValider('incantation');
+    banc.getState().jetRegler('cascade', 'effetCritique', 'puissance', idDeLIncantation(banc.getState())); // choix tranché → dissipable (l.31)
+    banc.getState().jetValider('cascade');
     // Contre-lanceur ENNEMI sans siège MJ : déclaré d'office, sa rangée née roulée, après le choix.
     banc.getState().jetValider('cascade');
     expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.dispelledThisRound,
@@ -227,7 +221,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     const [h1, h2] = heroes;
     castSpell(banc.getState, banc.setState, E, h1, 'carreau', null); // lanceur IA : jet figé, « Valider » à la table
     expect(attendus()).toEqual(expect.arrayContaining([h1.id, h2.id]));
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     const cur = () => banc.getState().battle!.combatants;
     const declarants: string[] = [];
     for (const choix of ['solo', 'passer']) {
@@ -252,10 +246,10 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     // du choix, pas la probabilité du Critique.
     for (let seed = 1; seed <= 60 && !critique; seed++) {
       banc.getState().ensemencerLeTirage(seed);
-      banc.setState({ pendingCast: null, pendingCascade: null });
+      banc.setState({ pendingCascade: null });
       for (const c of banc.getState().battle!.combatants) c.dispelledThisRound = undefined;
       castSpell(banc.getState, banc.setState, E, h1, 'carreau', null); // lanceur IA : jet figé + aiguillage
-      const pc = banc.getState().pendingCast;
+      const pc = incantationEnCours(banc.getState());
       if (pc?.result?.isCritical) { critique = true; ecrit = pc.critChoice; }
     }
     expect(critique, 'la fenêtre de seeds produit bien une Incantation Critique de l’IA').toBe(true);
@@ -268,16 +262,16 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     const [H] = heroes;
     H.characteristics.intelligence = 99; // le dé 33 PASSE et fait un double (Critique) ; 99 serait un échec (LDB 12 l.25-28)
     castSpell(banc.getState, banc.setState, H, E, 'flechette', null);
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetImposerLeResultat('incantation', 33);
-    const pc = banc.getState().pendingCast!;
+    jeterLIncantation(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', 33, idDeLIncantation(banc.getState()));
+    const pc = incantationEnCours(banc.getState())!;
     expect(pc.result!.roll, 'le jet retenu est la valeur SAISIE, pas le naturel').toBe(33);
     expect(pc.result!.isCritical, 'un double saisi EST un Critique').toBe(true);
     expect(attendus(), 'les candidats sont dus avant le choix d’effet').toContain(E.id);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     expect(reluDans(banc.getState, E).dispelledThisRound, 'la cession attend le choix d’effet').toBeFalsy();
-    banc.getState().jetRegler('incantation', 'effetCritique', 'puissance');
-    banc.getState().jetValider('incantation');
+    banc.getState().jetRegler('cascade', 'effetCritique', 'puissance', idDeLIncantation(banc.getState()));
+    banc.getState().jetValider('cascade');
     expect(auCurseur().meta?.opposed?.aT.roll, 'la bande s’oppose au jet fixé').toBe(33);
     expect(reluDans(banc.getState, E).dispelledThisRound).toBe(true);
   });
@@ -288,10 +282,10 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     const [H] = heroes;
     H.characteristics.intelligence = 99;
     castSpell(banc.getState, banc.setState, H, E, 'flechette', null);
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetImposerLeResultat('incantation', 23);
-    expect(banc.getState().pendingCast!.result).toMatchObject({ roll: 23, isCritical: false });
-    banc.getState().jetValider('incantation');
+    jeterLIncantation(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', 23, idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.result).toMatchObject({ roll: 23, isCritical: false });
+    banc.getState().jetValider('cascade');
     expect(auCurseur().meta?.opposed?.aT.roll).toBe(23);
     expect(reluDans(banc.getState, E).dispelledThisRound).toBe(true);
   });
@@ -303,11 +297,11 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     H.characteristics.intelligence = 99;
     H.resilience = 1;
     castSpell(banc.getState, banc.setState, H, E, 'flechette', null);
-    banc.getState().jetForcerLaReussite('incantation'); // avant le jet : le geste lance puis force (`auJetDu`)
-    const pc = banc.getState().pendingCast!;
+    banc.getState().jetForcerLaReussite('cascade', idDeLIncantation(banc.getState())); // avant le jet : le geste lance puis force (`auJetDu`)
+    const pc = incantationEnCours(banc.getState())!;
     expect(pc.forcee, 'la réussite est achetée par la Résilience').toBe(true);
-    if (pc.result!.isCritical) banc.getState().jetRegler('incantation', 'effetCritique', 'puissance');
-    banc.getState().jetValider('incantation');
+    if (pc.result!.isCritical) banc.getState().jetRegler('cascade', 'effetCritique', 'puissance', idDeLIncantation(banc.getState()));
+    banc.getState().jetValider('cascade');
     expect(auCurseur().meta?.opposed?.aT.roll).toBe(pc.result!.roll);
     expect(reluDans(banc.getState, E).dispelledThisRound).toBe(true);
   });
@@ -315,20 +309,20 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
 });
 
 describe('#1031 — renoncer à une incantation LANCÉE est refusé', () => {
-  it('POST-JET (chemin d’un intent réseau) : jetAnnuler@incantation est inerte, le journal le dit', () => {
+  it('POST-JET (chemin d’un intent réseau) : jetAnnuler@cascade est inerte, le journal le dit', () => {
     const { heroes, E } = setup();
     const [H] = heroes;
     freeze(H, E, { cast: true, roll: 30, target: 60, sl: 3, isCritical: false, isFumble: false });
-    banc.getState().jetAnnuler('incantation');
-    expect(banc.getState().pendingCast, 'l’incantation lancée reste en place').toBeTruthy();
+    banc.getState().jetAnnuler('cascade');
+    expect(incantationEnCours(banc.getState()), 'l’incantation lancée reste en place').toBeTruthy();
     expect(banc.getState().refus?.raison, 'le refus est DIT au joueur, jamais silencieux').toEqual({ motif: 'castCancelLocked', qui: nomDe(H) });
   });
 
-  it('PRÉ-JET : jetAnnuler@incantation passe', () => {
+  it('PRÉ-JET : jetAnnuler@cascade passe', () => {
     const { heroes, E } = setup();
     const [H] = heroes;
-    castSpell(banc.getState, banc.setState, H, E, 'flechette', null); // pas de jet : pendingCast.result null
-    banc.getState().jetAnnuler('incantation');
-    expect(banc.getState().pendingCast).toBeNull();
+    castSpell(banc.getState, banc.setState, H, E, 'flechette', null); // pas de jet : résultat null
+    banc.getState().jetAnnuler('cascade');
+    expect(incantationEnCours(banc.getState())).toBeNull();
   });
 });

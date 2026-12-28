@@ -8,27 +8,14 @@ import { objetsAuMonde } from '../engine/capabilities';
 import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
 import { Combatant, ItemInstance, type TestIds } from '../engine/types';
-import {
-  essaiPour,
-  contexteDeNaissanceDObjet,
-  itemFromTrappingRef,
-  prixDeFicheDeLObjet,
-  trappingDuCatalogue,
-  objetTenu,
-  revelerLObjet,
-  avecObjet,
-  ficheDObjetPorte,
-  objetDuTrapping,
-  prixListeDeLObjet,
-  partRestante,
-  retirerLesUnites,
-  unitesDeLObjet,
-  type TrappingResolver,
-  refusDOter,
-  itemLabel,
-  kindOf,
-  objetDuDestinataire,
-} from '../engine/items';
+import { essaiPour } from '../engine/items/charge';
+import { contexteDeNaissanceDObjet, trappingDuCatalogue, ficheDObjetPorte, objetDuDestinataire } from '../engine/items/naissance';
+import { itemFromTrappingRef, prixDeFicheDeLObjet, objetTenu, revelerLObjet, objetDuTrapping, kindOf } from '../engine/items/gabarit';
+import { avecObjet } from '../engine/items/reception';
+import { prixListeDeLObjet, partRestante, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
+import { type TrappingResolver } from '../data/schemas/trappings.types';
+import { refusDOter } from '../engine/items/mecanisme';
+import { itemLabel } from '../engine/items/don';
 import { groupesDe } from '../engine/groups';
 import { effetActif, finDEffet, removeActiveEffects } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
@@ -85,7 +72,8 @@ import {
 } from '../engine/disponibilite';
 import { BANDAGES } from '../engine/healing';
 import { currentSeason } from '../engine/travelStages';
-import { difficultySchema, type Settlement } from '../data/schemas/grammaire/valeurs';
+import { difficultySchema } from '../data/schemas/grammaire/valeurs/difficulte';
+import { type Settlement } from '../data/schemas/grammaire/valeurs/enums';
 import type { ActiveEffect, Availability } from '../engine/types';
 import { effetAgit, effetsAgissants } from '../engine/suspension';
 import { touchActors } from './combatOrParty';
@@ -149,12 +137,16 @@ import { designeGaranti } from './ligneDeJet';
 import { tenuParUnHumain } from './sieges';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { articleACommander, composantsACommander, orderBlockOf } from '../engine/activities';
-import { poserDansLeBrouillon, prixDeLaCommande, type CompositionDActivite } from './verdictsDInterlude';
+import { poserDansLeBrouillon, type CompositionDActivite } from './verdictsDInterlude/composition';
+import { prixDeLaCommande } from './verdictsDInterlude/inventions';
 import { commanderLaPiece, pieceEnCours } from './pieceAuComptoir';
 import { tenirSiMieux } from './affairesDesMorts';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import type { CascadeRoll, CascadeStep, CascadeStepMeta, ContrepartieDeMarchandage, LootGear, OpposantDeMarchandage } from './pendings';
+import type { CascadeRoll, CascadeStep } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
+import type { ContrepartieDeMarchandage, OpposantDeMarchandage } from './pendings/test';
+import type { LootGear } from './pendings/butin';
 import { etapeDeMarchandage, jetDeLOpposant, marchandeurDuGroupe, oppositionDuMarchand, oppositionEnvers, VAINQUEUR_DU_GROUPE } from './negoceDeCargaison';
 import { ecrireLeGrimoire, jetsDeLIdentite } from '../engine/grimoire';
 import { desDuMJMontres, ouvrirLeLot, tirerALaGraine, type ContextesDeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
@@ -219,7 +211,7 @@ import { noeudsDuLieu, tenantDe } from '../engine/factions';
 import { estIncessible, francTireur, semaineCourante } from '../engine/gages';
 import { noterLeRecel, receleurDuHeros, type Receleur } from './adhesions';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
-import { subirLEnergieEtrangere } from './combat/enchainement';
+import { subirLEnergieEtrangere } from './combat/contrecoupDuSort';
 import {
   campDuJet,
   entreeDeCompte,
@@ -248,7 +240,7 @@ const qualitesDeLOffre = (t: TrappingData | undefined, offre: OffreDuMarchand | 
   const q = offre?.qualitesMinimales;
   if (!t || !q || t.service) return [];
   if (q.saufCategories?.includes(t.categorie) || q.saufSubTypes?.some((id) => id === t.subType?.id) || q.saufObjets?.some((id) => id === t.id)) return [];
-  return q.qualites.flatMap((m) => {
+  return q.qualities.flatMap((m) => {
     const id = entreeDe('qualities', m.id, cat)?.id;
     return id === undefined || t.qualities?.some((x) => x.id === id) ? [] : [{ ...m, id }];
   });
@@ -493,7 +485,7 @@ export function contexteDAchat(s: Jeu, m: MerchantState, cat: Catalogue = catalo
   const position = positionDuMarche(s, m.compagnie);
   const facteurAliments = facteurDuPrixDesAliments(s, position);
   const lieu = ouSeTient(s, m.compagnie);
-  const facteurDuMonde = facteurDuNouveauMonde(s, position.region, cat) * (1 + (lieu && 'lieu' in lieu ? paysDuLieu(s, lieu.lieu).prix : 0) / 100);
+  const facteurDuMonde = facteurDuNouveauMonde(s, position.region, cat) * (1 + (lieu && 'lieu' in lieu ? paysDuLieu(s, lieu.lieu).price : 0) / 100);
   const refusAliments = refusDuPrixDesAliments(s, position);
   const contrepartie = contrepartieDeLEtal(s, m);
   return {
@@ -830,7 +822,7 @@ function entreeDeDisponibilite(l: StockLine): EntreeDuJournal {
 /** Un étal d'archétype `arch` vend-il le trapping `t` : ceux de son `rayon`, sinon ceux de ses catégories, jamais un `exclus`. */
 const vendLeTrapping = (arch: MerchantArchetypeDef, { rayon, exclus }: { rayon?: readonly string[]; exclus?: readonly string[] }, t: TrappingData): boolean =>
   !exclus?.some((id) => id === t.id) && (rayon ? rayon.some((id) => id === t.id)
-    : (!arch.category.categories || arch.category.categories.includes(t.categorie)) && (!arch.category.subTypes || (t.subType !== null && arch.category.subTypes.some((id) => id === t.subType?.id))));
+    : (!arch.categorie.categories || arch.categorie.categories.includes(t.categorie)) && (!arch.categorie.subTypes || (t.subType !== null && arch.categorie.subTypes.some((id) => id === t.subType?.id))));
 
 /** L'étal d'archétype `archetype` vend-il des vivres ? MyEdO/game#5602 */
 export function vendDesVivres(archetype: string, cat: Catalogue): boolean {
@@ -1001,7 +993,7 @@ function sansLesHais(s: Jeu, pnj: Combatant | undefined, heros: readonly Combata
 export function ouvrirLeMarchand(get: Get, set: Set, entityId: string): void {
   const ent = marchandDeLaScene(get(), entityId);
   if (!ent?.merchant) return;
-  openMerchantByArchetype(get, set, entityId, get().compagnieDuGroupe, ent.merchant.archetype.id, lieuDeLaScene(get().worldMap, get().scene?.id), ent);
+  openMerchantByArchetype(get, set, entityId, get().compagnieDuGroupe, ent.merchant.merchantArchetype.id, lieuDeLaScene(get().worldMap, get().scene?.id), ent);
 }
 
 /** Marchand de LIEU (#369) — ouvre le système marchand EXISTANT pour l'échoppe `echoppeId` du lieu où se tient la
@@ -1631,7 +1623,7 @@ const cransDuTroc = (s: Jeu, m: Pick<MerchantState, 'compagnie'>, opts: Pick<Dem
 
 /** Devis de Troc (LDB 59 l.64-76) : combien d'unités du bien DONNÉ contre `getCount` unités
  *  du bien ACQUIS. Constitue « deux lots de valeur approximativement équivalente » (prix
- *  listés à la version de Taille de chaque bien `tailles`, au prix qu'il paraît valoir, l.66) puis applique le RATIO de rareté (`barterRatio`) des
+ *  listés à la version de Taille de chaque bien `sizes`, au prix qu'il paraît valoir, l.66) puis applique le RATIO de rareté (`barterRatio`) des
  *  Disponibilités décalées de `crans`. null si un
  *  prix manque OU si l'un des deux biens est hors du commerce ordinaire (`barterRefusal`). */
 export function barterQuote(

@@ -3,7 +3,8 @@
  *  Caractéristiques copiées face à la cible, direction révélée.
  *  LDB 19 l.76-83 ; EDOC 13 l.430 ; AA 06 l.507 ; LDB 48 l.530 ; MSRC 17 l.149 ; VDM 02 l.290 ; LDB 42 l.86 ;
  *  DSLF 022 l.37 ; LDB 47 l.241-247 ; RM 48 l.315 */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { imposerLesD100 } from './battleRng.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { mutationTableRows, natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -19,7 +20,9 @@ import { mutationTableIdFor } from '../engine/corruption';
 import { elanDe } from '../engine/elan';
 import { applyHealWounds } from '../engine/healing';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { applyOps, opSansObjet, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { opSansObjet } from '../engine/ops/sansObjet';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { opsAuxFaces } from '../engine/opsAuxDes.testkit';
 import { careerTalentAdditions, determinationDe } from '../engine/talentEffects';
 import type { Combatant, Weapon } from '../engine/types';
@@ -30,6 +33,8 @@ import { runCombatFlow } from './combat/triggeredTest';
 import { humanizeOp } from './codex/humanize';
 import { emptyScene } from './monde/scene';
 import { spectateurDe } from './visionState';
+import { startDisengage } from './rompreLeContact';
+import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
 
 const CAT = catalogueDuProcessus();
 const CONTEXTE = { auteurId: null, idNeuf: idsDeTest, catalogue: CAT };
@@ -119,22 +124,21 @@ describe('un choix payé d’un Point de Détermination (EDOC 13 l.430)', () => 
 });
 
 describe('`fuiteSansRiposte` (AA 06 l.507)', () => {
-  it.each([[true, 0, 40], [false, 1, null]] as const)('sous l’effet %s : Avantage de l’adversaire %i', (sous, gagne, blessures) => {
+  it.each([[true, 0, 40], [false, 2, null]] as const)('sous l’effet %s : Avantage de l’adversaire %i', (sous, gagne, blessures) => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
-    for (const [a, b] of [[H, E], [E, H]] as const) a.engagedWith = [b.id];
+    for (const [a, b] of [[H, E], [E, H]] as const) reluDans(banc.getState, a).engagedWith = [b.id];
     E.characteristics['capacite-de-combat'] = 90;
     H.wounds = blessuresDeBase(40, 40, H);
     if (sous) poser(H, { op: 'fuiteSansRiposte' });
-    banc.setState({
-      battle: { ...banc.getState().battle! },
-      pendingDisengage: { moverId: H.id, foeId: E.id, canSacrifice: false, phase: 'choix', atk: null, def: null, result: null },
-    });
+    imposerLesD100(20);
     const avant = elanDe(reluDans(banc.getState, E));
-    banc.getState().jetRegler('desengagement', 'fuir', true);
+    startDisengage(banc.getState, banc.setState, reluDans(banc.getState, H));
+    prendreLaVoie(banc.getState, 'fuir');
+    vi.restoreAllMocks();
     expect(elanDe(reluDans(banc.getState, E)) - avant).toBe(gagne);
-    if (blessures === null) { expect(banc.getState().pendingDisengage?.phase).toBe('fuir'); return; }
-    expect(banc.getState().pendingDisengage).toBeNull();
+    if (blessures === null) { expect(etapeTenue(banc.getState(), 'toucheEnFuyant')).toBeDefined(); return; }
+    expect(banc.getState().pendingCascade).toBeNull();
     expect([reluDans(banc.getState, H).wounds.current, reluDans(banc.getState, H).engagedWith ?? []]).toEqual([blessures, []]);
     expect(banc.getState().battle!.reachable.size).toBeGreaterThan(0);
   });
@@ -145,7 +149,7 @@ describe('`aura` aux `engages` (LDB 48 l.530)', () => {
     const banc = ouvrirLeBanc();
     const a = (id: string, kind: 'heros' | 'ennemi', x: number, engagedWith: string[] = []) => combattantDeTest({ id, kind, pos: { x, y: 5 }, engagedWith });
     const [p, engage, libre, allie] = [a('p', 'heros', 5, ['e', 'a']), a('e', 'ennemi', 6, ['p']), a('l', 'ennemi', 4), a('a', 'heros', 5, ['p'])];
-    poser(p, { op: 'aura', rangeMeters: 10, affects: 'engages', passive: [{ op: 'testMod', amount: -10 }] });
+    poser(p, { op: 'aura', rangeM: 10, affects: 'engages', passive: [{ op: 'testMod', amount: -10 }] });
     banc.setState({ scene: null, battle: { combatants: [p, engage, libre, allie], order: ['p', 'e', 'l', 'a'], turn: 0, round: 1, log: [], over: null } as never });
     expect(banc.getState().battle!.combatants.map((c) => c.passifsProjetes?.length ?? 0)).toEqual([0, 1, 0, 0]);
   });
@@ -162,10 +166,10 @@ describe('`visionNocturne` portée par un effet (MSRC 17 l.149)', () => {
   });
   it('un effet la donne à qui n’en a pas', () => {
     const c = combattantDeTest();
-    poser(c, { op: 'visionNocturne', porteeM: 20, extensionM: 0 });
+    poser(c, { op: 'visionNocturne', rangeM: 20, extensionM: 0 });
     expect(portee(c)).toEqual([10, 0]);
   });
-  it.each([[{ facteur: 2 }, true], [{ porteeM: 1, extensionM: 1 }, true], [{ porteeM: 1 }, false], [{ facteur: 2, porteeM: 1, extensionM: 1 }, false], [{}, false]])('%j se lit : %s', (champs, admis) => {
+  it.each([[{ facteur: 2 }, true], [{ rangeM: 1, extensionM: 1 }, true], [{ rangeM: 1 }, false], [{ facteur: 2, rangeM: 1, extensionM: 1 }, false], [{}, false]])('%j se lit : %s', (champs, admis) => {
     expect(parserSousCatalogue(gameOpSchema, { op: 'visionNocturne', ...champs }, CAT).success).toBe(admis);
   });
 });
@@ -206,7 +210,7 @@ describe('`copierCaracteristique.contre` (DSLF 022 l.37)', () => {
   const face = (c: Combatant, characteristic: 'intelligence' | 'capacite-de-combat', adversaire: Combatant) => testValue(c, { characteristic, adversaire }, undefined, CAT);
   it('prend la valeur de la cible du Sort face à elle seule, le temps du Sort, sans toucher au profil', () => {
     const c = structuredClone(moi);
-    applyOps(c, [{ op: 'copierCaracteristique', caracteristiques: ['intelligence', 'capacite-de-combat'], contre: 'cibleDuSort' }], { ...CONTEXTE, label: 'Malice', defaultDurationRounds: 3, victime: cible });
+    applyOps(c, [{ op: 'copierCaracteristique', characteristics: ['intelligence', 'capacite-de-combat'], contre: 'cibleDuSort' }], { ...CONTEXTE, label: 'Malice', defaultDurationRounds: 3, victime: cible });
     expect([face(c, 'intelligence', cible) - face(moi, 'intelligence', cible), face(c, 'intelligence', tiers) - face(moi, 'intelligence', tiers)]).toEqual([25, 0]);
     expect(face(c, 'capacite-de-combat', cible) - face(moi, 'capacite-de-combat', cible)).toBe(35);
     expect(c.characteristics).toEqual(moi.characteristics);
@@ -214,7 +218,7 @@ describe('`copierCaracteristique.contre` (DSLF 022 l.37)', () => {
   });
   it('au coup porté à la cible, la Capacité de Combat copiée pèse', () => {
     const c = structuredClone(moi);
-    applyOps(c, [{ op: 'copierCaracteristique', caracteristiques: ['capacite-de-combat'], contre: 'cibleDuSort' }], { ...CONTEXTE, defaultDurationRounds: 3, victime: cible });
+    applyOps(c, [{ op: 'copierCaracteristique', characteristics: ['capacite-de-combat'], contre: 'cibleDuSort' }], { ...CONTEXTE, defaultDurationRounds: 3, victime: cible });
     const total = (de: Combatant, a: Combatant) => attackModifiers(de, a, EPEE, { kind: 'melee' }, CAT).mods.reduce((n, m) => n + m.value, 0);
     expect([total(c, cible) - total(moi, cible), total(c, tiers) - total(moi, tiers)]).toEqual([35, 0]);
   });
@@ -246,7 +250,7 @@ describe('`reveler` une direction (LDB 47 l.241-247 ; RM 48 l.315)', () => {
 it('le Codex dit chaque clause', () => {
   expect([
     { op: 'rollMutation' }, { op: 'fuiteSansRiposte' }, { op: 'visionNocturne', facteur: 2 }, { op: 'gainMultiplie', soin: true, facteur: 2 },
-    { op: 'copierCaracteristique', caracteristiques: ['force'], contre: 'cibleDuSort' }, { op: 'reveler', quoi: 'direction', vers: 'nord' }, { op: 'reveler', quoi: 'direction', vers: 'cible' },
+    { op: 'copierCaracteristique', characteristics: ['force'], contre: 'cibleDuSort' }, { op: 'reveler', quoi: 'direction', vers: 'nord' }, { op: 'reveler', quoi: 'direction', vers: 'cible' },
     { op: 'restriction', gating: { ambitions: ['ambition-courte'] } },
   ].map((o) => humanizeOp(o as GameOp, CAT))).toEqual([
     'subit une mutation du corps ou de l’esprit, tirée selon son espèce (le temps du Sort)',

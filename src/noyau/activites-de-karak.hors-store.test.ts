@@ -8,17 +8,19 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { confirmerLeTestDuFlow, offreALOp, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { draineCascade } from './cascade.testkit';
-import { refusDeLActivite } from './verdictsDInterlude';
+import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
-import { itemFromTrappingById, unitesDuTrapping } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { unitesDuTrapping } from '../engine/items/inventaire';
 import { bourseBrass, withBourseMoney } from '../engine/bourse';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import { walkFlow } from '../engine/flowCore';
 import type { ActivityDef } from '../engine/activities';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from '../engine/types';
 import { ACTIVITIES } from '../data';
+import { testOuvert } from './testDeScene.testkit';
 
 const entree = (op: GameOp['op'], champ?: string): ActivityDef =>
   ACTIVITIES.find((a) => offreALOp(a, op) && (!champ || JSON.stringify(a.flow).includes(`"${champ}"`)))!;
@@ -74,7 +76,7 @@ describe('les Gardes de Grimnir (LSS 50 l.31-47)', () => {
   const tatouer = (banc: Banc, issues: boolean[]) => {
     pratiquer(banc.getState, lui(banc).id, TATOUAGES.id);
     for (const reussi of issues) confirmerLeTestDuFlow(banc, reussi, reussi ? 1 : -1);
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
   };
 
   it.each([

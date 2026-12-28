@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { corpsDe, drainer, enFocus, gestesDessines, erreurDe, mondeDe, suiteDe, table, type Reponse } from './pont.testkit';
 import { type Suite, type VueDuPont } from './pont';
 import { casesDesCiblesDe, clicDuCombattant, PROJECTION_SANS_BORNE, projeter } from '../../../src/hote/projection';
-import { TETE_DU_ROUND_SUIVANT } from '../../../src/hote/ecran';
+import { TETE_DU_ROUND_SUIVANT } from '../../../src/hote/ecran/tour';
 import { catalogueDuBanc, ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
 import { horlogeVirtuelle } from '../../../src/noyau/index';
 import { jeuBranche } from '../../../src/noyau/branchement';
@@ -132,7 +132,7 @@ describe('melee-dans-le-noir — les gobelins au contact, hors de la vue du grou
     jouer(clic!);
     expect(vue().projection.fenetre, 'le second clic ouvre la fenêtre d’attaque').toMatchObject({ cle: 'cascade', etape: { genre: 'jetDAttaque' } });
     expect((corpsDe(vue(), 'cible') as Ligne).texte, 'la fenêtre ne nomme pas sa cible').toBe(t('ecran.attaque.cible', { cible: INCONNU }));
-    const defense = vue().projection.jets.find((j) => j.flux === 'attaque')?.lignes.find((l) => l.id === 'defenseur');
+    const defense = vue().projection.jets.find((j) => j.flux === 'cascade')?.lignes.find((l) => l.id === 'defenseur');
     expect(defense, 'un porteur invisible sans identifiant projeté').toMatchObject({ qui: null, porteurHorsDeVue: true });
     expect(JSON.stringify(defense)).not.toContain(vise!);
     expect(corpsDe(vue(), 'defense'), 'le jet de la cible conserve le nom neutre').toMatchObject({ type: 'jet', qui: INCONNU, combattant: null });
@@ -143,8 +143,8 @@ describe('melee-dans-le-noir — les gobelins au contact, hors de la vue du grou
   });
 
   it('au tour d’un ennemi hors de vue, ni actif ni rang ; la Défense ne nomme pas l’attaquant', () => {
-    jouer({ type: 'jetLancer', args: ['attaque'] });
-    jouer({ type: 'jetValider', args: ['attaque'] });
+    jouer({ type: 'jetLancer', args: ['cascade', vue().projection.fenetre!.etape!.id] });
+    jouer({ type: 'jetValider', args: ['cascade'] });
     for (let n = 0; n < 40 && vue().projection.fenetre?.etape?.genre !== 'jetDeDefense'; n++) {
       const focus = vue().zones['fenetre.gestes'].find((g) => 'focus' in g && g.focus);
       if (focus?.type === 'bouton') jouer(focus.jeu);

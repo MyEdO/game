@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { carriereAuStatut } from './carriereAuStatut.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { formatMoney, fromBrass, toBrass, type StatusTier } from '../engine/money';
@@ -23,7 +23,7 @@ import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
 import { snapshotSave, exporterLaSauvegarde, lireSave, chargerLaSave } from './persistance/save';
 import type { JeuDeRegles } from '../engine/policy';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { faitsDe } from '../engine/faits';
@@ -264,8 +264,8 @@ describe('conserver les apparences — chaque dépense datée de son jour (LDB 5
     b.setState({ scene: emptyScene('scene-test', 10, 10), pendingRest: null, gameTime: 6 * MINUTES_PER_DAY + 20 * 60, lastUpkeepDay: 6, lastNightDay: 6 });
     creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
     b.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { auberge: true, camp: true } });
-    b.setState({ pendingRest: { ...b.getState().pendingRest!, days: 3 } });
-    const nuit = toBrass(partsDuRepos({ ...b.getState().pendingRest!, days: 1 }, b.getState().party).a!);
+    b.setState({ pendingRest: { ...b.getState().pendingRest!, jours: 3 } });
+    const nuit = toBrass(partsDuRepos({ ...b.getState().pendingRest!, jours: 1 }, b.getState().party).a!);
     b.getState().fenetreValider('repos');
     const offertes: unknown[] = [];
     draineEtapes(b.getState, 40, undefined, (e) => {

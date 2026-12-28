@@ -8,7 +8,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import type { EssaiDArmure } from '../data/schemas/grammaire/valeurs';
+import type { EssaiDArmure } from '../data/schemas/grammaire/valeurs/armure';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import type { GenreDeDepot } from './activities';
@@ -18,7 +18,7 @@ import type { ChampsDesReserves } from './modeleDeProgression';
 import type { Designe, EntreeDuJournal, SourceDuFait } from './journal';
 import type { Money, Status } from './money';
 import { nomDe } from './nom';
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { campOf, type Camp } from './relations';
 import type { CodexTarget } from './ruleRefs';
 import type {
@@ -315,10 +315,10 @@ export interface FaitDePx extends FaitSurUneCible {
  *  n'est pas une formule. */
 type Resolue<O> = { [K in keyof O]: number extends O[K] ? (Exclude<O[K], number | string | undefined> extends never ? O[K] : number) : O[K] };
 /** Les champs qu'une pose consomme : sa durée et ses échelles de DR. */
-type ChampsConsommes<O> = Extract<keyof O, `duration${string}` | 'perSL' | `${string}PerSL`>;
-/** Le constructeur d'escale garde la formule de sa durée, tirée à chaque travail (MDG 15 l.254), l'atténuation celle de son montant,
+type ChampsConsommes<O> = Extract<keyof O, `duration${string}` | 'parDR' | `${string}ParDR`>;
+/** Le constructeur d'escale garde la formule de sa durée, tirée à chaque travail (MDG 15 l.254), l'état posé à un lieu la sienne en unités de calendrier, l'atténuation celle de son montant,
  *  lue à l'issue du Test que chaque coup appelle (VDM 11 l.288), la foule comptée celle du nombre de chaque exemplaire (TT 11 l.88). */
-type Appliquee<O> = O extends { op: 'constructeurDEscale' | 'mitigateIncoming' | 'fouleComptee' } ? O : Resolue<Omit<O, ChampsConsommes<O>>> & { [K in ChampsConsommes<O>]?: never };
+type Appliquee<O> = O extends { op: 'constructeurDEscale' | 'poserLEtatDuLieu' | 'mitigateIncoming' | 'fouleComptee' } ? O : Resolue<Omit<O, ChampsConsommes<O>>> & { [K in ChampsConsommes<O>]?: never };
 
 /** Une op telle qu'`applyOps` l'a APPLIQUÉE : formules résolues en nombres, durée consommée (portée par le fait),
  *  échelle de DR consommée. */

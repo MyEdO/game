@@ -21,7 +21,7 @@ const pire = (ids: readonly string[], cat: Catalogue): string | undefined =>
 /** La nature du lot `lot` au lieu dont le marché déclare `trafic` : la pire entre la sienne et celles que le lieu donne à son
  *  bien ; `undefined`, licite. */
 export function natureAuLieu(lot: Pick<CargoLot, 'cargoId' | 'nature'>, trafic: readonly Trafic[] | undefined, cat: Catalogue): string | undefined {
-  const duLieu = (trafic ?? []).flatMap((t) => t.cargaisons).filter((c) => c.cargaison.id === lot.cargoId).map((c) => c.nature.id);
+  const duLieu = (trafic ?? []).flatMap((t) => t.cargaisons).filter((c) => c.cargo.id === lot.cargoId).map((c) => c.nature.id);
   return pire([...(lot.nature === undefined ? [] : [lot.nature]), ...duLieu], cat);
 }
 

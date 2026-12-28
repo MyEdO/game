@@ -2,11 +2,12 @@
  * Le droit personnel issu du jet « What a Bargain! » et son achat par l'échoppe de l'intermède.
  * CRB 044 l.23 ; CRB 047 l.41.
  */
+import { lotOuvert } from './cargaison.testkit';
 import { describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';
 import { composerLeJeu } from '../hote/catalogue';
 import type { Applique } from '../engine/faits';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { envoyerLIntention, intentionDuGeste, lireGeste } from '../hote/geste';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
@@ -16,21 +17,21 @@ import { effetActif, finDEffet } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { fromBrass, toBrass } from '../engine/money';
 import { t } from '../i18n';
 import { draineCascade, poseSansEffet, naitreDOffice } from './cascade.testkit';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
 import { etatInitialDuJeu, type EtatDeJeu } from './etat';
 import { interludeEnVue } from './interludeEnVue';
-import { echoppesDInterlude } from './interludeFlow';
+import { echoppesDInterlude } from './interlude/evenement';
 import { contexteDAchat, devisDeTroc, devisDuPanier, lignesDAchat, prixDeLigne, sansRabaisDIntermede, type DemandeDeTroc } from './merchantFlow';
 import { marchandEnVue } from './marchandEnVue';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { emptyScene } from './monde/scene';
 import { creerPartie, type EntreesDeLaPartie, type Partie } from './partie';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
-import { tableDIntermede } from './verdictsDInterlude';
+import { tableDIntermede } from './verdictsDInterlude/tirage';
 import { placeServiceMerchantId, type PlaceService } from './worldMap';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
@@ -218,7 +219,7 @@ describe('conditions du marché pour la prochaine aventure', () => {
     });
     scene.entities.push(...[PREMIER, SECOND].map((id, x) => ({
       id, kind: 'personnage' as const, creature: { id: 'humain' }, pos: { x, y: 0 },
-      merchant: { archetype: { id: 'armurier' }, settlement: mj ? 'ville' as const : 'village' as const, rayon: [ALIMENT, BOISSON, LIMITE, EXOTIQUE], buyMarkup: 1 },
+      merchant: { merchantArchetype: { id: 'armurier' }, settlement: mj ? 'ville' as const : 'village' as const, rayon: [ALIMENT, BOISSON, LIMITE, EXOTIQUE], buyMarkup: 1 },
     })));
     const copie = snapshotSave(partie.etat(), '2026-11-30T00:00:00Z');
     partie.fermer();
@@ -571,7 +572,7 @@ describe('conditions du marché pour la prochaine aventure', () => {
     try {
       tirerLeRabais(partie);
       ouvrirParLInterlude(partie, PREMIER);
-      expect(partie.etat().pendingEtalLot?.lot.cible).toBe('reassort');
+      expect(lotOuvert(partie.etat())?.lot.cible).toBe('reassort');
       partie.envoyer({ type: 'fenetreValider', args: ['interlude'] });
       expect(partie.etat().interlude?.phase).toBe('achats');
       expect(droit(partie)).toBeDefined();

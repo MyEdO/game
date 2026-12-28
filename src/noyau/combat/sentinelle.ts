@@ -6,7 +6,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { campDuJet, entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
-import { itemLabel } from '../../engine/items';
+import { itemLabel } from '../../engine/items/don';
 import { nomDe } from '../../engine/nom';
 import { qualitesQuiServent } from '../../engine/pieceDArmure';
 import { effectiveSize, SIZE_ORDER } from '../../engine/size';
@@ -41,11 +41,11 @@ export function sentinelleQuiAlerte(
   if (!groupMatch('vivant', groupesDe(rodeur, cat), cat)) return { alerte: false, entrees };
   for (const garde of gardes) for (const m of passiveMods(garde, cat)) {
     const { op } = m;
-    if (op.op !== 'sentinelle' || !op.skill || op.valeur === undefined || SIZE_ORDER[effectiveSize(rodeur.size)] < SIZE_ORDER[op.tailleMin]) continue;
+    if (op.op !== 'sentinelle' || !op.skill || op.value === undefined || SIZE_ORDER[effectiveSize(rodeur.size)] < SIZE_ORDER[op.tailleMin]) continue;
     const teste = { skill: { id: op.skill.id } };
-    const jet = jetSansPorteur(get, teste, op.valeur, difficulty, battleRng());
-    const o = resoudreOppositionDeCascade(jet, { aT: discretion.aT }, op.valeur);
-    const objet = dataLabel(passivePartLine(m, op.valeur, cat).label);
+    const jet = jetSansPorteur(get, teste, op.value, difficulty, battleRng());
+    const o = resoudreOppositionDeCascade(jet, { aT: discretion.aT }, op.value);
+    const objet = dataLabel(passivePartLine(m, op.value, cat).label);
     entrees.push(entreeDOppositionFigee({ aT: discretion.aT, attackerName: nomDe(rodeur), test: discretion.test }, campDuJet(objet, { teste, difficulte: difficulty }, jet), o.winner, cat));
     if (!opposedBranchSuccess(o)) continue;
     entrees.push(entreeDeSansObjet(nomDe(garde), { motif: 'surpriseDejouee', objet }));

@@ -45,11 +45,11 @@ describe('munitions nommées d’un poste', () => {
   it('juge le même coffre selon la liste nommée de la pièce dans chaque catalogue', () => {
     const a = catalogueDeLaPiece(boulet);
     const b = catalogueDeLaPiece(mitraille);
-    const entite = navire('N', { postes: [{ engin: { id: piece }, ammo: { [boulet]: 2 } }] });
+    const entite = navire('N', { postes: [{ engin: { id: piece }, munitions: { [boulet]: 2 } }] });
 
     expect(refusDeLEntite(entite, a)).toEqual([]);
     expect(refusDeLEntite(entite, b)).toEqual([{
-      chemin: ['postes', 0, 'ammo', boulet],
+      chemin: ['postes', 0, 'munitions', boulet],
       message: `munition « ${boulet} » que la pièce « ${piece} » ne charge pas`,
     }]);
     expect(refusDeLEntite(entite, a)).toEqual([]);

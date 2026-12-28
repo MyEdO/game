@@ -5,7 +5,8 @@ import { auService, preparerAQuai, type TenueAuCommerce } from '../../src/hote/c
 import { quitteLeLieuTenu } from '../../src/hote/lieuTenu';
 import type { RecitEnScene } from '../../src/hote/recit';
 import type { RencontreEnScene } from '../../src/hote/rencontreEnScene';
-import type { ZonesDeLaSuite, ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import { clesARetenir, cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { zonesDeLaPartie, zonesDuMenuDeLaPartie } from '../../src/hote/groupe';
 import type { Stockage } from '../../src/lib/stockage';
@@ -196,8 +197,6 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
   let salle: TenueDeLaCompagnie = {};
   // L'interlude montré, que la fenêtre d'un jet ou d'une décision garde derrière elle.
   let repit: RepitEnVue | undefined;
-  // Le soin demandé à l'infirmerie, que son jet attend.
-  let soinAuJet = false;
   // La fiche montrée, l'id de son porteur, la section pressée, que le clic de son onglet change, si une chose y est ouverte,
   // laquelle, et l'élément que tient pressé le dossier qu'elle montre.
   let fiche: { vue: Vue; porteur: string; pressee: string; ouverte: string | undefined; presseeAuDossier: string } | undefined;
@@ -344,10 +343,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
       if (!(ev.target as Element).closest('[data-jeu]')) afficher(negoce.vue);
       return;
     }
-    const cible = (ev.target as Element).closest<HTMLElement>('[data-membre-du-lieu], [data-service], [data-soin]');
+    const cible = (ev.target as Element).closest<HTMLElement>('[data-membre-du-lieu], [data-service]');
     if (!cible || !montree) return;
-    const { membreDuLieu, service, soin } = cible.dataset;
-    if (soin) soinAuJet = soin === 'jet';
+    const { membreDuLieu, service } = cible.dataset;
     if (membreDuLieu) selection.membre = membreDuLieu;
     if (service) selection.service = service;
     afficher(montree);
@@ -380,7 +378,6 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
     // La carte reste ouverte sous la fenêtre d'un départ qui attend l'aube.
     if (escale?.disposition !== 'carteDuMonde' && escale?.disposition !== 'depart') surLeMonde = undefined;
     if (!escale) marin = '';
-    if (!escale?.zones['fenetre.corps'].some((e) => e.type === 'jet' && e.resultat === null)) soinAuJet = false;
     if (v.type === 'gestion') selection = {};
     if (v.type !== 'gestion') salle = {};
     if (v.type !== 'panneau' || v.surLaCarte || alEcranDuLieu(v, v.disposition ?? '')) repit = undefined;
@@ -563,7 +560,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
       const o = { avis: message, decor: dessins.paysage(PAYSAGE_DU_SOIR) };
       const auChapitre = monterLeGabarit('chapitre', v.zones, dessins, o);
       if (auChapitre) return poser(auChapitre);
-      const auChevet = !v.etape && monterLeGabarit('soins', v.zones, dessins, { ...o, decor: v.zones['soins.praticien']?.length ? decorDuCabinet() : decorDuLieu?.() || o.decor, auJet: soinAuJet, duJet: v.duJet });
+      const auChevet = !v.etape && monterLeGabarit('soins', v.zones, dessins, { ...o, decor: v.zones['soins.praticien']?.length ? decorDuCabinet() : decorDuLieu?.() || o.decor, duJet: v.duJet });
       if (auChevet) return poser(auChevet);
       const derriere = !!repit;
       if (devantLaScene) return poser(monterLeGabarit('fenetreDeScene', devantLaScene, dessins));

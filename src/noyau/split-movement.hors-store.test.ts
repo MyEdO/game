@@ -23,7 +23,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  */
 describe('Mouvement décomposable', () => {
   beforeEach(() => {
-    banc.setState({ battle: null, pendingAttack: null });
+    banc.setState({ battle: null, pendingCascade: null });
   });
 
   function setup() {

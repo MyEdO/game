@@ -14,6 +14,7 @@ import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { isFrenzied } from '../engine/psychology';
 import type { Combatant } from '../engine/types';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 const FORME = 'forme-de-test';
 const MANOEUVRE = {
@@ -68,6 +69,6 @@ describe('IA — la manœuvre sur soi par le verbe du joueur (#5042)', () => {
     expect(chooseEnemyAction(buildAiInput(E, g))).toEqual({ kind: 'melee', targetId: H.id });
     jouerLeTourDeLIA(banc, H.id, E.id);
     expect(enForme(reluDans(g, E))).toBe(false);
-    expect(g().pendingDefense?.attackerId, 'sa frappe attend la défense du héros').toBe(E.id);
+    expect(defenseEnCours(g())?.attackerId, 'sa frappe attend la défense du héros').toBe(E.id);
   });
 });

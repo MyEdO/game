@@ -6,6 +6,7 @@ import { lancementDuScenario } from './test-scenarios/_shared';
 import type { Banc } from '../noyau/banc.testkit';
 import { jouerLInitiative } from '../noyau/cascade.testkit';
 import { lancerLeScenario } from '../noyau/lancementDeScenario';
+import { idDeLIncantation, jeterLIncantation } from '../noyau/incantation.testkit';
 
 /** Le scénario ouvert à la main du prêtre de Sigmar, le Nain à son contact. */
 function aLaMainDuPretre(banc: Banc): void {
@@ -36,9 +37,9 @@ export function mettreUneZoneEnPose(banc: Banc): void {
   banc.setState({ battle: { ...battle, combatants: battle.combatants.map((c) => (c.id === HEROS.sigmar
     ? { ...c, spells: [COMETE], talents: [...c.talents, { talentId: 'invocation', spec: 'sigmar', times: 1 }] } : c)) } });
   jeu().incanterLeSort(HEROS.sigmar, COMETE);
-  jeu().jetLancer('incantation');
-  jeu().jetImposerLeResultat('incantation', 13);
-  jeu().jetValider('incantation');
+  jeterLIncantation(jeu());
+  jeu().jetImposerLeResultat('cascade', 13, idDeLIncantation(jeu()));
+  jeu().jetValider('cascade');
 }
 
 /** Ce que l'option « Persister » de cette porte dit : l'acte, le dieu, le prix. */

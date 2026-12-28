@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { structureDuDomaine } from './interne/domaine';
-import { enumNomme } from './valeurs';
+import { enumNomme } from './valeurs/enums';
 
 const DU_CONVOI = { raison: 'les bras d’un convoi, que son poste compose seul', ticket: 7625 } as const;
 

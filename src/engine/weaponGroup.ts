@@ -107,6 +107,6 @@ export function maniementRetenu(
     const augmentations = groupe ? speDuGroupe(c, groupe, cat)?.advances : undefined;
     return augmentations === undefined ? -1 : augmentations + (opposeSansMainSecondaire(groupe, cat) ? bonusDOpposition : 0);
   };
-  const gardeLesQualites = (m?: ManiementRetenu) => !m?.qualites?.length && !m?.removeQualities?.length && !m?.removeType;
+  const gardeLesQualites = (m?: ManiementRetenu) => !m?.qualities?.length && !m?.removeQualities?.length && !m?.removeType;
   return maxBy(candidats, (m) => 2 * valeur(m ? m.groupe : sonGroupe) + (gardeLesQualites(m) ? 1 : 0))?.item;
 }

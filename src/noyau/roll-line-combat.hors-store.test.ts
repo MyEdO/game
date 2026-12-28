@@ -1,14 +1,15 @@
+import { reglerLeSoin, soinTenu } from './soin.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { inexplique } from './cascade.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { garanti } from '../lib/garanti';
+import { rollStep } from './rollSeam';
 import { rollLine, assertSeparabilite, SEPARABILITE, type RollLineCombat } from './ligneDeJet';
 import { openCombatEndCascade, openContractionCascade } from './combat/finDeCombat';
 import { openAttackCascade } from './combat/attaque';
 import { resolveActGates } from './combat/turnHooks';
-import { forceCrewRole } from './shipManeuver';
 import { attackTestOf, combatBaseValue, combatValue, combineMods, type ModLine } from '../engine/combat';
 import { combatTestPenalty, testStatePenalty, testStatePenaltyParts } from '../engine/conditions';
 import { testValue, testValueParts, skillBaseValue, rawCombatTestBase } from '../engine/skills';
@@ -32,6 +33,7 @@ import { propulsionsDuNavire } from '../engine/shipBuild';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneDe } from '../engine/modLine.testkit';
+import { rangeeDuRole, forcerLeRole } from './equipageEnCombat.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -86,7 +88,7 @@ function setBattle(combatants: Combatant[], activeId: string) {
       action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false,
       log: [], over: null,
     },
-    pendingHeal: null, pendingCascade: null,
+    pendingCascade: null,
   } as never);
 }
 
@@ -127,7 +129,7 @@ describe('Main ensanglantée (`testerLaMain`) — cible montée sur la valeur de
   });
 });
 
-describe('Guérison en combat (combatSlice) — canal HORS COMBAT (`testValue`), inchangé', () => {
+describe('Guérison en combat — canal HORS COMBAT (`testValue`), inchangé', () => {
   it('cible = testValue + Difficulté, et le changement de mode la re-monte à l’identique', () => {
     const doc = hero({
       id: 'doc', label: 'Doc', conditions: ETAT,
@@ -142,11 +144,11 @@ describe('Guérison en combat (combatSlice) — canal HORS COMBAT (`testValue`),
 
     banc.setState({ battle: { ...get().battle!, action: 'soins' } }); // le Soin se commet depuis son mode armé (`HEAL_MODE`)
     get().ouvrirLaGuerison('bl');
-    const ph = get().pendingHeal!;
+    const ph = soinTenu(get())!;
     expect(ph.target).toBe(clampTarget(cibleDuTest(v + modificateurDeDifficulte(ph.difficulty, '4e'))).target);
 
-    get().jetRegler('soins', 'mode', 'hemorragique');
-    const ph2 = get().pendingHeal!;
+    reglerLeSoin(banc, 'acte', 'hemorragique');
+    const ph2 = soinTenu(get())!;
     expect(ph2.target).toBe(clampTarget(cibleDuTest(v + modificateurDeDifficulte(ph2.difficulty, '4e'))).target);
 
     const ligne = rollLine({ actor: doc, test: { skill: { id: 'guerison' } }, difficulty: ph2.difficulty, valeur: ph2.skillValue });
@@ -249,19 +251,21 @@ describe('Gate d’Action par Round (combat/turnHooks) — canal COMBAT « Test 
   });
 });
 
-describe('Résilience d’un contributeur d’équipage (shipManeuver) — cible INCHANGÉE', () => {
+describe('Résilience d’un contributeur d’équipage — cible INCHANGÉE', () => {
   it('cible = valeur du rôle + Difficulté (cumul : 2 crans plus dur), écrêtée comme `rollTest`', () => {
     const marin = hero({
-      id: 'ma', label: 'Marin', conditions: ETAT,
+      id: 'ma', label: 'Marin', conditions: ETAT, resilience: 2,
       skills: [{ id: 'voile', spec: 'cogue', advances: 15, characteristic: 'agilite' }] as never,
     });
     const role = findCrewRoleById('timonier')!;
     const v = crewRoleValue(marin, role, NAVIGATION).value!;
 
-    expect(forceCrewRole(marin, 'timonier', NAVIGATION)!.target).toBe(clampTarget(cibleDuTest(v + modificateurDeDifficulte('intermediaire', '4e'))).target);
-    const cumule = forceCrewRole(marin, 'timonier', NAVIGATION, true)!;
+    setBattle([marin], 'ma');
+    const forcer = (cumul: boolean) => forcerLeRole(banc, rangeeDuRole(get, marin, 'timonier', { cumul })).result!;
+    expect(forcer(false).target).toBe(clampTarget(cibleDuTest(v + modificateurDeDifficulte('intermediaire', '4e'))).target);
+    const cumule = forcer(true);
     expect(cumule.target).toBeLessThan(v);
-    expect(inexplique({ base: v, target: cumule.target, mods: [{ label: 'Manque de bras', value: cumule.target - v, famille: 'jet' }] })).toBe(0);
+    expect(inexplique({ base: v, target: cumule.target, mods: [{ label: 'Manque de bras', value: cumule.target! - v, famille: 'jet' }] })).toBe(0);
   });
 
   it('ÉCRÊTAGE aux bornes : une valeur de rôle à 110 force un DR 9 (cible 99)', () => {
@@ -270,14 +274,15 @@ describe('Résilience d’un contributeur d’équipage (shipManeuver) — cible
     // `targetMax` vaut 99 tant que la règle optionnelle « Tests supérieurs à 100 % »
     // (LDB 12 l.73-77, `test-plus-de-100`) est inactive — c'est le régime par défaut mesuré ici.
     const barreur = hero({
-      id: 'ba', label: 'Barreur', conditions: ETAT,
+      id: 'ba', label: 'Barreur', conditions: ETAT, resilience: 1,
       characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 40, force: 35, endurance: 40, initiative: 30, agilite: 105, dexterite: 32, intelligence: 40, 'force-mentale': 35, sociabilite: 30 },
       skills: [{ id: 'voile', spec: 'cogue', advances: 15, characteristic: 'agilite' }] as never,
     });
     const role = findCrewRoleById('timonier')!;
     expect(crewRoleValue(barreur, role, NAVIGATION).value, 'la fixture doit VRAIMENT franchir le plafond').toBe(110);
 
-    const forcee = forceCrewRole(barreur, 'timonier', NAVIGATION)!;
+    setBattle([barreur], 'ba');
+    const forcee = forcerLeRole(banc, rangeeDuRole(get, barreur, 'timonier')).result!;
     expect(forcee.target, 'plafond 99 — la même cible que celle du jet roulé').toBe(99);
     expect(forcee.sl, 'DR 9 : les dizaines de la cible ÉCRÊTÉE (99) moins celles du dé forcé').toBe(9);
   });
@@ -479,27 +484,13 @@ describe('SONDES PROMUES (#1153 L1b) — ce que le monteur NE fait PAS encore', 
     expect(inexplique({ ...l })).toBe(0);
   });
 
-  /**
-   * GARDE DE LA TRAPPE `rollStep` — l'étaleur d'étape ne relaie NI `difficulty` NI `difficultyParts`
-   * (ses appelants posent la Difficulté eux-mêmes après l'étalement ; ils DÉCROISSENT à mesure que les
-   * mints de la porte absorbent les montages — 18 mesurés au lot 2 V2, #1262). C'est SANS effet tant
-   * qu'aucun d'eux n'ouvre le mode plafonné : lui seul dérive un palier. Le jour où un site
-   * l'ouvrira, ses chips seraient amputées de leurs circonstances SANS le palier qui les porte →
-   * écart « autres » à l'écran. La garde rougit à ce site-là, pas avant. STRUCTURELLE : elle lit le
-   * SOURCE (l'appel et son objet-spec), jamais une liste tenue à la main.
-   */
-  it('TRAPPE — aucun appelant de `rollStep` n’ouvre le mode plafonné (sinon : relayer le palier)', () => {
-    const sites: string[] = [];
-    let vus = 0;
-    for (const { rel, text: src } of readCorpus(['src'])) {
-      // L'appel + son objet-spec (jusqu'à la parenthèse fermante de premier niveau, sur N lignes).
-      for (const m of src.matchAll(/rollStep\(([\s\S]{0,600}?)\)\s*[,;)\]}]/g)) {
-        vus++;
-        if (/plafond\s*:/.test(m[1])) sites.push(`${rel} — ${m[1].slice(0, 80).replace(/\s+/g, ' ')}`);
-      }
+  it('l’étape porte la Difficulté que ses circonstances composent, sans la laisser en chip ni la perdre (LDB 14 l.91-96)', () => {
+    for (const { mods } of MATRICE) {
+      const spec: Parameters<typeof rollLine>[0] = { difficulty: 'intermediaire', valeur: 60, surLaCible: mods, plafond: 'difficultes' };
+      const { difficulty, difficultyCombined, difficultyParts } = rollLine(spec);
+      const etape = rollStep(spec);
+      expect([etape.difficulty, etape.difficultyCombined, etape.difficultyParts]).toEqual([difficulty, difficultyCombined, difficultyParts]);
     }
-    expect(vus, 'le scan doit VOIR des appels — un scan cassé rendrait la garde vide et verte').toBeGreaterThan(16);
-    expect(sites, 'un appelant plafonné doit relayer `difficulty`/`difficultyParts` depuis `rollLine`').toEqual([]);
   });
 });
 
@@ -704,7 +695,7 @@ describe('DIFFICULTÉ COMBINÉE — étanchéité du vocabulaire et du champ dé
  * TOTAL juste et la Difficulté fausse — un mensonge muet.
  *
  * Sans mock de MODULE, la régression se simule en appelant l'invariant avec une combinaison qui ment, et le
- * CÂBLAGE se mesure sur le SOURCE du monteur (même technique que la garde de la trappe `rollStep`).
+ * CÂBLAGE se mesure sur le SOURCE du monteur.
  */
 describe('SÉPARABILITÉ du plafond — le monteur refuse une combinaison qui déborde (#1153)', () => {
   const mods: ModLine[] = [

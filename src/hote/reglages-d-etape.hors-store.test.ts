@@ -9,10 +9,11 @@ import { fixtureText } from '../i18n/fixtureText';
 import { createHero } from '../engine/character';
 import { combatStakeRef } from '../data';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
-import { startCascade, stepInteraction } from '../noyau/cascade';
+import { startCascade } from '../noyau/cascade';
+import { stepInteraction } from '../noyau/interactionDEtape';
 import { choiceStep, monoStep, quantityStep } from '../noyau/rollSeam';
 import { cleDeFixture } from '../noyau/noyau.testkit';
-import type { CascadeStep } from '../noyau/pendings';
+import type { CascadeStep } from '../noyau/pendings/cascade';
 import { fenetreADessiner } from './gestes';
 
 let banc: Banc;

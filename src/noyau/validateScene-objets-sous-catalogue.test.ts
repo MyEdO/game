@@ -10,7 +10,7 @@ it('la fiche du même veilleur dépend du catalogue reçu', () => {
   const vide = catalogueDeTest({});
   const id = idDeFixtureSousCatalogue('creature', 'veilleuse-du-livre-de-test', undefined, vide);
   const creature: NonNullable<LivreDeTest['creatures.json']>[number] = {
-    id, type: 'creatures', label: 'Veilleuse', title: null, folder: null,
+    id, type: 'creatures', label: 'Veilleuse', titre: null, folder: null,
     char: { B: 10, intelligence: 40 }, appearance: { species: 'humain' },
     traits: [], optionals: [], skills: [{ id: idDeFixtureSousCatalogue('skill', HEAL_SKILL, undefined, vide), value: 55 }],
     talents: [], trappings: [], spells: [], source: { book: 'livre-du-catalogue-de-test', page: 1 },

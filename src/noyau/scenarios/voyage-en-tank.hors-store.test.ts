@@ -7,7 +7,7 @@ import { scenario } from '../../scenes/test-scenarios/voyage-en-tank';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { lesDesA } from '../battleRng.testkit';
 import { draineCascade } from '../cascade.testkit';
-import { runFlow } from '../combatEffects';
+import { runFlow } from '../effets/effets';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { refusDeDepart } from '../travelFlow';
 
@@ -19,7 +19,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 it('le tank reçu part à M 5, manque son Test, et mène l’embuscade avec son incident et son équipage', () => {
   lancerLeScenario(g, banc.setState, lancementDuScenario(scenario, idsDeTest, g().catalogue));
   draineCascade(g);
-  runFlow(g, banc.setState, g().scene!.dialogues[0].nodes[0].choices[0].flow!);
+  runFlow(g, banc.setState, g().scene!.dialogues[0].nodes[0].choix[0].flow!);
   expect(refusDeDepart(g(), 'r-route', TANK, { rythme: 1 })).toBeNull();
   g().partirEnVoyage('r-route', TANK, { rythme: 1 });
   let manque = false;

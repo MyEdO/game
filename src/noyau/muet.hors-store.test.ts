@@ -4,7 +4,8 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { traumaById, avecSequelles } from '../engine/trauma';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { COND, projeterLesEtats, tickDurations } from '../engine/conditions';
 import { desDuTest } from '../engine/dice.testkit';
@@ -66,7 +67,7 @@ describe('la privation de parole', () => {
   it('un lanceur qui parle peut tout', () => expect(pouvoirs(enCombat({}))).toEqual(libre));
 
   /** MUTATIONS : `sansVoix` rend null (`voix.ts`) ; `castBlockedBy(…, 'dissipation')` retiré de `peutDissiper` (`magic.ts`),
-   *  et le motif `incantationBloquee` de `dissiperLeSort` (`combatSlice.ts`) — rouge à chacune. */
+   *  et le motif `incantationBloquee` de `dissiperLeSort` (`combat/gestes/magie.ts`) — rouge à chacune. */
   it('l’op `sansVoix` : ni Incantation, ni Contre-sort, ni dissipation, mais la Focalisation', () => {
     expect(pouvoirs(enCombat({ activeEffects: [effet({ passive: [{ op: 'sansVoix' }] as never })] }))).toEqual(muet('Effet témoin'));
   });

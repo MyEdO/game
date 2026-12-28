@@ -28,12 +28,12 @@ const APRES_LE_PREMIER = { ...PAR_DR, apresLePremier: true } as const;
 /** La chute du livre : Accessible et −1 m par DR au LDB, Intermédiaire et −1 m à la réussite puis par DR au-delà du premier
  *  au CRB. */
 const CHUTE: Regles = [{ id: 'chute', type: 'regles', label: 'Chute', desc: 'Chute de fixture.', source: ldb,
-  tests: tenter('accessible', ldb), reductionDeChute: { aLaReussite: 0, perSL: PAR_DR },
-  variants: [{ when: { coeur: '5e' }, source: crb, tests: tenter('intermediaire', crb), reductionDeChute: { aLaReussite: 1, perSL: APRES_LE_PREMIER } }] }];
+  tests: tenter('accessible', ldb), reductionDeChute: { aLaReussite: 0, parDR: PAR_DR },
+  variants: [{ when: { coeur: '5e' }, source: crb, tests: tenter('intermediaire', crb), reductionDeChute: { aLaReussite: 1, parDR: APRES_LE_PREMIER } }] }];
 /** La même chute déclarée à rebours : la base dit le CRB, la variante du cœur 5e le LDB. */
 const CHUTE_INVERSEE: Regles = [{ id: 'chute', type: 'regles', label: 'Chute', desc: 'Chute inversée.', source: ldb,
-  tests: tenter('intermediaire', ldb), reductionDeChute: { aLaReussite: 1, perSL: APRES_LE_PREMIER },
-  variants: [{ when: { coeur: '5e' }, source: crb, tests: tenter('accessible', crb), reductionDeChute: { aLaReussite: 0, perSL: PAR_DR } }] }];
+  tests: tenter('intermediaire', ldb), reductionDeChute: { aLaReussite: 1, parDR: APRES_LE_PREMIER },
+  variants: [{ when: { coeur: '5e' }, source: crb, tests: tenter('accessible', crb), reductionDeChute: { aLaReussite: 0, parDR: PAR_DR } }] }];
 
 const chute = (coeur: Coeur, regles: Regles = CHUTE) =>
   catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX, 'regles.json': regles, coeur });

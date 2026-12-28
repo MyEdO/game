@@ -20,12 +20,13 @@ import { spellOps } from './flowCore';
 import { miscastTableRows } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
-import { schema as etatsSchema } from '../data/schemas/defs/etats';
+import { schema as etatsSchema } from '../data/schemas/defs/combat/etats';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { conditionLockCtx } from './actorView';
 import { evalCondition, flattenFlow } from './flowCore';
-import { itemFromTrappingById, weaponFromItem } from './items';
+import { itemFromTrappingById } from './items/gabarit';
+import { weaponFromItem } from './items/lots';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
@@ -51,7 +52,7 @@ function mk(): Combatant {
   }) as unknown as Combatant;
 }
 
-const noHemo: Condition = { kind: 'compare', subject: { who: 'target', condition: 'hemorragique' }, op: '==', value: 0 };
+const noHemo: Condition = { kind: 'compare', subject: { who: 'target', etat: 'hemorragique' }, op: '==', value: 0 };
 
 describe('Verrou d’État de Critique — lockedUntil (LDB 18)', () => {
   it('Aveuglé verrouillé tant qu’un Hémorragique subsiste : retirerLEtat inerte', () => {

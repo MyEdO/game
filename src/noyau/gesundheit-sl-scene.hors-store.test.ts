@@ -1,19 +1,20 @@
 /**
  * #458 : le DR (SL) d'un Test de consommable HORS COMBAT doit atteindre les ops de succès du Flow —
  * chaîne utiliserLObjet→runSceneConsumableFlow→openSkillTest→jetValider('test')→runFlow→applyEffectsLoot→
- * applyEffects→handler 'ops' (`combatEffects.ts`), symétrique au chemin combat (`applyTriggeredTestBranch`
+ * applyEffects→handler 'ops' (`effets/effets.ts`), symétrique au chemin combat (`applyTriggeredTestBranch`
  * de `combat/triggeredTest.ts` → `runPureFlowLines`, contexte `{ sl: t.sl }`). Donnée réelle : Gesundheit (`trappings.json`, MSRC 4 l.186) —
- * `reduceDiseaseDays.daysPerSL` sur `blessure-purulente`.
+ * `reduceDiseaseDays.joursParDR` sur `blessure-purulente`.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { seedBattleRng } from './battleRng';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { testAvec, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -44,20 +45,20 @@ beforeEach(() => {
   banc.setState({ gameTime: 8 * 60, lastUpkeepDay: 0 });
 });
 
-describe('Gesundheit hors combat (#458) — le DR du Test de scène atteint reduceDiseaseDays.daysPerSL', () => {
+describe('Gesundheit hors combat (#458) — le DR du Test de scène atteint reduceDiseaseDays.joursParDR', () => {
   it('Test réussi à DR+3 : la Blessure Purulente perd 3 jours', () => {
     const h = sickHero();
     giveItem(h, 'gesundheit', 'g1');
     banc.setState({ party: [h] });
 
     banc.getState().utiliserLObjet('g1');
-    const pt = banc.getState().pendingTest!;
+    const pt = testOuvert(banc.getState())!;
     expect(pt).toBeTruthy();
     expect(pt.actorId).toBe('h1');
 
     const before = banc.getState().party.find((c) => c.id === 'h1')!.diseases![0].minutesLeft;
-    banc.setState({ pendingTest: { ...pt, roll: 1, success: verdictFixe(true), sl: drFixe(3) } });
-    banc.getState().jetValider('test');
+    banc.setState({ pendingCascade: testAvec(banc.getState(), { roll: 1, success: verdictFixe(true), sl: drFixe(3) }) });
+    banc.getState().jetValider('cascade');
 
     const after = banc.getState().party.find((c) => c.id === 'h1')!.diseases![0].minutesLeft;
     expect(before - after).toBe(3 * MINUTES_PER_DAY);
@@ -69,10 +70,9 @@ describe('Gesundheit hors combat (#458) — le DR du Test de scène atteint redu
     banc.setState({ party: [h] });
 
     banc.getState().utiliserLObjet('g1');
-    const pt = banc.getState().pendingTest!;
     const before = banc.getState().party.find((c) => c.id === 'h1')!.diseases![0].minutesLeft;
-    banc.setState({ pendingTest: { ...pt, roll: 1, success: verdictFixe(true), sl: drFixe(0) } });
-    banc.getState().jetValider('test');
+    banc.setState({ pendingCascade: testAvec(banc.getState(), { roll: 1, success: verdictFixe(true), sl: drFixe(0) }) });
+    banc.getState().jetValider('cascade');
 
     const after = banc.getState().party.find((c) => c.id === 'h1')!.diseases![0].minutesLeft;
     expect(before - after).toBe(0);

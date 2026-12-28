@@ -13,7 +13,7 @@ import { humanizeRefus } from './codex/refus';
 import { refusDAcquerirLeTalent } from './depenseDePx';
 import { buildAdvancementView } from './monde/advancement';
 import { HORS_COMBAT } from './monde/planDuNiveau';
-import { refusDApprentissage } from './verdictsDInterlude';
+import { refusDApprentissage } from './verdictsDInterlude/apprentissage';
 
 /** Le catalogue du jeu, une rune de chaque sorte sans `dr` : elle ne se trouve que sur un objet. */
 const SANS_DR = ['rune-de-decoupe', 'rune-maitresse-de-gromril'];

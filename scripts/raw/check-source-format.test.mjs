@@ -636,8 +636,8 @@ test('imperatif-soude : un trait d’union RETIRÉ ou DÉTACHÉ rougit, nommé �
 
 test('imperatif-soude : le dossier d’un livre VO n’est pas jugé — `rendezvous` est un mot anglais (MyEdO/game#6016)', () => {
   const lus = [{ fichier: '01 - X.md', texte: 'As they get closer to the\nrendezvous, they gather.' }]
-  const registre = (language) => [{ id: 'livre', abbr: 'LIV', dir: DIR, language, pdf: nomPdf('Livre') }]
-  const rouges = (language) => mesureDuDossier(DIR, lus, { mobilier: [], 'compose-soude': [], 'espace-ponctuation': [] }, registre(language))
+  const registre = (langue) => [{ id: 'livre', abbr: 'LIV', dir: DIR, langue, pdf: nomPdf('Livre') }]
+  const rouges = (langue) => mesureDuDossier(DIR, lus, { mobilier: [], 'compose-soude': [], 'espace-ponctuation': [] }, registre(langue))
     .filter((s) => s.famille === 'imperatif-soude').map((s) => s.ref.split(' : ')[0])
   assert.deepEqual(rouges('VO'), [])
   assert.deepEqual(rouges('VF'), ['l.2 soude « rendezvous »'])
@@ -654,7 +654,7 @@ test('imperatif-soude : les mots du livre et le trait d’union présent ne sont
 const FICHIER_TYPO = `${DIR}/01 - X.md`
 const lusTypo = [{ fichier: '01 - X.md', texte: 'Il le fit luimême, «Lors» de\nlui-même et lui-même.' }]
 /** Un registre d'un livre au dossier `DIR`, ses champs surchargés par `champs`. */
-const registreTypo = (champs = {}) => [{ id: 'livre', abbr: 'LIV', dir: DIR, language: 'VF', pdf: nomPdf('Livre'), ...champs }]
+const registreTypo = (champs = {}) => [{ id: 'livre', abbr: 'LIV', dir: DIR, langue: 'VF', pdf: nomPdf('Livre'), ...champs }]
 const exemptionTypo = (ancre, jetons) => ({ fichier: FICHIER_TYPO, ancre, jetons, raison: 'PDF p.3 : imprimé tel quel', date: '2026-12-02' })
 /** Les rouges de la famille `famille` de la mesure du dossier `DIR` (`mesureDuDossier`), `{ fichier, ref }`. */
 const rougesTypo = (famille, { compose = [], espace = [], registre = registreTypo() } = {}) =>
@@ -674,7 +674,7 @@ test('typographie : un livre au registre, VF, à `pdf`, rougit chaque site nomm�
 
 test('typographie : un dossier VO, sans `pdf` ou hors registre n’est pas jugé', () => {
   for (const famille of ['compose-soude', 'espace-ponctuation']) {
-    assert.deepEqual(rougesTypo(famille, { registre: registreTypo({ language: 'VO' }) }), [])
+    assert.deepEqual(rougesTypo(famille, { registre: registreTypo({ langue: 'VO' }) }), [])
     assert.deepEqual(rougesTypo(famille, { registre: registreTypo({ pdf: undefined }) }), [])
     assert.deepEqual(rougesTypo(famille, { registre: [] }), [])
   }

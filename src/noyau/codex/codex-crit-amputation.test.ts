@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { CODEX } from './registry';
-import type { CodexItem } from './registry';
+import type { CodexItem } from './fiche';
 
 const item = (categorie: string, id: string): CodexItem => {
   const cat = CODEX.find((c) => c.key === categorie);

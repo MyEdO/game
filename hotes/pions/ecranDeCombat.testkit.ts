@@ -65,7 +65,7 @@ export function prochainClic(racine: HTMLElement, m: Memoire): Element | null {
   const { main, plateau, pions } = zonesDuJeu(racine);
   const jouables = (zone: Element, sel: string) => [...zone.querySelectorAll(sel)].filter((e) => !e.hasAttribute('disabled'));
   const fenetre = jouables(main, `[data-zone^="fenetre."] .plaque.armee[data-jeu], ${GESTE_DU_RECIT}, ${EN_AVANT}`)[0] ?? jouables(main, '[data-zone="fenetre.gestes"] [data-jeu]')[0]
-    ?? jouables(main, '#jet [data-place^="fenetre/carte-"] [data-jeu]:not([aria-pressed="true"])')[0];
+    ?? jouables(main, '#jet :is([data-place^="fenetre/carte-"], [data-element="choix"]) [data-jeu]:not([aria-pressed="true"])')[0];
   if (fenetre) return (m.compte.fenetre++, fenetre);
   const actif = pions.querySelector<HTMLElement>('.pion.actif.camp-heros');
   const fin = jouables(main, '[data-id="fin-de-tour"]')[0];

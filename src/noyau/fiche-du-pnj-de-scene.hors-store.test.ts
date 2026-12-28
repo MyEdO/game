@@ -11,7 +11,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
-import { applyEffects, EFFECT_HANDLERS } from './combatEffects';
+import { applyEffects, EFFECT_HANDLERS } from './effets/effets';
 import { finalizeBattle } from './combat/finDeCombat';
 import { touchActors } from './combatOrParty';
 import { inBattleId } from './monde/combatants';
@@ -54,7 +54,7 @@ poserLaPrierePnj();
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 /** Une lutte de fixture : Test étendu de Force, 10 DR, un Exténué à chaque Bonus d'Endurance manches sans vainqueur. */
 const LUTTE: EntreeVivante<TavernGame> = {
-  id: 'lutte-de-fixture', type: 'tavernGames', label: 'Lutte de fixture', characteristic: 'force', mode: 'etendu', target: 10, drBonus: 'force', avantage: true,
+  id: 'lutte-de-fixture', type: 'tavernGames', label: 'Lutte de fixture', characteristic: 'force', mode: 'etendu', drCible: 10, drBonus: 'force', avantage: true,
   roundOps: { winner: [{ op: 'gainAdvantage', amount: 1 }], attrition: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }], attritionEvery: { charBonus: 'endurance' } },
   desc: '', source: SOURCE,
 };
@@ -92,7 +92,7 @@ const AILLEURS: Scene = { ...testScene(), id: 'ailleurs', entities: testScene().
 
 /** Le groupe du soldat blessé entre dans la scène de la sœur, sans MJ. */
 function monte(): void {
-  banc.setState({ party: [blesse(groupeDeScenario(idsDeTest, 'soldat')[0])], battle: null, pendingCast: null, pendingCascade: null, journal: [], net: { ...initialNet() } });
+  banc.setState({ party: [blesse(groupeDeScenario(idsDeTest, 'soldat')[0])], battle: null, pendingCascade: null, journal: [], net: { ...initialNet() } });
   s().lancerLaScene(sceneDeLaSoeur());
 }
 
@@ -163,7 +163,7 @@ it('admet l’apparence privée de l’objet du PNJ sous le catalogue fourni', (
   expect(etat.fichesDesPnj).toEqual(registre);
 });
 
-const priere = () => ({ type: 'castSpell', casterId: 'soeur', sort: { id: PRIERE.id }, targetId: s().party[0].id }) as const;
+const priere = () => ({ type: 'castSpell', casterId: 'soeur', spell: { id: PRIERE.id }, targetId: s().party[0].id }) as const;
 const prier = (): void => { applyEffects(banc.getState, banc.setState, [priere()]); };
 const journal = (): string => s().journal.map((l) => texteRedige(l)).join('\n');
 const etats = (c: Combatant): string[] => c.conditions.map((x) => x.id);

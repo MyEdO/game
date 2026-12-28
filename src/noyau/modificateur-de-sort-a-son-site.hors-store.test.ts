@@ -9,7 +9,9 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { deFixe } from '../engine/dice.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { cibleDuTest, estJete, jeterLeDe } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
@@ -17,18 +19,20 @@ import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { tirerLesVents } from './combat/roundHooks';
 import { ouvrirLesReperages } from './combat/turnHooks';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { etapeDeFrenesie } from './combat/etapes';
-import { doAttack } from './combat/enchainement';
+import { doAttack } from './combat/porterLeCoup';
 import { initialNet, type Jeu } from './etat';
 import { jetsEnVue } from './jetsEnVue';
 import { testFlow } from './monde/flow';
 import { intentAllowedFor } from './netOwnership';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
-import { rollCrewRole } from '../engine/crewMorale';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { jetSeul, jeterAuRound, testEtendu } from './testEtendu.testkit';
+import { jeterLeRole } from './equipageEnCombat.testkit';
 
 let banc: Banc;
 let e1: string;
@@ -93,7 +97,7 @@ describe('le contexte que pose chaque site', () => {
 });
 
 describe('le bonus contre la cible du Sort (VDM 08 l.548)', () => {
-  const OP = { op: 'testMod', amount: 20, characteristic: 'capacite-de-combat', quand: { kind: 'interlocuteur', cibleDuSort: true } };
+  const OP = { op: 'testMod', amount: 20, characteristic: 'capacite-de-combat', when: { kind: 'interlocuteur', cibleDuSort: true } };
   const e2 = () => s().battle!.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.id)[1];
   const contre = (id: string) => attackModifiers(lu('h1'), lu(id), MELEE, { kind: 'melee' }, s().catalogue).mods.reduce((n, l) => n + l.value, 0);
 
@@ -104,7 +108,7 @@ describe('le bonus contre la cible du Sort (VDM 08 l.548)', () => {
     const lue = lireSave(exporterLaSauvegarde(snapshotSave(s(), '2026-12-24T00:00:00Z')), null, s().catalogue);
     if (typeof lue === 'string') throw new Error(lue);
     const relus = chargerLaSave(lue, s().catalogue).etat.battle!.combatants;
-    expect(relus.find((c) => c.id === 'h1')!.activeEffects!.find((e) => e.source?.id === 'alerte')!.passive).toEqual([{ ...OP, quand: { kind: 'interlocuteur', cibleDuSort: e1 } }]);
+    expect(relus.find((c) => c.id === 'h1')!.activeEffects!.find((e) => e.source?.id === 'alerte')!.passive).toEqual([{ ...OP, when: { kind: 'interlocuteur', cibleDuSort: e1 } }]);
   });
 });
 
@@ -112,10 +116,10 @@ describe('le modificateur du seul prochain jet (VDM 07 l.439)', () => {
   const PROCHAIN = { op: 'testMod', amount: 20, skills: [{ id: 'escalade' }], usage: 'prochain' };
   /** Le Test de scène de `skill` que jette `h1`, au d100 `de`, resté ouvert. */
   const tester = (skill: string, ...des: number[]) => {
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     imposerLesD100(...des);
-    s().jetLancer('test');
-    return s().pendingTest!;
+    s().jetLancer('cascade', idDuTest(s()));
+    return testOuvert(s())!;
   };
   const enScene = (op?: object) => {
     const h = { ...heroDuDuel(), id: 'h1', label: 'h1', fortune: 3 } as Combatant;
@@ -138,8 +142,8 @@ describe('le modificateur du seul prochain jet (VDM 07 l.439)', () => {
   it.each([['en pourcentage', PROCHAIN], ['en DR', { ...PROCHAIN, amount: 2, unite: 'dr' }]])('la relance du même Test garde le bonus %s', (_, op) => {
     enScene(op);
     const { target, sl } = tester('escalade', 95, 95);
-    s().jetRelancer('test');
-    expect(s().pendingTest).toMatchObject({ target, sl, roll: 95 });
+    s().jetRelancer('cascade', idDuTest(s()));
+    expect(testOuvert(s())).toMatchObject({ target, sl, roll: 95 });
     expect(effets('h1')).toBe(0);
   });
 
@@ -161,30 +165,29 @@ describe('le modificateur du seul prochain jet (VDM 07 l.439)', () => {
   it('un Round d’un Test étendu l’éteint', () => {
     enScene({ ...PROCHAIN, skills: [{ id: 'crochetage' }] });
     lu('h1').skills = [{ id: 'crochetage', characteristic: 'dexterite', advances: 10 }] as never;
-    banc.setState({ pendingExtendedTest: { actorId: 'h1', label: 'Serrure', skillLabel: 'Crochetage', skill: { id: 'crochetage' }, target: 55, drCible: 5, total: 0, rounds: [{ id: 'round-1', interactive: true, result: null }] } as never });
+    s().ouvrirLeTestEtendu({ jet: jetSeul('h1', 55, { skill: { id: 'crochetage' } }), label: 'Serrure', drCible: 5 });
     imposerLesD100(50);
-    s().jetLancer('testEtendu', 'round-1');
-    expect(estJete(s().pendingExtendedTest!.rounds[0].result)).toBe(true);
+    jeterAuRound(banc);
+    expect(estJete(testEtendu(s())!.rangees[0].result)).toBe(true);
     expect(effets('h1')).toBe(0);
   });
 
   it('un rôle d’équipage l’éteint', () => {
     poser('h1', { op: 'testMod', amount: 20, usage: 'prochain' });
-    const { result } = rollCrewRole(lu('h1'), 'capitaine', { id: 'voile' }, deFixe(40), false, undefined, undefined, s().catalogue)!;
-    expect(estJete(result)).toBe(true);
+    expect(jeterLeRole(s, lu('h1'), 'capitaine', deFixe(40)).roll).toBe(40);
     expect(effets('h1')).toBe(0);
   });
 });
 
 describe('le bonus au choix de son porteur (PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF 019 l.21)', () => {
   const AU_CHOIX = { op: 'testMod', amount: 20, skills: [{ id: 'escalade' }], usage: 'auChoix' };
-  const ouvrir = (skill = 'escalade') => runFlow(banc.getState, banc.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', requireSL: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
+  const ouvrir = (skill = 'escalade') => runFlow(banc.getState, banc.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', drRequis: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
   const enScene = (...ops: object[]) => {
     banc = ouvrirLeBanc({ cadence: 'manuel' });
-    banc.setState({ battle: null, mode: 'exploration', pendingTest: null, party: [{ ...heroDuDuel(), id: 'h1', label: 'h1', fortune: 3 } as Combatant] });
+    banc.setState({ battle: null, mode: 'exploration', pendingCascade: null, party: [{ ...heroDuDuel(), id: 'h1', label: 'h1', fortune: 3 } as Combatant] });
     for (const op of ops) poser('h1', op);
   };
-  const fermeture = () => fermeturesDuFlux(s(), 'test').jouerLeModificateur;
+  const fermeture = () => fermeturesDuFlux(s(), 'cascade', idDuTest(s())).jouerLeModificateur;
   const annonce = () => { const [l] = jetsEnVue(s())[0].lignes; if (l.genre !== 'test') throw new Error('un Test est attendu'); return l; };
 
   it('sans le jouer, le Test n’en reçoit rien et l’effet reste ; il se joue avant le dé, et se refuse après', () => {
@@ -196,9 +199,9 @@ describe('le bonus au choix de son porteur (PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF
     ouvrir();
     expect([annonce().cible, fermeture()]).toEqual([nu, null]);
     imposerLesD100(95);
-    s().jetLancer('test');
+    s().jetLancer('cascade', idDuTest(s()));
     expect([effets('h1'), fermeture()]).toEqual([1, 'jetLance']);
-    expect(ditParLeGeste(banc, () => s().jetJouerLeModificateur('test')).refus).toEqual({ motif: 'jetFerme', fermeture: 'jetLance' });
+    expect(ditParLeGeste(banc, () => s().jetJouerLeModificateur('cascade', idDuTest(s()))).refus).toEqual({ motif: 'jetFerme', fermeture: 'jetLance' });
     expect(effets('h1')).toBe(1);
   });
 
@@ -212,18 +215,18 @@ describe('le bonus au choix de son porteur (PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF
     enScene();
     ouvrir();
     imposerLesD100(95, 95);
-    s().jetLancer('test');
-    const nu = s().pendingTest!.sl!;
+    s().jetLancer('cascade', idDuTest(s()));
+    const nu = testOuvert(s())!.sl!;
     enScene(op);
     ouvrir();
-    s().jetJouerLeModificateur('test');
+    s().jetJouerLeModificateur('cascade', idDuTest(s()));
     expect([effets('h1'), fermeture(), annonce().sources?.map((x) => x.sens)]).toEqual([1, 'dejaPris', ['modificateur']]);
     imposerLesD100(95, 95);
-    s().jetLancer('test');
+    s().jetLancer('cascade', idDuTest(s()));
     expect(effets('h1')).toBe(0);
-    expect(s().pendingTest!.sl! - nu).toBe(dr);
-    s().jetRelancer('test');
-    expect(s().pendingTest).toMatchObject({ roll: 95, sl: nu + dr });
+    expect(testOuvert(s())!.sl! - nu).toBe(dr);
+    s().jetRelancer('cascade', idDuTest(s()));
+    expect(testOuvert(s())).toMatchObject({ roll: 95, sl: nu + dr });
   });
 
   it('un bonus de Sort plus fort sur le même Test le rend sans gain, donc non offert (LDB 46 l.119)', () => {
@@ -237,7 +240,7 @@ describe('le bonus au choix de son porteur (PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF
     enScene(AU_CHOIX);
     ouvrir();
     const etat: Jeu = { ...s(), net: { ...initialNet(), mode: 'hote', seats: [0, 1], ownership: { h1: 1 } } as Jeu['net'] };
-    expect([0, 1].map((siege) => intentAllowedFor(etat, siege, 'jetJouerLeModificateur', ['test']))).toEqual([false, true]);
+    expect([0, 1].map((siege) => intentAllowedFor(etat, siege, 'jetJouerLeModificateur', ['cascade', idDuTest(etat)]))).toEqual([false, true]);
   });
 
   it('l’IA le joue au premier Test de sa portée, pas à un autre', () => {

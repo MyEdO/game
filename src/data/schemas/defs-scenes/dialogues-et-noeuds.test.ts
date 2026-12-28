@@ -20,18 +20,18 @@ const HUB = {
   ...structuredClone(paquetDeTest.scenes[0]),
   entities: [
     ...structuredClone(paquetDeTest.scenes[0].entities),
-    { id: 'marchand', kind: 'personnage', pos: { x: 0, y: 2 }, label: 'Marchand', creature: { id: 'humain' }, dialogueId: { id: 'dialogue-marchand' }, merchant: { archetype: { id: 'medecin' } } },
+    { id: 'marchand', kind: 'personnage', pos: { x: 0, y: 2 }, label: 'Marchand', creature: { id: 'humain' }, dialogueId: { id: 'dialogue-marchand' }, merchant: { merchantArchetype: { id: 'medecin' } } },
   ],
   dialogues: [
     { id: 'dialogue-de-test', start: { id: 'accueil' }, nodes: [
-      { id: 'accueil', desc: 'Réplique.', choices: [{ id: 'vers-suite', label: 'Suite', next: { id: 'suite' } }] },
-      { id: 'suite', desc: 'Réplique.', choices: [] },
-      { id: 'fin', desc: 'Réplique.', choices: [] },
+      { id: 'accueil', desc: 'Réplique.', choix: [{ id: 'vers-suite', label: 'Suite', next: { id: 'suite' } }] },
+      { id: 'suite', desc: 'Réplique.', choix: [] },
+      { id: 'fin', desc: 'Réplique.', choix: [] },
     ] },
     { id: 'dialogue-marchand', start: { id: 'accueil' }, nodes: [
-      { id: 'accueil', desc: 'Réplique.', choices: [{ id: 'commercer', label: 'Commercer', flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'openMerchant', entityId: { id: 'marchand' } } as Record<string, unknown> }] } }] },
+      { id: 'accueil', desc: 'Réplique.', choix: [{ id: 'commercer', label: 'Commercer', flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'openMerchant', entityId: { id: 'marchand' } } as Record<string, unknown> }] } }] },
     ] },
-    { id: 'dialogue-autre', start: { id: 'ailleurs' }, nodes: [{ id: 'ailleurs', desc: 'Réplique.', choices: [] }] },
+    { id: 'dialogue-autre', start: { id: 'ailleurs' }, nodes: [{ id: 'ailleurs', desc: 'Réplique.', choix: [] }] },
   ],
 };
 type Scene = typeof HUB;
@@ -54,8 +54,8 @@ const hub = (retouche: (copie: Scene) => void): Scene => {
 
 /** Le chemin de l'effet du premier choix du dialogue du marchand, et le hub où cet effet vaut `effet`. */
 const RANG_DIALOGUE = HUB.dialogues.findIndex((d) => d.id === 'dialogue-marchand');
-const EFFET = `dialogues.${RANG_DIALOGUE}.nodes.0.choices.0.flow.etapes.0.effet`;
-const avecEffet = (effet: unknown) => hub((c) => Object.assign((c.dialogues[RANG_DIALOGUE].nodes[0].choices[0] as Choix).flow!.etapes[0], { effet }));
+const EFFET = `dialogues.${RANG_DIALOGUE}.nodes.0.choix.0.flow.etapes.0.effet`;
+const avecEffet = (effet: unknown) => hub((c) => Object.assign((c.dialogues[RANG_DIALOGUE].nodes[0].choix[0] as Choix).flow!.etapes[0], { effet }));
 
 /** `etrangere` : un nœud d'un AUTRE dialogue de la scène, ou un id qu'aucune collection de cette scène ne porte. */
 const PORTEURS = [
@@ -64,8 +64,8 @@ const PORTEURS = [
     avec: (v: unknown) => hub((c) => Object.assign(c.dialogues[0], { start: v })),
   },
   {
-    porteur: 'scenes[].dialogues[].nodes[].choices[].next', chemin: 'dialogues.0.nodes.0.choices.0.next', connue: 'fin', etrangere: 'ailleurs', catalogue: 'nœuds du dialogue', collection: 'nodes',
-    avec: (v: unknown) => hub((c) => Object.assign(c.dialogues[0].nodes[0].choices[0], { next: v })),
+    porteur: 'scenes[].dialogues[].nodes[].choix[].next', chemin: 'dialogues.0.nodes.0.choix.0.next', connue: 'fin', etrangere: 'ailleurs', catalogue: 'nœuds du dialogue', collection: 'nodes',
+    avec: (v: unknown) => hub((c) => Object.assign(c.dialogues[0].nodes[0].choix[0], { next: v })),
   },
   {
     porteur: 'scenes[].entities[].dialogueId', chemin: `entities.${RANG_ENTITE}.dialogueId`, connue: 'dialogue-autre', etrangere: 'dialogue-d-une-autre-scene', catalogue: 'dialogues de la scène', collection: 'dialogues',
@@ -125,8 +125,8 @@ describe('#2968 L15 — dialogues et nœuds désignés par `ref(portee)`', () =>
 
   it('la portée est LOCALE : un nœud ajouté au dialogue est désignable, un dialogue retiré de la scène ne l’est plus', () => {
     const ajoute = hub((c) => {
-      Object.assign(c.dialogues[0], { nodes: [...c.dialogues[0].nodes, { id: 'nœud-neuf', desc: 'Réplique.', choices: [] }] });
-      Object.assign(c.dialogues[0].nodes[0].choices[0], { next: { id: 'nœud-neuf' } });
+      Object.assign(c.dialogues[0], { nodes: [...c.dialogues[0].nodes, { id: 'nœud-neuf', desc: 'Réplique.', choix: [] }] });
+      Object.assign(c.dialogues[0].nodes[0].choix[0], { next: { id: 'nœud-neuf' } });
     });
     expect(parserSousCatalogue(sceneSchema, ajoute, catalogueDuProcessus()).success).toBe(true);
     const sansMarchand = { ...structuredClone(HUB), dialogues: HUB.dialogues.filter((d) => d.id !== 'dialogue-marchand') };

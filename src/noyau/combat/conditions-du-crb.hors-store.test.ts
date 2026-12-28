@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { BIBLIOTHEQUE } from '../../data/_racines-vivantes.generated';
 import { sourceDuCoeur } from '../../data/catalogueAvec.testkit';
 import { composer, entreeDe, type Catalogue, type Composition } from '../../data/schemas/catalogue/catalogue';
-import { VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../../data/schemas/defs/etats';
+import { VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../../data/schemas/defs/combat/etats';
 import { tableTotale } from '../../lib/tableTotale';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import {
@@ -26,7 +26,8 @@ import {
   retirerLEtat,
   projeterLesEtats,
 } from '../../engine/conditions';
-import { applyOps, incomingAttackLines } from '../../engine/ops';
+import { applyOps } from '../../engine/ops';
+import { incomingAttackLines } from '../../engine/ops/passifs';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { applyHealWounds, pionsRetiresParSoins, retraitParSoins } from '../../engine/healing';
 import { rollMeleeAttacker, tueDOffice, type AttackResult } from '../../engine/combat';
@@ -47,11 +48,13 @@ import { monoStep, openSequence } from '../rollSeam';
 import type { FermetureDuJet } from '../../engine/journal';
 import { flowStakeRef } from '../../data';
 import { applyTriggeredEffects, faitsDeLArmeAdverse, fireConditionEffects, sourcesDEtats } from '../triggeredEffects';
+import { attaqueEnCours } from './attaqueEnCours';
+import { attaquePosee, idDeLAttaque, lancerLAttaque } from '../attaque.testkit';
 
 const ENVELOPPE = ['desc', 'descRef', 'source', 'alsoIn', 'maison'];
 const VARIANTE_VIDE = tableTotale(CHAMPS_D_ETAT.filter((k) => !ENVELOPPE.includes(k)), () => null);
 const ops = (...o: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } });
-const retrait = (id: string, perSL?: object) => ops({ op: 'removeCondition', id: { id }, value: 1, ...(perSL && { valuePerSL: perSL }) });
+const retrait = (id: string, parDR?: object) => ops({ op: 'removeCondition', id: { id }, value: 1, ...(parDR && { valueParDR: parDR }) });
 const testDe = (skill: string, reussite: object, over: object = {}) =>
   ({ kind: 'test', test: { skill: { id: skill }, difficulty: 'intermediaire', label: skill, ...over }, reussite, echec: { kind: 'sequence', etapes: [] } });
 const APRES_LE_PREMIER = { every: 1, amount: 1, apresLePremier: true };
@@ -74,15 +77,15 @@ const ETATS = [
     { passive: [{ op: 'testMod', amount: -1, unite: 'dr' }], condition: true, perStack: true }),
   etat('sonne', {
     passive: [{ op: 'testMod', amount: -10 }], perStack: true, gating: { action: 'none', movement: 'half' },
-    effects: [HORS_COMBAT_SANS_TEST, { trigger: 'onRoundEnd', on: 'soi', flow: testDe('resistance', retrait('sonne'), { gate: { kind: 'roundDeCombat' } }) }],
+    effects: [HORS_COMBAT_SANS_TEST, { trigger: 'onRoundEnd', on: 'soi', flow: testDe('resistance', retrait('sonne'), { when: { kind: 'roundDeCombat' } }) }],
     aLaSortie: [{ op: 'condition', id: { id: 'extenue' }, unlessCondition: { id: 'extenue' } }],
   }, {
     passive: [{ op: 'testMod', amount: -1, unite: 'dr' }], condition: true, perStack: true, gating: { movement: 'half' },
     effects: [
       HORS_COMBAT_SANS_TEST,
-      { trigger: 'onRoundEnd', on: 'soi', flow: testDe('resistance', retrait('sonne', APRES_LE_PREMIER), { gate: { kind: 'roundDeCombat' } }) },
+      { trigger: 'onRoundEnd', on: 'soi', flow: testDe('resistance', retrait('sonne', APRES_LE_PREMIER), { when: { kind: 'roundDeCombat' } }) },
       { trigger: 'onGainCondition', on: 'soi', condition: 'sonne', flow: {
-        kind: 'si', condition: { kind: 'compare', subject: { who: 'target', condition: 'sonne' }, op: '>', value: { who: 'target', characteristic: 'endurance', bonus: true } },
+        kind: 'si', condition: { kind: 'compare', subject: { who: 'target', etat: 'sonne' }, op: '>', value: { who: 'target', characteristic: 'endurance', bonus: true } },
         alors: ops({ op: 'condition', id: { id: 'inconscient' }, value: 1, durationHours: 3 }) } },
     ],
     aLaSortie: [{ op: 'condition', id: { id: 'extenue' }, unlessCondition: { id: 'extenue' } }],
@@ -130,7 +133,7 @@ const ETATS = [
   }, {
     passive: [{ op: 'testMod', amount: -1, unite: 'dr' }], condition: true, perStack: true, bloqueLeSoinAZero: true,
     aLaSortie: [{ op: 'condition', id: { id: 'extenue' } }],
-    retireParSoins: { libelle: 'Traiter', difficulty: 'intermediaire', perSL: APRES_LE_PREMIER }, effects: [PERTE_DU_POISON],
+    retireParSoins: { libelle: 'Traiter', difficulty: 'intermediaire', parDR: APRES_LE_PREMIER }, effects: [PERTE_DU_POISON],
   }),
   etat('en-flammes', {
     perStack: true, effects: [{ trigger: 'onRoundEnd', on: 'soi', flow: ops({ op: 'wounds', amount: { sum: [{ dice: { n: 1, sides: 10 } }, { stacks: 'self' }, -1] }, ignoreTB: false, ignoreAP: false, apFrom: 'least', min: 1 }) }],
@@ -457,12 +460,12 @@ describe('la cible sans défense (CRB 036 l.183-187)', () => {
     banc.setState({ scene: emptyScene('duel'), party: [a], mode: 'battle', battle: {
       combatants: [a, c], order: ['a', 'c'], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
       movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
-    }, pendingAttack: { attackerId: 'a', targetId: 'c', location: null, result: null } });
-    banc.getState().jetLancer('attaque');
-    const fermeture = FLOWS.attaque.fermetures(banc.getState).imposerLeResultat;
-    const avant = banc.getState().pendingAttack!.result!.attackerRoll;
-    banc.getState().jetImposerLeResultat('attaque', 21);
-    return [fermeture, avant, banc.getState().pendingAttack!.result!];
+    }, ...attaquePosee({ attackerId: 'a', targetId: 'c', location: null, result: null }) });
+    lancerLAttaque(banc.getState());
+    const fermeture = FLOWS.cascade.fermetures(banc.getState, idDeLAttaque(banc.getState())).imposerLeResultat;
+    const avant = attaqueEnCours(banc.getState())!.result!.attackerRoll;
+    banc.getState().jetImposerLeResultat('cascade', 21, idDeLAttaque(banc.getState()));
+    return [fermeture, avant, attaqueEnCours(banc.getState())!.result!];
   };
   it('au 5e, le joueur pose le dé de son choix sans l’option « Dés fixés », sur le meilleur dé par défaut', () => {
     const [fermeture, avant, issue] = poseLeDe(CRB);

@@ -2,7 +2,8 @@
  *  #7492 */
 import { describe, expect, it } from 'vitest';
 import type { Bouton } from './elements';
-import { inspecteurDeLaSession, jouerDansLEdition } from './editeur';
+import { inspecteurDeLaSession } from './editeur/scene';
+import { jouerDansLEdition } from './editeur/gestes';
 import { pionDeCarriere } from './galerieDesPions';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { lignesJouablesDeTest, niveauxDeTest } from '../data/carriereDeTest.testkit';

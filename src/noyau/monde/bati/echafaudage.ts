@@ -10,7 +10,7 @@ const RANGS = [0.3, 1.62] as const, TRAVEE_M = 2.3, ETAGE_M = 2.2;
 const PLANCHES = [0.44, 0.68, 0.92, 1.16, 1.42] as const;
 const PIN = 0xd0a26c, VIEUX_PIN = 0x8f6c48, CORDE = 0xa58c62, LIN = 0xb9a988;
 
-export function poserEchafaudage({ box, cyl, face, rod }: AtelierDeBati, { x, largeur, hauteur, graine }: Echafaudage) {
+export function poserEchafaudage({ box, cyl, face, rod }: AtelierDeBati, { x, largeurM: largeur, hauteurM: hauteur, graine }: Echafaudage) {
   const n = max(1, round(largeur / TRAVEE_M)), pas = largeur / n, etages = max(1, round(hauteur / ETAGE_M)), etage = hauteur / etages, milieu = (n - 1) / 2;
   const u = (i: number) => x - largeur / 2 + i * pas, de = (i: number) => sin(i * 12.9898 + graine) * 43758.5453 % 1, ton = (i: number) => patine(PIN, 0.86 + 0.14 * de(i));
   const echelleDe = (k: number) => (k % 2 ? n - 1 : 0);

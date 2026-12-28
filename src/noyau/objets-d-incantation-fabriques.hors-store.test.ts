@@ -28,8 +28,8 @@ const CAT = catalogueAvec({
   'trappings.json': [
     objet(PARCHEMIN, { artefact: { id: 'genre-a-sort' }, specsSource: 'sorts' }), objet(BAGUETTE, { artefact: { id: 'genre-sans-sort' } }),
     objet(BATON, { artefact: { id: 'genre-au-prix' }, price: { gold: 8, silver: 0, brass: 0 } }),
-    objet(AU_SORT_CONNU, { artefact: { id: 'genre-sans-sort' }, lecture: { sansTest: true, sort: { id: CONNU } } }),
-    objet(AU_SORT_INCONNU, { artefact: { id: 'genre-sans-sort' }, lecture: { sansTest: true, sort: { id: INCONNU } } }),
+    objet(AU_SORT_CONNU, { artefact: { id: 'genre-sans-sort' }, lecture: { sansTest: true, spell: { id: CONNU } } }),
+    objet(AU_SORT_INCONNU, { artefact: { id: 'genre-sans-sort' }, lecture: { sansTest: true, spell: { id: INCONNU } } }),
     objet(CONTRE_UN_GROUPE, { artefact: { id: 'genre-sans-sort' }, specsSource: 'groupesDAppartenance' }),
   ],
   'spells.json': [{ ...SORT_COMMUN, id: CONNU, label: CONNU, cn: 6 }, { ...SORT_COMMUN, id: INCONNU, label: INCONNU, cn: 2 }, { ...SORT_COMMUN, id: RITUEL, label: RITUEL, cn: 4, isRitual: true }],

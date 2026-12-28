@@ -1,7 +1,7 @@
 /** Les moyens d'ouvrir une porte ou un contenant tenu fermé par ses verrous (`verrousMis`) : sa clé, le crochetage, la Dextérité d'un
  *  non spécialiste, la force. PUR. LDB 09 l.168-176 ; CRB 027 l.144-170 ; EDO 11 l.79-95 */
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { unitesDuTrapping } from '../../engine/items';
+import { unitesDuTrapping } from '../../engine/items/inventaire';
 import { testDeRegle, type TestNomme } from '../../engine/reglesChiffrees';
 import { peutTenter } from '../../engine/skills';
 import type { Combatant } from '../../engine/types';

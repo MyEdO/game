@@ -13,14 +13,14 @@ describe('niveaux d’une carrière', () => {
     expect([etude, suite, autre].map((c) => levelsForCareer(c, cat).map((n) => n.id))).toEqual([
       [1, 2, 3, 4, 5].map((n) => `${etude}-${n}`), [3, 4, 5].map((n) => `${suite}-${n}`), [1, 2, 3, 4].map((n) => `${autre}-${n}`),
     ]);
-    expect([etude, suite, 'inconnue'].map((c) => premierNiveau(c, cat)?.level)).toEqual([1, 3, undefined]);
+    expect([etude, suite, 'inconnue'].map((c) => premierNiveau(c, cat)?.niveau)).toEqual([1, 3, undefined]);
   });
 
   it('un alternatif de deux carrières se lit dans chacune, à la carrière, au rang et aux Caractéristiques du niveau remplacé', () => {
-    const vue = (c: string) => alternatifsDe(c, cat).map(({ id, career, level, characteristics }) => ({ id, career: career.id, level, characteristics }));
+    const vue = (c: string) => alternatifsDe(c, cat).map(({ id, carriere: career, niveau: level, characteristics }) => ({ id, carriere: career.id, level, characteristics }));
     const { characteristics } = levelsForCareer(etude, cat)[1];
-    expect(vue(etude)).toEqual([{ id: variante, career: etude, level: 2, characteristics }]);
-    expect(vue(autre)).toEqual([{ id: variante, career: autre, level: 2, characteristics }]);
+    expect(vue(etude)).toEqual([{ id: variante, carriere: etude, level: 2, characteristics }]);
+    expect(vue(autre)).toEqual([{ id: variante, carriere: autre, level: 2, characteristics }]);
     expect(vue(suite)).toEqual([]);
   });
 

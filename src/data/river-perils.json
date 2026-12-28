@@ -7,7 +7,7 @@
       "id": "debris",
       "label": "Débris flottants",
       "kind": "navigation",
-      "onFail": {
+      "echec": {
         "hullHits": 2,
         "damagePerHit": 10
       },
@@ -30,7 +30,7 @@
           }
         },
         "enduranceMult": 10,
-        "wounds": {
+        "blessures": {
           "dice": {
             "n": 2,
             "sides": 10
@@ -96,7 +96,7 @@
       "label": "Écluse",
       "kind": "ecluse",
       "ecluse": {
-        "difficulte": "accessible",
+        "difficulty": "accessible",
         "paliers": [
           {
             "drMin": -1,
@@ -148,7 +148,7 @@
         },
         "travaux": {
           "charpentier": 50,
-          "difficulte": "difficile",
+          "difficulty": "difficile",
           "heures": {
             "dice": {
               "n": 1,
@@ -198,7 +198,7 @@
       "kind": "navigation",
       "difficulty": "complexe",
       "manoeuvre": true,
-      "onFail": {
+      "echec": {
         "hullHits": 1,
         "damagePerHit": 12,
         "plusDR": true,

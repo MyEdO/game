@@ -7,7 +7,8 @@
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, type PoseDe } from './cascade.testkit';
-import { applyCast, openRoundEndCascade } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
+import { openRoundEndCascade } from './combat/passageDuTour';
 import { castTargetBlock } from './combat/incantation';
 import { intentionDuClicDeCase } from './combatOrParty';
 import { emptyScene } from './monde/scene';
@@ -32,11 +33,11 @@ import { PASSE } from './laissezPasser.testkit';
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const suite = (...etapes: object[]) => ({ kind: 'sequence', etapes }) as SpellData['effects'];
 const fixture = (nom: string, effects: SpellData['effects'], champs: object = {}) => sortDeTest(nom, {
-  range: { kind: 'distance', value: 30, unit: 'm' }, target: { kind: 'count', n: 1 }, effects, ...champs,
+  range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 }, effects, ...champs,
 } as Partial<SpellData>);
-const bond = (plus: object) => suite(ops('caster', { op: 'teleport', meters: 20, ...plus }));
+const bond = (plus: object) => suite(ops('caster', { op: 'teleport', metres: 20, ...plus }));
 const SOI = { range: { kind: 'self' }, target: { kind: 'self' } };
-const CONSACRE = { op: 'consacrerLeCorps', domaine: { id: 'necromancie' } };
+const CONSACRE = { op: 'consacrerLeCorps', domain: { id: 'necromancie' } };
 const A_ZERO = { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '==', value: 0 };
 const ADVERSAIRE = { kind: 'relation', who: 'target', is: 'adversaire' };
 const TROIS_ROUNDS = { duration: { kind: 'rounds', value: 3 } };
@@ -46,7 +47,7 @@ const EMBUSCADE = fixture('embuscade', bond({ auRoundSuivant: true, surLesEngage
 const SAUT = fixture('saut', bond({}), SOI);
 const DEPART = fixture('depart', bond({ surLesEngages: { depart: true, etats: ['surpris'] } }), SOI);
 const DEPART_ET_ARRIVEE = fixture('depart-et-arrivee', bond({ surLesEngages: { depart: true, arrivee: true, etats: ['surpris'] } }), SOI);
-const APPEL = fixture('appel', suite(ops('caster', { op: 'summon', creature: { id: 'squelette' }, count: { sum: [1, { sl: true }] }, countPerSL: { every: 2, amount: 1, de: 'option' }, etats: ['a-terre'], camp: 'lanceur' })), SOI);
+const APPEL = fixture('appel', suite(ops('caster', { op: 'summon', creature: { id: 'squelette' }, count: { sum: [1, { dr: true }] }, countParDR: { every: 2, amount: 1, de: 'option' }, etats: ['a-terre'], camp: 'lanceur' })), SOI);
 const APPEL_DEBOUT = fixture('appel-debout', suite(ops('caster', { op: 'summon', creature: { id: 'squelette' }, count: 1, camp: 'lanceur' })), SOI);
 const COCON = fixture('cocon', suite(ops('target', { op: 'sansDefense' })), TROIS_ROUNDS);
 const CLARTE = fixture('clarte', suite({ kind: 'test', test: { skill: { id: 'focalisation', spec: 'lumiere' }, difficulty: 'tresDifficile', jeteur: 'auteur' },
@@ -56,10 +57,10 @@ const TREPAS = fixture('trepas', suite({ kind: 'si', condition: A_ZERO, alors: o
 const REQUIEM = fixture('requiem', suite({ kind: 'si', condition: { kind: 'all', of: [ADVERSAIRE, { kind: 'has', who: 'target', what: 'trait', ref: { id: 'mort-vivant' } }] }, alors: ops('target', { op: 'kill' }) }, ops('target', CONSACRE)),
   { target: { kind: 'count', n: 1, morts: true } });
 const VEILLE = fixture('veille', suite({ kind: 'si', condition: { kind: 'all', of: [A_ZERO, { kind: 'not', of: ADVERSAIRE }] }, alors: ops('target', { op: 'condition', id: { id: 'inconscient' } }, { op: 'deathWard' }) }), TROIS_ROUNDS);
-const OSSUAIRE = fixture('ossuaire', suite(ops('target', { op: 'condition', id: { id: 'aveugle' } })), { domainId: { id: 'necromancie' }, target: { kind: 'count', n: 1, morts: true } });
-const mur = (plus: object = {}) => suite(ops('caster', { op: 'zone', shape: 'wall', lengthMeters: 4, onCross: ops('target', { op: 'wounds', amount: 10 }), perRound: ops('target', { op: 'wounds', amount: 10 }), ...plus }));
-const MUR = fixture('mur', mur(), { ...TROIS_ROUNDS, target: { kind: 'special', text: 'Spécial' } });
-const MUR_AU_PRIX_DIT = fixture('mur-au-prix-dit', mur({ lengthPerSL: { every: 2, formule: 4, de: 'option' } }), { ...TROIS_ROUNDS, target: { kind: 'special', text: 'Spécial' } });
+const OSSUAIRE = fixture('ossuaire', suite(ops('target', { op: 'condition', id: { id: 'aveugle' } })), { domain: { id: 'necromancie' }, target: { kind: 'count', n: 1, morts: true } });
+const mur = (plus: object = {}) => suite(ops('caster', { op: 'zone', shape: 'wall', longueurM: 4, onCross: ops('target', { op: 'wounds', amount: 10 }), perRound: ops('target', { op: 'wounds', amount: 10 }), ...plus }));
+const MUR = fixture('mur', mur(), { ...TROIS_ROUNDS, target: { kind: 'special', texte: 'Spécial' } });
+const MUR_AU_PRIX_DIT = fixture('mur-au-prix-dit', mur({ longueurParDR: { every: 2, formule: 4, de: 'option' } }), { ...TROIS_ROUNDS, target: { kind: 'special', texte: 'Spécial' } });
 poserLesSorts(ERUPTION, EMBUSCADE, SAUT, DEPART, DEPART_ET_ARRIVEE, APPEL, APPEL_DEBOUT, COCON, CLARTE, SOBRE, TREPAS, REQUIEM, VEILLE, OSSUAIRE, MUR, MUR_AU_PRIX_DIT);
 
 const COEURS: readonly Coeur[] = ['4e', '5e'];
@@ -262,7 +263,7 @@ describe.each(COEURS)('l’IA et les Conditions d’un sort qui tue ou suspend l
   });
 });
 
-describe('mur (`lengthMeters`) : LDB 48 l.286 ; CRB 071 l.177', () => {
+describe('mur (`longueurM`) : LDB 48 l.286 ; CRB 071 l.177', () => {
   it.each(COEURS)('sa longueur est la Zone que la Surincantation allonge, sauf quand le Sort en dit le prix, cœur %s', (coeur) => {
     const banc = combat(coeur, [pion('mage', 'heros', 0)]);
     const cat = banc.getState().catalogue;

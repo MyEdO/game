@@ -2,7 +2,7 @@
 // `{ terme, qualificatif?, pages, ligne, fin }` (#1887, lot 7). Une entrée et l'une de ses pages forment
 // un renvoi (`renvoi.ts`, `Renvoi`) que `resoudreRenvoi` résout comme un « see page N » du texte.
 //
-// Module PUR : le texte arrive lu, le livre par sa `language` (`src/data/books.json`).
+// Module PUR : le texte arrive lu, le livre par sa `langue` (`src/data/books.json`).
 //
 // FORME : une table markdown à colonnes TRIÉES, lue colonne par colonne. Une cellule d'une seule
 // capitale est un en-tête de lettre ; une cellule sans numéro final est un terme REPLIÉ, complété
@@ -23,7 +23,7 @@ export interface MotifsDIndexImprime {
 }
 
 /**
- * Motifs par LANGUE (`books.json#language`), jugés sur tout index imprimé de leur langue par les
+ * Motifs par LANGUE (`books.json#langue`), jugés sur tout index imprimé de leur langue par les
  * invariants d'`index-imprime.test.ts`. VO — parenthèses finales en minuscule (`Dwarfs (as Characters) 28`,
  * `Armour Repels the Winds (of Magic) 237`), `Skill` nu (`Art Skill 111`), aucune plage de pages.
  */

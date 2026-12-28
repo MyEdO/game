@@ -7,7 +7,7 @@ import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
  * Garde STRUCTURELLE : tout `op:'wounds'` d'une DONNÉE déclare sa mitigation.
  *
  * `GameOp` `wounds` ignore par DÉFAUT le Bonus d'Endurance ET les Points d'Armure
- * (`src/engine/ops.ts`, type `wounds`) — l'inverse du défaut RAW, où les Dégâts sont réduits par
+ * (`src/engine/ops/blessures.ts`, type `wounds`) — l'inverse du défaut RAW, où les Dégâts sont réduits par
  * les deux (LDB 13). Un `wounds` qui n'écrit ni `ignoreTB` ni `ignoreAP` hérite donc SILENCIEUSEMENT
  * de l'exception, jamais de la règle : le silence est indistinguable de l'oubli. On exige les DEUX
  * champs écrits, sur CHAQUE `wounds` de CHAQUE `src/data/*.json` (aucune liste d'exception) — la
@@ -21,8 +21,8 @@ import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
  *
  * PÉRIMÈTRE MESURÉ — les `wounds` écrits en DONNÉE (`src/data/*.json`), tous fichiers, toute
  * profondeur. HORS MESURE — les `wounds` construits en TypeScript, qui héritent du même défaut sans
- * qu'aucune assertion ne les touche : `src/noyau/combatEffects.ts` (deux sites),
- * `src/noyau/massBattleFlow.ts`, `src/noyau/combat/` et `src/noyau/combatSlice.ts`. Les 70 ops de la colonne « Blessures » d'Aux Armes
+ * qu'aucune assertion ne les touche : `src/noyau/effets/` (deux sites),
+ * `src/noyau/massBattleFlow.ts` et `src/noyau/combat/`. Les 70 ops de la colonne « Blessures » d'Aux Armes
  * (AA 07 l.40) sont SOUS cette garde : elles vivent en donnée, dans `criticals.json`.
  */
 

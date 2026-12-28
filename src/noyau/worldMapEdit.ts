@@ -55,7 +55,7 @@ export const BORNES_DE_CARTE = { x: { min: 2, max: 98 }, y: { min: 4, max: 96 } 
 const ROUTE_PAR_DEFAUT: Pick<MapRouteTrace, 'km' | 'modes'> = { km: 10, modes: ['pied'] };
 
 /** Péripétie d'auteur neuve d'une route. */
-export const peripetieNeuve = (): RoutePeril => ({ label: 'Péripétie', chancePct: 10, effects: [] });
+export const peripetieNeuve = (): RoutePeril => ({ label: 'Péripétie', chance: 10, effects: [] });
 
 /** Port maritime neuf d'un lieu : petit port de production côtière. */
 export const portNeuf = (): NonNullable<MapPlace['port']> => ({ taille: 2, richesse: 2, production: [] });

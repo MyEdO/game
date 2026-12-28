@@ -6,7 +6,7 @@ import { effectiveChar } from '../engine/characteristics';
 import { CHAR_KEYS } from '../engine/types';
 import { entreeDeDonnee, type EntreeDuJournal, type FaitDeCible } from '../engine/journal';
 import type { CodexTarget } from '../engine/ruleRefs';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { cleDeLaCible } from '../engine/cibleDesignee';
 import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
@@ -69,12 +69,12 @@ export function nommerLaCible(s: Jeu & Partial<CatalogueDeLaPartie>, designee: C
   return { designee, nom: nomDeLaPersonne(s, designee.personne) };
 }
 
-/** `v` où chaque cible à désigner (`aDesigner`), à toute profondeur, est `cible`. Immuable. */
+/** `v` où chaque cible à désigner (`aDesigner`), à toute profondeur, est la `target` `cible`. Immuable. */
 export function avecLaCible<T>(v: T, cible: CibleNommee): T {
   if (Array.isArray(v)) return v.map((x: unknown) => avecLaCible(x, cible)) as T;
   if (typeof v !== 'object' || v === null) return v;
   const { aDesigner, ...reste } = v as { aDesigner?: true };
-  return { ...Object.fromEntries(Object.entries(reste).map(([k, x]) => [k, avecLaCible(x, cible)])), ...(aDesigner ? { cible } : {}) } as T;
+  return { ...Object.fromEntries(Object.entries(reste).map(([k, x]) => [k, avecLaCible(x, cible)])), ...(aDesigner ? { target: cible } : {}) } as T;
 }
 
 /** Les offres que décline l'offre `offre` au lieu `lieu` (`OffreDEtablissement.parCible`), à prendre par chaque héros vivant du groupe
@@ -108,14 +108,6 @@ function nomDeLaPersonne(s: Jeu & Partial<CatalogueDeLaPartie>, p: Personne): Pl
 /** Les ids de chaque partie des attentes à deux parties : la liste fermée des Tests qu'un adversaire, une cible ou une
  *  source concerne, hors de l'étape de la séquence (`partiesDeLEtape`). */
 const PARTIES_DES_ATTENTES = {
-  pendingAttack: (p) => [p.attackerId, p.targetId],
-  pendingDefense: (p) => [p.attackerId, p.defenderId],
-  pendingDisengage: (p) => [p.moverId, p.foeId],
-  pendingCast: (p) => [p.casterId, p.targetId],
-  pendingCastOpposition: (p, s) => [s.pendingCast?.casterId, ...p.participants.map((x) => x.id)],
-  pendingHeal: (p) => [p.healerId, p.targetId],
-  pendingSurgery: (p) => [p.healerId, p.targetId],
-  pendingTest: (p) => [p.actorId, p.subi?.casterId],
   sequence: (p) => (p.definition === TAVERN_SEQUENCE ? [(p.chargeUtile as TavernPayload).challengerId, (p.chargeUtile as TavernPayload).opponentId] : []),
 } satisfies { [K in keyof EtatDeJeu]?: (p: NonNullable<EtatDeJeu[K]>, s: EtatDeJeu) => readonly (string | undefined)[] };
 
@@ -126,10 +118,10 @@ const CLES_DE_PARTIE = ['adversaire', 'cible', 'esquiveContreId', 'lanceurDuSort
 function partiesDeLEtape({ pendingCascade: p }: Pick<EtatDeJeu, 'pendingCascade'>): (string | undefined)[] {
   const step = p?.participants[p.cursor];
   if (!step) return [];
-  const { casterId, cibleDuSort, opposed, defenseDeManoeuvre, intimidation, psychologieDeCombat, psychologieDeRencontre } = { ...step.meta, ...step };
+  const { casterId, cibleDuSort, opposed, incantation, coup, defense, defenseDeManoeuvre, intimidation, psychologieDeCombat, psychologieDeRencontre, soin } = { ...step.meta, ...step };
   return [
     step.actorId, ...(step.participants ?? []).map((r) => r.id), ...CLES_DE_PARTIE.map((k) => step.meta?.[k]).filter((id) => typeof id === 'string'), casterId, cibleDuSort,
-    opposed?.attackerId, defenseDeManoeuvre?.attackerId, intimidation?.mover, ...(intimidation?.cibles ?? []), psychologieDeCombat?.sourceId, psychologieDeRencontre?.sourceId,
+    opposed?.attackerId, incantation?.casterId, incantation?.targetId, coup?.attackerId, coup?.targetId, defense?.attackerId, defenseDeManoeuvre?.attackerId, intimidation?.mover, ...(intimidation?.cibles ?? []), psychologieDeCombat?.sourceId, psychologieDeRencontre?.sourceId, soin?.targetId,
   ];
 }
 
@@ -193,7 +185,7 @@ function faitsDeLaCible(s: Jeu & Partial<CatalogueDeLaPartie>, c: CibleDesignee,
 
 /** Ce que le héros `heroId` apprend de la cible de l'op `o` (`faitsDeLaCible`), une entrée par fait. LDB 23 l.218 ; CRB 048 l.212 */
 export function renseignerSurLaCible(s: Jeu & Partial<CatalogueDeLaPartie>, o: Extract<GameOp, { op: 'renseignerSurLaCible' }>, heroId: string): EntreeDuJournal[] {
-  const cible = garanti(o.cible, o.op, 'cible posée par la composition (`flowDeLActivite`)');
+  const cible = garanti(o.target, o.op, 'cible posée par la composition (`flowDeLActivite`)');
   const nom = nomDe(garanti(membreParId(s, heroId), heroId, 'héros renseigné'));
   return faitsDeLaCible(s, cible.designee, o.revele, !!o.faux)
     .map(({ fait, id }) => entreeDeDonnee({ category: CATEGORIE_DU_FAIT[fait], id }, { nature: 'renseignement', nom, cible: dataLabel(cible.nom), fait }));

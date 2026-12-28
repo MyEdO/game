@@ -207,7 +207,7 @@ describe('le volet de la carrière : le niveau suivant et le changement de carri
   /** Le volet ouvert sur la carrière, et ses listes `parcours` ou `classe/<id>`. */
   const listesDe = (v: Entite, debut: string) => v.page!.elements.filter((e): e is Choix => e.type === 'liste' && e.id.startsWith(debut));
   /** Le niveau par lequel on entre dans la carrière. */
-  const niveauDEntree = (career: string): number => premierNiveau(career, catalogueDuProcessus())!.level;
+  const niveauDEntree = (career: string): number => premierNiveau(career, catalogueDuProcessus())!.niveau;
 
   it('chaque autre carrière dans sa Classe, au coût de la vue : elle s’ouvre au volet, qui y passe au coût et au refus du geste', () => {
     const o = partie(heros(0));

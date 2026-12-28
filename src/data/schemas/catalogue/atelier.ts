@@ -13,7 +13,7 @@ import { estFeuilleDId, reperesDuParse, TYPES, type CibleDeReference } from '../
 import { coDescendre, declarationDEnfants, noeudsAuChemin } from '../grammaire/descente';
 import { projetSchema } from '../defs-scenes/projet';
 import { versDisque } from '../grammaire/prose';
-import { ecartsDeLaRegle } from '../defs/reglesOptionnelles';
+import { ecartsDeLaRegle } from '../defs/regles/reglesOptionnelles';
 import { jugerSousCatalogue } from './references';
 import { bibliothequeDe, collectionDuCatalogue, type Catalogue } from './catalogue';
 import { entryKey } from './libelles';

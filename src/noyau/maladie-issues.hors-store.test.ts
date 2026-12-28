@@ -28,7 +28,7 @@ import { garanti } from '../lib/garanti';
 
 type MaladieDuBanc = NonNullable<LivreDeTest['maladies.json']>[number];
 const source = { book: 'livre-de-base', page: 188 };
-const dixJours = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
+const dixJours = { dice: { n: 1, sides: 10 }, unite: 'days' } as const;
 const maladie = (id: string, details: Partial<MaladieDuBanc> = {}): MaladieDuBanc => ({
   type: 'maladies', id, label: id, source, contractDifficulty: 'intermediaire', incubation: dixJours, duration: dixJours, symptoms: [], ...details,
 });
@@ -85,13 +85,13 @@ const catalogue = catalogueDeTest({
   ],
   'localisation.json': {
     type: 'localisation', id: 'localisation', label: 'Localisations du banc',
-    shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 89, loc: 'corps' }, { min: 90, max: 100, loc: 'jambeD' }] },
+    shapes: { humanoide: [{ min: 1, max: 9, localisation: 'tete' }, { min: 10, max: 89, localisation: 'corps' }, { min: 90, max: 100, localisation: 'jambeD' }] },
   },
   'maladies.json': [
-    maladie('tenace-du-banc', { symptoms: [{ symptomId: persistant, difficulty: 'intermediaire' }] }),
-    maladie('roulis-du-banc', { duration: { dice: { n: 0, sides: 0, plus: 1 }, unit: 'hours' }, endTestDifficulty: 'intermediaire' }),
-    maladie('pourriture-du-banc', { symptoms: [{ symptomId: perte, localisation: 'jambe' }] }),
-    maladie('gangrene-du-banc', { symptoms: [{ symptomId: perte }] }),
+    maladie('tenace-du-banc', { symptoms: [{ symptom: persistant, difficulty: 'intermediaire' }] }),
+    maladie('roulis-du-banc', { duration: { dice: { n: 0, sides: 0, plus: 1 }, unite: 'hours' }, endTestDifficulty: 'intermediaire' }),
+    maladie('pourriture-du-banc', { symptoms: [{ symptom: perte, localisation: 'jambe' }] }),
+    maladie('gangrene-du-banc', { symptoms: [{ symptom: perte }] }),
     maladie(septicemie),
     maladie(purulence),
     maladie('mue-du-banc', { mutation: { afterDays: 1, into: suite } }),

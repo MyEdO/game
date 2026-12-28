@@ -7,24 +7,27 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { projeterLesEtats } from '../engine/conditions';
 import { optionsDuLancement } from '../engine/optionsDuLancement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
-import { applyOps, type GameOp } from '../engine/ops';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant, ConditionInstance } from '../engine/types';
 import { DOMAINE_A, DOMAINE_B, SORT_A, SORT_B, SORT_COMMUN, catalogueDesVents } from '../engine/ventsDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { jouerDesOps } from './combatEffects';
+import { jouerDesOps } from './effets/ops';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { etapeDeFocalisation, jetNaturelDIncantation } from './combat/incantation';
 import { refusDAcquerirLeTalent } from './depenseDePx';
 import { pratiquer } from './interlude.testkit';
 import type { Scene } from './monde/scene';
+import { idDeLIncantation, incantationPosee, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const FOULE = {
   compte: { groupes: [{ groupe: { id: 'orcs' } }, { groupe: { id: 'gobelins' }, pour: 2 }] },
-  rayon: { charOf: 'force-mentale' }, tests: ['focalisation'], dr: 1, isole: -2,
+  radiusM: { charOf: 'force-mentale' }, tests: ['focalisation'], dr: 1, isole: -2,
 } as const;
 const { dr: _dr, ...SANS_DR } = FOULE;
 const TABLE = 'imparfaites-de-la-foule';
@@ -32,23 +35,23 @@ const rangee = (id: string, min: number, max: number | null, reste: object = {})
 const etat = (id: string, value = 1) => ({ op: 'condition', id: { id }, value });
 const RANGEES = [
   rangee('rien', 1, 20),
-  rangee('dr', 21, 30, { ops: [{ ...etat('sonne'), valuePerSL: { every: 1, amount: 1, apresLePremier: true } }] }),
-  rangee('hasard', 31, 40, { sortAuHasard: { radiusMeters: 10 } }),
-  rangee('aire', 41, 50, { ops: [etat('extenue')], autour: { radiusMeters: 10, parmi: { kind: 'has', who: 'target', what: 'group', ref: { id: 'orcs' } }, auLanceur: [etat('a-terre')] } }),
+  rangee('dr', 21, 30, { ops: [{ ...etat('sonne'), valueParDR: { every: 1, amount: 1, apresLePremier: true } }] }),
+  rangee('hasard', 31, 40, { sortAuHasard: { radiusM: 10 } }),
+  rangee('aire', 41, 50, { ops: [etat('extenue')], autour: { radiusM: 10, parmi: { kind: 'has', who: 'target', what: 'group', ref: { id: 'orcs' } }, auLanceur: [etat('a-terre')] } }),
   rangee('oubli', 51, 60, { ops: [{ op: 'oublierLeSort', auHasard: true }] }),
-  rangee('poussee', 61, 70, { test: { gate: { kind: 'has', who: 'target', what: 'group', ref: { id: 'gobelins' } }, test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, onFail: [etat('assourdi')] } }),
+  rangee('poussee', 61, 70, { test: { when: { kind: 'has', who: 'target', what: 'group', ref: { id: 'gobelins' } }, test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, echec: [etat('assourdi')] } }),
   rangee('milieu', 71, 100),
   rangee('ouverte', 101, null),
 ];
 const CHANCE = { id: 'chance-de-test', label: 'Chance de test', dr: 1, attribut: [{ trigger: 'onCastResolved', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'gainResource', resource: 'fortune', amount: 1, finDeRencontre: true }] } } }] };
-const PETIT = { ...SORT_COMMUN, id: 'petit-sort-de-test', label: 'Petit Sort', family: 'mineure' as const, commun: undefined, cn: 0 };
+const PETIT = { ...SORT_COMMUN, id: 'petit-sort-de-test', label: 'Petit Sort', famille: 'mineure' as const, commun: undefined, cn: 0 };
 const GRAND = { ...SORT_A, id: 'grand-sort-de-la-foule', label: 'Grand Sort', cn: 24 };
 const TRAIT = { ...SORT_A, id: 'projectile-de-la-foule', label: 'Projectile de la foule', missile: true, damage: 4, effects: undefined };
 
-const ZONE = { ...SORT_A, id: 'zone-de-la-foule', label: 'Zone de la foule', target: { kind: 'area', span: 'diameter', meters: 6 } as const };
+const ZONE = { ...SORT_A, id: 'zone-de-la-foule', label: 'Zone de la foule', target: { kind: 'area', span: 'diameter', metres: 6 } as const };
 /** Le souffle du Domaine relève les Orcs Brisés d'alentour. TT 11 l.298 */
 const RELEVE = {
-  trigger: 'onCastResolved', on: { near: 'soi', radiusMeters: { charOf: 'force-mentale' }, centreCompris: true, parmi: { kind: 'has', who: 'target', what: 'group', ref: { id: 'orcs' } } },
+  trigger: 'onCastResolved', on: { near: 'soi', radiusM: { charOf: 'force-mentale' }, centreCompris: true, parmi: { kind: 'has', who: 'target', what: 'group', ref: { id: 'orcs' } } },
   flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeCondition', id: { id: 'brise' }, all: true }] } },
 };
 
@@ -56,7 +59,7 @@ const colifichet = (id: string, champs: object) => ({ id, type: 'trappings', lab
 const OBJETS = [
   colifichet('os-de-test', {}),
   colifichet('galet-de-test', { energie: undefined }),
-  colifichet('hochet-de-test', { passive: [{ op: 'fouleComptee', groupe: { id: 'orcs' }, nombre: { dice: { n: 1, sides: 10 } } }] }),
+  colifichet('hochet-de-test', { passive: [{ op: 'fouleComptee', groupe: { id: 'orcs' }, count: { dice: { n: 1, sides: 10 } } }] }),
   colifichet('breloque-de-test', { effects: [{ trigger: 'onSortSubi', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [etat('a-terre')] } } }] }),
 ];
 
@@ -73,7 +76,7 @@ function catalogue(coeur: '4e' | '5e' = '4e'): Catalogue {
     'activities.json': [...livre['activities.json']!, ...livre['activities.json']!.flatMap((a) => (a.where ? [{ ...a, id: `${a.id}-de-test`, where: undefined }] : []))] as never,
     'domains.json': livre['domains.json']!.map((d) => (d.id === DOMAINE_A.id ? {
       ...d, castBonus: FOULE, sortsSansDomaine: true, surincantation: [{ options: [CHANCE] }], effects: [RELEVE],
-      contrecoup: { imparfaites: { table: { id: TABLE }, foule: { rayon: { bonusOf: 'force-mentale' }, mod: 2 } }, etranger: { sauf: ['orcs'], exposition: 'mineure' } },
+      contrecoup: { imparfaites: { table: { id: TABLE }, foule: { radiusM: { bonusOf: 'force-mentale' }, mod: 2 } }, etranger: { sauf: ['orcs'], exposition: 'mineure' } },
       variants: [{ when: { coeur: '5e' }, castBonus: { ...SANS_DR, donne: 'avantage' } }],
     } as never : d.id === DOMAINE_B.id ? { ...d, onlyGroups: ['orcs'] } as never : d)),
   });
@@ -97,7 +100,7 @@ function poser(autres: Combatant[] = [], c = chaman(), enCombat = true) {
   const tous = [c, ...autres];
   banc.setState({
     mode: enCombat ? 'battle' : 'exploration', enSceneDepuis: 0, scene: SCENE as never, partyPos: { x: 2, y: 1 } as never,
-    party: tous.filter((x) => x.kind === 'heros'), pendingCascade: null, suspendedCascades: [], pendingCast: null, pendingLogQueue: [], journal: [], flags: {},
+    party: tous.filter((x) => x.kind === 'heros'), pendingCascade: null, suspendedCascades: [], pendingLogQueue: [], journal: [], flags: {},
     battle: enCombat ? { combatants: tous, order: tous.map((x) => x.id), turn: 0, round: 1, log: [], over: null, movementUsed: 0, movedPreAction: false, acted: false } as never : null,
   });
   return g().battle?.combatants[0] ?? g().party[0];
@@ -115,12 +118,12 @@ function auxTests(c: Combatant) {
 }
 /** Le Test d'Incantation de `sort` tombe à `de` ; rend le tirage d'Imparfaite qu'il ouvre. */
 function incanter(de: number, sort: string, cible = 'w') {
-  if (g().battle) banc.setState({ pendingCast: { casterId: 'w', targetId: cible, spellId: sort, missile: false, result: null } });
+  if (g().battle) banc.setState({ ...incantationPosee({ casterId: 'w', targetId: cible, spellId: sort, missile: false, result: null }) });
   else g().incanterLeSort('w', sort, cible);
-  g().jetLancer('incantation');
-  g().jetImposerLeResultat('incantation', de);
-  if (g().pendingCast?.result?.isCritical) g().jetRegler('incantation', 'effetCritique', 'ineluctable');
-  g().jetValider('incantation');
+  jeterLIncantation(g());
+  g().jetImposerLeResultat('cascade', de, idDeLIncantation(g()));
+  if (incantationEnCours(g())?.result?.isCritical) g().jetRegler('cascade', 'effetCritique', 'ineluctable', idDeLIncantation(g()));
+  g().jetValider('cascade');
   return (g().pendingCascade?.participants ?? []).flatMap((p) => (p.incantationImparfaite ? [p.incantationImparfaite] : []))[0];
 }
 const drainer = (de: number, autre = 1) => draineCascade(g, 200, (etape) => (etape.incantationImparfaite ? de : autre));
@@ -239,11 +242,11 @@ describe('les rangées (TT 11 l.65, l.70, l.71)', () => {
 
   it('seul dans l’aire, le lanceur prend son Sort sans tirage ; un Projectile lui inflige ses Dégâts', () => {
     poser([orc('loin', 50)]);
-    banc.setState({ pendingCast: { casterId: 'w', targetId: 'loin', spellId: TRAIT.id, missile: true, result: null } });
-    g().jetLancer('incantation');
-    g().jetImposerLeResultat('incantation', 33);
-    g().jetRegler('incantation', 'effetCritique', 'ineluctable');
-    g().jetValider('incantation');
+    banc.setState({ ...incantationPosee({ casterId: 'w', targetId: 'loin', spellId: TRAIT.id, missile: true, result: null }) });
+    jeterLIncantation(g());
+    g().jetImposerLeResultat('cascade', 33, idDeLIncantation(g()));
+    g().jetRegler('cascade', 'effetCritique', 'ineluctable', idDeLIncantation(g()));
+    g().jetValider('cascade');
     expect(blessuresDe('w')).toBe(0);
     expect(drainer(35)).not.toContain('sortAuHasard');
     expect(blessuresDe('w')).toBeGreaterThan(0);
@@ -265,14 +268,14 @@ describe('ce que le lanceur compte au-delà de la scène (TT 11 l.92, l.112, l.2
   });
 
   it('les membres comptés s’ajoutent à ceux de la scène, aux Tests comme à l’Imparfaite, et rompent l’isolement', () => {
-    const c = quiCompte({ groupe: { id: 'orcs' }, nombre: 3 });
+    const c = quiCompte({ groupe: { id: 'orcs' }, count: 3 });
     expect(auxTests(poser([], c))).toMatchObject({ focalisation: [['3 × Orcs', 3]], incantation: [] });
     expect(auxTests(poser([orc('o1')], c)).focalisation).toEqual([['4 × Orcs', 4]]);
     expect(imparfaite()).toBe(8);
   });
 
   it('le nombre brut s’ajoute tel quel à l’Imparfaite, sans compter deux fois', () => {
-    const c = quiCompte({ groupe: { id: 'gobelins' }, nombre: 7, brutAuxImparfaites: true });
+    const c = quiCompte({ groupe: { id: 'gobelins' }, count: 7, brutAuxImparfaites: true });
     expect(auxTests(poser([orc('o1'), gobelin('g1')], c)).focalisation).toEqual([['1 × Orcs', 1], ['8 × Gobelins', 4]]);
     expect(imparfaite()).toBe(2 + 7);
   });
@@ -380,12 +383,10 @@ describe('l’étranger qui manie l’énergie du Domaine (TT 11 l.114-120)', ()
     expect([imparfaitesDe(), exposition()]).toEqual([[], false]);
   });
 
-  it('l’objet qu’il tient l’expose à tout Test de magie manqué, posé il ne l’expose plus', () => {
-    for (const [equipped, n] of [[true, 1], [false, 0]] as const) {
-      poser([orc('o1')], chaman(DOMAINE_B.id, { groups: [], items: [objet('os-de-test', 'os', equipped)] }));
-      incanter(97, SORT_B.id);
-      expect(imparfaitesDe().filter((x) => x.table === TABLE), `porté : ${equipped}`).toHaveLength(n);
-    }
+  it.each([[true, 1], [false, 0]] as const)('l’objet qu’il tient (%s) l’expose à tout Test de magie manqué, posé il ne l’expose plus', (equipped, n) => {
+    poser([orc('o1')], chaman(DOMAINE_B.id, { groups: [], items: [objet('os-de-test', 'os', equipped)] }));
+    incanter(97, SORT_B.id);
+    expect(imparfaitesDe().filter((x) => x.table === TABLE)).toHaveLength(n);
   });
 
   const risques = () => [imparfaitesDe().filter((x) => x.table === TABLE).length, JSON.stringify([g().pendingCascade, g().suspendedCascades, g().journal]).includes('orruption')];
@@ -400,11 +401,9 @@ describe('l’étranger qui manie l’énergie du Domaine (TT 11 l.114-120)', ()
   /** L'Activité du résolveur `resolver`, son Test au dé `de`. */
   function sActiver(c: Combatant, resolver: string, cibles: Parameters<typeof pratiquer>[3], de: number) {
     poser([], c, false);
-    banc.setState({ interlude: { weeks: 1, phase: 'activities', perHero: { w: { left: 3, granted: 3, revenueBrass: 0 } } } });
+    banc.setState({ interlude: { semaines: 1, phase: 'activities', perHero: { w: { left: 3, granted: 3, revenueBrass: 0 } } } });
     pratiquer(g, 'w', g().catalogue['activities.json']!.find((a) => a.resolver === resolver && !a.where)!.id, cibles);
-    g().jetLancer('activite');
-    g().jetImposerLeResultat('activite', de);
-    g().jetValider('activite');
+    avanceEtapeCascade(g, () => de);
   }
 
   it.each(['identify', 'identifyByResearch'])('l’étude de l’objet (%s) : l’étranger qui la rate s’expose et tire une fois ; les siens, l’objet sans énergie et la réussite, rien', (resolver) => {
@@ -449,12 +448,12 @@ describe('l’option que le Domaine ouvre (TT 11 l.124)', () => {
 
   it('achetée d’un DR, elle donne un Point de Chance au-delà du maximum', () => {
     poser([orc('o1')], chaman(DOMAINE_A.id, { fortune: 2, fate: { value: 2 } } as never));
-    banc.setState({ pendingCast: { casterId: 'w', targetId: 'o1', spellId: SORT_A.id, missile: false, result: null } });
-    g().jetLancer('incantation');
-    g().jetImposerLeResultat('incantation', 21);
-    g().jetRegler('incantation', 'optionsDeSurincantation', [`domains:${DOMAINE_A.id}:chance-de-test`]);
+    banc.setState({ ...incantationPosee({ casterId: 'w', targetId: 'o1', spellId: SORT_A.id, missile: false, result: null }) });
+    jeterLIncantation(g());
+    g().jetImposerLeResultat('cascade', 21, idDeLIncantation(g()));
+    g().jetRegler('cascade', 'optionsDeSurincantation', [`domains:${DOMAINE_A.id}:chance-de-test`], idDeLIncantation(g()));
     const avant = g().battle!.combatants[0].fortune;
-    g().jetValider('incantation');
+    g().jetValider('cascade');
     expect(g().battle!.combatants[0].fortune).toBe((avant ?? 0) + 1);
   });
 });

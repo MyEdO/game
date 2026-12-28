@@ -5,14 +5,14 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { pretire } from '../data/pregens';
 import { giveTrappingSchema } from '../data/schemas/defs-scenes/effets';
 import type { Possession } from '../engine/possession';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, partieDuBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { draineEtapes } from './cascade.testkit';
 import { PRETIRE_DE_TEST, poserLesPretires } from './creation/pretireDeTest.testkit';
 import { fichesDeLaCourse } from './monde/combatants';

@@ -37,7 +37,7 @@ function foeAt(id: string, x: number, y: number): Combatant {
 
 /** `SpellData` réduit aux champs lus par l'évaluateur (effects/missile/damage/opposed). */
 function spellData(over: Partial<SpellData> = {}): SpellData {
-  return { id: idDeFixture('spell', 'sp'), type: 'spells', label: 'Sort', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, ...over };
+  return { id: idDeFixture('spell', 'sp'), type: 'spells', label: 'Sort', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, ...over };
 }
 type OpsDeSort = Extract<NonNullable<SpellData['effects']>, { kind: 'effet' }>['effet']['ops'];
 const doOps = (ops: OpsDeSort, on: 'target' | 'caster' = 'target'): SpellData['effects'] => ({ kind: 'effet', effet: { type: 'ops', on, ops } });
@@ -69,12 +69,12 @@ describe('opValue / spellActionValue — un sort de dégâts vaut des Blessures,
 
   it('les Dégâts par DR de l’option d’un Projectile se comptent au DR médian (2)', () => {
     const valeur = (champs: Partial<SpellData>) => spellActionValue(caster(), spellData({ missile: true, damage: 8, ...champs }), { kind: 'unit', subject: enemy() }, { landProb: 1, refEnemy: enemy(), horizon: 3 });
-    expect(valeur({ damagePerSL: { every: 2, amount: 3, de: 'option' } }) - valeur({})).toBe(3);
+    expect(valeur({ damageParDR: { every: 2, amount: 3, de: 'option' } }) - valeur({})).toBe(3);
   });
 
   it('un buff sous une échelle de l’option se score au DR médian', () => {
     const arme = { ...caster(), weapons: [MELEE] };
-    const op = (perSL?: object) => ({ op: 'transform', tag: 'forme', ops: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: 20 }, { op: 'grantTrait', trait: { id: 'peur', value: 1 }, ...(perSL ? { indicePerSL: perSL } : {}) }] }) as never;
+    const op = (parDR?: object) => ({ op: 'transform', tag: 'forme', ops: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: 20 }, { op: 'grantTrait', trait: { id: 'peur', value: 1 }, ...(parDR ? { indiceParDR: parDR } : {}) }] }) as never;
     const ctx = { refEnemy: enemy(), horizon: 3 };
     expect(opValue(op({ every: 2, amount: 1, de: 'option' }), arme, arme, ctx)).toBe(opValue(op(), arme, arme, ctx));
   });
@@ -326,9 +326,9 @@ describe('aiOvercastPlan — Surincantation automatique de l’IA (LDB 47 l.28-3
   });
 
   it('une option qui élargit la zone sur un interdit perd à le couvrir (LDB 40 l.25-31)', () => {
-    const zone = (meters: number) => ({ target: { kind: 'area', span: 'radius', meters } });
+    const zone = (metres: number) => ({ target: { kind: 'area', span: 'radius', metres } });
     const c = eusapia();
-    const large = { ...carreau, missile: undefined, damage: undefined, ...zone(2), effects: doOps([{ op: 'wounds', amount: 8 }]), surincantation: [{ options: [{ id: 'large', label: 'Large', dr: 2, desc: '', sort: zone(8) }] }] } as never as SpellData;
+    const large = { ...carreau, missile: undefined, damage: undefined, ...zone(2), effects: doOps([{ op: 'wounds', amount: 8 }]), surincantation: [{ options: [{ id: 'large', label: 'Large', dr: 2, desc: '', valeursDuSort: zone(8) }] }] } as never as SpellData;
     const plan = (interdits: string[]) => aiOvercastPlan(null, c, { targetId: c.id, zone: { center: null, autoCenter: { x: 1, y: 0 } } }, large, jetDuCarreau(true, 8), [c, foeAt('h1', 1, 0), foeAt('h2', 5, 0)], undefined, undefined, undefined, undefined,
       (_sort, t) => interdits.includes(t.id)).optionsDeSurincantation?.length ?? 0;
     expect([plan([]), plan(['h2'])]).toEqual([1, 0]);

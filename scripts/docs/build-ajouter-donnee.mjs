@@ -55,7 +55,7 @@ function rendu() {
   const CLE_ABBR = ['abbr', 'abr', 'abrev'].find((k) => BOOKS.every((b) => typeof b[k] === 'string' && b[k].length))
   if (!CLE_ABBR) abandon(`aucune clé d'abréviation présente sur les ${BOOKS.length} entrées de books.json (abbr/abr/abrev)`)
   const ABBRS = BOOKS.map((b) => b[CLE_ABBR])
-  const ABBR_VF = BOOKS.filter((b) => b.language === 'VF').map((b) => b[CLE_ABBR])
+  const ABBR_VF = BOOKS.filter((b) => b.langue === 'VF').map((b) => b[CLE_ABBR])
 
   // ── L'ENVELOPPE de tout document : lue par AST à la fabrique ─────────────────────────────────────
 
@@ -252,12 +252,12 @@ compilation ET d'exécution. Leur libellé FR appartient donc lui aussi à la fa
 ${tableauMarkdown(['Clé', 'Libellé FR', 'Un document peut-il l’EXIGER ?'], CLES_ENVELOPPE.map((k) => ({ k, l: LIBELLES.get(k), ex: EXIGIBLES.includes(k) })).map((r) => [`\`${r.k}\``, `${r.l}`, `${r.ex ? 'oui (`options.exiges`)' : '—'}`]))}
 
 **LIBELLÉS** : le nom FR d'un CHAMP vit dans la \`meta\` du def ; le nom FR d'une **valeur d'enum
-affichée se pose par \`enumNomme\`** (\`src/data/schemas/grammaire/valeurs.ts\`), qui porte la table
+affichée se pose par \`enumNomme\`** (\`src/data/schemas/grammaire/valeurs/enums.ts\`), qui porte la table
 \`{ option: 'Libellé FR' }\` SUR LE NŒUD — jamais un Record de libellés côté UI (ce serait une seconde
 vérité, et l'atelier ne saurait pas la lire en profondeur).
 
 **PROVENANCE** : quand la fabrique exige une provenance, l'entrée porte au moins une
-\`source\` ou une raison \`maison\`. Le def \`src/data/schemas/defs/reglesOptionnelles.ts\`
+\`source\` ou une raison \`maison\`. Le def \`src/data/schemas/defs/regles/reglesOptionnelles.ts\`
 exige exactement l'une des deux.
 
 ## 5. Chaque champ = Source ⊕ convention voisine

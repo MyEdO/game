@@ -227,7 +227,7 @@
     ],
     "frappeMortelle": 1
   },
-  "rayonM": {
+  "radiusM": {
     "minuscule": 0.36,
     "tresPetite": 0.36,
     "petite": 0.36,
@@ -236,7 +236,7 @@
     "enorme": 1.5,
     "monstrueuse": 2.2
   },
-  "valeur": {
+  "value": {
     "grande": 2500,
     "enorme": 5000,
     "monstrueuse": 7500
@@ -253,7 +253,7 @@
     "facteurs": {
       "grande": {
         "enc": 2,
-        "prix": 2
+        "price": 2
       }
     },
     "sauf": [
@@ -266,7 +266,7 @@
     ],
     "armureParCran": {
       "enc": 1,
-      "prix": 2
+      "price": 2
     },
     "impossiblesHorsDeTaille": [
       "pistolet-a-repetition"

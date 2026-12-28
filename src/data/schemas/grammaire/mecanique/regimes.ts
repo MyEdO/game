@@ -16,8 +16,12 @@ import {
   estNomDePoussee,
   estNomDeRebond,
   estNomDeTeleportation,
-} from '../../../../engine/ops';
-import type { NomDeMarqueurDeCombat, NomDOpDesHerosVises, NomDOpDuGroupe, NomDOpDuNavire, NomDOpDuWalkerDeCombat } from '../../../../engine/ops';
+  type NomDeMarqueurDeCombat,
+  type NomDOpDesHerosVises,
+  type NomDOpDuGroupe,
+  type NomDOpDuNavire,
+  type NomDOpDuWalkerDeCombat,
+} from '../../../../engine/famillesDOps';
 import type { RegimeDePorteur } from '../ref';
 import type { PayloadDeclare, ChampAChoixDeclare, ChampReserveDeclare } from './valeursDOp';
 import type { DeclarationsDOps } from './opsRecursives';
@@ -86,9 +90,9 @@ export const OPS_A_CHEMIN_RESTREINT = {
   critiquesDeCoque: { estNom: (op: string) => op === 'shipCritical', genre: 'un Critique de coque' },
   /** Jouée par `appliquerAuNavire` à `on: 'navire'`, sinon par le crochet du ciel (`crochetDuCiel`, `noyau/meteoDuLieu.ts`). */
   meteos: { estNom: estNomDeMeteo, genre: 'une météo imposée' },
-  /** Jouée par la feuille de scène `ops`, seule, sur une cible unique (`noyau/combatEffects.ts`). */
+  /** Jouée par la feuille de scène `ops`, seule, sur une cible unique (`noyau/effets/ops.ts`). */
   attaquesSubies: { estNom: estNomDAttaquesSubies, genre: 'une op de feuille de scène' },
-  /** Programmée par `applyLeafOps` (`noyau/combatEffects.ts`) au premier niveau d'une feuille. */
+  /** Programmée par `applyLeafOps` (`noyau/effets/ops.ts`) au premier niveau d'une feuille. */
   opsDifferees: { estNom: estNomDOpDifferee, genre: 'une op différée' },
   /** Posée à sa durée par le crochet `onZone` du walker de combat (`crochetDeZone`), ou par le sort qui la porte
    *  (`placeSpellZone`). */
@@ -100,7 +104,7 @@ export const OPS_A_CHEMIN_RESTREINT = {
   /** Des ops du walker de combat, celles que `runCombatFlow` ne lit qu'au premier niveau d'une feuille : une rangée de table ne
    *  les porte pas. */
   opsDeConduite: { estNom: (op: string) => op === 'avancerLaCoque' || op === 'conduire' || op === 'subirUnProbleme', genre: 'une op de conduite d’un véhicule' },
-  /** Jouées par le walker de combat : un crochet d'`applyLeafOps` (`noyau/combatEffects.ts`), ou `runCombatFlow` pour la
+  /** Jouées par le walker de combat : un crochet d'`applyLeafOps` (`noyau/effets/ops.ts`), ou `runCombatFlow` pour la
    *  conduite d'un véhicule. */
   opsDuWalkerDeCombat: { estNom: estNomDOpDuWalkerDeCombat, genre: 'une op du walker de combat' },
   /** Jouée par le walker de combat (`crochetDeLOups`) sous l'échec du Test que l'auteur jette. HEPG 30 l.17 */
@@ -110,7 +114,7 @@ export const OPS_A_CHEMIN_RESTREINT = {
   /** Mise en file par le walker de combat (`crochetDeTeleportation`), posée au tour du lanceur d'un sort ou de l'auteur
    *  d'une manœuvre. */
   teleportations: { estNom: estNomDeTeleportation, genre: 'une téléportation' },
-  /** Déclaré par `applyCast` (`noyau/combat/enchainement.ts`) sur la touche d'un Projectile magique. */
+  /** Déclaré par `applyCast` (`noyau/combat/resolutionDuSort.ts`) sur la touche d'un Projectile magique. */
   rebonds: { estNom: estNomDeRebond, genre: 'un rebond de Projectile magique' },
 } as const;
 export type ClasseRestreinte = keyof typeof OPS_A_CHEMIN_RESTREINT;
@@ -176,7 +180,7 @@ export const CIBLES_DU_SORT = 'ciblesDuSort';
 type RegimeDesTemoins = typeof TEMOINS_DE_L_EVENEMENT | typeof CIBLES_DU_SORT;
 
 /** Régime d'un Flow dont la source donne sa durée à ce que ses ops portent : celui d'un Sort (`duration`), d'un
- *  consommable (`consumableDuration`) et d'une rangée de contrecoup (`duree`), que leur document juge (`portesSansDuree`) ; hors de lui, l'op dit la sienne. #6723 */
+ *  consommable (`consumableDuration`) et d'une rangée de contrecoup (`duration`), que leur document juge (`portesSansDuree`) ; hors de lui, l'op dit la sienne. #6723 */
 export const DUREE_DE_LA_SOURCE = 'dureeDeLaSource';
 type RegimeDeDuree = typeof DUREE_DE_LA_SOURCE;
 
@@ -235,7 +239,7 @@ export const REGIMES_DES_HEROS_VISES = { opsDesHerosVises: 'admis', reparations:
  *  les ops du monde nommées et la bourse du groupe (`money.groupe`). #5650 */
 export const REGIMES_DU_MONDE = { ...REGIMES_DES_HEROS_VISES, opsDuGroupe: 'admis', 'money.groupe': 'admis' } as const satisfies Regimes;
 
-/** Les régimes d'une feuille de scène `ops` et des Flows que `runFlow` joue (handler `ops`, `noyau/combatEffects.ts`) :
+/** Les régimes d'une feuille de scène `ops` et des Flows que `runFlow` joue (handler `ops`, `noyau/effets/effets.ts`) :
  *  ceux du monde, les ops de navire, que la feuille admet à `on: 'navire'`, les attaques subies, seules dans leur
  *  feuille et sur une cible unique (`controlerLaCibleDeLaFeuille`), et l'op différée, que `applyLeafOps` programme. #5663
  *  #5676 */
@@ -250,7 +254,7 @@ export const REGIMES_DE_SCENE = { ...REGIMES_DU_MONDE, opsDuNavire: 'admis', cri
 export const REGIMES_DES_EFFETS_DECLENCHES = { jeteurDuTest: 'admis', 'testMod.groupesAdverses': 'admis', 'grantPsychTrait.groupeAdverse': 'admis', 'grantPsychTrait.remplacant': 'admis', compagnonsTemoins: 'admis', zones: 'admis', opsDuWalkerDeCombat: 'admis', opsDeConduite: 'admis', poussees: 'admis', attaquesGratuites: 'admis', quantites: 'admis', opsDuNavire: 'admis' } as const satisfies Regimes;
 
 /** Les régimes des effets d'une manœuvre : l'auteur peut y jeter le Test, y accorder des frappes (`FileDeFrappes`,
- *  `noyau/pendings.ts`), à chaque adversaire Engagé compris, s'y déplacer, et y poser une op de crochet. #7491 #7526 */
+ *  `noyau/pendings/fuite.ts`), à chaque adversaire Engagé compris, s'y déplacer, et y poser une op de crochet. #7491 #7526 */
 export const REGIMES_DE_MANOEUVRE = {
   jeteurDuTest: 'admis',
   opsDuWalkerDeCombat: 'admis',
@@ -269,7 +273,7 @@ export const REGIMES_DE_MANOEUVRE = {
   'grantFreeAttack.surLeJetDeLAuteur': 'admis',
   'grantFreeAttack.aLaRonde': 'admis',
   'grantFreeAttack.nue': 'admis',
-  'grantFreeAttack.qualites': 'admis',
+  'grantFreeAttack.qualities': 'admis',
   oupsDeLAuteur: 'admis',
 } as const satisfies Regimes;
 

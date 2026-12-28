@@ -10,7 +10,7 @@ import { moveEnv } from './monde/combatGeometry';
 import { reachable } from './monde/path';
 import { placeCombatant } from './monde/spawn';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
-import { offTerrainMoveCap, offTerrainTestDRLines, requiredTerrains } from '../engine/ops';
+import { offTerrainMoveCap, offTerrainTestDRLines, requiredTerrains } from '../engine/ops/passifs';
 import { removeActiveEffects } from '../engine/conditions';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

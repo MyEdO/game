@@ -1,7 +1,7 @@
 /**
  * LE SAUT EN COMBAT — ce que l'actif peut franchir d'un saut de sa case, et ce qui le lui refuse (`sautsDuTour`,
  * `refusDeSaut`), lus par l'offre de la barre, la zone peinte, le clic et l'IA. Purs : le geste se joue au clic
- * (`jouerLeSaut`, `combatSlice.ts`). LDB 15 l.76 ; CRB 032 l.21-23, l.39
+ * (`jouerLeSaut`, `combat/gestes/champ.ts`). LDB 15 l.76 ; CRB 032 l.21-23, l.39
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { chebyshev } from '../engine/grid';

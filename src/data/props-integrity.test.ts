@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { idDeFixture } from './idDeFixture.testkit';
 import { readFileSync } from 'node:fs';
 import { paquetsDuCommun } from '../../scripts/guards/lib/paquetsDuCommun.mjs';
-import { schema as propsSchema } from './schemas/defs/props';
-import { schema as materialsSchema } from './schemas/defs/materials';
+import { schema as propsSchema } from './schemas/defs/scene/props';
+import { schema as materialsSchema } from './schemas/defs/scene/materials';
 import { props, matieresDe, findPropMaterialById, findPropById } from './index';
 import {
   aretesNonAppariees,
@@ -511,13 +511,13 @@ describe('materials.json, domaine `prop` — les matières du décor', () => {
       'malepierre',
     ]);
     for (const m of matieresDe('prop')) {
-      expect(m.color, m.id).toMatch(/^#[0-9a-f]{6}$/);
+      expect(m.couleur, m.id).toMatch(/^#[0-9a-f]{6}$/);
       expect(m.roughness, m.id).toBeGreaterThanOrEqual(0);
       expect(m.roughness, m.id).toBeLessThanOrEqual(1);
       expect(m.metalness, m.id).toBeGreaterThanOrEqual(0);
       expect(m.metalness, m.id).toBeLessThanOrEqual(1);
       expect(m.domain, m.id).toBe('prop');
-      expect(Object.keys(m).filter((cle) => cle !== 'opacity').sort(), m.id).toEqual(['color', 'domain', 'id', 'label', 'metalness', 'roughness', 'type']);
+      expect(Object.keys(m).filter((cle) => cle !== 'opacity').sort(), m.id).toEqual(['couleur', 'domain', 'id', 'label', 'metalness', 'roughness', 'type']);
     }
   });
 

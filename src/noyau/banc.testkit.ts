@@ -28,7 +28,7 @@ import type { Jeton } from './plateforme';
 import { gesteDeLOffre, offreDeId, type ContexteDOffre } from './actionRegistry';
 import { garanti } from '../lib/garanti';
 import type { DocumentDAuteur } from './campagne';
-import type { CandidatDuTest } from './pendings';
+import type { CandidatDuTest } from './pendings/test';
 import { candidatsDeLEtape } from './rollSeam';
 import { nomDuSiege, worldSeat } from './sieges';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';

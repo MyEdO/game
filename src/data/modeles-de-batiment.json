@@ -103,8 +103,8 @@
                   "cote": 2,
                   "x": 0.8,
                   "z": 0.1,
-                  "largeur": 0.9,
-                  "hauteur": 1.85,
+                  "largeurM": 0.9,
+                  "hauteurM": 1.85,
                   "couleur": "#8a7d6c",
                   "teinte": "#5a4030"
                 },
@@ -325,8 +325,8 @@
               "cote": 2,
               "x": 0.8,
               "z": 0.1,
-              "largeur": 0.9,
-              "hauteur": 1.85,
+              "largeurM": 0.9,
+              "hauteurM": 1.85,
               "couleur": "#8a7d6c",
               "teinte": "#5a4030"
             },
@@ -532,8 +532,8 @@
               "cote": 0,
               "x": -1.2,
               "z": 0.1,
-              "largeur": 1,
-              "hauteur": 1.95,
+              "largeurM": 1,
+              "hauteurM": 1.95,
               "couleur": "#8a7d6c",
               "teinte": "#5a4030"
             },
@@ -733,8 +733,8 @@
               "cote": 2,
               "x": -1,
               "z": 0.1,
-              "largeur": 1,
-              "hauteur": 1.95,
+              "largeurM": 1,
+              "hauteurM": 1.95,
               "couleur": "#8a7d6c",
               "teinte": "#5a4030"
             },
@@ -790,8 +790,8 @@
               "cote": 1,
               "x": 0.9,
               "z": 0.1,
-              "largeur": 0.8,
-              "hauteur": 1.8,
+              "largeurM": 0.8,
+              "hauteurM": 1.8,
               "couleur": "#8a7d6c",
               "teinte": "#5a4030"
             },
@@ -971,8 +971,8 @@
               "cote": 1,
               "x": 0,
               "z": 0.1,
-              "largeur": 1.56,
-              "hauteur": 2.53,
+              "largeurM": 1.56,
+              "hauteurM": 2.53,
               "couleur": "#b9a898",
               "teinte": "#68462e"
             }
@@ -1116,8 +1116,8 @@
               "type": "portail",
               "cote": 3,
               "x": 0,
-              "largeur": 6,
-              "hauteur": 2.85,
+              "largeurM": 6,
+              "hauteurM": 2.85,
               "teinte": "#6a4930",
               "treuil": false
             },

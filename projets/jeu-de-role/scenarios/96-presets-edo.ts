@@ -23,7 +23,7 @@ function construireNarratif(): NarratifBlock {
       id: 'edo-josef-quartjin',
       base: { id: 'humain' },
       source: { book: 'mort-sur-le-reik', page: 141 },
-      apparence: { tenue: 'batelier' },
+      appearance: { tenue: 'batelier' },
       profil: {
         label: 'Josef Quartjin',
         optionals: [],
@@ -69,7 +69,7 @@ function construireScene(cat: Catalogue): Scene {
             "« Vous cherchez la route de Kemperbad ? Prenez garde : Knud Cratinx et sa bande de mutants " +
             "écument ces bois. J'ai croisé leur chef ce matin — écailleux, une arbalète en travers du dos. " +
             "Il vous attend un peu plus loin. Alors ? On croise le fer, ou on file ? »",
-          choices: [
+          choix: [
             {
               id: 'fondre-sur-knud',
               label: 'Fondre sur Knud Cratinx avant qu’il ne se poste.',

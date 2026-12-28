@@ -4,7 +4,7 @@
  */
 import type { Banc } from './banc.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
-import { advanceTurn } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
 import { combatAdvanceBlocked } from './combatGate';
 import { battleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';

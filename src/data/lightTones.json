@@ -3,7 +3,7 @@
     "id": "flamme",
     "type": "lightTones",
     "label": "Flamme",
-    "color": "#ff8c3a",
+    "couleur": "#ff8c3a",
     "intensity": 1,
     "flicker": {
       "amplitude": 0.35,
@@ -18,7 +18,7 @@
     "id": "flamme-argentee",
     "type": "lightTones",
     "label": "Flamme argentée",
-    "color": "#c4e3ff",
+    "couleur": "#c4e3ff",
     "intensity": 1,
     "flicker": {
       "amplitude": 0.35,
@@ -33,7 +33,7 @@
     "id": "lanterne",
     "type": "lightTones",
     "label": "Lanterne",
-    "color": "#ffe6b3",
+    "couleur": "#ffe6b3",
     "intensity": 0.6,
     "visuel": "flammeche"
   },
@@ -41,7 +41,7 @@
     "id": "chandelle",
     "type": "lightTones",
     "label": "Chandelle",
-    "color": "#ffbf66",
+    "couleur": "#ffbf66",
     "intensity": 0.45,
     "flicker": {
       "amplitude": 0.45,
@@ -53,7 +53,7 @@
     "id": "magique",
     "type": "lightTones",
     "label": "Magique",
-    "color": "#8fc8ff",
+    "couleur": "#8fc8ff",
     "intensity": 0.85,
     "visuel": "lueur"
   },
@@ -61,7 +61,7 @@
     "id": "malepierre",
     "type": "lightTones",
     "label": "Malepierre",
-    "color": "#8cff5a",
+    "couleur": "#8cff5a",
     "intensity": 0.7,
     "flicker": {
       "amplitude": 0.25,

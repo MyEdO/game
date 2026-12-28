@@ -81,7 +81,7 @@ function construireScene(documents: readonly DocumentNarratif[], cat: Catalogue)
   const noeudsDeChapitre: DialogueNode[] = CHAPITRES.map((ch) => ({
     id: ch.id,
     desc: ch.label,
-    choices: [
+    choix: [
       ...ch.documents.map((documentId): DialogueChoice => ({
         id: `lire-${documentId}`,
         label: `Lire ${cite(titreDe(documentId))}.`,
@@ -117,7 +117,7 @@ function construireScene(documents: readonly DocumentNarratif[], cat: Catalogue)
           {
             id: LIASSE,
             desc: 'La liasse est rangée par chapitre.',
-            choices: [
+            choix: [
               ...CHAPITRES.map((ch): DialogueChoice => ({ id: ch.id, label: ch.label, next: { id: ch.id } })),
               { id: 'refermer-liasse', label: 'Refermer la liasse.' },
             ],

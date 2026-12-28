@@ -14,7 +14,7 @@ const PIEDROIT = 0.35, ENFOUI = 1, PRISE = 0.05, SUR_LA_CLE = 0.5;
 const DEBORD = 0.3, RIVE = 0.4, PENTE = 1.15;
 const BOIS = 0x5d4632, SEGMENTS = 12;
 
-export function poserPassageCouvert(atelier: AtelierDeBati, menuiserie: Pick<Menuiserie, 'windowAt'>, maison: MaisonMarchande, { x, portee, profondeur, hauteur, logis, graine }: PassageCouvert) {
+export function poserPassageCouvert(atelier: AtelierDeBati, menuiserie: Pick<Menuiserie, 'windowAt'>, maison: MaisonMarchande, { x, portee, profondeur, hauteurM: hauteur, logis, graine }: PassageCouvert) {
   const { base, box, face, panel, pt } = atelier;
   const [o, u] = [pt(0, 0, 0), pt(1, 0, 0)], angle = atan2(u[2] - o[2], u[0] - o[0]);
   const pierre = couleur(maison.pierre), plancher = hauteur + SUR_LA_CLE, egout = plancher + logis, large = profondeur + 2 * DEBORD;

@@ -6,7 +6,7 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { conditionCondCtxSchema } from './campagne';
-import { sourceRefSchema } from './valeurs';
+import { sourceRefSchema } from './valeurs/source';
 import { listeCle } from './collection-cle';
 import { structureDuDomaine } from './interne/domaine';
 import { richesseDuLieuSchema, tailleDuLieuSchema } from '../defs-scenes/worldmap';

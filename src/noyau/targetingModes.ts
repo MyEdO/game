@@ -4,18 +4,18 @@
  * soin, surincantation, zone, téléportation, piétinement, au-contact, empoignade, bordée, siège,
  * Frappe Mortelle, deux armes) répond à CE besoin unique ; `currentTargetingMode(get)` est
  * l'aiguilleur. Les facettes (réticule au survol / cibles Tab-curseur / commit) qui vivaient à
- * trois endroits (targeting.ts, combatSlice.ts, la surcouche de plateau) sont ICI, unifiées.
+ * trois endroits (targeting.ts, combat/gestes/champ.ts, la surcouche de plateau) sont ICI, unifiées.
  *
  * `.claude/memory/user-arbitrage-survol-rt-strict-refus-au-clic.md`
  *
  * Importe combat/, qui l'atteint en retour par combatOrParty (`touchActors`…) : un cycle de modules
  * que seuls des appels de fonction traversent, jamais une valeur lue au chargement. Consommé par
- * targeting.ts, combatSlice.ts, combatCursor.ts, combatOrParty.ts.
+ * targeting.ts, combat/gestes/champ.ts, combatCursor.ts, combatOrParty.ts.
  */
 import { traitsPortes } from '../engine/talentsPossedes';
 import { elanDe, poserLElan } from '../engine/elan';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import type { IdDeModeDeCiblage } from '../data/schemas/defs/actions';
+import type { IdDeModeDeCiblage } from '../data/schemas/defs/combat/actions';
 import type { Get, Set } from './flowTypes';
 import type { ActionDeClasse } from './classesDesActions';
 import type { Combatant, FireArc, ModLine, ShipPoste } from '../engine/types';
@@ -88,7 +88,7 @@ import { ouvrirLEtape } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { LaissezPasser } from '../engine/actesReconnus';
-import type { GesteRetenu } from './pendings';
+import type { GesteRetenu } from './pendings/cloture';
 import { agressionDe, faitsDuSort, franchirLaPorte } from './infraction';
 import { chargeArmee, intentionLocale } from './localIntent';
 import { t, type MsgKey } from '../i18n';
@@ -114,7 +114,7 @@ import {
   castTargetBlock,
   sortsDissipables,
 } from './combat/incantation';
-import { commitPlacedZone } from './combat/enchainement';
+import { commitPlacedZone } from './combat/lancement';
 import { ciblesDuBalayage } from './combat/attaque';
 import { etapeDeProtection } from './combat/protection';
 import { atteintsDeLAttaque } from './combat/critique';
@@ -143,6 +143,8 @@ import { garanti } from '../lib/garanti';
 import { ouvrirLaChargeDeChoc } from './combat/chargeDeChoc';
 import type { IdDIntention } from './designations';
 import { nomDe } from '../engine/nom';
+import type { AttaqueDue } from './pendings/attaque';
+import { etapeDIncantationCourante, incantationEnCours } from './etapeDIncantation';
 
 export type HoverTargeting =
   | { kind: 'none' }
@@ -308,7 +310,7 @@ function batteryAffordance(get: Get, active: Combatant, target: Combatant): Hove
 
 /** Le sort, ou l'une de ses options, peut-il viser un cadavre. LDB 42 l.110 ; CRB 067 l.93 ; HEPG 42 l.17 */
 const peutViserLesMorts = (spell: Pick<EntreeDuDataset<'spells'>, 'target' | 'surincantation'>): boolean =>
-  [spell.target, ...(spell.surincantation ?? []).flatMap((g) => (g.options ?? []).map((o) => o.sort?.target))].some((target) => viseLesMorts({ target: target ?? null }));
+  [spell.target, ...(spell.surincantation ?? []).flatMap((g) => (g.options ?? []).map((o) => o.valeursDuSort?.target))].some((target) => viseLesMorts({ target: target ?? null }));
 
 /** Celui qui gît sur la case `pt` et que le sort armé peut viser : un Inconscient, ou un mort au sort qui vise les morts.
  *  LDB 42 l.110 ; LDB 48 l.546 ; CRB 067 l.93 ; CRB 071 l.139 */
@@ -571,7 +573,7 @@ function healAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   if (!soignablesAPortee(s, active).some((c) => c.id === target.id)) return { kind: 'none' };
   const ouverture = ouvertureDuSoin(s, active, target);
   if (!estUneOuverture(ouverture)) return { kind: 'invalid', reason: 'sans-soin-de-combat' };
-  return { kind: 'ok', line: 'solid', title: 'Soigner', skill: libelleDuSoin(ouverture.test, cat, null, ouverture.mode), base: 0, mod: 0, dmg: null };
+  return { kind: 'ok', line: 'solid', title: 'Soigner', skill: libelleDuSoin(ouverture.test, cat, ouverture.mode), base: 0, mod: 0, dmg: null };
 }
 
 /** Sorts dissipables (`sortsDissipables`) dont un combattant donné est un support (`carriers`). PUR :
@@ -591,7 +593,7 @@ function dispelAffordance(get: Get, _active: Combatant, target: Combatant): Hove
 /** Mode SURINCANTATION (+Cible, LDB 47 l.28) : cibles supplémentaires éligibles (portée/éveillées/LdV). */
 function overcastAffordance(get: Get, _active: Combatant, target: Combatant): HoverTargeting {
   const s = get();
-  const pc = s.pendingCast!;
+  const pc = garanti(incantationEnCours(s), 'incantation', 'incantation surincantée');
   const pool = acteursEnJeu(s);
   const caster = actorIn(s, pc.casterId);
   const cat = catalogueDu(s);
@@ -758,13 +760,13 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   const coutPaye = avantagePaye || mouvementPaye ? { advantage: avantagePaye, movement: mouvementPaye, visee } : undefined;
   // === Approche-puis-frappe : DEUX beats explicites ===
   let apresDeplacement: readonly string[] | undefined;
-  let pa: Jeu['pendingAttack'];
+  let pa: AttaqueDue;
   if (plan.kind === 'charge') {
     if (ouvrirLaChargeDeChoc(get, set, active, target, plan.path, { ...option, coutPaye })) return; // AA 09 l.86
     // Charge (LDB 15 l.35-37) : se ruer au contact (portée de Course) puis attaquer — manœuvre
     // PLEINE (consomme tout le Mouvement). Combat monté : empreinte/Course de la MONTURE.
     // Undo PRÉ-JET (retour playtest) : capture l'état d'AVANT la charge pour pouvoir Annuler un misclic
-    // tant qu'aucun dé n'est lancé et que la cible n'a pas répondu (`jetAnnuler('attaque')`) — positions, orientation,
+    // tant qu'aucun dé n'est lancé et que la cible n'a pas répondu (`jetAnnuler('cascade')`) — positions, orientation,
     // Mouvement, Avantage, chargé.
     const chargeUndo = {
       pos: Object.fromEntries(battle.combatants.filter((c) => c.pos).map((c) => [c.id, { ...c.pos! }])),
@@ -872,8 +874,8 @@ function castCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
       .find((id) => fermetureDe(scene, id, cat)) : undefined;
   const visee = decor?.id ?? porte;
   const vise = visee ? decorVise(scene, visee, cat) : undefined;
-  if (vise && battle?.selectedSpellId && (battle.sortLibre || !battle.acted) && !get().pendingCast) return castSpell(get, set, active, vise, battle.selectedSpellId, geste, battle.selectedSupportUid, undefined, battle.sortLibre);
-  if (battle && battle.action === 'incantation' && battle.selectedSpellId && (battle.sortLibre || !battle.acted) && !get().pendingCast) {
+  if (vise && battle?.selectedSpellId && (battle.sortLibre || !battle.acted) && !incantationEnCours(get())) return castSpell(get, set, active, vise, battle.selectedSpellId, geste, battle.selectedSupportUid, undefined, battle.sortLibre);
+  if (battle && battle.action === 'incantation' && battle.selectedSpellId && (battle.sortLibre || !battle.acted) && !incantationEnCours(get())) {
     castZoneSpell(get, set, active, battle.selectedSpellId, geste, battle.selectedSupportUid, battle.sortLibre);
   }
 }
@@ -907,7 +909,7 @@ const HEAL_MODE = {
     const s = get();
     return soignablesAPortee(s, active).filter((c) => estUneOuverture(ouvertureDuSoin(s, active, c)));
   },
-  // L'acte d'ouverture et son refus vivent dans `ouvrirLaGuerison` ; la modale bascule l'acte (`jetRegler('soins', 'mode')`).
+  // L'acte d'ouverture et son refus vivent dans `ouvrirLaGuerison` ; la fenêtre bascule l'acte (`jetRegler('cascade', 'acte')`).
   commitCombatant: (get, _set, _active, id) => get().ouvrirLaGuerison(id),
 } satisfies TargetingMode;
 /** ≥2 Sorts dissipables sur ce porteur : il reste un PARAMÈTRE à demander (le panneau borné de la
@@ -940,7 +942,7 @@ const OVERCAST_MODE = {
   id: 'surincantation', label: 'Surincantation', consigne: 'consigne.surincantation', affordance: overcastAffordance, anneauCandidats: 'hostile',
   candidates: (get) => {
     const s: Jeu & Partial<CatalogueDeLaPartie> = get();
-    const pc = s.pendingCast;
+    const pc = incantationEnCours(s);
     const pool = acteursEnJeu(s);
     const caster = pc && actorIn(s, pc.casterId);
     const cat = catalogueDu(s);
@@ -950,12 +952,12 @@ const OVERCAST_MODE = {
   },
   commitCombatant: (get, set, _active, id) => {
     const s = get();
-    const pc = s.pendingCast;
+    const pc = incantationEnCours(s);
     const [caster, cible] = [pc ? actorIn(s, pc.casterId) : undefined, actorIn(s, id)];
     const spell = pc && effectiveSpellOf(pc, caster, s.catalogue);
     if (caster && cible && spell && !pc.extraTargetIds?.includes(id)
       && !franchirLaPorte(get, set, caster, faitsDuSort(caster, [cible], spell, s.catalogue, 'aChoisir'), { verbe: 'cliquerLeCombattant', args: [id] })) return;
-    get().jetRegler('incantation', 'ciblesSupplementaires', ciblesBasculees(pc?.extraTargetIds, id));
+    get().jetRegler('cascade', 'ciblesSupplementaires', ciblesBasculees(pc?.extraTargetIds, id), etapeDIncantationCourante(s)?.id);
   },
 } satisfies TargetingMode;
 /** Les adversaires que l'étape de désignation ouverte offre (`designationOuverte`). */
@@ -1049,7 +1051,7 @@ export function ciblesHorsDeVue(get: Get): globalThis.Set<string> {
 
 /**
  * Aiguilleur UNIQUE — extrait factuellement des priorités de `cliquerLeCombattant`/`hoverAim` :
- *   pendingCleave > pendingDualStrike > pendingCast.pickingTargets (Surincantation) >
+ *   pendingCleave > pendingDualStrike > incantationEnCours.pickingTargets (Surincantation) >
  *   designationOuverte > zoneEnPose (cast-zone OU siège) > battle.action ∈ {cast, heal, dispel, battery, teleport} > attack.
  * `battle.action` (string) et les `pending*` RESTENT l'état sous-jacent (ils gatent aussi mouvement/
  * fin de tour ailleurs) — on n'en DÉRIVE que le mode de ciblage.

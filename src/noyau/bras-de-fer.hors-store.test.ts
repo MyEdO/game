@@ -24,7 +24,7 @@ import { effectifDeLaCompagnie } from './compagnies';
 import { heros } from './herosDeRencontre.testkit';
 import type { FaitDuTour } from '../engine/journal';
 import type { WorldMap } from './worldMap';
-import type { OrdreDeCampagne } from './tourDeCampagne';
+import type { OrdreDeCampagne } from './tourDeCampagne/etat';
 import {
   A,
   B,

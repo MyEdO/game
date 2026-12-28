@@ -23,13 +23,13 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { tenantDe } from '../engine/factions';
 import type { FaitDuTour } from '../engine/journal';
 import { evalCondition } from '../engine/flowCore';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { buildScene } from './mapSpec';
 import { garanti } from '../lib/garanti';
 import { bourseDeLaCompagnie, conditionCtxDe } from './bourseFlow';
 import { jeuBranche } from './branchement';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { engage } from './creation/engagement.testkit';
 import { draineCascade } from './cascade.testkit';
 import { compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
@@ -38,14 +38,9 @@ import { intentAllowedFor } from './netOwnership';
 import { jetSurfaced, siegeDe } from './sieges';
 import { poursuitesEnVue, refusDeFouillerLeSite, siteDuLieuEnVue, siteEnVue } from './sites';
 import { lireSave, snapshotSave } from './persistance/save';
-import {
-  ordresDuSiege,
-  partieDeLaRencontre,
-  rapportDeLaRencontre,
-  rencontreAuxDesDuMonde,
-  refusDeLaRencontreDistante,
-  type RencontreDuTour,
-} from './tourDeCampagne';
+import { ordresDuSiege } from './tourDeCampagne/sieges';
+import { partieDeLaRencontre, rapportDeLaRencontre, rencontreAuxDesDuMonde, refusDeLaRencontreDistante } from './tourDeCampagne/rencontre';
+import { type RencontreDuTour } from './tourDeCampagne/etat';
 import { BETE_DE_FIXTURE, livreDeLaBete } from './betesDeFixture.testkit';
 import { COMPTOIR, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
 import { defricheurs, jeuAccompagne, lancer, leFait, objets, poserLeBancDeLExpedition, resoudreLeTour } from '../bancDeLExpedition.testkit';
@@ -61,7 +56,7 @@ poserLeDataset('creatures', (livre) => [...livre, ...LIVRE_DE_LA_GARDE['creature
 poserLeDataset('planDeBestiaire', (livre) => [...livre, ...LIVRE_DE_LA_GARDE['planDeBestiaire.json']!]);
 /** Les bêtes qui gardent la rangée ensevelie et poursuivent l'or de la profanée. */
 let betes = 2;
-poserLeDataset('activities', (livre) => livre.map((a) => ([FOUILLES.defense, FOUILLES.poursuite].includes(a.id as never) ? { ...a, get adversaires() { return [{ id: BETE_DE_FIXTURE, nombre: betes }]; } } : a)) as typeof livre);
+poserLeDataset('activities', (livre) => livre.map((a) => ([FOUILLES.defense, FOUILLES.poursuite].includes(a.id as never) ? { ...a, get adversaires() { return [{ id: BETE_DE_FIXTURE, count: betes }]; } } : a)) as typeof livre);
 
 const JEU = jeuAccompagne();
 

@@ -20,8 +20,8 @@ const source = { book: 'livre-de-base', page: 122 } as const;
 const CATALOGUE = catalogueDeTest({
   ...LIVRE_D_INCANTATION,
   'domains.json': [
-    { id: 'bete', label: 'Bête', type: 'domains', wind: 'Ghur' },
-    { id: 'dhar', label: 'Magie noire', type: 'domains', wind: 'Dhar' },
+    { id: 'bete', label: 'Bête', type: 'domains', ventDeMagie: 'Ghur' },
+    { id: 'dhar', label: 'Magie noire', type: 'domains', ventDeMagie: 'Dhar' },
   ],
   'skills.json': [{
     id: 'focalisation', label: 'Focalisation', type: 'skills', specsSource: 'winds',
@@ -35,13 +35,13 @@ const CATALOGUE = catalogueDeTest({
     { id: 'magie-du-chaos', label: 'Magie du Chaos', type: 'talents', specsSource: 'cultChaos', source, max: 1, test: null, desc: '' },
   ],
   'gods.json': [
-    { id: 'sigmar', label: 'Sigmar', type: 'gods', title: 'Culte témoin', blessings: [], miracles: [], associatedSkills: ['priere'], source, desc: '' },
-    { id: 'manann', label: 'Manann', type: 'gods', title: 'Culte témoin', blessings: [], miracles: [], associatedSkills: ['priere'], source, desc: '' },
-    { id: 'tzeentch', label: 'Tzeentch', type: 'gods', title: 'Culte témoin', blessings: [], miracles: [], associatedSkills: ['priere'], source, desc: '' },
+    { id: 'sigmar', label: 'Sigmar', type: 'gods', titre: 'Culte témoin', blessings: [], miracles: [], associatedSkills: ['priere'], source, desc: '' },
+    { id: 'manann', label: 'Manann', type: 'gods', titre: 'Culte témoin', blessings: [], miracles: [], associatedSkills: ['priere'], source, desc: '' },
+    { id: 'tzeentch', label: 'Tzeentch', type: 'gods', titre: 'Culte témoin', blessings: [], miracles: [], associatedSkills: ['priere'], source, desc: '' },
   ],
   'spells.json': [{
-    id: 'sort-de-la-bete-temoin', label: 'Sort d’épreuve', domainId: { id: 'bete' }, type: 'spells',
-    ecole: 'Magie des Arcanes', family: 'arcane', subType: null, range: null, target: null, duration: null,
+    id: 'sort-de-la-bete-temoin', label: 'Sort d’épreuve', domain: { id: 'bete' }, type: 'spells',
+    ecole: 'Magie des Arcanes', famille: 'arcane', subType: null, range: null, target: null, duration: null,
     cn: 7, source, desc: '',
   }],
 });

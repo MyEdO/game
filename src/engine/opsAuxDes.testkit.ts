@@ -2,7 +2,9 @@
 import { rollDice, type DiceSpec, type RNG } from './dice';
 import { demandesDeDes } from './faitsDOp';
 import type { Applique } from './faits';
-import { applyOps, type GameOp, type OpsCtx } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import type { Combatant } from './types';
 
 /** Le nombre de dés au-delà duquel une relance ne finira pas : un dé posé constant y retombe toujours sur la rangée refusée. */

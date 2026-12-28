@@ -8,7 +8,7 @@ import { chaosDomainOf } from '../engine/combatFeatures/dispatch';
 import { combatConditionCtx } from './combat/flowEval';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Applique } from '../engine/faits';
-import type { OpsCtx } from '../engine/ops';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { opsAuxFaces } from '../engine/opsAuxDes.testkit';
 import { buildActorView } from '../engine/actorView';
 import { findSpellById } from '../data';

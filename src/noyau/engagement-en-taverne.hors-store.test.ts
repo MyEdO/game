@@ -17,7 +17,7 @@ import {
   PROFIL,
   SANS_JUMELLE,
   TAVERNE,
-} from '../data/schemas/defs/generateurDeTest.testkit';
+} from '../data/schemas/defs/regles/generateurDeTest.testkit';
 import type { Catalogue, EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { sexeDuPorteur } from '../data/schemas/catalogue/libelles';
 import { bourseOf } from '../engine/bourse';
@@ -32,7 +32,7 @@ import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { creditBourse, drainGroup } from './bourseFlow';
 import { draineEtapes } from './cascade.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { initialNet } from './etat';
 import { decidingSeat } from './netOwnership';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
@@ -55,12 +55,12 @@ const parler = (id: string) => ({ id: `parler-${id}`, label: `Parler à ${id}`, 
 const CLIENTS = { conteur: { offres: ['parler-conteur', 'engager-conteur'] }, famille: { offres: ['parler-famille'] } };
 const table = (id: string, rangees: readonly string[]) => ({
   id: tableId(id), type: 'tables' as const, kind: 'tiree' as const, label: id, source: { book: 'livre-de-base', page: 1 }, die: { n: 1, sides: rangees.length },
-  enjeu: { key: { dataset: 'flux' as const, kind: 'tirage-de-generateur' } }, entries: rangees.map((r, i) => ({ id: r, label: r, min: i + 1, max: i + 1, ops: [] })),
+  stake: { key: { dataset: 'flux' as const, kind: 'tirage-de-generateur' } }, entries: rangees.map((r, i) => ({ id: r, label: r, min: i + 1, max: i + 1, ops: [] })),
 });
 const etape = (id: string, laTable: string) => ({ id, label: id, tirage: { sur: 'table' as const, table: { id: tableId(laTable), type: 'table' as const } } });
 /** Les apports de `GENERATEUR`, par leur étape. */
 const APPORTS: Extract<EntreeDuDataset<'generateurs'>['sortie'], { genre: 'etablissement' }>['apports'] = [
-  { etape: { id: 'lit' }, parRangee: { aucun: { offres: ['attendre'], rest: { couchages: [] } }, commune: { offres: ['attendre'], rest: { couchages: [{ id: 'commune' as const, prix: { brass: 10 }, source: { book: 'livre-de-base', page: 1 } }] } } } },
+  { etape: { id: 'lit' }, parRangee: { aucun: { offres: ['attendre'], rest: { couchages: [] } }, commune: { offres: ['attendre'], rest: { couchages: [{ id: 'commune' as const, price: { brass: 10 }, source: { book: 'livre-de-base', page: 1 } }] } } } },
   { etape: { id: 'hote' }, parRangee: { geant: { offres: ['parler-geant', 'engager-geant'] } } },
   { etape: { id: 'premiers' }, parRangee: CLIENTS },
   { etape: { id: 'seconds' }, parRangee: CLIENTS },

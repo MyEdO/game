@@ -17,9 +17,13 @@ import type { EntreeVivante } from '../data/schemas/datasets';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { spellOps } from '../engine/flowCore';
-import { applyOps, cleDeDe } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { cleDeDe } from '../engine/faitsDOp';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { buildWeapon, emptyArmour, itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { buildWeapon } from '../engine/items/arme';
+import { emptyArmour } from '../engine/items/charge';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { armourPhysiqueAt, sourcesDuTraitA } from '../engine/armourBypass';
 import type { Combatant } from '../engine/types';
 import type { ManeuverDef } from '../data';
@@ -170,7 +174,7 @@ describe('Souffle = la manœuvre `souffle` composée avec la règle de son Type'
     expect(enjeu('ronge-fixture')).toContain('toutes les Armures et Armes portées subissent 1 Dégât');
   });
   it('la Difficulté du Trait est celle de l’État que le Souffle pose', () => {
-    expect(cond(frappe('perce-fixture', 'difficile'), 'empoisonne')?.pionsLies?.[0].difficulte).toBe('difficile');
-    expect(cond(frappe('perce-fixture'), 'empoisonne')?.pionsLies?.[0].difficulte).toBeUndefined();
+    expect(cond(frappe('perce-fixture', 'difficile'), 'empoisonne')?.pionsLies?.[0].difficulty).toBe('difficile');
+    expect(cond(frappe('perce-fixture'), 'empoisonne')?.pionsLies?.[0].difficulty).toBeUndefined();
   });
 });

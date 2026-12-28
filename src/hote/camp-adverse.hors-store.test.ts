@@ -7,7 +7,7 @@
  * ticket) : il dépense son Destin et passe ses Tests de fin de combat.
  */
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
-import { refusDeLancerLeCombat } from '../noyau/combatEffects';
+import { refusDeLancerLeCombat } from '../noyau/effets/refus';
 import { stepPrecision } from '../noyau/rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { describe, it, expect } from 'vitest';
@@ -37,7 +37,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { lancementDuProjet } from '../noyau/lancementDeScenario';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import type { WorldMap } from '../noyau/worldMap';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 const ENTREES = { graine: 7, regles: SANS_DEROUTE, cadence: 'auto', desFixes: false } as const;
 const TAILLE = 12;

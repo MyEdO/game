@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** Le panneau droit lit les zones réelles du projet. MyEdO/game#6789 */
 import { expect, it } from 'vitest';
-import { zonesDeLEditeur, type ZonesDeLEditeur } from '../../src/hote/editeur';
+import { zonesDeLEditeur } from '../../src/hote/editeur/vues';
+import { type ZonesDeLEditeur } from '../../src/hote/editeur/zones';
 import { editer, emptyNarratif, emptyScene, ouvrirLEdition, planDuCadre, type GesteDEdition } from '../../src/noyau/index';
 import { emptyWorldMap, type WorldMap } from '../../src/noyau/worldMap';
 import { lieuDeTest, regionDeTest } from '../../src/engine/lieuDeTest.testkit';

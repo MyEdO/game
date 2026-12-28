@@ -78,7 +78,8 @@ import { COVER_ORDER } from '../../engine/cover';
 import { foyersDeLaCoque, gestesDExtinction, intensiteDuFoyer } from '../../engine/feuDeCoque';
 import { shipOfCrew } from './shipPostes';
 import { rangeBandId, canFireWhileEngaged } from '../../engine/combat';
-import { porteeDeTir, type TrappingResolver } from '../../engine/items';
+import { porteeDeTir } from '../../engine/items/munitions';
+import { type TrappingResolver } from '../../data/schemas/trappings.types';
 import { weaponLoaded } from '../../engine/weaponLoad';
 import { seLargue } from '../../engine/weaponGroup';
 import { structureImmune } from '../../engine/structures';
@@ -111,12 +112,12 @@ import {
   reecrireFlow,
 } from '../../engine/flowCore';
 import { gestesDesEffets } from '../../engine/gesteOffert';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { garanti } from '../../lib/garanti';
 import { maxBy } from '../../engine/pick';
 
 import { findTrappingById, type DoctrineData, type SpellData } from '../../data';
-import type { DoctrineDeLaSelection } from '../../data/schemas/defs/doctrines';
+import type { DoctrineDeLaSelection } from '../../data/schemas/defs/combat/doctrines';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import {
   hasCondition,
@@ -435,7 +436,7 @@ export interface Approche { vers: (k: string) => number | undefined; auSortir?: 
 export type MemoDesApproches = Map<string, Approche | null>;
 
 // ════════════════════════════════════════════════════════════════════════════════════════════════
-// DOCTRINES TACTIQUES — leurs poids vivent en DONNÉE (`doctrines.json`, def `src/data/schemas/defs/doctrines.ts`).
+// DOCTRINES TACTIQUES — leurs poids vivent en DONNÉE (`doctrines.json`, def `src/data/schemas/defs/combat/doctrines.ts`).
 // L'utilité d'un candidat est une SOMME pondérée de grandeurs dérivées du moteur (Blessures espérées, États,
 // géométrie) ; plus le score est HAUT, meilleur le candidat (argmax). L'unité commune est la Blessure espérée ;
 // les primes de position et de contrôle sont calibrées sur cette échelle. Une doctrine porte le jeu de poids

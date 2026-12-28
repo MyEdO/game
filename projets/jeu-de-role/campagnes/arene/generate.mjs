@@ -77,7 +77,7 @@ const worldMap = {
       perils: [
         {
           label: 'Hurlements dans la nuit',
-          chancePct: 25,
+          chance: 25,
           effects: [{ type: 'journal', desc: 'Des hurlements suivent la colonne toute la nuit — au matin, des empreintes de loups cernent le bivouac.' }],
         },
       ],
@@ -94,7 +94,7 @@ const worldMap = {
       perils: [
         {
           label: 'Charrette de réfugiés',
-          chancePct: 20,
+          chance: 20,
           effects: [{ type: 'journal', desc: 'Une charrette de réfugiés de Felsbach passe sans s’arrêter. Une femme crie : « N’y allez pas ! L’EAU ! »' }],
         },
       ],
@@ -112,7 +112,7 @@ const worldMap = {
       perils: [
         {
           label: 'Feux follets',
-          chancePct: 30,
+          chance: 30,
           effects: [{ type: 'journal', desc: 'Des lueurs dansent hors du sentier, insistantes. Ceux qui les suivent ne reviennent pas — vous ne les suivez PAS.' }],
         },
       ],

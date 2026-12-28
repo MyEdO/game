@@ -3,21 +3,21 @@ import type { BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { actionGate } from '../actionRegistry';
 import type { Combatant, Weapon, ShipPoste } from '../../engine/types';
-import { journaliser } from '../combatLog';
 import { secteurDe, DIR8_DELTA, DIR8_ORDER, rotateDir8 } from '../../geometry/dir8';
 import type { Dir8 } from '../../geometry/dir8';
 import { corpsDe, auContact, directionDesCorps } from '../monde/footprint';
 import { portDe } from '../../engine/actesReconnus';
 import { enfreint, franchirLaConscience } from '../infraction';
-import { knownShanties } from '../../engine/combatFeatures/dispatch';
-import type { GameOp } from '../../engine/ops';
-import { refLabel } from '../../data/schemas/catalogue/libelles';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { occupantsExposes, tireLaCoque } from '../../engine/shipCritical';
-import { auditoireDuChant, chanteurDuNavire } from '../shipCrew';
+import { ouvrirLaBordee } from './bordee';
+import { ouvrirLaChanson } from './chansonDeMarin';
+import { auditoireDuChant, chansonsConnues, chanteurDuNavire } from '../shipCrew';
 import { inBattleId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { campOf, effectivelyHostile } from '../../engine/relations';
-import { mannedPosteWeapon, porteeDeTir } from '../../engine/items';
+import { mannedPosteWeapon } from '../../engine/items/postes';
+import { porteeDeTir } from '../../engine/items/munitions';
 import { doitRemonter, piecesSousLEau, veutPlonger } from '../plongee';
 import { isOutOfAction, canTakeAction, COND, isConditionLocked, regleDeLaPose } from '../../engine/conditions';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
@@ -32,13 +32,11 @@ import { headingToBear } from '../monde/fireArc';
 import { capEnCombat } from '../planDeNavire';
 import { mostArmedSide } from '../monde/shipBattery';
 import { batteryBlock } from '../targetingModes';
-import { crewTestSuccess } from '../../engine/crewMorale';
 import {
   casesDeLargage,
   casesSousLAppareil,
   distanceMaximaleEnVol,
   entreeDeManoeuvre,
-  maneuverCrewTotal,
   manoeuvrerParLeBarreur,
   mouvementEnVol,
   viragesAdmis,
@@ -142,21 +140,12 @@ function passageAuDessus(get: Get, coque: Combatant, tireur: Combatant, w: Weapo
   return mieux;
 }
 
-/** L'IA lâche au tour de `meneur` la bordée de `ship` sur `cibleId` par les gestes du joueur : le Test d'équipage s'ouvre, chacun y
- *  lance, il se valide. Rend `false` quand il ne s'ouvre pas. MDG 14 l.128 */
+/** L'IA lâche au tour de `meneur` la bordée de `ship` sur `cibleId`, par la porte du joueur. Rend `false` quand elle ne part pas.
+ *  MDG 14 l.128 */
 export function tirerLaBordeeDeLIA(get: Get, set: SetFn, ship: Combatant, meneur: Combatant, cibleId: string): boolean {
-  jouerSousLePiloteIA(get, meneur, () => get().ouvrirLaBordee(ship.id, cibleId));
-  const ouverte = get().pendingShipBattery;
-  if (ouverte?.shipId !== ship.id) return false;
-  jouerSousLePiloteIA(get, meneur, (a) => {
-    for (const p of ouverte.participants) if (!p.result) a.jetLancer('tirDeBatterie', p.id);
-  });
-  const { participants, essentialRoleId, undercrew, extraDR } = garanti(get().pendingShipBattery, ship.id, 'bordée ouverte');
-  const { catalogue } = get();
-  const dr = maneuverCrewTotal(participants, essentialRoleId, undercrew, extraDR);
-  journaliser(get, set, [{ sorte: 'testDEquipage', libelle: refLabel('crewTestTypes', { id: 'batterie' }, undefined, catalogue), dr, reussi: crewTestSuccess(dr, catalogue) }], 'information', { actorId: ship.id });
-  jouerSousLePiloteIA(get, meneur, (a) => a.jetValider('tirDeBatterie'));
-  return true;
+  let partie = false;
+  jouerSousLePiloteIA(get, meneur, () => { partie = ouvrirLaBordee(get, set, ship.id, cibleId); });
+  return partie;
 }
 
 /** Ce qui arrête la conduite d'une coque : sa bordée est partie, ou la fenêtre d'un chef de pièce, dont la clôture reprend
@@ -251,7 +240,8 @@ function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combat
   const heading = capEnCombat(get(), ship.id) ?? 'N';
   const vers = directionDesCorps(scene, corpsDe(ship)!, corpsDe(target)!, get().catalogue);
   const distMetres = distanceDeCombat(scene, ship, target, cat) * mpt;
-  entonnerLaChanson(get, ship);
+  entonnerLaChanson(get, set, ship);
+  if (combatAdvanceBlocked(get())) return 'fenetre';
   // Chaque chef de pièce sans tour propre recharge la sienne ; une fenêtre ouverte reprend le tour à sa clôture. MDG 14 l.37
   for (let recharge = rechargeDuTour(ship, battle, undefined, get().catalogue), chef = ''; recharge && recharge.porteur.id !== chef; recharge = rechargeDuTour(ship, get().battle!, undefined, get().catalogue)) {
     const { arme, porteur } = recharge;
@@ -286,9 +276,9 @@ function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combat
   return null;
 }
 
-/** Le chant du navire que conduit l'IA, par les verbes du joueur : la chanson connue qui vaut le plus à qui l'entend, si elle
+/** Le chant du navire que conduit l'IA : la chanson connue qui vaut le plus à qui l'entend, si elle
  *  vaut quelque chose. MDG 09 l.32-40 */
-function entonnerLaChanson(get: Get, ship: Combatant): void {
+function entonnerLaChanson(get: Get, set: SetFn, ship: Combatant): void {
   const { battle, scene, catalogue, net, gameTime } = get();
   if (!battle || !actionGate('chanson-de-marin', { active: ship, battle, scene, netMode: net.mode, gameTime, catalogue }).ok) return;
   const chanteur = garanti(chanteurDuNavire(ship, battle, catalogue), ship.id, 'chanteur du navire');
@@ -296,17 +286,12 @@ function entonnerLaChanson(get: Get, ship: Combatant): void {
   const refEnemy = battle.combatants.find((c) => effectivelyHostile(ship, c) && !isVehicle(c) && !isOutOfAction(c, catalogue)) ?? null;
   const gain = (ops: readonly GameOp[] | undefined, qui: readonly Combatant[]): number => (ops ?? []).reduce((n, op) =>
     n + qui.reduce((m, c) => m + opValue(op, chanteur, c, { refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue, combatants: battle.combatants, scene }), 0), 0);
-  const choix = maxBy(knownShanties(chanteur, catalogue), (id) => {
+  const choix = maxBy(chansonsConnues(chanteur, catalogue), (id) => {
     const chanson = entreeDe('seaShanties', id, catalogue);
     return gain(chanson?.crewOps, equipage) + gain(chanson?.captainOps, officiers);
   });
   if (!choix || choix.value <= 0) return;
-  jouerSousLePiloteIA(get, ship, (a) => {
-    a.chanterLaChanson(ship.id);
-    a.jetRegler('chansonDeMarin', 'chanson', choix.item);
-    a.jetLancer('chansonDeMarin');
-    a.jetValider('chansonDeMarin');
-  });
+  jouerSousLePiloteIA(get, ship, () => ouvrirLaChanson(get, set, ship, choix.item));
 }
 
 /** `c` marche-t-il jusqu'au contact d'une de `cibles`, debout ou `aTerre` (`terrainsFermesA`) ? */

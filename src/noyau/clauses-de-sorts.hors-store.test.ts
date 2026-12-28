@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { echoirLesEffets, echuAHorloge } from '../engine/conditions';
 import { effectiveMovement } from '../engine/encumbrance';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { amputationCombatPenalty, consolidateAmputations, skillModSum } from '../engine/trauma';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import { avanceEtapeCascade } from './cascade.testkit';
@@ -104,7 +105,7 @@ describe('Membre flétri', () => {
   });
 
   const engourdir = (c: Combatant, loc: HitLocation, minutes: number, op: Partial<GameOp> = { passagere: true } as Partial<GameOp>) =>
-    applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], loc, ...op } as GameOp], { idNeuf: idsDeTest, auteurId: null, catalogue: CAT, defaultUntilTime: minutes });
+    applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], localisation: loc, ...op } as GameOp], { idNeuf: idsDeTest, auteurId: null, catalogue: CAT, defaultUntilTime: minutes });
 
   it('deux lancers sur le même bras ne se cumulent pas, et le dernier échu rend le membre', () => {
     const c = pose('c', 'ennemi', 1);
@@ -129,7 +130,7 @@ describe('Membre flétri', () => {
   it('une jambe engourdie ne coûte aucune Caractéristique de base au Livre de base 5e', () => {
     const c = pose('c', 'ennemi', 1);
     const avant = structuredClone(c.characteristics);
-    applyOps(c, [{ op: 'amputer', sequels: ['membre-inferieur-ampute'], loc: 'jambeG', passagere: true }], { idNeuf: idsDeTest, auteurId: null, catalogue: CAT, critiqueId: 'k', defaultUntilTime: 5 });
+    applyOps(c, [{ op: 'amputer', sequels: ['membre-inferieur-ampute'], localisation: 'jambeG', passagere: true }], { idNeuf: idsDeTest, auteurId: null, catalogue: CAT, critiqueId: 'k', defaultUntilTime: 5 });
     expect(c.traumas?.[0]).toMatchObject({ crb: true, atteinte: 'pied' });
     consolidateAmputations(c, CAT);
     expect(c.characteristics).toEqual(avant);

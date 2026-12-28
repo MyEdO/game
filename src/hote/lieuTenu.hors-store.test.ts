@@ -45,7 +45,7 @@ describe('le lieu à tenir en zones', () => {
       expect(dits(travaux(6).elements)[1]).toBe('La garnison : Soldats de métier, Au poste 4, Aux travaux 6, À remplacer 0');
       expect(dits(travaux(6).page!.elements)).toContain('Fini dans 25 jours');
       const s = o.partie.etat();
-      const auTravail: Jeu = { ...s, postesDesLieux: { [A]: { travaux: { 'remplir-les-douves': { journees: 0, equipe: { garnison: [{ id: SOLDAT, nombre: 6 }] } } } } } };
+      const auTravail: Jeu = { ...s, postesDesLieux: { [A]: { travaux: { 'remplir-les-douves': { journees: 0, equipe: { garnison: [{ id: SOLDAT, count: 6 }] } } } } } };
       const voies = service(zones(o, { service: 'travaux' }, auTravail), 'travaux').page!.elements.flatMap((x) => (x.type === 'choix' ? x.valeurs : []));
       expect(voies.map((b) => [b.libelle, b.presse, b.refus])).toEqual(expect.arrayContaining([['Remplir les douves', true, 'Cette équipe est déjà au travail.'], ['Condamner des portes', false, null]]));
     });

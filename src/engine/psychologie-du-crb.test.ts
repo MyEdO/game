@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { VARIANT_RESOLVED_FIELDS as CHAMPS_DE_PSY } from '../data/schemas/defs/psychology';
+import { VARIANT_RESOLVED_FIELDS as CHAMPS_DE_PSY } from '../data/schemas/defs/sante/psychology';
 import { sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { datasetArray } from '../data/overrides';
@@ -23,7 +23,8 @@ import {
   sourceInterlocuteur,
 } from './psychology';
 import { modificateursSociauxPsy, testSocialInterdit } from './skills';
-import { applyOps, incomingAttackLines } from './ops';
+import { applyOps } from './ops';
+import { incomingAttackLines } from './ops/passifs';
 import { elanApresGain, elanDe } from './elan';
 import { elanFixe } from './elan.testkit';
 import { psychDRAdjust } from './combat';
@@ -40,7 +41,7 @@ import { BLESSURES_DU_BANC } from './tailles.testkit';
 
 const ENVELOPPE = ['desc', 'descRef', 'source', 'alsoIn', 'maison'];
 const VARIANTE_VIDE = tableTotale(CHAMPS_DE_PSY.filter((k) => !ENVELOPPE.includes(k)), () => null);
-const CIBLEE = { cibles: ['groupe', 'individu'] };
+const CIBLEE = { targets: ['groupe', 'individu'] };
 
 /** Une Psychologie de fixture : sa forme de base sourcée au LDB, et, s'il y en a une, sa variante du cœur 5e sourcée au CRB. */
 function psy(id: string, base: object, v5e?: object) {
@@ -55,7 +56,7 @@ const PSYS = [
     { resolution: 'etendu', pasDeGainDElan: true, passive: [{ op: 'incomingAttackMod', mode: 'melee', amount: 1, unite: 'avantage', vs: 'source' }] }),
   psy('terreur', { resolution: 'terreur', failCondition: { id: 'brise' }, failAmount: { base: 'indice', perDegreeOfFailure: 1 }, becomes: { id: 'peur' } },
     { resolution: 'terreur', failCondition: { id: 'brise' }, failAmount: { base: 'indice', perDegreeOfFailure: 1, apresLePremier: true }, becomes: { id: 'peur' } }),
-  psy('frenesie', { psychImmune: true, passive: [{ op: 'sbBonus', amount: 1 }] }, { psychImmune: true, combat: { degatsEnPlus: [{ canal: 'melee', degats: 1 }] } }),
+  psy('frenesie', { psychImmune: true, passive: [{ op: 'sbBonus', amount: 1 }] }, { psychImmune: true, combat: { degatsEnPlus: [{ canal: 'melee', damage: 1 }] } }),
   psy('haine', { ...CIBLEE, immuneToFromTarget: ['peur'], attackDR: { amount: 1, vs: 'group' }, attaqueSaCible: true, aucunTestSocialEnvers: true },
     { ...CIBLEE, immuneToFromTarget: ['peur'], enversLaCibleToujours: true, attackDR: { amount: 1, vs: 'group' }, attaqueSaCible: true, aucunTestSocialEnvers: true }),
   psy('animosite', { ...CIBLEE, endedByOtherPsych: true, attackDR: { amount: 1, vs: 'group' }, attaqueSaCible: true, containedSocialMod: -20 },
@@ -70,15 +71,15 @@ const TRAITS = [
   ...livre['traits.json'].filter((t) => t.id !== 'taille'),
   {
     id: 'taille', type: 'traits', label: 'Taille', source: sourceDuCoeur('4e'),
-    capabilities: { psychParTaille: [{ psych: { id: 'peur' }, ecartMin: 1, indice: 'ecart' }, { psych: { id: 'terreur' }, ecartMin: 2, indice: 'ecart' }] },
-    variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e'), capabilities: { psychParTaille: [{ psych: { id: 'peur' }, ecartMin: 1, indice: 1 }] } }],
+    capabilities: { psychParTaille: [{ psychType: { id: 'peur' }, ecartMin: 1, indice: 'ecart' }, { psychType: { id: 'terreur' }, ecartMin: 2, indice: 'ecart' }] },
+    variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e'), capabilities: { psychParTaille: [{ psychType: { id: 'peur' }, ecartMin: 1, indice: 1 }] } }],
   },
 ];
 
 /** Les États de la fixture, offerts aux deux cœurs (un supplément). */
 const ETATS = livre['etats.json'].map((e) => ({ ...e, source: { book: SUPPLEMENT, page: 1 } }));
 const CRANS = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 2, grande: 3, enorme: 4, monstrueuse: 5 };
-const TAILLES = { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', blessures: BLESSURES_DU_BANC, cranCRB: CRANS, compteAuSurnombre: CRANS, shipboardEnc: CRANS, vehicleEnc: CRANS, footprintSide: CRANS };
+const TAILLES = { id: 'sizes', type: 'sizes', value: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', blessures: BLESSURES_DU_BANC, cranCRB: CRANS, compteAuSurnombre: CRANS, shipboardEnc: CRANS, vehicleEnc: CRANS, footprintSide: CRANS };
 
 const sous = (coeur: '4e' | '5e'): Catalogue => composer(
   { ...livre, 'books.json': BIBLIOTHEQUE['books.json'], 'psychology.json': PSYS, 'traits.json': TRAITS, 'etats.json': ETATS, 'sizes.json': TAILLES },
@@ -100,7 +101,7 @@ describe('une Psychologie du seul LDB n’est ni posée ni lue au cœur 5e (#181
   it('beginPsych, grantPsychTrait, parsePsychTraits et effectivePsychTraits la refusent au 5e et la jouent au 4e', () => {
     const lu = (cat: Catalogue) => {
       const c = porteur({ psychTraits: [{ type: 'phobie', cible: ciblePsy.groupe('skaven') }] });
-      appliquer(c, [opPsy.pose('phobie', { cible: ciblePsy.groupe('skaven') }), { op: 'grantPsychTrait', psychType: { id: 'phobie' }, cible: { id: 'skaven' } }], cat);
+      appliquer(c, [opPsy.pose('phobie', { cible: ciblePsy.groupe('skaven') }), { op: 'grantPsychTrait', psychType: { id: 'phobie' }, target: { id: 'skaven' } }], cat);
       return [
         (c.psychState ?? []).map((p) => p.type),
         (c.psychTraits ?? []).length,

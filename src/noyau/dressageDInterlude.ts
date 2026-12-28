@@ -19,7 +19,7 @@ import { laBeteHorsRencontre } from './monde/spawn';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { compagnieDeLaPlace, hoteDe, placeDuHeros, possessionLaOuEstLeGroupe } from './compagnies';
 import { pushDie, stepDetail } from './rollSeam';
-import type { CibleDeDressage } from './verdictsDInterlude';
+import type { CibleDeDressage } from './verdictsDInterlude/confirmation';
 
 export type EtatDesBetesDInterlude = Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>;
 
@@ -66,7 +66,7 @@ export function ciblesDeDressage(s: EtatDesBetesDInterlude, h: Combatant, def: P
     const { groups = [] } = laBeteHorsRencontre(bete, cat);
     const voie = def.voiesParGroupe?.find((v) => groupMatch(v.groupe.id, groups, cat));
     const libres = disciplinesLibres(bete, cat, voie?.discipline.id);
-    const dOffice = !!voie && hasTalent(h, voie.talent.id, cat) && peutTenter(h, { skill: voie.competence }, cat);
+    const dOffice = !!voie && hasTalent(h, voie.talent.id, cat) && peutTenter(h, { skill: voie.skill }, cat);
     return libres.length === 0 ? [] : [{ bete, spec, voie, dOffice, disciplines: libres }];
   });
 }
@@ -137,7 +137,7 @@ export function harmoniserLesBetes(get: Get, set: Set): { entree: EntreeDuJourna
   const cat = s.catalogue;
   const betes = s.possessions.filter((p): p is BetePossedee => p.nature === 'bete' && !p.destroyed && !estNeeEnPersonnage(p));
   if (!betes.length) return [];
-  const parHarmonie = collectionDuCatalogue('traits', cat).flatMap((t) => (t.harmonie ? [{ id: t.id, ...t.harmonie, jours: dureeEnJours(t.harmonie.duree, cat) }] : []));
+  const parHarmonie = collectionDuCatalogue('traits', cat).flatMap((t) => (t.harmonie ? [{ id: t.id, ...t.harmonie, jours: dureeEnJours(t.harmonie.duration, cat) }] : []));
   return betes.flatMap((bete) => {
     const { groups = [] } = laBeteHorsRencontre(bete, cat);
     const trait = parHarmonie.find((t) => groupMatch(t.groupe.id, groups, cat));

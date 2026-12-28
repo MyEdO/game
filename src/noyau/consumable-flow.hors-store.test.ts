@@ -11,7 +11,7 @@ import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { seedBattleRng } from './battleRng';
 import { echoirLesEffets, echuAHorloge, hasCondition } from '../engine/conditions';
 import { alcoholFailures, dessouler, porteurDIvresse } from '../engine/drunkenness';
@@ -28,6 +28,7 @@ import { findTrappingById } from '../data';
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -57,15 +58,15 @@ describe('belladone (LDB 72 l.18) — Test au boire RESTREINT au buveur, sommeil
     banc.setState({ party: [h1, h2] });
 
     banc.getState().utiliserLObjet('bel1');
-    const pt = banc.getState().pendingTest!;
+    const pt = testOuvert(banc.getState())!;
     expect(pt).toBeTruthy();
     expect(pt.actorId).toBe('h2'); // restreint au buveur (pas le groupe)
     expect(candidatsDuTest(banc.getState())).toEqual([]); // pas de sélecteur : personne d'autre ne peut boire à sa place
     expect(banc.getState().party.find((c) => c.id === 'h2')!.items!.some((i) => i.uid === 'bel1')).toBe(false); // consommé
 
     // Échec forcé → la branche `fail` programme le sommeil « au bout de 2-3 heures » (150 min).
-    banc.setState({ pendingTest: { ...pt, roll: 99, success: verdictFixe(false), sl: drFixe(-2) } });
-    banc.getState().jetValider('test');
+    banc.setState({ pendingCascade: testAvec(banc.getState(), { roll: 99, success: verdictFixe(false), sl: drFixe(-2) }) });
+    banc.getState().jetValider('cascade');
     const sched = banc.getState().scheduledEffects;
     expect(sched).toHaveLength(1);
     expect(sched[0].executeAt).toBe(8 * 60 + 150);
@@ -88,8 +89,8 @@ describe('belladone (LDB 72 l.18) — Test au boire RESTREINT au buveur, sommeil
     giveItem(h2, 'belladone', 'bel1');
     banc.setState({ party: [h2] });
     banc.getState().utiliserLObjet('bel1');
-    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 1, success: verdictFixe(true), sl: drFixe(3) } });
-    banc.getState().jetValider('test');
+    banc.setState({ pendingCascade: testAvec(banc.getState(), { roll: 1, success: verdictFixe(true), sl: drFixe(3) }) });
+    banc.getState().jetValider('cascade');
     expect(banc.getState().scheduledEffects).toHaveLength(0);
   });
 });
@@ -171,7 +172,7 @@ describe('difficulté de consommation (TAV 16 l.17, l.53, l.61, l.71, l.77 ; MDG
     banc.setState({ party: [h] });
     banc.getState().utiliserLObjet('boisson');
 
-    expect(banc.getState().pendingTest).toMatchObject({
+    expect(testOuvert(banc.getState())).toMatchObject({
       actorId: h.id,
       sujet: { skill: { id: 'resistance-a-l-alcool' } },
       base: 55,
@@ -194,9 +195,9 @@ describe('difficulté de consommation (TAV 16 l.17, l.53, l.61, l.71, l.77 ; MDG
 
     banc.getState().utiliserLObjet('verre');
     seedBattleRng(14);
-    banc.getState().jetLancer('test');
-    expect(banc.getState().pendingTest).toMatchObject({ difficulty: 'accessible', target: 75, roll: 45, success: true });
-    banc.getState().jetValider('test');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())).toMatchObject({ difficulty: 'accessible', target: 75, roll: 45, success: true });
+    banc.getState().jetValider('cascade');
     expect(alcoholFailures(banc.getState().party[0])).toBe(0);
 
     const entrees = entreesDeLaCategorie('trappings', bibliothequeDe(catalogueDuProcessus()));
@@ -211,9 +212,9 @@ describe('difficulté de consommation (TAV 16 l.17, l.53, l.61, l.71, l.77 ; MDG
     try {
       banc.getState().utiliserLObjet('verre-edite');
       seedBattleRng(14);
-      banc.getState().jetLancer('test');
-      expect(banc.getState().pendingTest).toMatchObject({ difficulty: 'difficile', target: 35, roll: 45, success: false });
-      banc.getState().jetValider('test');
+      banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+      expect(testOuvert(banc.getState())).toMatchObject({ difficulty: 'difficile', target: 35, roll: 45, success: false });
+      banc.getState().jetValider('cascade');
       expect(alcoholFailures(banc.getState().party[1])).toBe(1);
     } finally {
       resetData();
@@ -229,10 +230,10 @@ describe('bière naine et mauvaise bière (TAV 16 l.25 ; TAV 17 l.11)', () => {
     banc.setState({ party: [h] });
     banc.getState().utiliserLObjet('chope');
     let tests = 0;
-    for (; banc.getState().pendingTest?.sujet?.skill?.id === 'resistance-a-l-alcool'; tests++) {
+    for (; testOuvert(banc.getState())?.sujet?.skill?.id === 'resistance-a-l-alcool'; tests++) {
       seedBattleRng(14);
-      banc.getState().jetLancer('test');
-      banc.getState().jetValider('test');
+      banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+      banc.getState().jetValider('cascade');
     }
     return tests;
   }
@@ -255,15 +256,15 @@ describe('rhum tord-boyaux (MDG 16 l.413) — un Test, l’échec vaut deux verr
     banc.setState({ party: [h] });
     banc.getState().utiliserLObjet('rhum1');
     expect(banc.getState().pendingCascade?.participants).toEqual([
-      expect.objectContaining({ jet: 'test', actorId: h.id }),
+      expect.objectContaining({ kind: 'testDeScene', actorId: h.id }),
     ]);
-    expect(banc.getState().pendingTest).toMatchObject({ actorId: h.id, roll: null });
+    expect(testOuvert(banc.getState())).toMatchObject({ actorId: h.id, roll: null });
 
     seedBattleRng(graine);
-    banc.getState().jetLancer('test');
-    expect(banc.getState().pendingTest).toMatchObject({ roll, success });
-    banc.getState().jetValider('test');
-    expect(banc.getState().pendingTest).toBeNull();
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())).toMatchObject({ roll, success });
+    banc.getState().jetValider('cascade');
+    expect(testOuvert(banc.getState())).toBeNull();
     // Le second verre atteint le Bonus d'Endurance : la porte annonce le dé du Tableau d'Ivresse (LDB 09 l.475).
     if (!success) avanceEtapeCascade(banc.getState, () => 3);
     expect(banc.getState().pendingCascade).toBeNull();

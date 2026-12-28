@@ -7,7 +7,10 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { StationData } from '../../data';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { inFireArc } from './fireArc';
-import { mannedPosteWeapon, loadWeapon, lacherLArme, loadedAmmo, selectedAmmo, unloadWeapon, weaponWithAmmo, type TrappingResolver } from '../../engine/items';
+import { mannedPosteWeapon } from '../../engine/items/postes';
+import { loadWeapon, loadedAmmo, selectedAmmo, unloadWeapon, weaponWithAmmo } from '../../engine/items/munitions';
+import { lacherLArme } from '../../engine/items/lacher';
+import { type TrappingResolver } from '../../data/schemas/trappings.types';
 import { hasWeaponGroupSkill } from '../../engine/combat';
 import { defenseDuVehicule, isVehicle, procedureDeLaVoie, voieDePlongee, voieEnVigueur } from '../../engine/coque';
 import { tireSousLEau } from '../../engine/weaponGroup';
@@ -42,7 +45,7 @@ import { estAbsent, terrainDeCoque } from './terrain';
 import { casesTenues, corpsEnPlace, findFreeTile } from './combatGeometry';
 import { placeCombatant, placerLeCouple } from './spawn';
 import { provenanceDesNavires } from '../planDeNavire';
-import { estDansLEau, requiredTerrains } from '../../engine/ops';
+import { estDansLEau, requiredTerrains } from '../../engine/ops/passifs';
 import { campOf, effectivelyHostile } from '../../engine/relations';
 import type { BattleState } from '../etat';
 import type { CarteDeCases } from '../translationDeLaScene';
@@ -228,7 +231,7 @@ function bordFermeDe(combatants: readonly Combatant[], c: Combatant, cat: Catalo
   const fiche = vehicule && entreeDe('vehicles', vehicule.creatureId, cat);
   const id = fiche?.stations?.find((s) => s.station.id === station!.id)?.bord?.id;
   const bord = fiche?.bords?.find((b) => b.id === id);
-  return vehicule && bord?.ferme && !(bord.ouvertPar && hasCondition(vehicule, bord.ouvertPar.id, cat)) ? { vehicule, bord: bord.id } : undefined;
+  return vehicule && bord?.closed && !(bord.ouvertPar && hasCondition(vehicule, bord.ouvertPar.id, cat)) ? { vehicule, bord: bord.id } : undefined;
 }
 
 /** Le bord fermé de `c` (`bordFermeDe`) s'ouvre-t-il à `autre`, monté sur le même véhicule ? Par la trappe, tant que qui s'y tenait y gît

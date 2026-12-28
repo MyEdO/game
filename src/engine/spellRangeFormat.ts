@@ -3,7 +3,7 @@
  * SOURCE UNIQUE de cette prose — `spells.json` ne la stocke pas. Régénérer le texte ici (au lieu
  * de le stocker) rend l'i18n possible : changer `CHAR_LABELS` ou ces gabarits propage partout.
  */
-import type { Formula } from './ops';
+import type { Formula } from './ops/formules';
 import { formatDice } from './dice';
 import { CHAR_LABELS } from './types';
 import type { SpellRange, SpellTarget } from './spellRange';
@@ -19,9 +19,9 @@ function motsDeLaMesure(f: Formula): string {
   if (typeof f === 'number') return String(f);
   if ('bonusOf' in f) return t('spellFmt.bonusOf', { char: CHAR_LABELS[f.bonusOf] });
   if ('charOf' in f) return CHAR_LABELS[f.charOf];
-  if ('sl' in f) return t('spellFmt.dr');
+  if ('dr' in f) return t('spellFmt.dr');
   if ('sum' in f) return f.sum.map(motsDeLaMesure).join(' + ');
-  if ('times' in f) return f.times.factor === 0.5 ? `${motsDeLaMesure(f.times.of)} ÷ 2` : `${motsDeLaMesure(f.times.of)} × ${motsDeLaMesure(f.times.factor)}`;
+  if ('times' in f) return f.times.facteur === 0.5 ? `${motsDeLaMesure(f.times.of)} ÷ 2` : `${motsDeLaMesure(f.times.of)} × ${motsDeLaMesure(f.times.facteur)}`;
   return '?'; // dés/rolled/indiceOf n'apparaissent pas en portée/cible/durée
 }
 /** Mesure → prose : `6` → « 6 », `{charOf}` → « (Force Mentale) », `{bonusOf}` → « (Bonus de Force Mentale) ». */
@@ -37,17 +37,17 @@ export function formatSpellRange(r: SpellRange): string {
   switch (r.kind) {
     case 'self': return t('spellFmt.self');
     case 'touch': return t('spellFmt.touch');
-    case 'distance': return t('spellFmt.distance', { n: fmtMeasure(r.value), unit: unitWord(r.value, r.unit) });
-    case 'special': return r.text;
+    case 'distance': return t('spellFmt.distance', { n: fmtMeasure(r.value), unit: unitWord(r.value, r.unite) });
+    case 'special': return r.texte;
   }
 }
 
 function formatZdE(zde: Extract<SpellTarget, { kind: 'area' }>): string {
   switch (zde.span) {
-    case 'radius': return t('spellFmt.area', { span: t('spellFmt.spanRadius'), n: fmtMeasure(zde.meters) });
-    case 'diameter': return t('spellFmt.area', { span: t('spellFmt.spanDiameter'), n: fmtMeasure(zde.meters) });
-    case 'ligne-largeur': return t('spellFmt.ligneLargeur', { n: fmtMeasure(zde.meters) });
-    case 'ligne-longueur': return t('spellFmt.ligneLongueur', { n: fmtMeasure(zde.meters), largeur: fmtMeasure(garanti(zde.largeur, zde.span, 'largeur de la ligne')) });
+    case 'radius': return t('spellFmt.area', { span: t('spellFmt.spanRadius'), n: fmtMeasure(zde.metres) });
+    case 'diameter': return t('spellFmt.area', { span: t('spellFmt.spanDiameter'), n: fmtMeasure(zde.metres) });
+    case 'ligne-largeur': return t('spellFmt.ligneLargeur', { n: fmtMeasure(zde.metres) });
+    case 'ligne-longueur': return t('spellFmt.ligneLongueur', { n: fmtMeasure(zde.metres), largeur: fmtMeasure(garanti(zde.largeurM, zde.span, 'largeur de la ligne')) });
   }
 }
 
@@ -61,13 +61,13 @@ export function formatSpellTarget(t2: SpellTarget): string {
     case 'area': return formatZdE(t2);
     case 'navire': return t('spellFmt.navire');
     case 'decor': return t2.quoi.map((q) => t(`spellFmt.${q}`)).join(', ');
-    case 'bete': case 'special': return t2.text;
+    case 'bete': case 'special': return t2.texte;
   }
 }
 
 /** Unité d'horloge, au SINGULIER ou au PLURIEL — fonction, jamais carte de module : une carte figée à
  *  l'évaluation ne suivrait pas `setLocale` (dette nommée, `src/i18n/index.ts`). */
-function clockUnit(unit: Extract<SpellDuration, { kind: 'clock' }>['unit'], plural: boolean): string {
+function clockUnit(unit: Extract<SpellDuration, { kind: 'clock' }>['unite'], plural: boolean): string {
   if (unit === 'minutes') return plural ? t('spellFmt.minutes') : t('spellFmt.minute');
   if (unit === 'hours') return plural ? t('spellFmt.heures') : t('spellFmt.heure');
   if (unit === 'weeks') return plural ? t('spellFmt.semaines') : t('spellFmt.semaine');
@@ -90,9 +90,9 @@ export function formatSpellDuration(d: SpellDuration, cat: Catalogue = catalogue
   switch (d.kind) {
     case 'instant': return t('spellFmt.instant');
     case 'rounds': return t('spellFmt.rounds', { n: fmtMeasure(d.value), unit: d.value === 1 ? t('spellFmt.round') : t('spellFmt.roundsUnit'), plus: fragmentPlus(d.plus, cat) });
-    case 'clock': return t('spellFmt.clock', { n: mesureDeLaDuree(d), unit: clockUnit(d.unit, d.value !== 1 || !!d.de), plus: fragmentPlus(d.plus, cat) });
+    case 'clock': return t('spellFmt.clock', { n: mesureDeLaDuree(d), unit: clockUnit(d.unite, d.value !== 1 || !!d.de), plus: fragmentPlus(d.plus, cat) });
     case 'untilDawn': return t('spellFmt.untilDawn');
     case 'prochaineFete': return t('spellFmt.prochaineFete', { fetes: ouListe(d.fetes.map((f) => garanti(entreeDe('calendarIntercalary', f, cat), f, 'jour intercalaire').label)) });
-    case 'special': return d.text;
+    case 'special': return d.texte;
   }
 }

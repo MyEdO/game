@@ -19,7 +19,8 @@ import { unreachableDescriptiveZones } from './mapQC';
 import { isRoomZone } from './monde/rooms';
 import { coteDeLEmpreinte, entiteFootTiles, footprintTiles } from './monde/footprint';
 import { METRES_PER_LEVEL } from './monde/relief';
-import { appentisDeCourSansCour, borneALaCarte, effectiveArchitecture, realFloorAt } from './sceneEdit';
+import { appentisDeCourSansCour, effectiveArchitecture, realFloorAt } from './sceneEdit/toitures';
+import { borneALaCarte } from './sceneEdit/selection';
 import { CHAR_LABELS } from '../engine/types';
 import { libellesDesDifficultes } from '../engine/tests';
 import { formatMoney, libelleDEchelon, spellMoney } from '../engine/money';
@@ -31,7 +32,7 @@ import { PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
 import { sceneSchema } from '../data/schemas/defs-scenes/scene';
 import { PERSONNAGES_DE_LA_SCENE } from '../data/schemas/defs-scenes/communs';
 import { idsDeLaPortee, ouvrirPortees, porteesDesignees } from '../data/schemas/grammaire/collection-cle';
-import { OBJETS_DU_PROJET } from '../data/schemas/grammaire/valeurs';
+import { OBJETS_DU_PROJET } from '../data/schemas/grammaire/valeurs/objets';
 import { metaDesChamps, nommerChamps } from '../data/schemas/grammaire/meta';
 import { LIEUX_DU_PROJET } from '../data/schemas/grammaire/route';
 import { z } from 'zod';
@@ -43,7 +44,8 @@ import { enjeuParleSousCatalogue } from '../data/schemas/catalogue/enjeuDeCascad
 import { matieresDuCatalogue } from '../data/schemas/catalogue/matieres';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 // Registre des effets : les réfs que chaque handler valide (`handler.refs`).
-import { EFFECT_HANDLERS, type EffectHandler, type EffectRefCtx } from './combatEffects';
+import { EFFECT_HANDLERS } from './effets/effets';
+import { type EffectHandler, type EffectRefCtx } from './effets/contratDesEffets';
 import { estDesGensDuLieu } from './monde/accueil';
 import { nomDEntite, sceneNpc } from './monde/sceneNpc';
 import { possesses } from '../engine/skills';
@@ -309,9 +311,9 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
         if (!sceneDuRepos) continue;
         const nom = hebergement.label ?? hebergement.id;
         const addScene = (message: string) => out.push({ level: 'error', sceneId: sceneDuRepos.id, scope: 'scene', refId: sceneDuRepos.id, message });
-        if (sceneDuRepos.rest?.quality) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : la qualité du repos se règle sur l’établissement, retire-la de la scène`);
+        if (sceneDuRepos.rest?.qualiteDuRepos) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : la qualité du repos se règle sur l’établissement, retire-la de la scène`);
         if (sceneDuRepos.rest?.couchages) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : les couchages d’auberge se règlent sur l’établissement, retire-les de la scène`);
-        if ((sceneDuRepos.restZones ?? []).some((z) => z.quality)) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : la qualité du repos se règle sur l’établissement, retire-la des zones de repos`);
+        if ((sceneDuRepos.restZones ?? []).some((z) => z.qualiteDuRepos)) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : la qualité du repos se règle sur l’établissement, retire-la des zones de repos`);
         if (sceneAubergeOffer(sceneDuRepos)) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : l’auberge est celle de l’établissement, retire-la de la scène`);
       }
       const resolus = placeServices(p, sceneDuLieu, cat);
@@ -391,7 +393,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
     ) => out.push({ level, sceneId: s.id, scope, refId, message, architectureRef });
     // Le monde où l'on marche et où l'on pose : la scène comme au jeu (`sceneEnJeu`).
     const vue = sceneEnJeu(s, cat);
-    // Contexte de réfs PARTAGÉ pour cette scène : les `refs?` des handlers (noyau/combatEffects) le lisent
+    // Contexte de réfs PARTAGÉ pour cette scène : les `refs?` des handlers (noyau/effets/contratDesEffets) le lisent
     // pour valider leurs réfs cassées (scène, personnage) et valeurs invalides (souffle de zone).
     const refCtx: EffectRefCtx = {
       catalogue: cat,
@@ -537,9 +539,9 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
       // Intention de toiture (`RoofDefaults`) : un appentis sans côté d'égout ne se devine pas — la
       // dérivation ne pose alors AUCUN `eaveSide` et chaque masse produite est invalide. Nommé sur le
       // CORPS, là où le réglage se fait.
-      if (body.roofDefaults?.profile === 'shed' && !body.roofDefaults.eaveSide)
+      if (body.roofDefaults?.profilDuToit === 'shed' && !body.roofDefaults.eaveSide)
         add('error', 'architecture', body.id, `Corps « ${body.label ?? body.id} » : toiture en appentis sans côté d’égout — déclare le versant bas (N/E/S/O) ou la cour`, { type: 'architectureBody', id: body.id });
-      if (body.roofDefaults?.profile === 'shed' && body.roofDefaults.eaveSide === 'cour'
+      if (body.roofDefaults?.profilDuToit === 'shed' && body.roofDefaults.eaveSide === 'cour'
         && effectiveArchitecture(s, cat).find((b) => b.id === body.id)!.masses.some((mass) => mass.derived && appentisDeCourSansCour(mass)))
         add('error', 'architecture', body.id, `Corps « ${body.label ?? body.id} » : toiture en appentis de cour sans cour — son emprise n’enclôt aucun vide`, { type: 'architectureBody', id: body.id });
       for (const storey of body.storeys) {
@@ -571,12 +573,12 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
           add('error', 'architecture', mass.id, `Masse « ${mass.id} » sans partie`, massRef);
         for (const part of mass.footprint)
           if (!validRect(part)) add('error', 'architecture', mass.id, `Masse « ${mass.id} » hors carte ou d’emprise invalide`, massRef);
-        if (mass.profile === 'shed' && !mass.eaveSide) add('error', 'architecture', mass.id, `Masse « ${mass.id} » : profil appentis sans côté d’égout`, massRef);
+        if (mass.profilDuToit === 'shed' && !mass.eaveSide) add('error', 'architecture', mass.id, `Masse « ${mass.id} » : profil appentis sans côté d’égout`, massRef);
         if (appentisDeCourSansCour(mass))
           add('error', 'architecture', mass.id, `Masse « ${mass.id} » : appentis de cour sans cour — son emprise n’enclôt aucun vide`, massRef);
         if (nonCouvrantes.has(mass.material.id))
           add('error', 'architecture', mass.id, `Masse « ${mass.id} » : « ${mass.material.id} » n’est pas une couverture de toit`, massRef);
-        if (!Number.isInteger(mass.levels) || mass.levels < 1) add('error', 'architecture', mass.id, `Masse « ${mass.id} » : niveaux invalides`, massRef);
+        if (!Number.isInteger(mass.niveaux) || mass.niveaux < 1) add('error', 'architecture', mass.id, `Masse « ${mass.id} » : niveaux invalides`, massRef);
         if (mass.pitchDeg < PENTE_TOIT_DEG.min || mass.pitchDeg > PENTE_TOIT_DEG.max)
           add('error', 'architecture', mass.id, `Masse « ${mass.id} » : pente hors plage`, massRef);
         // INVARIANT d'ALTITUDE — les deux encodages de la même hauteur (l'INDEX d'étage `z` et la COTE
@@ -614,7 +616,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
       }
     }
     /** Bornes des fenêtres horaires d'une Condition — chaque site de l'énumérateur unique (`sitesDeLaScene`,
-     *  `sites-de-paquet.ts` : `when`, `si`, `gate`, `difficultyBy`, `crossTest`). */
+     *  `sites-de-paquet.ts` : `when`, `difficultyBy`, `crossTest`). */
     const checkCondTimes = (cond: Condition, refId: string, scope: Warning['scope']) =>
       walkConditionLeaves(cond, (feuille) => {
         if (feuille.kind !== 'time') return;
@@ -660,7 +662,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
       checkCondTimes(site.condition as Condition, site.porteur.id, PORTEE_DU_LIEU[site.porteur.liste]?.([site.porteur.id]).scope ?? 'scene');
     for (const d of s.dialogues)
       for (const n of d.nodes)
-        for (const c of n.choices) {
+        for (const c of n.choix) {
           const terme = termeRecopie(c, vocabulaire);
           if (terme) add('warn', 'dialogue', d.id, avisLibelleRecopie(d.id, c.label, terme));
         }

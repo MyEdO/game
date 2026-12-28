@@ -123,7 +123,7 @@ describe('empriseResolue', () => {
   });
 
   it('prend les surcharges de l’emprise, un étage sur une petite emprise, et la scène pour un type sans recette', () => {
-    const surchargee = { ...maison, levels: 2, hauteurDEtageM: 2.5, pitchDeg: 60 };
+    const surchargee = { ...maison, niveaux: 2, hauteurDEtageM: 2.5, pitchDeg: 60 };
     const r = empriseResolue(scene([surchargee]), surchargee, CAT);
     expect(r.etages.map((e) => e.hauteurM)).toEqual([2.5, 2.5]);
     expect(r.penteDeg).toBe(60);

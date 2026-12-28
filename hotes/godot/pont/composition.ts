@@ -26,7 +26,7 @@ import { emblemeMonte, cleDe, type BaseDeLAtelier, type LigneDePiece } from './a
  * `CLES_ENVELOPPE` (`src/data/schemas/grammaire/document.ts`) : `race`, `gabarit?`, `sex`, `build?`, `tete`,
  * `coiffure?`, `tenue?`, `pieces?`, `objets?`, `rangementsObjets?`, `variantesPieces?`, `prises?`,
  * `apparencesObjets?`, `embleme?`, `couleurs?`, `formesDeTete?` (`compositionSchema`,
- * `schemas/defs/presets-de-personnage.ts`). Une seule fonction du noyau la valide, `lireComposition`
+ * `schemas/defs/personnages/presets-de-personnage.ts`). Une seule fonction du noyau la valide, `lireComposition`
  * (`src/noyau/apparence/composition.ts`), au schéma du preset et à ses règles, dont « rien n'est porté deux fois » :
  * `composer` et `presetDeComposition` la lisent ; une composition refusée, ou absente, est une erreur `validation` qui
  * nomme le chemin de chaque faute. Ce qu'elle porte vient du noyau

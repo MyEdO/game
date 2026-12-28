@@ -2,7 +2,7 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { advanceTurn } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
 import { ordreDuRoundSuivant } from './combat/tour';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';

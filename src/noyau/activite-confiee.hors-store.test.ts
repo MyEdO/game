@@ -14,13 +14,13 @@ import {
 } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, poseSansEffet, poseSurDeNonTombe } from './cascade.testkit';
 import { lesDesA } from './battleRng.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { BOURSE, PRIX, auMercenaire, bourse, differe, drapeau, jouer, journal, participant, tirerSansEffet } from './interlude.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { validateScene } from './validateScene';
 import { emptyScene } from './monde/scene';
 import { flowFromEffects } from './monde/flow';
-import { EFFECT_HANDLERS } from './combatEffects';
+import { EFFECT_HANDLERS } from './effets/effets';
 import { pnjSansCase } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
@@ -42,9 +42,9 @@ const MALADRESSE: FlowDeScene = { kind: 'si', condition: { kind: 'maladresse' },
 const IMPRESSIONNANT: FlowDeScene = { kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: -4 }, alors: drapeau('trahi') };
 
 /** La personne que l'exécutant observe. */
-const CIBLE: ConfierUneActivite['cible'] = { personne: { scene: { id: 'taverne' }, entite: { id: 'mercenaire' } } };
+const CIBLE: ConfierUneActivite['target'] = { personne: { scene: { id: 'taverne' }, entite: { id: 'mercenaire' } } };
 const confiee = (activite = 'observer-une-cible', executant = VOLEUR, revers?: FlowDeScene): ConfierUneActivite =>
-  ({ type: 'confierUneActivite', activite: { id: activite }, ...(activityById(activite)?.designe ? { cible: CIBLE } : {}), executant, ...(revers ? { revers } : {}) });
+  ({ type: 'confierUneActivite', activite: { id: activite }, ...(activityById(activite)?.designe ? { target: CIBLE } : {}), executant, ...(revers ? { revers } : {}) });
 const effet = (e: ConfierUneActivite): FlowDeScene => ({ kind: 'effet', effet: e });
 
 /** L'employeur « b » engage le mercenaire pour `e`, le MJ à la table, puis l'interlude s'ouvre. */

@@ -1,7 +1,7 @@
 /**
  * Les OPTIONS du Désengagement (LDB 15 l.43-49 ; CRB 035 l.45-51), une par prédicat PUR. Chacune est la source unique que
  * lisent le gate `desengagement` (`noyau/actionRegistry.ts`), l'économie du tour (`noyau/turnEconomy.ts`)
- * et le flux (`startDisengage`, `noyau/combat/deplacement.ts`). Purs, ils ne lisent que l'acteur, son combat, le catalogue et sa scène,
+ * et les étapes (`noyau/rompreLeContact.ts`). Purs, ils ne lisent que l'acteur, son combat, le catalogue et sa scène,
  * jamais le store ; ils importent du noyau `combat/advantagePool`, `combat/surnombre`, `mount` et `refusDuTour`.
  */
 import { elanDe, regleDElanJoue } from '../../engine/elan';
@@ -9,7 +9,6 @@ import { campOf } from '../../engine/relations';
 import type { Combatant } from '../../engine/types';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
-import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { possesses, testValue } from '../../engine/skills';
 import type { BattleState } from '../etat';
 import { type Scene } from '../monde/scene';
@@ -20,8 +19,8 @@ import { esquiveInterdite } from '../../engine/jambes';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { canDisengageWithLessAdvantage, couvreLeDesengagement, retreatAdvantageCost } from '../../engine/combatFeatures/dispatch';
 import { spendableAdvantage } from './advantagePool';
-import { refusDuMouvement } from '../mount';
-import { combatValue, defenseTestOf, defenseValue } from '../../engine/combat';
+import { raisonDuMouvementRefuse, refusDuMouvement } from '../mount';
+import { combatValue, defenseValue } from '../../engine/combat';
 import { refusActionDepensee, refusDeFuirSousEffet, refusDeLaMontureEmportee, refusDuBinome, refusHorsDEtatDAgir, refusPriereImposee } from '../refusDuTour';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { adversairesEngages, estEncerclee } from './surnombre';
@@ -100,12 +99,8 @@ export const ACROBATIES: RefDesignee = { id: 'representation', spec: 'acrobaties
 export const acrobatiesOffertes = (mover: Combatant, cat: Catalogue): boolean =>
   regleDElanJoue('desengagementParAcrobaties', cat) && possesses(mover, ACROBATIES, cat);
 
-/** Ce que teste le Désengagement de `mover` : l'Esquive, ou Représentation (Acrobaties). LDB 15 l.49 ; CRB 035 l.49 */
-export const testeDuDesengagement = (mover: Combatant, parAcrobaties: boolean, cat: Catalogue): SujetDuJet =>
-  (parAcrobaties ? { skill: ACROBATIES } : defenseTestOf(mover, 'esquive', undefined, undefined, cat));
-
 /** L'IA prend Représentation (Acrobaties) quand elle lui est offerte et vaut mieux que son Esquive. CRB 035 l.49 */
-export const acrobatiesMeilleures = (mover: Combatant, cat: Catalogue): boolean =>
+const acrobatiesMeilleures = (mover: Combatant, cat: Catalogue): boolean =>
   acrobatiesOffertes(mover, cat) && testValue(mover, { skill: ACROBATIES }, undefined, cat) > defenseValue(mover, 'esquive', undefined, undefined, cat);
 
 /** Option « Utiliser l'Esquive » (ou Représentation (Acrobaties)) : LDB 15 l.49 ; LDB 16 l.125 ; LDB 40 l.74 ; l'Encerclé
@@ -116,14 +111,22 @@ export function refusDEsquiveDeDesengagement({ active, battle, scene }: CtxDeFui
     ?? refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, cat) ?? refusPriereImposee(active);
 }
 
-/** LDB 15 l.61 ; LDB 16 l.125 ; ZI 13 l.193 ; VDM 09 l.354 */
-export function peutFuir(ctx: CtxDeFuite): boolean {
-  const { active, battle, scene } = ctx;
-  return !refusDeFuirSousEffet(active)
-    && adversairesEngages(ctx).length > 0
-    && !refusDuMouvement(battle, active, echelleDe(scene))
-    && !refusDuBinome(scene, battle, active)
-    && !refusDeLaMontureEmportee(battle, active);
+/** Ce qui ferme la Fuite à l'Engagé `ctx.active`. LDB 15 l.61 ; LDB 16 l.125 ; ZI 13 l.193 ; VDM 09 l.354 */
+export function refusDeFuir({ active, battle, scene }: CtxDeFuite): RaisonDuRefus | null {
+  const mouvement = refusDuMouvement(battle, active, echelleDe(scene));
+  return refusDeFuirSousEffet(active) ?? (mouvement && raisonDuMouvementRefuse(active, mouvement)) ?? refusDuBinome(scene, battle, active) ?? refusDeLaMontureEmportee(battle, active);
+}
+
+/** `ctx.active` est-il Engagé, et la Fuite lui est-elle ouverte (`refusDeFuir`) ? */
+export const peutFuir = (ctx: CtxDeFuite): boolean => adversairesEngages(ctx).length > 0 && !refusDeFuir(ctx);
+
+/** La voie que prend d'office celui qui quitte le contact : l'Avantage s'il est ouvert, sinon l'Esquive, ou Représentation
+ *  (Acrobaties) quand elle vaut mieux ou que l'Esquive est fermée, sinon la Fuite ; `null` sans voie. LDB 15 l.43-61 ; CRB 035 l.47-49 */
+export type VoieDuDesengagement = 'sacrifier' | 'esquive' | 'acrobaties' | 'fuir';
+export function voieDuDesengagement(ctx: CtxDeFuite, cat: Catalogue): VoieDuDesengagement | null {
+  if (peutSacrifierLAvantage(ctx, cat)) return 'sacrifier';
+  if (!refusDEsquiveDeDesengagement(ctx, cat)) return esquiveInterdite(ctx.active) || acrobatiesMeilleures(ctx.active, cat) ? 'acrobaties' : 'esquive';
+  return peutFuir(ctx) ? 'fuir' : null;
 }
 
 /** Une option qui ne coûte pas l'Action reste-t-elle ouverte (Avantage, départ libre ou Fuite) ? */

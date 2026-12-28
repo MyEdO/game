@@ -141,8 +141,8 @@ function lieuParDefaut(s: Partie, { camp, lieux }: CampEnVue): string {
 /** Les dates d'une période de `jours` jours ouverte à la minute `debut`, de son premier jour au dernier, le mois et l'année dits une fois. */
 export function datesDeLaPeriode(debut: number, jours: number, cat: Catalogue): string {
   const [a, b] = [debut, debut + (jours - 1) * MINUTES_PER_DAY].map((m) => toDate(m, cat));
-  const memeMois = !a.intercalaire && !b.intercalaire && a.mois.nom === b.mois.nom && a.year === b.year;
-  return t('ecran.semaine.dates', { du: memeMois ? String(a.day) : a.intercalaire ? a.intercalaire.nom : `${a.day} ${a.mois.nom}`, au: jourImperial(b) });
+  const memeMois = !a.intercalaire && !b.intercalaire && a.mois.nom === b.mois.nom && a.annee === b.annee;
+  return t('ecran.semaine.dates', { du: memeMois ? String(a.jour) : a.intercalaire ? a.intercalaire.nom : `${a.jour} ${a.mois.nom}`, au: jourImperial(b) });
 }
 
 /** La semaine en cours : son numéro et ses dates. */

@@ -12,13 +12,13 @@ const CATALOGUE = catalogueDeTest({
 
 describe('Attributs de Domaine data-driven (LDB 48/49)', () => {
   it('Vie/Ghyran : +10 en environnement rural ou sauvage (LDB 48 l.690)', () => {
-    expect(domainEnvironmentBonus({ domainId: { id: 'vie-temoin' } }, 'rural', 'incantation', CATALOGUE)).toBe(10);
-    expect(domainEnvironmentBonus({ domainId: { id: 'vie-temoin' } }, 'sauvage', 'incantation', CATALOGUE)).toBe(10);
-    expect(domainEnvironmentBonus({ domainId: { id: 'vie-temoin' } }, 'urbain', 'incantation', CATALOGUE)).toBe(0);
-    expect(domainEnvironmentBonus({ domainId: { id: 'vie-temoin' } }, undefined, 'incantation', CATALOGUE)).toBe(0);
+    expect(domainEnvironmentBonus({ domain: { id: 'vie-temoin' } }, 'rural', 'incantation', CATALOGUE)).toBe(10);
+    expect(domainEnvironmentBonus({ domain: { id: 'vie-temoin' } }, 'sauvage', 'incantation', CATALOGUE)).toBe(10);
+    expect(domainEnvironmentBonus({ domain: { id: 'vie-temoin' } }, 'urbain', 'incantation', CATALOGUE)).toBe(0);
+    expect(domainEnvironmentBonus({ domain: { id: 'vie-temoin' } }, undefined, 'incantation', CATALOGUE)).toBe(0);
   });
   it('un Domaine sans attribut d’environnement → 0', () => {
-    expect(domainEnvironmentBonus({ domainId: { id: 'feu' } }, 'rural', 'incantation', CATALOGUE)).toBe(0);
+    expect(domainEnvironmentBonus({ domain: { id: 'feu' } }, 'rural', 'incantation', CATALOGUE)).toBe(0);
     expect(domainEnvironmentBonus({}, 'rural', 'incantation', CATALOGUE)).toBe(0);
   });
 });

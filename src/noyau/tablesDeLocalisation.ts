@@ -30,7 +30,7 @@ export const tablesDeLocalisation = memoParIdentite((cat: Catalogue) => new Map<
   [TABLES_DE_MEMBRE.jambe, tableDesLieux(['jambeG', 'jambeD'])],
   [TABLES_DE_MEMBRE.membre, tableDesLieux(['brasG', 'brasD', 'jambeG', 'jambeD'])],
   ...Object.entries(cat['localisation.json']?.shapes ?? {}).map(([forme, rangees]): [string, TableStepDef] => {
-    const rows = rangees.map((r) => ({ min: r.min, max: r.max, id: r.loc, label: locationLabel(r.loc, forme as BodyShape) }));
+    const rows = rangees.map((r) => ({ min: r.min, max: r.max, id: r.localisation, label: locationLabel(r.localisation, forme as BodyShape) }));
     return [`localisation-${forme}`, {
       label: t('step.localisation'),
       die: deDeLaTableTiree({ die: { n: 1, sides: 100 } }),

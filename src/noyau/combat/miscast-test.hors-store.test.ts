@@ -1,7 +1,7 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { applyMiscast } from './enchainement';
+import { applyMiscast } from './contrecoupDuSort';
 import { seedBattleRng } from '../battleRng';
 import { avanceEtapeCascade } from '../cascade.testkit';
 import { jouerPurifierLaChair } from './purifierLaChair.testkit';

@@ -4,7 +4,8 @@
  * Maladresse et l'IA. LSS 38 l.13-27
  */
 import { describe, it, expect } from 'vitest';
-import { applyAttackResult, runEnemyAI } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { attackEnv } from './combat/environnement';
 import { resolveAttack } from './combat/resolution';
 import { defenseDeMelee } from './combatManeuvers';
@@ -45,14 +46,14 @@ const CAT = catalogueAvec({
     { id: 'ordinaire-du-banc', type: 'regles', label: 'Ordinaire', desc: 'Fixture.', source },
     {
       id: 'boyau-du-banc', type: 'regles', label: 'Boyau du banc', desc: 'Fixture.', source,
-      passage: { debout: 'petite', rampant: 'moyenne', occupants: [{ si: { kind: 'has', who: 'target', what: 'group', ref: { id: 'fouisseurs-du-banc' } }, passive: [{ op: 'marcheSousEtat', etat: { id: A_TERRE } }] }] },
+      passage: { debout: 'petite', rampant: 'moyenne', occupants: [{ when: { kind: 'has', who: 'target', what: 'group', ref: { id: 'fouisseurs-du-banc' } }, passive: [{ op: 'marcheSousEtat', etat: { id: A_TERRE } }] }] },
     },
     {
       id: 'galerie-du-banc', type: 'regles', label: 'Galerie du banc', desc: 'Fixture.', source,
       passage: {
         debout: 'moyenne',
         occupants: [{
-          si: { kind: 'not', of: { kind: 'has', who: 'target', what: 'group', ref: { id: 'fouisseurs-du-banc' } } },
+          when: { kind: 'not', of: { kind: 'has', who: 'target', what: 'group', ref: { id: 'fouisseurs-du-banc' } } },
           passive: [{ op: 'testMod', amount: -10, movementOnly: true }],
           maladresse: [{ op: 'wounds', amount: 8, ignoreTB: false, ignoreAP: false, min: 1, localisation: 'tete' }, { op: 'condition', id: { id: 'sonne' }, value: 1 }],
         }],

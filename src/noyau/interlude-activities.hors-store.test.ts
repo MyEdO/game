@@ -8,6 +8,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, tomberLesDes } from './cascade.testkit';
 import { createHero } from '../engine/character';
+import { CHAR_KEYS, type Combatant } from '../engine/types';
 import { toBrass, fromBrass, priceToMoney, PA_PER_CO } from '../engine/money';
 import { nomDe } from '../engine/nom';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
@@ -16,11 +17,12 @@ import { setDesFixes } from '../engine/fixedDie';
 import { stacks, projeterLesEtats } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 import { t } from '../i18n';
-import { outiller, pratiquer, expertDeTest } from './interlude.testkit';
+import { outiller, pratiquer, expertDeTest, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { depenserDesActivites, jouerLOpDIntermede } from './opsDIntermede';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { entreeDeCompte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -37,6 +39,8 @@ describe('Activités d’interlude (LDB 23)', () => {
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
   });
 
+  /** Des Caractéristiques qui gardent la cible d'un Test au-dessus de 1 sous ses malus. */
+  const loinDuPlancher = (h: Combatant) => { for (const k of CHAR_KEYS) h.characteristics[k] = 80; };
   function hero() { return banc.getState().party[0]; }
   function st() { return banc.getState().interlude!.perHero[hero().id]; }
 
@@ -50,16 +54,15 @@ describe('Activités d’interlude (LDB 23)', () => {
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
     const moneyBefore = toBrass(partyMoneyTotal(banc.getState));
     pratiquer(banc.getState, hero().id, 'revenus');
-    const pa = banc.getState().pendingActivity;
-    expect(pa?.kind).toBe('catalog');
+    const pa = activiteOuverte(banc.getState());
     expect(pa?.activityId).toBe('revenus');
     expect(pa?.difficulty).toBe('accessible'); // « Test Spectaculaire Accessible (+20) » (LDB 08 l.110) — Spectaculaire = Test à DR ordinaire (LDB 12 l.172), PAS étendu
-    banc.getState().jetLancer('activite');
+    banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
     // Force un succès propre (déterminisme du gain testé côté moteur).
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } });
-    banc.getState().jetValider('activite');
+    banc.setState((s) => issueDActivite(s, { roll: 1, success: verdictFixe(true), sl: drFixe(2) }));
+    banc.getState().jetValider('cascade');
     tomberLesDes(banc.getState); // le dé du gain
-    expect(banc.getState().pendingActivity).toBeNull();
+    expect(activiteOuverte(banc.getState())).toBeNull();
     const after = st();
     expect(after.didRevenus).toBe(true);
     expect(after.left).toBe(1);
@@ -70,7 +73,7 @@ describe('Activités d’interlude (LDB 23)', () => {
   it('Revenus bloqués par l’événement (classe ou *) : la modale ne s’ouvre pas', () => {
     jouerLOpDIntermede(banc.getState, banc.setState, { op: 'revenusInterdits' }, [hero().id]);
     pratiquer(banc.getState, hero().id, 'revenus');
-    expect(banc.getState().pendingActivity).toBeNull();
+    expect(activiteOuverte(banc.getState())).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'incomeBlocked', qui: nomDe(hero()) });
   });
 
@@ -106,16 +109,13 @@ describe('Activités d’interlude (LDB 23)', () => {
     pratiquer(banc.getState, h.id, 'craft', { ouvrage: 'dague', qualites: ['solide'] });
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(before - quarter);
     expect(hero().ouvrages?.map((o) => o.objet?.id)).toEqual(['dague']);
-    // Lancer : on force l'achèvement (drBefore au seuil).
     pratiquer(banc.getState, h.id, 'craft');
-    expect(banc.getState().pendingActivity?.kind).toBe('catalog');
-    expect(banc.getState().pendingActivity?.activityId).toBe('craft');
-    expect(banc.getState().pendingActivity?.drTarget).toBeGreaterThan(0); // Test étendu : cible de DR peuplée
-    banc.getState().jetLancer('activite');
-    const pa = banc.getState().pendingActivity!;
-    banc.setState({ pendingActivity: { ...pa, roll: 1, success: verdictFixe(true), sl: drFixe(Math.max(1, pa.drTarget ?? 1)) , drBefore: pa.drTarget } });
+    expect(activiteOuverte(banc.getState())?.activityId).toBe('craft');
+    expect(activiteOuverte(banc.getState())?.extendedDrTarget).toBeGreaterThan(0); // Test étendu : cible de DR peuplée
+    banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.setState((s) => issueDActivite(s, { roll: 1, success: verdictFixe(true), sl: drFixe(activiteOuverte(s)!.extendedDrTarget!) }));
     const debut = banc.getState().journal.length;
-    banc.getState().jetValider('activite');
+    banc.getState().jetValider('cascade');
     expect(banc.getState().journal.slice(debut).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'possession' ? [[e.fait.cible, e.fait.valeur, e.fait.objet, e.source]] : [])),
       'l’ouvrage achevé dit +1 de l’objet créé, sous l’Artisanat').toEqual([[h.id, 1, { trapping: 'dague', nom: findTrappingById('dague')!.label }, { entite: { kind: 'activite', id: 'craft' } }]]);
     const after = st();
@@ -188,16 +188,15 @@ describe('Activités d’interlude (LDB 23)', () => {
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
     creditBourse(banc.getState, banc.setState, h.id, fromBrass(5000));
     pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 }); // id STABLE du Talent
-    const pa = banc.getState().pendingActivity!;
-    expect(pa.kind).toBe('catalog');
+    const pa = activiteOuverte(banc.getState())!;
     expect(pa.activityId).toBe('learn');
     expect(pa.difficulty).toBe('difficile'); // « Test Difficile (-20) »
     expect(pa.xpCost).toBe(100);
     const moneyBefore = toBrass(partyMoneyTotal(banc.getState));
-    banc.getState().jetLancer('activite');
+    banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
     // Échec forcé : PX/argent dépensés en vain, +10 cumulé.
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 99, success: verdictFixe(false), sl: drFixe(-2) } });
-    banc.getState().jetValider('activite');
+    banc.setState((s) => issueDActivite(s, { roll: 99, success: verdictFixe(false), sl: drFixe(-2) }));
+    banc.getState().jetValider('cascade');
     expect(hero().xp).toBe(200);
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(moneyBefore - 5 * 12); // tuteur payé MÊME sur échec
     expect(hero().echecsDApprentissage?.['chanceux']).toBe(1); // clé = id stable
@@ -207,11 +206,11 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(hero().talents.some((t) => t.talentId === 'chanceux')).toBe(false);
     // Seconde tentative : succès → Talent acquis ; l'acharnement est un modificateur du Test (LDB 23 l.72).
     pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 });
-    const reprise = banc.getState().pendingActivity!;
-    expect([reprise.skillValue, reprise.mod, reprise.modLabel]).toEqual([pa.skillValue, 10, 'Acharnement']);
-    banc.getState().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(1) } });
-    banc.getState().jetValider('activite');
+    const reprise = activiteOuverte(banc.getState())!;
+    expect([reprise.target, reprise.mods?.filter((m) => m.label === 'Acharnement').map((m) => m.value)]).toEqual([pa.target + 10, [10]]);
+    banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.setState((s) => issueDActivite(s, { roll: 1, success: verdictFixe(true), sl: drFixe(1) }));
+    banc.getState().jetValider('cascade');
     expect(hero().talents.some((t) => t.talentId === 'chanceux')).toBe(true);
     expect(hero().xp).toBe(100);
   });
@@ -219,31 +218,34 @@ describe('Activités d’interlude (LDB 23)', () => {
   it('Apprentissage particulier : le Test se jette sur la valeur de Test, États compris (LDB 16 l.125)', () => {
     const h = hero();
     h.xp = 300;
+    loinDuPlancher(h);
     const itl = banc.getState().interlude!;
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
     creditBourse(banc.getState, banc.setState, h.id, fromBrass(5000));
     pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 });
-    const sansEtat = banc.getState().pendingActivity!.skillValue;
-    banc.setState({ pendingActivity: null });
+    const sansEtat = activiteOuverte(banc.getState())!.target;
+    banc.setState({ pendingCascade: null });
     projeterLesEtats(hero(), [{ id: 'sonne', value: 3 }]);
     pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 });
-    expect(banc.getState().pendingActivity!.skillValue, 'Sonné ×3 : −30').toBe(sansEtat - 30);
+    expect(activiteOuverte(banc.getState())!.target, 'Sonné ×3 : −30').toBe(sansEtat - 30);
   });
 
   it('Recherche de savoir sans Savoir avancé : Intelligence Complexe, sur la valeur de Test, États compris (LDB 16 l.125)', () => {
     const h = hero();
     h.skills = h.skills.filter((k) => k.id !== 'savoir');
+    loinDuPlancher(h);
     const itl = banc.getState().interlude!;
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
     pratiquer(banc.getState, h.id, 'recherche-de-savoir');
-    const pa = banc.getState().pendingActivity!;
+    const pa = activiteOuverte(banc.getState())!;
     expect(pa.difficulty, 'Complexe, un cran plus dur hors Classe Lettres (`classGate` de l’Activité)').toBe('difficile');
-    banc.setState({ pendingActivity: null });
+    const sansEtat = activiteOuverte(banc.getState())!.target;
+    banc.setState({ pendingCascade: null });
     projeterLesEtats(hero(), [{ id: 'sonne', value: 3 }]);
     pratiquer(banc.getState, h.id, 'recherche-de-savoir');
-    expect(banc.getState().pendingActivity!.skillValue, 'Sonné ×3 : −30').toBe(pa.skillValue - 30);
+    expect(activiteOuverte(banc.getState())!.target, 'Sonné ×3 : −30').toBe(sansEtat - 30);
   });
 
   it('Passer commande : objet du stock ordinaire refusé ; Exotique payé maintenant, livré à l’interlude SUIVANT', () => {
@@ -316,15 +318,15 @@ describe('Activités d’interlude (LDB 23)', () => {
   // Correction coordinateur (2b) : seam `onOwnTestFailed` du chemin JOUEUR HORS combat (Activité d'interlude).
   it('Crampes abdominales : rater une Activité d’interlude → État Sonné (MSRC 16 l.152, cas RAW cardinal)', () => {
     const h = hero();
-    h.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
+    h.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
     const itl = banc.getState().interlude!;
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 2 }; // neutralise un éventuel blocage d'événement
     banc.setState({ interlude: { ...itl, modificateurs: undefined }, party: [...banc.getState().party] });
     pratiquer(banc.getState, h.id, 'revenus');
-    banc.getState().jetLancer('activite');
+    banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
     // Force un échec « normal ou pire » (DR ≤ −2) → palier 1 des Crampes = Sonné.
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 99, success: verdictFixe(false), sl: drFixe(-2) } });
-    banc.getState().jetValider('activite');
+    banc.setState((s) => issueDActivite(s, { roll: 99, success: verdictFixe(false), sl: drFixe(-2) }));
+    banc.getState().jetValider('cascade');
     const after = banc.getState().party.find((c) => c.id === h.id)!;
     expect(after.conditions.some((c) => c.id === 'sonne')).toBe(true);
   });
@@ -332,14 +334,14 @@ describe('Activités d’interlude (LDB 23)', () => {
   it('Crampes DR ≤ −4 : le sous-Test de FM (palier 2) d’un HÉROS s’ouvre dans la fenêtre du gain, pas inline', () => {
     const h = hero();
     h.characteristics['force-mentale'] = 40;
-    h.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
+    h.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
     const itl = banc.getState().interlude!;
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 2 };
-    banc.setState({ interlude: { ...itl, modificateurs: undefined }, party: [...banc.getState().party], pendingTest: null });
+    banc.setState({ interlude: { ...itl, modificateurs: undefined }, party: [...banc.getState().party], pendingCascade: null });
     pratiquer(banc.getState, h.id, 'revenus');
-    banc.getState().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 99, success: verdictFixe(false), sl: drFixe(-4) } });
-    banc.getState().jetValider('activite');
+    banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.setState((s) => issueDActivite(s, { roll: 99, success: verdictFixe(false), sl: drFixe(-4) }));
+    banc.getState().jetValider('cascade');
     tomberLesDes(banc.getState);
     const p = banc.getState().pendingCascade!;
     // Le FM attend son dé derrière celui du gain, issue tue (garde de ré-entrance).
@@ -355,7 +357,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     h.characteristics.endurance = 50;
     h.characteristics['force-mentale'] = 80;
     h.talents = [{ talentId: 'machoires-d-acier', times: 1 }];
-    h.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
+    h.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
     const itl = banc.getState().interlude!;
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 2 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
@@ -363,15 +365,15 @@ describe('Activités d’interlude (LDB 23)', () => {
     const etape = () => get().pendingCascade!.participants[get().pendingCascade!.cursor];
 
     pratiquer(get, h.id, 'revenus');
-    get().jetLancer('activite');
-    const cible = get().pendingActivity!.target;
-    get().jetImposerLeResultat('activite', (Math.floor(cible / 10) + 4) * 10 + 1);
-    expect(get().pendingActivity!.sl).toBe(-4);
-    get().jetValider('activite');
+    get().jetLancer('cascade', idDeLActivite(get()));
+    const cible = activiteOuverte(get())!.target;
+    get().jetImposerLeResultat('cascade', (Math.floor(cible / 10) + 4) * 10 + 1, idDeLActivite(get()));
+    expect(activiteOuverte(get())!.sl).toBe(-4);
+    get().jetValider('cascade');
     expect(stacks(hero(), 'sonne')).toBe(1);
     tomberLesDes(get);
     expect(etape()).toMatchObject({ kind: 'choixDeclenche', actorId: h.id });
-    expect(get().pendingTest).toBeNull();
+    expect(testOuvert(get())).toBeNull();
     get().jetRegler('cascade', 'choix', 'oui', etape().id);
     get().jetValider('cascade');
 
@@ -419,7 +421,7 @@ describe('#1874 C0 — Crampes abdominales hors combat : À Terre sur le MALADE,
   it('T6 — le malade est le 3ᵉ du groupe : lui seul tombe À Terre', () => {
     const malade = banc.getState().party[2];
     expect(malade.id, 'le sujet ne doit JAMAIS être `party[0]`').toBe('h3');
-    malade.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
+    malade.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
     const itl = banc.getState().interlude!;
     // Période sans Événement : un Événement de groupe tiré par un camarade vaudrait aussi pour le malade.
     for (const id of Object.keys(itl.perHero)) itl.perHero[id] = { ...itl.perHero[id], modificateurs: undefined };
@@ -427,10 +429,10 @@ describe('#1874 C0 — Crampes abdominales hors combat : À Terre sur le MALADE,
     banc.setState({ interlude: { ...itl, modificateurs: undefined }, party: [...banc.getState().party] });
 
     pratiquer(banc.getState, malade.id, 'revenus');
-    banc.getState().jetLancer('activite');
+    banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
     // Échec « désastreux » (DR ≤ −4) → palier 1 inline (Sonné) + palier 2 à sa suite dans la fenêtre du gain (Force Mentale).
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 99, success: verdictFixe(false), sl: drFixe(-4) } });
-    banc.getState().jetValider('activite');
+    banc.setState((s) => issueDActivite(s, { roll: 99, success: verdictFixe(false), sl: drFixe(-4) }));
+    banc.getState().jetValider('cascade');
     tomberLesDes(banc.getState);
 
     const p = banc.getState().pendingCascade!;

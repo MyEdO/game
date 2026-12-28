@@ -1,7 +1,12 @@
 import type { Combatant, Difficulty } from '../engine/types';
 import type { Get, Set as SetFn } from './flowTypes';
-import type { porteeDuSujet, TestDesigne } from '../engine/skills';
-import { cibleDuTesteur, type EtatTestCtx } from '../engine/conditions';
+import { contexteDesEtats, rawCombatTestBase } from '../engine/skills';
+import { cibleDuTesteur, combatTestPenalty } from '../engine/conditions';
+import { avecLeContexteDEtat, contreLIncantation } from '../engine/flowCore';
+import { resoudreFlowTest } from '../engine/decisionDuTest';
+import type { OpsCtx } from '../engine/ops/contexte';
+import type { Flow } from '../data/schemas/defs-scenes/effets';
+import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import type { EntreeDuJournal } from '../engine/journal';
 import {
   d100,
@@ -11,13 +16,10 @@ import {
 } from '../engine/dice';
 import { getTestPolicy } from '../engine/testPolicy';
 import {
-  contexteDuJet,
   resolveOpposed,
   rollTest,
-  cibleDuTest,
   type CeQueTeste,
   type JetDeTest,
-  type OpposedResult,
   type TestResult,
   jeterLeCombine,
   jeterLeTest,
@@ -25,6 +27,7 @@ import {
   type Jeteur,
   type Verdict,
   jeterLeD100,
+  contexteDuJet,
 } from '../engine/tests';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { issueDeTest } from '../engine/issueDeTest';
@@ -33,50 +36,39 @@ import { battleRng } from './battleRng';
 import { catalogueDu } from '../engine/catalogueDu';
 import { refusePorte, surfaceDuJet, surfaceOf } from './rollSeam';
 import { jouerLIssueDuTest } from './triggeredEffects';
+import { apportsAuJetBrut, applyTriggeredTestBranch, brancheDuWalkerDeCombat, entreeDuTestDeclenche } from './combat/triggeredTest';
+import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
+import { designeGaranti } from './ligneDeJet';
+import { faitsDuLieu } from './faitsDuLieu';
 
-/**
- * PORTE DE REPLI SANS-PILOTE (#918 phase 2a), jumelle d'`openRoll` : quand AUCUN siège humain ne tient l'acteur, il n'y a
- * rien à surfacer, le Test se roule ; `denouer` joue sa conséquence, puis son issue se joue. Rend les entrées, dans cet ordre.
- *
- * Prédicat : `surfaceDuJet` — LA définition de surface, la MÊME que `surfaceDeLEtape` (surface M), donc
- * SEAT-AGNOSTIQUE (le héros d'un AUTRE siège a un pilote : son jet n'a rien à faire ici) et
- * CADENCE-AWARE (en Rapide/Auto les jets se lancent sans influence, ce repli est alors la voie
- * normale d'un héros).
- *
- * Un acteur surfacé est refusé par `refusePorte` ; en PROD le jet est rendu quand même.
- *
- * `teste` : ce que le Test teste, dont `actor` est le porteur (#4848) ; `value`/`difficulty`/`rng` : la forme de `rollTest`
- * (`engine/tests.ts`) ; `modifier`/`dr` de `sur` : ce que l'appelant ajoute à ce que la porte lit du porteur
- * (`cibleDuTesteur`) ; son `set` et son `tue` vont à l'issue (`jouerLIssueDuTest`) ; le reste de `sur` : la portée du Test
- * (`porteeDuSujet`) et le contexte du jet (`contexteDuJet`).
- */
-export function rollSansPilote(
-  get: Get, actor: Combatant, teste: CeQueTeste, value: number, difficulty: Difficulty, rng: RNG, denouer: (jet: TestResult) => EntreeDuJournal[],
-  sur: { modifier?: number; dr?: number; set?: SetFn; tue?: boolean } & ReturnType<typeof contexteDuJet> & Parameters<typeof porteeDuSujet>[0] & Pick<EtatTestCtx, 'sense'> = {},
-): EntreeDuJournal[] {
-  if (surfaceDuJet(get, actor.id)) refusePorte(`jet silencieux d'un acteur piloté (« ${actor.label} ») — router par openRoll/flow.`);
-  const porte: JetDeTest = { porteur: actor.id, teste, ...contexteDuJet(sur) };
-  const peche = actor.sinPoints ?? 0; // LDB 40 l.36, l.46
-  const cat = catalogueDu(get());
-  const jet = jeterLeTest(porte, 'puissance' in teste ? cibleDuTest(value, difficulty, sur.modifier, getTestPolicy(cat), sur.dr)
-    : cibleDuTesteur(actor, { ...sur, ...teste }, difficulty, cat, { valeur: value, points: sur.modifier, dr: sur.dr }), rng, undefined, undefined, cat);
-  const entrees = denouer(jet);
-  return [...entrees, ...jouerLIssueDuTest(get, actor, { issue: issueDeTest(jet, { gagne: jet.success, net: jet.sl }, cat), de: jet.roll, jet: porte, peche, set: sur.set, enLigne: true, tue: sur.tue })];
-}
-
-/** La réaction de `defenseur` contre le jet figé `aT` : `denouer` joue ce que l'opposition décide, puis
- *  l'issue de la réaction se joue, une égalité n'en ayant pas. Rend les entrées, dans cet ordre. LDB 12 l.160 */
-export function reagirSansFenetre(
-  get: Get, set: SetFn, defenseur: Combatant, { teste, valeur, base }: { teste: TestDesigne; valeur: number; base: number }, aT: TestResult, rng: RNG,
-  denouer: (jet: TestResult, opposition: OpposedResult) => EntreeDuJournal[],
-): EntreeDuJournal[] {
-  const cat = catalogueDu(get());
-  const porte: JetDeTest = { porteur: defenseur.id, teste, enDefense: true }; // CRB 036 l.175
-  const jet = jeterLeTest(porte, cibleDuTesteur(defenseur, teste, 'intermediaire', cat, { valeur }), rng, base, undefined, cat);
-  const opposition = resolveOpposed(aT, jet);
-  const entrees = denouer(jet, opposition);
-  if (opposition.winner === 'egalite') return entrees;
-  return [...entrees, ...jouerLIssueDuTest(get, defenseur.id, { issue: issueDeTest(jet, { gagne: opposition.winner === 'defenseur', net: jet.sl }, cat), de: jet.roll, jet: porte, set })];
+/** Le nœud `test` RACINE du Flow d'un effet déclenché que personne ne tient : `c` le subit, sa branche a `porteur` pour auteur. Un
+ *  porteur surfacé est refusé (`refusePorte`) ; un `test` enfoui, aussi : il exige un routeur (`routeTriggeredTest`). #5676 */
+export function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx: OpsCtx, get: Get, set?: SetFn): EntreeDuJournal[] {
+  if (flow.kind !== 'test') throw new Error('resolveInlineFlowTest: nœud non-`test` (un test enfoui exige un routeur cadence-aware).');
+  const ft = contreLIncantation(avecLeContexteDEtat(flow, catalogueDu(ctx)).test, ctx);
+  const cat = catalogueDu(ctx);
+  const cc = combatConditionCtx(c, ctx, faitsDuLieu(get));
+  const decision = resoudreFlowTest(ft, { cc, sujet: c, catalogue: cat });
+  if (!decision.joue) return [];
+  const base = rawCombatTestBase(c, ft, undefined, cat);
+  const { difficulty } = decision;
+  const skillLabel = testSkillLabel(ft, cat) ?? 'Test';
+  const teste = designeGaranti(ft, skillLabel);
+  const apports = apportsAuJetBrut(c, ft, cc, cat, get().battle);
+  if (surfaceDuJet(get, c.id)) refusePorte(`jet silencieux d'un acteur piloté (« ${c.label} ») — router par openRoll/flow.`);
+  const jet: JetDeTest = { porteur: c.id, teste, ...contexteDuJet(ft) };
+  const peche = c.sinPoints ?? 0; // LDB 40 l.36, l.46
+  const malus = combatTestPenalty(c, { ...contexteDesEtats(c, ft, undefined, cat), skill: ft.skill?.id }, cat) + apports.value;
+  const cible = cibleDuTesteur(c, ft, difficulty, cat, { valeur: base, points: malus, dr: apports.dr });
+  const res = jeterLeTest(jet, cible, battleRng(), undefined, undefined, cat);
+  // LDB 12 l.92-94
+  const issue = issueDeTest(res, { requis: ft.drRequis ?? 0 }, cat);
+  const branch = issue.reussi ? flow.reussite : flow.echec;
+  const suites = set && brancheDuWalkerDeCombat(branch)
+    ? applyTriggeredTestBranch(c, issue, { onSuccess: flow.reussite, onFail: flow.echec }, { get, set, opsCtx: { ...ctx, caster: porteur } })
+    : runPureFlowLines(c, porteur, branch, { ...ctx, caster: porteur, issue }, faitsDuLieu(get));
+  return [entreeDuTestDeclenche(c, teste, ft, difficulty, res, ctx.source), ...suites,
+    ...jouerLIssueDuTest(get, c, { issue: issueDeTest(res, { gagne: res.success, net: res.sl }, catalogueDu(get())), de: res.roll, jet, peche, set, enLigne: true, tue: ctx.issueTue })];
 }
 
 /** Ce que jette le combattant `id`, que nul siège ne tient : un porteur surfacé jette dans sa fenêtre (`refusePorte`). */

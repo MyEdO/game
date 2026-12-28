@@ -2,7 +2,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { rareteDeLaCreature } from '../data/schemas/catalogue/porteurs';
-import { harvestDangerSchema } from '../data/schemas/grammaire/valeurs';
+import { harvestDangerSchema } from '../data/schemas/grammaire/valeurs/recolte';
 import type { Dangerosite, HarvestProfile } from '../engine/harvest';
 import { findTierEntry } from '../engine/tables';
 import { garanti } from '../lib/garanti';

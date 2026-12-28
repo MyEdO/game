@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { canonEdge, emptyScene, setTileCollapsed, type Scene } from '../scene';
-import { setEdgeWall } from '../../sceneEdit';
+import { setEdgeWall } from '../../sceneEdit/murs';
 import { displayHeightAt } from './pente';
 import { couronnesDesParcours, cretesDesFacades, type AreteCouronnee } from './creneaux';
 import type { Face } from './types';

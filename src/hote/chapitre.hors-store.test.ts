@@ -5,7 +5,7 @@ import { emptyNarratif, type Jeu } from '../noyau/index';
 import { entite, ligne } from './elements';
 import { contenu } from '../scenes/fixtures/contenuDuCommun';
 import { catalogueDeLaPartie } from './contenu';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreADessiner } from './gestes';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
 import { projeter } from './projection';

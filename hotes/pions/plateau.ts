@@ -328,12 +328,12 @@ function tuileDeLAppareil(a: AppareilEnVue, graine: number): { largeur: number; 
   const cm = (m: number) => +(m * 100).toFixed(1);
   const [min, max] = a.blockWM ?? [0, 0];
   const moyenne = (min + max) / 2;
-  const largeur = a.blockWM ? moyenne * BLOCS_DE_LA_TUILE : a.hM * ASSISES_DE_LA_TUILE;
-  const [L, H] = [cm(largeur), cm(a.hM * ASSISES_DE_LA_TUILE)];
+  const largeur = a.blockWM ? moyenne * BLOCS_DE_LA_TUILE : a.hauteurM * ASSISES_DE_LA_TUILE;
+  const [L, H] = [cm(largeur), cm(a.hauteurM * ASSISES_DE_LA_TUILE)];
   const tremble = () => (r() - 0.5) * 2 * (a.edgeWobble ?? 0);
   let blocs = '', joints = '';
   for (let rang = 0; rang < ASSISES_DE_LA_TUILE; rang++) {
-    const [haut, bas] = [rang * a.hM, (rang + 1) * a.hM];
+    const [haut, bas] = [rang * a.hauteurM, (rang + 1) * a.hauteurM];
     const bords: number[] = [];
     if (a.blockWM) {
       const largeurs = Array.from({ length: BLOCS_DE_LA_TUILE }, () => min + r() * (max - min));
@@ -344,7 +344,7 @@ function tuileDeLAppareil(a: AppareilEnVue, graine: number): { largeur: number; 
     bords.forEach((x, i) => {
       const fin = bords[i + 1] ?? bords[0] + largeur;
       const teinte = melange(a.face, r() < 0.5 ? '#000000' : '#ffffff', r() * (a.paletteVar ?? 0));
-      for (const dx of fin > largeur ? [0, -largeur] : [0]) blocs += `<rect x="${cm(x + dx)}" y="${cm(haut)}" width="${cm(fin - x)}" height="${cm(a.hM)}" fill="${teinte}"/>`;
+      for (const dx of fin > largeur ? [0, -largeur] : [0]) blocs += `<rect x="${cm(x + dx)}" y="${cm(haut)}" width="${cm(fin - x)}" height="${cm(a.hauteurM)}" fill="${teinte}"/>`;
       joints += `M${cm(x % largeur)},${cm(haut)}V${cm(bas)}`;
     });
     const lit = [0, ...bords.map((x) => x % largeur).sort((p, q) => p - q).filter((x) => x > 0), largeur];

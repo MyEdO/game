@@ -41,7 +41,7 @@ const prolonge = { op: 'contractDisease' as const, contraction: false as const, 
 const symptome = (sid: string, details: object) => ({ id: sid, type: 'symptoms' as const, label: sid, source, desc: 'Fixture.', ...details });
 const maladie = (mid: string, symptoms: NonNullable<LivreDeTest['maladies.json']>[number]['symptoms']) => ({
   id: mid, type: 'maladies' as const, label: mid, source, desc: 'Fixture.', contractDifficulty: 'intermediaire' as const,
-  incubation: { dice: { n: 1, sides: 10 }, unit: 'days' as const }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' as const }, symptoms,
+  incubation: { dice: { n: 1, sides: 10 }, unite: 'days' as const }, duration: { dice: { n: 1, sides: 10 }, unite: 'days' as const }, symptoms,
 });
 const trauma = (tid: string, details: object = {}) => ({ id: tid, type: 'traumas' as const, label: tid, desc: 'Fixture.', amputation: true as const, source, ...details });
 const cat = catalogueDeTest({
@@ -51,7 +51,7 @@ const cat = catalogueDeTest({
   'symptoms.json': [
     symptome(perte, { perteLocalisee: {
       test: epreuve('difficile'), aLaPerte,
-      symptomesDeLaLocalisation: [{ symptomId: blesse }, { symptomId: toxine, jusquALaPerte: true }],
+      symptomesDeLaLocalisation: [{ symptom: blesse }, { symptom: toxine, jusquALaPerte: true }],
     } }),
     symptome(perte5e, { perteLocalisee: {
       test: epreuve('difficile'), aLaPerte,
@@ -66,11 +66,11 @@ const cat = catalogueDeTest({
     symptome(toxine, { onTick: cycle }),
   ],
   'maladies.json': [
-    maladie(gangrene, [{ symptomId: perte }]),
-    maladie(gangrenePropre, [{ symptomId: pertePropre }]),
-    maladie(gangrene5e, [{ symptomId: perte5e }]),
-    maladie(maladroite, [{ symptomId: perteMaladroite }]),
-    maladie(pourriture, [{ symptomId: perte, localisation: 'jambe' }]),
+    maladie(gangrene, [{ symptom: perte }]),
+    maladie(gangrenePropre, [{ symptom: pertePropre }]),
+    maladie(gangrene5e, [{ symptom: perte5e }]),
+    maladie(maladroite, [{ symptom: perteMaladroite }]),
+    maladie(pourriture, [{ symptom: perte, localisation: 'jambe' }]),
     maladie(purulente, []),
   ],
 });
@@ -84,7 +84,7 @@ function journee(c: ReturnType<typeof malade>) {
 }
 /** L'issue d'un Test raté au d100 `roll`, à −3 DR. */
 const rateA = (roll: number) => issueDeTest({ roll, target: 50, ...issue(-3, false) }, { requis: 0 }, cat);
-const symptomesDe = (c: ReturnType<typeof malade>) => c.diseases![0].symptoms.map((s) => [s.symptomId, !!s.deLaLocalisation]);
+const symptomesDe = (c: ReturnType<typeof malade>) => c.diseases![0].symptoms.map((s) => [s.symptom, !!s.deLaLocalisation]);
 
 describe('le tirage de la Localisation part à la porte (MSRC 16 l.140 ; LDB 20 l.176)', () => {
   it('au premier jour actif, une seule fois, à la forme du porteur, sans un dé du moteur', () => {
@@ -99,7 +99,7 @@ describe('le tirage de la Localisation part à la porte (MSRC 16 l.140 ; LDB 20 
     const specs = journee(c);
     expect(c.diseases![0].localisation).toBe('jambeD');
     expect(specs.map((s) => s.kind)).toEqual(['maladie-test-quotidien', 'maladie-test-quotidien', 'maladie-perte-localisee']);
-    expect(specs[2]).toMatchObject({ test: { skill: { id: resistance } }, difficulty: 'difficile', meta: { diseaseName: pourriture, symptomId: perte, be: 2, localisation: 'jambeD' } });
+    expect(specs[2]).toMatchObject({ test: { skill: { id: resistance } }, difficulty: 'difficile', meta: { diseaseName: pourriture, symptom: perte, be: 2, localisation: 'jambeD' } });
   });
 });
 
@@ -183,14 +183,14 @@ describe('la Toxine survit à la guérison jusqu’à la perte (LDB 20 l.176)', 
     const c = sequelleA('jambeD');
     expect(c.diseases).toMatchObject([{ phase: 'sequelle', localisation: 'jambeD' }]);
     expect(symptomesDe(c)).toEqual([[toxine, true]]);
-    expect(journee(c).map((s) => [s.kind, s.meta?.symptomId])).toEqual([['maladie-test-quotidien', toxine]]);
+    expect(journee(c).map((s) => [s.kind, s.meta?.symptom])).toEqual([['maladie-test-quotidien', toxine]]);
   });
 
   it('la perte de la Localisation, d’où qu’elle vienne, emporte la séquelle', () => {
     const c = sequelleA('jambeD');
-    applyOps(c, [{ op: 'amputer', sequels: [pied], loc: 'jambeG' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
+    applyOps(c, [{ op: 'amputer', sequels: [pied], localisation: 'jambeG' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
     expect(c.diseases).toHaveLength(1);
-    applyOps(c, [{ op: 'amputer', sequels: [pied], loc: 'jambeD' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
+    applyOps(c, [{ op: 'amputer', sequels: [pied], localisation: 'jambeD' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
     expect(c.diseases).toEqual([]);
   });
 

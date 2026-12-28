@@ -11,7 +11,7 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import type { BattleState } from '../etat';
-import { applyCast } from './enchainement';
+import { applyCast } from './resolutionDuSort';
 import { evaluateMissile, type CastResult } from '../../engine/magic';
 import { seedBattleRng, battleRng } from '../battleRng';
 import { draineEtLit } from '../cascade.testkit';
@@ -39,7 +39,7 @@ const mk = (kind: Combatant['kind'], id: string, over: Partial<Combatant> = {}):
 
 /** Projectile arcane MINIMAL (non curé → aucun Flow) : Dégâts 8 + DR + BFM. */
 const missileSpell = (): never =>
-  ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
+  ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
 
 function setBattle(combatants: Combatant[]): void {
   const battle = {
@@ -65,7 +65,7 @@ function castMissile(caster: Combatant, target: Combatant): string[] {
 
 /** Aura de Dôme portée par `warden`, d'Indice `indice` (la DONNÉE du sort, op `domeWard`). */
 const dome = (indice: number): Combatant['activeEffects'] =>
-  ([{ label: 'Dôme', bonus: 0, duration: { scale: 'permanent' }, domeWard: { radiusMeters: 4, ward: { id: 'protection', value: indice } } }] as unknown as Combatant['activeEffects']);
+  ([{ label: 'Dôme', bonus: 0, duration: { scale: 'permanent' }, domeWard: { radiusM: 4, ward: { id: 'protection', value: indice } } }] as unknown as Combatant['activeEffects']);
 
 describe('LDB 85 l.98 — « après chaque coup reçu » : le Projectile magique EST un coup reçu', () => {
   it('Démoniaque d’Indice 1 : la sauvegarde tombe toujours, le Dard ne retire AUCUNE Blessure', () => {

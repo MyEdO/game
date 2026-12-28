@@ -17,7 +17,7 @@ import { interludeEnVue } from './interludeEnVue';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { bankPayout, craftCatalog, entrainementOptions, cleDEntrainement, learnableTalents, orderCatalog } from '../engine/activities';
 import { fromBrass } from '../engine/money';
-import { evenementDuJet } from './verdictsDInterlude';
+import { evenementDuJet } from './verdictsDInterlude/tirage';
 import { ACTIVITIES } from '../data';
 import { fenetreADessiner } from '../hote/gestes';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';

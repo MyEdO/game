@@ -18,7 +18,7 @@ const libre = profilsDuBestiaire().find((p) => !gabarits.some((g) => g.exclut?.s
 /** Un gabarit qui exclut un profil du bestiaire, et ce profil. */
 const [exclusif, exclu] = gabarits.flatMap((g) => (g.exclut ?? []).filter((x) => entreeDe('creatures', x, cat)).map((x) => [g.id, x] as const))[0];
 /** Un gabarit qui fixe des quotas de sorts. */
-const lanceur = gabarits.find((g) => g.sorts)!;
+const lanceur = gabarits.find((g) => g.spells)!;
 
 /** Un gabarit dont une option en requiert une autre. */
 const aOptions = gabarits.find((g) => g.options?.some((o) => o.requiert))!;
@@ -134,7 +134,7 @@ describe('gabarits de créature à l’atelier', () => {
 
   it('le gabarit fixe les quotas de Magie mineure et du Domaine que montre la magie (CRB 113 l.119)', () => {
     const ent = ecrite(avecLeGabarit(libre.id, lanceur.id));
-    expect(sortsDuPersonnage(ent).listes.map((l) => l.quota)).toEqual([lanceur.sorts!.mineure, lanceur.sorts!.domaine]);
+    expect(sortsDuPersonnage(ent).listes.map((l) => l.quota)).toEqual([lanceur.spells!.mineure, lanceur.spells!.domain]);
   });
 
   it('une fiche de carrière ne les montre pas, et le passage en carrière retire les gabarits appliqués', () => {

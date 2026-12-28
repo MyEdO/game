@@ -8,7 +8,8 @@ import { editer, emptyNarratif, emptyScene, entiteDeLaSelection, ouvrirLEdition,
 import { t } from '../i18n';
 import type { ProjetDEdition } from '../noyau/sceneEditLecture';
 import { ErreurDeGeste } from './partie';
-import { gesteDuJeuDeLEdition, jouerDansLEdition, terrainDeLEdition, zonesDeLEditeur } from './editeur';
+import { gesteDuJeuDeLEdition, jouerDansLEdition, terrainDeLEdition } from './editeur/gestes';
+import { zonesDeLEditeur } from './editeur/vues';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { decorBoiteDeTest } from '../noyau/monde/sceneCatalogue.testkit';

@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { TIME_COST } from '../engine/timeCost';
-import { advanceTurn, applyCast } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyCast } from './combat/resolutionDuSort';
 import { etatDeTourNeuf } from './combat/tour';
 import { leverLeSort } from './combat/etapes';
 import { emptyScene, heightAt, isWalkable, poserLesSols, tileAt, type Scene } from './monde/scene';
@@ -57,7 +58,7 @@ describe('`solsPoses`', () => {
 });
 
 const sort = (id: string, sol: object, duration: object = { kind: 'rounds', value: 1 }) => sortDeTest(id, {
-  range: { kind: 'self' }, target: { kind: 'area', span: 'radius', meters: 2, anchor: 'caster' }, duration,
+  range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: 2, anchor: 'caster' }, duration,
   effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', sol }] } },
 } as unknown as Partial<SpellData>);
 const TERTRE = sort('sol-tertre', { hauteurM: { metres: 5 } }), BUTTE = sort('sol-butte', { hauteurM: { metres: 5 }, permanent: true }), FOSSE = sort('sol-fosse', { hauteurM: { metres: -4 } });

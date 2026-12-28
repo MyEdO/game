@@ -14,7 +14,7 @@ import { faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { ecrireLeCorpsDeLaBete, type Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';

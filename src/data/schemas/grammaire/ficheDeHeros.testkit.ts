@@ -11,7 +11,7 @@ export const FICHE_DE_HEROS_DE_TEST: FicheDeHerosEcrite = {
   charAdvances: { initiative: 5 },
   skills: [{ id: 'perception', advances: 10 }, { id: 'metier', spec: 'herboriste', advances: 10 }],
   talents: [{ id: 'magie-mineure' }, { id: 'petit' }, { id: 'vision-nocturne' }],
-  trappings: [{ id: 'dague' }, { id: 'fronde' }, { text: 'Herbes séchées', count: { fixed: 2 } }, { id: 'bougie', count: { roll: { n: 1, sides: 3 } } }],
+  trappings: [{ id: 'dague' }, { id: 'fronde' }, { texte: 'Herbes séchées', count: { fixed: 2 } }, { id: 'bougie', count: { roll: { n: 1, sides: 3 } } }],
   spells: [],
   fate: 2,
   resilience: 3,

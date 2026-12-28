@@ -18,7 +18,8 @@ import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { categoryByKey } from './codex/registry';
-import { applyLeafOps, runFlow } from './combatEffects';
+import { applyLeafOps } from './effets/ops';
+import { runFlow } from './effets/effets';
 import { buildAiInput } from './combat/vueIA';
 import { castSpell } from './combat/incantation';
 import { etapeDeFrenesie } from './combat/etapes';
@@ -29,6 +30,9 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import { tableTotale } from '../lib/tableTotale';
 import { seedBattleRng } from './battleRng';
 import { draineEtapes } from './cascade.testkit';
+import { testOuvert } from './testDeScene.testkit';
+import { incantationEnCours } from './etapeDIncantation';
+import { jeterLIncantation } from './incantation.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 type Skills = Combatant['skills'];
@@ -66,7 +70,7 @@ const poser = (fiches: readonly (typeof POUVOIR | typeof COMBAT)[], valeur = 35)
   const [maitre, autre] = [mage('Maître', 1, valeur), mage('Autre', 2, valeur)];
   banc.setState({ battle: null, party: [{ ...maitre, aiControlled: true }, autre], possessions: [] });
   for (const id of fiches) {
-    applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id }, domaine: { id: 'feu' }, traits: [] } }] },
+    applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id }, domain: { id: 'feu' }, traits: [] } }] },
       { idNeuf: idsDeTest, auteurId: maitre.id });
   }
   banc.setState({ party: g().party.map(({ aiControlled: _, ...h }) => h as Combatant) });
@@ -90,10 +94,11 @@ const engager = (maitre: Combatant, metres: Record<string, number>) => {
 /** Le DR de l'incantation de `sort` par `lanceur`, au d100 `de`. */
 const drDe = (lanceur: string, de: number, sort = SORT): number => {
   imposerLesD100(de);
+  banc.setState({ pendingCascade: null });
   castSpell(g, banc.setState, lu(lanceur), lu(lanceur), sort, null);
   expect(g().refus?.raison).toBeUndefined();
-  if (!g().pendingCast!.result) g().jetLancer('incantation');
-  return g().pendingCast!.result!.sl;
+  if (!incantationEnCours(g())!.result) jeterLIncantation(g());
+  return incantationEnCours(g())!.result!.sl;
 };
 
 describe('Assistant magique (VDM 13 l.487-493)', () => {
@@ -121,14 +126,14 @@ describe('Assistant magique (VDM 13 l.487-493)', () => {
   it('au Test de scène, à la Focalisation et à l’Incantation hors combat', () => {
     const { maitre } = poser([POUVOIR]);
     banc.setState({ party: g().party.slice(0, 1) });
-    runFlow(g, banc.setState, testFlow({ ...MAGIE, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    expect([g().pendingTest!.support?.bonus, g().pendingTest!.target]).toEqual([20, 65]);
-    banc.setState({ pendingTest: null, pendingCascade: null });
+    runFlow(g, banc.setState, testFlow({ ...MAGIE, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    expect([testOuvert(g())!.support?.bonus, testOuvert(g())!.target]).toEqual([20, 65]);
+    banc.setState({ pendingCascade: null });
     g().focaliserLeSort(maitre.id, SORT);
     expect(etape()).toMatchObject({ target: 65 });
     banc.setState({ pendingCascade: null });
     drDe(maitre.id, 31);
-    expect(g().pendingCast!.result!.target).toBe(65);
+    expect(incantationEnCours(g())!.result!.target).toBe(65);
   });
 
   it.each([[4, 65], [5, 45]] as const)('en combat, à %i mètres : cible %i', (metres, cible) => {
@@ -139,7 +144,7 @@ describe('Assistant magique (VDM 13 l.487-493)', () => {
     expect(etape().target).toBe(cible);
     banc.setState({ pendingCascade: null });
     drDe(maitre.id, 31);
-    expect(g().pendingCast!.result!.target).toBe(cible);
+    expect(incantationEnCours(g())!.result!.target).toBe(cible);
   });
 });
 
@@ -167,7 +172,7 @@ describe('Empreint de (Vent) (VDM 13 l.463-469)', () => {
   });
 
   it('un Sort d’un autre Domaine n’y gagne rien', () => {
-    const autreVent = collectionDuCatalogue('spells', cat()).find((s) => s.domainId?.id === 'vie' && s.target?.kind === 'count')!.id;
+    const autreVent = collectionDuCatalogue('spells', cat()).find((s) => s.domain?.id === 'vie' && s.target?.kind === 'count')!.id;
     const sous = (fiches: Parameters<typeof poser>[0]) => {
       const { maitre } = poser(fiches);
       banc.setState({ party: g().party.map((h) => (h.id === maitre.id ? { ...h, spells: [autreVent], talents: [{ talentId: 'magie-des-arcanes', spec: 'vie', times: 1 }] } : h)) });
@@ -209,7 +214,7 @@ describe('la Compétence à la place d’une autre (VDM 13 l.469-485)', () => {
     expect(PORTEURS()).toHaveLength(8);
     for (const { id, op, vent } of PORTEURS()) {
       const c = porteur(id, vent);
-      for (const { skill, characteristic, psych } of op.tests) {
+      for (const { skill, characteristic, psychType: psych } of op.tests) {
         const sujet = { ...(skill ? { skill } : {}), ...(characteristic ? { characteristic } : {}), ...(psych ? { psych: psych.id } : {}) };
         expect([id, testValue(c, sujet, undefined, cat())]).toEqual([id, 50]);
         expect(testValueParts(c, sujet, undefined, cat()).map((l) => [l.label, l.value])).toContainEqual([expect.stringMatching(/^Focalisation \(.+\) à la place$/), 20]);
@@ -268,7 +273,7 @@ describe('la donnée', () => {
     expect(domaines).toHaveLength(8);
     for (const d of domaines) {
       expect(entreeDe('talents', d.empreinte!.id, cat())!.aura).toEqual({
-        rangeMeters: 8, affects: 'tous', porteurCompris: true, sourceUnique: true, passive: [{ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: d.id }, bonus: 1, surReussite: true }],
+        rangeM: 8, affects: 'tous', porteurCompris: true, sourceUnique: true, passive: [{ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domain: { id: d.id }, bonus: 1, surReussite: true }],
       });
     }
   });

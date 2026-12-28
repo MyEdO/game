@@ -7,7 +7,7 @@ import { elementsDuFormulaireTire } from './formulaire';
 
 const CREATURE = 'creature-privee';
 const creature: NonNullable<LivreDeTest['creatures.json']>[number] = {
-  id: CREATURE, type: 'creatures', label: CREATURE, source: { book: 'LDB', page: 1 }, title: null, folder: null,
+  id: CREATURE, type: 'creatures', label: CREATURE, source: { book: 'LDB', page: 1 }, titre: null, folder: null,
   char: { B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' },
 };
 const AVEC = catalogueDeTest({ 'creatures.json': [creature] });

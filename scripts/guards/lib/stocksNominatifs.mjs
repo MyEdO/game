@@ -244,12 +244,8 @@ export function estEntreeNominative(ligne) {
 
 // ── Ce que porte une IMAGE de fichier, décidé par l'AST ──────────────────────────────────────────
 
-/** Image parsée d'un fichier, ou `null` si son extension n'a pas de dialecte (`dialecte.mjs`) :
- *  aucune image n'est alors lue, le REPLI de ligne juge seul. */
-function imageParsee(source, chemin) {
-  const sf = ast({ rel: String(chemin), text: String(source ?? '') }, { inconnu: 'refus' });
-  return sf && { ts: typescript(), sf, texte: sf.text };
-}
+/** Un arbre analysé, son compilateur et son texte. */
+const imageDe = (sf) => ({ ts: typescript(), sf, texte: sf.text });
 
 /**
  * Lignes (1-based) qui ne vivent PAS au niveau du module. Est LOCAL ce qui vit dans une fonction
@@ -288,9 +284,9 @@ function lignesLocales({ ts, sf, texte }) {
  * n'a pas d'AST ici. La portée se lit sur la STRUCTURE, jamais sur l'indentation.
  */
 export function porteeDeModule(source, chemin) {
-  const img = imageParsee(source, chemin);
-  if (!img) return null;
-  const locales = lignesLocales(img);
+  const sf = ast({ rel: String(chemin), text: String(source ?? '') }, { inconnu: 'refus' });
+  if (!sf) return null;
+  const locales = lignesLocales(imageDe(sf));
   return (ligne) => !locales.has(ligne);
 }
 
@@ -469,48 +465,56 @@ const FOYERS_DE_FIXTURE = [FOYER_DEPOT_JETABLE, ...Object.keys(FABRIQUES_DE_CATA
  * @returns {{ ligne: number, nomme: number, fin: number, cle: string }[] | null}
  */
 export function entreesNominatives(source, chemin) {
-  const cle = `${chemin}\0${createHash('sha256').update(String(source ?? '')).digest('hex')}`;
-  if (!entreesLues.has(cle)) entreesLues.set(cle, entreesAnalysees(source, chemin));
-  return entreesLues.get(cle);
+  const image = { rel: String(chemin), text: String(source ?? '') };
+  lireLesImages([image]);
+  return entreesLues.get(cleDImage(image));
 }
 
 /** Les entrées des images déjà analysées par ce processus, par chemin et contenu : une plage relit la même image à chaque
  *  commit (#5041). Les entrées rendues ne se modifient pas. @type {Map<string, ReturnType<typeof entreesAnalysees>>} */
 const entreesLues = new Map();
 
+const cleDImage = ({ rel, text }) => `${rel}\0${createHash('sha256').update(text).digest('hex')}`;
+
+/** Les `images` neuves analysées vers `entreesLues` en un seul programme : chaque programme lance un compilateur (#6639). */
+function lireLesImages(images) {
+  const neuves = images.filter((image) => !entreesLues.has(cleDImage(image)));
+  for (const { fichier, ...analyse } of analyserCorpus(neuves, { inconnu: 'refus' })) entreesLues.set(cleDImage(fichier), entreesAnalysees(fichier.rel, analyse));
+  for (const image of neuves) if (!entreesLues.has(cleDImage(image))) entreesLues.set(cleDImage(image), null);
+}
+
+/** Les images des `fichiers` que rend le lecteur `lire`, analysées ensemble (`lireLesImages`). */
+function lireEnsemble(lire, fichiers) {
+  if (typeof lire === 'function') lireLesImages(fichiers.map((rel) => ({ rel, text: lire(rel) })).filter(({ text }) => typeof text === 'string'));
+}
+
 /** @returns {{ ligne: number, nomme: number, fin: number, cle: string }[] | null} */
-function entreesAnalysees(source, chemin) {
-  const img = imageParsee(source, chemin);
-  if (!img) return null;
-  const candidat = estSuiteVitest(chemin) && img.sf.statements.some(st => img.ts.isImportDeclaration(st)
+function entreesAnalysees(chemin, { sourceFile: sf, diagnostics, checker }) {
+  if (!sf) return null;
+  const img = imageDe(sf);
+  const candidat = estSuiteVitest(chemin) && sf.statements.some(st => img.ts.isImportDeclaration(st)
     && FOYERS_DE_FIXTURE.some((foyer) => st.moduleSpecifier.text?.includes(foyer)));
-  if (!candidat) return entreesDeLAnalyse(img);
-  for (const { sourceFile: sf, diagnostics, checker } of analyserCorpus([{ rel: chemin, text: source }], { inconnu: 'refus' })) {
-    if (!sf) return null;
-    const analyse = { ts: img.ts, sf, texte: sf.text };
-    if (diagnostics.length) return entreesDeLAnalyse(analyse);
-    const contexte = contexteImports(sf, checker);
-    const typesSeuls = importsDeType(img.ts, sf);
-    const fichiersDeFixture = node => {
-      const prop = node.parent;
-      const options = prop?.parent;
-      const appel = options?.parent;
-      return !!prop && img.ts.isPropertyAssignment(prop) && prop.initializer === node
-        && nomDePropriete(img.ts, prop) === 'fichiers' && !!options && img.ts.isObjectLiteralExpression(options)
-        && !!appel && img.ts.isCallExpression(appel) && appel.arguments[0] === options
-        && !typesSeuls.has((img.ts.isPropertyAccessExpression(appel.expression) ? appel.expression.expression : appel.expression).text)
-        && estAppelDeclare(appel, sf, FABRIQUES_DE_DEPOT, contexte) !== null;
-    };
-    const livreDeFixture = node => {
-      const livre = node.parent && img.ts.isAsExpression(node.parent) ? node.parent : node;
-      const appel = livre.parent;
-      return !!appel && img.ts.isCallExpression(appel) && appel.arguments[0] === livre
-        && !typesSeuls.has((img.ts.isPropertyAccessExpression(appel.expression) ? appel.expression.expression : appel.expression).text)
-        && estAppelDeclare(appel, sf, FABRIQUES_DE_CATALOGUE, contexte) !== null;
-    };
-    return entreesDeLAnalyse(analyse, (node) => fichiersDeFixture(node) || livreDeFixture(node));
-  }
-  return null;
+  if (!candidat || diagnostics.length) return entreesDeLAnalyse(img);
+  const contexte = contexteImports(sf, checker);
+  const typesSeuls = importsDeType(img.ts, sf);
+  const fichiersDeFixture = node => {
+    const prop = node.parent;
+    const options = prop?.parent;
+    const appel = options?.parent;
+    return !!prop && img.ts.isPropertyAssignment(prop) && prop.initializer === node
+      && nomDePropriete(img.ts, prop) === 'fichiers' && !!options && img.ts.isObjectLiteralExpression(options)
+      && !!appel && img.ts.isCallExpression(appel) && appel.arguments[0] === options
+      && !typesSeuls.has((img.ts.isPropertyAccessExpression(appel.expression) ? appel.expression.expression : appel.expression).text)
+      && estAppelDeclare(appel, sf, FABRIQUES_DE_DEPOT, contexte) !== null;
+  };
+  const livreDeFixture = node => {
+    const livre = node.parent && img.ts.isAsExpression(node.parent) ? node.parent : node;
+    const appel = livre.parent;
+    return !!appel && img.ts.isCallExpression(appel) && appel.arguments[0] === livre
+      && !typesSeuls.has((img.ts.isPropertyAccessExpression(appel.expression) ? appel.expression.expression : appel.expression).text)
+      && estAppelDeclare(appel, sf, FABRIQUES_DE_CATALOGUE, contexte) !== null;
+  };
+  return entreesDeLAnalyse(img, (node) => fichiersDeFixture(node) || livreDeFixture(node));
 }
 
 function entreesDeLAnalyse(img, fichiersDeFixture = () => false) {
@@ -881,7 +885,10 @@ export function bilanDeFusion({ fichiers, lire, tronc = null, renommages = () =>
 
 /** #3050 */
 export function bilanDesClesReelles(fichiers, lireAvant, lireApres) {
-  return fichiers.filter(estPorteurDeStock).map((fichier) => {
+  const porteurs = fichiers.filter(estPorteurDeStock);
+  lireEnsemble(lireAvant, porteurs);
+  lireEnsemble(lireApres, porteurs);
+  return porteurs.map((fichier) => {
     const { nees, mortes } = apparier(entreesDeLImage(lireAvant, fichier) ?? [], entreesDeLImage(lireApres, fichier) ?? [], { extensions: false })
     return bilanDuPorteur(fichier, nees, mortes, new Map())
   })
@@ -1160,6 +1167,8 @@ export function bilanDesStocks(diffU0, images) {
     if (ajout) compte.ajoutees.push(touchee);
     else compte.retirees.push(touchee);
   }
+  lireEnsemble(lirePostImage, [...parFichier].filter(([, { disparu }]) => !disparu).map(([fichier]) => fichier));
+  lireEnsemble(lirePreImage, [...parFichier].filter(([, { ne }]) => !ne).map(([fichier]) => fichier));
   const lus = [...parFichier]
     .map(([fichier, { ajoutees, retirees, disparu, ne }]) => {
       const post = disparu ? [] : entreesDeLImage(lirePostImage, fichier);

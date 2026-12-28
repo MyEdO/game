@@ -14,7 +14,10 @@ import {
   improvisedProfile,
   solideSaveThreshold,
 } from './weaponDamage';
-import { recomputeLoadout, damageString, itemFromTrappingById, weaponFromItem } from './items';
+import { recomputeLoadout } from './items/armesDuPorteur';
+import { damageString } from './items/arme';
+import { itemFromTrappingById } from './items/gabarit';
+import { weaponFromItem } from './items/lots';
 import type { Weapon, Combatant } from './types';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 
@@ -107,20 +110,20 @@ describe('effectiveRange (LDB 62) — résolution de la Portée à l’usage (mi
 
 describe('applyAmmoMod + effectiveWeaponRange (LDB 62) — la munition modifie la Portée de l’arme', () => {
   it('applyAmmoMod : {mult} arrondi, {add} ± mètres (plancher 0), null/sans-Portée inchangé', () => {
-    expect(applyAmmoMod(50, { mult: 0.5 })).toBe(25);
-    expect(applyAmmoMod(50, { mult: 0.25 })).toBe(13); // round(12.5)
+    expect(applyAmmoMod(50, { facteur: 0.5 })).toBe(25);
+    expect(applyAmmoMod(50, { facteur: 0.25 })).toBe(13); // round(12.5)
     expect(applyAmmoMod(50, { add: 50 })).toBe(100);
     expect(applyAmmoMod(50, { add: -10 })).toBe(40);
     expect(applyAmmoMod(5, { add: -10 })).toBe(0); // plancher 0
     expect(applyAmmoMod(50, null)).toBe(50);
-    expect(applyAmmoMod(null, { mult: 0.5 })).toBeNull();
+    expect(applyAmmoMod(null, { facteur: 0.5 })).toBeNull();
   });
   it('effectiveWeaponRange : arc 50 m + {mult:0.5} → 25 ; + {add:50} → 100 ; sans mod → 50', () => {
-    expect(effectiveWeaponRange({ range: 50 }, { mult: 0.5 }, 3)).toBe(25);
+    expect(effectiveWeaponRange({ range: 50 }, { facteur: 0.5 }, 3)).toBe(25);
     expect(effectiveWeaponRange({ range: 50 }, { add: 50 }, 3)).toBe(100);
     expect(effectiveWeaponRange({ range: 50 }, null, 3)).toBe(50);
     // arme de JET {bf} : BF×N résolu D'ABORD, puis modificateur de munition.
-    expect(effectiveWeaponRange({ range: { bf: 3 } }, { mult: 0.5 }, 4)).toBe(6); // (4×3=12) → ½ = 6
+    expect(effectiveWeaponRange({ range: { bf: 3 } }, { facteur: 0.5 }, 4)).toBe(6); // (4×3=12) → ½ = 6
   });
 });
 

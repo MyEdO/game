@@ -8,17 +8,12 @@ import type { Combatant, GriefDeLObjet, ItemInstance } from '../../engine/types'
 import { ecrireLeCorpsDeLaBete, estVivante, objetsSurElle, type Possession } from '../../engine/possession';
 import type { PorteurLocalise } from '../../engine/cargo';
 import type { Jeu } from '../etat';
-import {
-  armuresSansLeurDoublure,
-  armuresSousLesRegles,
-  cocherLesDotationsRecues,
-  partagerLeLot,
-  porteurALEquipementEffectif,
-  quitterSonPorteur,
-  recomputeLoadout,
-  refusHorsDuMonde,
-  unitesDeLObjet,
-} from '../../engine/items';
+import { armuresSansLeurDoublure } from '../../engine/items/port';
+import { armuresSousLesRegles, porteurALEquipementEffectif, recomputeLoadout } from '../../engine/items/armesDuPorteur';
+import { cocherLesDotationsRecues } from '../../engine/items/reception';
+import { partagerLeLot, unitesDeLObjet } from '../../engine/items/inventaire';
+import { quitterSonPorteur } from '../../engine/items/charge';
+import { refusHorsDuMonde } from '../../engine/items/mecanisme';
 import { BOURSE_TRAPPING_ID, bourseInstanceOf, bourseOf } from '../../engine/bourse';
 import { entreeDeFait, faitDArgent, faitDePossession, objetPossede } from '../../engine/faits';
 import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../../engine/journal';

@@ -4,7 +4,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { peutPrendrePourCible } from './conditions';
 import { idsDeTest } from './idsDeTest.testkit';
-import { applyOps, type GameOp } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { apercoit, reperagesOuverts } from './perception';
 import type { Combatant } from './types';
 

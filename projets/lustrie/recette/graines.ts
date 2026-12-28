@@ -31,7 +31,7 @@ function arret(o: PartieDeLHote): boolean {
  *  établie, la compagnie y retourne faire commerce. */
 function victoire(o: PartieDeLHote): true | undefined {
   const { passer, choisir, pratiquer } = pilote(o);
-  const activites = () => passer(() => o.partie.etat().interlude?.phase === 'activities' && !o.partie.etat().pendingActivity && !o.partie.etat().pendingCascade);
+  const activites = () => passer(() => o.partie.etat().interlude?.phase === 'activities' && !o.partie.etat().pendingCascade);
   const travailler = (rang: number, activite: string, batiment?: string) => {
     pratiquer(o.partie.etat().party[rang]!.id, activite, batiment);
     activites();

@@ -2,7 +2,7 @@
 import { basculesDeForce } from '../engine/forceDuVent';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { dieStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';

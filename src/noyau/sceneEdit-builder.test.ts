@@ -4,15 +4,12 @@ import { emptyScene, isDescriptiveZone, layerTiles, type Scene } from './monde/s
 import { isRoomZone } from './monde/rooms';
 import { EFFECT_ZONE_SEEDS } from './sceneEditLecture';
 // `putLayer` : appelant unique `noyau/mapSpec.ts` (`buildScene`), sans porte d'écran (#855).
+import { editEntity, editEntityCombat } from './sceneEdit/entites';
+import { putLayer } from './sceneEdit/terrain';
+import { setSceneScalaires } from './sceneEdit/porteurs';
+import { setSceneLabel, renameScene, setSceneFlags } from './sceneEdit/racine';
+import { editEntry } from './sceneEdit/entrees';
 import {
-  editEntity,
-  editEntityCombat,
-  putLayer,
-  setSceneScalaires,
-  setSceneLabel,
-  renameScene,
-  editEntry,
-  setSceneFlags,
   addArchitectureBody,
   patchArchitectureBody,
   patchArchitecturePart,
@@ -26,12 +23,10 @@ import {
   removeFacadeFeature,
   BORNES_D_OUVERTURE,
   addBuildingMass,
-  rederiveRoofMasses,
-  addEffectZone,
-  renameEffectZone,
-  deleteSel,
-  patchZone,
-} from './sceneEdit';
+} from './sceneEdit/architecture';
+import { rederiveRoofMasses } from './sceneEdit/toitures';
+import { addEffectZone, renameEffectZone, patchZone } from './sceneEdit/zonesDEffet';
+import { deleteSel } from './sceneEdit/selection';
 import { PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
 import { sceneEntitySchema, type Terrain } from '../data/schemas/defs-scenes/scene';
 import { buildingRoofMaterial } from './monde/buildings';
@@ -63,8 +58,8 @@ describe('édition de scène — scalaires de scène', () => {
 
   it('setSceneScalaires pose puis retire chaque scalaire, sans muter la scène — survit à un aller-retour JSON (#841 FU-A)', () => {
     const s = emptyScene('scene-test', 4, 4, CAT);
-    const pose = setSceneScalaires(s, { metresPerTile: 10, ambientLight: 'jour', environment: 'sauvage', weather: { id: 'pluie' }, visibilite: { id: 'brouillard' }, integrite: { regle: { id: 'souterrain' }, score: 10 } });
-    expect(JSON.parse(JSON.stringify(pose))).toMatchObject({ metresPerTile: 10, ambientLight: 'jour', environment: 'sauvage', weather: { id: 'pluie' }, visibilite: { id: 'brouillard' }, integrite: { regle: { id: 'souterrain' }, score: 10 } });
+    const pose = setSceneScalaires(s, { metresPerTile: 10, ambientLight: 'jour', environment: 'sauvage', weather: { id: 'pluie' }, visibilite: { id: 'brouillard' }, integrite: { rule: { id: 'souterrain' }, score: 10 } });
+    expect(JSON.parse(JSON.stringify(pose))).toMatchObject({ metresPerTile: 10, ambientLight: 'jour', environment: 'sauvage', weather: { id: 'pluie' }, visibilite: { id: 'brouillard' }, integrite: { rule: { id: 'souterrain' }, score: 10 } });
     const retire = setSceneScalaires(pose, { metresPerTile: undefined, ambientLight: undefined, environment: undefined, weather: undefined, visibilite: undefined, integrite: undefined });
     for (const k of ['metresPerTile', 'ambientLight', 'environment', 'weather', 'visibilite', 'integrite'] as const) expect(k in retire, `${k} retiré du document`).toBe(false);
     expect(s.metresPerTile).toBe(2); // immuable — défaut d'origine inchangé
@@ -294,8 +289,8 @@ describe('édition de scène — corps d’architecture : écrivains bornés du 
   it('une masse de toiture garde un niveau entier ≥ 1 et une pente dans `PENTE_TOIT_DEG`', () => {
     const { scene: base, id } = corps();
     const { scene, id: massId } = addBuildingMass(base, id, { x: 1, y: 1, w: 2, h: 2 }, 0, CAT)!;
-    const out = patchBuildingMass(scene, id, massId, { levels: 0, pitchDeg: 90, footprint: [{ x: 5, y: 5, w: 4, h: 1 }] });
-    expect(body(out, id).masses.find((m) => m.id === massId)).toMatchObject({ levels: 1, pitchDeg: PENTE_TOIT_DEG.max, footprint: [{ x: 2, y: 5, w: 4, h: 1 }] });
+    const out = patchBuildingMass(scene, id, massId, { niveaux: 0, pitchDeg: 90, footprint: [{ x: 5, y: 5, w: 4, h: 1 }] });
+    expect(body(out, id).masses.find((m) => m.id === massId)).toMatchObject({ niveaux: 1, pitchDeg: PENTE_TOIT_DEG.max, footprint: [{ x: 2, y: 5, w: 4, h: 1 }] });
   });
 
   it('une ouverture de façade se pose, se borne dans `BORNES_D_OUVERTURE` et se retire au noyau', () => {

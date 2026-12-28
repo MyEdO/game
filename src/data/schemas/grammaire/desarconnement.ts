@@ -4,7 +4,8 @@ import { TESTS_DE_REGLE } from '../../../engine/ruleRefs';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
 import { ref } from './ref';
-import { enumNomme, sizeCategorySchema } from './valeurs';
+import { enumNomme } from './valeurs/enums';
+import { sizeCategorySchema } from './valeurs/profil';
 
 const [cavalierSurpris, cavalierSonne, montureSurprise, montureEmpetree, sAccrocher] = TESTS_DE_REGLE['tomber-d-une-monture'];
 

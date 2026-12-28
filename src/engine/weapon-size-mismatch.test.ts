@@ -9,7 +9,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { attackModifiers, freeAttackWeapon } from './combat';
-import { itemFromTrappingById } from './items';
+import { itemFromTrappingById } from './items/gabarit';
 import { weaponsFromTraits } from './creatureEquip';
 import { attaqueNaturelle } from './creatureAttacks';
 import { ligneDe } from './modLine.testkit';
@@ -31,7 +31,7 @@ const arme = (id: string, label: string, champs: Partial<Objet>): Objet => ({
 const cat = catalogueDeTest({
   'regles.json': [{
     id: 'possession-pas-a-sa-taille', type: 'regles', label: 'Possession pas prévue pour sa taille', source,
-    rangees: [{ id: 'possession-pas-a-sa-taille', label: 'Possession pas à sa taille', valeur: -20, famille: 'jet' }],
+    rangees: [{ id: 'possession-pas-a-sa-taille', label: 'Possession pas à sa taille', value: -20, famille: 'jet' }],
   }],
   'reglesOptionnelles.json': REGLES_DU_COMBAT,
   'trappings.json': [

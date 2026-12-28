@@ -1,28 +1,24 @@
 /**
  * Garde STRUCTURELLE de la possession par PARTICIPANT (#942, ferme #949) : pour CHAQUE flux
- * `kind:'multi'` de `FLOW_VERBS` — énumération de la table, jamais une liste locale —
+ * de `FLOW_VERBS` — énumération de la table, jamais une liste locale —
  *  (a) les verbes de jet (`jet<Verbe>(flux, …)`) sont exposés dans `GUEST_INTENTS` et ROUTÉS, jamais laissés au
  *      repli universel ;
  *  (b) un flux `pidIsActor:true` route le JET sur le PROPRIÉTAIRE du participant : le siège qui
  *      possède le héros est ACCEPTÉ, tout autre siège (hôte compris) est REFUSÉ — même quand la
  *      modale hôte dirait '*' (étape de groupe) ou désignerait un TIERS (le navire) ;
- *  (c) tout flux multi DÉCLARE sa politique `pidIsActor` (aucun trou silencieux) et un flux
+ *  (c) un flux
  *      `pidIsActor:false` (`pid` = id d'étape/de Round) ne prend JAMAIS son `pid` pour un acteur ;
  *  (d) un verbe de fenêtre (`estVerbeDeFenetre` : annulation, clôture) n'appartient à aucune rangée : sa route
  *      rend la décision au repli universel, le owner de la modale.
  */
 import { describe, it, expect } from 'vitest';
-import { estVerbeDeFenetre, FLOW_VERBS, NOM_DU_VERBE_DE_JET, type RollVerb } from './flowVerbs';
+import { estVerbeDeFenetre, FLOW_VERBS, NOM_DU_VERBE_DE_JET, type FlowVerbs, type RollVerb } from './flowVerbs';
 import { intentAllowedFor, ROUTES } from './netOwnership';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import type { Jeu } from './etat';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
-import { testDeRegle } from '../engine/reglesChiffrees';
-import { cleDeFixture } from './noyau.testkit';
 
-type Entry = { kind: 'mono' | 'multi'; verbs: readonly RollVerb[]; pidIsActor?: boolean };
-const ENTRIES = Object.entries(FLOW_VERBS) as [string, Entry][];
-const MULTI = ENTRIES.filter(([, w]) => w.kind === 'multi');
+const ENTRIES = Object.entries(FLOW_VERBS) as [string, FlowVerbs][];
 
 /** Les arguments du geste de jet `v` sur `flux`, la rangée `pid` posée (`VerbesDeJet`). */
 const argsDuGeste = (flux: string, v: RollVerb, pid: string): unknown[] => [flux, ...(v === 'imposerLeResultat' ? [42] : v === 'deciderLIssue' ? ['reussite'] : []), pid];
@@ -48,24 +44,8 @@ const base = (over: Partial<Jeu>): Jeu =>
   }) as unknown as Jeu;
 
 const parts = [{ difficulty: 'intermediaire' as const, teste: TESTE_DE_TEST, id: H_HOST, base: 40, target: 40, result: null }, { difficulty: 'intermediaire' as const, teste: TESTE_DE_TEST, id: H_OWNER, base: 40, target: 40, result: null }];
-/** Cascade d'accueil des flux qui vivent en ÉTAPE (owner '*' : la modale ouvrirait TOUT à TOUS). */
-const groupCascade = {
-  pendingCascade: cascadeDeTest([{ id: 's0', kind: cleDeFixture('x'), groupOwner: true }]),
-} as unknown as Partial<Jeu>;
-
 /** Un pending OUVERT par flux (les 2 héros en participants) — table totale, vérifiée ci-dessous. */
 const FIXTURES: Record<string, Partial<Jeu>> = {
-  fuite: {
-    ...groupCascade,
-    pendingDisengage: { moverId: H_HOST, fuir: { participants: [
-      { id: H_HOST, kind: 'backstab', result: null }, { id: H_OWNER, kind: 'touche', test: testDeRegle('fuite', 'touche-en-fuyant'), jet: null },
-    ] } },
-  } as unknown as Partial<Jeu>,
-  opposition: { ...groupCascade, pendingCastOpposition: { test: { characteristic: 'force-mentale' }, participants: parts } } as unknown as Partial<Jeu>,
-  enfoncerLaPorte: {
-    ...groupCascade,
-    pendingForceDoor: { label: 'Porte', doorBE: 3, doorB: 10, participants: parts },
-  } as unknown as Partial<Jeu>,
   manoeuvreDuNavire: { pendingShipManeuver: { shipId: 'ship1', participants: parts } } as unknown as Partial<Jeu>,
   tirDeBatterie: { pendingShipBattery: { shipId: 'ship1', targetId: 'e1', side: 'babord', participants: parts } } as unknown as Partial<Jeu>,
   cascadeEnBande: {
@@ -73,16 +53,11 @@ const FIXTURES: Record<string, Partial<Jeu>> = {
   } as unknown as Partial<Jeu>,
 };
 
-describe('flux MULTI — possession par participant (dérivée de FLOW_VERBS)', () => {
-  it('(c) tout flux multi DÉCLARE sa politique pidIsActor (aucun trou silencieux)', () => {
-    const sans = MULTI.filter(([, w]) => typeof w.pidIsActor !== 'boolean').map(([k]) => k);
-    expect(sans, 'flux multi sans `pidIsActor` — trancher la politique dans FLOW_VERBS').toEqual([]);
-  });
-
+describe('possession par participant (dérivée de FLOW_VERBS)', () => {
   it('(c) un flux pidIsActor:false ne prend pas son `pid` pour un acteur : un héros posé en rangée n’y donne aucune possession', () => {
     const s = base({});
     const fuites: string[] = [];
-    for (const [flux, w] of MULTI) {
+    for (const [flux, w] of ENTRIES) {
       if (w.pidIsActor) continue;
       for (const v of w.verbs) {
         if (estVerbeDeFenetre(v)) continue;
@@ -101,19 +76,19 @@ describe('flux MULTI — possession par participant (dérivée de FLOW_VERBS)', 
   });
 
   it('un flux inconnu, ou qui n’accepte pas le verbe, n’est possédé par AUCUN siège', () => {
-    const s = base(FIXTURES.enfoncerLaPorte);
+    const s = base(FIXTURES.tirDeBatterie);
     for (const seat of [0, 1, 2]) {
       expect(intentAllowedFor(s, seat, 'jetLancer', ['zz-inconnu', H_OWNER]), `siège ${seat}, flux inconnu`).toBe(false);
-      expect(intentAllowedFor(s, seat, 'jetDeciderLIssue', ['enfoncerLaPorte', 'reussite', H_OWNER]), `siège ${seat}, Résistance sur la porte à enfoncer`).toBe(false);
+      expect(intentAllowedFor(s, seat, 'jetDeciderLIssue', ['tirDeBatterie', 'reussite', H_OWNER]), `siège ${seat}, Résistance sur le tir de batterie`).toBe(false);
     }
   });
 
-  it('exhaustivité : chaque flux multi à pid-acteur a sa fixture de possession', () => {
-    const sans = MULTI.filter(([k, w]) => w.pidIsActor && !(k in FIXTURES)).map(([k]) => k);
-    expect(sans, 'flux multi sans fixture — la garde de possession ne le couvre pas').toEqual([]);
+  it('exhaustivité : chaque flux à pid-acteur a sa fixture de possession', () => {
+    const sans = ENTRIES.filter(([k, w]) => w.pidIsActor && !(k in FIXTURES)).map(([k]) => k);
+    expect(sans, 'flux sans fixture — la garde de possession ne le couvre pas').toEqual([]);
   });
 
-  for (const [flux, w] of MULTI) {
+  for (const [flux, w] of ENTRIES) {
     if (!w.pidIsActor) continue;
     it(`(b) ${flux} : le siège propriétaire du participant est ACCEPTÉ, tout autre siège REFUSÉ`, () => {
       const s = base(FIXTURES[flux]);
@@ -136,9 +111,9 @@ describe('flux MULTI — possession par participant (dérivée de FLOW_VERBS)', 
     });
   }
 
-  it('(d) l’annulation et la clôture d’un flux multi se rendent au repli universel, jamais à une rangée', () => {
+  it('(d) l’annulation et la clôture d’un flux se rendent au repli universel, jamais à une rangée', () => {
     const verdicts: string[] = [];
-    for (const [flux, w] of MULTI) {
+    for (const [flux, w] of ENTRIES) {
       if (!(flux in FIXTURES)) continue;
       const s = base(FIXTURES[flux]);
       for (const v of w.verbs.filter(estVerbeDeFenetre)) {

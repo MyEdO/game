@@ -3,7 +3,7 @@
  * issue donne se disent une fois, puis une ligne par personnage : son Test et ses chances, son dé et ce qu'il lui a fait une fois tombé, et
  * les points de Chance qu'il peut y mettre. Chaînes HTML que dessine `devantLaScene.css`.
  */
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Element, Jet } from '../../src/hote/elements';
 import { designe, joue, quiJette, type DessinsDeLHote } from './elements';
 import { de } from './epreuve';

@@ -54,28 +54,28 @@ const APRES = {
     const [touche] = s.effects.etapes;
     return suite(
       ops('target', ...touche.effet.ops.filter((o) => o.id?.id !== 'sonne')),
-      repartition(2, 'option', { effets: ops('target', { op: 'condition', id: { id: 'sonne' } }) }),
+      repartition(2, 'option', { effects: ops('target', { op: 'condition', id: { id: 'sonne' } }) }),
       s.effects.etapes.at(-1),
     );
   },
   'destin-de-bjuna': (s) => suite(...s.effects.etapes.slice(0, 2), repartition(2, 'option', {
     distinctes: true,
-    effets: { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', menace: 'magie' }, reussite: suite(), echec: ops('target', { op: 'suffocate' }) },
+    effects: { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', menace: 'magie' }, reussite: suite(), echec: ops('target', { op: 'suffocate' }) },
   })),
   'mork-sauve-nous': () => repartition(1, 'incantation', {
     parmi: PEAU_VERTE_ALLIEE,
-    effets: {
+    effects: {
       kind: 'si', condition: cible('trait', 'protection'),
       alors: ops('target', { op: 'indiceMod', trait: { id: 'protection' }, amount: -1, min: 7 }),
       sinon: ops('target', { op: 'grantTrait', trait: { id: 'protection', value: 10 } }),
     },
   }),
-  'cognez-les-les-gars': () => repartition(1, 'incantation', { parmi: PEAU_VERTE_ALLIEE, effets: ops('target', { op: 'gainAdvantage', amount: 1 }) }),
+  'cognez-les-les-gars': () => repartition(1, 'incantation', { parmi: PEAU_VERTE_ALLIEE, effects: ops('target', { op: 'gainAdvantage', amount: 1 }) }),
 };
 
 /** Empreinte de la forme d'avant de chaque Sort. */
 const AVANT = {
-  geyser: (s) => lit(s.effects.etapes[0], /"valuePerSL"/),
+  geyser: (s) => lit(s.effects.etapes[0], /"value(PerSL|ParDR)"/),
   'destin-de-bjuna': (s) => s.effects.etapes[2]?.kind === 'si',
   'mork-sauve-nous': (s) => lit(s.effects, /"op":"narrative"/),
   'cognez-les-les-gars': (s) => lit(s.effects, /"op":"narrative"/),

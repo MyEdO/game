@@ -6,11 +6,11 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { activityById, type ActivityDef } from '../engine/activities';
 import { avecActivite } from '../engine/activiteMer.testkit';
 import type { Combatant } from '../engine/types';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -21,6 +21,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { finDEffet } from '../engine/conditions';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -43,8 +44,8 @@ function jetDActivite(ops: GameOp[], activite: string, de: number): { roll: numb
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: h.id, ops, label: 'Source' }]);
     pratiquer(banc.getState, h.id, activite);
     imposerLesD100(de);
-    banc.actions.jetLancer('test');
-    const p = banc.getState().pendingTest!;
+    banc.actions.jetLancer('cascade', idDuTest(banc.getState()));
+    const p = testOuvert(banc.getState())!;
     expect(p.porteur, 'témoin : le héros porte le Flow de l’Activité qu’il pratique').toEqual({ heroId: h.id, activite });
     return { roll: p.roll!, target: p.target, banc };
   }));

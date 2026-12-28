@@ -2,20 +2,23 @@ import { expect, it } from 'vitest';
 import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
-import { buildWeapon } from '../engine/items';
+import { buildWeapon } from '../engine/items/arme';
 import { ciblePsy, identiteDeCiblage } from '../engine/psych/ciblage';
 import { ouvrirLeBanc } from './banc.testkit';
 import { refusDuChoixNomme, reglageDuChoixDeFenetre, semaineAReprendre } from './choixDeFenetre';
 import { DESIGNATIONS } from './designations';
 import { etatInitialDuJeu, type Jeu } from './etat';
-import { choixDInterlude, cloturesDInterlude } from './interludeFlow';
+import { choixDInterlude } from './interlude/choix';
+import { appliquerLActivite } from './interlude/resolution';
+import { etapeDActivite } from './interlude/activite';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { choixDeLaBataille, type MassBattleState } from './massBattleFlow';
 import { flowFromEffects } from './monde/flow';
 import { emptyScene } from './monde/scene';
 import { seaActivitiesCatalog, validationsDeLaSemaineEnMer } from './seaActivities';
-import { brouillonDe, refusDeConfirmerLActivite } from './verdictsDInterlude';
+import { brouillonDe } from './verdictsDInterlude/composition';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { estJete } from '../engine/tests';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
@@ -24,7 +27,7 @@ const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 type SortDeTest = NonNullable<LivreDeTest['spells.json']>[number];
 
 const commun: SortDeTest = {
-  id: 'sort-commun', label: 'Sort du premier livre', type: 'spells', ecole: 'Magie des Arcanes', family: 'arcane',
+  id: 'sort-commun', label: 'Sort du premier livre', type: 'spells', ecole: 'Magie des Arcanes', famille: 'arcane',
   subType: null, cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'livre-de-base', page: 238 },
 };
 const exclusif: SortDeTest = { ...commun, id: 'sort-exclusif', label: 'Sort exclusif' };
@@ -254,7 +257,7 @@ it('compose et confirme l’activité locale de l’interlude sous le catalogue 
   const b = catalogueDeTest({ 'activities.json': [autre], 'reglesOptionnelles.json': REGLES_DES_FLUX });
   const heros = combattantDeTest({ id: 'heros-de-l-interlude', kind: 'heros' });
   const interlude: NonNullable<Jeu['interlude']> = {
-    weeks: 2, phase: 'activities', perHero: { [heros.id]: { left: 2, granted: 2, revenueBrass: 0 } },
+    semaines: 2, phase: 'activities', perHero: { [heros.id]: { left: 2, granted: 2, revenueBrass: 0 } },
   };
   const banc = ouvrirLeBanc({ etat: { party: [heros], interlude } });
   expect(reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'activite', heros.id).valeurs)
@@ -274,28 +277,22 @@ it('compose et confirme l’activité locale de l’interlude sous le catalogue 
     expect(pratique.valeurs).toEqual([{ valeur: true, libelle: expect.any(String), refus: null }]);
     expect(refusDuChoixNomme(get(), 'interlude', 'pratiquer', true, heros.id)).toBeNull();
     choix.pratiquer(true, heros.id);
-    const pending = get().pendingActivity!;
-    expect(pending).toMatchObject({ activityId: id, label: def.label, roll: null });
+    const { etape } = etapeDActivite(get())!;
+    expect(etape.meta?.activiteEnCours).toMatchObject({ activityId: id, label: def.label });
+    expect(estJete(etape.result)).toBe(false);
 
-    const resultat = { ...pending, roll: 20, target: 40, sl: drFixe(2), success: verdictFixe(true) };
-    const confirmer = cloturesDInterlude(get, banc.setState).activite;
+    const jetee = { ...etape, result: { roll: 20, target: 40, sl: drFixe(2), success: verdictFixe(true) } };
+    const appliquer = () => appliquerLActivite(get, banc.setState, jetee, get().party[0], { steps: [jetee], index: 0 });
     const interludeCompose = get().interlude!;
     if (catalogue === b) {
       const st = interludeCompose.perHero[heros.id]!;
-      banc.setState({
-        interlude: { ...interludeCompose, perHero: { ...interludeCompose.perHero, [heros.id]: { ...st, left: 1 } } },
-        pendingActivity: resultat,
-      });
-      const refus = { motif: 'noActivityLeft', qui: nomDe(heros) };
-      expect(refusDeConfirmerLActivite(get(), resultat)).toEqual(refus);
-      confirmer();
-      expect(get().pendingActivity).toBeNull();
+      banc.setState({ interlude: { ...interludeCompose, perHero: { ...interludeCompose.perHero, [heros.id]: { ...st, left: 1 } } } });
+      expect(appliquer()).toBeUndefined();
       expect(get().interlude?.perHero[heros.id]?.left).toBe(1);
-      expect(get().refus?.raison).toEqual(refus);
+      expect(get().refus?.raison).toEqual({ motif: 'noActivityLeft', qui: nomDe(heros) });
     }
-    banc.setState({ interlude: interludeCompose, pendingActivity: resultat });
-    confirmer();
-    expect(get().pendingActivity).toBeNull();
+    banc.setState({ interlude: interludeCompose, pendingCascade: null });
+    appliquer();
     expect(get().interlude?.perHero[heros.id]?.left).toBe(2 - (def.endeavours ?? 1));
   }
 });
@@ -319,7 +316,7 @@ it('classe la qualité choisie de l’ouvrage selon le catalogue de la partie', 
     banc.setState({
       catalogue, party: [heros],
       interlude: {
-        weeks: 1, phase: 'activities',
+        semaines: 1, phase: 'activities',
         perHero: { [heros.id]: { left: 3, granted: 3, revenueBrass: 0, composition } },
       },
     });
@@ -339,7 +336,7 @@ it('nomme le Trait psychologique porté et son groupe sous le catalogue de la pa
   const livre = (lettre: string) => catalogueDeTest({
     'groups.json': [{ id: groupe, type: 'groups', label: `Groupe ${lettre}` }],
     'psychology.json': [{
-      id: type, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: `Psychologie ${lettre}`, cibles: ['groupe', 'individu'],
+      id: type, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: `Psychologie ${lettre}`, targets: ['groupe', 'individu'],
       source: { book: 'livre-de-base', page: 1 },
     }],
   });

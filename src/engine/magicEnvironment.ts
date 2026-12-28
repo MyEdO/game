@@ -39,7 +39,7 @@ export type { PhenomenonTest };
 
 /** Forme MINIMALE d'un sort pour la résolution : son id et son Domaine (`auDomaineDuLancement`), ses Vents quand il en réunit plusieurs, sa famille, et
  *  les Vents dont le Test est celui de la Focalisation. */
-type SpellDomainRef = { id?: string; domainId?: { id: string }; vents?: readonly string[]; family?: string; focalisation?: readonly string[] };
+type SpellDomainRef = { id?: string; domain?: { id: string }; ventsDeMagie?: readonly string[]; famille?: string; focalisation?: readonly string[] };
 
 /** État magique du LIEU courant, tel que la scène l'écrit et que l'appelant le fournit. Vide = aucun phénomène connu. */
 export type MagicEnvironment = z.input<typeof etatMagiqueSchema> & {
@@ -65,17 +65,17 @@ function phenomenesOuverts(env: MagicEnvironment, cat: Catalogue): { phenomene: 
 /** Le Vent dont le lieu exige le Sort `spell` et qui n'est pas le sien (`seulsSesVents`), sinon `null` ; une Prière n'en
  *  dépend pas. TOS 27 l.44 */
 export function ventExige(spell: SpellDomainRef, env: MagicEnvironment, caster: Combatant, cat: Catalogue): string | null {
-  if (isPrayerFamily(spell.family)) return null;
-  const domaine = auDomaineDuLancement(caster, spell, cat).domainId?.id;
+  if (isPrayerFamily(spell.famille)) return null;
+  const domaine = auDomaineDuLancement(caster, spell, cat).domain?.id;
   return phenomenesOuverts(env, cat).flatMap(({ phenomene, occ }) =>
-    phenomene.seulsSesVents && occ.winds?.length && !occ.winds.some((v) => v === domaine) ? [occ.winds[0]] : [])[0] ?? null;
+    phenomene.seulsSesVents && occ.ventsDeMagie?.length && !occ.ventsDeMagie.some((v) => v === domaine) ? [occ.ventsDeMagie[0]] : [])[0] ?? null;
 }
 
 /** Le Sort `spell` au Domaine dont le prisme du lieu lui donne les conditions, le sien sans prisme. VDM 03 l.777-789 */
 export function sousLePrisme<S extends SpellDomainRef>(spell: S, { refraction: r }: MagicEnvironment): S {
   if (!r) return spell;
   const recu = (id: string): string => (id === r.vers.id ? r.de.id : r.echange && id === r.de.id ? r.vers.id : id);
-  return { ...spell, ...(spell.domainId && { domainId: { id: recu(spell.domainId.id) } }), ...(spell.vents && { vents: spell.vents.map(recu) }) };
+  return { ...spell, ...(spell.domain && { domain: { id: recu(spell.domain.id) } }), ...(spell.ventsDeMagie && { ventsDeMagie: spell.ventsDeMagie.map(recu) }) };
 }
 
 /** Les Vents dominants du lieu, son prisme compris. VDM 03 l.777-789 */
@@ -92,7 +92,7 @@ function scopeMatches(
   cat: Catalogue,
 ): boolean {
   if (!scope) return true;
-  const domain = spell.domainId?.id ?? null;
+  const domain = spell.domain?.id ?? null;
   const dominant = env.dominantWinds ?? [];
   if (scope.domains && domain != null && scope.domains.some((d) => d === domain)) return true;
   if (scope.domainsExcept && domain != null && !scope.domainsExcept.some((d) => d === domain)) return true;
@@ -112,7 +112,7 @@ function windRestrictionHolds(
   winds: readonly string[] | undefined,
 ): boolean {
   if (!mod.windRestricted || !winds || winds.length === 0) return true;
-  return spell.domainId != null && winds.includes(spell.domainId.id);
+  return spell.domain != null && winds.includes(spell.domain.id);
 }
 
 /** DR retenu pour un modificateur : la valeur choisie par le site si elle tient dans la fourchette
@@ -152,7 +152,7 @@ export function lignesDuLieu(
   caster: Combatant | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): LigneDeDR[] {
-  if (isPrayerFamily(spell.family)) return [];
+  if (isPrayerFamily(spell.famille)) return [];
   const lance = caster ? auDomaineDuLancement(caster, spell, cat) : spell;
   return modsOf(env, cat).filter(({ porteur }) => ouvertAu(porteur, caster, cat)).flatMap(({ porteur, label, occ }) => {
     const mods = (porteur.testMods ?? []).filter((mod) =>
@@ -160,7 +160,7 @@ export function lignesDuLieu(
       && (mod.surReussite === true) === (part === 'reussite')
       && !(occ && env.neutralises?.includes(occ.id) && modDR(mod, occ.dr) > 0 && test !== 'dissipation')
       && scopeMatches(mod.scope, lance, env, caster, cat)
-      && windRestrictionHolds(mod, lance, occ?.winds));
+      && windRestrictionHolds(mod, lance, occ?.ventsDeMagie));
     if (!mods.length) return [];
     const dr = mods.reduce((somme, mod) => somme + modDR(mod, occ?.dr), 0);
     return [{ label, dr, famille: 'circonstance' as const, ref: { category: 'arcanePhenomena', id: porteur.id } }];

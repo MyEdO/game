@@ -6,7 +6,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, afterEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { flowFromEffects } from './monde/flow';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { hasTalent } from '../engine/magic';

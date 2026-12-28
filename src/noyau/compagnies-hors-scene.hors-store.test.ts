@@ -3,6 +3,7 @@
  * s'équipe, dépense ses PX, écrit son historique, reçoit un objet et se fait soigner ; un verbe de scène et un geste
  * du groupe engagé (utiliser un objet, le poser au sol) le refusent.
  */
+import { etapeDuSoinDe, lancerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { etapeCourante } from './cargaison.testkit';
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -11,7 +12,9 @@ import { placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import { availableChars } from '../engine/careerSlots';
 import { levelsForCareer } from '../data/index';
-import { isWearable, itemFromTrappingById, itemLabel } from '../engine/items';
+import { isWearable } from '../engine/items/port';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { itemLabel } from '../engine/items/don';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import { BOURSE_TRAPPING_ID } from '../engine/bourse';
@@ -26,7 +29,8 @@ import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { marchandEnVue } from './marchandEnVue';
 import { reglagesDesChoix } from './choixDeFenetre';
-import { actesDuSoinPayant, messageOpHorsDeSaCible } from './combatEffects';
+import { actesDuSoinPayant } from './effets/soinPayant';
+import { messageOpHorsDeSaCible } from './effets/feuille';
 import { gestesDExploration } from './gestesDExploration';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -53,7 +57,7 @@ function aLEchoppe(objets: ItemInstance[] = [], portee?: 'compagnie') {
   const { banc } = membre;
   const scene = emptyScene('marche', 6, 6);
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 2, y: 2 } });
-  scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 3, y: 2 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville', ...(portee ? { portee, tenirComptes: false, rayon: ['dague'] } : {}) } } as never);
+  scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 3, y: 2 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville', ...(portee ? { portee, tenirComptes: false, rayon: ['dague'] } : {}) } } as never);
   banc.getState().chargerLeProjet({ scenes: [scene], entryId: 'marche', projet: null });
   banc.setState((s) => ecrireActeur(s, ['g', 'r'], (h) => withBourseMoney(
     { ...h, items: [...(h.items ?? []), ...(h.id === 'r' ? objets : [])] }, { gold: 10, silver: 0, brass: 0 }, idsDeTest,
@@ -236,13 +240,13 @@ describe('à l’hospice, un membre en réserve soigné par un PNJ qui vend ses 
     banc.getState().jouerAction('soeur', 'soigner');
     expect(banc.getState().medic?.patientId).toBe('r');
     seedBattleRng(1);
-    banc.getState().jetLancer('soins');
+    lancerLeSoin(banc);
+    validerLeSoin(banc);
     expect(avant - bourse('r'), 'la compagnie paie le tarif de l’acte').toBe(toBrass(TARIF));
-    banc.getState().jetValider('soins');
     expect(enReserve().wounds.current).toBeGreaterThan(1);
   });
 
-  it('une opération abandonnée avant sa première passe rembourse la compagnie, groupe vide', () => {
+  it('une opération annulée avant son dé ne coûte rien à la compagnie, groupe vide ; sa première passe la paie', () => {
     const { banc, bourse } = aLHospice('compagnie', 'chirurgie');
     banc.setState((s) => ecrireActeur(s, 'r', (h) => ({ ...h, wounds: { ...h.wounds, current: h.wounds.max } })));
     banc.getState().mettreEnReserve('g');
@@ -250,11 +254,13 @@ describe('à l’hospice, un membre en réserve soigné par un PNJ qui vend ses 
     const avant = { g: bourse('g'), r: bourse('r') };
     banc.getState().jouerAction('soeur', 'soigner');
     expect(placeDuHeros(banc.getState(), 'r')?.heros.conditions.map((c) => c.id), 'le réserviste saigne encore au chevet de la sœur').toEqual(['hemorragique']);
-    banc.getState().jetLancer('soins');
-    expect(banc.getState().pendingSurgery, 'l’opération est armée').toBeTruthy();
-    expect(bourse('r')).toBeLessThan(avant.r);
-    banc.getState().fenetreChoisir('infirmerie', 'abandon', true);
-    expect({ g: bourse('g'), r: bourse('r') }, 'le tarif revient à qui l’a payé, et à lui seul').toEqual(avant);
+    etapeDuSoinDe(banc);
+    banc.getState().jetAnnuler('cascade');
+    expect(banc.getState().pendingCascade).toBeNull();
+    expect({ g: bourse('g'), r: bourse('r') }, 'rien n’est payé avant le dé').toEqual(avant);
+    lancerLeSoin(banc);
+    validerLeSoin(banc);
+    expect({ g: bourse('g'), r: bourse('r') }, 'qui l’a reçue la paie, et lui seul').toEqual({ ...avant, r: avant.r - toBrass(TARIF) });
   });
 
   it('une compagnie qui ne couvre pas le tarif : l’acte est refusé', () => {
@@ -321,12 +327,12 @@ describe('les verbes hors scène d’un membre en réserve', () => {
       : { ...h, wounds: { ...h.wounds, current: 1 } })));
     banc.getState().ouvrirLeMedecin('r');
     expect(banc.getState().medic?.patientId).toBe('r');
-    const soin = banc.getState().pendingHeal!;
+    const soin = soinTenu(banc.getState())!;
     expect([soin.targetId, soin.healerId]).toEqual(['r', 'g']);
     seedBattleRng(1);
-    banc.getState().jetLancer('soins');
+    lancerLeSoin(banc);
     const reserves = banc.getState().compagnies;
-    banc.getState().jetValider('soins');
+    validerLeSoin(banc);
     expect(enReserve().wounds.current).toBeGreaterThan(1);
     expect(banc.getState().compagnies, 'le soin en place se notifie (`touchActors`)').not.toBe(reserves);
   });

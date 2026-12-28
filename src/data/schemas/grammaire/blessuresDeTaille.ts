@@ -6,7 +6,7 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { charKeySchema, sizeCategorySchema } from './valeurs';
+import { charKeySchema, sizeCategorySchema } from './valeurs/profil';
 import { structureDuDomaine } from './interne/domaine';
 
 const DU_BAREME_DES_TAILLES = { raison: 'les Blessures de Taille, que seul le barème des Tailles compose', ticket: 7378 } as const;

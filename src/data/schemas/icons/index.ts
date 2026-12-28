@@ -11,5 +11,5 @@ export const ICON_DEFS: Record<string, IconDef> = Object.fromEntries(
   ICON_FAMILIES.flat().map((d) => [d.id, d]),
 );
 
-/** Le libellé de chaque icône du registre, par id : les valeurs du nœud `idDIconeSchema` (`schemas/grammaire/valeurs.ts`). */
+/** Le libellé de chaque icône du registre, par id : les valeurs du nœud `idDIconeSchema` (`schemas/grammaire/valeurs/enums.ts`). */
 export const LIBELLES_DES_ICONES = Object.fromEntries(ICON_FAMILIES.flat().map((d) => [d.id, d.label])) as Readonly<Record<IconId, string>>;

@@ -53,7 +53,10 @@ import {
   skillModSum,
   montantDuTestMod,
 } from './trauma';
-import type { FormuleSansTirage, GameOp, PairedSense, PassiveMod } from './ops';
+import type { FormuleSansTirage } from './ops/formules';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { PairedSense } from './ops/contexte';
+import type { PassiveMod } from './ops/passifs';
 import type { ModLine } from './combat';
 import { buildActorView } from './actorView';
 import type { MenaceId } from './menace';
@@ -75,7 +78,7 @@ import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psy
 import { maxBy } from './pick';
 import { nomDe } from './nom';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { issueDeReactionSchema } from '../data/schemas/defs/reaction-au-statut';
+import { issueDeReactionSchema } from '../data/schemas/defs/personnages/reaction-au-statut';
 import { t } from '../i18n';
 import { caracteristiqueSubstituee, traitALaCapacite } from './traits/dispatch';
 import { profilDuPorteur } from './statblock';
@@ -137,7 +140,7 @@ export function reussiteDOfficeDe(c: Combatant, sujet: SujetDuJet, cat: Catalogu
   const reussite = entreeDe('traits', trait, cat)?.capabilities?.reussiteDOffice;
   if (!reussite) return null;
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
-  if (!reussite.caracteristiques.includes(ck)) return null;
+  if (!reussite.characteristics.includes(ck)) return null;
   const profil = profilDuPorteur(c.porteurDeFiche, cat);
   if (profil?.traits?.some((t) => t.id === trait) && (profil.char[ck] ?? 0) > 0) return null;
   return reussite.dr ?? 0;
@@ -153,7 +156,7 @@ const contexteDuNiveau = (c: Combatant, sujet: SujetContextualise, sense: Paired
   ({ ...contexteDesEtats(c, sujet, sense, cat), movement: isMovementSkill(sujet.skill?.id, cat) });
 
 /** Le niveau de `c` au `sujet` : sa valeur nue (`skillBaseValue`) et les modificateurs de Test de sa Caractéristique. */
-function niveauAuTest(c: Combatant, sujet: SujetDuJet & Pick<FlowTest, 'valeur'>, contexte: ReturnType<typeof contexteDuNiveau>, cat: Catalogue): number {
+function niveauAuTest(c: Combatant, sujet: SujetDuJet & Pick<FlowTest, 'value'>, contexte: ReturnType<typeof contexteDuNiveau>, cat: Catalogue): number {
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   return skillBaseValue(c, sujet, cat) + passiveTestMod(c, ck, contexte, cat) + activeCharTestMod(c, ck, contexte, cat);
 }
@@ -178,7 +181,7 @@ export function remplacementsOuverts(c: Combatant, adversaire: Combatant | undef
 export function competenceEmployee(c: Combatant, sujet: SujetContextualise, cat: Catalogue = catalogueDuProcessus()): { teste: TestDesigne; passif: PassiveMod } | undefined {
   const { skill, characteristic, psych, etat, adversaire } = sujet;
   const offertes = remplacementsOuverts(c, adversaire, cat).flatMap(({ op, passif }) => ((!op.skill || hasSkillAdvance(c, op.skill, cat))
-    && op.tests.some((x) => (x.psych === undefined || x.psych.id === psych) && (x.etat === undefined || x.etat.id === etat) && (x.skill ? !!skill && competenceCouverte(x.skill, skill, cat) : !skill && x.characteristic === characteristic))
+    && op.tests.some((x) => (x.psychType === undefined || x.psychType.id === psych) && (x.etat === undefined || x.etat.id === etat) && (x.skill ? !!skill && competenceCouverte(x.skill, skill, cat) : !skill && x.characteristic === characteristic))
     ? [{ teste: op.skill ? { skill: op.skill } : { characteristic: garanti(op.characteristic, c.id, 'Caractéristique imposée') }, passif }] : []));
   if (!offertes.length) return undefined;
   const imposee = offertes.find((o) => !o.teste.skill);
@@ -269,7 +272,7 @@ type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGro
 export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie, adversaire, vsStatus, competenceAdverse, monde, etat }: PorteeDuSujet): EtatTestCtx =>
   ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie: adversaire?.id ?? autrePartie, vsStatus, competenceAdverse, monde, etat });
 
-export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'valeur'>;
+export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'value'>;
 
 /** Le membre de `membres` à la plus faible, à la meilleure, ou à la plus proche de la moyenne des valeurs de Test au
  *  `sujet` (`testValue`), selon `sens`, le premier à égalité. LDB 13 l.77 ; CRB 037 l.37 ; LDB 09 l.91, l.273 */
@@ -346,12 +349,12 @@ export function skillToolMod(
  *  qui accepte la même forme ; ni compétence ni caractéristique ⇒ 0 (rien à tester). `lire` : la valeur effective d'une
  *  Caractéristique de `c` (défaut : `effectiveChar`). `sujet.valeur` : celle que le Test prête au jeteur, au moins. */
 export function skillBaseValue(
-  c: Combatant, sujet: SujetDuJet & Pick<FlowTest, 'valeur'>, cat: Catalogue = catalogueDuProcessus(), lire: (k: CharKey) => number = (k) => effectiveChar(c, k, cat),
+  c: Combatant, sujet: SujetDuJet & Pick<FlowTest, 'value'>, cat: Catalogue = catalogueDuProcessus(), lire: (k: CharKey) => number = (k) => effectiveChar(c, k, cat),
 ): number {
   const { skill: ref, characteristic } = sujet;
   if (!ref && !characteristic) return 0;
   const adv = ref && !conditionGating(c, cat).augmentationsIgnorees ? augmentationsDe(c, ref, cat) : 0; // LDB 51 l.49
-  return Math.max(sujet.valeur ?? 0, lire(effectiveSkillCharKey(c, sujet, undefined, cat)) + adv);
+  return Math.max(sujet.value ?? 0, lire(effectiveSkillCharKey(c, sujet, undefined, cat)) + adv);
 }
 
 /** Valeur de Test « brute » pour un Test de COMBAT : `testValue` PRIVÉE de la pénalité d'États HORS combat
@@ -416,7 +419,7 @@ function auxVentsDesSorts(c: Combatant, op: CompetenceDeBase, cat: Catalogue): C
   const pratiques = effectiveTalents(c, cat).flatMap((x) => (x.spec && castingKindOf(x.talentId, cat) === 'arcane' ? [x.spec] : []));
   const vents = (c.spells ?? []).flatMap((id) => {
     const sp = entreeDe('spells', id, cat);
-    return sp?.family === 'arcane' && !sp.commun && !sp.ritual && sp.domainId ? [sp.domainId.id] : [];
+    return sp?.famille === 'arcane' && !sp.commun && !sp.ritual && sp.domain ? [sp.domain.id] : [];
   });
   return [...new Set(vents)].filter((d) => !pratiques.includes(d)).map((spec) => ({ ...op, skill: { id: op.skill.id, spec } }));
 }
@@ -637,7 +640,7 @@ export function bestSkilledOption<T>(
 
 /** DÉTAIL d'un Soutien (LDB 12 l.187-200 ; CRB 024 l.144-146) tel qu'il s'AFFICHE : combien de membres soutiennent, le
  *  bonus total qu'ils octroient au `4e`, l'Avantage qu'ils donnent au `5e`. FORME UNIQUE, partagée par le moteur
- *  (`candidatsDuGroupe`), les pendings qui la portent (`noyau/pendings.ts`), la primitive de breakdown
+ *  (`candidatsDuGroupe`), les pendings qui la portent (`noyau/pendings/`), la primitive de breakdown
  *  qui la rend en ligne de mod (`soutienMod`) et le monteur de ligne qui en fait l'aide de la cible (`rollLine`). */
 export interface SupportDetail {
   count: number;

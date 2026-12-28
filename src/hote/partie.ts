@@ -23,6 +23,7 @@ import {
   refusDuReglageDuTour,
   sansPilotageInconnu,
   sceneDuRegistre,
+  type BuiltinCampaign,
   type Cadence,
   type EntreesDeLaPartie,
   type EtatDeJeu,
@@ -46,7 +47,7 @@ import { composerLeJeu } from './catalogue';
 import { retenir } from './memoireDesGestes';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CompositionDeclaree, Livre, LivreVide } from '../data/schemas/catalogue/composition';
-import { coeurSchema } from '../data/schemas/grammaire/valeurs';
+import { coeurSchema } from '../data/schemas/grammaire/valeurs/enums';
 
 /** Les cœurs de règles qu'une partie admet (`coeurSchema`), pour l'hôte qui offre leur choix. MyEdO/game#7000 */
 export const COEURS_DE_REGLES = coeurSchema.options;
@@ -67,6 +68,8 @@ export interface JeuOuvert<out L extends Livre = LivreVide> {
   readonly profilsDeCompagnie: ProfilsDeCompagnie<L>;
   readonly reglageDuTour: ReglageDuTour | null;
   readonly composition: CompositionDeclaree & { readonly livre?: L };
+  /** Les campagnes qu'il livre, absentes d'un jeu sans campagne. */
+  readonly campagnes?: readonly BuiltinCampaign[];
 }
 
 /** Les trois catégories d'erreur d'un geste (plan v3 de #2898, « L'issue d'un geste »). */
@@ -209,7 +212,7 @@ function ouvrirSousLeCatalogue(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>,
     cadence: entrees.cadence,
     desFixes: entrees.desFixes,
     persisterLeHeros,
-  }), entrees);
+  }), entrees, jeu.campagnes);
   for (const [id, profil] of Object.entries(profilsDeCompagnie)) {
     const refus = refusDuProfil(profil, catalogue, partie.etat().worldMap);
     if (refus === null) continue;

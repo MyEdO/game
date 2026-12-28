@@ -18,6 +18,8 @@ import { avanceEtapeCascade } from './cascade.testkit';
 import { chebyshev } from '../engine/grid';
 import type { Combatant, Weapon, Main } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { attackModesFor } from '../engine/combatFeatures/dispatch';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -54,46 +56,46 @@ function monte(gmSeat: number | undefined): void {
  *  la carte offre la cible suivante pendant qu'une fenêtre du coup est élue. */
 function deroule(): { issue: string; ouverts?: string[]; doubleMain: string[] } {
   let sig = ''; let fige = 0; const doubleMain: string[] = [];
+  const releverLaDoubleMain = (): void => {
+    const s = g(); const tenue = targetingHolder(s);
+    if (tenue && pickActiveModalKey(s) === 'cascade') doubleMain.push(`${tenue} sur ${s.pendingCascade?.participants[s.pendingCascade.cursor]?.id}`);
+  };
   for (let i = 0; i < 3000; i++) {
     const s = g();
     if (!s.battle || s.battle.over) return { issue: 'fin', doubleMain };
     if (s.battle.round > 30) return { issue: 'plafond', doubleMain };
-    const c = s.pendingCascade; const cur = c?.participants[c.cursor];
+    const c = s.pendingCascade;
     const actif = s.battle.combatants.find((x) => x.id === s.battle!.order[s.battle!.turn]);
     const cible = targetingHolder(s);
-    if (cible && pickActiveModalKey(s) === 'cascade') doubleMain.push(`${cible} sur ${cur?.id}`);
+    releverLaDoubleMain();
     if (s.pendingRoundStart) { g().fenetreValider('debutDuRound'); continue; }
     if (s.pendingFateSave) { g().fenetreChoisir('destin', 'issue', 'eviter'); if (g().pendingFateSave) g().fenetreChoisir('destin', 'issue', 'survivre'); continue; }
-    if (cur?.jet === 'defense' && s.pendingDefense && !s.pendingDefense.result) { g().jetLancer('defense'); continue; }
-    if (cur?.jet === 'defense' && s.pendingDefense?.result) { g().jetValider('defense'); continue; }
     if (cible === 'pendingDualStrike') {
       const a = s.battle.combatants.find((x) => x.id === s.pendingDualStrike!.attackerId)!;
       const t = s.battle.combatants.find((x) => campOf(x) !== campOf(a) && vivant(x) && adj(a, x));
       if (t) g().frapperDeLaSecondeArme(t.id);
-      if (g().pendingDualStrike && !g().pendingAttack) g().fenetreFermer('secondeFrappe');
+      if (g().pendingDualStrike && !attaqueEnCours(g())) g().fenetreFermer('secondeFrappe');
       continue;
     }
     if (cible === 'pendingCleave') {
       const a = s.battle.combatants.find((x) => x.id === s.pendingCleave!.attackerId)!;
       const t = s.battle.combatants.find((x) => campOf(x) !== campOf(a) && !s.pendingCleave!.hitIds.includes(x.id) && vivant(x) && adj(a, x));
       if (t) g().frapperEnBalayage(t.id);
-      if (!g().pendingAttack) g().fenetreFermer('frappeMortelle');
+      if (!attaqueEnCours(g())) g().fenetreFermer('frappeMortelle');
       continue;
     }
-    if (cur?.jet === 'attaque' && s.pendingAttack) { if (!s.pendingAttack.result) g().jetLancer('attaque'); else g().jetValider('attaque'); continue; }
-    if (cur?.kind === 'jetDeMaladresse') { avanceEtapeCascade(g); continue; }
-    if (c && !cur?.jet) { avanceEtapeCascade(g); banc.avancer(50); continue; }
+    if (c) { avanceEtapeCascade(g, undefined, undefined, releverLaDoubleMain); banc.avancer(50); continue; }
     if (actif && (actif.kind === 'heros' || s.net.gmSeat != null) && !ouverts().length && s.battle.turn >= 0) {
       const t = !s.battle.acted && s.battle.combatants.find((x) => campOf(x) !== campOf(actif) && vivant(x) && adj(actif, x));
       if (t) {
-        openAttackCascade(g, banc.setState, { attackerId: actif.id, targetId: t.id, location: null, result: null }, 'Attaque', 'action/attaquer');
-        if (actif.id === 'h1' || actif.id === 'e3') g().jetRegler('attaque', 'deuxArmes', true);
+        const paire = attackModesFor(actif).includes('dual-wield') ? { dualMode: true, weaponUid: actif.weapons[0].uid } : {};
+        openAttackCascade(g, banc.setState, { attackerId: actif.id, targetId: t.id, location: null, result: null, ...paire }, 'Attaque', 'action/attaquer');
         continue;
       }
       g().terminerLeTour(); banc.avancer(100); continue;
     }
     banc.avancer(3000);
-    const now = JSON.stringify([s.battle.round, s.battle.turn, ouverts(), c?.cursor, s.battle.log.length]);
+    const now = JSON.stringify([s.battle.round, s.battle.turn, ouverts(), s.battle.log.length]);
     if (now === sig) { if (++fige > 30) return { issue: 'gel', ouverts: ouverts(), doubleMain }; } else { sig = now; fige = 0; }
   }
   return { issue: 'boucle', doubleMain };

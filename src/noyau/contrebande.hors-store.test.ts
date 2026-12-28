@@ -74,7 +74,7 @@ function jouer(d100: number, ...des: number[]): void {
 function ouvrirLaHalle(lieu: typeof A): void {
   set({ ...avecLaPosition(get(), { lieu }), landMarket: null });
   get().ouvrirLeMarche();
-  get().jetValider('etalLot');
+  get().jetValider('cascade');
   jouer(99);
 }
 
@@ -82,7 +82,7 @@ function ouvrirLaHalle(lieu: typeof A): void {
 function chercher(...des: number[]): void {
   get().chercherLaContrebande();
   jouer(1, ...des);
-  get().jetValider('etalLot');
+  get().jetValider('cascade');
 }
 
 const offreDuMilieu = () => get().landMarket!.offers.find((o) => o.statut !== undefined);
@@ -193,7 +193,7 @@ describe('chercher sous le manteau, acheter, vendre ailleurs (Salzenmund 71 l.43
   });
 
   it('le `trafic` du lieu remplace les cargaisons de son statut (l.47)', () => {
-    preparer([{ statut: { id: 'taxee-courante' }, cargaisons: [{ cargaison: { id: 'armement' }, nature: { id: 'subversive' } }] }] as Trafic);
+    preparer([{ statut: { id: 'taxee-courante' }, cargaisons: [{ cargo: { id: 'armement' }, nature: { id: 'subversive' } }] }] as Trafic);
     ouvrirLaHalle(A);
     chercher(10, 10, 5);
     expect(offreDuMilieu()).toMatchObject({ statut: 'taxee-courante', cargoId: 'armement', nature: 'subversive' });

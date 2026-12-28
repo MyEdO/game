@@ -24,18 +24,18 @@ describe('Blessures critiques sur une Structure (AA 10 l.116-127) — 3ᵉ famil
   it('« T » = Blessure Triviale (0 PB, ne compte pas) ; « Effondrement » détruit', () => {
     const trivial = findTableEntry(tableDesCritiquesDeStructure(cat), 1); // Ébréchée
     expect(trivial.id).toBe('ebrechee');
-    expect(trivial.wounds).toBe(0);
+    expect(trivial.blessures).toBe(0);
     expect(trivial.trivial).toBe(true);
     const destroyed = findTableEntry(tableDesCritiquesDeStructure(cat), 100); // Effondrement
     expect(destroyed.id).toBe('effondrement');
     expect(destroyed.destroyed).toBe(true);
-    expect(destroyed.wounds).toBeNull();
+    expect(destroyed.blessures).toBeNull();
   });
 
   it('Blessures par sévérité (Secouée 1 → Effondrement partiel 3)', () => {
-    expect(findTableEntry(tableDesCritiquesDeStructure(cat), 40).wounds).toBe(1); // Secouée
-    expect(findTableEntry(tableDesCritiquesDeStructure(cat), 65).wounds).toBe(2); // Ébranlée
+    expect(findTableEntry(tableDesCritiquesDeStructure(cat), 40).blessures).toBe(1); // Secouée
+    expect(findTableEntry(tableDesCritiquesDeStructure(cat), 65).blessures).toBe(2); // Ébranlée
     expect(findTableEntry(tableDesCritiquesDeStructure(cat), 85).id).toBe('effondrement-partiel');
-    expect(findTableEntry(tableDesCritiquesDeStructure(cat), 85).wounds).toBe(3);
+    expect(findTableEntry(tableDesCritiquesDeStructure(cat), 85).blessures).toBe(3);
   });
 });

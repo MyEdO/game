@@ -11,7 +11,8 @@ import { attackModifiers, combatBaseValue } from '../engine/combat';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { CORPS_A_CORPS, QUALITES_D_ARME, REGLE_AA_ARMEMENT, REGLES_DU_COMBAT } from '../engine/armesDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, weaponFromItem } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { weaponFromItem } from '../engine/items/lots';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import type { Combatant, SkillInstance, Weapon } from '../engine/types';
 import { effectiveWeapon } from '../engine/weaponDamage';
@@ -19,7 +20,7 @@ import { firedAttackBlock } from './combat/environnement';
 import { weaponContextOf } from './combat/arme';
 import { nomDe } from '../engine/nom';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { parryWeaponOf } from './rollFlowSpecs';
+import { parryWeaponOf } from './combat/oppositionDuCoup';
 import type { BattleState } from './etat';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 
@@ -42,7 +43,7 @@ const PROJECTILES: NonNullable<LivreDeTest['skills.json']>[number] = {
 };
 
 const creature = (id: string, skills: Creature['skills']): Creature =>
-  ({ id, type: 'creatures', label: id, source: SOURCE, title: null, folder: null, char: { B: 10 }, traits: [], optionals: [], skills, talents: [], trappings: [], spells: [], appearance: { species: 'humain' } });
+  ({ id, type: 'creatures', label: id, source: SOURCE, titre: null, folder: null, char: { B: 10 }, traits: [], optionals: [], skills, talents: [], trappings: [], spells: [], appearance: { species: 'humain' } });
 const SANS_COMPETENCES = 'creature-sans-competences';
 const A_COMPETENCES = 'creature-a-competences';
 
@@ -60,7 +61,7 @@ const LIVRE: LivreDeTest = {
         { when: C5, source: SOURCE, manieAussi: { base: PERD_SES_ATOUTS } },
       ],
     }),
-    groupe('fleau', 'melee', { sansAugmentation: { qualites: [{ id: 'dangereuse' }], removeType: 'atout' } }),
+    groupe('fleau', 'melee', { sansAugmentation: { qualities: [{ id: 'dangereuse' }], removeType: 'atout' } }),
     groupe('arc', 'distance'),
     groupe('arbalete', 'distance', { sansAugmentation: PERD_SES_ATOUTS, variants: [{ when: C5, source: SOURCE, sansAugmentation: { dr: -1 } }] }),
     groupe('poudre-noire', 'distance', { manieAussi: { ingenierie: {} } }),

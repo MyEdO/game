@@ -7,7 +7,7 @@ const catalogue = (color: string, pente: string, face: string) => catalogueDeTes
   'materials.json': [
     { type: 'materials', id: 'toit-du-banc', label: 'Couverture du banc', domain: 'roof', N: pente },
     { type: 'materials', id: 'relief-du-banc', label: 'Relief du banc', domain: 'relief', face },
-    { type: 'materials', id: 'decor-du-banc', label: 'Décor du banc', domain: 'prop', color, roughness: 0.5, metalness: 0 },
+    { type: 'materials', id: 'decor-du-banc', label: 'Décor du banc', domain: 'prop', couleur: color, roughness: 0.5, metalness: 0 },
   ],
 });
 
@@ -21,7 +21,7 @@ describe('matières de rendu', () => {
       [b, '#110000', '#220000', '#330000'],
       [a, '#001100', '#002200', '#003300'],
     ] as const) {
-      expect(propMaterial('decor-du-banc', cat).color).toBe(decor);
+      expect(propMaterial('decor-du-banc', cat).couleur).toBe(decor);
       expect(roofMaterial('toit-du-banc', cat).N).toBe(couverture);
       expect(reliefMaterial('relief-du-banc', cat).face).toBe(relief);
       expect(couleurDeMatiere({ domain: 'roof', id: 'toit-du-banc', part: 'soffite' }, cat)).toBe(couverture);

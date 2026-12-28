@@ -13,7 +13,7 @@ import { sequenceTableRow } from './sequenceCore';
 import { tavernParams } from './tavernFlow';
 import { testValue } from '../engine/skills';
 import { evaluateTest, resolveOpposed, type TestResult, cibleDuTest } from '../engine/tests';
-import { schema } from '../data/schemas/defs/tavernGames';
+import { schema } from '../data/schemas/defs/lieux/tavernGames';
 import type { Combatant } from '../engine/types';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { lireSave } from './persistance/save';

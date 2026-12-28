@@ -41,10 +41,10 @@ import {
 } from './villes';
 import { designeLeLieu, ecrireLaCarte, placeById, type MapPlace } from './worldMap';
 
-type EffetsDIssue = NonNullable<Affaire['issues'][number]['effets']>;
+type EffetsDIssue = NonNullable<Affaire['issues'][number]['effects']>;
 
 /** L'affaire `affaire` naît-elle à la ville `lieu` : tout ce que dit `quand` y est vrai ; sans `quand`, jamais d'elle-même. PUR. */
-function nait(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, { quand }: Affaire, menacee: boolean): boolean {
+function nait(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, { when: quand }: Affaire, menacee: boolean): boolean {
   if (!quand) return false;
   const { caisse, impot = 'ordinaire', corvee } = villeDe(s, lieu, g);
   const parSemaine = recettes(s, g);
@@ -88,8 +88,8 @@ export function humeurNotee(s: VilleEnJeu, { effectif = {} }: Pick<MapPlace, 'ef
 
 /** Joue l'issue `issue` à la ville `lieu` : son coût pris à la caisse, puis ses effets. */
 function jouerLIssue(get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement, issue: Affaire['issues'][number]): void {
-  const { impot, guet, corvee, portes, rues, renvoi } = issue.effets ?? {};
-  const humeur = humeurNotee(get(), placeById(get().worldMap!, lieu)!, issue.effets ?? {});
+  const { impot, guet, corvee, portes, rues, renvoi } = issue.effects ?? {};
+  const humeur = humeurNotee(get(), placeById(get().worldMap!, lieu)!, issue.effects ?? {});
   const cout = coutDeLIssue(get(), g, issue);
   ecrireLaVille(get, set, lieu, g, (v) => ({ ...v, caisse: v.caisse - cout, ...(impot ? { impot } : {}), ...(corvee ? { corvee } : {}), ...(rues ? { rues } : {}) }));
   if (humeur) noterAuLieu(get, set, lieu, jaugeDuCatalogue(humeur.jauge.id, catalogueDu(get())), humeur.facteur.id);

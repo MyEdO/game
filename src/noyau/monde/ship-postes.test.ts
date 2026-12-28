@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { placementPenalty, servingCrewPresent, leaveChef, serveChef } from './shipPostes';
-import { hydratePoste, isUnarmed } from '../../engine/items';
+import { hydratePoste } from '../../engine/items/postes';
+import { isUnarmed } from '../../engine/items/arme';
 import type { Combatant } from '../../engine/types';
 
 /**

@@ -155,7 +155,7 @@ export const TYPES = {
   // MDG 13 l.203-225 ; EDOC 08 l.90 : la température d'une rangée de la météo marine et d'une condition de météo.
   temperature: { espace: 'weather.json#temperatures', catalogue: 'températures' },
   // EDOC 08 l.52-59 ; Lustria 83 l.21 : les saisons dont un profil de voyage tire la météo d'Étape.
-  saisonDeMeteo: { espace: 'weather.json#seasons', catalogue: 'saisons de météo' },
+  saisonDeMeteo: { espace: 'weather.json#saisons', catalogue: 'saisons de météo' },
   // VDM 14 l.7-24 ; EER 084 l.7 : l'état magique d'un lieu, son palier de Saturation et ses phénomènes.
   palierDeSaturation: { espace: 'arcane-phenomena.json#saturationLevels', catalogue: 'paliers de Saturation' },
   phenomeneArcanique: { espace: 'arcane-phenomena.json#phenomena', catalogue: 'phénomènes arcaniques' },
@@ -727,7 +727,7 @@ export function espacesDesignes(lire: LectureDIds): string[] {
  * sous-liste et n'émet que le repère du type.
  *
  * `nue` : la sortie reste un `string` ouvert — la réf que le moteur et ses appelants construisent
- * nue partout (`SourceRef.book`, `grammaire/valeurs.ts`). Le jugement au parse est le même.
+ * nue partout (`SourceRef.book`, `grammaire/valeurs/source.ts`). Le jugement au parse est le même.
  */
 export function idDe<T extends TypeEntite>(type: T, sousListe: SousListe | undefined, options: { readonly portee?: PorteeLocale; readonly nue: true }): z.ZodType<string, string>;
 export function idDe<T extends TypeEntite, S extends SousListe | undefined = undefined>(type: T, sousListe?: S, options?: { readonly portee?: PorteeLocale }): z.ZodType<Id<T, S>, string>;
@@ -1005,7 +1005,7 @@ export function idDActeur(portee: PorteeLocale): z.ZodType<string, string> {
   return feuille;
 }
 
-/** Feuille `idDe(type)` qui admet en plus des valeurs réservées (`ouReserve`, `grammaire/valeurs.ts`). */
+/** Feuille `idDe(type)` qui admet en plus des valeurs réservées (`ouReserve`, `grammaire/valeurs/plages.ts`). */
 type FeuilleOuReservee<T extends TypeEntite> = z.ZodUnion<readonly [z.ZodType<Id<T>, string>, z.ZodLiteral<string> | z.ZodEnum<Readonly<Record<string, string>>>]>;
 
 /** Référence `{ id }` de `type`, composée FERMÉE avec les champs propres au porteur (`extra`) ; sans

@@ -128,6 +128,10 @@ export function ouvrirLaPauseDeScene(place: HTMLElement, page: PageDeLaPause, { 
     void peindre();
   };
 
+  const refuser = (raison: string) => {
+    refus = raison;
+    if (!signal.aborted) rendre();
+  };
   const faire = {
     garder: () => {
       const { slot } = ouGarder(gardees);
@@ -152,11 +156,8 @@ export function ouvrirLaPauseDeScene(place: HTMLElement, page: PageDeLaPause, { 
     effacer: () => { demande = 'effacer'; },
     // L'automatique tient l'instant présent : la reprendre, c'est revenir au jeu.
     charger: () => { if (choisie === 'auto' && garde().aJour) fermer(); else demande = 'charger'; },
-    enregistrer: () => garde().enregistrer(choisie!),
-    ouvrir: () => garde().ouvrir((raison) => {
-      refus = raison;
-      if (!signal.aborted) rendre();
-    }),
+    enregistrer: () => garde().enregistrer(choisie!, refuser),
+    ouvrir: () => garde().ouvrir(refuser),
     remettre: () => { demande = 'remettre'; },
     annuler: () => { demande = null; },
     oui: () => {

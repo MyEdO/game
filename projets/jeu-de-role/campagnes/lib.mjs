@@ -13,7 +13,12 @@
  * que les VALIDER exactement (fail-fast, doctrine « labels interdits »).
  */
 import { buildScene, documentDeProjet, effetDArgentDuGroupe, emptyNarratif, idDuCorps } from '../../../src/noyau/index.ts';
-import { especeDApparenceSchema, messageDEspeceInconnue, messageDeTenueInconnue, tenueFermeeSchema } from '../../../src/data/schemas/grammaire/valeurs.ts';
+import {
+  especeDApparenceSchema,
+  messageDEspeceInconnue,
+  messageDeTenueInconnue,
+  tenueFermeeSchema,
+} from '../../../src/data/schemas/grammaire/valeurs/objets.ts';
 import { parserSousCatalogue } from '../../../src/data/schemas/catalogue/references.ts';
 import { entreeDe } from '../../../src/data/schemas/catalogue/catalogue.ts';
 import { composerLeJeu } from '../../../src/hote/catalogue.ts';
@@ -125,13 +130,13 @@ function validateAppearance(app) {
 }
 
 /** Valide EN PLACE les ids nichés dans les flows d'une scène : `FlowTest.skill`
- *  (et l'`attackerSkill` d'un test opposé), `sort` des effets qui l’enseignent ou l’incantent. Balayage récursif unique. */
+ *  (et l'`attackerSkill` d'un test opposé), `spell` des effets qui l’enseignent ou l’incantent. Balayage récursif unique. */
 function validateFlowRefs(node) {
   if (Array.isArray(node)) { node.forEach(validateFlowRefs); return; }
   if (!node || typeof node !== 'object') return;
   if (typeof node.skill === 'string') node.skill = skillId(node.skill);
   if (typeof node.attackerSkill?.id === 'string') node.attackerSkill.id = skillId(node.attackerSkill.id);
-  if (node.type === 'learnSpell' || node.type === 'castSpell') spellId(node.sort.id);
+  if (node.type === 'learnSpell' || node.type === 'castSpell') spellId(node.spell.id);
   for (const v of Object.values(node)) validateFlowRefs(v);
 }
 
@@ -226,7 +231,7 @@ export function hero(x, y) {
 /** Poste d'artillerie MONTÉ (#222) : émet la forme AUTHORÉE de référence `{ engin: { id }, side, crewIds }`, l'uid
  *  d'instance dérivé de sa place au spawn (#2907)
  *  — la base (Dégâts/Qualités/Enc/Portée) N'est PAS matérialisée, elle est HYDRATÉE au spawn depuis
- *  `engin.id` (`hydratePoste`, `src/engine/items.ts`). Cette référence désigne le catalogue des engins.
+ *  `engin.id` (`hydratePoste`, `src/engine/items/postes.ts`). Cette référence désigne le catalogue des engins.
  *  `crewIds`
  *  vide par défaut : aucun id de héros n'est connu à l'authoring, le poste est servable en jeu (`serveAtPoste`). */
 export function poste(trappingId, side, crewIds = []) {

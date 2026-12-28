@@ -41,7 +41,7 @@ const testSuivant = {
 const declencheur = 'critique-avec-declencheur';
 const apres = 'critique-sans-clause';
 const recurrent = 'critique-recurrent-du-temoin';
-const armement = { label: 'Test différé du témoin', location: 'tete', whileCondition: 'extenue', test: testSuivant } satisfies NonNullable<CritEscalation['onNextCritWhileCondition']>;
+const armement = { label: 'Test différé du témoin', localisation: 'tete', whileCondition: 'extenue', test: testSuivant } satisfies NonNullable<CritEscalation['onNextCritWhileCondition']>;
 
 function clinique(edition: CritDoc['jeu'], repetition?: typeof recidive): CritDoc {
   const sansClause = { label: 'Rangée simple', desc: 'Rangée du test.', source };

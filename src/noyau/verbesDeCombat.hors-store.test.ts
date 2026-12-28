@@ -3,6 +3,7 @@
  * publics du Soin, de la Focalisation et de la Dissipation se jouent sans store, sur le duel de
  * `combatDeTest.testkit.ts`. Chaque État se pose par la couture que le jeu appelle (`poserLEtat`, `engage`).
  */
+import { soinTenu } from './soin.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -12,7 +13,6 @@ import {
   etatInitialDuJeu,
   activeCombatant,
   actionGate,
-  fermeturesDeLaFenetre,
   type ActionCtx,
   type EntreesDeLaPartie,
   type Jeton,
@@ -43,6 +43,10 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import type { Get } from './flowTypes';
 import { composerLeJeu } from '../hote/catalogue';
+import { etapeTenue, voiesOffertes } from './rompreLeContact.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const CAT = catalogueDuBanc();
 
@@ -188,8 +192,8 @@ describe('Course : un seul verdict pour l’offre, le geste et la zone (`refusDe
       jouer(partie, partie.lancer({ ...lancementDuScenario(testScenarios.find((s) => s.id === 'entrainement')!, idsDeTest, CAT), combatDirect: 'enc-entrainement' }));
       for (let pas = 0; pas < 40 && !(activeCombatant(partie.etat().battle!)?.kind === 'heros'); pas++) {
         const e = partie.etat();
-        const intentions: Intention[] = e.pendingDefense
-          ? [{ type: 'jetLancer', args: ['defense'] }, { type: 'jetValider', args: ['defense'] }]
+        const intentions: Intention[] = defenseEnCours(e)
+          ? [{ type: 'jetLancer', args: ['cascade', idDeLaDefense(e)] }, { type: 'jetValider', args: ['cascade'] }]
           : e.pendingCascade ? [{ type: 'jetLancer', args: ['cascadeEnBande'] }, { type: 'jetValider', args: ['cascade'] }]
           : activeCombatant(e.battle!) ? [{ type: 'terminerLeTour', args: [] }] : [{ type: 'fenetreValider', args: ['debutDuRound'] }];
         for (const intention of intentions) jouer(partie, partie.envoyer(intention));
@@ -249,7 +253,7 @@ describe('Clic d’attaque : les refus élémentaires du tour (`refusDuTour.ts`)
     try {
       poserLEtat(H, 'brise', 1, catalogueDuProcessus());
       envoyer(partie, 'cliquerLaCase', { ...E.pos! }, E.id, { confirm: true });
-      expect(partie.etat().pendingAttack ?? null).toBeNull();
+      expect(attaqueEnCours(partie.etat()) ?? null).toBeNull();
       expect(refusVerrouDAction(H, CAT)).toEqual(verrouDuBrise(H));
       expect(refusPose(partie)).toEqual(verrouDuBrise(H));
     } finally {
@@ -292,9 +296,9 @@ describe('Désengagement (LDB 15 l.43-49) : une option par verdict', () => {
       poserLEtat(H, 'sonne', 1, catalogueDuProcessus());
       expect(actionGate('desengagement', contexte(partie))).toEqual({ ok: true });
       envoyer(partie, 'rompreLEngagement');
-      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: false, refusEsquive: { motif: 'actionInterdite', qui: nomDe(H), source: 'Sonné' }, canFuir: true });
-      envoyer(partie, 'jetLancer', 'desengagement');
-      expect(partie.etat().pendingDisengage, 'l’Esquive fermée s’est jouée').toMatchObject({ phase: 'choix', def: null });
+      expect(voiesOffertes(partie.etat())).toEqual({ esquive: { motif: 'actionInterdite', qui: nomDe(H), source: 'Sonné' }, fuir: null });
+      envoyer(partie, 'jetRegler', 'cascade', 'choix', 'esquive', etapeTenue(partie.etat(), 'desengagement')!.id);
+      expect(etapeTenue(partie.etat(), 'desengagement')?.chosen, 'l’Esquive fermée s’est choisie').toBeUndefined();
     } finally {
       partie.fermer();
     }
@@ -308,11 +312,10 @@ describe('Désengagement (LDB 15 l.43-49) : une option par verdict', () => {
       expect(partie.etat().battle!.acted, 'témoin : l’Action est dépensée').toBe(true);
       expect(actionGate('desengagement', contexte(partie))).toEqual({ ok: true });
       envoyer(partie, 'rompreLEngagement');
-      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: false, refusEsquive: { motif: 'actionSpent' }, canFuir: true });
-      const ouverts = [...fermeturesDeLaFenetre(partie.etat())].flatMap(([cle, raison]) => (raison === null ? [cle.split('#')[0]] : []));
-      expect([...new Set(ouverts)].filter((cle) => cle.startsWith('jet')), 'l’Esquive fermée s’offre encore au jet').toEqual(['jetAnnuler@desengagement', 'jetRegler@desengagement']);
-      envoyer(partie, 'jetRegler', 'desengagement', 'fuir', true);
-      expect(partie.etat().pendingDisengage?.phase, 'la Fuite ne s’ouvre pas').toBe('fuir');
+      expect(voiesOffertes(partie.etat())).toEqual({ esquive: { motif: 'actionSpent' }, fuir: null });
+      envoyer(partie, 'jetRegler', 'cascade', 'choix', 'fuir', etapeTenue(partie.etat(), 'desengagement')!.id);
+      envoyer(partie, 'jetValider', 'cascade');
+      expect(partie.etat().battle!.log.some((e) => e.kind === 'fuite'), 'la Fuite se joue').toBe(true);
     } finally {
       partie.fermer();
     }
@@ -325,7 +328,7 @@ describe('Désengagement (LDB 15 l.43-49) : une option par verdict', () => {
       engage(H, E);
       expect(actionGate('desengagement', contexte(partie))).toEqual({ ok: false, reason: { motif: 'actionSpent' } });
       envoyer(partie, 'rompreLEngagement');
-      expect(partie.etat().pendingDisengage).toBeNull();
+      expect(partie.etat().pendingCascade).toBeNull();
       expect(refusPose(partie)).toEqual({ motif: 'actionSpent' });
     } finally {
       partie.fermer();
@@ -340,7 +343,7 @@ describe('Désengagement (LDB 15 l.43-49) : une option par verdict', () => {
       poserLElan(H, 2);
       expect(actionGate('desengagement', contexte(partie))).toEqual({ ok: true });
       envoyer(partie, 'rompreLEngagement');
-      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: true, refusEsquive: { motif: 'actionSpent' }, canFuir: false });
+      expect(voiesOffertes(partie.etat())).toEqual({ sacrifier: null, esquive: { motif: 'actionSpent' }, fuir: expect.objectContaining({ motif: expect.any(String) }) });
     } finally {
       partie.fermer();
     }
@@ -391,7 +394,7 @@ describe('Commits publics sous un État qui verrouille l’Action (LDB 16 l.52) 
     const { banc, H } = duelSurLeBanc();
     poserLEtat(H, 'brise', 1, catalogueDuProcessus());
     banc.getState().ouvrirLaGuerison(H.id);
-    expect(banc.getState().pendingHeal).toBeNull();
+    expect(soinTenu(banc.getState())).toBeNull();
     expect(banc.getState().refus?.raison).toEqual(verrouDuBrise(H));
   });
 });

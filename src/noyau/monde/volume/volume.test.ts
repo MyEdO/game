@@ -22,7 +22,9 @@ import { wallMatterM } from './montants';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { LIVRE_DE_SCENE } from '../sceneCatalogue.testkit';
 import { decorDuTerrain, terrainAbsent } from '../terrain';
-import { paintTiles, setEdgeWall, setSceneEmprises } from '../../sceneEdit';
+import { paintTiles } from '../../sceneEdit/terrain';
+import { setEdgeWall } from '../../sceneEdit/murs';
+import { setSceneEmprises } from '../../sceneEdit/racine';
 import { collectionDuCatalogue, type Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { idsDeTest } from '../../../engine/idsDeTest.testkit';
 import { scenario as brecheAuCanon } from '../../../scenes/test-scenarios/45-breche-au-canon';
@@ -111,7 +113,7 @@ describe('volumeDuMonde (#3476)', () => {
         { id: 'plancher', type: 'terrains', label: 'Plancher du banc', maison: 'Sol du banc d’essai', swatch: '#111111', walkable: true, priority: 1, stops: {} },
       ],
       'materials.json': [
-        { id: 'bois-chene', type: 'materials', label: 'Bois du banc', domain: 'prop', color, roughness: 0.6, metalness: 0 },
+        { id: 'bois-chene', type: 'materials', label: 'Bois du banc', domain: 'prop', couleur: color, roughness: 0.6, metalness: 0 },
       ],
       'props.json': [
         { id: 'table', type: 'props', label: 'Table du banc', volume: { capIdentite: 'S', primitives: [
@@ -549,7 +551,7 @@ describe('toitsDuMonde, toitsLeves (#3476)', () => {
   const scene = (): Scene => ({
     ...emptyScene('toits', 10, 8, CAT),
     walls: perimeterWallSegs([MAISON]),
-    architecture: [{ id: 'bourg', storeys: [], facades: [], masses: [{ id: 'maison', z: 0, footprint: [MAISON], levels: 1, profile: 'gable', ridge: 'x', pitchDeg: 30, material: { id: 'tuile' } }] }],
+    architecture: [{ id: 'bourg', storeys: [], facades: [], masses: [{ id: 'maison', z: 0, footprint: [MAISON], niveaux: 1, profilDuToit: 'gable', ridge: 'x', pitchDeg: 30, material: { id: 'tuile' } }] }],
   });
 
   it('une nappe par masse, ses pans de couverture et ses pignons de la matière du mur qu’ils prolongent, son empreinte', () => {
@@ -814,7 +816,7 @@ describe('deux catalogues sur la même scène : volume, nappes, couronnes, couve
     const s: Scene = {
       ...emptyScene('toits', 10, 8, CAT),
       walls: perimeterWallSegs([MAISON]),
-      architecture: [{ id: 'bourg', storeys: [], facades: [], masses: [{ id: 'maison', z: 0, footprint: [MAISON], levels: 1, profile: 'gable', ridge: 'x', pitchDeg: 30, material: { id: 'tuile' } }] }],
+      architecture: [{ id: 'bourg', storeys: [], facades: [], masses: [{ id: 'maison', z: 0, footprint: [MAISON], niveaux: 1, profilDuToit: 'gable', ridge: 'x', pitchDeg: 30, material: { id: 'tuile' } }] }],
     };
     const depart = empreintesDe(toitsDuMonde(s, undefined, CAT));
     const cat = sousLesMatieres((m) => m.id === 'tuile' && m.domain === 'roof' ? { ...m, N: '#000000' } : m);

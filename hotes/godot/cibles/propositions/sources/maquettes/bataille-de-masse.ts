@@ -1,6 +1,6 @@
 /**
  * La bataille de masse (#4411) : le Round de bataille sur le champ devant les remparts, aux formes de l'hôte
- * (`champDeBataille`, `src/hote/ecran.ts`). Les Scènes et leurs postés, poster un héros, le Test spectaculaire de
+ * (`champDeBataille`, `src/hote/ecran/fenetreDeJet.ts`). Les Scènes et leurs postés, poster un héros, le Test spectaculaire de
  * Puissance, l'issue (ADE II 08 l.17-32, l.112-124, l.137-177) (`../../combat-suite.md`, sections `bataille-de-masse*`).
  */
 import type { Apercu, Bouton, Element, Entite, Jeu, Puce } from '../../../../../../src/hote/elements.ts';

@@ -5,7 +5,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { colon, colonieDeBanc } from './colonie-lustrienne.testkit';
-import { devisDeDepot, refusDeRetrait } from './verdictsDInterlude';
+import { devisDeDepot } from './verdictsDInterlude/banque';
+import { refusDeRetrait } from './verdictsDInterlude/apprentissage';
 import type { Banc } from './banc.testkit';
 
 /** Le banc d'un colon Or 1 à l'interlude, au Nouveau Monde quand `nouveauMonde`, un placement et une planque déposés. */

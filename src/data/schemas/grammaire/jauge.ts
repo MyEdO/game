@@ -4,7 +4,8 @@ import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { nommerChamps } from './meta';
 import { structureDuDomaine } from './interne/domaine';
 import { raffinementDeCatalogue, ref } from './ref';
-import { enumNomme, sourceRefSchema } from './valeurs';
+import { enumNomme } from './valeurs/enums';
+import { sourceRefSchema } from './valeurs/source';
 
 /** Ce que la partie constate à un lieu chaque période d'une jauge de lieu (`noyau/humeurDesLieux.ts`), et d'un chef, d'un poste ou d'une compagnie (`noyau/viesDesChefs.ts`).
  *  EERC 103 l.13 ; EERC 108 l.5-39 ; AA 04 l.32 ; MyEdO/game#7711 */

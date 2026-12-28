@@ -12,7 +12,7 @@ import {
   flowFromEffects,
 } from '../engine/flowCore';
 import { ouiOuNon } from './noeudDeChoix';
-import { estOpDePx } from '../engine/faitsDOp';
+import { estOpDePx } from '../engine/famillesDOps';
 import { catalogueDu } from '../engine/catalogueDu';
 import { finDEffet, removeActiveEffects } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
@@ -20,7 +20,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { pxDuBareme } from '../engine/modeleDeProgression';
 import { nomDe } from '../engine/nom';
 import { estPersonnageJoueur } from '../engine/relations';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { optionsContreUnDestin } from '../engine/optionsDeCreation';
 import { varierLaReserve } from '../engine/talentEffects';
 import type { Combatant } from '../engine/types';
@@ -32,7 +32,9 @@ import { pluriel, t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import { purposeDeLaCascadeEnCours, pushStep } from './cascade';
-import { applyEffects, contexteDuPorteur, jouerFlowEntier, runFlow } from './combatEffects';
+import { applyEffects, runFlow } from './effets/effets';
+import { contexteDuPorteur } from './effets/objectifs';
+import { jouerFlowEntier } from './effets/marche';
 import { journaliser } from './combatLog';
 import { effectifDeLaCompagnie, membreParId, membresDeLaCompagnieDuGroupe, porteurDuFlow } from './compagnies';
 import { memeCleDObjectif, type Jeu, type Objective, type PorteurDObjectif } from './etat';
@@ -42,7 +44,7 @@ import { defuntsDesJoueurs } from './instructionDeDestinee';
 import { ecrireActeur } from './monde/combatants';
 import { ambitionsDeLaPartie } from './monde/resolveursDuNarratif';
 import { ambitionAccomplie, ambitionsDuPorteur, duPorteur, recoitEnPropre, sorteDe, sorteOuverte, sousLeCoeurDe } from './partyFlow';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { choiceStep } from './rollSeam';
 import { joueurDe, ouvrirLeDroit, partDuSuccesseur, transmettre } from './succession';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -190,7 +192,7 @@ export function proposerLesReprises(get: Get, set: Set): void {
     if (!heros) continue;
     set({ succession: { ...s.succession, droits: s.succession.droits.map((d) => (d === droit ? { ...droit, offerte: true as const } : d)) } });
     const cc = contexteDuPorteur(s, { heros: heros.id });
-    const ambitions = droit.ambitions.map((id) => garanti(ambitionsDeLaPartie(s.campaignNarratif, cat).get(id), id, 'Ambition de la partie')).filter((a) => sorteOuverte(sorteDe(a, s, { heros: heros.id }), coeur, cc, cat) && !!cc && !a.etapes.every((e) => e.quand && evalCondition(e.quand, cc, cat)));
+    const ambitions = droit.ambitions.map((id) => garanti(ambitionsDeLaPartie(s.campaignNarratif, cat).get(id), id, 'Ambition de la partie')).filter((a) => sorteOuverte(sorteDe(a, s, { heros: heros.id }), coeur, cc, cat) && !!cc && !a.etapes.every((e) => e.when && evalCondition(e.when, cc, cat)));
     if (!ambitions.length) continue;
     const heritage = flowFromEffects(ambitions.map((a) => ({ type: 'poserAmbition' as const, ambitionId: a.id })));
     jouerFlowEntier(runFlow(get, set, {

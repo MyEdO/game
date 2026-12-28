@@ -5,7 +5,8 @@ import { poserLaCarriere } from '../engine/advancement';
 import { createHero } from '../engine/character';
 import { makeRNG, rollDice } from '../engine/dice';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recevoirLObjet } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recevoirLObjet } from '../engine/items/reception';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { actorStatus } from '../engine/social';
 import type { Combatant } from '../engine/types';
@@ -14,7 +15,7 @@ import { avecLaPosition } from './compagnies';
 import { prendreLeGain } from './gainDesRevenus';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { DEUX_JETS } from './rollSeam';
-import { deDuGain, gainAuTotal, revenusAPrendre } from './verdictsDInterlude';
+import { deDuGain, gainAuTotal, revenusAPrendre } from './verdictsDInterlude/revenus';
 
 const cat = catalogueDuBanc();
 const heros = (careerId: string, speciesId = 'nains'): Combatant => createHero({ idNeuf: idsDeTest, speciesId, careerId, label: 'H', seed: 5, id: 'h' }, cat);

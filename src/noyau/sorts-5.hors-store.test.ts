@@ -7,7 +7,9 @@ import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrir
 import { draineCascade } from './cascade.testkit';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { advanceTurn, applyCast, commitPlacedZone } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyCast } from './combat/resolutionDuSort';
+import { commitPlacedZone } from './combat/lancement';
 import { castTargetBlock } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
@@ -23,7 +25,8 @@ import { dissipateSpell } from '../engine/dispel';
 import { peutGagnerLElan } from '../engine/elan';
 import { apercoit } from '../engine/perception';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { campOf } from '../engine/relations';
 import { applyOps } from '../engine/ops';
@@ -285,7 +288,7 @@ describe('la Magie de village et la Sorcellerie', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6), pion('loin', 'ennemi', 20)]);
     lancer(b, 'bonne-volonte', { centre: { x: 5, y: 5 } });
     const recus = (id: string) => (lu(b, id).passifsProjetes ?? []).flatMap(({ op }) => (op.op === 'tantQue' ? op.passive : [op]));
-    expect(recus('e')).toEqual([{ op: 'testMod', amount: 10, characteristic: 'sociabilite' }, { op: 'immunitePsy', psych: ['animosite', 'haine'] }]);
+    expect(recus('e')).toEqual([{ op: 'testMod', amount: 10, characteristic: 'sociabilite' }, { op: 'immunitePsy', psychTypes: ['animosite', 'haine'] }]);
     expect(recus('loin')).toEqual([]);
   });
 

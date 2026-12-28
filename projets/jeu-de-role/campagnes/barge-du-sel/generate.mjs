@@ -25,7 +25,7 @@ export function build() {
 /** Poste d'artillerie ARMÉ (#241) : le `poste()` doté de son coffre (`coffre`, chaque munition du catalogue par son id, sa
  *  quantité) et de sa munition choisie, la première. MDG 12 l.412-426 */
 function armedPoste(trappingId, side, coffre) {
-  return { ...poste(trappingId, side), ammo: coffre, selectedAmmo: { id: Object.keys(coffre)[0] } };
+  return { ...poste(trappingId, side), munitions: coffre, selectedAmmo: { id: Object.keys(coffre)[0] } };
 }
 
 /** Entité-COQUE brute (chemin `entities` du MapSpec, JAMAIS normalisée par `creatureId`) — une coque
@@ -118,7 +118,7 @@ scenes.push(scene({
         {
           type: 'setVessel', navire: { id: 'loup-imperial' }, label: 'La Louve grise',
           morale: 70, hullCurrent: 120, hullMax: 120,
-          crew: [{ roleId: 'vigie', count: 1 }, { roleId: 'artilleur', count: 2 }, { roleId: 'mousse', count: 27 }],
+          crew: [{ role: 'vigie', count: 1 }, { role: 'artilleur', count: 2 }, { role: 'mousse', count: 27 }],
         },
         OBJ("Convoyer le sel à l’îlot", "Convoyer le sel jusqu'à l'îlot, malgré les pirates qui infestent la route."),
         { type: 'journal', desc: "La Louve grise appareille, la cale pleine de sel, trente matelots à son bord — son canon servi, poudre et boulets en soute." },

@@ -4,17 +4,16 @@ import { engage } from '../engine/engagement';
 import type { Combatant } from '../engine/types';
 import { fenetreADessiner } from '../hote/gestes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { fuirSousLeCoup } from './laissezPasser.testkit';
+import { etapeTenue, fuirSousLeCoup, prendreLaVoie, voiesOffertes } from './rompreLeContact.testkit';
 import { campGain } from './combat/advantagePool';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { composerLeJeu } from '../hote/catalogue';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const SORT = 'embrasser-son-destin';
-const CHOIX = 'jetRegler@incantation#choixDeCibles';
-const FUIR = 'jetRegler@desengagement#fuir';
-const AVANTAGE = 'jetRegler@desengagement#sacrifier';
-const ESQUIVE = 'jetLancer@desengagement';
+const CHOIX = 'jetRegler@cascade#choixDeCibles';
 
 function ouvrirLeCombat() {
   const lanceur = combattantDeTest({
@@ -51,11 +50,11 @@ function ouvrirLeCombat() {
 
 const gesteOffert = (banc: Banc, cle: string) => fenetreADessiner(banc.getState())?.gestes.find((geste) => geste.cle === cle);
 
-function jeterLIncantation(banc: Banc): void {
+function incanterAu13(banc: Banc): void {
   const { getState: jeu } = banc;
-  jeu().jetLancer('incantation');
-  jeu().jetImposerLeResultat('incantation', 13);
-  expect(jeu().pendingCast?.result?.cast).toBe(true);
+  jeterLIncantation(jeu());
+  jeu().jetImposerLeResultat('cascade', 13, idDeLIncantation(jeu()));
+  expect(incantationEnCours(jeu())?.result?.cast).toBe(true);
 }
 
 function resoudreLeCalme(banc: Banc, cible: Combatant, de: number, success: boolean): void {
@@ -82,12 +81,12 @@ function lancerSurLesEnnemis(combat: ReturnType<typeof ouvrirLeCombat>): void {
       { valeur: 'ennemis', libelle: 'Ennemis', refus: null },
     ],
   });
-  jeu().jetRegler('incantation', 'choixDeCibles', 'ennemis');
-  jeterLIncantation(banc);
+  jeu().jetRegler('cascade', 'choixDeCibles', 'ennemis', idDeLIncantation(jeu()));
+  incanterAu13(banc);
   expect(gesteOffert(banc, CHOIX)?.ouvert).toBe(false);
-  jeu().jetRegler('incantation', 'choixDeCibles', 'allies');
-  expect(jeu().pendingCast?.choixDeCibles).toBe('ennemis');
-  jeu().jetValider('incantation');
+  jeu().jetRegler('cascade', 'choixDeCibles', 'allies', idDeLIncantation(jeu()));
+  expect(incantationEnCours(jeu())?.choixDeCibles).toBe('ennemis');
+  jeu().jetValider('cascade');
 
   expect(jeu().pendingCascade?.participants.filter((etape) => etape.kind === 'testDeclenche').map((etape) => etape.actorId))
     .toEqual([rate.id, reussit.id]);
@@ -143,16 +142,13 @@ describe('Embrasser son destin (VDM 09 l.342-354)', () => {
     engage(rate, allie);
     campGain(jeu, rate, 2, 'contenu');
     jeu().rompreLEngagement();
-    expect(jeu().pendingDisengage).toMatchObject({ canSacrifice: true, canFuir: false });
-    expect(gesteOffert(banc, FUIR)).toMatchObject({ ouvert: false });
-    expect(gesteOffert(banc, AVANTAGE)).toMatchObject({ ouvert: true, raison: null });
-    expect(gesteOffert(banc, ESQUIVE)).toMatchObject({ ouvert: true, raison: null });
-    jeu().jetRegler('desengagement', 'fuir', true);
-    expect(jeu().pendingDisengage?.phase).toBe('choix');
+    expect(voiesOffertes(jeu())).toEqual({ sacrifier: null, esquive: null, fuir: expect.objectContaining({ motif: expect.any(String) }) });
+    jeu().jetRegler('cascade', 'choix', 'fuir', etapeTenue(jeu(), 'desengagement')!.id);
+    expect(etapeTenue(jeu(), 'desengagement')?.chosen).toBeUndefined();
     expect(jeu().refus?.raison).toBeTruthy();
 
-    jeu().jetRegler('desengagement', 'sacrifier', true);
-    expect(jeu().pendingDisengage).toBeNull();
+    prendreLaVoie(jeu, 'sacrifier');
+    expect(jeu().pendingCascade).toBeNull();
     expect(rate.advantage).toBe(0);
     expect(rate.engagedWith).toEqual([]);
     const horsZone = { x: 7, y: 4, z: 1 };
@@ -160,8 +156,8 @@ describe('Embrasser son destin (VDM 09 l.342-354)', () => {
     expect(rate.pos).toEqual(horsZone);
     engage(rate, allie);
     jeu().rompreLEngagement();
-    expect(gesteOffert(banc, FUIR)).toMatchObject({ ouvert: false });
-    jeu().jetAnnuler('desengagement');
+    expect(voiesOffertes(jeu())?.fuir).not.toBeNull();
+    jeu().jetAnnuler('cascade');
 
     for (const restant of [3, 2, 1]) {
       passerUnRound(banc);
@@ -174,9 +170,9 @@ describe('Embrasser son destin (VDM 09 l.342-354)', () => {
     expect(jeu().battle!.order[jeu().battle!.turn]).toBe(rate.id);
     engage(rate, allie);
     jeu().rompreLEngagement();
-    expect(gesteOffert(banc, FUIR)).toMatchObject({ ouvert: true, raison: null });
+    expect(voiesOffertes(jeu())?.fuir).toBeNull();
     fuirSousLeCoup(jeu);
-    expect(jeu().pendingDisengage?.phase).toBe('fuir');
+    expect(jeu().battle!.log.some((l) => l.kind === 'fuite' && l.actorId === rate.id), 'la Fuite se joue').toBe(true);
   });
 
   it('sur les alliés, ne fait pas jouer de Test de Calme aux ennemis proches', () => {
@@ -184,11 +180,11 @@ describe('Embrasser son destin (VDM 09 l.342-354)', () => {
     const jeu = banc.getState;
     jeu().incanterLeSort(lanceur.id, SORT);
     expect(gesteOffert(banc, CHOIX)).toMatchObject({ ouvert: true });
-    jeu().jetRegler('incantation', 'choixDeCibles', 'allies');
-    jeterLIncantation(banc);
-    jeu().jetValider('incantation');
+    jeu().jetRegler('cascade', 'choixDeCibles', 'allies', idDeLIncantation(jeu()));
+    incanterAu13(banc);
+    jeu().jetValider('cascade');
 
-    expect(jeu().pendingCast).toBeNull();
+    expect(incantationEnCours(jeu())).toBeNull();
     expect(jeu().pendingCascade).toBeNull();
     expect(effetDeFuite(banc, rate)).toBeUndefined();
     expect(effetDeFuite(banc, reussit)).toBeUndefined();

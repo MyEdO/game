@@ -1,6 +1,6 @@
 import type { IconFamily } from '../types';
 
-/* Famille « meteo » : la météo du jour d'un trajet (`Weather`, `src/data/schemas/defs/weather.ts`), en pictogramme
+/* Famille « meteo » : la météo du jour d'un trajet (`Weather`, `src/data/schemas/defs/voyage/weather.ts`), en pictogramme
    devant sa ligne dans l'objet du temps du voyage. Charte de dessin : voir defs/action.ts. */
 
 const K = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';

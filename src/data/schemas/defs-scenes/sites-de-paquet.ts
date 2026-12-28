@@ -6,7 +6,7 @@
  * Sites, dans l'ordre du document :
  *  - scène : `when` des déclencheurs et des choix de dialogue ; chaque RACINE de Flow (`racinesDeFlow` :
  *    déclencheurs, actions d'entité, choix de dialogue, `onVictory`) et l'arbre entier par `walkFlow` —
- *    `condition` des `si`, `gate` et `difficultyBy[].cond` des `test`, feuilles `effet`, leur `quand`, les `when` des
+ *    `condition` des `si`, `when` et `difficultyBy[].when` des `test`, feuilles `effet`, leur `when`, les `when` des
  *    cadres de leur `intrigue`, et les Flows qu'elles PORTENT (`carriedFlows`) ; `crossTest` des zones d'effet ;
  *  - carte du monde : `when` des lieux, de leurs établissements, des offres de ceux-ci et des routes, Flow des offres
  *    et de ce que rapporte un lieu, Effects des péripéties de route ;
@@ -77,17 +77,17 @@ function pousseCondition(out: Sortie, v: unknown, chemin: Chemin, ou: Ou): void 
   if (estObjet(v)) out.conditions.push({ chemin, ...ou, condition: v });
 }
 
-/** Sites d'un `FlowTest` : son `gate` et chaque `difficultyBy[].cond`. */
+/** Sites d'un `FlowTest` : son `when` et chaque `difficultyBy[].when`. */
 function sitesDeTest(test: unknown, chemin: Chemin, ou: Ou, out: Sortie): void {
   const t = objet(test);
-  pousseCondition(out, t.gate, [...chemin, 'gate'], ou);
-  liste(t.difficultyBy).forEach((d, k) => pousseCondition(out, objet(d).cond, [...chemin, 'difficultyBy', k, 'cond'], ou));
+  pousseCondition(out, t.when, [...chemin, 'when'], ou);
+  liste(t.difficultyBy).forEach((d, k) => pousseCondition(out, objet(d).when, [...chemin, 'difficultyBy', k, 'when'], ou));
 }
 
 function sitesDEffet(effet: unknown, chemin: Chemin, ou: Ou, out: Sortie): void {
   if (!estObjet(effet)) return;
   out.effets.push({ chemin, ...ou, effet });
-  pousseCondition(out, effet.quand, [...chemin, 'quand'], ou);
+  pousseCondition(out, effet.when, [...chemin, 'when'], ou);
   liste(objet(effet.intrigue).cadres).forEach((c, i) => pousseCondition(out, objet(c).when, [...chemin, 'intrigue', 'cadres', i, 'when'], ou));
   for (const porte of carriedFlows(effet)) sitesDeFlow(porte.flow, [...chemin, ...porte.chemin], ou, out);
 }
@@ -99,7 +99,7 @@ function sitesDeFlow(flow: Flow<unknown>, chemin: Chemin, ou: Ou, out: Sortie): 
       case 'effet': return sitesDEffet(noeud.effet, [...ici, 'effet'], ou, out);
       case 'si': return pousseCondition(out, noeud.condition, [...ici, 'condition'], ou);
       case 'test': return sitesDeTest(noeud.test, [...ici, 'test'], ou, out);
-      case 'choix': return noeud.options.forEach((o, i) => pousseCondition(out, o.quand, [...ici, 'options', i, 'quand'], ou));
+      case 'choix': return noeud.options.forEach((o, i) => pousseCondition(out, o.when, [...ici, 'options', i, 'when'], ou));
       case 'repartition': return pousseCondition(out, noeud.parmi, [...ici, 'parmi'], ou);
       case 'sequence':
       case 'pourChaque':
@@ -126,7 +126,7 @@ export function sitesDeLaScene(scene: unknown, chemin: Chemin = []): SitesDuPaqu
     const ou = { lieu: `${nom} › dialogue ${id}`, porteur: { liste: 'dialogues' as const, id } };
     liste(objet(d).reprises).forEach((r, j) => pousseCondition(out, objet(r).when, [...chemin, 'dialogues', i, 'reprises', j, 'when'], ou));
     liste(objet(d).nodes).forEach((n, j) =>
-      liste(objet(n).choices).forEach((c, k) => pousseCondition(out, objet(c).when, [...chemin, 'dialogues', i, 'nodes', j, 'choices', k, 'when'], ou)),
+      liste(objet(n).choix).forEach((c, k) => pousseCondition(out, objet(c).when, [...chemin, 'dialogues', i, 'nodes', j, 'choix', k, 'when'], ou)),
     );
   });
   for (const r of racinesDeFlow(scene))
@@ -182,7 +182,7 @@ export function sitesDuNarratifDuPaquet(narratif: unknown, chemin: Chemin = []):
   liste(objet(narratif).clotures).forEach((c, i) =>
     pousseCondition(out, objet(c).when, [...chemin, 'clotures', i, 'when'], { lieu: `narratif › fin « ${idDe(objet(c))} »`, porteur: { liste: 'clotures', id: idDe(objet(c)) } }));
   liste(objet(narratif).ambitions).forEach((a, i) => liste(objet(a).etapes).forEach((e, j) =>
-    pousseCondition(out, objet(e).quand, [...chemin, 'ambitions', i, 'etapes', j, 'quand'], { lieu: `narratif › Ambition « ${idDe(objet(a))} »`, porteur: { liste: 'ambitions', id: idDe(objet(a)) } })));
+    pousseCondition(out, objet(e).when, [...chemin, 'ambitions', i, 'etapes', j, 'when'], { lieu: `narratif › Ambition « ${idDe(objet(a))} »`, porteur: { liste: 'ambitions', id: idDe(objet(a)) } })));
   liste(objet(narratif).origines).forEach((x, i) => {
     const o = objet(x);
     const ici = [...chemin, 'origines', i];

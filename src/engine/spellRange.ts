@@ -9,7 +9,7 @@ import {
   type NoeudDeRepartition,
   spellOps,
 } from './flowCore';
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 /** Portée d'un sort — d'OÙ il peut être lancé (`spellRangeSchema`, `data/schemas/grammaire/sort.ts`). */
 export type SpellRange = NonNullable<SpellData['range']>;
@@ -35,7 +35,7 @@ export function vortexDuSort(effects: unknown): VortexAleatoire | undefined {
 /** La répartition des effets `effects` d'un Sort qui désigne les cibles de ses Zones d'Effet : celle sans effets propres.
  *  VDM 07 l.465 */
 export function groupesDuSort(effects: unknown): NoeudDeRepartition | undefined {
-  for (const n of opsRetenues(effects, (o) => o.kind === 'repartition' && o.effets === undefined)) return n as NoeudDeRepartition;
+  for (const n of opsRetenues(effects, (o) => o.kind === 'repartition' && o.effects === undefined)) return n as NoeudDeRepartition;
   return undefined;
 }
 

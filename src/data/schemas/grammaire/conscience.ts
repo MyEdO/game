@@ -1,10 +1,10 @@
-/** La Conscience professionnelle d'un employé, portée par les rangées de sa table (`rangeeDeConsequence`, `defs/tables.ts`).
+/** La Conscience professionnelle d'un employé, portée par les rangées de sa table (`rangeeDeConsequence`, `defs/regles/tables.ts`).
  *  AA 09 l.450-471 ; MyEdO/game#7472 */
 import { z } from 'zod';
 import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
 import { REGIMES_DU_MONDE } from './mecanique/regimes';
 import { nommerChamps } from './meta';
-import { difficultySchema } from './valeurs';
+import { difficultySchema } from './valeurs/difficulte';
 
 /** Ce qu'une rangée de Conscience professionnelle change au travail d'un employé (`conscienceDe`, `engine/gages.ts`) :
  *  `paiePct`, sa paie en centièmes du barème ; `absent`, il ne vient pas ; `sedentaire`, il ne voyage pas ; `bacle`, le

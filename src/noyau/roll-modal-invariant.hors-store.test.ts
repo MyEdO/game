@@ -29,16 +29,16 @@ import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 let silence = false;
 
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { openRoundEndCascade } from './combat/enchainement';
+import { openRoundEndCascade } from './combat/passageDuTour';
 import { openCombatEndCascade } from './combat/finDeCombat';
 import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { firedWeapon } from './combat/arme';
 import { resolveAttack } from './combat/resolution';
 import { attackerFumbled } from './combat/focalisation';
-import { ouvrirLaDefense } from './defenseReactive.testkit';
+import { ouvrirLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { gainCorruption } from './corruptionFlow';
 import { createHero } from '../engine/character';
-import { buildWeapon } from '../engine/items';
+import { buildWeapon } from '../engine/items/arme';
 import { seedBattleRng } from './battleRng';
 import { COND, poserLEtat, projeterLesEtats } from '../engine/conditions';
 
@@ -46,6 +46,8 @@ import { testScene } from '../scenes/test-fixture';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaquePosee } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -78,9 +80,7 @@ const codeDuCombat = () => readCorpus(['src/noyau/combat']).map(({ text }) => st
 const SRC: Record<string, string> = {
   get combat() { return codeDuCombat(); },
   combatManeuvers: readCode('../noyau/combatManeuvers.ts'),
-  corruptionFlow: readCode('../noyau/corruptionFlow.ts'),
   roundHooks: readCode('../noyau/combat/roundHooks.ts'),
-  turnHooks: readCode('../noyau/combat/turnHooks.ts'),
   testDeclenche: readCode('../noyau/combat/triggeredTest.ts'),
   triggeredEffects: readCode('../noyau/triggeredEffects.ts'),
 };
@@ -121,13 +121,11 @@ const SURFACING: { file: keyof typeof SRC; fn: string; pred: RegExp }[] = [
   { file: 'combat', fn: 'applySurprise', pred: /surfaceDuJet/ }, // #1262 V1 lot 5c : le guetteur d'un autre siège entre dans la bande
   { file: 'combat', fn: 'eprouverLApproche', pred: /surfaceDuJet/ }, // #1262 V1 lot 5c : idem pour le craintif
   { file: 'combat', fn: 'openRoundEndCascade', pred: /collectHeroRoundEndUpkeep/ },
-  { file: 'roundHooks', fn: 'collectHeroRoundEndUpkeep', pred: /surfaceDuJet[^]*aSonPilote/ }, // #1262 V1 lot 2 ; #5385
+  { file: 'roundHooks', fn: 'collectHeroRoundEndUpkeep', pred: /attendSonPorteur/ }, // #1262 V1 lot 2 ; #5385
   { file: 'roundHooks', fn: 'aSonPilote', pred: /surfaceDuChoix/ }, // #5385 : la SURFACE, porteur en action ; #7854
-  { file: 'turnHooks', fn: 'resolveActGates', pred: /surfaceDuJet/ }, // #1262 V1 : la SURFACE, pas l'affordance locale
   { file: 'testDeclenche', fn: 'resolveFlowTest', pred: /surfaceDuJet/ }, // #1262 V1 lot 3 : la SURFACE, pas l'affordance locale
   { file: 'testDeclenche', fn: 'resolveFlowChoice', pred: /surfaceDuChoix/ }, // #1262 V1 lot 3 : décider revient au siège du décideur ; #7854
   { file: 'triggeredEffects', fn: 'exercerSurLaCible', pred: /surfaceDuJet/ }, // #1262 V1 lot 2 (voie `deferInteractiveTest`) + lot 3 (l'opt-in)
-  { file: 'corruptionFlow', fn: 'recevoirLaCorruption', pred: /tenuParUnHumain/ }, // #1426 : la SURFACE, pas l'affordance locale
 ];
 
 /** Sites AUTORISÉS à faire jouer une défense (jet du défenseur / choix de sa meilleure défense RAW à
@@ -137,8 +135,8 @@ const DEFENDER_ROLL_SITES = new Set([
   'resolveAttack',        // repli non surfacé seulement (`defenseSurfaced` → undefined / defense:'none')
   'defenseAutoDuTir',     // repli non surfacé du tir, partagé par `resolveAttack` et `resolveDualSecond` (`defenseSurfaced` → undefined)
   'maybeOpenDefense',     // OUVRE la fenêtre (chemin instantané : IA, gratuites, balayage)
-  'openSurfacedDefense',  // OUVRE la fenêtre (chemin piloté : jetValider('attaque'))
-  'resolveDualSecond',    // repli non surfacé seulement (2ᵉ frappe, LDB 10 l.773 ; surfacé → `jetValider('attaque')` interpose, #998)
+  'openSurfacedDefense',  // OUVRE la fenêtre (chemin piloté : la validation de l'attaque)
+  'resolveDualSecond',    // repli non surfacé seulement (2ᵉ frappe, LDB 10 l.773 ; surfacé → la validation de l'attaque interpose, #998)
 ]);
 /** Les chemins d'attaque hors du geste d'attaque : tous passent par la couture du coup (#989, #1474). */
 const PORTEURS_DE_COUP = ['runCleaveChain', 'applyTalentFreeAttack', 'doAttack', 'jouerLeTirRapide'];
@@ -195,7 +193,7 @@ function freshCombat() {
   enemies.slice(1).forEach((e) => (e.dead = true)); // une seule source ennemie
   H.pos = { x: 10, y: 10 };
   E.pos = { x: 20, y: 20 };
-  set({ battle: { ...b }, pendingCascade: null, pendingDefense: null, pendingLogQueue: [], net: { ...get().net, gmSeat: undefined } });
+  set({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [], net: { ...get().net, gmSeat: undefined } });
   return { H, E };
 }
 
@@ -316,7 +314,7 @@ describe('Surfaçage « remonte-à-un-humain » — flip local (c)', () => {
     expect(get().pendingCascade, 'ennemi IA → jamais de cascade').toBeNull();
   });
 
-  it('la Maladresse d’un ENNEMI conduit (MJ) REMONTE en cascade via jetValider@attaque (pas perdue — risque #2 du plan)', () => {
+  it('la Maladresse d’un ENNEMI conduit (MJ) REMONTE en cascade via jetValider (pas perdue — risque #2 du plan)', () => {
     const { H, E } = freshCombat();
     E.pos = { x: 10, y: 10 }; H.pos = { x: 11, y: 10 }; // adjacents (mêlée)
     E.weapons = [buildWeapon({ label: 'Épée', attackKind: 'arme', damage: { plusBF: true, flat: 4 }, uid: 'epee' })];
@@ -332,13 +330,12 @@ describe('Surfaçage « remonte-à-un-humain » — flip local (c)', () => {
     expect(seed, 'une graine de Maladresse existe').toBeGreaterThan(0);
     seedBattleRng(seed);
     const r = resolveAttack(get, E, H, firedWeapon(findTrappingById, get().scene, E, H, undefined, get().battle?.combatants), jeterLeD100)!; // résultat de Maladresse RÉEL (pas fabriqué)
-    set({ pendingAttack: { passe: PASSE, attackerId: E.id, targetId: H.id, location: r.res.location ?? null, result: r.res, defenseEnv: r.defenseEnv, weaponUid: E.weapons[0].uid } });
-    get().jetValider('attaque');
-    // La défense du héros est SURFACÉE (#989) : `jetValider('attaque')` interpose SA fenêtre — le héros défend,
+    set({ ...attaquePosee({ passe: PASSE, attackerId: E.id, targetId: H.id, location: r.res.location ?? null, result: r.res, defenseEnv: r.defenseEnv, weaponUid: E.weapons[0].uid }) });
+    get().jetValider('cascade');
+    // La défense du héros est SURFACÉE (#989) : la validation de l'attaque interpose SA fenêtre — le héros défend,
     // PUIS l'application reprend et la Maladresse de l'ennemi conduit remonte au nom de l'ennemi.
-    expect(get().pendingDefense?.defenderId, 'la défense du héros s’interpose').toBe(H.id);
-    get().jetLancer('defense');
-    get().jetValider('defense');
+    expect(defenseEnCours(get())?.defenderId, 'la défense du héros s’interpose').toBe(H.id);
+    jouerLaDefense(get);
     const c = get().pendingCascade;
     expect(c?.participants.some((s) => s.kind === 'jetDeMaladresse' && s.actorId === E.id), 'la Maladresse de l’ennemi conduit REMONTE au nom de l’ennemi').toBe(true);
   });

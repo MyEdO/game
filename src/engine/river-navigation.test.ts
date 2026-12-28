@@ -19,7 +19,7 @@ const de = { n: 1, sides: 10 };
 const tirage = { dice: de };
 const effet = { arriere: {}, cote: {}, contraire: {} };
 const catVent = catalogueDeTest({
-  'books.json': [{ id: source.book, type: 'books', label: 'Navigation de test', abbr: 'TEST', language: 'VF', folder: null }],
+  'books.json': [{ id: source.book, type: 'books', label: 'Navigation de test', abbr: 'TEST', langue: 'VF', folder: null }],
   'river-navigation.json': {
     type: 'river-navigation', id: 'fleuve-de-test', label: 'Navigation de test', source,
     windForces: { die: de, entries: ['calme', 'leger', 'modere', 'fort', 'tres-fort'].map((id, i) => ({
@@ -45,10 +45,10 @@ const catPerils = catalogueDeTest({
     type: 'river-perils',
     label: 'Dangers du fleuve de test',
     perils: [
-      { id: 'debris', label: 'Débris', kind: 'navigation', onFail: { hullHits: 2, damagePerHit: 10 }, ref: 'MSRC 07 l.125', source },
+      { id: 'debris', label: 'Débris', kind: 'navigation', echec: { hullHits: 2, damagePerHit: 10 }, ref: 'MSRC 07 l.125', source },
       { id: 'rochers', label: 'Rochers', kind: 'perception', onHit: { hullDamage: 15, holeChancePct: 50, echouageChancePct: 20 }, ref: 'MSRC 07 l.140', source },
       { id: 'barrage', label: 'Barrage', kind: 'obstacle',
-        obstacle: { endurance: tirage, enduranceMult: 10, wounds: { dice: { n: 2, sides: 10 } }, ramDamage: 10 },
+        obstacle: { endurance: tirage, enduranceMult: 10, blessures: { dice: { n: 2, sides: 10 } }, ramDamage: 10 },
         ref: 'MSRC 07 l.128', source },
       { id: 'eaux-peu-profondes', label: 'Eaux peu profondes', kind: 'perception',
         onHit: { hullDamage: 5, echouageChancePct: 40 }, ref: 'MSRC 07 l.144', source },
@@ -139,7 +139,7 @@ describe('Critiques de bateau (l.72-94)', () => {
 
 describe('Dangers de rivière (l.119-166)', () => {
   it('résout le danger par id dans le catalogue reçu et rend une fiche absente indéfinie', () => {
-    expect(findRiverPeril('debris', catPerils)?.onFail).toEqual({ hullHits: 2, damagePerHit: 10 });
+    expect(findRiverPeril('debris', catPerils)?.echec).toEqual({ hullHits: 2, damagePerHit: 10 });
     expect(findRiverPeril('eaux-peu-profondes', catPerils)?.onHit).toEqual({ hullDamage: 5, echouageChancePct: 40 });
     expect(findRiverPeril('debris', catVent)).toBeUndefined();
   });

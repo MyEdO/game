@@ -10,15 +10,14 @@ import {
   skills,
   symptomLabel,
   type QualiteDeRepos,
-  verbeDeJetDe,
   type GesteDuJeu,
   estOperation,
   soinAEngager,
   gesteDeSoins,
-  brouillonTenu,
+  soinDeLInfirmerie,
   refusDuPatient,
   VERBE_DE_CHOIX,
-  VERBE_DE_REGLAGE,
+  VERBE_DE_VALIDATION,
   VERBE_DE_SORTIE,
   type Jeu,
   peutTenter,
@@ -53,7 +52,7 @@ export const nomDeMaladie = (id: string): string => diseaseLabel(id);
 export const maladies = (c: Combatant): { id: string; label: string; phase: NonNullable<Combatant['diseases']>[number]['phase']; reste?: string; symptomes: string[] }[] =>
   (c.diseases ?? []).map((d) => ({
     id: d.id, label: diseaseLabel(d.id), phase: d.phase, ...(d.phase === 'sequelle' || d.tempsDus ? {} : { reste: d.phase === 'active' && sansEcheance(d) ? formatDiseaseTime('jusquAuTraitement') : clockLabel(d.minutesLeft) }),
-    symptomes: d.symptoms.map((s) => symptomLabel(s.symptomId)),
+    symptomes: d.symptoms.map((s) => symptomLabel(s.symptom)),
   }));
 
 /** La Corruption portée face à son seuil (`corruptionThreshold`, LDB 19 l.80), et les mutations subies par libellé. */
@@ -68,7 +67,7 @@ export const sequelles = (c: Combatant): { label: string; jours?: number; chirur
 /** Le héros peut-il tenter la Guérison ? LDB 09 l.30 */
 export const saitSoigner = (c: Combatant): boolean => peutTenter(c, { skill: { id: HEAL_SKILL } });
 
-/** L'acte que l'infirmerie du noyau jouerait : le soigneur et le patient qu'elle retient, l'acte du brouillon et la cible
+/** L'acte que l'infirmerie du noyau jouerait : le soigneur et le patient qu'elle retient, l'acte qu'elle ouvrirait et la cible
  *  de son Test de Guérison (`target`, Soutien et Difficulté de l'acte compris). Sinon
  *  `refus` : l'infirmerie refusée, le soin confié par le noyau à un autre que le soigneur choisi, ou une opération. */
 export type VerdictDuSoin = { soigneur: string; patient: string; acte: HealMode; cible: number } | { refus: string };
@@ -77,13 +76,13 @@ export type VerdictDuSoin = { soigneur: string; patient: string; acte: HealMode;
  *  sur un refus. */
 export type IssueDuSoin = { groupe: Combatant[]; journal: string[] } & VerdictDuSoin;
 
-/** Le soin que la fenêtre de l'infirmerie tiendrait sur son brouillon, sans ouvrir de partie ni tirer de dé, ou son refus : celui
+/** Le soin que l'infirmerie ouvrirait, sans ouvrir de partie ni tirer de dé, ou son refus : celui
  *  des Blessures quand il ne reste qu'un objet à engager, que le soin en route n'engage pas. */
-function soinEnVue(soigneur: Combatant, patient: Combatant, monde: Parameters<typeof refusDuPatient>[0]): NonNullable<Jeu['pendingHeal']> | { refus: string } {
+function soinEnVue(soigneur: Combatant, patient: Combatant, monde: Parameters<typeof refusDuPatient>[0]): NonNullable<ReturnType<typeof soinDeLInfirmerie>> | { refus: string } {
   const refus = refusDuPatient(monde, patient.id);
   if (refus) return { refus: humanizeRefus(refus) };
-  const infirmerie = { ...monde, battle: null, medic: { patientId: patient.id }, pendingHeal: null, pendingSurgery: null };
-  const { pendingHeal: soin } = brouillonTenu(infirmerie);
+  const infirmerie = { ...monde, battle: null, medic: { patientId: patient.id } };
+  const soin = soinDeLInfirmerie(infirmerie);
   if (!soin || soinAEngager(soin)) {
     const raison = soin && refusDeLActeALInfirmerie(infirmerie, 'blessures');
     return { refus: raison ? humanizeRefus(raison) : `${patient.label} : rien à soigner.` };
@@ -99,7 +98,7 @@ function soinEnVue(soigneur: Combatant, patient: Combatant, monde: Parameters<ty
 /** Le verdict du soin que l'infirmerie tiendrait (`soinEnVue`). */
 export function verdictDuSoin(soigneur: Combatant, patient: Combatant, monde: Parameters<typeof soinEnVue>[2]): VerdictDuSoin {
   const soin = soinEnVue(soigneur, patient, monde);
-  return 'refus' in soin ? soin : { soigneur: soin.healerId, patient: soin.targetId, acte: soin.mode, cible: soin.target };
+  return 'refus' in soin ? soin : { soigneur: soin.healerId, patient: soin.targetId, acte: soin.mode, cible: soin.ligne.target };
 }
 
 /** Le soin en route se joue dans l'infirmerie de la partie, avec son soigneur effectivement choisi. LDB 09 l.30 */
@@ -116,9 +115,7 @@ export function soignerUnCompagnon(o: PartieAuGroupe, soigneur: Combatant, patie
   const offre = gesteDeSoins(etat(), patient.id);
   if (offre.refus) return { groupe: etat().party, journal, refus: humanizeRefus(offre.refus, etat().catalogue) };
   envoyer(offre.geste.verbe, offre.geste.args);
-  const soin = etat().pendingHeal;
-  if (!refus && soin && soin.healerId !== soigneur.id) envoyer(VERBE_DE_REGLAGE, ['soins', 'soigneur', soigneur.id]);
-  if (!refus && !etat().pendingHeal) refus = `${patient.label} : rien à soigner.`;
+  if (!refus && !soinDeLInfirmerie(etat())) refus = `${patient.label} : rien à soigner.`;
   if (!refus) jouerLeSoin({ partie: o.partie, envoyer, pomper, jouerDansLaFenetre });
   if (etat().medic) envoyer(VERBE_DE_SORTIE, ['infirmerie']);
   return { groupe: etat().party, journal, ...(refus ? { refus } : verdict) };
@@ -146,23 +143,22 @@ const SEUIL_DU_SOIN_DES_BLESSURES = 5;
  *  LDB 09 l.258-259 ; LDB 10 l.184 ; LDB 18 l.34 ; #5485 */
 function jouerLeSoin({ partie, envoyer, pomper, jouerDansLaFenetre }: Pick<PartieEnAuto, 'partie' | 'envoyer' | 'pomper' | 'jouerDansLaFenetre'>): void {
   const jouer = (choisi: (g: GesteDuJeu) => boolean) => { jouerDansLaFenetre(choisi); pomper(); };
-  const duJet = (flux: string, verbe: 'lancer' | 'valider') => (g: GesteDuJeu) => g.flux === flux && verbeDeJetDe(g.verbe) === verbe;
   const fermerLaPasse = () => {
+    pomper();
     for (let cle = fenetreDuJeu(partie.etat() as never)?.cle; cle && cle !== 'infirmerie'; cle = fenetreDuJeu(partie.etat() as never)?.cle) {
       jouer((g) => g.fenetre === cle);
     }
   };
   const lancerLeSoin = () => {
-    jouer(duJet('soins', 'lancer'));
-    if (partie.etat().pendingHeal) jouer(duJet('soins', 'valider'));
+    envoyer(VERBE_DE_VALIDATION, ['infirmerie']);
     fermerLaPasse();
   };
-  /** Règle l'acte et le lance, s'il s'offre (`refusDeLActeALInfirmerie`). */
+  /** Choisit l'acte et le joue, s'il s'offre (`refusDeLActeALInfirmerie`). */
   const tenter = (acte: HealMode): boolean => {
     if (refusDeLActeALInfirmerie(partie.etat(), acte)) return false;
-    envoyer(VERBE_DE_REGLAGE, ['soins', 'mode', acte]);
-    pomper();
-    if (partie.etat().pendingHeal?.mode !== acte) return false;
+    envoyer(VERBE_DE_CHOIX, ['infirmerie', 'acte', acte]);
+    const soin = soinDeLInfirmerie(partie.etat());
+    if (soin?.mode !== acte || soinAEngager(soin)) return false;
     lancerLeSoin();
     return true;
   };
@@ -177,12 +173,6 @@ function jouerLeSoin({ partie, envoyer, pomper, jouerDansLaFenetre }: Pick<Parti
   while (membresDeLaCompagnieDuGroupe(partie.etat()).some((c) => c.traitement && c.traitement.patientId === patient()?.id) && tenter('remede'));
   const opere = Boolean(partie.etat().medic?.surgery);
   while (partie.etat().medic?.surgery) {
-    if (partie.etat().pendingSurgery) {
-      jouer(duJet('chirurgie', 'lancer'));
-      jouer(duJet('chirurgie', 'valider'));
-      fermerLaPasse();
-      continue;
-    }
     const c = patient();
     const operation = partie.etat().medic?.surgery;
     if (!c || !operation) break;
@@ -191,7 +181,6 @@ function jouerLeSoin({ partie, envoyer, pomper, jouerDansLaFenetre }: Pick<Parti
     const critiqueFatale = (c.criticalWounds ?? 0) >= limiteDeCritiques(c) && c.wounds.current < DEGATS_MAX_D_UNE_PASSE;
     if (critiqueFatale || !tenter(operation.kind)) {
       envoyer(VERBE_DE_CHOIX, ['infirmerie', 'abandon', true]);
-      pomper();
       break;
     }
   }
@@ -232,7 +221,7 @@ export function soignerParUnPnj(o: PartieAuGroupe, place: Place, entite: string,
     const offert = jouerLAction(p, entite, action);
     if (offert) return offert;
     if (!refus()) p.envoyer(VERBE_DE_CHOIX, ['infirmerie', 'patient', patientId]);
-    if (!refus()) p.envoyer(VERBE_DE_REGLAGE, ['soins', 'mode', acte]);
+    if (!refus()) p.envoyer(VERBE_DE_CHOIX, ['infirmerie', 'acte', acte]);
     if (!refus()) jouerLeSoin(p);
     if (p.partie.etat().medic) p.envoyer(VERBE_DE_SORTIE, ['infirmerie']);
     return undefined;

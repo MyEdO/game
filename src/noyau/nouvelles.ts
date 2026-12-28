@@ -5,7 +5,7 @@
  */
 import type { FaitDuTour, Nouvelle } from '../engine/journal';
 import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
-import type { SujetDeNouvelle } from '../data/schemas/grammaire/valeurs';
+import type { SujetDeNouvelle } from '../data/schemas/grammaire/valeurs/enums';
 import { employeurDuGroupe, positionDuGroupe } from './compagnies';
 import type { Jeu } from './etat';
 import { estUnSecret, nommeLUn, nommeUnLieuCache } from './journal';

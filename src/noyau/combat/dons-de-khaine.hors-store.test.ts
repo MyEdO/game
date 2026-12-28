@@ -9,7 +9,8 @@ import { resolveMelee } from '../../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { poserLElan } from '../../engine/elan';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../../engine/items';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { drDesEffets, drPassifs, isOutOfAction } from '../../engine/conditions';
 import { evaluateMissile } from '../../engine/magic';
 import { drFixe } from '../../engine/tests.testkit';
@@ -24,7 +25,7 @@ import { BIBLIOTHEQUE } from '../../data/_racines-vivantes.generated';
 import { lesDesA } from '../battleRng.testkit';
 import { draineCascade } from '../cascade.testkit';
 import { donnerUnTourNeuf, reluDans } from '../combatDeTest.testkit';
-import { applyCast } from './enchainement';
+import { applyCast } from './resolutionDuSort';
 import { jouerLaManoeuvre } from './passive';
 import { cliquerSurLeCombattant } from '../combatOrParty';
 import { humanizeRefus } from '../codex/refus';
@@ -33,6 +34,7 @@ import { emptyScene } from '../monde/scene';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { sortDeTest } from '../sortDeTest.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { lancerLAttaque } from '../attaque.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 /** Le Don d'un autre dieu, à une autre ouverture : l'Avantage tenu. */
@@ -80,8 +82,8 @@ function frapper(mortel = false): void {
   g().armerLAttaque('arme');
   lesDesA(5, 10, () => {
     cliquerSurLeCombattant(g, 'E', { confirm: true });
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
   });
   finir(50);
   poserLElan(reluDans(g, H), 0);
@@ -168,7 +170,7 @@ describe('la mise à mort ouvre par la seule Compétence de Corps à corps', () 
         recomputeLoadout(h, cat());
         banc.setState({ battle: { ...g().battle! } });
         g().armerLAttaque('arme');
-        lesDesA(5, 10, () => { cliquerSurLeCombattant(g, 'E', { confirm: true }); g().jetLancer('attaque'); g().jetValider('attaque'); });
+        lesDesA(5, 10, () => { cliquerSurLeCombattant(g, 'E', { confirm: true }); lancerLAttaque(g()); g().jetValider('cascade'); });
       }
       finir(50);
     }

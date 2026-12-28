@@ -4,7 +4,7 @@ import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../battleRng';
 import { imposerLesD100 } from '../battleRng.testkit';
 import { REPLIS_DEUX_CIBLES, evaluateTest, resolveOpposed, cibleDuTest, estJete } from '../../engine/tests';
-import type { OpposedFreeze } from '../pendings';
+import type { OpposedFreeze } from '../pendings/gels';
 import type { Combatant } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { getTestPolicy } from '../../engine/testPolicy';
@@ -21,7 +21,7 @@ const catalogue = catalogueDeTest({
   'etats.json': [
     // LDB 16 l.66
     { ...etat, id: 'empetre', label: 'Empêtré', recover: {
-      characteristic: 'force', opposedBy: 'source', enjeu: 'Se libérer.', form: 'descripteur',
+      characteristic: 'force', opposedBy: 'source', stake: 'Se libérer.', form: 'descripteur',
     } },
     // LDB 16 l.90
     { ...etat, id: 'extenue', label: 'Exténué', passive: [{ op: 'testMod', amount: -10 }], perStack: true },

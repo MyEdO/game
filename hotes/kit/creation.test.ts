@@ -2,7 +2,7 @@
 // MyEdO/game#6916
 import { describe, expect, it, vi } from 'vitest';
 import { adresseDeCreation } from '../../src/engine/adresseDeCreation';
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Choix, Element, Entite, Formulaire, Jauge, Jet, Jeu, Ligne, Puce } from '../../src/hote/elements';
 import { CREATION } from './creation';
 import { CADRES, PLACES } from './ecran';

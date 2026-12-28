@@ -1,10 +1,11 @@
 /**
  * CONVERSION « révélation → étape d'AFFICHAGE de cascade » (#942 L8) — module FEUILLE : le seul
  * endroit qui sait fabriquer un `CascadeStep` à partir d'une `RevealEntry` (icône par kind, charge
- * riche portée telle quelle). À part de `combatEffects` pour
+ * riche portée telle quelle). À part de `effets/` pour
  * rester importable par les modules FEUILLE, hors du cycle store↔flux.
  */
-import type { CascadeTableDone, RevealEntry } from './pendings';
+import type { CascadeTableDone } from './pendings/cascade';
+import type { RevealEntry } from './pendings/critique';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { IconIdGenerated as IconId } from '../data/schemas/icones.generated';
 import type { FaitApplique } from '../engine/faits';

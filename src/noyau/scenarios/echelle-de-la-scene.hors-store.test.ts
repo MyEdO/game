@@ -5,7 +5,7 @@ import { testScene } from '../../scenes/test-fixture';
 import { groupeVitrineDeScenario } from '../../scenes/test-scenarios/_heros';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { distanceDeContact } from '../monde/footprint';
-import { paintHeight } from '../sceneEdit';
+import { paintHeight } from '../sceneEdit/murs';
 import { attackPlan } from '../combat/resolution';
 import { buildAiInput } from '../combat/vueIA';
 import { castTargetBlock } from '../combat/incantation';

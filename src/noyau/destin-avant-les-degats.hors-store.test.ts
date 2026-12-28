@@ -8,7 +8,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { catalogueDuDestin } from './destin.testkit';
 import { donnerUnTourNeuf, heroFaceAUnEnnemi, MELEE } from './combatDeTest.testkit';
 import { activeCombatant } from './combat/arme';
-import { maybeRunEnemyTurn } from './combat/enchainement';
+import { maybeRunEnemyTurn } from './combat/passageDuTour';
 import { imposerLesD100 } from './battleRng.testkit';
 import { frapper } from './coupHorsBataille.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -20,6 +20,8 @@ import { resetCadence, setCadence } from '../engine/cadence';
 import { OUVERTS_DU_CHOIX } from './choixDeFenetre';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense } from './defenseReactive.testkit';
 
 /** Le héros à 12 Blessures et 1 Destin face à E, au cœur `coeur`. */
 function duel(coeur: Coeur) {
@@ -95,10 +97,10 @@ describe('la touche suspendue au tour de l’IA reprend une fois : #6166', () =>
       const l0 = g().battle!.log.length;
       imposerLesD100(...Array(40).fill(21));
       maybeRunEnemyTurn(g, banc.setState);
-      banc.jusquA((s) => !!s.pendingDefense, 50);
-      g().jetLancer('defense');
-      g().jetImposerLeResultat('defense', 96);
-      g().jetValider('defense');
+      banc.jusquA((s) => !!defenseEnCours(s), 50);
+      g().jetLancer('cascade', idDeLaDefense(g()));
+      g().jetImposerLeResultat('cascade', 96, idDeLaDefense(g()));
+      g().jetValider('cascade');
       expect(g().pendingFateSave, 'chemin : la touche de E suspendue au Destin').toMatchObject({ heroId: H.id, source: 'avantLesDegats' });
       g().fenetreChoisir('destin', 'issue', issue);
       banc.jusquA((s) => activeCombatant(s.battle!)?.id === H.id, 100);

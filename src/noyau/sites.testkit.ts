@@ -11,7 +11,7 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import { adresseDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { rangeesDesSites, type RangeeDeSite } from '../data/schemas/catalogue/sites';
-import { rangee } from '../data/schemas/defs/sites';
+import { rangee } from '../data/schemas/defs/lieux/sites';
 import type { ActivityDef } from '../engine/activities';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -65,15 +65,15 @@ const ACTIVITES: ActivityDef[] = [
   activite(FOUILLES.poursuite, { ...ENJEU, tests: [...PERCEPTION], poursuite: { prises: [OBJETS.or] }, failExtenue: true } as Partial<ActivityDef>),
   activite(FOUILLES.expedition, { ...ENJEU, tests: [...PERCEPTION], poursuite: { prises: [OBJETS.plaque], expedition: true } } as Partial<ActivityDef>),
   activite(FOUILLES.assaut, { ...ENJEU, tests: [...PERCEPTION], poursuite: { prises: [OBJETS.stele], croissance: { id: 'colonie' } } } as Partial<ActivityDef>),
-  activite(FOUILLES.sansTest, { onSuccess: [donne(OBJETS.or), donne(OBJETS.stele), donne(OBJETS.plaque)] }),
-  activite(FOUILLES.aTest, { ...ENJEU, tests: [...PERCEPTION], jours: 1, onSuccess: [donne(OBJETS.or)], outcomes: [{ jet: 1, ops: [donne(OBJETS.stele)] }] } as Partial<ActivityDef>),
-  activite(FOUILLES.aTestRepetable, { ...ENJEU, tests: [...PERCEPTION], jours: 1, onSuccess: [donne(OBJETS.or)] } as Partial<ActivityDef>),
-  activite(FOUILLES.dePiste, { ...ENJEU, tests: [...PERCEPTION], onSuccess: [{ op: 'money', montant: { brass: 12 } }] } as Partial<ActivityDef>),
+  activite(FOUILLES.sansTest, { reussite: [donne(OBJETS.or), donne(OBJETS.stele), donne(OBJETS.plaque)] }),
+  activite(FOUILLES.aTest, { ...ENJEU, tests: [...PERCEPTION], jours: 1, reussite: [donne(OBJETS.or)], issues: [{ jet: 1, ops: [donne(OBJETS.stele)] }] } as Partial<ActivityDef>),
+  activite(FOUILLES.aTestRepetable, { ...ENJEU, tests: [...PERCEPTION], jours: 1, reussite: [donne(OBJETS.or)] } as Partial<ActivityDef>),
+  activite(FOUILLES.dePiste, { ...ENJEU, tests: [...PERCEPTION], reussite: [{ op: 'money', montant: { brass: 12 } }] } as Partial<ActivityDef>),
 ];
 
 const objet = (id: string, consequence: string) => ({
   id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: { id: 'possessions-diverses' }, enc: 1, availability: null,
-  reach: null, loc: null, pa: null, damage: null, qualities: [], price: { gold: 1, silver: 0, brass: 0 }, source: SOURCE,
+  reach: null, localisation: null, pa: null, damage: null, qualities: [], price: { gold: 1, silver: 0, brass: 0 }, source: SOURCE,
   consequences: [consequence],
 });
 

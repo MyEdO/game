@@ -2,7 +2,7 @@ import { doctrines } from '../../data';
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { runEnemyAI } from './enchainement';
+import { runEnemyAI } from './tourDeLIA';
 import { entiteDeLaLigne } from '../combatLog';
 import { seedBattleRng } from '../battleRng';
 import { resolveRecoverTest } from './recover';
@@ -12,7 +12,7 @@ import { JET_DE_TEST } from '../../engine/tests.testkit';
 import { REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
 import { catalogueDeTest, livreDe, REGLES_DE_MAGIE, TABLES_DE_SURINCANTATION, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, Difficulty } from '../../engine/types';
-import type { OpposedFreeze } from '../pendings';
+import type { OpposedFreeze } from '../pendings/gels';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE } from '../monde/sceneCatalogue.testkit';
 import { LIVRE_D_AMBIANCE } from '../monde/ambianceCatalogue.testkit';
@@ -22,7 +22,7 @@ const DEUX_JETS = { attacker: JET_DE_TEST, defender: JET_DE_TEST };
 const etat = { type: 'etats', source: { book: 'livre-de-base', page: 168 }, marqueCouleur: '#779966' } as const;
 // LDB 16 l.64, l.66
 const empetre = { ...etat, id: 'empetre', label: 'Empêtré', gating: { movement: 'none' }, recover: {
-  characteristic: 'force', opposedBy: 'source', enjeu: 'Se libérer.', form: 'descripteur',
+  characteristic: 'force', opposedBy: 'source', stake: 'Se libérer.', form: 'descripteur',
 } } as const;
 // LDB 16 l.11, l.90
 const extenue = { ...etat, id: 'extenue', label: 'Exténué', passive: [{ op: 'testMod', amount: -10 }], perStack: true } satisfies NonNullable<LivreDeTest['etats.json']>[number];

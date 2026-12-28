@@ -13,7 +13,7 @@ import { bonus, effectiveChar } from '../engine/characteristics';
 import { createHero } from '../engine/character';
 import { sortsDissipables } from './combat/incantation';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { canauxDuDomaine, itemFromTrappingById } from '../engine/items';
+import { canauxDuDomaine, itemFromTrappingById } from '../engine/items/gabarit';
 import { focusSkillFor } from '../engine/magic';
 import { estNeeEnPersonnage, type Possession } from '../engine/possession';
 import { garanti } from '../lib/garanti';
@@ -23,10 +23,12 @@ import { nourri } from '../engine/privation.testkit';
 import { avanceEtapeCascade, draineCascade, poseSansEffet, naitreDOffice } from './cascade.testkit';
 import { clore, pratiquer } from './interlude.testkit';
 import { laBeteHorsRencontre } from './monde/spawn';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { sleepParty } from './restFlow';
 import { refusDuRituel } from './rituelFlow';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -106,9 +108,9 @@ const commencer = (b: Banc, ...sacrifices: string[]) => {
 const [BLESSURE, DESTIN, RESILIENCE] = ['blessures', 'destin', 'resilience'];
 const incanter = (b: Banc, de = REUSSI) => {
   jouer(b, 'incanter');
-  b.actions.jetLancer('incantation');
-  b.actions.jetImposerLeResultat('incantation', de);
-  b.actions.jetValider('incantation');
+  jeterLIncantation(b.getState());
+  b.actions.jetImposerLeResultat('cascade', de, idDeLIncantation(b.getState()));
+  b.actions.jetValider('cascade');
 };
 /** Focalise le NI dit, incante, et garde les choix de naissance proposés. */
 function aboutir(b: Banc): Bete {
@@ -138,7 +140,7 @@ describe('du lancement à la bête née (VDM 02 l.497-533)', () => {
     expect(estNeeEnPersonnage(ne)).toBe(true);
     expect(ne).toMatchObject({ ref: { id: categorie }, ownerId: mage(b).id, learnedTraits: ['vol'], valeursDesTraitsAppris: { vol: 20 } });
     expect(ne.corps!.talents!.map((x) => x.talentId)).toContain('empreint-d-aqshy');
-    expect([echecs(b), mage(b).focus, b.getState().pendingCast]).toEqual([0, undefined, null]);
+    expect([echecs(b), mage(b).focus, incantationEnCours(b.getState())]).toEqual([0, undefined, null]);
   });
 });
 
@@ -153,10 +155,10 @@ describe('le titre de la fenêtre', () => {
     expect(titre()).toBe('Rituel');
     for (let n = Math.ceil(niDit(b) / DR); n > 0; n--) { jouer(b, 'focaliser'); expect(titre()).toBe('Rituel'); jouer(b); }
     jouer(b, 'incanter');
-    expect([b.getState().pendingCast !== null, titre()]).toEqual([true, 'Rituel']);
-    b.actions.jetLancer('incantation');
-    b.actions.jetImposerLeResultat('incantation', REUSSI);
-    b.actions.jetValider('incantation');
+    expect([incantationEnCours(b.getState()) !== null, titre()]).toEqual([true, 'Rituel']);
+    jeterLIncantation(b.getState());
+    b.actions.jetImposerLeResultat('cascade', REUSSI, idDeLIncantation(b.getState()));
+    b.actions.jetValider('cascade');
     const naissance = 'Naissance de Familier de combat';
     expect([genre(b), titre()]).toEqual(['cederAuFamilier', naissance]);
     jouer(b, 'rien');
@@ -433,7 +435,7 @@ describe('la Focalisation du familier est celle que lisent les sorts de son Doma
     jouer(b, 'idee');
     commencer(b, DESTIN);
     const c = laBeteHorsRencontre(aboutir(b), cat);
-    const sort = garanti(collectionDuCatalogue('spells', cat).find((x) => x.domainId?.id === domaine), domaine, 'sort du Domaine');
+    const sort = garanti(collectionDuCatalogue('spells', cat).find((x) => x.domain?.id === domaine), domaine, 'sort du Domaine');
     for (const x of c.skills.filter((s) => s.id === 'focalisation')) expect(focusSkillFor({ ...c, skills: [x] }, sort)).toBe(x);
     const slots = skillSlots(levelsForCareer(c.career!, cat), 1, cat).filter((s) => s.options.some((o) => o.optionId === 'focalisation'));
     expect(slots).toHaveLength(categorie === COMBAT ? 0 : 1);

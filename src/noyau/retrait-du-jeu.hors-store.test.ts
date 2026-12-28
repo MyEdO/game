@@ -10,7 +10,7 @@ import { chebyshev } from '../engine/grid';
 import { absentDuMonde, COND, hasCondition, isOutOfAction } from '../engine/conditions';
 import type { Flow } from '../engine/flowCore';
 import type { CastResult } from '../engine/magic';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
@@ -19,7 +19,8 @@ import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { donnerUnTourNeuf, poser } from './combatDeTest.testkit';
 import { abattusParLeGroupe } from '../engine/abattus';
-import { advanceTurn, applyCast } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyCast } from './combat/resolutionDuSort';
 import { buildAiInput } from './combat/vueIA';
 import { checkBattleOver } from './combat/finDeCombat';
 import { chooseEnemyAction } from './monde/ai';
@@ -35,7 +36,7 @@ const ops = (...liste: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops'
 const etats = (...ids: string[]): Flow => ops(...ids.map((id) => ({ op: 'condition', id: { id }, value: 1 }) as never));
 const BLESSE: Flow = ops({ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true });
 const sort = (id: string, retrait: Omit<Retrait, 'op'>): SpellData => ({
-  ...modele, id, label: id, target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 40, unit: 'm' }, duration: { kind: 'instant' }, source: sourceDuCoeur('4e'),
+  ...modele, id, label: id, target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 40, unite: 'm' }, duration: { kind: 'instant' }, source: sourceDuCoeur('4e'),
   effects: ops({ op: 'retirerDuJeu', ...retrait }),
 }) as never;
 const DEUX_ROUNDS = sort('deux-rounds-du-banc', { durationRounds: 2, retour: BLESSE });

@@ -12,7 +12,8 @@ import type { CreatureData } from '../../data/schemas/creatures.types';
 import { creatureAttacks } from '../../engine/creatureAttacks';
 import { freeAttackWeapon, resolveMeleePassive } from '../../engine/combat';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../../engine/items';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { drFixe, verdictFixe } from '../../engine/tests.testkit';
 import { CHAR_KEYS, type Combatant, type Weapon } from '../../engine/types';
@@ -30,7 +31,7 @@ const arme = (id: string, categorie: 'melee' | 'distance', damage: object | null
 });
 const cat = catalogueAvec({
   'talents.json': [
-    talent(COGNEUR, { canal: 'melee', degats: 1 }), talent(TIREUR, { canal: 'distance', degats: 1 }), talent(CHARGEUR, { canal: 'melee', quand: 'charge', degats: 1 }),
+    talent(COGNEUR, { canal: 'melee', damage: 1 }), talent(TIREUR, { canal: 'distance', damage: 1 }), talent(CHARGEUR, { canal: 'melee', circonstance: 'charge', damage: 1 }),
   ],
   'trappings.json': [
     arme('epee-de-test', 'melee', { plusBF: true, flat: 4 }), arme('trident-de-test', 'melee', { plusBF: true, flat: 6 }), arme('arc-de-test', 'distance', { plusBF: true, flat: 4 }),

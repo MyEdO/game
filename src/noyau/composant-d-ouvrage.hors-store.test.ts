@@ -16,6 +16,9 @@ import {
   ouvrageDe,
   approcherLesOuvrages,
   expertDeTest,
+  activiteOuverte,
+  issueDActivite,
+  idDeLActivite,
 } from './interlude.testkit';
 import { draineCascade } from './cascade.testkit';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
@@ -169,9 +172,9 @@ describe('fabriquer un lot de munitions (ZI 13 l.762)', () => {
       expect(avant - unites(banc)).toBe(1);
       approcherLesOuvrages(banc);
       pratiquer(banc.getState, 'A', ARTISANAT);
-      banc.actions.jetLancer('activite');
-      banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } }));
-      banc.actions.jetValider('activite');
+      banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+      banc.setState((s) => issueDActivite(s, { roll: 1, success: verdictFixe(true), sl: drFixe(2) }));
+      banc.actions.jetValider('cascade');
       expect([ouvrageDe(heros(banc)), porte(banc, ouvrage).map((i) => i.qty)]).toEqual([undefined, [lot]]);
     });
 });
@@ -183,8 +186,8 @@ describe('le Métier d’une préparation (ZI 13 l.448, l.458, l.469)', () => {
     engager(banc, ouvrage);
     if (!ouvrageDe(heros(banc))) return refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, 'A')?.motif;
     pratiquer(banc.getState, 'A', ARTISANAT);
-    const { skillLabel, ligne } = banc.getState().pendingActivity!;
-    return [skillLabel, [...ligne.mods, ...ligne.difficultyParts ?? []].filter((m) => m.ref?.id === 'preparation-alchimique').map((m) => m.value)];
+    const { rollLabel, mods } = activiteOuverte(banc.getState())!;
+    return [rollLabel, (mods ?? []).filter((m) => m.ref?.id === 'preparation-alchimique').map((m) => m.value)];
   };
   it.each<[string, readonly string[], string, string, unknown]>([
     ['une potion, par l’Alchimiste, sans malus', ['alchimiste'], 'protection-du-cerf', 'grand-cerf', ['Métier (Alchimiste)', []]],

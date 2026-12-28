@@ -5,12 +5,17 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { clore, confirmerLeTestDuFlow, offreALOp, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
+import { clore, confirmerLeTestDuFlow, offreALOp, pratiquer, tirerSansEffet, type Composee, activiteOuverte } from './interlude.testkit';
 import { draineCascade } from './cascade.testkit';
 import { avecLaPosition } from './compagnies';
 import { reglageDuChoixDeFenetre, refusDuChoix } from './choixDeFenetre';
-import { activiteDeLEdition, coutDeLIdentite, devisDeCloture, devisDeDepot, identitesAEmprunter, objetAComposer, refusDeLActivite } from './verdictsDInterlude';
-import { runFlow } from './combatEffects';
+import { activiteDeLEdition } from './verdictsDInterlude/accueil';
+import { coutDeLIdentite, identitesAEmprunter } from './verdictsDInterlude/contacts';
+import { devisDeCloture } from './verdictsDInterlude/cloture';
+import { devisDeDepot } from './verdictsDInterlude/banque';
+import { objetAComposer } from './verdictsDInterlude/objetCompose';
+import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
+import { runFlow } from './effets/effets';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { resetSceneRegistry } from './monde/registreDesScenes';
@@ -24,7 +29,8 @@ import { garanti } from '../lib/garanti';
 import type { ActivityDef } from '../engine/activities';
 import { cleDuTalentAApprendre, learnOptionOf, objetsIntrouvables, statusIncomeMax } from '../engine/activities';
 import { dettesDe } from '../engine/dettes';
-import { itemFromTrappingById, objetsAPrix, valeurDeLObjet } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { objetsAPrix, valeurDeLObjet } from '../engine/items/inventaire';
 import { actorStatus, identitesDEmprunt, identitesDuTalent } from '../engine/social';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
@@ -32,6 +38,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Combatant } from '../engine/types';
+import { testOuvert } from './testDeScene.testkit';
 
 const CATALOGUE = catalogueDuBanc();
 const entree = (op: Parameters<typeof offreALOp>[1], forme: (a: ActivityDef) => boolean = () => true): ActivityDef => {
@@ -215,7 +222,7 @@ describe('l’identité d’emprunt', () => {
   it('à qui tient le Talent en propre, chaque Carrière choisie prête son Statut partout, à son Niveau', () => {
     const [carriere] = catalogueSpecs('talent', TALENT, CATALOGUE);
     const h = { ...de(ouvert()), careerLevel: 2, talents: [{ talentId: TALENT, spec: carriere, times: 1 }] };
-    const attendu = levelsForCareer(carriere, CATALOGUE).find((l) => l.level === 2)!.status;
+    const attendu = levelsForCareer(carriere, CATALOGUE).find((l) => l.niveau === 2)!.statut;
     expect([identitesDEmprunt(h, [], CATALOGUE), identitesDEmprunt({ ...h, talents: [] }, [], CATALOGUE)]).toEqual([[attendu], []]);
   });
 
@@ -247,13 +254,13 @@ describe('l’identité d’emprunt', () => {
   it('en 5e, le Talent vaut à la banque et aux Revenus : Test Intermédiaire, au Statut prêté ; en 4e, non', () => {
     const essai = (coeur: '4e' | '5e') => {
       const catalogue = composer(livreDe(CATALOGUE), { coeur, regles: {} });
-      const riche = catalogueSpecs('talent', TALENT, catalogue).find((c) => levelsForCareer(c, catalogue)[0].status.tier === 'or')!;
+      const riche = catalogueSpecs('talent', TALENT, catalogue).find((c) => levelsForCareer(c, catalogue)[0].statut.tier === 'or')!;
       const banc = ouvert({ catalogue, plus: { progression: coeur === '5e' ? coeur : undefined, careerLevel: 1, talents: [{ talentId: TALENT, spec: riche, times: 1 }] } });
       const [identite] = identitesDuTalent(de(banc), catalogue);
       const revenus = activiteDeLEdition(de(banc), 'income', catalogue);
       const investir = devisDeDepot(banc.getState(), LUI, 'investir', 100).refus?.motif;
       pratiquer(banc.getState, LUI, revenus.id, coeur === '5e' ? { identite: identite.id } : {});
-      const pa = banc.getState().pendingActivity!;
+      const pa = activiteOuverte(banc.getState())!;
       return { bronze: investir === 'bankTierKo', difficulte: pa.difficulty, identite: pa.identite === identite.id };
     };
     expect(essai('4e')).toEqual({ bronze: true, difficulte: 'accessible', identite: false });
@@ -265,9 +272,9 @@ describe('l’identité d’emprunt', () => {
       const banc = ouvert({ plus: { talents: spec === undefined ? [] : [{ talentId: TALENT, spec, times: 1 }] } });
       banc.setState((s) => ({ party: s.party.slice(0, 1), interlude: null }));
       runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'charme' }, difficulty: 'intermediaire', vsStatus: { tier: 'argent', standing: 5 } }, EMPTY_FLOW, EMPTY_FLOW));
-      return banc.getState().pendingTest!.skillValue;
+      return testOuvert(banc.getState())!.skillValue;
     };
-    const statutDe = (c: string) => levelsForCareer(c, CATALOGUE)[0].status;
+    const statutDe = (c: string) => levelsForCareer(c, CATALOGUE)[0].statut;
     const offertes = catalogueSpecs('talent', TALENT, CATALOGUE);
     const [riche, pauvre] = [offertes.find((c) => statutDe(c).tier === 'or')!, offertes.find((c) => statutDe(c).tier === 'bronze' && statutDe(c).standing === 0)!];
     expect(valeur(riche)).toBeGreaterThan(valeur());

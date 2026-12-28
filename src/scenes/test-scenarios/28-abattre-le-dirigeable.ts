@@ -4,7 +4,11 @@
  * L'altitude, la distance, les armes et les Compétences ajoutées sont des valeurs d'ADAPTATION du scénario.
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { contexteDeNaissanceDObjet, itemFromTrappingById, loadoutCreate, loadoutSetSlot, loadWeapon, recomputeLoadout } from '../../engine/items';
+import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
+import { loadoutCreate, loadoutSetSlot } from '../../engine/items/lots';
+import { loadWeapon } from '../../engine/items/munitions';
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import type { Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import { avecRencontres, type AuthoredEnemy } from '../../noyau/monde/encounterAuthoring';
@@ -44,7 +48,7 @@ function champ(cat: Catalogue): Scene {
       { vehicule: { id: 'dirigeable-moyen' }, label: 'Dirigeable volé', pos: APPAREIL, facing: 'E', altitude: 90, crewIds: [1, 2, 3].map((i) => `enemy-${ENC}-${i}`) },
       aBord('Pilote', { skills: [{ id: 'voile', spec: 'aeronef', value: 50 }, { id: 'savoir', spec: 'ingenierie', value: 40 }] }),
       aBord('Tireur'), aBord('Tireur'),
-      { engin: { id: 'baliste' }, pos: BALISTE, facing: 'N', side: 'allie', postes: [{ engin: { id: 'baliste' }, crewIds: SERVANTS, ammo: { 'carreau-de-baliste': 6 } }] },
+      { engin: { id: 'baliste' }, pos: BALISTE, facing: 'N', side: 'allie', postes: [{ engin: { id: 'baliste' }, crewIds: SERVANTS, munitions: { 'carreau-de-baliste': 6 } }] },
     ],
   }]);
 }

@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { ref } from './ref';
-import { diceSpecSchema } from './valeurs';
+import { diceSpecSchema } from './valeurs/des';
 import { executeesDe, flowSchema } from './mecanique/opsRecursives';
 import { noeudTestFixe } from './mecanique/tests';
 import { structureDuDomaine } from './interne/domaine';

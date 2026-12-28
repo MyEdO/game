@@ -1,7 +1,8 @@
 import { sizeFromProfile, sizeFromTalents, type SizeCategory } from '../../../engine/size';
 import type { z } from 'zod';
 import type { RefDesignee } from '../grammaire/ref';
-import type { harvestRaritySchema, moneySchema } from '../grammaire/valeurs';
+import type { harvestRaritySchema } from '../grammaire/valeurs/recolte';
+import type { moneySchema } from '../grammaire/valeurs/monnaie';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { niveauAdapte } from './adaptations';
 import { competencesEchangeables, type PorteurDEchange } from './echanges';
@@ -29,7 +30,7 @@ type EntreeDeNiveau = EntreeDuDataset<'careerLevels'>;
 
 /** Un Niveau à SA place : la carrière, le rang et les Caractéristiques qu'une entrée propre porte, qu'un alternatif tient du
  *  niveau qu'il remplace. */
-export type NiveauDeCarriere = Omit<EntreeDeNiveau, 'career' | 'level' | 'characteristics'> & Required<Pick<EntreeDeNiveau, 'career' | 'level' | 'characteristics'>>;
+export type NiveauDeCarriere = Omit<EntreeDeNiveau, 'carriere' | 'niveau' | 'characteristics'> & Required<Pick<EntreeDeNiveau, 'carriere' | 'niveau' | 'characteristics'>>;
 
 const estPropre = (n: EntreeDeNiveau): n is EntreeDeNiveau & NiveauDeCarriere => n.alternatifA === undefined;
 
@@ -39,7 +40,7 @@ export function projectionsDuNiveau(n: EntreeDeNiveau, cat: Catalogue): readonly
   return (n.alternatifA ?? []).flatMap((id) => {
     const remplace = entreeDe('careerLevels', id, cat);
     return remplace && estPropre(remplace)
-      ? [{ ...n, career: remplace.career, level: remplace.level, characteristics: n.characteristics ?? remplace.characteristics }]
+      ? [{ ...n, carriere: remplace.carriere, niveau: remplace.niveau, characteristics: n.characteristics ?? remplace.characteristics }]
       : [];
   });
 }
@@ -53,9 +54,9 @@ function niveauxDe(careerId: string, cat: Catalogue): NiveauxDUneCarriere | unde
   const collection = collectionDuCatalogue('careerLevels', cat);
   return niveauxParCarriere(collection, [cat], () => {
     const index = new Map<string, NiveauxDUneCarriere>();
-    for (const n of collection.flatMap((e) => projectionsDuNiveau(e, cat)).sort((a, b) => a.level - b.level)) {
-      const niveaux = index.get(n.career.id) ?? { origine: [], alternatifs: [] };
-      index.set(n.career.id, niveaux);
+    for (const n of collection.flatMap((e) => projectionsDuNiveau(e, cat)).sort((a, b) => a.niveau - b.niveau)) {
+      const niveaux = index.get(n.carriere.id) ?? { origine: [], alternatifs: [] };
+      index.set(n.carriere.id, niveaux);
       (estPropre(n) ? niveaux.origine : niveaux.alternatifs).push(n);
     }
     return index;
@@ -89,11 +90,11 @@ export const premierNiveau = (careerId: string, cat: Catalogue): NiveauDeCarrier
 
 /** Toutes les entrées de Niveau de la carrière, par rang, celle d'origine avant ses alternatifs. */
 export const entreesDeNiveau = (careerId: string, cat: Catalogue): readonly NiveauDeCarriere[] =>
-  [...levelsForCareer(careerId, cat), ...alternatifsDe(careerId, cat)].sort((a, b) => a.level - b.level);
+  [...levelsForCareer(careerId, cat), ...alternatifsDe(careerId, cat)].sort((a, b) => a.niveau - b.niveau);
 
 /** L'entrée d'id `id` au rang `rang` de la carrière, alternatifs compris ; sans `id`, celle de la ligne d'origine. */
 export const niveauVise = (careerId: string, rang: number, id: string | undefined, cat: Catalogue): NiveauDeCarriere | undefined =>
-  entreesDeNiveau(careerId, cat).find((l) => l.level === rang && (id === undefined || l.id === id));
+  entreesDeNiveau(careerId, cat).find((l) => l.niveau === rang && (id === undefined || l.id === id));
 
 /** Les entrées de Niveau qu'un personnage a prises (`Combatant.niveauxPris`). */
 export type PorteurDeNiveaux = PorteurDEchange & { readonly niveauxPris?: Readonly<Record<string, readonly string[]>> };
@@ -113,16 +114,16 @@ export function ligneDuHeros(hero: PorteurDeNiveaux, careerId: string, cat: Cata
   const pris = hero.niveauxPris?.[careerId];
   if (!pris) return origine.map((n) => niveauDuPorteur(n, hero, cat));
   const tenus = entreesDeNiveau(careerId, cat).filter((l) => pris.includes(l.id)).sort((a, b) => pris.indexOf(b.id) - pris.indexOf(a.id));
-  return [...tenus, ...origine.filter((l) => !tenus.some((x) => x.level === l.level))].sort((a, b) => a.level - b.level).map((n) => niveauDuPorteur(n, hero, cat));
+  return [...tenus, ...origine.filter((l) => !tenus.some((x) => x.niveau === l.niveau))].sort((a, b) => a.niveau - b.niveau).map((n) => niveauDuPorteur(n, hero, cat));
 }
 
 /** Les Niveaux de la carrière que `careerId` prolonge, sous son premier niveau, dans la ligne du héros, et ceux qu'elle prolonge
  *  elle-même : leurs Compétences restent de carrière. #7492 */
 export function niveauxProlonges(hero: PorteurDeNiveaux, careerId: string, cat: Catalogue): readonly NiveauDeCarriere[] {
   const prolonge = entreeDe('careers', careerId, cat)?.prolonge?.id;
-  const premier = premierNiveau(careerId, cat)?.level;
+  const premier = premierNiveau(careerId, cat)?.niveau;
   if (!prolonge || premier === undefined) return AUCUN_NIVEAU;
-  return [...niveauxProlonges(hero, prolonge, cat), ...ligneDuHeros(hero, prolonge, cat).filter((l) => l.level < premier)];
+  return [...niveauxProlonges(hero, prolonge, cat), ...ligneDuHeros(hero, prolonge, cat).filter((l) => l.niveau < premier)];
 }
 
 /** Les Niveaux dont les Compétences sont de carrière pour le héros : les prolongés, puis sa ligne. */

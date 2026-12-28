@@ -8,8 +8,8 @@ import { hasCondition } from '../engine/conditions';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
-import type { CascadeStep } from './pendings';
+import { applyEffects } from './effets/effets';
+import type { CascadeStep } from './pendings/cascade';
 import { draineEtapes } from './cascade.testkit';
 import { lesDesA } from './battleRng.testkit';
 

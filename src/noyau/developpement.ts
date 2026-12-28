@@ -27,7 +27,8 @@ import type { Tenant } from '../data/schemas/grammaire/faction';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { apportDuNiveau, etablissementsBatis } from '../engine/croissances';
-import { cleDeDe, type DemandeDe, type GameOp } from '../engine/ops';
+import { cleDeDe, type DemandeDe } from '../engine/faitsDOp';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Condition } from '../engine/flowCore';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -69,7 +70,7 @@ export function refusDeDevelopper(s: Jeu & Partial<CatalogueDeLaPartie>, ref: Re
 
 /** Les Entreprises de `s` où des héros investissent `entreprise` dans le niveau de coût `cout` de l'établissement `ref`
  *  (`entrepriseInvestie`) ; sans apports, inchangées. ADE3 06 l.24 ; ADE3 09 l.103 */
-const entreprisesInvesties = (s: Jeu, ref: RefDeLieu, cout: NiveauDEtablissement['cout'], entreprise: ApportsDEntreprise | undefined): Jeu['entreprises'] =>
+const entreprisesInvesties = (s: Jeu, ref: RefDeLieu, cout: NiveauDEtablissement['price'], entreprise: ApportsDEntreprise | undefined): Jeu['entreprises'] =>
   (entreprise ? { ...s.entreprises, [cleDuNoeud(ref)]: entrepriseInvestie(entrepriseDe(s, ref), entreprise, garanti(typeof cout.montant.brass === 'number' ? cout.montant.brass : undefined, cleDuNoeud(ref), 'coût littéral d’un niveau à crédit')) } : s.entreprises);
 
 /** Monte d'un niveau l'établissement `ref`, sauf si `refusDeDevelopper` le refuse sur l'état du moment : une étape d'un
@@ -82,7 +83,7 @@ export function developper(get: Get, set: Set, ref: RefDeLieu, entreprise?: Appo
   const service = garanti(etablissementDe(s.worldMap, ref), cleDuNoeud(ref), 'établissement à développer');
   const suivant = garanti(niveauQuiSuit(service, entreeDe('lieuxServices', service.kind.id, catalogueDu(s))?.niveaux), cleDuNoeud(ref), 'niveau suivant');
   const niveau = niveauDe(s, ref) + 1;
-  const investies = entreprisesInvesties(s, ref, suivant.cout, entreprise);
+  const investies = entreprisesInvesties(s, ref, suivant.price, entreprise);
   const dus = gensDus(s, ref);
   ecrireLaCarte(get, set, (carte) => carteAvecLeNoeud(carte, ref, (noeud) => ({ ...noeud, niveau })), {
     entreprises: releve === undefined ? investies : avecLEntreprise(investies, ref, (e) => entrepriseReleve(e, niveau, releve)),
@@ -173,7 +174,7 @@ export function batir(get: Get, set: Set, sorte: PlaceService['kind']['id'], niv
   const neuf: PlaceService = { ...etablissementNeuf(lieu, sorte, catalogueDu(s)), niveau, ...beni };
   const ref = { lieu: lieu.id, etablissement: neuf.id };
   const entree = garanti(entreeDe('lieuxServices', sorte, catalogueDu(s)), sorte, 'sorte à bâtir');
-  const { cout } = garanti(entree.niveaux?.[niveau - 1], `${sorte} ${niveau}`, 'niveau bâti');
+  const { price: cout } = garanti(entree.niveaux?.[niveau - 1], `${sorte} ${niveau}`, 'niveau bâti');
   const tenant: Tenant = entree.bienDeHeros ? { heros: { id: garanti(batisseur, sorte, 'héros qui bâtit son bien') } } : { compagnie: { id: s.compagnieDuGroupe } };
   ecrireLaCarte(get, set, (carte) => ('heros' in tenant ? carteQuittee(majLieu(carte, lieu.id, etablissementAjoute(lieu, neuf)), tenant.heros.id, sorte) : majLieu(carte, lieu.id, etablissementAjoute(lieu, neuf))), {
     tenants: { ...s.tenants, [cleDuNoeud(ref)]: tenant },

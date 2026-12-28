@@ -8,12 +8,25 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { draineCascade } from './cascade.testkit';
 import {
-  BOURSE, MERCENAIRE, PRIX, auMercenaire, bourse, differe, drapeau, jouer, ops, participant, pratiquer, tirerSansEffet,
+  BOURSE,
+  MERCENAIRE,
+  PRIX,
+  auMercenaire,
+  bourse,
+  differe,
+  drapeau,
+  jouer,
+  ops,
+  participant,
+  pratiquer,
+  tirerSansEffet,
   faireConnaitreUnLieu,
+  activiteOuverte,
+  idDeLActivite,
 } from './interlude.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { ecrireActeur } from './monde/combatants';
-import { coutDeReputation } from './verdictsDInterlude';
+import { coutDeReputation } from './verdictsDInterlude/periode';
 import { humanizeOp } from './codex/humanize';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { entreeDeConsequencePerdue } from '../engine/journal';
@@ -23,9 +36,10 @@ import { fromBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { delayedEffectSchema, type FlowDeScene } from '../data/schemas/defs-scenes/effets';
+import { testOuvert } from './testDeScene.testkit';
 
 const ACTIVITE = 'observer-une-cible';
-const aide: FlowDeScene = ops({ op: 'modificateurDActivite', activites: [ACTIVITE], mod: 20, uneFois: true });
+const aide: FlowDeScene = ops({ op: 'modificateurDActivite', activites: [ACTIVITE], mod: 20, once: true });
 const ouvrir = (banc: Banc): void => banc.actions.ouvrirLInterlude(3);
 
 describe('l’offre d’un mercenaire de scène', () => {
@@ -41,12 +55,12 @@ describe('l’offre d’un mercenaire de scène', () => {
     expect([participant(banc, 'a').modificateurs, participant(banc, 'b').modificateurs?.length]).toEqual([undefined, 1]);
     const { left } = participant(banc, 'b');
     pratiquer(banc.getState, 'b', ACTIVITE, { cible: faireConnaitreUnLieu(banc) });
-    expect(banc.getState().pendingTest).toMatchObject({ actorId: 'b', mods: [{ label: MERCENAIRE, value: 20 }] });
+    expect(testOuvert(banc.getState())).toMatchObject({ actorId: 'b', mods: [{ label: MERCENAIRE, value: 20 }] });
     expect([left - participant(banc, 'b').left, participant(banc, 'b').modificateurs]).toEqual([1, []]);
   });
 
   it('la dépense de Réputation tombe à moitié, à son refus comme à son débit', () => {
-    const banc = auMercenaire(differe(ops({ op: 'modificateurDActivite', activites: ['reputation'], mod: 10, pctDuCout: -50, uneFois: true })));
+    const banc = auMercenaire(differe(ops({ op: 'modificateurDActivite', activites: ['reputation'], mod: 10, pctDuCout: -50, once: true })));
     banc.getState().jouerAction('mercenaire', 'engager');
     ouvrir(banc);
     tirerSansEffet(banc.getState);
@@ -56,9 +70,9 @@ describe('l’offre d’un mercenaire de scène', () => {
     expect(cout('b')).toBe(moitie);
     banc.setState((s) => ecrireActeur(s, 'b', (h) => withBourseMoney(h, fromBrass(moitie), idsDeTest)));
     pratiquer(banc.getState, 'b', 'reputation');
-    expect(banc.getState().pendingActivity).toMatchObject({ heroId: 'b', costBrass: moitie });
-    banc.actions.jetLancer('activite');
-    banc.actions.jetValider('activite');
+    expect(activiteOuverte(banc.getState())).toMatchObject({ heroId: 'b', costBrass: moitie });
+    banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.actions.jetValider('cascade');
     expect(bourse(banc, 'b')).toBe(0);
   });
 });
@@ -89,12 +103,12 @@ describe('la file à l’ouverture de l’interlude', () => {
     jouer(banc, differe(choix), 'a');
     ouvrir(banc);
     const etapes = draineCascade(banc.getState, 200, undefined, (e) => (e.kind === 'choixDeFlux' ? 'non' : undefined));
-    expect(etapes.filter((k) => k === 'jetDeTestDeScene' || k === 'choixDeFlux' || k === 'evenementDInterlude'))
-      .toEqual(['jetDeTestDeScene', 'jetDeTestDeScene', 'choixDeFlux', 'evenementDInterlude', 'evenementDInterlude']);
-    const { flags, interlude, pendingTest, pendingCascade, suspendedCascades } = banc.getState();
+    expect(etapes.filter((k) => k === 'testDeScene' || k === 'choixDeFlux' || k === 'evenementDInterlude'))
+      .toEqual(['testDeScene', 'testDeScene', 'choixDeFlux', 'evenementDInterlude', 'evenementDInterlude']);
+    const { flags, interlude, pendingCascade, suspendedCascades } = banc.getState();
     expect(flags).toMatchObject({ jete: true, 'apres-le-test': true, renonce: true, 'apres-le-choix': true });
     expect(flags.suivi).toBeUndefined();
-    expect([interlude?.phase, pendingTest, pendingCascade, suspendedCascades]).toEqual(['activities', null, null, []]);
+    expect([interlude?.phase, pendingCascade, suspendedCascades]).toEqual(['activities', null, []]);
   });
 
   it('le drapeau d’annulation posé avant l’ouverture consomme l’entrée sans la jouer', () => {

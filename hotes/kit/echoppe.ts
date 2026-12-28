@@ -1,6 +1,6 @@
 /** Échoppe de la halle. Les prix, les quantités et les refus sont ceux du marchand en vue.
  * Seul le rayon ou le porteur consulté est local à cette page. MyEdO/game#4411, #6506 */
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Entite } from '../../src/hote/elements';
 import type { Gabarit } from './gabarits';
 import { bandeauDesHeros } from './bandeau';
