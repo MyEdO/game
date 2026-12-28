@@ -779,6 +779,9 @@ const chefDit = (f: Extract<FaitDuTour, { genre: 'loyaute-d-un-chef' | 'defectio
 const phraseDesHommes = (cle: 'tour.journal.equipeRentree' | 'tour.journal.garnisonRepliee' | 'tour.journal.garnisonRejointe' | 'tour.journal.garnisonDispersee' | 'tour.journal.releve', qui: Record<string, string>, n: number | undefined): string =>
   (n === undefined ? dire(`${cle}.sansCompte`, qui) : dire(cle, { ...qui, n }));
 
+/** Les paliers d'une entente que le journal dit d'un verbe ; un autre se nomme. MyEdO/game#7875 */
+const PALIERS_DITS = ['alliee', 'neutre', 'rival', 'hostile', 'guerre'] as const;
+
 /** La phrase d'un fait du tour de campagne. MyEdO/game#5753 */
 function texteDuTour(f: FaitDuTour): string {
   const noms = (camp: readonly { nom: string }[]) => listeEt(camp.map((c) => enPhrase(c.nom)));
@@ -816,8 +819,8 @@ function texteDuTour(f: FaitDuTour): string {
       };
       return f.cause ? dire('tour.journal.issueParLaRegle', { issue: issue(), regle: libelleDeLaSource(f.cause) }) : issue();
     }
-    case 'prise': return dire('tour.journal.prise', { lieu: f.lieu.nom, tenant: f.tenant.nom });
-    case 'mort': return dire('tour.journal.mort', { heros: f.heros.nom, compagnie: f.compagnie.nom });
+    case 'prise': return f.ancien ? dire('tour.journal.prise.reprise', { lieu: f.lieu.nom, ancien: f.ancien.nom, tenant: f.tenant.nom }) : dire('tour.journal.prise', { lieu: f.lieu.nom, tenant: f.tenant.nom });
+    case 'mort': return f.cause ? dire('tour.journal.mort.cause', { heros: f.heros.nom, compagnie: f.compagnie.nom, cause: t(`tour.mort.${f.cause}`) }) : dire('tour.journal.mort', { heros: f.heros.nom, compagnie: f.compagnie.nom });
     case 'dissolution':
       return 'lieu' in f ? dire('tour.journal.dissolution', { compagnie: f.compagnie.nom, lieu: f.lieu.nom })
         : dire('tour.journal.dissolutionEnRoute', { compagnie: f.compagnie.nom, de: deElide(f.route[0].nom), a: f.route[1].nom });
@@ -885,7 +888,10 @@ function texteDuTour(f: FaitDuTour): string {
       if (f.suite === 'libre') return dire('tour.journal.franche.libre', { compagnie });
       return f.suite === 'engagee' ? dire('tour.journal.franche.engagee', { compagnie, employeur: f.employeur.nom }) : dire(`tour.journal.franche.${f.suite}`, { compagnie, capitaine: f.capitaine });
     }
-    case 'entente': return dire('tour.journal.entente', { faction: f.faction.nom, envers: f.envers.nom, palier: f.palier.nom });
+    case 'entente': {
+      const palier = PALIERS_DITS.find((id) => id === f.palier.id), entre = { faction: f.faction.nom, envers: f.envers.nom };
+      return palier ? dire(`tour.journal.entente.${palier}`, entre) : dire('tour.journal.entente', { ...entre, palier: f.palier.nom });
+    }
     case 'loyaute-d-un-chef': return dire('tour.journal.loyauteDUnChef', { qui: chefDit(f), palier: f.palier.nom });
     case 'defection': {
       const sujet = { qui: chefDit(f), n: f.hommes };

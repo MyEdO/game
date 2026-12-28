@@ -156,6 +156,8 @@ import {
   toneOf,
   nomEnVue,
   porteurEnVue,
+  isInanimate,
+  isVehicle,
   refusDuSiege,
   renvoiDeLArticle,
   renvoyable,
@@ -2821,7 +2823,8 @@ function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<Zon
     };
   });
   const documents = new Map<string, Entite>();
-  const titre = affaires.some((a) => a.lire) ? t('pont.carnetNouveau') : t('pont.carnet');
+  const deBande = !affaires.length && !!etat.tourDeCampagne;
+  const titre = deBande ? t('carnet.deBande') : affaires.some((a) => a.lire) ? t('pont.carnetNouveau') : t('pont.carnet');
   const engagements = objectifs.map((o): Entite => (o.nature === 'objectif'
     ? {
       type: 'entite', id: `objectif/${o.objectif.id}`, nom: o.objectif.nom, ton: 'neutre',
@@ -2854,7 +2857,7 @@ function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<Zon
       ],
     })).concat(choix.filter((c) => c.tenue === null).map(choixEnElement));
   return {
-    'carnet.titre': affaires.length || engagements.length || rumeurs.length ? [{ type: 'entite', id: 'carnet', ton: 'neutre', nom: titre, elements: [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }] }] : [],
+    'carnet.titre': affaires.length || engagements.length || rumeurs.length ? [{ type: 'entite', id: 'carnet', ton: 'neutre', nom: titre, elements: [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }, ...(deBande ? [ligne('sous', t('carnet.deBande.sous'))] : [])] }] : [],
     'carnet.affaires': [...affaires.map((a): Entite => ({
       type: 'entite', id: `affaire/${a.id}`, nom: a.titre, ton: 'neutre',
       elements: [
@@ -3015,10 +3018,18 @@ function horsDuRecit(s: Jeu, entree: EntreeDuJournal): boolean {
   return entree.sorte === 'tirages' || (!!place && compagnieDeLaPlace(s, place) !== s.compagnieDuGroupe);
 }
 
+const DES_SEULS: ReadonlySet<EntreeDuJournal['sorte']> = new Set(['de', 'dePose', 'jet']);
+/** La ligne `l` ne dit que le dé d'un combattant que le groupe ne voit pas (`porteurEnVue`), ou celui d'un objet (`isInanimate`). */
+function deQuiNeSeLitPas(etat: Jeu, l: LigneDuJournal): boolean {
+  if (l.de !== 'combat' || !DES_SEULS.has(l.evenement.entree.sorte) || l.evenement.actorId === undefined) return false;
+  const qui = porteurEnVue(etat, l.evenement.actorId) && porteurParId(etat, l.evenement.actorId);
+  return !qui || (isInanimate(qui) && !isVehicle(qui));
+}
+
 /** Les lignes que le journal ajoute, numérotées à la suite des `avant` lignes déjà écrites : une par événement, son
  *  ton dit ce qu'il pèse ; les sous-lignes d'un événement (`detail`) vont au détail de la ligne qui les précède dans
  *  l'appel, montré à la demande, comme les tirages d'une entrée (`detailDeLEntree`) ; le début d'un round, à son rang
- *  sous `journal/round/`. Un événement sans texte (`texteAuJournal`) n'en écrit aucune. Chaque jour de jeu s'ouvre sur sa date, en
+ *  sous `journal/round/`. Un événement sans texte (`texteAuJournal`), ou le seul dé de qui le groupe ne voit pas ou d'un objet (`deQuiNeSeLitPas`), n'en écrit aucune. Chaque jour de jeu s'ouvre sur sa date, en
  *  alerte, dès qu'une ligne s'écrit un autre jour que `veille` (le jour de la dernière ligne déjà écrite, `null` avant
  *  la première) ; `jour` est celui de la dernière ligne de l'appel. */
 export function lignesDuJournal(etat: Jeu & { readonly catalogue?: Catalogue }, avant: number, journal: readonly LigneDuJournal[], veille: number | null): { lignes: Ligne[]; jour: number | null } {
@@ -3026,7 +3037,7 @@ export function lignesDuJournal(etat: Jeu & { readonly catalogue?: Catalogue }, 
   const lignes = journal.reduce<Ligne[]>((lignes, l, i) => {
     const entree = l.de === 'journal' ? l.entree : l.evenement.entree;
     const texte = texteAuJournal(entree, etat);
-    if (!texte) return lignes;
+    if (!texte || deQuiNeSeLitPas(etat, l)) return lignes;
     const precedente = lignes[lignes.length - 1] as Ligne | undefined;
     if (l.de === 'combat' && l.evenement.kind === 'detail' && precedente) {
       const sous = redigerSansRattache(entree);

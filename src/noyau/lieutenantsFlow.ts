@@ -32,7 +32,7 @@ export function refusDeNommer(s: EnJeu, heros: string): RaisonDuRefus | null {
   if (place.heros.dead || sansCommandement(place.heros, catalogueDu(s))) return { motif: 'sansRang', qui };
   const nommes = lieutenantsDe(s, id).length;
   if (nommes >= regle.max) return { motif: 'lieutenantsAuComplet', max: regle.max };
-  return (aLaFondation(s) && nommes < regle.fondation) || (place.heros.batailles ?? 0) >= regle.batailles ? null
+  return (aLaFondation(s, id) && nommes < regle.fondation) || (place.heros.batailles ?? 0) >= regle.batailles ? null
     : { motif: 'pasAssezDeBatailles', qui, batailles: regle.batailles };
 }
 

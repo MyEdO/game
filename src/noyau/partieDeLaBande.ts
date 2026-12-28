@@ -76,7 +76,7 @@ function clesNeuves(minute: number): Partial<EtatDeJeu> {
  *  participant local, celles que tenait ce dernier au sien, chaque clé selon sa part (`PART_DES_CLES`), ses dés, la graine de son tour et sa suite de brouillons au flux dérivé de `segments`.
  *  D'une compagnie que `portee` refuse, un autre joueur ne montre que son nom, sa faction et sa place, et des candidats que
  *  leur place ; sous `ReglageDuTour.vue`, une compagnie de l'IA que `portee` refuse non plus, d'aucune la place quand elle ne la
- *  voit pas (`regardDe`), et de l'IA, ni ce qu'elle vise ni ce dont elle se souvient ; d'aucune autre que les siennes, son camp (MyEdO/game#7875) ; d'un contrat `exclusif` qu'il tient, que sa prise (`Jeu.exclusifsTenus`), comme d'un personnage nommé (`Jeu.personnagesTenus`). PUR. */
+ *  voit pas (`regardDe`), et de l'IA, ni ce qu'elle vise, ni son expédition, ni ce dont elle se souvient ; d'aucune autre que les siennes, son camp (MyEdO/game#7875) ; d'un contrat `exclusif` qu'il tient, que sa prise (`Jeu.exclusifsTenus`), comme d'un personnage nommé (`Jeu.personnagesTenus`). PUR. */
 function partieDerivee(source: Monde, compagnie: IdDeCompagnie, portee: (c: Compagnie) => boolean, segments: readonly (string | number)[]): SaveGame {
   const monde: Monde = { ...source, ...bandesVuesNotees(source) };
   const sienne = garanti(compagnieParId(monde, compagnie), compagnie, 'bande de la partie');
@@ -92,7 +92,7 @@ function partieDerivee(source: Monde, compagnie: IdDeCompagnie, portee: (c: Comp
     if (compagniesDuParticipant(monde, participant).some((x) => x.id === c.id)) return locale;
     if (c.pilotage && voile) {
       const { aVu: _souvenirs, eclaireur: _eclaireur, camp: _camp, ...montree } = c;
-      const { motif: _motif, grief: _grief, ...pilotage } = c.pilotage;
+      const { motif: _motif, grief: _grief, expedition: _expedition, ...pilotage } = c.pilotage;
       return { ...(entieres.has(c.id) ? montree : { ...compagnieAuLoin(c), ...place(c) }), pilotage };
     }
     if (c.pilotage || c.candidats) return c;

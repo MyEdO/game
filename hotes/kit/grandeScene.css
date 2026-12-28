@@ -96,6 +96,9 @@
 .gs-lieu { flex: none; max-width: calc(820 * var(--u)); text-align: right; text-shadow: 0 1px 8px #000; }
 .gs-lieu h1 { font-size: calc(42 * var(--u)); }
 .gs-lieu p { margin-top: calc(4 * var(--u)); font: max(16px, calc(20 * var(--u))) "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+.gs-de-la-semaine { margin-top: calc(14 * var(--u)); text-shadow: none; }
+.gs-chrome .gs-de-la-semaine > h3 { margin: 0 0 calc(8 * var(--u)); font: 700 max(15px, calc(20 * var(--u)))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-marque); text-shadow: 0 1px 8px #000; }
+.gs-de-la-semaine > div { display: flex; justify-content: flex-end; gap: calc(14 * var(--u)); }
 .gs-lieu .gs-outils { justify-content: flex-end; margin: calc(5 * var(--u)) 0 -9px; }
 .gs-nouvelles { position: absolute; left: 50%; bottom: calc(180 * var(--u)); width: calc(760 * var(--u)); transform: translateX(-50%); display: grid; gap: calc(6 * var(--u)); text-align: center; text-shadow: 0 1px 6px #000, 0 0 12px #000; }
 .gs-nouvelles p { animation: gs-nouvelle 9s forwards; }
@@ -120,7 +123,7 @@
 .gs-replique :is(.gs-vu, i) { font: max(16px, calc(21 * var(--u)))/1.35 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-marque-combat { color: var(--gs-perte); }
 .gs-marque-titre { color: var(--gs-lune); }
-:is(.gs-ligne.tenu, footer > .gs-ligne:only-child) .gs-marques > em { color: inherit; }
+.gs-ligne.tenu .gs-marques > em { color: inherit; }
 /* un récit, que personne ne dit : le lieu s'efface et le texte prend le corps d'une parole */
 .grande-scene:has(.sans-visage) > .gs-ombre { background: rgba(var(--gs-fond), .82); }
 .sans-visage .gs-vu { font: inherit; color: inherit; }
@@ -220,7 +223,6 @@
 .gs-compagnon > span:not(.gs-pied, .gs-vie, .gs-mesure) { margin-top: calc(2 * var(--u)); font: max(14px, calc(18 * var(--u)))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-compagnon > .gs-vie { flex: none; margin-top: calc(8 * var(--u)); }
 .grande-scene .gs-compagnon.gs-libre { border: 1px dashed var(--gs-rond); background: rgba(var(--gs-fond), .6); }
-.gs-rang:has(.gs-insigne) > .gs-libre > b { color: var(--gs-or); font-size: max(16px, calc(24 * var(--u))); }
 .grande-scene .gs-compagnon.gs-libre > .gs-pied > svg.figurine { filter: brightness(0) !important; opacity: .5; }
 /* une bande nombreuse : ses troupes, puis son chef et ses lieutenants */
 .gs-bande { min-width: 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) minmax(0, 1.3fr) / minmax(0, 1fr); gap: calc(16 * var(--u)); }
@@ -234,7 +236,7 @@
 @container charge (max-width: 135px) { .gs-mesure > :first-child { display: none; } .gs-mesure > em { grid-column: 1 / -1; text-align: center; } }
 .gs-foule { flex: 1; min-height: 0; display: flex; isolation: isolate; margin-bottom: calc(10 * var(--u)); }
 .gs-foule > .gs-pied { flex: 1 1 0; min-width: 0; }
-.gs-foule > .gs-pied > svg.figurine { width: min(290cqw, 82cqh); }
+.gs-foule > .gs-pied > svg.figurine { width: min(290cqw / var(--ampleur), 82cqh / var(--stature)); }
 .gs-foule > .gs-pied:nth-child(even) { z-index: -1; transform: translateY(-9%); }
 .gs-troupe[aria-pressed="false"]:not(:hover) svg.figurine { filter: brightness(.8); }
 .grande-scene .gs-troupe[aria-pressed="true"] { border-color: var(--gs-or); background: var(--gs-choisi) border-box; box-shadow: 0 0 calc(10 * var(--u)) var(--gs-eclat); }
@@ -247,9 +249,13 @@
 :is(.gs-semaine, .gs-bilan) :is(button.gs-ligne, summary) { min-height: 40px; align-content: center; }
 .gs-bande-en-semaine { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: calc(14 * var(--u)); }
 .gs-bande-en-semaine > .gs-rang { grid-auto-rows: minmax(calc(230 * var(--u)), calc(660 * var(--u))); margin-top: calc(-60 * var(--u)); padding-top: calc(70 * var(--u)); }
-.gs-bande-en-semaine .gs-pied > svg.figurine { width: min(147cqw, 88cqh); }
-.gs-px { padding: 0 calc(6 * var(--u)); border: 1px solid var(--gs-or); font: 700 max(14px, calc(18 * var(--u))) "Alegreya Sans", sans-serif; color: var(--gs-or); vertical-align: .2em; }
+.gs-bande-en-semaine .gs-pied > svg.figurine { width: min(147cqw / var(--ampleur), 88cqh / var(--stature)); }
 .gs-compagnon > .gs-mission { flex: none; display: block; min-height: 2.4em; margin-top: calc(9 * var(--u)); font: 700 max(14px, calc(19 * var(--u)))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-or); }
+.gs-tenue { margin: calc(4 * var(--u)) 0 calc(12 * var(--u)); border-left: calc(4 * var(--u)) solid var(--gs-or); }
+.gs-tenue:empty { display: none; }
+.gs-corps .gs-tenue p { margin: calc(6 * var(--u)) calc(32 * var(--u)) 0 calc(28 * var(--u)); font: max(15px, calc(19 * var(--u)))/1.3 "Alegreya Sans", sans-serif; }
+.gs-tenue .mal { color: var(--gs-perte); }
+.gs-tenue > :not(p) { margin-inline: calc(28 * var(--u)); }
 .gs-hommes { min-width: 0; pointer-events: auto; }
 .gs-hommes > h3 { margin: 0 0 calc(10 * var(--u)); color: var(--gs-os-2); }
 .gs-hommes > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(250 * var(--u)), 1fr)); gap: calc(12 * var(--u)); max-height: calc(330 * var(--u)); overflow: hidden auto; scrollbar-width: thin; }
@@ -268,15 +274,13 @@
 .gs-vecu { min-width: 0; min-height: 0; display: grid; align-content: start; gap: calc(20 * var(--u)); overflow: hidden auto; scrollbar-width: thin; pointer-events: auto; }
 .gs-vecu h3 { margin: 0 0 calc(10 * var(--u)); }
 .gs-vecu > p { font: max(16px, calc(22 * var(--u)))/1.4 Alegreya, serif; }
-.gs-vecu ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(10 * var(--u)) calc(12 * var(--u)); margin: 0; padding: 0; list-style: none; }
-.gs-echo { box-sizing: border-box; display: flex; align-items: center; gap: calc(16 * var(--u)); min-width: 0; padding: calc(12 * var(--u)) calc(18 * var(--u)); border-left: calc(5 * var(--u)) solid var(--gs-vive); background: rgba(var(--gs-fond), .9); }
-.gs-echo.blesse { border-left-color: var(--gs-blesse); }
-.gs-echo.nouvelle { border-left-color: var(--gs-lune); }
-.gs-echo > .gs-rond { flex: 0 0 calc(62 * var(--u)); }
-.gs-echo > div { min-width: 0; }
-.gs-echo b { display: block; font: 500 max(16px, calc(27 * var(--u)))/1.1 "Grenze Gotisch", serif; }
-.gs-chrome .gs-echo small { display: block; margin-top: calc(2 * var(--u)); font-size: max(16px, calc(19 * var(--u))); }
-.gs-comptes { width: calc(100% - 64 * var(--u)); border-collapse: collapse; font: max(16px, calc(23 * var(--u)))/1.3 Alegreya, serif; }
+.gs-vecu > section > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(10 * var(--u)) calc(12 * var(--u)); }
+.gs-vecu > .gs-suivi > div { display: block; columns: 2; column-gap: calc(12 * var(--u)); }
+.gs-vecu > .gs-suivi .gs-ligne { break-inside: avoid; }
+.gs-vecu .gs-essai { background: rgba(var(--gs-fond), .9); }
+.gs-vecu .gs-chiffre { font-size: max(24px, calc(38 * var(--u))); }
+.gs-vecu .gs-fin { display: grid; justify-items: end; gap: calc(6 * var(--u)); }
+.gs-chrome .gs-comptes { width: calc(100% - 64 * var(--u)); border-collapse: collapse; font: max(16px, calc(23 * var(--u)))/1.3 Alegreya, serif; }
 .gs-comptes th { padding: calc(3 * var(--u)) 0; font-weight: 400; text-align: left; }
 .gs-comptes td { padding-left: calc(14 * var(--u)); font: 700 max(16px, calc(22 * var(--u))) "Alegreya Sans", sans-serif; color: var(--gs-marque); text-align: right; white-space: nowrap; }
 .gs-comptes em { font-style: normal; }
@@ -309,7 +313,7 @@
 .gs-page > section > h3 { margin: 0 0 calc(7 * var(--u)); }
 .gs-page > p { font: max(16px, calc(21 * var(--u)))/1.4 Alegreya, serif; }
 .gs-entrees { flex: 1 0 auto; max-height: calc((var(--rangs) * 44 + 12) * var(--u)); display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rangs), auto); grid-auto-columns: minmax(0, 1fr); grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: calc(20 * var(--u)); padding: calc(6 * var(--u)) calc(18 * var(--u)); background: rgba(var(--gs-fond), .9); }
-h3 + .gs-entrees { flex: none; }
+h3 + .gs-entrees { flex: none; max-height: none; }
 .grande-scene .gs-entrees > button { display: flex; align-items: center; gap: calc(8 * var(--u)); min-width: 0; padding: calc(5 * var(--u)) calc(2 * var(--u)); border-bottom: 1px solid #ffffff14; font: 500 max(16px, calc(20 * var(--u)))/1.2 Alegreya, serif; }
 .gs-entrees > button > span { flex: 1; min-width: 0; overflow-wrap: break-word; }
 .gs-entrees > button > i { font: 400 max(14px, calc(16 * var(--u))) "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
@@ -400,6 +404,7 @@ h3 + .gs-entrees { flex: none; }
   .gs-au-pied:has(.gs-membre:nth-child(3)) { flex-direction: column-reverse; align-items: stretch; }
   .gs-lieu :is(h1, p) { margin-right: calc(14 * var(--u)); }
   .gs-lieu .gs-outils { margin: 0; }
+  .gs-de-la-semaine .gs-carte { flex: 1; width: 0; }
   .gs-nouvelles { width: calc(640 * var(--u)); }
   .gs-conversation, .gs-conversation.sans-visage { left: 0; right: 0; bottom: 0; }
   .gs-conversation > .gs-panneau { display: flex; min-height: 0; }
@@ -423,6 +428,7 @@ h3 + .gs-entrees { flex: none; }
   .gs-creation { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }
   .gs-creation > .gs-panneau:last-child:not(:only-of-type) { max-height: 40vh; }
   .gs-creation > .gs-panneau:only-of-type { grid-area: 3 / 1 / 5 / 2; }
+  .gs-chrome.gs-fondation > header > .gs-bourse { left: 0; right: auto; top: calc(14 * var(--u)); }
   :is(.gs-fondation, .gs-creation) .gs-appel { min-height: 44px; }
   .gs-chrome:is(.gs-fondation, .gs-creation) .gs-scores small { font-size: 14px; }
   .gs-heros > .gs-pied { display: none; }
@@ -444,10 +450,12 @@ h3 + .gs-entrees { flex: none; }
   .gs-pret { position: sticky; z-index: 2; bottom: 0; margin-top: 0; padding-block: calc(8 * var(--u)) calc(20 * var(--u)); background: rgba(var(--gs-fond), .95); }
   .gs-bande-en-semaine { grid-template-rows: auto auto; }
   .gs-compagnie > .gs-rang { grid-auto-rows: calc(330 * var(--u)); align-content: start; }
+  .gs-fondation > .gs-rang { grid-auto-rows: calc(285 * var(--u)); }
   .gs-bande-en-semaine > .gs-rang { grid-auto-rows: calc(400 * var(--u)); margin-top: 0; padding-top: calc(10 * var(--u)); overflow: visible; }
   .gs-hommes > div { grid-template-columns: minmax(0, 1fr); max-height: none; }
   .gs-vecu { overflow: visible; }
-  .gs-vecu ul { grid-template-columns: minmax(0, 1fr); }
+  .gs-vecu > section > div { grid-template-columns: minmax(0, 1fr); }
+  .gs-vecu > .gs-suivi > div { columns: auto; }
   .grande-scene .gs-troupe { padding: calc(8 * var(--u)) calc(12 * var(--u)); }
   .gs-bande > .gs-rang { grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto; }
   .gs-libre > .gs-pied { display: none; }

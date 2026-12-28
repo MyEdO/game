@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
+import { puce } from '../../src/hote/elements';
 import type { MarcheurEnScene } from '../../src/hote/enScene';
 import { compagnieDeScene, troupesDe, type VueDeLaCompagnie } from './compagnieDeScene';
 import type { DessinsDeLHote } from './elements';
@@ -9,13 +10,13 @@ const DESSINS = {
 } as unknown as DessinsDeLHote;
 const LEGER: MarcheurEnScene['charge'] = { porte: 3, limite: 9, cout: null, bulle: 'Au-delà de 9 : −1 en Mouvement', immobile: false };
 const homme = (id: string, troupe: string | null, vie: [number, number] = [10, 10], rang?: MarcheurEnScene['rang']): MarcheurEnScene =>
-  ({ id, nom: id, qui: troupe, caractere: null, vie, etats: [], rang, charge: LEGER, troupe, bete: false, renvoi: { jeu: { type: 'renvoyerLeHeros', args: [id] }, refus: null }, roles: [] });
+  ({ id, nom: id, qui: troupe, caractere: null, vie, etats: [], rang, px: 0, charge: LEGER, troupe, bete: false, renvoi: { jeu: { type: 'renvoyerLeHeros', args: [id] }, refus: null }, roles: [] });
 const BANDE = [
   homme('chef', null, [12, 12], 'chef'), homme('second', null, [12, 12], 'lieutenant'),
   ...['s1', 's2', 's3', 's4', 's5'].map((id, i) => homme(id, 'Skaven', [i ? 10 : 4, 10])), ...['r1', 'r2'].map((id) => homme(id, 'Rat géant')),
 ];
 const VUE: VueDeLaCompagnie = {
-  nom: 'Le clan', membres: BANDE, choisi: 'chef', troupe: null, renvoyer: false, nominations: null, route: false, faits: [], bourse: { argent: { gold: 1, silver: 0, brass: 0 }, precision: null },
+  nom: 'Le clan', membres: BANDE, choisi: 'chef', troupe: null, renvoyer: false, route: false, faits: [], bourse: { argent: { gold: 1, silver: 0, brass: 0 }, precision: null },
   commun: { scores: [], porte: [], sac: [], distingue: [] }, outils: [], gestes: [], suite: null, refus: null,
 };
 const lire = (v: Partial<VueDeLaCompagnie>): HTMLElement => Object.assign(document.createElement('div'), { innerHTML: compagnieDeScene({ ...VUE, ...v }, DESSINS) });
@@ -39,14 +40,12 @@ describe('la page de la bande (MyEdO/game#7875)', () => {
     expect([eclaires(page), eclaires(lire({ choisi: 's2' }))]).toEqual([['Rat géant'], ['Skaven']]);
   });
 
-  it('sous le nom, le rang ou la blessure de qui en a un ; ses places libres s’ouvrent sur qui peut les prendre', () => {
-    const sous = [...lire({ membres: [homme('chef', null, [12, 12], 'chef'), homme('b', null, [3, 12], 'lieutenant'), homme('s', 'Skaven')] }).querySelectorAll('.gs-compagnon > span:not(.gs-pied, .gs-vie, .gs-mesure)')].map((e) => e.textContent);
-    expect(sous).toEqual(['Votre chef', 'Blessé', 'Skaven']);
-    const jeu: MarcheurEnScene['renvoi']['jeu'] = { type: 'designerLeLieutenant', args: ['s1'] };
-    const nominations = { libres: 3, candidats: [{ nom: 's1', jeu, refus: null }, ...['s2', 's3', 's3'].map((nom) => ({ nom, jeu, refus: `${nom} est trop vert.` }))], ouvertes: false };
-    const page = lire({ nominations }), ouverte = lire({ nominations: { ...nominations, ouvertes: true } });
-    expect([page.querySelectorAll('[data-nommer]').length, page.querySelector('.gs-panneau h2')!.textContent]).toEqual([3, 'chef']);
-    expect([...ouverte.querySelectorAll('.gs-panneau .gs-ligne')].map((l) => [l.textContent, l.tagName])).toEqual([['s1', 'BUTTON'], ['s2, s3Est trop vert.', 'DIV']]);
+  it('sous le nom, le rang ou la blessure de qui en a un ; son rang expliqué à son panneau ; ses PX à dépenser après son nom', () => {
+    const membres = [homme('chef', null, [12, 12], 'chef'), homme('b', null, [3, 12], 'lieutenant'), { ...homme('s', 'Skaven'), px: 40 }];
+    const page = lire({ membres, rangDansLaBande: puce('rang-de-bande/chef', 'Chef', null, 'Il mène la bande.') });
+    expect([...page.querySelectorAll('.gs-compagnon > span:not(.gs-pied, .gs-vie, .gs-mesure)')].map((e) => e.textContent)).toEqual(['Votre chef', 'Blessé', 'Skaven']);
+    expect([...page.querySelectorAll('.gs-px')].map((e) => [e.textContent, e.closest<HTMLElement>('[data-membre-en-scene]')!.dataset.membreEnScene])).toEqual([['40 PX', 's']]);
+    expect(page.querySelector('.gs-panneau .gs-ligne')!.textContent).toBe('ChefIl mène la bande.');
   });
 
   it('l’Encombrement de chacun sous ses Blessures : rouge et ce qu’il coûte quand il déborde, en bulle sinon ; une troupe additionne et compte qui porte trop', () => {

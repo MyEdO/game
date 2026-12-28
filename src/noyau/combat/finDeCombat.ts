@@ -795,7 +795,7 @@ export function releaseSeatsOfCombatants<S extends Scene | null>(
  *  persistants) vers sa copie de place, `party` ou la réserve de sa compagnie (`herosPlaces`, #5251, #5252). Idempotent ;
  *  les champs non persistants de la copie de place sont conservés. Après ce report (`battle.over`, `apresLeReport`), la
  *  copie de place fait seul foi : toute recherche d'un héros la rend et toute écriture la touche (`acteursEnJeu`),
- *  fenêtres de fin encore ouvertes comprises. #4860 */
+ *  fenêtres de fin encore ouvertes comprises. #4860 Ce que les héros y ont pris et perdu passe au journal de la campagne. */
 export function finalizeBattle(get: Get, set: SetFn): void {
   echoirLesReconstitutions(get, set);
   const { battle, party, compagnies, catalogue: cat } = get();
@@ -874,7 +874,9 @@ export function finalizeBattle(get: Get, set: SetFn): void {
     if (fuite) endLines.push(...detruireLaPossession(get, set, uid, fuite.source ? { entite: fuite.source } : { libelle: dataLabel(fuite.label) }));
   }
   const { emmenees, applique: emmenes } = emmenerLesBetesDeCharge(get, set, battle.combatants.filter((x) => !isOutOfAction(x, cat)));
-  endLines.push(...sortieDuReport, ...emmenes);
+  const siens = new Set(herosPlaces(get()).map((h) => h.id));
+  const pris = battle.log.flatMap(({ entree }) => (entree.sorte === 'fait' && entree.fait.genre === 'possession' && siens.has(entree.fait.cible) ? [entree] : []));
+  endLines.push(...pris, ...sortieDuReport, ...emmenes);
   if (endLines.length) get().ecrireAuJournal(endLines);
   // #30/#296 — Blessures de COQUE persistantes : si une coque du combat EST le navire de campagne
   // son état de fin de combat est écrit sur `CampaignVessel.wounds` et `CampaignVessel.conditions` (SOURCE

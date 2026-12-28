@@ -179,7 +179,8 @@ export interface RecitEnScene {
   gains: GainEnScene[];
   /** Ses membres atteints ; de qui est `mort`, le `maux` ne dit que sa mort. */
   pertes: { id: string; nom: string; mort: boolean; maux: string[] }[];
-  vaincus: { texte: string; depecer: Bouton[] } | null;
+  /** `recoltes` : ce que les sacs gardent de chaque créature déjà dépecée. */
+  vaincus: { texte: string; depecer: Bouton[]; recoltes: string[] } | null;
   butin: LotEnScene[];
   /** Les vaincus n'ont rien laissé, quand le vainqueur les dépouille. */
   sansButin: boolean;
@@ -215,8 +216,14 @@ function lotsDuButin(etat: Jeu & { catalogue?: Catalogue }, v: Victoire, offre: 
   });
 }
 
-/** Les vaincus de la victoire `v` en une ligne, les premiers nommés, et le geste qui en dépèce une créature. */
-function vaincusEnScene(v: Victoire, depecer: Element | undefined): RecitEnScene['vaincus'] {
+/** Ce que les sacs du groupe gardent des créatures dépecées à la victoire `v`. */
+const recoltesDuGroupe = (etat: Jeu, v: Victoire, cat: Catalogue): string[] => (v.harvested ?? []).map((id) => {
+  const n = etat.party.flatMap((h) => h.items ?? []).filter((o) => o.trappingId === cat['recolte.json'].piece.id && o.spec === id).reduce((k, o) => k + (o.qty ?? 1), 0);
+  return t(n ? 'ecran.recit.recolte' : 'ecran.recit.recolte.vide', { nom: garanti(v.defeated.find((d) => d.creatureId === id), id, 'créature dépecée').nom, n, s: pluriel(n) });
+});
+
+/** Les vaincus de la victoire `v` en une ligne, les premiers nommés, le geste qui dépèce chacune qui reste à dépecer, et les `recoltes` des autres. */
+function vaincusEnScene(v: Victoire, depecer: Element | undefined, recoltes: string[]): RecitEnScene['vaincus'] {
   const total = v.defeated.reduce((n, d) => n + d.count, 0);
   if (!total) return null;
   const nommes = v.defeated.slice(0, v.defeated.length > VAINCUS_NOMMES + 1 ? VAINCUS_NOMMES : undefined);
@@ -224,7 +231,8 @@ function vaincusEnScene(v: Victoire, depecer: Element | undefined): RecitEnScene
   const noms = nommes.map((d) => (d.count > 1 ? t('ecran.victoire.vaincus', { nom: d.nom, nombre: d.count }) : d.nom));
   return {
     texte: listeEt([...noms, ...(autres ? [t('ecran.recit.autres', { n: autres })] : [])]),
-    depecer: depecer?.type === 'choix' || depecer?.type === 'liste' ? depecer.valeurs.map((b) => ({ ...b, libelle: t('ecran.recit.depecer', { nom: b.libelle }) })) : [],
+    depecer: depecer?.type === 'choix' || depecer?.type === 'liste' ? depecer.valeurs.filter((b) => b.refus === null).map((b) => ({ ...b, libelle: t('ecran.recit.depecer', { nom: b.libelle }) })) : [],
+    recoltes,
   };
 }
 
@@ -251,7 +259,7 @@ export function recitEnScene(etat: Jeu & { catalogue?: Catalogue }): RecitEnScen
   const px = pxParMontant(etat, v).map(({ px: nombre, n }): GainEnScene => ({ id: `px/${nombre}`, nom: n === null ? t('ecran.gain.px.chacun') : t('ecran.gain.px', { n, s: pluriel(n) }), icone: 'ressource/experience', precieux: false, nombre }));
   return {
     ...commun, victoire: true, suite: [...(raison ? [raison] : []), ...premierSang(etat)], gains: [...emportes, ...gainDArgent(v.gold), ...px],
-    vaincus: vaincusEnScene(v, depecer && elementsDesGestes([depecer])[0]), butin: lotsDuButin(etat, v, choix('ligne')), sansButin: !v.gear?.length && !!etat.battle?.butinDesVaincus,
+    vaincus: vaincusEnScene(v, depecer && elementsDesGestes([depecer])[0], recoltesDuGroupe(etat, v, catalogueDu(etat))), butin: lotsDuButin(etat, v, choix('ligne')), sansButin: !v.gear?.length && !emportes.length && !!etat.battle?.butinDesVaincus,
   };
 }
 
@@ -265,7 +273,7 @@ export function finDeCampagneEnScene(etat: Jeu): RecitEnScene | null {
   if (r) {
     const clore = (fenetreADessiner(etat)?.gestes ?? []).filter((g) => g.ouvert && g.cle === cleDuGeste({ verbe: VERBE_DE_VALIDATION, fenetre: 'finDeChapitre' }));
     return {
-      ...page, titre: r.titre, suite: [...(r.sousTitre ? [r.sousTitre] : []), ...r.objectifs],
+      ...page, titre: r.titre, suite: [...(r.sousTitre ? [r.sousTitre] : []), ...(page.victoire ? r.objectifs : [])],
       pertes: r.tombes.map((h) => ({ id: h.id, nom: h.label, mort: true, maux: [t('ecran.recit.tombe')] })),
       geste: elementsDesGestes(clore).filter((e): e is Bouton => e.type === 'bouton'),
     };

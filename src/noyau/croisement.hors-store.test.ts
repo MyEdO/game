@@ -17,6 +17,7 @@ import { effectifDeLaCompagnie } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import { initialNet } from './etat';
 import type { GameOp } from '../engine/ops';
+import { t } from '../i18n';
 import type { TemperamentsAuCroisement } from './croisement';
 import { OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
 import { CONQUERANTS, GARDIENS, REGLAGE, faitsDuTour, jeu, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
@@ -133,8 +134,9 @@ describe('deux bandes hostiles au même lieu (MyEdO/game#7875)', () => {
     expect(rencontreEnScene(etat(o)), 'hors d’elle').toBeNull();
     jusquAuxChoix(o);
     const [chef] = effectifDeLaCompagnie(etat(o), l);
+    const siens = effectifDeLaCompagnie(etat(o), etat(o).compagnieDuGroupe).map((h) => h.id), membres = effectifDeLaCompagnie(etat(o), l).map((h) => h.id);
     expect(rencontreEnScene(etat(o))).toEqual({
-      lieu: 'Ruines', vous: 'Vous êtes 2.', bandes: [{ id: l, nom: 'Ligue', chef: chef.id, combien: `3 combattants, avec ${chef.label} à leur tête`, presence }],
+      lieu: 'Ruines', reponse: null, vous: 'Vous êtes 2.', siens, bandes: [{ id: l, nom: 'Ligue', membres, neutre: false, combien: `3 combattants, avec ${chef.label} à leur tête`, presence }],
     });
     const [etape] = etat(o).pendingCascade!.participants;
     expect(etape.options!.every((x) => !!x.detail)).toBe(true);
@@ -172,6 +174,34 @@ describe('deux bandes hostiles au même lieu (MyEdO/game#7875)', () => {
     for (const id of ids) deCaractere(id, 'devoir');
     resoudreLeTour(o);
     expect([batailles(o).length, leFait(o, 'croisement'), etat(o).compagnies.filter((c) => 'aVu' in c)]).toEqual([1, [], []]);
+  }, 60_000);
+});
+
+describe('l’agonie des vaincus (MyEdO/game#7875)', () => {
+  /** La bande de deux du groupe, vaincue par la Ligue, `tombes` des siens à terre et se vidant de leur sang ; ses morts dits avant la clôture du tour. */
+  function vaincue(tombes: number): number {
+    const o = lancee();
+    const g = duJoueur(o, GUILDE, 'Guilde', 2);
+    auxRuines(o, LIGUE, 'Ligue');
+    jusquAuxChoix(o);
+    choisir(o, { [g]: 'attaquer' });
+    const { numero } = etat(o).tourDeCampagne!;
+    const premier = etat(o).tourDeCampagne!.rencontres.find((r) => 'camps' in r) as { camps: readonly (readonly string[])[] };
+    const rapport = rapportDeLaRencontre(etat(o), premier.camps[0].includes(g) ? 'defaite' : 'victoire');
+    const party = rapport.party.map((h, i) => (i < tombes ? { ...h, fate: 0, wounds: { ...h.wounds, current: 0 }, conditions: [{ id: 'inconscient', value: 1 }, { id: 'hemorragique', value: 3 }] as never } : h));
+    expect(avecSesReprises(o, o.partie.rendreLaRencontre({ ...rapport, journal: [], party })).issue).toBe('appliquee');
+    draineLeTour(o, 400);
+    const faits = etat(o).faitsDuTour.map(({ fait }) => fait), fin = faits.findIndex((f) => f.genre === 'cloture' && f.numero === numero);
+    expect(fin, 'le tour est clos').toBeGreaterThan(-1);
+    return faits.slice(0, fin).filter((f) => f.genre === 'mort').length;
+  }
+
+  it('sans personne debout pour les panser, elle se joue avant la clôture du tour, et ses morts s’y disent', () => {
+    expect(vaincue(2)).toBe(2);
+  }, 60_000);
+
+  it('un des leurs debout, elle attend : la bande rentrée peut encore le soigner', () => {
+    expect(vaincue(1)).toBe(0);
   }, 60_000);
 });
 
@@ -213,6 +243,33 @@ describe('l’alliance le temps d’une bataille (MyEdO/game#7875)', () => {
     const { o, g, l } = aTrois();
     choisir(o, { [g]: `alliance:${l}`, [l]: 'laisserPasser' });
     expect([batailles(o), leFait(o, 'croisement').length]).toEqual([[], 1]);
+  }, 60_000);
+
+  it('qui la propose lit ce que l’autre répond, et n’y choisit plus rien', () => {
+    const { o, g, l } = aTrois();
+    const lues: unknown[] = [];
+    draineLeTour(o, 200, undefined, (etape) => {
+      if (etape.kind !== 'croisement') return undefined;
+      const [qui] = etape.meta!.compagnies!;
+      if (etape.options!.length === 1) lues.push([qui, etape.label]);
+      return etape.options!.length === 1 ? undefined : ({ [g]: `alliance:${l}`, [l]: 'attaquer' } as Record<string, string>)[qui];
+    });
+    expect(lues).toEqual([[g, t('step.croisement.reponse.attaque', { bande: 'Ligue' })]]);
+  }, 60_000);
+});
+
+describe('la bande rentrée d’une bataille (MyEdO/game#7875)', () => {
+  it('n’est plus Brisée, et garde ses autres États', () => {
+    const o = lancee();
+    const g = duJoueur(o, GUILDE, 'Guilde', 2);
+    auxRuines(o, LIGUE, 'Ligue');
+    jusquAuxChoix(o);
+    choisir(o, { [g]: 'attaquer' });
+    const rapport = rapportDeLaRencontre(etat(o), 'defaite');
+    const party = rapport.party.map((h) => ({ ...h, conditions: [{ id: 'brise', value: 2 }, { id: 'extenue', value: 1 }] as never }));
+    expect(avecSesReprises(o, o.partie.rendreLaRencontre({ ...rapport, journal: [], party })).issue).toBe('appliquee');
+    const siens = effectifDeLaCompagnie(etat(o), g).map((h) => (h.conditions ?? []).map((c) => c.id));
+    expect([siens.length, siens.flat().includes('brise' as never), siens.every((c) => c.includes('extenue' as never))]).toEqual([2, false, true]);
   }, 60_000);
 });
 

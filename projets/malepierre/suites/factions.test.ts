@@ -232,7 +232,7 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
   }, 60_000);
 
   it('les camps neutres lui vendent et la logent, l’hospice du Havre la soigne, et un recruteur dont elle n’admet aucune recrue la renvoie, la raison dite', () => {
-    const SERVICES = { bourg: ['auberge', 'forge', 'comptoir'], 'coupe-gorges': ['taverne', 'receleur'], brigandsburg: ['etals'], havre: ['etals', 'herboristerie'] };
+    const SERVICES = { bourg: ['forge', 'comptoir'], 'coupe-gorges': ['taverne', 'receleur'], brigandsburg: ['etals'], havre: ['etals', 'herboristerie'] };
     const REFUSES: Partial<Record<Bande, readonly string[]>> = { 'clan-eshin': ['coupe-gorges'], 'peaux-vertes': ['bourg'] };
     const o = rouvrir(menee);
     jouerLesOps(o, { op: 'wounds', amount: 5, ignoreTB: true, ignoreAP: true });

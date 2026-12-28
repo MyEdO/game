@@ -33,9 +33,9 @@ export interface CiteEnScene {
 
 const jeuDe = ({ geste }: Pick<GesteFermable, 'geste'>): JeuDeLHote => ({ type: geste.verbe, args: [...geste.args] }) as JeuDeLHote;
 
-/** Les bandes du plan `monde` autres que celle du groupe, au lieu `lieu` : en vue, ou vues là pour la dernière fois. */
+/** Les bandes du plan `monde` autres que celle du groupe et que des recrues à prendre (`Compagnie.candidats`), au lieu `lieu` : en vue, ou vues là pour la dernière fois. */
 function bandesAuLieu(s: Partie, monde: PlanMisEnPage, lieu: string): { ici: CompagnieDuPlan[]; vues: CompagnieDuPlan[] } {
-  const la = monde.compagnies.filter((c) => c.id !== s.compagnieDuGroupe && 'lieu' in c.ou && c.ou.lieu === lieu);
+  const la = monde.compagnies.filter((c) => c.id !== s.compagnieDuGroupe && !compagnieParId(s, c.id)?.candidats && 'lieu' in c.ou && c.ou.lieu === lieu);
   return { ici: la.filter((c) => c.vueLe === undefined), vues: la.filter((c) => c.vueLe !== undefined) };
 }
 const bandeEtNombre = (c: CompagnieDuPlan): string => (c.effectif > 1 ? `${c.nom}, ${c.effectif}` : c.nom);
@@ -51,7 +51,7 @@ function tirageEnMots(objets: { objet: string; n: number }[], cat: Catalogue): s
 }
 
 /** Ce que rapporte un lieu à qui le tient, en phrases : ses gains d'une phrase, puis chaque risque. */
-function apportsEnPhrases(apports: readonly ApportDuLieu[], cat: Catalogue): string[] {
+export function apportsEnPhrases(apports: readonly ApportDuLieu[], cat: Catalogue): string[] {
   const gains = apports.flatMap((a) => (a.genre === 'bourse' ? [argentEnMots(fromBrass(a.sous))] : a.genre === 'objet' ? [objetEnMots(a, cat)] : a.genre === 'tirage' ? [tirageEnMots(a.objets, cat)] : []));
   return [
     ...(gains.length ? [t('ecran.cite.rapporte', { gains: listeEt(gains) })] : []),

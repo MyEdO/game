@@ -40,9 +40,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** L'écran monté sur un groupe de deux héros au port, montré une première fois ; `montrer` le montre à la case `x`, au bout
+/** L'écran monté sur un groupe de deux héros au port, montré une première fois si `montre` ; `montrer` le montre à la case `x`, au bout
  *  du chemin qui y mène, sa scène dite par `scene`. */
-function aLEcran() {
+function aLEcran(montre = true) {
   const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 4 } });
   const port = { ...emptyScene('port', 12, 12), zoneJouable: { x: 1, y: 1, w: 10, h: 10 } };
   port.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 2, y: 5 } });
@@ -58,9 +58,9 @@ function aLEcran() {
     const de = banc.getState().partyPos.x;
     banc.setState({ partyPos: { x, y: 5 } });
     const chemin = Array.from({ length: Math.abs(x - de) + 1 }, (_, i) => ({ x: de + i * Math.sign(x - de), y: 5, z: 0 }));
-    ecran.montrer(etat(), { scene: { ...enScene(etat())!, ...scene }, bourse: { argent: { gold: 2, silver: 0, brass: 0 }, precision: null }, outils: [], equipe: [], pied: [], mener: null, fenetre, nouvelles: [], trouvaille: null, fouille: null, refus: null, chapitre: null }, chemin);
+    ecran.montrer(etat(), { scene: { ...enScene(etat())!, ...scene }, bourse: { argent: { gold: 2, silver: 0, brass: 0 }, precision: null }, outils: [], equipe: [], pied: [], mener: null, fenetre, nouvelles: [], trouvaille: null, fouille: null, refus: null, chapitre: null, semaine: [] }, chemin);
   };
-  montrer(2);
+  if (montre) montrer(2);
   const meneur = () => { const el = racine.querySelector<HTMLElement>('.pion.camp-heros')!; return [parseFloat(el.style.left), el.classList.contains('marche')] as const; };
   return { racine, ecran, montrer, meneur, clics };
 }
@@ -208,20 +208,31 @@ it('Échap referme la fenêtre ouverte sur la scène, même quand elle tient le 
   expect(refermee).toBe(1);
 });
 
+/** Un membre du groupe à sa page, au guet. */
+const membre = (id: string, nom: string): VueDeLaCompagnie['membres'][number] => ({
+  id, nom, qui: null, caractere: null, vie: [9, 9], etats: [], px: 0, charge: { porte: 3, limite: 9, cout: null, bulle: 'Au-delà de 9', immobile: false }, troupe: null, bete: false, renvoi: { jeu: { type: 'fenetreFermer', args: ['carte'] }, refus: null },
+  roles: [
+    { id: 'guetter', libelle: `Guet de ${nom}`, famille: 'marche', effet: 'Voir venir', competence: null, tenu: true, refus: null, jeu: { type: 'fenetreFermer', args: ['carte'] } },
+    { id: 'pister', libelle: 'Pister', famille: 'vivres', effet: 'Du gibier', competence: null, tenu: false, refus: 'Aucun gibier ici', jeu: { type: 'fenetreFermer', args: ['carte'] } },
+    ...['Nage', 'Chant'].map((competence) => ({ id: competence, libelle: `Pratiquer (${competence})`, famille: 'exercice' as const, effet: 'Progresser', competence, tenu: false, refus: null, jeu: { type: 'fenetreFermer' as const, args: ['carte'] as [string] } })),
+  ],
+});
+/** La page du groupe, hors du départ d'un voyage. */
+const page: VueDeLaCompagnie = {
+  nom: null, membres: [membre('h1', 'Ada'), membre('h2', 'Bruno')], choisi: 'h2', troupe: null, renvoyer: false, route: false, faits: ['3 jours de vivres'], bourse: { argent: { gold: 2, silver: 0, brass: 0 }, precision: null }, outils: [], gestes: [], suite: null, refus: null,
+  commun: { scores: [{ nom: 'Mêlée', valeur: '45' }], porte: [{ nom: 'Dague', precision: '45 au Test' }], sac: ['Corde'], distingue: [{ nom: 'Robuste' }] },
+};
+
+it('une partie reprise s’ouvre sur sa page, sans scène montrée encore ; fermer ce qui n’est pas ouvert ne pose rien', () => {
+  const { racine, ecran } = aLEcran(false);
+  ecran.enFond(null);
+  expect(racine.classList.contains('en-fond')).toBe(false);
+  ecran.enFond({ compagnie: page });
+  expect([racine.classList.contains('en-fond'), racine.querySelectorAll('.gs-compagnon').length]).toEqual([true, 2]);
+});
+
 it('la page du groupe se pose devant la scène assombrie : ses membres debout, ce que porte celui que l’on a choisi, ses rôles au départ d’un voyage', () => {
   const { racine, ecran } = aLEcran();
-  const membre = (id: string, nom: string): VueDeLaCompagnie['membres'][number] => ({
-    id, nom, qui: null, caractere: null, vie: [9, 9], etats: [], charge: { porte: 3, limite: 9, cout: null, bulle: 'Au-delà de 9', immobile: false }, troupe: null, bete: false, renvoi: { jeu: { type: 'fenetreFermer', args: ['carte'] }, refus: null },
-    roles: [
-      { id: 'guetter', libelle: `Guet de ${nom}`, famille: 'marche', effet: 'Voir venir', competence: null, tenu: true, refus: null, jeu: { type: 'fenetreFermer', args: ['carte'] } },
-      { id: 'pister', libelle: 'Pister', famille: 'vivres', effet: 'Du gibier', competence: null, tenu: false, refus: 'Aucun gibier ici', jeu: { type: 'fenetreFermer', args: ['carte'] } },
-      ...['Nage', 'Chant'].map((competence) => ({ id: competence, libelle: `Pratiquer (${competence})`, famille: 'exercice' as const, effet: 'Progresser', competence, tenu: false, refus: null, jeu: { type: 'fenetreFermer' as const, args: ['carte'] as [string] } })),
-    ],
-  });
-  const page: VueDeLaCompagnie = {
-    nom: null, membres: [membre('h1', 'Ada'), membre('h2', 'Bruno')], choisi: 'h2', troupe: null, renvoyer: false, nominations: null, route: false, faits: ['3 jours de vivres'], bourse: { argent: { gold: 2, silver: 0, brass: 0 }, precision: null }, outils: [], gestes: [], suite: null, refus: null,
-    commun: { scores: [{ nom: 'Mêlée', valeur: '45' }], porte: [{ nom: 'Dague', precision: '45 au Test' }], sac: ['Corde'], distingue: ['Robuste'] },
-  };
   ecran.enFond({ compagnie: { ...page, membres: page.membres.map((m) => ({ ...m, caractere: `Humeur de ${m.nom}` })) } });
   expect(racine.querySelector('.gs-corps > p')?.textContent, 'son caractère sous son nom').toBe('Humeur de Bruno');
   ecran.enFond({ compagnie: page });

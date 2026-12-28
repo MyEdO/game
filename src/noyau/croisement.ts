@@ -138,6 +138,28 @@ export function etapesDuCroisement(s: Jeu, x: Croisement, allies?: readonly IdDe
     }) ?? []);
 }
 
+/** L'étape `etape` d'un croisement n'a qu'à se lire : la réponse à une alliance (`reponsesALAlliance`), et non un choix. PUR. */
+export const litLaReponse = ({ kind, options }: Pick<CascadeStep, 'kind' | 'options'>): boolean => kind === 'croisement' && options?.length === 1;
+
+/** Les étapes où les bandes d'un siège lisent, au croisement `x`, ce que répond celle à qui elles ont proposé l'alliance, une fois les
+ *  choix `choix` connus ; chacune y garde son choix. PUR. */
+export function reponsesALAlliance(s: Jeu, x: Croisement, choix: ReadonlyMap<IdDeCompagnie, ChoixAuCroisement>): BuiltCascadeStep[] {
+  return x.bandes.flatMap((c) => {
+    const pris = choix.get(c.id);
+    const allie = estTenueParUnSiege(s, c.id) && typeof pris === 'object' ? pris.allie : undefined;
+    if (allie === undefined) return [];
+    const siens = choix.get(allie);
+    const reponse = typeof siens === 'object' && siens.allie === c.id ? 'accepte' : siens === 'attaquer' ? 'attaque' : 'passe';
+    return choiceStep({
+      id: `croisement-${x.lieu}-${c.id}-reponse`, kind: 'croisement', actorId: membresDebout(s, c.id)[0].id,
+      label: t(`step.croisement.reponse.${reponse}`, { bande: designeLaCompagnie(s, allie).nom }),
+      options: [{ key: `${ALLIANCE}${allie}`, label: t('opt.croisement.entendu') }],
+      defaultChoice: `${ALLIANCE}${allie}`,
+      meta: { lieu: x.lieu, compagnies: [c.id], differeLaSuite: true },
+    }) ?? [];
+  });
+}
+
 /** Qui se bat avec qui au croisement `x`, une fois les choix `choix` de ses bandes connus : celles qui ne choisissent pas, comme
  *  avant ; deux qui choisissent, si l'une attaque et qu'elles ne se sont pas proposé l'alliance l'une à l'autre ; deux alliées
  *  attaquent les autres. PUR. */

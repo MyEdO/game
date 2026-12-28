@@ -14,7 +14,7 @@ import {
 import { META_PROSE, proseAdressable, type ContexteProse } from './prose';
 import { affinerAvecCatalogues, ref, refs } from './ref';
 import { LIEUX_DE_LA_CARTE } from './route';
-import { maisonSchema, plageOuverteSchema } from './valeurs';
+import { idDeCoucheSchema, maisonSchema, plageOuverteSchema } from './valeurs';
 
 /** La prose d'une rangée : adressée à sa cellule du livre, ou écrite à la table du livre d'un projet (`refuserLaProseRecopiee`, `defs/sites.ts`). */
 const PROSE: ContexteProse = { type: 'sites', exigeProse: true };
@@ -28,6 +28,8 @@ export const rangeeDeSiteSchema = structureDuDomaine(nommerChamps(proseAdressabl
   fouilles: refs('activity', { min: 1 }),
   repetable: z.literal(true).optional(),
   surPiste: z.literal(true).optional(),
+  vaine: z.string().min(1).optional(),
+  gravure: idDeCoucheSchema.optional(),
   maison: maisonSchema.optional(),
 }), (lire) => {
   const cat = lire.catalogueLu('activity');
@@ -43,6 +45,8 @@ export const rangeeDeSiteSchema = structureDuDomaine(nommerChamps(proseAdressabl
   fouilles: { label: 'fouilles' },
   repetable: { label: 'Répétables', hint: 'Les fouilles de la rangée se rejouent après une trouvaille' },
   surPiste: { label: 'Sur la piste', hint: 'Fouilles offertes seulement au groupe entré sur la piste d’une autre expédition' },
+  vaine: { label: 'Fouille vaine', hint: 'Ce que dit la fouille qui ne trouve rien', texte: { regime: 'narration' } },
+  gravure: { label: 'Gravure', hint: 'L’image en plein écran que montre la fouille' },
   maison: { label: 'arbitrage maison' },
   ...META_PROSE,
 }), {

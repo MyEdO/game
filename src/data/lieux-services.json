@@ -684,8 +684,8 @@
     "id": "fournitures-d-expedition",
     "type": "lieux-services",
     "label": "Fournitures d’expédition",
-    "metier": "Marchand de vivres",
-    "metierF": "Marchande de vivres",
+    "metier": "Marchand",
+    "metierF": "Marchande",
     "icon": "marchand/ballot",
     "merchantArchetype": {
       "id": "fournitures-d-expedition"

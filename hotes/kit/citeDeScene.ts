@@ -3,12 +3,23 @@
  * du chef, les lieux où aller et le trait qui y mène, les autres dans l'ombre (`lieuxDeLaCite`, que l'hôte tient sur son plan) ; autour, le
  * lieu choisi, ce qu'il vaut et ce qui s'y fait. Chaînes HTML que dessinent `piecesDeScene.css` et `citeDeScene.css`.
  */
+import type { SemaineQuiPasse } from '../../src/hote/bilanDeLaSemaine';
 import type { CiteEnScene, GesteDeLaCite, LieuDeLaCite } from '../../src/hote/citeEnScene';
 import type { EnScene } from '../../src/hote/enScene';
 import { designe, joue, type DessinsDeLHote } from './elements';
 import { filDeLHistoire, membresAuPied, type MembreEnScene } from './grandeScene';
 import { esc, picto } from './kit';
-import { bourseDeScene, ligneDeScene, outilDeScene, outilsDeScene, panneauDeScene, rondDeScene, type GesteDeScene, type OutilDeScene } from './piecesDeScene';
+import {
+  attenteDeScene,
+  bourseDeScene,
+  ligneDeScene,
+  outilDeScene,
+  outilsDeScene,
+  panneauDeScene,
+  rondDeScene,
+  type GesteDeScene,
+  type OutilDeScene,
+} from './piecesDeScene';
 
 export interface VueDeLaCite {
   cite: CiteEnScene;
@@ -23,8 +34,8 @@ export interface VueDeLaCite {
   rester: GesteDeScene | null;
   /** Le geste qui rouvre le départ, quand le lieu choisi se ferme sur une bande trop chargée. */
   remede: GesteDeScene | null;
-  /** Ce qui se passe quand la semaine se joue : la carte se regarde seulement. */
-  attente: string | null;
+  /** La semaine qui se joue : la carte se regarde seulement. */
+  attente: SemaineQuiPasse | null;
   refus: string | null;
 }
 
@@ -78,9 +89,9 @@ export function citeDeScene({ cite, fil, outils, bourse, equipe, semaine, rester
     ${filDeLHistoire(fil, null)}
     ${bourseDeScene(bourse, d)}
     ${outilsDeScene(outils)}
-    ${attente === null ? quartier(cite, remede, d) : ''}
+    ${attente === null ? quartier(cite, remede, d) : attenteDeScene(attente, d)}
     <div class="gs-au-pied">
-      <div class="gs-nouvelles" role="status">${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : attente ? `<p>${esc(attente)}</p>` : ''}</div>
+      <div class="gs-nouvelles" role="status">${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}</div>
       ${membresAuPied(equipe, d)}
       <div class="gs-lieu"><h1>${esc(semaine.titre)}</h1><p>${esc(semaine.dates)}</p>${rester ? `<nav class="gs-outils">${outilDeScene(rester)}</nav>` : ''}</div>
     </div>
