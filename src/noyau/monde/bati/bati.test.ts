@@ -1449,6 +1449,11 @@ describe('la terrasse d’une tour', () => {
     return { ...e, batisseur: { ...(e.batisseur as Maison), genre: 'bastion' as const, floors: 3, story: 3, h: 9.3, rise: 0, escalier: 'vis' as const, couronne: 'parapet' as const, fenetresManuelles: true,
       tourelles: [{ x: enCases([[18, 18]])[0].x, y: enCases([[18, 18]])[0].y, rayonM: 1.25, futM: 5.2, flecheM: 6.4 }], ...plus } };
   };
+  it('a son plan, et laisse le sien au bâtiment d’un autre morceau', () => {
+    const { batiments, plans } = batir(100, [rampart(), maison('loin', rectangle(60, 60, 72, 70))]);
+    expect(plans).toHaveLength(2);
+    expect(batiments.map((b) => [b.id, Math.min(...b.plan.planchers[0].contour.map((p) => p.x))])).toEqual([['loin', 60]]);
+  });
   it('se gagne par la vis, qui en perce la dalle, et mène de plain-pied dans sa tourelle', () => {
     const { plans, escaliers, lots } = batir(30, [rampart()]), vis = escaliers.find((v) => v.emprise === 'tour')!, terrasse = plans[0].planchers.find((c) => c.aCiel)!;
     expect([terrasse.sol, coteDuPalier(vis, vis.niveaux - 1)]).toEqual([9.3, 9.3]);

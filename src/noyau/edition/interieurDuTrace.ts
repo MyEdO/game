@@ -66,7 +66,7 @@ export function interieurDuTrace(emprises: readonly Emprise[], b: Batiment, deco
     const { batiments, plans, sansAcces, conduits, portes, vitres } = releves(b, [cat, rep, JSON.stringify(appuis), ...voisines], () => releverLeBati(scene, appuis));
     const obstacles = obstaclesDesDecors(scene, cat, EYE_H), sien = ({ emprise }: { emprise: string }) => b.emprises.includes(emprise);
     const fautes = signalementsDesMeubles(scene, cat, { portes: portes.filter(sien), conduits, vitres, plans }, (id) => nom(decors.find((d) => d.id === id)));
-    const rang = batiments.findIndex((x) => x.emprises.includes(siennes[0].id)), planchers = plans[rang]?.planchers ?? [];
+    const batiment = batiments.find((x) => x.emprises.includes(siennes[0].id)), planchers = batiment?.plan.planchers ?? [];
     const meubles = poses.flatMap(({ d, ancre, enRue }) => {
       const niveau = d.z ?? 0, contours = [...siennes.map((e) => contourAuNiveau(e, niveau, rep.metresPerTile)), ...(niveau < 0 ? caves : [])];
       const enFacade = enRue !== undefined, dehors = !enFacade && !contours.some((c) => dansLeContour(ancre, c));
@@ -78,8 +78,8 @@ export function interieurDuTrace(emprises: readonly Emprise[], b: Batiment, deco
       return s.niveaux.map((n) => batisseur?.type === 'maisonMarchande' && n >= batisseur.floors ? t('bati.signalement.comble-sans-escalier') : t('bati.signalement.etage-sans-escalier', { niveau: n }));
     });
     const dits = [...isoles, ...fautes.map(({ dit }) => dit)];
-    if (rang < 0) return { signalements: dits, meubles };
-    return { plan: plans[rang], batiment: batiments[rang], meubles, signalements: [...dits, ...signalementsDuBatiment(batiments[rang], plans[rang], [...battantsOuverts(portes), ...conduits, ...obstacles, ...maisonsVoisines(scene, b)])] };
+    if (!batiment) return { signalements: dits, meubles };
+    return { plan: batiment.plan, batiment, meubles, signalements: [...dits, ...signalementsDuBatiment(batiment, batiment.plan, [...battantsOuverts(portes), ...conduits, ...obstacles, ...maisonsVoisines(scene, b)])] };
   } catch (e) {
     if (e instanceof PlanRefuse) return { refus: e.message, signalements: [], meubles: [] };
     throw e;

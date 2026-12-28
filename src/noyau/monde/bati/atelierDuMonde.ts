@@ -206,11 +206,11 @@ function batirLeMorceau([scene, decors, enFace, voisines]: MorceauDeBati, avance
   const feux = [...atelier.feux, ...dehors.feux].filter((f) => sienne(f.emprise)).map(({ emprise, foyer, ton }) => ({ foyer: silhouettes.point(emprise, foyer), ton }));
   portes.push(...portails, ...hersesDesPassages(siennes), ...plans.flatMap((plan, i) => portesDuDedans(plan, batiments[i].emprises[0])));
   const siens = <T extends { emprise: string }>(liste: readonly T[]) => liste.filter((x) => sienne(x.emprise));
-  const ici = batiments.map((b) => sienne(b.emprises[0]));
+  const ici = batiments.map((b, i) => ({ ...b, plan: plans[i] })).filter((b) => sienne(b.emprises[0]));
   return {
     /** Les pièces à dessiner, chacune dans sa silhouette : le relevé ne les demande pas. */
     pieces: () => pieces.filter((p) => sienne(p.emprise)).map(silhouettes.piece), seuils: portes, cheminees, feux, portes: siens(portes), escaliers: siens(escaliers), conduits: [...siens([...conduits, ...cages.map(({ l, emprise }) => pleinDeLaCage(l, emprise))]), ...pleins], solsFluviaux, courtines,
-    batiments: batiments.filter((_, i) => ici[i]), plans: [...plans.filter((_, i) => ici[i]), ...tours], sansAcces: siens(sansAcces),
+    batiments: ici, plans: [...ici.map((b) => b.plan), ...tours], sansAcces: siens(sansAcces),
     vitres: new Map([...vitres].filter(([id]) => sienne(id))),
   };
 }

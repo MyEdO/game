@@ -54852,7 +54852,7 @@
             "hM": 1.7
           },
           "size": {
-            "xM": 1.0,
+            "xM": 1,
             "yM": 0.24,
             "hM": 2.24
           },
@@ -55084,7 +55084,7 @@
             "hM": 1.45
           },
           "size": {
-            "xM": 2.0,
+            "xM": 2,
             "yM": 0.46,
             "hM": 0.62
           },
@@ -55205,7 +55205,7 @@
           "axis": "h",
           "radiusM": 0.12,
           "longueurM": 0.36,
-          "sides": 12,
+          "sides": 16,
           "material": "or-fin"
         }
       ]
@@ -55464,12 +55464,12 @@
           "center": {
             "xM": -3.2,
             "yM": 0.49,
-            "hM": 2.0
+            "hM": 2
           },
           "size": {
             "xM": 0.6,
             "yM": 0.98,
-            "hM": 4.0
+            "hM": 4
           },
           "material": "gres-blond"
         },
@@ -55478,12 +55478,12 @@
           "center": {
             "xM": -1.2,
             "yM": 0.49,
-            "hM": 2.0
+            "hM": 2
           },
           "size": {
             "xM": 0.6,
             "yM": 0.98,
-            "hM": 4.0
+            "hM": 4
           },
           "material": "gres-blond"
         },
@@ -55492,12 +55492,12 @@
           "center": {
             "xM": 1.2,
             "yM": 0.49,
-            "hM": 2.0
+            "hM": 2
           },
           "size": {
             "xM": 0.6,
             "yM": 0.98,
-            "hM": 4.0
+            "hM": 4
           },
           "material": "gres-blond"
         },
@@ -55506,12 +55506,12 @@
           "center": {
             "xM": 3.2,
             "yM": 0.49,
-            "hM": 2.0
+            "hM": 2
           },
           "size": {
             "xM": 0.6,
             "yM": 0.98,
-            "hM": 4.0
+            "hM": 4
           },
           "material": "gres-blond"
         },
@@ -55897,7 +55897,7 @@
           "kind": "box",
           "center": {
             "xM": 0,
-            "yM": 0.0,
+            "yM": 0,
             "hM": 0.26
           },
           "size": {
@@ -55926,7 +55926,7 @@
           "center": {
             "xM": -0.26,
             "yM": 0,
-            "hM": 1.0
+            "hM": 1
           },
           "size": {
             "xM": 0.86,
@@ -56345,14 +56345,14 @@
         {
           "kind": "box",
           "center": {
-            "xM": 0.0,
+            "xM": 0,
             "yM": 0.02,
             "hM": 0.58
           },
           "size": {
             "xM": 1.24,
             "yM": 0.7,
-            "hM": 1.0
+            "hM": 1
           },
           "material": "pierre-atre"
         },
@@ -57075,12 +57075,12 @@
           "center": {
             "xM": 0,
             "yM": 0,
-            "hM": 1.0
+            "hM": 1
           },
           "size": {
             "xM": 0.74,
             "yM": 0.74,
-            "hM": 2.0
+            "hM": 2
           },
           "material": "argenterie"
         }
@@ -57190,7 +57190,7 @@
           },
           "size": {
             "xM": 2.5,
-            "yM": 1.0,
+            "yM": 1,
             "hM": 2.2
           },
           "material": "toile-de-jute"
@@ -57215,7 +57215,7 @@
           },
           "size": {
             "xM": 2.1,
-            "yM": 1.0,
+            "yM": 1,
             "hM": 1.94
           },
           "material": "bois-grise"
@@ -57394,7 +57394,7 @@
           "kind": "box",
           "center": {
             "xM": 0.02,
-            "yM": 0.0,
+            "yM": 0,
             "hM": 0.32
           },
           "size": {
@@ -57887,7 +57887,7 @@
           },
           "size": {
             "xM": 4.6,
-            "yM": 1.0,
+            "yM": 1,
             "hM": 1.8
           },
           "material": "bois-chene"
