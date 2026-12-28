@@ -3,7 +3,7 @@
  * jusqu'à la clôture du combat, puis une intention de siège sans armement. Les dés viennent des entrées
  * (graine, dés fixés). Le duel est celui de `combatDeTest.testkit.ts`, dans la scène de fixture.
  */
-import { describe, it, expect, onTestFinished, vi } from 'vitest';
+import { beforeEach, describe, it, expect, onTestFinished, vi } from 'vitest';
 import {
   creerPartie,
   etatInitialDuJeu,
@@ -26,6 +26,8 @@ import { entreeDeNarration } from '../engine/journal';
 import { bus, EVT } from './bus';
 import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
 import { unpackHouseRules } from './persistance/save';
+import { preferenceDef } from './preferences';
+import { choisirLaPreference } from './proprietaireDuJeu';
 import { ditParLAppel, entreesDeLAppel } from './banc.testkit';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { coutureStep, displayStep, openSequence } from './rollSeam';
@@ -60,6 +62,49 @@ const combattant = (partie: Partie, id: string) => partie.etat().battle!.combata
 
 /** L'état d'un invité du siège 1 d'une session. */
 const chezLInvite = (etat: EtatDeJeu): EtatDeJeu => ({ ...etat, net: { ...etat.net, mode: 'invite', mySeat: 1, roomCode: 'ABCDEF' } });
+
+describe('la cadence et les dés fixés du joueur (#7945)', () => {
+  const lues = () => [preferenceDef('combat-cadence')!.get(), preferenceDef('des-fixes')!.get()];
+  const ouvrir = (cadence: EntreesDeLaPartie['cadence']) => creerPartie(etatInitialDuJeu(), { ...ENTREES, cadence, desFixes: false });
+  beforeEach(() => {
+    const avant = lues();
+    choisirLaPreference('combat-cadence', 'manuel');
+    choisirLaPreference('des-fixes', true);
+    return () => {
+      choisirLaPreference('combat-cadence', avant[0]);
+      choisirLaPreference('des-fixes', avant[1]);
+    };
+  });
+
+  it('une partie ouverte sous les siennes les rend à sa fermeture', () => {
+    const partie = ouvrir('auto');
+    expect(lues()).toEqual(['auto', false]);
+    partie.fermer();
+    expect(lues()).toEqual(['manuel', true]);
+  });
+
+  it('ce que le joueur choisit pendant la partie vaut encore après', () => {
+    const partie = ouvrir('auto');
+    choisirLaPreference('combat-cadence', 'rapide');
+    partie.fermer();
+    expect(lues()).toEqual(['rapide', true]);
+  });
+
+  it('une partie ouverte pendant une autre rend à celle-ci les siennes, puis celle-ci au joueur', () => {
+    const [premiere, seconde] = [ouvrir('rapide'), ouvrir('auto')];
+    seconde.fermer();
+    expect(lues()).toEqual(['rapide', false]);
+    premiere.relever();
+    premiere.fermer();
+    expect(lues()).toEqual(['manuel', true]);
+  });
+
+  it.each([['la première avant la seconde', [0, 1]], ['la seconde, puis la première sans y revenir', [1, 0]]] as const)('deux parties ouvertes, fermées dans l’ordre « %s », rendent les siennes au joueur', (_nom, ordre) => {
+    const parties = [ouvrir('rapide'), ouvrir('auto')];
+    for (const rang of ordre) parties[rang].fermer();
+    expect(lues()).toEqual(['manuel', true]);
+  });
+});
 
 describe('creerPartie — une attaque jouée par la seule surface du noyau', () => {
   it('déclaration, jet, défense, critique, mise hors de combat, puis `jetValider@cascade` jusqu’à la clôture', () => {

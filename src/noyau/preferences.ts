@@ -132,11 +132,6 @@ export function valeurDEntree(id: IdDePreference, v: unknown): PrefValue | undef
   return valeurConforme(def, v) ? v : undefined;
 }
 
-/** Les préférences qui s'écartent de leur défaut, par id : ce qu'un hôte persiste. */
-export function preferencesAPersister(): Record<string, PrefValue> {
-  return Object.fromEntries(PREFERENCES.filter((p) => p.get() !== p.default).map((p) => [p.id, p.get()]));
-}
-
 /** Pose le dictionnaire `persiste` (venu d'un stockage) : une valeur non conforme à la forme de son entrée
  *  (`valeurConforme`) est ignorée, l'entrée garde sa valeur (#2404). */
 export function poserLesPreferencesPersistees(persiste: Readonly<Record<string, unknown>>): void {

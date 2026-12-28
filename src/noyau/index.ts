@@ -1267,7 +1267,6 @@ export { reglesMaisonMutables } from './reglesMaison';
 export {
   PREFERENCES,
   preferenceDef,
-  preferencesAPersister,
   poserLesPreferencesPersistees,
   valeurDEntree,
   type IdDePreference,

@@ -14,6 +14,7 @@ import {
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import {
   entreesDuJeu,
+  nouvellesEntrees,
   ouvrirAuGroupe,
   ouvrirLeLancement,
   type EntreesDeLEntete,
@@ -21,7 +22,6 @@ import {
   type PartieAuGroupe,
   type PartieOuverte,
 } from '../../src/hote/partie';
-import { reglerUnePreference } from '../../src/hote/preferences';
 import { replier } from '../../src/lib/ordre.mjs';
 import { tableTotale } from '../../src/lib/tableTotale';
 import { AIDES, type Aide, type CompetenceDAide } from './aides';
@@ -85,7 +85,6 @@ import {
   newDraft,
   nomDEntite,
   parseRefKey,
-  preferenceDef,
   refKey,
   selectionDeLaDivinite,
   skillSlots,
@@ -259,16 +258,13 @@ export const auProfil = (ent: SceneEntity, profil: string, carrieres?: Parcours)
   ({ ...sansCorps(ent), creature: { id: profil }, ...(carrieres && Object.keys(carrieres).length ? { carrieres, ...choixTenus(ent, carrieres) } : {}) });
 
 /** Ce que `jouer` rend de la partie jetable qu'`ouvrir` ouvre à la graine `graine`, en cadence automatique et sans dés
- *  fixés, fermée ensuite ; la cadence et les dés fixés du joueur lui reviennent. MyEdO/game#7945 */
+ *  fixés, fermée ensuite. */
 function dansUnePartieJetable<O extends PartieAuGroupe, T>(graine: number, ouvrir: (entrees: EntreesDeLEntete) => O, jouer: (o: O) => T): T {
-  const duJoueur = entreesDuJeu(graine, JEU_DE_L_ATELIER.composition.regles);
-  const o = ouvrir({ ...duJoueur, cadence: 'auto', desFixes: false });
+  const o = ouvrir(nouvellesEntrees({ graine, regles: JEU_DE_L_ATELIER.composition.regles, cadence: 'auto', desFixes: false }));
   try {
     return jouer(o);
   } finally {
     o.partie.fermer();
-    preferenceDef('combat-cadence')!.set(duJoueur.cadence);
-    preferenceDef('des-fixes')!.set(duJoueur.desFixes);
   }
 }
 
@@ -1336,8 +1332,8 @@ const lancer = (scene: Scene, combat: string, entrees: EntreesDeLEntete): Partie
  *  rôle de MJ que le noyau offre (`offreDuRoleDeMJ`) et sa cadence sortie d'Auto, qui donnerait ses alliés à l'IA. Rend la partie, que l'appelant ferme à l'issue, et les résultats
  *  de ses appels. MyEdO/game#5706, MyEdO/game#6541, MyEdO/game#6549 */
 export function ouvrirLaRencontre(scene: Scene, combat: string, graine: number, ennemisALaMain: boolean): { partie: PartieDeLHote; recus: ResultatDeLAppel[] } {
-  if (ennemisALaMain && preferenceDef('combat-cadence')!.get() === 'auto') reglerUnePreference(null, 'combat-cadence', 'manuel');
-  const o = lancer(scene, combat, entreesDuJeu(graine, JEU_DE_L_ATELIER.composition.regles));
+  const entrees = entreesDuJeu(graine, JEU_DE_L_ATELIER.composition.regles);
+  const o = lancer(scene, combat, ennemisALaMain && entrees.cadence === 'auto' ? { ...entrees, cadence: 'manuel' } : entrees);
   const recus = [o.lancement];
   if (ennemisALaMain) {
     const { net } = o.partie.etat();

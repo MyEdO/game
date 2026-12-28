@@ -989,11 +989,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
   const { campagnes } = contenu;
   /** Les entrées des fiches de dossier que le jeu remet, servies à la session d'édition que le pont ouvre. */
   const entreesServies = entreesDesFiches(contenu.dossiers);
-  /** Les préférences du joueur reposées depuis le stockage. */
-  const reposerLesReglages = (): void => {
-    chargerLesPreferences(stockage);
-  };
-  reposerLesReglages();
+  chargerLesPreferences(stockage);
   /** Les règles maison du joueur, lues au stockage, écrites par les réglages : celles des parties qu'il ouvre ou
    *  rejoint. Sans stockage, elles restent pour la session. */
   let regles = reglesDuStockage(stockage);
@@ -1323,8 +1319,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     if (jonction === o) jonction = null;
   };
 
-  /** La clôture du miroir ou de la jonction `o`, son salon quitté : la partie fermée (`fermerLaPartie`), les réglages
-   *  du joueur reposés ; dite (`dite`), la partie relevée d'abord, ce que sa file tenait en lignes du journal
+  /** La clôture du miroir ou de la jonction `o`, son salon quitté : la partie fermée (`fermerLaPartie`) ; dite (`dite`), la partie relevée d'abord, ce que sa file tenait en lignes du journal
    *  (`lignesDuJournal`) puis ses avis (`lignesDesAvis`) s'ajoutent à `quittee`, à la suite de ses lignes pendantes. Rien
    *  ne se sauvegarde. */
   const clore = (o: Tenue, dite: boolean): void => {
@@ -1336,7 +1331,6 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       quittee = { lignes: [...avant.lignes, ...lignes, ...lignesDesAvis(o)], rang: avant.rang + journal.length, jour };
     }
     fermerLaPartie(o);
-    reposerLesReglages();
   };
 
   /**
@@ -1374,10 +1368,9 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     tenue.partie.abonner(() => { tenue.aDire = true; });
     return relireLeRoster(tenue);
   };
-  /** La partie du jeu ouverte au groupe à la graine `graine` sous le cœur de règles `coeur` (absent : celui du jeu), les
-   *  réglages reposés : celle du pont. */
+  /** La partie du jeu ouverte au groupe à la graine `graine` sous le cœur de règles `coeur` (absent : celui du jeu) :
+   *  celle du pont. */
   const ouvrirLaPartieDuJeu = (graine: number, coeur: unknown): Tenue => {
-    reposerLesReglages();
     return (ouverte = tenir(ouvrirAuGroupe(entreesDuJeu(graine, regles, coeur), contenu, persisterLeHeros, premierJeton)));
   };
 
@@ -1479,7 +1472,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      * tenait encore perdu avec eux (section « Suite ») ; `ouvrir`,
      * `charger` ou `demarrer` en ouvre une autre. Les modèles servis, la carte ouverte par `editer` et la scène mise à
      * l'essai restent. Son salon est quitté (méthode `salon`) avant qu'elle ne se ferme. Le miroir d'un invité se ferme
-     * sans point de reprise, ses réglages reposés, sans `quittee`. Refusé sans partie ouverte.
+     * sans point de reprise ni `quittee`. Refusé sans partie ouverte.
      */
     quitter(json) {
       entreeDe('quitter', json, []);
@@ -1541,7 +1534,6 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       valider(slot !== undefined, `charger : charger, un emplacement (${[AUTO_SLOT, ...SAVE_SLOTS].join(', ')})`);
       const save = lireLaSauvegarde(stockage, contenu, slot!);
       valider(save, `charger : ${nomDEmplacement(slot!)}, ${t('saveload.error.load')}`);
-      reposerLesReglages();
       const { retraits, ...rouverte } = rouvrirLaSauvegarde(save!, contenu, persisterLeHeros, premierJeton);
       const o = (ouverte = tenir(rouverte));
       if (retraits) o.avis.push(t('saveload.elague', { liste: nommerLesRetraits(retraits) }));
@@ -2023,7 +2015,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      *
      * @returns `{ zones }` : les zones des réglages (`ZonesDesReglages`, `src/hote/reglages.ts`), avec ou sans partie
      * ouverte, le geste joué et persisté au stockage de l'hôte d'abord. Les préférences et les règles maison du
-     * stockage sont lues à la création du pont, les préférences reposées par `ouvrir` et `charger`. Une règle maison
+     * stockage sont lues à la création du pont. Une règle maison
      * réglée vaut pour les parties que le pont ouvre ensuite et se compose dans le catalogue de la partie ouverte ; la
      * zone des règles montre celles de la partie ouverte, sinon celles du joueur. Refusé (`validation`) sur un geste, un id ou une valeur que la
      * table des préférences ou le registre des règles refuse ; refusé (`regle`) avec la raison du noyau quand un
@@ -2065,7 +2057,6 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const geste = lireUnGesteDuSalon(zones(), e);
       const leSalon = garanti(salon, 'salon', 'salon du pont');
       if (geste.sorte === 'rejoindre') {
-        reposerLesReglages();
         const entrees = entreesDuJeu(graineDEntropie(), regles);
         const j = (jonction = tenir(ouvrirAuGroupe(entrees, contenu, persisterLeHeros, premierJeton)));
         const enCours: OuvertureDuSalon = { enCours: 'rejoindre' };
