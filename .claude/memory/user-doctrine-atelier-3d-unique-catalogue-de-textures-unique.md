@@ -1,6 +1,6 @@
 ---
-name: user-doctrine-atelier-godot-unique-catalogue-de-textures-unique
-description: "Arbitrage utilisateur ; porteur : .claude/rules/hote-godot.md, .claude/skills/creer-un-personnage-3d/references/procedure.md"
+name: user-doctrine-atelier-3d-unique-catalogue-de-textures-unique
+description: "Arbitrage utilisateur ; porteur : .claude/skills/creer-un-personnage-3d/references/procedure.md"
 metadata:
   type: user
 ---
@@ -12,4 +12,4 @@ metadata:
 **Verbatim (2026-11-09)** : « D ailleurs c est peut être quelque chose a inscrire quelques parts de mettre à jour l atelier Godot. On a surement des trucs déjà fait dans une doc/rules/skills/agents ou que sais je, donc a modifier »
 **Verbatim (2026-11-09)**, fil « Unifier l'interface de l'atelier Godot » (#3792) : « dans "Outils" on choisit une base avec tout qui est mélangé, et si on choisi autre chose que Humanoide, "Personnage" ne fait plus rien. On a Couleurs qui semble nommé des trucs de personnage même quand on est sur quelque chose qui n'en est pas un ... animation ca ne marche que sur personnage alors que les véhicules ont aussi des animations ... pourquoi chacun fait a sa tete, pourquoi l'interface c'est le bordel ? »
 
-Porteur : `.claude/rules/hote-godot.md`, `.claude/skills/creer-un-personnage-3d/references/procedure.md`
+Porteur : `.claude/skills/creer-un-personnage-3d/references/procedure.md`

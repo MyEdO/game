@@ -1,11 +1,11 @@
-# AGENTS.md — RPG Warhammer Fantasy v4 sous Godot
+# AGENTS.md — RPG Warhammer Fantasy v4, sur le web
 
 Le credo `.claude/credo.md` prime sur tout réflexe. Ce fichier ROUTE : ce qui sert AU MOMENT d'un
 geste vit derrière son déclencheur.
 
 ## Ce qu'est ce projet
 
-Un **jeu de rôle vidéoludique Godot, web d’abord et en français**, type *Neverwinter Nights / Baldur's Gate*
+Un **jeu de rôle vidéoludique, sur le web et en français**, type *Neverwinter Nights / Baldur's Gate*
 (tactique tour par tour, vue isométrique), basé sur **Warhammer Fantasy Roleplay** 4e ou 5e (au
 choix) : 4 aventuriers à travers la campagne **L'Ennemi Intérieur**.
 
@@ -31,7 +31,7 @@ script au nom différent du doc est entre parenthèses.
 | Question RAW | `docs/raw/00-index.md`, puis `Source/` pour **citer** |
 | Guide des règles pour la table | `scripts/docs/guide/` (`guide:construire`) |
 | Détail d'un livre source | `docs/sources-vf.md` |
-| Valider un écran Godot | `.claude/rules/ecrans-godot.md` et `.claude/rules/hote-godot.md` |
+| Dessiner ou valider un écran | `.claude/rules/maquettes.md` |
 | Jouer le noyau sans navigateur | `docs/hote-texte.md` (`docs:hote-texte`) |
 | Signalement d’un joueur, fichier ou texte | `scripts/recette/signalement.ts` |
 | Passif, corruption | `docs/systeme-passifs.md` (`docs:passifs`) |
@@ -46,7 +46,7 @@ script au nom différent du doc est entre parenthèses.
 | Sort, Prière, Bénédiction, Miracle, Rituel | `docs/ajouter-un-sort.md` (`docs:sort`) |
 | Ajouter une icône, remplacer un emoji | `docs/ajouter-une-icone.md` (`docs:icones`) |
 | Mécanique d'une entité (trait, talent, qualité…) | `docs/ajouter-une-mecanique.md` (`docs:mecanique`) |
-| Rendu du monde, ambiance et modèles | `.claude/rules/rendus-godot.md` et `docs/architecture.md` |
+| Rendu du monde, ambiance et modèles | `.claude/rules/rendu-du-monde.md` et `docs/architecture.md` |
 | Relation inverse / index / auto-liage du Codex | `docs/codex-relations.md` |
 | Qui lit ce champ JSON avant de le renommer ? | `docs/consommateurs-de-champs.md` (`docs:field-consumers`) |
 | Forme d'un concept dans chaque dataset | `docs/structures-donnees.md` (`docs:structures`) |
@@ -64,10 +64,10 @@ script au nom différent du doc est entre parenthèses.
    `npm run docs:check`.
 2. **Tout le contenu de campagne est éditable** (schéma de Scène unique) : aucune scène « en dur ».
 3. **Le moteur (`src/engine`) reste pur et testé.** Le noyau et les hôtes en dépendent.
-4. **Interface Godot en français.** Suivre la maquette validée, les primitives et le thème partagés.
-   Vérifier les écrans avec les parcours et étalons Godot (`.claude/rules/ecrans-godot.md`).
+4. **Interface en français.** Suivre la maquette validée, les primitives et le thème partagés.
+   Vérifier un écran dans sa page, à côté de sa maquette (`.claude/rules/maquettes.md`).
 5. **Aucune retranscription des textes sources dans les `.json`** : toute prose est un copié/collé
-   VERBATIM, en Markdown, jamais en HTML ni reformulée ; rendue par l’hôte Godot. Garde :
+   VERBATIM, en Markdown, jamais en HTML ni reformulée ; rendue par l’hôte. Garde :
    `src/data/no-html-in-prose.test.ts`. Campagne : skill `adapter-une-campagne` (fiche `user-doctrine-regle-5-campagne-repliques-et-narration-maison`).
 6. **Un commentaire porte une réf nue** — jamais une paraphrase de règle, une excuse ni une pierre
    tombale (voir le credo). Garde : `src/comment-poison-guard.test.ts`.
@@ -96,24 +96,24 @@ SANS ce préfixe sont la VO, lue par exception seulement : le **CRB**
 **ADE I/II** · **EDO/EDOC** · **PDTC/PDTP** · **LRC/LRCC** · **EER/EERC** · **Middenheim** · **AA** · **ZI** · **MDG** · **ACE** · **MSRC** ·
 **NADJ** · **VDM** · **ISS** · **BDR** · **MDR** · **AU1/AU2** · **NDS** · **CQF** · **CSTF** · **EDSH** · **HCVM** · **BNO** · **PDB** (fan) · VO : chacun pour son périmètre (tout livre FR peut fournir une règle, par PASSAGE) —
 chemins et chapitres : `docs/sources-vf.md`. `src/data/*.json`, source APP-OWNED, s'édite au
-Compendium Godot, chaque entrée taguée à sa `source`.
+Compendium, chaque entrée taguée à sa `source`.
 
 ## Pile et commandes
 
-**Godot** rend le jeu, en export Web et au bureau. Le noyau **TypeScript** joue les règles,
+L’hôte web 2D (`hotes/pions/`) rend le jeu, la 3D par `hotes/immersion/` ; Godot est abandonné (fiche `user-doctrine-godot-abandonne-pour-l-hote-web`). Le noyau **TypeScript** joue les règles,
 les scénarios et la coop avec un RNG à graine. **Vitest** en joue les suites.
 
 ```bash
 npm install # pose les hooks git et les pilotes de fusion
 echo '{}' | node scripts/hooks/bootstrap-conteneur.mjs # fil de projet claude.ai (hooks absents) : avant le 1er commit
-timeout <N> npm run jeu-de-role:ouvrir # Godot local
+npm run roguelite:construire # une page de jeu sous dist/, idem par projet
 npm test # tests Vitest
 npm run typecheck # tsc --noEmit
 npm run typecheck:fast # typecheck incrémental (~7-10 s)
 npm run gates # rejeu local de gates de ci.yml (--gates a,b, --serie)
 npm run ops:chantier -- <N> · ops:publier -- --detache · ops:worktrees · ops:board [-- --liste|--creer] · ops:suivi -- <N> # .wt-<N>, train détaché, inventaire, Project GitHub, .git/suivi/<N>.json
 npm run relay:dev # relay coop local ; relay:deploy pour publier
-# Export Web Godot et cibles /dev/ et /jeu/ : skill deployer
+# Pages publiées : skill deployer
 ```
 
 Régime de push, `package-lock` : `docs/reprise-apres-pause.md`.
@@ -124,7 +124,7 @@ Régime de push, `package-lock` : `docs/reprise-apres-pause.md`.
 src/engine/   règles WFRP4 PURES + testées (types, tests/DR, combat, ops.ts = GameOp, magic…)
 src/noyau/    orchestration sans hôte (cascade, combat/, rollFlow…) ; monde/ (scene.ts = SCHÉMA)
 src/hote/     commun aux hôtes du noyau (projection, sauvegardes, coop, réglages)
-hotes/        affichages : godot/ (pont, CONTRAT.md), texte/ (MCP), pions/ (web)
+hotes/        affichages : pions/ (web 2D), immersion/ (3D), kit/, texte/ (MCP) ; godot/ (débranché, l'outillage 3D y vit)
 projets/      un dossier par projet (jeu ou outil), sa zone de COUCHES
 src/data/     base APP-OWNED (JSON commité, rien à régénérer après un clone) + exceptions manuscrites sourcées
 src/scenes/   scénarios et fixtures du commun

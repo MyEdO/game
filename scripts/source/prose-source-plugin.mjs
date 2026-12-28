@@ -19,7 +19,7 @@
 // dans le module JSON par le `transform` ci-dessus.
 //
 // LE BUILD N'ÉMET AUCUN ASSET `source/**` — il n'y a pas de `generateBundle` ici, et c'est le geste,
-// pas un oubli : `deploy.yml` pousse `dist/.` sur GitHub Pages, donc un asset émis publierait les
+// pas un oubli : `pages.yml` publie les constructions sur GitHub Pages, donc un asset émis publierait les
 // 16 livres VF (11,0 Mo de texte intégral) sur le web ouvert. Décision fail-closed de #1389
 // (2026-09-07) : rien n'est publié tant que la question posée au pilotage #1388 n'est pas tranchée.
 // L'éditeur d'adresse est un outil de POSTE DE DÉVELOPPEMENT ; hors dev il ne trouve ni manifeste ni

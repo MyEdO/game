@@ -1,9 +1,8 @@
 // CONTRAT — tout geste qui déploie en production passe par une confirmation de `.claude/settings.json`
 // (`permissions.ask`) : choix utilisateur du 2026-10-17 (#2712), option « Confirmation » à la question
 // « Bloquer les déploiements en production par une garde, au lieu de vous demander confirmation ? ».
-// Les déploiements se DÉRIVENT des scripts npm qui lancent `wrangler deploy` ou le workflow
-// `deploy.yml`, et de ceux qui les relaient ; un workflow se déclenche aussi par son nom, un autre dépôt
-// (`-R`) ou l'API REST `dispatches`. Les motifs `ask` ne couvrent que Bash : un shell hors Bash, pré-approuvé
+// Les déploiements se DÉRIVENT des scripts npm qui lancent `wrangler deploy` et de ceux qui les relaient ;
+// un workflow se déclenche à la main par son fichier, son nom, un autre dépôt (`-R`) ou l'API REST `dispatches`. Les motifs `ask` ne couvrent que Bash : un shell hors Bash, pré-approuvé
 // (`ctx_shell`), est renvoyé à Bash par `confirmation-hors-bash-guard.mjs` (#2721).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -20,7 +19,7 @@ const RACINE = lireJson(new URL('../../package.json', import.meta.url)).scripts
 const SERVEUR = lireJson(new URL('../../server/package.json', import.meta.url)).scripts
 const REPO = fileURLToPath(new URL('../..', import.meta.url))
 
-const DEPLOIE = /\b(wrangler deploy|gh workflow run deploy\.yml)\b/
+const DEPLOIE = /\bwrangler deploy\b/
 const MOTIFS = motifsDeConfirmation(SETTINGS)
 const confirme = (commande) => regleDeConfirmation(commande, MOTIFS) !== null
 /** Ce que Bash confirme : un motif `ask` sur le TEXTE de la commande, sans rien en déplier. */
@@ -37,9 +36,9 @@ function commandesQuiDeploient() {
   const racine = Object.keys(RACINE).filter((nom) => DEPLOIE.test(RACINE[nom]) || (serveur.length > 0 && relais.test(RACINE[nom])))
   return [
     'wrangler deploy', 'npx wrangler deploy', 'npx --yes wrangler@3 deploy', 'pnpm dlx wrangler deploy', 'yarn dlx wrangler deploy', 'bunx wrangler deploy', 'bun x wrangler deploy',
-    'gh workflow run deploy.yml --ref main',
-    'gh workflow run "Déploiement prod" --ref main', 'gh workflow run -R MyEdO/game deploy.yml', 'GH_REPO=MyEdO/game gh workflow run deploy.yml',
-    'gh api -X POST repos/MyEdO/game/actions/workflows/deploy.yml/dispatches -f ref=main',
+    'gh workflow run pages.yml --ref main',
+    'gh workflow run "Pages" --ref main', 'gh workflow run -R MyEdO/game pages.yml', 'GH_REPO=MyEdO/game gh workflow run pages.yml',
+    'gh api -X POST repos/MyEdO/game/actions/workflows/pages.yml/dispatches -f ref=main',
     'gh run rerun 123456', 'gh run rerun 123456 --failed', 'gh api -X POST repos/MyEdO/game/actions/runs/123456/rerun',
     ...serveur.flatMap((nom) => [`npm --prefix server run ${nom}`, `npm run --prefix server ${nom}`, `npm run ${nom}`, `npm run -s ${nom}`]),
     ...racine.flatMap((nom) => [`npm run ${nom}`, `npm run --silent ${nom}`, `npm run -s ${nom}`, ...lancementsDe(nom)]),

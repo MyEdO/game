@@ -13,4 +13,4 @@ Lis `docs/ajouter-un-flux-de-jet.md`. S'il manque, génère-le avec `npm run doc
 - Fais passer tout jet surfaçable par les verbes du noyau. `surfaceOf` décide selon la tenue du porteur et la cadence. Le jet, ses influences et sa conséquence immédiate appartiennent à la même situation.
 - Une fenêtre à plusieurs participants (opposition, bande de cascade comme le Contre-sort) fige ses participants avant le premier jet ; personne n'y entre après un résultat visible. Chacun jette et influence le sien sans voir les autres, et les jets se révèlent à la clôture. Fiche `user-doctrine-declaration-avant-jets`
 - Vérifie au `Source/` la résolution du Test et le coût en Action. Pour la 5e, le mouvement difficile qui exige un Test utilise l'Action, et un Test demandé par un acte de combat utilise généralement l'Action sous réserve d'une exception du livre. `CRB 034 l.17`, `CRB 034 l.39`
-- Pour Godot, vérifie la projection typée et les gestes du pont. Pour les écrans, appliquer `.claude/rules/ecrans-godot.md`.
+- Vérifie la projection typée et les gestes de l'hôte. Pour les écrans, appliquer `.claude/rules/maquettes.md`.

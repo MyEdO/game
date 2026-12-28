@@ -283,7 +283,7 @@ Le noyau fournit l'ouverture et le refus des gestes par \`fermeturesDeLaFenetre\
 transmet le pont Godot. \`hotes/godot/projet/cadres/fenetre_de_jet.tscn\` rend \`fenetre.gestes\` :
 la disponibilité des verbes reste dans le noyau. Pour une évolution du contrat, vérifier le parcours
 par les gestes du pont. Pour une recette d'écran, suivre la
-[règle des étalons Godot](../.claude/rules/ecrans-godot.md).
+[règle des maquettes](../.claude/rules/maquettes.md).
 
 ### Libellés
 

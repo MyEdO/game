@@ -74,7 +74,7 @@ arrête la construction en nommant son état, son image et sa profondeur.
 
 Une retouche de la pose des bras d'un clip (clés de geste de `deux_mains.py`, passe de `membres.py`) s'itère au banc
 avant de cuire la base. Le banc importe la base publiée, `~/.cache/wfrp-modeles-3d/<glb.sha256 du manifeste>.glb` que
-`npm run godot:sonde` y tire, rejoue les clips nommés avec le code de l'arbre (`--deux-mains` : dérivés de
+`node hotes/godot/asset/recuperer-modeles.mjs` y tire, rejoue les clips nommés avec le code de l'arbre (`--deux-mains` : dérivés de
 `deux_mains.CLIPS` et jugés sur les états du gabarit comme dans la construction ; `--pack` : passe de `membres.py`, `tous` pour le pack entier), réécrit les rotations des bras, des
 clavicules et du dos de ces clips dans une copie du GLB, écrit à côté le manifeste à son empreinte et imprime la
 commande `npm run godot:evaluer` à lancer sur cette copie :
@@ -560,7 +560,7 @@ Pour les autres catégories, appliquer la table et les champs de la section 2. C
 est le nom d'un matériau de l'export ; `blason`, s'il est présent, vaut `true` ; `matiere`, s'il est
 présent, nomme la matière de décor du monde dont la surface s'habille (`prop--<id>`, `matiere-inconnue`) : sa
 texture vient du catalogue unique `hotes/godot/projet/textures/`, jamais du GLB (fiche
-`user-doctrine-atelier-godot-unique-catalogue-de-textures-unique`). Ne pas ajouter
+`user-doctrine-atelier-3d-unique-catalogue-de-textures-unique`). Ne pas ajouter
 provenance, captures, chemin du GLB ou décision utilisateur dans ce JSON fermé : fichier séparé.
 
 La CLI canonique appelle validerElement avec les octets du GLB pour vérifier forme, ids de clé
@@ -697,33 +697,12 @@ retraits/remises de toutes les interfaces nommées. Une zone cachée reste NON V
 Présenter ensuite les preuves à l’utilisateur ; consigner sa réponse **verbatim et datée** au ticket,
 et son pointeur dans la provenance, avant d’entériner ; une consigne qui en naît va à son porteur (cette procédure,
 une règle, un agent), et une fiche `.claude/memory/user-*.md` n'en garde que le verbatim, avec sa ligne `Porteur :`. Aucun des prototypes historiques n'est un précédent approuvé.
-Un rendu Blender ne prouve pas Godot ; garder ce dernier contrôle ouvert jusqu'à sa recette : la capture du preset
-dans l'atelier, en natif, `npm run godot:regarder -- preset:<id>` (face, trois-quarts, profil, dos, puis `gros-plan` : le visage de face, au zoom
-minimal de la molette, sous `dist/godot-regards/preset-<id>/`), ou posé au clip `<clip>` à l'instant `<s>` par `preset:<id>:<clip>:<s>`, montrées à
-côté de l'illustration comme tout rendu. La capture attend que chaque élément de la
-composition soit monté dans la scène : un objet absent d'une seule vue se cherche dans sa pose, pas dans le délai.
-
-Un modèle sans base (véhicule, décor, arête) se regarde dans Godot par les mêmes outils, une fois importé au dossier
-des modèles du projet (`--sans-publier`). L'atelier le montre tel que le jeu le sert : un véhicule à sa liste de tête,
-un décor et un mur dans la scène d'échantillon de leur famille (`src/noyau/monde/echantillons.ts`), le mur d'une
-apparence en un enclos qui porte chacune de ses pièces ; la recette `atelier-du-decor.gd` (`npm run godot:sonde`)
-pose un mur de chaque famille dont le modèle d'arête est servi. Posé dans une scène, il se capture au regard d'un
-joueur, sans export, par le parcours des cadrages d'un scénario de test qui le pose :
-
-```sh
-node hotes/godot/recette.mjs --natif --rendu gl_compatibility --parcours cadrages --scenario <id> \
-  --vues /atelier/vues.json --captures /atelier/cadrages
-```
-
-`vues.json` est un tableau de vues nommées, `{ "nom", "regard": "immersion", "case": { "x", "y" }, "etage"?, "lacet",
-"tangage" }` (l'œil sur la case, en exploration, tangage dans ±80°) ou `{ "nom", "regard": "tactique" | "plateau",
-"case", "etage"?, "lacet", "zoom" }` (la caméra regarde la case depuis `zoom` mètres, de 6 à 40) ; le lacet est un
-azimut en degrés, 90 vers l'est ; le plateau regarde à la verticale, l'immersion et la tactique montrent la face d'un
-mur. Chaque vue se capture en `<nom>.png`, et le journal imprime le plan de sa couche, l'œil marqué : il donne les
-cases. Exemple : `hotes/godot/cadrages/a-bord-de-la-caraque.json`. Les arêtes d'un scénario se comptent par famille
-de kit par `aretesDeLaScene` (`src/noyau/monde/aretes.ts`) sur sa scène (`construire` de
-`src/scenes/test-scenarios/`) ; une famille qu'aucun scénario ne pose se regarde à l'atelier, ou dans un scénario
-qu'on lui écrit (skill `creer-un-scenario-de-test`).
+Un rendu Blender ne prouve pas le jeu ; garder ce dernier contrôle ouvert jusqu'à une capture de l'hôte qui montre
+l'élément. Un décor, un mur, un toit ou un escalier se regarde dans la ville en 3D (`hotes/immersion/`), une fois importé
+au dossier des modèles (`--sans-publier`) : la page d'une ville où il est posé, au regard du passant puis d'en haut, à côté
+de l'illustration comme tout rendu (skill `refaire-un-lieu`). Aucun hôte ne montre encore un personnage sur base ni un
+véhicule : ses preuves restent l'évaluateur et la planche de `rendu.py`. Les arêtes d'un scénario se comptent par famille de kit par
+`aretesDeLaScene` (`src/noyau/monde/aretes.ts`).
 
 ## 8. Livrer et définir le fini
 
@@ -856,7 +835,7 @@ node scripts/personnage-3d/environnement.mjs scripts/personnage-3d/vehicule/plan
 
 Les configurations d'un navire par `revue.py`, d'après la `REVUE` des
 données (le véhicule, la pièce des postes, les configurations et les vues de l'intérieur), avec les textures que
-`npm run godot:sonde` dépose sous `hotes/godot/projet/textures/` :
+`node hotes/godot/asset/recuperer-modeles.mjs` dépose sous `hotes/godot/projet/textures/` :
 
 ```sh
 node scripts/personnage-3d/environnement.mjs scripts/personnage-3d/vehicule/revue.py caraque --modeles /atelier/caraque --modeles /atelier/affut --sortie /atelier/revue [--seules 01-nue] [--gros-plans]
@@ -952,8 +931,7 @@ node scripts/personnage-3d/environnement.mjs scripts/personnage-3d/decor/revue.p
 ```
 
 `--saison` montre APRÈS comme le jeu en cette saison (nœuds cachés, palette du `selon`) ; sans elle, le décor tel que
-bâti. Un décor saisonnier se regarde en chacune de ses saisons. La recette rendue
-`hotes/godot/projet/recettes/saisons-du-decor.gd` (`npm run godot:rendus`) lit aux pixels le chêne en chaque saison.
+bâti. Un décor saisonnier se regarde en chacune de ses saisons.
 
 Puis la porte artistique et la revue utilisateur de la section 7, consignée avant d'entériner.
 
@@ -1033,7 +1011,7 @@ reçoivent cette forme, étirée par l'hôte à la hauteur de leur mur. Un mur p
 **Lire l'illustration, juger le kit.** Une aide de jeu coupe souvent le mur d'enceinte pour laisser voir la façade :
 les moignons de part et d'autre sont ce mur coupé, et le bloc central qui reste peut être le portail de l'enceinte, non
 un porche du bâtiment ; lire l'illustration ainsi avant d'attribuer une pièce. La teinte et la lisibilité d'un kit se
-jugent sur une capture Godot (`npm run godot:regarder`), jamais sur la revue Blender : la palette, la texture et la
+jugent sur une capture de la ville en 3D (`hotes/immersion/`), jamais sur la revue Blender : la palette, la texture et la
 lumière de la scène les font dériver ; mesurer un pixel au soleil et le comparer à l'illustration. Une pièce `mur` se
 répète sur chaque arête : un détail ponctuel (pierre apparente, fissure) y devient un motif régulier ; le garder pour
 une pièce rare (`breche`) ou pour une variante.
@@ -1056,11 +1034,8 @@ communes aux kits d'escalier et de toit vivent dans `banc_des_kits.py`, la doubl
 reconstruit chaque kit dont une entrée a changé, compare chaque manifeste au publié, exige un kit pour chaque
 `arete--*` publié et un modèle pour chaque famille qu'une apparence porte. Les pièces qu'il exige sont celles de `PIECES_D_ARETE`, et le `LONGUEUR` de
 chaque kit la longueur d'un pan, `LONGUEUR_DE_PAN_M`, toutes deux lues du noyau par `arete/pieces.mjs`.
-Regarder le kit dans Godot comme tout modèle sans base (chapitre 7) : l'atelier en montre chaque pièce par
-l'échantillon « Mur et ouverture », et la capture `cadrages` le montre posé dans une scène, au regard d'un joueur.
-Une illustration de façade se compare à cette capture, jamais à une pièce seule. Recettes Godot des arêtes
-(`godot:sonde`) : `arete-au-pied.gd` (pied, échelle, nœuds par position), `aretes-en-instances.gd`,
-`atelier-du-decor.gd`. Publier comme un véhicule (chapitre 9, « Publier »).
+Regarder le kit posé dans une ville en 3D comme tout modèle sans base (chapitre 7).
+Une illustration de façade se compare à cette capture, jamais à une pièce seule. Publier comme un véhicule (chapitre 9, « Publier »).
 
 ## 12. Escalier
 

@@ -1,4 +1,4 @@
-// Recette des six pages web et, avec --godot, du jeu de rôle natif. MyEdO/game#5236
+// Recette des six pages web. MyEdO/game#5236
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
@@ -17,8 +17,3 @@ for (const recette of ['demarrage', 'editeur-campagne', 'impression-atelier', 'p
 }
 lancer('projets/roguelite/recette/lot.mjs')
 lancer('projets/lustrie/recette/lot.mjs')
-
-if (process.argv.includes('--godot')) {
-  lancer('hotes/godot/construire.mjs', '--sonde')
-  lancer('projets/jeu-de-role/recettes/lot.mjs')
-}

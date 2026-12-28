@@ -27,7 +27,7 @@ et écritures. Une référence vivante qui ment ne se tague pas, elle se corrige
 de `GENERATORS`, `scripts/docs/build-all.mjs` — docs générés, catalogues de l'Atlas, `*.generated.ts`,
 `docs/.sources-lues.json`) est ignorée par git (bloc de `.gitignore`, garde
 `scripts/docs/cibles-pures.test.mjs`) et se PRODUIT là où on la lit : les cibles de code par `npm run gen`
-(aussi `postinstall`, hooks `post-checkout`/`post-merge`/`post-rewrite`, la préparation du pont Godot), les docs
+(aussi `postinstall`, hooks `post-checkout`/`post-merge`/`post-rewrite`), les docs
 par `npm run docs:build`. Aucune ne se fusionne.
 
 Après tout commit, toute fusion ou tout rebase : les hooks examinent l'attestation des cibles
@@ -159,18 +159,18 @@ déclare les seules zones du dépôt.
 - **La cadence après une approche** (#3839) dépend du parcours présenté. L'autorité du combat arme le geste
   depuis le noyau et le reprend une seule fois. Son jeton donne les identifiants des porteurs dont le déplacement
   précède le délai de tenue.
-  Le pont expose ceux du même appel dont le chemin est visible. Godot compte le délai après la fin des parcours
+  L'hôte compte le délai après la fin des parcours
   effectivement joués, y compris s'ils sont accélérés ou abandonnés. L'hôte texte rejoue le jeton à l'horloge
   virtuelle, sans attente de présentation. Le miroir coop applique les instantanés de l'autorité.
 - **Registres fermés** : au noyau, un registre d'effets ou de crochets est une table statique typée par une
   union fermée (une entrée manquante ne compile pas), jamais une fonction d'inscription appelée à l'import.
-- **Les données s'éditent au Compendium Godot** (#4020) : sa session vit au noyau
+- **Les données s'éditent au Compendium** (#4020) : sa session vit au noyau
   (`src/noyau/codex/session.ts`), son formulaire se tire du schéma de chaque catégorie
   (`src/hote/compendium.ts`), et `src/compendium-field-editability-guard.test.ts` exige que chaque
   chemin du schéma s'écrive par un geste joué, jamais par une saisie JSON. Une écriture se juge sur une
   bibliothèque candidate (`src/data/atelierDuCodex.ts`) ; à la confirmation disque, l'hôte la retient
   (`confirmerLaTransaction`) et en recompose le catalogue de la partie, de l'éditeur et du Compendium.
-- L’atelier de cartes Godot utilise le calage du noyau (`src/noyau/edition/calage.ts`).
+- L’éditeur de cartes utilise le calage du noyau (`src/noyau/edition/calage.ts`).
 
 ## Arborescence
 
@@ -268,7 +268,7 @@ suivis (`/src/**/*.generated.ts`) restent hors de son périmètre.
 
 ```
 Source/                     Livres en .md (vérité citable : FR + Core Rulebook 5e, AGENTS.md § Sources VF)
-src/data/                   NOTRE base APP-OWNED (JSON commité, éditable au Compendium Godot) + index.ts (accès typé), pregens.ts
+src/data/                   NOTRE base APP-OWNED (JSON commité) + index.ts (accès typé), pregens.ts
                             EXCEPTIONS manuscrites (tables verbatim sourcées) : criticals.ts, oups.ts,
                             mutations.ts (Tableaux de Corruption LDB 19). Les métadonnées de résolution
                             des sorts vivent dans SpellData (spells.json) — l'ancien registre spellspecs/
@@ -326,7 +326,6 @@ src/data/                   NOTRE base APP-OWNED (JSON commité, éditable au Co
                                 consommateurs Node de prose sont inventoriés par
                                 `scripts/source/inventaire-consommateurs-prose.mjs` et câblés sur
                                 `materialiser` (`scripts/source/resoudre.mjs`) à la migration de leur famille.
-                                Godot sert les chapitres à son éditeur d’adresses.
   hash.ts                     Hachage déterministe partagé (`hash32` FNV-1a, `seedStream`) : empreinte
                               de découpe et flux de graines.
 scripts/source/             Le côté NODE de la chaîne d'adressage de prose — entrées/sorties seulement,
@@ -443,7 +442,7 @@ src/engine/                 Règles WFRP4, PUR + testé, sans hôte (mur `murs/s
   conditions.ts               États (+ durées d'États de sort, États récurrents)
   ops.ts                      **`GameOp` = LA langue UNIQUE de tout EFFET mécanique** (soin, retrait/pose
                               d'État, octroi de trait/talent/arme, dégâts, modificateurs, corruption…),
-                              exécutée par `applyOps(target, ops, ctx)` et éditée au Compendium Godot.
+                              exécutée par `applyOps(target, ops, ctx)` et éditée au Compendium.
                               Un joueur par op, rangé par famille sous `ops/`.
                               AVANT de modéliser un effet en type/champ ad hoc → l'exprimer en `GameOp[]`.
                               Consommée par : sorts, Imparfaites (miscast), mutations, traits, qualités
@@ -639,7 +638,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             routés vers les écrivains de `sceneEdit/` selon l'outil, avec le cran d'annulation et la
                             sélection que le geste porte), `historique.ts` (annuler, rétablir, crans bornés), `session.ts`
                             (la session d'édition et son réducteur `editer` sur l'union des gestes) ; l'éditeur web
-                            appelle le pointeur et l'historique, l'éditeur Godot joue la session par le pont (`editer`).
+                            appelle le pointeur et l'historique.
   creation/                 BROUILLON DE CRÉATION de personnage (LDB 04/05), sans écran : `brouillon.ts` (état pur :
                             tirages figés, bonus PX, validation, `buildHero`, lecture du jet d’espèce, parmi celles
                             qui offrent une carrière), `defauts.ts` (`remplirJusquAuTirage`), `creationEnCours.ts`
@@ -723,13 +722,13 @@ src/hote/                   COMMUN AUX HÔTES du noyau (#2928) : ce qu'un hôte 
                             les transmettre au noyau. `transport.ts`, le port `Transport`, et sa paire en mémoire
                             de test `transport.testkit.ts`),
                             `stockageWeb.ts` (accès protégé au `localStorage` et au `sessionStorage`, `stockageWeb`,
-                            pour la page de l’hôte Godot ; un dictionnaire persisté s'y relit par
+                            pour les pages web ; un dictionnaire persisté s'y relit par
                             `lireDictionnaire` de `lib/stockage.ts`, chaque VALEUR validée par son lecteur contre son
                             registre, #2404 ; les clés de stockage ne portent aucun numéro de version : `wfrp4.prefs`,
                             pas `wfrp4.prefs.v1`), `entropie.ts` (le seul site de `Math.random` des zones, mur
                             `murs/entropie`, #2817 : entier de présentation `entierDEntropie`, graine
                             `graineDEntropie` — RNG de bataille posé par `seedBattleRng` au branchement du store,
-                            dés d'une partie que le pont Godot ouvre, brouillon de création, générateur de
+                            dés d'une partie que l'hôte ouvre, brouillon de création, générateur de
                             nom —, id d'entité unique d'un projet à l'autre `idDEntropie` : scène, carte, projet, lieu,
                             trajet, héros de roster, que `emptyScene(id)`/`emptyWorldMap(id)` reçoivent de l'hôte ;
                             `src/engine` et `src/noyau` n'en tirent jamais). `ouvrirLaPartie` (`partieDeTest.ts`) reçoit le `persisterLeHeros` de l'hôte. Entrée d'un hôte
@@ -760,7 +759,7 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             au dessin en donnée (`VehicleData.dessins`) sous ses ponts, un véhicule de terre posé entier
                             (`VehicleData.vues`), sans pion pour ce que le plateau montre ainsi (`TerrainEnVue.parLeMonde`),
                             un véhicule en combat par son dessin entier (`CombattantProjete.vue`), arêtes par leur pièce, décors, sur le
-                            hors-carte que Godot pose aussi, `TerrainEnVue.horsCarte` ; hors de la zone jouable,
+                            hors-carte, `TerrainEnVue.horsCarte` ; hors de la zone jouable,
                             `TerrainEnVue.zoneJouable`, la lisière qu'une scène déclare (`Scene.lisiere`,
                             `lisieres.json`), qu'une arène reçoit de `avecLaLisiere` et que `sceneEnJeu`
                             sème (`src/noyau/lisiere.ts`), en décor sans geste ; un décor au dessin en donnée
@@ -889,78 +888,23 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             en paquet (`hotes/godot/cibles/propositions/sources/paquet-du-kit.ts`, sous
                             `globalThis.Kit`, #5236), y lisent les textures et la table des cadres (`CADRES` d'`ecran.ts`) et l'interprète des gabarits (`monterLeGabarit`), et leur `gestes.css`
                             importe les feuilles que `kit.css` importe.
-hotes/godot/                HÔTE GODOT du noyau (#2928, zone `godot`) : le pont JSON que Godot appelle, dans la page de
-                            l'export web ou, hors d'une page, par un processus Node (`processus.mjs` : `vivant.mjs`
-                            sous l'éditeur, #3945, que `npm run godot:ouvrir` ouvre sur le projet ; `embarque.mjs`,
-                            empaqueté à côté de l'exécutable de bureau, #3951).
-                            Le web est la première cible : ce qui se livre se joue dans l'export Web et rien ne s'y
-                            dégrade au profit du bureau. Le bureau s'ajoute par le même hôte et le même noyau, un seul
-                            pont et un transport par lieu du noyau (#3945), jamais un second jeu ; un rendu plus riche au
-                            bureau est permis, une règle ou une fonctionnalité de jeu propre à une cible ne l'est pas
-                            (#3944, fiche `user-doctrine-web-d-abord-bureau-en-plus`).
-                            `pont/pont.ts` (une méthode = une chaîne JSON en entrée, une en sortie, jamais une levée ;
-                            gestes par le module commun, vue faite des lecteurs du noyau, jetons tenus par numéro ; la
-                            porte `appelerEnOctets` des transports de Godot passe les tableaux de `morceaux` en un
-                            tampon de `Float32`, `pont/octets.ts`, #3948), `pont/entree.ts` (`demarrerLePont` :
-                            `globalThis.wfrpPont` sur le contenu que l'entrée d'un jeu lui remet, #4936),
-                            contrat `pont/CONTRAT.md` ; `construire.mjs
-                            --pont-seul` bâtit le bundle iife par Vite (`npm run pont:godot`, étape de la CI) depuis
-                            l'entrée que nomme `--entree`, l'entrée commune `pont/entree-commune.ts` sans elle.
-  asset/                    le contrat d'asset d'un personnage 3D (lecteur GLB, manifeste, import par `importer.mjs`) ;
+hotes/godot/                HÔTE GODOT, débranché : le jeu ne se joue plus sous Godot (fiche `user-doctrine-godot-abandonne-pour-l-hote-web`).
+                            `pont/`, `projet/scenes`, `projet/scripts` et `recettes/` ne sont plus ni joués, ni bâtis, ni publiés.
+                            Ce qui sert toujours : les modèles 3D, textures et sons sous `projet/`, `asset/`,
+                            `servir.mjs` (l'Atelier des villes lit et écrit par lui), les maquettes de `cibles/`.
+  asset/                    le contrat d'asset d'un modèle 3D (lecteur GLB, manifeste, import par `importer.mjs`) ;
                             le manifeste d'élément du schéma 3 et sa validation contre la base et la donnée du jeu (`asset/element.ts`) ;
                             les GLB vivent dans les Releases `modeles-3d-<c>`, nommés par leur SHA-256 dont `<c>` est le premier caractère (#4823), que la provenance
-                            commitée épingle (`asset/release.ts` : `recupererModeles` avant Godot, `publierAssets` à l'import) ;
+                            commitée épingle (`asset/release.ts` : `asset/recuperer-modeles.mjs` les tire, `publierAssets` à l'import) ;
                             depuis le cloud, une branche `transfert/<nom>` qui porte les fichiers et leur provenance
                             (`asset/transfert.ts`, `npm run godot:transfert`) les y verse au push
                             (`.github/workflows/transfert.yml`, `epingles.mjs`), puis s'efface.
-  projet/                   le projet Godot 4.8 (GDScript, scènes, manifestes et provenances des modèles 3D, leurs licences) : il dessine la
-                            vue et rend chaque geste en intention, sans règle, l'arithmétique de la mise en page dans
-                            le seul `hotes/godot/projet/scripts/mise_en_page.gd` (gardes `src/hote/derive-du-noyau.hors-store.test.ts`,
-                            `scripts/guards/lib/gdscriptSansRegle.mjs`) ;
-                            jetons armés en minuteurs. `construire.mjs --sonde` importe une copie du projet, contrôle
-                            chaque script puis exécute les recettes sous `recettes/` déclarant au premier niveau
-                            `const RECETTE_AUTONOME := true`, avec `--pont=<vivant.mjs>` pour seul argument, chacune
-                            jugée hors des erreurs qu'elle déclare attendre (`const ERREURS_ATTENDUES`, chacune dite
-                            autant de fois que déclarée, `erreursDeLaRecette`) ; une recette à rendu réel
-                            ne porte pas cette déclaration. L'éditeur est épinglé (`npm run godot:sonde`,
-                            étape scripts et recettes autonomes de la CI). `--export --sortie <dossier>` produit
-                            l'export Web et, à côté, chaque modèle en scène que l'éditeur fabrique de son GLB
-                            (`projet/outils/fabrique_de_modeles.gd`, textures compressées avec mipmaps, #3946), et
-                            sous `licences/` l'avis de licence de chaque œuvre tierce embarquée (`avis.mjs`, #4063), que
-                            `recette.mjs --web` joue au navigateur : un tour complet, l'atelier, ou les vues
-                            nommées d'une scène (`--parcours cadrages`, `cadrages/`). `recette.mjs --natif` (#3945) joue
-                            les mêmes parcours sans export ni navigateur : le jeu lancé sur une copie importée du projet,
-                            sans rendu ou, pour un parcours qui lit l'image, en rendu réel sur un écran virtuel
-                            (`--rendu`), piloté par `projet/recettes/pilote.gd`, son pont et son serveur dans le
-                            processus de la recette (`pilotage/`). Le lot natif prépare le projet importé et le
-                            bundle du pont une fois. Chaque jeu clone le projet, évalue son pont et garde ses
-                            ports, son stockage et ses sorties. La file joue `combat`, `editeur` et `compendium`
-                            (`npm run godot:recette`). Le canari joue le lot natif entier (`lot-de-recettes.mjs --natif`).
-                            `--bureau --sortie <dossier>`
-                            (`npm run jeu-de-role:bureau`, #3951) produit l'exécutable de bureau de la plateforme, son noyau
-                            embarqué (`noyau/` : Node, le bundle, le point d'entrée), ses modèles en scène et ses avis
-                            de licence, Node compris, puis lui
-                            fait jouer une partie ; le workflow `bureau.yml`, lancé à la main, le fait sous Linux et
-                            sous Windows et en garde le dossier en artefact. Deux rendus dessinent les mêmes scènes : Forward+ hors d'une page,
-                            le rendu de compatibilité dans la page ou en repli ; `--rendus` (`npm run godot:rendus`,
-                            étape de la CI) joue en rendu réel, sous chacun des deux, les recettes déclarant
-                            `const RECETTE_RENDUE := true`. `--coop` (`npm run godot:coop`, étape de la CI, #3009)
-                            lance le relay local (`npm run relay:dev`) et joue la coop par deux processus Godot sans
-                            écran, l'hôte et l'invité (`projet/recettes/coop-hote.gd`, `coop-invite.gd`).
-  etalons/                  l'étalon de chaque planche (`<nom>.png`, sa capture) et `valides.json` (l'empreinte des
-                            étalons validés). Une planche (un état de partie figé par le pont, que le jeu montre à
-                            `?planche=<nom>`) est un dérivé de l'export, jamais commitée : `construire.mjs --export`
-                            la dépose sous `<export>/planches/` (`planches.mjs`). `npm run godot:etalons` exporte le
-                            jeu et refuse tout pixel d'écart entre une planche et son étalon, dans le seul Chromium
-                            épinglé (`EPINGLE`, `scripts/recette/navigateur.mjs`) sous Linux x86-64 ; le canari le joue (#3935,
-                            `.claude/rules/ecrans-godot.md`).
 src/scenes/                 Scénarios de test et fixtures du commun (`fixtures/` : le paquet de test, `contenuDuCommun.ts`).
                             + test-fixture.ts (fabrique de scène neutre `testScene()` + rencontre `enc-mutants` des tests de combat)
 projets/jeu-de-role/        Le jeu de rôle (`.claude/rules/jeu-de-role.md`, #4936) : `contenu.ts` (son `ContenuDUnJeu`),
-                            `godot.ts` (son entrée du pont), `campagnes/<x>/<x>-projet.json` (les paquets, et le
+                            `campagnes/<x>/<x>-projet.json` (les paquets, et le
                             `generate.mjs` voisin de ceux qui en ont un), `scenarios/`, `dossiers/<ABBR>/<NN>.json`
-                            (fiches de dossier de chapitre), `cadrages/`, `recettes/lot.mjs` (ses jeux de recette Godot,
-                            joués par `jouerLeLot` de `lot-de-recettes.mjs`), `cibles/maquettes/` (ses écrans de
+                            (fiches de dossier de chapitre), `cadrages/`, `cibles/maquettes/` (ses écrans de
                             maquette, rendus avec ceux du commun, `ecransDesMaquettes`, #5022), `suites/`. L'Arène est l'octet du `build()` de
                             `campagnes/arene/generate.mjs` (`projets/jeu-de-role/suites/generateurs-byte-stables.test.ts`),
                             une édition à l'éditeur est écrasée au prochain `generate`, ou refusée par cette garde.
@@ -988,7 +932,6 @@ src/hote/coop/              Coop en ligne, plateforme injectée : protocol.ts, s
                             (politique de session), table.ts (campagne à bandes : places, factions, la partie
                             envoyée à chaque siège et rendue au monde ; aucun instantané ne part), page.ts (ports de la page : adresse du relay, `fetch`,
                             socket, stockage du jeton), compression.ts (CompressionStream, port `Compression`) ;
-                            Le pont Godot compose le transport, la minuterie et la reprise.
                             L'attribution des sièges (héros, emplacement, rôle MJ) n'y vit pas : trois verbes
                             `hôte` du noyau (`src/noyau/reseau.ts`, `affecter…`) sur les fonctions pures
                             de `src/noyau/sieges.ts`
@@ -1101,8 +1044,8 @@ Deux restrictions posées en 0cd24a01 (#232/#91) sans ticket au moment du commit
 - **Inventaire et équipement.** `recomputeLoadout` compose les armes actives et les PA des objets et mutations du
   porteur. L’état de l’arme autonome d’un Trait et l’usure de son Armure appartiennent à l’instance du Trait.
   `armourPhysiqueAt` lit ses PA nets avec les autres PA physiques. La fiche se compose dans `src/noyau/ficheDuPorteur.ts`.
-- **Rendu et éditeur**. Godot dessine les entités et le décor. Le noyau porte la géométrie du monde
-  (`src/noyau/monde/volume/`). L’éditeur Godot joue les gestes de la session du noyau pour les
+- **Rendu et éditeur**. L’hôte dessine les entités et le décor. Le noyau porte la géométrie du monde
+  (`src/noyau/monde/volume/`). L’éditeur joue les gestes de la session du noyau pour les
   scènes, cartes et narratifs.
 - **Passifs unifiés + corruption data-driven** (réf. **`docs/systeme-passifs.md`**) : tout modificateur
   PASSIF continu (trait/mutation/qualité/trauma/maladie/faim/sort) = une liste de `GameOp` lue par UN
@@ -1112,7 +1055,7 @@ Deux restrictions posées en 0cd24a01 (#232/#91) sans ticket au moment du commit
   SEUL op de modif de carac (passif ET sort) ; `moveMod` pour le Mouvement (≠ carac : `M` ∉ `CharKey`).
   Traits de profil appliqués `spawn→live` (`Combatant.liveTraits` + `caracDeProfil`, sans double-compte
   du profil bestiaire imprimé FINAL). **Édité en DONNÉES au Codex** : `TraitData`/`QualityData`/`Mutation`
-  ont `passive: GameOp[]`, édités dans le Compendium Godot. **Mutation découplée de sa table** : `mutations.json` (entités) ⊥
+  ont `passive: GameOp[]`, édités au Compendium. **Mutation découplée de sa table** : `mutations.json` (entités) ⊥
   `mutationTables.json` (plages d100 → réf mutation) → plusieurs tables (une par dieu du Chaos, Compagnon T1)
   sans collision.
 
@@ -1134,7 +1077,6 @@ Deux restrictions posées en 0cd24a01 (#232/#91) sans ticket au moment du commit
 
 ## Direction visuelle & apparence
 
-Le noyau fournit la géométrie du monde (`src/noyau/monde/volume/`). Le projet Godot compose la scène
+Le noyau fournit la géométrie du monde (`src/noyau/monde/volume/`). L’hôte compose la scène
 et résout les ressources visuelles par identifiant. Un même monde sert les vues du jeu. Les maquettes
-validées et les étalons d’écran guident le rendu. Voir `.claude/rules/ecrans-godot.md` et
-`.claude/rules/rendus-godot.md`.
+validées guident le rendu. Voir `.claude/rules/maquettes.md` et `.claude/rules/rendu-du-monde.md`.

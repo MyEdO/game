@@ -1,13 +1,12 @@
 ---
 paths:
-  - "hotes/godot/projet/ecrans/**"
-  - "hotes/godot/projet/composants/**"
-  - "hotes/godot/projet/scripts/combat.gd"
+  - "hotes/pions/**ombat*"
+  - "hotes/kit/**"
   - "src/noyau/dispositionConsole.ts"
   - "src/noyau/actionRegistry.ts"
 ---
 
-# Écrans de combat et cadres Godot
+# Écrans de combat et cadres
 
 - **La barre n'a pas de pages et rien n'y glisse** : six rangs fixes (`combat.rapides`), toujours en vue, que le joueur garnit, échange et vide (`garnirLEmplacement`) ; l'exhaustif vit aux listes des pastilles de choix. Une case dont rien ne s'offre plus reste à son rang, refusée avec sa raison. Fiche `user-arbitrage-barre-materialisee-et-sans-pages`.
 - **Une case vide ne porte aucun mot** : une alvéole creuse sans libellé, que dessine le composant (`caseLibre`), jamais le site ; une aide n'y paraît que pendant un geste de placement ou d'édition. Fiche `user-arbitrage-case-vide-sans-mot-libre`.
@@ -18,4 +17,4 @@ paths:
 - **Équipage, rôles de marche et stations à bord sont un seul roster** : même composant, même règle partout. Il montre ce que le joueur a épinglé (`affecterAuRoleABord`, `affecterAuRoleDeMarche`, `affecterALaStation`), les autres héros vont au banc, et le jeu dit sa déduction quand il la joue (Test d'équipage, cascade d'Étape). Deux déductions qui divergent s'unifient au noyau, jamais par un écran qui diverge. Fiche `user-arbitrage-stations-a-bord-deux-rosters-empiles`.
 - **Une aide à l'écran est un descripteur mécanique** (faits et valeurs du moteur) **ou un verbatim court** ; l'aide longue renvoie au Codex, l'enjeu est une donnée éditable keyée. Un livre neuf entre par curation pure : un écran qui exige du code pour accueillir ses jets est raté. Fiche `user-doctrine-aide-verbatim-livre-n-plus-1-par-curation`.
 - **Un cadre récurrent a un seul rectangle, partout** (socle 960 × 152, fenêtre 960 × 212, même bas ; cartouche de lieu, journal, colonnes) : le contenu s'adapte au cadre (défilement, pages, onglets), jamais l'inverse. Table `CADRES` de `hotes/godot/cibles/propositions/sources/rendu.js`, `dispositions.md` ; le relevé `bouge` de `rendre.mjs` refuse un cadre qui varie, un élément mobile porte `data-mobile`. Fiche `user-doctrine-boites-fixes-d-un-ecran-a-l-autre`.
-- **Deux écrans qui partagent une structure** (cadre, titre, gestes, journal, groupe) **héritent d'une même scène Godot**, prototype compris ; une même donnée se montre par un seul élément de `src/hote/ecran/`. Fiche `user-doctrine-ecrans-godot-jamais-decorreles-ni-dupliques`.
+- **Deux écrans qui partagent une structure** (cadre, titre, gestes, journal, groupe) **partagent la même pièce du kit**, prototype compris ; une même donnée se montre par un seul élément de `src/hote/ecran/`. Fiche `user-doctrine-ecrans-jamais-decorreles-ni-dupliques`.

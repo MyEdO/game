@@ -13,8 +13,8 @@ Annexe du skill `orchestrer-des-agents` (`.claude/skills/orchestrer-des-agents/S
 | Élément 3D (GLB et manifeste schéma 3) | `modeleur` | opus | medium |
 | Création d'une primitive d'interface, ou d'une composition qu'aucune primitive ni gabarit ne couvre | `general-purpose` | opus | medium |
 | Écran composé des primitives et gabarits existants, même non validés | `ecraniste` ou `codeur` | opus | medium |
-| Écran de l'hôte Godot depuis sa maquette | `ecraniste` | opus | medium |
-| Recette Godot en joueur | `recetteur` | sonnet | medium |
+| Écran d'une page depuis sa maquette | `ecraniste` | opus | medium |
+| Recette d'une page en joueur | `recetteur` | sonnet | medium |
 | Joueur cloisonné de table simulée | `joueur` | sonnet | low |
 | MJ de table simulée | `mj-de-table` | sonnet | medium |
 | Juge de workflow contre le `Source/` (complétude, fidélité, analyse) | `juge-de-source` | opus | high |

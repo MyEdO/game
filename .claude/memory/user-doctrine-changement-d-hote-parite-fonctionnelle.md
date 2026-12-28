@@ -1,5 +1,5 @@
 ---
-name: user-doctrine-bascule-godot-parite-fonctionnelle
+name: user-doctrine-changement-d-hote-parite-fonctionnelle
 description: "Arbitrage utilisateur ; porteur : .claude/skills/orchestrer-des-agents/SKILL.md"
 metadata:
   type: user

@@ -21,7 +21,7 @@
 ## « Attaquer », se jouent par l'arbre d'états du jeu (`EtatsDuCorps`, le nœud `Etats`, #4081), branché le temps de
 ## l'action (`_jouer_l_action`).
 ## Le modèle se choisit en tête du panneau ; chaque onglet, et ce qu'il porte, se montre si le modèle posé lui offre
-## quelque chose (#3792, `_adapter_les_onglets`, `.claude/rules/hote-godot.md`).
+## quelque chose (#3792, `_adapter_les_onglets`).
 ## Chaque geste mis en page, il publie ce que l'écran porte (`PontDuNoyau.publier_l_ecran`).
 extends Node3D
 
@@ -371,7 +371,7 @@ func _remettre_a_zero() -> void:
 ## choix. Suivent six bascules d'onglet d'un même
 ## groupe : « Personnage », montré à l'ouverture, « Équipement », « Couleurs », « Animation », « Effets » et « Outils
 ## » ; chacun a son défilement, jamais imbriqué. Une bascule ne se montre que si le modèle posé offre son onglet
-## (`_onglets_offerts`, `.claude/rules/hote-godot.md`) : « Personnage », une base posée ; « Équipement », une section
+## (`_onglets_offerts`) : « Personnage », une base posée ; « Équipement », une section
 ## qui porte une rangée, ou un reste à produire ; « Couleurs », une surface posée qui prend une couleur de palette ; «
 ## Animation », un clip au lecteur du modèle posé, ou une attaque de l'engin posé ; « Effets » et « Outils »,
 ## toujours. L'onglet montré qui cesse d'être offert cède la place au premier offert. L'état (la base posée et son
@@ -1191,7 +1191,7 @@ func _montrer_l_onglet(onglet: String) -> void:
 	_publier()
 
 
-## Les onglets que le modèle posé offre, dans l'ordre du panneau (`.claude/rules/hote-godot.md`) : « Personnage », la
+## Les onglets que le modèle posé offre, dans l'ordre du panneau : « Personnage », la
 ## composition d'une base posée ; « Équipement », si une de ses sections porte une rangée (dont « Saison », d'un
 ## échantillon dont un décor change selon la saison, `_poser_les_saisons`) ou s'il reste à produire ;
 ## « Couleurs », si une surface posée prend une couleur de palette (`_palette_posee`) ; « Animation », si le lecteur du

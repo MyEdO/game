@@ -1,5 +1,5 @@
 ---
-name: user-doctrine-maquettes-font-foi-godot-s-adapte
+name: user-doctrine-maquettes-font-foi-l-hote-s-adapte
 description: "Arbitrage utilisateur ; porteur : .claude/rules/maquettes.md"
 metadata:
   type: user

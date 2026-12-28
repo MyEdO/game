@@ -230,7 +230,7 @@ jobs:
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"
 
-  # Lectures du graphe TypeScript : typecheck, chargement des modules en premier, pont Godot et lint ;
+  # Lectures du graphe TypeScript : typecheck, chargement des modules en premier et lint ;
   # `noyau:chargement` se joue ici pour répartir la durée de la course de file entre les jobs (#3412, #5037).
   types:
     runs-on: ubuntu-latest
@@ -270,150 +270,12 @@ jobs:
       # cycle d'import par chacun de ses membres ; un échec s'y rejuge dans un graphe neuf. Le canari joue `--tous`.
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' noyau:chargement ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run noyau:chargement
-      - if: ${{ !contains(steps.prologue.outputs.sautees, ' pont:godot ') && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npm run pont:godot
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run lint
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' server:typecheck ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm --prefix server ci
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' server:typecheck ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run server:typecheck
-      - name: Arbre inchangé
-        if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
-        run: git status --porcelain && test -z "$(git status --porcelain)"
-
-  # L'hôte Godot et la chaîne 3D en trois jobs menés de front, hors du chemin critique de `types` (#3412), dans la lane
-  # locale `types` (`LANE_LOCALE_DE_JOB`). Chacun dépose les modèles, les textures et l'éditeur qu'il lit
-  # (`deposerLesAssets`, hotes/godot/construire.mjs), depuis les caches de la chaîne 3D qui le précèdent.
-  # `godot:coop` (#3009) : le relay local (`server/` installé pour lui seul) et la coop jouée par deux processus Godot.
-  godot:
-    runs-on: ubuntu-latest
-    if: ${{ github.event_name != 'push' }}
-    timeout-minutes: 30
-    steps:
-      - id: depot
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        continue-on-error: true
-        with:
-          fetch-depth: 0
-      - if: ${{ steps.depot.outcome != 'success' }}
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        with:
-          fetch-depth: 0
-      - id: prologue
-        uses: ./.github/actions/prologue
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
-        uses: ./.github/actions/caches-3d
-      - name: Godot — scripts et recettes autonomes
-        if: ${{ !contains(steps.prologue.outputs.sautees, ' godot:sonde ') && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npm run godot:sonde
-      - name: Export Web Godot
-        if: ${{ !contains(steps.prologue.outputs.sautees, ' godot:web ') && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npm run godot:web
-      - if: ${{ !contains(steps.prologue.outputs.sautees, ' godot:coop ') && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npm --prefix server ci
-      - name: Godot — coop à deux processus
-        if: ${{ !contains(steps.prologue.outputs.sautees, ' godot:coop ') && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npm run godot:coop
-      - name: Arbre inchangé
-        if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
-        run: git status --porcelain && test -z "$(git status --porcelain)"
-
-  # `godot:rendus` (#3951) : les recettes rendues, en rendu réel sous le rendu de compatibilité, celui du Web, sur un
-  # écran virtuel et le rendu logiciel de Mesa ; Forward+ se joue au canari (`godot-rendus-forward`, #5037).
-  godot-rendus:
-    runs-on: ubuntu-latest
-    if: ${{ github.event_name != 'push' }}
-    timeout-minutes: 30
-    env:
-      # Deux fils de rastérisation Mesa par recette, deux recettes de front sur quatre vCPU.
-      LP_NUM_THREADS: '2'
-    steps:
-      - id: depot
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        continue-on-error: true
-        with:
-          fetch-depth: 0
-      - if: ${{ steps.depot.outcome != 'success' }}
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        with:
-          fetch-depth: 0
-      - id: prologue
-        uses: ./.github/actions/prologue
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
-        uses: ./.github/actions/caches-3d
-      - if: ${{ !contains(steps.prologue.outputs.sautees, ' godot:rendus ') && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri mesa-vulkan-drivers libxcursor1 libxinerama1 libxrandr2 libxi6
-      - name: Godot — recettes rendues sous le rendu de compatibilité
-        if: ${{ !contains(steps.prologue.outputs.sautees, ' godot:rendus ') && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npm run godot:rendus
-      - name: Arbre inchangé
-        if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
-        run: git status --porcelain && test -z "$(git status --porcelain)"
-
-  # Les recettes de l'hôte Godot et des projets, un job par famille (#5037) : chacun sur son runner, son arbre et ses
-  # caches ; aucun ne lit ce qu'un autre écrit.
-  # `jeu-de-role:construire` puis `jeu-de-role:recette` (#4936) : le pont du jeu de rôle sur son entrée
-  # (`projets/jeu-de-role/godot.ts`), puis les jeux de son lot (`projets/jeu-de-role/recettes/lot.mjs`), en natif.
-  jeu-de-role-recette:
-    runs-on: ubuntu-latest
-    if: ${{ github.event_name != 'push' }}
-    timeout-minutes: 30
-    steps:
-      - id: depot
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        continue-on-error: true
-        with:
-          fetch-depth: 0
-      - if: ${{ steps.depot.outcome != 'success' }}
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        with:
-          fetch-depth: 0
-      - id: prologue
-        uses: ./.github/actions/prologue
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
-        uses: ./.github/actions/caches-3d
-      - name: Jeu de rôle — construction
-        if: ${{ !contains(steps.prologue.outputs.sautees, ' jeu-de-role:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npm run jeu-de-role:construire
-      - name: Jeu de rôle — recettes
-        if: ${{ !contains(steps.prologue.outputs.sautees, ' jeu-de-role:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npm run jeu-de-role:recette
-      - name: Arbre inchangé
-        if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
-        run: git status --porcelain && test -z "$(git status --porcelain)"
-
-  # `godot:recette` (#3945) : les jeux `combat`, `editeur` et `compendium` des recettes natives de l'hôte Godot
-  # (`lot-de-recettes.mjs --natif`), sans export ni navigateur ; `canari.yml` joue le lot natif entier.
-  godot-recette:
-    runs-on: ubuntu-latest
-    if: ${{ github.event_name != 'push' }}
-    timeout-minutes: 30
-    steps:
-      - id: depot
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        continue-on-error: true
-        with:
-          fetch-depth: 0
-      - if: ${{ steps.depot.outcome != 'success' }}
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        with:
-          fetch-depth: 0
-      - id: prologue
-        uses: ./.github/actions/prologue
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
-        uses: ./.github/actions/caches-3d
-      - name: Godot — recettes natives
-        if: ${{ !contains(steps.prologue.outputs.sautees, ' godot:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npm run godot:recette
       - name: Arbre inchangé
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"
@@ -563,7 +425,7 @@ jobs:
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"
 
-  # `test:corpus`, hors du chemin critique de `types` et de `types-hooks` (#3412) : ces jobs, ceux de Godot et ceux des
+  # `test:corpus`, hors du chemin critique de `types` et de `types-hooks` (#3412) : ces jobs et ceux des
   # recettes se partagent la lane locale `types` (`LANE_LOCALE_DE_JOB`).
   # `mods:check` (#2278, scripts/mods/verifier.mjs) : la garde des mods Claude Code de .claude/skills/,
   # jouée sur des copies sous os.tmpdir() ; son `lit` chevauche `.claude/`, elle n'est jamais sautée.
@@ -650,7 +512,7 @@ jobs:
   # Les migrations de donnée sont REJOUABLES : rejouées sur l'arbre courant, elles ne réécrivent
   # RIEN. Elles se jouent dans l'arbre de CE runner, hors du rejeu local (`STEPS_HORS_REJEU_LOCAL`).
   # `personnage-3d:tests` (#3145) les suit, dans la lane locale `types` (`LANE_LOCALE_DE_JOB`), hors du chemin
-  # critique du job `godot` (#5037) : `scripts/personnage-3d/tests.py` dans le venv épinglé de
+  # critique (#5037) : `scripts/personnage-3d/tests.py` dans le venv épinglé de
   # `scripts/personnage-3d/environnement.mjs`, sous le CPython de son `PYTHON` (marqueur `python_version` de
   # requirements.txt), après `recuperer-modeles.mjs`, qui dépose dans `CACHE_DES_MODELES` les GLB épinglés que
   # `test_element.py` lit, et sous `hotes/godot/projet/textures/` les textures épinglées que lit `test_rendu.py`. Le cache de pip est keyé par requirements.txt ; le venv, lié à l'interpréteur du runner,

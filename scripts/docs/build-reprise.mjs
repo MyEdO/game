@@ -188,7 +188,7 @@ function rendu() {
 
   const CANARI = workflow('canari.yml')
   const CI = workflow(PORTE)
-  const DEPLOY = workflow('deploy.yml')
+  const PAGES = workflow('pages.yml')
 
   const listeCode = (xs) => xs.map((x) => `\`${x}\``).join(', ')
 
@@ -397,7 +397,7 @@ longue pause. Chaque chemin/symbole cité existe dans le repo — vérifié via 
 git clone <url> && cd Game
 npm install     # vérifie le contrat TypeScript, pose ${CONFIGS.length} réglages git et produit les cibles de code (script "postinstall" de package.json)
 npm test        # suite du noyau et des hôtes, processus Vitest Node
-npm run godot:ouvrir # jeu Godot local
+npm run roguelite:construire && npx vite dist/roguelite # une page de jeu, en local
 \`\`\`
 
 **Chantier et publication.** \`npm run ops:chantier -- <N>\` (\`${script('ops:chantier')}\`) ouvre le
@@ -549,11 +549,9 @@ Ne sont pas non plus dans le clone, parce que ce ne sont pas des fichiers :
 
 - **Compte Cloudflare du relay coop** — URL de prod dans \`src/hote/coop/page.ts\` (\`RELAY_URL_PROD\`) ;
   redéployable via \`npm run relay:deploy\` (\`${script('relay:deploy')}\`).
-- **Publication du jeu** — workflow \`.github/workflows/deploy.yml\` (« ${DEPLOY.nom} »,
-  ${DEPLOY.declencheurs.join(', ')}) ; il build le COMMIT de la ref lancée sur un runner propre et le publie pour sa
-  cible : \`jeu\` (prod, jeu web, dossier \`jeu/\` de \`cgauche/cgauche.github.io\`) ou \`dev\` (test, export Web
-  de l'hôte Godot, dépôt \`cgauche/dev\`). Secrets Actions \`PROD_DEPLOY_KEY\` et \`DEV_DEPLOY_KEY\` (deploy keys
-  SSH) requis côté dépôt ; aucun clone local des dépôts publiés nécessaire.
+- **Publication des pages** — workflow \`.github/workflows/pages.yml\` (« ${PAGES.nom} »,
+  ${PAGES.declencheurs.join(', ')}) ; il build le COMMIT de la ref lancée sur un runner propre et publie l'accueil et
+  chaque page de \`PAGES\` (\`scripts/web/accueil/accueil.ts\`) sur le GitHub Pages du dépôt.
 - **Auth \`gh\` (CLI GitHub)** — credentials locales, nécessaires aux commandes \`gh\` manuelles et aux
   gestes \`ops:*\` joués à la main (\`${script('ops:fermer')}\`, \`${script('ops:fermetures-non-citees')}\`).
   La fermeture des issues tourne en CI (job \`fermetures\`, \`GITHUB_TOKEN\`), comme l'export hebdomadaire.

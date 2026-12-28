@@ -428,7 +428,7 @@ test('CLI — une branche qui ne touche qu’un module de mod sort `produit=true
   }
 })
 
-test('CLI des gates sautées — une branche du seul roguelite écrit `sautees= <nom> … ` avec les gates Godot, puis `zone=roguelite` et les essais écartés', () => {
+test('CLI des gates sautées — une branche du seul roguelite écrit `sautees= <nom> … ` avec les gates des autres projets, puis `zone=roguelite` et les essais écartés', () => {
   const { racine, git } = depotJetable()
   try {
     ecrire(racine, 'projets/roguelite/a.ts', 'export const a = 1\n')
@@ -437,7 +437,7 @@ test('CLI des gates sautées — une branche du seul roguelite écrit `sautees= 
     const vu = spawnSync(process.execPath, [join(RACINE, 'scripts', 'gates', 'sauteesDuPush.mjs')], { cwd: racine, encoding: 'utf8', env: { ...envDeDepotForge(), SHA: 'HEAD' }, timeout: 20000 })
     assert.equal(vu.status, 0, vu.stderr)
     const attendues = [...gatesSautees(['projets/roguelite/a.ts'], { gates, ecritLu: ECRIT_LU })]
-    assert.ok(attendues.includes('godot:rendus'), `le cas ne mesure rien : ${attendues}`)
+    assert.ok(attendues.includes('lustrie:construire'), `le cas ne mesure rien : ${attendues}`)
     assert.equal(vu.stdout, `sautees= ${attendues.join(' ')} \nzone=roguelite\necartes=${essaisEcartes(['projets/roguelite/a.ts']).join(' ')}\n`)
     for (const nom of attendues) assert.ok(vu.stdout.includes(` ${nom} `), `« ${conditionDeSaut(nom)} » ne lirait pas ${nom}`)
   } finally {
