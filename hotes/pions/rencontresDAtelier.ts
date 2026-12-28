@@ -3,21 +3,17 @@
  *  MyEdO/game#6553 */
 import type { dialogue } from '../kit/dialogues';
 import type { DessinsDeLHote } from '../kit/elements';
-import { esc, plaque, portrait } from '../kit/kit';
+import { esc, plaque } from '../kit/kit';
 import type { GesteDeScene } from '../kit/piecesDeScene';
 import type { CampEnScene, ReglageDuCombat, VueDeLaRencontre } from '../kit/rencontreDeScene';
 import { champ, segments } from '../kit/saisies';
 import { glose, pluriel, rubrique } from '../kit/textes';
-import type { PionDuPlacement } from '../../src/hote/editeur/placement';
-import { buste, figurine } from './figures';
+import { dessinsAuxFigures, type FigureDAtelier } from './page';
 import { choix, type ListeDAtelier } from './saisieDAtelier';
-import { entreeDuSignalement } from './signalement';
-import { encadreDAtelier, type EncadreDAtelier } from './vueDAtelier';
+import { encadreDAtelier, outilsDeLAtelier, type EncadreDAtelier } from './vueDAtelier';
 
 type Camp = 'ennemi' | 'allie';
-/** Ce que montre un personnage, sous un id que lui seul porte sur la page. */
-type Figure = { id: string } & Pick<PionDuPlacement, 'portee' | 'forme' | 'camp'>;
-export interface LigneDesRencontres { nom: string; terrain: string; camps: Record<Camp, readonly Figure[]> }
+export interface LigneDesRencontres { nom: string; terrain: string; camps: Record<Camp, readonly FigureDAtelier[]> }
 /** Ce que dit un combat joué : son issue, et qui reste debout dans chaque camp. */
 export interface BilanDeLaRencontre { issue: string; camps: readonly { titre: string; survivants: readonly { nom: string; etat: string }[] }[] }
 /** Un camp : qui le dirige, et ses lignes, `ids` ceux qu'une ligne réunit ; `figure`, ce que montre le portrait d'une ligne, absente d'une fiche fautive. */
@@ -26,7 +22,7 @@ interface CampOuvert {
   titre: string;
   valeur: string;
   main: 'joueur' | 'ordinateur';
-  lignes: readonly { id: string; ids: readonly string[]; nom: string; sousTitre: string; nombre: number; figure?: Omit<Figure, 'id'> }[];
+  lignes: readonly { id: string; ids: readonly string[]; nom: string; sousTitre: string; nombre: number; figure?: Omit<FigureDAtelier, 'id'> }[];
 }
 export interface RencontreOuverte {
   nom: string;
@@ -76,7 +72,6 @@ const MOTS: Record<Camp, { ajouter: string; vide: string }> = {
 /** Ce que l'hôte tient du terrain : le pion choisi, ce qui se défait, et le refus du dernier déplacement. */
 export interface TerrainTenu { choisi: string | null; defait: { annuler: boolean; retablir: boolean }; refus: string | null }
 
-const PERSONNAGES: GesteDeScene = { nom: 'Personnages', attrs: 'data-a="lieu" data-k="personnages"' };
 /** Ce qui défait les déplacements, dès le premier. */
 const defaire = ({ defait }: TerrainTenu): GesteDeScene[] => (defait.annuler || defait.retablir ? [
   { nom: 'Annuler', attrs: 'data-a="annulerLePlacement"', fermee: defait.annuler ? null : 'Rien à annuler.' },
@@ -131,7 +126,7 @@ function ouverteEnScene(r: RencontreOuverte, tenu: TerrainTenu): VueDeLaRencontr
   const [allies, ennemis] = (['allie', 'ennemi'] as const).map((c) => camp(camps.find((x) => x.camp === c)!, r, tenu.choisi));
   return {
     sorte: 'ouverte', nom: { valeur: nom, nomme: 'Nom de la rencontre', attrs: 'data-a="nomDeLaRencontre"' }, refus: tenu.refus, dit: null,
-    outils: [{ nom: 'Toutes les rencontres', attrs: 'data-a="quitterLaRencontre"' }, PERSONNAGES, { nom: 'Exporter', attrs: 'data-a="exporterLaRencontre"' }, { nom: 'Supprimer', attrs: 'data-a="supprimerLaRencontre"' }],
+    outils: [{ nom: 'Toutes les rencontres', attrs: 'data-a="quitterLaRencontre"' }, { nom: 'Personnages', attrs: 'data-a="lieu" data-k="personnages"' }, { nom: 'Exporter', attrs: 'data-a="exporterLaRencontre"' }, { nom: 'Supprimer', attrs: 'data-a="supprimerLaRencontre"' }],
     camps: [allies, ennemis],
     terrain: {
       nom: terrain, aide: camps.some((c) => c.lignes.length) ? 'Glissez un pion pour le déplacer.' : null,
@@ -148,10 +143,9 @@ function ouverteEnScene(r: RencontreOuverte, tenu: TerrainTenu): VueDeLaRencontr
 /** Ce que la page Rencontres montre : la rencontre ouverte et son terrain, sinon toutes, chacune ses deux camps face à face. */
 export function rencontresEnScene({ liste, ouverte }: PageDesRencontres, tenu: TerrainTenu): VueDeLaRencontre {
   if (ouverte) return ouverteEnScene(ouverte, tenu);
-  const aide = entreeDuSignalement();
   return {
     sorte: 'liste', refus: null, dit: null, vide: 'Aucune rencontre. Commencez-en une, puis ajoutez-y vos personnages et des adversaires.',
-    outils: [PERSONNAGES, { nom: 'Importer un fichier', attrs: 'data-a="importerFichier"' }, { nom: aide.libelle, attrs: `data-geste="${esc(aide.id)}"` }],
+    outils: outilsDeLAtelier('personnages'),
     rencontres: liste.map(({ nom, camps: { allie, ennemi }, terrain }) => ({
       nom, attrs: `data-a="voirLaRencontre" data-k="${esc(nom)}"`, camps: [allie.map((f) => f.id), ennemi.map((f) => f.id)],
       precision: `${ennemi.length || !allie.length ? adversaires(ennemi.length) : ''}${ennemi.length && allie.length ? ', ' : ''}${allie.length ? pluriel(allie.length, 'allié') : ''} · ${terrain}`,
@@ -161,14 +155,9 @@ export function rencontresEnScene({ liste, ouverte }: PageDesRencontres, tenu: T
 }
 
 /** Les dessins de la page, chaque personnage à sa figure ; rien d'une fiche fautive. */
-export function dessinsDesRencontres({ liste, ouverte }: PageDesRencontres, dessins: DessinsDeLHote): DessinsDeLHote {
-  const figures = new Map([...liste.flatMap(({ camps }) => [...camps.allie, ...camps.ennemi]), ...(ouverte?.camps.flatMap((c) => c.lignes.flatMap(({ id, figure }) => (figure ? [{ ...figure, id }] : []))) ?? [])].map((f) => [f.id, f]));
-  return {
-    ...dessins,
-    portrait: (id, taille) => { const f = figures.get(id); return f ? portrait(buste(f, f.camp), f.camp, { taille }) : ''; },
-    figurine: (id, versLaGauche) => { const f = figures.get(id); return f ? figurine(f, versLaGauche ? 'ennemi' : 'heros') : ''; },
-  };
-}
+export const dessinsDesRencontres = ({ liste, ouverte }: PageDesRencontres, dessins: DessinsDeLHote): DessinsDeLHote => dessinsAuxFigures([
+  ...liste.flatMap(({ camps }) => [...camps.allie, ...camps.ennemi]), ...(ouverte?.camps.flatMap((c) => c.lignes.flatMap(({ id, figure }) => (figure ? [{ ...figure, id }] : []))) ?? []),
+], dessins);
 
 const fermer = 'data-a="fermerDialogue"';
 const avertissement = (texte: string) => glose({ texte: esc(texte), variante: 'avertissement' });

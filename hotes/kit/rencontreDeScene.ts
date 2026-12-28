@@ -5,7 +5,7 @@
 import type { DessinsDeLHote } from './elements';
 import { esc, moinsPlus } from './kit';
 import {
-  appelDeScene, gravureDeScene, membreDeScene, modesDeScene, outilsDeScene, pageDeScene, panneauDeScene, reglageDeScene, troupeDeScene,
+  appelDeScene, fondDeLEmpire, membreDeScene, modesDeScene, outilsDeScene, pageDeScene, panneauDeScene, reglageDeScene, troupeDeScene,
   type GesteDeScene, type TitreDeScene, type ValeurDeScene,
 } from './piecesDeScene';
 
@@ -27,8 +27,6 @@ export type VueDeLaRencontre =
     reglages: readonly ReglageDuCombat[]; appel: GesteDeScene & { precision?: string };
   };
 
-/** Ce que montre le fond de la liste : le Reik au couchant. */
-const L_EMPIRE = 'accueil-couchant';
 /** Le gabarit de la rencontre. */
 export const RENCONTRE_DE_SCENE = { cadres: [], socle: [], classe: 'grande-scene' } as const;
 
@@ -50,7 +48,7 @@ export function rencontreDeScene(v: VueDeLaRencontre, d: DessinsDeLHote): string
   switch (v.sorte) {
     case 'liste': return pageDeScene({
       classe: 'gs-rencontres', titre: 'Rencontres', outils, refus, dit,
-      corps: `${gravureDeScene(L_EMPIRE, d)}<div class="gs-toutes">${v.rencontres.map(({ nom, precision, attrs, camps: [allies, adversaires] }) =>
+      corps: `${fondDeLEmpire(d)}<div class="gs-toutes">${v.rencontres.map(({ nom, precision, attrs, camps: [allies, adversaires] }) =>
         `<button type="button" class="gs-face-a-face" ${attrs}><span>${troupeDeScene(allies, d)}${troupeDeScene(adversaires, d, { versLaGauche: true })}</span><b>${esc(nom)}</b><small>${esc(precision)}</small></button>`).join('')
         || `<p>${esc(v.vide)}</p>`}</div><footer>${appelDeScene(v.appel)}</footer>`,
     });

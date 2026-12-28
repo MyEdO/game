@@ -21,5 +21,5 @@ it('un brouillon d’une autre édition ne s’ouvre pas : son refus rendu, sa p
   conteneur.hidden = true;
   const [fermer, sortir] = [vi.spyOn(o.partie, 'fermer'), vi.fn()];
   expect(creationDAtelier(conteneur, () => {})({ partie: o, brouillon, sortir })).toBe(refus);
-  expect([fermer.mock.calls.length, sortir.mock.calls.length, conteneur.hidden, conteneur.querySelector('.vue')!.innerHTML]).toEqual([1, 0, true, '']);
+  expect([fermer.mock.calls.length, sortir.mock.calls.length, conteneur.hidden, conteneur.querySelector('.gs-creation')]).toEqual([1, 0, true, null]);
 });

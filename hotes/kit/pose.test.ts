@@ -1,17 +1,16 @@
 // @vitest-environment jsdom
 // MyEdO/game#7507
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { VueDeLAtelier } from './atelier';
-import { menuDeGestes } from './ecran';
+import { ecran, menuDeGestes } from './ecran';
 import { monterLeGabarit } from './gabarits';
 import { plaque } from './kit';
 import { decorPose, poserLeDialogue, poserLEcran, poserLesCouches, poserLImpression, type OptionsDePose } from './pose';
 import { champ, installerLesListesAChoisir, listeAChoisir } from './saisies';
 
-const DESSINS = { icone: () => ({ trace: '' }) };
-const annonce = (texte: string) => monterLeGabarit('annonce', { titre: 'Annonce', texte, reponses: [] }, {
-  ...DESSINS, fond: () => '', paysage: () => '<i class="soir"></i>', portrait: () => '', motifs: { largeur: 1, hauteur: 1, dessins: {} }, decor: { largeur: 1, hauteur: 1 },
-});
+const DESSINS = {
+  icone: () => ({ trace: '' }), fond: () => '', paysage: () => '<i class="soir"></i>', portrait: () => '', motifs: { largeur: 1, hauteur: 1, dessins: {} }, decor: { largeur: 1, hauteur: 1 },
+};
+const annonce = (texte: string) => monterLeGabarit('annonce', { titre: 'Annonce', texte, reponses: [] }, DESSINS);
 let racine: HTMLElement;
 beforeEach(() => {
   racine = document.createElement('main');
@@ -19,13 +18,15 @@ beforeEach(() => {
 });
 afterEach(() => { vi.useRealTimers(); });
 
-interface Etat { gauche?: string; cleGauche?: string; droite?: string; cleDroite?: string; montre?: 'gauche' | 'droite'; tete?: VueDeLAtelier['gauche']['tete']; menu?: VueDeLAtelier['droite']['menu'] }
-const atelier = ({ gauche = '', cleGauche = 'liste', droite = '', cleDroite = 'greta', montre = 'gauche', tete, menu }: Etat = {}) => monterLeGabarit('atelier', {
-  titre: 'Atelier', lieux: [{ id: 'personnages', nom: 'Personnages', ouvert: true }], montre,
-  gauche: { tete, corps: { cle: cleGauche, html: gauche } }, droite: { menu, corps: { cle: cleDroite, html: droite } },
-}, DESSINS);
-const poser = (e: Etat, o?: OptionsDePose) => poserLEcran(racine, atelier(e), o);
-const zone = (nom: string) => racine.querySelector<HTMLElement>(`[data-zone-posee="atelier-${nom}"]`)!;
+interface Etat { gauche?: string; cleGauche?: string; droite?: string; cleDroite?: string; menu?: string }
+/** Un écran à trois zones : un menu et deux corps, chacun l'identité de ce qu'il montre. */
+const troisZones = ({ gauche = '', cleGauche = 'liste', droite = '', cleDroite = 'greta', menu = '' }: Etat = {}) => {
+  const corps = (nom: string, cle: string, html: string) => `<div class="defile" data-zone-posee="${nom}" data-cle="${cle}">${html}</div>`;
+  const dessus = ecran({ nom: 'Atelier', cadres: `<div data-zone-posee="menu">${menu}</div>${corps('gauche', cleGauche, gauche)}${corps('droite', cleDroite, droite)}` });
+  return monterLeGabarit('carnet', { 'carnet.titre': [], 'carnet.affaires': [], 'carnet.documents': [] }, DESSINS, { dessus });
+};
+const poser = (e: Etat, o?: OptionsDePose) => poserLEcran(racine, troisZones(e), o);
+const zone = (nom: string) => racine.querySelector<HTMLElement>(`[data-zone-posee="${nom}"]`)!;
 const nomme = (a: string) => racine.querySelector<HTMLInputElement>(`[data-a="${a}"]`)!;
 const evenement = (cible: Element, type: string) => cible.dispatchEvent(new Event(type, { bubbles: true }));
 const souris = (cible: Element, type: string) => cible.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0 }));
@@ -35,7 +36,7 @@ describe('la pose d’un écran', () => {
     poser({ gauche: '<button aria-label="Chance">*</button><button>Résilience</button>' });
     const presses: string[] = [];
     racine.addEventListener('click', (ev) => presses.push((ev.target as Element).textContent!));
-    const [chance, resilience] = racine.querySelectorAll('[data-zone-posee="atelier-gauche/corps"] button');
+    const [chance, resilience] = racine.querySelectorAll('[data-zone-posee="gauche"] button');
     const clic = (cible: Element, detail: number) => cible.dispatchEvent(new MouseEvent('click', { bubbles: true, detail }));
     clic(chance, 1);
     clic(resilience, 2);
@@ -46,13 +47,13 @@ describe('la pose d’un écran', () => {
 
   it('ne remplace que la zone dont la chaîne change', () => {
     poser({ gauche: '<b>liste</b>', droite: '<p>Greta</p>' });
-    const [liste, plein] = [zone('gauche/corps').firstChild, racine.querySelector('.ecran-plein')];
+    const [liste, plein] = [zone('gauche').firstChild, racine.querySelector('.ecran-plein')];
     const redessinees: ParentNode[] = [];
     poser({ gauche: '<b>liste</b>', droite: '<p>Gretel</p>' }, { apres: (r) => redessinees.push(r) });
-    expect(zone('gauche/corps').firstChild).toBe(liste);
+    expect(zone('gauche').firstChild).toBe(liste);
     expect(racine.querySelector('.ecran-plein')).toBe(plein);
-    expect(zone('droite/corps').textContent).toBe('Gretel');
-    expect(redessinees).toEqual([zone('droite/corps')]);
+    expect(zone('droite').textContent).toBe('Gretel');
+    expect(redessinees).toEqual([zone('droite')]);
   });
 
   it('un clic commencé sur ce qu’une frappe redessine n’est pas perdu : la pose attend qu’il finisse', () => {
@@ -93,13 +94,13 @@ describe('la pose d’un écran', () => {
     const gauche = champ('Force', 'data-a="force"', { valeur: '30' });
     poser({ gauche });
     nomme('force').value = 'beaucoup';
-    souris(zone('droite/corps'), 'mousedown');
-    poser({ gauche, droite: 'ancienne' }, { forcer: ['atelier-gauche/corps'] });
+    souris(zone('droite'), 'mousedown');
+    poser({ gauche, droite: 'ancienne' }, { forcer: ['gauche'] });
     expect(nomme('force').value).toBe('beaucoup');
-    souris(zone('droite/corps'), 'mouseup');
+    souris(zone('droite'), 'mouseup');
     poser({ gauche, droite: 'neuve' });
     vi.runAllTimers();
-    expect([nomme('force').value, zone('droite/corps').textContent]).toEqual(['30', 'neuve']);
+    expect([nomme('force').value, zone('droite').textContent]).toEqual(['30', 'neuve']);
   });
 
   it('une valeur refusée se redessine à la demande, alors que la chaîne est la même', () => {
@@ -112,7 +113,7 @@ describe('la pose d’un écran', () => {
     evenement(force, 'change');
     poser({ gauche });
     expect(nomme('force').value).toBe('beaucoup');
-    poser({ gauche }, { forcer: ['atelier-gauche/corps'] });
+    poser({ gauche }, { forcer: ['gauche'] });
     expect([nomme('force').value, document.activeElement]).toEqual(['30', nomme('force')]);
   });
 
@@ -127,7 +128,7 @@ describe('la pose d’un écran', () => {
     poser({ gauche: gauche('<li>Greta</li>') });
     expect([nomme('recherche'), document.activeElement]).toEqual([recherche, recherche]);
     expect([recherche.value, recherche.selectionStart, recherche.selectionEnd]).toEqual(['gre', 1, 2]);
-    expect(zone('gauche/corps').querySelectorAll('li')).toHaveLength(1);
+    expect(zone('gauche').querySelectorAll('li')).toHaveLength(1);
   });
 
   it('une frappe dont le champ change de place le suit, et se remet à la page quand on le quitte', () => {
@@ -145,8 +146,8 @@ describe('la pose d’un écran', () => {
 
   it('une pose demandée pendant une pose la suit : l’état le plus neuf reste à l’écran', () => {
     poser({ droite: 'ancienne' });
-    poser({ gauche: 'liste', droite: 'moyenne' }, { apres: (r) => { if (r === zone('gauche/corps')) poser({ gauche: 'liste', droite: 'neuve' }); } });
-    expect(zone('droite/corps').textContent).toBe('neuve');
+    poser({ gauche: 'liste', droite: 'moyenne' }, { apres: (r) => { if (r === zone('gauche')) poser({ gauche: 'liste', droite: 'neuve' }); } });
+    expect(zone('droite').textContent).toBe('neuve');
   });
 
   it('une liste déroulée le reste ; choisie, elle rend la valeur de la page', () => {
@@ -160,7 +161,7 @@ describe('la pose d’un écran', () => {
     poser({ gauche: gauche('', '<p>neuf</p>') });
     expect([filtre.isConnected, filtre.value, racine.querySelector<HTMLElement>('.deroulant')!.hidden]).toEqual([true, 'gar', false]);
     souris(racine.querySelector('.deroulant .entree')!, 'click');
-    poser({ gauche: gauche('') }, { forcer: ['atelier-gauche/corps'] });
+    poser({ gauche: gauche('') }, { forcer: ['gauche'] });
     expect(racine.querySelector<HTMLInputElement>('[data-filtre]')!.value).toBe('');
   });
 
@@ -171,17 +172,7 @@ describe('la pose d’un écran', () => {
     poser({ gauche: bouton('ouvrir', 'Ouvert') });
     expect(document.activeElement).toBe(nomme('ouvrir'));
     poser({ gauche: bouton('fermer', 'Fermer') });
-    expect(document.activeElement).toBe(zone('gauche/corps'));
-  });
-
-  it('un geste qui vide sa zone rend le focus au cadre montré', () => {
-    poser({ menu: { nom: 'Autres gestes', gestes: [] } });
-    racine.querySelector('summary')!.focus();
-    // jsdom ne dessine pas : une zone vide y est cachée comme `atelier.css` la cache.
-    HTMLElement.prototype.checkVisibility = function () { return this.childNodes.length > 0; };
-    poser({ gauche: '<p>Réglages</p>' });
-    Reflect.deleteProperty(HTMLElement.prototype, 'checkVisibility');
-    expect(document.activeElement).toBe(zone('gauche/corps'));
+    expect(document.activeElement).toBe(zone('gauche'));
   });
 
   it('garde les `details` que l’utilisateur a ouverts, suit la page pour les autres', () => {
@@ -189,32 +180,16 @@ describe('la pose d’un écran', () => {
     poser({ gauche: gauche(1) });
     racine.querySelector<HTMLDetailsElement>('[data-section="reserve"]')!.open = true;
     poser({ gauche: gauche(2, ' open') });
-    expect([...zone('gauche/corps').querySelectorAll('details')].map((d) => d.open)).toEqual([true, true]);
+    expect([...zone('gauche').querySelectorAll('details')].map((d) => d.open)).toEqual([true, true]);
   });
 
   it('garde le défilement d’un corps, et le remet au haut quand il montre autre chose', () => {
     poser({ droite: '<p>Greta</p>' });
-    zone('droite/corps').scrollTop = 120;
+    zone('droite').scrollTop = 120;
     poser({ droite: '<p>Greta, blessée</p>' });
-    expect(zone('droite/corps').scrollTop).toBe(120);
+    expect(zone('droite').scrollTop).toBe(120);
     poser({ droite: '<p>Nora</p>', cleDroite: 'nora' });
-    expect([zone('droite/corps').scrollTop, zone('droite/corps').dataset.cle]).toEqual([0, 'nora']);
-  });
-
-  it('sur un écran étroit, l’écran revient où l’on lisait la liste, et part du haut d’une autre fiche', () => {
-    poser({ gauche: 'liste' });
-    const plein = racine.querySelector('.ecran-plein')!;
-    plein.scrollTop = 300;
-    poser({ gauche: 'liste', montre: 'droite' });
-    expect(plein.scrollTop).toBe(0);
-    plein.scrollTop = 80;
-    poser({ gauche: 'liste', montre: 'droite', droite: 'corrigée' });
-    expect(plein.scrollTop).toBe(80);
-    poser({ gauche: 'liste', montre: 'gauche' });
-    expect(plein.scrollTop).toBe(300);
-    poser({ gauche: 'liste', montre: 'droite', cleDroite: 'nora' });
-    expect(plein.scrollTop).toBe(0);
-    expect(racine.querySelector('.ecran-plein')).toBe(plein);
+    expect([zone('droite').scrollTop, zone('droite').dataset.cle]).toEqual([0, 'nora']);
   });
 
   it('un gabarit sans zones se remplace entier, son défilement gardé ; une racine vidée se repose', () => {
@@ -262,9 +237,9 @@ describe('la pose d’un écran', () => {
   it('reprend son échelle quand un autre écran de la page a posé la sienne', () => {
     Object.assign(window, { innerWidth: 1600, innerHeight: 900 });
     poser({});
-    document.documentElement.style.setProperty('--echelle', '1.25');
+    document.documentElement.style.setProperty('--echelle', '2');
     poser({ gauche: 'liste' });
-    expect(document.documentElement.style.getPropertyValue('--echelle')).toBe('1');
+    expect(document.documentElement.style.getPropertyValue('--echelle')).toBe('1.25');
   });
 
   it('suit la taille de la vue', () => {
@@ -272,13 +247,13 @@ describe('la pose d’un écran', () => {
     poser({});
     Object.assign(window, { innerWidth: 1600, innerHeight: 900 });
     window.dispatchEvent(new Event('resize'));
-    expect(racine.querySelector<HTMLElement>('.scene-fixe')!.style.width).toBe('1600px');
+    expect(racine.querySelector<HTMLElement>('.scene-fixe')!.style.transform).toBe('scale(1.25)');
   });
 });
 
 describe('le menu ⋮', () => {
   const ouvrir = () => {
-    poser({ menu: { nom: 'Autres gestes', gestes: [{ a: 'imprimer', libelle: 'Imprimer' }] } });
+    poser({ menu: menuDeGestes('Autres gestes', plaque('Imprimer', 'data-a="imprimer"')) });
     const menu = racine.querySelector<HTMLDetailsElement>('details')!;
     menu.open = true;
     return menu;
@@ -291,7 +266,7 @@ describe('le menu ⋮', () => {
     const joues: string[] = [];
     racine.addEventListener('click', (ev) => { const a = (ev.target as Element).closest<HTMLElement>('[data-a]')?.dataset.a; if (a) joues.push(a); });
     const menu = ouvrir();
-    souris(zone('gauche/corps'), 'click');
+    souris(zone('gauche'), 'click');
     expect(menu.open).toBe(false);
     menu.open = true;
     nomme('imprimer').focus();
@@ -317,7 +292,7 @@ describe('les couches d’une page', () => {
 
   it('le dialogue prend le focus devant l’écran inerte, le garde redessiné, et le rend à ce qui l’a ouvert', () => {
     const { vue, dialogues } = poserLesCouches(racine, { vue: { classes: 'vue' }, dialogues: { classes: 'dialogues' } });
-    poserLEcran(vue, atelier({ gauche: plaque('Supprimer', 'data-a="supprimer"') }));
+    poserLEcran(vue, troisZones({ gauche: plaque('Supprimer', 'data-a="supprimer"') }));
     nomme('supprimer').focus();
     const troupe = (n: string) => ({ titre: 'Garder en troupe', fermer: 'data-a="fermer"', corps: champ('Nombre', 'data-a="nombre"', { valeur: n }) });
     poserLeDialogue(dialogues, troupe('2'), vue);
@@ -325,17 +300,17 @@ describe('les couches d’une page', () => {
     nomme('nombre').focus();
     poserLeDialogue(dialogues, troupe('3'), vue);
     expect([document.activeElement, nomme('nombre').value]).toEqual([nomme('nombre'), '3']);
-    poserLEcran(vue, atelier({ gauche: plaque('Supprimer !', 'data-a="supprimer"') }));
+    poserLEcran(vue, troisZones({ gauche: plaque('Supprimer !', 'data-a="supprimer"') }));
     poserLeDialogue(dialogues, undefined, vue);
     expect([vue.inert, dialogues.childElementCount, document.activeElement]).toEqual([false, 0, nomme('supprimer')]);
   });
 
   it('fermé alors que ce qui l’a ouvert a disparu, le dialogue rend le focus à l’écran', () => {
     const { vue, dialogues } = poserLesCouches(racine, { vue: { classes: 'vue' }, dialogues: { classes: 'dialogues' } });
-    poserLEcran(vue, atelier({ gauche: plaque('Supprimer', 'data-a="supprimer"') }));
+    poserLEcran(vue, troisZones({ gauche: plaque('Supprimer', 'data-a="supprimer"') }));
     nomme('supprimer').focus();
     poserLeDialogue(dialogues, { titre: 'Supprimer ?', fermer: 'data-a="fermer"', corps: '' }, vue);
-    poserLEcran(vue, atelier());
+    poserLEcran(vue, troisZones());
     poserLeDialogue(dialogues, undefined, vue);
     expect(document.activeElement).toBe(vue);
   });

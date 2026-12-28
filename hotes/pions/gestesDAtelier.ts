@@ -3,6 +3,7 @@ import { cliquerAuClavier } from '../kit/elements';
 import { installerLesListesAChoisir } from '../kit/saisies';
 import { ficheDuCatalogue, type FicheDuCatalogue } from './ficheDePnj';
 import { combatOuvert } from './ecranDeCombat';
+import { VIE_DE_LA_PAGE } from './page';
 
 export interface SaisieDAtelier {
   valeur: string;
@@ -84,11 +85,12 @@ export function brancherLesGestesDAtelier(racine: HTMLElement, g: Gestes): void 
     }
     if (el.dataset.a && el.dataset.a !== 'recherche') g.saisir(el.dataset.a, lire(el));
   });
-  racine.addEventListener('keydown', (ev) => {
-    if (combatOuvert()) return;
+  // Au document : le navigateur, son impression finie, rend le focus à la page et non au dialogue.
+  document.addEventListener('keydown', (ev) => {
+    if (combatOuvert() || !racine.isConnected) return;
     const cible = ev.target as HTMLElement;
     if (ev.key === 'Escape' && g.dialogueOuvert() && !cible.matches('[data-filtre][aria-expanded="true"]')) g.saisir('fermerDialogue', lire(cible));
-  });
+  }, { signal: VIE_DE_LA_PAGE });
   cliquerAuClavier(racine);
   racine.addEventListener('toggle', (ev) => {
     const d = ev.target as HTMLDetailsElement;

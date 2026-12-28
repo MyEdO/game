@@ -25,9 +25,11 @@
 .gs-rencontre > footer > .gs-reglage { flex: 1 1 0; min-width: 0; align-content: center; pointer-events: auto; }
 .gs-rencontre > footer > .gs-appel { flex: none; width: calc(470 * var(--u)); }
 /* toutes les rencontres, leurs deux camps face à face */
-.gs-rencontres { isolation: isolate; grid-template-rows: auto minmax(0, 1fr) auto; }
+.gs-rencontres { grid-template-rows: auto minmax(0, 1fr) auto; }
 .gs-toutes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(600 * var(--u))), 700px)); align-content: start; justify-content: center; gap: calc(16 * var(--u)); overflow: auto; scrollbar-width: thin; pointer-events: auto; }
-.gs-rencontres > .gs-gravure::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(var(--gs-fond), .75), transparent 30%, transparent 60%, rgba(var(--gs-fond), .85)); }
+:is(.gs-rencontres, .gs-personnages, .gs-seule) { isolation: isolate; }
+:is(.gs-rencontres, .gs-personnages, .gs-seule) > .gs-gravure { animation: none; }
+:is(.gs-rencontres, .gs-personnages, .gs-seule) > .gs-gravure::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(var(--gs-fond), .75), transparent 30%, transparent 60%, rgba(var(--gs-fond), .85)), rgba(var(--gs-fond), var(--gs-brume)); }
 .gs-toutes > p { grid-column: 1 / -1; justify-self: center; text-align: center; font: max(16px, calc(24 * var(--u)))/1.42 Alegreya, serif; }
 .gs-chrome .gs-face-a-face { box-sizing: border-box; min-width: 0; padding: calc(14 * var(--u)) calc(20 * var(--u)) calc(16 * var(--u)); border: calc(3 * var(--u)) solid transparent; background: rgba(var(--gs-fond), .9); }
 .gs-chrome .gs-face-a-face:is(:hover, :focus-visible) { border-color: var(--gs-or); box-shadow: 0 0 calc(18 * var(--u)) var(--gs-eclat); }
@@ -45,8 +47,8 @@
   .gs-rencontre > footer { display: contents; }
   .gs-rencontre > footer > .gs-appel { position: sticky; z-index: 2; bottom: 0; width: 100%; }
   .gs-chrome.gs-rencontre > footer > .gs-appel[aria-disabled="true"] { background: rgb(var(--gs-fond)); }
-  .gs-ecran:is(.gs-rencontre, .gs-rencontres) > header > .gs-outils { order: 0; flex-wrap: nowrap; justify-content: space-between; margin-left: 0; }
-  .gs-ecran:is(.gs-rencontre, .gs-rencontres) > header > .gs-outils > .gs-outil { padding-inline: 0; font-size: 15px; white-space: nowrap; }
+  .gs-ecran:is(.gs-rencontre, .gs-rencontres, .gs-personnages) > header > .gs-outils { order: 0; flex-wrap: nowrap; justify-content: space-between; margin-left: 0; }
+  .gs-ecran:is(.gs-rencontre, .gs-rencontres, .gs-personnages) > header > .gs-outils > .gs-outil { padding-inline: 0; font-size: 15px; white-space: nowrap; }
   .gs-terrain > .gs-libre { margin-right: 56px; }
 }
 @media (max-width: 899px) { .gs-chrome .gs-titre { font-size: max(24px, 1em); } }

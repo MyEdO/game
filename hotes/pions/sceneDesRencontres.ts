@@ -52,6 +52,7 @@ export function monterLaSceneDesRencontres(racine: HTMLElement, { donnees, renco
     refus = null;
   }
   function rendre(): void {
+    racine.hidden = false;
     const page = donnees();
     const nom = page.ouverte?.nom;
     if (ouverte?.nom !== nom) fermer();
@@ -68,8 +69,18 @@ export function monterLaSceneDesRencontres(racine: HTMLElement, { donnees, renco
     ouverte?.scene.rendre(ouverte.session);
   }
 
+  /** Cache la couche, vidée : un dégradé se nomme par id, et celui d'une couche cachée ne peint rien. */
+  function cacher(): void {
+    racine.hidden = true;
+    pose.replaceChildren();
+  }
+
   return {
-    rendre, fermer,
+    rendre, cacher,
+    fermer(): void {
+      fermer();
+      cacher();
+    },
     /** Joue le geste `a` du terrain ; faux s'il n'en est pas un. */
     jouer(a: string): boolean {
       switch (a) {

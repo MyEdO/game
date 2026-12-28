@@ -31,7 +31,7 @@ function saisir(racine: HTMLElement, a: string, k: string, valeur: string): void
 }
 /** Le texte de l'étiquette de la ligne `libelle` de la section `section` de l'encadré. */
 const etiquetteDe = (racine: HTMLElement, section: string, libelle: string): string | null | undefined =>
-  [...racine.querySelectorAll(`.atelier-droite .fiche [data-section="${section}"] [data-primitive="ligneDeListe"]`)]
+  [...racine.querySelectorAll(`.gs-sa-fiche .fiche [data-section="${section}"] [data-primitive="ligneDeListe"]`)]
     .find((l) => (l.querySelector('.n > span') ?? l.querySelector('.n'))!.textContent === libelle)?.querySelector('[data-primitive="etiquette"]')?.textContent;
 
 describe('Possessions', () => {
@@ -108,9 +108,9 @@ describe('Bourse', () => {
     presser(racine, 'onglet', 'equipement');
     expect(racine.querySelector<HTMLButtonElement>('[data-a="tirerBourse"]')!.disabled).toBe(true);
     saisir(racine, 'bourse', 'gold', '1');
-    expect(racine.querySelector('.atelier-droite .fiche [data-section="bourse"]')).toBeNull();
+    expect(racine.querySelector('.gs-sa-fiche .fiche [data-section="bourse"]')).toBeNull();
     cocher(racine, 'bourseDansLEncadre', true);
-    expect([...racine.querySelectorAll('.atelier-droite .fiche [data-section="bourse"] .monnaie')].map((p) => `${p.className}:${p.textContent}`)).toEqual(['monnaie or:1']);
+    expect([...racine.querySelectorAll('.gs-sa-fiche .fiche [data-section="bourse"] .monnaie')].map((p) => `${p.className}:${p.textContent}`)).toEqual(['monnaie or:1']);
     presser(racine, 'mode', 'carriere');
     presser(racine, 'onglet', 'equipement');
     cocher(racine, 'bourseDansLEncadre', false);
@@ -128,9 +128,9 @@ describe('Bourse', () => {
     const racine = page();
     presser(racine, 'onglet', 'equipement');
     expect(racine.querySelector<HTMLInputElement>('[data-a="bourseDansLEncadre"]')!.checked).toBe(false);
-    expect(racine.querySelector('.atelier-droite .fiche [data-section="bourse"]')).toBeNull();
+    expect(racine.querySelector('.gs-sa-fiche .fiche [data-section="bourse"]')).toBeNull();
     cocher(racine, 'bourseDansLEncadre', true);
-    expect(racine.querySelector('.atelier-droite .fiche [data-section="bourse"]')).not.toBeNull();
+    expect(racine.querySelector('.gs-sa-fiche .fiche [data-section="bourse"]')).not.toBeNull();
     garder(racine);
     expect(gardes()[0].bourseDansLEncadre).toBe(true);
   });

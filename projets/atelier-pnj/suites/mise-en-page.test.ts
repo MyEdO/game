@@ -10,17 +10,17 @@ const profils = profilsDuBestiaire();
 beforeEach(() => localStorage.clear());
 
 /** Les intertitres des blocs de la saisie. */
-const blocs = (racine: HTMLElement) => [...racine.querySelectorAll('.atelier-gauche .zone-corps .bloc > .rub')].map((r) => r.textContent);
+const blocs = (racine: HTMLElement) => [...racine.querySelectorAll('.gs-saisie .gs-corps .bloc > .rub')].map((r) => r.textContent);
 
 describe('la mise en page de l’atelier', () => {
-  it('chaque onglet de la saisie ne montre que ses blocs, l’onglet ouvert en ruban', () => {
+  it('chaque onglet de la saisie ne montre que ses blocs, l’onglet ouvert marqué', () => {
     const racine = page();
     presser(racine, 'modifier');
     expect(blocs(racine), 'les réglages s’ouvrent sur Identité').toEqual(['Identité']);
     presser(racine, 'onglet', 'origine');
     expect(blocs(racine)).toEqual(['Profil', 'Variation', 'Aides de création', 'Gabarits de créature']);
     presser(racine, 'onglet', 'caracteristiques');
-    expect([racine.querySelector('.zone-onglets .ruban')!.textContent, blocs(racine)]).toEqual(['Caractéristiques', ['Caractéristiques', 'Compétences']]);
+    expect([racine.querySelector('.gs-onglets [aria-pressed="true"]')!.textContent, blocs(racine)]).toEqual(['Caractéristiques', ['Caractéristiques', 'Compétences']]);
     presser(racine, 'onglet', 'equipement');
     expect(blocs(racine)).toEqual(['Possessions', 'Bourse']);
     presser(racine, 'mode', 'statbloc');
@@ -73,7 +73,7 @@ describe('la mise en page de l’atelier', () => {
   it('le focus reste sur la liste après un choix au clavier, qui porte le nom choisi', () => {
     const racine = page();
     presser(racine, 'onglet', 'origine');
-    const champ = () => racine.querySelector<HTMLInputElement>('.atelier-gauche .zone-corps .liste-a-choisir [data-filtre]')!;
+    const champ = () => racine.querySelector<HTMLInputElement>('.gs-saisie .gs-corps .liste-a-choisir [data-filtre]')!;
     champ().focus();
     champ().value = profils[1].label;
     champ().dispatchEvent(new Event('input', { bubbles: true }));
@@ -83,12 +83,12 @@ describe('la mise en page de l’atelier', () => {
     expect(ecrite(racine).creature).toEqual({ id: profils[1].id });
   });
 
-  it('un dialogue garde le focus et le rend au menu qui l’a ouvert ; une erreur de lecture s’y signale', async () => {
+  it('un dialogue garde le focus et le rend au bouton qui l’a ouvert ; une erreur de lecture s’y signale', async () => {
     const racine = page();
-    const menu = racine.querySelector<HTMLElement>('.zone-gestes .menu-de-gestes > summary')!;
+    const ouvreur = racine.querySelector<HTMLElement>('[data-a="troupe"]')!;
     const vue = racine.querySelector<HTMLElement>('.vue')!;
-    menu.focus();
-    racine.querySelector<HTMLElement>('[data-a="troupe"]')!.click();
+    ouvreur.focus();
+    ouvreur.click();
     expect(vue.inert).toBe(true);
     expect(document.activeElement).toBe(racine.querySelector('.dialogues .fermer'));
     const fichier = racine.querySelector<HTMLInputElement>('[data-a="importer"]')!;
@@ -97,7 +97,26 @@ describe('la mise en page de l’atelier', () => {
     await expect.poll(() => racine.querySelector('[role="dialog"] [role="status"]')?.textContent).toBe('La lecture du fichier a échoué.');
     document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(vue.inert).toBe(false);
-    expect(document.activeElement).toBe(menu);
+    expect(document.activeElement).toBe(ouvreur);
+  });
+
+  it('Échap ferme le dialogue même quand l’impression a rendu le focus à la page', () => {
+    const racine = page();
+    presser(racine, 'imprimer');
+    (document.activeElement as HTMLElement).blur();
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(racine.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it('un seul lieu est dessiné à la fois : un paysage caché ne prend pas ses dégradés à celui qui se voit', () => {
+    const racine = page();
+    const paysages = () => [...racine.querySelectorAll('.gs-gravure')].map((g) => g.closest('.gs-ecran')!.className.includes('gs-rencontre') ? 'rencontres' : 'personnages');
+    const vus = [paysages()];
+    for (const k of ['rencontres', 'personnages']) {
+      presser(racine, 'lieu', k);
+      vus.push(paysages());
+    }
+    expect(vus).toEqual([['personnages'], ['rencontres'], ['personnages']]);
   });
 
   it('l’impression se pose hors de la vue, que l’impression masque, sur le parchemin de l’atelier qui donne ses encres à la fiche', () => {

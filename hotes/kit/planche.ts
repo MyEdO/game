@@ -66,7 +66,6 @@ import { installerLesSurvols } from './survols';
 import { cliquerAuClavier, flecheDeSortie, pointeDeFleche } from './elements';
 import { dialogue } from './dialogues';
 import { avisDeLaScene, ecran, fenetreAuRole, fenetreDuBas, fondDeCarton, issueAuxPlaces, menuDeGestes, rondDeFin } from './ecran';
-import { atelierDuKit } from './atelier';
 import { installerLesMenus } from './pose';
 import { encadreImprime } from './encadreImprime';
 import { entrees, titreLibre } from './ouverture';
@@ -334,20 +333,6 @@ const ecrans = (D: Dessins) => feuille('Écrans', 'bois',
       },
     }),
   })}</div></div>`, 640),
-  piece("monterLeGabarit('atelier', vue, dessins)", `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${atelierDuKit({
-    titre: 'Atelier', montre: 'gauche',
-    lieux: [{ id: 'personnages', nom: 'Personnages', compte: 12, ouvert: true }, { id: 'rencontres', nom: 'Rencontres', compte: 3 }],
-    fichiers: { nom: 'Fichiers', gestes: [{ a: 'importer', libelle: 'Importer' }] },
-    gauche: {
-      tete: { retour: { a: 'terminer', libelle: 'Terminé' }, titre: 'Modifier Greta', geste: { a: 'annuler', libelle: 'Annuler', fermee: true }, onglets: [{ id: 'identite', nom: 'Identité', ouvert: true }, { id: 'talents', nom: 'Talents' }] },
-      corps: { cle: 'identite', html: ligneDeListe({ marque: puce(), nom: 'Un réglage', fin: etiquette({ texte: '3', variante: 'compte' }) }) },
-    },
-    droite: {
-      gestes: [{ a: 'garder', libelle: 'Garder', armee: true }, { a: 'autre', libelle: 'Un autre' }], menu: { nom: 'Autres gestes', gestes: [{ a: 'imprimer', libelle: 'Imprimer' }] },
-      corps: { cle: 'greta', html: nom({ texte: 'Greta Hartmann', taille: 'grand' }) + prose(['Le texte de la chose ouverte, qui défile seul.'], 'atelier') },
-      pied: { texte: 'Ce que le pied dit', gestes: [{ a: 'poser', libelle: 'Poser' }] },
-    },
-  }, { icone: () => D.chevronGauche })}</div></div>`, 640),
   piece('compendium({ …, index })', `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
     nom: 'Index',
     cadres: compendium({

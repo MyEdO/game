@@ -19,7 +19,7 @@ import {
   type SceneEntity,
   catalogue,
 } from '../atelier';
-import { choisir, cles, cocher, ecrite, ficheDuNoyau, garder, gardes, page, presser, rencontreComposee, recharger } from './page.testkit';
+import { choisir, cles, cocher, ecrite, ficheDuNoyau, galerie, garder, gardes, page, presser, rencontreComposee, recharger } from './page.testkit';
 import { AUCUN_PROFIL } from '../listes';
 import { poserLeDataset } from '../../../src/data/datasetDeTest.testkit';
 import { catalogueDeTest, documentDeRaceDeTest, idDeFixtureSousCatalogue } from '../../../src/data/schemas/catalogue/catalogueDeTest.testkit';
@@ -78,7 +78,7 @@ poserLeDataset('creatures', (livre) => [...livre,
 ]);
 
 /** Le nom que montre l'encadré. */
-const nomMontre = (racine: HTMLElement) => racine.querySelector('.atelier-droite .fiche [data-primitive="nom"]')!.textContent;
+const nomMontre = (racine: HTMLElement) => racine.querySelector('.gs-sa-fiche .fiche [data-primitive="nom"]')!.textContent;
 /** Le champ de la saisie de geste `a` et de clé `k`, sous l'onglet `onglet`. */
 function champ(racine: HTMLElement, onglet: string, a: string, k: string): HTMLInputElement {
   presser(racine, 'onglet', onglet);
@@ -103,8 +103,7 @@ describe('Identité', () => {
     garder(racine);
     const [garde] = gardes();
     expect(garde.entite.label).toBe(nom);
-    presser(racine, 'terminer');
-    expect(racine.querySelector('.mes-personnages [aria-current="true"]')!.textContent).toContain(nom);
+    expect(galerie(racine).find((b) => b.getAttribute('aria-current') === 'true')!.textContent).toContain(nom);
     const r = rencontreComposee('Duel', [[garde.entite, 'allie'], [{ ...garde.entite, id: `${garde.entite.id}-adverse` }, 'ennemi']]);
     const { partie } = ouvrirLaRencontre(r.scene, r.combat!, 1, { allie: true, ennemi: false });
     try {
@@ -132,13 +131,13 @@ describe('Identité', () => {
     presser(racine, 'tirerApparence');
     const apparence = racine.querySelector<HTMLInputElement>('[data-a="apparence"]')!.value;
     expect(apparence).toMatch(/ans, \d+ cm, yeux .+, cheveux .+/);
-    expect(racine.querySelector('.atelier-droite .fiche [data-section="apparence"]')!.textContent).toBe(apparence);
+    expect(racine.querySelector('.gs-sa-fiche .fiche [data-section="apparence"]')!.textContent).toBe(apparence);
     choisir(racine, 'apparence', 'Borgne, 40 ans');
     choisir(racine, 'description', 'Accroche de test');
-    expect(racine.querySelector('.atelier-droite .fiche [data-section="apparence"]')!.textContent).toBe('Borgne, 40 ans');
-    expect(racine.querySelector('.atelier-droite .fiche [data-section="description"]')!.textContent).toBe('Accroche de test');
+    expect(racine.querySelector('.gs-sa-fiche .fiche [data-section="apparence"]')!.textContent).toBe('Borgne, 40 ans');
+    expect(racine.querySelector('.gs-sa-fiche .fiche [data-section="description"]')!.textContent).toBe('Accroche de test');
     cocher(racine, 'apparenceDansLEncadre', false);
-    expect(racine.querySelector('.atelier-droite .fiche [data-section="apparence"]')).toBeNull();
+    expect(racine.querySelector('.gs-sa-fiche .fiche [data-section="apparence"]')).toBeNull();
     garder(racine);
     expect(gardes()[0]).toMatchObject({ apparence: 'Borgne, 40 ans', description: 'Accroche de test' });
   });
@@ -351,7 +350,7 @@ describe('Comme un PJ', () => {
 });
 
 describe('Profil, identité et sources des Modif.', () => {
-  const sousTitreMontre = (racine: HTMLElement) => racine.querySelector('.atelier-droite .fiche [data-primitive="sousTitre"]')?.textContent;
+  const sousTitreMontre = (racine: HTMLElement) => racine.querySelector('.gs-sa-fiche .fiche [data-primitive="sousTitre"]')?.textContent;
 
   it('« Aucun » ouvre un statbloc vide, hors du bestiaire, qui se rend en fiche', () => {
     const racine = page();

@@ -358,9 +358,9 @@ describe('la page Rencontres', () => {
     presser(racine, 'poserDansLaRencontre');
     expect(texteDe(dialogue(racine))).toContain('Carrière de test est dans « Embuscade ».');
     presser(racine, 'fermerDialogue');
-    expect(racine.querySelector('.mes-personnages')).not.toBeNull();
+    expect(racine.querySelector('.gs-un-personnage')).not.toBeNull();
     presser(racine, 'choisirPlusieurs');
-    expect(bouton(racine, 'dansUneRencontre')!.disabled).toBe(true);
+    expect([bouton(racine, 'dansUneRencontre'), racine.querySelectorAll('.gs-gardes > footer button:not([aria-disabled="true"])').length], 'personne de choisi').toEqual([null, 0]);
     presser(racine, 'toutChoisir');
     presser(racine, 'dansUneRencontre', 'selection');
     choisir(racine, 'nombreDansLaRencontre', '2');

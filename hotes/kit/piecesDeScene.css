@@ -2,7 +2,7 @@
    (`themes.ts`), que lisent aussi la scène (`grandeScene.css`), le noir d'un passage et ses fenêtres (`fenetresDeScene.css`).
    Toute cote est une cote de la maquette, fois l'unité `--u` de la fenêtre. */
 :is(.grande-scene, .gs-voile, .en-scene, .accueil-de-campagne) {
-  --gs-nuit: #17100a; --gs-fond: 32, 21, 13; --gs-noir: 14, 8, 4; --gs-relief: 255, 255, 255; --gs-contour: 0, 0, 0; --gs-os: #f3e6c6; --gs-os-2: #cdbd99; --gs-voile: #9c2a1a; --gs-toile: #e6d5ad; --gs-lune: #c9b995; --gs-or: #e2c06a; --gs-or-vif: #f3dc93; --gs-perte: #ff9d86; --gs-encre: #2b1a10;
+  --gs-nuit: #17100a; --gs-brume: 0; --gs-fond: 32, 21, 13; --gs-noir: 14, 8, 4; --gs-relief: 255, 255, 255; --gs-contour: 0, 0, 0; --gs-os: #f3e6c6; --gs-os-2: #cdbd99; --gs-voile: #9c2a1a; --gs-toile: #e6d5ad; --gs-lune: #c9b995; --gs-or: #e2c06a; --gs-or-vif: #f3dc93; --gs-perte: #ff9d86; --gs-encre: #2b1a10;
   --gs-arme: var(--gs-voile); --gs-arme-survol: #b53622; --gs-sur-arme: #f3e6c6; --gs-sur-arme-2: #ffe0cc; --gs-touche-armee: #ffffff66; --gs-survol: #9c2a1a80;
   --gs-choisi: linear-gradient(#e2c06a1a, #e2c06a4d); --gs-eclat: #e2c06a59; --gs-insigne: linear-gradient(#f3dc93, #a8842f); --gs-sur-insigne: #1b1208;
   --gs-vive: #7bb36a; --gs-blesse: #ff7a1a; --gs-perdue: #b3261e; --gs-gain: #a9c886; --gs-precieux: var(--gs-or-vif);
@@ -13,7 +13,7 @@
 }
 :is(.en-scene, .accueil-de-campagne) { --raie: 15px; }
 [data-theme-du-kit="clair"] :is(.grande-scene, .gs-voile, .en-scene, .accueil-de-campagne) {
-  --gs-nuit: #dcd9d0; --gs-fond: 248, 247, 243; --gs-noir: 236, 235, 230; --gs-relief: 40, 32, 22; --gs-contour: 248, 247, 243; --gs-os: #24211d; --gs-os-2: #5d564d; --gs-voile: #7d2318; --gs-toile: #fffdf6; --gs-lune: #5d564d; --gs-or: #8a4a12; --gs-or-vif: #7d2318; --gs-perte: #9b2415;
+  --gs-nuit: #dcd9d0; --gs-brume: .68; --gs-fond: 248, 247, 243; --gs-noir: 236, 235, 230; --gs-relief: 40, 32, 22; --gs-contour: 248, 247, 243; --gs-os: #24211d; --gs-os-2: #5d564d; --gs-voile: #7d2318; --gs-toile: #fffdf6; --gs-lune: #5d564d; --gs-or: #8a4a12; --gs-or-vif: #7d2318; --gs-perte: #9b2415;
   --gs-arme-survol: #97301f; --gs-sur-arme: #fff8f0; --gs-survol: #7d231826; --gs-choisi: linear-gradient(#8a4a120d, #8a4a1233); --gs-eclat: #8a4a1240;
   --gs-gain: #3d5a26; --gs-ferme: #8b857a; --gs-refuse: #756e63; --gs-rond: #b9b2a5; --gs-lisere: var(--gs-voile);
 }

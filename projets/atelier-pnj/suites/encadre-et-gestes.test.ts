@@ -26,7 +26,7 @@ const talentAuxTroisLongueurs = (racine: HTMLElement): { id: string; texte: stri
 };
 /** La ligne du Talent `id` dans l'encadré. */
 const ligneDuTalent = (racine: HTMLElement, id: string) =>
-  racine.querySelector(`.atelier-droite .fiche [data-section="talents"] [data-renvoi="talents:${id}"]`)!.closest('[data-primitive="ligneDeListe"]')!;
+  racine.querySelector(`.gs-sa-fiche .fiche [data-section="talents"] [data-renvoi="talents:${id}"]`)!.closest('[data-primitive="ligneDeListe"]')!;
 
 describe('l’encadré', () => {
   it('ses Attaques : l’arme au contact tenue, puis l’arme à distance rangée dans l’autre set', () => {
@@ -114,7 +114,7 @@ describe('le hasard et le rechargement', () => {
     presser(racine, 'cadenas', 'profil');
     presser(racine, 'cadenas', 'nom');
     presser(racine, 'unAutre');
-    expect(racine.querySelector('.atelier-droite .fiche [data-primitive="nom"]')!.textContent).toBe('Nom de test');
+    expect(racine.querySelector('.gs-sa-fiche .fiche [data-primitive="nom"]')!.textContent).toBe('Nom de test');
     presser(racine, 'cadenas', 'nom');
     presser(racine, 'unAutre');
     const tire = ecrite(racine);
@@ -135,11 +135,11 @@ describe('le hasard et le rechargement', () => {
     choisir(racine, 'profil', cles(racine, 'profil')[1]);
     choisir(racine, 'nom', 'Nom de test');
     choisir(racine, 'notes', 'Note de test');
-    const avant = racine.querySelector('.atelier-droite .fiche')!.innerHTML;
+    const avant = racine.querySelector('.gs-sa-fiche .fiche')!.innerHTML;
     racine = recharger();
     presser(racine, 'onglet', 'identite');
     expect([racine.querySelector<HTMLInputElement>('[data-a="nom"]')!.value, racine.querySelector<HTMLTextAreaElement>('[data-a="notes"]')!.value]).toEqual(['Nom de test', 'Note de test']);
-    expect(racine.querySelector('.atelier-droite .fiche')!.innerHTML).toBe(avant);
+    expect(racine.querySelector('.gs-sa-fiche .fiche')!.innerHTML).toBe(avant);
   });
 });
 
@@ -175,23 +175,22 @@ describe('Mes personnages et la troupe', () => {
     const racine = page();
     choisir(racine, 'nom', 'Kurt');
     choisir(racine, 'description', '<em>Texte</em> & test');
-    expect(racine.querySelector('.atelier-droite .fiche')!.textContent).toContain('<em>Texte</em> & test');
+    expect(racine.querySelector('.gs-sa-fiche .fiche')!.textContent).toContain('<em>Texte</em> & test');
     garderEnTroupe(racine, 7, { nomsDifferents: false });
+    expect(racine.querySelector('.gs-gardes > footer > p')!.textContent, 'la troupe gardée est choisie').toBe('7 choisis');
     garder(racine);
     const chercher = (nom: string) => {
       const champ = racine.querySelector<HTMLInputElement>('[data-a="recherche"]')!;
       champ.value = nom;
       champ.dispatchEvent(new Event('input', { bubbles: true }));
     };
-    expect(racine.querySelector('.compte-de-la-selection')!.textContent, 'la troupe gardée est choisie').toBe('7 choisis');
-    presser(racine, 'finirDeChoisir');
     presser(racine, 'choisirPlusieurs');
     chercher('kurt 3');
     presser(racine, 'toutChoisir');
     chercher('');
-    const choix = [...racine.querySelectorAll<HTMLInputElement>('[data-a="choisir"]')];
-    expect(choix.map((c) => c.checked)).toEqual([false, false, true, false, false, false, false, false]);
-    expect(racine.querySelector('.compte-de-la-selection')!.textContent).toBe('1 choisi');
+    const choix = [...racine.querySelectorAll('[data-a="choisir"]')];
+    expect(choix.map((c) => c.getAttribute('aria-pressed') === 'true')).toEqual([false, false, true, false, false, false, false, false]);
+    expect(racine.querySelector('.gs-gardes > footer > p')!.textContent).toBe('1 choisi');
   });
 });
 

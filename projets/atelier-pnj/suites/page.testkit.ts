@@ -47,20 +47,18 @@ export function recharger(tirer: () => number = () => GRAINE): HTMLElement {
   return racine;
 }
 
-/** Le premier élément que `chercher` trouve sur la page : dans la vue courante ou, comme à la main, sous l'onglet des
- *  réglages qui le montre, « Modifier » les ouvrant et « Terminé » les refermant. MyEdO/game#5814, MyEdO/game#7507 */
+/** Le premier élément que `chercher` trouve sur la page : dans la vue courante ou, comme à la main, chez le personnage ouvert, parmi tous, ou sous
+ *  l'onglet de ses réglages qui le montre. MyEdO/game#5814, MyEdO/game#7507, MyEdO/game#7945 */
 function trouver<T extends Element>(racine: HTMLElement, chercher: () => T | null | undefined): T {
-  const vu = chercher();
-  if (vu) return vu;
   const bouton = (a: string) => racine.querySelector<HTMLElement>(`.vue button[data-a="${a}"]`);
-  bouton('terminer')?.click();
-  const horsDesReglages = chercher();
-  if (horsDesReglages) return horsDesReglages;
-  bouton('modifier')?.click();
-  const ouverts = chercher();
-  if (ouverts) return ouverts;
-  for (const k of [...racine.querySelectorAll<HTMLElement>('.onglets button[data-a="onglet"]')].map((b) => b.dataset.k!)) {
-    racine.querySelector<HTMLElement>(`.onglets button[data-a="onglet"][data-k="${k}"]`)?.click();
+  const ouvert = () => racine.querySelector<HTMLElement>('.gs-galerie [aria-current="true"]');
+  for (const aller of [() => null, () => bouton('terminer'), () => bouton('liste'), () => bouton('finirDeChoisir'), ouvert, () => bouton('modifier')]) {
+    aller()?.click();
+    const el = chercher();
+    if (el) return el;
+  }
+  for (const k of [...racine.querySelectorAll<HTMLElement>('.gs-onglets button[data-a="onglet"]')].map((b) => b.dataset.k!)) {
+    racine.querySelector<HTMLElement>(`.gs-onglets button[data-a="onglet"][data-k="${k}"]`)?.click();
     const el = chercher();
     if (el) return el;
   }
@@ -104,8 +102,14 @@ export function cocher(racine: HTMLElement, a: string, oui: boolean): void {
   el.checked = oui;
   el.dispatchEvent(new Event('change', { bubbles: true }));
 }
-/** Presse le bouton `a` (sa clé `k`). */
+/** Le dialogue qui porte chaque geste de fichier ou de sortie, à ouvrir d'abord. */
+const DIALOGUE_DU_GESTE: Readonly<Record<string, string>> = {
+  importerFichier: 'fichiersEtTheme', convertirFichier: 'fichiersEtTheme', exporterTout: 'fichiersEtTheme', theme: 'fichiersEtTheme',
+  imprimer: 'sortirLaFiche', copierTexte: 'sortirLaFiche', copierMarkdown: 'sortirLaFiche', copierPourWord: 'sortirLaFiche', exporterPourFoundry: 'sortirLaFiche',
+};
+/** Presse le bouton `a` (sa clé `k`), dans son dialogue s'il en a un. */
 export function presser(racine: HTMLElement, a: string, k?: string): void {
+  if (a in DIALOGUE_DU_GESTE && !racine.querySelector('[role="dialog"]')) presser(racine, DIALOGUE_DU_GESTE[a]);
   trouver(racine, () => racine.querySelector<HTMLElement>(`:is(button, [role="button"])[data-a="${a}"]${k ? `[data-k="${k}"]` : ''}`)).click();
 }
 /** Garde le PNJ affiché en troupe de `nombre` par son dialogue (MyEdO/game#5817), « Noms différents » et « Profils variés »
@@ -125,7 +129,12 @@ export function garder(racine: HTMLElement): void {
 }
 /** Ouvre le personnage gardé de rang `rang` par sa ligne de Mes personnages. */
 export function ouvrir(racine: HTMLElement, rang = 0): void {
-  trouver(racine, () => racine.querySelector<HTMLElement>(`.mes-personnages [data-a="ouvrir"][data-i="${rang}"]`)).click();
+  trouver(racine, () => racine.querySelector<HTMLElement>(`.gs-galerie [data-a="ouvrir"][data-i="${rang}"]`)).click();
+}
+/** Les personnages montrés, la page rendue à eux tous. */
+export function galerie(racine: HTMLElement): HTMLElement[] {
+  for (const a of ['terminer', 'liste']) racine.querySelector<HTMLElement>(`.vue button[data-a="${a}"]`)?.click();
+  return [...racine.querySelectorAll<HTMLElement>('.gs-galerie > button')];
 }
 /** Les rencontres du document gardé au stockage. MyEdO/game#6549 */
 export const rencontresGardees = (): RencontreGardee[] => JSON.parse(stockage().getItem(CLE_DU_STOCKAGE)!).rencontres;
@@ -150,7 +159,7 @@ export function rencontreComposee(nom: string, poses: readonly (readonly [SceneE
   return { ...r, scene: sceneEditee(s) };
 }
 /** L'onglet ouvert des réglages, que nomme l'identité de leur corps ; aucun hors d'eux. */
-export const ongletOuvert = (racine: HTMLElement): string | undefined => racine.querySelector<HTMLElement>('.atelier-gauche .zone-corps')!.dataset.cle!.split(' ')[1];
+export const ongletOuvert = (racine: HTMLElement): string | undefined => racine.querySelector<HTMLElement>('.gs-saisie .gs-corps')?.dataset.cle!.split(' ')[1];
 /** L'entité que la page a écrite : celle du personnage ouvert, gardé, la page rendue à l'onglet où elle était. */
 export function ecrite(racine: HTMLElement): SceneEntity {
   const onglet = ongletOuvert(racine);
@@ -189,7 +198,7 @@ const attendu = (f: FicheDuPorteur, ent: SceneEntity): Record<string, { noms: st
 /** La page montre la fiche que rend le noyau pour `ent`, section par section. */
 export function montreLaFiche(racine: HTMLElement, ent: SceneEntity): void {
   const f = ficheDuNoyau(ent);
-  const fiche = racine.querySelector('.atelier-droite .fiche')!;
+  const fiche = racine.querySelector('.gs-sa-fiche .fiche')!;
   expect(fiche.querySelector('.fautes')).toBeNull();
   expect(fiche.querySelector('[data-primitive="nom"]')!.textContent).toBe(f.nom);
   expect([...fiche.querySelectorAll('.profil td')].map((td) => td.textContent))

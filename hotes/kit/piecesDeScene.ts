@@ -178,6 +178,8 @@ export const piedDeScene = (id: string, rang: Rang, d: DessinsDeLHote): string =
 
 /** La gravure `couche` en plein écran, derrière ce que la page en dit. */
 export const gravureDeScene = (couche: string, d: DessinsDeLHote): string => `<div class="gs-gravure" aria-hidden="true">${calque(d.paysage([couche]))}</div>`;
+/** Le fond d'une page qu'aucune partie ne porte : le Reik au couchant. */
+export const fondDeLEmpire = (d: DessinsDeLHote): string => gravureDeScene('accueil-couchant', d);
 
 /** Les combattants `ids` debout côte à côte, le premier devant, tournés vers la droite ou `versLaGauche` : `parRang` au plus par rang, `RANGS` rangs. */
 const RANGS = 2;

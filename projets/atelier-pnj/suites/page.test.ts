@@ -76,7 +76,7 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     choisir(racine, 'profil', id);
     const fautes = fautesDeLEntite({ id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id } }, cat);
     expect(fautes.length).toBeGreaterThan(0);
-    const fiche = racine.querySelector('.atelier-droite .fiche')!;
+    const fiche = racine.querySelector('.gs-sa-fiche .fiche')!;
     expect([...fiche.querySelectorAll('.fautes li')].map(texteDe)).toEqual(fautes.map(fauteLisible));
     expect(fiche.querySelector('[data-section]')).toBeNull();
     garder(racine);
@@ -251,14 +251,14 @@ describe('Mes personnages', () => {
     expect(gardes()).toEqual(garde);
     presser(racine, 'supprimer');
     presser(racine, 'confirmerSuppression');
-    expect([gardes(), racine.querySelector('[role="dialog"]'), racine.querySelector('.atelier-droite .fiche'), racine.querySelectorAll('.mes-personnages [data-a="ouvrir"]').length]).toEqual([[], null, null, 0]);
+    expect([gardes(), racine.querySelector('[role="dialog"]'), racine.querySelector('.gs-sa-fiche .fiche'), racine.querySelectorAll('.gs-galerie [data-a="ouvrir"]').length]).toEqual([[], null, null, 0]);
   });
 
   it('écarte au chargement une entité fautive, et dit sa faute', () => {
     const bonne: SceneEntity = { id: 'a', kind: 'personnage', pos: POS, creature: { id: profils[0].id } };
     const fautive = { id: 'b', kind: 'personnage', pos: POS, creature: { id: `${profils[0].id}-hors-du-bestiaire` } };
     const racine = pageSansPersonnage(JSON.stringify({ format: 'atelier-des-pnj', version: 7, pnj: [{ entite: bonne }, { entite: fautive }], rencontres: [] }));
-    expect(racine.querySelectorAll('.mes-personnages [data-a="ouvrir"]')).toHaveLength(1);
+    expect(racine.querySelectorAll('.gs-galerie [data-a="ouvrir"]')).toHaveLength(1);
     const [faute] = fautesDeLEntite(fautive, cat);
     expect(racine.querySelector('.message[role="status"]')!.textContent).toBe(`PNJ 2 : ${fauteLisible(faute)}`);
   });
@@ -272,7 +272,7 @@ describe('Mes personnages', () => {
     for (const p of troupe) {
       expect(p.entite.combat?.randomChars).toBe(true);
     }
-    expect(racine.querySelectorAll('.mes-personnages [data-a="choisir"]:checked'), 'la troupe est choisie dans la liste').toHaveLength(4);
+    expect(racine.querySelectorAll('.gs-galerie [data-a="choisir"][aria-pressed="true"]'), 'la troupe est choisie dans la liste').toHaveLength(4);
   });
 
   it('exporte la sélection, que l’import rend à l’identique, comme l’ouvrage d’un problème signalé ; refuse un document v1', async () => {

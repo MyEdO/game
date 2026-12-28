@@ -31,7 +31,7 @@
     background: var(--page-unie);
   }
   [data-theme-du-kit] body { background: var(--page-unie); color: var(--encre-vive); font-family: var(--police-unie); }
-  [data-theme-du-kit] :is(.bois, .parchemin, .cadre > .fond, [id="toast"], .deroulant, .enseigne, .recit-lieu, .ecran-plein:not(.lieu, .sur-le-jeu, :has(.titre-libre, .decor-d-ecran))) {
+  [data-theme-du-kit] :is(.bois, .parchemin, .cadre > .fond, .gs-personnages, [id="toast"], .deroulant, .enseigne, .recit-lieu, .ecran-plein:not(.lieu, .sur-le-jeu, :has(.titre-libre, .decor-d-ecran))) {
     --encre: var(--encre-vive); --encre-2: var(--encre-pale); --encre-3: var(--encre-pale); --sepia: var(--encre-vive); --rouille: var(--encre-pale);
     --ivoire: var(--encre-vive); --ivoire-doux: var(--encre-vive); --creme: var(--encre-vive); --creme-2: var(--encre-pale); --creme-3: var(--encre-vive); --creme-4: var(--encre-vive); --creme-5: var(--encre-vive); --creme-6: var(--encre-pale); --creme-7: var(--encre-pale); --creme-8: var(--encre-pale); --creme-9: var(--encre-pale); --creme-voile: var(--encre-pale); --encre-voile: var(--encre-pale); --encre-4: var(--encre-pale);
     --encre-5: var(--encre-vive); --encre-6: var(--encre-pale); --encre-7: var(--encre-pale); --encre-8: var(--encre-pale); --encre-9: var(--encre-vive); --encre-voile-2: var(--encre-pale); --encre-voile-3: var(--encre-pale); --rouille-voile: var(--encre-pale);
@@ -185,7 +185,7 @@
   [data-theme-du-kit] .tete-de-liste { background: var(--feuille); box-shadow: inset 0 0 0 1px var(--ligne); }
   /* la ligne choisie et l'étiquette */
   [data-theme-du-kit] .ligne-de-liste.choisie { border: 1px solid var(--accent-ecrit); border-radius: 4px; background: var(--feuille); box-shadow: inset 3px 0 0 var(--accent-ecrit); }
-  [data-theme-du-kit] :is(.bois, .parchemin) .etiquette:not(.or, .cire, .fer, .fiche-de-pnj *) { border-color: var(--ligne); border-radius: 4px; background: var(--feuille); color: var(--encre-vive); font-family: var(--police-unie); font-size: 13.5px; letter-spacing: normal; }
+  [data-theme-du-kit] :is(.bois, .parchemin, .gs-personnages) .etiquette:not(.or, .cire, .fer, .fiche-de-pnj *) { border-color: var(--ligne); border-radius: 4px; background: var(--feuille); color: var(--encre-vive); font-family: var(--police-unie); font-size: 13.5px; letter-spacing: normal; }
   [data-theme-du-kit] .etiquette:is([data-jeu], [data-a]):hover { filter: none; border-color: var(--encre-pale); }
   /* ce qui est choisi ou tenu : l'accent plein sur une touche, son filet sur une case */
   [data-theme-du-kit] :is(.palette-d-edition, .inspecteur-d-edition .terrains) > button { border-radius: 4px; background: var(--feuille); box-shadow: inset 0 0 0 1px var(--ligne); color: var(--encre-vive); }

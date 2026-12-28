@@ -22,6 +22,8 @@ import {
   type PartieAuGroupe,
   type PartieOuverte,
 } from '../../src/hote/partie';
+import { apparenceDuCombattant } from '../../src/hote/projection';
+import { memoParIdentite } from '../../src/lib/memoParIdentite';
 import { replier } from '../../src/lib/ordre.mjs';
 import { tableTotale } from '../../src/lib/tableTotale';
 import { AIDES, type Aide, type CompetenceDAide } from './aides';
@@ -483,6 +485,14 @@ export function ficheDuPersonnage(ent: SceneEntity): { fiche: FicheDuPorteur } |
   const c = ficheEditee(ent, NARRATIF, catalogue());
   return c ? { fiche: ficheDuCombattant(c, () => undefined)! } : { fautes: fautesDeLEntite(ent, catalogue()) };
 }
+
+/** Ce que montre le personnage `ent` hors d'une partie : l'apparence de sa fiche ; `undefined` s'il est refusé. */
+export const figureDuPersonnage = memoParIdentite((ent: SceneEntity) => {
+  const c = ficheEditee(ent, NARRATIF, catalogue());
+  if (!c) return undefined;
+  const { portee, forme } = apparenceDuCombattant(c, catalogue());
+  return { portee, forme, camp: 'heros' as const };
+});
 
 /** Les fautes de l'entité `ent` sous le catalogue de l'atelier (`fautesDeLEntite`). */
 export const fautesDuPersonnage = (ent: unknown): readonly Faute[] => fautesDeLEntite(ent, catalogue());

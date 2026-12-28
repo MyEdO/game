@@ -87,6 +87,7 @@ import {
   ficheDeProfil,
   ficheDIndividuNomme,
   ficheDuPersonnage,
+  figureDuPersonnage,
   grilleDuPersonnage,
   leve,
   libelleDe,
@@ -742,11 +743,11 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
 
   /** Le sous-titre de `p` dans Mes personnages : le sien, sinon celui d'office. */
   const sousTitreDe = (p: PnjGarde): string => p.sousTitre || sousTitreDOffice(p.entite);
-  /** Ce qu'une ligne de Mes personnages dit de `p` : son nom, son sous-titre et sa valeur. Un réglage enregistré
+  /** Ce que Mes personnages montre de `p` : sa figure, son nom, son sous-titre et sa valeur. Un réglage enregistré
    *  remplace l'objet, donc le recalcule. */
   const presenter = memoParIdentite((p: PnjGarde) => {
     const valeur = valeurDuPersonnage(p.entite);
-    return { nom: nomDe(p.entite), sousTitre: sousTitreDe(p), valeur: valeur === undefined ? '' : Math.round(valeur).toLocaleString('fr-FR') };
+    return { id: p.entite.id, nom: nomDe(p.entite), sousTitre: sousTitreDe(p), figure: figureDuPersonnage(p.entite), valeur: valeur === undefined ? '' : Math.round(valeur).toLocaleString('fr-FR') };
   });
 
   /** Mes personnages, chacun à son rang du document ; à partir de `SEUIL_DU_FILTRE`, filtrés par la recherche (nom,
@@ -1196,8 +1197,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       case 'garder': garderLeCourant(); break;
       case 'garderLaTroupe': return garderLaTroupe();
       case 'choisir':
-        if (saisie.cochee) e.choisis!.add(i);
-        else e.choisis!.delete(i);
+        if (!e.choisis!.delete(i)) e.choisis!.add(i);
         return;
       case 'ouvrir': {
         const p = e.mes[i];
@@ -1298,7 +1298,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       return {
         personnages: e.mes.length, rencontres: e.rencontres.length, message: e.message,
         fiche: e.ouvert ? {
-          id: e.ent.id, nom: nomDe(e.ent), neuve: rangOuvert() < 0, duHasard: !!e.cadenas, modifiee: !!e.avant && !memeJsonCanonique(e.avant, p), encadre: encadreDe(p),
+          id: e.ent.id, nom: nomDe(e.ent), figure: figureDuPersonnage(e.ent), neuve: rangOuvert() < 0, duHasard: !!e.cadenas, modifiee: !!e.avant && !memeJsonCanonique(e.avant, p), encadre: encadreDe(p),
           options: {
             apparence: e.apparenceDansLEncadre, notes: e.notesDansLEncadre, bourse: e.bourseDansLEncadre,
             longueur: e.descriptions.longueur, longueurs: LONGUEURS,

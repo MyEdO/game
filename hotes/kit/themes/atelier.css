@@ -23,7 +23,6 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
 .atelier :is(div.talents-de-carriere, .genre) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .atelier .puces { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 8px; }
 .atelier .puces > .etiquette { height: auto; min-height: 26px; max-width: 100%; white-space: normal; }
-.atelier .barre > .menu-de-gestes { margin-left: auto; }
 /* un geste sur la rangée d'un champ, à sa hauteur */
 .atelier .barre:has(> :is(.liste-a-choisir, .champ-de-piece)) > .plaque { height: 38px; }
 .atelier .champ-de-piece { display: inline-flex; align-items: center; gap: 4px; }
@@ -58,10 +57,6 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
 .atelier summary > .rub { display: inline-block; margin-left: 4px; }
 .atelier .options-de-la-fiche { margin-top: 14px; }
 .atelier .options-de-la-fiche > :not(summary) { margin-top: 8px; }
-/* Mes personnages et Mes rencontres */
-.atelier .mes-personnages .ligne-de-liste.a-precision { height: auto; min-height: 54px; padding-block: 6px; }
-.atelier .mes-personnages .case-a-cocher { padding-left: 8px; }
-.atelier .compte-de-la-selection { align-self: center; }
 /* les dialogues */
 .dialogues .voile-du-dialogue { grid-template-columns: minmax(0, 1fr); }
 .dialogues .dialogue { width: min(760px, 100%); }
@@ -74,12 +69,14 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
 .dialogues .plateaux-de-projet { justify-content: center; }
 .dialogues .plateau-de-projet { max-width: 100%; }
 @media (max-width: 899px) {
+  /* au-dessus du geste principal, qui tient le bas de l'écran */
+  #toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
   .atelier .entree-du-statbloc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .atelier :is(button.plaque, .segments > button), .dialogues button.plaque { min-height: 40px; }
   .atelier .cadenas, .dialogues .dialogue > .tete > .fermer { width: 40px; height: 40px; }
   .atelier :is(.case-a-cocher, .puces > .etiquette) { min-height: 40px; }
   .atelier :is(.base-du-pnj, .options-de-la-fiche .barre) > .segments > button { flex: 1 1 auto; text-align: center; }
-  .atelier details:not(.menu-de-gestes) > summary { padding-block: 10px; }
+  .atelier details > summary { padding-block: 10px; }
   .atelier :is(.liste-a-choisir .tete > button, .champ > input) { height: 40px; }
   .atelier .liste-a-choisir .deroulant :is(.entree, .ligne-groupe) { min-height: 40px; }
   .atelier .ligne-de-liste[role="button"]:not(.a-precision, .a-deux-lignes) { height: 40px; }

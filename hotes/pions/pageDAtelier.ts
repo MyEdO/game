@@ -2,10 +2,10 @@
 import { graineDEntropie } from '../../src/hote/entropie';
 import { jsonCanonique } from '../../src/lib/jsonCanonique.mjs';
 import { ficheEnTexte } from '../../src/hote/ficheDePnj';
-import { dessinDeLIcone } from '../../src/hote/icones';
 import { reglerUnePreference } from '../../src/hote/preferences';
 import { enregistrerLeFichier, FICHIER_REFUSE } from '../kit/fichier';
 import { monterLeGabarit } from '../kit/gabarits';
+import type { VueDuPersonnage } from '../kit/personnageDeScene';
 import { poserLeDialogue, poserLEcran, poserLesCouches, poserLImpression } from '../kit/pose';
 import { creationDAtelier, type CreationAMener } from './creationDAtelier';
 import { brancherLesGestesDAtelier, type SaisieDAtelier } from './gestesDAtelier';
@@ -13,11 +13,13 @@ import { ficheSurPapier } from './ficheDePnj';
 import { dialogueDesRencontres, type DialogueDesRencontres, type PageDesRencontres } from './rencontresDAtelier';
 import { monterLaSceneDesRencontres, type RencontreAPlacer } from './sceneDesRencontres';
 import {
-  avecLeMessage, cadresDesPersonnages, dialogueDAtelier, vueDAtelier, type DialogueDAtelier, type DonneesDAtelier, type FicheDAtelier,
+  avecLeMessage, dialogueDAtelier, ouvertEnScene, reglagesEnScene, tousEnScene, type DialogueDAtelier, type DonneesDAtelier, type FicheDAtelier,
   type EncadreDAtelier, type LieuDAtelier, type OngletDAtelier, type PersonnagesDAtelier, type SorteDeCreation,
 } from './vueDAtelier';
 import {
+  dessinsAuxFigures,
   dessinsDeLaPage,
+  dessinsSansPartie,
   installerLaPage,
   racineDeLaPage,
   STOCKAGE_DE_LA_PAGE,
@@ -46,8 +48,7 @@ const HAUTEUR_LIMITE = 0.6 * 283;
 type Scene = PlateauDuProjet['scene'];
 
 type Onglet = OngletDAtelier['onglet'];
-/** Ce qu'on regarde de Personnages : une seule vue à la fois sur une colonne ; sur deux, la fiche à droite de la liste ou
- *  des réglages. */
+/** Ce qu'on regarde de Personnages : tous, un seul, ou ses réglages. */
 type Vue = 'liste' | 'fiche' | 'reglages';
 /** La vue où mène chaque geste. */
 const VUE_DU_GESTE: Record<string, Vue> = {
@@ -111,6 +112,8 @@ function champDeFichier(a: 'importer' | 'convertir'): HTMLInputElement {
 function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
   let lieu: LieuDAtelier = 'personnages';
   let vueOuverte: Vue = 'fiche';
+  let vueDessinee: VueDuPersonnage['sorte'] | undefined;
+  const dessins = dessinsSansPartie();
   let onglet: Onglet = projet.onglets[0][0];
   let ficheOuverte: string | undefined;
   let rencontreOuverte: string | undefined;
@@ -120,9 +123,9 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
   const reserves = new Set<string>();
   let dialogueOuvert: (() => DialogueDAtelier) | undefined;
   const { vue, scene, message, fichiers, combat, creation, impression, dialogues } = poserLesCouches(racine, {
-    vue: { classes: 'vue atelier' }, scene: { classes: 'grande-scene en-scene rencontres-en-scene', cachee: true }, message: { classes: 'message', cachee: true }, fichiers: { classes: 'fichiers', cachee: true },
-    combat: { classes: 'combat', cachee: true }, creation: { classes: 'creation', cachee: true },
-    impression: { classes: 'impression atelier parchemin' }, dialogues: { classes: 'dialogues atelier' },
+    vue: { classes: 'vue atelier grande-scene en-scene' }, scene: { classes: 'grande-scene en-scene rencontres-en-scene', cachee: true }, message: { classes: 'message', cachee: true }, fichiers: { classes: 'fichiers', cachee: true },
+    combat: { classes: 'combat', cachee: true }, creation: { classes: 'creation en-scene', cachee: true },
+    impression: { classes: 'impression atelier parchemin' }, dialogues: { classes: 'dialogues atelier en-scene' },
   });
   message.id = 'toast';
   message.role = 'status';
@@ -134,21 +137,32 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
   /** La couche du lieu ouvert. */
   const page = () => (lieu === 'rencontres' ? scene : vue);
 
+  /** Cache la couche des personnages, vidée (`cacher` de `sceneDesRencontres.ts`). */
+  function quitterLesPersonnages(): void {
+    vue.hidden = true;
+    vue.replaceChildren();
+    vueDessinee = undefined;
+  }
   /** Pose la vue de l'état courant. Une valeur refusée se relit au document : les réglages et la rencontre ouverte se
    *  redessinent toujours. */
   function dessiner(): void {
-    vue.hidden = couverte || lieu !== 'personnages';
-    scene.hidden = couverte || lieu !== 'rencontres';
-    dialogues.classList.toggle('en-scene', lieu === 'rencontres');
+    if (couverte) return;
     if (lieu === 'rencontres') {
+      quitterLesPersonnages();
       rencontreOuverte = projet.pageDesRencontres.donnees().ouverte?.nom;
       return enScene.rendre();
     }
     enScene.fermer();
-    const e = projet.donnees();
-    const cadres = cadresDesPersonnages(e.fiche, vueOuverte === 'reglages' ? { onglets: projet.onglets, saisie: projet.saisie(onglet, reserves) }
-      : { personnages: { ...projet.personnages(), laissees: [...laissees.keys()] }, ficheMontree: vueOuverte === 'fiche' }, optionsOuvertes);
-    poserLEcran(vue, monterLeGabarit('atelier', vueDAtelier(e, cadres, reglageDuTheme()), { icone: dessinDeLIcone }), { forcer: ['atelier-gauche/corps'], apres: poserLaVue });
+    vue.hidden = false;
+    const { fiche } = projet.donnees();
+    const tous = { ...projet.personnages(), laissees: [...laissees.keys()] };
+    const montree = !fiche || vueOuverte === 'liste' ? tousEnScene(tous) : vueOuverte === 'fiche' ? ouvertEnScene(fiche, optionsOuvertes)
+      : reglagesEnScene(fiche, projet.onglets, projet.saisie(onglet, reserves), optionsOuvertes);
+    const figures = [...tous.lignes, tous.neuf, fiche].flatMap((p) => (p?.figure ? [{ ...p.figure, id: p.id }] : []));
+    poserLEcran(vue, monterLeGabarit('personnageDeScene', montree, dessinsAuxFigures(figures, dessins)), { forcer: true, apres: poserLaVue });
+    // La galerie revient où l'on ouvrait le personnage qu'on quitte.
+    if (vueDessinee !== undefined && vueDessinee !== montree.sorte) vue.querySelector('.gs-galerie [aria-current]')?.scrollIntoView?.({ block: 'nearest' });
+    vueDessinee = montree.sorte;
   }
   function montrer(): void {
     const { fiche, message: dit } = projet.donnees();
@@ -160,11 +174,9 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     annoncer(dit);
   }
 
-  /** L'étape de l'historique du navigateur où se tient la page : ce que « Retour » quitte, liste et fiche une seule sur
-   *  deux colonnes. */
+  /** L'étape de l'historique du navigateur où se tient la page : ce que « Retour » quitte. */
   interface Etape { lieu: LieuDAtelier; vue?: Vue; rencontre?: string }
-  const etape = (): Etape => (lieu === 'rencontres' ? { lieu, rencontre: rencontreOuverte }
-    : { lieu, vue: vueOuverte === 'liste' && !globalThis.matchMedia?.('(max-width: 899px)').matches ? 'fiche' : vueOuverte });
+  const etape = (): Etape => (lieu === 'rencontres' ? { lieu, rencontre: rencontreOuverte } : { lieu, vue: vueOuverte });
   let posee: Etape | undefined;
   const memeEtape = (a: Etape, b: Etape) => a.lieu === b.lieu && a.vue === b.vue && a.rencontre === b.rencontre;
   function afficher(): void {
@@ -186,7 +198,7 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
       return;
     }
     lieu = voulue.lieu;
-    vueOuverte = voulue.vue === 'reglages' && !projet.donnees().fiche ? 'liste' : voulue.vue ?? vueOuverte;
+    vueOuverte = voulue.vue ?? vueOuverte;
     if (lieu === 'rencontres')
       projet.pageDesRencontres.saisir('voirLaRencontre', { ...SANS_SAISIE, k: projet.pageDesRencontres.donnees().liste.find((r) => r.nom === voulue.rencontre)?.nom });
     montrer();
@@ -221,7 +233,9 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
   /** Laisse la page à la couche qui s'ouvre par-dessus elle : le message de la vue se tait avec elle. */
   function cacherLaVue(): void {
     couverte = true;
-    vue.hidden = scene.hidden = message.hidden = true;
+    message.hidden = true;
+    quitterLesPersonnages();
+    enScene.cacher();
   }
 
   const FORMATS = { json: 'application/json', txt: 'text/plain;charset=utf-8' } as const;
@@ -281,7 +295,7 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     return l && (sorte !== 'reprise' || jsonCanonique(l.depart) === jsonCanonique(depart)) ? l : undefined;
   }
   /** La création pas à pas de `sorte` par-dessus l'atelier, caché sous elle, où elle avait été laissée sauf `neuve` ; en
-   *  sortant, le focus revient à son bouton. */
+   *  sortant, le focus revient à son bouton, ou va au personnage né d'elle. */
   function creer(sorte: SorteDeCreation, neuve = false): void {
     const { garder, ...creation } = projet.creation(sorte);
     const { depart, ...laissee } = (neuve ? undefined : laisseeDe(sorte, creation.brouillon)) ?? { depart: creation.brouillon, brouillon: creation.brouillon };
@@ -299,7 +313,8 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
         }
         couverte = false;
         afficher();
-        rendreLeFocus('creer', sorte);
+        if (fin === 'engagee' && sorte !== 'reprise') rendreLeFocus('modifier');
+        else rendreLeFocus('creer', sorte);
       },
     });
     if (refus !== null) return dire(refus);
@@ -309,6 +324,7 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
   /** Montre le lieu où une lecture a fait entrer quelque chose ; refusée, elle laisse la page où elle est. */
   function montrerLaLecture(entree: LieuDAtelier | undefined): void {
     lieu = entree ?? lieu;
+    if (entree) dialogueOuvert = undefined;
     if (entree === 'personnages') vueOuverte = 'liste';
     afficher();
   }
@@ -443,7 +459,14 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
         });
         case CHOISIR_LE_THEME:
           choisirLeTheme(saisie.k!);
-          return dessiner();
+          dessiner();
+          return montrerLeDialogue();
+        case 'fichiersEtTheme':
+          dialogueOuvert = () => ({ sorte: 'fichiers', vide: !projet.donnees().personnages && !projet.donnees().rencontres, theme: reglageDuTheme() });
+          return montrerLeDialogue();
+        case 'sortirLaFiche':
+          dialogueOuvert = () => ({ sorte: 'sortie' });
+          return montrerLeDialogue();
         case 'creer': return creer(saisie.k as SorteDeCreation);
         case 'recreer': return creer(saisie.k as SorteDeCreation, true);
         case 'imprimer': return sortie(false, 'imprimer');

@@ -5,13 +5,13 @@ import { bouton, entite, jauge, ligne, puce, type Bouton, type Choix, type Eleme
 import { creationDeScene, type VueDeLaCreation } from './creationDeScene';
 import type { DessinsDeLHote } from './elements';
 
-const DESSINS = { icone: () => ({ trace: '' }), fond: (id: string) => `<svg data-fond="${id}"></svg>`, portrait: () => '', figurine: (id: string) => `<svg class="figurine" data-qui="${id}"></svg>` } as unknown as DessinsDeLHote;
+const DESSINS = { icone: () => ({ trace: '' }), paysage: () => '', fond: (id: string) => `<svg data-fond="${id}"></svg>`, portrait: () => '', figurine: (id: string) => `<svg class="figurine" data-qui="${id}"></svg>` } as unknown as DessinsDeLHote;
 const geste = (n: string): Jeu => ({ type: n, args: [] });
 const valeur = (id: string, libelle: string, o: Partial<Bouton> = {}): Bouton => ({ ...bouton(id, libelle, geste(id)), ...o });
 const choix = (id: string, libelle: string, valeurs: Bouton[], page?: Entite, type: 'choix' | 'liste' = 'choix'): Choix => ({ type, id, ton: 'neutre', libelle, focus: false, refus: null, valeurs, ...(page ? { page } : {}) } as Choix);
 const ETAPES = ['species', 'career', 'chars', 'skills.career'];
 /** Les zones de la création ouverte à l'étape `ouverte`, son corps `corps`, celles d'après fermées, la suivante refusée de `refus`. */
-const lire = (ouverte: string, corps: Element[], v: { regarde?: string; refus?: string | null } = {}): HTMLElement => {
+const lire = (ouverte: string, corps: Element[], v: { regarde?: string; refus?: string | null; seule?: true } = {}): HTMLElement => {
   const rang = ETAPES.indexOf(ouverte);
   const zones: VueDeLaCreation['zones'] = {
     'creation.titre': [{ ...ligne('page', 'titre'), etapes: ETAPES.map((e, k) => valeur(e, `Page ${e}`, { presse: k === rang, refus: k > rang ? 'Choisissez d’abord.' : null })) }],
@@ -19,7 +19,7 @@ const lire = (ouverte: string, corps: Element[], v: { regarde?: string; refus?: 
     'creation.gestes': [...(rang ? [valeur('precedente', 'Précédent')] : []), valeur('suivante', 'Suivant', { refus: v.refus ?? null })],
     'groupe.gestes': [{ ...valeur('creation', 'Nouveau héros'), page: entite('preview', 'Skrik', [puce('px', 'PX', '70'), puce('carriere', 'Voleur', null), entite('acquis/species', 'Race', [puce('valeur', 'Skavens', null), puce('gain/px', 'PX', '+20 PX')]), puce('carac/CC', 'CC', '41')]) }],
   };
-  return Object.assign(document.createElement('div'), { innerHTML: creationDeScene({ zones, regarde: v.regarde ?? '', refus: null }, DESSINS) });
+  return Object.assign(document.createElement('div'), { innerHTML: creationDeScene({ zones, regarde: v.regarde ?? '', refus: null, seule: v.seule }, DESSINS) });
 };
 const textes = (e: ParentNode, sel: string) => [...e.querySelectorAll(sel)].map((x) => x.textContent!.trim());
 const panneaux = (e: ParentNode) => [...e.querySelectorAll<HTMLElement>('.gs-panneau')] as [HTMLElement, HTMLElement];
@@ -32,6 +32,13 @@ describe('la création en scène (MyEdO/game#7875)', () => {
     const quitter = page.querySelector<HTMLElement>('[data-touche="Échap"]')!;
     expect([quitter.dataset.id, quitter.dataset.confirme]).toEqual(['creation', expect.stringContaining('sera perdu')]);
     expect(lire('species', []).querySelector<HTMLElement>('[data-touche="Échap"]')!.dataset.confirme, 'rien à perdre à la première').toBeUndefined();
+  });
+
+  it('menée seule, hors d’une partie, elle a son propre décor et se finit plus tard sans rien perdre', () => {
+    const [seule, enJeu] = [lire('career', [], { seule: true }), lire('career', [])];
+    const quitter = seule.querySelector<HTMLElement>('[data-touche="Échap"]')!;
+    expect([quitter.textContent, quitter.dataset.confirme]).toEqual([expect.stringContaining('Finir plus tard'), undefined]);
+    expect([seule, enJeu].map((p) => p.querySelector('.gs-gravure') !== null)).toEqual([true, false]);
   });
 
   it('un geste doré avance d’Entrée et nomme l’étape suivante, ou dit ce qui manque', () => {
