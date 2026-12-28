@@ -18,16 +18,16 @@ const JOUEUR = { ...JEU, id: `${JEU.id}-joueur` };
 const ouvrirLaPage = (stockage?: Stockage) => pageDeLaFaction({ demarrer, jeu: JEU, partie }, stockage);
 type Page = ReturnType<typeof ouvrirLaPage>;
 
-/** Une bande de la faction `faction`, entrée dans la cité dès que son effectif le permet. */
-function enVille(faction = 'clan-eshin'): Page {
+/** Une bande de la faction `faction`, aux recrues du métier `metier`, entrée dans la cité dès que son effectif le permet. */
+function enVille(faction = 'clan-eshin', metier = 'coureur-d-egouts'): Page {
   const p = ouvrirLaPage();
   p.choisir(faction);
   p.prendreUnChef();
-  while (!p.$('[data-geste="commencer"]:enabled')) p.engager(1);
+  while (!p.$('[data-geste="commencer"]:enabled')) p.engager(1, metier);
   p.clic('[data-geste="commencer"]:enabled');
   return p;
 }
-const presser = (key: string) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+const presser = (key: string) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
 /** Passe la semaine au camp. */
 function resterAuCamp(p: Page): void {
   presser('r');
@@ -40,37 +40,30 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });
 
-  it('la fiche d’un membre dit son rang, le nomme lieutenant et le lui retire, ou dit pourquoi elle ne le peut ; la page de la bande le dit aussi', () => {
+  it('la page de la bande dit le rang de chacun, en nomme un lieutenant et le lui retire ; au chef, elle n’offre ni l’un ni l’autre', () => {
     const p = enVille();
     const [chef, second] = p.gardee()!.party.map((h) => h.id);
-    const rangDe = (id: string) => {
-      p.clic(`${EN_SCENE} .gs-membre[data-jeu*="${id}"]`);
-      p.clic(`${EN_SCENE} [data-onglet-de-fiche="progression"]`);
-      const geste = p.$(`${EN_SCENE} [data-id="lieutenant"]`);
-      return { rang: p.$(`${EN_SCENE} h1 .gs-insigne`)?.classList[1] ?? null, geste: geste?.querySelector('b')!.textContent ?? null, refus: geste?.getAttribute('aria-disabled') === 'true' ? geste.querySelector('small')!.textContent : null };
-    };
-    const fermer = () => p.clic(`${EN_SCENE} [data-id="fermer"]`);
-    expect(rangDe(chef)).toEqual({ rang: 'chef', geste: null, refus: null });
-    fermer();
-    expect(rangDe(second)).toEqual({ rang: 'lieutenant', geste: 'Retirer son rang', refus: null });
-    p.clic('.joueur-de-campagne [data-id="lieutenant"]');
-    expect(p.gardee()!.party[1].patron, 'de nouveau à son chef').toBe(chef);
-    fermer();
-    expect(rangDe(second)).toEqual({ rang: null, geste: 'Nommer lieutenant', refus: null });
-    p.clic('.joueur-de-campagne [data-id="lieutenant"]');
-    expect(p.gardee()!.party[1].patron).toBeUndefined();
-    fermer();
+    const RETIRER = '.gs-compagnie [data-jeu*="retirerLeLieutenant"]', NOMMER = '.gs-compagnie [data-jeu*="designerLeLieutenant"]';
     p.clic(`${EN_SCENE} [data-ouvrir="compagnie"]`);
-    const insignes = (ou: string) => p.tous(`${EN_SCENE} ${ou}`).slice(0, 3).map((e) => e.querySelector('.gs-insigne')?.classList[1]);
-    expect(insignes('.gs-compagnon'), 'debout, chacun à son insigne').toEqual(['chef', 'lieutenant', 'lieutenant']);
-    expect(p.tous(`${EN_SCENE} [data-nommer]`), 'cinq lieutenants au plus, deux nommés').toHaveLength(3);
-    p.clic(`${EN_SCENE} [data-geste="scene"]`);
-    expect(insignes('.gs-membre'), 'au pied de la scène aussi').toEqual(['chef', 'lieutenant', 'lieutenant']);
-    rangDe(second);
-    p.clic('.joueur-de-campagne [data-id="lieutenant"]');
-    fermer();
+    const rangDe = (id: string) => {
+      const carte = `.gs-compagnie [data-membre-en-scene="${id}"]`;
+      p.clic(carte);
+      return { rang: p.$(`${carte} .gs-insigne`)?.classList[1] ?? null, gestes: [RETIRER, NOMMER].map((sel) => p.$(sel) !== null) };
+    };
+    expect(rangDe(chef)).toEqual({ rang: 'chef', gestes: [false, false] });
+    expect(rangDe(second)).toEqual({ rang: 'lieutenant', gestes: [true, false] });
+    p.clic(RETIRER);
+    expect(p.gardee()!.party[1].patron, 'de nouveau à son chef').toBe(chef);
+    expect(rangDe(second)).toEqual({ rang: null, gestes: [false, true] });
+    p.clic(NOMMER);
+    expect(rangDe(second)).toEqual({ rang: 'lieutenant', gestes: [true, false] });
+    p.clic(RETIRER);
+    presser('Escape');
     resterAuCamp(p);
-    expect(rangDe(second), 'la fondation passée').toEqual({ rang: null, geste: 'Nommer lieutenant', refus: expect.stringContaining('pas survécu à assez de batailles') });
+    p.clic(`${EN_SCENE} [data-ouvrir="compagnie"]`);
+    expect(rangDe(second), 'la fondation passée, nul geste ne le nomme').toEqual({ rang: null, gestes: [false, false] });
+    const ferme = p.tous('.gs-compagnie button').find((b) => b.textContent!.includes('Nommer lieutenant'))!;
+    expect([ferme.getAttribute('aria-disabled'), ferme.dataset.bulle]).toEqual(['true', expect.stringContaining('pas survécu à assez de batailles')]);
   }, 120_000);
 
   it('la fiche en scène : toute la bande en tête, l’onglet qui tient d’un membre à l’autre, l’arme ouverte et son Test ; un geste à choix se déroule sur place', () => {
@@ -184,7 +177,7 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
   }, 120_000);
 
   it('à la page de la semaine, le réglage qui laisse un membre suivre seul son plan', () => {
-    const p = enVille('repurgateurs');
+    const p = enVille('repurgateurs', '');
     presser('r');
     const plan = () => p.$(`${EN_SCENE} [data-semaine-plan]`)!;
     const lu = () => [p.gardee()!.party[0].suitSonPlan, plan().textContent];

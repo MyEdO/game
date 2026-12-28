@@ -3,8 +3,7 @@
  * se partage entre les cas, et se libère au `afterAll` de la portée qui a appelé `detenteur` (le
  * fichier, ou le `describe` qui l'enveloppe). Sous `isolate: false` (`vite.config.ts`), une valeur
  * tenue en portée de collection sans libération vit autant que le worker : sessions libérées par
- * `scripts/guards/lib/tsProgram.mjs`, garde `src/analyse-retention-guard.test.ts`, qui reconnaît un
- * appel de CETTE primitive, importée depuis ce module, en portée de collection d'un fichier de test.
+ * `scripts/guards/lib/tsProgram.mjs`.
  *
  * L'appel se fait DANS le fichier de test, à la COLLECTE (portée module ou rappel de `describe`) :
  *  - depuis un `it` ou un hook, l'`afterAll` enregistré ne s'exécute jamais et la valeur survit au

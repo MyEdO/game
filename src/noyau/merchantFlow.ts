@@ -343,6 +343,8 @@ interface StockPersiste {
   dressages?: Partial<Record<IdDArticle, 'reconnu' | number>>;
   /** La semaine de la dernière recherche active (`marchand.chercher`). MyEdO/game#7875 */
   rechercheLe?: number;
+  /** Ce que cette recherche a mis en rayon et qui n'y était pas. MyEdO/game#7875 */
+  arrivages?: IdDArticle[];
 }
 
 export type MerchantStocks = Record<string, StockPersiste>;
@@ -835,10 +837,10 @@ function refusDeLaReplique(item: ItemInstance | undefined, t: TrappingData, m: P
   return arch && vendLeTrapping(arch, {}, t) ? { motif: 'repliqueReconnue', objet: dataLabel(t.label) } : null;
 }
 
-/** Le réassort de l'échoppe `entityId` que visite la compagnie `compagnie`, à ses taux et à l'instant `now` ; `gossipDay` : au
- *  bout d'une journée de recherche. LDB 59 l.50 */
+/** Le réassort de l'échoppe `entityId` que visite la compagnie `compagnie`, à ses taux et à l'instant `now` ; `recherche` : au bout
+ *  d'une journée de recherche ; `gossipDay` : son Test est réussi. LDB 59 l.50 */
 export interface ReassortATirer extends Pick<MerchantState, 'entityId' | 'compagnie' | 'archetype' | 'settlement' | 'resaleRate' | 'backdrop'> {
-  buyMarkup: number; now: number; restockPeriod: number; gossipDay: boolean;
+  buyMarkup: number; now: number; restockPeriod: number; recherche: boolean; gossipDay: boolean;
 }
 
 /** La graine des dés d'un réassort : l'échoppe, sa période, et la journée de recherche, qui fait un autre tirage de la même
@@ -898,6 +900,12 @@ function tirerLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: TirerAuLot): 
   return { stock: stock.map(({ id, qty }) => ({ id, qty })), tested: stock.filter((l) => l.test), echecs };
 }
 
+/** Ce que le stock `apres` a en rayon et que `avant` n'y avait pas. PUR. */
+const arrivagesDe = (avant: readonly LigneDeStock[], apres: readonly LigneDeStock[]): IdDArticle[] => {
+  const enRayon = new Set(avant.filter((l) => l.qty > 0).map((l) => l.id));
+  return apres.filter((l) => l.qty > 0 && !enRayon.has(l.id)).map((l) => l.id);
+};
+
 /** Le réassort tiré : persisté, on peut de nouveau y marchander ; la visite en cours de l'échoppe repart panier vide sur son
  *  stock, sinon elle s'ouvre. */
 function genererLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: TirerAuLot): RenduDuLot {
@@ -907,7 +915,10 @@ function genererLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: TirerAuLot)
   return { poser: (get, set) => {
     if (tested.length && get().net.gmSeat == null && !desDuMJMontres(get())) get().ecrireAuJournal(tested.map(entreeDeDisponibilite));
     set(({ merchant, merchantStocks }) => ({
-      merchantStocks: { ...merchantStocks, [entityId]: { stock, rolledAt: now, echecs, bargainLocked: false, rechercheLe: merchantStocks[entityId]?.rechercheLe } },
+      merchantStocks: { ...merchantStocks, [entityId]: {
+        stock, rolledAt: now, echecs, bargainLocked: false, rechercheLe: merchantStocks[entityId]?.rechercheLe,
+        ...(r.recherche ? { arrivages: arrivagesDe(merchantStocks[entityId]?.stock ?? [], stock) } : {}),
+      } },
       merchant: merchant?.entityId === entityId
         ? { ...merchant, stock, cart: [], bargainBuy: null, bargainSell: null, bargainLocked: false }
         : { ...visiteDeLEchoppe(entityId, compagnie, archetype, { settlement, resaleRate, buyMarkup, offre }, stock), backdrop },
@@ -932,7 +943,7 @@ function openMerchantByArchetype(get: Get, set: Set, entityId: string, compagnie
     return void refuserGeste(get, set, { motif: 'horsDesAchatsDInterlude' }); // LDB 23 l.15 ; CRB 044 l.23
   const arch = garanti(entreeDe('merchants', archetype, etat.catalogue), archetype, 'archétype du marchand');
   const { settlement, resaleRate, buyMarkup, offre, restockPeriod, now, prev } = stockDeLEchoppe(etat, entityId, arch, lieu, ent);
-  if (!prev) return reassortir(get, set, { entityId, compagnie, archetype, settlement, resaleRate, buyMarkup, backdrop, now, restockPeriod, gossipDay: false });
+  if (!prev) return reassortir(get, set, { entityId, compagnie, archetype, settlement, resaleRate, buyMarkup, backdrop, now, restockPeriod, recherche: false, gossipDay: false });
   set({ merchant: { ...visiteDeLEchoppe(entityId, compagnie, archetype, { settlement, resaleRate, buyMarkup, offre }, prev.stock), backdrop, bargainLocked: prev.bargainLocked ?? false } });
 }
 
@@ -1047,7 +1058,7 @@ function visiteDUneEchoppeDuLieu(s: EtatDeLEtal, ici: MapPlace, svc: Echoppe, co
   if (!arch) return undefined;
   const entityId = placeServiceMerchantId({ lieu: ici.id, etablissement: svc.id });
   const { settlement, resaleRate, buyMarkup, offre, restockPeriod, now, prev } = stockDeLEchoppe(s, entityId, arch, ici, undefined);
-  const reassort: ReassortATirer = { entityId, compagnie, archetype: svc.merchantArchetype, settlement, resaleRate, buyMarkup, now, restockPeriod, gossipDay: false };
+  const reassort: ReassortATirer = { entityId, compagnie, archetype: svc.merchantArchetype, settlement, resaleRate, buyMarkup, now, restockPeriod, gossipDay: false, recherche: false };
   const stock = prev?.stock ?? tirerLeReassort(s, reassort, tirerALaGraine(graineDuReassort(reassort))).stock;
   return visiteDeLEchoppe(entityId, compagnie, svc.merchantArchetype, { settlement, resaleRate, buyMarkup, offre }, stock);
 }
@@ -1114,7 +1125,7 @@ function finalizeSearchAvailability(get: Get, set: Set, entityId: string, restoc
   if (!m || m.entityId !== entityId) return;
   const { compagnie, archetype, settlement, resaleRate, buyMarkup = 1, backdrop } = m;
   set((s) => ({ merchantStocks: { ...s.merchantStocks, [entityId]: { ...s.merchantStocks[entityId], rechercheLe } } }));
-  reassortir(get, set, { entityId, compagnie, archetype, settlement, resaleRate, buyMarkup, backdrop, now, restockPeriod, gossipDay });
+  reassortir(get, set, { entityId, compagnie, archetype, settlement, resaleRate, buyMarkup, backdrop, now, restockPeriod, recherche: true, gossipDay });
 }
 
 /** Recherche active de Disponibilité (LDB 59 l.50) : « passe une journée entière à effectuer des achats et

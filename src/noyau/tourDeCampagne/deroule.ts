@@ -105,12 +105,16 @@ function choixSansSiege(get: Get, set: Set, x: Croisement, c: Compagnie, rupture
   });
 }
 
-/** Le croisement du lieu `lieu` (`croisementAuLieu`), ses choix `choisis` faits aux sièges et les autres pris ici (`choixSansSiege`) : la
+/** Le choix de chaque bande du croisement `x` : ceux des sièges, `choisis`, et les autres pris ici (`choixSansSiege`). MyEdO/game#7875 */
+export const choixDuCroisement = (get: Get, set: Set, x: Croisement, choisis: ReadonlyMap<IdDeCompagnie, ChoixAuCroisement>, rupture: boolean): Map<IdDeCompagnie, ChoixAuCroisement> =>
+  new Map(x.bandes.map((c) => [c.id, choisis.get(c.id) ?? choixSansSiege(get, set, x, c, rupture)]));
+
+/** Le croisement du lieu `lieu` (`croisementAuLieu`), ses choix faits (`choixDuCroisement`) : la
  *  rencontre de ceux qui se battent encore (`battentApresLesChoix`, `campsDe`) ; sans elle, les bandes se croisent (fait `croisement`), et
  *  chacune a sa fouille où le site s'ouvre à la bataille (`ouvrirLaFouille`) ; entre `allies` d'une bataille gagnée, plus rien. MyEdO/game#7875 */
 export function denouerLeCroisement(get: Get, set: Set, lieu: IdDeLieu, choisis: ReadonlyMap<IdDeCompagnie, ChoixAuCroisement>, allies?: readonly IdDeCompagnie[]): void {
   const x = garanti(croisementAuLieu(get(), lieu, allies), lieu, 'croisement du lieu');
-  const choix = new Map(x.bandes.map((c) => [c.id, choisis.get(c.id) ?? choixSansSiege(get, set, x, c, allies !== undefined)]));
+  const choix = choixDuCroisement(get, set, x, choisis, allies !== undefined);
   const camps = campsDe(get(), x.presentes, battentApresLesChoix(x, choix));
   if (camps) return poserLesRencontres(get, set, [{ lieu: { lieu }, camps }]);
   if (allies) return;

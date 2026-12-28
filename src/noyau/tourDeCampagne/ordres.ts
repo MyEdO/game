@@ -180,7 +180,7 @@ export function refusDOrdonner(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie:
   if (ferme) return ferme;
   const refus = route && ordre.verbe === 'deplacer' ? refusDeLaMarche(s, compagnie, route, lieu, ordre.mode, ordre.heuresParJour) : null;
   if (refus) return refus;
-  if (!ordresPossibles(s, compagnie).some((o) => memeOrdre(o, ordre))) return { motif: 'ordreNonOffert' };
+  if (!ordresPossibles(s, compagnie).some((o) => memeOrdre(o, ordre))) return { motif: (campDe(s, c) ?? lieu) === lieu ? 'ordreNonOffert' : 'horsDuCamp' };
   return quitteLeCamp(ordre) ? refusDeSortir(s, compagnie, lieu, ordre.lieu) : null;
 }
 

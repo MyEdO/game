@@ -459,7 +459,7 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'arrivee'; compagnie: Designe; lieu: Designe; origine: number }
   | ({ genre: 'rencontre'; rixe?: true; camps: readonly [readonly Designe[], readonly Designe[]] } & (Extract<OuDuFait, { lieu: Designe }> | (Extract<OuDuFait, { route: unknown }> & { idDeRoute: string; minute: number })))
   | ({ genre: 'issue'; vainqueurs: readonly Designe[] | null; origine: number; engages?: readonly Designe[]; fouilles?: readonly Designe[]; cause?: { entite: EffectSource & { kind: 'regle' } } } & OuDuFait)
-  | { genre: 'prise'; lieu: Designe; tenant: Designe }
+  | { genre: 'prise'; lieu: Designe; tenant: Designe; ancien?: Designe }
   | { genre: 'mort'; compagnie: Designe; heros: Designe; cause?: CauseDuDeces['genre'] }
   | ({ genre: 'dissolution'; compagnie: Designe } & OuDuFait)
   | { genre: 'levee'; compagnie: Designe; lieu: Designe; grief?: { objet: Designe; poursuite: Designe } }
@@ -796,6 +796,7 @@ export type RaisonDuRefus =
   | { motif: 'choixAFaire'; choix: 'ouvrage' | 'capacite' | 'batiment' | 'contact' | 'dieu' | 'benediction' | 'etablissement' | 'possession' | 'creancier'
       | 'competence' | 'sourceARelever' | 'depot' | 'sort' | 'groupe' | 'talent' | 'entrainement' | 'animal' | 'familier' | 'discipline' | 'ingredient' | 'objet' | 'rune' | 'vise' | 'sens' | 'identite' | 'arme' | 'cible' }
   | { motif: 'montantAChoisir'; min: number; max: number }
+  | { motif: 'sommeAChoisir'; min: Money; max: Money }
   | { motif: 'specialisationDOuvrageAChoisir'; source: NomDeDonnee }
   | { motif: 'activiteHorsDuFamilier'; qui: NomDeDonnee; activite: NomDeDonnee }
   | { motif: 'activiteDUneBete'; qui: NomDeDonnee }
@@ -1045,7 +1046,7 @@ export type RaisonDuRefus =
   | { motif: 'tempsEnRounds' | 'tempsParLeTour' | 'dureeNonEntiere' }
   | { motif: 'planEnCombat' | 'tirageEnAttente' | 'echoppesSansObjet' }
   | { motif: 'achatNonOffert' | 'achatSansEffet'; qui: NomDeDonnee }
-  | { motif: 'pxDeLaPremiereEtape'; px: number }
+  | { motif: 'pxDeLaPremiereEtape'; etape: NomDeDonnee; px: number }
   | { motif: 'actionDExploration' | 'sansPlaceLibre' | 'placeHorsDeLAbord' | 'apportsHorsBourse' | 'fouilleHorsExploration'
       | 'horsPiece' | 'testHorsExploration' }
   | { motif: 'actionHorsDePortee'; action: NomDeDonnee }
@@ -1066,8 +1067,10 @@ export type RaisonDuRefus =
   /** Ce qui ferme le rang de lieutenant à un membre (`noyau/lieutenantsFlow.ts`). MyEdO/game#7875 */
   | { motif: 'dejaChef' | 'dejaLieutenant' | 'sansRang'; qui: NomDeDonnee }
   | { motif: 'lieutenantsAuComplet'; max: number }
+  | { motif: 'deploiementClos' }
+  | { motif: 'horsDuDeploiement'; qui: NomDeDonnee }
   | { motif: 'pasAssezDeBatailles'; qui: NomDeDonnee; batailles: number }
-  | { motif: 'aucunTour' | 'campagneFinie' | 'tourRevele' | 'ordreNonOffert' | 'tourApresLeCombat' | 'groupeEnScene' | 'sansRencontre'
+  | { motif: 'aucunTour' | 'campagneFinie' | 'tourRevele' | 'ordreNonOffert' | 'horsDuCamp' | 'tourApresLeCombat' | 'groupeEnScene' | 'sansRencontre'
       | 'autreRencontre' | 'autresCompagnies' | 'autresMembres' | 'autrePossession'
       | 'lieuOccupe' | 'partieNonAttendue' | 'partieIllisible' | 'horsDeSaPlage' | 'lieuChange' }
   | { motif: 'compagnieEnRoute' | 'eclaireurEnRoute' | 'eclaireurSeul' | 'compagnieOccupee' | 'compagnieSansVivant' | 'compagnieHorsCarte' | 'compagnieHorsDesLieux' | 'horsAgglomeration'

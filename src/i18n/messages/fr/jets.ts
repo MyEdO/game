@@ -505,6 +505,7 @@ export const jets = {
   'opt.ramassage.lesLaisser': 'Les laisser là',
   'opt.ramassage.laisser.detail': 'Personne ne risque rien, et rien n’est gagné.',
   'opt.croisement.allier': 'Proposer l’alliance à {bande}, le temps de la bataille',
+  'opt.croisement.entendu': 'Continuer',
   'opt.recherche.seRendre': 'Se rendre',
   'opt.recherche.seBattre': 'Se battre',
   'opt.seSacrifie': "{who} s'arrête pour couvrir la fuite",

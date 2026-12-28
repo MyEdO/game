@@ -88,6 +88,7 @@ import {
   type AxeDuBrouillon,
   type CompositionDActivite,
   ouvrageCompose,
+  refusDeLaCapacite,
 } from './verdictsDInterlude/composition';
 import {
   difficulteDuSavoir,
@@ -788,7 +789,9 @@ export const OUVERTS_DU_CHOIX = {
     }, (s) => s.merchant?.piece?.ouvrage ?? null),
     pieceCapacite: aLEchoppe('pieceCapacite', (s, m, cat) => {
       const lu = pieceEnCours(s, m, cat);
-      return lu ? [...lu.composition.atouts, ...capacitesACommander(lu.def, lu.composition.ouvrage, cat, lu.composition.atouts)].map((id) => qualite(id, cat)) : [];
+      if (!lu) return [];
+      const { ouvrage, atouts } = lu.composition;
+      return ouvrage === undefined ? [] : capacitesACommander(lu.def, ouvrage, cat).map((id) => qualite(id, cat, atouts.includes(id) ? null : refusDeLaCapacite(ouvrage, id, cat, atouts)));
     }),
     pieceSort: aLEchoppe('pieceSort', (s, m, cat) => (porteUnSort(entreeDe('trappings', pieceEnCours(s, m, cat)?.composition.ouvrage, cat)) ? sortsEnCommande(cat).map((x) => ouverte(x.id, x.label)) : []), (s) => s.merchant?.piece?.cibles.spellId ?? null),
     pieceGroupe: aLEchoppe('pieceGroupe', (s, m, cat) => groupesAViser(pieceEnCours(s, m, cat)?.composition.ouvrage, cat).map((id) => ouverte(id, libelleDuGroupe(id, cat, s))), (s) => s.merchant?.piece?.cibles.groupId ?? null),

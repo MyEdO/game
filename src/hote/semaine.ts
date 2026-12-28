@@ -25,6 +25,7 @@ import {
   libelleDuDepot,
   lieuDuGroupe,
   objetQuiExpose,
+  participantDeLInterlude,
   porteurParId,
   refusDeRecuperation,
   repasPayes,
@@ -53,7 +54,7 @@ import { commandesDe, nomDeLaCommande } from './comptoirEnScene';
 import { compositionDeLInterlude, depotDeLInterlude, echeancesDeLInterlude } from './ecran/interlude';
 import { chargeDuMembre } from './charge';
 import { avecCout, type Element, type Jeu } from './elements';
-import { bandeEnScene, groupeEnScene, offresDuLieu, type MembreDeLaBande } from './enScene';
+import { bandeEnScene, groupeEnScene, type MembreDeLaBande } from './enScene';
 import { jouerLeJeu, jouerLeResultat, lignesSuivantes, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
 import { rouvrirLaSauvegarde } from './partie';
 import type { PartieDeCampagne } from './partieDeCampagne';
@@ -64,11 +65,14 @@ type Partie = ReturnType<PartieDeLHote['partie']['etat']>;
 type Geste = Extract<Jeu, { type: string }>;
 type HerosDInterlude = InterludeEnVue['heros'][number];
 
-/** Ce qu'un membre peut faire de sa semaine : son nom, ce qu'il en tire, la raison qui la lui ferme et le geste qui la lui donne. */
-export interface MissionEnVue { id: string; nom: string; effet: string | null; refus: string | null; tenue: boolean; jeu: Geste }
+/** Ce qu'un membre peut faire de sa semaine : son nom, ce qu'il en tire, ce que donne chaque issue de son Test (`issues`), la raison qui la lui ferme et
+ *  le geste qui la lui donne. */
+export interface MissionEnVue { id: string; nom: string; effet: string | null; issues: IssueDeMission[]; refus: string | null; tenue: boolean; jeu: Geste }
+/** Une issue : la réussite, l'échec, ou une règle, et ce qu'elle donne. */
+export interface IssueDeMission { nom: string; effet: string }
 
 /** Un membre de la bande et sa semaine : ses PX, la mission qu'il tient, ce qu'il lui manque encore pour partir (`manque`). */
-export interface MembreEnSemaine extends MembreDeLaBande { px: number; mission: { id: string; nom: string; effet: string | null; manque: string | null } | null }
+export interface MembreEnSemaine extends MembreDeLaBande { mission: { id: string; nom: string; effet: string | null; manque: string | null } | null }
 
 /** Ceux de la bande `membres` qui se montrent un par un, puis ses hommes de main ; une bande sans rang se montre toute. PUR. */
 export const enTeteEtSuite = <M extends Pick<MembreDeLaBande, 'rang'>>(membres: readonly M[]): [M[], M[]] =>
@@ -96,8 +100,8 @@ export interface SemaineEnVue {
   prets: number;
   /** Ce que la bande doit savoir avant de partir, une phrase chacun. */
   alertes: string[];
-  /** Ce que la bande peut prendre au passage : les offres que seul l'interlude ouvre, et ses dépôts en banque. */
-  auPassage: MissionEnVue[];
+  /** Les dépôts en banque que la bande peut reprendre. */
+  depots: MissionEnVue[];
   choix: ChoixDeLaSemaine;
   /** Ce qui empêche de passer la semaine ; `null` : elle se passe. */
   refus: string | null;
@@ -105,16 +109,30 @@ export interface SemaineEnVue {
   commencee: boolean;
 }
 
-/** Ce que rapportent les Activités que la page met en avant, en mots de joueur. ADE II 04 l.219 ; LDB 23 l.17-85, l.110-126, l.178-205 ; CRB 048 l.74-96, l.139-157, l.180-182, l.214-226 */
-const EFFETS: Readonly<Partial<Record<string, MsgKey>>> = {
-  convalescence: 'ecran.semaine.effet.convalescence', 'entrainement-au-combat': 'ecran.semaine.effet.entrainementAuCombatTeste', 'entrainement-au-combat-5e': 'ecran.semaine.effet.entrainementAuCombat',
-  entrainement: 'ecran.semaine.effet.entrainement', 'entrainement-5e': 'ecran.semaine.effet.entrainement', learn: 'ecran.semaine.effet.apprendre', 'learn-5e': 'ecran.semaine.effet.apprendre',
-  'consulter-un-expert': 'ecran.semaine.effet.expert', 'consulter-un-expert-5e': 'ecran.semaine.effet.expert', 'passer-commande': 'ecran.semaine.effet.commande', 'passer-commande-5e': 'ecran.semaine.effet.commande',
-  'dernieres-nouvelles': 'ecran.semaine.effet.nouvelles', 'dernieres-nouvelles-5e': 'ecran.semaine.effet.nouvelles', revenus: 'ecran.semaine.effet.revenus', 'revenus-5e': 'ecran.semaine.effet.revenus',
+/** Ce que rapportent les Activités que la page met en avant, en mots de joueur ; `argent` : de quoi vivre. ADE II 04 l.219 ; LDB 23 l.17-85, l.110-126, l.178-205 ; CRB 048 l.74-96, l.139-157, l.180-182, l.214-226 */
+const EFFETS: Readonly<Partial<Record<string, { dit: MsgKey; argent?: true }>>> = {
+  convalescence: { dit: 'ecran.semaine.effet.convalescence' }, 'entrainement-au-combat': { dit: 'ecran.semaine.effet.entrainementAuCombatTeste' }, 'entrainement-au-combat-5e': { dit: 'ecran.semaine.effet.entrainementAuCombat' },
+  entrainement: { dit: 'ecran.semaine.effet.entrainement' }, 'entrainement-5e': { dit: 'ecran.semaine.effet.entrainement' }, learn: { dit: 'ecran.semaine.effet.apprendre' },
+  'learn-5e': { dit: 'ecran.semaine.effet.apprendre' }, 'consulter-un-expert': { dit: 'ecran.semaine.effet.expert' }, 'consulter-un-expert-5e': { dit: 'ecran.semaine.effet.expert' },
+  'passer-commande': { dit: 'ecran.semaine.effet.commande' }, 'passer-commande-5e': { dit: 'ecran.semaine.effet.commande' }, 'marche-noir': { dit: 'ecran.semaine.effet.marcheNoir' },
+  tripot: { dit: 'ecran.semaine.effet.tripot', argent: true }, extorsion: { dit: 'ecran.semaine.effet.extorsion', argent: true }, cambriolage: { dit: 'ecran.semaine.effet.cambriolage', argent: true },
+  'grand-larcin': { dit: 'ecran.semaine.effet.grandLarcin', argent: true }, leitdorf: { dit: 'ecran.semaine.effet.leitdorf' }, punchausen: { dit: 'ecran.semaine.effet.punchausen', argent: true },
+  'remaniement-contremaitre': { dit: 'ecran.semaine.effet.remaniement' }, 'dernieres-nouvelles': { dit: 'ecran.semaine.effet.nouvelles' }, 'dernieres-nouvelles-5e': { dit: 'ecran.semaine.effet.nouvelles' },
+  revenus: { dit: 'ecran.semaine.effet.revenus', argent: true }, 'revenus-5e': { dit: 'ecran.semaine.effet.revenus', argent: true },
 };
+
+/** L’activité `activite` se pratique-t-elle pour l'argent qu'elle rapporte ? */
+const paie = (activite: string): boolean => EFFETS[activite]?.argent === true;
+
 export const effetDe = (activite: string): string | null => {
-  const cle = EFFETS[activite];
-  return cle ? t(cle) : null;
+  const effet = EFFETS[activite];
+  return effet ? t(effet.dit) : null;
+};
+
+/** Les issues de l'Activité `activite`, telles que sa donnée les dit. */
+const issuesDe = (activite: string, cat: ReturnType<typeof catalogueDu>): IssueDeMission[] => {
+  const enjeu = entreeDe('activities', activite, cat)?.stake;
+  return !enjeu || typeof enjeu === 'string' ? [] : enjeu.map(({ titre, effet }) => ({ nom: titre, effet }));
 };
 
 const cle = (jeu: Jeu): string => JSON.stringify(jeu);
@@ -173,12 +191,14 @@ function alertesDe(s: Partie, membres: readonly MembreDeLaBande[], partants: rea
     const objet = objetQuiExpose(s, porteurParId(s, id)!);
     if (objet) exposes.set(objet, [...exposes.get(objet) ?? [], nom]);
   }
-  const sequelles = membres.filter(({ id }) => (porteurParId(s, id)!.traumas ?? []).some((x) => !x.cosmetic)).map((m) => m.nom);
   return [
     ...(manque > 0 ? [t('ecran.semaine.impayable', { manque: formatMoney(fromBrass(manque)) })] : []),
     ...(partants.length ? [t('ecran.semaine.partants', { noms: listeEt(partants), nb: partants.length })] : []),
     ...[...exposes].map(([objet, noms]) => t('ecran.semaine.corrompt', { noms: listeEt(noms), nb: noms.length, objet })),
-    ...(sequelles.length ? [t('ecran.semaine.sequelle', { noms: listeEt(sequelles), nb: sequelles.length })] : []),
+    ...membres.flatMap(({ id, nom }) => {
+      const sequelles = (porteurParId(s, id)!.traumas ?? []).filter((x) => !x.cosmetic).map((x) => x.label);
+      return sequelles.length ? [t('ecran.semaine.sequelle', { nom, sequelles: listeEt(sequelles), nb: sequelles.length })] : [];
+    }),
   ];
 }
 
@@ -205,9 +225,9 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
   const defauts = campagne.semaine;
   /** Les gestes qui composent la mission de chacun, et le geste qui la joue quand elle n'est pas de l'interlude. */
   const ordres = new Map<string, { compose: Geste[]; direct?: { mission: string; jeu: Geste } }>();
-  const auPassage = new Map<string, Geste>();
-  /** Les missions que nul choix ouvert ne complète, et ce qui y manque. */
-  const impossibles = new Map<string, string>();
+  const retraits = new Map<string, Geste>();
+  /** Les missions de chaque membre que nul choix ouvert ne complète, et ce qui y manque (`eprouver`). */
+  const impossibles = new Map<string, ReadonlyMap<string, string>>();
   let base: Partie | null = null;
   let apercu: PartieDeLHote | null = null;
   /** Nul de la bande n'a l'usage de l'interlude : sa semaine passe sans rien y préparer. */
@@ -224,7 +244,7 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
   /** Les missions qu'un geste joue sans composer : une commande, une faveur, une bataille à préparer, un niveau ou un métier à prendre. */
   function directes(h: HerosDInterlude): { nom: string | null; missions: Omit<MissionEnVue, 'tenue'>[] }[] {
     const s = apercu!.partie.etat(), cat = catalogueDu(s);
-    const mission = (id: string, nom: string, effet: string | null, g: { geste: Parameters<typeof gesteDe>[0]; refus: RaisonDuRefus | null }) => ({ id, nom, effet: effet ?? effetDe(id), refus: humanizeRefus(g.refus, cat), jeu: gesteDe(g.geste) });
+    const mission = (id: string, nom: string, effet: string | null, g: { geste: Parameters<typeof gesteDe>[0]; refus: RaisonDuRefus | null }) => ({ id, nom, effet: effet ?? effetDe(id), issues: issuesDe(id, cat), refus: humanizeRefus(g.refus, cat), jeu: gesteDe(g.geste) });
     const heros = porteurParId(s, h.id)!;
     const parVerbe = h.activites.map((a) => ({
       nom: a.cible ? a.libelle : null, missions: a.gestes.filter((g) => g.geste.verbe !== NOM_DE_VERBE.changerDeCarriere).map((g) => mission(a.activite ?? a.id, a.cible ? avecCout(g.libelle, g.cout) : g.libelle, null, { ...g, refus: a.refus ?? g.refus })),
@@ -247,8 +267,8 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
     const cat = catalogueDu(apercu!.partie.etat());
     return (h.composition.find((c) => c.axe === 'activite')?.valeurs ?? []).map((v) => {
       const id = String(v.geste.args[2]);
-      const impossible = impossibles.get(`${h.id} ${id}`);
-      return { id, nom: avecCout(v.libelle, v.cout), effet: effetDe(id), refus: humanizeRefus(v.refus, cat) ?? impossible ?? null, jeu: gesteDe(v.geste), ...(impossible || v.refus?.motif === 'bourseInsuffisante' ? { manque: true } : {}) };
+      const impossible = impossibles.get(h.id)?.get(id);
+      return { id, nom: avecCout(v.libelle, v.cout), effet: effetDe(id), issues: issuesDe(id, cat), refus: humanizeRefus(v.refus, cat) ?? impossible ?? null, jeu: gesteDe(v.geste), ...(impossible || v.refus?.motif === 'bourseInsuffisante' ? { manque: true } : {}) };
     });
   };
   /** Une mission fermée ne se montre que si elle dit ce qui manque au joueur : l'argent, ou de quoi la compléter. */
@@ -263,22 +283,25 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
   }
   /** Le choix qui attend le membre `h` et s'ouvre à lui. */
   const choixLibre = (h: HerosDInterlude) => h.composition.find((c) => c.axe !== 'activite' && !c.valeurs.some((v) => v.choisie) && c.valeurs.some((v) => !v.refus));
-  /** Confie au membre `id` la mission du geste `jeu` ; ce que nul choix ouvert ne complète se ferme, et sa mission d'avant lui reste. */
-  function confier(id: string, jeu: Geste): void {
-    const avant = ordres.get(id);
-    composer(id, jeu);
-    const h = vue().heros.find((x) => x.id === id)!;
-    if (!h.pratiquer?.refus || choixLibre(h)) return;
-    const ferme = h.composition.find((c) => c.axe !== 'activite' && !c.valeurs.some((v) => v.choisie))?.valeurs.find((v) => v.refus)?.refus;
-    impossibles.set(`${id} ${jeu.args[2]}`, humanizeRefus(ferme ?? h.pratiquer.refus, catalogueDu(etat()))!);
-    ordres.delete(id);
-    if (avant?.direct) ordres.set(id, avant);
-    else for (const x of avant?.compose ?? []) composer(id, x);
+  /** Essaie une fois chaque mission ouverte au membre `id` : ce que nul choix ouvert ne complète se ferme avant qu'il ne la choisisse, et la sienne lui reste. */
+  function eprouver(id: string): void {
+    if (impossibles.has(id)) return;
+    const avant = ordres.get(id), fermees = new Map<string, string>();
+    const cat = catalogueDu(etat());
+    for (const m of composees(participantDeLInterlude(apercu!.partie.etat(), id)!)) {
+      if (m.refus !== null || avant?.compose[0]?.args[2] === m.id || jouerEnApercu(m.jeu) !== null) continue;
+      const h = participantDeLInterlude(apercu!.partie.etat(), id)!;
+      if (!h.pratiquer?.refus || choixLibre(h) || h.composition.some((c) => c.quantite)) continue;
+      const ferme = h.composition.find((c) => c.axe !== 'activite' && !c.valeurs.some((v) => v.choisie))?.valeurs.find((v) => v.refus)?.refus;
+      fermees.set(m.id, humanizeRefus(ferme ?? h.pratiquer.refus, cat)!);
+    }
+    impossibles.set(id, fermees);
+    for (const x of avant?.compose ?? []) jouerEnApercu(x);
   }
   /** Précise la mission du membre `id` par la première valeur ouverte de chaque choix qui l'attend ; `false` : elle ne se complète pas ainsi. */
   function completer(id: string): boolean {
     for (let n = 0; n < 8; n++) {
-      const h = vue().heros.find((x) => x.id === id)!;
+      const h = participantDeLInterlude(apercu!.partie.etat(), id)!;
       if (h.pratiquer?.refus === null) return true;
       const libre = choixLibre(h);
       if (!libre) return false;
@@ -314,10 +337,7 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
     };
     if (!apercu.partie.etat().interlude) ouvrirLInterlude(apercu, null);
     jouerLesGestesAttendus(apercu, [], { choisir: choisirSansJoueur }, (s) => (fenetreDuJeu(s)?.cle === 'interlude' ? true : null));
-    if (apercu.partie.etat().interlude?.phase === 'achats') {
-      achats = achatsDe();
-      jouerEnApercu(VALIDER);
-    }
+    if (apercu.partie.etat().interlude?.phase === 'achats') jouerEnApercu(VALIDER);
     for (const h of vue().heros) {
       const donnes = ordres.get(h.id);
       ordres.delete(h.id);
@@ -325,13 +345,6 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
       else for (const jeu of donnes?.compose ?? []) composer(h.id, jeu);
       if (!ordres.has(h.id) && h.restantes > 0) preremplir(h);
     }
-  }
-  let achats: Omit<MissionEnVue, 'tenue'>[] = [];
-  /** Les offres que l'interlude est seul à ouvrir, hors de ce que le lieu offre déjà. */
-  function achatsDe(): typeof achats {
-    const cat = catalogueDu(etat());
-    const dejaLa = new Set(offresDuLieu(etat()).map((x) => x.id));
-    return (vue().achats ?? []).filter((a) => !dejaLa.has(a.id)).map((a) => ({ id: a.id, nom: avecCout(a.libelle, a.cout), effet: null, refus: humanizeRefus(a.refus, cat), jeu: gesteDe(a.geste) })).filter(seMontre);
   }
 
   const missionDe = (h: HerosDInterlude): MembreEnSemaine['mission'] => {
@@ -351,21 +364,22 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
     /** La semaine telle qu'elle se présente, et ce qui s'offre aux membres `ids`. */
     enVue(ids: readonly string[]): SemaineEnVue {
       relire();
+      for (const id of ids) if (vue().heros.some((h) => h.id === id && h.restantes > 0)) eprouver(id);
       const s = etat(), cat = catalogueDu(s), v = vue();
       const bande = new Map(bandeEnScene(s).map((m) => [m.id, m]));
       const membres = v.heros.map((h): MembreEnSemaine => {
         const porteur = porteurParId(s, h.id) ?? porteurParId(apercu!.partie.etat(), h.id)!;
-        const membre = bande.get(h.id) ?? { rang: undefined, id: h.id, nom: h.nom, vie: [porteur.wounds.current, porteur.wounds.max] as [number, number], etats: [], bete: activitesDeLaBete(porteur, cat) !== undefined, troupe: null, charge: chargeDuMembre(porteur, cat) };
-        return { ...membre, px: porteur.xp ?? 0, mission: missionDe(h) };
+        const membre = bande.get(h.id) ?? { rang: undefined, id: h.id, nom: h.nom, vie: [porteur.wounds.current, porteur.wounds.max] as [number, number], etats: [], bete: activitesDeLaBete(porteur, cat) !== undefined, troupe: null, charge: chargeDuMembre(porteur, cat), px: porteur.xp ?? 0 };
+        return { ...membre, mission: missionDe(h) };
       }).sort((a, b) => [...bande.keys()].indexOf(a.id) - [...bande.keys()].indexOf(b.id));
       const [meneurs, hommes] = enTeteEtSuite(membres);
       const choisis = v.heros.filter((h) => ids.includes(h.id));
       const [premier] = choisis;
       const tenues = new Set(membres.filter((m) => ids.includes(m.id)).map((m) => m.mission?.id));
-      const tenir = (m: Omit<MissionEnVue, 'tenue'>): MissionEnVue => ({ id: m.id, nom: m.nom, effet: m.effet, refus: m.refus, jeu: m.jeu, tenue: tenues.size === 1 && (tenues.has(m.id) || tenues.has(cle(auNomDe(m.jeu, ids, '')))) });
+      const tenir = (m: Omit<MissionEnVue, 'tenue'>): MissionEnVue => ({ id: m.id, nom: m.nom, effet: m.effet, issues: m.issues, refus: m.refus, jeu: m.jeu, tenue: tenues.size === 1 && (tenues.has(m.id) || tenues.has(cle(auNomDe(m.jeu, ids, '')))) });
       const communes = (liste: (h: HerosDInterlude) => Omit<MissionEnVue, 'tenue'>[]): MissionEnVue[] => (premier && premier.restantes > 0 ? liste(premier).filter(seMontre).map(tenir) : []);
       const toutes = communes(composees), autres = premier ? directes(premier) : [];
-      const enAvant = [...communes(() => autres.filter((f) => f.nom === null).flatMap((f) => f.missions)), ...toutes.filter((m) => m.effet !== null)];
+      const enAvant = [...communes(() => autres.filter((f) => f.nom === null).flatMap((f) => f.missions)), ...toutes.filter((m) => m.effet !== null && !paie(m.id))];
       const restent = apercu!.partie.etat(), restants = new Set(bandeEnScene(restent).map((m) => m.id));
       const groupe = groupeEnScene(s), cout = coutDe(s);
       const manque = membres.find((m) => m.mission?.manque);
@@ -373,14 +387,13 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
       const suivi = choisis.every((h) => suitDOffice(porteurParId(s, h.id)!));
       return {
         ...enTete(s, v.semaines * joursParSemaine(cat)),
-        vivres: groupe.vivres, argent: groupe.argent, cout: toBrass(cout) > 0 ? t(repasPayes(s) ? 'ecran.semaine.cout' : 'ecran.semaine.gages', { prix: formatMoney(cout) }) : null,
-        meneurs, groupes: [...new Set(hommes.map((m) => m.mission?.id))].map((id) => hommes.filter((m) => m.mission?.id === id)), prets: groupeEnScene(restent).prets, alertes: [...alertesDe(s, membres, [...bande.values()].filter((m) => !restants.has(m.id)).map((m) => m.nom)), ...(v.gaspille ? [t('ecran.semaine.gaspille', { montant: formatMoney(v.gaspille) })] : []), ...echeancesDeLInterlude(v).map((e) => e.texte)], commencee: !!s.interlude,
-        auPassage: [...achats, ...v.depots.map((d) => ({ id: d.uid, nom: libelleDuDepot(d), effet: t('ecran.semaine.retirer'), refus: humanizeRefus(d.refus, cat), jeu: gesteDe(d.geste) }))]
-          .map((m) => ({ ...m, tenue: auPassage.has(cle(m.jeu)) })),
+        vivres: groupe.vivres, argent: groupe.argent, cout: toBrass(cout) > 0 ? [t(repasPayes(s) ? 'ecran.semaine.cout' : 'ecran.semaine.gages', { prix: formatMoney(cout) }), ...(toBrass(groupe.argent) >= toBrass(cout) ? [t('ecran.semaine.restera', { reste: formatMoney(fromBrass(toBrass(groupe.argent) - toBrass(cout))) })] : [])].join(' · ') : null,
+        meneurs, groupes: [...new Set(hommes.map((m) => m.mission?.id))].map((id) => hommes.filter((m) => m.mission?.id === id)), prets: groupe.prets, alertes: [...alertesDe(s, membres, [...bande.values()].filter((m) => !restants.has(m.id)).map((m) => m.nom)), ...(v.gaspille ? [t('ecran.semaine.gaspille', { montant: formatMoney(v.gaspille) })] : []), ...echeancesDeLInterlude(v).map((e) => e.texte)], commencee: !!s.interlude,
+        depots: v.depots.map((d) => ({ id: d.uid, nom: libelleDuDepot(d), effet: t('ecran.semaine.retirer'), issues: [], refus: humanizeRefus(d.refus, cat), jeu: gesteDe(d.geste), tenue: retraits.has(cle(gesteDe(d.geste))) })),
         choix: {
           guerison: guerisonDe(s, choisis.map((h) => porteurParId(s, h.id)!), cat),
           missions: enAvant,
-          familles: [{ nom: t('ecran.semaine.autres'), missions: toutes.filter((m) => m.effet === null) }, ...autres.flatMap((f) => (f.nom === null ? [] : [{ nom: f.nom, missions: communes(() => f.missions) }]))].filter((f) => f.missions.length),
+          familles: [{ nom: t('ecran.semaine.argent'), missions: toutes.filter((m) => paie(m.id)) }, { nom: t('ecran.semaine.autres'), missions: toutes.filter((m) => m.effet === null) }, ...autres.flatMap((f) => (f.nom === null ? [] : [{ nom: f.nom, missions: communes(() => f.missions) }]))].filter((f) => f.missions.length),
           precisions: premier && !ordres.get(premier.id)?.direct && tenues.size === 1 && membres.some((m) => m.id === premier.id && m.mission) ? compositionDeLInterlude(apercu!.partie.etat(), { ...premier, composition: premier.composition.filter((c) => c.axe !== 'activite') }) : [],
           banque: ids.length === 1 && premier ? depotDeLInterlude(apercu!.partie.etat(), premier) : [],
           plan: planifie ? { suivi, jeux: choisis.map((h) => gesteDe({ verbe: NOM_DE_VERBE.fixerLaProgression, args: [h.id, !suivi] })) } : null,
@@ -388,21 +401,20 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
         refus: manque ? t('ecran.semaine.manque', { nom: manque.nom, raison: manque.mission!.manque! }) : null,
       };
     },
-    /** Prend le geste `jeu` pour les membres `ids` s'il est de la semaine : leur mission, ce qui la précise, ou ce que la bande prend au passage. */
+    /** Prend le geste `jeu` pour les membres `ids` s'il est de la semaine : leur mission, ce qui la précise, ou un dépôt à reprendre. */
     prendre(jeu: Jeu, ids: readonly string[]): boolean {
       if (!('type' in jeu)) return false;
       relire();
       const v = vue(), geste = jeu as Geste;
-      if (v.depots.some((d) => cle(gesteDe(d.geste)) === cle(jeu)) || achats.some((a) => cle(a.jeu) === cle(jeu))) {
-        if (!auPassage.delete(cle(jeu))) auPassage.set(cle(jeu), geste);
+      if (v.depots.some((d) => cle(gesteDe(d.geste)) === cle(jeu))) {
+        if (!retraits.delete(cle(jeu))) retraits.set(cle(jeu), geste);
         return true;
       }
       for (const id of ids) {
         const h = v.heros.find((x) => x.id === id), sien = auNomDe(geste, ids, id);
         if (!h) continue;
         if (estDuChoix(geste)) {
-          if (sien.args[1] === 'activite') confier(id, sien);
-          else composer(id, sien);
+          composer(id, sien);
           continue;
         }
         const directe = directes(h).flatMap((f) => f.missions).find((m) => cle(m.jeu) === cle(sien));
@@ -432,10 +444,10 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
           fermer();
           return true;
         }
-        const passage = [...auPassage].find(([, jeu]) => (s.interlude!.phase === 'achats') === (jeu.type === NOM_DE_VERBE.prendreLOffre));
-        if (passage) {
-          auPassage.delete(passage[0]);
-          jouer(passage[1]);
+        const [retrait] = s.interlude.phase === 'achats' ? [] : retraits;
+        if (retrait) {
+          retraits.delete(retrait[0]);
+          jouer(retrait[1]);
           continue;
         }
         const [suivant] = s.interlude.phase === 'achats' ? [] : ordres;

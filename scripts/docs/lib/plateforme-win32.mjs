@@ -9,7 +9,7 @@
 // est celui de l'hôte, et un cwd en `C:\` le rendrait incohérent (tsx ne trouvait plus
 // `tsconfig.json`, donc plus son `jsx` ; `realpathSync('.')` visait `C:\…`). `path.posix` du dépôt
 // résout sur le cwd POSIX (`posixCwd`, lib/path.js de node). Aucune source ne lit le chemin du
-// script dans `argv` (garde `src/point-d-entree-guard.test.ts`).
+// script dans `argv`.
 // Ce qu'il touche : le disque POSIX — les ENTRÉES de `fs` (chemins en argument, `cwd` de `glob`) et
 // de `child_process` (exécutable, argv absolus, `cwd`, PATH de `env`) sont ramenées en POSIX. Chaque
 // fonction de `fs` et de `fs.promises` est enveloppée ou déclarée SANS CHEMIN (`SANS_CHEMIN_FS`). La

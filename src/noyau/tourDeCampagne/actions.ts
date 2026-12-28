@@ -29,7 +29,7 @@ import { campDe } from '../camps';
 import { suivreLesAccords } from '../accords';
 import { menerLaDiplomatie } from '../diplomatieDeLIA';
 import { compterLesEntentes } from '../ententes';
-import { choixDeLEtape } from '../croisement';
+import { choixDeLEtape, litLaReponse, reponsesALAlliance, croisementAuLieu } from '../croisement';
 import { bandesVuesNotees } from '../vueDesBandes';
 import { partirEnEclaireur } from '../eclaireurs';
 import { rangerLesBandes } from '../lieutenants';
@@ -39,7 +39,7 @@ import { retenirLaTroupe, solderLesTroupes } from '../soldeDesTroupes';
 import { ordonnerLesTravaux } from '../travauxDuLieu';
 import { battleOutcome, clampMight, mightReduction } from '../../engine/massBattle';
 import { renvoyerLesCandidats, donnerLesOrdresDeLIA, revelerEtPartir, traverserLaVille } from './executionDesOrdres';
-import { aSonCamp, poserLesRencontres, denouerLeCroisement, unLieuAttend, rapporterLeLieu } from './deroule';
+import { aSonCamp, poserLesRencontres, denouerLeCroisement, unLieuAttend, rapporterLeLieu, choixDuCroisement } from './deroule';
 import { gagner, refusDePasserChezSoi, refusDEnvoyerUnEclaireur, cederLaPlace, fuirAuLieuVoisin, cloreLeTour, passerAuTourSuivant } from './cloture';
 import {
   reprendreLeTour,
@@ -170,12 +170,17 @@ export const TABLES = {
       return undefined;
     },
     /** Le choix d'une bande à un croisement (`ouvrirLesCroisements`) : à la dernière étape de son lieu, tous connus, il se dénoue
-     *  (`denouerLeCroisement`). MyEdO/game#7875 */
+     *  (`denouerLeCroisement`), une fois lue la réponse à chaque alliance proposée (`reponsesALAlliance`). MyEdO/game#7875 */
     croisement: (get, set, step, _hero, ctx) => {
       const lieu = garanti(step.meta?.lieu, step.id, 'lieu du croisement');
       const duLieu = (e: typeof step) => e.kind === 'croisement' && e.meta?.lieu === lieu;
       if (ctx.steps.slice(ctx.index + 1).some(duLieu)) return undefined;
       const choisis = new Map(ctx.steps.slice(0, ctx.index + 1).filter(duLieu).map((e) => [garanti(e.meta?.compagnies, e.id, 'bande du croisement')[0], choixDeLEtape(e)]));
+      if (!litLaReponse(step)) {
+        const x = garanti(croisementAuLieu(get(), lieu, step.meta?.allies), lieu, 'croisement du lieu');
+        const reponses = reponsesALAlliance(get(), x, choixDuCroisement(get, set, x, choisis, step.meta?.allies !== undefined));
+        if (reponses.length) return { insert: reponses };
+      }
       denouerLeCroisement(get, set, lieu, choisis, step.meta?.allies);
       return undefined;
     },
@@ -205,7 +210,7 @@ export const TABLES = {
     /** Le départ du tour (`lancerLeTour`) — verbe de CLÔTURE (#1508) : tant qu'une séquence attend, il s'y confie. MyEdO/game#5325 */
     lancerLeTour: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : lancerLeTour(get, set)),
     /** Les rixes du tour, puis sa clôture (`cloreApresLesRixes`) — verbe de CLÔTURE (#1508). MyEdO/game#7194 */
-    cloreApresLesRixes: (get, set) => cloreApresLesRixes(get, set),
+    cloreApresLesRixes: (get, set, { morts }) => cloreApresLesRixes(get, set, morts),
     /** La clôture du tour après ses bras de fer (`cloreApresLesBrasDeFer`) et sa justice (`jugerLeTour`) — verbe de
      *  CLÔTURE (#1508) : tant qu'une séquence attend, elle s'y confie. MyEdO/game#7191 ; MyEdO/game#7420 */
     cloreLeTour: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : cloreLeTour(get, set)),

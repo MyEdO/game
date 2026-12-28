@@ -204,17 +204,18 @@ function reponseEnScene(s: Partie, r: ReponseDuNoyau, cat: Catalogue): ReponseEn
   };
 }
 
-/** Les gestes de chaque sujet, au début de leur id ; `test` : ceux seulement qu'un Test décide. */
-const SUJETS: readonly { sujet: SujetDeConversation; de: readonly string[]; test?: true }[] = [
-  { sujet: 'place', de: ['sommer/'], test: true }, { sujet: 'reddition', de: ['rendre/'] }, { sujet: 'autre', de: ['proposer', 'present', 'denoncer', 'trahir'] }, { sujet: 'recrues', de: [] },
+/** Les gestes de chaque sujet, au début de leur id ; `test` : ceux seulement qu'un Test décide ; `page` : il s'aborde même pour une seule réponse, sur
+ *  sa page. */
+const SUJETS: readonly { sujet: SujetDeConversation; de: readonly string[]; test?: true; page?: true }[] = [
+  { sujet: 'place', de: ['sommer/'], test: true }, { sujet: 'reddition', de: ['rendre/'] }, { sujet: 'autre', de: ['proposer', 'present', 'denoncer', 'trahir'] }, { sujet: 'recrues', de: [], page: true },
 ];
 
 const sujetDe = (g: GesteDuService): SujetDeConversation | undefined => SUJETS.find((x) => x.de.some((debut) => g.id.startsWith(debut)) && (!x.test || g.test))?.sujet;
 
 /** La conversation `c` telle qu'elle s'ouvre : d'abord ce qui presse et chaque sujet à aborder ; `ouvert`, les réponses de ce sujet seul, puis de quoi en
- *  revenir. Un sujet à une réponse la donne tout de suite. PUR. MyEdO/game#7712 */
+ *  revenir. Un sujet à une réponse la donne tout de suite, sauf s'il a sa page. PUR. MyEdO/game#7712 */
 export function conversationParSujet(c: NonNullable<EnScene['conversation']>, ouvert: SujetDeConversation | null): NonNullable<EnScene['conversation']> {
-  const ranges = SUJETS.filter(({ sujet }) => c.reponses.filter((r) => r.sujet === sujet).length > 1).map((x) => x.sujet);
+  const ranges = SUJETS.filter(({ sujet, page }) => c.reponses.filter((r) => r.sujet === sujet).length > (page ? 0 : 1)).map((x) => x.sujet);
   const aborder = (sujet: SujetDeConversation | null, texte: string): ReponseEnScene => ({ id: `sujet/${sujet ?? 'revenir'}`, texte, marques: [], note: null, refus: null, jeu: { sujet } });
   if (ouvert && ranges.includes(ouvert)) return {
     ...c, replique: t(`ecran.enScene.sujet.${ouvert}.replique`), reponses: [...c.reponses.filter((r) => r.sujet === ouvert), aborder(null, t('ecran.enScene.sujet.revenir'))],
@@ -432,12 +433,12 @@ function siteEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
 const membreEnScene = (h: Combatant, rangs: ReturnType<typeof rangsDeLaBande>): EnScene['equipe'][number] => ({ rang: rangs(h.id), id: h.id, nom: h.label, vie: [h.wounds.current, h.wounds.max], etats: h.dead ? [t('ecran.mort')] : h.conditions.map((e) => (e.value > 1 ? `${conditionLabel(e.id)} ×${e.value}` : conditionLabel(e.id))) });
 
 /** Un membre de la bande et sa troupe : les membres sans rang d'un même profil, une créature du bestiaire ou une Carrière ;
- *  `null` à qui a un rang, ou partout sans rangs ; `bete`, une bête que son Trait borne (`activitesDeLaBete`) ; et sa charge. */
-export type MembreDeLaBande = EnScene['equipe'][number] & { bete: boolean; troupe: string | null; charge: ChargeDuMembre };
+ *  `null` à qui a un rang, ou partout sans rangs ; `bete`, une bête que son Trait borne (`activitesDeLaBete`) ; sa charge, et ses PX à dépenser. */
+export type MembreDeLaBande = EnScene['equipe'][number] & { bete: boolean; troupe: string | null; charge: ChargeDuMembre; px: number };
 /** Les héros `heros` autour de leur chef : lui, ses lieutenants, puis ses troupes, chacune d'un tenant. MyEdO/game#7875 */
 function rangesEnBande(s: Partie, heros: readonly Combatant[]): { h: Combatant; membre: MembreDeLaBande }[] {
   const rangs = rangsDeLaBande(s, s.compagnieDuGroupe), cat = catalogueDu(s);
-  const bande = heros.map((h) => ({ h, membre: { ...membreEnScene(h, rangs), bete: activitesDeLaBete(h, cat) !== undefined, charge: chargeDuMembre(h, cat), troupe: rangs(h.id) || !s.reglageDuTour?.lieutenants ? null : h.creatureId ?? `${h.species}/${h.career}` } }));
+  const bande = heros.map((h) => ({ h, membre: { ...membreEnScene(h, rangs), bete: activitesDeLaBete(h, cat) !== undefined, charge: chargeDuMembre(h, cat), px: h.xp ?? 0, troupe: rangs(h.id) || !s.reglageDuTour?.lieutenants ? null : h.creatureId ?? `${h.species}/${h.career}` } }));
   const troupes = [...new Set(bande.map(({ membre }) => membre.troupe))];
   const place = ({ membre: m }: (typeof bande)[number]) => (m.rang === 'chef' ? -2 : m.rang ? -1 : troupes.indexOf(m.troupe));
   return bande.sort((x, y) => place(x) - place(y));

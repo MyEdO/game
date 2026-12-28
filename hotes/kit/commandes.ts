@@ -8,6 +8,8 @@ export const COMMANDES = {
   suivant: { touche: 'Q', nom: 'Autre', usage: 'à la fiche, passer au membre suivant' },
   donner: { touche: 'D', nom: 'Donner un objet', usage: 'à la page de la compagnie, donner un objet de celui que l’on a choisi' },
   repartir: { touche: 'S', nom: 'Répartir la charge', usage: 'à la page de la compagnie, passer aux moins chargés ce qui déborde des sacs' },
+  chef: { touche: 'M', nom: 'Nommer chef', usage: 'à la page de la compagnie, confier la bande à celui que l’on a choisi' },
+  lieutenant: { touche: 'L', nom: 'Nommer lieutenant', usage: 'à la page de la compagnie, donner ou retirer ce rang à celui que l’on a choisi' },
   renvoyer: { touche: 'R', nom: 'Renvoyer', usage: 'à la page de la compagnie, se séparer de celui que l’on a choisi' },
   nuit: { touche: 'N', nom: 'Passer la nuit', usage: 'dormir sur place et guérir un peu' },
   noms: { touche: 'V', nom: 'Noms', usage: 'montrer ou cacher tous les noms autour de vous' },

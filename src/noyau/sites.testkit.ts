@@ -43,6 +43,8 @@ export const FOUILLES = {
   dePiste: 'fouille-fixture-de-piste',
 } as const;
 
+/** La gravure de la rangée profanée. */
+export const GRAVURE = 'fouille-filon';
 export const OBJETS = { or: 'objet-fixture-or', stele: 'objet-fixture-stele', plaque: 'objet-fixture-plaque' };
 export const CONSEQUENCES = { or: 'regle-fixture-or', stele: 'regle-fixture-stele', plaque: 'regle-fixture-plaque' } as const;
 /** La règle des défenses et du butin que chaque fouille désigne. */
@@ -99,7 +101,7 @@ export function poserLaTableDesSites(gardes = false): void {
   poserLeDataset('activities', (livre) => [...livre, ...ACTIVITES]);
   poserLeDataset('trappings', (livre) => [...livre, objet(OBJETS.or, CONSEQUENCES.or), objet(OBJETS.stele, CONSEQUENCES.stele), objet(OBJETS.plaque, CONSEQUENCES.plaque)] as typeof livre);
   poserLesRangees(() => [
-    { id: RANGEES.profanee, min: 1, max: 25, label: 'Profanée', descRef: ADRESSE, fouilles: [FOUILLES.sansTest, ...obstacles] },
+    { id: RANGEES.profanee, min: 1, max: 25, label: 'Profanée', gravure: GRAVURE, descRef: ADRESSE, fouilles: [FOUILLES.sansTest, ...obstacles] },
     { id: RANGEES.ensevelie, min: 26, max: 50, label: 'Ensevelie', descRef: ADRESSE, fouilles: [FOUILLES.aTest] },
     { id: RANGEES.piste, min: 51, max: 75, label: 'Piste', descRef: ADRESSE, fouilles: [FOUILLES.dePiste], surPiste: true },
     { id: RANGEES.vivante, min: 76, max: null, label: 'Vivante', descRef: ADRESSE, fouilles: [FOUILLES.defense, FOUILLES.aTestRepetable], repetable: true },

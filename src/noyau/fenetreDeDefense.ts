@@ -15,6 +15,7 @@ import { avantageDiffere, coupDApresLElan, spendableAdvantage } from './combat/a
 import type { FaitApplique } from '../engine/faits';
 import { cibleDeLaDefense, defenseEnCours, defenseSubOf, parryWeaponOf } from './combat/oppositionDuCoup';
 import { ligneDeDefense } from './combat/apercu';
+import type { RollLineParts } from './ligneDeJet';
 import { faitsAuJet } from './combat/critique';
 import { difficultyText } from './difficultyText';
 import { DEFENSE_LABEL, coupAApplique, coupAuJet, defenseRenoncable, type DefenseMode, type ModeDeDefenseArmee } from '../engine/combat';
@@ -45,7 +46,7 @@ type Reaction = ReglagesDuJet['cascade']['reaction'];
 
 /** La réaction de la Défense : chaque mode offert porte la cible de son jet (`ligneDeDefense`), réglé comme le réglage
  *  `cascade.reaction` le pose ; `null` pour qui renonce à s'opposer. */
-export type ChoixDeReaction = Omit<ChoixNomme<Reaction>, 'options'> & { options: (ChoixNomme<Reaction>['options'][number] & { cible: number | null })[] };
+export type ChoixDeReaction = Omit<ChoixNomme<Reaction>, 'options'> & { options: (ChoixNomme<Reaction>['options'][number] & { cible: number | null; sources?: RollLineParts['sources'] })[] };
 
 /** La fenêtre de la Défense : ses combattants par id, l'arme de l'attaque, le Test de la réaction, et ses choix (l'arme
  *  de parade : `null` hors d'une parade à plusieurs armes ; Porte-Bouclier : `null` hors d'une parade qui la coûte ;
@@ -109,9 +110,10 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
     mode, parryWeapon: parade, vsWeapon: pd.weapon, defenseEnv: pd.defenseEnv,
     sub: defenseSubOf(s, defenseur, { ...pd, mode, competenceSubstituee: competence }),
   }, cat);
+  const auDe = (l: RollLineParts) => ({ cible: seuilDeReussite(l, undefined, cat), ...(l.sources?.length ? { sources: l.sources } : {}) });
   const reactions: ChoixDeReaction['options'] = [
-    ...(['parade', 'esquive'] as const).filter(ouvert).map((m) => ({ valeur: m, libelle: DEFENSE_LABEL[m], cible: seuilDeReussite(ligneDu(m), undefined, cat) })),
-    ...substituees.map(({ valeur, libelle, competence }) => ({ valeur, libelle, cible: seuilDeReussite(ligneDu('substituee', competence), undefined, cat) })),
+    ...(['parade', 'esquive'] as const).filter(ouvert).map((m) => ({ valeur: m, libelle: DEFENSE_LABEL[m], ...auDe(ligneDu(m)) })),
+    ...substituees.map(({ valeur, libelle, competence }) => ({ valeur, libelle, ...auDe(ligneDu('substituee', competence)) })),
     ...(pd.cibleId === undefined && defenseRenoncable(cat) ? [{ valeur: 'renoncement' as const, libelle: t('valeur.renoncement'), cible: null }] : []), // CRB 036 l.187
   ];
   const choix = <V extends string | boolean>(reglage: ReglageDu<'cascade'>, choisie: V | null, options: ChoixNomme<V>['options'], libelle = libelleDuReglage('cascade', reglage, cat)): ChoixNomme<V> => ({ geste: gesteDuReglage('cascade', reglage), libelle, choisie, options });

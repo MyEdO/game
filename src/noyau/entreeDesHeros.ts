@@ -112,7 +112,7 @@ export function faireEntrerLaReserve(get: Get, battle: BattleState): EntreeDuJou
     if (c.pos) placeCombatant(c, scene, c.pos, cat);
     inscrireEnBataille(battle, c);
   }
-  battle.scenario = { ...battle.scenario!, reserve: undefined };
+  battle.scenario = { ...battle.scenario!, reserve: undefined, renforce: camp };
   for (const c of heros) if (c.pos) s.orienterSelonLeChemin(c.id, [c.pos, reserve.cible]);
   return [...sortie, entreeDeJalon({ flux: 'combat', moment: 'reserve', camp: reserve.camp, membres: heros.map((c) => ({ id: c.id, nom: nomDe(c) })) })];
 }

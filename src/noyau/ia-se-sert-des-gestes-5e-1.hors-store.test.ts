@@ -6,4 +6,4 @@ import { scenario as belierPorte } from '../scenes/test-scenarios/42-belier-port
 import { scenario as duelNaval } from '../scenes/test-scenarios/duel-naval';
 import { suiteDesGestes } from './iaDuContenu.suites.testkit';
 
-suiteDesGestes(import.meta.url, '5e', false, { duelNaval, belierPorte });
+suiteDesGestes(import.meta.url, '5e', { duelNaval, belierPorte });

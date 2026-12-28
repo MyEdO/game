@@ -390,21 +390,22 @@ export function apercuDuGeste(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, acti
   return previewAttack(get, attaquant, target, undefined, { weaponUid: option.weaponUid, weapon });
 }
 
-/**
- * L'aperçu d'attaque de l'aperçu tap-1 ARMÉ (`battle.preview`) — MÊME chemin que le réticule (option armée, arme
- * épinglée, case d'arrivée). `undefined` hors aperçu à cible ou hors Test d'arme (`gesteAuTestDArme`).
- */
-export function apercuDuPreview(get: Get<Jeu & Partial<CatalogueDeLaPartie>>): AttackPreview | undefined {
+/** L'aperçu de l'attaque armée de l'actif sur le combattant `cible` — MÊME chemin que le réticule (option armée, arme
+ *  épinglée), porté de `dest`. `undefined` sans attaque armée ou hors Test d'arme (`gesteAuTestDArme`). */
+export function apercuSurLaCible(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, cible: string, dest?: Pt): AttackPreview | undefined {
   const s = get();
-  const battle = s.battle;
-  const pv = battle?.preview;
-  if (!battle || !pv || !('targetId' in pv)) return undefined;
-  const active = activeCombatant(battle);
-  const target = inBattleId(battle, pv.targetId);
+  const { battle } = s;
+  const active = battle && activeCombatant(battle), target = battle && inBattleId(battle, cible);
   if (!active || !target) return undefined;
   const option = selectedAttackOption(s.scene, active, battle, catalogueDu(s));
   if (!option || !gesteAuTestDArme(get, active, target, option)) return undefined;
-  return apercuDuGeste(get, active, target, option, 'dest' in pv ? pv.dest : undefined);
+  return apercuDuGeste(get, active, target, option, dest);
+}
+
+/** L'aperçu d'attaque de l'aperçu tap-1 ARMÉ (`battle.preview`), de sa case d'arrivée ; `undefined` hors aperçu à cible. */
+export function apercuDuPreview(get: Get<Jeu & Partial<CatalogueDeLaPartie>>): AttackPreview | undefined {
+  const pv = get().battle?.preview;
+  return pv && 'targetId' in pv ? apercuSurLaCible(get, pv.targetId, 'dest' in pv ? pv.dest : undefined) : undefined;
 }
 
 /** La ligne du couvert de la cible qu'un aperçu d'attaque applique (`attackEnv`), telle quelle ; `null` sans couvert. */

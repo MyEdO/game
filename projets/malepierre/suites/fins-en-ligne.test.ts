@@ -37,7 +37,7 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
   };
   const etats = (j: Joueur) => j.sieges().filter((s) => s.length === 3).map((s) => s[2]);
 
-  it('l’hôte anéanti en semaine 2 lit sa fin et tient le monde ; ses deux invités jouent encore deux semaines, puis chacun lit la sienne, l’un vainqueur', async () => {
+  it('l’hôte anéanti en semaine 1 lit sa fin et tient le monde ; ses deux invités jouent encore deux semaines, puis chacun lit la sienne, l’un vainqueur', async () => {
     const relais = relaisFactice(lire);
     const marc = joueur(relais, 'Marc', 0), anna = joueur(relais, 'Anna', 1), carl = joueur(relais, 'Carl', 2);
     await marc.heberger();
@@ -54,21 +54,18 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
     }
     await marc.presser(t('ecran.fondation.entrer'));
     const invites = [anna, carl];
-    for (const j of [anna, carl, marc]) await j.ordonner();
-    for (const j of [marc, anna, carl]) await j.mener();
-
     for (const j of invites) await j.ordonner();
     aneantir(monde(), MORDHEIM);
     await lireSaFin(PERDUE, marc, anna, carl);
     for (const j of invites) await j.mener();
-    expect([marc.titre(), etats(marc)]).toEqual([t('ecran.table.semaine', { n: 3 }), [t('ecran.table.fini'), t('ecran.table.joue'), t('ecran.table.joue')]]);
+    expect([marc.titre(), etats(marc)]).toEqual([t('ecran.table.semaine', { n: 2 }), [t('ecran.table.fini'), t('ecran.table.joue'), t('ecran.table.joue')]]);
     expect(marc.tous('.gestes-de-la-table button').map((b) => b.textContent), 'aucune semaine à jouer').toEqual([]);
 
     await anna.ordonner();
     expect(anna.dit()).toContain(t('ecran.table.finiePour', { noms: 'Marc' }));
     await carl.ordonner();
     for (const j of invites) await j.mener();
-    expect([marc.titre(), ...invites.map((j) => j.$(AUX_ORDRES) !== null)], 'la semaine 4 chez chaque invité, l’hôte à la table').toEqual([t('ecran.table.semaine', { n: 4 }), true, true]);
+    expect([marc.titre(), ...invites.map((j) => j.$(AUX_ORDRES) !== null)], 'la semaine 3 chez chaque invité, l’hôte à la table').toEqual([t('ecran.table.semaine', { n: 3 }), true, true]);
 
     await anna.ordonner();
     changer(monde(), (s) => {

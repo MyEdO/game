@@ -23,6 +23,7 @@ import type { GesteDeplacant } from './aretes';
 import type {
   IdDAffliction,
   IdDeCombattant,
+  IdDeCombattantAPlacer,
   IdDeHeros,
   IdDeMembre,
   IdDePatient,
@@ -358,6 +359,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  (`noyau/lieutenantsFlow.ts`). MyEdO/game#7875 */
   designerLeLieutenant: (herosPlaceId: IdDeHerosPlace) => void;
   retirerLeLieutenant: (herosPlaceId: IdDeHerosPlace) => void;
+  /** Place un combattant à son bord pendant la pause du premier Round d'une bataille à scénario ; refusé et dit par `refusDePlacer`
+   *  (`noyau/deploiement.ts`). MyEdO/game#7875 */
+  poserLeCombattant: (aPlacerId: IdDeCombattantAPlacer, vers: Pt) => void;
   /** Règle si un membre suit son plan d'office ou à la main (`noyau/progressionDOffice.ts`). MyEdO/game#7875 */
   fixerLaProgression: (herosPlaceId: IdDeHerosPlace, dOffice: boolean) => void;
   /** Loge un membre de la réserve de la compagnie du groupe au nœud `logement` de la carte de l'état, où le temps lui

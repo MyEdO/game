@@ -142,10 +142,13 @@ function distinctesParRef<T>(rangees: readonly T[], refDe: (rangee: T) => RefDes
   });
 }
 
-/** Les Compétences de carrière de la vue, celles des emplacements à désigner comprises, une fois chacune. */
+/** L'Augmentation de la rangée `r` s'offre-t-elle : de la carrière du porteur, ou toute rangée à qui n'en a pas. LDB 07 l.91 ; CRB 018 l.69 */
+const sOffre = (vue: VueDAvancement, r: { inCareer: boolean }): boolean => r.inCareer || !vue.career;
+
+/** Les Compétences de carrière de la vue (`sOffre`), celles des emplacements à désigner comprises, une fois chacune. */
 export function offresDeCompetence(vue: VueDAvancement) {
   return distinctesParRef([
-    ...vue.skills.filter((r) => r.inCareer).map((r) => ({
+    ...vue.skills.filter((r) => sOffre(vue, r)).map((r) => ({
       ref: r.skill, label: r.label, points: r.advances, cout: r.nextCost, caracteristique: r.characteristic,
       geste: r.geste, refus: r.refus, dansUnEmplacement: r.dansUnEmplacement,
     })),
@@ -178,8 +181,8 @@ export function designationsOffertes(vue: VueDAvancement, membreId: string) {
   };
 }
 
-/** Les Caractéristiques de carrière de la vue. */
-export const offresDeCarac = (vue: VueDAvancement): OffreDeCarac[] => vue.chars.filter((r) => r.inCareer).map((r) => ({
+/** Les Caractéristiques de carrière de la vue (`sOffre`). */
+export const offresDeCarac = (vue: VueDAvancement): OffreDeCarac[] => vue.chars.filter((r) => sOffre(vue, r)).map((r) => ({
   id: r.key, label: r.label, points: r.advances, cout: r.nextCost, geste: r.geste, refus: r.refus,
 }));
 

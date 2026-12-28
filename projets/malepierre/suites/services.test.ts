@@ -162,7 +162,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
     ['baraquements', 'forge', ['base', 'cuir-souple']], ['quartier-nain', 'armurerie', ['base', 'cuir-souple', 'mailles', 'plate']],
     ['artisans', 'ateliers', ['outils-et-necessaires', 'possessions-diverses']], ['receleurs', 'empoisonneuse', ['drogues-et-poisons']],
     ['temple-de-morr', 'herboristerie', ['herbes-et-potions']], ['roc', 'herboristerie', ['herbes-et-potions']], ['temple-de-sigmar', 'herboristerie', ['herbes-et-potions']],
-    ['marche', 'luxe', ['vetements-et-accessoires', 'escrime', 'livres-et-documents']], ['marchands', 'magasin', ['possessions-diverses']], ['marchands', 'etals', ['vetements-et-accessoires']],
+    ['marche', 'luxe', ['vetements-et-accessoires', 'escrime', 'livres-et-documents']], ['marchands', 'magasin', ['poudre-noire-et-ingenierie']], ['marchands', 'etals', ['cuir-souple', 'possessions-diverses']],
   ] as const;
 
   it.each(ETALS)('« %s », « %s » : ouvert à la bande qui tient le quartier, il vend ce que promet la table ; fermé sinon', (lieu, id, familles) => {

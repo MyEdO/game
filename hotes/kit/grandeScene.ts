@@ -7,14 +7,17 @@ import type { EnScene, MarcheurEnScene, MarqueDeReponse, ReponseEnScene } from '
 import type { fouilleEnScene, Trouvaille } from '../../src/hote/gainsEnScene';
 import { joue, type DessinsDeLHote } from './elements';
 import { esc } from './kit';
+import { momentDeScene } from './momentDeScene';
 import { enLigne } from './pages';
 import {
+  carteDeScene,
   appelDeScene,
   ligneDeScene,
   outilsDeScene,
   panneauDeScene,
   rondDeScene,
   vieDeScene,
+  type CarteDeScene,
   type GesteDeScene,
   type OutilDeScene,
   gainsDeScene,
@@ -33,6 +36,8 @@ export interface VueDeLaGrandeScene {
   pied: readonly OutilDeScene[];
   /** Ce qui mène au but : le départ vers son lieu, ce qu'il coûte, ou, sur place, qui aborder. */
   mener: (OutilDeScene & { precisions: readonly string[] }) | null;
+  /** Ce que la bande peut faire de sa semaine, vue de son camp : aller en ville, y rester. */
+  semaine: readonly CarteDeScene[];
   /** La fin d'un chapitre, le temps qu'on la lise : son titre, ce que le groupe a fait, le geste qui la ferme. */
   chapitre: { titre: string; faites: readonly string[]; suite: OutilDeScene } | null;
   /** Une fenêtre tient le pied de l'écran : le groupe, le lieu et les outils s'effacent. */
@@ -41,8 +46,8 @@ export interface VueDeLaGrandeScene {
   nouvelles: readonly string[];
   /** Ce que l'un des siens vient de trouver au site où le groupe est entré. */
   trouvaille: Trouvaille | null;
-  /** La fouille de la semaine, le temps qu'on la lise : son lieu, ce qu'il était devenu, ce qu'on y a pris, le geste qui la ferme. */
-  fouille: (Omit<NonNullable<ReturnType<typeof fouilleEnScene>>, 'lieu'> & { lieu: string; suite: OutilDeScene }) | null;
+  /** La fouille de la semaine, le temps qu'on la lise : son lieu, la bataille qu'elle suit (`apres`), ce qu'il était devenu et sa gravure, ce qu'on y a pris, le geste qui la ferme. */
+  fouille: (Omit<NonNullable<ReturnType<typeof fouilleEnScene>>, 'lieu'> & { lieu: string; apres: string | null; suite: OutilDeScene }) | null;
   refus: string | null;
   /** Le geste qui répond à ce refus. */
   remede?: GesteDeScene | null;
@@ -57,6 +62,9 @@ export const filDeLHistoire = ({ ambition, but }: Pick<EnScene, 'ambition' | 'bu
   ${but ? `<div class="gs-but">${esc(but.titre)}</div>${but.texte ? `<p class="gs-pourquoi">${esc(but.texte)}</p>` : ''}` : ''}
   ${mener ? appelDeScene({ ...mener, precision: mener.precisions.join(' · ') }) : ''}
 </div>` : '');
+
+/** Au-dessus de ce que la bande peut faire de sa semaine. */
+const QUE_FAIRE = 'Que fait la bande cette semaine ?';
 
 /** Le premier mot d'un nom, que porte le portrait ; sa bulle le dit entier. */
 const prenom = (nom: string): string => nom.split(' ')[0];
@@ -95,10 +103,9 @@ const finDeChapitre = ({ ambition, but }: EnScene, { titre, faites, suite }: Non
 }, d)}</div>`;
 
 /** Ce que la fouille de la semaine a donné. */
-const laFouille = ({ titre, lieu, dit, trouvaille, suite }: NonNullable<VueDeLaGrandeScene['fouille']>, d: DessinsDeLHote): string => `<div class="gs-chrome gs-devant gs-fenetre">${panneauDeScene({
-  titre, sousTitre: `La fouille · ${lieu}`, pied: appelDeScene(suite),
-  corps: `${dit ? `<p>${esc(dit)}</p>` : ''}${trouvaille ? trouve(trouvaille, d) : '<p>Vos gens repartent les mains vides.</p>'}`,
-}, d)}</div>`;
+const laFouille = ({ titre, lieu, apres, dits, gravure, trouvaille, suite }: NonNullable<VueDeLaGrandeScene['fouille']>, d: DessinsDeLHote): string => momentDeScene({
+  gravure, titre, sousTitre: `La fouille · ${lieu}`, suite, dits: [...(apres ? [apres] : []), ...dits], corps: trouvaille ? trouve(trouvaille, d) : '',
+}, d);
 
 export function grandeScene(v: VueDeLaGrandeScene, d: DessinsDeLHote): string {
   const { scene, outils, equipe, pied, nouvelles, refus } = v;
@@ -112,6 +119,6 @@ export function grandeScene(v: VueDeLaGrandeScene, d: DessinsDeLHote): string {
     ${libre ? bourseDeScene(v.bourse, d) + outilsDeScene(outils) : ''}
     ${v.fenetre && !parle ? recentes : ''}
     ${parle ? conversation(parle, v.trouvaille, recentes, d) : libre ? `<div class="gs-au-pied">${recentes}${membresAuPied(equipe, d)}
-    <div class="gs-lieu">${scene.lieu === null ? '' : `<h1>${esc(scene.lieu)}</h1>`}<p>${esc(scene.quand)}</p>${outilsDeScene(pied)}</div></div>` : ''}
+    <div class="gs-lieu">${scene.lieu === null ? '' : `<h1>${esc(scene.lieu)}</h1>`}<p>${esc(scene.quand)}</p>${v.semaine.length ? `<div class="gs-de-la-semaine"><h3>${QUE_FAIRE}</h3><div>${v.semaine.map((a) => carteDeScene(a, d)).join('')}</div></div>` : ''}${outilsDeScene(pied)}</div></div>` : ''}
   </div>`;
 }

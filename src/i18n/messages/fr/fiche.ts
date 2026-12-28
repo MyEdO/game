@@ -321,6 +321,7 @@ export const fiche = {
   'determination.cout': '{cout} Détermination',
   'plan.nom': 'Le plan conseillé',
   'plan.suivre': 'Suivre le plan',
+  'plan.dAbord': 'D’abord : {etapes}',
   'plan.dOffice': 'Suit son plan seul : {valeur}',
   'plan.objets': '{n} objet{s} · {prix}',
   'plan.etapes': '{n} étape{s} · {px} PX',

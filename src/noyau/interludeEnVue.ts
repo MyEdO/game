@@ -239,6 +239,32 @@ const evenementDe = (tableId: string, jet: number, cat: Catalogue): { id: string
   return { id, nom: label };
 };
 
+/** Qui pratique l'interlude `itl` : ses héros, chacun suivi des familiers à qui il offre une Activité, et le maître qui paie. VDM 02 l.783-790 */
+const participantsDe = (s: Jeu & Partial<CatalogueDeLaPartie>, itl: InterludeOuvert): Participant[] => herosDeLInterlude(s)
+  .flatMap((maitre) => [maitre, ...s.possessions.flatMap((p) => (p.ownerId === maitre.id && itl.perHero[p.uid] ? porteurParId(s, p.uid) ?? [] : []))].map((h) => ({ h, maitre })))
+  .filter(({ h }) => !h.dead && itl.perHero[h.id]);
+type InterludeOuvert = NonNullable<Jeu['interlude']>;
+interface Participant { h: Combatant; maitre: Combatant }
+
+/** Le participant `h` de l'interlude `itl`, tel qu'il se présente au joueur. */
+function participantEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, itl: InterludeOuvert, { h, maitre }: Participant): HerosDInterlude {
+  const cat = catalogueDu(s), st = itl.perHero[h.id];
+  const familier = h !== maitre, bete = familier || activitesDeLaBete(h, cat) !== undefined;
+  const offertes = familier ? (st.modificateurs ?? []).filter((m) => m.op === 'activiteOfferte').length : 0;
+  const composee = st.composition?.activite ? entreeDe('activities', st.composition.activite, cat) : undefined;
+  return {
+    id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros de l’interlude'), restantes: st.left + offertes, recues: st.granted + (familier ? offertes + (st.activitesPrises ?? []).length : 0), px: h.xp ?? 0, bourse: bourseOf(maitre), evenement: st.evenement ? evenementDe(st.evenement.tableId, st.evenement.roll, cat) : null,
+    composee: composee ? { id: composee.id, libelle: composee.label, icone: composee.icon, enjeu: composee.stake ? texteDesIssues(composee.stake) : null } : null,
+    ...compositionDuHeros(s, h), activites: bete ? [] : activitesDuHeros(s, h), depot: bete || estDetenu(s, h.id) || !regleActive('operations-bancaires', cat) ? null : depotDuHeros(s, h),
+  };
+}
+
+/** Le participant `id` de l'interlude ouvert ; `null` hors interlude, ou s'il n'y pratique pas. */
+export function participantDeLInterlude(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): HerosDInterlude | null {
+  const itl = s.interlude, participant = itl && participantsDe(s, itl).find(({ h }) => h.id === id);
+  return participant ? participantEnVue(s, itl, participant) : null;
+}
+
 /** L'interlude qui tient la main (`fenetreDuJeu`) ; `null` hors interlude, ou quand une autre fenêtre tient la main (le
  *  jet d'une Activité). PUR. */
 export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): InterludeEnVue | null {
@@ -265,17 +291,7 @@ export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): Interlude
     achats: itl.phase === 'achats' ? echoppesDInterlude(s).map((echoppe) => ({
       ...echoppe, cout: null, refus: refusDeDecisionDeGroupe(s) ?? echoppe.refus,
     })) : null,
-    heros: herosDeLInterlude(s).flatMap((h) => [h, ...s.possessions.flatMap((p) => (p.ownerId === h.id && itl.perHero[p.uid] ? porteurParId(s, p.uid) ?? [] : []))]
-      .map((participant) => ({ h: participant, maitre: h, familier: participant !== h, bete: participant !== h || activitesDeLaBete(participant, cat) !== undefined }))).filter(({ h }) => !h.dead && itl.perHero[h.id]).map(({ h, maitre, familier, bete }) => {
-      const st = itl.perHero[h.id];
-      const offertes = familier ? (st.modificateurs ?? []).filter((m) => m.op === 'activiteOfferte').length : 0;
-      const composee = st.composition?.activite ? entreeDe('activities', st.composition.activite, cat) : undefined;
-      return {
-        id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros de l’interlude'), restantes: st.left + offertes, recues: st.granted + (familier ? offertes + (st.activitesPrises ?? []).length : 0), px: h.xp ?? 0, bourse: bourseOf(maitre), evenement: st.evenement ? evenementDe(st.evenement.tableId, st.evenement.roll, cat) : null,
-        composee: composee ? { id: composee.id, libelle: composee.label, icone: composee.icon, enjeu: composee.stake ? texteDesIssues(composee.stake) : null } : null,
-        ...compositionDuHeros(s, h), activites: bete ? [] : activitesDuHeros(s, h), depot: bete || estDetenu(s, h.id) || !regleActive('operations-bancaires', cat) ? null : depotDuHeros(s, h),
-      };
-    }),
+    heros: participantsDe(s, itl).map((p) => participantEnVue(s, itl, p)),
     depots: (s.bank ?? []).map((d) => depotEnVue(s, d)),
   };
 }

@@ -63,7 +63,7 @@ import type { IssueDeLaBataille } from '../../engine/massBattle';
 import type { SuiteDeBataille } from '../massBattleFlow';
 import { buildActorView } from '../../engine/actorView';
 import type { ActorView } from '../../engine/flowCore';
-import { poserInconscientSiAbsent } from '../../engine/conditions';
+import { poserInconscientSiAbsent, saigneAuRound } from '../../engine/conditions';
 import { fateSaveOrDie, survivreParLeDestin } from '../../engine/fortune';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -96,6 +96,7 @@ import { rentrerAuxCamps, cederLaPlace } from './cloture';
 import type { RencontreDuTour, ReglageDuTour } from './etat';
 import type { RapportDeRencontre } from './rencontre';
 import { fouillesDeLIssue, ouvrirLaFouille, suitUneBataille, visiteAuxDesDuMonde } from './visite';
+import { aUnMembreDebout } from './presence';
 
 /** Étape 3, le pas du temps du tour : tant qu'une séquence est ouverte, au slot ou parquée, le pas lui confie sa suite
  *  (`confierLaSuite`, clôture `reprendreLeTour`, avec les morts d'avant son pas) et rend la main, sans juger, avancer
@@ -164,11 +165,22 @@ function cloreLeTempsDuTour(get: Get, set: Set): void {
   else cloreApresLesBrasDeFer(get, set);
 }
 
-/** La suite du tour après ses bras de fer : la première rixe en attente, résumée si elle peut l'être (`resumerLaRencontre`) ; sans elle, les éclaireurs puis les bandes rentrés (`rentrerLesEclaireurs`, `rentrerAuxCamps`), ce
+/** Le temps que passent à terre les vaincus sans secours (`agoniseSansSecours`) avant la clôture du tour. Valeur maison. MyEdO/game#7875 */
+const MINUTES_DE_LA_DEROUTE = 60;
+
+/** Une compagnie tenue par un siège a-t-elle un membre qui se vide de son sang (`saigneAuRound`) et plus personne debout pour le panser ? PUR. MyEdO/game#7875 */
+const agoniseSansSecours = (s: Jeu): boolean => s.compagnies.some(({ id }) =>
+  estTenueParUnSiege(s, id) && !aUnMembreDebout(s, id) && effectifDeLaCompagnie(s, id).some(saigneAuRound));
+
+/** La suite du tour après ses bras de fer : la première rixe en attente, résumée si elle peut l'être (`resumerLaRencontre`) ; sans elle, l'agonie des vaincus sans secours (`agoniseSansSecours`), ses morts dits depuis `morts`, les éclaireurs puis les bandes rentrés (`rentrerLesEclaireurs`, `rentrerAuxCamps`), ce
  *  que rapporte chaque lieu (`rapporterLeLieu`), dans l'ordre de la carte, les chasses du tour (`chasserLeTour`), sa justice (`jugerLeTour`), la solde de ses troupes (`solderLesTroupes`), ses sièges (`tenirLesSieges`), ses rumeurs (`prendreLesNouvelles`) et sa clôture
  *  (`cloreLeTour`). */
-export function cloreApresLesRixes(get: Get, set: Set): void {
+export function cloreApresLesRixes(get: Get, set: Set, morts?: readonly string[]): void {
   if (get().tourDeCampagne!.rencontres.length) return resumerLaRencontre(get, set);
+  if (morts) journaliserLesMorts(get, new Set(morts));
+  else if (agoniseSansSecours(get())) {
+    return cloturer(get, set, undefined, [{ verbe: 'avancerHorloge', minutes: MINUTES_DE_LA_DEROUTE }, { verbe: 'cloreApresLesRixes', morts: [...mortsDesCompagnies(get())] }]);
+  }
   rentrerLesEclaireurs(get, set);
   rentrerAuxCamps(get, set);
   cloturer(get, set, undefined, [

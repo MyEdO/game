@@ -1,11 +1,14 @@
 /* Le plateau des pions (`plateau.ts`, `ecranDeCombat.ts`) : son sol dans le repère du plateau, ses pions posés par-dessus ; puis l'écran de combat (`ouvrirLeCombat`) : sa scène, qui couvre la fenêtre quel que soit le projet qui la donne, son champ qui défile et ses ronds du zoom, le chrome du combat dans sa scène fixe, la vitesse, la coupure et les réglages du son, les marques des pions et leurs coups, les textes flottants (le récit de la fin, au gabarit du kit : `ecran.css`, `recit.css` ; posé, il retire le décor du combat), et en source vivante la main du joueur (`mainDuJoueur.ts`) : ses cases jouables, ses pions désignés et ses zones ; puis l'écran de la bande (`bande.ts`) ; puis la carte du monde (`carte.ts`), ses compagnies (`compagnies.ts`) et son écran (`ecranDeLaCarte.ts`). */
 .plateau { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .plateau-sol { position: absolute; display: block; overflow: visible; }
+.champ-de-bataille .plateau-sol { will-change: transform; }
 .pions { position: absolute; left: 0; top: 0; }
 .pion, .repere { position: absolute; width: 100px; height: 150px; transform: scale(var(--s, 1)); transform-origin: 50px 130px; } /* `PIED_DU_PION`, `plateau.ts` */
 .pion { transition: left .45s ease, top .45s ease; pointer-events: none; }
 /* un pion prend le clic sur ce qu'il peint, jamais sur le vide de son cadre : celui qu'il cache à demi se vise */
 .pion .figurine > :is(.halo, .socle, .corps) { pointer-events: auto; }
+/* celui qu'on peut viser le prend partout dans son contour, entre ses jambes comprises */
+.pion.ciblable .corps { pointer-events: bounding-box; }
 .plateau-sol [data-navire].glisse { transition: transform .45s ease; } /* `glisserLesNavires`, `ecranDeCombat.ts` */
 .repere { pointer-events: none; }
 /* la corde tendue d'un grappin (`poserLaCorde`) : son cerne, son chanvre, ses torons */
@@ -40,11 +43,11 @@
   mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 90%, transparent); mask-composite: intersect; }
 .pion .corps { transition: transform .5s ease; }
 .pion .halo { fill: transparent; transition: fill .2s; filter: blur(5px); }
-.pion.actif .halo { fill: rgba(255,226,166,.55); }
+.pion:is(.actif, .en-main) .halo { fill: rgba(255,226,166,.55); }
 .pion.camp-ennemi.actif .halo { fill: rgba(224,85,58,.5); }
 .pion.cible .halo, .pion.ciblable .halo { fill: rgba(224,85,58,.6); }
-.pion.actif .socle { stroke-width: 3; }
-.pion.actif::before { content: ""; position: absolute; left: 50%; top: calc(130px - var(--haut) - 26px); width: 10px; height: 10px; transform: translateX(-50%) rotate(45deg); background: var(--or-eclat); box-shadow: 0 0 10px var(--halo-vif); animation: flotte 1s ease-in-out infinite; }
+.pion:is(.actif, .en-main) .socle { stroke-width: 3; }
+.pion:is(.actif, .en-main)::before { content: ""; position: absolute; left: 50%; top: calc(130px - var(--haut) - 26px); width: 10px; height: 10px; transform: translateX(-50%) rotate(45deg); background: var(--or-eclat); box-shadow: 0 0 10px var(--halo-vif); animation: flotte 1s ease-in-out infinite; }
 .pion.camp-ennemi.actif::before { background: #e07a62; box-shadow: 0 0 10px var(--halo-ennemi); }
 @keyframes flotte { 50% { transform: translateX(-50%) translateY(-5px) rotate(45deg); } }
 .pion .pv-fig { position: absolute; left: 31px; width: 38px; top: calc(130px - var(--haut)); height: 6px; background: #0d0806; box-shadow: 0 0 0 .8px rgba(233,220,192,.55); border-radius: 1px; }
@@ -99,6 +102,7 @@
 .combat-ecran .plateau-sol { pointer-events: none; }
 .combat-ecran .plateau-sol .case { pointer-events: auto; }
 .combat-ecran .case.jouable { cursor: pointer; stroke: var(--or-eclat); stroke-width: 1.5; }
+.combat-ecran .pion.a-placer { cursor: pointer; }
 .combat-ecran .case.presence { stroke: var(--ivoire); stroke-width: 2.5; }
 .combat-ecran .case.jouable:hover { stroke: var(--ivoire); stroke-width: 3; }
 .combat-ecran > .main, .combat-ecran > .attente-du-tour {
@@ -107,6 +111,7 @@
 }
 .combat-ecran > .main > * { pointer-events: auto; }
 .combat-ecran > .main:not(:has(> .scene-fixe)):not(:empty) { max-height: 80%; overflow: auto; pointer-events: auto; }
+.combat-ecran > .main:has(> .gs-moment:not(.a-gravure)), .combat-ecran > .main > .gs-moment:not(.a-gravure) { pointer-events: none; }
 /* Le chrome du combat (`poserLeChrome`), les ronds du zoom et le tour de l'actif (`GABARITS.combat`), chacun dans sa
    scène fixe du kit (`ajusterLaScene`) au-dessus du plateau : seul ce qui s'y dessine (cadre, portrait, plaque, rond, rang) prend
    le pointeur, le reste le laisse au plateau. */

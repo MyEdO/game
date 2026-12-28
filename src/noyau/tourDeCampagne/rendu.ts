@@ -1,6 +1,9 @@
 import type { Get, Set } from '../flowTypes';
 import type { Jeu } from '../etat';
 import type { RaisonDuRefus } from '../../engine/journal';
+import type { IdDeCompagnie } from '../designations';
+import { COND, hasCondition, purgerLesEtats } from '../../engine/conditions';
+import { ecrireActeur } from '../monde/combatants';
 import { avecLaReserve, effectifDeLaCompagnie } from '../compagnies';
 import { garanti } from '../../lib/garanti';
 import { ecrireLesMarques } from '../marques';
@@ -17,6 +20,18 @@ import {
   avantLaRencontre,
   suivreLIssue,
 } from './bataille';
+
+/** Les membres des compagnies `ids` ne sont plus Brisés : leur retour les tient cachés de tout ennemi. LDB 16 l.56-58 ; CRB 042 l.69 */
+function reprendreCourage(get: Get, set: Set, ids: readonly IdDeCompagnie[]): void {
+  const { catalogue } = get();
+  const brises = ids.flatMap((id) => effectifDeLaCompagnie(get(), id)).filter((h) => !h.dead && hasCondition(h, COND.brise, catalogue)).map((h) => h.id);
+  if (!brises.length) return;
+  set((s: Jeu) => ecrireActeur(s, brises, (h) => {
+    const remis = structuredClone(h);
+    purgerLesEtats(remis, (x) => x.id === COND.brise, catalogue);
+    return remis;
+  }));
+}
 
 /** Rend au monde de `get` le rapport `rapport` de sa première affaire en attente, jouée dans sa partie dérivée, ceux qu'il ne
  *  rend pas à leur compagnie retirés (`retirerLesAbsents`). D'une
@@ -73,6 +88,7 @@ export function rendreLaRencontre(get: Get, set: Set, rendu: RapportDeRencontre)
   }));
   get().marquerLesIdsPortes(rapport);
   ecrireLeJournalDuRapport(get, monde, rapport);
+  reprendreCourage(get, set, ids);
   suivreLIssue(get, set, rencontre, issue, avant, enfuis);
   return null;
 }

@@ -1,5 +1,5 @@
 // Contrat du parseur d'imports PARTAGÉ (`importGraph.mjs`) — deux points que ses consommateurs
-// (`build-systemes.mjs`, `genericDomainImport.mjs`, `build-implemente.mjs`) tiennent pour acquis :
+// (`build-systemes.mjs`, `build-implemente.mjs`) tiennent pour acquis :
 //   1. les extensions résolues couvrent ce que le dépôt écrit VRAIMENT, `.mjs`/`.cjs` compris —
 //      109 imports relatifs de `src/**` vers les libs de garde de `scripts/**` en dépendent ;
 //   2. la CLOSURE reste bornée à `src/` — la borne est le PRÉDICAT que `closureOf` passe à la marche

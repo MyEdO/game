@@ -8,7 +8,7 @@
     color-scheme: dark;
   }
   [data-theme-du-kit] .en-scene :is(.ecran-plein, .ecran-plein:not(.lieu, .sur-le-jeu, :has(.titre-libre, .decor-d-ecran))) { background: none; }
-  [data-theme-du-kit] .en-scene .decor-d-ecran { display: none; }
+  [data-theme-du-kit] .en-scene .decor-d-ecran:not(:is(.faction-a-choisir, .table-en-ligne) *) { display: none; }
   /* l'écran qui a sa surface la rend au lieu */
   [data-theme-du-kit] .en-scene .ecran-a-surface.lieu-ouvert { z-index: 20; background: none; }
   [data-theme-du-kit] .en-scene .ecran-a-surface.lieu-ouvert > .surface-de-l-ecran { display: none; }
@@ -37,6 +37,7 @@
   [data-theme-du-kit] .en-scene .plaque { border-radius: 0; background: #ffffff0d; box-shadow: none; }
   [data-theme-du-kit] .en-scene .plaque:is(.survol, :hover:enabled) { background: var(--gs-survol); box-shadow: none; }
   [data-theme-du-kit] .en-scene .plaque:is(.armee, [aria-pressed="true"]) { background: var(--gs-arme); }
+  [data-theme-du-kit] .en-scene .plaque:is(.armee, [aria-pressed="true"]):not(.fermee) :is(div, span) { color: var(--gs-sur-arme) !important; }
   [data-theme-du-kit] .en-scene .plaque:is(.armee, [aria-pressed="true"]):is(.survol, :hover:enabled) { background: var(--gs-arme-survol); }
   [data-theme-du-kit] .en-scene .plaque:is(.fermee, .armee.fermee) { background: #ffffff08; box-shadow: none; }
   [data-theme-du-kit] .en-scene .plaque.appel > div { font: 500 25px/30px "Grenze Gotisch", serif; }
@@ -107,6 +108,7 @@
     & [data-piece="entrees"] .plaque > div { gap: 14px; background: none; font: 500 26px/1 "Grenze Gotisch", serif; }
     & [data-piece="entrees"] .plaque:hover:enabled { background: linear-gradient(var(--gs-survol), var(--gs-survol)), rgb(var(--gs-fond)); }
     & [data-piece="entrees"] .plaque.armee { background: var(--gs-arme); }
+    & [data-piece="entrees"] .plaque.armee:not(.fermee) :is(div, span) { color: var(--gs-sur-arme) !important; }
     & [data-piece="entrees"] .plaque.armee:hover:enabled { background: var(--gs-arme-survol); }
     & [data-piece="outils"] .bouton-rond { background: rgba(var(--gs-fond), .84); }
   }

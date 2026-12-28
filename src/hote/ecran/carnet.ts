@@ -116,7 +116,8 @@ export function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): P
     };
   });
   const documents = new Map<string, Entite>();
-  const titre = affaires.some((a) => a.lire) ? t('pont.carnetNouveau') : t('pont.carnet');
+  const deBande = !affaires.length && !!etat.tourDeCampagne;
+  const titre = deBande ? t('carnet.deBande') : affaires.some((a) => a.lire) ? t('pont.carnetNouveau') : t('pont.carnet');
   const engagements = objectifs.map((o): Entite => (o.nature === 'objectif'
     ? {
       type: 'entite', id: `objectif/${o.objectif.id}`, nom: o.objectif.nom, ton: 'neutre',
@@ -149,7 +150,7 @@ export function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): P
       ],
     })).concat(choix.filter((c) => c.tenue === null).map(choixEnElement));
   return {
-    'carnet.titre': affaires.length || engagements.length || rumeurs.length ? [{ type: 'entite', id: 'carnet', ton: 'neutre', nom: titre, elements: [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }] }] : [],
+    'carnet.titre': affaires.length || engagements.length || rumeurs.length ? [{ type: 'entite', id: 'carnet', ton: 'neutre', nom: titre, elements: [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }, ...(deBande ? [ligne('sous', t('carnet.deBande.sous'))] : [])] }] : [],
     'carnet.affaires': [...affaires.map((a): Entite => ({
       type: 'entite', id: `affaire/${a.id}`, nom: a.titre, ton: 'neutre',
       elements: [

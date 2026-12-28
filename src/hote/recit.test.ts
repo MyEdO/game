@@ -166,6 +166,13 @@ describe('recitEnScene (MyEdO/game#7875)', () => {
     jouer(lot().partager);
     expect(parts()).toEqual([1, 2]);
   });
+  it('une créature dépecée dit ce que les sacs en gardent, ou qu’elle n’a rien donné ; celle qui reste s’offre encore', () => {
+    const banc = victoire({ defeated: ['griffon', 'chimere', 'loup'].map((creatureId) => ({ nom: fixtureText(creatureId), count: 1, creatureId, enVue: true })), harvested: ['griffon', 'chimere'] });
+    banc.setState((s) => ({ party: s.party.map((h) => (h.id === 'berta' ? { ...h, items: [{ uid: 'p1', trappingId: 'pieces-de-creature', spec: 'griffon', label: fixtureText('Pièces'), kind: 'misc', qualities: [], enc: 1, qty: 4, equipped: false }] } : h)) }) as never);
+    const { vaincus } = recitEnScene(banc.getState())!;
+    expect(vaincus!.recoltes).toEqual(['griffon : 4 pièces à vendre dans les sacs.', 'chimere : rien d’utilisable à en tirer.']);
+    expect(vaincus!.depecer.map((b) => [b.libelle, b.refus])).toEqual([['Dépecer loup', null]]);
+  });
   it('à la défaite, les pertes et le sort du groupe, sans gain ni butin', () => {
     const groupe = [membre('kurt'), membre('berta')];
     const r = recitEnScene(finDuCombat(groupe, [{ ...structuredClone(groupe[0]), dead: true }, { ...structuredClone(groupe[1]), conditions: [{ id: COND.inconscient, value: 1 }] }, debout('orc', 'Orc')]).getState())!;

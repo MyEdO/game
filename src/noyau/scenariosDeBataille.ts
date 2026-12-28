@@ -92,13 +92,13 @@ const PROFONDEUR_DU_BORD = 2;
 /** Les bords des deux camps de la rencontre `enc` sur le plateau `scene`, dans l'ordre de `RencontreDuTour.camps` : au
  *  rectangle jouable (`rectJouable`), le côté où chacun se déploie, le groupe à `heroStart` (`startOf`), l'adverse à son
  *  point d'entrée, sur le plus long axe qui les sépare. */
-export function bordsDuDeploiement(scene: Scene, enc: EncounterDef): [RectDeCases, RectDeCases] {
+export function bordsDuDeploiement(scene: Scene, enc: EncounterDef, profondeur = PROFONDEUR_DU_BORD): [RectDeCases, RectDeCases] {
   const groupe = garanti(startOf(scene), scene.id, 'départ du groupe');
   const adverse = garanti(enc.adversaire && scene.entryPoints?.[enc.adversaire.id], enc.id, 'ancre de l’adversaire');
   const zone = rectJouable(scene);
   const enLargeur = Math.abs(adverse.x - groupe.x) >= Math.abs(adverse.y - groupe.y);
-  const bas = { ...zone, ...(enLargeur ? { w: PROFONDEUR_DU_BORD } : { h: PROFONDEUR_DU_BORD }) };
-  const haut = { ...bas, ...(enLargeur ? { x: zone.x + zone.w - PROFONDEUR_DU_BORD } : { y: zone.y + zone.h - PROFONDEUR_DU_BORD }) };
+  const bas = { ...zone, ...(enLargeur ? { w: profondeur } : { h: profondeur }) };
+  const haut = { ...bas, ...(enLargeur ? { x: zone.x + zone.w - profondeur } : { y: zone.y + zone.h - profondeur }) };
   return (enLargeur ? groupe.x <= adverse.x : groupe.y <= adverse.y) ? [bas, haut] : [haut, bas];
 }
 

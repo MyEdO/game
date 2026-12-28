@@ -2,19 +2,10 @@ import * as ts from 'typescript/ast'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { SymbolFlags, TypeFlags } from 'typescript/sync'
-import { programmeDesChamps } from './fieldConsumers.mjs'
 import { membresDe } from './tsProgram.mjs'
-import { estModule } from './importGraph.mjs'
-import { listerArbre } from './lister.mjs'
-import { RACINES_PRESENTES } from './racinesPresentes.mjs'
-import { porteDeTousLesProjets } from './porteDesProjets.mjs'
-import { estFichierVitest, estKitDeTest } from './fichierVitest.mjs'
 import { enfantsDe } from '../../../src/data/schemas/grammaire/descente.ts'
 import { SCHEMA_DEFS } from '../../../src/data/schemas/_registry.generated.ts'
 import { DATASET_DE_L_ESPACE } from '../../../src/data/schemas/_cles-de-dataset.generated.ts'
-import { CIBLES_DE_GRAMMAIRE } from './fieldConsumerTargets.mjs'
-import { CLES_ENVELOPPE } from '../../../src/data/schemas/grammaire/document.ts'
-import { classeDeProduit } from '../../../src/data/schemas/grammaire/produits.ts'
 import { estDocumentARangees } from './documentARangees.mts'
 import { creerProvenanceFs } from './provenanceFs.mjs'
 
@@ -46,8 +37,6 @@ const renduDe = fn => fn?.body && (ts.isBlock(fn.body) ? fn.body.statements.find
 const rendJsonParse = fn => { const body = renduDe(fn); return !!body && ts.isCallExpression(body) && body.expression.getText() === 'JSON.parse' }
 const nomLitteral = name => name && (ts.isIdentifier(name) || ts.isPrivateIdentifier(name) || ts.isStringLiteralLikeNode(name) || ts.isNumericLiteral(name)) ? name.text : null
 
-const expandPath = path => path.reduce((paths, key) => paths.flatMap(p => (Array.isArray(key) ? key : [key]).map(k => [...p, k])), [[]])
-
 /** La clé de donnée d'un enfant de schéma : son champ, `[]` ou `{}` ; `undefined` pour un enfant au même chemin de donnée
  *  (membre d'union, enveloppe, option). */
 const cleDEnfant = e => e.cle ?? (e.segment === '[]' || e.segment === '{}' ? e.segment : undefined)
@@ -75,13 +64,11 @@ function auChemin(departs) {
 }
 
 /** La JOINTURE des chargements : chaque accès, cast, annotation ou appel de `files` relié à un dataset
- *  de `definitions`, au `TypeChecker` de `session`. `claims` : les vues TS EXPLICITES d'un chemin du
- *  dataset (`{ file, path, type, node }`) ; `reads` : les chemins lus, relevés sauf `lectures: false`
- *  (les `claims` n'en dépendent pas). Partagée par la mesure des champs de schéma et par la dérivation
- *  des cibles de catalogue (`ciblesDeCatalogue`). */
-function relierChargements(root, session, { files, definitions = SCHEMA_DEFS, lectures = true }) {
+ *  de `definitions`, au `TypeChecker` de `session`. Rend les vues TS EXPLICITES d'un chemin du
+ *  dataset (`{ file, path, type, node }`). */
+function relierChargements(root, session, files, definitions) {
   const { program, checker } = session
-  const claims = [], reads = [], unresolved = new Set()
+  const claims = []
   const typedOrigins = new Map()
   const fsOrigins = new Map()
   const isReadFile = node => {
@@ -345,7 +332,6 @@ function relierChargements(root, session, { files, definitions = SCHEMA_DEFS, le
           const file = stringOf(call.arguments[0])
           const dataset = datasetAt(file)
           if (dataset) return { file: dataset, path: [] }
-          unresolved.add(`${relative(root, node.getSourceFile().fileName)}:${node.getSourceFile().getLineAndCharacterOfPosition(node.pos).line + 1}`)
         }
       }
     }
@@ -369,16 +355,6 @@ function relierChargements(root, session, { files, definitions = SCHEMA_DEFS, le
     for (const file of program.getSourceFileNames()) {
       if (!retained.has(norm(resolve(file)))) continue
       const sf = program.getSourceFile(file)
-      // Toute chaîne d'accès lue remonte à son identifiant de base.
-      if (lectures) {
-        const lues = []
-        const collect = node => {
-          if ((ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) && ts.isIdentifier(node.expression)) lues.push(node.expression)
-          node.forEachChild(collect)
-        }
-        collect(sf)
-        demanderLesBases(lues)
-      }
       const visit = node => {
         if ((ts.isAsExpression(node) || ts.isTypeAssertion(node)) && node.type) {
           const o = origin(node.expression)
@@ -390,9 +366,7 @@ function relierChargements(root, session, { files, definitions = SCHEMA_DEFS, le
         }
         const porte = porteDuDocument(node)
         if (porte) {
-          const lu = { file: porte.file, path: porte.path }
-          claims.push({ ...lu, type: checker.getTypeAtLocation(node), node })
-          reads.push(lu)
+          claims.push({ file: porte.file, path: porte.path, type: checker.getTypeAtLocation(node), node })
         }
         if (ts.isCallExpression(node) && node.typeArguments?.length) {
           const fn = functionOf(node.expression)
@@ -402,15 +376,6 @@ function relierChargements(root, session, { files, definitions = SCHEMA_DEFS, le
             const o = index >= 0 && origin(node.arguments[index])
             if (o) claims.push({ ...o, type: checker.getTypeAtLocation(node), node })
           }
-        }
-        if (lectures && (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node))) {
-          const o = origin(node)
-          const write = ts.isBinaryExpression(node.parent) && node.parent.left === node && node.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken || ts.isDeleteExpression(node.parent)
-          if (o && !write) reads.push(o)
-        }
-        if (lectures && ts.isBindingElement(node) && ts.isObjectBindingPattern(node.parent)) {
-          const o = origin(node.parent.parent.initializer)
-          if (o) reads.push({ ...o, path: [...o.path, node.propertyName?.text ?? node.name.text] })
         }
         node.forEachChild(visit)
       }
@@ -430,156 +395,7 @@ function relierChargements(root, session, { files, definitions = SCHEMA_DEFS, le
     for (const c of claims) addOrigin(c.type, { file: c.file, path: c.path })
     originCache.clear()
     scan()
-  return { claims, reads, unresolved }
-}
-
-export function mesurerChampsDeSchema(root, { definitions = SCHEMA_DEFS, programme = null, fichiers = null } = {}) {
-  const files = fichiers ?? [...RACINES_PRESENTES, 'scripts'].flatMap(dir => listerArbre(join(root, dir), {
-    filtre: rel => estModule(rel) && (!estFichierVitest(rel) || /-guard\./.test(rel)) &&
-      !estKitDeTest(rel) && !/(?:\/migrations\/|\/schemas\/(?!catalogue\/)|\/ops\/sondes\/|schemaFieldConsumers\.)/.test('/' + rel),
-    porte: porteDeTousLesProjets,
-  }).map(rel => join(root, dir, rel)))
-  const session = programme ?? programmeDesChamps(root, files, { porte: porteDeTousLesProjets })
-  const { program, checker } = session
-  try {
-    const { claims, reads, unresolved } = relierChargements(root, session, { files, definitions })
-    const typeNomme = (home, name) => {
-      const sf = program.getSourceFile(norm(resolve(root, home)))
-      const decl = sf?.statements.find(n => (ts.isTypeAliasDeclaration(n) || ts.isInterfaceDeclaration(n)) && n.name.text === name)
-      return decl && { type: checker.getTypeAtLocation(decl.name), node: decl }
-    }
-    const shared = new Map(CIBLES_DE_GRAMMAIRE.filter(t => t.schema).map(t => [t.schema, typeNomme(t.home, t.type)]).filter(([,t]) => t))
-    // Le registre relie le fichier à son schéma. Seule une annotation explicite de sa sortie fournit
-    // un contrat TypeScript ici, sans compter comme lecteur du document.
-    const contrats = new Map()
-    const registre = program.getSourceFile(norm(resolve(root, 'src/data/schemas/_registry.generated.ts')))
-    for (const item of registre?.statements ?? []) {
-      if (!ts.isImportDeclaration(item)) continue
-      const liens = item.importClause?.namedBindings
-      if (!liens || !ts.isNamedImports(liens)) continue
-      const declarationImportee = nom => {
-        const lien = liens.elements.find(lien => (lien.propertyName ?? lien.name).text === nom)
-        const symbole = lien && checker.getSymbolAtLocation(lien.name)
-        const decl = symbole && checker.getAliasedSymbol(symbole).declarations?.[0]?.resolve()
-        return decl && ts.isVariableDeclaration(decl) ? decl : undefined
-      }
-      const fichier = declarationImportee('file')?.initializer
-      const schema = declarationImportee('schema')
-      if (!fichier || !ts.isStringLiteral(fichier) || !schema) continue
-      const init = schema.initializer
-      const annotation = schema.type ?? (init && ts.isSatisfiesExpression(init) ? init.type : undefined)
-      if (!annotation) continue
-      const sortie = checker.getPropertyOfType(checker.getTypeAtLocation(annotation), '_output')
-      if (sortie) contrats.set(fichier.text, { path: [], type: checker.getTypeOfSymbolAtLocation(sortie, annotation), node: annotation })
-    }
-    const envelope = typeNomme('src/data/schemas/grammaire/document.ts', 'EnveloppeDocument')
-    const variant = typeNomme('src/engine/variantes.ts', 'VarianteReglee')
-    const absent = [], counts = []
-    // Le pas d'un type par une clé (`step`) : `getTypeOfSymbolAtLocation` sur un site qui n'est pas un identifiant rend le
-    // type de la propriété quel que soit ce site ; il se demande une fois par type et par clé, au premier site du type.
-    const sites = new Map()
-    const vus = (types, site) => {
-      for (const type of types) if (!sites.has(type.id)) sites.set(type.id, site)
-      return types
-    }
-    const uniques = types => [...new Map(types.map(type => [type.id, type])).values()]
-    const pasParType = new Map()
-    const pasDe = (types, cle) => uniques(types.flatMap(type => {
-      const question = `${type.id}|${cle}`
-      if (!pasParType.has(question)) pasParType.set(question, vus(step(checker, [type], cle, sites.get(type.id)), sites.get(type.id)))
-      return pasParType.get(question)
-    }))
-    const clesDEnveloppe = new Set(CLES_ENVELOPPE)
-    const enveloppes = new Map()
-    const enveloppeA = cle => {
-      if (!envelope || !clesDEnveloppe.has(cle)) return []
-      if (!enveloppes.has(cle)) enveloppes.set(cle, vus(step(checker, [envelope.type], cle, envelope.node).slice(0, 1), envelope.node))
-      return enveloppes.get(cle)
-    }
-    let idSuivant = 0
-    const ids = new WeakMap()
-    const idDe = objet => {
-      if (!ids.has(objet)) ids.set(objet, idSuivant++)
-      return ids.get(objet)
-    }
-    const cleDesTypes = types => types.map(type => type.id).sort((x, y) => x - y).join(',')
-    const branche = () => ({ enfants: new Map(), preuves: [], lu: false })
-    // Le schéma au chemin de `departs`, lu une fois par suite de nœuds, et la clé de ses nœuds.
-    const chemins = new Map()
-    const cheminDe = departs => {
-      const question = departs.map(noeud => noeud ? idDe(noeud) : '').join()
-      if (!chemins.has(question)) {
-        const ici = auChemin(departs)
-        chemins.set(question, { ...ici, cle: [...ici.noeuds].map(idDe).sort((x, y) => x - y).join() })
-      }
-      return chemins.get(question)
-    }
-    // Les états sans vue ni lecture à leur chemin qu'un dataset sans champ absent a visités : leur descente, qui ne dépend
-    // plus du dataset, n'en trouve aucun.
-    const acquittes = new Set()
-    for (const d of definitions) {
-      // Les vues TS et les lectures du dataset, rattachées à leur chemin.
-      const racine = branche()
-      const brancheDe = chemin => chemin.reduce((b, cle) => b.enfants.get(cle) ?? b.enfants.set(cle, branche()).get(cle), racine)
-      for (const preuve of claims) if (preuve.file === d.file && preuve.path.every(cle => typeof cle === 'string')) brancheDe(preuve.path).preuves.push(preuve)
-      if (contrats.has(d.file)) racine.preuves.push(contrats.get(d.file))
-      for (const lu of reads) if (lu.file === d.file) for (const chemin of expandPath(lu.path)) brancheDe(chemin).lu = true
-      // La descente visite chaque ÉTAT une fois : la clé et les nœuds de schéma au chemin, la branche des vues et des
-      // lectures, les types hérités des preuves (initiales, ou projetées par une variante), ceux de l'enveloppe au chemin, et
-      // les types initiaux des deux chemins parents (base d'une projection de variante). Deux chemins au même état ont le
-      // même verdict : un champ absent se nomme au premier chemin qui atteint son état.
-      const etats = new Set(), sansBranche = []
-      let declares = 0, manquants = 0
-      const visiter = ({ departs, chemin, b, heritees, ancetres, declare, exactes }) => {
-        const { noeuds, pas: suites, cle: noeudsVus } = cheminDe(departs)
-        const etat = [noeudsVus, b ? idDe(b) : '', cleDesTypes(heritees.initiaux), cleDesTypes(heritees.projetes), cleDesTypes(exactes), ...ancetres.map(cleDesTypes), declare, chemin.at(-1)].join('|')
-        if (etats.has(etat)) return
-        etats.add(etat)
-        if (declare) declares++
-        if (!b) {
-          if (acquittes.has(etat)) return
-          sansBranche.push(etat)
-        }
-        // Typent le champ : une preuve au-delà de son rattachement, ou rattachée au chemin par existence (grammaire partagée,
-        // enveloppe de document).
-        let typant = heritees.initiaux.length > 0 || heritees.projetes.length > 0 || exactes.length > 0
-        const initiaux = [...heritees.initiaux, ...exactes]
-        for (const preuve of b?.preuves ?? []) initiaux.push(...vus([preuve.type], preuve.node))
-        let variante = false, document = false
-        for (const noeud of noeuds) {
-          const commun = shared.get(noeud)
-          if (commun) {
-            initiaux.push(...vus([commun.type], commun.node))
-            typant = true
-          }
-          const fabrique = classeDeProduit(noeud)?.fabrique
-          if (variant && fabrique === 'variantOf') {
-            initiaux.push(...vus([variant.type], variant.node))
-            variante = true
-          }
-          if (fabrique === 'document') document = true
-        }
-        // Les projections d'une variante se lisent dans les types initiaux de sa base, deux pas plus haut.
-        const projetes = variante ? [...heritees.projetes, ...(ancetres[0] ?? initiaux)] : heritees.projetes
-        if (declare && !b?.lu && !typant) {
-          absent.push(`${d.file}:${chemin.join('.').replaceAll('.[]', '[]').replaceAll('.{}', '{}')}`)
-          manquants++
-        }
-        const suivants = [...ancetres, uniques(initiaux)].slice(-2)
-        for (const [cle, suite] of suites) {
-          visiter({
-            departs: suite.departs, chemin: [...chemin, cle], b: b?.enfants.get(cle) ?? null,
-            heritees: { initiaux: pasDe(initiaux, cle), projetes: pasDe(projetes, cle) },
-            ancetres: suivants, declare: suite.declare, exactes: document ? enveloppeA(cle) : [],
-          })
-        }
-      }
-      visiter({ departs: [d.schema], chemin: [], b: racine, heritees: { initiaux: [], projetes: [] }, ancetres: [], declare: false, exactes: [] })
-      if (!manquants) for (const etat of sansBranche) acquittes.add(etat)
-      counts.push({ file: d.file, declares, absents: manquants })
-    }
-    return { absents: absent.sort(), datasets: counts, chargementsNonResolus: [...unresolved].sort() }
-  } finally { if (!programme) session.dispose() }
+  return claims
 }
 
 const typesDuChemin = (checker, claim, path) => path.reduce((types, key) => [...new Set(step(checker, types, key, claim.node))], [claim.type])
@@ -653,7 +469,7 @@ function clesVersUnChamp(ici) {
  */
 export function ciblesDeCatalogue(root, session, files, definitions = SCHEMA_DEFS) {
   const { checker } = session
-  const { claims } = relierChargements(root, session, { files, definitions, lectures: false })
+  const claims = relierChargements(root, session, files, definitions)
   const adoptants = aliasAdoptants(root, session.program, files)
   const cibles = new Map(), sorties = []
   for (const d of [...definitions].sort((a, b) => parUnites(a.file, b.file))) {

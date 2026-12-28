@@ -142,6 +142,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'orderTooExpensive': case 'apportHorsRichesse': case 'apportAuDela': return { cout: argentEnMots(r.cout) };
     case 'objetAuDelaDuPlafond': return { cout: argentEnMots(r.cout), plafond: argentEnMots(r.plafond) };
     case 'apportMinimal': return { minimum: argentEnMots(r.minimum) };
+    case 'sommeAChoisir': return { min: argentEnMots(r.min), max: argentEnMots(r.max) };
     case 'mecenatMin': return { min: argentEnMots(r.min) };
     case 'outilManquant': return { qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat) };
     case 'equipementInconnu': case 'artefactSansTarif': case 'inventionSansRecette': case 'ouvrageHorsDuRegistre': case 'artefactSansCeGroupe': return { objet: refLabel('trappings', r.objet, undefined, cat) };

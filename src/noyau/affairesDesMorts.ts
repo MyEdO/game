@@ -5,6 +5,7 @@
  * `garnirLaPanoplie`).
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { armeDeMainPrincipale } from '../engine/combat';
 import { palierAtteint } from '../engine/encumbrance';
 import { armesDuSet, recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { compatibleAmmo } from '../engine/items/munitions';
@@ -50,10 +51,12 @@ function essaiDArmure(h: Combatant, it: ItemInstance, cat: Catalogue): Essai | n
   return { apres, gain: pa(apres) - pa(h) };
 }
 
-/** Les Blessures que `h` espère de l'arme de main du set `set`, frappée sur son pareil ; 0 sans arme de sorte `sorte`. */
+/** Les Blessures que `h` espère de l'arme de main du set `set`, frappée sur son pareil ; sans arme de sorte `sorte`, de
+ *  ce dont il frappe au corps à corps (`armeDeMainPrincipale`), 0 à distance. */
 function coupDuSet(h: Combatant, set: string, sorte: 'melee' | 'distance', cat: Catalogue): number {
   const lo = h.loadouts?.find((l) => l.id === set);
-  const arme = lo && armesDuSet(h, lo, cat).find((w) => w.uid !== undefined && w.uid === lo.main && w.type === sorte);
+  const duSet = lo && armesDuSet(h, lo, cat).find((w) => w.uid !== undefined && w.uid === lo.main && w.type === sorte);
+  const arme = duSet ?? (sorte === 'melee' ? armeDeMainPrincipale(h, cat) : undefined);
   const espere = arme ? expectedDamage(h, h, arme, { kind: sorte }, cat) : 0;
   return Number.isFinite(espere) ? espere : 0;
 }

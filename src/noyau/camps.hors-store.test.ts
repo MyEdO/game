@@ -10,6 +10,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { tenantDe } from '../engine/factions';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
+import { bilanDeLaSemaine } from '../hote/bilanDeLaSemaine';
 import { redigerLEntree } from '../hote/journal';
 import { ouvrirLeLancement, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';
 import { rouverteChangee } from '../hote/sauvegardes.testkit';
@@ -45,8 +46,10 @@ import {
 import { ordresDuSiege } from './tourDeCampagne/sieges';
 import { rencontresDuMonde, seParlent } from './tourDeCampagne/croisements';
 import { type OrdreDeCampagne, type ReglageDuTour } from './tourDeCampagne/etat';
+import { ordreDeLIA } from './tourDeCampagne/forces';
 import type { WorldMap } from './worldMap';
 import { jouerLeTourDeCampagne } from '../hote/tour';
+import { choisirSansJoueur } from '../hote/rencontre';
 import { regardDe } from './vueDesBandes';
 import { draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
 
@@ -196,7 +199,7 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     tour({ verbe: 'pister', proie: x });
     expect([arrivees(x), arrivees(g)]).toEqual([[C], [B, C]]);
     expect([rencontres(), lieuDe(g), bande(g).camp], 'la rencontre attend son joueur, sur place').toEqual([[[g, x]], C, A]);
-    jouerLeTourDeCampagne(ouverte as never, contenu(DU_CAMP) as never);
+    jouerLeTourDeCampagne(ouverte as never, contenu(DU_CAMP) as never, { choisir: (f, vue) => (f.cle === 'destin' ? { type: 'fenetreChoisir', args: ['destin', 'issue', 'accepter'] } as never : choisirSansJoueur(f, vue)) });
     expect([etat().tourDeCampagne!.numero, lieuDe(g), lieuDe(x)]).toEqual([2, A, B]);
   }, 60_000);
 
@@ -217,6 +220,19 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     expect(seule).toMatchObject({ fait: { lieu: { id: D }, compagnies: [{ id: x }], fouilles: [{ id: x }] } });
     expect(redigerLEntree(seule)).toBe('Fouilleurs ne trouve personne à Lieu 3.');
   }, 60_000);
+
+  it.each<[string, readonly string[], string]>([
+    ['nul hostile en vue', [], 'explorer'],
+    ['une bande ennemie au seul quartier à sa portée', ['g1', 'g2'], 'conquerir'],
+  ])('sous son seuil de repli, une bande de l’IA sort fouiller où nul hostile ne se voit, et suit ses autres buts sinon : %s', (_cas, ennemis, but) => {
+    groupe(chaine({}, { [E]: [GUILDE] }), { ...DU_CAMP, fouille: { vainqueur: 10 } });
+    const pesee = { ...CONQUERANTS, effectif: 4, ordres: { ...CONQUERANTS.ordres!, buts: { conquerir: 1, explorer: 0.2 }, seuilDeRepli: 0.8 } };
+    jeuBranche()!.set((s) => ({ profilsDeCompagnie: { ...s.profilsDeCompagnie, conquerants: pesee } }));
+    const x = poserSous(ouverte!, 'Rescapés', ['q1', 'q2'], E, GUILDE, 'conquerants');
+    if (ennemis.length) poserSous(ouverte!, 'Gardes', ennemis, D, LIGUE, 'gardiens');
+    const { ordre, motif } = ordreDeLIA({ ...etat(), catalogue: catalogueDu(etat()) }, x);
+    expect([ordre, motif?.but]).toEqual([{ verbe: 'sortir', lieu: D }, but]);
+  });
 
   it('la partie rouverte garde le camp et l’ordre de la semaine ; une save sans camp le prend où sa bande se tient', () => {
     const g = groupe(chaine({}, { [B]: [LIGUE] }));
@@ -262,6 +278,21 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     jeuBranche()!.set((s) => ({ tenants: { ...s.tenants, [B]: { faction: { id: LIGUE } } } }));
     expect([lieu(B).sien, lieu(C).aPortee, lieu(B).passer]).toEqual([true, true, { geste: { verbe: 'passerChezSoi', args: [g, B] }, refus: null }]);
   });
+
+  it('le bilan dit qui lui a pris un lieu et ce qui s’y ferme, sauf s’il est repris', () => {
+    const auTenant = { kind: 'tenant', lieu: { lieu: { id: D } }, tenant: { factionDuGroupe: true } };
+    const service = { id: 'recruteur', kind: { id: 'place' }, label: 'Le recruteur', offres: [{ id: 'offre', label: 'Offre', flow: flowFromEffects([]), temps: { minutes: 0 } }], when: auTenant, refus: { texte: 'Fermé.' } };
+    const c = chaine({ [D]: LIGUE }, { [E]: [GUILDE] });
+    groupe({ ...c, places: c.places.map((p) => (p.id === D ? { ...p, services: [service] } : p)) } as unknown as WorldMap);
+    poserSous(ouverte!, 'Conquérants', ['q1', 'q2'], E, GUILDE, 'conquerants');
+    tour({ verbe: 'tenir' });
+    expect(tenant(D)).toBe(GUILDE);
+    expect(etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'prise' ? [[fait.lieu.id, fait.tenant.id, fait.ancien?.id]] : []))).toEqual([[D, GUILDE, LIGUE]]);
+    const bilan = () => bilanDeLaSemaine(etat(), { entrees: etat().journal, depart: 0 }).bande;
+    expect(bilan()).toEqual([expect.stringMatching(/^Lieu 3 échappe à vos gens et passe à /), 'À Lieu 3, on ne vous reçoit plus : le recruteur. Reprenez le quartier pour y retourner.']);
+    jeuBranche()!.set((s) => ({ tenants: { ...s.tenants, [D]: { faction: { id: LIGUE } } } }));
+    expect(bilan()).toHaveLength(1);
+  }, 60_000);
 
   it('sans le réglage, une bande reste où elle marche et ne reçoit aucun ordre de camp', () => {
     const g = groupe(chaine(), { ...DU_CAMP, depuisLeCamp: undefined });

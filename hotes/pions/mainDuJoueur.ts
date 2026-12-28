@@ -10,7 +10,7 @@ import { garnitureDuRapide } from '../../src/hote/ecran/tour';
 import { zonesDeLEcran } from '../../src/hote/ecran/ensemble';
 import type { PanneauDeLHote } from '../../src/hote/elements';
 import { fenetreADessiner } from '../../src/hote/gestes';
-import { clesARetenir, fenetreDuCombat, fenetreSansLecture } from '../../src/hote/fenetreDeCombat';
+import { clesARetenir, fenetreDuCombat, fenetreSansLecture, seDeploie } from '../../src/hote/fenetreDeCombat';
 import { recitDeLaFenetre, recitEnScene } from '../../src/hote/recit';
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import {
@@ -20,7 +20,7 @@ import {
   cleDeLaCase,
   clicDuCombattant,
   consigneDeLaCarte,
-  motsDeLaCase,
+  motsDeLaCase, motsDuCombattant,
   occupantsEnVue,
   projeter,
   PROJECTION_SANS_BORNE,
@@ -66,6 +66,7 @@ export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTM
     const vise = el.dataset.id! in cibles;
     const jeu = viseur && !vise && el.classList.contains('camp-heros') ? null : clicDuCombattant(designation, el.dataset.id!);
     el.classList.toggle('ciblable', vise);
+    el.dataset.bulle = motsDuCombattant(etat, el.dataset.id!, vise) ?? el.dataset.bulle;
     if (jeu) el.dataset.jeu = JSON.stringify(jeu);
     else delete el.dataset.jeu;
   }
@@ -90,10 +91,10 @@ export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTM
   const sansChrome = { ...zones, 'combat.tour': [], 'combat.ordre': [], 'journal.titre': [], 'journal.lignes': [] };
   const jeteurs = zones['fenetre.corps'].flatMap((e) => (e.type === 'jet' && e.combattant ? [e.combattant] : []));
   if (enScene && fenetre) {
-    poserLEcran(main, monterLeGabarit('fenetreDeScene', { zones: fenetreDuCombat(etat, projection, fenetre, zones), rencontre: null, refus, passe: fenetreSansLecture(etat) }, dessins));
+    poserLEcran(main, monterLeGabarit('fenetreDeScene', { zones: fenetreDuCombat(etat, projection, fenetre, zones), rencontre: null, refus, passe: fenetreSansLecture(etat), sansAttendre: true, enBandeau: seDeploie(etat) }, dessins));
     return { jeteurs, aRetenir: new Set() };
   }
-  const scene = fenetre ? monterLeGabarit('fenetreDeCombat', { ...sansChrome, ...fenetreDuCombat(etat, projection, fenetre, zones, retenue) }, dessins) : monterLeGabarit('combat', sansChrome, dessins, { pressee, garniture: (garnie && garnitureDuRapide(etat, garnie)) || undefined });
+  const scene = fenetre ? monterLeGabarit('fenetreDeCombat', { ...sansChrome, ...fenetreDuCombat(etat, projection, fenetre, zones, retenue) }, dessins) : monterLeGabarit('combat', sansChrome, dessins, { pressee, enScene, garniture: (garnie && garnitureDuRapide(etat, garnie)) || undefined });
   const consigne = fenetre ? null : consigneDeLaCarte(etat);
   main.innerHTML = `<div class="scene-fixe">${scene}${refus ? avisDeLaScene(esc(refus)) : consigne ? avisDeLaScene(esc(consigne), { consigne: true }) : ''}</div>`;
   return { jeteurs, aRetenir: fenetre ? clesARetenir(zones) : new Set() };
@@ -121,8 +122,8 @@ export function montrerLaZone(plateau: HTMLElement, etat: Parameters<typeof zone
 export function retirerLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTMLElement): void {
   for (const el of [...plateau.querySelectorAll<HTMLElement | SVGElement>('[data-jeu]'), ...chrome.querySelectorAll<HTMLElement>(RANGS_A_JOUER)]) delete el.dataset.jeu;
   for (const el of plateau.querySelectorAll('.porte-du-tour, .plateau-sol > .zone-visee')) el.remove();
-  for (const el of plateau.querySelectorAll<HTMLElement | SVGElement>('.jouable, .ciblable')) {
-    el.classList.remove('jouable', 'ciblable');
+  for (const el of plateau.querySelectorAll<HTMLElement | SVGElement>('.jouable, .ciblable, .a-placer')) {
+    el.classList.remove('jouable', 'ciblable', 'a-placer', 'en-main');
     delete el.dataset.bulle;
   }
   main.innerHTML = '';

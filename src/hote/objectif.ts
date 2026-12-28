@@ -18,7 +18,7 @@ import {
   type Jeu,
 } from '../noyau/index';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { t } from '../i18n';
+import { nomEtNombre, t } from '../i18n';
 import { ligne, type Ligne } from './elements';
 
 type EtatEnBataille = Jeu & { readonly catalogue?: Catalogue };
@@ -69,6 +69,10 @@ function etatDesButs(etat: Jeu, battle: NonNullable<Jeu['battle']>, buts: readon
   ];
 }
 
+/** La phrase du scénario `scenario` au camp `camp`, ou que sa réserve est entrée (`renforce`). */
+const phraseDuScenario = ({ annonce, renforce }: NonNullable<NonNullable<Jeu['battle']>['scenario']>, camp: keyof ButAuSol['debout']): string =>
+  (renforce ? t(renforce === camp ? 'ecran.objectif.renfort.siens' : 'ecran.objectif.renfort.adverse') : annonce[camp]);
+
 /** La ligne de l'objectif de la bataille de `etat` : le nom de son scénario, puis la phrase de son camp (`campDuGroupe`) tant que
  *  personne n'est à un de ses buts au Round 1, ou qu'il n'en a aucun ; sinon l'état de ses buts (`etatDesButs`). */
 export function ligneDeLObjectif(etat: EtatEnBataille): Ligne[] {
@@ -80,7 +84,7 @@ export function ligneDeLObjectif(etat: EtatEnBataille): Ligne[] {
   const { scenario } = battle;
   if (!scenario) return dit ? [ligne('objectif', dit)] : [];
   const aLOuverture = battle.round === 1 && buts.every(({ arrivee, debout }) => (arrivee ? !debout[arrivee.camp] : !debout.groupe && !debout.ennemis));
-  return [ligne('objectif', t('ecran.objectif.scenario', { nom: scenario.label, etat: aLOuverture || !dit ? scenario.annonce[campDuGroupe(etat) === 'groupe' ? 'groupe' : 'ennemis'] : dit }))];
+  return [ligne('objectif', t('ecran.objectif.scenario', { nom: scenario.label, etat: aLOuverture || !dit ? phraseDuScenario(scenario, campDuGroupe(etat) === 'groupe' ? 'groupe' : 'ennemis') : dit }))];
 }
 
 /** Ce qui a fini la bataille de `etat` (`BattleState.raison`) ; `null` sans but au sol, avant la fin,
@@ -101,7 +105,7 @@ export function raisonDeLIssue(etat: Jeu): string | null {
 function comptes(objets: readonly ItemInstance[], cat: Catalogue): string {
   const parLibelle = new Map<string, number>();
   for (const libelle of objets.map((i) => dataLabel(itemLabel(i, cat)))) parLibelle.set(libelle, (parLibelle.get(libelle) ?? 0) + 1);
-  return [...parLibelle].map(([nom, nombre]) => (nombre > 1 ? t('ecran.objectif.compte', { nom, nombre }) : nom)).join(', ');
+  return [...parLibelle].map(([nom, nombre]) => nomEtNombre({ nom, nombre })).join(', ');
 }
 
 /** Les objets du scénario que le groupe emporte de la bataille finie de `etat`, leur contenu compris. */

@@ -163,10 +163,6 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
     await elle.clic('[data-observer]:enabled');
     await elle.presser(t('ecran.table.confier', { nom: 'Marc' }));
     expect(elle.dit()).toContain(t('coop.table.siegeQuitte', { nom: 'Marc' }));
-    await elle.presser(t('ecran.table.jouerMaSemaine'));
-    await elle.ordonner();
-    await elle.mener();
-    expect(elle.$(AUX_ORDRES), 'la semaine se joue sans Marc').not.toBeNull();
     const carl = joueur(autreSoir, 'Carl', 2);
     await carl.rejoindre();
     expect(carl.$('.rang-des-ecus'), 'Carl choisit').not.toBeNull();

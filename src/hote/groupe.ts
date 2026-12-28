@@ -163,7 +163,7 @@ const suite = (parts: readonly string[]) => parts.join(t('ecran.separateur'));
 
 /** Ce que vaut `h` avant qu'on le prenne (`ficheDuCombattant`) : ses Blessures et ses armes avec la valeur de leur Test
  *  (`faits`), son profil et ses Talents. */
-export function valeursDuHeros(h: Combatant, cat: Catalogue) {
+function valeursDuHeros(h: Combatant, cat: Catalogue) {
   const f = garanti(ficheDuCombattant(h, () => undefined, cat), h.id, 'fiche du héros à prendre');
   return {
     faits: suite([`${t('ecran.jauge.blessures')} ${f.blessures[1]}`, ...f.armes.map((a) => `${a.libelle} ${a.valeur}`)]),

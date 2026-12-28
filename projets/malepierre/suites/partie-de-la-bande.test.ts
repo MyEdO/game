@@ -380,7 +380,6 @@ describe('ce qu’une bande invitée fait en semaine ne change aucune clé qu’
           fermer(semaine);
           const cle = fenetreDuJeu(etat(semaine))?.cle;
           if (cle === 'marchand') marchander(semaine, joues);
-          else if (cle === 'repos') auSiege(semaine, 'fenetreValider', ['repos']);
           else break;
           joues.add(cle);
         }
@@ -390,12 +389,15 @@ describe('ce qu’une bande invitée fait en semaine ne change aucune clé qu’
     }
     expect([...joues].sort(), 'prémisse : ce qui se joue en semaine s’est joué').toEqual([
       'ajouterALaVente', 'ajouterAuPanier', 'baisserLePrix', 'chercher', 'fenetreChoisir', 'marchand', 'marchander', 'payer',
-      'prendreLOffre', 'reparer', 'repos', 'trocCeder', 'trocRecevoir', 'troquer', 'vendre',
+      'prendreLOffre', 'reparer', 'trocCeder', 'trocRecevoir', 'troquer', 'vendre',
     ]);
     expect([...changees].filter((k) => !(k in AVANCEES_CHEZ_ELLE))).toEqual([]);
     expect([...new Set(sauver(semaine, QUAND).data.faitsDuTour.slice(fondation[0]!.faitsDuTour.length).map((x) => x.fait.genre))].sort()).toEqual(['contrat-offert', 'objectif-rempli']);
   }, 240_000);
 });
+
+/** Un scénario par situation d'un lieu : tenu, libre, chemin ; `bataille-entre-joueurs` les joue tous. */
+const UN_PAR_SITUATION = ['defense-du-butin', 'prospection', 'combat-de-rue'];
 
 describe('les scénarios de bataille traversent leur partie dérivée', () => {
   sousLaCadence('auto');
@@ -441,7 +443,7 @@ describe('les scénarios de bataille traversent leur partie dérivée', () => {
     return { o, jeu, rivale, groupe: s.compagnieDuGroupe };
   };
 
-  it.each(SCENARIOS.map((x) => [x.id]))('« %s » : le corps et le sac de chaque membre, et ce que la bataille a posé, se retrouvent au monde, avant la suite du tour', (id) => {
+  it.each(UN_PAR_SITUATION)('« %s » : le corps et le sac de chaque membre, et ce que la bataille a posé, se retrouvent au monde, avant la suite du tour', (id) => {
     const { o, jeu, groupe } = auCombat(id);
     const [rencontre] = etat(o).tourDeCampagne!.rencontres;
     expect('camps' in rencontre && rencontre.camps.flat(), 'prémisse : la bande de l’hôte se bat').toContain(groupe);

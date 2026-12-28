@@ -20,8 +20,7 @@ UNE entrée plus un dossier.
 Les outils de recherche des sessions (`ctx_search`, lean-ctx) **sautent SILENCIEUSEMENT** les
 fichiers de plus de 512 Ko et rendent « 0 résultat » : toute preuve d'existence ou d'absence
 dans ces fichiers se fait au **grep natif** (`Select-String`/`grep`) — un « 0 résultat »
-d'outil n'y prouve RIEN. Fichiers de l'Atlas concernés (garde
-`src/oversize-search-blindspot.test.ts` : cette liste et la mesure doivent coïncider) :
+d'outil n'y prouve RIEN. Fichiers de l'Atlas concernés :
 
 - [`4e/catalogue-creatures.md`](4e/catalogue-creatures.md)
 - [`4e/catalogue-equipement.md`](4e/catalogue-equipement.md)

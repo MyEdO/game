@@ -217,6 +217,24 @@ describe('la défense dans une Compétence sociale', () => {
     expect([sociale('parade'), sociale(CHARME), sociale(INTIMIDATION)]).toEqual([[], [t('ecran.defense.sensible', noms)], [t('ecran.defense.peur', noms)]]);
   });
 
+  it('chaque réaction offerte dit ses chances, les mêmes que celles du jet une fois retenue (MyEdO/game#7875)', () => {
+    const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
+    effrayer(E, H);
+    frappeDe(E, H);
+    const lire = () => {
+      const s = g(), p = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetre = fenetreADessiner(s)!;
+      return fenetreDuCombat(s, p, fenetre, zonesDeLEcran(s, p, fenetre, null, null, []));
+    };
+    const { libelle, options } = fenetreDeDefense(g())!.reaction!;
+    const annoncees = lire()['fenetre.reglages'].flatMap((e) => (e.type === 'choix' && e.libelle === libelle ? e.valeurs.map((b) => b.detail) : []));
+    const jetees = options.map(({ valeur }) => {
+      g().jetRegler('cascade', 'reaction', valeur!, idDeLaDefense(g()));
+      return lire()['fenetre.corps'].flatMap((e) => (e.type === 'jet' && e.combattant === H.id && e.chances ? [t('ecran.enScene.chances', { chances: e.chances.pourcent })] : []))[0];
+    });
+    expect(jetees.every(Boolean), 'prémisse : chaque ligne dit ses chances').toBe(true);
+    expect(annoncees).toEqual(jetees);
+  });
+
   describe('l’attaquant détourné en plein tour finit toujours le sien', () => {
     /** Le tour de `E` joué entier : chaque frappe reçue se défend par `reaction` au d100 `de`, sinon par l’Esquive perdue ;
      *  rend leur nombre et ce qui reste en vol. */

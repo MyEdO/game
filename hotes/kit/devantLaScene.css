@@ -17,16 +17,17 @@
 .gs-trouvaille > div { display: flex; align-items: center; gap: calc(18 * var(--u)); font: calc(27 * var(--u))/1.2 Alegreya, serif; }
 .gs-trouvaille > div > .gs-rond { width: calc(110 * var(--u)); flex: none; }
 /* devant le lieu ouvert, elle l'assombrit et en couvre les sorties et les nouvelles, qu'il reprend quand elle se ferme */
-.grande-scene .gs-fenetre { background: rgba(var(--gs-fond), .6); }
+.grande-scene .gs-fenetre:not(.a-gravure) { background: rgba(var(--gs-fond), .6); }
 .grande-scene:has(.gs-fenetre) .gs-sorties, .joueur-de-campagne:has(> .vue .gs-fenetre) .gs-nouvelles { display: none; }
 /* la fenêtre : à la hauteur de ce qu'elle dit, au pied de l'écran */
 .gs-fenetre { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: calc(14 * var(--u)); padding: calc(44 * var(--u)); }
 .gs-fenetre > .gs-panneau { width: min(100%, calc(980 * var(--u))); max-height: 100%; }
-.gs-chrome.gs-devant :is(.gs-sous-titre, h3, .gs-ligne em) { font-size: calc(21 * var(--u)); }
+.gs-devant :is(.gs-sous-titre, h3, .gs-ligne em) { font-size: calc(21 * var(--u)); }
 .gs-fenetre .gs-corps > p { font-size: calc(25 * var(--u)); }
 .gs-fenetre .gs-corps > .gs-pieces { margin: calc(12 * var(--u)) calc(32 * var(--u)); }
 .gs-fenetre > .gs-panneau > footer { flex: 0 1 auto; min-height: 0; overflow: auto; scrollbar-width: thin; padding-bottom: calc(16 * var(--u)); }
-.gs-fenetre footer > h3 { margin: calc(14 * var(--u)) calc(32 * var(--u)) calc(4 * var(--u)); }
+.gs-fenetre > .gs-panneau > footer:not(:has(.gs-ligne)) { flex: none; }
+.gs-fenetre footer h3 { margin: calc(14 * var(--u)) calc(32 * var(--u)) calc(4 * var(--u)); }
 .gs-fenetre .gs-ligne { padding-block: calc(13 * var(--u)); font-size: calc(28 * var(--u)); }
 .gs-fenetre .gs-ligne > small { font-size: calc(22 * var(--u)); }
 /* un jet : qui le tente, ses chances ou son issue, ce que chaque issue donne */
@@ -37,6 +38,10 @@
 .gs-jet p { margin-top: calc(6 * var(--u)); font: calc(25 * var(--u))/1.32 Alegreya, serif; }
 .gs-chrome .gs-jet > div > small { display: block; margin-top: calc(6 * var(--u)); font-size: calc(21 * var(--u)); }
 .gs-chances, .gs-issue { text-align: center; }
+/* l'issue qui passe d'elle-même : le temps qu'il lui reste se vide sur son bouton */
+.gs-chrome.lue .gs-appel { background-image: linear-gradient(var(--gs-arme-survol), var(--gs-arme-survol)); background-repeat: no-repeat; animation: gs-lecture var(--lecture, 0s) linear both; }
+.gs-chrome.lue:hover .gs-appel { animation: none; background-size: 0 100%; }
+@keyframes gs-lecture { from { background-size: 100% 100%; } to { background-size: 0 100%; } }
 .gs-chances > b { display: block; font: 500 calc(84 * var(--u))/.95 "Grenze Gotisch", serif; color: var(--gs-or); white-space: nowrap; }
 .gs-issue > b { display: block; max-width: calc(420 * var(--u)); font: 500 calc(62 * var(--u))/1 "Grenze Gotisch", serif; color: var(--gs-os); }
 .gs-issue.reussite > b { color: var(--gs-or); }
@@ -74,23 +79,68 @@
 .gs-chrome.au-jet .gs-puces > button { min-height: calc(54 * var(--u)); }
 .gs-chrome.gs-fenetre footer > * + .gs-appel { margin-top: calc(14 * var(--u)); }
 /* à côté d'un geste qui mène, la valeur retenue se marque sans s'armer */
-.gs-fenetre footer:has(> .gs-appel) > .gs-ligne.tenu { background: var(--gs-choisi); color: var(--gs-os); }
-.gs-fenetre footer:has(> .gs-appel) > .gs-ligne.tenu > small { color: var(--gs-os-2); }
-/* plusieurs choix : ce qu'elle dit à gauche, les choix à droite */
+.gs-choix > .gs-ligne.tenu { background: var(--gs-choisi); color: var(--gs-os); }
+.gs-choix > .gs-ligne.tenu > small { color: var(--gs-os-2); }
+/* plusieurs choix : ce qu'elle dit à gauche, les choix à droite, le geste qui mène dessous sur toute la largeur */
 @media (min-width: 900px) {
-  .gs-fenetre > .gs-panneau:has(> footer > .gs-ligne + .gs-ligne) { width: min(100%, calc(1560 * var(--u))); display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 5fr) minmax(0, 6fr); column-gap: calc(24 * var(--u)); }
-  .gs-fenetre > .gs-panneau:has(> footer > .gs-ligne + .gs-ligne) > footer { grid-area: 1 / 2 / -1; margin-top: 0; }
-  .gs-fenetre > .gs-panneau:has(> footer > .gs-ligne + .gs-ligne) > :is(h2, .gs-sous-titre, .gs-corps) { grid-column: 1; }
-  .gs-fenetre > .gs-panneau:has(> footer > .gs-ligne + .gs-ligne) > .gs-corps { min-height: 0; padding-bottom: calc(24 * var(--u)); }
+  .gs-fenetre > .gs-panneau:has(> footer .gs-ligne + .gs-ligne) { width: min(100%, calc(1560 * var(--u))); display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 5fr) minmax(0, 6fr); column-gap: calc(24 * var(--u)); }
+  .gs-fenetre > .gs-panneau:has(> footer .gs-ligne + .gs-ligne) > :is(h2, .gs-sous-titre, .gs-corps) { grid-column: 1; }
+  .gs-fenetre > .gs-panneau:has(> footer .gs-ligne + .gs-ligne) > .gs-corps { min-height: 0; padding-bottom: calc(24 * var(--u)); }
+  .gs-fenetre > .gs-panneau > footer:has(> .gs-ligne + .gs-ligne), .gs-choix:has(> .gs-ligne + .gs-ligne) { grid-area: 1 / 2 / 4; margin-top: 0; }
+  .gs-fenetre > .gs-panneau > footer:has(> .gs-choix > .gs-ligne + .gs-ligne) { display: contents; }
+  .gs-choix:has(> .gs-ligne + .gs-ligne) { min-height: 0; overflow: auto; scrollbar-width: thin; }
+  .gs-choix:has(> .gs-ligne + .gs-ligne) + .gs-appel { grid-column: 1 / -1; margin-bottom: calc(16 * var(--u)); }
 }
-.gs-en-face > article { display: flex; align-items: center; gap: calc(28 * var(--u)); padding: calc(10 * var(--u)) calc(32 * var(--u)); }
-.gs-en-face .gs-rond { flex: none; width: calc(150 * var(--u)); }
-.gs-en-face:has(> article + article) .gs-rond { width: calc(96 * var(--u)); }
-.gs-chrome .gs-en-face h3 { margin: 0; font: 500 calc(38 * var(--u))/1.1 "Grenze Gotisch", serif; color: var(--gs-os); }
-.gs-en-face p { margin-top: calc(6 * var(--u)); font-size: calc(26 * var(--u)); }
-.gs-en-face small { font-size: calc(23 * var(--u)); }
+/* devant une gravure, elle ne l'assombrit pas */
+.gs-devant.a-gravure { isolation: isolate; background: none; }
+/* deux bandes face à face, ou davantage, leurs noms au-dessus d'elles, les choix dessous ; un moment : ceux qui s'y tiennent devant sa gravure ;
+   ce qu'ils disent en un bandeau au pied, que l'image domine */
+.gs-fenetre:is(.affiche, .gs-moment) { padding-inline: 0; padding-bottom: 0; }
+.gs-fenetre:is(.affiche, .gs-moment) > .gs-panneau.gs-panneau.gs-panneau { width: 100%; padding: calc(30 * var(--u)) calc(60 * var(--u)) calc(26 * var(--u)); display: grid; grid-template: auto auto / minmax(0, 5fr) minmax(0, 7fr) auto; column-gap: calc(40 * var(--u)); align-content: center; }
+.gs-fenetre:is(.affiche, .gs-moment) > .gs-panneau.gs-panneau > :is(h2, .gs-sous-titre) { grid-column: 1; margin-inline: 0; }
+.gs-fenetre:is(.affiche, .gs-moment) > .gs-panneau.gs-panneau > h2 { font-size: calc(58 * var(--u)); line-height: 1; align-self: end; }
+.gs-fenetre:is(.affiche, .gs-moment) > .gs-panneau.gs-panneau > h2:has(+ .gs-corps) { grid-row: 1 / -1; align-self: center; }
+.gs-moment > .gs-panneau.gs-panneau > .gs-corps { grid-area: 1 / 2 / -1; align-self: center; margin: 0; padding: 0; }
+.gs-moment > .gs-panneau > .gs-corps > p { margin-inline: 0; }
+.gs-moment > .gs-panneau.gs-panneau > footer { grid-area: 1 / 3 / -1; align-self: center; min-width: calc(400 * var(--u)); margin: 0; padding: 0; }
+.gs-moment .gs-trouvaille { margin: calc(10 * var(--u)) 0 0; }
+@media (min-width: 900px), (orientation: landscape) {
+  .gs-moment .gs-trouvaille { flex-wrap: nowrap; gap: calc(36 * var(--u)); }
+  .gs-moment .gs-trouvaille > div > .gs-rond { width: calc(84 * var(--u)); }
+  .gs-moment .gs-gains { flex-wrap: nowrap; gap: calc(10 * var(--u)) calc(26 * var(--u)); }
+  .gs-moment .gs-gains i { width: calc(64 * var(--u)); height: calc(64 * var(--u)); }
+  .gs-moment .gs-gains b { font-size: calc(38 * var(--u)); }
+}
+.gs-moment > .gs-gravure { bottom: 11%; }
+.gs-veillee { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr) minmax(0, 1fr); align-items: end; padding: 0 calc(40 * var(--u)) calc(50 * var(--u)); box-sizing: border-box; }
+.gs-gisants { --l: min(calc(330 * var(--u)), 60cqw); container-type: inline-size; display: flex; justify-content: center; align-self: end; margin-bottom: calc(26 * var(--u)); }
+.gs-gisants > span { flex: 0 1 calc(330 * var(--u)); height: calc(250 * var(--u)); position: relative; }
+.gs-gisants svg.figurine { position: absolute; left: 50%; bottom: 0; height: calc(440 * var(--u)); aspect-ratio: 2 / 3; overflow: visible; transform-origin: 50% 86.667%; transform: translateX(calc(-50% + 150 * var(--u))) rotate(-90deg); filter: brightness(.82) saturate(.7) drop-shadow(0 0 calc(6 * var(--u)) #000); }
+.gs-gisants svg.figurine.basse { height: calc(620 * var(--u)); transform: translateX(-50%) rotate(180deg) translateY(calc(140 * var(--u))) scaleX(-1); }
+.gs-gisants svg.figurine > :not(defs, .corps) { display: none; }
+.gs-veillee > .gs-troupe-en-pied { filter: brightness(.86); }
+.gs-devant.gs-moment.a-gravure { background: rgb(var(--gs-fond)); }
+.gs-fenetre.affiche > .gs-panneau.gs-panneau.gs-panneau { grid-template-columns: minmax(0, 3fr) minmax(0, 11fr); }
+.gs-fenetre.affiche > .gs-panneau.gs-panneau > .gs-corps:empty { display: none; }
+.gs-fenetre.affiche > .gs-panneau.gs-panneau.gs-panneau > footer { grid-area: 1 / 2 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(300 * var(--u)), 1fr)); gap: calc(12 * var(--u)); margin: 0; padding: 0; }
+.gs-fenetre.affiche .gs-ligne { align-content: center; }
+.gs-chrome.gs-fenetre.affiche footer > .gs-appel { grid-column: 1 / -1; place-self: center end; width: min(100%, calc(460 * var(--u))); }
+.gs-en-face { flex: 1 1 0; min-height: 0; align-self: stretch; padding-inline: calc(44 * var(--u)); display: grid; grid-template-columns: minmax(0, 1fr) repeat(var(--bandes), minmax(0, 1fr)); gap: calc(24 * var(--u)); }
+.gs-en-face > article { min-width: 0; min-height: 0; display: flex; flex-direction: column; text-shadow: 0 1px 4px #000, 0 0 calc(14 * var(--u)) #000; text-align: center; }
+.gs-en-face > .hostile { animation: gs-entree-droite .55s .15s ease-out both; }
+.gs-en-face > .siens { animation: gs-entree-gauche .55s .15s ease-out both; }
+@keyframes gs-entree-gauche { from { opacity: 0; transform: translateX(-14%); } }
+@keyframes gs-entree-droite { from { opacity: 0; transform: translateX(14%); } }
+@media (prefers-reduced-motion: reduce) { .gs-en-face > article { animation: none !important; } }
+.gs-chrome .gs-en-face h3 { margin: 0; font: 500 calc(58 * var(--u))/1 "Grenze Gotisch", serif; color: var(--gs-or); }
+.gs-chrome .gs-en-face > .hostile h3 { color: var(--gs-perte); }
+.gs-chrome .gs-en-face > .neutre h3 { color: var(--gs-os); }
+.gs-en-face p { margin-top: calc(6 * var(--u)); font-size: calc(25 * var(--u)); }
+.gs-en-face .gs-troupe-en-pied { margin-top: auto; }
+.gs-en-face > .neutre > .gs-troupe-en-pied { filter: saturate(.6) brightness(.85); }
 /* le récit : son issue, ce qu'elle rapporte et ce qu'elle coûte, le butin en regard */
-.gs-recit { box-sizing: border-box; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: calc(20 * var(--u)) calc(40 * var(--u)); padding: calc(36 * var(--u)) calc(56 * var(--u)) calc(40 * var(--u)); background: rgba(var(--gs-fond), .72); text-shadow: 0 1px 6px #000; }
+.gs-recit { box-sizing: border-box; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: calc(20 * var(--u)) calc(40 * var(--u)); padding: calc(36 * var(--u)) calc(56 * var(--u)) calc(40 * var(--u)); isolation: isolate; text-shadow: 0 1px 6px #000; }
+.gs-recit > .gs-gravure::after { content: ""; position: absolute; inset: 0; background: rgba(var(--gs-fond), .45); }
 .gs-recit.a-butin { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); }
 .gs-recit > header, .gs-recit > footer { grid-column: 1 / -1; }
 .gs-recit > header h1 { font-size: calc(96 * var(--u)); line-height: .95; color: var(--gs-perte); }
@@ -132,6 +182,25 @@
 .gs-preneur > em { position: absolute; right: 0; bottom: 0; min-width: calc(24 * var(--u)); padding: 0 calc(3 * var(--u)); background: var(--gs-insigne); color: var(--gs-sur-insigne); font: 700 calc(21 * var(--u))/1.2 "Alegreya Sans", sans-serif; text-align: center; text-shadow: none; }
 @media (max-width: 899px) and (orientation: portrait) {
   .gs-fenetre { padding: 0; }
+  .gs-jet:has(> .gs-issue) { grid-template-columns: auto minmax(0, 1fr); }
+  .gs-jet > .gs-issue { grid-column: 1 / -1; }
+  .gs-jet > .gs-issue > b { max-width: none; }
+  .gs-fenetre > .gs-gravure.gs-gravure { bottom: 32%; }
+  .gs-fenetre > .gs-gravure::after { content: ""; position: absolute; inset: auto 0 0; height: 30%; background: linear-gradient(transparent, rgb(var(--gs-fond))); }
+  .gs-devant.a-gravure { background: rgb(var(--gs-fond)); }
+  .gs-fenetre:is(.affiche, .gs-moment) > .gs-panneau.gs-panneau.gs-panneau { display: flex; padding: calc(34 * var(--u)) calc(28 * var(--u)) calc(24 * var(--u)); text-align: center; }
+  .gs-fenetre:is(.affiche, .gs-moment) > .gs-panneau.gs-panneau > h2:is(h2, :has(+ .gs-corps)) { align-self: center; }
+  .gs-fenetre.affiche > .gs-panneau.gs-panneau.gs-panneau > footer { margin-top: calc(18 * var(--u)); }
+  .gs-moment > .gs-panneau.gs-panneau > footer { align-self: stretch; margin-top: calc(24 * var(--u)); }
+  .gs-moment .gs-trouvaille { justify-content: center; text-align: left; }
+  .gs-en-face { grid-template-columns: repeat(min(var(--bandes), 2), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); padding: calc(20 * var(--u)); }
+  .gs-en-face > .siens { order: 1; grid-column: 1 / -1; }
+  .gs-en-face.serre { grid-template-columns: minmax(0, 1fr); gap: calc(8 * var(--u)); }
+  .gs-en-face.serre > article { flex-direction: row; align-items: center; gap: calc(16 * var(--u)); text-align: left; }
+  .gs-en-face.serre > article > header { flex: 1 1 0; }
+  .gs-en-face.serre > article > .gs-troupe-en-pied { flex: 0 0 34%; margin: 0; }
+  .gs-en-face.serre > :not(.siens) > header > p + p { display: none; }
+  .gs-chrome .gs-en-face.serre h3 { font-size: calc(42 * var(--u)); }
   .gs-recit, .gs-recit.a-butin { grid-template: auto auto auto auto / minmax(0, 1fr); align-content: start; overflow: auto; pointer-events: auto; padding: calc(30 * var(--u)) calc(28 * var(--u)) 0; }
   .gs-recit > .gs-panneau > .gs-corps, .gs-constat { overflow: visible; }
   .gs-recit > footer { position: sticky; bottom: 0; padding-bottom: calc(24 * var(--u)); }
@@ -143,7 +212,13 @@
   .gs-chrome .gs-lot .gs-puces > button { min-height: calc(78 * var(--u)); }
 }
 @media (max-width: 899px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
-  .gs-chrome.gs-devant :is(small, em, p, dt, dd, .gs-corps > h3, footer > h3, .gs-autres-jets > li, .gs-sous-titre, .gs-etat, .gs-gains span, .gs-autres-jets > li > span:not(.gs-rond), .gs-puces > *) { font-size: calc(28 * var(--u)); }
+  .gs-chrome.gs-devant :is(small, em, p, dt, dd, .gs-corps > h3, footer h3, .gs-autres-jets > li, .gs-sous-titre, .gs-etat, .gs-gains span, .gs-autres-jets > li > span:not(.gs-rond), .gs-puces > *) { font-size: calc(28 * var(--u)); }
+  .gs-fenetre:is(.affiche, .gs-moment) > .gs-panneau.gs-panneau > h2 { font-size: calc(48 * var(--u)); }
   .gs-chrome.gs-devant .gs-gains em { font-size: calc(30 * var(--u)); }
   .gs-chrome.gs-devant .gs-appel { min-height: calc(80 * var(--u)); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .gs-en-face:not([style="--bandes:1"]) > :not(.siens) > header > p + p { display: none; }
+  .gs-chrome .gs-en-face h3 { font-size: calc(46 * var(--u)); }
+  .gs-fenetre.affiche > .gs-panneau.gs-panneau.gs-panneau > footer { grid-template-columns: repeat(auto-fit, minmax(calc(230 * var(--u)), 1fr)); }
 }

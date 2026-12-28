@@ -257,7 +257,7 @@ function sEquiper(get: Get, id: IdDeCompagnie, part: boolean): void {
  *  fait d'argent par porteur débité, pose son trajet, son mode, ses heures et ses heures par jour lues à ce devis, son
  *  arrivée à la minute où elle a marché les heures du plan de ce devis (`minuteDeMarche`), quitte son logement
  *  (`quitterLeLogement`) et prend la route ; partie au motif `explorer` sans expédition en cours, elle part en expédition
- *  vers sa cible (`partirEnExpedition`), à l'origine de son ordre.
+ *  vers sa cible (`partirEnExpedition`), à l'origine de son ordre, sauf quand la fouille suit la bataille (`ReglageDuTour.fouille`).
  *  Cède avant chaque compagnie. LDB 51 l.172, l.178 ; plan § 3.18 ; MyEdO/game#5982, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018, MyEdO/game#7126,
  *  MyEdO/game#7346 */
 export function* revelerEtPartir(get: Get, set: Set, ids: readonly IdDeCompagnie[] = get().compagnies.map(({ id }) => id)): Generator<void, void> {
@@ -271,6 +271,7 @@ export function* revelerEtPartir(get: Get, set: Set, ids: readonly IdDeCompagnie
     const ordre = marcheTenable(s, id, recu) ? recu : TENIR;
     const pilotage = compagnie?.pilotage;
     const motif = pilotage?.motif;
+    const expedition = motif?.but === 'explorer' && !s.reglageDuTour?.fouille && !pilotage?.expedition;
     const faitDeLOrdre = ordre.verbe === 'pister' ? undefined : journaliserLOrdre(get, id, ordre);
     vendreSesPrises(get, id);
     sEquiper(get, id, faitMarcher(ordre));
@@ -278,7 +279,7 @@ export function* revelerEtPartir(get: Get, set: Set, ids: readonly IdDeCompagnie
       const auLieuDuMotif = motif?.cible.lieu === compagnieParId(s, id)?.position?.lieu;
       if (auLieuDuMotif && motif?.but === 'servir') prendreUneOffre(get, id);
       if (auLieuDuMotif && motif?.but === 'commercer' && refusDuMarche(get(), id) === null) negocier(get, id, s.worldMap!.places.map((p) => p.id), fraisDeRoute(s, compagnie!));
-      if (auLieuDuMotif && motif?.but === 'explorer' && faitDeLOrdre !== undefined && !compagnieParId(get(), id)?.pilotage?.expedition) {
+      if (auLieuDuMotif && expedition && faitDeLOrdre !== undefined) {
         visiterOuAttendre(get, set, id, motif.cible, partirEnExpedition(get, set, id, motif.cible, faitDeLOrdre));
       }
     }
@@ -291,7 +292,7 @@ export function* revelerEtPartir(get: Get, set: Set, ids: readonly IdDeCompagnie
     const marche = marcheOrdonnee(s, id, ordre);
     if (!marche || faitDeLOrdre === undefined) continue;
     prendreLaRoute(get, set, id, marche.devis, marcheDuTour(s, id, marche), faitDeLOrdre);
-    if (motif?.but === 'explorer' && !compagnieParId(get(), id)?.pilotage?.expedition) partirEnExpedition(get, set, id, motif.cible, faitDeLOrdre);
+    if (expedition) partirEnExpedition(get, set, id, motif.cible, faitDeLOrdre);
   }
 }
 

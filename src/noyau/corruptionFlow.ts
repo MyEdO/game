@@ -622,12 +622,14 @@ export function ouvrirLaMutationDEntreeDeNiveau(get: Get, set: Set, hero: Combat
 }
 
 /** DÉNOUEMENT de la dernière étape à table (applier `mutationTable`) : attache de la
- *  mutation + effets dérivés, journal & révélation, puis LIMITES (l.87) → damné. Les Points sont
+ *  mutation + effets dérivés, journaux & révélation, puis LIMITES (l.87) → damné. Les Points sont
  *  déjà débités par `applyMutation` (l.76, « D'abord… »). */
 function finishMutation(get: Get, set: Set, hero: Combatant, m: Mutation, cibles: readonly string[], cause: EffectSource | undefined): EntreeDuJournal[] {
   const { catalogue: cat } = get();
   const lines: Applique = [];
   attacherLaMutation(hero, m, cibles, lines, cat);
+  // Le journal de la bataille se ferme avec elle : celui de la partie garde ce qui dure.
+  if (get().battle) get().ecrireAuJournal([...lines]);
   emitCombatEvent('onMutation', { get, set, battle: get().battle, self: hero, sink: (entree) => lines.push(entree), triggerCtx: { cause } });
 
   // LDB 19 l.87-89 ; ADE3 70 l.47

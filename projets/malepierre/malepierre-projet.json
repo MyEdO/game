@@ -6187,7 +6187,7 @@
       "x": 10,
       "y": 8
      },
-     "label": "Hedda la Borgne",
+     "label": "Hedda l’Ardoise",
      "facing": "S",
      "creature": {
       "id": "humain"
@@ -6231,9 +6231,6 @@
         "id": "tissu-ocre"
        }
       }
-     },
-     "etablissement": {
-      "id": "auberge"
      }
     },
     {
@@ -6389,8 +6386,41 @@
        "desc": "« Asseyez-vous. Non, pas là, il y a du sang. Montrez-moi où vous avez mal. »\n\n*Elle lave ses mains dans une eau déjà rouge.*",
        "choices": [
         {
+         "id": "soin",
+         "label": "« Pansez-nous, ma sœur. »",
+         "icon": "medical/scalpel",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "medicalAid",
+             "acts": [
+              {
+               "act": "blessures",
+               "montant": {
+                "brass": 48
+               }
+              },
+              {
+               "act": "hemorragique",
+               "montant": {
+                "brass": 48
+               }
+              }
+             ],
+             "entityId": {
+              "id": "walburga"
+             }
+            }
+           }
+          ]
+         }
+        },
+        {
          "id": "r1",
-         "label": "« Personne n’est blessé. Pas encore. »",
+         "label": "« Pas cette fois. On tient debout. »",
          "next": {
           "id": "pas-encore"
          }
@@ -6417,7 +6447,7 @@
       },
       {
        "id": "pas-encore",
-       "desc": "« Alors vous n’êtes pas encore allés dans la cité. Revenez me voir après. Tout le monde revient me voir après. Enfin, presque tout le monde. »",
+       "desc": "« Alors la cité ne vous a pas encore tout pris. Revenez me voir après. Tout le monde revient me voir après. Enfin, presque tout le monde. »",
        "choices": [
         {
          "id": "r1",
@@ -146724,12 +146754,13 @@
    "type": "scene",
    "id": "hospice-temple-de-morr",
    "label": "L’hospice de Morr",
+   "desc": "Des lits de fer entre les piliers, sous des crânes où brûlent des bougies. On y soigne, et ceux qu’on ne sauve pas n’ont pas loin à aller.",
    "dimensions": {
-    "w": 6,
-    "h": 6
+    "w": 20,
+    "h": 17
    },
    "metresPerTile": 2,
-   "ambientLight": "jour",
+   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -146756,52 +146787,852 @@
     {
      "z": 0,
      "tiles": [
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle"
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre"
      ]
+    }
+   ],
+   "walls": [
+    {
+     "x": 4,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 6,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 13,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 14,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 10,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 11,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 12,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 4,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 6,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 13,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 14,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 10,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 11,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 12,
+     "side": "E",
+     "appearance": "mur-en-pierre"
     }
    ],
    "entities": [
     {
+     "id": "lit-1",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 5,
+      "y": 4
+     }
+    },
+    {
+     "id": "lit-2",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 7,
+      "y": 4
+     }
+    },
+    {
+     "id": "lit-3",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 9,
+      "y": 4
+     }
+    },
+    {
+     "id": "lit-4",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 4,
+      "y": 7
+     }
+    },
+    {
+     "id": "lit-5",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    },
+    {
+     "id": "table-de-chirurgien-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-chirurgien"
+     },
+     "pos": {
+      "x": 12,
+      "y": 6
+     }
+    },
+    {
+     "id": "etagere-a-fioles-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere-a-fioles"
+     },
+     "pos": {
+      "x": 14,
+      "y": 4
+     }
+    },
+    {
+     "id": "statue-1",
+     "kind": "prop",
+     "decor": {
+      "id": "statue"
+     },
+     "pos": {
+      "x": 11,
+      "y": 4
+     }
+    },
+    {
+     "id": "cranes-aux-bougies-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cranes-aux-bougies"
+     },
+     "pos": {
+      "x": 6,
+      "y": 4
+     }
+    },
+    {
+     "id": "cranes-aux-bougies-2",
+     "kind": "prop",
+     "decor": {
+      "id": "cranes-aux-bougies"
+     },
+     "pos": {
+      "x": 10,
+      "y": 4
+     }
+    },
+    {
+     "id": "cranes-aux-bougies-3",
+     "kind": "prop",
+     "decor": {
+      "id": "cranes-aux-bougies"
+     },
+     "pos": {
+      "x": 4,
+      "y": 11
+     }
+    },
+    {
+     "id": "chandelier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 13,
+      "y": 4
+     }
+    },
+    {
+     "id": "chandelier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 15,
+      "y": 8
+     }
+    },
+    {
+     "id": "chandelier-3",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 5,
+      "y": 12
+     }
+    },
+    {
+     "id": "pilier-gothique-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-gothique"
+     },
+     "pos": {
+      "x": 7,
+      "y": 8
+     }
+    },
+    {
+     "id": "pilier-gothique-2",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-gothique"
+     },
+     "pos": {
+      "x": 12,
+      "y": 10
+     }
+    },
+    {
+     "id": "sarcophage-1",
+     "kind": "prop",
+     "decor": {
+      "id": "sarcophage"
+     },
+     "pos": {
+      "x": 15,
+      "y": 5
+     }
+    },
+    {
+     "id": "cercueil-ouvert-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cercueil-ouvert"
+     },
+     "pos": {
+      "x": 14,
+      "y": 12
+     }
+    },
+    {
+     "id": "urne-1",
+     "kind": "prop",
+     "decor": {
+      "id": "urne"
+     },
+     "pos": {
+      "x": 15,
+      "y": 11
+     }
+    },
+    {
+     "id": "urne-2",
+     "kind": "prop",
+     "decor": {
+      "id": "urne"
+     },
+     "pos": {
+      "x": 15,
+      "y": 12
+     }
+    },
+    {
+     "id": "eventaire-d-herbes-1",
+     "kind": "prop",
+     "decor": {
+      "id": "eventaire-d-herbes"
+     },
+     "pos": {
+      "x": 9,
+      "y": 12
+     }
+    },
+    {
+     "id": "tapis-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     },
+     "pos": {
+      "x": 9,
+      "y": 8
+     }
+    },
+    {
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 1,
-      "y": 2
+      "x": 10,
+      "y": 8
      }
     },
     {
@@ -146812,10 +147643,10 @@
       "id": "medecin-de-bord"
      },
      "pos": {
-      "x": 2,
-      "y": 2
+      "x": 10,
+      "y": 7
      },
-     "facing": "O",
+     "facing": "S",
      "appearance": {
       "species": "humains-reiklander",
       "tenue": "pretre",
@@ -146886,18 +147717,34 @@
    "dialogues": [],
    "triggers": [],
    "encounters": [],
-   "flags": {}
+   "flags": {},
+   "zoneJouable": {
+    "x": 4,
+    "y": 4,
+    "w": 12,
+    "h": 9
+   },
+   "lisiere": {
+    "id": "abords-de-cimetiere"
+   },
+   "entryPoints": {
+    "arrivee": {
+     "x": 10,
+     "y": 8
+    }
+   }
   },
   {
    "type": "scene",
    "id": "hospice-roc",
    "label": "L’hospice du Roc",
+   "desc": "Une salle voûtée du couvent, ses lits blancs alignés sous le marteau de Sigmar. Les Sœurs y chantent bas pour ceux qui ne dorment pas.",
    "dimensions": {
-    "w": 6,
-    "h": 6
+    "w": 20,
+    "h": 17
    },
    "metresPerTile": 2,
-   "ambientLight": "jour",
+   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -146924,52 +147771,841 @@
     {
      "z": 0,
      "tiles": [
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle"
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte"
      ]
+    }
+   ],
+   "walls": [
+    {
+     "x": 4,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 6,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 13,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 14,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 10,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 11,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 12,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 4,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 6,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 13,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 14,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 10,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 11,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 12,
+     "side": "E",
+     "appearance": "mur-en-pierre"
     }
    ],
    "entities": [
     {
+     "id": "lit-1",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 5,
+      "y": 4
+     }
+    },
+    {
+     "id": "lit-2",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 7,
+      "y": 4
+     }
+    },
+    {
+     "id": "lit-3",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 9,
+      "y": 4
+     }
+    },
+    {
+     "id": "lit-4",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 4,
+      "y": 7
+     }
+    },
+    {
+     "id": "lit-5",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    },
+    {
+     "id": "table-de-chirurgien-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-chirurgien"
+     },
+     "pos": {
+      "x": 12,
+      "y": 6
+     }
+    },
+    {
+     "id": "etagere-a-fioles-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere-a-fioles"
+     },
+     "pos": {
+      "x": 14,
+      "y": 4
+     }
+    },
+    {
+     "id": "autel-de-sigmar-1",
+     "kind": "prop",
+     "decor": {
+      "id": "autel-de-sigmar"
+     },
+     "pos": {
+      "x": 11,
+      "y": 4
+     }
+    },
+    {
+     "id": "chandelier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 10,
+      "y": 4
+     }
+    },
+    {
+     "id": "chandelier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 13,
+      "y": 4
+     }
+    },
+    {
+     "id": "chandelier-3",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 4,
+      "y": 11
+     }
+    },
+    {
+     "id": "chandelier-4",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 15,
+      "y": 9
+     }
+    },
+    {
+     "id": "banniere-au-laurier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banniere-au-laurier"
+     },
+     "pos": {
+      "x": 15,
+      "y": 4
+     }
+    },
+    {
+     "id": "banc-d-eglise-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-d-eglise"
+     },
+     "pos": {
+      "x": 10,
+      "y": 9
+     }
+    },
+    {
+     "id": "banc-d-eglise-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-d-eglise"
+     },
+     "pos": {
+      "x": 10,
+      "y": 11
+     }
+    },
+    {
+     "id": "pilier-gothique-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-gothique"
+     },
+     "pos": {
+      "x": 7,
+      "y": 9
+     }
+    },
+    {
+     "id": "pilier-gothique-2",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-gothique"
+     },
+     "pos": {
+      "x": 13,
+      "y": 9
+     }
+    },
+    {
+     "id": "armoire-1",
+     "kind": "prop",
+     "decor": {
+      "id": "armoire"
+     },
+     "pos": {
+      "x": 15,
+      "y": 6
+     }
+    },
+    {
+     "id": "linge-tendu-1",
+     "kind": "prop",
+     "decor": {
+      "id": "linge-tendu"
+     },
+     "pos": {
+      "x": 14,
+      "y": 12
+     }
+    },
+    {
+     "id": "coffre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     },
+     "pos": {
+      "x": 4,
+      "y": 5
+     }
+    },
+    {
+     "id": "calvaire-1",
+     "kind": "prop",
+     "decor": {
+      "id": "calvaire"
+     },
+     "pos": {
+      "x": 15,
+      "y": 12
+     }
+    },
+    {
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 1,
-      "y": 2
+      "x": 10,
+      "y": 8
      }
     },
     {
@@ -146980,10 +148616,10 @@
       "id": "medecin-de-bord"
      },
      "pos": {
-      "x": 2,
-      "y": 2
+      "x": 10,
+      "y": 7
      },
-     "facing": "O",
+     "facing": "S",
      "appearance": {
       "species": "humains-reiklander",
       "tenue": "pretre",
@@ -147054,18 +148690,34 @@
    "dialogues": [],
    "triggers": [],
    "encounters": [],
-   "flags": {}
+   "flags": {},
+   "zoneJouable": {
+    "x": 4,
+    "y": 4,
+    "w": 12,
+    "h": 9
+   },
+   "lisiere": {
+    "id": "ruines-de-ville"
+   },
+   "entryPoints": {
+    "arrivee": {
+     "x": 10,
+     "y": 8
+    }
+   }
   },
   {
    "type": "scene",
    "id": "hospice-temple-de-sigmar",
    "label": "L’hospice du temple",
+   "desc": "L’aile du temple que les flammes ont épargnée. On y panse les pénitents et les blessés, sous les bannières au laurier.",
    "dimensions": {
-    "w": 6,
-    "h": 6
+    "w": 20,
+    "h": 17
    },
    "metresPerTile": 2,
-   "ambientLight": "jour",
+   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -147092,52 +148744,863 @@
     {
      "z": 0,
      "tiles": [
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle"
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "grandes-dalles",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte"
      ]
+    }
+   ],
+   "walls": [
+    {
+     "x": 4,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 6,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 13,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 14,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 10,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 11,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 12,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 4,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 6,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 13,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 14,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 10,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 11,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 12,
+     "side": "E",
+     "appearance": "mur-en-pierre"
     }
    ],
    "entities": [
     {
+     "id": "lit-1",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 5,
+      "y": 4
+     }
+    },
+    {
+     "id": "lit-2",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 7,
+      "y": 4
+     }
+    },
+    {
+     "id": "lit-3",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 9,
+      "y": 4
+     }
+    },
+    {
+     "id": "lit-4",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 4,
+      "y": 7
+     }
+    },
+    {
+     "id": "lit-5",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    },
+    {
+     "id": "table-de-chirurgien-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-chirurgien"
+     },
+     "pos": {
+      "x": 12,
+      "y": 6
+     }
+    },
+    {
+     "id": "etagere-a-fioles-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere-a-fioles"
+     },
+     "pos": {
+      "x": 14,
+      "y": 4
+     }
+    },
+    {
+     "id": "banniere-au-laurier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banniere-au-laurier"
+     },
+     "pos": {
+      "x": 6,
+      "y": 4
+     }
+    },
+    {
+     "id": "banniere-au-laurier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banniere-au-laurier"
+     },
+     "pos": {
+      "x": 10,
+      "y": 4
+     }
+    },
+    {
+     "id": "statue-1",
+     "kind": "prop",
+     "decor": {
+      "id": "statue"
+     },
+     "pos": {
+      "x": 12,
+      "y": 4
+     }
+    },
+    {
+     "id": "chandelier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 11,
+      "y": 4
+     }
+    },
+    {
+     "id": "chandelier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 4,
+      "y": 6
+     }
+    },
+    {
+     "id": "chandelier-3",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 15,
+      "y": 10
+     }
+    },
+    {
+     "id": "brasero-1",
+     "kind": "prop",
+     "decor": {
+      "id": "brasero"
+     },
+     "pos": {
+      "x": 9,
+      "y": 11
+     }
+    },
+    {
+     "id": "banc-d-eglise-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-d-eglise"
+     },
+     "pos": {
+      "x": 12,
+      "y": 9
+     }
+    },
+    {
+     "id": "banc-d-eglise-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-d-eglise"
+     },
+     "pos": {
+      "x": 12,
+      "y": 11
+     }
+    },
+    {
+     "id": "pilier-gothique-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-gothique"
+     },
+     "pos": {
+      "x": 7,
+      "y": 9
+     }
+    },
+    {
+     "id": "pilier-gothique-2",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-gothique"
+     },
+     "pos": {
+      "x": 14,
+      "y": 8
+     }
+    },
+    {
+     "id": "alambic-1",
+     "kind": "prop",
+     "decor": {
+      "id": "alambic"
+     },
+     "pos": {
+      "x": 15,
+      "y": 4
+     }
+    },
+    {
+     "id": "etagere-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     },
+     "pos": {
+      "x": 15,
+      "y": 6
+     }
+    },
+    {
+     "id": "armoire-1",
+     "kind": "prop",
+     "decor": {
+      "id": "armoire"
+     },
+     "pos": {
+      "x": 4,
+      "y": 11
+     }
+    },
+    {
+     "id": "paillasse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "paillasse"
+     },
+     "pos": {
+      "x": 6,
+      "y": 12
+     }
+    },
+    {
+     "id": "paillasse-2",
+     "kind": "prop",
+     "decor": {
+      "id": "paillasse"
+     },
+     "pos": {
+      "x": 8,
+      "y": 12
+     }
+    },
+    {
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 1,
-      "y": 2
+      "x": 10,
+      "y": 8
      }
     },
     {
@@ -147148,10 +149611,10 @@
       "id": "medecin-de-bord"
      },
      "pos": {
-      "x": 2,
-      "y": 2
+      "x": 10,
+      "y": 7
      },
-     "facing": "O",
+     "facing": "S",
      "appearance": {
       "species": "humains-reiklander",
       "tenue": "pretre",
@@ -147222,18 +149685,34 @@
    "dialogues": [],
    "triggers": [],
    "encounters": [],
-   "flags": {}
+   "flags": {},
+   "zoneJouable": {
+    "x": 4,
+    "y": 4,
+    "w": 12,
+    "h": 9
+   },
+   "lisiere": {
+    "id": "ruines-de-ville"
+   },
+   "entryPoints": {
+    "arrivee": {
+     "x": 10,
+     "y": 8
+    }
+   }
   },
   {
    "type": "scene",
    "id": "hospice-havre",
    "label": "L’hospice du Havre",
+   "desc": "Une longue pièce de bois et de chaux, un feu au bout et des herbes qui sèchent au plafond. On y sent la sauge plus que le sang.",
    "dimensions": {
-    "w": 6,
-    "h": 6
+    "w": 20,
+    "h": 17
    },
    "metresPerTile": 2,
-   "ambientLight": "jour",
+   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -147260,52 +149739,841 @@
     {
      "z": 0,
      "tiles": [
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle"
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte"
      ]
+    }
+   ],
+   "walls": [
+    {
+     "x": 4,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 5,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 6,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 7,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 8,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 9,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 10,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 11,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 12,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 13,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 14,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 15,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 3,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 3,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 3,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 3,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 3,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 3,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 3,
+     "y": 10,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 3,
+     "y": 11,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 3,
+     "y": 12,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 4,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 5,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 6,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 7,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 8,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 9,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 10,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 11,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 12,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 13,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 14,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 15,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 15,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 15,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 15,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 15,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 15,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 15,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 15,
+     "y": 10,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 15,
+     "y": 11,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 15,
+     "y": 12,
+     "side": "E",
+     "appearance": "mur-enduit"
     }
    ],
    "entities": [
     {
+     "id": "lit-1",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 5,
+      "y": 4
+     }
+    },
+    {
+     "id": "lit-2",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 7,
+      "y": 4
+     }
+    },
+    {
+     "id": "lit-3",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 9,
+      "y": 4
+     }
+    },
+    {
+     "id": "lit-4",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 4,
+      "y": 7
+     }
+    },
+    {
+     "id": "lit-5",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    },
+    {
+     "id": "table-de-chirurgien-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-chirurgien"
+     },
+     "pos": {
+      "x": 12,
+      "y": 6
+     }
+    },
+    {
+     "id": "etagere-a-fioles-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere-a-fioles"
+     },
+     "pos": {
+      "x": 14,
+      "y": 4
+     }
+    },
+    {
+     "id": "cheminee-interieure-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cheminee-interieure"
+     },
+     "pos": {
+      "x": 11,
+      "y": 4
+     }
+    },
+    {
+     "id": "eventaire-d-herbes-1",
+     "kind": "prop",
+     "decor": {
+      "id": "eventaire-d-herbes"
+     },
+     "pos": {
+      "x": 13,
+      "y": 4
+     }
+    },
+    {
+     "id": "alambic-1",
+     "kind": "prop",
+     "decor": {
+      "id": "alambic"
+     },
+     "pos": {
+      "x": 15,
+      "y": 4
+     }
+    },
+    {
+     "id": "etagere-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     },
+     "pos": {
+      "x": 15,
+      "y": 6
+     }
+    },
+    {
+     "id": "chandelier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 4,
+      "y": 11
+     }
+    },
+    {
+     "id": "chandelier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 15,
+      "y": 9
+     }
+    },
+    {
+     "id": "table-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table"
+     },
+     "pos": {
+      "x": 10,
+      "y": 10
+     }
+    },
+    {
+     "id": "chaise-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
+     },
+     "pos": {
+      "x": 11,
+      "y": 10
+     }
+    },
+    {
+     "id": "tabouret-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tabouret"
+     },
+     "pos": {
+      "x": 10,
+      "y": 11
+     }
+    },
+    {
+     "id": "armoire-1",
+     "kind": "prop",
+     "decor": {
+      "id": "armoire"
+     },
+     "pos": {
+      "x": 4,
+      "y": 5
+     }
+    },
+    {
+     "id": "linge-tendu-1",
+     "kind": "prop",
+     "decor": {
+      "id": "linge-tendu"
+     },
+     "pos": {
+      "x": 13,
+      "y": 12
+     }
+    },
+    {
+     "id": "plante-pot-1",
+     "kind": "prop",
+     "decor": {
+      "id": "plante-pot"
+     },
+     "pos": {
+      "x": 15,
+      "y": 12
+     }
+    },
+    {
+     "id": "marmite-1",
+     "kind": "prop",
+     "decor": {
+      "id": "marmite"
+     },
+     "pos": {
+      "x": 14,
+      "y": 9
+     }
+    },
+    {
+     "id": "tapis-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     },
+     "pos": {
+      "x": 9,
+      "y": 8
+     }
+    },
+    {
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 1,
-      "y": 2
+      "x": 10,
+      "y": 8
      }
     },
     {
@@ -147316,10 +150584,10 @@
       "id": "medecin-de-bord"
      },
      "pos": {
-      "x": 2,
-      "y": 2
+      "x": 10,
+      "y": 7
      },
-     "facing": "O",
+     "facing": "S",
      "appearance": {
       "species": "humains-reiklander",
       "tenue": "pretre",
@@ -147376,7 +150644,22 @@
    "dialogues": [],
    "triggers": [],
    "encounters": [],
-   "flags": {}
+   "flags": {},
+   "zoneJouable": {
+    "x": 4,
+    "y": 4,
+    "w": 12,
+    "h": 9
+   },
+   "lisiere": {
+    "id": "ruines-de-ville"
+   },
+   "entryPoints": {
+    "arrivee": {
+     "x": 10,
+     "y": 8
+    }
+   }
   },
   {
    "type": "scene",
@@ -158733,11 +162016,12 @@
       "kind": {
        "id": "caserne"
       },
+      "hostLine": "*La garde de la porte a perdu sa solde le jour de la comète, et n’a jamais rendu ses armes.*\n\n« On sait tenir un mur et frapper dans le rang. Payez-nous, et on le fera pour vous. »",
       "label": "Le corps de garde",
       "offres": [
        {
         "id": "recruter",
-        "label": "Recruter",
+        "label": "« Alignez-vous, que je vous voie. »",
         "flow": {
          "kind": "effet",
          "effet": {
@@ -158880,11 +162164,12 @@
       "kind": {
        "id": "place"
       },
+      "hostLine": "*Autour du puits, les Halflings du quartier ont cessé de parler. L’un d’eux pose sa pipe.*\n\n« Vous nous avez rendu nos rues. Il y en a ici qui voient de loin et qui marchent sans bruit. Ça vous intéresse ? »",
       "label": "La place du Petit Moot",
       "offres": [
        {
         "id": "recruter",
-        "label": "Recruter",
+        "label": "« Qui veut venir avec nous ? »",
         "flow": {
          "kind": "effet",
          "effet": {
@@ -159308,7 +162593,7 @@
        "id": "etals-de-marche"
       },
       "label": "Les étals du Havre",
-      "hostLine": "« Du pain, des navets, de la corde ! Tout est béni, même la corde ! »\n\n*Elle baisse la voix.*\n\n« La corde, ça coûte un peu plus cher. Il y a de la demande. »",
+      "hostLine": "« Des bâtons, des lances, des vestes ! Tout est béni, même les lances ! »\n\n*Elle baisse la voix.*\n\n« Les frondes, c’est pour les corbeaux. Officiellement. »",
       "offres": [
        {
         "id": "entrer",
@@ -159667,7 +162952,7 @@
        "id": "fournitures-d-expedition"
       },
       "label": "L’intendance de la cour",
-      "hostLine": "« Du pain, des bougies, de la corde. Surtout de la corde. »\n\n*Elle pèse une miche dans sa main et en retire un quignon.*\n\n« Le jeûne est gratuit. Le reste, je le note. »",
+      "hostLine": "« Des bandes, des fioles, de la charpie. Surtout de la charpie. »\n\n*Elle pèse un rouleau de lin dans sa main et en retire un tour.*\n\n« Souffrir est gratuit. Le reste, je le note. »",
       "offres": [
        {
         "id": "entrer",
@@ -160052,8 +163337,8 @@
       "kind": {
        "id": "fournitures-d-expedition"
       },
-      "label": "Le garde-manger du clan",
-      "hostLine": "« Mange-mange avant de courir ! Ventre vide, queue lente. »\n\n*Elle pousse du pied un sac qui remue encore.*\n\n« Et de la corde, et des torches, et de quoi dormir au sec. Demande pas ce qu’il y a dans le sac. »",
+      "label": "Les pots de Mère Skitch",
+      "hostLine": "« Lèche-lèche ta plaie d’abord ! Si ça pique, c’est bon. »\n\n*Elle pousse du pied un sac qui remue encore.*\n\n« Des bandes, des pots, et un truc contre le poison. Demande pas ce qu’il y a dans le sac. »",
       "offres": [
        {
         "id": "entrer",
@@ -160438,7 +163723,7 @@
        "id": "fournitures-d-expedition"
       },
       "label": "Les barils d’Ysolde",
-      "hostLine": "« Le poisson est frais. Il me l’a dit ce matin. »\n\n*Elle referme le baril sur quelque chose qui frappe encore.*\n\n« De la corde, des torches, du pain dur. Tout ce que la vase nous a laissé. »",
+      "hostLine": "« Le poisson est frais. Il me l’a dit ce matin. »\n\n*Elle referme le baril sur quelque chose qui frappe encore.*\n\n« Des bandes, des onguents, de quoi recoudre. Tout ce que la vase nous a laissé. »",
       "offres": [
        {
         "id": "entrer",
@@ -160748,7 +164033,7 @@
        "id": "fournitures-d-expedition"
       },
       "label": "L’intendance de la compagnie",
-      "hostLine": "« Signez ici pour les biscuits. Et ici pour avoir signé. »\n\n*Il souffle sur l’encre.*\n\n« Tentes, cordes, huile, rations. Tout vient de Marienburg, tout a pris l’eau une seule fois. »",
+      "hostLine": "« Signez ici pour les bandages. Et ici pour avoir signé. »\n\n*Il souffle sur l’encre.*\n\n« Charpie, onguents, contrepoison. Tout vient de Marienburg, tout a pris l’eau une seule fois. »",
       "offres": [
        {
         "id": "entrer",
@@ -161131,7 +164416,7 @@
        "id": "fournitures-d-expedition"
       },
       "label": "Le chariot du fossoyeur",
-      "hostLine": "« Moi je suis vivant, hein. Je le dis, parce qu’on me pose la question. »\n\n*Il tapote sa charrette bâchée.*\n\n« Des pelles, de la corde, du pain pour ceux qui mangent. Tout ça ne manquera plus à personne. »",
+      "hostLine": "« Moi je suis vivant, hein. Je le dis, parce qu’on me pose la question. »\n\n*Il tapote sa charrette bâchée.*\n\n« Un linceul, ça fait de bonnes bandes. Et ça ne manquera plus à personne. »",
       "offres": [
        {
         "id": "entrer",
@@ -161629,30 +164914,6 @@
     },
     "services": [
      {
-      "id": "auberge",
-      "kind": {
-       "id": "auberge"
-      },
-      "label": "L’auberge d’Essen",
-      "hostLine": "« Assieds-toi loin du feu, il fume. »\n\n« J’ai de la soupe, des lits et des oreilles. La soupe est claire, les lits sont secs, et les oreilles, ça se paie. »",
-      "offres": [
-       {
-        "id": "dormir",
-        "label": "« Il nous faut un lit. »",
-        "flow": {
-         "kind": "effet",
-         "effet": {
-          "type": "ouvrirLEtablissement",
-          "ecran": "repos"
-         }
-        },
-        "temps": {
-         "minutes": 0
-        }
-       }
-      ]
-     },
-     {
       "id": "forge",
       "kind": {
        "id": "forgeron"
@@ -161731,7 +164992,7 @@
        "id": "place"
       },
       "label": "Le campement de la bande",
-      "hostLine": "*Wenzel compte les gamelles devant la tente. Il en manque deux, et ce ne sont pas les gamelles qui manquent.*\n\n« J’ai des gens qui veulent nous rejoindre. Des gens de chez nous, pas des inconnus de l’ardoise. Vous voulez les voir ? »",
+      "hostLine": "*Wenzel compte les gamelles devant la tente. Il en manque deux, et ce ne sont pas les gamelles qui manquent.*\n\n« J’ai des gens qui veulent nous rejoindre. Hedda les a laissés sur son ardoise, moi je les prendrais. Vous voulez les voir ? »",
       "offres": [
        {
         "id": "recruter",
@@ -161810,11 +165071,12 @@
       "kind": {
        "id": "place"
       },
+      "hostLine": "*Les cellules sont ouvertes depuis la comète. Ceux qui sont restés n’avaient nulle part où aller.*\n\n« On a tous fait quelque chose, ici. Demandez les tarifs, pas les raisons. »",
       "label": "La cour des Geôles",
       "offres": [
        {
         "id": "recruter",
-        "label": "Recruter",
+        "label": "« Sortez dans la cour, tous. »",
         "flow": {
          "kind": "effet",
          "effet": {
@@ -162116,7 +165378,7 @@
        "id": "fournitures-d-expedition"
       },
       "label": "Le cellier du cloître",
-      "hostLine": "« Une miche par sœur, une pomme le jour du culte. J’ai compté. J’ai recompté. »\n\n*Elle pose la main sur la clé pendue à son cou.*\n\n« Corde, lampes, couvertures, je les donnerais bien. Mais le toit fuit, alors je les vends. »",
+      "hostLine": "« Une bande par sœur, deux le jour du combat. J’ai compté. J’ai recompté. »\n\n*Elle pose la main sur la clé pendue à son cou.*\n\n« Onguents et charpie, je les donnerais bien. Mais le toit fuit, alors je les vends. »",
       "offres": [
        {
         "id": "entrer",
@@ -162755,7 +166017,7 @@
        "id": "fournitures-d-expedition"
       },
       "label": "Les poches de Nazgit",
-      "hostLine": "« Tout frais, tout neuf ! Y a que l’ancien propriétaire qu’est abîmé. »\n\n*Il tire de sa besace une corde, un jambon et un chat vexé.*\n\n« Le chat, il est pas à vendre. C’est l’associé. »",
+      "hostLine": "« Tout frais, tout neuf ! Y a que l’ancien propriétaire qu’est abîmé. »\n\n*Il tire de sa besace une bande, une fiole et un chat vexé.*\n\n« Le chat, il est pas à vendre. C’est l’associé. »",
       "offres": [
        {
         "id": "entrer",
@@ -162818,11 +166080,12 @@
       "kind": {
        "id": "spectacle"
       },
+      "hostLine": "*Le sable de l’arène est ratissé de frais. On s’y entraîne encore, sans public.*\n\n« Avant, on se battait pour qu’on nous regarde. Maintenant, on se bat pour manger. Choisissez. »",
       "label": "L’arène",
       "offres": [
        {
         "id": "recruter",
-        "label": "Recruter",
+        "label": "« Montrez-moi ce que vous savez faire. »",
         "flow": {
          "kind": "effet",
          "effet": {
@@ -162977,11 +166240,12 @@
       "kind": {
        "id": "administration"
       },
+      "hostLine": "*Un seul pupitre est encore éclairé. L’érudit ne lève pas les yeux de sa page.*\n\n« Si vous apportez un objet que personne ne sait nommer, asseyez-vous. S’il s’agit de bruit, ressortez. »",
       "label": "Le cabinet de l’érudit",
       "offres": [
        {
         "id": "faire-identifier",
-        "label": "Étudier un objet avec l’érudit",
+        "label": "« Regardez donc cet objet. »",
         "flow": {
          "kind": "effet",
          "effet": {
@@ -163054,11 +166318,12 @@
       "kind": {
        "id": "administration"
       },
+      "hostLine": "*Le greffier a gardé son sceau, son encrier et sa perruque. La moitié du toit est partie.*\n\n« Qui tient la Fosse tient la cité, dit la charte. Il me suffit de l’écrire. »",
       "label": "Le greffe",
       "offres": [
        {
         "id": "reconnaitre-la-fosse",
-        "label": "Accepter la reconnaissance de la Fosse",
+        "label": "« Écrivez que la Fosse est à nous. »",
         "flow": {
          "kind": "effet",
          "effet": {

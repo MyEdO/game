@@ -257,14 +257,18 @@ const POSE_DE_L_AXE = { talent: 'talentId', objet: 'itemUid', sort: 'spellId', g
 /** Un axe de la composition qui pose une valeur dans le brouillon. */
 export type AxeDuBrouillon = keyof typeof POSE_DE_L_AXE;
 
+/** Ce qui empêche l'ouvrage `ouvrage` aux Atouts `atouts` de recevoir encore la capacité magique `id` (`qualiteSuperflue`). ADE II 04 l.251, l.351, l.371 */
+export function refusDeLaCapacite(ouvrage: string, id: string, cat: Catalogue, atouts: readonly string[]): RaisonDuRefus | null {
+  const t = garanti(entreeDe('trappings', ouvrage, cat), ouvrage, 'ouvrage au catalogue');
+  return qualiteSuperflue({ subType: groupeDeLArme(t, cat), qualities: [...t.qualities.map(qualityInstance), ...atouts.map((q) => ({ id: q }))] }, { id }, cat);
+}
+
 /** Les capacités magiques que peut encore recevoir l'ouvrage `ouvrage` aux Atouts `atouts` : celles de son genre d'artefact
- *  qui ne lui sont pas superflues (`qualiteSuperflue`). ADE II 04 l.25-36, l.251, l.351, l.371 */
+ *  que rien n'empêche (`refusDeLaCapacite`). ADE II 04 l.25-36 */
 export function capacitesDeLOuvrage(ouvrage: string | undefined, cat: Catalogue, atouts: readonly string[] = []): string[] {
   const t = entreeDe('trappings', ouvrage, cat);
   const genre = t && genreDArtefactDe(t, cat);
-  if (!genre) return [];
-  const objet = { subType: groupeDeLArme(t, cat), qualities: [...t.qualities.map(qualityInstance), ...atouts.map((id) => ({ id }))] };
-  return capacitesMagiques(cat, genre.id).filter((id) => qualiteSuperflue(objet, { id }, cat) === null);
+  return genre ? capacitesMagiques(cat, genre.id).filter((id) => refusDeLaCapacite(t.id, id, cat, atouts) === null) : [];
 }
 
 /** Les capacités magiques que l'artisan de la commande `def` peut encore donner à l'ouvrage `ouvrage` (`capacitesDeLOuvrage`), hors
@@ -386,7 +390,8 @@ function refusDuMontantAChoisir(s: EtatDInterlude, heroId: string, def: Activity
   const bornes = bornesDuMontant(s, heroId, def, c);
   if (bornes && bornes.max < bornes.min) return { motif: 'bourseInsuffisante', cout: fromBrass(bornes.min) };
   if (bornes && (c.montant === undefined || c.montant < bornes.min || c.montant > bornes.max)) {
-    return c.montant === undefined && !conclue ? null : { motif: 'montantAChoisir', min: bornes.min, max: bornes.max };
+    if (c.montant === undefined && !conclue) return null;
+    return joueUneMise(def) || rembourseLaDette(def) ? { motif: 'sommeAChoisir', min: fromBrass(bornes.min), max: fromBrass(bornes.max) } : { motif: 'montantAChoisir', min: bornes.min, max: bornes.max };
   }
   return refusDuPrixDeLaComposition(s, heroId, def, c);
 }

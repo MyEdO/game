@@ -196,6 +196,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   talentManquant: [{ qui: HILDA, talent: { id: 'lire-ecrire' } }],
   sansRancuneDeSang: [{ qui: HILDA, qualite: { id: 'rune-de-rancune' } }],
   bourseInsuffisante: [{ cout: { gold: 1, silver: 2, brass: 3 } }],
+  sommeAChoisir: [{ min: { gold: 0, silver: 0, brass: 1 }, max: { gold: 1, silver: 2, brass: 3 } }],
   gesteOffertFerme: [{ rouvre: 1450 }],
   intrigueTropTot: [{ a: 1450 }],
   charNeedsMentor: [{ qui: HILDA, quoi: { kind: 'caracteristique', char: 'capacite-de-combat' } }],

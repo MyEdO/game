@@ -181,6 +181,22 @@ describe('la bourse d’un homme de main (MyEdO/game#7875)', () => {
 });
 
 describe('qui porte le pot se paie dessus', () => {
+  it('ce qu’un porteur du pot paie seul se prend sur sa bourse, puis sur le reste du pot ; un membre à gages ne paie que de la sienne', () => {
+    const lu = bande();
+    const { getState: g, setState } = lu.banc;
+    g().recruterLeHeros(engage('a5'));
+    setState((s) => ecrireActeur(s, ['a5'], (h) => withBourseMoney(h, fromBrass(1000), idsDeTest)));
+    expect([['a1', 1500], ['a5', 1500], ['a1', 2001], ['a3', 1000], ['a3', 1001]].map(([heros, sous]) => refusDuMontant(g(), fromBrass(sous as number), { heros: heros as string }) === null))
+      .toEqual([true, true, false, true, false]);
+    payFromGroup(g, setState, fromBrass(1500), { motif: 'amende' }, { heros: 'a5' });
+    expect(['a1', 'a2', 'a3', 'a4', 'a5'].map(lu.bourse)).toEqual([500, 1000, 1000, 1000, 0]);
+  });
+
+  it('sans la règle, chacun ne paie que de sa bourse', () => {
+    const { banc } = bande(1000, SANS_LA_REGLE);
+    expect(refusDuMontant(banc.getState(), fromBrass(1001), { heros: 'a1' })).not.toBeNull();
+  });
+
   /** Neuf jours passent sur les gages d'une bande dont le chef est en geôle ; ses membres, leurs bourses et ce que dit le journal. */
   function payer(lu: BancDuPlan) {
     const { getState: g, setState } = lu.banc;

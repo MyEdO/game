@@ -139,24 +139,29 @@ export function refusDePrendreALHomme(s: EtatDesRangs & Partial<Pick<Jeu, 'campa
   return aLui && !piloteIAAgit(h.id) && estHommeDeMain(s, h) ? { motif: 'bienDeLHomme', qui: nomDe(h), objet: dataLabel(aLui.label) } : null;
 }
 
-/** La partie en est-elle à la fondation des bandes : son premier tour. PUR. */
-export const aLaFondation = (s: Jeu): boolean => (s.tourDeCampagne?.numero ?? 1) === 1;
+/** La bande `id` en est-elle à sa fondation : au premier tour, avant sa première bataille (`compterLaBataille`). PUR. */
+export const aLaFondation = (s: Jeu, id: IdDeCompagnie): boolean => (s.tourDeCampagne?.numero ?? 1) === 1 && !effectifDeLaCompagnie(s, id).some((h) => h.batailles);
 
 /** Écrit les lieutenants `lieutenants` de la compagnie `id`, dans l'ordre où elle les a nommés. */
 export const ecrireLesLieutenants = (set: SetFn, id: IdDeCompagnie, lieutenants: readonly string[]): void => set((s: Jeu) => ({
   compagnies: avecLaCompagnie(s.compagnies, id, ({ lieutenants: _avant, ...c }) => (lieutenants.length ? { ...c, lieutenants } : c)),
 }));
 
-/** Un des premiers engagés d'une bande de joueur à la fondation qui commandent (`sansCommandement`), après son chef, en devient lieutenant (`ReglageDesLieutenants.fondation`). MyEdO/game#7875 */
+/** `h`, qui s'engage ou vient de s'engager dans la bande de joueur `id`, en devient-il lieutenant : à la fondation, sous un chef, tant
+ *  qu'une place y est libre (`ReglageDesLieutenants.fondation`), s'il commande (`sansCommandement`). PUR. MyEdO/game#7875 */
+export function arriveLieutenant(s: EnJeu, id: IdDeCompagnie, h: Combatant): boolean {
+  const c = compagnieParId(s, id), regle = s.reglageDuTour?.lieutenants, chef = chefDeBande(s, id);
+  return !!regle && !!c && !c.pilotage && !c.candidats && aLaFondation(s, id) && !!chef && chef.id !== h.id && !sansCommandement(h, catalogueDu(s))
+    && lieutenantsDe(s, id).length < regle.fondation;
+}
+
+/** Un engagé de la fondation prend sa place de lieutenant (`arriveLieutenant`). MyEdO/game#7875 */
 export function nommerALaFondation(get: Get, set: SetFn, heros: string): void {
   const s: EnJeu = get();
   const place = placeDuHeros(s, heros);
-  const id = place && compagnieDeLaPlace(s, place);
-  const c = id === undefined ? undefined : compagnieParId(s, id);
-  const regle = s.reglageDuTour?.lieutenants;
-  if (!regle || !c || c.pilotage || c.candidats || !aLaFondation(s) || sansCommandement(place!.heros, catalogueDu(s))) return;
-  if (chefDeBande(s, c.id)?.id === heros || effectifDeLaCompagnie(s, c.id).filter((h) => !sansCommandement(h, catalogueDu(s))).length > regle.fondation + 1) return;
-  ecrireLesLieutenants(set, c.id, [...lieutenantsDe(s, c.id).map((h) => h.id), heros]);
+  if (!place) return;
+  const id = compagnieDeLaPlace(s, place);
+  if (arriveLieutenant(s, id, place.heros)) ecrireLesLieutenants(set, id, [...lieutenantsDe(s, id).map((h) => h.id), heros]);
 }
 
 /** Le chef d'une bande que mène l'ordinateur et ses lieutenants, les plus expérimentés (`Combatant.xpGagnes`), à rang égal le premier engagé. PUR. */

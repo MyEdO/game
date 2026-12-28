@@ -12,6 +12,8 @@ export const exploration = {
   'carnet.lire': 'Marquer comme lu',
   'carnet.nouveau': 'Nouveau',
   'carnet.poseur': 'Poseur',
+  'carnet.deBande': 'Journal de la bande',
+  'carnet.deBande.sous': 'Objectifs, ambitions et rumeurs',
   'carnet.echeance': 'Échéance',
   'carnet.delai': 'Délai',
   'carnet.montant': 'Montant',
