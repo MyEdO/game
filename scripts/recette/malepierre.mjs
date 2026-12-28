@@ -36,7 +36,7 @@ const JOUEUR = '.joueur-de-campagne:not([hidden])'
 const LANCER = `${JOUEUR} [data-id="commencer"]`
 /** La scène où vit la bande, son geste qui ouvre la carte de sa semaine, et cette carte. */
 const SCENE = `${JOUEUR} .grande-scene:not([hidden])`
-const ORDRES = `${SCENE} .gs-fil [data-ouvrir="carte"]:visible`
+const ORDRES = `${SCENE} .gs-carte[data-ouvrir="carte"]:visible`
 const CITE = `${SCENE} .gs-cite`
 /** Fait sortir la bande de `page`, de son camp, dans le quartier `quartier`. */
 async function partir(page, quartier) {
@@ -61,9 +61,9 @@ const SUITE = [`${JOUEUR} .vue [data-jeu*='"attaquer"']:not(.armee):visible`, `$
 /** Une ligne du choix que la fenêtre du groupe laisse à trancher, quand rien d'autre ne la mène. */
 const CARTE = `${JOUEUR} .vue .gs-fenetre .gs-ligne[data-jeu]:visible`
 
-/** Le geste qui passe la semaine, celui qui ferme le bilan ou la fouille lus, et celui d'une fenêtre qui n'attend que d'être fermée. */
+/** Le geste qui passe la semaine, celui qui ferme le bilan, la fouille ou le moment lus, et celui d'une fenêtre qui n'attend que d'être fermée. */
 const SEMAINE = `${SCENE} [data-semaine-passer]:not([aria-disabled="true"]):visible`
-const LUE = `${SCENE} :is([data-bilan-lu], [data-fouille-lue]):visible`
+const LUE = `${SCENE} :is([data-bilan-lu], [data-fouille-lue], [data-moment-lu]):visible`
 const FERMER = `${JOUEUR} .vue [data-jeu*="fenetreFermer"]:enabled:visible`
 
 /** Le geste qui joue d'un coup toute la bande de Tests ouverte. */
@@ -75,17 +75,22 @@ const VUES = [[1280, 720], [1920, 1080], [390, 820], [568, 320], [320, 568]]
 const erreurs = []
 const navigateur = await lancerSousLesPolices()
 
-/** Ce qui déborde de l'écran entier affiché : une page ou un cadre qui défile, un texte coupé, hors de son cadre ou de la
- *  vue, deux textes l'un sur l'autre. Les textes d'un membre se mesurent quand sa plaque se montre. */
+/** Ce qui déborde de l'écran entier affiché, sa page de scène comprise : une page qui défile, un texte coupé, hors de son cadre ou de la
+ *  vue, deux textes l'un sur l'autre. */
 const debordements = (page) => page.evaluate(() => {
-  const scene = document.querySelector('.scene-fixe.entiere')
+  const fixe = document.querySelector('.scene-fixe.entiere')
+  const scene = fixe ?? [...document.querySelectorAll('.gs-ecran')].findLast((e) => e.getClientRects().length)
   if (!scene) return ['aucun écran entier']
-  const k = scene.getBoundingClientRect().width / 1280, jeu = 1.5
+  const k = fixe ? scene.getBoundingClientRect().width / 1280 : 1, jeu = 1.5
   const maux = []
   const { scrollWidth, scrollHeight } = document.documentElement
   if (scrollWidth > innerWidth || scrollHeight > innerHeight) maux.push(`la page défile : ${scrollWidth}×${scrollHeight}`)
   const textes = []
-  for (const cadre of scene.querySelectorAll(':scope > [data-rect]')) {
+  // Une liste qui défile coupe le texte au-delà de sa fenêtre : seul s'y mesure ce qui s'y montre.
+  const fenetreDe = (e, cadre) => {
+    for (let p = e; p !== cadre.parentElement; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY)) return p.getBoundingClientRect()
+  }
+  for (const cadre of scene.querySelectorAll(fixe ? ':scope > [data-rect]' : ':scope > *')) {
     const c = cadre.getBoundingClientRect()
     const marche = document.createTreeWalker(cadre, NodeFilter.SHOW_TEXT)
     for (let n = marche.nextNode(); n; n = marche.nextNode()) {
@@ -94,10 +99,13 @@ const debordements = (page) => page.evaluate(() => {
       if ([...function* () { for (let p = e; p !== scene; p = p.parentElement) yield p }()].some((p) => getComputedStyle(p).opacity === '0')) continue
       const etendue = document.createRange()
       etendue.selectNodeContents(n)
+      if (!etendue.getClientRects().length) continue
       // La boîte d'une ligne porte les blancs de sa police : on n'en mesure que le corps des lettres.
       const boite = etendue.getBoundingClientRect(), dit = n.data.trim().slice(0, 40)
       const blanc = Math.max(0, etendue.getClientRects()[0].height - parseFloat(getComputedStyle(e).fontSize) * k) / 2
       const r = { left: boite.left, right: boite.right, top: boite.top + blanc, bottom: boite.bottom - blanc }
+      const fenetre = fenetreDe(e, cadre)
+      if (fenetre && (r.top < fenetre.top || r.bottom > fenetre.bottom)) continue
       if (r.left < -jeu || r.top < -jeu || r.right > innerWidth + jeu || r.bottom > innerHeight + jeu) maux.push(`« ${dit} » hors de la vue`)
       if (r.left < c.left - jeu * k || r.right > c.right + jeu * k || r.top < c.top - jeu * k || r.bottom > c.bottom + jeu * k) maux.push(`« ${dit} » hors de son cadre`)
       for (let p = e; p !== cadre; p = p.parentElement) if (getComputedStyle(p).overflow !== 'visible' && p.scrollWidth > p.clientWidth + 1) maux.push(`« ${dit} » coupé`)
@@ -186,30 +194,41 @@ async function menerALaScene(page, rendu = `${ORDRES}, ${FINI}`) {
   throw new Error('le tour ne se clôt pas')
 }
 
-/** La recrue la moins chère qu'une bourse paie, à l'écran de la fondation ; `null` : aucune. */
-const moinsChere = (page) => page.evaluate((sel) => {
+/** L'effectif que compte l'écran de la fondation. */
+const effectif = async (page) => Number(/(\d+) sur/.exec(await page.locator(`${JOUEUR} .gs-devise`).innerText())[1])
+
+/** Les recrues de l'écran de la fondation, la moins chère d'abord. */
+const parPrix = (page) => page.evaluate((sel) => {
   const prix = (b) => {
-    const [, co = 0, pistoles = 0, sous = 0] = /^(?:(\d+) CO ?)?(?:(\d+)\/(\d+|–))?$/.exec(b.querySelector('.gs-marques').textContent.trim()) ?? []
+    const [, co = 0, pistoles = 0, sous = 0] = /^(?:(\d+) CO ?)?(?:(\d+)\/(\d+|–))?$/.exec(b.querySelector(':scope > span:last-of-type').textContent.trim()) ?? []
     return Number(co) * 240 + Number(pistoles) * 12 + (Number(sous) || 0)
   }
-  return [...document.querySelectorAll(sel)].map((b) => [prix(b), b.dataset.id]).sort(([a], [b]) => a - b)[0]?.[1] ?? null
-}, `${JOUEUR} [data-id^="engager/"]:not([aria-disabled="true"])`)
+  return [...document.querySelectorAll(sel)].map((b) => [prix(b), b.dataset.regarde]).sort(([a], [b]) => a - b).map(([, id]) => id)
+}, `${JOUEUR} .gs-compagnon[data-regarde^="recrue/"]`)
 
 /** Engage les recrues les moins chères jusqu'à `n` membres, ou jusqu'où la bourse les paie : celle qui part avec son avance se remplace, sa fuite dite. AA 09 l.465 */
 async function engagerJusqua(page, n) {
-  const membres = page.locator(`${JOUEUR} [data-regarde^="membre/"]`)
-  for (let recrue; await membres.count() < n && (recrue = await moinsChere(page)) !== null;) {
-    const avant = await membres.count()
-    await page.locator(`${JOUEUR} [data-id="${recrue}"]`).click()
-    if (await membres.count() === avant) assert.match(await page.locator(`${JOUEUR} .gs-refus`).innerText(), /a disparu avec l’argent reçu/)
+  const engager = page.locator(`${JOUEUR} [data-id^="engager/"]:not([aria-disabled="true"])`)
+  /** Regarde la recrue la moins chère que la bourse paie ; faux : aucune. */
+  const regarder = async () => {
+    for (const recrue of await parPrix(page)) {
+      await page.locator(`${JOUEUR} [data-regarde="${recrue}"]`).click()
+      if (await engager.count()) return true
+    }
+    return false
+  }
+  for (let avant; (avant = await effectif(page)) < n && await regarder();) {
+    await engager.click()
+    if (await effectif(page) === avant) assert.match(await page.locator(`${JOUEUR} .gs-refus`).innerText(), /a disparu avec l’argent reçu/)
   }
 }
 
 /** Règle à l'écran titre la cadence de combat à `cadence`, chaque geste pressé par `clic`. */
 async function reglerLaCadence(clic, cadence) {
   await clic('[data-piece="outils"] [data-id="reglages"]')
-  await clic(`.vue [data-id="preference/combat-cadence/${cadence}"]`)
-  await clic('.vue [data-piece="fermer"]')
+  await clic('[data-geste="section/combat"]')
+  await clic(`[data-id="preference/combat-cadence/${cadence}"]`)
+  await clic('[data-pause="fermer"]')
 }
 
 /** Quitte l'écran titre par son entrée `par` ; la partie s'ouvre sous le voile. */
@@ -240,8 +259,7 @@ async function campagne(page, clic) {
   assert.equal(await page.locator(LANCER).getAttribute('aria-disabled'), 'true', 'deux membres ne partent pas')
   await page.reload()
   await entrer(page, clic, 'continuer')
-  await page.locator(`${JOUEUR} [data-regarde^="membre/"]`).first().waitFor({ state: 'attached' })
-  assert.equal(await page.locator(`${JOUEUR} [data-regarde^="membre/"]`).count(), 2, 'la fondation reprise')
+  assert.equal(await effectif(page), 2, 'la fondation reprise')
   await engagerJusqua(page, 3)
   await toutTient(page, 'la bande de trois')
   await clic(`${LANCER}:not([aria-disabled="true"])`)
@@ -363,7 +381,8 @@ async function ouvrirLeJoueur(nom, relay, erreurs, { cadence, garde = {}, densit
     fonder: async (membres) => {
       await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
       await engagerJusqua(page, membres)
-      return page.locator(`${JOUEUR} [data-regarde^="membre/"] > b`).allTextContents()
+      await clic(`${JOUEUR} .gs-modes [data-regarde^="membre/"]`)
+      return page.locator(`${JOUEUR} .gs-compagnon[data-regarde^="membre/"] > b`).allTextContents()
     },
     attendre: (texte) => page.locator(`${JOUEUR} .table-en-ligne`).filter({ hasText: texte }).waitFor({ state: 'attached' }),
     /** L'écran entier `ecran`, qui ne déborde pas, photographié. */
@@ -381,7 +400,7 @@ async function ouvrirLeJoueur(nom, relay, erreurs, { cadence, garde = {}, densit
       if (!await page.locator(ORDRES).count()) return
       await clic(ORDRES)
       await clic(`${CITE} [data-interlude]`)
-      await menerALaScene(page, `${ORDRES}, ${FINI}, ${ENSUITE}, ${JOUEUR} .table-en-ligne:visible`)
+      await menerALaScene(page, `${ORDRES}, ${FINI}, ${ENSUITE}, ${JOUEUR} .table-en-ligne .siege:visible`)
     },
     dit: () => page.locator('body').textContent(),
     /** Ferme le navigateur ; rend ce qu'il garde. */
