@@ -175,6 +175,9 @@ export function ecrireLePorteur(
   };
 }
 
+/** La file de combat, lue sans l'écrire. */
+export type FilePosee = Readonly<Record<'combatants', readonly Combatant[]>>;
+
 /**
  * Combattant EN COMBAT (`battle.combatants`) par id — distinct d'`actorIn` (combat OU groupe).
  * `battle` prend le type du champ `Jeu['battle']` (nullable) : la plupart des call-sites tiennent
@@ -184,7 +187,7 @@ export function ecrireLePorteur(
  * `undefined` (plusieurs sites cherchent un id OPTIONNEL, ex. `sourceId?`) — même repli honnête que
  * `.find` sur une valeur absente : ne matche jamais, retourne `undefined`.
  */
-export function inBattleId(battle: Pick<BattleState, 'combatants'> | null, id: string | undefined): Combatant | undefined {
+export function inBattleId(battle: FilePosee | null, id: string | undefined): Combatant | undefined {
   return id == null ? undefined : battle?.combatants.find((c) => c.id === id);
 }
 

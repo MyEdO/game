@@ -27,7 +27,7 @@ import {
 } from './footprint';
 import { espaceDeLaScene, memeNiveau, type CorpsEnPlace } from './espaceDeLaScene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
-import { estSuspendu, inBattleId } from './combatants';
+import { estSuspendu, inBattleId, type FilePosee } from './combatants';
 import { adversairesEngages } from '../combat/surnombre';
 import { cibleDegagee, losClear, pointDeVueDe, type VoileDeVue } from './lineOfSight';
 import { sizeGap } from '../../engine/size';
@@ -68,7 +68,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  * Au déplacement libre, ni corps ni barrière ne tient de case : ce qui bloque est `MoveEnv.corps` (`moveEnv`).
  */
 export function occupied(
-  scene: Scene | null, battle: Pick<BattleState, 'combatants' | 'zones'>, mover: Combatant | string, cat: Catalogue,
+  scene: Scene | null, battle: ZonesPosees, mover: Combatant | string, cat: Catalogue,
   altitude: number | undefined = (typeof mover === 'string' ? inBattleId(battle, mover) : mover)?.altitude,
 ): Set<string> {
   const s = scene?.deplacement === 'libre' ? new Set<string>() : casesTenues(battle.combatants, altitude, barreA(mover, cat));
@@ -113,7 +113,7 @@ export function casesOuvertesA(c: Combatant, scene: Scene, zones: readonly Battl
   return [...eaux, ...zones.filter((z) => z.sol && z.qui && zoneTargets(z, c, poseurDeLaZone(z, combatants), cat)).flatMap((z) => z.tiles.map((t) => tileKey(t.x, t.y, t.z ?? 0)))];
 }
 
-type ZonesPosees = Pick<BattleState, 'combatants' | 'zones'>;
+type ZonesPosees = Pick<BattleState, 'zones'> & FilePosee;
 
 /** Les zones de `battle` dont le bord peut arrêter `mover`, et celle que lui fait sa laisse (`Combatant.summon`), autour de son ancre du
  *  moment et à chaque étage : ce qu'il l'a déjà passée l'élargit, il ne s'en éloigne pas davantage. VDM 09 l.434 ; VDM 10 l.314, l.400 */
@@ -168,7 +168,7 @@ export const barrieresContre = (scene: Scene, battle: ZonesPosees, mover: Combat
  * ne déplace personne → il ne peut finir sur AUCUNE autre créature (les ≥ via `occupied`, les < via ici).
  * Au déplacement libre, ce sont les `MoveEnv.corpsTraverses` (`moveEnv`).
  */
-export function cannotStopOn(scene: Scene | null, battle: Pick<BattleState, 'combatants'>, mover: Combatant, cat: Catalogue): Set<string> {
+export function cannotStopOn(scene: Scene | null, battle: FilePosee, mover: Combatant, cat: Catalogue): Set<string> {
   // Taille ≥ → déjà dans `occupied` (transit-bloqué).
   return scene?.deplacement === 'libre' ? new Set() : casesTenues(battle.combatants, mover.altitude, traverseSansArret(mover, cat));
 }

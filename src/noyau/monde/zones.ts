@@ -845,9 +845,9 @@ export const portesMagiquesPour = (zones: readonly BattleZone[], c: Pick<Combata
 /** Les places au bord de la porte `entree`, hors d'elle, d'où un corps de `rayonM` mètres y entre d'un pas. */
 export function abordsDeLaPorte(scene: Scene, entree: BattleZone, rayonM = 0): Pt[] {
   if (!entree.porte) return [];
-  const { centre } = entree.porte, rayon = rayonDeLaPorte(entree, centre), z = centre.z ?? 0;
-  if (!estContinue(echelleDe(scene))) return discTiles(centre, rayon + 1, z, undefined, scene.dimensions).filter((p) => chebyshev(p, centre) > rayon);
-  const loin = rayon + Math.max(1, rayonM / sceneMetresPerTile(scene));
+  const { centre } = entree.porte, rayon = rayonDeLaPorte(entree, centre), z = centre.z ?? 0, echelle = echelleDe(scene);
+  if (!estContinue(echelle)) return discTiles(centre, rayon + 1, z, undefined, scene.dimensions).filter((p) => chebyshev(p, centre) > rayon);
+  const loin = rayon + Math.max(1, porteeEnCases(rayonM, echelle));
   return Array.from({ length: 16 }, (_, i) => ({ x: centre.x + loin * Math.cos(i * Math.PI / 8), y: centre.y + loin * Math.sin(i * Math.PI / 8), z }));
 }
 

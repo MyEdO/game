@@ -764,7 +764,7 @@ function approcheDe(c: Combatant, adverse: Combatant, scene: Scene, combatants: 
   const parRound = casesParRound(c, scene, cat);
   if (mouvementDeVol(c, cat) != null) return distanceEntre(echelleDe(scene), c.pos, adverse.pos) / parRound;
   const places = placesAPortee(scene, c, { ...adverse, pos: adverse.pos }, meleeReachTiles(c.weapons, echelleDe(scene)), cat);
-  const cases = distancesDeMarcheVers(scene, places, moveEnv(scene, { combatants: [...combatants] }, c, cat), cat).vers(tileKey(c.pos.x, c.pos.y, c.pos.z ?? 0));
+  const cases = distancesDeMarcheVers(scene, places, moveEnv(scene, { combatants }, c, cat), cat).vers(tileKey(c.pos.x, c.pos.y, c.pos.z ?? 0));
   return cases === undefined ? Infinity : cases && cases / parRound;
 }
 
@@ -781,7 +781,7 @@ const contactGagne = (c: Combatant, cible: Combatant, rounds: number, [avant, ap
 function routeOuverte(avant: Combatant, apres: Combatant, adverse: Combatant, rounds: number, ctx: OpEvalCtx, cat: Catalogue): number {
   const { scene, combatants = [] } = ctx;
   if (!scene || !prefereLeContact(apres, adverse, cat)) return 0;
-  return contactGagne(apres, adverse, rounds, [uneFoisParDecision([avant, adverse], ['route'], ctx, () => approcheDe(avant, adverse, scene, combatants, cat)), approcheDe(apres, adverse, scene, combatants, cat)], cat);
+  return contactGagne(apres, adverse, rounds, [uneFoisParDecision([avant, adverse], ['approche'], ctx, () => approcheDe(avant, adverse, scene, combatants, cat)), approcheDe(apres, adverse, scene, combatants, cat)], cat);
 }
 
 /** Ce qu'une fiche passe à pied et qu'une autre ne passe pas : ses terrains d'élection, ses arêtes et son vol. */
@@ -1166,7 +1166,7 @@ function contactsParLeSol(auteur: Combatant, terrain: string, rounds: number, ct
   if (!scene || !pose) return 0;
   const pavee = poserLesSols(scene, [...((scene as SceneDeLaPartie).solsPoses?.poses ?? []), solPose({ terrain: { id: terrain } }, pose)]);
   return contactsGagnes(auteur, rounds, ctx, cat, (c, cible) => [
-    uneFoisParDecision([c, cible], ['route'], ctx, () => approcheDe(c, cible, scene, combatants, cat)), approcheDe(c, cible, pavee, combatants, cat),
+    uneFoisParDecision([c, cible], ['approche'], ctx, () => approcheDe(c, cible, scene, combatants, cat)), approcheDe(c, cible, pavee, combatants, cat),
   ]);
 }
 
