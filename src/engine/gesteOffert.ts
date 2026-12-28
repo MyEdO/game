@@ -38,8 +38,9 @@ const dureAutant = (a: ActiveEffect, b: ActiveEffect): boolean => {
 };
 
 /** Le geste du passif `m`, d'un objet porté, d'une zone ou d'une aura, porté comme par un effet de sa source, au nom de qui la tient. VDM 06 l.391 ; ADE I 04 l.125 */
-function gesteRecu({ op, src, de, label = '', duration = { scale: 'permanent' } }: PassiveMod): GesteOffertPorte[] {
+function gesteRecu({ op, src, de, label: ecrit, duration = { scale: 'permanent' } }: PassiveMod, cat: Catalogue): GesteOffertPorte[] {
   if (op.op !== 'gesteOffert' || !src) return [];
+  const label = ecrit ?? refLabel(src.category, src, undefined, cat);
   const { op: _op, cumul: _cumul, sansEcheance: _sansEcheance, ...geste } = op, source = sourceDuCodex(src);
   return [{ id: `${src.category}/${src.id}`, ref: src, ...(de === undefined ? {} : { de }), effet: {
     label, bonus: 0, duration, gesteOffert: geste, ...(source ? { source } : {}),
@@ -83,7 +84,7 @@ export function gestesDesEffets(c: Combatant, cat: Catalogue = catalogueDuProces
     const retenu = deja && dureAutant(deja.effet, e) ? deja : { id, ref, effet: { ...e, gesteOffert: e.gesteOffert } };
     parSource.set(id, { ...retenu, ...(rouvre > -Infinity ? { rouvre } : {}) });
   }
-  for (const geste of [...passifsSubis(c, cat).flatMap(gesteRecu), ...gestesDuSensDeLaMagie(c, cat)]) if (!parSource.has(geste.id)) parSource.set(geste.id, geste);
+  for (const geste of [...passifsSubis(c, cat).flatMap((m) => gesteRecu(m, cat)), ...gestesDuSensDeLaMagie(c, cat)]) if (!parSource.has(geste.id)) parSource.set(geste.id, geste);
   return [...parSource.values()];
 }
 

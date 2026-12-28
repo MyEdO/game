@@ -615,6 +615,8 @@ const NOMMES = [
   'noise|magic',
   'soi|allie|adversaire|groupe|neutre|hostile',
   'target|caster|victime',
+  // `giveTrapping.provenance` (#6255) : de qui ou de quoi vient l'objet donné. EDOC 13 l.493 ; DSLF 079 l.25
+  'target|nature',
   'tous|hostiles',
   'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|terrainsDElection|astres|runes|runesMajeures|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures|difficulties',
   'woundsCurrent|woundsMax|altitude|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|armureDeMetal|enCourse|meilleureArme|armesAPoudre|piecesEnEtat|allonge|joursSansManger|initiativeDeCombat|age|blessuresCritiques|destin|mouvement|altitudeEnPieds|mats|excesDeProfondeur|chance|focalisation|minutesDepuisCorruption|heuresDepuisLaMort|corruption|peche|echelonDeStatut',
@@ -628,8 +630,8 @@ const NOMMES = [
   'metal|leather|chaos|peau|verre|organique|nonMetal',
   // Cible `decor` (`grammaire/sort.ts`) : ce qu'un Sort vise du décor. Lustria 53 l.151 ; LDB 47 l.392
   'structure|batiment|objet|porte|flamme',
-  // `cibleObjet.nature` (#6255) : ce que l'objet visé est. LDB 47 l.230
-  'aliment|liquide',
+  // `cibleObjet.nature` (#6255) : ce que l'objet visé est. LDB 47 l.230 ; DSLF 079 l.25
+  'aliment|liquide|sauvage',
   // `hasItem.provenance` (#6255) : au corps de qui l'objet fut pris. EDOC 13 l.493
   'target',
   // `verrouSchema` (#6255) : le genre et la qualité d'un verrou ; `porteDuDecor.geste` : ce que le sort fait de la porte. LDB 09 l.166-176

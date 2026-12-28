@@ -72315,30 +72315,99 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
+      "kind": "choix",
+      "invite": "À quel objet lier la toile ?",
+      "options": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "aura",
-                "rangeMeters": {
-                  "bonusOf": "force-mentale"
-                },
-                "affects": "tous",
-                "cibleVivante": true,
-                "passive": [
-                  {
-                    "op": "sentinelle",
-                    "tailleMin": "petite"
-                  }
-                ]
-              }
-            ]
+          "id": "objet",
+          "label": "Un objet",
+          "parmi": {
+            "de": "objetsDeLaCible",
+            "enc": 99
+          },
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "aura",
+                  "objet": "$arg",
+                  "rangeMeters": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "affects": "tous",
+                  "cibleVivante": true,
+                  "passive": [
+                    {
+                      "op": "sentinelle",
+                      "tailleMin": "petite"
+                    },
+                    {
+                      "op": "effetsDeclenches",
+                      "effects": [
+                        {
+                          "trigger": "onEntreeDansLAura",
+                          "on": "soi",
+                          "flow": {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "has",
+                              "who": "target",
+                              "what": "talent",
+                              "ref": {
+                                "id": "seconde-vue"
+                              }
+                            },
+                            "alors": {
+                              "kind": "test",
+                              "test": {
+                                "skill": {
+                                  "id": "intuition"
+                                },
+                                "difficulty": "difficile"
+                              },
+                              "reussite": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "reveler",
+                                      "quoi": "objets",
+                                      "objet": "$arg",
+                                      "cibleObjet": {
+                                        "dans": "possessions"
+                                      },
+                                      "radiusMeters": 20
+                                    }
+                                  ]
+                                }
+                              },
+                              "echec": {
+                                "kind": "sequence",
+                                "etapes": []
+                              }
+                            },
+                            "sinon": {
+                              "kind": "sequence",
+                              "etapes": []
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
           }
+        },
+        {
+          "id": "aucun",
+          "label": "Aucun objet"
         }
       ]
     },
@@ -83228,8 +83297,7 @@
     },
     "target": {
       "kind": "count",
-      "n": 6,
-      "maximum": true
+      "n": 1
     },
     "duration": {
       "kind": "special",
@@ -83250,53 +83318,30 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "nourrir"
-              },
-              {
-                "op": "delayed",
-                "afterDays": 1,
-                "ops": [
-                  {
-                    "op": "nourrir"
-                  }
-                ]
-              },
-              {
-                "op": "delayed",
-                "afterDays": 2,
-                "ops": [
-                  {
-                    "op": "nourrir"
-                  }
-                ]
-              },
-              {
-                "op": "delayed",
-                "afterDays": 3,
-                "ops": [
-                  {
-                    "op": "nourrir"
-                  }
-                ]
-              }
-            ]
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "poserLEtatDeLObjet",
+            "etat": {
+              "id": "nourrissant"
+            },
+            "nombre": 6
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 88,
-      "note": "DSLF 079 l.21"
+      "note": "DSLF 079 l.25"
+    },
+    "cibleObjet": {
+      "dans": "possessions",
+      "nature": "sauvage",
+      "nombre": "tous"
     }
   },
   {
@@ -85639,7 +85684,15 @@
         "ligne-de-force-naturelle",
         "ligne-de-force-artificielle",
         "nexus-toile-geomantique"
-      ]
+      ],
+      "kmALaRonde": {
+        "times": {
+          "of": {
+            "bonusOf": "force-mentale"
+          },
+          "factor": 1.609
+        }
+      }
     },
     "indissipable": true,
     "surincantation": [
@@ -85672,9 +85725,7 @@
                       "terrain": {
                         "id": "terre"
                       },
-                      "sur": {
-                        "id": "eau"
-                      }
+                      "surEau": true
                     },
                     "durationHours": {
                       "bonusOf": "force-mentale"
@@ -85936,7 +85987,23 @@
         ]
       }
     ],
-    "maison": "Valeur maison : une structure fortifiée porte l’Atout Impénétrable (Lustria 53 l.151-164), #6255."
+    "maison": "Valeur maison : une structure fortifiée porte l’Atout Impénétrable (Lustria 53 l.151-164), #6255.",
+    "conditionDeLancement": {
+      "kind": "phenomene",
+      "est": [
+        "ligne-de-force-naturelle",
+        "ligne-de-force-artificielle",
+        "nexus-toile-geomantique"
+      ],
+      "kmALaRonde": {
+        "times": {
+          "of": {
+            "bonusOf": "force-mentale"
+          },
+          "factor": 1.609
+        }
+      }
+    }
   },
   {
     "id": "deflagration-mentale",
@@ -86091,6 +86158,22 @@
       "book": "lustria",
       "page": 129,
       "note": "Lustria 53 l.164"
+    },
+    "conditionDeLancement": {
+      "kind": "phenomene",
+      "est": [
+        "ligne-de-force-naturelle",
+        "ligne-de-force-artificielle",
+        "nexus-toile-geomantique"
+      ],
+      "kmALaRonde": {
+        "times": {
+          "of": {
+            "bonusOf": "force-mentale"
+          },
+          "factor": 1.609
+        }
+      }
     }
   },
   {
@@ -94317,6 +94400,10 @@
                     "geste": "errer"
                   }
                 ]
+              },
+              {
+                "op": "effetDurable",
+                "effet": "sans-trace"
               }
             ]
           }

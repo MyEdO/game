@@ -35,7 +35,7 @@ import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { CastResult } from '../engine/magic';
 import { testValue } from '../engine/skills';
-import { dailyFoodUpkeep } from '../engine/provisions';
+import { dailyFoodUpkeep, rationCount } from '../engine/provisions';
 import { idDeLaStructure, structureCombatant } from '../engine/structures';
 import { drFixe } from '../engine/tests.testkit';
 import type { AttackResult } from '../engine/combat';
@@ -290,12 +290,19 @@ describe('Taal (DSLF 079)', () => {
     lancer(b, 'secousse-de-taal', { sur: ['e'], centre: { x: 9, y: 5 }, de: 4, dr: 2, test: 100 });
     expect([avant - lu(b, id).wounds.current, hasCondition(lu(b, 'e'), 'a-terre')]).toEqual([6 - 2, true]);
   });
-  it('Festin de la nature nourrit quatre jours, pas cinq', () => {
+  it('Festin de la nature enrichit six aliments glanés, jamais une ration achetée ; un seul nourrit quatre jours', () => {
     const b = ouvrir('4e', [mage(), pion('h', 'heros', 6)], {}, false);
+    const h = () => lu(b, 'h');
+    applyOps(h(), [{ op: 'giveTrapping', objet: { id: 'ration' } }, { op: 'giveTrapping', objet: { id: 'ration' }, provenance: 'nature', count: 7 }], { auteurId: null, idNeuf: idsDeTest, catalogue: cat(b) });
     lancer(b, 'festin-de-la-nature', { sur: ['h'] });
-    const mange = (id: string) => dailyFoodUpkeep(lu(b, id), () => null, 30, () => {}, cat(b)).ate;
-    const jours = Array.from({ length: 5 }, () => { const repu = ['h', 'mage'].map(mange); b.getState().avancerLHorloge(1440); return repu; });
-    expect(jours).toEqual([...Array.from({ length: 4 }, () => [true, false]), [false, false]]);
+    const riches = () => h().items!.filter((i) => i.etat?.id === 'nourrissant');
+    expect([riches().length, riches().every((i) => i.sauvage), rationCount(h(), cat(b))]).toEqual([6, true, 2]);
+    b.getState().utiliserLObjet(riches()[0].uid);
+    draineCascade(b.getState, 20);
+    expect(riches()).toHaveLength(5);
+    lu(b, 'h').items = [];
+    const jours = Array.from({ length: 5 }, () => { const repu = dailyFoodUpkeep(h(), () => null, 30, () => {}, cat(b)).ate; b.getState().avancerLHorloge(1440); return repu; });
+    expect(jours).toEqual([true, true, true, true, false]);
   });
   it('Paix de Taal calme les bêtes, qui n’attaquent plus, jusqu’à ce qu’on les attaque', () => {
     const bete = (id: string, x: number, plus: object = {}) => pion(id, 'ennemi', x, { groups: ['bete'], characteristics: { intelligence: 15 }, ...plus } as never);

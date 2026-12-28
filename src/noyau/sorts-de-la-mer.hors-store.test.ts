@@ -131,6 +131,24 @@ describe('l’Humeur de Manann', () => {
     expect([gardee, moral() - avant, humeur(b), protegee()]).toEqual([true, -4, -8, false]);
   });
 
+  it('l’albatros appelé hors combat vole en scène, rejoint le combat, et sa mort y coûte autant', () => {
+    const b = enMer([mage()]);
+    lancer(b, 'benediction-de-l-albatros');
+    const vole = b.getState().scene!.entities.filter((e) => e.creature?.id === 'albatros-de-manann').map((e) => e.id);
+    const protegee = () => (b.getState().travelPlan!.vehicle!.activeEffects ?? []).some((e) => e.spell?.spellId === 'benediction-de-l-albatros');
+    expect([vole.length, protegee()]).toEqual([1, true]);
+    b.setState((s) => ({ scene: { ...s.scene!, entities: [...s.scene!.entities, { id: 'brute', kind: 'personnage', creature: { id: 'loup' }, pos: { x: 20, y: 5 } } as never], encounters: [{ id: 'enc', members: [{ entityId: { id: 'brute' } }] }] as never } }));
+    b.getState().lancerLeCombat('enc');
+    const oiseau = b.getState().battle!.combatants.find((c) => c.id === vole[0])!, moral = () => scoreDuMoral(b.getState().vessel!.jauges, cat(b)), avant = moral();
+    expect(oiseau.kind).toBe('heros');
+    lesDesA(4, 50, () => {
+      applyOps(oiseau, [{ op: 'kill' }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat(b) });
+      constaterLesMisesHorsDeCombat(b.getState, b.setState);
+      draineCascade(b.getState, 200);
+    });
+    expect([moral() - avant, humeur(b), protegee()]).toEqual([-4, -8, false]);
+  });
+
   it.each(['mer-evenement-de-bord', 'mer-voyage-rapide', 'mer-evenement-de-port'])('Navigation bénie s’offre au calcul de l’Humeur de « %s », qui la lit, et nulle part ailleurs', (tirage) => {
     const pretre = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'pretre', label: 'Prêtre', seed: 1, careerTalent: { id: 'beni', spec: 'manann' } }, catalogueDuBanc(SANS_DEROUTE));
     const b = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE), graine: 4, desFixes: true, etat: {

@@ -1738,6 +1738,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   etat?: { id: string; jusquA?: number; esprit?: string };
   /** Le combattant (`Combatant.id`) de qui vient l'objet : pris à son corps, volé, reçu de lui (`patchDuTransfert`), lâché par lui (`laisserTomber`). EDOC 13 l.363, l.493 */
   provenance?: string;
+  /** Un vivre cueilli ou chassé dans la nature. DSLF 079 l.25 */
+  sauvage?: true;
   /** Contenant (sac/sac à dos, LDB 64) : capacité de rangement en Enc (« Contenu »). Propagé de TrappingData.container. */
   container?: { capacity: number };
   /** Rangé DANS un contenant (uid de l'ItemInstance porteur d'un `container`) : son Enc est absorbé par le

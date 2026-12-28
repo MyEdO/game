@@ -180,5 +180,50 @@
         "note": "VDM 02 l.746"
       }
     ]
+  },
+  {
+    "id": "nourrissant",
+    "type": "etats-d-objet",
+    "label": "Nourrissant",
+    "repas": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "delayed",
+            "afterDays": 1,
+            "ops": [
+              {
+                "op": "nourrir"
+              }
+            ]
+          },
+          {
+            "op": "delayed",
+            "afterDays": 2,
+            "ops": [
+              {
+                "op": "nourrir"
+              }
+            ]
+          },
+          {
+            "op": "delayed",
+            "afterDays": 3,
+            "ops": [
+              {
+                "op": "nourrir"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 88,
+      "note": "DSLF 079 l.25"
+    }
   }
 ]

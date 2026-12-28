@@ -14,7 +14,7 @@ import { armeAEnchanter } from './ops';
 import type { SourceDOptions } from '../data/schemas/grammaire/mecanique/fabrique';
 import { avecLArgument, type OptionDeChoix } from './flowCore';
 import { slBonus } from './formule';
-import { itemLabel, weaponFromItem } from './items';
+import { deLaNatureVisee, itemLabel, weaponFromItem } from './items';
 import { estMagique, hasQuality, isUnbreakable } from './qualities/dispatch';
 import type { Combatant, ItemInstance } from './types';
 import { groupeAPoudre } from './weaponGroup';
@@ -51,7 +51,7 @@ function entreesDe(source: SourceDOptions, cible: Combatant | undefined, cat: Ca
     }
     case 'objetsDeLaCible': {
       const max = source.enc + slBonus({ drDOption }, source.encParDR);
-      return (cible?.items ?? []).filter((i) => !i.destroyed && !i.conjured && !i.unarmed && i.money === undefined && i.enc <= max && (source.enEtat ? i.etat?.id === source.enEtat.id : !estMagique(i, cat)) && !isUnbreakable(i, cat) && (!source.nature || !!entreeDe('trappings', i.trappingId, cat)?.[source.nature]) && (source.metal === undefined || enMetal(i, cat) === source.metal)
+      return (cible?.items ?? []).filter((i) => !i.destroyed && !i.conjured && !i.unarmed && i.money === undefined && i.enc <= max && (source.enEtat ? i.etat?.id === source.enEtat.id : !estMagique(i, cat)) && !isUnbreakable(i, cat) && (!source.nature || deLaNatureVisee(i, source.nature, cat)) && (source.metal === undefined || enMetal(i, cat) === source.metal)
         && (!source.avec || hasQuality(i, source.avec.id, cat)) && (!source.sans || !hasQuality(i, source.sans.id, cat)))
         .map((i) => ({ id: i.uid, label: itemLabel(i, cat) }));
     }

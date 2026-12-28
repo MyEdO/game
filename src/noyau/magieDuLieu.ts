@@ -15,6 +15,7 @@ import { echelleDe } from '../geometry/grid';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatantsWithinRadius } from './monde/combatGeometry';
 import { sceneDuLieu as sceneDeLaPlace } from './monde/registreDesScenes';
+import { lieuxALaRonde } from './milieuxDeLaCarte';
 import { lieuDuGroupe, nomDuLieu } from './worldMap';
 import type { IdDeLieu } from '../lib/idDeLieu';
 
@@ -32,6 +33,12 @@ export function lieuxAuPhenomene(s: Pick<Jeu, 'scene' | 'battle' | 'worldMap'> &
   const ici = lieuDuGroupe(s)?.id;
   const la = s.battle ? [] : (s.worldMap?.places ?? []).filter((p) => sceneDeLaPlace(s.scene, p)?.magie?.phenomena?.some((x) => ids.includes(x.id)));
   return la.some((p) => p.id === ici) ? la.filter((p) => p.id !== ici).map((p) => ({ id: p.id, label: nomDuLieu(s.worldMap, p.id) })) : [];
+}
+
+/** Les phénomènes que déclarent les scènes des lieux à `km` au plus de celui du groupe (`lieuxALaRonde`). Lustria 53 l.136 */
+export function phenomenesALaRonde(s: Pick<Jeu, 'scene' | 'worldMap'> & Parameters<typeof lieuDuGroupe>[0], km: number): string[] {
+  const ici = lieuDuGroupe(s)?.id;
+  return s.worldMap && ici ? lieuxALaRonde(s.worldMap, ici, km).flatMap((p) => sceneDeLaPlace(s.scene, p)?.magie?.phenomena?.map((x) => x.id) ?? []) : [];
 }
 
 type EtatDuLieu = Pick<Jeu, 'scene' | 'interlude' | 'enSceneDepuis' | 'travelPlan' | 'travelRecap'>;
