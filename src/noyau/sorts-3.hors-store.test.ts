@@ -7,7 +7,8 @@ import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrir
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { advanceTurn, applyCast } from './combat/enchainement';
+import { menerLeCouple } from './combat/crochets';
+import { advanceTurn, applyAttackResult, applyCast } from './combat/enchainement';
 import { castTargetBlock, refusDIncanter, sortsDissipables } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
@@ -36,7 +37,8 @@ import { drDesEffets, drPassifs, hasCondition, inattaquable, stacks, testStatePe
 import { severiteDuPorteur } from '../engine/critical';
 import { effectiveMovement } from '../engine/encumbrance';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById, unarmedWeapon } from '../engine/items';
+import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { CastResult } from '../engine/magic';
 import { applyOps, incomingTestLines } from '../engine/ops';
@@ -155,6 +157,18 @@ describe('Aqshy, le Domaine du Feu', () => {
     lancer(b, 'allumer-le-feu', { sur: [], centre: { x: 12, y: 5 } });
     expect(brulent(b, 'a', 'b', 'hors')).toEqual([true, true, false]);
   });
+  it('Allumer le feu embrase, au choix, le sol, l’eau et la pierre : qui reste dans la zone ou la traverse brûle (VDM 10 l.268)', () => {
+    const brule = (choix: string) => {
+      const b = ouvrir('4e', [mage(), pion('dedans', 'ennemi', 12), pion('passant', 'ennemi', 16), loin()]);
+      lancer(b, 'allumer-le-feu', { sur: [], centre: { x: 12, y: 5 }, choix });
+      const chemin = [16, 15, 14, 13].map((x) => ({ x, y: 5 }));
+      menerLeCouple(b.getState, b.setState, lu(b, 'passant'), chemin, chemin.slice(1));
+      draineCascade(b.getState, 20);
+      finDuRound(b);
+      return ['dedans', 'passant'].map((id) => hasCondition(lu(b, id), 'en-flammes'));
+    };
+    expect([brule('embraser'), brule('laisser')]).toEqual([[true, true], [false, false]]);
+  });
   it.each([[25, true], [26, false]] as const)('Blizzard ardent : le d100 du Round à %i, le décor de la zone prend feu %s (VDM 10 l.278)', (table, pris) => {
     const b = ouvrir('4e', [mage(), loin()], { entities: [prop('a', 'brasero', 14), prop('hors', 'brasero', 22)] });
     for (const d of ['a', 'hors']) lancer(b, 'flamme-inextinguible', { decor: d, choix: 'eteindre' });
@@ -187,6 +201,18 @@ describe('Aqshy, le Domaine du Feu', () => {
     const sang = (woundsDealt: number, attackType: 'melee' | 'distance', de: number) => { const avant = perdues(b, 'h'); evenement(b, 'mage', 'onHitTaken', { victim: lu(b, 'h'), woundsDealt, attackType }, de); return perdues(b, 'h') - avant; };
     expect([sang(0, 'melee', RATE), sang(1, 'distance', RATE), sang(1, 'melee', REUSSIT)]).toEqual([0, 0, 0]);
     expect(sang(1, 'melee', RATE)).toBe(3 + 2 + 4 - 3);
+  });
+  it.each([['réussie', true], ['manquée', false]] as const)('Corps de feu : la tentative d’empoigner, %s, coûte 8 + DR Dégâts de feu ; un coup ordinaire, rien (VDM 10 l.342)', (_, hit) => {
+    const coute = (grapple: boolean) => {
+      const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6), loin()]);
+      lancer(b, 'corps-de-feu', { dr: 2 });
+      applyAttackResult(b.getState, b.setState, lu(b, 'e'), lu(b, 'mage'), unarmedWeapon(), {
+        hit, attackerRoll: 40, netSL: hit ? 2 : -2, location: 'corps', damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: hit ? TOUCHE_DE_TEST : MANQUE_DE_TEST,
+      }, { suite: { passe: PASSE, grapple } });
+      draineCascade(b.getState, 20);
+      return perdues(b, 'e');
+    };
+    expect([coute(true), coute(false)]).toEqual([8 + 2 - 3, 0]);
   });
   it('Épées sanguines : elles n’agissent que si le lanceur dépense son Action à les guider (VDM 10 l.400)', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9)]);

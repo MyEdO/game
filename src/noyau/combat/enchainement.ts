@@ -267,7 +267,7 @@ import type { CauseCoupCritique, OrigineCritique, CriticalResolved } from '../..
 import { estATirer, armeAPoudre } from '../../engine/oups';
 import { issueDeMarge, issueDeTest } from '../../engine/issueDeTest';
 import type { IssueDeTest } from '../../engine/issueDeTest';
-import { plaiesDuCoup } from '../../engine/trauma';
+import { echelleDesDeplacementsSubis, plaiesDuCoup } from '../../engine/trauma';
 import { effectiveWeapon } from '../../engine/weaponDamage';
 import { demiDistance, scatter } from '../../engine/scatter';
 import { lancerDe } from '../../engine/dispel';
@@ -1600,7 +1600,7 @@ function appliquerLaTouche(
   if (res.advantageTo === 'defenseur') emitCombatEvent('onAttaquePerdue', { get, set, battle, self: attacker, weapon, res, ...(objetDuCoup ? { objet: objetDuCoup } : {}), ...(firedAmmo ? { munition: firedAmmo } : {}), sink: auJournal(target.id), triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, issue: issues.attaquant, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type } });
   log.push(...evLines(jouerLAgression(get, set, passe, attacker, viseeDuCoup(battle, target, res)), 'etat', attacker.id));
   // Le visé réagit à l'attaque, touché ou non, l'attaquant en `victim`, les faits de son arme à plat. LDB 48 l.134
-  emitCombatEvent('onAttacked', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, issue: issues.vise, location: res.location, ...faitsDeLArmeAdverse(weapon, get().catalogue) } });
+  emitCombatEvent('onAttacked', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, issue: issues.vise, location: res.location, ...faitsDeLArmeAdverse(weapon, get().catalogue), ...(suite.grapple ? { attackKind: 'empoignade' } : {}) } });
   // LDB 43 l.281
   for (const id of new Set(vulnerable.length ? [attacker.id, ...vulnerable] : [])) {
     const delinquant = inBattleId(battle, id ?? undefined);
@@ -4041,6 +4041,8 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
       const corps = (battle && !op.decor && corpsQuiRecule(battle.combatants, cible)) || decorVise(scene, op.decor ?? cible.id, get().catalogue);
       const decor = !!corps && !inBattleId(battle, corps.id);
       if (!scene || !corps?.pos || (!decor && isOutOfAction(cible, get().catalogue)) || porteParLaScene(corps, get().catalogue)) return immobile;
+      const subi = decor ? 1 : echelleDesDeplacementsSubis(corps, get().catalogue);
+      if (!subi) return immobile;
       const { retenuPar, ...librement } = op, { caster } = ctx;
       const tenant = decor && retenuPar && caster && battle ? quiRetientLeDecor(battle, scene, corps, caster, retenuPar, get().catalogue) : undefined;
       if (tenant && caster && retenuPar) {
@@ -4051,7 +4053,7 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
         return immobile;
       }
       const auteur = caster && caseOuSeTient(get(), caster);
-      const cases = casesDansLaPortee(metres, echelleDe(scene));
+      const cases = casesDansLaPortee(metres * subi, echelleDe(scene));
       const aire = decor ? sansLeDecor(scene, corps.id) : scene;
       const env = battle ? moveEnv(aire, battle, corps, get().catalogue) : { blocked: new Set([get().partyPos, ...scene.entities.filter((e) => e.kind === 'personnage').map((e) => ({ ...e.pos, z: e.z }))].map((p) => tileKey(p.x, p.y, p.z))) };
       if (op.versTerrain) {

@@ -4,7 +4,7 @@
  * DSLF 079 l.45-61 ; ISS 12 l.9 ; CRB 072 l.35
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { tenuSansDefense, hasCondition } from '../engine/conditions';
+import { tenuSansDefense, hasCondition, stacks } from '../engine/conditions';
 import { effectiveMovement } from '../engine/encumbrance';
 import { elanFixe } from '../engine/elan.testkit';
 import { apercoit } from '../engine/perception';
@@ -159,6 +159,16 @@ describe('Les dimensions d’une zone', () => {
     const passe = (prises: string[], m: number) => atteint(c(prises, m), 'e', 3);
     expect([passe([], 0), passe([], 1), passe(['hauteur'], 1), passe(['hauteur'], 2)]).toEqual([false, true, false, true]);
     expect(lignes(c(['longueur'], 0)).length).toBeGreaterThan(lignes(c([], 0)).length);
+  });
+
+  it('Tempête de flammes : haute de 2 mètres, qui vole plus haut passe, et chaque +2 DR élève la colonne (VDM 10 l.522)', () => {
+    const passe = (prises: string[], m: number) => atteint(lancer(auCombat(E('e', 12, EN_VOL(m))), 'tempete-de-flammes', { en: { x: 6, y: 4 }, prises }), 'e', 6);
+    expect([passe([], 0), passe([], 1), passe([], 2), passe(['taille'], 2), passe(['taille'], 4)]).toEqual([false, false, true, false, true]);
+  });
+
+  it('Mur de feu : haut d’1 mètre, il ne brûle pas qui le survole (LDB 48)', () => {
+    const enFlammes = (m: number) => { const c = lancer(auCombat(E('e', 8, EN_VOL(m))), 'mur-de-feu', { en: { x: 5, y: 4 } }); mener(c, 'e', 3, 99); return stacks(c.qui('e'), 'en-flammes', CAT) > 0; };
+    expect([enFlammes(0), enFlammes(1)]).toEqual([true, false]);
   });
 
   it('Édifice érigé : à +2 DR il se courbe autour du lanceur, et une ouverture le perce sans rien coûter (VDM 04 l.359)', () => {

@@ -619,7 +619,7 @@ export const MANEUVER_ICON: Record<AttackKind, IconId> = {
   arme: 'action/attaquer', morsure: 'creature/morsure', caudale: 'creature/caudale', cornes: 'creature/cornes',
   souffle: 'creature/souffle', vomi: 'creature/vomi', tentacules: 'creature/tentacules',
   etreinte: 'creature/etreinte', regard: 'creature/regard', langue: 'creature/langue', hurlement: 'creature/hurlement',
-  pietinement: 'journal/charge', technique: 'drapeau/frenesie',
+  pietinement: 'journal/charge', empoignade: 'melee/empoignade', technique: 'drapeau/frenesie',
 };
 
 /** Manœuvres de mêlée résolues comme un COUP D'ARME (via `pendingAttack` + `freeManeuverId` →

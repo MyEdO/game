@@ -1,4 +1,5 @@
 import { emporterHorsDuBord } from '../stationABord';
+import { echelleDesDeplacementsSubis } from '../../engine/trauma';
 import { nomDe } from '../../engine/nom';
 import { maxBy } from '../../engine/pick';
 import type { Jeu, BattleState } from '../etat';
@@ -311,7 +312,7 @@ export function crochetDeTeleportation(get: Get, set: SetFn): Required<Pick<OpsC
       const scene = get().scene;
       if (!scene || !cible.pos) return true;
       if (!battle) { demanderLArriveeDuDecor(get, set, ctx.caster ?? cible, cible, casesDansLaPortee(metres, echelleDe(scene)), nomDeSource(ctx)); return true; }
-      if (inBattleId(battle, cible.id) && isOutOfAction(cible, get().catalogue)) return false;
+      if (inBattleId(battle, cible.id) && (isOutOfAction(cible, get().catalogue) || (ctx.caster !== undefined && ctx.caster.id !== cible.id && !echelleDesDeplacementsSubis(cible, get().catalogue)))) return false;
       const file = battle.teleportes ?? [], lanceur = ctx.caster ?? cible;
       const { devie, survolM, ...reste } = op;
       const jouee = { ...reste, ...(devie && effectivelyHostile(lanceur, cible) ? { devie } : {}), ...(survolM === undefined ? {} : { survolM: valeurSansTirage(survolM, lanceur, get().catalogue) }) };

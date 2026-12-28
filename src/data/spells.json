@@ -12647,6 +12647,9 @@
                       }
                     ]
                   }
+                },
+                "hauteurM": {
+                  "metres": 1
                 }
               }
             ]
@@ -12739,6 +12742,9 @@
                           }
                         ]
                       }
+                    },
+                    "hauteurM": {
+                      "metres": 1
                     }
                   }
                 ]
@@ -12815,6 +12821,9 @@
                           }
                         ]
                       }
+                    },
+                    "hauteurM": {
+                      "metres": 1
                     }
                   }
                 ]
@@ -32381,7 +32390,8 @@
           "unit": "km"
         }
       }
-    ]
+    ],
+    "maison": "La zone de calme, quelques mètres autour de la coque, suit le navire dont le vent tombe ; à cette distance aucun autre voilier ne navigue, ils s’abordent (LDB 42 l.23)."
   },
   {
     "id": "generosite-de-manann",
@@ -45862,7 +45872,7 @@
       "options": [
         {
           "id": "bougie",
-          "label": "Une bougie ou une torche",
+          "label": "Une bougie",
           "flow": {
             "kind": "effet",
             "effet": {
@@ -45905,7 +45915,112 @@
                   ],
                   "lumiere": {
                     "radiusMeters": 10
-                  }
+                  },
+                  "durationHours": 8
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "torche",
+          "label": "Une torche",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "zone",
+                  "shape": "disc",
+                  "radiusMeters": 10,
+                  "passive": [
+                    {
+                      "op": "grantTalent",
+                      "talent": {
+                        "id": "resistance",
+                        "spec": "maladie"
+                      }
+                    },
+                    {
+                      "op": "testMod",
+                      "amount": 0,
+                      "unite": "dr",
+                      "contexte": "dissipation",
+                      "skills": [
+                        {
+                          "id": "langue"
+                        }
+                      ],
+                      "domains": [
+                        "necromancie",
+                        "demonologie",
+                        "dhar"
+                      ],
+                      "perSL": {
+                        "every": 1,
+                        "amount": 1,
+                        "de": "incantation"
+                      }
+                    }
+                  ],
+                  "lumiere": {
+                    "radiusMeters": 10
+                  },
+                  "durationHours": 1
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "lampe-a-huile",
+          "label": "Une lampe à huile",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "zone",
+                  "shape": "disc",
+                  "radiusMeters": 10,
+                  "passive": [
+                    {
+                      "op": "grantTalent",
+                      "talent": {
+                        "id": "resistance",
+                        "spec": "maladie"
+                      }
+                    },
+                    {
+                      "op": "testMod",
+                      "amount": 0,
+                      "unite": "dr",
+                      "contexte": "dissipation",
+                      "skills": [
+                        {
+                          "id": "langue"
+                        }
+                      ],
+                      "domains": [
+                        "necromancie",
+                        "demonologie",
+                        "dhar"
+                      ],
+                      "perSL": {
+                        "every": 1,
+                        "amount": 1,
+                        "de": "incantation"
+                      }
+                    }
+                  ],
+                  "lumiere": {
+                    "radiusMeters": 10
+                  },
+                  "durationHours": 4
                 }
               ]
             }
@@ -45913,7 +46028,7 @@
         },
         {
           "id": "lanterne",
-          "label": "Une lanterne ou une lampe-tempête",
+          "label": "Une lanterne ou une lampe tempête",
           "flow": {
             "kind": "effet",
             "effet": {
@@ -45956,7 +46071,8 @@
                   ],
                   "lumiere": {
                     "radiusMeters": 20
-                  }
+                  },
+                  "durationHours": 4
                 }
               ]
             }
@@ -46022,7 +46138,8 @@
     "domainId": {
       "id": "lumiere"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "La source brûle ce que le livre lui donne : une torche 1 heure (CRB 100 l.56), une lampe à huile 4 heures et une petite flamme 8 (LDB 74 l.52). Valeurs maison : une lanterne et une lampe tempête brûlent la même huile, un brasero que l’on nourrit la journée que le Sort permet au plus ; le joueur nomme la source qu’il touche, sa lumière à sa place (VDM 04 l.416), #6255."
   },
   {
     "id": "intention-inspiree",
@@ -48070,7 +48187,7 @@
     "family": "arcane",
     "missile": true,
     "damage": 2,
-    "maison": "Enlever l’acide : une Action et un Test d’Athlétisme Intermédiaire (+0), comme l’État En flammes (LDB 16). Valeur maison révisable (#7548).",
+    "maison": "Enlever l’acide : une Action et un Test d’Athlétisme Intermédiaire (+0), comme l’État En flammes (LDB 16). Valeur maison révisable (#7548). La gravure, une douzaine de mots par Round, et la rune secrète, qu’un autre sorcier Doré révèle par ce Sort, sont un message que les joueurs se disent : le jeu n’a pas de texte gravé, et rien n’en dépend (VDM 05 l.395).",
     "missileContre": {
       "kind": "all",
       "of": [
@@ -51263,6 +51380,9 @@
                   }
                 ]
               }
+            },
+            "hauteurM": {
+              "metres": 3
             }
           }
         ]
@@ -55432,6 +55552,12 @@
                   }
                 },
                 {
+                  "op": "moveScale",
+                  "num": 0,
+                  "den": 1,
+                  "subi": true
+                },
+                {
                   "op": "inapercu",
                   "forme": "invisible"
                 },
@@ -58543,45 +58669,148 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
+      "kind": "choix",
+      "invite": "Embraser aussi le sol, l’eau et la pierre ?",
+      "options": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
+          "id": "laisser",
+          "label": "Les laisser",
+          "flow": {
+            "kind": "sequence",
+            "etapes": [
               {
-                "op": "condition",
-                "id": {
-                  "id": "en-flammes"
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "en-flammes"
+                      }
+                    },
+                    {
+                      "op": "wounds",
+                      "amount": 0,
+                      "perSL": {
+                        "every": 1,
+                        "amount": 1
+                      },
+                      "ignoreTB": false,
+                      "ignoreAP": false,
+                      "typeDeDegats": {
+                        "id": "feu"
+                      }
+                    }
+                  ]
                 }
               },
               {
-                "op": "wounds",
-                "amount": 0,
-                "perSL": {
-                  "every": 1,
-                  "amount": 1
-                },
-                "ignoreTB": false,
-                "ignoreAP": false,
-                "typeDeDegats": {
-                  "id": "feu"
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "feuDuDecor",
+                      "geste": "allumer"
+                    }
+                  ]
                 }
               }
             ]
           }
         },
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
+          "id": "embraser",
+          "label": "Les embraser",
+          "flow": {
+            "kind": "sequence",
+            "etapes": [
               {
-                "op": "feuDuDecor",
-                "geste": "allumer"
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "en-flammes"
+                      }
+                    },
+                    {
+                      "op": "wounds",
+                      "amount": 0,
+                      "perSL": {
+                        "every": 1,
+                        "amount": 1
+                      },
+                      "ignoreTB": false,
+                      "ignoreAP": false,
+                      "typeDeDegats": {
+                        "id": "feu"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "feuDuDecor",
+                      "geste": "allumer"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "zone",
+                      "shape": "disc",
+                      "onCross": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "en-flammes"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "perRound": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "en-flammes"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
               }
             ]
           }
@@ -58595,7 +58824,8 @@
     "domainId": {
       "id": "feu"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Valeur maison : embrasés, le sol, l’eau et la pierre de la zone brûlent le temps du Sort, et donnent 1 État En flammes à qui y entre ou s’y tient à la fin du Round (VDM 10 l.268), #6255."
   },
   {
     "id": "blizzard-ardent-d-ygethmor",
@@ -59307,6 +59537,57 @@
                     }
                   },
                   {
+                    "trigger": "onAttacked",
+                    "on": "victime",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "any",
+                        "of": [
+                          {
+                            "kind": "attackKind",
+                            "is": "empoignade"
+                          },
+                          {
+                            "kind": "attackKind",
+                            "is": "etreinte"
+                          },
+                          {
+                            "kind": "attackKind",
+                            "is": "tentacules"
+                          },
+                          {
+                            "kind": "attackKind",
+                            "is": "langue"
+                          }
+                        ]
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "wounds",
+                              "amount": 8,
+                              "perSL": {
+                                "every": 1,
+                                "amount": 1,
+                                "de": "incantation"
+                              },
+                              "ignoreTB": false,
+                              "ignoreAP": false,
+                              "typeDeDegats": {
+                                "id": "feu"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
                     "trigger": "onHitTaken",
                     "on": "victime",
                     "attackType": "melee",
@@ -59363,7 +59644,8 @@
     "domainId": {
       "id": "feu"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Les vêtements et les possessions sont ignifugés : aucun feu du jeu ne consume ce que l’on porte (VDM 10 l.344)."
   },
   {
     "id": "embrasement",
@@ -60704,7 +60986,10 @@
                 "op": "zone",
                 "shape": "disc",
                 "barriere": {},
-                "expulse": true
+                "expulse": true,
+                "hauteurM": {
+                  "metres": 2
+                }
               }
             ]
           }
@@ -60728,7 +61013,8 @@
             "dr": 2,
             "chaque": true,
             "ajoute": {
-              "zone": 1
+              "zone": 1,
+              "hauteurM": 2
             }
           }
         ]
@@ -62336,6 +62622,12 @@
                     "den": 1
                   },
                   {
+                    "op": "moveScale",
+                    "num": 0,
+                    "den": 1,
+                    "subi": true
+                  },
+                  {
                     "op": "noBreath"
                   },
                   {
@@ -62401,6 +62693,12 @@
                   "op": "moveScale",
                   "num": 0,
                   "den": 1
+                },
+                {
+                  "op": "moveScale",
+                  "num": 0,
+                  "den": 1,
+                  "subi": true
                 },
                 {
                   "op": "noBreath"
@@ -62492,7 +62790,7 @@
       "id": "bete"
     },
     "family": "arcane",
-    "maison": "Valeur maison : seule une cible adversaire du lanceur tente le Test de Calme Difficile (−20) pour résister ; le lanceur et ses alliés sont des cibles volontaires (VDM 11 l.446-448), #5332."
+    "maison": "Valeur maison : seule une cible adversaire du lanceur tente le Test de Calme Difficile (−20) pour résister ; le lanceur et ses alliés sont des cibles volontaires (VDM 11 l.446-448), #5332. La cible ne garde aucun souvenir de sa transe : figée, elle n’en a rien tiré que le jeu puisse lui ôter (VDM 11 l.446)."
   },
   {
     "id": "transformation-de-kadon",
@@ -78512,30 +78810,6 @@
                   },
                   "difficulty": "intermediaire"
                 }
-              },
-              {
-                "op": "effetsDeclenches",
-                "effects": [
-                  {
-                    "trigger": "onAttackResolved",
-                    "on": "soi",
-                    "flow": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "target",
-                        "ops": [
-                          {
-                            "op": "leverLEffetDurable",
-                            "sort": {
-                              "id": "cape-d-activite"
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  }
-                ]
               }
             ]
           }
@@ -78555,7 +78829,8 @@
     "domainId": {
       "id": "ombres"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Valeur maison : en combat, le geste feint est celui de qui ne menace personne ; un adversaire ne vise le lanceur qu’après avoir réussi son Test d’Intuition, tenté à chacun de ses Tours, et celui que le lanceur attaque le perce d’office, lui seul (ISS 13 l.17-19), #6255."
   },
   {
     "id": "splendeur-ombreuse",
@@ -83215,34 +83490,44 @@
                   {
                     "trigger": "onHorloge",
                     "tousLes": {
-                      "jours": 1
+                      "minutes": 60
                     },
                     "on": "soi",
                     "flow": {
-                      "kind": "test",
-                      "test": {
-                        "skill": {
-                          "id": "calme"
+                      "kind": "si",
+                      "condition": {
+                        "kind": "time",
+                        "window": {
+                          "afterHour": 6,
+                          "beforeHour": 7
+                        }
+                      },
+                      "alors": {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "calme"
+                          },
+                          "difficulty": "intermediaire"
                         },
-                        "difficulty": "intermediaire"
-                      },
-                      "reussite": {
-                        "kind": "sequence",
-                        "etapes": []
-                      },
-                      "echec": {
-                        "kind": "effet",
-                        "effet": {
-                          "type": "ops",
-                          "on": "target",
-                          "ops": [
-                            {
-                              "op": "condition",
-                              "id": {
-                                "id": "extenue"
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "extenue"
+                                }
                               }
-                            }
-                          ]
+                            ]
+                          }
                         }
                       }
                     }
@@ -83278,7 +83563,7 @@
       "page": 25,
       "note": "DSLF 024 l.45"
     },
-    "maison": "Valeur maison : l’amende honorable est un geste de la cible, qui lui prend son Action (DSLF 024 l.55), #6255."
+    "maison": "Valeur maison : l’amende honorable est un geste de la cible, qui lui prend son Action (DSLF 024 l.55), #6255. Le matin est la sixième heure (DSLF 024 l.51)."
   },
   {
     "id": "coeur-d-aurochs",

@@ -409,6 +409,7 @@ export const attackKindSchema = enumNomme({
   hurlement: 'Hurlement',
   pietinement: 'Piétinement',
   technique: 'Technique',
+  empoignade: 'Tentative d’empoigner',
 });
 
 /**

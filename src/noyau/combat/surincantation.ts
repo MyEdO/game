@@ -101,13 +101,14 @@ export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<Pendin
     return ajouts.length ? { sum: [valeur, ...ajouts] } : valeur;
   };
   const { target, duration } = change;
-  const duMur = (['lengthMeters', 'largeurM', 'hauteurM', 'courbeDeg', 'ouvertures'] as const).filter((quoi) => options.some(({ ajoute }) => ajoute?.[quoi] !== undefined));
+  const dimensions = (['lengthMeters', 'largeurM', 'hauteurM', 'courbeDeg', 'ouvertures'] as const).filter((quoi) => options.some(({ ajoute }) => ajoute?.[quoi] !== undefined));
   return {
     ...change,
-    ...(duMur.length && effects ? { effects: reecrireLesOps(effects, (o) => (o.op !== 'zone' || o.shape !== 'wall' ? o : {
-      ...o, lengthMeters: plus(garanti(o.lengthMeters, 'lengthMeters', 'longueur du mur'), 'lengthMeters'),
-      ...(o.largeurM === undefined ? {} : { largeurM: plus(o.largeurM, 'largeurM') }), ...(o.hauteurM ? { hauteurM: { ...o.hauteurM, metres: plus(o.hauteurM.metres, 'hauteurM') } } : {}),
-      ...(duMur.includes('courbeDeg') ? { courbeDeg: plus(o.courbeDeg ?? 0, 'courbeDeg') } : {}), ...(duMur.includes('ouvertures') ? { ouvertures: plus(o.ouvertures ?? 0, 'ouvertures') } : {}),
+    ...(dimensions.length && effects ? { effects: reecrireLesOps(effects, (o) => (o.op !== 'zone' ? o : {
+      ...o, ...(o.hauteurM ? { hauteurM: { ...o.hauteurM, metres: plus(o.hauteurM.metres, 'hauteurM') } } : {}),
+      ...(o.shape !== 'wall' ? {} : { lengthMeters: plus(garanti(o.lengthMeters, 'lengthMeters', 'longueur du mur'), 'lengthMeters') }),
+      ...(o.largeurM === undefined ? {} : { largeurM: plus(o.largeurM, 'largeurM') }),
+      ...(dimensions.includes('courbeDeg') ? { courbeDeg: plus(o.courbeDeg ?? 0, 'courbeDeg') } : {}), ...(dimensions.includes('ouvertures') ? { ouvertures: plus(o.ouvertures ?? 0, 'ouvertures') } : {}),
     })) } : {}),
     ...(target?.kind === 'area' ? { target: { ...target, meters: plus(target.meters, 'zone') } } : {}),
     ...(target?.kind === 'count' ? { target: { ...target, n: plus(target.n, 'cibles') } } : {}),

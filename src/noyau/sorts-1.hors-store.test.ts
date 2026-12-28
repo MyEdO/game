@@ -1,6 +1,7 @@
 /**
  * Sorts des Vents de Magie joués de l'incantation à leur effet : Hysh, Chamon, Ghyran. VDM 04 ; VDM 05 ; VDM 06 ; #6255
  */
+import { dureeEnMinutes } from './monde/zones.testkit';
 import { describe, expect, it } from 'vitest';
 import { drDesEffets, drPassifs, stacks, testStatePenaltyParts, COND } from '../engine/conditions';
 import { vapeursPercees } from '../engine/perception';
@@ -117,6 +118,11 @@ describe('Hysh, le Domaine de la Lumière', () => {
     const c = lancer(auCombat(E('dedans', 4, {}, 'heros'), E('dehors', 3 + m / 2 + 3, {}, 'heros')), 'halo-purificateur', { choix, cible: 'l' });
     const resiste = (id: string) => hasTalent(c.qui(id), 'resistance', CAT);
     expect([resiste('l'), resiste('dedans'), resiste('dehors')]).toEqual([true, true, false]);
+  });
+
+  it.each([['bougie', 8], ['torche', 1], ['lampe-a-huile', 4], ['lanterne', 4], ['brasero', 24]] as const)('Halo purificateur : la source « %s » brûle %i heures (VDM 04 l.416)', (choix, heures) => {
+    const c = lancer(auCombat(), 'halo-purificateur', { choix, cible: 'l' });
+    expect(dureeEnMinutes(zones(c)[0], c.banc.getState().gameTime)).toBe(heures * 60);
   });
 
   it('Mains de Karkora : qui n’esquive pas est tenu, à la Force Mentale du lanceur (VDM 04 l.481)', () => {

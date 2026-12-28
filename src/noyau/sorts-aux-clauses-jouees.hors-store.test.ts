@@ -5,6 +5,7 @@
 import { dureeEnMinutes } from './monde/zones.testkit';
 import { describe, expect, it } from 'vitest';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { effectiveChar } from '../engine/characteristics';
 import { severiteDuPorteur } from '../engine/critical';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
@@ -12,11 +13,12 @@ import { applyOps, type GameOp } from '../engine/ops';
 import { cibleDuTest, jeterLeDe, type JetDeTest } from '../engine/tests';
 import { drDuPorteur, type JetDUneFiche } from '../engine/apportsDeLaFiche';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { imposerLesD100 } from './battleRng.testkit';
+import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { runFlow } from './combatEffects';
 import { testFlow } from './monde/flow';
 import { chancesDuJet } from './soldeDuJet';
-import { jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
+import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
+import { cliquerSurLeCombattant } from './combatOrParty';
 import { COND, combatTestPenalty, conditionGating, drDesEffets, poserLEtat, stacks, testStatePenaltyParts } from '../engine/conditions';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
@@ -26,7 +28,8 @@ import { sansVoix, sonParvient } from '../engine/voix';
 import { sommeDesModificateursDR, type Combatant, type ItemInstance } from '../engine/types';
 import { applyAttackResult, castCommitZone } from './combat/enchainement';
 import { contexteDeQuiSOppose } from '../engine/decisionDuTest';
-import { draineEtapes } from './cascade.testkit';
+import { draineCascade, draineEtapes } from './cascade.testkit';
+import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { lancerLeGesteOffert } from './consumableFlow';
 import { actionDePlusOfferte } from './endTurnGuard';
 import { alliesAPorteeDeVoix } from './monde/commandTeam';
@@ -114,7 +117,17 @@ describe('Poids des années (VDM 09 l.448-451)', () => {
   });
 
   it('épargne les créatures végétales', () => {
-    expect(JSON.stringify(sort('poids-des-annees').effects)).toContain('"exceptGroups":["demon","mort-vivant","farfadets-dryades-lemures-et-hommes-arbres"]');
+    /** Les Caractéristiques perdues par la créature du groupe `groupe`, vieillie, son Calme raté. */
+    const vieillie = (groupe: string) => {
+      const combat = auCombat({ id: 'c', x: 3, plus: { groups: [groupe] } });
+      const total = () => effectiveChar(combat.qui('c'), 'force', CAT) + effectiveChar(combat.qui('c'), 'endurance', CAT);
+      const avant = total();
+      incanter(combat, 'poids-des-annees', 'c');
+      valider(combat.banc);
+      lesDesA(99, 99, () => draineCascade(combat.banc.getState, 20, undefined, (e) => (e.options?.some((o) => o.key === 'creature') ? 'creature' : undefined)));
+      return avant - total() > 0;
+    };
+    expect(['humain', 'demon', 'mort-vivant', 'farfadets-dryades-lemures-et-hommes-arbres'].map(vieillie)).toEqual([true, false, false, false]);
   });
 });
 
@@ -202,9 +215,29 @@ describe('Les ajouts au prochain Test (VDM 05 l.435, l.486 ; VDM 07)', () => {
     expect(tester(qui('c'), perception)).toEqual([2, 35]);
   });
 
-  it('Réfraction prismatique : +1 DR à une seule Incantation du Domaine, sous 2 Rounds', () => {
-    expect(opsEcrites(sort('refraction-prismatique-de-habermas').effects, 'testMod')).toContainEqual(
-      { op: 'testMod', amount: 1, unite: 'dr', contexte: 'incantation', domains: ['$arg'], usage: 'prochain', durationRounds: 2 });
+  it('Réfraction prismatique : le Sort échu, +1 DR à la prochaine Incantation du vent choisi, une fois (VDM 05)', () => {
+    /** Les DR de trois Incantations de suite, le Round d'après, la Réfraction lancée ou non. */
+    const trois = (refractee: boolean): number[] => {
+      const combat = auCombat({ id: 'c', x: 3 }, { id: 'loin', x: 12 });
+      const { banc } = combat;
+      if (refractee) { incanter(combat, 'refraction-prismatique-de-habermas'); valider(banc); }
+      franchirLeRound(banc, banc.getState().battle!.order);
+      if (refractee) repondre(banc, 'couleur/feu');
+      lancerLeRoundDu(banc);
+      return ['poids-des-annees', 'sang-bouillant', 'cuisson-instantanee'].map((id) => {
+        donnerUnTourNeuf(banc, 'l');
+        combat.qui('l').focus = { spell: id, dr: sort(id).cn } as Combatant['focus'];
+        banc.getState().incanterLeSort('l', id);
+        if (!banc.getState().pendingCast) cliquerSurLeCombattant(banc.getState, 'c', { confirm: true });
+        lesDesA(5, 13, () => banc.getState().jetLancer('incantation'));
+        const { sl } = banc.getState().pendingCast!.result!;
+        valider(banc);
+        draineCascade(banc.getState, 40);
+        return sl;
+      });
+    };
+    const temoin = trois(false);
+    expect(trois(true).map((dr, i) => dr - temoin[i])).toEqual([0, 1, 0]);
   });
 
   it('l’ajout d’un Domaine ne vaut qu’à une Incantation de ce Domaine', () => {
