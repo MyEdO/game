@@ -90,7 +90,7 @@ export function cibleDeMeleeOuverte(a: Combatant, cible: Combatant, roster: read
 export function detourneDe(a: Combatant, cible: Combatant, roster: readonly Combatant[], cat: Catalogue = catalogueDuProcessus(), manoeuvre?: string): boolean {
   const s = a.summon;
   if (s?.ciblesDistinctes && roster.some((c) => c.id !== a.id && c.summon?.byId === s.byId && c.summon.spellId === s.spellId && c.attackedThisRound?.includes(cible.id))) return true;
-  return effetsAgissants(a).some(({ detournement: d }) => d?.de === cible.id && !d.averti && (d.manoeuvre === undefined || d.manoeuvre === manoeuvre)
+  return effetsAgissants(a).some(({ detournement: d }) => d?.de === cible.id && !d.averti && !d.permises && (d.manoeuvre === undefined || d.manoeuvre === manoeuvre)
     && (d.vers === undefined || roster.some((c) => c.id === d.vers && !isOutOfAction(c, cat))));
 }
 
@@ -137,7 +137,10 @@ export function setEngaged(a: Combatant, b: Combatant): void {
  *  `meleeThisRound` par `decayEngagement`. Une créature détournée jusqu'à la chute de sa nouvelle cible l'y fixe (`detournement.vers`). Lue par `agressifEnvers` (LDB 85 l.383). */
 export function markAttacked(a: Combatant, b: Combatant): void {
   a.attackedThisRound ??= [];
-  if (a.id !== b.id && !a.attackedThisRound.includes(b.id)) a.attackedThisRound.push(b.id);
+  const premiere = a.id !== b.id && !a.attackedThisRound.includes(b.id);
+  if (premiere) a.attackedThisRound.push(b.id);
+  for (const { detournement } of a.activeEffects ?? [])
+    if (premiere && detournement?.de === b.id && detournement.permises) detournement.permises -= 1; // ADE3 34 l.37
   for (const { detournement, passive } of a.activeEffects ?? [])
     if (detournement && passive?.some((o) => o.op === 'detourneDeLAuteur' && o.jusquALaChute)) detournement.vers ??= b.id; // RM 48 l.257
 }

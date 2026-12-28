@@ -97,7 +97,7 @@ import {
   type SourceDeDegats,
 } from './mitigation';
 import { consumeActiveFlag, hasActiveFlag } from './activeFlags';
-import { isStructure } from './structures';
+import { isStructure, isObjet } from './structures';
 import { isVehicle, postesDeLaFamille } from './coque';
 import { applyFall, SOURCE_DE_CHUTE } from './movement';
 import {
@@ -313,6 +313,7 @@ import {
   detruireLArmeTenue,
   retirerLePoste,
   deLaMatiereVisee,
+  champsDeLaMatiere,
   enVersionMetallique,
 } from './items';
 import { ouvrageAmeliore, ouvrageAAmeliorer } from './activities';
@@ -2149,7 +2150,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
       const retirable = c.conditions.some((x) => (x.id === id || entreeDe('etats', x.id, cat)?.retireAvec?.some((e) => e === id)) && (verrouille || pionsRetirables(c, x.id, false, cat) > 0));
       return retirable ? null : { op: 'removeCondition', etat: id };
     }
-    case 'rollMutation': return o.table || c.species !== undefined ? null : { op: 'rollMutation' };
+    case 'rollMutation': return isObjet(c) ? { op: 'rollMutation' } : null;
     case 'removeTrait':
       return traitsAccordesPar(c, o.trait.id, ctx.source).length ? null : { op: 'removeTrait', trait: o.trait };
     case 'indiceMod':
@@ -3101,9 +3102,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           }
           const change = isolerDuLot(target, objet.uid, ctx.idNeuf, cat);
           if ('matiere' in en) {
-            const { matiere, subType, pa, qualities, enc } = change;
+            const origine = champsDeLaMatiere(change);
             const enchantId = ctx.idNeuf('it');
-            Object.assign(change, enVersionMetallique(change, ctx.resolveTrapping, cat), { enchants: [...(change.enchants ?? []), { id: enchantId, origine: { matiere, subType, pa, qualities, enc } }] });
+            Object.assign(change, enVersionMetallique(change, ctx.resolveTrapping, cat), { enchants: [...(change.enchants ?? []), { id: enchantId, origine }] });
             const duree = durationFromCtx(ctx);
             target.activeEffects = [...(target.activeEffects ?? []), { label: nomDeSource(ctx), bonus: 0, duration: duree, enchantRef: { itemUid: change.uid, enchantId } }];
             recomputeLoadout(target, cat);
@@ -4558,11 +4559,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'incomingTestMod': {
         const bornee = o.op === 'tourImpose' && o.geste !== 'errer' ? o : undefined;
         const duree: Duration = o.op === 'avantageCompte' && o.auProchainTour ? jusquALaFinDuTourDe(target.id) : o.op === 'detourneDeLAuteur' && o.sansEcheance ? { scale: 'permanent' } : dureeDeclaree(bornee ?? {}, ctx, sujets, durationFromCtx(ctx));
-        const pose = bornee ? sansDuree(bornee) : (o as Exclude<typeof o, NonNullable<typeof bornee>>);
+        const detour = o.op === 'detourneDeLAuteur' ? { ...o, permises: o.permises === undefined ? undefined : Math.max(0, formuleDuCtx(o.permises, sujets, ctx)) } : undefined;
+        const pose = bornee ? sansDuree(bornee) : detour ?? (o as Exclude<typeof o, NonNullable<typeof bornee> | { op: 'detourneDeLAuteur' }>);
         const ordre = o.op === 'tourImpose' && o.geste === 'attaquer' && o.parmi === 'designee';
         target.activeEffects = (target.activeEffects ?? []).filter((e) => !ordre || e.cibleDesignee === undefined);
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [pose], ...(ordre ? { cibleDesignee: (o.op === 'tourImpose' && o.geste === 'attaquer' ? o.connu : undefined) ?? garanti(ctx.victime, o.op, 'cible désignée').id } : {}),
-          ...(o.op === 'detourneDeLAuteur' ? { detournement: { de: o.connu ?? garanti(ctx.auteurId === target.id ? ctx.victime?.id : ctx.auteurId, o.op, 'auteur de l’op'), ...(o.manoeuvre ? { manoeuvre: o.manoeuvre.id } : {}) }, ...(o.effet ? { effectId: o.effet } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}) } : {}) });
+          ...(o.op === 'detourneDeLAuteur' ? { detournement: { de: o.connu ?? garanti(ctx.auteurId === target.id ? ctx.victime?.id : ctx.auteurId, o.op, 'auteur de l’op'), ...(o.manoeuvre ? { manoeuvre: o.manoeuvre.id } : {}), ...(detour?.permises === undefined ? {} : { permises: detour.permises }) }, ...(o.effet ? { effectId: o.effet } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}) } : {}) });
         if (o.op === 'psychDevient') changerLesAfflictions(target, [{ de: o.de.id, vers: o.vers.id }], cat);
         appliquer(pose, duree);
         break;
@@ -4776,9 +4778,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       // CRB 047 l.89 ; ZI 13 l.520
       case 'leverLEffetDurable': {
-        if (o.sort) { dissipateSpell([target], o.sort.id, lanceurLeve(o.sort.id, ctx), sortie, cat); break; } // LDB 46 l.160
+        if (o.sort && !o.unSeul) { dissipateSpell([target], o.sort.id, lanceurLeve(o.sort.id, ctx), sortie, cat); break; } // LDB 46 l.160
         const portes: Applique = [];
-        const leves = removeActiveEffects(target, effetVise(o, ctx, cat), portes, cat);
+        const vise = effetVise(o, ctx, cat);
+        const premier = o.sort && target.activeEffects?.find((e) => !e.enchantRef && vise(e)); // LRCC 23 l.361
+        const leves = removeActiveEffects(target, o.sort ? (e) => e === premier : vise, portes, cat);
         for (const e of leves) sortie.push(o.effet
           ? entreeDeFait(target, { genre: 'effet', ...sur(target), op: { op: 'effetDurable', effet: o.effet, ...(o.surLeSort ? { surLeSort: o.surLeSort } : {}) }, valeur: -1 }, { libelle: dataLabel(e.label) })
           : finDEffet(target, e));

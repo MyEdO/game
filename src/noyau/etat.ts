@@ -255,6 +255,8 @@ export interface BattleState {
    *  chaque Round (`enterRoundStartPause`) ; un marin déjà listé cumule (MDG 14 l.53). Un aéronef s'y inscrit lui-même une fois sa manœuvre du Round
    *  faite (`appareilAManoeuvre`). DPG 28 l.19 */
   crewActed?: Record<string, string[]>;
+  /** Le DR acquis, d'un Round à l'autre, au crochetage de chaque verrou (`verrouKey`). LDB 09 l.168 */
+  serruresEntamees?: Record<string, number>;
   /** Par aéronef, les cases de son ancre au long de ses manœuvres de ce Round, vidées avec `crewActed`. DPG 27 l.115 */
   survolees?: Record<string, Pt[]>;
   /** L'altitude où chaque coque ordonnée se porte en fin de Round (`plongee.ordonnerLaProfondeur`). DPG 30 l.107, l.111 */

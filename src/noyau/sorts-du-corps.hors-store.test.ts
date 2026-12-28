@@ -409,8 +409,10 @@ describe('Pustule toxique (LRCC 23 l.351)', () => {
     const b = ouvrir(coeur, [mage(), loin()]);
     const vus = [1, 2, 3].map(() => { lancer(b, 'pustule-toxique'); return refusDuSort(b, 'pustule-toxique'); });
     expect(vus).toEqual([null, null, 'sortDejaActif']);
+    const actives = () => (lu(b, 'mage').activeEffects ?? []).filter((e) => e.sourceSpellId === 'pustule-toxique' && !e.enchantRef).length;
+    const avant = actives();
     geste(b, 'mage', 'pustule-toxique');
-    expect(refusDuSort(b, 'pustule-toxique')).toBeNull();
+    expect([refusDuSort(b, 'pustule-toxique'), actives()]).toEqual([null, avant - 1]);
   });
 });
 

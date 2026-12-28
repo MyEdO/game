@@ -128,7 +128,7 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
   }, { label: 'Un navire' }),
   /** Une structure, le bâtiment entier que tient celle qu'il vise : ses murs, ses portes et ceux qui s'y trouvent, une porte ou un
    *  contenant à verrous (`fermetureDe`, `noyau/monde/decorVise.ts`). LDB 42 l.181 ; LDB 47 l.107, l.267 ; Lustria 53 l.151 ; DSLF 079 l.13 ; LDB 47 l.392 ; CRB 070 l.537 */
-  nommerChamps(z.strictObject({ kind: z.literal('decor'), quoi: listeSansCle(z.array(enumNomme({ structure: 'Une structure', batiment: 'Un bâtiment', objet: 'Un objet posé', porte: 'Une porte ou un contenant verrouillé' })).min(1)), tailleMax: formuleAuDRSchema.optional(), /** VDM 04 l.507 */ encMax: formuleAuDRSchema.optional(), vegetal: z.literal(true).optional(),
+  nommerChamps(z.strictObject({ kind: z.literal('decor'), quoi: listeSansCle(z.array(enumNomme({ structure: 'Une structure', batiment: 'Un bâtiment', objet: 'Un objet posé', porte: 'Une porte ou un contenant verrouillé', flamme: 'La flamme que porte quelqu’un' })).min(1)), tailleMax: formuleAuDRSchema.optional(), /** VDM 04 l.507 */ encMax: formuleAuDRSchema.optional(), vegetal: z.literal(true).optional(),
     /** Ses cibles supplémentaires, les plus proches de la première, chacune une fois ; le sol s'ouvre de l'une à l'autre, et `flow` se joue sur qui s'y tient. Lustria 53 l.162 */
     entreLesCibles: nommerChamps(z.strictObject({ largeurM: z.number().positive(), profondeurM: z.number().positive(), flow: mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow }), {
       largeurM: { label: 'largeur (m)' }, profondeurM: { label: 'profondeur (m)' }, flow: { label: 'Effets sur qui s’y tient' },

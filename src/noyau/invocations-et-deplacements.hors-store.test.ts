@@ -115,6 +115,11 @@ describe('L’ordre donné à ce qu’un sort invoque', () => {
   const NUEE = { cible: 'e' };
   const nuee = (gmSeat = 0) => { const c = auCombat(E('e', 8), E('f', 14)); c.banc.setState((s) => ({ net: { ...s.net, gmSeat } })); return lancer(c, 'menace-rampante', NUEE); };
 
+  it('la nuée arrive Engagée avec la cible du Sort (LDB 49 l.85)', () => {
+    const c = nuee();
+    expect([invoque(c).engagedWith, c.qui('e').engagedWith, c.qui('f').engagedWith ?? []]).toEqual([['e'], [invoque(c).id], []]);
+  });
+
   it('la nuée attaque la cible du Sort ; l’Emprise réussie lui désigne sa cible, jusqu’à ce qu’elle tombe (LDB 49 l.85)', () => {
     const c = nuee();
     expect(visee(c, invoque(c))).toBe('e');

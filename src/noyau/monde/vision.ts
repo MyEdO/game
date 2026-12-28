@@ -259,14 +259,17 @@ export function hauteurDeLaFlamme(scene: Scene, s: Pick<LightSource, 'pos' | 'z'
   return (scene.deplacement === 'libre' ? coteDuPied(scene, pied, cat) : hauteurDe(scene, pied)) + FLAME_LIFT_M;
 }
 
-/** Les flammes nues de `c` qui portent à `max` mètres au plus (op `light`, `feu`) : les objets qu'il tient ou porte, et ses effets. ISS 12 l.10-28 */
-export const flammesNuesDe = (c: Combatant, max = Infinity): { objets: ItemInstance[]; effets: ActiveEffect[] } => ({
-  objets: (c.items ?? []).filter((it) => isHeld(c, it) && passifsDeLaFiche(it).some((op) => op.op === 'light' && op.feu && op.radiusM <= max)),
+/** L'état de l'objet `it` éteint-il sa flamme (`etatsDObjet.sansFlamme`) ? DPG 25 l.83 ; LDB 47 l.107 */
+const flammeEteinte = (it: { etat?: ItemInstance['etat'] }, cat: Catalogue): boolean => !!entreeDe('etatsDObjet', it.etat?.id, cat)?.sansFlamme;
+
+/** Les flammes nues de `c` qui portent à `max` mètres au plus (op `light`, `feu`) : les objets qu'il tient ou porte, allumés, et ses effets. ISS 12 l.10-28 */
+export const flammesNuesDe = (c: Combatant, cat: Catalogue, max = Infinity): { objets: ItemInstance[]; effets: ActiveEffect[] } => ({
+  objets: (c.items ?? []).filter((it) => isHeld(c, it) && !flammeEteinte(it, cat) && passifsDeLaFiche(it).some((op) => op.op === 'light' && op.feu && op.radiusM <= max)),
   effets: (c.activeEffects ?? []).filter((e) => e.light?.feu && e.light.radiusM <= max),
 });
 
 /** `c` porte-t-il une flamme nue ? */
-export const porteUneFlamme = (c: Combatant): boolean => Object.values(flammesNuesDe(c)).some((l) => l.length > 0);
+export const porteUneFlamme = (c: Combatant, cat: Catalogue): boolean => Object.values(flammesNuesDe(c, cat)).some((l) => l.length > 0);
 
 /** Source de lumière PORTÉE par un combattant/groupe : le plus grand rayon parmi ses émetteurs, émis depuis
  *  `pos`. PUR. Deux canaux UNIFIÉS (op `light`) : (1) un OBJET portant un `passive` `op:'light'`, GATÉ sur
@@ -276,7 +279,7 @@ export const porteUneFlamme = (c: Combatant): boolean => Object.values(flammesNu
 export function combatantLights(c: {
   id?: string;
   pos?: Pt;
-  items?: ({ uid?: string; trappingId?: string; equipped?: boolean } & Partial<QualityCarrier> & Parameters<typeof passifsDeLaFiche>[0])[];
+  items?: ({ uid?: string; trappingId?: string; equipped?: boolean; etat?: ItemInstance['etat'] } & Partial<QualityCarrier> & Parameters<typeof passifsDeLaFiche>[0])[];
   weapons?: { uid?: string }[];
   activeEffects?: readonly (EffetSuspendable & { light?: ActiveEffect['light'] })[];
 }, mpt: number, cat: Catalogue = catalogueDuProcessus()): LightSource[] {
@@ -288,7 +291,7 @@ export function combatantLights(c: {
   let dirigee: true | undefined;
   let perceM = 0;
   for (const it of c.items ?? []) {
-    if (!isHeld(c, it)) continue;
+    if (!isHeld(c, it) || flammeEteinte(it, cat)) continue;
     for (const op of [...passifsDeLaFiche(it), ...(it.qualities?.length ? resolveQualities({ ...it, qualities: it.qualities }, cat).flatMap((q) => q.passive) : [])]) { // DPG 34 l.39
       if (op.op === 'light' && op.perceLesTenebres) perceM = Math.max(perceM, op.radiusM);
       if (op.op === 'light' && op.radiusM > rM) { rM = op.radiusM; tone = op.tone?.id; dirigee = op.dirigee; }

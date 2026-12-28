@@ -567,8 +567,9 @@ export interface WeaponEnchant {
   /** Passifs d'ARME conférés — MÊME vocabulaire que le `passive` d'un Atout/Défaut du registre, lu au MÊME
    *  point (`weaponPassiveOps`). VDM 05 Défaut : « −1 DR à tous les Tests pour attaquer avec elle ». */
   passive?: import('./ops').OpPassive[];
-  /** Ce qu'était l'objet dont l'altération a changé la matière, rendu à son retrait (`dropExpiredGrantedWeapons`). ISS 10 l.31-35 */
-  origine?: Pick<ItemInstance, 'matiere' | 'subType' | 'pa' | 'qualities' | 'enc'>;
+  /** Ce qu'était l'objet dont l'altération a changé la matière (`CHAMPS_DE_LA_MATIERE`), rendu à son retrait
+   *  (`dropExpiredGrantedWeapons`). ISS 10 l.31-35 */
+  origine?: Pick<ItemInstance, import('./items').ChampDeLaMatiere>;
 }
 
 /** Points d'Armure par localisation. */
@@ -1068,7 +1069,7 @@ export interface ActiveEffect {
   sequelles?: string[];
   /** Le combattant `de` que le porteur n'attaque plus (op `detourneDeLAuteur`), et celui `vers` qui il s'est reporté quand
    *  l'op prend fin avec lui (`jusquALaChute`), `averti` : l'avertissement donné, `manoeuvre` : la seule dont il ne le vise plus. Lu par `detourneDe`. LDB 09 l.219 ; RM 48 l.257-259, l.373 ; ZI 13 l.664 */
-  detournement?: { de: string; vers?: string; averti?: true; manoeuvre?: string };
+  detournement?: { de: string; vers?: string; averti?: true; manoeuvre?: string; permises?: number };
   /** L'adversaire que l'invocateur désigne au porteur (op `tourImpose` `designee`). LDB 49 l.85 */
   cibleDesignee?: string;
   /** L'allégeance que cet effet impose au porteur (op `allegeance`, `effectId` `allegeance`) : le camp du lanceur, figé à la

@@ -1,4 +1,5 @@
 import { nomDe } from '../../engine/nom';
+import { METRES_PAR_PIED } from '../../engine/coque';
 import type { SansMarqueNonAffichable } from '../../i18n/playerText';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CascadeStep, LancerDuSort, DispersionDifferee, SortJoue } from '../pendings';
@@ -228,4 +229,4 @@ export const DISTANCE_DE_DISPERSION: DiceSpec = { n: 2, sides: 10 };
 /** La distance d'une arme désarmée, en pieds. CRB 021 l.195 */
 export const DISTANCE_DU_DESARMEMENT: DiceSpec = { n: 1, sides: 10 };
 /** Mètres par unité de distance d'une Dispersion. CRB 021 l.195 */
-export const METRES_PAR_UNITE: Readonly<Record<DispersionDifferee['unite'], number>> = { m: 1, pieds: 0.3048 };
+export const METRES_PAR_UNITE: Readonly<Record<DispersionDifferee['unite'], number>> = { m: 1, pieds: METRES_PAR_PIED };

@@ -69,6 +69,12 @@ describe('Hysh, le Domaine de la Lumière', () => {
     expect(hauteur(rate, 8, 4)).toBe(5);
     expect(narrees('assaut-de-pierre')).toBe(0);
   });
+  it('Assaut de pierre épargne qui n’est pas au contact du sol : en l’air, ou ailé tant qu’il tient debout (VDM 04 l.270)', () => {
+    const VOL = { traits: [{ id: 'vol', value: 60 }] } as Partial<Combatant>;
+    const c = auCombat(E('sol', 8), E('haut', 7, { altitude: 30 } as Partial<Combatant>), E('aile', 9, VOL), E('tombe', 10, { ...VOL, conditions: [{ id: 'a-terre', stacks: 1 }] } as never), E('loin', 20));
+    lancer(c, 'assaut-de-pierre', { en: { x: 8, y: 4 }, de: RATE });
+    expect(['sol', 'haut', 'aile', 'tombe'].map((id) => perdues(c, id) > 0)).toEqual([true, false, false, true]);
+  });
 
   it('Bibliothécaire instantané : 1 + DR au prochain Test de Recherche, une fois (VDM 04 l.292)', () => {
     const { qui, dr } = lancer(auCombat(), 'bibliothecaire-instantane-de-meissner');

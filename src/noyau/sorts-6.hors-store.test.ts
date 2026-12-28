@@ -22,7 +22,7 @@ import { reachable } from './monde/path';
 import { presencesRevelees } from './revelation';
 import { ventSurLaCoque } from './shipCrew';
 import { shipManeuverParams } from './shipManeuver';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers, jouerLAgression } from './triggeredEffects';
 import { yeuxDe } from './visionState';
 import { carteEcrite } from './worldMap';
 import { effectiveChar } from '../engine/characteristics';
@@ -261,6 +261,12 @@ describe('Myrmidia et Ranald', () => {
     lu(b, 'mage').fortune = 2;
     expect(refus(b, 'que-la-chance-persiste')).toBeUndefined();
   });
+  it.each(['onOwnTestPassed', 'onOwnTestFailed'] as const)('Que la chance persiste se rouvre au Test qui dépense la dernière Chance, sans attendre le Round (%s)', (issue) => {
+    const b = ouvrir('4e', [mage({ fortune: 1 }), pion('e', 'ennemi', 20)]);
+    lancer(b, 'que-la-chance-persiste');
+    const teste = (fortune: number) => { lu(b, 'mage').fortune = fortune; fireTriggers(b.getState, lu(b, 'mage'), issue, { set: b.setState }); lu(b, 'mage').fortune = 2; return refus(b, 'que-la-chance-persiste'); };
+    expect([teste(1), teste(0)]).toEqual(['sortDejaActif', undefined]);
+  });
   it.each(COEURS)('Riche, pauvre, mendiant, voleur : la tenue change le Statut montré (%s)', (c) => {
     const vu = (choix: string) => { const b = ouvrir(c, [mage({ career: 'agitateur', careerLevel: 1 })], {}, false); lancer(b, 'riche-pauvre-mendiant-voleur', { choix }); return actorStatus(lu(b, 'mage'), cat(b)); };
     expect(vu('tenue-riche')).toMatchObject({ tier: 'or', standing: 1 });
@@ -380,13 +386,20 @@ describe('Ulric et Verena', () => {
     jouerLeGeste(b, 'justice-aveugle', 'e', de);
     expect(dites(b).includes('e veut votre perte')).toBe(dite);
   });
+  it.each(COEURS)('Justice aveugle sonde aussi un allié (%s)', (c) => {
+    const b = ouvrir(c, [mage(), pion('h', 'heros', 6), loin()]);
+    lancer(b, 'justice-aveugle');
+    expect(dites(b)).not.toContain('h ne vous veut aucun mal');
+    jouerLeGeste(b, 'justice-aveugle', 'h');
+    expect(dites(b)).toContain('h ne vous veut aucun mal');
+  });
   it.each(COEURS)('Épée de justice : qui frappe le criminel Inconscient coûte un Péché au lanceur, une fois debout il n’en coûte plus (%s)', (c) => {
     const b = ouvrir(c, [mage({ sinPoints: 0, items: [{ ...objet('rapiere'), equipped: true }] }), pion('h', 'heros', 7), pion('e', 'ennemi', 6, { groups: ['criminel'] as never })]);
     lancer(b, 'epee-de-justice');
     fireTriggers(b.getState, lu(b, 'mage'), 'onHit', { set: b.setState, weapon: lu(b, 'mage').weapons.find((w) => w.uid === 'rapiere'), victim: lu(b, 'e'), woundsDealt: 1 });
     draineCascade(b.getState, 40, (e) => (e.target != null ? 99 : undefined));
     expect(hasCondition(lu(b, 'e'), 'inconscient')).toBe(true);
-    const frappe = () => { fireTriggers(b.getState, lu(b, 'e'), 'onAttacked', { set: b.setState, victim: lu(b, 'h') }); return ['mage', 'h', 'e'].map((x) => lu(b, x).sinPoints ?? 0); };
+    const frappe = () => { jouerLAgression(b.getState, b.setState, PASSE, lu(b, 'h'), lu(b, 'e')); draineCascade(b.getState, 20); return ['mage', 'h', 'e'].map((x) => lu(b, x).sinPoints ?? 0); };
     expect(frappe()).toEqual([1, 0, 0]);
     applyOps(lu(b, 'e'), [{ op: 'removeCondition', id: { id: 'inconscient' }, value: 99 }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat(b) });
     expect(hasCondition(lu(b, 'e'), 'inconscient')).toBe(false);

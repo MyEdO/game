@@ -21489,6 +21489,9 @@
     "damage": null,
     "qualities": [],
     "price": null,
+    "enMetal": {
+      "id": "epee"
+    },
     "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.771) : Encombrement posé sur le repère Épée, Enc 1 (LDB 61 l.11).",
     "source": {
       "book": "livre-de-base",
@@ -48192,10 +48195,11 @@
         "radiusM": 10,
         "tone": {
           "id": "chandelle"
-        }
+        },
+        "feu": true
       }
     ],
-    "maison": "Ses douilles portent des bougies (DPG 25 l.83) : porté, il éclaire comme une Bougie (LDB 74 l.18), sans en compter la consommation."
+    "maison": "Ses douilles portent des bougies (DPG 25 l.83) : porté, il éclaire comme une Bougie (LDB 74 l.18), sans en compter la consommation. Ses bougies soufflées, son porteur les rallume en une minute."
   },
   {
     "id": "plate-forme-de-pavois",

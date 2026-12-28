@@ -39,8 +39,11 @@ const verifierUnDocumentParRace = raffinementDeCatalogue((lire) => {
 const doc = document(
   'mutation-nature',
   famille,
-  { race: idDe('race') },
-  { race: { label: 'Race', hint: 'Race dont ce tableau tire la nature de la mutation' } },
+  { race: idDe('race'), sansEspece: z.literal(true).optional() },
+  {
+    race: { label: 'Race', hint: 'Race dont ce tableau tire la nature de la mutation' },
+    sansEspece: { label: 'Sans espèce', hint: 'Il tire aussi celle des créatures sans espèce' },
+  },
   {
     codex: { keys: ['mutationNature'] },
     edit: { dataset: 'mutationNature' },

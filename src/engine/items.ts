@@ -1822,7 +1822,7 @@ function degatsDuProfil({ damage, ajustements }: ProfilDArmePorte, arme: Weapon,
   const imprimees = ajustements?.qualites ?? [];
   const portee = deLaFiche({ ...arme, qualities: [...arme.qualities.filter((q) => !imprimees.some((i) => i.id === q.id)), ...imprimees.map((q) => qualityInstance(q))] });
   const aPlat = qualitesDeLArmeEtDeSonObjet(portee, objet && deLaFiche(objet), cat)
-    .reduce((n, r) => r.passive.reduce((m, op) => m + (op.op === 'weaponDamageMod' && !op.envers ? op.flat ?? 0 : 0), n), 0);
+    .reduce((n, r) => r.passive.reduce((m, op) => m + (op.op === 'weaponDamageMod' && !op.envers && !op.enversTraits ? op.flat ?? 0 : 0), n), 0);
   return aPlat ? { ...damage, flat: damage.flat - aPlat } : damage;
 }
 
@@ -2794,10 +2794,20 @@ export function deLaMatiereVisee(it: { matiere?: MatiereDObjet; subType?: ItemIn
   return visee === undefined || (visee === 'nonMetal' ? m !== 'metal' : m === visee || (visee === 'organique' && (m === 'leather' || m === 'peau')));
 }
 
+/** Ce qu'un objet tient de sa matière, que change sa version métallique (`enVersionMetallique`). ISS 10 l.31-33 */
+export const CHAMPS_DE_LA_MATIERE = ['matiere', 'kind', 'subType', 'pa', 'damage', 'reach', 'hands', 'bladed', 'qualities', 'enc'] as const satisfies readonly (keyof ItemInstance)[];
+export type ChampDeLaMatiere = (typeof CHAMPS_DE_LA_MATIERE)[number];
+export const champsDeLaMatiere = (it: Pick<ItemInstance, ChampDeLaMatiere>): Pick<ItemInstance, ChampDeLaMatiere> =>
+  Object.fromEntries(CHAMPS_DE_LA_MATIERE.map((k) => [k, it[k]])) as Pick<ItemInstance, ChampDeLaMatiere>;
+
 /** Ce que l'objet `it` tient de sa version métallique : celle d'une armure est la pièce de sa couverture, de plate si elle avait une matière, sinon de
- *  mailles, la plus proche par ses Qualités ; hors armure, sa matière seule. ISS 10 l.31-33 */
-export function enVersionMetallique(it: ItemInstance, resolveTrapping: TrappingResolver | undefined, cat: Catalogue): Partial<Pick<ItemInstance, 'matiere' | 'subType' | 'pa' | 'qualities' | 'enc'>> {
-  if (it.kind !== 'armor') return { matiere: 'metal' };
+ *  mailles, la plus proche par ses Qualités ; hors armure, l'objet que sa fiche nomme (`enMetal`), sinon sa matière seule. ISS 10 l.31-33 */
+export function enVersionMetallique(it: ItemInstance, resolveTrapping: TrappingResolver | undefined, cat: Catalogue): Partial<Pick<ItemInstance, ChampDeLaMatiere>> {
+  if (it.kind !== 'armor') {
+    const enMetal = entreeDe('trappings', it.trappingId, cat)?.enMetal;
+    const version = enMetal && gabaritDObjet(enMetal.id, resolveTrapping, undefined, cat);
+    return { ...(version ? champsDeLaMatiere(version) : {}), matiere: 'metal' };
+  }
   const groupes = collectionDuCatalogue('weaponGroups', cat).flatMap((g) => (g.kind === 'armour' && g.matiere === 'metal' ? [{ id: g.id as string, couche: g.couche ?? 0 }] : [])).sort((a, b) => a.couche - b.couche);
   const groupe = garanti(matiereDuGroupe(it.subType, cat) === undefined ? groupes[0] : groupes[groupes.length - 1], it.uid, 'Groupe d’armure métallique');
   const couvre = new Set(it.locs);

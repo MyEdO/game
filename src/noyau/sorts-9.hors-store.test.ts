@@ -33,7 +33,8 @@ import { applyOps } from '../engine/ops';
 import { scoreDHumeur } from '../engine/seaVoyage';
 import { testValue } from '../engine/skills';
 import { tempsSuspendu } from '../engine/suspension';
-import { drFixe } from '../engine/tests.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { resolveMeleePassive } from '../engine/combat';
 import type { Combatant } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
 
@@ -190,9 +191,8 @@ describe('Magie naturelle', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6, traits(t)), loin()]);
     lancer(b, 'dague-de-l-art');
     const dague = lu(b, 'mage').weapons.find((w) => w.uid?.startsWith('conjure-'))!;
-    fireTriggers(b.getState, lu(b, 'mage'), 'onHit', { set: b.setState, weapon: dague, victim: lu(b, 'e'), woundsDealt: 1 });
-    draineCascade(b.getState, 40);
-    expect(60 - lu(b, 'e').wounds.current).toBe(plus);
+    const degats = (sur: string) => resolveMeleePassive(lu(b, 'mage'), lu(b, sur), dague, { roll: 41, target: 90, success: verdictFixe(true), sl: drFixe(2), isDouble: false }, { catalogue: cat(b) }).damage!;
+    expect(degats('e') - degats('loin')).toBe(plus);
   });
   it('Pieu funeste garde contre le seul type choisi, 100 mètres, un mois', () => {
     const b = ouvrir('4e', [mage(), pion('gob', 'ennemi', 20, { groups: ['peau-verte'] as never }), pion('e', 'ennemi', 21)]);

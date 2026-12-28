@@ -26,7 +26,7 @@ import { effectiveChar } from '../engine/characteristics';
 import { bourseBrass } from '../engine/bourse';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { conditionGating, hasCondition, stacks } from '../engine/conditions';
-import { detourneDe } from '../engine/engagement';
+import { detourneDe, markAttacked } from '../engine/engagement';
 import { EMPTY_FLOW, evalCondition, type Flow } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
@@ -455,6 +455,12 @@ describe('Les miracles de Handrich (ADE3 34)', () => {
     get().partirEnVoyage('route', 'pied');
     draineCascade(get, 200, () => 5);
     expect([get().travelRecap?.status, ...portent()]).toEqual(['arrived', true, []]);
+  });
+  it.each([[30, 4, 0], [30, 0, 2], [50, 0, 3]] as const)('Topez là, l’Opposition gagnée à la Force Mentale de %i contre %i DR : %i attaques permises, une par Round', (fm, dr, permises) => {
+    const b = ouvrir('4e', [mage({ characteristics: { sociabilite: 1 } as never }), pion('e', 'ennemi', 6, { characteristics: { 'force-mentale': fm } as never }), loin()]);
+    lancer(b, 'topez-la', { sur: ['e'], dr, test: 1 });
+    const attaque = () => { const libre = !detourneDe(lu(b, 'e'), lu(b, 'mage'), b.getState().battle!.combatants, cat(b)); lu(b, 'e').attackedThisRound = []; markAttacked(lu(b, 'e'), lu(b, 'mage')); return libre; };
+    expect([1, 2, 3].map(attaque).filter(Boolean)).toHaveLength(permises);
   });
   it('Topez là : la cible liée ne peut plus attaquer le lanceur, qui pèche s’il l’attaque', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6), pion('f', 'ennemi', 7), loin()]);

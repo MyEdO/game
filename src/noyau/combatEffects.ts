@@ -1907,13 +1907,13 @@ export function cloturer(get: Get, set: SetFn, applique: SignalDeSuite, suite: S
   jouerLesClotures(get, set, suite);
 }
 
-/** Cibles d'un EffectOp de scène (`ops` on=groupe/heros). `groupe` : le groupe engagé (`groupeEnJeu`). `heros` : celui
- *  désigné par `heroId`, sa copie en jeu ou sa place (`membreParId`) ; défaut, le premier du `groupe`. SOURCE UNIQUE. */
+/** Cibles d'un EffectOp de scène (`ops` on=groupe/heros). `groupe` : le groupe engagé (`groupeEnJeu`). `heros` : le porteur
+ *  désigné par `heroId`, où qu'il soit (`porteurParId`) ; défaut, le premier du `groupe`. SOURCE UNIQUE. */
 export function effectTargets(s: Jeu, target: 'groupe' | 'heros', heroId?: string): Combatant[] {
   const groupe = groupeEnJeu(s);
   if (target === 'groupe') return groupe;
   if (!heroId) return groupe.slice(0, 1);
-  const designe = membreParId(s, heroId);
+  const designe = porteurParId(s, heroId);
   return designe ? [designe] : [];
 }
 
@@ -3463,14 +3463,14 @@ export function soutiensPossibles(s: EtatDeJeu, a: Combatant, sujet: SujetDuJet,
 
 /** Les candidats du Test étendu `e`, au contexte `contexte`, dans le groupe engagé (`groupeEnJeu`), soutenus par `soutiensPossibles`, chacun à sa
  *  Difficulté et ses DR ajoutés (`bonusSL`), et le meneur proposé, ou la raison qu'il ne se joue pas : personne ne peut le tenter, ou sa `gate` le
- *  ferme au proposé (`resoudreFlowTest`). `reussite` n'y admet que le porteur du Flow `porteurId`. L'interlocuteur du dialogue en écarte ceux qu'il refuse (`haisDeLInterlocuteur`).
+ *  ferme au proposé (`resoudreFlowTest`). `reussite` n'y admet que le porteur du Flow `porteurId`, `parmi` que ceux qu'il nomme. L'interlocuteur du dialogue en écarte ceux qu'il refuse (`haisDeLInterlocuteur`).
  *  LDB 12 l.170-200 ; LDB 21 l.39 ; PUR. */
-export function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'extendedTest' }>, { porteurId, contexte }: { porteurId?: string; contexte?: ContexteDeTest } = {}): { propose: JetDuGroupe; candidats: CandidatDuTest[] } | { refus: RaisonDuRefus } {
+export function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'extendedTest' }>, { porteurId, contexte, parmi }: { porteurId?: string; contexte?: ContexteDeTest; parmi?: readonly string[] } = {}): { propose: JetDuGroupe; candidats: CandidatDuTest[] } | { refus: RaisonDuRefus } {
   const cat = catalogueDu(s);
   const decisionDe = (sujet: Combatant) => resoudreFlowTest(e, { cc: conditionCtxDe(s), sujet, groupe: s.party, catalogue: cat });
   const hais = haisDeLInterlocuteur(s);
   const groupe = candidatsDuTest({
-    membres: groupeEnJeu(s).filter((h) => !hais.has(h.id) && (!e.reussite || h.id === porteurId)),
+    membres: groupeEnJeu(s).filter((h) => !hais.has(h.id) && (!e.reussite || h.id === porteurId) && (parmi?.includes(h.id) ?? true)),
     soutiens: (jeteur, sujet) => soutiensPossibles(s, jeteur, sujet),
     eligible: (aidant, jeteur, sujet) => (adjacentAuMeneur(s, jeteur, sujet, cat)?.(aidant) ?? true) && !hais.has(aidant.id),
     etendu: true,
@@ -3481,11 +3481,12 @@ export function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: 
 }
 
 /** Ouvre le Test étendu `effet` sur ses candidats (`candidatsDuTestEtendu`), avec l'issue de domaine et le temps par Round
- *  que son appelant lui donne ; rien quand il ne se joue pas. LDB 12 l.170-200 ; CRB 076 l.115 */
-export function ouvrirLeTestEtenduDuGroupe(get: Get, effet: Extract<Effect, { type: 'extendedTest' }>, suite: Pick<PendingExtendedTest, 'outcome' | 'tentativesMax' | 'minutesParRound' | 'contexte'> = {}, porteurId?: string): void {
+ *  que son appelant lui donne, `parmi` ceux qui le mènent et depuis le `total` acquis ; rien quand il ne se joue pas. LDB 12 l.170-200 ; CRB 076 l.115 */
+export function ouvrirLeTestEtenduDuGroupe(get: Get, effet: Extract<Effect, { type: 'extendedTest' }>, reglages: Pick<PendingExtendedTest, 'outcome' | 'tentativesMax' | 'minutesParRound' | 'contexte'> & Partial<Pick<PendingExtendedTest, 'total'>> & { parmi?: readonly string[] } = {}, porteurId?: string): void {
   const e = structuredClone(effet); // #2097
   const cat = get().catalogue;
-  const groupe = candidatsDuTestEtendu(get(), e, { porteurId, contexte: suite.contexte });
+  const { parmi, ...suite } = reglages;
+  const groupe = candidatsDuTestEtendu(get(), e, { porteurId, contexte: suite.contexte, parmi });
   if ('refus' in groupe) return;
   const { propose, candidats } = groupe;
   get().ouvrirLeTestEtendu({

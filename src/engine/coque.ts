@@ -10,6 +10,9 @@ import { findTableEntryIndex, tableOuverte } from './tables';
 
 type ShipSize = EntreeDuDataset<'shipHullSizes'>['size'];
 
+/** Un pied, en mètres. */
+export const METRES_PAR_PIED = 0.3048;
+
 /** Ce qui dit la voie d'une coque : son véhicule et la voie qu'elle suit. */
 export type CoqueEnVoie = Pick<CombatantEnVoie, 'creatureId' | 'voie' | 'altitude'>;
 /** Ce qu'un trajet dit de sa voie : celle de la coque qu'il mène (`CombatantEnVoie.voie`). */

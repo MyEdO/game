@@ -14,6 +14,8 @@ import { garanti } from '../lib/garanti';
 import { PASSE } from './laissezPasser.testkit';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
+import { donnerUnTourNeuf } from './combatDeTest.testkit';
+import { etatDeTourNeuf } from './combat/tour';
 import { applyCast } from './combat/enchainement';
 import { castTargetBlock } from './combat/incantation';
 import { gesteDIncantation } from './combatSlice';
@@ -151,13 +153,42 @@ describe('la porte verrouillée', () => {
     const scene = banc.g().scene!;
     expect([structureIsDown(scene, scene.walls![0]), wallIsOpen(scene, scene.walls![0]), mis(banc.g)]).toEqual([true, true, 0]);
   });
-  it('en combat, seule la clé de l’actif l’ouvre', () => {
-    const { banc, g } = devant(piece([SERRURE]), [heros(['clef'], true)]);
-    const h = g().party[0];
-    banc.setState({ mode: 'battle', battle: { ...g().battle, combatants: [{ ...h, kind: 'heros', pos: { x: 1, y: 1 } }], order: [h.id], baseOrder: [h.id], turnIndex: 0, turn: 0, round: 1, log: [] } as never });
-    expect(g().actionnerLaPorte(porteDe(g).id, 'crochetage')).toBe(false);
+  /** `party`, le premier actif, en combat devant la porte. */
+  const auCombat = (...party: Combatant[]) => {
+    const jeu = devant(piece([SERRURE]), party);
+    const [h] = jeu.g().party;
+    const ordre = jeu.g().party.map((x) => x.id);
+    jeu.banc.setState({ mode: 'battle', battle: { ...etatDeTourNeuf(), combatants: [...jeu.g().party.map((x) => ({ ...x, kind: 'heros' as const, pos: { x: 1, y: 1 } })), { ...heros(), id: 'garde', kind: 'ennemi', pos: { x: 3, y: 3 } }], order: ordre, baseOrder: ordre, turn: 0, round: 1, log: [], over: null } as never });
+    return { ...jeu, h };
+  };
+  it('en combat, la clé de l’actif l’ouvre sans Action, et rien ne l’enfonce', () => {
+    const { g } = auCombat(heros(['clef'], true));
+    expect(g().actionnerLaPorte(porteDe(g).id, 'force')).toBe(false);
     expect(g().actionnerLaPorte(porteDe(g).id, 'cle')).toBe(true);
-    expect(mis(g)).toBe(0);
+    expect([mis(g), g().battle!.acted]).toEqual([0, false]);
+  });
+  it('en combat, le crochetage de l’actif prend son Action, un Test par Round, le DR gardé au Round suivant', () => {
+    const { banc, g, h } = auCombat(heros([], true), { ...heros([], true), id: 'autre' });
+    const crocheter = () => g().actionnerLaPorte(porteDe(g).id, 'crochetage');
+    expect(crocheter()).toBe(true);
+    expect([g().pendingExtendedTest!.actorId, g().pendingExtendedTest!.rounds.length]).toEqual([h.id, 1]);
+    round(banc, 1);
+    expect([mis(g), g().pendingExtendedTest, g().battle!.acted, crocheter()]).toEqual([1, null, true, false]);
+    donnerUnTourNeuf(banc, h.id);
+    crocheter();
+    expect(g().pendingExtendedTest!.total).toBe(1);
+    round(banc, 1);
+    expect([mis(g), g().battle!.acted]).toEqual([0, true]);
+  });
+  it('en combat, arrêter le crochetage après le jet n’épargne pas l’Action ; avant, si', () => {
+    const { banc, g } = auCombat(heros([], true));
+    const arreter = (jete: boolean) => {
+      g().actionnerLaPorte(porteDe(g).id, 'crochetage');
+      if (jete) banc.actions.jetLancer('testEtendu');
+      banc.actions.jetAnnuler('testEtendu');
+      return [g().pendingExtendedTest, g().battle!.acted];
+    };
+    expect([arreter(false), arreter(true)]).toEqual([[null, false], [null, true]]);
   });
 });
 

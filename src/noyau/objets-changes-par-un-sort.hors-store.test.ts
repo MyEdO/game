@@ -28,7 +28,7 @@ import { fromBrass } from '../engine/money';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { flowDUsage } from '../engine/consumables';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { isRation, itemFromTrappingById, objetsAPrix, recomputeLoadout, trappingDuCatalogue, valeurDeLObjet } from '../engine/items';
+import { isRation, itemFromTrappingById, prendreEnMain, objetsAPrix, recomputeLoadout, trappingDuCatalogue, valeurDeLObjet } from '../engine/items';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { castBlockedBy, lignesDuTestDeMagie, type CastResult } from '../engine/magic';
 import { fixtureText } from '../i18n/fixtureText';
@@ -410,6 +410,22 @@ describe('la magie des objets éteinte, le Contre-sort armé', () => {
     expect(calotte().destroyed).toBe(detruit);
     expect(calotte()).toMatchObject({ ...(matiere ? { matiere } : {}), subType, pa, qualities, enc });
     expect(calotte().enchants).toBeUndefined();
+  });
+  it('« Rigidité de l’acier » fait de l’épée de bois une épée, qui frappe, puis la rend : ISS 10 l.33', () => {
+    const banc = ouvrir([pion('mage', 'heros', 0, [objet('epee-d-entrainement-en-bois')])]);
+    const cat = banc.getState().catalogue, avant = structuredClone(biens(banc, 'mage')[0]);
+    lancer(banc, 'mage', 'rigidite-de-l-acier', { vise: avant.uid });
+    const epee = () => biens(banc, 'mage')[0];
+    expect(epee()).toMatchObject({ kind: 'melee', matiere: 'metal', bladed: true, damage: objet('epee').damage });
+    prendreEnMain(lu(banc, 'mage'), epee(), 'main', cat);
+    recomputeLoadout(lu(banc, 'mage'), cat);
+    expect(lu(banc, 'mage').weapons.some((w) => w.uid === avant.uid)).toBe(true);
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    deDeCombat(10);
+    avancer(banc, JOUR);
+    draineCascade(banc.getState);
+    expect(epee()).toMatchObject({ kind: avant.kind, trappingId: avant.trappingId });
+    expect([epee().damage, epee().bladed, lu(banc, 'mage').weapons.some((w) => w.uid === avant.uid)]).toEqual([avant.damage, avant.bladed, false]);
   });
   it('« Rigidité de l’acier » : un 3 dégrade l’objet, que le sort suivant détruit à sa fin quel que soit le dé : ISS 10 l.35', () => {
     const banc = ouvrir([pion('mage', 'heros', 0, [objet('calotte-de-cuir')])]);

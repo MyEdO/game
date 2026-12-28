@@ -363,6 +363,7 @@ function rejoindreLaRencontre(get: Get, set: SetFn, caster: Combatant, summon: I
   for (const c of venus) {
     if (defunt && c.id === defunt.id) battle.combatants[battle.combatants.indexOf(defunt)] = c;
     else inscrireEnBataille(battle, c, caster.id);
+    if (summon.engage && visee && !isOutOfAction(visee, cat)) engage(c, visee);
     if (!proie) continue;
     engage(c, proie);
     entrees.push(...applyOps(proie, reglesDEmpoignade(cat).init, { idNeuf: forgerUnId, caster: c, auteurId: c.id, source: GRAPPLE_SOURCE, catalogue: cat })); // LDB 14 l.159

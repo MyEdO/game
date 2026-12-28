@@ -1072,6 +1072,13 @@ export function pousserLeTestDAmorti(get: Get, set: SetFn, porteur: Combatant, o
   }), cat);
 }
 
+/** Le coup d'arme que porte la `suite` d'un Test d'amorti, porté ou sans jet propre. VDM 11 l.288 */
+export const coupDeLAmorti = (suite: PendingAmorti['suite']): { attackerId: string | null; weapon: Weapon; res: AttackResult } => (suite.mode === 'sansJet' ? suite.sansJet : suite);
+
+/** La `suite` d'un Test d'amorti, sa touche devenue `res`. VDM 11 l.288 */
+export const avecLaTouche = (suite: PendingAmorti['suite'], res: AttackResult): PendingAmorti['suite'] =>
+  (suite.mode === 'sansJet' ? { ...suite, sansJet: { ...suite.sansJet, res } } : { ...suite, res });
+
 /** Le rayon où se renvoie un tir, en mètres. VDM 11 l.288 */
 const RAYON_DU_RENVOI_M = 2;
 

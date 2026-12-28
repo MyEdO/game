@@ -1,6 +1,6 @@
 /**
  * Schéma de `etats-d-objet.json` — l'ÉTAT d'un vivre ou d'un objet (`ItemInstance.etat`), que pose l'op `poserLEtatDeLObjet` : ce qu'il
- * ajoute au repas, ce dont il garde l'objet, et s'il passe avec sa cause. LDB 47 l.97 ; ISS 14 l.19 ; RM 48 l.119, l.179 ; VDM 10 l.465 ; ADE3 64 l.11
+ * ajoute au repas, ce dont il garde l'objet, et s'il passe avec sa cause. LDB 47 l.97 ; ISS 14 l.19 ; RM 48 l.119, l.179 ; VDM 10 l.465 ; ADE3 64 l.11 ; DPG 25 l.83
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
@@ -18,6 +18,7 @@ const doc = document(
     sansMaladie: z.literal(true).optional(),
     passager: z.literal(true).optional(),
     aLAbri: z.literal(true).optional(),
+    sansFlamme: z.literal(true).optional(),
     empeche: refs('etatDObjet', { min: 1 }).optional(),
   },
   {
@@ -25,6 +26,7 @@ const doc = document(
     sansMaladie: { label: 'Sans maladie', hint: 'Le vivre ne rend plus malade' },
     passager: { label: 'Passe avec sa cause', hint: 'Vide : il reste' },
     aLAbri: { label: 'À l’abri du temps', hint: 'Ni la pluie, ni la grêle, ni le vent ne l’endommagent' },
+    sansFlamme: { label: 'Flamme éteinte', hint: 'L’objet porté n’éclaire plus ni ne brûle' },
     empeche: { label: 'Refuse les états', hint: 'Ceux que l’objet ne peut plus prendre' },
   },
   {

@@ -2451,7 +2451,8 @@
       "kind": "decor",
       "quoi": [
         "objet",
-        "porte"
+        "porte",
+        "flamme"
       ]
     },
     "duration": {
@@ -2483,7 +2484,8 @@
               {
                 "op": "feuDuDecor",
                 "geste": "eteindre",
-                "max": 10
+                "max": 10,
+                "portes": true
               },
               {
                 "op": "porteDuDecor",
@@ -2535,7 +2537,8 @@
                   {
                     "op": "feuDuDecor",
                     "geste": "eteindre",
-                    "max": 10
+                    "max": 10,
+                    "portes": true
                   },
                   {
                     "op": "porteDuDecor",
@@ -2548,7 +2551,7 @@
         }
       }
     ],
-    "maison": "Valeur maison : la rafale souffle une flamme qui éclaire à 10 mètres au plus, la lumière d'une bougie (LDB 47 l.107), #6255."
+    "maison": "Valeur maison : la rafale souffle une flamme qui éclaire à 10 mètres au plus, la lumière d'une bougie, posée ou portée (LDB 47 l.107), #6255."
   },
   {
     "id": "creer-un-petit-animal",
@@ -26456,7 +26459,8 @@
                         }
                       ],
                       "camp": "lanceur",
-                      "surLaCible": true
+                      "surLaCible": true,
+                      "engage": true
                     },
                     {
                       "op": "donnerUnOrdre",
@@ -26487,7 +26491,8 @@
                         }
                       ],
                       "camp": "lanceur",
-                      "surLaCible": true
+                      "surLaCible": true,
+                      "engage": true
                     },
                     {
                       "op": "donnerUnOrdre",
@@ -26518,7 +26523,8 @@
                         }
                       ],
                       "camp": "lanceur",
-                      "surLaCible": true
+                      "surLaCible": true,
+                      "engage": true
                     },
                     {
                       "op": "donnerUnOrdre",
@@ -35848,6 +35854,68 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "trigger": "onOwnTestPassed",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "chance"
+                        },
+                        "op": "==",
+                        "value": 0
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "que-la-chance-persiste"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onOwnTestFailed",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "chance"
+                        },
+                        "op": "==",
+                        "value": 0
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "que-la-chance-persiste"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
                   }
                 ]
               }
@@ -41780,7 +41848,7 @@
     ],
     "declenches": [
       {
-        "trigger": "onAttacked",
+        "trigger": "onAgresse",
         "on": "soi",
         "flow": {
           "kind": "si",
@@ -41867,7 +41935,6 @@
               {
                 "op": "gesteOffert",
                 "cout": "gratuit",
-                "viseUnAdversaire": true,
                 "flow": {
                   "kind": "test",
                   "test": {
@@ -41897,7 +41964,8 @@
                     "kind": "sequence",
                     "etapes": []
                   }
-                }
+                },
+                "viseUnEtre": true
               }
             ]
           }
@@ -41957,7 +42025,6 @@
                   {
                     "op": "gesteOffert",
                     "cout": "gratuit",
-                    "viseUnAdversaire": true,
                     "flow": {
                       "kind": "test",
                       "test": {
@@ -41987,7 +42054,8 @@
                         "kind": "sequence",
                         "etapes": []
                       }
-                    }
+                    },
+                    "viseUnEtre": true
                   }
                 ]
               }
@@ -44692,13 +44760,52 @@
       "span": "diameter",
       "meters": 20,
       "affects": {
-        "kind": "compare",
-        "subject": {
-          "who": "target",
-          "field": "altitude"
-        },
-        "op": "==",
-        "value": 0
+        "kind": "all",
+        "of": [
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "field": "altitude"
+            },
+            "op": "==",
+            "value": 0
+          },
+          {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "vol"
+                  }
+                }
+              },
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "condition": "a-terre"
+                },
+                "op": ">=",
+                "value": 1
+              },
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "condition": "inconscient"
+                },
+                "op": ">=",
+                "value": 1
+              }
+            ]
+          }
+        ]
       }
     },
     "duration": {
@@ -44791,7 +44898,8 @@
     "domainId": {
       "id": "lumiere"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Valeur maison : une créature qui a le Trait Vol se tient en l’air, et quitte le contact du sol, sauf À Terre ou Inconsciente (VDM 04 l.270 ; LDB 85 l.433), #6255."
   },
   {
     "id": "bibliothecaire-instantane-de-meissner",
@@ -67971,7 +68079,8 @@
                         "op": "leverLEffetDurable",
                         "sort": {
                           "id": "pustule-toxique"
-                        }
+                        },
+                        "unSeul": true
                       },
                       {
                         "op": "wounds",
@@ -76774,49 +76883,75 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
+      "kind": "choix",
+      "invite": "Que restaurer ?",
+      "options": [
         {
-          "kind": "si",
-          "condition": {
-            "kind": "not",
-            "of": {
-              "kind": "any",
-              "of": [
-                {
-                  "kind": "has",
-                  "who": "target",
-                  "what": "trait",
-                  "ref": {
-                    "id": "demoniaque"
+          "id": "creature",
+          "label": "Une créature vivante",
+          "flow": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "not",
+                  "of": {
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "trait",
+                        "ref": {
+                          "id": "demoniaque"
+                        }
+                      },
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "trait",
+                        "ref": {
+                          "id": "mort-vivant"
+                        }
+                      }
+                    ]
                   }
                 },
-                {
-                  "kind": "has",
-                  "who": "target",
-                  "what": "trait",
-                  "ref": {
-                    "id": "mort-vivant"
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": {
+                          "surLaCible": {
+                            "corruption": true
+                          }
+                        },
+                        "ignoreTB": true,
+                        "ignoreAP": true
+                      }
+                    ]
                   }
                 }
-              ]
-            }
-          },
-          "alors": {
+              }
+            ]
+          }
+        },
+        {
+          "id": "objet",
+          "label": "Un objet",
+          "flow": {
             "kind": "effet",
             "effet": {
               "type": "ops",
               "on": "target",
               "ops": [
                 {
-                  "op": "wounds",
-                  "amount": {
-                    "surLaCible": {
-                      "corruption": true
-                    }
-                  },
-                  "ignoreTB": true,
-                  "ignoreAP": true
+                  "op": "reparerUnObjet"
                 }
               ]
             }
@@ -76838,7 +76973,12 @@
     "domainId": {
       "id": "lumiere"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "cibleObjet": {
+      "dans": "possessions",
+      "sol": true,
+      "facultatif": true
+    }
   },
   {
     "id": "histoire-du-metal",
@@ -78501,7 +78641,8 @@
     },
     "family": "arcane",
     "cibleObjet": {
-      "dans": "possessions"
+      "dans": "possessions",
+      "sol": true
     },
     "maison": "L’objet préservé échappe au temps qu’il fait : la pluie diluvienne ne gâte pas sa poudre (EDOC 08 l.82). Valeur maison révisable (#6255)."
   },
@@ -86352,8 +86493,22 @@
                   }
                 },
                 "reussite": {
-                  "kind": "sequence",
-                  "etapes": []
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "detourneDeLAuteur",
+                        "permises": {
+                          "parTranche": 2,
+                          "of": {
+                            "sl": true
+                          }
+                        }
+                      }
+                    ]
+                  }
                 },
                 "echec": {
                   "kind": "effet",
@@ -88121,50 +88276,14 @@
                 "qualities": [
                   "magique"
                 ],
-                "onHitEffects": [
+                "passifDArme": [
                   {
-                    "trigger": "onHit",
-                    "on": "victime",
-                    "flow": {
-                      "kind": "si",
-                      "condition": {
-                        "kind": "any",
-                        "of": [
-                          {
-                            "kind": "has",
-                            "who": "target",
-                            "what": "trait",
-                            "ref": {
-                              "id": "ethere"
-                            }
-                          },
-                          {
-                            "kind": "has",
-                            "who": "target",
-                            "what": "trait",
-                            "ref": {
-                              "id": "corruption"
-                            }
-                          }
-                        ]
-                      },
-                      "alors": {
-                        "kind": "effet",
-                        "effet": {
-                          "type": "ops",
-                          "on": "target",
-                          "ops": [
-                            {
-                              "op": "wounds",
-                              "amount": 6,
-                              "ignoreTB": true,
-                              "ignoreAP": true,
-                              "degats": true
-                            }
-                          ]
-                        }
-                      }
-                    }
+                    "op": "weaponDamageMod",
+                    "flat": 6,
+                    "enversTraits": [
+                      "ethere",
+                      "corruption"
+                    ]
                   }
                 ]
               }

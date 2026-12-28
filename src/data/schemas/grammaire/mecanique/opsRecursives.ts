@@ -767,7 +767,9 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
       reach: reachSchema.optional(),
       onHitEffects: effetsDArmeDe(liens.declenche(), () => ({ genre: 'melee' })).optional(),
       chooseForm: z.boolean().optional(),
-    }), 'declarationsDOpsRecursives', 'grantWeapon.melee'), { ...metaDeLArmeInvoquee, label: { label: "libellé" , texte: { regime: "designation"} }, reach: { label: "allonge"  }, chooseForm: { label: "choisir la forme" } }),
+      /** ADE3 56 l.21 */
+      passifDArme: liens.passifs().optional(),
+    }), 'declarationsDOpsRecursives', 'grantWeapon.melee'), { ...metaDeLArmeInvoquee, passifDArme: { label: "passifs de l’arme" }, label: { label: "libellé" , texte: { regime: "designation"} }, reach: { label: "allonge"  }, chooseForm: { label: "choisir la forme" } }),
     nommerChamps(marquerProduit(z.strictObject({
       ...champsDeLArmeInvoquee(),
       label: z.string(),
