@@ -15,6 +15,7 @@ import { echelleDe } from '../geometry/grid';
 import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
 import { compagnieDeLaPlace, placeDuHeros, porteurDuFlow } from './compagnies';
 import type { EtatDeJeu } from './etat';
+import { magieDuLieu } from './magieDuLieu';
 import { circonstancesDuGroupe, voileDuLieu } from './meteoDuLieu';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
@@ -36,7 +37,7 @@ import type { EntreesDuMonde } from '../engine/optionsDuChoix';
 import { ouSeTient, profilDeVoyageDeLaRoute } from './worldMap';
 
 /** La tranche d'état que lisent les faits du lieu : le monde, et ce qui décide de la vue. */
-export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatDeJeu, 'battle' | 'travelPlan' | 'tourDeCampagne' | 'worldMap' | 'objectives' | 'explored' | 'personnesVues' | 'pnjsHeberges' | 'campaignNarratif' | 'fichesDesPnj' | 'sceneInstances'> & Partial<Pick<EtatDeJeu, 'facing' | 'objetsAuSol' | 'vessel'>>;
+export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatDeJeu, 'battle' | 'enSceneDepuis' | 'travelRecap' | 'travelPlan' | 'tourDeCampagne' | 'worldMap' | 'objectives' | 'explored' | 'personnesVues' | 'pnjsHeberges' | 'campaignNarratif' | 'fichesDesPnj' | 'sceneInstances'> & Partial<Pick<EtatDeJeu, 'facing' | 'objetsAuSol' | 'vessel'>>;
 
 /** La case où se tient `c` : la sienne en combat ; hors combat, celle de sa scène pour un PNJ, celle du groupe pour qui y va,
  *  aucune pour un héros placé ailleurs, ni pour sa bête. */
@@ -90,6 +91,10 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const cat = catalogueDu(s), ou = ouSeTient(s, porteurDuFlow(s, c.id)?.compagnie);
         const route = ou && !('lieu' in ou) ? s.worldMap?.routes.find((r) => r.id === ou.route) : undefined;
         return [...milieuxAuSite(s.worldMap, ou, cat), ...(route && !route.voie && !route.horsPiste ? profilDeVoyageDeLaRoute(s.worldMap, route.id, cat).milieuxDesRoutes : [])];
+      },
+      get phenomenes() {
+        const s = get(), { phenomena = [], poses = [] } = magieDuLieu({ ...s, interlude: s.interlude ?? null }, c);
+        return [...phenomena, ...poses].map(({ id }) => id);
       },
       get enEspaceClos() {
         const s = get();

@@ -18,6 +18,10 @@ export const pion = (id: string, kind: Combatant['kind'], x: number, plus: Parti
   id, label: id, kind, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), characteristics: { 'force-mentale': 40, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 }, ...plus,
 } as Partial<Combatant>);
 export const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'heros', 5, plus);
+/** Le mage que `yenlui` et l'étude récente de `sort` ouvrent aux options de la Haute Magie. HEPG 45 */
+export const erudit = (sort: string, plus: Partial<Combatant> = {}) => mage({
+  jauges: { yenlui: { score: 1 } }, activeEffects: ['etude-de-hoeth', 'etude-recente'].map((effectId) => ({ label: effectId, bonus: 0, duration: { scale: 'permanent' }, effectId, surLeSort: sort })), ...plus,
+} as unknown as Partial<Combatant>);
 /** Un adversaire hors de cause : le combat ne finit pas sans lui. */
 export const loin = () => pion('loin', 'ennemi', 29);
 
@@ -36,11 +40,11 @@ export const lu = (b: Banc, id: string): Combatant => (b.getState().battle?.comb
 export const cat = (b: Banc) => b.getState().catalogue;
 export interface Des { de?: number; choix?: string }
 export const jouer = (b: Banc, { de, choix }: Des = {}): string[] => draineCascade(b.getState, 200, (e) => (e.target != null ? de : undefined), (e) => (e.options?.some((o) => o.key === choix) ? choix : undefined));
-export interface Lancer extends Des { sur?: string[]; centre?: { x: number; y: number }; rayon?: number; dr?: number; auteur?: string; objet?: string; option?: number }
-/** `auteur` lance `id`, réussi à `dr` DR, `option` à son option, et joue ses étapes. */
-export function lancer(b: Banc, id: string, { sur = ['mage'], centre, rayon = 2, dr = 0, auteur = 'mage', objet, option = 0, ...des }: Lancer = {}): void {
+export interface Lancer extends Des { sur?: string[]; centre?: { x: number; y: number }; rayon?: number; dr?: number; auteur?: string; objet?: string; option?: number; options?: string[] }
+/** `auteur` lance `id`, réussi à `dr` DR, `option` à son échelle et `options` prises, et joue ses étapes. */
+export function lancer(b: Banc, id: string, { sur = ['mage'], centre, rayon = 2, dr = 0, auteur = 'mage', objet, option = 0, options = [], ...des }: Lancer = {}): void {
   const qui = lu(b, auteur);
-  const spell = effectiveSpellOf({ spellId: id, effetAuChoix: des.choix } as Parameters<typeof effectiveSpellOf>[0], qui, cat(b))!;
+  const spell = effectiveSpellOf({ spellId: id, effetAuChoix: des.choix, optionsDeSurincantation: options.map((o) => `spells:${id}:${o}`) } as Parameters<typeof effectiveSpellOf>[0], qui, cat(b))!;
   applyCast(b.getState, b.setState, PASSE, qui, sur.map((x) => lu(b, x)), spell, jet(dr), false, undefined, { drDOption: option, ...(objet ? { objetsVises: { [sur[0]]: objet } } : {}), ...(centre ? { pose: { centre, cases: discTiles(centre, rayon), forme: { kind: 'disque', rayon } } } : {}) });
   jouer(b, des);
 }

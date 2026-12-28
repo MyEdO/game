@@ -86,7 +86,7 @@ import { distanceDeCombat } from '../monde/lineOfSight';
 import { provenanceDuCoup } from '../planDeNavire';
 import { magieDuLieu } from '../magieDuLieu';
 import type { Pt } from '../monde/path';
-import { porteeEnCases } from '../../engine/grid';
+import { distanceEntre, porteeEnCases } from '../../engine/grid';
 import { DE_CENT } from '../../engine/dice';
 import type { DiceSpec } from '../../engine/dice';
 import { ancreDeLaZdE, toucheApresSaPose, vortexDuSort } from '../../engine/spellRange';
@@ -495,6 +495,21 @@ export function toucherLesStructures(get: Get, set: SetFn, caster: Combatant, { 
     if (s.effondree) collapseStructure(get, set, s);
     return lignes;
   });
+}
+
+/** Joue les effets que le Sort `lancer` réserve à ceux qui se tiennent entre le lanceur et sa Zone d'Effet (`SpellTarget.enChemin`), sur la
+ *  largeur de celle-ci, ses `cibles` exclues. HCVM p.503 */
+export function toucherEnChemin(get: Get, set: SetFn, caster: Combatant, { spell, res, drDOption, duree, sourceSpell }: LancerDuSort, { centre, cases }: PoseCouverte, cibles: readonly Combatant[]): EntreeDuJournal[] {
+  const { battle, scene, catalogue: cat } = get();
+  const flow = spell.target?.kind === 'area' ? spell.target.enChemin : undefined;
+  if (!flow || !battle || !scene || !caster.pos) return [];
+  const echelle = echelleDe(scene);
+  const forme = formeDeLaZdE(spell, caster, { zone: 0, range: 0 }, echelle, cat);
+  if (forme?.kind !== 'disque') return [];
+  const chemin = casesDeLaZdE({ ...formeDeLigne(1, 0, echelle), largeur: 2 * forme.rayon, longueur: Math.ceil(distanceEntre(echelle, caster.pos, centre)) }, caster.pos, centre, centre.z, scene);
+  return battle.combatants
+    .filter((c) => c.id !== caster.id && !cibles.some((x) => x.id === c.id) && !isStructure(c) && !isOutOfAction(c, cat) && casesCouvrent(chemin, c, scene, cat) && !casesCouvrent(cases, c, scene, cat))
+    .flatMap((c) => runCastFlow(get, set, c, caster, flow, ctxDuLancer(get, set, caster, spell, { sl: res.sl, drDOption, duree, ...(sourceSpell ? { sourceSpell } : {}) })));
 }
 
 /** L'écrit à achever `uid` porte le Sort lancé sans Incantation Imparfaite, ou il est détruit ; sans effet sur un écrit que

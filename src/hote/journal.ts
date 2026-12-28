@@ -28,6 +28,7 @@ import {
   argentEnMots,
   formatMoney,
   fromBrass,
+  formatImperial,
   jourImperial,
   gardeDite,
   LIBELLE_DE_GRAVITE,
@@ -358,7 +359,7 @@ export function texteDeLaRevelation(r: FaitRevele): string {
     case 'specialisation': return r.domaine ? t('journal.revelation.specialisation', { nom: r.nom, domaine: libellesDe('domains', [r.domaine]) }) : t('journal.revelation.specialisation.aucune', { nom: r.nom });
     case 'magie': return r.vents.length ? t('journal.revelation.magie', { nom: r.nom, vents: libellesDe('domains', r.vents) }) : r.sort ? t('journal.revelation.magie.sort', { nom: r.nom }) : t('journal.revelation.magie.aucune', { nom: r.nom });
     case 'metal': {
-      const objets = [...r.objets, ...(r.pistoles ? [t('journal.revelation.metal.pistoles', { n: r.pistoles, s: pluriel(r.pistoles) })] : [])];
+      const objets = [...r.objets.map((o) => t('journal.revelation.metal.objet', { objet: o.nom, alliage: o.alliage === undefined ? t('journal.revelation.metal.acier') : refLabel('qualities', { id: o.alliage }) })), ...(r.pistoles ? [t('journal.revelation.metal.pistoles', { n: r.pistoles, s: pluriel(r.pistoles) })] : [])];
       return objets.length ? t('journal.revelation.metal', { nom: r.nom, objets: objets.join(', ') }) : t('journal.revelation.metal.aucun', { nom: r.nom });
     }
     case 'auteur': return r.auteur === undefined ? t('journal.revelation.auteur.inconnu', { nom: r.nom }) : t('journal.revelation.auteur', { nom: r.nom, auteur: r.auteur });
@@ -379,6 +380,11 @@ export function texteDeLaRevelation(r: FaitRevele): string {
     case 'morts': return r.morts.length ? t('journal.revelation.morts', { n: r.morts.length, metres: r.metres, morts: r.morts.map(texteDeLaMort).join(' ; ') }) : t('journal.revelation.morts.aucun', { metres: r.metres });
     case 'meteo': return t('journal.revelation.meteo', { n: r.etape, temps: refLabel('weatherConditions', { id: r.temps }) });
     case 'aucuneMeteo': return t('journal.revelation.aucuneMeteo');
+    case 'aucuneTempete': return t('journal.revelation.aucuneTempete');
+    case 'tempete': return t('journal.revelation.tempete', {
+      force: r.vent !== undefined ? seaWeatherLabel({ vent: r.vent }, catalogueDu({})) : refLabel('weatherConditions', { id: r.temps ?? '' }), quand: formatImperial(r.jusquA),
+      evolution: t(r.evolution ? `journal.revelation.tempete.${r.evolution}` : 'journal.revelation.tempete.dure'), nature: t(r.magique ? 'journal.revelation.tempete.magique' : 'journal.revelation.tempete.naturelle'),
+    });
     case 'objetSansSecret': return t('journal.revelation.objetSansSecret');
     case 'aucunIndice': return t('journal.revelation.aucunIndice');
   }

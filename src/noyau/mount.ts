@@ -49,7 +49,7 @@ import { capEnCombat } from './planDeNavire';
 import { rotateDir8 } from '../geometry/dir8';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { placeCombatant } from './monde/spawn';
-import { accepteUnCavalier, hasNoRun, isSkittishMount, multiplicateurDeFoulee, runMultiplier } from '../engine/traits/dispatch';
+import { accepteUnCavalier, hasNoRun, isSkittishMount, multiplicateurDeFoulee, runMultiplier, traitCapability } from '../engine/traits/dispatch';
 import { meleeWarMachineHullOf } from './siegePush';
 import {
   shipOfCrew,
@@ -732,11 +732,14 @@ export function noterLAllure(battle: BattleState, scene: Scene, corps: Combatant
   corps.conduite = { allure: deja + Math.ceil((unites * sceneMetresPerTile(scene)) / METRES_PAR_POINT.marche), avanceAuRound: battle.round };
 }
 
+/** `m` se laisse monter : une monture (`mountable`), ou qu'un effet rend telle par un Trait octroyé de capacité `monture`. HEPG 46 l.99 */
+const seMonte = (m: Combatant): boolean => !!m.mountable || !!m.activeEffects?.some((e) => e.grantedTrait && traitCapability([e.grantedTrait], 'monture'));
+
 /** La monture en marche `m` que `c` peut rejoindre d'un saut, à pied, en selle ou à bord : au contact du corps qui le porte,
  *  libre et de son camp, ou montée par quiconque. EDOC 07 l.328 */
 const peutYSauter = (battle: BattleState, scene: Scene | null, c: Combatant, m: Combatant, cat: Catalogue): boolean =>
   seDeplace(m) && !isVehicle(m) && m.id !== c.mountId && !c.riderId && !isOutOfAction(c, cat) && !isOutOfAction(m, cat) && !!c.pos && !!m.pos
-  && (!!m.riderId || (!!m.mountable && campOf(m) === campOf(c))) && accepteUnCavalier(m, c) && auContact(scene, corpsQuiPorte(battle.combatants, c), m);
+  && (!!m.riderId || (seMonte(m) && campOf(m) === campOf(c))) && accepteUnCavalier(m, c) && auContact(scene, corpsQuiPorte(battle.combatants, c), m);
 
 /** Montures que `rider` peut enfourcher, de la plus proche à la plus lointaine : les LIBRES, à pied, et celles en marche qu'il
  *  peut rejoindre d'un saut (`peutYSauter`) ; les libres :
@@ -746,7 +749,7 @@ const peutYSauter = (battle: BattleState, scene: Scene | null, c: Combatant, m: 
  *  celle qu'on a désignée. */
 export function mountablesNear(s: Pick<Jeu, 'possessions'>, battle: BattleState, scene: Scene | null, rider: Combatant): Combatant[] {
   const cat = catalogueDuProcessus(), aBord = !!vehiculeDeBord(battle.combatants, rider);
-  const libre = (m: Combatant) => !aBord && !!m.mountable && campOf(m) === campOf(rider) && canMount(scene, rider, m);
+  const libre = (m: Combatant) => !aBord && seMonte(m) && campOf(m) === campOf(rider) && canMount(scene, rider, m);
   return battle.combatants
     .filter((m) => (libre(m) || peutYSauter(battle, scene, rider, m, cat)) && (!!m.riderId || accepteSonMaitre(possessionEnJeu(s, m.id), rider)))
     .map((m) => ({ m, d: m.pos && rider.pos ? distanceEntre(echelleDe(scene), m.pos, rider.pos) : Infinity }))

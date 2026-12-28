@@ -35,6 +35,7 @@ import type { FormeDeZdE } from '../../engine/magic';
 import { requiredTerrains } from '../../engine/ops';
 import { opsDuPorteur, passiveMods } from '../../engine/trauma';
 import { isOutOfAction } from '../../engine/conditions';
+import { maxBy } from '../../engine/pick';
 import type { Designe } from '../../engine/journal';
 import {
   auDepartDeLaLigne,
@@ -101,6 +102,15 @@ const largeursDesEtendues = memoByRef((scene: Scene): ReadonlyMap<string, number
 /** La largeur (m) de l'étendue de terrain où se trouve `p` (`largeursDesEtendues`) ; sans bornes au déplacement libre. */
 export const largeurDeLEtendue = (scene: Scene, { x, y, z = 0 }: { x: number; y: number; z?: number }): number =>
   scene.deplacement === 'libre' ? Infinity : largeursDesEtendues(scene).get(tileKey(x, y, z)) ?? 0;
+
+/** La case libre du terrain `terrain` la plus proche de `cases` au-delà de son bord le plus proche de `depuis` ; aucune sans ce terrain, ni au
+ *  déplacement libre. HCVM p.503 */
+export function caseDansLeTerrain(scene: Scene, terrain: string, depuis: Pt, cases: number, prises: ReadonlySet<string>): Pt | undefined {
+  const { w } = scene.dimensions, z = depuis.z ?? 0, echelle = echelleDe(scene);
+  const sols = (scene.deplacement === 'libre' ? [] : scene.layers.find((l) => l.z === z)?.tiles ?? []).flatMap((t, i) => (t === terrain ? [{ x: i % w, y: Math.floor(i / w), z }] : []));
+  const bord = maxBy(sols, (p) => -distanceEntre(echelle, depuis, p))?.item;
+  return bord && maxBy(sols.filter((p) => !prises.has(tileKey(p.x, p.y, p.z))), (p) => -Math.abs(distanceEntre(echelle, bord, p) - cases))?.item;
+}
 
 /** Les cases que rien n'ouvre à tous et que `c` foule : celles d'une étendue assez large du terrain qu'une op `offTerrainMod` lui ouvre, et
  *  celles d'un sol de zone que ceux qu'elle concerne sont seuls à fouler. LDB 42 l.33 ; VDM 08 l.392 */

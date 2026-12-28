@@ -8,7 +8,7 @@ import type { Banc } from './banc.testkit';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { lancer, loin, lu, mage, ouvrir, pion } from './sortsJoues.testkit';
+import { erudit, lancer, loin, lu, mage, ouvrir, pion } from './sortsJoues.testkit';
 import { applyOps, type GameOp } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { apercoit } from '../engine/perception';
@@ -19,7 +19,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
 import { menerLeCouple } from './combat/crochets';
-import { objetsQueViseLeSort } from './combat/incantation';
+import { castTargetBlock, objetsQueViseLeSort } from './combat/incantation';
 import { offresDesGestesOfferts } from './combatSlice';
 import { jouerLIssueDuTest } from './triggeredEffects';
 import { poserLeGroupe } from './marcheDuGroupe';
@@ -27,6 +27,7 @@ import { porteMasquee, type Scene, type SceneEntity } from './monde/scene';
 import { objetsPerdus } from './objetsAuSol';
 import { presencesRevelees } from './revelation';
 import { purgeClockEffects } from './upkeep';
+import { ouvrageDObjet } from './interlude.testkit';
 import { carteEcrite } from './worldMap';
 
 const SECONDE_VUE = { characteristics: { initiative: 60 }, talents: [{ talentId: 'seconde-vue', times: 1 }] } as unknown as Partial<Combatant>;
@@ -189,6 +190,94 @@ describe('trouver un passage, un lieu', () => {
     const b = auHameau(mage({ characteristics: { sociabilite } as never }));
     lancer(b, 'ecouler-le-butin');
     expect(reveles(b)).toMatchObject([{ quoi: 'lieux', nature: 'receleurs', lieux: pres[0] ? [{ pres: pres[0] }] : [] }]);
+  });
+});
+
+describe('prévoir, faire pousser, déceler', () => {
+  const FIN = 1441;
+  const vieillir = (b: Banc, minutes: number, de = 50) => lesDesA(de, de, () => { b.setState((s) => ({ gameTime: s.gameTime + minutes })); purgeClockEffects(b.getState, b.setState); draineCascade(b.getState, 20); });
+  const auChamp = (h: Combatant) => {
+    const b = ouvrir('4e', [h], false);
+    const id = 'hameau';
+    b.setState((s) => ({ worldMap: carteEcrite({ id: 'carte', label: 'Carte', regions: [], places: [{ id, label: id, pos: { x: 0, y: 0 }, scene: { id } }], routes: [] } as never), compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, position: { lieu: lieuDeTest(id) } } : c)) }));
+    return b;
+  };
+  const etats = (b: Banc) => Object.keys(b.getState().etatsPosesDesLieux[lieuDeTest('hameau')] ?? {});
+  const objet = (id: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...plus });
+
+  it.each([[50, 'garantie'], [2, 'pourrie']])('Almanach : au terme du jour, le dé %i dit la récolte de l’année « %s », et le ciel (VDM 06 l.258)', (de, etat) => {
+    const b = auChamp(mage());
+    lancer(b, 'almanach');
+    expect(etats(b)).toEqual([]);
+    vieillir(b, FIN, de);
+    expect([etats(b), reveles(b).map((f) => f.quoi)]).toEqual([[etat], ['aucuneTempete']]);
+  });
+
+  it.each([[0, undefined], [2, 7], [4, 365]])('Almanach à %i DR d’option : le temps se consulte toute l’année, sur %s jours (VDM 06 l.258)', (option, jours) => {
+    const b = auChamp(mage());
+    lancer(b, 'almanach', { option });
+    vieillir(b, FIN);
+    vieillir(b, 300 * 1440);
+    const gestes = offresDesGestesOfferts(b.getState(), 'mage').filter((o) => o.refus === null);
+    expect(gestes).toHaveLength(jours ? 1 : 0);
+    if (!jours) return;
+    b.getState().jouerLeGesteOffert(...(gestes[0].geste.args as Parameters<ReturnType<Banc['getState']>['jouerLeGesteOffert']>));
+    draineCascade(b.getState, 20);
+    expect(reveles(b).slice(-1)).toEqual([{ quoi: 'aucuneMeteo' }]);
+  });
+
+  it('Main verte : la récolte du lieu est garantie un an (HEPG 36 l.41)', () => {
+    const b = auChamp(mage());
+    lancer(b, 'main-verte');
+    expect(etats(b)).toEqual(['garantie']);
+  });
+
+  it.each([['nourriciere/ration', 2, undefined], ['rustique/ration', 1, 'conserve']])('Enchanter une plante « %s » : %i au sac, dans l’état %s, magique (HEPG 37 l.25-28)', (choix, qty, etat) => {
+    const b = auChamp(mage({ items: [objet('ration', { qty: 1 }), objet('dague')] }));
+    lancer(b, 'enchanter-une-plante', { choix });
+    const plante = lu(b, 'mage').items!.filter((i) => i.trappingId === 'ration');
+    expect([plante.reduce((n, i) => n + (i.qty ?? 1), 0), plante[0].etat?.id, plante[0].enchants?.some((e) => e.addQualities?.includes('magique'))]).toEqual([qty, etat, true]);
+  });
+
+  it.each([[[], [true, false]], [['dr-3'], [true, true]]])('Divination par les pierres, options %j : minéraux rares et ithilmar trouvés : %j (HEPG 45 l.169, l.175)', (options, trouves) => {
+    const b = auChamp(erudit('divination-par-les-pierres'));
+    lancer(b, 'divination-par-les-pierres', { options });
+    expect(['mineraux-rares', 'minerai-d-ithilmar'].map((id) => (lu(b, 'mage').items ?? []).some((i) => i.trappingId === id))).toEqual(trouves);
+  });
+
+  it('Sagesse de l’acier céleste à +4 DR : l’objet d’ithilmar choisi devient fragile, l’acier ne s’offre pas (HEPG 45 l.215)', () => {
+    const b = auChamp(erudit('sagesse-de-l-acier-celeste', { items: [objet('plastron', { qualities: [{ id: 'ithilmar' }] as never }), objet('dague')] }));
+    lancer(b, 'sagesse-de-l-acier-celeste', { options: ['dr-4'], choix: 'objet/plastron' });
+    expect(lu(b, 'mage').items!.map((i) => !!i.enchants?.some((e) => e.fragile))).toEqual([true, false]);
+  });
+
+  it('Perspicacité arcanique : l’objet désigné dit s’il est magique et s’identifie (HEPG 47 l.121-125)', () => {
+    const b = auChamp(mage({ items: [objet('epee', { identified: false, qualities: [{ id: 'magique' }] as never })] }));
+    lancer(b, 'perspicacite-arcanique', { objet: 'epee' });
+    expect(lu(b, 'mage').items![0].identified).toBeUndefined();
+    expect(b.getState().journal).toMatchObject([{ sorte: 'incantation' }, { sorte: 'donnee', cible: { id: 'epee' } }, { sorte: 'fait', fait: { issue: 'identifiee', magie: true } }]);
+  });
+
+  it.each([['ligne-de-force-naturelle', undefined], ['grand-vortex', 'conditionDeLancement']])('Façon d’âme, au phénomène « %s » : refus %s (HEPG 47 l.228)', (phenomene, motif) => {
+    const b = ouvrir('4e', [mage(), pion('spectre', 'ennemi', 6, { traits: [{ id: 'ethere' }] } as never), loin()], true, { magie: { phenomena: [{ id: phenomene }] } as unknown as Scene['magie'] });
+    b.setState({ enSceneDepuis: 0 });
+    const sort = effectiveSpellOf({ spellId: 'facon-d-ame' }, lu(b, 'mage'), b.getState().catalogue)!;
+    expect(castTargetBlock(b.getState, lu(b, 'mage'), sort, lu(b, 'spectre'))?.refus.motif).toBe(motif);
+  });
+
+  it('Sentir le métal : le Test de Perception nomme l’alliage de chaque pièce (ISS 10 l.55)', () => {
+    const b = ouvrir('4e', [mage(), pion('ferre', 'ennemi', 8, { items: [{ ...objet('jambieres-d-acier'), equipped: true }, { ...objet('plastron'), equipped: true, qualities: [{ id: 'armure-en-ithilmar' }] as never }] }), loin()]);
+    lancer(b, 'sentir-le-metal');
+    b.setState((s) => ({ battle: { ...s.battle!, ...etatDeTourNeuf(), turn: 0 } }));
+    const [offre] = offresDesGestesOfferts(b.getState(), 'mage').filter((o) => o.refus === null);
+    lesDesA(1, 1, () => { b.getState().jouerLeGesteOffert(...(offre.geste.args as Parameters<ReturnType<Banc['getState']>['jouerLeGesteOffert']>)); draineCascade(b.getState, 20); });
+    expect(reveles(b).flatMap((f) => (f.quoi === 'metal' ? f.objets.map((o) => o.alliage) : []))).toEqual(['armure-en-ithilmar', undefined]);
+  });
+
+  it.each([[[], false], [['minerai-d-ithilmar'], false], [['minerai-d-ithilmar', 'mineraux-rares'], true]])('Sagesse de l’acier céleste, les minerais %j au sac : l’ouvrage commence : %s (HEPG 45 l.209)', (minerais, ouvre) => {
+    const b = auChamp(mage({ items: minerais.map((id) => objet(id)), ouvrages: [ouvrageDObjet('epee', { atouts: [] })] }));
+    lancer(b, 'sagesse-de-l-acier-celeste');
+    expect(lu(b, 'mage').ouvrages![0].objet?.sort === 'pris').toBe(ouvre);
   });
 });
 

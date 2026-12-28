@@ -83,6 +83,8 @@ const doc = document(
       couche: idDeCoucheSchema.optional(),
       /** La portée (m) où ce temps borne la vue (`VoileDeVue`) ; absente, il ne la réduit pas. EDOC 08 l.76, l.82 */
       visibiliteM: z.number().positive().optional(),
+      /** Une tempête, que le Sort qui les révèle nomme. HEPG 46 l.111 */
+      tempete: z.literal(true).optional(),
       /** Armes à distance INUTILES (blizzard). */
       rangedUseless: z.boolean().optional(),
       /** Poudre à canon exposée inutilisable (pluie diluvienne). */
@@ -135,6 +137,7 @@ const doc = document(
       physicalTestMod: { label: 'Modificateur des Tests physiques' },
       movementWalkOnly: { label: 'Marche uniquement' },
       lightningNervous: { label: 'Nervosité face à la foudre' },
+      tempete: { label: 'Tempête', hint: 'Le Sort qui révèle les tempêtes la nomme' },
       temperature: { label: 'Température' },
       attaque: { label: 'Règle d’attaque' },
       creneau: { label: 'Créneau des pénalités', hint: 'Les heures où ce temps pénalise les Tests et les attaques, hors d’une Étape ; absent, tout le jour' },

@@ -148,6 +148,18 @@ const jouerLeTour = (banc: Banc) => {
   drainer(banc);
 };
 
+describe('parler au loin à qui l’on chasse', () => {
+  it('l’esprit du recherché, connu de nom seulement, se tait sous son nom (HEPG 47 l.199)', () => {
+    const { banc } = traque();
+    const auteur = heros(banc, 'l1');
+    const connus = faitsDuLieu(banc.getState).entreesDuMonde(auteur)({ de: 'personnesConnues', recherches: true } as never);
+    expect(connus.map((c) => c.id)).toEqual(['r1']);
+    const entrees = capterLesEntrees(banc);
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: 'l1', ops: [{ op: 'reveler', quoi: 'parole', connu: 'r1' }] }], undefined, undefined, { heroId: 'l1' });
+    expect(entrees.flatMap((e) => (e.sorte === 'revelation' ? [e.revele] : []))).toEqual([{ quoi: 'parole', nom: 'Héros r1', muette: true }]);
+  });
+});
+
 describe('le mandat et son affiche', () => {
   it('s’affiche au tableau le plus proche du recherché, à la gravité de son délit ; un seul par lieu, le mieux payé', () => {
     const { banc } = ouvrir(carteAPanneaux(B, C), [LARRONS, A, 'r1']);
@@ -488,8 +500,9 @@ describe('le recherché caché', () => {
     expect([debusquer(0, 1), debusquer(0, 60), debusquer(1, 60)]).toEqual([[['piste', 'debusque'], false], [['piste'], true], [['piste', 'debusque'], false]]);
   });
 
-  it.each([[undefined, false], ['chasser/r1', true]] as const)('Seigneur de la chasse, la proie désignée « %s » : un Pistage à 90 trouve sa trace : %s (LDB 43 l.206)', (proie, trouve) => {
+  it.each([[undefined, undefined, false], ['chasser/r1', undefined, true], ['chasser/r1', 3, false]] as const)('Seigneur de la chasse, la proie désignée « %s », en un lieu de Taille %s : un Pistage à 90 trouve sa trace : %s (LDB 43 l.206)', (proie, taille, trouve) => {
     const { banc, limiers, issues } = traqueCachee();
+    banc.setState((s) => ({ worldMap: { ...s.worldMap!, places: s.worldMap!.places.map((p) => (p.id === A && taille ? { ...p, taille } : p)) } }));
     banc.setState((s) => ecrireActeur(s, 'l1', (h) => ({ ...h, skills: [{ id: 'pistage', characteristic: 'initiative' as const, advances: 10 }] })));
     poserLesDes({ ragot: [1] });
     jouerLeTour(banc);

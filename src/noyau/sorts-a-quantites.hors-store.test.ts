@@ -1,6 +1,6 @@
 /**
  * Les Sorts dont la clause « pour chaque +N DR » donne une quantité, un palier ou un choix, joués par les verbes du jeu : la
- * fenêtre offre l'échelle ou l'option, le journal dit le nombre obtenu, le moteur choisit sans se tromper de cible.
+ * fenêtre offre l'échelle ou l'option, le moteur choisit sans se tromper de cible.
  * LDB 47 l.17, l.192, l.471 ; LDB 42 l.13 ; VDM 09 l.416, l.473
  */
 import { describe, expect, it } from 'vitest';
@@ -10,16 +10,8 @@ import { applyOps, type GameOp } from '../engine/ops';
 import { castCommitZone } from './combat/enchainement';
 import { auCombat, compte, incanter, jeter, plan, pose, prendre, sort, valider, verifierLOffre } from './optionsDeSurincantation.testkit';
 
-interface Dit { texte: string; nombre?: number }
-/** Les récits du journal, dans leur ordre. */
-function recits(noeud: unknown): Dit[] {
-  if (Array.isArray(noeud)) return noeud.flatMap(recits);
-  if (!noeud || typeof noeud !== 'object') return [];
-  const o = noeud as Record<string, unknown>;
-  return o.sorte === 'narration' ? [o as unknown as Dit] : Object.values(o).flatMap(recits);
-}
 interface Reglages { dr?: number; prises?: string[]; effet?: string; sur?: string }
-/** Lance `id` avec `dr` DR sur l'échelle du Sort et les `prises` d'option ; rend le banc et ses récits. */
+/** Lance `id` avec `dr` DR sur l'échelle du Sort et les `prises` d'option ; rend le banc. */
 function lancer(id: string, { dr = 0, prises = [], effet, sur }: Reglages = {}) {
   const { banc, qui } = auCombat({ id: 'c', x: 3 });
   incanter({ banc, qui }, id, sur ?? (sort(id).range?.kind === 'self' ? 'l' : 'c'), effet);
@@ -29,13 +21,10 @@ function lancer(id: string, { dr = 0, prises = [], effet, sur }: Reglages = {}) 
   expect(banc.getState().pendingCast?.overcast?.option ?? 0, `${id} : DR retenus`).toBe(dr);
   if (banc.getState().pendingCast?.zone) castCommitZone(banc.getState, banc.setState, { x: 3, y: 4 });
   else valider(banc);
-  const { battle, pendingLogQueue } = banc.getState();
-  return { banc, qui, dits: recits([battle?.log, pendingLogQueue]) };
+  return { banc, qui };
 }
-/** Le nombre de chaque récit qui contient `fragment`. */
-const nombres = (id: string, fragment: string, r?: Reglages) => lancer(id, r).dits.filter((d) => d.texte.includes(fragment)).map((d) => d.nombre);
 
-describe('Le journal dit la quantité obtenue', () => {
+describe('L’échelle fait la quantité', () => {
   it('Feu spirituel : 1 point de Corruption, un de plus tous les 2 DR', () => {
     const { effects } = sort('feu-spirituel') as unknown as { effects: { etapes: [{ echec: { effet: { ops: GameOp[] } } }] } };
     const gagnee = (drDOption: number) => {
@@ -44,20 +33,6 @@ describe('Le journal dit la quantité obtenue', () => {
       return cible.corruption;
     };
     expect([gagnee(0), gagnee(2), gagnee(6)]).toEqual([1, 2, 4]);
-  });
-});
-
-describe('Un palier remplace le précédent', () => {
-  it.each<[string, string[]]>([
-    ['almanach', ['pas les dates exactes', 'à la semaine près', 'au jour près']],
-  ])('%s : sans DR, à +2, à +4', (id, paliers) => {
-    const dit = (dr: number) => { const { dits } = lancer(id, { dr }); return paliers.map((p) => dits.some((d) => d.texte.includes(p))); };
-    expect([dit(0), dit(2), dit(4)]).toEqual([[true, false, false], [false, true, false], [false, false, true]]);
-  });
-
-  it('Inscription : la rune secrète à +2 DR, sur la surface gravée', () => {
-    const rune = (dr: number) => nombres('inscription', 'rune secrète', { sur: 'l', dr }).length;
-    expect([rune(0), rune(2)]).toEqual([0, 1]);
   });
 });
 

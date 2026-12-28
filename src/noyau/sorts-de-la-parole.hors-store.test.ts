@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
 import type { Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
-import { cat, jet, jouer, lancer, loin, lu, mage, ouvrir, pion, tourDe, type Des, type Lancer } from './sortsJoues.testkit';
+import { cat, erudit, jet, jouer, lancer, loin, lu, mage, ouvrir, pion, tourDe, type Des, type Lancer } from './sortsJoues.testkit';
 import { detourneDe, oublie } from '../engine/engagement';
 import { effetAgit } from '../engine/suspension';
 import { itemFromTrappingById } from '../engine/items';
@@ -93,6 +93,24 @@ describe('parler à une bête', () => {
     expect([paroles(b), Object.keys(b.getState().clues), offerts()]).toEqual([[{ quoi: 'parole', nom: 'bete' }], ['un'], []]);
   });
 
+  it.each([['parler-aux-animaux', 'bete'], ['illumination-de-hoeth', 'bete']])('%s : la bête touchée répond (HEPG 37 l.101 ; HEPG 47 l.109)', (sort, cible) => {
+    const b = ouvrir('4e', [mage(), pion(cible, 'ennemi', 6, BESTIAL), loin()]);
+    b.setState({ campaignNarratif: { ...b.getState().campaignNarratif, indices: INDICES } as never, clues: {}, scene: { ...b.getState().scene!, triggers: [{ id: 't', flow: { kind: 'effet', effet: { type: 'revealClue', indiceId: 'un' } } }] as never } });
+    lancer(b, sort, { sur: [cible] });
+    expect([paroles(b), Object.keys(b.getState().clues)]).toEqual([[{ quoi: 'parole', nom: cible }], ['un']]);
+  });
+
+  it.each([[1, ['un']], [99, []]] as const)('Mots primordiaux, le Test d’Intelligence au dé %i : la bête comprise livre %j ; un Démon n’est pas de ceux qui s’entendent (HEPG 47 l.242-244)', (de, indices) => {
+    const b = ouvrir('4e', [mage(), pion('bete', 'ennemi', 8, BESTIAL), pion('demon', 'ennemi', 9, { traits: [{ id: 'demoniaque' }] } as never)]);
+    b.setState({ campaignNarratif: { ...b.getState().campaignNarratif, indices: INDICES } as never, clues: {}, scene: { ...b.getState().scene!, triggers: [{ id: 't', flow: { kind: 'effet', effet: { type: 'revealClue', indiceId: 'un' } } }] as never } });
+    lancer(b, 'mots-primordiaux');
+    tourDe(b, 'mage');
+    const offerts = offresDesGestesOfferts(b.getState(), 'mage').filter((o) => o.refus === null).map((o) => o.geste.args);
+    expect(offerts.map((a) => a[2])).toEqual(['bete']);
+    lesDesA(de, de, () => { b.getState().jouerLeGesteOffert(...(offerts[0] as Parameters<ReturnType<typeof b.getState>['jouerLeGesteOffert']>)); jouer(b, { de }); });
+    expect(Object.keys(b.getState().clues)).toEqual(indices);
+  });
+
   it('la Condition du dialogue lit qui parle aux bêtes (LDB 48 l.53)', () => {
     const b = enScene([]);
     const lue = () => evalCondition(conditionDuTestSchema.parse({ kind: 'effetDurable', id: 'parle-aux-betes' }) as never, condCtx(b.getState), cat(b));
@@ -122,6 +140,14 @@ describe('parler à un mort, à un absent', () => {
     tuer(b, 'ancien', 6 * MOIS + 60);
     lancer(b, 'shyish-a-decouvert', { option });
     expect(b.getState().journal.flatMap((e) => (e.sorte === 'revelation' && e.revele.quoi === 'morts' ? [e.revele.morts.length] : []))).toEqual([n]);
+  });
+
+  it('Envoi psychique : l’esprit d’une personne connue, dans une autre scène, s’entretient de loin (HEPG 47 l.193-199)', () => {
+    const b = enScene([pnj('ami', 6)]);
+    registerScene(b.getState().scene as never, cat(b));
+    b.setState({ scene: { ...emptyScene('ailleurs', 10, 10), metresPerTile: 1 } });
+    lancer(b, 'envoi-psychique', { choix: 'joindre/ami' });
+    expect([b.getState().dialogue?.absent, paroles(b)]).toEqual(['scene-test', [{ quoi: 'parole', nom: 'ami' }]]);
   });
 
   it('Odieux messager : la personne déjà vue ailleurs s’entretient de loin, sans rien donner (EDOC 13 l.380)', () => {
@@ -182,6 +208,14 @@ describe('faire oublier', () => {
     lesDesA(de, de, () => vieillir(b, 600, { de, choix: 'oui' }));
     vieillir(b, 6000);
     expect(oublie(fiche(b, 'temoin'), 'mage')).toBe(reste);
+  });
+
+  it.each([['lanceur', 'mage'], ['oublier/ami', 'ami']])('Maîtrise mnémonique à +3 DR, le souvenir « %s » effacé pour toujours (HEPG 47 l.181)', (choix, oubli) => {
+    const b = ouvrir('4e', [erudit('maitrise-mnemonique'), pion('a', 'ennemi', 7), loin()], true, { entities: [pnj('ami', 6)] });
+    b.setState((s) => ({ personnesVues: { [s.scene!.id]: { ami: 'L’ami' } } as never }));
+    lancer(b, 'maitrise-mnemonique', { sur: ['a'], options: ['dr-3'], choix });
+    vieillir(b, 60000);
+    expect(['mage', 'ami'].filter((id) => oublie(lu(b, 'a'), id))).toEqual([oubli]);
   });
 
   it('la Condition du dialogue lit si l’interlocuteur a oublié (LDB 48 l.669)', () => {
@@ -324,6 +358,14 @@ describe('chasser une proie', () => {
       return [testStatePenalty(lu(b, 'mage'), 'corps-a-corps', sujet, cat(b)), drDesEffets(lu(b, 'mage'), sujet, cat(b)).reduce((n, l) => n + l.dr, 0)];
     };
     expect([vers('proie'), vers('autre')]).toEqual([[points, dr], [0, 0]]);
+  });
+});
+
+describe('fuir le guet', () => {
+  it.each([[['criminel'], undefined], [[], 'conditionDeLancement']])('Piste froide, aux groupes %j : refus %s (HCVM p.504)', (groups, motif) => {
+    const b = ouvrir('4e', [mage({ groups } as never), loin()]);
+    const sort = effectiveSpellOf({ spellId: 'piste-froide' }, lu(b, 'mage'), cat(b))!;
+    expect(castTargetBlock(b.getState, lu(b, 'mage'), sort, lu(b, 'mage'))?.refus.motif).toBe(motif);
   });
 });
 

@@ -1029,7 +1029,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   }));
   const placesSchema = z.array(z.strictObject({ sortes: z.array(z.string().refine((id) => !!entreeDe('sortesDAmbition', id, cat))).min(1), porteur: porteurPlace }));
   if (!parserSousCatalogue(z.array(z.strictObject({
-    compagnie: z.string().min(1), label: z.string(), jusqua: z.number(), temps: idDe('weatherCondition').optional(), meteo: meteoImposeeSchema.optional(),
+    compagnie: z.string().min(1), label: z.string(), jusqua: z.number(), temps: idDe('weatherCondition').optional(), meteo: meteoImposeeSchema.optional(), magique: z.literal(true).optional(),
     avant: z.record(z.string(), z.string()).transform((axes) => Object.fromEntries(Object.entries(axes).map(([axe, id]) => [axe, { id }]))).pipe(meteoMarineSchema).optional(),
   })), data.meteosDuCiel, cat).success) return true;
   if (!abattusSchema.safeParse(data).success || !parserSousCatalogue(ambitionsSoldeesSchema, data.ambitionsSoldees, cat).success) return true;

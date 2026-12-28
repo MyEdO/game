@@ -45,7 +45,7 @@ export const famille = 'entite';
  *  cible et l'heure (`refusSelonLaCible`, `noyau/combat/incantation.ts`). LDB 43 l.115 ; DSLF 024 l.13 */
 const KINDS_DU_LANCEMENT: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'all', 'any', 'not', 'time', 'compare', 'capability', 'has', 'relation', 'casterChaosDomain', 'visiblePassive', 'ouvrage', 'personnageJoueur', 'immunitePsychologique', 'profane',
-  'eclairage', 'terrain', 'pleinAir', 'calculDHumeur', 'milieu', 'astreVisible', 'environnement', 'engaged', 'regarde', 'hasItem', 'skill', 'talent', 'career', 'species', 'status', 'effetDurable',
+  'eclairage', 'terrain', 'pleinAir', 'calculDHumeur', 'milieu', 'phenomene', 'astreVisible', 'environnement', 'engaged', 'regarde', 'hasItem', 'skill', 'talent', 'career', 'species', 'status', 'effetDurable',
 ]);
 
 /** Le Flow de l'échec d'un sort ou d'un temps du Rituel, joué par le walker de combat, en combat comme hors combat. */
@@ -195,6 +195,8 @@ const champs = {
   ]).optional(),
   /** VDM 07 l.366 */
   unSeulParCible: z.literal(true).optional(),
+  /** Lustria 35 l.135 ; HEPG 46 l.121 */
+  indissipable: z.literal(true).optional(),
   editionExclusive: z.literal(true).optional(),
   /** #7492 */
   coeur: coeurSchema.optional(),
@@ -262,6 +264,7 @@ const doc = document(
     surincantation: { label: 'Options de Surincantation', hint: 'Bénéfices à prix fixe en DR que la description du sort offre, par groupe de même condition et de même prix' },
     plusieursExemplaires: { label: 'Plusieurs exemplaires', hint: 'Son texte permet de le relancer tant qu’il est actif' },
     unSeulParCible: { label: 'Un seul par cible', hint: 'Son lanceur ne peut pas viser une cible qui le porte déjà de lui' },
+    indissipable: { label: 'Ne se dissipe pas', hint: 'Aucune Dissipation ne le vise ; la météo qu’il impose n’est pas magique' },
     protection: { label: 'Sort de protection', hint: 'Sort qui garde des coups, des tirs ou de la magie : ce que lisent les attributs de Domaine' },
     editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source offre ce Sort.' },
     coeur: { label: 'Cœur de règles', hint: 'Le cœur de partie sous lequel le Sort est offert, quand son livre ne le dit pas ; vide = celui de son livre' },

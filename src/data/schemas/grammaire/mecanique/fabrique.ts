@@ -49,7 +49,7 @@ import type { RegimeDuChamp, SchemaDuPayload, GameOp, GameOpAuteur, GameOpDeScen
 import type { OPS_AU_REGIME_DU_NAVIRE, rollTableDe, DeclarationsDOps, construire } from './opsRecursives';
 import type { PayloadDeclare, CleRefusee, CoutDuChoix } from './valeursDOp';
 import type { Regimes, ClasseRestreinte, SortieDesOps, CHOIX_DE_LA_CIBLE, PAR_ADVERSAIRE_ENGAGE, REPETITIONS, REPARTITIONS } from './regimes';
-import { opJaugeDe, diagnosticsDeCharge, prixDuChoixSchema, deSaReserve, formuleParDRSchema } from './valeursDOp';
+import { cibleObjetSchema, opJaugeDe, diagnosticsDeCharge, prixDuChoixSchema, deSaReserve, formuleParDRSchema } from './valeursDOp';
 import {
   OPS_A_CHEMIN_RESTREINT,
   CLASSES_RESTREINTES,
@@ -343,7 +343,7 @@ const sourceDOptionsSchema = z.discriminatedUnion('de', [
   variante('Compétences de la cible', nommerChamps(z.strictObject({ de: z.literal('competences') }), { de: { label: 'source' } })),
   variante('Spécialisations d’un Talent', nommerChamps(z.strictObject({ de: z.literal('specialisations'), talent: ref('talent') }), { de: { label: 'source' }, talent: { label: 'Talent' } })),
   variante('Objets du catalogue', nommerChamps(z.strictObject({ de: z.literal('objets'), enc: z.number().int().min(0), encParDR: perSLSchema.optional(), sauf: refs('weaponGroup') }), { de: { label: 'source' }, enc: { label: 'Encombrement maximal' }, encParDR: { label: 'Encombrement par DR' }, sauf: { label: 'Groupes exclus', texte: { regime: 'technique' } } })),
-  variante('Objets de la cible', nommerChamps(z.strictObject({ de: z.literal('objetsDeLaCible'), metal: z.boolean().optional(), avec: ref('quality').optional(), sans: ref('quality').optional(), enc: z.number().int().min(0), encParDR: perSLSchema.optional() }), { de: { label: 'source' }, metal: { label: 'en métal', hint: 'Absent : de toute matière' }, avec: { label: 'qui porte la Qualité' }, sans: { label: 'sans la Qualité' }, enc: { label: 'Encombrement maximal' }, encParDR: { label: 'Encombrement par DR' } })),
+  variante('Objets de la cible', nommerChamps(z.strictObject({ de: z.literal('objetsDeLaCible'), nature: cibleObjetSchema.shape.nature, metal: z.boolean().optional(), avec: ref('quality').optional(), sans: ref('quality').optional(), enc: z.number().int().min(0), encParDR: perSLSchema.optional() }), { de: { label: 'source' }, nature: { label: 'nature' }, metal: { label: 'en métal', hint: 'Absent : de toute matière' }, avec: { label: 'qui porte la Qualité' }, sans: { label: 'sans la Qualité' }, enc: { label: 'Encombrement maximal' }, encParDR: { label: 'Encombrement par DR' } })),
   variante('Objets perdus ou volés', nommerChamps(z.strictObject({ de: z.literal('objetsPerdus') }), { de: { label: 'source' } })),
   variante('Personnes connues', nommerChamps(z.strictObject({ de: z.literal('personnesConnues'), rangeKm: formuleSansTirageSchema.optional(), parmi: z.lazy(() => conditionSchema).optional(), morts: z.literal(true).optional(), recherches: z.literal(true).optional() }), { de: { label: 'source' }, rangeKm: { label: 'à tant de kilomètres au plus', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, parmi: { label: 'seulement si', hint: 'Jugée sur chaque personne' }, morts: { label: 'les morts', hint: 'Vide : les vivants' }, recherches: { label: 'et ceux que sa compagnie a pris en chasse' } })),
   variante('Vents de Magie', nommerChamps(z.strictObject({ de: z.literal('vents') }), { de: { label: 'source' } })),

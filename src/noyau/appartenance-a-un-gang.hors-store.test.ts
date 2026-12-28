@@ -214,6 +214,14 @@ describe('le receleur', () => {
     expect([vendre({}), vendre({ bande: tenu }), vendre({ bande: { niveau: 1 } })].map(parts)).toEqual([[50], [50], [25]]);
   });
 
+  it('un receleur qu’un Sort indique rend la moitié, quoi qu’il ait déjà écoulé ce mois-ci (DSLF 018 l.25)', () => {
+    const banc = vendre({ objets: ['objet-a', 'objet-b', 'objet-c'], bande: { niveau: 1 } });
+    banc.setState((s) => ({ party: s.party.map((h) => (h.id === HEROS ? { ...h, activeEffects: [{ label: 'x', bonus: 0, duration: { scale: 'clock', until: s.gameTime + 60 }, effectId: 'receleur-indique' }] } : h)) }));
+    expect(parts(banc)).toEqual([50, 50, 50]);
+    banc.actions.fenetreChoisir('marchand', 'vendre', true);
+    expect(banc.getState().worldMap!.places[0].services![0].recels).toBeUndefined();
+  });
+
   it('un objet qui dépasse le reste du mois ne passe pas, les suivants si', () => {
     const objets = ['objet-a', 'objet-b', 'objet-c'];
     expect([parts(vendre({ objets })), parts(vendre({ objets, bande: { niveau: 2, membres: membre(0) } }))]).toEqual([[50, 25, 50], [50, 50, 50]]);

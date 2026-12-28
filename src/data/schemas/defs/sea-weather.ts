@@ -106,6 +106,8 @@ const champs = {
     nommerChamps(z.strictObject({
       id: z.string(),
       label: z.string(),
+      /** HEPG 46 l.121 */
+      tempete: z.literal(true).optional(),
       effet: windEffectRow,
       effetClinfoc: windEffectRow,
       source: sourceRefSchema,
@@ -114,6 +116,7 @@ const champs = {
       label: { label: 'Libellé' },
       effet: { label: 'Effet du vent' },
       effetClinfoc: { label: 'Effet du vent (clinfoc)' },
+      tempete: { label: 'Tempête', hint: 'Le Sort qui révèle les tempêtes la nomme' },
       source: { label: 'Source' },
     }),
     'id',

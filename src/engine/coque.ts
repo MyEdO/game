@@ -95,6 +95,14 @@ export function estNavire(c: Pick<Combatant, 'bodyShape' | 'creatureId'>, cat: C
   return profilNavalDe(c, cat) !== undefined;
 }
 
+/** Le décor qui dresse un mât au plan d'un navire (`amenagement`). */
+const MAT_DU_PLAN = 'mat-de-navire';
+/** Les mâts du navire `c` : ceux de sa fiche (`ship.mats`), sinon ceux que dresse son plan. HEPG 11 l.58 ; HEPG 46 l.149 ; TOS 23 l.9-21 */
+export function matsDuNavire(c: Pick<Combatant, 'bodyShape' | 'creatureId'>, cat: Catalogue): number {
+  const v = isVehicle(c) ? entreeDe('vehicles', c.creatureId, cat) : undefined;
+  return v?.ship?.mats ?? v?.amenagement?.decors?.filter((d) => d.kind === 'prop' && d.decor?.id === MAT_DU_PLAN).length ?? 0;
+}
+
 /** Rang des Tailles de bateau. MDG 12 l.124-131 */
 export const SHIP_SIZE_ORDER: Record<ShipSize, number> = {
   minuscule: 0, 'tres-petite': 1, petite: 2, moyenne: 3, grande: 4, enorme: 5, monstrueuse: 6,
