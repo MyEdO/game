@@ -14,7 +14,8 @@ export const POSTES: readonly Poste[] = ['front', 'tireur', 'soigneur', 'eclaire
 /** Sélection du relais de départ, une colonne par origine du livre. Les poids sont le nombre de faces du d100
  *  affectées à la carrière dans la colonne, sans les autres carrières du livre. Lustria 82 l.39-114.
  *  Les cinq races de la table du jeu et les Nordiques se lisent sur les références du catalogue composé. */
-type Colonne = 'humain' | 'norse' | 'nain' | 'halfling' | 'haut-elfe' | 'elfe-sylvain';
+export const COLONNES = ['humain', 'norse', 'nain', 'halfling', 'haut-elfe', 'elfe-sylvain'] as const;
+type Colonne = (typeof COLONNES)[number];
 type Carriere = { id: Id<'career'>; complement?: readonly DotationResolue[]; poids: Readonly<Partial<Record<Colonne, number>>> };
 export const RELAIS: Record<Poste, readonly Carriere[]> = {
   front: [
@@ -56,10 +57,10 @@ function candidat(partie: Pick<Partie, 'leverLeBrouillon'>, cat: Catalogue, grai
   const origines = rangeesDuTirageDEspece(depart, cat).flatMap(({ min, max, ids }) => {
     const espece = especes.find((sp) => sp.id === ids[0]);
     if (!espece) return [];
-    const colonne = espece.refCareer?.id === 'norse' ? 'norse' : espece.refChar.id;
+    const colonne = COLONNES.find((c) => c === espece.refCareer?.id) ?? COLONNES.find((c) => c === espece.refChar.id);
     const offertes = carrieresOffertes(withSpecies(depart, espece.id), cat);
     const carrieres = RELAIS[poste].flatMap(({ id, poids, complement }) => {
-      const faces = Object.entries(poids).find(([cle]) => cle === colonne)?.[1];
+      const faces = colonne && poids[colonne];
       const sousLEdition = carriereSousLEdition(id, cat);
       return faces && sousLEdition && offertes.some((c) => c.id === sousLEdition) ? [{ id: sousLEdition, poids: faces, complement }] : [];
     });
