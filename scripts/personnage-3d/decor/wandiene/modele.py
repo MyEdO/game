@@ -3,7 +3,7 @@
 import math
 
 import geometrie
-from gestes import Gestes
+from gestes import Gestes, P
 
 TOUR = 2 * math.pi
 
@@ -19,10 +19,28 @@ def planche(g, mat, x, f, z, lx, lf, e=.025):
     g.b(mat, x + g.a.uniform(-.01, .01), f, z + g.a.uniform(-.004, .004), lx * g.a.uniform(.97, 1.), lf, e, .004)
 
 
-def loque(g, mat, x0, x1, f, haut, long, creux=.03, e=.01):
-    """Une guenille pendue de `haut`, son bord en lambeaux, trouée par l'usage."""
-    n = 12; s = g.a.uniform(0, 6); fin = [long * (.62 + .38 * abs(math.sin(j * 1.9 + s)) - .22 * (g.a.random() < .22)) for j in range(n + 1)]
-    g.nappe(mat, [[(x0 + (x1 - x0) * (j / n + .02 * math.sin(3 * t + j)), f + creux * math.sin(j * 1.15 + s) * (.3 + .7 * t), haut - .03 * math.sin(math.pi * j / n) - fin[j] * t) for j in range(n + 1)] for t in (0, .34, .68, 1)], (0, e, 0))
+def rebut(g, mat, p, q, l, e=.024, n=(0, 0, 1)):
+    """Une planche de rebut de `p` à `q`, large de `l`, épaisse de `e` vers `n`, ses rives mangées et ses bouts éclatés."""
+    d = [j - i for i, j in zip(p, q)]; k = math.hypot(*d); u = [c / k for c in d]; h = math.hypot(*n); n = [c / h for c in n]
+    v = (n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]); m = max(2, round(k / .22))
+    au = lambda a, b: tuple(i + a * c + b * w for i, c, w in zip(p, u, v)); r = lambda: l / 2 - l * .14 * g.a.random() ** 2
+    bout = lambda a, s: [au(a - s * (.09 * g.a.random() ** 3 + .006), l * (b - .5) * .84) for b in sorted(g.a.uniform(.12, .88) for _ in range(4))]
+    g.plaque(mat, [au(k * i / m, -r()) for i in range(m + 1)] + bout(k, 1) + [au(k * i / m, r()) for i in range(m, -1, -1)] + bout(0, -1)[::-1], n, e, .003)
+
+
+def houle(g):
+    """Le froissé d'une étoffe : une hauteur de -1 à 1 en chaque point (`x`, `f`), en mètres."""
+    o = [(g.a.uniform(5, 26), g.a.uniform(0, TOUR), g.a.uniform(0, TOUR)) for _ in range(6)]
+    return lambda x, f: sum(math.sin(k * (x * math.cos(t) + f * math.sin(t)) + p) * 9 / (k + 9) for k, t, p in o) / 3
+
+
+def loque(g, mat, x0, x1, f, haut, long, creux=.03, e=.006):
+    """Une guenille pendue de `haut` par deux ou trois clous, ses plis ouverts vers le bas, son bord en lambeaux et en fils."""
+    n = max(8, round((x1 - x0) / .035)); k = max(5, round(long / .07)); s = g.a.uniform(0, 6); plis = (x1 - x0) / .17
+    fin = [long * (.7 + .2 * math.sin(j * 5.1 / n + s) + .1 * math.sin(j * 1.9 + s) - .2 * (g.a.random() < .2)) for j in range(n + 1)]
+    q = lambda j, t: (x0 + (x1 - x0) * (j / n + .05 * (.5 - j / n) * t + .006 * math.sin(4 * t + j)), f + creux * (.25 + .95 * t ** .6) * (math.sin(TOUR * plis * j / n + s + t) + .3 * math.sin(2.3 * TOUR * plis * j / n)), haut - .035 * abs(math.sin(math.pi * 2 * j / n)) - fin[j] * t)
+    g.nappe(mat, [[q(j, i / k) for j in range(n + 1)] for i in range(k + 1)], (0, e, 0))
+    for j in range(1, n, 2): x, v, z = q(j, 1); g.fil(mat, (x, v, z + .01), (x + g.a.uniform(-.012, .012), v, z - g.a.uniform(.02, .09)), .0022, 3)
 
 
 def paille(g, x, f, z, lx, lf, n, l=.16):
@@ -33,16 +51,31 @@ def paille(g, x, f, z, lx, lf, n, l=.16):
         g.fus("ble", [(u - c, v - s, h - .02), (u, v, h + .02), (u + c, v + s, h - .03)], [(.0045, .0045)] * 3, 3)
 
 
+def mou(g, mat, x, f, z, profil, n=20, creux=.09, tors=0.):
+    """Une forme molle et bosselée autour d'un axe debout, de `profil` [(hauteur, rayon)], qui verse de `tors` en montant."""
+    w = [(m, g.a.uniform(0, TOUR), g.a.uniform(-6, 6)) for m in (2, 3, 5, 8)]; H = profil[-1][0] or 1; pts = []
+    for h, r in profil:
+        for b in range(n):
+            t = TOUR * b / n; k = r * (1 + creux * sum(math.sin(m * t + p + v * h / H) / (1 + .25 * m) for m, p, v in w)); pts.append(P(x + tors * h / H + k * math.cos(t), f - k * math.sin(t), z + h))
+    c = len(profil); pts += [P(x, f, z + profil[0][0]), P(x + tors, f, z + H)]
+    faces = [[a * n + b, a * n + (b + 1) % n, (a + 1) * n + (b + 1) % n, (a + 1) * n + b] for a in range(c - 1) for b in range(n)]
+    faces += [[c * n, (b + 1) % n, b] for b in range(n)] + [[c * n + 1, (c - 1) * n + b, (c - 1) * n + (b + 1) % n] for b in range(n)]
+    g.m[mat].ajouter([tuple(p) for p in pts], faces, mat)
+
+
 def sac(g, mat, x, f, z, r, h, noue=True):
-    """Un ballot mou, noué de corde."""
-    p = [(0, r * .7), (h * .1, r * .98), (h * .4, r), (h * .68, r * .74), (h * .8, r * .26)]; q = [(h * .86, r * .22), (h, r * .42)]
-    g.t(mat, x, f, z, p + (q if noue else []), 11)
-    if noue: g.tore("corde", "z", x, f, z + h * .83, r * .24, .012, (12, 5))
+    """Un ballot mou et bosselé, affaissé sur lui-même, noué de corde."""
+    p = [(0, r * .62), (h * .05, r * .9), (h * .16, r * 1.03), (h * .32, r * 1.02), (h * .48, r * .92), (h * .62, r * .72), (h * .74, r * .42)]
+    mou(g, mat, x, f, z, p + ([(h * .82, r * .2), (h * .87, r * .19), (h * .93, r * .34), (h, r * .46)] if noue else [(h * .8, r * .12)]), tors=r * g.a.uniform(-.16, .16))
+    if noue: g.tore("corde", "z", x, f, z + h * .845, r * .22, .012, (14, 5))
 
 
 def tas(g, mat, x, f, z, lx, lf, h):
-    """Un linge jeté en tas."""
-    n = 10; g.nappe(mat, [[(x + lx / 2 * r * math.cos(TOUR * j / n), f + lf / 2 * r * math.sin(TOUR * j / n), z + h * (1 - r * r) * (.8 + .3 * math.sin(j * 2.4 + 4 * r)) + .006) for j in range(n + 1)] for r in (.05, .4, .72, 1)], (0, 0, -.006))
+    """Un linge jeté en tas, ses plis et son bord froissé."""
+    n = 22; w = houle(g); rive = [.86 + .14 * math.sin(3.1 * j) * math.cos(1.3 * j) for j in range(n)]; rive.append(rive[0])
+    def q(j, r):
+        u, v = lx / 2 * r * rive[j] * math.cos(TOUR * j / n), lf / 2 * r * rive[j] * math.sin(TOUR * j / n); return (x + u, f + v, z + h * (1 - r ** 2.2) * (1 + .55 * w(u, v)) + .006 + .012 * r * (1 + w(3 * u, 3 * v)))
+    g.nappe(mat, [[q(j, r) for j in range(n + 1)] for r in (.003, .2, .38, .55, .72, .87, 1)], (0, 0, -.006))
 
 
 def abri_de_fortune(g):
@@ -51,8 +84,8 @@ def abri_de_fortune(g):
     poutre(g, "grise", (-1.2, .86, 1.72), (1.2, .84, 1.62), .05, .06); poutre(g, "grise", (-1.2, .06, 2.1), (1.2, .06, 2.1), .05, .05)
     for x, z in ((-1.09, 1.6), (1.13, 1.5)):
         for k in range(3): g.tore("corde", "z", x, .82, z + .03 * k, .062, .011, (10, 5))
-    n = 12
-    g.nappe("jute", [[(-1.18 + 2.36 * j / n, .04 + .9 * t, 2.15 - .44 * t - .07 * math.sin(math.pi * t) * (1 + .5 * math.sin(j * 1.3)) - .04 * j / n * t) for j in range(n + 1)] for t in (0, .25, .5, .75, 1)], (0, .004, .01))
+    w = houle(g); g.nappe("jute", [[(-1.18 + 2.36 * j / 30 + .02 * w(i * .1, 1), .04 + (.92 + .07 * w(j * .08, 3)) * t, 2.15 - .44 * t - .1 * math.sin(math.pi * t) * (1 + .6 * math.sin(TOUR * j / 15 + 1)) + .035 * w(j * .08, t) - .04 * j / 30 * t) for j in range(31)] for i in range(13) for t in (i / 12,)], (0, .003, .007))
+    for x, f, r in ((-.5, .5, .2), (.62, .3, -.3)): c, s = math.cos(r) * .17, math.sin(r) * .17; g.nappe("rouille", [[(x + c * a - s * b, f + s * a + c * b, 2.15 - .478 * f - .1 * math.sin(math.pi * f) * (1 + .6 * math.sin(TOUR * (x + 1.18) / 1.18 + 1)) + .055) for a in (-1, -.3, .4, 1)] for b in (-1, 0, 1)], (0, 0, .006))
     loque(g, "jute", -1.16, -.5, .93, 1.72, .95, .02); loque(g, "rouille", .62, 1.14, .92, 1.66, .7, .02); loque(g, "jute", -.42, .5, .94, 1.68, .28, .02)
     for k in range(5): planche(g, "grise", -1.13, .1 + .17 * k, 0, .03, .15, .5 + .5 * g.a.random())
     for x in (-.9, .3): g.b("grise", x, .4, 0, .1, .62, .2, .006)
@@ -144,11 +177,102 @@ def mur_creve(g):
 
 
 def ballots_de_hardes(g):
-    """Tout le bien d'une famille : trois ballots, un panier de paille et un paquet de linge."""
-    sac(g, "jute", -.3, -.08, 0, .27, .62); sac(g, "rouille", .16, -.14, 0, .23, .5); sac(g, "laine", -.02, .2, 0, .2, .34)
-    for k in range(7): g.tore("ble", "z", .42, .1, .03 + .042 * k, .13 + .009 * k, .024, (16, 6))
-    g.t("ble", .42, .1, 0, [(0, .12), (.03, .13)], 14); tas(g, "rouille", .42, .1, .28, .3, .3, .12); g.fus("ble", [(.24, .1, .28), (.28, .1, .46), (.42, .1, .53), (.56, .1, .46), (.6, .1, .28)], [(.013, .013)] * 5, 6)
+    """Tout le bien d'une famille : trois ballots avachis, un panier crevé, les hardes qui en débordent."""
+    sac(g, "jute", -.3, -.08, 0, .27, .62); sac(g, "laine", .13, -.15, 0, .22, .46); mou(g, "rouille", -.02, .2, 0, [(0, .15), (.03, .2), (.1, .21), (.17, .15), (.21, .05)])
+    for k in range(7): r = .13 + .009 * k; g.fus("ble", [(.42 + r * math.cos(TOUR * j / 18 + k), .1 + r * math.sin(TOUR * j / 18 + k), .03 + .038 * k + .008 * math.sin(j * 2 + k)) for j in range(19 if k < 5 else 11)], [(.013, .017)] * (19 if k < 5 else 11), 5)
+    for j in range(9): a = TOUR * j / 9; g.fus("ble", [(.42 + .12 * math.cos(a), .1 + .12 * math.sin(a), .01), (.42 + .2 * math.cos(a), .1 + .2 * math.sin(a), .29 + .05 * g.a.random())], [(.008, .008)] * 2, 5)
+    g.t("ble", .42, .1, 0, [(0, .12), (.03, .13)], 14); tas(g, "jute", .42, .1, .2, .32, .32, .13); tas(g, "laine", -.28, .25, 0, .42, .26, .09); tas(g, "rouille", .1, -.12, .33, .4, .34, .08)
     g.fus("corde", [(-.55, -.02, .22), (-.3, .2, .27), (-.05, .0, .24)], [(.011, .011)] * 3, 5)
+
+
+def grabat(g):
+    """Le lit d'un misérable : une palette de rebut, un sac de paille crevé, des hardes pour couverture et un ballot sous la tête."""
+    for f in (-.32, .3): poutre(g, "grise", (-.9, f, .035), (.92, f + .03, .035), .08, .07)
+    for k in range(8): x = -.84 + .245 * k; rebut(g, "grise", (x, -.42 - .04 * g.a.random(), .072), (x + g.a.uniform(-.03, .03), .42 + .05 * g.a.random(), .072), .19)
+    w, c = houle(g), houle(g); H = lambda x, f: .1 + .15 * max(0, 1 - abs(x / .93) ** 3.6) ** .6 * max(0, 1 - abs(f / .42) ** 2.6) ** .6 * (1 + .75 * w(x, f) - .3 * math.exp(-((x - .15) / .4) ** 2 - (f / .22) ** 2))
+    nx, nf = 26, 13; g.nappe("jute", [[(.93 * (2 * j / nx - 1), .42 * (2 * i / nf - 1), H(.93 * (2 * j / nx - 1), .42 * (2 * i / nf - 1))) for j in range(nx + 1)] for i in range(nf + 1)], (0, 0, -.012))
+    def pan(x, f):
+        d = max(0, f - .4); return (x, min(f, .4) + .3 * d + .018 * c(4 * x, 0) * (d > 0), max(.012 + .01 * (1 + c(x, f)), H(x, min(f, .33)) + .045 + .07 * c(x, f) + .02 * c(3 * f, 3 * x) - 1.0 * d))
+    nx, nf = 34, 24; g.nappe("laine", [[pan(-.16 + 1.04 * j / nx + .06 * c(i * .09, 1), -.36 + (.98 + .16 * c(j * .07, 2)) * i / nf) for j in range(nx + 1)] for i in range(nf + 1)], (0, 0, -.008))
+    tas(g, "rouille", .56, .06, .25, .66, .5, .12); mou(g, "jute", -.68, -.02, .2, [(0, .14), (.03, .2), (.1, .19), (.15, .1), (.17, .03)], tors=.02)
+    for _ in range(80):
+        a = g.a.uniform(0, TOUR); x, f = (-.36 + g.a.uniform(-.13, .13), .34 + g.a.uniform(-.06, .14)) if g.a.random() < .6 else (g.a.uniform(-.95, .95), g.a.choice((-1, 1)) * g.a.uniform(.4, .5)); z = max(.012, H(x, min(f, .4)) - (.12 if f > .42 else 0)) + .015
+        g.fus("ble", [(x, f, z), (x + .06 * math.cos(a), f + .05 * math.sin(a), z + .025), (x + .12 * math.cos(a), f + .1 * math.sin(a), max(.006, z - .03))], [(.0035, .0035)] * 3, 3)
+    g.t("terre", -.8, .52, 0, [(0, .035), (.03, .055), (.05, .06), (.055, .05)], 12)
+
+
+def tonneau_creve(g):
+    """Un tonneau abandonné à la pluie : ses douves rompues, son cercle tombé, l'eau croupie et ce qu'on y a jeté."""
+    n, H = 15, .84; R = lambda t: .285 + .055 * math.sin(math.pi * t); v = lambda p: (p[0] + .07 * p[2], p[1] - .03 * p[2], p[2])
+    rompues = {2: .52, 3: .36, 4: .44, 9: .8, 10: .72}
+    for j in range(n):
+        a, b = TOUR * j / n + .02, TOUR * (j + 1) / n - .02; m = (a + b) / 2; h = rompues.get(j, 1 - .03 * g.a.random()); ecart = .03 * g.a.random() * (j in rompues); k = 7; u = 4
+        haut = [h - (.12 * g.a.random() if j in rompues else .012 * g.a.random()) for _ in range(u + 1)]
+        def q(i, c): t = min(i / k, 1) * haut[c]; r = R(t) + ecart * t; w = a + (b - a) * c / u; return v((r * math.cos(w), r * math.sin(w), H * t + .002))
+        g.nappe("grise", [[q(i, c) for c in range(u + 1)] for i in range(k + 1)], (-.024 * math.cos(m), -.024 * math.sin(m), 0))
+    def cercle(z, r, penche=0., au=(0, 0), tour_=1.): pts = [(au[0] + r * math.cos(TOUR * tour_ * j / 26), au[1] + r * math.sin(TOUR * tour_ * j / 26), z + penche * math.cos(TOUR * tour_ * j / 26)) for j in range(27)]; g.fus("fer", [v(p) for p in pts], [(.005, .019)] * 27, 6)
+    cercle(.09, R(.1) + .004); cercle(.25, R(.3) + .005, .012); cercle(.52, R(.62) + .012, .05); cercle(.024, .33, .016, (.05, .12), .86)
+    g.t("fange", .012, 0, .24, [(0, .3), (.02, .305)], 20); tas(g, "jute", .1, -.06, .25, .26, .22, .05); g.t("fange", 0, 0, .004, [(0, .27), (.04, .27)], 14)
+    rebut(g, "grise", (-.1, .02, .22), (.2, -.12, .98), .085, .022, (.3, 1, .1)); rebut(g, "grise", (-.42, .3, .012), (.22, .43, .012), .085); rebut(g, "grise", (.36, -.1, .02), (.42, .34, .012), .08)
+    for _ in range(24): a = g.a.uniform(0, TOUR); r = g.a.uniform(.34, .46); g.fus("ble", [(r * math.cos(a), r * math.sin(a), .008), (r * math.cos(a) + .05, r * math.sin(a) + .03, .02), (r * math.cos(a) + .1, r * math.sin(a) + .02, .006)], [(.0035, .0035)] * 3, 3)
+
+
+def escabeau_de_rebut(g):
+    """Un siège taillé à la hache : une tranche de billot et trois branches, dont une rafistolée de corde."""
+    rive = [.172 + .012 * math.sin(.9 * j + 1) + .008 * g.a.random() for j in range(17)]
+    g.plaque("grise", [(r * math.cos(TOUR * j / 17), r * math.sin(TOUR * j / 17), .37 + .006 * math.sin(j)) for j, r in enumerate(rive)], (.03, .02, 1), .065, .008)
+    for k in range(3):
+        a = TOUR * k / 3 + .5; c, s = math.cos(a), math.sin(a); g.fus("grise", [(.09 * c, .09 * s, .39), (.12 * c + .012, .12 * s, .24), (.15 * c - .01, .15 * s + .012, .1), (.185 * c, .185 * s, 0)], [(.021, .021), (.024, .022), (.019, .02), (.022, .02)], 7)
+        g.t("grise", .09 * c, .09 * s, .43, [(0, .019), (.012, .016)], 7)
+    a = .5; c, s = math.cos(a), math.sin(a); g.fus("grise", [(.14 * c + .03, .14 * s, .06), (.12 * c + .035, .12 * s, .3)], [(.013, .012)] * 2, 6)
+    for z in (.1, .118, .136, .22, .238): g.tore("corde", "z", (.15 - .1 * (z - .1) * .3) * c + .012, .145 * s, z, .034, .007, (10, 4))
+
+
+def table_de_rebut(g):
+    """Une table de fortune : trois planches sur un tonneau et un chevalet, un drap de hardes qui pend, la cruche, l'écuelle et le bout de chandelle."""
+    n = 13; R = lambda t: .2 + .035 * math.sin(math.pi * t)
+    for j in range(n):
+        a, b = TOUR * j / n + .025, TOUR * (j + 1) / n - .025; m = (a + b) / 2
+        g.nappe("grise", [[(-.36 + R(i / 5) * math.cos(a + (b - a) * c / 2), R(i / 5) * math.sin(a + (b - a) * c / 2), .69 * i / 5) for c in range(3)] for i in range(6)], (-.02 * math.cos(m), -.02 * math.sin(m), 0))
+    for z in (.08, .2, .5, .61): r = R(z / .69) + .004; g.fus("fer", [(-.36 + r * math.cos(TOUR * j / 22), r * math.sin(TOUR * j / 22), z) for j in range(23)], [(.004, .015)] * 23, 6)
+    for s in (-1, 1): poutre(g, "grise", (.42, s * .3, 0), (.44, -s * .24, .69), .05, .045)
+    poutre(g, "grise", (.42, -.27, .665), (.44, .27, .665), .05, .045)
+    for f, x0, x1, l in ((-.24, -.66, .62, .21), (.0, -.6, .7, .23), (.24, -.7, .58, .2)): rebut(g, "grise", (x0, f, .69), (x1, f + g.a.uniform(-.02, .02), .69 + g.a.uniform(-.004, .01)), l, .034)
+    w = houle(g); z = .728
+    def drap(u, t): f = .02 + .5 * t; d = max(0, f - .345); return (.12 + .44 * u + .02 * w(f, u), min(f, .35) + .012 + .022 * w(5 * u, 0) * min(1, 8 * d), z + .008 * (1 + w(u, f)) - .9 * d * 1.25)
+    fin = [1.02 + .3 * w(j * .11, 0) - .3 * (g.a.random() < .16) for j in range(31)]; g.nappe("jute", [[drap(j / 30, fin[j] * i / 14) for j in range(31)] for i in range(15)], (0, .003, -.005)); tas(g, "rouille", .3, .1, z, .34, .26, .07)
+    mou(g, "terre", -.42, -.06, z, [(0, .05), (.03, .08), (.09, .09), (.15, .07), (.19, .038), (.22, .036), (.245, .05)], 16, .02); g.fus("terre", [(-.46, -.06, z + .22), (-.55, -.06, z + .17), (-.5, -.06, z + .08)], [(.011, .013)] * 3, 7)
+    g.t("grise", -.18, .14, z, [(0, .05), (.02, .075), (.045, .082), (.047, .07)], 14); g.fus("bois", [(-.2, .13, z + .03), (-.06, .2, z + .07)], [(.02, .008), (.008, .007)], 6)
+    g.t("cire", -.04, -.16, z, [(0, .035), (.012, .03), (.02, .017), (.05, .015), (.054, .006)], 10); g.t("terre", .08, -.2, z, [(0, .03), (.05, .036), (.055, .03)], 11); mou(g, "ble", .0, .02, z, [(0, .05), (.02, .062), (.045, .05), (.055, .02)], 12, .04)
+
+
+def fumier_de_ruelle(g):
+    """Le fumier d'une cour : une butte noire et détrempée, sa paille pourrie et ses jus, une planche pour la franchir."""
+    w = houle(g); n = 28; rive = [.84 + .1 * math.sin(2.3 * j) + .06 * math.cos(5.1 * j) for j in range(n)]; rive.append(rive[0])
+    h = lambda x, f: .5 * max(0, 1 - ((x + .1) / .78) ** 2 - (f / .56) ** 2) ** 1.25 * (1 + .3 * w(x, f)) + .16 * math.exp(-((x - .42) / .22) ** 2 - ((f - .12) / .2) ** 2) + .012
+    g.nappe("fange", [[(x, f, h(x, f) * (1 - (i / 10) ** 6) + .03 * w(3 * x, 3 * f) * (i / 10 < .95) * h(x, f) - .002) for j in range(n + 1) for x, f in ((.86 * rive[j] * i / 10 * math.cos(TOUR * j / n), .6 * rive[j] * i / 10 * math.sin(TOUR * j / n)),)] for i in (.02, 1.5, 3, 4, 5, 6, 7, 8, 9, 9.6, 10)], (0, 0, -.006))
+    for _ in range(330):
+        r, t, a = g.a.random() ** .6, g.a.uniform(0, TOUR), g.a.uniform(0, TOUR); x, f = .8 * r * math.cos(t), .55 * r * math.sin(t); l = g.a.uniform(.04, .1); c, s = l * math.cos(a), l * math.sin(a); H = lambda u, v: h(u, v) + .012
+        g.fus("ble", [(x - c, f - s, H(x - c, f - s)), (x, f, H(x, f) + .012), (x + c, f + s, H(x + c, f + s) - .004)], [(.0045, .003)] * 3, 3)
+    for x, f, r in ((.72, .4, .16), (-.66, .44, .13), (.1, .56, .1)): mou(g, "fange", x, f, 0, [(0, r), (.005, r * .97), (.009, r * .5)], 18, .16)
+    rebut(g, "grise", (-.74, .34, .03), (.56, .2, .34), .15, .026, (-.2, .3, 1))
+
+
+def caisse_eventree(g):
+    """Une caisse crevée, son couvercle arraché, qui vomit sa paille et ses chiffons."""
+    L, W, H = .37, .3, .56; v = lambda p: (p[0] + .05 * p[2], p[1], p[2])
+    for x in (-L, L):
+        for f in (-W, W): poutre(g, "grise", v((x, f, 0)), v((x, f, H - (.2 if x > 0 and f > 0 else .02 * g.a.random()))), .045, .045)
+    for k in range(4):
+        z = .075 + .135 * k
+        rebut(g, "grise", v((-L - .04, -W - .02, z)), v((L + .04, -W - .02, z)), .122, .02, (0, -1, 0)); rebut(g, "grise", v((-L - .02, -W - .03, z)), v((-L - .02, W + .03, z)), .122, .02, (-1, 0, 0))
+        if k < 2: rebut(g, "grise", v((-L - .04, W + .02, z)), v((L * (1.1 if not k else .2), W + .02, z + .02 * k)), .122, .02, (0, 1, 0))
+        if k != 2: rebut(g, "grise", v((L + .02, -W - .03, z)), v((L + .02, W * (1.1 if k < 1 else .1), z)), .122, .02, (1, 0, 0))
+    for k in range(3): rebut(g, "grise", (-.3 + .02 * k, W + .13 + .125 * k, .012 + .004 * k), (.34 + .05 * g.a.random(), W + .1 + .125 * k, .03), .115, .02)
+    rebut(g, "grise", v((-L, .1, H - .04)), v((L + .1, -.16, H + .02)), .13, .02)
+    paille(g, 0, 0, .3, .66, .52, 60); tas(g, "jute", -.08, .02, .36, .5, .4, .13); tas(g, "rouille", .24, .24, .02, .36, .42, .2)
+    for _ in range(46):
+        a = g.a.uniform(0, TOUR); x, f = g.a.uniform(-.1, .5), g.a.uniform(.2, .52); g.fus("ble", [(x, f, .02), (x + .05 * math.cos(a), f + .05 * math.sin(a), .045), (x + .11 * math.cos(a), f + .1 * math.sin(a), .008)], [(.0035, .0035)] * 3, 3)
 
 
 def natte_rapiecee(g):
@@ -187,6 +311,87 @@ def table_des_resistants(g):
     for x, f, r in ((.6, .1, .068), (.76, .08, .068), (.68, .24, .068)): g.t("grise", x, f, z, [(0, r * .86), (.06, r), (.12, r), (.18, r * .86)], 11); [g.t("fer", x, f, z + h, [(0, r + .001), (.014, r + .002)], 11) for h in (.035, .13)]
     g.fus("corde", [(.68, .24, z + .18), (.7, .26, z + .24), (.62, .36, z + .16), (.5, .38, z + .01), (.42, .34, z + .008), (.44, .28, z + .008), (.5, .32, z + .008)], [(.006, .006)] * 7, 5)
     g.t("fer", .3, .33, z, [(0, .035), (.09, .042), (.095, .036)], 11); g.tore("fer", "f", .35, .33, z + .05, .025, .006, (10, 5))
+
+
+def soulier(g, mat, x, f, z, cap, tige=.1, k=1.):
+    """Un soulier usé, sa pointe vers `cap` (radians, 0 = le regard), sa tige haute de `tige`."""
+    c, s = math.sin(cap), math.cos(cap); q = lambda u, v, h: (x + (u * s + v * c) * k, f + (v * s - u * c) * k, z + h * k)
+    g.fus(mat, [q(0, -.105, .04), q(0, -.06, .046), q(0, .03, .045), q(0, .1, .034), q(0, .145, .028)], [(.03 * k, .036 * k), (.037 * k, .044 * k), (.043 * k, .042 * k), (.044 * k, .03 * k), (.018 * k, .014 * k)], 9)
+    g.fus(mat, [q(0, -.06, .05), q(0, -.064, .05 + tige * .5), q(.004, -.07, .06 + tige)], [(.034 * k, .046 * k), (.036 * k, .046 * k), (.044 * k, .054 * k)], 9)
+    g.fus("noir", [q(0, -.11, .004), q(0, 0, .006), q(0, .148, .008)], [(.034 * k, .007 * k), (.043 * k, .007 * k), (.026 * k, .006 * k)], 7)
+    g.b("noir", *q(0, -.085, 0)[:2], z, .055 * k, .055 * k, .02 * k, .004)
+
+
+def etabli_de_savetier(g):
+    """L'établi bas d'un savetier : le pied de fer et la botte qu'il ressemelle, ses casiers de clous, ses cuirs, ses formes et sa chandelle."""
+    for x in (-.5, .5):
+        for f in (-.2, .2): poutre(g, "grise", (x * 1.06, f * 1.1, 0), (x, f, .5), .032, .035)
+        poutre(g, "grise", (x, -.22, .2), (x, .22, .2), .022, .03)
+    for k in range(4): planche(g, "grise", 0, -.225 + .15 * k, .5, 1.2, .144, .035)
+    for x0, x1, f0, f1 in ((-.6, .6, -.29, -.29), (-.6, -.6, -.29, .29), (.6, .6, -.29, .29)): g.b("grise", (x0 + x1) / 2, (f0 + f1) / 2, .53, max(.022, x1 - x0), max(.022, f1 - f0), .075, .003)
+    z = .537
+    # les casiers de clous, leurs cloisons et leurs pointes
+    for x in (-.52, -.41, -.3): g.b("bois", x, -.16, z, .012, .22, .05, .002)
+    for f in (-.27, -.16, -.05): g.b("bois", -.41, f, z, .23, .012, .05, .002)
+    for i in range(4):
+        for _ in range(9): u, v, a = -.465 + .11 * (i % 2) + g.a.uniform(-.035, .035), -.215 + .11 * (i // 2) + g.a.uniform(-.035, .035), g.a.uniform(0, TOUR); g.fil(("fer", "acier")[i % 2], (u, v, z + .012), (u + .022 * math.cos(a), v + .022 * math.sin(a), z + .024), .0025, 3)
+    # le pied de fer et sa botte retournée
+    g.t("bois", .06, -.02, z, [(0, .1), (.05, .095), (.06, .05)], 12); g.t("fer", .06, -.02, z + .05, [(0, .03), (.04, .016), (.2, .014), (.22, .03), (.235, .03)], 9)
+    g.fus("cuir", [(.06, -.16, z + .27), (.06, -.05, z + .275), (.06, .06, z + .27), (.06, .12, z + .265)], [(.034, .03), (.044, .036), (.046, .028), (.016, .012)], 9); g.fus("cuir", [(.06, -.1, z + .28), (.06, -.13, z + .16), (.065, -.17, z + .04)], [(.04, .045), (.042, .05), (.05, .055)], 9); g.fus("noir", [(.06, -.17, z + .303), (.06, 0, z + .312), (.06, .125, z + .29)], [(.034, .006), (.045, .006), (.02, .006)], 7)
+    # le marteau à battre, l'alêne, le tranchet, le fil poissé
+    g.fus("bois", [(.2, .16, z + .012), (.4, .22, z + .014)], [(.012, .011), (.014, .013)], 7); g.fus("fer", [(.18, .2, z + .02), (.2, .155, z + .02), (.215, .11, z + .02)], [(.006, .012), (.016, .016), (.022, .022)], 9)
+    for k in range(3): x = -.16 + .055 * k; g.fus("bois", [(x, .2, z + .012), (x + .01, .13, z + .014)], [(.013, .012), (.01, .01)], 7); g.fus("acier", [(x + .01, .13, z + .013), (x + .02, .05, z + .008)], [(.003, .003), (.001, .001)], 4)
+    g.plaque("acier", [(-.36, .1, z + .004), (-.2, .24, z + .004), (-.23, .25, z + .004), (-.38, .14, z + .004)], (0, 0, 1), .004, .001)
+    g.t("cire", .33, .05, z, [(0, .03), (.03, .028), (.036, .015)], 9); g.tore("corde", "z", .42, .06, z + .014, .045, .011, (14, 5)); g.tore("corde", "z", .42, .06, z + .03, .036, .01, (14, 5))
+    # les peaux roulées, la chute de cuir qui pend, les formes de bois
+    g.t("brun", .3, -.2, z + .045, [(0, .045), (.26, .05)], 12, "x"); g.t("cuir", .28, -.12, z + .032, [(0, .032), (.29, .034)], 12, "x")
+    g.nappe("cuir", [[(-.36 + .3 * j / 5, .24 + .062 * min(i, 1) + .012 * math.sin(j * 1.7) * i, z + .012 - .15 * max(0, i - 1) * (.7 + .3 * math.sin(j * 2.3))) for j in range(6)] for i in range(4)], (0, -.004, .006))
+    for k, x in enumerate((-.42, -.24)): g.fus("bois", [(x, -.12 + .02 * k, .05), (x, 0, .055), (x + .01, .1, .035), (x + .01, .15, .03)], [(.035, .045), (.04, .035), (.042, .026), (.015, .012)], 9)
+    soulier(g, "brun", .2, .06, 0, .3, .1); soulier(g, "brun", .32, .04, 0, -.1, .1); soulier(g, "cuir", .02, .12, 0, 1.1, .2)
+    g.t("terre", .52, -.14, z, [(0, .035), (.05, .05), (.09, .046)], 11); g.bougie(-.12, -.2, z, .1, .02)
+
+
+def corde_de_souliers(g):
+    """Les souliers raccommodés, pendus par paires à une corde entre deux perches, et ceux qui attendent sur leur planche."""
+    for x in (-.72, .72): poutre(g, "grise", (x, 0, 0), (x * .97, -.02, 1.72), .032, .034); poutre(g, "grise", (x, -.2, .02), (x, .24, .02), .03, .025); poutre(g, "grise", (x, .22, .03), (x, .01, .5), .02, .024)
+    y = lambda u: 1.6 - .11 * (1 - (u / .7) ** 2); g.fus("corde", [(-.72 + .18 * j, -.01, y(-.72 + .18 * j)) for j in range(9)], [(.008, .008)] * 9, 5)
+    for k, (mat, tige) in enumerate((("cuir", .24), ("noir", .1), ("brun", .13), ("cuir", .1), ("brun", .26))):
+        x = -.52 + .26 * k
+        for s in (-1, 1):
+            h = .3 + .07 * (s > 0) + .04 * (k % 2); z = y(x) - h - tige; g.fus("corde", [(x + .01 * s, .0, y(x)), (x + .05 * s, .02 * s, z + tige + .05)], [(.004, .004)] * 2, 4); soulier(g, mat, x + .055 * s, .04 * s, z, .5 * s + .3 * math.sin(k * 2.), tige)
+    for f in (-.09, .09): planche(g, "grise", 0, f, .3, 1.42, .17, .024)
+    for x in (-.5, .5): g.b("grise", x, 0, 0, .05, .3, .3, .004)
+    for k, mat in enumerate(("noir", "cuir", "brun", "noir")): [soulier(g, mat, -.54 + .33 * k + .055 * s, .02, .326, g.a.uniform(-.3, .3), (.08, .2, .1, .12)[k]) for s in (-1, 1)]
+
+
+def baquets_de_ruelle(g):
+    """L'eau d'une ruelle : un cuvier cerclé, un baquet et son linge qui trempe, une cruche ébréchée, un balai de paille."""
+    def douves(x, f, r, h, n, evase=1.12):
+        for j in range(n):
+            a, b = TOUR * j / n + .015, TOUR * (j + 1) / n - .015; m = (a + b) / 2; e = h + .02 * g.a.random(); q = lambda t, k, z: (x + k * math.cos(t), f + k * math.sin(t), z)
+            g.plaque("grise", [q(a, r, 0), q(b, r, 0), q(b, r * evase, e), q(a, r * evase, e)], (math.cos(m), math.sin(m), 0), .022, .003)
+        for t in (.16, .74): k = r * (1 + (evase - 1) * t) + .031; g.t("fer", x, f, h * t, [(0, k - .006), (.0, k), (.03, k + .003), (.03, k - .006)], 20)
+    douves(-.32, 0, .27, .46, 15); g.t("eau", -.32, 0, .34, [(0, .27), (.02, .285)], 20)
+    douves(.28, .1, .2, .24, 13, 1.2); g.t("eau", .28, .1, .15, [(0, .2), (.02, .215)], 18); tas(g, "jute", .3, .08, .165, .3, .28, .11); loque(g, "jute", .3, .5, .345, .27, .22, .01)
+    g.t("terre", .56, -.2, 0, [(0, .06), (.05, .1), (.16, .11), (.24, .06), (.29, .05), (.32, .066)], 13); g.fus("terre", [(.5, -.2, .29), (.43, -.2, .24), (.46, -.2, .14)], [(.012, .014)] * 3, 7)
+    g.fus("grise", [(.06, -.34, .3), (-.02, -.3, 1.3)], [(.014, .014), (.012, .012)], 7)
+    for k in range(26): a = TOUR * k / 26; r = .02 + .05 * (k % 3) / 2; g.fus("ble", [(.062, -.34, .36), (.066 + .4 * r * math.cos(a), -.34 + .4 * r * math.sin(a), .2), (.07 + 1.3 * r * math.cos(a), -.34 + 1.3 * r * math.sin(a), .012)], [(.006, .006), (.006, .006), (.002, .002)], 3)
+    g.tore("jute", "z", .062, -.34, .3, .02, .008, (10, 4))
+
+
+def tas_d_ordures(g):
+    """Ce qu'une ruelle jette au pied d'un mur : la paille pourrie, les planches, les tessons, les os et les loques."""
+    n = 16; h = lambda x, f: .26 * max(0, 1 - (x / .8) ** 2 - ((f + .12) / .5) ** 2) ** .7 * (1 + .35 * math.sin(7 * x + 3) * math.cos(9 * f))
+    rive = [.86 + .14 * math.sin(3 * j) * math.cos(1.7 * j) for j in range(n)]; rive.append(rive[0])
+    g.nappe("fange", [[(x, f, h(x, f) * (1 - (i / 7) ** 4) - .004) for j in range(n + 1) for x, f in ((.8 * rive[j] * i / 7 * math.cos(TOUR * j / n), -.1 + .42 * rive[j] * i / 7 * math.sin(TOUR * j / n)),)] for i in range(1, 8)], (0, 0, -.006))
+    for _ in range(150):
+        x, f, a = g.a.uniform(-.68, .68), g.a.uniform(-.38, .3), g.a.uniform(0, TOUR); z = h(x, f) + .012; c, s = math.cos(a) * .08, math.sin(a) * .06; g.fus("ble", [(x - c, f - s, z), (x, f, z + .02), (x + c, f + s, z - .004)], [(.004, .004)] * 3, 3)
+    for p, q, l in (((-.7, .06, .03), (.1, -.24, .34), .07), ((-.1, .26, .03), (.62, -.12, .26), .06), ((.3, -.34, .02), (.46, -.36, .78), .06), ((-.5, -.36, .02), (-.36, -.38, .62), .075), ((-.3, .1, .2), (.3, .2, .16), .05)): poutre(g, "grise", p, q, l, .014)
+    for _ in range(11):
+        x, f, a = g.a.uniform(-.6, .6), g.a.uniform(-.2, .32), g.a.uniform(0, TOUR); z = h(x, f) + .01; r = g.a.uniform(.03, .065); g.plaque("terre", [(x + r * math.cos(a + t), f + r * math.sin(a + t), z + .02 * math.sin(t * 2)) for t in (0, 1.4, 2.7, 4.4)], (.2, .3, 1), .009, .002)
+    for k in range(6): x, f = -.5 + .2 * k, .12 + .1 * math.sin(k * 2.2); g.b("terre", x, f, h(x, f) - .02, .12, .07, .055, .006)
+    for x, f, a in ((.2, .22, .6), (-.25, .28, 2.1), (.52, .1, 1.3)): c, s = .07 * math.cos(a), .07 * math.sin(a); z = h(x, f) + .02; g.fus("os", [(x - c, f - s, z), (x - .8 * c, f - .8 * s, z), (x + .8 * c, f + .8 * s, z), (x + c, f + s, z)], [(.014, .013), (.007, .007), (.007, .007), (.015, .013)], 7)
+    tas(g, "jute", -.34, .02, .16, .4, .3, .1); tas(g, "rouille", .36, .04, .12, .3, .3, .1); sac(g, "jute", .02, -.26, .12, .16, .3)
 
 
 def construire(D, id_):

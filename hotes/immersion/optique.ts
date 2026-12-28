@@ -16,7 +16,7 @@ const GRADE = `
  uniform sampler2D plate,zmap;
  uniform vec2 pitch,frustum,clip;
  uniform bool orthographique;
- uniform float scale,wet,clock,rain;
+ uniform float scale,wet,clock,rain,venelle;
  uniform vec2 portrait;
  uniform mat3 toWorld;
  uniform vec3 eye,origine;
@@ -130,6 +130,8 @@ const GRADE = `
    float lum=dot(col,vec3(.2126,.7152,.0722));
    col=mix(vec3(lum),col,.95);
    col*=mix(vec3(.945,1.013,1.08),vec3(1.06,1.025,.965),smoothstep(.015,.42,lum));
+   // Au fond d'une venelle, les creux se noient et ce qui brille ressort.
+   col*=mix(1.,clamp(pow(max(lum,.0005)/.085,.62),.12,1.7),min(1.,1.35*venelle))*mix(vec3(1.),vec3(1.06,.99,.88),venelle);
    vec2 pos=uv-.5;
    col*=1.30*(1.-.49*dot(pos,pos));
    col=(col*(1.93*col+.32))/(col*(1.95*col+1.14)+.297);

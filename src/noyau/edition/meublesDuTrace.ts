@@ -63,6 +63,15 @@ export const retirerLeMeuble = (decors: Decors, id: string): DecorPose[] => deco
   return reste;
 });
 
+/** Les `decors` dont chaque meuble du type `de` prend le type `par`, à son ancre et à son cap ; le seul meuble `id` s'il est dit. */
+export function remplacerLesMeubles(decors: Decors, de: string, par: IdDeDecor, rep: RepereTrace, cat: Catalogue, id?: string): DecorPose[] {
+  return decors.map((d) => {
+    if (d.decor?.id !== de || (id !== undefined && d.id !== id)) return d;
+    const { light: _light, ...reste } = d;
+    return deplacer({ ...reste, decor: { id: par } }, poseDuMeuble(d, rep, cat), rep, cat);
+  });
+}
+
 /** La pose du type `prop` au point `p` du relevé, dos tourné au mur `mur`, et contre lui si son dos en est à moins de `porteeM` ; du côté de `p`, ou de
  *  celui que `contour` enferme quand `p` est dans l'épaisseur du mur. */
 export function poseAdossee(prop: string, p: { x: number; z: number }, niveau: number, { a, b, epaisseur, contour }: Pick<Paroi, 'a' | 'b' | 'epaisseur'> & { contour?: readonly { x: number; y: number }[] }, porteeM: number, cat: Catalogue): PoseDeMeuble {
@@ -77,7 +86,7 @@ export function poseAdossee(prop: string, p: { x: number; z: number }, niveau: n
 const encombrement = (prop: string, cat: Catalogue) => encombrementDuProp(entreeDe('props', prop, cat)!);
 
 /** Le milieu et la normale extérieure de chaque côté de rue, au relevé. */
-function facadesDuTrace(e: Emprise, rep: RepereTrace, niveau: number) {
+export function facadesDuTrace(e: Emprise, rep: RepereTrace, niveau: number) {
   const points = contourAuNiveau(e, niveau, rep.metresPerTile).map(reperesDuReleve(rep).enReleve), sens = Math.sign(aireOrientee(points));
   return points.map((a, i) => {
     const b = points[(i + 1) % points.length], longueur = Math.hypot(b.x - a.x, b.y - a.y);

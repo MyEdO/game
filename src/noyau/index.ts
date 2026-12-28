@@ -585,6 +585,7 @@ export { atelierDuMorceau, reunirLeBati, sceneDuVolume, type BatiDUnMorceau } fr
 export { morceauxDuBati, type MorceauDeBati } from './monde/bati/morceaux';
 export { empreinteDuBati, lireLeReleve, type ReleveServi } from './monde/bati/releve';
 export type { DessinDeMorceau } from './monde/bati/dessinsServis';
+export { MOTIF_DE_LOQUE_M } from './monde/bati/loques';
 export { axeDuPortail } from './monde/bati/clotures';
 export { maisonsConfondues } from './monde/batiment/verifications';
 export type { Conduit } from './monde/bati/cheminees';
@@ -736,8 +737,17 @@ export { valeurNeuveDe, variantesAChoisir } from './valeursNeuves';
 export { type CheminsOfferts, type RefusDeValeur, type Segment } from './edition/formulaire';
 export { empriseNeuve, ecritureDEmprise, formulaireDEmprise, libellesDesAjouts, monteeDEmprise } from './edition/formulaireDEmprise';
 export { batimentsDeLEmpriseRenommee, batimentsSansLEmprise, ecritureDeBatiment, formulaireDeBatiment, idsDuBatiment } from './edition/formulaireDeBatiment';
-export { interieurDuTrace } from './edition/interieurDuTrace';
-export { contourDuMeuble, fixerEnFacade, poseAdossee, poseDuMeuble, poserLeMeuble, retirerLeMeuble, surelevationMaximale } from './edition/meublesDuTrace';
+export { interieurDuTrace, memeDedans } from './edition/interieurDuTrace';
+export {
+  contourDuMeuble,
+  fixerEnFacade,
+  poseAdossee,
+  poseDuMeuble,
+  poserLeMeuble,
+  remplacerLesMeubles,
+  retirerLeMeuble,
+  surelevationMaximale,
+} from './edition/meublesDuTrace';
 export { vignetteDuTrace } from './edition/vignetteDuTrace';
 export {
   atelierIdentifiable,

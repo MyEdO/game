@@ -40,7 +40,7 @@ export function emprisesDe(etat: Etat): Emprise[] {
 }
 /** Les bâtiments habités de tous les secteurs de `etat`. */
 export const batimentsDe = (etat: Etat): Batiment[] => etat.secteurs.flatMap((s) => s.batiments ?? []);
-const SANS_DECOR: readonly Decor[] = [];
+const SANS_SECTEUR = { emprises: [], decors: [] };
 /** Le secteur `secteur` et ses seuls bâtiments `batiments`. */
 function avecBatiments(secteur: SecteurTrace, batiments: Batiment[]): SecteurTrace {
   const suite: SecteurTrace = { ...secteur, batiments };
@@ -2030,7 +2030,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   const interieur = monterLInterieur({
     cadre, repere, catalogue: options.catalogue, trace: options.trace, formulaire: options.formulaire, dessins: dessinsDuFormulaire,
     emprises: () => emprisesDe(etat), batiments: () => batimentsDe(etat), ecrire: ecrireLeBatiment, tenter,
-    decors: (b) => secteurDuBatiment(b)?.decors ?? SANS_DECOR, ecrireLesDecors, estUnDecor: (id) => etat.secteurs.some((s) => s.decors.some((d) => d.id === id)),
+    secteur: (b) => secteurDuBatiment(b) ?? SANS_SECTEUR, ecrireLesDecors, estUnDecor: (id) => etat.secteurs.some((s) => s.decors.some((d) => d.id === id)),
     rafraichir: () => basculer(estDInterieur(mode) && !interieur.actif() ? 'choisir' : mode),
   });
   const accord = () => !(points.length || pans.length) || confirm('Abandonner le tracé en cours ?');

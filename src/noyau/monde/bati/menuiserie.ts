@@ -3,7 +3,9 @@
  * (`windowAt`), porte (`poseDesPortes`), retour étroit (`narrow`), travée de rue (`bay`), rive et pignon (`verge`),
  * écu (`comet`), lanterne murale (`lantern`), enseigne peinte (`fascia`), auvent de bardeaux (`auvent`). Le rôle et l'origine des pièces sont ceux que l'appelant rattache ; `canvasRoof` est injecté comme au POC.
  */
+import { hash32 } from '../../../lib/hash';
 import { type AtelierDeBati, type PointDeBati } from './atelier';
+import { porteEnRuine } from './fenetresEnRuine';
 import type { Plan } from './lot';
 import { poseDesAuvents, poseDesEnseignesPeintes, poseDesLanternes } from './garnitures';
 import { fenetreDuRez, poseDesFenetres, type PoseDeFenetre } from './modelesDeFenetre';
@@ -15,6 +17,10 @@ type RiveTracee = { debut: Onglet; fin: Onglet; planches: boolean };
 
 export interface InjectionDeMenuiserie {
   canvasRoof(x: number, y: number, z: number, w: number, drop: number, reach: number, stripes: number, tint: number): void;
+  /** Le délabrement de la maison `emprise`. */
+  delabrementDe(emprise: string): MaisonMarchande['delabrement'];
+  /** Des barreaux gardent le point (`x`, `y`) du côté en cours. */
+  estGrillee?(x: number, y: number): boolean;
 }
 
 /** Les modèles qu'une maison impose à ses fenêtres et à ses auvents. */
@@ -25,6 +31,8 @@ export interface Menuiserie {
   fenetreCintree: PoseDeFenetre;
   vitrail: ReturnType<typeof poseDesFenetres>['vitrail'];
   porteDeFacade: ReturnType<typeof poseDesPortes>;
+  /** La porte que la façade tire au sort, telle que le délabrement de la maison la laisse. */
+  porteTiree: ReturnType<typeof poseDesPortes>;
   /** D'une maison à ossature de bois, `narrow` et `bay` ne posent que le rez-de-chaussée : sa porte, sa fenêtre, son étal. `porte` impose la porte. */
   narrow(w: number, story: number, floors: number, h: number, seed: number, modeles?: ModelesDuLogis, porte?: boolean): void;
   /** `toile` faux : sans le bloc d'auvent de boutique (toile, chevrons, aisseliers, lisse), quand le côté porte un `auvent`. */
@@ -52,13 +60,17 @@ export function baieDePignon(profil: readonly { p: Plan; y: number }[], j: numbe
   if (hauteur >= 0.5) return { largeur, bas, hauteur };
 }
 
-export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenuiserie): Menuiserie {
+export function joinery(atelier: AtelierDeBati, { canvasRoof, delabrementDe, estGrillee }: InjectionDeMenuiserie): Menuiserie {
   const { box, face, panel } = atelier;
   const PI = Math.PI, { sin, cos, hypot } = Math;
   const wood = 0x875b3e, dark = 0x523726, pale = 0xc6ac88, iron = 0x55493e, gold = 0xc28b46;
   const sides = [-1, 1];
   const porteDeFacade = poseDesPortes(atelier);
-  const { windowAt, fenetreCintree, vitreCintree, vitrail } = poseDesFenetres(atelier);
+  const porteTiree: typeof porteDeFacade = (modele, porte) => {
+    const degre = delabrementDe(atelier.emprise);
+    return porteDeFacade(degre ? porteEnRuine(degre, modele, hash32(atelier.emprise, Math.round(porte.x * 20))) : modele, porte);
+  };
+  const { windowAt, fenetreCintree, vitreCintree, vitrail } = poseDesFenetres(atelier, delabrementDe, estGrillee);
   const lantern = poseDesLanternes(atelier), fascia = poseDesEnseignesPeintes(atelier), auvent = poseDesAuvents(atelier);
   const rod = (a: PointDeBati, b: PointDeBati, w: number, d: number, color = wood, mat = 'ash') => atelier.rod(a, b, w, d, color, mat);
 
@@ -100,7 +112,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
     const half = w * 0.5 - 0.096;
     const hasDoor = porte ?? (w > 3.01 && seed % 3 === 0);
     if (!ossatureBois) box(0, 0.224, 0.056, w - 0.04, 0.448, 0.184, 'stone', pale);
-    if (hasDoor) porteDeFacade(seed % 2 ? 'coupee' : 'linteau', { x: 0, z: 0.09, largeur: 1.16, hauteur: 2.1, pierre: pale, bois: colour });
+    if (hasDoor) porteTiree(seed % 2 ? 'coupee' : 'linteau', { x: 0, z: 0.09, largeur: 1.16, hauteur: 2.1, pierre: pale, bois: colour });
     else if (w > 2.31) windowAt(0, 1.653, 0.095, Math.min(w * 0.425, 1.51), 1.102, colour, seed, undefined, fenetreDuRez(fenetres));
     if (ossatureBois) return;
     for (const s of sides) box(s * half, h / 2, 0.095, 0.135, h, 0.203, 'ash', timber);
@@ -137,7 +149,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
       box(x, H * 0.5, 0.063, w - 0.012, H, 0.107, wall, 0xc9b79e, wall === 'clay' ? 2.97 : 3.794);
       box(x, 0.238, 0.09, w - 0.018, 0.448, 0.244, 'stone', 0x908371, 1.94);
     }
-    porteDeFacade(shop ? 'vitree' : (['linteau', 'cintree', 'coupee'] as const)[seed % 3], { x: door, z: 0.125, largeur: 2 * dw, hauteur: 2.2, pierre: 0xc9b89d, bois: paint });
+    porteTiree(shop ? 'vitree' : (['linteau', 'cintree', 'coupee'] as const)[seed % 3], { x: door, z: 0.125, largeur: 2 * dw, hauteur: 2.2, pierre: 0xc9b89d, bois: paint });
     const model = seed % 4;
     if (model === 1 && shop) {
       box(wx, 1.603, 0.238, glassW + 0.241, 1.794, 0.49, 'ash', post);
@@ -406,5 +418,5 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
     if (!sansFenetres) windowAt(x, sill + wh * 0.5, offset + 0.068, wid, wh, 0x694932, seed, seed % 3 === 1 && span > wid + 0.25 ? 'ouverts' : undefined, fenetres);
   }
 
-  return { windowAt, fenetreCintree, vitrail, porteDeFacade, narrow, bay, verge, comet, lantern, auvent, fascia };
+  return { windowAt, fenetreCintree, vitrail, porteDeFacade, porteTiree, narrow, bay, verge, comet, lantern, auvent, fascia };
 }

@@ -325,6 +325,37 @@ export function poseDesPortes(atelier: AtelierDeBati) {
         hoop(x + r - 0.13, 1.0, z + 0.13, 0.06, 0x8a6b45, 0.014);
       },
     },
+    defoncee: {
+      dormant(porte) {
+        const { x, z, largeur, hauteur, bois } = porte, r = largeur / 2, gris = patine(bois, 0.8);
+        rod([x - r - 0.09, 0, z + 0.1], [x - r - 0.05, hauteur + 0.14, z + 0.1], 0.14, 0.18, gris, 'oak');
+        // Le montant de la serrure, éclaté à hauteur de main.
+        rod([x + r + 0.06, 0, z + 0.1], [x + r + 0.07, 0.86, z + 0.1], 0.13, 0.17, patine(bois, 0.95), 'oak');
+        rod([x + r + 0.12, 0.8, z + 0.13], [x + r + 0.05, 1.32, z + 0.07], 0.06, 0.12, patine(bois, 1.3), 'worn');
+        rod([x + r + 0.08, 1.2, z + 0.1], [x + r + 0.05, hauteur + 0.1, z + 0.1], 0.13, 0.17, patine(bois, 0.9), 'oak');
+        rod([x - r - 0.28, hauteur + 0.12, z + 0.13], [x + r + 0.24, hauteur + 0.03, z + 0.13], 0.15, 0.22, gris, 'oak');
+        box(x - 0.04, 0.02, z + 0.3, largeur + 0.1, 0.07, 0.4, 'worn', patine(bois, 0.7));
+      },
+      battant(porte) {
+        const { x, z, largeur, hauteur, bois } = porte, r = largeur / 2, n = 6, pas = largeur / n, chute = 0.07;
+        /** Le bas et le haut de ce qui reste de chaque planche : enfoncées du pied et du poing. */
+        const restes: readonly (readonly [number, number])[][] = [[[0.05, 0.98]], [[0.03, 0.96]], [[0.3, 0.99]], [[0.02, 0.19], [0.62, 0.95]], [[0.04, 0.3], [0.71, 0.93]], [[0.02, 0.88]]];
+        restes.forEach((parts, i) => parts.forEach(([a, b]) => {
+          const u = x - r + pas * (i + 0.5), affaisse = (chute * i) / n, ton = patine(bois, 0.75 + 0.35 * Math.abs(sin(i * 5.1)));
+          const [bas, haut] = [Math.max(0.02, hauteur * a - affaisse), hauteur * b - 0.03 - affaisse];
+          rod([u, bas, z + PLANCHES_M], [u + 0.012 * sin(i * 3), haut, z + PLANCHES_M], pas - 0.014, 0.034, ton, 'worn');
+          // Les éclats du bois rompu.
+          for (const [v, vers] of [[bas, -1], [haut, 1]]) if (v > 0.2 && v < hauteur * 0.9) for (let k = 0; k < 3; k++) {
+            const c = u - pas / 2 + 0.01 + ((pas - 0.02) * k) / 3, d = c + (pas - 0.02) / 3;
+            face('worn', patine(ton, 1.35), [[c, v, z + PLANCHES_M + 0.016], [d, v, z + PLANCHES_M + 0.016], [(c + d) / 2 + 0.02 * sin(k * 9 + i), v + vers * (0.05 + 0.13 * Math.abs(sin(k * 4 + i * 2))), z + PLANCHES_M + 0.03]], 0.03, 0.1);
+          }
+        }));
+        rod([x - r + 0.02, hauteur - 0.34, z + 0.138], [x + r - 0.05, hauteur - 0.34 - chute, z + 0.138], 0.13, 0.036, patine(bois, 0.7), 'worn');
+        rod([x - r + 0.02, 0.4, z + 0.138], [x + 0.02, 0.4 - chute / 2, z + 0.138], 0.13, 0.036, patine(bois, 0.85), 'worn');
+        rod([x + r * 0.2, 0.62, z + 0.15], [x + r * 0.55, 0.05, z + 0.24], 0.12, 0.03, patine(bois, 1.1), 'worn');
+        for (const y of [0.4, hauteur - 0.34]) box(x - r + 0.07, y, z + 0.165, 0.2, 0.06, 0.02, 'iron', FER);
+      },
+    },
   };
 
   return function poser(modele: ModeleDePorte, porte: PorteAPoser) {

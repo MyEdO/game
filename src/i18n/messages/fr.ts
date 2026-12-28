@@ -1857,6 +1857,7 @@ export const fr = {
   'bati.signalement.niveau-sans-piece': 'Le niveau {niveau} de l’emprise « {emprise} » n’a aucune pièce.',
   'bati.signalement.sol-sans-piece': 'Au niveau {niveau}, {aire} mètres carrés de sol ne sont à aucune pièce.',
   'bati.signalement.comble-sans-escalier': 'Aucun escalier n’atteint le comble : tracez une volée.',
+  'bati.signalement.ajouts-chez-le-voisin': 'Dans « {voisin} », où personne ne les voit : {rangs}. Retirez-les ou changez-les de côté.',
   'bati.signalement.etage-sans-escalier': 'Aucun escalier n’atteint l’étage {niveau} : tracez une volée.',
   'bati.faite.hors-de-la-maison': 'Le faîte doit traverser l’intérieur de la maison.',
   'bati.faite.pignon-impossible': 'Pour ce contour, tracez les pans séparément ou déplacez le faîte.',

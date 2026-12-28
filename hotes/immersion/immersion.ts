@@ -6,7 +6,7 @@
  * le ciel, l'horloge et la passe de dessin par `lens`, sauf sous la lumière de contrôle.
  */
 import {
-  ACESFilmicToneMapping, AgXToneMapping, AlwaysDepth, Box3, BufferAttribute, BufferGeometry, CineonToneMapping, DoubleSide, Euler, Group, HemisphereLight, InstancedMesh, type Material, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoToneMapping,
+  ACESFilmicToneMapping, AgXToneMapping, AlwaysDepth, Box3, BufferAttribute, BufferGeometry, CineonToneMapping, Color, DoubleSide, Euler, Group, HemisphereLight, InstancedMesh, type Material, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoToneMapping,
   type Object3D, PerspectiveCamera, Quaternion, Scene, SRGBColorSpace, TextureLoader, type ToneMapping, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -83,7 +83,7 @@ import { maillageDesTouffes, touffesAuPiedDesMurs } from './herbes';
 import { poseDUneCoque, posesDesVehicules } from './vehicules';
 import { armerLesAscenseurs, armerLesBarques, suivreLesNavettes } from './passeurs';
 import { eclairer, ENERGIE_EN_THREE, LOIN_DE_L_OEIL, PRES_DE_L_OEIL, type Abri } from './lumiere';
-import { imagesDuKit, imagesDuVolume, matiereDuKit, matiereDuVolume, texturesDEmblemes, texturesServies } from './matieres';
+import { imagesDuKit, imagesDuVolume, matiereDuKit, matiereDuVolume, texturesDEmblemes, texturesServies, salir } from './matieres';
 import { geometrieDuMaillage, ouvrirLeSol } from './monde';
 import { maillageDuLot } from './lotDuBati';
 import { type DecorSuivi, suivreLaPortee, suivreLesDecors } from './portee';
@@ -91,6 +91,7 @@ import { NATURES, prairie } from './prairie';
 import { lens } from './optique';
 import { poserLesPortes, type EtatDesPortes, type Passant } from './portes';
 import { suivreLesEscaliers } from './escaliers';
+import { suivreLEncaissement } from './encaissement';
 import { allumerLesFeux, selonSesFlammes } from './feux';
 import { brulerLesFoyers, eclairerLaMatiere, foyersDuModele, foyersPoses, type FoyerPose } from './flammes';
 import { hauteurDeLOeil, menerLOeil, poseDeLaVue, type VueDeLOeil } from './oeil';
@@ -133,7 +134,7 @@ export interface Servis {
 /** Les réglages de l'image : sa courbe (`COURBES`), sa finesse (pixels de l'écran par pixel CSS), et la lumière
  *  neutre de contrôle (une ambiante blanche qui rend chaque albédo tel quel, sans soleil, ciel, brume ni ombre) ;
  *  `depart`, la case ou l'arrivée d'où la ville se dessine, et `actionnerLaPorte`, ce que joue le visiteur debout en `pied` sur une porte : le refus à lui dire, `null` jouée. */
-export interface Reglages { courbe: keyof typeof COURBES; finesse: (largeur: number, hauteur: number) => number; controle: boolean; depart: VueDeLOeil['case'] | AdresseDeVille['arrivee']; apercu?: boolean; actionnerLaPorte?: (porte: PorteDuBati, pied: Pt) => string | null }
+export interface Reglages { courbe: keyof typeof COURBES; finesse: (largeur: number, hauteur: number) => number; controle: boolean; depart: VueDeLOeil['case'] | AdresseDeVille['arrivee']; apercu?: boolean; /** L'heure et le temps qu'il fait, à défaut ceux de la partie. */ climat?: () => InstantDuCiel; actionnerLaPorte?: (porte: PorteDuBati, pied: Pt) => string | null }
 
 /** L'immersion montée : son rendu, sa scène et son œil three, le dessin d'une image, l'œil posé à une vue (sa place,
  *  son regard, son champ et sa hauteur au-dessus du sol, gardée à la marche), et son démontage. */
@@ -167,6 +168,8 @@ const SOUS_LA_COUPE_M = 0.01;
 
 /** Les quartiers dont le dessin se lit à la fois : le réseau de l'un pendant que l'autre se déplie. */
 const LECTURES = 6;
+/** La part de leur éclat que donnent les feux du dehors en plein jour, sous une pluie battante. */
+const JOUR_DE_PLUIE = 0.75;
 
 /** Le champ de vision vertical de l'œil, en degrés (`Monde.tscn`, nœud `Oeil`), sous une vue qui n'en porte pas. */
 const CHAMP_DE_L_OEIL = 75;
@@ -176,7 +179,6 @@ interface Ville {
   habitants?: Habitant[];
   adresses: readonly AdresseDeVille[];
   signal: AbortSignal;
-  climat: () => InstantDuCiel;
   service?: ServiceDeVisite;
   auPoste?: PresenceAuPoste;
 }
@@ -212,7 +214,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   const scene3d = etat.scene!;
   const cat = etat.catalogue;
   const meteo = meteoDuLieu(etat);
-  const instantFixe = ville ? undefined : { minute: etat.gameTime % MINUTES_PER_DAY, fx: fxDuLieu(meteo, cat) };
+  const instantFixe = { minute: etat.gameTime % MINUTES_PER_DAY, fx: fxDuLieu(meteo, cat) }, instantDuCiel = reglages.climat ?? (() => instantFixe);
   const sceneDuVolume = sceneSansLeBati(scene3d);
   const respirer = respiration(ville?.signal);
   const mpc = sceneMetresPerTile(scene3d);
@@ -249,6 +251,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     origine: scene3d.origineDuReleve ?? { x: 0, z: 0 },
     contours: rez.map((contour) => contour.map((p) => ({ x: p.x * mpc, z: p.y * mpc }))),
   };
+  const encaissement = suivreLEncaissement((scene3d.emprises ?? []).map((e, i) => ({ contour: milieu.contours[i], hautM: e.batisseur && 'h' in e.batisseur ? e.batisseur.h : 0 })));
   const matieres = new Map<string, Promise<Material>>();
   const matiere = (nom: string) => matieres.get(nom) ?? matieres.set(nom, matiereDuVolume(nom, imagesDuVolume(nom, servis.fichiers), lire, milieu)).get(nom)!;
   const monde = new Group();
@@ -256,7 +259,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   const [{ batiment, dessins }, aretes, { decors, decorsServis }, eauDuReleve, flotte, panorama] = await Promise.all([
     lireLeBati(),
     aretesPosees(aretesDeLaScene(sceneDuVolume, cat), mpc, servis),
-    decorsPoses(posesDesDecors(sceneDuVolume, cat, scene3d.emprises), currentSeason(etat.gameTime, cat), mpc, servis, abriDe, sourcesPosees),
+    decorsPoses(posesDesDecors(sceneDuVolume, cat, scene3d.emprises), currentSeason(etat.gameTime, cat), mpc, servis, abriDe, sourcesPosees, pauvreteDe(scene3d.emprises ?? [], mpc)),
     releve && !reglages.apercu ? lireAuReleve<EauDuReleve>(`${releve}/eau.json`, ville?.signal) : undefined,
     ville && !reglages.apercu ? chargerLaFlotte(ville, cat, servis) : undefined,
     reglages.controle ? undefined : chargeur.loadAsync(`${servis.textures}/sky.png`),
@@ -389,7 +392,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   const placeDuFeu = ({ x, y, hM }: SourceDeLumiere) => new Vector3(x * mpc, hM + altitudeA(x * mpc, y * mpc, hM), y * mpc);
   const foyers: FoyerPose[] = [
     ...decors.flatMap((g) => (g.couleurDuFeu ? foyersPoses(foyersDuModele(g.racine), g.poses, g.abrite === true, g.couleurDuFeu) : [])),
-    ...feuxDesRues.map((s): FoyerPose => ({ place: placeDuFeu(s), couleur: s.couleur, abrite: false, ...(s.visuel === 'feu' ? { genre: 'feu', largeurM: 0.5 } : { genre: 'lampe', largeurM: 0.3 }) })),
+    ...feuxDesRues.map((s): FoyerPose => ({ place: placeDuFeu(s), couleur: s.couleur, abrite: abriDe(s, s.hM) !== 'ciel', ...(s.visuel === 'feu' ? { genre: 'feu', largeurM: 0.5 } : s.visuel === 'flammeche' ? { genre: 'flammeche', largeurM: 0.04 } : { genre: 'lampe', largeurM: 0.3 }) })),
   ];
   const tampon = new Vector2();
   const flammes = foyers.length ? brulerLesFoyers(scene, foyers) : undefined;
@@ -456,7 +459,6 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     rendu.shadowMap.needsUpdate = true;
     aDessiner = true;
   }
-  const instantDuCiel = () => ville ? ville.climat() : instantFixe!;
   function elever() {
     porteur.position.y = survol ? 0 : altitudeA(camera.position.x, camera.position.z, camera.position.y - oeilDuVisiteurM);
     porteur.updateMatrixWorld();
@@ -475,9 +477,9 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     montrerLesProches();
     if (ciel) {
       const instant = instantDuCiel(), abri = abriDe({ x: camera.position.x / mpc, y: camera.position.z / mpc }, camera.position.y);
-      ciel.actualiser(camera, instant, abri);
+      ciel.actualiser(camera, instant, abri, encaissement(camera.position.x, camera.position.z, camera.position.y));
       averses?.actualiser(camera, instant);
-      feux?.actualiser(camera.getWorldPosition(new Vector3()), camera.getWorldDirection(new Vector3()), camera.position.y - oeilDuVisiteurM, abri !== 'ciel', Math.max(0, milieu.atmosphere.night.value - 0.16));
+      feux?.actualiser(camera.getWorldPosition(new Vector3()), camera.getWorldDirection(new Vector3()), camera.position.y - oeilDuVisiteurM, abri !== 'ciel', Math.max(0, milieu.atmosphere.night.value - 0.16, JOUR_DE_PLUIE * milieu.atmosphere.rain.value));
     }
     peindre();
   }
@@ -527,15 +529,12 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     else {
       ciel = eclairer(scene, rendu, milieu.atmosphere, panorama, origine, eau, soleilA);
       averses = precipitations(scene, rendu, ensemble, milieu.atmosphere);
-      const feuDe = (source: SourceDeLumiere, abrite: boolean) => {
+      const feuDe = (source: SourceDeLumiere) => {
         const { x, y, hM, couleur, energie, rayonCases } = source;
         const sol = paresseux({ cote: () => espace.solSous({ x, y }, hM) ?? 0 });
-        return selonSesFlammes({ place: placeDuFeu(source), couleur, energie, porteeM: rayonCases * mpc, abrite, solM: () => sol.cote }, foyers);
+        return selonSesFlammes({ place: placeDuFeu(source), couleur, energie, porteeM: rayonCases * mpc, abrite: abriDe(source, hM) !== 'ciel', solM: () => sol.cote }, foyers);
       };
-      feux = allumerLesFeux(scene, [
-        ...feuxDesRues.map((f) => feuDe(f, false)),
-        ...sourcesPosees.map((s) => feuDe(s, abriDe(s, s.hM) !== 'ciel')),
-      ]);
+      feux = allumerLesFeux(scene, [...feuxDesRues, ...sourcesPosees].map(feuDe));
       for (const m of refletantes) m.envMap = ciel.reflets;
     }
     const enCases = (x: number, z: number) => enScene({ x, y: z });
@@ -580,7 +579,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
         battants?.indiquer(etages?.auRez());
         navettes?.indiquer(etages?.auRez());
       }
-      if (!aDessiner && !mouvement && !rotation && !fumer && !flammes && !survol && !ville && !(averses && instantFixe?.fx.temps?.precip)) return;
+      if (!aDessiner && !mouvement && !rotation && !fumer && !flammes && !survol && !reglages.climat && !(averses && instantFixe.fx.temps?.precip)) return;
       fumer?.(t, camera.position.x, camera.position.z);
       flammes?.animer(t, milieu.atmosphere.night.value, rendu.getDrawingBufferSize(tampon).y);
       dessiner();
@@ -753,7 +752,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
         return !espace.regard({ ...enVille(de), h: cote(de) }, { ...enVille(vers), cotes: [cote(vers)] }).blocked;
       }
       void installerLesHabitants(racine, camera, foule, ville.base, vie.signal, {
-        cat, origine, adresses, habitants: ville.habitants, minute: () => ville.climat().minute, service: ville.service, auPoste: ville.auPoste,
+        cat, origine, adresses, habitants: ville.habitants, minute: () => instantDuCiel().minute, service: ville.service, auPoste: ville.auPoste,
         libre: (x, z) => horsDuVisiteur(x, z) && libreEnMetres(x, z), arriveeLibre, seuils,
         stationnement: (x, z) => {
           const point = { x, y: z };
@@ -803,18 +802,30 @@ export interface GroupeDePoses {
   couleurDuFeu?: string;
   /** Sous un toit : le ciel ne se mire pas dans l'eau du décor. */
   abrite?: boolean;
+  /** Chez une maison délabrée : ses matières ont noirci comme elle. */
+  vieilli?: boolean;
   vehicules?: { id: string; definition: string }[];
 }
 
+/** Vrai d'un point, en cases, sous une maison très délabrée ou devant elle. */
+function pauvreteDe(emprises: NonNullable<NonNullable<Jeu['scene']>['emprises']>, mpc: number): (p: Pt) => boolean {
+  const devant = 3 / mpc, maisons = emprises.flatMap((e) => (e.batisseur?.type === 'maisonMarchande' && e.batisseur.delabrement === 'forte' ? [{ contour: e.contour, boite: boiteDe(e.contour) }] : []));
+  return (p) => maisons.some(({ contour, boite: { x0, x1, y0, y1 } }) => p.x > x0 - devant && p.x < x1 + devant && p.y > y0 - devant && p.y < y1 + devant
+    && (dansLeContour(p, contour) || contour.some((a, i) => carreDeLaDistanceAuSegment(p, a, contour[(i + 1) % contour.length]) < devant * devant)));
+}
+
+/** Ce que la crasse et la fumée laissent de la couleur d'un décor vieilli. */
+const VIEILLI = new Color(0.46, 0.42, 0.38);
+
 /** Un décor rigide garde le repère du GLB. Son origine est l'ancre de sa recette au pied du décor. */
-async function decorsPoses(posesDuMonde: readonly PoseDeDecor[], saison: ReturnType<typeof currentSeason>, mpc: number, servis: Servis, abriDe: (p: Pt, hM: number) => Abri, sources: readonly SourceDeLumiere[]) {
+async function decorsPoses(posesDuMonde: readonly PoseDeDecor[], saison: ReturnType<typeof currentSeason>, mpc: number, servis: Servis, abriDe: (p: Pt, hM: number) => Abri, sources: readonly SourceDeLumiere[], pauvre: (p: Pt) => boolean) {
   const couleurs = new Map(sources.map((s) => [s.cle, s.couleur]));
-  const parProp = new Map<string, Map<string, Pick<GroupeDePoses, 'couleurDuFeu' | 'abrite' | 'poses'>>>();
+  const parProp = new Map<string, Map<string, Pick<GroupeDePoses, 'couleurDuFeu' | 'abrite' | 'vieilli' | 'poses'>>>();
   for (const { prop, ancre, piedM, cap, biaisDeg, echelle = 1, luminaire, entId } of posesDuMonde) {
     if (!servis.decors.has(prop)) continue;
     const etats = parProp.get(prop) ?? parProp.set(prop, new Map()).get(prop)!;
     const couleurDuFeu = luminaire && entId !== undefined ? couleurs.get(`posee/${entId}`) : undefined;
-    const etat = { couleurDuFeu, abrite: abriDe(ancre, piedM) !== 'ciel' }, cle = JSON.stringify(etat);
+    const etat = { couleurDuFeu, abrite: abriDe(ancre, piedM) !== 'ciel', vieilli: pauvre(ancre) }, cle = JSON.stringify(etat);
     const { poses } = etats.get(cle) ?? etats.set(cle, { ...etat, poses: [] }).get(cle)!;
     poses.push(new Matrix4().makeRotationY(-angleDuDecor({ facing: cap, biaisDeg })).scale(new Vector3(echelle, echelle, echelle)).setPosition(ancre.x * mpc, piedM, ancre.y * mpc));
   }
@@ -904,7 +915,7 @@ export async function instancier(monde: Group, groupes: GroupeDePoses[], fichier
 const MIROIR = 0.3;
 
 /** Les matières du manifeste, recolorées par arête ou par saison. Les décors gardent leurs UV ou reçoivent un motif métrique. */
-async function peindre({ racine, surfaces, arete, palette, caches, couleurDuFeu, abrite }: GroupeDePoses, fichiers: ReadonlySet<string>, lire: ReturnType<typeof texturesServies>) {
+async function peindre({ racine, surfaces, arete, palette, caches, couleurDuFeu, abrite, vieilli }: GroupeDePoses, fichiers: ReadonlySet<string>, lire: ReturnType<typeof texturesServies>) {
   const piece = racine.clone();
   const garde = arete?.garde;
   const parNom = new Map(surfaces.map((s) => [s.nom, s]));
@@ -938,6 +949,10 @@ async function peindre({ racine, surfaces, arete, palette, caches, couleurDuFeu,
       else if (abrite && peinte.roughness < MIROIR) {
         peinte.envMapIntensity = 0.1;
         refletantes.push(peinte);
+      }
+      if (vieilli && !emissifs.has(m)) {
+        peinte.color.multiply(VIEILLI);
+        salir(peinte);
       }
       if (emissifs.has(m)) eclairerLaMatiere(peinte, couleurDuFeu, ENERGIE_EN_THREE);
       return peinte;

@@ -1,5 +1,5 @@
 import type { Emprise } from '../scene';
-import { atelierDeBati, flush, patine, type AtelierDeBati } from './atelier';
+import { atelierDeBati, flush, patine, type AtelierDeBati, type UsureDuBati } from './atelier';
 import { couleur } from './lot';
 import { menuiserieDeVantail } from './modelesDePorte';
 import type { ModeleDePortail } from '../../../data/schemas/grammaire/bati';
@@ -104,9 +104,10 @@ export function vantailDeGrille(largeur: number, hauteur: number, teinte: number
 }
 
 /** Vantail gauche centré, axe des gonds en −largeur/2 et rue en +Z. */
-export function vantailDuPortail(largeur: number, hauteur: number, teinte: number, modele: ModeleDePortail = 'lames') {
+export function vantailDuPortail(largeur: number, hauteur: number, teinte: number, modele: ModeleDePortail = 'lames', usure?: UsureDuBati) {
   const a = atelierDeBati();
   VANTAUX[modele](a, largeur, hauteur, teinte);
+  for (const p of a.pieces) p.usure = usure;
   return flush(a.pieces, { x: 0, z: 0 });
 }
 

@@ -341,6 +341,9 @@ async function capturer(p, mode, sortie, nom, premier) {
   await (mode === 'grille' ? p.locator('.ae-plan') : p).screenshot({ path: join(sortie, `${nom}.jpg`), quality: 96, timeout: 65000 });
 }
 
+/** Ce qu'un geste attend d'un bouton ou d'un champ avant d'être refusé, en ms. */
+const ATTENTE_D_UN_GESTE_MS = 9000;
+
 async function principal() {
   const { values: o, positionals: [chemin] } = parseArgs({
     allowPositionals: true,
@@ -369,6 +372,7 @@ async function principal() {
     }
     navigateur = o.navigateur ? await chromium.launch({ headless: true, executablePath: o.navigateur }) : await lancerLeNavigateurEpingle({ headless: true });
     const p = await navigateur.newPage({ viewport: { width: 1540, height: lot.cadrage.hauteur } });
+    p.setDefaultTimeout(ATTENTE_D_UN_GESTE_MS);
     p.on('pageerror', (e) => console.log(e.message.slice(0, 600)));
     p.on('dialog', (d) => d.accept());
     let cadre = false;
@@ -399,7 +403,7 @@ async function principal() {
           console.log(g.ligne);
         } catch (e) {
           if (!o.continuer) throw e;
-          refuses.push(e.message);
+          refuses.push(e.message.replace(/\nCall log:[\s\S]*/, ''));
           await p.keyboard.press('Escape');
         }
         continue;

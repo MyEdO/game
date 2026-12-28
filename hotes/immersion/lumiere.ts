@@ -141,10 +141,12 @@ export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosph
 
   return {
     reflets,
-    actualiser(camera: PerspectiveCamera, instant: InstantDuCiel, abri: Abri = 'ciel') {
+    /** `ouverture` : la part du ciel que les maisons d'alentour laissent à l'œil qui est dehors. */
+    actualiser(camera: PerspectiveCamera, instant: InstantDuCiel, abri: Abri = 'ciel', ouverture = 1) {
       actualiserLeTemps(instant);
       const [deJour, deNuit] = CIEL_SELON_L_ABRI[abri], maintenant = performance.now(), nuit = MathUtils.clamp(atmosphere.night.value - 0.16, 0, 1);
-      partDuCiel += (MathUtils.lerp(deJour, deNuit, nuit) - partDuCiel) * Math.min(1, PAR_SECONDE * (maintenant - avant) / 1000);
+      partDuCiel += (MathUtils.lerp(deJour, deNuit, nuit) * (abri === 'ciel' ? ouverture : 1) - partDuCiel) * Math.min(1, PAR_SECONDE * (maintenant - avant) / 1000);
+      atmosphere.venelle.value += ((abri === 'ciel' ? 1 - ouverture : 0) - atmosphere.venelle.value) * Math.min(1, PAR_SECONDE * (maintenant - avant) / 1000);
       avant = maintenant;
       scene.environmentIntensity = pleinCiel.reflets * partDuCiel;
       hemi.intensity = pleinCiel.hemi * partDuCiel;

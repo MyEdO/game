@@ -7,6 +7,7 @@ import type { Emprise, Scene } from '../scene';
 import earcut from 'earcut';
 import { encombrementDePorte } from '../../../data/schemas/grammaire/encombrementDesAjouts';
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
+import { hash32, seedStream } from '../../../lib/hash';
 import { contourRecule } from '../../../geometry/contour';
 import { appliquer, type OpDAngle } from './angles';
 import { atelierDeBati, type AtelierDeBati, parer, patine, type PointDeBati } from './atelier';
@@ -99,7 +100,7 @@ export function panDeBois(atelier: AtelierDeBati, maison: MaisonMarchande, longu
     return;
   }
   const montant = dedans ? 0.11 : 0.22, profondeur = dedans ? 0.085 : 0.17;
-  const travees = Math.max(1, Math.round(longueur / 2.5));
+  const ruine = !dedans && maison.delabrement, de = seedStream(hash32('pans', Math.round(100 * longueur), Math.round(100 * bas), maison.enduit)), travees = Math.max(1, Math.round(longueur / (ruine ? 1.45 : 2.5)));
   const reserves: Plan[] = [];
   for (const ajout of ajouts) {
     if (tranche && 'y' in ajout && (ajout.y < bas || ajout.y >= h)) continue;
@@ -114,7 +115,18 @@ export function panDeBois(atelier: AtelierDeBati, maison: MaisonMarchande, longu
   for (let k = 0; k < travees; k++) {
     const u = longueur * k / travees;
     if (k && reserves.some(([g, d]) => u > g - montant / 2 && u < d + montant / 2)) continue;
-    box(u, (pied + h) / 2, 0, montant, h - pied, montant, 'oak', 0x795335);
+    if (ruine) atelier.rod([u + (k ? 0.13 * (de() - 0.5) : 0), pied, 0], [u + (k ? 0.13 * (de() - 0.5) : 0), h, 0], montant * (0.75 + 0.3 * de()), montant * (0.9 + 0.3 * de()), patine(0x795335, 0.65 + 0.5 * de()), 'oak');
+    else box(u, (pied + h) / 2, 0, montant, h - pied, montant, 'oak', 0x795335);
+  }
+  // Les écharpes d'une vieille maison, posées comme elles venaient.
+  if (ruine) for (let y = pied; y < h - 1.2; y = maison.story * (Math.floor(y / maison.story + 1e-6) + 1)) {
+    const haut = Math.min(h, y + maison.story) - 0.1;
+    for (let k = 0; k < travees; k++) {
+      const [u, v] = [k, k + 1].map((i) => (longueur * i) / travees), sens = de() < 0.5;
+      if (de() > 0.42 || reserves.some(([g, d]) => v > g && u < d)) continue;
+      const pas = 0.35 * de() * (haut - y);
+      atelier.rod([sens ? u : v, y + pas, 0.01], [sens ? v : u, haut, 0.01], 0.13 + 0.06 * de(), 0.17, patine(0x6a4a32, 0.65 + 0.5 * de()), 'oak');
+    }
   }
   const lisse = (g: number, d: number, y: number, ep: number) => {
     if (d - g > 0.02 && y > pied + ep / 2) box((g + d) / 2, y, 0, d - g, ep, profondeur, 'oak', 0x4a3728);
@@ -421,9 +433,9 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
     return local.pieces.flatMap((pan) => appliquer(pan, trous).fragments.flatMap((morceau) => morceau.faces));
   };
   let versants = ouvrir(comble.versants(tris), percements);
-  if (maison.toitRapiece) {
+  if (maison.toitRapiece || maison.trousDuToit) {
     atelier.rattacher(emprise.id, null, 'habillage');
-    versants = ouvrir(versants, rapiecer(atelier, versants, maison.toitRapiece, i));
+    versants = ouvrir(versants, rapiecer(atelier, versants, maison, i));
   }
   atelier.rattacher(emprise.id, null, 'masse', true);
   if (maison.couverture === 'planchesARecouvrement') {

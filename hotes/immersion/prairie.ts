@@ -22,8 +22,8 @@ import { tirage } from './jardin';
 
 /** Ce qu'un terrain (`terrains.json`) fait pousser et peindre : un pré, un chemin que les roues creusent, une nappe entre ses rives, une terre
  *  battue. */
-export type NatureDuSol = 'pre' | 'chemin' | 'nappe' | 'terre';
-export const NATURES: Readonly<Record<string, NatureDuSol | undefined>> = { herbe: 'pre', route: 'chemin', eau: 'nappe', terre: 'terre' };
+export type NatureDuSol = 'pre' | 'chemin' | 'nappe' | 'terre' | 'boue';
+export const NATURES: Readonly<Record<string, NatureDuSol | undefined>> = { herbe: 'pre', route: 'chemin', eau: 'nappe', terre: 'terre', boue: 'boue' };
 
 /** Les deux couronnes de touffes autour de l'œil : leur maille (m), leur portée (m), leur largeur et leur hauteur (m). */
 const COURONNES = [{ mailleM: 0.42, deM: 0, aM: 28, largeurM: 0.72, hauteurM: 0.62 }, { mailleM: 1.35, deM: 24, aM: 120, largeurM: 2.1, hauteurM: 0.72 }] as const;
@@ -85,7 +85,7 @@ function planteDeLaRive(x: number, z: number, bordM: number, sort: number): Retu
 }
 
 /** Les cailloux : leur maille et leur portée (m), et la chance qu'une maille en porte un, au pré, sur un chemin, sur une rive, sur la terre battue. */
-const CAILLOUX = { mailleM: 0.62, aM: 45, pre: 0.012, chemin: 0.3, nappe: 0.75, terre: 0.05 };
+const CAILLOUX = { mailleM: 0.62, aM: 45, pre: 0.012, chemin: 0.3, nappe: 0.75, terre: 0.05, boue: 0 };
 
 /** La planche des plantes, une par colonne, découpées à l'alpha. */
 function planche(): CanvasTexture {

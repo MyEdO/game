@@ -391,8 +391,12 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     ...tableTotale(['siege-de-la-reine', 'livre-des-rancunes', 'vasque-de-braises', 'pateres-vides', 'banniere-des-harataki', 'gradins-des-reliques', 'pilastre-de-l-ancetre', 'chaise-de-banquet', 'fauteuil-de-hellin', 'grand-candelabre', 'portrait-de-famille', 'banniere-des-karstadt', 'coffre-fort-des-karstadt'], () => ({ ns: [1, 1], eo: [1, 1] })),
     ...tableTotale(['table-de-la-reine', 'vantaux-des-ancetres'], () => ({ ns: [2, 1], eo: [1, 2] })),
     ...tableTotale(['table-de-banquet'], () => ({ ns: [3, 1], eo: [1, 3] })),
+    ...tableTotale(['table-sous-sa-nappe'], () => ({ ns: [2, 1], eo: [1, 2] })),
+    ...tableTotale(['autel-de-khaine', 'haie-du-labyrinthe'], () => ({ ns: [1, 1], eo: [1, 1] })),
+    ...tableTotale(['bassin-aux-nenuphars'], () => ({ ns: [2, 2], eo: [2, 2] })),
+    ...tableTotale(['estrade-d-honneur'], () => ({ ns: [3, 2], eo: [2, 3] })),
     // #7949 — les bas-fonds de Wandiene, à Ubersreik.
-    ...tableTotale(['rechaud-d-argile', 'seau-sous-la-fuite', 'mur-creve', 'ballots-de-hardes', 'natte-rapiecee', 'table-des-resistants'], () => ({ ns: [1, 1], eo: [1, 1] })),
+    ...tableTotale(['rechaud-d-argile', 'seau-sous-la-fuite', 'mur-creve', 'ballots-de-hardes', 'natte-rapiecee', 'table-des-resistants', 'etabli-de-savetier', 'corde-de-souliers', 'baquets-de-ruelle', 'tas-d-ordures'], () => ({ ns: [1, 1], eo: [1, 1] })),
     ...tableTotale(['abri-de-fortune', 'couchettes-de-paille', 'etai-traversant'], () => ({ ns: [2, 1], eo: [1, 2] })),
     // #7949 — l’Imprimerie Engbart, à Ubersreik.
     ...tableTotale(['rames-de-papier', 'presse-a-imprimer', 'casse-de-typographe'], () => ({ ns: [1, 1], eo: [1, 1] })),

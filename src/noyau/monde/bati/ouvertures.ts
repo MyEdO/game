@@ -1,14 +1,16 @@
 import earcut from 'earcut';
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
 import { contourRecule } from '../../../geometry/contour';
+import { hash32 } from '../../../lib/hash';
 import type { Scene } from '../scene';
 import { appliquer, emprisesDuBati, EPS, normaleDehors, planAuNiveau, prismeVertical, type Emprise3, type PlanDeCoupe } from './angles';
 import { LAMBRIS, PAREMENTS, plancherPerce, SOL_DE_PIERRE } from '../batiment/batir';
 import { entrePoints, type PlanDuBatiment, type Point } from '../batiment/plan';
-import { atelierDeBati, BRIS, estUneVitre, FENTE, JOUR, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
+import { atelierDeBati, BRIS, estUneVitre, FENTE, PERCEE, PLAIE, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import { NB_PANS_CINTRE } from './charniere';
 import { escalierEnBois, moitiesDeLaTremie, tremie } from './escalierEnBois';
 import { coteDuPalier, type EscalierDeTour, type EscalierDuBati } from './escaliersDuBati';
+import { plancherEnRuine, sousPenteEnRuine, trousDuPlancher } from './plafondsEnRuine';
 import { couleur, type NiveauDeFacade, type Plan } from './lot';
 import { enTerrasse, type MaisonMarchande } from './comble';
 import { panDeBois } from './maison';
@@ -20,6 +22,8 @@ import { largeurDeBaie, profilDeTour } from './visExterieure';
 
 type Coord = [u: number, y: number];
 const EBRASEMENT_M = 0.18;
+/** Jusqu'où (m), de part et d'autre de son nu, un mur est sa peau. */
+const PEAU_M = 0.05;
 interface Baie {
   contour: Coord[];
   devant: number;
@@ -39,6 +43,8 @@ interface Mur {
   baies: Baie[];
   /** Les trous de ses vitres. */
   bris: Baie[];
+  /** Les plaies de sa peau. */
+  plaies: Baie[];
 }
 
 const abscisse = (m: Mur, x: number, z: number) => (x - m.x) * m.nz - (z - m.z) * m.nx;
@@ -106,13 +112,13 @@ function percement(m: Mur, b: Baie) {
 }
 
 function percer(m: Mur, pieces: readonly PieceDeBati[], resultat: PieceDeBati[], baies: Baie[]) {
-  const coupes = baies.map((b) => percement(m, b)), trous = m.bris.map((b) => percement(m, b).op);
+  const coupes = baies.map((b) => percement(m, b)), trous = m.bris.map((b) => percement(m, b).op), plaies = m.plaies.map((b) => percement(m, b));
   for (const p of pieces) {
     if (trous.length && estUneVitre(p.faces[0]?.mat)) {
       resultat.push(...appliquer(p, trous).fragments);
       continue;
     }
-    if (!coupes.length) {
+    if (!coupes.length && !plaies.length) {
       resultat.push(p);
       continue;
     }
@@ -127,10 +133,11 @@ function percer(m: Mur, pieces: readonly PieceDeBati[], resultat: PieceDeBati[],
       avant = Math.max(avant, d);
     }
     const structure = m.ossature && p.role === 'masse';
+    const entame = (c: (typeof coupes)[number]) => gauche < c.droite - EPS && droite > c.gauche + EPS && bas < c.haut - EPS && haut > c.bas + EPS;
     const ops = coupes.filter((c) => !(p.seuil && p.seuil === c.porte?.seuil && (p.seuil.naissance !== undefined || p.seuil.maconnerie || p.seuil.deuxVantaux))
-      && gauche < c.droite - EPS && droite > c.gauche + EPS && bas < c.haut - EPS && haut > c.bas + EPS
-      && avant > c.fond + EPS && fond < (structure ? c.parement : c.avant) - EPS
+      && entame(c) && avant > c.fond + EPS && fond < (structure ? c.parement : c.avant) - EPS
       && (c.porte || ((avant <= c.avant + EPS || structure) && !estUneVitre(p.faces[0].mat))));
+    if (p.role === 'masse' && Math.abs(avant) < PEAU_M) ops.push(...plaies.filter(entame));
     if (!ops.length) resultat.push(p);
     else resultat.push(...appliquer(p, ops.map((c) => c.op)).fragments);
   }
@@ -175,10 +182,6 @@ function tableaux(a: AtelierDeBati, m: Mur, b: Baie, egout?: number, matiere?: P
   const pierre = b.pierre || (!pignon && enPierre(matiere));
   if (pignon) cadreDePignon(a, m, b);
   const milieu = b.contour.reduce((s, [u]) => s + u, 0) / b.contour.length, auFond = (u: number) => u + Math.sign(u - milieu) * ebrasement;
-  if (b.fente) {
-    const noir = b.contour.map(([u, y]): PointDeBati => [auFond(u), y, fond]);
-    a.face(FENTE, JOUR, sensDuContour(b.contour) > 0 ? noir : noir.reverse());
-  }
   b.contour.forEach(([u, y], i, points) => {
     const [v, h] = points[(i + 1) % points.length];
     if ((b.porte || pignon) && i === 0) return;
@@ -308,10 +311,13 @@ function interieur(a: AtelierDeBati, e: Emprise3, maison: MaisonMarchande, escal
     const y = etage === floors ? e.h : etage ? etage * story : SOL_DU_REZ_M;
     const tranche = e.niveaux?.[etage];
     if (plan || (etage === floors && coupoles.length)) {
-      const trous = etage === floors ? [...trousDe(etage), ...coupoles] : trousDe(etage);
+      const trous = etage === floors ? [...trousDe(etage), ...coupoles] : trousDe(etage), contour = planAuNiveau(e, etage).anneau.map(([x, z]) => ({ x, y: z }));
+      const pierre = plan?.matiere === 'stone' || (!!plan?.dallage && !etage), ruine = !pierre && maison.delabrement ? { trous: etage ? trousDuPlancher(contour, maison.delabrement, hash32(e.id, etage)) : undefined } : undefined;
       a.rattacher(e.id, null, 'masse');
-      for (const cote of etage ? [y, y - SOUS_FACE_M] : [y])
-        plancherPerce(a, planAuNiveau(e, etage).anneau.map(([x, z]) => ({ x, y: z })), cote, trous, plan?.matiere === 'stone' || (plan?.dallage && !etage) ? SOL_DE_PIERRE : undefined);
+      if (ruine) plancherEnRuine(a, contour, y, etage ? SOUS_FACE_M : 0, trous, ruine.trous?.contours ?? [], hash32(e.id, etage));
+      else for (const cote of etage ? [y, y - SOUS_FACE_M] : [y])
+        plancherPerce(a, contour, cote, trous, pierre ? SOL_DE_PIERRE : undefined);
+      ruine?.trous?.habiller(a, y, SOUS_FACE_M);
       if (tranche && etage > 0) raccord(a, planAuNiveau(e, etage - 1), planAuNiveau(e, etage), y, couverture(etage - 1), trous);
       continue;
     }
@@ -368,10 +374,11 @@ function sousFace(a: AtelierDeBati, pan: PieceDeBati) {
   for (const f of pan.faces) {
     const [x, , z] = f.pts[0];
     a.base(x, z);
-    const dessous = f.pts.map(([u, y, v]): PointDeBati => [u - x, y - COUVERTURE_M, v - z]);
+    const dessous = f.pts.map(([u, y, v]): PointDeBati => [u - x, y - COUVERTURE_M, v - z]).reverse();
+    if (pan.usure?.delabrement && f.mat !== 'stone' && sousPenteEnRuine(a, dessous, [x, z], hash32(pan.emprise, 'sous-pente'))) continue;
     const uv = f.uv.map(([u, v]): Plan => [u * 3.3 / 2.8, v * 3.3 / 2.8]).reverse();
-    if (f.mat === 'stone') a.face('stone', f.hex, dessous.reverse(), 1, 1, 0, 0, uv, 'exacts');
-    else a.face('worn', 0x997253, dessous.reverse(), 1, 1, 0, 0, uv, 'exacts');
+    if (f.mat === 'stone') a.face('stone', f.hex, dessous, 1, 1, 0, 0, uv, 'exacts');
+    else a.face('worn', 0x997253, dessous, 1, 1, 0, 0, uv, 'exacts');
   }
 }
 
@@ -410,7 +417,7 @@ export function ouvrirLeBati(scene: Scene, pieces: readonly PieceDeBati[], porte
       const etage = planAuNiveau(plan, niveau);
       const cotes = etage.anneau.map(([x, z], j) => {
         const [nx, , nz] = normaleDehors(etage, j);
-        return { x, z, nx, nz, ossature: !!mur.ossatureBois, baies: [], bris: [], pieces: [] };
+        return { x, z, nx, nz, ossature: !!mur.ossatureBois, baies: [], bris: [], plaies: [], pieces: [] };
       });
       return { bas, cotes };
     }));
@@ -425,6 +432,9 @@ export function ouvrirLeBati(scene: Scene, pieces: readonly PieceDeBati[], porte
     const vis = parMaison.get(id), trous = vis?.comble ? moitiesDeLaTremie(vis) : (decrits.get(id)?.planchers.find((c) => c.niveau === b.floors)?.trous ?? []).map((t) => t.map(({ x, y }): Plan => [x, y]));
     return trous.length ? [[id, trous.map((t) => ({ oter: prismeVertical(t) }))]] : [];
   }));
+  const usures = new Map(pieces.map((p) => [p.emprise, p.usure]));
+  // Ni suie ni mousse au dedans.
+  for (const p of dedans.pieces) { const u = usures.get(p.emprise); p.usure = u?.delabrement ? { ...u, suie: 0, mousse: 0 } : undefined; }
   const resultat: PieceDeBati[] = [];
   const seuilsVisibles = new Set(portes.map((p) => p.seuil));
   for (const ensemble of [pieces, dedans.pieces]) for (const p of ensemble) {
@@ -437,14 +447,18 @@ export function ouvrirLeBati(scene: Scene, pieces: readonly PieceDeBati[], porte
     }
     if (p.versant) sousFace(joues, p);
     const m = murDeLaPiece(murs.get(p.emprise), p);
+    const mat = p.faces[0]?.mat;
     if (!m) {
-      resultat.push(p);
+      if (mat !== BRIS && mat !== FENTE && mat !== PERCEE && mat !== PLAIE) resultat.push(p);
       continue;
     }
-    const mat = p.faces[0]?.mat;
     if (p.vantail || p.ornement || mat === 'door' || mat === 'baie' || (p.seuil && !seuilsVisibles.has(p.seuil))) continue;
     if (mat === FENTE) {
       m.baies.push(...p.faces.map((f) => meurtriere(m, f.pts)));
+      continue;
+    }
+    if (mat === PERCEE || mat === PLAIE) {
+      (mat === PLAIE ? m.plaies : m.baies).push(...p.faces.map((f): Baie => ({ contour: f.pts.map(([x, y, z]): Coord => [abscisse(m, x, z), y]), devant: 0.02 })));
       continue;
     }
     if (mat === BRIS) {
@@ -497,7 +511,13 @@ export function ouvrirLeBati(scene: Scene, pieces: readonly PieceDeBati[], porte
       [gauche, sol], [droite, sol], [droite, sol + HAUTEUR_DE_BAIE_M], [gauche, sol + HAUTEUR_DE_BAIE_M],
     ] });
   }
-  for (const p of joues.pieces) resultat.push(p);
+  /** Les joues taillées depuis `rang`, aussi vieilles que leur mur. */
+  const depuis = (rang: number) => {
+    const taillees = joues.pieces.slice(rang);
+    for (const p of taillees) p.usure = usures.get(p.emprise);
+    return taillees;
+  };
+  resultat.push(...depuis(0));
   for (const [id, niveaux] of murs) for (const { cotes } of niveaux) cotes.forEach((m, j) => {
     const premier = resultat.length;
     joues.rattacher(id, j, 'habillage');
@@ -505,10 +525,10 @@ export function ouvrirLeBati(scene: Scene, pieces: readonly PieceDeBati[], porte
     const debut = joues.pieces.length;
     for (const b of m.baies) if (!b.porte) tableaux(joues, m, b, emprises.get(id)!.h, decrits.get(id)?.matiere);
     const seuils = m.baies.filter((b) => b.porte);
-    percer(m, joues.pieces.slice(debut), resultat, seuils);
+    percer(m, depuis(debut), resultat, seuils);
     const apres = joues.pieces.length;
     for (const b of seuils) tableaux(joues, m, b);
-    resultat.push(...joues.pieces.slice(apres));
+    resultat.push(...depuis(apres));
     const tour = tours.get(id);
     if (tour) for (let i = premier; i < resultat.length; i++) {
       for (const f of resultat[i].faces) f.pts = f.pts.map(([x, y, z]) => tour.point(x, y, z));

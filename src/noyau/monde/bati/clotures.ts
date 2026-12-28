@@ -196,7 +196,7 @@ export function portailsDesClotures(scene: Scene, atelier: AtelierDeBati): Porte
       const { centre, k } = couvrirPortail(atelier, largeur, hauteur, Math.min(a.h, b.h), bois, Math.max(portee(e, de), portee(autre, vers)));
       if (portail.enseigne) {
         atelier.base(x, z, angle + Math.PI);
-        devantures(atelier).menuiserie.fascia(0, centre, .21*k, Math.min(largeur * .76, 3.8), .31*k, portail.enseigne, bois);
+        devantures(atelier, () => undefined).menuiserie.fascia(0, centre, .21*k, Math.min(largeur * .76, 3.8), .31*k, portail.enseigne, bois);
       }
     }
     return {

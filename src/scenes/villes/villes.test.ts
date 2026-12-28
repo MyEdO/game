@@ -4,6 +4,7 @@ import { listerDossier } from '../../../scripts/guards/lib/lister.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { dansLeContour } from '../../geometry/contour';
 import { sceneMetresPerTile } from '../../geometry/grid';
+import { ancreDuDecor } from '../../noyau/monde/footprint';
 import { maisonsConfondues } from '../../noyau/monde/batiment/verifications';
 import { boiteDe, indexDeBoites } from '../../geometry/indexDeBoites';
 import { villesDe } from './interieurs.testkit';
@@ -12,12 +13,15 @@ import { lireVille } from './ville';
 const villes = villesDe(listerDossier(import.meta.dirname));
 
 it.each(villes)('%s : ne pose aucun décor d’un secteur dans une maison d’un autre', (_fichier, { secteurs }) => {
-  const pres = indexDeBoites(secteurs.flatMap(({ id: secteur, emprises }) => emprises.map(({ id, contour }) => [boiteDe(contour), { secteur, id, contour }] as const)), 10);
-  const intrus: string[] = [];
-  for (const { id, decors } of secteurs) for (const d of decors) pres(d.pos, d.pos, (m) => {
-    if (m.secteur !== id && dansLeContour(d.pos, m.contour)) intrus.push(`${d.id} dans ${m.id}`);
-    return false;
-  });
+  const pres = indexDeBoites(secteurs.flatMap(({ id: secteur, emprises, batiments = [] }) => emprises.map(({ id, contour }) => [boiteDe(contour), { secteur, id, contour, cave: batiments.some((b) => b.caveM && b.emprises.includes(id)) }] as const)), 10);
+  const cat = catalogueDuProcessus(), intrus: string[] = [];
+  for (const { id, decors } of secteurs) for (const d of decors) {
+    const ancre = ancreDuDecor(d, sceneMetresPerTile(cat['semences-de-scene.json']), cat);
+    pres(ancre, ancre, (m) => {
+      if (m.secteur !== id && ((d.z ?? 0) >= 0 || m.cave) && dansLeContour(ancre, m.contour)) intrus.push(`${d.id} dans ${m.id}`);
+      return false;
+    });
+  }
   expect(intrus).toEqual([]);
 });
 

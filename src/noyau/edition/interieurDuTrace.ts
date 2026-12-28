@@ -2,11 +2,13 @@
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { batimentSchema, type Batiment } from '../../data/schemas/grammaire/batiment';
+import type { ModeleDApplique } from '../../data/schemas/grammaire/bati';
 import type { DecorPose } from '../../data/schemas/grammaire/entiteDeScene';
-import { dansLeContour } from '../../geometry/contour';
+import { carreDeLaDistanceAuSegment, dansLeContour } from '../../geometry/contour';
 import { boiteDe } from '../../geometry/indexDeBoites';
 import { t } from '../../i18n';
-import { contourDuMeuble, surelevationAuMur, surelevationMaximale } from './meublesDuTrace';
+import { libellesDesAjouts } from './formulaireDEmprise';
+import { contourDuMeuble, facadesDuTrace, surelevationAuMur, surelevationMaximale } from './meublesDuTrace';
 import { type BatiDUnMorceau, releverLeBati } from '../monde/bati/atelierDuMonde';
 import { battantsOuverts } from '../monde/bati/charniere';
 import type { RepereTrace } from '../monde/bati/tracerEmprise';
@@ -23,6 +25,8 @@ import { maisonsVoisines, signalementsDuBatiment } from '../monde/batiment/verif
 
 /** Jusqu'où (m) une emprise voisine compte : ses murs bouchent portes et fenêtres. */
 const VOISINAGE_M = 4;
+/** À quelle distance (m) du mur un ajout qui tombe chez le voisin est perdu. */
+const DEVANT_LE_MUR_M = 0.3;
 
 export interface InterieurDuTrace {
   /** Absent d'une maison d'un seul niveau que rien ne décrit, ou refusée. */
@@ -32,7 +36,7 @@ export interface InterieurDuTrace {
   /** Ce qui empêche de bâtir le plan, dont la première faute du bâtiment à son schéma. */
   refus?: string;
   signalements: string[];
-  /** Les meubles que ses murs tiennent, à tout niveau, et ceux de la rue autour d'elle, leur contour au relevé, ce qui les signale, et jusqu'où se hausse celui qu'un mur porte, dehors ou dedans. */
+  /** Les meubles que ses murs tiennent, à tout niveau, et ceux de la rue autour d'elle ou dont elle est la maison la plus proche du secteur, leur contour au relevé, ce qui les signale, et jusqu'où se hausse celui qu'un mur porte, dehors ou dedans. */
   meubles: { id: string; nom: string; niveau: number; contour: { x: number; y: number }[]; signale: boolean; enFacade: boolean; dehors: boolean; surelevationMaxM?: number }[];
 }
 
@@ -41,8 +45,35 @@ const releves = memoByRefDeps<Batiment, BatiDUnMorceau>();
 
 const boite = (emprises: readonly Emprise[], mpc: number) => boiteDe(emprises.flatMap((e) => contourAuNiveau(e, 0, mpc)));
 
-/** Le dedans du bâtiment `b`, parmi les emprises `emprises` et les `decors` du tracé. */
-export function interieurDuTrace(emprises: readonly Emprise[], b: Batiment, decors: readonly DecorPose[], rep: RepereTrace, cat: Catalogue): InterieurDuTrace {
+/** Une ligne par maison de `voisines` qui avale des ajouts de la façade de `e`. */
+function ajoutsChezLeVoisin(e: Emprise, voisines: readonly Emprise[], rep: RepereTrace, cat: Catalogue): string[] {
+  const murs = facadesDuTrace(e, rep, 0), { enScene } = reperesDuReleve(rep), perdus = new Map<Emprise, string[]>(), libelles = libellesDesAjouts(cat);
+  for (const [rang, ajout] of (e.ajouts ?? []).entries()) {
+    if (!('cote' in ajout && typeof ajout.cote === 'number' && 'x' in ajout && 'y' in ajout && typeof ajout.x === 'number' && typeof ajout.y === 'number')) continue;
+    const { x, y } = ajout, mur = murs[ajout.cote];
+    if (!mur) continue;
+    const p = enScene({ x: mur.x + mur.nz * x + mur.nx * DEVANT_LE_MUR_M, y: mur.z - mur.nx * x + mur.nz * DEVANT_LE_MUR_M });
+    const voisin = voisines.find((v) => v !== e && v.batisseur?.type === 'maisonMarchande' && y < v.batisseur.h && dansLeContour(p, v.contour));
+    if (voisin) perdus.set(voisin, [...perdus.get(voisin) ?? [], `${libelles.get(ajout.type)} n° ${rang + 1}`]);
+  }
+  return [...perdus].map(([v, rangs]) => t('bati.signalement.ajouts-chez-le-voisin', { voisin: v.label || v.id, rangs: rangs.join(', ') }));
+}
+
+/** Les ajouts pendus ou cloués à une façade, qui ne changent ni les portes, ni les fenêtres, ni les murs d'une maison. */
+const PENDUS: ReadonlySet<NonNullable<Emprise['ajouts']>[number]['type']> = new Set(['mascaron', 'etai', 'traverse', 'lanterne', 'enseignePeinte', 'enseigneSuspendue', 'banniereMurale', 'applique', 'abri', 'cabane', 'echafaudage']);
+/** Les appliques qui percent le mur ou une vitre. */
+const PERCANTES: ReadonlySet<ModeleDApplique> = new Set(['trou', 'vitreBrisee']);
+/** Vrai si `apres` ne diffère d'`avant` que par ses ajouts pendus : son dedans reste celui d'`avant`, à ses signalements près. */
+export function memeDedans(avant: Emprise, apres: Emprise): boolean {
+  const lu = (e: Emprise) => JSON.stringify({ ...e, ajouts: e.ajouts?.filter((a) => !PENDUS.has(a.type) || (a.type === 'applique' && PERCANTES.has(a.modele))) ?? [] });
+  return avant === apres || lu(avant) === lu(apres);
+}
+
+/** Le secteur d'un bâtiment du tracé. */
+export interface SecteurDuTrace { emprises: readonly Emprise[]; decors: readonly DecorPose[] }
+
+/** Le dedans du bâtiment `b` du secteur `secteur`, parmi les emprises `emprises` du tracé. */
+export function interieurDuTrace(emprises: readonly Emprise[], b: Batiment, { emprises: fratrie, decors }: SecteurDuTrace, rep: RepereTrace, cat: Catalogue): InterieurDuTrace {
   const lecture = parserSousCatalogue(batimentSchema, b, cat);
   if (!lecture.success) return { refus: lecture.error.issues[0].message, signalements: [], meubles: [] };
   const { enScene } = reperesDuReleve(rep);
@@ -53,10 +84,17 @@ export function interieurDuTrace(emprises: readonly Emprise[], b: Batiment, deco
     const l = boite([e], rep.metresPerTile);
     return l.x0 < ici.x1 + marge && l.x1 > ici.x0 - marge && l.y0 < ici.y1 + marge && l.y1 > ici.y0 - marge;
   });
+  const auCarre = (p: DecorPose['pos'], e: Emprise) => Math.min(...e.contour.map((q, i) => carreDeLaDistanceAuSegment(p, q, e.contour[(i + 1) % e.contour.length])));
+  /** Vrai d'un décor de la rue dont la maison du secteur la plus proche est celle-ci. */
+  const luiRevient = (d: DecorPose, p: DecorPose['pos']) => {
+    if (d.z) return false;
+    const sien = Math.min(...siennes.map((e) => auCarre(p, e)));
+    return fratrie.every((e) => b.emprises.includes(e.id) || auCarre(p, e) >= sien);
+  };
   const poses = decors.flatMap((d) => {
     const ancre = ancreDuDecor(d, rep.metresPerTile, cat);
     const enRue = siennes.map((e) => surelevationMaximale(d, e, rep, cat)).find((v) => v !== undefined);
-    return enRue !== undefined || (ancre.x > ici.x0 - marge && ancre.x < ici.x1 + marge && ancre.y > ici.y0 - marge && ancre.y < ici.y1 + marge)
+    return enRue !== undefined || (ancre.x > ici.x0 - marge && ancre.x < ici.x1 + marge && ancre.y > ici.y0 - marge && ancre.y < ici.y1 + marge) || luiRevient(d, ancre)
       ? [{ d, ancre, enRue }] : [];
   });
   const scene = { ...emptyScene('trace', 1, 1, cat), ...rep, emprises: voisines, batiments: [b], entities: poses.map(({ d }) => d) };
@@ -77,7 +115,7 @@ export function interieurDuTrace(emprises: readonly Emprise[], b: Batiment, deco
       const { batisseur } = siennes.find((e) => e.id === s.emprise)!;
       return s.niveaux.map((n) => batisseur?.type === 'maisonMarchande' && n >= batisseur.floors ? t('bati.signalement.comble-sans-escalier') : t('bati.signalement.etage-sans-escalier', { niveau: n }));
     });
-    const dits = [...isoles, ...fautes.map(({ dit }) => dit)];
+    const dits = [...siennes.flatMap((e) => ajoutsChezLeVoisin(e, voisines, rep, cat)), ...isoles, ...fautes.map(({ dit }) => dit)];
     if (!batiment) return { signalements: dits, meubles };
     return { plan: batiment.plan, batiment, meubles, signalements: [...dits, ...signalementsDuBatiment(batiment, batiment.plan, [...battantsOuverts(portes), ...conduits, ...obstacles, ...maisonsVoisines(scene, b)])] };
   } catch (e) {

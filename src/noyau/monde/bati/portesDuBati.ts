@@ -35,6 +35,8 @@ export interface PorteDuBati {
   epaisseurM?: number;
   seuil?: PieceDeBati['seuil'];
   maconnerie?: true;
+  /** Le délabrement de sa maison, de 0 à 1 (`UsureDuBati`). */
+  delabrement?: number;
   vantail?: LotDeBati[];
   voisine?: { emprise: string; cote: number };
 }
@@ -260,7 +262,7 @@ export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decor
   const pans = new Map([...emprises.values()].map((e) => [e.id, pansDe(planAuNiveau(e, 0))]));
   const murs = [...pans.values()].flat();
   const voisins = (pan: Pan) => murs.filter((autre) => adosse(pan, autre) && adosse(autre, pan));
-  const releves = new Set<PieceDeBati['seuil']>();
+  const releves = new Set<PieceDeBati['seuil']>(), usures = new Map(pieces.map((p) => [p.emprise, p.usure]));
   const vantaux = new Map<PieceDeBati['seuil'], PieceDeBati[]>();
   const ornements: PieceDeBati[] = [];
   const entreesTracees = emprisesAuxEntreesTracees(scene);
@@ -338,7 +340,7 @@ export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decor
   }
   choisirLesGonds(portes);
   for (const p of portes) {
-    if (p.seuil?.deuxVantaux) p.vantail = vantailDuPortail(p.largeur / 2, p.hauteur, p.seuil.teinte!, p.seuil.modele);
+    if (p.seuil?.deuxVantaux) p.vantail = vantailDuPortail(p.largeur / 2, p.hauteur, p.seuil.teinte!, p.seuil.modele, usures.get(p.emprise));
     else if (p.seuil?.naissance !== undefined) p.vantail = vantailDeLaPorte(p, p.seuil.naissance, vantaux.get(p.seuil)!, ornements);
   }
   return portes;

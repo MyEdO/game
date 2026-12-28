@@ -6,9 +6,12 @@ import {
   resteSansConvexes,
   carreDeLEcart,
 } from '../../../geometry/contour';
-import type { AtelierDeBati, PointDeBati, UvDeBati } from '../bati/atelier';
+import { hash32, seedStream } from '../../../lib/hash';
+import { patine, type AtelierDeBati, type PointDeBati, type UvDeBati } from '../bati/atelier';
 import { battantDePorte } from '../bati/charniere';
 import { CHENE, MAIN_COURANTE, NOYAU } from '../bati/escalierEnBois';
+import type { Delabrement } from '../bati/fenetresEnRuine';
+import { panEnRuine } from '../bati/plafondsEnRuine';
 import type { PorteDuBati } from '../bati/portesDuBati';
 import { RAYON_DE_L_OEIL_M } from '../relief';
 import { vantailDerobe } from './porteDerobee';
@@ -60,10 +63,12 @@ function selon(a: AtelierDeBati, p: Point, q: Point) {
 }
 
 /** Une cloison entre deux poteaux, qui ferment ses angles. */
-function cloison(a: AtelierDeBati, { a: p, b: q, epaisseur: ep, bas, haut: plafond, baies, matiere = 'mortar' }: Paroi) {
+function cloison(a: AtelierDeBati, { a: p, b: q, epaisseur: ep, bas, haut: plafond, baies, matiere = 'mortar' }: Paroi, delabrement?: Delabrement) {
   const l = selon(a, p, q), haut = plafond - JOUR_DE_TETE_M, { mat, teinte } = PAREMENTS[matiere], pierre = matiere === 'stone' || matiere === 'ashlar', bois = 'oak', brun = 0x6b4a30;
   const pan = (debut: number, fin: number, sol: number, tete: number) => {
-    if (fin - debut > 0.01 && tete - sol > 0.01) a.box((debut + fin) / 2, (sol + tete) / 2, 0, fin - debut, tete - sol, ep, mat, teinte);
+    if (fin - debut <= 0.01 || tete - sol <= 0.01) return;
+    if (delabrement && !pierre) panEnRuine(a, delabrement, hash32(Math.round(100 * p.x), Math.round(100 * p.y), Math.round(100 * bas)), [debut, fin, sol, tete], ep, mat, teinte);
+    else a.box((debut + fin) / 2, (sol + tete) / 2, 0, fin - debut, tete - sol, ep, mat, teinte);
   };
   const lisse = (debut: number, fin: number, y: number, h: number) => {
     if (fin - debut > 0.01) a.box((debut + fin) / 2, y, 0, fin - debut, h, ep + 0.024, bois, brun);
@@ -141,6 +146,19 @@ function gardeCorps(a: AtelierDeBati, { a: p, b: q, bas, baies }: Paroi, lisse =
     debut = Math.max(debut, d);
   }
   jusqua(l);
+}
+
+/** Le bord d'un plancher crevé : ses planches cassées pendent `vers` le vide, le plafond de dessous en lambeaux. */
+function bordCreve(a: AtelierDeBati, { a: p, b: q, bas }: Paroi, vers: Point) {
+  const l = Math.hypot(q.x - p.x, q.y - p.y), n = Math.max(1, Math.round(l / 0.17)), de = seedStream(hash32('bord crevé', Math.round(p.x * 100), Math.round(p.y * 100)));
+  a.base(0, 0);
+  for (let i = 0; i < n; i++) {
+    const m = entrePoints(p, q, (i + 0.5) / n);
+    for (const y of [bas - 0.02, bas - 0.15]) {
+      const long = 0.06 + 0.42 * de() ** 2, chute = long * (0.1 + 0.9 * de());
+      a.rod([m.x - 0.1 * vers.x, y, m.y - 0.1 * vers.y], [m.x + long * vers.x, y - chute, m.y + long * vers.y], (l / n) * (0.6 + 0.35 * de()), 0.028, patine(PLANCHER_DE_BOIS.teinte, 0.6 + 0.4 * de()), 'worn');
+    }
+  }
 }
 
 const longeUnMur = (murs: readonly Paroi[], p: Point, y: number) =>
@@ -226,20 +244,21 @@ function poteauxDesPaliers(a: AtelierDeBati, { planchers, volees }: PlanDuBatime
   }
 }
 
-/** Les ouvrages du dedans que les emprises ne portent pas : cloisons, garde-corps, volées, cave et plateformes du dehors. */
-export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: string) {
+/** Les ouvrages du dedans que les emprises ne portent pas, percés comme leur maison est délabrée : cloisons, garde-corps, volées, cave et plateformes du dehors. */
+export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: string, delabrement?: Delabrement) {
   a.rattacher(emprise, null, 'habillage');
   const murs = plan.planchers.flatMap((c) => c.parois).filter((p) => p.nature !== 'gardeCorps');
   const volees = new Set(plan.volees.map((v) => v.passage));
-  for (const { niveau, sol, plafond, contour, trous, parois, emprise: portee, balcon, voute: voutee } of plan.planchers) {
+  for (const { niveau, sol, plafond, contour, trous, parois, emprise: portee, balcon, bois, voute: voutee } of plan.planchers) {
     // Les ajouts de l'emprise gardent son balcon, sauf où une volée y monte.
     if (balcon) {
-      if (parois.some((p) => p.baies.some((o) => volees.has(o.passage)))) for (const p of parois) gardeCorps(a, p, rampeDeFer);
+      if (!bois && parois.some((p) => p.baies.some((o) => volees.has(o.passage)))) for (const p of parois) gardeCorps(a, p, rampeDeFer);
       continue;
     }
     for (const p of parois) {
-      if (p.nature === 'cloison') cloison(a, p);
-      if (p.nature === 'gardeCorps') gardeCorps(a, p);
+      if (p.nature === 'cloison') cloison(a, p, delabrement);
+      if (p.creve) bordCreve(a, p, p.creve);
+      else if (p.nature === 'gardeCorps') gardeCorps(a, p);
     }
     if (niveau < 0) {
       const percent = plan.planchers.filter((c) => c.niveau === 0).flatMap((c) => c.trous), autour = plan.planchers.filter((c) => c.niveau < 0).flatMap((c) => c.parois);
@@ -253,7 +272,7 @@ export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: s
     else if (!portee && niveau > 0) for (const y of [sol, sol - 0.14]) plancherPerce(a, contour, y, trous);
   }
   for (const v of plan.volees) {
-    volee(a, v, murs);
+    if (!v.bois) volee(a, v, murs);
     if (v.trappe) panneauDeTrappe(a, v, murs);
   }
   poteauxDesPaliers(a, plan, murs);

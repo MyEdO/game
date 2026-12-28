@@ -3,7 +3,7 @@
 import math
 
 import geometrie
-from gestes import Gestes
+from gestes import Gestes, P
 
 TOUR = 2 * math.pi
 
@@ -158,6 +158,112 @@ def coffre_fort_des_karstadt(g):
     g.t("or", 0, W / 2 - .02, .33, [(0, .15), (.012, .145), (.018, .13)], 24, "f"); marteaux(g, "noir", 0, W / 2 - .002, .33, .105, .008)
     for x in (-.36, -.12, .12, .36, 0): g.b("or", x, W / 2 + .004, H - .115, .07, .014, .085, .004); g.b("noir", x, W / 2 + .011, H - .095, .012, .004, .035)
     for s in (-1, 1): g.tore("fer", "x", s * (L / 2 + .01), 0, .36, .075, .012, (16, 6)); g.b("fer", s * (L / 2 - .015), 0, .41, .03, .07, .06, .006)
+
+
+def table_sous_sa_nappe(g):
+    """Une longue table de la grande salle sous sa nappe grise de poussière, deux chandeliers éteints."""
+    L, W, H = 2.9, .8, .77
+    for x in (-L / 2 + .22, 0, L / 2 - .22):
+        for f in (-.24, .24): pied_tourne(g, "bois", x, f, H - .05, .045)
+    g.b("bois", 0, 0, H - .06, L - .05, W - .05, .06, .006); g.b("ecru", 0, 0, H - .002, L, W, .014, .005)
+    pli = lambda j: .5 + .5 * math.sin(j * .8 + math.sin(j * .31) * 1.7)
+    for s in (-1, 1):
+        g.nappe("ecru", [[(-L / 2 + L * j / 64, s * (W / 2 + (.008 + .03 * pli(j)) * i / 4), H + .008 - (.42 + .05 * math.sin(j * .37 + s)) * i / 4) for j in range(65)] for i in range(5)], (0, -s * .008, 0))
+        g.nappe("ecru", [[(s * (L / 2 + (.008 + .025 * pli(j * 1.4)) * i / 4), -W / 2 + W * j / 20, H + .008 - .44 * i / 4) for j in range(21)] for i in range(5)], (-s * .008, 0, 0))
+    for x, f, l in ((-.95, .12, .5), (.1, -.12, .7), (1.0, .08, .42)): g.t("blanc", x, f, H + .011, [(0, l * .3), (.003, l * .28)], 14)
+    for x in (-.62, .7):
+        g.t("acier", x, 0, H + .012, [(0, .07), (.012, .075), (.025, .03), (.1, .016), (.14, .028), (.18, .015), (.24, .02), (.26, .045), (.27, .02)], 12); g.t("cire", x, 0, H + .28, [(0, .012), (.05, .013), (.058, .004)], 7)
+        for k in range(3): a = k * 2.1; g.fus("cire", [(x + .012 * math.cos(a), .012 * math.sin(a), H + .3), (x + .03 * math.cos(a), .03 * math.sin(a), H + .27), (x + .038 * math.cos(a), .038 * math.sin(a), H + .2)], [(.005, .005), (.006, .006), (.004, .004)], 5)
+
+
+def autel_de_khaine(g):
+    """La pierre gravée du Seigneur du Meurtre sur deux caisses, ses treize trophées, ses cierges rouges, la dague serpentine dessous."""
+    a = g.a; H = .6
+    for s in (-1, 1):
+        x = s * .52; g.b("bois", x, 0, .02, .5, .5, H - .06, .004)
+        for f in (-.25, .25):
+            for z in (.0, H - .1): g.b("bois", x, f, z, .54, .03, .08, .004)
+            for u in (-.24, .24): g.b("bois", x + u, f, 0, .05, .036, H - .02, .004)
+        for u in (-.255, .255):
+            for z in (.0, H - .1): g.b("bois", x + u, 0, z, .03, .5, .08, .004)
+        g.b("bois", x, 0, H - .04, .56, .54, .04, .004)
+    # la pierre : un bloc aux bords éclatés, gravé sur sa tranche
+    bord = [(-.52, -.2), (-.46, -.25), (.1, -.25), (.44, -.23), (.53, -.12), (.5, .14), (.42, .24), (-.08, .25), (-.44, .23), (-.54, .1)]
+    g.plaque("granit", [(x, f, H) for x, f in bord], (0, 0, 1), .2, .012)
+    for k, x in enumerate((-.32, -.16, 0, .16, .32)):  # des visages inhumains, tordus, gueule ouverte
+        c = lambda u, v: (x + u + .02 * math.sin(k * 2.1) * (v / .07), .246, H + .095 + v)
+        rond = lambda ou, ov, r, h, n: [c(ou + r * math.cos(TOUR * i / n), ov + h * math.sin(TOUR * i / n)) for i in range(n + 1)]
+        for trait, e in ((rond(0, 0, .05, .08, 9), .005), (rond(.003, -.038, .019, .026 + .006 * (k % 3), 7), .007), ([c(-.036, .04), c(-.012, .016)], .008), ([c(.036, .034), c(.012, .016)], .008)):
+            for p, q in zip(trait, trait[1:]): g.fil("noir", p, q, e, 4)
+    z = H + .2
+    # les treize pouces, sur trois rangs, du plus frais au plus sec
+    for k in range(13):
+        x, f = -.3 + .1 * (k % 5) + .02 * (k // 5), .1 - .1 * (k // 5); b = a.uniform(-.6, .6); d = (.026 * math.sin(b), .026 * math.cos(b)); sec = k / 13
+        g.fus("ambree" if k < 6 else "os", [(x - d[0], f - d[1], z + .008), (x, f, z + .012 - .003 * sec), (x + d[0], f + d[1], z + .009)], [(.008, .008), (.011 - .003 * sec, .01 - .003 * sec), (.007, .006)], 7)
+    # la coupe et le crâne
+    crane(g, "os", .33, -.02, z + .07, .11)
+    # les cierges rouges, collés de cire aux caisses et à la pierre
+    for x, f, z0, h in ((-.7, .12, H, .16), (-.66, -.1, H, .1), (.72, .1, H, .19), (.68, -.12, H, .12), (-.44, -.14, z, .2), (.44, .14, z, .09)):
+        g.t("laque", x, f, z0, [(0, .045), (.008, .038), (.014, .022), (h, .018), (h + .008, .006)], 9); g.flamme(x, f, z0 + h + .008, .05)
+        for k in range(4): b = k * 1.7 + x * 9; g.fus("laque", [(x + .017 * math.cos(b), f + .017 * math.sin(b), z0 + h), (x + .021 * math.cos(b), f + .021 * math.sin(b), z0 + h * .6), (x + .022 * math.cos(b), f + .022 * math.sin(b), z0 + h * .4)], [(.005, .005), (.006, .006), (.004, .004)], 5)
+    # le tissu noir au fil rouge et la dague à la lame ondée
+    g.b("noir", 0, .16, .0, .52, .34, .008, .003)
+    for s in (-1, 1): g.b("rouge", 0, .16 + s * .15, .008, .46, .008, .003); g.b("rouge", s * .23, .16, .008, .008, .28, .003)
+    ond = [(-.06 + .028 * k, .16 + .012 * math.sin(k * 1.25) * (1 - k / 11)) for k in range(11)]
+    g.fus("acier", [(x, f, .018) for x, f in ond], [(.019 * (1 - k / 10.5), .004) for k in range(11)], 6); g.b("noir", -.075, .16, .009, .02, .1, .018, .004); g.fus("bois", [(-.08, .16, .02), (-.13, .16, .024), (-.19, .16, .02)], [(.011, .011), (.014, .012), (.012, .012)], 7)
+
+
+def haie_du_labyrinthe(g):
+    """Un pan de deux mètres du labyrinthe, haut de trois mètres et demi : l'épine dense, laissée sans taille, ses ronces qui débordent."""
+    a = g.a; L, W, H = 2., .5, 3.3; n = 14
+    tour = [(-.5, i / 9) for i in range(9)] + [(-.5 + j / 4, 1.) for j in range(4)] + [(.5, 1 - i / 9) for i in range(10)]
+    anneaux = []
+    for t in range(n + 1):
+        x = -L / 2 + L * t / n; libre = 0 if t in (0, n) else 1
+        anneaux.append([P(x, u * (W - .02 - libre * .13 * a.random()), .0 + v * H - (libre * .16 * a.random() if v == 1. else 0)) for u, v in tour])
+    geometrie.coque(g.m["vegetal"], anneaux, "vegetal")
+    for x in (-.72, -.2, .33, .8): g.fus("bois", [(x, 0, 0), (x + .04, .02, .4), (x - .03, 0, .9)], [(.05, .05), (.04, .04), (.02, .02)], 6)
+    for k in range(26):  # les ronces : une tige qui sort, retombe, ses feuilles et ses épines
+        s = -1 if k % 2 else 1; x, z = a.uniform(-.86, .86), a.uniform(.5, 3.15); f = s * .22; d = a.uniform(-.1, .1); e = a.uniform(.03, .06)
+        p = [(x, f, z), (x + d * .4, f + s * e, z + .1), (x + d * .8, f + s * (e + .015), z + .02), (x + d, f + s * e, z - .16)]; g.fus("bois", p, [(.007, .007), (.006, .006), (.005, .005), (.002, .002)], 4)
+        for q in p[1:]:
+            b = a.uniform(0, TOUR); g.fus("vegetal", [q, (q[0] + .04 * math.cos(b), q[1], q[2] + .04 * math.sin(b)), (q[0] + .09 * math.cos(b), q[1], q[2] + .09 * math.sin(b))], [(.003, .003), (.024, .006), (.002, .002)], 4)
+    for k in range(640):  # le feuillage : des touffes serrées, pointe vers le jour, sur les deux faces et la cime
+        cime = k % 9 == 0; s = -1 if k % 2 else 1; b = a.uniform(-1.1, 1.1); r = a.uniform(.11, .19)
+        x, f, z = (a.uniform(-.92, .92), a.uniform(-.2, .2), H - .06) if cime else (a.uniform(-.92, .92), s * (W / 2 - .06), a.uniform(.06, H - .06))
+        d = (r * math.sin(b), a.uniform(-.05, .05), r) if cime else (r * math.sin(b), s * a.uniform(.03, .07), r * math.cos(b) * .8)
+        g.fus("vegetal", [(x - d[0] * .5, f, z - d[2] * .5), (x + d[0] * .2, f + d[1], z + d[2] * .2), (x + d[0], f + d[1] * .7, z + d[2])], [(.006, .006), (.062, .012), (.002, .002)], 4)
+    for k in range(9):  # les rejets de la cime
+        x = -.85 + .21 * k; h = a.uniform(.06, .18); g.fus("vegetal", [(x, 0, H - .1), (x + .03, .02, H + h * .5), (x + a.uniform(-.05, .05), 0, H + h)], [(.04, .04), (.045, .03), (.004, .004)], 5)
+
+
+def bassin_aux_nenuphars(g):
+    """Un des étangs du parc : la margelle basse, l'eau dormante, les nénuphars en fleur."""
+    a = g.a; L, W = 3.4, 2.3
+    ovale = lambda k, n, r: (L / 2 * r * math.cos(TOUR * k / n), W / 2 * r * math.sin(TOUR * k / n))
+    n = 26
+    for k in range(n):
+        p, q, r, s = ovale(k + .03, n, 1), ovale(k + .97, n, 1), ovale(k + .97, n, .84), ovale(k + .03, n, .84); g.plaque("pierre", [(*u, 0) for u in (p, q, r, s)], (0, 0, 1), a.uniform(.2, .225), .012)
+    g.plaque("eau", [(*ovale(k, 40, .87), 0) for k in range(40)], (0, 0, 1), .13, .001)
+    for k in range(13):
+        b = k * 2.39996; r = .72 * math.sqrt((k + .5) / 13); x, f = L / 2 * r * math.cos(b), W / 2 * r * math.sin(b); R = a.uniform(.09, .15); c = a.uniform(0, TOUR)
+        g.plaque("vegetal", [(x, f, .134)] + [(x + R * math.cos(c + .25 + (TOUR - .5) * j / 12), f + R * math.sin(c + .25 + (TOUR - .5) * j / 12), .134) for j in range(13)], (0, 0, 1), .006, .001)
+        if k % 3 == 1:
+            for rang, (l, h) in enumerate(((.075, .03), (.055, .06))):
+                for j in range(7): d = TOUR * (j + rang / 2) / 7; g.fus("blanc", [(x, f, .142), (x + l * .6 * math.cos(d), f + l * .6 * math.sin(d), .142 + h * .5), (x + l * math.cos(d), f + l * math.sin(d), .142 + h)], [(.004, .004), (.016, .006), (.002, .002)], 5)
+            g.t("jaune", x, f, .142, [(0, .016), (.02, .018), (.03, .006)], 7)
+
+
+def estrade_d_honneur(g):
+    """Le plancher bas de la table haute : ses lames, sa contremarche moulurée."""
+    a = g.a; L, W, H = 4.96, 2.26, .18; n = 13
+    for k in range(n):
+        f = -W / 2 + W * (k + .5) / n; coupe = a.uniform(-1.2, 1.2)
+        for x0, x1 in ((-L / 2, coupe - .003), (coupe + .003, L / 2)): g.b("bois", (x0 + x1) / 2, f, H - .035, x1 - x0, W / n - .006, .033, .003)
+    for s in (-1, 1):
+        g.b("brun", 0, s * (W / 2 - .03), 0, L - .02, .04, H - .036, .004); g.b("brun", s * (L / 2 - .03), 0, 0, .04, W - .1, H - .036, .004)
+        g.b("brun", 0, s * (W / 2 - .008), .0, L, .014, .04, .003)
+    for x in (-1.6, 0, 1.6): g.b("bois", x, 0, 0, .08, W - .12, H - .036, .003)
 
 
 def construire(D, id_):

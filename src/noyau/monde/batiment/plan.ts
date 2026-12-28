@@ -30,24 +30,30 @@ export interface BaieDuPlan { passage: string; debut: number; fin: number; bas: 
 export interface Paroi {
   nature: NatureDeParoi; a: Point; b: Point; epaisseur: number; bas: number; haut: number; baies: BaieDuPlan[];
   matiere?: Cloison['matiere'];
+  /** Le sens (unitaire) du vide où ce bord, crevé, s'effondre sans garde-corps. */
+  creve?: Point;
 }
 /** Une part de volée : une montée droite, ou un palier (`marches` nul) ; `contour` la borne au sol. */
 export interface Troncon { a: Point; b: Point; bas: number; haut: number; marches: number; contour: Point[] }
-export interface VoleeDuPlan { passage: string; bas: number; haut: number; largeur: number; troncons: Troncon[]; trappe?: true; pierre?: true }
+/** Une volée ; `bois`, les ajouts de la façade la bâtissent avec leur passerelle. */
+export interface VoleeDuPlan { passage: string; bas: number; haut: number; largeur: number; troncons: Troncon[]; trappe?: true; pierre?: true; bois?: true }
 /** Un plancher : celui d'un niveau d'une emprise, ou celui d'une pièce de cave ou du dehors ; `trous`, des convexes. */
 export interface PlancherDuPlan {
   niveau: number; sol: number; plafond: number; contour: Point[]; trous: Point[][];
   /** L'emprise dont `contour` est la façade ; aucune pour une cave ou une pièce du dehors. */
   emprise?: string;
   comble?: true;
+  /** Le plancher d'une maison qui tombe en ruine : ses vides sont des trous. */
+  creve?: true;
   /** Une cave voûtée de pierre. */
   voute?: true;
   /** Une terrasse, que borde un parapet et que rien ne couvre. */
   aCiel?: true;
   /** Les fûts des tourelles où ce comble se prolonge. */
   tourelles?: Point[][];
-  /** Le balcon d'une façade, que ses ajouts bâtissent. */
+  /** Le balcon d'une façade, que ses ajouts bâtissent, et jusqu'à son garde-corps s'il est de `bois`. */
   balcon?: true;
+  bois?: true;
   pieces: { id: string; contour: Point[] }[];
   parois: Paroi[];
 }
@@ -57,9 +63,10 @@ export interface AscenseurDuPlan { passage: string; seuil: Point; dehors: Point;
  *  laisse voir l'ossature d'une façade. `dallage` : son rez-de-chaussée est de pierre. */
 export interface PlanDuBatiment { id: string; matiere: Cloison['matiere']; dallage: boolean; planchers: PlancherDuPlan[]; volees: VoleeDuPlan[]; ascenseurs: AscenseurDuPlan[] }
 /** Le niveau d'une emprise du bâtiment, sa première d'abord : sa façade et ses cotes. */
-export type CorpsDuNiveau = Pick<PlancherDuPlan, 'niveau' | 'sol' | 'plafond' | 'contour' | 'comble' | 'aCiel' | 'tourelles'> & { emprise: string };
-/** Un balcon : son emprise, son étage, sa dalle, et sa baie posée sur la façade. */
-export interface BalconDuCorps { id: string; emprise: string; niveau: number; contour: Point[]; baie: Point; largeurM: number; hauteurM: number }
+export type CorpsDuNiveau = Pick<PlancherDuPlan, 'niveau' | 'sol' | 'plafond' | 'contour' | 'comble' | 'creve' | 'aCiel' | 'tourelles'> & { emprise: string };
+/** Un balcon : son emprise, son étage, sa dalle, et sa baie posée sur la façade ; `bois`, ses ajouts en bâtissent aussi le garde-corps ; `ouvert`, où son bord mène chez le voisin. Sans dalle, la seule baie
+ *  où aboutit la passerelle d'en face. */
+export interface BalconDuCorps { id: string; emprise: string; niveau: number; contour: Point[]; baie: Point; largeurM: number; hauteurM: number; bois?: true; ouvert?: Point }
 
 /** L'écart (m) sous lequel deux bords tracés sont le même. */
 export const TOLERANCE_M = 0.05;
@@ -248,9 +255,10 @@ export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seu
   const pieces = (b.pieces ?? []).map((p) => ({ ...p, contour: enPlan(p.contour), vides: (p.vides ?? []).map(enPlan) }));
   const planchers: PlancherDuPlan[] = corps.map((c) => ({ ...c, pieces: [], trous: [], parois: [] }));
 
-  for (const { emprise, niveau, contour } of balcons) {
+  for (const { emprise, niveau, contour, bois } of balcons) {
+    if (!contour.length) continue;
     const etage = corps.find((c) => c.emprise === emprise && c.niveau === niveau)!;
-    planchers.push({ niveau, sol: etage.sol, plafond: etage.plafond, contour, balcon: true, pieces: [], trous: [], parois: [] });
+    planchers.push({ niveau, sol: etage.sol, plafond: etage.plafond, contour, balcon: true, ...(bois && { bois }), pieces: [], trous: [], parois: [] });
   }
 
   const caves = pieces.filter((p) => p.niveau < 0 && !p.dehors);
@@ -279,7 +287,7 @@ export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seu
     const bas = sousLePied?.sol ?? (p.niveau === 0 ? 0 : refuser(b.id, `le pied de l’escalier « ${p.id} » n’est sur aucun plancher du niveau ${p.niveau}.`));
     const arrivee = planchers.filter((c) => c.sol > bas + CONTREMARCHE_M && (dansLeContour(tete, c.contour) || aBord(tete, c.contour))).sort((c, d) => c.sol - d.sol)[0]
       ?? refuser(b.id, `l’arrivée de l’escalier « ${p.id} » n’est sous aucun plancher.`);
-    const volee = { passage: `${b.id}|${p.id}`, bas, haut: arrivee.sol, largeur: p.largeurM, troncons: tronconsDeVolee(trajet, p.largeurM, bas, arrivee.sol), ...(p.trappe && { trappe: p.trappe }), ...(p.pierre && { pierre: p.pierre }) };
+    const volee = { passage: `${b.id}|${p.id}`, bas, haut: arrivee.sol, largeur: p.largeurM, troncons: tronconsDeVolee(trajet, p.largeurM, bas, arrivee.sol), ...(p.trappe && { trappe: p.trappe }), ...(p.pierre && { pierre: p.pierre }), ...(arrivee.bois && { bois: arrivee.bois }) };
     const tremies = tremiesDe(volee, arrivee.sol);
     if (arrivee.emprise) arrivee.trous.push(...tremies);
     if (p.trappe) sousTrappe.push(...tremies);
@@ -287,7 +295,8 @@ export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seu
   });
 
   for (const plancher of planchers) {
-    const { niveau, sol, plafond, contour, trous, emprise, parois } = plancher;
+    const { niveau, sol, plafond, contour, trous, emprise, parois, creve } = plancher;
+    const vides = creve ? pieces.filter((p) => plancher.pieces.some(({ id }) => id === p.id)).flatMap((p) => p.vides.flatMap(convexesDe)) : [];
     const gardeCorps = (a: Point, q: Point): Paroi => ({ nature: 'gardeCorps', a, b: q, epaisseur: EPAISSEUR_DE_GARDE_CORPS_M, bas: sol, haut: sol + HAUTEUR_DE_GARDE_CORPS_M, baies: [] });
     // Le toit et les tourelles ferment un comble qui se prolonge ; leurs murs ne suivent pas la façade.
     if (emprise && !plancher.tourelles) {
@@ -316,7 +325,10 @@ export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seu
       for (const { a, b: q, gauche, droite } of bordsPartages(contours, quoi)) {
         const m = entrePoints(a, q, 0.5), u = direction(a, q), r = (gauche === 'plein' ? 1 : -1) * EPAISSEUR_DE_GARDE_CORPS_M / 2;
         const surLePlein = (p: Point) => ({ x: p.x - u.y * r, y: p.y + u.x * r });
-        if (tombe(gauche, droite) && !murs.some((p) => surLaParoi(p, m).ecart <= p.epaisseur / 2 + LONGE_UN_MUR_M)) parois.push(gardeCorps(surLePlein(a), surLePlein(q)));
+        if (tombe(gauche, droite) && !murs.some((p) => surLaParoi(p, m).ecart <= p.epaisseur / 2 + LONGE_UN_MUR_M)) {
+          const vers = Math.sign(r), creux = { x: u.y * vers, y: -u.x * vers };
+          parois.push({ ...gardeCorps(surLePlein(a), surLePlein(q)), ...(creve && dansUn({ x: m.x + creux.x * 0.05, y: m.y + creux.y * 0.05 }, vides) && { creve: creux }) });
+        }
       }
     };
     if (emprise) garder(trous.filter((t) => !sousTrappe.includes(t)), (p) => dansUn(p, trous) ? 'creux' : dansLeContour(p, contour) ? 'plein' : undefined, (g, d) => !!g && !!d && g !== d);
@@ -325,6 +337,7 @@ export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seu
       garder([contour], (p) => dansUn(p, voisins) ? 'plein' : undefined, (g, d) => g !== d);
     }
     const gardes = parois.filter((p) => p.nature === 'gardeCorps');
+    if (plancher.balcon) for (const { id, ouvert, largeurM, contour: dalle } of balcons) if (ouvert && dalle === contour) percer(gardes, ouvert, { passage: id, bas: 0, haut: Infinity }, largeurM + 0.3, 0.5);
     for (const { passage, bas, haut, largeur, troncons } of volees) {
       const bout = bas === sol ? troncons[0].a : haut === sol ? troncons[troncons.length - 1].b : undefined;
       if (!bout) continue;

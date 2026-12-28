@@ -8,10 +8,10 @@ type AjoutDEmprise = z.infer<typeof ajoutDEmpriseSchema>;
 /** Ce que le dormant d'une porte couvre du mur (m) : de chaque côté du passage, et au-dessus. */
 const DORMANTS: Readonly<Record<ModeleDePorte, { cote: number; dessus: number }>> = {
   cintree: { cote: 0.32, dessus: 0.36 }, linteau: { cote: 0.27, dessus: 0.24 }, coupee: { cote: 0.26, dessus: 0.21 }, vitree: { cote: 0.23, dessus: 0.22 },
-  panneaux: { cote: 0.44, dessus: 1.11 }, cloutee: { cote: 0.37, dessus: 0.4 }, naine: { cote: 0.4, dessus: 0.42 }, fortune: { cote: 0.25, dessus: 0.19 },
+  panneaux: { cote: 0.44, dessus: 1.11 }, cloutee: { cote: 0.37, dessus: 0.4 }, naine: { cote: 0.4, dessus: 0.42 }, fortune: { cote: 0.25, dessus: 0.19 }, defoncee: { cote: 0.29, dessus: 0.21 },
 };
 /** Les appliques qui couvrent ce qu'elles usent ou condamnent, et celles qui se dressent devant le mur. */
-const APPLIQUES_SANS_PLACE: ReadonlySet<ModeleDApplique> = new Set(['barreaux', 'planches', 'vitreBrisee', 'lierre', 'breche', 'fissure', 'colonne', 'arcade', 'ailes', 'voile', 'corne']);
+const APPLIQUES_SANS_PLACE: ReadonlySet<ModeleDApplique> = new Set(['barreaux', 'planches', 'porteCondamnee', 'vitreBrisee', 'lierre', 'breche', 'clayonnage', 'trou', 'fissure', 'colonne', 'arcade', 'ailes', 'voile', 'corne']);
 
 /** Une échauguette où l'on se tient : son plancher et la tête de son mur, son rayon et celui de son dedans, et l'axe de sa ronde devant le mur (m). */
 export function corpsDEchauguette({ y, w, h }: { y: number; w: number; h: number }) {
@@ -20,13 +20,34 @@ export function corpsDEchauguette({ y, w, h }: { y: number; w: number; h: number
 }
 /** La porte (m) d'une échauguette dans le mur qui la porte. */
 export const PORTE_D_ECHAUGUETTE = { largeurM: 0.9, hauteurM: 2.1 };
+/** Les appliques où l'on se tient, bâties sur `corpsDEchauguette`. */
+type GueriteDeMur = Extract<AjoutDEmprise, { type: 'applique' }> & { modele: 'echauguette' | 'tourelle' };
+export const estUneGueriteDeMur = (a: AjoutDEmprise): a is GueriteDeMur => a.type === 'applique' && (a.modele === 'echauguette' || a.modele === 'tourelle');
+/** L'étage où ouvre une guérite de mur. */
+export const niveauDeLaGuerite = (a: { y: number; w: number; h: number }, story: number) => Math.round(corpsDEchauguette(a).pied / story);
+/** La porte (m) d'une cabane, et l'épaisseur de ses murs. */
+export const porteDeCabane = ({ w, h }: { w: number; h: number }) => ({ largeurM: Math.min(0.8, w - 0.4), hauteurM: Math.min(1.9, h - 0.08) });
+export const MUR_DE_CABANE_M = 0.1;
+/** L'étage où ouvre une cabane, et le plus grand écart (m) de son plancher au sien. */
+export const niveauDeLaCabane = ({ y }: { y: number }, story: number) => Math.round(y / story);
+export const ECART_DE_CABANE_M = 0.15;
+/** La porte (m) d'une passerelle, à chacun de ses bouts. */
+export const PORTE_DE_PASSERELLE = { largeurM: 0.9, hauteurM: 2 };
+/** L'escalier d'une passerelle : sa largeur, le jour qui l'écarte du mur, et ce qu'il avance pour monter d'un mètre (m). */
+const ESCALIER_DE_PASSERELLE = { largeurM: 1.2, jourM: 0.12, avanceM: 1.05 };
+/** L'escalier d'une passerelle dont le tablier est à `hauteurM`, au repère de son côté : son pied et sa tête, et sa largeur. */
+export function escalierDePasserelle({ x, largeur, escalier }: Pick<Extract<AjoutDEmprise, { type: 'passerelle' }>, 'x' | 'largeur' | 'escalier'>, hauteurM: number) {
+  if (!escalier) return undefined;
+  const { largeurM, jourM, avanceM } = ESCALIER_DE_PASSERELLE, s = escalier === 'droite' ? 1 : -1, z = jourM + largeurM / 2, tete = x + s * largeur / 2;
+  return { s, largeurM, pied: { x: tete + s * avanceM * hauteurM, z }, tete: { x: tete, z } };
+}
 
 /** L'encombrement d'une porte sur son mur, dormant compris : sa demi-largeur et son sommet (m). */
 export const encombrementDePorte = ({ modele, largeur, hauteur }: { modele: ModeleDePorte; largeur: number; hauteur: number }) =>
   ({ demi: largeur / 2 + DORMANTS[modele].cote, haut: hauteur + DORMANTS[modele].dessus });
 /** Les ajouts plaqués à un mur, qui ne peuvent s'y recouvrir. */
 export type HabillageDeMur = Extract<AjoutDEmprise, { type: 'porteDeFacade' | 'portail' | 'fenetre' | 'volet' | 'lanterne' | 'auvent' | 'enseignePeinte' | 'enseigneSuspendue' | 'banniereMurale' | 'mascaron' | 'etai' | 'cabane' | 'traverse' | 'passageCouvert' | 'porteDeCharge' | 'guichet' }> | (Extract<AjoutDEmprise, { type: 'applique' }> & { modele: 'levage' | 'ancre' | 'crane' | 'toile' | 'cordage' | 'feuillage' | 'tronc' | 'guirlande' });
-export const estHabillageDeMur = (a: AjoutDEmprise): a is HabillageDeMur => a.type !== 'boite' && a.type !== 'partiesDuChantier' && a.type !== 'echafaudage' && !(a.type === 'applique' && APPLIQUES_SANS_PLACE.has(a.modele));
+export const estHabillageDeMur = (a: AjoutDEmprise): a is HabillageDeMur => a.type !== 'boite' && a.type !== 'partiesDuChantier' && a.type !== 'echafaudage' && a.type !== 'passerelle' && a.type !== 'abri' && !(a.type === 'applique' && APPLIQUES_SANS_PLACE.has(a.modele));
 /** Ce que l'entourage d'une fenêtre couvre du mur au-delà d'elle (m). */
 const ENTOURAGES: Readonly<Record<ModeleDeFenetre, { cote: number; dessous: number; dessus: number }>> = {
   abritee: { cote: 0.34, dessous: 0.2275, dessus: 0.55 }, breteche: { cote: 0.38, dessous: 1.15, dessus: 0.55 },
@@ -62,6 +83,7 @@ export function encombrementDHabillage(a: HabillageDeMur, { fenetres, auvents }:
     case 'passageCouvert': return { bas: 0, haut: a.hauteur + a.logis + 0.5, demi: a.profondeur / 2 + 0.3 };
     case 'cabane': return { bas: a.y - 0.95 * a.d - 0.1, haut: a.y + a.h + 0.55 * a.d + 0.15, demi: a.w / 2 + 0.2 };
     case 'lanterne': return a.modele === 'cage' ? { bas: a.y - 0.37, haut: a.y + 0.81, demi: 0.26 }
+      : a.modele === 'falot' ? { bas: a.y - 0.22, haut: a.y + 0.44, demi: 0.13 }
       : a.modele === 'fleuron' ? { bas: a.y - 0.34, haut: a.y + 0.72, demi: 0.22 } : { bas: a.y - 0.27, haut: a.y + 0.6, demi: 0.15 };
     case 'auvent': return auvents ? { bas: a.y - 1.27, haut: a.y + 0.05, demi: a.w / 2 + 0.03 } : { bas: a.y - TOMBEE_AU_DORMANT_M, haut: a.y, demi: a.w / 2 };
     case 'banniereMurale': return { bas: a.y - a.h, haut: a.y + 0.1, demi: a.w / 2 + 0.29 };
@@ -75,11 +97,15 @@ export function encombrementDHabillage(a: HabillageDeMur, { fenetres, auvents }:
 }
 /** Le recouvrement (m) toléré, dans chaque sens, entre deux habillages. */
 const RECOUVREMENT_M = 0.05;
+/** L'habillage `o` se loge-t-il devant la cabane `c`, ou dessous, entre ses jambes de force ? */
+const contourneLaCabane = (c: HabillageDeMur, o: HabillageDeMur, { haut, demi }: { haut: number; demi: number }) => c.type === 'cabane'
+  && (('z' in o && o.z >= c.z + c.d) || (haut <= c.y - 0.12 && Math.abs(o.x - c.x) + demi <= c.w / 2 - 0.17));
 /** Les habillages `a` et `b` de la maison `bati` se recouvrent-ils ? Ils partagent leur côté, et leur étage s'il recule. */
 export function seRecouvrent(a: HabillageDeMur, b: HabillageDeMur, bati: { floors: number; story: number; retraitsDeNiveau?: readonly unknown[]; fenetres?: ModeleDeFenetre; auvents?: 'bardeaux' }): boolean {
   const niveau = (o: HabillageDeMur) => bati.retraitsDeNiveau?.length && 'y' in o ? Math.max(0, Math.min(bati.floors - 1, Math.floor(o.y / bati.story))) : 0;
   if (a.cote === undefined || a.cote !== b.cote || niveau(a) !== niveau(b)) return false;
   const e = encombrementDHabillage(a, bati), f = encombrementDHabillage(b, bati);
+  if (contourneLaCabane(a, b, f) || contourneLaCabane(b, a, e)) return false;
   return e.demi + f.demi - Math.abs(a.x + (e.decalage ?? 0) - b.x - (f.decalage ?? 0)) > RECOUVREMENT_M
     && Math.min(e.haut, f.haut) - Math.max(e.bas, f.bas) > RECOUVREMENT_M;
 }

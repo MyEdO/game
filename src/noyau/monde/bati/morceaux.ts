@@ -34,7 +34,7 @@ function nommees({ batisseur: b }: Emprise): (string | undefined)[] {
 }
 
 /** Jusqu'où (m) `e` tient à ce qui l'entoure : l'autre bout de ce qu'elle tend au travers de la rue, ou `JOUR_M`. */
-const allongeDe = (e: Emprise) => Math.max(JOUR_M, ...(e.ajouts ?? []).map((a) => a.type === 'traverse' ? a.portee + ECART_MITOYEN_M : 0));
+const allongeDe = (e: Emprise) => Math.max(JOUR_M, ...(e.ajouts ?? []).map((a) => a.type === 'traverse' || a.type === 'passerelle' ? a.portee + ECART_MITOYEN_M : 0));
 
 /** Des unions d'indices : le chef d'un groupe est son plus petit indice. */
 function unions(n: number) {
@@ -114,9 +114,14 @@ export function morceauxDuBati(scene: Scene, decors: DecorsDuBati): MorceauDeBat
     const b = emprises[i].batisseur;
     return b?.type === 'maisonMarchande' ? (b.courtines ?? []).filter((c) => c.sansRonde).map((c) => rang.get(c.vers)!) : [];
   }).filter((i) => i !== undefined && morceauDe.get(emprises[i].id) !== m).map((i) => emprises[i]);
-  /** Les voisines d'une part d'îlot : ce qui l'approche, et ce dont l'ouvrage de ces voisines dépend. */
+  /** Par emprise, celles dont une passerelle la vise : elle y ouvre sa porte. */
+  const viseuses = new Map<number, number[]>();
+  emprises.forEach((e, i) => {
+    if (e.ajouts?.some((a) => a.type === 'passerelle')) for (const j of approchees(i, () => true, allongeDe(e) / mpc)) viseuses.set(j, [...viseuses.get(j) ?? [], i]);
+  });
+  /** Les voisines d'une part d'îlot : ce qui l'approche, ce qui la vise d'une passerelle, et ce dont l'ouvrage de ces voisines dépend. */
   const voisinesDe = (g: readonly number[], m: number) => {
-    const ailleurs = (i: number) => morceauDe.get(emprises[i].id) !== m, voisines = new Set(g.flatMap((i) => approchees(i, ailleurs, allongeDe(emprises[i]) / mpc)));
+    const ailleurs = (i: number) => morceauDe.get(emprises[i].id) !== m, voisines = new Set(g.flatMap((i) => [...approchees(i, ailleurs, allongeDe(emprises[i]) / mpc), ...(viseuses.get(i) ?? []).filter(ailleurs)]));
     for (const i of [...voisines]) for (const j of nommeesDe(i)) if (ailleurs(j)) voisines.add(j);
     return [...voisines];
   };

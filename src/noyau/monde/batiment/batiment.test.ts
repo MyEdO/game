@@ -69,6 +69,19 @@ describe('planDuBatiment', () => {
     expect(gardes.flatMap((p) => p.baies).map((o) => o.passage)).toEqual(['essai|escalier']);
   });
 
+  it('crève le vide d’une pièce de ruine, ses planches cassées tournées vers le trou, et laisse sa rampe à l’escalier', () => {
+    const troue = avec({ pieces: MAISON.pieces!.map((p) => p.id === 'chambre' ? { ...p, vides: [releve(2, 2, 4, 4)] } : p) });
+    const bords = (creve?: true) => au(batir(troue, [niveau(0), { ...niveau(1), ...(creve && { creve }) }]), 1).parois.filter((p) => p.nature === 'gardeCorps');
+    expect(bords().some((p) => p.creve)).toBe(false);
+    const creves = bords(true).filter((p) => p.creve);
+    expect(creves.length).toBeGreaterThan(0);
+    for (const { a, b, creve } of creves) {
+      const x = (a.x + b.x) / 2 + creve!.x * 0.5, y = (a.y + b.y) / 2 + creve!.y * 0.5;
+      expect([x > 2 && x < 4, y > 2 && y < 4]).toEqual([true, true]);
+    }
+    expect(bords(true).filter((p) => p.baies.length).every((p) => !p.creve)).toBe(true);
+  });
+
   it('monte d’un plancher à l’autre par des marches égales, un palier à chaque coude', () => {
     const troncons = tronconsDeVolee([{ x: 0, y: 0 }, { x: 3, y: 0 }, { x: 3, y: 3 }], 1, 0, 3);
     expect(troncons.map((t) => t.marches > 0)).toEqual([true, false, true]);

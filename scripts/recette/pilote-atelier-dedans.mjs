@@ -17,9 +17,12 @@
 //                                               un modèle fixé en façade, depuis le rez-de-chaussée ;
 //   * prendre <id> | …                          la pièce, le passage ou le meuble `id`, ouvert et réglé ;
 //   * retirer                                   ce qui est ouvert, retiré ;
+//   * remplacer <modèle> | semblables=oui       le meuble ouvert, changé pour ce modèle, avec ses semblables du secteur ;
 //   * ajout <type>|#rang | x=… | …             un ajout de façade neuf, ou celui de ce rang, réglé dans l'ordre écrit ;
 //                                               un ajout neuf dont une valeur est refusée est retiré ; `* sansAjout #rang` ;
+//   * decaler <niveau> <retrait> x,z            le mur cliqué là, rentré de `retrait` mètres à ce niveau, ou avancé s'il est négatif ;
 //   * tourelle #rang | ouverte=true | fut=… | fleche=…   la tourelle ou la coupole de ce rang, réglée par son outil ;
+//   * sol <terrain> <usure en %> x,z x,z x,z …  un sol tracé au secteur du titre ; `* sansSol <id>` en retire un ;
 //   * vue <nom>                                 le plan du niveau montré, en `<sortie>/<nom>.png` ; un geste refusé laisse la page en `echec.png`.
 import { join } from 'node:path';
 
@@ -27,7 +30,7 @@ import { join } from 'node:path';
 const PIXELS_PAR_METRE = 80;
 
 const GESTES = {
-  ouvrir: 1, reunir: 1, mur: 2, batiment: 0, niveau: 1, piece: 3, couloir: 3, vide: 3, porte: 1, escalier: 2, meuble: 2, enFacade: 4, prendre: 1, retirer: 0, ajout: 1, sansAjout: 1, tourelle: 1, vue: 1,
+  ouvrir: 1, reunir: 1, mur: 2, batiment: 0, niveau: 1, piece: 3, couloir: 3, vide: 3, porte: 1, escalier: 2, meuble: 2, enFacade: 4, prendre: 1, retirer: 0, remplacer: 1, ajout: 1, sansAjout: 1, decaler: 3, tourelle: 1, sol: 5, sansSol: 1, vue: 1,
 };
 
 /** Le geste de la ligne `l` (`* geste arguments | valeurs`) ; `refuser` lève le refus du lot. */
@@ -102,7 +105,10 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
   }
   async function reglerLeMeuble(quoi, valeurs) {
     for (const [cle, valeur] of valeurs) {
-      if (cle === 'cap') await ecrireAuChamp(dansLeVolet('lacet'), valeur);
+      if (cle === 'cap') {
+        if (!await dansLeVolet('lacet').isVisible()) throw new Error(`${quoi} : posé contre la façade, il en garde le cap et la place`);
+        await ecrireAuChamp(dansLeVolet('lacet'), valeur);
+      }
       else if (cle === 'ton') await dansLeVolet('ton-du-meuble').selectOption(valeur);
       else if (cle === 'rayon') await ecrireAuChamp(dansLeVolet('rayon-du-meuble'), valeur);
       else if (cle === 'hauteur') await ecrireAuChamp(dansLeVolet('surelevation-meuble'), valeur);
@@ -145,7 +151,8 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
   };
   const joues = {
     async ouvrir({ arguments: [id] }) {
-      await p.locator('[data-choix]').selectOption(id, { timeout: 2000 });
+      await p.locator(`[data-choix] option[value="${id}"]`).waitFor({ state: 'attached', timeout: 3000 });
+      await p.locator('[data-choix]').selectOption(id);
       await p.locator('.atelier-emprises').evaluate((cadre) => { for (const d of cadre.querySelectorAll('details')) if (d.querySelector('[data-interieur], [data-ajouts], [data-formulaire-du-batiment]') || d.matches('[data-interieur]')) d.open = true; });
       await dansLeVolet('niveau-interieur').waitFor({ timeout: 5000 });
       await p.locator('[data-centrer]').click();
@@ -200,6 +207,12 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
       if (await ligne.getAttribute('aria-pressed') !== 'true') await ligne.click();
       await (liste === 'meubles' ? reglerLeMeuble : reglerLOuvert)(g.ligne, g.valeurs);
     },
+    async remplacer(g) {
+      await dansLeVolet('meuble-a-poser').selectOption(g.arguments[0]);
+      await dansLeVolet('semblables').setChecked(Object.fromEntries(g.valeurs).semblables === 'oui');
+      await dansLeVolet('remplacer').click();
+      await refus(g.ligne);
+    },
     async retirer(g) { await dansLeVolet('retirer-du-dedans').click(); await refus(g.ligne); },
     async ajout(g) {
       const [quoi] = g.arguments;
@@ -218,6 +231,15 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
         throw refuse;
       }
     },
+    async decaler(g) {
+      const [etage, retrait, point] = g.arguments;
+      await p.locator('[data-outil="decaler"]').evaluate((b) => { for (let d = b.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; });
+      await outil('decaler');
+      await p.locator('[data-niveau]').selectOption(etage, { timeout: 2000 });
+      await p.locator('[data-decalage]').fill(retrait);
+      await cliquer(point);
+      await quitterLOutil(g.ligne);
+    },
     async tourelle(g) {
       await outil('tourelle');
       await p.locator('[data-tours]').selectOption(String(rangDe(g.arguments[0])), { timeout: 2000 });
@@ -227,6 +249,21 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
         else await saisie.fill(valeur);
       }
       await p.locator('[data-hauteur-tour]').click();
+      await quitterLOutil(g.ligne);
+    },
+    async sol(g) {
+      const [terrain, usure, ...contour] = g.arguments;
+      await outil('sol');
+      await p.locator('[data-terrain]').selectOption(terrain, { timeout: 2000 });
+      await p.locator('[data-usure]').fill(usure);
+      for (const q of contour) await cliquer(q);
+      await p.keyboard.press('Enter');
+      await quitterLOutil(g.ligne);
+    },
+    async sansSol(g) {
+      await outil('sol');
+      await p.locator('[data-sols]').selectOption(g.arguments[0], { timeout: 2000 });
+      await p.locator('[data-retirer-sol]').click();
       await quitterLOutil(g.ligne);
     },
     async vue({ arguments: [nom] }) {
@@ -240,9 +277,15 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
       await retirerLAjout(g.ligne, rang);
     },
   };
+  let malOuverte;
   return {
     jouer: async (g) => {
-      try { await joues[g.geste](g); } catch (cause) {
+      if (g.geste !== 'ouvrir' && malOuverte) throw new Error(`« ${g.ligne} » : non joué, « ${malOuverte} » a échoué`);
+      try {
+        if (g.geste === 'ouvrir') malOuverte = g.ligne;
+        await joues[g.geste](g);
+        if (g.geste === 'ouvrir') malOuverte = undefined;
+      } catch (cause) {
         if (sortie) await p.screenshot({ path: join(sortie, 'echec.png') });
         throw new Error(`« ${g.ligne} » : ${cause.message}`, { cause });
       }
