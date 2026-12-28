@@ -14,6 +14,8 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { toursPerdusPosesSur } from './combatLog.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -103,14 +105,14 @@ describe('#997 — Tir rapide du héros (`pa.interrupt`) : le défenseur surfac�
     h1.weapons = [ARC()];
     advanceTurn(banc.getState, banc.setState);
     g().declencherLeTirPreventif('h1', 'e1');
-    expect(g().pendingAttack?.interrupt).toBe(true);
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    expect(attaqueEnCours(g())?.interrupt).toBe(true);
+    lancerLAttaque(g());
+    g().jetValider('cascade');
     expect(defenseEnCours(g())?.defenderId, 'la fenêtre de E1 s’interpose').toBe('e1');
     expect(defenseEnCours(g())?.suite.mode).toBe('pilotee');
     jouerLaDefense(g);
     expect(defenseEnCours(g())).toBeNull();
-    expect(g().pendingAttack).toBeNull();
+    expect(attaqueEnCours(g())).toBeNull();
     expect(de('h1').loseNextAction, 'le tir est payé').toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' });
     expect(g().pendingRoundStart, 'toujours à la pause de début de Round').not.toBeNull();
   });

@@ -26,6 +26,8 @@ import { emptyScene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { attaquePosee, idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const SOURCE = { book: 'core-rulebook-5e', page: 167 } as const;
 const PARADE = 'parade-de-fixture';
@@ -94,16 +96,16 @@ function duel(a: Combatant, d: Combatant, cat: Catalogue = CAT_5E): { a: Combata
 const vif = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 const etapes = (): string[] => (banc.getState().pendingCascade?.participants ?? []).filter((s) => !s.committed).map((s) => s.kind);
 
-/** Le héros `h` valide son attaque de l'arme `uid` contre `f`, au résultat posé `res` (`jetValider('attaque')`). */
+/** Le héros `h` valide son attaque de l'arme `uid` contre `f`, au résultat posé `res`. */
 function attaquer(uid: string, res: AttackResult): void {
-  banc.setState({ pendingAttack: { attackerId: 'h', targetId: 'f', weaponUid: uid, location: 'corps', result: res } as never });
-  banc.getState().jetValider('attaque');
+  banc.setState({ ...attaquePosee({ attackerId: 'h', targetId: 'f', weaponUid: uid, location: 'corps', result: res } as never) });
+  banc.getState().jetValider('cascade');
 }
 /** Le héros jette, puis valide, la frappe que sa fenêtre d'attaque tient. */
 function lancerLaFrappe(): void {
-  expect(banc.getState().pendingAttack?.result, 'la fenêtre attend le jet du héros').toBeNull();
-  banc.getState().jetLancer('attaque');
-  banc.getState().jetValider('attaque');
+  expect(attaqueEnCours(banc.getState())?.result, 'la fenêtre attend le jet du héros').toBeNull();
+  lancerLAttaque(banc.getState());
+  banc.getState().jetValider('cascade');
 }
 /** Le héros répond `reponse` à l'offre de la seconde arme. */
 function repondre(reponse: 'oui' | 'non'): void {
@@ -235,7 +237,7 @@ describe('Seconde arme au cœur 5e (CRB 036 l.214)', () => {
 
 /** L'attaque gratuite acceptée par un héros tenu se jette dans sa fenêtre d'attaque. LDB 85 l.41-43 ; #1474 */
 describe('La fenêtre de l’attaque gratuite d’un héros tenu', () => {
-  const pa = () => banc.getState().pendingAttack;
+  const pa = () => attaqueEnCours(banc.getState());
   const parade = () => duel(heros({ weapons: [arme('m', 'main'), arme('o', 'secondaire', { qualities: [{ id: PARADE }] })] }), ennemi());
 
   it('le oui ouvre la fenêtre, aucun dé n’est tombé ; l’arme et le prix sont acquis, l’annulation est refusée', () => {
@@ -245,8 +247,8 @@ describe('La fenêtre de l’attaque gratuite d’un héros tenu', () => {
     expect([coups.length, pa()?.result, pa()?.weapon?.uid], 'le seul premier coup a été porté').toEqual([1, null, 'o']);
     const f = fenetreDAttaque(banc.getState())!;
     expect([f.annulation, f.choixDArme, f.deuxArmes, f.empoigner, f.defense]).toEqual([{ motif: 'coupEngage' }, null, null, null, null]);
-    banc.getState().jetRegler('attaque', 'arme', 'm');
-    banc.getState().jetAnnuler('attaque');
+    banc.getState().jetRegler('cascade', 'arme', 'm', idDeLAttaque(banc.getState()));
+    banc.getState().jetAnnuler('cascade');
     expect(pa()?.weapon?.uid, 'la frappe reste due').toBe('o');
     lancerLaFrappe();
     expect(coups.map((c) => c.uid)).toEqual(['m', 'o']);
@@ -258,11 +260,11 @@ describe('La fenêtre de l’attaque gratuite d’un héros tenu', () => {
     attaquer('m', touche());
     repondre('oui');
     vif('h').fortune = 1;
-    lesDesA(5, 95, () => banc.getState().jetLancer('attaque'));
+    lesDesA(5, 95, () => lancerLAttaque(banc.getState()));
     expect(pa()?.result?.defenderDetail, 'au jet').toBeUndefined();
-    lesDesA(5, 12, () => banc.getState().jetRelancer('attaque'));
+    lesDesA(5, 12, () => banc.getState().jetRelancer('cascade', idDeLAttaque(banc.getState())));
     expect([pa()?.rerolled, pa()?.result?.attackerRoll, pa()?.result?.defenderDetail]).toEqual([true, 12, undefined]);
-    banc.getState().jetValider('attaque');
+    banc.getState().jetValider('cascade');
     expect(coups[1]?.opposee).toBe(false);
   });
 
@@ -322,10 +324,10 @@ describe('Le Maniement de deux armes du LDB, réservé à son talent (LDB 10 l.7
     ['cœur 5e avec Dual Wielder', () => CAT_5E, [{ talentId: idDeFixture('talent', DEUX_ARMES), times: 1 }]],
   ] as const)('%s : « des deux armes » n’est offert ni à la fenêtre, ni à la bascule, ni à l’IA', (_cas, cat, talents) => {
     duel(heros({ talents: [...talents] }), ennemi(), cat());
-    banc.setState({ pendingAttack: { attackerId: 'h', targetId: 'f', weaponUid: 'm', location: 'corps' } as never });
+    banc.setState({ ...attaquePosee({ attackerId: 'h', targetId: 'f', weaponUid: 'm', location: 'corps' } as never) });
     expect(fenetreDAttaque(banc.getState())?.deuxArmes, 'la fenêtre').toBeFalsy();
-    banc.getState().jetRegler('attaque', 'deuxArmes', true);
-    expect(banc.getState().pendingAttack?.dualMode, 'la bascule').toBeUndefined();
+    banc.getState().jetRegler('cascade', 'deuxArmes', true, idDeLAttaque(banc.getState()));
+    expect(attaqueEnCours(banc.getState())?.dualMode, 'la bascule').toBeUndefined();
     expect(buildAiInput(vif('h'), banc.getState).paireDesDeuxArmes, 'l’entrée de l’IA').toBeUndefined();
   });
 });

@@ -52,8 +52,6 @@ function lancer(combat: Combat, id: string, { cible, en, choix, de = 50, prises,
     if (jeu().pendingCast?.zone && en) castCommitZone(jeu, combat.banc.setState, en);
     jeu().jetValider('incantation');
     if (etapeCourante(jeu()) === 'deDuSort') { avanceEtapeCascade(jeu); jeu().jetValider('incantation'); }
-    for (const p of jeu().pendingCastOpposition?.participants ?? []) jeu().jetLancer('opposition', p.id);
-    if (jeu().pendingCastOpposition) jeu().jetValider('opposition');
     draineCascade(jeu, 60, (etape) => (etape.kind === 'contactDuSort' ? REUSSIT : undefined), (etape) => (etape.kind === 'cibleRepartie' ? etape.options![0].key : auLancement ? undefined : choix));
   });
   return { ...combat, dr };

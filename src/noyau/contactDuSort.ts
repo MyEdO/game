@@ -21,10 +21,10 @@ import { armesDuContact, testDuContact } from '../engine/sortDeContact';
 import { reachTiles } from '../engine/engagement';
 import { objetViseDOffice } from '../engine/items/usure';
 import { unarmedWeapon } from '../engine/items/mainsNues';
-import { issueDeMarge } from '../engine/issueDeTest';
+import { issueDeLaCible, issueDeMarge } from '../engine/issueDeTest';
 import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
-import { castAfterCrit, sousLaResistance, evaluateMissile, type CastResult } from '../engine/magic';
+import { castAfterCrit, castInfo, castTestOf, sousLaResistance, evaluateMissile, type CastResult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
 import { incomingAttackLines } from '../engine/ops';
 import { overcastDurationParts, overcastSourceOf } from '../engine/overcast';
@@ -33,6 +33,8 @@ import { ancreDeLaZdE } from '../engine/spellRange';
 import { cibleSansVue } from '../engine/sequellesDuTest';
 import { sizeGap } from '../engine/size';
 import { effectiveSkillCharKey, peutTenter, type SujetContextualise, type TestDesigne } from '../engine/skills';
+import { evalCondition } from '../engine/flowCore';
+import { peutLancerLeTest } from '../engine/structures';
 import { getTestPolicy } from '../engine/testPolicy';
 import { cibleDe, estJete, verdictNaturel } from '../engine/tests';
 import { locationLabel, verser, type Combatant, type Difficulty, type HitLocation, type ModificateursDuTest, type Weapon } from '../engine/types';
@@ -50,6 +52,8 @@ import { departagerLElan } from './combat/crochets';
 import { ecrireLaMaladresse } from './combat/passive';
 import { effectiveSpellOf, drDeSurincantation } from './combat/surincantation';
 import { ligneDeDefense } from './combat/apercu';
+import { combatConditionCtx } from './combat/flowEval';
+import { faitsDuLieu } from './faitsDuLieu';
 import { bestDefenseMode } from './combatManeuvers';
 import type { Get, Set } from './flowTypes';
 import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
@@ -57,7 +61,7 @@ import { actorIn } from './monde/combatants';
 import { distanceDeCombat } from './monde/lineOfSight';
 import type { CascadeStepMeta } from './pendings/etape';
 import type { LancerRetenu, OpposedFreeze } from './pendings/gels';
-import { choiceStep, idDansLaSequence, pushMono, type BandLigne, type MonoSpec } from './rollSeam';
+import { choiceStep, idDansLaSequence, pushBand, pushMono, type BandLigne, type BandRowsSpec, type MonoSpec } from './rollSeam';
 import { tenuParUnHumain } from './sieges';
 import { chancesDuJet, conditionsTenues } from './soldeDuJet';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -145,6 +149,25 @@ function contactDu(get: Get, pc: LancerRetenu, lanceur: Combatant, cible: Combat
   });
 }
 
+/** La bande où les `cibles` opposent leur Test au jet d'Incantation figé `lance` de `lanceur`, à déclarer : celles qui peuvent le jeter
+ *  (`peutLancerLeTest`) et dont la garde du Sort est tenue ; `undefined` : aucune ne s'oppose. LDB 12 l.160 ; #6035 */
+function oppositionDue(get: Get, pc: LancerRetenu, lanceur: Combatant, cibles: readonly Combatant[], spell: SortEffectif, lance: CastResult): ((index: number) => BandRowsSpec) | undefined {
+  const { catalogue: cat, gameTime: now } = get();
+  const { opposed } = spell;
+  if (!opposed || pc.opposedOutcome) return undefined;
+  const test: TestDesigne = opposed.skill ? { skill: opposed.skill } : { characteristic: garanti(opposed.characteristic, spell.id, 'opposition au Sort') };
+  const opposants = cibles
+    .filter((c) => !isOutOfAction(c, cat) && peutLancerLeTest(c, test))
+    .filter((c) => !opposed.garde || evalCondition(opposed.garde, combatConditionCtx(c, { caster: lanceur, now }, faitsDuLieu(get))));
+  if (!opposants.length) return undefined;
+  const { skill } = castInfo(spell);
+  return (index) => ({
+    id: `opposition-${lanceur.id}-${index}`, kind: 'oppositionAuSort', label: dataLabel(spell.label), difficulty: 'intermediaire', stake: stakeRef('flux', 'opposition-au-sort', undefined, cat),
+    meta: { lancerRetenu: pc, opposed: { aT: castTestOf(lance, cat), attackerId: lanceur.id, attackerName: nomDe(lanceur), test: { skill } } },
+    porteurs: opposants.map((actor) => ({ actor, enDefense: true, ligne: { test: { ...test, menace: 'magie', adversaire: lanceur } } })),
+  });
+}
+
 /** Les Localisations que porte la forme de `c`. LDB 76 l.17-29 */
 const localisationsDe = (c: Combatant, cat: Catalogue): HitLocation[] =>
   [...new Set(Array.from({ length: 100 }, (_, i) => hitLocationByShape(i + 1, c.bodyShape, cat)))];
@@ -186,7 +209,7 @@ function choixDu(get: Get, pc: LancerRetenu, caster: Combatant, cible: Combatant
   return pc.objetsVises?.[cible.id] === undefined && spell.cibleObjet?.count !== 'tous' ? etapeDeLObjet(get, pc, caster, cible, spell, res) : undefined;
 }
 
-/** JOUE l'incantation figée `pc`, son hôte clos : le contact de chaque cible qu'elle doit toucher, l'un après l'autre, les
+/** JOUE l'incantation figée `pc`, son hôte clos : le Test que ses cibles y opposent (`oppositionDue`), le contact de chaque cible qu'elle doit toucher, l'un après l'autre, les
  *  choix du lanceur sur celles qu'elle touche, puis son application (`applyCast`). LDB 46 l.105 ; LDB 47 l.28-31 ;
  *  CRB 071 l.65, l.444 */
 export function jouerLeLancer(get: Get, set: Set, pc: LancerRetenu): void {
@@ -197,7 +220,10 @@ export function jouerLeLancer(get: Get, set: Set, pc: LancerRetenu): void {
   const cibles = ciblesDeLIncantation(enIncantation, pc, spell);
   if (ancreDeLaZdE(spell) === undefined) garanti(cibles[0], pc.targetId, 'cible du sort');
   const lance = garanti(pc.result, pc.casterId, 'jet d’incantation');
-  const exposees = castAfterCrit(sousLaResistance(lance, cibles, spell, cat).res, pc.critChoice) && !isOutOfAction(lanceur, cat) ? cibles.filter((c) => !pc.opposedOutcome?.[c.id]?.reussi) : [];
+  const aboutit = castAfterCrit(sousLaResistance(lance, cibles, spell, cat).res, pc.critChoice);
+  const opposition = battle && aboutit ? oppositionDue(get, pc, lanceur, cibles, spell, lance) : undefined;
+  if (opposition) return pushBand(get, set, opposition);
+  const exposees = aboutit && !isOutOfAction(lanceur, cat) ? cibles.filter((c) => !pc.opposedOutcome?.[c.id]?.reussi) : [];
   for (const cible of battle ? exposees : []) {
     if (pc.contacts?.[cible.id]) continue;
     const contact = contactDu(get, pc, lanceur, cible, spell);
@@ -239,11 +265,20 @@ function maladresseAuContact(get: Get, set: Set, porteur: Combatant, jet: { roll
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['contactDuSort', 'localisationDuSort', 'objetDuSort'] as const;
+export const GENRES_D_ETAPE = ['oppositionAuSort', 'contactDuSort', 'localisationDuSort', 'objetDuSort'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
+    /** Ce que chaque cible a opposé, qu'emporte l'incantation retenue qui reprend (`jouerLeLancer`). LDB 12 l.160-164 */
+    oppositionAuSort: (get, set, step) => {
+      const lancerRetenu = garanti(step.meta?.lancerRetenu, step.id, 'incantation opposée');
+      const { aT } = garanti(step.meta?.opposed, step.id, 'Test d’Incantation figé');
+      const opposedOutcome = Object.fromEntries((step.participants ?? []).flatMap(({ id, result: r }) =>
+        (estJete(r) ? [[id, issueDeLaCible(r, { resiste: r.success, marge: Math.max(0, aT.sl - r.sl) }, get().catalogue)] as const] : [])));
+      jouerLeLancer(get, set, { ...lancerRetenu, opposedOutcome });
+      return {};
+    },
     /** Le verdict du contact : l'élan du Test opposé de Corps à corps, l'incantation retenue qui reprend (`jouerLeLancer`),
      *  puis les Maladresses des deux jets. LDB 46 l.105 ; LDB 12 l.160 ; LDB 14 l.13, l.19, l.208 */
     contactDuSort: (get, set, step) => {

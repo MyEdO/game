@@ -14,9 +14,7 @@ import { activityById, type GenreDeDepot } from '../engine/activities';
 import { soinSansTest, type HealMode, type TestDeSoin } from '../engine/healing';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FlowKey } from './flowVerbs';
-import type { HostJet } from './slotsDeJet';
 import type { BatchParticipant, CascadeRoll, CascadeStep } from './pendings/cascade';
-import type { PendingCastOpposition } from './pendings/incantation';
 import type { DefenseDue } from './pendings/defense';
 import type { ShipManeuverParticipant } from './pendings/navire';
 import type { LotDeDes } from './pendings/lotDeDes';
@@ -96,7 +94,7 @@ import {
 } from '../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { accorder, t } from '../i18n';
 import { MODAL_DEFS, type ModalDef } from './modalArbiter';
@@ -152,6 +150,7 @@ import { mancheOpposeeDeTaverneEnVue } from './tavernFlow';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { fenetreDIncantation } from './fenetreDIncantation';
+import { attaqueDeLEtape } from './etapeDAttaque';
 
 export interface DeDuTest {
   d100: number;
@@ -792,9 +791,6 @@ export const libelleDuSoin = (test: TestDeSoin, cat: Catalogue, mode?: HealMode)
 const referencesDIncantation = (sort: SpellLike | undefined, spellId: string): { reference: ReferenceDeJet | null; sort: ReferenceDeSort } =>
   ({ reference: sort ? referenceDeCompetence(castInfo(sort).skill) : null, sort: { genre: 'sort', id: spellId } });
 
-/** Le libellé de ligne d'une opposition de cible à une incantation. */
-export const libelleDOppositionDeSort = (pcs: Pick<PendingCastOpposition, 'test'>, cat: Catalogue = catalogueDuProcessus()): string => testSkillLabel(pcs.test, cat);
-
 /** Le libellé de ligne d'une rangée de Test d'équipage : le rôle tenu, étoilé s'il est essentiel. */
 export function libelleDeRole(part: { roleId: string; essential?: boolean }, cat: Catalogue = catalogueDuProcessus()): string {
   const role = entreeDe('crewRoles', part.roleId, cat);
@@ -1006,38 +1002,11 @@ function rangees<P extends { id: string; result?: unknown; refus?: unknown }>(pa
  * `null` : son pending est fermé.
  */
 const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Catalogue) => JetLuEnVue | null> = {
-  attaque: (s, cat) => {
-    const pa = s.pendingAttack;
-    if (!pa) return null;
-    const attaquant = actorIn(s, pa.attackerId);
-    const cible = actorIn(s, pa.targetId);
-    const arme = s.battle && attaquant && cible
-      ? attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, s.battle, attaquant, cible, pa, cat)
-      : pa.weapon;
-    const referenceAttaque = referenceDeLAttaque(attaquant, arme, cat);
-    if (pa.result) {
-      const mode = pa.result.defenderDetail?.mode;
-      const test = cible && mode ? defenseTestOf(cible, mode, pa.result.parryWeapon, pa.result.defenderDetail?.competenceSubstituee, cat) : undefined;
-      return lireCoup('attaque', pa.attackerId, pa.result.opposant ?? pa.targetId, pa.result, referenceAttaque, referenceDuSujet(test), fenetreDAttaque(s)?.issue?.faits, cat);
-    }
-    const annonce = fenetreDAttaque(s);
-    if (!annonce?.jet || !('pending' in annonce.jet)) return null;
-    const attaque = annonce.jet.pending;
-    const lignes = [ligne(pa.attackerId, attaque.label, null, attaque, {
-      id: 'attaquant', reference: referenceAttaque, mods: attaque.mods, modsDR: attaque.modsDR, sources: attaque.sources,
-      composition: compositionDuJet(attaque),
-    }, cat)];
-    const defense = annonce.defense;
-    if (defense && 'pending' in defense) lignes.push(ligne(defense.pending.opposant ?? pa.targetId, defense.pending.label, null, null, {
-      id: 'defenseur', reference: referenceDuSujet(defense.pending.test), mods: defense.pending.mods, modsDR: defense.pending.modsDR, sources: defense.pending.sources, composition: compositionDuJet({ ...defense.pending, base: null }),
-    }, cat));
-    return vue('attaque', lignes, null, undefined, defense ? 'oppose' : 'simple');
-  },
   incantation: (s, cat) => {
     const pc = s.pendingCast;
     if (!pc) return null;
     const r = pc.result;
-    const revele = jetFigeRevele(s, JET_FIGE.incantation(s, pc, contreSortAttendu(s, pc)));
+    const revele = jetFigeRevele(s, JET_FIGE.incantation(pc, contreSortAttendu(s, pc)));
     const fenetre = fenetreDIncantation(s);
     if (!fenetre) return null;
     const sort = effectiveSpellOf(pc, actorIn(s, pc.casterId), cat);
@@ -1058,12 +1027,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
       modsDR: annonce && [...drDeLaDifficulte(annonce.difficulty, cat), ...(annonce.modsDR ?? [])],
       composition: annonce ? compositionDuJet(annonce) : undefined,
     }, cat)]);
-  },
-  opposition: (s, cat) => {
-    const pcs = s.pendingCastOpposition;
-    if (!pcs) return null;
-    const lignes = rangees(pcs.participants, (p) => ligne(p.id, libelleDOppositionDeSort(pcs, cat), p.result?.oppose, p.ligne, { reference: referenceDuSujet(pcs.test), mods: p.ligne.mods }, cat));
-    return vue('opposition', lignes, null, undefined, 'oppose');
   },
   cascade: (s, cat) => {
     const cur = etapeCourante(s);
@@ -1089,13 +1052,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const p = s.pendingShipBattery;
     return p && vue('tirDeBatterie', rangees(p.participants, (r) => rangeeDEquipage(s, r, cat)), null, p.modsDR);
   },
-};
-
-/** Les flux qu'une étape-JET de cascade héberge, dans l'ordre de sa fenêtre : le sien, puis ceux des fenêtres qu'elle
- *  ouvre en son sein (`FENETRE_DU_JET`). */
-const fluxDeLEtape = (jet: HostJet): readonly FlowKey[] => {
-  const { flux, reactives = [] } = FENETRE_DU_JET[jet];
-  return [flux, ...reactives.map((r) => r.flux)];
 };
 
 /** Les dés d'un lot, ceux du MJ tus à qui ne tient pas son siège. */
@@ -1210,6 +1166,35 @@ function etapeAnnoncee(s: Jeu, step: CascadeStep, cat: Catalogue): CascadeStep {
   return { ...step, mods: step.mods!.filter((m) => m !== vents), ...cibleMesuree(clampTarget(cible, getTestPolicy(cat), cat)) };
 }
 
+/** Le jet que joue l'étape d'attaque `step`, annoncé puis tombé (`lireCoup`), en face de la défense attendue. */
+function lireLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cat: Catalogue): JetLuEnVue | null {
+  const pa = garanti(attaqueDeLEtape(step), step.id, 'attaque de l’étape');
+  const attaquant = actorIn(s, pa.attackerId);
+  const cible = actorIn(s, pa.targetId);
+  const arme = s.battle && attaquant && cible
+    ? attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, s.battle, attaquant, cible, pa, cat)
+    : pa.weapon;
+  const referenceAttaque = referenceDeLAttaque(attaquant, arme, cat);
+  if (pa.result) {
+    const mode = pa.result.defenderDetail?.mode;
+    const test = cible && mode ? defenseTestOf(cible, mode, pa.result.parryWeapon, pa.result.defenderDetail?.competenceSubstituee, cat) : undefined;
+    const lu = lireCoup('cascade', pa.attackerId, pa.result.opposant ?? pa.targetId, pa.result, referenceAttaque, referenceDuSujet(test), fenetreDAttaque(s)?.issue?.faits, cat);
+    return lu && { ...lu, lignes: lu.lignes.map((l) => (l.genre === 'test' && l.id === 'attaquant' ? { ...l, slot: step.id } : l)) };
+  }
+  const annonce = fenetreDAttaque(s);
+  if (!annonce?.jet || !('pending' in annonce.jet)) return null;
+  const attaque = annonce.jet.pending;
+  const lignes: LigneLue[] = [{ slot: step.id, ...ligne(pa.attackerId, attaque.label, null, attaque, {
+    id: 'attaquant', reference: referenceAttaque, mods: attaque.mods, modsDR: attaque.modsDR, sources: attaque.sources,
+    composition: compositionDuJet(attaque),
+  }, cat) }];
+  const defense = annonce.defense;
+  if (defense && 'pending' in defense) lignes.push(ligne(defense.pending.opposant ?? pa.targetId, defense.pending.label, null, null, {
+    id: 'defenseur', reference: referenceDuSujet(defense.pending.test), mods: defense.pending.mods, modsDR: defense.pending.modsDR, sources: defense.pending.sources, composition: compositionDuJet({ ...defense.pending, base: null }),
+  }, cat));
+  return vue('cascade', lignes, null, undefined, defense ? 'oppose' : 'simple');
+}
+
 /** Le duel que joue l'étape `step` d'une défense : l'attaque figée, son dé masqué tant que la réponse est due, et le jet du
  *  défenseur, annoncé puis tombé (`lireCoup`). MyEdO/game#990 */
 function lireLaDefense(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cat: Catalogue): JetLuEnVue | null {
@@ -1237,6 +1222,7 @@ function lireLaDefense(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep,
 /** Étape de cascade non hôte, courante puis au bilan. */
 function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, courante: boolean, cat: Catalogue): JetLuEnVue[] {
   if (step.meta?.defense) return [lireLaDefense(s, step, cat)].flatMap((v) => v ?? []);
+  if (step.meta?.coup) return [lireLAttaque(s, step, cat)].flatMap((v) => v ?? []);
   if (step.participants) {
     if (step.meta?.opposed) return step.participants.filter((p) => p.refus == null).map((p) => opposeDEtape(s, step,
       ligneDeBande(s, step, { ...p, result: jetPropre(jete(p.result), true, p.forcee, cat) }, cat), jete(p.result), p.base, cat));
@@ -1286,16 +1272,14 @@ export function consequencesDeLEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step
 function jetsDeLaCascade(s: Jeu & Partial<CatalogueDeLaPartie>, cat: Catalogue): JetLuEnVue[] {
   const p = s.pendingCascade;
   if (!p) return [];
-  if (p.cursor >= p.participants.length) return p.participants.filter((st) => !st.jet && !st.meta?.defense).flatMap((st) => lireEtape(s, st, false, cat).map((j) => ({
+  if (p.cursor >= p.participants.length) return p.participants.filter((st) => !st.jet && !st.meta?.defense && !st.meta?.coup).flatMap((st) => lireEtape(s, st, false, cat).map((j) => ({
     ...j, lignes: j.lignes.map((l) => (l.genre === 'test' && st.label && st.label !== l.test ? { ...l, objet: st.label } : l)),
   })));
   const cur = p.participants[p.cursor];
   if (!cur) return [];
   if (!cur.jet) return lireEtape(s, cur, true, cat);
-  return fluxDeLEtape(cur.jet).flatMap((f) => {
-    const v = LECTEURS[f](s, cat);
-    return v ? [v] : [];
-  });
+  const v = LECTEURS[FENETRE_DU_JET[cur.jet].flux](s, cat);
+  return v ? [v] : [];
 }
 
 /** Les flux qu'une fenêtre déclare rendre (`ModalDef.flux`). */

@@ -15,19 +15,18 @@ import { spendableAdvantage } from './combat/advantagePool';
 import type { Combatant } from '../engine/types';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { emptyScene } from './monde/scene';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, type Banc, mettreLeMJ } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { runCombatFlow } from './combat/triggeredTest';
 import { adversairesAIntimider, distraireFoes, resolveManeuver } from './combatManeuvers';
 import { alliesAPorteeDeVoix } from './monde/commandTeam';
-import { openCastOpposition } from './combat/incantation';
-import type { PendingCast } from './pendings/incantation';
 import { drFixe, issue } from '../engine/tests.testkit';
 import type { TestResult } from '../engine/tests';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { PASSE } from './laissezPasser.testkit';
 import { voileDuLieu } from './meteoDuLieu';
+import { oppositionEnCours } from './oppositionAuSort.testkit';
 
 /** Une coque de véhicule (E 45, B 60), par le builder des objets inanimés que `vehicleCombatant` paramètre. */
 const coque = (id: string, kind: Combatant['kind'], pos: Combatant['pos']): Combatant =>
@@ -180,8 +179,10 @@ describe('un objet inanimé ne lance que le Test de sa Caractéristique d’obje
     const { h, e, coqueEnnemie } = terrain();
     const livre = livreDe(banc.getState().catalogue);
     banc.recomposer(catalogueDeTest({ ...livre, 'spells.json': [...(livre['spells.json'] ?? []), SORT] }));
-    const pc: PendingCast = { casterId: h.id, targetId: e.id, spellId: SORT_OPPOSE, missile: false, result: { cast: true, roll: 30, target: 70, sl: drFixe(3), base: 70, isCritical: false, isFumble: false } };
-    openCastOpposition(banc.getState, banc.setState, pc, [coqueEnnemie, e]);
-    expect(banc.getState().pendingCastOpposition?.participants.map((p) => p.id)).toEqual([e.id]);
+    mettreLeMJ(banc);
+    const etat = { cast: true, roll: 30, target: 70, sl: drFixe(3), base: 70, isCritical: false, isFumble: false };
+    banc.setState({ pendingCast: { casterId: h.id, targetId: e.id, extraTargetIds: [coqueEnnemie.id], spellId: SORT_OPPOSE, missile: false, counterspellRouted: true, result: etat } });
+    banc.getState().jetValider('incantation');
+    expect(oppositionEnCours(banc.getState())?.participants?.map((r) => r.id)).toEqual([e.id]);
   });
 });

@@ -115,9 +115,8 @@ import { franchiseDuSurmenage } from '../../engine/surmenage';
 import { relancer, cibleDe, reverseRoll } from '../../engine/tests';
 import type { De, Jeteur } from '../../engine/tests';
 import { assiste, soutienDe } from '../../engine/skills';
-import type { SupportDetail, TestDesigne, SujetContextualise } from '../../engine/skills';
+import type { SupportDetail, SujetContextualise } from '../../engine/skills';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { peutLancerLeTest } from '../../engine/structures';
 import { actorIn, autresDuLien, inBattleId, porteurParId, acteursEnJeu, porteursDeSorts } from '../monde/combatants';
 import { filtreDeCiblesDuSort, sortARegler } from '../reglagesDIncantation';
 import { garanti } from '../../lib/garanti';
@@ -178,7 +177,7 @@ import { suiteALaTouche } from '../effets/ops';
 import { adjacentAuMeneur } from '../effets/environnement';
 import { soutiensPossibles } from '../effets/testEtendu';
 import { aiDriven, controlsCombatant } from '../netOwnership';
-import { agitEnHeros, jetSurfaced } from '../sieges';
+import { agitEnHeros } from '../sieges';
 import { jouerLaRepartition } from './triggeredTest';
 import { objetsPoses } from '../monde/auras';
 import type { ObjetPose } from '../monde/auras';
@@ -199,7 +198,6 @@ import {
   ouvrirLEtape,
 } from '../rollSeam';
 import type { HostSpec, LigneDuGroupe } from '../rollSeam';
-import { rollLine } from '../ligneDeJet';
 import { libelleDuDecor } from '../revelation';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { zoneEnPose, zoneNonPosee } from '../targetingHolder';
@@ -755,72 +753,6 @@ export function refusDeSUnir(s: Jeu & Partial<CatalogueDeLaPartie>, candidats: r
   return 'refus' in jet ? jet.refus : null;
 }
 
-/**
- * Bascule l'étape `jet:'incantation'` COURANTE en étape de GROUPE (`groupOwner` → owner de modale '*') dès
- * qu'un participant JOUÉ de la fenêtre d'incantation n'est pas le lanceur : la fenêtre porte alors les
- * jets de PLUSIEURS sièges (opposition de cible, Contre-sort), et l'arbitre `cascade` doit l'ouvrir à
- * tous — chacun n'influence que SA rangée (gating par rangée + `intentAllowedFor` par participant).
- * SOURCE UNIQUE des deux ouvertures multi de la situation de cast. NB : lanceur ENNEMI en combat → l'étape naît
- * déjà `groupOwner` (`openCastCascade`), cet appel est alors inerte.
- *
- * La bascule REMINTE l'étape au lieu de la muter : `hostStep` est le seul mint qui expose `groupOwner`
- * (#1262 B6), et il revérifie au passage que `pendingCast` — la donnée que la fenêtre partagée rend —
- * est toujours posé. Une étape hôte ne porte que sa déclaration : la situation vit dans `pendingCast`,
- * il n'y a donc rien à reprendre de plus que les champs redonnés ici.
- */
-export function shareCastStep(get: Get, set: SetFn, playedIds: string[], casterId: string): void {
-  const cascade = get().pendingCascade;
-  if (!cascade) return;
-  const cur = cascade.participants[cascade.cursor];
-  if (cur?.jet !== 'incantation' || cur.groupOwner) return;
-  if (!playedIds.some((id) => id !== casterId)) return;
-  const step = hostStep(get, {
-    id: cur.id, kind: cur.kind, actorId: cur.actorId ?? casterId, jet: 'incantation', groupOwner: true,
-    ...(cur.label ? { label: cur.label } : {}),
-    ...(cur.icon ? { icon: cur.icon } : {}),
-    ...(cur.stake ? { stake: cur.stake } : {}),
-    ...(cur.meta ? { meta: cur.meta } : {}),
-  });
-  if (!step) return;
-  poserLaCourante(get, set, step);
-}
-
-/** Ouvre le multijet d'OPPOSITION d'un Sort `spec.opposed` (Fauche-démon → FM, Parole de Tzeentch →
- *  Int) : chaque cible (vivante, qui peut lancer ce Test : `peutLancerLeTest`, LDB 12 l.160) dont la garde
- *  `opposed.garde` est vraie oppose son Test à l'incantation FIGÉE, DANS
- *  la modale de cast ; les autres subissent le Sort sans s'opposer (#6035).
- *  Cible dont un siège tient le jet (`jetSurfaced`) = rangée INTERACTIVE ; toute autre = rangée TÉMOIN
- *  (jet auto-roulé ici). MÊME table de vérité que le gate d'affichage de la rangée
- *  (`influencesLocally`) : une rangée marquée interactive que personne ne peut jouer ne
- *  serait NI cliquable NI auto-roulée, et `jetValider('opposition')` refuserait d'avancer. Renvoie false (→ le
- *  Sort s'applique normalement) si le Sort n'oppose pas ou s'il n'y a aucune cible. GARDE `pendingCast`. */
-export function openCastOpposition(get: Get, set: SetFn, pc: PendingCast, targets: Combatant[]): boolean {
-  const caster = actorIn(get(), pc.casterId);
-  const spell = effectiveSpellOf(pc, caster, get().catalogue);
-  const opposed = spell?.opposed;
-  if (!spell || !opposed) return false;
-  const test = testDOppositionDeSort(spell.id, opposed);
-  const participants = targets
-    .filter((t) => !isOutOfAction(t, get().catalogue) && peutLancerLeTest(t, test))
-    .filter((t) => !opposed.garde || evalCondition(opposed.garde, combatConditionCtx(t, { caster, now: get().gameTime }, faitsDuLieu(get))))
-    .map((t) => ({ id: t.id, interactive: jetSurfaced(get(), t), ligne: rollLine({ actor: t, test: { ...test, menace: 'magie', adversaire: actorIn(get(), pc.casterId) }, difficulty: 'intermediaire' }, get().catalogue), result: null }));
-  if (!participants.length) return false;
-  // `menace: 'magie'` : le Test opposé « résiste au Sort » → Résistance (Menace : Magie) offerte (LDB 10).
-  set({ pendingCastOpposition: { participants, test, menace: 'magie' } });
-  // Une rangée d'opposition INTERACTIVE tenue par un autre acteur joué que le lanceur → l'étape `cast`
-  // devient de GROUPE (calque `disengage`) : sans cela l'owner de l'étape reste le lanceur,
-  // la cible ne voit JAMAIS la fenêtre où se tient son Test et le sort s'appliquerait sans opposition.
-  shareCastStep(get, set, participants.filter((p) => p.interactive).map((p) => p.id), pc.casterId);
-  // Cibles IA (témoin) : jet auto-roulé immédiatement (révélé dans la modale, jamais caché).
-  for (const p of participants) if (!p.interactive) get().jetLancer('opposition', p.id);
-  return true;
-}
-
-/** Le Test que la cible oppose au Sort (`SpellData.opposed`) : la Compétence déclarée, sinon la Caractéristique. */
-function testDOppositionDeSort(spellId: string, opposed: NonNullable<SpellData['opposed']>): TestDesigne {
-  return opposed.skill ? { skill: opposed.skill } : { characteristic: garanti(opposed.characteristic, spellId, 'opposition de sort') };
-}
-
 /** Une option prise tourne-t-elle vers autrui un Sort qui ne vise que son lanceur ? Ses cibles se désignent alors toutes après
  *  le jet. VDM 11 l.467 */
 const viseAutrui = (spell: SortJoue): boolean =>
@@ -836,28 +768,6 @@ export function ciblesDeLIncantation(s: JeuAvecCatalogue, pc: PendingCast, spell
   const designees = pc.extraTargetIds ?? [];
   const ids = designees.length && viseAutrui(spell) ? designees : [pc.targetId, ...designees];
   return ids.map((id) => actorIn(s, id)).filter((x): x is Combatant => !!x);
-}
-
-/** Étape « Test opposé de la/des cible(s) » d'une incantation figée (`SpellSpec.opposed`) : ouvre le
- *  multijet DANS la modale de cast et renvoie true quand l'application doit être DIFFÉRÉE (GARDE
- *  `pendingCast`). Une ZdE non posée n'y entre pas : sa pose passe d'abord (`jetValider('incantation')`). */
-export function openCastOppositionStep(get: Get, set: SetFn): boolean {
-  const pc = get().pendingCast;
-  if (!pc?.result || !castAfterCrit(pc.result, pc.critChoice) || pc.opposedOutcome || !get().battle) return false;
-  // IDEMPOTENT : une fenêtre d'opposition ouverte est CELLE de cette incantation — `pendingCast` suffit
-  // comme clé d'identité (producteur UNIQUE `openCastOpposition`, terminal UNIQUE `jetValider('opposition')`,
-  // qui écrit `opposedOutcome` sur ce même `pendingCast` et interdit tout second passage par la garde
-  // ci-dessus). Sans ceci, tout ré-appel (2ᵉ « Appliquer », intent réseau, beat d'auto-cadence) la
-  // RECONSTRUISAIT participants NEUFS : les Tests déjà opposés étaient perdus. Ici : rien n'est touché,
-  // et l'application reste DIFFÉRÉE (la fenêtre due est toujours là).
-  if (get().pendingCastOpposition) return true;
-  if (zoneNonPosee(pc)) return false;
-  const caster = actorIn(get(), pc.casterId);
-  const spell = effectiveSpellOf(pc, caster, get().catalogue);
-  const cibles = spell ? ciblesDeLIncantation(get(), pc, spell) : [];
-  if (!caster || !spell || !cibles.length) return false;
-  if (!castAfterCrit(sousLaResistance(pc.result, cibles, spell, get().catalogue).res, pc.critChoice)) return false;
-  return openCastOpposition(get, set, pc, cibles);
 }
 
 /** La portée en cases d'un Sort que son champ Portée ne chiffre pas : celle de son Souffle ; `null` sinon. LDB 47 l.509 ;
@@ -946,9 +856,9 @@ export function hoteDIncantation(get: Get, caster: Combatant, id: string): HostS
 }
 
 /** « Une situation = une modale » (pattern wrapper-fold) : OUVRE une cascade `combat` à UNE étape
- *  `jet:'incantation'` (`hoteDIncantation`) qui HÔTE la situation d'incantation (jet → Contre-sort → opposition de cible →
+ *  `jet:'incantation'` (`hoteDIncantation`) qui HÔTE la situation d'incantation (jet → Contre-sort →
  *  Surincantation/pose de zone → Critique → effets). `pendingCast` reste le porteur de données ; ses
- *  résolveurs (`jetValider('incantation')`/`jetAnnuler('incantation')`/`castCommitZone`/`jetValider('opposition')`)
+ *  résolveurs (`jetValider('incantation')`/`jetAnnuler('incantation')`/`castCommitZone`)
  *  ferment LES DEUX au point terminal. Le Contre-sort dû fait céder la main à l'hôte (`jetValider('incantation')`) :
  *  ses étapes, puis un second hôte au jet figé. Hôte aussi l'incantation HORS
  *  COMBAT (couture D) : la fenêtre lit les acteurs en jeu (`actorIn`), l'owner = le lanceur — héros, ou PNJ de scène

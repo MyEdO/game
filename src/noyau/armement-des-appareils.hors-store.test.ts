@@ -37,6 +37,8 @@ import { distanceDeCombat } from './monde/lineOfSight';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerLaSave, snapshotSave } from './persistance/save';
 import { devisDAvitaillement } from './portFlow';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 const COQUE = 'enemy-e-0', CIBLE = 'enemy-e-1', PILOTE = 'enemy-e-2', SERVANT = 'enemy-e-3';
 const TIREUR = [{ id: 'projectiles', spec: 'ingenierie', value: 60 }, { id: 'projectiles', spec: 'poudre-noire', value: 60 }, { id: 'projectiles', spec: 'arbalete', value: 60 }];
@@ -83,7 +85,7 @@ const pieces = () => availableAttacks(g().scene, lu(PILOTE), g().battle!, g().ca
 function tirer(id: string, cible = CIBLE, jet = 21): void {
   g().armerLAttaque(id);
   cliquerSurLeCombattant(banc.getState, cible, { confirm: true });
-  lesDesA(1, jet, () => { g().jetLancer('attaque'); g().jetValider('attaque'); draineCascade(banc.getState); });
+  lesDesA(1, jet, () => { lancerLAttaque(g()); g().jetValider('cascade'); draineCascade(banc.getState); });
 }
 const coffres = () => lu(COQUE).postes!.map((p) => p.ammo?.map((m) => m.qty));
 
@@ -120,7 +122,7 @@ describe('l’armement de série (DPG 29 l.40, l.52-56)', () => {
     g().servirLePoste();
     cliquerSurLeCombattant(banc.getState, COQUE, { confirm: true });
     if (g().pendingMountTarget) g().fenetreChoisir('cibleDeMonture', 'cible', COQUE);
-    expect([lu(COQUE).postes![0].crewIds, lu(heros).mannedPoste, g().pendingAttack?.attackerId]).toEqual([[PILOTE], undefined, heros]);
+    expect([lu(COQUE).postes![0].crewIds, lu(heros).mannedPoste, attaqueEnCours(g())?.attackerId]).toEqual([[PILOTE], undefined, heros]);
   });
 
   it('un bateau et un affût au sol n’en reçoivent aucune, et leur servant ne se devine pas', () => {

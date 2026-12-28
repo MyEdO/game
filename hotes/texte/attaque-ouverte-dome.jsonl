@@ -4,5 +4,5 @@
 {"type":"fenetreValider","args":["debutDuRound"]}
 {"type":"armerLIntention","args":["charge"]}
 {"type":"cliquerLaCase","args":[{"x":7,"y":5},"enemy-enc-dome-1"]}
-{"type":"jetLancer","args":["attaque"]}
-{"type":"jetImposerLeResultat","args":["attaque",11]}
+{"type":"jetLancer","args":["cascade","attack-jet-0"]}
+{"type":"jetImposerLeResultat","args":["cascade",11,"attack-jet-0"]}

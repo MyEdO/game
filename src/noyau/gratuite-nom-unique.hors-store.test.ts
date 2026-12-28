@@ -24,6 +24,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -68,7 +69,7 @@ function nomsDeLAttaque(kind: string): { option: string; reticule: string; modal
   const ht = hoverTargeting(g, H, E);
   if (ht.kind !== 'ok') throw new Error(`réticule ${ht.kind}`);
   cliquerSurLeCombattant(g, E.id, { confirm: true });
-  const pa = g().pendingAttack;
+  const pa = attaqueEnCours(g());
   if (pa?.freeManeuverId !== kind) throw new Error(`le clic n'a pas ouvert la gratuite « ${kind} »`);
   const b = g().battle!;
   const modale = attackWeaponOf(findTrappingById, banc.getState().scene, b, b.combatants.find((c) => c.id === H.id)!, b.combatants.find((c) => c.id === E.id)!, pa).label;

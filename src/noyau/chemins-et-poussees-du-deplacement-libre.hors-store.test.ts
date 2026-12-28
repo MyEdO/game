@@ -34,6 +34,7 @@ import { dismount } from './mount';
 import { pushReachable } from './siegePush';
 import { freeTilesNear } from './summonFlow';
 import { prendreLaVoie } from './rompreLeContact.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const cat = catalogueDuProcessus();
 const M = 2;
@@ -147,8 +148,8 @@ describe('la Charge, la Fuite et le Désengagement', () => {
   it('la Charge s’arrête juste en deçà de 2 m de sa cible', () => {
     const { banc, g, heros, garde } = duel(RUE, { x: RUE.x + 5.5, y: RUE.y + 0.3 });
     g().cliquerLeCombattant('garde', { confirm: true, intentionId: 'charge' });
-    banc.jusquA((e) => !!e.pendingAttack);
-    expect(g().pendingAttack).toMatchObject({ fromCharge: true, targetId: 'garde' });
+    banc.jusquA((e) => !!attaqueEnCours(e));
+    expect(attaqueEnCours(g())).toMatchObject({ fromCharge: true, targetId: 'garde' });
     expect(auContact(rue, heros(), garde(), cat)).toBe(true);
     expect(distanceDeContact(rue, heros(), garde(), cat) * M).toBeCloseTo(1.99, 3);
   });

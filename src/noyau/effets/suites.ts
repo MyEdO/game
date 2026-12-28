@@ -168,11 +168,10 @@ export function jouerLesClotures(get: Get, set: SetFn, suite: Suite): void {
   for (let i = 0; i < suite.length; i++) {
     const c = suite[i];
     const avant = comptePorteursDeSuite(get());
-    const { pendingAttack: attaque } = get();
     const applier = tablesPosees().clotures[c.verbe] as ClotureApplier<Cloture['verbe']> | undefined;
     if (!applier) throw new Error(`#1508 — clôture « ${c.verbe} » sans applier (table \`clotures\`) : la suite du verbe serait perdue.`);
     applier(get, set, c);
-    if ((comptePorteursDeSuite(get()) > avant || (!attaque && get().pendingAttack)) && i + 1 < suite.length) {
+    if (comptePorteursDeSuite(get()) > avant && i + 1 < suite.length) {
       confierLaSuite(set, suite.slice(i + 1));
       return;
     }

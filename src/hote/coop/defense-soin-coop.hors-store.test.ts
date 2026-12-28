@@ -66,7 +66,7 @@ function combat(banc: Banc, combatants: Combatant[], turn: number): void {
     combatants, order, baseOrder: order, turn, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
-  banc.setState({ battle, mode: 'battle', scene: testScene(), party: combatants.filter((c) => c.kind === 'heros'), pendingAttack: null, pendingCascade: null });
+  banc.setState({ battle, mode: 'battle', scene: testScene(), party: combatants.filter((c) => c.kind === 'heros'), pendingCascade: null });
 }
 
 describe('Défense et soin en coop : la même fenêtre des deux côtés', () => {
@@ -76,8 +76,6 @@ describe('Défense et soin en coop : la même fenêtre des deux côtés', () => 
     combat(banc, [mk('e', 'ennemi', { x: 1, y: 0 }), mk('h', 'heros', { x: 0, y: 0 })], 0);
     const { guest, chezLInvite } = table(banc);
     openAttackCascade(banc.getState, banc.setState, { attackerId: 'e', targetId: 'h', location: null, result: null, weaponUid: 'ra' }, 'Attaque', 'action/attaquer');
-    banc.getState().jetLancer('attaque');
-    banc.getState().jetValider('attaque');
     const vueHote = fenetreDeDefense(banc.getState());
     expect(vueHote?.reaction, 'chemin : la Défense du héros de l’invité s’ouvre chez l’hôte').toBeTruthy();
     expect(auMasque(fenetreDeDefense(chezLInvite()))).toEqual(auMasque(vueHote));

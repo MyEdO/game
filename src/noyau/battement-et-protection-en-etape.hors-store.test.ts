@@ -23,6 +23,7 @@ import { FLOWS } from './rollFlowSpecs';
 import { jouerPourLIA } from './cascade';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const TALENT = 'battement-de-la-fixture';
 const SOURCE = { book: 'livre-de-base', page: 1 };
@@ -211,22 +212,22 @@ describe('Bénédiction de Protection, étape de la cascade (LDB 41 l.142)', () 
       actorId: 'h', result: null, target: 60, difficulty: 'accessible', stake: { key: { dataset: 'flux', kind: 'protection-test' } },
       meta: { adversaire: 'e' }, annulable: {},
     });
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toBeNull();
   });
 
   it('échec : l’attaque n’a pas lieu, rien n’est consommé', () => {
     declarer();
     jeter(90);
-    banc.jusquA((st) => !!st.pendingAttack);
-    expect([banc.getState().pendingAttack, banc.getState().pendingCascade, banc.getState().battle!.acted]).toEqual([null, null, false]);
+    banc.jusquA((st) => !!attaqueEnCours(st));
+    expect([attaqueEnCours(banc.getState()), banc.getState().pendingCascade, banc.getState().battle!.acted]).toEqual([null, null, false]);
     expect(entrees(), 'la trace du dé seule : l’applier ne redit pas l’issue').toEqual([expect.objectContaining({ deFixe: true })]);
   });
 
   it('réussite : l’attaque déclarée a lieu, sur la cible bénie', () => {
     declarer();
     jeter(10);
-    banc.jusquA((st) => !!st.pendingAttack);
-    expect(banc.getState().pendingAttack).toMatchObject({ attackerId: 'h', targetId: 'e' });
+    banc.jusquA((st) => !!attaqueEnCours(st));
+    expect(attaqueEnCours(banc.getState())).toMatchObject({ attackerId: 'h', targetId: 'e' });
     expect(entrees(), 'la trace du dé seule : l’applier ne redit pas l’issue').toEqual([expect.objectContaining({ deFixe: true })]);
   });
 
@@ -245,9 +246,9 @@ describe('Bénédiction de Protection, étape de la cascade (LDB 41 l.142)', () 
     expect(banc.getState().pendingMountTarget).toBeNull();
     expect(etape('protection')).toMatchObject({ meta: { adversaire: 'c' } });
     jeter(5);
-    banc.jusquA((st) => !!st.pendingMountTarget || !!st.pendingAttack);
+    banc.jusquA((st) => !!st.pendingMountTarget || !!attaqueEnCours(st));
     expect(banc.getState().pendingMountTarget).toBeNull();
-    expect(banc.getState().pendingAttack).toMatchObject({ targetId: 'c', fromCharge: true });
+    expect(attaqueEnCours(banc.getState())).toMatchObject({ targetId: 'c', fromCharge: true });
   });
 
   it('le pilote IA reprend son attaque après la Protection sans nouvelle décision', () => {
@@ -266,7 +267,7 @@ describe('Bénédiction de Protection, étape de la cascade (LDB 41 l.142)', () 
     bataille(heros(), combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 2 }, activeEffects: BENI }));
     cliquerSurLeCombattant(banc.getState, 'e', { confirm: true, intentionId: 'charge' });
     jeter(10);
-    banc.jusquA((st) => !!st.pendingAttack);
-    expect([banc.getState().refus, banc.getState().pendingAttack?.fromCharge]).toEqual([null, true]);
+    banc.jusquA((st) => !!attaqueEnCours(st));
+    expect([banc.getState().refus, attaqueEnCours(banc.getState())?.fromCharge]).toEqual([null, true]);
   });
 });

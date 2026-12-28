@@ -30,6 +30,8 @@ import { handleConditionGained } from './combat/triggeredTest';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { aurasDuCombat } from './monde/auras';
 import { faitsDeLArmeAdverse, fireBoisson, applyTriggeredEffects } from './triggeredEffects';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const cat = catalogueDuProcessus();
 const arme = (id: string): Weapon => weaponFromItem(itemFromTrappingById(id, idsDeTest)!, 'main');
@@ -201,12 +203,12 @@ describe('Tourbillon de mort (DPG 21 l.203-205)', () => {
     const avant = [E, second].map((c) => c.wounds.current);
     openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Attaque', 'action/attaquer');
     const offert = !!fenetreDAttaque(banc.getState())?.tourbillon;
-    if (on) banc.getState().jetRegler('attaque', 'tourbillon', true);
+    if (on) banc.getState().jetRegler('cascade', 'tourbillon', true, idDeLAttaque(banc.getState()));
     seedBattleRng(4);
-    banc.getState().jetLancer('attaque');
-    const res = banc.getState().pendingAttack!.result!;
+    lancerLAttaque(banc.getState());
+    const res = attaqueEnCours(banc.getState())!.result!;
     const paye = fortune - (vif(banc, H.id).fortune ?? 0);
-    banc.getState().jetValider('attaque');
+    banc.getState().jetValider('cascade');
     for (let i = 0; i < 12 && banc.getState().pendingCascade; i++) avanceEtapeCascade(banc.getState);
     return { offert, paye, touche: res.hit, critique: res.critical, blesses: [E, second].map((c, i) => avant[i] > vif(banc, c.id).wounds.current), combattants: { E, second } };
   }
@@ -222,11 +224,11 @@ describe('Tourbillon de mort (DPG 21 l.203-205)', () => {
     const { banc, H, E } = duel(['tourbillon-de-mort']);
     H.fortune = 1;
     openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Attaque', 'action/attaquer');
-    banc.getState().jetRegler('attaque', 'retenirSesCoups', true);
-    banc.getState().jetRegler('attaque', 'tourbillon', true);
-    expect(banc.getState().pendingAttack).toMatchObject({ tourbillon: true, withhold: false });
-    banc.getState().jetRegler('attaque', 'retenirSesCoups', true);
-    expect(banc.getState().pendingAttack).toMatchObject({ tourbillon: false, withhold: true });
+    banc.getState().jetRegler('cascade', 'retenirSesCoups', true, idDeLAttaque(banc.getState()));
+    banc.getState().jetRegler('cascade', 'tourbillon', true, idDeLAttaque(banc.getState()));
+    expect(attaqueEnCours(banc.getState())).toMatchObject({ tourbillon: true, withhold: false });
+    banc.getState().jetRegler('cascade', 'retenirSesCoups', true, idDeLAttaque(banc.getState()));
+    expect(attaqueEnCours(banc.getState())).toMatchObject({ tourbillon: false, withhold: true });
   });
 });
 

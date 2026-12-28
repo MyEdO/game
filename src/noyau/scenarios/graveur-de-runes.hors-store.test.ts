@@ -15,6 +15,7 @@ import { ficheDuPorteur } from '../ficheDuPorteur';
 import { clore, pratiquer, tirerSansEffet, idDeLActivite } from '../interlude.testkit';
 import { interludeEnVue } from '../interludeEnVue';
 import { lancerLeScenario } from '../lancementDeScenario';
+import { lancerLAttaque } from '../attaque.testkit';
 
 const GRAVER = 'graver-une-rune';
 const [SNORRI, DURIN] = ['snorri', 'durin'];
@@ -69,8 +70,8 @@ const frapper = (banc: Banc, heros: string, defaut = 10): string => {
   banc.actions.cliquerLaCase(orque.pos!, orque.id);
   banc.reprendreTout();
   lesDesA(defaut, 12, () => {
-    banc.actions.jetLancer('attaque');
-    banc.actions.jetValider('attaque');
+    lancerLAttaque(banc.getState());
+    banc.actions.jetValider('cascade');
     draineEtapes(banc.getState, 20);
   });
   return combat().log.slice(avant).map((l) => String(redigerLEntree(l.entree))).join('\n');

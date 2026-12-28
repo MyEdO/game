@@ -1,7 +1,7 @@
 /**
  * SET STRICT (#1348) — l'attaque passe par les armes du SET ACTIF, le joueur commute lui-même.
  * Contrats : (a) set de tir pur → aucune Mains nues dans `c.weapons`, et le tir REFUSÉ en étant *Engagé*
- * (`LDB 14 l.41`) avec sa raison au journal, sans `pendingAttack` ; (b) après commutation vers le set de
+ * (`LDB 14 l.41`) avec sa raison au journal, sans fenêtre d'attaque ; (b) après commutation vers le set de
  * mêlée, l'attaque part ; (c) l'Atout Pistolet (`LDB 62 l.284-285`) tire Engagé sans commuter ; (d) set
  * SANS arme = combattant désarmé → Mains nues et frappe ; (e) statbloc sans loadout : arsenal intact.
  */
@@ -21,6 +21,7 @@ import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { sourceDeLaGraine } from './rollSeam';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -66,7 +67,7 @@ function battleWith(h: Combatant, engaged: boolean) {
 const live = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 /** Arme que le moteur emploierait pour l'attaque PENDANTE — SOURCE UNIQUE (`attackWeaponOf`), jamais un champ deviné. */
 const pendingWeaponLabel = (): string => {
-  const pa = banc.getState().pendingAttack!;
+  const pa = attaqueEnCours(banc.getState())!;
   const b = banc.getState().battle!;
   return attackWeaponOf(findTrappingById, banc.getState().scene, b, live(pa.attackerId), live(pa.targetId), pa).label;
 };
@@ -81,11 +82,11 @@ describe('set de TIR pur : aucune arme de mêlée fabriquée (#1348)', () => {
     expect(h.weapons.map((w) => w.label)).toEqual(['Arbalète']);
   });
 
-  it('Engagé : le clic-ennemi est REFUSÉ (refus DIT), aucun pendingAttack, aucune Action consommée', () => {
+  it('Engagé : le clic-ennemi est REFUSÉ (refus DIT), aucune fenêtre d’attaque, aucune Action consommée', () => {
     const h = shooter('arbalete');
     const e = battleWith(h, true);
     cliquerSurLeCombattant(banc.getState, e.id, { confirm: true });
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toBeNull();
     expect(banc.getState().battle!.acted).toBe(false);
     // Le refus se dit au canal VISIBLE du combat (`state.refus`), pas au journal (spec § 2026-08-19).
     expect(banc.getState().refus?.raison).toEqual({ motif: 'engageSansPistolet', qui: 'Soldat', arme: 'Arbalète' });
@@ -97,7 +98,7 @@ describe('set de TIR pur : aucune arme de mêlée fabriquée (#1348)', () => {
     banc.getState().prendreLaPanoplie(h.id, 'lo-melee');
     expect(live(h.id).weapons.map((w) => w.label)).toEqual(['Arme simple']);
     cliquerSurLeCombattant(banc.getState, e.id, { confirm: true });
-    expect(banc.getState().pendingAttack).not.toBeNull();
+    expect(attaqueEnCours(banc.getState())).not.toBeNull();
     expect(pendingWeaponLabel()).toBe('Arme simple');
   });
 });
@@ -109,7 +110,7 @@ describe('tir en étant Engagé — Atout Pistolet (LDB 14 l.41)', () => {
     const e = battleWith(h, true);
     expect(firedAttackBlock(banc.getState, live(h.id), live(e.id))).toBeNull();
     cliquerSurLeCombattant(banc.getState, e.id, { confirm: true });
-    expect(banc.getState().pendingAttack).not.toBeNull();
+    expect(attaqueEnCours(banc.getState())).not.toBeNull();
     expect(pendingWeaponLabel()).toMatch(/Pistolet/);
   });
 

@@ -39,6 +39,7 @@ import type {
   IdDeLieuVisable,
 } from './designations';
 import { domainesEnAttente, offreDeLIncantation, type ReglageOffertDeLIncantation } from './reglagesDIncantation';
+import { etapeDAttaqueCourante } from './etapeDAttaque';
 import { sequenceAbandonOf } from './sequenceCore';
 import { feinteDuCoupEnAttente, tirImposeEnAttente } from './combat/environnement';
 import { localisationAuPalierEnAttente } from './combat/resolution';
@@ -56,34 +57,6 @@ export const VERBE_DE_REGLAGE = 'jetRegler' as const satisfies keyof VerbeDeRegl
 
 /** Les réglages de chaque flux de jet qui en a, et la forme de leur valeur. */
 export interface ReglagesDuJet {
-  attaque: {
-    /** La Localisation d'un corps, ou l'emplacement d'une coque ; `null` : au hasard. LDB 14 l.73 ; EDOC 07 l.314 */
-    localisation: IdDeLieuVisable | null;
-    /** LDB 17 l.68 */
-    localisationDuCritique: HitLocation;
-    /** `null` : l'arme par défaut du loadout actif. */
-    arme: IdDArme | null;
-    /** AA 08 l.69-77 */
-    atoutOptionnel: IdDAtoutOptionnel;
-    /** LDB 10 l.767-773 */
-    deuxArmes: boolean;
-    /** AA 07 l.59-61 */
-    retenirSesCoups: boolean;
-    /** CRB 021 l.262 */
-    feinte: boolean;
-    /** DPG 34 l.437 */
-    imposerLeDe: boolean;
-    /** ADE II 02 l.720 */
-    sansLaCorde: boolean;
-    /** LDB 14 l.159 */
-    empoigner: boolean;
-    /** DPG 21 l.203 */
-    tourbillon: boolean;
-    /** AA 12 l.9, l.28 */
-    manoeuvre: boolean;
-    /** AA 12 l.13 */
-    localisationAuPalier: HitLocation;
-  };
   incantation: {
     /** LDB 46 l.26-32 */
     effetCritique: 'critique' | 'puissance' | 'ineluctable';
@@ -122,6 +95,32 @@ export interface ReglagesDuJet {
     carte: 'cibles' | 'zone' | null;
   };
   cascade: {
+    /** La Localisation d'un corps, ou l'emplacement d'une coque ; `null` : au hasard. LDB 14 l.73 ; EDOC 07 l.314 */
+    localisation: IdDeLieuVisable | null;
+    /** LDB 17 l.68 */
+    localisationDuCritique: HitLocation;
+    /** `null` : l'arme par défaut du loadout actif. */
+    arme: IdDArme | null;
+    /** AA 08 l.69-77 */
+    atoutOptionnel: IdDAtoutOptionnel;
+    /** LDB 10 l.767-773 */
+    deuxArmes: boolean;
+    /** AA 07 l.59-61 */
+    retenirSesCoups: boolean;
+    /** CRB 021 l.262 */
+    feinte: boolean;
+    /** DPG 34 l.437 */
+    imposerLeDe: boolean;
+    /** ADE II 02 l.720 */
+    sansLaCorde: boolean;
+    /** LDB 14 l.159 */
+    empoigner: boolean;
+    /** DPG 21 l.203 */
+    tourbillon: boolean;
+    /** AA 12 l.9, l.28 */
+    manoeuvre: boolean;
+    /** AA 12 l.13 */
+    localisationAuPalier: HitLocation;
     /** `renoncement` : aucune défense, où la règle l'offre (`defenseRenoncable`). LDB 13 l.123 ; LDB 09 l.105, l.207, l.287 ; CRB 036 l.187 */
     reaction: ModeDeDefenseArmee | IdDeDefenseSubstituee | 'renoncement';
     /** `null` : la main principale. */
@@ -253,9 +252,32 @@ const offreDeLaDefense = ({ pendingCascade: pc }: Jeu): FermetureDuJet | null =>
   return due && !due.sansOpposition ? null : 'nonOffert';
 };
 
+/** Un réglage de l'attaque ne se joue que sur l'étape courante qui la joue (`etapeDAttaqueCourante`), là où `offert` l'y admet. */
+const offreDeLAttaque = (offert: (s: Jeu) => unknown = () => true) => (s: Jeu): FermetureDuJet | null =>
+  (etapeDAttaqueCourante(s) && offert(s) ? null : 'nonOffert');
+
+/** Les réglages de l'étape d'attaque (`meta.coup`), chacun avec sa phase et ce qui l'y offre (`offreDeLAttaque`). */
+const DE_L_ATTAQUE = {
+  localisation: { ...avant, portee: 'rangee', offre: offreDeLAttaque() },
+  localisationDuCritique: { ...apres, portee: 'rangee', offre: offreDeLAttaque() },
+  arme: { ...avant, portee: 'rangee', offre: offreDeLAttaque() },
+  atoutOptionnel: { ...avant, portee: 'rangee', offre: offreDeLAttaque() },
+  deuxArmes: { ...avant, portee: 'rangee', offre: offreDeLAttaque() },
+  retenirSesCoups: { ...avant, portee: 'rangee', offre: offreDeLAttaque() },
+  feinte: { ...avant, portee: 'rangee', offre: offreDeLAttaque(feinteDuCoupEnAttente) },
+  imposerLeDe: { ...avant, portee: 'rangee', offre: offreDeLAttaque(tirImposeEnAttente) },
+  sansLaCorde: { ...avant, portee: 'rangee', offre: offreDeLAttaque() },
+  empoigner: { ...avant, portee: 'rangee', offre: offreDeLAttaque() },
+  tourbillon: { ...avant, portee: 'rangee', offre: offreDeLAttaque((s) => tourbillonOffert(s) !== undefined) },
+  manoeuvre: { ...avant, portee: 'rangee', offre: offreDeLAttaque(manoeuvreOfferte) },
+  localisationAuPalier: { ...apres, portee: 'rangee', offre: offreDeLAttaque(localisationAuPalierEnAttente) },
+} as const satisfies { [K in ReglageDu<'cascade'>]?: DeclarationDuReglage };
+
+/** Les réglages de l'étape d'attaque, que sa fenêtre règle (`fenetreDAttaque`). */
+export const REGLAGES_DE_L_ATTAQUE = Object.keys(DE_L_ATTAQUE) as (keyof typeof DE_L_ATTAQUE)[];
+
 /** La déclaration de chaque réglage, table TOTALE sur `ReglagesDuJet`. */
 export const REGLAGES_DU_JET = {
-  attaque: { localisation: avant, localisationDuCritique: apres, arme: avant, atoutOptionnel: avant, deuxArmes: avant, retenirSesCoups: avant, feinte: { ...avant, offre: (s) => (feinteDuCoupEnAttente(s) ? null : 'nonOffert') }, imposerLeDe: { ...avant, offre: (s) => (tirImposeEnAttente(s) ? null : 'nonOffert') }, sansLaCorde: avant, empoigner: avant, tourbillon: { ...avant, offre: (s) => (tourbillonOffert(s) === undefined ? 'nonOffert' : null) }, manoeuvre: { ...avant, offre: (s) => (manoeuvreOfferte(s) ? null : 'nonOffert') }, localisationAuPalier: { ...apres, offre: (s) => (localisationAuPalierEnAttente(s) ? null : 'nonOffert') } },
   incantation: {
     effetCritique: offertDuSort(apres, 'effetCritique'), domaine: offertDuSort(avant, 'domaine'), formeConjuree: offertDuSort(horsDuJet, 'formeConjuree'),
     choixDeCibles: offertDuSort(avant, 'choixDeCibles'), effetAuChoix: offertDuSort(avant, 'effetAuChoix'),
@@ -282,6 +304,7 @@ export const REGLAGES_DU_JET = {
     // LDB 74 l.41 ; `user-arbitrage-coop-inventaire-par-proprietaire-bg3`
     fourniture: { ...avant, portee: 'rangee', offre: offreDuSoin, porteurDeLaValeur: (s, valeur) => porteurDeLObjet(s, typeof valeur === 'string' ? valeur : soinDeLEtape(s)?.soin.fourniture ?? '') },
     soigneur: { ...avant, portee: 'rangee', offre: (s) => (s.battle ? 'nonOffert' : offreDuSoin(s)) },
+    ...DE_L_ATTAQUE,
     reaction: { ...avant, portee: 'rangee', offre: offreDeLaDefense },
     armeDeParade: { ...avant, portee: 'rangee', offre: offreDeLaDefense },
     porteBouclier: { ...avant, portee: 'rangee', offre: offreDeLaDefense },

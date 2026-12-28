@@ -91,7 +91,6 @@ type Ouvreurs = readonly [ActionDeClasse<'invité'>, ...ActionDeClasse<'invité'
  */
 export type Ouverture = { parInvite?: Ouvreurs; interne?: SiteInterne } & ({ parInvite: unknown } | { interne: unknown });
 const OUVERTURE_DES_FLUX = {
-  attaque: { parInvite: ['cliquerLaCase'] },
   incantation: { parInvite: ['cliquerLaCase', 'incanterLeSort', 'incanterEnActionGratuite'] },
 } satisfies Record<FluxMono, Ouverture>;
 void OUVERTURE_DES_FLUX;

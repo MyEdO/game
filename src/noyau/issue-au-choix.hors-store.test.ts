@@ -11,7 +11,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { hasCondition } from '../engine/conditions';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { avecSequelles } from '../engine/trauma';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { drFixe } from '../engine/tests.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant, ContexteDeTest } from '../engine/types';
 import { garanti } from '../lib/garanti';
@@ -28,6 +28,7 @@ import { bandRowOfStep, monoStep } from './rollSeam';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { corruptionDue } from './corruptionDue.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const COEURS = ['4e', '5e'] as const;
@@ -44,11 +45,11 @@ const catalogue = (coeur: Coeur): Catalogue => catalogueAvec({ 'talents.json': [
   { id: DECIDEUR, passive: [SUR_LE_CALME], effects: [{ trigger: 'onIssueChoisie', on: 'soi', flow: etat('sonne') }] },
   { id: VOISIN, effects: [{ trigger: 'onIssueChoisie', on: 'soi', flow: etat('a-terre') }] },
   { id: MARIN, passive: [SUR_LA_MER] },
-  { id: GARDIEN, specs: [{ id: 'corruption', label: 'corruption' }], passive: [{ op: 'issueDeSeance', issues: ['reussite'], moment: 'toutMoment', menaceDeLInstance: true }],
+  { id: GARDIEN, specs: ['corruption', 'magie'].map((id) => ({ id, label: id })), passive: [{ op: 'issueDeSeance', issues: ['reussite'], moment: 'toutMoment', menaceDeLInstance: true }],
     effects: [{ trigger: 'onIssueChoisie', on: 'soi', flow: etat('sonne') }] },
 ].map((t) => ({ type: 'talents', label: t.id, source: sourceDuCoeur(coeur), max: 1, test: null, ...t }) as unknown as Talent),
   'spells.json': [{ id: SORT, label: SORT, type: 'spells', ecole: 'Magie des Arcanes', famille: 'arcane', subType: null, cn: 0, desc: '', source: sourceDuCoeur(coeur),
-    range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' } }],
+    range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, opposed: { characteristic: 'force-mentale' } }],
 } as never, { regles: {}, coeur });
 
 const banc = (coeur: Coeur = '4e', talents: Combatant['talents'] = [VOISIN, DECIDEUR, MARIN].map((talentId) => ({ talentId, times: 1 }))): Banc => {
@@ -277,16 +278,15 @@ describe('ce que l’usage déclenche à la clôture du Test (HEPG 17 l.21)', ()
     corrompu.getState().jetValider('cascade');
     expect(posees(corrompu), 'corruption').toEqual([true, false]);
 
-    const b = banc();
+    const b = banc('4e', [{ talentId: VOISIN, times: 1 }, { talentId: GARDIEN, spec: 'magie', times: 1 }]);
     const jet = { roll: 90, target: 45, base: 45, sl: drFixe(-5) };
     b.setState({
       battle: { combatants: [lui(b), combattantDeTest({ id: 'B', kind: 'ennemi' })], order: ['H', 'B'], turn: 0, round: 1, log: [], over: null },
-      pendingCast: { casterId: 'B', targetId: 'H', spellId: SORT, missile: false, result: { cast: true, ...jet, isCritical: false, isFumble: false, success: verdictFixe(true) } },
-      pendingCastOpposition: { test: { characteristic: 'force-mentale' }, contexte: 'psych', participants: [{ id: 'H', interactive: true, result: null }] },
     } as never);
-    b.getState().jetDeciderLIssue('opposition', 'reussite', 'H');
-    expect(b.getState().pendingCastOpposition?.participants[0].decidee, 'prémisse : décidée').toMatchObject({ issue: 'reussite' });
-    b.getState().jetValider('opposition');
+    validerLeSortOppose(b, 'B', 'H', { cast: true, ...jet, isCritical: false, isFumble: false }, SORT);
+    b.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', 'H');
+    expect(rangeeOpposee(b.getState(), 'H').decidee, 'prémisse : décidée').toMatchObject({ issue: 'reussite' });
+    b.getState().jetValider('cascade');
     expect(hasCondition(b.getState().battle!.combatants[0], 'sonne'), 'opposition').toBe(true);
   });
 });

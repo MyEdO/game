@@ -33,6 +33,7 @@ import { testScene } from '../scenes/test-fixture';
 import { chebyshev } from '../engine/grid';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { avanceEtapeCascade } from './cascade.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -71,11 +72,11 @@ describe('(A) RÉ-ENTRÉE — un geste ARMÉ puis DIFFÉRÉ par un gate se comme
     expect(get().localIntent, 'témoin : le clic a bien dissous l’intention').toBeNull();
     banc.abandonner();
     avanceEtapeCascade(get, () => 5);
-    banc.jusquA((e) => !!e.pendingAttack); // le clic relancé, puis le glissé de la Charge → ouvre la frappe
+    banc.jusquA((e) => !!attaqueEnCours(e)); // le clic relancé, puis le glissé de la Charge → ouvre la frappe
     const h = get().battle!.combatants.find((c) => c.id === H.id)!;
     expect(get().refus, 'le geste GAGNÉ au jet a été refusé à la relance').toBeNull();
     expect(chebyshev(h.pos!, E.pos!), 'le héros n’a pas rejoint sa cible').toBe(1);
-    expect(get().pendingAttack?.fromCharge, 'la frappe de Charge n’a pas suivi').toBe(true);
+    expect(attaqueEnCours(get())?.fromCharge, 'la frappe de Charge n’a pas suivi').toBe(true);
   });
 
   it('SANS armement, le même Test réussi ne commet PAS l’approche (le gate ne fabrique pas le geste)', () => {
@@ -164,7 +165,7 @@ describe('(B) COOP — l’intention part de l’ÉMETTEUR dans les args, l’h�
       banc.reprendreLesEnAttente();
       expect(get().localIntent, 'le clic d’un autre siège a dissous l’intention de l’hôte').toEqual({ actionId: 'charge' });
       expect(get().battle!.combatants.find((c) => c.id === H.id)!.pos, 'le héros a été déplacé par la case d’un AUTRE').toEqual({ x: 10, y: 10 });
-      expect(get().pendingAttack).toBeNull();
+      expect(attaqueEnCours(get())).toBeNull();
     } finally {
       banc.setState({ net: net0 });
     }
@@ -222,7 +223,7 @@ describe('(B) COOP — l’intention part de l’ÉMETTEUR dans les args, l’h�
       withActingSeat(1, () => cliquerSurLeCombattant(get, E.id, { confirm: true, intentionId: 'charge' }));
       banc.reprendreLesEnAttente();
       expect(get().battle!.combatants.find((c) => c.id === H.id)!.pos, 'l’invité a approché malgré l’état').toEqual({ x: 10, y: 10 });
-      expect(get().pendingAttack, 'l’invité a frappé malgré l’état').toBeNull();
+      expect(attaqueEnCours(get()), 'l’invité a frappé malgré l’état').toBeNull();
     } finally {
       banc.setState({ net: net0 });
     }

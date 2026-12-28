@@ -34,6 +34,7 @@ import { emptyScene } from '../monde/scene';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { sortDeTest } from '../sortDeTest.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { lancerLAttaque } from '../attaque.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 /** Le Don d'un autre dieu, à une autre ouverture : l'Avantage tenu. */
@@ -81,8 +82,8 @@ function frapper(mortel = false): void {
   g().armerLAttaque('arme');
   lesDesA(5, 10, () => {
     cliquerSurLeCombattant(g, 'E', { confirm: true });
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
   });
   finir(50);
   poserLElan(reluDans(g, H), 0);
@@ -169,7 +170,7 @@ describe('la mise à mort ouvre par la seule Compétence de Corps à corps', () 
         recomputeLoadout(h, cat());
         banc.setState({ battle: { ...g().battle! } });
         g().armerLAttaque('arme');
-        lesDesA(5, 10, () => { cliquerSurLeCombattant(g, 'E', { confirm: true }); g().jetLancer('attaque'); g().jetValider('attaque'); });
+        lesDesA(5, 10, () => { cliquerSurLeCombattant(g, 'E', { confirm: true }); lancerLAttaque(g()); g().jetValider('cascade'); });
       }
       finir(50);
     }

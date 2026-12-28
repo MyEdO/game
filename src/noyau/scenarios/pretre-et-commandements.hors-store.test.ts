@@ -6,10 +6,11 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { avanceEtapeCascade } from '../cascade.testkit';
 import { seedBattleRng } from '../battleRng';
+import { lesDesA } from '../battleRng.testkit';
 import { activeCombatant } from '../combat/arme';
 import { ADVERSAIRES, HEROS, idDe, RENCONTRE, scenario } from '../../scenes/test-scenarios/pretre-et-commandements';
 import { defenseEnCours } from '../combat/oppositionDuCoup';
-import { jouerLaDefense } from '../defenseReactive.testkit';
+import { attaqueEnCours } from '../combat/attaqueEnCours';
 
 const CAT = catalogueDuBanc();
 let banc: Banc;
@@ -25,8 +26,8 @@ function mener(): void {
   for (let i = 0; i < 80; i++) {
     const s = g();
     if (etape()?.kind === 'infraction' || etape()?.kind === 'choixDeclenche') return;
-    if (s.pendingAttack) { if (!s.pendingAttack.result) { s.jetLancer('attaque'); s.jetImposerLeResultat('attaque', 5); } s.jetValider('attaque'); }
-    else if (defenseEnCours(s)) jouerLaDefense(g);
+    if (attaqueEnCours(s)) lesDesA(5, 5, () => { avanceEtapeCascade(g); });
+    else if (defenseEnCours(s)) avanceEtapeCascade(g);
     else if (s.pendingCascade) avanceEtapeCascade(g, (e) => (e.kind === 'departageDAgilite' ? undefined : 30));
     else if (s.pendingRoundStart) s.fenetreValider('debutDuRound');
     else return;

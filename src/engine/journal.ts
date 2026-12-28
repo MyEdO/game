@@ -585,7 +585,7 @@ export type FermetureDuJet =
   | 'jetNonLance' | 'jetLance' | 'jetReussi' | 'jetRate' | 'dejaRelance' | 'dejaPris'
   | 'sansChance' | 'chanceInterdite' | 'sansResilience' | 'reserveAuxHeros'
   | 'deNonFixable' | 'desFixesInactifs' | 'usageDeSeancePris' | 'sansMalusALever' | 'sansVoieDInversion' | 'sansIssueOfferte'
-  | 'oppositionsDues' | 'choixCritiqueDu' | 'actionEngagee'
+  | 'choixCritiqueDu' | 'actionEngagee'
   | 'choixDu' | 'etapeHoteEnAttente' | 'horsSiege' | 'etapesDues' | 'etapesJouees' | 'soinEnCours' | 'paieDue' | 'halteDeVoyage' | 'herosADesigner'
   | 'quorumAttendu' | 'noteNonCouverte' | 'evenementsATirer' | 'revenusObliges' | 'rienARepartir' | 'choixAReprendre'
   | 'preparationDeBataille' | 'batailleEnCours' | 'batailleTerminee' | 'testSpectaculaireDu' | 'lieuOccupe';

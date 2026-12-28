@@ -25,6 +25,7 @@ import { emptyScene } from '../monde/scene';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { PASSE } from '../laissezPasser.testkit';
 import { defenseEnCours } from './oppositionDuCoup';
+import { lancerLAttaque } from '../attaque.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const ops = (liste: object[], on = 'target') => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
@@ -122,16 +123,16 @@ const menerLaFigure = (c: Combatant, m: { id: string }, cible?: Combatant): void
 function jouerLEtape(d100: number, choix?: string): void {
   const etape = etapeEnCours()!;
   lesDesA(5, d100, () => {
-    if (etape.jet === 'attaque') { g().jetLancer('attaque'); g().jetValider('attaque'); return; }
+    if (etape.kind === 'jetDAttaque') { lancerLAttaque(g()); g().jetValider('cascade'); return; }
     if (choix) g().jetRegler('cascade', 'choix', choix, etape.id); else g().jetLancer('cascade', etape.id);
     g().jetValider('cascade');
   });
 }
-const aFaire = (): [string, string | undefined] | undefined => { const e = etapeEnCours(); return e && [e.jet === 'attaque' ? e.jet : e.kind, e.actorId]; };
+const aFaire = (): [string, string | undefined] | undefined => { const e = etapeEnCours(); return e && [e.kind, e.actorId]; };
 /** Joue `n` frappes tenues, chacune dans la fenêtre de `frappeur`. #1474 */
 function frapper(frappeur: Combatant, n: number, d100 = 20): void {
   for (let i = 0; i < n; i++) {
-    expect(aFaire(), `la frappe ${i + 1} attend son jet`).toEqual(['attaque', frappeur.id]);
+    expect(aFaire(), `la frappe ${i + 1} attend son jet`).toEqual(['jetDAttaque', frappeur.id]);
     jouerLEtape(d100);
   }
 }
@@ -245,7 +246,7 @@ describe('le choc d’un char et ceux qu’il porte (SWC 05)', () => {
     banc.setState({ battle: { ...g().battle!, order: ordre, baseOrder: ordre, turn: ordre.indexOf('H') } });
     for (const c of [H, P]) prendreLaStation(c);
     figurer(H, figure, E, d100);
-    while (aFaire()?.[0] === 'attaque') jouerLEtape(d100);
+    while (aFaire()?.[0] === 'jetDAttaque') jouerLEtape(d100);
     return { H, P, E };
   }
   function prendreLaStation(c: Combatant, station = 'banc-de-test'): void {
@@ -296,7 +297,7 @@ describe('le choc d’un char et ceux qu’il porte (SWC 05)', () => {
     atteler(['H', 'P', 'E'], [40, sienne], M.rasage);
     expect(etapeEnCours()!.options!.map((o) => o.key)).toEqual(['E', 'renoncer']);
     jouerLEtape(20, 'E');
-    expect(aFaire()).toEqual(['attaque', 'P']);
+    expect(aFaire()).toEqual(['jetDAttaque', 'P']);
     jouerLEtape(20);
     expect(passes()).toEqual([['P', 'E']]);
     expect(aFaire()).toEqual(riposte ? ['jetDeDefense', 'H'] : undefined);

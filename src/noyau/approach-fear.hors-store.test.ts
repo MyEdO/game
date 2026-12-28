@@ -30,6 +30,7 @@ import { faitsDe } from '../engine/faits';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { testAvec } from './testDeScene.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -268,9 +269,9 @@ describe('Approche du HÉROS vers un ennemi qui le craint (LDB 21 l.27)', () => 
     // Charge ARMÉE (spec HUD § ARBITRAGE 2026-08-19) : hors Marche, l'approche se demande.
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true, intentionId: 'charge' });
     banc.reprendreLesEnAttente(); // joue le glissé d'approche → ouvre la frappe
-    expect(banc.getState().pendingAttack?.fromCharge).toBe(true);
+    expect(attaqueEnCours(banc.getState())?.fromCharge).toBe(true);
     expect(H.approachMoves).toHaveLength(1);
-    banc.getState().jetAnnuler('attaque');
+    banc.getState().jetAnnuler('cascade');
     expect(H.approachMoves).toBeUndefined();
     advanceTurn(banc.getState, banc.setState);
     expect(brise(E.id)).toBe(0);

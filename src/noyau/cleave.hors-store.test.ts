@@ -29,6 +29,8 @@ import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -136,10 +138,10 @@ describe('Balayage en combat (store)', () => {
     banc.setState({ battle: { ...battle, turn: battle.order.indexOf(hero.id), action: null, movementUsed: 99, acted: false } });
 
     cliquerSurLeCombattant(get, primaire.id, { confirm: true });
-    expect(get().pendingAttack?.targetId).toBe(primaire.id);
-    get().jetLancer('attaque');
-    get().jetImposerLeResultat('attaque', 21);
-    get().jetValider('attaque');
+    expect(attaqueEnCours(get())?.targetId).toBe(primaire.id);
+    lancerLAttaque(get());
+    get().jetImposerLeResultat('cascade', 21, idDeLAttaque(get()));
+    get().jetValider('cascade');
     draineCascade(get);
     expect(isOutOfAction(reluDans(get, primaire)), 'Mort subite (LDB 18 l.46)').toBe(true);
     expect(reluDans(get, hero).pos).toEqual(primaire.pos);
@@ -156,14 +158,14 @@ describe('Balayage en combat (store)', () => {
     expect(mode.affordance!(get, hero, suivante).kind).toBe('ok');
     expect(mode.affordance!(get, hero, horsAllonge).kind).toBe('none');
     cliquerSurLeCombattant(get, horsAllonge.id, { confirm: true });
-    expect(get().pendingAttack).toBeNull();
+    expect(attaqueEnCours(get())).toBeNull();
     cliquerSurLeCombattant(get, suivante.id, { confirm: true });
-    const pa = get().pendingAttack!;
+    const pa = attaqueEnCours(get())!;
     expect(pa).toMatchObject({ targetId: suivante.id, cleave: true });
     expect(attackWeaponOf(findTrappingById, get().scene, get().battle!, reluDans(get, hero), reluDans(get, suivante), pa).trappingId).toBe(arme);
-    get().jetLancer('attaque');
-    get().jetImposerLeResultat('attaque', 21);
-    get().jetValider('attaque');
+    lancerLAttaque(get());
+    get().jetImposerLeResultat('cascade', 21, idDeLAttaque(get()));
+    get().jetValider('cascade');
     draineCascade(get);
     expect(reluDans(get, suivante).wounds.current).toBeLessThan(60);
     expect(reluDans(get, suivante).wounds.current).toBeGreaterThan(0);
@@ -235,12 +237,12 @@ describe('Balayage en combat (store)', () => {
     banc.setState({ battle: { ...battle, turn: battle.order.indexOf(hero.id), action: null, movementUsed: 99, acted: false } });
 
     cliquerSurLeCombattant(get, primaire.id, { confirm: true });
-    const pa = get().pendingAttack!;
+    const pa = attaqueEnCours(get())!;
     expect(pa?.targetId).toBe(primaire.id);
     expect(attackWeaponOf(findTrappingById, get().scene, get().battle!, hero, primaire, pa).type).toBe('distance');
-    get().jetLancer('attaque');
-    get().jetImposerLeResultat('attaque', 21);
-    get().jetValider('attaque');
+    lancerLAttaque(get());
+    get().jetImposerLeResultat('cascade', 21, idDeLAttaque(get()));
+    get().jetValider('cascade');
     draineCascade(get);
     expect(isOutOfAction(reluDans(get, primaire)), 'Mort subite (LDB 18 l.46)').toBe(true);
     expect(reluDans(get, hero).pos).toEqual(depart);
@@ -386,8 +388,8 @@ describe('Balayage en combat (store)', () => {
     const turn = b.order.indexOf(H.id);
     banc.setState({ battle: { ...b, turn, action: null, movementUsed: 99, acted: false } });
     cliquerSurLeCombattant(banc.getState, E1.id, { confirm: true });
-    banc.getState().jetLancer('attaque');
-    banc.getState().jetValider('attaque');
+    lancerLAttaque(banc.getState());
+    banc.getState().jetValider('cascade');
     return { H, E1, E2 };
   }
 
@@ -402,9 +404,9 @@ describe('Balayage en combat (store)', () => {
     // Enchaînement sur E2 → résout puis ferme le balayage (plus de cible adjacente).
     const e2Before = banc.getState().battle!.combatants.find((c) => c.id === E2.id)!.wounds.current;
     banc.getState().frapperEnBalayage(E2.id);
-    expect(banc.getState().pendingAttack!.cleave).toBe(true);
-    banc.getState().jetLancer('attaque');
-    banc.getState().jetValider('attaque');
+    expect(attaqueEnCours(banc.getState())!.cleave).toBe(true);
+    lancerLAttaque(banc.getState());
+    banc.getState().jetValider('cascade');
     expect(banc.getState().pendingCleave).toBeNull();
     expect(banc.getState().battle!.combatants.find((c) => c.id === E2.id)!.wounds.current).toBeLessThan(e2Before);
   });
@@ -412,24 +414,24 @@ describe('Balayage en combat (store)', () => {
   it('la frappe suivante du balayage se pose sur l’offre que le coup a poussée derrière son hôte, puis la valide (#5636)', () => {
     const { H, E2 } = balayageDuHerosOuvert();
     const avant = banc.getState().pendingCascade!;
-    const hote = avant.participants.findIndex((st) => st.jet === 'attaque' && st.committed);
+    const hote = avant.participants.findIndex((st) => st.kind === 'jetDAttaque' && st.committed);
     const offre = avant.participants[avant.cursor];
     expect(hote, 'la frappe primaire a rendu son étape, validée').toBeGreaterThanOrEqual(0);
     expect(avant.cursor, 'l’offre suit l’hôte').toBeGreaterThan(hote);
-    expect(offre, 'le curseur est sur l’offre de l’attaquant, non validée').toMatchObject({ jet: 'attaque', actorId: H.id });
+    expect(offre, 'le curseur est sur l’offre de l’attaquant, non validée').toMatchObject({ kind: 'jetDAttaque', actorId: H.id });
     expect(offre.committed).toBeFalsy();
-    expect(banc.getState().pendingAttack, 'l’offre n’a pas de frappe posée').toBeNull();
-    expect(avant.participants.filter((st) => st.jet === 'attaque' && !st.committed), 'une seule offre').toHaveLength(1);
+    expect(attaqueEnCours(banc.getState()), 'l’offre n’a pas de frappe posée').toBeNull();
+    expect(avant.participants.filter((st) => st.kind === 'jetDAttaque' && !st.committed), 'une seule offre').toHaveLength(1);
     banc.getState().frapperEnBalayage(E2.id);
     const pose = banc.getState().pendingCascade!;
     expect(pose.participants[pose.cursor].id, 'la frappe suivante tient l’offre').toBe(offre.id);
-    expect(banc.getState().pendingAttack, 'son slot porte la frappe suivante').toMatchObject({ targetId: E2.id, cleave: true });
-    expect(pose.participants.filter((st) => st.jet === 'attaque'), 'aucune étape `attaque` de plus').toHaveLength(avant.participants.filter((st) => st.jet === 'attaque').length);
-    banc.getState().jetLancer('attaque');
-    banc.getState().jetValider('attaque');
+    expect(attaqueEnCours(banc.getState()), 'l’offre porte la frappe suivante').toMatchObject({ targetId: E2.id, cleave: true });
+    expect(pose.participants.filter((st) => st.kind === 'jetDAttaque'), 'aucune étape d’attaque de plus').toHaveLength(avant.participants.filter((st) => st.kind === 'jetDAttaque').length);
+    lancerLAttaque(banc.getState());
+    banc.getState().jetValider('cascade');
     const apres = banc.getState().pendingCascade;
     expect(apres?.participants.find((st) => st.id === offre.id)?.committed ?? true, 'l’offre est validée par sa sortie d’hôte').toBe(true);
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toBeNull();
   });
 
   it('Héros plus grand, manœuvre gratuite (Morsure) : pendingCleave s’ouvre après la touche, comme pour une attaque (LDB 14 l.9, LDB 85 l.362)', () => {
@@ -456,10 +458,10 @@ describe('Balayage en combat (store)', () => {
 
     banc.getState().armerLAttaque('morsure');
     cliquerSurLeCombattant(banc.getState, E1.id, { confirm: true });
-    expect(banc.getState().pendingAttack!.freeManeuverId).toBe('morsure');
-    banc.getState().jetLancer('attaque');
-    expect(banc.getState().pendingAttack!.result!.hit).toBe(true);
-    banc.getState().jetValider('attaque');
+    expect(attaqueEnCours(banc.getState())!.freeManeuverId).toBe('morsure');
+    lancerLAttaque(banc.getState());
+    expect(attaqueEnCours(banc.getState())!.result!.hit).toBe(true);
+    banc.getState().jetValider('cascade');
     const pc = banc.getState().pendingCleave;
     expect(pc).toBeTruthy();
     expect(pc!.hitIds).toEqual([E1.id]);
@@ -477,14 +479,14 @@ describe('Balayage en combat (store)', () => {
     E1.pos = { x: 11, y: 10 };
     banc.setState({
       battle: { ...b },
-      pendingAttack: null,
+      pendingCascade: null,
       pendingCleave: { attackerId: H.id, hitIds: ['x', 'y'], count: 2 }, // quota BCC déjà atteint
     });
     const mode = currentTargetingMode(banc.getState);
     expect(mode.candidates!(banc.getState, H)).toEqual([]);
     expect(mode.affordance!(banc.getState, H, E1).kind).toBe('none');
     banc.getState().frapperEnBalayage(E1.id);
-    expect(banc.getState().pendingAttack).toBeNull(); // refusé : count >= BCC
+    expect(attaqueEnCours(banc.getState())).toBeNull(); // refusé : count >= BCC
 
     banc.getState().fenetreFermer('frappeMortelle');
     expect(banc.getState().pendingCleave).toBeNull();

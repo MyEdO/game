@@ -662,7 +662,7 @@ describe('#6586 — l’incantation cède la main au Contre-sort (« Valider » 
 
   it('avant « Valider », le jet du lanceur reste caché à la candidate ; après la cession, la bande prend le relais', () => {
     chamaneSurBerta(lanceur('ilyanwe', 'heros', 60, 60), { roll: 50, target: 50, sl: 0 });
-    const revele = () => jetFigeRevele(g(), JET_FIGE.incantation(g(), g().pendingCast!, contreSortAttendu(g(), g().pendingCast!)));
+    const revele = () => jetFigeRevele(g(), JET_FIGE.incantation(g().pendingCast!, contreSortAttendu(g(), g().pendingCast!)));
     expect(revele(), 'la candidate n’a pas déclaré').toBe(false);
     g().jetValider('incantation');
     expect(revele(), 'le moment consommé : le jet figé n’est plus masqué par l’incantation').toBe(true);

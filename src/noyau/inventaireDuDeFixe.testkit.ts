@@ -7,14 +7,12 @@ import { ELAN_NUL } from '../engine/elan';
 import { FLOW_VERBS } from './flowVerbs';
 import type { FlowKey } from './flowVerbs';
 import type { Combatant } from '../engine/types';
-import type { RollBreakdown } from '../engine/combat';
 import type { ShipManeuverParticipant } from './pendings/navire';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { dataLabel } from '../data/schemas/dataLabel';
 
@@ -30,15 +28,6 @@ export const FOE = { ...HERO, id: 'E', label: 'Ennemi', kind: 'ennemi', pos: { x
 
 const T = 45; // cible de toutes les fixtures
 export const PERDANT = 99; // > cible ET dans la bande d'échec auto (LDB 12 l.28)
-const rate = { roll: 88, target: T, sl: -4, success: false }; // jet RATÉ générique (4 champs)
-const rateTR = { ...rate, isDouble: true };
-const atkDetail: RollBreakdown = { label: 'Corps à corps', difficulty: 'intermediaire', base: T, modifier: 0, target: T, roll: 88, success: verdictFixe(false), sl: drFixe(-4) };
-/** Incantation ENNEMIE figée (l'« attaquant » des Tests opposés Contre-sort / Opposition). */
-const ENEMY_CAST = { cast: true, roll: 20, target: 50, sl: 3, isCritical: false, isFumble: false };
-const atkResult = {
-  hit: false, attackerRoll: 88, netSL: -4, critical: false, advantageTo: null,
-  defenderDefeated: false, issue: MANQUE_DE_TEST, attackerDetail: atkDetail,
-};
 
 /** Fixture d'un flux : le pending à poser, l'id de slot visé (multi), et la lecture du jet obtenu. */
 export interface Fixture {
@@ -52,26 +41,9 @@ const part3 = (id = 'H'): ShipManeuverParticipant => ({ id, roleId: 'mousse', es
 /** Participant à 3 champs : la réussite est le d100 propre (≤ cible). */
 const partRead = (get: (s: object) => { roll: number }) => (s: object) => { const r = get(s); return { roll: r.roll, success: r.roll <= T }; };
 export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
-  attaque: {
-    state: { pendingAttack: { attackerId: 'H', targetId: 'E', location: null, result: atkResult, defenseEnv: { parade: [], esquive: [] } } },
-    read: (s) => ({ roll: P<{ result: { attackerRoll: number } }>(s, 'pendingAttack').result.attackerRoll, success: P<{ result: { attackerDetail: { success: boolean } } }>(s, 'pendingAttack').result.attackerDetail.success }),
-  },
   incantation: {
     state: { pendingCast: { casterId: 'H', targetId: 'H', spellId: 'drain', missile: false, result: { cast: false, roll: 88, target: T, sl: -4, isCritical: false, isFumble: false } } },
     read: (s) => ({ roll: P<{ result: { roll: number } }>(s, 'pendingCast').result.roll, success: P<{ result: { cast: boolean } }>(s, 'pendingCast').result.cast }),
-  },
-  // Opposition : le jet d'incantation ENNEMI est FIGÉ dans `pendingCast` — l'accesseur de dé l'y relit pour
-  // re-opposer, la fixture doit donc le poser.
-  opposition: {
-    state: {
-      pendingCast: { casterId: 'E', targetId: 'H', spellId: 'drain', missile: false, result: ENEMY_CAST },
-      pendingCastOpposition: { test: { characteristic: 'force-mentale' }, participants: [{ id: 'H', interactive: true, result: { oppose: rateTR, resisted: false, margin: 7 } }] },
-    },
-    pid: 'H',
-    read: (s) => ({
-      roll: P<{ participants: { result: { oppose: { roll: number } } }[] }>(s, 'pendingCastOpposition').participants[0].result.oppose.roll,
-      success: P<{ participants: { result: { oppose: { success: boolean } } }[] }>(s, 'pendingCastOpposition').participants[0].result.oppose.success,
-    }),
   },
   cascade: {
     state: { pendingCascade: cascadeDeTest([{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 's1', kind: cleDeFixture('test'), actorId: 'H', target: T, rollLabel: 'Test', result: { roll: 88, target: T, sl: drFixe(-4), success: verdictFixe(false) } }]) },

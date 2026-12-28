@@ -36,6 +36,9 @@ import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { monterLaDefense, idDeLaDefense } from './defenseReactive.testkit';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { attaquePosee, idDeLAttaque } from './attaque.testkit';
+import { rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
 
 const CATS = { '4e': catalogueAvec({}, { regles: {}, coeur: '4e' }), '5e': catalogueAvec({}, { regles: {}, coeur: '5e' }) } as const;
 type Coeur = keyof typeof CATS;
@@ -70,7 +73,7 @@ function auCombat(coeur: Coeur, combatants: Combatant[], ...faces: number[]): Ba
   poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 50 })));
   return banc;
 }
-type FluxMono = 'attaque' | 'incantation' | 'cascadeEnBande' | 'cascade' | 'opposition';
+type FluxMono = 'incantation' | 'cascadeEnBande' | 'cascade';
 /** Lance le jet du flux `flux`, l'inverse s'il l'offre, et rend le dé retenu. */
 function joue(banc: Banc, flux: FluxMono, de: () => number | null | undefined, pid?: string): number | null | undefined {
   const { getState: get, setState: set } = banc;
@@ -89,8 +92,8 @@ describe('le jet de l’arme', () => {
     it.each(VISEES)('%s : le Test d’attaque contre sa cible s’inverse, contre une autre non (DPG 34 l.103 ; LSS 05 l.61 ; LSS 25 l.37)', (rune, arg, visee, autre) => {
       const attaque = (groupe: string, ...runes: string[]) => {
         const banc = auCombat(coeur, [corps('h', 0, grave('epee', runes, arg), LAME), ennemi('e', 1, null, { groups: [groupe] })], 82);
-        banc.setState({ pendingAttack: { attackerId: 'h', targetId: 'e', location: null, result: null } as never });
-        return joue(banc, 'attaque', () => banc.getState().pendingAttack?.result?.attackerDetail?.roll);
+        banc.setState({ ...attaquePosee({ attackerId: 'h', targetId: 'e', location: null, result: null } as never) });
+        return joue(banc, 'cascade', () => attaqueEnCours(banc.getState())?.result?.attackerDetail?.roll, idDeLAttaque(banc.getState()));
       };
       expect([attaque(visee), attaque(visee, rune), attaque(autre, rune)]).toEqual([82, 28, 82]);
     });
@@ -144,9 +147,9 @@ describe.each(COEURS)('le jet adverse, cœur %s', (coeur) => {
     const attaque = (item: ItemInstance | null, arme: string, cible = 'n') => {
       const e = ennemi('e', arme === 'arc' ? 6 : 2, grave(arme, []), { skills: [{ id: 'projectiles', spec: 'arc', advances: 5 }] as Combatant['skills'] });
       const banc = auCombat(coeur, [e, corps('h', 0, item), corps('n', 1, null), corps('humain', 1, null, { groups: ['humain'] })], 28);
-      banc.setState({ pendingAttack: { attackerId: 'e', targetId: cible, location: null, result: null } as never });
-      FLOWS.attaque.lancer(banc.getState, banc.setState);
-      return banc.getState().pendingAttack?.result?.attackerDetail?.roll;
+      banc.setState({ ...attaquePosee({ attackerId: 'e', targetId: cible, location: null, result: null } as never) });
+      FLOWS.cascade.lancer(banc.getState, banc.setState, idDeLAttaque(banc.getState()));
+      return attaqueEnCours(banc.getState())?.result?.attackerDetail?.roll;
     };
     const GRIMNIR = grave('relique', ['rune-maitresse-de-grimnir']);
     expect([attaque(null, 'arc'), attaque(GRIMNIR, 'arc'), attaque(GRIMNIR, 'epee'), attaque(GRIMNIR, 'arc', 'humain')]).toEqual([28, 82, 28, 28]);
@@ -192,11 +195,8 @@ describe.each(COEURS)('le jet du porteur, cœur %s', (coeur) => {
   it('Défi à la magie : le Test qu’un Sort impose s’inverse, un autre non (DPG 21 l.145)', () => {
     const oppose = (reste: Partial<Combatant>) => {
       const banc = auCombat(coeur, [ennemi('mage', 4, null), corps('h', 0, null, reste)], 82);
-      banc.setState({
-        pendingCast: { casterId: 'mage', targetId: 'h', spellId: 'sommeil', missile: false, result: { cast: true, roll: 12, target: 60, base: 60, sl: 5, isCritical: false, isFumble: false } } as never,
-        pendingCastOpposition: { participants: [{ id: 'h', interactive: true, result: null }], test: { characteristic: 'force-mentale' }, menace: 'magie' } as never,
-      });
-      return joue(banc, 'opposition', () => banc.getState().pendingCastOpposition?.participants[0].result?.oppose.roll, 'h');
+      validerLeSortOppose(banc, 'mage', 'h', { cast: true, roll: 12, target: 60, base: 60, sl: drFixe(5), isCritical: false, isFumble: false }, 'chair-de-pierre');
+      return joue(banc, 'cascadeEnBande', () => rangeeOpposee(banc.getState(), 'h').result?.roll, 'h');
     };
     const etape = (menace: 'magie' | 'poison', reste: Partial<Combatant>) => {
       const banc = auCombat(coeur, [corps('h', 0, null, reste)], 82);

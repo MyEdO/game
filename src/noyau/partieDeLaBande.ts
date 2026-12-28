@@ -197,20 +197,27 @@ const attaqueSansLeDe = <A extends { result: AttackResult | null }>(pa: A): A =>
   return { ...pa, result: { ...tu, ...(attackerDetail ? { attackerDetail: sansLeDe(attackerDetail) } : {}) } };
 };
 
-/** L'étape `e` de `partie` pour le siège `siege` de `vue` : une défense due y perd le dé de l'attaquant tant que la réponse l'est
- *  aussi (`jetFigeRevele`). PUR. MyEdO/game#6358 */
-function defenseEnVue(partie: Jeu, vue: Jeu, siege: number, e: CascadeStep): CascadeStep {
-  const due = e.meta?.defense;
-  if (!due || e.committed || jetFigeRevele({ ...vue, battle: partie.battle, net: { ...vue.net, mySeat: siege } }, JET_FIGE.defense(defenseDeLEtape(partie, e)))) return e;
-  const { suite } = due;
-  return { ...e, meta: { ...e.meta, defense: { ...due, atk: sansLeDe(due.atk), suite: suite.mode === 'pilotee' ? { ...suite, pa: attaqueSansLeDe(suite.pa) } : suite } } };
+/** Les étapes de `partie` pour le siège `siege` de `vue` : tant que la réponse d'une défense due l'est aussi (`jetFigeRevele`), l'étape
+ *  de la défense et celle de l'attaque qu'elle oppose y perdent le dé de l'attaquant. PUR. MyEdO/game#6358 */
+function sansLesDesTus(partie: Jeu, vue: Jeu, siege: number): (e: CascadeStep) => CascadeStep {
+  const lecteur = { ...vue, battle: partie.battle, net: { ...vue.net, mySeat: siege } };
+  const tue = (e: CascadeStep): boolean => !!e.meta?.defense && !e.committed && !jetFigeRevele(lecteur, JET_FIGE.defense(defenseDeLEtape(partie, e)));
+  const attaquants = new Set([partie.pendingCascade, ...partie.suspendedCascades].flatMap((pc) => pc?.participants.filter(tue).map((e) => e.meta!.defense!.attackerId) ?? []));
+  return (e) => {
+    const { defense, coup } = e.meta ?? {};
+    if (defense && tue(e)) {
+      const { suite } = defense;
+      return { ...e, meta: { ...e.meta, defense: { ...defense, atk: sansLeDe(defense.atk), suite: suite.mode === 'pilotee' ? { ...suite, pa: attaqueSansLeDe(suite.pa) } : suite } } };
+    }
+    return coup && attaquants.has(coup.attackerId) ? { ...e, meta: { ...e.meta, coup: attaqueSansLeDe(coup) } } : e;
+  };
 }
 
 /** La bataille partagée `partie` (`partieDeLAffaire`) telle que la reçoit le siège `siege`, dont une bande s'y bat : sa bande
  *  au groupe (`vuDeLaBande`), ses seules clés (`clesFiltrees`), sans graine ; d'une autre compagnie, ce qu'il en connaît au loin
  *  (`compagnieAuLoin`), son pilotage ou son joueur, et ses combattants en vue ; la bataille par les yeux de son camp
  *  (`batailleEnVue`, `sequenceEnVue`, `finEnVue`), l'introduction du scénario à son rôle (`introductionAdverse`), aucune
- *  fenêtre d'un combattant caché ni table à son id (`pourLeLecteur`), aucun dé que l'écran lui masque (`defenseEnVue`). Chaque combattant garde son siège
+ *  fenêtre d'un combattant caché ni table à son id (`pourLeLecteur`), aucun dé que l'écran lui masque (`sansLesDesTus`). Chaque combattant garde son siège
  *  (`net.ownership`), et chaque participant l'id que `net` attribue au sien. PUR. MyEdO/game#6358 */
 export function partieVueDuSiege<P extends Jeu & CatalogueDeLaPartie>(partie: P, siege: number): P {
   const sienne = garanti(bandesDeLaRencontre(partie).find((b) => b.siege === siege), siege, 'bande du siège').compagnie;
@@ -236,7 +243,7 @@ export function partieVueDuSiege<P extends Jeu & CatalogueDeLaPartie>(partie: P,
   const deLaPartie = (Object.keys(PART_DES_CLES) as (keyof DonneesDeSave)[]).filter((cle) => partDeLaCle(cle) === 'partie' && cle !== 'scene' && cle !== 'net');
   const fenetresCachees = cache(fenetreDuJeu(partie)?.proprietaire) ? clesDeLaPartie(deLaPartie.filter((cle) => cle.startsWith('pending')), (cle) => neuf[cle]) : {};
   const adverse = actorMove && !vue.party.some((h) => h.id === actorMove.id);
-  const montree = (e: CascadeStep): CascadeStep => defenseEnVue(partie, vue, siege, e);
+  const montree = sansLesDesTus(partie, vue, siege);
   const jouee = {
     ...vue, ...(battle ? finEnVue(partie, vue, batailleEnVue(vue, battle, caches, siennes), siege) : {}), ...fenetresCachees,
     facing: partie.facing,

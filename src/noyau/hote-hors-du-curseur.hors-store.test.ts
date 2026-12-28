@@ -18,7 +18,7 @@ import { openAttackCascade } from './combat/attaque';
 import { openCastCascade } from './combat/incantation';
 import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
 import { sortirDeLHote, pushStep, startCascade, rollBatchParticipant, stepOpposedFreeze } from './cascade';
-import { choiceStep, displayStep, hostStep, pushHost, surfaceRow } from './rollSeam';
+import { choiceStep, displayStep, hostStep, surfaceRow } from './rollSeam';
 import { FLOWS, fermetureDuReglage } from './rollFlowSpecs';
 import { VERBES_DE_JET } from './flowVerbs';
 import { tableTotale } from '../lib/tableTotale';
@@ -33,6 +33,8 @@ import type { Weapon } from '../engine/types';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours, reglerLAttaque } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const SORT = sortDeTest('sort-hors-du-curseur', { label: 'Sort hors du curseur' });
 poserLesSorts(SORT);
@@ -91,7 +93,7 @@ describe('#6586 — un hôte dans une séquence suspendue n’a pas la main', ()
     const h = combattantDeTest({ id: 'h', label: 'h', kind: 'heros', characteristics: chars, weapons: [epee], pos: { x: 0, y: 0 } });
     const battle = { combatants: [e, h], order: ['e', 'h'], baseOrder: ['e', 'h'], turn: 0, round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
-    banc.setState({ battle, mode: 'battle', scene: testScene(), party: [h], pendingAttack: null, pendingCascade: null, suspendedCascades: [] });
+    banc.setState({ battle, mode: 'battle', scene: testScene(), party: [h], pendingCascade: null, suspendedCascades: [] });
     expect(ouvrirLaDefense(g, banc.setState, e, h, epee, { passe: PASSE }), 'prémisse : la défense du héros s’ouvre').toBe(true);
     g().jetLancer('cascade', idDeLaDefense(g()));
     const jet = defenseEnCours(g())!.result;
@@ -119,21 +121,21 @@ describe('#6586 — une étape-hôte au curseur reste jouable', () => {
     const combatants = [h, ...ennemis];
     const battle = { combatants, order: combatants.map((c) => c.id), baseOrder: combatants.map((c) => c.id), turn: 0, round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
-    banc.setState({ battle, mode: 'battle', scene: testScene(), pendingAttack: null, pendingCascade: null, pendingCleave: null, pendingDualStrike: null });
+    banc.setState({ battle, mode: 'battle', scene: testScene(), pendingCascade: null, pendingCleave: null, pendingDualStrike: null });
     openAttackCascade(g, banc.setState, { attackerId: 'h', targetId: 'e1', location: null, result: null }, 'Attaque', 'action/attaquer');
-    banc.setState({ pendingAttack: { passe: PASSE, ...g().pendingAttack!, result: touche(), defenseEnv: { parade: [], esquive: [] } } });
-    g().jetValider('attaque');
+    reglerLAttaque(banc.getState, banc.setState, { passe: PASSE,  result: touche(), defenseEnv: { parade: [], esquive: [] } });
+    g().jetValider('cascade');
     expect(g().pendingCleave?.attackerId, 'prémisse : le balayage est ouvert').toBe('h');
     const cible = g().battle!.combatants.find((c) => c.kind === 'ennemi' && !g().pendingCleave!.hitIds.includes(c.id))!;
     g().frapperEnBalayage(cible.id);
     // L'offre de frappe suivante, poussée derrière la frappe au curseur comme la pousse `reconcilierLOffre`.
-    pushHost(g, banc.setState, (index) => ({ id: `attack-jet-${index}`, kind: 'jetDAttaque', jet: 'attaque', actorId: 'h' }));
+    pushStep(banc.setState, (index) => displayStep({ id: `attack-jet-${index}`, kind: 'jetDAttaque', actorId: 'h', label: fixtureText('Frappe suivante') }), 'combat');
     const seq = g().pendingCascade!;
-    expect(seq.participants[seq.cursor].jet, 'prémisse : la frappe suivante tient le curseur').toBe('attaque');
-    expect(seq.participants.filter((st, i) => i !== seq.cursor && st.jet === 'attaque' && !st.committed), 'prémisse : une offre attend derrière').toHaveLength(1);
-    expect(FLOWS.attaque.fermetures(g).lancer).toBeNull();
-    g().jetLancer('attaque');
-    expect(g().pendingAttack?.result, 'la frappe suivante est lancée').toBeTruthy();
+    expect(seq.participants[seq.cursor].kind, 'prémisse : la frappe suivante tient le curseur').toBe('jetDAttaque');
+    expect(seq.participants.filter((st, i) => i !== seq.cursor && st.kind === 'jetDAttaque' && !st.committed), 'prémisse : une offre attend derrière').toHaveLength(1);
+    expect(FLOWS.cascade.fermetures(g, idDeLAttaque(g())).lancer).toBeNull();
+    lancerLAttaque(g());
+    expect(attaqueEnCours(g())?.result, 'la frappe suivante est lancée').toBeTruthy();
   });
 });
 

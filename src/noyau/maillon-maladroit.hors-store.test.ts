@@ -42,7 +42,7 @@ function auContact(): { pnj: Combatant; h1: Combatant; h2: Combatant } {
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
-  banc.setState({ battle, mode: 'battle', scene: testScene(), pendingAttack: null, pendingCascade: null });
+  banc.setState({ battle, mode: 'battle', scene: testScene(), pendingCascade: null });
   return { pnj, h1, h2 };
 }
 

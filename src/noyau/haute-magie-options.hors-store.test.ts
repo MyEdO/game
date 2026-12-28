@@ -17,6 +17,8 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { enSequence, feuilleDOps, incanterEnCombat, ouvrirLeCombatDeSorts, sortEnCombat } from './incantationEnCombat.testkit';
 import { franchirLeRound, lancerLeRoundDu, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { poserLesSorts } from './sortDeTest.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const HAUTE = { id: 'haute-magie' };
 const TEST = { characteristic: 'force-mentale', difficulty: 'intermediaire' };
@@ -264,9 +266,9 @@ describe('Un tir manqué contre un porteur (HEPG 42 l.65)', () => {
     const jeu = banc.getState;
     cliquerSurLeCombattant(jeu, 'cible', { confirm: true });
     imposerLesD100(90, 5);
-    jeu().jetLancer('attaque');
-    jeu().jetRelancer('attaque');
-    expect(jeu().pendingAttack!.result!.attackerRoll).toBe(du);
+    lancerLAttaque(jeu());
+    jeu().jetRelancer('cascade', idDeLAttaque(jeu()));
+    expect(attaqueEnCours(jeu())!.result!.attackerRoll).toBe(du);
   });
 
   it.each([[true, 5], [false, 90]])('la machine le relance d’office : maudit %s', (maudit, du) => {

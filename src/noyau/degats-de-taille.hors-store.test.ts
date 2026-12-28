@@ -15,10 +15,12 @@ import { sousLesTaillesDuCoup } from '../engine/tailles.testkit';
 import { bonusDeForce } from '../engine/characteristics';
 import { imposerLesD100, jeterLeD100 } from './battleRng.testkit';
 import type { Combatant } from '../engine/types';
-import type { PendingAttack } from './pendings/attaque';
+import type { AttaqueDue } from './pendings/attaque';
 import type { SuiteDeCoup } from './pendings/coup';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { attaquePosee } from './attaque.testkit';
 
 const CAT = sousLesTaillesDuCoup(DUEL_5E);
 const GRATUITE = { gratuite: true };
@@ -34,12 +36,12 @@ function duel(): { H: Combatant; E: Combatant } {
   return { H: vif(H), E: vif(E) };
 }
 /** Le résultat du jet de l'attaque en attente `pa` du héros. */
-function jete(pa: Partial<PendingAttack>, avant: (h: Combatant) => void = () => {}) {
+function jete(pa: Partial<AttaqueDue>, avant: (h: Combatant) => void = () => {}) {
   const { H, E } = duel();
   avant(H);
-  banc.setState({ pendingAttack: { attackerId: H.id, targetId: E.id, location: null, result: null, ...pa } as PendingAttack });
+  banc.setState({ ...attaquePosee({ attackerId: H.id, targetId: E.id, location: null, result: null, ...pa } as AttaqueDue) });
   lancerLAttaque(banc.getState, banc.setState, jeterLeD100);
-  return banc.getState().pendingAttack!.result!;
+  return attaqueEnCours(banc.getState())!.result!;
 }
 
 describe('la marque de l’attaque gratuite ou supplémentaire', () => {

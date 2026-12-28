@@ -179,10 +179,7 @@ describe('la monture dirigée au cœur 4e', () => {
     else premier.pos = { x: 22, y: 21 };
     for (let i = 0; i < 20; i++) {
       banc.reprendreLesEnAttente();
-      const { pendingAttack, pendingCascade, jetLancer, jetValider } = banc.getState();
-      if (pendingAttack) { jetLancer('attaque'); jetValider('attaque'); }
-      else if (defenseEnCours(banc.getState())) jouerLaDefense(banc.getState);
-      else if (pendingCascade) avanceEtapeCascade(banc.getState);
+      avanceEtapeCascade(banc.getState);
     }
     expect(banc.getState().battle!.acted, 'prémisse : la monture a frappé, ou non').toBe(agit);
     advanceTurn(banc.getState, banc.setState);

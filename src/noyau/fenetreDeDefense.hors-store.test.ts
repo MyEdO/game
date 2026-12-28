@@ -18,6 +18,7 @@ import type { ModeDeDefenseArmee } from '../engine/combat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, lancerLaDefense, reglerLaReaction } from './defenseReactive.testkit';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc()));
 let banc: Banc;
@@ -39,7 +40,7 @@ function poserLaBataille(ennemi: Combatant, heros: Combatant): void {
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
-  banc.setState({ battle, mode: 'battle', scene: testScene(), pendingAttack: null, pendingCascade: null, net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} } });
+  banc.setState({ battle, mode: 'battle', scene: testScene(), pendingCascade: null, net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} } });
 }
 
 /** Fixture « la Rapière contre l'Intimidateur » : l'ennemi frappe d'une arme Rapide le héros qui pare à l'Épée, et
@@ -50,8 +51,8 @@ function ouvrirLaDefense(): void {
   const heros = mk('h', 'heros', { x: 0, y: 0 }, [epee], { skills: [{ id: 'intimidation', advances: 15, characteristic: 'force' }] } as Partial<Combatant>);
   poserLaBataille(ennemi, heros);
   openAttackCascade(g, banc.setState, { attackerId: ennemi.id, targetId: heros.id, location: null, result: null, weaponUid: 'ra' }, 'Attaque', 'action/attaquer');
-  g().jetLancer('attaque');
-  g().jetValider('attaque');
+  lancerLAttaque(g());
+  g().jetValider('cascade');
 }
 
 describe('fenêtre de Défense — la cible de chaque réaction est celle du jet', () => {
@@ -104,9 +105,9 @@ it.each<[string, Catalogue, ModeDeDefenseArmee, { id: string; unite?: string; n?
   const heros = mk('h', 'heros', { x: 0, y: 0 }, [epee]);
   poserLaBataille(ennemi, heros);
   openAttackCascade(g, banc.setState, { attackerId: ennemi.id, targetId: heros.id, location: null, result: null, weaponUid: 'ep' }, 'Attaque', 'action/attaquer');
-  g().jetLancer('attaque');
-  g().jetImposerLeResultat('attaque', 80);
-  g().jetValider('attaque');
+  lancerLAttaque(g());
+  g().jetImposerLeResultat('cascade', 80, idDeLAttaque(g()));
+  g().jetValider('cascade');
   g().jetRegler('cascade', 'reaction', mode, idDeLaDefense(g()));
   g().jetLancer('cascade', idDeLaDefense(g()));
   g().jetImposerLeResultat('cascade', 10, idDeLaDefense(g()));
@@ -125,9 +126,9 @@ it.each<[string, ModeDeDefenseArmee, boolean, number, number, string, string]>([
   const heros = mk('h', 'heros', { x: 0, y: 0 }, [epee], coupe ? { traits: [{ id: 'coupee-en-deux' }] } as Partial<Combatant> : {});
   poserLaBataille(ennemi, heros);
   openAttackCascade(g, banc.setState, { attackerId: ennemi.id, targetId: heros.id, location: null, result: null, weaponUid: 'ep' }, 'Attaque', 'action/attaquer');
-  g().jetLancer('attaque');
-  g().jetImposerLeResultat('attaque', attaque);
-  g().jetValider('attaque');
+  lancerLAttaque(g());
+  g().jetImposerLeResultat('cascade', attaque, idDeLAttaque(g()));
+  g().jetValider('cascade');
   g().jetRegler('cascade', 'reaction', mode, idDeLaDefense(g()));
   g().jetLancer('cascade', idDeLaDefense(g()));
   g().jetImposerLeResultat('cascade', defense, idDeLaDefense(g()));

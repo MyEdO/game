@@ -9,6 +9,8 @@ import { bonus } from '../engine/characteristics';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
+import { drFixe } from '../engine/tests.testkit';
+import { rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -172,23 +174,14 @@ describe('Résistance (Maladie) — Contraction de fin de combat (LDB 20 l.25/51
 });
 
 describe('Résistance (Magie) — opposition à un Sort (« résister aux sorts »)', () => {
-  it('pendingCastOpposition tagué `menace: magie` ; jetDeciderLIssue@opposition → la cible RÉSISTE (DR = BE)', () => {
+  it('la rangée porte la menace `magie` : l’issue décidée fait résister la cible (DR = BE)', () => {
     const a = hero();
     const foe = hero({ id: 'e', label: 'E', kind: 'ennemi', talents: [] });
     banc.setState({ party: [a] });
     setBattle([a, foe]);
-    banc.setState({
-      pendingCast: {
-        casterId: foe.id, targetId: a.id, spellId: 'fauche-demon', missile: false,
-        result: { cast: true, roll: 30, target: 70, sl: 6, isCritical: false, isFumble: false },
-      } as never,
-      pendingCastOpposition: { participants: [{ id: a.id, interactive: true, result: null }], test: { characteristic: 'force-mentale' }, menace: 'magie' } as never,
-    });
-    banc.getState().jetDeciderLIssue('opposition', 'reussite', a.id);
-    const part = banc.getState().pendingCastOpposition!.participants[0];
-    expect(part.result!.resisted).toBe(true);
-    expect(part.result!.oppose.sl).toBe(bonus(43));
-    expect(part.result!.margin).toBe(Math.max(0, 6 - bonus(43)));
+    validerLeSortOppose(banc, foe.id, a.id, { cast: true, roll: 30, target: 70, sl: drFixe(6), isCritical: false, isFumble: false });
+    banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', a.id);
+    expect(rangeeOpposee(banc.getState(), a.id)).toMatchObject({ menace: 'magie', result: { success: true, sl: bonus(43) } });
     expect(a.usagesDeSeance).toEqual({ 'resistance|magie': 1 });
   });
 });

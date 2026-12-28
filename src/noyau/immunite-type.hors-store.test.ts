@@ -69,6 +69,8 @@ import {
   passerUnRoundDansLesZones,
   traverserLesZones,
 } from './monde/zones.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 type Sort = EntreeDuDataset<'spells'>;
 const SOURCE = { book: 'livre-de-test', page: 1 };
@@ -363,11 +365,11 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
     H.characteristics['capacite-de-combat'] = 95;
     openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Attaque', 'action/attaquer');
     const avant = { alerte: fenetreDAttaque(banc.getState())!.sansEffet, ecran: corpsDeLaFenetre(), pb: vache.wounds.current };
-    banc.getState().jetLancer('attaque');
-    for (let i = 0; i < 40 && !banc.getState().pendingAttack!.result!.hit; i++) banc.getState().jetImposerLeResultat('attaque', 21);
-    const res = banc.getState().pendingAttack!.result!;
+    lancerLAttaque(banc.getState());
+    for (let i = 0; i < 40 && !attaqueEnCours(banc.getState())!.result!.hit; i++) banc.getState().jetImposerLeResultat('cascade', 21, idDeLAttaque(banc.getState()));
+    const res = attaqueEnCours(banc.getState())!.result!;
     const apresLeJet = fenetreDAttaque(banc.getState())!.sansEffet;
-    banc.getState().jetValider('attaque');
+    banc.getState().jetValider('cascade');
     const lignes = draineEtLit(banc.getState, texteRedige);
     return { avant, res, apresLeJet, perdus: avant.pb - vivant(E.id).wounds.current, lignes };
   }

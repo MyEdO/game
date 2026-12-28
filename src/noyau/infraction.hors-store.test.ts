@@ -40,6 +40,8 @@ import { selectionDuLieu } from './merchantFlow';
 import { emptyScene } from './monde/scene';
 import { fireTurnEndTriggers } from './combat/turnHooks';
 import { testScene } from '../scenes/test-fixture';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const CAT = catalogueDuBanc();
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 40 };
@@ -83,11 +85,7 @@ const frapper = (opts: object = {}) => g().cliquerLeCombattant('e', { confirm: t
 /** Mène l'attaque ouverte jusqu'à son application. */
 function resoudre(): void {
   banc.avancer(1);
-  for (let i = 0; i < 40 && (g().pendingCascade || g().pendingAttack); i++) {
-    const attaque = g().pendingAttack;
-    if (attaque) { if (!attaque.result) g().jetLancer('attaque'); g().jetValider('attaque'); } else avanceEtapeCascade(g, () => 30);
-    banc.avancer(1);
-  }
+  for (let i = 0; i < 40 && g().pendingCascade; i++) { avanceEtapeCascade(g, () => 30); banc.avancer(1); }
 }
 
 const allie = (p: Partial<Combatant> = {}) => combattant({ id: 'a', pos: { x: 3, y: 3 }, groups: ['elfe'], ...p } as never);
@@ -112,7 +110,7 @@ describe('s’en prendre à un sans-défense (LDB 29 l.41 ; LDB 40 l.29)', () =>
     bataille(pretre('ranald'), ennemi({ conditions: INCONSCIENT }));
     frapper();
     repondre('renoncer');
-    expect([g().pendingCascade, g().pendingAttack, vif().sinPoints ?? 0, vif().infractionsConsenties, g().battle!.acted]).toEqual([null, null, 0, undefined, false]);
+    expect([g().pendingCascade, attaqueEnCours(g()), vif().sinPoints ?? 0, vif().infractionsConsenties, g().battle!.acted]).toEqual([null, null, 0, undefined, false]);
   });
 
   it('il persiste : le Péché tombe à l’attaque résolue, une fois, même quand le coup l’achève', () => {
@@ -150,7 +148,7 @@ it('le clic d’attaque sur un allié que rien ne pousse à frapper dit pourquoi
   bataille(pretre('taal'), combattant({ id: 'e', pos: { x: 3, y: 2 } }));
   frapper();
   expect(g().refus?.raison).toEqual({ motif: 'cibleDeSonCamp', qui: 'e' });
-  expect([g().pendingAttack, porte(), g().battle!.acted]).toEqual([null, undefined, false]);
+  expect([attaqueEnCours(g()), porte(), g().battle!.acted]).toEqual([null, undefined, false]);
 });
 
 describe('s’en prendre à qui ne se défend pas', () => {
@@ -200,8 +198,8 @@ describe('le consentement', () => {
     repondre('persister');
     banc.avancer(2000);
     expect(vif().infractionsConsenties).toEqual(['gods/ranald/sans-defense@e']);
-    g().jetAnnuler('attaque');
-    expect([g().pendingAttack, vif().sinPoints ?? 0]).toEqual([null, 0]);
+    g().jetAnnuler('cascade');
+    expect([attaqueEnCours(g()), vif().sinPoints ?? 0]).toEqual([null, 0]);
     fireTurnEndTriggers(banc.getState, banc.setState, vif());
     expect(vif().infractionsConsenties).toBeUndefined();
   });
@@ -331,7 +329,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     frapper();
     expect([infractions(), consentis()]).toEqual([1, violence('a', 'n')]);
     repondre('renoncer');
-    expect([g().pendingAttack, vif().sinPoints ?? 0]).toEqual([null, 0]);
+    expect([attaqueEnCours(g()), vif().sinPoints ?? 0]).toEqual([null, 0]);
     frapper();
     repondre('persister');
     resoudre();
@@ -351,12 +349,12 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     melee(pretre('shallya', { weapons: armes, characteristics: TIREUR }), ennemi({ pos: { x: 8, y: 2 } }), neutre());
     des(12);
     frapper();
-    expect([infractions(), !!g().pendingAttack]).toEqual([0, true]);
-    g().jetRegler('attaque', 'arme', 'bombe');
-    g().jetLancer('attaque');
-    expect([g().pendingAttack!.result, consentis()]).toEqual([null, violence('n')]);
+    expect([infractions(), !!attaqueEnCours(g())]).toEqual([0, true]);
+    g().jetRegler('cascade', 'arme', 'bombe', idDeLAttaque(g()));
+    lancerLAttaque(g());
+    expect([attaqueEnCours(g())!.result, consentis()]).toEqual([null, violence('n')]);
     repondre('persister');
-    expect(g().pendingAttack!.result).toBeTruthy();
+    expect(attaqueEnCours(g())!.result).toBeTruthy();
   });
 
   /** Le mortier que sert `h`, prêtre de Shallya, prêt à viser une case à dix cases de là. */
@@ -380,10 +378,10 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     g().poserLePointDImpact({ x: 10, y: 0 });
     expect([infractions(), consentis()]).toEqual([1, violence('a')]);
     repondre('renoncer');
-    expect([!!g().pendingSiegeAim, g().pendingAttack]).toEqual([true, null]);
+    expect([!!g().pendingSiegeAim, attaqueEnCours(g())]).toEqual([true, null]);
     g().poserLePointDImpact({ x: 10, y: 0 });
     repondre('persister');
-    expect([g().pendingSiegeAim, g().pendingAttack?.center]).toEqual([null, { x: 10, y: 0 }]);
+    expect([g().pendingSiegeAim, attaqueEnCours(g())?.center]).toEqual([null, { x: 10, y: 0 }]);
     resoudre();
     expect([vif('a').wounds.current < 60, vif().sinPoints]).toEqual([true, 2]);
   });
@@ -426,8 +424,8 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 10 ? 3 : max === 100 ? 12 : min))));
     const partis = () => g().battle!.log.filter((l) => l.kind === 'tir').map((l) => l.targetId);
     frapper();
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
     let vues = 0;
     draineEtapes(g, 60, undefined, (etape) => {
       if (etape.kind === 'infraction') { vues += 1; return cle; }

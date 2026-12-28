@@ -3,16 +3,13 @@ import type { Pt } from '../monde/path';
 import type { CapDePoussee } from '../reglagesDIncantation';
 import type { PoseDeZone } from '../monde/zones';
 import type { GameOp } from '../../engine/ops';
-import type { TestResult } from '../../engine/tests';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import type { CleDOption } from '../../engine/optionsDuLancement';
 import type { CastResult, CritChoice, MissileResult } from '../../engine/magic';
 import type { AllocationDeSurincantation } from '../../engine/overcast';
 import type { CastingNumberMod } from '../../engine/castingNumber';
 import type { SuiteDeCorruption } from '../../engine/corruption';
-import type { RollLineParts } from '../ligneDeJet';
-import type { RollParticipant, MultiPending } from '../rollFlowFactory';
-import type { SupportDetail, TestDesigne } from '../../engine/skills';
+import type { SupportDetail } from '../../engine/skills';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { ChoixDeNaissance, CreationDuFamilier } from '../../engine/naissanceDuFamilier';
 import type { WindsRoll } from '../../engine/windsOfMagic';
@@ -104,7 +101,7 @@ export interface PendingCast {
   gardes?: Readonly<Record<string, boolean>>;
   /** Les contacts déjà tranchés du Sort, par cible (`noyau/contactDuSort.ts`). LDB 46 l.105 ; CRB 070 l.35-37 */
   contacts?: Readonly<Record<string, ContactDuSort>>;
-  /** OPPOSITION de la cible RÉSOLUE (issue figée du flux `castOpposition`) : par cible, son issue
+  /** Ce que chaque cible a OPPOSÉ au Sort (étape `oppositionAuSort`) : par cible, son issue
    *  (`issueDeLaCible`), réussie quand elle a RÉSISTÉ au Sort. Lu par `applyCast`, qui saute les ops d'une cible
    *  résistante et passe l'issue des autres en `ctx.issue`. */
   opposedOutcome?: Record<string, IssueDeTest>;
@@ -181,30 +178,4 @@ export interface ChuteVolontaire {
   allege?: number;
   initiateurId: string;
   tombants: readonly { id: string; tenter?: boolean; suspendre?: boolean }[];
-}
-
-
-/** Issue du Test d'OPPOSITION d'UNE cible contre l'incantation figée (résist FM/Int ou contact Bagarre). */
-export interface OppositionOutcome {
-  /** Le Test opposé de la cible (FM / Intelligence / Corps à corps (Bagarre)). */
-  oppose: TestResult;
-  /** La cible l'emporte → le Sort est RÉSISTÉ. */
-  resisted: boolean;
-  /** Marge de DR (incantation − opposition) quand le LANCEUR l'emporte (échelle `parDR` des ops). */
-  margin: number;
-}
-/** Une cible qui OPPOSE son Test à l'incantation : participant du flux MULTI (son jet + influence). */
-export interface OppositionParticipant extends RollParticipant {
-  /** Ligne du Test de la cible montée à l'ouverture (`rollLine` du `test` de la fenêtre), lue par la fenêtre. */
-  ligne: RollLineParts;
-  result: OppositionOutcome | null;
-}
-/** Le Sort déclare une OPPOSITION (`spec.opposed`) : chaque cible oppose son Test (FM/Int/Bagarre) à
- *  l'incantation FIGÉE (`pendingCast.result`), avec son propre cycle Chance/Pacte/Résilience. L'agrégat
- *  (`jetValider('opposition')`) écrit `pendingCast.opposedOutcome` par cible, puis `jetValider('incantation')` applique
- *  (cible résistante → aucune op ; sinon ops à la marge). « Réaction type défense » : cible IA = rangée
- *  témoin (jet auto + révélée dans la modale) ; cible héros = rangée interactive. */
-export interface PendingCastOpposition extends MultiPending<OppositionParticipant> {
-  /** Le Test que chaque cible oppose (`testDOppositionDeSort`). */
-  test: TestDesigne;
 }

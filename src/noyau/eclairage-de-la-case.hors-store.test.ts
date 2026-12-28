@@ -28,6 +28,8 @@ import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { AUCUN_VOYAGE } from './meteoDuLieu.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque, offrePosee } from './attaque.testkit';
 
 /**
  * L'éclairage de la case (`eclairageDeLaCase`) : la primitive, sur le catalogue de fixture de l'ambiance, puis l'attaque
@@ -129,7 +131,7 @@ const scene = (ambientLight?: string): Scene =>
   ({ id: 's', name: 's', dimensions: { w: 60, h: 20 }, ambiance: 'exterieur', metresPerTile: 2, ambientLight,
      layers: [{ z: 0, tiles: new Array(60 * 20).fill('pelouse-du-banc') }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;
 const etat = (cat: Catalogue, combattants: Combatant[], sc: Scene, gameTime = MIDI) =>
-  (() => ({ scene: sc, battle: { combatants: combattants, movementUsed: 0 }, facing: {}, gameTime, catalogue: cat, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as Get & (() => JeuDuNoyau);
+  (() => ({ suspendedCascades: [], scene: sc, battle: { combatants: combattants, movementUsed: 0 }, facing: {}, gameTime, catalogue: cat, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as Get & (() => JeuDuNoyau);
 const montants = (l: LigneDeModificateur[]) => l.map((x) => ('value' in x ? x.value : 'dr' in x ? `DR ${x.dr}` : x.sens));
 
 describe('l’éclairage de la cible à l’attaque, par la production, aux deux cœurs', () => {
@@ -296,12 +298,13 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
     seedBattleRng(1);
     banc.setState({ party: [heros], mode: 'battle', scene: scene('tenebres'), gameTime: MIDI,
       battle: { combatants: [heros, pareurEngage], order: ['h', 'f'], turn: 0, round: 1, log: [], acted: false, movementUsed: 0, movedPreAction: false, loadoutSwapped: false, reachable: new Map() } as never,
-      pendingDualStrike: { attackerId: 'h', offWeaponUid: 'o', jet: 30 } as never });
+      pendingDualStrike: { attackerId: 'h', offWeaponUid: 'o', jet: 30 } as never,
+      ...offrePosee('h') });
     banc.getState().frapperDeLaSecondeArme('f');
     const noir = (d: RollBreakdown | undefined) => [d?.mode, ...[...(d?.mods ?? []), ...(d?.difficultyParts ?? [])].filter((l) => l.ref?.id === 'cible-dissimulee').map((l) => l.value)];
-    expect(noir(banc.getState().pendingAttack!.result!.defenderDetail), 'le jet').toEqual(['parade', -20]);
-    banc.getState().jetAjouterUnDR('attaque');
-    expect(noir(banc.getState().pendingAttack!.result!.defenderDetail), 'après +1 DR').toEqual(['parade', -20]);
+    expect(noir(attaqueEnCours(banc.getState())!.result!.defenderDetail), 'le jet').toEqual(['parade', -20]);
+    banc.getState().jetAjouterUnDR('cascade', idDeLAttaque(banc.getState()));
+    expect(noir(attaqueEnCours(banc.getState())!.result!.defenderDetail), 'après +1 DR').toEqual(['parade', -20]);
   });
 
   it('l’attaque pilotée fige les lignes de défense de son jet, et la défense surfacée les reprend, la lumière revenue (LDB 14 l.79 ; LDB 13 l.123)', () => {
@@ -312,10 +315,10 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
       battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, log: [], acted: false, movementUsed: 0, movedPreAction: false, reachable: new Map() } as never });
     seedBattleRng(4);
     openAttackCascade(banc.getState, banc.setState, { attackerId: orque.id, targetId: heros.id, location: null, result: null, weaponUid: EPEE.uid }, 'Attaque', 'action/attaquer');
-    banc.getState().jetLancer('attaque');
-    expect(montants(banc.getState().pendingAttack!.defenseEnv!.parade), 'figées au jet').toEqual([-20]);
+    lancerLAttaque(banc.getState());
+    expect(montants(attaqueEnCours(banc.getState())!.defenseEnv!.parade), 'figées au jet').toEqual([-20]);
     banc.setState({ scene: scene('jour') });
-    banc.getState().jetValider('attaque');
+    banc.getState().jetValider('cascade');
     expect(montants(defenseEnCours(banc.getState())!.defenseEnv.parade), 'reprises par la fenêtre').toEqual([-20]);
   });
 });

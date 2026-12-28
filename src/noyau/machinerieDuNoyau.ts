@@ -139,7 +139,7 @@ export interface MachinerieDuNoyau {
    *  se résout par la modale de jet normale et épuise le tour normal du tireur (Action + Mouvement). */
   declencherLeTirPreventif: (heroId: IdDeTireurRapide, targetId: IdDeCombattant) => void;
   /** Pilonnage INDIRECT : dépose le point d'impact choisi (clic-case du placeur 'siege') et ouvre la modale
-   *  de tir de la pièce indirecte servie (`pendingAttack` siège). Cf. `poserLePointDImpact` (combatSlice). */
+   *  de tir de la pièce indirecte servie (`AttaqueDue.siege`). Cf. `poserLePointDImpact` (combatSlice). */
   poserLePointDImpact: (pt: Pt) => void;
   /** Balayage (Frappe Mortelle, LDB 14 l.9) : enchaîne l'attaque sur une cible adjacente (ouvre une
    *  modale d'attaque standard) ; borné à BCC enchaînements. */

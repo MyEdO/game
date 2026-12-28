@@ -35,6 +35,9 @@ import {
   valider,
   verifierLOffre,
 } from './optionsDeSurincantation.testkit';
+import { rangeeOpposee } from './oppositionAuSort.testkit';
+import { mettreLeMJ } from './banc.testkit';
+import { draineCascade } from './cascade.testkit';
 
 const EPEE: ItemInstance = { uid: 'epee', label: 'Épée', kind: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', range: null, qualities: [{ id: 'lente' }, { id: 'laid' }, { id: 'volumineux' }], enc: 1, equipped: true };
 /** Une épée lente, laide et volumineuse en main, neuve à chaque appel. */
@@ -230,14 +233,13 @@ describe('Chaque prise joue la clause', () => {
     prendreLaForme(banc, 'griffon');
     prendre(banc, 'transformation-de-kadon', 'autrui');
     banc.getState().jetRegler('incantation', 'ciblesSupplementaires', ['e']);
+    mettreLeMJ(banc);
     valider(banc);
-    const opposition = banc.getState().pendingCastOpposition!;
-    expect([opposition.test, opposition.participants.map((p) => p.id)]).toEqual([{ characteristic: 'force-mentale' }, ['e']]);
-    banc.getState().jetLancer('opposition', 'e');
-    banc.getState().jetImposerLeResultat('opposition', resiste ? 1 : 100, 'e');
-    expect(banc.getState().pendingCastOpposition!.participants[0].result!.resisted).toBe(resiste);
-    expect(fenetreDIncantation(banc.getState())!.issue === null).toBe(resiste);
-    valider(banc, 'opposition');
+    expect(rangeeOpposee(banc.getState(), 'e').teste).toEqual({ characteristic: 'force-mentale' });
+    banc.getState().jetLancer('cascadeEnBande', 'e');
+    banc.getState().jetImposerLeResultat('cascadeEnBande', resiste ? 1 : 100, 'e');
+    expect(rangeeOpposee(banc.getState(), 'e').result?.success).toBe(resiste);
+    draineCascade(banc.getState);
     expect([morphe(qui('e')), morphe(qui('l'))]).toEqual([forme, undefined]);
   });
 

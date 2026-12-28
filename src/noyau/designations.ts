@@ -116,6 +116,7 @@ import { runesDormantesDe } from './defautsDeRune';
 import { deliberationDe, deliberationsOuvertes, gouvernementEnPlace, villeDe } from './villes';
 import { garanti } from '../lib/garanti';
 import { critiquesReparables, entreeDuCritiqueDeNavire } from '../engine/critiquesAuRegistre';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 /** Un combattant : la file de combat et le groupe (`porteurParId`, `monde/combatants.ts`). */
 export type IdDeCombattant = string;
@@ -459,7 +460,7 @@ const lesAmbitions = (s: JeuDesDesignations) => [...ambitionsDeLaPartie(s.campai
 /** Les lieux visables de la cible de l'attaque en attente ; sans attaque, ceux d'un corps. LDB 14 l.73 ; EDOC 07 l.314 */
 const lieuxDeLattaque = (s: Parameters<Designation['lire']>[0]) => {
   const cat = catalogueDu(s);
-  const cible = inBattleId(s.battle, s.pendingAttack?.targetId);
+  const cible = inBattleId(s.battle, attaqueEnCours(s)?.targetId);
   const lieux = cible ? lieuxVisables(cible, cat) : LOCALISATIONS_A_L_ECRAN.map((location) => ({ location }));
   return lieux.map((l) => {
     if (l.location !== undefined) return { id: l.location, label: locationLabel(l.location, cible?.bodyShape) };

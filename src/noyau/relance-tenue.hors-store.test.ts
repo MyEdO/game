@@ -18,6 +18,7 @@ import { fermeturesDuFlux, relanceGratuiteDeLaFenetre } from './verbesOuverts';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLAttaque } from './attaque.testkit';
 
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hand: 'main' };
 const SORT = sortDeTest('relance', { cn: 2, range: { kind: 'distance', value: 10, unite: 'm' }, target: { kind: 'count', n: 1 } } as never);
@@ -45,7 +46,8 @@ function lice(op: Omit<Extract<GameOp, { op: 'relanceTenue' }>, 'op'> | undefine
     incantation: () => { g().incanterLeSort('h', SORT.id); cliquerSurLeCombattant(g, 'c', { confirm: true }); },
   };
   /** Le flux de la porte et l'étape qui jouent le jet `flux`. */
-  const geste = (flux: Flux): ['attaque' | 'cascade' | 'incantation', string?] => (flux === 'defense' ? ['cascade', idDeLaDefense(g())] : [flux]);
+  const geste = (flux: Flux): ['cascade' | 'incantation', string?] =>
+    (flux === 'incantation' ? [flux] : ['cascade', (flux === 'defense' ? idDeLaDefense : idDeLAttaque)(g())]);
   /** Le jet du flux tombe à `de` ; rend ce qui ferme sa relance, et si elle ne coûte rien. */
   const jeter = (flux: Flux, de: number) => {
     ouvrir[flux]();

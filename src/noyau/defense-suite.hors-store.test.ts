@@ -17,6 +17,8 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { attaquePosee, lancerLAttaque } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -51,7 +53,7 @@ function setup(acted: boolean, heros = 1, gmSeat?: number) {
     movementUsed: 0, movedPreAction: false, acted, log: [], over: null,
   } as unknown as BattleState;
   banc.setState({
-    battle, mode: 'battle', scene: testScene(), pendingAttack: null, pendingCascade: null,
+    battle, mode: 'battle', scene: testScene(), pendingCascade: null,
     net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat, ownership: {} },
   });
   return { enemy, hero: herosList[0], heros: herosList };
@@ -137,8 +139,8 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     const { enemy, hero } = setup(false, 1, 0);
     const g = banc.getState;
     openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
     const suite = suiteDeLaFenetre();
     expect(suite.mode).toBe('pilotee');
     expect(suite.mode === 'pilotee' && suite.pa.result!.attackerDetail).toBeTruthy();
@@ -198,8 +200,8 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     const { enemy: e2, hero } = setup(false, 1, 0);
     const g = banc.getState;
     openAttackCascade(g, banc.setState, { attackerId: e2.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
     const pilotee = suiteDeLaFenetre();
     expect(JSON.parse(JSON.stringify(pilotee))).toEqual(pilotee);
   });
@@ -231,18 +233,18 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     expect(apres.suite, 'aucun balayage ne s’est accroché à la fenêtre d’autrui').toEqual(suiteAvant);
   });
 
-  // K6 — PILOTÉE : la fermeture rend l'attaque à `jetValider('attaque')`, UNE fois ; et un pd piloté dont
+  // K6 — PILOTÉE : la fermeture rend l'attaque à son chemin d'application, UNE fois ; et un pd piloté dont
   // l'attaquant a quitté le combat garde sa retombée (la fenêtre se ferme, le tour reprend).
   it('K6 pilotée : l’attaque est rendue au chemin d’application unique', () => {
     const { enemy, hero } = setup(false, 1, 0);
     const g = banc.getState;
     openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
     jouerLaDefense(g);
     const st = banc.getState();
     expect(defenseEnCours(st)).toBeNull();
-    expect(st.pendingAttack, 'l’attaque a été appliquée et rendue').toBeNull();
+    expect(attaqueEnCours(st), 'l’attaque a été appliquée et rendue').toBeNull();
     expect(st.battle!.combatants.find((c) => c.id === hero.id)!.wounds.current).toBeLessThan(200);
   });
 
@@ -250,8 +252,8 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     const { enemy, hero } = setup(false, 1, 0);
     const g = banc.getState;
     openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
     g().jetLancer('cascade', idDeLaDefense(g()));
     const b = g().battle!;
     banc.setState({ battle: { ...b, combatants: b.combatants.filter((c) => c.id !== enemy.id) } });
@@ -331,7 +333,7 @@ describe('Héros qui balaie sur une gratuite : l’Action d’origine au bout de
     const battle = { combatants, order: combatants.map((c) => c.id), baseOrder: combatants.map((c) => c.id),
       turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
       movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
-    banc.setState({ battle, mode: 'battle', scene: testScene(), pendingAttack: null, pendingCascade: null, pendingCleave: null, pendingDualStrike: null,
+    banc.setState({ battle, mode: 'battle', scene: testScene(), pendingCascade: null, pendingCleave: null, pendingDualStrike: null,
       net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} } });
     const enJeu = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
     return { h: enJeu('h'), e1: enJeu('e1'), e2: enJeu('e2') };
@@ -339,13 +341,13 @@ describe('Héros qui balaie sur une gratuite : l’Action d’origine au bout de
 
   it('Frénésie qui balaie : la chaîne porte la restitution, l’Action est rendue après le maillon', () => {
     setupHeros();
-    banc.setState({ pendingAttack: { attackerId: 'h', targetId: 'e1', location: null, result: toucheDuHeros(true) } as never });
-    banc.getState().jetValider('attaque');
+    banc.setState({ ...attaquePosee({ attackerId: 'h', targetId: 'e1', location: null, result: toucheDuHeros(true) } as never) });
+    banc.getState().jetValider('cascade');
     expect(banc.getState().pendingCleave?.restitution, 'la chaîne ouverte emporte la restitution').toEqual({ prevActed: false });
     banc.getState().frapperEnBalayage('e2');
-    const pa = banc.getState().pendingAttack!;
-    banc.setState({ pendingAttack: { ...pa, result: toucheDuHeros(false) } as never });
-    banc.getState().jetValider('attaque');
+    const pa = attaqueEnCours(banc.getState())!;
+    banc.setState({ ...attaquePosee({ ...pa, result: toucheDuHeros(false) } as never) });
+    banc.getState().jetValider('cascade');
     const st = banc.getState();
     expect(st.pendingCleave, 'plus aucune cible : la chaîne est close').toBeNull();
     expect(st.battle!.acted, 'gratuite : l’Action d’avant, maillon compris').toBe(false);
@@ -353,8 +355,8 @@ describe('Héros qui balaie sur une gratuite : l’Action d’origine au bout de
 
   it('Frénésie qui balaie puis renonce : la sortie du balayage rend l’Action', () => {
     setupHeros();
-    banc.setState({ pendingAttack: { attackerId: 'h', targetId: 'e1', location: null, result: toucheDuHeros(true) } as never });
-    banc.getState().jetValider('attaque');
+    banc.setState({ ...attaquePosee({ attackerId: 'h', targetId: 'e1', location: null, result: toucheDuHeros(true) } as never) });
+    banc.getState().jetValider('cascade');
     expect(banc.getState().pendingCleave).not.toBeNull();
     banc.getState().fenetreFermer('frappeMortelle');
     expect(banc.getState().battle!.acted, 'gratuite : l’Action d’avant à la fermeture de la chaîne').toBe(false);
@@ -386,9 +388,9 @@ describe('Héros qui balaie sur une gratuite : l’Action d’origine au bout de
     expect(banc.getState().pendingCleave?.attackerId, 'la chaîne est offerte au héros').toBe('h');
     expect(banc.getState().pendingCleave?.restitution, 'la chaîne emporte la restitution de la gratuite').toEqual({ prevActed: false });
     banc.getState().frapperEnBalayage('e2');
-    const pa = banc.getState().pendingAttack!;
-    banc.setState({ pendingAttack: { ...pa, result: toucheDuHeros(false) } as never });
-    banc.getState().jetValider('attaque');
+    const pa = attaqueEnCours(banc.getState())!;
+    banc.setState({ ...attaquePosee({ ...pa, result: toucheDuHeros(false) } as never) });
+    banc.getState().jetValider('cascade');
     const st = banc.getState();
     expect(st.pendingCleave, 'plus aucune cible : la chaîne est close').toBeNull();
     expect(st.battle!.acted, 'gratuite : l’Action d’avant, maillon compris').toBe(false);

@@ -25,6 +25,7 @@ import type { CascadeStep } from '../pendings/cascade';
 import { sourceDeLaGraine } from '../rollSeam';
 import { jouerLaDefense } from '../defenseReactive.testkit';
 import { defenseEnCours } from './oppositionDuCoup';
+import { attaqueEnCours } from './attaqueEnCours';
 
 const COEURS: [string, () => Catalogue][] = [['4e', () => catalogueDuBanc()], ['5e', catalogueDuJeu5e]];
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
@@ -88,8 +89,9 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     const vues: CascadeStep[] = [];
     for (let i = 0; i < 60; i++) {
       banc.reprendreLesEnAttente();
-      const { pendingCascade: p, pendingAttack } = banc.getState();
-      if (pendingAttack?.targetId === 'cible' || pendingAttack?.fromCharge) break;
+      const { pendingCascade: p } = banc.getState();
+      const attaque = attaqueEnCours(banc.getState());
+      if (attaque?.targetId === 'cible' || attaque?.fromCharge) break;
       if (defenseEnCours(banc.getState())) { jouerLaDefense(banc.getState); continue; }
       const cur = p?.participants[p.cursor];
       if (!cur) continue;
@@ -103,7 +105,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
   const charger = (choisir?: ChoisitCle, poser?: PoseDe) => {
     cliquer();
     const etapes = jouer(choisir, poser);
-    return { etapes, frappe: banc.getState().pendingAttack };
+    return { etapes, frappe: attaqueEnCours(banc.getState()) };
   };
   const pertes = (id: string) => vif(id).wounds.max - vif(id).wounds.current;
   const troncons = () => deplacements.filter((d) => d.id === 'monture').map((d) => d.path[d.path.length - 1].x);
@@ -142,7 +144,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     } else cliquer();
     const etapes = jouer((e) => (e.kind === 'infraction' ? choix : e.kind === 'chargeDeChoc' ? 'renverser' : undefined));
     expect([portes(etapes), pertes('a') > 0, vif(id).sinPoints ?? 0]).toEqual(attendu);
-    if (qui === 'héros') expect([banc.getState().pendingAttack?.targetId, vif(id).pos]).toMatchObject(['cible', { x: 9, y: 8 }]);
+    if (qui === 'héros') expect([attaqueEnCours(banc.getState())?.targetId, vif(id).pos]).toMatchObject(['cible', { x: 9, y: 8 }]);
   });
 
   it('l’Esquive est Intermédiaire et, réussie, épargne les Dégâts sans ralentir (l.86)', () => {
@@ -207,7 +209,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     };
     monter(false);
     expect(charger().frappe).toMatchObject({ targetId: 'b', fromCharge: true });
-    banc.setState({ pendingAttack: null, pendingCascade: null });
+    banc.setState({ pendingCascade: null });
     monter(true);
     const { etapes, frappe } = charger((e) => (e.kind === 'cibleDeLaCharge' ? 'c' : undefined));
     expect(etapes.find((e) => e.kind === 'cibleDeLaCharge')?.options?.map((o) => o.key)).toEqual(['b', 'c']);
@@ -231,8 +233,8 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
   ])('Charge ordinaire quand %s', (_n, o) => {
     charge(o);
     expect(charger().etapes).toEqual([]);
-    expect(banc.getState().pendingAttack).toMatchObject({ targetId: 'cible', fromCharge: true });
-    expect(banc.getState().pendingAttack).toBeTruthy();
+    expect(attaqueEnCours(banc.getState())).toMatchObject({ targetId: 'cible', fromCharge: true });
+    expect(attaqueEnCours(banc.getState())).toBeTruthy();
   });
 
   it('une créature de la Taille de la monture arrête sa progression (l.88)', () => {

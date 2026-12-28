@@ -33,6 +33,7 @@ import { deDeLaLocalisation } from '../engine/critical.testkit';
 import { bus, EVT } from './bus';
 import { t } from '../i18n';
 import { PASSE } from './laissezPasser.testkit';
+import { attaquePosee } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -240,14 +241,14 @@ function devieePuisApplication(cas: 'tas' | 'melee') {
   const tirer = () => resolveAttack(banc.getState, H, cible, arc, () => 44, undefined, false, dansLeTas)!;
   H.characteristics['capacite-de-tir'] += (dansLeTas ? 90 : 30) - tirer().res.attackerDetail!.target;
   const { res: jet, defenseEnv } = tirer();
-  banc.setState({ pendingAttack: { passe: PASSE, attackerId: H.id, targetId: cible.id, location: null, result: jet, defenseEnv, weapon: arc, dansLeTas } });
+  banc.setState({ ...attaquePosee({ passe: PASSE, attackerId: H.id, targetId: cible.id, location: null, result: jet, defenseEnv, weapon: arc, dansLeTas }) });
   const fenetre = fenetreDAttaque(banc.getState());
   const debutDuJournal = banc.getState().battle!.log.length;
   const avant = structuredClone(victime);
   const visee = structuredClone(cible);
   let appliquee = jet;
   const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if (p.kind === 'distance' && p.to === victime.id) appliquee = p.result; });
-  banc.getState().jetValider('attaque');
+  banc.getState().jetValider('cascade');
   const etapes = draineCascade(banc.getState, 200, (e) => (e.kind === 'victimeDuTir' ? e.meta!.tirAuHasard!.parmi.indexOf(victime.id) + 1 : 1));
   lache();
   const bataille = banc.getState().battle!;

@@ -2,7 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
-import { castSpell, openCastCascade } from './combat/incantation';
+import { castSpell } from './combat/incantation';
 import { tickCombatAuto } from './combatAuto';
 import { seedBattleRng } from './battleRng';
 import { setCadence } from '../engine/cadence';
@@ -12,19 +12,14 @@ import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { reluDans } from './combatDeTest.testkit';
 import { draineEtapes } from './cascade.testkit';
+import { oppositionEnCours, rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
-/**
- * #1030 — la cadence AUTO résout les FENÊTRES RÉACTIVES de l'étape `jet:'incantation'` (Contre-sort #1028,
- * opposition de cible #949) comme elle résout les jets de la cascade. Sans politique, le drive de
- * l'étape (`jetLancer('incantation')`/`jetValider('incantation')`) ne pouvait traverser ni l'une ni l'autre — `jetValider('incantation')`
- * s'abstient sous Contre-sort, `jetValider('opposition')` refuse d'agréger tant qu'une rangée interactive
- * n'a pas jeté — et la chaîne attendait sous Auto-combat + siège MJ un clic qui ne vient jamais.
- * Ici : chaque fenêtre se résout SANS clic, l'issue reste celle des agrégations canoniques, et la
- * cadence MANUELLE ne bouge pas.
- */
+/** #1030 — la cadence Auto résout sans clic ce qui répond à une incantation, le Contre-sort et l'opposition de sa cible ; à la main,
+ *  chacun attend son siège. */
 const NET0 = { mode: 'local' as const, mySeat: 0, gmSeat: undefined, ownership: {} };
 
 /** Sorcier + `n` ennemis (`magick` = contre-lanceurs), siège MJ posé, aucune incantation en cours. */
@@ -54,7 +49,7 @@ function setup(spells: string[], n = 1, magick = true) {
   H.pos = { x: 10, y: 10 };
   H.wounds = blessuresDeBase(99, 99, H);
   banc.setState({
-    battle: { ...b }, pendingCastOpposition: null, pendingCast: null, pendingCascade: null,
+    battle: { ...b }, pendingCast: null, pendingCascade: null,
     net: { ...banc.getState().net, ...NET0, gmSeat: 0 } as Jeu['net'],
   });
   return { H: reluDans(banc.getState, H), cibles: cibles.map((c) => reluDans(banc.getState, c)) };
@@ -139,149 +134,28 @@ describe('#1030 — Contre-sort : politique d’auto-résolution de la cadence A
   });
 });
 
-/**
- * MÊME CLASSE, MÊME PATRON — l'opposition de cible (`SpellSpec.opposed`) s'ouvre DANS la même étape
- * `cast`, APRÈS le Contre-sort (joué à la cession de l'hôte, puis `jetValider('incantation')`, puis
- * `jetValider('opposition')`, `cast-chain-order.hors-store.test.ts`) — POUR UNE MÊME INCANTATION, les deux ne sont jamais dues ensemble. Son
- * blocage était PIRE qu'une attente —
- * `jetValider('opposition')` refusant d'agréger, le drive repassait par `jetValider('incantation')`, qui RÉOUVRAIT la
- * fenêtre (`openCastOppositionStep`) et jetait les jets déjà faits.
- */
-describe('#1030 — opposition de cible : même politique d’auto-résolution', () => {
-  /** Incantation OPPOSÉE figée DANS sa cascade — mêmes coutures que `cast-opposition.hors-store.test.ts` (jet
-   *  contrôlé posé sur `pendingCast`, situation hébergée par `openCastCascade`) : le drive d'auto-cadence
-   *  y trouve l'étape `jet:'incantation'` réelle. Aucun contre-lanceur en lice (cible sans Langue (Magick)). */
-  function frozenOpposedCast(H: Combatant, target: Combatant) {
-    banc.setState({
-      pendingCastOpposition: null,
-      pendingCast: {
-        casterId: H.id, targetId: target.id, spellId: 'fauche-demon', missile: false,
-        counterspellRouted: true, // le moment de la Dissipation est passé (aucun candidat)
-        result: { cast: true, roll: 30, target: 70, sl: 4, isCritical: false, isFumble: false },
-      },
-    } as unknown as Partial<Jeu>);
-    openCastCascade(banc.getState, banc.setState, H);
-    expect(banc.getState().pendingCascade?.participants[0].jet).toBe('incantation');
-  }
-  /** Dernier `opposedOutcome` posé par `jetValider('opposition')` (le Sort s'applique dans la foulée). */
-  function captureOutcome() {
-    let last: unknown = null;
-    const stop = banc.subscribe((s) => { if (s.pendingCast?.opposedOutcome) last = s.pendingCast.opposedOutcome; });
-    return { read: () => last, stop };
-  }
-
-  it('a — Auto-combat + siège MJ : la fenêtre d’opposition se résout SANS clic, la chaîne va au bout', () => {
+describe('#1030 — l’opposition d’une cible que tient le siège MJ, selon la cadence', () => {
+  /** L'incantation opposée du héros sur l'ennemi, validée sous la cadence courante, que le pilote mène. */
+  const opposer = () => {
     banc.getState().ensemencerLeTirage(11);
+    const { H, cibles: [E] } = setup(['fauche-demon'], 1, false);
+    seedBattleRng(11);
+    validerLeSortOppose(banc, H.id, E.id, { cast: true, roll: 30, target: 70, sl: drFixe(4), isCritical: false, isFumble: false });
+    let jetee = false;
+    const fin = banc.subscribe((s) => { jetee ||= !!oppositionEnCours(s)?.participants?.[0].result; });
+    tickCombatAuto(banc.getState, banc.setState);
+    banc.avancer(5000);
+    fin();
+    return { E: E.id, jetee };
+  };
+
+  it('en Auto-combat, elle se jette et le Sort s’applique sans clic', () => {
     setCadence('auto');
-    const { H, cibles } = setup(['fauche-demon'], 1, false);
-    seedBattleRng(11);
-    frozenOpposedCast(H, cibles[0]);
-    // TÉMOIN : la fenêtre passe VRAIMENT par l'opposition (sinon un « rien ne s'ouvre » serait vert).
-    const vu = { ouverte: false, jetee: false };
-    const stop = banc.subscribe((s) => {
-      if (!s.pendingCastOpposition) return;
-      vu.ouverte = true;
-      if (s.pendingCastOpposition.participants.some((p) => p.result)) vu.jetee = true;
-    });
-
-    tickCombatAuto(banc.getState, banc.setState);
-    banc.avancer(5000);
-    stop();
-
-    expect(vu.ouverte, 'la chaîne a bien OUVERT la fenêtre d’opposition').toBe(true);
-    expect(vu.jetee, 'sa rangée surfacée a été JETÉE par le drive, pas contournée').toBe(true);
-    const s = banc.getState();
-    expect(s.pendingCastOpposition, 'la fenêtre d’opposition s’est résolue seule').toBeNull();
-    expect(s.pendingCast, 'le Sort est appliqué, plus rien à cliquer').toBeNull();
-    expect(s.pendingCascade, 'la situation d’incantation est refermée').toBeNull();
+    expect([opposer().jetee, banc.getState().pendingCascade, banc.enAttente()]).toEqual([true, null, 0]);
   });
 
-  it('b — cadence MANUELLE : la rangée surfacée attend son joueur (inchangé)', () => {
-    banc.getState().ensemencerLeTirage(11);
-    const { H, cibles } = setup(['fauche-demon'], 1, false); // cadence manuelle (défaut)
-    seedBattleRng(11);
-    frozenOpposedCast(H, cibles[0]);
-    banc.getState().jetValider('incantation'); // le lanceur applique : l'opposition s'ouvre
-    const part = banc.getState().pendingCastOpposition!.participants[0];
-    expect(part.interactive, 'cible ENNEMIE sous siège MJ : rangée jouée').toBe(true);
-    expect(part.result).toBeNull();
-
-    tickCombatAuto(banc.getState, banc.setState);
-    banc.avancer(5000);
-
-    const s = banc.getState();
-    expect(s.pendingCastOpposition, 'personne n’a opposé à la place du MJ').toBeTruthy();
-    expect(s.pendingCastOpposition!.participants[0].result).toBeNull();
-    expect(s.pendingCast, 'le Sort ne s’applique pas sans son Test opposé').toBeTruthy();
-  });
-
-  it('c — le drive ne re-tire plus à vide : plus aucun beat en vol une fois la chaîne close', () => {
-    banc.getState().ensemencerLeTirage(11);
-    setCadence('auto');
-    const { H, cibles } = setup(['fauche-demon'], 1, false);
-    seedBattleRng(11);
-    frozenOpposedCast(H, cibles[0]);
-    tickCombatAuto(banc.getState, banc.setState);
-    banc.avancer(5000);
-    expect(banc.enAttente(), 'la boucle de drive s’est ARRÊTÉE (elle réouvrait la fenêtre sans fin)').toBe(0);
-  });
-
-  it('d — l’issue auto est celle de l’agrégation d’`jetValider(\'opposition\')` (référence manuelle, même dé)', () => {
-    // (1) référence MANUELLE : la rangée du MJ oppose son Test, « Appliquer » agrège.
-    banc.getState().ensemencerLeTirage(11);
-    const manual = setup(['fauche-demon'], 1, false);
-    seedBattleRng(23);
-    frozenOpposedCast(manual.H, manual.cibles[0]);
-    banc.getState().jetValider('incantation');
-    const capM = captureOutcome();
-    banc.getState().jetLancer('opposition', manual.cibles[0].id);
-    const rowRef = banc.getState().pendingCastOpposition!.participants[0].result;
-    banc.getState().jetValider('opposition');
-    capM.stop();
-    const ref = capM.read();
-    expect(rowRef, 'référence non vide : la rangée a bien opposé').toBeTruthy();
-    expect(ref, 'l’agrégation a bien déposé son `opposedOutcome`').toBeTruthy();
-
-    // (2) MÊME dé, résolu par la CADENCE AUTO.
-    banc.getState().ensemencerLeTirage(11);
-    setCadence('auto');
-    const auto = setup(['fauche-demon'], 1, false);
-    seedBattleRng(23);
-    frozenOpposedCast(auto.H, auto.cibles[0]);
-    const capA = captureOutcome();
-    tickCombatAuto(banc.getState, banc.setState);
-    banc.avancer(5000);
-    capA.stop();
-    expect(capA.read()).toEqual(ref);
-  });
-
-  /** PORTÉE DU SLOT — la fenêtre d'opposition ne survit pas à l'incantation qu'elle oppose : elle est
-   *  purgée à l'ouverture d'un combat, comme `pendingCast` (`stateFields`).
-   *  Contrôle de causalité du juge de #1030 (P-B2) : une fenêtre ORPHELINE d'un combat précédent
-   *  bloquait, via la garde d'idempotence, l'application d'une incantation NON opposée du suivant. */
-  it('e — une fenêtre d’opposition ne SURVIT PAS à son combat (aucun orphelin ne bloque le combat suivant)', () => {
-    banc.getState().ensemencerLeTirage(11);
-    const { H, cibles } = setup(['fauche-demon', 'flechette'], 1, false);
-    seedBattleRng(11);
-    frozenOpposedCast(H, cibles[0]);
-    banc.getState().jetValider('incantation');
-    expect(banc.getState().pendingCastOpposition, 'une fenêtre d’opposition est ouverte').toBeTruthy();
-
-    banc.getState().lancerLeCombat('enc-mutants'); // combat SUIVANT
-    draineEtapes(banc.getState);
-    expect(banc.getState().pendingCastOpposition, 'le slot est PURGÉ avec l’incantation qu’il opposait').toBeNull();
-
-    // …et une incantation NON opposée du nouveau combat s'applique normalement.
-    const b = banc.getState().battle!;
-    const H2 = b.combatants.find((c) => c.kind === 'heros')!;
-    const E2 = b.combatants.find((c) => c.kind === 'ennemi')!;
-    banc.setState({
-      pendingCast: {
-        casterId: H2.id, targetId: E2.id, spellId: 'flechette', missile: true, counterspellRouted: true,
-        result: { cast: true, roll: 30, target: 70, sl: 4, isCritical: false, isFumble: false },
-      },
-    } as unknown as Partial<Jeu>);
-    banc.getState().jetValider('incantation');
-    expect(banc.getState().pendingCast, 'le Sort s’applique — plus rien ne le bloque').toBeNull();
+  it('à la main, sa rangée attend le MJ', () => {
+    const { E } = opposer();
+    expect(rangeeOpposee(banc.getState(), E).result).toBeNull();
   });
 });

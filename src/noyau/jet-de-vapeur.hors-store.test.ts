@@ -30,6 +30,7 @@ import { serveAtPoste } from './monde/shipPostes';
 import { jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { lancerLAttaque } from './attaque.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const VAPEUR = 'points-de-vapeur';
@@ -284,7 +285,7 @@ describe('le tir indirect paie comme le tir direct (AA 10 l.169-171 ; EW 19 l.5-
     lancer({ engin: 'mortier-de-test', prix: 4 });
     g().armerLAttaque('poste');
     g().poserLePointDImpact({ x: 13, y: 10 });
-    lesDesA(5, de, () => { g().jetLancer('attaque'); g().jetValider('attaque'); });
+    lesDesA(5, de, () => { lancerLAttaque(g()); g().jetValider('cascade'); });
     finir(de);
   };
   it('un raté sur un double est une Maladresse (LDB 14 l.19)', () => {

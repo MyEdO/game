@@ -455,10 +455,9 @@ export function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue },
   const { cle } = garanti(fenetreDuJeu(etat), 'fenetre', 'fenêtre qui tient la main');
   const { jets } = p;
   const pc = etat.pendingCascade;
-  const jetDeLEtape = pc?.participants[pc.cursor]?.jet;
-  const attaque = jetDeLEtape === 'attaque' ? fenetreDAttaque(etat) : null;
-  if (attaque) return corpsDeLAttaque(etat, attaque, jets.find((j) => j.flux === 'attaque'));
-  const incantation = jetDeLEtape === 'incantation' ? fenetreDIncantation(etat) : null;
+  const attaque = fenetreDAttaque(etat);
+  if (attaque) return corpsDeLAttaque(etat, attaque, jets.find((j) => j.flux === 'cascade'));
+  const incantation = pc?.participants[pc.cursor]?.jet === 'incantation' ? fenetreDIncantation(etat) : null;
   if (incantation) return corpsDeLIncantation(etat, incantation, jets.find((j) => j.flux === 'incantation')?.lignes[0]);
   const defense = defenseCourante(etat) ? fenetreDeDefense(etat) : null;
   const defenseVisible = !!defense && jets.find((j) => j.flux === 'cascade')?.lignes.every((l) => l.etat === 'revele');

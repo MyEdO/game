@@ -36,7 +36,6 @@ import { collectRoundEndPsych } from './combat/psychologie';
 import { crochetDeLaFrayeur } from './combat/crochets';
 import { defenseEnv } from './combat/environnement';
 import { jouerLeSortLance } from './combat/imparfaite';
-import { openCastOpposition } from './combat/incantation';
 import { poserLeRecul } from './combat/coup';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { prisesDuRound, type BattleZone } from './monde/zones';
@@ -47,6 +46,9 @@ import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { fermeturesDuFlux } from './verbesOuverts';
 import type { PendingBase } from './rollFlowFactory';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { attaquePosee, idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
 
 const OPPOSE = sortDeTest('oppose-de-fixture', { opposed: { characteristic: 'force-mentale' } } as Partial<SpellData>);
 const surLaCible = (op: object) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } });
@@ -91,9 +93,9 @@ describe('la partie adverse, à chaque porte où l’on s’oppose', () => {
 
   it('l’opposition à un Sort connaît son lanceur', () => {
     const cible = (lanceur: string) => {
-      banc.setState({ pendingCastOpposition: null });
-      openCastOpposition(banc.getState, banc.setState, { casterId: lanceur, targetId: 'h1', spellId: OPPOSE.id, missile: false, result: null }, [lu('h1')]);
-      return s().pendingCastOpposition!.participants[0].ligne.target;
+      banc.setState({ pendingCascade: null });
+      validerLeSortOppose(banc, lanceur, 'h1', { cast: true, roll: 30, target: 70, sl: drFixe(3), isCritical: false, isFumble: false }, OPPOSE.id);
+      return rangeeOpposee(s(), 'h1').target;
     };
     const nus = [cible(e1), cible(e2)];
     poser('h1', { op: 'testMod', amount: 10, when: { kind: 'interlocuteur', cibleDuSort: true } }, { victime: lu(e1) });
@@ -203,11 +205,11 @@ describe('sous le temps suspendu (ADE3 47 l.57)', () => {
 describe('l’attaque du joueur', () => {
   const RELANCE_D_ATTAQUE = { op: 'freeReroll', cadence: 'round', attaque: true, surEchecSeulement: true };
   const attaquer = (...faces: number[]) => {
-    banc.setState({ pendingAttack: { attackerId: 'h1', targetId: e1, location: null, result: null } });
+    banc.setState({ ...attaquePosee({ attackerId: 'h1', targetId: e1, location: null, result: null }) });
     des(...faces);
-    s().jetLancer('attaque');
+    lancerLAttaque(s());
   };
-  const relance = () => fermeturesDuFlux(s(), 'attaque').relancer;
+  const relance = () => fermeturesDuFlux(s(), 'cascade', idDeLAttaque(s())).relancer;
 
   it('la relance d’attaque s’offre sur le coup manqué, et sur lui seul', () => {
     attaquer(99, 1);
@@ -216,12 +218,12 @@ describe('l’attaque du joueur', () => {
     poser('h1', RELANCE_D_ATTAQUE);
     attaquer(99, 1);
     expect(relance()).toBeNull();
-    s().jetRelancer('attaque');
+    s().jetRelancer('cascade', idDeLAttaque(s()));
     expect(relance()).not.toBeNull();
     enCombat();
     poser('h1', RELANCE_D_ATTAQUE);
     attaquer(1, 99);
-    expect([s().pendingAttack!.result!.hit, relance()]).toEqual([true, 'jetReussi']);
+    expect([attaqueEnCours(s())!.result!.hit, relance()]).toEqual([true, 'jetReussi']);
   });
 
   const montres = () => { const j = fenetreDAttaque(s())!.jet!; return 'd' in j ? [j.d.roll, j.d.deEcarte] : null; };
@@ -239,22 +241,22 @@ describe('l’attaque du joueur', () => {
 
   it('un bonus au choix joué sur une attaque annulée reste à son porteur (PDTC 27 l.363)', () => {
     poser('h1', { op: 'testMod', amount: 20, characteristic: 'capacite-de-combat', usage: 'auChoix' });
-    banc.setState({ pendingAttack: { attackerId: 'h1', targetId: e1, location: null, result: null } });
-    s().jetJouerLeModificateur('attaque');
-    expect((s().pendingAttack as PendingBase).modificateurJoue).toBeDefined();
-    s().jetAnnuler('attaque');
-    expect([s().pendingAttack, lu('h1').activeEffects?.length]).toEqual([null, 1]);
+    banc.setState({ ...attaquePosee({ attackerId: 'h1', targetId: e1, location: null, result: null }) });
+    s().jetJouerLeModificateur('cascade', idDeLAttaque(s()));
+    expect((attaqueEnCours(s()) as PendingBase).modificateurJoue).toBeDefined();
+    s().jetAnnuler('cascade');
+    expect([attaqueEnCours(s()), lu('h1').activeEffects?.length]).toEqual([null, 1]);
   });
 
   it('l’Empoignade ne rate plus, la fenêtre l’annonce, une autre attaque ne le dit pas (VDM 09 l.362)', () => {
     poser('h1', { op: 'issueDuTest', attaque: 'empoignade', plancher: 0 });
     const issues = () => { const j = fenetreDAttaque(s())!.jet!; return ('pending' in j ? j.pending.sources ?? [] : []).filter((x) => x.sens === 'issue').length; };
-    const ouvrir = (grapple: boolean) => banc.setState({ pendingAttack: { attackerId: 'h1', targetId: e1, location: null, result: null, ...(grapple ? { grapple } : {}) } });
+    const ouvrir = (grapple: boolean) => banc.setState({ ...attaquePosee({ attackerId: 'h1', targetId: e1, location: null, result: null, ...(grapple ? { grapple } : {}) }) });
     ouvrir(false);
     expect(issues()).toBe(0);
     ouvrir(true);
     expect(issues()).toBe(1);
-    const dr = (grapple: boolean) => { ouvrir(grapple); des(99, 99); s().jetLancer('attaque'); return s().pendingAttack!.result!.attackerDetail!.sl; };
+    const dr = (grapple: boolean) => { ouvrir(grapple); des(99, 99); lancerLAttaque(s()); return attaqueEnCours(s())!.result!.attackerDetail!.sl; };
     expect(dr(false)).toBeLessThan(0);
     expect(dr(true)).toBe(0);
   });

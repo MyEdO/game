@@ -12,7 +12,9 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { issuesDuTest } from '../engine/conditions';
 import { attackModesFor } from '../engine/combatFeatures/dispatch';
-import { FLOWS, refusDAnnulerLAttaque } from './rollFlowSpecs';
+import { attaqueDeLEtape, etapeDAttaqueCourante } from './etapeDAttaque';
+import { refusDAnnulerLAttaque } from './combat/jetDAttaque';
+import { FLOWS } from './rollFlowSpecs';
 import { parryWeaponOf } from './combat/oppositionDuCoup';
 import { sansSesAcquis } from '../engine/suspension';
 import { composeRollLabel, stepPrecision, type RollLabelRef } from './rollSeam';
@@ -82,7 +84,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { atoutsAChoisir } from '../engine/atoutsOptionnels';
 import { t } from '../i18n';
 import { difficultyText } from './difficultyText';
-import { libelleDuJet, libelleDuReglage } from './libelles';
+import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type BasculeNommee, type ChoixNomme } from './reglages';
 import type { ReglageDu } from './reglagesDuJet';
 import { nomEnVue } from './visionDuGroupe';
@@ -218,12 +220,12 @@ export interface FenetreDAttaque {
    *  `rollFlowFactory` (`fermetureDeLaRelance`, `fermetureDuPacte`, `fermetureDeLaResilience`). */
   influences: {
     relancee: boolean;
-    /** Le Sombre Pacte est offert : le jet n'est pas imposé (`FLOWS.attaque.fermetures`). */
+    /** Le Sombre Pacte est offert : le jet n'est pas imposé (`FLOWS.cascade.fermetures`). */
     sombrePacte: boolean;
     /** La rangée n'offre aucun dé forcé (`noForcedDie` du web). LDB 16 l.113 ; LDB 17 l.68 */
     sansDeForce: boolean;
-    /** L'inversion offerte et son issue (`FLOWS.attaque.reversePreview`), `null` sinon. LDB 23 l.209 ; LDB 10 */
-    inversion: { apercu: ReturnType<typeof FLOWS.attaque.reversePreview> } | null;
+    /** L'inversion offerte et son issue (`FLOWS.cascade.reversePreview`), `null` sinon. LDB 23 l.209 ; LDB 10 */
+    inversion: { apercu: ReturnType<typeof FLOWS.cascade.reversePreview> } | null;
   };
   /** Test opposé tranché (`oppositionDuCoup`). */
   opposition: OppositionEnVue | null;
@@ -274,11 +276,12 @@ export function defenseAttendueDe(s: Jeu & Partial<CatalogueDeLaPartie>, attaqua
   }, cat);
 }
 
-/** La fenêtre d'attaque ouverte (`pendingAttack`), `null` sans attaque en attente. PUR. */
+/** La fenêtre de l'attaque que joue l'étape courante (`etapeDAttaqueCourante`), `null` hors d'elle. PUR. */
 export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreDAttaque | null {
-  const pa = s.pendingAttack;
+  const etape = etapeDAttaqueCourante(s);
+  const pa = attaqueDeLEtape(etape);
   const battle = s.battle;
-  if (!pa) return null;
+  if (!etape || !pa) return null;
   const attaquant = porteurParId(s, pa.attackerId);
   const cible = porteurParId(s, pa.targetId);
   if (!attaquant || !cible) return null;
@@ -287,7 +290,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
   const arme = attackWeaponOf(resolveTrapping, s.scene, battle, attaquant, cible, pa, cat);
   const armeTenue = !pa.freeManeuverId;
-  const intitule = armeTenue ? libelleDuJet('attaque') : arme.label;
+  const intitule = armeTenue ? t('jet.attaque') : arme.label;
   const res = pa.result;
   const jete = !!res;
   const tir = arme.type === 'distance';
@@ -333,12 +336,12 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   // VDM 09 l.362
   const plancher = apercu && pa.grapple
     ? issuesDuTest(attaquant, { teste: attackTestOf(attaquant, apercu.weapon, apercu.kind, { cat }), attaque: { contre: cible.id, mode: apercu.kind } }, cat, true) : [];
-  const inversion = FLOWS.attaque.reverseAvailable(get) ? { apercu: FLOWS.attaque.reversePreview(get) } : null;
+  const inversion = FLOWS.cascade.reverseAvailable(get, etape.id) ? { apercu: FLOWS.cascade.reversePreview(get, etape.id) } : null;
   const bloque = apercu && refusDeLApercu(apercu, cible);
   const immunite = res ? undefined : immuniteAuCoup(victime, effectiveWeapon(arme, undefined, cat), cat);
   const defenseAttendue = !!res && surfacedDefensePending(s, attaquant, cible, arme, pa);
-  const bascule = (reglage: ReglageDu<'attaque'>, active: boolean, note: string | null): BasculeNommee => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), active, note });
-  const choix = <V extends string>(reglage: ReglageDu<'attaque'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), choisie, options });
+  const bascule = (reglage: ReglageDu<'cascade'>, active: boolean, note: string | null): BasculeNommee => ({ geste: gesteDuReglage('cascade', reglage), libelle: libelleDuReglage('cascade', reglage, cat), active, note });
+  const choix = <V extends string>(reglage: ReglageDu<'cascade'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> => ({ geste: gesteDuReglage('cascade', reglage), libelle: libelleDuReglage('cascade', reglage, cat), choisie, options });
   const lieux = res ? [] : lieuxVisables(cible, cat);
   const visee = pa.emplacement?.piece ?? pa.emplacement?.id ?? (isInanimate(cible) ? null : localisationDuCoup(attaquant, arme, pa.location) ?? null);
   const optionDuLieu = ({ location, emplacement, piece }: LieuVisable): ChoixNomme['options'][number] => {
@@ -437,7 +440,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
       : (!bloque && defenseAnnoncee ? { pending: defenseAnnoncee } : null),
     influences: {
       relancee: !!pa.rerolled,
-      sombrePacte: FLOWS.attaque.fermetures(get).pactiser !== 'jetImpose',
+      sombrePacte: FLOWS.cascade.fermetures(get, etape.id).pactiser !== 'jetImpose',
       sansDeForce: isHelplessTarget(cible, cat),
       inversion,
     },

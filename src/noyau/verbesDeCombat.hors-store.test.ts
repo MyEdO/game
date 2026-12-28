@@ -46,6 +46,7 @@ import { composerLeJeu } from '../hote/catalogue';
 import { etapeTenue, voiesOffertes } from './rompreLeContact.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const CAT = catalogueDuBanc();
 
@@ -252,7 +253,7 @@ describe('Clic d’attaque : les refus élémentaires du tour (`refusDuTour.ts`)
     try {
       poserLEtat(H, 'brise', 1, catalogueDuProcessus());
       envoyer(partie, 'cliquerLaCase', { ...E.pos! }, E.id, { confirm: true });
-      expect(partie.etat().pendingAttack ?? null).toBeNull();
+      expect(attaqueEnCours(partie.etat()) ?? null).toBeNull();
       expect(refusVerrouDAction(H, CAT)).toEqual(verrouDuBrise(H));
       expect(refusPose(partie)).toEqual(verrouDuBrise(H));
     } finally {

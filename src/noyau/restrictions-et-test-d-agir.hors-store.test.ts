@@ -35,6 +35,7 @@ import { deDeCombat, franchirLeRound, lancerLeRoundDu, ouvrirLeTourSuivant } fro
 import { refusDeCharge } from './refusDuTour';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 type Gating = Extract<GameOp, { op: 'restriction' }>['gating'];
 const ops = (...o: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } }) as Flow;
@@ -88,10 +89,10 @@ describe('un sort qui interdit d’attaquer', () => {
   it('le verbe d’attaque du héros est refusé, le sort nommé, et revient quand le sort finit', () => {
     lancer('paix', 'h1');
     donnerUnTourNeuf(banc, 'h1');
-    expect([frapper(), s().pendingAttack]).toEqual([REFUS('paix'), null]);
+    expect([frapper(), attaqueEnCours(s())]).toEqual([REFUS('paix'), null]);
     expect(humanizeRefus(REFUS('paix') as never, CAT)).toBe('h1 ne peut pas attaquer au corps à corps (paix).');
     dissiper('paix');
-    expect([frapper(), s().pendingAttack?.targetId]).toEqual([undefined, e1]);
+    expect([frapper(), attaqueEnCours(s())?.targetId]).toEqual([undefined, e1]);
   });
 
   it('l’échéance le rend', () => {
@@ -110,7 +111,7 @@ describe('un sort qui interdit d’attaquer', () => {
     lu(e2).dead = true;
     maybeRunEnemyTurn(banc.getState, banc.setState);
     let frappe = false;
-    const passe = (): boolean => { frappe ||= !!s().pendingAttack || !!defenseEnCours(s()); return frappe || s().battle!.order[s().battle!.turn] !== e1; };
+    const passe = (): boolean => { frappe ||= !!attaqueEnCours(s()) || !!defenseEnCours(s()); return frappe || s().battle!.order[s().battle!.turn] !== e1; };
     banc.jusquA(() => passe() || !!s().pendingCascade, 60);
     for (let i = 0; i < 9 && !passe() && s().pendingCascade; i++) { draineCascade(banc.getState); banc.jusquA(() => passe() || !!s().pendingCascade, 60); }
     return { frappe, refuse: s().refus };

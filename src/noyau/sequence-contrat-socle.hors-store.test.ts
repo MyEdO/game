@@ -60,6 +60,8 @@ import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { jouerAuxDes, testEtendu } from './testEtendu.testkit';
 import { frapperLaPorte, porteFrappee } from './porteAEnfoncer.testkit';
 import { idDeLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -1284,8 +1286,8 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       const { heros, ennemi } = duel();
       openAttackCascade(banc.getState, banc.setState, { attackerId: heros.id, targetId: ennemi.id, location: null, result: null }, 'Attaque', 'action/attaquer');
       suiteDejaAppendue(heros);
-      banc.getState().jetAnnuler('attaque');
-      expect(banc.getState().pendingAttack).toBeNull();
+      banc.getState().jetAnnuler('cascade');
+      expect(attaqueEnCours(banc.getState())).toBeNull();
       suiteAuCurseur('jetDAttaque');
     });
 
@@ -1295,8 +1297,8 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       poserLElan(heros, 1);
       openAttackCascade(banc.getState, banc.setState, { attackerId: heros.id, targetId: ennemi.id, location: null, result: null, fromCharge: true, chargeUndo }, 'Charge', 'action/attaquer');
       suiteDejaAppendue(heros);
-      banc.getState().jetAnnuler('attaque');
-      expect(banc.getState().pendingAttack).toBeNull();
+      banc.getState().jetAnnuler('cascade');
+      expect(attaqueEnCours(banc.getState())).toBeNull();
       expect(heros.pos).toEqual({ x: 6, y: 10 });
       expect(heros.advantage, 'l’Avantage de la charge est rendu').toBe(0);
       suiteAuCurseur('jetDAttaque');
@@ -1324,9 +1326,9 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       if (defendu) banc.setState({ net: { ...NET0, mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} } } as never);
       advanceTurn(banc.getState, banc.setState);
       banc.getState().declencherLeTirPreventif(H.id, E.id);
-      banc.getState().jetLancer('attaque');
-      banc.getState().jetImposerLeResultat('attaque', 21);
-      banc.getState().jetValider('attaque');
+      lancerLAttaque(banc.getState());
+      banc.getState().jetImposerLeResultat('cascade', 21, idDeLAttaque(banc.getState()));
+      banc.getState().jetValider('cascade');
       if (defendu) {
         banc.getState().jetLancer('cascade', idDeLaDefense(banc.getState()));
         banc.getState().jetImposerLeResultat('cascade', 96, idDeLaDefense(banc.getState()));
@@ -1345,7 +1347,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       it(`Tir rapide ${defendu ? 'défendu' : 'non défendu'}, coup ${suspendu ? 'suspendu' : 'direct'} : la séquence se ferme, le tour n’avance pas`, () => {
         tirRapide(defendu, suspendu);
         const s = banc.getState();
-        expect(s.pendingAttack).toBeNull();
+        expect(attaqueEnCours(s)).toBeNull();
         expect(s.pendingCascade).toBeNull();
         expect(s.pendingRoundStart, 'toujours à la pause de début de Round').not.toBeNull();
         expect(s.battle!.turn).toBe(-1);

@@ -19,6 +19,8 @@ import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 poserLesEngins();
 
@@ -43,7 +45,7 @@ function attaquer(banc: Banc, de: number, cible = 'char'): AttackResult | null |
   let res: AttackResult | null | undefined;
   lesDesA(5, de, () => {
     for (let i = 0; i < 2; i++) cliquerSurLeCombattant(g, cible);
-    if (g().pendingAttack) { g().jetLancer('attaque'); res = g().pendingAttack?.result; g().jetValider('attaque'); }
+    if (attaqueEnCours(g())) { lancerLAttaque(g()); res = attaqueEnCours(g())?.result; g().jetValider('cascade'); }
     draineCascade(g);
   });
   return res;
@@ -141,7 +143,7 @@ describe('la fenêtre du conducteur', () => {
   it('la fenêtre d’attaque dit la défense de l’engin avant le dé', () => {
     const banc = faceALEngin();
     for (let i = 0; i < 2; i++) cliquerSurLeCombattant(banc.getState, 'char');
-    expect(banc.getState().pendingAttack).toBeTruthy();
+    expect(attaqueEnCours(banc.getState())).toBeTruthy();
     expect(JSON.stringify(zonesDeLEtat(banc.getState()))).toContain('Conduite d\'attelage');
   });
   it('relue avant la défense, la partie finit à l’identique', () => {

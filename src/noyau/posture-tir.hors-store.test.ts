@@ -19,6 +19,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { attaquePosee, lancerLAttaque } from './attaque.testkit';
 
 const DOSSIER = dirname(fileURLToPath(import.meta.url));
 const lire = (rel: string) => readFileSync(join(DOSSIER, rel), 'utf8');
@@ -30,7 +32,7 @@ afterEach(() => { vi.restoreAllMocks(); });
 /**
  * POSTURE DE TIR PRÉ-ARMÉE (spec HUD combat §1a G5) — l'entrée `posture-tir` du registre cesse d'être
  * une dette : la case pose le choix HORS de la fenêtre de jet (`battle.stances`), la construction du
- * `PendingAttack` le consomme, et le −10 « Tirer pendant un Round où vous utilisez aussi votre
+ * `AttaqueDue` le consomme, et le −10 « Tirer pendant un Round où vous utilisez aussi votre
  * Mouvement » (`LDB 14 l.70`, fiche `regles/tir-en-mouvement`) tombe pour de vrai — mesuré sur la
  * production (`previewAttack`), jamais sur une valeur recopiée.
  */
@@ -91,21 +93,21 @@ describe('G5 — posture de tir pré-armée (`battle.stances`)', () => {
     expect(nu.reason).toEqual({ motif: 'noRangedWeapon' });
   });
 
-  it('EFFET MÉCANIQUE : la posture armée passe dans le `PendingAttack` et efface le −10 (LDB 14 l.70)', () => {
+  it('EFFET MÉCANIQUE : la posture armée passe dans le `AttaqueDue` et efface le −10 (LDB 14 l.70)', () => {
     const { H, E } = setup();
     const attaquant = () => banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     const cible = () => banc.getState().battle!.combatants.find((c) => c.id === E.id)!;
     const pa = () => ({ attackerId: H.id, targetId: E.id, location: null, result: null });
 
     openAttackCascade(banc.getState, banc.setState, pa(), 'Tir', 'action/tirer');
-    const mobile = banc.getState().pendingAttack!;
+    const mobile = attaqueEnCours(banc.getState())!;
     expect(mobile.tirImmobile, 'sans posture armée, rien n’est pré-rempli').toBeUndefined();
     const vMobile = previewAttack(banc.getState, attaquant(), cible(), undefined, { tirImmobile: mobile.tirImmobile });
 
-    banc.setState({ pendingAttack: null, pendingCascade: null }); // la fenêtre du premier tir tiendrait la main
+    banc.setState({ pendingCascade: null }); // la fenêtre du premier tir tiendrait la main
     armer();
     openAttackCascade(banc.getState, banc.setState, pa(), 'Tir', 'action/tirer');
-    const immobile = banc.getState().pendingAttack!;
+    const immobile = attaqueEnCours(banc.getState())!;
     expect(immobile.tirImmobile, 'la posture pré-armée arrive dans la fenêtre de jet').toBe(true);
     const vImmobile = previewAttack(banc.getState, attaquant(), cible(), undefined, { tirImmobile: immobile.tirImmobile });
 
@@ -133,7 +135,7 @@ describe('G5 — posture de tir pré-armée (`battle.stances`)', () => {
     armer();
     banc.setState({ battle: { ...banc.getState().battle!, movementUsed: 1 } });
     openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Tir', 'action/tirer');
-    expect(banc.getState().pendingAttack!.tirImmobile).toBeUndefined();
+    expect(attaqueEnCours(banc.getState())!.tirImmobile).toBeUndefined();
   });
 
   it('la posture ne SURVIT pas au Tour : le changement de Tour vide `stances`', () => {
@@ -157,7 +159,7 @@ describe('G5 — posture de tir pré-armée (`battle.stances`)', () => {
     const e = banc.getState().battle!.combatants.find((c) => c.id === E.id)!;
     e.pos = { x: 7, y: 10 }; // au contact : c'est l'épée qui parle
     openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null, weaponUid: 'ep' }, 'Attaque', 'action/attaquer');
-    const pa = banc.getState().pendingAttack!;
+    const pa = attaqueEnCours(banc.getState())!;
     expect(pa.tirImmobile, 'un pending de mêlée ne porte pas `tirImmobile`').toBeUndefined();
     expect(pa.dansLeTas, 'un pending de mêlée ne porte pas `dansLeTas`').toBeUndefined();
   });
@@ -201,12 +203,12 @@ describe('G5 — postures et KIND du tireur (parité stricte avec `attackEnv`)',
     const { H, E } = setup();
     banc.setState({
       battle: { ...banc.getState().battle!, turn: banc.getState().battle!.order.indexOf(E.id), acted: false, movementUsed: 0 },
-      pendingAttack: { passe: PASSE,
+      ...attaquePosee({ passe: PASSE,
         attackerId: E.id, targetId: H.id, location: null, tirImmobile: true, defenseEnv: { parade: [], esquive: [] },
         result: { hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST },
-      },
+      }),
     });
-    banc.getState().jetValider('attaque');
+    banc.getState().jetValider('cascade');
     expect(banc.getState().battle!.movementUsed, 'aucun gain de posture → aucun Mouvement dépensé').toBe(0);
   });
 });
@@ -257,7 +259,7 @@ describe('G5 — posture « Dans le tas » (`dansLeTas`)', () => {
     banc.jouerLaCase('posture-tas');
     expect(banc.getState().battle!.stances?.[H.id]?.dansLeTas).toBe(true);
     openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Tir', 'action/tirer');
-    const pa = banc.getState().pendingAttack!;
+    const pa = attaqueEnCours(banc.getState())!;
     expect(pa.dansLeTas, 'la posture pré-armée arrive dans la fenêtre de jet').toBe(true);
 
     const vise = previewAttack(banc.getState, attaquant(), cible(), undefined, {});
@@ -281,11 +283,11 @@ describe('G5 — posture « Dans le tas » (`dansLeTas`)', () => {
     expect(armees().dansLeTas, '« Dans le tas » armée').toBe(true);
 
     openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Tir', 'action/tirer');
-    const pa = banc.getState().pendingAttack!;
+    const pa = attaqueEnCours(banc.getState())!;
     expect(pa.tirImmobile, 'le coup part immobile').toBe(true);
     imposerLesD100(30);
-    banc.getState().jetLancer('attaque');
-    banc.getState().jetValider('attaque');
+    lancerLAttaque(banc.getState());
+    banc.getState().jetValider('cascade');
     draineCascade(banc.getState);
 
     expect(banc.getState().battle!.movementUsed, 'le tir immobile a bien payé son Mouvement').toBeGreaterThan(0);

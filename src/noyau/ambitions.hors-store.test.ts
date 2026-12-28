@@ -335,7 +335,7 @@ describe('la retraite, à la place des 500 PX (LDB 05 l.797-802, l.839-842)', ()
 
   it('accomplie en combat, son choix survit à la bataille qu’on quitte, seul de sa séquence', () => {
     const banc = accomplir('vengeance', 'a1', []);
-    const duCombat = cascadeDeTest([{ id: 'attack-jet', kind: 'jetDAttaque', jet: 'attaque', actorId: 'a1' }], { purpose: 'combat' });
+    const duCombat = cascadeDeTest([{ id: 'attack-jet', kind: 'jetDAttaque', actorId: 'a1' }], { purpose: 'combat' });
     banc.setState({ battle: { combatants: [] } as never, pendingCascade: duCombat });
     drapeau(banc, 'second');
     expect(banc.getState().pendingCascade?.participants).toHaveLength(duCombat.participants.length + 1);

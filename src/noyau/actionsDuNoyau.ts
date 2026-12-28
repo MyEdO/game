@@ -140,7 +140,7 @@ export interface VerbesDeLaBarre {
   /** Perturbante (LDB 62 l.272-274) : bascule le mode « Repousser » (1 m/DR au lieu des Dégâts). */
   basculerLeModeDeTouche: (mode: ModeDeTouche) => void;
   /** Bascule une POSTURE DE TIR pré-armée du combattant actif (`battle.stances`, spec HUD §1a G5) :
-   *  le choix se pose hors modale, le prochain `PendingAttack` le reçoit déjà armé. */
+   *  le choix se pose hors modale, le prochain `AttaqueDue` le reçoit déjà armé. */
   basculerLaPosture: (stance: ShootingStanceKey) => void;
   /** « Asperger d'eau » (MDG 16 l.19, #497) — Action DIRECTE (aucune modale) : cible explicite ou
    *  1ᵉʳ candidat éligible adjacent (patron `servirLePoste`). */

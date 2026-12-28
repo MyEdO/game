@@ -17,6 +17,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { faitsDe } from '../engine/faits';
 import { issuesDesTestsDe } from '../engine/journal.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -77,7 +78,7 @@ describe('attaque déclarée du joueur', () => {
       actorId: 'h', result: null, target: 60, difficulty: 'accessible', annulable: {},
       stake: { key: { dataset: 'flux', kind: 'main-ensanglantee-test' } }, meta: { mainGatee: 'main', coupRetenu: { mode: 'declaration' } },
     });
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toBeNull();
   });
 
   it('main non gatée : la fenêtre d’attaque s’ouvre aussitôt', () => {
@@ -85,18 +86,18 @@ describe('attaque déclarée du joueur', () => {
     declarer(h, f, 'm');
     const s = banc.getState();
     expect(etape()).toBeUndefined();
-    expect(s.pendingAttack).toBeTruthy();
-    expect(s.pendingCascade?.participants[0].jet).toBe('attaque');
+    expect(attaqueEnCours(s)).toBeTruthy();
+    expect(s.pendingCascade?.participants[0].kind).toBe('jetDAttaque');
   });
 
   it('réussite : l’attaque déclarée s’ouvre, sans second Test', () => {
     const { h, f } = setup(mkHero(bleeding()), mkFoe('f'));
     declarer(h, f, 'm');
     jeter(1);
-    banc.jusquA((st) => !!st.pendingAttack);
+    banc.jusquA((st) => !!attaqueEnCours(st));
     const s = banc.getState();
-    expect(s.pendingAttack).toMatchObject({ attackerId: 'h', targetId: 'f', weaponUid: 'm', result: null });
-    expect(s.pendingCascade?.participants.map((p) => p.jet)).toEqual(['attaque']);
+    expect(attaqueEnCours(s)).toMatchObject({ attackerId: 'h', targetId: 'f', weaponUid: 'm', result: null });
+    expect(s.pendingCascade?.participants.map((p) => p.kind)).toEqual(['jetDAttaque']);
     expect(vif('h').loadouts![0].main).toBe('m');
   });
 
@@ -104,9 +105,9 @@ describe('attaque déclarée du joueur', () => {
     const { h, f } = setup(mkHero(bleeding()), mkFoe('f'));
     declarer(h, f, 'm');
     jeter(99);
-    banc.jusquA((st) => !!st.pendingAttack);
+    banc.jusquA((st) => !!attaqueEnCours(st));
     const s = banc.getState();
-    expect([s.pendingAttack, s.pendingCascade, s.battle!.acted]).toEqual([null, null, false]);
+    expect([attaqueEnCours(s), s.pendingCascade, s.battle!.acted]).toEqual([null, null, false]);
     expect(vif('h').loadouts![0].main).toBeUndefined();
     expect(faitsDe(s.battle!.log.map((l) => l.entree)).filter((x) => x.genre === 'objet')).toEqual([expect.objectContaining({ cible: 'h', issue: 'lachee' })]);
   });
@@ -116,7 +117,7 @@ describe('attaque déclarée du joueur', () => {
     declarer(h, f, 'm');
     banc.getState().jetAnnuler('cascade');
     const s = banc.getState();
-    expect([s.pendingAttack, s.pendingCascade, s.battle!.acted]).toEqual([null, null, false]);
+    expect([attaqueEnCours(s), s.pendingCascade, s.battle!.acted]).toEqual([null, null, false]);
     expect(vif('h').loadouts![0].main).toBe('m');
   });
 });
@@ -137,7 +138,7 @@ describe('attaque déclarée de la machine : la même étape, jouée d’office'
     declarer(f, h);
     expect(testsDeMain()).toEqual([false]);
     expect(vif('f').loadouts![0].main).toBeUndefined();
-    expect([banc.getState().pendingAttack, banc.getState().pendingCascade]).toEqual([null, null]);
+    expect([attaqueEnCours(banc.getState()), banc.getState().pendingCascade]).toEqual([null, null]);
   });
 
   it('l’arme du coup hors de la main gatée : aucun Test, même la main directrice ensanglantée', () => {

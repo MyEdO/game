@@ -67,6 +67,7 @@ import { stationsAPrendre } from './stationABord';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { batteryBlock } from './targetingModes';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const BLESSE: SpellData['effects'] = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }] } };
 const AIRE = { kind: 'area', span: 'diameter', metres: 12 } as SpellData['target'];
@@ -202,7 +203,7 @@ describe('le contact entre deux altitudes', () => {
     hero.pos = { x: 10, y: 5 };
     expect(attackPlan(banc.getState, hero, lu('p')), 'à portée de Charge').toMatchObject({ kind: 'bloque', reason: refus });
     cliquerSurLeCombattant(banc.getState, 'q', { confirm: true });
-    expect(g().pendingAttack).toBeNull();
+    expect(attaqueEnCours(g())).toBeNull();
     expect(humanizeRefus({ motif: 'enVol', qui: nomDe(lu('ballon')) }, cat())).toContain('en vol');
     poserLAltitude(tous(), lu('ballon'), 0);
     expect(attackPlan(banc.getState, hero, lu('p')).kind, 'posé').toBe('charge');
@@ -682,11 +683,11 @@ describe('ce qui se compte à une altitude', () => {
       return refus;
     };
     viser()();
-    expect(g().pendingAttack?.targetId).toBe('s');
+    expect(attaqueEnCours(g())?.targetId).toBe('s');
     const pilonner = viser();
     lu('s').pos = { x: 40, y: 12 };
     pilonner();
-    expect([g().pendingAttack, g().refus?.raison]).toEqual([null, expect.objectContaining({ motif: 'siegeSansCible' })]);
+    expect([attaqueEnCours(g()), g().refus?.raison]).toEqual([null, expect.objectContaining({ motif: 'siegeSansCible' })]);
   });
 
   it('le Feu ne compte que les flammes de son altitude (LDB 48 l.203)', () => {

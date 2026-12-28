@@ -32,6 +32,8 @@ import { sortDeTest } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { oppositionEnCours } from './oppositionAuSort.testkit';
 
 const COEURS = ['4e', '5e'] as const satisfies readonly Coeur[];
 const QUAND_5E = { when: { coeur: '5e' }, source: sourceDuCoeur('5e') } as const;
@@ -161,9 +163,9 @@ describe('Ce qui gâche la visée (LDB 14 l.61 ; CRB 036 l.175)', () => {
       c.ici('h').weapons = [EPEE];
       cliquerSurLeCombattant(c.banc.getState, 'e', { confirm: true, intentionId: 'charge' });
       c.banc.reprendreLesEnAttente();
-      expect(c.banc.getState().pendingAttack?.fromCharge, 'témoin : il charge').toBe(true);
+      expect(attaqueEnCours(c.banc.getState())?.fromCharge, 'témoin : il charge').toBe(true);
       expect(c.visee(), coeur).toEqual(PERDUE_AU_5E[coeur]);
-      c.banc.getState().jetAnnuler('attaque');
+      c.banc.getState().jetAnnuler('cascade');
       expect(c.ici('h').pos!.x, 'témoin : il est revenu').toBe(5);
       expect(c.visee(), coeur).toEqual(GARDEE[coeur]);
     }
@@ -229,9 +231,9 @@ describe('La défense jetée (CRB 036 l.175)', () => {
       auTourDe(c, 'e');
       c.banc.setState({ pendingCast: { casterId: 'e', targetId: 'h', spellId: SORT_DE_TEST.id, missile: false, result: { cast: true, roll: 30, target: 70, sl: drFixe(6), isCritical: false, isFumble: false } } });
       c.banc.getState().jetValider('incantation');
-      expect(c.banc.getState().pendingCastOpposition?.participants.map((p) => p.id), 'témoin : il oppose son Test').toEqual(['h']);
+      expect(oppositionEnCours(c.banc.getState())?.participants?.map((p) => p.id), 'témoin : il oppose son Test').toEqual(['h']);
       expect(c.visee(), coeur).toEqual(GARDEE[coeur]);
-      c.banc.getState().jetLancer('opposition', 'h');
+      c.banc.getState().jetLancer('cascadeEnBande', 'h');
       expect(c.visee(), coeur).toEqual(PERDUE_AU_5E[coeur]);
     }
   });

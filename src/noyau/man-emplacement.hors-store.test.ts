@@ -88,7 +88,7 @@ const groundScene = (): Scene =>
     layers: [{ z: 0, tiles: new Array(40 * 40).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;
 
 const mkGet = (sc: Scene, combatants: Combatant[], facing: Record<string, string> = {}): (() => JeuDuNoyau) =>
-  (() => ({ scene: sc, battle: { combatants, movementUsed: 0 }, facing, catalogue: banc.getState().catalogue, gameTime: 0, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
+  (() => ({ suspendedCascades: [], scene: sc, battle: { combatants, movementUsed: 0 }, facing, catalogue: banc.getState().catalogue, gameTime: 0, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
 
 // ───────────────────────────────────────────────────────────────────────────────────────────────
 // (A) DISPONIBILITÉ kind-agnostique — `servablePostes` voit un poste NON servi pour un combattant adjacent.
@@ -446,7 +446,7 @@ describe('(G) Token — `serveTargetPoste` + clic-pièce rejoignent l’équipe 
     banc.setState({
       battle: { combatants: [hull, hero], order: ['hero', 'emplacement'], turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never,
       party: [hero], facing: {}, scene: groundScene() as never,
-      pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingAttack: null,
+      pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingCascade: null,
     });
     cliquerSurLeCombattant(banc.getState, 'emplacement');
     const h = banc.getState().battle!.combatants.find((c) => c.id === 'hero')!;

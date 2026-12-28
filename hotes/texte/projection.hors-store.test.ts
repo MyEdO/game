@@ -4,7 +4,7 @@
  * de la jauge de la console (`mouvementDuTour`). `pastilles-entite` porte une monture dont l'empreinte écarte la distance
  * de combat de la distance de case.
  * La fenêtre nomme les verbes de chaque étape de cascade (`cascade-dome.jsonl`), le jet lancé se lit avant sa
- * confirmation (`pendingAttack.result`), l'aperçu du premier clic, les cases peintes et les entités de l'exploration se
+ * confirmation (`attaqueEnCours`), l'aperçu du premier clic, les cases peintes et les entités de l'exploration se
  * lisent ; le journal ne se recopie pas à la défaite (`defaite-dome.jsonl`) et respecte la largeur.
  */
 import { describe, it, expect } from 'vitest';
@@ -34,6 +34,7 @@ import { t } from '../../src/i18n';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
 import { fixtureText } from '../../src/i18n/fixtureText';
+import { attaqueEnCours } from '../../src/noyau/combat/attaqueEnCours';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -112,24 +113,24 @@ describe('la fenêtre nomme ses verbes, et le pid qu’ils attendent, à chaque 
       expect(f.gestes.filter((g) => !lu(g)).map(cleDuGeste), 'des gestes de la fenêtre manquent à la vue').toEqual([]);
     });
   });
-  it('l’étape-jet d’attaque nomme la pose du dé de son flux (`jetImposerLeResultat` sur `attaque`)', { timeout: 120_000 }, () => {
+  it('l’étape-jet d’attaque nomme la pose du dé de son flux (`jetImposerLeResultat` sur `cascade`)', { timeout: 120_000 }, () => {
     auPremierTour('dome', (r) => {
-      expect(projeter(r.partie.etat(), r.gestes.length, r.journal.length).fenetre!.gestes.map(cleDuGeste)).toEqual(expect.arrayContaining(['jetLancer@attaque', 'jetValider@attaque', 'jetImposerLeResultat@attaque']));
+      expect(projeter(r.partie.etat(), r.gestes.length, r.journal.length).fenetre!.gestes.map(cleDuGeste)).toEqual(expect.arrayContaining(['jetLancer@cascade', 'jetValider@cascade', 'jetImposerLeResultat@cascade']));
     }, { type: 'armerLIntention', args: ['charge'] }, { type: 'cliquerLaCase', args: [{ x: 7, y: 5 }, 'enemy-enc-dome-1'] });
   });
 });
 
 describe('le jet se lit avant sa confirmation', () => {
-  it('après `jetLancer@attaque`, la vue rend les rangées du jet (d100, cible, DR), la gagnante et le DR net, ceux de `pendingAttack.result`', { timeout: 120_000 }, () => {
+  it('après `jetLancer@cascade`, la vue rend les rangées du jet (d100, cible, DR), la gagnante et le DR net, ceux de `attaqueEnCours`', { timeout: 120_000 }, () => {
     auPremierTour('dome', (r) => {
-      const res = r.partie.etat().pendingAttack!.result!;
+      const res = attaqueEnCours(r.partie.etat())!.result!;
       const p = projeter(r.partie.etat(), r.gestes.length, r.journal.length);
       const [jet] = p.jets;
-      expect(jet).toMatchObject({ flux: 'attaque', oppose: { drNet: res.netSL } });
+      expect(jet).toMatchObject({ flux: 'cascade', oppose: { drNet: res.netSL } });
       expect(jet.lignes[0]).toMatchObject({ genre: 'test', jet: { d100: res.attackerDetail!.roll, dr: res.attackerDetail!.sl, reussi: res.attackerDetail!.success } });
       expect(jet.lignes).toHaveLength(res.defenderDetail ? 2 : 1);
-      expect(rendreLaVue(p).join('\n').split('\n  ').join(' ')).toMatch(/^jet attaque : .* · (gagne : \S+|égalité) · DR net [+-]?\d+$/m);
-    }, { type: 'armerLIntention', args: ['charge'] }, { type: 'cliquerLaCase', args: [{ x: 7, y: 5 }, 'enemy-enc-dome-1'] }, { type: 'jetLancer', args: ['attaque'] });
+      expect(rendreLaVue(p).join('\n').split('\n  ').join(' ')).toMatch(/^jet cascade : .* · (gagne : \S+|égalité) · DR net [+-]?\d+$/m);
+    }, { type: 'armerLIntention', args: ['charge'] }, { type: 'cliquerLaCase', args: [{ x: 7, y: 5 }, 'enemy-enc-dome-1'] }, { type: 'jetLancer', args: ['cascade', 'attack-jet-0'] });
   });
 });
 

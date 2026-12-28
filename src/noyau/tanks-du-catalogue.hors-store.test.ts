@@ -30,6 +30,8 @@ import type { SceneEntity } from './monde/scene';
 import { bordQuiSepare, serveAtPoste } from './monde/shipPostes';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 const AU_TRIPLE_CANON = 'tank-a-vapeur-au-triple-canon';
 const AU_CANON = 'tank-a-vapeur-au-canon-a-vapeur';
@@ -75,11 +77,11 @@ function tirer(cible: string, de = 35, autre = 95): number | undefined {
   let seuil: number | undefined;
   lesDesA(5, de, () => {
     if (g().battle!.selectedAttack !== 'poste') g().armerLAttaque('poste');
-    for (let n = 0; n < 2 && !g().pendingAttack && !g().pendingCascade; n++) cliquerSurLeCombattant(banc.getState, cible);
-    if (g().pendingAttack) {
-      g().jetLancer('attaque');
-      seuil = g().pendingAttack?.result?.attackerDetail?.target;
-      g().jetValider('attaque');
+    for (let n = 0; n < 2 && !attaqueEnCours(g()) && !g().pendingCascade; n++) cliquerSurLeCombattant(banc.getState, cible);
+    if (attaqueEnCours(g())) {
+      lancerLAttaque(g());
+      seuil = attaqueEnCours(g())?.result?.attackerDetail?.target;
+      g().jetValider('cascade');
     } else if (g().pendingCascade) g().jetLancer('cascade');
   });
   lesDesA(5, autre, () => { draineCascade(banc.getState, 200); });
@@ -150,10 +152,10 @@ describe('un coup de 20 Blessures (EW 17 ; EW 19 l.112-131)', () => {
       tourDe(banc, 'h0');
       lu('h0').weapons = [{ label: 'Masse', uid: 'masse', type: 'melee', damage: { plusBF: false, flat }, qualities: [{ id: 'inoffensive' }] }];
       const deja = pertes('char');
-      for (let i = 0; i < 2 && !g().pendingAttack; i++) cliquerSurLeCombattant(banc.getState, 'char');
+      for (let i = 0; i < 2 && !attaqueEnCours(g()); i++) cliquerSurLeCombattant(banc.getState, 'char');
       if (g().pendingMountTarget) g().fenetreChoisir('cibleDeMonture', 'cible', 'char');
-      lesDesA(5, 12, () => { g().jetLancer('attaque'); });
-      lesDesA(5, de, () => { g().jetValider('attaque'); });
+      lesDesA(5, 12, () => { lancerLAttaque(g()); });
+      lesDesA(5, de, () => { g().jetValider('cascade'); });
       if (essai) expect(pertes('char') - deja).toBe(blessures);
       flat -= pertes('char') - deja - blessures;
     }
@@ -288,9 +290,9 @@ describe('la Salve du triple canon (EW 19 l.34, l.91-110)', () => {
     servir('h0', 0);
     lesDesA(5, 88, () => {
       g().armerLAttaque('poste');
-      for (let n = 0; n < 2 && !g().pendingAttack; n++) cliquerSurLeCombattant(banc.getState, 'proche');
-      g().jetLancer('attaque');
-      g().jetValider('attaque');
+      for (let n = 0; n < 2 && !attaqueEnCours(g()); n++) cliquerSurLeCombattant(banc.getState, 'proche');
+      lancerLAttaque(g());
+      g().jetValider('cascade');
     });
     const file = [4];
     draineCascade(banc.getState, 200, (e) => (('de' in e && e.de && !e.de.result) || (e.table && !e.table.result) ? file.shift() : undefined));

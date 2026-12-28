@@ -45,6 +45,8 @@ import { fermeturesDuFlux } from './verbesOuverts';
 import { corruptionDue } from './corruptionDue.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -161,13 +163,13 @@ describe('le Test sans modificateur négatif (CRB 021 l.652)', () => {
       const order = [H.id, E.id];
       b.setState({ battle: { ...b.getState().battle!, order, baseOrder: order, turn: 0 } });
       cliquerSurLeCombattant(b.getState, E.id, { confirm: true });
-      b.getState().jetRegler('attaque', 'localisation', 'tete');
-      expect(b.getState().pendingAttack?.location, 'prémisse : la Tête visée').toBe('tete');
-      if (leve) b.getState().jetJouerSansMalus('attaque');
+      b.getState().jetRegler('cascade', 'localisation', 'tete', idDeLAttaque(b.getState()));
+      expect(attaqueEnCours(b.getState())?.location, 'prémisse : la Tête visée').toBe('tete');
+      if (leve) b.getState().jetJouerSansMalus('cascade', idDeLAttaque(b.getState()));
       const { cible } = ligneDuJet(b);
       imposerLesD100(31, 99);
-      b.getState().jetLancer('attaque');
-      const r = b.getState().pendingAttack?.result ?? defenseEnCours(b.getState())?.result;
+      lancerLAttaque(b.getState());
+      const r = attaqueEnCours(b.getState())?.result ?? defenseEnCours(b.getState())?.result;
       return { cible, usages: reluDans(b.getState, H).usagesDeSeance, sl: garanti(r?.attackerDetail, H.id, 'jet d’attaque').sl };
     };
     it('viser la Tête ne coûte plus rien', () => {

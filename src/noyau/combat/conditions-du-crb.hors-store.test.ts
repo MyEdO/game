@@ -47,6 +47,8 @@ import { monoStep, openSequence } from '../rollSeam';
 import type { FermetureDuJet } from '../../engine/journal';
 import { flowStakeRef } from '../../data';
 import { applyTriggeredEffects, faitsDeLArmeAdverse, fireConditionEffects, sourcesDEtats } from '../triggeredEffects';
+import { attaqueEnCours } from './attaqueEnCours';
+import { attaquePosee, idDeLAttaque, lancerLAttaque } from '../attaque.testkit';
 
 const ENVELOPPE = ['desc', 'descRef', 'source', 'alsoIn', 'maison'];
 const VARIANTE_VIDE = tableTotale(CHAMPS_D_ETAT.filter((k) => !ENVELOPPE.includes(k)), () => null);
@@ -457,12 +459,12 @@ describe('la cible sans défense (CRB 036 l.183-187)', () => {
     banc.setState({ scene: emptyScene('duel'), party: [a], mode: 'battle', battle: {
       combatants: [a, c], order: ['a', 'c'], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
       movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
-    }, pendingAttack: { attackerId: 'a', targetId: 'c', location: null, result: null } });
-    banc.getState().jetLancer('attaque');
-    const fermeture = FLOWS.attaque.fermetures(banc.getState).imposerLeResultat;
-    const avant = banc.getState().pendingAttack!.result!.attackerRoll;
-    banc.getState().jetImposerLeResultat('attaque', 21);
-    return [fermeture, avant, banc.getState().pendingAttack!.result!];
+    }, ...attaquePosee({ attackerId: 'a', targetId: 'c', location: null, result: null }) });
+    lancerLAttaque(banc.getState());
+    const fermeture = FLOWS.cascade.fermetures(banc.getState, idDeLAttaque(banc.getState())).imposerLeResultat;
+    const avant = attaqueEnCours(banc.getState())!.result!.attackerRoll;
+    banc.getState().jetImposerLeResultat('cascade', 21, idDeLAttaque(banc.getState()));
+    return [fermeture, avant, attaqueEnCours(banc.getState())!.result!];
   };
   it('au 5e, le joueur pose le dé de son choix sans l’option « Dés fixés », sur le meilleur dé par défaut', () => {
     const [fermeture, avant, issue] = poseLeDe(CRB);

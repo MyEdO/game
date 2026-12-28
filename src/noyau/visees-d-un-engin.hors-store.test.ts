@@ -29,6 +29,8 @@ import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { jouerLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const MUNITION = 'balles-et-poudre-pierrier';
@@ -114,11 +116,11 @@ function ouvrir(flat: number, vise: string | null, cible = 'char', type: 'melee'
   donnerUnTourNeuf(banc, 'h0', { movedPreAction: false });
   const h0 = lu('h0');
   h0.weapons = [{ label: 'Masse', uid: 'masse', type, damage: { plusBF: false, flat }, ...(type === 'distance' ? { range: 60 } : {}), qualities: [{ id: 'inoffensive' }] }];
-  for (let i = 0; i < 2 && !g().pendingAttack; i++) cliquerSurLeCombattant(banc.getState, cible);
+  for (let i = 0; i < 2 && !attaqueEnCours(g()); i++) cliquerSurLeCombattant(banc.getState, cible);
   if (g().pendingMountTarget) g().fenetreChoisir('cibleDeMonture', 'cible', cible);
-  g().jetRegler('attaque', 'localisation', vise);
+  if (attaqueEnCours(g())) g().jetRegler('cascade', 'localisation', vise, idDeLAttaque(g()));
 }
-const jeter = (): void => lesDesA(5, 12, () => { g().jetLancer('attaque'); g().jetValider('attaque'); });
+const jeter = (): void => lesDesA(5, 12, () => { lancerLAttaque(g()); g().jetValider('cascade'); });
 /** Un coup d'exactement `blessures` après le Bonus d'Endurance, qui vise `vise` (une pièce : son rang) ; ses suites ouvertes. */
 function viser(vise: string | number, blessures = 20, preparer: () => void = () => {}, type?: string): void {
   let flat = 60;
@@ -142,8 +144,8 @@ describe('les lieux que la fenêtre d’attaque offre (EW 19 l.126-131)', () => 
     ouvrir(10, null);
     expect(offres()).toEqual([[null, 'Au hasard'], ['roues', 'roues'], [uid(0), 'pièce (canon-de-test)'], [uid(1), 'pièce (tourelle-de-test)'], ['chaudiere', 'chaudière'], ['acces', 'accès']]);
     expect(fenetreDAttaque(g())!.localisation!.options.slice(1).every((o) => /20/.test(o.libelle))).toBe(true);
-    g().jetRegler('attaque', 'localisation', uid(1));
-    expect([fenetreDAttaque(g())!.localisation!.choisie, g().pendingAttack!.emplacement]).toEqual([uid(1), { id: 'piece', piece: uid(1) }]);
+    g().jetRegler('cascade', 'localisation', uid(1), idDeLAttaque(g()));
+    expect([fenetreDAttaque(g())!.localisation!.choisie, attaqueEnCours(g())!.emplacement]).toEqual([uid(1), { id: 'piece', piece: uid(1) }]);
     expect(DESIGNATIONS.IdDeLieuVisable.nom(g())(uid(1))).toBe('pièce (tourelle-de-test)');
   });
   it('une pièce hors service ne se choisit plus', () => {
@@ -151,7 +153,7 @@ describe('les lieux que la fenêtre d’attaque offre (EW 19 l.126-131)', () => 
     lu('char').postes![0].horsService = true;
     ouvrir(10, uid(0));
     expect(offres().filter(([, nom]) => nom!.startsWith('pièce'))).toEqual([[uid(1), 'pièce (tourelle-de-test)']]);
-    expect(g().pendingAttack!.emplacement).toBeUndefined();
+    expect(attaqueEnCours(g())!.emplacement).toBeUndefined();
   });
 });
 
@@ -230,7 +232,7 @@ describe('un accès (EW 19 l.131)', () => {
     finir();
     expect([tombes(), pions('acces-detruit'), blesses()]).toEqual([['engin-acces-detruit'], 1, [0, 0, 0, 0, 0]]);
     ouvrir(30, null, 'cocher');
-    expect(g().pendingAttack?.targetId).toBe('cocher');
+    expect(attaqueEnCours(g())?.targetId).toBe('cocher');
     jeter();
     lesDesA(5, 95, () => { jouerLaDefense(g); });
     finir();
@@ -245,7 +247,7 @@ describe('un accès (EW 19 l.131)', () => {
     avecLEtat('acces-detruit')();
     ouvrir(10, 'acces');
     expect([avant.filter((x) => !lieux().includes(x)), lieux().length]).toEqual([['acces'], avant.length - 1]);
-    expect(g().pendingAttack!.emplacement).toBeUndefined();
+    expect(attaqueEnCours(g())!.emplacement).toBeUndefined();
   });
   it.each<[string, Etat, Etat]>([['tank-de-test', 'fuite-de-vapeur', 'acces-detruit'], ['manege-de-test', 'acces-detruit', 'fuite-de-vapeur']])('le bord de %s reste fermé sous %s, et s’ouvre sous %s', (type, autre, ouvrant) => {
     const separe = () => bordQuiSepare(g().battle!.combatants, lu('h0'), lu('cocher'), cat())?.id;
@@ -298,11 +300,11 @@ describe('reprise et table à plusieurs', () => {
     lancer();
     ouvrir(60, null);
     banc.setState((s) => ({ net: { ...s.net, mode: 'hote', slots: [1], ownership: { h0: 1 } } }));
-    appliquerLIntentionDUnSiege(g, 2, 'jetRegler', ['attaque', 'localisation', uid(0)]);
-    expect(g().pendingAttack!.emplacement).toBeUndefined();
-    appliquerLIntentionDUnSiege(g, 1, 'jetRegler', ['attaque', 'localisation', uid(1)]);
-    expect(g().pendingAttack!.emplacement).toEqual({ id: 'piece', piece: uid(1) });
-    lesDesA(5, 12, () => { for (const verbe of ['jetLancer', 'jetValider']) appliquerLIntentionDUnSiege(g, 1, verbe, ['attaque']); });
+    appliquerLIntentionDUnSiege(g, 2, 'jetRegler', ['cascade', 'localisation', uid(0), idDeLAttaque(g())]);
+    expect(attaqueEnCours(g())!.emplacement).toBeUndefined();
+    appliquerLIntentionDUnSiege(g, 1, 'jetRegler', ['cascade', 'localisation', uid(1), idDeLAttaque(g())]);
+    expect(attaqueEnCours(g())!.emplacement).toEqual({ id: 'piece', piece: uid(1) });
+    lesDesA(5, 12, () => { appliquerLIntentionDUnSiege(g, 1, 'jetLancer', ['cascade', idDeLAttaque(g())]); appliquerLIntentionDUnSiege(g, 1, 'jetValider', ['cascade']); });
     finir([1]);
     expect([tombes(), horsService()]).toEqual([['engin-piece-hors-service'], [false, true]]);
   });

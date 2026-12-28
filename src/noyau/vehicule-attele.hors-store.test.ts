@@ -44,6 +44,7 @@ import type { SceneEntity } from './monde/scene';
 import { HORIZON_DE_BENEFICE, valeurDeLaManoeuvre } from './monde/aiSpellValue';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const SOURCE = { book: 'LDB', page: 0 };
 const feuille = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: liste } });
@@ -575,7 +576,7 @@ describe('les manœuvres de combat', () => {
   const reussir = (d100 = 12, gardent: string[] = []): void => {
     essayer(PASSAGE, () => viser());
     jeter(d100);
-    while (etape()?.kind === 'corpsAFrapper' || etape()?.jet === 'attaque') lesDesA(5, d100, () => { avanceEtapeCascade(g, undefined, ({ actorId }) => (gardent.includes(actorId!) ? 'renoncer' : 'passant')); });
+    while (etape()?.kind === 'corpsAFrapper' || etape()?.kind === 'jetDAttaque') lesDesA(5, d100, () => { avanceEtapeCascade(g, undefined, ({ actorId }) => (gardent.includes(actorId!) ? 'renoncer' : 'passant')); });
   };
   /** Joue les étapes restantes, la défense du siège comprise, jusqu'à celle du genre `arret`. */
   const jouerLeReste = (arret?: string): void => lesDesA(5, 50, () => {
@@ -1132,8 +1133,8 @@ function frapper({ d100, degats = 6, lieu }: Coup): void {
   aLui('frappeur');
   cliquerSurLeCombattant(g, 'char', { confirm: true });
   if (g().pendingMountTarget) g().fenetreChoisir('cibleDeMonture', 'cible', 'char');
-  if (lieu) g().jetRegler('attaque', 'localisation', lieu);
-  lesDesA(5, d100, () => { g().jetLancer('attaque'); g().jetValider('attaque'); });
+  if (lieu) g().jetRegler('cascade', 'localisation', lieu, idDeLAttaque(g()));
+  lesDesA(5, d100, () => { lancerLAttaque(g()); g().jetValider('cascade'); });
 }
 /** Le conducteur jette à 40, avant la Difficulté. */
 const formerLeConducteur = (): void => essayer('', () => undefined);

@@ -28,6 +28,7 @@ import { mountMovement } from './mount';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
+import { lancerLAttaque } from './attaque.testkit';
 
 const RULE = 'magie-vdm-incantation';
 let banc: Banc;
@@ -123,8 +124,8 @@ describe('autre chose de son Action avec une réserve : Interruption (VDM 02 l.1
     vivant(H.id).focus = { spell: SORT_A.id, dr: 2 };
     g().armerLAttaque('arme');
     cliquerSurLeCombattant(g, E.id, { confirm: true });
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
     draineCascade(g, 200, () => 50);
     expect(g().battle!.acted).toBe(true);
     expect(testsDInterruption(H.id), 'aucun Test avant la fin du tour').toEqual([]);

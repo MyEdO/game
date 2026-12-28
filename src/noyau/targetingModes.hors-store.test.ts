@@ -23,6 +23,7 @@ import { catalogueDeTest, livreDe, REGLES_DE_MAGIE, TABLES_DE_SURINCANTATION } f
 import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import { selectedAttackOption } from './combatManeuvers';
 import type { ActiveEffect, Combatant, Weapon } from '../engine/types';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const TAILLES = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 2, monstrueuse: 3 };
@@ -97,7 +98,7 @@ function combat(over: Record<string, unknown> = {}) {
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, ...over,
   } as never;
-  banc.setState({ battle, screen: 'campaign', scene: arena(), gameTime: 12 * 60, lightLevel: 1, party: [hero, ally], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingAttack: null, pendingSiegeAim: null, refus: null });
+  banc.setState({ battle, screen: 'campaign', scene: arena(), gameTime: 12 * 60, lightLevel: 1, party: [hero, ally], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingCascade: null, pendingSiegeAim: null, refus: null });
   return { hero, ally, e1, e2 };
 }
 
@@ -108,7 +109,7 @@ function cliqueSaCase(c: Combatant) {
 }
 
 describe('currentTargetingMode — aiguilleur unique', () => {
-  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingAttack: null, pendingSiegeAim: null }); });
+  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingCascade: null, pendingSiegeAim: null }); });
 
   it('mode NEUTRE → attaque', () => {
     combat();
@@ -157,7 +158,7 @@ describe('currentTargetingMode — aiguilleur unique', () => {
 });
 
 describe('candidates des modes à liste', () => {
-  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingAttack: null, pendingSiegeAim: null }); });
+  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingCascade: null, pendingSiegeAim: null }); });
 
   it('soin : candidates = alliés que CE soigneur peut soigner (un allié blessé adjacent)', () => {
     const { hero, ally } = combat({ action: 'soins' });
@@ -267,7 +268,7 @@ describe('réticule du Piétinement', () => {
 });
 
 describe('TILE_MODES — garde structurelle : aperçu non-vide sur une tuile valide (#198)', () => {
-  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingAttack: null, pendingSiegeAim: null }); });
+  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingCascade: null, pendingSiegeAim: null }); });
 
   it('catalogue = teleport + push + placing-zone, chacun avec tileValidAt/commitTile/tilePreview', () => {
     expect(TILE_MODES.map((m) => m.id).sort()).toEqual(['poseDeLaZone', 'poussee', 'teleportation']);
@@ -321,7 +322,7 @@ describe('TILE_MODES — garde structurelle : aperçu non-vide sur une tuile val
  * routée par `placingZoneOf` comme le commit l'est déjà (`commitPlacedZone`).
  */
 describe('interlude `poseDeLaZone` — la sortie du registre MORD, par source', () => {
-  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingAttack: null, pendingSiegeAim: null }); });
+  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingCascade: null, pendingSiegeAim: null }); });
 
   it('PILONNAGE : la sortie referme le placeur — le pending tombe et le mode avec lui', () => {
     combat({ selectedAttack: 'servir-mortier' });
@@ -425,7 +426,7 @@ describe('DISPEL_MODE — le clic-token élit le PORTEUR, il n’attaque jamais'
     }));
   }
 
-  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCascade: null, pendingAttack: null, dispelCarrierId: null }); });
+  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCascade: null, dispelCarrierId: null }); });
 
   it('deux Sorts sur le porteur → le clic ÉLIT le porteur (aucune attaque, aucun jet ouvert)', () => {
     const { hero, e1 } = combat({ action: 'dissipation' });
@@ -433,7 +434,7 @@ describe('DISPEL_MODE — le clic-token élit le PORTEUR, il n’attaque jamais'
     porteur(e1, 2);
     cliquerSurLeCombattant(banc.getState, 'e1');
     expect(banc.getState().dispelCarrierId, 'le porteur est élu — le SORT reste à choisir').toBe('e1');
-    expect(banc.getState().pendingAttack, 'cliquer le porteur ne l’attaque JAMAIS en mode Dissiper').toBeNull();
+    expect(attaqueEnCours(banc.getState()), 'cliquer le porteur ne l’attaque JAMAIS en mode Dissiper').toBeNull();
     expect(banc.getState().pendingCascade, 'rien n’est engagé tant que le paramètre n’est pas choisi').toBeNull();
   });
 
@@ -459,7 +460,7 @@ describe('DISPEL_MODE — le clic-token élit le PORTEUR, il n’attaque jamais'
     cliqueSaCase(e2);
     expect(banc.getState().refus?.raison).toEqual({ motif: 'sansSortDissipable' });
     expect(banc.getState().dispelCarrierId).toBeNull();
-    expect(banc.getState().pendingAttack, 'jamais une attaque en mode Dissiper').toBeNull();
+    expect(attaqueEnCours(banc.getState()), 'jamais une attaque en mode Dissiper').toBeNull();
   });
 
   it('le refus ne CONSOMME rien : ni Action, ni Mouvement, ni Avantage, ni jet ouvert', () => {

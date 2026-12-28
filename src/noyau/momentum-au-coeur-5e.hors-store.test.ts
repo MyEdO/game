@@ -39,6 +39,7 @@ import { bus, EVT } from './bus';
 import type { Combatant } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
 import { esquiver } from './rompreLeContact.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const CAT_5E = catalogueDuJeu5e();
 const VOL_D_AVANTAGE = 'vol-d-avantage-de-fixture';
@@ -154,7 +155,7 @@ describe('Momentum au cœur 5e, au combat', () => {
     E.engagedWith = [];
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true, intentionId: 'charge' });
     banc.reprendreLesEnAttente();
-    expect(banc.getState().pendingAttack?.fromCharge, 'prémisse : la Charge est déclarée').toBe(true);
+    expect(attaqueEnCours(banc.getState())?.fromCharge, 'prémisse : la Charge est déclarée').toBe(true);
     expect(lu(H)).toBe(1);
   });
 
@@ -168,8 +169,8 @@ describe('Momentum au cœur 5e, au combat', () => {
     poserLElan(H, 1);
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true, intentionId: 'charge' });
     banc.reprendreLesEnAttente();
-    expect(banc.getState().pendingAttack?.chargeUndo, 'prémisse : la Charge est annulable').toBeTruthy();
-    banc.getState().jetAnnuler('attaque');
+    expect(attaqueEnCours(banc.getState())?.chargeUndo, 'prémisse : la Charge est annulable').toBeTruthy();
+    banc.getState().jetAnnuler('cascade');
     expect(lu(H)).toBe(1);
   });
 

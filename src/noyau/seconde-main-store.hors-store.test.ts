@@ -1,5 +1,5 @@
 /**
- * LA VALEUR DE LA 2ᵉ FRAPPE DU MANIEMENT DE DEUX ARMES, jouée par le noyau (`jetValider('attaque')` → `jouerLaSuiteDuCoup`).
+ * LA VALEUR DE LA 2ᵉ FRAPPE DU MANIEMENT DE DEUX ARMES, jouée par le noyau (validation de l'attaque → `jouerLaSuiteDuCoup`).
  * LDB 10 l.773 ; LDB 18 l.53 ; LDB 13 l.183 ; LDB 41 l.170 ; MDG 13 l.656, l.724 ; AA 10 l.114 ; #1595 c.6229354257, c.6229550544.
  */
 import { critiqueLu } from '../engine/shipCritical.testkit';
@@ -22,6 +22,7 @@ import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { desDe } from '../engine/dice.testkit';
+import { attaquePosee } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -61,7 +62,7 @@ interface Frappe {
   opsDuHeros?: GameOp[];
 }
 
-/** La 1ʳᵉ frappe d'un Maniement de deux armes, confirmée par `jetValider('attaque')`. */
+/** La 1ʳᵉ frappe d'un Maniement de deux armes, confirmée. */
 function premiereFrappe({ roll, cible: over = {}, pieces = [], arme = epee, retenu = false, tenu = false, resoudre, opsDuHeros = [] }: Frappe) {
   const heros = mk('heros', 'bretteur', { weapons: [arme, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never); // LDB 10 l.767-773
   applyOps(heros, opsDuHeros, { auteurId: null, idNeuf: idsDeTest });
@@ -81,8 +82,8 @@ function premiereFrappe({ roll, cible: over = {}, pieces = [], arme = epee, rete
   const result = resoudre
     ? resoudre(heros, cible, arme)
     : rederivePassiveAttack(heros, cible, arme, { roll, target: 90, success: true, sl: 3, isDouble: roll % 11 === 0 } as never, 'melee', {}, 'corps', retenu);
-  banc.setState({ pendingAttack: { attackerId: heros.id, targetId: cible.id, location: 'corps', dualMode: true, withhold: retenu, result } as never });
-  banc.getState().jetValider('attaque');
+  banc.setState({ ...attaquePosee({ attackerId: heros.id, targetId: cible.id, location: 'corps', dualMode: true, withhold: retenu, result } as never) });
+  banc.getState().jetValider('cascade');
   if (!tenu) tirerLesLocalisations(banc.getState);
   return result;
 }
@@ -149,7 +150,7 @@ describe('la 2ᵉ frappe après un Coup Critique prend un d100 du tableau, jamai
   });
 
   it('sauvegarde démoniaque réussie sur un double : le coup est ignoré, le Critique obtenu reste, d100 tiré (LDB 85 l.98)', () => {
-    premiereFrappe({ roll: 33, cible: { traits: [{ id: 'demoniaque', value: 8 }] } as never });
+    premiereFrappe({ roll: 33, cible: { traits: [{ id: 'demoniaque', value: 8 }] } as never, tenu: true });
     const st = etapeCourante();
     expect(st?.kind).toBe('sauvegarde');
     banc.getState().jetImposerLeResultat('cascadeTirage', 8, st!.id);
@@ -200,7 +201,7 @@ describe('la valeur de la 2ᵉ frappe hors table de Personnage et sous Sauvageri
   });
 
   it('Structure, Coup Critique au double 33 : un d100 nu pour la 2ᵉ frappe, jamais celui de la table AA (AA 10 l.114)', () => {
-    const res = premiereFrappe({ roll: 33, cible: { bodyShape: 'structure', important: false, wounds: { current: 10, max: 30 } } as never });
+    const res = premiereFrappe({ roll: 33, cible: { bodyShape: 'structure', important: false, wounds: { current: 10, max: 30 } } as never, tenu: true });
     expect(res.critical).toBe(true);
     expect(etapeCourante()?.kind, 'le Critique de Structure tombe d’abord').toBe('critiqueDeStructure');
     jusquALaSeconde();

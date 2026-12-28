@@ -46,7 +46,7 @@ import type { OpposedFreeze } from './pendings/gels';
 import type { CandidatDuTest, JetDuGroupe, LigneDuCran } from './pendings/test';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
-import { enchainementOuvert, PENDING_BY_JET, type HostJet } from './slotsDeJet';
+import { PENDING_BY_JET, type HostJet } from './slotsDeJet';
 import { designeDuSujet, rollLine, type RollLineCombat, type RollLineDecl, type RollLineParts, type RollLineSpec } from './ligneDeJet';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
@@ -78,6 +78,11 @@ import {
   type JetPose,
   type TestResult,
   sansCibleMesuree,
+  jeterLeD100,
+  jeterLeTest,
+  relancer,
+  type JetDeTest,
+  type Jeteur,
 } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';
@@ -439,7 +444,7 @@ export const surfaceDeLEtapeA = (get: Get<Jeu>, step: CascadeStep, porteurId: st
 
 /** Un siège humain peut-il faire relancer le jet de `step`, ou de sa rangée `porteurId`, ou l'a-t-il déjà payé ? */
 const relanceOfferte = (s: Jeu, step: CascadeStep, porteurId: string | undefined): boolean =>
-  (step.target != null || !!step.jet || !!step.participants || !!step.meta?.defense) && (!!payeurHumain(s, porteurId) || !!payeurDeLEtape(s, step));
+  (step.target != null || !!step.jet || !!step.participants || !!step.meta?.defense || !!step.meta?.coup) && (!!payeurHumain(s, porteurId) || !!payeurDeLEtape(s, step));
 
 /**
  * CONSTRUCTEUR de rangée surfacée ou TÉMOIN (#1262) — patron possédé par le socle (calque
@@ -1176,6 +1181,8 @@ interface BandPorteurBase {
   essential?: boolean;
   /** Le cadre du Test de CETTE rangée (`RollParticipant.cadreDuTest`). */
   cadreDuTest?: CadreDuTest;
+  /** Le Test de CETTE rangée défend son porteur (`RollParticipant.enDefense`). */
+  enDefense?: true;
   /** Paramètres sérialisables de la conséquence PROPRE à cette rangée (jumeau du `meta` d'étape). */
   meta?: CascadeStepMeta;
 }
@@ -1202,6 +1209,7 @@ function bandRow(p: BandPorteur, difficulty: Difficulty, cat: Catalogue): BatchP
     teste,
     ...(p.essential ? { essential: true } : {}),
     ...(p.cadreDuTest ? { cadreDuTest: p.cadreDuTest } : {}),
+    ...(p.enDefense ? { enDefense: p.enDefense } : {}),
     ...(p.meta ? { meta: p.meta } : {}),
   };
 }
@@ -2141,12 +2149,11 @@ export type HostSpec = HostOwner & HostBase & { jet: HostJet };
  *
  * Le pending DOIT déjà être posé : une étape hôte sans sa donnée ouvre une fenêtre que son hook ne
  * sait pas rendre, et que l'auto-résolution de cadence valide à vide. Le mint le VÉRIFIE (DEV :
- * throw), d'où le `get` — un constructeur pur ne pourrait pas le savoir. L'offre de frappe suivante a pour
- * donnée l'enchaînement ouvert de son acteur (`slotsDeJet.enchainementOuvert`, #5636).
+ * throw), d'où le `get` — un constructeur pur ne pourrait pas le savoir.
  */
 export function hostStep(get: Get, spec: HostSpec): BuiltCascadeStep | undefined {
   const slot = PENDING_BY_JET[spec.jet];
-  if (get()[slot] == null && !enchainementOuvert(get(), spec)) {
+  if (get()[slot] == null) {
     refusePorte(`hôte « ${spec.id} » (jet:'${spec.jet}') : \`${slot}\` n'est pas posé — la fenêtre n'aurait `
       + 'aucune donnée à rendre, et la cadence auto la validerait à vide. Aucune fenêtre ouverte.');
     return undefined;
@@ -2334,3 +2341,10 @@ export function facesMoyennes(naitre: (des: SourceDeDes) => void): FacesDeNaissa
 
 /** La source sans dé : lève `DeSansPorte` au premier dé demandé. */
 export const sourceSansDe: SourceDeDes = frapperUneSource((jet) => { throw new DeSansPorte(jet.flux, jet.libelle); });
+
+/** Le d100 du jeteur, dans sa fenêtre. */
+export const jeterAuDe = (cat: Catalogue): Jeteur => (jet, cible) => jeterLeD100(jet, cible, battleRng(), cat);
+
+/** Le jet posé `t` rejeté pour `jet`, sur la même cible. LDB 12 l.40 */
+export const rejeter = (jet: JetDeTest, t: JetPose & Pick<TestResult, 'base'>, cat: Catalogue): TestResult =>
+  relancer(() => jeterLeTest(jet, cibleDe({ ...t, drDAvantage: undefined }), battleRng(), t.base, undefined, cat));

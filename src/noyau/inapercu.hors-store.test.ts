@@ -158,7 +158,7 @@ describe('le coup de l’invisible, et son repérage', () => {
     if (invisible === 'h1') frapper();
     else doAttack(banc.getState, banc.setState, PASSE, lu(invisible), lu(victime));
     poserSur(victime, { op: 'removeCondition', id: { id: 'surpris' }, value: 1 });
-    banc.setState({ pendingAttack: null, pendingCascade: null, battle: { ...s().battle!, round: s().battle!.round + rounds } });
+    banc.setState({ pendingCascade: null, battle: { ...s().battle!, round: s().battle!.round + rounds } });
     deDeCombat(de);
     ouvrirLeTourSuivant(banc, invisible, victime);
   };

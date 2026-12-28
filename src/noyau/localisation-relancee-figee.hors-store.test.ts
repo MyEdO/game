@@ -14,6 +14,8 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -40,7 +42,7 @@ function duel(seed: number, gmSeat?: number) {
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
   banc.setState({
-    battle, mode: 'battle', scene: testScene(), pendingAttack: null, pendingCascade: null,
+    battle, mode: 'battle', scene: testScene(), pendingCascade: null,
     net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat, ownership: {} },
   });
   return { enemy, hero };
@@ -49,7 +51,7 @@ function duel(seed: number, gmSeat?: number) {
 describe('Localisation relancée — choix forcé puis +1 DR (T3)', () => {
   beforeEach(() => {
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
-    banc.setState({ battle: null, pendingAttack: null });
+    banc.setState({ battle: null, pendingCascade: null });
   });
 
   /** Le héros force sa touche sur une cible déjà à 0, puis choisit sa Localisation. */
@@ -72,31 +74,31 @@ describe('Localisation relancée — choix forcé puis +1 DR (T3)', () => {
     banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), movementUsed: 0, movedPreAction: false, acted: false } });
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     seedBattleRng(3);
-    banc.getState().jetLancer('attaque');
-    banc.getState().jetForcerLaReussite('attaque');
-    banc.getState().jetImposerLeResultat('attaque', 21);
-    expect(banc.getState().pendingAttack!.result!.critLocation, 'la touche relance la Localisation').toBe('aTirer');
+    lancerLAttaque(banc.getState());
+    banc.getState().jetForcerLaReussite('cascade', idDeLAttaque(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', 21, idDeLAttaque(banc.getState()));
+    expect(attaqueEnCours(banc.getState())!.result!.critLocation, 'la touche relance la Localisation').toBe('aTirer');
     const choisie: HitLocation = 'jambeG';
-    banc.getState().jetRegler('attaque', 'localisationDuCritique', choisie);
+    banc.getState().jetRegler('cascade', 'localisationDuCritique', choisie, idDeLAttaque(banc.getState()));
     return choisie;
   }
 
   it("'aa', cible déjà à 0 : la Localisation choisie survit à la dépense de +1 DR", () => {
     const choisie = forceEtChoisit();
-    const slAvant = banc.getState().pendingAttack!.result!.netSL;
-    banc.getState().jetAjouterUnDR('attaque');
-    const res = banc.getState().pendingAttack!.result!;
+    const slAvant = attaqueEnCours(banc.getState())!.result!.netSL;
+    banc.getState().jetAjouterUnDR('cascade', idDeLAttaque(banc.getState()));
+    const res = attaqueEnCours(banc.getState())!.result!;
     expect(res.netSL, 'le +1 DR est bien dépensé').not.toBe(slAvant);
     expect(res.critLocation).toBe(choisie);
   });
 
   it("'aa', cible déjà à 0 : la Localisation choisie survit au changement du dé posé", () => {
     const choisie = forceEtChoisit();
-    banc.getState().jetImposerLeResultat('attaque', 12);
-    const res = banc.getState().pendingAttack!.result!;
+    banc.getState().jetImposerLeResultat('cascade', 12, idDeLAttaque(banc.getState()));
+    const res = attaqueEnCours(banc.getState())!.result!;
     expect(res.attackerRoll, 'le dé posé a changé').toBe(12);
     expect(res.critLocation).toBe(choisie);
-    banc.getState().jetValider('attaque');
+    banc.getState().jetValider('cascade');
     expect(draineCascade(banc.getState), 'LDB 17 l.68 : le lieu choisi ne se tire pas').not.toContain('localisationDuCoup');
   });
 });
@@ -131,9 +133,9 @@ describe('Localisation relancée — défense pilotée, `openSurfacedDefense` (T
       const { enemy, hero } = duel(seed, 0);
       const g = banc.getState;
       openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
-      g().jetLancer('attaque');
-      const ouverture = g().pendingAttack?.result?.critLocation;
-      g().jetValider('attaque');
+      lancerLAttaque(g());
+      const ouverture = attaqueEnCours(g())?.result?.critLocation;
+      g().jetValider('cascade');
       if (!ouverture || !defenseEnCours(g())) continue;
       g().jetLancer('cascade', idDeLaDefense(g()));
       const resolue = defenseEnCours(g())!.result!.critLocation;

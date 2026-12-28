@@ -37,6 +37,8 @@ import { encounterDefSchema } from '../../data/schemas/defs-scenes/scene';
 import { findSiegeEngineById } from '../../data';
 import { texteRedige } from '../../hote/journal.testkit';
 import { draineEtapes } from '../cascade.testkit';
+import { attaqueEnCours } from '../combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from '../attaque.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -74,12 +76,12 @@ it.each(GATE_COLS)('Siège, colonne %i : le joueur tire une flèche de la cour s
 
   cliquerSurLeCombattant(get, E.id, { confirm: true });
   banc.reprendreLesEnAttente();
-  expect(get().pendingAttack).toMatchObject({ attackerId: H.id, targetId: E.id });
-  get().jetLancer('attaque');
-  expect(get().pendingAttack?.weapon).toMatchObject({ type: 'distance', uid: arc.uid });
-  get().jetImposerLeResultat('attaque', 98);
-  expect(get().pendingAttack?.result).toMatchObject({ attackerRoll: 98, hit: false });
-  get().jetValider('attaque');
+  expect(attaqueEnCours(get())).toMatchObject({ attackerId: H.id, targetId: E.id });
+  lancerLAttaque(get());
+  expect(attaqueEnCours(get())?.weapon).toMatchObject({ type: 'distance', uid: arc.uid });
+  get().jetImposerLeResultat('cascade', 98, idDeLAttaque(get()));
+  expect(attaqueEnCours(get())?.result).toMatchObject({ attackerRoll: 98, hit: false });
+  get().jetValider('cascade');
   banc.reprendreLesEnAttente();
 
   expect(get().battle!.log).toContainEqual(expect.objectContaining({ kind: 'tir', actorId: H.id, targetId: E.id }));

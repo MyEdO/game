@@ -13,6 +13,8 @@ import { avecRencontres } from '../../src/noyau/monde/encounterAuthoring';
 import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
 import { groupeDeScenario } from '../../src/scenes/test-scenarios/_heros';
 import type { TestScenario } from '../../src/scenes/test-scenarios/_shared';
+import { attaqueEnCours } from '../../src/noyau/combat/attaqueEnCours';
+import { idDeLAttaque } from '../../src/noyau/attaque.testkit';
 
 const COQUE = 'enemy-enc-0';
 const OCCUPANT = 'enemy-enc-1';
@@ -77,14 +79,15 @@ describe('viser une charrette par l’hôte texte', () => {
     jouer(verbe('fenetreValider', 'debutDuRound'));
     const { x, y } = lireLeTexte(t.fichier(), (s) => s.battle!.combatants.find((c) => c.id === COQUE)!.pos!);
     jouer(verbe('cliquerLaCase', { x, y }, COQUE, { confirm: true }));
+    const coup = () => lireLeTexte(t.fichier(), idDeLAttaque);
     const avant = t.fichier();
-    const refus = t.jouer(verbe('jetRegler', 'attaque', 'localisation', 'greement'));
+    const refus = t.jouer(verbe('jetRegler', 'cascade', 'localisation', 'greement', coup()));
     expect(refus.erreur, refus.texte).not.toBeNull();
     expect(refus.texte).toContain('roues');
     expect(t.fichier()).toBe(avant);
-    jouer(verbe('jetRegler', 'attaque', 'localisation', 'roues'));
-    expect(lireLeTexte(t.fichier(), (s) => s.pendingAttack)).toMatchObject({ emplacement: { id: 'roues' }, location: null });
-    jouer(verbe('jetLancer', 'attaque'), verbe('jetImposerLeResultat', 'attaque', 11), verbe('jetValider', 'attaque'));
+    jouer(verbe('jetRegler', 'cascade', 'localisation', 'roues', coup()));
+    expect(lireLeTexte(t.fichier(), (s) => attaqueEnCours(s))).toMatchObject({ emplacement: { id: 'roues' }, location: null });
+    jouer(verbe('jetLancer', 'cascade', coup()), verbe('jetImposerLeResultat', 'cascade', 11, coup()), verbe('jetValider', 'cascade'));
     jouerLesEtapes();
     const { coque, occupant } = lireLeTexte(t.fichier(), (s) => {
       const de = (id: string) => s.battle!.combatants.find((c) => c.id === id)!;

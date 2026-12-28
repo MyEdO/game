@@ -68,6 +68,8 @@ import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { testOuvert } from './testDeScene.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -208,13 +210,13 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     banc.getState().jetImposerLeResultat('cascadeTirage', 2, etape.id);
     banc.getState().jetValider('cascade');
     const assaillantId = banc.getState().serieSubie!.assaillant.id;
-    expect(banc.getState()).toMatchObject({ pendingAttack: { attackerId: assaillantId, targetId: H.id, result: null } });
+    expect(attaqueEnCours(banc.getState())).toMatchObject({ attackerId: assaillantId, targetId: H.id, result: null });
     expect(fenetreDAttaque(banc.getState())).toMatchObject({ attaquantId: assaillantId, cibleId: H.id, bloque: null });
-    banc.getState().jetLancer('attaque');
-    banc.getState().jetValider('attaque');
-    expect([banc.getState().pendingAttack, defenseEnCours(banc.getState())]).toMatchObject([null, { attackerId: assaillantId, defenderId: H.id }]);
+    lancerLAttaque(banc.getState());
+    banc.getState().jetValider('cascade');
+    expect([attaqueEnCours(banc.getState()), defenseEnCours(banc.getState())]).toMatchObject([null, { attackerId: assaillantId, defenderId: H.id }]);
     defendre(banc, 5);
-    expect(banc.getState(), 'la deuxième attaque de la série attend son jet').toMatchObject({ serieSubie: { restantes: 1 }, pendingAttack: { attackerId: assaillantId, result: null } });
+    expect([banc.getState().serieSubie, attaqueEnCours(banc.getState())], 'la deuxième attaque de la série attend son jet').toMatchObject([{ restantes: 1 }, { attackerId: assaillantId, result: null }]);
   });
 
   it('Défense surfacée gagnée : aucune Blessure, la ligne du coup au journal', () => {

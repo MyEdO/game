@@ -2329,6 +2329,23 @@
     }
   },
   {
+    "id": "opposition-au-sort",
+    "type": "stakes",
+    "label": "S’opposer à un Sort",
+    "cascade": "flux",
+    "template": "Test opposé contre l’Incantation — gagné : le Sort ne te fait rien ; perdu : tu le subis.",
+    "form": "descripteur",
+    "rule": {
+      "id": "tests-opposes",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 154,
+      "note": "LDB 12 l.155-160"
+    }
+  },
+  {
     "id": "sort-de-contact-test",
     "type": "stakes",
     "label": "Toucher la cible d’un Sort",

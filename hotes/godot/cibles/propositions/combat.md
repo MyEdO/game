@@ -280,8 +280,8 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   montre son nom et la valeur qui décide (seuil, prix), le reste de son détail au survol (la chanson de marin ne
   montre que son nom) ; la sorte se lit opposée quand l'autre camp teste aussi, simple sinon (le harpon contre une
   cible qui ne teste pas).
-- Verbes : `jetRegler('attaque', 'arme' | 'localisation' | 'deuxArmes' | 'retenirSesCoups' | 'empoigner', valeur)`,
-  `jetLancer('attaque')`, `jetForcerLaReussite('attaque')`, `jetAnnuler('attaque')`.
+- Verbes : `jetRegler('cascade', 'arme' | 'localisation' | 'deuxArmes' | 'retenirSesCoups' | 'empoigner', valeur)`,
+  `jetLancer('cascade')`, `jetForcerLaReussite('cascade')`, `jetAnnuler('cascade')`.
 - Réfs : LDB 10 l.767-773, LDB 14 l.78 (main secondaire, −20), LDB 14 l.159, AA 07 l.59-61 ; conditions de chaque
   réglage : `src/noyau/fenetreDAttaque.ts:166-253` ; libellés `reglage.attaque.*`, `attaque.armeSecondaire`,
   `attaque.empoigner.note` (`src/i18n/messages/fr/`).
@@ -327,8 +327,8 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
 ## jet-avant-le-de-harpon (écran 6)
 - État de `jet-avant-le-de-armes`, pour un tir : la bascule « Tirer sans la corde (60 m, sans Immobilisante) »,
   éteinte, et sa note du jeu (« Corde tenue : Immobilisante, Portée 20. ») ; à droite la cible du tir, sans dé.
-- Verbes : `jetRegler('attaque', 'sansLaCorde', bool)`, `jetRegler('attaque', 'localisation', lieu)`,
-  `jetLancer('attaque')`, `jetForcerLaReussite('attaque')`, `jetAnnuler('attaque')`.
+- Verbes : `jetRegler('cascade', 'sansLaCorde', bool)`, `jetRegler('cascade', 'localisation', lieu)`,
+  `jetLancer('cascade')`, `jetForcerLaReussite('cascade')`, `jetAnnuler('cascade')`.
 - Réfs : ADE II 02 l.720 ; offerte au tir d'un héros dont l'arme porte `ropeMode` (`src/noyau/fenetreDAttaque.ts:182`,
   `:244-246`, `src/data/trappings.json`, `lance-harpon`) ; libellés `reglage.attaque.sansLaCorde`,
   `attaque.sansLaCorde.noteTenue` (`src/i18n/messages/fr/`).
@@ -340,7 +340,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   inflige un Coup Critique ; au centre la silhouette redevient pressable, « Localisation du Critique », la zone
   choisie en laiton plein (Tête). « Appliquer » commet ; « Relancer » et « Résilience » fermées (jet réussi), la
   Résilience de Berta à 0.
-- Verbes : `jetRegler('attaque', 'localisationDuCritique', lieu)`, `jetValider('attaque')`.
+- Verbes : `jetRegler('cascade', 'localisationDuCritique', lieu)`, `jetValider('cascade')`.
 - Réfs : LDB 17 l.68 ; `critiqueALocaliser` (`src/noyau/fenetreDAttaque.ts:288-291`) ;
   `reglage.attaque.localisationDuCritique` (`src/i18n/messages/fr/`).
 - À valider : la silhouette d'avant le dé reprise après le dé ; aucun malus affiché (le choix est gratuit) ; dés et

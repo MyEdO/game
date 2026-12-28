@@ -21,6 +21,8 @@ import { firedAttackBlock } from './combat/environnement';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 const LIEN = 'lien-de-banc';
 const PROPULSEUR = 'propulseur-de-banc';
@@ -81,10 +83,10 @@ function ouvrirLeCombat(armeId: string, munitionId?: string, { ancienneSauvegard
   const tireur = () => banc.getState().battle!.combatants.find((c) => c.id === heros.id)!;
   const cliquerLaCible = () => cliquerSurLeCombattant(banc.getState, cible.id, { confirm: true });
   const resoudreLAttaque = () => {
-    expect(banc.getState().pendingAttack).toMatchObject({ attackerId: heros.id, targetId: cible.id });
-    banc.actions.jetLancer('attaque');
-    banc.actions.jetValider('attaque');
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toMatchObject({ attackerId: heros.id, targetId: cible.id });
+    lancerLAttaque(banc.getState());
+    banc.actions.jetValider('cascade');
+    expect(attaqueEnCours(banc.getState())).toBeNull();
     expect(banc.getState().battle!.acted).toBe(true);
   };
   return { banc, arme, cible, tireur, munition, cliquerLaCible, resoudreLAttaque };
@@ -124,7 +126,7 @@ describe('Arme qui nomme un projectile (ADE II 02 l.686-687, l.720)', () => {
     expect(weaponLoaded(tireur(), arme)).toBe(true);
     expect(firedAttackBlock(banc.getState, tireur(), cible, arme.uid)).toEqual({ motif: 'sansMunition', arme: arme.label, munition: LABEL_CARREAU });
     cliquerLaCible();
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toBeNull();
     expect(banc.getState().battle!.acted).toBe(false);
   });
 
@@ -185,9 +187,9 @@ describe('Arme de campagne qui nomme son projectile (#2967 ; #4360)', () => {
     expect(arme().label).toBe(arbalete.label);
     const tirer = () => {
       cliquerSurLeCombattant(banc.getState, cible().id, { confirm: true });
-      expect(banc.getState().pendingAttack?.attackerId).toBe(hero.id);
-      banc.actions.jetLancer('attaque');
-      banc.actions.jetValider('attaque');
+      expect(attaqueEnCours(banc.getState())?.attackerId).toBe(hero.id);
+      lancerLAttaque(banc.getState());
+      banc.actions.jetValider('cascade');
     };
     const recharger = () => {
       banc.actions.rechargerLArme(arme().uid);

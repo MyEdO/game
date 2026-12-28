@@ -18,6 +18,8 @@ import { attackerFumbled } from './combat/focalisation';
 import { openAttackCascade } from './combat/attaque';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { fenetreDAttaque } from './fenetreDAttaque';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const jeu = (dpg: boolean) => composerLeJeu({ regles: { 'armement-nain-dpg': dpg } });
 const objet = (id: string, cat = jeu(true)) => itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!;
@@ -72,11 +74,11 @@ describe('Flèche Vif Frisson (ADE I 08 l.80)', () => {
     H.characteristics = { ...H.characteristics, 'capacite-de-tir': 95 };
     openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Attaque', 'action/attaquer');
     const options = fenetreDAttaque(banc.getState())?.choixDAtout?.options.map((o) => o.valeur);
-    if (choix) banc.getState().jetRegler('attaque', 'atoutOptionnel', choix);
+    if (choix) banc.getState().jetRegler('cascade', 'atoutOptionnel', choix, idDeLAttaque(banc.getState()));
     seedBattleRng(3);
-    banc.getState().jetLancer('attaque');
-    const lancee = banc.getState().pendingAttack!.weapon!;
-    banc.getState().jetValider('attaque');
+    lancerLAttaque(banc.getState());
+    const lancee = attaqueEnCours(banc.getState())!.weapon!;
+    banc.getState().jetValider('cascade');
     const moi = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     return { options, explosion: hasQuality(lancee, 'a-explosion') ? qualityIndice(lancee, 'a-explosion') : null, reste: moi.items!.find((i) => i.trappingId === 'fleche-vif-frisson')?.qty };
   }

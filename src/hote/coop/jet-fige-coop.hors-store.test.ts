@@ -41,6 +41,8 @@ import { planEnMer } from '../../noyau/aubeDeVoyage.testkit';
 import { moralDeTest } from '../../engine/moralDeTest.testkit';
 import { defenseEnCours } from '../../noyau/combat/oppositionDuCoup';
 import { idDeLaDefense } from '../../noyau/defenseReactive.testkit';
+import { attaqueEnCours } from '../../noyau/combat/attaqueEnCours';
+import { lancerLAttaque } from '../../noyau/attaque.testkit';
 
 const sorcierDeTest = () => herosDeScenario(idsDeTest, 'sorcier');
 
@@ -129,9 +131,9 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
     }
     const { guest, chezLInvite } = table(banc, 'h');
     openAttackCascade(banc.getState, banc.setState, { attackerId: 'e', targetId: 'h', location: null, result: null, weaponUid: arme.uid }, 'Attaque', 'action/attaquer');
-    banc.getState().jetLancer('attaque');
-    const attaqueJouee = banc.getState().pendingAttack!.result!.attackerDetail!;
-    banc.getState().jetValider('attaque');
+    lancerLAttaque(banc.getState());
+    const attaqueJouee = attaqueEnCours(banc.getState())!.result!.attackerDetail!;
+    banc.getState().jetValider('cascade');
     const pd = defenseEnCours(banc.getState());
     expect(pd?.result, 'chemin : la Défense du héros de l’invité s’ouvre, sans réponse').toBeNull();
     const modsDR = enMer ? [expect.objectContaining({ label: 'Brouillard', dr: -2 })] : undefined;

@@ -34,6 +34,8 @@ import { applySummon } from './summonFlow';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { jouerLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 const effet = (...ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } }) as Flow;
 const sort = (id: string, rounds: number, ...ops: GameOp[]): SpellData =>
@@ -130,7 +132,7 @@ describe('la conduite', () => {
     banc.avancer(30000);
     expect([s().battle!.order[s().battle!.turn], s().battle!.acted]).toEqual([e1, false]);
     s().cliquerLeCombattant(e2, { confirm: true });
-    expect([s().pendingAttack?.attackerId, s().pendingAttack?.targetId]).toEqual([e1, e2]);
+    expect([attaqueEnCours(s())?.attackerId, attaqueEnCours(s())?.targetId]).toEqual([e1, e2]);
     expect(siegeDe(s(), e1)).toBe(0);
   });
 
@@ -146,12 +148,12 @@ describe('la conduite', () => {
     lancer('emprise', e2, 'h2');
     donnerUnTourNeuf(banc, 'h2');
     maybeRunEnemyTurn(banc.getState, banc.setState);
-    banc.jusquA((etat) => !!etat.pendingAttack, 60);
-    expect([s().pendingAttack?.attackerId, s().pendingAttack?.targetId, siegeDe(s(), 'h2')]).toEqual(['h2', 'h1', 0]);
-    s().jetAnnuler('attaque');
-    expect([!!s().pendingAttack, s().refus?.raison.motif]).toEqual([true, 'pasLaMain']);
+    banc.jusquA((etat) => !!attaqueEnCours(etat), 60);
+    expect([attaqueEnCours(s())?.attackerId, attaqueEnCours(s())?.targetId, siegeDe(s(), 'h2')]).toEqual(['h2', 'h1', 0]);
+    s().jetAnnuler('cascade');
+    expect([!!attaqueEnCours(s()), s().refus?.raison.motif]).toEqual([true, 'pasLaMain']);
     for (let i = 0; i < 20 && s().battle!.order[s().battle!.turn] === 'h2'; i++) {
-      if (s().pendingAttack) { if (!s().pendingAttack!.result) s().jetLancer('attaque'); s().jetValider('attaque'); }
+      if (attaqueEnCours(s())) { if (!attaqueEnCours(s())!.result) lancerLAttaque(s()); s().jetValider('cascade'); }
       if (defenseEnCours(s())) jouerLaDefense(s);
       draineCascade(banc.getState);
       banc.jusquALaProchaine();

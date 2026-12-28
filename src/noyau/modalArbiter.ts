@@ -28,6 +28,7 @@ import { siegeDe, tenuParUnHumain } from './sieges';
 import type { FermetureDuJet } from '../engine/journal';
 import type { VerdictDuJet } from '../engine/tests';
 import type { IssueDuGroupe } from '../engine/combat';
+import { offreDeFrappe } from './etapeDAttaque';
 
 /** État partiel accepté par l'arbitre (les tests passent des objets minces). */
 export type ArbiterState = Partial<Jeu>;
@@ -47,8 +48,8 @@ export const AUCUN_VERBE_DE_JOUEUR: readonly never[] = Object.freeze([]);
  *  (`fenetreValider`) ou la sortie (`fenetreFermer`) d'une fenêtre la fenêtre qu'elle valide ou ferme. */
 export interface GesteDuJeu { verbe: keyof ActionsDuNoyau; flux?: FlowKey; toutes?: true; reglage?: ReglageDuJet; valeur?: string; fenetre?: FenetreQuiSeFerme | FenetreAValider | FenetreAChoix; axe?: AxeDuChoix; issue?: VerdictDuJet }
 
-/** L'identité d'un geste dans sa fenêtre : son verbe, et le flux d'un verbe de jet (`jetLancer@attaque`, `jetLancer@cascade*`
- *  pour sa rangée omise), le flux et le réglage d'un réglage (`jetRegler@attaque#arme`), le flux et l'issue d'une décision (`jetDeciderLIssue@cascade#echec`), la fenêtre et l'axe d'un choix
+/** L'identité d'un geste dans sa fenêtre : son verbe, et le flux d'un verbe de jet (`jetLancer@incantation`, `jetLancer@cascade*`
+ *  pour sa rangée omise), le flux et le réglage d'un réglage (`jetRegler@cascade#arme`), le flux et l'issue d'une décision (`jetDeciderLIssue@cascade#echec`), la fenêtre et l'axe d'un choix
  *  (`fenetreChoisir@destin#issue`) ou la fenêtre d'une validation ou d'une sortie (`fenetreFermer@conseil`). */
 export const cleDuGeste = (g: GesteDuJeu): string => {
   const cible = g.flux ?? g.fenetre;
@@ -103,7 +104,7 @@ export interface ModalDef<K extends string = string> {
   /** Clé(s) `pending*` que CETTE modale possède/rend — REQUISE (patron `auto` ci-dessus, #284). Une
    *  entrée normale porte SA seule clé (`'destin'` → `['pendingFateSave']`) ; `cascade`/`infirmerie`
    *  couvrent en plus les pendings COEXISTANTS qu'elles rendent (porteurs de données d'une étape —
-   *  `pendingAttack`/`pendingCast`/… sont rendus par elles, cf. commentaires ci-dessous). Preuve
+   *  `pendingCast`/… sont rendus par elles, cf. commentaires ci-dessous). Preuve
    *  exhaustive AU COMPILATEUR : `_pendingOwnerCoverageCheck` (fin de fichier) exige que l'union
    *  `covers` + `HORS_MODAL` reproduise EXACTEMENT `PendingKey` — un `pending*` oublié ne compile pas. */
   covers: readonly PendingKey[];
@@ -165,7 +166,7 @@ export const MODAL_DEFS = [
   { key: 'cascade', when: (s) => {
     if (!s.pendingCascade) return false;
     const cur = s.pendingCascade.participants[s.pendingCascade.cursor];
-    if (sansCorps(s, cur)) return false;
+    if (sansCorps(s, cur) || offreDeFrappe(cur)) return false;
     if (cur?.jet !== 'incantation') return true;
     return !s.pendingCast?.pickingTargets && !s.pendingCast?.zone?.placing;
   }, tientLaMain: (s) => !!s.pendingCascade, owner: (s) => {
@@ -188,10 +189,8 @@ export const MODAL_DEFS = [
     'pendingCascade',
     // Porteurs de données des étapes-jet (cf. `CascadeStep.jet`), rendues par CETTE entrée :
     ...PORTEURS_D_ETAPE,
-    // Coexiste DANS l'étape `jet:'incantation'` (opposition de cible, rendue par la fenêtre d'incantation) :
-    'pendingCastOpposition',
   ] },
-  // (L'incantation — la situation « lancer un sort » : jet → Contre-sort → opposition de cible →
+  // (L'incantation — la situation « lancer un sort » : jet → Contre-sort →
   //  Surincantation/pose de zone → Critique → effets — est une étape `jet:'incantation'` de la cascade, rendue
   //  par `cascade` ci-dessus (`fenetreDIncantation`) ; le Contre-sort dû la scinde en deux hôtes du même slot, ses
   //  étapes entre eux. `pendingCast` coexiste comme porteur de données ; ses
@@ -199,10 +198,6 @@ export const MODAL_DEFS = [
   //  → l'entrée `cascade` met l'owner à '*' (moment partagé en coop) ; un Sort de HÉROS
   //  sans `groupOwner` → owner = `actorId` (le lanceur). Le ciblage CARTE (pickingTargets / pose de zone)
   //  efface la modale via le `return null` du renderer `cast` dans CascadeModal.)
-  // (L'attaque est une étape `jet:'attaque'` de la cascade `combat`, rendue par `cascade` ci-dessus
-  //  (CascadeModal → useAttackJetProps) — `pendingAttack` coexiste comme porteur de données. TOUS les
-  //  chemins d'attaque (Charge / normale / gratuite + balayage/dual qui réutilisent) ouvrent une cascade.
-  //  L'auto-résolution passe donc par `JET_AUTO.attaque` (combatAuto).)
 ] as const satisfies readonly ModalDef[];
 
 export type ModalKey = (typeof MODAL_DEFS)[number]['key'];

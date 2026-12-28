@@ -33,6 +33,8 @@ import type { Combatant } from '../../src/engine/types';
 import { tableTotale } from '../../src/lib/tableTotale';
 import { projeter, rendreLaVue } from './vue';
 import { corruptionDue } from '../../src/noyau/corruptionDue.testkit';
+import { drFixe } from '../../src/engine/tests.testkit';
+import { validerLeSortOppose } from '../../src/noyau/oppositionAuSort.testkit';
 
 const COEURS = ['4e', '5e'] as const;
 type Coeur = (typeof COEURS)[number];
@@ -142,11 +144,10 @@ describe('Résistance (Menace) prise par un joueur ou par l’IA', () => {
     const banc = ouvrirLeBanc({ catalogue: CATALOGUES['4e'] });
     banc.setState({
       party: [h], battle: { combatants: [h, e], order: ['h', 'e'], turn: 0, round: 1, log: [], over: null } as never,
-      pendingCast: { casterId: 'e', targetId: 'h', spellId: 'fauche-demon', missile: false, result: { cast: true, roll: 30, target: 70, sl: 6, isCritical: false, isFumble: false } } as never,
-      pendingCastOpposition: { participants: [{ id: 'h', interactive: true, result: null }], test: { characteristic: 'force-mentale' }, menace: 'magie' } as never,
     });
-    banc.getState().jetDeciderLIssue('opposition', 'reussite', 'h');
-    expect(banc.getState().pendingCastOpposition!.participants[0].result!.oppose).toMatchObject({ forcee: true, sansDe: true });
+    validerLeSortOppose(banc, 'e', 'h', { cast: true, roll: 30, target: 70, sl: drFixe(6), isCritical: false, isFumble: false });
+    banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', 'h');
+    expect(lus(banc).fenetre).toContain(D_OFFICE);
   });
 
   it('la Résistance prise contre la Corruption n’offre pas de choisir le dé ; la Résilience, si (LDB 17 l.68)', () => {

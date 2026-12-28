@@ -32,7 +32,6 @@ export type PendingKey = { [K in keyof EtatDeJeu]-?: K extends `pending${string}
  *  (clé fantôme ou `init` mal typé = compile rouge). */
 const STATE_FIELDS = {
   expositionsDesLies: { init: [], resetOn: ['combatStart'] },
-  pendingAttack: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingSiegeAim: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingZoneADeplacer: { init: null, resetOn: ['scene', 'combatStart'] },
   actorAim: { init: null, resetOn: ['combatStart'] },
@@ -56,7 +55,6 @@ const STATE_FIELDS = {
   // `openCombatEndCascade`. Réinitialisés à chaque nouveau combat/scène (per-combat, jamais reportés).
   deferredUpkeepQueue: { init: [], resetOn: ['scene', 'combatStart'] },
   sequence: { init: null, resetOn: ['scene', 'combatStart'] },
-  pendingCastOpposition: { init: null, resetOn: ['combatStart'] }, // MÊME portée que l'incantation qu'elle oppose (pendingCast) : la fenêtre ne survit pas à son Sort
   medic: { init: null, resetOn: [] },
   pendingRest: { init: null, resetOn: [] },
   pendingCouncil: { init: null, resetOn: [] },

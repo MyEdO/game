@@ -16,6 +16,7 @@ import { attackEnv } from '../combat/environnement';
 import { buildAiInput } from '../combat/vueIA';
 import { chooseEnemyAction } from '../monde/ai';
 import type { Combatant, Weapon } from '../../engine/types';
+import { attaqueEnCours } from '../combat/attaqueEnCours';
 
 /**
  * #4106 : une coque de navire posée par ses ponts (`surSesPonts`) se vise à la case du pont le plus haut de son empreinte
@@ -144,7 +145,7 @@ describe('#4106 — la coque se vise au pont le plus haut de son empreinte', () 
     expect(g().pendingRoundStart).toBeTruthy();
     g().declencherLeTirPreventif(H.id, coque.id);
     expect(g().refus?.raison).toBeUndefined();
-    expect(g().pendingAttack?.targetId).toBe(coque.id);
+    expect(attaqueEnCours(g())?.targetId).toBe(coque.id);
   });
 
   it('le tir du joueur sur la coque se résout depuis chaque case qui ne la voit que par sa case visée', () => {

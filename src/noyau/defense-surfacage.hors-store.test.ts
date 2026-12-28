@@ -4,7 +4,7 @@ import { findTrappingById } from '../data';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, surUnBancHorsTest, type Banc } from './banc.testkit';
 import type { BattleState, NetState } from './etat';
-import { type PendingAttack } from './pendings/attaque';
+import { type AttaqueDue } from './pendings/attaque';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { firedWeapon } from './combat/arme';
 import { resolveAttack } from './combat/resolution';
@@ -32,6 +32,8 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 /**
  * #989 — la Défense se SURFACE dès qu'un siège humain QUELCONQUE possède le défenseur : le pilote de
@@ -61,7 +63,7 @@ function setup(enemyPos: { x: number; y: number }, enemyWeapons: Weapon[], net?:
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
   banc.setState({
-    battle, mode: 'battle', scene: testScene(), pendingAttack: null, pendingCascade: null,
+    battle, mode: 'battle', scene: testScene(), pendingCascade: null,
     net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {}, ...net },
   });
   return { enemy, hero };
@@ -95,10 +97,10 @@ describe('#989 — surfaçage de la défense : le pilote de l’ATTAQUANT ne dé
     let affiche: number | undefined;
     if (mode === 'piloté') {
       openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: arme.uid }, 'Attaque', 'action/attaquer');
-      g().jetLancer('attaque');
-      affiche = g().pendingAttack?.result?.attackerDetail?.sl;
+      lancerLAttaque(g());
+      affiche = attaqueEnCours(g())?.result?.attackerDetail?.sl;
       expect(affiche).toBeDefined();
-      g().jetValider('attaque');
+      g().jetValider('cascade');
     } else {
       doAttack(g, banc.setState, PASSE, enemy, hero);
     }
@@ -174,15 +176,15 @@ describe('#989 — surfaçage de la défense : le pilote de l’ATTAQUANT ne dé
 });
 
 describe('#989 — quadrant siège MJ : attaque PILOTÉE → la défense s’interpose sans avancer le tour', () => {
-  it('gmSeat mêlée sur héros : jetLancer@attaque→jetValider@attaque interpose la fenêtre ; jetValider@defense ne fait PAS avancer le tour', () => {
+  it('gmSeat mêlée sur héros : l’attaque lancée puis validée interpose la fenêtre ; jetValider@defense ne fait PAS avancer le tour', () => {
     const { enemy, hero } = setup({ x: 1, y: 0 }, [sword], { gmSeat: 0 });
     const g = banc.getState;
     openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
-    expect(g().pendingAttack, 'la cascade d’attaque est ouverte').toBeTruthy();
-    g().jetLancer('attaque');
-    expect(g().pendingAttack!.result!.defenderDetail, 'aucune défense roulée en silence au jet d’attaque').toBeUndefined();
+    expect(attaqueEnCours(g()), 'la cascade d’attaque est ouverte').toBeTruthy();
+    lancerLAttaque(g());
+    expect(attaqueEnCours(g())!.result!.defenderDetail, 'aucune défense roulée en silence au jet d’attaque').toBeUndefined();
     const turnBefore = g().battle!.turn;
-    g().jetValider('attaque');
+    g().jetValider('cascade');
     const pd = defenseEnCours(g());
     expect(pd, 'la fenêtre de défense s’interpose').toBeTruthy();
     expect(pd!.defenderId).toBe(hero.id);
@@ -199,8 +201,8 @@ describe('#989 — quadrant siège MJ : attaque PILOTÉE → la défense s’int
     const g = banc.getState;
     banc.setState({ battle: { ...g().battle!, turn: 1 } }); // tour du héros
     openAttackCascade(g, banc.setState, { attackerId: hero.id, targetId: enemy.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
     const pd = defenseEnCours(g());
     expect(pd, 'l’ennemi conduit par le MJ défend lui-même').toBeTruthy();
     expect(pd!.defenderId).toBe(enemy.id);
@@ -225,9 +227,9 @@ describe('#1142 — la valeur NUE traverse la fenêtre de défense, dé POSÉ co
     hero.characteristics['capacite-de-combat'] = 25; // Esquive (Agilité 40) = sa meilleure défense
     const g = banc.getState as unknown as () => Record<string, (...a: unknown[]) => void>;
     openAttackCascade(banc.getState, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
-    g().jetLancer('attaque');
-    g().jetImposerLeResultat('attaque', 21); // DR 3 côté attaque (cible 55)
-    g().jetValider('attaque');
+    lancerLAttaque(banc.getState());
+    g().jetImposerLeResultat('cascade', 21, idDeLAttaque(banc.getState())); // DR 3 côté attaque (cible 55)
+    g().jetValider('cascade');
     const parked = defenseEnCours(banc.getState())!;
     expect(parked.atk.base, 'le jet d’attaque PARQUÉ garde sa valeur nue').toBe(45);
     expect(parked.mode).toBe('esquive');
@@ -263,15 +265,15 @@ describe('#989 LOT 0 — fermeture du siège MJ : `gmSeat` est PURGÉ', () => {
 
 /** Joue une attaque PILOTÉE de bout en bout (déclaration → jet → interposition → défense → application)
  *  et rend le résultat OPPOSÉ figé par la fenêtre (`defenseEnCours().result`, avant l'Appliquer). */
-function playWindow(seed: number, pa: Partial<Omit<PendingAttack, 'result' | 'defenseEnv' | 'passe'>>, opts?: { force?: boolean }): AttackResult {
+function playWindow(seed: number, pa: Partial<Omit<AttaqueDue, 'result' | 'defenseEnv' | 'passe'>>, opts?: { force?: boolean }): AttackResult {
   const { enemy, hero } = setup({ x: 1, y: 0 }, [sword], { gmSeat: 0 });
   const g = banc.getState;
   if (opts?.force) enemy.resilience = 1; // la Résilience est une RESSOURCE : sans point, `forcerLaReussite` est un no-op
   seedBattleRng(seed);
   openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw', ...pa }, 'Attaque', 'action/attaquer');
   // « au lieu de lancer les dés pour un Test, vous choisissez le résultat » (LDB 17 l.68)
-  if (opts?.force) g().jetForcerLaReussite('attaque'); else g().jetLancer('attaque');
-  g().jetValider('attaque');
+  if (opts?.force) g().jetForcerLaReussite('cascade', idDeLAttaque(g())); else lancerLAttaque(g());
+  g().jetValider('cascade');
   g().jetLancer('cascade', idDeLaDefense(banc.getState()));
   return defenseEnCours(g())!.result!;
 }
@@ -289,16 +291,16 @@ describe('#989 R1 — le contexte d’opposition TRAVERSE la fenêtre (pas de D�
     expect(held.critical, 'withhold TRANSPORTÉ : « maîtriser sans tuer » supprime le Critique').toBe(false);
   });
 
-  /** Le tir de l'ennemi sur le héros : à distance `x` > 1 il reste passif (`pendingAttack.result`), au contact il est défendu (`defenseEnCours().result`). */
-  function tirerSur(seed: number, x: number, pa: Partial<Omit<PendingAttack, 'result' | 'defenseEnv' | 'passe'>>): AttackResult {
+  /** Le tir de l'ennemi sur le héros : à distance `x` > 1 il reste passif (`attaqueEnCours`), au contact il est défendu (`defenseEnCours().result`). */
+  function tirerSur(seed: number, x: number, pa: Partial<Omit<AttaqueDue, 'result' | 'defenseEnv' | 'passe'>>): AttackResult {
     const { enemy, hero } = setup({ x, y: 0 }, [bow], { gmSeat: 0 });
     const g = banc.getState;
     seedBattleRng(seed);
     openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'bw', ...pa }, 'Attaque', 'action/attaquer');
-    g().jetLancer('attaque');
-    const passif = g().pendingAttack!.result!;
+    lancerLAttaque(g());
+    const passif = attaqueEnCours(g())!.result!;
     if (x > 1) return passif;
-    g().jetValider('attaque');
+    g().jetValider('cascade');
     g().jetLancer('cascade', idDeLaDefense(banc.getState()));
     g().jetImposerLeResultat('cascade', 97, idDeLaDefense(banc.getState())); // LDB 18 l.53
     return defenseEnCours(g())!.result!;
@@ -364,7 +366,7 @@ describe('#989 R4 — Maladresse du défenseur : UN helper, MÊME ordre (après 
     const g = banc.getState;
     seedBattleRng(seed);
     openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
-    g().jetLancer('attaque'); g().jetValider('attaque'); g().jetLancer('cascade', idDeLaDefense(banc.getState()));
+    lancerLAttaque(g()); g().jetValider('cascade'); g().jetLancer('cascade', idDeLaDefense(banc.getState()));
     const res = defenseEnCours(g())!.result!;
     return { hero, res, confirm: () => g().jetValider('cascade'), state: g };
   }
@@ -455,8 +457,8 @@ function playForcings(seed: number, opts: { atk?: boolean; def?: boolean }) {
   seedBattleRng(seed);
   openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
   // Chaque forçage remplace le jet de son camp (LDB 17 l.68)
-  if (opts.atk) g().jetForcerLaReussite('attaque'); else g().jetLancer('attaque');
-  g().jetValider('attaque');
+  if (opts.atk) g().jetForcerLaReussite('cascade', idDeLAttaque(g())); else lancerLAttaque(g());
+  g().jetValider('cascade');
   if (opts.def) g().jetForcerLaReussite('cascade', idDeLaDefense(banc.getState())); else g().jetLancer('cascade', idDeLaDefense(banc.getState()));
   const resilienceOf = (id: string) => g().battle!.combatants.find((c) => c.id === id)!.resilience ?? 0;
   return { pd: defenseEnCours(g())!, atkResilience: resilienceOf('e'), defResilience: resilienceOf('h') };
@@ -473,12 +475,12 @@ function playPosed(opts: { forceAtk?: boolean; forceDef?: boolean; atkDie?: numb
   seedBattleRng(opts.seed ?? 3);
   openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
   // Chaque forçage remplace le jet de son camp (LDB 17 l.68)
-  if (opts.forceAtk) g().jetForcerLaReussite('attaque'); else g().jetLancer('attaque');
+  if (opts.forceAtk) g().jetForcerLaReussite('cascade', idDeLAttaque(g())); else lancerLAttaque(g());
   // « pire » = la réussite la MOINS bonne (DR naturel minimal) : sans garantie, ce dé perd l'opposition.
-  const atkTarget = g().pendingAttack!.result!.attackerDetail!.target;
+  const atkTarget = attaqueEnCours(g())!.result!.attackerDetail!.target;
   const atkDie = opts.atkDie === 'pire' ? maxForcedRoll(atkTarget) : opts.atkDie;
-  if (atkDie != null) g().jetImposerLeResultat('attaque', atkDie);
-  g().jetValider('attaque');
+  if (atkDie != null) g().jetImposerLeResultat('cascade', atkDie, idDeLAttaque(g()));
+  g().jetValider('cascade');
   if (opts.forceDef) g().jetForcerLaReussite('cascade', idDeLaDefense(banc.getState())); else g().jetLancer('cascade', idDeLaDefense(banc.getState()));
   const target = defenseEnCours(g())!.def!.target;
   const defDie = opts.defDie === 'pire' ? maxForcedRoll(target) : opts.defDie;

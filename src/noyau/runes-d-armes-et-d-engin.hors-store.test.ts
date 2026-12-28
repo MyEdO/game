@@ -28,6 +28,9 @@ import { emptyScene } from './monde/scene';
 import { combatantLights } from './monde/vision';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { oppositionEnCours } from './oppositionAuSort.testkit';
 
 const FLECHE = sortDeTest('fleche-d-ombre-7464', { label: 'Flèche d’ombre', cn: 0, range: { kind: 'distance', value: 40, unite: 'm' },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' }, value: 1 }] } } });
@@ -73,9 +76,9 @@ function attaquer(banc: Banc, a: string, c: string, arme: Weapon, de: number, re
   openAttackCascade(banc.getState, banc.setState, { attackerId: a, targetId: c, weaponUid: arme.uid, location, result: null }, 'Attaque', 'action/attaquer' as never);
   regler?.(banc);
   poserBattleRng(deDeLaPartie(desEnSuite([de], { ensuite: 50 })));
-  banc.getState().jetLancer('attaque');
-  const res = banc.getState().pendingAttack!.result!;
-  banc.getState().jetValider('attaque');
+  lancerLAttaque(banc.getState());
+  const res = attaqueEnCours(banc.getState())!.result!;
+  banc.getState().jetValider('cascade');
   return res;
 }
 const profil = (c: Combatant, fin: string): Weapon | undefined => c.weapons.find((w) => w.uid!.endsWith(fin));
@@ -139,12 +142,12 @@ describe('Fureur (DPG 34 l.45 ; LDB 10 l.765-773)', () => {
     const banc = duel([grave('epee', [FUREUR])]);
     const premiere = attaquer(banc, 'h', 'e', enJeu(banc, 'h').weapons[0], 12, (b) => {
       expect(fenetreDAttaque(b.getState())!.deuxArmes).toMatchObject({ active: false });
-      b.getState().jetRegler('attaque', 'deuxArmes', true);
+      b.getState().jetRegler('cascade', 'deuxArmes', true, idDeLAttaque(b.getState()));
     }, null);
     draineCascade(banc.getState, 30, () => 5);
     expect(banc.getState().pendingDualStrike).toMatchObject({ offWeaponUid: 'epee' });
     banc.getState().frapperDeLaSecondeArme('e2');
-    const seconde = banc.getState().pendingAttack!.result!;
+    const seconde = attaqueEnCours(banc.getState())!.result!;
     expect(premiere.attackerDetail!.target - seconde.attackerDetail!.target).toBe(20);
   });
   it('l’IA pèse la seconde frappe de l’arme seule, et sans la rune ne la pèse pas', () => {
@@ -163,7 +166,7 @@ describe('Fureur (DPG 34 l.45 ; LDB 10 l.765-773)', () => {
   it('la ligne « Tests » du Talent compte aux deux armes, un DR par Niveau, et là seulement', () => {
     const dr = (n: number, deux: boolean) => {
       const banc = duel([grave('epee', fois(FUREUR, n))]);
-      return attaquer(banc, 'h', 'e', enJeu(banc, 'h').weapons[0], 12, (b) => { if (deux) b.getState().jetRegler('attaque', 'deuxArmes', true); }).netSL;
+      return attaquer(banc, 'h', 'e', enJeu(banc, 'h').weapons[0], 12, (b) => { if (deux) b.getState().jetRegler('cascade', 'deuxArmes', true, idDeLAttaque(b.getState())); }).netSL;
     };
     const nu = dr(1, false);
     expect([dr(3, false), dr(1, true), dr(3, true)].map((x) => x - nu)).toEqual([0, 1, 3]);
@@ -346,7 +349,7 @@ describe('le Sort gêné par une rune', () => {
       const banc = auCombat([mage, corps('h', 0, [grave('epee', runes)]), corps('h2', 1, [])]);
       banc.setState({ pendingCast: { casterId: 'e', targetId: 'h2', extraTargetIds: ['h'], spellId: sort, missile: false, result: { cast: true, roll: 11, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false } } as never });
       banc.getState().jetValider('incantation');
-      const oppose = !!banc.getState().pendingCastOpposition;
+      const oppose = !!oppositionEnCours(banc.getState());
       if (!oppose) draineCascade(banc.getState, 30, () => 5);
       return oppose || enJeu(banc, 'h2').conditions.some((c) => c.id === 'a-terre');
     };

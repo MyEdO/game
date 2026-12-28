@@ -20,6 +20,8 @@ import { serveAtPoste } from './monde/shipPostes';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 type Qualite = { id: 'arme-d-equipe' | 'salve'; value: number };
@@ -73,9 +75,9 @@ const hasSalve = (engin: string): boolean => engin !== 'canon-de-test';
 function tirer(de = 88): void {
   lesDesA(5, de, () => {
     g().armerLAttaque('poste');
-    for (let i = 0; i < 2 && !g().pendingAttack; i++) cliquerSurLeCombattant(banc.getState, 'cible');
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    for (let i = 0; i < 2 && !attaqueEnCours(g()); i++) cliquerSurLeCombattant(banc.getState, 'cible');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
   });
 }
 /** Les dés posés dans l'ordre où la porte les ouvre, tout Test à `d100`. */

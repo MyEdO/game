@@ -67,6 +67,8 @@ import { nomDe } from '../engine/nom';
 import { faireFuir } from './rompreLeContact.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { jouerLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const CAT = catalogueDuBanc();
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 40 };
@@ -222,9 +224,8 @@ describe('l’attaque gratuite acceptée (LDB 32 l.26 ; CRB 035 l.57)', () => {
     deDeCombat(12);
     g().cliquerLeCombattant('nain', { confirm: true });
     let portes = 0;
-    for (let i = 0; i < 60 && (g().pendingCascade || g().pendingAttack); i++) {
-      const pa = g().pendingAttack;
-      if (pa) { if (!pa.result) g().jetLancer('attaque'); g().jetValider('attaque'); } else portes += combien(mener({ infraction: 'persister', choixDeclenche: 'oui' }), porte);
+    for (let i = 0; i < 60 && (g().pendingCascade || attaqueEnCours(g())); i++) {
+      if (attaqueEnCours(g())) avanceEtapeCascade(g); else portes += combien(mener({ infraction: 'persister', choixDeclenche: 'oui' }), porte);
       banc.avancer(1);
     }
     expect([portes, Object.values(vif().freeAttacksThisRound ?? {}).some((n2) => !!n2), vif().sinPoints ?? 0]).toEqual([1, true, tenu === 'pretre' ? 2 : 0]);
@@ -787,16 +788,16 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       o.geste();
       expect([kinds(), g().suspendedCascades.length]).toEqual([[tenu === 'pretre' ? 'infraction' : 'protection', 'jetDAttaque'], 0]);
       trancher(choix, de);
-      expect([!!g().pendingAttack, !!g()[o.slot], kinds(), g().suspendedCascades.length]).toEqual([part, true, ['jetDAttaque'], 0]);
-      if (part) { if (!g().pendingAttack!.result) g().jetLancer('attaque'); g().jetValider('attaque'); terme(de); }
+      expect([!!attaqueEnCours(g()), !!g()[o.slot], kinds(), g().suspendedCascades.length]).toEqual([part, true, ['jetDAttaque'], 0]);
+      if (part) { if (!attaqueEnCours(g())!.result) lancerLAttaque(g()); g().jetValider('cascade'); terme(de); }
       if (g()[o.slot]) g().fenetreFermer(o.ferme);
-      expect([reste(), !!g().pendingAttack]).toEqual([VIDE, false]);
+      expect([reste(), !!attaqueEnCours(g())]).toEqual([VIDE, false]);
     });
 
     it.each(OFFRES.map((o) => [o.nom, o] as const))('%s : renoncer, puis le même geste persisté', (_nom, o) => {
       offrir(o, tenuPar('sigmar', 'pretre', { weapons: LAMES }));
       for (const choix of ['renoncer', 'persister']) { o.geste(); trancher(choix, 5); }
-      expect([g().pendingAttack?.targetId, kinds(), g().suspendedCascades.length]).toEqual(['nain', ['jetDAttaque'], 0]);
+      expect([attaqueEnCours(g())?.targetId, kinds(), g().suspendedCascades.length]).toEqual(['nain', ['jetDAttaque'], 0]);
     });
   });
 
@@ -1054,9 +1055,9 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       engage(vif(), vif('nain'));
       aSonTour();
       g().cliquerLeCombattant('nain', { confirm: true });
-      mener({}, de, () => !!g().pendingAttack);
+      mener({}, de, () => !!attaqueEnCours(g()));
       const apresLeTest = g().battle!.acted;
-      if (g().pendingAttack) g().jetAnnuler('attaque');
+      if (attaqueEnCours(g())) g().jetAnnuler('cascade');
       banc.setState({ battle: { ...g().battle!, acted: true } });
       const offerte = actionDePlusOfferte(vif(), g().battle!, g().catalogue);
       g().prendreLActionDePlus();
@@ -1365,9 +1366,6 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       expect([finir(), g().pendingCleave?.attackerId]).toEqual([[], 'monture']);
       g().frapperEnBalayage('nain');
       const vues = mener({ infraction: 'persister' }, de);
-      g().jetLancer('attaque');
-      g().jetValider('attaque');
-      vues.push(...mener({}));
       const portes = vues.map((e) => e.kind).filter((k) => k === 'infraction' || k === 'protection');
       expect([portes, vif('nain').wounds.current < 90, vif().sinPoints ?? 0]).toEqual([tests ? ['protection'] : ['infraction'], true, peche]);
     });
@@ -1433,9 +1431,9 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
           bataille(h, n, a, loin());
           deDeCombat(20);
           g().cliquerLeCombattant('autre', { confirm: true });
-          g().jetRegler('attaque', 'tourbillon', true);
-          g().jetLancer('attaque');
-        }, rejouer: () => g().jetLancer('attaque'), sortir: () => g().jetAnnuler('attaque') },
+          g().jetRegler('cascade', 'tourbillon', true, idDeLAttaque(g()));
+          lancerLAttaque(g());
+        }, rejouer: () => lancerLAttaque(g()), sortir: () => g().jetAnnuler('cascade') },
       ];
       it.each(PORTES.map((o) => [o.nom, o] as const))('%s', (_nom, { poser, rejouer, sortir }) => {
         poser();
@@ -1450,7 +1448,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
         if (kinds()[0] === 'infraction') { avanceEtapeCascade(g, undefined, () => 'renoncer'); banc.avancer(1); }
         sortir();
         mener({ infraction: 'renoncer' });
-        expect([vif().sinPoints ?? 0, vif('nain')?.wounds.current, !!g().pendingCast, !!g().pendingAttack, reste()]).toEqual([0, sauf, false, false, VIDE]);
+        expect([vif().sinPoints ?? 0, vif('nain')?.wounds.current, !!g().pendingCast, !!attaqueEnCours(g()), reste()]).toEqual([0, sauf, false, false, VIDE]);
       });
 
       it.each([['pretre', 0], ['garde', 1]] as const)('le Sort qu’il n’a pas choisi de lancer se résout sans la cible refusée, hors du geste du joueur ; %s', (tenu, tests) => {
@@ -1631,15 +1629,15 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       deDeCombat(20);
       g().cliquerLeCombattant('autre', { confirm: true });
       expect(kinds()).toEqual(['jetDAttaque']);
-      g().jetRegler('attaque', 'tourbillon', true);
+      g().jetRegler('cascade', 'tourbillon', true, idDeLAttaque(g()));
       for (const choix of ['renoncer', 'persister']) {
-        g().jetLancer('attaque');
-        expect([kinds(), g().pendingAttack!.result, vif().fortune]).toEqual([['infraction', 'jetDAttaque'], null, 2]);
+        lancerLAttaque(g());
+        expect([kinds(), attaqueEnCours(g())!.result, vif().fortune]).toEqual([['infraction', 'jetDAttaque'], null, 2]);
         avanceEtapeCascade(g, undefined, () => choix);
         banc.avancer(1);
-        expect([!!g().pendingAttack!.result, vif().fortune]).toEqual(choix === 'renoncer' ? [false, 2] : [true, 1]);
+        expect([!!attaqueEnCours(g())!.result, vif().fortune]).toEqual(choix === 'renoncer' ? [false, 2] : [true, 1]);
       }
-      g().jetValider('attaque');
+      g().jetValider('cascade');
       expect([finir(), vif('nain').wounds.current < 90, vif('autre').wounds.current < 90, vif().sinPoints, reste()]).toEqual([[], true, true, 2, VIDE]);
     });
 

@@ -5,9 +5,11 @@ import type { Dir8 } from '../../geometry/dir8';
 import type { AttackResult, LignesDeDefense, DerivationDeTouche } from '../../engine/combat';
 import type { ReactionDeBouclier } from './test';
 import type { SuiteDeCoup } from './coup';
+import type { PendingBase } from '../rollFlowFactory';
 
-/** Attaque en attente : la modale affiche « Lancer », puis le résultat + Chance. */
-export type PendingAttack = {
+/** L'ATTAQUE DUE, que porte l'étape qui la joue (`CascadeStepMeta.coup`) : ce que l'attaquant déclare avant le dé, puis le
+ *  résultat de son jet. */
+export type AttaqueDue = {
   attackerId: string;
   targetId: string;
   location: HitLocation | null;
@@ -28,16 +30,14 @@ export type PendingAttack = {
    *  résultat (ci-dessous). Un défaut forgé (0, ou une
    *  distance recalculée) ferait dire au résultat une autre Difficulté que le jet d'origine. */
   distanceTiles?: number;
-  /** Relance par Chance déjà effectuée (1 max/Test, LDB 12 l.40). */
-  rerolled?: boolean;
   fromCharge?: boolean; // issue d'une Charge → l'attaque est engagée dès le 1ᵉʳ jet (LDB 15 l.35)
   /** Undo PRÉ-JET d'une Charge (jeu vidéo : annuler un misclic comme on annule un déplacement/une attaque) :
    *  état d'AVANT la charge pour restaurer positions/orientation/Mouvement/Avantage/chargedThisTurn si on
    *  Annule AVANT tout jet (`result === null`). Une fois le dé lancé, la charge est engagée (RAW). Capturé à
-   *  la déclaration de charge (targetingModes), rejoué par `jetAnnuler('attaque')`. */
+   *  la déclaration de charge (targetingModes), rejoué par l'annulation. */
   chargeUndo?: { pos: Record<string, Pt>; facing: Record<string, Dir8>; movedPreAction: boolean; movementUsed: number; advGained: number; gainedAdvBefore: boolean; chargedBefore: boolean; avecAvantageBefore: boolean; visee: Combatant['aiming'] };
   /** PRIX payé à la DÉCLARATION (`AttackOption.cost` : Avantage, Mouvement consommé, et la visée d'avant), rendu par
-   *  `jetAnnuler('attaque')` tant qu'aucun dé n'est lancé. LDB 85 l.387 ; LDB 85 l.314 */
+   *  l'annulation tant qu'aucun dé n'est lancé. LDB 85 l.387 ; LDB 85 l.314 */
   coutPaye?: { advantage: number; movement: number; visee: Combatant['aiming'] };
   /** Attaque d'enchaînement d'un balayage (Frappe Mortelle) : son acquittement fait avancer le `pendingCleave`. */
   cleave?: boolean;
@@ -46,7 +46,7 @@ export type PendingAttack = {
    *  0 DR si le succès est dû au seul bonus. */
   dansLeTas?: boolean;
   /** Tir IMMOBILE (option de tir) : le héros décide de ne pas bouger ce Tour → annule la pénalité −10 « Tir
-   *  en bougeant » (LDB 14 l.70) MAIS consomme son Mouvement (cf. jetValider('attaque')). Proposé seulement s'il
+   *  en bougeant » (LDB 14 l.70) MAIS consomme son Mouvement (`combatSlice.resoudreLeCoup`). Proposé seulement s'il
    *  n'a pas déjà bougé. */
   tirImmobile?: boolean;
   /** Mode de tir « corde séparée » (Lance-harpon, ADE II 02 l.720) : le joueur choisit de tirer sans la
@@ -54,13 +54,8 @@ export type PendingAttack = {
    *  l'Atout Immobilisante, cf. `effectiveWeapon`). Proposé seulement si l'arme tirée porte la capacité
    *  `ItemCapabilities.ropeMode` (arbitrage user « mode de tir choisi », #476). */
   harpoonRopeCut?: boolean;
-  /** Réussite FORCÉE, « Je ne faillirai pas ! » (LDB 17 l.68) : ouvre le choix d'`AttackResult.critLocation`
-   *  sous `CompteDesCritiques.relance`. */
-  forcee?: true;
-  /** Dé FIXÉ par le joueur (option « Dés fixés », `PendingBase.fixed`). */
-  fixed?: boolean;
   /** Tir rapide (talent, LDB 10) : cette attaque est une INTERRUPTION hors de l'ordre (déclarée à
-   *  `pendingRoundStart`, tireur NON-actif). `jetValider('attaque')` applique le tir mais ne fait PAS avancer le
+   *  `pendingRoundStart`, tireur NON-actif). La résolution du coup applique le tir mais ne fait PAS avancer le
    *  tour ; il épuise le tour NORMAL du tireur (`loseNextAction` + `loseNextMovement`). */
   interrupt?: boolean;
   /** « Retenir ses coups » (Aux Armes 07 l.59-61) : déclaré AVANT le jet — maîtriser sans tuer. En
@@ -69,8 +64,6 @@ export type PendingAttack = {
   withhold?: boolean;
   /** La feinte, déclarée AVANT le jet (`feinteDuCoupEnAttente`). CRB 021 l.262 */
   feinte?: boolean;
-  /** Le dé que l'arme impose au tir, déclaré AVANT le jet (`tirImposeEnAttente`, `PendingBase.deImpose`). DPG 34 l.437 */
-  deImpose?: number;
   /** « Empoignade » (LDB 14 l.159) : déclarée AVANT le lancer pour toucher — sur une touche, « au lieu
    *  d'infliger des Dégâts », pose l'Empoignade (les deux) + l'État *Empêtré* (cible), sans Dégâts. MAINS
    *  NUES seulement (cf. `SuiteDeCoup.grapple`). */
@@ -95,7 +88,7 @@ export type PendingAttack = {
   dualSecond?: boolean;
   /** L'id de la manœuvre que joue une attaque GRATUITE de créature de mêlée (Morsure/Attaque caudale/Tentacules/Piétinement — trait ou
    *  Taille d'une créature qu'un héros joue) : ne consomme pas l'Action ; effets onHit propres à la
-   *  manœuvre appliqués à la confirmation (cf. jetValider('attaque')). Plafond par tour : `plafondParTour`. */
+   *  manœuvre appliqués à la confirmation (`combatSlice.resoudreLeCoup`). Plafond par tour : `plafondParTour`. */
   freeManeuverId?: string;
   /** Réaction de Porte-Bouclier déclarée par le défenseur SURFACÉ (`AA 13 l.84`) : la fenêtre de défense
    *  la rend ici avec le résultat opposé, et la résolution du coup (`combatSlice.resoudreLeCoup`) la verse dans la
@@ -113,7 +106,7 @@ export type PendingAttack = {
    *  directe « primaire » ni Critique par victime ; `targetId` n'est que la cible-REPÈRE de la bande de
    *  portée/du DR (l'ennemi le plus proche de l'impact). Absent → tir direct (STRICTEMENT inchangé). */
   center?: Pt;
-  /** Marqueur de pilonnage indirect (cf. `center`) — `jetValider('attaque')` résout l'aire au lieu d'une touche directe. */
+  /** Marqueur de pilonnage indirect (cf. `center`) — la résolution du coup frappe l'aire au lieu d'une touche directe. */
   siege?: boolean;
 } & (
   /** Déclarée, sans jet. */
@@ -123,11 +116,14 @@ export type PendingAttack = {
    *  LDB 14 l.79, l.184 ; CRB 024 l.31. `passe` : ce qui a admis le jet. */
   | { result: AttackResult; defenseEnv: LignesDeDefense; passe: LaissezPasser }
 );
+/** L'attaque que joue une étape, avec ce que ses influences y ont fait : DÉRIVÉE de l'étape (`etapeDAttaque.attaqueDeLEtape`),
+ *  jamais rangée. */
+export type AttaqueEnCours = AttaqueDue & PendingBase;
 /** L'attaque dont le jet est tombé. */
-export type AttaqueJetee = PendingAttack & { result: AttackResult };
+export type AttaqueJetee = AttaqueEnCours & { result: AttackResult };
 /** Pilonnage INDIRECT EN COURS (« viser une case », AA 10 l.169/171) : une pièce indirecte SERVIE attend le
  *  POINT D'IMPACT au sol — placeur de zone PARTAGÉ (`placingZoneOf` source 'siege', même gabarit que les
- *  sorts de zone). Le clic-case → `poserLePointDImpact` ouvre la modale de tir (`pendingAttack` siège). */
+ *  sorts de zone). Le clic-case → `poserLePointDImpact` ouvre la fenêtre du tir. */
 export interface PendingSiegeAim {
   gunnerId: string;
   /** uid de l'arme de la pièce servie (canon ÉPINGLÉ) — re-dérivée par `firedWeapon` à la résolution. */
@@ -142,8 +138,8 @@ export interface PendingSiegeAim {
  *  celles qu'il vient de poser qui attend la sienne. LDB 47 l.160 ; LDB 48 l.100 */
 export interface PendingZoneADeplacer { casterId: string; spellId: string; zoneId?: string }
 /** Balayage en attente (Frappe Mortelle d'un HÉROS plus grand, LDB 14 l.9 / 85 l.299) : après une
- *  touche de mêlée, le joueur enchaîne sur d'autres adversaires adjacents (jusqu'à BCC), via le flux
- *  `pendingAttack` standard. `count` = enchaînements déjà résolus ; `hitIds` = cibles déjà frappées ce balayage. */
+ *  touche de mêlée, le joueur enchaîne sur d'autres adversaires adjacents (jusqu'à BCC), par une
+ *  attaque de plein droit. `count` = enchaînements déjà résolus ; `hitIds` = cibles déjà frappées ce balayage. */
 export interface PendingCleave {
   attackerId: string;
   hitIds: string[];

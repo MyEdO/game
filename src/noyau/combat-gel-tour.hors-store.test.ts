@@ -12,6 +12,7 @@ import { startCascade } from './cascade';
 import { idDansLaSequence } from './rollSeam';
 import { pickActiveModalKey } from './modalArbiter';
 import { hoteOrphelin, PENDING_BY_JET, type HostJet } from './slotsDeJet';
+import { attaqueOrpheline } from './etapeDAttaque';
 import type { CascadeStep } from './pendings/cascade';
 import { setCadence } from '../engine/cadence';
 import { testScene } from '../scenes/test-fixture';
@@ -22,6 +23,7 @@ import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaquePosee } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -58,7 +60,7 @@ function setup() {
   } as unknown as BattleState;
   banc.setState({
     battle, mode: 'battle', scene: testScene(), party: [hero],
-    pendingAttack: null, pendingCascade: null, suspendedCascades: [],
+    pendingCascade: null, suspendedCascades: [],
     net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
   } as never);
   return { enemy, hero };
@@ -146,7 +148,7 @@ function setupTaille() {
   } as unknown as BattleState;
   banc.setState({
     battle, mode: 'battle', scene: testScene(), party: [h1, h2],
-    pendingAttack: null, pendingCascade: null, suspendedCascades: [],
+    pendingCascade: null, suspendedCascades: [],
     net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
   } as never);
   return { enemy, h1, h2 };
@@ -169,7 +171,7 @@ function setupRiposte() {
   } as unknown as BattleState;
   banc.setState({
     battle, mode: 'battle', scene: testScene(), party: [hero],
-    pendingAttack: null, pendingCascade: null, suspendedCascades: [],
+    pendingCascade: null, suspendedCascades: [],
     net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
   } as never);
   return { enemy, hero };
@@ -302,14 +304,13 @@ describe('#1852 — la file des gratuites S’ARRÊTE à la première fenêtre o
 });
 
 describe('#1852 — hôte ORPHELIN : le prédicat est TOTAL, et le curseur ne s’y pose jamais', () => {
-  const JETS: HostJet[] = ['attaque', 'incantation'];
+  const JETS: HostJet[] = ['incantation'];
 
   // Le prédicat dit « cette étape a de quoi rendre un corps » : il doit couvrir TOUTES les causes de
   // `null` du hook de props du jet (`useXJetProps`), slot ET acteurs, sinon le renderer inconditionnel
   // de `CascadeModal` rend `{...null!}` — un crash, pas une fenêtre vide.
   const battleDe = (...ids: string[]) => ({ combatants: ids.map((id) => ({ id })) } as never);
   const ETAT_COMPLET: Record<HostJet, Record<string, unknown>> = {
-    attaque: { battle: battleDe('a', 'h'), pendingAttack: { attackerId: 'a', targetId: 'h' } },
     incantation: { pendingCast: {} },
   };
   const etape = (jet: HostJet): CascadeStep =>
@@ -324,12 +325,15 @@ describe('#1852 — hôte ORPHELIN : le prédicat est TOTAL, et le curseur ne s�
   });
 
   it('2ᵉ cause de `null` du hook : l’ACTEUR a quitté le `battle` ⇒ orphelin', () => {
-    expect(hoteOrphelin({ ...ETAT_COMPLET.attaque, battle: battleDe('personne') } as never, etape('attaque')), 'sans acteur').toBe(true);
-    expect(hoteOrphelin({ ...ETAT_COMPLET.attaque, battle: null } as never, etape('attaque')), 'hors combat').toBe(true);
+    const attaque = attaquePosee({ attackerId: 'a', targetId: 'h' } as never).pendingCascade.participants[0];
+    expect(attaqueOrpheline({ battle: battleDe('a', 'h') }, attaque), 'attaque complète').toBe(false);
+    expect(attaqueOrpheline({ battle: battleDe('personne') }, attaque), 'sans acteur').toBe(true);
+    expect(attaqueOrpheline({ battle: null }, attaque), 'hors combat').toBe(true);
+    expect(attaqueOrpheline({ battle: null }, { ...attaque, committed: true }), 'validée').toBe(false);
   });
 
   it('une étape déjà VALIDÉE (`committed`) n’est jamais orpheline : elle a rendu sa donnée', () => {
-    expect(hoteOrphelin({}, { id: 'd', kind: cleDeFixture('k'), jet: 'attaque', actorId: 'h', committed: true })).toBe(false);
+    expect(hoteOrphelin({}, { id: 'd', kind: cleDeFixture('k'), jet: 'incantation', actorId: 'h', committed: true })).toBe(false);
   });
 
   it('une étape SANS jet n’est jamais orpheline (affichage, choix, bande)', () => {
@@ -343,7 +347,7 @@ describe('#1852 — hôte ORPHELIN : le prédicat est TOTAL, et le curseur ne s�
     banc.setState({
       pendingCascade: cascadeDeTest([
         { id: 'affichage', kind: cleDeFixture('display'), actorId: 'h', label: fixtureText('X') },
-        { id: 'attaque-jet-1', kind: 'jetDAttaque', jet: 'attaque', actorId: 'h' }, // ORPHELINE : aucun pendingAttack
+        { id: 'attaque-jet-1', kind: 'jetDAttaque', actorId: 'h' }, // ORPHELINE : ni coup, ni enchaînement
       ], { title: 'Défense', purpose: 'combat' }),
     });
     expect(() => banc.getState().jetValider('cascade')).toThrow(/orphelin/);

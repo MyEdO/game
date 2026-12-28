@@ -1,7 +1,6 @@
 /**
  * LE COUP OPPOSÉ : la défense que joue une étape de la cascade (`CascadeStepMeta.defense`), son arme de parade, sa Compétence
- * substituée, et l'issue qu'elle donne au coup contre le jet d'attaque figé. Rien ici ne tire de dé hors du rejet d'un jet
- * figé (`rejeter`). LDB 13 l.123, l.161-167 ; LDB 12 l.160
+ * substituée, et l'issue qu'elle donne au coup contre le jet d'attaque figé. LDB 13 l.123, l.161-167 ; LDB 12 l.160
  */
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -23,39 +22,29 @@ import {
 import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import { porteeDeTir } from '../../engine/items/munitions';
 import type { TestDesigne } from '../../engine/skills';
-import { bumpSL, cibleDe, estJete, jeterLeTest, relancer, sommeDesDRComptes, type JetDeTest, type JetPose, type TestResult } from '../../engine/tests';
+import { bumpSL, estJete, sommeDesDRComptes, type TestResult } from '../../engine/tests';
 import { sommeDesModificateursDR, type Combatant, type Weapon } from '../../engine/types';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { garanti } from '../../lib/garanti';
 import { defenseDuPilote } from '../airVoyageFlow';
-import { battleRng } from '../battleRng';
-import { etapesDeLaFenetre, idDeLEtapeEnValidation } from '../cascade';
+import { etapeEnAttente } from '../cascade';
 import type { Jeu } from '../etat';
 import { designeGaranti } from '../ligneDeJet';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { porteurParId } from '../monde/combatants';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import type { PendingAttack } from '../pendings/attaque';
+import type { AttaqueDue } from '../pendings/attaque';
 import type { CascadeStep } from '../pendings/cascade';
 import type { DefenseDue, DefenseEnCours } from '../pendings/defense';
 import { provenanceDuCoup } from '../planDeNavire';
+import { rejeter } from '../rollSeam';
 import { bouclierDuBinomeEnJeu } from './surnombre';
 
 type Partie = Jeu & Partial<CatalogueDeLaPartie>;
 type LectureDuCoup = Pick<Jeu, 'scene' | 'battle' | 'facing' | 'campaignNarratif'> & Partial<CatalogueDeLaPartie>;
 
-/** L'étape qui joue une défense, à jouer ou jetée, que rien n'a validée : dans la séquence ouverte, une séquence parquée, ou
- *  poussée par l'étape en cours de validation. Celle-ci ne l'est plus : son coup se porte. */
-export function etapeDeLaDefense(s: Pick<Jeu, 'pendingCascade' | 'suspendedCascades'>): CascadeStep | null {
-  const { pendingCascade, suspendedCascades } = s;
-  const validee = idDeLEtapeEnValidation();
-  const aJouer = [
-    ...(pendingCascade ? pendingCascade.participants.slice(pendingCascade.cursor) : []),
-    ...etapesDeLaFenetre(),
-    ...suspendedCascades.flatMap((pc) => pc.participants.slice(pc.cursor)),
-  ];
-  return aJouer.find((st) => st.meta?.defense && !st.committed && st.id !== validee) ?? null;
-}
+/** L'étape qui attend de jouer une défense (`etapeEnAttente`). */
+export const etapeDeLaDefense = (s: Pick<Jeu, 'pendingCascade' | 'suspendedCascades'>): CascadeStep | null => etapeEnAttente(s, (st) => !!st.meta?.defense);
 
 /** La défense en cours (`etapeDeLaDefense`), lue de son étape ; `null` : aucune. PUR. */
 export function defenseEnCours(s: Partie): DefenseEnCours | null {
@@ -114,10 +103,6 @@ export function coupSansOpposition(s: LectureDuCoup, attacker: Combatant, defend
   return attaqueSansOpposition(attacker, defender, p.weapon, p.atk, portee, { fige: p.critLocation, ...provenanceDuCoup(s, attacker, defender), catalogue: cat }, p.location ?? undefined, !!(p.withhold || s.battle?.coupsRetenus), p.atkCompo, p.dmgProxy);
 }
 
-/** Le jet posé `t` rejeté pour `jet`, sur la même cible. LDB 12 l.40 */
-export const rejeter = (jet: JetDeTest, t: JetPose & Pick<TestResult, 'base'>, cat: Catalogue): TestResult =>
-  relancer(() => jeterLeTest(jet, cibleDe({ ...t, drDAvantage: undefined }), battleRng(), t.base, undefined, cat));
-
 /** Le coup de l'attaque figée de `p` contre `defender`, qu'aucune défense n'oppose : le jet tel qu'il est tombé. LDB 14 l.40 ;
  *  LDB 16 l.113 */
 export function coupNonOppose(s: LectureDuCoup, attacker: Combatant, defender: Combatant, p: DefenseDue): AttackResult {
@@ -128,7 +113,7 @@ export function coupNonOppose(s: LectureDuCoup, attacker: Combatant, defender: C
 }
 
 /** La portée du tir de `attaquant` sur `cible` à l'arme `arme`, à la distance figée par `p`. CRB 036 l.183 */
-export const porteeDuCoup = (s: Pick<Jeu, 'scene' | 'campaignNarratif'>, attaquant: Combatant, cible: Combatant, p: Pick<PendingAttack, 'distanceTiles'>, arme: Weapon, cat: Catalogue): ReturnType<typeof porteeDuTir> =>
+export const porteeDuCoup = (s: Pick<Jeu, 'scene' | 'campaignNarratif'>, attaquant: Combatant, cible: Combatant, p: Pick<AttaqueDue, 'distanceTiles'>, arme: Weapon, cat: Catalogue): ReturnType<typeof porteeDuTir> =>
   porteeDuTir(p.distanceTiles, porteeDeTir(objetDuNarratif(s.campaignNarratif, cat), attaquant, arme, cat), sceneMetresPerTile(s.scene), attaquant, cible, cat, reglesIgnorees(attaquant, arme, cat));
 
 /** L'attaquant a-t-il dépensé « Je ne faillirai pas ! » sur l'attaque figée de `p` ? Seule l'attaque pilotée le porte. LDB 17 l.68 */

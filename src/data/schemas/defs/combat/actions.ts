@@ -117,7 +117,7 @@ const champs = {
   /** L'action ARME son `mode` : il s'écrit dans `battle.action` (mode à bouton). */
   armed: z.literal(true).optional(),
   /** POSTURE de tir pré-armée basculée par cette action (`BattleState.stances`, champ du
-   *  `PendingAttack` qu'elle pré-remplit) — exigée par le verbe `basculerLaPosture`. */
+   *  `AttaqueDue` qu'elle pré-remplit) — exigée par le verbe `basculerLaPosture`. */
   stance: z.enum(['tirImmobile', 'dansLeTas']).optional(),
   /** Le mode de touche basculé par cette action (`Combatant.modeDeTouche`), exigé par le verbe `basculerLeModeDeTouche`. */
   modeDeTouche: modeDeToucheSchema.optional(),

@@ -35,6 +35,8 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const BANC = { id: idDeFixture('station', 'banc-de-test') };
 const SOURCE = { book: 'LDB', page: 0 };
@@ -71,13 +73,13 @@ describe('frapper un objet inanimé', () => {
     poser(banc, [h, { ...CIBLES[cible](), kind: 'ennemi', pos: { x: 5, y: 5 }, ...(allure ? { conduite: { allure } } : {}) }], 'h');
     cliquerSurLeCombattant(g, 'cible', { confirm: true });
   }
-  const viser = () => g().jetRegler('attaque', 'localisation', garanti(lieuxVisables(lu('cible'), cat())[0].emplacement, 'cible', 'emplacement'));
+  const viser = () => g().jetRegler('cascade', 'localisation', garanti(lieuxVisables(lu('cible'), cat())[0].emplacement, 'cible', 'emplacement'), idDeLAttaque(g()));
   const vue = () => garanti(fenetreDAttaque(g()), 'attaque', 'fenêtre');
   const aJeter = (): number => { const { jet } = vue(); return garanti(jet && 'pending' in jet ? jet.pending.target : undefined, 'attaque', 'cible du jet'); };
   /** Le coup, son d100 à `d100`. */
   function jeter(d100: number) {
-    lesDesA(5, d100, () => { g().jetLancer('attaque'); });
-    return garanti(g().pendingAttack?.result, 'attaque', 'résultat');
+    lesDesA(5, d100, () => { lancerLAttaque(g()); });
+    return garanti(attaqueEnCours(g())?.result, 'attaque', 'résultat');
   }
 
   it.each(['mur', 'porte', 'engin', 'navire', 'charrette', 'carriole'])('%s à l’arrêt : le jet raté touche, sans Coup critique ni DR perdu', (cible) => {
@@ -185,9 +187,9 @@ describe('le conducteur attaqué en mêlée', () => {
     cliquerSurLeCombattant(g, id, { confirm: true });
     if (g().pendingMountTarget) g().fenetreChoisir('cibleDeMonture', 'cible', id);
     const annoncee = JSON.stringify(fenetreDAttaque(g())!.defense).includes('conduite-d-attelage');
-    expect(g().pendingAttack!.targetId).toBe(id);
-    lesDesA(5, 30, () => { g().jetLancer('attaque'); });
-    const d = g().pendingAttack!.result!.defenderDetail;
+    expect(attaqueEnCours(g())!.targetId).toBe(id);
+    lesDesA(5, 30, () => { lancerLAttaque(g()); });
+    const d = attaqueEnCours(g())!.result!.defenderDetail;
     expect(annoncee, 'annoncée comme elle se jette').toBe(d?.competenceSubstituee !== undefined);
     return d?.competenceSubstituee?.id ?? d?.mode;
   }
@@ -213,7 +215,7 @@ describe('le conducteur attaqué en mêlée', () => {
     aLui('adversaire');
     cliquerSurLeCombattant(g, hero(), { confirm: true });
     if (g().pendingMountTarget) g().fenetreChoisir('cibleDeMonture', 'cible', hero());
-    lesDesA(5, 20, () => { g().jetLancer('attaque'); g().jetValider('attaque'); });
+    lesDesA(5, 20, () => { lancerLAttaque(g()); g().jetValider('cascade'); });
     const f = garanti(fenetreDeDefense(g()), 'défense', 'fenêtre');
     expect(f.reaction!.options.map((o) => o.valeur).includes('substituee:conduite-d-attelage')).toBe(offerte);
     expect(f.reaction!.choisie === 'substituee:conduite-d-attelage').toBe(offerte);

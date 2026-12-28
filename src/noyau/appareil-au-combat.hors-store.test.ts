@@ -37,6 +37,8 @@ import { translaterFormation } from './monde/shipPostes';
 import { spawnEnemy } from './monde/spawn';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { decalage } from './translationDeLaScene';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const COQUE = 'enemy-e-0', PILOTE = 'enemy-e-1', SERVANT = 'enemy-e-2', VOISIN = 'enemy-e-3';
 const PILOTAGE = 60;
@@ -256,9 +258,9 @@ describe('mener un appareil au combat', () => {
     expect(g().battle!.movementUsed).toBeGreaterThan(0);
     expect(g().battle!.crewActed, 'le pilote garde son Action : seule la coque est inscrite').toEqual({ [COQUE]: [COQUE] });
     cliquerSurLeCombattant(banc.getState, PILOTE, { confirm: true });
-    expect(g().pendingAttack).toMatchObject({ attackerId: id, targetId: PILOTE });
-    lesDesA(1, 99, () => { g().jetLancer('attaque'); g().jetValider('attaque'); draineCascade(banc.getState); });
-    expect([g().pendingAttack, g().battle!.acted]).toEqual([null, true]);
+    expect(attaqueEnCours(g())).toMatchObject({ attackerId: id, targetId: PILOTE });
+    lesDesA(1, 99, () => { lancerLAttaque(g()); g().jetValider('cascade'); draineCascade(banc.getState); });
+    expect([attaqueEnCours(g()), g().battle!.acted]).toEqual([null, true]);
     aLui(id);
     g().manoeuvrerLeNavire(id);
     expect([g().refus?.raison, g().pendingShipManeuver]).toEqual([{ motif: 'appareilDejaManoeuvre', qui: 'Appareil' }, null]);
@@ -479,9 +481,9 @@ describe('la mêlée contre un appareil', () => {
     aLui(qui);
     cliquerSurLeCombattant(banc.getState, COQUE, { confirm: true });
     if (g().pendingMountTarget) g().fenetreChoisir('cibleDeMonture', 'cible', COQUE);
-    g().jetLancer('attaque');
-    g().jetImposerLeResultat('attaque', jet);
-    return g().pendingAttack!.result!;
+    lancerLAttaque(g());
+    g().jetImposerLeResultat('cascade', jet, idDeLAttaque(g()));
+    return attaqueEnCours(g())!.result!;
   };
   const auPied = (vehicule: string, altitude?: number) => { lancer({ vehicule, altitude }); heros().pos = { ...lu(COQUE).pos!, x: lu(COQUE).pos!.x - 1 }; };
   const immobile = expect.objectContaining({ label: 'Défenseur immobile (−10 DR)', dr: 10 });
@@ -508,7 +510,7 @@ describe('la mêlée contre un appareil', () => {
     const intrus = lu(PILOTE);
     aLui(PILOTE);
     cliquerSurLeCombattant(banc.getState, COQUE, { confirm: true });
-    expect([g().pendingAttack, g().pendingMountTarget]).toEqual([null, null]);
+    expect([attaqueEnCours(g()), g().pendingMountTarget]).toEqual([null, null]);
     lancer({ altitude: 60 });
     const soldat = heros();
     Object.assign(soldat, { pos: { ...lu(COQUE).pos! }, station: intrus.station });
