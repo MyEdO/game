@@ -9,6 +9,8 @@ import type { IssueDeRencontre, RencontreClose } from '../../../src/hote/rencont
 import type { SemaineAPreparer } from '../../../src/hote/semaine';
 import { type JeuQuiRelitSesSauvegardes, avisDesRetraits } from '../../../src/hote/sauvegardes';
 import type { Stockage, avecLaMemoire } from '../../../src/lib/stockage';
+import type { RosterDuJeu } from '../../../src/hote/roster';
+import { musique } from '../musique';
 import type { dessinsDeLaPage, installerLaPage } from '../page';
 import type { MotsDesCommandes } from '../../kit/commandes';
 import type { SujetDeConversation, marcheEnScene } from '../../../src/hote/enScene';
@@ -31,11 +33,12 @@ export const EN_MEMOIRE = 'Sauvegarde en mémoire uniquement, jusqu’au recharg
 /** Le geste qui rend le groupe à sa route. */
 export const REPARTIR = 'Reprendre la route';
 
-/** D'où la page ouvre la partie du groupe, et où sa sortie ramène : son libellé, et ce que la composition du groupe en dit. */
+/** D'où la page ouvre la partie du groupe, et où sa sortie ramène : son libellé, son nom au menu de pause, et ce que la composition du groupe en dit. */
 export const SORTIES = {
-  carte: { libelle: 'Retour à la carte', aide: 'Réunissez jusqu’à quatre héros. Cette partie distincte commence sur la carte initiale et conserve votre observation.' },
-  titre: { libelle: 'Écran titre', aide: 'Réunissez jusqu’à quatre héros : créez-les, ou recrutez-les parmi les voyageurs de la salle.' },
-  enLigne: { libelle: t('ecran.table.retour'), aide: '' },
+  carte: { libelle: 'Retour à la carte', auMenu: 'Revenir à la carte', aide: 'Réunissez jusqu’à quatre héros. Cette partie distincte commence sur la carte initiale et conserve votre observation.' },
+  titre: { libelle: 'Écran titre', auMenu: 'Revenir à l’écran titre', aide: 'Réunissez jusqu’à quatre héros : créez-les, ou recrutez-les parmi les voyageurs de la salle.' },
+  essai: { libelle: 'Retour à l’éditeur', auMenu: 'Revenir à l’éditeur', aide: '' },
+  enLigne: { libelle: t('ecran.table.retour'), auMenu: t('ecran.table.retour'), aide: '' },
 };
 
 /** Rend la main à la page, ou lui remet la partie `autre` à ouvrir à la place de celle-ci. */
@@ -85,6 +88,8 @@ export interface Campagne {
   page: AbortSignal;
   commandes: MotsDesCommandes | null;
   promenade?: Promenade;
+  /** Où le jeu garde les personnages du joueur, d'une partie à l'autre. */
+  roster?: RosterDuJeu;
   /** Un jeu qui se joue en scène y met ses combats, leur pause réglant ces règles. */
   reglesEnScene?: JeuQuiRelitSesSauvegardes['composition']['regles'];
   motDuRetour: string;
@@ -195,9 +200,9 @@ interface Page extends Pick<ReturnType<typeof monterLaGestion>, 'afficher' | 'br
 export type Seance = Campagne & EtatDeSeance & Page;
 
 /** L'état d'une séance à l'ouverture de `lancement`. */
-export function etatDeDepart(campagne: PartieDeCampagne, projet: JeuQuiRelitSesSauvegardes, stockage: Stockage | null, lancement: LancementDePartie, retour: Retour, sortie: Sortie, tableEnLigne?: TableDeLaSession): EtatDeSeance {
+export function etatDeDepart({ campagne, projet, stockage, roster }: Campagne, lancement: LancementDePartie, retour: Retour, sortie: Sortie, tableEnLigne?: TableDeLaSession): EtatDeSeance {
   const { depart, reprise } = lancement;
-  const joueur = ouvrirLaPartieJoueur(campagne, lancement);
+  const joueur = ouvrirLaPartieJoueur(campagne, lancement, roster);
   const { o } = joueur;
   const etat = o.partie.etat();
   const bilanDu = !!reprise && tableEnLigne?.sorte === 'semaine' && etat.tourDeCampagne!.numero > 1;
@@ -245,6 +250,7 @@ export const quitter = (seance: Seance) => {
   seance.retour();
 };
 export const fermer = (seance: Seance) => {
+  musique.jouer(null);
   seance.balade?.controle.fermer();
   seance.semaine?.page.fermer();
   seance.afficher({ type: 'repos', refus: null });

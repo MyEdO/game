@@ -15,11 +15,13 @@ export function monterLEditeur(page: HTMLElement, lu: { id: string }, depot: Dep
   const ouverte = editionDuDepot(lu, depot.manifeste, calques.gardes(lu.id));
   if (!ouverte.ok) throw new Error(ouverte.refus);
   let { session } = ouverte;
-  installerLaPage();
-  monterLEditeurDuPlateau(page, session, {
+  const poser = installerLaPage();
+  const plateau = page.appendChild(document.createElement('div'));
+  monterLEditeurDuPlateau(plateau, session, {
     dessins: dessinsSansPartie(), calques, chapitre: depot.chapitre,
     quandEdite: (s) => { session = s; },
     enregistrer: (s) => enregistrerAuDepot(s, depot),
+    tester: async (s) => (await import('./essai')).jouerLEssai(page, plateau, s, poser),
   });
   addEventListener('beforeunload', (ev) => { if (refusDEnregistrer(session) === null) ev.preventDefault(); });
 }

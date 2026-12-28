@@ -23,6 +23,8 @@ import { AUTO_SLOT, HALTE_SLOT, ecrireLaSauvegarde, lireLaSauvegarde } from '../
 import { jouerSansLeJoueur, preparerLaSemaine } from '../../../src/hote/semaine';
 import { semaineNeuve } from '../../../src/hote/bilanDeLaSemaine';
 import { combatOuvert, ouvrirLeCombat } from '../ecranDeCombat';
+import { musiqueDeLaTable } from '../../../src/hote/musique';
+import { musique } from '../musique';
 import { apresLaPeinture, dessinsDeLaPage } from '../page';
 import { rendre } from './rendu';
 import { affaireEnAttente, partieFinie } from '../../../src/hote/tour';
@@ -149,6 +151,7 @@ const jouerLAffaire = function* (seance: Seance): Generator<void, void> {
   seance.section.removeAttribute('aria-busy');
   seance.grandeScene.cacher();
   seance.voile.lever();
+  musique.jouer(musiqueDeLaTable(derivee));
   ouvrirLeCombat(seance.combat, { vie: seance.vie, enScene: seance.reglesEnScene, partie: derivee, dessins: dessinsDeLaPage(() => derivee.partie.etat()), stockage: seance.stockage, recus, fin: ({ issue }) => seance.voile.couvrir(() => tenter(seance, () => {
     if (!seance.tableEnLigne?.rendue) return poserLeCoup(seance, clore(issue, seance.panneau));
     seance.ailleurs = true;
@@ -183,6 +186,7 @@ const jouer = (seance: Seance, agir: () => void) => {
       seance.balade?.controle.fermer();
       seance.grandeScene.cacher();
       seance.voile.lever();
+      musique.jouer(musiqueDeLaTable(table(seance)));
       ouvrirLeCombat(seance.combat, { vie: seance.vie, enScene: seance.reglesEnScene, partie: table(seance), dessins: seance.dessins, stockage: seance.stockage, recus: [], fin: (f) => seance.voile.couvrir(() => tenter(seance, () => dire(seance, lignesSuivantes(table(seance), f.journal)))) });
     }
     if (combatOuvert()) return;

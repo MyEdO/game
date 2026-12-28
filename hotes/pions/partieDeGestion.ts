@@ -13,6 +13,7 @@ import { graineDEntropie } from '../../src/hote/entropie';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { fenetreDuCombat } from '../../src/hote/fenetreDeCombat';
 import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
+import { rosterAMontrer } from '../../src/hote/roster';
 import type { TitreDuJeu } from '../../src/hote/accueil';
 import type { AnySlot, JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
@@ -44,7 +45,7 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: Ges
   const disposition = !panneau ? fenetre?.disposition : undefined;
   const lieu = !!etat.interlude && fenetre?.disposition === 'interlude';
   const projection = projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE);
-  const zones = zonesDeLEcran(etat, projection, fenetre, panneau, null, []);
+  const zones = zonesDeLEcran(etat, projection, fenetre, panneau, o.roster ? rosterAMontrer(o.roster, etat) : null, []);
   if (etat.interlude) {
     zones['exploration.gestes'] = [];
     zones['groupe.gestes'] = [];

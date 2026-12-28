@@ -121,7 +121,7 @@ export const rouvrir = (seance: Seance, demande: ReturnType<typeof coeurARouvrir
   if ('refus' in demande) throw new Error(demande.refus);
   seance.balade?.controle.fermer();
   seance.o.partie.fermer();
-  seance.joueur = ouvrirLaPartieJoueur(seance.campagne, { depart: seance.depart, graine: demande.graine, coeur, factions: faction === undefined ? undefined : [faction] });
+  seance.joueur = ouvrirLaPartieJoueur(seance.campagne, { depart: seance.depart, graine: demande.graine, coeur, factions: faction === undefined ? undefined : [faction] }, seance.roster);
   ({ o: seance.o } = seance.joueur);
   seance.panneau = null;
   seance.journal.length = seance.enVisite.length = 0;

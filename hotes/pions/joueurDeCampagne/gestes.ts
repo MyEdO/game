@@ -5,6 +5,11 @@ import { composer, consulter, laisser, marcher, ordonnerLeGroupe, prendreLaRoute
 import { rendre } from './rendu';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { calculer, commencerLaSemaine, ordonner, ouvrirLaSemaine, poserLeCoup, prendre, repartir, resoudre, tenter } from './tour';
+import { musique } from '../musique';
+import { choisirUnFichier, enregistrerLeFichier, FICHIER_REFUSE } from '../../kit/fichier';
+import { fichierDuHeros, importerAuRoster } from '../../../src/hote/roster';
+import { depuisBase64 } from '../../../src/lib/base64';
+import { garanti } from '../../../src/lib/garanti';
 import { jouerLeJeu, jouerLeReglage } from '../../../src/hote/jouerLeJeu';
 import { coeurARouvrir, factionARouvrir } from '../../../src/hote/groupe';
 import { combatOuvert } from '../ecranDeCombat';
@@ -16,8 +21,21 @@ import type { OngletDeFiche } from '../../kit/ficheDeScene';
 import type { ChoixDuPersonnage } from '../../../src/hote/herosPrets';
 import { presserDevant } from '../touches';
 
+/** Le personnage que le joueur prend d'un fichier, ou qu'il y garde. MyEdO/game#5004 */
+const importer = (seance: Seance) => choisirUnFichier('.json', (contenu) => {
+  if (contenu) tenter(seance, () => {
+    const roster = seance.o.roster!, lu = importerAuRoster(roster.de, etat(seance).catalogue, new TextDecoder().decode(depuisBase64(contenu)));
+    if ('refus' in lu) throw new Error(lu.refus);
+    roster.avis = lu.avis;
+  });
+}, seance.vie);
+const exporter = (seance: Seance, id: string) => {
+  const { nom, texte } = garanti(fichierDuHeros(seance.o.roster!.de, etat(seance).catalogue, id), id, 'héros du roster');
+  void enregistrerLeFichier(nom, new Blob([texte], { type: 'application/json' })).then((fait) => { if (!fait) tenter(seance, () => { throw new Error(FICHIER_REFUSE); }); });
+};
 /** Joue le geste `jeu` d'un élément de la page. */
-const jouerLeGeste = (seance: Seance, jeu: Jeu) => ('quitter' in jeu ? laisser(seance) : seance.semaine && !seance.panneau && !seance.semaine.page.lancee() && seance.semaine.page.prendre(jeu, seance.semaine.choisis) ? rendre(seance) : 'type' in jeu && jeu.type === NOM_DE_VERBE.cliquerLaCase ? marcher(seance, ...(jeu.args as [Parameters<typeof marcher>[1], string?]))
+const jouerLeGeste = (seance: Seance, jeu: Jeu) => ('quitter' in jeu ? laisser(seance)
+  : 'roster' in jeu && 'importer' in jeu.roster ? importer(seance) : 'roster' in jeu && 'exporter' in jeu.roster ? exporter(seance, jeu.roster.exporter) : seance.semaine && !seance.panneau && !seance.semaine.page.lancee() && seance.semaine.page.prendre(jeu, seance.semaine.choisis) ? rendre(seance) : 'type' in jeu && jeu.type === NOM_DE_VERBE.cliquerLaCase ? marcher(seance, ...(jeu.args as [Parameters<typeof marcher>[1], string?]))
   : auJourLeJour(seance) && 'type' in jeu && jeu.type === NOM_DE_VERBE.fenetreValider && etat(seance).preparation ? prendreLaRoute(seance, () => poserLeCoup(seance, jouerLeJeu(table(seance), jeu, seance.panneau)))
   : seJoueEnScene(seance) && !auJourLeJour(seance) && 'type' in jeu && jeu.type === NOM_DE_VERBE.ordonner ? ordonnerLeGroupe(seance, () => poserLeCoup(seance, jouerLeJeu(seance.o, jeu, seance.panneau))) : tenter(seance, () => {
   if ('coeur' in jeu) return rouvrir(seance, coeurARouvrir(etat(seance), jeu.coeur), jeu.coeur, seance.joueur.faction() ?? undefined);
@@ -43,6 +61,7 @@ const jouerLeGeste = (seance: Seance, jeu: Jeu) => ('quitter' in jeu ? laisser(s
 const jouerLeReglageDuMenu = (seance: Seance, reglage: Parameters<typeof jouerLeReglage>[2]) => tenter(seance, () => {
   const reprise = jouerLeReglage(table(seance), seance.stockage, reglage, seance.panneau);
   if (reprise) poserLeCoup(seance, reprise);
+  musique.reaccorder();
 });
 /** La page elle-même : la promenade, le départ, la fermeture. Rend `true` si le clic y a servi. */
 const cliquerLaPage = (seance: Seance, cible: Element): boolean => {

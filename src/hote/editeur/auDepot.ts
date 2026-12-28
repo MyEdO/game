@@ -14,7 +14,7 @@ export interface DepotDesProjets extends Pick<Depot, 'manifeste' | 'chapitre'> {
 export function editionDuDepot(lu: unknown, manifeste: Depot['manifeste'], gardes: unknown): { ok: true; session: SessionDEdition } | { ok: false; refus: string } {
   const catalogue = composerLeJeu({ regles: {} });
   const passe = projetDuDepot(lu, catalogue);
-  return passe.ok ? { ok: true, session: ouvrirLEdition(passe.valeur, { manifeste, gardes, duDepot: true }, catalogue) } : passe;
+  return passe.ok ? { ok: true, session: ouvrirLEdition(passe.valeur, { manifeste, gardes, duDepot: true, tester: true }, catalogue) } : passe;
 }
 
 /** Écrit au dépôt `depot` le projet édité de la session `s` ; rend pourquoi il ne s'écrit pas, `null` s'il s'écrit. */

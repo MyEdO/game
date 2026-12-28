@@ -51,7 +51,7 @@ import {
   type NomDeVisuel,
 } from './effets';
 import { MARQUES, poserLesMarques, type MarqueAPeindre, type NomDeMarque } from './etats';
-import { lecteurDeSons, varianteDuSon, type Son } from './sons';
+import { lecteurDeMusique, lecteurDeSons, varianteDuSon, type Son } from './sons';
 import { BUSTES } from './bustes';
 import { ecu } from './ecu';
 import { figureEnScene } from './figuresEnScene';
@@ -408,10 +408,18 @@ const SONS: Record<string, Son> = {
   sort: { id: 'sort', fichiers: ['sort.ogg'], volume: 0.8, canal: 'effets' },
   hurlement: { id: 'hurlement', fichiers: ['hurlement-1.ogg', 'hurlement-2.ogg', 'hurlement-3.ogg'], volume: 0.9, canal: 'effets' },
 };
+/** Les musiques de démonstration, recopiées du même registre ; chacune relaie la précédente au clic (`data-musique`), le silence l'arrête. */
+const MUSIQUES: Record<string, Son> = {
+  taverne: { id: 'musique-taverne', fichiers: ['musique-taverne.mp3'], volume: 0.45, canal: 'musique' },
+  combat: { id: 'musique-combat', fichiers: ['musique-combat.mp3'], volume: 0.5, canal: 'musique' },
+};
 
 const sons = (D: Dessins) => feuille('Sons', 'parchemin',
   `<div data-primitive="lecteurDeSons">`,
   suite(...Object.keys(SONS).map((n) => piece(`lecteurDeSons(gain).jouer(SONS['${n}'])`, outil(D.arme, n, `data-son="${n}"`)))),
+  '</div>',
+  '<div data-primitive="lecteurDeMusique">',
+  suite(...[...Object.keys(MUSIQUES), 'silence'].map((n) => piece(`lecteurDeMusique(gain).jouer(${n in MUSIQUES ? `MUSIQUES['${n}']` : 'null'})`, outil(D.arme, n, `data-musique="${n}"`)))),
   '</div>',
   suite(piece("varianteDuSon(SONS['impact']), quatre fois", `<p class="glose" data-primitive="varianteDuSon">${[1, 2, 3, 4].map(() => varianteDuSon(SONS.impact)).join(' · ')}</p>`, 420)));
 
@@ -518,8 +526,11 @@ export function monterLaPlanche(racine: HTMLElement, icone: (id: string) => Dess
     panneau.querySelector<HTMLElement>('[data-registre], [data-recherche-domaine]')?.focus();
   });
   const lecteur = lecteurDeSons((son) => son.volume);
+  const musique = lecteurDeMusique((son) => son.volume);
   racine.addEventListener('click', (ev) => {
     const n = (ev.target as Element).closest<HTMLElement>('[data-son]')?.dataset.son;
     if (n) lecteur.jouer(SONS[n]);
+    const m = (ev.target as Element).closest<HTMLElement>('[data-musique]')?.dataset.musique;
+    if (m) musique.jouer(m in MUSIQUES ? { cle: m, pistes: [MUSIQUES[m]] } : null);
   });
 }
