@@ -113,7 +113,7 @@ describe('IA — sélection de loadout tir/mêlée (Chasseur fronde)', () => {
     return { id, tenue: () => banc.getState().battle!.combatants.find((c) => c.id === id)!.weapons.map((w) => w.uid) };
   };
 
-  it('sa hache de lancer lancée, il prend l’arme de mêlée de son autre set plutôt que ses poings (CRB 036 l.80)', () => {
+  it('sa hache de lancer lâchée sur une Maladresse, il prend l’arme de mêlée de son autre set plutôt que ses poings (CRB 036 l.80)', () => {
     const { id, tenue } = auxSets('hache-de-lancer', 'arme-simple');
     const ael = banc.getState().battle!.combatants.find((c) => c.id === id)!;
     lacherLaTenue(ael, ael.weapons[0], idsDeTest, crochetDuSol(banc.getState, banc.setState).onLacher, [], CAT);

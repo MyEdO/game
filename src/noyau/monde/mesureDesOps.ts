@@ -32,6 +32,7 @@ import type { TriggeredEffect, Flow, FlowTest } from '../../engine/flowCore';
 import { etatDeLaJauge, jaugesTenues, sureteDe } from '../../engine/jauges';
 import type { DiceSpec } from '../../engine/dice';
 import type { Formula, GameOp } from '../../engine/ops';
+import { metHorsDeCombat } from '../../engine/etatsHorsDeCombat';
 import { opIsBeneficial, type NomDOpDuCombattant } from '../../engine/polariteDesOps';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from '../../engine/types';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -114,13 +115,15 @@ export interface Mesurage {
   dissipee: (op: Extract<GameOp, { op: 'dissiper' }>) => number;
   /** Ce que vaut au sujet la mutation que tire l'op, chacune à sa part des faces du dé. */
   mutationAttendue: (op: OpDe<'rollMutation'>) => number;
+  /** La part de l'eau qui coule le sujet, un navire, qu'il a déjà embarquée. */
+  partCoulee: () => number | undefined;
   /** Ceux qui montent le sujet, un navire. */
   equipage: () => Combatant[];
   /** L'objet du sujet que vise le Sort. */
   objet?: string;
-  /** Ce que vaut au sujet la route que lui ouvre vers son adverse le `terrain` posé sur la zone de l'effet, négatif s'il la ferme. */
+  /** Ce que valent au camp de l'auteur les Rounds de contact que lui gagne le `terrain` posé sur la zone de l'effet, ceux de l'autre camp déduits. */
   routePar: (terrain: string) => number;
-  /** Ce que gagnent au corps à corps les Rounds d'approche qu'épargne aux siens la porte que pose l'effet, ceux de l'autre camp déduits. */
+  /** De même, ceux que lui gagne la porte que pose l'effet. */
   routeParLaPorte: () => number;
   /** L'auteur voit-il l'adverse du sujet, que celui-ci ne voit pas ? */
   prevoitPourLui: () => boolean;
@@ -170,8 +173,13 @@ const mouvementDuSujet = (m: Mesurage): number => POIDS_DU_MOUVEMENT * effective
 const valeurDuDeplacement = (m: Mesurage, metres: number): number => Math.min(mouvementDuSujet(m), POIDS_DU_MOUVEMENT * metres / METRES_PAR_POINT.marche);
 /** Ce que rend à un lanceur sa magie facilitée, par Round ; rien à qui n'incante pas. */
 const magie = (m: Mesurage, c: Combatant, part: number): number => (incante(c, m.juge) ? POIDS_DE_LINCANTATION * part : 0);
+/** La part des Blessures qui restent au sujet que l'adverse lui ôte pendant la mesure. */
+const peril = (m: Mesurage): number => Math.min(1, (m.rounds * m.coup(m.adverse, m.sujet)) / Math.max(1, m.sujet.wounds.current));
 /** Le mal de l'État `id` pour qui subit l'op. */
 const menaceDeLEtat = (id: string, m: Mesurage): number => Math.max(0, -m.desOps([{ op: 'condition', id: { id } }]));
+/** Ce que vaut d'écarter l'État `id` : celui qui met hors de combat, à la part des Blessures qui en est déjà menacée. */
+const malEcarte = (id: string, m: Mesurage): number =>
+  (metHorsDeCombat(id) && m.partCoulee() !== undefined ? m.partCoulee()! * m.sujet.wounds.max : PART_DUNE_GARDE * (metHorsDeCombat(id) ? peril(m) : 1) * menaceDeLEtat(id, m));
 /** Le mal d'ôter le sujet du combat en lui prenant ses `blessures` : ses Tours perdus en plus, et au moins ce que vaut de
  *  l'arrêter. */
 const coutDeLaMiseHorsDeCombat = (blessures: number, m: Mesurage): number =>
@@ -342,7 +350,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   nourriParLeFourrage: 'horsCombat', nourrirLesSiens: 'horsCombat', issueDeSeance: 'horsCombat', statutDouble: 'horsCombat', disponibilite: 'horsCombat', statutAuxTests: 'horsCombat',
   piecesMaintenues: 'horsCombat', deplacerLaZone: 'horsCombat', fermerLeGesteOffert: 'horsCombat', dissipeParForceMentale: 'horsCombat',
   dissipationSansPortee: 'horsCombat', decalageDeMeteo: 'horsCombat', determinationAuTestEtendu: 'horsCombat', difficulteEnversLesFideles: 'horsCombat', donnerUnOrdre: 'horsCombat',
-  agrandirLeDecor: 'horsCombat', bruit: 'horsCombat', fuiteDeCargaison: 'horsCombat', partagerLesTraitsPsy: 'horsCombat', plafondDeVol: 'horsCombat', transformerLObjet: 'horsCombat', porteDuDecor: 'horsCombat',
+  agrandirLeDecor: 'horsCombat', bruit: 'horsCombat', fuiteDeCargaison: 'horsCombat', partagerLesTraitsPsy: 'horsCombat', plafondDeVol: 'horsCombat', porteDuDecor: 'horsCombat',
   poserLEtatDuLieu: 'horsCombat', meteoImposee: 'horsCombat', poserLEtatDeLObjet: 'horsCombat', prendreEnMain: 'horsCombat', ouvrageEnCours: 'horsCombat', penitenceAchevee: 'horsCombat', prolongerLEffet: 'horsCombat', sensDeLaMagie: 'horsCombat', reduceDiseaseDays: 'horsCombat', remedeDeMaladie: 'horsCombat',
   empriseDeLOccupant: 'horsCombat', sortDeLOccupant: 'horsCombat', regainDeFortune: 'horsCombat', fortuneCorruptrice: 'horsCombat', exposeDisease: 'horsCombat',
   plafondDActivites: 'horsCombat', ignoreAnimosity: 'horsCombat', tenirEnSelle: 'horsCombat', ralentirLaCharge: 'horsCombat', removeShipPoste: 'horsCombat', crewTestMod: 'horsCombat',
@@ -389,16 +397,17 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   grantPsychTrait: (op, m) => (op.envers === 'personneChoisie' ? enversLaPersonneChoisie(op, m) : op),
   suppressPsych: (op, m) => m.surLaFiche(op) + psychologieEcartee(PSY.peur, m),
   psychDevient: (op, m) => (m.inspire(op.de.id) ? 1 : PART_DUNE_GARDE) * (psychologie(op.vers.id, m) - psychologie(op.de.id, m)),
+  transformerLObjet: (op) => ('matiere' in op.en ? op : 0),
   etatRetenu: (op, m) => (hasCondition(m.sujet, op.etat.id, m.cat) ? -PART_DUNE_GARDE * Math.max(0, m.desOps([{ op: 'removeCondition', id: op.etat, all: true }])) : 0),
   retraitDiffere: (op, m) => -PART_DUNE_GARDE * menaceDeLEtat(op.etat.id, m),
   // Gardes : ce qu'elles écartent, à la part des combats où elles servent.
-  conditionWard: (op, m) => PART_DUNE_GARDE * Math.max(0, ...op.etats.map((e) => menaceDeLEtat(e, m))),
+  conditionWard: (op, m) => Math.max(0, ...op.etats.map((e) => malEcarte(e, m))),
   premierEvite: (op, m) => (op.quoi === 'testDePsy' ? psychologieEcartee(op.psych.id, m) : PART_DUNE_GARDE * (op.quoi === 'etat' ? menaceDeLEtat(op.etat.id, m) : POIDS_DUN_CRITIQUE)),
   immunitePsy: (op, m) => Math.max(0, ...op.psych.map((p) => psychologieEcartee(p, m))),
   severiteSubie: (op) => -Math.sign(op.amount) * PART_DUNE_GARDE * POIDS_DUN_CRITIQUE,
   critTwice: () => PART_DUNE_GARDE * POIDS_DUN_CRITIQUE,
   mitigateIncoming: coupsAttenues,
-  deathWard: (_op, m) => PART_DUNE_GARDE * m.sujet.wounds.max * Math.min(1, (m.rounds * m.coup(m.adverse, m.sujet)) / Math.max(1, m.sujet.wounds.current)),
+  deathWard: (_op, m) => PART_DUNE_GARDE * m.sujet.wounds.max * peril(m),
   arrowWard: (_op, m) => m.rounds * m.coup(m.adverse, m.sujet, 'distance'),
   parerLesTirs: (_op, m) => m.rounds * PART_DUN_TOUR_DETOURNE * m.coup(m.adverse, m.sujet, 'distance'),
   domeWard: (op, m) => m.rounds * ((11 - m.attendu(op.trait.value ?? 0)) / 10) * Math.max(m.coup(m.adverse, m.sujet, 'distance'), magie(m, m.adverse, 1)),

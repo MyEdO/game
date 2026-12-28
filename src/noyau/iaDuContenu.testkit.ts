@@ -34,6 +34,7 @@ import { ciblePsy } from '../engine/psych/ciblage';
 import { PSY } from '../engine/psych/registry';
 import { campOf } from '../engine/relations';
 import { spellIsOffensive } from '../engine/polariteDesOps';
+import { spellSupportOf } from '../engine/spellspec';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import { offresDeLActif, type Offre } from './actionRegistry';
@@ -62,7 +63,7 @@ import { structureCombatant } from '../engine/structures';
 import { postesDeLaCoque, vehicleCombatant } from '../engine/vehicle';
 import { serveChef } from './monde/shipPostes';
 import { VOIE_D_EAU } from './seaVoyageFlow';
-import { STOCK, type Famille } from './iaDuContenu.stock.testkit';
+import { RAISONS_D_ABSENCE, STOCK, type Famille } from './iaDuContenu.stock.testkit';
 import { offresNotees } from './gestesDeLIA';
 import { mountUp } from './mount';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
@@ -85,9 +86,9 @@ interface Exigences { talents: Combatant['talents']; formes: readonly string[]; 
 
 const SANS_EXIGENCE: Exigences = { talents: [], formes: [], groupes: [], traits: [], siens: [], outils: [], skills: [] };
 
-/** Les valeurs du champ `cle`, à toute profondeur de `noeud`. */
+/** Les valeurs du champ `cle`, à toute profondeur de `noeud`, hors de ce qu'une Condition nie. */
 function valeursDuChamp(noeud: unknown, cle: string): unknown[] {
-  if (!noeud || typeof noeud !== 'object') return [];
+  if (!noeud || typeof noeud !== 'object' || ('kind' in noeud && noeud.kind === 'not')) return [];
   return Object.entries(noeud).flatMap(([k, v]) => (k === cle ? [v] : valeursDuChamp(v, cle)));
 }
 
@@ -220,6 +221,7 @@ function situationsSous(cat: Catalogue) {
     adversaireEnchante: (e) => { const a = adversaire(1, 8, 5); a.items![0].qualities = [...a.items![0].qualities ?? [], { id: 'magique' }]; recomputeLoadout(a, cat); return [porteur(e), allie(2, 7), a]; },
     allieAgonisant: (e) => [porteur(e), blesse(allie(3, 6, { criticalWounds: 5 }), 0, COND.aTerre, COND.inconscient, COND.hemorragique), adversaire(1, 9, 5)],
     aBord: (e) => [porteur(e), allie(3, 6), nomme(e, adversaire(1, 8, 5)), coque('navire-allie', 'ennemi', 3, 5, [PORTEUR, 'allie']), coque('navire-adverse', 'heros', 8, 5, ['adversaire-1'])],
+    aBordAuLarge: (e) => [porteur(e), allie(3, 6), adversaire(1, 30, 5), coque('navire-allie', 'ennemi', 3, 5, [PORTEUR, 'allie']), coque('navire-adverse', 'heros', 30, 5, ['adversaire-1'])],
     aBordFaceAuxPieces: (e) => {
       const [artilleur, navire] = [nomme(e, adversaire(1, 18, 5)), coque('navire-adverse', 'heros', 18, 5, ['adversaire-1'], 'navire-faucon')];
       serveChef(artilleur, navire.postes![0], cat);
@@ -291,7 +293,8 @@ function siteDuSort({ compagnies, compagnieDuGroupe }: Jeu, scene: Scene, { mili
 /** Le porteur `c`, sa réserve de Focalisation du Sort `sort` faite. */
 const pret = (c: Combatant, sort: SpellData): Combatant => ({ ...c, focus: { spell: sort.id, dr: (sort.cn ?? 0) } });
 
-/** Une entrée du catalogue que l'IA ne sert dans aucune situation ; `offerte` : elle lui était ouverte dans l'une. */
+/** Une entrée du catalogue que l'IA ne sert dans aucune situation ; `offerte` : elle lui était ouverte dans l'une, et porte un
+ *  effet en donnée. */
 export interface NonServie { id: string; offerte: boolean }
 
 /** Ce qu'une situation pose pour un sort : ce qu'il exige de ses combattants, le site où il se lance. */
@@ -338,6 +341,8 @@ function sortsNonServis(banc: Banc, sorts: readonly SpellData[]): ReleveDesSorts
     { nom: 'allieSousUnSort', situation: situations.groupeADistance, preparer: () => lancer(banc, durable, enJeu(banc, 'adversaire-1'), enJeu(banc, 'allie')) },
     { nom: 'allieAuContactSousUnSort', situation: situations.allieEffraye, preparer: () => lancer(banc, malefice, enJeu(banc, 'adversaire-1'), enJeu(banc, 'allie')) },
     { nom: 'aBordParCalmePlat', situation: situations.aBord, preparer: () => banc.setState({ travelPlan: { sea: { heading: 'nord', windFrom: 'est', weather: { vent: 'calme-plat' } } } as unknown as Jeu['travelPlan'] }) },
+    { nom: 'devantUneFlamme', situation: situations.groupeADistance, scene: { entities: [{ id: 'torche', kind: 'prop', decor: { id: 'torche-plantee' }, pos: { x: 6, y: 5 } }] as Scene['entities'] } },
+    { nom: 'adversaireConnu', situation: situations.contact, scene: { entities: [{ id: 'adversaire-1', kind: 'personnage', pos: { x: 4, y: 5 }, creature: { id: 'humain' } }] as unknown as Scene['entities'] }, preparer: () => banc.setState(({ scene }) => ({ personnesVues: { [scene!.id]: { 'adversaire-1': 'Adversaire' } } }) as unknown as Partial<Jeu>) },
     { nom: 'dansLeNoir', situation: situations.contact, scene: { ambientLight: 'tenebres' } },
     { nom: 'nocturneDansLeNoir', situation: situations.adversaireNocturne, scene: { ambientLight: 'tenebres' } },
     { nom: 'dansLaPenombre', situation: situations.contact, scene: { ambientLight: 'nuit' } },
@@ -401,14 +406,14 @@ function sortsNonServis(banc: Banc, sorts: readonly SpellData[]): ReleveDesSorts
       restants = restants.filter((sort) => !servis.has(sort.id));
     }
     // Sans NI, une réserve de Focalisation ne change rien à la pose.
-    nonServis.push(...restants.filter((sort) => !sort.cn || !poses.some((pose) => pose.reserve && servisPar(pose, [sort], mise).has(sort.id))).map(({ id }) => ({ id, offerte: offerts.has(id) })));
+    nonServis.push(...restants.filter((sort) => !sort.cn || !poses.some((pose) => pose.reserve && servisPar(pose, [sort], mise).has(sort.id))).map((sort) => ({ id: sort.id, offerte: offerts.has(sort.id) && spellSupportOf(sort) !== 'narratif' })));
   }
   return { nonServis, ecarts, leves };
 }
 
 /** Une situation posée pour un sort : `reserve`, sa réserve de Focalisation faite ; `scene`, ce que son lieu a
  *  de propre ; `preparer` finit la mise en place par le jeu. */
-interface Pose { nom: string; situation: Situation; reserve?: true; scene?: Partial<Pick<Scene, 'ambientLight' | 'layers' | 'walls'>>; preparer?: () => void }
+interface Pose { nom: string; situation: Situation; reserve?: true; scene?: Partial<Pick<Scene, 'ambientLight' | 'layers' | 'walls' | 'entities'>>; preparer?: () => void }
 
 const enJeu = (banc: Banc, id: string): Combatant => garanti(banc.getState().battle!.combatants.find((c) => c.id === id), id, 'combattant');
 
@@ -602,7 +607,7 @@ const TERRASSE: Pose['scene'] = {
   walls: [{ x: 4, y: 8, side: 'E', climb: { kind: 'surface' } }],
 };
 /** Les situations qui veulent plus de place que la scène du banc. */
-const ETENDUES: Record<string, Pose['scene']> = { aBordFaceAuxPieces: plaine(30) };
+const ETENDUES: Record<string, Pose['scene']> = { aBordFaceAuxPieces: plaine(30), aBordAuLarge: plaine(40) };
 /** Un pan de mur à côté du porteur. */
 const MASQUE: Pose['scene'] = { layers: plaine(12).layers.map((c) => ({ ...c, tiles: c.tiles.map((t, i) => (i === 6 * 12 + 4 ? 'mur' : t)) })) };
 
@@ -955,10 +960,10 @@ export function gestesNonServis(banc: Banc, gestes: readonly { id: string }[], s
   return restants;
 }
 
-/** L'écart d'un relevé à son stock : ce que l'IA ne sert pas sans y figurer, et ce qui y figure alors qu'elle le sert ou qu'il
- *  n'est plus au catalogue. `ACCORD` : aucun. */
-export interface EcartAuStock { ignoresHorsDuStock: string[]; auStockMaisServis: string[] }
-export const ACCORD: EcartAuStock = { ignoresHorsDuStock: [], auStockMaisServis: [] };
+/** L'écart d'un relevé à son stock : ce que l'IA ne sert pas sans y figurer, ce qui y figure alors qu'elle le sert ou qu'il
+ *  n'est plus au catalogue, et ce qu'il dit absent alors que le relevé l'a vu offert. `ACCORD` : aucun. */
+export interface EcartAuStock { ignoresHorsDuStock: string[]; auStockMaisServis: string[]; absentsMaisOfferts: string[] }
+export const ACCORD: EcartAuStock = { ignoresHorsDuStock: [], auStockMaisServis: [], absentsMaisOfferts: [] };
 
 /** Les entrées `nonServis` de la `famille` que le stock du `coeur` ne porte pas. */
 const nonServisHorsDuStock = (nonServis: readonly NonServie[], coeur: Coeur, famille: Famille): string[] =>
@@ -968,12 +973,13 @@ const nonServisHorsDuStock = (nonServis: readonly NonServie[], coeur: Coeur, fam
 export const ecartsAuStock = (nonServis: readonly NonServie[], coeur: Coeur, famille: Famille, retenu: (id: string) => boolean = () => true): EcartAuStock => ({
   ignoresHorsDuStock: nonServisHorsDuStock(nonServis, coeur, famille),
   auStockMaisServis: Object.keys(STOCK[coeur][famille]).filter((id) => retenu(id) && !nonServis.some((x) => x.id === id)),
+  absentsMaisOfferts: nonServis.flatMap(({ id, offerte }) => { const raison = STOCK[coeur][famille][id]; return offerte && raison && RAISONS_D_ABSENCE.includes(raison) ? [`${id} (${raison})`] : []; }),
 });
 
 /** Le stock du `coeur` ne porte-t-il pas l'entrée `id` de la `famille` ? */
 const horsDuStock = (coeur: Coeur) => (famille: Famille, id: string): boolean => !(id in STOCK[coeur][famille]);
 
-/** L'entrée `id` de la `famille` est-elle au stock des deux cœurs pour un même motif, hors d'un défaut de l'IA : son relevé en 4e vaut-il pour la 5e ? */
+/** L'entrée `id` de la `famille` est-elle au stock des deux cœurs pour un même motif : son relevé en 4e vaut-il pour la 5e ? */
 export const jugeeEn4e = (coeur: Coeur, famille: Famille, id: string): boolean => {
   const motif = STOCK['4e'][famille][id];
   return coeur === '5e' && motif !== undefined && motif === STOCK['5e'][famille][id];

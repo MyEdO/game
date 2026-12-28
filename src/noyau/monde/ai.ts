@@ -40,6 +40,7 @@ import {
   porteeFiltree,
   reachable,
   flyReachable,
+  cheminsDepuis,
   distancesDeMarcheVers,
   approcheUtile,
   distancesDeTirVers,
@@ -72,7 +73,7 @@ import type { IdDePorte } from '../designations';
 import { attackGeomOfList, combatGeomOfList, corpsQuiPorte, meleeWeaponInRangeList, sourcesDeMonture } from '../mount';
 import { bouclierDuBinome, surnombreDeLAttaque } from '../combat/surnombre';
 import { plateauAQuitter, surUneIssue } from '../combat/sortieDuCombat';
-import { cibleDegagee, couvertDuTir, makeLosMemo, pointDeVueDe, pointVise, type LosMemo, type VoileDeVue } from './lineOfSight';
+import { cibleDegagee, couvertDuTir, makeLosMemo, pointDeVueDe, pointVise, tilesBetween, trajetDroit, type LosMemo, type VoileDeVue } from './lineOfSight';
 import { COVER_ORDER } from '../../engine/cover';
 import { foyersDeLaCoque, gestesDExtinction, intensiteDuFoyer } from '../../engine/feuDeCoque';
 import { shipOfCrew } from './shipPostes';
@@ -149,7 +150,9 @@ import { castInfoIsPrayer, prayerForActionBy, priereFeraitPecher, type FormeDeZd
 import {
   casesCouvrent,
   casesDeLaZdE,
+  zoneTraversee,
   type PartDeZone,
+  type PorteOuverte,
   type PoseDeZone,
 } from './zones';
 import { meilleurePose } from './vortex';
@@ -313,8 +316,8 @@ export interface EnemyTurnInput {
   /** Les sauts de la scène que la réussite du Test couvre pour le corps qui se déplace (`sautsDeLaScene`), que sa route
    *  emprunte ; ABSENT = aucun. LDB 15 l.76 ; CRB 032 l.39 */
   sauts?: readonly SautDeLaScene[];
-  /** Les portes magiques qu'il peut franchir en y marchant (`portesOuvertesA`). TOS 28 l.31 */
-  portes?: readonly SautDeLaScene[];
+  /** Les portes magiques qui l'emportent s'il les traverse (`portesOuvertesA`). TOS 28 l.31 */
+  portes?: readonly PorteOuverte[];
   /** Le saut vers `arrivee`, de sa case, est-il ouvert au geste du joueur (`sautsOuverts`) ? ABSENT = non. */
   sautOuvert?: (arrivee: Pt) => boolean;
   /** La zone que le geste du joueur accepte, posée sur la bataille (`battle.reachable`, `displayedReach`) : celle d'une
@@ -559,20 +562,35 @@ const couvertureDeLaZdE = (scene: Scene, forme: FormeDeZdE, origine: Pt, centre:
   const cases = casesDeLaZdE(forme, origine, centre, centre.z, scene);
   return (pool) => occupants(scene, pool, { centre, cases }, cat, { forme, origine }, admis);
 };
+/** La clé de case du point `p`. */
+const cleCase = (p: Pt): string => tileKey(p.x, p.y, p.z ?? 0);
+
+/** La marche `env` qui contourne `portes` : qui en traverse une n'est plus là où il allait. TOS 28 l.31 */
+const autourDesPortes = (scene: Scene, env: MoveEnv, portes: readonly PorteOuverte[] = []): MoveEnv => (!portes.length ? env : {
+  ...env,
+  blocked: new Set([...env.blocked, ...portes.flatMap(({ entree }) => entree.tiles.map(cleCase))]),
+  corps: [...env.corps ?? [], ...portes.flatMap(({ entree }) => entree.tiles.flatMap((p) => (p.forme?.kind === 'disque' ? [{ p, rayonM: p.forme.rayon * sceneMetresPerTile(scene) }] : [])))],
+});
+
 /** Distances de marche aux `buts` (`distancesDeMarcheVers`) d'un combattant qui franchit aussi une arête par son geste
- *  (`franchissementsDeLaScene`), un gouffre d'un saut ou une porte magique (`passages`) : au plus un franchissement, compté du Mouvement qu'il
+ *  (`franchissementsDeLaScene`), un gouffre d'un saut (`sauts`) ou l'une des `portes` : au plus un franchissement, compté du Mouvement qu'il
  *  coûte. */
-function routeAvecFranchissements(scene: Scene, buts: readonly Pt[], env: MoveEnv, passages: readonly SautDeLaScene[], cat?: Catalogue, echelle?: Echelle): DistancesDeMarche {
-  const marche = distancesDeMarcheVers(scene, buts, env, cat);
-  const relais = [...franchissementsDeLaScene(scene, cat, echelle), ...passages.map(({ de, arrivee, cases }) => ({ de, arrivee, mouvement: cases }))].flatMap((f) => {
-    const apres = marche.vers(tileKey(f.arrivee.x, f.arrivee.y, f.arrivee.z ?? 0));
+function routeAvecFranchissements(scene: Scene, buts: readonly Pt[], env: MoveEnv, sauts: readonly SautDeLaScene[], portes: readonly PorteOuverte[], cat?: Catalogue, echelle?: Echelle): DistancesDeMarche {
+  const marche = distancesDeMarcheVers(scene, buts, autourDesPortes(scene, env, portes), cat);
+  // Qui ressort d'une porte s'y tient : elle ne l'emporte plus.
+  const auSortir = new Map(portes.map(({ sortie, arrivee }) => [cleCase(arrivee), distancesDeMarcheVers(scene, buts, autourDesPortes(scene, env, portes.filter(({ entree }) => entree !== sortie)), cat).vers(cleCase(arrivee))]));
+  const relais = [
+    ...franchissementsDeLaScene(scene, cat, echelle), ...sauts.map(({ de, arrivee, cases }) => ({ de, arrivee, mouvement: cases })),
+    ...portes.flatMap(({ entree, arrivee }) => entree.tiles.map(({ x, y, z }) => ({ de: { x, y, z }, arrivee, mouvement: 0 }))),
+  ].flatMap((f) => {
+    const apres = auSortir.get(cleCase(f.arrivee)) ?? marche.vers(cleCase(f.arrivee));
     return apres === undefined ? [] : [{ ...f.de, distance: f.mouvement + apres }];
   });
   const parUnFranchissement = distancesDeMarcheVers(scene, relais, env, cat);
   return {
     vers(k) {
-      const [aPied, franchie] = [marche.vers(k), parUnFranchissement.vers(k)];
-      return aPied === undefined || franchie === undefined ? aPied ?? franchie : Math.min(aPied, franchie);
+      const longueurs = [auSortir.get(k), marche.vers(k), parUnFranchissement.vers(k)].filter((n) => n !== undefined);
+      return longueurs.length ? Math.min(...longueurs) : undefined;
     },
   };
 }
@@ -900,7 +918,6 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   // Portée de mêlée = Allonge de l'arme (RAW-3, LDB 62 l.163/164) ; 1 case par défaut. Source unique partagée avec le héros et la résolution → symétrie héros/ennemi.
   const mpt = sceneMetresPerTile(scene); // LDB 15 l.12
   const mr = meleeReachTiles(enemy.weapons, echelleDe(scene));
-  const cleCase = (t: Pt): string => `${t.x},${t.y},${t.z ?? 0}`;
   // Au contact depuis la case candidate `a`, l'ennemi posé là (`positionPosee`), mesuré par `distanceDeContact`.
   // Mémoïsé par décision (`MemoDeLaDecision.contacts`).
   const withinMelee = (a: Pt, h: Combatant): boolean => {
@@ -1016,8 +1033,14 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   // ligne directe, seules les cases d'atterrissage doivent être praticables et libres.
   const portee = movement > 0 && input.zonePosee ? input.zonePosee : (flying ? flyReachable : reachable)(scene, pos, movement, envDeMarche, input.catalogue);
   const hereKey = tileKey(pos.x, pos.y, pos.z ?? 0);
-  const { deplacementRetenu } = input;
-  const reach = deplacementRetenu ? porteeFiltree(portee, (k) => k === hereKey || !deplacementRetenu(tileFromKey(k))) : portee;
+  const { deplacementRetenu, portes = [] } = input;
+  const chemins = portes.length && !flying ? cheminsDepuis(scene, pos, envDeMarche, cat) : null;
+  /** Son chemin jusqu'à `k` traverse-t-il une porte magique ? */
+  const emporte = (k: string): boolean => {
+    const chemin = chemins ? chemins.vers(tileFromKey(k)) ?? [] : trajetDroit(scene, pos, tileFromKey(k));
+    return portes.some(({ entree }) => zoneTraversee(entree, enemy, chemin, scene, cat));
+  };
+  const reach = deplacementRetenu || portes.length ? porteeFiltree(portee, (k) => k === hereKey || (!deplacementRetenu?.(tileFromKey(k)) && !(portes.length && emporte(k)))) : portee;
 
   // Un combattant qui PORTE une arme à distance (ou un sort offensif) se positionne en TIREUR : il vise sa
   // PORTÉE de tir, pas le contact — même s'il garde une arme de mêlée de secours. La mêlée au contact (cible
@@ -1028,7 +1051,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
 
   // La route de marche jusqu'à l'une des `buts` sur `terrain`, `null` si aucune n'y mène.
   const aPied = (terrain: Scene, buts: readonly Pt[], env = envDeMarche): Approche | null => {
-    const route = routeAvecFranchissements(terrain, buts, env, [...input.sauts ?? [], ...input.portes ?? []], input.catalogue, input.echelleDeMarche);
+    const route = routeAvecFranchissements(terrain, buts, env, input.sauts ?? [], portes, input.catalogue, input.echelleDeMarche);
     // Départ où l'empreinte ne tient pas (`walkReachableFrom`) : la marche en sort par ses voisins de pas (`reach` à 1).
     // Au déplacement libre, celui que balaie une porte ouverte de `terrain` : elle en sort par toute son atteinte.
     const enSort = (d: number) => (scene.deplacement === 'libre' ? terrain !== scene : d === 1);
@@ -1072,7 +1095,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
       const contact = isShooterOrCaster ? [t] : places();
       approche = enVol(contact, isShooterOrCaster ? (a, b) => manhattan(a, b, echelleDe(scene)) : undefined);
     } else if (isShooterOrCaster) {
-      approche = (auxPortes !== scene && !aPied(scene, places()) ? parLesPortes() : null) ?? distancesDeTirVers(scene, t, places, envDeMarche, input.catalogue);
+      approche = (auxPortes !== scene && !aPied(scene, places()) ? parLesPortes() : null) ?? distancesDeTirVers(scene, t, places, autourDesPortes(scene, envDeMarche, portes), input.catalogue);
     } else approche = aPied(scene, places()) ?? parLesPortes() ?? (squad.length ? aPied(scene, places(), sansLesSiens()) : null);
     aFermer.set(target.id, approche);
     return approche;
@@ -1099,7 +1122,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
     return !input.sansAction || (!f.parAction && input.movement > 0);
   };
   /** Les pas d'approche de `target` depuis sa case, sa route restante mesurée par son approche : chaque case atteignable qui vaut
-   *  son pas (`approcheUtile`), chaque geste d'arête (`franchissementsDeLaScene`) qui la raccourcit, Mouvement couvert, et
+   *  son pas (`approcheUtile`), chaque porte magique, d'où il va au contact si son Mouvement y suffit, et chaque geste d'arête (`franchissementsDeLaScene`) qui la raccourcit, Mouvement couvert, et
    *  chaque saut ouvert qui la raccourcit plus que toute case où il marche. Un combattant de mêlée ne retient jamais une case
    *  d'où sa route s'allonge ; un tireur ou un lanceur, si (portée préférée). */
   const pasVers = (target: Combatant, { vers: mesure }: Approche): { action: EnemyAction; arrivee: Pt; reste: number; mouvement: number }[] => {
@@ -1110,6 +1133,15 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
       if (k === hereKey || reste === undefined || !approcheUtile(echelleDe(scene), ici, reste) || (!isShooterOrCaster && ici !== undefined && reste > ici)) continue;
       const to = tileFromKey(k);
       pas.push({ action: { kind: 'deplacement', to, thenTargetId: target.id }, arrivee: to, reste, mouvement });
+    }
+    for (const { entree, arrivee } of portes) {
+      const reste = mesure(cleCase(arrivee));
+      const seuil = maxBy(entree.tiles.filter((p) => portee.has(cleCase(p)) && !deplacementRetenu?.(p)), (p) => -portee.get(cleCase(p))!)?.item;
+      if (!seuil || reste === undefined || (ici !== undefined && reste >= ici)) continue;
+      const mouvement = portee.get(cleCase(seuil))!;
+      const contact = !isShooterOrCaster && reste <= movement - mouvement
+        ? maxBy(placesAPortee(scene, corps, corpsDe(target)!, mr, cat).filter((p) => withinMelee(p, target)), (p) => -distanceEntre(echelleDe(scene), arrivee, p))?.item : undefined;
+      pas.push({ action: { kind: 'deplacement', to: pointDeCase(seuil.x, seuil.y, seuil.z), thenTargetId: target.id }, arrivee: contact ?? arrivee, reste: contact ? 0 : reste, mouvement });
     }
     for (const f of franchissementsDeLaScene(scene, input.catalogue, input.echelleDeMarche)) {
       if (tileKey(f.de.x, f.de.y, f.de.z ?? 0) !== hereKey || !grimpable(f)) continue;
@@ -1525,11 +1557,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   const caches = combattants.filter((c) => enemy.engagedWith?.includes(c.id) && effectivelyHostile(enemy, c) && !isOutOfAction(c, cat) && !apercoit(enemy, c, cat, 'adversaire'));
 
   /** Les cases du segment qui mène à `h` et qu'on ne foule pas : là où un sol posé ouvre une route. */
-  const infranchissablesVers = (h: Combatant): Pt[] => {
-    const n = Math.ceil(distanceEntre(echelleDe(scene), pos, h.pos!));
-    return Array.from({ length: Math.max(0, n - 1) }, (_, i) => pointDeCase(Math.round(pos.x + (h.pos!.x - pos.x) * (i + 1) / n), Math.round(pos.y + (h.pos!.y - pos.y) * (i + 1) / n), pos.z))
-      .filter((p) => !isWalkable(scene, p.x, p.y, p.z, undefined, cat));
-  };
+  const infranchissablesVers = (h: Combatant): Pt[] => tilesBetween(pos, h.pos!).filter((p) => !isWalkable(scene, p.x, p.y, p.z, undefined, cat));
 
   /** Les placements de zone utiles de `sp` : centrée sur son ancre, sinon sur chacun de ceux qu'elle sert ou combat, et, pour un
    *  sol à fouler, sur ce qui barre la route de ceux-ci. Une zone

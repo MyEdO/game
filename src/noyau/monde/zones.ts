@@ -830,10 +830,12 @@ export function portesJumelles(zone: BattleZone, centre: Pt, lanceur: Pt, idNeuf
   return [porte(zone, loin, centre, proche), porte({ ...zone, tiles: tuiles }, proche, pres, loin)];
 }
 
-/** Ce que les portes de `zones` ouvrent à la marche de `c` : de chaque case d'une porte où il ne se tient pas déjà, la sortie de sa jumelle. TOS 28 l.31 */
-export const portesOuvertesA = (zones: readonly BattleZone[], c: Pick<Combatant, 'id'>): { de: Pt; arrivee: Pt; cases: number }[] => zones.flatMap((z) => {
-  const sortie = z.porte && !z.porte.dedans.includes(c.id) ? zones.find((x) => x.id === z.porte!.sortie)?.porte : undefined;
-  return sortie ? z.tiles.map(({ x, y, z: etage }) => ({ de: { x, y, z: etage }, arrivee: sortie.centre, cases: 0 })) : [];
+/** Une porte magique ouverte, et la zone jumelle d'où ressort qui la traverse. */
+export interface PorteOuverte { entree: BattleZone; sortie: BattleZone; arrivee: Pt }
+/** Les portes de `zones` ouvertes à `c` : celles où il ne se tient pas déjà. TOS 28 l.31 */
+export const portesOuvertesA = (zones: readonly BattleZone[], c: Pick<Combatant, 'id'>): PorteOuverte[] => zones.flatMap((entree) => {
+  const sortie = entree.porte && !entree.porte.dedans.includes(c.id) ? zones.find((z) => z.id === entree.porte!.sortie) : undefined;
+  return sortie?.porte ? [{ entree, sortie, arrivee: sortie.porte.centre }] : [];
 });
 
 /** Longueur d'un mur en mètres : base + extension « +X m par +N DR » (Mur de feu, LDB 47). */

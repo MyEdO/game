@@ -42,7 +42,7 @@ import { lacherLeBouclierDuBinome } from '../objetsAuSol';
 import { isOutOfAction, isActionLocked, removeActiveEffects } from '../../engine/conditions';
 import { souffleDuType } from '../../engine/creatureAttacks';
 import type { ManoeuvreComposee } from '../../engine/creatureAttacks';
-import { zoneTraversee, zoneCovers, zoneEpuisee } from '../monde/zones';
+import { portesOuvertesA, zoneTraversee, zoneCovers, zoneEpuisee } from '../monde/zones';
 import type { Teleportation } from '../monde/zones';
 import { batimentDeLArete, batimentTientEn, casesDuBatiment, deplacerLeBatiment } from '../batimentDeplace';
 import { casesDuDecor, decorDeLaScene, decorTientEn, decorVise, deplacerLEntite, sansLeDecor } from '../monde/decorVise';
@@ -568,9 +568,8 @@ export function franchirLesPortes(get: Get, set: SetFn, c: Combatant, chemin: re
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !c.pos || isOutOfAction(c, cat)) return;
   const zones = battle.zones ?? [];
-  const entree = zones.find((z) => z.porte && !z.porte.dedans.includes(c.id) && zoneTraversee(z, c, chemin, scene, cat));
-  const sortie = entree && zones.find((z) => z.id === entree.porte!.sortie);
-  if (sortie?.porte) faireArriver(get, set, { id: c.id, op: { op: 'teleport', meters: 0 }, label: sortie.label, ...(sortie.source ? { source: sortie.source } : {}) }, sortie.porte.centre);
+  const franchie = portesOuvertesA(zones, c).find(({ entree }) => zoneTraversee(entree, c, chemin, scene, cat));
+  if (franchie) faireArriver(get, set, { id: c.id, op: { op: 'teleport', meters: 0 }, label: franchie.sortie.label, ...(franchie.sortie.source ? { source: franchie.sortie.source } : {}) }, franchie.arrivee);
   battle.zones = zones.map((z) => (z.porte ? { ...z, porte: { ...z.porte, dedans: [...z.porte.dedans.filter((id) => id !== c.id), ...(zoneCovers(z, c, scene, cat) ? [c.id] : [])] } } : z));
 }
 

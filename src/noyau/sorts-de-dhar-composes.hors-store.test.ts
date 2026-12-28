@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { setCadence } from '../engine/cadence';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
@@ -20,9 +21,10 @@ import { buildAiInput } from './combat/vueIA';
 import { avanceEtapeCascade, draineEtapes, jouerLaFrappe } from './cascade.testkit';
 import { enSequence, feuilleDOps, incanterEnCombat, ouvrirLeCombatDeSorts, sortEnCombat } from './incantationEnCombat.testkit';
 import { meteoDuLieu } from './meteoDuLieu';
-import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
+import { deDeCombat, jouerLeTourDeLIA, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { lireSave, snapshotSave } from './persistance/save';
 import { decisionNotee } from './monde/ai';
+import { emptyScene } from './monde/scene';
 import { poserLesSorts } from './sortDeTest.testkit';
 
 const RIEN = enSequence();
@@ -122,6 +124,31 @@ describe('Les portes jumelles (TOS 28 l.27-33)', () => {
       return { marche: !!vers, franchie: zones.some((z) => !!vers && z.tiles.some((t) => t.x === vers.x && t.y === vers.y)) };
     };
     expect([but(true), but(false)]).toEqual([{ marche: true, franchie: true }, { marche: true, franchie: false }]);
+  });
+
+  it('une porte qui barre le droit chemin ne ramène jamais l’IA en arrière, et celle qui mène à l’adversaire la porte au contact', () => {
+    const EPEE = { weapons: [{ uid: 'epee', label: 'Épée', type: 'melee' as const, damage: { flat: 6, plusBF: false }, qualities: [] }] };
+    const parcours = (depuis: number, proie: number): number[] => {
+      const { banc, acteur } = ouvrir({ pos: { x: 14, y: 6 } }, [temoin('passant', depuis, 6, { movement: 5, ...EPEE }), temoin('proie', proie, 6, { kind: 'heros' })], { kind: 'ennemi', pos: { x: 2, y: 6 } });
+      banc.setState({ scene: { ...emptyScene('large', 40, 12), metresPerTile: 2 } });
+      incanterEnCombat(banc, PORTES);
+      const { battle } = banc.getState();
+      const reste = battle!.combatants.filter((c) => c.id !== 'cible'), ordre = reste.map((c) => c.id);
+      banc.setState({ battle: { ...battle!, combatants: reste, order: ordre, baseOrder: ordre } });
+      deDeCombat(50);
+      setCadence('auto');
+      banc.setState((s) => ({ net: { ...s.net, gmSeat: undefined } }));
+      const cases = [depuis];
+      while (cases.length < 6 && Math.abs(cases[cases.length - 1] - proie) > 1) {
+        jouerLeTourDeLIA(banc, 'lanceur', 'passant');
+        cases.push(acteur('passant').pos!.x);
+      }
+      return cases;
+    };
+    const loin = parcours(9, 34);
+    expect(loin).toEqual([...loin].sort((a, b) => a - b));
+    expect(Math.abs(loin[loin.length - 1] - 34)).toBeLessThanOrEqual(1);
+    expect(parcours(18, 1)).toHaveLength(2);
   });
 });
 

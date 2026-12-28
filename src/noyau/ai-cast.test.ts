@@ -197,6 +197,40 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
     });
   });
 
+  // La préparation d'une zone se pèse comme son lancer : ce qu'elle fait aux adversaires, moins ce qu'elle fait aux siens. #4996
+  describe('Explosion, seule au grimoire d’un lanceur au contact (LDB 47 l.443)', () => {
+    const explosion = (champs: Partial<CastableSpell>) => castable({ id: 'explosion', data: findSpellById('explosion')!, shape: { area: { kind: 'disque', rayon: 1 } }, range: 20, ...champs });
+    const choix = (siens: Combatant[], champs: Partial<CastableSpell>) => {
+      const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [], characteristics: { 'force-mentale': 60 } as never });
+      const adverses = [mk('h1', 'heros', { x: 5, y: 6 }), mk('h2', 'heros', { x: 5, y: 7 }), mk('h3', 'heros', { x: 6, y: 7 })];
+      return chooseEnemyAction(input(e, siens.length ? adverses.slice(1, 2) : adverses, { spells: [explosion(champs)], squad: siens }));
+    };
+    const mele = () => [{ x: 4, y: 7 }, { x: 6, y: 8 }, { x: 5, y: 8 }].map((pos, i) => mk(`a${i}`, 'ennemi', pos));
+
+    it('elle part quand elle fait plus aux adversaires qu’aux siens', () => {
+      expect(choix([], {})).toMatchObject({ kind: 'incantationDeZone', spell: 'explosion' });
+    });
+
+    it('elle ne se lance ni ne se focalise quand elle coûte davantage aux siens', () => {
+      expect(choix(mele(), {}).kind).not.toBe('incantationDeZone');
+      expect(choix(mele(), { landProb: () => 0, focusState: PLAN }).kind).not.toBe('focalisation');
+    });
+
+    it('à distance, elle se focalise contre les seuls adversaires', () => {
+      const e = mk('e', 'ennemi', { x: 5, y: 1 }, { weapons: [], characteristics: { 'force-mentale': 60 } as never });
+      const adverses = [mk('h2', 'heros', { x: 5, y: 9 }), mk('h3', 'heros', { x: 6, y: 9 })];
+      const focalise = (squad: Combatant[]) => chooseEnemyAction(input(e, adverses, { spells: [explosion({ landProb: () => 0, focusState: PLAN })], squad })).kind;
+      expect(focalise([])).toBe('focalisation');
+      expect(focalise([{ x: 4, y: 9 }, { x: 5, y: 10 }, { x: 6, y: 10 }, { x: 7, y: 9 }, { x: 5, y: 8 }, { x: 6, y: 8 }].map((pos, i) => mk(`a${i}`, 'ennemi', pos)))).not.toBe('focalisation');
+    });
+  });
+
+  it('un lanceur dont le seul Sort rend Grimpant attaque', () => {
+    const e = mk('e', 'ennemi', { x: 5, y: 5 });
+    const pattes = castable({ id: 'pattes-gluantes', shape: 'self', data: findSpellById('pattes-gluantes')! });
+    expect(chooseEnemyAction(input(e, [mk('h', 'heros', { x: 5, y: 6 })], { spells: [pattes] }))).toMatchObject({ kind: 'melee', targetId: 'h' });
+  });
+
   it('sort déjà focalisé et PRÊT (focusState ready) → cast à NI 0', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [] });
     const h = mk('h', 'heros', { x: 5, y: 9 });

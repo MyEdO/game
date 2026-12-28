@@ -519,6 +519,15 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
     expect(mal(allie)).toBe(0);
   });
 
+  it('un État que le premier coup lève sert encore qui le pose, moins que celui qui dure', () => {
+    const SONNE: GameOp = { op: 'condition', id: { id: 'sonne' }, value: 3 };
+    const leve = (trigger: 'onAttacked' | 'onRoundStart'): GameOp => ({ op: 'effetsDeclenches', effects: [{ trigger, on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeCondition', id: { id: 'sonne' }, all: true }] } } }] });
+    const jusquAuCoup = mal(coeur, [SONNE, leve('onAttacked')]);
+    expect(jusquAuCoup).toBeGreaterThan(0);
+    expect(jusquAuCoup).toBeLessThan(mal(coeur, [SONNE]));
+    expect(mal(coeur, [SONNE, leve('onRoundStart')])).toBeGreaterThan(0);
+  });
+
   it('ôter un combattant du combat vaut au moins l’arrêter, à toute Blessure', () => {
     for (const restantes of [14, 5, 1]) {
       const contre = (ops: GameOp[]): number => mal(coeur, ops, { over: { wounds: blessuresDeBase(14, restantes) } });
@@ -632,11 +641,24 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
     ['la manœuvre gênée', [{ op: 'skillDRBonus', testType: { id: 'manoeuvre' }, bonus: -1 }], -1],
     ['la batterie de qui porte des pièces', [{ op: 'skillDRBonus', testType: { id: 'batterie' }, bonus: 1 }], 1, DES_PIECES],
     ['la voie d’eau', [{ op: 'condition', id: { id: 'voie-d-eau' }, value: 2 }], -1, PRISE_D_EAU],
-    ['la garde contre le naufrage', [{ op: 'conditionWard', etats: ['naufrage'] }], 1],
+    ['la garde contre le naufrage', [{ op: 'conditionWard', etats: ['naufrage'] }], 1, { conditions: [{ id: 'inondation', value: 10 }] }],
   ])('en mer, %s sert ou dessert la coque, et rien à terre', (_nom, ops, signe, reste) => {
     const { sienne, adverse, aTerre } = enMer(ops, reste);
     expect([Math.sign(sienne), Math.sign(adverse)]).toEqual([signe, -signe]);
     expect(aTerre).toBeCloseTo(0);
+  });
+
+  it('la garde contre le naufrage ne vaut rien à une coque qui n’a pas pris l’eau, et plus à mesure qu’elle en prend', () => {
+    const garde = (value: number): number => enMer([{ op: 'conditionWard', etats: ['naufrage'] }], value ? { conditions: [{ id: 'inondation', value }] } : {}).sienne;
+    expect(garde(0)).toBeCloseTo(0);
+    expect(garde(20)).toBeGreaterThan(garde(10));
+  });
+
+  it('un Sort qui ouvre un tourbillon vaut contre la coque qu’il prend, et davantage plus il est violent', () => {
+    const { auteur, cat, ctx } = face(coeur);
+    const prise = (id: 'rotation-lente' | 'maelstrom'): number => spellActionValue(auteur, sortDansSaZone({ ...sortDe([]), effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', tourbillon: { id } }] } } }), { kind: 'area', covered: [cogue(cat, 'heros')] }, ctx());
+    expect(prise('rotation-lente')).toBeGreaterThan(0);
+    expect(prise('maelstrom')).toBeGreaterThan(prise('rotation-lente'));
   });
 
   it('en mer, un point de Mouvement de moins ralentit la coque, et rien celle qui n’avance déjà plus', () => {
@@ -761,6 +783,9 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
     expect(invoquer('adverse')).toBeCloseTo(-invoquer('lanceur'));
     expect(invoquer('adverse', rallier(true))).toBeGreaterThan(invoquer('adverse', rallier(false)));
     expect(invoquer('adverse', rallier(false))).toBeGreaterThan(invoquer('adverse'));
+    const unOrdre = { op: 'donnerUnOrdre', uneFois: true } as unknown as GameOp;
+    expect(invoquer('lanceur', unOrdre)).toBeGreaterThan(0);
+    expect(invoquer('lanceur', unOrdre)).toBeLessThan(invoquer('lanceur'));
   });
 
   it('l’incantation aux doubles funestes coûte à qui incante', () => {
@@ -807,8 +832,9 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
       const effects = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', jumelle: true }] } };
       return spellActionValue(auteur, { ...sortDe([]), effects } as unknown as SpellData, { kind: 'area', covered: [] }, { ...ctx(), scene: emptyScene('porte', 30, 12), pose: [{ x, y: 5 }] });
     };
-    expect(ouvrir(27)).toBeGreaterThan(ouvrir(6));
-    expect(ouvrir(6)).toBeGreaterThan(0);
+    expect(ouvrir(27)).toBeGreaterThan(ouvrir(20));
+    expect(ouvrir(20)).toBeGreaterThan(0);
+    expect(ouvrir(6)).toBe(0);
     expect(ouvrir(27, ['arc'])).toBe(0);
   });
 

@@ -4,10 +4,12 @@
 import type { Coeur } from '../engine/modeleDeProgression';
 
 /** Pourquoi l'IA ne sert pas une entrée : elle n'a pas d'effet en combat, ou n'apporte rien à un camp que l'IA mène tout entier
- *  (`horsCombat`), elle n'est pas une décision mais une commande de l'écran (`interface`), les situations qui l'ouvrent à l'autre
- *  cœur ne l'ouvrent pas à celui-ci (`autreCoeur`), aucune situation posée ne l'ouvre (`situationAbsente`), ou aucune donnée du
- *  catalogue ne la porte (`sansDonnee`). Une entrée ouverte que l'IA ne retient pas n'a pas de raison : elle se pèse. */
-type Raison = 'horsCombat' | 'interface' | 'autreCoeur' | 'situationAbsente' | 'sansDonnee';
+ *  (`horsCombat`), elle coûte au camp qui la joue plus qu'elle ne lui rend (`aSesDepens`), elle n'est pas une décision mais une commande de l'écran (`interface`), les situations qui l'ouvrent à l'autre
+ *  cœur ne l'ouvrent pas à celui-ci (`autreCoeur`), aucune situation posée ne l'ouvre (`situationAbsente`), ou le
+ *  catalogue n'en porte que le texte (`sansDonnee`). Une entrée ouverte que l'IA ne retient pas n'a pas de raison : elle se pèse. */
+type Raison = 'horsCombat' | 'aSesDepens' | 'interface' | 'autreCoeur' | 'situationAbsente' | 'sansDonnee';
+/** Les raisons qui disent l'entrée jamais offerte avec un effet. */
+export const RAISONS_D_ABSENCE: readonly Raison[] = ['autreCoeur', 'situationAbsente', 'sansDonnee'];
 /** Une famille de contenu : les sorts, les manœuvres, les sorts et objets qui offrent un geste, les gestes de la barre. */
 export type Famille = 'sorts' | 'manoeuvres' | 'gestesOfferts' | 'gestes';
 
@@ -29,12 +31,10 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'avantage-de-tzeentch': 'horsCombat',
       'benediction-de-convalescence': 'horsCombat',
       'benediction-de-finesse': 'horsCombat',
-      'benediction-de-la-riviere': 'sansDonnee',
       'benediction-de-vivacite': 'horsCombat',
       'benediction-du-marinier': 'horsCombat',
       'bibliothecaire-instantane-de-meissner': 'horsCombat',
       'bienfait-de-bel-shanaar': 'horsCombat',
-      'bouclier-en-acier-dore': 'sansDonnee',
       'boussole-d-argent-de-puchta': 'horsCombat',
       bruits: 'horsCombat',
       'caresse-de-rhya': 'horsCombat',
@@ -74,7 +74,6 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'festin-de-la-nature': 'horsCombat',
       'feux-de-la-perfection': 'horsCombat',
       'flairer-le-sang': 'horsCombat',
-      'flamme-fascinante': 'situationAbsente',
       'flamme-inextinguible': 'horsCombat',
       'frappe-rapide': 'sansDonnee',
       'fureur-de-l-ocean': 'horsCombat',
@@ -90,14 +89,13 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'immuno-deficience': 'horsCombat',
       'infecte-benediction': 'horsCombat',
       'innocence-immaculee': 'horsCombat',
-      inspirant: 'sansDonnee',
       'instincts-animaux': 'horsCombat',
       invitation: 'horsCombat',
       'l-offre-et-la-demande': 'horsCombat',
       'la-forge-de-tarnus': 'horsCombat',
       'la-main-pourpre': 'horsCombat',
       'la-verite-eclatera': 'horsCombat',
-      'la-voie-de-paranoth': 'sansDonnee',
+      'la-voie-de-paranoth': 'horsCombat',
       'le-maitre-du-jeu': 'horsCombat',
       'lentille-celeste': 'horsCombat',
       'libere-ton-esprit': 'horsCombat',
@@ -109,6 +107,7 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'maitrise-mnemonique': 'horsCombat',
       'malediction-de-la-maitresse-cruelle': 'horsCombat',
       malveillance: 'horsCombat',
+      'manifestation-de-demon-mineur': 'aSesDepens',
       'marche-conclu': 'horsCombat',
       'maree-d-argent': 'horsCombat',
       'miroir-mystique': 'horsCombat',
@@ -149,10 +148,8 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'recolte-de-rhya': 'horsCombat',
       reperes: 'horsCombat',
       'reproduction-de-levorg': 'horsCombat',
-      'rigidite-de-l-acier': 'sansDonnee',
       ruissellement: 'horsCombat',
       'sagesse-de-l-acier-celeste': 'horsCombat',
-      'seigneur-de-la-chasse': 'sansDonnee',
       'sens-des-tempetes': 'horsCombat',
       'sentir-le-metal': 'horsCombat',
       'serrure-ouverte': 'horsCombat',
@@ -166,7 +163,6 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'tendre-l-oreille': 'horsCombat',
       toilette: 'horsCombat',
       'touche-de-l-artiste': 'horsCombat',
-      tourbillon: 'sansDonnee',
       'tourner-en-rond': 'horsCombat',
       'trouver-des-lignes-de-force-telluriques': 'horsCombat',
       'union-de-rhya': 'horsCombat',
@@ -267,12 +263,10 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'avantage-de-tzeentch': 'horsCombat',
       'benediction-de-convalescence': 'horsCombat',
       'benediction-de-finesse': 'horsCombat',
-      'benediction-de-la-riviere': 'sansDonnee',
       'benediction-de-vivacite': 'horsCombat',
       'benediction-du-marinier': 'horsCombat',
       'bibliothecaire-instantane-de-meissner': 'horsCombat',
       'bienfait-de-bel-shanaar': 'horsCombat',
-      'bouclier-en-acier-dore': 'sansDonnee',
       'boussole-d-argent-de-puchta': 'horsCombat',
       bruits: 'horsCombat',
       'caresse-de-rhya': 'horsCombat',
@@ -315,7 +309,6 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'festin-de-la-nature': 'horsCombat',
       'feux-de-la-perfection': 'horsCombat',
       'flairer-le-sang': 'horsCombat',
-      'flamme-fascinante': 'situationAbsente',
       'flamme-inextinguible': 'horsCombat',
       'frappe-rapide': 'sansDonnee',
       'fureur-de-l-ocean': 'horsCombat',
@@ -339,7 +332,7 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'la-forge-de-tarnus': 'horsCombat',
       'la-main-pourpre': 'horsCombat',
       'la-verite-eclatera': 'horsCombat',
-      'la-voie-de-paranoth': 'sansDonnee',
+      'la-voie-de-paranoth': 'horsCombat',
       'langue-bestiale': 'horsCombat',
       'le-maitre-du-jeu': 'horsCombat',
       'lentille-celeste': 'horsCombat',
@@ -352,6 +345,7 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'maitrise-mnemonique': 'horsCombat',
       'malediction-de-la-maitresse-cruelle': 'horsCombat',
       malveillance: 'horsCombat',
+      'manifestation-de-demon-mineur': 'aSesDepens',
       'marche-conclu': 'horsCombat',
       'maree-d-argent': 'horsCombat',
       'miroir-mystique': 'horsCombat',
@@ -391,11 +385,9 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'recolte-de-rhya': 'horsCombat',
       reperes: 'horsCombat',
       'reproduction-de-levorg': 'horsCombat',
-      'rigidite-de-l-acier': 'sansDonnee',
       ruissellement: 'horsCombat',
       's-en-sortir-a-la-parole': 'horsCombat',
       'sagesse-de-l-acier-celeste': 'horsCombat',
-      'seigneur-de-la-chasse': 'sansDonnee',
       'sens-des-tempetes': 'horsCombat',
       'sentir-le-metal': 'horsCombat',
       'serrure-ouverte': 'horsCombat',
@@ -410,7 +402,6 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'tendre-l-oreille': 'horsCombat',
       toilette: 'horsCombat',
       'touche-de-l-artiste': 'horsCombat',
-      tourbillon: 'sansDonnee',
       'tourner-en-rond': 'horsCombat',
       'trouver-des-lignes-de-force-telluriques': 'horsCombat',
       'un-mensonge-colossal': 'horsCombat',
