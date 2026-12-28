@@ -292,8 +292,8 @@ export function effectSourcesOf(
   // NON-statut (sans `stacks`), comme un Trait du corps. Ordre STABLE (ordre de `c.mutations`).
   for (const m of actor.mutations ?? []) { const d = entreeDe('mutations', m.id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'mutation', id: m.id }), cap: 1, key: `mutation:${m.id}`, label: d.label ?? m.id }); }
   out.push(...sourcesDesEffetsActifs(actor, cat));
-  // DPG 34 l.277, l.331, l.355
-  for (const [i, m] of passiveMods(actor, cat).entries()) {
+  // DPG 34 l.277, l.331, l.355 ; HEPG 37 l.115
+  for (const [i, m] of [...passiveMods(actor, cat), ...(actor.passifsProjetes ?? []).filter((p) => !p.kind)].entries()) {
     const effects = effetsDuPassif(m);
     if (m.src && effects.length) out.push({ effects, cap: 1, key: `passif:${i}:${refKey(m.src.category, m.src.id)}`, label: refLabel(m.src.category, { id: m.src.id }, undefined, cat) });
   }
@@ -544,7 +544,7 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
   const { victim } = ctx;
   if (on === 'soi') return { cibles: [actor] };
   if (on === 'victime') return { cibles: victim ? [victim] : [] };
-  if (on === 'maitre') return { cibles: possessionEnJeu(get(), actor.id) ? autresDuLien(get(), actor) : [] };
+  if (on === 'maitre') return { cibles: possessionEnJeu(get(), actor.id) ? autresDuLien(get(), actor) : (get().battle?.combatants ?? []).filter((c) => c.id === actor.summon?.byId) }; // HEPG 42 l.181
   if (on === 'aBord' && isVehicle(actor)) return { cibles: vivantsABord(get(), actor, cat) }; // DPG 30 l.117
   const { battle } = get();
   if (on === 'sonVehicule') { // EW 18 l.9 ; EW 19 l.122 ; DPG 30 l.117

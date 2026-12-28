@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
 import type { Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
-import { cat, jet, jouer, lancer, loin, lu, mage, ouvrir, pion, tourDe, type Des, type Lancer } from './sortsJoues.testkit';
+import { cat, finDuRound, jet, jouer, lancer, loin, lu, mage, mener, ouvrir, pion, tourDe, type Des, type Lancer } from './sortsJoues.testkit';
 import { detourneDe, oublie } from '../engine/engagement';
 import { effetAgit } from '../engine/suspension';
 import { itemFromTrappingById } from '../engine/items';
@@ -20,7 +20,6 @@ import { applyCast } from './combat/enchainement';
 import { applySurprise } from './combat/protection';
 import { castTargetBlock } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
-import { menerLeCouple } from './combat/crochets';
 import { hebergerLePnjGarde } from './combatPlacement';
 import { offresDesGestesOfferts } from './combatSlice';
 import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
@@ -37,11 +36,14 @@ import { jouerLIssueDuTest } from './triggeredEffects';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { draineCascade } from './cascade.testkit';
 import { castBlockedBy } from '../engine/magic';
+import { incomingTestLines } from '../engine/ops';
+import { testValue } from '../engine/skills';
 import { passiveMods } from '../engine/trauma';
 import { drDesEffets, hasCondition, testStatePenalty } from '../engine/conditions';
 import { ouvrirDialogue } from './dialogue';
 import { pnjsAReveler } from './revelation';
 import { yeuxDe } from './visionState';
+import { alliesAPorteeDeVoix } from './monde/commandTeam';
 import { purgeClockEffects } from './upkeep';
 
 const INDICES = ['un', 'deux'].map((id) => ({ id, titre: `Indice ${id}`, stades: [{ id: 's', prose: 'Texte.' }] }));
@@ -70,11 +72,6 @@ const auSite = (b: Banc, milieu: string): void => {
   b.setState({ worldMap, ...avecLaPosition(b.getState(), { lieu: lieuDeTest(id) }) });
 };
 /** Mène `id` en ligne droite jusqu'à la colonne `x`. */
-const mener = (b: Banc, id: string, x: number) => {
-  const { x: dep, y } = lu(b, id).pos!, sens = Math.sign(x - dep), chemin = Array.from({ length: Math.abs(x - dep) + 1 }, (_, i) => ({ x: dep + sens * i, y }));
-  menerLeCouple(b.getState, b.setState, lu(b, id), chemin, chemin.slice(1));
-  draineCascade(b.getState, 20);
-};
 const paroles = (b: Banc) => [...b.getState().journal, ...(b.getState().battle?.log ?? []).map((e) => e.entree)].flatMap((e) => (e.sorte === 'revelation' && e.revele.quoi === 'parole' ? [e.revele] : []));
 const choixOffert = (b: Banc) => b.getState().dialogue?.dialogue.nodes[0].choices.map((c) => c.id);
 const vieillir = (b: Banc, minutes: number, des?: Des) => { b.setState((s) => ({ gameTime: s.gameTime + minutes })); purgeClockEffects(b.getState, b.setState); jouer(b, des); };
@@ -217,6 +214,19 @@ describe('faire du bruit', () => {
     expect([lu(b, 'garde').pos!.x > 19, lu(b, 'voit').pos!.x]).toEqual([true, 9]);
   });
 
+  it.each([['plus-fort', 40, true], ['plus-bas', 10, false]] as const)('Bruits 5e, %s : l’adversaire à 30 mètres du bruit (entendu à %i) va y voir : %s (CRB 070 l.365)', (choix, rayon, va) => {
+    const b = ouvrir('5e', [mage(), pion('garde', 'ennemi', 18), loin()], true, { walls: Array.from({ length: 11 }, (_, y) => ({ x: 12, y, side: 'E' })) as never, metresPerTile: 6 });
+    lancer(b, 'bruits', { sur: [], centre: { x: 23, y: 5 }, rayon: 3 });
+    tourDe(b, 'mage');
+    lesDesA(1, 1, () => { b.getState().jouerLeGesteOffert('mage', offresDesGestesOfferts(b.getState(), 'mage')[0].id); jouer(b, { choix, de: 1 }); });
+    expect(b.getState().battle!.zones![0].entendueAM).toBe(rayon);
+    finDuRound(b);
+    deDeCombat(50);
+    ouvrirLeTourSuivant(b, 'loin', 'garde');
+    jouer(b);
+    expect(lu(b, 'garde').pos!.x > 18).toBe(va);
+  });
+
   it.each([['linceul-d-invisibilite', 99, false], ['linceul-d-invisibilite', 1, true], ['vous-ne-m-avez-pas-vu-n-est-ce-pas', 99, false]] as const)('%s : le cautérisé qui jette %i passe inaperçu encore : %s (LDB 48 l.219, l.637 ; LDB 42 l.215)', (sort, de, cache) => {
     const b = ouvrir('4e', [mage(), pion('a', 'heros', 6), loin()]);
     lancer(b, sort, { sur: ['a'] });
@@ -324,6 +334,30 @@ describe('chasser une proie', () => {
       return [testStatePenalty(lu(b, 'mage'), 'corps-a-corps', sujet, cat(b)), drDesEffets(lu(b, 'mage'), sujet, cat(b)).reduce((n, l) => n + l.dr, 0)];
     };
     expect([vers('proie'), vers('autre')]).toEqual([[points, dr], [0, 0]]);
+  });
+});
+
+describe('Voix de fer (HEPG 37 l.115)', () => {
+  it('la voix porte trois fois plus loin, à travers une aura de silence', () => {
+    const b = ouvrir('5e', [mage(), pion('pres', 'heros', 9), pion('ami', 'heros', 28), loin()], true, { metresPerTile: 6 });
+    lu(b, 'pres').passifsProjetes = [{ op: { op: 'sonEtouffe', sens: 'entree' } } as never];
+    const entendent = () => alliesAPorteeDeVoix(b.getState().scene, lu(b, 'mage'), b.getState().battle!.combatants).map((c) => c.id);
+    expect(entendent()).toEqual([]);
+    lancer(b, 'voix-de-fer');
+    expect(entendent()).toEqual(['pres', 'ami']);
+  });
+
+  it.each([[1, [-10]], [99, []]])('l’adversaire qui tente sa Perception (dé %i) rend %j des dix points d’Intimidation, un autre rien', (de, points) => {
+    const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 7), loin()]);
+    lancer(b, 'voix-de-fer');
+    deDeCombat(de);
+    ouvrirLeTourSuivant(b, 'mage', 'e');
+    lesDesA(de, de, () => draineCascade(b.getState, 20));
+    b.setState((s) => ({ battle: { ...s.battle! } }));
+    expect(effetAgit(lu(b, 'e'), points.length ? 'cadence-remarquee' : 'cadence-ecoutee')).toBe(true);
+    const intimide = { skill: { id: 'intimidation' } };
+    expect(testValue(lu(b, 'mage'), intimide, undefined, cat(b)) - testValue(lu(b, 'loin'), intimide, undefined, cat(b))).toBe(10);
+    expect(['e', 'loin'].map((id) => incomingTestLines(lu(b, id), intimide, undefined, cat(b)).surLaCible.map((l) => l.value))).toEqual([points, []]);
   });
 });
 

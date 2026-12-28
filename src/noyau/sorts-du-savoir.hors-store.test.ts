@@ -8,17 +8,19 @@ import type { Banc } from './banc.testkit';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { lancer, loin, lu, mage, ouvrir, pion } from './sortsJoues.testkit';
+import { finDuRound, jouer, lancer, loin, lu, mage, mener, ouvrir, pion, tourDe } from './sortsJoues.testkit';
 import { applyOps, type GameOp } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { apercoit } from '../engine/perception';
+import { testValue } from '../engine/skills';
+import { COND, stacks, tenuSansDefense } from '../engine/conditions';
 import { semble } from '../engine/trauma';
 import { itemFromTrappingById } from '../engine/items';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
-import { menerLeCouple } from './combat/crochets';
+import { castTargetSightBlocked } from './combat/deplacement';
 import { objetsQueViseLeSort } from './combat/incantation';
 import { offresDesGestesOfferts } from './combatSlice';
 import { jouerLIssueDuTest } from './triggeredEffects';
@@ -26,15 +28,13 @@ import { poserLeGroupe } from './marcheDuGroupe';
 import { porteMasquee, type Scene, type SceneEntity } from './monde/scene';
 import { objetsPerdus } from './objetsAuSol';
 import { presencesRevelees } from './revelation';
+import { eclairagePourLePorteur, perceivedTiles, yeuxDe } from './visionState';
 import { purgeClockEffects } from './upkeep';
-import { carteEcrite } from './worldMap';
+import { registerScene, resetSceneRegistry } from './monde/registreDesScenes';
+import { carteEcrite, lieuDuGroupe } from './worldMap';
 
 const SECONDE_VUE = { characteristics: { initiative: 60 }, talents: [{ talentId: 'seconde-vue', times: 1 }] } as unknown as Partial<Combatant>;
 /** Mène `id` en ligne droite jusqu'à la colonne `x`, chaque dé à `de`. */
-const mener = (b: Banc, id: string, x: number, de: number) => {
-  const { x: dep, y } = lu(b, id).pos!, sens = Math.sign(x - dep), chemin = Array.from({ length: Math.abs(x - dep) + 1 }, (_, i) => ({ x: dep + sens * i, y }));
-  lesDesA(de, de, () => { menerLeCouple(b.getState, b.setState, lu(b, id), chemin, chemin.slice(1)); draineCascade(b.getState, 20); });
-};
 
 describe('percer un voile au prix d’un Test', () => {
   it.each([['invisible', 90, 10, true], ['invisible', 10, 90, false], ['leurre', 90, 10, true]] as const)('Lever le voile : qui se cache (%s), Force Mentale %i contre %i : aperçu %s (VDM 04 l.434)', (forme, sienne, autre, voit) => {
@@ -49,6 +49,26 @@ describe('percer un voile au prix d’un Test', () => {
     expect(vu()).toBe(voit);
   });
 
+  it.each([[90, 10, 'plein'], [10, 90, 'noir']] as const)('Lever le voile : l’obscurité magique, Force Mentale %i contre %i : %s (VDM 04 l.434)', (sienne, autre, vu) => {
+    const b = ouvrir('4e', [mage({ characteristics: { 'force-mentale': sienne } as never }), pion('sorcier', 'ennemi', 14, { characteristics: { 'force-mentale': autre } as never }), loin()]);
+    lancer(b, 'horreurs-noires', { auteur: 'sorcier', sur: [], centre: { x: 9, y: 5 } });
+    lancer(b, 'lever-le-voile');
+    const eclaire = () => eclairagePourLePorteur(b.getState() as never, lu(b, 'mage'), lu(b, 'mage').pos!, { x: 9, y: 5 }, b.getState().catalogue);
+    expect(eclaire()).toBe('noir');
+    deDeCombat(40);
+    ouvrirLeTourSuivant(b, 'loin', 'mage');
+    lesDesA(40, 40, () => draineCascade(b.getState, 20));
+    expect(eclaire()).toBe(vu);
+  });
+
+  it('Chevaucher l’obscurité 5e : l’éthéré et le démon voient l’esprit invisible, et lui les voit ; le mortel non (CRB 072 l.37)', () => {
+    const cachee = (id: string, plus: object) => pion(id, 'ennemi', 9, { ...plus, activeEffects: [{ label: 'x', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'inapercu', forme: 'invisible' }] }] } as never);
+    const b = ouvrir('5e', [mage(), cachee('spectre', { traits: [{ id: 'ethere' }] }), cachee('demon', { groups: ['demon'] }), cachee('mortel', {}), loin()]);
+    lancer(b, 'chevaucher-l-obscurite');
+    const esprit = b.getState().battle!.combatants.find((x) => x.summon)!, voit = (de: Combatant, a: Combatant) => apercoit(de, a, b.getState().catalogue, 'adversaire');
+    expect(['spectre', 'demon', 'mortel'].map((id) => [voit(lu(b, id), esprit), voit(esprit, lu(b, id))])).toEqual([[true, true], [true, true], [false, false]]);
+  });
+
   it.each([[2, 10], [6, 13]])('Illusion du cœur 5e : qui a la Seconde vue doit battre les %i DR de l’Incantation, et finit en %i (CRB 071 l.527)', (dr, x) => {
     const b = ouvrir('5e', [mage(), pion('voyant', 'ennemi', 16, SECONDE_VUE), loin()]);
     lancer(b, 'illusion', { centre: { x: 10, y: 5 }, dr });
@@ -60,6 +80,7 @@ describe('percer un voile au prix d’un Test', () => {
 /** Ce que les sorts ont révélé, entrée par entrée. */
 const revelations = (b: Banc) => [...b.getState().journal, ...(b.getState().battle?.log ?? []).map((e) => e.entree)].flatMap((e) => (e.sorte === 'revelation' ? [e] : []));
 const reveles = (b: Banc) => revelations(b).map((e) => e.revele);
+const passer = (b: Banc, minutes: number) => { b.getState().avancerLeTemps(minutes); draineCascade(b.getState, 20); };
 const recharger = (b: Banc) => b.setState((s) => ({ battle: s.battle && JSON.parse(JSON.stringify(s.battle)), party: JSON.parse(JSON.stringify(s.party)) }));
 
 describe('lire une personne', () => {
@@ -73,6 +94,12 @@ describe('lire une personne', () => {
     expect(vus()).toEqual([{ id: 'mutant', faits: [3, ['chair-duveteuse']] }]);
     recharger(b);
     expect(vus()).toEqual([{ id: 'mutant', faits: [3, ['chair-duveteuse']] }]);
+  });
+
+  it.each([[true, []], [false, ['queue']]])('Yeux de Volans : sous une tenue portée (%s), la queue échappe au regard, pas les cornes (VDM 04 l.533)', (portee, vues) => {
+    const b = ouvrir('4e', [mage(), pion('mutant', 'ennemi', 8, { corruption: 3, mutations: [{ id: 'queue', kind: 'physique' }, { id: 'cornes-asymetriques', kind: 'physique' }], items: [{ ...itemFromTrappingById('cape', idsDeTest)!, equipped: portee }] } as unknown as Partial<Combatant>), loin()]);
+    lancer(b, 'yeux-de-volans');
+    expect(presencesRevelees(b.getState()).flatMap(({ faits }) => faits?.flatMap((f) => ('ids' in f ? f.ids : [])))).toEqual([...vues, 'cornes-asymetriques']);
   });
 
   it.each([[0, 0], [2, 1], [4, 2]])('Dévoiler l’inconnu : à %i DR, %i Trait de la cible (VDM 05 l.350)', (dr, n) => {
@@ -96,6 +123,76 @@ describe('lire une personne', () => {
     lancer(b, 'marionnette-de-chair', { sur: ['a'], dr: 6, de: 99 });
     lesDesA(de, de, () => { b.setState((s) => ({ gameTime: s.gameTime + 600 })); purgeClockEffects(b.getState, b.setState); draineCascade(b.getState, 20); });
     expect(revelations(b).map((e) => [e.revele, e.auSiegeDe])).toEqual(sait ? [[{ quoi: 'auteur', nom: 'a', auteur: 'mage' }, 'a']] : []);
+  });
+});
+
+describe('Haute Magie : voir de loin et percer les pensées', () => {
+  const PENSEES = { details: { motivation: 'La gloire' } } as unknown as Partial<Combatant>;
+  const mure = { walls: Array.from({ length: 20 }, (_x, y) => ({ x: 6, y, side: 'E', material: { id: 'pierre' } })) } as unknown as Partial<Scene>;
+  const voitLaCase = (b: Banc, x: number) => perceivedTiles(b.getState() as never, lu(b, 'mage')).has(`${x},5,0`);
+
+  it.each([[false, ['intention', 'motivation']], [true, ['parole']]] as const)('Protections sacrées, Franchise : qui entre dit sa pensée, sauf l’allié ; sous Masquer l’esprit (%s) il reste muet (HEPG 47 l.214 ; HEPG 37 l.71)', (masque, quoi) => {
+    const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 14, PENSEES), pion('ami', 'heros', 13, PENSEES), loin()]);
+    if (masque) applyOps(lu(b, 'e'), [{ op: 'inapercu', forme: 'secret' } as GameOp], { idNeuf: idsDeTest, auteurId: null, catalogue: b.getState().catalogue, label: 'masque', source: { kind: 'sort', id: 'masquer-l-esprit' }, defaultDurationRounds: 50 });
+    lancer(b, 'protections-sacrees', { centre: { x: 6, y: 5 }, choix: 'franchise' });
+    mener(b, 'ami', 6, 40);
+    expect(reveles(b)).toEqual([]);
+    mener(b, 'e', 7, 40);
+    expect([...new Set(reveles(b).map((r) => r.quoi))]).toEqual(quoi);
+  });
+
+  it('Protections sacrées, Oubli : l’ennemi perd le souvenir du lanceur, l’allié non (HEPG 47 l.211)', () => {
+    const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 14), pion('ami', 'heros', 13), loin()]);
+    lancer(b, 'protections-sacrees', { centre: { x: 6, y: 5 }, choix: 'oubli' });
+    mener(b, 'ami', 6, 40);
+    mener(b, 'e', 7, 40);
+    const oublie = (id: string) => !!lu(b, id).activeEffects?.some((x) => x.passive?.some((o) => o.op === 'detourneDeLAuteur'));
+    expect([oublie('e'), oublie('ami')]).toEqual([true, false]);
+  });
+
+  it('Divination par les flammes : la zone se voit à travers le mur, l’invisible n’y paraît qu’à 2 DR, un Sort n’y vise qu’à 3 DR (HEPG 45 l.149-155)', () => {
+    const vue = (lance: boolean, ...prises: string[]) => {
+      const b = ouvrir('5e', [mage({ jauges: { yenlui: { score: 1 } }, activeEffects: [{ label: 'x', bonus: 0, effectId: 'offrande-de-vaul', duration: { scale: 'permanent' } }] } as never), pion('e', 'ennemi', 9), pion('i', 'ennemi', 9, { pos: { x: 9, y: 6 } } as never), loin()], true, mure);
+      applyOps(lu(b, 'i'), [{ op: 'inapercu', forme: 'invisible' } as GameOp], { idNeuf: idsDeTest, auteurId: null, catalogue: b.getState().catalogue, label: 'voile', source: { kind: 'sort', id: 'alerte' }, defaultDurationRounds: 50 });
+      const avant = voitLaCase(b, 9);
+      if (lance) lancer(b, 'divination-par-les-flammes', { centre: { x: 9, y: 5 }, prises });
+      return [avant, voitLaCase(b, 9), apercoit(lu(b, 'mage'), lu(b, 'i'), b.getState().catalogue, 'adversaire'), !castTargetSightBlocked(b.getState as never, lu(b, 'mage'), lu(b, 'e'))];
+    };
+    expect([vue(false), vue(true), vue(true, 'dr-2'), vue(true, 'dr-3')]).toEqual([[false, false, false, false], [false, true, false, false], [false, true, true, false], [false, true, false, true]]);
+  });
+
+  it('Œil invisible : le lanceur voit par lui, en transe ; 3 dégâts le détruisent, ou il s’en arrache Surpris (HEPG 42 l.181)', () => {
+    const lance = () => {
+      const b = ouvrir('5e', [mage({ skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }], characteristics: { intelligence: 40 } } as never), pion('e', 'ennemi', 8), loin()]);
+      lancer(b, 'oeil-invisible');
+      return b;
+    };
+    const oeil = (b: Banc) => b.getState().battle!.combatants.find((x) => x.summon && !x.dead && !x.exitReason);
+    const b = lance(), o = oeil(b)!, cat = b.getState().catalogue;
+    expect([testValue(o, { skill: { id: 'perception' } }, undefined, cat), apercoit(lu(b, 'e'), o, cat, 'adversaire'), tenuSansDefense(lu(b, 'mage'), cat), yeuxDe(b.getState(), lu(b, 'mage'), cat).map((x) => x.id)])
+      .toEqual([testValue(lu(b, 'mage'), { skill: { id: 'langue', spec: 'magick' } }, undefined, cat), false, true, [o.id]]);
+    lancer(b, 'lame-de-fond', { auteur: 'e', sur: [o.id] });
+    expect([oeil(b), tenuSansDefense(lu(b, 'mage'), cat)]).toEqual([undefined, false]);
+    const c = lance();
+    const yeux = oeil(c)!.id;
+    tourDe(c, yeux);
+    c.getState().jouerLeGesteOffert(yeux, offresDesGestesOfferts(c.getState(), yeux)[0].id);
+    jouer(c);
+    expect([oeil(c), tenuSansDefense(lu(c, 'mage'), cat), stacks(lu(c, 'mage'), COND.surpris, cat)]).toEqual([undefined, false, 1]);
+  });
+
+  it('Protections sacrées, Surveillance : un Round de concentration montre la zone derrière le mur, ce Round-là (HEPG 47 l.213)', () => {
+    const b = ouvrir('5e', [mage(), loin()], true, mure);
+    lancer(b, 'protections-sacrees', { centre: { x: 9, y: 5 }, choix: 'surveillance' });
+    expect(voitLaCase(b, 9)).toBe(false);
+    tourDe(b, 'mage');
+    b.getState().jouerLeGesteOffert('mage', offresDesGestesOfferts(b.getState(), 'mage')[0].id);
+    jouer(b);
+    expect(voitLaCase(b, 9)).toBe(true);
+    expect(lu(b, 'mage').activeEffects?.filter((e) => e.passive?.some((o) => o.op === 'regardDepuis')).map((e) => e.duration)).toEqual([{ scale: 'rounds', left: 1 }]);
+    finDuRound(b);
+    finDuRound(b);
+    expect(voitLaCase(b, 9)).toBe(false);
   });
 });
 
@@ -164,19 +261,35 @@ describe('trouver un passage, un lieu', () => {
   it.each([[0, 4], [2, 8]])('Configuration du terrain : à %i DR, à %i km, le bois se nomme, ni le lac lointain ni la ville (LDB 48 l.702)', (dr, km) => {
     const b = auHameau(mage());
     lancer(b, 'configuration-du-terrain', { option: dr });
+    expect(reveles(b), 'la minute de communion').toEqual([]);
+    passer(b, 1);
     expect(reveles(b)).toMatchObject([{ quoi: 'lieux', nature: 'naturels', km, lieux: [{ milieu: 'foret-de-coniferes' }] }]);
   });
 
   it.each([[0, 6.4, ['foret-de-coniferes']], [1, 12.9, ['foret-de-coniferes']], [4, 12.9, ['foret-de-coniferes']], [5, 19.3, ['foret-de-coniferes']], [18, 25.7, ['foret-de-coniferes', 'lac']]])('Configuration du terrain 5e : à %i DR d’option, à %d km (%o) (CRB 070 l.81-91 ; CRB 071 l.337-341)', (dr, km, milieux) => {
     const b = auHameau(mage(), '5e');
     lancer(b, 'configuration-du-terrain', { option: dr });
+    passer(b, dr);
+    expect(reveles(b), 'une minute, et une par DR d’option').toEqual([]);
+    passer(b, 1);
     expect(reveles(b)).toMatchObject([{ quoi: 'lieux', nature: 'naturels', km, lieux: milieux.map((milieu) => ({ milieu })) }]);
   });
 
   it('les milieux naturels de la scène où l’on se tient se nomment, le bâti non (LDB 48 l.702)', () => {
     const b = ouvrir('4e', [mage()], false, { milieux: ['foret-de-coniferes', 'ville'] as unknown as Scene['milieux'] });
     lancer(b, 'configuration-du-terrain', { option: 0 });
+    passer(b, 1);
     expect(reveles(b)).toMatchObject([{ lieux: [{ milieu: 'foret-de-coniferes' }] }]);
+  });
+
+  it.each([[true, 'ailleurs', 'ailleurs'], [true, null, 'hameau'], [false, 'ailleurs', 'hameau']] as const)('Marcher entre les mondes : d’un nexus (%s), les Chemins mènent au nexus choisi (%s), jamais au lieu qui n’en a pas (HEPG 42 l.231)', (surUnNexus, choix, arrivee) => {
+    const b = auHameau(mage({ jauges: { yenlui: { score: 1 } } } as never), '5e');
+    const nexus = (id: string) => ({ ...b.getState().scene!, id, entities: [], magie: { phenomena: [{ id: 'jonction-tellurique' }] } });
+    resetSceneRegistry();
+    for (const s of [...(surUnNexus ? [nexus('hameau')] : []), nexus('ailleurs')]) registerScene(s);
+    lancer(b, 'marcher-entre-les-mondes', { prises: ['dr-8'], choix: choix ? `nexus/${choix}` : 'rester' });
+    expect(lieuDuGroupe(b.getState())?.id).toBe(arrivee);
+    expect(b.getState().lieuOuvert).toBe(arrivee === 'ailleurs');
   });
 
   it('Trouver des lignes de force telluriques : la ligne et la pierre levée se nomment, le grand vortex non (VDM 06 l.506)', () => {

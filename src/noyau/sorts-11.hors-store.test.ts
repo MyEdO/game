@@ -46,6 +46,7 @@ import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
 import { spectateurDe } from './visionState';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { presencesRevelees } from './revelation';
 import { campOf } from '../engine/relations';
 import { texteAuJournal } from '../hote/journal';
 import { PASSE } from './laissezPasser.testkit';
@@ -155,8 +156,10 @@ describe('Hauts Elfes (HEPG 36-37)', () => {
     expect(['e', 'rat', 'chat', 'homme'].map((id) => detourneDe(lu(b, id), lu(b, 'mage'), tous, cat(b)))).toEqual([true, false, true, false]);
   });
   it('Révéler la magie : les créatures magiques de la zone se voient, et le lanceur a la Seconde vue', () => {
-    const b = ouvrir('4e', [mage(), ennemi({ traits: [{ id: 'demoniaque' }] as never }), loin()]);
+    const enchantee = (uid: string): ItemInstance => ({ ...objet('dague'), uid, qualities: [{ id: 'magique' }] } as ItemInstance);
+    const b = ouvrir('4e', [mage(), ennemi({ traits: [{ id: 'demoniaque' }] as never, items: [enchantee('pres'), objet('corde')] }), pion('h', 'heros', 9, { items: [enchantee('hors')] }), loin()]);
     lancer(b, 'reveler-la-magie', { sur: ['e'] });
+    expect(presencesRevelees(b.getState()).map(({ id }) => id), 'l’objet magique dans le diamètre, lui seul').toEqual(['pres']);
     expect([passifsDuSort(b, 'e', 'reveler-la-magie'), hasSecondeVue(lu(b, 'mage'), cat(b))]).toEqual([['revele'], true]);
     expect(sortBrut('reveler-la-magie').target).toMatchObject({ kind: 'area', span: 'diameter', meters: { bonusOf: 'force-mentale' } });
   });
@@ -406,9 +409,12 @@ describe('Le reste', () => {
     lancer(b, 'haletha-s-joy', { sur: ['mage', 'h'], choix: 'oui' });
     expect(['mage', 'h'].map((x) => lu(b, x).enfants?.length ?? 0)).toEqual([1, 1]);
   });
-  it('Œil du Berger dit où est la créature', () => {
-    const b = ouvrir('5e', [mage(), ennemi({}, 9), loin()]);
+  it('Œil du Berger dit où est la créature, au bout de dix minutes moins le Bonus d’Initiative (CRB 072 l.73)', () => {
+    const b = ouvrir('5e', [mage({ characteristics: { initiative: 40 } as never }), ennemi({}, 9), loin()]);
     lancer(b, 'shepherd-s-eye', { sur: ['e'] });
+    b.getState().avancerLeTemps(5);
+    expect(dites(b)).not.toContain('Direction');
+    b.getState().avancerLeTemps(1);
     expect(dites(b)).toContain('Direction d’e : Est');
   });
 });

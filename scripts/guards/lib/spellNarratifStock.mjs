@@ -23,7 +23,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'excretions-incontrolables', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'frappe-rapide', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'fureur-de-l-ocean', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'glamour', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'graver-une-pierre-d-ogham', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'invocation-de-demon', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'les-faux-croisees', occurrence: 1 },
@@ -34,7 +33,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'lier-une-bete-monstrueuse', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'main-verte', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'mots-primordiaux', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'oeil-invisible', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'sens-des-tempetes', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'visage-oublie', occurrence: 1 },
 ];

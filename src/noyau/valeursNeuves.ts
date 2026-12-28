@@ -210,6 +210,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'lotsIllicites': return { op: 'lotsIllicites', sort: 'saisis' };
     case 'jungleQuiAvance': return { op: 'jungleQuiAvance', deforestations: 1 };
     case 'defricher': return { op: 'defricher' };
+    case 'deplacerCompagnie': return { op: 'deplacerCompagnie', vers: { lieu: { id: '' } } };
     case 'financerUneExpedition': return { op: 'financerUneExpedition', table: { id: '' }, bornes: { min: 1, max: 20 } };
     case 'retarderLOuvrage': return { op: 'retarderLOuvrage', pct: 50 };
     case 'recommencerLOuvrage': return { op: 'recommencerLOuvrage' };
@@ -315,6 +316,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'suspendreLObjet': return { op: 'suspendreLObjet', origine: { id: '' } };
     case 'piecesMaintenues': return { op: 'piecesMaintenues', enc: 1 };
     case 'sonEtouffe': return { op: 'sonEtouffe', sens: 'interieur' };
+    case 'porteeDeVoix': return { op: 'porteeDeVoix', facteur: 2 };
     case 'sansVoix': return { op: 'sansVoix' };
     case 'etatRetenu': return { op: 'etatRetenu', etat: { id: '' } };
     case 'gesteOffert': return { op: 'gesteOffert', minutes: 10, flow: noeudTestNeuf() };

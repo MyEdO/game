@@ -23,8 +23,8 @@ export function famillesConstruites(): readonly FamilleMecanique[] {
   return [...FAMILLES.values()];
 }
 /** Le Flow d'une op que joue le walker de combat, sur les cibles du Sort qui offre un geste comprises (`viseLesCiblesDuSort`), au Test
- *  jeté par son auteur aussi. LDB 49 l.43 ; LDB 43 l.289 */
-export const REGIMES_DU_WALKER = { opsDuWalkerDeCombat: 'admis', poussees: 'admis', [CIBLES_DU_SORT]: 'admis', [JETEUR_DU_TEST]: 'admis' } as const satisfies Regimes;
+ *  jeté par son auteur aussi, et la zone qui porte sa durée (`crochetDeZone`). LDB 49 l.43 ; LDB 43 l.289 ; HEPG 47 l.87 */
+export const REGIMES_DU_WALKER = { zones: 'admis', opsDuWalkerDeCombat: 'admis', poussees: 'admis', [CIBLES_DU_SORT]: 'admis', [JETEUR_DU_TEST]: 'admis' } as const satisfies Regimes;
 
 type ContexteDEffetDArme = { genre?: z.output<typeof genreDArmeSchema>; refus?: string };
 

@@ -1715,6 +1715,7 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
     return arg === undefined ? null : { ...op, groupes: op.groupes.map((g) => (g === ARG_TEMPLATE ? arg as Id<'groupe'> : g)) };
   }
   if (op.op === 'freeReroll' && op.competences?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, competences: remplir(op.competences) };
+  if (op.op === 'deplacerCompagnie' && op.vers === ARG_TEMPLATE) return arg === undefined ? op : { ...op, vers: { lieu: { id: arg as IdDeLieu } } };
   if (op.op === 'objetPerdu' && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg };
   if (op.op === 'giveTrapping' && op.aChoisir && arg !== undefined) {
     const { aChoisir: _choisi, ...don } = op;

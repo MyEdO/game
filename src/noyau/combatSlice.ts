@@ -2819,7 +2819,7 @@ export function createCombatSlice(get: Get, set: Set) {
       }
       // MSRC 14 l.159-161 : les cordes des lignes de grappin, objets à Blessures, et les amarrages qu'elles tiennent.
       const { cordes, amarrages } = poserLesGrappins(enc.grappins, scene, [...heroes, ...adverses, ...machines, ...enemies, ...structures, ...montures, ...compagnons, ...attelage], cat);
-      const all = structuresDesZones([...heroes, ...adverses, ...machines, ...enemies, ...structures, ...montures, ...compagnons, ...attelage, ...cordes], zones, cat);
+      const all = structuresDesZones([...heroes, ...adverses, ...machines, ...enemies, ...structures, ...montures, ...compagnons, ...attelage, ...cordes], zones, scene, cat);
       // COUCHE MER (navire-unité, MDG 14) : le groupe EMBARQUE — les PJ tiennent les rôles de leur navire
       // (l.39 « la performance des Personnages représente celle de tout l'équipage »). On les rattache à la coque
       // ALLIÉE (celle de campagne si connue, sinon la 1re coque alliée) → PASSAGERS (hors ordre ET hors rendu),

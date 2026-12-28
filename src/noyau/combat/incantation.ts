@@ -1085,13 +1085,19 @@ export function meilleureZone(get: Get, deplacee: PendingZoneADeplacer): { pt: P
 }
 
 /** Le crochet d'`applyOps` qui JOUE l'op `deplacerLaZone` (`OpsCtx.onZoneDeplacee`) : le lanceur que tient un siège choisit la case
- *  (`pendingZoneADeplacer`), le moteur prend la meilleure (`meilleureZone`). LDB 48 l.100 ; LRCC 23 l.269 */
+ *  (`pendingZoneADeplacer`), le moteur prend la meilleure (`meilleureZone`) ; à `entendueAM`, elles s'entendent à cette distance, sans bouger. LDB 48 l.100 ; LRCC 23 l.269 ; CRB 070 l.365 */
 export function crochetDeZoneDeplacee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onZoneDeplacee'>> {
   return {
-    onZoneDeplacee: (lanceur, ctx) => {
+    onZoneDeplacee: (lanceur, ctx, entendueAM) => {
       const lancer = lancerDe(ctx);
       const deplacee = lancer && { spellId: lancer.spellId, casterId: lancer.casterId };
       if (!deplacee || !zoneADeplacerEnPose(get(), deplacee, get().catalogue)) return [entreeDeSansObjet(dataLabel(nomDeSource(ctx)), { motif: 'zoneSansPlace' })];
+      const battle = get().battle;
+      if (battle && entendueAM !== undefined) {
+        const siennes = zonesADeplacer(battle, deplacee);
+        set({ battle: { ...battle, zones: battle.zones?.map((z) => (z.quiLEntend && siennes.includes(z) ? { ...z, entendueAM } : z)) } });
+        return [];
+      }
       if (!aiDriven(get(), lanceur)) { set({ pendingZoneADeplacer: deplacee }); return []; }
       const cible = meilleureZone(get, deplacee);
       return cible ? deplacerLesZones(get, set, deplacee, cible.pt) : [];

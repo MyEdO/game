@@ -1,3 +1,4 @@
+import { ARG_TEMPLATE } from './indiceDeLInstance';
 import { CHAR_LABELS, type Combatant, type HitLocation, type ItemInstance, type Weapon } from './types';
 import { isUnarmed } from './items';
 import { estMagique, isUnbreakable } from './qualities/dispatch';
@@ -186,8 +187,8 @@ export type OpDeLaTenue = Extract<GameOp, { op: (typeof OPS_DE_LA_TENUE)[number]
 export const estOpDeLaTenue = (o: GameOp): o is OpDeLaTenue => (OPS_DE_LA_TENUE as readonly string[]).includes(o.op);
 /** L'op du DÉPLACEMENT : jouée sur la position de la compagnie du groupe (`noyau/lieuFlow.ts`), inerte dans `applyOps`.
  *  #5474 */
-export type OpDeDeplacement = Extract<GameOp, { op: 'deplacerCompagnie' }>;
-export const estOpDeDeplacement = (o: GameOp): o is OpDeDeplacement => o.op === 'deplacerCompagnie';
+export type OpDeDeplacement = Extract<GameOp, { op: 'deplacerCompagnie' }> & { vers: object | null };
+export const estOpDeDeplacement = (o: GameOp): o is OpDeDeplacement => o.op === 'deplacerCompagnie' && o.vers !== ARG_TEMPLATE;
 /** Les ops de l'ENTREPRISE : jouées sur l'Entreprise de chaque héros visé (`entrepriseDuHeros`, `noyau/opsDuMonde.ts`),
  *  inertes dans `applyOps`. ADE3 07 l.27-29 ; ADE3 09 */
 const OPS_DE_L_ENTREPRISE = [

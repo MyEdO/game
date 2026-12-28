@@ -2050,7 +2050,42 @@
                   {
                     "op": "zone",
                     "shape": "disc",
-                    "radiusMeters": 1
+                    "radiusMeters": 1,
+                    "quiLEntend": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "all",
+                        "of": [
+                          {
+                            "kind": "relation",
+                            "who": "target",
+                            "is": "adversaire"
+                          },
+                          {
+                            "kind": "not",
+                            "of": {
+                              "kind": "foeInLoS"
+                            }
+                          }
+                        ]
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "tourImpose",
+                              "geste": "rejoindre",
+                              "qui": "point",
+                              "durationRounds": 1
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "entendueAM": 20
                   },
                   {
                     "op": "gesteOffert",
@@ -2061,26 +2096,66 @@
                         "difficulty": "accessible"
                       },
                       "reussite": {
-                        "kind": "effet",
-                        "effet": {
-                          "type": "ops",
-                          "on": "caster",
-                          "ops": [
-                            {
-                              "op": "deplacerLaZone"
+                        "kind": "choix",
+                        "invite": "Que faire du bruit ?",
+                        "options": [
+                          {
+                            "id": "plus-fort",
+                            "label": "Plus fort",
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "caster",
+                                "ops": [
+                                  {
+                                    "op": "deplacerLaZone",
+                                    "entendueAM": 40
+                                  }
+                                ]
+                              }
                             }
-                          ]
-                        }
+                          },
+                          {
+                            "id": "plus-bas",
+                            "label": "Plus bas",
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "caster",
+                                "ops": [
+                                  {
+                                    "op": "deplacerLaZone",
+                                    "entendueAM": 10
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "ailleurs",
+                            "label": "Ailleurs",
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "caster",
+                                "ops": [
+                                  {
+                                    "op": "deplacerLaZone"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
                       },
                       "echec": {
                         "kind": "sequence",
                         "etapes": []
                       }
                     }
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "or to increase or decrease their volume."
                   }
                 ]
               }
@@ -2120,7 +2195,8 @@
               }
             }
           ]
-        }
+        },
+        "maison": "Valeur maison : le son porte à 20 mètres, 40 plus fort, 10 plus bas ; tant qu’il dure, l’adversaire qui l’entend et ne voit aucun ennemi y va voir (CRB 070 l.365)."
       }
     ],
     "maison": "Valeur maison : le son porte à 20 mètres ; l’adversaire qui l’entend et ne voit aucun ennemi y va voir pendant 1 Round, #6255."
@@ -12982,14 +13058,6 @@
                       "every": 1,
                       "amount": 1
                     }
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "If the location contains a Corrupting Influence, such as *Dhar*, warpstone, or a Chaos-tainted object, it smoulders and blackens, beginning to burn away."
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "You can maintain *Purge* in subsequent Rounds with your Actions by passing a single **Challenging (+0 SL) Channelling (***Aqshy***)** Test, but must pass a **Difficult (-1 SL) Endurance** Test every 30 minutes or gain a *Fatigued* Condition; a Failure (-1 SL or worse on the Endurance Test) ends the Spell."
                   }
                 ]
               }
@@ -13003,6 +13071,123 @@
                   {
                     "op": "feuDuDecor",
                     "geste": "allumer"
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onRoundEnd",
+                        "on": "soi",
+                        "tousLes": {
+                          "minimum": 1,
+                          "of": {
+                            "sum": [
+                              10,
+                              {
+                                "times": {
+                                  "of": {
+                                    "bonusOf": "force-mentale"
+                                  },
+                                  "factor": -1
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "feuDuDecor",
+                                "geste": "consumer",
+                                "influence": "mineure"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "trigger": "onRoundEnd",
+                        "on": "soi",
+                        "tousLes": {
+                          "minimum": 2,
+                          "of": {
+                            "times": {
+                              "of": {
+                                "sum": [
+                                  10,
+                                  {
+                                    "times": {
+                                      "of": {
+                                        "bonusOf": "force-mentale"
+                                      },
+                                      "factor": -1
+                                    }
+                                  }
+                                ]
+                              },
+                              "factor": 2
+                            }
+                          }
+                        },
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "feuDuDecor",
+                                "geste": "consumer",
+                                "influence": "moderee"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "trigger": "onRoundEnd",
+                        "on": "soi",
+                        "tousLes": 30,
+                        "flow": {
+                          "kind": "test",
+                          "test": {
+                            "skill": {
+                              "id": "resistance"
+                            },
+                            "difficulty": "complexe"
+                          },
+                          "reussite": {
+                            "kind": "sequence",
+                            "etapes": []
+                          },
+                          "echec": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "sort": {
+                                    "id": "purification"
+                                  }
+                                },
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "extenue"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
                   }
                 ]
               }
@@ -19896,12 +20081,27 @@
                             ]
                           }
                         }
+                      },
+                      {
+                        "trigger": "onBruit",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "sort": {
+                                  "id": "linceul-d-invisibilite"
+                                }
+                              }
+                            ]
+                          }
+                        }
                       }
                     ]
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "The Spell ends if the target brings attention to themself by making loud noises"
                   }
                 ]
               }
@@ -20682,33 +20882,35 @@
         "on": "target",
         "ops": [
           {
-            "op": "narrative",
-            "text": "Après avoir communié pendant 1 minute"
-          },
-          {
-            "op": "reveler",
-            "quoi": "lieux",
-            "nature": "naturels",
-            "radiusMeters": {
-              "times": {
-                "of": {
-                  "bonusOf": "initiative"
+            "op": "delayed",
+            "afterMinutes": 1,
+            "ops": [
+              {
+                "op": "reveler",
+                "quoi": "lieux",
+                "nature": "naturels",
+                "radiusMeters": {
+                  "times": {
+                    "of": {
+                      "bonusOf": "initiative"
+                    },
+                    "factor": 1000
+                  }
                 },
-                "factor": 1000
-              }
-            },
-            "perSL": {
-              "every": 2,
-              "formule": {
-                "times": {
-                  "of": {
-                    "bonusOf": "initiative"
+                "perSL": {
+                  "every": 2,
+                  "formule": {
+                    "times": {
+                      "of": {
+                        "bonusOf": "initiative"
+                      },
+                      "factor": 1000
+                    }
                   },
-                  "factor": 1000
+                  "de": "option"
                 }
-              },
-              "de": "option"
-            }
+              }
+            ]
           }
         ]
       }
@@ -20758,34 +20960,29 @@
           "unit": "km"
         },
         "effects": {
-          "kind": "sequence",
-          "etapes": [
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "After communing for 1 minute"
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "si",
-              "condition": {
-                "kind": "slThreshold",
-                "op": ">=",
-                "value": 18,
-                "de": "option"
-              },
-              "alors": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 18,
+            "de": "option"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "delayed",
+                  "afterMinutes": {
+                    "sum": [
+                      1,
+                      {
+                        "sl": "option"
+                      }
+                    ]
+                  },
                   "ops": [
                     {
                       "op": "reveler",
@@ -20802,20 +20999,33 @@
                     }
                   ]
                 }
-              },
-              "sinon": {
-                "kind": "si",
-                "condition": {
-                  "kind": "slThreshold",
-                  "op": ">=",
-                  "value": 5,
-                  "de": "option"
-                },
-                "alors": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": 5,
+              "de": "option"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "delayed",
+                    "afterMinutes": {
+                      "sum": [
+                        1,
+                        {
+                          "sl": "option"
+                        }
+                      ]
+                    },
                     "ops": [
                       {
                         "op": "reveler",
@@ -20832,20 +21042,33 @@
                       }
                     ]
                   }
-                },
-                "sinon": {
-                  "kind": "si",
-                  "condition": {
-                    "kind": "slThreshold",
-                    "op": ">=",
-                    "value": 1,
-                    "de": "option"
-                  },
-                  "alors": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 1,
+                "de": "option"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "delayed",
+                      "afterMinutes": {
+                        "sum": [
+                          1,
+                          {
+                            "sl": "option"
+                          }
+                        ]
+                      },
                       "ops": [
                         {
                           "op": "reveler",
@@ -20862,12 +21085,18 @@
                         }
                       ]
                     }
-                  },
-                  "sinon": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "delayed",
+                      "afterMinutes": 1,
                       "ops": [
                         {
                           "op": "reveler",
@@ -20884,11 +21113,11 @@
                         }
                       ]
                     }
-                  }
+                  ]
                 }
               }
             }
-          ]
+          }
         }
       }
     ]
@@ -22637,7 +22866,27 @@
                         "ops": [
                           {
                             "op": "inapercu",
-                            "forme": "invisible"
+                            "forme": "invisible",
+                            "saufGroupes": [
+                              "demon",
+                              "morts-vivants-etheres"
+                            ],
+                            "saufTraits": [
+                              "ethere"
+                            ]
+                          },
+                          {
+                            "op": "percer",
+                            "quoi": [
+                              "invisible"
+                            ],
+                            "groupes": [
+                              "demon",
+                              "morts-vivants-etheres"
+                            ],
+                            "traits": [
+                              "ethere"
+                            ]
                           },
                           {
                             "op": "grantTrait",
@@ -22699,10 +22948,6 @@
                     }
                   }
                 ]
-              },
-              {
-                "op": "narrative",
-                "text": "You can see and interact with spirits, other *Ethereal* creatures, and daemons, even invisible ones, and vice versa."
               }
             ]
           }
@@ -45001,17 +45246,14 @@
             "op": "percer",
             "quoi": [
               "invisible",
-              "illusion"
+              "illusion",
+              "tenebres"
             ],
             "test": {
               "characteristic": "force-mentale",
               "difficulty": "intermediaire",
               "contre": "lanceur"
             }
-          },
-          {
-            "op": "narrative",
-            "text": "ainsi qu'à travers l'obscurité magique en réussissant un Test opposé de **Force Mentale** contre le lanceur du Sort."
           }
         ]
       }
@@ -45580,8 +45822,9 @@
                 }
               },
               {
-                "op": "narrative",
-                "text": "Orbe de Hysh : Si l'objet a une Influence malveillante (**WFJDR**, page 236), l'orbe l'emprisonne et les Tests de Corruption engendrés par son exposition sont Accessible (+20)."
+                "op": "corruptionExposure",
+                "contenue": true,
+                "difficulty": "accessible"
               }
             ]
           }
@@ -45676,10 +45919,6 @@
             "radiusMeters": {
               "charOf": "initiative"
             }
-          },
-          {
-            "op": "narrative",
-            "text": "Une mutation cachée sous des vêtements peut toujours passer inaperçue."
           }
         ]
       }
@@ -50562,8 +50801,15 @@
                 ]
               },
               {
-                "op": "narrative",
-                "text": "Il accorde également un bonus de +2 DR aux Tests de Perception impliquant une longue distance."
+                "op": "testMod",
+                "amount": 2,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "perception"
+                  }
+                ],
+                "contexte": "objetsEloignes"
               }
             ]
           }
@@ -60730,10 +60976,6 @@
                 "radiusMeters": {
                   "charOf": "initiative"
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "et leurs excréments."
               }
             ]
           }
@@ -70873,10 +71115,6 @@
                     "tailleMin": "petite"
                   }
                 ]
-              },
-              {
-                "op": "narrative",
-                "text": "persiste même lorsque vous dormez, mais vous devez réussir un Test de **Résistance Difficile (-20)** pour vous réveiller."
               }
             ]
           }
@@ -70888,7 +71126,8 @@
       "page": 110,
       "note": "PDTC 76 l.27"
     },
-    "plusieursExemplaires": true
+    "plusieursExemplaires": true,
+    "maison": "Nul combat ne s’ouvre sur un groupe endormi : la veille joue en déjouant la Surprise de l’embuscade. Valeur maison révisable (PDTC 76 l.27)."
   },
   {
     "id": "piste-froide",
@@ -83556,17 +83795,42 @@
             "label": "Emprunter les Chemins des Anciens",
             "dr": 8,
             "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Targets at an appropriate geomantic nexus may traverse the Paths of the Old Ones to arrive at another nexus. You decide which nexus they travel to."
+              "kind": "choix",
+              "invite": "Vers quel nexus ?",
+              "options": [
+                {
+                  "id": "nexus",
+                  "label": "Rejoindre",
+                  "parmi": {
+                    "de": "lieuxAuPhenomene",
+                    "phenomenes": [
+                      "jonction-tellurique",
+                      "nexus-toile-geomantique"
+                    ]
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "deplacerCompagnie",
+                          "vers": null
+                        },
+                        {
+                          "op": "deplacerCompagnie",
+                          "vers": "$arg"
+                        }
+                      ]
+                    }
                   }
-                ]
-              }
+                },
+                {
+                  "id": "rester",
+                  "label": "Rester"
+                }
+              ]
             }
           }
         ]
@@ -83579,7 +83843,8 @@
         "note": "Lustria 53 l.116",
         "quote": "Walk Between Worlds"
       }
-    ]
+    ],
+    "maison": "Le groupe entier emprunte les Chemins, d’un lieu de la carte au nexus déclaré à un autre, hors combat. Valeur maison révisable (HEPG 42 l.231)."
   },
   {
     "id": "ligne-tellurique",
@@ -88850,13 +89115,27 @@
         "on": "target",
         "ops": [
           {
-            "op": "reveler",
-            "quoi": "direction",
-            "vers": "cible"
-          },
-          {
-            "op": "narrative",
-            "text": "After scrying into the bowl for 10 - IB minutes"
+            "op": "delayed",
+            "afterMinutes": {
+              "sum": [
+                10,
+                {
+                  "times": {
+                    "of": {
+                      "bonusOf": "initiative"
+                    },
+                    "factor": -1
+                  }
+                }
+              ]
+            },
+            "ops": [
+              {
+                "op": "reveler",
+                "quoi": "direction",
+                "vers": "cible"
+              }
+            ]
           }
         ]
       }
@@ -88917,8 +89196,12 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "You alter the target's appearance to look however old you wish, within the normal range of adulthood."
+                "op": "skillMod",
+                "skill": {
+                  "id": "divertissement",
+                  "spec": "interpretation"
+                },
+                "mod": 20
               }
             ]
           }
@@ -88934,7 +89217,8 @@
     "domainId": {
       "id": "sorcellerie"
     },
-    "editionExclusive": true
+    "editionExclusive": true,
+    "maison": "L’âge d’emprunt sert à se faire passer pour un autre : +20 en Divertissement (Interprétation). Valeur maison révisable (CRB 072 l.132)."
   },
   {
     "id": "make-hale",
@@ -92485,12 +92769,99 @@
                 "mod": 10
               },
               {
-                "op": "narrative",
-                "text": "Normal or shouted speech carries for triple its natural range, cannot be dampened by obstacles or other noises"
+                "op": "porteeDeVoix",
+                "facteur": 3
               },
               {
-                "op": "narrative",
-                "text": "This bonus may be lost against listeners who are disposed against you if they pass a **Difficult (–10) Perception** Test to notice the unnatural cadences in your voice."
+                "op": "aura",
+                "rangeMeters": 150,
+                "affects": "ennemis",
+                "passive": [
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onTurnStart",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "not",
+                            "of": {
+                              "kind": "any",
+                              "of": [
+                                {
+                                  "kind": "effetDurable",
+                                  "id": "cadence-remarquee"
+                                },
+                                {
+                                  "kind": "effetDurable",
+                                  "id": "cadence-ecoutee"
+                                }
+                              ]
+                            }
+                          },
+                          "alors": {
+                            "kind": "test",
+                            "test": {
+                              "skill": {
+                                "id": "perception"
+                              },
+                              "difficulty": "complexe"
+                            },
+                            "reussite": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "effetDurable",
+                                    "effet": "cadence-remarquee"
+                                  }
+                                ]
+                              }
+                            },
+                            "echec": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "effetDurable",
+                                    "effet": "cadence-ecoutee"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "tantQue",
+                    "si": {
+                      "kind": "effetDurable",
+                      "id": "cadence-remarquee"
+                    },
+                    "passive": [
+                      {
+                        "op": "incomingTestMod",
+                        "skills": [
+                          {
+                            "id": "intimidation"
+                          },
+                          {
+                            "id": "commandement"
+                          }
+                        ],
+                        "amount": -10
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -92501,7 +92872,8 @@
       "book": "guide-des-hauts-elfes",
       "page": 82,
       "note": "HEPG 37 l.103"
-    }
+    },
+    "maison": "Chaque adversaire à moins de 150 mètres tente une fois, au début de son tour, de remarquer la cadence. Valeur maison révisable (HEPG 37 l.115)."
   },
   {
     "id": "zone-de-confort",
@@ -92865,8 +93237,20 @@
                 }
               },
               {
-                "op": "narrative",
-                "text": "Magical objects"
+                "op": "reveler",
+                "quoi": "objets",
+                "cibleObjet": {
+                  "dans": "possessions",
+                  "magique": true
+                },
+                "radiusMeters": {
+                  "times": {
+                    "of": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "factor": 0.5
+                  }
+                }
               }
             ]
           }
@@ -92960,8 +93344,8 @@
                 ]
               },
               {
-                "op": "narrative",
-                "text": "you cannot be forced to tell the truth."
+                "op": "inapercu",
+                "forme": "secret"
               }
             ]
           }
@@ -92986,7 +93370,8 @@
       "book": "guide-des-hauts-elfes",
       "page": 82,
       "note": "HEPG 37 l.59"
-    }
+    },
+    "maison": "HEPG 37 l.71 laisse contraindre à parler sans dire ce que rend l’interrogatoire : la cible reste muette sur ses pensées et sur ce qu’on la force à dire. Valeur maison révisable."
   },
   {
     "id": "parler-aux-animaux",
@@ -93660,8 +94045,8 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Flammable terrain within the affected radius is set alight, but you and your trade tools are unaffected."
+                "op": "feuDuDecor",
+                "geste": "allumer"
               }
             ]
           }
@@ -93707,8 +94092,11 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "1 forge ou feu de camp (maximum)"
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "charOf": "intelligence"
+      }
     },
     "duration": {
       "kind": "clock",
@@ -93766,12 +94154,39 @@
                 "on": "caster",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "You can detect invisible creatures within the affected area."
+                    "op": "effetDurable",
+                    "effet": "veille-des-flammes",
+                    "durationHours": {
+                      "bonusOf": "intelligence"
+                    },
+                    "passive": [
+                      {
+                        "op": "sentinelle",
+                        "skill": {
+                          "id": "perception"
+                        },
+                        "valeur": 100,
+                        "tailleMin": "minuscule"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "passive": [
+                      {
+                        "op": "revele"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "regardDepuis",
+                    "corps": "zone"
                   }
                 ]
               }
-            }
+            },
+            "remplace": true
           },
           {
             "id": "dr-3",
@@ -93784,8 +94199,9 @@
                 "on": "caster",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "You can target detected creatures with spells even if you do not have line of sight, so long as they are still within range."
+                    "op": "regardDepuis",
+                    "corps": "zone",
+                    "viser": true
                   }
                 ]
               }
@@ -93818,8 +94234,12 @@
             ]
           },
           {
-            "op": "narrative",
-            "text": "You can detect and perceive any creature within your Intelligence yards of the targeted forge (or campfire), even if they are hidden. You can see targets remotely, irrespective of line of sight or your distance from the forge."
+            "op": "zone",
+            "shape": "disc"
+          },
+          {
+            "op": "regardDepuis",
+            "corps": "zone"
           }
         ]
       }
@@ -93845,7 +94265,7 @@
       "page": 102,
       "note": "HEPG 45 l.137"
     },
-    "maison": "HEPG 45 l.149 fait percevoir toute créature sans chiffrer la perception : une veille de Perception à 100, à toute Taille, qui empêche la Surprise. Valeur maison révisable."
+    "maison": "HEPG 45 l.149 fait percevoir toute créature sans chiffrer la perception : une veille de Perception à 100, à toute Taille, qui empêche la Surprise. Valeur maison révisable. La zone se pose sur la forge ou le feu de camp visé."
   },
   {
     "id": "divination-par-les-pierres",
@@ -94316,8 +94736,11 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "1 salle ou bâtiment abritant une forge (maximum)"
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
     },
     "duration": {
       "kind": "clock",
@@ -94354,9 +94777,10 @@
         },
         "options": [
           {
-            "id": "barriere-de-flammes",
-            "label": "Une défense de plus : barrière de flammes",
+            "id": "barriere-de-flammes-et-armure-magique",
+            "label": "Barrière de flammes et armure magique",
             "dr": 2,
+            "remplace": true,
             "effects": {
               "kind": "effet",
               "effet": {
@@ -94364,23 +94788,41 @@
                 "on": "caster",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "The chamber or building is surrounded by a *Firewall* spell (**WFRP**, page 248)."
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "id": "armure-magique",
-            "label": "Une défense de plus : armure magique",
-            "dr": 2,
-            "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
+                    "op": "zone",
+                    "shape": "disc",
+                    "onCross": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "sum": [
+                                {
+                                  "bonusOf": "force-mentale"
+                                },
+                                4
+                              ]
+                            },
+                            "ignoreTB": false,
+                            "ignoreAP": false,
+                            "typeDeDegats": {
+                              "id": "feu"
+                            }
+                          },
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "en-flammes"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "franchit": "bord"
+                  },
                   {
                     "op": "grantTrait",
                     "trait": {
@@ -94396,9 +94838,10 @@
             }
           },
           {
-            "id": "garde-metallique",
-            "label": "Une défense de plus : garde métallique",
+            "id": "barriere-de-flammes-et-garde-metallique",
+            "label": "Barrière de flammes et garde métallique",
             "dr": 2,
+            "remplace": true,
             "effects": {
               "kind": "effet",
               "effet": {
@@ -94406,17 +94849,98 @@
                 "on": "caster",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Metal objects that touch the walls are cursed by the *Crucible* of Chamon spell (**WFRP**, page 249). When you cast the spell, you can exempt creatures from having their objects melted."
+                    "op": "zone",
+                    "shape": "disc",
+                    "onCross": {
+                      "kind": "sequence",
+                      "etapes": [
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "wounds",
+                                "amount": {
+                                  "sum": [
+                                    {
+                                      "bonusOf": "force-mentale"
+                                    },
+                                    4
+                                  ]
+                                },
+                                "ignoreTB": false,
+                                "ignoreAP": false,
+                                "typeDeDegats": {
+                                  "id": "feu"
+                                }
+                              },
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "en-flammes"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "not",
+                            "of": {
+                              "kind": "any",
+                              "of": [
+                                {
+                                  "kind": "relation",
+                                  "who": "target",
+                                  "is": "soi"
+                                },
+                                {
+                                  "kind": "relation",
+                                  "who": "target",
+                                  "is": "allie"
+                                }
+                              ]
+                            }
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "transformerLObjet",
+                                  "en": {
+                                    "matierePremiere": {
+                                      "id": "metal-fondu"
+                                    }
+                                  },
+                                  "cibleObjet": {
+                                    "dans": "tenus",
+                                    "matiere": "metal",
+                                    "magique": false
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "franchit": "bord"
                   }
                 ]
               }
             }
           },
           {
-            "id": "portes-renforcees",
-            "label": "Une défense de plus : portes renforcées",
+            "id": "barriere-de-flammes-et-portes-renforcees",
+            "label": "Barrière de flammes et portes renforcées",
             "dr": 2,
+            "remplace": true,
             "effects": {
               "kind": "effet",
               "effet": {
@@ -94424,8 +94948,654 @@
                 "on": "caster",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Regular doors become magically reinforced (TB 5, W 15), and reinforced doors become equivalent to gates (TB 10, W 30). Gates can only be harmed by siege weapons."
+                    "op": "zone",
+                    "shape": "disc",
+                    "portes": "renforcees",
+                    "onCross": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "sum": [
+                                {
+                                  "bonusOf": "force-mentale"
+                                },
+                                4
+                              ]
+                            },
+                            "ignoreTB": false,
+                            "ignoreAP": false,
+                            "typeDeDegats": {
+                              "id": "feu"
+                            }
+                          },
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "en-flammes"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "franchit": "bord"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "armure-magique-et-garde-metallique",
+            "label": "Armure magique et garde métallique",
+            "dr": 2,
+            "remplace": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "qui": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "any",
+                        "of": [
+                          {
+                            "kind": "relation",
+                            "who": "target",
+                            "is": "soi"
+                          },
+                          {
+                            "kind": "relation",
+                            "who": "target",
+                            "is": "allie"
+                          }
+                        ]
+                      }
+                    },
+                    "onCross": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "transformerLObjet",
+                            "en": {
+                              "matierePremiere": {
+                                "id": "metal-fondu"
+                              }
+                            },
+                            "cibleObjet": {
+                              "dans": "tenus",
+                              "matiere": "metal",
+                              "magique": false
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "franchit": "bord"
+                  },
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "protection",
+                      "value": 9
+                    },
+                    "durationHours": {
+                      "bonusOf": "force-mentale"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "armure-magique-et-portes-renforcees",
+            "label": "Armure magique et portes renforcées",
+            "dr": 2,
+            "remplace": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "portes": "renforcees"
+                  },
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "protection",
+                      "value": 9
+                    },
+                    "durationHours": {
+                      "bonusOf": "force-mentale"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "garde-metallique-et-portes-renforcees",
+            "label": "Garde métallique et portes renforcées",
+            "dr": 2,
+            "remplace": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "qui": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "any",
+                        "of": [
+                          {
+                            "kind": "relation",
+                            "who": "target",
+                            "is": "soi"
+                          },
+                          {
+                            "kind": "relation",
+                            "who": "target",
+                            "is": "allie"
+                          }
+                        ]
+                      }
+                    },
+                    "portes": "renforcees",
+                    "onCross": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "transformerLObjet",
+                            "en": {
+                              "matierePremiere": {
+                                "id": "metal-fondu"
+                              }
+                            },
+                            "cibleObjet": {
+                              "dans": "tenus",
+                              "matiere": "metal",
+                              "magique": false
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "franchit": "bord"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "barriere-de-flammes-et-armure-magique-et-garde-metallique",
+            "label": "Barrière de flammes, armure magique et garde métallique",
+            "dr": 4,
+            "remplace": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "onCross": {
+                      "kind": "sequence",
+                      "etapes": [
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "wounds",
+                                "amount": {
+                                  "sum": [
+                                    {
+                                      "bonusOf": "force-mentale"
+                                    },
+                                    4
+                                  ]
+                                },
+                                "ignoreTB": false,
+                                "ignoreAP": false,
+                                "typeDeDegats": {
+                                  "id": "feu"
+                                }
+                              },
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "en-flammes"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "not",
+                            "of": {
+                              "kind": "any",
+                              "of": [
+                                {
+                                  "kind": "relation",
+                                  "who": "target",
+                                  "is": "soi"
+                                },
+                                {
+                                  "kind": "relation",
+                                  "who": "target",
+                                  "is": "allie"
+                                }
+                              ]
+                            }
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "transformerLObjet",
+                                  "en": {
+                                    "matierePremiere": {
+                                      "id": "metal-fondu"
+                                    }
+                                  },
+                                  "cibleObjet": {
+                                    "dans": "tenus",
+                                    "matiere": "metal",
+                                    "magique": false
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "franchit": "bord"
+                  },
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "protection",
+                      "value": 9
+                    },
+                    "durationHours": {
+                      "bonusOf": "force-mentale"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "barriere-de-flammes-et-armure-magique-et-portes-renforcees",
+            "label": "Barrière de flammes, armure magique et portes renforcées",
+            "dr": 4,
+            "remplace": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "portes": "renforcees",
+                    "onCross": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "sum": [
+                                {
+                                  "bonusOf": "force-mentale"
+                                },
+                                4
+                              ]
+                            },
+                            "ignoreTB": false,
+                            "ignoreAP": false,
+                            "typeDeDegats": {
+                              "id": "feu"
+                            }
+                          },
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "en-flammes"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "franchit": "bord"
+                  },
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "protection",
+                      "value": 9
+                    },
+                    "durationHours": {
+                      "bonusOf": "force-mentale"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "barriere-de-flammes-et-garde-metallique-et-portes-renforcees",
+            "label": "Barrière de flammes, garde métallique et portes renforcées",
+            "dr": 4,
+            "remplace": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "portes": "renforcees",
+                    "onCross": {
+                      "kind": "sequence",
+                      "etapes": [
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "wounds",
+                                "amount": {
+                                  "sum": [
+                                    {
+                                      "bonusOf": "force-mentale"
+                                    },
+                                    4
+                                  ]
+                                },
+                                "ignoreTB": false,
+                                "ignoreAP": false,
+                                "typeDeDegats": {
+                                  "id": "feu"
+                                }
+                              },
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "en-flammes"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "not",
+                            "of": {
+                              "kind": "any",
+                              "of": [
+                                {
+                                  "kind": "relation",
+                                  "who": "target",
+                                  "is": "soi"
+                                },
+                                {
+                                  "kind": "relation",
+                                  "who": "target",
+                                  "is": "allie"
+                                }
+                              ]
+                            }
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "transformerLObjet",
+                                  "en": {
+                                    "matierePremiere": {
+                                      "id": "metal-fondu"
+                                    }
+                                  },
+                                  "cibleObjet": {
+                                    "dans": "tenus",
+                                    "matiere": "metal",
+                                    "magique": false
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "franchit": "bord"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "armure-magique-et-garde-metallique-et-portes-renforcees",
+            "label": "Armure magique, garde métallique et portes renforcées",
+            "dr": 4,
+            "remplace": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "qui": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "any",
+                        "of": [
+                          {
+                            "kind": "relation",
+                            "who": "target",
+                            "is": "soi"
+                          },
+                          {
+                            "kind": "relation",
+                            "who": "target",
+                            "is": "allie"
+                          }
+                        ]
+                      }
+                    },
+                    "portes": "renforcees",
+                    "onCross": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "transformerLObjet",
+                            "en": {
+                              "matierePremiere": {
+                                "id": "metal-fondu"
+                              }
+                            },
+                            "cibleObjet": {
+                              "dans": "tenus",
+                              "matiere": "metal",
+                              "magique": false
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "franchit": "bord"
+                  },
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "protection",
+                      "value": 9
+                    },
+                    "durationHours": {
+                      "bonusOf": "force-mentale"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "barriere-de-flammes-et-armure-magique-et-garde-metallique-et-portes-renforcees",
+            "label": "Barrière de flammes, armure magique, garde métallique et portes renforcées",
+            "dr": 6,
+            "remplace": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "portes": "renforcees",
+                    "onCross": {
+                      "kind": "sequence",
+                      "etapes": [
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "wounds",
+                                "amount": {
+                                  "sum": [
+                                    {
+                                      "bonusOf": "force-mentale"
+                                    },
+                                    4
+                                  ]
+                                },
+                                "ignoreTB": false,
+                                "ignoreAP": false,
+                                "typeDeDegats": {
+                                  "id": "feu"
+                                }
+                              },
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "en-flammes"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "not",
+                            "of": {
+                              "kind": "any",
+                              "of": [
+                                {
+                                  "kind": "relation",
+                                  "who": "target",
+                                  "is": "soi"
+                                },
+                                {
+                                  "kind": "relation",
+                                  "who": "target",
+                                  "is": "allie"
+                                }
+                              ]
+                            }
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "transformerLObjet",
+                                  "en": {
+                                    "matierePremiere": {
+                                      "id": "metal-fondu"
+                                    }
+                                  },
+                                  "cibleObjet": {
+                                    "dans": "tenus",
+                                    "matiere": "metal",
+                                    "magique": false
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "franchit": "bord"
+                  },
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "protection",
+                      "value": 9
+                    },
+                    "durationHours": {
+                      "bonusOf": "force-mentale"
+                    }
                   }
                 ]
               }
@@ -94448,8 +95618,40 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "The chamber or building is surrounded by a *Firewall* spell (**WFRP**, page 248)."
+                  "op": "zone",
+                  "shape": "disc",
+                  "onCross": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": {
+                            "sum": [
+                              {
+                                "bonusOf": "force-mentale"
+                              },
+                              4
+                            ]
+                          },
+                          "ignoreTB": false,
+                          "ignoreAP": false,
+                          "typeDeDegats": {
+                            "id": "feu"
+                          }
+                        },
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "en-flammes"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "franchit": "bord"
                 }
               ]
             }
@@ -94488,8 +95690,49 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Metal objects that touch the walls are cursed by the *Crucible* of Chamon spell (**WFRP**, page 249). When you cast the spell, you can exempt creatures from having their objects melted."
+                  "op": "zone",
+                  "shape": "disc",
+                  "onCross": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "transformerLObjet",
+                          "en": {
+                            "matierePremiere": {
+                              "id": "metal-fondu"
+                            }
+                          },
+                          "cibleObjet": {
+                            "dans": "tenus",
+                            "matiere": "metal",
+                            "magique": false
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "franchit": "bord",
+                  "qui": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "any",
+                      "of": [
+                        {
+                          "kind": "relation",
+                          "who": "target",
+                          "is": "soi"
+                        },
+                        {
+                          "kind": "relation",
+                          "who": "target",
+                          "is": "allie"
+                        }
+                      ]
+                    }
+                  }
                 }
               ]
             }
@@ -94505,8 +95748,9 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Regular doors become magically reinforced (TB 5, W 15), and reinforced doors become equivalent to gates (TB 10, W 30). Gates can only be harmed by siege weapons."
+                  "op": "zone",
+                  "shape": "disc",
+                  "portes": "renforcees"
                 }
               ]
             }
@@ -94534,7 +95778,8 @@
       "book": "guide-des-hauts-elfes",
       "page": 103,
       "note": "HEPG 45 l.217"
-    }
+    },
+    "maison": "La salle ou le bâtiment de la forge s’étend au Bonus de Force Mentale en mètres autour du point visé ; la garde métallique fond un objet de métal tenu ou porté, et épargne le lanceur et ses alliés. Valeur maison révisable (HEPG 45 l.217)."
   },
   {
     "id": "lien-avec-les-poissons",
@@ -96108,8 +97353,36 @@
             }
           },
           {
-            "op": "narrative",
-            "text": "Your fingertip can scribe characters with light. You can write in any languages you know but cannot draw pictures. Characters can be scribed on a solid surface or in mid-air, their illumination is equivalent to candlelight, and they last for Willpower Bonus hours."
+            "op": "gesteOffert",
+            "sansEcheance": true,
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "radiusMeters": 1,
+                    "durationRounds": {
+                      "times": {
+                        "of": {
+                          "bonusOf": "force-mentale"
+                        },
+                        "factor": 60
+                      }
+                    },
+                    "lumiere": {
+                      "radiusMeters": 10,
+                      "tone": {
+                        "id": "chandelle"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
           }
         ]
       }
@@ -96925,6 +98198,24 @@
                   {
                     "op": "zone",
                     "shape": "disc",
+                    "qui": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "any",
+                        "of": [
+                          {
+                            "kind": "relation",
+                            "who": "target",
+                            "is": "soi"
+                          },
+                          {
+                            "kind": "relation",
+                            "who": "target",
+                            "is": "allie"
+                          }
+                        ]
+                      }
+                    },
                     "onCross": {
                       "kind": "effet",
                       "effet": {
@@ -97010,17 +98301,18 @@
             "id": "dr-6",
             "label": "Des semaines au lieu d’heures",
             "dr": 6,
-            "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Duration can be increased to Intelligence Bonus weeks."
+            "sort": {
+              "duration": {
+                "kind": "clock",
+                "value": {
+                  "times": {
+                    "of": {
+                      "bonusOf": "intelligence"
+                    },
+                    "factor": 8
                   }
-                ]
+                },
+                "unit": "days"
               }
             }
           }
@@ -97041,8 +98333,40 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "**Forgetfulness:** Memories from the last 24 hours are lost."
+                  "op": "zone",
+                  "shape": "disc",
+                  "qui": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "any",
+                      "of": [
+                        {
+                          "kind": "relation",
+                          "who": "target",
+                          "is": "soi"
+                        },
+                        {
+                          "kind": "relation",
+                          "who": "target",
+                          "is": "allie"
+                        }
+                      ]
+                    }
+                  },
+                  "onCross": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "detourneDeLAuteur",
+                          "effet": "souvenir-efface",
+                          "sansEcheance": true
+                        }
+                      ]
+                    }
+                  }
                 }
               ]
             }
@@ -97058,8 +98382,27 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "**Surveillance:** You can see the space within the Area of Effect by spending a Round to concentrate."
+                  "op": "zone",
+                  "shape": "disc"
+                },
+                {
+                  "op": "gesteOffert",
+                  "minutes": 1,
+                  "sansEcheance": true,
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "regardDepuis",
+                          "corps": "zone",
+                          "durationRounds": 1
+                        }
+                      ]
+                    }
+                  }
                 }
               ]
             }
@@ -97075,8 +98418,43 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "**Truthfulness:** No lies can be spoken within the Area of Effect."
+                  "op": "zone",
+                  "shape": "disc",
+                  "qui": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "any",
+                      "of": [
+                        {
+                          "kind": "relation",
+                          "who": "target",
+                          "is": "soi"
+                        },
+                        {
+                          "kind": "relation",
+                          "who": "target",
+                          "is": "allie"
+                        }
+                      ]
+                    }
+                  },
+                  "onCross": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "reveler",
+                          "quoi": "personne",
+                          "champs": [
+                            "intention",
+                            "motivation"
+                          ]
+                        }
+                      ]
+                    }
+                  }
                 }
               ]
             }
@@ -97102,7 +98480,8 @@
       "book": "guide-des-hauts-elfes",
       "page": 111,
       "note": "HEPG 47 l.201"
-    }
+    },
+    "maison": "Le mot de passe est donné au lanceur et à ses alliés, que la zone épargne. HEPG 47 l.211 fait oublier les dernières 24 heures : le touché ne reconnaît plus le lanceur ; la zone de Franchise livre d’emblée ce que ses occupants cachent. Valeur maison révisable."
   },
   {
     "id": "facon-d-ame",
@@ -100015,16 +101394,126 @@
         "on": "caster",
         "ops": [
           {
-            "op": "narrative",
-            "text": "You create an invisible floating eyeball that moves at your command."
+            "op": "summon",
+            "creature": {
+              "id": "oeil-invisible"
+            },
+            "count": 1,
+            "camp": "lanceur",
+            "conduite": "lanceur",
+            "perceptionDe": {
+              "id": "langue",
+              "spec": "magick"
+            },
+            "laisse": {
+              "metres": {
+                "bonusOf": "intelligence"
+              },
+              "autour": "lanceur"
+            }
           },
           {
-            "op": "narrative",
-            "text": "You see through the eye using its abilities instead of your own, but while the spell is active, your body is in a trance-like state."
+            "op": "restriction",
+            "gating": {
+              "action": "none",
+              "movement": "none",
+              "cannotDefend": true
+            }
           },
           {
-            "op": "narrative",
-            "text": "If the invisible eye is detected, it can be destroyed upon suffering 3 Damage."
+            "op": "sansDefense"
+          },
+          {
+            "op": "regardDepuis",
+            "corps": "invocation",
+            "exclusif": true
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onCastResolved",
+                "on": "invocation",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "inapercu",
+                        "forme": "invisible"
+                      },
+                      {
+                        "op": "effetsDeclenches",
+                        "effects": [
+                          {
+                            "trigger": "onSlain",
+                            "on": "maitre",
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "leverLEffetDurable",
+                                    "sort": {
+                                      "id": "oeil-invisible"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "op": "gesteOffert",
+                        "cout": "gratuit",
+                        "sansEcheance": true,
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "effetsDeclenches",
+                                "effects": [
+                                  {
+                                    "trigger": "onSlain",
+                                    "on": "maitre",
+                                    "flow": {
+                                      "kind": "effet",
+                                      "effet": {
+                                        "type": "ops",
+                                        "on": "target",
+                                        "ops": [
+                                          {
+                                            "op": "condition",
+                                            "id": {
+                                              "id": "surpris"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "op": "kill"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           }
         ]
       }
@@ -100043,8 +101532,40 @@
                 "on": "caster",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "The eye gains *Magical Sense*, *Second Sight*, and *Dark Vision*."
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onCastResolved",
+                        "on": "invocation",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "grantTalent",
+                                "talent": {
+                                  "id": "perception-de-la-magie"
+                                }
+                              },
+                              {
+                                "op": "grantTalent",
+                                "talent": {
+                                  "id": "seconde-vue"
+                                }
+                              },
+                              {
+                                "op": "grantTalent",
+                                "talent": {
+                                  "id": "vision-nocturne"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
                   }
                 ]
               }
@@ -100061,12 +101582,136 @@
                 "on": "caster",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "The spell's Range is increased to Intelligence miles."
+                    "op": "summon",
+                    "creature": {
+                      "id": "oeil-invisible"
+                    },
+                    "count": 1,
+                    "camp": "lanceur",
+                    "conduite": "lanceur",
+                    "perceptionDe": {
+                      "id": "langue",
+                      "spec": "magick"
+                    },
+                    "laisse": {
+                      "metres": {
+                        "times": {
+                          "of": {
+                            "charOf": "intelligence"
+                          },
+                          "factor": 1609
+                        }
+                      },
+                      "autour": "lanceur"
+                    }
+                  },
+                  {
+                    "op": "restriction",
+                    "gating": {
+                      "action": "none",
+                      "movement": "none",
+                      "cannotDefend": true
+                    }
+                  },
+                  {
+                    "op": "sansDefense"
+                  },
+                  {
+                    "op": "regardDepuis",
+                    "corps": "invocation",
+                    "exclusif": true
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onCastResolved",
+                        "on": "invocation",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "inapercu",
+                                "forme": "invisible"
+                              },
+                              {
+                                "op": "effetsDeclenches",
+                                "effects": [
+                                  {
+                                    "trigger": "onSlain",
+                                    "on": "maitre",
+                                    "flow": {
+                                      "kind": "effet",
+                                      "effet": {
+                                        "type": "ops",
+                                        "on": "target",
+                                        "ops": [
+                                          {
+                                            "op": "leverLEffetDurable",
+                                            "sort": {
+                                              "id": "oeil-invisible"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "op": "gesteOffert",
+                                "cout": "gratuit",
+                                "sansEcheance": true,
+                                "flow": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "effetsDeclenches",
+                                        "effects": [
+                                          {
+                                            "trigger": "onSlain",
+                                            "on": "maitre",
+                                            "flow": {
+                                              "kind": "effet",
+                                              "effet": {
+                                                "type": "ops",
+                                                "on": "target",
+                                                "ops": [
+                                                  {
+                                                    "op": "condition",
+                                                    "id": {
+                                                      "id": "surpris"
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "op": "kill"
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
                   }
                 ]
               }
-            }
+            },
+            "remplace": true
           }
         ]
       }
@@ -100091,7 +101736,8 @@
       "book": "guide-des-hauts-elfes",
       "page": 88,
       "note": "HEPG 42 l.171"
-    }
+    },
+    "maison": "L’œil a 3 Blessures, reste à (Bonus d’Intelligence) mètres du lanceur, et le corps en transe est Sans défense, sans Action ni Mouvement ; le lanceur s’en arrache quand il veut. Valeur maison révisable (HEPG 42 l.181)."
   },
   {
     "id": "extinction-d-ame",

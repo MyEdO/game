@@ -233,12 +233,12 @@ describe('l’Ombre', () => {
     expect(visent()).toEqual([false, true]);
   });
 
-  it('Linceul d’Invisibilité cache sa cible, jusqu’à ce qu’elle attaque', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6), pion('v', 'ennemi', 9, TALENT('seconde-vue'))]);
+  it.each(COEURS.flatMap((c) => (['onAttackResolved', 'onBruit'] as const).map((geste) => [c, geste] as const)))('Linceul d’Invisibilité cache sa cible (%s), jusqu’à ce qu’elle attaque ou fasse du bruit : %s', (c, geste) => {
+    const b = ouvrir(c, [mage(), pion('e', 'ennemi', 6), pion('v', 'ennemi', 9, TALENT('seconde-vue'))]);
     lancer(b, 'linceul-d-invisibilite');
     const voient = () => ['e', 'v'].map((x) => apercoit(lu(b, x), lu(b, 'mage'), cat(b)));
     expect(voient()).toEqual([false, false]);
-    fireTriggers(b.getState, lu(b, 'mage'), 'onAttackResolved', { set: b.setState, victim: lu(b, 'e') } as never);
+    fireTriggers(b.getState, lu(b, 'mage'), geste, { set: b.setState, victim: lu(b, 'e') } as never);
     drainer(b);
     expect(voient()).toEqual([true, true]);
   });
