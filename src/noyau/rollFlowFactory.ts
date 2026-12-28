@@ -581,8 +581,6 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   /** Les slots dont l'issue du Test (`jouerLIssueDuTest`) se joue ailleurs qu'à la clôture de la fenêtre : au corps de
    *  cette clôture, ou à une clôture passée. Absent : aucun. */
   issueDejaJouee?: (slot: Slot, p: P) => boolean;
-  /** La coque sur laquelle porte le Test. MDG 12 l.315 */
-  coqueDuTest?: (p: P) => string;
   /** Le corps de la clôture joue la Colère de ses Tests de Prière (`jouerLaColereDuTest`), sous ses cibles. Absent : leur issue la
    *  joue. LDB 40 l.36, l.64 */
   colereAuCorps?: true;
@@ -658,8 +656,8 @@ export interface RollFlowHandlers {
    *  peut avoir de ligne à la fois VRAIE et alignée sur le seam — d'où la garde
    *  `rollflow-outcome-invariant`. `null` si le pending est fermé ou le `pid` inconnu. */
   outcomeOf: (get: Get, pid?: string) => TestOutcome | null;
-  /** L'issue de chaque Test lancé de la fenêtre que sa clôture ne joue pas (`issueDejaJouee`), sa décision
-   *  (`issueDecideeDe`) et l'épreuve du moteur de sa coque (`coqueDuTest`) : un dé qui n'est pas un Test n'en a pas.
+  /** L'issue de chaque Test lancé de la fenêtre que sa clôture ne joue pas (`issueDejaJouee`) et sa décision
+   *  (`issueDecideeDe`) : un dé qui n'est pas un Test n'en a pas.
    *  MSRC 16 l.152 ; LDB 17 l.81 ; HEPG 17 l.21 */
   issuesDesTests: (get: Get) => Cloture[];
   annuler: (get: Get, set: Set) => void;
@@ -1313,13 +1311,11 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         const acteur = spec.rolled(slot, s) && !spec.issueDejaJouee?.(slot, p) ? spec.actor(s, slot, p) : undefined;
         const jet = acteur && jetDuDe(s, slot, acteur, p);
         if (!acteur || !jet) return [];
-        const { won, sl, roll } = spec.outcome(slot, s);
-        const coqueId = spec.coqueDuTest?.(p);
+        const { won, sl } = spec.outcome(slot, s);
         const de = dieRead?.(slot, acteur, p, s);
         const cat = catalogueDu(s);
         const naturel = de ? evaluateTest(de.roll, de.cible, undefined, getTestPolicy(cat), cat) : ECHEC_SANS_JET;
-        return [{ verbe: 'issueDuTest' as const, actorId: acteur.id, issue: issueDeTest(naturel, { gagne: won, net: sl }, cat), de: spec.colereAuCorps ? null : de?.roll ?? null, jet: structuredClone(jet), peche: acteur.sinPoints ?? 0 }, ...issueDecideeDe(acteur.id, slot), // #2097
-          ...(coqueId !== undefined && jet.teste.skill ? [{ verbe: 'eprouverLeMoteur' as const, coqueId, teste: structuredClone(jet.teste.skill), reussi: won, sl, roll }] : [])];
+        return [{ verbe: 'issueDuTest' as const, actorId: acteur.id, issue: issueDeTest(naturel, { gagne: won, net: sl }, cat), de: spec.colereAuCorps ? null : de?.roll ?? null, jet: structuredClone(jet), peche: acteur.sinPoints ?? 0 }, ...issueDecideeDe(acteur.id, slot)]; // #2097
       });
     },
     // OÙ vit le dé de ce slot (LDB 17 l.68 : « vous choisissez le résultat ») : l'ACCESSEUR, point.

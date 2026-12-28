@@ -376,8 +376,8 @@ function prodFiles(...dirs: string[]): Pick<CorpusFile, 'rel' | 'text'>[] {
 const rollers = detenteur(() => engineRollerExports(prodFiles('src/engine')));
 /** Table `{ module: [rouleurs] }` de (D), lue par `scanEngineDelegatedRoll` — détenue, comme `rollers()`. */
 const delegues = detenteur(() => tableDesExports(prodFiles('src/engine'), rollers().keys()));
-/** Table d'une fixture de (D) : le module de `rollCrewRole`. */
-const CREW_MORALE = { 'src/engine/crewMorale.ts': ['rollCrewRole'] };
+/** Table d'une fixture de (D) : le module de `opposedTest`. */
+const MODULE_DES_TESTS = { 'src/engine/tests.ts': ['opposedTest'] };
 
 type Stock = Map<string, { n: number; kind: string; why?: string; porteurs?: Record<string, string[]> }>;
 
@@ -539,13 +539,13 @@ describe('REGISTRE des chemins de jet (#1066) — (D) roulage délégué à un e
   };
 
   it('la table des exports compte un export RÉEXPORTÉ sous le nom qu’il exporte', () => {
-    const fichier = { rel: 'src/engine/x.ts', text: "export { rollCrewRole as melee } from './crewMorale';\nexport const autre = () => 0;\n" };
-    expect(tableDesExports([fichier], ['rollCrewRole', 'autre'])).toEqual({ 'src/engine/x.ts': ['melee', 'autre'] });
+    const fichier = { rel: 'src/engine/x.ts', text: "export { opposedTest as melee } from './tests';\nexport const autre = () => 0;\n" };
+    expect(tableDesExports([fichier], ['opposedTest', 'autre'])).toEqual({ 'src/engine/x.ts': ['melee', 'autre'] });
   });
 
   it('la liste des rouleurs est DÉRIVÉE, transitivement', () => {
     const r = rollers();
-    expect(r.get('rollCrewRole')?.file).toBe('src/engine/crewMorale.ts');
+    expect(r.get('opposedTest')?.file).toBe('src/engine/tests.ts');
     const relais = engineRollerExports([
       { rel: 'src/engine/a.ts', text: 'export function direct(rng) { return rollTest(1, 2, rng); }\n' },
       { rel: 'src/engine/b.ts', text: "import { direct } from './a';\nexport function relais(rng) { return direct(rng); }\n" },
@@ -568,11 +568,11 @@ describe('REGISTRE des chemins de jet (#1066) — (D) roulage délégué à un e
   });
 
   it('(S) position de spec : le MÊME appel dans un callback `resolve` de spec n’est pas un site', () => {
-    const imp = "import { rollCrewRole } from '../engine/crewMorale';\n";
-    const spec = `${imp}export const F = makeRollFlow({ resolve: (p) => rollCrewRole(p.a, p.b, battleRng()) });`;
-    expect(scanEngineDelegatedRoll('src/state/x.ts', spec, CREW_MORALE)).toEqual([]);
-    const libre = `${imp}function go(p) { return rollCrewRole(p.a, p.b, battleRng()); }`;
-    expect(scanEngineDelegatedRoll('src/state/x.ts', libre, CREW_MORALE).length).toBe(1);
+    const imp = "import { opposedTest } from '../engine/tests';\n";
+    const spec = `${imp}export const F = makeRollFlow({ resolve: (p) => opposedTest(p.a, p.b, battleRng()) });`;
+    expect(scanEngineDelegatedRoll('src/state/x.ts', spec, MODULE_DES_TESTS)).toEqual([]);
+    const libre = `${imp}function go(p) { return opposedTest(p.a, p.b, battleRng()); }`;
+    expect(scanEngineDelegatedRoll('src/state/x.ts', libre, MODULE_DES_TESTS).length).toBe(1);
   });
 });
 
@@ -585,18 +585,18 @@ describe('REGISTRE des chemins de jet (#1066) — (D) roulage délégué à un e
 describe('REGISTRE des chemins de jet (#1066) — les angles morts DÉCLARÉS sont mesurés', () => {
   it('un import RENOMMÉ compte sous son nom exporté (liaison résolue)', () => {
     const renomme = [
-      "import { rollCrewRole as duel } from '../engine/crewMorale';",
+      "import { opposedTest as duel } from '../engine/tests';",
       'function go(p) { return duel(p.a, p.b, battleRng()); }',
     ].join('\n');
-    expect(scanEngineDelegatedRoll('src/state/x.ts', renomme, CREW_MORALE)).toEqual([{ line: 2, name: 'rollCrewRole' }]);
+    expect(scanEngineDelegatedRoll('src/state/x.ts', renomme, MODULE_DES_TESTS)).toEqual([{ line: 2, name: 'opposedTest' }]);
   });
 
-  it('un appel par NAMESPACE (`mb.rollCrewRole(…)`) compte', () => {
+  it('un appel par NAMESPACE (`mb.opposedTest(…)`) compte', () => {
     const ns = [
-      "import * as mb from '../engine/crewMorale';",
-      'function go(p) { return mb.rollCrewRole(p.a, p.b, battleRng()); }',
+      "import * as mb from '../engine/tests';",
+      'function go(p) { return mb.opposedTest(p.a, p.b, battleRng()); }',
     ].join('\n');
-    expect(scanEngineDelegatedRoll('src/state/x.ts', ns, CREW_MORALE)).toEqual([{ line: 2, name: 'rollCrewRole' }]);
+    expect(scanEngineDelegatedRoll('src/state/x.ts', ns, MODULE_DES_TESTS)).toEqual([{ line: 2, name: 'opposedTest' }]);
   });
 
   it('SURVEILLANCE : aucun rouleur d’engine n’a d’HOMONYME dans un autre module (l’index est à plat)', () => {
@@ -635,12 +635,6 @@ describe('REGISTRE des chemins de jet (#1066) — familles CANONIQUES énuméré
       ecarts,
       `Énumération des familles canoniques périmée — le registre est la SOURCE de docs/registre-jets.md (SEAM_CALLERS, scripts/guards/lib/rollSeamWhitelist.mjs) :\n${ecarts.join('\n')}`,
     ).toEqual([]);
-  });
-
-  it('la 3ᵉ famille navale `openCrewTestPending` est bien MODULE-LOCALE (le fait qui l’a tenue hors registre)', () => {
-    const src = readFileSync(join(ROOT, 'src/noyau/combatSlice.ts'), 'utf8');
-    expect(/^export\s+function\s+openCrewTestPending\b/m.test(src)).toBe(false);
-    expect(/^function\s+openCrewTestPending\b/m.test(src)).toBe(true);
   });
 });
 
@@ -1433,6 +1427,7 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
     // Une seule représentation jusqu'au dispatcher : #2639.
     expect(sondeVoit('function relais() { return applyTalentFreeAttack(g, s, a, op, fa); } relais();'), 'le scan par NOM voit le point, pas le relais').toBe(1);
     expect(relaisDuCoup().sites, 'un relais NEUF d’un point du coup : son appelant doit consommer son retour').toEqual([
+      'src/noyau/combat/bordee.ts lacherLaBordee',
       'src/noyau/combat/enchainement.ts accorderLAttaqueGratuite',
       'src/noyau/combat/enchainement.ts attaqueDeLaSerie',
       'src/noyau/combat/enchainement.ts autoCleave',
@@ -1458,7 +1453,6 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
       'src/noyau/combat/enchainement.ts runCleaveChain',
       'src/noyau/combat/enchainement.ts runPreemptShots',
       'src/noyau/combat/enchainement.ts tirerDeLaVolee',
-      'src/noyau/combatSlice.ts applyBatteryVolley',
       'src/noyau/combatSlice.ts resoudreLeCoup',
       'src/noyau/rompreLeContact.ts porterLeCoupDansLeDos',
     ]);

@@ -278,12 +278,12 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
 - Modèle : l'écran de combat proposé (`combat/`) : round, ordre, journal, fin du tour. La grille est sur l'eau, les
   navires sont des pièces du champ. L'image montre la manœuvre ouverte : « Manœuvrer » (`manoeuvrerLeNavire`) ouvre
   le bandeau du jet, avant le dé, à la place du meuble de l'actif.
-- Rangées d'équipage : la manœuvre est un Test d'équipage, un jet par héros en rôle (`src/noyau/modalArbiter.ts:178`,
-  `rangees`). À gauche le jet de Mira, Timonier, rôle essentiel compté double ; à droite les rangées des autres
+- Rangées d'équipage : la manœuvre est un Test d'équipage, un jet par héros en rôle (`src/noyau/bandeDEquipage.ts`,
+  `rangeesDEquipage`). À gauche le jet de Mira, Timonier, rôle essentiel compté double ; à droite les rangées des autres
   rôles du Test (MDG 14 l.74-76 : Capitaine, Navigateur, Mousse, Timonier, Chansonnier), Bjorn en Mousse par défaut
   (MDG 14 l.15). Seuils d'exemple.
-- Virage : réglage du jet, au centre, en trois plaques (`jetRegler('manoeuvreDuNavire', 'virage', n)`,
-  `src/noyau/combatSlice.ts:2577`) ; il ne s'applique que si le Test réussit, l'avance toujours
+- Virage : réglage du jet, au centre, en trois plaques (`jetRegler('cascade', 'virage', n)`,
+  `src/noyau/combat/manoeuvreDuNavire.ts`) ; il ne s'applique que si le Test réussit, l'avance toujours
   (`src/noyau/shipManeuver.ts:1-11`). Les modificateurs du Test en étiquettes. Réserves de Mira, « Lancer »,
   « Résilience ».
 - Règle montrée : Test de Manœuvre, Test de Navigation modifié par la Man du bateau (MDG 13 l.119) ; l'avance suit
@@ -305,12 +305,12 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   gauche l'Artilleur, Bjorn, rôle essentiel compté double ; au centre la munition des pièces qui portent, en deux
   options (« Boulet et poudre » armée, « Mitraille et poudre »), et deux étiquettes (« 2 pièces à bâbord », « Un DR
   pour toutes ») ; à droite les rangées des autres rôles du Test. « Lancer », « Résilience ».
-- Flux `tirDeBatterie` (`src/noyau/combatSlice.ts:1131-1150`, `src/noyau/modalArbiter.ts:179`).
+- Étape `tirDeBatterie` (`src/noyau/combat/bordee.ts`).
 - Règle montrée : Tir de batterie, Test d'équipage (MDG 14 l.126-130) ; munitions de `src/data/trappings.json`
   (MDG 12). Seuils d'exemple.
 - À valider : la munition réglée dans le bandeau pour tout le bord, alors que `approvisionnerLaPiece(posteUid,
   ammoUid | null)` (`:317`) la pose pièce par pièce : réglage de flux à créer,
-  `jetRegler('tirDeBatterie', 'munition', ammoUid)`, qui approvisionne chaque pièce qui porte.
+  `jetRegler('cascade', 'munition', ammoUid)`, qui approvisionne chaque pièce qui porte.
 
 ## combat-naval-chanson
 - Même écran que `combat-naval` : « Chanson de marin » ouvre son bandeau, avant le dé. À gauche le Chansonnier, Aldric ; au

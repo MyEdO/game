@@ -7,9 +7,6 @@ import { ELAN_NUL } from '../engine/elan';
 import { FLOW_VERBS } from './flowVerbs';
 import type { FlowKey } from './flowVerbs';
 import type { Combatant } from '../engine/types';
-import type { ShipManeuverParticipant } from './pendings/navire';
-import { propulsionsDuNavire } from '../engine/shipBuild';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -36,10 +33,6 @@ export interface Fixture {
   read: (s: object) => { roll: number | undefined; success: boolean | undefined };
 }
 const P = <T2,>(s: object, k: string): T2 => (s as Record<string, T2>)[k];
-/** Participant d'un Test d'équipage (jet à 3 champs) ; Compétence de Navigation par `propulsionsDuNavire` (MDG 13 l.18-19). */
-const part3 = (id = 'H'): ShipManeuverParticipant => ({ id, roleId: 'mousse', essential: false, interactive: true, cumul: false, contexte: 'equipage', navigation: propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence, result: { roll: 88, target: T, sl: drFixe(-4) } });
-/** Participant à 3 champs : la réussite est le d100 propre (≤ cible). */
-const partRead = (get: (s: object) => { roll: number }) => (s: object) => { const r = get(s); return { roll: r.roll, success: r.roll <= T }; };
 export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
   cascade: {
     state: { pendingCascade: cascadeDeTest([{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 's1', kind: cleDeFixture('test'), actorId: 'H', target: T, rollLabel: 'Test', result: { roll: 88, target: T, sl: drFixe(-4), success: verdictFixe(false) } }]) },
@@ -68,16 +61,6 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     state: { pendingCascade: cascadeDeTest([{ id: 'l1', kind: 'lotDeDes', worldOwner: true, lot: { lot: { cible: 'milieu' }, participants: [{ id: 'de-1', label: dataLabel(HERO.label), spec: { n: 1, sides: 100 }, value: 88, interactive: true, result: null }] } }]) },
     pid: 'de-1',
     read: (s) => { const v = P<{ participants: { lot: { participants: { value: number }[] } }[] }>(s, 'pendingCascade').participants[0].lot.participants[0].value; return { roll: v, success: v <= T }; },
-  },
-  manoeuvreDuNavire: {
-    state: { pendingShipManeuver: { participants: [part3()] } },
-    pid: 'H',
-    read: partRead((s) => P<{ participants: { result: { roll: number } }[] }>(s, 'pendingShipManeuver').participants[0].result),
-  },
-  tirDeBatterie: {
-    state: { pendingShipBattery: { participants: [part3()] } },
-    pid: 'H',
-    read: partRead((s) => P<{ participants: { result: { roll: number } }[] }>(s, 'pendingShipBattery').participants[0].result),
   },
 };
 

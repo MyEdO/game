@@ -23,7 +23,6 @@ import { jouerLesTirsDeBordee, runEnemyAI } from './combat/enchainement';
 import { openAttackCascade } from './combat/attaque';
 import { ouvrirLaRecharge } from './combat/etapes';
 import { placedZoneValidAt } from './combat/incantation';
-import { tirerLaBordeeDeLIA } from './combat/navireIA';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
@@ -34,6 +33,7 @@ import { currentTargetingMode } from './targetingModes';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { bordeeDeLIA } from './equipageEnCombat.testkit';
 
 const CARACS = { 'capacite-de-combat': 30, 'capacite-de-tir': 60, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 40, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 const NU = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
@@ -298,7 +298,7 @@ function monter({ postes, cases, metres = 2, camp = 'heros' }: Monture): void {
   const cible = coque('cible', { kind: camp === 'heros' ? 'ennemi' : 'heros', pos: { x: 5 + cases, y: 5 }, crewIds: ['vigie'] });
   for (const poste of nef.postes!) { const chef = marins.find((m) => m.id === poste.crewIds?.[0]); if (chef) serveChef(chef, poste, cat); }
   banc.setState({
-    scene: { ...emptyScene('mer', 120, 12), metresPerTile: metres }, party: [], facing: { nef: 'N', cible: 'N' }, refus: null, pendingCascade: null, suspendedCascades: [], pendingShipBattery: null,
+    scene: { ...emptyScene('mer', 120, 12), metresPerTile: metres }, party: [], facing: { nef: 'N', cible: 'N' }, refus: null, pendingCascade: null, suspendedCascades: [],
     battle: { combatants: [nef, ...marins, cible, marin('vigie', cible.kind, 5 + cases)], order: ['nef', 'cible'], turn: 0, round: 1, log: [], over: null, movementUsed: 0, movedPreAction: false, acted: false, action: 'bordee' } as never,
   });
 }
@@ -306,7 +306,7 @@ function monter({ postes, cases, metres = 2, camp = 'heros' }: Monture): void {
 describe('portée d’une pièce : celle de la munition qu’elle porte (LDB 62 l.198-206 ; MDG 12 l.412-426)', () => {
   beforeEach(() => { banc = ouvrirLeBanc(); seedBattleRng(7); });
   const survolRefuse = (): unknown => currentTargetingMode(banc.getState).affordance?.(banc.getState, de('nef'), de('cible'));
-  const refusDuGeste = () => { banc.setState({ refus: null }); g().ouvrirLaBordee('nef', 'cible'); const r = g().refus?.raison ?? null; banc.setState({ pendingShipBattery: null }); return r; };
+  const refusDuGeste = () => { banc.setState({ refus: null }); g().ouvrirLaBordee('nef', 'cible'); const r = g().refus?.raison ?? null; banc.setState({ pendingCascade: null }); return r; };
   const servie = [briseur({ selectedAmmo: { id: 'mitraille-et-poudre' } })];
 
   it.each([
@@ -316,10 +316,10 @@ describe('portée d’une pièce : celle de la munition qu’elle porte (LDB 62 
     monter({ postes, metres, cases: 44 / metres });
     expect([survolRefuse(), refusDuGeste()]).toEqual([expect.objectContaining({ kind: 'ok' }), null]);
     monter({ postes, metres, cases: 48 / metres });
-    expect([survolRefuse(), refusDuGeste(), tirerLaBordeeDeLIA(g, banc.setState, de('nef'), de('nef'), 'cible')])
+    expect([survolRefuse(), refusDuGeste(), bordeeDeLIA(banc, de('nef'), 'cible')])
       .toEqual([{ kind: 'invalid', reason: 'range' }, { motif: 'bordeeHorsPortee', navire: 'nef' }, false]);
     monter({ postes: postes.map((p) => ({ ...p, selectedAmmo: { id: 'boulet-et-poudre' as const } })), metres, cases: 48 / metres });
-    expect([refusDuGeste(), tirerLaBordeeDeLIA(g, banc.setState, de('nef'), de('nef'), 'cible')], 'le boulet y porte').toEqual([null, true]);
+    expect([refusDuGeste(), bordeeDeLIA(banc, de('nef'), 'cible')], 'le boulet y porte').toEqual([null, true]);
   });
 
   it('une munition à Portée ×10 tire à 900 m, où le boulet se refuse', () => {
@@ -336,7 +336,7 @@ describe('portée d’une pièce : celle de la munition qu’elle porte (LDB 62 
 
   it('dans la volée, la pièce hors de sa bande ne tire pas et ne se décharge pas', () => {
     monter({ postes: [briseur(), briseur({ crewIds: ['mousse'], selectedAmmo: { id: 'mitraille-et-poudre' } })], cases: 30 });
-    expect(tirerLaBordeeDeLIA(g, banc.setState, de('nef'), de('nef'), 'cible')).toBe(true);
+    expect(bordeeDeLIA(banc, de('nef'), 'cible')).toBe(true);
     expect(pieces().map((p) => p.loaded)).toEqual([false, true]);
   });
 

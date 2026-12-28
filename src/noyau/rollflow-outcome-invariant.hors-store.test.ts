@@ -76,9 +76,8 @@ const arena = (extra: Combatant[] = []) => ({ combatants: [hero(), foe(), ...ext
 /** Langue (Magick) d'un lanceur : Intelligence 35 + 10. */
 const LANGUE_MAGICK_45 = { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 } as const;
 
-/** Jets propres PERDANT / GAGNANT réutilisés partout (verdict `evaluateTest`, LDB 12 l.25-28). */
+/** Le jet propre PERDANT (verdict `evaluateTest`, LDB 12 l.25-28). */
 const LOSE = { roll: 95, target: 40, success: verdictFixe(false), sl: drFixe(-5), isDouble: false };
-const WIN = { roll: 8, target: 40, success: verdictFixe(true), sl: drFixe(3), isDouble: false };
 
 const fortuneOfA = (): number | undefined => {
   const s = banc.getState();
@@ -102,15 +101,6 @@ type Fix = {
   plancherOppose?: number;
 };
 
-const posteDEquipage = (win: boolean) => ({
-  id: 'A', roleId: role.id, essential: true, navigation: { id: 'voile' }, interactive: true,
-  result: win ? WIN : LOSE,
-});
-
-const areneDEquipage = () => ({
-  combatants: [hero({ skills: [{ id: 'voile', characteristic: 'agilite', advances: 5 }] }), foe()], log: [],
-});
-
 /**
  * Fixtures par flux (préfixe de `FLOW_VERBS`). `make(win)` pose une arène fraîche (A = 1 Chance) + le
  * pending avec un jet PERDANT (win=false) ou GAGNANT (win=true). L'`outcome` du flux DOIT lire le champ
@@ -121,14 +111,6 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
   cascade: { pid: 'st1', make: (win) => ({
     battle: arena(),
     pendingCascade: cascadeDeTest([{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'st1', kind: cleDeFixture('test'), actorId: 'A', target: 40, rollLabel: 'Test', result: { roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }], { purpose: 'combat' }),
-  }) },
-  manoeuvreDuNavire: { pid: 'A', make: (win) => ({
-    battle: areneDEquipage(),
-    pendingShipManeuver: { shipId: 'navire', turnSteps: 0, moraleScore: 0, participants: [posteDEquipage(win)] },
-  }) },
-  tirDeBatterie: { pid: 'A', make: (win) => ({
-    battle: areneDEquipage(),
-    pendingShipBattery: { shipId: 'navire', targetId: 'autre', side: 'babord', moraleScore: 0, participants: [posteDEquipage(win)] },
   }) },
   // Rangée de BANDE d'une étape OPPOSÉE (`meta.opposed`) : `success` est la branche de `resolveOpposed`, l'issue le
   // jet propre. La composée : le dé 8 SOUS la cible, l'opposition perdue au DR. LDB 12 l.13, l.160 ; LDB 17 l.23

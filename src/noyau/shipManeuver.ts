@@ -10,25 +10,14 @@
  */
 import { entreeDeRefus } from '../engine/journal';
 import {
-  forcedTR,
-  bestForcedRoll,
   ECHEC_SANS_JET,
-  type EchecSansJet,
-  type JetTente,
-  cibleDe,
-  cibleMesuree,
-  bumpSL,
-  estJete,
-  verdictNaturel,
 } from '../engine/tests';
-import { rollLine, type RollLineParts } from './ligneDeJet';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { controlsCombatant } from './netOwnership';
 import { resolveShipManeuver, type ShipManeuverOutcome } from '../engine/shipNavigation';
 import { contenanceDuNavire, navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNavTestDR, hullNavalTraits } from '../engine/navalTraits';
 import { cargoOverload } from '../engine/seaVoyage';
 import { estUnAeronef, navigationAerienne, PIEDS_PAR_YARD } from '../engine/airNavigation';
-import type { DiceSpec } from '../engine/dice';
 import {
   drDuCritiqueAuTestDEquipage,
   drDuCritiqueDeNavire,
@@ -39,7 +28,7 @@ import {
   tireLaCoque,
   plafondEnVigueur,
 } from '../engine/shipCritical';
-import { crewRoleValue, crewRoleTestMods, capToSuccesMinime, crewTestSuccess, difficulteDuRole, jetDuRole } from '../engine/crewMorale';
+import { crewTestSuccess } from '../engine/crewMorale';
 import { autoFormCrews, emettreLaFormation, placementPenalty, translaterFormation, vehiculeDeBord } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
@@ -56,7 +45,6 @@ import { altitudePerdue } from './airVoyageFlow';
 import { pousserPourLaCoque, rompreAuTestManque } from './critiqueDeNavire';
 import { reparationTemporaireApresLaManoeuvre } from './voyageEnMer/reparationTemporaire';
 import { refuserGeste } from './refusVisible';
-import type { CrewRoleData } from '../data';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -66,16 +54,10 @@ import { navigationDuNavire, propulsionEnJeu, ventSurLaCoque, withCrewActed } fr
 import { windAdjustedM, type WindEffectCell } from '../engine/seaWeather';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import type { Combatant, ContexteDEquipage, Difficulty } from '../engine/types';
+import type { Combatant } from '../engine/types';
 import { isOutOfAction } from '../engine/conditions';
-import type { PairedSense } from '../engine/ops';
 import type { Get, Set } from './flowTypes';
-import type { BattleState, Jeu } from './etat';
-import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { catalogueDu } from '../engine/catalogueDu';
-import { libelleDuReglage } from './libelles';
-import { gesteDuReglage, type QuantiteNommee } from './reglages';
-import type { PendingShipManeuver, ShipManeuverParticipant } from './pendings/navire';
+import type { BattleState } from './etat';
 
 import { rotateDir8, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
 import { bus, EVT } from './bus';
@@ -106,67 +88,6 @@ import { openRoll, testeurDOffice } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau'; // défini côté pendings (neutre) — cf. quarantaine #328
 
-function ligneDuRoleTentable(crew: Combatant, role: CrewRoleData, valeur: number, navigation: RefDesignee, cumul: boolean, sense: PairedSense | undefined, cat: Catalogue): RollLineParts {
-  return rollLine({ actor: crew, difficulty: difficulteDuRole(cumul), valeur, surLaCible: crewRoleTestMods(crew, role, navigation, sense, cat) }, cat);
-}
-
-/** La ligne qu'annonce, avant son dé, la rangée `p` d'un Test d'équipage tenue par `crew` : celle que jette `rollCrewRole` ;
- *  `null` quand le rôle ne se tente pas. MDG 14 l.13 */
-export function ligneDuRole(crew: Combatant, p: Pick<ShipManeuverParticipant, 'roleId' | 'navigation' | 'cumul' | 'sense'>, cat: Catalogue): RollLineParts | null {
-  const role = entreeDe('crewRoles', p.roleId, cat);
-  const rv = role && crewRoleValue(crew, role, p.navigation, p.sense, cat);
-  return rv && rv.refus == null ? ligneDuRoleTentable(crew, role, rv.value, p.navigation, !!p.cumul, p.sense, cat) : null;
-}
-
-/** Résilience « Je ne faillirai pas ! » pour UN contributeur (PJ) : DR MAXIMAL à son rôle (LDB 17 l.68). PUR. */
-export function forceCrewRole(
-  crew: Combatant, roleId: string, navigation: RefDesignee, cumul = false, sense: PairedSense | undefined = undefined,
-  navire: Pick<Combatant, 'critEntriesSuffered' | 'conditions'> | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), contexte: ContexteDEquipage = 'equipage',
-): Exclude<JetTente, EchecSansJet> | null {
-  const role = entreeDe('crewRoles', roleId, cat);
-  if (!role) return null;
-  const rv = crewRoleValue(crew, role, navigation, sense, cat);
-  if (rv.refus != null) return null; // aucun jet à forcer — LDB 17 l.68, LDB 09 l.30
-  // Résilience à DR max ; cible abaissée de +2 crans si cumul (Manque de bras, l.53). Le dé forcé est
-  // POLICY-AWARE (`bestForcedRoll` : standard → 01 = DR max ; Fast DR → dé le plus haut, LDB 12 l.102) —
-  // un 01 en dur DONNERAIT DR 0 en Fast DR (dizaines du jet).
-  // La cible passe par le MONTEUR, donc par `clampTarget` — le MÊME écrêtage que `rollTest` applique
-  // au jumeau qui roule (`rollCrewRole`). Effet MESURÉ aux bornes seulement : une valeur
-  // de rôle à 110 rend DR 9 (cible 99), pas DR 11. Alignement VOULU : les deux
-  // voies d'un même Test — roulé et forcé par Résilience — ne peuvent pas jetter sur deux cibles.
-  const ligne = ligneDuRoleTentable(crew, role, rv.value, navigation, cumul, sense, cat);
-  const { target } = ligne;
-  const cible = cibleDe(ligne);
-  const die = bestForcedRoll(target);
-  const critique = drDuCritiqueDeNavire(navire, rv.used, cat);
-  const t = bumpSL(forcedTR(jetDuRole(crew, rv.used, contexte), die, cible, { plancher: 1 - critique }, undefined, undefined, cat), critique);
-  return { roll: die, sl: t.sl, ...cibleMesuree(t) };
-}
-
-/** Total du Test d'équipage de MANŒUVRE (MDG 14 l.13) : Σ des DR des contributeurs, le rôle ESSENTIEL compté
- *  DOUBLE (l.19), + le **Manque de bras** global (`undercrew` : −2 DR/tranche de 10 % manquant + plafond Succès Minime,
- *  l.55), + `extraDR`, les DR plats du navire (`drPlatsDEquipage`). Ce total tient lieu de DR de
- *  Navigation que la manœuvre (ch.13) module ensuite par le Man du navire. PUR — pending MULTI de COMBAT
- *  (`ShipManeuverParticipant[]`, `roleId` matché à `essentialRoleId`, RollShell). Le même « essentiel ×2 »
- *  (l.19) est ré-implémenté sur une forme DISTINCTE par `aggregateBatchRolls` (`cascade.ts`, `BatchParticipant[]`
- *  + flag `essential` — Cascade `CascadeStep.participants`) : NON convergentes VOLONTAIREMENT, deux pendings
- *  de forme différente (#351). */
-export function maneuverCrewTotal(
-  participants: { roleId: string; result: JetTente | null }[],
-  essentialRoleId: string | undefined,
-  undercrew: { dr: number; capSuccesMinime: boolean } | undefined = undefined,
-  extraDR = 0,
-): number {
-  let base = 0;
-  for (const p of participants) {
-    if (!p.result) continue;
-    base += essentialRoleId && p.roleId === essentialRoleId ? p.result.sl * 2 : p.result.sl;
-  }
-  let total = base + (undercrew?.dr ?? 0) + extraDR;
-  if (undercrew?.capSuccesMinime) total = capToSuccesMinime(total); // jamais mieux qu'un Succès Minime (l.55)
-  return total;
-}
-
 /** `ManeuverResult` d'un Test d'ÉQUIPAGE : le total d'équipage tient lieu de DR de Navigation ; `success` =
  *  `crewTestSuccess` du DR final, Man compris (MDG 14 l.13, l.76). Le déplacement suit la Progression. PUR. */
 export function deriveManeuverFromCrew(ship: Combatant, crewTotal: number, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string, vent?: WindEffectCell,
@@ -191,7 +112,7 @@ export interface ManeuverResult extends ShipManeuverOutcome {
 /** Paramètres de Manœuvre d'un navire, lus en DONNÉE (facette `ship` de `vehicles.json` + Traits/Améliorations
  *  + répartition des pièces). PUR — `M`/`Man`/`extraDR` EFFECTIFS (Lissage, Peu maniable, déséquilibre des bords).
  *  `extraDR` NE PORTE PAS le `skillDRBonus` ciblé `testType:"manoeuvre"` (#221) — SOURCE UNIQUE de son addition :
- *  `openCrewTestPending` (combatSlice.ts, testTypeId='manoeuvre') pour le Test d'équipage, `deriveManeuver` pour le
+ *  `rangeesDEquipage` (`bandeDEquipage.ts`) pour le Test d'équipage, `deriveManeuver` pour le
  *  barreur seul. */
 export interface ManeuverParams {
   baseM: number;
@@ -237,7 +158,7 @@ export function shipManeuverParams(ship: Combatant, voie: string | undefined, ca
     manoeuvre: (entreeDe('vehicles', ship.creatureId, cat)?.manoeuvre ?? 0) + place.man + (overload?.drDeManoeuvre ?? 0) + drDuCritiqueAuTestDEquipage(ship, 'manoeuvre', cat), // MDG 13 l.754
     // « Bouteur » (MSRC 12 l.66) → +20 au Test de Navigation pour diriger ; « Gréement de course » (l.137)
     // → −10. Converti en DR d'équipage (`navalNavTestDR`, ÷10) — injecté ICI UNE fois (deriveManeuver/FromCrew),
-    // jamais dans openCrewTestPending, pour ne pas double-compter.
+    // jamais dans `rangeesDEquipage`, pour ne pas double-compter.
     extraDR: navalSkillTestDR(ship, competence.id, cat) + navalNavTestDR(hullNavalTraits(ship, cat), cat) + place.navDR + malusDeBarreDesEtats(ship, cat).reduce((dr, { value }) => dr + value / 10, 0), // MSRC 07 l.86
     competence,
   };
@@ -324,46 +245,8 @@ export function altitudeDuMouvement(get: Parameters<typeof propulsionEnJeu>[0], 
 
 /** Avancer `coque` de `distance` mètres demande-t-il un Test : toujours pour un bateau, dont la distance est absente ; pour un
  *  aéronef, au-delà de son Mouvement, sa pointe de vitesse. MDG 13 l.49-75 ; DPG 28 l.19-21 ; DPG 21 l.31 ; DPG 29 l.58 */
-const testDeManoeuvreDu = (get: Parameters<typeof propulsionEnJeu>[0], coque: Combatant, distance: number | undefined): boolean =>
+export const testDeManoeuvreDu = (get: Parameters<typeof propulsionEnJeu>[0], coque: Combatant, distance: number | undefined): boolean =>
   distance === undefined || distance > mouvementEnVol(get, coque);
-
-/** Ce que risque la pointe de vitesse que règle la fenêtre : la Difficulté de son Test, les mètres choisis, ceux de l'échec,
- *  les DR d'échec qui coûtent de l'altitude, et le dé des pieds perdus. DPG 29 l.58 */
-export interface PointeAnnoncee { difficulte: Difficulty; metres: number; auPlus: number; drDEchec: number; altitude: DiceSpec }
-
-/** L'avance que choisit le pilote de la manœuvre en attente, de 0 (vol stationnaire) à `distanceMaximaleEnVol`, d'une case
- *  à l'autre, et la pointe de vitesse qu'elle devient, `null` sans Test (`testDeManoeuvreDu`) ; `null` hors de la manœuvre d'un aéronef. DPG 28 l.19 ; DPG 29 l.54, l.58 */
-export function fenetreDeManoeuvre(s: Jeu & Partial<CatalogueDeLaPartie>): { distance: QuantiteNommee; pointe: PointeAnnoncee | null } | null {
-  const p = s.pendingShipManeuver;
-  const coque = inBattleId(s.battle, p?.shipId);
-  if (p?.distance === undefined || !coque) return null;
-  const catalogue = catalogueDu(s);
-  const get = () => ({ ...s, catalogue });
-  const max = distanceMaximaleEnVol(get, coque);
-  const { pointeDeVitesse, tempete } = navigationAerienne(catalogue);
-  const pointe = testDeManoeuvreDu(get, coque, p.distance)
-    ? { difficulte: difficulteDuRole(!!p.participants[0]?.cumul), metres: p.distance, auPlus: mouvementEnVol(get, coque), drDEchec: pointeDeVitesse.drDEchec, altitude: tempete.altitudePerdue.dice } : null;
-  return { pointe, distance: {
-    geste: gesteDuReglage('manoeuvreDuNavire', 'distance'), libelle: libelleDuReglage('manoeuvreDuNavire', 'distance', catalogue), courante: p.distance,
-    bornes: { min: 0, max, pas: Math.max(1, Math.min(sceneMetresPerTile(s.scene), max)) },
-  } };
-}
-
-/** La manœuvre en attente se fait-elle sans Test (`testDeManoeuvreDu`) ? DPG 28 l.19-21 */
-export const manoeuvreSansTest = (s: Jeu & Partial<CatalogueDeLaPartie>): boolean => fenetreDeManoeuvre(s)?.pointe === null;
-
-/** L'issue de la manœuvre `p` de `ship`, tous ses jets tombés : celle du Test d'équipage d'un bateau (`maneuverCrewTotal`), celle du
- *  Test du pilote d'un aéronef en pointe de vitesse ; `null` sans Test (`testDeManoeuvreDu`). MDG 14 l.13 ; DPG 28 l.19 ; DPG 29 l.58 */
-export function issueDeLaManoeuvre(get: Parameters<typeof propulsionEnJeu>[0], ship: Combatant, p: PendingShipManeuver): ManeuverResult | null {
-  if (!testDeManoeuvreDu(get, ship, p.distance)) return null;
-  const { travelPlan, catalogue: cat } = get();
-  const voie = voieEnVigueur(ship, travelPlan, cat);
-  const retenue = propulsionEnJeu(get, ship).propulsion.id;
-  const vent = ventSurLaCoque(get(), ship);
-  if (p.distance === undefined) return deriveManeuverFromCrew(ship, maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR), voie, cat, retenue, vent);
-  const jet = p.participants[0]?.result ?? ECHEC_SANS_JET;
-  return deriveManeuver(ship, { sl: jet.sl, success: estJete(jet) && verdictNaturel(jet) }, voie, cat, retenue, vent);
-}
 
 /** Applique une manœuvre d'issue `result`, `null` sans Test : la réussite vire de `turnSteps` crans (`virerLeNavire`), et le
  *  navire avance le long de son cap (`avancerLeNavire`) ; sans propulsion ni barre, le virage demandé est refusé. Un aéronef
@@ -418,9 +301,9 @@ export function manoeuvrerParLeBarreur(get: Get, set: Set, shipId: string, turnS
   }, MANOEUVRE_DU_BARREUR, { hullId: shipId, turnSteps, ...(distance === undefined ? {} : { distance }), ...(modificateurDR ? { modificateurDR } : {}) });
 }
 
-const MANOEUVRE_DU_BARREUR = 'manoeuvre-du-barreur';
+export const MANOEUVRE_DU_BARREUR = 'manoeuvre-du-barreur';
 /** L'enjeu d'une pointe de vitesse (`stakes.json`), son Test et l'altitude qu'elle coûte. DPG 29 l.58 */
-const POINTE_DE_VITESSE = 'pointe-de-vitesse';
+export const POINTE_DE_VITESSE = 'pointe-de-vitesse';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [MANOEUVRE_DU_BARREUR] as const;

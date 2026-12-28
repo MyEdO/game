@@ -89,7 +89,7 @@ describe('(a) Viser une CASE VIDE entourée — toutes les cibles du rayon subis
     const e3 = mkEnemy('e3', 12, 0); // 2 cases
     const far = mkEnemy('far', 14, 0); // 4 cases > rayon → indemne
     const combatants = [chef, e1, e2, e3, far];
-    banc.setState({ battle: { combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [], zones: [] } as never, scene: groundScene() as never, party: [], facing: {}, pendingShipBattery: null });
+    banc.setState({ battle: { combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [], zones: [] } as never, scene: groundScene() as never, party: [], facing: {} });
     const get = () => banc.getState();
     const set = ((p: never) => banc.setState(p)) as never;
 
@@ -112,7 +112,7 @@ describe('(b) Viser une case déserte — aucune victime, pas de crash', () => {
     const w = mortarWithBomb(chef);
     const far = mkEnemy('far', 14, 0);
     const combatants = [chef, far];
-    banc.setState({ battle: { combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [], zones: [] } as never, scene: groundScene() as never, party: [], facing: {}, pendingShipBattery: null });
+    banc.setState({ battle: { combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [], zones: [] } as never, scene: groundScene() as never, party: [], facing: {} });
     const get = () => banc.getState();
     const set = ((p: never) => banc.setState(p)) as never;
 
@@ -135,7 +135,7 @@ describe('(c) Non-régression tir direct — centre absent ⇒ aire centrée sur
     const b = mkEnemy('b', 12, 0); // 2 cases ≤ rayon
     const far = mkEnemy('far', 14, 0); // 4 cases > rayon
     const combatants = [chef, cible, a, b, far];
-    banc.setState({ battle: { combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [], zones: [] } as never, scene: groundScene() as never, party: [], facing: {}, pendingShipBattery: null });
+    banc.setState({ battle: { combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [], zones: [] } as never, scene: groundScene() as never, party: [], facing: {} });
     const get = () => banc.getState();
     const set = ((p: never) => banc.setState(p)) as never;
 

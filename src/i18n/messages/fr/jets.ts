@@ -116,8 +116,11 @@ export const jets = {
   'reglage.cascade.test': 'Test',
   'reglage.cascade.fourniture': 'Objet',
   'reglage.cascade.soigneur': 'Soigneur',
-  'reglage.manoeuvreDuNavire.virage': 'Virage',
-  'reglage.manoeuvreDuNavire.distance': 'Avancer, en mètres',
+  'reglage.cascade.virage': 'Virage',
+  'reglage.cascade.distance': 'Avancer, en mètres',
+  'reglage.virage.babord': 'Bâbord {degres}°',
+  'reglage.virage.capTenu': 'Cap tenu',
+  'reglage.virage.tribord': 'Tribord {degres}°',
   'reglage.cascadeEnBande.arme': 'Arme d’enfoncement',
   // Le libellé d'une valeur littérale qu'un verbe prend (`libelleDuLitteral`, `noyau/libelles.ts`) :
   // `valeur.<argument>.<v>`, sinon `valeur.<v>`.

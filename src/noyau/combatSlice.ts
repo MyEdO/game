@@ -41,7 +41,7 @@ import {
   type EtatDeLaBarre,
 } from './actionRegistry';
 import type { BattleActionMode } from '../data/schemas/defs/combat/actions';
-import { portDe, type FaitAccompli, type LaissezPasser } from '../engine/actesReconnus';
+import { portDe, type LaissezPasser } from '../engine/actesReconnus';
 import type { AttaqueJetee, AttaqueDue, AttaqueEnCours } from './pendings/attaque';
 import { attaqueDeLEtape } from './etapeDAttaque';
 import { attaqueEnCours, declarerSurLOffre, reglerLAttaque } from './combat/attaqueEnCours';
@@ -67,13 +67,10 @@ import {
   Combatant,
   CHAR_LABELS,
   DIFFICULTE_PAR_DEFAUT,
-  sommeDesModificateursDR,
-  type FireArc,
-  type LigneDeDR,
   type RangRapide,
   type ShipPoste,
 } from '../engine/types';
-import { idDansLaSequence, ouvrirLEtape, sourceSansDe, temoinSiSansJet } from './rollSeam';
+import { idDansLaSequence, ouvrirLEtape, sourceSansDe } from './rollSeam';
 import { selfManeuversOf } from '../engine/creatureAttacks';
 import { activeCombatant, firedWeapon, refusDuDetourne, manoeuvreOfferte, paireDeLaDoubleFrappe, attackWeaponOf, refusDuLargage } from './combat/arme';
 import { ouvrirLaRecharge, etapeDeFrenesie, entrerEnFrenesieSansTest, etapeDeCourse, payerLesActions, startVisee } from './combat/etapes';
@@ -100,7 +97,6 @@ import {
 } from './combat/incantation';
 import {
   atteintsDeLAttaque,
-  atteintsDuCoup,
   autresDuTourbillon,
   avancerLaFileDuDestin,
   relierDAvantLeCoup,
@@ -124,7 +120,6 @@ import { finishPlayerAction, checkBattleOver, cloreLaReprise, finishCombatEnd, r
 import { markActed, sealApproachMoves, clearApproachMoves } from './combat/tourPilote';
 import {
   applyAttackResult,
-  jouerLesTirsDeBordee,
   renoncerAuLancement,
   resumeEnemyTurn,
   reprendreApresSauvegarde,
@@ -144,7 +139,7 @@ import {
   pilonner,
   reprendreLaRelance,
 } from './combat/enchainement';
-import { modificateursDeVisibiliteDuTir, tirImposeEnAttente, defenseEnv } from './combat/environnement';
+import { tirImposeEnAttente, defenseEnv } from './combat/environnement';
 import { effectiveSpellOf, overcastReset, epreuveDue } from './combat/surincantation';
 import { inFiringBand, payerLeTirRapide } from './combat/oups';
 import { attackerFumbled } from './combat/focalisation';
@@ -185,7 +180,6 @@ import {
   cibleDegagee,
   makeLosMemo,
   pointDeVueDe,
-  distanceDeCombat,
   tilesBetween,
 } from './monde/lineOfSight';
 import { voileDuLieu } from './meteoDuLieu';
@@ -294,13 +288,12 @@ import {
   castBlockedBy,
 } from '../engine/magic';
 import { SANS_SURINCANTATION, type OvercastAxis } from '../engine/overcast';
-import { ligneSansJet } from '../engine/tests';
 import { type Applique, type FaitApplique, entreeDeFait } from '../engine/faits';
 import { refusDeQuitterLeCombat } from './combat/sortieDuCombat';
 import { bonusDe } from '../engine/characteristics';
 import { spendResolveForPsychImmunity, ciblesDAnimositeAcquise } from '../engine/psychology';
 import { recomputeLoadout, chargerLesArmesDuCombattant, setCompatibleAvecSangle } from '../engine/items/armesDuPorteur';
-import { unloadWeapon, choisirLaMunition } from '../engine/items/munitions';
+import { choisirLaMunition } from '../engine/items/munitions';
 import { casqueAVisiere, refusDuMecanisme } from '../engine/items/mecanisme';
 import { objetTenu } from '../engine/items/gabarit';
 import { bouclierUtilisable } from '../engine/items/lots';
@@ -390,22 +383,10 @@ import { decalage } from './translationDeLaScene';
 import { preparerPoussee } from './pousseeDeCombat';
 import {
   altitudeDuMouvement,
-  applyShipManeuver,
   entreeDeManoeuvre,
-  fenetreDeManoeuvre,
-  mouvementEnVol,
-  maneuverCrewTotal,
-  issueDeLaManoeuvre,
-  viragesAdmis,
 } from './shipManeuver';
 import {
-  crewTestContributors,
-  navigationDuNavire,
-  shipCrewAssignments,
-  drPlatsDEquipage,
-  shipUndercrew,
   etapeDeLaChanson,
-  withCrewActed,
   chansonsDuChanteur,
 } from './shipCrew';
 import { freeActFirst } from './turnEconomy';
@@ -421,8 +402,9 @@ import {
 import { rechargerLesAvariesDuNavire } from './voyageEnMer/coque';
 import { continueSeaActivitiesAfterCascade } from './seaActivities';
 import { synchroniserLesEtatsNavals } from '../engine/shipCritical';
-import { crewTestSuccess, crewRoleValue } from '../engine/crewMorale';
 import { testerLAnimosite } from './cibleAcquise';
+import { ouvrirLaBordee } from './combat/bordee';
+import { ouvrirLaManoeuvre, reglerLaDistance, reglerLeVirage } from './combat/manoeuvreDuNavire';
 import { combatStakeRef, derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import {
   actionDuVerbe,
@@ -435,18 +417,14 @@ import {
   type EntreeDuDataset,
 } from '../data/schemas/catalogue/catalogue';
 import { idDeLaStructure, isInanimate, structureCombatant } from '../engine/structures';
-import { targetArc, headingToBear } from './monde/fireArc';
-import { capEnCombat } from './planDeNavire';
+import { headingToBear } from './monde/fireArc';
 import {
   DIR8_DELTA,
   facingToward,
   secteurDe,
   type Dir8,
 } from '../geometry/dir8';
-import { mostArmedSide, piecesDuBord } from './monde/shipBattery';
-import { resolveVolley } from '../engine/volley';
-import { ligneAuDR, ligneDeRegle } from '../engine/reglesChiffrees';
-import type { ShipManeuverParticipant } from './pendings/navire';
+import { mostArmedSide } from './monde/shipBattery';
 import { estUnAeronef } from '../engine/airNavigation';
 import {
   estNavire,
@@ -490,10 +468,9 @@ import { etapesQuiAttendent, refusDeDepenserLaDetermination, testEtenduSansCriti
 import { ecrireLesPorteurs, objetsDuPorteur, porteurDeLObjet, resolveCarrier, utilisateurDeLObjet } from './monde/carrier';
 import { garanti } from '../lib/garanti';
 import { aPorteeDe } from './monde/exploreNav';
-import { aiDriven, controlsCombatant, decidingSeat, piloteIAAgit } from './netOwnership';
+import { aiDriven, controlsCombatant, decidingSeat } from './netOwnership';
 import { agitEnHeros } from './sieges';
 import {
-  batteryBlock,
   currentTargetingMode,
   type BattleClickOpts,
   type OptionsDuClic,
@@ -567,7 +544,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { varierLaReserve } from '../engine/talentEffects';
 import { entreeDeGeste, entreeDeJalon, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { rompreAuTestManque, risquerLaMontee } from './critiqueDeNavire';
+import { risquerLaMontee } from './critiqueDeNavire';
 import { etapeDeLOuvrage } from './reparationEnRoute';
 import { rederiveAttack } from './combat/jetDAttaque';
 import { etapeDIncantationCourante, incantationCourante, incantationEnCours, reglerLIncantation } from './etapeDIncantation';
@@ -868,71 +845,6 @@ function ordonnerParLaBarre(get: Get, set: Set, sens: 'plonger' | 'remonter'): v
   ordonnerLaProfondeur(get, set, garanti(coqueQuiPlonge(battle, active, catalogue), active.id, 'coque qui plonge'), sens);
 }
 
-/** OUVERTURE partagée d'un Test d'équipage MULTI (MDG 14) : contributeurs par rôle (`crewTestContributors` —
- *  UN jet par poste, PJ interactifs, l.9/39/41), Manque de bras (l.55) et DR plats (`drPlatsDEquipage`) dérivés du
- *  navire. SOURCE UNIQUE des flux jumeaux (manœuvre / bordée) — le pending appelant y ajoute ses champs propres
- *  (turnSteps, targetId+side). `null` si aucun rôle tenu. */
-function openCrewTestPending(get: Get, ship: Combatant, testTypeId: string): {
-  participants: ShipManeuverParticipant[];
-  essentialRoleId?: string;
-  undercrew: ReturnType<typeof shipUndercrew>;
-  extraDR?: number;
-} | null {
-  const { battle, party, catalogue } = get();
-  if (!battle) return null;
-  const partyIds = new Set(party.map((h) => h.id));
-  const navigation = navigationDuNavire(get, ship);
-  const contributors = crewTestContributors(ship, battle.combatants, testTypeId, partyIds, navigation, undefined, catalogue);
-  if (!contributors.length) return null;
-  const essentialRoleId = entreeDe('crewTestTypes', testTypeId, catalogue)?.essential.id;
-  const participants: ShipManeuverParticipant[] = contributors.map((a) => {
-    const role = entreeDe('crewRoles', a.roleId, catalogue);
-    // LDB 09 l.30 ; #2588 Q1.
-    const refus = role ? crewRoleValue(a.crew, role, navigation, undefined, catalogue).refus : undefined;
-    return temoinSiSansJet({
-      id: a.crew.id,
-      interactive: partyIds.has(a.crew.id),
-      roleId: a.roleId,
-      essential: a.roleId === essentialRoleId,
-      navigation,
-      contexte: 'equipage',
-      cumul: (battle.crewActed?.[ship.id] ?? []).includes(a.crew.id), // déjà engagé dans un Test ce Round → cumul +2 crans (l.53)
-      ...(refus != null ? ligneSansJet(refus) : { result: null }),
-    });
-  });
-  const extraDR = drPlatsDEquipage(get, ship, testTypeId);
-  return {
-    participants, essentialRoleId,
-    undercrew: shipUndercrew(get, ship, battle.combatants),
-    ...(extraDR ? { extraDR } : {}),
-  };
-}
-
-/** La rangée du pilote `pilote` à la pointe de vitesse de son aéronef `coque`. DPG 21 l.159 ; DPG 29 l.58 */
-function rangeeDuPilote(get: Get, battle: BattleState, coque: Combatant, pilote: Combatant): ShipManeuverParticipant {
-  return {
-    id: pilote.id, interactive: true, essential: true, navigation: navigationDuNavire(get, coque), contexte: 'pointeDeVitesse',
-    roleId: garanti(entreeDe('crewTestTypes', 'manoeuvre', get().catalogue), 'manoeuvre', 'type de Test d’équipage').essential.id,
-    cumul: (battle.crewActed?.[coque.id] ?? []).includes(pilote.id), result: null,
-  };
-}
-
-/** Les lignes de DR que les circonstances du tir posent au Test d'équipage d'une bordée : la visibilité, sous le regard du
- *  chef de batterie, et le tir en vol. MDG 14 l.128 ; LDB 85 l.439 ; CRB 115 l.110 */
-function circonstancesDeLaBordee(get: Get, ship: Combatant, target: Combatant): LigneDeDR[] {
-  const { scene, battle, catalogue } = get();
-  const chef = battle && chefDeBatterie(get, ship, battle);
-  const enVol = (ship.altitude ?? 0) > 0 ? ligneDeRegle('tir-en-vol', 'tir-en-vol', undefined, catalogue) : null;
-  return [...modificateursDeVisibiliteDuTir(get, chef ?? ship, distanceDeCombat(scene, ship, target, catalogue) * sceneMetresPerTile(scene)), ...(enVol ? [ligneAuDR(enVol)] : [])];
-}
-
-/** Le membre du groupe qui tient le rôle d'Artilleur de `ship` et dirige sa batterie. MDG 14 l.9, l.39 */
-function chefDeBatterie(get: Get, ship: Combatant, battle: BattleState): Combatant | undefined {
-  const duGroupe = new Set(get().party.map((h) => h.id));
-  return shipCrewAssignments(ship, battle.combatants, 'batterie', navigationDuNavire(get, ship), get().catalogue)
-    .find((a) => a.roleId === 'artilleur' && duGroupe.has(a.crew.id))?.crew;
-}
-
 /** Les pièces qu'une prise de place à bord de `vehicule` met en main, chacune admise : à `c`, celles de `postes` et celle de l'allié
  *  `avec` ; à l'allié, celle de `c` (`piecesDeLEchange`). `null` si l'un d'eux est retenu. EW 16 l.31 ; LDB 40 l.25-31 ; LDB 41 l.76 */
 function franchirLEchange(get: Get, set: Set, c: Combatant, vehicule: Combatant, avec: Combatant | undefined, postes: readonly ShipPoste[], reprise: GesteRetenu): { pieces: (PieceEchangee & { passe: LaissezPasser })[] } | null {
@@ -945,47 +857,6 @@ function franchirLEchange(get: Get, set: Set, c: Combatant, vehicule: Combatant,
   const deLAllie = !avec || !cedees.length || refuseParSonDieu(get, set, avec, faits) ? null : franchirLaConscience(get, set, avec, faits);
   if (cedees.length && !deLAllie) return null;
   return { pieces: [...siennes.map((poste) => ({ servant: c, poste, passe })), ...(deLAllie ? cedees.map((p) => ({ ...p, passe: deLAllie })) : [])] };
-}
-
-/** Le laissez-passer de la bordée de `ship` sur `target` : `franchir` juge chaque servant qui tire une pièce du bord `side`
- *  sur ceux que son coup atteint et sur les pièces qu'il prend en main (`changerDePiece`) ; `null` dès qu'un seul est retenu, ou sans pièce servie. LDB 40 l.25-31 ; MDG 14 l.39, l.128 */
-function franchirLaBordee(get: Get, ship: Combatant, target: Combatant, side: FireArc, franchir: (tireur: Combatant, faits: FaitAccompli[]) => LaissezPasser | null): LaissezPasser | null {
-  const visee = batteryBlock(get, ship, target, side);
-  const pieces = 'refus' in visee ? [] : piecesDuBord(get().scene, get().battle, ship, visee.postes, get().catalogue);
-  let passe: LaissezPasser | null = null;
-  for (const tireur of new Set(pieces.map((p) => p.tireur))) {
-    const siennes = pieces.filter((p) => p.tireur === tireur);
-    const atteints = new Set(siennes.flatMap((p) => atteintsDuCoup(get, tireur, target, p.weapon)));
-    const prises = (ship.postes ?? []).filter((poste) => poste !== tireur.mannedPoste && poste.crewIds?.[0] === tireur.id && siennes.some((p) => p.posteUid === poste.item.uid));
-    passe = franchir(tireur, [...[...atteints].map(agressionDe), ...(prises.length ? [portDe(prises.map((poste) => poste.item))] : [])]);
-    if (!passe) return null;
-  }
-  return passe;
-}
-
-/**
- * APPLIQUE une bordée (MDG 14 l.128), à la clôture de son Test d'équipage (`jetValider('tirDeBatterie')`), que le siège ou
- * l'IA (`tirerLaBordeeDeLIA`) l'ait joué. Chaque pièce du bord qui voit la cible à sa portée (`batteryBlock`) a fait feu : elle se décharge (LDB 62 l.335) ; chaque
- * coup, touché ou raté, passe ensuite par la couture du coup (`jouerLesTirsDeBordee` → `applyAttackResult`), qui
- * le résout selon sa cible et consomme la munition. NE touche PAS au pending ni à `crewActed`. Rend `true` quand
- * un coup a suspendu la résolution (ses suivants reprennent à la fermeture de sa fenêtre).
- */
-function applyBatteryVolley(get: Get, set: Set, ship: Combatant, target: Combatant, side: FireArc, dr: number, success: boolean, passe: LaissezPasser): boolean {
-  const battle = get().battle;
-  if (!battle) return false;
-  const crew = (ship.crewIds ?? []).map((id) => inBattleId(battle, id)).filter((c): c is Combatant => !!c);
-  const visee = batteryBlock(get, ship, target, side);
-  const shots = resolveVolley(ship, 'postes' in visee ? visee.postes : [], dr, success, crew, { merScale: isMerScene(get().scene) }, get().catalogue);
-  for (const s of shots) { // la PIÈCE a fait feu (l.128), touchée ou non
-    const poste = ship.postes?.find((pp) => pp.item.uid === s.posteUid);
-    if (poste) unloadWeapon(undefined, undefined, poste);
-  }
-  const chef = chefDeBatterie(get, ship, battle);
-  journaliser(get, set, [], 'tir', { extra: [evDuGeste('tir', { id: ship.id, nom: nomDe(ship) }, {
-    verbe: 'lacherLaBordee', bord: side, cible: { id: target.id, nom: nomDe(target) }, pieces: shots.length,
-    ...(chef ? { chef: { id: chef.id, nom: nomDe(chef) } } : {}),
-  }, entiteDAction('bordee'))] });
-  return jouerLesTirsDeBordee(get, set, { passe, targetId: target.id, actedAvant: get().battle!.acted, tirs: shots.map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, issue: s.issue })) });
 }
 
 /**
@@ -2007,43 +1878,11 @@ export function createCombatSlice(get: Get, set: Set) {
       const aeronef = estUnAeronef(ship.creatureId, catalogue);
       if (aeronef ? refuseParSonEntree(get, set, entreeDeManoeuvre(ship, catalogue), active, battle) : battle.acted || !canTakeAction(active, catalogue)) return;
       if (estAmarree(battle, ship.id)) return void refuserGesteDuSiege(get, set, { motif: 'navireAmarre', navire: nomDe(ship) }); // MSRC 14 l.161
-      const opened = aeronef ? { distance: mouvementEnVol(get, ship), participants: [rangeeDuPilote(get, battle, ship, active)] } : openCrewTestPending(get, ship, 'manoeuvre');
-      if (!opened) return; // aucun rôle tenu → le navire ne peut pas manœuvrer
-      set({ pendingShipManeuver: { shipId: ship.id, turnSteps: 0, ...opened }, battle: { ...battle, action: null, preview: null } });
-      // Auto-roule les TÉMOINS (marins PNJ) — leur jet initial est résolu sans influence (cf. makeRollFlow).
-      for (const part of opened.participants) if (!part.interactive) get().jetLancer('manoeuvreDuNavire', part.id);
+      ouvrirLaManoeuvre(get, set, ship, active);
     },
 
-    // ── BORDÉE (« Tir de batterie », MDG 14 l.128) — JUMEAU de la manœuvre : Test d'équipage MULTI des Artilleurs (★),
-    //    dont le DR PARTAGÉ remplace le jet de chaque pièce du bord qui porte. `ouvrirLaBordee(shipId, targetId)` ouvre
-    //    la modale (le bord est dérivé de la cible via `targetArc`) ; `jetValider('tirDeBatterie')` résout la volée (`resolveVolley`). ──
-    ouvrirLaBordee: (shipId: string, targetId: string) => {
-      const battle = get().battle;
-      if (!battle) return;
-      const ship = inBattleId(battle, shipId);
-      const target = inBattleId(battle, targetId);
-      if (!ship || !target || !ship.pos || !target.pos) return;
-      if (!estNavire(ship, get().catalogue)) return void refuserGeste(get, set, { motif: 'bordeeSansNavire', navire: nomDe(ship) }); // MDG 14 l.128
-      // ARC, temps, PORTÉE et vue jugés AU COMMIT, par la MÊME mesure que le survol (`batteryBlock`) : sans elle, le
-      // clic tirait hors de portée, et l'arc ne se disait qu'au journal — invisible en combat.
-      const block = batteryBlock(get, ship, target);
-      if ('refus' in block) return void refuserGeste(get, set, block.refus);
-      const side = targetArc(capEnCombat(get(), ship.id) ?? 'N', directionDesCorps(get().scene, corpsDe(ship)!, corpsDe(target)!, get().catalogue)); // bord qui porte (auto-dérivé de la cible)
-      // La coque que mène l'IA ne lâche pas la bordée d'un servant que son dieu ou sa Conscience retient. LDB 40 l.25-31 ; LDB 41 l.76
-      const passe = franchirLaBordee(get, ship, target, side, piloteIAAgit()
-        ? (tireur, faits) => (refuseParSonDieu(get, set, tireur, faits) ? null : franchirLaConscience(get, set, tireur, faits))
-        : (tireur, faits) => franchirLaPorte(get, set, tireur, faits, { verbe: 'ouvrirLaBordee', args: [shipId, targetId] }));
-      if (!passe) return;
-      const opened = openCrewTestPending(get, ship, 'batterie'); // Artilleurs (UN jet/poste)
-      if (!opened) return void refuserGeste(get, set, { motif: 'bordeeSansServant', navire: nomDe(ship) }); // MDG 14 l.39
-      const modsDR = circonstancesDeLaBordee(get, ship, target);
-      const extraDR = (opened.extraDR ?? 0) + sommeDesModificateursDR(modsDR);
-      set({
-        pendingShipBattery: { passe, shipId: ship.id, targetId: target.id, side, ...opened, ...(modsDR.length ? { modsDR, extraDR } : {}) },
-        battle: { ...get().battle!, action: null, preview: null },
-      });
-      for (const part of opened.participants) if (!part.interactive) get().jetLancer('tirDeBatterie', part.id); // témoins (marins PNJ) auto-roulés
-    },
+    // MDG 14 l.128
+    ouvrirLaBordee: (shipId: string, targetId: string) => void ouvrirLaBordee(get, set, shipId, targetId),
 
     // MDG 09 l.32-40
     chanterLaChanson: (shipId: string) => {
@@ -3299,7 +3138,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
 }
 
 /** Les réglages des jets du combat (`CorpsDesReglages`) : `jetRegler` les joue, dans leur phase (`REGLAGES_DU_JET`). */
-export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'cascade' | 'manoeuvreDuNavire'> {
+export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'cascade'> {
   /** Refait le soin de l'étape courante `pid`, ou dit le refus que `regler` rend ; `null` : rien ne change. */
   const reglerLeSoin = (pid: string | undefined, regler: (s: JeuDuNoyau, soin: SoinDeclare) => SoinPret | RaisonDuRefus | null): void => {
     const tenu = soinDeLEtape(get());
@@ -3551,6 +3390,8 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'ca
         if (!pc || !pc.result?.cast || !get().battle) return;
         reglerLIncantation(set, { pickingTargets: tenue === 'cibles' });
       },
+      virage: (crans) => reglerLeVirage(get, set, crans),
+      distance: (metres) => reglerLaDistance(get, set, metres),
       // L'étape courante de la manœuvre reconstruite à l'Avantage dépensé, de 1 au dépensable : sa ligne lit le reste. LDB 85 l.290
       avantage: (n, pid) => {
         const pc = get().pendingCascade;
@@ -3561,19 +3402,6 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'ca
         const { attaque, cible, passe } = e.meta ?? {};
         const etape = etapeDeManoeuvre(get, attaquant, { attaque: String(attaque), ...(cible ? { cible: String(cible) } : {}), avantage, passe: garanti(passe, e.id, 'laissez-passer de la manœuvre') }, e.id);
         if (etape) poserLaCourante(get, set, etape);
-      },
-    },
-    manoeuvreDuNavire: {
-      virage: (steps) => {
-        const p = get().pendingShipManeuver;
-        if (p && viragesAdmis(get().scene, p.shipId, get().catalogue).includes(steps)) set({ pendingShipManeuver: { ...p, turnSteps: steps } });
-      },
-      distance: (metres) => {
-        const p = get().pendingShipManeuver;
-        const bornes = fenetreDeManoeuvre(get())?.distance.bornes;
-        const coque = inBattleId(get().battle, p?.shipId);
-        if (!p || !coque || !bornes || !Number.isInteger(metres) || metres < bornes.min || metres > bornes.max) return;
-        set({ pendingShipManeuver: { ...p, distance: metres } });
       },
     },
   };
@@ -3656,41 +3484,5 @@ export function cloturesDuCombat(get: Get, set: Set) {
   return {
     // Valider l'étape courante de la cascade, quelle que soit son interaction.
     cascade: () => (etapeDIncantationCourante(get()) ? cloreLIncantation(get, set) : validerLEtape(get, set)),
-    manoeuvreDuNavire: () => {
-      const { battle, pendingShipManeuver: p } = get();
-      if (!battle || !p) return;
-      const ship = inBattleId(battle, p.shipId);
-      if (!ship) return;
-      const result = issueDeLaManoeuvre(get, ship, p);
-      const { catalogue: cat, scene } = get();
-      const entree = entreeDeManoeuvre(ship, cat);
-      set({ pendingShipManeuver: null, battle: { ...battle, log: prolonger(get(), battle.log, [evDuGeste('deplacement', { id: ship.id, nom: nomDe(ship) }, { verbe: 'joue', entite: { kind: 'action', id: entree } })]) } });
-      if (result) journaliser(get, set, [{ sorte: 'testDEquipage', libelle: refLabel('actions', { id: entree }, undefined, cat), dr: result.dr, reussi: result.success }], 'information', { actorId: ship.id });
-      applyShipManeuver(get, set, p.shipId, result, p.turnSteps, p.distance);
-      if (result) journaliser(get, set, rompreAuTestManque(get, set, ship, 'manoeuvre', { success: result.success, sl: result.dr }), 'etat', { actorId: ship.id });
-      const bM = get().battle!;
-      const actif = garanti(activeCombatant(bM), ship.id, 'actif de la manœuvre');
-      const aeronef = estUnAeronef(ship.creatureId, cat);
-      const paye = aeronef ? { ...bM, ...prendreLeMouvementDuPilote(bM, actif, echelleDe(scene), cat) } : markActed(get, set);
-      const engages = aeronef ? [] : p.participants.map(({ id }) => id);
-      set({ battle: { ...paye, action: null, preview: null, crewActed: aeronef ? bM.crewActed : withCrewActed(bM.crewActed, p.shipId, engages) } }); // un jet = une Action, ou le Mouvement du pilote (DPG 29 l.52, l.58) ; marins engagés ce Round
-      engages.forEach((id) => gacherLaVisee(get().battle, inBattleId(get().battle, id), 'action', get().catalogue));
-      bus.emit(EVT.SCENE_DIRTY);
-    },
-    tirDeBatterie: () => {
-      const { battle, pendingShipBattery: p } = get();
-      if (!battle || !p) return;
-      const ship = inBattleId(battle, p.shipId);
-      const target = inBattleId(battle, p.targetId);
-      if (!ship || !target) { set({ pendingShipBattery: null }); return; }
-      const dr = maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR); // DR PARTAGÉ (Σ, essentiel ×2, + Manque de bras, + DR plats du navire)
-      set({ pendingShipBattery: null });
-      const suspendu = applyBatteryVolley(get, set, ship, target, p.side, dr, crewTestSuccess(dr, get().catalogue), p.passe);
-      const bB = get().battle!;
-      set({ battle: { ...bB, action: null, preview: null, crewActed: withCrewActed(bB.crewActed, p.shipId, p.participants.map((x) => x.id)) } }); // Artilleurs engagés ce Round
-      p.participants.forEach((x) => gacherLaVisee(get().battle, inBattleId(get().battle, x.id), 'action', get().catalogue));
-      if (!suspendu) checkBattleOver(get, set);
-      bus.emit(EVT.SCENE_DIRTY);
-    },
   } satisfies Partial<CloturesDuJet>;
 }

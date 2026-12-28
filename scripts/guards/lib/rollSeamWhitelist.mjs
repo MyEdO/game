@@ -154,5 +154,4 @@ export const SEAM_CALLERS = [
   { name: 'FLOWS', file: 'src/noyau/rollFlowSpecs.ts', exported: true, role: 'Le CATALOGUE des specs de flux montées par `makeRollFlow` — position (S) du garde d\'exclusivité.' },
   { name: 'openSkillTest', file: 'src/noyau/effets/testDuFlux.ts', exported: true, role: 'Ouvre l\'étape `testDeScene` d\'un nœud `test` de Flow AUTHORÉ (donnée : sorts, effets déclenchés, consommables).' },
   { name: 'rollTableStep', file: 'src/noyau/cascade.ts', exported: true, role: 'Étape de cascade « à table » : le dé est lu en table (d100 → fourchette), surfacé comme une étape.' },
-  { name: 'openCrewTestPending', file: 'src/noyau/combatSlice.ts', exported: false, role: '3ᵉ famille NAVALE (Test d\'équipage : manœuvre, batterie, type libre) — MODULE-LOCALE, 3 call-sites internes ; sa localité est exactement ce qui l\'a tenue hors registre jusqu\'ici (-> #1474).' },
 ];

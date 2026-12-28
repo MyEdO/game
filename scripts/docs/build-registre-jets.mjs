@@ -10,7 +10,7 @@
 //
 // Pourquoi ce fichier (#1066) : l'inventaire du 2026-08-04 a mesuré des Tests résolus HORS de tout
 // registre — un pending de jet monté à la main au call-site, et un helper de `src/engine` qui roule
-// pour le compte d'un flux (`rollCrewRole` → `rollTest`). Ce registre FIGE la
+// pour le compte d'un flux. Ce registre FIGE la
 // population avant que les lots de re-routage la fassent bouger.
 import { readFileSync } from 'node:fs'
 import { listerArbre } from '../guards/lib/lister.mjs'

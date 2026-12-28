@@ -10,7 +10,6 @@ import { rollLine, assertSeparabilite, SEPARABILITE, type RollLineCombat } from 
 import { openCombatEndCascade, openContractionCascade } from './combat/finDeCombat';
 import { openAttackCascade } from './combat/attaque';
 import { resolveActGates } from './combat/turnHooks';
-import { forceCrewRole } from './shipManeuver';
 import { attackTestOf, combatBaseValue, combatValue, combineMods, type ModLine } from '../engine/combat';
 import { combatTestPenalty, testStatePenalty, testStatePenaltyParts } from '../engine/conditions';
 import { testValue, testValueParts, skillBaseValue, rawCombatTestBase } from '../engine/skills';
@@ -34,6 +33,7 @@ import { propulsionsDuNavire } from '../engine/shipBuild';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneDe } from '../engine/modLine.testkit';
+import { rangeeDuRole, forcerLeRole } from './equipageEnCombat.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -251,19 +251,21 @@ describe('Gate d’Action par Round (combat/turnHooks) — canal COMBAT « Test 
   });
 });
 
-describe('Résilience d’un contributeur d’équipage (shipManeuver) — cible INCHANGÉE', () => {
+describe('Résilience d’un contributeur d’équipage — cible INCHANGÉE', () => {
   it('cible = valeur du rôle + Difficulté (cumul : 2 crans plus dur), écrêtée comme `rollTest`', () => {
     const marin = hero({
-      id: 'ma', label: 'Marin', conditions: ETAT,
+      id: 'ma', label: 'Marin', conditions: ETAT, resilience: 2,
       skills: [{ id: 'voile', spec: 'cogue', advances: 15, characteristic: 'agilite' }] as never,
     });
     const role = findCrewRoleById('timonier')!;
     const v = crewRoleValue(marin, role, NAVIGATION).value!;
 
-    expect(forceCrewRole(marin, 'timonier', NAVIGATION)!.target).toBe(clampTarget(cibleDuTest(v + modificateurDeDifficulte('intermediaire', '4e'))).target);
-    const cumule = forceCrewRole(marin, 'timonier', NAVIGATION, true)!;
+    setBattle([marin], 'ma');
+    const forcer = (cumul: boolean) => forcerLeRole(banc, rangeeDuRole(get, marin, 'timonier', { cumul })).result!;
+    expect(forcer(false).target).toBe(clampTarget(cibleDuTest(v + modificateurDeDifficulte('intermediaire', '4e'))).target);
+    const cumule = forcer(true);
     expect(cumule.target).toBeLessThan(v);
-    expect(inexplique({ base: v, target: cumule.target, mods: [{ label: 'Manque de bras', value: cumule.target - v, famille: 'jet' }] })).toBe(0);
+    expect(inexplique({ base: v, target: cumule.target, mods: [{ label: 'Manque de bras', value: cumule.target! - v, famille: 'jet' }] })).toBe(0);
   });
 
   it('ÉCRÊTAGE aux bornes : une valeur de rôle à 110 force un DR 9 (cible 99)', () => {
@@ -272,14 +274,15 @@ describe('Résilience d’un contributeur d’équipage (shipManeuver) — cible
     // `targetMax` vaut 99 tant que la règle optionnelle « Tests supérieurs à 100 % »
     // (LDB 12 l.73-77, `test-plus-de-100`) est inactive — c'est le régime par défaut mesuré ici.
     const barreur = hero({
-      id: 'ba', label: 'Barreur', conditions: ETAT,
+      id: 'ba', label: 'Barreur', conditions: ETAT, resilience: 1,
       characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 40, force: 35, endurance: 40, initiative: 30, agilite: 105, dexterite: 32, intelligence: 40, 'force-mentale': 35, sociabilite: 30 },
       skills: [{ id: 'voile', spec: 'cogue', advances: 15, characteristic: 'agilite' }] as never,
     });
     const role = findCrewRoleById('timonier')!;
     expect(crewRoleValue(barreur, role, NAVIGATION).value, 'la fixture doit VRAIMENT franchir le plafond').toBe(110);
 
-    const forcee = forceCrewRole(barreur, 'timonier', NAVIGATION)!;
+    setBattle([barreur], 'ba');
+    const forcee = forcerLeRole(banc, rangeeDuRole(get, barreur, 'timonier')).result!;
     expect(forcee.target, 'plafond 99 — la même cible que celle du jet roulé').toBe(99);
     expect(forcee.sl, 'DR 9 : les dizaines de la cible ÉCRÊTÉE (99) moins celles du dé forcé').toBe(9);
   });

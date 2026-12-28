@@ -47,7 +47,7 @@ function bordeeSur(cible: Combatant, graine: number) {
   seedBattleRng(graine);
   const ship = firingShip();
   banc.setState({ battle: { combatants: [ship, gunnerPJ(), cible], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never,
-    party: [gunnerPJ()], facing: { ship: 'N' }, pendingShipBattery: null, pendingCascade: null, suspendedCascades: [], scene: mer() as never });
+    party: [gunnerPJ()], facing: { ship: 'N' }, pendingCascade: null, suspendedCascades: [], scene: mer() as never });
   const tirs = resolveVolley(ship, ship.postes!, 1, true, [gunnerPJ()]);
   jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: 'target', actedAvant: false, tirs: tirs.map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, issue: s.issue, de: DE_DE_PIECE })) });
   jouerLaFile(banc.getState);

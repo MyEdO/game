@@ -26,13 +26,13 @@ import { testFlow } from './monde/flow';
 import { designeGaranti } from './ligneDeJet';
 import { frequenceDuDe } from './frequenceDuDe.testkit';
 import { monoStep } from './rollSeam';
-import { rollCrewRole } from '../engine/crewMorale';
 import { chancesDuJet, conditionsTenues, seuilDuJet } from './soldeDuJet';
 import { sourcesDAvantage } from '../engine/conditions';
 import { difficulteDEntreeEnFrenesie } from '../engine/psychology';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { fixtureText } from '../i18n/fixtureText';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { jeterLeRole } from './equipageEnCombat.testkit';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const talent = (id: string, matches: NonNullable<Talent['test']>['matches']): Talent =>
@@ -204,8 +204,7 @@ describe('un Test d’équipage : la ligne rendue avec le dé porte la source qu
     const banc = banqueAvec(porteur());
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     H.talents = [{ talentId: 'au-round', times: 1 }];
-    const { result } = rollCrewRole(H, 'capitaine', { id: 'voile' }, { int: () => 61 }, false, undefined, undefined, CAT_5E)!;
-    if (result.sansJet) throw new Error('rôle non tentable');
+    const result = jeterLeRole(banc.getState, H, 'capitaine', { int: () => 61 });
     expect(result).toMatchObject({ soldeDAvantage: 1 });
     expect(causes(result.sources)).toEqual(['talents/au-round']);
   });

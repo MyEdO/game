@@ -11,6 +11,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
+import { avanceEtapeCascade } from './cascade.testkit';
 
 const cat = catalogueAvec({ 'vehicles.json': [{ ...entreeDe('vehicles', 'cogue', catalogueDuProcessus())!, id: idDeFixture('vehicle', 'cogue-de-fixture'), postes: [{ engin: { id: 'canon-moyen' }, side: 'poupe', nombre: 2, ammo: { 'boulet-et-poudre': 3 } }] }] }, catalogueDuProcessus().composition);
 const navire = (vehicule: string, opts?: Parameters<typeof spawnEnemy>[4]) => spawnEnemy({ vehicule }, 'nav', { x: 5, y: 5 }, sourceDeLaGraine, opts, cat);
@@ -39,10 +40,9 @@ it.each([['navire-aigle', 'E', 3], ['cogue-de-fixture', 'O', 2]] as const)('la b
   const marins = ['m1', 'm2'].map((id) => combattantDeTest({ id, label: id, kind: 'heros', wounds: blessuresDeBase(12), skills: servir, pos: { x: 5, y: 5 } }));
   const nous = { ...navire(vehicule, { crewIds: ['m1', 'm2'] }), kind: 'heros' as const };
   const eux = { ...spawnEnemy({ vehicule: 'knarr' }, 'cible', { x: vehicule === 'navire-aigle' ? 5 : 9, y: vehicule === 'navire-aigle' ? 9 : 5 }, sourceDeLaGraine, undefined, cat) };
-  banc.setState({ battle: { combatants: [nous, ...marins, eux], order: ['nav'], turn: 0, round: 1, acted: false, log: [] } as never, party: marins, facing: { nav: cap }, pendingShipBattery: null, scene: { ...testScene(), metresPerTile: 10 } });
+  banc.setState({ battle: { combatants: [nous, ...marins, eux], order: ['nav'], turn: 0, round: 1, acted: false, log: [] } as never, party: marins, facing: { nav: cap }, scene: { ...testScene(), metresPerTile: 10 } });
   banc.getState().ouvrirLaBordee('nav', 'cible');
-  for (const p of banc.getState().pendingShipBattery!.participants) banc.getState().jetLancer('tirDeBatterie', p.id);
-  banc.getState().jetValider('tirDeBatterie');
+  avanceEtapeCascade(banc.getState);
   expect(nous.postes!.filter((p) => p.loaded === false)).toHaveLength(tirees);
   expect(nous.postes!.every((p) => p.ammo![0].qty! > 0)).toBe(true);
 });

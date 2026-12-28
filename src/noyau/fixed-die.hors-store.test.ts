@@ -16,8 +16,8 @@ import { canFixDie, intentAllowedFor } from './netOwnership';
 import { setDesFixes, resetDesFixes, FIXED_ROLL_MAX, clampFixedRoll } from '../engine/fixedDie';
 import { bestForcedRoll, evaluateTest, cibleDuTest } from '../engine/tests';
 import { startCascade } from './cascade';
-import { spyApplier } from './cascade.testkit';
-import type { CascadeStep } from './pendings/cascade';
+import { spyApplier, cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
+import type { CascadeStep, BatchParticipant } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
@@ -361,28 +361,27 @@ describe('journal — la marque appartient à l’ÉTAPE qui émet, pas au slot 
     expect(apresE2.some((e) => e.deFixe), 'la marque d’E1 a contaminé la ligne d’E2').toBe(false);
   });
 
+  const rangee = (id: string, roll: number): BatchParticipant => ({ id, interactive: true, difficulty: 'intermediaire', teste: TESTE_DE_TEST, base: 45, target: 45, result: evaluateTest(roll, cibleDuTest(45)) });
+  const bande = (participants: BatchParticipant[]) => cascadeDeTest([{ id: 'b', kind: cleDeFixture('test'), aggregate: 'none', participants }]);
+
   it('slot MULTI à participants : un seul dé saisi ne marque pas les lignes du lot', () => {
     // Deux contributeurs, un seul dé saisi : aucune ligne n'est imputable au seul dé saisi — la
     // mention se tait plutôt que de mentir sur le jet du voisin (sous-marquer, jamais sur-marquer).
     banc.setState({
       journal: [],
-      pendingCascade: null,
-      pendingShipManeuver: {
-        participants: [
-          { id: 'A', interactive: true, fixed: true, result: { roll: 33, target: 45, sl: 1, success: true } },
-          { id: 'B', interactive: true, result: { roll: 54, target: 45, sl: -1, success: false } },
-        ],
-      } as never,
+      pendingCascade: bande([
+        { ...rangee('A', 33), fixed: true },
+        rangee('B', 54),
+      ]),
     });
     banc.getState().ecrireAuJournal(entreeDeNarration(fixtureText('La porte cède.')));
     expect(banc.getState().journal).toEqual([entreeDeNarration(fixtureText('La porte cède.'))]);
     // Le MONO reste le cas N=1 : seul participant, dé saisi → la ligne porte la mention.
     banc.setState({
       journal: [],
-      pendingShipManeuver: { participants: [{ id: 'A', interactive: true, fixed: true, result: { roll: 33, target: 45, sl: 1, success: true } }] } as never,
+      pendingCascade: bande([{ ...rangee('A', 33), fixed: true }]),
     });
     banc.getState().ecrireAuJournal(entreeDeNarration(fixtureText('La porte cède.')));
     expect(banc.getState().journal).toEqual([{ ...entreeDeNarration(fixtureText('La porte cède.')), deFixe: true }]);
-    banc.setState({ pendingShipManeuver: null });
   });
 });

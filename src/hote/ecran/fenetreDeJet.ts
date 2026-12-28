@@ -312,7 +312,7 @@ export const estDuGroupe = (etat: Jeu, id: string): boolean => {
  *  coûte un échec. DPG 28 l.19-21 ; DPG 29 l.58 */
 function manoeuvreAnnoncee(etat: Jeu): Ligne[] {
   const fenetre = fenetreDeManoeuvre(etat);
-  if (!fenetre) return [];
+  if (!fenetre?.distance) return [];
   if (!fenetre.pointe) return [ligne('manoeuvre/sansTest', t('ecran.manoeuvre.sansTest', { metres: fenetre.distance.courante }))];
   const { difficulte, metres, auPlus, drDEchec, altitude } = fenetre.pointe;
   return [ligne('manoeuvre/pointe', t('ecran.manoeuvre.pointe', { difficulte: difficultyText(difficulte), metres, auPlus, dr: avecSigne(-drDEchec), des: formatDice(altitude) }))];

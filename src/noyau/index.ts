@@ -1337,4 +1337,4 @@ export { enCourse, roleDansLaPoursuite } from './coureurs';
 export { pursuitOf } from './pursuitFlow';
 export { courseEnPointsOf, ecartAuPlusProche, type CourseEnPoints } from './poursuiteComplexe';
 export { presencesRevelees, type PresenceRevelee } from './revelation';
-export { fenetreDeManoeuvre } from './shipManeuver';
+export { fenetreDeManoeuvre } from './combat/manoeuvreDuNavire';

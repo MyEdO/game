@@ -70,7 +70,7 @@ const miniScene = () =>
 function mountBattle(combatants: Combatant[]) {
   seedBattleRng(7);
   banc.setState({ battle: { combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [], zones: [] } as never,
-    scene: miniScene() as never, party: [], facing: {}, pendingShipBattery: null });
+    scene: miniScene() as never, party: [], facing: {} });
   const get = () => banc.getState();
   const set: Parameters<typeof resolveWeaponArea>[1] = (p) => banc.setState(p as never);
   return { get, set };

@@ -45,6 +45,7 @@ import { sequenceAbandonOf } from './sequenceCore';
 import { feinteDuCoupEnAttente, tirImposeEnAttente } from './combat/environnement';
 import { localisationAuPalierEnAttente } from './combat/resolution';
 import { manoeuvreOfferte, tourbillonOffert } from './combat/arme';
+import { distanceAChoisir, manoeuvreCourante } from './combat/manoeuvreDuNavire';
 import { candidatsDeLEtape, plusieursParticipants } from './rollSeam';
 import { inBattleId } from './monde/combatants';
 import { porteurDeLObjet } from './monde/carrier';
@@ -150,11 +151,9 @@ export interface ReglagesDuJet {
     /** Ce que la carte tient à la place de la fenêtre : la désignation des cibles supplémentaires (LDB 47), la pose de
      *  la zone ; `null` : la fenêtre. */
     carte: 'cibles' | 'zone' | null;
-  };
-  manoeuvreDuNavire: {
-    /** MDG 13 ; crans d'octant, un des `viragesAdmis`. */
+    /** Le virage de la manœuvre d'un navire, en crans d'octant, un des `viragesAdmis`. MDG 13 l.49-75 */
     virage: number;
-    /** En mètres, de 0 à `distanceMaximaleEnVol`. DPG 28 l.19 ; DPG 29 l.54, l.58 */
+    /** L'avance d'un aéronef, en mètres, de 0 à `distanceMaximaleEnVol`. DPG 28 l.19 ; DPG 29 l.54, l.58 */
     distance: number;
   };
   cascadeEnBande: {
@@ -322,8 +321,10 @@ export const REGLAGES_DU_JET = {
     armeDeParade: { ...avant, portee: 'rangee', offre: offreDeLaDefense },
     porteBouclier: { ...avant, portee: 'rangee', offre: offreDeLaDefense },
     riposte: { ...avant, portee: 'rangee', offre: offreDeLaDefense },
+    // L'actif tient la barre, sur la bande de tout l'équipage. MDG 14 l.9
+    virage: { ...horsDuJet, portee: 'rangee', offre: (s) => (manoeuvreCourante(s) ? null : 'nonOffert'), porteurDeLaValeur: ({ battle }) => battle?.order[battle.turn] },
+    distance: { ...avant, portee: 'rangee', offre: (s) => (distanceAChoisir(s) ? null : 'nonOffert') },
   },
-  manoeuvreDuNavire: { virage: horsDuJet, distance: { ...avant, offre: (s) => (s.pendingShipManeuver?.distance === undefined ? 'nonOffert' : null) } },
   cascadeEnBande: { arme: { ...avant, portee: 'rangee', offre: offreDeLArmeDEnfoncement } },
 } as const satisfies { [F in FluxRegle]: { [K in ReglageDu<F>]: DeclarationDuReglage } };
 

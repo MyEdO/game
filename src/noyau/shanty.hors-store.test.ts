@@ -8,7 +8,7 @@ import { applyOps, charDRBonusOf } from '../engine/ops';
 import { drDesEffets, testStatePenalty, poserLEtat } from '../engine/conditions';
 import { testValue, testValueParts } from '../engine/skills';
 import { contexteDeBord } from './monde/shipPostes';
-import { crewRoleValue, crewTestModOf, rollCrewRole } from '../engine/crewMorale';
+import { crewRoleValue, crewTestModOf } from '../engine/crewMorale';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { fenetreDeLaChanson } from './combat/chansonDeMarin';
 import { fermetureDuReglage } from './rollFlowSpecs';
@@ -19,13 +19,13 @@ import { rollBatchParticipant } from './cascade';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 
-import { jete } from '../engine/tests.testkit';
 import { sommeDesModificateursDR, type Combatant, type SkillInstance } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { FIN } from '../engine/journal.testkit';
 import { t } from '../i18n';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
+import { jeterLeRole } from './equipageEnCombat.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() }); });
@@ -279,7 +279,7 @@ describe('Commandant émérite (MDG 09 l.50-54) — +niveau DR aux Tests d’éq
   /** Le jet au dé 1 du rôle `role` tenu par `c`, lu par la porte des jets de la partie. */
   const auRole = (c: Combatant, role: string): number => {
     banc.setState({ party: [c as never] });
-    return jete(rollCrewRole(c, role, navigation(), deFixe(1), false, undefined, undefined, catalogue())!.result).sl;
+    return jeterLeRole(banc.getState, c, role, deFixe(1)).sl;
   };
 
   it('+niveau pour le rôle Capitaine (Commandement) ; 0 pour un rôle sans Talent', () => {
@@ -287,15 +287,15 @@ describe('Commandant émérite (MDG 09 l.50-54) — +niveau DR aux Tests d’éq
     expect(auRole(cap(2), 'mousse') - auRole(cap(0), 'mousse')).toBe(0); // le Talent vise Commandement
   });
 
-  it('rollCrewRole : le +DR ne s’applique QUE sur un jet RÉUSSI (règle LDB 10 l.19)', () => {
+  it('le +DR ne s’applique QUE sur un jet RÉUSSI (règle LDB 10 l.19)', () => {
     // valeur 80 : succès quasi garanti avec ce seed ; on vérifie sl = DR de base + niveau.
     const c = cap(3);
     c.characteristics.sociabilite = 80;
     banc.setState({ party: [c as never] });
-    const withTalent = jete(rollCrewRole(c, 'capitaine', navigation(), makeRNG(11), false, undefined, undefined, catalogue())!.result);
+    const withTalent = jeterLeRole(banc.getState, c, 'capitaine', makeRNG(11));
     const sans = { ...c, talents: [] } as Combatant;
     banc.setState({ party: [sans as never] });
-    const without = jete(rollCrewRole(sans, 'capitaine', navigation(), makeRNG(11), false, undefined, undefined, catalogue())!.result);
+    const without = jeterLeRole(banc.getState, sans, 'capitaine', makeRNG(11));
     expect(withTalent.roll).toBe(without.roll); // même dé (même seed)
     if (evaluateTest(withTalent.roll, cibleDuTest(withTalent.target)).success) expect(withTalent.sl).toBe(without.sl + 3);
     else expect(withTalent.sl).toBe(without.sl); // raté → pas de bonus

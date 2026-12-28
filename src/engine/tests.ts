@@ -185,7 +185,7 @@ export function estJete<T extends object>(r: T | EchecSansJet | null | undefined
 }
 
 /** Ligne NON TENTABLE : l'issue constante et son refus NOMMÉ, posés ENSEMBLE — source UNIQUE de la paire
- *  (monteur `rollSeam.rollStep`, Test d'équipage `combatSlice.openCrewTestPending`). LDB 09 l.30 ; #2588 Q1. */
+ *  (monteur `rollSeam.rollStep`). LDB 09 l.30 ; #2588 Q1. */
 export function ligneSansJet<R>(refus: R): { result: EchecSansJet; refus: R } {
   return { result: ECHEC_SANS_JET, refus };
 }

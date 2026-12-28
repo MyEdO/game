@@ -542,8 +542,10 @@ export function stepReady(step: CascadeStep, s: Partial<Jeu>): boolean {
   }
 }
 
+/** Ce qui ferme « tout résoudre » sur l'étape `etape`, que `resolveRemainingCascade` ne joue pas : elle attend un réglage, une frappe suivante, ou la clôture de son
+ *  incantation. */
 export function fermetureHoteDeToutResoudre(s: Jeu, etape: CascadeStep): 'etapeHoteEnAttente' | 'horsSiege' | null {
-  if (stepInteraction(etape) !== 'affichage' || stepReady(etape, s)) return null;
+  if (!etape.meta?.incantation && (stepInteraction(etape) !== 'affichage' || stepReady(etape, s))) return null;
   const { verbe, flux } = TOUT_RESOUDRE;
   return intentAllowedFor(s, decidingSeat(s), verbe, [flux]) ? 'etapeHoteEnAttente' : 'horsSiege';
 }
@@ -776,10 +778,7 @@ export function forceBatchParticipant(p: BatchParticipant, plancher: number): Ca
  *  flux), plafonné à `capTo` s'il est fourni (plafond CHIFFRÉ par le flux — Manque de bras l.55) ;
  *  `opposed` = ce total net d'`opposeSl`. Le SEUIL de succès du total sommé est `successOf`, injecté par
  *  le flux propriétaire (naval : `crewTestSuccess`) ; absent = ≥ 1. PUR, aucun concept de domaine.
- *  SOURCE UNIQUE pour `CascadeStep.participants` (`BatchParticipant[]`, flag `essential`) — le même
- *  « essentiel ×2 » (l.19) est ré-implémenté sur une forme DISTINCTE par `maneuverCrewTotal`
- *  (`noyau/shipManeuver.ts`, pending MULTI de COMBAT `ShipManeuverParticipant[]`, `roleId` matché) : NON
- *  convergentes VOLONTAIREMENT, deux pendings de forme différente (#351). */
+ */
 export function aggregateBatchRolls(
   parts: BatchParticipant[],
   aggregate: CascadeAggregate = 'summed-dr',
@@ -817,7 +816,7 @@ export function aggregateBatchRolls(
  *  fonction : un pending est snapshoté en JSON (sauvegarde, coop). Un id de règle de succès INCONNU
  *  jette (fail-closed) : retomber en silence sur le seuil générique appliquerait à un domaine un seuil
  *  qui n'est pas le sien. */
-function aggregateBatchStep(step: CascadeStep, cat: Catalogue): CascadeRoll {
+export function aggregateBatchStep(step: CascadeStep, cat: Catalogue): CascadeRoll {
   const meta = step.meta;
   const flatDR = (typeof meta?.aggregateFlatDR === 'number' ? meta.aggregateFlatDR : 0) + sommeDesModificateursDR(meta?.aggregateDRMods);
   const capTo = typeof meta?.aggregateCapTo === 'number' ? meta.aggregateCapTo : undefined;
@@ -1680,7 +1679,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // n'importe quelle étape mono, kind-agnostique du nombre de rangées. `aggregate:'none'` (#351) : jets
   // INDÉPENDANTS — RIEN à agréger, l'applier lit CHAQUE `participants[i].result` lui-même.
   let step = steps[i];
-  if (step.participants && !step.result && step.aggregate !== 'none') step = { ...step, result: aggregateBatchStep(step, get().catalogue) };
+  if (!step.committed && step.participants && !step.result && step.aggregate !== 'none') step = { ...step, result: aggregateBatchStep(step, get().catalogue) };
   const hero = step.actorId ? porteurParId(get(), step.actorId) : undefined;
   // TRACE des jets qu'aucune SURFACE n'a montrés — AVANT la conséquence : le dé se lit d'abord, l'effet
   // ensuite, comme dans la fenêtre qui ne s'est pas ouverte.
@@ -1712,7 +1711,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   let quittee: boolean;
   try {
     const differesAvant = comptePorteursDeSuite(get());
-    const issues = issuesDeLEtape(get, step);
+    const issues = step.committed ? [] : issuesDeLEtape(get, step);
     out = applierDe(step.kind)?.(get, set, step, hero, { steps, index: i });
     const signal = pilote.suiteDeLaCloture?.();
     // `applique` (#295 Lot 0, #4574) : rendu en LIGNES STRUCTURÉES (#349, `recapDe`) — seule voie de
@@ -2101,11 +2100,11 @@ function porteurDe(st: CascadeStep): string {
 
 /**
  * LES PORTEURS d'une étape — le porteur de l'étape, ou CEUX DE SES RANGÉES quand elle en a (une bande
- * met N porteurs en jeu, et chaque siège tient la sienne). EXPORTÉ (#1479) pour la porte des jets
+ * met N porteurs en jeu, et chaque siège tient la sienne), avec son `decideur`. EXPORTÉ (#1479) pour la porte des jets
  * (`rollSeam.surfaceDesEtapes`) : la surface d'une séquence se dérive des MÊMES ids que sa possession.
  */
 export function porteursDeLEtape(st: CascadeStep): string[] {
-  return st.participants ? st.participants.map((p) => p.id) : [porteurDe(st)];
+  return st.participants ? [...st.participants.map((p) => p.id), ...(st.decideur ? [st.decideur] : [])] : [porteurDe(st)];
 }
 
 /**

@@ -1,7 +1,5 @@
 /**
- * LES JETS EN VUE (`jetsEnVue`) — la classe des fenêtres à jet : chaque modale qui déclare un flux de jet
- * (`ModalDef.flux`) et chaque interaction de
- * cascade qui lance un dé rend, une fois le dé tombé, une ligne avec d100, cible, DR et verdict (la ligne tirée
+ * LES JETS EN VUE (`jetsEnVue`) — la classe des fenêtres à jet : chaque interaction de cascade qui lance un dé rend, une fois le dé tombé, une ligne avec d100, cible, DR et verdict (la ligne tirée
  * pour une table) ; un Test opposé rend sa ligne gagnante et son DR net. Le duel est celui de
  * `combatDeTest.testkit.ts` ; les deux témoins du dôme passent par la surface de la partie.
  */
@@ -10,13 +8,10 @@ import { creerPartie, etatInitialDuJeu, jetsEnVue, type EntreesDeLaPartie, type 
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { cascadeDeTest } from './cascade.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { MODAL_DEFS, type ModalDef, type ModalKey } from './modalArbiter';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import type { CascadeRoll, CascadeStep, PendingCascade } from './pendings/cascade';
 import type { AttaqueDue } from './pendings/attaque';
 import { fenetreDuJeu } from './combatAuto';
-import { rollCrewRole } from '../engine/crewMorale';
-import { makeRNG } from '../engine/dice';
 import { CRIT_TABLE_IDS } from './combat/critique';
 import { tableStepDef } from './cascade';
 import { evaluateTest, type TestResult, cibleDuTest } from '../engine/tests';
@@ -33,6 +28,8 @@ import { PASSE } from './laissezPasser.testkit';
 import { defensePosee } from './defenseReactive.testkit';
 import { attaquePosee } from './attaque.testkit';
 import { incantationPosee } from './incantation.testkit';
+import { rangeeDuRole } from './equipageEnCombat.testkit';
+import type { JeuDuNoyau } from './machinerieDuNoyau';
 
 const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc()));
 const ENTREES: EntreesDeLaPartie = { graine: 7, catalogue: CATALOGUE, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
@@ -69,12 +66,6 @@ const cascade = (step: CascadeStep, cursor = 0): PendingCascade => ({ title: 'T�
 
 /** `patch` en thunk quand il lit une table du jeu, posée à l'ouverture de la partie. */
 interface Fixture { patch: Partial<Jeu> | (() => Partial<Jeu>); flux: readonly JetEnVue['flux'][]; oppose?: true }
-
-/** Les modales du registre qui déclarent un flux de jet (`ModalDef.flux`) : leur état, le dé tombé. */
-const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
-  manoeuvreDuNavire: { patch: { pendingShipManeuver: { shipId: 'nef', turnSteps: 0, participants: [{ id: H.id, roleId: 'timonier', essential: true, navigation: { id: 'navigation' }, contexte: 'equipage', result: jet(40, 45) }] } }, flux: ['manoeuvreDuNavire'] },
-  tirDeBatterie: { patch: { pendingShipBattery: { passe: PASSE, shipId: 'nef', targetId: 'autre', side: 'babord', participants: [{ id: H.id, roleId: 'capitaine', essential: false, navigation: { id: 'navigation' }, contexte: 'equipage', result: jet(40, 45) }] } }, flux: ['tirDeBatterie'] },
-};
 
 /** L'Esquive de H, seule rangée d'une étape, en face du Corps à corps figé de E. LDB 15 l.49 */
 const esquiveOpposee = (aT: TestResult, result: CascadeRoll | null): CascadeStep => ({
@@ -149,14 +140,6 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
   beforeAll(() => { partie = creerPartie(BASE as EtatDeJeu, ENTREES); });
   afterAll(() => partie.fermer());
 
-  it('chaque modale du registre qui déclare un flux de jet a sa fixture, et rien d’autre', () => {
-    const aJet = (MODAL_DEFS as readonly ModalDef[]).filter((d) => d.flux?.length).map((d) => d.key).sort();
-    expect(Object.keys(FENETRES_A_JET).sort()).toEqual(aJet);
-  });
-
-  for (const [nom, f] of Object.entries(FENETRES_A_JET)) {
-    it(`modale « ${nom} » : chaque ligne lancée dit son dé`, () => { for (const x of verifier(nom, f!)) vus.add(x); });
-  }
   for (const [nom, f] of Object.entries(INTERACTIONS)) {
     it(`cascade « ${nom} » : chaque ligne lancée dit son dé`, () => { for (const x of verifier(nom, f)) vus.add(x); });
   }
@@ -167,10 +150,9 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
   });
 
   it('un rôle du Test d’équipage annonce avant son dé la cible sur laquelle il se jette (MDG 14 l.13)', () => {
-    const rang = { id: H.id, roleId: 'capitaine', essential: true, navigation: { id: 'navigation' }, contexte: 'equipage', cumul: true } as const;
-    const lue = (result: unknown) => jetsEnVue({ ...BASE, pendingShipManeuver: { shipId: 'nef', turnSteps: 0, participants: [{ ...rang, result }] } } as unknown as Jeu)[0].lignes[0];
-    const jete = rollCrewRole(H, rang.roleId, rang.navigation, makeRNG(1), true)!.result;
-    const [avant, apres] = [lue(null), lue(jete)].map((l) => (l.genre === 'test' ? l : null)!);
+    const rangee = rangeeDuRole(() => ({ ...BASE, catalogue: CATALOGUE }) as JeuDuNoyau, H, 'capitaine', { cumul: true });
+    const lue = (result: CascadeRoll | null) => jetsEnVue({ ...BASE, pendingCascade: cascade({ id: 'm', kind: 'manoeuvreDuNavire', participants: [{ ...rangee, result }] }) })[0].lignes[0];
+    const [avant, apres] = [lue(null), lue(jet(1, rangee.target!))].map((l) => (l.genre === 'test' ? l : null)!);
     expect(avant.cible).toBeGreaterThan(0);
     expect([avant.jet, avant.cible]).toEqual([null, apres.cible]);
   });

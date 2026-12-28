@@ -98,7 +98,7 @@ describe('un argument qui désigne un élément de l’état se choisit parmi se
 
   it.each([
     ['cascade', 'chanson', 'IdDeChanson'],
-    ['incantation', 'formeConjuree', 'IdDeFormeConjuree'],
+    ['cascade', 'formeConjuree', 'IdDeFormeConjuree'],
     ['cascade', 'fourniture', 'IdDObjet'],
     ['cascadeEnBande', 'arme', 'IdDArme'],
   ])('réglage %s.%s désigne %s', (flux, reglage, cle) => {

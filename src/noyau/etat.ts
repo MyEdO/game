@@ -58,7 +58,6 @@ import type { ChargeDeChoc } from './pendings/fuite';
 import type { PendingVictory, PertesDuMembre, ScheduledEffect } from './pendings/echeances';
 import type { PendingLoot } from './pendings/butin';
 import type { AttaqueDue, PendingSiegeAim, PendingZoneADeplacer, PendingCleave, PendingDualStrike } from './pendings/attaque';
-import type { PendingShipManeuver, PendingShipBattery } from './pendings/navire';
 import type { PendingDesignationHeros } from './pendings/testEtendu';
 import type { ExpositionDUnLie, DeviationCtx } from './pendings/critique';
 import type { PendingCascade } from './pendings/cascade';
@@ -1291,10 +1290,6 @@ export interface EtatDeJeu {
   /** File d'effets PROGRAMMÉS (minuteries `delayedEffect`) — déclenchés au franchissement de
    *  leur échéance dans `avancerLeTemps`. */
   scheduledEffects: ScheduledEffect[];
-  /** Manœuvre navale en cours (MDG 13 : Test de Navigation du barreur → vire le cap + avance). */
-  pendingShipManeuver: PendingShipManeuver | null;
-  /** Tir de batterie en cours (MDG 14 : Test d'équipage des Artilleurs → volée sur la cible). */
-  pendingShipBattery: PendingShipBattery | null;
   /** Chanson de marin en cours (Talent, MDG 09 l.32-40 : choix de la chanson + Test de Divertissement (Chant)). */
   // (Psychologie de combat : cascade de Round, cf. openRoundStartPsych/openRoundEndCascade.)
   /** Modale d'ordre de Round en attente (Chance, 3e usage : pré-emption d'initiative). */

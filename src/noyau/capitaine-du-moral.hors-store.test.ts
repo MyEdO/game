@@ -11,13 +11,13 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { patchDeLaMiseEnReserve } from './partyFlow';
 import { shipDefaultRoles } from './shipCrew';
-import { rollCrewRole } from '../engine/crewMorale';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { condCtx } from './bourseFlow';
 import { openSkillTest } from './effets/testDuFlux';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { jeterLeRole } from './equipageEnCombat.testkit';
 
 const COMMANDEMENT = { id: 'commandement' };
 const LIEU = lieuDeTest('port-de-test');
@@ -93,7 +93,7 @@ describe('le palier de Moral et les Tests de Commandement du capitaine', () => {
   it('compte une fois au jet du capitaine dans un Test d’équipage, et ne pèse sur aucun autre Test', () => {
     const jouer = (score: number, role: string): number => {
       banc.setState({ vessel: navire(score) });
-      return rollCrewRole(banc.getState().party.find((c) => c.id === 'cap')!, role, COMMANDEMENT, deFixe(82) as never)!.result.sl;
+      return jeterLeRole(banc.getState, banc.getState().party.find((c) => c.id === 'cap')!, role, deFixe(82)).sl;
     };
     expect(jouer(101, 'capitaine') - jouer(75, 'capitaine')).toBe(2);
     expect(combatTestPenaltyParts(banc.getState().party.find((c) => c.id === 'cap')!, { skill: 'charme' }, banc.getState().catalogue)).toEqual([]);

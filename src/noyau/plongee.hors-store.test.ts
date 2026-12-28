@@ -48,6 +48,7 @@ import { sortDeTest } from './sortDeTest.testkit';
 import { placeAPrendre } from './stationABord';
 import { batteryBlock } from './targetingModes';
 import type { MapRoute, WorldMap } from './worldMap';
+import { manoeuvreEnCours } from './equipageEnCombat.testkit';
 
 const [NAUTILE, NEF, CANON, TORPILLE] = ['nautile-de-test', 'nef-de-test', 'canon-de-test', 'torpille-de-test'];
 const SURE = 90;
@@ -403,7 +404,7 @@ describe('l’IA sous la surface', () => {
     combattre({ altitude: -SURE, adverse: { piece: CANON } });
     const avant = { ...lu('adverse').pos! };
     tour();
-    expect([lu('adverse').pos, get().pendingShipManeuver]).toEqual([avant, null]);
+    expect([lu('adverse').pos, manoeuvreEnCours(get())]).toEqual([avant, undefined]);
   });
 });
 

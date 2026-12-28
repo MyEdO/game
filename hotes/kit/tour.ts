@@ -378,7 +378,7 @@ export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: Dess
 }
 
 /** Un réglage d'un jet du flux `flux`, par l'id de son geste (`jetRegler@<flux>#<réglage>`). */
-const REGLAGE = (flux: 'attaque' | 'cascade' | 'defense' | 'incantation' | 'manoeuvreDuNavire' | 'tirDeBatterie') => (reglage: string) => `jetRegler@${flux}#${reglage}`;
+const REGLAGE = (flux: 'attaque' | 'cascade' | 'defense' | 'incantation') => (reglage: string) => `jetRegler@${flux}#${reglage}`;
 /** Les ids des réglages `reglages` d'une attaque ou d'une incantation, qu'une maquette (`flux`) ou la partie (`cascade`) les pose. */
 const reglagesDuJet = (flux: 'attaque' | 'incantation') => (...reglages: string[]) => reglages.flatMap((r) => [REGLAGE(flux)(r), REGLAGE('cascade')(r)]);
 const reglagesDAttaque = reglagesDuJet('attaque');
@@ -425,7 +425,7 @@ export const FENETRE_DE_COMBAT = {
         termes: { zone: 'fenetre.corps', ids: ['terme/'] },
         cartes: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('reaction'), REGLAGE('cascade')('reaction')] },
         cartesAuSurvol: { zone: 'fenetre.reglages', ids: [REGLAGE('cascade')('chanson')] },
-        equipage: { zone: 'fenetre.reglages', ids: [REGLAGE('manoeuvreDuNavire')('virage'), REGLAGE('manoeuvreDuNavire')('distance'), REGLAGE('tirDeBatterie')('munition')] },
+        equipage: { zone: 'fenetre.reglages', ids: [REGLAGE('cascade')('virage'), REGLAGE('cascade')('distance'), REGLAGE('cascade')('munition')] },
         reglages: { zone: 'fenetre.reglages', ids: [...reglagesDAttaque('arme', 'atoutOptionnel'), REGLAGE('cascade')('voie')] },
         testeurs: { zone: 'fenetre.reglages', ids: [REGLAGE('cascade')('participants')] },
         parade: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('armeDeParade'), REGLAGE('cascade')('armeDeParade')] },

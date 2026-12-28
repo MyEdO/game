@@ -26,14 +26,13 @@ import { garanti } from '../lib/garanti';
 import { reliefEtToitureDeTest } from '../scenes/test-fixture';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { applierDe } from './cascade';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, jouerLInitiative } from './cascade.testkit';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import { attackEnv } from './combat/environnement';
 import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { runEnemyAI } from './combat/enchainement';
 import { aiTurnLog } from './combat/journalIA';
-import { tirerLaBordeeDeLIA } from './combat/navireIA';
 import { areaTargets } from './combatArea';
 import { mountMovement } from './mount';
 import { capEnCombat } from './planDeNavire';
@@ -65,6 +64,7 @@ import { baseHoursPerDay } from './travelFlow';
 import { bargeDuLivreDeTest, vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import type { Scene, SceneEntity } from './monde/scene';
 import type { MapRoute, WorldMap } from './worldMap';
+import { bordeeDeLIA } from './equipageEnCombat.testkit';
 
 const [NEF, NEF_A_VOILES, HOWDAH, CHALAND, NEF_A_PONTS] = ['nef-de-test', 'nef-a-voiles-de-test', 'howdah-de-test', 'chaland-hale-de-test', 'nef-a-ponts-de-test'];
 const coqueDe = { hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' as const }, manoeuvre: 0, ship: { crew: 4, lengthM: 10, capacity: 100, traits: [] } };
@@ -479,7 +479,8 @@ describe('la bête en bataille (TOS 24 l.9-31)', () => {
     deuxNavires(NEF, { pos: { x: 6, y: 1 }, facing: 'E' });
     get().lancerLaScene({ ...get().scene!, entities: get().scene!.entities.map((e) => (e.id === 'coque-campagne' ? { ...e, postes: CANONS } : e)) });
     combattre();
-    expect(tirerLaBordeeDeLIA(get, set, en('coque-campagne'), en('coque-campagne'), 'leviathan')).toBe(true);
+    jouerLInitiative(get);
+    expect(bordeeDeLIA(banc, en('coque-campagne'), 'leviathan')).toBe(true);
     expect(bordees()).toEqual(['leviathan']);
   });
 

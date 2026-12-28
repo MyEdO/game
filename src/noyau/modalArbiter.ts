@@ -139,8 +139,6 @@ export const MODAL_DEFS = [
   //  par `cascade`. Combat : passes de Round `openRoundStartPsych` / `openRoundEndCascade` (LDB 21 l.9,
   //  l.25). Rencontre : `openEncounterPsych` à l'entrée de scène.)
   { key: 'cibleDeMonture', when: (s) => !!s.pendingMountTarget, owner: (s) => (s.battle ? s.battle.order[s.battle.turn] : undefined), auto: { mode: 'choice' }, covers: ['pendingMountTarget'], sortie: 'proprietaire' }, // l'attaquant actif qui a cliqué le couple
-  { key: 'manoeuvreDuNavire', when: (s) => !!s.pendingShipManeuver, owner: (s) => s.pendingShipManeuver?.shipId, auto: { mode: 'choice' }, covers: ['pendingShipManeuver'], flux: ['manoeuvreDuNavire'], rangees: (s) => s.pendingShipManeuver?.participants }, // Test d'équipage MULTI : chaque PJ pilote SON jet (cf. RollRow), pas d'auto-drive mono
-  { key: 'tirDeBatterie', when: (s) => !!s.pendingShipBattery, owner: (s) => s.pendingShipBattery?.shipId, auto: { mode: 'choice' }, covers: ['pendingShipBattery'], flux: ['tirDeBatterie'], rangees: (s) => s.pendingShipBattery?.participants }, // Tir de batterie MULTI (Artilleurs) — idem manœuvre
   // L'infirmerie cède le devant à une CASCADE en cours : le soin qu'elle ouvre s'y joue (`etapeDuSoin.ts`), comme le Test
   // d'infection post-opératoire (LDB 10 l.184), et elle réapparaît à sa clôture.
   { key: 'infirmerie', when: (s) => !!s.medic && !s.pendingCascade, owner: () => '*', auto: { mode: 'never' }, covers: [], validation: 'proprietaire', sortie: 'proprietaire', sortieFermee: (s) => (soinEnCours(s) ? 'soinEnCours' : null) },

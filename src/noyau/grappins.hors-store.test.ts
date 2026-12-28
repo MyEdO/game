@@ -36,6 +36,7 @@ import { draineCascade, draineEtapes } from './cascade.testkit';
 import { capterLeJournal } from '../hote/journal.testkit';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { manoeuvreEnCours } from './equipageEnCombat.testkit';
 
 const CAT = catalogueAvec({ 'vehicles.json': [bargeDuLivreDeTest()] });
 const PONT = 1;
@@ -203,7 +204,7 @@ describe('amarrées, les barges ne manœuvrent pas (MSRC 14 l.161)', () => {
       expect(estAmarree(b, 'g')).toBe(true);
       banc.setState({ battle: { ...b, turn: b.order.indexOf(h.id), acted: false } });
       banc.getState().manoeuvrerLeNavire(h.id);
-      expect(banc.getState().pendingShipManeuver ?? null).toBeNull();
+      expect(manoeuvreEnCours(banc.getState())).toBeUndefined();
       expect(banc.getState().refus?.raison, 'le geste refusé, la barge amarrée').toEqual({ motif: 'navireAmarre', navire: nomDe(de('g')) });
       const pose = () => { const e = banc.getState().scene!.entities.find((x) => x.id === 'p')!; return [e.pos, e.facing]; };
       const avant = pose();
