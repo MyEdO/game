@@ -49,6 +49,6 @@ export function etatsDuGabarit(table: TableDeGabarit, silhouettes: readonly stri
 }
 
 /** Les états de `etatsDuGabarit` aux facteurs neutres (`sontNeutres`) : la liste des phases neutre et silhouettes de la
- *  construction, qui la reçoivent sans la filtrer (`hotes/godot/pont/CONTRAT.md`, « Gabarit d'une base »). */
+ *  construction, qui la reçoivent sans la filtrer (`hotes/godot/asset/gabarit.ts`). */
 export const etatsAuxFacteursNeutres = (table: TableDeGabarit, silhouettes: readonly string[]): readonly EtatDuGabarit[] =>
   etatsDuGabarit(table, silhouettes).filter((etat) => sontNeutres(etat.facteurs));

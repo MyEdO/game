@@ -21,8 +21,6 @@ export const PERIMETRE_DES_GARDES: Readonly<{
 }>;
 /** Le corpus du périmètre des gardes (`readCorpus`, mémoïsé). */
 export function corpusDesGardes(): readonly import('./sourceCorpus.mjs').CorpusFile[];
-/** Les commentaires d'un fichier par l'extracteur de son dialecte (TypeScript, JavaScript, GDScript). */
-export function commentairesDe(rel: string, contenu: string): Comment[];
 export function estFichierScanne(cheminRelatifOuAbsolu: string): boolean;
 /** L'outillage de QC : les fichiers sous `scripts/qc/`. */
 export function estOutillageDeQc(rel: string): boolean;
@@ -30,7 +28,7 @@ export function estOutillageDeQc(rel: string): boolean;
 export const TOMBSTONE_FAMILIES: { rx: RegExp; label: string }[];
 export function tombstonesIn(text: string): string[];
 export function scanTombstones(relPath: string, contenu: string): Finding[];
-/** JSDoc suivie, après des blancs seulement, d'une autre JSDoc, hors bloc d'en-tête du fichier et bloc libre `@contrat`. */
+/** JSDoc suivie, après des blancs seulement, d'une autre JSDoc, hors bloc d'en-tête du fichier. */
 export function scanJsdocOrphelines(relPath: string, contenu: string): Finding[];
 /** Fichier de code suivi d'un numéro de ligne, cité dans un commentaire. */
 export function scanRenvoisDeLigne(relPath: string, contenu: string): Finding[];

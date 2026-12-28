@@ -36,6 +36,25 @@ function jugerUnRenommage(fichiers, renommer) {
   } finally { rmSync(racine, { recursive: true, force: true }) }
 }
 
+test('#5004 une plage qui retire un générateur et le dossier qu’il lisait hors de src/ se mesure : chaque image porte ce que déclarent SES générateurs', () => {
+  const verdict = jugerUnRenommage({
+    [POINT]: "process.stdout.write(JSON.stringify([]))\n",
+    'annexe/lu.json': '{}\n',
+    'scripts/docs/build-all.mjs': [
+      "import { readFileSync } from 'node:fs'",
+      "export const LUS_PAR_LES_GENERATEURS = ['annexe']",
+      "export async function genererCode() { readFileSync('annexe/lu.json'); return 0 }",
+      '',
+    ].join('\n'),
+  }, (git, racine) => {
+    git('rm', '-q', 'annexe/lu.json')
+    writeFileSync(`${racine}/scripts/docs/build-all.mjs`, SOCLE_DU_DETECTEUR['scripts/docs/build-all.mjs'])
+    git('add', 'scripts/docs/build-all.mjs')
+  })
+  assert.equal(verdict.status, 0, verdict.texte)
+  assert.doesNotMatch(verdict.texte, /paire sautée/)
+})
+
 test('#5386 un dossier de Source/ RENUMÉROTÉ ne fait naître aucun site largeur-de-numero : aucun fichier n’est posé à l’ancien chemin, la clé du site se traduit', () => {
   // Famille `largeur-de-numero` (`scripts/raw/check-source-format.mjs`, (8)) : tout préfixe a la largeur du plus grand du dossier.
   const detecteur = [

@@ -80,7 +80,7 @@ export async function decorsPoses(posesDuMonde: readonly PoseDeDecor[], saison: 
 }
 
 /** Les pièces des kits posées sur `aretes`, d'une scène de `mpc` mètres par case, en groupes d'instances : les pièces
- *  de même clé d'instanciation (`cleDInstance`, catalogue `aretes` à plat comme `VolumeDeScene._poses_de`) peintes une
+ *  de même clé d'instanciation (`cleDInstance`, catalogue `aretes` à plat) peintes une
  *  fois, de la palette de leur arête et texturées à l'étirement de la première (`peindre`), une `InstancedMesh` par
  *  maillage de la pièce, chaque instance à sa place, son lacet et son étirement exact (`poseDeLaPiece`) ; une arête
  *  sans kit servi qui porte sa pièce n'en pose aucune. La pièce d'une arête posée sur la masse (`surLaMasse`) ne garde

@@ -1,24 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { CLES_ENVELOPPE } from '../../data/schemas/grammaire/document';
-import { file as FICHIER_DES_PRESETS, meta as metaDesPresets, schema as schemaDesPresets } from '../../data/schemas/defs/personnages/presets-de-personnage';
+import { file as FICHIER_DES_PRESETS, meta as metaDesPresets } from '../../data/schemas/defs/personnages/presets-de-personnage';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { RACINE_D_APPARENCE } from '../../data/schemas/grammaire/sousListes';
 import { CAP_IDENTITE_PROP } from '../../data/schemas/props.types';
 import { noeudDuChamp } from '../../data/schemas/validate';
 import { tableTotale } from '../../lib/tableTotale';
-import { serializeDataset } from '../../data/schemas/serialize';
 import { BUILD_NEUTRE } from '../../lib/corpulence';
-import { ecartsDeCleDElement, libelleDeCleDElement } from './cleDElement';
+import { ecartsDeCleDElement } from './cleDElement';
 import {
   cataloguesDeComposition,
   compositionDuPreset,
   emplacementsDeRangement,
   lireComposition,
   porteeDeComposition,
-  presetDeComposition,
   type Axe,
   type Composition,
 } from './composition';
@@ -278,7 +275,7 @@ describe('cataloguesDeComposition', () => {
   });
 });
 
-describe('lireComposition et presetDeComposition', () => {
+describe('lireComposition', () => {
   it('retire l’enveloppe, puis valide la composition seulement sous son catalogue', () => {
     expect(Object.keys(compositionDuPreset(preset))).toEqual(Object.keys(preset).filter((k) => !(CLES_ENVELOPPE as readonly string[]).includes(k)));
     expect(lireComposition(composition, cat)).toEqual({ ok: true, valeur: composition });
@@ -304,37 +301,10 @@ describe('lireComposition et presetDeComposition', () => {
       ok: false, fautes: [{ chemin: ['pieces', 1], message: expect.stringContaining(CHEMISE) }],
     });
   });
-
-  it('reprend toute l’enveloppe du preset, dans l’ordre du schéma, et reparse sans faute', () => {
-    const vetu = { ...preset, labelF: 'Porteuse de test', maison: 'Arbitrage de fixture' };
-    const autre = catalogueDeTest({ ...livreDe(cat), 'presets-de-personnage.json': [vetu] });
-    const inverse = Object.fromEntries(Object.entries(composition).reverse()) as Composition;
-    const rendu = presetDeComposition(inverse, preset.id, autre);
-    const modele = parserSousCatalogue(schemaDesPresets, [vetu], autre);
-    if (!modele.success) throw modele.error;
-    expect(rendu).toMatchObject({ ok: true, verdict: [], entree: serializeDataset(modele.data[0]) });
-    if (!rendu.ok) throw new Error('Preset de test absent');
-    expect(JSON.parse(rendu.entree)).toEqual(vetu);
-  });
-
-  it('nomme l’enveloppe manquante et les presets connus', () => {
-    const rendu = presetDeComposition(composition, undefined, cat);
-    if (!rendu.ok) throw new Error('Composition de test absente');
-    expect(JSON.parse(rendu.entree)).toEqual({ type: preset.type, ...composition });
-    expect(rendu.verdict.map((f) => f.chemin)).toEqual([['id'], ['label'], ['source']]);
-    expect(presetDeComposition(composition, 'inconnu', cat)).toEqual({ ok: false, presets: [preset.id] });
-  });
 });
 
 describe('clés d’élément', () => {
-  it('lit les libellés et les catégories de la garde-robe, de la forme, de la coque et de son livre', () => {
-    expect(libelleDeCleDElement({ tete: TETE }, cat)).toBe('Tête de test');
-    expect(libelleDeCleDElement({ coiffure: COIFFURE }, cat)).toBe('Coiffure de test');
-    expect(libelleDeCleDElement({ piece: VARIANTE }, cat)).toBe('Ceinture brodée');
-    expect(libelleDeCleDElement({ apparence: FORME }, cat)).toBe('Forme de test');
-    expect(libelleDeCleDElement({ definition: COQUE }, cat)).toBe('Coque de test (TST)');
-    expect(libelleDeCleDElement({ amelioration: AMELIORATION }, cat)).toBe('Amélioration de test');
-    expect(libelleDeCleDElement({ prop: DECOR }, cat)).toBe('Décor de test');
+  it('nomme les écarts d’une pièce à sa catégorie, et d’une clé que le catalogue ne porte pas', () => {
     expect(ecartsDeCleDElement('accessoire', { piece: VARIANTE }, cat)).toEqual([]);
     expect(ecartsDeCleDElement('armure', { piece: VARIANTE }, cat)).toMatchObject([{ code: 'piece-hors-categorie', champ: 'piece' }]);
     expect(ecartsDeCleDElement('vehicule', { definition: COQUE }, catalogueDeTest({}))).toMatchObject([{ code: 'cle-inconnue', champ: 'definition' }]);

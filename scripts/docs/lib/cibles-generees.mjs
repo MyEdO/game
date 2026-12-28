@@ -7,16 +7,14 @@ import {
   SORTIE_NOMS_DE_PARAMETRE,
   SORTIE_COMBATTANTS_DE_L_ETAT,
   SORTIE_ETATS_A_AUTEUR,
-  SORTIE_NOYAU_GODOT,
 } from './cibles-registres.mjs'
 
 /** Les cibles LITTÉRALES (sans joker) de `cibles` : celles dont la présence se mesure sur le disque. PURE. */
 export const ciblesLitterales = (cibles) => cibles.filter((cible) => !cible.includes('*'))
 
-/** Les dossiers hors de `src/` que le vérificateur de types résout pour un générateur : `scripts/gen-noyau-godot.mjs`
- *  lit `hotes/godot/pont/pont.ts`, qui importe `hotes/godot/asset`. `scripts/gen-formats.mjs` lit le `format.ts` de chaque projet
- *  et résout leurs imports de types. Un export qui rejoue `GENERATORS` les porte. */
-export const LUS_PAR_LES_GENERATEURS = Object.freeze(['hotes/godot/pont', 'hotes/godot/asset', 'projets'])
+/** Les dossiers hors de `src/` que le vérificateur de types résout pour un générateur : `scripts/gen-formats.mjs` lit le
+ *  `format.ts` de chaque projet et résout leurs imports de types. Un export qui rejoue `GENERATORS` les porte. */
+export const LUS_PAR_LES_GENERATEURS = Object.freeze(['projets'])
 
 /** La forme fermée d'une déclaration de générateur, commune au registre et au lanceur. */
 export function validerDeclaration(g) {
@@ -43,7 +41,6 @@ export const GENERATORS = Object.freeze([
   { runner: 'node', script: 'scripts/gen-verbes.mjs', targets: [SORTIE_DES_VERBES, SORTIE_NOMS_DE_PARAMETRE] },
   { runner: 'node', script: 'scripts/gen-combattants-de-l-etat.mjs', targets: [SORTIE_COMBATTANTS_DE_L_ETAT] },
   { runner: 'node', script: 'scripts/gen-etats-a-auteur.mjs', targets: [SORTIE_ETATS_A_AUTEUR] },
-  { runner: 'node', script: 'scripts/gen-noyau-godot.mjs', targets: [SORTIE_NOYAU_GODOT] },
   { runner: 'node', script: 'scripts/raw/build-atlas-index.mjs', targets: ['docs/raw/atlas.generated.md'] },
   { runner: 'node', script: 'scripts/raw/build-catalogs.mjs', targets: [MOTIF_CATALOGUES] },
   { runner: 'node', script: 'scripts/raw/build-implemente.mjs', targets: ['docs/raw/implemente.generated.md'] },
@@ -68,7 +65,6 @@ export const GENERATORS = Object.freeze([
   { runner: 'node', script: 'scripts/docs/build-regles-optionnelles.mjs', targets: ['docs/regles-optionnelles.md'] },
   { runner: 'node', script: 'scripts/docs/build-dossiers-de-chapitre.mjs', targets: ['docs/projets/*/dossiers-de-chapitre.md'] },
   { runner: 'node', script: 'scripts/docs/build-hote-texte.mjs', targets: ['docs/hote-texte.md'] },
-  { runner: 'node', script: 'scripts/docs/build-contrat-du-pont.mjs', targets: ['hotes/godot/pont/CONTRAT.md'] },
   { runner: 'tsx', script: 'scripts/gen-sorts-doc.mts', targets: ['docs/sorts-implementation.md'] },
   { runner: 'tsx', script: 'scripts/docs/build-field-consumers.mts', targets: ['docs/consommateurs-de-champs.md'] },
   { runner: 'tsx', script: 'scripts/docs/build-structures.mts', targets: ['docs/structures-donnees.md'] },

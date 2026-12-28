@@ -160,7 +160,7 @@ function rendu() {
     DRIFT,
     'src/noyau/maneuver-defense-cascade.hors-store.test.ts',
     'src/roll-action-label-guard.test.ts',
-    'hotes/godot/pont/cascade.hors-store.test.ts',
+    'src/hote/gestes.hors-store.test.ts',
   ].map((p) => ancre(p, 'garde citée par le doc — corriger la liste plutôt que la laisser mentir'))
   const GARDES_MESUREES = GARDES.map((p) => ({ p, quoi: intituleGarde(p) }))
 
@@ -280,9 +280,9 @@ et réévaluer l'opposition après chaque influence sur le jet actif : \`opposed
 
 Le noyau fournit l'ouverture et le refus des gestes par \`fermeturesDeLaFenetre\`
 (\`src/noyau/verbesOuverts.ts\`). \`fenetreADessiner\` (\`src/hote/gestes.ts\`) projette les gestes que
-transmet le pont Godot. \`hotes/godot/projet/cadres/fenetre_de_jet.tscn\` rend \`fenetre.gestes\` :
-la disponibilité des verbes reste dans le noyau. Pour une évolution du contrat, vérifier le parcours
-par les gestes du pont. Pour une recette d'écran, suivre la
+chaque hôte rend (\`fenetre.gestes\`) :
+la disponibilité des verbes reste dans le noyau. Pour une évolution de la projection, vérifier le parcours
+par les gestes de l'hôte. Pour une recette d'écran, suivre la
 [règle des maquettes](../.claude/rules/maquettes.md).
 
 ### Libellés

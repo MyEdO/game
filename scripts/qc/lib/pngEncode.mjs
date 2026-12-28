@@ -1,6 +1,6 @@
 /**
  * ENCODEUR PNG PARTAGÉ des harnais (#3935, #5010), pendant de `pngDecode.mjs` : PNG RGBA 8 bits non entrelacé, pour les
- * planches côte à côte (`hotes/godot/planches.mjs`), les relevés de `hotes/godot/recette.mjs` et les bancs d'`ecart`.
+ * bancs d'`ecart`.
  */
 import { crc32, deflateSync } from 'node:zlib'
 

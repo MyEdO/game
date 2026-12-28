@@ -472,7 +472,7 @@ Lors du \`post-checkout\` initial d'un worktree (ancien SHA de quarante zéros e
 le hook annonce cet équipement requis et laisse \`ops:chantier\` le jouer une seule fois.
 
 L’outil de chantier affiche le port historique dérivé du worktree (5174–5272 pour un arbre lié).
-Le serveur de l’export Godot choisit un port libre et affiche son URL au démarrage.
+Le serveur du poste (\`hotes/godot/servir.mjs\`) choisit un port libre et affiche son URL au démarrage.
 
 \`npm install\` déclenche le script \`postinstall\`, qui joue d'abord \`${CONTRAT_TYPESCRIPT}\` :
 version exacte, application de \`${PATCH_TYPESCRIPT}\`, puis vérification du contrat UTF-16 natif

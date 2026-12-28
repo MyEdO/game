@@ -193,7 +193,7 @@ it('le dossier dit ce que la maquette dessine : compteurs nommés, mesures, titr
   expect(attelage('chaise'), 'EDOC 07 l.234').toEqual([['Porteurs', '2', null], ['Por', '2', 'Porteurs : 2']]);
 });
 
-it('le dossier écrit pour le kit ce que la maquette dessine, sans changer ce que Godot lit (MyEdO/game#7200)', () => {
+it('le dossier écrit pour le kit ce que la maquette dessine (MyEdO/game#7200)', () => {
   const { getState, setState, actions } = ouvrirLeBanc();
   lancerLeScenario(getState, setState, lancementDuScenario(scenario, idsDeTest, getState().catalogue));
   const capitaine = getState().party[0];

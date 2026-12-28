@@ -243,7 +243,6 @@ export function horsDesNoms(monde: PlanMisEnPage, niveau: number, echelle: numbe
  *  elles reviennent ; puis celle d'une compagnie sans faction. */
 const TEINTES = Array.from({ length: 12 }, (_, n) => `carte-teinte-${n}`);
 const SANS_FACTION = 'carte-sans-faction';
-export const JETONS_DES_FACTIONS: readonly string[] = [...TEINTES, SANS_FACTION];
 
 /** Ce que la teinte d'une faction lit d'elle : son id, et sa couleur au catalogue (absente sans elle). */
 interface FactionTeintee { readonly id: string; readonly couleur?: string }
@@ -542,10 +541,10 @@ export interface TerrainEnVue {
   toits: { cle: string; faces: FaceEnVue[]; tuile: string | null; vue: 1 | 2 }[];
   /** Le palier de la lumière ambiante de la scène (`ambientScalar`, de 0 les ténèbres à 1 le plein jour). MyEdO/game#6441 */
   palier: number;
-  /** Les sources de lumière posées (`sourcesPoseesDeLaScene`) à la couche montrée de leur case, connue, celles que Godot
+  /** Les sources de lumière posées (`sourcesPoseesDeLaScene`) à la couche montrée de leur case, connue, celles que l'hôte
    *  allume : leur foyer en cases, leur rayon en cases et leur couleur. MyEdO/game#6441 */
   lueurs: { x: number; y: number; rayonCases: number; couleur: string }[];
-  /** Ce qui se voit au-delà des bords de la carte (`horsCarteEnVue`, le hors-carte que Godot pose) : le sol du
+  /** Ce qui se voit au-delà des bords de la carte (`horsCarteEnVue`, le hors-carte que l'hôte pose) : le sol du
    *  pourtour (`solDuTerrain` de son terrain, `null` en intérieur), la largeur en cases du fondu où il se perd, et la
    *  pénombre où il se perd. MyEdO/game#6438 */
   horsCarte: { sol: { terrain: string; teintes: [clair: string, sombre: string]; bati: boolean } | null; fonduCases: number; penombre: string };
@@ -616,7 +615,6 @@ export interface BornesDeLaProjection {
 export const PROJECTION_SANS_BORNE: BornesDeLaProjection = { autres: Infinity, offres: Infinity, cibles: Infinity, gestes: Infinity, entites: Infinity };
 
 /**
- * @contrat Vue
  * L'étape de cascade que la fenêtre rend.
  */
 export interface EtapeProjetee {
@@ -1438,7 +1436,7 @@ export interface Designation {
   occupants: Record<string, string>;
 }
 
-/** En combat, le clic du champ sur le combattant `id`, comme Godot le joue (`combat.gd`) : le verbe de `champ`, la case
+/** En combat, le clic du champ sur le combattant `id` : le verbe de `champ`, la case
  *  où `occupants` le tient, puis l'id ; `null` hors combat, sans champ cliquable ou sans case du combattant. */
 export function clicDuCombattant({ projection, champ, occupants }: Designation, id: string): { type: typeof CLIC_DU_CHAMP; args: [Pt, string] } | null {
   if (!projection.combat || !champ) return null;
@@ -1449,14 +1447,14 @@ export function clicDuCombattant({ projection, champ, occupants }: Designation, 
 }
 
 /**
- * @contrat Vue
+ * La projection de l'état après `pas` gestes, sur un journal de `journal` lignes, chaque liste à ses `bornes`.
+ *
  * `projection.jets` porte les rangées de la fenêtre dans l'ordre de lecture. Chaque rangée donne son identifiant,
  * sa référence connue, son état et les valeurs publiées pour le siège. Le verdict propre du Test et l'opposition
  * tranchée sont des données distinctes. Les zones de l'écran reprennent cette lecture pour présenter les jets.
  * Un résultat masqué ne se publie pas par une autre zone ni par les réglages de ce jet. La valeur du marchand
  * reste cachée après révélation de son dé. La présentation filtre les données à partir du calendrier du noyau.
  */
-/** La projection de l'état après `pas` gestes, sur un journal de `journal` lignes, chaque liste à ses `bornes`. */
 export function projeter(etat: EtatPourLaProjection, pas: number, journal: number, bornes: BornesDeLaProjection): Projection {
   const b = etat.battle;
   const actif = actifEnVue(etat);

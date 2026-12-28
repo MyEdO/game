@@ -18,10 +18,10 @@ describe('garde — aucun identifiant de silhouette écrit hors du socle', () =>
     expect(ecrits.sort()).toEqual([...NOMS_DES_SILHOUETTES].sort());
   });
 
-  it('le corpus porte la construction, le pont, l’évaluateur et l’hôte, sans tests ni socle', () => {
+  it('le corpus porte la construction et l’évaluateur, sans tests ni socle', () => {
     const rels = corpusDesSilhouettes().map((f) => f.rel);
     for (const rel of ['scripts/personnage-3d/formes.py', 'scripts/personnage-3d/base/humanoide.py', 'scripts/personnage-3d/base/gabarit.mjs',
-      'scripts/personnage-3d/base/gabarit.testkit.ts', 'hotes/godot/asset/evaluateur/evaluer.ts', 'hotes/godot/recette.mjs']) expect(rels, rel).toContain(rel);
+      'scripts/personnage-3d/base/gabarit.testkit.ts', 'hotes/godot/asset/evaluateur/evaluer.ts']) expect(rels, rel).toContain(rel);
     expect(rels.filter((rel) => rel === SOCLE || /(?:^|\/)test_[^/]*\.py$|\.test\.[cm]?[jt]s$/.test(rel))).toEqual([]);
   });
 

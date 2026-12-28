@@ -1,6 +1,6 @@
 import { analyserCorpus } from '../guards/lib/dialecte.mjs';
 /**
- * Génère `docs/test-scenarios.md` — catalogue des scénarios de test Godot du commun — et, pour chaque projet qui
+ * Génère `docs/test-scenarios.md` — catalogue des scénarios de test du commun — et, pour chaque projet qui
  * en livre (`projets/<projet>/scenarios`), `docs/projets/<projet>/test-scenarios.md`, son catalogue seul.
  * Re-run : `node scripts/docs/build-test-scenarios.mjs` (`npm run docs:test-scenarios`, `npm run <projet>:docs`).
  * Le lanceur des dérivés applique le mode `--check` en CLI et depuis `build-all.mjs`.
@@ -234,7 +234,7 @@ function rendu(DIR = DIR_DU_COMMUN) {
     '',
     '`index.ts` le ramasse via le **registre généré** (`scripts/gen-registry.mjs` → `_registry.generated.ts`,',
     'auto en dev ; après ajout/suppression d\'un fichier, lance `npm run gen`). Les scénarios sont triés par',
-    '`order`, puis **groupés par `category`** en sections dans le menu Godot (`src/hote/scenarios.ts`). Les `*.test.ts`',
+    '`order`, puis **groupés par `category`** en sections dans le menu des scénarios (`src/hote/scenarios.ts`). Les `*.test.ts`',
     'et les fichiers `_*` sont exclus.',
     '',
     '## Conventions',

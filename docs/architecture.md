@@ -123,12 +123,12 @@ déclare les seules zones du dépôt.
 | `noyau` | orchestration pure : (état, intention) → (état, journal, événements) ; modèle du monde (`noyau/monde/`) ; outils d'auteur purs que lisent le contenu et l'éditeur ; modèles-vues que tout hôte dessine | `engine`, `data`, `schemas`, feuilles |
 | `scenes` | contenu de campagne | `noyau`, `data`, `schemas`, `engine`, feuilles |
 | `hote` | module commun aux hôtes du noyau, et leurs services d'hôte : entropie, stockage web | la porte du noyau, `scenes`, feuilles |
-| `texte` (`hotes/texte/`), `godot` (`hotes/godot/`) | affichages : hôte texte (MCP), hôte Godot | les droits de `hote`, et `hote` ; `godot`, de plus, le kit (`kit`) |
+| `texte` (`hotes/texte/`), `godot` (`hotes/godot/`) | affichage : hôte texte (MCP) ; outillage des modèles 3D et maquettes | les droits de `hote`, et `hote` ; `godot`, de plus, le kit (`kit`) |
 | `pions` (`hotes/pions/`) | affichage : la carte tactique d'une page web, ses cases, arêtes et décors connus, les pions d'un combat et son seul écran, figé ou joué au clic, les écrans de gestion d'une bande, et la carte du monde, au kit commun | `hote`, le kit (`kit`), les feuilles et `immersion` par `hotes/immersion/immersion.ts` |
 | `immersion` (`hotes/immersion/`) | rendu 3D de la carte avec `three` (#7142), ses dialogues d’habitants au kit commun | `noyau` par `src/noyau/index.ts`, le kit (`kit`) et les feuilles, comme `pions` et `godot` |
 | `kit` (`hotes/kit/`) | affichage : le kit d'interface web commun, ses jetons, ses primitives et ses polices, lu par `pions`, `immersion` et les maquettes (`godot`) | `hote` en type seul |
 | `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` et les ouvertures déclarées dans `COUCHES` |
-| `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, l'affichage `godot` et les ouvertures déclarées dans `COUCHES` |
+| `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, les affichages `pions` et `godot` (ses maquettes) et les ouvertures déclarées dans `COUCHES` |
 | `malepierre` (`projets/malepierre/`) | projet : malepierre | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
 | `chroniques` (`projets/chroniques/`) | projet : chroniques | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
 | `atelier-pnj` (`projets/atelier-pnj/`) | projet : l'Atelier des PNJ | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
@@ -181,7 +181,7 @@ Zones du dépôt (#2882, #2928, § Couches) : une zone est un dossier,
 table `COUCHES` (`scripts/guards/lib/couches.mjs`) est la seule source des zones, de leurs dossiers
 (`dossierDe`, `zoneDe`) et de leurs sens d'import : par zone, ce qu'elle importe librement, ce qu'elle ne lit
 qu'en type (`import type`), ses portes : pour une zone importée, le seul module qu'elle en lit (`portes`), et
-si elle survit à la bascule vers Godot (`survit`) : une telle zone n'ouvre que des zones qui survivent, ne
+si elle survit à l'ancien hôte web (`survit`, #3556) : une telle zone n'ouvre que des zones qui survivent, ne
 charge par défaut aucun paquet de l'hôte web (`PAQUETS_DE_L_HOTE_WEB`), n'écrit aucun JSX et ne lit aucun module de code hors
 des zones, sauf, pour un script d'outillage de la zone (lancé par Node, jamais chargé par l'hôte), les modules que
 sa ligne déclare (`outillage`), et, pour un outillage, les paquets de l'hôte web qu'elle lui ouvre
@@ -262,7 +262,7 @@ sur une copie des fichiers SUIVIS armés et de leurs fichiers d’ignore (`.giti
 (ni `.gitignore`, ni `.eslintignore`, ni ignore de la config, ni ignore implicite d'oxlint, tel `*-min.ts`), aucun autre dialecte
 ne l'est (`.vue`, `.svelte`, `.astro`). Une assertion Git directe du corpus refuse le code suivi que couvrent
 les ignores de Git, exclusions locales comprises. Elle couvre les dialectes d'Oxlint (JS/TS compris),
-les sources Godot et d'outillage du dépôt et les exécutables sans extension. Les métadonnées d'import
+les sources d'outillage du dépôt et les exécutables sans extension. Les métadonnées d'import
 `.glb.import` sont hors de cette assertion. La mesure Oxlint porte sur les fichiers suivis, tandis que les fichiers générés non
 suivis (`/src/**/*.generated.ts`) restent hors de son périmètre.
 
@@ -842,7 +842,7 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             survol), `polices/` (les fichiers et leurs licences). `planche.ts` compose chaque
                             primitive à ses tailles et ses états, sur bois et sur parchemin, aux icônes que l'appelant lui
                             donne (sa page `index.html`, montée par `hotes/pions/plancheDuKit.ts`, construite par
-                            `construire.mjs` sous `dist/kit/`, publiée sous `kit/` du site des pages). Le [guide du kit](plans/5236/README.md) recense les cinq configurations web, le projet natif et leurs recettes. Un projet web déclare son titre et son thème
+                            `construire.mjs` sous `dist/kit/`, publiée sous `kit/` du site des pages). Le [guide du kit](plans/5236/README.md) recense les configurations web et leurs recettes. Un projet web déclare son titre et son thème
                             à `construireUnePage` (`scripts/web/construire-une-page.mjs`). Elle produit le document et
                             sert `kit.css`, ses polices et `pions.css` selon le thème (`themes/`, campagne dans `pions/`).
                             La matière des primitives se choisit (`hotes/kit/themes.ts`) : bois, ou matière unie claire ou sombre
@@ -888,10 +888,9 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             en paquet (`hotes/godot/cibles/propositions/sources/paquet-du-kit.ts`, sous
                             `globalThis.Kit`, #5236), y lisent les textures et la table des cadres (`CADRES` d'`ecran.ts`) et l'interprète des gabarits (`monterLeGabarit`), et leur `gestes.css`
                             importe les feuilles que `kit.css` importe.
-hotes/godot/                HÔTE GODOT, débranché : le jeu ne se joue plus sous Godot (fiche `user-doctrine-godot-abandonne-pour-l-hote-web`).
-                            `pont/`, `projet/scenes`, `projet/scripts` et `recettes/` ne sont plus ni joués, ni bâtis, ni publiés.
-                            Ce qui sert toujours : les modèles 3D, textures et sons sous `projet/`, `asset/`,
-                            `servir.mjs` (l'Atelier des villes lit et écrit par lui), les maquettes de `cibles/`.
+hotes/godot/                OUTILLAGE DES MODÈLES 3D : modèles, textures et sons (`projet/`), leurs outils (`asset/`), le serveur du
+                            poste (`servir.mjs` : l'Atelier des villes, l'éditeur et le Compendium lisent et écrivent par lui), les
+                            maquettes (`cibles/`). Aucun hôte n'y vit (fiche `user-doctrine-godot-abandonne-pour-l-hote-web`).
   asset/                    le contrat d'asset d'un modèle 3D (lecteur GLB, manifeste, import par `importer.mjs`) ;
                             le manifeste d'élément du schéma 3 et sa validation contre la base et la donnée du jeu (`asset/element.ts`) ;
                             les GLB vivent dans les Releases `modeles-3d-<c>`, nommés par leur SHA-256 dont `<c>` est le premier caractère (#4823), que la provenance

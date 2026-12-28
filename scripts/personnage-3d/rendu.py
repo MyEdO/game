@@ -14,11 +14,10 @@ Une tenue se rend montée sur sa base : `--input` est la base, chaque `--element
 voisin (`<id>.element.json` d'un dossier de production, `<id>.manifeste.json` d'un import), comme l'évaluateur ;
 `--tenue <preset>` vaut `--preset <preset>` et monte d'abord la tenue que le jeu monte pour ce preset (`tenueDesGlb`,
 `posesDesRanges.mjs`, #4338), chaque `--local <id>=<glb>` remplaçant l'élément publié `<id>` ou s'ajoutant après elle.
-Une zone couverte se masque sur la base et sur les éléments comme dans le jeu (`masquer_les_zones_couvertes`), un rigide
+Une zone couverte se masque sur la base et sur les éléments comme dans le jeu, un rigide
 pend à l'os de même nom de la base, une pièce skinnée suit son armature. Sous `--preset`, un rigide que le jeu range (`rangementsObjets` du preset, `rangement` de son trapping) se
 pose là où le jeu le range, sur l'emplacement de la base ou la case de la pièce qui l'offre, au repos comme à l'image du
-clip posé : l'éditeur Godot épinglé le pose et rend sa transformation (`preset_du_jeu`,
-`hotes/godot/asset/posesDesRanges.mjs`, #4351) ; un élément porté plusieurs fois par le preset se donne autant de fois,
+clip posé : `hotes/godot/asset/posesDesRanges.mjs` rend sa transformation (`preset_du_jeu`, #4351) ; un élément porté plusieurs fois par le preset se donne autant de fois,
 chaque `--element` montant à son tour la ligne suivante du preset. Sous `--preset`, les formes de la tête que le jeu pose
 au preset se posent aussi, sur tout mesh qui les porte, une forme que `--silhouettes` nomme gardant le poids qu'il lui
 donne (`silhouettesSousLePreset`, `posesDesRanges.mjs`). `--preset` colore chaque surface à l'emplacement de palette que
@@ -65,9 +64,9 @@ DEPOT = Path(__file__).resolve().parents[2]
 CATALOGUE = DEPOT / 'hotes' / 'godot' / 'projet' / 'textures'
 """Le catalogue des textures de matière du jeu."""
 METRES_PAR_MOTIF = 2.0
-"""`MiseEnPage.METRES_PAR_MOTIF` du monde Godot."""
+"""Un motif de texture tous les deux mètres (`METRES_PAR_MOTIF`, `hotes/immersion/matieres.ts`)."""
 NETTETE_DU_MOTIF = 4.0
-"""`VolumeDeScene.NETTETE_DU_MOTIF` du monde Godot."""
+"""L'exposant des poids de la projection sur trois plans."""
 ETENDUE_DU_STUDIO = 1.82
 """L'étendue, en mètres, pour laquelle les puissances des lumières du studio sont réglées : la hauteur du corps de la
 base humanoïde. Les lumières se placent à des distances proportionnelles à l'étendue du modèle ; leur puissance suit son
@@ -231,7 +230,7 @@ def couches_du_jeu():
 def masquer_les_zones_couvertes(porteurs, couches):
     """Masque chaque mesh de zone (`zone` de son nœud glTF) des `porteurs`, `(objets, manifeste)` de la base puis de
     chaque élément monté, que couvre (`couvre`) un élément de couche plus extérieure que celle de son porteur, la base
-    sous toute couche, comme le jeu (`MontageDeComposition.masquer_les_zones_couvertes`) et l'évaluateur
+    sous toute couche, comme le jeu et l'évaluateur
     (`sansLesZonesMasquees`) ; `couches` : `couches_du_jeu`."""
     def rang(manifeste):
         return couches['COUCHES'].index(manifeste['couche']) if manifeste.get('couche') else couches['RANG_DU_CORPS']
@@ -275,8 +274,7 @@ def preset_du_jeu(base, manifeste, elements, preset, silhouettes, clip=None, t=0
     `glbs`, `None` ou `{ligne, meshes}` : par nom de nœud, la transformation glTF (16 nombres, colonne par colonne) où le
     jeu range ce mesh, `None` s'il ne le montre pas rangé, au repos ou à l'instant `t` du `clip` ; `poids`, les poids des
     `silhouettes` que cet instant pose ; `palette`, `{emplacement: couleur linéaire (r, g, b)}` ; `palettes`, par GLB de
-    `glbs`, cette palette complétée de celle de la teinte de sa ligne (`montageDesElements`), comme le jeu la complète
-    (`montage_de_composition.gd`, `palette.merge`). Une ligne du preset sans GLB donné se dit sur la sortie d'erreur."""
+    `glbs`, cette palette complétée de celle de la teinte de sa ligne (`montageDesElements`), comme le jeu la complète. Une ligne du preset sans GLB donné se dit sur la sortie d'erreur."""
     demande = {'base': str(base), 'manifeste': str(manifeste), 'elements': [str(e) for e in elements], 'preset': preset,
                'silhouettes': silhouettes, 'tenue': tenue, 'locales': list(locales), **({'clip': clip, 't': t} if clip else {})}
     reponse = json.loads(lancer(DEPOT / 'hotes' / 'godot' / 'asset' / 'posesDesRanges.mjs', [], json.dumps(demande)))
@@ -328,8 +326,7 @@ def colorer(objets, surfaces, palette):
     """Pose sur la couleur de base de chaque matériau des `objets` d'un modèle (la base ou un élément) la couleur de
     `palette` à l'emplacement que lui donnent les `surfaces` de ce modèle (`{nom du matériau: emplacement}`), car deux
     éléments peuvent nommer pareil des matériaux d'emplacements différents ; un matériau sans emplacement ou dont la palette ne colore pas
-    l'emplacement garde la sienne. La couleur remplace la texture de couleur du matériau, comme dans le jeu
-    (`MontageDeComposition.peindre`) : la peau de la base, texturée, et celle d'une tête, en aplat, y ont la même."""
+    l'emplacement garde la sienne. La couleur remplace la texture de couleur du matériau, comme dans le jeu : la peau de la base, texturée, et celle d'une tête, en aplat, y ont la même."""
     for obj in objets:
         for slot in obj.material_slots if obj.type == 'MESH' else []:
             couleur = palette.get(surfaces.get(slot.material.name.split('.')[0])) if slot.material else None
@@ -371,16 +368,16 @@ def composantes(nt, v):
 
 
 def poids_triplanaires(nt, normale):
-    """Le poids de chaque axe du repère de l'objet sous la `normale` de surface de ce repère, comme le jeu le donne
-    (`uv1_power_normal`, `art/monde.gdshader`), à la netteté `NETTETE_DU_MOTIF`."""
+    """Le poids de chaque axe du repère de l'objet sous la `normale` de surface de ce repère, comme le jeu le donne,
+    à la netteté `NETTETE_DU_MOTIF`."""
     puissance = vecteur(nt, "POWER", vecteur(nt, "ABSOLUTE", normale), (NETTETE_DU_MOTIF,) * 3)
     return vecteur(nt, "SCALE", puissance, calcul(nt, "DIVIDE", 1.0, vecteur(nt, "DOT_PRODUCT", puissance, (1.0,) * 3)))
 
 
 def lire_en_triplanaire(nt, motif, poids, image):
     """L'`image` lue au `motif` (le repère de l'objet à l'échelle du motif) sur le plan de chaque axe, mélangée de
-    `poids` (`poids_triplanaires`), comme le jeu la lit (`triplanar_texture`, `art/monde.gdshader`), ses plans ramenés
-    du repère glTF de Godot, Y haut, V vers le bas, à celui de Blender, Z haut, V vers le haut : X lu en (y, z), Y en
+    `poids` (`poids_triplanaires`), comme le jeu la lit, ses plans ramenés
+    du repère glTF, Y haut, V vers le bas, à celui de Blender, Z haut, V vers le haut : X lu en (y, z), Y en
     (x, z), Z en (x, y)."""
     x, y, z = composantes(nt, motif)
     lu = None
@@ -393,9 +390,9 @@ def lire_en_triplanaire(nt, motif, poids, image):
 
 def relief_triplanaire(nt, lu, normale):
     """La normale du monde que donne le relief `lu` (`lire_en_triplanaire`) à la `normale` de surface du repère de
-    l'objet, dans la base que le jeu lie aux axes de ce repère (`vertex()`, `art/monde.gdshader`), ramenée au repère de
+    l'objet, dans la base que le jeu lie aux axes de ce repère, ramenée au repère de
     Blender : tangente Y sous X, X sous Y et Z ; bitangente Z sous X et Y, Y sous Z ; la composante normale du relief
-    reconstruite de ses deux autres, comme Godot le fait de `NORMAL_MAP`."""
+    reconstruite de ses deux autres, comme le jeu le fait."""
     rx, ry, _ = composantes(nt, vecteur(nt, "MULTIPLY_ADD", lu, (2.0,) * 3, (-1.0,) * 3))
     plan = noeud(nt, "ShaderNodeCombineXYZ", (rx, ry))
     rz = calcul(nt, "SQRT", calcul(nt, "MAXIMUM", calcul(nt, "SUBTRACT", 1.0, vecteur(nt, "DOT_PRODUCT", plan, plan)), 0.0))
@@ -408,10 +405,9 @@ def relief_triplanaire(nt, lu, normale):
 
 
 def habiller(bpy, mat, surface, couche, emblem, par_uv, couleur):
-    """La surface du manifeste comme le jeu l'habille (`MontageDeComposition.peindre`) : la texture de sa `matiere` du
+    """La surface du manifeste comme le jeu l'habille : la texture de sa `matiere` du
     catalogue si le catalogue la porte, sa texture neutre (`<matiere>.neutre.jpg`) si `couleur` est donnée et que le
-    catalogue la porte, teinte de `couleur` (linéaire), et son relief (`<matiere>.normale.jpg`) s'il y est
-    (`VolumeDeScene.texturer`) ; lus aux UV `couche` si `par_uv` et que la surface n'est pas `blason`, sinon en
+    catalogue la porte, teinte de `couleur` (linéaire), et son relief (`<matiere>.normale.jpg`) s'il y est ; lus aux UV `couche` si `par_uv` et que la surface n'est pas `blason`, sinon en
     triplanaire dans le repère de l'objet, relief compris (`lire_en_triplanaire`, `relief_triplanaire`) ; un motif tous
     les `METRES_PAR_MOTIF` ; sans texture, la couleur de son matériau ; l'emblème `emblem` en couche de détail (UV
     `couche`) si `blason` et qu'il est donné."""

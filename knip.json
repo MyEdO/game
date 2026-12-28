@@ -11,8 +11,6 @@
     "hotes/immersion/filDesDessins.ts",
     "hotes/immersion/filDuBati.ts",
     "hotes/texte/serveur.ts",
-    "hotes/godot/pont/entree-*.ts",
-    "hotes/godot/recettes/*.ts",
     "scripts/maquettes/rendre.mjs",
     "hotes/godot/cibles/propositions/sources/paquet-du-kit.ts",
     "hotes/godot/cibles/propositions/sources/maquettes/*.ts",
@@ -27,8 +25,7 @@
     "projets/ubersreik/page.ts",
     "projets/atelier-pnj/page.ts",
     "projets/atelier-des-villes/page.ts",
-    "projets/jeu-de-role/{godot,contenu,page}.ts",
-    "projets/jeu-de-role/recettes/*.mjs",
+    "projets/jeu-de-role/{contenu,page}.ts",
     "projets/jeu-de-role/campagnes/*/generate.mjs"
   ],
   "project": [

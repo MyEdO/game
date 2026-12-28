@@ -1018,7 +1018,7 @@ function voilesDuPlateau(penombre: string): { defs: () => string; voile: (opacit
   };
 }
 
-/** Le hors-carte de `terrain` (`TerrainEnVue.horsCarte`), comme Godot le pose (`art/hors-carte.gdshader`), sur la
+/** Le hors-carte de `terrain` (`TerrainEnVue.horsCarte`), sur la
  *  pénombre : s'il a un sol, ses cases autour de la carte, aux tons et aux marques du sol des
  *  cases, chacune voilée comme la case du bord la plus proche (absente si elle est inconnue, voilée si elle n'est
  *  qu'explorée) et perdue dans la pénombre à mesure que son centre s'éloigne de la zone jouable

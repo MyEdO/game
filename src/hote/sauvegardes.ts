@@ -31,7 +31,7 @@ import type { Livre } from '../data/schemas/catalogue/composition';
 import type { JeuOuvert } from './partie';
 import { composerLeJeu } from './catalogue';
 import { ecrireLeTexte, lireLeTexte, retirerLaCle, type Stockage } from '../lib/stockage';
-import { instantDeJeu, ligne, type Bouton, type Entite, type Ligne, type ZoneDuKit } from './elements';
+import { instantDeJeu, ligne, type Bouton, type Entite, type Ligne } from './elements';
 import { prendreLeTemoin, temoigner, type FormeDeTemoin } from './temoin';
 
 export type SaveSlot = 1 | 2 | 3;
@@ -142,7 +142,6 @@ export const MESSAGE_DU_RETRAIT = {
 } as const satisfies Record<ObsoleteCause, MsgKey>;
 
 /**
- * @contrat Vue
  * Les zones des sauvegardes, que la méthode `sauvegardes` rend avec ou sans partie ouverte.
  */
 export interface ZonesDesSauvegardes {
@@ -209,7 +208,7 @@ export function zonesDesSauvegardes(stockage: Stockage | null, jeu: JeuQuiRelitS
 export interface ZonesDeLaPause {
   /** ce que le menu de la partie dit hors de ses gestes : son sur-titre (`sur`) puis, quand l'emplacement automatique
    *  porte une sauvegarde, l'heure de jeu de celle-ci (`auto`). */
-  'partie.pause': ZoneDuKit<Ligne[]>;
+  'partie.pause': Ligne[];
 }
 
 /** La zone de la pause du jeu `jeu` sur `stockage` ; `jeu` vaut `null` là où aucune sauvegarde ne se lit (un combat). */

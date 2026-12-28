@@ -67,7 +67,7 @@ export interface ImmersionMontee {
   demonter(): void;
 }
 
-/** Le champ de vision vertical de l'œil, en degrés (`Monde.tscn`, nœud `Oeil`), sous une vue qui n'en porte pas. */
+/** Le champ de vision vertical de l'œil, en degrés, sous une vue qui n'en porte pas. */
 export const CHAMP_DE_L_OEIL = 75;
 
 export interface Ville {

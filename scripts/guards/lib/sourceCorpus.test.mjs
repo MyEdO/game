@@ -91,7 +91,7 @@ test('le corpus par défaut lit chaque dialecte et réserve les instruments à `
       'module.cts', 'module.mts', 'outil.cjs', 'outil.js', 'outil.mjs', 'vue.jsx',
     ]
     const instruments = ['atelier.testkit.cjs', 'banc.bench.mts', 'vue.test.tsx']
-    const autres = ['contrat.d.ts', 'script.gd', 'table.json']
+    const autres = ['contrat.d.ts', 'script.py', 'table.json']
     const fichiers = [...scripts, ...instruments, ...autres]
     for (const nom of fichiers) writeFileSync(join(racine, nom), nom)
 
@@ -100,7 +100,7 @@ test('le corpus par défaut lit chaque dialecte et réserve les instruments à `
       assert.deepEqual(readCorpus([racine], { tests }).map((f) => basename(f.rel)), attendus)
       assert.deepEqual(fichiers.filter((nom) => estRetenu(nom, { tests })).sort(), attendus)
     }
-    assert.deepEqual(readCorpus([racine], { exts: ['.gd'] }).map((f) => f.text), ['script.gd'])
+    assert.deepEqual(readCorpus([racine], { exts: ['.py'] }).map((f) => f.text), ['script.py'])
     assert.equal(readCorpus([racine]), readCorpus([racine], { exts: EXTENSIONS_DE_SCRIPT }))
   } finally {
     viderCorpus()

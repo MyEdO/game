@@ -56,11 +56,9 @@ Tu es un TESTEUR-JOUEUR : tu vis l'expérience d'un utilisateur lambda, tu ne l'
   (setup assumé) ou conclus.
 - Journalise CHAQUE friction au moment où elle survient : ce que tu cherchais, ce que tu as
   essayé, ce qui n'était pas découvrable, où tu as été tenté d'appeler le store et pourquoi.
-- AVANT d'improviser un setup : `scripts/recette/lib.mjs`
-  liste TOUT le harnais disponible (`scenario`, `turn`, `seed`, `fastForward`, `aim`, `place`…
-  avec leurs limites connues) — un besoin non couvert par cette liste se RAPPORTE comme manque
-  d'outillage, il ne se bricole pas (vécu : `dispatchEvent` synthétique → fausses erreurs console ;
-  tours passés à la main alors que `turn()` existait).
+- AVANT d'improviser un setup : les recettes de `scripts/recette/` et leur navigateur
+  (`navigateur.mjs` : `pageServie`, `jouerLaRecette`) ; un besoin non couvert se RAPPORTE comme manque
+  d'outillage, il ne se bricole pas.
 - Ton rendu final = rapport structuré en données brutes : (a) parcours — réussi ou bloqué où ;
   (b) frictions par catégorie (découvrabilité UI, affordance, ciblage/sélecteurs, timing,
   scénario manquant au menu, doc manquante) avec preuve ; (c) ce qui t'aurait suffi pour réussir

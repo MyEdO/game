@@ -55,7 +55,7 @@ couvert). Ajouter une source = l'ajouter **dans `fireTriggers`**, jamais un nouv
 
 **Contrat des effets.** Le schéma de `TriggeredEffect` compose le déclencheur, sa cible et un `Flow`.
 Les branches conditionnelles de ce flux composent `Condition`. Ses feuilles mécaniques contiennent des
-`GameOp`, dont les charges strictes sont déclarées dans `OP_DEFS`. Le formulaire Godot lit les
+`GameOp`, dont les charges strictes sont déclarées dans `OP_DEFS`. Le formulaire de l’éditeur lit les
 variantes et les champs de ces mêmes schémas. Le catalogue est généré dans
 `docs/vocabulaire-mecanique.md`.
 

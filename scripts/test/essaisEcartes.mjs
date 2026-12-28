@@ -13,7 +13,7 @@ const BATI = ['src/noyau/monde/', 'src/geometry/', 'src/scenes/villes/', 'src/da
 const VILLES = ['src/scenes/villes/']
 
 /** Ce qui décide des champs d'un formulaire d'édition et de leur écriture. */
-const FORMULAIRE = ['src/data/schemas/', 'src/noyau/codex/', 'src/noyau/edition/', 'src/hote/elements', 'src/hote/formulaire', 'src/formulaireJoue', 'hotes/godot/pont/methodes/', 'scripts/guards/lib/editabilite']
+const FORMULAIRE = ['src/data/schemas/', 'src/noyau/codex/', 'src/noyau/edition/', 'src/hote/elements', 'src/hote/formulaire', 'src/formulaireJoue', 'scripts/guards/lib/editabilite']
 
 /** Ce qui décide des écritures de l'éditeur de scène, de carte et de narratif. */
 const EDITEUR = [...FORMULAIRE, 'src/hote/editeur', 'src/noyau/monde/scene.ts', 'src/noyau/worldMap', 'src/noyau/sceneEdit', 'src/noyau/narratifEdit', 'src/ecriture']
@@ -28,7 +28,6 @@ export const SUJETS = Object.freeze({
   'src/hote/signalement.hors-store.test.ts': ['src/hote/signalement', 'scripts/recette/'],
   'hotes/godot/asset/element.hors-store.test.ts': ['hotes/godot/asset/', 'scripts/personnage-3d/'],
   'hotes/godot/asset/tenue.hors-store.test.ts': ['hotes/godot/asset/', 'src/data/presets-de-personnage', 'src/data/schemas/', 'scripts/personnage-3d/'],
-  'hotes/godot/vivant.hors-store.test.ts': ['hotes/godot/'],
   'hotes/texte/serveur.hors-store.test.ts': ['hotes/texte/', 'scripts/hote-texte'],
   'scripts/personnage-3d/base/sources.test.ts': ['scripts/personnage-3d/', 'hotes/godot/asset/'],
   'src/scenes/villes/interieurs-1.test.ts': BATI,

@@ -362,7 +362,7 @@ export interface EcranDuPlan { largeur: number; hauteur: number; corps: number }
 const CORPS_A_L_ECRAN = 14;
 /** La boîte de chaque plan de la carte : la carte du monde, au panneau qu'elle remplit à la vue `bureau` de
  *  `scripts/recette/vues-recette.json` ; le plan du lieu ; la carte du voyage, la plus large que sa colonne
- *  (`ecrans/voyage.tscn`) lui laisse, à un corps sous celui du thème pour que l'emprise reste serrée sur ses deux bouts.
+ *  lui laisse, à un corps sous celui du thème pour que l'emprise reste serrée sur ses deux bouts.
  *  #5644 */
 export const ECRAN_DE_LA_CARTE_DU_MONDE: EcranDuPlan = { largeur: 793, hauteur: 463, corps: CORPS_A_L_ECRAN };
 export const ECRAN_DU_PLAN_DU_LIEU: EcranDuPlan = { largeur: 380, hauteur: 264, corps: CORPS_A_L_ECRAN };

@@ -8,7 +8,6 @@ function lancer(script, ...args) {
   execFileSync(process.execPath, [script, ...args], { cwd, stdio: 'inherit' })
 }
 
-lancer('scripts/recette/cibles.mjs')
 for (const projet of ['atelier-pnj', 'chroniques', 'ubersreik', 'malepierre', 'roguelite', 'lustrie']) {
   lancer(`projets/${projet}/construire.mjs`)
 }

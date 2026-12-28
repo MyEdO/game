@@ -10,9 +10,9 @@ sous le col de fourrure, une tête de marteau d'argent à deux pans évasés en 
 le bout du manche qui dépasse au-dessus et le manche qui pend dessous, sur un cordon qui monte vers le cou. Échelle
 relevée : environ 433 px/m (du sommet du crâne, y ~290 px, aux plantes, y ~1078 px, pour les 1,82 m de la base).
 
-Repère de la prise `main` de la base, qui est aussi celui du rangement (`hotes/godot/pont/CONTRAT.md`, `bases`) : rangée,
+Repère de la prise `main` de la base, qui est aussi celui du rangement (`hotes/godot/asset/evaluateur/ranger.ts`) : rangée,
 +Y descend le long du corps, +Z sort sur la normale de l'emplacement, l'origine est sur l'emplacement ; la face arrière se
-pose sur ce qui est porté dessous (`MontageDeComposition._appuyer`). Le marteau pend sous l'origine (y > 0), sa face vers
+pose sur ce qui est porté dessous (`hotes/godot/asset/evaluateur/ranger.ts`). Le marteau pend sous l'origine (y > 0), sa face vers
 +Z, son dos sur z = 0. Mètres.
 """
 

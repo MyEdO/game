@@ -2,7 +2,7 @@
  * La remise de la bibliothèque de l'hôte (`src/hote/catalogue.ts`, #5081) pour les suites : une écriture confirmée du
  * Compendium (`confirmerLaTransaction`) la remplace, et `resetData` ne la remet pas.
  */
-import { bibliothequeDeLHote, remplacerLaBibliotheque } from './catalogue';
+import { remplacerLaBibliotheque } from './catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { resetData } from '../data/overrides';
 import type { Livre, Modifications } from '../data/schemas/catalogue/composition';
@@ -82,26 +82,6 @@ export const livreDUneEspece = (baseChar: Readonly<Record<keyof typeof CARACTERI
 
 /** `livreDUneEspece` aux Caractéristiques de base `CARACTERISTIQUES_DU_LIVRE`. */
 export const LIVRE_D_UNE_ESPECE: Livre = livreDUneEspece(CARACTERISTIQUES_DU_LIVRE);
-
-/** La couleur de fixture que modifient les suites de la composition d'un jeu servie par le pont (`catalogues`,
- *  `nuancier`) (#5232). */
-export const COULEUR_A_MODIFIER = 'couleur-a-modifier-de-la-composition';
-
-/** La bibliothèque de l'hôte, augmentée de la couleur de fixture `COULEUR_A_MODIFIER`, qu'une suite remet par
- *  `remettreLaBibliotheque`. */
-export function poserLaCouleurAModifier(): void {
-  const bibliotheque = bibliothequeDeLHote();
-  remplacerLaBibliotheque({
-    ...bibliotheque,
-    'materials.json': [
-      ...(bibliotheque['materials.json'] as readonly unknown[]),
-      { id: COULEUR_A_MODIFIER, type: 'materials', label: 'Couleur à modifier', domain: 'couleur', couleur: '#123456' },
-    ],
-  });
-}
-
-/** Les modifications qui renomment la couleur de fixture en `label`, un objet neuf à chaque appel. */
-export const renommerLaCouleur = (label: string): Modifications => ({ materials: { [COULEUR_A_MODIFIER]: { label } } });
 
 /** L'espèce, la carrière et le plan de carrière de fixture qu'ajoute `LIVRE_D_UNE_RECRUE` (MyEdO/game#5849). */
 export const ESPECE_DE_LA_RECRUE = 'espece-de-la-recrue-du-livre';

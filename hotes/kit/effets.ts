@@ -60,7 +60,7 @@ export interface Vol extends Encre {
 const CORPS = 50;
 /** La terre que soulève un coup. */
 const TERRE = '#9c8462';
-/** Le rouge d'une coupure, celui du dégradé de l'entaille sous Godot. */
+/** Le rouge d'une coupure, celui du dégradé de l'entaille. */
 const SANG = '#8a0909';
 /** Les reflets verdâtres d'une fange corrompue. */
 const VERT_MALADIF = '#9fd040';

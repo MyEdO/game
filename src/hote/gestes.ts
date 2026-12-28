@@ -282,7 +282,9 @@ const influenceUneRangee = (g: GesteDuJeu): boolean => {
 };
 
 /**
- * @contrat Méthodes
+ * La fenêtre qui tient la main, prête à dessiner, l'influence de chaque rangée qui se joue comprise ; `null` : rien ne
+ * tient la main.
+ *
  * La fenêtre qui tient la main est une modale, une situation hors modale, ou une surface partagée qui se valide ou se
  * ferme (la défaite, l'échoppe, la carte du monde, un document, l'interlude…, `SURFACES_A_ISSUE`,
  * `src/noyau/combatAuto.ts`), dont les seuls gestes sont sa validation et sa sortie. Les gestes d'une fenêtre sont des
@@ -296,11 +298,9 @@ const influenceUneRangee = (g: GesteDuJeu): boolean => {
  * `src/noyau/choixDesFenetres.ts`), ou le nom du verbe). Un choix de rangée (`portee: 'rangee'`, l'Activité de chaque
  * héros de la semaine en mer) prend en dernier argument le héros qu'il vise (`pid`), saisi parmi les héros auxquels il
  * ouvre une valeur. Chaque verbe de la partie et ses paramètres viennent du registre dérivé du noyau
- * (`src/hote/verbes.generated.ts`, produit par `scripts/gen-verbes.mjs`) : ni le pont, ni ce contrat, ni le GDScript
- * n'en nomment aucun.
+ * (`src/hote/verbes.generated.ts`, produit par `scripts/gen-verbes.mjs`): aucun hôte n'en
+ * nomme un.
  */
-/** La fenêtre qui tient la main, prête à dessiner, l'influence de chaque rangée qui se joue comprise ; `null` : rien ne
- *  tient la main. */
 export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner | null {
   const fenetre = fenetreDuJeu(etat);
   if (!fenetre) return null;

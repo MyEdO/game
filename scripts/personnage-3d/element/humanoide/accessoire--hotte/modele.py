@@ -8,7 +8,7 @@ de cuir, et les cases de ses fioles dans l'ouverture (`donnees.py`).
 - bretelles : de chaque côté, une bande du haut de la paroi avant du panier, posée sur le pourpoint par-dessus l'épaule,
   devant, sous l'aisselle et derrière elle, jusqu'au bas de la paroi avant ; poids empruntés au pourpoint, reportés du
   bras à la clavicule, ceux du panier à ses deux bouts, lissés ;
-- cases : `charge_dos`, puis `charge_dos#<rang>`, aux axes que l'hôte leur donne (`MiseEnPage.axe_de_rangement`).
+- cases : `charge_dos`, puis `charge_dos#<rang>`, aux axes que l'hôte leur donne.
 Silhouettes et clés `gabarit_*` : du corps pour le panier, du pourpoint publié pour les bretelles.
 """
 import math

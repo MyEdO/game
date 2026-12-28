@@ -25,7 +25,7 @@ function formulaireRendu(verbe: string, champs: Saisie[]): HTMLElement {
 /** Une saisie de texte `nom`, optionnelle ou requise, à la valeur `valeur`. */
 const texte = (nom: string, optionnel: boolean, valeur = ''): Saisie => ({ type: 'saisieTexte', id: nom, ton: 'neutre', nom, optionnel, libelle: nom, valeur });
 
-describe('les saisies d’un formulaire lues comme Godot les lit (`saisie.gd`)', () => {
+describe('les saisies d’un formulaire', () => {
   it('une saisie objet : un champ optionnel vide en est absent, un champ requis vide vaut null', () => {
     const objet: Saisie = { type: 'saisieObjet', id: 'o', ton: 'neutre', nom: 'patch', optionnel: false, libelle: 'patch', champs: [texte('libre', true), texte('requis', false), texte('dit', true, 'oui')] };
     expect(appelDuFormulaire(formulaireRendu('verbe', [objet]))).toEqual({ type: 'verbe', args: [{ requis: null, dit: 'oui' }] });

@@ -5,12 +5,10 @@ import type { IconFamily } from '../types';
    pas de texte. Couleur : currentColor (accent var(--gold) toléré avec parcimonie), jamais de couleur en dur.
    Dessin au TRAIT NU (`trace`) : le tracé des pictogrammes des maquettes, sans fill ni stroke ni bouts
    (un stroke-width local reste permis). La primitive qui l'affiche le peint à son trait : fill="none",
-   stroke="currentColor", terminaisons et jointures RONDES, trait 1.6 par défaut (`picto` de hotes/kit/kit.ts,
-   hotes/godot/projet/scripts/dessin.gd).
+   stroke="currentColor", terminaisons et jointures RONDES, trait 1.6 par défaut (`picto` de hotes/kit/kit.ts).
    PIÈCE PEINTE (`svg`) : elle déclare toute sa peinture sur chaque élément — trait principal 1.8,
    détails fins 1.2, silhouette PLEINE (fill currentColor) pour le motif porteur ; une pièce pleine à ses matières (le
-   dé de navigation/d10-plein) nomme les jetons de la palette, var(--…), résolus à partir du thème Godot dans
-   hotes/godot/projet/scripts/dessin.gd.
+   dé de navigation/d10-plein) nomme les jetons de la palette, var(--…), résolus à la feuille du kit.
    ════════════════════════════════════════════════════════════════════════════ */
 
 /** Trait principal d'une pièce peinte. */

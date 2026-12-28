@@ -1,7 +1,7 @@
 /**
  * LE POINTEUR DE L'ÉDITEUR DE CARTE (#3508) : appui, glissé et relâché d'un point de la carte, routés vers les
- * écrivains de `../sceneEdit` selon l'outil actif. PUR, sans hôte : l'éditeur web et l'éditeur Godot désignent la
- * carte par lui, chacun ne fournissant que le point visé. Chaque appel rend l'effet du geste (la scène écrite et
+ * écrivains de `../sceneEdit` selon l'outil actif. PUR, sans hôte : l'éditeur désigne la
+ * carte par lui, ne fournissant que le point visé. Chaque appel rend l'effet du geste (la scène écrite et
  * si elle ouvre un cran d'annulation, la sélection désignée, la case tracée d'une volée) et le geste en cours, que
  * l'hôte repasse au pas suivant.
  */

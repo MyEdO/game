@@ -1,6 +1,6 @@
 /** La sauvegarde rouverte par son jeu, pour les tests : écrite à un emplacement (`ecrireLaSauvegarde`), relue sous la
  *  composition du jeu (`lireLaSauvegarde`), puis rouverte sous le catalogue qu'il compose (`rouvrirLaSauvegarde`),
- *  comme le pont et les projets. MyEdO/game#5081 */
+ *  comme les projets. MyEdO/game#5081 */
 import { expect } from 'vitest';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import { rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from './partie';

@@ -100,7 +100,7 @@ Compendium, chaque entrée taguée à sa `source`.
 
 ## Pile et commandes
 
-L’hôte web 2D (`hotes/pions/`) rend le jeu, la 3D par `hotes/immersion/` ; Godot est abandonné (fiche `user-doctrine-godot-abandonne-pour-l-hote-web`). Le noyau **TypeScript** joue les règles,
+L’hôte web 2D (`hotes/pions/`) rend le jeu, la 3D par `hotes/immersion/` (Godot abandonné, fiche `user-doctrine-godot-abandonne-pour-l-hote-web`). Le noyau **TypeScript** joue les règles,
 les scénarios et la coop avec un RNG à graine. **Vitest** en joue les suites.
 
 ```bash
@@ -124,7 +124,7 @@ Régime de push, `package-lock` : `docs/reprise-apres-pause.md`.
 src/engine/   règles WFRP4 PURES + testées (types, tests/DR, combat, ops.ts = GameOp, magic…)
 src/noyau/    orchestration sans hôte (cascade, combat/, rollFlow…) ; monde/ (scene.ts = SCHÉMA)
 src/hote/     commun aux hôtes du noyau (projection, sauvegardes, coop, réglages)
-hotes/        affichages : pions/ (web 2D), immersion/ (3D), kit/, texte/ (MCP) ; godot/ (débranché, l'outillage 3D y vit)
+hotes/        affichages : pions/ (web 2D), immersion/ (3D), kit/, texte/ (MCP) ; godot/ (outillage des modèles 3D, maquettes)
 projets/      un dossier par projet (jeu ou outil), sa zone de COUCHES
 src/data/     base APP-OWNED (JSON commité, rien à régénérer après un clone) + exceptions manuscrites sourcées
 src/scenes/   scénarios et fixtures du commun

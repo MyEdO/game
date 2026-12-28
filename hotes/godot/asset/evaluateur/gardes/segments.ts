@@ -2,7 +2,7 @@
  * GARDE DES SEGMENTS DU GABARIT (#3097) : au repos, chaque os de `echellesDesOs` (`poseDuGabarit`) se mesure par
  * l'étendue, sur chacun de ses axes locaux, des sommets du corps qu'il mène seul, rapportée à la même étendue au repos
  * sans gabarit. Chaque rapport suit la composante de S_b de son axe à `TOLERANCE_ECHELLE` près, en écart relatif, que
- * l'os ait un os enfant ou non (`hotes/godot/pont/CONTRAT.md`, « Gabarit d'une base »).
+ * l'os ait un os enfant ou non (`hotes/godot/asset/gabarit.ts`).
  */
 import { Vector3, type SkinnedMesh } from 'three';
 import type { Ecart } from '../ecart.ts';

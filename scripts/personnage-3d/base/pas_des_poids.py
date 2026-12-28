@@ -82,7 +82,7 @@ def cellules_du_domaine(domaine):
 
 
 def minimum_du_carre(p, a, b):
-    """hotes/godot/pont/CONTRAT.md, « Gabarit d'une base »."""
+    """hotes/godot/asset/gabarit.ts."""
     aa, ab, bb = (numpy.einsum('...i,...i->...', q, r) for q, r in ((a, a), (a, b), (b, b)))
     pa, pb = (numpy.einsum('...i,...i->...', p, q) for q in (a, b))
     candidats = []
@@ -169,7 +169,7 @@ class MinimumDeCellule(NamedTuple):
 
 def minima_des_cellules(vecteurs, normes, longueurs, cellules, seuil, forcer=False):
     """Par cellule de `cellules`, son `MinimumDeCellule` sur les échantillons de `vecteurs` et `normes` (états,
-    échantillons, arêtes), longueurs de référence `longueurs` : hotes/godot/pont/CONTRAT.md, « Gabarit d'une base ».
+    échantillons, arêtes), longueurs de référence `longueurs` : hotes/godot/asset/gabarit.ts.
     Le minimum est résolu là où la borne ne certifie pas `seuil`, et partout où `forcer` est vrai."""
     colonnes_mesurees = {}
     for cellule in cellules:

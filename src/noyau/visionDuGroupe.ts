@@ -273,7 +273,6 @@ const OCTET: Record<Visibility, number> = { unknown: 0, explored: 128, visible: 
 
 /**
  * La vision du monde (`visionDuMonde`) : ce que le groupe connaît de chaque case de la scène.
- * @contrat Monde
  */
 export interface VisionDuMonde {
   /** en base64, deux suites de plans de `h` rangées de `w` octets, un plan par couche dans l'ordre de
@@ -355,9 +354,4 @@ function etatDuPied(z: number, cells: ReadonlySet<string>, connue: (cle: string)
         }
   }
   return explore ? 'explored' : 'unknown';
-}
-
-/** L'empreinte des octets du masque de la vision de `etat` (`hash32AuMillieme`, base 36). PUR. */
-export function cleDeLaVision(etat: AvecScene): string {
-  return masqueDe(etat, etat.catalogue ?? catalogueDuProcessus()).cle;
 }

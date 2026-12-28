@@ -7,7 +7,7 @@
 // projet. #5582, MyEdO/game#5742
 // `construireLePaquetDuKit` construit le paquet du kit d'une page chargée par `<script>` hors module (`file://`), qui
 // publie les exports de son entrée sous `globalThis.Kit`. #5236
-// `deposerLesEpingles` dépose à côté d'une page des fichiers d'un dossier épinglé du projet Godot ; `deposerLesTextures`,
+// `deposerLesEpingles` dépose à côté d'une page des fichiers d'un dossier épinglé du dépôt ; `deposerLesTextures`,
 // les textures et leur `provenance.json`.
 import { execFileSync } from 'node:child_process';
 import { build } from 'vite';
@@ -96,7 +96,7 @@ export function construireUnePlanche({ racine, sortie, entree, feuilles }) {
 }
 
 /**
- * Dépose sous `sortie` les `fichiers` du dossier épinglé `dossier` du projet Godot (`hotes/godot/asset/epingles.ts`),
+ * Dépose sous `sortie` les `fichiers` du dossier épinglé `dossier` du dépôt (`hotes/godot/asset/epingles.ts`),
  * où `recupererEpingles` les dépose, tirés du cache ou de la Release des modèles et vérifiés par leur SHA-256.
  * @param {{ dossier: string, fichiers: Iterable<string>, sortie: string, recupererEpingles: (o: { dossiers: string[] }) => Promise<void> }} depot
  */
@@ -107,7 +107,7 @@ export async function deposerLesEpingles({ dossier, fichiers, sortie, recupererE
 }
 
 /**
- * Dépose sous `sortie` chaque texture épinglée du projet Godot et sa `provenance.json`, dont les clés disent à la page
+ * Dépose sous `sortie` chaque texture épinglée du dépôt et sa `provenance.json`, dont les clés disent à la page
  * quelles textures existent (`deposerLesEpingles`).
  * @param {string} sortie
  */
@@ -279,7 +279,7 @@ export async function deposerLesModelesDImmersion(sortie, vehicules = new Set())
     copyFileSync(join(DOSSIER_DES_MODELES, glb), join(cible, glb));
   }
   const osDesRigides = Object.fromEntries(modeles.map(([id]) => [id, servi.osDesRigides[id]]));
-  writeFileSync(join(cible, LISTAGE), JSON.stringify({ manifestes: Object.fromEntries(modeles), osDesRigides, erreurs, forme: servi.forme }));
+  writeFileSync(join(cible, LISTAGE), JSON.stringify({ manifestes: Object.fromEntries(modeles), osDesRigides, erreurs }));
 }
 
 /** Le projet ne peut pas réintroduire sa feuille ou sa page par un import Vite, y compris via un module

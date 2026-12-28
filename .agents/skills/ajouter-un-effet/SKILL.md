@@ -61,7 +61,7 @@ Le vocabulaire est fermé au schéma et à l'hôte, à étendre ensemble :
   stock nommé de `src/data/schemas/grammaire/valeurs-de-champ.test.ts` ;
 
 ## 4. Le voir et le prouver
-- `src/noyau/vitrineDesEffets.test.ts` pour la donnée.
+- `src/noyau/effetsDeLAppel.test.ts` pour la donnée.
 - Hôte 2D : la planche du kit (`node hotes/kit/construire.mjs`, puis `npx vite dist/kit` ;
   publiée sous https://myedo.github.io/game/kit/) rejoue chaque effet en boucle ; l'écran de combat d'une
   bataille de Malepierre le montre en jeu.

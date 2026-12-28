@@ -1,7 +1,7 @@
 /**
  * L'ATELIER DU COMPENDIUM JOUÉ (#4020, garde #841) : pour chaque catégorie éditable (`CATEGORY_DATASET_DERIVE`,
  * `OBJECT_CATEGORY_DERIVE`), l'atelier d'une entrée neuve, puis de chaque entrée dont le cas diffère (`casDe`), ouvert
- * et joué comme la méthode `compendium` du pont le joue (`hotes/godot/pont/methodes/compendium.ts`) : le jeu d'un élément des zones
+ * et joué comme un hôte le joue : le jeu d'un élément des zones
  * passé en JSON, validé par `boutonDuCompendium` ou `gesteDuCompendium`, puis joué par `compendium` sur la session
  * seule, jamais enregistré ;
  * chaque offre du formulaire à toute profondeur, chaque variante comprise (`jeuDuFormulaire`), l'identité et le dé
@@ -175,11 +175,11 @@ function jouerLeJeu(s: SessionDuCompendium, jeu: Jeu): SessionDuCompendium {
 
 /** Le `Source/` que sert l'hôte au banc : le corpus forgé (`corpusForge`), jamais le `Source/` réel. */
 const CORPUS = corpusForge();
-/** Le manifeste du corpus du banc, servi comme le pont le sert, et le paquet de la campagne de test. */
+/** Le manifeste du corpus du banc, servi comme un hôte le sert, et le paquet de la campagne de test. */
 const MANIFESTE = manifesteDe(CORPUS);
 const PAQUETS = [{ fichier: campagneDeTest.fichier, projet: paquetDisqueDuJeu(campagneDeTest) }];
 
-/** L'atelier de la catégorie `categorie` : ouvert sur l'entrée `id` d'un dataset-liste, comme le pont s'ouvre sur une
+/** L'atelier de la catégorie `categorie` : ouvert sur l'entrée `id` d'un dataset-liste, comme un hôte s'ouvre sur une
  *  entrée, puis « Modifier » ; d'un dataset-objet, sa famille puis sa catégorie choisies, puis « Modifier » ; sans
  *  `id` d'un dataset-liste, « Nouvelle entrée ». */
 function atelier(categorie: string, id?: string): SessionDuCompendium {

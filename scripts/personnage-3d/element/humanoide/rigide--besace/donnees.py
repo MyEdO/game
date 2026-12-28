@@ -6,9 +6,9 @@ Livre de Base | 94 | certaine » (hors dépôt). Ce qu'elle montre : à la hanch
 souple, bombée, à rabat arrondi tombant sur le devant. Échelle relevée : le personnage, de la pointe du capuchon aux
 semelles, environ 960 px pour la hauteur de la base (1,82 m), soit environ 530 px/m.
 
-Repère de la prise `main` de la base, qui est aussi celui du rangement (`hotes/godot/pont/CONTRAT.md`, `bases`) : rangée,
+Repère de la prise `main` de la base, qui est aussi celui du rangement (`hotes/godot/asset/evaluateur/ranger.ts`) : rangée,
 +Y descend le long du corps, +Z sort sur la normale de l'emplacement, l'origine (la poignée) est sur l'emplacement ; la face
-arrière se pose sur ce qui est porté dessous (`MontageDeComposition._appuyer`). La besace pend donc sous l'origine (y > 0), son dos sur z = 0. Mètres.
+arrière se pose sur ce qui est porté dessous (`hotes/godot/asset/evaluateur/ranger.ts`). La besace pend donc sous l'origine (y > 0), son dos sur z = 0. Mètres.
 """
 
 MANIFESTE = {

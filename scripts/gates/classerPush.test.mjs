@@ -119,7 +119,7 @@ const sauteesDe = (fichiers) => [...gatesSautees(fichiers, { gates: Object.keys(
 
 for (const [cas, fichiers, attendues] of [
   ['un diff du seul projet saute l’affichage', ['projets/roguelite/a.ts', 'projets/roguelite/b/c.css'], ['affichage']],
-  ['un diff du seul affichage saute le projet', ['hotes/godot/projet/a.gd'], ['projet']],
+  ['un diff du seul affichage saute le projet', ['hotes/godot/projet/a.glb'], ['projet']],
   ['un diff du code commun ne saute rien', ['src/noyau/a.ts'], []],
   ['un diff mêlé du projet et du code commun ne saute rien', ['projets/roguelite/a.ts', 'src/noyau/a.ts'], []],
   ['un diff mêlé du projet et de l’affichage ne saute rien', ['projets/roguelite/a.ts', 'hotes/godot/a.ts'], []],

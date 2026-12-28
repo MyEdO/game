@@ -45,7 +45,7 @@ test('ORACLE : `couvre` lit une clé finie par `/` comme un dossier, sinon comme
   assert.deepEqual(cas.map(([cle, rel]) => couvre(cle, rel)), cas.map(([, , v]) => v))
 })
 
-test('ORACLE : `paquetFerme` ouvre `three` en production dans immersion et en outillage sous l’évaluateur Godot', () => {
+test('ORACLE : `paquetFerme` ouvre `three` en production dans immersion et en outillage sous l’évaluateur des modèles 3D', () => {
   const cas = [
     ['immersion', 'three', 'hotes/immersion/scene.ts', false],
     ['immersion', 'three', undefined, false],
@@ -56,7 +56,7 @@ test('ORACLE : `paquetFerme` ouvre `three` en production dans immersion et en ou
     ['godot', 'react', `${EVALUATEUR}chargement.ts`, true],
     ['godot', 'three', 'hotes/godot/asset/glb.ts', true],
     ['godot', 'three', 'hotes/godot/asset/evaluateur.ts', true],
-    ['godot', 'three', 'hotes/godot/construire.mjs', true],
+    ['godot', 'three', 'hotes/godot/servir.mjs', true],
     ['godot', 'three', undefined, true],
     ['noyau', 'three', `${EVALUATEUR}chargement.ts`, true],
   ]
@@ -88,7 +88,7 @@ test('MUR : les dossiers retirés sont refusés par la table, même pour une sui
 /** Le verdict de chaque fixture pour les messages qui contiennent `marque` : la règle, ou `passe`. */
 const verdicts = (fixtures, marque) => lintFixtures(fixtures).map((r) => selectionnerMessages(r, (m) => m.message.includes(marque)).map((m) => m.ruleId).join('+') || 'passe')
 
-test('MUR : un `import \'three\'` passe dans immersion et sous l’évaluateur Godot', () => {
+test('MUR : un `import \'three\'` passe dans immersion et sous l’évaluateur des modèles 3D', () => {
   const code = "import { Mesh } from 'three';\nexport const m = Mesh;\n"
   const fixtures = [
     { filePath: `${EVALUATEUR}zz-couche-0.ts`, code },
@@ -138,7 +138,7 @@ test('les sept projets ne passent que par les portes de configuration de leur h�
     ['malepierre', 'pions/pageDeCampagne', 'pions/joueurDeCampagne'],
     ['lustrie', 'pions/partieDeGestion', 'pions/pageDeGestion'],
     ['roguelite', 'pions/compositionDAventure', 'pions/renduDAventure'],
-    ['jeu-de-role', 'godot/pont/entree', 'godot/pont/pont'],
+    ['jeu-de-role', 'godot/cibles/propositions/sources/maquettes/elements', 'godot/asset/importer'],
   ]) {
     for (const [i, code] of [
       `import '../../hotes/${porte}';`,
@@ -149,8 +149,8 @@ test('les sept projets ne passent que par les portes de configuration de leur h�
   assert.deepEqual(verdicts(fixtures, 'Porte de couche'), fixtures.map((_, i) => i % 3 ? 'murs/purete-imports' : 'passe'))
 })
 
-test('les projets ne livrent ni documents web, ni feuilles de style, ni scènes et thèmes Godot (#5236)', () => {
+test('les projets ne livrent ni documents web, ni feuilles de style (#5236)', () => {
   const sources = listerArbre(fileURLToPath(new URL('projets/', RACINE)), { porte: porteDeTousLesProjets })
   assert.ok(sources.length)
-  assert.deepEqual(sources.filter((chemin) => /\.(?:html?|css|less|s[ac]ss|styl(?:us)?|pcss|postcss|gd|tscn|scn|tres|theme)$/i.test(chemin)), [])
+  assert.deepEqual(sources.filter((chemin) => /\.(?:html?|css|less|s[ac]ss|styl(?:us)?|pcss|postcss)$/i.test(chemin)), [])
 })

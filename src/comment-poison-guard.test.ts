@@ -18,7 +18,6 @@ import {
   scanRawClaims,
   scanDecisionClaims,
   extractComments,
-  commentairesDe,
   matchLine,
   excerptAt,
   loadDecisionsBaseline,
@@ -61,10 +60,9 @@ const GARDE = {
     'Un renvoi au SYMBOLE dont le symbole est renommé n’est vu par rien : ni le typecheck ni `docs:check` ne lisent ' +
       'les commentaires (#2962).',
     'La JSDoc orpheline ne se juge qu’entre deux blocs de documentation : un bloc suivi d’un commentaire de ligne, ' +
-      'puis du code, reste rattaché au code (#5177). Deux blocs en sont écartés par leur FORME : le bloc de DÉCLARATION ' +
+      'puis du code, reste rattaché au code (#5177). Un bloc en est écarté par sa FORME : le bloc de DÉCLARATION ' +
       '(premier tag `@typedef`, `@callback` ou `@import`, et aucun tag hors de ce qu’il déclare), qui déclare son ' +
-      'symbole ; le bloc du contrat du pont, dont une ligne porte `@contrat <Titre>` (`titreDuContrat`, la lecture même de ' +
-      '`scripts/docs/build-contrat-du-pont.mjs`). Un bloc ordinaire déguisé par l’une de ces formes passerait la garde.',
+      'symbole. Un bloc ordinaire déguisé par cette forme passerait la garde.',
     'La pierre tombale qui raconte l’origine du corps n’est lue qu’avec un adverbe de fidélité, le corps de code pour ' +
       'sujet ou un FICHIER de script pour origine : le participe de reprise nu devant un artefact (« recopié de », ' +
       '« déplacés de ») reste HORS famille — mesuré le 2026-12-06 sur `src/**`+`scripts/**`+`projets/**`, ses sites ' +
@@ -142,7 +140,7 @@ describe('garde-fou commentaires — en-tête structuré (#1475)', () => {
     for (const ext of EXTENSIONS_DE_SCRIPT) {
       const rel = `src/temoin${ext}`;
       expect(estFichierScanne(rel), rel).toBe(true);
-      expect(commentairesDe(rel, source).map((c) => c.line), rel).toEqual([2]);
+      expect(extractComments(source).map((c) => c.line), rel).toEqual([2]);
     }
     for (const racine of PERIMETRE_DES_GARDES.racines) expect(CORPUS.some((f) => f.rel.startsWith(`${racine}/`)), racine).toBe(true);
     expect(TESTS_SRC().length).toBeGreaterThan(0);
@@ -150,13 +148,6 @@ describe('garde-fou commentaires — en-tête structuré (#1475)', () => {
     expect(estFichierScanne('src/temoin.d.ts')).toBe(false);
   });
 
-  it('un script GDScript de l’hôte Godot est lu par son dialecte : ses commentaires `#` portent le poison, ses chaînes non', () => {
-    expect(estFichierScanne('hotes/godot/projet/scripts/combat.gd')).toBe(true);
-    const source = '## La fenêtre.\n## Fonction déplacée vers noyau/foo.ts\nvar t := "Fonction déplacée vers noyau/foo.ts"';
-    expect(scanTombstones('hotes/godot/projet/scripts/temoin.gd', source).map((x) => x.line)).toEqual([2]);
-    expect(scanExcuses('hotes/godot/projet/scripts/temoin.gd', `# Affichage en attendant ${'la '}primitive partagée.`)).toHaveLength(1);
-    expect(commentairesDe('hotes/godot/projet/scripts/temoin.gd', source).map((c) => c.line)).toEqual([1]);
-  });
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -773,7 +764,7 @@ describe('garde-fou commentaires — excuses non tracées (#136, AGENTS.md règl
     () => {
       const offenders: string[] = [];
       for (const { rel, text } of CORPUS) {
-        for (const c of commentairesDe(rel, text)) {
+        for (const c of extractComments(text)) {
           const m = untaggedExcuseMatch(c.text);
           if (m) offenders.push(`${rel}:${matchLine(c, m.index)} ${excerptAt(c, m.index)}`);
         }
@@ -1009,29 +1000,22 @@ describe('garde-fou commentaires — JSDoc orpheline (#5177, #2955)', () => {
     expect(lignes('src/x.ts', 'const a = 1;\n/** @typedef {number} T @type {T} */\n/** Doc de f. */\nfunction f() {}')).toEqual([2]);
     expect(lignes('src/x.ts', 'const a = 1;\n/** Doc. @param {number} x @typedef {number} T */\n/** Doc de f. */\nfunction f() {}')).toEqual([2]);
     expect(lignes('src/x.ts', 'const a = 1;\n/** @property {number} x */\n/** Doc de f. */\nfunction f() {}')).toEqual([2]);
-    // Un tag `@contrat` sans titre ne fait pas un bloc du contrat (`titreDuContrat`).
-    expect(lignes('hotes/godot/pont/x.ts', 'const a = 1;\n/** @contrat */\n/** Doc de f. */\nfunction f() {}')).toEqual([2]);
     expect(lignes('scripts/x.mjs', 'import a from "a";\n/** Un. */\n/** Deux. */\n/** Trois. */\nexport const t = 1;')).toEqual([2, 3]);
     expect(lignes('src/x.ts', '// tête de ligne\n/** Perdue. */\n/** Doc. */\nexport const t = 1;')).toEqual([2]);
   });
 
-  it('faux positifs écartés : le bloc d’EN-TÊTE du fichier, le code ou le commentaire de ligne entre deux, le bloc simple, le GDScript', () => {
+  it('faux positifs écartés : le bloc d’EN-TÊTE du fichier, le code ou le commentaire de ligne entre deux, le bloc simple', () => {
     // Le bloc de DÉCLARATION déclare lui-même son symbole : `@typedef` (et ses `@property`), `@callback` (et sa signature), `@import`.
     expect(lignes('src/x.ts', 'const a = 1;\n/**\n * @typedef {{ x: number }} T\n */\n\n\n/** Doc de f. */\nfunction f() {}')).toEqual([]);
     expect(lignes('scripts/x.mjs', 'const a = 1;\n/**\n * Résultat d’une mesure.\n * @typedef {object} T\n * @property {number} x\n */\n/** Doc de f. */\nfunction f() {}')).toEqual([]);
     expect(lignes('scripts/x.mjs', 'const a = 1;\n/** @callback C @param {string} x @returns {void} */\n/** Doc de f. */\nfunction f() {}')).toEqual([]);
     expect(lignes('scripts/x.mjs', "const a = 1;\n/** @import { X } from './x.mjs' */\n/** @typedef {X} Y */\n/** Doc de f. */\nfunction f() {}")).toEqual([]);
-    // Le bloc du contrat se lit comme le lit `build-contrat-du-pont.mjs` : une ligne `@contrat <Titre>`, où qu’elle soit.
-    expect(lignes('hotes/godot/pont/x.ts', 'const a = 1;\n/**\n * Texte libre.\n * @contrat Corps\n */\n/** Doc de f. */\nfunction f() {}')).toEqual([]);
     expect(lignes('src/x.ts', '/** En-tête du module. */\n/** Doc de f. */\nfunction f() {}')).toEqual([]);
     expect(lignes('scripts/x.mjs', '#!/usr/bin/env node\n\n/** En-tête. */\n/** Doc. */\nexport const t = 1;')).toEqual([]);
     expect(lignes('src/x.ts', 'const a = 1;\n/** Doc de b. */\nconst b = 2;\n/** Doc de f. */\nfunction f() {}')).toEqual([]);
     expect(lignes('src/x.ts', 'const a = 1;\n/** Doc. */\n// note de ligne\n/** Doc de f. */\nfunction f() {}')).toEqual([]);
     expect(lignes('src/x.ts', 'const a = 1;\n/* bloc simple */\n/** Doc de f. */\nfunction f() {}')).toEqual([]);
-    expect(lignes('hotes/godot/pont/x.ts', 'const a = 1;\n/**\n * @contrat Corps d’un combattant\n * Bloc libre.\n */\n/** Doc de f. */\nfunction f() {}')).toEqual([]);
-    expect(lignes('src/hote/x.ts', 'const a = 1;\n/** @contrat En-tête */\n/** Doc de f. */\nfunction f() {}')).toEqual([]);
     expect(lignes('src/x.ts', 'const a = 1;\nconst s = "/** pas un commentaire */";\n/** Doc de f. */\nfunction f() {}')).toEqual([]);
-    expect(lignes('hotes/godot/projet/scripts/x.gd', '## En-tête.\nvar a := 1\n## Doc.\n## Doc de f.\nfunc f():\n\tpass')).toEqual([]);
   });
 
   it('aucune JSDoc orpheline dans src/** ni scripts/** (tolérance ZÉRO)', () => {
@@ -1049,7 +1033,7 @@ describe('garde-fou commentaires — renvoi de ligne vers du code (#2962)', () =
     expect(nb('src/x.ts', '// voir `combatFlow.ts:521-540` puis store.ts:12')).toBe(2);
     expect(nb('src/x.ts', '/** cf. scripts/guards/lib/stock.mjs:40,\n *  et vendor/three/OrbitControls.js:9 */')).toBe(2);
     expect(nb('src/x.ts', '// fichier disparu : src/gameIso/IsoStage.tsx:257')).toBe(1);
-    expect(nb('src/x.mts', '// a.mts:1 b.cts:2 c.mjs:3 d.cjs:4 e.jsx:5 f.js:6 g.gd:7')).toBe(7);
+    expect(nb('src/x.mts', '// a.mts:1 b.cts:2 c.mjs:3 d.cjs:4 e.jsx:5 f.js:6')).toBe(6);
     // Toute notation du numéro après un fichier de code : back-tick, espace, ancre d'URL, abréviation ou mot de ligne.
     for (const site of [
       '// voir `src/noyau/combatFlow.ts`:3870',
@@ -1065,7 +1049,6 @@ describe('garde-fou commentaires — renvoi de ligne vers du code (#2962)', () =
       '/** `nightBands.ts` l.104/115/116 et\n *  `cascade.ts` l.57 */',
     ]) expect(nb('src/x.ts', site), site).toBeGreaterThan(0);
     expect(nb('src/x.ts', '/** `nightBands.ts` l.104/115/116 et\n *  `cascade.ts` l.57 */')).toBe(2);
-    expect(nb('hotes/godot/projet/scripts/x.gd', '# voir combat.gd:42\nvar t := "combat.gd:42"')).toBe(1);
   });
 
   it('faux positifs écartés : la réf de RÈGLE, le document, le symbole, l’extension plus longue et la chaîne', () => {

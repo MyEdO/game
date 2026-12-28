@@ -1,7 +1,7 @@
 /**
  * LE LECTEUR DE SONS DU KIT (#5792) : la seule voie par laquelle une page web joue un son que le noyau lui donne (`SonDEffet`,
- * `src/data/schemas/sons/registre.ts`), comme Godot le joue (`hotes/godot/projet/scripts/effets.gd`) : l'une de ses
- * variantes à son tour (`varianteDuSon`, `Effets.au_tour`), une fois ou en boucle, au gain que la page lui donne (son
+ * `src/data/schemas/sons/registre.ts`) : l'une de ses
+ * variantes à son tour (`varianteDuSon`), une fois ou en boucle, au gain que la page lui donne (son
  * volume propre, celui de son canal et la coupure du joueur), relu sur ce qui joue quand le joueur le règle (#6000). Chaque fichier se lit dans le dossier des sons du site
  * (`DOSSIER_DES_SONS`). Sans audio (aucun `Audio`, aucun Ogg Vorbis lisible) ou lecture refusée par le navigateur, il
  * se tait, sans erreur.
@@ -20,7 +20,7 @@ const OGG_VORBIS = 'audio/ogg; codecs=vorbis';
 const tours = new Map<string, string[]>();
 
 /** La variante de `son` qui vient à son tour : chacune l'une après l'autre, d'un appel au suivant sur les mêmes
- *  fichiers (`Effets.au_tour`). */
+ *  fichiers. */
 export function varianteDuSon(son: Son): string {
   const cle = son.fichiers.join('\n');
   const tour = tours.get(cle) ?? [...son.fichiers];

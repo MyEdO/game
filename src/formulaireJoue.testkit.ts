@@ -1,6 +1,6 @@
 /**
  * LE JEU DES OFFRES D'UN FORMULAIRE TIRÉ DU SCHÉMA (garde #841, #4020), pour tout porteur : les éléments qu'un hôte
- * en tire (`src/hote/formulaire.ts`) offrent le geste `valeur` ; chaque offre se joue comme le pont la reçoit, son jeu
+ * en tire (`src/hote/formulaire.ts`) offrent le geste `valeur` ; chaque offre se joue comme le verbe la reçoit, son jeu
  * passé en JSON et validé par les zones de son porteur, et chaque écriture devient un `EcritureJouee`, le document relu
  * avant et après, que la garde crédite (`scripts/guards/lib/editabiliteDesChamps.mjs`). Ce qui diffère d'un porteur
  * à l'autre, ses zones, leur validation, le jeu d'un geste et la lecture de sa donnée, est son banc
@@ -465,7 +465,7 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
     return ancre && repetitionDans(ancre.noeud, ancre.donnee, o.chemin);
   };
 
-  /** Le geste que joue le jeu `jeu` des zones `zones` de la session `s`, passé en JSON comme le pont le reçoit
+  /** Le geste que joue le jeu `jeu` des zones `zones` de la session `s`, passé en JSON comme le verbe le reçoit
    *  (`BancDuFormulaire.geste`) ; `undefined` si les zones ne l'offrent pas. */
   const gesteDuJeu = (zones: Z, s: S, jeu: Jeu): G | undefined => banc.geste(zones, s, JSON.parse(JSON.stringify(jeu)) as Jeu);
 

@@ -699,7 +699,7 @@ export const ECRIT_LU = {
     ecrit: [],
     lit: [...new Set([...DOSSIERS_DES_ZONES, ...LIT_DES_CITANTS, 'scripts/', 'docs/', 'server/src/', 'Source/', '.gitattributes', 'vitest.config.ts'])],
     raison:
-      'La suite des assets et les bancs du pont récupèrent les GLB épinglés dans des dossiers temporaires hors de l’arbre. ' +
+      'La suite des assets récupère les GLB épinglés dans des dossiers temporaires hors de l’arbre. ' +
       'LIT scripts/ EN ENTIER, pas les seules racines `scripts/` de son `include` (racinesDeLaSuite.mjs) : ' +
       'les tests de `src/` IMPORTENT les porteurs de garde (`git grep "from \'../../scripts/"` : guards/lib, source, ' +
       'docs/lib, data/lib, qc/lib, raw, migrations, campagne, arene, gen-registry.mjs) ; ' +

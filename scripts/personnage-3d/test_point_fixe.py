@@ -1,4 +1,4 @@
-"""#3104 issuecomment-6549354475 ; hotes/godot/pont/CONTRAT.md, « Gabarit d'une base »."""
+"""#3104 issuecomment-6549354475 ; hotes/godot/asset/gabarit.ts."""
 import contextlib
 import io
 import sys

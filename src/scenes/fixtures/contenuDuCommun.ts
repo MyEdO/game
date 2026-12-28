@@ -1,6 +1,6 @@
 /** LE CONTENU DU COMMUN (#4936) : la campagne de test, le paquet de test (`defs-scenes/paquet-de-test.ts`) lu par
  *  `campagneDuPaquet`, une fiche de dossier de test, et le contenu d'un jeu qui ne remet que cette campagne à l'affichage (`ContenuDUnJeu`, `src/hote/contenu.ts`) :
- *  celui que remettent l'entrée commune du pont (`hotes/godot/pont/entree-commune.ts`) et l'hôte texte sans `--contenu`
+ *  celui que remet l'hôte texte sans `--contenu`
  *  (`scripts/hote-texte.mjs`), et que les suites du commun jouent. */
 import { campagneDuPaquet, type BuiltinCampaign } from '../../noyau/index';
 import { file } from '../../data/schemas/defs-scenes/paquet-de-test';

@@ -171,7 +171,7 @@ function rendu() {
   const TESTS = [
     'src/noyau/codex/relations.test.ts',
     'src/noyau/codex/projectionInverse.test.ts',
-    'hotes/godot/pont/compendium.hors-store.test.ts',
+    'src/hote/compendium-au-poste.test.ts',
     'src/noyau/codex/registry.test.ts',
     'src/noyau/codex/humanize.test.ts',
     ...CONTRATS,

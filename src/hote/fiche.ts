@@ -156,7 +156,6 @@ export const epreuveDeRoute = ({ competence, difficulty, heures }: NonNullable<T
   t(heures === 1 ? 'ecran.carte.epreuveHoraire' : 'ecran.carte.epreuve', { competence: refLabel('skills', competence, undefined, cat), difficulte: difficultyText(difficulty), heures });
 
 /**
- * @contrat Vue
  * Les zones de la fiche que l'hôte tient ouverte (`FicheOuverte`), vides sans elle.
  */
 export interface ZonesDeLaFiche {

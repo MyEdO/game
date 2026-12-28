@@ -11,7 +11,7 @@
 //  - `importe` : les zones qu'elle importe librement (`'*'` : toutes) ;
 //  - `types` : les zones qu'elle ne lit que par un arc effacé à la compilation (`import type`…) ;
 //  - `portes` : pour une zone importée, les SEULS modules qu'elle en lit (ses surfaces), en valeur comme en type ;
-//  - `survit` : la zone survit à la bascule vers Godot (#2794) — elle ferme par défaut les paquets web
+//  - `survit` : la zone survit à l'ancien hôte web (#3556) — elle ferme par défaut les paquets web
 //    (`PAQUETS_DE_L_HOTE_WEB`), même pour un type, n'écrit aucun JSX, et ne lit aucun module hors des zones ; ses
 //    suites et bancs n'atteignent aucune zone qui ne survit pas, même pour un type (`fermeParLaSurvie`, #3058), et la
 //    clôture d'imports d'aucun de ses modules n'en compte un, outillage déclaré compris (#3337) ;
@@ -65,8 +65,8 @@ const LIGNES_DE_PROJET = new WeakSet();
 const PORTES_D_AFFICHAGE = dictionnaireFige({
   pions: Object.freeze(['pageDeCampagne', 'choixDeCampagne', 'partieDeGestion', 'pageDAtelier', 'pageDAtelierDeVille', 'pageDAventure', 'compositionDAventure']
     .map((nom) => `hotes/pions/${nom}.ts`)),
-  godot: Object.freeze(['hotes/godot/pont/entree.ts', 'hotes/godot/lot-de-recettes.mjs',
-    ...['compagnie', 'dome', 'elements', 'maquette', 'systeme'].map((nom) => `hotes/godot/cibles/propositions/sources/maquettes/${nom}.ts`)]),
+  godot: Object.freeze(['compagnie', 'dome', 'elements', 'maquette', 'systeme']
+    .map((nom) => `hotes/godot/cibles/propositions/sources/maquettes/${nom}.ts`)),
 });
 
 /** La ligne du projet de dossier `dossier` (#4903 H3) : les droits d'un projet, ses affichages et ses ouvertures
@@ -147,19 +147,10 @@ export const COUCHES = Object.freeze({
     ...DROITS_DES_HOTES,
     importe: [...DROITS_DES_HOTES.importe, 'kit'],
     outillage: {
-      'hotes/godot/construire.mjs': ['scripts/entree-d-hote.mjs', 'scripts/web/options-de-vite.mjs', 'scripts/guards/lib/ecritureJsonAtomique.mjs', 'scripts/guards/lib/fileBornee.mjs', 'scripts/guards/lib/lister.mjs', 'scripts/recette/relayLocal.mjs', 'scripts/test/verrou.mjs'],
-      'hotes/godot/avis.mjs': ['scripts/guards/lib/lister.mjs'],
       'hotes/godot/asset/charger.mjs': ['scripts/entree-d-hote.mjs'],
       'hotes/godot/asset/evaluer.mjs': ['scripts/test/partition.mjs'],
       'hotes/godot/asset/importer.ts': ['scripts/guards/lib/ecritureJsonAtomique.mjs'],
       'hotes/godot/asset/release.ts': ['scripts/guards/lib/ecritureJsonAtomique.mjs'],
-      'hotes/godot/etalons.mjs': ['scripts/guards/lib/fileBornee.mjs', 'scripts/recette/ecart.mjs', 'scripts/recette/lib.mjs', 'scripts/recette/navigateur.mjs'],
-      'hotes/godot/lot-de-recettes.mjs': ['scripts/guards/lib/fileBornee.mjs'],
-      'hotes/godot/parcours/editeur/': ['scripts/guards/lib/projetsLivres.mjs', 'scripts/qc/lib/pngEncode.mjs'],
-      'hotes/godot/parcours/vision.mjs': ['scripts/qc/lib/pngDecode.mjs'],
-      'hotes/godot/pilotage/': ['scripts/recette/lib.mjs'],
-      'hotes/godot/pilotage/seance.mjs': ['scripts/docs/lib/cibles-registres.mjs', 'scripts/guards/lib/projetsLivres.mjs'],
-      'hotes/godot/planches.mjs': ['scripts/qc/lib/pngDecode.mjs', 'scripts/qc/lib/pngEncode.mjs'],
       'hotes/godot/servir.d.mts': ['scripts/source/porteDuSource.mjs'],
       'hotes/godot/servir.mjs': ['scripts/guards/lib/projetsLivres.mjs', 'scripts/source/projetLivre.mjs', 'scripts/source/porteDuSource.mjs', 'scripts/source/prose-source-plugin.mjs', 'scripts/guards/lib/ecritureJsonAtomique.mjs', 'scripts/docs/lib/cibles-registres.mjs', 'scripts/test/verrou.mjs', 'scripts/web/declarationsDeVille.mjs'],
     },

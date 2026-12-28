@@ -11,6 +11,6 @@ const DEPOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 if (import.meta.main) {
   const page = process.argv[2];
   execFileSync(process.execPath, [join(DEPOT, `hotes/pions/${page}/construire.mjs`)], { stdio: 'inherit' });
-  const { url } = await servir({ web: join(DEPOT, 'dist', page), statique: true, depot: DEPOT });
+  const { url } = await servir({ web: join(DEPOT, 'dist', page), depot: DEPOT });
   console.log(`Ouvert sur ${DEPOT} : ${url}?depot`);
 }
