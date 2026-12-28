@@ -58,7 +58,7 @@ const heros = (label: string, seed: number, valeur: number): Combatant => {
   };
 };
 const familier = (ownerId: string, uid: string): Bete => {
-  const [espece] = collectionDuCatalogue('traits', cat()).find((t) => t.especes)!.especes!;
+  const [espece] = collectionDuCatalogue('traits', cat()).find((t) => t.species)!.species!;
   const f = collectionDuCatalogue('creatures', cat()).find((c) => c.especeDeNaissance?.id === espece)!;
   const lien = collectionDuCatalogue('traits', cat()).find((t) => t.capabilities?.lienDeVie)!.id;
   const bete: Bete = { uid, nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: f.id }, learnedTraits: [lien] };
@@ -105,7 +105,7 @@ const PORTES = [
     return etape();
   }],
   ['le Flow de scène', (skill: string) => {
-    runFlow(g, banc.setState, testFlow({ skill: { id: skill }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(g, banc.setState, testFlow({ skill: { id: skill }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     return testOuvert(g())!;
   }],
 ] as const;
@@ -463,6 +463,6 @@ describe('la donnée', () => {
 
   it.each([[[], false], [['survie-en-exterieur'], false], [[{ characteristic: 'intelligence' }], false], [[SURVIE], true]] as [unknown[], boolean][])('tests %j : admis %s', (tests, admis) => {
     const passive = [{ op: 'assistance', tests }];
-    expect(parserSousCatalogue(gameOpSchema, { op: 'aura', rangeMeters: 4, affects: 'maitre', passive }, cat()).success).toBe(admis);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'aura', rangeM: 4, affects: 'maitre', passive }, cat()).success).toBe(admis);
   });
 });

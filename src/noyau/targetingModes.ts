@@ -310,7 +310,7 @@ function batteryAffordance(get: Get, active: Combatant, target: Combatant): Hove
 
 /** Le sort, ou l'une de ses options, peut-il viser un cadavre. LDB 42 l.110 ; CRB 067 l.93 ; HEPG 42 l.17 */
 const peutViserLesMorts = (spell: Pick<EntreeDuDataset<'spells'>, 'target' | 'surincantation'>): boolean =>
-  [spell.target, ...(spell.surincantation ?? []).flatMap((g) => (g.options ?? []).map((o) => o.sort?.target))].some((target) => viseLesMorts({ target: target ?? null }));
+  [spell.target, ...(spell.surincantation ?? []).flatMap((g) => (g.options ?? []).map((o) => o.valeursDuSort?.target))].some((target) => viseLesMorts({ target: target ?? null }));
 
 /** Celui qui gît sur la case `pt` et que le sort armé peut viser : un Inconscient, ou un mort au sort qui vise les morts.
  *  LDB 42 l.110 ; LDB 48 l.546 ; CRB 067 l.93 ; CRB 071 l.139 */

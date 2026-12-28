@@ -6,7 +6,7 @@ import { idDeFixture } from './idDeFixture.testkit';
  *  le reste est rempli avec des valeurs neutres puis surchargé par `over`. */
 const creature = (over: Partial<CreatureData>): CreatureData =>
   ({
-    id: idDeFixture('creature', 'x'), type: 'creatures', label: 'X', title: null, folder: null, char: {},
+    id: idDeFixture('creature', 'x'), type: 'creatures', label: 'X', titre: null, folder: null, char: {},
     traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [],
     source: { book: 'LDB', page: 0 }, appearance: { species: 'humains-reiklander' },
     ...over,

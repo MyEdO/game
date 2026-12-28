@@ -32,9 +32,9 @@ const COMBAT_END_KINDS: ReadonlySet<string> = new Set(['maladieDeFinDeCombat', '
 
 /** Discriminants d'ENTRÉE DE RÈGLE d'une étape de fin de combat, lus dans son `meta` : l'entrée
  *  (`entry` — Infection post-critique vs Contagion vs suites d'opération), la maladie visée et le
- *  Degré d'exposition à la Corruption (`level`, seul discriminant d'une étape de Corruption, qui ne
+ *  Degré d'exposition à la Corruption (`niveau`, seul discriminant d'une étape de Corruption, qui ne
  *  porte pas d'`entry`). */
-const ENTRY_KEYS = ['entry', 'disease', 'level'] as const;
+const ENTRY_KEYS = ['entry', 'disease', 'niveau'] as const;
 
 /** Fragments d'entrée de règle d'une étape, dans l'ordre de `ENTRY_KEYS`, puis ce que la source ajoute à un échec
  *  (`CorruptionDue.surEchec`), que l'enjeu de la bande chiffre ; vides à leur place. */

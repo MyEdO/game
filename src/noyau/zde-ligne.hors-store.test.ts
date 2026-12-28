@@ -26,9 +26,9 @@ const sortDeLigne = (nom: string, range: SpellData['range'], target: SpellData['
 });
 
 /** Longueur de 8 m, sous Portée « Vous ». */
-const VOUS = sortDeLigne('ligne-vous', { kind: 'self' }, { kind: 'area', span: 'ligne-longueur', meters: 8, largeur: 1 });
+const VOUS = sortDeLigne('ligne-vous', { kind: 'self' }, { kind: 'area', span: 'ligne-longueur', metres: 8, largeurM: 1 });
 /** Largeur de 2 m, longueur = Portée de 8 m. */
-const PORTEE = sortDeLigne('ligne-portee', { kind: 'distance', value: 8, unit: 'm' }, { kind: 'area', span: 'ligne-largeur', meters: 2 });
+const PORTEE = sortDeLigne('ligne-portee', { kind: 'distance', value: 8, unite: 'm' }, { kind: 'area', span: 'ligne-largeur', metres: 2 });
 
 poserLesSorts(VOUS, PORTEE);
 

@@ -40,9 +40,9 @@ const [ICI, AILLEURS] = ['clairiere', 'bourg'].map(lieuDeTest);
 const coque = (id: string, voie: string, cargaisons: Id<'cargo'>[]) => ({
   id, type: 'vehicles', label: id, source, enc: 1, voies: [{ voie: { id: voie } }],
   hull: { char: { endurance: 30, B: 20 }, bodyShape: 'vehicule' }, ...(voie === 'aerien' ? { plafond: 800 } : {}),
-  manoeuvre: 0, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] },
+  manoeuvre: 0, ship: { crew: 2, longueurM: 10, capacity: 100, traits: [] },
   propulsions: cargaisons.length
-    ? cargaisons.map((id) => ({ propulsion: { id: 'turbine-aeronautique' }, m: 5, crew: 1, carburant: { heures: 4, cargaison: { cargaison: { id }, enc: 3 } } }))
+    ? cargaisons.map((id) => ({ propulsion: { id: 'turbine-aeronautique' }, m: 5, crew: 1, carburant: { heures: 4, cargo: { cargo: { id }, enc: 3 } } }))
     : [{ propulsion: { id: 'avirons' }, m: 3, crew: 1 }],
 });
 const saisons = (prix: number) => ({ printemps: prix, ete: prix, automne: prix, hiver: prix });
@@ -98,7 +98,7 @@ describe('l’aéronef se pose en tout lieu', () => {
 describe('l’équipage à l’escale (MDG 14 l.230-232)', () => {
   it.each([[COGUE, 0], [CHALAND, 5], [ZEPPELIN, 5]])('%s : après un jour, %i jours sans vivre frais', (vehicleId, jours) => {
     const { getState, setState } = pose(vehicleId);
-    setState({ vessel: { ...getState().vessel!, crew: [{ roleId: 'marin', count: 1 }], porteurDeLEquipage: { regimeDeBord: { joursSansVivreFrais: 5, joursDeSoupe: 0 } } } });
+    setState({ vessel: { ...getState().vessel!, crew: [{ role: 'marin', count: 1 }], porteurDeLEquipage: { regimeDeBord: { joursSansVivreFrais: 5, joursDeSoupe: 0 } } } });
     getState().avancerLHorloge(MINUTES_PER_DAY);
     expect(getState().vessel!.porteurDeLEquipage?.regimeDeBord?.joursSansVivreFrais).toBe(jours);
   });

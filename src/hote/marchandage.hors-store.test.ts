@@ -113,7 +113,7 @@ it('vente au port : à 7 DR de défaite, seuil de 6, le Négociateur adverse ret
 
 it.each([5, 6])('échoppe : la méfiance annoncée puis appliquée au seuil de 6 DR (défaite de %i DR)', (ecart) => {
   const scene = emptyScene('m', 4, 4);
-  scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } } as never);
+  scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } } as never);
   const banc = ouvrirLeBanc({ etat: { party: [marchand(45)], scene } });
   const get = banc.getState;
   get().ouvrirLeMarchand('pnj');
@@ -134,7 +134,7 @@ it.each([5, 6])('échoppe : la méfiance annoncée puis appliquée au seuil de 6
 it.each(['achat', 'vente'] as const)('échoppe en %s : le pourcentage seul avant le choix des objets', (mode) => {
   const h = marchand();
   const scene = emptyScene('m', 4, 4);
-  scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } } as never);
+  scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } } as never);
   const [, aide] = tousLesHerosDeScenario(idsDeTest);
   aide.skills = aide.skills.filter(s => s.id !== 'marchandage');
   aide.skills.push({ id: 'marchandage', advances: 5 } as (typeof aide.skills)[number]);
@@ -165,8 +165,8 @@ it('billet : les prix par voyageur des deux classes et leurs paliers, sans total
         { id: b, label: 'B', pos: { x: 9, y: 0 }, scene: { id: 'b' } },
       ],
       routes: [{ id: 'r', a: { id: a }, b: { id: b }, km: 100, modes: ['diligence'], billets: { diligence: {
-        prix: { exterieur: 48, interieur: 96 }, depuis: { id: a }, maison: 'test',
-        marchandage: { presetId: 'vendeur', paliers: [{ seuil: 0, prix: { exterieur: 36, interieur: 72 } }] },
+        price: { exterieur: 48, interieur: 96 }, depuis: { id: a }, maison: 'test',
+        marchandage: { presetId: 'vendeur', paliers: [{ seuil: 0, price: { exterieur: 36, interieur: 72 } }] },
       } } }],
     },
   });

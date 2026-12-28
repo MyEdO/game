@@ -18,7 +18,7 @@ describe('libellés de carrière', () => {
     const catalogueAvecCarriere = (label: string, labelF: string, sex: Sexe) => catalogueDeTest({
       'careers.json': [{ id: career, type: 'careers', class: classe, label, labelF, desc: 'Carrière du livre de test.', source }],
       'creatures.json': [{
-        id: creatureId, type: 'creatures', label: 'Créature du livre de test', source, title: null, folder: null,
+        id: creatureId, type: 'creatures', label: 'Créature du livre de test', source, titre: null, folder: null,
         char: {}, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species, sex },
       }],
     });
@@ -32,7 +32,7 @@ describe('libellés de carrière', () => {
     expect(careerLabelFor({ ...porteur, appearanceOverride: { sex: 'M' }, appearance: { sex: 'F' } }, a)).toBe('Lectrice');
     expect(careerLabelFor({ career }, a)).toBe('Lecteur');
     expect(careerLabelFor({}, a)).toBe('');
-    const niveau = { career: { id: career }, level: 2 };
+    const niveau = { carriere: { id: career }, niveau: 2 };
     expect(entryKey({ ...niveau, label: 'Archiviste' }, a)).toBe('Lecteur · N2 Archiviste');
     expect(entryKey(niveau, b)).toBe('Rédacteur · N2');
   });

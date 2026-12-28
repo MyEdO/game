@@ -26,7 +26,7 @@ describe('Pions de critique (CRB 038 l.111-117+132)', () => {
     const v = { op: 'condition', id: { id: 'aveugle' }, value: 1 } as const;
     applyOps(c, [v, { ...v, pionDistinct: true, unlockBy: 'medicalAid', deverrouillerSeulement: true },
       { op: 'condition', id: { id: 'hemorragique' }, value: 2 },
-      { ...v, pionDistinct: true, lockedUntil: { kind: 'compare', subject: { who: 'target', condition: 'hemorragique' }, op: '==', value: 0 } }], ctx());
+      { ...v, pionDistinct: true, lockedUntil: { kind: 'compare', subject: { who: 'target', etat: 'hemorragique' }, op: '==', value: 0 } }], ctx());
     retirerLEtat(c, 'aveugle', 3, cat);
     expect(stacks(c, 'aveugle', cat)).toBe(2);
     expect(aUnVerrouLevePar(c, 'medicalAid')).toBe(true);

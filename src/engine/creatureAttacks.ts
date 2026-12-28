@@ -86,7 +86,7 @@ export interface CreatureAttack {
   /** Nombre porté EN TÊTE du trait (« 8 Tentacules +9 » → 8). */
   count?: number;
   /** Les Atouts et Défauts que l'instance donne à l'attaque (`profilDArme.qualites`). ZI 05 l.358 ; SWC 06 l.19 */
-  qualites?: NonNullable<TraitInstance['profilDArme']>['qualites'];
+  qualites?: NonNullable<TraitInstance['profilDArme']>['qualities'];
   /** La valeur de Test que l'instance imprime pour l'attaque (`profilDArme.valeur`). TOS 15 l.57, l.157-159 */
   valeur?: number;
   /** Aspect/Type entre parenthèses (Souffle : Feu/Froid/… ; affiché au feed). */
@@ -106,7 +106,7 @@ const typesAppliques = (t: BreathTypeData, cat: Catalogue): BreathTypeData[] =>
 function opsDeLaRegle(r: BreathTypeData, difficulte: Difficulty | undefined): OpDeManoeuvre[] {
   const value = r.trancheDeBlessures ? { value: { minimum: 1, of: { parTranche: r.trancheDeBlessures, of: { woundsDealt: true as const } } } } : {};
   return [
-    ...(r.etat ? [{ op: 'condition' as const, id: { id: r.etat }, ...value, ...(difficulte ? { difficulte } : {}) }] : []),
+    ...(r.etat ? [{ op: 'condition' as const, id: { id: r.etat }, ...value, ...(difficulte ? { difficulty: difficulte } : {}) }] : []),
     ...(r.endommageLEquipement ? [{ op: 'damageWornGear' as const }] : []),
   ];
 }
@@ -137,7 +137,7 @@ function regleDuType(regles: BreathTypeData[], difficulte: Difficulty | undefine
 
 /** Une tranche de la feuille des Dégâts : ses ops, les effets qui les suivent, et le Type de Dégâts auquel une Immunité
  *  les annule. */
-interface Tranche { ops: OpDeManoeuvre[]; effets?: FluxDeManoeuvre; typeDeDegats?: BreathTypeData['typeDeDegats'] }
+interface Tranche { ops: OpDeManoeuvre[]; effects?: FluxDeManoeuvre; typeDeDegats?: BreathTypeData['typeDeDegats'] }
 
 /** LDB 85 l.174 */
 const sansImmunite = (typeDeDegats: NonNullable<Tranche['typeDeDegats']>): Extract<FluxDeManoeuvre, { kind: 'si' }>['condition'] => ({ kind: 'not', of: { kind: 'has', who: 'target', what: 'immunity', ref: typeDeDegats } });
@@ -150,15 +150,15 @@ const enSequence = (etapes: FluxDeManoeuvre[]): FluxDeManoeuvre => (etapes.lengt
  *  lisent les Blessures subies, `woundsDealt`), les effets d'une tranche après ses ops. Les Dégâts d'un Type
  *  composé n'ont pas de Type. LDB 85 l.174, l.326-328 ; EDOC 13 l.237 ; VDM 10 l.153 ; LDB 51 l.17 */
 function feuilleTypee(feuille: NoeudDOpsDeManoeuvre, tranches: Tranche[]): FluxDeManoeuvre {
-  const fusion = tranches.filter((tr) => tr.ops.length || tr.effets).reduce<Tranche[]>((acc, tr) => {
+  const fusion = tranches.filter((tr) => tr.ops.length || tr.effects).reduce<Tranche[]>((acc, tr) => {
     const der = acc[acc.length - 1];
-    if (der && !der.effets && der.typeDeDegats?.id === tr.typeDeDegats?.id) acc[acc.length - 1] = { ...tr, ops: [...der.ops, ...tr.ops] };
+    if (der && !der.effects && der.typeDeDegats?.id === tr.typeDeDegats?.id) acc[acc.length - 1] = { ...tr, ops: [...der.ops, ...tr.ops] };
     else acc.push({ ...tr, ops: [...tr.ops] });
     return acc;
   }, []);
-  return enSequence(fusion.map(({ ops: nues, effets, typeDeDegats }): FluxDeManoeuvre => {
+  return enSequence(fusion.map(({ ops: nues, effects, typeDeDegats }): FluxDeManoeuvre => {
     const ops = typeDeDegats ? nues.map((o) => (o.op === 'wounds' ? { ...o, typeDeDegats } : o)) : nues;
-    const f = enSequence([...(ops.length ? [{ ...feuille, effet: { ...feuille.effet, ops } }] : []), ...(effets ? [effets] : [])]);
+    const f = enSequence([...(ops.length ? [{ ...feuille, effet: { ...feuille.effet, ops } }] : []), ...(effects ? [effects] : [])]);
     return typeDeDegats ? { kind: 'si', condition: sansImmunite(typeDeDegats), alors: f } : f;
   }));
 }
@@ -180,13 +180,13 @@ export function souffleDuType(
   const sousTest = (degats: FluxDeManoeuvre): FluxDeManoeuvre => (eprouve?.testDesDegats
     ? enSequence([
       { ...eprouve.testDesDegats, echec: enSequence([degats, eprouve.testDesDegats.echec]) },
-      ...(eprouve.effets ? [eprouve.effets] : []),
+      ...(eprouve.effects ? [eprouve.effects] : []),
     ])
     : degats);
   const effets = (base.effects ?? []).map((e) => ({ ...e, flow: reecrireFlow(e.flow, (n) => (n.kind === 'effet' && n.effet.ops.some((o) => o.op === 'wounds')
     ? sousTest(feuilleTypee({ ...n, effet: n.effet }, [
       { ops: n.effet.ops.map((o) => (o.op === 'wounds' ? { ...o, ...(bypass === 'all' ? { ignoreAP: true } : bypass ? { bypassArmour: bypass } : {}), ...(type?.typeDeDegats ? { typeDeDegats: type.typeDeDegats } : {}) } : o)), typeDeDegats: type?.typeDeDegats },
-      ...regles.map((r) => ({ ops: opsDeLaRegle(r, difficulte), effets: r === eprouve ? undefined : r.effets, typeDeDegats: r.typeDeDegats })),
+      ...regles.map((r) => ({ ops: opsDeLaRegle(r, difficulte), effects: r === eprouve ? undefined : r.effects, typeDeDegats: r.typeDeDegats })),
     ]))
     : n)) }));
   return {
@@ -206,7 +206,7 @@ export function souffleDuType(
 function manoeuvreDeLInstance(id: string, inst: TraitInstance, trait: TraitData, cat: Catalogue): ManoeuvreComposee | undefined {
   const def = entreeDe('maneuvers', id, cat);
   if (!def) return undefined;
-  const typee = trait.specsSource === 'breathTypes' ? souffleDuType(def, inst.arg, inst.difficulte, cat) : def;
+  const typee = trait.specsSource === 'breathTypes' ? souffleDuType(def, inst.arg, inst.difficulty, cat) : def;
   const portee = trait.range && inst.range != null ? { ...typee, range: { plus: inst.range } } : typee;
   return inst.confere?.length ? { ...portee, confere: inst.confere } : portee;
 }
@@ -232,8 +232,8 @@ export function creatureAttacks(traits: TraitList, cat: Catalogue = catalogueDuP
         ...(inst.count != null ? { count: inst.count } : {}),
         ...(def.ciblage === 'zone' ? { aoe: true } : {}), ...(def.magic ? { magic: true } : {}),
         ...(def.kind === 'tentacules' ? { perTentacle: true } : {}),
-        ...(inst.profilDArme?.qualites ? { qualites: inst.profilDArme.qualites } : {}),
-        ...(inst.profilDArme?.valeur !== undefined ? { valeur: inst.profilDArme.valeur } : {}),
+        ...(inst.profilDArme?.qualities ? { qualites: inst.profilDArme.qualities } : {}),
+        ...(inst.profilDArme?.value !== undefined ? { valeur: inst.profilDArme.value } : {}),
         ...(inst.value != null && trait.bfInclus ? { bfInclus: true as const } : {}),
         ...(inst.talentsInclus ? { talentsInclus: inst.talentsInclus } : {}),
         ...(inst.profilDArme ? { profilDArme: inst.profilDArme } : {}),
@@ -310,7 +310,7 @@ export function armeDesTentacules(c: Pick<Combatant, 'weapons'>, a: CreatureAtta
 export function selfManeuversOf(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ManeuverDef[] {
   const octrois = [
     ...traitsPortes(c, cat).flatMap((tr) => entreeDe('traits', tr.id, cat)?.grantsManeuvers ?? []),
-    ...activeSymptoms(c).flatMap((s) => entreeDe('symptoms', s.inst.symptomId, cat)?.grantsManeuvers ?? []),
+    ...activeSymptoms(c).flatMap((s) => entreeDe('symptoms', s.inst.symptom, cat)?.grantsManeuvers ?? []),
   ];
   return [...new Set(octrois.map((r) => r.id))].flatMap((id) => entreeDe('maneuvers', id, cat) ?? []).filter((def) => def.ciblage === 'soi');
 }

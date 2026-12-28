@@ -14,7 +14,7 @@ export const file = 'breath-types.json';
 export const famille = 'entite';
 
 /** Champs qu'une variante de `breath-types.json` republie. CRB 115 l.41-50 ; #7377 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'bypass', 'etat', 'trancheDeBlessures', 'suffocation', 'effets'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'bypass', 'etat', 'trancheDeBlessures', 'suffocation', 'effects'] as const;
 
 const doc = document(
   'breath-types',
@@ -39,7 +39,7 @@ const doc = document(
     /** EERC 024 l.33 */
     testDesDegats: noeudTest(flowSchema, { difficulteRequise: true }).optional(),
     /** LDB 51 l.17 ; ZI 03 l.27 ; EERC 024 l.35-37 */
-    effets: flowSchema.optional(),
+    effects: flowSchema.optional(),
     rendu: ref('rendu'),
   },
   {
@@ -52,7 +52,7 @@ const doc = document(
     types: { label: 'Types composés', hint: 'Type imprimé qui en nomme plusieurs : le Souffle applique les règles de chacun' },
     typeDeDegats: { label: 'Type de Dégâts', hint: 'Une cible qui a Immunité à ce Type ignore les Dégâts et la règle de ce Type de Souffle' },
     testDesDegats: { label: 'Test qui décide des Dégâts', hint: 'Test de chaque cible touchée : ses Dégâts et la règle du Type ne s’appliquent qu’à l’échec' },
-    effets: { label: 'Effets sur les cibles touchées', hint: 'Ce que le Type fait ensuite à chaque cible touchée, après ses Dégâts et ses règles' },
+    effects: { label: 'Effets sur les cibles touchées', hint: 'Ce que le Type fait ensuite à chaque cible touchée, après ses Dégâts et ses règles' },
     rendu: { label: 'Rendu', hint: 'Rendu visuel et sonore du Souffle de ce Type (`rendus.json`)' },
   },
   {

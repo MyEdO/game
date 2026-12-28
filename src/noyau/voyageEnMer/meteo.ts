@@ -128,7 +128,7 @@ export const feuilleDuFacteur = (jauge: Jauge['id'], facteur: string): EffectOp 
 export const baseDuFacteur = (get: Get, f: FacteurDeJauge): Parameters<typeof appliquerAuNavire>[3] => ({ idNeuf: get().forgerUnId, auteurId: null, label: dataLabel(f.label) });
 
 /** Combien d'occupants du navire de campagne (`occupantsDuNavire`) remplissent `quand`, chacun jugé seul. SWC 03 l.418 ; HEPG 46 l.83 */
-function occupantsQui(get: Get, quand: NonNullable<FacteurDeJauge['aBord']>['quand']): number {
+function occupantsQui(get: Get, quand: NonNullable<FacteurDeJauge['aBord']>['when']): number {
   const { catalogue: cat } = get();
   const cc = conditionCtxDe(get());
   return occupantsDuNavire(get(), cat).filter((c) => {
@@ -146,7 +146,7 @@ export function reglerLesFacteursDuBord(get: Get, set: Set): BuiltCascadeStep | 
     if (!f.aBord || !vessel) continue;
     const avant = etatDeLaJauge(vessel.jauges, jauge);
     const compte = dejaCompte(avant, jauge, f.id);
-    if (compte === occupantsQui(get, f.aBord.quand) >= f.aBord.min) continue;
+    if (compte === occupantsQui(get, f.aBord.when) >= f.aBord.min) continue;
     if (compte) {
       const { etat, delta } = decompterLeFacteur(avant, jauge, f);
       set({ vessel: { ...vessel, jauges: { ...vessel.jauges, [jauge.id]: etat } } });

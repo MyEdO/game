@@ -38,8 +38,8 @@ const catalogueDesDurees = catalogueDeTest({
   'spells.json': [
     { ...sortDeTest('arme-aethyrique'), duration: { kind: 'rounds', value: 1, plus: true } },
     { ...sortDeTest('bruits'), id: 'perturbant', duration: { kind: 'rounds', value: 1 } },
-    { ...sortDeTest('bruits'), id: 'souillure-de-test', duration: { kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'minutes', plus: true } },
-    { ...sortDeTest('bruits'), id: 'veille-de-test', duration: { kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'minutes' } },
+    { ...sortDeTest('bruits'), id: 'souillure-de-test', duration: { kind: 'clock', value: { bonusOf: 'force-mentale' }, unite: 'minutes', plus: true } },
+    { ...sortDeTest('bruits'), id: 'veille-de-test', duration: { kind: 'clock', value: { bonusOf: 'force-mentale' }, unite: 'minutes' } },
   ],
 });
 /** Effet d'un sort à Durée d'horloge (`until`, minute de jeu), marqué « + » (LRCC 23 l.311) ou non. */

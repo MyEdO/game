@@ -51,7 +51,7 @@ export function devisDeChantier(
   const { max, current, missing } = blessuresDeCoqueARestaurer(vessel, cat);
   const lissage = shipHasNavalTrait(vesselNavalTraits(vessel, cat), 'lissage');
   const reparationGold = Math.ceil(prixDeLaReparation(missing, lissage, cat));
-  const foulLevel = vessel.fouling?.level ?? 0;
+  const foulLevel = vessel.fouling?.niveau ?? 0;
   const carenagePct = foulingEffects(foulLevel, cat).repairPctOfBase;
   const carenageGold = Math.ceil((v?.purchase?.price?.gold ?? 0) * (carenagePct / 100));
   return {
@@ -99,7 +99,7 @@ export function portCareenVessel(get: Get, set: Set): EntreeDuJournal[] {
   if (devis.refusCarenage) { refuserGeste(get, set, devis.refusCarenage); return []; }
   const cost = toMoney({ gold: devis.carenageGold });
   const debits = devis.carenageGold > 0 ? garanti(payFromGroup(get, set, cost, { motif: 'navire' }), vessel.vehicleId, 'débit du carénage que le devis couvre') : {};
-  set({ vessel: { ...vessel, fouling: { ...vessel.fouling, level: 0 }, modificateurs: (vessel.modificateurs ?? []).filter((m) => m.jusqua !== 'carenage') } }); // MDG 15 l.152
+  set({ vessel: { ...vessel, fouling: { ...vessel.fouling, niveau: 0 }, modificateurs: (vessel.modificateurs ?? []).filter((m) => m.jusqua !== 'carenage') } }); // MDG 15 l.152
   const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire caréné');
   const source = { libelle: t('fleuve.caleSeche') };
   return [
@@ -123,7 +123,7 @@ export function devisDAmelioration(vessel: CampaignVessel | null, traitId: strin
   if (!entry.install) return { traitId, label, gold: null, enc: null, duree: null, refus: { motif: 'upgradeNoPrice', amelioration: { id: traitId } } };
   const coque = { id: v.id, voies: v.voies, ship: v.ship };
   const { gold, enc } = installCost(entry.install, coque, units, cat);
-  const duree: Formula = vessel.constructeurDEscale?.duree
+  const duree: Formula = vessel.constructeurDEscale?.duration
     ?? (entry.install.jours && installAmount(entry.install.jours, coque, 1, entry.install.voie?.id, cat))
     ?? reparationMaritime(cat).joursDePose;
   if (gold == null) {
@@ -147,7 +147,7 @@ function embarcationsDuBord(vessel: CampaignVessel, cat: Catalogue) {
   return collectionDuCatalogue('vehicles', cat).flatMap((v) => {
     const { purchase, enc, ship } = v;
     return ship && purchase?.price && enc != null && enc <= place && !estUnAeronef(v.id, cat)
-      && SHIP_SIZE_ORDER[shipSizeOfLength(ship.lengthM, cat)] <= SHIP_SIZE_ORDER['tres-petite'] ? [{ id: v.id, label: v.label, prix: purchase.price, enc }] : [];
+      && SHIP_SIZE_ORDER[shipSizeOfLength(ship.longueurM, cat)] <= SHIP_SIZE_ORDER['tres-petite'] ? [{ id: v.id, label: v.label, prix: purchase.price, enc }] : [];
   });
 }
 

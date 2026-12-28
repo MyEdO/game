@@ -47,20 +47,20 @@ const ENDORT = {
   alors: { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'difficile' }, reussite: rien, echec: rien },
 };
 const TYPES = [
-  { id: 'endort-de-test', type: 'breath-types', label: 'Endort', source, bypass: 'all', effets: ENDORT, rendu },
+  { id: 'endort-de-test', type: 'breath-types', label: 'Endort', source, bypass: 'all', effects: ENDORT, rendu },
   { id: 'corrosif-de-test', type: 'breath-types', label: 'Corrosif', source, endommageLEquipement: true, rendu },
   { id: 'poison-de-test', type: 'breath-types', label: 'Poison', source, bypass: 'all', etat: 'empoisonne', rendu },
-  { id: 'flot-de-test', type: 'breath-types', label: 'Flot', source, types: [{ id: 'corrosif-de-test' }, { id: 'poison-de-test' }], effets: INFECTION, rendu },
+  { id: 'flot-de-test', type: 'breath-types', label: 'Flot', source, types: [{ id: 'corrosif-de-test' }, { id: 'poison-de-test' }], effects: INFECTION, rendu },
   { ...entreeDe('breathTypes', 'maleflamme', catalogueDuProcessus())!, id: 'maleflamme-de-test' },
 ];
 const sort = (id: string, breathType?: string) => ({
-  id, type: 'spells', label: id, ecole: 'Magie du Chaos', subType: null, family: 'chaos', cn: 0, desc: '', source,
-  range: { kind: 'special', text: 'Spécial' }, target: { kind: 'special', text: 'Spécial' }, duration: { kind: 'instant' },
-  effects: rien, missile: true, breathAttack: { indice: { bonusOf: 'endurance' }, portee: { sum: [20, { bonusOf: 'endurance' }] } }, ...(breathType ? { breathType: { id: breathType } } : {}),
+  id, type: 'spells', label: id, ecole: 'Magie du Chaos', subType: null, famille: 'chaos', cn: 0, desc: '', source,
+  range: { kind: 'special', texte: 'Spécial' }, target: { kind: 'special', texte: 'Spécial' }, duration: { kind: 'instant' },
+  effects: rien, missile: true, breathAttack: { indice: { bonusOf: 'endurance' }, range: { sum: [20, { bonusOf: 'endurance' }] } }, ...(breathType ? { breathType: { id: breathType } } : {}),
 });
 /** TOS 28 l.5, l'attribut d'un Domaine à la forme de sa donnée. */
-const ATTRIBUT = { trigger: 'onHit', on: 'victime', flow: { kind: 'si', condition: { kind: 'all', of: [{ kind: 'woundsDealt', op: '>', value: 0 }, { kind: 'slThreshold', op: '>=', value: 3 }] }, alors: ops([{ op: 'wounds', amount: { sl: true }, ignoreTB: true, ignoreAP: true }]) } };
-const SORTS = [sort('flot-de-test', 'flot-de-test'), sort('poison-de-test', 'poison-de-test'), sort('souffle-de-test'), { ...sort('souffle-a-attribut'), cn: 1, attributs: [ATTRIBUT] }, { ...sort('flot-ni6', 'flot-de-test'), cn: 6 }, { ...sort('flot-a-option', 'flot-de-test'), damagePerSL: { every: 2, amount: 2, de: 'option' } }, sort('endort-de-test', 'endort-de-test'), sort('maleflamme-de-test', 'maleflamme-de-test')];
+const ATTRIBUT = { trigger: 'onHit', on: 'victime', flow: { kind: 'si', condition: { kind: 'all', of: [{ kind: 'woundsDealt', op: '>', value: 0 }, { kind: 'slThreshold', op: '>=', value: 3 }] }, alors: ops([{ op: 'wounds', amount: { dr: true }, ignoreTB: true, ignoreAP: true }]) } };
+const SORTS = [sort('flot-de-test', 'flot-de-test'), sort('poison-de-test', 'poison-de-test'), sort('souffle-de-test'), { ...sort('souffle-a-attribut'), cn: 1, attributs: [ATTRIBUT] }, { ...sort('flot-ni6', 'flot-de-test'), cn: 6 }, { ...sort('flot-a-option', 'flot-de-test'), damageParDR: { every: 2, amount: 2, de: 'option' } }, sort('endort-de-test', 'endort-de-test'), sort('maleflamme-de-test', 'maleflamme-de-test')];
 /** LDB 85 l.320, à la forme de sa donnée. */
 const SOUFFLE = {
   id: 'souffle', type: 'maneuvers', label: 'Souffle', kind: 'souffle', activation: 'free', coutEnAvantage: 2, stat: 'capacite-de-tir', defense: 'esquive',
@@ -368,7 +368,7 @@ describe('Maleflamme : le Test de Résistance décide des Dégâts (EERC 024 l.3
       souffler(combat('ennemi', [victime('v', 'heros', 5)], SOUFFLEUR), 'v');
       draineJusquALaCorruption(get, (e) => (e.kind === 'testDeclenche' ? (reussi ? 1 : 99) : undefined));
       issue(reussi);
-      expect(corruptionDue(get())).toMatchObject({ heroId: 'v', level: 'moderee' });
+      expect(corruptionDue(get())).toMatchObject({ heroId: 'v', niveau: 'moderee' });
       draineCascade(get);
     });
   });

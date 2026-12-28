@@ -130,13 +130,13 @@ function validateAppearance(app) {
 }
 
 /** Valide EN PLACE les ids nichés dans les flows d'une scène : `FlowTest.skill`
- *  (et l'`attackerSkill` d'un test opposé), `sort` des effets qui l’enseignent ou l’incantent. Balayage récursif unique. */
+ *  (et l'`attackerSkill` d'un test opposé), `spell` des effets qui l’enseignent ou l’incantent. Balayage récursif unique. */
 function validateFlowRefs(node) {
   if (Array.isArray(node)) { node.forEach(validateFlowRefs); return; }
   if (!node || typeof node !== 'object') return;
   if (typeof node.skill === 'string') node.skill = skillId(node.skill);
   if (typeof node.attackerSkill?.id === 'string') node.attackerSkill.id = skillId(node.attackerSkill.id);
-  if (node.type === 'learnSpell' || node.type === 'castSpell') spellId(node.sort.id);
+  if (node.type === 'learnSpell' || node.type === 'castSpell') spellId(node.spell.id);
   for (const v of Object.values(node)) validateFlowRefs(v);
 }
 

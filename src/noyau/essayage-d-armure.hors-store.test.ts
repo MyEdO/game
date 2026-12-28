@@ -49,7 +49,7 @@ function groupe(items: ItemInstance[] = [], { catalogue = CAT, b = {} as Partial
     return h;
   };
   const scene = emptyScene('place', 4, 4);
-  scene.entities.push({ id: 'armurier', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 1 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } });
+  scene.entities.push({ id: 'armurier', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 1 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } });
   const mule = { uid: 'mule', ownerId: 'a', nature: 'bete', ref: { id: 'mule' }, location: { kind: 'avec-son-proprietaire' }, items: [] } as unknown as Possession;
   banc.setState({ party: [heros('a', items), heros('b', [], b), heros('c')], possessions: [mule], scene, partyPos: { x: 1, y: 1 } });
   const { getState: s } = banc;

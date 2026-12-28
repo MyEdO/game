@@ -26,7 +26,7 @@ import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 const qualite = (id: string, capabilities: object) => ({ ...qualiteDeFixture(id, {}), subType: 'arme', capabilities });
 const livre = {
   'qualities.json': [
-    qualite('volee-fx', { objetMagique: true, volee: { nombre: { n: 1, sides: 10 }, rayonMeters: 1.5 } }),
+    qualite('volee-fx', { objetMagique: true, volee: { count: { n: 1, sides: 10 }, radiusM: 1.5 } }),
     qualite('magique-fx', { objetMagique: true }),
   ],
 } as never; // ids de fixture hors de l'index des ids (`catalogueAvec`)

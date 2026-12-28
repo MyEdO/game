@@ -395,7 +395,7 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
   const routeAvecPerils = (interrompt: number): MapRoute => ({
     id: 'r1', a: { id: 'A' }, b: { id: 'B' }, km: 10, modes: ['pied'],
     perils: [0, 1, 2].map((i) => ({
-      label: `P${i}`, chancePct: 100,
+      label: `P${i}`, chance: 100,
       effects: i === interrompt ? [{ type: 'transition' as const, scene: { id: 'clairiere' } }] : [{ type: 'journal' as const, desc: `note ${i}` }],
     })),
   } as MapRoute);
@@ -454,7 +454,7 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
 
   it('JOURNAL — un péril ÉVITÉ se lit à la trace de son dé : 3 périls ratés = 3 traces, et rien d’autre', () => {
     const brut = routeAvecPerils(-1);
-    const route = { ...brut, perils: brut.perils!.map((p2) => ({ ...p2, chancePct: 0 })) } as MapRoute;
+    const route = { ...brut, perils: brut.perils!.map((p2) => ({ ...p2, chance: 0 })) } as MapRoute;
     planSur(route);
     set({ journal: [] });
     seedBattleRng(5);
@@ -550,7 +550,7 @@ describe('#1426 Q2 — le pourcentage d’auteur se lit « dé ≤ nombre visé 
  */
 describe('#1426 — la POSE fonctionne sur les tables de monde migrées', () => {
   it('Météo : chaque saison couvre son d100 d’un seul tenant, sa dernière rangée ouverte en haut (EDOC 08 l.52-59, l.230)', () => {
-    for (const saison of get().catalogue['weather.json'].seasons) {
+    for (const saison of get().catalogue['weather.json'].saisons) {
       const def = tableStepDef(`stage-weather-${saison.id}`)!;
       expect(def, `table de saison « ${saison.id} » enregistrée`).toBeTruthy();
       expect(def.rows[0].min).toBe(1);
@@ -560,7 +560,7 @@ describe('#1426 — la POSE fonctionne sur les tables de monde migrées', () => 
   });
 
   it('Météo à +40 (EDOC 08 l.230) : chaque naturel lit une rangée, un total au-delà de 100 la dernière de la saison', () => {
-    for (const saison of get().catalogue['weather.json'].seasons) {
+    for (const saison of get().catalogue['weather.json'].saisons) {
       const tableId = `stage-weather-${saison.id}`;
       const { rows } = tableStepDef(tableId)!;
       const derniere = rows[rows.length - 1];
@@ -573,7 +573,7 @@ describe('#1426 — la POSE fonctionne sur les tables de monde migrées', () => 
 
   it('Météo : CHAQUE ligne de CHAQUE saison est atteignable à la pose (aucun mod saisonnier)', () => {
     const inatteignables: string[] = [];
-    for (const saison of get().catalogue['weather.json'].seasons) {
+    for (const saison of get().catalogue['weather.json'].saisons) {
       const tableId = `stage-weather-${saison.id}`;
       const def = tableStepDef(tableId)!;
       for (const row of def.rows) {
@@ -586,7 +586,7 @@ describe('#1426 — la POSE fonctionne sur les tables de monde migrées', () => 
   });
 
   it('Météo : le dé POSÉ décide de la météo — la table et le résolveur d’origine s’accordent', () => {
-    for (const saison of get().catalogue['weather.json'].seasons) {
+    for (const saison of get().catalogue['weather.json'].saisons) {
       const tableId = `stage-weather-${saison.id}`;
       for (const face of [1, 25, 50, 75, 100]) {
         const r = rollTableStep({ tableId, forcedRoll: face }, deFixe(face));

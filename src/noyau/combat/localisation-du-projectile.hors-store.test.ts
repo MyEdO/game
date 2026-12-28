@@ -35,7 +35,7 @@ const mk = (kind: Combatant['kind'], id: string, over: Partial<Combatant> = {}):
 /** Projectile de fixture : Dégâts 8 ; touche au bras gauche, État Sonné. */
 const projectileDuBras = (): never =>
   ({
-    id: 'projectile-du-bras-de-test', label: 'Projectile du bras', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: 1,
+    id: 'projectile-du-bras-de-test', label: 'Projectile du bras', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1,
     duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8,
     effects: { kind: 'si', condition: { kind: 'location', is: 'brasG' }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' } }] } } },
   }) as never;

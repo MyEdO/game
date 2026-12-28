@@ -345,10 +345,10 @@ export const TABLES = {
     'mer-salissures': (get, set, step) => {
       const vessel = get().vessel;
       if (!step.result || !vessel) return;
-      const before = vessel.fouling?.level ?? 0;
+      const before = vessel.fouling?.niveau ?? 0;
       const r = weeklyFoulingLevel(before, step.result.success, get().catalogue);
       const lastTestDay = garanti(step.meta?.foulingDay, step.id, 'jour du Test de Salissures');
-      set({ vessel: { ...vessel, fouling: { level: r.level, lastTestDay } } });
+      set({ vessel: { ...vessel, fouling: { niveau: r.level, lastTestDay } } });
       if (step.result.success) return { applique: [] };
       const coque = garanti(navireVise(get())?.coque, step.id, 'coque du navire aux Salissures');
       const j = [r.gained ? entreeDeFait(coque, faitDeJauge(coque, 'salissures', r.level - before, r.level)) : entreeSansObjet(coque, { motif: 'salissuresAuPire', niveau: r.level })];
@@ -484,7 +484,7 @@ export const TABLES = {
       const repere = repereDeLaZone(zone, issue);
       const j = [entreeDeDonnee({ category: 'seaNavigation', id: 'seaNavigation' }, { nature: 'zoneDeMer', dr: issue.sl, zone: dataLabel(zone.label), repere: dataLabel(repere.label) })];
       noteSeaLine(get, set, j);
-      switch (repere.issue.outcome) {
+      switch (repere.issue.kind) {
         case 'avance': {
           const reste = Math.max(0, plan.km - plan.kmDone - sea.milesToday);
           patchSea(get, set, { milesToday: sea.milesToday + Math.round(reste * (1 - 1 / repere.issue.diviseur)), zone: undefined });
@@ -526,7 +526,7 @@ export const TABLES = {
     [CHANGEMENT_DE_CAP]: (get, set, step) => {
       const plan = get().travelPlan;
       if (!step.table?.result || !plan?.sea || !faitRoute(plan.sea)) return;
-      const { outcome, delayPct, desc } = findTableEntry(rangeesDuChangementDeCap(get().catalogue), step.table.result.die);
+      const { issue: outcome, delayPct, desc } = findTableEntry(rangeesDuChangementDeCap(get().catalogue), step.table.result.die);
       if (outcome === 'quart-de-tour') {
         return { insert: [garanti(dieStep({
           id: DIRECTION_DE_LA_DERIVE, kind: DIRECTION_DE_LA_DERIVE, worldOwner: true, icon: 'voyage/boussole', label: t('step.seaDriftSide'),
@@ -724,7 +724,7 @@ export const TABLES = {
   ],
   interruptionsDePeril: {
     /** Périls d'AUTEUR de la route (`route.perils`) lus JOUR PAR JOUR — MÊME patron que le terrestre
-     *  (travelFlow) : tirage à `chancePct` %, effets appliqués (butin attribué hors combat) ; un effet
+     *  (travelFlow) : tirage à `chance` %, effets appliqués (butin attribué hors combat) ; un effet
      *  `startCombat`/`transition` INTERROMPT la traversée (reprise via `reprendreLeVoyage`). Renvoie `true` si
      *  la traversée s'est arrêtée là (combat/transition d'auteur). */
     // PROTOCOLE DE REPRISE MARITIME : les effets d'un péril interrompant s'appliquent SUR-LE-CHAMP —

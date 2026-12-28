@@ -140,7 +140,7 @@ describe('modificateurs d’un Test d’incantation — une source, trois voies 
  * (les autres à zéro), sur les trois `kind`, avec son contrôle POSITIF non nul : une composante
  * silencieusement débranchée, ou branchée sur le mauvais `kind`, tombe ici.
  */
-const SORT = (domainId: string): SpellLike => ({ id: 's', label: 'S', ecole: 'Magie des Arcanes', family: 'arcane', domainId: { id: domainId }, cn: 0 });
+const SORT = (domainId: string): SpellLike => ({ id: 's', label: 'S', ecole: 'Magie des Arcanes', famille: 'arcane', domain: { id: domainId }, cn: 0 });
 const mage = (over: Record<string, unknown>) => ({ ...(mk('M') as unknown as Record<string, unknown>), ...over } as unknown as Combatant);
 /** Aucun modificateur porté : isole la composante fournie par le CONTEXTE (mer, vent, lieu). */
 const NU = () => mage({ items: [], talents: [] });
@@ -236,8 +236,8 @@ describe('castTestDRModsInconditionnels et castTestDRModsSurReussite — gates p
   it('+DR de Domaine pour la prochaine aventure (CRB 046 l.17) : l’Incantation et la Focalisation du seul Domaine visé', () => {
     const augure = NU();
     applyOps(augure, [
-      { op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: 'cieux' }, bonus: 1, pourLaProchaineAventure: 'pendant' },
-      { op: 'skillDRBonus', skill: { id: 'focalisation' }, domaine: { id: 'cieux' }, bonus: 1, pourLaProchaineAventure: 'pendant' },
+      { op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domain: { id: 'cieux' }, bonus: 1, pourLaProchaineAventure: 'pendant' },
+      { op: 'skillDRBonus', skill: { id: 'focalisation' }, domain: { id: 'cieux' }, bonus: 1, pourLaProchaineAventure: 'pendant' },
     ], { auteurId: null, idNeuf: idsDeTest, label: 'Augures' });
     for (const kind of ['incantation', 'focalisation'] as const) {
       expect(INC(augure, kind, { spell: SORT('cieux'), env: {} }) - INC(NU(), kind, { spell: SORT('cieux'), env: {} }), `${kind} d’un sort des Cieux`).toBe(1);

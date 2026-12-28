@@ -49,12 +49,12 @@ const REGARD_DE_TEST: NonNullable<LivreDeTest['maneuvers.json']>[number] = {
   effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 1 }] } } }],
 };
 const SORT_DE_TEST = sortDeTest('sort-de-fixture', {
-  target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 20, unit: 'm' }, opposed: { characteristic: 'force-mentale' },
+  target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 20, unite: 'm' }, opposed: { characteristic: 'force-mentale' },
 });
 const LIVRE = {
   ...BIBLIOTHEQUE,
   ...remplacerLesEntrees(BIBLIOTHEQUE, 'regles', fiches(
-    regle('viser', { rangees: visee({ valeur: 20 }) }, { rangees: visee({ dr: 1 }), perdueATout: true, cibleRetenue: true }),
+    regle('viser', { rangees: visee({ value: 20 }) }, { rangees: visee({ dr: 1 }), perdueATout: true, cibleRetenue: true }),
     regle('cible-sans-defense', { resultatChoisi: false }, { resultatChoisi: true, defenseRenoncable: true }),
   )),
   ...livreAugmente(BIBLIOTHEQUE, { 'maneuvers.json': [REGARD_DE_TEST], 'spells.json': [SORT_DE_TEST] } satisfies LivreDeTest),

@@ -86,8 +86,8 @@ describe('L11 — zones persistantes posées par les sorts', () => {
     // Les DEUX auras déclarent leur zone par la ligne « Cible » de leur sort (`LDB 47 l.356` pour le
     // Bouclier anti-flèches, `l.408` pour le Dôme). Une ZdE est un DIAMÈTRE (`LDB 47 l.28`) : à BFM 4,
     // c'est 4 m de diamètre, donc 2 m de RAYON — jamais 4 m de rayon, une zone DEUX fois trop large.
-    expect(effects.some((e) => e.arrowWard?.radiusMeters === 2)).toBe(true);
-    expect(effects.some((e) => e.domeWard?.radiusMeters === 2)).toBe(true);
+    expect(effects.some((e) => e.arrowWard?.radiusM === 2)).toBe(true);
+    expect(effects.some((e) => e.domeWard?.radiusM === 2)).toBe(true);
     // Géométrie : héros adjacent au porteur = couvert vs un tireur lointain…
     const ally = { ...caster, id: 'ally', activeEffects: [], pos: { x: 6, y: 10 } } as Combatant;
     const combatants = [caster, ally, T];
@@ -113,7 +113,7 @@ describe('L11 — zones persistantes posées par les sorts', () => {
 
   it('gabarit de zone : 4 m de rayon = 2 cases à 2 m/case, 0 case à 10 m/case', () => {
     const mptTerre = sceneMetresPerTile(emptyScene('scene-test', 1, 1));
-    const rayon4m = { target: { kind: 'area', span: 'radius', meters: 4 } } as const;
+    const rayon4m = { target: { kind: 'area', span: 'radius', metres: 4 } } as const;
     const lanceur = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'L', seed: 3 });
     const forme = (zone: number, mpt: number) => formeDeLaZdE(rayon4m, lanceur, { zone, range: 0 }, mpt);
     expect([mptTerre, forme(0, mptTerre)]).toEqual([2, { kind: 'disque', rayon: 2 }]);

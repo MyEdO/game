@@ -102,8 +102,8 @@ export const refDEtatSchema = ref(ouReserve(idDe('etat'), enumNomme(Object.fromE
 /** Fenêtre de Détermination d'un État porté en passif (`ResolveWindow`, `engine/ops.ts`). */
 export const fenetreDeDeterminationSchema = z.union([
   variante('Sans fenêtre', z.literal('none')),
-  nommerChamps(z.strictObject({ scale: z.literal('rounds'), left: formuleSansTirageSchema }), { scale: { label: 'échelle' }, left: { label: 'Rounds', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }),
-  nommerChamps(z.strictObject({ scale: z.literal('clock'), minutes: formuleSansTirageSchema }), { scale: { label: 'échelle' }, minutes: { label: 'minutes', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }),
+  nommerChamps(z.strictObject({ echelle: z.literal('rounds'), left: formuleSansTirageSchema }), { echelle: { label: 'échelle' }, left: { label: 'Rounds', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }),
+  nommerChamps(z.strictObject({ echelle: z.literal('clock'), minutes: formuleSansTirageSchema }), { echelle: { label: 'échelle' }, minutes: { label: 'minutes', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }),
 ]);
 
 /** Champs de l'op `condition` qu'un État PORTÉ (#1695) ne peut PAS tenir — LISTE CLOSE, alignée sur ce
@@ -114,7 +114,7 @@ export const fenetreDeDeterminationSchema = z.union([
  *  réconciliation appelle NU. */
 export const CHAMPS_EXCLUS_DE_CARRIED = [
   'finDeRencontre', 'perRound', 'lockedUntil', 'unlockBy',
-  'escapeStrength', 'escapeThreshold', 'entangleOnFail', 'struggleDamage', 'difficulte', 'argDifficulty', 'grapple',
+  'escapeStrength', 'escapeThreshold', 'entangleOnFail', 'struggleDamage', 'difficulty', 'argDifficulty', 'grapple',
 ] as const;
 
 /** Refus du payload `condition` : `perRound` + durée d'HORLOGE, mot pour mot comme `applyOps` le lève
@@ -154,16 +154,16 @@ export function refusDeLaPoseDEtat(v: Readonly<Record<string, unknown>> & { id: 
   }
 }
 
-const nommeUnDRDuLancer = (n: Record<string, unknown>): boolean => [n.sl, n.de].some((dr) => typeof dr === 'string' && dr in CHAMP_DU_DR);
+const nommeUnDRDuLancer = (n: Record<string, unknown>): boolean => [n.dr, n.de].some((dr) => typeof dr === 'string' && dr in CHAMP_DU_DR);
 
 /** Les nœuds de `ops` (échelle, terme de formule, palier) dont aucun Test imbriqué ne donne le DR : ceux qui nomment un DR du
  *  lancer, et, hors d'un Test (`sousTest` : `ops` est la branche de l'un), ceux qui lisent le Test courant. */
 export const lecturesDuDR = (ops: unknown, sousTest = false): Record<string, unknown>[] => [
   ...opsRetenues(ops, nommeUnDRDuLancer),
-  ...(sousTest ? [] : opsRetenues(ops, (n) => !nommeUnDRDuLancer(n) && (typeof n.every === 'number' || n.sl === true || n.kind === 'slThreshold'), (n) => n.kind === 'test')),
+  ...(sousTest ? [] : opsRetenues(ops, (n) => !nommeUnDRDuLancer(n) && (typeof n.every === 'number' || n.dr === true || n.kind === 'slThreshold'), (n) => n.kind === 'test')),
 ];
 
-const litLIncantation = (n: Record<string, unknown>): boolean => n.de === 'incantation' || n.sl === 'incantation';
+const litLIncantation = (n: Record<string, unknown>): boolean => n.de === 'incantation' || n.dr === 'incantation';
 
 /** Refuse, sous `champ`, toute lecture d'un DR que rien ne relaie ; ceux du lancer le sont à `duLancer`. LDB 48 l.286 ; VDM 08 l.374 */
 export const refuserLesLecturesDuDR = (ctx: z.RefinementCtx, champ: string, ops: unknown, sousTest = false, duLancer = false): void => {
@@ -177,7 +177,7 @@ export const refusDuDRPerduAuRound = <C extends string>(champ: C, relaieLOption 
   const directes = new Set(opsRetenues(v[champ], () => true, (n) => n.op === 'atExpiry'));
   for (const n of lecturesDuDR(v[champ])) {
     if (directes.has(n) && (litLIncantation(n) || (relaieLOption && n.de === 'option'))) continue;
-    const correction = !directes.has(n) ? 'une valeur fixe' : n.sl === true ? '« sl: incantation »' : '« de: incantation »';
+    const correction = !directes.has(n) ? 'une valeur fixe' : n.dr === true ? '« dr: incantation »' : '« de: incantation »';
     ctx.addIssue({ code: 'custom', path: [champ], message: `un effet rejoué chaque Round ne garde que le DR du Test d’Incantation : écrire ${correction} à la place de ${JSON.stringify(n)}.` });
   }
 };
@@ -222,7 +222,7 @@ export const cibleObjetSchema = nommerChamps(z.strictObject({
   deValeur: z.literal(true).optional(),
   encMax: formuleAuDRSchema.optional(),
   unePartie: z.literal(true).optional(),
-  nombre: enumNomme({ tous: 'tous' }).optional(),
+  count: enumNomme({ tous: 'tous' }).optional(),
   sol: z.literal(true).optional(),
   decor: z.literal(true).optional(),
   groupe: ref('weaponGroup').optional(),
@@ -230,7 +230,7 @@ export const cibleObjetSchema = nommerChamps(z.strictObject({
   dans: { label: 'Où' },
   nature: { label: 'Nature' },
   deValeur: { label: 'De valeur', hint: 'Seulement ce qui a un prix' },
-  nombre: { label: 'Nombre', hint: 'Vide : un seul, au choix du lanceur' },
+  count: { label: 'Nombre', hint: 'Vide : un seul, au choix du lanceur' },
   matiere: { label: 'Matière' },
   magique: { label: 'Magique', hint: 'Non : jamais un objet magique' },
   encMax: { label: 'Encombrement maximal' },
@@ -257,9 +257,9 @@ export const termeDuRetraitSchema = enumNomme({ finDuTour: 'La fin de son tour',
 
 /** La quantité qu'un Test accorde : une part à la réussite, une part par DR (`PerSL`). LDB 15 l.82 ; CRB 032 l.43 ; LDB 09 l.265 ;
  *  CRB 039 l.201 ; LDB 09 l.562-564 ; CRB 030 l.25, l.27 */
-export const quantiteDuTestSchema = structureDuDomaine(nommerChamps(z.strictObject({ aLaReussite: z.number().int().nonnegative(), perSL: perSLSchema }), {
+export const quantiteDuTestSchema = structureDuDomaine(nommerChamps(z.strictObject({ aLaReussite: z.number().int().nonnegative(), parDR: perSLSchema }), {
   aLaReussite: { label: 'À la réussite', hint: 'La part que la réussite du Test accorde' },
-  perSL: { label: 'Par DR', hint: 'La part que chaque DR accorde' },
+  parDR: { label: 'Par DR', hint: 'La part que chaque DR accorde' },
 }), { raison: 'la réduction d’une chute volontaire, les protégés du soin et le rendement du fourrage : seul le def des règles le compose', ticket: 6943 });
 
 /** Le terrain d'un `testMod` que nomme l'argument de l'instance du Trait. CRB 115 l.292 */
@@ -267,15 +267,15 @@ export const terrainDeLArgument = structureDuDomaine(nommerChamps(z.strictObject
   choix: { label: 'terrain de l’argument' },
 }), { raison: 'le terrain d’un Trait se lit à son argument, que seul le passif d’un Trait porte', ticket: 5977 });
 
-/** La distance d'un saut au Mouvement : le Mouvement en mètres à la réussite, `perSL` au-delà, jusqu'à `plafond` fois le
+/** La distance d'un saut au Mouvement : le Mouvement en mètres à la réussite, `parDR` au-delà, jusqu'à `plafond` fois le
  *  Mouvement ; et les Mouvements qui changent sa Difficulté d'un cran. CRB 032 l.23, l.39 */
 export const sautAuMouvementSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  perSL: perSLSchema,
+  parDR: perSLSchema,
   plafond: z.number().int().min(1),
   plusDurJusqua: z.number().int().nonnegative(),
   plusFacileDes: z.number().int().positive(),
 }), {
-  perSL: { label: 'Par DR', hint: 'Les mètres que chaque DR ajoute au Mouvement' },
+  parDR: { label: 'Par DR', hint: 'Les mètres que chaque DR ajoute au Mouvement' },
   plafond: { label: 'Plafond', hint: 'La plus longue distance, en Mouvements' },
   plusDurJusqua: { label: 'Plus difficile jusqu’à', hint: 'Le Mouvement jusqu’auquel le Test est plus difficile d’un cran' },
   plusFacileDes: { label: 'Plus facile dès', hint: 'Le Mouvement à partir duquel le Test est plus facile d’un cran' },
@@ -284,17 +284,17 @@ export const sautAuMouvementSchema = structureDuDomaine(nommerChamps(z.strictObj
 /** Le retrait de l'État par un Test de soin, de soi ou d'autrui. LDB 09 l.261 ; LDB 16 l.76, l.107 ; LDB 62 l.250 ; LDB 74 l.41 ;
  *  AA 07 l.9 ; CRB 042 l.57, l.105 ; TOS 19 l.60 */
 export const retireParSoinsSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  libelle: z.string(),
+  label: z.string(),
   difficulty: difficultySchema,
-  perSL: perSLSchema.optional(),
+  parDR: perSLSchema.optional(),
   intBonus: z.literal(true).optional(),
   bandage: z.literal(true).optional(),
   soinAuxAnimaux: z.literal(true).optional(),
   blessures: z.number().int().positive().optional(),
 }), {
-  libelle: { label: 'nom de l’acte', texte: { regime: 'designation' } },
+  label: { label: 'nom de l’acte', texte: { regime: 'designation' } },
   difficulty: { label: 'difficulté', hint: 'Celle que la source de l’État lui a posée prime' },
-  perSL: { label: 'pions en plus, par DR', hint: 'Absent : un pion de plus par DR' },
+  parDR: { label: 'pions en plus, par DR', hint: 'Absent : un pion de plus par DR' },
   intBonus: { label: 'Bonus d’Intelligence + DR', hint: 'Le Test retire le Bonus d’Intelligence du soigneur + DR pions, sans le premier' },
   bandage: { label: 'Bandages', hint: 'Les Bandages engagés retirent un pion de plus ; la Dextérité sous Bandages en retire un' },
   soinAuxAnimaux: { label: 'Soin aux animaux', hint: 'Au cœur 4e, Soin aux animaux retire un pion' },
@@ -312,11 +312,11 @@ export const socialEnversLaCibleSchema = structureDuDomaine(nommerChamps(z.stric
 /** La Psychologie que cause une créature agressive à qui est plus petit qu'elle d'au moins `ecartMin` crans de Taille, et
  *  son Indice : l'écart, ou un nombre. LDB 85 l.381-383 ; CRB 115 l.234 */
 export const psychParTailleSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  psych: ref('psychology'),
+  psychType: ref('psychology'),
   ecartMin: z.number().int().min(1),
   indice: z.union([z.literal('ecart'), z.number().int().min(0)]),
 }), {
-  psych: { label: 'Psychologie causée' },
+  psychType: { label: 'Psychologie causée' },
   ecartMin: { label: 'écart de Taille minimal' },
   indice: { label: 'Indice', hint: '« ecart » : l’écart de Taille' },
 }), { raison: 'la Psychologie causée par la Taille : seules les capacités des Traits la composent', ticket: 6165 });
@@ -332,10 +332,10 @@ export const substitutionDeCaracteristiqueSchema = structureDuDomaine(nommerCham
 /** Les Caractéristiques dont le porteur réussit d'office tout Test, Compétences comprises (`reussiteDOfficeDe`), au DR `dr`
  *  (absent : +0). LDB 85 l.142 ; CRB 115 l.70 */
 export const reussiteDOfficeSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  caracteristiques: listeSansCle(z.array(charKeySchema).min(1)),
+  characteristics: listeSansCle(z.array(charKeySchema).min(1)),
   dr: z.number().int().min(0).optional(),
 }), {
-  caracteristiques: { label: 'Caractéristiques réussies d’office' },
+  characteristics: { label: 'Caractéristiques réussies d’office' },
   dr: { label: 'DR de la réussite', hint: 'Absent : +0 DR' },
 }), { raison: 'la réussite d’office aux Tests d’un porteur : seules les capacités des Traits la composent', ticket: 7422 });
 /** La quantité `formule` gagnée à chaque tranche de `every` DR (`quantiteParDR`, `engine/formule.ts`) : les mètres d'une
@@ -344,13 +344,13 @@ export const formuleParDRSchema = nommerChamps(z.strictObject({ every: z.number(
   every: { label: 'intervalle' }, formule: { label: 'quantité', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, de: { label: 'DR lu' },
 });
 export type FormuleParDR = z.output<typeof formuleParDRSchema>;
-/** Une dimension en mètres, ce que chaque tranche de DR y ajoute et son plus : la forme de `fall.hauteur`, sans dé. VDM 04 l.329, l.359 */
-export const dimensionAuDRSchema = nommerChamps(z.strictObject({ metres: formuleAuDRSchema, perSL: formuleParDRSchema.optional(), max: formuleSansTirageSchema.optional() }), {
-  metres: { label: 'mètres', hint: 'Négatifs : vers le bas', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, perSL: { label: 'mètres par DR' }, max: { label: 'au plus', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+/** Une dimension en mètres, ce que chaque tranche de DR y ajoute et son plus : la forme de `fall.hauteurM`, sans dé. VDM 04 l.329, l.359 */
+export const dimensionAuDRSchema = nommerChamps(z.strictObject({ metres: formuleAuDRSchema, parDR: formuleParDRSchema.optional(), max: formuleSansTirageSchema.optional() }), {
+  metres: { label: 'mètres', hint: 'Négatifs : vers le bas', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, parDR: { label: 'mètres par DR' }, max: { label: 'au plus', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
 });
 export type DimensionAuDR = z.output<typeof dimensionAuDRSchema>;
 
-export const metaDAura = { rangeChar: { label: 'Caractéristique de portée' }, rangeMeters: { label: 'Portée fixe (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, affects: { label: 'Cibles affectées' }, cibleVivante: { label: 'Cibles vivantes', hint: 'N’affecte que des créatures vivantes : ni Mort-vivant, ni objet inanimé' }, groupes: { label: 'Groupes affectés', hint: 'Absents : tous', texte: { regime: 'technique' } }, porteurCompris: { label: 'Porteur compris' }, sourceUnique: { label: 'Une seule source' }, horsDesEtats: { label: 'Suspendue par tout État du porteur' }, passive: { label: 'Passifs', texte: { regime: 'technique', usage: 'opérations mécaniques résolues par la grammaire' } } } as const;
+export const metaDAura = { rangeChar: { label: 'Caractéristique de portée' }, rangeM: { label: 'Portée fixe (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, affects: { label: 'Cibles affectées' }, cibleVivante: { label: 'Cibles vivantes', hint: 'N’affecte que des créatures vivantes : ni Mort-vivant, ni objet inanimé' }, groupes: { label: 'Groupes affectés', hint: 'Absents : tous', texte: { regime: 'technique' } }, porteurCompris: { label: 'Porteur compris' }, sourceUnique: { label: 'Une seule source' }, horsDesEtats: { label: 'Suspendue par tout État du porteur' }, passive: { label: 'Passifs', texte: { regime: 'technique', usage: 'opérations mécaniques résolues par la grammaire' } } } as const;
 export const ciblesDAura = { ennemis: 'les ennemis', allies: 'les alliés', tous: 'tous les autres', maitre: 'le maître lié', engages: 'les adversaires Engagés avec lui', cavalier: 'son cavalier' };
 /** Les champs de toute AURA de combat : `TraitData.aura`, `TalentData.aura` (`champsDAura`) et l'op `aura`. `maitre` : le
  *  propriétaire lié de la bête porteuse ; `engages` : LDB 48 l.530 ; `cavalier` : LDB 48 l.605 ; `porteurCompris` : le porteur la reçoit aussi. `sourceUnique` : qui la reçoit de plusieurs
@@ -359,7 +359,7 @@ export const ciblesDAura = { ennemis: 'les ennemis', allies: 'les alliés', tous
  *  CRB 115 l.96 ; DPG 21 l.117 ; DPG 26 l.23 ; TNP 23 l.25-31 */
 export const corpsDAura = {
   rangeChar: charKeySchema.optional(),
-  rangeMeters: formuleSansTirageSchema.optional(),
+  rangeM: formuleSansTirageSchema.optional(),
   affects: enumNomme(ciblesDAura).optional(),
   porteurCompris: z.literal(true).optional(),
   cibleVivante: z.literal(true).optional(),
@@ -369,9 +369,9 @@ export const corpsDAura = {
 };
 /** LDB 85 l.262 ; ADE3 71 l.15 ; DPG 34 l.265, l.407 */
 export const exigerUnePorteeDAura = z.superRefine((a: Record<string, unknown>, ctx) => {
-  if (typeof a.rangeMeters === 'number' && a.rangeMeters < 0) ctx.addIssue({ code: 'custom', path: ['rangeMeters'], message: '>=0' });
-  if ([a.rangeChar !== undefined, a.rangeMeters !== undefined, a.rayonRunique !== undefined, a.affects === 'servants'].filter(Boolean).length !== 1)
-    ctx.addIssue({ code: 'custom', path: ['rangeMeters'], message: 'aura : exactement l’une de ses portées, `rangeChar` (mètres du Bonus), `rangeMeters` (mètres fixes), `rayonRunique` (fois le rayon du genre runique) ou les `servants` de la pièce.' });
+  if (typeof a.rangeM === 'number' && a.rangeM < 0) ctx.addIssue({ code: 'custom', path: ['rangeM'], message: '>=0' });
+  if ([a.rangeChar !== undefined, a.rangeM !== undefined, a.rayonRunique !== undefined, a.affects === 'servants'].filter(Boolean).length !== 1)
+    ctx.addIssue({ code: 'custom', path: ['rangeM'], message: 'aura : exactement l’une de ses portées, `rangeChar` (mètres du Bonus), `rangeM` (mètres fixes), `rayonRunique` (fois le rayon du genre runique) ou les `servants` de la pièce.' });
 });
 export const champsDAura = <P extends z.ZodType>(passive: P) => marquerProduit(nommerChamps(z.strictObject({ ...corpsDAura, passive }).check(exigerUnePorteeDAura), metaDAura), 'champsDAura', 'aura');
 
@@ -455,9 +455,9 @@ export function refuserLaCibleHorsCiblage(
 ): void {
   if (cible === undefined) return;
   if (!estCibleType(type)) {
-    ctx.addIssue({ code: 'custom', path: ['cible'], message: `« ${type} » ne vise aucune Cible : « cible » est refusée.` });
+    ctx.addIssue({ code: 'custom', path: ['target'], message: `« ${type} » ne vise aucune Cible : « target » est refusée.` });
   } else if (!varianteAdmise(type, 'groupe')) {
-    ctx.addIssue({ code: 'custom', path: ['cible'], message: `« ${type} » ne vise pas un Groupe : voir ses « cibles » (psychology.json).` });
+    ctx.addIssue({ code: 'custom', path: ['target'], message: `« ${type} » ne vise pas un Groupe : voir ses « targets » (psychology.json).` });
   }
 }
 
@@ -640,8 +640,8 @@ export const suspensionDeTalentsExecuteeSchema = z.union([
 /** Exécuté (sort) : formule et échelle par DR, résolues en nombre à la pose (`applyOps`). LRCC 23 l.467 `sansCumul` : il prend
  *  la place de celui que la même source a posé. VDM 11 l.376 */
 export const modDeMouvementExecuteSchema = nommerChamps(
-  z.strictObject({ op: z.literal('moveMod'), mod: formuleSansTirageSchema, perSL: perSLSchema.optional(), max: z.number().int().positive().optional(), sansCumul: z.literal(true).optional() }),
-  { ...metaDuModDeMouvement, mod: { label: 'Mouvement (±)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, perSL: { label: 'par DR' }, max: { label: 'Mouvement au plus' }, sansCumul: { label: 'remplace celui de la même source' } },
+  z.strictObject({ op: z.literal('moveMod'), mod: formuleSansTirageSchema, parDR: perSLSchema.optional(), max: z.number().int().positive().optional(), sansCumul: z.literal(true).optional() }),
+  { ...metaDuModDeMouvement, mod: { label: 'Mouvement (±)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, parDR: { label: 'par DR' }, max: { label: 'Mouvement au plus' }, sansCumul: { label: 'remplace celui de la même source' } },
 );
 
 /** Ce que l'op `reveler` dit d'une personne, d'un mort et d'un objet. ADE II 02 l.829 ; VDM 04 l.533 ; VDM 05 l.350 ; VDM 09 l.465 ; LDB 47 l.53 ; RM 48 l.51 */
@@ -677,7 +677,7 @@ export const usageDeModificateurSchema = enumNomme(AU_PROCHAIN);
 export const usageDeTestModSchema = enumNomme({ ...AU_PROCHAIN, auChoix: 'à un jet de sa portée, au choix du porteur' });
 export const META_DE_PORTEE_DU_TEST = {
   skills: { label: 'Compétences visées', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, characteristic: { label: 'caractéristique' },
-  contexte: { label: 'contexte du Test', hint: 'Absent : tout Test' }, quand: { label: 'quand', hint: 'Absent : à tout Test de sa portée' },
+  contexte: { label: 'contexte du Test', hint: 'Absent : tout Test' }, when: { label: 'quand', hint: 'Absent : à tout Test de sa portée' },
 } as const;
 
 /** Les bornes d'un `testMod` : les Groupes s'y nomment ou s'y lisent à l'événement, `psych` n'y borne que le contexte `psych`,
@@ -694,7 +694,7 @@ export const verifierLeModDeTest = z.superRefine<Record<string, unknown>>((o, ct
   if (o.terrain && o.unite !== 'dr') refuser('terrain', '`terrain` borne un `testMod` en DR');
   if (!uneSeuleEcheance(o as Parameters<typeof uneSeuleEcheance>[0])) ctx.addIssue({ code: 'custom', ...ECHEANCE_UNIQUE });
   if (o.durationDays !== undefined && (o.durationRounds !== undefined || o.durationMinutes !== undefined || o.jusquALaFinDuProchainTour)) refuser('durationDays', ECHEANCE_UNIQUE.message);
-  if (o.psych && o.contexte !== 'psych') refuser('psych', '`psych` borne un `testMod` de contexte `psych`');
+  if (o.psychTypes && o.contexte !== 'psych') refuser('psychTypes', '`psychTypes` borne un `testMod` de contexte `psych`');
   if (o.domains && o.contexte !== 'incantation' && o.contexte !== 'dissipation') refuser('domains', '`domains` borne un `testMod` de contexte `incantation` ou `dissipation`');
   if (o.siVise && (o.contexte !== 'dissipation' || o.unite !== 'dr')) refuser('siVise', '`siVise` borne un `testMod` en DR de contexte `dissipation`');
   if (o.saufContexte && o.contexte) refuser('saufContexte', '`contexte` et `saufContexte` s’excluent');
@@ -719,14 +719,14 @@ export const ciblePsyExecutee = z.union([ciblePsyDeGroupe, ciblePsyIndividuelle]
 
 export const champsDePosePsy = {
   op: z.literal('beginPsych'),
-  type: ref(idDe('psychology', undefined, { nue: true })),
+  psychType: ref(idDe('psychology', undefined, { nue: true })),
   indice: formulaSchema.optional(),
   active: z.boolean().optional(),
 };
 
 export const metaDePosePsy = {
   op: { label: 'opération' },
-  type: { label: 'état psychologique', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } },
+  psychType: { label: 'état psychologique', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } },
   indice: { label: 'Indice', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
   active: { label: 'subi' },
 } as const;
@@ -735,7 +735,7 @@ export const sourceDeLaPosePsy = enumNomme({ caster: 'le lanceur' });
 
 export const posePsyExecutee = nommerChamps(z.strictObject({
   ...champsDePosePsy,
-  cible: ciblePsyExecutee.optional(),
+  target: ciblePsyExecutee.optional(),
   source: sourceDeLaPosePsy.optional(),
   sourceId: z.string().optional(),
   cause: ref('action').optional(),
@@ -746,7 +746,7 @@ export const posePsyExecutee = nommerChamps(z.strictObject({
   fromTest: z.boolean().optional(),
 }), {
   ...metaDePosePsy,
-  cible: { label: 'cible' },
+  target: { label: 'cible' },
   source: { label: 'causé par' },
   sourceId: { label: 'source de l’état', texte: { regime: 'technique', usage: 'identifiant de la source à l’exécution' } },
   cause: { label: 'action qui l’a causé' },
@@ -809,12 +809,12 @@ export const montantSansTirageSchema = nommerChamps(z.strictObject({ brass: form
  *  de toute la compagnie (`resoudreLePrix`). MyEdO/game#5468 */
 export const payeurSchema = enumNomme({ groupe: 'Groupe', heros: 'Héros', compagnie: 'Compagnie' });
 
-/** Des objets d'un prix : `count` unités du trapping `objet`, ou `enc` points d'Encombrement de la marchandise `fret`
+/** Des objets d'un prix : `count` unités du trapping `objet`, ou `enc` points d'Encombrement de la marchandise `cargo`
  *  pris au fret du lieu où se tient le groupe (`EtatDeJeu.fretDesLieux`). `docs/plans/2026-12-01-lieu-unique.md` § 7.4 ;
  *  Lustria 86 l.40 */
 export const objetsDuPrixSchema = listeSansCle(z.array(z.union([
   nommerChamps(z.strictObject({ objet: objetDonneSchema, count: z.number().int().min(1) }), { objet: { label: 'objet' }, count: { label: 'nombre' } }),
-  nommerChamps(z.strictObject({ fret: ref('cargo'), enc: z.number().int().min(1) }), { fret: { label: 'fret' }, enc: { label: 'Encombrement' } }),
+  nommerChamps(z.strictObject({ cargo: ref('cargo'), enc: z.number().int().min(1) }), { cargo: { label: 'fret' }, enc: { label: 'Encombrement' } }),
 ])).min(1));
 
 const metaDesChampsDuPrix = { montant: { label: 'montant' }, objets: { label: 'objets' }, payeur: { label: 'payeur' } } as const;
@@ -826,8 +826,8 @@ export type PrixSansTirage = z.output<typeof prixSchema>;
 export const executantSchema = nommerNoeud(nommerChamps(z.strictObject({ profil: ref('creature'), carriere: ref('career'), niveau: z.number().int().min(1).max(4) }), { profil: { label: 'profil' }, carriere: { label: 'carrière' }, niveau: { label: 'niveau' } }), { label: 'personne' });
 /** L'expert qu'un héros connaît (`Combatant.expertConnu`) : la personne (`executantSchema`), son nom, son sexe, et l'id du
  *  héros qu'elle est une fois engagée (`engage`) ; `trompeur`, le beau parleur. LDB 23 l.118, l.126 ; CRB 048 l.88 ; MyEdO/game#7489 */
-export const expertConnuSchema = nommerChamps(z.strictObject({ ...executantSchema.shape, nom: z.string().min(1), sexe: sexeSchema, engage: z.string().min(1).optional(), trompeur: z.literal(true).optional() }), {
-  ...metaDesChamps(executantSchema, { exigees: true }), nom: { label: 'nom', texte: { regime: 'designation' } }, sexe: { label: 'sexe' }, engage: { label: 'héros engagé', texte: { regime: 'technique' } }, trompeur: { label: 'beau parleur' },
+export const expertConnuSchema = nommerChamps(z.strictObject({ ...executantSchema.shape, nom: z.string().min(1), sex: sexeSchema, engage: z.string().min(1).optional(), trompeur: z.literal(true).optional() }), {
+  ...metaDesChamps(executantSchema, { exigees: true }), nom: { label: 'nom', texte: { regime: 'designation' } }, sex: { label: 'sexe' }, engage: { label: 'héros engagé', texte: { regime: 'technique' } }, trompeur: { label: 'beau parleur' },
 });
 export type ExpertConnu = z.output<typeof expertConnuSchema>;
 /** Le montant d'un prix lu sur l'Entreprise du héros qui le paie, ou sur l'établissement de la sorte `sorte` qu'il tient

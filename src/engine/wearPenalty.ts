@@ -23,7 +23,7 @@ type ModDeTest = Extract<OpPassive, { op: 'testMod' }>;
 
 type PenaliteDePort = NonNullable<GabaritDObjet['penalitesDePort']>[number];
 /** Une pénalité de port en vigueur : sa Compétence, son montant (≤ 0) dans son unité, la pièce qui la nomme. */
-export interface PenaliteEnVigueur { competence: PenaliteDePort['competence']; value: number; unite: 'pourcent' | 'dr'; label: string; src?: CodexTarget }
+export interface PenaliteEnVigueur { competence: PenaliteDePort['skill']; value: number; unite: 'pourcent' | 'dr'; label: string; src?: CodexTarget }
 
 /** Les réductions d'abord, le doublement ensuite. LDB 60 l.22, l.58 ; CRB 084 l.27, l.51 */
 const ORDRE_DES_MODULATIONS = ['reduitesDUnNiveau', 'doublees'] as const;
@@ -47,7 +47,7 @@ function penalitesDuType(piece: GabaritDObjet, cat: Catalogue): readonly Penalit
 function penalitesDeLaPiece(piece: GabaritDObjet, cat: Catalogue): readonly PenaliteDePort[] {
   const propres = piece.penalitesDePort ?? [];
   const ouvertes = visiereEstOuverte(piece, cat) ? resolveQualities(piece, cat).flatMap((r) => r.caps?.visiere?.penalitesDePort ?? []) : [];
-  return [...propres.filter((p) => !ouvertes.some((o) => o.competence.id === p.competence.id)), ...ouvertes];
+  return [...propres.filter((p) => !ouvertes.some((o) => o.skill.id === p.skill.id)), ...ouvertes];
 }
 
 /** Les pénalités de port en vigueur des armures ÉQUIPÉES de `c`, sous le cœur de `cat` : celles de chaque pièce, et une
@@ -65,11 +65,11 @@ export function penalitesEnVigueur(c: PorteurDePieces, cat: Catalogue = catalogu
     const modulations = caps.flatMap((c) => c.penalitesDePort ?? []);
     const levees = new Set<string>(caps.flatMap((c) => c.penalitesDePortLevees ?? []));
     const enVigueur = (penalites: readonly PenaliteDePort[]): PenaliteEnVigueur[] => penalites.flatMap((p) => {
-      if (levees.has(p.competence.id)) return []; // ADE II 04 l.143
+      if (levees.has(p.skill.id)) return []; // ADE II 04 l.143
       const unite = p.dr !== undefined || enDR ? 'dr' : 'pourcent';
-      const value = sousLArtisanat(p.dr ?? (enDR ? drDuPourcentage(p.valeur!) : p.valeur!), unite, modulations);
+      const value = sousLArtisanat(p.dr ?? (enDR ? drDuPourcentage(p.value!) : p.value!), unite, modulations);
       // La pièce portée nomme la ligne du jet ; une pièce sans fiche se nomme par son libellé.
-      return value ? [{ competence: p.competence, value, unite, label: piece.label, ...(piece.trappingId ? { src: { category: 'trappings', id: piece.trappingId } } : {}) }] : [];
+      return value ? [{ competence: p.skill, value, unite, label: piece.label, ...(piece.trappingId ? { src: { category: 'trappings', id: piece.trappingId } } : {}) }] : [];
     });
     out.push(...enVigueur(propres));
     for (const p of enVigueur(duGroupe)) {

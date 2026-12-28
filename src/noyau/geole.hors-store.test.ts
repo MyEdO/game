@@ -67,7 +67,7 @@ const CATALOGUE = catalogueAvec({
   'activities.json': [
     activite(LIBRE, { temps: { activites: 1 }, flow: ops({ op: 'delit', gravite: 'mineur' }) }),
     activite(OUVERTE, { temps: { activites: 1 }, flow: ops({ op: 'money', montant: { brass: 7 } }), enGeole: {} }),
-    activite(EVASION, { stake: [{ genre: 'reussite', titre: 'Réussite', effet: 'Libre.' }], stakeForm: 'descripteur', tests: [{ skill: { id: 'discretion' }, difficulty: 'intermediaire' }], resolver: 'evasion', enGeole: { seulement: true }, evasion: { table: { id: ISSUES }, tentativesMax: 3, difficultes: { mineur: 'facile', modere: 'intermediaire', grave: 'complexe', odieux: 'difficile' }, cibles: { mineur: 2, modere: 3, grave: 4, odieux: 6 } } }),
+    activite(EVASION, { stake: [{ genre: 'reussite', titre: 'Réussite', effet: 'Libre.' }], stakeForm: 'descripteur', tests: [{ skill: { id: 'discretion' }, difficulty: 'intermediaire' }], resolver: 'evasion', enGeole: { seulement: true }, evasion: { table: { id: ISSUES }, tentativesMax: 3, difficulties: { mineur: 'facile', modere: 'intermediaire', grave: 'complexe', odieux: 'difficile' }, drCible: { mineur: 2, modere: 3, grave: 4, odieux: 6 } } }),
     activite(AMENDE, { endeavours: 0, resolver: 'amende', enGeole: { seulement: true } }),
     activite(DELIT, { temps: { activites: 1 }, when: { kind: 'presenceDuGuet' }, refus: { texte: REFUS }, flow: { kind: 'test', test: { skill: { id: 'intimidation' }, difficulty: 'intermediaire' },
       reussite: ops({ op: 'delit', gravite: 'modere' }), echec: ops({ op: 'delit', gravite: 'modere', flagrant: true }) } }),
@@ -225,7 +225,7 @@ describe('le Guet renforcé (`renforcerLeGuet`)', () => {
     const vu = (renforce: boolean) => {
       const banc = monter({});
       if (renforce) jouer(banc, 'g1', { op: 'renforcerLeGuet' });
-      jouer(banc, 'g1', { op: 'tirageCommun', table: { id: PRESENCE }, cible: 'heros' } as never);
+      jouer(banc, 'g1', { op: 'tirageCommun', table: { id: PRESENCE }, target: 'heros' } as never);
       draineCascade(banc.getState, 50, poseSurDeNonTombe(1));
       return [toBrass(bourseOf(herosDe(banc, 'g1'))), Object.keys(banc.getState().guetRenforce)];
     };

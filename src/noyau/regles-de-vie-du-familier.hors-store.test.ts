@@ -77,7 +77,7 @@ describe('l’Encombrement doublé (VDM 13 l.501-505)', () => {
   });
 
   it('né de sa fiche du Bestiaire, sans maître : 10 au départ, au Mouvement 3 ; ce que l’auteur lui ajoute pèse double', () => {
-    const [seul, charge] = [{}, { 'grande-hache': { nombre: 1 } }].map((inventaire) => spawnEnemy({ ref: COMBAT }, 'pnj', undefined, sourceDeLaGraine, { inventaire }, cat));
+    const [seul, charge] = [{}, { 'grande-hache': { count: 1 } }].map((inventaire) => spawnEnemy({ ref: COMBAT }, 'pnj', undefined, sourceDeLaGraine, { inventaire }, cat));
     expect([totalEncumbrance(seul, cat), effectiveMovement(seul, cat)]).toEqual([10, 3]);
     expect(totalEncumbrance(charge, cat) - totalEncumbrance(seul, cat)).toBe(2 * itemsEncumbrance([objet('grande-hache')], cat));
   });

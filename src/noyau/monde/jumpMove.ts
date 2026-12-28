@@ -67,7 +67,7 @@ export function planJump(scene: Scene, takeoff: Pt, landing: Pt, movement: numbe
     : [{ type: 'fall', target: 'groupe', metres, to: sol.to }];
   // La réussite ne fait rien (on a déjà franchi, optimiste) ; l'échec déclenche `fall` dans le gouffre.
   const stake = combatStakeRef('saut-test', { values: { metres } }, cat);
-  const jete = { ...test, difficulty: difficulteDuSaut(test.difficulty, movement, cat), ...(requireSL ? { requireSL } : {}), stake };
+  const jete = { ...test, difficulty: difficulteDuSaut(test.difficulty, movement, cat), ...(requireSL ? { drRequis: requireSL } : {}), stake };
   return { kind: 'test', flow: testFlow<Effect>(jete, EMPTY_FLOW, flowFromEffects(chutes)) as Extract<Flow, { kind: 'test' }> };
 }
 

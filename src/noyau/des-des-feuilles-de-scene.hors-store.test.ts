@@ -61,7 +61,7 @@ describe('les dés d’une op du monde', () => {
     const [compagnie] = banc.getState().compagnies;
     const autre = combattantDeTest({ id: 'c', label: 'C', kind: 'heros' });
     banc.setState((s) => ({ compagnies: [...s.compagnies, { ...compagnie, id: 'autre', label: 'Autre', reserve: [{ heros: withBourseMoney(autre, fromBrass(50), idsDeTest), lieu: null }] }] } as never));
-    applyEffects(banc.getState, banc.setState, [{ type: 'ops', ops: [{ op: 'money', montant: { brass: { times: { of: D10, factor: -1 } } }, groupe: true }] } as Effect], undefined, undefined, { heroId: 'c' });
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', ops: [{ op: 'money', montant: { brass: { times: { of: D10, facteur: -1 } } }, groupe: true }] } as Effect], undefined, undefined, { heroId: 'c' });
     poser(banc, 6);
     const reserve = banc.getState().compagnies.find((c) => (c.id as string) === 'autre')!.reserve;
     expect([lus(banc, bourseBrass), reserve.map((r) => bourseBrass(r.heros))]).toEqual([[100, 100], [44]]);

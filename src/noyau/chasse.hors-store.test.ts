@@ -87,7 +87,7 @@ const [LARRONS, LIMIERS, PAYEURS] = ['larrons-de-fixture', 'limiers-de-fixture',
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const LIVRE = {
   'lieux-services.json': [{ id: TABLEAU, type: 'lieux-services', label: 'Panneau', affiche: true }, {
-    id: GUILDE, type: 'lieux-services', label: 'Guilde', quotaParNiveau: 1, niveaux: [{ cout: { montant: { brass: 0 }, payeur: 'heros' }, maison: 'fixture' }],
+    id: GUILDE, type: 'lieux-services', label: 'Guilde', quotaParNiveau: 1, niveaux: [{ price: { montant: { brass: 0 }, payeur: 'heros' }, maison: 'fixture' }],
     avisSous: { kind: 'etablissements', sortes: [GUILDE], min: 1, adhesion: 'membre' }, refusDesAvis: { texte: REFUS_DE_LA_GUILDE, maison: 'fixture' },
   }],
   'factions.json': [LARRONS, LIMIERS, PAYEURS].map((id) => ({ type: 'factions', id, label: id, source: SOURCE })),
@@ -227,7 +227,7 @@ describe('le mandat et son affiche', () => {
     const { banc, ids: [, limiers, payeurs] } = ouvrir(carteAPanneaux(B), [LARRONS, A, 'r1'], [LIMIERS, B, 'l1'], [PAYEURS, B, 'p1']);
     jouer(banc, 'r1', { op: 'delit', gravite: 'grave' }, { op: 'mandat', vivant: { brass: PRIME } });
     for (const c of [limiers, payeurs]) prendre(banc, c, B, 'r1');
-    for (const c of [limiers, payeurs]) expect(chasses(banc, c)).toMatchObject([{ mandat: { cible: 'r1', lieu: B }, montantAuSolde: PRIME }]);
+    for (const c of [limiers, payeurs]) expect(chasses(banc, c)).toMatchObject([{ mandat: { target: 'r1', lieu: B }, montantAuSolde: PRIME }]);
     expect(lieuxDeLaCible(banc.getState(), chasses(banc, limiers)[0])).toEqual([A]);
     relireLesConditionsDEtat(banc.getState, banc.setState);
     expect(chasses(banc, limiers), 'ouverte tant que court le mandat').toHaveLength(1);
@@ -239,7 +239,7 @@ describe('le mandat et son affiche', () => {
   it('se garde à la sauvegarde, avec la chasse', () => {
     const { banc } = traque({}, 'odieux');
     const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), DATE)), null, CATALOGUE);
-    expect(typeof lue === 'string' ? lue : (lue as { data: { objectives: unknown[] } }).data.objectives).toMatchObject([{ mandat: { cible: 'r1', lieu: B } }]);
+    expect(typeof lue === 'string' ? lue : (lue as { data: { objectives: unknown[] } }).data.objectives).toMatchObject([{ mandat: { target: 'r1', lieu: B } }]);
   });
 });
 
@@ -251,7 +251,7 @@ describe('la sommation', () => {
     jouerLeTour(banc);
     expect([jets, issues()]).toEqual([['intimidation', 'calme'], ['pris']]);
     expect(heros(banc, 'r1').casier).toEqual({ gravite: 'modere' });
-    expect(chasses(banc, limiers)).toMatchObject([{ montantAuSolde: PRIME, quand: { kind: 'position', lieu: { lieu: { id: B } } } }]);
+    expect(chasses(banc, limiers)).toMatchObject([{ montantAuSolde: PRIME, when: { kind: 'position', lieu: { lieu: { id: B } } } }]);
     expect(chasses(banc, limiers)[0]).not.toHaveProperty('mandat');
     banc.setState((s) => ecrireActeur(s, 'l1', (h) => withBourseMoney(h, fromBrass(0), idsDeTest)));
     relireLesConditionsDEtat(banc.getState, banc.setState);
@@ -270,7 +270,7 @@ describe('la sommation', () => {
     poserLesDes({ intimidation: [99], calme: [1], athletisme: [99, 1] });
     jouerLeTour(seme.banc);
     expect(seme.issues()).toEqual(['fuite']);
-    expect(chasses(seme.banc, seme.limiers)[0].mandat, 'la chasse continue').toEqual({ cible: 'r1', lieu: B });
+    expect(chasses(seme.banc, seme.limiers)[0].mandat, 'la chasse continue').toEqual({ target: 'r1', lieu: B });
   });
 
   it('perdue à charge lourde, il refuse et se battra ; il n’est plus sommé tant que sa compagnie est en lice', () => {
@@ -317,7 +317,7 @@ describe('la sommation', () => {
     prendre(banc, limiers, B, 'g1');
     placer(banc, limiers, A);
     remplirAuCombat(banc.getState, banc.setState, [limiers], [ID_DE_LA_COMPAGNIE_DU_GROUPE], new Set());
-    expect(chasses(banc, limiers).some((o) => o.mandat?.cible === 'g1')).toBe(!pris);
+    expect(chasses(banc, limiers).some((o) => o.mandat?.target === 'g1')).toBe(!pris);
     expect(heros(banc, 'g1').casier?.mandats?.length ?? 0).toBe(pris ? 0 : 1);
   });
 });
@@ -386,7 +386,7 @@ describe('la poursuite du recherché qui fuit (DSLF 104 l.17-19 ; LDB 15 l.88-10
   it('semé, chaque chasseur qui a continué seul a une occasion de le prendre (CRB 032 l.126)', () => {
     for (const [athletisme, issue] of [[[1, 99], 'pris'], [[99, 1, 1, 99], 'pris'], [[99, 1, 99, 1], 'fuite']] as const) {
       const { banc, chasseur, issues } = traqueDuGroupe('groupe');
-      const objectif = banc.getState().objectives.find((o) => o.mandat?.cible === 'r1')!.id;
+      const objectif = banc.getState().objectives.find((o) => o.mandat?.target === 'r1')!.id;
       poserLesDes({ athletisme: [...athletisme] });
       const verdict = { rejoints: false, fuyards: [], poursuivants: [], abandonnes: [{ id: 'r1', face: 'g1' }, { id: 'r1', face: 'g2' }] };
       jugerLaTraque(banc.getState, banc.setState, { verbe: 'jugerLaTraque', chasseur, objectif, verdict }, () => undefined);
@@ -440,7 +440,7 @@ describe('le recherché caché', () => {
     expect([[...jets], issues()]).toEqual([['ragot'], []]);
     jouerLeTour(banc);
     expect([issues(), lieux()]).toEqual([['piste'], [A]]);
-    const recit = () => banc.getState().objectives.find((o) => o.mandat)!.text;
+    const recit = () => banc.getState().objectives.find((o) => o.mandat)!.texte;
     expect(recit()).toContain('Se cache à');
     jouerLeTour(banc);
     expect(jets, 'plus rien à apprendre en B').toHaveLength(2);
@@ -478,7 +478,7 @@ describe('le recherché caché', () => {
         return l1;
       }));
       sort('flair', { op: 'testMod', amount: 40, skills: [{ id: 'pistage' }], contexte: 'pisteDeBlesse' } as GameOp);
-      sort('piste', { op: 'effetsDeclenches', effects: [{ trigger: 'onProieTrouvee', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'leverLEffetDurable', sort: { id: 'piste' } }] } } }] } as unknown as GameOp);
+      sort('piste', { op: 'effetsDeclenches', effects: [{ trigger: 'onProieTrouvee', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'leverLEffetDurable', spell: { id: 'piste' } }] } } }] } as unknown as GameOp);
       banc.setState((s) => ecrireActeur(s, 'r1', (h) => ({ ...h, wounds: { ...h.wounds, current: h.wounds.max - blessures } })));
       poserLesDes({ ragot: [1] });
       jouerLeTour(banc);
@@ -539,7 +539,7 @@ describe('le recherché caché', () => {
     const { banc } = ouvrir(carteAPanneaux(B));
     banc.getState().recruterLeHeros(engage('g1'));
     placer(banc, ID_DE_LA_COMPAGNIE_DU_GROUPE, A);
-    const levees = { [LARRONS]: { profil: 'troupe', label: 'Recherché', rythme: 1, plafond: 2, cachee: true, puis: [{ op: 'tirageCommun', table: { id: 'mandat-du-tribunal' }, cible: 'heros' }] } };
+    const levees = { [LARRONS]: { profil: 'troupe', label: 'Recherché', rythme: 1, plafond: 2, cachee: true, puis: [{ op: 'tirageCommun', table: { id: 'mandat-du-tribunal' }, target: 'heros' }] } };
     banc.setState((s) => ({ reglageDuTour: { ...s.reglageDuTour!, levees: levees as never } }));
     const entrees = capterLesEntrees(banc);
     jouer(banc, 'g1', { op: 'leverDesCompagnies', faction: { id: LARRONS }, count: 3 });
@@ -718,7 +718,7 @@ describe('au tour de campagne', () => {
       const { rencontres } = o.partie.etat().tourDeCampagne!;
       expect(rencontres.map((x) => ('camps' in x ? x.camps.flat() : []).sort())).toEqual([[larrons, limiers].sort()]);
       const derivee = partieDeLaRencontre(snapshotSave(o.partie.etat(), DATE));
-      expect(derivee.data.objectives, 'la chasse suit dans la partie de la rencontre').toMatchObject([{ mandat: { cible: 'r1', refus: true } }]);
+      expect(derivee.data.objectives, 'la chasse suit dans la partie de la rencontre').toMatchObject([{ mandat: { target: 'r1', refus: true } }]);
     });
   });
 
@@ -733,7 +733,7 @@ describe('au tour de campagne', () => {
         poserLesDes({ intimidation: [99], calme: [1] });
         expect(avecSesReprises(o, o.partie.rendreLaRencontre({ ...rapportDeLaRencontre(o.partie.etat(), issue), enfuis, journal: [] })).issue).toBe('appliquee');
         expect(issues(o)).toEqual(attendu);
-        expect(o.partie.etat().objectives.some((x) => x.mandat?.cible === 'r1')).toBe(attendu[1] === 'refus');
+        expect(o.partie.etat().objectives.some((x) => x.mandat?.target === 'r1')).toBe(attendu[1] === 'refus');
       });
     }
   });

@@ -152,7 +152,7 @@ const VEHICULES = [
     id: BATEAU, type: 'vehicles', label: 'Bateau de fixture', source: SOURCE_DE_FIXTURE,
     travel: { movement: 8, classes: [{ id: 'cabine-de-fixture', label: 'Cabine', brassPerKm: 5 }, { id: 'pont-de-fixture', label: 'Pont', brassPerKm: 2 }] },
     hull: { char: { endurance: 45, B: 60 }, bodyShape: 'vehicule', footprint: 2 }, voies: [{ voie: { id: 'fluvial' }, m: 8 }],
-    manoeuvre: 0, ship: { crew: 4, lengthM: 20 }, propulsions: [{ propulsion: { id: 'voile' }, m: 3, crew: 3, spec: 'chaland' }, { propulsion: { id: 'avirons' }, m: 3, crew: 4 }],
+    manoeuvre: 0, ship: { crew: 4, longueurM: 20 }, propulsions: [{ propulsion: { id: 'voile' }, m: 3, crew: 3, spec: 'chaland' }, { propulsion: { id: 'avirons' }, m: 3, crew: 4 }],
   },
   routier(COCHE, 'Coche de fixture', 1),
   routier(CARROSSE, 'Carrosse de fixture', 3),
@@ -1317,7 +1317,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
  *  LDB 66 l.12-16 */
 const AUBERGE_PAYANTE = etablissementDeTest('auberge-payante');
 const SOURCE_DES_PRIX = { book: 'livre-de-base', page: 302 } as const;
-const couchageAPrix = (id: 'commune' | 'chambre' | 'repas', brass: number) => ({ id, prix: { gold: 0, silver: 0, brass }, source: SOURCE_DES_PRIX });
+const couchageAPrix = (id: 'commune' | 'chambre' | 'repas', brass: number) => ({ id, price: { gold: 0, silver: 0, brass }, source: SOURCE_DES_PRIX });
 /** La chaîne X-Y de `carteDuChemin` (12 km), l'auberge payante au lieu `ou`, la compagnie de départ de la guilde en X
  *  sous les conquérants si `depart`. */
 const carteAAuberge = (ou: string, depart: boolean): WorldMap => {
@@ -2088,7 +2088,7 @@ describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEd
   it('ce que portaient la compagnie dissoute et son mort échoue à la clôture, chacun dit par son nom (MyEdO/game#7128)', () => {
     const o = lancerSur(carteDesRefuges());
     const videe = poser(o, 'Ligue', 'l1', E, LIGUE);
-    const porte = (id: string, porteur: object) => ({ id, titre: id, text: id, porteur });
+    const porte = (id: string, porteur: object) => ({ id, titre: id, texte: id, porteur });
     const r = tues(rouverteChangee(o, (data) => ({ ...data, objectives: [porte('du-mort', { heros: 'l1' }), porte('de-la-ligue', { compagnie: videe })] as never }), JEU), ['l1'], JEU);
     try {
       const nom = nomDe(membre(r, 'l1'));
@@ -2730,7 +2730,7 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       auSiege(o, 'ordonner', [h, { verbe: 'tenir' }]);
       expect(o.partie.etat().tourDeCampagne!.ordres[h]).toEqual({ verbe: 'tenir' });
       for (const fenetre of ['carteDuMonde', 'ecranDuLieu']) auSiege(o, 'fenetreFermer', [fenetre]);
-      o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'interlude', weeks: 1 } } });
+      o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'interlude', semaines: 1 } } });
       expect(o.partie.etat().interlude, 'l’interlude ouvert').not.toBeNull();
       expect(refusAuSiege(o, 'ordonner', [h, { verbe: 'tenir' }])).toEqual({ motif: 'mainTenue' });
       expect(refusAuSiege(o, 'resoudreLeTour')).toEqual({ motif: 'mainTenue' });
@@ -2887,7 +2887,7 @@ describe('les modes de voyage des compagnies (MyEdO/game#5894 ; plan § 3.18 ; L
     const sceneDe = (id: string) => scenes.find((x) => x.id === id);
     const avecLeBillet = (suite: readonly string[]): WorldMap => {
       const carte = carteAuxModes(12, ['pied', COCHE]);
-      const billet = { prix: { [`place-de-${COCHE}`]: 10 }, ...(suite.length ? { suite } : {}), maison: 'fixture' };
+      const billet = { price: { [`place-de-${COCHE}`]: 10 }, ...(suite.length ? { suite } : {}), maison: 'fixture' };
       return { ...carte, routes: carte.routes.map((r) => ({ ...r, billets: { [COCHE]: billet } as never })) };
     };
     expect(refusDuReglageDuTour(REGLAGE, { worldMap: avecLeBillet(['route-suivante']), profilsDeCompagnie: {} }, sceneDe), 'billet à suite')
@@ -3097,7 +3097,7 @@ const carteDeLAmbition = (ambitionId: string | undefined, profil = 'conquerants'
 const deGroupe = (id: string, etapes: Ambition['etapes']): Ambition => ({ id, titre: `Ambition ${id}`, desc: `Ambition ${id}.`, sorte: { id: 'ambition-de-groupe-longue' }, etapes });
 /** Une étape `id` qui ne se solde pas, à la conduite `conduite`. */
 const etape = (id: string, conduite?: Ambition['etapes'][number]['conduite']): Ambition['etapes'][number] =>
-  ({ id, desc: `Étape ${id}.`, quand: { kind: 'flag', expr: 'jamais' }, ...(conduite ? { conduite } : {}) });
+  ({ id, desc: `Étape ${id}.`, when: { kind: 'flag', expr: 'jamais' }, ...(conduite ? { conduite } : {}) });
 /** La partie lancée sur la carte `worldMap` sous le jeu `jeuOuvert`, son narratif portant les Ambitions `ambitions`. */
 function lancerAuNarratif(worldMap: WorldMap, ambitions: readonly Ambition[], jeuOuvert: JeuOuvert = JEU): PartieAuGroupe {
   const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
@@ -3134,7 +3134,7 @@ describe('l’Ambition de groupe d’une compagnie de l’IA fixe son but (MyEdO
 
   it('deux étapes de même but, à cibles C puis B : la première soldée en marche, le motif gardé suit B', () => {
     const o = lancerAuNarratif(carteDeLAmbition('deux-lieux'), [deGroupe('deux-lieux', [
-      { ...etape('vers-c', { but: 'conquerir', lieu: { id: C } }), quand: { kind: 'position', lieu: { lieu: { id: D } } } },
+      { ...etape('vers-c', { but: 'conquerir', lieu: { id: C } }), when: { kind: 'position', lieu: { lieu: { id: D } } } },
       etape('vers-b', { but: 'conquerir', lieu: { id: B } }),
     ])]);
     try {
@@ -3176,7 +3176,7 @@ describe('un objectif en cours d’une compagnie de l’IA fixe son but (MyEdO/g
       const ligue = laLigue(o);
       const s = o.partie.etat();
       expect(ordreDeLIA(s, ligue), 'sans objectif, son profil : explorer le site le plus proche').toEqual({ ordre: marche(3, D), motif: vise('explorer', C) });
-      const objectif = { id: 'reprendre', titre: 'L’idole', text: 'Reprendre l’idole.', porteur: { compagnie: ligue as never }, quand: GRIEF_DETENU };
+      const objectif = { id: 'reprendre', titre: 'L’idole', texte: 'Reprendre l’idole.', porteur: { compagnie: ligue as never }, when: GRIEF_DETENU };
       expect(ordreDeLIA({ ...s, objectives: [...s.objectives, objectif] }, ligue), 'A, que lèse la prise, plutôt que C').toEqual({ ordre: marche(3, D), motif: vise('explorer', A) });
     } finally {
       o.partie.fermer();
@@ -3202,7 +3202,7 @@ describe('un objectif en cours d’une compagnie de l’IA fixe son but (MyEdO/g
   });
 
   it('une Ambition à deux étapes : l’étape en cours, à sa conduite, fixe le but ; la suivante, d’un objet grevé, ne pèse pas', () => {
-    const ambition = deGroupe('reprendre', [etape('e1', { but: 'conquerir', lieu: { id: A } }), { id: 'e2', desc: 'Étape e2.', quand: GRIEF_DETENU }]);
+    const ambition = deGroupe('reprendre', [etape('e1', { but: 'conquerir', lieu: { id: A } }), { id: 'e2', desc: 'Étape e2.', when: GRIEF_DETENU }]);
     const o = lancerAuNarratif(carteDeLAmbition('reprendre', 'marchands', { [C]: JALOUSE }, [A, C]), [ambition], jeuAuxProfils({ marchands: MARCHANDS }));
     try {
       const ligue = laLigue(o);
@@ -3221,7 +3221,7 @@ describe('un objectif de position d’une compagnie de l’IA la fait tenir son 
       const ligue = laLigue(o);
       const s = o.partie.etat();
       expect(ordreDeLIA(s, ligue), 'sans objectif, rien à commercer ni explorer').toEqual({ ordre: { verbe: 'tenir' } });
-      const objectif = { id: 'tenir-c', titre: 'C', text: 'Tenir C.', porteur: { compagnie: ligue as never }, quand: { kind: 'position', lieu: { lieu: { id: C as never } } } } as const;
+      const objectif = { id: 'tenir-c', titre: 'C', texte: 'Tenir C.', porteur: { compagnie: ligue as never }, when: { kind: 'position', lieu: { lieu: { id: C as never } } } } as const;
       const avecLObjectif = { ...s, objectives: [...s.objectives, objectif] };
       expect(ordreDeLIA(avecLObjectif, ligue), 'vers C').toEqual({ ordre: marche(3, D), motif: vise('defendre', C) });
       const enC = { ...avecLObjectif, compagnies: avecLObjectif.compagnies.map((c) => (c.id === ligue ? { ...c, position: { lieu: C as never } } : c)) };

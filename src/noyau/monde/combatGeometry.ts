@@ -517,7 +517,7 @@ export function entreDansLaZone(scene: Scene, rect: { x: number; y: number; z?: 
  *  - résolveur d'aire des munitions (`combatArea` : terre = rayon métrique, applique le pipeline d'arme) ;
  *  - souffle de zone (`zoneBlast`, effets/ : applique des `GameOp[]` via `applyOps`) ;
  *  - manœuvres de créature (`resolveManeuver`, combatManeuvers : Souffle/Hurlement, applique `TriggeredEffect`) ;
- *  - effets DÉCLENCHÉS d'aire (`TriggeredEffect.on = {near, radiusMeters}`, triggeredEffects : tout
+ *  - effets DÉCLENCHÉS d'aire (`TriggeredEffect.on = {near, radiusM}`, triggeredEffects : tout
  *    Trait/Talent/Atout/État qui pose une zone SOURCE-AGNOSTIQUE → `GameOp[]` à chaque cible).
  * Le tri par distance sert le plafond « N plus proches » (Tir de zone) ; les autres applicateurs sont
  * insensibles à l'ordre (effet indépendant par cible). `dist` (défaut : du centre au corps du combattant, `distanceAuSol`,

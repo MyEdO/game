@@ -22,7 +22,7 @@ export const feuilleDOps = (on: 'target' | 'caster', ...liste: object[]) => ({ k
 export const enSequence = (...etapes: object[]) => ({ kind: 'sequence', etapes });
 /** Un Sort de NI 2, à une cible, de 3 Rounds. */
 export const sortEnCombat = (nom: string, effects: object, champs: object = {}): EntreeVivante<SpellData> => sortDeTest(nom, {
-  cn: 2, range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, effects, ...champs,
+  cn: 2, range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, effects, ...champs,
 } as Partial<SpellData>);
 
 /** Un lanceur de `sorts` (Langue 85, Bonus de Force Mentale 4) et une cible à 6 m, en combat. */

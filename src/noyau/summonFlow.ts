@@ -204,14 +204,14 @@ function appele(get: Get, caster: Combatant, summon: Invocation, opts: SummonOpt
 
 /** Les Traits que `summon` ajoute à ses créatures, leur Indice au DR de l'incantation. LDB 47 l.420 */
 const traitsAjoutes = (get: Get, caster: Combatant, summon: Invocation, opts: SummonOpts) =>
-  (summon.addTraits ?? []).flatMap(({ indicePerSL, ...trait }) => posesOctroyees({ trait, indicePerSL }, caster, [], opts, get().catalogue));
+  (summon.addTraits ?? []).flatMap(({ indiceParDR, ...trait }) => posesOctroyees({ trait, indiceParDR }, caster, [], opts, get().catalogue));
 
 /** Combien répondent à `summon`, les gens d'un poste moins nombreux de tous ceux qui n'y répondent pas (`sourdsALAppel`). DSLF 060 l.49 */
 function effectifAppele(get: Get, caster: Combatant, summon: Invocation, opts: SummonOpts): number {
   const poste = 'poste' in summon ? summon.poste : undefined;
   const bien = bienDuPoste(get, caster, summon);
   const manque = poste ? (bien ? sourdsALAppel(get(), bien, poste.id) : Infinity) : 0;
-  const parDR = summon.countPerSL && { ...summon.countPerSL, amount: valeurAuDR(summon.countPerSL.amount, caster, opts, get().catalogue) };
+  const parDR = summon.countParDR && { ...summon.countParDR, amount: valeurAuDR(summon.countParDR.amount, caster, opts, get().catalogue) };
   return Math.max(0, valeurDeLInvocation(get, caster, summon.count, opts) + slBonus(opts, parDR) - manque);
 }
 
@@ -245,7 +245,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
   const [feu] = borne?.autour === 'feu' ? feuxDuDecor(scene, discTiles(lieu.centre, 1, lieu.centre.z, echelleDe(scene)), true, cat) : [];
   if (borne?.autour === 'feu' && !feu) return personne(entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase', ...echelleDuFait(scene) }));
   const kind = kindDeLInvoque(caster, summon.camp);
-  const caracteristiquesFixees = Object.fromEntries(Object.entries(summon.caracteristiques ?? {}).map(([k, f]) => [k, valeurSansTirage(f, caster, cat)]));
+  const caracteristiquesFixees = Object.fromEntries(Object.entries(summon.characteristics ?? {}).map(([k, f]) => [k, valeurSansTirage(f, caster, cat)]));
   const ajoutes = traitsAjoutes(get, caster, summon, opts);
   const invoquer = (i: number): Combatant => {
     const revient = i === 0 ? defunt : undefined;
@@ -255,7 +255,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
     c.kind = kind;
     if (summon.conduite === 'soi') c.aiControlled = true;
     if (summon.size) c.size = summon.size;
-    if (summon.mouvement) c.movement = effectiveMovement(caster, cat);
+    if (summon.movement) c.movement = effectiveMovement(caster, cat);
     for (const t of traits) grantTrait(c, t, undefined, cat);
     if ('blessures' in summon && summon.blessures !== undefined) c.wounds.current = Math.min(c.wounds.max, summon.blessures);
     if (summon.envers) c.psychState = [...(c.psychState ?? []), { type: summon.envers.id, cible: ciblePsy.individu(caster.id), active: true }];

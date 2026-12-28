@@ -36,11 +36,11 @@ function livre(lettre: 'A' | 'B' | 'C'): Catalogue {
   return catalogueDeTest({
     'actions.json': actions,
     'etats.json': [
-      { ...ETAT, id: 'hemorragique', label: 'Hémorragique', retireParSoins: { libelle: 'Arrêter l’Hémorragie du témoin', difficulty: 'intermediaire' }, ...(a ? {} : { lockedUntil: { kind: 'has', who: 'target', what: 'group', ref: { id: 'nain' } } }) },
+      { ...ETAT, id: 'hemorragique', label: 'Hémorragique', retireParSoins: { label: 'Arrêter l’Hémorragie du témoin', difficulty: 'intermediaire' }, ...(a ? {} : { lockedUntil: { kind: 'has', who: 'target', what: 'group', ref: { id: 'nain' } } }) },
       { ...ETAT, id: 'munition-logee', label: 'Munition logée' },
     ],
     'skills.json': [{ id: 'guerison', type: 'skills', label: 'Guérison', characteristic: 'intelligence', acces: a ? 'base' : 'avancee', source: SOURCE }],
-    'spells.json': [{ id: SORT, type: 'spells', label: `Sort ${lettre}`, family: 'mineure', ecole: 'Magie mineure', subType: null, cn: null, range: null, target: null, duration: null, desc: 'Sort du témoin.', source: SOURCE }],
+    'spells.json': [{ id: SORT, type: 'spells', label: `Sort ${lettre}`, famille: 'mineure', ecole: 'Magie mineure', subType: null, cn: null, range: null, target: null, duration: null, desc: 'Sort du témoin.', source: SOURCE }],
     'traits.json': [
       { id: FRENESIE, type: 'traits', label: 'Frénésie du témoin', capabilities: { frenzyCapable: a }, source: SOURCE },
       ...MARINS.map((id, index): NonNullable<LivreDeTest['traits.json']>[number] => ({

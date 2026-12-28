@@ -645,6 +645,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'couchage'
   | 'coucher'
   | 'coup'
+  | 'count'
   | 'coupable'
   | 'coups'
   | 'courant'
@@ -808,6 +809,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'editeur'
   | 'effacement'
   | 'effet'
+  | 'effects'
   | 'effets'
   | 'egalite'
   | 'elevation'
@@ -1844,6 +1846,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'vote'
   | 'voyage'
   | 'vue'
+  | 'who'
   | 'zero'
   | 'zone';
 /** Une clé de libellé, ses segments joints par des tirets. */

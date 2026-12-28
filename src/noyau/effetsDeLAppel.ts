@@ -307,7 +307,7 @@ function renduDeLaPriere(cat: Catalogue): { rendu: RenduDef; couleur: string } {
 export function renduDuSort(id: string, lanceur: Combatant | undefined, cat: Catalogue, lance?: string): { rendu: RenduDef; couleur: string } {
   const sort = entreeDe('spells', id, cat);
   if (sort && castInfoIsPrayer(sort)) return renduDeLaPriere(cat);
-  const domaine = lance ?? (sort && lanceur ? domaineDuLancement(lanceur, sort, cat) : sort?.domainId?.id);
+  const domaine = lance ?? (sort && lanceur ? domaineDuLancement(lanceur, sort, cat) : sort?.domain?.id);
   return renduDuDomaine(entreeDe('domains', domaine, cat), cat);
 }
 
@@ -414,7 +414,7 @@ export interface ZoneQuiDure {
 function renduDeLaZoneQuiDure(z: BattleZone, cat: Catalogue): { rendu: RenduDef; couleur: string } | null {
   if (z.rendu) return renduDeLaZone({ rendu: z.rendu.id }, undefined, cat);
   if (z.source?.kind !== 'sort') return null;
-  return z.domainId ? renduDuDomaine(entreeDe('domains', z.domainId.id, cat), cat) : renduDuSort(z.source.id, undefined, cat);
+  return z.domain ? renduDuDomaine(entreeDe('domains', z.domain.id, cat), cat) : renduDuSort(z.source.id, undefined, cat);
 }
 
 /** La case des cases `cases` la plus proche de leur barycentre. */

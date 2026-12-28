@@ -5,7 +5,7 @@ import { parserSousCatalogue } from '../catalogue/references';
 
 const LIVRE = 'livre-de-l-adresse-de-test';
 const CATALOGUE_AVEC_LIVRE = catalogueDeTest({
-  'books.json': [{ id: LIVRE, type: 'books', label: 'Livre de l’adresse de test', abbr: 'LAT', language: null, folder: null }],
+  'books.json': [{ id: LIVRE, type: 'books', label: 'Livre de l’adresse de test', abbr: 'LAT', langue: null, folder: null }],
 });
 const CATALOGUE_SANS_LIVRE = catalogueDeTest({});
 const ADRESSE = adresseDeTest(LIVRE);

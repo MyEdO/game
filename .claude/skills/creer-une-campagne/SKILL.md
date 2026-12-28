@@ -81,7 +81,7 @@ valide ; un bloc mal formé fait échouer `parseProject`.
   `{ trappingId, side, crewIds?, ammo?, ammoUid? … }` (`AuthoredShipPoste`, `src/engine/types.ts`),
   hydratée au spawn par `hydratePoste` (`src/engine/items/postes.ts`), qui lève sur un `trappingId` inconnu.
   `projets/jeu-de-role/suites/bundled-projects.test.ts` contrôle l'équipage exposé (chaque `crewIds` de la coque = une
-  entité de la scène), les améliorations (catalogue naval) et le coffre (`ammo` en munitions de quantité
+  entité de la scène), les améliorations (catalogue naval) et le coffre (`munitions` en munitions de quantité
   non nulle, `ammoUid` dans le coffre) ; rien ne contrôle qu'un `trappingId` de poste désigne une pièce
   POSABLE (sous-type `armes-de-siege`, Compendium → Objets, armes de siège) : le vérifier à l'écriture.
 - **Navire de campagne = Effect `setVessel`** (`vehicleId`, PV, moral) : une coque spawnée dont
@@ -90,7 +90,7 @@ valide ; un bloc mal formé fait échouer `parseProject`.
 - **`saboteurDR`/sabotage s'authore SUR l'entité-coque**, effet de COMBAT seulement (`voyageEnMer/` et
   le Test d'équipage ne lisent aucun `GameOp`) ; un `ambush` de route MER ne se déclenche que sur
   poursuite RNG perdue.
-- **JAMAIS de note technique dans un texte joueur** : `node.text` et dialogues sont rendus VERBATIM — ni
+- **JAMAIS de note technique dans un texte joueur** : `node.desc` et dialogues sont rendus VERBATIM — ni
   identifiant de code, ni tag d'auteur, ni citation RAW (garde de jargon de `bundled-projects.test.ts`).
 
 Renvois : `docs/campagne-effects.md` (Effects de scène, `npm run docs:effects`) · `docs/map-authoring.md`

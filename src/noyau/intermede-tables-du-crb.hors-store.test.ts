@@ -178,8 +178,8 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
   });
 
   it('achat au choix : offert au seul porteur qui peut le payer, décidé par lui ; oui = bourse débitée et bonus d’Activité sous sa rangée (LDB 22 l.99)', () => {
-    const r = rangee(LDB, (x) => x.consequence?.kind === 'choix' && x.consequence.options[0].prix?.payeur === 'heros' && opsDuFlux(x).some((o) => o.op === 'modificateurDActivite' && !o.classes));
-    const prix = ((r.consequence as Extract<Noeud, { kind: 'choix' }>).options[0].prix!.montant as { brass: number }).brass;
+    const r = rangee(LDB, (x) => x.consequence?.kind === 'choix' && x.consequence.options[0].price?.payeur === 'heros' && opsDuFlux(x).some((o) => o.op === 'modificateurDActivite' && !o.classes));
+    const prix = ((r.consequence as Extract<Noeud, { kind: 'choix' }>).options[0].price!.montant as { brass: number }).brass;
     const bonus = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'modificateurDActivite' }> => o.op === 'modificateurDActivite')!;
     const deciseurs: (string | undefined)[] = [];
     const { s, h } = intermede([heros('Q', '4e'), heros('P', '4e', 'soldat', 0)], { [ev('Q')]: jetDe(r), [ev('P')]: jetDe(r) }, (e) => { deciseurs.push(e.actorId); return 'oui'; });
@@ -225,10 +225,10 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
   it('allié disculpé : une Faveur due AU porteur, au Niveau de la donnée (CRB 047 l.85, LDB 22 l.12)', () => {
     for (const [table, modele, autre] of [[PERSONNAGE, '5e', REG], [LDB, '4e', undefined]] as const) {
       const r = rangee(table, (x) => licenceDe(x) !== undefined);
-      const niveau = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'faveurAcquise' }> => o.op === 'faveurAcquise')!.level;
+      const niveau = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'faveurAcquise' }> => o.op === 'faveurAcquise')!.niveau;
       const des: Record<string, number> = { [ev('A')]: jetDe(r), [ev('B')]: calme(table), ...(autre ? { [autre]: calme(REGIONAUX) } : {}) };
       const { s } = intermede([heros('A', modele), heros('B', modele)], des, () => 'oui');
-      expect((s().favors ?? []).map((f) => [f.heroId, f.level, f.sens, f.owedTo]), table).toEqual([['A', niveau, 'acquise', r.label]]);
+      expect((s().favors ?? []).map((f) => [f.heroId, f.niveau, f.sens, f.owedTo]), table).toEqual([['A', niveau, 'acquise', r.label]]);
     }
   });
 
@@ -319,7 +319,7 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
     const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'modificateurDActivite' && o.pctDuTuteur !== undefined));
     const o = opDe(r, 'modificateurDActivite')!;
     const { s } = unHeros5e(r);
-    expect(pctDuTuteur(s(), 'A', o.activites![0], { skill: o.competences![0] })).toBe(o.pctDuTuteur);
+    expect(pctDuTuteur(s(), 'A', o.activites![0], { skill: o.skills![0] })).toBe(o.pctDuTuteur);
     expect(pctDuTuteur(s(), 'A', o.activites![0], { skill: 'charme' })).toBe(0);
     expect(pctDuTuteur(s(), 'A', o.activites![0], { talent: o.talents![0] })).toBe(o.pctDuTuteur);
   });
@@ -368,8 +368,8 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
   });
 
   it('+DR de Domaine à l’Incantation et à la Focalisation pendant la prochaine aventure (CRB 046 l.17)', () => {
-    const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'skillDRBonus' && 'domaine' in o && o.domaine !== undefined));
-    const attendus = r.ops.flatMap((o) => (o.op === 'skillDRBonus' && 'domaine' in o && o.domaine ? [{ skill: o.skill, bonus: o.bonus, domaine: o.domaine.id }] : []));
+    const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'skillDRBonus' && 'domain' in o && o.domain !== undefined));
+    const attendus = r.ops.flatMap((o) => (o.op === 'skillDRBonus' && 'domain' in o && o.domain ? [{ skill: o.skill, bonus: o.bonus, domaine: o.domain.id }] : []));
     const effets = aLaCloture(r, (e) => e.drBonus);
     expect(effets.flatMap((e) => e.drBonus!)).toEqual(attendus);
     expect(effets.map((e) => e.duration)).toEqual(attendus.map(() => ({ scale: 'adventure' })));

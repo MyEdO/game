@@ -91,7 +91,7 @@ const saturationEffect = nommerChamps(z.strictObject({
 
   levelsPerMonth: z.number().optional(),
 
-  levels: z.number().optional(),
+  niveaux: z.number().optional(),
 
   viaGrandVortex: z.boolean().optional(),
 
@@ -104,7 +104,7 @@ const saturationEffect = nommerChamps(z.strictObject({
 }), {
   levelsPerYear: { label: 'niveaux par an' },
   levelsPerMonth: { label: 'niveaux par mois' },
-  levels: { label: 'niveaux' },
+  niveaux: { label: 'niveaux' },
   viaGrandVortex: { label: 'par le Grand Vortex' },
   blocksPropagation: { label: 'propagation bloquée' },
   preventsJonctionSaturee: { label: 'jonction saturée empêchée' },
@@ -141,7 +141,7 @@ const tableArcanique = tableTiree(
     ...plageSchema.shape,
     label: z.string(),
 
-    domainIds: refs('domain', { min: 1 }).optional(),
+    domains: refs('domain', { min: 1 }).optional(),
 
     chaosMagic: z.boolean().optional(),
 
@@ -149,7 +149,7 @@ const tableArcanique = tableTiree(
   }), {
     ...metaDesChamps(plageSchema, { exigees: true }),
     label: { label: 'libellé' },
-    domainIds: { label: 'domaines' },
+    domains: { label: 'domaines' },
     chaosMagic: { label: 'magie du Chaos' },
     maison: { label: 'arbitrage maison' },
   }),
@@ -168,7 +168,7 @@ const doc = document(
       id: z.string(),
       label: z.string(),
       /** Rang du palier (1 = Basse … 5 = Corrompue) — l'ORDRE est une donnée, pas l'index du tableau. */
-      order: z.number(),
+      ordre: z.number(),
       gatedByRule: ref('regleOptionnelle').optional(),
 
       effectsMin: z.number(),
@@ -180,7 +180,7 @@ const doc = document(
     }), PROSE), {
       id: { label: 'identifiant' },
       label: { label: 'libellé' },
-      order: { label: 'ordre' },
+      ordre: { label: 'ordre' },
       gatedByRule: { label: 'règle optionnelle requise', hint: 'Présente : le palier ne joue que si cette règle optionnelle est active' },
       effectsMin: { label: 'nombre minimal d’effets' },
       effectsMax: { label: 'nombre maximal d’effets' },
@@ -196,9 +196,9 @@ const doc = document(
     nommerChamps(z.strictObject({
       id: z.string(),
       /** Domaine porté par le Vent. */
-      domainId: ref('domain'),
-      /** Nom du Vent tel qu'imprimé (`DomainData.wind`). */
-      wind: z.string(),
+      domain: ref('domain'),
+      /** Nom du Vent tel qu'imprimé (`DomainData.ventDeMagie`). */
+      ventDeMagie: z.string(),
 
       environments: z.array(z.string()).min(1),
 
@@ -208,8 +208,8 @@ const doc = document(
       source: sourceRefSchema,
     }), {
       id: { label: 'identifiant' },
-      domainId: { label: 'domaine' },
-      wind: { label: 'Vent' },
+      domain: { label: 'domaine' },
+      ventDeMagie: { label: 'Vent' },
       environments: { label: 'environnements' },
       effects: { label: 'effets' },
       surnoms: { label: 'surnoms' },
@@ -224,7 +224,7 @@ const doc = document(
       kind: phenomenonKindSchema,
       gatedByRule: ref('regleOptionnelle').optional(),
       /** Mètres autour de la case où il se dresse. TT 11 l.444 */
-      rayon: formuleSansTirageSchema.optional(),
+      radiusM: formuleSansTirageSchema.optional(),
       testMods: z.array(testMod).optional(),
       /** VDM 14 l.353. */
       niMods: z.array(castingNumberModSchema).optional(),
@@ -278,7 +278,7 @@ const doc = document(
       kind: { label: 'type' },
       gatedByRule: { label: 'règle optionnelle requise', hint: 'Présente : le phénomène ne joue que si cette règle optionnelle est active' },
       testMods: { label: 'modificateurs de Test' },
-      rayon: { label: 'rayon (m)', hint: 'Vide : tout le lieu' },
+      radiusM: { label: 'rayon (m)', hint: 'Vide : tout le lieu' },
       niMods: { label: 'modificateurs du NI' },
       chiffres: { label: 'chiffres du dé', hint: 'Ce que coûtent certains résultats d’un Test d’Incantation ou de Focalisation' },
       saturation: { label: 'saturation' },

@@ -142,7 +142,7 @@ function mesurerLesSorts(N: number, essais: readonly string[]): void {
   console.log('| Voie | Niveau | Avec magie-vdm-incantation | Sans |\n|---|---|---|---|');
   const base = composerLeJeu(JEU_DU_ROGUELITE.composition);
   for (const { p, dieu, spec } of voies) {
-    for (const { level: niveau } of levelsForCareer(p.id, base).filter((l) => l.level >= p.niveau)) {
+    for (const { niveau: niveau } of levelsForCareer(p.id, base).filter((l) => l.niveau >= p.niveau)) {
       const cases = [true, false].map((vdm) => {
         const cat = composerLeJeu({ ...JEU_DU_ROGUELITE.composition, regles: { ...JEU_DU_ROGUELITE.composition.regles, 'magie-vdm-incantation': vdm } });
         const par = new Map<string, Lancers>();
@@ -150,7 +150,7 @@ function mesurerLesSorts(N: number, essais: readonly string[]): void {
           const e = nouvellePartie(7000 + i * 10);
           poserLaBourse(e, 1e6); poserLesTrophees(e, 99); while (!ameliorer(e, 'salle'));
           const h = lanceur(e, p, niveau, dieu, essais);
-          const groupe = [h.c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, Math.min(niveau, ...levelsForCareer(c, base).slice(-1).map((l) => l.level)), e.etat.forgerUnId, sourceDeLaGraine))];
+          const groupe = [h.c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, Math.min(niveau, ...levelsForCareer(c, base).slice(-1).map((l) => l.niveau)), e.etat.forgerUnId, sourceDeLaGraine))];
           const { ennemis, lieu } = RENCONTRES[i % RENCONTRES.length];
           compter(h.c.id, groupe, ennemis, 9000 + i, lieu, cat, par);
         }

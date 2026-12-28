@@ -53,7 +53,7 @@ export const LIBELLE_AU_LABEL = { champs: ['label'] } as const satisfies Libelle
 export const SOURCES_DE_SPECS = {
   weaponGroupsMelee: { univers: 'weaponGroups.json?combat=melee', libelle: LIBELLE_AU_LABEL },
   weaponGroupsRanged: { univers: 'weaponGroups.json?combat=distance', libelle: LIBELLE_AU_LABEL },
-  winds: { univers: 'domains.json', pool: 'domains.json?wind', sauf: 'domains.json?plafondDeFocalisation', libelle: { champs: ['wind', 'label'] } },
+  winds: { univers: 'domains.json', pool: 'domains.json?ventDeMagie', sauf: 'domains.json?plafondDeFocalisation', libelle: { champs: ['ventDeMagie', 'label'] } },
   cultBlessings: { univers: 'gods.json', pool: 'gods.json?blessings', libelle: LIBELLE_AU_LABEL },
   cultMiracles: { univers: 'gods.json', pool: 'gods.json?miracles|prieresAuChoix', libelle: LIBELLE_AU_LABEL },
   cultChaos: { univers: 'gods.json', pool: 'gods.json?chaosSpells', libelle: LIBELLE_AU_LABEL },
@@ -81,7 +81,7 @@ export const SOURCES_DE_SPECS = {
   lieuxDeLaCarte: { lieuxDeLaCarte: true },
   groupesDAppartenance: { univers: cleFiltree('groups.json', CIBLE_D_APPARTENANCE), libelle: LIBELLE_AU_LABEL },
   creatures: { univers: 'creatures.json', pool: 'creatures.json?harvest', libelle: LIBELLE_AU_LABEL },
-  difficulties: { univers: 'vocabulaire:difficultes', libelle: { vocabulaire: 'difficultes' } },
+  difficulties: { univers: 'vocabulaire:difficulties', libelle: { vocabulaire: 'difficulties' } },
 } as const satisfies Record<SpecsSource, SourceDeSpecs>;
 
 /** Les sources dont l'univers est un espace du catalogue. */

@@ -26,7 +26,7 @@ export function porteurDObjetDeCampagne(idNeuf: FabriqueDId, apparence: string, 
   const objet = objetDeCampagne(proprietes, cat);
   const narratif = { ...emptyNarratif(), objets: [objet] };
   const resolveTrapping = objetDuNarratif(narratif, cat);
-  const item = itemFromGive({ trappingId: objet.id, apparence: { id: apparence } }, idNeuf, undefined, resolveTrapping);
+  const item = itemFromGive({ trappingId: objet.id, appearance: { id: apparence } }, idNeuf, undefined, resolveTrapping);
   const hero = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Porteur de campagne', seed: 3 });
   hero.items = [item];
   hero.loadouts = [];

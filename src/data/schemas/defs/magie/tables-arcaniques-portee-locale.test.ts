@@ -14,7 +14,7 @@ const tableEtrangere = {
   die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [{ op: 'heal', amount: 1 }] }],
 } satisfies NonNullable<LivreDeTest['tables.json']>[number];
 const catalogue = catalogueDeTest({
-  'books.json': [{ id: source.book, type: 'books', label: 'Livre des portées de test', abbr: 'LPT', language: null, folder: null }],
+  'books.json': [{ id: source.book, type: 'books', label: 'Livre des portées de test', abbr: 'LPT', langue: null, folder: null }],
   'tables.json': [tableEtrangere],
 });
 

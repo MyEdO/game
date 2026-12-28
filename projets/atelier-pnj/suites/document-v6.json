@@ -1,0 +1,615 @@
+{
+ "format": "atelier-des-pnj",
+ "version": 6,
+ "pnj": [
+  {
+   "entite": {
+    "id": "pnj-1",
+    "kind": "personnage",
+    "pos": {
+     "x": 0,
+     "y": 0
+    },
+    "heros": {
+     "species": {
+      "id": "humains-reiklander"
+     },
+     "carrieres": {
+      "sorcier": 1
+     },
+     "initiales": {
+      "capacite-de-combat": 35,
+      "capacite-de-tir": 30,
+      "force": 27,
+      "endurance": 33,
+      "initiative": 35,
+      "agilite": 36,
+      "dexterite": 28,
+      "intelligence": 31,
+      "force-mentale": 29,
+      "sociabilite": 41
+     },
+     "charAdvances": {
+      "capacite-de-combat": 1,
+      "intelligence": 1,
+      "force-mentale": 3
+     },
+     "skills": [
+      {
+       "id": "corps-a-corps",
+       "spec": "armes-d-hast",
+       "advances": 5
+      },
+      {
+       "id": "corps-a-corps",
+       "spec": "base",
+       "advances": 8
+      },
+      {
+       "id": "esquive",
+       "advances": 5
+      },
+      {
+       "id": "focalisation",
+       "spec": "feu",
+       "advances": 5
+      },
+      {
+       "id": "intuition",
+       "advances": 5
+      },
+      {
+       "id": "langue",
+       "spec": "magick",
+       "advances": 5
+      },
+      {
+       "id": "perception",
+       "advances": 5
+      },
+      {
+       "id": "savoir",
+       "spec": "magie",
+       "advances": 5
+      },
+      {
+       "id": "calme",
+       "advances": 5
+      },
+      {
+       "id": "charme",
+       "advances": 5
+      },
+      {
+       "id": "commandement",
+       "advances": 5
+      },
+      {
+       "id": "evaluation",
+       "advances": 3
+      },
+      {
+       "id": "langue",
+       "spec": "bretonnien",
+       "advances": 3
+      }
+     ],
+     "talents": [
+      {
+       "id": "affable",
+       "times": 1
+      },
+      {
+       "id": "destinee",
+       "times": 1
+      },
+      {
+       "id": "sens-de-l-orientation",
+       "times": 1
+      },
+      {
+       "id": "bonnes-jambes",
+       "times": 1
+      },
+      {
+       "id": "harmonisation-aethyrique",
+       "times": 1
+      }
+     ],
+     "trappings": [
+      {
+       "id": "vetements"
+      },
+      {
+       "id": "dague"
+      },
+      {
+       "id": "bourse"
+      },
+      {
+       "id": "besace"
+      },
+      {
+       "id": "necessaire-d-ecriture"
+      },
+      {
+       "id": "parchemin",
+       "count": {
+        "fixed": 9
+       }
+      },
+      {
+       "id": "grimoire"
+      },
+      {
+       "id": "baton-de-combat"
+      }
+     ],
+     "spells": [],
+     "fate": 5,
+     "resilience": 1
+    },
+    "important": true,
+    "label": "Ilse",
+    "objetsLibres": [
+     {
+      "text": "Lettre cachetée",
+      "count": {
+       "fixed": 3
+      }
+     }
+    ],
+    "inventaire": {
+     "dague": {
+      "nombre": 4
+     }
+    }
+   },
+   "brouillon": {
+    "procedure": "4e",
+    "seed": 5,
+    "speciesId": "humains-reiklander",
+    "careerId": "sorcier",
+    "ignoreRestrictions": false,
+    "coastalSwap": false,
+    "careerRolls": [],
+    "dotationsDuNiveauSuivant": [],
+    "charMode": "tire",
+    "charFaces": [
+     7,
+     8,
+     3,
+     7,
+     1,
+     6,
+     8,
+     5,
+     10,
+     3,
+     8,
+     8,
+     7,
+     1,
+     5,
+     4,
+     9,
+     3,
+     8,
+     8
+    ],
+    "charRerolls": 0,
+    "assignment": {
+     "capacite-de-combat": 0,
+     "capacite-de-tir": 1,
+     "force": 2,
+     "endurance": 3,
+     "initiative": 4,
+     "agilite": 5,
+     "dexterite": 6,
+     "intelligence": 7,
+     "force-mentale": 8,
+     "sociabilite": 9
+    },
+    "pointBuy": {
+     "capacite-de-combat": 10,
+     "capacite-de-tir": 10,
+     "force": 10,
+     "endurance": 10,
+     "initiative": 10,
+     "agilite": 10,
+     "dexterite": 10,
+     "intelligence": 10,
+     "force-mentale": 10,
+     "sociabilite": 10
+    },
+    "charAdvancesAlloc": {
+     "capacite-de-combat": 1,
+     "intelligence": 1,
+     "force-mentale": 3
+    },
+    "fateSplit": {
+     "fate": 3,
+     "resilience": 0
+    },
+    "speciesPlus5": [
+     {
+      "id": "calme"
+     },
+     {
+      "id": "charme"
+     },
+     {
+      "id": "commandement"
+     }
+    ],
+    "speciesPlus3": [
+     {
+      "id": "corps-a-corps",
+      "spec": "base"
+     },
+     {
+      "id": "evaluation"
+     },
+     {
+      "id": "langue",
+      "spec": "bretonnien"
+     }
+    ],
+    "speciesTalentChoices": {
+     "espece:talents:0": {
+      "id": "affable"
+     }
+    },
+    "randomSpecPicks": {},
+    "jetsDesTalents": {
+     "espece:talents:2:tirage:0": [
+      2
+     ],
+     "espece:talents:2:tirage:1": [
+      80
+     ],
+     "espece:talents:2:tirage:2": [
+      21
+     ]
+    },
+    "facesDeLaBourse": [
+     3,
+     2,
+     5,
+     10,
+     3,
+     1
+    ],
+    "specChoices": {
+     "carriere:competences:3": "feu"
+    },
+    "skillAdvances": {
+     "corps-a-corps|armes-d-hast": 5,
+     "corps-a-corps|base": 5,
+     "esquive": 5,
+     "intuition": 5,
+     "langue|magick": 5,
+     "perception": 5,
+     "savoir|magie": 5,
+     "focalisation|feu": 5
+    },
+    "sortsChoisis": [],
+    "label": "Gotfried Hohnerberg",
+    "motivation": "",
+    "apparence": {
+     "sex": "M"
+    },
+    "trappingChoices": {},
+    "jetsDuNom": {
+     "race": "humain",
+     "rangs": [
+      396,
+      748
+     ]
+    },
+    "age": 20,
+    "height": 170,
+    "eyes": [
+     {
+      "id": "gris-pale",
+      "colonne": "humain"
+     }
+    ],
+    "hair": {
+     "id": "brun-clair",
+     "colonne": "humain"
+    },
+    "jetsDuPhysique": {
+     "age": 5,
+     "height": 25,
+     "eyes": [
+      10
+     ],
+     "hair": 10
+    },
+    "pnj": {
+     "important": true
+    },
+    "careerTalent": {
+     "id": "harmonisation-aethyrique"
+    },
+    "jetsDesDotations": {
+     "dotation:5": 9
+    },
+    "star": "le-crepuscule",
+    "starRoll": "le-crepuscule",
+    "starRollValue": 26,
+    "jetDeLaDestinee": 99
+   },
+   "notes": "cible : le bailli",
+   "apparence": "Brune"
+  },
+  {
+   "entite": {
+    "id": "pnj-2",
+    "kind": "personnage",
+    "pos": {
+     "x": 0,
+     "y": 0
+    },
+    "creature": {
+     "id": "humain"
+    },
+    "combat": {
+     "gabarits": [
+      {
+       "id": "meneur",
+       "choix": {
+        "competences": [
+         {
+          "id": "corps-a-corps",
+          "spec": "base"
+         },
+         {
+          "id": "corps-a-corps",
+          "spec": "armes-d-hast"
+         }
+        ]
+       }
+      }
+     ],
+     "optionals": [
+      {
+       "id": "souffle",
+       "value": 10,
+       "arg": "poison",
+       "difficulte": "difficile"
+      }
+     ]
+    }
+   },
+   "apparence": "Bestiale",
+   "apparenceDansLEncadre": true
+  }
+ ],
+ "rencontres": [
+  {
+   "nom": "Pont",
+   "scene": {
+    "type": "scene",
+    "id": "arene",
+    "label": "Rencontre",
+    "dimensions": {
+     "w": 6,
+     "h": 12
+    },
+    "ambiance": "exterieur",
+    "metresPerTile": 2,
+    "ambientLight": "jour",
+    "reliefDefaults": {
+     "cliff": {
+      "id": "terre"
+     },
+     "ramp": {
+      "id": "terre"
+     },
+     "deck": {
+      "id": "pierre"
+     },
+     "pilier": {
+      "id": "pilier"
+     }
+    },
+    "roofDefaults": {
+     "material": {
+      "id": "toit-ardoise"
+     },
+     "pitchDeg": 45,
+     "riseMaxStoreys": 1
+    },
+    "layers": [
+     {
+      "z": 0,
+      "tiles": [
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe"
+      ]
+     }
+    ],
+    "entities": [
+     {
+      "id": "heroStart-0",
+      "kind": "heroStart",
+      "pos": {
+       "x": 4,
+       "y": 11
+      }
+     },
+     {
+      "id": "personnage-1",
+      "kind": "personnage",
+      "pos": {
+       "x": 1,
+       "y": 4
+      },
+      "creature": {
+       "id": "humain"
+      },
+      "combat": {
+       "gabarits": [
+        {
+         "id": "meneur",
+         "choix": {
+          "competences": [
+           {
+            "id": "corps-a-corps",
+            "spec": "base"
+           },
+           {
+            "id": "corps-a-corps",
+            "spec": "armes-d-hast"
+           }
+          ]
+         }
+        }
+       ],
+       "optionals": [
+        {
+         "id": "souffle",
+         "value": 10,
+         "arg": "poison",
+         "difficulte": "difficile"
+        }
+       ]
+      }
+     },
+     {
+      "id": "personnage-2",
+      "kind": "personnage",
+      "pos": {
+       "x": 0,
+       "y": 2
+      },
+      "creature": {
+       "id": "humain"
+      },
+      "combat": {
+       "gabarits": [
+        {
+         "id": "meneur",
+         "choix": {
+          "competences": [
+           {
+            "id": "corps-a-corps",
+            "spec": "base"
+           },
+           {
+            "id": "corps-a-corps",
+            "spec": "armes-d-hast"
+           }
+          ]
+         }
+        }
+       ],
+       "optionals": [
+        {
+         "id": "souffle",
+         "value": 10,
+         "arg": "poison",
+         "difficulte": "difficile"
+        }
+       ]
+      }
+     }
+    ],
+    "dialogues": [],
+    "triggers": [],
+    "encounters": [
+     {
+      "id": "rencontre",
+      "members": [
+       {
+        "entityId": {
+         "id": "personnage-1"
+        }
+       },
+       {
+        "entityId": {
+         "id": "personnage-2"
+        }
+       }
+      ]
+     }
+    ],
+    "flags": {},
+    "desc": "Arène de test."
+   },
+   "combat": "rencontre"
+  }
+ ]
+}

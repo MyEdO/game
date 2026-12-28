@@ -157,7 +157,7 @@ type PorteurDePassifsPoses = { readonly [K in 'activeEffects' | 'passifsProjetes
 export const passifsPosesSur = (c: PorteurDePassifsPoses): GameOp[] =>
   [...effetsAgissants(c).flatMap((e) => e.passive ?? []), ...passifsRecus(c).map((m) => m.op)];
 
-const suspendLesObjets = (o: GameOp, quoi: 'magiques' | 'armure'): boolean => o.op === 'suspendreLObjet' && !!o[quoi] && !o.qualites;
+const suspendLesObjets = (o: GameOp, quoi: 'magiques' | 'armure'): boolean => o.op === 'suspendreLObjet' && !!o[quoi] && !o.qualities;
 
 /** `c` a-t-il ôté l'armure qu'il porte (op `suspendreLObjet`, `armure`) ? VDM 10 l.453 */
 export const armureOtee = (c: PorteurDePassifsPoses): boolean =>

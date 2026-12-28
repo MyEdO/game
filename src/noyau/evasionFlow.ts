@@ -71,7 +71,7 @@ export const TABLES = {
       const { paliers } = getTestPolicy(catalogue);
       if (get().interlude) for (const id of p.impliques) depenserDesActivites(get, set, id, def);
       const complices = p.impliques.filter((id) => id !== heroId);
-      const geste = (heros: string, valeur: number, detenu?: true): GesteDeJustice => ({ heros, op: { op: 'rangeeDeTable', table, valeur }, ...(detenu ? { detenu } : {}) });
+      const geste = (heros: string, valeur: number, detenu?: true): GesteDeJustice => ({ heros, op: { op: 'rangeeDeTable', table, value: valeur }, ...(detenu ? { detenu } : {}) });
       const pris = !!notoire || p.rates.some((sl) => isImpressiveFailure(false, sl, paliers));
       if (reussie) jugerLeTour(get, set, [geste(heroId, 1, true), ...complices.map((id) => geste(id, p.rates.length ? 2 : 4))]);
       else if (pris) jugerLeTour(get, set, complices.map((id) => geste(id, 3)));

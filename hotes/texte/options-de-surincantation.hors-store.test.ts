@@ -14,7 +14,7 @@ import { idDeLIncantation } from '../../src/noyau/incantation.testkit';
 
 const SORT = sortDeTest('a-option', {
   missile: true, damage: 1,
-  surincantation: [{ options: [{ id: 'degats', label: 'Brûlure', dr: 2, sort: { damage: 4 } }, { id: 'souffle', label: 'Souffle', dr: 1, chaque: true, max: 3, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'heal', amount: 1 }] } } }] }],
+  surincantation: [{ options: [{ id: 'degats', label: 'Brûlure', dr: 2, valeursDuSort: { damage: 4 } }, { id: 'souffle', label: 'Souffle', dr: 1, chaque: true, max: 3, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'heal', amount: 1 }] } } }] }],
 } as Partial<SpellData>);
 
 describe('options de Surincantation à l’hôte texte', () => {

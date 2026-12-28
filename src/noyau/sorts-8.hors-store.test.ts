@@ -108,7 +108,7 @@ const auSite = (b: Banc, milieu: string): void => {
 const effetsDe = (c: Combatant, id: string) => (c.activeEffects ?? []).filter((e) => e.sourceSpellId === id);
 /** Le Test de `skill` que le mage passe hors combat, dé à `de` ; `auChoix` : il y joue son modificateur. */
 function tester(b: Banc, skill: string, de: number, auChoix = false): number {
-  runFlow(b.getState, b.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', requireSL: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
+  runFlow(b.getState, b.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', drRequis: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
   if (auChoix) b.getState().jetJouerLeModificateur('cascade', idDuTest(b.getState()));
   imposerLesD100(de);
   b.getState().jetLancer('cascade', idDuTest(b.getState()));
@@ -238,7 +238,7 @@ describe('Les miracles d’Ulric (PDTC 35)', () => {
   it('Cœur du loup : les alliés ne craignent plus rien', () => {
     const b = ouvrir('4e', [mage(), pion('a', 'heros', 6, { conditions: [{ id: 'brise', stacks: 2 }] } as never), loin()]);
     lancer(b, 'courage-du-loup', { sur: ['a'] });
-    expect([stacks(lu(b, 'a'), 'brise'), JSON.stringify(effetsDe(lu(b, 'a'), 'courage-du-loup')).includes('"psych":["peur","terreur"]')]).toEqual([0, true]);
+    expect([stacks(lu(b, 'a'), 'brise'), JSON.stringify(effetsDe(lu(b, 'a'), 'courage-du-loup')).includes('"psychTypes":["peur","terreur"]')]).toEqual([0, true]);
   });
 });
 
@@ -323,7 +323,7 @@ describe('Les indispensables sorts de Sullasara (ISS)', () => {
     const b = seul(), dits: number[] = [];
     const lire = (f: Flow): void => {
       if (f.kind === 'si') { const suite = evalCondition(f.condition, { issue: { sl: drFixe(dr) } } as never, cat(b)) ? f.alors : f.sinon; if (suite) lire(suite); }
-      else if (f.kind === 'effet' && f.effet.type === 'ops') for (const o of f.effet.ops) if (o.op === 'reveler' && o.quoi === 'meteo') dits.push(Number(o.nombre));
+      else if (f.kind === 'effet' && f.effet.type === 'ops') for (const o of f.effet.ops) if (o.op === 'reveler' && o.quoi === 'meteo') dits.push(Number(o.count));
     };
     lire(sort(b, 'girouette').effects!);
     lancer(b, 'girouette', { dr });

@@ -10,17 +10,17 @@ import { difficultySchema } from './valeurs/difficulte';
 
 /** Ce que gagne et ce que coûte une pièce visière ouverte. ADE3 25 l.34 */
 export const visiereSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  qualites: refs('quality'),
+  qualities: refs('quality'),
   penalitesDePort: z.array(penaliteDePortSchema).min(1),
 }), {
-  qualites: { label: 'Qualités gagnées visière ouverte' },
+  qualities: { label: 'Qualités gagnées visière ouverte' },
   penalitesDePort: { label: 'Pénalités de port visière ouverte', hint: 'À la place de celles de la pièce pour les mêmes Compétences' },
 }), { raison: 'la visière d’un casque : seul le def des Qualités la compose', ticket: 7468 });
 
 /** Ce que demande à un héros le déblocage du mécanisme d'un casque. ADE3 27 l.28 */
-const deblocageDuMecanismeSchema = nommerChamps(z.strictObject({ metier: refOuSpec('skill'), difficulte: difficultySchema, ...champsDAcces })
+const deblocageDuMecanismeSchema = nommerChamps(z.strictObject({ metier: refOuSpec('skill'), difficulty: difficultySchema, ...champsDAcces })
   .superRefine((d, ctx) => refuserLAccesMuet(d, ctx, 'un déblocage')), {
-  metier: { label: 'Métier' }, difficulte: { label: 'Difficulté' }, ...META_DE_L_ACCES,
+  metier: { label: 'Métier' }, difficulty: { label: 'Difficulté' }, ...META_DE_L_ACCES,
 });
 
 /** Le dé que tire chaque PA qu'un casque va perdre. ADE3 27 l.21-28 */

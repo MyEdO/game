@@ -17,7 +17,7 @@ const SIGLES_DES_COEURS = new Set(Object.values(COEURS))
 const AUTRE_COEUR = tableTotale(EDITIONS, (e) => Object.values(COEURS).find((s) => s !== COEURS[e]))
 /** Un livre sans folio n'en est pas un : l'atelier l'a dérivé d'un autre. */
 const DE_L_ATELIER = new Set(REGISTRE_LIVRES.filter((b) => b.sansFolio).map((b) => b.abbr))
-const EN_VO = new Set(REGISTRE_LIVRES.filter((b) => b.language === 'VO').map((b) => b.abbr))
+const EN_VO = new Set(REGISTRE_LIVRES.filter((b) => b.langue === 'VO').map((b) => b.abbr))
 
 /** Ce que l'écran du jeu montre pour lui-même. */
 const META_DU_JEU = new Set(['Type', 'Classe', 'Règle requise', 'Origine VO', 'Tours (maison)', 'Aide à la chasse', 'Niveau max', 'Post-incantation', 'Impact différé'])

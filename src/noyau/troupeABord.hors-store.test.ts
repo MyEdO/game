@@ -36,7 +36,7 @@ describe('la troupe du groupe embarque avec lui (MyEdO/game#7672)', () => {
   const troupe = () => nombreDHommes(compagnieParId(banc.getState(), banc.getState().compagnieDuGroupe)?.effectif);
   beforeEach(() => {
     banc = ouvrirLeBanc();
-    banc.setState({ battle: null, mode: 'exploration', journal: [], travelPlan: null, party: tousLesHerosDeScenario(idsDeTest).slice(0, 1), vessel: cogue({ crew: [{ roleId: 'mousse', count: 3 }] }) });
+    banc.setState({ battle: null, mode: 'exploration', journal: [], travelPlan: null, party: tousLesHerosDeScenario(idsDeTest).slice(0, 1), vessel: cogue({ crew: [{ role: 'mousse', count: 3 }] }) });
   });
 
   it('elle compte à bord sans s’inscrire au rôle, y occupe ses places et n’en laisse pas plus aux recrues', () => {
@@ -71,7 +71,7 @@ describe('la troupe du groupe embarque avec lui (MyEdO/game#7672)', () => {
     soldats(2);
     const { catalogue } = banc.getState();
     expect([0, 2, 3, 4].map((i) => posteDuMembre(banc.getState(), i))).toEqual([
-      { roleId: 'mousse', registre: 'crew' }, { roleId: 'mousse', registre: 'crew' },
+      { role: 'mousse', registre: 'crew' }, { role: 'mousse', registre: 'crew' },
       { homme: { poste: 'garnison', id: SOLDAT } }, { homme: { poste: 'garnison', id: SOLDAT } },
     ]);
     const poste = posteDuMembre(banc.getState(), 4);
@@ -93,13 +93,13 @@ sousLesFactionsDeTest();
 
 describe('des marins aux rangs, et retour (MyEdO/game#7672)', () => {
   const groupe = (o: PartieAuGroupe) => o.partie.etat().compagnieDuGroupe;
-  const poserLeNavire = (o: PartieAuGroupe, crew: { roleId: string; count: number }[]) =>
+  const poserLeNavire = (o: PartieAuGroupe, crew: { role: string; count: number }[]) =>
     o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'setVessel', navire: { id: 'cogue' }, crew } } } as never);
-  const inscrits = (o: PartieAuGroupe, roleId: string) => (o.partie.etat().vessel?.crew ?? []).filter((h) => h.roleId === roleId).reduce((n, h) => n + h.count, 0);
+  const inscrits = (o: PartieAuGroupe, roleId: string) => (o.partie.etat().vessel?.crew ?? []).filter((h) => h.role === roleId).reduce((n, h) => n + h.count, 0);
   const rangs = (o: PartieAuGroupe) => nombreDHommes(compagnieParId(o.partie.etat(), groupe(o))!.effectif);
 
   it('des marins débarquent tenir une place, des hommes de la place embarquent au même métier ; nul ne naît ni ne se perd', () => {
-    const o = partie({ [A]: { garnison: [{ id: SOLDAT, nombre: 3 }, { id: MARIN, nombre: 2 }] } }, { sous: RESUMEES, party: [heros('meneur', 40, [])] });
+    const o = partie({ [A]: { garnison: [{ id: SOLDAT, count: 3 }, { id: MARIN, count: 2 }] } }, { sous: RESUMEES, party: [heros('meneur', 40, [])] });
     try {
       const refus = (profil: typeof SOLDAT, nombre: number, de: Affectation['de'], vers: Affectation['vers']) => refusDAffecter(o.partie.etat(), groupe(o), { profil, nombre, de, vers })?.motif;
       const affecter = (nombre: number, de: Affectation['de'], vers: Affectation['vers']) => auSiege(o, 'affecterDesHommes', [groupe(o), { profil: MARIN, nombre, de, vers }]);
@@ -108,7 +108,7 @@ describe('des marins aux rangs, et retour (MyEdO/game#7672)', () => {
       const timonier = { role: 'timonier' } as Affectation['de'];
       jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: groupe(o) }, vers: { lieu: { id: A } } } as never, { op: 'changerDeTenant', lieu: { lieu: { id: A } }, tenant: { compagnie: { id: groupe(o) } } } as never);
       expect(refus(MARIN, 1, timonier, auxRangs), 'sans navire').toBe('navireLoinDeLaCompagnie');
-      poserLeNavire(o, [{ roleId: 'timonier', count: 4 }]);
+      poserLeNavire(o, [{ role: 'timonier', count: 4 }]);
 
       affecter(3, timonier, enA);
       expect([inscrits(o, 'timonier'), auLieu(o, A, 'garnison')]).toEqual([1, 8]);

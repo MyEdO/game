@@ -18,18 +18,18 @@ import { diceSpecSchema, desAuDRSchema } from './des';
 const refRegleOptionnelle = idDe('regleOptionnelle');
 
 /** Termes de jet de la grammaire (`TermeDeJet`, `src/engine/ops.ts`) : leur valeur ne se connaît qu'AU jet. */
-export const TERMES_DE_JET = ['dice', 'rolled', 'sl', 'tire', 'surLaCible'] as const;
+export const TERMES_DE_JET = ['dice', 'rolled', 'dr', 'tire', 'surLaCible'] as const;
 
 /** Premier terme de jet que retient `vise` (tous, par défaut) dans une formule (imbrications `sum[]`, `times.of`,
- *  `times.factor`, `minimum.of`, `parTranche.of`), ou `null`. PURE. */
+ *  `times.facteur`, `minimum.of`, `parTranche.of`), ou `null`. PURE. */
 export const termeDeJet = (f: unknown, vise: (terme: (typeof TERMES_DE_JET)[number], valeur: unknown) => boolean = () => true): string | null => {
   if (f == null || typeof f !== 'object') return null;
   const o = f as Record<string, unknown>;
   const direct = TERMES_DE_JET.find((t) => t in o && vise(t, o[t]));
   if (direct) return direct;
   if (Array.isArray(o.sum)) for (const terme of o.sum) { const trouve = termeDeJet(terme, vise); if (trouve) return trouve; }
-  const times = o.times as { of?: unknown; factor?: unknown } | undefined;
-  if (times && typeof times === 'object') return termeDeJet(times.of, vise) ?? termeDeJet(times.factor, vise);
+  const times = o.times as { of?: unknown; facteur?: unknown } | undefined;
+  if (times && typeof times === 'object') return termeDeJet(times.of, vise) ?? termeDeJet(times.facteur, vise);
   return 'minimum' in o || 'parTranche' in o ? termeDeJet(o.of, vise) : null;
 };
 
@@ -66,10 +66,10 @@ export const posteDeRecompenseSchema = enumNomme({
 } satisfies Record<PosteDeRecompense, string>);
 
 /** Le terme « poste du barème », jugé par `refusDuTermeDeBareme`. */
-const termeDeBareme = nommerChamps(z.strictObject({ bareme: posteDeRecompenseSchema, valeur: z.number().optional() }).superRefine((t, ctx) => {
+const termeDeBareme = nommerChamps(z.strictObject({ bareme: posteDeRecompenseSchema, value: z.number().optional() }).superRefine((t, ctx) => {
   const refus = refusDuTermeDeBareme(t);
-  if (refus) ctx.addIssue({ code: 'custom', path: ['valeur'], message: texteDeLaFaute(refus) });
-}), { bareme: { label: 'poste du barème' }, valeur: { label: 'valeur choisie' } });
+  if (refus) ctx.addIssue({ code: 'custom', path: ['value'], message: texteDeLaFaute(refus) });
+}), { bareme: { label: 'poste du barème' }, value: { label: 'valeur choisie' } });
 
 /** Le dialecte d'une quantité : sans aucun terme de jet (`sansTirage`), sans terme de jet ni terme lu sur un acteur ou
  *  un contexte d'application (`sansActeur`), sans terme de jet hormis le DR (`auDR`), sans tirage hormis la valeur liée qui le porte (`lie`), ou la grammaire
@@ -110,8 +110,8 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(termeDeBareme, 'optionsDeFormule', 'bareme'),
     ),
     // LDB 09 l.97 ; LRCC 23 l.197.
-    ...(dialecte === 'tirage' ? [marquerProduit(nommerChamps(z.strictObject({ sl: z.union([z.literal(true), z.literal('incantation'), z.literal('option'), z.literal('auteur')]) }), { sl: { label: "DR" } }), 'optionsDeFormule', 'sl')] : []),
-    ...(dialecte === 'auDR' ? [marquerProduit(nommerChamps(z.strictObject({ sl: z.union([z.literal(true), z.literal('incantation')]) }), { sl: { label: "DR" } }), 'optionsDeFormule', 'sl')] : []),
+    ...(dialecte === 'tirage' ? [marquerProduit(nommerChamps(z.strictObject({ dr: z.union([z.literal(true), z.literal('incantation'), z.literal('option'), z.literal('auteur')]) }), { dr: { label: "DR" } }), 'optionsDeFormule', 'dr')] : []),
+    ...(dialecte === 'auDR' ? [marquerProduit(nommerChamps(z.strictObject({ dr: z.union([z.literal(true), z.literal('incantation')]) }), { dr: { label: "DR" } }), 'optionsDeFormule', 'dr')] : []),
     // MDG 15 l.245.
     ...(dialecte !== 'tirage' && dialecte !== 'lie' ? [] : [marquerProduit(nommerChamps(z.strictObject({ tire: z.string().min(1), de: dialecte === 'lie' ? formulaSchema : soi.optional() }), { tire: { label: "valeur liée", texte: { regime: "technique" } }, de: { label: "tirage" } }), 'optionsDeFormule', 'tire')]),
     // #6215 ; ISS 09 l.49.
@@ -126,11 +126,11 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       // CRB 021 l.592.
       marquerProduit(nommerChamps(z.strictObject({ paDuBouclier: z.literal(true) }), { paDuBouclier: { label: "PA du bouclier tenu" } }), 'optionsDeFormule', 'paDuBouclier'),
       // MDG 11 l.215.
-      marquerProduit(nommerChamps(z.strictObject({ condition: idDe('etat') }), { condition: { label: "pions d’un État", texte: { regime: "technique" } } }), 'optionsDeFormule', 'condition'),
+      marquerProduit(nommerChamps(z.strictObject({ etat: idDe('etat') }), { etat: { label: "pions d’un État", texte: { regime: "technique" } } }), 'optionsDeFormule', 'etat'),
       // MSRC 04 l.171.
       marquerProduit(nommerChamps(z.strictObject({ dosesDuJour: ref('trapping') }), { dosesDuJour: { label: "doses prises ce jour" } }), 'optionsDeFormule', 'dosesDuJour'),
       // HEPG 30.
-      marquerProduit(nommerChamps(z.strictObject({ mouvement: z.literal(true) }), { mouvement: { label: "Mouvement" } }), 'optionsDeFormule', 'mouvement'),
+      marquerProduit(nommerChamps(z.strictObject({ movement: z.literal(true) }), { movement: { label: "Mouvement" } }), 'optionsDeFormule', 'movement'),
       // Lustria 83 l.114.
       marquerProduit(nommerChamps(z.strictObject({ cransSousLaTaille: sizeCategorySchema }), { cransSousLaTaille: { label: "crans sous la Taille" } }), 'optionsDeFormule', 'cransSousLaTaille'),
       // LSS 41 l.41.
@@ -142,14 +142,14 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       // EW 18 l.7-9.
       marquerProduit(nommerChamps(z.strictObject({ reserve: enumNomme({ score: 'son score', marge: 'ce qui la sépare de son maximum' }) }), { reserve: { label: "réserve de son véhicule" } }), 'optionsDeFormule', 'reserve'),
       // DSLF 024 l.43.
-      marquerProduit(nommerChamps(z.strictObject({ presents: marquerProduit(nommerChamps(z.strictObject({ radiusMeters: soi }), { radiusMeters: { label: "rayon (m)" } }), 'optionsDeFormule', 'presents.rayon') }), { presents: { label: "personnes présentes" } }), 'optionsDeFormule', 'presents'),
+      marquerProduit(nommerChamps(z.strictObject({ presents: marquerProduit(nommerChamps(z.strictObject({ radiusM: soi }), { radiusM: { label: "rayon (m)" } }), 'optionsDeFormule', 'presents.radiusM') }), { presents: { label: "personnes présentes" } }), 'optionsDeFormule', 'presents'),
       // DSLF 040 l.17.
       marquerProduit(nommerChamps(z.strictObject({ mise: z.literal(true) }), { mise: { label: "mise" } }), 'optionsDeFormule', 'mise'),
     ),
     marquerProduit(nommerChamps(z.strictObject({ rule: refRegleOptionnelle }), { rule: { label: "règle" } }), 'optionsDeFormule', 'rule'),
     marquerProduit(nommerChamps(z.strictObject({ sum: z.array(soi) }), { sum: { label: "somme" } }), 'optionsDeFormule', 'sum'),
     // VDM 05.
-    marquerProduit(nommerChamps(z.strictObject({ times: marquerProduit(nommerChamps(z.strictObject({ of: soi, factor: soi }), { of: { label: "contenu" }, factor: { label: "facteur" } }), 'optionsDeFormule', 'times.of') }), { times: { label: "multiplicateur" } }), 'optionsDeFormule', 'times'),
+    marquerProduit(nommerChamps(z.strictObject({ times: marquerProduit(nommerChamps(z.strictObject({ of: soi, facteur: soi }), { of: { label: "contenu" }, facteur: { label: "facteur" } }), 'optionsDeFormule', 'times.of') }), { times: { label: "multiplicateur" } }), 'optionsDeFormule', 'times'),
     // AA 07 l.113 ; LDB 18 l.110.
     marquerProduit(nommerChamps(z.strictObject({ minimum: z.number().int().nonnegative(), of: soi }), { minimum: { label: "minimum" }, of: { label: "contenu" } }), 'optionsDeFormule', 'minimum'),
     // LDB 85 l.324.
@@ -175,7 +175,7 @@ export const formuleSansTirageSchema: z.ZodType<FormuleSansTirage> = z.lazy(() =
 export const formuleAuDRSchema: z.ZodType<FormuleAuDR> = z.lazy(() => z.union(
   optionsDeFormule(formuleAuDRSchema, 'auDR') as [z.ZodType<unknown>, ...z.ZodType<unknown>[]],
   { error: (iss) => {
-    const terme = termeDeJet(iss.input, (t) => t !== 'sl');
+    const terme = termeDeJet(iss.input, (t) => t !== 'dr');
     return terme ? `le terme \`{${terme}}\` est tiré au jet, or cette quantité se lit sans dé, une fois le Test joué. Emploie un littéral, une caractéristique, le DR ou un \`{rule}\` éditable.` : undefined;
   } },
 )) as z.ZodType<FormuleAuDR>;

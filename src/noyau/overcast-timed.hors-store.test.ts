@@ -180,7 +180,7 @@ describe('Surincantation (LDB 47 l.28-31)', () => {
     const { priest, ally } = pair();
     const wiz = herosDeScenario(idsDeTest, 'sorcier');
     banc.setState({ party: [wiz, priest, ally] as Combatant[] });
-    const sort = { ...findSpellById('benediction-de-bataille')!, family: 'arcane' as const, cn: 0 }; // gabarit +10 CC 6 rounds en SORT
+    const sort = { ...findSpellById('benediction-de-bataille')!, famille: 'arcane' as const, cn: 0 }; // gabarit +10 CC 6 rounds en SORT
     applyCast(banc.getState, banc.setState, PASSE, wiz, [priest, ally], sort, okRes(4), false, undefined, { durationMult: 2 });
     const p = banc.getState().party.find((h) => h.id === priest.id)!;
     const a = banc.getState().party.find((h) => h.id === ally.id)!;
@@ -192,7 +192,7 @@ describe('Surincantation (LDB 47 l.28-31)', () => {
 
   it.each([
     ['Rounds imprimés', { kind: 'rounds', value: 2 }, 10 + 2 * 2],
-    ['minutes imprimées', { kind: 'clock', value: 3, unit: 'minutes' }, 10 + 2 * 3],
+    ['minutes imprimées', { kind: 'clock', value: 3, unite: 'minutes' }, 10 + 2 * 3],
   ] as const)('durée changée par une option : chaque pas ajoute la durée imprimée (LDB 47 l.15), %s', (_nom, duration, rounds) => {
     const { priest } = pair();
     const wiz = herosDeScenario(idsDeTest, 'sorcier');

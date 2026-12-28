@@ -147,7 +147,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
     jouerLesOps(o, [{ op: 'giveTrapping', objet: { id: 'justaucorps-de-cuir' } }] as GameOp[]);
     const cuir = () => o.partie.etat().party.flatMap((h) => h.items!).find((i) => i.trappingId === 'justaucorps-de-cuir')!;
     o.partie.etat().equiperLObjet(cuir().uid, true);
-    jouerLesOps(o, [{ op: 'damageArmour', material: 'cuir' }] as GameOp[]);
+    jouerLesOps(o, [{ op: 'damageArmour', matiere: 'cuir' }] as GameOp[]);
     expect(degatsSubis(cuir())).toBe(1);
     auSiege(o, 'ouvrirLeLieu');
     entrer(o, 'forge');

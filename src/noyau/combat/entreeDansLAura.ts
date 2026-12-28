@@ -67,7 +67,7 @@ function alertesDe(c: Combatant, mods: readonly PassiveMod[], cat: Catalogue): A
     const gravures = donnees.flatMap((m) => m.gravure ?? []);
     const phrase = message && donnees.length >= message.phrase ? gravures.find((g) => g.phrase)?.phrase : undefined;
     return {
-      objet: dataLabel(passivePartLine(donnees[0], 0, cat).label), bruyante: donnees.some(({ op }) => op.op === 'sentinelle' && op.bruyante), ...(donnees.some(({ op }) => op.op === 'sentinelle' && op.nombre) ? { nombre: 1 } : {}), ...(donnees[0].de === undefined ? {} : { porteur: donnees[0].de }), ...(phrase ? { phrase: dataLabel(phrase) } : {}),
+      objet: dataLabel(passivePartLine(donnees[0], 0, cat).label), bruyante: donnees.some(({ op }) => op.op === 'sentinelle' && op.bruyante), ...(donnees.some(({ op }) => op.op === 'sentinelle' && op.denombre) ? { nombre: 1 } : {}), ...(donnees[0].de === undefined ? {} : { porteur: donnees[0].de }), ...(phrase ? { phrase: dataLabel(phrase) } : {}),
       graveurs: message && donnees.length >= message.graveur ? [...new Set(gravures.map((g) => g.par))] : [],
     };
   });

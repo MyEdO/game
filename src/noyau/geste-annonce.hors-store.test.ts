@@ -83,7 +83,7 @@ const catalogue = catalogueDeTest({
     { id: 'critique-severite', type: 'stakes', cascade: 'combat', label: 'Sévérité', template: 'Sévérité de fixture.', form: 'descripteur', source: SOURCE },
     { id: 'critique-ligne-test', type: 'stakes', cascade: 'combat', label: 'Test de blessure', template: 'Critique de fixture.', form: 'descripteur', entryFromSource: true, source: SOURCE },
   ],
-  'localisation.json': { ...LOCALISATION_DU_COMBAT, shapes: { humanoide: [{ min: 1, max: 100, loc: 'corps' }] } },
+  'localisation.json': { ...LOCALISATION_DU_COMBAT, shapes: { humanoide: [{ min: 1, max: 100, localisation: 'corps' }] } },
   'terrains.json': LIVRE_DE_SCENE['terrains.json'],
   'criticals.json': [{
     id: 'criticals-ldb-corps', type: 'criticals', jeu: 'ldb', localisation: 'corps', label: 'Table de la fixture', source: SOURCE, die: { n: 1, sides: 100 },
@@ -379,29 +379,29 @@ describe('un déplacement forcé par une op se dit par le fait `effet` de l’op
     runCombatFlow({ get: g, set: banc.setState, target: f, caster: h, label: 'Poussée (fixture)' }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } });
     return () => [...g().battle!.log.slice(n).map((l) => l.entree), ...g().pendingLogQueue.map((q) => q.entree)];
   };
-  const POUSSEE: GameOp = { op: 'push', meters: 4, direction: 'E', impact: { degats: 3, personnages: true } };
+  const POUSSEE: GameOp = { op: 'push', metres: 4, direction: 'E', impact: { damage: 3, personnages: true } };
 
   it('arrêtée par un occupant à 1 m : l’op au mètre parcouru, puis les Blessures du choc', () => {
     const tranche = jouer(POUSSEE, [combattant({ id: 'o', label: 'Otto', kind: 'ennemi', pos: { x: 5, y: 4 } })]);
     expect(tranche()).toEqual([
-      { sorte: 'fait', fait: { genre: 'effet', cible: 'f', camp: 'hostile', op: { op: 'push', meters: 1 }, valeur: 1 }, nom: 'Fritz' },
+      { sorte: 'fait', fait: { genre: 'effet', cible: 'f', camp: 'hostile', op: { op: 'push', metres: 1 }, valeur: 1 }, nom: 'Fritz' },
       { sorte: 'fait', fait: { genre: 'blessures', cible: 'f', camp: 'hostile', valeur: -1, mitigation: { pa: 'touches', be: 'deduit' } }, nom: 'Fritz' },
     ]);
   });
 
   it('sans obstacle : l’op aux 4 m parcourus', () => {
     expect(jouer(POUSSEE)()).toEqual([
-      { sorte: 'fait', fait: { genre: 'effet', cible: 'f', camp: 'hostile', op: { op: 'push', meters: 4 }, valeur: 1 }, nom: 'Fritz' },
+      { sorte: 'fait', fait: { genre: 'effet', cible: 'f', camp: 'hostile', op: { op: 'push', metres: 4 }, valeur: 1 }, nom: 'Fritz' },
     ]);
   });
 
   it('la téléportation au choix : l’op à sa distance, et l’atterrissage n’ajoute rien', () => {
-    const tranche = jouer({ op: 'teleport', meters: 4 });
+    const tranche = jouer({ op: 'teleport', metres: 4 });
     expect(g().battle!.action).toBe('teleportation');
     g().cliquerLaCase({ x: 6, y: 4 });
     expect(g().battle!.combatants.find((c) => c.id === 'f')!.pos).toEqual({ x: 6, y: 4 });
     expect(tranche()).toEqual([
-      { sorte: 'fait', fait: { genre: 'effet', cible: 'f', camp: 'hostile', op: { op: 'teleport', meters: 4 }, valeur: 1 }, nom: 'Fritz' },
+      { sorte: 'fait', fait: { genre: 'effet', cible: 'f', camp: 'hostile', op: { op: 'teleport', metres: 4 }, valeur: 1 }, nom: 'Fritz' },
     ]);
   });
 });

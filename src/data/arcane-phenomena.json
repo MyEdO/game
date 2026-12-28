@@ -6,7 +6,7 @@
     {
       "id": "basse",
       "label": "Basse",
-      "order": 1,
+      "ordre": 1,
       "gatedByRule": {
         "id": "magie-vdm-environnementale"
       },
@@ -55,7 +55,7 @@
     {
       "id": "normale",
       "label": "Normale",
-      "order": 2,
+      "ordre": 2,
       "gatedByRule": {
         "id": "magie-vdm-environnementale"
       },
@@ -83,7 +83,7 @@
     {
       "id": "elevee",
       "label": "Élevée",
-      "order": 3,
+      "ordre": 3,
       "gatedByRule": {
         "id": "magie-vdm-environnementale"
       },
@@ -135,7 +135,7 @@
     {
       "id": "extreme",
       "label": "Extrême",
-      "order": 4,
+      "ordre": 4,
       "gatedByRule": {
         "id": "magie-vdm-environnementale"
       },
@@ -199,7 +199,7 @@
     {
       "id": "corrompue",
       "label": "Corrompue",
-      "order": 5,
+      "ordre": 5,
       "gatedByRule": {
         "id": "magie-vdm-environnementale"
       },
@@ -229,10 +229,10 @@
   "windSaturationEffects": [
     {
       "id": "saturation-vie",
-      "domainId": {
+      "domain": {
         "id": "vie"
       },
-      "wind": "Ghyran",
+      "ventDeMagie": "Ghyran",
       "environments": [
         "Forêts",
         "rivières",
@@ -270,10 +270,10 @@
     },
     {
       "id": "saturation-cieux",
-      "domainId": {
+      "domain": {
         "id": "cieux"
       },
-      "wind": "Azyr",
+      "ventDeMagie": "Azyr",
       "environments": [
         "Océans",
         "rivières",
@@ -310,10 +310,10 @@
     },
     {
       "id": "saturation-mort",
-      "domainId": {
+      "domain": {
         "id": "mort"
       },
-      "wind": "Shyish",
+      "ventDeMagie": "Shyish",
       "environments": [
         "Champs de batailles",
         "déserts",
@@ -351,10 +351,10 @@
     },
     {
       "id": "saturation-metal",
-      "domainId": {
+      "domain": {
         "id": "metal"
       },
-      "wind": "Chamon",
+      "ventDeMagie": "Chamon",
       "environments": [
         "Montagnes",
         "mines",
@@ -391,10 +391,10 @@
     },
     {
       "id": "saturation-lumiere",
-      "domainId": {
+      "domain": {
         "id": "lumiere"
       },
-      "wind": "Hysh",
+      "ventDeMagie": "Hysh",
       "environments": [
         "Plaines",
         "déserts",
@@ -432,10 +432,10 @@
     },
     {
       "id": "saturation-ombres",
-      "domainId": {
+      "domain": {
         "id": "ombres"
       },
-      "wind": "Ulgu",
+      "ventDeMagie": "Ulgu",
       "environments": [
         "Vallées",
         "marais",
@@ -473,10 +473,10 @@
     },
     {
       "id": "saturation-bete",
-      "domainId": {
+      "domain": {
         "id": "bete"
       },
-      "wind": "Ghur",
+      "ventDeMagie": "Ghur",
       "environments": [
         "Toundra",
         "forêts",
@@ -514,10 +514,10 @@
     },
     {
       "id": "saturation-feu",
-      "domainId": {
+      "domain": {
         "id": "feu"
       },
-      "wind": "Aqshy",
+      "ventDeMagie": "Aqshy",
       "environments": [
         "Déserts",
         "jungles",
@@ -1354,7 +1354,7 @@
         }
       },
       "saturation": {
-        "levels": 1,
+        "niveaux": 1,
         "source": {
           "book": "vents-de-la-magie",
           "page": 192
@@ -2336,8 +2336,8 @@
       },
       "chiffres": [
         {
-          "quand": {
-            "valeur": 99
+          "resultat": {
+            "value": 99
           },
           "ops": [
             {
@@ -2352,7 +2352,7 @@
           "imparfaite": "majeure"
         },
         {
-          "quand": {
+          "resultat": {
             "contient": 9
           },
           "ops": [
@@ -2391,7 +2391,7 @@
         "page": 101,
         "note": "TT 11 l.440-444"
       },
-      "rayon": {
+      "radiusM": {
         "charOf": "force-mentale"
       },
       "testMods": [
@@ -2457,7 +2457,7 @@
         "page": 101,
         "note": "TT 11 l.440-444"
       },
-      "rayon": {
+      "radiusM": {
         "charOf": "force-mentale"
       },
       "testMods": [
@@ -2928,7 +2928,7 @@
           "min": 1,
           "max": 1,
           "label": "Domaine de la Bête",
-          "domainIds": [
+          "domains": [
             "bete"
           ]
         },
@@ -2936,7 +2936,7 @@
           "min": 2,
           "max": 2,
           "label": "Domaine de la Mort",
-          "domainIds": [
+          "domains": [
             "mort"
           ]
         },
@@ -2944,7 +2944,7 @@
           "min": 3,
           "max": 3,
           "label": "Domaine du Feu",
-          "domainIds": [
+          "domains": [
             "feu"
           ]
         },
@@ -2952,7 +2952,7 @@
           "min": 4,
           "max": 4,
           "label": "Domaine des Cieux",
-          "domainIds": [
+          "domains": [
             "cieux"
           ]
         },
@@ -2960,7 +2960,7 @@
           "min": 5,
           "max": 5,
           "label": "Domaine du Métal",
-          "domainIds": [
+          "domains": [
             "metal"
           ]
         },
@@ -2968,7 +2968,7 @@
           "min": 6,
           "max": 6,
           "label": "Domaine de la Vie",
-          "domainIds": [
+          "domains": [
             "vie"
           ]
         },
@@ -2976,7 +2976,7 @@
           "min": 7,
           "max": 7,
           "label": "Domaine de la Lumière",
-          "domainIds": [
+          "domains": [
             "lumiere"
           ]
         },
@@ -2984,7 +2984,7 @@
           "min": 8,
           "max": 8,
           "label": "Domaine des Ombres",
-          "domainIds": [
+          "domains": [
             "ombres"
           ]
         },
@@ -2992,7 +2992,7 @@
           "min": 9,
           "max": 9,
           "label": "Sorcellerie",
-          "domainIds": [
+          "domains": [
             "sorcellerie"
           ],
           "maison": "Rangée RECONSTRUITE. LU au Source (VDM 14 l.105-107) : la cellule de la rangée 8 porte deux lignes, « Domaine des Ombres » puis « Sorcellerie », la cellule de la rangée 9 est VIDE, la rangée 10 porte « Magie noire et Magie du Chaos ». DÉDUIT : le retour à la ligne de la rangée 8 est un débordement de cellule à l'impression — la Sorcellerie appartient à la rangée 9, sinon le d10 laisserait un résultat sans effet et donnerait deux entrées à la rangée 8."
@@ -3001,7 +3001,7 @@
           "min": 10,
           "max": 10,
           "label": "Magie noire et Magie du Chaos",
-          "domainIds": [
+          "domains": [
             "dhar",
             "necromancie",
             "demonologie"

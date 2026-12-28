@@ -38,8 +38,8 @@ const narratif = (): NarratifBlock => ({
         ancres: ['Kastor', 'Lieberung'],
         reperes: [{ id: 'nom', fragment: 'Lieberung' }, { id: 'salutation', fragment: 'Cher Herr Lieberung' }, { id: 'complet', fragment: 'Kastor Lieberung' }],
         lignes: [
-          { espece: 'humain', sexe: 'M', valeurs: [{ repere: 'nom', valeur: 'Lieberung', source: P27 }, { repere: 'salutation', valeur: 'Cher Herr Lieberung', adapteDe: L127 }, { repere: 'complet', valeur: 'Kastor Lieberung', source: P27 }] },
-          { espece: 'nain', sexe: 'F', valeurs: [{ repere: 'nom', valeur: 'Linkassniz', adapteDe: L127 }, { repere: 'salutation', valeur: 'Chère Frau Linkassniz', adapteDe: L127 }, { repere: 'complet', valeur: 'Kallar Linkassniz', source: P27 }] },
+          { race: 'humain', sex: 'M', valeurs: [{ repere: 'nom', value: 'Lieberung', source: P27 }, { repere: 'salutation', value: 'Cher Herr Lieberung', adapteDe: L127 }, { repere: 'complet', value: 'Kastor Lieberung', source: P27 }] },
+          { race: 'nain', sex: 'F', valeurs: [{ repere: 'nom', value: 'Linkassniz', adapteDe: L127 }, { repere: 'salutation', value: 'Chère Frau Linkassniz', adapteDe: L127 }, { repere: 'complet', value: 'Kallar Linkassniz', source: P27 }] },
         ],
       },
     },

@@ -24,18 +24,18 @@ export const famille = 'entite';
 /** Les kinds que nourrit le lecteur du remplacement d'une table d'Imparfaites (`miscastTableId`). */
 const KINDS_DES_IMPARFAITES: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['regle', 'all', 'any', 'not']);
 
-/** Test imbriqué d'une rangée, dû au seul lanceur qui remplit `gate` (TT 11 l.66) : ses ops d'échec ignorent le Péché (`opDeContrecoupSchema`). */
+/** Test imbriqué d'une rangée, dû au seul lanceur qui remplit `when` (TT 11 l.66) : ses ops d'échec ignorent le Péché (`opDeContrecoupSchema`). */
 const testImbriqueSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
-  gate: conditionSchema.optional(),
+  when: conditionSchema.optional(),
   test: testFixeSchema,
-  onFail: executeesDe(opDeContrecoupSchema),
+  echec: executeesDe(opDeContrecoupSchema),
   onFailHard: nommerChamps(z.strictObject({ dr: z.number(), ops: executeesDe(opDeContrecoupSchema), remplace: z.literal(true).optional() }), {
     dr: { label: 'DR' }, ops: { label: 'opérations' }, remplace: { label: 'remplace l’échec simple', hint: 'Vide : ses opérations s’y ajoutent' },
   }).optional(),
 }), 'difficulty'), {
-  gate: { label: 'condition d’accès', hint: 'Vide : tout lanceur le passe' },
+  when: { label: 'condition d’accès', hint: 'Vide : tout lanceur le passe' },
   test: { label: 'Test' },
-  onFail: { label: 'échec' },
+  echec: { label: 'échec' },
   onFailHard: { label: 'échec aggravé' },
 });
 
@@ -49,7 +49,7 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
   /** Ops appliqués aux CIBLES de l'incantation qui a déclenché le tirage. LDB 40 l.64. */
   targetOps: opsAuPecheSchema.optional(),
   test: testImbriqueSchema.optional(),
-  duree: dureeDeRangeeSchema.optional(),
+  duration: dureeDeRangeeSchema.optional(),
   autour: autourDuLanceurSchema.optional(),
   sortAuHasard: sortAuHasardSchema.optional(),
   relance: relanceSchema.optional(),
@@ -69,7 +69,7 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
   ops: { label: 'opérations' },
   targetOps: { label: 'opérations sur les cibles' },
   test: { label: 'Test' },
-  duree: { label: 'durée des effets' },
+  duration: { label: 'durée des effets' },
   autour: { label: 'autour du lanceur' },
   sortAuHasard: { label: 'Sort lancé au hasard', hint: 'Le Sort du contrecoup, sur une cible tirée dans cette aire' },
   relance: { label: 'relance' },
@@ -120,7 +120,7 @@ const doc = document(
         [table, ...(table.variants ?? [])].forEach((forme, f) => forme.entries?.forEach((r, i) => {
           const chemin = [...(f ? ['variants', f - 1] : []), 'entries', i];
           for (const cle of ['ops', 'targetOps'] as const) refuserLaZoneSansTerme(r[cle] ?? [], [...chemin, cle], ctx);
-          if (r.duree) return;
+          if (r.duration) return;
           for (const message of portesSansDuree([r.ops, r.targetOps])) ctx.addIssue({ code: 'custom', path: chemin, message });
         }));
       }),

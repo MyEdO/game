@@ -649,7 +649,7 @@ describe('le Test d’un réserviste d’un autre siège (MyEdO/game#6356)', () 
 
 describe('les minuteries d’une session', () => {
   const minuterie = (minutes: number, flow: object, plus: object = {}) => ({ type: 'delayedEffect', afterMinutes: minutes, flow, ...plus } as unknown as Effect);
-  const quete = { type: 'setObjective', id: 'quete', titre: 'Quête', desc: 'Quête', quand: { kind: 'flag', expr: 'fini' } };
+  const quete = { type: 'setObjective', id: 'quete', titre: 'Quête', desc: 'Quête', when: { kind: 'flag', expr: 'fini' } };
   const px = (o: PartieAuGroupe, id: string) => effectifDeLaCompagnie(o.partie.etat(), id).filter((h) => ['anna', 'garde', 'meneur'].includes(h.id)).map((h) => h.xp ?? 0);
   const participants = (o: PartieAuGroupe) => o.partie.etat().scheduledEffects.map((e) => e.participant);
 
@@ -843,7 +843,7 @@ describe('les fins, une par bande (MyEdO/game#5325)', () => {
     const { o, bande, groupe, anna } = sessionAuxFins();
     poser('de-marc');
     poser('d-anna', 'anna');
-    effet({ type: 'setObjective', id: 'quete', titre: 'Quête', desc: 'Quête', quand: { kind: 'flag', expr: 'fini' } } as unknown as Effect);
+    effet({ type: 'setObjective', id: 'quete', titre: 'Quête', desc: 'Quête', when: { kind: 'flag', expr: 'fini' } } as unknown as Effect);
     aLaBande({ op: 'px', amount: 500 } as GameOp, 'anna');
     tuer(o, 'meneur', 'second', 'tiers');
     expect([recap(o), mondeAuRepos(o.partie)], 'sa fin attend sa lecture, le monde ne se garde pas').toEqual(['Plus personne', false]);
@@ -1010,7 +1010,7 @@ describe('les fins, une par bande (MyEdO/game#5325)', () => {
 
   it('le départ d’une bande perdue se dit au journal, sans oubli ni dissolution ; ses objectifs partent avec elle', () => {
     const { o, bande } = sessionAuxFins();
-    effet({ type: 'setObjective', id: 'quete', titre: 'Quête', desc: 'Quête', quand: { kind: 'flag', expr: 'fini' } } as unknown as Effect, 'anna');
+    effet({ type: 'setObjective', id: 'quete', titre: 'Quête', desc: 'Quête', when: { kind: 'flag', expr: 'fini' } } as unknown as Effect, 'anna');
     expect(o.partie.etat().objectives.map((x) => x.porteur)).toEqual([{ compagnie: bande }]);
     tuer(o, 'anna', 'garde');
     valider(o);
@@ -1096,7 +1096,7 @@ function chezElle(o: PartieAuGroupe, compagnie: string): { save: SaveGame; chez:
 }
 /** La partie `chez` telle que son joueur la renvoie. */
 const renvoyee = (chez: PartieAuGroupe): SaveGame => JSON.parse(JSON.stringify(snapshotSave(chez.partie.etat(), QUAND))) as SaveGame;
-const objectif = (id: string) => ({ type: 'setObjective', id, titre: `Titre ${id}`, desc: `Récit ${id}`, quand: { kind: 'flag', expr: `fini-${id}` } }) as unknown as Effect;
+const objectif = (id: string) => ({ type: 'setObjective', id, titre: `Titre ${id}`, desc: `Récit ${id}`, when: { kind: 'flag', expr: `fini-${id}` } }) as unknown as Effect;
 /** L'état du monde de `o`, hors des dés. */
 const monde = (o: PartieAuGroupe) => snapshotSave(o.partie.etat(), QUAND).data;
 
@@ -1292,7 +1292,7 @@ describe('la partie d’une bande chez son joueur', () => {
     o.partie.etat().ecrireAuJournal(chronique(nom, ligne));
     effet({ type: 'revealClue', indiceId: `indice-de-${nom}` } as Effect);
     garanti(jeuBranche(), 'jeu', 'partie branchée').set({
-      dialogue: { dialogue: { id: `dialogue-de-${nom}`, nodes: [{ id: 'n', desc: 'Qui va là ?', choices: [{ id: 'oui', label: nom }] }] }, nodeId: 'n', session: 1 } as never,
+      dialogue: { dialogue: { id: `dialogue-de-${nom}`, nodes: [{ id: 'n', desc: 'Qui va là ?', choix: [{ id: 'oui', label: nom }] }] }, nodeId: 'n', session: 1 } as never,
     });
     expect(geste(o, 'fenetreChoisir', 'dialogue', 'reponse', 'oui')).toBeNull();
     draineLeTour(o);
@@ -1415,7 +1415,7 @@ describe('la partie d’une bande chez son joueur', () => {
 
   it('un mandat qui vise un membre d’une autre bande ne lève ni n’échoue chez son chasseur, et court toujours au monde', () => {
     const { o, bande } = session();
-    const chasse = { id: 'chasse', titre: 'Chasse', text: 'Le meneur.', porteur: { compagnie: bande }, mandat: { cible: 'meneur', lieu: B } };
+    const chasse = { id: 'chasse', titre: 'Chasse', texte: 'Le meneur.', porteur: { compagnie: bande }, mandat: { target: 'meneur', lieu: B } };
     garanti(jeuBranche(), 'jeu', 'partie branchée').set((s: Jeu) => ({
       party: s.party.map((h) => ({ ...h, casier: { mandats: [{ lieu: B, gravite: 'grave', vivant: 240, mort: 120 }] } as never })), objectives: [chasse as never],
     }));
@@ -1480,7 +1480,7 @@ describe('la semaine d’une bande se vit en ligne comme en solo', () => {
       garanti(jeuBranche(), 'jeu', 'partie branchée').set((s: Jeu) => ({
         compagnies: s.compagnies.map((c) => (c.id === bande ? { ...c, reserve: c.reserve.map((m) => ({ ...m, heros: m.heros.id === 'garde'
           ? { ...m.heros, skills: [...(m.heros.skills ?? []), { id: 'guerison', advances: 30, characteristic: 'intelligence' } as never] }
-          : { ...m.heros, diseases: [{ id: 'colique', phase: 'active', symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 20 * MINUTES_PER_DAY, durationMinutes: 20 * MINUTES_PER_DAY } as never] } })) } : c)),
+          : { ...m.heros, diseases: [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 20 * MINUTES_PER_DAY, durationMinutes: 20 * MINUTES_PER_DAY } as never] } })) } : c)),
       }));
     }],
   ];
@@ -1533,8 +1533,8 @@ describe('la semaine d’une bande se vit en ligne comme en solo', () => {
     }],
     ['une maladie au Test quotidien, une autre à sa fin de Durée', 'maladie-persistance', (o, id) => changer(o, id, {
       diseases: [
-        { id: 'infection-mineure', phase: 'active', symptoms: [{ symptomId: 'blesse' }], minutesLeft: 20 * MINUTES_PER_DAY, durationMinutes: 20 * MINUTES_PER_DAY },
-        { id: 'blessure-purulente', phase: 'active', symptoms: [{ symptomId: 'persistant' }], minutesLeft: 4 * MINUTES_PER_DAY, durationMinutes: 4 * MINUTES_PER_DAY, persistDifficulty: 'intermediaire' },
+        { id: 'infection-mineure', phase: 'active', symptoms: [{ symptom: 'blesse' }], minutesLeft: 20 * MINUTES_PER_DAY, durationMinutes: 20 * MINUTES_PER_DAY },
+        { id: 'blessure-purulente', phase: 'active', symptoms: [{ symptom: 'persistant' }], minutesLeft: 4 * MINUTES_PER_DAY, durationMinutes: 4 * MINUTES_PER_DAY, persistDifficulty: 'intermediaire' },
       ],
     })],
     ['un poison', null, (o, id) => changer(o, id, { conditions: [{ id: 'empoisonne', value: 2, roundsLeft: 30 }] })],

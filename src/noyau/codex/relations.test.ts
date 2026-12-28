@@ -87,7 +87,7 @@ describe('relations — graphe inverse id-based', () => {
   it('compétence → carrière par rang, détail « N{level} » fusionné', () => {
     // Une compétence d'un niveau de carrière → l'inverse liste la CARRIÈRE avec son rang.
     const lv = collectionDuCatalogue('careers', cat).flatMap((c) => levelsForCareer(c.id, cat)).find((l) => l.skills.some((a) => 'id' in a))!;
-    const career = entreeDuCoeurDe('careers', lv.career.id, cat)!;
+    const career = entreeDuCoeurDe('careers', lv.carriere.id, cat)!;
     const skillId = lv.skills.flatMap((a) => ('id' in a ? [a.id] : []))[0];
     const groups = reverseGroups('skills', skillId, bibliotheque, cat);
     const careerRef = groups.find((g) => g.category === 'careers')?.referrers.find((r) => r.label === career.label);
@@ -260,7 +260,7 @@ it('renommer une créature par setDataset reconstruit le graphe inverse et l’i
   const source = { book: 'livre-de-test-fraicheur', page: 1 };
   const trait = { id: traitId, type: 'traits', label: 'Trait de fraîcheur', desc: 'Trait de test.', source } as const;
   const creature = {
-    id: 'creature-de-test-fraicheur', type: 'creatures', label: 'Créature de fraîcheur initiale', title: null, folder: null,
+    id: 'creature-de-test-fraicheur', type: 'creatures', label: 'Créature de fraîcheur initiale', titre: null, folder: null,
     char: {}, traits: [{ id: traitId }], optionals: [], skills: [], talents: [], trappings: [], spells: [],
     appearance: { species: 'humain' }, source,
   } satisfies NonNullable<LivreDeTest['creatures.json']>[number];

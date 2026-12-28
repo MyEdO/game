@@ -1,7 +1,7 @@
 /**
  * Schéma de `jauges.json` — les JAUGES nommées : un score que son `porteur` tient (`JaugesPortees`,
  * `src/engine/jauges.ts`), né à sa `base` et déplacé par l'op `jauge`, d'une variation libre ou d'un de ses `facteurs`.
- * `uneFois`, `cadence`, `groupe` d'un facteur (valeur `maison` de l'entrée) : `compterLeFacteur`, `noterLeFacteur`.
+ * `once`, `cadence`, `groupe` d'un facteur (valeur `maison` de l'entrée) : `compterLeFacteur`, `noterLeFacteur`.
  * `gatedByRule`, `onlyGroups` : `tientLaJauge`. `surete` : `onHorsSurete` (`src/noyau/combat/roundHooks.ts`), EW 18 l.13-15. `remiseAuCombat` : `poursuivreLOuverture` (`src/noyau/combatSlice.ts`), EW 18 l.9. `revueA` : `reglerLesJaugesDe` (`src/noyau/upkeep.ts`). `effects` : `effectSourcesOf`.
  * `paliers` : `palierDeLaJauge`, leurs effets passifs par `passifsDesJauges` et `passifsDesJaugesDuPersonnage`. MDG 14 l.141-202 ; MDG 15 l.85, l.97-124
  */
@@ -53,7 +53,7 @@ const doc = document(
     remiseAuCombat: z.literal(true).optional(),
     gatedByRule: ref('regleOptionnelle').optional(),
     onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional(),
-    uneFois: z.literal(true).optional(),
+    once: z.literal(true).optional(),
     cadence: periodeDHorlogeSchema.optional(),
     revueA: enumNomme({ aventure: 'À la fin de l’aventure' }).optional(),
     facteurs: listeCle(facteurDeJaugeSchema, 'id', { espace: {} }),
@@ -68,7 +68,7 @@ const doc = document(
     remiseAuCombat: { label: 'À sa base au combat', hint: 'À l’ouverture de chaque combat, le score revient à sa base ; sans elle, il passe d’un combat à l’autre' },
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : nul ne tient la jauge sans cette règle optionnelle active' },
     onlyGroups: { label: 'Groupes autorisés', hint: 'Présents : seul un membre de l’un de ces Groupes tient la jauge, visible dès sa base' },
-    uneFois: { label: 'Chaque facteur une seule fois', hint: 'Un facteur déjà compté sur un porteur n’y compte plus' },
+    once: { label: 'Chaque facteur une seule fois', hint: 'Un facteur déjà compté sur un porteur n’y compte plus' },
     cadence: { label: 'Recalcul périodique', hint: 'Les facteurs se notent, puis se tirent ensemble au terme de chaque période ; sans elle, un facteur joue aussitôt' },
     revueA: { label: 'Revue hors période', hint: 'Les facteurs notés se tirent aussi à l’ouverture de l’interlude, qui rouvre une période' },
     facteurs: { label: 'Facteurs', hint: 'Ce qui déplace la jauge, chacun de son effet en dés signés ; dans un même groupe un seul compte : le meilleur effet obtenu, ou le dernier noté d’une jauge à recalcul périodique' },
@@ -84,8 +84,8 @@ const doc = document(
     exiges: ['source'],
     espace: { discriminant: 'porteur' },
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
-      const { id, porteur, base, surete, uneFois, effects, cadence, revueA, facteurs, circonstances, paliers } = v as {
-        id: string; porteur: z.output<typeof porteurDeJaugeSchema>; base: number; surete?: z.output<typeof plageSchema>; effects?: { trigger: string; on: unknown; flow: unknown }[]; uneFois?: true; cadence?: unknown; revueA?: unknown; facteurs: { id: string; groupe?: string; aBord?: unknown }[]; circonstances?: { fait: ConstatDeJauge; caractere?: unknown; facteur: { id: string } }[];
+      const { id, porteur, base, surete, once: uneFois, effects, cadence, revueA, facteurs, circonstances, paliers } = v as {
+        id: string; porteur: z.output<typeof porteurDeJaugeSchema>; base: number; surete?: z.output<typeof plageSchema>; effects?: { trigger: string; on: unknown; flow: unknown }[]; once?: true; cadence?: unknown; revueA?: unknown; facteurs: { id: string; groupe?: string; aBord?: unknown }[]; circonstances?: { fait: ConstatDeJauge; caractere?: unknown; facteur: { id: string } }[];
         paliers?: { id: string; min: number | null; max: number | null; passive?: unknown; parRole?: unknown; conduite?: unknown; attitude?: Attitude; pays?: unknown; parAge?: z.output<typeof palierDeJaugeSchema>['parAge'] }[];
       };
       for (const [champ, porteurs] of Object.entries(RESERVES)) {
@@ -98,7 +98,7 @@ const doc = document(
         if (porteur !== 'vehicule' || on !== 'soi') ctx.addIssue({ code: 'custom', path: ['effects', i], message: 'Un Critique de coque s’ouvre sur le véhicule qui tient la jauge, en combat : « on: soi ».' });
       });
       if (revueA && !cadence) ctx.addIssue({ code: 'custom', path: ['revueA'], message: 'Sans recalcul périodique, un facteur joue aussitôt : rien n’est à revoir.' });
-      if (uneFois && cadence) ctx.addIssue({ code: 'custom', path: ['uneFois'], message: 'Une jauge à recalcul périodique rejoue ses facteurs : « une seule fois » ne s’y combine pas.' });
+      if (uneFois && cadence) ctx.addIssue({ code: 'custom', path: ['once'], message: 'Une jauge à recalcul périodique rejoue ses facteurs : « une seule fois » ne s’y combine pas.' });
       if (!uneFois && !cadence) facteurs.forEach((f, i) => {
         if (f.groupe !== undefined) ctx.addIssue({ code: 'custom', path: ['facteurs', i, 'groupe'], message: 'Un groupe non cumulatif exige une jauge où chaque facteur compte une seule fois, ou à recalcul périodique.' });
       });

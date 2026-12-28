@@ -35,7 +35,7 @@ const parse = (schema: Schema, valeur: unknown): boolean => fautes(schema, valeu
 /** Une op de navire, et une op que tout conteneur admet (le témoin qu'il est bien formé hors de l'op restreinte). */
 const NAVIRE = { op: 'equipage', delta: 1 };
 const JOUEE = { op: 'heal', amount: 1 };
-const ATTAQUES = { op: 'attaquesSubies', assaillant: { statblock: { type: 'statblock', label: 'Rats', char: { 'capacite-de-combat': 35 } } }, nombre: { dice: { n: 1, sides: 10 } } };
+const ATTAQUES = { op: 'attaquesSubies', assaillant: { statblock: { type: 'statblock', label: 'Rats', char: { 'capacite-de-combat': 35 } } }, count: { dice: { n: 1, sides: 10 } } };
 
 const feuille = (ops: readonly unknown[], on?: unknown) => ({ type: 'ops', ops, ...(on === undefined ? {} : { on }) });
 const effet = (ops: readonly unknown[], on?: unknown) => ({ kind: 'effet', effet: feuille(ops, on) });

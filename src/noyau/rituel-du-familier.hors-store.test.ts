@@ -435,7 +435,7 @@ describe('la Focalisation du familier est celle que lisent les sorts de son Doma
     jouer(b, 'idee');
     commencer(b, DESTIN);
     const c = laBeteHorsRencontre(aboutir(b), cat);
-    const sort = garanti(collectionDuCatalogue('spells', cat).find((x) => x.domainId?.id === domaine), domaine, 'sort du Domaine');
+    const sort = garanti(collectionDuCatalogue('spells', cat).find((x) => x.domain?.id === domaine), domaine, 'sort du Domaine');
     for (const x of c.skills.filter((s) => s.id === 'focalisation')) expect(focusSkillFor({ ...c, skills: [x] }, sort)).toBe(x);
     const slots = skillSlots(levelsForCareer(c.career!, cat), 1, cat).filter((s) => s.options.some((o) => o.optionId === 'focalisation'));
     expect(slots).toHaveLength(categorie === COMBAT ? 0 : 1);

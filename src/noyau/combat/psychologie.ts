@@ -393,7 +393,7 @@ export function resolveCombatPsychRow(get: Get, set: SetFn, hero: Combatant, cp:
   const pas = res.mode === 'terreur' || estCibleType(cp.kind, get().catalogue) ? undefined : pasDePeur(rm.prevDR, { ...r, isDouble: r.roll != null && isDoubleRoll(r.roll) }, cp.indice, rm.sansPeur);
   // CONSÉQUENCES de la branche réalisée, en ops dérivées de `psychology.json` — les MÊMES que la
   // surface annonce (`meta.onSuccess`/`onFail`). Le DR du jet est versé au contexte : la quantité
-  // d'État de l'échec (`valuePerSL{onFailure}`) s'y résout. LDB 21 l.54-56
+  // d'État de l'échec (`valueParDR{enCasDEchec}`) s'y résout. LDB 21 l.54-56
   const issue = { success: r.success, calmeDR: pas?.calmeDR, surmontee: pas?.surmontee, sansPeur: rm.sansPeur, round: cp.round };
   // CRB 041 l.23, l.43 ; M2 de #6901
   const autres = autresSourcesDuTestUnique(get, hero, cp);

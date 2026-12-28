@@ -41,7 +41,7 @@ const LIVRE: LivreDeTest = {
   'regles.json': [
     { id: 'portee-d-une-arme', type: 'regles', label: 'Bandes du témoin', source: SOURCE, desc: '',
       rangees: RANGEES_DE_REGLE['portee-d-une-arme'].map((id, i) => ({
-        id, label: id, valeur: MODIFICATEURS[i]!, famille: 'circonstance', plafond: [0.1, 0.5, 1, 2, 3][i],
+        id, label: id, value: MODIFICATEURS[i]!, famille: 'circonstance', plafond: [0.1, 0.5, 1, 2, 3][i],
       })) },
   ],
   'weaponGroups.json': [

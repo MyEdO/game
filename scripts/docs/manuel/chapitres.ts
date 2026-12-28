@@ -23,7 +23,7 @@ type Paquet = Pick<ProjectDoc, 'scenes' | 'worldMap' | 'narratif'>;
 type Lieu = NonNullable<Paquet['worldMap']>['places'][number];
 type Scene = Paquet['scenes'][number];
 type Dialogue = Scene['dialogues'][number];
-type Reponse = Dialogue['nodes'][number]['choices'][number];
+type Reponse = Dialogue['nodes'][number]['choix'][number];
 type Flow = NonNullable<Reponse['flow']>;
 type Condition = NonNullable<Reponse['when']>;
 type Personne = Scene['entities'][number];
@@ -64,15 +64,15 @@ export function chapitresDeLaCampagne({ scenes, worldMap, narratif }: Paquet, ca
       const d = s.dialogues.find((x) => x.id === id);
       if (!d || vus.includes(d)) return;
       vus.push(d);
-      for (const e of d.nodes.flatMap((n) => n.choices.flatMap((c) => effetsDe(c.flow)))) if (e.type === 'startDialogue' && (!e.speakerId || e.speakerId.id === p.id)) suivre(e.dialogue.id);
+      for (const e of d.nodes.flatMap((n) => n.choix.flatMap((c) => effetsDe(c.flow)))) if (e.type === 'startDialogue' && (!e.speakerId || e.speakerId.id === p.id)) suivre(e.dialogue.id);
     };
     suivre(p.dialogueId?.id);
-    for (const e of s.dialogues.flatMap((d) => d.nodes.flatMap((n) => n.choices.flatMap((c) => effetsDe(c.flow))))) if (e.type === 'startDialogue' && e.speakerId?.id === p.id) suivre(e.dialogue.id);
+    for (const e of s.dialogues.flatMap((d) => d.nodes.flatMap((n) => n.choix.flatMap((c) => effetsDe(c.flow))))) if (e.type === 'startDialogue' && e.speakerId?.id === p.id) suivre(e.dialogue.id);
     return vus;
   };
 
   const repliques: Replique[] = lieux.flatMap((l) => scenesDuLieu(l).flatMap((s) => gensDe(s).flatMap((p) =>
-    conversationsDe(s, p).flatMap((d) => d.nodes.flatMap((n) => n.choices.map((reponse) => ({ qui: p.label!, lieu: l.label, dit: cite(reponse.label), reponse })))))));
+    conversationsDe(s, p).flatMap((d) => d.nodes.flatMap((n) => n.choix.map((reponse) => ({ qui: p.label!, lieu: l.label, dit: cite(reponse.label), reponse })))))));
   /** Ce qui pose chaque marque de l'histoire : la réplique, ou l'issue d'un combat. */
   const poses = new Map<string, { dit: string; qui: string | null }[]>();
   const noter = (marque: string, dit: string, qui: string | null): void => {
@@ -125,7 +125,7 @@ export function chapitresDeLaCampagne({ scenes, worldMap, narratif }: Paquet, ca
       case 'setFlag': case 'sessionEnd': return [];
       case 'setObjective': return [`l’affaire *${e.titre}* s’écrit au carnet`];
       case 'clearObjective': { const t = e.id && titresDesAffaires.get(e.id); return t ? [`l’affaire *${t}* est close`] : []; }
-      case 'giveTrapping': return [`on reçoit ${e.qty && e.qty > 1 ? `${e.qty} × ` : ''}${'custom' in e && e.custom ? e.custom : refLabel('trappings', e.objet!, undefined, cat)}`];
+      case 'giveTrapping': return [`on reçoit ${e.count && e.count > 1 ? `${e.count} × ` : ''}${'custom' in e && e.custom ? e.custom : refLabel('trappings', e.objet!, undefined, cat)}`];
       case 'startDialogue': return [`la suite se dit avec ${e.speakerId ? nomDe(e.speakerId.id) : chez ?? 'lui'}`];
       case 'startCombat': return ['**un combat**'];
       case 'openTavernGames': return ['une partie de dés'];
@@ -150,7 +150,7 @@ export function chapitresDeLaCampagne({ scenes, worldMap, narratif }: Paquet, ca
   const titresDesAffaires = new Map(ouvertures.flatMap(({ flow }) => effetsDe(flow).flatMap((e) => (e.type === 'setObjective' ? [[e.id as string, e.titre] as const] : []))));
 
   const reponseEnLigne = (r: Reponse, rangs: ReadonlyMap<string, number>, chez: string): string => {
-    const prix = r.prix?.montant && 'brass' in r.prix.montant ? `coûte ${formatMoney(fromBrass(r.prix.montant.brass as number))}` : null;
+    const prix = r.price?.montant && 'brass' in r.price.montant ? `coûte ${formatMoney(fromBrass(r.price.montant.brass as number))}` : null;
     const offre = r.offre && lieux.flatMap((l) => l.services ?? []).find((x) => x.id === r.offre!.etablissement.id);
     const suites = [
       ...(r.flow ? consequences(r.flow, chez) : []),
@@ -170,7 +170,7 @@ export function chapitresDeLaCampagne({ scenes, worldMap, narratif }: Paquet, ca
         ...(d.reprises ?? []).map((r) => `- ${enTete(condition(r.when, p.label!))} : commencez au **${rangs.get(r.noeud.id)}**`),
         ...(d.reprises?.length ? [`- Sinon : commencez au **${rangs.get(d.start.id)}**`] : []),
       ];
-      return [...(entrees.length ? [entrees.join('\n')] : []), ...d.nodes.flatMap((n) => [`**${rangs.get(n.id)}**\n\n${n.desc}`, n.choices.map((c) => reponseEnLigne(c, rangs, p.label!)).join('\n')])];
+      return [...(entrees.length ? [entrees.join('\n')] : []), ...d.nodes.flatMap((n) => [`**${rangs.get(n.id)}**\n\n${n.desc}`, n.choix.map((c) => reponseEnLigne(c, rangs, p.label!)).join('\n')])];
     })].join('\n\n');
   };
 
@@ -206,14 +206,14 @@ export function chapitresDeLaCampagne({ scenes, worldMap, narratif }: Paquet, ca
       const etapes = ouvertures.flatMap(({ par, flow }) => effetsDe(flow).flatMap((e) => (e.type === 'setObjective' && e.id === id ? [{ par, but: e }] : [])));
       const fins = ouvertures.filter(({ flow }) => effetsDe(flow).some((e) => e.type === 'clearObjective' && e.id === id));
       const { titre, vers } = etapes[0].but;
-      const homonymes = [...titresDesAffaires.values()].filter((x) => x === titre).length > 1 && vers && 'qui' in vers && vers.qui;
-      return [`### ${titre}${homonymes ? `, ${nomDe(vers.qui!)}` : ''}`,
+      const homonymes = [...titresDesAffaires.values()].filter((x) => x === titre).length > 1 && vers && 'who' in vers && vers.who;
+      return [`### ${titre}${homonymes ? `, ${nomDe(vers.who!)}` : ''}`,
         [...etapes.reduce((m, x) => {
           const cle = `${x.but.titre}\n${x.but.desc ?? ''}`;
           return m.set(cle, [...(m.get(cle) ?? []), x]);
         }, new Map<string, typeof etapes>()).values()].map((memes) => {
           const { titre, desc, vers } = memes[0].but;
-          const ou = vers && 'lieu' in vers && vers.lieu ? ` Mène ${contracter('à', nomDuLieu(vers.lieu.id))}${vers.qui ? `, voir ${nomDe(vers.qui)}` : ''}.` : '';
+          const ou = vers && 'lieu' in vers && vers.lieu ? ` Mène ${contracter('à', nomDuLieu(vers.lieu.id))}${vers.who ? `, voir ${nomDe(vers.who)}` : ''}.` : '';
           return `1. **${titre}**${desc ? ` : ${desc}` : ''} S’ouvre par ${dites(memes.map((x) => x.par))}.${ou}`;
         }).join('\n'),
         fins.length ? `**Elle se clôt par** ${dites(fins.map((x) => x.par))}.` : ''].filter(Boolean).join('\n\n');

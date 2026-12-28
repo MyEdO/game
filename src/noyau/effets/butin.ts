@@ -57,6 +57,9 @@ import type { EffectEnv } from './environnement';
 const estFeuilleDArgent = (e: Effect): boolean =>
   e.type === 'ops' && e.ops.length > 0 && e.ops.every((o) => estOpDeLaBourseDuGroupe(o) && typeof o.montant.brass === 'number');
 
+/** Le don que porte la feuille `e` : ses unités (`count`) sont celles de l'objet qui en naît (`ItemInstance.qty`). */
+const donDeLEffet = (e: Extract<Effect, { type: 'giveTrapping' }>) => ({ ...e, qty: e.count });
+
 /** Items ramassables d'un décor : l'objet posé au sol qu'il montre (`objetDuSol`, clé = son uid), puis un par feuille
  *  `effet` « donneuse » de CHAQUE action authorée encore jouable (`actionsAuthorees`). `key` =
  *  `<actionId>:eff:<index dans flowEffects(action.flow)>` — elle porte l'action, parce que le ramassage épuise UNE
@@ -70,7 +73,7 @@ export function entityPickables(
   for (const a of actionsAuthorees(ent, flags))
     flowEffects(a.flow).forEach((e, i) => {
       if (flags[cleFeuilleRamassee(ent.id, a.id, i)]) return; // déjà pris, un objet à la fois
-      if (e.type === 'giveTrapping') out.push({ key: `${a.id}:eff:${i}`, label: giveTrappingLabel(e, objetDe, cat), lot: [e.objet && objetDe(e.objet.id)].flatMap((fiche) => (fiche ? [{ kind: kindOf(fiche.categorie) }] : [])) });
+      if (e.type === 'giveTrapping') out.push({ key: `${a.id}:eff:${i}`, label: giveTrappingLabel(donDeLEffet(e), objetDe, cat), lot: [e.objet && objetDe(e.objet.id)].flatMap((fiche) => (fiche ? [{ kind: kindOf(fiche.categorie) }] : [])) });
       else if (estFeuilleDArgent(e)) out.push({ key: `${a.id}:eff:${i}`, label: t('ecran.argent'), lot: [] });
     });
   return out;
@@ -85,7 +88,7 @@ export function gearFromEffects(
   const gear: LigneDeDon[] = [];
   const rest: Effect[] = [];
   for (const e of effects) {
-    if (e.type === 'giveTrapping' && !e.heroId) gear.push({ uid: idNeuf('it'), label: giveTrappingLabel(e, objetDe, cat), magic: !!e.qualities?.length || porteUneAura(e), effect: e });
+    if (e.type === 'giveTrapping' && !e.heroId) gear.push({ uid: idNeuf('it'), label: giveTrappingLabel(donDeLEffet(e), objetDe, cat), magic: !!e.qualities?.length || porteUneAura(e), effect: e });
     else rest.push(e);
   }
   return { gear, rest };
@@ -142,7 +145,7 @@ export function lignesPareilles(lignes: readonly LootGear[]): LootGear[][] {
   const groupes = new Map<string, LootGear[]>();
   for (const g of lignes) {
     const qualites = (g.transfert ? g.transfert.lot[0].qualities : g.effect.qualities) ?? [];
-    const cle = g.magic || (g.transfert && g.transfert.lot.length > 1) ? g.uid : jsonCanonique([g.label, g.transfert?.lot[0].qty ?? g.effect?.qty ?? 1, qualites]);
+    const cle = g.magic || (g.transfert && g.transfert.lot.length > 1) ? g.uid : jsonCanonique([g.label, g.transfert?.lot[0].qty ?? g.effect?.count ?? 1, qualites]);
     groupes.set(cle, [...(groupes.get(cle) ?? []), g]);
   }
   return [...groupes.values()];
@@ -262,7 +265,7 @@ function objetDuDon(s: Pick<Jeu, 'campaignNarratif'> & Partial<CatalogueDeLaPart
   const cat = catalogueDu(s);
   const price = e.price && { gold: e.price.gold ?? 0, silver: e.price.silver ?? 0, brass: e.price.brass ?? 0 };
   return itemFromGive(
-    { ...e, trappingId: e.objet?.id, spec: e.objet?.spec, price }, idNeuf, undefined, objetDuNarratif(s.campaignNarratif, cat),
+    { ...donDeLEffet(e), trappingId: e.objet?.id, spec: e.objet?.spec, price }, idNeuf, undefined, objetDuNarratif(s.campaignNarratif, cat),
     destinataire ? contexteDeNaissanceDObjet(destinataire, cat) : undefined, cat,
   );
 }

@@ -41,7 +41,7 @@ const critiques = (c: Combatant): number => c.criticalWounds ?? 0;
 
 interface Famille { nom: string; porteur?: object; combat?: true; avant?: (b: Banc) => void; jouer: (b: Banc) => void }
 const VERS_DU_REIK = {
-  id: 'colique', phase: 'active', symptoms: [{ symptomId: 'vers-du-reik' }], activeDaysElapsed: 6, minutesLeft: 1e5, durationMinutes: 1e5,
+  id: 'colique', phase: 'active', symptoms: [{ symptom: 'vers-du-reik' }], activeDaysElapsed: 6, minutesLeft: 1e5, durationMinutes: 1e5,
 };
 const FAMILLES: Famille[] = [
   {
@@ -51,13 +51,13 @@ const FAMILLES: Famille[] = [
   },
   {
     nom: 'faim (LDB 18 l.340)',
-    avant: (b) => jouer(b, { type: 'inflictHunger', days: 2, target: 'groupe' }),
-    jouer: (b) => jouer(b, { type: 'inflictHunger', days: 1, target: 'groupe' }),
+    avant: (b) => jouer(b, { type: 'inflictHunger', jours: 2, target: 'groupe' }),
+    jouer: (b) => jouer(b, { type: 'inflictHunger', jours: 1, target: 'groupe' }),
   },
   {
     nom: 'soif (LDB 18 l.342)',
-    avant: (b) => jouer(b, { type: 'inflictThirst', days: 2, target: 'groupe' }),
-    jouer: (b) => jouer(b, { type: 'inflictThirst', days: 1, target: 'groupe' }),
+    avant: (b) => jouer(b, { type: 'inflictThirst', jours: 2, target: 'groupe' }),
+    jouer: (b) => jouer(b, { type: 'inflictThirst', jours: 1, target: 'groupe' }),
   },
   { nom: 'chute (LDB 15 l.88)', jouer: (b) => jouer(b, { type: 'fall', target: 'groupe', metres: 2 }) },
   { nom: 'op `wounds` d’un sort', jouer: (b) => { applyLeafOps(b.getState, b.setState, soi(b), { type: 'ops', on: 'target', ops: [BLESSE] }, { idNeuf: idsDeTest, auteurId: null, sourceSpellId: 'sort-de-test' }); } },

@@ -21,9 +21,9 @@ const cat = catalogueDeTest({
   },
   'mutations.json': [
     { id: 'haine-du-test', type: 'mutations', label: 'Haine tirée', desc: '', kind: 'mentale',
-      passive: [{ op: 'grantTrait', trait: { id: 'haine' }, cible: tirage }] },
+      passive: [{ op: 'grantTrait', trait: { id: 'haine' }, target: tirage }] },
     { id: 'phobie-du-test', type: 'mutations', label: 'Phobie tirée', desc: '', kind: 'mentale',
-      passive: [{ op: 'grantTrait', trait: { id: 'effraye' }, cible: tirage }] },
+      passive: [{ op: 'grantTrait', trait: { id: 'effraye' }, target: tirage }] },
   ],
   'traits.json': [
     { id: 'haine', type: 'traits', label: 'Haine', specsSource: 'ciblesPsy', source, capabilities: { psychType: 'haine' } },
@@ -69,14 +69,14 @@ describe('Cible tirée d’un `grantTrait` (EDOC 12 l.217, l.234)', () => {
   };
 
   it('une Cible posée ET tirée est refusée', () => {
-    expect(chemins({ op: 'grantTrait', trait: { id: 'haine', arg: 'humain' }, cible: tirage })).toEqual(['cible']);
+    expect(chemins({ op: 'grantTrait', trait: { id: 'haine', arg: 'humain' }, target: tirage })).toEqual(['target']);
   });
 
   it('un Trait dont le catalogue de spécialisations n’est pas les Groupes refuse la Cible tirée', () => {
-    expect(chemins({ op: 'grantTrait', trait: { id: 'morsure' }, cible: tirage })).toEqual(['cible']);
+    expect(chemins({ op: 'grantTrait', trait: { id: 'morsure' }, target: tirage })).toEqual(['target']);
   });
 
   it('un Trait dont le catalogue de spécialisations est les Groupes l’admet', () => {
-    expect(chemins({ op: 'grantTrait', trait: { id: 'haine' }, cible: tirage })).toEqual([]);
+    expect(chemins({ op: 'grantTrait', trait: { id: 'haine' }, target: tirage })).toEqual([]);
   });
 });

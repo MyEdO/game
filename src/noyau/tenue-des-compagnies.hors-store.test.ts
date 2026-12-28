@@ -36,7 +36,7 @@ const PLAN = 'plan-tenue';
 const CATALOGUE = catalogueAvec({
   'plans-de-carriere.json': [{
     id: PLAN, type: 'plans-de-carriere' as const, label: PLAN, maison: 'plan de test', carriere: { id: 'soldat' },
-    talents: {}, competences: {}, caracteristiques: { 1: ['endurance'], 2: ['endurance'] }, equipement: {},
+    talents: {}, skills: {}, characteristics: { 1: ['endurance'], 2: ['endurance'] }, equipement: {},
   }],
 } as never); // id de fixture hors de l'index des ids (`catalogueAvec`)
 const PROFIL: ProfilDeCompagnie = {

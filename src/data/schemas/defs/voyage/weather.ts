@@ -32,7 +32,7 @@ const doc = document(
   'weather',
   famille,
   {
-  seasons: listeCle(
+  saisons: listeCle(
     tableTiree(
       nommerChamps(z.strictObject({
         ...plageOuverteSchema.shape,
@@ -103,7 +103,7 @@ const doc = document(
        *  `src/noyau/travelPostes.ts`). EDOC 08 l.86, l.127 ; LSS 35 l.65, l.75-77 */
       epreuve: mecaniqueDe(REGIMES_DE_SCENE).flow.optional(),
       /** L'énoncé VERBATIM de l'enjeu de l'épreuve, que nomme la clé `meteo` d'un Test (`texteDeLEnjeu`). */
-      enjeu: z.string().optional(),
+      stake: z.string().optional(),
       /** Ce qu'il déclenche à l'Étape, joué une fois pour les voyageurs après leurs Activités, avant la Rencontre. Lustria 83 l.56, l.60 */
       consequence: mecaniqueDe(REGIMES_DE_SCENE).flow.optional(),
       /** Les passifs des voyageurs tant que l'Étape est ouverte sous ce temps (`passifsDuTemps`). LSS 35 l.55 */
@@ -136,7 +136,7 @@ const doc = document(
       creneau: { label: 'Créneau des pénalités', hint: 'Les heures où ce temps pénalise les Tests et les attaques, hors d’une Étape ; absent, tout le jour' },
       contraction: { label: 'Tests de contraction', hint: 'Ce que ce temps ajoute aux Tests pour éviter une maladie' },
       epreuve: { label: 'Épreuve de traversée', hint: 'Ce que le groupe joue à l’ouverture de l’Étape sous ce temps' },
-      enjeu: { label: 'Enjeu de l’épreuve' },
+      stake: { label: 'Enjeu de l’épreuve' },
       consequence: { label: 'Suite à l’Étape', hint: 'Jouée une fois pour les voyageurs, après leurs Activités et avant la Rencontre' },
       passive: { label: 'Effets passifs', hint: 'Ce que subit chaque voyageur jusqu’à l’Étape suivante' },
       rencontresTirees: { label: 'Rencontres tirées', hint: 'Combien de rencontres se tirent à l’Étape, le groupe retenant la sienne ; absent : une seule' },
@@ -156,7 +156,7 @@ const doc = document(
   ),
   },
   {
-    seasons: { label: 'Tirage saisonnier', hint: 'Table de tirage de la météo, par saison' },
+    saisons: { label: 'Tirage saisonnier', hint: 'Table de tirage de la météo, par saison' },
     physicalTestChars: {
       label: 'Caractéristiques physiques',
       hint: 'Liste MAISON des Caractéristiques réputées « physiques » (non définie par la source)',
@@ -165,7 +165,7 @@ const doc = document(
     temperatures: { label: 'Températures', hint: 'Catalogue des températures, terre et mer, et de leur exigence de Test d’Exposition' },
   },
   {
-    edit: { niche: { categories: { weather: 'seasons', weatherConditions: 'conditions', weatherTemperatures: 'temperatures' } } },
+    edit: { niche: { categories: { weather: 'saisons', weatherConditions: 'conditions', weatherTemperatures: 'temperatures' } } },
   },
   {
     // COUVERTURE du dé de chaque saison, sa borne haute DÉCLARÉE ouverte (`ecartsDeCouvertureDeclaree`) : les bornes
@@ -187,12 +187,12 @@ const doc = document(
           }
         }
 
-        const saisons = (v as { seasons: { id: string; debut?: unknown; provenanceDuDebut?: unknown; die: DiceSpec; entries: { min: number | null; max: number | null; weather: { id: string } }[] }[] }).seasons;
+        const saisons = (v as { saisons: { id: string; debut?: unknown; provenanceDuDebut?: unknown; die: DiceSpec; entries: { min: number | null; max: number | null; weather: { id: string } }[] }[] }).saisons;
         for (const id of saisonSchema.options) {
           if (!saisons.some((s) => s.id === id && s.debut)) {
             ctx.addIssue({
               code: 'custom',
-              path: ['seasons'],
+              path: ['saisons'],
               message: `weather.json : la saison « ${id} » manque ou n'a pas de début ; le calendrier en date chacune (saisonSchema).`,
             });
           }
@@ -201,7 +201,7 @@ const doc = document(
           if (!s.debut !== !s.provenanceDuDebut) {
             ctx.addIssue({
               code: 'custom',
-              path: ['seasons', i, 'provenanceDuDebut'],
+              path: ['saisons', i, 'provenanceDuDebut'],
               message: `weather.json › saison « ${s.id} » : un début et sa provenance vont ensemble.`,
             });
           }
@@ -209,7 +209,7 @@ const doc = document(
           if (ecarts.length) {
             ctx.addIssue({
               code: 'custom',
-              path: ['seasons', i, 'entries'],
+              path: ['saisons', i, 'entries'],
               message: `weather.json › saison « ${s.id} » : le ${formatDice(s.die)} n'est pas couvert EXACTEMENT une fois — ${ecarts.join(' ; ')}.`,
             });
           }

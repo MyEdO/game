@@ -52,7 +52,7 @@ function setup(coeur: Coeur, heros: number, ennemis: number) {
 
 /** La Peur que l'action `cause` de `source` a posée sur `porteur`, d'Indice `indice` quand il est nommé. */
 const effrayerPar = (porteur: string, source: string, cause: string, indice?: number): void => void applyOps(lu(porteur),
-  [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: source, cause: { id: cause }, ...(indice !== undefined ? { indice } : {}) }] as never,
+  [{ op: 'beginPsych', psychType: { id: 'peur' }, sourceId: source, cause: { id: cause }, ...(indice !== undefined ? { indice } : {}) }] as never,
   { auteurId: null, idNeuf: idsDeTest, catalogue: g().catalogue });
 
 /** Les rangées de `id` dans les bandes ouvertes, par type de Psychologie et Indice. */

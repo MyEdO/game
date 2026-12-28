@@ -119,7 +119,7 @@ describe('interlude et repos (sites 7 à 9)', () => {
     const party = [heros()];
     banc.setState({ party });
     const entrees = capterLesEntrees(banc);
-    const pending = { places: { auberge: true }, quality: 'normale', days: 1, phase: 'setup', perHero: { h: { lodging: 'chambre-1', food: 'repas' } } } as never;
+    const pending = { places: { auberge: true }, quality: 'normale', jours: 1, phase: 'setup', perHero: { h: { lodging: 'chambre-1', food: 'repas' } } } as never;
     buildNightCascade(banc.getState, banc.setState, pending, { fedDaily: 'offert' });
     expect(jalons(entrees)).toEqual([J({ flux: 'repos', moment: 'ouverture', jours: 1 })]);
   });

@@ -29,7 +29,7 @@ const doc = document(
         manoeuvre: z.literal(true).optional(),
         /** Test de Navigation raté : `hullHits` coups à la coque, chacun de `damagePerHit` Dégâts, plus les DR de l'échec sous
          *  `plusDR`, puis le risque d'échouage. MSRC 7 l.125 ; SYL 09 l.138 */
-        onFail: nommerChamps(z.strictObject({ hullHits: z.number(), damagePerHit: z.number(), plusDR: z.literal(true).optional(), echouageChancePct: z.number().optional() }), {
+        echec: nommerChamps(z.strictObject({ hullHits: z.number(), damagePerHit: z.number(), plusDR: z.literal(true).optional(), echouageChancePct: z.number().optional() }), {
           hullHits: { label: 'Coups à la coque' },
           damagePerHit: { label: 'Dégâts par coup' },
           plusDR: { label: 'Dégâts augmentés des DR de l’échec' },
@@ -40,10 +40,10 @@ const doc = document(
         etat: ref('etat').optional(),
         /** Barrage (l.128) : Endurance/Blessures tirées, bélier +`ramDamage`. */
         obstacle: nommerChamps(z
-          .strictObject({ endurance: tirageSchema, enduranceMult: z.number(), wounds: tirageSchema, ramDamage: z.number() }), {
+          .strictObject({ endurance: tirageSchema, enduranceMult: z.number(), blessures: tirageSchema, ramDamage: z.number() }), {
           endurance: { label: 'Endurance' },
           enduranceMult: { label: 'Multiplicateur d’Endurance' },
-          wounds: { label: 'Blessures' },
+          blessures: { label: 'Blessures' },
           ramDamage: { label: 'Dégâts d’éperonnage' },
         })
           .optional(),
@@ -76,7 +76,7 @@ const doc = document(
         manoeuvre: { label: 'Manœuvre du bateau comptée' },
         echouage: { label: 'Échoue le bateau', hint: 'Sans aucun Test' },
         etat: { label: 'État de la coque', hint: 'Pris sans aucun Test, gardé jusqu’au nettoyage à un lieu d’amarrage' },
-        onFail: { label: 'À l’échec' },
+        echec: { label: 'À l’échec' },
         obstacle: { label: 'Obstacle' },
         clear: { label: 'Dégagement' },
         onHit: { label: 'À l’impact' },
@@ -89,7 +89,7 @@ const doc = document(
       // Un péril qui fait LANCER dit ce que l'échec coûte : sans `onFail`, l'enjeu du Test d'évitement
       // (`fleuvePerilNavigation`) n'aurait ni coups ni Dégâts à annoncer — le jet redeviendrait muet (#1117).
       for (const p of perils) {
-        if (p.kind === 'navigation' && !p.onFail) {
+        if (p.kind === 'navigation' && !p.echec) {
           ctx.addIssue({ code: 'custom', message: `${p.id} : péril à Test d'évitement sans onFail — le jet ne pourrait pas dire son enjeu` });
         }
         if (Number(p.echouage !== undefined) + Number(p.etat !== undefined) !== (p.kind === 'certain' ? 1 : 0)) {

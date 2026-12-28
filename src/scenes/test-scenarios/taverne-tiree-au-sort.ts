@@ -52,7 +52,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
     nodes: [{
       id: 'accueil',
       desc: '« Entrez, entrez ! Fermez la porte, il y a du courant d’air. »',
-      choices: [
+      choix: [
         { id: 'demander', label: 'Que sert la maison ?', when: { kind: 'flag', expr: `!${TIREE}` }, flow: flowFromEffects([
           { type: 'setFlag', flag: TIREE },
           { type: 'engendrer', generateur: { id: 'taverne-du-vieux-monde' }, des: DES },

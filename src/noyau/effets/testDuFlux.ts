@@ -103,7 +103,7 @@ export function preparerLeTestDeScene(
   const interdit = (c: Combatant): boolean => hais.has(c.id) || (!!interlocuteur && testSocialInterdit(c, interlocuteur, cat));
   const admis = (c: Combatant): boolean => (!parmi || parmi.includes(c.id)) && !interdit(c);
   if (imposed && !admis(imposed)) return undefined;
-  // Sous `parmi` (la `gate` jugée par héros) comme sous un sujet imposé, la décision se lit sur chaque testeur, seul.
+  // Sous `parmi` (le `when` jugé par héros) comme sous un sujet imposé, la décision se lit sur chaque testeur, seul.
   // MDG 15 l.157 ; LDB 23 l.197
   const parTesteur = !!parmi || !!imposed;
   const decisionDe = (acteur: Combatant, voie: FlowTest = spec) => resoudreFlowTest(voie, parTesteur
@@ -191,7 +191,7 @@ export function jouerLeTestSecret(get: Get, spec: FlowTest, cc: ConditionCtx, qu
   const { propose } = preparation;
   const teste = garanti(propose.teste, propose.id, 'ce que teste le Test secret');
   s.ecrireAuJournal(entreeDuJetCache(nomDe(garanti(porteurParId(s, propose.id), propose.id, 'jeteur du Test secret')), teste));
-  return tirerEnSecret({ porteur: propose.id, teste, ...contexteDuJet(spec) }, cibleDe(propose), spec.requireSL ?? 0, s.catalogue);
+  return tirerEnSecret({ porteur: propose.id, teste, ...contexteDuJet(spec) }, cibleDe(propose), spec.drRequis ?? 0, s.catalogue);
 }
 
 /** Le genre d'étape du Test de scène (`openSkillTest`), qu'applique `testsDeScene`. */
@@ -231,7 +231,7 @@ export function openSkillTest(
   const etape = etapeDuJeuDeGroupe({
     id: idDansLaSequence(get, 'test-jet', 'test'), kind: TEST_DE_SCENE, label, stake: withDerivedStake(spec, porteur?.activite ? { kind: 'activite', id: porteur.activite } : undefined, cat).stake ?? stakeRef('flux', 'test-simple', undefined, cat),
     contexte: contrepartie ?? spec.contexte, menace: spec.menace, vsGroups: spec.vsGroups, vsStatus: spec.vsStatus, etat: spec.etat, autrePartie: spec.autrePartie ?? entiteInterlocutrice(get())?.id,
-    ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
+    ...(spec.drRequis ? { requireSL: spec.drRequis } : {}),
     ...(porteur?.activiteDuTest ? { cadreDuTest: { activite: porteur.activiteDuTest } } : {}),
     ...(opts?.cancellable ? { annulable: {} } : {}),
     meta: {

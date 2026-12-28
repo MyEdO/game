@@ -36,7 +36,7 @@ const RESERVES = [
   reserve('resilience', [depense('je-ne-faillirai-pas', '4e', { reserve: 'perteDeResilience', apresLeJet: true }), depense('je-te-renie', '4e')],
     [depense('je-ne-faillirai-pas', '5e', { reserve: 'fate', apresLeJet: false })]),
   reserve('determination', [depense('immuniserALaPsychologie', '4e'), depense('ignorerLesCritiques', '4e'), depense('retirerUnEtat', '4e')],
-    [depense('retirerUnEtat', '5e', { resolveWindow: { scale: 'rounds', left: 1 } })]),
+    [depense('retirerUnEtat', '5e', { resolveWindow: { echelle: 'rounds', left: 1 } })]),
 ] as const;
 
 /** Les règles de cadre de la fixture, sourcées au LDB : offertes au seul cœur 4e. */

@@ -45,7 +45,7 @@ export function vehicleCombatant(
 
 /** L'artillerie de conception du véhicule `v`, une entrée par pièce. HEPG 11 l.52-76 ; TOS 23 l.9-17 ; DPG 29 l.40, l.52-56 */
 export const postesDeSerie = (v: Pick<VehicleData, 'postes'>): PieceMontee[] | undefined =>
-  v.postes?.flatMap(({ nombre, ...poste }) => Array.from({ length: nombre }, () => poste));
+  v.postes?.flatMap(({ count: nombre, ...poste }) => Array.from({ length: nombre }, () => poste));
 
 /** Les postes d'une coque : ceux que sa scène pose, sinon ceux de sa fiche `v`. MDG 12 l.412-426 */
 export const postesDeLaCoque = (poses: readonly AuthoredShipPoste[] | undefined, v: Pick<VehicleData, 'postes'> | undefined): readonly AuthoredShipPoste[] | undefined =>

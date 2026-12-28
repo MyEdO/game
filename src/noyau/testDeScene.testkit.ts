@@ -5,7 +5,7 @@ import type { TestDeScene } from './pendings/test';
 import { TEST_DE_SCENE } from './effets/testDuFlux';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import type { ModLine } from '../engine/combat';
-import type { Combatant, Difficulty } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from '../engine/types';
 import type { TestDesigne } from '../engine/skills';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -67,7 +67,7 @@ export type TestEcrit = Pick<Partial<CascadeStep>, 'id' | 'base' | 'target' | 'm
 /** Une séquence d'un seul Test de scène, écrit à la main. */
 export function cascadeDuTest(ecrit: TestEcrit): PendingCascade {
   const {
-    id = 'test', actorId, label = id, sujet = TESTE_DE_TEST, skillValue, base = skillValue ?? ecrit.target ?? 0, target = base, mods, modsDR, difficulty = 'intermediaire',
+    id = 'test', actorId, label = id, sujet = TESTE_DE_TEST, skillValue, base = skillValue ?? ecrit.target ?? 0, target = base, mods, modsDR, difficulty = DIFFICULTE_PAR_DEFAUT,
     rollLabel = 'Test', stake = { authored: 'Le Test.' }, icon, requireSL, annulable, itemUid, rerolled,
     contexte, psych, domaine, menace, vsGroups, vsStatus, competenceAdverse, autrePartie, etat, enDefense,
     onSuccess = EMPTY_FLOW, onFailure = EMPTY_FLOW, porteur, subi, combatAdvantage, escalade, roll = null, success = verdictFixe(false), sl = drFixe(0), ...jet

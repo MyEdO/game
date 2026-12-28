@@ -90,14 +90,14 @@ export const acheveSansCapacite = (t: Pick<TrappingData, 'artefact' | 'specsSour
  *  Rituels et des Sorts réservés à un Groupe (`sortAccessible`). ADE II 04 l.65, l.402-416 */
 export const sortsEnCommande = (cat: Catalogue): EntreeDuDataset<'spells'>[] =>
   collectionDuCatalogue('spells', cat).filter((s) => s.cn !== null && !s.isRitual && sortAccessible([], s, cat)
-    && (s.domainId ? !!entreeDe('domains', s.domainId.id, cat)?.windModifiers : s.family === 'mineure' || !!s.commun));
+    && (s.domain ? !!entreeDe('domains', s.domain.id, cat)?.windModifiers : s.famille === 'mineure' || !!s.commun));
 
 /** Le prix, en sous de cuivre, de l'artefact `id` à son `spec` et aux `capacites`, que `h` commande par `def` : son prix de création, à sa
  *  Taille, relevé des Qualités que la commande ajoute ; `undefined` : hors commerce. ADE II 04 l.25-36, l.79 */
 export function prixDeLArtefactCommande(h: Combatant, def: Pick<ActivityDef, 'flow'>, { id, spec, capacites }: NonNullable<ChoixDuFlow['ouvrage']>, cat: Catalogue): number | undefined {
   const t = findTrappingEnVente(id, cat);
   const cote = t && ouvrageDArtisanat(t, { atouts: capacites, defauts: [], sort: porteUnSort(t) ? spec : undefined }, h.size, cat);
-  const prix = cote && cote.priceBrass !== null && prixDeLaFiche({ price: fromBrass(cote.priceBrass), qualities: commandeDOuvrage(def)?.qualites }, undefined, cat);
+  const prix = cote && cote.priceBrass !== null && prixDeLaFiche({ price: fromBrass(cote.priceBrass), qualities: commandeDOuvrage(def)?.qualities }, undefined, cat);
   return prix ? toBrass(prix) : undefined;
 }
 

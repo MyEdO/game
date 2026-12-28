@@ -118,7 +118,7 @@ describe('(B) Tir — le chef sert la pièce et touche la cible (resolveAttack, 
     const affut = spawnEnemy({ engin: id }, 'emplacement', { x: 5, y: 5 }, sourceDeLaGraine, { postes: [{
       engin: { id: id },
       crewIds: artilleurs.map((c) => c.id),
-      ammo: { 'carreau-de-baliste': 2 },
+      munitions: { 'carreau-de-baliste': 2 },
       selectedAmmo: { id: 'carreau-de-baliste' },
     }] });
     const poste = affut.postes![0];

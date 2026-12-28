@@ -8,7 +8,7 @@ const ops = (...o: GameOp[]) => ({ ops: o });
 
 describe('l’effet d’une entrée en clair (MyEdO/game#7875)', () => {
   it('dit les États d’un trait, puis les Blessures, et tait ce que le livre raconte', () => {
-    expect(effetEnClair(ops({ op: 'condition', id: { id: 'hemorragique' } }, { op: 'narrative', text: 'A scar.' }, { op: 'condition', id: { id: 'aveugle' }, value: 2 }, { op: 'wounds', amount: 3 }), cat))
+    expect(effetEnClair(ops({ op: 'condition', id: { id: 'hemorragique' } }, { op: 'narrative', texte: 'A scar.' }, { op: 'condition', id: { id: 'aveugle' }, value: 2 }, { op: 'wounds', amount: 3 }), cat))
       .toBe('Gagne Hémorragique et Aveuglé 2, perd 3 Blessures.');
   });
   it('un Test qui ne coûte qu’à l’échec dit cet échec, sa Difficulté tue quand elle est ordinaire', () => {

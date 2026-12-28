@@ -72,8 +72,8 @@ export const mutationALEntreeDeNiveauSchema = structureDuDomaine(nommerChamps(
 /** Les seuls Sorts qu'une carrière laisse apprendre d'un Talent. CRB 071 l.289 */
 export const talentBorneSchema = structureDuDomaine(nommerChamps(z.strictObject({
   talent: specRef('talent'),
-  sorts: refs('spell', { min: 1 }),
+  spells: refs('spell', { min: 1 }),
 }), {
   talent: { label: 'Talent' },
-  sorts: { label: 'Sorts', hint: 'Les seuls Sorts que le Talent ouvre' },
+  spells: { label: 'Sorts', hint: 'Les seuls Sorts que le Talent ouvre' },
 }), { raison: 'les Sorts dont une carrière borne un Talent, que seule la carrière déclare', ticket: 7376 });

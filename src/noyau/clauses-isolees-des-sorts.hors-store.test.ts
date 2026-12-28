@@ -147,7 +147,7 @@ describe('`aura` aux `engages` (LDB 48 l.530)', () => {
     const banc = ouvrirLeBanc();
     const a = (id: string, kind: 'heros' | 'ennemi', x: number, engagedWith: string[] = []) => combattantDeTest({ id, kind, pos: { x, y: 5 }, engagedWith });
     const [p, engage, libre, allie] = [a('p', 'heros', 5, ['e', 'a']), a('e', 'ennemi', 6, ['p']), a('l', 'ennemi', 4), a('a', 'heros', 5, ['p'])];
-    poser(p, { op: 'aura', rangeMeters: 10, affects: 'engages', passive: [{ op: 'testMod', amount: -10 }] });
+    poser(p, { op: 'aura', rangeM: 10, affects: 'engages', passive: [{ op: 'testMod', amount: -10 }] });
     banc.setState({ scene: null, battle: { combatants: [p, engage, libre, allie], order: ['p', 'e', 'l', 'a'], turn: 0, round: 1, log: [], over: null } as never });
     expect(banc.getState().battle!.combatants.map((c) => c.passifsProjetes?.length ?? 0)).toEqual([0, 1, 0, 0]);
   });
@@ -164,10 +164,10 @@ describe('`visionNocturne` portée par un effet (MSRC 17 l.149)', () => {
   });
   it('un effet la donne à qui n’en a pas', () => {
     const c = combattantDeTest();
-    poser(c, { op: 'visionNocturne', porteeM: 20, extensionM: 0 });
+    poser(c, { op: 'visionNocturne', rangeM: 20, extensionM: 0 });
     expect(portee(c)).toEqual([10, 0]);
   });
-  it.each([[{ facteur: 2 }, true], [{ porteeM: 1, extensionM: 1 }, true], [{ porteeM: 1 }, false], [{ facteur: 2, porteeM: 1, extensionM: 1 }, false], [{}, false]])('%j se lit : %s', (champs, admis) => {
+  it.each([[{ facteur: 2 }, true], [{ rangeM: 1, extensionM: 1 }, true], [{ rangeM: 1 }, false], [{ facteur: 2, rangeM: 1, extensionM: 1 }, false], [{}, false]])('%j se lit : %s', (champs, admis) => {
     expect(parserSousCatalogue(gameOpSchema, { op: 'visionNocturne', ...champs }, CAT).success).toBe(admis);
   });
 });
@@ -208,7 +208,7 @@ describe('`copierCaracteristique.contre` (DSLF 022 l.37)', () => {
   const face = (c: Combatant, characteristic: 'intelligence' | 'capacite-de-combat', adversaire: Combatant) => testValue(c, { characteristic, adversaire }, undefined, CAT);
   it('prend la valeur de la cible du Sort face à elle seule, le temps du Sort, sans toucher au profil', () => {
     const c = structuredClone(moi);
-    applyOps(c, [{ op: 'copierCaracteristique', caracteristiques: ['intelligence', 'capacite-de-combat'], contre: 'cibleDuSort' }], { ...CONTEXTE, label: 'Malice', defaultDurationRounds: 3, victime: cible });
+    applyOps(c, [{ op: 'copierCaracteristique', characteristics: ['intelligence', 'capacite-de-combat'], contre: 'cibleDuSort' }], { ...CONTEXTE, label: 'Malice', defaultDurationRounds: 3, victime: cible });
     expect([face(c, 'intelligence', cible) - face(moi, 'intelligence', cible), face(c, 'intelligence', tiers) - face(moi, 'intelligence', tiers)]).toEqual([25, 0]);
     expect(face(c, 'capacite-de-combat', cible) - face(moi, 'capacite-de-combat', cible)).toBe(35);
     expect(c.characteristics).toEqual(moi.characteristics);
@@ -216,7 +216,7 @@ describe('`copierCaracteristique.contre` (DSLF 022 l.37)', () => {
   });
   it('au coup porté à la cible, la Capacité de Combat copiée pèse', () => {
     const c = structuredClone(moi);
-    applyOps(c, [{ op: 'copierCaracteristique', caracteristiques: ['capacite-de-combat'], contre: 'cibleDuSort' }], { ...CONTEXTE, defaultDurationRounds: 3, victime: cible });
+    applyOps(c, [{ op: 'copierCaracteristique', characteristics: ['capacite-de-combat'], contre: 'cibleDuSort' }], { ...CONTEXTE, defaultDurationRounds: 3, victime: cible });
     const total = (de: Combatant, a: Combatant) => attackModifiers(de, a, EPEE, { kind: 'melee' }, CAT).mods.reduce((n, m) => n + m.value, 0);
     expect([total(c, cible) - total(moi, cible), total(c, tiers) - total(moi, tiers)]).toEqual([35, 0]);
   });
@@ -248,7 +248,7 @@ describe('`reveler` une direction (LDB 47 l.241-247 ; RM 48 l.315)', () => {
 it('le Codex dit chaque clause', () => {
   expect([
     { op: 'rollMutation' }, { op: 'fuiteSansRiposte' }, { op: 'visionNocturne', facteur: 2 }, { op: 'gainMultiplie', soin: true, facteur: 2 },
-    { op: 'copierCaracteristique', caracteristiques: ['force'], contre: 'cibleDuSort' }, { op: 'reveler', quoi: 'direction', vers: 'nord' }, { op: 'reveler', quoi: 'direction', vers: 'cible' },
+    { op: 'copierCaracteristique', characteristics: ['force'], contre: 'cibleDuSort' }, { op: 'reveler', quoi: 'direction', vers: 'nord' }, { op: 'reveler', quoi: 'direction', vers: 'cible' },
     { op: 'restriction', gating: { ambitions: ['ambition-courte'] } },
   ].map((o) => humanizeOp(o as GameOp, CAT))).toEqual([
     'subit une mutation du corps ou de l’esprit, tirée selon son espèce (le temps du Sort)',

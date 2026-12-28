@@ -317,7 +317,7 @@ const doc = document(
     /** Arbitrage #4110 (2026-11-16) */
     reserveeA: ref('groupe', undefined, DECLARABLE_PAR_UN_PORTEUR).optional(),
     /** #3045 Q4 ; EDOC 12 l.170-192 */
-    groups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
+    groupes: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
     /** LDB 62 l.28 ; LDB 68 l.11 ; LDB 69 l.9 ; LDB 59 l.15 ; LDB 62 l.31 ; LDB 45 l.113-119 ; MDG 10 l.112 */
     availability: z.union([availabilitySchema, z.literal('ND')]).nullable(),
     ammoRangeMod: ammoRangeModSchema.nullable().optional(),
@@ -325,7 +325,7 @@ const doc = document(
     sousLaFlottaison: ref('localisationDeCoque').optional(),
     /** DPG 30 l.159-167 */
     incidentDeTir: incidentDeMunitionSchema.optional(),
-    loc: z.string().nullable().optional(),
+    localisation: z.string().nullable().optional(),
     pa: z.number().nullable().optional(),
     penalitesDePort: z.array(penaliteDePortSchema).optional(),
     consumable: effetDeConsommation.optional(),
@@ -476,7 +476,7 @@ const doc = document(
       hint: 'Taille pour laquelle l’objet est fait (ex. massue ogre) ; vide : une possession ordinaire, qui naît à la Taille de son porteur',
     },
     reserveeA: { label: 'Réservée à', hint: 'Groupe seul à qui une arme au choix de carrière l’offre' },
-    groups: { label: 'Groupes de l’objet', hint: 'Groupes perçus lorsque l’objet est porté ou tenu en vue' },
+    groupes: { label: 'Groupes de l’objet', hint: 'Groupes perçus lorsque l’objet est porté ou tenu en vue' },
     availability: { label: 'Disponibilité' },
     ammoRangeMod: {
       label: 'Modificateur de portée (munition)',
@@ -484,7 +484,7 @@ const doc = document(
     },
     sousLaFlottaison: { label: 'Frappe sous la flottaison', hint: 'La munition de siège n’atteint que ce qui est dans l’eau, et touche une coque à cette Localisation sans la tirer' },
     incidentDeTir: { label: 'Ratés de la munition', hint: 'Remplacent l’Incident de Tir de l’arme de siège qui la tire' },
-    loc: { label: 'Localisation protégée', hint: 'Zone du corps couverte par l’armure' },
+    localisation: { label: 'Localisation protégée', hint: 'Zone du corps couverte par l’armure' },
     pa: { label: 'Points d’armure' },
     penalitesDePort: { label: 'Pénalités de port', hint: 'Pénalités propres à la pièce portée, en plus de celles de son type d’armure' },
     consumable: { label: 'Effets à la consommation', hint: 'Effets déclenchés à l’usage de l’objet (potion, remède…)' },
@@ -598,8 +598,8 @@ const doc = document(
           // Le TYPE est la matière ; la SILHOUETTE est sa forme, racine du catalogue des apparences (#2948).
           if (e.shape === undefined && formes.some(({ categorie }) => categorie === 'armor'))
             ctx.addIssue({ code: 'custom', path: ['shape'], message: `${e.id} : une armure porte sa forme (\`shape\`, racine de apparences.json)` });
-          if (e.lecture && ('famille' in e.lecture || ('sort' in e.lecture && e.lecture.sort) ? e.specsSource !== undefined : e.specsSource !== 'sorts'))
-            ctx.addIssue({ code: 'custom', path: ['lecture'], message: `${e.id} : l'objet qui lance un Sort le tient de sa fiche (\`lecture.sort\`) ou de sa spécialisation (\`specsSource\` « sorts »), jamais des deux` });
+          if (e.lecture && ('famille' in e.lecture || ('spell' in e.lecture && e.lecture.spell) ? e.specsSource !== undefined : e.specsSource !== 'sorts'))
+            ctx.addIssue({ code: 'custom', path: ['lecture'], message: `${e.id} : l'objet qui lance un Sort le tient de sa fiche (\`lecture.spell\`) ou de sa spécialisation (\`specsSource\` « sorts »), jamais des deux` });
           if (e.ecriture && !e.lecture)
             ctx.addIssue({ code: 'custom', path: ['ecriture'], message: `${e.id} : un objet s’écrit quand il se lit (\`lecture\`)` });
           for (const champ of ['sousLaFlottaison', 'incidentDeTir'] as const) if (e[champ] !== undefined && e.categorie !== 'ammunition')

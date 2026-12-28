@@ -18,14 +18,14 @@ export const ZONES_DE_LA_SCENE = { collection: 'effectZones', catalogue: 'zones 
 /** Camp d'un membre/d'une circonstance de rencontre. */
 export const campSchema = z.enum(['groupe', 'ennemis']);
 
-/** Une arrivée de `reachZone` : le camp qui gagne quand `nombre` de ses combattants tiennent `rect`, porteurs chacun d'un
+/** Une arrivée de `reachZone` : le camp qui gagne quand `count` de ses combattants tiennent `rect`, porteurs chacun d'un
  *  objet du scénario sous `avecLObjet`. MyEdO/game#5215 */
 export const arriveeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   camp: campSchema,
   rect: rectDeCasesSchema,
-  nombre: z.number().int().min(1),
+  count: z.number().int().min(1),
   avecLObjet: z.literal(true).optional(),
-}), { camp: { label: 'camp' }, rect: { label: 'rectangle' }, nombre: { label: 'combattants' }, avecLObjet: { label: 'porteurs d’un objet du scénario' } }), DE_LA_RENCONTRE);
+}), { camp: { label: 'camp' }, rect: { label: 'rectangle' }, count: { label: 'combattants' }, avecLObjet: { label: 'porteurs d’un objet du scénario' } }), DE_LA_RENCONTRE);
 
 /** Les zones de la scène que tient le camp qui y a le plus de combattants debout, à la fin du Round `auRound`.
  *  MyEdO/game#5215 */

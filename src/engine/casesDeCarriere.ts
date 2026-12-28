@@ -52,13 +52,13 @@ export function couvre(ref: TrappingRef | BrancheDeDotation | ObjetDeCatalogue |
  *  `undefined` s'il les a toutes, ou sans la règle `possessions-requises`. DPG 20 l.25 */
 export const possessionRequiseManquante = (hero: Combatant, cat: Catalogue): readonly string[] | undefined =>
   regleActive('possessions-requises', cat)
-    ? ligneDuHeros(hero, hero.career ?? '', cat).find((l) => l.level === (hero.careerLevel ?? 1))?.possessionsRequises
+    ? ligneDuHeros(hero, hero.career ?? '', cat).find((l) => l.niveau === (hero.careerLevel ?? 1))?.possessionsRequises
       ?.find((choix) => !choix.some((id) => hero.items?.some((i) => !i.destroyed && i.trappingId !== undefined && couvre({ id }, i.trappingId, cat))))
     : undefined;
 
 /** Les dotations du niveau SUIVANT de la carrière courante de `hero`. */
 const dotationsDuNiveauSuivant = (hero: Combatant, cat: Catalogue): readonly TrappingRef[] =>
-  ligneDuHeros(hero, hero.career ?? '', cat).find((l) => l.level === (hero.careerLevel ?? 1) + 1)?.trappings ?? [];
+  ligneDuHeros(hero, hero.career ?? '', cat).find((l) => l.niveau === (hero.careerLevel ?? 1) + 1)?.trappings ?? [];
 
 /** Coche, une seule fois par dotation, la case de la dotation du niveau SUIVANT de la carrière courante qui couvre
  *  l'objet ou la possession `id` (`couvre`) ; celles de toutes les dotations qu'elle couvre pour une armure d'une

@@ -141,7 +141,7 @@ describe('le contrat d’épée', () => {
       noterLeRefusDe(o, 'contrat');
       expect(faire(o, GUILDE, 'promettreUneFaveur')).toBe('appliquee');
       const [due] = etat(o).favors ?? [];
-      expect([due, etat(o).accords.map((x) => x.nature.id)]).toMatchObject([{ sens: 'due', level: 'mineure', faction: GUILDE }, ['contrat']]);
+      expect([due, etat(o).accords.map((x) => x.nature.id)]).toMatchObject([{ sens: 'due', niveau: 'mineure', faction: GUILDE }, ['contrat']]);
       expect(auSiege(o, 'rompreLaFaveur', [due.heroId, due.id]).issue).toBe('appliquee');
       expect([etat(o).accords, cran(o, GUILDE), refus(o, GUILDE, 'promettreUneFaveur')]).toEqual([[], 'guerre', 'sansRefus']);
     });

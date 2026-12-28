@@ -73,7 +73,7 @@ describe('l’incision d’un symptôme (CRB 039 l.153)', () => {
     banc.setState({ medic: null });
     g().avancerLeTemps(MINUTES_PER_DAY);
     const etape = avanceJusquAuGenre(g, 'maladie-test-quotidien', () => 50);
-    expect([etape.meta?.symptomId, etape.participants?.[0]?.difficulty ?? etape.difficulty]).toEqual([ABCES_DE_TEST, 'complexe']);
+    expect([etape.meta?.symptom, etape.participants?.[0]?.difficulty ?? etape.difficulty]).toEqual([ABCES_DE_TEST, 'complexe']);
     avanceEtapeCascade(g, () => d100);
     expect(malus()).toHaveLength(revenus);
   });

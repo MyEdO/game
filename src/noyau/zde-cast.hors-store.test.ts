@@ -22,7 +22,7 @@ import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
 
 /** Une ZdE de (Bonus de FM) mètres de diamètre à (FM) mètres de portée, NI 4, qui inflige 5 Blessures. LDB 47 l.28 */
 const BOULE = sortDeTest('boule-de-zone', {
-  cn: 4, range: { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' }, target: { kind: 'area', span: 'diameter', meters: { bonusOf: 'force-mentale' } },
+  cn: 4, range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, target: { kind: 'area', span: 'diameter', metres: { bonusOf: 'force-mentale' } },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 5, ignoreTB: true, ignoreAP: true }] } },
 });
 poserLesSorts(BOULE);
@@ -40,15 +40,15 @@ function wiz() {
 describe('parsing ZdE / portée (engine/magic)', () => {
   const caster = blessuresSurLeProfil({ characteristics: { 'force-mentale': 42, initiative: 30, sociabilite: 30, 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, agilite: 0, dexterite: 0, intelligence: 0 }, skills: [], talents: [], conditions: [], wounds: blessuresDeBase(1), advantage: elanFixe(0), movement: 4, weapons: [], armour: {} }) as never as Combatant;
   it('aire { diamètre (Bonus de FM) } → diamètre BFM, rayon en cases ⌊d/2/2⌋', () => {
-    expect(zdeDiameterMeters({ target: { kind: 'area', span: 'diameter', meters: { bonusOf: 'force-mentale' } } }, caster, 0)).toBe(4);
+    expect(zdeDiameterMeters({ target: { kind: 'area', span: 'diameter', metres: { bonusOf: 'force-mentale' } } }, caster, 0)).toBe(4);
     const forme = (target: Parameters<typeof formeDeLaZdE>[0]['target']) => formeDeLaZdE({ target }, caster, { zone: 0, range: 0 }, 2);
-    expect(forme({ kind: 'area', span: 'diameter', meters: { bonusOf: 'force-mentale' } })).toEqual({ kind: 'disque', rayon: 1 });
-    expect(forme({ kind: 'special', text: 'ZdE (Spécial)' })).toBeNull(); // mur/lieu : non chiffrable
+    expect(forme({ kind: 'area', span: 'diameter', metres: { bonusOf: 'force-mentale' } })).toEqual({ kind: 'disque', rayon: 1 });
+    expect(forme({ kind: 'special', texte: 'ZdE (Spécial)' })).toBeNull(); // mur/lieu : non chiffrable
     expect(forme({ kind: 'count', n: 1 })).toBeNull(); // cible dénombrée : pas une ZdE
   });
   it('portée : distance littérale / (Caractéristique) / self / touch', () => {
-    expect(spellRangeTiles({ range: { kind: 'distance', value: 6, unit: 'm' } }, caster, 2)).toBe(3);
-    expect(spellRangeTiles({ range: { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' } }, caster, 2)).toBe(21); // 42 m → 21 cases
+    expect(spellRangeTiles({ range: { kind: 'distance', value: 6, unite: 'm' } }, caster, 2)).toBe(3);
+    expect(spellRangeTiles({ range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' } }, caster, 2)).toBe(21); // 42 m → 21 cases
     expect(spellRangeTiles({ range: { kind: 'self' } }, caster, 2)).toBe(0);
     expect(spellRangeTiles({ range: { kind: 'touch' } }, caster, 2)).toBe(1);
     expect(spellRangeTiles({ range: null }, caster, 2)).toBeNull();

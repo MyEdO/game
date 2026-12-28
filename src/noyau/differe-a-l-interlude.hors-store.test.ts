@@ -39,7 +39,7 @@ import { delayedEffectSchema, type FlowDeScene } from '../data/schemas/defs-scen
 import { testOuvert } from './testDeScene.testkit';
 
 const ACTIVITE = 'observer-une-cible';
-const aide: FlowDeScene = ops({ op: 'modificateurDActivite', activites: [ACTIVITE], mod: 20, uneFois: true });
+const aide: FlowDeScene = ops({ op: 'modificateurDActivite', activites: [ACTIVITE], mod: 20, once: true });
 const ouvrir = (banc: Banc): void => banc.actions.ouvrirLInterlude(3);
 
 describe('l’offre d’un mercenaire de scène', () => {
@@ -60,7 +60,7 @@ describe('l’offre d’un mercenaire de scène', () => {
   });
 
   it('la dépense de Réputation tombe à moitié, à son refus comme à son débit', () => {
-    const banc = auMercenaire(differe(ops({ op: 'modificateurDActivite', activites: ['reputation'], mod: 10, pctDuCout: -50, uneFois: true })));
+    const banc = auMercenaire(differe(ops({ op: 'modificateurDActivite', activites: ['reputation'], mod: 10, pctDuCout: -50, once: true })));
     banc.getState().jouerAction('mercenaire', 'engager');
     ouvrir(banc);
     tirerSansEffet(banc.getState);

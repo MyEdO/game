@@ -33,16 +33,16 @@ const cat = catalogueDeTest({
   ],
   'maladies.json': [{
     type: 'maladies', id: 'vers-du-reik', label: 'Vers du Reik', source: msrc, contractDifficulty: 'intermediaire',
-    incubation: { dice: { n: 1, sides: 10, plus: 85 }, unit: 'days' },
-    duration: { dice: { n: 0, sides: 1, plus: 7 }, unit: 'days' },
-    symptoms: [{ symptomId: vers }],
+    incubation: { dice: { n: 1, sides: 10, plus: 85 }, unite: 'days' },
+    duration: { dice: { n: 0, sides: 1, plus: 7 }, unite: 'days' },
+    symptoms: [{ symptom: vers }],
   }],
 });
 
 describe('le cycle de maladie pose ses États par la source unique (LDB 16)', () => {
   it('un `onTick.ops` qui pose DEUX fois l’Inconscient ne rend qu’UN pion (l.115)', () => {
     const c = combattantDeTest({
-      diseases: [{ id: 'dz-sonde', phase: 'active', symptoms: [{ symptomId: SONDE }], minutesLeft: 40 * MINUTES_PER_DAY, durationMinutes: 40 * MINUTES_PER_DAY }],
+      diseases: [{ id: 'dz-sonde', phase: 'active', symptoms: [{ symptom: SONDE }], minutesLeft: 40 * MINUTES_PER_DAY, durationMinutes: 40 * MINUTES_PER_DAY }],
     });
     tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), ignore, undefined, cat);
     expect(c.conditions.filter((e) => e.id === inconscient.id)).toMatchObject([{ value: 1 }]);

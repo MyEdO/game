@@ -95,7 +95,7 @@ describe('le contexte que pose chaque site', () => {
 });
 
 describe('le bonus contre la cible du Sort (VDM 08 l.548)', () => {
-  const OP = { op: 'testMod', amount: 20, characteristic: 'capacite-de-combat', quand: { kind: 'interlocuteur', cibleDuSort: true } };
+  const OP = { op: 'testMod', amount: 20, characteristic: 'capacite-de-combat', when: { kind: 'interlocuteur', cibleDuSort: true } };
   const e2 = () => s().battle!.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.id)[1];
   const contre = (id: string) => attackModifiers(lu('h1'), lu(id), MELEE, { kind: 'melee' }, s().catalogue).mods.reduce((n, l) => n + l.value, 0);
 
@@ -106,7 +106,7 @@ describe('le bonus contre la cible du Sort (VDM 08 l.548)', () => {
     const lue = lireSave(exporterLaSauvegarde(snapshotSave(s(), '2026-12-24T00:00:00Z')), null, s().catalogue);
     if (typeof lue === 'string') throw new Error(lue);
     const relus = chargerLaSave(lue, s().catalogue).etat.battle!.combatants;
-    expect(relus.find((c) => c.id === 'h1')!.activeEffects!.find((e) => e.source?.id === 'alerte')!.passive).toEqual([{ ...OP, quand: { kind: 'interlocuteur', cibleDuSort: e1 } }]);
+    expect(relus.find((c) => c.id === 'h1')!.activeEffects!.find((e) => e.source?.id === 'alerte')!.passive).toEqual([{ ...OP, when: { kind: 'interlocuteur', cibleDuSort: e1 } }]);
   });
 });
 
@@ -114,7 +114,7 @@ describe('le modificateur du seul prochain jet (VDM 07 l.439)', () => {
   const PROCHAIN = { op: 'testMod', amount: 20, skills: [{ id: 'escalade' }], usage: 'prochain' };
   /** Le Test de scène de `skill` que jette `h1`, au d100 `de`, resté ouvert. */
   const tester = (skill: string, ...des: number[]) => {
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     imposerLesD100(...des);
     s().jetLancer('cascade', idDuTest(s()));
     return testOuvert(s())!;
@@ -179,7 +179,7 @@ describe('le modificateur du seul prochain jet (VDM 07 l.439)', () => {
 
 describe('le bonus au choix de son porteur (PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF 019 l.21)', () => {
   const AU_CHOIX = { op: 'testMod', amount: 20, skills: [{ id: 'escalade' }], usage: 'auChoix' };
-  const ouvrir = (skill = 'escalade') => runFlow(banc.getState, banc.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', requireSL: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
+  const ouvrir = (skill = 'escalade') => runFlow(banc.getState, banc.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', drRequis: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
   const enScene = (...ops: object[]) => {
     banc = ouvrirLeBanc({ cadence: 'manuel' });
     banc.setState({ battle: null, mode: 'exploration', pendingCascade: null, party: [{ ...heroDuDuel(), id: 'h1', label: 'h1', fortune: 3 } as Combatant] });

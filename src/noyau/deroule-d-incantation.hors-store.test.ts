@@ -62,8 +62,8 @@ const PP = 'pp-de-test';
 const FORCE: Sort['effects'] = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: 30 }] } };
 const RIEN: Sort['effects'] = { kind: 'sequence', etapes: [] };
 const sort = (id: string, champs: Partial<Sort> = {}): Sort => ({
-  id, type: 'spells', label: id, family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 2,
-  range: { kind: 'distance', value: 20, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 },
+  id, type: 'spells', label: id, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 2,
+  range: { kind: 'distance', value: 20, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 },
   desc: 'Sort de test.', source: SOURCE, effects: FORCE, ...champs,
 });
 const projectile = (id: string, champs: Partial<Sort>): Sort =>
@@ -103,7 +103,7 @@ const CAT = catalogueDeTest({
   'domains.json': [{ id: FEU, type: 'domains', label: FEU, desc: 'Domaine de test.', source: SOURCE }] as never,
   'trappings.json': [MAINS_NUES_DE_TEST, {
     id: COMPOSANT, type: 'trappings', label: 'Composant de test', accord: 'masculin', capabilities: { isSpellComponent: true }, categorie: 'trapping',
-    subType: null, enc: 0, availability: null, reach: null, loc: null, pa: null, damage: null, qualities: [], price: null, source: SOURCE,
+    subType: null, enc: 0, availability: null, reach: null, localisation: null, pa: null, damage: null, qualities: [], price: null, source: SOURCE,
   }] as never,
   'maneuvers.json': [SOUFFLE] as never,
   'spells.json': [
@@ -112,13 +112,13 @@ const CAT = catalogueDeTest({
     sort(SO, { opposed: { characteristic: 'force-mentale' } }),
     projectile(SC, {
       damage: 4,
-      effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', si: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, dansLaPortee: true, maxBounces: { bonusOf: 'force-mentale' }, hopMeters: { bonusOf: 'force-mentale' } }] } }] },
+      effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', when: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, dansLaPortee: true, maxBounces: { bonusOf: 'force-mentale' }, hopM: { bonusOf: 'force-mentale' } }] } }] },
     }),
     projectile(SP, { cn: 4, damage: 8 }),
-    sort(SF, { domainId: { id: FEU } as never }),
-    projectile(SB, { breathAttack: { indice: { bonusOf: 'endurance' }, portee: { sum: [20, { bonusOf: 'endurance' }] } } }),
-    sort(P, { family: 'invocation', ecole: 'Invocation' }),
-    projectile(PP, { family: 'invocation', ecole: 'Invocation', damage: 4 }),
+    sort(SF, { domain: { id: FEU } as never }),
+    projectile(SB, { breathAttack: { indice: { bonusOf: 'endurance' }, range: { sum: [20, { bonusOf: 'endurance' }] } } }),
+    sort(P, { famille: 'invocation', ecole: 'Invocation' }),
+    projectile(PP, { famille: 'invocation', ecole: 'Invocation', damage: 4 }),
   ],
 });
 
@@ -381,7 +381,7 @@ describe('lancer garanti d’un Effet d’auteur (#98)', () => {
     const A = pion('a', 'heros', 1);
     horsCombat([H, A]);
     const entrees = capterLesEntrees(banc);
-    applyEffects(get, banc.setState, [{ type: 'castSpell', casterId: H.id, sort: { id: S }, targetId: A.id, mode: 'forcerLaReussite' }]);
+    applyEffects(get, banc.setState, [{ type: 'castSpell', casterId: H.id, spell: { id: S }, targetId: A.id, mode: 'forcerLaReussite' }]);
     expect(entrees).toEqual([EFF(relu(A.id), H, 2), INC(H, S, { id: 'lance', dr: 2, garanti: true })]);
   });
 });
@@ -420,7 +420,7 @@ describe('Sort Souffle (LDB 47 l.509 ; LDB 51 l.17)', () => {
 });
 
 describe('aura anti-Sort (LDB 43 l.139-145)', () => {
-  const AURA: ActiveEffect = { label: 'Aura de test', bonus: 0, duration: { scale: 'rounds', left: 5 }, castWard: { radiusMeters: 4, mod: -20 } };
+  const AURA: ActiveEffect = { label: 'Aura de test', bonus: 0, duration: { scale: 'rounds', left: 5 }, castWard: { radiusM: 4, mod: -20 } };
 
   /** H vise un ennemi près de W, porteur ou non de l'aura, et lance : les modificateurs du jet, les entrées écrites. */
   function viser(aura: boolean): { mods: unknown; entrees: EntreeDuJournal[] } {

@@ -35,7 +35,7 @@ const NOIR = { ...DOMAINE_B, id: 'domaine-noir-de-test' };
 /** Un Sort que son lanceur ne vise pas à distance : soi, ou qui l'on touche. NI 4, hors d'atteinte des lectures d'épreuve. */
 const sort = (id: string, portee: 'self' | 'touch', domaine?: string) => ({
   ...SORT_COMMUN, id, label: `Sort ${id}`, cn: 4, range: { kind: portee }, target: portee === 'self' ? { kind: 'self' } : { kind: 'count', n: 1 },
-  effects: { kind: 'sequence', etapes: [] }, ...(domaine ? { commun: undefined, domainId: { id: domaine } } : {}),
+  effects: { kind: 'sequence', etapes: [] }, ...(domaine ? { commun: undefined, domain: { id: domaine } } : {}),
 }) as never;
 const SORT = 'sort-sur-soi-de-test';
 const DU_TOUCHER = 'sort-du-toucher-de-test';
@@ -47,18 +47,18 @@ const AJOUTS: Parameters<typeof catalogueAvec>[0] = {
   'domains.json': [NOIR],
   'talents.json': [{ id: LIT, type: 'talents', label: 'Lecture de test', max: 1, desc: 'Talent de test.', source: LIVRE }] as never,
   'spells.json': [sort(SORT, 'self'), sort(DU_TOUCHER, 'touch'), sort(SORT_NOIR, 'self', NOIR.id), { ...SORT_COMMUN, id: PROJECTILE, label: 'Projectile de test', cn: 4 }, {
-    ...SORT_COMMUN, id: NUEE, label: 'Nuée de test', cn: 4, range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'area', span: 'radius', meters: 2 },
+    ...SORT_COMMUN, id: NUEE, label: 'Nuée de test', cn: 4, range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'area', span: 'radius', metres: 2 },
     effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' }, value: 1 }] } },
   }, {
-    ...SORT_COMMUN, id: SOUFFLE, label: 'Souffle de test', cn: 4, missile: true, range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'count', n: 1 },
-    effects: { kind: 'sequence', etapes: [] }, breathAttack: { indice: 12, portee: 40, rayon: 6, sansOpposition: true },
+    ...SORT_COMMUN, id: SOUFFLE, label: 'Souffle de test', cn: 4, missile: true, range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'count', n: 1 },
+    effects: { kind: 'sequence', etapes: [] }, breathAttack: { indice: 12, range: 40, radiusM: 6, sansOpposition: true },
   }] as never,
   'trappings.json': [{
     id: PARCHEMIN, type: 'trappings', accord: 'masculin', availability: null, price: null, label: 'Parchemin de test', categorie: 'trapping', subType: null,
     specsSource: 'sorts', qualities: [], source: LIVRE,
     lecture: {
-      talent: { id: LIT }, langue: 'magick', difficulte: 'intermediaire', difficulteDesAutresLangues: 'difficile',
-      effets: { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [NOIR.id] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'moderee', nature: 'physique' }] } } },
+      talent: { id: LIT }, langue: 'magick', difficulty: 'intermediaire', difficulteDesAutresLangues: 'difficile',
+      effects: { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [NOIR.id] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', niveau: 'moderee', nature: 'physique' }] } } },
     } as never,
   }],
 };
@@ -92,7 +92,7 @@ function lire(h: Combatant, item: ItemInstance, de: number) {
   banc.getState().jetValider('cascade');
   return { res, fenetre };
 }
-const expositions = () => corruptionsDues(banc.getState()).map((p) => p.level);
+const expositions = () => corruptionsDues(banc.getState()).map((p) => p.niveau);
 
 describe('lire un parchemin', () => {
   it('réussi, lance le Sort sans que son NI compte et détruit le parchemin (ADE II 04 l.422)', () => {

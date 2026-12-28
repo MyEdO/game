@@ -60,7 +60,7 @@ const REPARATIONS_AU_PORT = (): PlayerText => t('codex.fiche.reparationsAuPort')
 
 /** Le constructeur naval qui répare `vessel` au port. MDG 13 l.643 ; MDG 15 l.254 */
 const constructeurDuPort = (vessel: CampaignVessel, cat: Catalogue): Extract<PorteurDeReparation, { monde: string }> => ({
-  monde: t('ecran.commerce.constructeur'), ligne: { test: METIER_DU_CONSTRUCTEUR_DE_NAVIRES, valeur: vessel.constructeurDEscale?.competence ?? reparationMaritime(cat).constructeurLocal },
+  monde: t('ecran.commerce.constructeur'), ligne: { test: METIER_DU_CONSTRUCTEUR_DE_NAVIRES, valeur: vessel.constructeurDEscale?.value ?? reparationMaritime(cat).constructeurLocal },
 });
 
 /** MDG 13 l.643 ; MDG 15 l.254 */
@@ -87,7 +87,7 @@ export function poursuivreLaReparationAuPort(get: Get, set: Set, steps: readonly
   const { constructeurDEscale } = vessel;
   if (constructeurDEscale) {
     const { applique, payee } = conclureLaReparationAuPort(get, set);
-    if (payee) ouvrirLesTravaux(get, set, constructeurDEscale.duree, REPARATIONS_AU_PORT());
+    if (payee) ouvrirLesTravaux(get, set, constructeurDEscale.duration, REPARATIONS_AU_PORT());
     return { applique };
   }
   const { dice } = reparationMaritime(cat).testHours;

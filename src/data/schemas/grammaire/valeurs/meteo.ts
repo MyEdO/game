@@ -32,7 +32,7 @@ export type MeteoImposee = z.output<typeof meteoImposeeSchema>;
 export const axeDuCielSchema = enumNomme({ temps: 'le temps', precipitations: 'les précipitations', temperature: 'la température', visibilite: 'la visibilité', vent: 'le vent' });
 export type AxeDuCiel = z.output<typeof axeDuCielSchema>;
 
-/** Les noms de `saisonSchema` et de `parSaison` : leurs saisons se nomment par `weather.json › seasons[]`. Le type
+/** Les noms de `saisonSchema` et de `parSaison` : leurs saisons se nomment par `weather.json › saisons[]`. Le type
  *  déclaré `NomDeNoeud` garde leur inférence hors du type du `Catalogue`, qui les compose. */
 const SAISONS_AU_CATALOGUE: NomDeNoeud = { libellesAuCatalogue: 'weather' };
 const PAR_SAISON: NomDeNoeud = { ...SAISONS_AU_CATALOGUE, label: 'par saison' };
@@ -42,7 +42,7 @@ const PAR_SAISON: NomDeNoeud = { ...SAISONS_AU_CATALOGUE, label: 'par saison' };
  * disponibilité d100 (MDG 15 l.406-418, MSRC 13 l.73-78) et prix de base (MDG 15 l.422-434,
  * MSRC 13 l.84-89) des cargaisons, modificateur de la météo marine (MDG 13 l.164-166). Les quatre clés se
  * déclarent ICI, une seule fois pour le dépôt ; ce que la colonne CONTIENT reste au porteur. Chaque clé se
- * nomme par `weather.json › seasons[]` sous le catalogue (`libellesDesCles`).
+ * nomme par `weather.json › saisons[]` sous le catalogue (`libellesDesCles`).
  */
 export const parSaison = <T extends z.ZodType>(valeur: T) =>
   marquerProduit(nommerNoeud(z.strictObject({ printemps: valeur, ete: valeur, automne: valeur, hiver: valeur }), PAR_SAISON), 'parSaison', 'saisons');
@@ -50,6 +50,6 @@ export const parSaison = <T extends z.ZodType>(valeur: T) =>
 /** Les clés de `parSaison`, lues sur son nœud. */
 type Saison = keyof ReturnType<typeof parSaison<z.ZodNever>>['shape'];
 
-/** Une SAISON, valeur d'un champ : les clés de `parSaison`, chacune nommée par `weather.json › seasons[]` sous le
+/** Une SAISON, valeur d'un champ : les clés de `parSaison`, chacune nommée par `weather.json › saisons[]` sous le
  *  catalogue (`valeursSous`). */
 export const saisonSchema = nommerNoeud(z.enum(Object.keys(parSaison(z.never()).shape) as [Saison, ...Saison[]]), SAISONS_AU_CATALOGUE);

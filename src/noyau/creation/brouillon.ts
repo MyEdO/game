@@ -168,7 +168,7 @@ export interface OptionAuBrouillon { jet?: number; rangee?: string; mutation?: s
 export interface CreatorDraft
   extends Required<Pick<ChoixDeCreation, 'seed' | 'specChoices' | 'speciesTalentChoices' | 'randomSpecPicks' | 'skillAdvances' | 'sortsChoisis'>>,
     Pick<ChoixDeCreation, 'careerTalent' | 'trappingChoices'>,
-    Pick<HeroDetails, 'age' | 'height' | 'eyes' | 'hair'> {
+    Pick<HeroDetails, 'age' | 'height' | 'yeux' | 'cheveux'> {
   /** Clé de la procédure de création (`procedureDe`), posée à l'ouverture : celle de la règle `creation-5e` active,
    *  sinon celle du cœur de la partie (`coeurDeLaPartie`). */
   procedure: CleDeProgression;
@@ -254,7 +254,7 @@ export interface CreatorDraft
   /** La Motivation choisie, id de `motivations.json`, vide tant qu'aucune ne l'est. LDB 05 l.431-443 */
   motivation: string;
   // 3bis) Signe astral (ADE II 3 — étape optionnelle, gated par la règle creation-signes-astraux)
-  /** Signe astral choisi — `id` STABLE (≠ libellé) ; son `effect` est appliqué aux attributs de départ. */
+  /** Signe astral choisi — `id` STABLE (≠ libellé) ; son `effet` est appliqué aux attributs de départ. */
   star?: string;
   /** Le signe TIRÉ (`id`, `avecLeJetDuSigne`). ADE II 03 l.36 */
   starRoll?: string;
@@ -337,8 +337,8 @@ export function draftFromHero(hero: Combatant, seed: number, cat: Catalogue = ca
     ...historiqueDuHeros(hero),
     age: hero.details?.age,
     height: hero.details?.height,
-    eyes: hero.details?.eyes,
-    hair: hero.details?.hair,
+    yeux: hero.details?.yeux,
+    cheveux: hero.details?.cheveux,
     star: hero.star,
     ascendant: hero.details?.ascendant,
     dwellings: hero.details?.dwellings,
@@ -410,7 +410,7 @@ export const draftPorteur = (d: CreatorDraft, cat: Catalogue = catalogueDuProces
 const ligneDuBrouillon = (d: CreatorDraft, cat: Catalogue): readonly NiveauDeCarriere[] => ligneDuHeros({ species: d.speciesId }, d.careerId, cat);
 /** Le niveau `niveau` de la carrière du brouillon, le premier par défaut. */
 export const draftLevel = (d: CreatorDraft, niveau = 1, cat: Catalogue = catalogueDuProcessus()): NiveauDeCarriere | undefined =>
-  ligneDuBrouillon(d, cat).find((l) => l.level === niveau);
+  ligneDuBrouillon(d, cat).find((l) => l.niveau === niveau);
 /** Caractéristiques de carrière du Niveau 1 (clés `CharKey` stables) sur lesquelles se répartissent
  *  les 5 Augmentations gratuites de création (LDB 05 l.459). La donnée EST déjà en `CharKey`
  *  (« CT », « F »… ; cf. le champ characteristics de NiveauDeCarriere). SOURCE UNIQUE
@@ -499,7 +499,7 @@ export function withSpecies(d: CreatorDraft, id: string, cat: Catalogue = catalo
 
     careerRolls: [],
     trappingChoices: {},
-    ...(!memeRace && { jetsDuNom: undefined, age: undefined, height: undefined, eyes: undefined, hair: undefined, jetsDuPhysique: undefined }),
+    ...(!memeRace && { jetsDuNom: undefined, age: undefined, height: undefined, yeux: undefined, cheveux: undefined, jetsDuPhysique: undefined }),
   };
 }
 
@@ -627,7 +627,7 @@ export function gainDuProchainJet(d: CreatorDraft): Gain {
 
 /** Les dotations du Niveau 2 de la carrière du brouillon, au choix d'un jet de carrière gardé. CRB 013 l.11-13 */
 export const dotationsDuNiveauSuivantOffertes = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): readonly TrappingRef[] =>
-  ligneDuBrouillon(d, cat).find((l) => l.level === 2)?.trappings ?? [];
+  ligneDuBrouillon(d, cat).find((l) => l.niveau === 2)?.trappings ?? [];
 /** Retient ou rend la dotation du Niveau 2 de rang `i` : retenue, elle se rend avec ses choix et ses totaux de dés, et ceux
  *  des dotations retenues après elle passent à leur nouvelle adresse (`adresseDeCreation.dotation`) ; sinon elle se
  *  retient tant que le gain du jet de carrière gardé a de la place — au-delà, le brouillon est INCHANGÉ. CRB 013 l.11-15 */
@@ -709,7 +709,7 @@ export const avecLaMutationDOption = (d: CreatorDraft, id: string, mutation: str
 
 /** L'âge que les options prises de `d` ont posé se retire, avec son jet. */
 const sansLAgeDOption = (d: CreatorDraft, cat: Catalogue): CreatorDraft =>
-  (ageDesOptions(prisesDuBrouillon(d, cat)) ? { ...d, age: undefined, height: undefined, eyes: undefined, hair: undefined, jetsDuPhysique: undefined } : d);
+  (ageDesOptions(prisesDuBrouillon(d, cat)) ? { ...d, age: undefined, height: undefined, yeux: undefined, cheveux: undefined, jetsDuPhysique: undefined } : d);
 
 /** Le brouillon `d` sans aucune rangée choisie ni Carrière vécue : ce qui est tombé (jet d'accès, mutation) reste. */
 function sansLesRangees(d: CreatorDraft, cat: Catalogue): CreatorDraft {
@@ -734,7 +734,7 @@ export function withOption(d: CreatorDraft, id: string, rangee: string | null, c
   const { total, quota } = repartition(pose, 'destin', cat);
   return {
     ...pose,
-    ...(age && { age: age.de ? undefined : age.min, height: undefined, eyes: undefined, hair: undefined, jetsDuPhysique: undefined }),
+    ...(age && { age: age.de ? undefined : age.min, height: undefined, yeux: undefined, cheveux: undefined, jetsDuPhysique: undefined }),
     ...(total > quota && { fateSplit: { fate: 0, resilience: 0 } }),
   };
 }
@@ -776,7 +776,7 @@ export function avecLeJetDeCarriereVecue(d: CreatorDraft, option: string, rangee
 }
 /** Les Compétences du premier Niveau de la Carrière d'une rangée vécue. HEPG 20 l.9 */
 export const competencesVecues = ({ carriere, ligne }: Pick<RangeeVecue, 'carriere' | 'ligne'>, cat: Catalogue = catalogueDuProcessus()): CompetenceDeCarriere[] =>
-  competencesDeCarriere(ligne.find((l) => l.level === 1), { talents: [], skills: [] } as unknown as Combatant, carriere.specChoices, cat);
+  competencesDeCarriere(ligne.find((l) => l.niveau === 1), { talents: [], skills: [] } as unknown as Combatant, carriere.specChoices, cat);
 /** Les points posés aux Compétences désignées des Carrières vécues du brouillon. HEPG 20 l.9 */
 const augmentationsVecues = (d: CreatorDraft, cat: Catalogue): { ref: RefDesignee; n: number }[] =>
   rangeesVecuesDuBrouillon(d, cat).flatMap((v) => competencesVecues(v, cat).flatMap((c) => {
@@ -1328,7 +1328,7 @@ const STATUT_SANS_NIVEAU: Status = { tier: 'bronze', standing: 0 };
 /** Le Statut du niveau `niveau` de la carrière choisie, le premier par défaut, ou `STATUT_SANS_NIVEAU`. */
 export function draftStatus(d: CreatorDraft, niveau = 1, cat: Catalogue = catalogueDuProcessus()): Status {
   const lvl = draftLevel(d, niveau, cat);
-  return lvl ? lvl.status : STATUT_SANS_NIVEAU;
+  return lvl ? lvl.statut : STATUT_SANS_NIVEAU;
 }
 /** La bourse au Statut du niveau `niveau` (le premier par défaut ; le niveau atteint d'un héros qui entre au-delà,
  *  ZI 14 l.57-62) : les premières faces tombées (`facesDeLaBourse`), autant que ce Statut a de dés, et leur montant, terme
@@ -1414,7 +1414,7 @@ export function withTrappingChoice(d: CreatorDraft, adresse: AdresseDeCreation, 
 
 // ── 6) Détails ──
 /** Les champs d'état civil du brouillon, saisis par le joueur. */
-export type EtatCivil = Pick<CreatorDraft, 'label' | 'motivation' | 'age' | 'height' | 'eyes' | 'hair'>;
+export type EtatCivil = Pick<CreatorDraft, 'label' | 'motivation' | 'age' | 'height' | 'yeux' | 'cheveux'>;
 /** Pose `patch` sur l'état civil ; une clé à `undefined` efface le trait facultatif. */
 export function withEtatCivil(d: CreatorDraft, patch: Partial<EtatCivil>): CreatorDraft {
   return { ...d, ...patch };
@@ -1427,9 +1427,9 @@ export function choixDesYeux(d: CreatorDraft, cat: Catalogue = catalogueDuProces
 } {
   const colonne = draftSpecies(d, cat)?.refChar;
   if (!colonne) return { couleurs: [], premierePourUnePaire: undefined };
-  const yeux = documentDeRace(colonne, cat).eyes;
+  const yeux = documentDeRace(colonne, cat).yeux;
   const couleurs = yeux.entries.filter((rangee) => !rangee.choixLibre).map(({ id }) => ({ id, colonne }));
-  const actuelle = d.eyes?.[0];
+  const actuelle = d.yeux?.[0];
   const premierePourUnePaire = yeux.tirages === 2 && actuelle && 'id' in actuelle && actuelle.colonne === colonne
     ? couleurs.find((c) => c.id === actuelle.id)
     : undefined;
@@ -1442,11 +1442,11 @@ export function withCouleurDesYeux(d: CreatorDraft, rang: 0 | 1, id: string | nu
   const couleur = couleurs.find((c) => c.id === id);
   if (rang === 0) {
     if (!couleur) return d;
-    const seconde = d.eyes?.[1];
-    return withEtatCivil(d, { eyes: seconde && seconde.colonne === couleur.colonne ? [couleur, seconde] : [couleur] });
+    const seconde = d.yeux?.[1];
+    return withEtatCivil(d, { yeux: seconde && seconde.colonne === couleur.colonne ? [couleur, seconde] : [couleur] });
   }
   if (!premierePourUnePaire || (id !== null && !couleur)) return d;
-  return withEtatCivil(d, { eyes: couleur ? [premierePourUnePaire, couleur] : [premierePourUnePaire] });
+  return withEtatCivil(d, { yeux: couleur ? [premierePourUnePaire, couleur] : [premierePourUnePaire] });
 }
 
 /** Les sexes offerts au brouillon `d` : ceux que la faction qu'il rejoint admet (`admetLeSexe`). MyEdO/game#5215 */
@@ -1496,7 +1496,7 @@ export function desDuPhysique(d: CreatorDraft, cat: Catalogue = catalogueDuProce
   const race = draftSpecies(d, cat)?.refChar;
   if (!race) return [];
   const age = ageDesOptions(prisesDuBrouillon(d, cat));
-  return (['age', 'height', 'eyes', 'hair'] as const).flatMap((trait) =>
+  return (['age', 'height', 'yeux', 'cheveux'] as const).flatMap((trait) =>
     (trait === 'age' && age ? (age.de ? [age.de] : []) : desDuTrait(trait, race, d.jetsDuPhysique?.[trait], cat)).map((de) => ({ trait, de })));
 }
 /** Le brouillon `d` au jet `jet` du trait `trait` de son physique, que le trait lit (`traitsDuPhysique`) ; un jet des yeux
@@ -1504,12 +1504,12 @@ export function desDuPhysique(d: CreatorDraft, cat: Catalogue = catalogueDuProce
  *  LDB 05 l.701-768 */
 export function avecLeJetDuPhysique(d: CreatorDraft, trait: keyof JetsDuPhysique, jet: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   const race = garanti(draftSpecies(d, cat), d.speciesId, 'espèce du physique').refChar;
-  if (trait === 'eyes') {
-    const eyes = [...(d.jetsDuPhysique?.eyes ?? []), jet];
-    const [premiere, seconde] = eyes.map((j) => traitsDuPhysique.eyes.lire(race, j, cat));
-    return withEtatCivil({ ...d, jetsDuPhysique: { ...d.jetsDuPhysique, eyes } }, { eyes: seconde ? [premiere, seconde] : [premiere] });
+  if (trait === 'yeux') {
+    const eyes = [...(d.jetsDuPhysique?.yeux ?? []), jet];
+    const [premiere, seconde] = eyes.map((j) => traitsDuPhysique.yeux.lire(race, j, cat));
+    return withEtatCivil({ ...d, jetsDuPhysique: { ...d.jetsDuPhysique, yeux: eyes } }, { yeux: seconde ? [premiere, seconde] : [premiere] });
   }
-  if (trait === 'hair') return withEtatCivil({ ...d, jetsDuPhysique: { ...d.jetsDuPhysique, hair: jet } }, { hair: traitsDuPhysique.hair.lire(race, jet, cat) });
+  if (trait === 'cheveux') return withEtatCivil({ ...d, jetsDuPhysique: { ...d.jetsDuPhysique, cheveux: jet } }, { cheveux: traitsDuPhysique.cheveux.lire(race, jet, cat) });
   const avant = d.jetsDuPhysique?.[trait];
   const tombe = typeof avant === 'object' ? [...avant, jet] : jet;
   const age = trait === 'age' ? ageDesOptions(prisesDuBrouillon(d, cat)) : undefined;
@@ -1725,8 +1725,8 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | und
     details: {
       age: d.age,
       height: d.height,
-      eyes: d.eyes,
-      hair: d.hair,
+      yeux: d.yeux,
+      cheveux: d.cheveux,
       ascendant: d.ascendant,
       dwellings: d.dwellings?.length ? d.dwellings : undefined,
     },

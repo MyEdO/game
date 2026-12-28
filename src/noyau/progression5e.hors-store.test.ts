@@ -136,7 +136,7 @@ describe('Talents et hors carrière (CRB 045 l.58-60 ; CRB 018 l.67-73)', () => 
     const { banc, lu } = banc5e(voleur('5e'), regles);
     banc.getState().acheterLaCaracteristique(lu().id, 'force');
     expect(lu().charAdvances?.force).toBe(5);
-    expect(buildAdvancementView(banc.getState(), lu()).targets.map((c) => c.level)).toEqual([2]);
+    expect(buildAdvancementView(banc.getState(), lu()).targets.map((c) => c.niveau)).toEqual([2]);
     const quatre = banc5e(voleur(), regles);
     quatre.banc.getState().acheterLaCaracteristique(quatre.lu().id, 'force');
     expect(quatre.lu().charAdvances?.force, 'témoin 4e : le mentor manque').toBeUndefined();
@@ -198,7 +198,7 @@ describe('Cases de carrière et passage de niveau (CRB 018 l.19-27 ; CRB 048 l.2
     aLIntermede(banc);
     acheter(banc, lu().id, ['agilite', 'initiative', 'force-mentale'], 10);
     const avant = structuredClone(lu().items);
-    const offre = buildAdvancementView(banc.getState(), lu()).targets.find((cible) => cible.level === 2);
+    const offre = buildAdvancementView(banc.getState(), lu()).targets.find((cible) => cible.niveau === 2);
     expect(offre?.refus).toBeNull();
     const geste = offre!.geste;
     if (geste.verbe !== 'changerDeCarriere') throw new Error(geste.verbe);

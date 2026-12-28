@@ -32,8 +32,8 @@ afterEach(() => { vi.restoreAllMocks(); });
  *  sujet à la Peur. CRB 021 l.720 */
 const CHEF = idDeFixture('talent', 'chef-de-guerre');
 const APTE = { kind: 'not', of: { kind: 'any', of: [
-  { kind: 'compare', subject: { who: 'target', condition: 'brise' }, op: '>=', value: 1 },
-  { kind: 'compare', subject: { who: 'target', condition: 'inconscient' }, op: '>=', value: 1 },
+  { kind: 'compare', subject: { who: 'target', etat: 'brise' }, op: '>=', value: 1 },
+  { kind: 'compare', subject: { who: 'target', etat: 'inconscient' }, op: '>=', value: 1 },
   { kind: 'has', who: 'target', what: 'psych', ref: { id: 'peur' } },
 ] } };
 const TALENT_CHEF = {
@@ -177,7 +177,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
     }
     /** Les lignes du Chef de guerre fondues au Test de Peur de `c` (Peur posée par `E`, passe de fin de Round). */
     function ligneDuChef(c: Combatant, E: Combatant): number[] {
-      applyOps(vif(c), [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: E.id, indice: 2 }], { auteurId: null, idNeuf: idsDeTest, catalogue: banc.getState().catalogue });
+      applyOps(vif(c), [{ op: 'beginPsych', psychType: { id: 'peur' }, sourceId: E.id, indice: 2 }], { auteurId: null, idNeuf: idsDeTest, catalogue: banc.getState().catalogue });
       banc.setState({ battle: { ...banc.getState().battle!, round: 2 }, pendingCascade: null });
       openRoundEndCascade(banc.getState, banc.setState);
       const rangee = (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'psychologieDeCombat')
@@ -209,7 +209,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
       const [M2, A2] = autre.H;
       chef(M2);
       lier(A2, M2);
-      applyOps(vif(M2), [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: autre.E[0].id, indice: 1 }], { auteurId: null, idNeuf: idsDeTest, catalogue: banc.getState().catalogue });
+      applyOps(vif(M2), [{ op: 'beginPsych', psychType: { id: 'peur' }, sourceId: autre.E[0].id, indice: 1 }], { auteurId: null, idNeuf: idsDeTest, catalogue: banc.getState().catalogue });
       expect(ligneDuChef(A2, autre.E[0]), 'sujet à la Peur').toEqual([]);
     });
 

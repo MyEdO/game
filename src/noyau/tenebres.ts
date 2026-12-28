@@ -19,7 +19,7 @@ import { caseDuRegard, eclairagePourLePorteur } from './visionState';
 
 type RegleDeTenebres = EntreeDuDataset<'regles'> & { tenebres: NonNullable<EntreeDuDataset<'regles'>['tenebres']> };
 const regleDesTenebres = (s: Pick<Jeu, 'scene'> & Partial<CatalogueDeLaPartie>): RegleDeTenebres | undefined => {
-  const regle = entreeDe('regles', s.scene?.integrite?.regle.id, catalogueDu(s));
+  const regle = entreeDe('regles', s.scene?.integrite?.rule.id, catalogueDu(s));
   return regle?.tenebres && { ...regle, tenebres: regle.tenebres };
 };
 

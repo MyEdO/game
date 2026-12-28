@@ -84,9 +84,9 @@ export function machineDeRoute(vehicleId: string, cat: Catalogue): (EntreeDuData
 /** Qui sert la `machine` et qui conduit, parmi le groupe : ses machinistes, qui ont des Augmentations dans sa Compétence, ses
  *  conducteurs, et s'il n'y a pour les deux qu'un même personnage (`seul`). EW 16 l.35-39 */
 export function equipeDeLaMachine(s: Pick<Jeu, 'party'>, machine: NonNullable<ReturnType<typeof machineDeRoute>>, cat: Catalogue): { machinistes: Combatant[]; conducteurs: Combatant[]; seul: boolean } {
-  const { competence } = machine.machiniste;
+  const { skill: competence } = machine.machiniste;
   const machinistes = aBord(s).filter((h) => hasSkillAdvance(h, competence, cat) && peutTenter(h, { skill: competence }, cat));
-  const conducteurs = aBord(s).filter((h) => peutTenter(h, { skill: machine.competence }, cat));
+  const conducteurs = aBord(s).filter((h) => peutTenter(h, { skill: machine.skill }, cat));
   return { machinistes, conducteurs, seul: !machinistes.some((m) => conducteurs.some((c) => c !== m)) };
 }
 
@@ -121,7 +121,7 @@ export interface ConduiteDeRoute {
   allure?: Allure;
   rythme?: number;
   kmh: number;
-  epreuve?: { competence: NonNullable<ReturnType<typeof machineDeRoute>>['competence']; difficulty: Difficulty; heures: number };
+  epreuve?: { competence: NonNullable<ReturnType<typeof machineDeRoute>>['skill']; difficulty: Difficulty; heures: number };
 }
 
 /** Les façons de mener le véhicule possédé `p`, la plus lente d'abord. EDOC 07 l.140-144 ; EW 16 l.35-39 */
@@ -131,7 +131,7 @@ export function conduitesDeRoute(s: EtatDuConvoi, p: VehiculePossede, cat: Catal
   if (allures.length) return allures.map((allure) => ({ allure, kmh: vitesseEnRoute(traction, allure, cat) }));
   const machine = machineDeRoute(p.vehicleId, cat);
   if (!machine) return [{ kmh: traction.marche }];
-  const { competence, difficulty } = machine.machiniste;
+  const { skill: competence, difficulty } = machine.machiniste;
   return [
     { kmh: traction.marche, epreuve: { competence, difficulty, heures: garanti(machine.periodeDeTravail, machine.id, 'période de travail de la machine') } },
     ...rythmesDeRoute(s, p.vehicleId, cat).map((r) => ({ rythme: r.bonusM, kmh: tractionDe(s, p, cat, r.bonusM).marche, epreuve: { competence, difficulty: r.difficulty, heures: 1 } })),
@@ -178,8 +178,8 @@ export function refusDeRouler(s: EtatDuConvoi, p: VehiculePossede, cat: Catalogu
   const machine = machineDeRoute(p.vehicleId, cat);
   if (!machine) return null;
   const { machinistes, conducteurs } = equipeDeLaMachine(s, machine, cat);
-  if (!machinistes.length) return refusPersonneNePeutTenter({ skill: machine.machiniste.competence });
-  if (!conducteurs.length) return refusPersonneNePeutTenter({ skill: machine.competence });
+  if (!machinistes.length) return refusPersonneNePeutTenter({ skill: machine.machiniste.skill });
+  if (!conducteurs.length) return refusPersonneNePeutTenter({ skill: machine.skill });
   return tractionDe(s, p, cat).marche > 0 ? null : { motif: 'vehiculeHorsDUsage' };
 }
 

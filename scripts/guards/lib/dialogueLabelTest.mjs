@@ -13,7 +13,7 @@
 // l'éditeur — cette garde n'en porte que le parcours du corpus et le `fichier:ligne`.
 //
 // PORTÉE : les paquets que l'appelant passe, le contenu du commun de `root` par défaut (`paquetsDuCommun`).
-// Le `test.label` d'un `FlowTest` est EXCLU PAR CONSTRUCTION — il n'est pas un `choices[].label`, et
+// Le `test.label` d'un `FlowTest` est EXCLU PAR CONSTRUCTION — il n'est pas un `choix[].label`, et
 // il NOMME légitimement la fenêtre de jet (« Intuition — quelque chose cloche chez Kramer »). Aucune
 // liste d'exceptions n'est donc nécessaire, et il n'y en a pas.
 import fs from 'node:fs';
@@ -55,8 +55,8 @@ export function mesurerLibellesDeReponse(vocabulaire, root = RACINE_DEPOT, paque
     const visite = (v) => {
       if (Array.isArray(v)) { v.forEach(visite); return; }
       if (!v || typeof v !== 'object') return;
-      if (Array.isArray(v.choices)) {
-        for (const c of v.choices) {
+      if (Array.isArray(v.choix)) {
+        for (const c of v.choix) {
           if (!c || typeof c.label !== 'string') continue;
           const terme = termeRecopie(c, voc); // un libellé fautif se nomme UNE fois
           if (!terme) continue;

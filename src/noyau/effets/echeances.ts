@@ -36,7 +36,7 @@ export function changerLesZones(get: Get, set: SetFn, zones: BattleZone[]): Entr
   for (const sourceId of finies) for (const c of battle.combatants) {
     removeActiveEffects(c, estLaFinDeLaPeur(sourceId), lignes, cat);
     if (c.psychState?.some((p) => p.type === PSY.peur && p.sourceId === sourceId))
-      lignes.push(...applyOps(c, [{ op: 'endPsych', type: { id: PSY.peur }, sourceId }], { idNeuf, auteurId: null, source: { kind: 'psychologie', id: PSY.peur }, label: sourcePsyAuCombat(battle, sourceId, cat).nom, catalogue: cat }));
+      lignes.push(...applyOps(c, [{ op: 'endPsych', psychType: { id: PSY.peur }, sourceId }], { idNeuf, auteurId: null, source: { kind: 'psychologie', id: PSY.peur }, label: sourcePsyAuCombat(battle, sourceId, cat).nom, catalogue: cat }));
   }
   return lignes;
 }

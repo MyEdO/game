@@ -88,7 +88,7 @@ export function effetEnClair(n: Mecanique, cat: Catalogue): string {
     opsDites([...ops, ...(passive ?? [])], cat),
     test && 'kind' in test ? testDit(test, cat) : '',
     flow ? flowDit(flow, cat) : '',
-    ...(Array.isArray(effects) ? effects.filter(estSimple).map((e) => declencheDit(e, cat)) : effects ? [flowDit(effects, cat)] : []),
+    ...(Array.isArray(effects) ? effects.filter(estSimple).map((e) => declencheDit(e, cat)) : effects && 'kind' in effects ? [flowDit(effects, cat)] : []),
     amputation?.flow ? flowDit(amputation.flow, cat) : '',
     sequellesDites(traumas, cat),
     escalation?.bleedOnReinjury ? t('codex.enClair.seRouvre') : '',

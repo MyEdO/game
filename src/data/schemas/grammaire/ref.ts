@@ -155,7 +155,7 @@ export const TYPES = {
   // MDG 13 l.203-225 ; EDOC 08 l.90 : la température d'une rangée de la météo marine et d'une condition de météo.
   temperature: { espace: 'weather.json#temperatures', catalogue: 'températures' },
   // EDOC 08 l.52-59 ; Lustria 83 l.21 : les saisons dont un profil de voyage tire la météo d'Étape.
-  saisonDeMeteo: { espace: 'weather.json#seasons', catalogue: 'saisons de météo' },
+  saisonDeMeteo: { espace: 'weather.json#saisons', catalogue: 'saisons de météo' },
   // VDM 14 l.7-24 ; EER 084 l.7 : l'état magique d'un lieu, son palier de Saturation et ses phénomènes.
   palierDeSaturation: { espace: 'arcane-phenomena.json#saturationLevels', catalogue: 'paliers de Saturation' },
   phenomeneArcanique: { espace: 'arcane-phenomena.json#phenomena', catalogue: 'phénomènes arcaniques' },

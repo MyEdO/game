@@ -19,11 +19,11 @@ describe('#2968 L15 — dialogues et nœuds des paquets du jeu', () => {
         expect(parserSousCatalogue(sceneSchema, s, CAT).success).toBe(true);
         return jugerSousCatalogue(CAT, () => mesureDuParse(sceneSchema, s)).reperes.filter((r) => r.type === cible);
       }).length;
-    /** Les références de nœud écrites dans la donnée : le `start` de chaque dialogue et chaque `choices[].next`. */
+    /** Les références de nœud écrites dans la donnée : le `start` de chaque dialogue et chaque `choix[].next`. */
     const nodesEcrits = (projet: { scenes: readonly unknown[] }) =>
-      (projet.scenes as { dialogues?: { nodes: { choices?: { next?: unknown }[] }[] }[] }[])
+      (projet.scenes as { dialogues?: { nodes: { choix?: { next?: unknown }[] }[] }[] }[])
         .flatMap((s) => s.dialogues ?? [])
-        .reduce((n, d) => n + 1 + d.nodes.flatMap((x) => x.choices ?? []).filter((c) => c.next !== undefined).length, 0);
+        .reduce((n, d) => n + 1 + d.nodes.flatMap((x) => x.choix ?? []).filter((c) => c.next !== undefined).length, 0);
     for (const projet of [areneProjet, loupEtSaumureProjet]) {
       expect(compte(projet, 'local:nodes')).toBe(nodesEcrits(projet));
       expect(compte(projet, 'local:dialogues')).toBeGreaterThan(0);

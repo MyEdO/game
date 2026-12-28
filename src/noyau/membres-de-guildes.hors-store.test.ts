@@ -45,7 +45,7 @@ function monterMarche({ licence = LICENCE, actif = true, coop = false, gmSeat, s
   const scene = emptyScene('bourg', 4, 4);
   scene.entities.push({
     id: MEDECIN, kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 }, label: 'Médecin',
-    merchant: { archetype: { id: 'medecin' }, settlement, restockDays },
+    merchant: { merchantArchetype: { id: 'medecin' }, settlement, restockDays },
   });
   const hote = withBourseMoney(combattantDeTest({
     id: 'hote', label: 'Marchand', kind: 'heros', career: 'marchand', characteristics: { sociabilite: 90 },

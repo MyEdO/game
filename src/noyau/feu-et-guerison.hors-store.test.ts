@@ -37,10 +37,10 @@ const FAROUCHE = trait('farouche-de-test', { effects: [{ trigger: 'onWoundLoss',
   kind: 'si', condition: { kind: 'any', of: [{ kind: 'typeDesDegats', is: { id: 'feu' } }, { kind: 'typeDesDegats', is: { id: 'magie-flamboyante' } }] },
   alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'brise' } }] } },
 } }] });
-const ASSOIFFE = trait('assoiffe-de-test', { capabilities: { seuleGuerison: { maneuver: { id: 'morsure' }, saufDe: ['repousse-de-test'] } } });
+const ASSOIFFE = trait('assoiffe-de-test', { capabilities: { seuleGuerison: { manoeuvre: { id: 'morsure' }, saufDe: ['repousse-de-test'] } } });
 const TRAITS = [FAROUCHE, ASSOIFFE, trait('repousse-de-test', {})];
 
-const TRAIT_DE_FEU = { ...garanti((BIBLIOTHEQUE['spells.json'] as { id: string }[]).find((s) => s.id === 'carreau'), 'carreau', 'Sort'), id: 'trait-de-feu', label: 'Trait de feu', domainId: { id: 'feu' } };
+const TRAIT_DE_FEU = { ...garanti((BIBLIOTHEQUE['spells.json'] as { id: string }[]).find((s) => s.id === 'carreau'), 'carreau', 'Sort'), id: 'trait-de-feu', label: 'Trait de feu', domain: { id: 'feu' } };
 
 const sous = (coeur: '4e' | '5e'): Catalogue => composer(
   { ...BIBLIOTHEQUE, 'traits.json': [...BIBLIOTHEQUE['traits.json'] as object[], ...TRAITS], 'spells.json': [...BIBLIOTHEQUE['spells.json'] as object[], TRAIT_DE_FEU] },

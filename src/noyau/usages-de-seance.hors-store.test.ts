@@ -200,7 +200,7 @@ describe('la réussite d’office contre une menace, prise avant le jet (CRB 021
     b.getState().jetLancer('cascade', idDuTest(b.getState()));
     expect(testOuvert(b.getState())?.roll, 'sans l’usage, aucun Avantage').toBe(72);
     b.getState().jetValider('cascade');
-    const exposer = () => applyEffects(b.getState, b.setState, [{ type: 'corruptionExposure', level: 'majeure', nature: 'physique', heroId: 'H' }]);
+    const exposer = () => applyEffects(b.getState, b.setState, [{ type: 'corruptionExposure', niveau: 'majeure', nature: 'physique', heroId: 'H' }]);
     exposer();
     contreLaMenace(b);
     b.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', corruptionDue(b.getState())!.heroId);
@@ -222,7 +222,7 @@ describe('la réussite d’office contre une menace, prise avant le jet (CRB 021
   it('le dé tombé, il est trop tard ; au moment « à tout moment » du LDB, l’échec se rattrape', () => {
     const essai = (catalogue: Catalogue) => {
       const b = seul(catalogue, immunise());
-      applyEffects(b.getState, b.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: 'H' }]);
+      applyEffects(b.getState, b.setState, [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: 'H' }]);
       contreLaMenace(b);
       imposerLesD100(98);
       b.getState().jetLancer('cascadeEnBande', corruptionDue(b.getState())!.heroId);

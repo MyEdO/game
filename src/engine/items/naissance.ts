@@ -109,11 +109,11 @@ function deciderApparenceALaNaissance<T extends GabaritDObjet>(
   const forme = objet.shape?.id;
   const qualites = objet.qualities.map((q) => q.id);
   const candidates = apparencesAdmissiblesDObjet(objet, resoudre, cat).flatMap((a) => {
-    if (!a.forme || a.forme.id !== forme) return [];
+    if (!a.shape || a.shape.id !== forme) return [];
     const criteres: [string[] | undefined, readonly string[]][] = [
-      [a.especes, contexte.espece ? [contexte.espece] : []],
+      [a.species, contexte.espece ? [contexte.espece] : []],
       [a.classes, contexte.classe ? [contexte.classe] : []],
-      [a.qualites, qualites],
+      [a.qualities, qualites],
     ];
     const axes = criteres.filter(([etiquettes]) => etiquettes?.length);
     if (!axes.length || !axes.every(([etiquettes, valeurs]) => etiquettes!.some((id) => valeurs.includes(id)))) return [];

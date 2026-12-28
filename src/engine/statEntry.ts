@@ -172,9 +172,9 @@ export interface TraitInstance extends SansFourchette {
   /** Matière de l'armure du Trait, lue par `sourcesDArmureA` (`engine/armourBypass`). LDB 62 l.270 ; LDB 85 l.39 */
   matiere?: MatiereDArmure;
   /** Difficulté des Tests qui éliminent l'État que le Trait inflige. MDG 16 l.226 ; LDB 16 l.70 */
-  difficulte?: Difficulty;
+  difficulty?: Difficulty;
   /** Puissance dont la colonne tire les mutations du Trait. EDOC 12 l.58, l.63 ; TT 10 l.153 */
-  alignement?: ChaosAlign;
+  align?: ChaosAlign;
   /** Traits conférés aux touches de ce Trait d'attaque, lus par l'arme qui en naît. ZI 03 l.75, l.77 */
   confere?: TraitInstance[];
   /** ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */

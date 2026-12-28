@@ -246,7 +246,7 @@ export function firedWeapon(
   const employee = effectiveWeapon(w, weaponContextOf(attacker, w, target, { harpoonRopeCut, sansEquipe: !!combatants && tireSansEquipe(scene, attacker, w, combatants, cat) }, cat), cat);
   if (versUneCase || employee.type !== 'distance') return employee;
   return armeALaBandeDuTir(employee, {
-    distanceTiles: distanceDeCombat(scene, attacker, target, cat), rangeMeters: porteeDeTir(resolveTrapping, attacker, employee, cat), metresPerTile: sceneMetresPerTile(scene), ignorees: reglesIgnorees(attacker, employee, cat), tireur: attacker, cible: target,
+    distanceTiles: distanceDeCombat(scene, attacker, target, cat), rangeM: porteeDeTir(resolveTrapping, attacker, employee, cat), metresPerTile: sceneMetresPerTile(scene), ignorees: reglesIgnorees(attacker, employee, cat), tireur: attacker, cible: target,
   }, cat);
 }
 

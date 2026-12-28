@@ -27,7 +27,7 @@ import { defenseEnCours } from './oppositionDuCoup';
 
 const GROUPE = 'engages-de-test';
 const pose = (type: string, cible?: string) => [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [
-  { op: 'beginPsych', type: { id: type }, ...(cible ? { cible: { id: cible } } : {}) },
+  { op: 'beginPsych', psychType: { id: type }, ...(cible ? { target: { id: cible } } : {}) },
 ] } } }];
 const manoeuvre = (id: string, label: string, cout: number, effects: unknown) => ({
   id, type: 'maneuvers', label, kind: 'technique', activation: 'free', coutEnAvantage: cout, ciblage: 'soi', modeDAvantage: 'tout', effects,

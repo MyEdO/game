@@ -30,7 +30,7 @@ import type { CascadeStep } from './pendings/cascade';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
-const SOUILLURE = sortDeTest('souillure-d-horloge', { duration: { kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'minutes', plus: true } });
+const SOUILLURE = sortDeTest('souillure-d-horloge', { duration: { kind: 'clock', value: { bonusOf: 'force-mentale' }, unite: 'minutes', plus: true } });
 poserLaPrierePnj([SOUILLURE]);
 
 /** L'effet d'horloge « + » de `SOUILLURE`, échu à la minute `until`. */

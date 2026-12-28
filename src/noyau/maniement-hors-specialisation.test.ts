@@ -43,7 +43,7 @@ const PROJECTILES: NonNullable<LivreDeTest['skills.json']>[number] = {
 };
 
 const creature = (id: string, skills: Creature['skills']): Creature =>
-  ({ id, type: 'creatures', label: id, source: SOURCE, title: null, folder: null, char: { B: 10 }, traits: [], optionals: [], skills, talents: [], trappings: [], spells: [], appearance: { species: 'humain' } });
+  ({ id, type: 'creatures', label: id, source: SOURCE, titre: null, folder: null, char: { B: 10 }, traits: [], optionals: [], skills, talents: [], trappings: [], spells: [], appearance: { species: 'humain' } });
 const SANS_COMPETENCES = 'creature-sans-competences';
 const A_COMPETENCES = 'creature-a-competences';
 
@@ -61,7 +61,7 @@ const LIVRE: LivreDeTest = {
         { when: C5, source: SOURCE, manieAussi: { base: PERD_SES_ATOUTS } },
       ],
     }),
-    groupe('fleau', 'melee', { sansAugmentation: { qualites: [{ id: 'dangereuse' }], removeType: 'atout' } }),
+    groupe('fleau', 'melee', { sansAugmentation: { qualities: [{ id: 'dangereuse' }], removeType: 'atout' } }),
     groupe('arc', 'distance'),
     groupe('arbalete', 'distance', { sansAugmentation: PERD_SES_ATOUTS, variants: [{ when: C5, source: SOURCE, sansAugmentation: { dr: -1 } }] }),
     groupe('poudre-noire', 'distance', { manieAussi: { ingenierie: {} } }),

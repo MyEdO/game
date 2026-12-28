@@ -18,10 +18,10 @@ const admission = (raison: string, ticket = 740) => ({ raison, ticket });
 
 /** ADE II 04 l.393-394 */
 export const protectriceMajoreeSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  valeur: z.number(),
+  value: z.number(),
   contre: enumNomme({ distance: 'Arme à distance' }).optional(),
 }), {
-  valeur: { label: 'Majoration' },
+  value: { label: 'Majoration' },
   contre: { label: 'Contre', hint: 'Vide, contre toute attaque' },
 }), admission('la majoration de l’Atout Protectrice : seule la capacité d’une Qualité la déclare'));
 
@@ -40,20 +40,20 @@ export const sauvegardeSchema = nommerChamps(z.strictObject({
 
 /** ADE II 04 l.147 */
 export const severiteDesCritiquesSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  valeur: z.number(),
+  value: z.number(),
   localisations: z.array(critTableSchema).min(1),
 }), {
-  valeur: { label: 'Modificateur' },
+  value: { label: 'Modificateur' },
   localisations: { label: 'Localisations' },
 }), admission('ce qu’une arme ajoute au jet du Tableau des Critiques : seule la capacité d’une Qualité le déclare', 738));
 
 /** DPG 34 l.395 */
 export const baisseDIndiceSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  qualite: ref('quality'),
+  quality: ref('quality'),
   de: z.number().int().positive(),
   jamaisAZeroAvec: ref('quality').optional(),
 }), {
-  qualite: { label: 'Qualité indicée' },
+  quality: { label: 'Qualité indicée' },
   de: { label: 'Baisse', hint: 'À 0 ou moins, l’objet perd la Qualité' },
   jamaisAZeroAvec: { label: 'Jamais sous 1 avec', hint: 'L’objet qui a cette autre Qualité garde un Indice d’au moins 1' },
 }), admission('ce qu’une Qualité retire à l’Indice d’une autre : seule la capacité d’une Qualité le déclare', 7464));
@@ -68,13 +68,13 @@ export const donsDeLaQualite = () => ({
 /** DPG 34 l.91 */
 export const armeDeJetSchema = structureDuDomaine(nommerChamps(z.strictObject({
   groupe: ref('weaponGroup'),
-  portee: weaponRangeSpecSchema,
-  qualites: listeSansCle(z.array(qualityRefSchema).min(1)),
+  range: weaponRangeSpecSchema,
+  qualities: listeSansCle(z.array(qualityRefSchema).min(1)),
   revient: z.literal(true).optional(),
 }), {
   groupe: { label: 'Groupe', hint: 'Celui de l’arme lancée' },
-  portee: { label: 'Portée' },
-  qualites: { label: 'Qualités de l’arme lancée' },
+  range: { label: 'Portée' },
+  qualities: { label: 'Qualités de l’arme lancée' },
   revient: { label: 'Revient en main', hint: 'Après une touche' },
 }), admission('l’arme tenue qui se lance aussi : seule la capacité d’une Qualité la déclare', 7464));
 
@@ -82,22 +82,22 @@ export const armeDeJetSchema = structureDuDomaine(nommerChamps(z.strictObject({
 export const projectionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   jet: charKeySchema,
   porteeDuBonus: charKeySchema,
-  qualites: listeSansCle(z.array(qualityRefSchema).min(1)),
+  qualities: listeSansCle(z.array(qualityRefSchema).min(1)),
   effects: donsDeLaQualite().effects.unwrap(),
 }), {
   jet: { label: 'Caractéristique du Test' },
   porteeDuBonus: { label: 'Portée (Bonus de)' },
-  qualites: { label: 'Qualités du tir' },
+  qualities: { label: 'Qualités du tir' },
   effects: { label: 'Effets déclenchés' },
 }), admission('le tir sans Dégâts que projette l’arme tenue : seule la capacité d’une Qualité le déclare', 7464));
 
 /** ADE II 04 l.287 */
 export const voleeSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  nombre: diceSpecSchema,
-  rayonMeters: z.number().positive(),
+  count: diceSpecSchema,
+  radiusM: z.number().positive(),
 }), {
-  nombre: { label: 'Projectiles de la volée' },
-  rayonMeters: { label: 'Rayon (m)', hint: 'Autour de la cible principale, les cibles secondaires possibles' },
+  count: { label: 'Projectiles de la volée' },
+  radiusM: { label: 'Rayon (m)', hint: 'Autour de la cible principale, les cibles secondaires possibles' },
 }), admission('la volée d’un projectile qui se divise : seule la capacité d’une Qualité la déclare', 739));
 
 /** ADE II 04 l.278 */
@@ -127,7 +127,7 @@ export const clauseDObjetDe = <C,>(capacites: z.ZodType<C>) => structureDuDomain
   exemplairesMax: z.number().int().positive().optional(),
   capabilities: capacites.optional(),
   ...donsDeLaQualite(),
-  retire: refs('quality', { min: 1 }).optional(),
+  remove: refs('quality', { min: 1 }).optional(),
 }).refine((c) => c.type !== undefined || c.groupes !== undefined || c.exemplaires !== undefined, { message: 'Une clause nomme le type ou les Groupes de son objet, ou les exemplaires qu’elle demande.' })
   .refine((c) => c.exemplairesMax === undefined || (c.exemplaires !== undefined && c.exemplaires <= c.exemplairesMax), { path: ['exemplairesMax'], message: 'Une clause bornée en exemplaires nomme aussi son minimum, qui ne la dépasse pas.' }), {
   type: { label: 'Type d’arme' },
@@ -136,7 +136,7 @@ export const clauseDObjetDe = <C,>(capacites: z.ZodType<C>) => structureDuDomain
   exemplairesMax: { label: 'Exemplaires au plus', hint: 'Au-delà de ce nombre d’exemplaires, la clause ne joue plus' },
   capabilities: { label: 'Capacités mécaniques' },
   ...LIBELLES_DES_DONS,
-  retire: { label: 'Qualités retirées' },
+  remove: { label: 'Qualités retirées' },
 }), 'clauseDObjetDe', 'clause', { capabilities: capacites }), admission('ce qu’une Qualité donne selon son objet : seule `qualities.json` le déclare'));
 
 /** D'où une Qualité agit encore sur son porteur, l'objet ni porté ni tenu : au fourreau, ou où qu'il soit sur lui. ADE II 04 l.171, l.212 */

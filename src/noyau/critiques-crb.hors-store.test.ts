@@ -299,7 +299,7 @@ it.each([1, 99])('l’orteil garde son critique jusque dans le Test de plaie apr
       kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', stake: { authored: 'Garder son orteil.' } },
       reussite: { kind: 'sequence', etapes: [] },
       echec: { kind: 'sequence', etapes: [
-        { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'amputer', loc: 'jambeG', sequels: ['orteil-ampute'] }] } },
+        { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'amputer', localisation: 'jambeG', sequels: ['orteil-ampute'] }] } },
         {
           kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible', stake: { authored: 'Résister à la plaie.' } },
           reussite: { kind: 'sequence', etapes: [] },
@@ -337,7 +337,7 @@ it('Sauvagerie sous AA conserve la fracture CRB jusqu’au Test de convalescence
       ...table, entries: table.entries.map((e) => ({ ...e, traumas: ['fracture-temoin'] })),
     })),
     'traumas.json': [{ id: 'fracture-temoin', type: 'traumas', label: 'Coude', desc: 'Fracture du témoin',
-      kind: 'fracture', severity: 'majeur', source },
+      kind: 'fracture', gravite: 'majeur', source },
     { id: 'fracture-mal-ressoudee-membre', type: 'traumas', label: 'Coude tordu', desc: 'Fracture mal ressoudée du témoin', source }],
   }, { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } });
   banc.recomposer(aa);

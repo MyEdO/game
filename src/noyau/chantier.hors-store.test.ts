@@ -105,7 +105,7 @@ describe('#3059 — chantier naval : un seul devis pour l’écran et le geste',
 
   it('bourse vide : le devis refuse la réparation et le carénage, le geste dit le même refus', () => {
     const vide = { gold: 0, silver: 0, brass: 0 };
-    const partie = aQuai(navire({ wounds: { current: B - 4, max: B }, fouling: { level: 2, lastTestDay: 0 } }), vide);
+    const partie = aQuai(navire({ wounds: { current: B - 4, max: B }, fouling: { niveau: 2, lastTestDay: 0 } }), vide);
     try {
       const devis = devisDeChantier(partie.etat().vessel!, null, partie.etat().party, partie.etat().party, partie.etat().catalogue);
       // MDG 13 l.643 : 1 CO par Blessure → 4 CO. MDG 13 l.152-159 : Salissures niveau 2 → 10 % du coût de base
@@ -122,8 +122,8 @@ describe('#3059 — chantier naval : un seul devis pour l’écran et le geste',
 });
 
 describe('#3059 — Amélioration et entrée au port : le geste applique le verdict de l’écran', () => {
-  const trait = catalogueDuChantier['naval-traits.json'].find((tr) => tr.kind === 'amelioration' && tr.install && (installCost(tr.install, COGUE.ship!.lengthM, 1, catalogueDuChantier).gold ?? 0) > 0)!;
-  const gold = installCost(trait.install!, COGUE.ship!.lengthM, 1).gold!;
+  const trait = catalogueDuChantier['naval-traits.json'].find((tr) => tr.kind === 'amelioration' && tr.install && (installCost(tr.install, COGUE.ship!.longueurM, 1, catalogueDuChantier).gold ?? 0) > 0)!;
+  const gold = installCost(trait.install!, COGUE.ship!.longueurM, 1).gold!;
 
   it('bourse suffisante : la pose débite le devis et porte l’Amélioration', () => {
     const bourse = { gold: gold + 10, silver: 0, brass: 0 };
@@ -196,8 +196,8 @@ describe('#3059 — Amélioration et entrée au port : le geste applique le verd
 
 describe('#3059 — siège invité : les dépenses du chantier sont au siège du monde', () => {
   it('réparation, carénage, Amélioration et embauche envoyés se refusent au siège qui ne tient pas le monde, rien de débité ni posé ; l’écran dit le même refus', () => {
-    const trait = catalogueDuChantier['naval-traits.json'].find((tr) => tr.kind === 'amelioration' && tr.install && (installCost(tr.install, COGUE.ship!.lengthM, 1, catalogueDuChantier).gold ?? 0) > 0)!;
-    const partie = aQuai(navire({ wounds: { current: B - 4, max: B }, fouling: { level: 2, lastTestDay: 0 } }), { gold: 10000, silver: 0, brass: 0 }, 'invite');
+    const trait = catalogueDuChantier['naval-traits.json'].find((tr) => tr.kind === 'amelioration' && tr.install && (installCost(tr.install, COGUE.ship!.longueurM, 1, catalogueDuChantier).gold ?? 0) > 0)!;
+    const partie = aQuai(navire({ wounds: { current: B - 4, max: B }, fouling: { niveau: 2, lastTestDay: 0 } }), { gold: 10000, silver: 0, brass: 0 }, 'invite');
     try {
       const avant = bourseDuGroupe(partie);
       const dits = ([
@@ -209,7 +209,7 @@ describe('#3059 — siège invité : les dépenses du chantier sont au siège du
       const v = partie.etat().vessel!;
       expect(bourseDuGroupe(partie)).toBe(avant);
       expect(v.wounds!.current).toBe(B - 4);
-      expect(v.fouling!.level).toBe(2);
+      expect(v.fouling!.niveau).toBe(2);
       expect(v.upgrades ?? []).toEqual([]);
       expect(v.crew ?? []).toEqual([]);
       const refus = refusAuSiegeDuMonde(partie.etat());
@@ -403,7 +403,7 @@ describe('#4214 — un geste à quai porte sur le navire à quai au lieu du grou
     },
     ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('D') }),
   });
-  const navireAbime = { wounds: { current: B - 4, max: B }, fouling: { level: 2, lastTestDay: 0 }, waterLitres: 0 };
+  const navireAbime = { wounds: { current: B - 4, max: B }, fouling: { niveau: 2, lastTestDay: 0 }, waterLitres: 0 };
   const role = rolesRecrutables()[0].id;
   const gestes = [
     ['installerLAmelioration', ['blindage-fer', 1]], ['reparerLeNavire', []], ['carenerLeNavire', []],

@@ -9,7 +9,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catal
 
 const cat = catalogueDeTest({
   'creatures.json': [{
-    id: 'forme-de-test', type: 'creatures', label: 'Forme de test', title: null, folder: 'Bêtes de test',
+    id: 'forme-de-test', type: 'creatures', label: 'Forme de test', titre: null, folder: 'Bêtes de test',
     char: { M: 4, 'capacite-de-combat': 35, 'capacite-de-tir': null, force: 55, endurance: 45, initiative: 20, agilite: 25, dexterite: 15, intelligence: 10, 'force-mentale': 15, sociabilite: null, B: 10 },
     traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' }, source: { book: 'livre-de-base', page: 315 },
   }],

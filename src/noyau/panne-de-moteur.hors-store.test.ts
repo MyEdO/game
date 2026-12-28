@@ -53,14 +53,14 @@ const CAT = (() => {
   const navire = (id: string, propulsions: { propulsion: { id: string }; m: number; crew: number }[]) => ({
     ...vehiculeDuLivreDeTest(id), voies: [{ voie: { id: 'maritime' } }, { voie: { id: 'fluvial' } }],
     hull: { char: { endurance: 30, B: 400 }, bodyShape: 'vehicule' },
-    manoeuvre: 0, ship: { crew: 2, lengthM: 10, capacity: 2000, traits: [] }, propulsions,
+    manoeuvre: 0, ship: { crew: 2, longueurM: 10, capacity: 2000, traits: [] }, propulsions,
   });
   return catalogueDeTest({
     ...base,
     'localisations-de-coque.json': [...base['localisations-de-coque.json']!, { id: TOURNIQUET, type: 'localisations-de-coque', label: 'Tourniquet', source: SOURCE }],
     'propulsions.json': [...base['propulsions.json']!, {
-      id: TOURNIQUET, type: 'propulsions', label: 'Tourniquet', icon: 'action/course', source: SOURCE, competence: { id: 'athletisme' },
-      colonne: 'avirons', localisations: [], moteur: { id: TOURNIQUET, competence: { id: 'athletisme' } },
+      id: TOURNIQUET, type: 'propulsions', label: 'Tourniquet', icon: 'action/course', source: SOURCE, skill: { id: 'athletisme' },
+      colonne: 'avirons', localisations: [], moteur: { id: TOURNIQUET, skill: { id: 'athletisme' } },
     }],
     'critiques-de-coque.json': [...base['critiques-de-coque.json']!, {
       id: TOURNIQUET, type: 'critiques-de-coque', label: 'Critiques — Tourniquet', die: { n: 1, sides: 100 }, source: SOURCE,
@@ -69,7 +69,7 @@ const CAT = (() => {
     }],
     'etats.json': [...base['etats.json']!, {
       id: GRIPPE, type: 'etats', label: 'Tourniquet grippé', desc: 'Il grippe.', source: SOURCE, marqueCouleur: '#779966', persistsAfterCombat: true,
-      localisation: { id: TOURNIQUET }, passive: [{ op: 'moveScale', num: 0, den: 1 }], recover: { skill: { id: 'charme' }, enjeu: 'Dégripper.', form: 'descripteur' },
+      localisation: { id: TOURNIQUET }, passive: [{ op: 'moveScale', num: 0, den: 1 }], recover: { skill: { id: 'charme' }, stake: 'Dégripper.', form: 'descripteur' },
     }],
     'vehicles.json': [...base['vehicles.json']!,
       navire(NEF, [{ propulsion: { id: 'voile' }, m: 8, crew: 2 }]),

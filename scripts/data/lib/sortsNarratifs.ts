@@ -49,7 +49,7 @@ export const sitesNarratifsParaphrases = (corpus: readonly SpellData[] = spells,
   if (i > 0 && !porteur.effects) return [];
   const prose = unitesDuTexte(proseDe(porteur, lire) ?? proseDe(s, lire) ?? '');
   return opsDuSort(porteur)
-    .filter((o) => o.op === 'narrative' && !aligner(unitesDuTexte(corpsNarratif(o.text, s.label)), prose))
+    .filter((o) => o.op === 'narrative' && !aligner(unitesDuTexte(corpsNarratif(o.texte, s.label)), prose))
     .map(() => ({ fichier: FICHIER_DES_SORTS, ref: s.id }));
 }));
 

@@ -21,7 +21,7 @@ export const CLE_PAR_CHAMP: Partial<Record<keyof Combatant, CleDuPorteur>> = {
 };
 
 /** Les champs propres à l'entrée d'un porteur : la Psychologie ciblée, que son instance pose active (`isPsychAfflictionActive`). */
-export const CHAMPS_DE_L_ENTREE: Partial<Record<CleDuPorteur, Record<string, unknown>>> = { psychologies: { cibles: ['groupe', 'individu'] } };
+export const CHAMPS_DE_L_ENTREE: Partial<Record<CleDuPorteur, Record<string, unknown>>> = { psychologies: { targets: ['groupe', 'individu'] } };
 
 /** Un porteur : son nom, le champ du combattant qu'il écrit, et sa pose de `passive` (mute `c`). */
 export type Porteur = readonly [nom: string, champ: keyof Combatant, poser: (c: Combatant, passive: OpPassive[]) => void];
@@ -35,7 +35,7 @@ export const PORTEURS_DU_CATALOGUE: readonly Porteur[] = [
   ['Trait appliqué', 'liveTraits', (c) => { c.liveTraits = [{ id: ID_DE_PORTEUR } as never]; }],
   ['État', 'conditions', (c) => { projeterLesEtats(c, [{ id: ID_DE_PORTEUR, value: 1 } as never]); }],
   ['État psychologique', 'psychState', (c) => { c.psychState = [{ type: ID_DE_PORTEUR, active: true } as never]; }],
-  ['symptôme', 'diseases', (c) => { c.diseases = [{ id: 'maladie-de-test', phase: 'active', symptoms: [{ symptomId: ID_DE_PORTEUR }] } as never]; }],
+  ['symptôme', 'diseases', (c) => { c.diseases = [{ id: 'maladie-de-test', phase: 'active', symptoms: [{ symptom: ID_DE_PORTEUR }] } as never]; }],
   ['talent', 'talents', (c) => { c.talents = [{ talentId: ID_DE_PORTEUR, times: 1 }]; }],
 ];
 

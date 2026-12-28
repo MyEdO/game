@@ -99,10 +99,10 @@ export function chargeLArme(
 }
 
 /** Les munitions du coffre d'une pièce montée qu'elle ne charge pas. MDG 12 l.412-426 */
-export function munitionsRefusees(piece: Pick<AuthoredShipPoste, 'engin' | 'ammo'>, cat: Catalogue): string[] {
+export function munitionsRefusees(piece: Pick<AuthoredShipPoste, 'engin' | 'munitions'>, cat: Catalogue): string[] {
   const objetDe = (id: string) => entreeDe('trappings', id, cat);
   const arme = { trappingId: piece.engin.id, subType: entreeDe('siegeEngines', piece.engin.id, cat)?.subType?.id };
-  return Object.keys(piece.ammo ?? {}).filter((id) => !chargeLArme(objetDe, { trappingId: id, subType: objetDe(id)?.subType?.id }, arme, cat));
+  return Object.keys(piece.munitions ?? {}).filter((id) => !chargeLArme(objetDe, { trappingId: id, subType: objetDe(id)?.subType?.id }, arme, cat));
 }
 
 /** Ce que la munition donne à une arme de sa famille qui ne la nomme pas (`TrappingData.qualitesHorsArme`). ADE I 08 l.99 */

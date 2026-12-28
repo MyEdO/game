@@ -25,7 +25,7 @@ afterEach(restaurerApparencesDeNaissance);
 
 describe('apparence décidée à la naissance', () => {
   it('la naissance et les candidats lisent le même objet de campagne absent du catalogue', () => {
-    poserVariantesDeNaissance(varianteDeNaissance({ forme: { id: 'hache' } }));
+    poserVariantesDeNaissance(varianteDeNaissance({ shape: { id: 'hache' } }));
     const objet = objetDeCampagne({ id: 'hache-de-campagne', shape: { id: 'hache' }, formChoices: ['hache'] }, CAT);
     const resolve = objetDuNarratif({ ...emptyNarratif(), objets: [objet] });
     const instance = itemFromGive({ trappingId: objet.id }, idsDeTest, undefined, resolve, { espece: 'nains' });
@@ -36,18 +36,18 @@ describe('apparence décidée à la naissance', () => {
   it('une apparence d’auteur de campagne est jugée sur sa définition de campagne', () => {
     const objet = objetDeCampagne({ id: 'hache-de-campagne', shape: { id: 'hache' }, formChoices: ['hache'] }, CAT);
     const resolve = objetDuNarratif({ ...emptyNarratif(), objets: [objet] });
-    expect(itemFromGive({ trappingId: objet.id, apparence: { id: 'hache_naine' } }, idsDeTest, undefined, resolve).apparence).toBe('hache_naine');
+    expect(itemFromGive({ trappingId: objet.id, appearance: { id: 'hache_naine' } }, idsDeTest, undefined, resolve).apparence).toBe('hache_naine');
   });
   it.each([
-    { patch: { especes: ['nains'] }, contexte: { espece: 'nains' } },
-    { patch: { especes: undefined, classes: ['guerriers'] }, contexte: { classe: 'guerriers' } },
+    { patch: { species: ['nains'] }, contexte: { espece: 'nains' } },
+    { patch: { species: undefined, classes: ['guerriers'] }, contexte: { classe: 'guerriers' } },
   ])('correspondance par espèce ou classe : %j', ({ patch, contexte }) => {
     poserVariantesDeNaissance(varianteDeNaissance(patch));
     expect(itemFromTrappingRef({ id: 'arme-simple' }, idsDeTest, undefined, contexte)?.apparence).toBe('naissance-naine');
   });
 
   it.each(['raffine', 'laid'] as const)('les qualités finales de la ref et du give sont prises en compte : %s', (id) => {
-    poserVariantesDeNaissance(varianteDeNaissance({ especes: undefined, qualites: [id] }));
+    poserVariantesDeNaissance(varianteDeNaissance({ species: undefined, qualities: [id] }));
     expect(itemFromTrappingRef({ id: 'arme-simple', qualities: [{ id }] }, idsDeTest, undefined, {})?.apparence).toBe('naissance-naine');
     expect(itemFromGive({ trappingId: 'arme-simple', qualities: [id] }, idsDeTest, undefined, undefined, {}).apparence).toBe('naissance-naine');
   });
@@ -59,13 +59,13 @@ describe('apparence décidée à la naissance', () => {
       itemFromTrappingRef({ id: 'arme-simple' }, idsDeTest),
       itemFromGive({ trappingId: 'arme-simple' }, idsDeTest),
       itemFromTrappingById('arme-simple', idsDeTest, undefined, { espece: 'humains-reiklander' }),
-    ]) expect(objet).not.toHaveProperty('apparence');
+    ]) expect(objet).not.toHaveProperty('appearance');
   });
 
   it('les listes sont alternatives sur un axe, et les axes renseignés sont cumulatifs', () => {
-    poserVariantesDeNaissance(varianteDeNaissance({ especes: ['humains-reiklander', 'nains'], classes: ['guerriers'] }));
+    poserVariantesDeNaissance(varianteDeNaissance({ species: ['humains-reiklander', 'nains'], classes: ['guerriers'] }));
     expect(itemFromTrappingById('arme-simple', idsDeTest, undefined, { espece: 'nains', classe: 'guerriers' })?.apparence).toBe('naissance-naine');
-    expect(itemFromTrappingById('arme-simple', idsDeTest, undefined, { espece: 'nains', classe: 'courtisans' })).not.toHaveProperty('apparence');
+    expect(itemFromTrappingById('arme-simple', idsDeTest, undefined, { espece: 'nains', classe: 'courtisans' })).not.toHaveProperty('appearance');
   });
 
   it('la spécificité prime, puis l’id tranche sans dépendre de l’ordre du catalogue', () => {
@@ -79,19 +79,19 @@ describe('apparence décidée à la naissance', () => {
   });
 
   it('la naissance ne change pas la forme de départ et ne choisit pas une variante sans étiquette', () => {
-    poserVariantesDeNaissance(varianteDeNaissance({ forme: { id: 'hache' } }), varianteDeNaissance({ id: 'sans-etiquette', especes: undefined }));
-    expect(itemFromTrappingById('arme-simple', idsDeTest, undefined, { espece: 'nains' })).not.toHaveProperty('apparence');
+    poserVariantesDeNaissance(varianteDeNaissance({ shape: { id: 'hache' } }), varianteDeNaissance({ id: 'sans-etiquette', species: undefined }));
+    expect(itemFromTrappingById('arme-simple', idsDeTest, undefined, { espece: 'nains' })).not.toHaveProperty('appearance');
   });
 
   it('une décision d’auteur prime le contexte, même en son absence', () => {
-    poserVariantesDeNaissance(varianteDeNaissance(), varianteDeNaissance({ id: 'auteur', especes: ['humains-reiklander'] }));
+    poserVariantesDeNaissance(varianteDeNaissance(), varianteDeNaissance({ id: 'auteur', species: ['humains-reiklander'] }));
     const ref = parserSousCatalogue(dotationDeCatalogueSchema, {
-      id: 'arme-simple', apparence: { id: 'auteur' }, qualityChoice: 'qualite',
+      id: 'arme-simple', appearance: { id: 'auteur' }, qualityChoice: 'qualite',
     }, catalogueDuProcessus());
     expect(ref.success, ref.error?.message).toBe(true);
     if (!ref.success) return;
     for (const contexte of [undefined, { espece: 'nains' }]) {
-      const objet = itemFromGive({ trappingId: 'arme-simple', apparence: { id: 'auteur' } }, idsDeTest, undefined, undefined, contexte);
+      const objet = itemFromGive({ trappingId: 'arme-simple', appearance: { id: 'auteur' } }, idsDeTest, undefined, undefined, contexte);
       expect(objet.apparence).toBe('auteur');
       const dotations = preparerLesObjetsDuCatalogue([ref.data], {}, makeRNG(1));
       expect(inventaireDesDotations(dotations, idsDeTest, contexte)[0].apparence).toBe('auteur');
@@ -99,8 +99,8 @@ describe('apparence décidée à la naissance', () => {
   });
 
   it('un appel direct refuse aussi une apparence étrangère ou un custom sans identité', () => {
-    expect(() => itemFromGive({ trappingId: 'arme-simple', apparence: { id: 'cape' } }, idsDeTest)).toThrow(/arme-simple.*cape/);
-    expect(() => itemFromGive({ custom: 'Souvenir', apparence: { id: 'cape' } }, idsDeTest)).toThrow(/custom.*cape/);
+    expect(() => itemFromGive({ trappingId: 'arme-simple', appearance: { id: 'cape' } }, idsDeTest)).toThrow(/arme-simple.*cape/);
+    expect(() => itemFromGive({ custom: 'Souvenir', appearance: { id: 'cape' } }, idsDeTest)).toThrow(/custom.*cape/);
   });
 
   it('les refs d’auteur sont validées au parse pour l’effet, l’op et la dotation', () => {
@@ -110,15 +110,15 @@ describe('apparence décidée à la naissance', () => {
       [gameOpSchema, { op: 'giveTrapping', objet: { id: 'arme-simple' } }],
       [dotationDeCatalogueSchema, { id: 'arme-simple' }],
     ] as const) {
-      expect(parserSousCatalogue(schema, { ...payload, apparence: { id: 'naissance-naine' } }, catalogueDuProcessus()).success).toBe(true);
-      const refus = parserSousCatalogue(schema, { ...payload, apparence: { id: 'inconnue-naissance' } }, catalogueDuProcessus());
+      expect(parserSousCatalogue(schema, { ...payload, appearance: { id: 'naissance-naine' } }, catalogueDuProcessus()).success).toBe(true);
+      const refus = parserSousCatalogue(schema, { ...payload, appearance: { id: 'inconnue-naissance' } }, catalogueDuProcessus());
       expect(refus.success).toBe(false);
       if (!refus.success) expect(refus.error.message).toContain('inconnue-naissance');
     }
     const cat = catalogueDuProcessus();
-    const dotation = (id: string) => ({ id: 'arme-simple', apparence: { id } });
+    const dotation = (id: string) => ({ id: 'arme-simple', appearance: { id } });
     expect(parserSousCatalogue(dotationDeCatalogueSchema, dotation('cape'), cat).error?.issues).toContainEqual(
-      expect.objectContaining({ path: ['apparence', 'id'], message: expect.stringMatching(/arme-simple.*cape/) }),
+      expect.objectContaining({ path: ['appearance', 'id'], message: expect.stringMatching(/arme-simple.*cape/) }),
     );
     const choix = (branche: unknown) => ({ pick: 1, of: [branche, { id: 'dague' }] });
     expect(parserSousCatalogue(trappingRefSchema, choix(dotation('naissance-naine')), cat).success).toBe(true);
@@ -132,7 +132,7 @@ describe('apparence décidée à la naissance', () => {
   });
 
   it('createHero transmet le contexte aux possessions de départ', () => {
-    poserVariantesDeNaissance(varianteDeNaissance({ especes: undefined, classes: ['guerriers'] }));
+    poserVariantesDeNaissance(varianteDeNaissance({ species: undefined, classes: ['guerriers'] }));
     const hero = herosDeNaissance();
     const objet = hero.items?.find((i) => i.trappingId === 'arme-simple');
     expect(objet).toBeDefined();

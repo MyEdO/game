@@ -37,7 +37,7 @@ describe('checkPartyWiped — invariant global hors combat', () => {
     banc.setState({
       party: [hero({ dead: true }), hero({ id: 'h2', label: 'Bruno', dead: true })],
       travelPlan: { routeId: 'r', fromPlaceId: 'a', toPlaceId: 'b', mode: 'mer', hoursPerDay: 24, km: 100, kmDone: 10, interrupted: false } as never,
-      pendingRest: { places: { bord: true }, quality: 'normale', days: 1, perHero: {}, phase: 'setup' } as never,
+      pendingRest: { places: { bord: true }, quality: 'normale', jours: 1, perHero: {}, phase: 'setup' } as never,
     });
     expect(checkPartyWiped(banc.getState, banc.setState)).toBe(true);
     const s = banc.getState();
@@ -78,7 +78,7 @@ describe('checkPartyWiped — invariant global hors combat', () => {
       b.setState({ scene: emptyScene('scene-test', 10, 10), partyWiped: false, party: [hero({ dead: true }), hero({ id: 'h2', label: 'Bruno', ...inconscient, ...p })], interlude: interlude as never });
       return checkPartyWiped(b.getState, b.setState);
     };
-    const interlude = { weeks: 1, phase: 'tirage', perHero: {} };
+    const interlude = { semaines: 1, phase: 'tirage', perHero: {} };
     const sousLaRegle = ouvrirLeBanc({ catalogue: composerLeJeu({ regles: { 'groupe-evanoui-se-reveille': true } }) });
     const prive = { wounds: blessuresDeBase(12, 0), hunger: { days: 1 } } as Partial<Combatant>;
     expect({
@@ -140,7 +140,7 @@ describe('checkPartyWiped — invariant global hors combat', () => {
   it('au TICK d’entretien (avancerLeTemps) : groupe entier tombé → défaite + purge', () => {
     banc.setState({
       party: [hero({ dead: true }), hero({ id: 'h2', label: 'Bruno', dead: true })],
-      pendingRest: { places: { bord: true }, quality: 'normale', days: 1, perHero: {}, phase: 'setup' } as never,
+      pendingRest: { places: { bord: true }, quality: 'normale', jours: 1, perHero: {}, phase: 'setup' } as never,
     });
     banc.getState().avancerLeTemps(60);
     expect(banc.getState().partyWiped).toBe(true);

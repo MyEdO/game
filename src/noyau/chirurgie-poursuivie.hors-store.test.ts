@@ -350,7 +350,7 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
 
   describe('en bataille, l’op `kill` d’un sort (`ctxDuLancer`)', () => {
     const sort: EntreeVivante<EntreeDuDataset<'spells'>> = {
-      id: 'sort-qui-tue-de-test', type: 'spells', label: 'Sort qui tue de test', family: 'arcane', ecole: 'Magie des Arcanes', subType: null,
+      id: 'sort-qui-tue-de-test', type: 'spells', label: 'Sort qui tue de test', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null,
       cn: 4, range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' },
       desc: 'Sort de test.', source: { book: 'livre-de-base', page: 1 },
       effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'kill' }] } },
@@ -372,7 +372,7 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
       const W = s().battle!.combatants.find((c) => c.label === 'Saigne')!;
       const E = s().battle!.combatants.find((c) => c.kind === 'ennemi')!;
       W.fate = 3;
-      applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: E.id, sort: { id: sort.id }, targetId: W.id, mode: 'forcerLaReussite' }]);
+      applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: E.id, spell: { id: sort.id }, targetId: W.id, mode: 'forcerLaReussite' }]);
       survivreAuDestin();
       const apres = s().battle!.combatants.find((c) => c.id === W.id)!;
       expect(apres.dead).toBeFalsy();

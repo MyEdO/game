@@ -29,7 +29,7 @@ describe('le schéma des profils de voyage (MyEdO/game#6498)', () => {
   });
 
   it('un profil dont chaque saison nomme un lieu est refusé, nommé ; une saison sans lieu l’admet. LSS 35 l.13', () => {
-    const duLieu = catalogueDuProcessus()['weather.json'].seasons.filter((s) => s.lieu).map((s) => s.id);
+    const duLieu = catalogueDuProcessus()['weather.json'].saisons.filter((s) => s.lieu).map((s) => s.id);
     const doc = (saisons: string[]) => [{ ...PROFILS[0], saisons }];
     expect(duLieu.length, 'prémisse : une saison d’un lieu').toBeGreaterThan(0);
     expect(messages(profils(doc(duLieu)))).toContain(`${EMPIRE} : chaque saison nomme un lieu`);
@@ -50,12 +50,12 @@ describe('le schéma des profils de voyage (MyEdO/game#6498)', () => {
 
   it('un `quand` à un kind que le groupe en route ne nourrit pas (`time`) est refusé, même composé', () => {
     const quand = { kind: 'all', of: [{ kind: 'groupeEnSelle' }, { kind: 'time', window: { afterHour: 6 } }] };
-    const doc = [{ ...PROFILS[0], modificateurs: [{ quand, effet: { divise: 2 } }] }];
+    const doc = [{ ...PROFILS[0], modificateurs: [{ when: quand, effet: { divise: 2 } }] }];
     expect(messages(profils(doc))).toContain('« time » n\'est pas évaluable sur le groupe en route');
   });
 
   it.each([{ charOf: 'force' }, { sum: [1, { charOf: 'force' }] }])('un `ajoute` qui lit un acteur (%j) est refusé', (ajoute) => {
-    const doc = [{ ...PROFILS[0], modificateurs: [{ quand: { kind: 'groupeEnSelle' }, effet: { ajoute } }] }];
+    const doc = [{ ...PROFILS[0], modificateurs: [{ when: { kind: 'groupeEnSelle' }, effet: { ajoute } }] }];
     expect(profils(doc).success).toBe(false);
   });
 

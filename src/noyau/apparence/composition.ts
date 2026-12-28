@@ -135,7 +135,7 @@ export type Palette = Partial<Record<Slot, string>>;
 /** La palette de `couleurs`, chacune résolue au nuancier sous `cat` (`couleurDe`), à étaler : absente sans couleur. */
 export function paletteDesCouleurs(couleurs: Couleurs, cat: Catalogue): Pick<PorteeDeComposition, 'palette'> {
   const entrees = Object.entries(couleurs) as [Slot, { id: string } | undefined][];
-  const palette: Palette = Object.fromEntries(entrees.flatMap(([slot, c]) => (c ? [[slot, couleurDe(c.id, cat)!.color]] : [])));
+  const palette: Palette = Object.fromEntries(entrees.flatMap(([slot, c]) => (c ? [[slot, couleurDe(c.id, cat)!.couleur]] : [])));
   return Object.keys(palette).length ? { palette } : {};
 }
 
@@ -440,7 +440,7 @@ export function cataloguesDeComposition(cat: Catalogue = catalogueDuProcessus())
     presets: collectionDuCatalogue('presetsDePersonnage', cat).map((p) => ({ id: p.id, label: p.label, composition: compositionDuPreset(p) })),
     nuancier: collectionDuCatalogue('materials', cat)
       .filter((m): m is CouleurNommee => m.domain === 'couleur')
-      .map((c) => ({ id: c.id, label: c.label, couleur: c.color })),
+      .map((c) => ({ id: c.id, label: c.label, couleur: c.couleur })),
   };
 }
 

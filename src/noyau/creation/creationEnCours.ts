@@ -297,7 +297,7 @@ function etapesDuNom(d: CreatorDraft, porteur: string, cat: Catalogue): (BuiltCa
 }
 
 /** Le libellé de l'étape de chaque trait du physique. */
-const LIBELLE_DU_TRAIT = { age: 'crea.vue.age', height: 'crea.vue.taille', eyes: 'crea.vue.yeux', hair: 'crea.vue.cheveux' } as const;
+const LIBELLE_DU_TRAIT = { age: 'crea.vue.age', height: 'crea.vue.taille', yeux: 'crea.vue.yeux', cheveux: 'crea.vue.cheveux' } as const;
 
 /** Les dés de chaque jet du physique du brouillon `d` (`desDuPhysique`), au rang de chacun dans son trait ; aucune étape
  *  pour un trait sans dé. LDB 05 l.701-768 */

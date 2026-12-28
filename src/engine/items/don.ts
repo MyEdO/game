@@ -43,7 +43,7 @@ export function itemFromGive(
 }
 
 /** Paramètres de construction d'une instance d'objet. */
-type DonDObjet = { trappingId?: string; spec?: string; sortsEcrits?: string[]; custom?: string; langue?: string; qty?: number; teinte?: { id: string }; apparence?: { id: string }; qualities?: string[]; price?: Money };
+type DonDObjet = { trappingId?: string; spec?: string; sortsEcrits?: string[]; custom?: string; langue?: string; qty?: number; teinte?: { id: string }; appearance?: { id: string }; qualities?: string[]; price?: Money };
 
 /** Le gabarit de l'objet d'un Effet `giveTrapping` : la couture de `itemFromGive`, sans uid. */
 function gabaritDuDon(
@@ -61,7 +61,7 @@ function gabaritDuDon(
   if (give.price) it.valeurDeMarche = give.price;
   if (give.qty !== undefined) it.qty = give.qty;
   it.qualities = withGiveQualities(it.qualities, give, cat);
-  return deciderALaNaissance(it, contexte, resolveTrapping, give.apparence, cat);
+  return deciderALaNaissance(it, contexte, resolveTrapping, give.appearance, cat);
 }
 
 /** Fusionne les qualités MAGIQUES ajoutées d'un `giveTrapping` (`give.qualities` = ids de scène) aux

@@ -80,7 +80,7 @@ describe('#61 — munitions & armure des ogres (ADE II 2 l.682-699)', () => {
     const e = q('balle-crache-plomb');
     expect(e.packSize).toBe(12);
     expect(e.qualities).toEqual([{ id: 'a-explosion', value: 3 }]);
-    expect(e.ammoRangeMod).toEqual({ mult: 0.5 });
+    expect(e.ammoRangeMod).toEqual({ facteur: 0.5 });
   });
   it('Boulet crache-plomb (1) : +4, Empaleuse + Percutante + Perforante', () => {
     const e = q('boulet-crache-plomb');
@@ -90,7 +90,7 @@ describe('#61 — munitions & armure des ogres (ADE II 2 l.682-699)', () => {
   it('Pansière ogre : Plate, Corps, 3 PA, Impénétrable, 20 CO', () => {
     const e = q('pansiere-ogre');
     expect(e.subType?.id).toBe('plate');
-    expect(e.loc).toBe('Corps');
+    expect(e.localisation).toBe('Corps');
     expect(e.pa).toBe(3);
     expect(qualIds('pansiere-ogre')).toEqual(['impenetrable']);
     expect(e.price).toEqual({ gold: 20, silver: 0, brass: 0 });

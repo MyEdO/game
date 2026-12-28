@@ -137,7 +137,7 @@ it.each([5, 6])('le document témoin de la version %i se relit entier, sans refu
   if ('erreur' in converti) throw new Error(converti.erreur);
   const { pnj: lus, rencontres, refus } = lu(JSON.stringify(version === 5 ? v5 : converti.document));
   expect(refus).toEqual([]);
-  expect(JSON.parse(ecrireLeDocument(lus, rencontres))).toEqual(converti.document);
+  expect(JSON.parse(ecrireLeDocument(lus, rencontres))).toEqual({ ...(converti.document as object), version: 7 });
 });
 
 describe('un personnage neuf qu’un autre remplace', () => {

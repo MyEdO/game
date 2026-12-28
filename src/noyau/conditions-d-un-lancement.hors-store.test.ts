@@ -41,25 +41,25 @@ const effet = (on: 'target' | 'caster', ...ops: GameOp[]): Flow => ({ kind: 'eff
 const etat = (id: string, plus: object = {}): GameOp => ({ op: 'condition', id: { id }, ...plus }) as GameOp;
 const { variants: _v, ...BASE } = findSpellById('alerte')! as SpellData & { variants?: unknown };
 const sort = (id: string, plus: object): SpellData => ({
-  ...BASE, id, label: `Sort ${id}`, range: { kind: 'distance', value: 20, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 5 },
+  ...BASE, id, label: `Sort ${id}`, range: { kind: 'distance', value: 20, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 5 },
   effects: effet('target', { op: 'testMod', amount: 10 } as GameOp), ...plus,
 }) as unknown as SpellData;
 
 const PLEIN_AIR: Condition = { kind: 'pleinAir' };
 const SORTS = {
   buff: sort('essai-buff', {}),
-  pions: sort('essai-pions', { duration: { kind: 'special', text: '' }, effects: effet('target', etat(COND.empetre)) }),
-  sansTrace: sort('essai-sans-trace', { duration: { kind: 'special', text: '' }, effects: effet('target', { op: 'narrative', text: '' } as GameOp) }),
-  zone: sort('essai-zone', { range: { kind: 'self' }, target: { kind: 'self' }, effects: effet('caster', { op: 'zone', shape: 'disc', radiusMeters: 2, perRound: effet('target', etat(COND.empetre)) } as GameOp) }),
+  pions: sort('essai-pions', { duration: { kind: 'special', texte: '' }, effects: effet('target', etat(COND.empetre)) }),
+  sansTrace: sort('essai-sans-trace', { duration: { kind: 'special', texte: '' }, effects: effet('target', { op: 'narrative', texte: '' } as GameOp) }),
+  zone: sort('essai-zone', { range: { kind: 'self' }, target: { kind: 'self' }, effects: effet('caster', { op: 'zone', shape: 'disc', radiusM: 2, perRound: effet('target', etat(COND.empetre)) } as GameOp) }),
   invocation: sort('essai-invocation', { effects: effet('caster', { op: 'summon', creature: { id: 'loup' }, count: 1, camp: 'lanceur' } as GameOp) }),
-  priere: sort('essai-priere', { family: 'beni', cn: null }),
+  priere: sort('essai-priere', { famille: 'beni', cn: null }),
   pleinAir: sort('essai-plein-air', { conditionDeLancement: PLEIN_AIR }),
   blesse: sort('essai-blesse', { conditionDeLancement: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 1 } }),
-  auPoint: sort('essai-au-point', { target: { kind: 'area', span: 'diameter', meters: 4 }, conditionDeLancement: { kind: 'eclairage', who: 'target', est: ['noir'] } }),
+  auPoint: sort('essai-au-point', { target: { kind: 'area', span: 'diameter', metres: 4 }, conditionDeLancement: { kind: 'eclairage', who: 'target', est: ['noir'] } }),
   echec: sort('essai-echec', { effects: undefined, echec: { kind: 'si', condition: { kind: 'maladresse' }, alors: { kind: 'sequence', etapes: [effet('caster', etat(COND.assourdi)), effet('target', etat(COND.aveugle))] } } }),
   critique: sort('essai-critique', { duration: { kind: 'instant' }, effects: { kind: 'si', condition: { kind: 'incantationCritique' }, alors: { kind: 'sequence', etapes: [effet('caster', etat(COND.assourdi)), effet('target', etat(COND.aveugle))] } } }),
-  uneFois: sort('essai-une-fois', { duration: { kind: 'instant' }, uneFois: 'parCible' }),
-  parDomaine: sort('essai-par-domaine', { duration: { kind: 'instant' }, uneFois: 'parDomaine' }),
+  uneFois: sort('essai-une-fois', { duration: { kind: 'instant' }, once: 'parCible' }),
+  parDomaine: sort('essai-par-domaine', { duration: { kind: 'instant' }, once: 'parDomaine' }),
 } satisfies Record<string, SpellData>;
 const LISTE = Object.values(SORTS) as SpellData[];
 const CAT = catalogueAvec({ 'spells.json': LISTE }, catalogueDuBanc(SANS_DEROUTE).composition);
@@ -184,7 +184,7 @@ describe('la Condition de lancement ferme le sort avant son jet (LDB 43 l.115)',
   it('la grammaire refuse une Condition sur la cible à un sort qui vise un point', () => {
     const juger = (spell: SpellData) => parserSousCatalogue(schema, [spell], CAT).error?.issues.map((i) => i.path[1]).filter((champ) => champ === 'conditionDeLancement') ?? [];
     expect([juger(SORTS.auPoint), juger({ ...SORTS.auPoint, conditionDeLancement: SORTS.blesse.conditionDeLancement } as SpellData), juger(SORTS.blesse)]).toEqual([[], ['conditionDeLancement'], []]);
-    expect(cibleLue({ kind: 'all', of: [PLEIN_AIR, { kind: 'not', of: { kind: 'effetDurable', sort: { id: 'alerte' as never } } }] })).toBe('corps');
+    expect(cibleLue({ kind: 'all', of: [PLEIN_AIR, { kind: 'not', of: { kind: 'effetDurable', spell: { id: 'alerte' as never } } }] })).toBe('corps');
   });
 });
 
@@ -193,7 +193,7 @@ describe('ce que les Conditions lisent (VDM 07 l.366 ; LDB 43 l.91 ; VDM 02 l.32
   const compare = (field: string, op: string, value: number) => ({ kind: 'compare', subject: { who: 'target', field }, op, value }) as Condition;
 
   it('`effetDurable{sort}` : sous ce sort, de quelque lanceur que ce soit', () => {
-    const sous: Condition = { kind: 'effetDurable', sort: { id: SORTS.pions.id as never } };
+    const sous: Condition = { kind: 'effetDurable', spell: { id: SORTS.pions.id as never } };
     expect(tient(E, sous)).toBe(false);
     lancer(SORTS.pions, H, E);
     expect([tient(E, sous), tient(H, sous)]).toEqual([true, false]);
@@ -241,7 +241,7 @@ describe('ce qu’un lancement manqué joue (LDB 43 l.91 ; EDOC 13 l.519)', () =
   });
 
   it.each([[true, [1, 1]], [false, [0, 0]]] as const)('`incantationCritique` : critique %s', (isCritical, attendu) => {
-    const critique = { ...SORTS.critique, family: 'arcane' } as SpellData;
+    const critique = { ...SORTS.critique, famille: 'arcane' } as SpellData;
     applyCast(banc.getState, banc.setState, PASSE, H, [E], critique, { ...REUSSI, roll: 44, isCritical }, false, 'puissance', {});
     expect(marques()).toEqual(attendu);
   });

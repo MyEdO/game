@@ -53,7 +53,7 @@ export const lieuxDesChasses = (s: Jeu, id: IdDeCompagnie): IdDeLieu[] => chasse
 /** Les ids des objets que cherche la compagnie `id` : ceux que ses objectifs en cours lui demandent de détenir (Condition
  *  `hasItem`). PUR. MyEdO/game#7312 */
 export const objetsCherches = (s: Jeu, id: IdDeCompagnie): string[] =>
-  objectifsEnCours(s, { compagnie: id }).flatMap(({ objectif: { quand } }) => (quand?.kind === 'hasItem' && quand.objet ? [quand.objet.id] : []));
+  objectifsEnCours(s, { compagnie: id }).flatMap(({ objectif: { when: quand } }) => (quand?.kind === 'hasItem' && quand.objet ? [quand.objet.id] : []));
 
 /** La conduite que dérive la Condition `quand` d'un objectif sans conduite d'auteur : `grief` détenu, `explorer` les lieux
  *  de la carte dont la prise lèse sa faction (`leseDuSite`) ; `position`, `defendre` son lieu, où elle marche et reste ;

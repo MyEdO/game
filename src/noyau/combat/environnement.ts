@@ -190,9 +190,9 @@ export function attackEnv(
     const lignes = [...lignesDuTestALObjet(weapon, () => groupesDesPresents(s, attacker), cat), subi && weatherAttackLine(subi, canal, cat), ...obscurite, enVol()];
     return { env: lignes.filter((l): l is LigneDeModificateur => !!l), blocked: tirEmpecheParLeTemps(temps, weapon, objetSourceDeLArme(attacker, weapon), cat) ? 'temps' : null };
   }
-  // Le sol sous l'attaquant (`terrains.json › difficulte`), sur le canal de sa rangée : LDB 14 l.82 ; CRB 036 l.167.
+  // Le sol sous l'attaquant (`terrains.json › terrainDifficile`), sur le canal de sa rangée : LDB 14 l.82 ; CRB 036 l.167.
   const caseAttaquant = attacker.pos ?? caseCible;
-  const sol = terrainEntree(terrainSousLeCorps(scene, caseAttaquant, cat), cat)?.difficulte;
+  const sol = terrainEntree(terrainSousLeCorps(scene, caseAttaquant, cat), cat)?.terrainDifficile;
   if (sol) poser(ligneDeRegle('neige-eau-terrain-difficile', sol, { canal }, cat));
   if (scene.environment) env.push(...incomingAttackLines(target, canal, { attaquant: attacker, milieu: scene.environment }, cat)); // ADE II 04 l.504
   // Empoignade (LDB 14 l.169) : un attaquant NON partie à l'Empoignade, mêlée comme tir.
@@ -306,8 +306,8 @@ export function attackEnv(
 export function defenseEnv(s: JeuAvecCatalogue, defenseur: Combatant, attaquant: Combatant | undefined, armeDeParade: Weapon | undefined): LignesDeDefense {
   const cat = catalogueDu(s);
   const caseDuDefenseur = defenseur.pos ?? s.partyPos;
-  // Le sol sous le défenseur (`terrains.json › difficulte`) : LDB 14 l.82.
-  const sol = s.scene ? terrainEntree(terrainSousLeCorps(s.scene, caseDuDefenseur, cat), cat)?.difficulte : undefined;
+  // Le sol sous le défenseur (`terrains.json › terrainDifficile`) : LDB 14 l.82.
+  const sol = s.scene ? terrainEntree(terrainSousLeCorps(s.scene, caseDuDefenseur, cat), cat)?.terrainDifficile : undefined;
   const esquive = [
     ...mountedDodgeMods(s.battle?.combatants ?? [], defenseur, cat),
     ...(sol === 'profond' ? [ligneDeRegle('neige-eau-terrain-difficile', 'esquive-en-terrain-profond', undefined, cat)].filter((l) => l !== null) : []),

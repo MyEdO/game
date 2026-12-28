@@ -22,24 +22,24 @@ const CAP = 'jetRegler@cascade#directionDePoussee';
 
 /** Un Sort de fixture : sa Zone d'Effet de rayon BFM autour du lanceur, qui l'exclut, pousse chacune de ses cibles. */
 const sortQuiPousse = (id: string, push: Record<string, unknown>, missile = false): Sort => ({
-  id, type: 'spells', label: id, family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
-  range: { kind: 'self' }, target: { kind: 'area', span: 'radius', meters: BFM, excludesCaster: true }, duration: { kind: 'instant' },
+  id, type: 'spells', label: id, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
+  range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: BFM, excludesCaster: true }, duration: { kind: 'instant' },
   desc: 'Sort de test.', source: SOURCE, ...(missile ? { missile: true, damage: 0 } : {}),
-  effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'push', meters: BFM, ...push }] } as Effet },
+  effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'push', metres: BFM, ...push }] } as Effet },
 });
 
-const REPOUSSE = sortQuiPousse('repousse-de-test', { perSL: { every: 2, formule: BFM, de: 'option' }, impact: { degats: 'distance' } });
+const REPOUSSE = sortQuiPousse('repousse-de-test', { parDR: { every: 2, formule: BFM, de: 'option' }, impact: { damage: 'distance' } });
 const PROJETTE = sortQuiPousse('projette-de-test', { direction: 'auChoix' }, true);
-const BOUSCULE = sortQuiPousse('bouscule-de-test', { impact: { degats: 7, personnages: true } });
+const BOUSCULE = sortQuiPousse('bouscule-de-test', { impact: { damage: 7, personnages: true } });
 
 type Table = NonNullable<LivreDeTest['tables.json']>[number];
 const ENJEU_DE_PROJECTION = { id: 'projection-de-test', type: 'stakes', label: 'Projection de test', cascade: 'combat', template: 'Un d10 : la direction de la projection.', form: 'descripteur', entryFromSource: true, source: SOURCE } as const;
 const rangee = (id: string, min: number, max: number, direction: 'N' | 'S'): Table['entries'][number] =>
-  ({ id, min, max, label: id, ops: [{ op: 'push', meters: 2, direction }] }) as Table['entries'][number];
+  ({ id, min, max, label: id, ops: [{ op: 'push', metres: 2, direction }] }) as Table['entries'][number];
 /** Une table de projection : 1-5 au Nord, 6-10 au Sud, tirée à la porte des jets (enjeu, rangées à id). */
 const PROJECTION: Table = {
   id: 'table-de-projection-de-test', type: 'tables', kind: 'tiree', label: 'Projection de test', die: { n: 1, sides: 10 }, source: SOURCE,
-  enjeu: { key: { dataset: 'combat', kind: ENJEU_DE_PROJECTION.id } },
+  stake: { key: { dataset: 'combat', kind: ENJEU_DE_PROJECTION.id } },
   entries: [rangee('nord', 1, 5, 'N'), rangee('sud', 6, 10, 'S')],
 } as Table;
 const PROJETTE_SUR_TABLE: Sort = { ...REPOUSSE, id: 'projette-sur-table-de-test', effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'rollTable', table: { id: PROJECTION.id } }] } as Effet } };

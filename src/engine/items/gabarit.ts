@@ -99,13 +99,13 @@ export const unitesDuLot = (t: Pick<TrappingData, 'categorie' | 'packSize'>): nu
 /** Le prix de fiche de l'objet `i` de fiche `t` : celui que sa spécialisation lui fixe (`sujetDeLObjet`), sinon celui
  *  de sa fiche. LECTEUR UNIQUE du prix au sujet. CRB 097 l.15-17 */
 export const prixDeFicheDeLObjet = (i: Pick<ItemInstance, 'spec'>, t: Pick<TrappingData, 'price' | 'specsSource'>, cat: Catalogue): TrappingData['price'] =>
-  sujetDeLObjet(t, i.spec, cat)?.prix ?? t.price;
+  sujetDeLObjet(t, i.spec, cat)?.price ?? t.price;
 
 /** Projection commune d’une fiche d’objet ou d’engin vers le gabarit du moteur. */
 export function gabaritDuCatalogue(fiche: TrappingData): GabaritDObjet {
   const t = structuredClone(fiche); // #2097
   const kind = kindOf(t.categorie);
-  const locs = t.loc != null ? localisationsDeLoc(t.loc) : undefined;
+  const locs = t.localisation != null ? localisationsDeLoc(t.localisation) : undefined;
   return {
     ...copierIntrinseques({ ...t, range: t.range ?? null }),
     trappingId: t.id,
@@ -192,7 +192,7 @@ export function gabaritDeLaRef(
   cat: Catalogue,
 ): GabaritDObjet | null {
   const it = gabaritSpecialise(ref, resolveTrapping, cat);
-  return it && deciderALaNaissance(it, contexte, resolveTrapping, ref.apparence, cat);
+  return it && deciderALaNaissance(it, contexte, resolveTrapping, ref.appearance, cat);
 }
 
 /** Le gabarit du trapping `ref.id` et ce que la ref qui le donne ajoute par-dessus : sa spécialisation

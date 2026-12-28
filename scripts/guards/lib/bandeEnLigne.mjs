@@ -15,7 +15,7 @@
  * - un PRÉFIXE de dé recopié devant `fourchette(…)` (`` `d100 ${fourchette(…)}` ``, `1d10 : {fourchette(…)}`) :
  *   le préfixe et la bande s'écrivent ensemble par `bandeAuDe` (`src/engine/tables.ts`).
  * Nom de borne : `min`/`lo`/`low`/`from`/`start`, `max`/`hi`/`high`/`to`/`end`, ou `min…`/`…Min`,
- * `max…`/`…Max` (`minSL`, `drMax`) — dernier nom d'un accès `a.b.min`, membre gauche d'un `??`. Un
+ * `max…`/`…Max` (`drMin`, `drMax`) — dernier nom d'un accès `a.b.min`, membre gauche d'un `??`. Un
  * site est la ligne du gabarit, son texte aux blancs réduits : la clé d'une exclusion AU SITE.
  *
  * ANGLE MORT : des bornes aux noms hors de ce vocabulaire des deux côtés ; une bande composée par

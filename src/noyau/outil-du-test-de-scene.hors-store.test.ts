@@ -25,7 +25,7 @@ function partieALEtabli(qualite: 'pratique' | 'peu-fiable' | 'bacle' | null, req
   scene.entities.push({
     id: 'etabli', kind: 'prop', pos: { x: 1, y: 0 }, label: 'Établi',
     usable: { actions: [{ id: 'ouvrager', label: 'Ouvrager', flow: {
-      kind: 'test', test: { characteristic: 'dexterite', difficulty: 'intermediaire', tool: 'marteau', requireSL },
+      kind: 'test', test: { characteristic: 'dexterite', difficulty: 'intermediaire', tool: 'marteau', drRequis: requireSL },
       reussite: flowFromEffects([{ type: 'setFlag', flag: 'reussi', value: true }]),
       echec: flowFromEffects([{ type: 'setFlag', flag: 'rate', value: true }]),
     } }] },

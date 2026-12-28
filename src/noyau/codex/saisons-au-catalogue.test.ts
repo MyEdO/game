@@ -19,10 +19,10 @@ const catalogueSaisonnier = (noms: Record<keyof typeof NOMS_DE_TEST, string>) =>
     type: 'weather',
     label: 'Météo de la suite',
     maison: 'fixture de test',
-    seasons: saisonSchema.options.map((id) => ({
+    saisons: saisonSchema.options.map((id) => ({
       id,
       label: noms[id],
-      debut: { month: 1, day: 1 },
+      debut: { mois: 1, jour: 1 },
       provenanceDuDebut: { maison: 'fixture de test' },
       die: { n: 1, sides: 100 },
       entries: [{ min: 1, max: null, weather: { id: 'sec' as const } }],

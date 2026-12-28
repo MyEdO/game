@@ -50,10 +50,10 @@ export function castingKindOf(talentId: string, cat: Catalogue = catalogueDuProc
 }
 
 /** Domaine d'Arcane du lanceur (LDB 46) : la spécialisation du talent à `castingKind:'arcane'` (Magie des
- *  Arcanes — Métal, Bêtes…), ou le Domaine qu'il fixe (`combat.domaine`), ou undefined. Source DONNÉE (`combat.castingKind`), consommée pour les
+ *  Arcanes — Métal, Bêtes…), ou le Domaine qu'il fixe (`combat.domain`), ou undefined. Source DONNÉE (`combat.castingKind`), consommée pour les
  *  exemptions d'armure, le domaine d'incantation, le Souffle de breathType. */
 export function arcaneDomainOf(c: PorteurDeTalents, cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  for (const t of effectiveTalents(c, cat)) if (t.spec && castingKindOf(t.talentId, cat) === 'arcane') return entreeDe('talents', t.talentId, cat)?.combat?.domaine?.id ?? t.spec;
+  for (const t of effectiveTalents(c, cat)) if (t.spec && castingKindOf(t.talentId, cat) === 'arcane') return entreeDe('talents', t.talentId, cat)?.combat?.domain?.id ?? t.spec;
   return undefined;
 }
 
@@ -75,8 +75,8 @@ export function chaosDomainOf(c: Combatant, cat: Catalogue = catalogueDuProcessu
 }
 
 /** Le sort relève-t-il de la Magie du Chaos : par sa famille, ou par son lanceur (`chaosDomainOf`). EDOC 13 l.264-266 */
-export function estMagieDuChaos(spell: { family?: string }, caster: Combatant | undefined, cat: Catalogue): boolean {
-  return spell.family === 'chaos' || (caster !== undefined && chaosDomainOf(caster, cat) !== undefined);
+export function estMagieDuChaos(spell: { famille?: string }, caster: Combatant | undefined, cat: Catalogue): boolean {
+  return spell.famille === 'chaos' || (caster !== undefined && chaosDomainOf(caster, cat) !== undefined);
 }
 
 /** LDB 14 l.78. LDB 10 l.50 */
@@ -129,7 +129,7 @@ export function talentDamageBonus(c: Parameters<typeof featuresOf>[0], weapon: W
   const groupe = groupeDeLArme(weapon, cat);
   const inclus = ('talentsInclus' in weapon.damage && weapon.damage.talentsInclus) || 0;
   return featuresOf(c, cat).reduce((total, { def, ctx }) => (def.degatsEnPlus ?? []).reduce((n, d) => (
-    d.canal === weapon.type && (!d.groupe || d.groupe.id === groupe) && (!d.quand || du[d.quand]) ? n + d.degats * ctx.level : n
+    d.canal === weapon.type && (!d.groupe || d.groupe.id === groupe) && (!d.circonstance || du[d.circonstance]) ? n + d.damage * ctx.level : n
   ), total), 0) - inclus;
 }
 
@@ -276,7 +276,7 @@ export function apportsDePoursuite(
   });
   return {
     drs: apports.flatMap(({ dr, ref }) => (dr ? [{ label: refLabel(ref.category, { id: ref.id }, undefined, cat), dr, famille: 'jet' as const, ref }] : [])),
-    mouvement: apports.reduce((n, a) => n + (a.mouvement ?? 0), 0),
+    mouvement: apports.reduce((n, a) => n + (a.movement ?? 0), 0),
   };
 }
 

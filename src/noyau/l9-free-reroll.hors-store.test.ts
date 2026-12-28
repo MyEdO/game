@@ -99,7 +99,7 @@ describe('Combat Training : la relance d’un Test de Corps à corps ou de Proje
   function entraine() {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Entraîné', seed: 7 });
     hero.fortune = 0;
-    applyOps(hero, [{ op: 'freeReroll', competences: ['corps-a-corps', 'projectiles'], pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, label: 'Combat Training' });
+    applyOps(hero, [{ op: 'freeReroll', skills: ['corps-a-corps', 'projectiles'], pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, label: 'Combat Training' });
     return hero;
   }
 
@@ -129,7 +129,7 @@ describe('la relance gratuite exige un échec selon sa source (#6903)', () => {
   function entraine() {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Entraîné', seed: 7 });
     hero.fortune = 0;
-    applyOps(hero, [{ op: 'freeReroll', competences: ['corps-a-corps', 'projectiles'], pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, label: 'Combat Training' });
+    applyOps(hero, [{ op: 'freeReroll', skills: ['corps-a-corps', 'projectiles'], pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, label: 'Combat Training' });
     return hero;
   }
   const relances = () => (banc.getState().party[0].activeEffects ?? []).filter((e) => e.freeReroll).map((e) => e.label);

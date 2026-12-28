@@ -205,7 +205,7 @@ describe('Parade sous le catalogue de sa partie', () => {
       ...documents,
       'regles.json': collectionDuCatalogue('regles', B).map((def) =>
         def.id === fiche.id
-          ? { ...fiche, rangees: fiche.rangees!.map((r) => r.id === 'parade-main-secondaire' ? { id: r.id, label: r.label, famille: r.famille, valeur: -15 } : r) }
+          ? { ...fiche, rangees: fiche.rangees!.map((r) => r.id === 'parade-main-secondaire' ? { id: r.id, label: r.label, famille: r.famille, value: -15 } : r) }
           : def),
     });
     const repli = catalogueDeTest({

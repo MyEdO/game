@@ -16,7 +16,7 @@ import {
 } from './index';
 
 type Rangee = (typeof effectTables)[number]['entries'][number];
-const poseesPar = (ops: readonly GameOp[]): string[] => ops.flatMap((o) => (o.op === 'poserDesQualites' ? (o.qualites ?? []).map((q) => q.id)
+const poseesPar = (ops: readonly GameOp[]): string[] => ops.flatMap((o) => (o.op === 'poserDesQualites' ? (o.qualities ?? []).map((q) => q.id)
   : o.op === 'rollTable' && o.entries ? [...new Set(o.entries.flatMap((r) => poseesPar(r.ops)))] : []));
 const posees = (r: Rangee) => poseesPar(r.ops);
 const table = effectTables.find((t) => t.id === 'particularites-et-maledictions')!;
@@ -39,10 +39,10 @@ describe('Particularités et Malédictions (ADE II 04 l.150-183)', () => {
 });
 
 describe('le produit fini (ADE II 04 l.102-115)', () => {
-  const bandes = ACTIVITIES.find((a) => a.id === 'produit-fini')!.outcomes!;
+  const bandes = ACTIVITIES.find((a) => a.id === 'produit-fini')!.issues!;
   it('chaque DR total tombe dans une seule bande, à 0 selon la réussite', () => {
     for (let dr = -9; dr <= 12; dr++) for (const on of ['reussite', 'echec'])
-      expect(bandes.filter((b) => (b.on === undefined || b.on === on) && dr >= (b.minSL ?? -Infinity) && dr <= (b.maxSL ?? Infinity)), `${dr} ${on}`).toHaveLength(1);
+      expect(bandes.filter((b) => (b.on === undefined || b.on === on) && dr >= (b.drMin ?? -Infinity) && dr <= (b.drMax ?? Infinity)), `${dr} ${on}`).toHaveLength(1);
   });
   it('l’explosion inflige les Dégâts de la Bombe (LDB 62 l.78)', () => {
     expect(trappings.find((t) => t.id === 'bombe')!.damage).toMatchObject({ plusBF: false, flat: 12 });

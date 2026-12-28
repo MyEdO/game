@@ -15,7 +15,7 @@ import { niveauxDeLaCarriere } from './monde/advancement';
 
 const cat = catalogueDuBanc();
 const sansLaRegle = catalogueDuBanc({ 'carrieres-d-ulthuan-hepg': false });
-const niveau = (species: string, carriere: string, n: number, c: Catalogue = cat) => ligneDuHeros({ species }, carriere, c).find((l) => l.level === n)!;
+const niveau = (species: string, carriere: string, n: number, c: Catalogue = cat) => ligneDuHeros({ species }, carriere, c).find((l) => l.niveau === n)!;
 const imprime = (carriere: string, n: number) => niveau('humains-reiklander', carriere, n);
 const asur = (speciesId: string, careerId: string, careerLevel = 1, c: Catalogue = cat) =>
   createHero({ idNeuf: idsDeTest, speciesId, careerId, careerLevel, label: 'A', seed: 7 }, c);
@@ -29,7 +29,7 @@ describe('Les Carrières adaptées à Ulthuan (HEPG 26)', () => {
   });
 
   it('le Standing monte d’un point pour l’Intendant des royaumes extérieurs seuls, et pour tout Saltimbanque d’Ulthuan', () => {
-    const ecart = (espece: string, carriere: string) => [1, 2, 3, 4].map((n) => niveau(espece, carriere, n).status.standing - imprime(carriere, n).status.standing);
+    const ecart = (espece: string, carriere: string) => [1, 2, 3, 4].map((n) => niveau(espece, carriere, n).statut.standing - imprime(carriere, n).statut.standing);
     expect(['chrace', 'yvresse', 'caledor'].map((r) => ecart(`hauts-elfes-${r}`, 'intendant'))).toEqual([[1, 1, 1, 1], [1, 1, 1, 1], [0, 0, 0, 0]]);
     expect(ecart('hauts-elfes-caledor', 'saltimbanque')).toEqual([1, 1, 1, 1]);
     const standing = (espece: string) => statutTenu(asur(espece, 'intendant'), cat).standing;

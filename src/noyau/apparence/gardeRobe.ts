@@ -93,7 +93,7 @@ export type CouleurDesManches = Slot | { couleur: string };
 
 /** Les `manches` d'une ligne de la garde-robe, leur couleur du nuancier résolue sous `cat` (`couleurDe`). */
 const couleurDesManches = (manches: LigneDeGardeRobe<'piece'>['manches'], cat: Catalogue): CouleurDesManches | undefined =>
-  manches === undefined || typeof manches === 'string' ? manches : { couleur: garanti(couleurDe(manches.id, cat), manches.id, 'couleur du nuancier').color };
+  manches === undefined || typeof manches === 'string' ? manches : { couleur: garanti(couleurDe(manches.id, cat), manches.id, 'couleur du nuancier').couleur };
 
 /** Le dessin d'une pièce portée sur le pion : ses dessins par partie du corps, ses coupes par allure (#6485) et le
  *  sommet de son dessin de la tête, ceux de la variante qui a des dessins, sinon ceux de sa pièce ; les points qu'il offre et la taille de l'emblème, ceux de la variante qui en porte, sinon ceux de

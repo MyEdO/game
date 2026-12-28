@@ -265,7 +265,7 @@ const capaciteDeTraitSchema = enumNomme(tableTotale(traitCapabilitiesSchema.keyo
 export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'capabilities', 'effects', 'grantsManeuvers', 'passive', 'aura', 'incompatible'] as const;
 
 /** MyEdO/game#6609 */
-const provenancesExigees = exigerLesProvenances([['valeur', 'provenanceDeLaValeur', 'de la valeur du Trait']]);
+const provenancesExigees = exigerLesProvenances([['value', 'provenanceDeLaValeur', 'de la valeur du Trait']]);
 
 const doc = document(
   'traits',
@@ -281,7 +281,7 @@ const doc = document(
     /** LDB 85 l.35, l.47, l.83, l.237, l.405 */
     bfInclus: z.literal(true).optional(),
     /** LDB 16 l.70 ; MDG 16 l.226 */
-    difficulte: z.boolean().optional(),
+    difficulty: z.boolean().optional(),
     specsSource: specsSourceSchema.optional(),
     /** LDB 79 l.73 ; LDB 50 l.9 ; #3045 */
     grantSpecGroups: z.literal(true).optional(),
@@ -310,7 +310,7 @@ const doc = document(
     suppressesCapabilities: z.array(capaciteDeTraitSchema).optional(),
     aura: champsDAura(passifsDe()).optional(),
     /** ADE3 71 l.15 */
-    especes: refs('species').optional(),
+    species: refs('species').optional(),
     standard: z.boolean().optional(),
     /** Jugé sur chaque créature (`affinerEntree` de `creatures`). CRB 115 l.174 */
     incompatible: incompatibleSchema.optional(),
@@ -318,7 +318,7 @@ const doc = document(
     rendu: ref('rendu').nullable().optional(),
     /** PX que le Trait ajoute à la valeur de son porteur (`valeurDuCombattant`, `noyau/valeurDuCombattant.ts`) ; refusée au
      *  Trait de Taille (`specsSource: 'sizes'`, `affinerEntree`). MyEdO/game#6609 */
-    valeur: valeurParIndiceSchema.optional(),
+    value: valeurParIndiceSchema.optional(),
     provenanceDeLaValeur: provenanceDeValeurSchema.optional(),
     ...champsDeMarqueFacultative,
   },
@@ -343,9 +343,9 @@ const doc = document(
       label: 'Indice BF inclus',
       hint: 'L’Indice de Dégâts du Trait inclut déjà le Bonus de Force : une hausse passive du BF s’y ajoute (`bfInclus` des Dégâts)',
     },
-    difficulte: {
+    difficulty: {
       label: 'Porte une Difficulté',
-      hint: 'Une instance peut fixer la Difficulté des Tests qui éliminent l’État que le Trait inflige (`difficulte`)',
+      hint: 'Une instance peut fixer la Difficulté des Tests qui éliminent l’État que le Trait inflige (`difficulty`)',
     },
     specsSource: {
       label: 'Registre de spécialisations',
@@ -375,11 +375,11 @@ const doc = document(
     },
     suppressesCapabilities: { label: 'Capacités supprimées' },
     aura: { label: 'Aura', inverseCodex: { type: 'talent' }, hint: 'Effet passif diffusé à portée aux alliés, aux ennemis, à tous ou au maître lié' },
-    especes: { label: 'Espèces', hint: 'Seules espèces de familier à qui ce Trait est offert' },
+    species: { label: 'Espèces', hint: 'Seules espèces de familier à qui ce Trait est offert' },
     standard: { label: 'Trait standard' },
     incompatible: metaDIncompatible,
     rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },
-    valeur: { label: 'Valeur du Trait', hint: 'PX ajoutés à la valeur du porteur, jamais sous 0 ; vide : le Trait ne pèse pas' },
+    value: { label: 'Valeur du Trait', hint: 'PX ajoutés à la valeur du porteur, jamais sous 0 ; vide : le Trait ne pèse pas' },
     provenanceDeLaValeur: { label: 'Provenance de la valeur' },
     ...META_DE_LA_MARQUE,
   },
@@ -389,13 +389,13 @@ const doc = document(
   },
   /** LDB 85 l.94 ; LDB 85 l.209 ; LDB 85 */
   {
-    exiges: ['desc', 'source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['indice', 'parLocalisation', 'range', 'specsOpen', 'attaque', 'bfInclus', 'difficulte'] },
+    exiges: ['desc', 'source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['indice', 'parLocalisation', 'range', 'specsOpen', 'attaque', 'bfInclus', 'difficulty'] },
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
         exigerLeRenduDuGeste(v as EntreeAGeste, ctx);
         provenancesExigees(v, ctx);
-        if (v.valeur !== undefined && v.specsSource === 'sizes') {
-          ctx.addIssue({ code: 'custom', path: ['valeur'], message: 'Le Trait de Taille ne porte pas de valeur : la Taille se chiffre par ses Blessures et par la valeur de sa catégorie (`sizes.json`).' });
+        if (v.value !== undefined && v.specsSource === 'sizes') {
+          ctx.addIssue({ code: 'custom', path: ['value'], message: 'Le Trait de Taille ne porte pas de valeur : la Taille se chiffre par ses Blessures et par la valeur de sa catégorie (`sizes.json`).' });
         }
         const bonus = v.bonusDeCaracteristiqueAppris as object | undefined;
         if (bonus !== undefined && Object.keys(bonus).length !== 1) {

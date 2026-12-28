@@ -44,7 +44,7 @@ const bete = (plus: object = {}) => ({ modele: { type: 'creature', id: BETE_DE_F
 const char = (plus: object = {}) => ({ modele: { type: 'vehicle', id: CHAR }, ...plus });
 const outil = (plus: object = {}) => ({ modele: { type: 'trapping', id: OUTIL }, ...plus });
 const revenu = (id: string, plus: object = {}) => ({ id, label: `Source ${id}`, tests: [RAGOT], statut: { tier: 'argent', standing: 2 }, ...plus });
-const niveau = (plus: object = {}) => ({ cout: { montant: { brass: 100 }, payeur: 'heros' }, credit: { minimum: 0, interet: 1 }, source, ...plus });
+const niveau = (plus: object = {}) => ({ price: { montant: { brass: 100 }, payeur: 'heros' }, credit: { minimum: 0, interet: 1 }, source, ...plus });
 const marque = (id: string, plus: object) => ({ id, label: `Marque ${id}`, ...plus });
 const choix = (id: string, parmi: string[], plus: object = {}) => ({ id, parmi, ...plus });
 
@@ -81,8 +81,8 @@ const mods = (banc: Banc, skill = 'ragot', id = PATRON) => testValueParts(heros(
 
 describe('les aménagements d’un niveau (ADE3 06 l.42)', () => {
   const MARQUES = [
-    marque('ecurie', { biens: [bete({ nombre: 2 })] }), marque('un-char-chacun', { biens: [char({ parInvestisseur: true })] }),
-    marque('outils', { biens: [outil()] }), marque('garnison', { apporte: { sousGarde: true }, gens: [{ id: 'gardes', nombre: 3 }] }),
+    marque('ecurie', { biens: [bete({ count: 2 })] }), marque('un-char-chacun', { biens: [char({ parInvestisseur: true })] }),
+    marque('outils', { biens: [outil()] }), marque('garnison', { apporte: { sousGarde: true }, gens: [{ id: 'gardes', count: 3 }] }),
     marque('gardes', { poste: {} }), marque('menagerie', { biens: [bete()] }),
   ];
   it('un choix sans alternative se fait d’office ; un autre attend l’investisseur au plus grand apport', () => {
@@ -101,11 +101,11 @@ describe('les aménagements d’un niveau (ADE3 06 l.42)', () => {
     } finally { resetCadence(); }
   });
   it('un aménagement emploie ses gens, et ses bêtes naissent à l’établissement', () => {
-    const banc = amenage(ouvrir([niveau({ amenagements: [choix('a', ['ecurie', 'garnison'], { nombre: 2 })] })], MARQUES));
+    const banc = amenage(ouvrir([niveau({ amenagements: [choix('a', ['ecurie', 'garnison'], { count: 2 })] })], MARQUES));
     expect([poses(banc), gens(banc).gardes, banc.getState().possessions.map((p) => p.location)]).toEqual([['ecurie', 'garnison'], 3, [{ kind: 'au-lieu', ref: REF }, { kind: 'au-lieu', ref: REF }]]);
   });
   it('plusieurs se choisissent un à un ; une option `seuls` les vaut tous, et ne s’ajoute à aucune', () => {
-    const niveaux = [niveau({ amenagements: [choix('faste', ['ecurie', 'outils', 'garnison', 'menagerie'], { nombre: 2, seuls: ['menagerie'] })] })];
+    const niveaux = [niveau({ amenagements: [choix('faste', ['ecurie', 'outils', 'garnison', 'menagerie'], { count: 2, seuls: ['menagerie'] })] })];
     const offertes: string[][] = [];
     const banc = ouvrir(niveaux, MARQUES);
     const suite = tourATour('outils', 'garnison');
@@ -161,8 +161,8 @@ describe('les Événements d’un bien (ADE3 09)', () => {
   const dote = (id: string) => amenage(ouvrir([niveau({ amenagements: [choix('dotation', [id])] })], MARQUES));
   const qualites = (banc: Banc) => banc.getState().possessions.flatMap((p) => ('qualities' in p ? p.qualities ?? [] : [])).map((q) => q.id);
   const voler = { op: 'bienDeLEntreprise', geste: 'voler' };
-  const degrader = { op: 'bienDeLEntreprise', geste: 'degrader', qualites: [DEFAUT] };
-  const ameliorer = { op: 'bienDeLEntreprise', geste: 'ameliorer', qualites: ['pratique', 'solide'] };
+  const degrader = { op: 'bienDeLEntreprise', geste: 'degrader', qualities: [DEFAUT] };
+  const ameliorer = { op: 'bienDeLEntreprise', geste: 'ameliorer', qualities: ['pratique', 'solide'] };
   it('un vol prend le plus cher des biens qui s’emportent, rien sous garde (l.19)', () => {
     expect([biens(opSur(dote('fonds'), voler)), biens(opSur(dote('coffre'), voler))]).toEqual([[['bete', PATRON], ['vehicule', PATRON]], [[OUTIL, PATRON]]]);
   });
@@ -200,7 +200,7 @@ describe('les Événements d’un bien (ADE3 09)', () => {
 
 describe('les biens perdus en aventure (ADE3 06 l.42)', () => {
   it('au seuil de la règle, le Statut des Sources baisse d’un rang et le compte repart', () => {
-    const banc = amenage(ouvrir([niveau({ apporte: { sources: [revenu(S_LIBRE)] }, amenagements: [choix('dotation', ['fonds'])] })], [marque('fonds', { biens: [char({ nombre: 9 })] })]));
+    const banc = amenage(ouvrir([niveau({ apporte: { sources: [revenu(S_LIBRE)] }, amenagements: [choix('dotation', ['fonds'])] })], [marque('fonds', { biens: [char({ count: 9 })] })]));
     const seuil = regle('pertes-d-entreprise', banc.getState().catalogue);
     const perdre = (n: number) => {
       compterLesBiens(banc.getState, banc.setState);

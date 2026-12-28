@@ -33,16 +33,16 @@ const produit = 'herbe-du-temoin';
 const livre = {
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'regles.json': REGLES_DE_GUERISON,
-  'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du témoin',
+  'sizes.json': { id: 'sizes', type: 'sizes', value: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du témoin',
     blessures: BLESSURES_DU_BANC, cranCRB: neutre, compteAuSurnombre: neutre, shipboardEnc: neutre, vehicleEnc: neutre, footprintSide: neutre },
   'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source }],
   'symptoms.json': [{ id: symptome, type: 'symptoms', label: 'Symptôme du témoin', source, capabilities: { infectionDePlaie: { id: maladie } } }],
   'maladies.json': [{ type: 'maladies', id: maladie, label: 'Maladie du témoin', source, contractDifficulty: 'intermediaire',
-    incubation: { dice: { n: 1, sides: 10 }, unit: 'hours' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [{ symptomId: symptome }] }],
+    incubation: { dice: { n: 1, sides: 10 }, unite: 'hours' }, duration: { dice: { n: 1, sides: 10 }, unite: 'days' }, symptoms: [{ symptom: symptome }] }],
   'trappings.json': [MAINS_NUES_DE_TEST, {
     id: produit, type: 'trappings', label: 'Remède du témoin', accord: 'masculin', categorie: 'trapping', subType: null,
     availability: null, qualities: [], price: null, source,
-    variants: [{ when: { coeur: '5e' }, dose: 'jour', consumableDuration: { hours: 24 }, consumable: {
+    variants: [{ when: { coeur: '5e' }, dose: 'jour', consumableDuration: { heures: 24 }, consumable: {
       kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible', label: 'Efficacité' },
       reussite: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'suppressSymptom', symptom: { id: symptome } }] } },
       echec: { kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: -6 }, alors: {
@@ -57,7 +57,7 @@ function partie(plaies: number, malade = false, aa = false, coeur: '4e' | '5e' =
   });
   const h = combattantDeTest({ id: 'h', kind: 'heros', infectionsDePlaie: plaies,
     items: ['a', 'b'].map((uid) => ({ ...itemFromTrappingById(produit, idsDeTest, undefined, undefined, cat)!, uid })),
-    diseases: malade ? [{ id: maladie, phase: 'active', symptoms: [{ symptomId: symptome }], minutesLeft: 5000, durationMinutes: 5000 }] : [],
+    diseases: malade ? [{ id: maladie, phase: 'active', symptoms: [{ symptom: symptome }], minutesLeft: 5000, durationMinutes: 5000 }] : [],
   });
   return ouvrirLeBanc({ catalogue: cat, etat: { party: [h], battle: null, gameTime: 300 } });
 }

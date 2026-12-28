@@ -154,7 +154,7 @@ function aLaBaliste(scene: Scene): Scene {
   return {
     ...scene,
     entities: scene.entities.map((e) => (e.id === BARGE
-      ? { ...e, postes: e.postes!.map((p) => ({ ...p, engin: { id: 'baliste' }, ammo: { 'carreau-de-baliste': 10 }, selectedAmmo: { id: 'carreau-de-baliste' } })) }
+      ? { ...e, postes: e.postes!.map((p) => ({ ...p, engin: { id: 'baliste' }, munitions: { 'carreau-de-baliste': 10 }, selectedAmmo: { id: 'carreau-de-baliste' } })) }
       : e)),
   };
 }

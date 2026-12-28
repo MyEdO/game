@@ -328,7 +328,7 @@ describe('Boucle de jeu (store)', () => {
       items: [{ uid: 't1', label: 'Marteau', trappingId: 'marteau', kind: 'trapping', qualities: [{ id: 'pratique' }], enc: 0, equipped: false }],
     }) as never);
     banc.setState({ party: [hero] });
-    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', tool: 'marteau', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', tool: 'marteau', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const pt = testOuvert(banc.getState())!;
     expect(pt.itemUid).toBe('t1');
   });
@@ -343,7 +343,7 @@ describe('Boucle de jeu (store)', () => {
       items: [{ uid: 't2', label: 'Rossignols', trappingId: 'outils-de-crochetage', kind: 'trapping', qualities: [], enc: 0, equipped: false }],
     }) as never);
     banc.setState({ party: [hero] });
-    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', tool: 'outils-de-crochetage', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', tool: 'outils-de-crochetage', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     expect(testOuvert(banc.getState())!.itemUid).toBe('t2');
   });
 
@@ -3023,7 +3023,7 @@ describe('« Tout est horodaté » — branchements TIME_COST (Phase T1)', () =>
   it('clôturer un dialogue par une réponse sans suite avance le temps de TIME_COST.dialogue (idempotent)', () => {
     banc.setState({
       gameTime: campaignStart(), screen: 'campaign',
-      dialogue: { dialogue: { id: 'd', start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choices: [{ id: 'adieu', label: 'Adieu' }] }] }, nodeId: 'n' } as any,
+      dialogue: { dialogue: { id: 'd', start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choix: [{ id: 'adieu', label: 'Adieu' }] }] }, nodeId: 'n' } as any,
     });
     banc.getState().fenetreChoisir('dialogue', 'reponse', 'adieu');
     expect(banc.getState().dialogue).toBeNull();
@@ -3062,7 +3062,7 @@ describe('Effet setTime — forcer l’heure du jour (jour/nuit via trigger, #T1
   });
   it('setTime heure précise 02:00 depuis 23:00 → saute en avant (3 h, lendemain)', () => {
     banc.setState({ gameTime: dayAt(23) });
-    applyEffects(banc.getState, banc.setState, [{ type: 'setTime', hour: 2 }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'setTime', heure: 2 }]);
     expect(banc.getState().gameTime).toBe(dayAt(23) + 3 * 60);
   });
   it('setTime sur la phase déjà courante → no-op (temps ne recule jamais)', () => {
@@ -3077,7 +3077,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
   const hero = (): Combatant => combattantDeTest({ id: 'h', label: 'H', kind: 'heros', items: [], characteristics: {}, wounds: blessuresDeBase(10), conditions: [], weapons: [] });
   const merchantScene = () => {
     const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
-    sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } });
+    sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } });
     return sc;
   };
 
@@ -3479,7 +3479,7 @@ describe('Marché — règles optionnelles (marche-mode / marche-guildes)', () =
   const hero = (): Combatant => combattantDeTest({ id: 'h', label: 'H', kind: 'heros', items: [], characteristics: { sociabilite: 35 }, skills: [], wounds: blessuresDeBase(10), conditions: [], weapons: [] });
   const merchantScene = () => {
     const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
-    sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } });
+    sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } });
     return sc;
   };
 

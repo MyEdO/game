@@ -24,7 +24,7 @@ const PROTHESE = 'prothese-du-banc';
 
 const CATALOGUE = catalogueDeTest({
   'talents.json': [{ id: TALENT_ARCANE, type: 'talents', label: 'Arcanes du banc', source, max: null, test: null, specs: [], combat: { castingKind: 'arcane', apprentissage: { offerts: 0, cout: 100, pas: 100, tranche: { bonusOf: 'intelligence' } } } }],
-  'spells.json': [{ id: SORT, type: 'spells', label: 'Sort du banc', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 5, range: null, target: null, duration: null, desc: 'Sort de test.', source }],
+  'spells.json': [{ id: SORT, type: 'spells', label: 'Sort du banc', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 5, range: null, target: null, duration: null, desc: 'Sort de test.', source }],
   'trappings.json': [MAINS_NUES_DE_TEST, {
     id: PROTHESE, type: 'trappings', label: 'Prothèse du banc', accord: 'feminin', categorie: 'trapping', subType: null,
     availability: null, qualities: [], price: null, source, prosthesisTraining: [{ px: 100, label: 'Palier du banc', grants: 'all' }],
@@ -98,7 +98,7 @@ describe('l’Apprentissage particulier sans Test (CRB 048 l.224-226)', () => {
     const banc = ouvrirLeBanc({ catalogue, desFixes: true });
     const h = withBourseMoney(heros({ progression: '5e', xp: 2000 }), fromBrass(5000), idsDeTest, catalogue);
     banc.setState({ party: [h], battle: null, bank: [], pendingOrders: [], pendingCascade: null, journal: [] });
-    banc.setState({ interlude: { weeks: 1, phase: 'activities', perHero: { [h.id]: { left: 2, granted: 2, revenueBrass: 0 } } } });
+    banc.setState({ interlude: { semaines: 1, phase: 'activities', perHero: { [h.id]: { left: 2, granted: 2, revenueBrass: 0 } } } });
     pratiquer(banc.getState, h.id, APPRENDRE, { talentId: TALENT });
     const entrees = capterLesEntrees(banc);
     avanceEtapeCascade(() => banc.getState(), poseSurDeNonTombe(20));

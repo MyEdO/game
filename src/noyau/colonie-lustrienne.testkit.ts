@@ -44,21 +44,21 @@ const ici = (sorte: string) => ({ kind: 'etablissements', sortes: [sorte], min: 
 const auHeros = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops } });
 const bateau = (id: string, gold: number) => ({
   id, type: 'vehicles', label: id, source, purchase: { price: { gold, silver: 0, brass: 0 }, availability: 'commune' },
-  manoeuvre: 0, ship: { crew: 2, lengthM: 5, capacity: 30, traits: [] }, voies: [{ voie: { id: 'maritime' } }], propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }],
+  manoeuvre: 0, ship: { crew: 2, longueurM: 5, capacity: 30, traits: [] }, voies: [{ voie: { id: 'maritime' } }], propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }],
 });
-const gain = (factor: number) => [{ op: 'money', montant: { brass: { times: { of: { tire: 'mise' }, factor } } } }];
+const gain = (facteur: number) => [{ op: 'money', montant: { brass: { times: { of: { tire: 'mise' }, facteur } } } }];
 
 const LIVRE = {
   'careers.json': [{ id: CARRIERE, type: 'careers', label: 'Colon de fixture', desc: 'Carrière de fixture.', class: { id: 'citadins' }, source }],
   'careerLevels.json': ([[1, 'bronze', 1], [2, 'or', 1]] as const).map(([level, tier, standing]) => ({
-    id: `${CARRIERE}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source, career: { id: CARRIERE }, level,
-    skills: [], talents: [], characteristics: ['sociabilite'], status: { tier, standing }, trappings: [],
+    id: `${CARRIERE}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source, carriere: { id: CARRIERE }, niveau: level,
+    skills: [], talents: [], characteristics: ['sociabilite'], statut: { tier, standing }, trappings: [],
   })),
-  'lieux-services.json': [SALLE, SIEGE, CHANTIER, GRENIER].map((id) => ({ id, type: 'lieux-services', label: id, niveaux: [{ cout: { montant: { brass: 0 }, payeur: 'groupe' }, source }] })),
+  'lieux-services.json': [SALLE, SIEGE, CHANTIER, GRENIER].map((id) => ({ id, type: 'lieux-services', label: id, niveaux: [{ price: { montant: { brass: 0 }, payeur: 'groupe' }, source }] })),
   'cargoes.json': [{ id: BOIS, type: 'cargoes', label: 'Bois de fixture', voie: 'mer', price: { printemps: 1, ete: 1, automne: 1, hiver: 1 }, source }],
   'vehicles.json': [bateau(BARQUE, 6), bateau(ESQUIF, 45)],
   'tables.json': [{
-    id: TABLE, type: 'tables', kind: 'tiree', label: 'Expédition de fixture', source, die: { n: 1, sides: 100 }, enjeu: { key: { dataset: 'combat', kind: TABLE } },
+    id: TABLE, type: 'tables', kind: 'tiree', label: 'Expédition de fixture', source, die: { n: 1, sides: 100 }, stake: { key: { dataset: 'combat', kind: TABLE } },
     entries: [
       { id: 'abjecte', min: 1, max: 55, label: 'Abjecte', ops: [] },
       { id: 'echec', min: 56, max: 80, label: 'Échec', ops: [] },
@@ -80,7 +80,7 @@ const LIVRE = {
     },
     {
       type: 'activities', id: CONSTRUCTION, label: 'Construction de fixture', contexts: ['interlude'], source, temps: { activites: 1 },
-      flow: { kind: 'effet', effet: { type: 'givePossession', nature: 'navire', parmi: [{ id: BARQUE, type: 'vehicle' }, { id: ESQUIF, type: 'vehicle' }], auLieu: true, fretEnRabais: { fret: { id: BOIS }, parUnite: { gold: 2 } } } },
+      flow: { kind: 'effet', effet: { type: 'givePossession', nature: 'navire', parmi: [{ id: BARQUE, type: 'vehicle' }, { id: ESQUIF, type: 'vehicle' }], auLieu: true, fretEnRabais: { cargo: { id: BOIS }, parUnite: { gold: 2 } } } },
       when: ici(CHANTIER), refus: { texte: 'Fixture : sans chantier.' },
     },
     {
@@ -91,7 +91,7 @@ const LIVRE = {
       type: 'activities', id: EXPERT, label: 'Expert de fixture', contexts: ['interlude'], source, temps: { activites: 1 },
       flow: {
         kind: 'test', test: { skill: { id: 'ragot' }, difficulty: 'intermediaire', modificateurs: [{
-          when: { kind: 'regle', regle: { id: REGLE_TAILLE }, valeur: true }, mod: { times: { of: { sum: [{ tailleDuLieu: true }, -2] }, factor: 10 } }, label: 'Taille du lieu',
+          when: { kind: 'regle', rule: { id: REGLE_TAILLE }, value: true }, mod: { times: { of: { sum: [{ tailleDuLieu: true }, -2] }, facteur: 10 } }, label: 'Taille du lieu',
         }] },
         reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] },
       },

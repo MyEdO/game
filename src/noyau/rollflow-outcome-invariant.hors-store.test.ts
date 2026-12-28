@@ -20,7 +20,7 @@ import { incantationPosee } from './incantation.testkit';
 
 const sort: SpellData = {
   id: idDeFixture('spell', 'sort-fixture-resilience'), type: 'spells', label: 'Sort de test', ecole: 'sort', subType: null,
-  family: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 },
+  famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 },
 };
 const role: CrewRoleData = {
   id: idDeFixture('crewRole', 'role-fixture-resilience'), type: 'crew-roles', label: 'Rôle de test', desc: '',

@@ -65,7 +65,7 @@ function mondeAuLieuTenu(compagnie: string, { sociabilite, lot }: { sociabilite?
     : c.id === compagnie && sociabilite !== undefined ? { ...c, reserve: c.reserve.map((m) => ({ ...m, heros: { ...m.heros, characteristics: { ...m.heros.characteristics, sociabilite } } })) } : c));
   data.tenants = { ...data.tenants, [cleDuNoeud({ lieu })]: { compagnie: { id: compagnie } } };
   data.detenus = [...data.detenus, { heros, compagnie: ia.id, lieu: { lieu }, geole: 'poste', gravite: 'mineur', depuis: data.gameTime, captif: {} }];
-  data.postesDesLieux = { ...data.postesDesLieux, [lieu]: { ...data.postesDesLieux[lieu], prisonniers: [{ id: LOT, faction: { id: ia.faction! }, depuis: data.gameTime, hommes: { garnison: [{ id: SOLDAT, nombre: 4 }] }, ...lot }] } };
+  data.postesDesLieux = { ...data.postesDesLieux, [lieu]: { ...data.postesDesLieux[lieu], prisonniers: [{ id: LOT, faction: { id: ia.faction! }, depuis: data.gameTime, hommes: { garnison: [{ id: SOLDAT, count: 4 }] }, ...lot }] } };
   const o = tenue(recharger(save));
   attabler(o);
   return { o, lieu, captif: heros.id };

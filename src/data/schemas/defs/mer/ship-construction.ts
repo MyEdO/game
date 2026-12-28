@@ -26,7 +26,7 @@ const champs = {
         /** Colonne « Taille » du tableau standard (l.122-129), en mètres : une FOURCHETTE `{min, max}`
          *  que `shipSizeOfLength` (`src/engine/shipBuild.ts`) lit. La dernière bande est OUVERTE — le livre
          *  imprime « 81+ » (l.129) et aucun plafond (`plageOuverteSchema`). */
-        lengthM: plageOuverteSchema,
+        longueurM: plageOuverteSchema,
         e: z.number(),
         b: z.number(),
         capacity: z.number(),
@@ -37,7 +37,7 @@ const champs = {
         costGold: { label: 'Coût en couronnes d’or' },
         crew: { label: 'Équipage' },
         propulsions: { label: 'Propulsions' },
-        lengthM: { label: 'Longueur (m)' },
+        longueurM: { label: 'Longueur (m)' },
         e: { label: 'Endurance' },
         b: { label: 'Extrémité d’arrivée' },
         capacity: { label: 'Capacité' },
@@ -46,7 +46,7 @@ const champs = {
     ).superRefine((rangees, ctx) => {
       // Les bandes couvrent chaque longueur entière depuis 1 m, sans trou ni chevauchement.
       const ecarts = ecartsDeCouverture(
-        rangees.map((r) => ({ ...r.lengthM, size: r.size })),
+        rangees.map((r) => ({ ...r.longueurM, size: r.size })),
         1,
         'ouverte',
         (f) => `la taille « ${f.size} » (${f.min}–${f.max ?? '+'} m)`,

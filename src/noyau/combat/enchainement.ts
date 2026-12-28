@@ -1762,12 +1762,12 @@ function jouerLaVolee(get: Get, set: SetFn, attacker: Combatant, target: Combata
   if (!q.suite.volee) {
     pushDie(set, {
       id: `nombreDeLaVolee-${attacker.id}`, kind: 'nombreDeLaVolee', label: tr('step.nombreDeLaVolee'), icon: 'action/attaquer',
-      spec: structuredClone(volee.nombre), actorId: attacker.id, meta: { differeLaSuite: true, volee: reprise },
+      spec: structuredClone(volee.count), actorId: attacker.id, meta: { differeLaSuite: true, volee: reprise },
     }, revealPurpose('sequence', false));
     return true;
   }
   if (q.suite.volee.restantes <= 0) return undefined;
-  const cibles = ciblesDeLaVolee(get, attacker, target, volee.rayonMeters).filter((c) => !q.suite.volee!.epargnees?.includes(c.id));
+  const cibles = ciblesDeLaVolee(get, attacker, target, volee.radiusM).filter((c) => !q.suite.volee!.epargnees?.includes(c.id));
   if (!cibles.length) return undefined;
   const permise = cibles.find((c) => !enfreint(attacker, atteintsDuCoup(get, attacker, c, q.weapon).map(agressionDe), get().gameTime, cat));
   if (!tenuParUnHumain(get(), attacker.id)) {
@@ -2235,7 +2235,7 @@ export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee)
   }
   const { scene, campaignNarratif, catalogue: cat } = get();
   const weapon = armeALaBandeDuTir(tir.weapon, {
-    distanceTiles: distanceDeCombat(scene, tireur, cible, cat), rangeMeters: porteeDeTir(objetDuNarratif(campaignNarratif, cat), tireur, tir.weapon, cat), metresPerTile: sceneMetresPerTile(scene), ignorees: reglesIgnorees(tireur, tir.weapon, cat), tireur, cible,
+    distanceTiles: distanceDeCombat(scene, tireur, cible, cat), rangeM: porteeDeTir(objetDuNarratif(campaignNarratif, cat), tireur, tir.weapon, cat), metresPerTile: sceneMetresPerTile(scene), ignorees: reglesIgnorees(tireur, tir.weapon, cat), tireur, cible,
   }, cat);
   const res: AttackResult = toucheAuJetPose(tireur, cible, weapon, jetDePiece(tir.issue, tir.de), tir.issue.sl, { ...provenanceDuCoup(get(), tireur, cible), catalogue: cat });
   if (tir.depense?.firedAmmo) res.munition = { ...tir.depense.firedAmmo, qty: 1 };
@@ -2613,7 +2613,7 @@ export const applyMiscast = (get: Get, set: SetFn, caster: Combatant, severity: 
 export function subirLEnergieEtrangere(get: Get, set: SetFn, c: Combatant, domaines: readonly (string | undefined)[], tire?: string): EntreeDuJournal[] {
   const { catalogue: cat, forgerUnId: idNeuf, gameTime: now } = get();
   return energiesEtrangeres(c, domaines, cat).flatMap(({ id, exposition: level }) => [
-    ...jouerDesOps(get, set, c, [{ op: 'corruptionExposure', level, nature: 'spirituelle' }], // LDB 19 l.29 ; valeur maison MyEdO/game#7875
+    ...jouerDesOps(get, set, c, [{ op: 'corruptionExposure', niveau: level, nature: 'spirituelle' }], // LDB 19 l.29 ; valeur maison MyEdO/game#7875
       { idNeuf, auteurId: null, now, source: { kind: 'domaine', id }, catalogue: cat }),
     ...(id === tire ? [] : applyMiscast(get, set, c, 'mineure', { horsDuTest: true, domaineDesImparfaites: id })),
   ]);
@@ -2806,7 +2806,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
   // d'échec via la Condition Flow `slThreshold ≤ −4` (cf. `mkTest`).
   if (m.testFlow) for (const e of eprouves) remettre(e.cible, e.ctx, m.testFlow);
   for (const { cible, ctx: situe, etapes } of suites.values()) runCombatFlow({ get, set, target: cible, caster, label: rangee, opsCtx: situe }, { kind: 'sequence', etapes });
-  if (m.sortAuHasard) lines.push(...pousserLeSortAuHasard(get, set, caster, ctx, valeurSansTirage(m.sortAuHasard.radiusMeters, caster, cat)));
+  if (m.sortAuHasard) lines.push(...pousserLeSortAuHasard(get, set, caster, ctx, valeurSansTirage(m.sortAuHasard.radiusM, caster, cat)));
   // Le journal reçoit le dénouement ICI, que la révélation le montre ou non (#4787) ; `affichee` : l'étape de
   // révélation PORTE ces lignes et ces faits, l'appelant en cascade ne les montre pas une seconde fois.
   journaliser(get, set, lines, 'information', { actorId: caster.id });
@@ -3061,7 +3061,7 @@ export const crochetDuProjectile = (get: Get, set: SetFn): Required<Pick<OpsCtx,
       sortie.push(entreeDeConsequencePerdue({ entite: { kind: 'sort', id: sort.id } }, 'cible'));
       return 0;
     }
-    if (immuniseAuSort(cible.traits, { family: sort.family, domaine: domaineDuLancement(caster, sort, cat) }, cat)) {
+    if (immuniseAuSort(cible.traits, { famille: sort.famille, domaine: domaineDuLancement(caster, sort, cat) }, cat)) {
       sortie.push(entreeDeSansObjet(nomDe(cible), { motif: 'immuniteAuxSorts', sort: sort.id }));
       return 0;
     }
@@ -3285,7 +3285,7 @@ function jouerLeRebond(get: Get, set: SetFn, touche: ToucheDeProjectile, blessur
     if (!caster?.pos || !prev) break;
     if (confierALaFenetre(get, set, (p) => p.heroId === prev.id && auteurDeLaCause(p.cause) === caster.id, { genre: 'rebond', touche: { ...touche, spell, targetId: prev.id, rebond: { ...rebond, bounce, hitIds } }, blessures: recues })) break;
     const touchee = prev.dead ? { ...prev, wounds: { ...prev.wounds, current: 0 } } : prev;
-    if (!evalCondition(rebond.si, combatConditionCtx(touchee, { caster, now: get().gameTime, blessuresRecues: recues, catalogue: get().catalogue }), get().catalogue)) break;
+    if (!evalCondition(rebond.when, combatConditionCtx(touchee, { caster, now: get().gameTime, blessuresRecues: recues, catalogue: get().catalogue }), get().catalogue)) break;
     const next = prochainRebond(get, caster, prev, hitIds, rebond, spell);
     if (!next) break;
     // « infligeant de nouveau les mêmes Dégâts » : le jet ORIGINAL du lancement, ré-évalué CONTRE cette
@@ -3397,7 +3397,7 @@ export function applyCast(
 ) {
   const suitesAvant = comptePorteursDeSuite(get());
   const rituel = extras?.rituel;
-  const degatsDOption = slBonus({ drDOption: extras?.drDOption ?? 0 }, sort.damagePerSL); // LDB 51 l.17
+  const degatsDOption = slBonus({ drDOption: extras?.drDOption ?? 0 }, sort.damageParDR); // LDB 51 l.17
   const spell: SortJoue = {
     ...avecLesPresents(get, caster, sort), ...(degatsDOption ? { damage: valeurSansTirage(sort.damage ?? 0, caster, get().catalogue) + degatsDOption } : {}),
     ...(extras?.optionsDeSurincantation?.length || extras?.drDOption ? { lancement: get().forgerUnId('lancement') } : {}),
@@ -3483,7 +3483,7 @@ export function applyCast(
   // LDB 46 l.31 ; VDM 02 l.55 ; CRB 070 l.16
   const puissanceTotale = effetCritique === 'puissance' && !res.cast;
   if (effetCritique === 'puissance') { const full = applyFullPower(res); res = premiere ? evaluer(premiere, full) : full; }
-  const portee = porteeDuLancement(res, targets, get().catalogue, { domainId: auDomaineDuLancement(caster, spell, get().catalogue).domainId, family: spell.family });
+  const portee = porteeDuLancement(res, targets, get().catalogue, { domain: auDomaineDuLancement(caster, spell, get().catalogue).domain, famille: spell.famille });
   const zoneMod = (t: Combatant): number => modDeZoneContre(portee, t, get().catalogue);
   /** DR du Sort tel que le subit `t` — lu par les Flows, les zones, l'invocation, le NI. */
   const slFor = (t: Combatant): number => drDuSortContre(portee, t, get().catalogue);
@@ -3497,7 +3497,7 @@ export function applyCast(
   if (res.cast && (renonce || (!targets.length && !agitApresSaPose(spell)))) logLines.push(entreeDeSansObjet(dataLabel(spell.label), { motif: renonce ? 'sortRenonce' : 'zoneSansCible' })); // LDB 47 l.28
   // Le prix des options prises, avant les effets du Sort. LDB 47 l.17
   const groupesDuLancer = res.cast && !res.dispelled ? groupesPris(optionsDuLancement(caster, spell, get().catalogue), extras?.optionsDeSurincantation, drDOption) : [];
-  for (const { prix, source } of groupesDuLancer) {
+  for (const { price: prix, source } of groupesDuLancer) {
     if (!prix) continue;
     logLines.push(entreeDEtapeDuSort({ etape: 'prixDeSurincantation', lanceur: { id: caster.id, nom: nomDe(caster) }, source }), ...coutDuLancement(get, set, caster, prix, source));
   }
@@ -3522,7 +3522,7 @@ export function applyCast(
     if (effets) runConsumable(get, set, caster, parchemin, { flow: effets });
   }
   const sortDuDomaine = auDomaineDuLancement(caster, spell, get().catalogue); // LRCC 23 l.105 ; LDB 47 l.309
-  const domaine = sortDuDomaine.domainId?.id;
+  const domaine = sortDuDomaine.domain?.id;
   const imposee = spell.lecture && 'sansTest' in spell.lecture ? spell.lecture.imparfaite : undefined;
   const optsDuSort = { ...regimeDuSort(caster, contrecoups, spell, componentUsed && !imposee, get().catalogue), dr: res.sl };
   const jetReussi = evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(get().catalogue)).success;
@@ -3611,7 +3611,7 @@ export function applyCast(
       ? {
         hitIds: targets.map((t) => t.id), bounce: 0,
         maxBounces: Math.max(0, valeurSansTirage(chainOp.maxBounces, caster, get().catalogue)) + slBonus({ issue: issueDeMarge(res.sl), drDOption }, chainOp.ciblesParDR),
-        si: structuredClone(chainOp.si), ...(chainOp.degatsParSaut ? { degatsParSaut: chainOp.degatsParSaut } : {}),
+        when: structuredClone(chainOp.when), ...(chainOp.degatsParSaut ? { degatsParSaut: chainOp.degatsParSaut } : {}),
         ...mesuresDuRebond(get, caster, spell, chainOp, premiere), res,
       }
       : undefined;
@@ -3699,7 +3699,7 @@ export function applyCast(
     if (spellOps(spell.echec, 'target').length) for (const t of targets) logLines.push(...runCastFlow(get, set, t, caster, spellFlowFor(spell.echec, 'target'), ctxDuLancer(get, set, caster, spell, passe)));
     if (spellOps(spell.echec, 'caster').length) logLines.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.echec, 'caster'), { ...ctxDuLancer(get, set, caster, spell, passe), ...(targets[0] ? { victime: targets[0] } : {}) }));
   }
-  if (spell.uneFois && res.cast && !res.dispelled) {
+  if (spell.once && res.cast && !res.dispelled) {
     const sousLeDomaine = domaineDuLancement(caster, spell, get().catalogue) ?? '';
     for (const t of targets.filter((c) => !contactManque(contactDe(c)))) (t.sortsSubis ??= {})[spell.id] = [...new Set([...(t.sortsSubis[spell.id] ?? []), sousLeDomaine])];
   }
@@ -4018,7 +4018,7 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
       if (tenant && caster && retenuPar) {
         runCombatFlow({ get, set, target: tenant, caster, label: ctx.label ?? nomDe(corps), opsCtx: ctx }, {
           kind: 'test', test: { characteristic: retenuPar, difficulty: 'intermediaire', menace: 'magie', opposed: { attacker: 'force-mentale' }, stake: combatStakeRef('combat-objet-retenu', undefined, get().catalogue) },
-          reussite: EMPTY_FLOW, echec: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ ...librement, meters: metres, perSL: undefined, decor: corps.id }] } },
+          reussite: EMPTY_FLOW, echec: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ ...librement, metres: metres, parDR: undefined, decor: corps.id }] } },
         });
         return immobile;
       }
@@ -4753,7 +4753,7 @@ export function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep 
   jouerLesOpsDuDe(get, set, caster, suites.ops);
   const regime = { ...regimeDuSort(caster, contrecoups, spell, composant, cat), dr };
   for (const { severite, zone, sansRemede } of suites.tirages) lignes.push(...applyMiscast(get, set, caster, severite, { ...regime, ...sujetsDuTirage(get, caster, zone), sansRemede }));
-  if (!success) lignes.push(...subirLEnergieEtrangere(get, set, caster, [spell.domainId?.id, ...energiesManiees(caster, cat)], suites.tirages.length ? spell.domainId?.id : undefined));
+  if (!success) lignes.push(...subirLEnergieEtrangere(get, set, caster, [spell.domain?.id, ...energiesManiees(caster, cat)], suites.tirages.length ? spell.domain?.id : undefined));
   const enCombat = get().battle;
   if (enCombat) set({ battle: tenirLaReserve(enCombat, 'focalisation') }); // VDM 02 l.139 ; CRB 070 l.59
   noterLaMagieDuTour(get, set, caster);

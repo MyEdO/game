@@ -147,7 +147,7 @@ function signaturesDeLaGrammaire(
 
 /** GRAPHIES HISTORIQUES de référence (invariant #1466, corps du ticket) : une clé qui désigne une
  *  entité sous son ancien nom, là où la grammaire écrit `ref(type)`. */
-const ALIAS = ['skillId', 'talentId', 'trappingId', 'traitId', 'creatureId', 'gameId', 'skill', 'ref', 'wildcard', 'specOptions'];
+const ALIAS = ['skillId', 'talentId', 'trappingId', 'traitId', 'creatureId', 'gameId', 'ref', 'wildcard', 'specOptions'];
 
 describe('liaison lexicale des extensions de grammaire', () => {
   const regles = { signatures: [], alias: [] };
@@ -345,7 +345,6 @@ describe('formes re-tapées et portes étendues — stock nominatif daté, DÉCR
       .map(({ f, t }) => `${f.rel}:${t.symbole}${t.champ ? '.' + t.champ : ''}|${t.detail}`)
       .sort();
     expect(dansLaGrammaire).toEqual([
-      'src/data/schemas/grammaire/mecanique/conditions.ts:compareSubjectSchema|skill',
       'src/data/schemas/grammaire/mecanique/conditions.ts:hasConditionDe|ref',
       'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.arme|ref',
       'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.group|ref',
@@ -357,26 +356,7 @@ describe('formes re-tapées et portes étendues — stock nominatif daté, DÉCR
       'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.skill|ref',
       'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.sort|ref',
       'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.trait|ref',
-      'src/data/schemas/grammaire/mecanique/declarationsDOps.ts:DECLARATIONS_D_OPS.attackWardFM|skill',
-      'src/data/schemas/grammaire/mecanique/declarationsDOps.ts:DECLARATIONS_D_OPS.augmentationsPerdues|skill',
-      'src/data/schemas/grammaire/mecanique/declarationsDOps.ts:DECLARATIONS_D_OPS.castPenalty|skill',
-      'src/data/schemas/grammaire/mecanique/declarationsDOps.ts:DECLARATIONS_D_OPS.competenceALaPlace|skill',
-      'src/data/schemas/grammaire/mecanique/declarationsDOps.ts:DECLARATIONS_D_OPS.empriseDeLOccupant|skill',
-      'src/data/schemas/grammaire/mecanique/declarationsDOps.ts:DECLARATIONS_D_OPS.graceDuCulte|skill',
-      'src/data/schemas/grammaire/mecanique/declarationsDOps.ts:DECLARATIONS_D_OPS.sentinelle|skill',
-      'src/data/schemas/grammaire/mecanique/declarationsDOps.ts:DECLARATIONS_D_OPS.skillDRBonus|skill',
-      'src/data/schemas/grammaire/mecanique/declarationsDOps.ts:DECLARATIONS_D_OPS.skillMod|skill',
-      'src/data/schemas/grammaire/mecanique/declarationsDOps.ts:DECLARATIONS_D_OPS.testInterdit|skill',
-      'src/data/schemas/grammaire/mecanique/usages.ts:lectureDeSortSchema|skill',
-      'src/data/schemas/grammaire/mecanique/valeursDOp.ts:paradeDeCorruptionSchema|skill',
-      'src/data/schemas/grammaire/mecanique/valeursDOp.ts:sujetDuJetSchema|skill',
-      'src/data/schemas/grammaire/poursuite.ts:deployerSchema|skill',
-      'src/data/schemas/grammaire/poursuite.ts:obstacleSchema|skill',
-      'src/data/schemas/grammaire/poursuite.ts:voieSchema|skill',
       'src/data/schemas/grammaire/reference.ts:jokerDeDotationSchema|wildcard',
-      'src/data/schemas/grammaire/valeurs/carriere.ts:augmentationsAPrixFixeSchema|skill',
-      'src/data/schemas/grammaire/valeurs/plages.ts:plusDeDuree.schema|skill',
-      'src/data/schemas/grammaire/valeurs/poursuite.ts:voieDObstacleSchema|skill',
       // Les onze variantes de `has` partagent la clé canonique `ref`, chacune avec son catalogue.
     ]);
     const auStock = dansLaGrammaire.filter((cle) => cle in GRAMMAIRE_STOCK);

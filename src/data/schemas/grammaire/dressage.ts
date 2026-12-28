@@ -19,13 +19,13 @@ import { structureDuDomaine } from './interne/domaine';
 export const voieDeGroupeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   groupe: ref('groupe', undefined, CIBLE_D_APPARTENANCE),
   discipline: ref('trait'),
-  competence: refOuSpec('skill'),
+  skill: refOuSpec('skill'),
   talent: ref('talent'),
   mature: difficultySchema,
 }), {
   groupe: { label: 'groupe de bêtes' },
   discipline: { label: 'discipline apprise' },
-  competence: { label: 'compétence' },
+  skill: { label: 'compétence' },
   talent: { label: 'talent qui réussit d’office' },
   mature: { label: 'difficulté pour une bête mature' },
 }), { raison: 'la voie d’un groupe de bêtes : seules les Activités de Dressage la composent', ticket: 7465 });
@@ -35,11 +35,11 @@ export const voieDeGroupeSchema = structureDuDomaine(nommerChamps(z.strictObject
 export const harmonieSchema = structureDuDomaine(nommerChamps(z.strictObject({
   groupe: ref('groupe', undefined, CIBLE_D_APPARTENANCE),
   prerequis: ref('trait'),
-  duree: dureeEnJoursSchema,
+  duration: dureeEnJoursSchema,
 }), {
   groupe: { label: 'groupe de bêtes' },
   prerequis: { label: 'discipline déjà apprise' },
-  duree: { label: 'durée ensemble' },
+  duration: { label: 'durée ensemble' },
 }), { raison: 'l’harmonie d’une bête et de son propriétaire : seul un Trait la compose', ticket: 7465 });
 
 /** La discipline de chasse d'un Trait : les Spécialisations de Dressage des bêtes qui l'apprennent, et la Difficulté de

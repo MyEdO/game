@@ -28,13 +28,13 @@ const heros = (id: string): Combatant => blessuresSurLeProfil({
 /** Le relais : une auberge piètre de scène, aux couchages `couchages` s'il en porte ; le groupe à bourse vide sur la scène. */
 function auRelais(couchages?: NonNullable<Scene['rest']>['couchages']): void {
   const scene = emptyScene('relais', 10, 10);
-  scene.rest = { auberge: true, quality: 'pietre', ...(couchages ? { couchages } : {}) };
+  scene.rest = { auberge: true, qualiteDuRepos: 'pietre', ...(couchages ? { couchages } : {}) };
   banc.setState({ mode: 'exploration', battle: null, party: [heros('h1'), heros('h2')], pendingRest: null, pendingCascade: null, scene, partyPos: { x: 1, y: 1 } } as never);
 }
 
 describe('une auberge de scène au séjour déjà payé (LDB 66 l.5)', () => {
   it('ouvre chambre et repas à note nulle : la nuit se valide sur bourse vide et le repas piètre expose à la Courante galopante', () => {
-    auRelais([{ id: 'chambre', prix: { brass: 0 }, source: LDB }, { id: 'repas', prix: { brass: 0 }, source: LDB }]);
+    auRelais([{ id: 'chambre', price: { brass: 0 }, source: LDB }, { id: 'repas', price: { brass: 0 }, source: LDB }]);
     g().ouvrirLeRepos();
     expect(g().pendingRest!.perHero).toEqual({ h1: { lodging: 'chambre-1', food: 'repas' }, h2: { lodging: 'chambre-1', food: 'repas' } });
     g().fenetreValider('repos');

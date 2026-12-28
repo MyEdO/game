@@ -58,7 +58,7 @@ const surLaCible = (ops: Ops): Flow => ({ kind: 'effet', effet: { type: 'ops', o
 const ADVERSAIRE = { kind: 'relation', who: 'target', is: 'adversaire' } as const;
 
 function sort(id: string, champs: Pick<SpellData, 'effects' | 'opposed'>): SpellData {
-  return { id: idDeFixtureSousCatalogue('spell', id, undefined, CAT), type: 'spells', label: id, ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, ...champs };
+  return { id: idDeFixtureSousCatalogue('spell', id, undefined, CAT), type: 'spells', label: id, ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, ...champs };
 }
 
 const FRENESIE = surLaCible([{ op: 'grantTrait', trait: { id: 'frenesie' } }]);
@@ -139,13 +139,13 @@ describe('spellAffinity : une op se classe par sa polarité signée', () => {
 });
 
 describe('ce que la zone d’un sort joue sur qui la voit en fait la polarité et la valeur (VDM 08 l.374 ; EDOC 13 l.325)', () => {
-  const peur = surLaCible([{ op: 'beginPsych', type: { id: 'peur' }, indice: 1 }]);
+  const peur = surLaCible([{ op: 'beginPsych', psychType: { id: 'peur' }, indice: 1 }]);
   const zone = (plus: object): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', quiLaVoit: peur, ...plus }] } }) as Flow;
   const valeur = (effects: Flow) => spellActionValue(combattant('lanceur', 'ennemi', { x: 0, y: 0 }), sortDansSaZone(sort('vue', { effects })), { kind: 'area', covered: [combattant('heros', 'heros', { x: 1, y: 0 })] },
     { landProb: 1, refEnemy: null, horizon: 1, catalogue: CAT });
   it.each([
     ['elle prend quiconque la voit : comme la même Peur à la cible', {}, 'ennemi', true],
-    ['elle trie qui elle prend : rien', { qui: { kind: 'has', who: 'target', what: 'group', ref: { id: 'vivant' } } }, 'tout', false],
+    ['elle trie qui elle prend : rien', { who: { kind: 'has', who: 'target', what: 'group', ref: { id: 'vivant' } } }, 'tout', false],
   ] as const)('%s', (_nom, plus, cote, offensif) => {
     const s = sort('vue', { effects: zone(plus) });
     expect([spellAffinity(s, CAT), spellIsOffensive(s, CAT)]).toEqual([cote, offensif]);

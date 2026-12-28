@@ -10,9 +10,9 @@ import { catalogueDeTest } from '../../catalogue/catalogueDeTest.testkit';
 import { gameOpSchema } from '../../grammaire/mecanique/opsRecursives';
 import { qualityRefSchema } from '../../grammaire/reference';
 
-const LIVRE_4E = { id: 'livre-du-coeur-4e', type: 'books', label: 'Livre du cœur 4e', abbr: 'L4', language: 'VF', folder: null, coeur: '4e' } as const;
-const SUPPLEMENT = { id: 'supplement-sans-coeur', type: 'books', label: 'Supplément', abbr: 'SUP', language: 'VF', folder: null } as const;
-const LIVRE_5E = { id: 'livre-du-coeur-5e', type: 'books', label: 'Livre du cœur 5e', abbr: 'L5', language: 'VO', folder: null, coeur: '5e' } as const;
+const LIVRE_4E = { id: 'livre-du-coeur-4e', type: 'books', label: 'Livre du cœur 4e', abbr: 'L4', langue: 'VF', folder: null, coeur: '4e' } as const;
+const SUPPLEMENT = { id: 'supplement-sans-coeur', type: 'books', label: 'Supplément', abbr: 'SUP', langue: 'VF', folder: null } as const;
+const LIVRE_5E = { id: 'livre-du-coeur-5e', type: 'books', label: 'Livre du cœur 5e', abbr: 'L5', langue: 'VO', folder: null, coeur: '5e' } as const;
 const cat = catalogueDeTest({ 'books.json': [LIVRE_4E, SUPPLEMENT, LIVRE_5E] });
 
 const qualite = (book: string, variants?: unknown[]) => ({
@@ -67,7 +67,7 @@ describe('qualities.json — les runes naines (DPG 33 l.19, l.43 ; #7464)', () =
   const genre = (id: string, champs: object = {}) => ({ id, type: 'artefacts', label: id, source, ...champs });
   const avec = catalogueDeTest({
     'books.json': [SUPPLEMENT],
-    'artefacts.json': [genre('genre-ordinaire'), genre('genre-runique', { runique: { supports: { groupes: ['base'] } } }), genre('genre-a-rayon', { runique: { supports: { groupes: ['base'] }, rayonMeters: 6 } })] as never,
+    'artefacts.json': [genre('genre-ordinaire'), genre('genre-runique', { runique: { supports: { groupes: ['base'] } } }), genre('genre-a-rayon', { runique: { supports: { groupes: ['base'] }, radiusM: 6 } })] as never,
     'talents.json': [{ id: 'talent-7464', type: 'talents', label: 'Talent', max: 1, desc: '', source }] as never,
     'traits.json': [{ id: 'peur-7464', type: 'traits', label: 'Peur', desc: '', source, capabilities: { psychType: 'peur' } }, { id: 'vol-7464', type: 'traits', label: 'Vol', desc: '', source }] as never,
   });
@@ -97,7 +97,7 @@ describe('qualities.json — les runes naines (DPG 33 l.19, l.43 ; #7464)', () =
     ['une aura au rayon d’un genre qui n’en a pas', { ...runique, rune: { dr: 10 }, passive: [{ ...AURA, rayonRunique: 1 }] }, ['0.passive']],
     ['une aura au rayon runique, d’une Qualité sans genre', { passive: [{ ...AURA, rayonRunique: 1 }] }, ['0.passive']],
     ['une aura à la Caractéristique du porteur', { passive: [{ ...AURA, rangeChar: 'endurance' }] }, []],
-    ['une aura sans portée', { passive: [AURA] }, ['0.passive.0.rangeMeters']],
+    ['une aura sans portée', { passive: [AURA] }, ['0.passive.0.rangeM']],
     ['un Talent qui s’ajoute en passif', { passive: [{ op: 'grantTalent', talent: { id: 'talent-7464' }, sAjoute: true }] }, []],
     ['une Peur qui s’ajoute', { passive: [{ op: 'grantTrait', trait: { id: 'peur-7464', value: 1 }, sAjoute: true }] }, []],
     ['un autre Trait qui s’ajoute', { passive: [{ op: 'grantTrait', trait: { id: 'vol-7464' }, sAjoute: true }] }, ['0.passive.0.sAjoute']],
@@ -149,11 +149,11 @@ describe('l’argument d’une Qualité (ADE II 04 l.118-133, l.167, #738)', () 
     expect(juge(schema, [q('avec-source-738', { ...lit, specsSource: 'remedes' })])).toEqual([]);
   });
   it('`poserDesQualites` tire la Cible d’une seule Qualité, sans argument posé, dont la source admet toute la table', () => {
-    const pose = (qualites: object[]) => ({ op: 'poserDesQualites', qualites, cible: { pick: 1, table: { id: 'creature-aleatoire' } } });
+    const pose = (qualities: object[]) => ({ op: 'poserDesQualites', qualities, target: { pick: 1, table: { id: 'creature-aleatoire' } } });
     expect(juge(gameOpSchema, pose([{ id: 'tueuse-738' }]), 'nain')).toEqual([]);
-    expect(juge(gameOpSchema, pose([{ id: 'tueuse-738' }]), 'nain', 'inconnu-738')).toEqual(['cible']);
-    expect(juge(gameOpSchema, pose([{ id: 'nue-738' }]), 'nain')).toEqual(['cible']);
-    expect(juge(gameOpSchema, pose([{ id: 'tueuse-738', arg: 'nain' }]), 'nain')).toEqual(['cible']);
-    expect(juge(gameOpSchema, pose([{ id: 'tueuse-738' }, { id: 'nue-738' }]), 'nain')).toEqual(['cible']);
+    expect(juge(gameOpSchema, pose([{ id: 'tueuse-738' }]), 'nain', 'inconnu-738')).toEqual(['target']);
+    expect(juge(gameOpSchema, pose([{ id: 'nue-738' }]), 'nain')).toEqual(['target']);
+    expect(juge(gameOpSchema, pose([{ id: 'tueuse-738', arg: 'nain' }]), 'nain')).toEqual(['target']);
+    expect(juge(gameOpSchema, pose([{ id: 'tueuse-738' }, { id: 'nue-738' }]), 'nain')).toEqual(['target']);
   });
 });

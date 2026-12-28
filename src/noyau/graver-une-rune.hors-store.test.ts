@@ -186,7 +186,7 @@ describe('le Test de gravure', () => {
 
   it('l’objet qui aide l’ouvrage de cette Compétence donne son bonus, le meilleur seul (DPG 26 l.43)', () => {
     const livre = livreDe(cat);
-    const enclume = (id: string, competence: string, valeur: number) => ({ ...livre['trappings.json']!.find((t) => t.id === 'tonneau')!, id, label: id, modsDOuvrage: [{ competence: { id: competence }, valeur }] });
+    const enclume = (id: string, competence: string, valeur: number) => ({ ...livre['trappings.json']!.find((t) => t.id === 'tonneau')!, id, label: id, modsDOuvrage: [{ skill: { id: competence }, value: valeur }] });
     const avec = catalogueDeTest({ ...livre, 'trappings.json': [...livre['trappings.json']!, enclume('petite-enclume', GRAVURE, 10), enclume('grande-enclume', GRAVURE, 20), enclume('four', 'metier', 30)] } as never); // ids de fixture hors de l'index des ids
     expect([test('epee', avec, ['petite-enclume', 'grande-enclume']), test('epee', avec, ['four'])]).toEqual([[['grande-enclume', 20]], []]);
   });

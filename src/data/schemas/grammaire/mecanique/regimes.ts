@@ -176,7 +176,7 @@ export const CIBLES_DU_SORT = 'ciblesDuSort';
 type RegimeDesTemoins = typeof TEMOINS_DE_L_EVENEMENT | typeof CIBLES_DU_SORT;
 
 /** Régime d'un Flow dont la source donne sa durée à ce que ses ops portent : celui d'un Sort (`duration`), d'un
- *  consommable (`consumableDuration`) et d'une rangée de contrecoup (`duree`), que leur document juge (`portesSansDuree`) ; hors de lui, l'op dit la sienne. #6723 */
+ *  consommable (`consumableDuration`) et d'une rangée de contrecoup (`duration`), que leur document juge (`portesSansDuree`) ; hors de lui, l'op dit la sienne. #6723 */
 export const DUREE_DE_LA_SOURCE = 'dureeDeLaSource';
 type RegimeDeDuree = typeof DUREE_DE_LA_SOURCE;
 
@@ -269,7 +269,7 @@ export const REGIMES_DE_MANOEUVRE = {
   'grantFreeAttack.surLeJetDeLAuteur': 'admis',
   'grantFreeAttack.aLaRonde': 'admis',
   'grantFreeAttack.nue': 'admis',
-  'grantFreeAttack.qualites': 'admis',
+  'grantFreeAttack.qualities': 'admis',
   oupsDeLAuteur: 'admis',
 } as const satisfies Regimes;
 

@@ -14,7 +14,7 @@ import { campGain } from './advantagePool';
 
 const SANS_ELAN = 'sans-elan-de-fixture';
 const CAT = catalogueAvec({ 'psychology.json': [{
-  id: SANS_ELAN, type: 'psychology', label: SANS_ELAN, desc: SANS_ELAN, marqueCouleur: '#606060', rendu: null, cibles: ['groupe'],
+  id: SANS_ELAN, type: 'psychology', label: SANS_ELAN, desc: SANS_ELAN, marqueCouleur: '#606060', rendu: null, targets: ['groupe'],
   pasDeGainDElan: true, source: { book: 'core-rulebook-5e', page: 1 },
 }] } as never, { regles: {}, coeur: '5e' });
 

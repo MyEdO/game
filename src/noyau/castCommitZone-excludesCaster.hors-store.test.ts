@@ -20,13 +20,13 @@ import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { incantationPosee } from './incantation.testkit';
 
 /** ZdE d'un rayon de 2 m : une case autour du centre à 2 m par case. */
-const PORTEE = { kind: 'distance', value: 40, unit: 'm' } as const;
+const PORTEE = { kind: 'distance', value: 40, unite: 'm' } as const;
 const DEGATS = sortDeTest('zone-de-degats', {
-  range: PORTEE, target: { kind: 'area', span: 'radius', meters: 2 },
+  range: PORTEE, target: { kind: 'area', span: 'radius', metres: 2 },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 5, ignoreTB: true, ignoreAP: true }] } },
 });
 const FORCE_SAUF_LANCEUR = sortDeTest('force-sauf-au-lanceur', {
-  range: PORTEE, target: { kind: 'area', span: 'radius', meters: 2, excludesCaster: true, affects: { kind: 'relation', who: 'target', is: 'allie' } },
+  range: PORTEE, target: { kind: 'area', span: 'radius', metres: 2, excludesCaster: true, affects: { kind: 'relation', who: 'target', is: 'allie' } },
   duration: { kind: 'rounds', value: 3 },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: 30 }] } },
 });

@@ -227,7 +227,7 @@ export function conversationParSujet(c: NonNullable<EnScene['conversation']>, ou
 /** Les recrues présentées au groupe à son lieu (`recruesParMetier`), chacune en réponse qui l'engage. MyEdO/game#7875 */
 function recruesEnScene(s: Partie, cat: Catalogue): ReponseEnScene[] {
   const faction = entreeDe('factions', compagnieParId(s, s.compagnieDuGroupe)?.faction, cat);
-  return recruesParMetier(s, faction?.especes?.[0], cat).map(({ nom, offre, cout, offertes }) => ({
+  return recruesParMetier(s, faction?.races?.[0], cat).map(({ nom, offre, cout, offertes }) => ({
     id: `engager/${offre.id}`, texte: t('ecran.enScene.engager', { metier: nom }), marques: [{ genre: 'prix', texte: cout }],
     note: offertes.length > 1 ? t('ecran.fondation.aRecruter', { n: offertes.length }) : null, refus: humanizeRefus(offre.refus, cat), jeu: offre.engagement, sujet: 'recrues',
   }));
@@ -498,7 +498,7 @@ export function groupeEnScene(s: Partie): { repartir: { jeu: JeuDeLHote; refus: 
 
 /** L'Ambition tenue, sans lieu où aller pour elle, dont il ne reste que la dernière étape, que rien en jeu ne franchit (sans `quand`), et ses étapes faites. */
 function chapitreClos({ ambition, enPile, soldees }: ReturnType<typeof ambitionsDuPorteur>[number]): EnScene['chapitre'] {
-  return soldees.length && enPile.length === 1 && !enPile[0].quand ? { id: ambition.id, faites: soldees.flatMap((e) => e.desc ?? []) } : null;
+  return soldees.length && enPile.length === 1 && !enPile[0].when ? { id: ambition.id, faites: soldees.flatMap((e) => e.desc ?? []) } : null;
 }
 
 /** Le groupe dans sa scène, face à `aborde` quand il a abordé une compagnie de passage ou un établissement ; `null` hors de
@@ -515,7 +515,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
   const libres = effectifDeLaCompagnie(s, s.compagnieDuGroupe);
   const rangs = rangsDeLaBande(s, s.compagnieDuGroupe);
   const geole = libres.some((h) => !h.dead) ? undefined : retenusDuGroupe(s).find((d) => !d.heros.dead);
-  const vers = but?.vers?.qui !== undefined && but.vers.lieu.id === ici?.id ? versLaPersonne(s, but.vers.qui) : null;
+  const vers = but?.vers?.who !== undefined && but.vers.lieu.id === ici?.id ? versLaPersonne(s, but.vers.who) : null;
   const porteurs = geole ? [] : porteursEnVue(s).flatMap(({ id, genre, nom, pos }): PorteurEnScene[] => (nom === undefined ? [] : [{
     id, nom, role: genre === 'personnage' ? metierEnVue(s, id) : roleDeLaChose(s, id), pos: { ...pos, z: pos.z ?? 0 }, personne: genre === 'personnage',
     cle: vers !== null && vers !== 'sortir' && vers.entite === id,
@@ -538,7 +538,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
     ambition: tenues[0]?.ambition.titre ?? null,
     chapitre: tenues[0] && !but?.vers ? chapitreClos(tenues[0]) : null,
     but: geole ? { titre: t('ecran.enScene.captif'), texte: texteDeLaGeole(s, geole), ou: null, depart: null, aborder: null } : but ? {
-      titre: but.titre, texte: but.text,
+      titre: but.titre, texte: but.texte,
       ou: s.worldMap?.places.find((p) => p.id === but.vers?.lieu.id)?.label ?? null,
       depart: but.vers && (vers === null || vers === 'sortir') ? departEnScene(s, but.vers.lieu.id) : null,
       aborder: cle ? { geste: t(cle.personne ? 'ecran.enScene.parler' : 'ecran.enScene.approcher', { nom: cle.nom }), jeu: cle.jeu }

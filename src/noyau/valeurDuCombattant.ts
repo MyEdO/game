@@ -93,7 +93,7 @@ function pxDesCarrieres(c: Combatant, cat: Catalogue): number {
   const etapes = Object.entries(carrieresAtteintes(c));
   const classe = (id: string) => entreeDe('careers', id, cat)?.class.id;
   return etapes.reduce((px, [id, niveau], i) =>
-    px + (niveau - (premierNiveau(id, cat)?.level ?? 1) + ligneDuHeros(c, id, cat).length - levelsForCareer(id, cat).length) * modeleDe(c).passage.cout
+    px + (niveau - (premierNiveau(id, cat)?.niveau ?? 1) + ligneDuHeros(c, id, cat).length - levelsForCareer(id, cat).length) * modeleDe(c).passage.cout
       + (i === 0 ? 0 : coutDuChangement(c, true, classe(id) === classe(etapes[i - 1][0]))), 0);
 }
 
@@ -102,9 +102,9 @@ function pxDesCarrieres(c: Combatant, cat: Catalogue): number {
 function valeurDesTraits(c: Combatant, bf: number, cat: Catalogue): number {
   return traitsDevantLEquipement(c.traits ?? [], c.items ?? [], undefined, cat).reduce((px, t) => {
     const def = entreeDe('traits', t.id, cat);
-    if (!def?.valeur) return px;
+    if (!def?.value) return px;
     const points = def.indice ? indiceDuTrait(t) - (def.bfInclus ? bf : 0) : 0;
-    return px + Math.max(0, def.valeur.base + (def.valeur.parPoint ?? 0) * points);
+    return px + Math.max(0, def.value.base + (def.value.parPoint ?? 0) * points);
   }, 0);
 }
 

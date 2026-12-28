@@ -86,7 +86,7 @@ describe('Naufrage — Natation montée par `rollStep` (#1153 L3)', () => {
 
 describe('Nuit — contagion / cauchemars / entretien différé montés par `rollStep` (#1153 L3)', () => {
   const restPending = (party: Combatant[]): PendingRest => ({
-    places: { auberge: true }, quality: 'normale', days: 1, phase: 'setup',
+    places: { auberge: true }, quality: 'normale', jours: 1, phase: 'setup',
     perHero: Object.fromEntries(party.map((h) => [h.id, { lodging: 'chambre-1', food: 'repas' }])),
   } as never);
 
@@ -227,7 +227,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
  */
 describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 volet A)', () => {
   const restPending = (party: Combatant[], lodging: string): PendingRest => ({
-    places: { auberge: true }, quality: 'normale', days: 1, phase: 'setup',
+    places: { auberge: true }, quality: 'normale', jours: 1, phase: 'setup',
     perHero: Object.fromEntries(party.map((h) => [h.id, { lodging, food: 'repas' }])),
   } as never);
 

@@ -172,7 +172,7 @@ function gestesDuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPla
   const offres = svc.offres.filter((offre) => !offreTenue(s, offre)).map((offre): GesteDuService => {
     const engage = engagementDuFlow(s, offre.flow);
     const test = testAnnonce(offre.flow, { cc: condCtx(() => s), groupe: s.party, catalogue: catalogueDu(s) });
-    return { id: offre.id, libelle: libelleDAction(offre), geste: { verbe: 'prendreLOffre', args: [svc.id, offre.id] }, refus: refusDePrendreLOffre(s, svc.id, offre.id), ...(offre.prix ? { prix: prixHorsChoix(s, offre.prix).montant } : {}), ...(test ? { test } : {}), ...(engage ? { engage } : {}), ...(ferme || fermeALaFaction(offre, ctx) ? { jamais: true } : {}) };
+    return { id: offre.id, libelle: libelleDAction(offre), geste: { verbe: 'prendreLOffre', args: [svc.id, offre.id] }, refus: refusDePrendreLOffre(s, svc.id, offre.id), ...(offre.price ? { prix: prixHorsChoix(s, offre.price).montant } : {}), ...(test ? { test } : {}), ...(engage ? { engage } : {}), ...(ferme || fermeALaFaction(offre, ctx) ? { jamais: true } : {}) };
   });
   return [...offres, ...recrutementAuService(s, svc)];
 }

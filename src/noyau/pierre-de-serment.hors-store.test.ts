@@ -122,6 +122,6 @@ describe('se tenir sur la pierre de serment (DPG 26 l.33-35)', () => {
     )!.target!;
     const temoin = cible({ op: 'condition', id: { id: 'assourdi' } });
     expect(cible({ op: 'condition', id: { id: 'brise' } })).toBe(temoin + 20);
-    expect(cible({ op: 'push', meters: 2 })).toBe(temoin + 20);
+    expect(cible({ op: 'push', metres: 2 })).toBe(temoin + 20);
   });
 });

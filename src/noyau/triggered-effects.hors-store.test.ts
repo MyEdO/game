@@ -61,7 +61,7 @@ const cat = catalogueDeTest({
     { ...etat, id: 'a-terre', label: 'À Terre', nonCumulable: true, passive: [{ op: 'testMod', amount: -20, movementOnly: true }] },
     { ...etat, id: 'aveugle', label: 'Aveuglé' },
     { ...etat, id: 'brise', label: 'Brisé' },
-    { ...etat, id: 'empetre', label: 'Empêtré', recover: { characteristic: 'force', opposedBy: 'source', enjeu: 'Se libérer.', form: 'descripteur' } },
+    { ...etat, id: 'empetre', label: 'Empêtré', recover: { characteristic: 'force', opposedBy: 'source', stake: 'Se libérer.', form: 'descripteur' } },
     { ...etat, id: 'hemorragique', label: 'Hémorragique' },
     { ...etat, id: 'inconscient', label: 'Inconscient', nonCumulable: true },
     { ...etat, id: 'munition-logee', label: 'Munition logée' },
@@ -87,7 +87,7 @@ const cat = catalogueDeTest({
     } }] },
     { ...trait, id: 'regeneration', label: 'Régénération', effects: [{ trigger: 'onRoundStart', on: 'soi', flow: {
       kind: 'si', condition: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 1 },
-      alors: opsVers('target', { op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: 1, ops: [{ op: 'heal', amount: { rolled: true } }] }] }),
+      alors: opsVers('target', { op: 'rollThreshold', sides: 10, seuils: [{ atLeast: 1, ops: [{ op: 'heal', amount: { rolled: true } }] }] }),
     } }] },
     { ...trait, id: 'affame', label: 'Affamé', effects: [{ trigger: 'onKill', on: 'soi', flow: {
       kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'accessible' }, reussite: EMPTY_FLOW,
@@ -114,7 +114,7 @@ const cat = catalogueDeTest({
       } },
       { trigger: 'onOwnTestFailed', on: 'soi', flow: {
         kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', label: 'Force Mentale (crampes)',
-          gate: { kind: 'slThreshold', op: '<=', value: -4 } }, reussite: EMPTY_FLOW, echec: poser('a-terre'),
+          when: { kind: 'slThreshold', op: '<=', value: -4 } }, reussite: EMPTY_FLOW, echec: poser('a-terre'),
       } },
       { trigger: 'onOwnTestFailed', on: 'soi', flow: {
         kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: -6 }, alors: poser('inconscient'),
@@ -393,7 +393,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     const caster = { id: 'c', woundsCurrent: 12, woundsMax: 12, size: 4, cranDeTaille: 4, advantage: 1, camp: 'groupe' as const, groups: [], talents: [{ id: 'magie-des-arcanes', spec: 'feu' }], traits: [], conditions: {} as Record<string, number>, chars: {} as Record<string, number> }; // Grande (4), mage de Feu
     const ctx = { flags: {}, gameTime: 0, target, caster };
     expect(evalCondition({ kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 1 }, ctx, cat)).toBe(true);
-    expect(evalCondition({ kind: 'compare', subject: { who: 'target', condition: 'brise' }, op: '>=', value: 3 }, ctx, cat)).toBe(true); // valeur d'État (stacks)
+    expect(evalCondition({ kind: 'compare', subject: { who: 'target', etat: 'brise' }, op: '>=', value: 3 }, ctx, cat)).toBe(true); // valeur d'État (stacks)
     expect(evalCondition({ kind: 'compare', subject: { who: 'caster', field: 'woundsCurrent' }, op: '>', value: 10 }, ctx, cat)).toBe(true); // données du LANCEUR
     // ACTEUR-vs-ACTEUR : « cible plus petite que l'attaquant » (Attaque caudale)
     expect(evalCondition({ kind: 'compare', subject: { who: 'target', field: 'cranDeTaille' }, op: '<', value: { who: 'caster', field: 'cranDeTaille' } }, ctx, cat)).toBe(true);
@@ -416,7 +416,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
 
   it('op rollThreshold : UN d10 → soin = la valeur du dé via Formula {rolled}', () => {
     const c = mk({ wounds: blessuresDeBase(20, 0) });
-    opsAuxDes(c, [{ op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: 1, ops: [{ op: 'heal', amount: { rolled: true } }] }] }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest }, deFixe(7));
+    opsAuxDes(c, [{ op: 'rollThreshold', sides: 10, seuils: [{ atLeast: 1, ops: [{ op: 'heal', amount: { rolled: true } }] }] }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest }, deFixe(7));
     expect(c.wounds.current).toBe(7);
   });
 
@@ -472,7 +472,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
 
 /**
  * COMPOSABILITÉ « rendre un effet de zone depuis N'IMPORTE QUELLE source » (S3) : l'aire n'est PAS réservée
- * aux armes (`areaFire`/`explosion`). Le canal GÉNÉRIQUE `TriggeredEffect.on = {near, radiusMeters}` — déjà
+ * aux armes (`areaFire`/`explosion`). Le canal GÉNÉRIQUE `TriggeredEffect.on = {near, radiusM}` — déjà
  * data-driven (Trait/Talent/Atout/État, GameOps) — pose une zone SOURCE-AGNOSTIQUE qui passe par
  * l'ORCHESTRATEUR d'aire PARTAGÉ (`combatantsWithinRadius`) puis applique ses `GameOp[]` à CHAQUE cible.
  */
@@ -481,7 +481,7 @@ describe('Aire source-agnostique — un TRAIT pose `on:{near}` → GameOps à TO
   // de la VICTIME. Aucune arme : c'est la donnée du trait (comme l'« arc d'Azyr » du domaine) qui pose l'aire.
   const burstEffect = {
     trigger: 'onHit' as const,
-    on: { near: 'victime' as const, radiusMeters: 4 }, // 4 m → 2 cases (Chebyshev d'empreinte)
+    on: { near: 'victime' as const, radiusM: 4 }, // 4 m → 2 cases (Chebyshev d'empreinte)
     flow: { kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops: [{ op: 'wounds' as const, amount: 12 }] } },
   };
 
@@ -541,7 +541,7 @@ describe('Affamé — Test de trigger onKill routé (cadence-aware)', () => {
 
 const withCrampes = (over: Partial<Combatant> = {}): Combatant => mk({
   id: 'cr', kind: 'heros',
-  diseases: [{ id: 'colique', phase: 'active', symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 100000, durationMinutes: 100000 }],
+  diseases: [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 100000, durationMinutes: 100000 }],
   ...over,
 } as Partial<Combatant>);
 const cond = (c: Combatant, name: string) => c.conditions.find((x) => x.id === name);
@@ -608,7 +608,7 @@ describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
 // ── Correction 1 : cadence-aware (héros → cascade influençable, PNJ → inline) + ré-entrance en cascade ──
 import { difficulteDeLEtat, hasCondition, projeterLesEtats } from '../engine/conditions';
 
-const addCrampes = (c: Combatant) => { c.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }]; };
+const addCrampes = (c: Combatant) => { c.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }]; };
 
 describe('onOwnTestFailed — cadence-aware + seam central de cascade (corrections coordinateur)', () => {
 
@@ -723,14 +723,14 @@ describe('Traits conférés par une attaque, Difficulté portée par l’État',
   });
   it('l’op `condition` fige sa Difficulté sur l’État posé', () => {
     const cible = mk({ id: 'ci' });
-    applyOps(cible, [{ op: 'condition', id: { id: 'empoisonne' }, difficulte: 'difficile' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
-    expect(cible.conditions.find((x) => x.id === 'empoisonne')?.pionsLies?.[0].difficulte).toBe('difficile');
+    applyOps(cible, [{ op: 'condition', id: { id: 'empoisonne' }, difficulty: 'difficile' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
+    expect(cible.conditions.find((x) => x.id === 'empoisonne')?.pionsLies?.[0].difficulty).toBe('difficile');
   });
   // (#3060 ; LDB 16 l.70) Difficulté la plus dure des poisons cumulés.
   it('des poisons de Difficultés différentes laissent à l’État la plus dure, dans les deux ordres', () => {
     for (const ordre of [['facile', 'difficile'], ['difficile', 'facile']] as const) {
       const cible = mk({ id: 'ci' });
-      for (const difficulte of ordre) applyOps(cible, [{ op: 'condition', id: { id: 'empoisonne' }, difficulte }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
+      for (const difficulte of ordre) applyOps(cible, [{ op: 'condition', id: { id: 'empoisonne' }, difficulty: difficulte }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
       const poison = cible.conditions.find((x) => x.id === 'empoisonne')!;
       expect([poison.value, difficulteDeLEtat(poison, cat)], ordre.join(' puis ')).toEqual([2, 'difficile']);
     }
@@ -738,13 +738,13 @@ describe('Traits conférés par une attaque, Difficulté portée par l’État',
   it('l’État `argDifficulty` d’un Trait prend la Difficulté de l’arg, et reste posé sans arg (LDB 85 l.423, l.425)', () => {
     const opsDuVenin = (arg?: string) => effectSourcesOf(mk({ traits: [{ id: 'venin', ...(arg ? { arg } : {}) }] }), objetDuTest, undefined, cat)
       .find((s) => s.key === 'trait:venin')!.effects.flatMap((e) => spellEffectOps(e.flow));
-    expect(opsDuVenin('difficile')).toEqual([{ op: 'condition', id: { id: 'empoisonne' }, difficulte: 'difficile' }]);
+    expect(opsDuVenin('difficile')).toEqual([{ op: 'condition', id: { id: 'empoisonne' }, difficulty: 'difficile' }]);
     expect(opsDuVenin()).toEqual([{ op: 'condition', id: { id: 'empoisonne' } }]);
   });
   it('le Test qui élimine Empoisonné prend la Difficulté que l’État porte', () => {
     const difficulteDuTest = (c: Combatant) => effectSourcesOf(c, objetDuTest, undefined, cat).find((s) => s.key === 'cond:empoisonne')!.effects
       .map((e) => e.flow).find((f): f is Extract<Flow, { kind: 'test' }> => f.kind === 'test')!.test.difficulty;
-    expect(difficulteDuTest(mk({ conditions: [{ id: 'empoisonne', value: 1, pionsLies: [{ rang: 1, difficulte: 'tresDifficile' }] }] }))).toBe('tresDifficile');
+    expect(difficulteDuTest(mk({ conditions: [{ id: 'empoisonne', value: 1, pionsLies: [{ rang: 1, difficulty: 'tresDifficile' }] }] }))).toBe('tresDifficile');
     const sansDifficulte = mk({ conditions: [{ id: 'empoisonne', value: 1 }] });
     const auteur = entreeDe('etats', 'empoisonne', cat)!.effects!.map((e) => e.flow).find((f) => f.kind === 'test')!.test.difficulty;
     expect(difficulteDuTest(sansDifficulte)).toBe(auteur);

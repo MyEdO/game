@@ -56,7 +56,7 @@ function lancer({ engin = 'orgue-de-test', restants = 4, gens = [], dehors }: { 
   const party: Combatant[] = [...EQUIPE, ...(dehors ? ['h3'] : [])].map((id) => ({ ...heroDuDuel(), id, label: id.toUpperCase(), wounds: blessuresPosees(heroDuDuel(), 200, 200), skills: [...heroDuDuel().skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 10 }], ...(id === 'h3' ? {} : { station: 'tir' as const }) }));
   banc.setState({ party });
   const char: SceneEntity = { id: 'char', kind: 'personnage', vehicule: { id: 'affut-de-test' }, pos: { x: 10, y: 10 }, facing: 'E', crewIds: EQUIPE,
-    postes: [{ engin: { id: engin }, loaded: true, ammo: { [MUNITION]: 20 }, station: { id: 'tir' } }] };
+    postes: [{ engin: { id: engin }, loaded: true, munitions: { [MUNITION]: 20 }, station: { id: 'tir' } }] };
   const corps: [string, number, number][] = [['cible', 10, 3], ...gens];
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [60, 24], terrain: 'herbe', heroStart: { x: 3, y: 20 }, entities: [char, ...corps.map((x) => homme(...x))],

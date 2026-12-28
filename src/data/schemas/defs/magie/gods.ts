@@ -25,7 +25,7 @@ const doc = document(
     /** Ids de `groups.json` accordés au fidèle de ce culte — poussés par un Talent ou un Trait qui porte
      *  `grantSpecGroups` et dont la spécialisation nomme ce dieu (`groupesDe`). Absent = aucun Groupe. */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
-    title: z.string().optional(),
+    titre: z.string().optional(),
     /** DSLF 005 l.3 ; DSLF 016 l.31, l.37. */
     aspectDe: ref('god').optional(),
     blessings: refs('spell'),
@@ -49,7 +49,7 @@ const doc = document(
   },
   {
     grantGroups: { label: 'Groupes accordés' },
-    title: { label: 'Épithète', hint: 'Sous-titre affiché sous le nom du dieu' },
+    titre: { label: 'Épithète', hint: 'Sous-titre affiché sous le nom du dieu' },
     aspectDe: { label: 'Aspect de', hint: 'Dieu dont ce culte est un aspect : l’aspect porte ses Miracles, le dieu ses Bénédictions' },
     blessings: { label: 'Bénédictions', inverseCodex: { detail: 'Bénédiction' } },
     miracles: { label: 'Miracles', inverseCodex: { detail: 'Miracle' } },

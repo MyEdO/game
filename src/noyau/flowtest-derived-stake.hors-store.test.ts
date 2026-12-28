@@ -111,9 +111,9 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // `orientation` d'un profil de voyage (EDOC 08 l.27) : même raison — le foyer est le PROFIL, que l'enjeu authoré nomme ;
   // `etapeOrientation` (`travelPostes.ts`) le passe tel quel à `runFlow`.
   'profils-de-voyage.json': () => profilsDeVoyage.flatMap((p) => noeudsTestDe(p.orientation).map((n) => ({ entryId: p.id, stake: n.test.stake }))),
-  // `siForcee.prix` d'une séquelle de monte (EDOC 07 l.159) : le foyer est l'INCIDENT, que l'enjeu authoré nomme ;
+  // `siForcee.price` d'une séquelle de monte (EDOC 07 l.159) : le foyer est l'INCIDENT, que l'enjeu authoré nomme ;
   // `payerLePrixDuJour` (`journeeEnSelle.ts`) le passe tel quel à `routeTriggeredTest`.
-  'incidents-monture.json': () => catalogueNaval['incidents-monture.json'].entries.flatMap((i) => noeudsTestDe(i.mount?.siForcee?.prix).map((n) => ({ entryId: i.id, stake: n.test.stake }))),
+  'incidents-monture.json': () => catalogueNaval['incidents-monture.json'].entries.flatMap((i) => noeudsTestDe(i.mount?.siForcee?.price).map((n) => ({ entryId: i.id, stake: n.test.stake }))),
   // `epreuve` et `consequence` d'un temps d'Étape (EDOC 08 l.86 ; LSS 35 l.65 ; Lustria 83 l.56) : le foyer est le TEMPS, que
   // l'enjeu authoré nomme ; `etapeEpreuve` et `etapeSuiteDuTemps` (`travelPostes.ts`) les passent tels quels à `runFlow`.
   'weather.json': () => catalogueNaval['weather.json'].conditions.flatMap((c) => [c.epreuve, c.consequence].flatMap((f) => noeudsTestDe(f)).map((n) => ({ entryId: c.id, stake: n.test.stake }))),
@@ -141,7 +141,7 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // ZI 03 l.27 ; ZI 13 l.128 ; EERC 024 l.35-37) : `souffleDuType` les compose dans la manœuvre qui prend le Type pour argument, dont la
   // fiche est le foyer ; la porte dérive l'enjeu de la manœuvre, source de ses effets.
   'breath-types.json': () => (JSON.parse(readFileSync(fileURLToPath(new URL('../data/breath-types.json', import.meta.url)), 'utf8')) as TypeDeSouffleLu[])
-    .flatMap((ty) => [ty, ...(ty.variants ?? [])]).flatMap((t) => [t.effets, t.testDesDegats].flatMap((f) => [...noeudsTestDe(f), ...(f ? testsArmesPar(f) : [])]))
+    .flatMap((ty) => [ty, ...(ty.variants ?? [])]).flatMap((t) => [t.effects, t.testDesDegats].flatMap((f) => [...noeudsTestDe(f), ...(f ? testsArmesPar(f) : [])]))
     .map((n) => ({ entryId: 'souffle', stake: withDerivedStake(n.test, { kind: 'manoeuvre', id: 'souffle' }).stake })),
   // `flow` de l'offre d'un phénomène arcanique : la prise enjeue chacun de ses Tests au PHÉNOMÈNE (`avecLePorteurDeLOffre`). HEPG 44 l.195
   'arcane-phenomena.json': () => catalogueNaval['arcane-phenomena.json'].phenomena.flatMap((p) => (p.offres ?? []).flatMap((o) =>
@@ -168,7 +168,7 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
 
 /** Un Type de Souffle tel que son fichier l'écrit : ses Flows, à l'ancre et à chaque variante. */
 interface TypeDeSouffleLu {
-  effets?: Flow;
+  effects?: Flow;
   testDesDegats?: Flow;
   variants?: Omit<TypeDeSouffleLu, 'variants'>[];
 }
@@ -212,7 +212,7 @@ function noeudsTestDe(f: Flow | undefined): Extract<Flow, { kind: 'test' }>[] {
     case 'si': return [...noeudsTestDe(f.alors), ...noeudsTestDe(f.sinon)];
     case 'test': return [f, ...noeudsTestDe(f.reussite), ...noeudsTestDe(f.echec)];
     case 'choix': return f.options.flatMap((o) => noeudsTestDe(o.flow));
-    case 'repartition': return noeudsTestDe(f.effets);
+    case 'repartition': return noeudsTestDe(f.effects);
     case 'pourChaque':
     case 'repeter': return noeudsTestDe(f.faire);
     case 'quantite': return noeudsTestDe(f.puis);
@@ -327,8 +327,8 @@ describe('#1262 V2 L6d — TOUT `FlowTest` de la donnée dit ce qui se joue', ()
     for (const n of noeuds) {
       const kind = KIND_PAR_FICHIER[n.fichier];
       if (!kind) continue; // dit par le test précédent
-      // L'enjeu se mesure sur chaque nœud : la porte (`gate`, Groupes) se juge à `resoudreFlowTest`.
-      const { gate: _gate, onlyGroups: _seuls, exceptGroups: _sauf, ...ouvert } = n.ft;
+      // L'enjeu se mesure sur chaque nœud : la porte (`when`, Groupes) se juge à `resoudreFlowTest`.
+      const { when: _gate, onlyGroups: _seuls, exceptGroups: _sauf, ...ouvert } = n.ft;
       const ft = withDerivedStake(ouvert, { kind, id: n.entryId });
       const step = simpleTriggeredTestStep(hero(), ft, combatConditionCtx(hero(), kind === 'sort' ? { drDOption: 0, drDIncantation: 0 } : {}, LIEU_NU), BRANCHES, EMPTY_FLOW, () => false);
       if (!step?.stake) { muets.push(`${n.fichier}:${n.entryId} — étape sans enjeu`); continue; }

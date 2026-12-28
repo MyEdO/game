@@ -26,25 +26,25 @@ export const file = 'creatureTemplates.json';
 export const famille = 'entite';
 
 /** Les champs qu'une variante republie : le même gabarit imprimé par un livre de chaque cœur. CCF 06-13 ; TOS 17 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'maison', 'caracteristiques', 'competences', 'talents', 'dotations', 'sorts', 'options'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'maison', 'characteristics', 'skills', 'talents', 'dotations', 'spells', 'options'] as const;
 
 const doc = document(
   'creatureTemplates',
   famille,
   {
-    caracteristiques: z.partialRecord(charKeySchema, bonusSchema),
+    characteristics: z.partialRecord(charKeySchema, bonusSchema),
     /** EERC 027 l.17 */
     caracteristiquesFixees: z.partialRecord(charKeySchema, z.number().int().min(0)).optional(),
     moitie: moitieDeGabaritSchema.optional(),
     /** TT 10 l.179, l.193, l.205 */
-    mouvement: bonusSchema.optional(),
-    competences: competencesDeGabaritSchema.optional(),
+    movement: bonusSchema.optional(),
+    skills: competencesDeGabaritSchema.optional(),
     talents: listeSansCle(z.array(talentDeGabaritSchema)).optional(),
     /** TT 10 l.117-227 */
     ajouteTraits: listeSansCle(z.array(traitInstanceSchema)).optional(),
     retireTraits: traitsRetiresSchema.min(1).optional(),
     dotations: dotationsDeGabaritSchema.optional(),
-    sorts: sortsDeGabaritSchema.optional(),
+    spells: sortsDeGabaritSchema.optional(),
     /** TT 10 l.227 */
     sortsConnus: refs('spell', { min: 1 }).optional(),
     /** TT 03 l.425, l.443 */
@@ -60,14 +60,14 @@ const doc = document(
     requiert: idDe('gabaritDeCreature').optional(),
   },
   {
-    caracteristiques: { label: 'Caractéristiques', hint: 'Bonus ajouté à chaque Caractéristique de la créature de base' },
+    characteristics: { label: 'Caractéristiques', hint: 'Bonus ajouté à chaque Caractéristique de la créature de base' },
     caracteristiquesFixees: { label: 'Caractéristiques fixées', hint: 'Valeur que prend chaque Caractéristique, quels que soient le profil et ses bonus' },
-    competences: { label: 'Compétences', hint: 'Augmentations portées au bonus, sans baisser celles de la créature' },
+    skills: { label: 'Compétences', hint: 'Augmentations portées au bonus, sans baisser celles de la créature' },
     talents: { label: 'Talents', hint: 'Talents ajoutés, à leur rang' },
     retireTraits: { label: 'Traits retirés', hint: 'Traits ôtés à la créature de base' },
     dotations: { label: 'Dotations', hint: 'Objets ajoutés à la créature, portés' },
-    sorts: { label: 'Sorts', hint: 'Au plus ce nombre de sorts de Magie mineure et du Domaine' },
-    mouvement: { label: 'Mouvement', hint: 'Bonus ajouté au Mouvement de la créature de base' },
+    spells: { label: 'Sorts', hint: 'Au plus ce nombre de sorts de Magie mineure et du Domaine' },
+    movement: { label: 'Mouvement', hint: 'Bonus ajouté au Mouvement de la créature de base' },
     ajouteTraits: { label: 'Traits ajoutés', hint: 'Traits posés sur la créature ; un Trait qu’elle porte déjà prend les champs que le gabarit pose et garde les autres' },
     sortsConnus: { label: 'Sorts connus', hint: 'Sorts que le gabarit donne à la créature' },
     options: { label: 'Options', hint: 'Ce que l’auteur peut prendre en plus, option par option' },
@@ -86,16 +86,16 @@ const doc = document(
     variantes: VARIANT_RESOLVED_FIELDS,
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        type Options = readonly { id: string; dotations?: readonly unknown[]; competences?: readonly unknown[]; talents?: readonly unknown[]; ajouteTraits?: readonly unknown[]; monture?: unknown; requiert?: string }[];
-        const g = v as { id: string; caracteristiques: object; caracteristiquesFixees?: object; options?: Options; variants?: readonly { options?: Options }[] };
+        type Options = readonly { id: string; dotations?: readonly unknown[]; skills?: readonly unknown[]; talents?: readonly unknown[]; ajouteTraits?: readonly unknown[]; monture?: unknown; requiert?: string }[];
+        const g = v as { id: string; characteristics: object; caracteristiquesFixees?: object; options?: Options; variants?: readonly { options?: Options }[] };
         for (const k of Object.keys(g.caracteristiquesFixees ?? {})) {
-          if (k in g.caracteristiques) ctx.addIssue({ code: 'custom', path: ['caracteristiquesFixees', k], message: `creatureTemplates.json : « ${g.id} » fixe et augmente la même Caractéristique « ${k} ».` });
+          if (k in g.characteristics) ctx.addIssue({ code: 'custom', path: ['caracteristiquesFixees', k], message: `creatureTemplates.json : « ${g.id} » fixe et augmente la même Caractéristique « ${k} ».` });
         }
         const juger = (options: Options, chemin: (string | number)[]): void => {
           const ids = options.map((o) => o.id);
           for (const [i, o] of options.entries()) {
             if (ids.indexOf(o.id) !== i) ctx.addIssue({ code: 'custom', path: [...chemin, i, 'id'], message: `creatureTemplates.json : « ${g.id} » porte deux options « ${o.id} ».` });
-            if (!o.dotations?.length && !o.competences?.length && !o.talents?.length && !o.ajouteTraits?.length && !o.monture) ctx.addIssue({ code: 'custom', path: [...chemin, i], message: `creatureTemplates.json : l’option « ${o.id} » de « ${g.id} » n’ajoute rien.` });
+            if (!o.dotations?.length && !o.skills?.length && !o.talents?.length && !o.ajouteTraits?.length && !o.monture) ctx.addIssue({ code: 'custom', path: [...chemin, i], message: `creatureTemplates.json : l’option « ${o.id} » de « ${g.id} » n’ajoute rien.` });
             if (o.requiert !== undefined && (o.requiert === o.id || !ids.includes(o.requiert))) ctx.addIssue({ code: 'custom', path: [...chemin, i, 'requiert'], message: `creatureTemplates.json : l’option « ${o.id} » de « ${g.id} » requiert « ${o.requiert} », qui n’est aucune autre de ses options.` });
           }
         };

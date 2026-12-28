@@ -12,11 +12,11 @@ export const PESTE_DE_TEST = idDeFixtureSousCatalogue('maladie', 'peste-de-test'
 export const ABCES_DE_TEST = idDeFixtureSousCatalogue('symptome', 'abces-de-test', undefined, refs);
 
 const source = { book: 'core-rulebook-5e', page: 180 };
-const incubation = { dice: { n: 0, sides: 0, plus: 0 }, unit: 'days' } as const;
+const incubation = { dice: { n: 0, sides: 0, plus: 0 }, unite: 'days' } as const;
 const ENTREES = {
   'maladies.json': [
     { type: 'maladies', id: PLAIE_DE_TEST, label: 'Plaie de test', source, contractDifficulty: 'facile', incubation, duration: 'jusquAuTraitement', symptoms: [], traitement: 'complexe' },
-    { type: 'maladies', id: PESTE_DE_TEST, label: 'Peste de test', source, contractDifficulty: 'facile', incubation, duration: { dice: { n: 0, sides: 0, plus: 30 }, unit: 'days' }, symptoms: [{ symptomId: ABCES_DE_TEST }] },
+    { type: 'maladies', id: PESTE_DE_TEST, label: 'Peste de test', source, contractDifficulty: 'facile', incubation, duration: { dice: { n: 0, sides: 0, plus: 30 }, unite: 'days' }, symptoms: [{ symptom: ABCES_DE_TEST }] },
   ],
   'symptoms.json': [{
     type: 'symptoms', id: ABCES_DE_TEST, label: 'Abcès de test', source,

@@ -38,7 +38,7 @@ const source = { book: 'livre-de-base', page: 1 } as const;
 type Creature = NonNullable<LivreDeTest['creatures.json']>[number];
 type Trapping = NonNullable<LivreDeTest['trappings.json']>[number];
 const creature = (id: string, champs: Partial<Creature>): Creature => ({
-  id, type: 'creatures', label: `Bête ${id}`, title: null, folder: null, source,
+  id, type: 'creatures', label: `Bête ${id}`, titre: null, folder: null, source,
   char: { M: 4, 'capacite-de-combat': 25, force: 30, endurance: 30, initiative: 20, agilite: 30, 'force-mentale': 20, B: 12 },
   traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], ...champs,
 } as Creature);
@@ -58,8 +58,8 @@ const livre = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest({
   ...livre,
   'trappings.json': [...livre['trappings.json']!,
-    trapping(BARDE, { categorie: 'armor', subType: { id: 'mailles' }, loc: 'Corps', pa: 3, capabilities: { armureDeMonture: true } }),
-    trapping(PLAQUE, { categorie: 'armor', subType: { id: 'mailles' }, loc: 'Corps', pa: 2 }),
+    trapping(BARDE, { categorie: 'armor', subType: { id: 'mailles' }, localisation: 'Corps', pa: 3, capabilities: { armureDeMonture: true } }),
+    trapping(PLAQUE, { categorie: 'armor', subType: { id: 'mailles' }, localisation: 'Corps', pa: 2 }),
     trapping(TRAITS_DE_JET, { categorie: 'ammunition', subType: { id: 'arc' } }),
     trapping(LAME, { categorie: 'melee', subType: { id: 'base' }, damage: { plusBF: true, flat: 4 }, matiere: 'metal' }),
     trapping(BALLOT, {}),

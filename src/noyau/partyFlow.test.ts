@@ -102,7 +102,7 @@ describe('poserLApparence — apparence d’un objet', () => {
     poserLApparence(get, set, uid, 'hache_naine');
     expect(get().party[0].items![0].apparence).toBe('hache_naine');
     poserLApparence(get, set, uid, 'hache');
-    expect(get().party[0].items![0]).not.toHaveProperty('apparence');
+    expect(get().party[0].items![0]).not.toHaveProperty('appearance');
   });
 
   it('admet une variante et la propage à l’arme active', () => {
@@ -124,8 +124,8 @@ describe('poserLApparence — apparence d’un objet', () => {
     const { get, set } = makeHarness([hero], [], cat);
     poserLApparence(get, set, uid, 'hache_naine');
     poserLApparence(get, set, uid, 'epee');
-    expect(get().party[0].items![0]).not.toHaveProperty('apparence');
-    expect(activeWeapon(get().party[0], uid)).not.toHaveProperty('apparence');
+    expect(get().party[0].items![0]).not.toHaveProperty('appearance');
+    expect(activeWeapon(get().party[0], uid)).not.toHaveProperty('appearance');
     expect(formeResolue(activeWeapon(get().party[0], uid)!, cat)).toBe('epee');
   });
 

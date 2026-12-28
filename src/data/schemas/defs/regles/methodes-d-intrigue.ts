@@ -34,7 +34,7 @@ type Dire = (chemin: (string | number)[], message: string) => void;
 /** Les fautes de couverture des issues de `acte` : un DR entier, ou l'un des deux verdicts du DR 0, que lisent zéro ou
  *  plusieurs issues, pour une complexité et une tactique. HEPG 51 l.151-219 */
 function issuesDUnSeulTenant(acte: Acte, chemin: (string | number)[], { complexites, tactiques }: Methode, dire: Dire): void {
-  const bornes = acte.issues.flatMap(({ minSL, maxSL }) => [minSL ?? 0, maxSL ?? 0]);
+  const bornes = acte.issues.flatMap(({ drMin, drMax }) => [drMin ?? 0, drMax ?? 0]);
   const [bas, haut] = [Math.min(...bornes) - 1, Math.max(...bornes) + 1];
   const jets = Array.from({ length: haut - bas + 1 }, (_, i) => bas + i).flatMap((sl) => (sl === 0 ? [false, true] : [sl > 0]).map((reussi) => ({ sl, reussi })));
   for (const { id: complexite } of complexites) {

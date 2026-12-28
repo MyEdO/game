@@ -92,26 +92,26 @@ export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<Incant
   const { domaine, familier } = choix.rituel ?? {};
   const effects = dirige && domaine ? reecrireLesOps(dirige, (o) => {
     if (o.op === 'giveTrapping' && o.objet && !o.objet.spec) return { ...o, objet: { ...o.objet, spec: domaine } };
-    if (o.op === 'naitreLeFamilier' && familier?.creature) return { ...o, creation: { creature: { id: familier.creature }, domaine: { id: domaine }, traits: familier.traits } };
+    if (o.op === 'naitreLeFamilier' && familier?.creature) return { ...o, creation: { creature: { id: familier.creature }, domain: { id: domaine }, traits: familier.traits } };
     return o;
   }) : dirige;
   if (!options.length) return effects === e ? spell : { ...spell, effects };
-  const change: S = Object.assign({ ...spell, effects }, ...options.map((o) => o.sort));
+  const change: S = Object.assign({ ...spell, effects }, ...options.map((o) => o.valeursDuSort));
   const plus = <F extends Formula>(valeur: F, quoi: keyof NonNullable<OptionDuLancement['ajoute']>): F | { sum: (F | FormuleSansTirage)[] } => {
     const ajouts = options.flatMap((o) => o.ajoute?.[quoi] ?? []);
     return ajouts.length ? { sum: [valeur, ...ajouts] } : valeur;
   };
   const { target, duration } = change;
-  const auMur = options.some(({ ajoute }) => ajoute?.lengthMeters !== undefined || ajoute?.largeurM !== undefined || ajoute?.hauteurM !== undefined);
+  const auMur = options.some(({ ajoute }) => ajoute?.longueurM !== undefined || ajoute?.largeurM !== undefined || ajoute?.hauteurM !== undefined);
   return {
     ...change,
     ...(auMur && effects ? { effects: reecrireLesOps(effects, (o) => (o.op !== 'zone' || o.shape !== 'wall' ? o : {
-      ...o, lengthMeters: plus(garanti(o.lengthMeters, 'lengthMeters', 'longueur du mur'), 'lengthMeters'),
+      ...o, longueurM: plus(garanti(o.longueurM, 'longueurM', 'longueur du mur'), 'longueurM'),
       ...(o.largeurM === undefined ? {} : { largeurM: plus(o.largeurM, 'largeurM') }), ...(o.hauteurM ? { hauteurM: { ...o.hauteurM, metres: plus(o.hauteurM.metres, 'hauteurM') } } : {}),
     })) } : {}),
-    ...(target?.kind === 'area' ? { target: { ...target, meters: plus(target.meters, 'zone') } } : {}),
-    ...(target?.kind === 'count' ? { target: { ...target, n: plus(target.n, 'cibles') } } : {}),
-    ...(duration?.kind === 'rounds' || duration?.kind === 'clock' ? { duration: { ...duration, value: plus(duration.value, 'duree') } } : {}),
+    ...(target?.kind === 'area' ? { target: { ...target, metres: plus(target.metres, 'zone') } } : {}),
+    ...(target?.kind === 'count' ? { target: { ...target, n: plus(target.n, 'targets') } } : {}),
+    ...(duration?.kind === 'rounds' || duration?.kind === 'clock' ? { duration: { ...duration, value: plus(duration.value, 'duration') } } : {}),
     initiales: { range: spell.range, target: spell.target, duration: spell.duration },
     ...(options.some((o) => o.attribut) ? { attributs: options.flatMap((o) => o.attribut ?? []) } : {}),
   };
@@ -126,7 +126,7 @@ export function effectiveSpellOf(
 ): SortJoue | undefined {
   const imprime = entreeDe('spells', pc.spellId, cat);
   if (!imprime) return imprime;
-  const lu = lanceur ? auDomaineDuLancement(lanceur, pc.domaine ? { ...imprime, domainId: { id: pc.domaine } as SpellData['domainId'] } : imprime, cat) : imprime;
+  const lu = lanceur ? auDomaineDuLancement(lanceur, pc.domaine ? { ...imprime, domain: { id: pc.domaine } as SpellData['domain'] } : imprime, cat) : imprime;
   const { support } = pc;
   const cles = pc.optionsDeSurincantation;
   const joue: SortJoue = { ...choixDuLanceur(lu, pc, lanceur && cles?.length ? optionsPrises(optionsDuLancement(lanceur, lu, cat, pc.formeChoisie), cles).map((o) => sousSonEpreuve(o, pc.epreuvesDesOptions?.[o.cle])) : []), ...(pc.desDuSort ? { desDuSort: pc.desDuSort } : {}) };
@@ -134,7 +134,7 @@ export function effectiveSpellOf(
   if (support && !('grimoire' in support)) return { ...joue, lecture: support };
   const spell = support?.inscription ? sortInscrit(lu, support.uid) : joue;
   if (!support?.grimoire || spell.cn == null) return spell;
-  const subject = { id: spell.id, domainId: spell.domainId?.id, kind: spell.isRitual ? ('rituel' as const) : ('sort' as const) };
+  const subject = { id: spell.id, domain: spell.domain?.id, kind: spell.isRitual ? ('rituel' as const) : ('sort' as const) };
   const auGrimoire = (cn: number): number => effectiveCastingNumber(cn, subject, politiqueDIncantation('niDuGrimoire', cat));
   const reduit = spell.ritual?.reduced;
   return { ...spell, cn: auGrimoire(spell.cn), ...(spell.ritual && reduit ? { ritual: { ...spell.ritual, reduced: { ...reduit, cn: auGrimoire(reduit.cn) } } } : {}) };
@@ -142,7 +142,7 @@ export function effectiveSpellOf(
 
 /** L'option `o` une fois son Test tranché : les valeurs et les effets de sa réussite, ou ceux de son échec. HEPG 42 l.247 ; TOS 28 l.97 */
 const sousSonEpreuve = (o: OptionDuLancement, reussie: boolean | undefined): OptionDuLancement & { dAbord?: SpellData['effects'] } => (!o.epreuve || reussie === undefined ? o
-  : reussie ? { ...o, sort: { ...o.sort, ...o.epreuve.sort }, dAbord: o.epreuve.effects } : { ...o, dAbord: o.epreuve.echec });
+  : reussie ? { ...o, valeursDuSort: { ...o.valeursDuSort, ...o.epreuve.valeursDuSort }, dAbord: o.epreuve.effects } : { ...o, dAbord: o.epreuve.echec });
 
 /** La première option prise par l'incantation `pc` dont le Test reste à jeter. HEPG 42 l.95, l.247 */
 export function epreuveDue(pc: IncantationEnCours, caster: Combatant, cat: Catalogue): OptionDuLancement | undefined {

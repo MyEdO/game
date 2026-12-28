@@ -114,7 +114,7 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
     'profils-de-voyage.json': [...LIVRE_DES_PROFILS['profils-de-voyage.json'].map((p) => ({ ...p, ...(variante.duProfil ? { activites: variante.duProfil } : {}) })), LIVRE_DE_LA_CARTE.profil, LIVRE_DES_DEUX_SAISONS.profil],
     'trappings.json': [...fond['trappings.json'], LIVRE_DE_LA_CARTE.carte],
     regles: { ...fond.composition.regles, 'voyage-etapes': voyageParEtapes, 'voyage-etapes-km-par-etape': 50, 'voyage-etapes-supplementaires': false, 'voyage-etapes-groupe-lent': 1, 'voyage-attraper-froid': true, 'voyage-allures': true, 'voyage-etapes-duree': variante.dureeDEtape ?? false },
-    'books.json': [...fond['books.json'], { id: SOURCE.book, type: 'books', label: 'Le livre des Étapes', abbr: 'TEST', language: 'VF', folder: null }],
+    'books.json': [...fond['books.json'], { id: SOURCE.book, type: 'books', label: 'Le livre des Étapes', abbr: 'TEST', langue: 'VF', folder: null }],
     ...livreAugmente(fond, { ...LIVRE_DE_LA_BETE, 'montures.json': LIVRE_DE_LA_BETE['montures.json']!.map((m) => ({ ...m, m: 8 })) }),
     ...(variante.sansActivite ? { 'activities.json': fond['activities.json'].filter((a) => !a.contexts.includes('voyage')) } : {}),
     ...(variante.activites ? { 'activities.json': [...fond['activities.json'], ...variante.activites] } : {}),
@@ -122,7 +122,7 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
     'maladies.json': [...fond['maladies.json'], MALADIE_DE_TEST],
     'weather.json': {
       ...fond['weather.json'],
-      seasons: [
+      saisons: [
         ...saisonsDuCalendrierDeFixture(variante.meteos ?? [{ min: 1, max: null, weather: { id: 'pluie' } }], { n: 1, sides: 100 }),
         ...LIVRE_DES_DEUX_SAISONS.saisons,
       ],
@@ -438,7 +438,7 @@ describe('le Test d’Orientation au départ change le nombre d’Étapes ; EDOC
 
 describe('la Météo d’Étape se tire dans la saison du profil de voyage de la route ; EDOC 08 l.50, l.62-66, l.92 ; Lustria 83 l.21, l.25', () => {
   /** 8 h, le jour `day` du mois d'index `mois` de l'année de la campagne. */
-  const le = (mois: number, day: number) => fromDate({ year: toDate(campaignStart()).year, mois, day, hour: 8, minute: 0 });
+  const le = (mois: number, day: number) => fromDate({ annee: toDate(campaignStart()).annee, mois, jour: day, heure: 8, minute: 0 });
   /** L'étape de Météo de la première Étape, ouverte au départ. */
   const meteoOuverte = () => garanti(get().pendingCascade?.participants.find((st) => st.kind === 'etape-meteo')?.table, 'etape-meteo', 'Météo d’Étape ouverte');
 
@@ -475,7 +475,7 @@ describe('la Météo d’Étape se tire dans la saison du profil de voyage de la
     poser({ ...enEtapes(1), km: 20, modes: ['pied', 'diligence'] });
     reglerLaPartie('voyage-heure-de-depart', false);
     const cocher = { ...hilda(), skills: [{ id: 'conduite-d-attelage', advances: 40 }] } as Combatant;
-    banc.setState({ party: [cocher], gameTime: le(debut.month, debut.day) - 10 * 60 });
+    banc.setState({ party: [cocher], gameTime: le(debut.mois, debut.jour) - 10 * 60 });
     creditBourse(get, banc.setState, 'h', { gold: 500, silver: 0, brass: 0 });
     get().partirEnVoyage('r1', 'diligence', { allure: 'galop', cadence: 'jourParJour' });
     let tiree: string | undefined;
@@ -496,7 +496,7 @@ describe('la Météo d’Étape se tire dans la saison du profil de voyage de la
   for (const [{ debut }, nom, maladie] of [[CALENDRIER_DE_FIXTURE.hiver, 'au jour où s’ouvre l’hiver, saison froide', [MALADIE_DE_TEST.id]], [CALENDRIER_DE_FIXTURE.ete, 'au jour où s’ouvre l’été', []]] as const) {
     it(`Hilda rate son Exposition sous la Pluie ${nom} : ${maladie.length ? 'la maladie' : 'aucune maladie'}`, () => {
       poser(enEtapes(1));
-      banc.setState({ gameTime: le(debut.month, debut.day) });
+      banc.setState({ gameTime: le(debut.mois, debut.jour) });
       const jouees = relever();
       voyagerJusquALArrivee(rateLExposition);
       expect(compte(jouees, 'etapeExposition'), 'prémisse : un Test d’Exposition').toBe(1);
@@ -836,7 +836,7 @@ describe('ce que le temps d’une Étape change à ses Activités, ses voyageurs
 
   describe('un temps qui effraie les bêtes d’un Trait : le Test de chaque cavalier, sinon la bête s’enfuit ; Lustria 83 l.56 ; EDOC 08 l.233', () => {
     const effraie = (trait: Id<'trait'>): Variante['pluie'] => ({ consequence: {
-      kind: 'test', test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire', chacun: 'pourSoi', gate: { kind: 'beteAuTrait', trait: { id: trait } } },
+      kind: 'test', test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire', chacun: 'pourSoi', when: { kind: 'beteAuTrait', trait: { id: trait } } },
       reussite: { kind: 'sequence', etapes: [] },
       echec: { kind: 'sequence', etapes: [
         { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'montureEnFuite', auTrait: { id: 'dresse-monture' } }] } },

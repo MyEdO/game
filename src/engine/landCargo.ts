@@ -77,16 +77,16 @@ export function hasCommerce(place: LandMarketProfile, cat: Catalogue = catalogue
 }
 
 /** Le barème d'une recherche : ce que vaut chaque point de Taille et de Richesse, et ce qu'ajoute le Commerce en Produits. */
-interface BaremeDeRecherche { multiplicateur: number; bonusDeCommerce: number }
+interface BaremeDeRecherche { facteur: number; bonusDeCommerce: number }
 
 /** % de CHANCE qu'une recherche aboutisse à ce Lieu au barème `bareme` : (Taille + Richesse) × multiplicateur, plus le bonus
  *  de Commerce ; à défaut du barème, celui d'un marchand ayant une cargaison à vendre. PUR. MSRC 13 l.24-26 ;
  *  Salzenmund 71 l.43, l.57 */
 export function availabilityPct(
   place: LandMarketProfile, cat: Catalogue = catalogueDuProcessus(),
-  bareme: BaremeDeRecherche = { multiplicateur: cat['land-cargo.json'].achat.multiplicateurDeDisponibilite, bonusDeCommerce: 0 },
+  bareme: BaremeDeRecherche = { facteur: cat['land-cargo.json'].achat.multiplicateurDeDisponibilite, bonusDeCommerce: 0 },
 ): number {
-  return (place.taille + place.richesse) * bareme.multiplicateur + (hasCommerce(place, cat) ? bareme.bonusDeCommerce : 0);
+  return (place.taille + place.richesse) * bareme.facteur + (hasCommerce(place, cat) ? bareme.bonusDeCommerce : 0);
 }
 
 const roundUpToTens = (n: number): number => Math.ceil(n / 10) * 10;
@@ -229,7 +229,7 @@ export function rangeeDeRumeur<T extends TableDeRumeurs>(id: string, table: T, c
 /** Les biens que la rangée `rangee` annonce dans le sens `sens` ; `undefined` si elle n'en dit rien. PUR. */
 export function biensDeLaRumeur(rangee: RangeeDeRumeur, sens: SensDeRumeur): readonly string[] | undefined {
   if ('biens' in rangee) return sens === 'demande' ? rangee.biens : undefined;
-  return sens === 'demande' ? rangee.demande : rangee.offre?.cargaisons.map((c) => c.cargaison.id);
+  return sens === 'demande' ? rangee.demande : rangee.offre?.cargaisons.map((c) => c.cargo.id);
 }
 
 /** Le multiplicateur du prix de base que paie l'acheteur d'une rumeur de chaque table. MSRC 13 l.180 ; Salzenmund 71 l.81 */

@@ -433,7 +433,7 @@ describe('L’Alvatafl — les camps asymétriques et la victoire au Critique (l
   }
 
   it('la donnée porte les deux camps : 48 pièces naines, 12 elfes, et leurs conversions', () => {
-    expect(ALVATAFL.sides!.map((s) => [s.id, s.pieces, s.div, s.mult])).toEqual([
+    expect(ALVATAFL.sides!.map((s) => [s.id, s.pieces, s.div, s.facteur])).toEqual([
       ['nain', 48, 4, 1], // « Le total obtenu par le joueur nain est divisé par quatre »
       ['elfe', 12, 1, 4], // « le nombre obtenu sur le dé des unités, multiplié par quatre »
     ]);

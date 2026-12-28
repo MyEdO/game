@@ -75,16 +75,16 @@ const CATALOGUE = catalogueDeTest({
   ],
   'spells.json': [
     {
-      id: 'cauteriser', type: 'spells', label: 'Trait de feu', family: 'arcane', domainId: { id: 'feu' },
+      id: 'cauteriser', type: 'spells', label: 'Trait de feu', famille: 'arcane', domain: { id: 'feu' },
       ecole: '', subType: null, cn: null, range: null, target: null, duration: null, desc: '', source: SOURCE,
     },
     {
-      id: 'drain', type: 'spells', label: 'Drain', family: 'mineure', missile: true,
+      id: 'drain', type: 'spells', label: 'Drain', famille: 'mineure', missile: true,
       ecole: 'Magie mineure', subType: null, cn: 0, range: { kind: 'touch' }, target: { kind: 'count', n: 1 },
       duration: { kind: 'instant' }, desc: '', source: SOURCE,
     },
     {
-      id: 'benediction-de-bataille', type: 'spells', label: 'Bénédiction', family: 'beni',
+      id: 'benediction-de-bataille', type: 'spells', label: 'Bénédiction', famille: 'beni',
       ecole: '', subType: null, cn: null, range: null, target: null, duration: null, desc: '', source: SOURCE,
     },
   ],

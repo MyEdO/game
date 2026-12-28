@@ -44,7 +44,7 @@ const CHAR = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endur
 /** Une table de fixture d'id `id` : chaque rangée de `ids`, ou sans id, sur deux faces de son dé. */
 const table = (id: string, ids: readonly (string | undefined)[], enjeu = true): Table => ({
   id: idDeFixtureSousCatalogue('table', id, undefined, VIDE), type: 'tables', kind: 'tiree', label: `Table ${id}`, source, die: { n: 1, sides: ids.length * 2 },
-  ...(enjeu ? { enjeu: { key: { dataset: 'flux', kind: 'tirage-de-generateur' } } } : {}),
+  ...(enjeu ? { stake: { key: { dataset: 'flux', kind: 'tirage-de-generateur' } } } : {}),
   entries: ids.map((rangee, i) => ({ ...(rangee === undefined ? {} : { id: rangee }), label: `Rangée ${i}`, min: i * 2 + 1, max: i * 2 + 2, ops: [] })),
 });
 /** Un Tableau de races de fixture d'id `id` : chaque espèce de `especes` sur une face de son dé. */
@@ -60,12 +60,12 @@ const especeDeFixture = (id: typeof ESPECE, refCareer: typeof COLONNE, profilSta
   skills: [], talents: [], source, grantGroups: [], ...(profilStandard ? { profilStandard: { id: profilStandard } } : {}),
 });
 const profilDeFixture = (id: typeof PROFIL): NonNullable<LivreDeTest['creatures.json']>[number] => ({
-  id, type: 'creatures', label: id, title: null, folder: null, source, appearance: { species: ESPECE },
+  id, type: 'creatures', label: id, titre: null, folder: null, source, appearance: { species: ESPECE },
   char: { M: 4, ...CHAR, B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [],
 });
 const niveauxDe = (id: typeof CARRIERE, sourceDuNiveau: typeof source): NonNullable<LivreDeTest['careerLevels.json']>[number][] => [1, 2, 3, 4].map((level) => ({
-  id: `${id}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, career: { id }, level, skills: [], gain: { id: 'charme' }, talents: [], trappings: [],
-  characteristics: ['force'], status: { tier: 'bronze', standing: level }, source: sourceDuNiveau,
+  id: `${id}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, carriere: { id }, niveau: level, skills: [], gain: { id: 'charme' }, talents: [], trappings: [],
+  characteristics: ['force'], statut: { tier: 'bronze', standing: level }, source: sourceDuNiveau,
 }));
 
 export const LIVRE_DU_GENERATEUR: Omit<LivreDeTest, 'regles'> = {
@@ -122,8 +122,8 @@ export const PNJ = {
   ...enveloppe, id: idDeFixtureSousCatalogue('generateur', 'pnj-de-fixture', undefined, VIDE), label: 'PNJ de fixture',
   etapes: [ETAPES.espece, ETAPES.carriere, lieu],
   sortie: {
-    genre: 'pnj' as const, espece: { id: 'espece' }, carriere: { id: 'carriere' },
-    niveau: { etape: { id: 'lieu' }, parRangee: { ville: 1, foret: 4 } }, sexe: { etape: { id: 'lieu' }, parRangee: { ville: 'M' as const, foret: 'F' as const } },
+    genre: 'pnj' as const, race: { id: 'espece' }, carriere: { id: 'carriere' },
+    niveau: { etape: { id: 'lieu' }, parRangee: { ville: 1, foret: 4 } }, sex: { etape: { id: 'lieu' }, parRangee: { ville: 'M' as const, foret: 'F' as const } },
   },
 } satisfies Generateur;
 
@@ -131,7 +131,7 @@ export const PNJ_A_CARACTERE = {
   ...PNJ, id: idDeFixtureSousCatalogue('generateur', 'pnj-a-caractere-de-fixture', undefined, VIDE), label: 'PNJ à caractère de fixture',
   etapes: [...PNJ.etapes, temoin, endroit], sortie: { ...PNJ.sortie, vues: ['temoin'] },
 } satisfies Generateur;
-const SOUS_REGLE = { genre: 'heros' as const, regle: { id: 'tables-de-personnage' as const } };
+const SOUS_REGLE = { genre: 'heros' as const, rule: { id: 'tables-de-personnage' as const } };
 export const CARACTERE = {
   ...enveloppe, id: idDeFixtureSousCatalogue('generateur', 'caractere-de-fixture', undefined, VIDE), label: 'Caractère de fixture',
   etapes: [temoin], sortie: SOUS_REGLE,
@@ -146,14 +146,14 @@ const selon = (etape: string, tables: Readonly<Record<string, string>>) =>
 /** L'offre de fixture `id`, au prix de `brass` sous, sans prix quand il manque. */
 const offre = (id: string, brass?: number) => ({
   id, label: `Offre ${id}`, flow: { kind: 'effet' as const, effet: { type: 'ouvrirLEtablissement' as const, ecran: 'rumeurs' as const } },
-  ...(brass === undefined ? {} : { prix: { montant: { brass }, payeur: 'groupe' as const } }),
+  ...(brass === undefined ? {} : { price: { montant: { brass }, payeur: 'groupe' as const } }),
 });
-const couchage = (id: 'commune' | 'chambre', brass: number) => ({ id, prix: { brass }, source });
+const couchage = (id: 'commune' | 'chambre', brass: number) => ({ id, price: { brass }, source });
 
 /** Les apports de `TAVERNE`, par leur étape. */
 export const APPORTS = {
   situation: { etape: { id: 'situation' }, parRangee: { relais: { offres: ['ragot'], prixPct: 25 } } },
-  rang: { etape: { id: 'rang' }, parRangee: { bronze: { rest: { quality: 'pietre' as const } }, argent: { rest: { quality: 'normale' as const } } } },
+  rang: { etape: { id: 'rang' }, parRangee: { bronze: { rest: { qualiteDuRepos: 'pietre' as const } }, argent: { rest: { qualiteDuRepos: 'normale' as const } } } },
   plat: {
     etape: { id: 'plat' },
     parRangee: { ragout: { offres: ['ragout'] }, 'ragout-et-second': { offres: ['ragout'] }, roti: { offres: ['roti'] }, 'roti-et-second': { offres: ['roti'] } },

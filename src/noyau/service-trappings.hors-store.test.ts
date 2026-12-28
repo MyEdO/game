@@ -26,7 +26,7 @@ const hero = (): Combatant =>
 const sceneWithTaverniere = () => {
   const sc = emptyScene('scene-test', 4, 4);
   sc.id = 'm';
-  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'taverniere' }, settlement: 'village' } });
+  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'taverniere' }, settlement: 'village' } });
   return sc;
 };
 

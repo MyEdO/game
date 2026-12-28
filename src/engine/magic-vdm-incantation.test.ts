@@ -63,7 +63,7 @@ describe('Projectile magique — Dégâts (`VDM 02 l.68`, folio 20)', () => {
 
 describe('Incantation Critique — « Puissance totale » (`VDM 02 l.55`, folio 20)', () => {
   const lanceur = mk(); // BI 4, BFM 4
-  const ARCANE = { label: 'Sort', ecole: 'Magie des Arcanes', family: 'arcane', cn: 4 } as const;
+  const ARCANE = { label: 'Sort', ecole: 'Magie des Arcanes', famille: 'arcane', cn: 4 } as const;
 
   it('le Sort est lancé, le DR est INCHANGÉ, le NI tombe (`LDB 46 l.31` ; `VDM 02 l.55`)', () => {
     expect(applyFullPower({ ...crit(false, 1), niRequired: 4 })).toEqual({ ...crit(false, 1), cast: true, puissanceTotale: true, niRequired: undefined });
@@ -137,7 +137,7 @@ describe('Magie environnementale au catalogue du lanceur', () => {
     const catActif = catalogueDeLaJonction({ 'magie-vdm-environnementale': true });
     const catSansLieu = catalogueDeTest({ ...LIVRE_D_INCANTATION, regles: { 'magie-vdm-environnementale': true } });
     const mage = mk({ skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }] });
-    const sort = { label: 'Incantation témoin', ecole: 'Magie des Arcanes', family: 'arcane', cn: 1 } as const;
+    const sort = { label: 'Incantation témoin', ecole: 'Magie des Arcanes', famille: 'arcane', cn: 1 } as const;
     const env = { phenomena: [{ id }] };
     const incante = (cat: typeof catActif) =>
       resolveCasting(mage, sort, d100(desEnSuite([20])), undefined, undefined, undefined, undefined, env, undefined, cat);

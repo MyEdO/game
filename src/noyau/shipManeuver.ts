@@ -111,7 +111,7 @@ export interface ManeuverResult extends ShipManeuverOutcome {
 
 /** Paramètres de Manœuvre d'un navire, lus en DONNÉE (facette `ship` de `vehicles.json` + Traits/Améliorations
  *  + répartition des pièces). PUR — `M`/`Man`/`extraDR` EFFECTIFS (Lissage, Peu maniable, déséquilibre des bords).
- *  `extraDR` NE PORTE PAS le `skillDRBonus` ciblé `testType:"manoeuvre"` (#221) — SOURCE UNIQUE de son addition :
+ *  `extraDR` NE PORTE PAS le `skillDRBonus` ciblé `crewTestType:"manoeuvre"` (#221) — SOURCE UNIQUE de son addition :
  *  `rangeesDEquipage` (`bandeDEquipage.ts`) pour le Test d'équipage, `deriveManeuver` pour le
  *  barreur seul. */
 export interface ManeuverParams {
@@ -139,7 +139,7 @@ export function shipManeuverParams(ship: Combatant, voie: string | undefined, ca
   const overload = contenance ? cargoOverload(ship.cargoEnc ?? 0, contenance, procedure, cat) : null;
   // « Lissage » → op `moveMod` (M +1, l.293) ; « Peu maniable » → op `skillDRBonus` (Voile/Ramer, −1/niveau,
   // l.173, DISTINCT du Man) — lus en GameOp (`naval-traits.json`, langue unique) sur Traits+Améliorations.
-  // #221 : op `skillDRBonus` ciblée par `testType` (ex. « manoeuvre ») — agnostique de skillId, cumulée.
+  // #221 : op `skillDRBonus` ciblée par `crewTestType` (ex. « manoeuvre ») — agnostique de skillId, cumulée.
   // « Coque de course » → op `moveScale` (2×M, MSRC 12 l.27) : facteur MULTIPLICATIF appliqué APRÈS les
   // `moveMod` additifs (ordre canonique d'`effectiveMovement`). Le M de VOYAGE (route.speed/travelSpeed) suit un
   // autre modèle et n'en dépend pas — le 2× ne joue qu'ici, où le M du navire pilote la manœuvre tactique.

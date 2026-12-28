@@ -69,7 +69,7 @@ const PLAIES = 'de-plaies-atroces';
 const TAILLE = 'atelier-a-la-taille';
 
 const possession = (id: string, champs: object) => ({ id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null, qualities: [], price: { gold: 0, silver: 0, brass: 80 }, availability: 'commune', source, ...champs });
-const niveau = (apporte?: object) => ({ cout: { montant: { brass: COUT }, payeur: 'heros' }, credit: { minimum: 120, interet: 60 }, source, ...(apporte ? { apporte } : {}) });
+const niveau = (apporte?: object) => ({ price: { montant: { brass: COUT }, payeur: 'heros' }, credit: { minimum: 120, interet: 60 }, source, ...(apporte ? { apporte } : {}) });
 const CAT = catalogueAvec({
   'trappings.json': [
     possession(OUTILS, { outillage: { role: 'outils', metiers: ['forgeron'] } }),
@@ -88,7 +88,7 @@ const CAT = catalogueAvec({
     {
       id: ENTREPRISE, type: 'lieux-services', label: 'Atelier d’Entreprise de fixture', creanciers: [PRETEUR], niveaux: [
         niveau({
-          atelier: { competences: ['art', 'metier'], mod: 20, materiauxOfferts: ['metier'] },
+          atelier: { skills: ['art', 'metier'], mod: 20, materiauxOfferts: ['metier'] },
           sources: [{ id: SOURCE, label: 'Source de fixture', tests: [{ skill: { id: 'metier' } }, { skill: { id: 'charme' } }], statut: { tier: 'argent', standing: 2 } }],
         }),
         niveau(),
@@ -195,7 +195,7 @@ describe('la gravure à l’atelier d’autrui doit une Faveur Mineure (DPG 33 l
   const [GRAVER, DECOUPE] = ['graver-une-rune', 'rune-de-decoupe'] as const;
   /** Un graveur outillé qui connaît Découpe, une épée au sac et les objets `items`. */
   const graveur = (...items: string[]) => heros(A, [FORGERON, su('forgeage-de-runes', undefined, 20)], [objet(OUTILS), objet('epee'), ...items.map(objet)], { species: 'nains', talents: [{ talentId: 'magie-des-runes', spec: DECOUPE, times: 1 }] });
-  const dues = (banc: Banc) => (banc.getState().favors ?? []).map((f) => [f.heroId, f.sens, f.level]);
+  const dues = (banc: Banc) => (banc.getState().favors ?? []).map((f) => [f.heroId, f.sens, f.niveau]);
   const prix = (banc: Banc) => [...COUTS_DE_L_INTERLUDE.pratiquer!(banc.getState(), A)];
   const graver = (banc: Banc) => pratiquer(banc.getState, A, GRAVER, { itemUid: lui(banc).items!.find((i) => i.trappingId === 'epee')!.uid, qualites: [DECOUPE] });
   const seances = (banc: Banc, ...sls: number[]) => sls.forEach((sl) => {

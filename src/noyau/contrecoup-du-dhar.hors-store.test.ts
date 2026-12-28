@@ -21,11 +21,11 @@ import { incantationEnCours } from './etapeDIncantation';
 
 const DE = { talents: 'talent-du-noir', phenomene: 'lieu-du-neuf' };
 /** Le Domaine A est le Vent noir ; le Domaine B se focalise par lui ; le Domaine C n'a rien de lui. */
-const DOMAINE_C = { ...DOMAINE_A, id: 'domaine-c-de-test', label: 'Domaine Vent C', wind: 'Vent C' };
-const SORT_C = { ...SORT_A, id: 'sort-c-de-test', label: 'Sort C', domainId: { id: DOMAINE_C.id } as never };
+const DOMAINE_C = { ...DOMAINE_A, id: 'domaine-c-de-test', label: 'Domaine Vent C', ventDeMagie: 'Vent C' };
+const SORT_C = { ...SORT_A, id: 'sort-c-de-test', label: 'Sort C', domain: { id: DOMAINE_C.id } as never };
 const NOIR_5E = {
   toutesMajeuresSauf: ['diction-instinctive'], composantSansEffet: true,
-  chiffres: [{ quand: { unites: 8 }, ops: [{ op: 'corruption', amount: 1 }], imparfaite: 'majeure' }],
+  chiffres: [{ resultat: { unites: 8 }, ops: [{ op: 'corruption', amount: 1 }], imparfaite: 'majeure' }],
 } as const;
 
 let fond: Catalogue;
@@ -44,7 +44,7 @@ function catalogue(coeur: '4e' | '5e' = '4e'): Catalogue {
       ...livre['arcane-phenomena.json']!,
       phenomena: [...livre['arcane-phenomena.json']!.phenomena, {
         id: DE.phenomene, label: 'Lieu du neuf', kind: 'site', source: { book: 'livre-de-base', page: 1 }, desc: 'Lieu de test.',
-        chiffres: [{ quand: { contient: 9 }, imparfaite: 'mineure', ops: [{ op: 'grantTalent', talent: { id: 'empreint-de-magie' }, durationRounds: 1 }] }],
+        chiffres: [{ resultat: { contient: 9 }, imparfaite: 'mineure', ops: [{ op: 'grantTalent', talent: { id: 'empreint-de-magie' }, durationRounds: 1 }] }],
       }],
     } as never,
   });

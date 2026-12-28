@@ -81,13 +81,13 @@ export function poserLObjectif(get: Get, set: SetFn, objectif: Objective): void 
   }));
   const s = get();
   s.ecrireAuJournal(entreeDePiste({
-    genre: 'objectif', issue: 'pose', objectif: { id: objectif.id, nom: objectif.titre ?? objectif.text },
+    genre: 'objectif', issue: 'pose', objectif: { id: objectif.id, nom: objectif.titre ?? objectif.texte },
     ...(objectif.porteur ? { porteur: designeLePorteur(s, objectif.porteur) } : {}),
   }), idDuPorteur(objectif.porteur));
 }
 
 /** Pose à `porteur` (absent : la partie) les étapes de l'Ambition `ambition` qu'il n'a pas franchies
- *  (`Jeu.etapesFranchies`), toutes d'un coup, la première au sommet de la pile : chacune se solde par son `quand`, sinon à la déclaration du joueur
+ *  (`Jeu.etapesFranchies`), toutes d'un coup, la première au sommet de la pile : chacune se solde par son `when`, sinon à la déclaration du joueur
  *  (`declarerLEtape`) ou d'un Effet. Une
  *  étape n'a qu'une phrase, son titre et son texte. L'Effet `poserAmbition` et le geste `fixerLAmbition`.
  *  MyEdO/game#7019 ; MyEdO/game#7024 ; MyEdO/game#7315 */
@@ -95,7 +95,7 @@ export function poserLesEtapes(get: Get, set: SetFn, ambition: Ambition, porteur
   const franchies = get().etapesFranchies;
   for (const etape of ambition.etapes.filter((e) => !franchies.some((f) => memeCleDObjectif(f, { id: e.id, porteur }))).reverse()) {
     const texte = garanti(etape.desc, etape.id, 'texte de l’étape matérialisé');
-    poserLObjectif(get, set, { id: etape.id, titre: texte, text: texte, ...(etape.quand ? { quand: structuredClone(etape.quand) } : {}), ...(porteur ? { porteur } : {}) });
+    poserLObjectif(get, set, { id: etape.id, titre: texte, texte: texte, ...(etape.when ? { when: structuredClone(etape.when) } : {}), ...(porteur ? { porteur } : {}) });
   }
 }
 
@@ -183,8 +183,8 @@ export function annoncerLesContrats(get: Get, set: SetFn): void {
 
 /** La Cible de l'Ambition `ambition` au contexte `cc` de son porteur : celle du dernier de ses `heritiers` dont le `quand` est
  *  vrai, sinon la sienne. DPG 22 l.53 */
-const cibleEnCours = ({ cible, heritiers = [] }: Pick<Ambition, 'cible' | 'heritiers'>, cc: ConditionCtx | undefined, cat: Catalogue): Ambition['cible'] =>
-  heritiers.reduce((c, h) => (cc && evalCondition(h.quand, cc, cat) ? h.cible : c), cible);
+const cibleEnCours = ({ target: cible, heritiers = [] }: Pick<Ambition, 'target' | 'heritiers'>, cc: ConditionCtx | undefined, cat: Catalogue): Ambition['target'] =>
+  heritiers.reduce((c, h) => (cc && evalCondition(h.when, cc, cat) ? h.target : c), cible);
 
 /** Ce qu'une Ambition fait tenir : un Trait psychologique envers sa Cible, ou un Trait de la fiche, sans Cible. */
 type TraitDAmbition = { psy: PsychTrait & { cible: CiblePsy } } | { fiche: TraitInstance };

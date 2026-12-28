@@ -131,7 +131,7 @@ type OffreAPrix = ActionOfferte & { prix?: PrixResolu };
 /** Les offres de `ent` (`actionsDe`) sur l'état `s`, chaque action authorée payante avec son prix résolu. */
 const offresDe = (s: JeuDExploration, scene: Scene, ent: SceneEntity): OffreAPrix[] =>
   actionsDe(scene, ent, s, catalogueDu(s)).map((o) => {
-    const prix = o.origine === 'authoree' ? ent.usable?.actions?.find((a) => a.id === o.id)?.prix : undefined;
+    const prix = o.origine === 'authoree' ? ent.usable?.actions?.find((a) => a.id === o.id)?.price : undefined;
     return prix ? { ...o, prix: prixHorsChoix(s, prix) } : o;
   });
 
@@ -141,7 +141,7 @@ const estLoffreDeCommerce = (offre: ActionOfferte | undefined): boolean =>
 /** La conversation de `ent` ouvre-t-elle son commerce (Effet `openMerchant`) ? MyEdO/game#7827 */
 const vendEnParlant = (scene: Scene, ent: SceneEntity): boolean =>
   !!(ent.dialogueId && dialoguesDeLaScene(scene).get(ent.dialogueId.id))?.nodes.some((n) =>
-    n.choices.some((c) => c.flow && flowEffects(c.flow).some((e) => e.type === 'openMerchant' && e.entityId.id === ent.id)));
+    n.choix.some((c) => c.flow && flowEffects(c.flow).some((e) => e.type === 'openMerchant' && e.entityId.id === ent.id)));
 
 /** Les offres de `ent` que son clic sert : son commerce y manque quand sa conversation l'ouvre. */
 const offresServies = (s: JeuDExploration, scene: Scene, ent: SceneEntity): OffreAPrix[] => {
@@ -229,16 +229,16 @@ function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: stri
 
 /** Ce que le cœur de l'offre lit d'une offre : son accès réservé, son prix, le sens de son Marchandage et son temps,
  *  celui de l'offre ou celui de l'entrée d'offre d'interlude (`tempsDActiviteSchema`), qui n'avance aucune minute. */
-type OffrePrise = Pick<OffreDEtablissement, 'when' | 'refus' | 'prix' | 'negoce' | 'prendLeTour'> & { temps?: OffreDEtablissement['temps'] | TempsDActivite };
+type OffrePrise = Pick<OffreDEtablissement, 'when' | 'refus' | 'price' | 'negoce' | 'prendLeTour'> & { temps?: OffreDEtablissement['temps'] | TempsDActivite };
 
 /** L'offre `offre` et son Flow `flow` à la variation signée `pct` du Marchandage (`variationDuNegoce`) : le prix d'un
  *  achat, ou chaque `money` positif du Flow d'une vente (`montantAuPct`) ; une offre sans `negoce`, telle
  *  quelle. Immuable. PUR. Lustria 86 l.40 ; LDB 59 l.43 */
 export function offreAuNegoce<O extends OffrePrise>(offre: O, flow: Flow, pct: number): { offre: O; flow: Flow } {
   if (offre.negoce === 'achat') {
-    const prix = garanti(offre.prix, 'achat', 'prix de l’achat marchandé');
+    const prix = garanti(offre.price, 'achat', 'prix de l’achat marchandé');
     const brass = garanti(typeof prix.montant.brass === 'number' ? prix.montant.brass : undefined, 'achat', 'montant littéral de l’achat marchandé');
-    return { offre: { ...offre, prix: { ...prix, montant: { brass: montantAuPct(brass, pct) } } }, flow };
+    return { offre: { ...offre, price: { ...prix, montant: { brass: montantAuPct(brass, pct) } } }, flow };
   }
   if (offre.negoce !== 'vente') return { offre, flow };
   return {
@@ -260,7 +260,7 @@ export function refusDeLOffre(s: JeuDExploration, offre: OffrePrise, flow: Flow,
   const cat = catalogueDu(s);
   return refusDAccesDuPreneur(s, offre, preneur)
     ?? (preneur ? refusDuPreneur(preneur, flow, conditionCtxDe(s).monde?.trajet?.savoirs ?? [], cat) : null)
-    ?? refusDOuvrirLeFlow(s, flow, preneur?.id) ?? (offre.prix ? refusDuPrix(s, prixHorsChoix(s, offre.prix, preneur?.id)) : null);
+    ?? refusDOuvrirLeFlow(s, flow, preneur?.id) ?? (offre.price ? refusDuPrix(s, prixHorsChoix(s, offre.price, preneur?.id)) : null);
 }
 
 /** Le refus de l'accès réservé `acces` (`refusDAcces`) sur l'état `s`, jugé sur le `preneur` seul quand il est donné,
@@ -324,9 +324,9 @@ export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: num
     : compagnie === undefined ? undefined : membresDeLaCotisation(get(), { compagnie }).find((h) => !h.dead);
   const refus: RaisonDuRefus | null = prise.debits
     ? (payWithAllocation(get, set, { debits: fromBrassParCle(prise.debits), motif: 'service' }) ? null : { motif: 'apportsHorsBourse' })
-    : offre.prix ? payerLePrix(get, set, prixHorsChoix(get(), offre.prix, acteur?.id), { libelle: dataLabel(nom ?? libelle) }) : null;
+    : offre.price ? payerLePrix(get, set, prixHorsChoix(get(), offre.price, acteur?.id), { libelle: dataLabel(nom ?? libelle) }) : null;
   if (refus) return void refuserGeste(get, set, refus);
-  const ouvreUneFenetre = !acteur && !offre.prix && flow.kind === 'effet' && flow.effet.type === 'ouvrirLEtablissement';
+  const ouvreUneFenetre = !acteur && !offre.price && flow.kind === 'effet' && flow.effet.type === 'ouvrirLEtablissement';
   if (!ouvreUneFenetre) get().ecrireAuJournal(entreeDeGeste(acteur ? { id: acteur.id, nom: nomDe(acteur) } : null, {
     verbe: 'accepterLOffre', offre: dataLabel(libelle), ...(nom ? { lieu: dataLabel(nom) } : {}),
   }));

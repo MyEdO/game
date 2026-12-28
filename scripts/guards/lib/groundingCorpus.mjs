@@ -194,7 +194,7 @@ export const GROUNDING_CASES = [
       const fondateur = sectionSlice(text, CAS_FONDATEUR_HEADING);
       if (fondateur == null) return false;
       if (!/`src\/engine\/trappingChoices\.ts:\d+`/.test(fondateur)) return false;
-      if (!/`src\/engine\/items\.ts:\d+`/.test(fondateur)) return false;
+      if (!/`src\/engine\/items\/gabarit\.ts:\d+`/.test(fondateur)) return false;
       return /trappingRefLabel[\s\S]{0,80}ne lit PAS `ref\.spec`[\s\S]{0,60}`refLabel`/.test(fondateur);
     },
     // Fait retomber la ligne `spec` de la section `TrappingRef` à « 0 — JAMAIS LU » (comme les 16

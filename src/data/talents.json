@@ -752,7 +752,7 @@
       "page": 186
     },
     "aura": {
-      "rangeMeters": 4,
+      "rangeM": 4,
       "affects": "maitre",
       "passive": [
         {
@@ -1674,7 +1674,7 @@
             "mouvementPar": {
               "id": "chevaucher"
             },
-            "mouvement": 1
+            "movement": 1
           },
           "dirigeSansAction": true
         }
@@ -1787,8 +1787,8 @@
       "degatsEnPlus": [
         {
           "canal": "melee",
-          "quand": "charge",
-          "degats": 1
+          "circonstance": "charge",
+          "damage": 1
         }
       ]
     },
@@ -1821,8 +1821,8 @@
           "degatsEnPlus": [
             {
               "canal": "melee",
-              "quand": "charge",
-              "degats": 2
+              "circonstance": "charge",
+              "damage": 2
             }
           ]
         },
@@ -2079,7 +2079,7 @@
             "mouvementPar": {
               "id": "conduite-d-attelage"
             },
-            "mouvement": 1
+            "movement": 1
           }
         }
       }
@@ -2209,7 +2209,7 @@
           "groupe": {
             "id": "bagarre"
           },
-          "degats": 1
+          "damage": 1
         }
       ]
     },
@@ -2710,7 +2710,7 @@
             },
             "difficulty": "intermediaire",
             "label": "Contrôle de la Frénésie",
-            "gate": {
+            "when": {
               "kind": "has",
               "who": "target",
               "what": "psych",
@@ -2727,7 +2727,7 @@
               "ops": [
                 {
                   "op": "endPsych",
-                  "type": {
+                  "psychType": {
                     "id": "frenesie"
                   }
                 },
@@ -3097,7 +3097,7 @@
       "degatsEnPlus": [
         {
           "canal": "melee",
-          "degats": 1
+          "damage": 1
         }
       ]
     },
@@ -3129,12 +3129,12 @@
           "degatsEnPlus": [
             {
               "canal": "melee",
-              "degats": 1
+              "damage": 1
             },
             {
               "canal": "melee",
-              "quand": "avantage",
-              "degats": 1
+              "circonstance": "avantage",
+              "damage": 1
             }
           ]
         },
@@ -3210,13 +3210,13 @@
         "id": "caid"
       },
       "auChoixChezLesSiens": {
-        "regle": {
+        "rule": {
           "id": "criminel-nain-chez-les-siens"
         },
         "race": {
           "id": "nain"
         },
-        "quand": {
+        "when": {
           "kind": "tenant",
           "tenant": {
             "faction": {
@@ -3614,8 +3614,8 @@
       "degatsEnPlus": [
         {
           "canal": "melee",
-          "quand": "charge",
-          "degats": 1
+          "circonstance": "charge",
+          "damage": 1
         }
       ]
     },
@@ -3954,7 +3954,7 @@
             "contre": {
               "id": "perception"
             },
-            "portee": 2
+            "range": 2
           }
         },
         "effects": [
@@ -4515,7 +4515,7 @@
       "page": 186
     },
     "aura": {
-      "rangeMeters": 8,
+      "rangeM": 8,
       "affects": "tous",
       "porteurCompris": true,
       "sourceUnique": true,
@@ -4526,7 +4526,7 @@
             "id": "langue",
             "spec": "magick"
           },
-          "domaine": {
+          "domain": {
             "id": "feu"
           },
           "bonus": 1,
@@ -4550,7 +4550,7 @@
         "tests": [
           {
             "characteristic": "force-mentale",
-            "psych": {
+            "psychType": {
               "id": "frenesie"
             }
           }
@@ -4601,7 +4601,7 @@
       "page": 186
     },
     "aura": {
-      "rangeMeters": 8,
+      "rangeM": 8,
       "affects": "tous",
       "porteurCompris": true,
       "sourceUnique": true,
@@ -4612,7 +4612,7 @@
             "id": "langue",
             "spec": "magick"
           },
-          "domaine": {
+          "domain": {
             "id": "cieux"
           },
           "bonus": 1,
@@ -4679,7 +4679,7 @@
       }
     ],
     "aura": {
-      "rangeMeters": 8,
+      "rangeM": 8,
       "affects": "tous",
       "porteurCompris": true,
       "sourceUnique": true,
@@ -4690,7 +4690,7 @@
             "id": "langue",
             "spec": "magick"
           },
-          "domaine": {
+          "domain": {
             "id": "ombres"
           },
           "bonus": 1,
@@ -4758,7 +4758,7 @@
       "page": 186
     },
     "aura": {
-      "rangeMeters": 8,
+      "rangeM": 8,
       "affects": "tous",
       "porteurCompris": true,
       "sourceUnique": true,
@@ -4769,7 +4769,7 @@
             "id": "langue",
             "spec": "magick"
           },
-          "domaine": {
+          "domain": {
             "id": "metal"
           },
           "bonus": 1,
@@ -4843,7 +4843,7 @@
       "page": 186
     },
     "aura": {
-      "rangeMeters": 8,
+      "rangeM": 8,
       "affects": "tous",
       "porteurCompris": true,
       "sourceUnique": true,
@@ -4854,7 +4854,7 @@
             "id": "langue",
             "spec": "magick"
           },
-          "domaine": {
+          "domain": {
             "id": "bete"
           },
           "bonus": 1,
@@ -4946,7 +4946,7 @@
       "page": 186
     },
     "aura": {
-      "rangeMeters": 8,
+      "rangeM": 8,
       "affects": "tous",
       "porteurCompris": true,
       "sourceUnique": true,
@@ -4957,7 +4957,7 @@
             "id": "langue",
             "spec": "magick"
           },
-          "domaine": {
+          "domain": {
             "id": "vie"
           },
           "bonus": 1,
@@ -5043,7 +5043,7 @@
       "page": 186
     },
     "aura": {
-      "rangeMeters": 8,
+      "rangeM": 8,
       "affects": "tous",
       "porteurCompris": true,
       "sourceUnique": true,
@@ -5054,7 +5054,7 @@
             "id": "langue",
             "spec": "magick"
           },
-          "domaine": {
+          "domain": {
             "id": "lumiere"
           },
           "bonus": 1,
@@ -5165,7 +5165,7 @@
       "page": 186
     },
     "aura": {
-      "rangeMeters": 8,
+      "rangeM": 8,
       "affects": "tous",
       "porteurCompris": true,
       "sourceUnique": true,
@@ -5176,7 +5176,7 @@
             "id": "langue",
             "spec": "magick"
           },
-          "domaine": {
+          "domain": {
             "id": "mort"
           },
           "bonus": 1,
@@ -5821,7 +5821,7 @@
                         "ops": [
                           {
                             "op": "beginPsych",
-                            "type": {
+                            "psychType": {
                               "id": "frenesie"
                             }
                           }
@@ -6434,7 +6434,7 @@
           "fleeBonus": true,
           "poursuite": {
             "role": "fleeing",
-            "mouvement": 1,
+            "movement": 1,
             "mouvementPar": {
               "id": "athletisme"
             }
@@ -8139,7 +8139,7 @@
     "effects": [
       {
         "trigger": "onGainCondition",
-        "condition": "sonne",
+        "etat": "sonne",
         "on": "soi",
         "flow": {
           "kind": "choix",
@@ -8168,7 +8168,7 @@
                           "id": "sonne"
                         },
                         "value": 1,
-                        "valuePerSL": {
+                        "valueParDR": {
                           "every": 1,
                           "amount": 1
                         }
@@ -8317,7 +8317,7 @@
           "bonusOf": "intelligence"
         },
         "domaineSuivant": {
-          "sorts": 8,
+          "spells": 8,
           "augmentations": 20
         }
       }
@@ -8357,7 +8357,7 @@
             "plafond": 5,
             "domaineSombreSeul": true,
             "domaineSuivant": {
-              "sorts": 8
+              "spells": 8
             }
           }
         }
@@ -12546,7 +12546,7 @@
         "passive": [
           {
             "op": "immunitePsy",
-            "psych": [
+            "psychTypes": [
               "peur"
             ]
           }
@@ -12623,7 +12623,7 @@
         "effects": [
           {
             "trigger": "onGainCondition",
-            "condition": "a-terre",
+            "etat": "a-terre",
             "on": "soi",
             "flow": {
               "kind": "choix",
@@ -13480,7 +13480,7 @@
                   "kind": "compare",
                   "subject": {
                     "who": "target",
-                    "condition": "brise"
+                    "etat": "brise"
                   },
                   "op": ">=",
                   "value": 1
@@ -13489,7 +13489,7 @@
                   "kind": "compare",
                   "subject": {
                     "who": "target",
-                    "condition": "inconscient"
+                    "etat": "inconscient"
                   },
                   "op": ">=",
                   "value": 1
@@ -13891,7 +13891,7 @@
             "cout": 200,
             "pas": 100,
             "tranche": 1,
-            "domaines": [
+            "domains": [
               "bete",
               "cieux",
               "mort",
@@ -14540,7 +14540,7 @@
       "degatsEnPlus": [
         {
           "canal": "distance",
-          "degats": 1
+          "damage": 1
         }
       ]
     },
@@ -14572,12 +14572,12 @@
           "degatsEnPlus": [
             {
               "canal": "distance",
-              "degats": 1
+              "damage": 1
             },
             {
               "canal": "distance",
-              "quand": "visee",
-              "degats": 1
+              "circonstance": "visee",
+              "damage": 1
             }
           ]
         },
@@ -14684,7 +14684,7 @@
           "degatsEnPlus": [
             {
               "canal": "distance",
-              "degats": 1
+              "damage": 1
             }
           ],
           "defautsIgnores": [
@@ -15542,7 +15542,7 @@
     "passive": [
       {
         "op": "visionNocturne",
-        "porteeM": 20,
+        "rangeM": 20,
         "extensionM": 20
       }
     ],
@@ -16228,7 +16228,7 @@
         },
         {
           "kind": "sorts",
-          "sorts": [
+          "spells": [
             "benir-une-fleche",
             "apaiser",
             "oter-la-salete",
@@ -16263,7 +16263,7 @@
         },
         {
           "kind": "sorts",
-          "domaine": {
+          "domain": {
             "id": "feu"
           },
           "min": 4
@@ -16281,7 +16281,7 @@
         },
         {
           "kind": "sorts",
-          "domaine": {
+          "domain": {
             "id": "cieux"
           },
           "min": 4
@@ -16299,7 +16299,7 @@
         },
         {
           "kind": "sorts",
-          "domaine": {
+          "domain": {
             "id": "metal"
           },
           "min": 4
@@ -16317,7 +16317,7 @@
         },
         {
           "kind": "sorts",
-          "domaine": {
+          "domain": {
             "id": "bete"
           },
           "min": 4
@@ -16335,7 +16335,7 @@
         },
         {
           "kind": "sorts",
-          "domaine": {
+          "domain": {
             "id": "vie"
           },
           "min": 4
@@ -16353,7 +16353,7 @@
         },
         {
           "kind": "sorts",
-          "domaine": {
+          "domain": {
             "id": "lumiere"
           },
           "min": 4
@@ -16371,7 +16371,7 @@
         },
         {
           "kind": "sorts",
-          "domaine": {
+          "domain": {
             "id": "mort"
           },
           "min": 4
@@ -16389,7 +16389,7 @@
         },
         {
           "kind": "sorts",
-          "domaine": {
+          "domain": {
             "id": "ombres"
           },
           "min": 4
@@ -16456,7 +16456,7 @@
     ],
     "combat": {
       "castingKind": "arcane",
-      "domaine": {
+      "domain": {
         "id": "haute-magie"
       },
       "surincantationParNiveau": 1,
@@ -16501,7 +16501,7 @@
         "label": "Sacrifier un objet ouvragé à Vaul",
         "when": {
           "kind": "sorts",
-          "sorts": [
+          "spells": [
             "divination-par-les-flammes",
             "divination-par-les-pierres"
           ],
@@ -16547,7 +16547,7 @@
           "of": [
             {
               "kind": "sorts",
-              "sorts": [
+              "spells": [
                 "divination-par-les-flammes",
                 "divination-par-les-pierres",
                 "feux-de-la-perfection",
@@ -16614,7 +16614,7 @@
           "of": [
             {
               "kind": "sorts",
-              "sorts": [
+              "spells": [
                 "creuset-de-lumiere"
               ],
               "min": 1
@@ -16649,7 +16649,7 @@
             },
             "difficulty": "complexe",
             "drCible": 10,
-            "bonusSL": [
+            "drAjoutes": [
               {
                 "when": {
                   "kind": "etablissements",
@@ -16696,7 +16696,7 @@
           "of": [
             {
               "kind": "sorts",
-              "sorts": [
+              "spells": [
                 "creuset-de-lumiere"
               ],
               "min": 1
@@ -16777,7 +16777,7 @@
           "of": [
             {
               "kind": "sorts",
-              "sorts": [
+              "spells": [
                 "maitrise-mnemonique"
               ],
               "min": 1
@@ -16812,7 +16812,7 @@
             },
             "difficulty": "complexe",
             "drCible": 10,
-            "bonusSL": [
+            "drAjoutes": [
               {
                 "when": {
                   "kind": "etablissements",
@@ -16859,7 +16859,7 @@
           "of": [
             {
               "kind": "sorts",
-              "sorts": [
+              "spells": [
                 "maitrise-mnemonique"
               ],
               "min": 1
@@ -16940,7 +16940,7 @@
           "of": [
             {
               "kind": "sorts",
-              "sorts": [
+              "spells": [
                 "envoi-psychique"
               ],
               "min": 1
@@ -16975,7 +16975,7 @@
             },
             "difficulty": "complexe",
             "drCible": 10,
-            "bonusSL": [
+            "drAjoutes": [
               {
                 "when": {
                   "kind": "etablissements",
@@ -17022,7 +17022,7 @@
           "of": [
             {
               "kind": "sorts",
-              "sorts": [
+              "spells": [
                 "envoi-psychique"
               ],
               "min": 1
@@ -17103,7 +17103,7 @@
           "of": [
             {
               "kind": "sorts",
-              "sorts": [
+              "spells": [
                 "protections-sacrees"
               ],
               "min": 1
@@ -17138,7 +17138,7 @@
             },
             "difficulty": "complexe",
             "drCible": 20,
-            "bonusSL": [
+            "drAjoutes": [
               {
                 "when": {
                   "kind": "etablissements",
@@ -17185,7 +17185,7 @@
           "of": [
             {
               "kind": "sorts",
-              "sorts": [
+              "spells": [
                 "protections-sacrees"
               ],
               "min": 1
@@ -17266,7 +17266,7 @@
           "of": [
             {
               "kind": "sorts",
-              "sorts": [
+              "spells": [
                 "mots-primordiaux"
               ],
               "min": 1
@@ -17301,7 +17301,7 @@
             },
             "difficulty": "difficile",
             "drCible": 20,
-            "bonusSL": [
+            "drAjoutes": [
               {
                 "when": {
                   "kind": "etablissements",
@@ -17348,7 +17348,7 @@
           "of": [
             {
               "kind": "sorts",
-              "sorts": [
+              "spells": [
                 "mots-primordiaux"
               ],
               "min": 1
@@ -17451,7 +17451,7 @@
       "note": "ADE3 71 l.7"
     },
     "aura": {
-      "rangeMeters": 4,
+      "rangeM": 4,
       "affects": "maitre",
       "passive": [
         {
@@ -17643,7 +17643,7 @@
         "passive": [
           {
             "op": "confereDesQualites",
-            "qualites": [
+            "qualities": [
               {
                 "id": "perforante"
               }
@@ -18550,7 +18550,7 @@
       }
     },
     "surincantation": {
-      "domaine": {
+      "domain": {
         "id": "dhar"
       },
       "groupes": [
@@ -18571,7 +18571,7 @@
           ]
         },
         {
-          "condition": {
+          "when": {
             "kind": "has",
             "who": "caster",
             "what": "talent",
@@ -18622,7 +18622,7 @@
           ]
         },
         {
-          "condition": {
+          "when": {
             "kind": "has",
             "who": "caster",
             "what": "talent",
@@ -18644,10 +18644,10 @@
                   "on": "soi",
                   "flow": {
                     "kind": "pourChaque",
-                    "qui": {
+                    "who": {
                       "auChoix": {
-                        "nombre": 3,
-                        "portee": {
+                        "count": 3,
+                        "range": {
                           "bonusOf": "force-mentale"
                         }
                       }
@@ -18708,7 +18708,7 @@
           ]
         },
         {
-          "condition": {
+          "when": {
             "kind": "has",
             "who": "caster",
             "what": "talent",
@@ -18730,10 +18730,10 @@
                   "on": "soi",
                   "flow": {
                     "kind": "pourChaque",
-                    "qui": {
+                    "who": {
                       "auChoix": {
-                        "nombre": 1,
-                        "portee": {
+                        "count": 1,
+                        "range": {
                           "bonusOf": "force-mentale"
                         }
                       }
@@ -18758,7 +18758,7 @@
           ]
         },
         {
-          "condition": {
+          "when": {
             "kind": "has",
             "who": "caster",
             "what": "talent",
@@ -18891,7 +18891,7 @@
           {
             "op": "remiseEnPx",
             "pct": 50,
-            "sorts": true
+            "spells": true
           }
         ]
       },
@@ -19070,7 +19070,7 @@
               "difficulty": "intermediaire",
               "difficultyBy": [
                 {
-                  "cond": {
+                  "when": {
                     "kind": "has",
                     "who": "target",
                     "what": "talent",
@@ -19082,7 +19082,7 @@
                   "difficulty": "facile"
                 },
                 {
-                  "cond": {
+                  "when": {
                     "kind": "has",
                     "who": "target",
                     "what": "talent",
@@ -19094,7 +19094,7 @@
                   "difficulty": "accessible"
                 },
                 {
-                  "cond": {
+                  "when": {
                     "kind": "has",
                     "who": "target",
                     "what": "talent",
@@ -19106,7 +19106,7 @@
                   "difficulty": "complexe"
                 },
                 {
-                  "cond": {
+                  "when": {
                     "kind": "has",
                     "who": "target",
                     "what": "talent",
@@ -19406,7 +19406,7 @@
     "effects": [
       {
         "trigger": "onGainCondition",
-        "condition": "inconscient",
+        "etat": "inconscient",
         "on": "soi",
         "flow": {
           "kind": "choix",
@@ -19440,7 +19440,7 @@
       },
       {
         "trigger": "onGainCondition",
-        "condition": "sonne",
+        "etat": "sonne",
         "on": "soi",
         "flow": {
           "kind": "choix",
@@ -19548,7 +19548,7 @@
       "nain"
     ],
     "aura": {
-      "rangeMeters": 2,
+      "rangeM": 2,
       "affects": "allies",
       "horsDesEtats": true,
       "passive": [
@@ -19961,7 +19961,7 @@
                       {
                         "dice": {
                           "n": {
-                            "sl": true
+                            "dr": true
                           },
                           "sides": 10
                         }
@@ -20045,7 +20045,7 @@
                       {
                         "dice": {
                           "n": {
-                            "sl": true
+                            "dr": true
                           },
                           "sides": 10
                         }
@@ -20069,7 +20069,7 @@
                 },
                 {
                   "op": "narrative",
-                  "text": "You gain divine sight. You can see the shapes of objects or creatures in your mind's eye, but not colours, facial expressions, or fine details, save in crafted objects."
+                  "texte": "You gain divine sight. You can see the shapes of objects or creatures in your mind's eye, but not colours, facial expressions, or fine details, save in crafted objects."
                 }
               ]
             }
@@ -20126,7 +20126,7 @@
                       {
                         "dice": {
                           "n": {
-                            "sl": true
+                            "dr": true
                           },
                           "sides": 10
                         }
@@ -20153,7 +20153,7 @@
                 },
                 {
                   "op": "narrative",
-                  "text": "You gain divine sight. You can see the shapes of objects or creatures in your mind's eye, but not colours, facial expressions, or fine details, save in crafted objects."
+                  "texte": "You gain divine sight. You can see the shapes of objects or creatures in your mind's eye, but not colours, facial expressions, or fine details, save in crafted objects."
                 }
               ]
             }
@@ -20352,7 +20352,7 @@
                       {
                         "dice": {
                           "n": {
-                            "sl": true
+                            "dr": true
                           },
                           "sides": 10
                         }
@@ -20434,7 +20434,7 @@
                       {
                         "dice": {
                           "n": {
-                            "sl": true
+                            "dr": true
                           },
                           "sides": 10
                         }
@@ -20466,7 +20466,7 @@
                 },
                 {
                   "op": "narrative",
-                  "text": "You recover *Fatigued* Conditions in half the normal time that has been decided by the GM"
+                  "texte": "You recover *Fatigued* Conditions in half the normal time that has been decided by the GM"
                 }
               ]
             }
@@ -20530,7 +20530,7 @@
                             {
                               "dice": {
                                 "n": {
-                                  "sl": true
+                                  "dr": true
                                 },
                                 "sides": 10
                               }
@@ -20566,7 +20566,7 @@
                       },
                       {
                         "op": "narrative",
-                        "text": "You recover *Fatigued* Conditions in half the normal time that has been decided by the GM"
+                        "texte": "You recover *Fatigued* Conditions in half the normal time that has been decided by the GM"
                       }
                     ]
                   }
@@ -20594,7 +20594,7 @@
                             {
                               "dice": {
                                 "n": {
-                                  "sl": true
+                                  "dr": true
                                 },
                                 "sides": 10
                               }
@@ -20630,7 +20630,7 @@
                       },
                       {
                         "op": "narrative",
-                        "text": "You recover *Fatigued* Conditions in half the normal time that has been decided by the GM"
+                        "texte": "You recover *Fatigued* Conditions in half the normal time that has been decided by the GM"
                       }
                     ]
                   }
@@ -20727,7 +20727,7 @@
                       {
                         "dice": {
                           "n": {
-                            "sl": true
+                            "dr": true
                           },
                           "sides": 10
                         }
@@ -20809,7 +20809,7 @@
                       {
                         "dice": {
                           "n": {
-                            "sl": true
+                            "dr": true
                           },
                           "sides": 10
                         }
@@ -20885,7 +20885,7 @@
                       {
                         "dice": {
                           "n": {
-                            "sl": true
+                            "dr": true
                           },
                           "sides": 10
                         }

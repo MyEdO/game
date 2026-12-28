@@ -71,7 +71,7 @@ function enclume(banc: Banc): number[] {
 }
 
 /** Les Faveurs dues du graveur, leur niveau et leur créancier. */
-const dues = (banc: Banc) => (banc.getState().favors ?? []).filter((f) => f.heroId === lui(banc).id && f.sens === 'due').map((f) => [f.level, f.owedTo]);
+const dues = (banc: Banc) => (banc.getState().favors ?? []).filter((f) => f.heroId === lui(banc).id && f.sens === 'due').map((f) => [f.niveau, f.owedTo]);
 /** Le graveur a composé sa gravure : ce que lui dit de s'engager l'hôte Godot, puis l'hôte texte. */
 function annonce(banc: Banc): (string | undefined)[] {
   const { id, items } = lui(banc);

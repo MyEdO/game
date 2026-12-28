@@ -83,11 +83,11 @@ const enJeu = (banc: Banc): BattleZone[] => zonesEnJeu(banc.getState());
 const REUSSI = { cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0 } as CastResult;
 
 const sortDeZone = (id: string, duration: object, op: object) => sortDeTest(id, {
-  range: { kind: 'self' }, target: { kind: 'area', span: 'radius', meters: 2, anchor: 'caster' }, duration,
+  range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: 2, anchor: 'caster' }, duration,
   effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', ...op }] } },
 } as unknown as Partial<SpellData>);
 const SILENCE = sortDeZone('silence-de-fixture', { kind: 'rounds', value: 5 }, { passive: [MALUS] });
-const HEURE = sortDeZone('heure-de-fixture', { kind: 'clock', value: 90, unit: 'minutes' }, { passive: [MALUS] });
+const HEURE = sortDeZone('heure-de-fixture', { kind: 'clock', value: 90, unite: 'minutes' }, { passive: [MALUS] });
 poserLesSorts(SILENCE, HEURE);
 const lancer = (banc: Banc, sort: { id: string }): void => {
   const spell = banc.getState().catalogue['spells.json']!.find((x) => x.id === sort.id) as SpellData;
@@ -364,7 +364,7 @@ describe('les flammes que l’on porte', () => {
 
 describe('un Sort à plusieurs zones', () => {
   const DOUBLE = sortDeTest('double-de-fixture', {
-    range: { kind: 'self' }, target: { kind: 'area', span: 'radius', meters: 2, anchor: 'caster' }, duration: { kind: 'clock', value: 90, unit: 'minutes' },
+    range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: 2, anchor: 'caster' }, duration: { kind: 'clock', value: 90, unite: 'minutes' },
     effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', passive: [MALUS] }, { op: 'zone', shape: 'disc', passive: [{ op: 'charMod', characteristic: 'dexterite', mod: -10 }] }] } },
   } as unknown as Partial<SpellData>);
   poserLesSorts(DOUBLE);
@@ -379,7 +379,7 @@ describe('un Sort à plusieurs zones', () => {
 
 describe('la scène quittée garde ses zones', () => {
   const depart = [{ id: 'depart', kind: 'heroStart', pos: { x: 6, y: 5 } }] as unknown as Scene['entities'];
-  const TERTRE = sortDeZone('tertre-de-fixture', { kind: 'clock', value: 90, unit: 'minutes' }, { sol: { hauteurM: { metres: 5 } } });
+  const TERTRE = sortDeZone('tertre-de-fixture', { kind: 'clock', value: 90, unite: 'minutes' }, { sol: { hauteurM: { metres: 5 } } });
   poserLesSorts(TERTRE);
   /** Le groupe a posé `sort` dans la première des deux scènes de sa campagne, puis l'a quittée. */
   const quitter = (sort: { id: string }): { banc: Banc; ici: string; aller: (id: string) => void } => {

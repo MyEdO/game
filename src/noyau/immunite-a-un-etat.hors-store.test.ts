@@ -28,7 +28,7 @@ const objet = { type: 'trappings', accord: 'masculin', categorie: 'trapping', su
 const RELIQUE = { ...objet, id: 'relique-ignifuge', label: 'Relique ignifuge', passive: [{ op: 'conditionWard', etats: ['en-flammes'] }] };
 /** Une potion d'une heure qui immunise à Exténué, puis le pose à son terme, comme le Tonifiant de lucidité. VDM 12 l.624 */
 const TONIQUE = {
-  ...objet, id: 'tonique-du-banc', label: 'Tonique du banc', consumableDuration: { hours: 1 },
+  ...objet, id: 'tonique-du-banc', label: 'Tonique du banc', consumableDuration: { heures: 1 },
   consumable: { kind: 'effet', effet: { type: 'ops', ops: [
     { op: 'conditionWard', etats: ['extenue'] },
     { op: 'atExpiry', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 3 }] } } },
@@ -37,8 +37,8 @@ const TONIQUE = {
 /** Un Projectile magique qui blesse et enflamme. */
 const TRAIT_DE_FEU = {
   type: 'spells', id: 'trait-de-feu-du-banc', label: 'Trait de feu du banc', ecole: 'Magie des Arcanes', subType: 'Feu', cn: 6,
-  range: { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' }, target: { kind: 'special', text: 'Spécial' }, desc: 'Texte.', source,
-  domainId: { id: 'feu' }, family: 'arcane', duration: { kind: 'instant' }, missile: true, damage: 4,
+  range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, target: { kind: 'special', texte: 'Spécial' }, desc: 'Texte.', source,
+  domain: { id: 'feu' }, famille: 'arcane', duration: { kind: 'instant' }, missile: true, damage: 4,
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] } },
 } as unknown as EntreeDuDataset<'spells'>;
 /** Un Trait et un Talent qui portent la même op, pour un autre État. */

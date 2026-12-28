@@ -193,7 +193,7 @@ describe('chercher sous le manteau, acheter, vendre ailleurs (Salzenmund 71 l.43
   });
 
   it('le `trafic` du lieu remplace les cargaisons de son statut (l.47)', () => {
-    preparer([{ statut: { id: 'taxee-courante' }, cargaisons: [{ cargaison: { id: 'armement' }, nature: { id: 'subversive' } }] }] as Trafic);
+    preparer([{ statut: { id: 'taxee-courante' }, cargaisons: [{ cargo: { id: 'armement' }, nature: { id: 'subversive' } }] }] as Trafic);
     ouvrirLaHalle(A);
     chercher(10, 10, 5);
     expect(offreDuMilieu()).toMatchObject({ statut: 'taxee-courante', cargoId: 'armement', nature: 'subversive' });

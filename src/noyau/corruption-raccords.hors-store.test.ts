@@ -44,12 +44,12 @@ describe('Corruption personnelle au combat (#4096)', () => {
   function reprendreLaCorruption(c: Combatant) {
     const contexte = porterOpsCtx({ auteurId: null, idNeuf: idsDeTest });
     const repris = ctxRepris(banc.getState, banc.setState, structuredClone(contexte))!;
-    return applyOps(c, [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }, { op: 'corruption', amount: 1 }], repris);
+    return applyOps(c, [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }, { op: 'corruption', amount: 1 }], repris);
   }
 
   it.each(['bestiaire', 'campagne'])('une exclusion maison suit le profil de %s, malgré un changement d’espèce et de camp', (origine) => {
     const fiche: CreatureData = {
-      id: 'marta-gerbenshreiber', type: 'creatures', label: 'Fiche exclue', title: null, folder: null,
+      id: 'marta-gerbenshreiber', type: 'creatures', label: 'Fiche exclue', titre: null, folder: null,
       char: { endurance: 30, 'force-mentale': 30 }, traits: [{ id: 'corruption', arg: 'mineure' }],
       skills: [], talents: [], optionals: [], trappings: [], spells: [],
       appearance: { species: 'nain' }, followsCharacterRules: true,
@@ -70,13 +70,13 @@ describe('Corruption personnelle au combat (#4096)', () => {
     const { membre, heros } = origine === 'campagne'
       ? commencerUneRencontre({ pos, side: 'allie', presetId }, {
         ...emptyNarratif(),
-        presetsPnj: [{ id: presetId, base: { id: fiche.id }, apparence: { species: 'humain' } }],
+        presetsPnj: [{ id: presetId, base: { id: fiche.id }, appearance: { species: 'humain' } }],
       })
       : commencerUneRencontre({ pos, side: 'allie', creature: { id: fiche.id }, appearance: { species: 'humain' } });
     expect(membre).toMatchObject({ kind: 'heros', species: 'humain', creatureId: fiche.id });
     expect(followsCharacterRules(membre)).toBe(true);
     expect(membre.traits?.map((t) => t.id)).toContain('corruption');
-    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: membre.id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: membre.id }]);
     expect(reprendreLaCorruption(membre).map((e) => texteRedige(e))).toEqual([]);
     expect(applyOps(membre, [{ op: 'corruption', amount: 1 }], { auteurId: null, idNeuf: idsDeTest }).map((e) => texteRedige(e))).toEqual([]);
     expect(corruptionDue(banc.getState())).toBeNull();
@@ -112,7 +112,7 @@ describe('Corruption personnelle au combat (#4096)', () => {
     });
     membre.corruption = 4;
     setDesFixes(true);
-    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: membre.id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: membre.id }]);
     draineJusquALaCorruption(banc.getState);
     for (const kind of ['exposition', 'seuil']) {
       const pending = corruptionDue(banc.getState());

@@ -108,7 +108,7 @@ function armureDeLObjet(o: { nom: string; trappingId?: string; subType?: string;
 const armuresEquipees = (c: Combatant, armes: ReadonlySet<string>, cat: Catalogue): Armure[] =>
   (c.items ?? [])
     .filter((i) => i.equipped && i.kind === 'armor' && !armes.has(i.uid) && piecesDeLObjet(i.trappingId, i.locs, cat).length > 0)
-    .map((i) => armureDeLObjet({ ...i, nom: i.trappingId ?? i.label }, i.locs ?? localisationsDeLoc(entreeDe('trappings', i.trappingId, cat)?.loc), cat));
+    .map((i) => armureDeLObjet({ ...i, nom: i.trappingId ?? i.label }, i.locs ?? localisationsDeLoc(entreeDe('trappings', i.trappingId, cat)?.localisation), cat));
 
 /** Les pièces que le profil de `c` (`profilDuPorteur`) décrit par son Trait Armure (`decritLeTraitArmure`) et qui revêtent
  *  des pièces, chacune sur les localisations de son trapping. HCVM p.265 ; LDB 84 l.7 */
@@ -116,7 +116,7 @@ const armuresDecritesParLeTrait = (c: Combatant, cat: Catalogue): Armure[] =>
   (profilDuPorteur(c.porteurDeFiche, cat)?.trappings ?? []).flatMap((r) => {
     const t = 'decritLeTraitArmure' in r ? entreeDe('trappings', r.id, cat) : undefined;
     return t && piecesDeLObjet(t.id, undefined, cat).length > 0
-      ? [armureDeLObjet({ nom: t.id, trappingId: t.id, subType: t.subType?.id }, localisationsDeLoc(t.loc), cat)]
+      ? [armureDeLObjet({ nom: t.id, trappingId: t.id, subType: t.subType?.id }, localisationsDeLoc(t.localisation), cat)]
       : [];
   });
 
@@ -176,8 +176,8 @@ function occupeLaTete(portee: Portee, cat: Catalogue): boolean {
 /** Les couleurs que `c` a tirées (`HeroDetails`), au nuancier de leur rangée (#5415) : ses cheveux, et la première de ses
  *  couleurs d'yeux, la palette n'ayant qu'un emplacement `yeux`. LDB 05 l.716, l.744-768 */
 function couleursTirees(c: Combatant, cat: Catalogue): Couleurs {
-  const cheveux = couleurTiree('hairs', c.details?.hair, cat);
-  const yeux = couleurTiree('eyes', c.details?.eyes?.[0], cat);
+  const cheveux = couleurTiree('cheveux', c.details?.cheveux, cat);
+  const yeux = couleurTiree('yeux', c.details?.yeux?.[0], cat);
   return { ...(cheveux ? { cheveux } : {}), ...(yeux ? { yeux } : {}) };
 }
 

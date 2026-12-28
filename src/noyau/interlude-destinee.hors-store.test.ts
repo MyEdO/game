@@ -207,13 +207,13 @@ describe('La porte d’une table d’effets à rangées identifiées', () => {
     const rang = { min: 1, max: 6, label: 'Issue unique', ops: [] };
     const table = {
       type: 'tables' as const, kind: 'tiree' as const, id, label: 'Table nommée',
-      enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } } as const,
+      stake: { key: { dataset: 'combat', kind: 'interlude-evenement' } } as const,
       die: { n: 1, sides: 6 }, entries: [{ ...rang, id: 'fx-table-identifiee-unique' }],
     };
     const catalogue = catalogueAvec({ 'tables.json': [
       table,
       { ...table, id: idSansIdentite, entries: [rang] },
-      { ...table, id: idSansEnjeu, enjeu: undefined },
+      { ...table, id: idSansEnjeu, stake: undefined },
     ] });
     const lire = (donnee: unknown) => parserSousCatalogue(gameOpSchema, donnee, catalogue);
     const memoriser = (idDeTable: Id<'table'>) => ({ op: 'rollTable', table: { id: idDeTable }, memoriser: 'destinee' });
@@ -227,7 +227,7 @@ describe('La porte d’une table d’effets à rangées identifiées', () => {
     const id = 'fx-table-d-issues' as Id<'table', 'tiree'>;
     const enjeu = { key: { dataset: 'combat', kind: 'interlude-evenement' } } as const;
     const catalogue = catalogueAvec({ 'tables.json': [{
-      type: 'tables', kind: 'tiree', id, label: 'Table de test', enjeu, die: { n: 1, sides: 6 },
+      type: 'tables', kind: 'tiree', id, label: 'Table de test', stake: enjeu, die: { n: 1, sides: 6 },
       entries: [{ id: 'fx-table-d-issues-unique', min: 1, max: 6, label: 'Issue unique', ops: [] }],
     }] });
     const op: GameOp = { op: 'rollTable', table: { id }, mod: 1, drAjoute: 'negatif', extraRollsPerStep: 1 };

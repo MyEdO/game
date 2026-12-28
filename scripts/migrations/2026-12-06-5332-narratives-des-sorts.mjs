@@ -71,7 +71,7 @@ const brutTrappings = readFileSync(TRAPPINGS, 'utf8');
 const trappings = JSON.parse(brutTrappings);
 if (brutTrappings !== serializeDataset(trappings)) arrets.push('trappings.json : formatage non canonique');
 const selSacre = trappings.find((t) => t.id === 'sel-sacre')?.consumable?.effet?.ops?.find((o) => o.op === 'narrative');
-const selAMigrer = selSacre !== undefined && selSacre.text !== SEL_SACRE_APRES;
+const selAMigrer = selSacre !== undefined && (selSacre.texte ?? selSacre.text) !== SEL_SACRE_APRES;
 if (selAMigrer && !SEL_SACRE_AVANT.test(selSacre.text)) arrets.push('sel-sacre : ni la forme d\'avant ni celle d\'après');
 if (selAMigrer) selSacre.text = SEL_SACRE_APRES;
 

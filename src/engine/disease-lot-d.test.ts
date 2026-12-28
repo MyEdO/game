@@ -26,11 +26,11 @@ type SymptomesDuBanc = NonNullable<LivreDeTest['symptoms.json']>;
 type MaladiesDuBanc = NonNullable<LivreDeTest['maladies.json']>;
 const symptome = (id: string, champs: Omit<SymptomesDuBanc[number], 'id' | 'type' | 'label' | 'desc' | 'source'>): SymptomesDuBanc[number] =>
   ({ id, type: 'symptoms', label: id, desc: 'Symptôme du banc', source, ...champs });
-const temps = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
+const temps = { dice: { n: 1, sides: 10 }, unite: 'days' } as const;
 const maladie = (id: string, idDuSymptome: string, apresGuerison?: 'immunite'): MaladiesDuBanc[number] => ({
   id, type: 'maladies', label: id, desc: 'Maladie du banc', source, contractDifficulty: 'accessible',
   incubation: temps, duration: temps, ...(apresGuerison ? { apresGuerison } : {}),
-  symptoms: [{ symptomId: idDeFixtureSousCatalogue('symptome', idDuSymptome, undefined, refs) }],
+  symptoms: [{ symptom: idDeFixtureSousCatalogue('symptome', idDuSymptome, undefined, refs) }],
 });
 
 const physiques = ['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'agilite', 'dexterite'] as const;
@@ -84,7 +84,7 @@ describe('Corpus LDB 20 — les 9 maladies de la Litanie de la Pestilence', () =
     }
   });
   it('Fièvre du Rongeur : symptômes du verbatim (l.55)', () => {
-    expect(diseaseDefs(catalogueDu({}))['fievre-du-rongeur'].symptoms.map((s) => s.symptomId).sort()).toEqual(
+    expect(diseaseDefs(catalogueDu({}))['fievre-du-rongeur'].symptoms.map((s) => s.symptom).sort()).toEqual(
       ['blesse', 'convulsions', 'demangeaisons', 'fievre', 'malaise', 'persistant'].sort(),
     );
   });
@@ -110,7 +110,7 @@ describe('nouveaux symptômes — pénalités (LDB 20 l.99-200)', () => {
   it('convulsions : (Grave) n’est JAMAIS plus léger que (Modéré)', () => {
     const par = (severity?: 'moderee' | 'grave'): number => {
       const dz = active('convulsions-du-banc');
-      dz.symptoms = dz.symptoms.map((s) => ({ ...s, ...(severity ? { severity } : {}) }));
+      dz.symptoms = dz.symptoms.map((s) => ({ ...s, ...(severity ? { gravite: severity } : {}) }));
       const c = mk({ diseases: [dz] });
       return Math.min(...pen(c, 'agilite'));
     };

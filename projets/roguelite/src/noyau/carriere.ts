@@ -107,7 +107,7 @@ export function progression(c: Combatant, cat: Catalogue): Progression {
   const prochain = niveauSuivant(vue);
   return {
     niveau: vue.careerLevel, titre: vue.levelLabel, exigence: exigenceDuNiveau(c, cat), complet: vue.completed,
-    suivant: prochain ? { niveau: prochain.level, titre: prochain.label, cout: prochain.cost, refus: prochain.refus } : null,
+    suivant: prochain ? { niveau: prochain.niveau, titre: prochain.label, cout: prochain.cost, refus: prochain.refus } : null,
     conditions: conditionsDuNiveau(c, vue, cat),
     caracs: offresDeCarac(vue),
     competences: offresDeCompetence(vue).map(({ ref, label, points, cout, caracteristique, geste }) => ({
@@ -236,7 +236,7 @@ export const nomDeCreature = (id: string, cat: Catalogue): string => entreeDe('c
  *  ou des Arcanes communs à tous les domaines, et que le moteur joue (`spellSupportOf` mécanique ou partiel). LDB 47 l.309 */
 export const sortsDeLaVoie = (talent: 'magie-des-arcanes' | 'invocation', spec: string, cat: Catalogue): string[] => {
   const kind = castingKindOf(talent, cat)!;
-  return collectionDuCatalogue('spells', cat).filter((s) => talentOuvre({ kind, spec }, s, cat) && !s.vents && (s.family !== 'arcane' || !s.domainId || s.domainId.id === spec) && spellSupportOf(s) !== 'narratif').map((s) => s.id);
+  return collectionDuCatalogue('spells', cat).filter((s) => talentOuvre({ kind, spec }, s, cat) && !s.ventsDeMagie && (s.famille !== 'arcane' || !s.domain || s.domain.id === spec) && spellSupportOf(s) !== 'narratif').map((s) => s.id);
 };
 
 /** Les sorts de la voie du Talent `talent` spécialisé en `spec` (`sortsDeLaVoie`) au plan de carrière de `c` sous le
@@ -254,7 +254,7 @@ export function sortsDuPlan(c: Pick<Combatant, 'career' | 'planDeCarriere'>, tal
 
 /** Les possessions sélectionnées par le profil de recrutement, sous le catalogue `cat`, avec les branches tirées à la graine `graine`. */
 export function dotationsDeCarriere(c: Combatant, niveaux: readonly number[], graine: number, cat: Catalogue) {
-  const dotations = ligneDuHeros(c, c.career ?? '', cat).filter((l) => niveaux.includes(l.level)).flatMap((l) => l.trappings);
+  const dotations = ligneDuHeros(c, c.career ?? '', cat).filter((l) => niveaux.includes(l.niveau)).flatMap((l) => l.trappings);
   const rng = makeRNG(graine);
   const choix: ChoixDeDotation = {};
   for (const e of emplacementsDeDotation(dotations)) {

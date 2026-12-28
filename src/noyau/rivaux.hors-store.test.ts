@@ -51,7 +51,7 @@ function enInterlude(banc: Banc, reussi = true): Banc {
 /** Les Tests de la séquence ouverte. */
 const etapesDeTest = (banc: Banc) => banc.getState().pendingCascade?.participants.filter((e) => e.kind === 'testDeScene').length ?? 0;
 const ouvert = (monte?: Parameters<typeof monter>[0]) => enInterlude(monter(monte));
-const evenement = (banc: Banc) => jouerOps(banc, [{ op: 'rangeeDeTable', table: { id: 'evenements-d-entreprise' }, valeur: NOUVELLE_CONCURRENCE }]);
+const evenement = (banc: Banc) => jouerOps(banc, [{ op: 'rangeeDeTable', table: { id: 'evenements-d-entreprise' }, value: NOUVELLE_CONCURRENCE }]);
 /** Lance l'Activité `id` du patron, son Test réussi ou raté à `sl` DR, jusqu'au premier dé qu'elle demande ensuite. */
 function lancer(banc: Banc, id: string, sl: number, reussi = true): void {
   const { flow } = garanti(activityById(id, CATALOGUE), id, 'Activité');

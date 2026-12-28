@@ -48,13 +48,13 @@ const rangs = [
   { min: 1, max: 2, weather: { id: 'sec' } },
   { min: 3, max: 6, weather: { id: 'beau' } },
 ] satisfies { min: number; max: number; weather: { id: Weather } }[];
-const debut = { debut: { month: 1, day: 1 }, provenanceDuDebut: { maison: 'Témoin' } };
+const debut = { debut: { mois: 1, jour: 1 }, provenanceDuDebut: { maison: 'Témoin' } };
 const meteoA = {
   id: 'weather',
   type: 'weather',
   label: 'Météo A',
   maison: 'Témoin',
-  seasons: [{ id: saisonId, label: 'Saison A', ...debut, die: { n: 1, sides: 6 }, entries: rangs }],
+  saisons: [{ id: saisonId, label: 'Saison A', ...debut, die: { n: 1, sides: 6 }, entries: rangs }],
   physicalTestChars: ['force'],
   conditions: [{ id: 'pluie', label: 'Bruine A', icon: 'meteo/beau', physicalTestMod: -4 }],
   temperatures: [],
@@ -62,7 +62,7 @@ const meteoA = {
 const meteoB = {
   ...meteoA,
   label: 'Météo B',
-  seasons: [{
+  saisons: [{
     id: saisonId, label: 'Saison B', ...debut, die: { n: 1, sides: 8 },
     entries: [{ min: 1, max: 8, weather: { id: 'blizzard' } }],
   }],
@@ -86,7 +86,7 @@ const catBAvec = (actives: boolean, nombre: number) => catalogueDeTest({
 
 describe('currentSeason : la saison du calendrier, celle dont le début (`weather.json`) est le plus récent', () => {
   const cat = avecLeCalendrierDeFixture(catalogueDuProcessus());
-  const le = (j: { month: number; day: number }) => fromDate({ year: EPOCH_YEAR + 1, mois: j.month, day: j.day, hour: 12, minute: 0 }, cat);
+  const le = (j: { mois: number; jour: number }) => fromDate({ annee: EPOCH_YEAR + 1, mois: j.mois, jour: j.jour, heure: 12, minute: 0 }, cat);
   const saisons = saisonSchema.options;
   /** La saison qui précède `saison` dans l'ordre des débuts sur l'année. */
   const precedente = (saison: Season): Season => {
@@ -101,7 +101,7 @@ describe('currentSeason : la saison du calendrier, celle dont le début (`weathe
 
   it('un jour intercalaire tombe dans la saison du jour qui le précède', () => {
     const intercalaires = collectionDuCatalogue('calendarIntercalary', cat).map((i) => {
-      const t = fromDate({ year: EPOCH_YEAR + 1, intercalaire: i.id, hour: 12, minute: 0 }, cat);
+      const t = fromDate({ annee: EPOCH_YEAR + 1, intercalaire: i.id, heure: 12, minute: 0 }, cat);
       return [i.id, currentSeason(t, cat), currentSeason(t - MINUTES_PER_DAY, cat)];
     });
     expect(intercalaires.length, 'prémisse : le calendrier a des jours intercalaires').toBeGreaterThan(0);
@@ -122,7 +122,7 @@ describe('Tables et modificateurs sous le catalogue', () => {
     const inverse = catalogueDeTest({
       'weather.json': {
         ...meteoA,
-        seasons: [{ ...meteoA.seasons[0], entries: [...rangs].reverse() }],
+        saisons: [{ ...meteoA.saisons[0], entries: [...rangs].reverse() }],
       },
     });
     for (let jet = 1; jet <= 6; jet++) {
@@ -159,12 +159,12 @@ describe('ce qu’un temps ajoute aux Tests de contraction, et ses heures (Lustr
   const ref = { category: 'weatherConditions', id: 'pluie' };
 
   it('sur la cible, au DR, ou rien', () => {
-    expect([ligne(sous({ contraction: { cible: -10 } })), ligne(sous({ contraction: { dr: -1 } })), ligne(sous({}))]).toEqual([[[[-10, ref]], []], [[], [[-1, ref]]], [[], []]]);
+    expect([ligne(sous({ contraction: { target: -10 } })), ligne(sous({ contraction: { dr: -1 } })), ligne(sous({}))]).toEqual([[[[-10, ref]], []], [[], [[-1, ref]]], [[], []]]);
     expect(lignesDeContractionDuTemps(undefined, sous({}))).toEqual({ mods: [], modsDR: [] });
   });
 
   it('un temps à créneau ne pénalise que ses heures, un autre tout le jour', () => {
-    const a = (hour: number, cat: Catalogue) => tempsPenalise('pluie', fromDate({ year: EPOCH_YEAR, mois: 0, day: 1, hour, minute: 0 }, cat), cat);
+    const a = (hour: number, cat: Catalogue) => tempsPenalise('pluie', fromDate({ annee: EPOCH_YEAR, mois: 0, jour: 1, heure: hour, minute: 0 }, cat), cat);
     const matin = sous({ creneau: { afterHour: 5, beforeHour: 9 } });
     expect([4, 5, 8, 9].map((h) => a(h, matin))).toEqual([false, true, true, false]);
     expect(a(12, sous({}))).toBe(true);
@@ -282,14 +282,14 @@ describe('severiteDExposition (LDB 18 l.328) — la sévérité se dérive de la
 /** La règle du fourrage de fixture : les rendements du livre de base, et la variante du cœur 5e. LDB 09 l.562-564 ; CRB 030 l.25 */
 const sousLeFourrage = (coeur: '4e' | '5e'): Catalogue => {
   const fixture = { book: 'livre-du-fourrage', page: 1 };
-  const parLeCrb = { aLaReussite: 1, perSL: { every: 1, amount: 1, apresLePremier: true as const } };
-  const deuxParDr = { aLaReussite: 2, perSL: { every: 1, amount: 2 } };
+  const parLeCrb = { aLaReussite: 1, parDR: { every: 1, amount: 1, apresLePremier: true as const } };
+  const deuxParDr = { aLaReussite: 2, parDR: { every: 1, amount: 2 } };
   return catalogueDeTest({
     coeur,
-    'books.json': [{ id: fixture.book, type: 'books', label: 'Le livre du fourrage', abbr: 'TEST', language: 'VF', folder: null }],
+    'books.json': [{ id: fixture.book, type: 'books', label: 'Le livre du fourrage', abbr: 'TEST', langue: 'VF', folder: null }],
     'regles.json': [{
       id: 'trouver-de-la-nourriture', type: 'regles', label: 'Fourrage de fixture', desc: 'Fourrage de fixture.', source: fixture,
-      fourrage: { recherche: { aLaReussite: 1, perSL: { every: 1, amount: 1 } }, chasse: deuxParDr, piegeage: deuxParDr },
+      fourrage: { recherche: { aLaReussite: 1, parDR: { every: 1, amount: 1 } }, chasse: deuxParDr, piegeage: deuxParDr },
       variants: [{ when: { coeur: '5e' }, fourrage: { recherche: parLeCrb, chasse: parLeCrb, piegeage: parLeCrb } }],
     }],
   });

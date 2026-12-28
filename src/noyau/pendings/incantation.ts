@@ -127,7 +127,7 @@ export interface RituelEnCours {
   grimoire?: true;
   niMods: CastingNumberMod[];
   activite?: string;
-  domaine?: CreationDuRituel['domaine']['id'];
+  domaine?: CreationDuRituel['domain']['id'];
   familier?: FamilierDuRituel;
 }
 

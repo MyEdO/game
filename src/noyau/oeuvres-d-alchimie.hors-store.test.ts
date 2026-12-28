@@ -120,7 +120,7 @@ describe('le prisme de pouvoir (VDM 03 l.771-789)', () => {
     for (let i = 0; i < 20 && testEtendu(banc.getState()); i++) tester(1);
     const env = magieDuLieu(banc.getState(), banc.getState().party[0]);
     expect(env.refraction).toEqual({ de: { id: 'vie' }, vers: { id: 'feu' }, echange: true });
-    const feu = { domainId: { id: 'feu' } } as SpellLike;
+    const feu = { domain: { id: 'feu' } } as SpellLike;
     const focalise = (lieu: MagicEnvironment) => [sommeDesModificateursDR(lignesDuTestDeMagie(banc.getState().party[0], 'focalisation', 'toujours', { spell: feu, sea: { atSea: true }, env: lieu })),
       drDuJetDeFocalisation(banc.getState().party[0], feu, { success: true, sl: 3 }, true, lieu).dr];
     expect([focalise({}), focalise(env)]).toEqual([[-1, 3], [0, 6]]);
@@ -129,7 +129,7 @@ describe('le prisme de pouvoir (VDM 03 l.771-789)', () => {
   it('en un lieu qui ne favorise aucun Vent, la Lumière n’y gagne rien : son -1 DR est le sien (VDM 04 l.50)', () => {
     const { uid } = sorcier('lumiere', null);
     expect(poses(uid).every((c) => c.refus)).toBe(true);
-    const lumiere = { domainId: { id: 'lumiere' } } as SpellLike;
+    const lumiere = { domain: { id: 'lumiere' } } as SpellLike;
     const env: MagicEnvironment = { refraction: { de: { id: 'metal' }, vers: { id: 'lumiere' }, echange: true } };
     expect(lignesDuTestDeMagie(banc.getState().party[0], 'incantation', 'toujours', { spell: lumiere, env }).map((l) => l.dr)).toEqual([-1]);
   });

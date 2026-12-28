@@ -51,7 +51,7 @@ const SORTS = [
   sort('main-close', 5, interdire({ interdit: ['melee'] })),
   sort('immobile', 5, interdire({ action: 'none', movement: 'none' })),
   sort('sans-garde', 5, interdire({ cannotDefend: true })),
-  sort('bruyant', 5, interdire({ competences: [{ id: 'discretion' }] })),
+  sort('bruyant', 5, interdire({ skills: [{ id: 'discretion' }] })),
   sort('inculte', 5, interdire({ augmentations: 'ignorees' })),
   sort('irresolu', 5, interdire({ determination: 'interdite' })),
   sort('au-sol', 5, interdire({ vol: 'interdit' })),
@@ -270,7 +270,7 @@ describe('le Test qui garde le tour', () => {
 });
 
 it('le Codex dit chaque champ', () => {
-  expect(humanizeOp(interdire({ interdit: ['all'], competences: [{ id: 'discretion' }], vol: 'interdit', augmentations: 'ignorees', determination: 'interdite' }), CAT))
+  expect(humanizeOp(interdire({ interdit: ['all'], skills: [{ id: 'discretion' }], vol: 'interdit', augmentations: 'ignorees', determination: 'interdite' }), CAT))
     .toMatch(/^ne peut plus attaquer .+, utiliser Discrétion.*, ajouter ses Augmentations à ses Tests de Compétence, dépenser de Détermination, voler$/);
   expect(humanizeOp({ op: 'suppressTalents', talents: 'tous' }, CAT)).toBe('voit tous ses Talents suspendus');
 });

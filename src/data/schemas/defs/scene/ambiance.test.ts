@@ -58,7 +58,7 @@ const avecPrecip = (precip: unknown) => {
 };
 const PRECIP_BON = {
   density: 0.3, fallMs: 9, windMs: { x: 1.2, z: 0.5 },
-  widthM: 0.03, lengthM: 0.45, ceilingM: 9, color: '#aebfd0', opacity: 0.45,
+  largeurM: 0.03, longueurM: 0.45, ceilingM: 9, couleur: '#aebfd0', opacity: 0.45,
 };
 
 describe('ambiance.json — `weather[].precip` est borné (#1176 P2-6)', () => {
@@ -81,8 +81,8 @@ describe('ambiance.json — `weather[].precip` est borné (#1176 P2-6)', () => {
     ['vitesse de chute négative — il pleut vers le haut', { ...PRECIP_BON, fallMs: -9 }],
     ['plafond nul — aucun volume où semer', { ...PRECIP_BON, ceilingM: 0 }],
     ['opacité > 1', { ...PRECIP_BON, opacity: 1.4 }],
-    ['couleur qui n’en est pas une', { ...PRECIP_BON, color: 'bleu-gris' }],
-    ['particule plus LARGE que longue', { ...PRECIP_BON, widthM: 0.9, lengthM: 0.4 }],
+    ['couleur qui n’en est pas une', { ...PRECIP_BON, couleur: 'bleu-gris' }],
+    ['particule plus LARGE que longue', { ...PRECIP_BON, largeurM: 0.9, longueurM: 0.4 }],
     ['vent PLUS FORT que la chute — la pluie file à l’horizontale', { ...PRECIP_BON, windMs: { x: 20, z: 0 } }],
     ['champ inconnu (frappe de l’auteur)', { ...PRECIP_BON, vitesse: 9 }],
   ];
@@ -95,9 +95,9 @@ describe('ambiance.json — `weather[].precip` est borné (#1176 P2-6)', () => {
     const penche = parserSousCatalogue(schema, avecPrecip({ ...PRECIP_BON, windMs: { x: 20, z: 0 } }), catalogueDuProcessus());
     expect(penche.success).toBe(false);
     if (!penche.success) expect(penche.error.issues.map((i) => i.message).join('\n')).toContain('SOUS la vitesse de chute');
-    const large = parserSousCatalogue(schema, avecPrecip({ ...PRECIP_BON, widthM: 0.9, lengthM: 0.4 }), catalogueDuProcessus());
+    const large = parserSousCatalogue(schema, avecPrecip({ ...PRECIP_BON, largeurM: 0.9, longueurM: 0.4 }), catalogueDuProcessus());
     expect(large.success).toBe(false);
-    if (!large.success) expect(large.error.issues.map((i) => i.message).join('\n')).toContain('`lengthM` ≥ `widthM`');
+    if (!large.success) expect(large.error.issues.map((i) => i.message).join('\n')).toContain('`longueurM` ≥ `largeurM`');
   });
 });
 
@@ -114,8 +114,8 @@ const avecBrume = (brume: unknown) => {
   };
 };
 const BRUME_BONNE = {
-  color: '#aab4bd',
-  layers: [{ hM: 0.6, alpha: 0.3 }, { hM: 2.2, alpha: 0.22 }, { hM: 4.5, alpha: 0.14 }],
+  couleur: '#aab4bd',
+  layers: [{ hauteurM: 0.6, alpha: 0.3 }, { hauteurM: 2.2, alpha: 0.22 }, { hauteurM: 4.5, alpha: 0.14 }],
   povTightenK: 0.45,
 };
 
@@ -127,16 +127,16 @@ describe('ambiance.json — `visibilite[].brume` est bornée (#1247)', () => {
   });
 
   const refuses: [string, Record<string, unknown>][] = [
-    ['cotes NON croissantes — deux nappes qui se croisent ne se trient pas', { ...BRUME_BONNE, layers: [{ hM: 2, alpha: 0.2 }, { hM: 1, alpha: 0.2 }] }],
-    ['deux nappes à la MÊME cote', { ...BRUME_BONNE, layers: [{ hM: 2, alpha: 0.2 }, { hM: 2, alpha: 0.1 }] }],
-    ['alpha nul — une nappe invisible se supprime, elle ne s’écrit pas', { ...BRUME_BONNE, layers: [{ hM: 1, alpha: 0 }] }],
-    ['alpha > 1', { ...BRUME_BONNE, layers: [{ hM: 1, alpha: 1.2 }] }],
+    ['cotes NON croissantes — deux nappes qui se croisent ne se trient pas', { ...BRUME_BONNE, layers: [{ hauteurM: 2, alpha: 0.2 }, { hauteurM: 1, alpha: 0.2 }] }],
+    ['deux nappes à la MÊME cote', { ...BRUME_BONNE, layers: [{ hauteurM: 2, alpha: 0.2 }, { hauteurM: 2, alpha: 0.1 }] }],
+    ['alpha nul — une nappe invisible se supprime, elle ne s’écrit pas', { ...BRUME_BONNE, layers: [{ hauteurM: 1, alpha: 0 }] }],
+    ['alpha > 1', { ...BRUME_BONNE, layers: [{ hauteurM: 1, alpha: 1.2 }] }],
     ['aucune nappe — une brume sans nappe ne se montre pas', { ...BRUME_BONNE, layers: [] }],
     ['cinq nappes — au-delà de quatre, c’est un voile plein', {
       ...BRUME_BONNE,
       layers: [1, 2, 3, 4, 5].map((h) => ({ hM: h, alpha: 0.1 })),
     }],
-    ['couleur qui n’en est pas une', { ...BRUME_BONNE, color: 'gris' }],
+    ['couleur qui n’en est pas une', { ...BRUME_BONNE, couleur: 'gris' }],
     ['resserrement POV nul — la vue se ferme au nez du joueur', { ...BRUME_BONNE, povTightenK: 0 }],
     ['resserrement POV > 1 — une météo n’ALLONGE pas la portée du milieu', { ...BRUME_BONNE, povTightenK: 1.5 }],
     ['champ inconnu (frappe de l’auteur)', { ...BRUME_BONNE, epaisseur: 3 }],
@@ -147,7 +147,7 @@ describe('ambiance.json — `visibilite[].brume` est bornée (#1247)', () => {
     });
 
   it('le message d’erreur DIT la règle', () => {
-    const desordre = parserSousCatalogue(schema, avecBrume({ ...BRUME_BONNE, layers: [{ hM: 2, alpha: 0.2 }, { hM: 1, alpha: 0.2 }] }), catalogueDuProcessus());
+    const desordre = parserSousCatalogue(schema, avecBrume({ ...BRUME_BONNE, layers: [{ hauteurM: 2, alpha: 0.2 }, { hauteurM: 1, alpha: 0.2 }] }), catalogueDuProcessus());
     expect(desordre.success).toBe(false);
     if (!desordre.success) expect(desordre.error.issues.map((i) => i.message).join('\n')).toContain('croître STRICTEMENT');
   });

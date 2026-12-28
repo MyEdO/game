@@ -446,7 +446,7 @@ describe('la création en cours, slot de la partie (#6048)', () => {
       expect(tirer(offerts('tirerUnNom')[0]!, 'jetDuNom', [['1d3', 2]])).toEqual(['Nom, tirage 2 sur 3']);
       expect([brouillon().label, brouillon().jetsDuNom!.rangs]).toEqual(['Armand Bertasson', [1, 2, 1]]);
       expect(tirer(offerts('tirerLePhysique')[0]!, 'jetDuPhysique', [['5d10', 30], ['2d10', 20], ['2d10', 2]])).toEqual(['Taille', 'Yeux', 'Cheveux']);
-      expect([brouillon().age, brouillon().jetsDuPhysique]).toEqual([33, { age: 0, height: 30, eyes: [20], hair: 2 }]);
+      expect([brouillon().age, brouillon().jetsDuPhysique]).toEqual([33, { age: 0, height: 30, yeux: [20], cheveux: 2 }]);
     } finally {
       resetDesFixes();
     }
@@ -458,15 +458,15 @@ describe('la création en cours, slot de la partie (#6048)', () => {
       const elfe = aLIdentite('hauts-elfes', 'F');
       expect(elfe.tirer(elfe.offerts('tirerLePhysique')[0]!, 'jetDuPhysique', [['10d10', 42], ['2d10', 13], ['2d10', 2], ['2d10', 20], ['2d10', 11]]))
         .toEqual(['Âge', 'Taille', 'Yeux', 'Yeux', 'Cheveux']);
-      const couleur = (tableau: 'eyes' | 'hairs', race: string, jet: number) => ({ id: findTableEntry(entreeDe('races', race, elfe.cat)![tableau].entries, jet).id, colonne: race });
+      const couleur = (tableau: 'yeux' | 'cheveux', race: string, jet: number) => ({ id: findTableEntry(entreeDe('races', race, elfe.cat)![tableau].entries, jet).id, colonne: race });
       expect(elfe.brouillon()).toMatchObject({
-        age: 72, height: 193, eyes: [couleur('eyes', 'haut-elfe', 2), couleur('eyes', 'haut-elfe', 20)], hair: couleur('hairs', 'haut-elfe', 11),
-        jetsDuPhysique: { age: 42, height: 13, eyes: [2, 20], hair: 11 },
+        age: 72, height: 193, yeux: [couleur('yeux', 'haut-elfe', 2), couleur('yeux', 'haut-elfe', 20)], cheveux: couleur('cheveux', 'haut-elfe', 11),
+        jetsDuPhysique: { age: 42, height: 13, yeux: [2, 20], cheveux: 11 },
       });
       expect(elfe.offerts('tirerLePhysique')).toEqual([]);
       const humain = aLIdentite('humains-reiklander', 'M');
       humain.tirer(humain.offerts('tirerLePhysique')[0]!, 'jetDuPhysique', [['1d10', 9], ['5d10', 30], ['2d10', 20], ['2d10', 2]]);
-      expect(humain.brouillon()).toMatchObject({ age: 24, height: 175, eyes: [couleur('eyes', 'humain', 20)], hair: couleur('hairs', 'humain', 2) });
+      expect(humain.brouillon()).toMatchObject({ age: 24, height: 175, yeux: [couleur('yeux', 'humain', 20)], cheveux: couleur('cheveux', 'humain', 2) });
     } finally {
       resetDesFixes();
     }
@@ -496,7 +496,7 @@ describe('la création en cours, slot de la partie (#6048)', () => {
       ['deux 10 : un seul dé de plus, que son 10 ne relance pas', [10, 2, 3, 4, 10, 10], 184],
     ] as const)('active, chaque dé se pose, %s ; le brouillon garde chaque face et reste lisible, règle éteinte ensuite', (_cas, tombes, cm) => {
       const d = physique(allume, faces(tombes));
-      expect([d.height, d.jetsDuPhysique]).toEqual([cm, { age: 9, height: tombes, eyes: [20], hair: 2 }]);
+      expect([d.height, d.jetsDuPhysique]).toEqual([cm, { age: 9, height: tombes, yeux: [20], cheveux: 2 }]);
       expect([refusDesJets(d, allume), refusDesJets(d, catalogueDuBanc())]).toEqual([null, null]);
       expect(buildHero(d, idsDeTest, 'h', allume).details?.height).toBe(cm);
       expect(rubriquesDeLaPage(d, 'details', undefined, allume)).toContainEqual(expect.objectContaining({ id: 'taille', donnee: { genre: 'taille', cm, jet: { de: { n: 5, sides: 10, plus: 145 }, n: tombes } } }));

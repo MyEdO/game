@@ -257,7 +257,7 @@ describe('la puce du Soutien nomme ceux qui aident (LDB 12 l.187-200 ; DSLF 126 
       'activities.json': [{ id: CHASSE, type: 'activities', label: 'Chasse de fixture', icon: 'action/tirer', contexts: ['voyage'], resolver: 'forage', fourrage: 'chasse', tests: [{ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }], source: { book: 'livre-de-base', page: 1 } }],
     } as never), etat: { party: [combattantDeTest({ id: 'h1', label: 'Hilda', kind: 'heros' })] } });
     banc.actions.ajouterLaPossession(beteDressee('h1', 'Rex'));
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'survie-en-exterieur' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW), undefined,
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'survie-en-exterieur' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW), undefined,
       { heroId: 'h1', activiteDuTest: { id: CHASSE, milieux: [] } });
     const etat = banc.getState();
     const ecran = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
@@ -647,7 +647,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     expect(paysage?.type === 'paysage' && [paysage.voie, paysage.paysage.filter((c) => c.startsWith('equipage-'))]).toEqual(['air', []]);
     const carte = elements.find((e) => e.id === 'voyage/carte');
     expect(carte?.type === 'plan' && carte.traits.map((tr) => [tr.id, tr.voie])).toEqual([['reste', 'air'], ['fait', 'air']]);
-    const nuit = corps({ ...banc.getState(), pendingRest: { places: { bord: true }, lieu: { nom: 'Bord' }, quality: 'normale', days: 1, couchages: [], perHero: { pilote: { lodging: 'bord', food: 'rien' } }, phase: 'setup' } as never });
+    const nuit = corps({ ...banc.getState(), pendingRest: { places: { bord: true }, lieu: { nom: 'Bord' }, quality: 'normale', jours: 1, couchages: [], perHero: { pilote: { lodging: 'bord', food: 'rien' } }, phase: 'setup' } as never });
     const halte = nuit.find((e) => e.id === 'scene/paysage');
     expect(halte?.type === 'paysage' && [halte.paysage[0], halte.paysage.filter((c) => c.startsWith('equipage-'))]).toEqual(['ciel-nuit', []]);
   });
@@ -719,14 +719,14 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
 describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
   /** La nuit d'Anna au campement (sauf `places`), sous le temps `weather`, et ce que l'écran en dit : la tête de la
    *  scène, le temps, la note, et les alertes de sa carte. */
-  const nuit = (o: { places?: Record<string, boolean>; weather?: Weather; tente?: boolean; days?: number; quality?: QualiteDeRepos; hemorragique?: boolean; rien?: boolean }) => {
+  const nuit = (o: { places?: Record<string, boolean>; weather?: Weather; tente?: boolean; jours?: number; quality?: QualiteDeRepos; hemorragique?: boolean; rien?: boolean }) => {
     const anna = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Anna', seed: 11 }), { gold: 0, silver: 2, brass: 0 }, idsDeTest);
     anna.items = [...(anna.items ?? []).filter((i) => !isRation(i)), ...(o.tente ? [itemFromTrappingById('tente', idsDeTest)!] : [])];
     if (o.hemorragique) poserLEtat(anna, 'hemorragique', 1, catalogueDuProcessus(), { auteur: null });
     if (o.tente) setRule('exposition-tente-annule', true);
     try {
       const banc = ouvrirLeBanc({ graine: 7, etat: { party: [anna], ...(o.weather ? { scene: { ...emptyScene('s', 4, 4), weather: { id: o.weather } } } : {}) } as Partial<Jeu> });
-      banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Le relais') }, places: o.places ?? { camp: true }, ...(o.days ? { days: o.days } : {}), ...(o.quality ? { quality: o.quality } : {}) });
+      banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Le relais') }, places: o.places ?? { camp: true }, ...(o.jours ? { jours: o.jours } : {}), ...(o.quality ? { quality: o.quality } : {}) });
       if (o.rien) banc.actions.fenetreChoisir('repos', 'pitance', 'rien', anna.id);
       const etat = banc.getState();
       const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
@@ -797,7 +797,7 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
   });
 
   it('trois nuits chez soi, de piètre qualité : la tête de la scène les dit', () => {
-    expect(nuit({ places: { maison: true }, days: 3, quality: 'pietre' })).toEqual({ corps: [['scene/moment', 'Nuit chez soi — Le relais · 3 nuits · piètre', 'neutre']], alertes: [], regles: [] });
+    expect(nuit({ places: { maison: true }, jours: 3, quality: 'pietre' })).toEqual({ corps: [['scene/moment', 'Nuit chez soi — Le relais · 3 nuits · piètre', 'neutre']], alertes: [], regles: [] });
   });
 });
 
@@ -807,9 +807,9 @@ describe('la conversation à l’écran (`Projection.conversation`, #4574)', () 
     const scene = { ...emptyScene('s', 4, 4), entities: [{ id: 'aubergiste', kind: 'personnage', creature: { id: 'humain' }, label: 'Isolde', pos: { x: 1, y: 1 } }] } as Jeu['scene'];
     const banc = ouvrirLeBanc({ graine: 7, etat: { party: [gustav], scene } as Partial<Jeu> });
     const sonder = { kind: 'test', test: { skill: { id: 'intuition' }, difficulty: 'difficile', label: 'Quelque chose cloche' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } };
-    const dialogue = { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Une chambre ?', choices: [
+    const dialogue = { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Une chambre ?', choix: [
       { id: 'sonder', label: 'La sonder', flow: sonder },
-      { id: 'chambre', label: 'Prendre une chambre', prix: { montant: { brass: 60 }, payeur: 'groupe' } },
+      { id: 'chambre', label: 'Prendre une chambre', price: { montant: { brass: 60 }, payeur: 'groupe' } },
       { id: 'partir', label: 'Partir' },
     ] }] } as unknown as Dialogue;
     banc.setState({ dialogue: ouvrirDialogue(banc.getState(), dialogue, 'aubergiste') });

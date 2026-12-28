@@ -298,7 +298,7 @@ describe('l’armement d’une bataille à l’autre (MDG 12 l.412-426 ; AA 10 l
   });
 
   it('la pièce que pose une scène garde son coffre d’une bataille à l’autre', () => {
-    const postes = [{ engin: { id: 'canon-moyen' }, side: 'proue', ammo: { [BOULET]: 5 }, crewIds: [PILOTE] }];
+    const postes = [{ engin: { id: 'canon-moyen' }, side: 'proue', munitions: { [BOULET]: 5 }, crewIds: [PILOTE] }];
     const { entree, vessel } = bataille({}, unTir, { postes });
     expect(entree).toEqual([['canon-moyen', 5]]);
     expect(bataille(vessel, undefined, { postes }).entree).toEqual([['canon-moyen', 4]]);
@@ -317,7 +317,7 @@ describe('la bordée (MDG 14 l.128)', () => {
   /** Les pièces `engin`, toutes en proue, `servants` d'entre l'équipage à chacune, devant la cible. */
   const ranger = (engin: string, servants: string[], mise: Mise = {}, combien = 1) => commencer({
     vehicule: 'ballon-de-guerre', distance: 10, competents: [true, true, true, true],
-    postes: Array.from({ length: combien }, () => ({ engin: { id: engin }, side: 'proue', crewIds: servants, ...(engin === BRISEUR ? { ammo: { [BOULET]: 10 } } : {}) })), ...mise,
+    postes: Array.from({ length: combien }, () => ({ engin: { id: engin }, side: 'proue', crewIds: servants, ...(engin === BRISEUR ? { munitions: { [BOULET]: 10 } } : {}) })), ...mise,
   });
 
   it('en vol, le Test d’équipage perd 2 DR ; au sol, rien', () => {

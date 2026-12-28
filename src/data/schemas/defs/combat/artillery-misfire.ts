@@ -12,7 +12,7 @@ export const rangee = nommerChamps(z.strictObject({
   ...plageSchema.shape,
   id: z.string(),
   label: z.string(),
-  location: z.enum(['brasPrincipal', 'random']),
+  localisation: z.enum(['brasPrincipal', 'random']),
 
   perSalveIndex: z.boolean(),
 
@@ -25,7 +25,7 @@ export const rangee = nommerChamps(z.strictObject({
   ...metaDesChamps(plageSchema, { exigees: true }),
   id: { label: 'identifiant' },
   label: { label: 'libellé' },
-  location: { label: 'localisation' },
+  localisation: { label: 'localisation' },
   perSalveIndex: { label: 'indice dans la salve' },
   destroyed: { label: 'destruction' },
   strayFire: { label: 'tir errant' },

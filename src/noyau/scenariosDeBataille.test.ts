@@ -172,14 +172,14 @@ describe('la scène du scénario (MyEdO/game#5215)', () => {
 
   it('le bord à atteindre est celui de l’adversaire, pour l’attaquant seul ou pour les deux', () => {
     const vc = (pour: 'attaquant' | 'tous', defenseur: 0 | 1) => posee({ fin: { genre: 'bords', pour, nombre: 2 } }, defenseur).encounters[0].victoryCondition;
-    expect(vc('attaquant', 1)).toEqual({ type: 'reachZone', arrivees: [{ camp: 'groupe', rect: BORDS.ennemis, nombre: 2 }] });
-    expect(vc('attaquant', 0)).toEqual({ type: 'reachZone', arrivees: [{ camp: 'ennemis', rect: BORDS.groupe, nombre: 2 }] });
-    expect(vc('tous', 0)).toEqual({ type: 'reachZone', arrivees: [{ camp: 'groupe', rect: BORDS.ennemis, nombre: 2 }, { camp: 'ennemis', rect: BORDS.groupe, nombre: 2 }] });
+    expect(vc('attaquant', 1)).toEqual({ type: 'reachZone', arrivees: [{ camp: 'groupe', rect: BORDS.ennemis, count: 2 }] });
+    expect(vc('attaquant', 0)).toEqual({ type: 'reachZone', arrivees: [{ camp: 'ennemis', rect: BORDS.groupe, count: 2 }] });
+    expect(vc('tous', 0)).toEqual({ type: 'reachZone', arrivees: [{ camp: 'groupe', rect: BORDS.ennemis, count: 2 }, { camp: 'ennemis', rect: BORDS.groupe, count: 2 }] });
   });
 
   it('chacun rapporte à son propre bord, porteur d’un objet', () => {
     expect(posee({ fin: { genre: 'rapporter' } }, 0).encounters[0].victoryCondition).toEqual({ type: 'reachZone', arrivees: [
-      { camp: 'groupe', rect: BORDS.groupe, nombre: 1, avecLObjet: true }, { camp: 'ennemis', rect: BORDS.ennemis, nombre: 1, avecLObjet: true },
+      { camp: 'groupe', rect: BORDS.groupe, count: 1, avecLObjet: true }, { camp: 'ennemis', rect: BORDS.ennemis, count: 1, avecLObjet: true },
     ] });
   });
 

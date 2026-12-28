@@ -70,6 +70,8 @@ const ALSO_IN_DES_DETAILS = [
 ];
 
 const CHAMPS_DE_RACE = ['age', 'taille', 'eyes', 'hairs'];
+/** Le nom que `2026-12-27-1463-un-nom-par-notion-reste.mjs` donne à ces champs. */
+const NOM_SUIVANT = { eyes: 'yeux', hairs: 'cheveux' };
 
 /** La provenance des listes de noms de chaque race : `source` ou `maison`, jamais les deux. */
 const PROVENANCE_DES_NOMS = {
@@ -121,7 +123,7 @@ function preparer() {
   const tables = { eyes: lire('eyes.json'), hairs: lire('hairs.json') };
   exiger(Array.isArray(noms.doc), 'names.json : la racine n\'est pas une liste de documents');
 
-  const migrees = noms.doc.filter((r) => CHAMPS_DE_RACE.every((c) => Object.hasOwn(r, c)));
+  const migrees = noms.doc.filter((r) => CHAMPS_DE_RACE.every((c) => Object.hasOwn(r, c) || Object.hasOwn(r, NOM_SUIVANT[c] ?? c)));
   const anciennes = [Object.hasOwn(details.doc, 'age'), Object.hasOwn(details.doc, 'taille'), ...Object.values(tables).map((t) => Object.hasOwn(t.doc, 'entries'))];
   if (migrees.length === noms.doc.length && anciennes.every((a) => !a)) {
     const nomsAvecProvenance = provenancesPosees(noms.doc);

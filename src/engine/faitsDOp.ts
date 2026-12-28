@@ -77,7 +77,7 @@ export type OpABord = OpDuNavire | Extract<GameOp, { op: 'jauge' | 'meteoImposee
 export const estOpABord = (o: GameOp): o is OpABord => estNomDOpABord(o.op);
 
 /** Une op dont se lisent les listes imbriquées (`opsJoueesEnPlace`) : celle du moteur comme celle de l'auteur. */
-export type OpParcourue = { readonly op: string; readonly jauge?: { readonly id: string }; readonly table?: { readonly id: string }; readonly entries?: readonly { readonly ops: readonly OpParcourue[] }[]; readonly thresholds?: readonly { readonly ops: readonly OpParcourue[] }[]; readonly ops?: readonly OpParcourue[] };
+export type OpParcourue = { readonly op: string; readonly jauge?: { readonly id: string }; readonly table?: { readonly id: string }; readonly entries?: readonly { readonly ops: readonly OpParcourue[] }[]; readonly seuils?: readonly { readonly ops: readonly OpParcourue[] }[]; readonly ops?: readonly OpParcourue[] };
 
 /** Les ops qu'une feuille de scène à `on: 'navire'` joue EN PLACE, chacune à son chemin depuis `ops` : les siennes, les
  *  rangées en ligne d'un `rollTable` et les ops d'un `delayed`, récursivement. Lue par `appliquerAuNavire`
@@ -391,7 +391,7 @@ interface ChampsDOp {
   perdreUnAcquis: string;
   damageArmour: `pa${number}`;
   scheduleRespawn: 'blessures';
-  poserDesQualites: `cible${number}` | 'enMunitions.nombre';
+  poserDesQualites: `cible${number}` | 'enMunitions.count';
   grantTrait: `cible${number}`;
   giveTrapping: 'cible' | 'famille' | 'niveau' | 'sort' | ChampDuGrimoire;
   rollMutation: string;
@@ -450,7 +450,7 @@ export function hauteurDeChute(o: Extract<GameOp, { op: 'fall' }>, target: Comba
   if (!table) throw new Error(`op « fall » : table de hauteur inconnue « ${o.hauteur.table.id} » (tablesDeChute, tables-de-coque.json).`);
   const taille = ctx.hull ? hullShipSize(ctx.hull, cat) : undefined;
   if (!taille) throw new Error(`op « fall » (« ${table.label} ») : aucune Taille de coque au contexte (ctx.hull) — la hauteur se lit par la Taille du bateau (MDG 12 l.124-131).`);
-  const bande = table.bandes.find((b) => b.tailles.includes(taille));
+  const bande = table.bandes.find((b) => b.sizes.includes(taille));
   if (!bande) throw new Error(`op « fall » (« ${table.label} ») : aucune bande ne couvre la Taille « ${taille} ».`);
   const colonne = Object.entries(bande.hauteurs).find(([station]) => station === target.station)?.[1];
   const hauteur = colonne === undefined ? undefined : structuredClone(colonne); // #2097
@@ -493,7 +493,7 @@ export const deDuTirage = (o: OpDeTirage, cat: Catalogue): DiceSpec => (o.table 
 
 /** La rangée `ops` pose-t-elle à l'un des `objets` une Qualité qu'il ne peut pas recevoir (`qualiteRefusee`) ? ADE II 04 l.351, l.371 */
 const rangeeRefusee = (ops: readonly GameOp[], objets: readonly ItemInstance[], cat: Catalogue): boolean =>
-  ops.some((o) => o.op === 'poserDesQualites' && o.qualites?.some((q) => objets.some((objet) => qualiteRefusee(objet, q.id, cat) !== null)));
+  ops.some((o) => o.op === 'poserDesQualites' && o.qualities?.some((q) => objets.some((objet) => qualiteRefusee(objet, q.id, cat) !== null)));
 
 /** Un dé d'une op `rollTable`, à son modificateur ; `rangee` et la face qui la donne (`rolled`) quand l'op la joue. */
 type DeDuTirage = { champ: string; mod: number; decision?: RangeeDeTirage } & ({ rolled: number; rangee: RangeeDeTirage } | { rolled?: undefined; rangee?: undefined });
@@ -565,7 +565,7 @@ const enDes = (f: Formula | undefined): f is { dice: DiceSpec } => typeof f === 
 /** L'habillage du dé qui tire sur la table d'effets `id`, à son modificateur `mod` : la table et l'enjeu qu'elle déclare. */
 function habillageDeLaTable(id: string, mod: number, cat: Catalogue): Pick<DeDeclare, 'libelle' | 'table'> {
   const table = findEffectTableById(id, cat);
-  const enjeu = issueDeTable(table)?.enjeu;
+  const enjeu = issueDeTable(table)?.stake;
   return { libelle: dataLabel(table.label), ...(enjeu ? { table: { tableId: table.id, mod, enjeu } } : {}) };
 }
 
@@ -602,8 +602,8 @@ function jouerSurLesObjets(ops: readonly GameOp[], ctx: OpsCtx, objets: ItemInst
     if (o.op === 'giveTrapping') {
       if (!don) objets.length = 0;
       objets.push(itemFromGive({ ...o, trappingId: o.objet?.id, spec: o.objet?.spec, price: undefined }, () => `don-${rang}-${objets.length}`, undefined, ctx.resolveTrapping, undefined, cat));
-    } else if (o.op === 'poserDesQualites' && o.qualites && !munitionDesQualites(o, objets[0], ctx.resolveTrapping, cat)) {
-      for (const objet of objets) objet.qualities = o.qualites.map(qualityInstance).filter((q) => qualiteSuperflue(objet, q, cat) === null).reduce((base, q) => avecLaQualite(base, q, cat), objet.qualities);
+    } else if (o.op === 'poserDesQualites' && o.qualities && !munitionDesQualites(o, objets[0], ctx.resolveTrapping, cat)) {
+      for (const objet of objets) objet.qualities = o.qualities.map(qualityInstance).filter((q) => qualiteSuperflue(objet, q, cat) === null).reduce((base, q) => avecLaQualite(base, q, cat), objet.qualities);
     } else if (o.op === 'rollTable') {
       for (const { champ, rolled, rangee } of desDuTirage(o, ctx, (c) => ctx.des?.get(cleDeDe(rang, c)), objets)) {
         if (rangee) jouerSurLesObjets(rangee.ops, { ...ctx, rolled, des: sousVueDesDes(ctx.des, cleDeDe(rang, champ)) }, objets);
@@ -656,7 +656,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     : []),
   // RM 48 l.35
   abregerLaFracture: (o, _target, ctx): DeDeclare<ChampsDOp['abregerLaFracture']>[] =>
-    [{ champ: 'jours', spec: { ...o.dice, n: o.dice.n + slBonus(ctx, o.dicePerSL) }, libelle: t('op.fractureAbregee.de'), unite: 'jours' }],
+    [{ champ: 'jours', spec: { ...o.dice, n: o.dice.n + slBonus(ctx, o.diceParDR) }, libelle: t('op.fractureAbregee.de'), unite: 'jours' }],
   // LRCC 23 l.303
   cureCriticalWound: (o, target): DeDeclare<ChampsDOp['cureCriticalWound']>[] => (o.sequelle || o.regeneration ? [] : target.caracteristiquesPerdues ?? []).flatMap(({ characteristic, regain }, rang) => (regain.soinDeCritique
     ? [{ champ: `regain.${rang}` as const, spec: regain.soinDeCritique, libelle: t('op.regainDeCaracteristique.de', { car: CHAR_LABELS[characteristic] }) }] : [])),
@@ -673,7 +673,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   },
   // AA 07 l.144 ; #7583
   disarm: (o, target, ctx): DeDeclare<ChampsDOp['disarm']>[] => {
-    if (ctx.armeVisee || mainDuBras(o.loc ?? ctx.location) || armeDeLaMain(target, 'main') === armeDeLaMain(target, 'secondaire')) return [];
+    if (ctx.armeVisee || mainDuBras(o.localisation ?? ctx.location) || armeDeLaMain(target, 'main') === armeDeLaMain(target, 'secondaire')) return [];
     return [{ champ: 'main', spec: { n: 1, sides: MAINS.length }, libelle: t('op.desarmement.deMain') }];
   },
   // HEPG 42 l.35
@@ -693,7 +693,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   push: (o) => (o.direction === 'auHasard' ? [{ champ: 'direction', spec: { n: 1, sides: DIR8_ORDER.length }, libelle: t('op.poussee.deCap') }] : []),
   // LDB 18 l.330, l.334
   echecDExposition: (o, target): DeDeclare<ChampsDOp['echecDExposition']>[] => {
-    const de = o.retire ? undefined : deDExposition(exposureFailureRank(target, o.volet));
+    const de = o.remove ? undefined : deDExposition(exposureFailureRank(target, o.volet));
     return de ? [{ champ: 'degats' as const, spec: de, libelle: t(o.volet === 'froid' ? 'exp.labelFroid' : 'exp.labelChaleur') }] : [];
   },
   // SWC 06 l.85
@@ -720,18 +720,18 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   // ADE II 04 l.250
   poserDesQualites: (o, target, ctx, avant) => {
     const cat = catalogueDu(ctx);
-    const nombre = o.enMunitions?.nombre;
+    const nombre = o.enMunitions?.count;
     const munitions = enDes(nombre) && !ctx.sansMunitions && munitionDesQualites(o, enJeuApres(avant, target, ctx).objets[0], ctx.resolveTrapping, cat);
     return [
-      ...('cible' in o ? desDesCibles(tablesDuTirage(o), cat) : []),
-      ...(munitions ? [{ champ: 'enMunitions.nombre' as const, spec: nombre.dice, libelle: t('op.don.deNombre') }] : []),
+      ...('target' in o ? desDesCibles(tablesDuTirage(o), cat) : []),
+      ...(munitions ? [{ champ: 'enMunitions.count' as const, spec: nombre.dice, libelle: t('op.don.deNombre') }] : []),
     ];
   },
   grantTrait: (o, _target, ctx) => desDesCibles(tablesDuTirage(o), catalogueDu(ctx)),
   // ADE II 04 l.402-416 ; VDM 12 l.645-653
   giveTrapping: (o, _target, ctx, _avant, rang) => {
     const cat = catalogueDu(ctx);
-    if (o.cible) return [deDeLaCible('cible', o.cible.id, cat)];
+    if (o.target) return [deDeLaCible('cible', o.target.id, cat)];
     const des: DeDeclare<ChampsDOp['giveTrapping']>[] = [];
     const { sortTire } = o;
     if (!sortTire) {
@@ -785,7 +785,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     if ('score' in o && o.score !== undefined) return [];
     if (!('facteur' in o) || o.facteur === undefined) return de(typeof o.delta === 'object' && 'sign' in o.delta && o.delta.dice.n ? o.delta.dice : undefined);
     const { id } = o.facteur;
-    const dejaDit = jauge.uneFois && avant.some((v) => v.op === 'jauge' && v.jauge.id === jauge.id && 'facteur' in v && v.facteur?.id === id);
+    const dejaDit = jauge.once && avant.some((v) => v.op === 'jauge' && v.jauge.id === jauge.id && 'facteur' in v && v.facteur?.id === id);
     return dejaDit ? [] : de(deDuFacteur(etatDeLaJauge(target.jauges, jauge), jauge, facteurDeLaJauge(jauge, id)));
   },
   // LDB 13 l.137-145 ; DSLF 030 l.38
@@ -811,8 +811,8 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
 
 /** L'unité que compte le dé d'un champ de temps d'op. */
 const UNITES_DE_TEMPS: Readonly<Record<string, string>> = {
-  durationRounds: 'Rounds', rounds: 'Rounds', durationMinutes: 'minutes', minutes: 'minutes', durationHours: 'heures', hours: 'heures',
-  durationDays: 'jours', days: 'jours', jours: 'jours', durationWeeks: 'semaines', weeks: 'semaines',
+  durationRounds: 'Rounds', rounds: 'Rounds', durationMinutes: 'minutes', minutes: 'minutes', durationHours: 'heures', heures: 'heures',
+  durationDays: 'jours', jours: 'jours', durationWeeks: 'semaines', semaines: 'semaines',
 };
 
 type HabillageDeDe = Pick<DeDeclare, 'libelle' | 'unite' | 'posee'>;
@@ -832,7 +832,7 @@ function habillageDuChamp(op: GameOp['op'], champ: string): HabillageDeDe {
     case 'condition.value': return { libelle: t('op.etat.dePions'), unite: 'pions' };
     case 'charDamage.amount': return { libelle: t('op.caracteristique.dePerte') };
     case 'amputer.unites': return { libelle: t('op.amputation.de') };
-    case 'push.meters': return { libelle: t('op.poussee.de'), unite: 'm' };
+    case 'push.metres': return { libelle: t('op.poussee.de'), unite: 'm' };
     case 'giveTrapping.count': return { libelle: t('op.don.deNombre') };
     case 'money.montant': return { libelle: t('op.argent.de') };
     case 'emprisonner.terme': return { libelle: t('op.peine.de') };
@@ -890,15 +890,15 @@ function visiterLesDes(o: GameOp, voir: (champ: string, spec: DiceSpec | DesAuDR
   }
 }
 
-/** Les dés des formules que l'op `o` résout sous les DR `drs`, ceux d'une somme grossis au DR (`dicePerSL`). Une chute et les munitions d'une Qualité disent elles-mêmes les leurs
+/** Les dés des formules que l'op `o` résout sous les DR `drs`, ceux d'une somme grossis au DR (`diceParDR`). Une chute et les munitions d'une Qualité disent elles-mêmes les leurs
  *  (`DES_DUNE_OP`) ; les attaques subies se jouent hors d'elle. */
 function desDesFormules(o: GameOp, drs: DrsDuCtx = {}): DeDeclare[] {
   if (o.op === 'fall' || estOpDAttaquesSubies(o)) return [];
   const des: DeDeclare[] = [];
-  const enPlus = o.op === 'money' ? slBonus(drs, o.dicePerSL) : 0; // VDM 05 l.506
+  const enPlus = o.op === 'money' ? slBonus(drs, o.diceParDR) : 0; // VDM 05 l.506
   visiterLesDes(o, (champ, ecrit) => {
     const spec = desTires(ecrit, drs);
-    if (spec && (o.op !== 'poserDesQualites' || champ !== 'enMunitions.nombre')) des.push({ champ, spec: enPlus ? { ...spec, n: spec.n + enPlus } : spec, ...habillageDuDe(o.op, champ) });
+    if (spec && (o.op !== 'poserDesQualites' || champ !== 'enMunitions.count')) des.push({ champ, spec: enPlus ? { ...spec, n: spec.n + enPlus } : spec, ...habillageDuDe(o.op, champ) });
   });
   return des;
 }
@@ -1001,8 +1001,8 @@ export function opDemandeUnDe(op: GameOp, cat?: Catalogue): boolean {
     case 'push': return op.direction === 'auHasard' || porteUnDe(op);
     case 'deitySkillMod': return op.pick !== 'all';
     case 'effetDurable': return op.mutation !== undefined || porteUnDe(op);
-    case 'poserDesQualites': case 'grantTrait': return ('cible' in op && op.cible !== undefined) || ('enMunitions' in op && enDes(op.enMunitions?.nombre)) || porteUnDe(op);
-    case 'giveTrapping': return op.cible !== undefined || op.sortTire !== undefined
+    case 'poserDesQualites': case 'grantTrait': return ('target' in op && op.target !== undefined) || ('enMunitions' in op && enDes(op.enMunitions?.count)) || porteUnDe(op);
+    case 'giveTrapping': return op.target !== undefined || op.sortTire !== undefined
       || (!!cat && !!op.objet && itemCapability({ capabilities: entreeDe('trappings', op.objet.id, cat)?.capabilities }, 'isGrimoire')) || porteUnDe(op);
     default: return op.op in DES_DUNE_OP || op.op in DES_DUNE_OP_DU_MONDE || porteUnDe(op);
   }

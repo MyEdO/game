@@ -40,7 +40,7 @@ const TALENT_DISTRAIRE = {
   effects: [{ trigger: 'onDistraction', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'effetDurable', effet: 'distrait', durationRounds: 2, finDeRencontre: true }] } } }],
   variants: [{
     when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 },
-    combat: { distraire: { tests: [{ id: 'athletisme' }, { id: 'representation' }, { id: 'escamotage' }], contre: { id: 'perception' }, portee: 2 } },
+    combat: { distraire: { tests: [{ id: 'athletisme' }, { id: 'representation' }, { id: 'escamotage' }], contre: { id: 'perception' }, range: 2 } },
     effects: [{ trigger: 'onDistraction', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'effetDurable', effet: 'distrait', jusquALaFinDuProchainTour: true }, { op: 'spendAdvantage' }] } } }],
   }],
 };
@@ -224,7 +224,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       const { H: [H], E: [E] } = combat([herosDeLElan()], 1, DUEL_5E);
       apprendre(vif(H), FEINTE);
       poserLElan(vif(H), 1);
-      applyOps(vif(H), [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: E.id, cause: { id: 'intimider' }, indice: 1 }], { auteurId: null, idNeuf: idsDeTest, catalogue: DUEL_5E });
+      applyOps(vif(H), [{ op: 'beginPsych', psychType: { id: 'peur' }, sourceId: E.id, cause: { id: 'intimider' }, indice: 1 }], { auteurId: null, idNeuf: idsDeTest, catalogue: DUEL_5E });
       attaquer(H, E);
       banc.getState().jetRegler('cascade', 'feinte', true, idDeLAttaque(banc.getState()));
       imposerLesD100(1, 99);

@@ -18,7 +18,7 @@ const bancDe = (c: Combatant, catalogue = catalogueDuBanc()) => ouvrirLeBanc({ c
 const h = (banc: ReturnType<typeof bancDe>) => banc.getState().party[0];
 /** Impose `days` jours de `besoin` au groupe, chaque dé posé à son tour sur `des`, et rend les étapes jouées. */
 const imposer = (banc: ReturnType<typeof bancDe>, besoin: 'faim' | 'soif', days: number, ...des: number[]) => {
-  applyEffects(banc.getState, banc.setState, [{ type: besoin === 'faim' ? 'inflictHunger' : 'inflictThirst', days, target: 'groupe' }]);
+  applyEffects(banc.getState, banc.setState, [{ type: besoin === 'faim' ? 'inflictHunger' : 'inflictThirst', jours: days, target: 'groupe' }]);
   return draineEtapes(banc.getState, 20, () => des.shift()!).map((e) => [e.kind, e.de?.spec]);
 };
 const D10 = { n: 1, sides: 10 };

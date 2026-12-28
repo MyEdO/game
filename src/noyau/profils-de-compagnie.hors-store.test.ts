@@ -48,7 +48,7 @@ const CATALOGUE = catalogueDeTest({
       dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
   }],
   'plans-de-carriere.json': (['chasseur', 'alchimiste'] as const).map((id) => ({
-    id, type: 'plans-de-carriere' as const, label: id, maison: 'plan de test', carriere: { id }, talents: {}, competences: {}, caracteristiques: {}, equipement: {},
+    id, type: 'plans-de-carriere' as const, label: id, maison: 'plan de test', carriere: { id }, talents: {}, skills: {}, characteristics: {}, equipement: {},
   })),
 });
 
@@ -60,13 +60,13 @@ const LIVRE_A_CARRIERE_FERMEE = {
   'careerLevels.json': ([
     [1, ['capacite-de-combat', 'endurance', 'force-mentale']], [2, ['capacite-de-tir']], [3, ['initiative']], [4, ['sociabilite']],
   ] as const).map(([level, characteristics]) => ({
-    id: `${CARRIERE_FERMEE}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source: SOURCE, career: { id: CARRIERE_FERMEE }, level,
-    skills: [], talents: [], characteristics, status: { tier: 'argent', standing: level }, trappings: [],
+    id: `${CARRIERE_FERMEE}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source: SOURCE, carriere: { id: CARRIERE_FERMEE }, niveau: level,
+    skills: [], talents: [], characteristics, statut: { tier: 'argent', standing: level }, trappings: [],
   })),
 } as const;
 
 const RECRUE: RecrueDuProfil = { carriere: 'chasseur', espece: 'humains-reiklander', plan: 'chasseur', budget: { px: 300, argent: { gold: 1, silver: 0, brass: 0 } } };
-const PROFIL: ProfilDeCompagnie = { effectif: 1, recrues: [RECRUE], periode: 7 * 24 * 60, recompense: { bareme: 'bonus', valeur: 30 } };
+const PROFIL: ProfilDeCompagnie = { effectif: 1, recrues: [RECRUE], periode: 7 * 24 * 60, recompense: { bareme: 'bonus', value: 30 } };
 /** La dernière compagnie créée. */
 const derniere = (s: Pick<EtatDeJeu, 'compagnies'>) => s.compagnies[s.compagnies.length - 1];
 const avec = (recrue: Partial<RecrueDuProfil>): ProfilDeCompagnie => ({ ...PROFIL, recrues: [{ ...RECRUE, ...recrue }] });
@@ -101,9 +101,9 @@ describe('la frontière du profil de compagnie', () => {
     ['période nulle', { ...PROFIL, periode: 0 }, { motif: 'profilPeriode', periode: 0 }],
     ['période non entière', { ...PROFIL, periode: 0.5 }, { motif: 'profilPeriode', periode: 0.5 }],
     ['période infinie', { ...PROFIL, periode: Infinity }, { motif: 'profilPeriode', periode: Infinity }],
-    ['valeur hors de la fourchette', { ...PROFIL, recompense: { bareme: 'bonus', valeur: 60 } }, { motif: 'baremeHorsFourchette', poste: 'bonus', min: 25, max: 50 }],
-    ['valeur non entière', { ...PROFIL, recompense: { bareme: 'bonus', valeur: 30.5 } }, { motif: 'baremeHorsFourchette', poste: 'bonus', min: 25, max: 50 }],
-    ['valeur sur un poste fixe', { ...PROFIL, recompense: { bareme: 'survie', valeur: 50 } }, { motif: 'baremePosteFixe', poste: 'survie', px: 50 }],
+    ['valeur hors de la fourchette', { ...PROFIL, recompense: { bareme: 'bonus', value: 60 } }, { motif: 'baremeHorsFourchette', poste: 'bonus', min: 25, max: 50 }],
+    ['valeur non entière', { ...PROFIL, recompense: { bareme: 'bonus', value: 30.5 } }, { motif: 'baremeHorsFourchette', poste: 'bonus', min: 25, max: 50 }],
+    ['valeur sur un poste fixe', { ...PROFIL, recompense: { bareme: 'survie', value: 50 } }, { motif: 'baremePosteFixe', poste: 'survie', px: 50 }],
   ] as const)('refuse %s', (_cas, profil, refus) => {
     expect(refusDuProfil(profil, CATALOGUE, null)).toEqual(refus);
   });
@@ -146,7 +146,7 @@ describe('la frontière du profil de compagnie', () => {
   });
 
   it('le schéma du terme de barème refuse une valeur non entière par le refus du barème', () => {
-    const lu = formulaSchema.safeParse({ bareme: 'bonus', valeur: 30.5 });
+    const lu = formulaSchema.safeParse({ bareme: 'bonus', value: 30.5 });
     expect([lu.success, JSON.stringify(lu.error?.issues).includes('le poste « bonus » exige une valeur entière entre 25 et 50 PX.')]).toEqual([false, true]);
   });
 
@@ -251,8 +251,8 @@ describe('la fiche d’un PNJ, engagée sous le cœur de la partie (CRB 116 l.7,
     ...LIVRE_DE_SCENE, ...LIVRE_DE_LA_BETE, coeur: '5e', 'trappings.json': [MAINS_NUES_DE_TEST],
     'careers.json': [{ id: 'chasseur', type: 'careers', label: 'chasseur', class: { id: 'citadins' }, source: SOURCE }],
     'careerLevels.json': [{
-      id: 'chasseur-1', type: 'careerLevels', label: 'Niveau 1', source: SOURCE, career: { id: 'chasseur' }, level: 1,
-      skills: [], talents: [], characteristics: ['endurance'], status: { tier: 'argent', standing: 1 }, trappings: [],
+      id: 'chasseur-1', type: 'careerLevels', label: 'Niveau 1', source: SOURCE, carriere: { id: 'chasseur' }, niveau: 1,
+      skills: [], talents: [], characteristics: ['endurance'], statut: { tier: 'argent', standing: 1 }, trappings: [],
     }],
     'reglesOptionnelles.json': [
       ...LIVRE_DE_SCENE['reglesOptionnelles.json'],

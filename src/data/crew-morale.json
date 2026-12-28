@@ -10,26 +10,26 @@
       "facteur": {
         "id": "paie-genereuse"
       },
-      "mul": 2
+      "foisLaSolde": 2
     },
     {
       "facteur": {
         "id": "paie-reguliere"
       },
-      "mul": 1,
+      "foisLaSolde": 1,
       "recommandee": true
     },
     {
       "facteur": {
         "id": "paie-chiche"
       },
-      "mul": 0.5
+      "foisLaSolde": 0.5
     },
     {
       "facteur": {
         "id": "pas-de-paie"
       },
-      "mul": 0
+      "foisLaSolde": 0
     }
   ],
   "circonstances": [

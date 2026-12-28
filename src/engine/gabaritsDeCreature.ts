@@ -85,7 +85,7 @@ const lesMontures = (gabarits: readonly GabaritApplique[], cat: Catalogue) => ga
 const talentsDe = (gabarit: Gabarit, g: GabaritApplique) => [...gabarit.talents ?? [], ...optionsPrises(gabarit, g).flatMap((o) => o.talents ?? [])];
 
 /** Les groupes de Compétences du gabarit `def` appliqué par `g` : les siens, puis ceux de ses options prises. */
-const competencesDe = (gabarit: Gabarit, g: GabaritApplique) => [...gabarit.competences ?? [], ...optionsPrises(gabarit, g).flatMap((o) => o.competences ?? [])];
+const competencesDe = (gabarit: Gabarit, g: GabaritApplique) => [...gabarit.skills ?? [], ...optionsPrises(gabarit, g).flatMap((o) => o.skills ?? [])];
 
 /** Les Traits que pose le gabarit `def` appliqué par `g` : les siens, puis ceux de ses options prises. TNP 06 l.17 */
 const traitsPosesPar = (gabarit: Gabarit, g: GabaritApplique): TraitPose[] => [...gabarit.ajouteTraits ?? [], ...optionsPrises(gabarit, g).flatMap((o) => o.ajouteTraits ?? [])];
@@ -96,7 +96,7 @@ export function libelleDeLOption(o: NonNullable<Gabarit['options']>[number], cat
   const monture = o.monture === undefined ? [] : [entreeDe('creatures', o.monture.id, cat)?.label ?? o.monture.id];
   const objets = (o.dotations ?? []).flatMap((d) => ('id' in d && typeof d.id === 'string' ? [entreeDe('trappings', d.id, cat)?.label ?? d.id] : []));
   const traits = (o.ajouteTraits ?? []).map((x) => `${traitLisible(x, undefined, cat)}${x.matiere ? ` (${libelleDeValeur(matiereDArmureSchema, x.matiere)})` : ''}`);
-  const competences = (o.competences ?? []).flatMap(({ plus, emplacements }) => emplacements.flatMap((e) =>
+  const competences = (o.skills ?? []).flatMap(({ plus, emplacements }) => emplacements.flatMap((e) =>
     ('id' in e ? [`${refLabel('skills', { id: e.id, spec: e.spec }, undefined, cat)} +${plus}`] : [])));
   const talents = (o.talents ?? []).flatMap((x) => ('id' in x ? [refLabel('talents', x, undefined, cat)] : []));
   return [...monture, ...objets, ...traits, ...competences, ...talents].join(', ');
@@ -109,16 +109,15 @@ const gabaritDe = (id: string, cat: Catalogue): Gabarit => {
   return def;
 };
 
-/** Un choix ouvert d'un gabarit : la Compétence (`competences`) ou le Talent (`talents`) que l'auteur retient, au rang
+/** Un choix ouvert d'un gabarit : la Compétence (`skills`) ou le Talent (`talents`) que l'auteur retient, au rang
  *  `rang` de sa liste de désignations (`ChoixDeGabarit`), parmi `options`. */
-export interface ChoixOuvertDeGabarit { sorte: 'competences' | 'talents'; rang: number; options: Designation[] }
+export interface ChoixOuvertDeGabarit { sorte: 'skills' | 'talents'; rang: number; options: Designation[] }
 
 /** Les choix ouverts des emplacements `emplacements` de la sorte `sorte` : un par emplacement à spécialisation au choix,
  *  `pick` pour un « n parmi ». */
 function choixOuverts(emplacements: readonly Emplacement[], sorte: ChoixOuvertDeGabarit['sorte'], cat: Catalogue, groupes?: readonly string[]): ChoixOuvertDeGabarit[] {
-  const ds = sorte === 'competences' ? 'skills' : 'talents';
   const designations = (o: Exclude<Emplacement, { pick: number }>): Designation[] =>
-    specsAdmises(o, ds, cat, groupes).map((spec) => ({ id: o.id, ...(spec ? { spec } : {}) }));
+    specsAdmises(o, sorte, cat, groupes).map((spec) => ({ id: o.id, ...(spec ? { spec } : {}) }));
   return emplacements.flatMap((e) => {
     if ('pick' in e) {
       const options = e.of.flatMap((o) => ('pick' in o ? [] : designations(o))).filter((d, i, toutes) => toutes.findIndex((x) => meme(x, d)) === i);
@@ -133,7 +132,7 @@ function choixOuverts(emplacements: readonly Emplacement[], sorte: ChoixOuvertDe
 export function choixOuvertsDuGabarit(id: string, cat: Catalogue, groupes?: readonly string[]): ChoixOuvertDeGabarit[] {
   const def = gabaritDe(id, cat);
   return [
-    ...choixOuverts((def.competences ?? []).flatMap((c) => c.emplacements) as Emplacement[], 'competences', cat, groupes),
+    ...choixOuverts((def.skills ?? []).flatMap((c) => c.emplacements) as Emplacement[], 'skills', cat, groupes),
     ...choixOuverts((def.talents ?? []) as Emplacement[], 'talents', cat, groupes),
   ];
 }
@@ -147,7 +146,7 @@ export function choixParDefautDuGabarit(id: string, porteur: PorteurDArme, cat: 
     const deLaSorte = ouverts.filter((o) => o.sorte === sorte);
     return deLaSorte.flatMap((o, i) => o.options[deLaSorte.slice(0, i).filter((p) => p.options === o.options).length] ?? o.options.slice(0, 1));
   };
-  const competences = premieres('competences');
+  const competences = premieres('skills');
   const talents = premieres('talents');
   const dotations: ChoixDeDotation = {};
   const emplacements = emplacementsDeDotation(gabaritDe(id, cat).dotations ?? []);
@@ -159,7 +158,7 @@ export function choixParDefautDuGabarit(id: string, porteur: PorteurDArme, cat: 
     const v = valeursDeLEmplacement(e, porteur, cat).find((x) => emplacementTranche(e, { ...dotations, [e.adresse]: x }));
     if (v !== undefined) dotations[e.adresse] = v;
   }
-  return { ...(competences.length ? { competences } : {}), ...(talents.length ? { talents } : {}), ...(Object.keys(dotations).length ? { dotations } : {}) };
+  return { ...(competences.length ? { skills: competences } : {}), ...(talents.length ? { talents } : {}), ...(Object.keys(dotations).length ? { dotations } : {}) };
 }
 
 /** La créature `id` porte-t-elle, imprimé ou facultatif, l'un des Traits de `admet`, à une Taille d'au plus la sienne ?
@@ -200,7 +199,7 @@ export function refusDesGabarits(gabarits: readonly GabaritApplique[], creature:
     const montures = lesMontures(gabarits.slice(0, rang + 1), cat);
     if (montures.length > 1 && montures[montures.length - 1].gabarit === g.id) fautes.push(t('gabarits.refus.montures', { gabarit: g.id, montures: montures.map((m) => m.monture).join(', ') }));
     for (const e of competencesDe(gabarit, g).flatMap((c) => c.emplacements)) {
-      const d = designer(e as Emplacement, g.choix?.competences ?? [], 'skills', cat, groupes);
+      const d = designer(e as Emplacement, g.choix?.skills ?? [], 'skills', cat, groupes);
       if ('faute' in d) fautes.push(t('gabarits.refus.competence', { gabarit: g.id, faute: d.faute }));
     }
     const dejaDonnes: Designation[] = [];
@@ -284,14 +283,14 @@ export function deplierLeProfil(
   };
   for (const g of gabarits) {
     const def = gabaritDe(g.id, cat);
-    for (const [k, n] of Object.entries(def.caracteristiques)) charAdvances[k as CharKey] = (charAdvances[k as CharKey] ?? 0) + n!;
+    for (const [k, n] of Object.entries(def.characteristics)) charAdvances[k as CharKey] = (charAdvances[k as CharKey] ?? 0) + n!;
     Object.assign(caracteristiquesFixees, def.caracteristiquesFixees);
-    for (const k of def.moitie?.caracteristiques ?? []) charAdvances[k] = (charAdvances[k] ?? 0) + Math.floor(baseDuLivre[k] / 2) - baseDuLivre[k];
+    for (const k of def.moitie?.characteristics ?? []) charAdvances[k] = (charAdvances[k] ?? 0) + Math.floor(baseDuLivre[k] / 2) - baseDuLivre[k];
     traitsAMoitie.push(...def.moitie?.traits ?? []);
-    mouvement += def.mouvement ?? 0;
+    mouvement += def.movement ?? 0;
     for (const { plus, emplacements } of competencesDe(def, g)) {
       for (const e of emplacements) {
-        const d = designer(e as Emplacement, g.choix?.competences ?? [], 'skills', cat);
+        const d = designer(e as Emplacement, g.choix?.skills ?? [], 'skills', cat);
         if ('faute' in d) continue;
         for (const x of d.designations) {
           const value = base[skillCharacteristicById(x.id, cat)] + Math.max(avances(x), plus);
@@ -337,10 +336,10 @@ export function deplierLesDotations(gabarits: readonly GabaritApplique[], invent
     const def = gabaritDe(g.id, cat);
     const dotations = [...def.dotations ?? [], ...optionsPrises(def, g).flatMap((o) => o.dotations ?? [])];
     for (const { ref } of resolveTrappingChoices(dotations, (g.choix?.dotations ?? {}) as ChoixDeDotation, cat)) {
-      if ('text' in ref) libres.push(ref);
+      if ('texte' in ref) libres.push(ref);
       else if ('id' in ref && !('type' in ref) && !(ref.id in out)) {
         const nombre = ref.count && 'fixed' in ref.count ? ref.count.fixed : 1;
-        out[ref.id] = nombre > 1 ? { porte: true, nombre } : true;
+        out[ref.id] = nombre > 1 ? { porte: true, count: nombre } : true;
       }
     }
   }
@@ -353,7 +352,7 @@ export function quotasDesGabarits(gabarits: readonly GabaritApplique[] | undefin
   return (gabarits ?? []).reduce<QuotasDeSorts | undefined>((q, g) => {
     const def = gabaritDe(g.id, cat);
     const enPlus = optionsPrises(def, g).flatMap((o) => o.parDomaine ?? []);
-    return def.sorts ? { ...def.sorts, ...(enPlus.length ? { parDomaine: [...def.sorts.parDomaine ?? [], ...enPlus] } : {}) } : q;
+    return def.spells ? { ...def.spells, ...(enPlus.length ? { parDomaine: [...def.spells.parDomaine ?? [], ...enPlus] } : {}) } : q;
   }, undefined);
 }
 

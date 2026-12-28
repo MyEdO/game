@@ -143,7 +143,7 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
     jeterLIncantation(banc.getState());
     banc.getState().jetValider('cascade');
     // « être en contact » (LDB 19 l.51) — pas « à proximité » (l.40, mineure) ; Test de Résistance ou de Calme (LDB 19 l.29).
-    expect(corruptionDue(banc.getState())).toMatchObject({ heroId: w.id, level: 'moderee', nature: 'physique', menace: 'corruption' });
+    expect(corruptionDue(banc.getState())).toMatchObject({ heroId: w.id, niveau: 'moderee', nature: 'physique', menace: 'corruption' });
   });
 
   it('dé CHOISI (Résilience `jetImposerLeResultat@cascade`) : le doublement porte sur le NOUVEAU DR, une seule consommation (pas le montant du jet d’origine, périmé)', () => {

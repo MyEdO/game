@@ -55,7 +55,7 @@ describe('les échéances de Round', () => {
   });
   it('un autre effet garde ses Rounds, celui du Sort de stase s’écoule avec elle', () => {
     const c = lu('h1');
-    applyOps(c, [{ op: 'immunitePsy', psych: ['peur'] }], { idNeuf: idsDeTest, auteurId: null, catalogue: s().catalogue, label: 'autre', source: { kind: 'sort', id: 'benediction-de-chance' }, defaultDurationRounds: 2 });
+    applyOps(c, [{ op: 'immunitePsy', psychTypes: ['peur'] }], { idNeuf: idsDeTest, auteurId: null, catalogue: s().catalogue, label: 'autre', source: { kind: 'sort', id: 'benediction-de-chance' }, defaultDurationRounds: 2 });
     suspendre(c, { defaultDurationRounds: 2 }, [STASE, { op: 'inapercu', forme: 'invisible' }]);
     const restants = () => c.activeEffects!.map((e) => (e.duration.scale === 'rounds' ? e.duration.left : null));
     expect(restants()).toEqual([2, 2, 2]);
@@ -72,7 +72,7 @@ describe('les échéances de Round', () => {
       c.activeEffects = [];
       purgerLesEtats(c, () => true, cat);
       poserLEtat(c, 'empoisonne', 1, cat, { auteur: null });
-      applyOps(c, [{ op: 'immunitePsy', psych: ['peur'] }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat, label: 'autre', source: { kind: 'sort', id: 'benediction-de-chance' }, defaultDurationRounds: 5 });
+      applyOps(c, [{ op: 'immunitePsy', psychTypes: ['peur'] }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat, label: 'autre', source: { kind: 'sort', id: 'benediction-de-chance' }, defaultDurationRounds: 5 });
       c.castPenalties = [{ label: 'x', skill: 'langue', roundsLeft: 5 } as never];
     };
     const sites: Record<string, () => unknown> = {
@@ -106,7 +106,7 @@ describe('les échéances de Round', () => {
 describe('l’horloge', () => {
   it('une échéance d’horloge recule de la durée de la stase', () => {
     const c = lu('h1'), depart = s().gameTime;
-    applyOps(c, [{ op: 'immunitePsy', psych: ['peur'] }], { idNeuf: idsDeTest, auteurId: null, catalogue: s().catalogue, label: 'autre', source: { kind: 'sort', id: 'benediction-de-chance' }, now: depart, defaultUntilTime: depart + 30 });
+    applyOps(c, [{ op: 'immunitePsy', psychTypes: ['peur'] }], { idNeuf: idsDeTest, auteurId: null, catalogue: s().catalogue, label: 'autre', source: { kind: 'sort', id: 'benediction-de-chance' }, now: depart, defaultUntilTime: depart + 30 });
     suspendre(c, { defaultUntilTime: depart + 60 });
     expect(suivreLaSuspension(c, depart + 40)).toBe(true);
     expect(suivreLaSuspension(c, depart + 40)).toBe(false);
@@ -116,7 +116,7 @@ describe('l’horloge', () => {
   it('par l’avance du temps, l’effet suspendu finit après la stase, au reste de sa durée', () => {
     banc.setState({ battle: null, mode: 'exploration' } as never);
     const h = () => s().party[0], depart = s().gameTime;
-    applyOps(h(), [{ op: 'immunitePsy', psych: ['peur'] }], { idNeuf: idsDeTest, auteurId: null, catalogue: s().catalogue, label: 'autre', source: { kind: 'sort', id: 'benediction-de-chance' }, now: depart, defaultUntilTime: depart + 30 });
+    applyOps(h(), [{ op: 'immunitePsy', psychTypes: ['peur'] }], { idNeuf: idsDeTest, auteurId: null, catalogue: s().catalogue, label: 'autre', source: { kind: 'sort', id: 'benediction-de-chance' }, now: depart, defaultUntilTime: depart + 30 });
     suspendre(h(), { defaultUntilTime: depart + 60 });
     const portes = () => (h().activeEffects ?? []).map((e) => e.label);
     s().avancerLeTemps(45);

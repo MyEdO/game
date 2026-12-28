@@ -20,10 +20,10 @@ import { emptyScene } from './monde/scene';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 
 const EFFET = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: 10 }] } } as SpellData['effects'];
-const SORT = (id: string, domaine: string) => sortDeTest(id, { cn: 2, domainId: { id: domaine }, duration: { kind: 'rounds', value: 3 }, effects: EFFET } as Partial<SpellData>);
+const SORT = (id: string, domaine: string) => sortDeTest(id, { cn: 2, domain: { id: domaine }, duration: { kind: 'rounds', value: 3 }, effects: EFFET } as Partial<SpellData>);
 const BETE = SORT('sort-de-bete-du-phenomene', 'bete');
 const CIEUX = SORT('sort-des-cieux-du-phenomene', 'cieux');
-const PRIERE = sortDeTest('priere-du-phenomene', { family: 'beni', cn: undefined, effects: EFFET } as Partial<SpellData>);
+const PRIERE = sortDeTest('priere-du-phenomene', { famille: 'beni', cn: undefined, effects: EFFET } as Partial<SpellData>);
 poserLesSorts(BETE, CIEUX, PRIERE);
 
 /** Le catalogue vivant, plus un appui, une pierre et un Vent unique de fixture. */
@@ -70,13 +70,13 @@ const aLaPierre = () => {
 
 describe('un phénomène posé', () => {
   it('donne son DR tiré à son seul porteur, sans la règle optionnelle de son entrée', () => {
-    poser(a, { pose: { id: 'appui' as never, dr: { times: { of: { sum: [{ dice: { n: 1, sides: 10 } }, 1] }, factor: 0.5 } } } }, [7]);
+    poser(a, { pose: { id: 'appui' as never, dr: { times: { of: { sum: [{ dice: { n: 1, sides: 10 } }, 1] }, facteur: 0.5 } } } }, [7]);
     expect(dr(a, BETE)).toEqual([4]);
     expect(dr(b, BETE)).toEqual([]);
   });
 
   it('ne sert que ses Vents quand son modificateur s’y restreint', () => {
-    poser(a, { pose: { id: 'appui' as never, dr: 3, winds: ['cieux'] } });
+    poser(a, { pose: { id: 'appui' as never, dr: 3, ventsDeMagie: ['cieux'] } });
     expect([dr(a, CIEUX), dr(a, BETE)]).toEqual([[3], []]);
   });
 
@@ -113,7 +113,7 @@ describe('un seul Vent', () => {
   const refus = (sort: typeof BETE) => refusDuLancer(g(), a, a, sort as SpellData);
 
   it('refuse le Sort d’un autre Domaine, avant le jet, et laisse la Prière', () => {
-    poser(b, { pose: { id: 'vent-unique' as never, winds: ['cieux'] }, auLieu: true });
+    poser(b, { pose: { id: 'vent-unique' as never, ventsDeMagie: ['cieux'] }, auLieu: true });
     expect(refus(BETE)).toEqual({ motif: 'ventAbsent', qui: expect.anything(), sort: { id: BETE.id }, domaine: { id: 'cieux' } });
     expect(refus(CIEUX)).toBeNull();
     expect(refus(PRIERE)).toBeNull();

@@ -29,8 +29,8 @@ const LUTIN = 'lutin-du-banc';
 const lutin = {
   id: LUTIN, type: 'qualities', label: 'Lutin du banc', polarite: 'defaut', subType: 'particularite', source: { book: 'livre-du-banc', page: 1 }, agit: 'sac',
   effects: [
-    { trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'empriseDeLOccupant', skill: { id: 'perception' }, valeur: 30, difficulty: 'intermediaire', heures: 2, sorts: 1, bruit: 'un rire' }] } } },
-    { trigger: 'onRoundEnd', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'sortDeLOccupant', valeur: 60, parmi: [{ sort: { id: 'ecorce' }, cible: 'adversaire' }] }] } } },
+    { trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'empriseDeLOccupant', skill: { id: 'perception' }, value: 30, difficulty: 'intermediaire', heures: 2, spells: 1, bruit: 'un rire' }] } } },
+    { trigger: 'onRoundEnd', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'sortDeLOccupant', value: 60, parmi: [{ spell: { id: 'ecorce' }, target: 'adversaire' }] }] } } },
   ],
 } as unknown as Qualite;
 const cat = catalogueAvec({ 'qualities.json': [lutin] }, { regles: SANS_DEROUTE });

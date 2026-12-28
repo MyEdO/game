@@ -11,7 +11,7 @@ const espece = {
 const livre = {
   'books.json': [{
     id: 'livre-des-montures-de-test', type: 'books', label: 'Livre des montures de test',
-    abbr: 'LMT', language: null, folder: null,
+    abbr: 'LMT', langue: null, folder: null,
   }],
   'planDeBestiaire.json': [espece],
 } satisfies LivreDeTest;
@@ -19,7 +19,7 @@ const catSansCreature = catalogueDeTest(livre);
 const source = { book: idDeFixtureSousCatalogue('book', livre['books.json'][0].id, undefined, catSansCreature), page: 1 };
 const creature = {
   id: 'mule-des-dunes-de-test', type: 'creatures', label: 'Mule des dunes de test', source,
-  title: null, folder: null, char: {},
+  titre: null, folder: null, char: {},
   appearance: { species: idDeFixtureSousCatalogue('planDeBestiaire', espece.id, undefined, catSansCreature) },
   traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [],
 } satisfies NonNullable<LivreDeTest['creatures.json']>[number];

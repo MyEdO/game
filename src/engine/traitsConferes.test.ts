@@ -22,7 +22,7 @@ const cape = (id: string, champs: Partial<Pick<Objet, 'passive' | 'qualities'>>)
 });
 type Lame = Extract<Objet, { categorie: 'melee' }>;
 const lame = (id: string, champs: Partial<Lame>): Lame => ({
-  id, type: 'trappings', label: id, accord: 'feminin', categorie: 'melee', subType: { id: 'base' }, enc: 1, availability: null, reach: 'Moyenne', loc: null, pa: null,
+  id, type: 'trappings', label: id, accord: 'feminin', categorie: 'melee', subType: { id: 'base' }, enc: 1, availability: null, reach: 'Moyenne', localisation: null, pa: null,
   damage: { plusBF: true, flat: 4 }, qualities: [], price: null, source, ...champs,
 });
 const REGENERATION: Objet['passive'] = [{ op: 'grantTrait', trait: { id: 'regeneration' } }];
@@ -36,7 +36,7 @@ const sousArmement = (active: boolean) => catalogueAvec({
     cape('masque', { qualities: [{ id: effroyable }] }),
     cape('restreint', { passive: [{ op: 'grantTrait', trait: { id: 'regeneration' }, onlyGroups: ['mort-vivant'] }] }),
     cape('rancune', { passive: [{ op: 'grantTrait', trait: { id: 'haine', arg: 'mort-vivant' } }] }),
-    lame('batarde', { hands: 2, subType: { id: 'deux-mains' }, variants: [{ when: { rule: 'combat-aa-armement', coeur: '4e' }, source, manieAussi: { base: { qualites: [], mains: 1 } } }] }),
+    lame('batarde', { hands: 2, subType: { id: 'deux-mains' }, variants: [{ when: { rule: 'combat-aa-armement', coeur: '4e' }, source, manieAussi: { base: { qualities: [], mains: 1 } } }] }),
     lame('lame', { passive: PEUR }),
   ],
 }, { regles: active ? { 'combat-aa-armement': true } : {} });

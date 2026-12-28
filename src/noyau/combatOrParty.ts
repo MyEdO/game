@@ -92,7 +92,7 @@ export function ventsDuLancement(s: Pick<Jeu, 'battle'>, pc: Pick<IncantationEnC
 export function exposeAuxVents(s: Jeu, lanceur: Combatant, cat: Catalogue): boolean {
   return acteursEnJeu(s).some((w) => passifsDesObjetsPortes(w, cat).some(({ ops }) => ops.some((op) => op.op === 'ventsSurLesSorts'
     && (!s.battle || w.id === lanceur.id
-      || (!!w.pos && combatantsWithinRadius(s.scene, w.pos, w.altitude, porteeEnCases(op.radiusMeters, sceneMetresPerTile(s.scene)), [lanceur], undefined, (_centre, c) => distanceDeCombat(s.scene, w, c, cat)).length > 0)))));
+      || (!!w.pos && combatantsWithinRadius(s.scene, w.pos, w.altitude, porteeEnCases(op.radiusM, sceneMetresPerTile(s.scene)), [lanceur], undefined, (_centre, c) => distanceDeCombat(s.scene, w, c, cat)).length > 0)))));
 }
 
 /** Modificateur de `vents` au Test de `lanceur`, lu par le jet naturel d'Incantation (`jetNaturelDIncantation`) et l'étape

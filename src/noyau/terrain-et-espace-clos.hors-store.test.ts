@@ -26,7 +26,7 @@ import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 
 /**
- * Le sol sous le combattant (`terrains.json › difficulte`) et l'espace clos de sa case, par la production (`attackEnv` →
+ * Le sol sous le combattant (`terrains.json › terrainDifficile`) et l'espace clos de sa case, par la production (`attackEnv` →
  * `attackModifiers` → jet ; `defenseEnv` → `defenseModifiers` → jet de défense ; les aperçus), aux deux cœurs.
  * LDB 14 l.68, l.74, l.82 ; CRB 036 l.151, l.167-168 ; LDB 10 « Combattant en espace clos », « Tireur d'élite »
  */
@@ -40,8 +40,8 @@ const avecPorteurs = (composition: Composition) => catalogueAvec({
   'terrains.json': [
     terrainDeTest('muraille-du-banc', { walkable: false, opaque: true }),
     terrainDeTest('dalle-du-banc'),
-    terrainDeTest('bourbier-du-banc', { difficulte: 'boue' }),
-    terrainDeTest('fondriere-du-banc', { difficulte: 'profond' }),
+    terrainDeTest('bourbier-du-banc', { terrainDifficile: 'boue' }),
+    terrainDeTest('fondriere-du-banc', { terrainDifficile: 'profond' }),
   ],
   'talents.json': [talentDeTest('aguerri-du-banc', 'espace-clos'), talentDeTest('tireur-du-banc', 'taille-cible-au-tir')],
 }, composition);

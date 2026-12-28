@@ -3,7 +3,7 @@
  * ce qu'une faction pense d'une autre (`relations`, lues dans un seul sens), désignées par `ref('faction')`, et les Groupes
  * qu'elle accorde à ses membres (`grantGroups`, `groupesDe`, MyEdO/game#5513), les Signes secrets de son recrutement (`signes`, MyEdO/game#7781), son emblème (`embleme`, MyEdO/game#5638) et sa
  * couleur d'affichage (`couleur`, MyEdO/game#5490) ; les espèces et le nombre de membres qu'admet une compagnie de la
- * faction (`especes`, `effectifMax`, `refusDeLaBande`, MyEdO/game#5215), le sexe et la tenue de ses membres (`sexe`,
+ * faction (`races`, `effectifMax`, `refusDeLaBande`, MyEdO/game#5215), le sexe et la tenue de ses membres (`sex`,
  * `tenues`).
  */
 import { z } from 'zod';
@@ -59,12 +59,12 @@ const doc = document(
     /** Le champ de l'écu de la faction (`Blason`) ; absent, sa `couleur`. MyEdO/game#5215 */
     champDeLEcu: couleurHexSchema.optional(),
     /** Ids de `races.json` admis dans une compagnie de la faction (`admetLEspece`). Absent = toutes. MyEdO/game#5215 */
-    especes: refs('race').optional(),
+    races: refs('race').optional(),
     /** Le nombre de membres vivants d'une compagnie de la faction, réserve comprise (`refusDeLaBande`). Absent = sans
      *  borne. MyEdO/game#5215 */
     effectifMax: z.number().int().positive().optional(),
     /** Le sexe des membres que la faction engage (`admetLeSexe`). Absent = au choix. MyEdO/game#5215 */
-    sexe: sexeSchema.optional(),
+    sex: sexeSchema.optional(),
     /** Par carrière, la tenue de la garde-robe que portent les membres de la faction (`porteeDuCombattant`) ; absente, celle
      *  de la carrière. MyEdO/game#5215 */
     tenues: recordDIds('career', ref('gardeRobe', undefined, 'tenue')).optional(),
@@ -82,9 +82,9 @@ const doc = document(
     embleme: { label: 'Emblème', hint: 'Emblème de la garde-robe que portent les membres de la faction' },
     couleur: { label: 'Couleur d’affichage', hint: 'Teinte `#rrggbb` de la faction sur la carte : la zone de ses régions, l’écu de ses lieux et le pion de ses compagnies ; vide, l’écu et le pion prennent une teinte du kit' },
     champDeLEcu: { label: 'Champ de l’écu', hint: 'Teinte `#rrggbb` du fond de l’écu de la faction, sous son emblème ; vide, sa couleur d’affichage' },
-    especes: { label: 'Espèces admises', hint: 'Peuples qui entrent dans une compagnie de la faction ; absent, tous y entrent' },
+    races: { label: 'Espèces admises', hint: 'Peuples qui entrent dans une compagnie de la faction ; absent, tous y entrent' },
     effectifMax: { label: 'Effectif maximal', hint: 'Membres vivants d’une compagnie de la faction, réserve comprise ; absent, sans borne' },
-    sexe: { label: 'Sexe des membres', hint: 'Sexe des héros que la faction engage ; absent, au choix' },
+    sex: { label: 'Sexe des membres', hint: 'Sexe des héros que la faction engage ; absent, au choix' },
     tenues: { label: 'Tenues', hint: 'Par carrière, la tenue de la garde-robe des membres de la faction ; absente, celle de la carrière' },
   },
   {

@@ -115,12 +115,12 @@ export function texteDesIssues(enjeu: EnjeuParIssue): string {
  *  clé ne nomme aucune entrée d'enjeu. */
 export function texteDeLEnjeu(key: StakeKey, cat: Catalogue): { texte?: string; foyer?: FoyerDeclare } | undefined {
   if (key.dataset === 'meteo') {
-    const enjeu = entreeDe('weatherConditions', key.kind, cat)?.enjeu;
+    const enjeu = entreeDe('weatherConditions', key.kind, cat)?.stake;
     return enjeu ? { texte: enjeu } : undefined;
   }
   if (key.dataset === 'etat') {
     const recover = entreeDe('etats', key.kind, cat)?.recover;
-    return recover ? { texte: recover.enjeu } : undefined;
+    return recover ? { texte: recover.stake } : undefined;
   }
   if (key.dataset === 'activite') {
     const e = entreeDe('activities', key.kind, cat);

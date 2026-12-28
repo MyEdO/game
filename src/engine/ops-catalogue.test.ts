@@ -34,7 +34,7 @@ const formePrivee = idDeFixtureSousCatalogue('creature', 'forme-privee', undefin
 const formeEtrangere = idDeFixtureSousCatalogue('creature', 'forme-etrangere', undefined, vide);
 const profil = { id: 'profil-prive' };
 const forme = (id: string, force: number): NonNullable<LivreDeTest['creatures.json']>[number] => ({
-  id, type: 'creatures', label: id, title: null, folder: 'Bêtes de test', source,
+  id, type: 'creatures', label: id, titre: null, folder: 'Bêtes de test', source,
   char: { M: 4, 'capacite-de-combat': 35, 'capacite-de-tir': null, force, endurance: 30, initiative: 20, agilite: 30,
     dexterite: null, intelligence: 10, 'force-mentale': 15, sociabilite: null, B: 10 },
   traits: [{ id: mordant, value: 3 }, { id: intransmissible }],
@@ -52,7 +52,7 @@ function catalogue(variante: boolean, ambiant = false): Catalogue {
     'regles.json': [CHUTE_DE_TEST],
     'etats.json': ['a-terre', 'inconscient', 'hemorragique', 'extenue', ...(ambiant ? [] : ['munition-logee'])].map(etat),
     'psychology.json': (['haine', 'animosite'] as const).map((id) => ({
-      id, type: 'psychology', label: id, marqueCouleur: '#ff0000', rendu: null, cibles: ['groupe'], source,
+      id, type: 'psychology', label: id, marqueCouleur: '#ff0000', rendu: null, targets: ['groupe'], source,
     })),
     'traits.json': [
       { id: profil.id, type: 'traits', label: 'Profil', source, passive: [

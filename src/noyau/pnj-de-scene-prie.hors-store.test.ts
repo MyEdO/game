@@ -37,7 +37,7 @@ poserLaPrierePnj();
 
 /** Une créature de fixture du bestiaire, Prière 75, dont le profil imprime la seule Bénédiction de fixture. */
 const CREATURE: EntreeVivante<CreatureData> = {
-  id: idDeFixture('creature', 'pretresse-de-fixture'), type: 'creatures', label: 'Prêtresse de fixture', title: null, folder: null, appearance: { species: 'humains-reiklander' }, char: profilDeStatbloc(), traits: [], optionals: [],
+  id: idDeFixture('creature', 'pretresse-de-fixture'), type: 'creatures', label: 'Prêtresse de fixture', titre: null, folder: null, appearance: { species: 'humains-reiklander' }, char: profilDeStatbloc(), traits: [], optionals: [],
   skills: [{ id: 'priere', value: 75 }], talents: [{ id: 'beni' }, { id: 'invocation' }], trappings: [],
   spells: [idDeFixture('spell', BENEDICTION.id)], source: { book: 'livre-de-base', page: 1 }, followsCharacterRules: true,
 };
@@ -50,7 +50,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** La prêtresse de la créature de fixture. */
 const PRETRESSE = { id: 'pretresse', kind: 'personnage', creature: { id: CREATURE.id }, pos: { x: 3, y: 3 } } as SceneEntity;
 
-const LARMES = { type: 'castSpell', casterId: 'soeur', sort: { id: PRIERE.id }, targetId: 'soldat-de-test' } as const;
+const LARMES = { type: 'castSpell', casterId: 'soeur', spell: { id: PRIERE.id }, targetId: 'soldat-de-test' } as const;
 
 function scene(): Scene {
   const sc = testScene();
@@ -183,7 +183,7 @@ describe('Surincantation d’une Bénédiction par un PNJ de scène, sans MJ', (
     const [soldat, chasseur] = groupeDeScenario(idsDeTest, 'soldat', 'chasseur').map((h) => ({ ...h, wounds: { ...h.wounds, current: 1 } }));
     banc.setState({ party: [soldat, chasseur], scene: { ...scene(), entities: [...scene().entities, PRETRESSE] }, battle: null, pendingCascade: null, journal: [], net: initialNet() });
     imposerLesD100(5);
-    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: PRETRESSE.id, sort: { id: BENEDICTION.id }, targetId: soldat.id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: PRETRESSE.id, spell: { id: BENEDICTION.id }, targetId: soldat.id }]);
     expect(s().party.map((h) => h.wounds.current), s().journal.map((l) => texteRedige(l)).join(' | ')).toEqual([2, 2]);
     expect(s().pnjsHeberges).toEqual([]);
   });
@@ -197,7 +197,7 @@ describe('Le Miracle de fixture par la Partie, en coop sans MJ', () => {
     const net: NetState = { ...initialNet(), mode: 'local' };
     const partie = creerPartie({
       ...etatInitialDuJeu(), screen: 'campaign', party: [blesse(groupeDeScenario(idsDeTest, 'soldat')[0])], scene: scene(), net,
-      dialogue: { dialogue: { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: '…', choices: [{ id: 'prier', label: 'Implorer la sœur', flow }] }] }, nodeId: 'n1', session: 1 },
+      dialogue: { dialogue: { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: '…', choix: [{ id: 'prier', label: 'Implorer la sœur', flow }] }] }, nodeId: 'n1', session: 1 },
     }, ENTREES);
     imposerLesD100(44);
     partie.envoyer({ type: 'fenetreChoisir', args: ['dialogue', 'reponse', 'prier'] });
@@ -213,8 +213,8 @@ describe('validation d’auteur de l’effet Incanter par un personnage de la sc
   /** Les fautes de la scène dont un dialogue fait prier `sort` à l'entité `entite`. */
   const fautes = (entite: SceneEntity, sort: string = PRIERE.id): string[] => {
     const sc = testScene();
-    const flow: FlowDeScene = { kind: 'effet', effet: { ...LARMES, casterId: entite.id, sort: { id: sort } } };
-    const avec: Scene = { ...sc, entities: [...sc.entities, entite], dialogues: [{ id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: '…', choices: [{ id: 'prier', label: 'Implorer', flow }] }] }] };
+    const flow: FlowDeScene = { kind: 'effet', effet: { ...LARMES, casterId: entite.id, spell: { id: sort } } };
+    const avec: Scene = { ...sc, entities: [...sc.entities, entite], dialogues: [{ id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: '…', choix: [{ id: 'prier', label: 'Implorer', flow }] }] }] };
     return validateScene([avec]).filter((w) => w.level === 'error' && /Incanter/.test(w.message)).map((w) => w.message);
   };
 

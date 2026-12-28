@@ -47,8 +47,8 @@ poserLeDataset('siegeEngines', (l) => {
 });
 poserLeDataset('vehicles', (l) => {
   const { vues: _vues, sommetDesVues: _sommet, traction: _traction, manoeuvre: _manoeuvre, propulsions: _propulsions, choc: _choc, ...charrette } = l.find((v) => v.id === 'charrette')!;
-  const place = (id: Station, nombre: number, plus: object = {}) => ({ station: { id }, nombre, bord: { id: 'dedans' }, ...plus });
-  const coque = { ...charrette, hull: { char: { endurance: 80, B: 80 }, bodyShape: 'vehicule' as const, footprint: 2 }, bords: [{ id: 'dedans', places: 6, ferme: true as const }] };
+  const place = (id: Station, nombre: number, plus: object = {}) => ({ station: { id }, count: nombre, bord: { id: 'dedans' }, ...plus });
+  const coque = { ...charrette, hull: { char: { endurance: 80, B: 80 }, bodyShape: 'vehicule' as const, footprint: 2 }, bords: [{ id: 'dedans', places: 6, closed: true as const }] };
   const un = { unParRound: true as const };
   return [...l,
     { ...coque, id: 'tank-de-test', label: 'Tank', reserve: { id: VAPEUR }, tableDeCoque: { id: 'engin-a-vapeur' }, marche: { avant: 3, arriere: 2, virage: 45 }, stations: [place('locomotion', 1, un), place('chaudiere', 1, un), place('tir', 2)] },
@@ -83,7 +83,7 @@ function lancer(n: number, { type = 'tank-de-test', heros = ['locomotion'], gens
   banc.setState({ party });
   const cote = camp === 'allie' ? { side: 'allie' as const } : {};
   const char: SceneEntity = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: [...(camp === 'allie' ? party.map((h) => h.id) : []), ...gens.filter((x) => 'station' in x).map((x) => x.id)],
-    postes: pieces.map(({ engin, prix }) => ({ engin: { id: engin }, loaded: true, ammo: { [MUNITION]: 9 }, station: { id: 'tir' }, unParRound: true, cout: { en: { id: VAPEUR }, points: prix } })) };
+    postes: pieces.map(({ engin, prix }) => ({ engin: { id: engin }, loaded: true, munitions: { [MUNITION]: 9 }, station: { id: 'tir' }, unParRound: true, cout: { en: { id: VAPEUR }, points: prix } })) };
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], metresPerTile: 2, terrain: 'herbe', heroStart: { x: 3, y: 20 }, entities: [char, homme('adversaire', ...adversaire), ...gens],
     encounters: [{ id: 'e', members: [{ entityId: { id: 'char' }, ...cote }, { entityId: { id: 'adversaire' } }, ...gens.map((x) => ({ entityId: { id: x.id }, ...(x.station ? cote : { side: 'allie' as const }) }))] }],

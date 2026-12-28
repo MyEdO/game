@@ -154,7 +154,7 @@ describe('Résistance (Menace) prise par un joueur ou par l’IA', () => {
     const choisir = (geste: (jeu: Jeu) => void) => {
       const banc = ouvrirLeBanc({ catalogue: CATALOGUES['4e'] });
       banc.setState({ party: [fiche('h', { talents: RESISTANT, resilience: 1 })] });
-      applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'moderee', nature: 'physique', heroId: 'h' }]);
+      applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', niveau: 'moderee', nature: 'physique', heroId: 'h' }]);
       geste(banc.getState());
       expect(corruptionDue(banc.getState())!.success).toBe(true);
       return elementsDesZones(zonesDeLEtat(banc.getState())).some((e) => e.id.includes('jetImposerLeResultat'));
@@ -165,7 +165,7 @@ describe('Résistance (Menace) prise par un joueur ou par l’IA', () => {
   it('une exposition à la Corruption le dit, et rien n’influe plus sur son issue décidée (LDB 10 l.1016-1020)', () => {
     const banc = ouvrirLeBanc({ catalogue: CATALOGUES['4e'] });
     banc.setState({ party: [fiche('h', { talents: RESISTANT, fortune: 1 })] });
-    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'moderee', nature: 'physique', heroId: 'h' }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', niveau: 'moderee', nature: 'physique', heroId: 'h' }]);
     banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', corruptionDue(banc.getState())!.heroId);
     expect(lus(banc).fenetre).toEqual([D_OFFICE]);
     const { ajouterUnDR, pactiser } = fermeturesDuFlux(banc.getState(), 'cascadeEnBande', 'h');

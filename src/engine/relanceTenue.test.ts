@@ -28,7 +28,7 @@ const jets = (attaquant: Combatant, defenseur: Combatant, [attaque, relanceDAtta
 
 describe('la relance gardée', () => {
   it('sert son genre de jet, à ses seules Compétences', () => {
-    const c = porteur('c', { jets: ['defense'], competences: ['esquive'] });
+    const c = porteur('c', { jets: ['defense'], skills: ['esquive'] });
     expect(relanceTenueDe(c, 'defense', 'esquive', CAT)?.offerte).toEqual({ tenue: true });
     expect([relanceTenueDe(c, 'defense', 'corps-a-corps', CAT), relanceTenueDe(c, 'attaque', 'esquive', CAT), relanceTenueDe(porteur('nu'), 'defense', 'esquive', CAT)]).toEqual([undefined, undefined, undefined]);
   });
@@ -42,7 +42,7 @@ describe('la relance gardée', () => {
   });
 
   it('au corps à corps : l’attaque que nulle fenêtre ne tient, et la défense que le moteur jette', () => {
-    const gork = porteur('gork', { jets: ['attaque'], competences: ['corps-a-corps'] }), mork = porteur('mork', { jets: ['defense'], competences: ['corps-a-corps'] });
+    const gork = porteur('gork', { jets: ['attaque'], skills: ['corps-a-corps'] }), mork = porteur('mork', { jets: ['defense'], skills: ['corps-a-corps'] });
     expect(jets(gork, porteur('d'), [95, 5], [30])).toEqual([5, 30]);
     expect(jets(gork, porteur('d'), [95], [30])[0]).toBe(95);
     expect(jets(porteur('a'), mork, [30], [95, 5])).toEqual([30, 5]);

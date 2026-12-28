@@ -13,7 +13,7 @@ import { reecritSites } from './racine';
 /** Crée un dialogue d'un seul nœud de départ, sans choix (id frais). */
 export function addDialogue(scene: Scene): { scene: Scene; id: string } {
   const id = nextEntityId('dlg', [...dialoguesDeLaScene(scene).keys()]);
-  return { scene: { ...scene, dialogues: [...scene.dialogues, { id, start: { id: 'n1' }, nodes: [{ id: 'n1', choices: [] }] }] }, id };
+  return { scene: { ...scene, dialogues: [...scene.dialogues, { id, start: { id: 'n1' }, nodes: [{ id: 'n1', choix: [] }] }] }, id };
 }
 
 /** Remplace le dialogue `id` par `dialogue` (son id compris). */
@@ -59,7 +59,7 @@ export function renameDialogueNode(dialogue: Dialogue, from: string, to: string)
     nodes: dialogue.nodes.map((n) => ({
       ...n,
       id: n.id === from ? next : n.id,
-      choices: n.choices.map((c) => (c.next?.id === from ? { ...c, next: { id: next } } : c)),
+      choix: n.choix.map((c) => (c.next?.id === from ? { ...c, next: { id: next } } : c)),
     })),
   };
 }
@@ -76,5 +76,5 @@ export function removeDialogueNode(dialogue: Dialogue, id: string): Dialogue {
   };
   const { reprises, ...reste } = dialogue;
   const gardees = reprises?.filter((r) => r.noeud.id !== id);
-  return { ...reste, ...(gardees?.length ? { reprises: gardees } : {}), nodes: dialogue.nodes.filter((n) => n.id !== id).map((n) => ({ ...n, choices: n.choices.map(coupe) })) };
+  return { ...reste, ...(gardees?.length ? { reprises: gardees } : {}), nodes: dialogue.nodes.filter((n) => n.id !== id).map((n) => ({ ...n, choix: n.choix.map(coupe) })) };
 }

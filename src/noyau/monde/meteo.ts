@@ -178,13 +178,13 @@ export function meteoSurLesBandes(
       averses: averses(runs, mpt, precip.density, topGroundM + precip.ceilingM),
       sens: { x: precip.windMs.x / vitesse(precip), y: -precip.fallMs / vitesse(precip), z: precip.windMs.z / vitesse(precip) },
       vitesseMs: vitesse(precip),
-      largeurM: precip.widthM,
-      traineeM: precip.lengthM,
+      largeurM: precip.largeurM,
+      traineeM: precip.longueurM,
       dureeS: (topGroundM + precip.ceilingM - groundM) / precip.fallMs,
-      couleur: precip.color,
+      couleur: precip.couleur,
       opacite: precip.opacity,
     },
-    nappes: brumes.flatMap((brume) => brume.layers.map((couche) => ({ positions: positionsDeNappe(runs, mpt, groundM + couche.hM), couleur: brume.color, alpha: couche.alpha }))),
+    nappes: brumes.flatMap((brume) => brume.layers.map((couche) => ({ positions: positionsDeNappe(runs, mpt, groundM + couche.hauteurM), couleur: brume.couleur, alpha: couche.alpha }))),
     son: fx.temps?.son ? sonDEffet(fx.temps.son.id) : null,
   };
 }

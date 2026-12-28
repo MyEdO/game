@@ -67,7 +67,7 @@ afterEach(() => resetData());
 const CAP_NE = `navire « ${NAVIRE} » au cap NE — un navire à ponts ne prend qu'un cap cardinal (N/E/S/O)`;
 /** Une fiche de personnage déclarée par la suite : une créature à Blessures (`char.B`), inconnue du processus. */
 const fiche = (id: string): NonNullable<LivreDeTest['creatures.json']>[number] => ({
-  id, type: 'creatures', label: id, source: { book: 'LDB', page: 1 }, title: null, folder: null,
+  id, type: 'creatures', label: id, source: { book: 'LDB', page: 1 }, titre: null, folder: null,
   char: { B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' },
 });
 
@@ -130,7 +130,7 @@ it('l’inspecteur offre un véhicule du catalogue de la session et le geste val
 it('le pinceau d’arête propose les murs du seul catalogue de la session', () => {
   const id = 'mur-prive-du-quai';
   const mur = {
-    id, type: 'structures', label: 'Mur du quai', kind: 'mur', char: { BE: 2, B: 8 }, traits: [], taille: 'grande',
+    id, type: 'structures', label: 'Mur du quai', kind: 'mur', char: { BE: 2, B: 8 }, traits: [], size: 'grande',
     source: { book: 'livre-de-base', page: 294 },
   } satisfies NonNullable<LivreDeTest['structures.json']>[number];
   const a = catalogueDeTest({ 'structures.json': [mur] });
@@ -223,7 +223,7 @@ it('l’inspecteur offre l’ajout et le port d’une armure sous le seul catalo
       ...commun['trappings.json'],
       {
         id, type: 'trappings', label: 'Chemise de mailles de la suite', accord: 'feminin', categorie: 'armor', subType: { id: 'mailles' },
-        loc: 'Corps', pa: 2, availability: null, qualities: [], price: null, source,
+        localisation: 'Corps', pa: 2, availability: null, qualities: [], price: null, source,
       },
     ],
   });
@@ -404,8 +404,8 @@ describe('les fiches qu’un personnage nomme se lisent sous le catalogue de la 
     const [id, niveau] = Object.entries(FICHE_DE_HEROS_DE_TEST.carrieres).slice(-1)[0];
     const s = ouverteSous(undefined, bassin({ id: 'h', kind: 'personnage', pos: { x: 1, y: 1 }, heros: FICHE_DE_HEROS_DE_TEST }), 'h');
     const statut = inspecteurDeLaSession(s).find((el) => el.id === 'profil/statut');
-    const atteint = levelsForCareer(id).find((l) => l.level === niveau)!;
-    expect(statut && 'texte' in statut ? statut.texte : undefined).toBe(t('ecran.editeur.profil.statut', { niveau: atteint.label, statut: libelleDuStatut(atteint.status) }));
+    const atteint = levelsForCareer(id).find((l) => l.niveau === niveau)!;
+    expect(statut && 'texte' in statut ? statut.texte : undefined).toBe(t('ecran.editeur.profil.statut', { niveau: atteint.label, statut: libelleDuStatut(atteint.statut) }));
   });
 
   it('une option offre les notes de la fiche du seul catalogue de la session ; sous le processus, la courante seule', () => {

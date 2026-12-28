@@ -60,7 +60,7 @@ export const feuxDuDecor = (scene: Scene, cases: readonly PartDeZone[], brulent:
 function influenceDe(it: ItemInstance, cat: Catalogue): ExposureLevel | undefined {
   const fiche = entreeDe('trappings', it.trappingId, cat);
   const flows = [...[...(fiche?.effects ?? []), ...(fiche?.onHitEffects ?? []), ...qualitesDeLObjet(it, cat).flatMap((q) => q.effects)].map((e) => e.flow), ...usagesDe(fiche).map((u) => u.consumable)] as Flow[];
-  return [...EXPOSURE_LADDER].reverse().find((degre) => flows.some((f) => flowPorteUneOp(f, (o) => o.op === 'corruptionExposure' && o.level === degre)));
+  return [...EXPOSURE_LADDER].reverse().find((degre) => flows.some((f) => flowPorteUneOp(f, (o) => o.op === 'corruptionExposure' && o.niveau === degre)));
 }
 
 /** Consume les Influences corruptrices de degré `max` au plus qui se tiennent sur `cases` : les objets de ceux qui y sont, les objets au
@@ -81,7 +81,7 @@ function consumerLesInfluences(get: Get, set: Set, max: ExposureLevel, cases: re
   if (lots.length) set({ objetsAuSol: { ...objetsAuSol, ...Object.fromEntries(lots.map((l) => [l.id, l.reste])) } });
   removeEntities(get, set, lots.flatMap((l) => (l.reste.length ? [] : [l.id])));
   const sources = scene.triggers.filter((d) => !get().flags[marqueDuDeclencheur(d.id)] && cases.some((c) => inRect(c, d.rect) && (c.z ?? 0) === (d.rect.z ?? 0))
-    && !walkFlow(d.flow, (n) => (n.kind === 'effet' && n.effet.type === 'corruptionExposure' && brule(n.effet.level) ? 'stop' : undefined)));
+    && !walkFlow(d.flow, (n) => (n.kind === 'effet' && n.effet.type === 'corruptionExposure' && brule(n.effet.niveau) ? 'stop' : undefined)));
   if (sources.length) set({ flags: { ...get().flags, ...Object.fromEntries(sources.map((d) => [marqueDuDeclencheur(d.id), true])) } });
   return [...lignes, ...(lots.length + sources.length ? [{ sorte: 'narration', texte: t('op.corruptionConsumee'), nombre: lots.length + sources.length } as const] : [])];
 }

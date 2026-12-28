@@ -3,14 +3,14 @@
  * discriminant (patron des documents de `miscast.json`, `rangeesDe`, `src/data/schemas/rangees.ts` ; doctrine
  * `user-direction-fusion-json-par-type`).
  *
- * Une entrée SANS `forme` est une RACINE : elle identifie la forme et fournit son apparence par défaut.
+ * Une entrée SANS `shape` est une RACINE : elle identifie la forme et fournit son apparence par défaut.
  * Elle peut définir le `maniement`, le `rendu` du coup (#5821) et fixer la forme à la naissance. Le profil et les Atouts de l'objet
- * sont définis dans `trappings.json`. Une entrée AVEC `forme` est une VARIANTE de cette racine avec ses
- * étiquettes de naissance. Ses `qualites` sont des Qualités d'ASPECT (`aspect`, `qualities.json`).
+ * sont définis dans `trappings.json`. Une entrée AVEC `shape` est une VARIANTE de cette racine avec ses
+ * étiquettes de naissance. Ses `qualities` sont des Qualités d'ASPECT (`aspect`, `qualities.json`).
  *
- * Le marqueur `forme` (paramètre `espace.marqueurs`) ouvre la sous-liste des variantes : les RACINES
+ * Le marqueur `shape` (paramètre `espace.marqueurs`) ouvre la sous-liste des variantes : les RACINES
  * sont l'espace privé de ce marqueur, `RACINE_D_APPARENCE` (`grammaire/sousListes.ts`), que visent
- * `forme` ici et `shape`/`formChoices` de `trappings.json`.
+ * `shape` ici, `shape`/`formChoices` de `trappings.json`.
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
@@ -22,7 +22,7 @@ export const file = 'apparences.json';
 export const famille = 'entite';
 
 /** Clés d'une VARIANTE : une racine n'en porte aucune. */
-const CLES_DE_VARIANTE = ['especes', 'classes', 'qualites'] as const;
+const CLES_DE_VARIANTE = ['species', 'classes', 'qualities'] as const;
 
 /** Clés d'une RACINE : une variante suit celles de sa forme. */
 const CLES_DE_RACINE = ['maniement', 'rendu', 'formeFixeeALaNaissance'] as const;
@@ -31,19 +31,19 @@ const doc = document(
   'apparences',
   famille,
   {
-    forme: ref('apparence', undefined, RACINE_D_APPARENCE).optional(),
-    especes: refs('species').optional(),
+    shape: ref('apparence', undefined, RACINE_D_APPARENCE).optional(),
+    species: refs('species').optional(),
     classes: refs('classe').optional(),
-    qualites: refs('quality').optional(),
+    qualities: refs('quality').optional(),
     maniement: maniementSchema.optional(),
     rendu: ref('rendu').optional(),
     formeFixeeALaNaissance: z.literal(true).optional(),
   },
   {
-    forme: { label: 'Forme', hint: 'Racine dont cette entrée est une variante — absente, l’entrée EST une forme et son apparence par défaut' },
-    especes: { label: 'Espèces', hint: 'Espèces dont un objet de cette forme naît avec cette apparence' },
+    shape: { label: 'Forme', hint: 'Racine dont cette entrée est une variante — absente, l’entrée EST une forme et son apparence par défaut' },
+    species: { label: 'Espèces', hint: 'Espèces dont un objet de cette forme naît avec cette apparence' },
     classes: { label: 'Classes de carrière', hint: 'Classes de carrière dont un objet de cette forme naît avec cette apparence' },
-    qualites: { label: 'Qualités', hint: 'Qualité d’aspect qui fait naître l’objet avec cette apparence' },
+    qualities: { label: 'Qualités', hint: 'Qualité d’aspect qui fait naître l’objet avec cette apparence' },
     maniement: { label: 'Maniement', hint: 'Animation d’une arme de cette forme' },
     rendu: { label: 'Rendu du coup', hint: 'Rendu visuel et sonore d’une arme de cette forme (`rendus.json`) — absent, celui de son Groupe' },
     formeFixeeALaNaissance: {
@@ -62,21 +62,21 @@ const doc = document(
     edit: { none: 'registre des formes et apparences d’objet, édité dans `src/data/apparences.json`', dataset: 'apparences' },
   },
   {
-    espace: { marqueurs: ['forme'] },
+    espace: { marqueurs: ['shape'] },
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree, (lire) => {
         const estDAspect = lire.catalogue('quality').porteLeMarqueur('aspect');
         return (v, ctx) => {
-          const e = v as { id: string; forme?: unknown; qualites?: readonly string[] } & Record<string, unknown>;
-          if (e.forme === undefined)
+          const e = v as { id: string; shape?: unknown; qualities?: readonly string[] } & Record<string, unknown>;
+          if (e.shape === undefined)
             for (const cle of CLES_DE_VARIANTE)
               if (e[cle] !== undefined)
                 ctx.addIssue({
                   code: 'custom',
                   path: [cle],
-                  message: `apparences : « ${e.id} » est une racine (sans \`forme\`) — l’étiquette « ${cle} » n’appartient qu’à une variante.`,
+                  message: `apparences : « ${e.id} » est une racine (sans \`shape\`) — l’étiquette « ${cle} » n’appartient qu’à une variante.`,
                 });
-          if (e.forme !== undefined)
+          if (e.shape !== undefined)
             for (const cle of CLES_DE_RACINE)
               if (e[cle] !== undefined)
                 ctx.addIssue({
@@ -84,11 +84,11 @@ const doc = document(
                   path: [cle],
                   message: `apparences : « ${e.id} » est une variante — « ${cle} » n’appartient qu’à sa racine.`,
                 });
-          for (const q of e.qualites ?? [])
+          for (const q of e.qualities ?? [])
             if (!estDAspect(q))
               ctx.addIssue({
                 code: 'custom',
-                path: ['qualites'],
+                path: ['qualities'],
                 message: `apparences : « ${q} » (${e.id}) n’est pas une Qualité d’aspect (\`aspect\`, \`qualities.json\`).`,
               });
         };

@@ -260,8 +260,8 @@ describe('Effet d’éditeur inflictDisease (LDB 20)', () => {
       'maladies.json': [{
         id: 'fievre-du-banc', type: 'maladies', label: maladie, desc: 'Une fièvre.',
         source: { book: 'livre-du-banc', page: 1 }, contractDifficulty: 'intermediaire',
-        incubation: { dice: { n: 0, sides: 0, plus: incubation }, unit: 'minutes' },
-        duration: { dice: { n: 0, sides: 0, plus: 120 }, unit: 'minutes' },
+        incubation: { dice: { n: 0, sides: 0, plus: incubation }, unite: 'minutes' },
+        duration: { dice: { n: 0, sides: 0, plus: 120 }, unite: 'minutes' },
         symptoms: [],
       }],
     });
@@ -287,8 +287,8 @@ describe('Effet d’éditeur inflictDisease (LDB 20)', () => {
       'maladies.json': [{
         id: 'fievre-du-banc', type: 'maladies', label: 'Fièvre du banc', desc: 'Une fièvre.',
         source: { book: 'livre-du-banc', page: 1 }, contractDifficulty: 'intermediaire',
-        incubation: { dice: { n: 0, sides: 0, plus: 1 }, unit: 'minutes' },
-        duration: { dice: { n: 0, sides: 0, plus: 1 }, unit: 'minutes' },
+        incubation: { dice: { n: 0, sides: 0, plus: 1 }, unite: 'minutes' },
+        duration: { dice: { n: 0, sides: 0, plus: 1 }, unite: 'minutes' },
         symptoms: [], apresGuerison: 'immunite',
       }],
     });

@@ -156,7 +156,7 @@
               "difficulty": "intermediaire",
               "difficultyBy": [
                 {
-                  "cond": {
+                  "when": {
                     "kind": "compare",
                     "subject": {
                       "who": "target",
@@ -168,7 +168,7 @@
                   "difficulty": "tresDifficile"
                 },
                 {
-                  "cond": {
+                  "when": {
                     "kind": "compare",
                     "subject": {
                       "who": "target",
@@ -180,7 +180,7 @@
                   "difficulty": "difficile"
                 },
                 {
-                  "cond": {
+                  "when": {
                     "kind": "compare",
                     "subject": {
                       "who": "target",

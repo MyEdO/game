@@ -20,7 +20,7 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
   ascendant: z.string().optional(),
   dates: z.string().optional(),
   dieux: z.string().optional(),
-  apparence: z.string().optional(),
+  appearance: z.string().optional(),
   /** Effet du signe aux ATTRIBUTS DE DÉPART (ADE II 3 l.38) — `GameOp[]`, jamais de la prose : la
    *  clé porte le nom du CONCEPT qu'elle contient (`ops`, comme `drunkenness`/`traumas`/les
    *  Critiques), et la langue unique `applyOps`/`GameOpEditor` la lit sans exception d'atelier.
@@ -38,7 +38,7 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
   ascendant: { label: 'Ascendant' },
   dates: { label: 'Dates' },
   dieux: { label: 'Dieux associés' },
-  apparence: { label: 'Apparence' },
+  appearance: { label: 'Apparence' },
   ops: {
     label: 'Effets accordés',
     hint: 'Ajustement de Caractéristique / Talent octroyé, appliqué une fois à la création',
@@ -49,7 +49,7 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
 });
 
 /** Les champs de la rangée imprimée, que ses variantes ne répètent pas. ADE II 03 l.42-63 */
-const CHAMPS_DE_LA_RANGEE = ['signe', 'classique', 'ascendant', 'dates', 'dieux', 'apparence', 'desc'] as const;
+const CHAMPS_DE_LA_RANGEE = ['signe', 'classique', 'ascendant', 'dates', 'dieux', 'appearance', 'desc'] as const;
 
 const doc = document(
   'stars',

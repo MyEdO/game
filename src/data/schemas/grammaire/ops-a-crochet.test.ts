@@ -52,11 +52,11 @@ const table = (id: string, ops: readonly unknown[]) => ({ id, type: 'tables', ki
 /** La base vivante, plus la créature qu'invoque le témoin de `summon` et les tables que tire le témoin de `rollTable`. */
 const CATALOGUE = catalogueAvec({
   'creatures.json': [{
-    id: CREATURE, type: 'creatures', label: 'Créature', source: { book: 'livre-de-base', page: 1 }, title: null, folder: null,
+    id: CREATURE, type: 'creatures', label: 'Créature', source: { book: 'livre-de-base', page: 1 }, titre: null, folder: null,
     char: { B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' },
   }],
   'tables.json': [
-    table(TABLE_QUI_POUSSE, [{ op: 'push', meters: 2 }]),
+    table(TABLE_QUI_POUSSE, [{ op: 'push', metres: 2 }]),
     table(TABLE_QUI_TIRE_LA_POUSSEE, [{ op: 'rollTable', table: { id: TABLE_QUI_POUSSE } }]),
     table(TABLE_QUI_SOIGNE, [{ op: 'heal', amount: 1 }]),
   ],
@@ -78,7 +78,7 @@ const champ = (fichier: string, cle: string): Schema => {
 
 const JOUEE = { op: 'heal', amount: 1 };
 const DIFFEREE = { op: 'delayed', afterMinutes: 10, ops: [JOUEE] };
-const ZONE = { op: 'zone', shape: 'disc', radiusMeters: 2, durationRounds: 3 };
+const ZONE = { op: 'zone', shape: 'disc', radiusM: 2, durationRounds: 3 };
 const ZONE_DU_SORT = { op: 'zone', shape: 'disc', perRound: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [JOUEE] } } };
 const GRATUITE = { op: 'grantFreeAttack', weapon: 'held', when: 'immediate' };
 const MARQUEUR = { op: 'breakBlade' };
@@ -91,9 +91,9 @@ const IMPARFAITE = { op: 'incantationImparfaite', gravite: 'mineure' };
 const LIEN = { op: 'lierLaBete', trait: { id: 'familier-lie' } };
 const NAISSANCE = { op: 'naitreLeFamilier' };
 const DESAPPRENTISSAGE = { op: 'desapprendreLeTrait', trait: { id: 'dresse-magie' } };
-const POUSSEE = { op: 'push', meters: 2 };
-const TELEPORTATION = { op: 'teleport', meters: 2 };
-const REBOND = { op: 'chain', si: { kind: 'always' }, maxBounces: 1, hopMeters: 2 };
+const POUSSEE = { op: 'push', metres: 2 };
+const TELEPORTATION = { op: 'teleport', metres: 2 };
+const REBOND = { op: 'chain', when: { kind: 'always' }, maxBounces: 1, hopM: 2 };
 
 const feuille = (ops: readonly unknown[], on = 'caster') => ({ type: 'ops', on, ops });
 const effet = (ops: readonly unknown[], on?: string) => ({ kind: 'effet', effet: feuille(ops, on) });
@@ -276,7 +276,7 @@ describe('#7491 — une rangée en ligne ne porte aucune op de conduite', () => 
 
 describe('#5676 — l’attaque gratuite passive d’un État psychologique ne se joue que « proposée »', () => {
   const livre = idDeFixture('book', 'livre-de-la-fixture-5676');
-  const CAT = catalogueAvec({ 'books.json': [{ id: livre, type: 'books', label: 'Livre de la fixture', abbr: 'F.+', language: 'VF', folder: null }] } as never);
+  const CAT = catalogueAvec({ 'books.json': [{ id: livre, type: 'books', label: 'Livre de la fixture', abbr: 'F.+', langue: 'VF', folder: null }] } as never);
   const etat = (when: string) => [{ id: 'etat-de-la-fixture-5676', type: 'psychology', label: 'État', marqueCouleur: '#c0301e', desc: 'Texte.', source: { book: livre, page: 1 }, rendu: null, passive: [{ ...GRATUITE, when }] }];
   const refus = (when: string) => {
     const r = parserSousCatalogue(psychologiesSchema, etat(when), CAT);
@@ -357,7 +357,7 @@ describe('#5172 — le Test ou le choix d’un effet de fin de Round s’ouvre �
 
   it.each([['si', SI], ['séquence', { kind: 'sequence', etapes: [TEST] }]])('sous « %s » : refusé en fin de Round, admis à son début', (_nom, flow) => {
     expect(fautes(effets, effet(flow))).toEqual([
-      '0.flow Test ou choix enfoui au déclencheur « onRoundEnd » : ce Test s’ouvre à la racine du flux, sa condition s’écrit à sa porte (`gate`).',
+      '0.flow Test ou choix enfoui au déclencheur « onRoundEnd » : ce Test s’ouvre à la racine du flux, sa condition s’écrit à sa porte (`when`).',
     ]);
     expect(fautes(effets, effet(flow, 'onRoundStart'))).toEqual([]);
   });
@@ -403,15 +403,15 @@ describe('#4202 #5676 — hors sort, la zone porte sa durée et, en disque, son 
 
   it('durée et rayon : admise ; un mur sans rayon : admis', () => {
     expect(fautes(effets, declenche([ZONE]))).toEqual([]);
-    expect(fautes(effets, declenche([{ ...sans('radiusMeters'), shape: 'wall', lengthMeters: 2 }]))).toEqual([]);
+    expect(fautes(effets, declenche([{ ...sans('radiusM'), shape: 'wall', longueurM: 2 }]))).toEqual([]);
   });
 
   it('sans « durationRounds » : refusée', () => {
     expect(fautes(effets, declenche([sans('durationRounds')]))).toEqual(['0.flow.effet.ops.0 op « zone » hors sort sans « durationRounds » : la zone porte sa durée.']);
   });
 
-  it('en disque sans « radiusMeters » : refusée', () => {
-    expect(fautes(effets, declenche([sans('radiusMeters')]))).toEqual(['0.flow.effet.ops.0 op « zone » hors sort en disque sans « radiusMeters » : aucune Zone d’Effet ne le donne.']);
+  it('en disque sans « radiusM » : refusée', () => {
+    expect(fautes(effets, declenche([sans('radiusM')]))).toEqual(['0.flow.effet.ops.0 op « zone » hors sort en disque sans « radiusM » : aucune Zone d’Effet ne le donne.']);
   });
 });
 
@@ -442,7 +442,7 @@ describe('#5676 — la zone d’un sort est celle que `placeSpellZone` pose', ()
 describe('#5698 — le rebond d’un sort est celui que `applyCast` déclare à la touche de son Projectile magique', () => {
   const effets = champ('spells.json', 'effects');
   const sort = (missile: boolean) => ({
-    id: 'sort-de-la-fixture-5698', type: 'spells', label: 'Sort', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
+    id: 'sort-de-la-fixture-5698', type: 'spells', label: 'Sort', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
     range: { kind: 'self' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, desc: 'Texte.', source: { book: 'guide-frenchy', page: 1 },
     ...(missile ? { missile: true, damage: 0 } : {}), effects: effet([REBOND]),
   });
@@ -463,7 +463,7 @@ describe('#5698 — le rebond d’un sort est celui que `applyCast` déclare à 
 
 describe('#6043 — la fin d’un sort (`atExpiry`) ne s’écrit que dans un sort qui dure', () => {
   const sort = (duration: unknown, propre: object = {}) => ({
-    id: 'sort-de-la-fixture-6043', type: 'spells', label: 'Sort', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
+    id: 'sort-de-la-fixture-6043', type: 'spells', label: 'Sort', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
     range: { kind: 'self' }, target: { kind: 'count', n: 1 }, duration, desc: 'Texte.', source: { book: 'guide-frenchy', page: 1 },
     effects: effet([{ op: 'atExpiry', flow: effet([JOUEE], 'target'), ...propre }], 'target'),
   });
@@ -483,7 +483,7 @@ describe('#6043 — la fin d’un sort (`atExpiry`) ne s’écrit que dans un so
 
 describe('#7493 — un Rituel sans durée pose ses effets déclenchés à demeure', () => {
   const sort = (over: object) => ({
-    id: 'sort-de-la-fixture-7493', type: 'spells', label: 'Sort', family: 'arcane', ecole: 'Rituel', subType: null, cn: 4,
+    id: 'sort-de-la-fixture-7493', type: 'spells', label: 'Sort', famille: 'arcane', ecole: 'Rituel', subType: null, cn: 4,
     range: null, target: null, duration: null, desc: 'Texte.', source: { book: 'guide-frenchy', page: 1 },
     effects: effet([{ op: 'effetsDeclenches', effects: [{ trigger: 'onDeath', on: 'invocation', flow: effet([JOUEE], 'target') }] }]), ...over,
   });
@@ -509,7 +509,7 @@ describe('#6723 — ce qu’une op porte a une durée, de l’op ou de sa source
   const source = { book: 'guide-frenchy', page: 1 };
   const refusee = (chemin: string) => [expect.stringMatching(new RegExp(`^${chemin}.*exige une durée`))];
   const sort = (duration: unknown, op: unknown, variants?: unknown) => ({
-    id: 'sort-de-la-fixture-6723', type: 'spells', label: 'Sort', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
+    id: 'sort-de-la-fixture-6723', type: 'spells', label: 'Sort', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
     range: { kind: 'self' }, target: { kind: 'count', n: 1 }, duration, desc: 'Texte.', source, effects: effet([op], 'target'), ...(variants ? { variants } : {}),
   });
   const potion = (over: object) => [{ id: 'potion-de-la-fixture-6723', type: 'trappings', label: 'Potion', accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source, ...over }];
@@ -522,13 +522,13 @@ describe('#6723 — ce qu’une op porte a une durée, de l’op ou de sa source
 
   it.each(PORTEES)('%s sans durée, dans un Sort : la Durée du Sort la donne, sauf instantanée, spéciale ou absente, variante comprise', (_cas, op) => {
     expect(fautes(sortEntree, sort({ kind: 'rounds', value: 3 }, op))).toEqual([]);
-    for (const duration of [{ kind: 'instant' }, { kind: 'special', text: 'Spéciale.' }, null]) expect(fautes(sortEntree, sort(duration, op))).toEqual(refusee('effects'));
+    for (const duration of [{ kind: 'instant' }, { kind: 'special', texte: 'Spéciale.' }, null]) expect(fautes(sortEntree, sort(duration, op))).toEqual(refusee('effects'));
     expect(fautes(sortEntree, sort({ kind: 'rounds', value: 3 }, op, [{ when: { coeur: '5e' }, source, duration: { kind: 'instant' } }]))).toEqual(refusee('variants.0.effects'));
   });
 
   it.each(PORTEES)('%s sans durée, dans un consommable : `consumableDuration` la donne, variante comprise', (_cas, op) => {
     const consumable = effet([op], 'caster');
-    expect(fautes(trappingsSchema, potion({ consumable, consumableDuration: { hours: 1 } }))).toEqual([]);
+    expect(fautes(trappingsSchema, potion({ consumable, consumableDuration: { heures: 1 } }))).toEqual([]);
     expect(fautes(trappingsSchema, potion({ consumable }))).toEqual(refusee('0.consumable'));
     expect(fautes(trappingsSchema, potion({ variants: [{ when: { coeur: '5e' }, source, consumable }] }))).toEqual(refusee('0.variants.0.consumable'));
   });
@@ -561,7 +561,7 @@ describe('#7587 — ce qui se joue sans ouvrir de dé à la porte refuse le dé'
   });
 
   it('le palier d’un seuil', () => {
-    const auSeuil = (amount: unknown) => fautes(gameOpSchema, { op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: 8, ops: [{ op: 'heal', amount }] }] });
+    const auSeuil = (amount: unknown) => fautes(gameOpSchema, { op: 'rollThreshold', sides: 10, seuils: [{ atLeast: 8, ops: [{ op: 'heal', amount }] }] });
     expect(auSeuil({ rolled: true })).toEqual([]);
     expect(auSeuil(DE)).toEqual([expect.stringContaining('op « heal » à dé : elle se joue ici sans ouvrir de dé à la porte.')]);
   });
@@ -587,7 +587,7 @@ describe('#7587 — ce qui se joue sans ouvrir de dé à la porte refuse le dé'
   });
 
   it.each([['rounds', 'left'], ['clock', 'minutes']])('la durée d’une fenêtre de Détermination (%s)', (scale, champDeDuree) => {
-    expect(parse(fenetreDeDeterminationSchema, { scale, [champDeDuree]: 2 })).toBe(true);
-    expect(parse(fenetreDeDeterminationSchema, { scale, [champDeDuree]: DE })).toBe(false);
+    expect(parse(fenetreDeDeterminationSchema, { echelle: scale, [champDeDuree]: 2 })).toBe(true);
+    expect(parse(fenetreDeDeterminationSchema, { echelle: scale, [champDeDuree]: DE })).toBe(false);
   });
 });

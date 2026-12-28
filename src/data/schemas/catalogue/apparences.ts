@@ -14,7 +14,7 @@ export const couleurDe = (id: string, cat: Catalogue): CouleurNommee | undefined
 export function candidatsDApparenceDObjet(trappingId: string | undefined, id: string | undefined, resoudre: TrappingResolver, cat: Catalogue): string[] {
   const objet = trappingId ? resoudre(trappingId) : undefined;
   const apparence = entreeDe('apparences', id, cat);
-  const racine = apparence?.forme?.id ?? apparence?.id;
+  const racine = apparence?.shape?.id ?? apparence?.id;
   if (apparence && racine && (racine === objet?.shape?.id || objet?.formChoices?.includes(racine)))
     return apparence.id === racine ? [racine] : [apparence.id, racine];
   return objet?.shape ? [objet.shape.id] : [];

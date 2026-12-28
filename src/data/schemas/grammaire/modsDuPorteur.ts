@@ -55,8 +55,8 @@ export const premierEviteSchema = z.discriminatedUnion('quoi', [
   }), metaDuPremierEvite)),
   /** Le Test qu'un Trait Psychologique impose, réussi d'office. RM 48 l.153 */
   variante('Test de Psychologie', nommerChamps(z.strictObject({
-    ...champsDuPremierEvite, quoi: z.literal('testDePsy'), psych: ref('psychology'),
-  }), { ...metaDuPremierEvite, psych: { label: 'Trait psychologique résisté' } })),
+    ...champsDuPremierEvite, quoi: z.literal('testDePsy'), psychType: ref('psychology'),
+  }), { ...metaDuPremierEvite, psychType: { label: 'Trait psychologique résisté' } })),
 ]);
 /** Les Activités que le porteur prend de plus à chaque interlude. DPG 34 l.243 */
 export const modDesActivitesSchema = variante('Activités', nommerChamps(z.strictObject({ ...champsDuModDAttribut, attr: z.literal('activites') }), metaDuModDAttribut));
@@ -65,7 +65,7 @@ export const modDAttributExecuteSchema = z.discriminatedUnion('attr', [...autres
 
 /** Une perte de Caractéristique, définitive sauf `regain` (`Combatant.caracteristiquesPerdues`). MSRC 16 l.94-103 ; LRCC 23 l.303 */
 export const perteDeCaracteristiqueSchema = nommerChamps(z.strictObject({ op: z.literal('charDamage'), characteristic: charKeySchema, amount: formulaSchema, regain: regainDeCaracteristiqueSchema.optional() }), { op: { label: "opération"  }, characteristic: { label: "caractéristique" }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, regain: { label: 'ce qu’elle regagne' } });
-export const sorteDAcquisSchema = enumNomme({ talent: 'un Talent', competence: 'une Compétence' });
+export const sorteDAcquisSchema = enumNomme({ talent: 'un Talent', skill: 'une Compétence' });
 export const metaDuModDeMouvement = { op: { label: 'opération' }, mod: { label: 'Mouvement (±)' } } as const;
 /** Passif de trait, mutation, talent, État ou d'effet posé : un nombre déjà résolu, qui n'abaisse pas le Mouvement sous
  *  `plancher`. DPG 21 l.109 */

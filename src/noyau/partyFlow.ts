@@ -1008,7 +1008,7 @@ function herosAvecDesignation(
 export function designationDeCompetence(heros: Combatant, niveau: number, option: RefDesignee, cat: Catalogue = catalogueDuProcessus()): { heros: Combatant } | { refus: RaisonDuRefus } {
   const carriere = heros.career ?? '';
   const emplacements = skillSlots(niveauxDeCompetence(heros, carriere, cat), niveau, cat);
-  const slot = emplacements.find((s) => s.level === niveau && s.needsChoice && slotCovers(s, option.id, option.spec, cat));
+  const slot = emplacements.find((s) => s.niveau === niveau && s.needsChoice && slotCovers(s, option.id, option.spec, cat));
   if (!slot) return { refus: { motif: 'unknownSlot', qui: nomDe(heros) } };
   return herosAvecDesignation(heros, carriere, slot, option, emplacements, cat);
 }
@@ -1053,7 +1053,7 @@ export interface OffreDeTrait extends GesteFermable {
   /** Libellé D'AFFICHAGE seulement. */
   label: string;
   /** Le Niveau de carrière qui l'ouvre. */
-  level: number;
+  niveau: number;
   cost: number;
   owned: boolean;
   /** Seul son texte s'achète (`sansEffetEnJeu`). */
@@ -1064,12 +1064,12 @@ export interface OffreDeTrait extends GesteFermable {
  *  d'avancement et le verbe `acheterLeTrait`. ADE3 71 l.5, l.15 ; ADE3 72 */
 export function offresDeTrait(s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPartie>, c: Combatant): OffreDeTrait[] {
   const cat = catalogueDu(s);
-  return levelsForCareer(c.career ?? '', cat).filter((l) => l.level <= (c.careerLevel ?? 1)).flatMap(({ level, traits = [] }) => traits.flatMap((trait) => {
+  return levelsForCareer(c.career ?? '', cat).filter((l) => l.niveau <= (c.careerLevel ?? 1)).flatMap(({ niveau, traits = [] }) => traits.flatMap((trait) => {
     const entree = garanti(entreeDe('traits', trait, cat), trait, 'Trait de carrière');
-    if (entree.especes && !entree.especes.some((e) => e === c.species)) return [];
+    if (entree.species && !entree.species.some((e) => e === c.species)) return [];
     const owned = (c.traits ?? []).some((x) => x.id === trait);
     return [{
-      geste: { verbe: 'acheterLeTrait', args: [c.id, trait] }, trait, label: refLabel('traits', { id: trait }, undefined, cat), level, cost: PX_DU_TRAIT, owned,
+      geste: { verbe: 'acheterLeTrait', args: [c.id, trait] }, trait, label: refLabel('traits', { id: trait }, undefined, cat), niveau, cost: PX_DU_TRAIT, owned,
       sansEffetEnJeu: sansEffetEnJeu(trait, cat),
       refus: refusDepensePx(s) ?? (owned ? { motif: 'rituelBeteDejaLiee', animal: nomDe(c), trait: { id: trait } } : refusDePx(c, PX_DU_TRAIT)),
     }];
@@ -1185,7 +1185,7 @@ const COMPOSANT_D_INCANTATION = 'composant-d-incantation';
  *  LDB 49 l.5 ; CRB 070 l.45 ; CRB 072 l.11, l.81 */
 function coutDuComposant(hero: Combatant, sp: EntreeDuDataset<'spells'>, cat: Catalogue): Money {
   const composant = entreeDe('domains', domaineDuLancement(hero, sp, cat), cat)?.composant;
-  if (composant?.prix !== undefined) return toMoney({ brass: composant.prix });
+  if (composant?.price !== undefined) return toMoney({ brass: composant.price });
   const ni = garanti(sp.cn, sp.id, 'NI du Sort à composant');
   if (composant?.prixAuNi) return toMoney({ brass: ni });
   const { prixSansNi = 0, partDuNi } = politiqueDIncantation('composant', cat);
@@ -1325,7 +1325,7 @@ export function libererLOccupant(get: Get, set: Set, uid: string): void {
     delete it.emprise;
   });
   get().ecrireAuJournal(entreeDeGeste({ id: hero.id, nom: nomDe(hero) }, { verbe: 'liberer', objet: objetTenu(objet) }));
-  jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'tirageCommun', table: occupant.table, cible: 'heros' }] } }, refLabel('qualities', { id: occupant.qualite }, undefined, cat), { heroId }));
+  jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'tirageCommun', table: occupant.table, target: 'heros' }] } }, refLabel('qualities', { id: occupant.qualite }, undefined, cat), { heroId }));
 }
 
 /** Refus de nourrir `objet` : aucune de ses Qualités ne prend de Blessures. ADE II 04 l.172 */
@@ -1582,7 +1582,7 @@ export function ouvrirLePassage(get: Get, set: Set, heroId: string, o: Extract<G
   const siennes = entreeDe('careers', heros.career, cat);
   if (o.classes && !o.classes.some((classe) => classe === siennes?.class.id)) return [];
   const carriere = o.carrieres ? carriereDeLEdition(o.carrieres, cat) : siennes;
-  const niveau = carriere && (o.carrieres ? premierNiveau(carriere.id, cat)?.level : Math.max(heros.careerLevel ?? 1, heros.passagesOuverts?.[carriere.id] ?? 0) + 1);
+  const niveau = carriere && (o.carrieres ? premierNiveau(carriere.id, cat)?.niveau : Math.max(heros.careerLevel ?? 1, heros.passagesOuverts?.[carriere.id] ?? 0) + 1);
   const vise = carriere && niveau !== undefined ? niveauVise(carriere.id, niveau, undefined, cat) : undefined;
   if (!carriere || niveau === undefined || !vise || passageOuvert(heros, carriere.id, niveau)) return [entreeSansObjet(heros, { op: 'ouvrirLePassage' })];
   set((s) => ecrireActeur(s, heroId, (h) => ({ ...h, passagesOuverts: { ...h.passagesOuverts, [carriere.id]: niveau } })));
@@ -1940,7 +1940,7 @@ function ouvrirLesMutationsDeNaissance(get: Get, set: Set, heroId: string): void
   const cat = get().catalogue;
   for (const [carriere, atteint] of Object.entries(carrieresAtteintes(hero))) {
     const risque = entreeDe('careers', carriere, cat)?.mutationALEntreeDeNiveau;
-    if (risque) for (const { level } of levelsForCareer(carriere, cat)) if (level <= atteint) ouvrirLaMutationDEntreeDeNiveau(get, set, hero, carriere, level, risque);
+    if (risque) for (const { niveau: level } of levelsForCareer(carriere, cat)) if (level <= atteint) ouvrirLaMutationDEntreeDeNiveau(get, set, hero, carriere, level, risque);
   }
 }
 

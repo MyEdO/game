@@ -42,9 +42,9 @@ const MALADRESSE: FlowDeScene = { kind: 'si', condition: { kind: 'maladresse' },
 const IMPRESSIONNANT: FlowDeScene = { kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: -4 }, alors: drapeau('trahi') };
 
 /** La personne que l'exécutant observe. */
-const CIBLE: ConfierUneActivite['cible'] = { personne: { scene: { id: 'taverne' }, entite: { id: 'mercenaire' } } };
+const CIBLE: ConfierUneActivite['target'] = { personne: { scene: { id: 'taverne' }, entite: { id: 'mercenaire' } } };
 const confiee = (activite = 'observer-une-cible', executant = VOLEUR, revers?: FlowDeScene): ConfierUneActivite =>
-  ({ type: 'confierUneActivite', activite: { id: activite }, ...(activityById(activite)?.designe ? { cible: CIBLE } : {}), executant, ...(revers ? { revers } : {}) });
+  ({ type: 'confierUneActivite', activite: { id: activite }, ...(activityById(activite)?.designe ? { target: CIBLE } : {}), executant, ...(revers ? { revers } : {}) });
 const effet = (e: ConfierUneActivite): FlowDeScene => ({ kind: 'effet', effet: e });
 
 /** L'employeur « b » engage le mercenaire pour `e`, le MJ à la table, puis l'interlude s'ouvre. */

@@ -204,7 +204,7 @@ describe('SEAM `onOwnTestFailed` : un échec sans jet est un Test raté de son p
   const SONDE = 'sonde-echec-sans-jet';
   const SYMPTOMES_LIVRES = [...symptoms];
   const porteur = (): Combatant => heros({
-    diseases: [{ id: 'colique', phase: 'active', symptoms: [{ symptomId: SONDE }], minutesLeft: 1e5, durationMinutes: 1e5 }],
+    diseases: [{ id: 'colique', phase: 'active', symptoms: [{ symptom: SONDE }], minutesLeft: 1e5, durationMinutes: 1e5 }],
   } as Partial<Combatant>);
   beforeEach(() => {
     setDataset('symptoms', [...SYMPTOMES_LIVRES, {

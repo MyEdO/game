@@ -365,7 +365,7 @@ describe('appentis de cour — un toit qui fait le tour d’une cour (#6530)', (
     const footprint = [{ x: 2, y: 2, w: 10, h: 2 }, { x: 2, y: 7, w: 10, h: 2 }, { x: 2, y: 4, w: 2, h: 3 }, { x: 10, y: 4, w: 2, h: 3 }];
     const COUR_A_CIEL_OUVERT = { x: 4, y: 4, w: 6, h: 3 };
     scene.architecture = [{ id: 'cloitre', label: 'Cloître', storeys: [], facades: [], masses: [
-      { id: 'galerie', z: 0, footprint, levels: 1, profile: 'shed', eaveSide: 'cour', pitchDeg: 30, material: { id: 'tuile' } },
+      { id: 'galerie', z: 0, footprint, niveaux: 1, profilDuToit: 'shed', eaveSide: 'cour', pitchDeg: 30, material: { id: 'tuile' } },
     ] }];
     const toits = buildRoofs(scene, undefined, CAT);
     expect(toits.map((t) => t.panId).sort()).toEqual(['e-0', 'n-0', 'o-0', 's-0']);
@@ -383,10 +383,10 @@ describe('appentis de cour — un toit qui fait le tour d’une cour (#6530)', (
   it('en scène : un volume voisin de deux niveaux couvre aussi le niveau de la galerie, son bord n’y est pas fermé (#6559)', () => {
     const scene = emptyScene('cloitre-adosse', 14, 12, CAT);
     const footprint = [{ x: 2, y: 2, w: 10, h: 2 }, { x: 2, y: 7, w: 10, h: 2 }, { x: 2, y: 4, w: 2, h: 3 }, { x: 10, y: 4, w: 2, h: 3 }];
-    const nef = (levels: number): BuildingMass => ({ id: 'nef', z: levels - 1, footprint: [{ x: 2, y: 0, w: 10, h: 2 }], levels, profile: 'gable', pitchDeg: 45, material: { id: 'tuile' } });
+    const nef = (levels: number): BuildingMass => ({ id: 'nef', z: levels - 1, footprint: [{ x: 2, y: 0, w: 10, h: 2 }], niveaux: levels, profilDuToit: 'gable', pitchDeg: 45, material: { id: 'tuile' } });
     const fermeesAuNord = (levels: number) => {
       const adossee: Scene = { ...scene, walls: perimeterWallSegs([{ x: 2, y: 2, w: 10, h: 7 }]), architecture: [
-        { id: 'cloitre', label: 'Cloître', storeys: [], facades: [], masses: [{ id: 'galerie', z: 0, footprint, levels: 1, profile: 'shed', eaveSide: 'cour', pitchDeg: 30, material: { id: 'tuile' } }] },
+        { id: 'cloitre', label: 'Cloître', storeys: [], facades: [], masses: [{ id: 'galerie', z: 0, footprint, niveaux: 1, profilDuToit: 'shed', eaveSide: 'cour', pitchDeg: 30, material: { id: 'tuile' } }] },
         { id: 'eglise', label: 'Église', storeys: [], facades: [], masses: [nef(levels)] },
       ] };
       return pignonsDesNappes(adossee, CAT).get(nappeKey('cloitre', 'galerie'))!.flatMap((f) => f.edges).filter((e) => e.side === 'N' && e.y === 2).length;
@@ -484,8 +484,8 @@ describe('buildRoofs — masses de bâtiment (#823)', () => {
     id: 'toit-nef',
     z: 0,
     footprint: [{ x: 2, y: 2, w: 4, h: 2 }],
-    levels: 1,
-    profile: 'gable',
+    niveaux: 1,
+    profilDuToit: 'gable',
     ridge: 'x',
     pitchDeg: 45, // tan(45°)=1 ; avec metresPerTile=2 (défaut emptyScene), pitch dérivé = 2 m/case
     material: { id: 'tuile' },
@@ -536,7 +536,7 @@ describe('buildRoofs — masses de bâtiment (#823)', () => {
 
   it('unit et déduplique les parties rectangulaires d’une masse en L', () => {
     const out = buildRoofs(sceneWithMasses(mass({
-      profile: 'flat',
+      profilDuToit: 'flat',
       footprint: [
         { x: 2, y: 2, w: 1, h: 3 },
         { x: 2, y: 4, w: 3, h: 1 },
@@ -553,7 +553,7 @@ describe('buildRoofs — masses de bâtiment (#823)', () => {
     ['shed', 1],
     ['flat', 1],
   ] as const)('profile %s produit %s pans indépendants', (profile, count) => {
-    const out = buildRoofs(sceneWithMasses(mass({ profile, ...(profile === 'shed' ? { eaveSide: 'N' as const } : {}) })), undefined, CAT);
+    const out = buildRoofs(sceneWithMasses(mass({ profilDuToit: profile, ...(profile === 'shed' ? { eaveSide: 'N' as const } : {}) })), undefined, CAT);
     expect(out).toHaveLength(count);
     expect(new Set(out.map((pan) => pan.panId)).size).toBe(count);
     expect(out.every((pan) => pan.faces.length > 0)).toBe(true);
@@ -603,7 +603,7 @@ describe('buildRoofs — masses de bâtiment (#823)', () => {
 
   it('une masse à ÉTAGE pose sa nappe AU-DESSUS des murs de son étage (jamais au plancher qu’elle coiffe)', () => {
     // Le geste de l'éditeur : « ajouter une masse » à l'étage 1 pose `levels: 1` (`noyau/sceneEdit.addBuildingMass`).
-    const scene = sceneWithMasses(mass({ z: 1, levels: 1 }));
+    const scene = sceneWithMasses(mass({ z: 1, niveaux: 1 }));
     scene.layers.push({ z: 1, tiles: new Array(144).fill('sol') });
     const plancherEtage = WALL_H_M; // l'étage repose sur le sommet des murs du rez
     coter(scene, 1, plancherEtage);
@@ -628,7 +628,7 @@ describe('buildRoofs — masses de bâtiment (#823)', () => {
 
   it.each(['x', 'y'] as const)('hip %s conserve quatre pans proportionnés autour du faîtage authoré', (ridge) => {
     const footprint = [ridge === 'x' ? { x: 2, y: 2, w: 6, h: 2 } : { x: 2, y: 2, w: 2, h: 6 }];
-    const out = buildRoofs(sceneWithMasses(mass({ profile: 'hip', ridge, footprint })), undefined, CAT);
+    const out = buildRoofs(sceneWithMasses(mass({ profilDuToit: 'hip', ridge, footprint })), undefined, CAT);
     expect(out).toHaveLength(4);
     expect(new Set(out.map((pan) => pan.ridge))).toEqual(new Set([ridge]));
     expect(Math.max(...out.flatMap((pan) => pan.faces.flatMap((face) => face.poly.map((point) => point.h))))).toBeCloseTo(6);
@@ -636,7 +636,7 @@ describe('buildRoofs — masses de bâtiment (#823)', () => {
 
   it.each(['x', 'y'] as const)('hip impair %s reste exactement quatre pans', (ridge) => {
     const footprint = [ridge === 'x' ? { x: 2, y: 2, w: 5, h: 3 } : { x: 2, y: 2, w: 3, h: 5 }];
-    const out = buildRoofs(sceneWithMasses(mass({ profile: 'hip', ridge, footprint })), undefined, CAT);
+    const out = buildRoofs(sceneWithMasses(mass({ profilDuToit: 'hip', ridge, footprint })), undefined, CAT);
     expect(out).toHaveLength(4);
     expect(new Set(out.map((pan) => pan.faces[0].material.part))).toEqual(new Set(['N', 'E', 'S', 'O']));
   });
@@ -645,7 +645,7 @@ describe('buildRoofs — masses de bâtiment (#823)', () => {
     ['x', { x: 2, y: 2, w: 3, h: 5 }],
     ['y', { x: 2, y: 2, w: 5, h: 3 }],
   ] as const)('hip ridge %s pilote quatre pans même opposé au grand côté', (ridge, foot) => {
-    const scene = sceneWithMasses(mass({ profile: 'hip', ridge, footprint: [foot] }));
+    const scene = sceneWithMasses(mass({ profilDuToit: 'hip', ridge, footprint: [foot] }));
     const out = buildRoofs(scene, undefined, CAT);
     const again = buildRoofs(scene, undefined, CAT);
     expect(out).toHaveLength(4);
@@ -658,7 +658,7 @@ describe('buildRoofs — masses de bâtiment (#823)', () => {
     ['x', { x: 2, y: 2, w: 1, h: 3 }],
     ['y', { x: 2, y: 2, w: 3, h: 1 }],
   ] as const)('hip mince ridge %s se ferme en apex sans pan dégénéré', (ridge, foot) => {
-    const out = buildRoofs(sceneWithMasses(mass({ profile: 'hip', ridge, footprint: [foot] })), undefined, CAT);
+    const out = buildRoofs(sceneWithMasses(mass({ profilDuToit: 'hip', ridge, footprint: [foot] })), undefined, CAT);
     const area = (face: Face) => Math.abs(face.poly.reduce((sum, point, index) => {
       const next = face.poly[(index + 1) % face.poly.length];
       return sum + point.x * next.y - next.x * point.y;
@@ -671,7 +671,7 @@ describe('buildRoofs — masses de bâtiment (#823)', () => {
 
   it.each(['N', 'O'] as const)('shed %s applique la pente sur toute la portée transverse depuis l’égout déclaré', (eaveSide) => {
     const footprint = [eaveSide === 'N' ? { x: 2, y: 2, w: 4, h: 2 } : { x: 2, y: 2, w: 2, h: 4 }];
-    const [pan] = buildRoofs(sceneWithMasses(mass({ profile: 'shed', ridge: undefined, eaveSide, footprint })), undefined, CAT);
+    const [pan] = buildRoofs(sceneWithMasses(mass({ profilDuToit: 'shed', ridge: undefined, eaveSide, footprint })), undefined, CAT);
     const heights = pan.faces
       .filter((face) => ['N', 'E', 'S', 'O'].includes(face.material.part!))
       .flatMap((face) => face.poly.map((point) => point.h));
@@ -742,8 +742,8 @@ describe('buildRoofs — masses de bâtiment (#823)', () => {
 
   it('ne dégage pas un COMBLE qu’on ne visite pas : l’étage garde son toit quand on est au rez', () => {
     const scene = sceneWithMasses(
-      mass({ id: 'toit-du-rez', z: 0, levels: 1, footprint: [{ x: 1, y: 1, w: 4, h: 3 }] }),
-      mass({ id: 'toit-du-comble', z: 1, levels: 1, footprint: [{ x: 6, y: 1, w: 4, h: 3 }] }),
+      mass({ id: 'toit-du-rez', z: 0, niveaux: 1, footprint: [{ x: 1, y: 1, w: 4, h: 3 }] }),
+      mass({ id: 'toit-du-comble', z: 1, niveaux: 1, footprint: [{ x: 6, y: 1, w: 4, h: 3 }] }),
     );
     addLayer(scene, 1, CAT);
     scene.effectZones = [
@@ -800,7 +800,7 @@ describe('buildRoofs — masses de bâtiment (#823)', () => {
         .filter((pan) => pan.states.roofOccupied)
         .map((pan) => pan.sectionId));
       for (const { masse, cells } of masses) {
-        const couvre = cells.has(`${poste.x},${poste.y}`) && poste.z >= masse.z - masse.levels + 1 && poste.z <= masse.z;
+        const couvre = cells.has(`${poste.x},${poste.y}`) && poste.z >= masse.z - masse.niveaux + 1 && poste.z <= masse.z;
         if (couvre && !levees.has(masse.id)) restees.push(`${poste.x},${poste.y}@z${poste.z}/${masse.id}`);
       }
     });
@@ -873,21 +873,21 @@ describe('resolveMass / massRoomZoneIds — dérivation partagée (#823)', () =>
     const scene = emptyScene('scene-test', 10, 10, CAT);
     scene.metresPerTile = 3;
     const { shape } = resolveMass(scene, {
-      id: 'm', z: 0, footprint: [{ x: 0, y: 0, w: 6, h: 2 }], levels: 1, profile: 'gable', pitchDeg: 45, material: { id: 'tuile' },
+      id: 'm', z: 0, footprint: [{ x: 0, y: 0, w: 6, h: 2 }], niveaux: 1, profilDuToit: 'gable', pitchDeg: 45, material: { id: 'tuile' },
     });
     expect(shape.ridge).toBe('x');
     expect(shape.pitch).toBeCloseTo(3); // tan(45°)=1 × metresPerTile=3
     expect(shape.eaveHeightM).toBeCloseTo(WALL_H_M);
   });
 
-  it('l’égout lit le RELIEF sous l’emprise, jamais une cote déduite de l’index d’étage (`levels` n’y entre pas)', () => {
+  it('l’égout lit le RELIEF sous l’emprise, jamais une cote déduite de l’index d’étage (`niveaux` n’y entre pas)', () => {
     const scene = emptyScene('scene-test', 10, 10, CAT);
     scene.layers.push({ z: 1, tiles: new Array(100).fill('sol') });
     const at = (z: number, levels: number) =>
-      resolveMass(scene, { id: 'm', z, footprint: [{ x: 0, y: 0, w: 2, h: 2 }], levels, profile: 'flat', pitchDeg: 30, material: { id: 'tuile' } }).shape.eaveHeightM;
+      resolveMass(scene, { id: 'm', z, footprint: [{ x: 0, y: 0, w: 2, h: 2 }], niveaux: levels, profilDuToit: 'flat', pitchDeg: 30, material: { id: 'tuile' } }).shape.eaveHeightM;
     coter(scene, 1, WALL_H_M); // couche d'étage cotée au sommet des murs du rez
     expect(at(1, 1)).toBeCloseTo(2 * WALL_H_M);
-    expect(at(1, 1)).toBeCloseTo(at(1, 2)); // `levels` compte les niveaux couverts, pas une hauteur
+    expect(at(1, 1)).toBeCloseTo(at(1, 2)); // `niveaux` compte les niveaux couverts, pas une hauteur
     // BUTTE : la MÊME masse, au MÊME étage, monte avec le relief de ses cases.
     coter(scene, 0, 6);
     expect(at(0, 1)).toBeCloseTo(6 + WALL_H_M);
@@ -896,7 +896,7 @@ describe('resolveMass / massRoomZoneIds — dérivation partagée (#823)', () =>
   it('emprise NON PLANE : l’égout se prend au point HAUT — aucun mur porté n’est traversé', () => {
     const scene = emptyScene('scene-test', 10, 10, CAT);
     coter(scene, 0, WALL_H_M, [{ x: 0, y: 0 }]); // marche haute sous l'emprise (cage d'escalier, terrasse)
-    const { shape } = resolveMass(scene, { id: 'm', z: 0, footprint: [{ x: 0, y: 0, w: 2, h: 2 }], levels: 1, profile: 'flat', pitchDeg: 30, material: { id: 'tuile' } });
+    const { shape } = resolveMass(scene, { id: 'm', z: 0, footprint: [{ x: 0, y: 0, w: 2, h: 2 }], niveaux: 1, profilDuToit: 'flat', pitchDeg: 30, material: { id: 'tuile' } });
     expect(shape.eaveHeightM).toBeCloseTo(WALL_H_M + WALL_H_M);
     // RÉFUTATION du point BAS : l'égout y serait à `WALL_H_M`, soit la cote du PLANCHER de la case
     // haute — la nappe traverserait son mur de bout en bout.
@@ -911,7 +911,7 @@ describe('resolveMass / massRoomZoneIds — dérivation partagée (#823)', () =>
       { id: 'haut', label: 'Haut', presentation: 'interior', z: 1, area: { kind: 'rect', x: 0, y: 0, w: 2, h: 2 } },
       { id: 'dehors', label: 'Cour', presentation: 'exterior', z: 0, area: { kind: 'rect', x: 5, y: 5, w: 2, h: 2 } },
     ];
-    const mass: BuildingMass = { id: 'm', z: 1, footprint: [{ x: 0, y: 0, w: 2, h: 2 }], levels: 2, profile: 'flat', pitchDeg: 30, material: { id: 'tuile' } };
+    const mass: BuildingMass = { id: 'm', z: 1, footprint: [{ x: 0, y: 0, w: 2, h: 2 }], niveaux: 2, profilDuToit: 'flat', pitchDeg: 30, material: { id: 'tuile' } };
     const cells = new Set(['0,0', '0,1', '1,0', '1,1']);
     expect(new Set(massRoomZoneIds(scene, mass, cells))).toEqual(new Set(['bas', 'haut']));
   });
@@ -1028,8 +1028,8 @@ describe('gableEnds — géométrie PURE du triangle de pignon (emprise réelle 
 
 describe('fermetures de comble — pièces de la NAPPE : matière du mur prolongé, sort de leur toit', () => {
   const mass = (patch: Partial<BuildingMass> = {}): BuildingMass => ({
-    id: 'nef', z: 0, footprint: [{ x: 2, y: 2, w: 4, h: 2 }], levels: 1,
-    profile: 'gable', ridge: 'x', pitchDeg: 45, material: { id: 'tuile' }, ...patch,
+    id: 'nef', z: 0, footprint: [{ x: 2, y: 2, w: 4, h: 2 }], niveaux: 1,
+    profilDuToit: 'gable', ridge: 'x', pitchDeg: 45, material: { id: 'tuile' }, ...patch,
   });
   /** Murs SOUS les deux arêtes de pignon d'une masse (2,2,4×2) : côté 'E' des colonnes x=1 et x=5. */
   const carryingWalls = (structure: string): WallSeg[] =>
@@ -1076,7 +1076,7 @@ describe('fermetures de comble — pièces de la NAPPE : matière du mur prolong
   });
 
   it('un mur d’un étage plus bas ne porte pas le pignon : c’est l’étage sous le toit qui le porte (MyEdO/game#5215)', () => {
-    const haute = mass({ z: 1, levels: 2 });
+    const haute = mass({ z: 1, niveaux: 2 });
     const murs = (z: number) => carryingWalls('mur-en-pierre').map((w) => ({ ...w, z }));
     expect(closures(sceneWith([haute], murs(0)))).toHaveLength(0);
     expect(closures(sceneWith([haute], murs(1)))).toHaveLength(2);
@@ -1087,7 +1087,7 @@ describe('fermetures de comble — pièces de la NAPPE : matière du mur prolong
   });
 
   it('une nappe hip ne ferme aucune extrémité (les rampants rejoignent déjà chaque bord)', () => {
-    expect(closures(sceneWith([mass({ profile: 'hip' })], carryingWalls('mur-en-bois')))).toHaveLength(0);
+    expect(closures(sceneWith([mass({ profilDuToit: 'hip' })], carryingWalls('mur-en-bois')))).toHaveLength(0);
   });
 
   it('deux masses JOINTIVES ne ferment pas leur jointure, mais bien leurs bouts extérieurs', () => {
@@ -1189,7 +1189,7 @@ describe('buildRoofs — le PLAN est la source des masses dérivées (#841)', ()
       storeys: [],
       facades: [],
       masses: [],
-      roofDefaults: { profile: 'gable', pitchDeg: 30, material: { id: 'tuile' } },
+      roofDefaults: { profilDuToit: 'gable', pitchDeg: 30, material: { id: 'tuile' } },
     }];
     return encloseRect(scene, { x: 1, y: 1, w: 4, h: 2 });
   };
@@ -1220,8 +1220,8 @@ describe('buildRoofs — le PLAN est la source des masses dérivées (#841)', ()
 
   it('préserve une masse AUTHORÉE : le plan ne la déplace ni ne la remplace', () => {
     const authoree: BuildingMass = {
-      id: 'toit-authore', z: 0, footprint: [{ x: 1, y: 1, w: 4, h: 2 }], levels: 1,
-      profile: 'flat', pitchDeg: 45, material: { id: 'chaume' },
+      id: 'toit-authore', z: 0, footprint: [{ x: 1, y: 1, w: 4, h: 2 }], niveaux: 1,
+      profilDuToit: 'flat', pitchDeg: 45, material: { id: 'chaume' },
     };
     const scene = planScene();
     scene.architecture![0].masses = [authoree];
@@ -1252,9 +1252,9 @@ describe('groupe de nappe — un champ de hauteur sur le domaine UNION (#1186)',
     scene.architecture = [{
       id: 'corps', style: { id: 'maison' }, storeys: [], facades: [],
       masses: [
-        { id: 'aile-o', z: 0, footprint: [AILE_O], levels: 1, profile: 'hip', pitchDeg: 45, material: { id: 'tuile' } },
-        { id: 'aile-e', z: 0, footprint: [AILE_E], levels: 1, profile: 'hip', pitchDeg: 45, material: { id: 'tuile' } },
-        { id: 'centre', z: 0, footprint: [CENTRE], levels: 1, profile: 'hip', ridge: 'y', pitchDeg: 45, material: { id: 'tuile' } },
+        { id: 'aile-o', z: 0, footprint: [AILE_O], niveaux: 1, profilDuToit: 'hip', pitchDeg: 45, material: { id: 'tuile' } },
+        { id: 'aile-e', z: 0, footprint: [AILE_E], niveaux: 1, profilDuToit: 'hip', pitchDeg: 45, material: { id: 'tuile' } },
+        { id: 'centre', z: 0, footprint: [CENTRE], niveaux: 1, profilDuToit: 'hip', ridge: 'y', pitchDeg: 45, material: { id: 'tuile' } },
       ],
     }];
     return scene;
@@ -1342,7 +1342,7 @@ describe('groupe de nappe — un champ de hauteur sur le domaine UNION (#1186)',
     scene.walls = perimeterWallSegs([CENTRE]);
     scene.architecture = [{
       id: 'corps', style: { id: 'maison' }, storeys: [], facades: [],
-      masses: [{ id: 'centre', z: 0, footprint: [CENTRE], levels: 1, profile: 'gable', ridge: 'y', pitchDeg: 45, material: { id: 'tuile' } }],
+      masses: [{ id: 'centre', z: 0, footprint: [CENTRE], niveaux: 1, profilDuToit: 'gable', ridge: 'y', pitchDeg: 45, material: { id: 'tuile' } }],
     }];
     const n = nappeOf(scene, 'centre');
     expect(n.field.domain.size).toBe(n.cells.size);
@@ -1420,7 +1420,7 @@ describe('nappes DÉRIVÉES — trois masses d’étage, trois pentes, UN champ 
     expect(new Set(nappes.map((n) => n.field.domain)).size).toBe(1);
     expect(new Set(nappes.map((n) => n.field.shape)).size).toBe(1);
     // Seule la masse dont le profil n'est pas celui du champ commun y ajoute le sien, en enveloppe.
-    expect(nappes.filter((n) => n.field.propre).map((n) => n.mass.profile)).toEqual(['gable']);
+    expect(nappes.filter((n) => n.field.propre).map((n) => n.mass.profilDuToit)).toEqual(['gable']);
   });
 
   it('aucune face SÉCANTE entre les masses : toute leur couverture émise repose sur UN champ', () => {
@@ -1463,7 +1463,7 @@ describe('nappes DÉRIVÉES — trois masses d’étage, trois pentes, UN champ 
 
   /** La masse à deux rampants du groupe, son champ propre (la même masse SEULE), et ses pans émis. */
   const pignonDuGroupe = () => {
-    const m = masses().find((x) => x.profile === 'gable')!;
+    const m = masses().find((x) => x.profilDuToit === 'gable')!;
     const { cells, shape } = nappeOf(m.id);
     const els = buildRoofs(scene, undefined, CAT).filter((el) => el.sectionId === m.id);
     const pans = els.filter((el) => !el.panId?.startsWith('pignon-'))
@@ -1500,7 +1500,7 @@ describe('nappes DÉRIVÉES — trois masses d’étage, trois pentes, UN champ 
 
   /** L'enveloppe de la masse à deux rampants de `sc` : ses cases, son champ, ses pans servis et ses faîtières. */
   const enveloppeDe = (sc: Scene) => {
-    const m = effectiveArchitecture(sc, CAT).find((b) => b.id === 'corps')!.masses.find((x) => x.z === 1 && x.profile === 'gable')!;
+    const m = effectiveArchitecture(sc, CAT).find((b) => b.id === 'corps')!.masses.find((x) => x.z === 1 && x.profilDuToit === 'gable')!;
     const cle = nappeKey('corps', m.id);
     const { cells, field } = nappeDeCorps(resolveNappes(sc, CAT), cle);
     return { cells, field, pans: pansDesNappes(sc, CAT).get(cle)!, faites: piecesDeToitDeLaScene(sc, CAT).filter((f) => f.nappe === cle && f.piece === 'faitiere') };
@@ -1557,7 +1557,7 @@ describe('nappes DÉRIVÉES — trois masses d’étage, trois pentes, UN champ 
   });
 
   it('la masse en `gable` ferme DEUX pignons, les croupes n’en ferment aucun', () => {
-    const gables = masses().filter((m) => m.profile === 'gable');
+    const gables = masses().filter((m) => m.profilDuToit === 'gable');
     expect(gables).toHaveLength(1); // le passage, seule portée sous la borne de comble
     const pignons = buildRoofs(scene, undefined, CAT).filter((el) => el.cell.z === 1 && el.panId?.startsWith('pignon-'));
     expect(pignons).toHaveLength(2);
@@ -1639,7 +1639,7 @@ describe('groupe de nappes — étanchéité de la couverture (#4471)', () => {
     return sc;
   };
   const gable = (id: string, footprint: { x: number; y: number; w: number; h: number }, ridge: 'x' | 'y'): BuildingMass =>
-    ({ id, z: 0, footprint: [footprint], levels: 1, profile: 'gable', ridge, pitchDeg: 45, material: { id: 'tuile' } });
+    ({ id, z: 0, footprint: [footprint], niveaux: 1, profilDuToit: 'gable', ridge, pitchDeg: 45, material: { id: 'tuile' } });
   /** Deux `gable` AUTHORÉS de même pente, faîtages croisés : l'aile bute par son bout contre le flanc du corps. */
   const tAuthore = (): Scene => {
     const CORPS = { x: 2, y: 2, w: 8, h: 6 }, AILE = { x: 5, y: 8, w: 2, h: 4 };
@@ -1678,8 +1678,8 @@ describe('groupe de nappes — étanchéité de la couverture (#4471)', () => {
 
   it('le bout de faîtage qui bute contre une voisine plus basse se ferme par un pignon ÉMERGENT limité à la marche', () => {
     const sc = aileDEtage();
-    const aile = nappesDeCorps(sc).find((n) => n.bodyId === 'corps' && n.mass.profile === 'gable')!;
-    const corps = nappesDeCorps(sc).find((n) => n.bodyId === 'corps' && n.mass.profile === 'hip')!;
+    const aile = nappesDeCorps(sc).find((n) => n.bodyId === 'corps' && n.mass.profilDuToit === 'gable')!;
+    const corps = nappesDeCorps(sc).find((n) => n.bodyId === 'corps' && n.mass.profilDuToit === 'hip')!;
     const ys = [...aile.cells].map((k) => Number(k.split(',')[1]));
     const joint = Math.min(...ys); // le bout NORD de l'aile, contre le corps
     const emergent = buildRoofs(sc, undefined, CAT).find((el) => el.sectionId === aile.mass.id && el.panId?.startsWith('pignon-')
@@ -1730,7 +1730,7 @@ describe('toits mitoyens de deux bâtiments (MyEdO/game#6515)', () => {
     sc.layers = [{ ...sc.layers[0], height: Array.from({ length: 12 * 8 }, (_, k) => (k % 12 >= HAUT.x && k % 12 < HAUT.x + HAUT.w && Math.floor(k / 12) >= HAUT.y && Math.floor(k / 12) < HAUT.y + HAUT.h ? socleDuHaut : 0)) }];
     sc.walls = perimeterWallSegs([HAUT, BAS]);
     const corps = (id: string, footprint: typeof HAUT, pitchDeg: number) => ({ id, style: { id: 'maison' }, storeys: [], facades: [],
-      masses: [{ id, z: 0, footprint: [footprint], levels: 1, profile: 'gable', ridge: 'x', pitchDeg, material: { id: 'tuile' } } satisfies BuildingMass] });
+      masses: [{ id, z: 0, footprint: [footprint], niveaux: 1, profilDuToit: 'gable', ridge: 'x', pitchDeg, material: { id: 'tuile' } } satisfies BuildingMass] });
     sc.architecture = [corps('haut', HAUT, 60), corps('bas', BAS, 30)];
     return sc;
   };
@@ -1774,7 +1774,7 @@ describe('toits mitoyens de deux bâtiments (MyEdO/game#6515)', () => {
 describe('nappes d’emprise', () => {
   /** Une scène de 40 × 40 cases portant l'emprise `id` de contour `contour`, de deux niveaux à 45°, de faîte `ridgeDeg`. */
   const ville = (contour: readonly { x: number; y: number }[], ridgeDeg: number, champs: Partial<Emprise> = {}) =>
-    setSceneEmprises(emptyScene('ville', 40, 40, CAT), [{ id: 'maison-a', style: { id: 'maison' }, graine: 7, contour: [...contour], levels: 2, pitchDeg: 45, ridgeDeg, ...champs }]);
+    setSceneEmprises(emptyScene('ville', 40, 40, CAT), [{ id: 'maison-a', style: { id: 'maison' }, graine: 7, contour: [...contour], niveaux: 2, pitchDeg: 45, ridgeDeg, ...champs }]);
   const CLE = nappeKey('emprise/maison-a', 'toit');
   const nappeDe = (sc: Scene) => resolveNappes(sc, CAT).get(CLE) as NappeDEmprise;
   /** La distance signée (cases, repère des cases centrées) du point `p` à la droite du faîte d'angle `deg` par (`cx`, `cy`). */

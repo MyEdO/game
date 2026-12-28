@@ -23,7 +23,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 function sousUnTest(progression?: '5e') {
   const h = combattantDeTest({ id: 'h', label: 'h', kind: 'heros', fate: 3, fortune: 2, resilience: 4, resolve: 1, fortuneDeBase: 3, ...(progression ? { progression } : {}) });
   banc.setState({ battle: null, pendingCascade: null, party: [h] });
-  runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+  runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
   const etat = banc.getState();
   return zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), { fiche: { porteur: h.id } }, null, []);
 }

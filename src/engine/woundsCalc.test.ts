@@ -20,7 +20,7 @@ const cat = catalogueDeTest({
     { id: 'siege', type: 'qualities', label: 'Siège', polarite: 'atout', subType: 'arme', source, capabilities: { siege: true } },
   ],
   'structures.json': [
-    { id: 'porte', type: 'structures', label: 'Porte', kind: 'porte', char: { BE: 2, B: 8 }, traits: [], taille: 'grande', source },
+    { id: 'porte', type: 'structures', label: 'Porte', kind: 'porte', char: { BE: 2, B: 8 }, traits: [], size: 'grande', source },
   ],
 });
 

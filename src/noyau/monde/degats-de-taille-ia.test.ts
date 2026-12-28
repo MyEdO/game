@@ -19,7 +19,7 @@ import { sourceDeLaGraine } from '../rollSeam';
 
 const ARAIGNEE = 'araignee-du-banc';
 const CREATURE = {
-  id: ARAIGNEE, type: 'creatures', label: 'Araignée du banc', title: null, folder: null, source: { book: 'livre-de-base', page: 1 }, appearance: { species: 'humain' },
+  id: ARAIGNEE, type: 'creatures', label: 'Araignée du banc', titre: null, folder: null, source: { book: 'livre-de-base', page: 1 }, appearance: { species: 'humain' },
   char: { M: 5, ...tableTotale(CHAR_KEYS, () => 30), force: 15, endurance: 25, B: 2 },
   traits: [{ id: 'arme', value: 3, natural: true }, { id: 'taille', arg: 'petite' }], optionals: [{ id: 'taille', arg: 'grande' }],
   skills: [], talents: [], trappings: [], spells: [],

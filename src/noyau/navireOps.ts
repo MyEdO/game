@@ -205,7 +205,7 @@ export function referentDuHeros(s: Jeu & Partial<CatalogueDeLaPartie>, heros: Co
 
 const referentDeLaCoque = (lire: () => Jeu, coque: Combatant, cat: Catalogue): Referent => ({
   ...caracDuCombattant(coque, cat),
-  tailleDuNavire: () => profilNavalDe(coque, cat)?.lengthM ?? 0,
+  tailleDuNavire: () => profilNavalDe(coque, cat)?.longueurM ?? 0,
   valeurCargaison: (lots) => (lots === 'illicite' ? valeurDesLotsIllicites(lire(), cat) : valeurDeLaCargaison(lire().vessel?.cargo ?? [])),
 });
 
@@ -299,7 +299,7 @@ export function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpA
     }
     case 'constructeurDEscale': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
-      set({ vessel: { ...vessel, constructeurDEscale: { competence: o.competence, duree: o.duree } } });
+      set({ vessel: { ...vessel, constructeurDEscale: { value: o.value, duration: o.duration } } });
       return poser(o);
     }
     case 'rationsDEscale': {
@@ -385,7 +385,7 @@ const variationDEquipage = (s: Jeu, coque: Combatant, o: Extract<OpABord, { op: 
 function changerLEquipage(get: Get, set: Set, coque: Combatant, delta: number, roleId: string | undefined, sansSolde: 'jusquAuPort' | DureeEnJours | undefined, faceDuPoste: number | undefined, source: SourceDuFait | undefined, cat: Catalogue): EntreeDuJournal[] {
   const terme = sansSolde === undefined || sansSolde === 'jusquAuPort' ? {} : { jusqua: Math.round(get().gameTime + dureeEnJours(sansSolde, cat) * MINUTES_PER_DAY) };
   const { applique, variation } = applyVesselCrewLoss(get, set, -delta, delta <= 0 ? { postes: postesPerdus(get(), -delta, faceDuPoste) } : {
-    roleId: roleId ?? garanti(roleParDefaut(get().catalogue), 'parDefaut', 'rôle d’équipage par défaut').id, registre: sansSolde ? 'recueillisSansSolde' : 'crew', ...terme,
+    role: roleId ?? garanti(roleParDefaut(get().catalogue), 'parDefaut', 'rôle d’équipage par défaut').id, registre: sansSolde ? 'recueillisSansSolde' : 'crew', ...terme,
   }, delta <= 0 ? 'perte' : sansSolde ? 'recueilli' : 'recrue', source);
   if (delta <= 0 || -variation >= delta) return applique;
   return [...applique, entreeSansObjet(coque, { op: 'equipage', ...(roleId !== undefined ? { role: roleId } : {}) })];
@@ -420,7 +420,7 @@ export function scinderLeRetourDesMarins(flow: Flow, cle: string): { retrait: Fl
   const delta = retrait?.op === 'equipage' ? retrait.delta : undefined;
   const produit = typeof delta === 'object' && 'times' in delta ? delta.times : undefined;
   const lie = produit?.of;
-  if (!premier || produit?.factor !== -1 || typeof lie !== 'object'
+  if (!premier || produit?.facteur !== -1 || typeof lie !== 'object'
     || !('tire' in lie) || lie.tire !== cle || lie.de === undefined) {
     throw new Error(`Liaison d’équipage « ${cle} » : la première étape doit déclarer le retrait lié.`);
   }
@@ -447,12 +447,12 @@ export function opsDeRetourDEquipage(avant: RegistresDuRetour | null, apres: Reg
   for (const registre of REGISTRES_DU_BORD) {
     const pertes = new Map<string, Omit<CrewHireATerme, 'count'> & { perdus: number }>();
     for (const [lignes, signe] of [[avant?.[registre], 1], [apres?.[registre], -1]] as const) {
-      for (const { roleId, jusqua, count } of (lignes ?? []) as readonly CrewHireATerme[]) {
+      for (const { role: roleId, jusqua, count } of (lignes ?? []) as readonly CrewHireATerme[]) {
         const cle = `${roleId}@${jusqua ?? ''}`;
-        pertes.set(cle, { roleId, jusqua, perdus: (pertes.get(cle)?.perdus ?? 0) + signe * count });
+        pertes.set(cle, { role: roleId, jusqua, perdus: (pertes.get(cle)?.perdus ?? 0) + signe * count });
       }
     }
-    for (const { roleId, jusqua, perdus } of pertes.values()) {
+    for (const { role: roleId, jusqua, perdus } of pertes.values()) {
       const id = parserSousCatalogue(idDeRoleABord, roleId, cat);
       if (!id.success) continue;
       const delta = Math.min(restants, perdus);
@@ -547,7 +547,7 @@ export function ouvrirLeTestDEquipage(get: Get, set: Set, node: Extract<Flow, { 
   const reparation = entreeDe('crewTestTypes', type, get().catalogue)?.steering ? reparationTemporaireDuNavire(get, get().travelPlan?.vehicle, st.id) : undefined;
   startCascade(get, set, {
     title: label, icon: 'voyage/ancre', purpose: 'test',
-    steps: [{ ...st, ...(node.test.requireSL ? { requireSL: node.test.requireSL } : {}), meta: { ...st.meta, ...metaDeBranche(node, label, porteur) } }, ...(reparation ? [reparation] : [])],
+    steps: [{ ...st, ...(node.test.drRequis ? { requireSL: node.test.drRequis } : {}), meta: { ...st.meta, ...metaDeBranche(node, label, porteur) } }, ...(reparation ? [reparation] : [])],
   });
   return true;
 }

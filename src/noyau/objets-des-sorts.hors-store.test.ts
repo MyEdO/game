@@ -38,11 +38,11 @@ import { incantationPosee } from './incantation.testkit';
 const surLaCible = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } }) as SpellData['effects'];
 const auContact = (nom: string, champs: object) => sortDeTest(nom, { range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, ...champs } as Partial<SpellData>);
 const ROUILLE = auContact('rouille', {
-  cibleObjet: { dans: 'possessions', matiere: 'metal', magique: false, encMax: { sum: [1, { parTranche: 2, of: { sl: 'incantation' } }] } }, effects: surLaCible({ op: 'objetPerdu', tirage: 'vise' }),
+  cibleObjet: { dans: 'possessions', matiere: 'metal', magique: false, encMax: { sum: [1, { parTranche: 2, of: { dr: 'incantation' } }] } }, effects: surLaCible({ op: 'objetPerdu', tirage: 'vise' }),
 });
 const REMISE = auContact('remise', { cibleObjet: { dans: 'possessions' }, effects: surLaCible({ op: 'reparerUnObjet' }) });
 const FEINTE = (filtre: object) => auContact('feinte', { cibleObjet: { dans: 'possessions', ...filtre }, effects: surLaCible({ op: 'prixFeint', facteur: 2 }) });
-const TOUTES_LES_FEINTES = FEINTE({ deValeur: true, nombre: 'tous' });
+const TOUTES_LES_FEINTES = FEINTE({ deValeur: true, count: 'tous' });
 poserLesSorts(ROUILLE, REMISE, TOUTES_LES_FEINTES);
 
 const jet = (over: Partial<CastResult> = {}): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0, ...over });

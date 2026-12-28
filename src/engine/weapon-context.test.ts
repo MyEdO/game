@@ -58,12 +58,12 @@ const sous = (regles: LivreDeTest['regles'] = {}): Catalogue => catalogueDeTest(
     },
     {
       ...melee, id: 'sabre', label: 'Sabre', subType: { id: 'cavalerie' }, reach: 'Moyenne', damage: { plusBF: true, flat: 4 },
-      qualities: [{ id: 'taillade', value: 1 }], manieAussi: { base: { qualites: [{ id: 'taillade', value: 2 }], aPied: true }, escrime: { aPied: true } },
+      qualities: [{ id: 'taillade', value: 1 }], manieAussi: { base: { qualities: [{ id: 'taillade', value: 2 }], aPied: true }, escrime: { aPied: true } },
     },
     {
       ...melee, id: 'epee-batarde', label: 'Épée bâtarde', subType: { id: 'deux-mains' }, hands: 2, reach: 'Longue',
       damage: { plusBF: true, flat: 5 }, qualities: [{ id: 'devastatrice' }, { id: 'defensive' }],
-      variants: [{ when: AA, source: SOURCE, manieAussi: { base: { qualites: [{ id: 'epuisante' }, { id: 'lente' }], mains: 1 } } }],
+      variants: [{ when: AA, source: SOURCE, manieAussi: { base: { qualities: [{ id: 'epuisante' }, { id: 'lente' }], mains: 1 } } }],
     },
     {
       ...melee, id: 'bouclier', label: 'Bouclier', subType: { id: 'base' }, shield: true, reach: 'Très courte',

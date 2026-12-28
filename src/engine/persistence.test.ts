@@ -126,7 +126,7 @@ describe('persistence — carryOverState', () => {
 });
 
 describe('persistence — un État dont le verrou tient sort de la rencontre (LDB 18 l.15, l.53)', () => {
-  const sansHemorragie: Condition = { kind: 'compare', subject: { who: 'target', condition: 'hemorragique' }, op: '==', value: 0 };
+  const sansHemorragie: Condition = { kind: 'compare', subject: { who: 'target', etat: 'hemorragique' }, op: '==', value: 0 };
   const sortie = (c: Combatant) => carryOverState(c, [], cat).conditions!.map((x) => x.id);
   const entree = (c: Combatant) => entreeEnRencontre(c, [], cat).conditions.map((x) => x.id);
   const auxDeuxCoutures = (c: Combatant, id: string, garde: boolean) => {

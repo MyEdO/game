@@ -298,7 +298,7 @@ export function jetNaturelDeFocalisation(
 export function sortDeLaFocalisation(step: Pick<CascadeStep, 'meta'>, cat: Catalogue): SpellData & Pick<SpellLike, 'canal'> {
   const sort = garanti(entreeDe('spells', String(step.meta?.sort), cat), String(step.meta?.sort), 'Sort focalisé');
   const { domaine, canal } = step.meta ?? {};
-  return { ...sort, ...(domaine ? { domainId: { id: String(domaine) } as SpellData['domainId'] } : {}), ...(canal ? { canal: String(canal) } : {}) };
+  return { ...sort, ...(domaine ? { domain: { id: String(domaine) } as SpellData['domain'] } : {}), ...(canal ? { canal: String(canal) } : {}) };
 }
 
 /** Le Critique et la Maladresse du Round de Focalisation jeté `step`, dé choisi compris. LDB 46 l.136, l.140 ; LDB 17 l.68 */

@@ -147,7 +147,7 @@
         "difficulty": "complexe"
       }
     ],
-    "outcomes": [
+    "issues": [
       {
         "on": "echec",
         "palier": "minime",
@@ -285,7 +285,7 @@
         "difficulty": "complexe"
       }
     ],
-    "outcomes": [
+    "issues": [
       {
         "on": "echec",
         "palier": "minime",
@@ -501,7 +501,7 @@
         "difficulty": "complexe"
       }
     ],
-    "outcomes": [
+    "issues": [
       {
         "on": "echec",
         "palier": "minime",
@@ -653,7 +653,7 @@
       }
     ],
     "failExtenue": true,
-    "outcomes": [
+    "issues": [
       {
         "on": "echec",
         "palier": "impressionnant",
@@ -2065,7 +2065,7 @@
       }
     ],
     "stakeForm": "descripteur",
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "resolver": "income",
@@ -2180,7 +2180,7 @@
     },
     "difficulty": "accessible",
     "resolver": "income",
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "resolver": "income",
@@ -2704,7 +2704,7 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "palier": "impressionnant",
@@ -2845,7 +2845,7 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "resolver": "masterWeapon",
@@ -2911,7 +2911,7 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "palier": "stupefiant",
@@ -2952,7 +2952,7 @@
         "ops": [
           {
             "op": "corruptionExposure",
-            "level": "mineure",
+            "niveau": "mineure",
             "nature": "physique"
           }
         ],
@@ -2964,7 +2964,7 @@
         "ops": [
           {
             "op": "corruptionExposure",
-            "level": "mineure",
+            "niveau": "mineure",
             "nature": "physique"
           }
         ],
@@ -3031,10 +3031,10 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
-        "minSL": 6,
+        "drMin": 6,
         "payoutPct": 120,
         "note": "La pièce devient un classique instantané, et même les mécènes qui ont donné peu d'argent sont vus comme des patrons des arts aux goûts certains. Au cours de la prochaine aventure, vous pouvez inverser tout Test de Sociabilité quand vous avez affaire à un amateur de théâtre. Vous regagnez votre investissement, avec un profit de 20 %.",
         "ops": [
@@ -3048,8 +3048,8 @@
       },
       {
         "on": "reussite",
-        "minSL": 3,
-        "maxSL": 5,
+        "drMin": 3,
+        "drMax": 5,
         "payoutPct": 100,
         "note": "La pièce rencontre un succès modéré. Au cours de la prochaine aventure, vous pouvez inverser un Test de Sociabilité quand vous avez affaire à un amateur d'art. Vous regagnez votre investissement.",
         "ops": [
@@ -3062,8 +3062,8 @@
       },
       {
         "on": "reussite",
-        "minSL": 0,
-        "maxSL": 2,
+        "drMin": 0,
+        "drMax": 2,
         "payoutPct": 50,
         "note": "La pièce est considérée comme un peu trop moralisatrice, mais les places se vendent bien. Au cours de la prochaine aventure, vous pouvez inverser un Test de Sociabilité quand vous avez affaire à un amateur d'art. Vous regagnez la moitié de votre investissement.",
         "ops": [
@@ -3076,20 +3076,20 @@
       },
       {
         "on": "echec",
-        "minSL": -2,
+        "drMin": -2,
         "payoutPct": 0,
         "note": "La pièce est considérée comme extrêmement ennuyeuse par les quelques personnes à l'avoir vue. Vous perdez votre investissement."
       },
       {
         "on": "echec",
-        "minSL": -5,
-        "maxSL": -3,
+        "drMin": -5,
+        "drMax": -3,
         "payoutPct": 0,
         "note": "La pièce est tellement mauvaise qu'elle en est insultante : les tentatives d'humour aux dépens de la noblesse ne font rire personne. Vous perdez votre investissement, et un noble offensé jure de provoquer en duel tous ceux qui l'ont financée."
       },
       {
         "on": "echec",
-        "maxSL": -6,
+        "drMax": -6,
         "payoutPct": 0,
         "note": "La performance est un désastre. Peut-être qu'elle n'était qu'une ruse grossière pour faire de l'évasion fiscale ou un rituel du Chaos. Votre Personnage attire l'attention d'un inspecteur fiscal royal d'Altdorf ou d'un répurgateur de la ville (à vous de choisir)."
       }
@@ -3170,7 +3170,7 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "resolver": "memorizeDiscount",
@@ -3421,13 +3421,13 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "battle": [
           {
             "target": "firstRoundBonus",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": 10
           }
         ]
@@ -3483,14 +3483,14 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "palier": "stupefiant",
         "battle": [
           {
             "target": "allyTestMod",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": 20
           }
         ],
@@ -3502,7 +3502,7 @@
         "battle": [
           {
             "target": "allyTestMod",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": 10
           }
         ],
@@ -3514,7 +3514,7 @@
         "battle": [
           {
             "target": "allyTestMod",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": 10
           }
         ],
@@ -3526,7 +3526,7 @@
         "battle": [
           {
             "target": "allyTestMod",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": 10
           }
         ],
@@ -3601,13 +3601,13 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "battle": [
           {
             "target": "planningBonus",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": 20
           }
         ]
@@ -3676,7 +3676,7 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "palier": "stupefiant",
@@ -3684,7 +3684,7 @@
           {
             "side": "allie",
             "target": "startMight",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": 10
           }
         ],
@@ -3697,7 +3697,7 @@
           {
             "side": "allie",
             "target": "startMight",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": 5
           }
         ],
@@ -3710,7 +3710,7 @@
           {
             "side": "allie",
             "target": "startMight",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": 5
           }
         ],
@@ -3723,7 +3723,7 @@
           {
             "side": "allie",
             "target": "startMight",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": 5
           }
         ],
@@ -3736,7 +3736,7 @@
           {
             "side": "allie",
             "target": "startMight",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": -10
           }
         ],
@@ -3802,13 +3802,13 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "battle": [
           {
             "target": "planningBonus",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": 10
           }
         ]
@@ -3875,7 +3875,7 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "palier": "stupefiant",
@@ -3883,7 +3883,7 @@
           {
             "side": "ennemi",
             "target": "startMight",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": -10
           }
         ],
@@ -3896,7 +3896,7 @@
           {
             "side": "ennemi",
             "target": "startMight",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": -5
           }
         ],
@@ -3909,7 +3909,7 @@
           {
             "side": "ennemi",
             "target": "startMight",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": -5
           }
         ],
@@ -3922,7 +3922,7 @@
           {
             "side": "ennemi",
             "target": "startMight",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": -5
           }
         ],
@@ -3985,14 +3985,14 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "battle": [
           {
             "side": "allie",
             "target": "might",
-            "scale": "perDR",
+            "echelle": "perDR",
             "amount": 1
           }
         ]
@@ -4036,20 +4036,20 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "battle": [
           {
             "side": "ennemi",
             "target": "might",
-            "scale": "perHit",
+            "echelle": "perHit",
             "amount": -1
           },
           {
             "side": "ennemi",
             "target": "might",
-            "scale": "perKill",
+            "echelle": "perKill",
             "amount": -2
           }
         ]
@@ -4085,14 +4085,14 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "battle": [
           {
             "side": "ennemi",
             "target": "might",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": -5
           }
         ]
@@ -4146,14 +4146,14 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "battle": [
           {
             "side": "ennemi",
             "target": "might",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": -2
           }
         ]
@@ -4215,14 +4215,14 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "battle": [
           {
             "side": "ennemi",
             "target": "might",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": -10
           }
         ]
@@ -4277,7 +4277,7 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "when": "combatWon",
@@ -4285,7 +4285,7 @@
           {
             "side": "allie",
             "target": "might",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": 10
           }
         ]
@@ -4341,14 +4341,14 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "battle": [
           {
             "side": "ennemi",
             "target": "might",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": -5
           }
         ]
@@ -4360,7 +4360,7 @@
           {
             "side": "ennemi",
             "target": "might",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": -5
           }
         ]
@@ -4403,14 +4403,14 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "battle": [
           {
             "side": "ennemi",
             "target": "might",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": -10
           }
         ]
@@ -4453,14 +4453,14 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "battle": [
           {
             "side": "ennemi",
             "target": "might",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": -5
           }
         ]
@@ -4472,7 +4472,7 @@
           {
             "side": "ennemi",
             "target": "might",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": -15
           }
         ]
@@ -4529,20 +4529,20 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "battle": [
           {
             "side": "ennemi",
             "target": "might",
-            "scale": "perHit",
+            "echelle": "perHit",
             "amount": -1
           },
           {
             "side": "ennemi",
             "target": "might",
-            "scale": "perKill",
+            "echelle": "perKill",
             "amount": -2
           }
         ]
@@ -4577,7 +4577,7 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "when": "noIntervention",
@@ -4585,7 +4585,7 @@
           {
             "side": "ennemi",
             "target": "might",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": -20
           }
         ]
@@ -4597,7 +4597,7 @@
           {
             "side": "ennemi",
             "target": "might",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": -10
           }
         ],
@@ -4612,7 +4612,7 @@
           {
             "side": "allie",
             "target": "might",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": -20
           }
         ]
@@ -4649,7 +4649,7 @@
         }
       ]
     },
-    "outcomes": []
+    "issues": []
   },
   {
     "id": "plan-de-l-ingenieur",
@@ -4693,7 +4693,7 @@
         }
       ]
     },
-    "outcomes": [],
+    "issues": [],
     "stake": [
       {
         "genre": "reussite",
@@ -4746,14 +4746,14 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "battle": [
           {
             "side": "ennemi",
             "target": "might",
-            "scale": "fixed",
+            "echelle": "fixed",
             "amount": -5
           }
         ]
@@ -4806,7 +4806,7 @@
         }
       ]
     },
-    "outcomes": [],
+    "issues": [],
     "stake": [
       {
         "genre": "reussite",
@@ -4858,7 +4858,7 @@
         }
       ]
     },
-    "outcomes": [],
+    "issues": [],
     "stake": [
       {
         "genre": "reussite",
@@ -4911,7 +4911,7 @@
         }
       ]
     },
-    "outcomes": [],
+    "issues": [],
     "stake": [
       {
         "genre": "reussite",
@@ -4964,7 +4964,7 @@
         }
       ]
     },
-    "outcomes": [],
+    "issues": [],
     "stake": [
       {
         "genre": "reussite",
@@ -5017,7 +5017,7 @@
         }
       ]
     },
-    "outcomes": [],
+    "issues": [],
     "stake": [
       {
         "genre": "reussite",
@@ -5119,7 +5119,7 @@
         "discipline": {
           "id": "dresse-dompte"
         },
-        "competence": {
+        "skill": {
           "id": "emprise-sur-les-animaux"
         },
         "talent": {
@@ -5128,7 +5128,7 @@
         "mature": "complexe"
       }
     ],
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "resolver": "dressageAnimal",
@@ -5194,7 +5194,7 @@
           "difficulty": "intermediaire",
           "difficultyBy": [
             {
-              "cond": {
+              "when": {
                 "kind": "not",
                 "of": {
                   "kind": "classeDeCarriere",
@@ -5521,7 +5521,7 @@
         "ops": [
           {
             "op": "freeReroll",
-            "competences": [
+            "skills": [
               "corps-a-corps",
               "projectiles"
             ],
@@ -5649,7 +5649,7 @@
             "ops": [
               {
                 "op": "freeReroll",
-                "competences": [
+                "skills": [
                   "savoir"
                 ],
                 "trompeuse": true,
@@ -5666,7 +5666,7 @@
             "ops": [
               {
                 "op": "freeReroll",
-                "competences": [
+                "skills": [
                   "savoir"
                 ],
                 "pourLaProchaineAventure": "jusquALaFin"
@@ -5686,10 +5686,10 @@
             {
               "when": {
                 "kind": "regle",
-                "regle": {
+                "rule": {
                   "id": "ragot-selon-la-taille"
                 },
-                "valeur": true
+                "value": true
               },
               "mod": {
                 "times": {
@@ -5701,7 +5701,7 @@
                       -2
                     ]
                   },
-                  "factor": 10
+                  "facteur": 10
                 }
               },
               "label": "Taille du lieu"
@@ -5717,7 +5717,7 @@
             "ops": [
               {
                 "op": "freeReroll",
-                "competences": [
+                "skills": [
                   "savoir"
                 ],
                 "pourLaProchaineAventure": "jusquALaFin"
@@ -5736,7 +5736,7 @@
             "ops": [
               {
                 "op": "freeReroll",
-                "competences": [
+                "skills": [
                   "savoir"
                 ],
                 "trompeuse": true,
@@ -5826,10 +5826,10 @@
           {
             "when": {
               "kind": "regle",
-              "regle": {
+              "rule": {
                 "id": "ragot-selon-la-taille"
               },
-              "valeur": true
+              "value": true
             },
             "mod": {
               "times": {
@@ -5841,7 +5841,7 @@
                     -2
                   ]
                 },
-                "factor": 10
+                "facteur": 10
               }
             },
             "label": "Taille du lieu"
@@ -5857,7 +5857,7 @@
           "ops": [
             {
               "op": "freeReroll",
-              "competences": [
+              "skills": [
                 "savoir"
               ],
               "pourLaProchaineAventure": "jusquALaFin"
@@ -5876,7 +5876,7 @@
           "ops": [
             {
               "op": "freeReroll",
-              "competences": [
+              "skills": [
                 "savoir"
               ],
               "trompeuse": true,
@@ -6004,7 +6004,7 @@
                 "ops": [
                   {
                     "op": "freeReroll",
-                    "competences": [
+                    "skills": [
                       "savoir"
                     ],
                     "trompeuse": true,
@@ -6021,7 +6021,7 @@
                 "ops": [
                   {
                     "op": "freeReroll",
-                    "competences": [
+                    "skills": [
                       "savoir"
                     ],
                     "pourLaProchaineAventure": "jusquALaFin"
@@ -6034,7 +6034,7 @@
             "kind": "effet",
             "effet": {
               "type": "grantFavor",
-              "level": "mineure",
+              "niveau": "mineure",
               "owedTo": "l’expert consulté",
               "desc": "Un expert donne rarement son temps : tu lui dois une Faveur.",
               "adapteDe": {
@@ -6056,10 +6056,10 @@
             {
               "when": {
                 "kind": "regle",
-                "regle": {
+                "rule": {
                   "id": "ragot-selon-la-taille"
                 },
-                "valeur": true
+                "value": true
               },
               "mod": {
                 "times": {
@@ -6071,7 +6071,7 @@
                       -2
                     ]
                   },
-                  "factor": 10
+                  "facteur": 10
                 }
               },
               "label": "Taille du lieu"
@@ -6090,7 +6090,7 @@
                 "ops": [
                   {
                     "op": "freeReroll",
-                    "competences": [
+                    "skills": [
                       "savoir"
                     ],
                     "pourLaProchaineAventure": "jusquALaFin"
@@ -6105,7 +6105,7 @@
               "kind": "effet",
               "effet": {
                 "type": "grantFavor",
-                "level": "mineure",
+                "niveau": "mineure",
                 "owedTo": "l’expert consulté",
                 "desc": "Un expert donne rarement son temps : tu lui dois une Faveur.",
                 "adapteDe": {
@@ -6127,7 +6127,7 @@
                 "ops": [
                   {
                     "op": "freeReroll",
-                    "competences": [
+                    "skills": [
                       "savoir"
                     ],
                     "trompeuse": true,
@@ -6144,7 +6144,7 @@
               "kind": "effet",
               "effet": {
                 "type": "grantFavor",
-                "level": "mineure",
+                "niveau": "mineure",
                 "owedTo": "l’expert consulté",
                 "desc": "Un expert donne rarement son temps : tu lui dois une Faveur.",
                 "adapteDe": {
@@ -6231,10 +6231,10 @@
           {
             "when": {
               "kind": "regle",
-              "regle": {
+              "rule": {
                 "id": "ragot-selon-la-taille"
               },
-              "valeur": true
+              "value": true
             },
             "mod": {
               "times": {
@@ -6246,7 +6246,7 @@
                     -2
                   ]
                 },
-                "factor": 10
+                "facteur": 10
               }
             },
             "label": "Taille du lieu"
@@ -6265,7 +6265,7 @@
               "ops": [
                 {
                   "op": "freeReroll",
-                  "competences": [
+                  "skills": [
                     "savoir"
                   ],
                   "pourLaProchaineAventure": "jusquALaFin"
@@ -6280,7 +6280,7 @@
             "kind": "effet",
             "effet": {
               "type": "grantFavor",
-              "level": "mineure",
+              "niveau": "mineure",
               "owedTo": "l’expert consulté",
               "desc": "Un expert donne rarement son temps : tu lui dois une Faveur.",
               "adapteDe": {
@@ -6302,7 +6302,7 @@
               "ops": [
                 {
                   "op": "freeReroll",
-                  "competences": [
+                  "skills": [
                     "savoir"
                   ],
                   "trompeuse": true,
@@ -6319,7 +6319,7 @@
             "kind": "effet",
             "effet": {
               "type": "grantFavor",
-              "level": "mineure",
+              "niveau": "mineure",
               "owedTo": "l’expert consulté",
               "desc": "Un expert donne rarement son temps : tu lui dois une Faveur.",
               "adapteDe": {
@@ -6522,7 +6522,7 @@
                     "niveau": 3
                   }
                 },
-                "qualites": [
+                "qualities": [
                   {
                     "id": "raffine"
                   },
@@ -6543,7 +6543,7 @@
             "ops": [
               {
                 "op": "faveurAcquise",
-                "level": "mineure",
+                "niveau": "mineure",
                 "sens": "due",
                 "envers": {
                   "id": "artisan-5e"
@@ -6623,7 +6623,7 @@
                     "niveau": 3
                   }
                 },
-                "qualites": [
+                "qualities": [
                   {
                     "id": "raffine"
                   },
@@ -6644,7 +6644,7 @@
             "ops": [
               {
                 "op": "faveurAcquise",
-                "level": "mineure",
+                "niveau": "mineure",
                 "sens": "due",
                 "envers": {
                   "id": "artisan"
@@ -6835,7 +6835,7 @@
         "discipline": {
           "id": "dresse-dompte"
         },
-        "competence": {
+        "skill": {
           "id": "emprise-sur-les-animaux"
         },
         "talent": {
@@ -7028,7 +7028,7 @@
         "difficulty": "intermediaire",
         "difficultyBy": [
           {
-            "cond": {
+            "when": {
               "kind": "not",
               "of": {
                 "kind": "classeDeCarriere",
@@ -7366,7 +7366,7 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "note": "Sur un succès, vous apprenez une part de connaissance intéressante, utile ou cachée sur le sujet recherché ; chaque DR ajoute une autre tranche d'informations pertinentes."
@@ -7858,7 +7858,7 @@
         "difficulty": "complexe",
         "difficultyBy": [
           {
-            "cond": {
+            "when": {
               "kind": "not",
               "of": {
                 "kind": "classeDeCarriere",
@@ -7946,7 +7946,7 @@
         "difficulty": "complexe",
         "difficultyBy": [
           {
-            "cond": {
+            "when": {
               "kind": "not",
               "of": {
                 "kind": "classeDeCarriere",
@@ -8059,7 +8059,7 @@
         "difficulty": "complexe",
         "difficultyBy": [
           {
-            "cond": {
+            "when": {
               "kind": "not",
               "of": {
                 "kind": "classeDeCarriere",
@@ -8212,7 +8212,7 @@
         "difficulty": "intermediaire",
         "difficultyBy": [
           {
-            "cond": {
+            "when": {
               "kind": "not",
               "of": {
                 "kind": "classeDeCarriere",
@@ -8272,7 +8272,7 @@
               "difficulty": "complexe",
               "difficultyBy": [
                 {
-                  "cond": {
+                  "when": {
                     "kind": "not",
                     "of": {
                       "kind": "classeDeCarriere",
@@ -8861,7 +8861,7 @@
           "id": "chasser-et-pecher"
         },
         "tests": 3,
-        "domaine": {
+        "terresGardees": {
           "crans": 1,
           "delit": "mineur",
           "delitNoble": "grave",
@@ -9194,7 +9194,7 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "maladresse",
         "ops": [
@@ -9364,7 +9364,7 @@
         }
       ]
     },
-    "outcomes": [
+    "issues": [
       {
         "on": "maladresse",
         "ops": [
@@ -9465,7 +9465,7 @@
           "ops": [
             {
               "op": "ecouler",
-              "pourcent": 100,
+              "pct": 100,
               "clientele": "ville"
             }
           ]
@@ -9944,12 +9944,12 @@
                               "of": {
                                 "bonusOf": "sociabilite"
                               },
-                              "factor": {
-                                "sl": true
+                              "facteur": {
+                                "dr": true
                               }
                             }
                           },
-                          "factor": {
+                          "facteur": {
                             "rule": "mendier-heures-par-jour"
                           }
                         }
@@ -10019,7 +10019,7 @@
                 {
                   "op": "rollThreshold",
                   "sides": 100,
-                  "thresholds": [
+                  "seuils": [
                     {
                       "atLeast": {
                         "sum": [
@@ -10029,7 +10029,7 @@
                               "of": {
                                 "rule": "mendier-surpris-pct"
                               },
-                              "factor": -1
+                              "facteur": -1
                             }
                           }
                         ]
@@ -10106,7 +10106,7 @@
         "difficulty": "intermediaire"
       }
     ],
-    "onSuccess": [
+    "reussite": [
       {
         "op": "money",
         "montant": {
@@ -10118,7 +10118,7 @@
                   "sides": 10
                 }
               },
-              "factor": 12
+              "facteur": 12
             }
           }
         }
@@ -10164,7 +10164,7 @@
         "difficulty": "tresDifficile"
       }
     ],
-    "onSuccess": [
+    "reussite": [
       {
         "op": "giveTrapping",
         "objet": {
@@ -10182,7 +10182,7 @@
         }
       }
     ],
-    "outcomes": [
+    "issues": [
       {
         "jet": 1,
         "ops": [
@@ -10233,7 +10233,7 @@
         "difficulty": "difficile"
       }
     ],
-    "onSuccess": [
+    "reussite": [
       {
         "op": "giveTrapping",
         "objet": {
@@ -10241,7 +10241,7 @@
         }
       }
     ],
-    "outcomes": [
+    "issues": [
       {
         "on": "echec",
         "palier": "minime",
@@ -10307,7 +10307,7 @@
       "page": 208,
       "note": "Lustria 84 l.47"
     },
-    "onSuccess": [
+    "reussite": [
       {
         "op": "giveTrapping",
         "objet": {
@@ -10345,7 +10345,7 @@
         "difficulty": "difficile"
       }
     ],
-    "onSuccess": [
+    "reussite": [
       {
         "op": "giveTrapping",
         "objet": {
@@ -10378,7 +10378,7 @@
       "page": 208,
       "note": "Lustria 84 l.49"
     },
-    "onSuccess": [
+    "reussite": [
       {
         "op": "giveTrapping",
         "objet": {
@@ -10416,7 +10416,7 @@
         "difficulty": "complexe"
       }
     ],
-    "onSuccess": [
+    "reussite": [
       {
         "op": "giveTrapping",
         "objet": {
@@ -10458,7 +10458,7 @@
         "difficulty": "difficile"
       }
     ],
-    "onSuccess": [
+    "reussite": [
       {
         "op": "giveTrapping",
         "objet": {
@@ -10467,7 +10467,7 @@
         "count": 2
       }
     ],
-    "outcomes": [
+    "issues": [
       {
         "on": "echec",
         "palier": "minime",
@@ -10520,7 +10520,7 @@
         "difficulty": "complexe"
       }
     ],
-    "onSuccess": [
+    "reussite": [
       {
         "op": "giveTrapping",
         "objet": {
@@ -10528,7 +10528,7 @@
         }
       }
     ],
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "palier": "impressionnant",
@@ -10664,7 +10664,7 @@
         "difficulty": "intermediaire"
       }
     ],
-    "onSuccess": [
+    "reussite": [
       {
         "op": "giveTrapping",
         "objet": {
@@ -10808,7 +10808,7 @@
           "ops": [
             {
               "op": "ecouler",
-              "pourcent": {
+              "pct": {
                 "sum": [
                   50,
                   {
@@ -10816,10 +10816,10 @@
                       "of": {
                         "parTranche": 2,
                         "of": {
-                          "sl": true
+                          "dr": true
                         }
                       },
-                      "factor": 10
+                      "facteur": 10
                     }
                   }
                 ]
@@ -10931,11 +10931,11 @@
                     "of": {
                       "mise": true
                     },
-                    "factor": {
+                    "facteur": {
                       "sum": [
                         1,
                         {
-                          "sl": true
+                          "dr": true
                         }
                       ]
                     }
@@ -10959,14 +10959,14 @@
                   "of": {
                     "mise": true
                   },
-                  "factor": {
+                  "facteur": {
                     "minimum": 0,
                     "of": {
                       "times": {
                         "of": {
-                          "sl": true
+                          "dr": true
                         },
-                        "factor": -1
+                        "facteur": -1
                       }
                     }
                   }
@@ -11151,10 +11151,10 @@
                 {
                   "op": "statusMod",
                   "amount": 0,
-                  "perSL": {
+                  "parDR": {
                     "every": 2,
                     "amount": -1,
-                    "onFailure": true
+                    "enCasDEchec": true
                   },
                   "durationDays": 7,
                   "pourLaProchaineAventure": "pendant",
@@ -11586,7 +11586,7 @@
         "difficulty": "complexe",
         "difficultyBy": [
           {
-            "cond": {
+            "when": {
               "kind": "soutien",
               "contacts": [
                 "entremetteur",
@@ -11600,7 +11600,7 @@
             "crans": 2
           },
           {
-            "cond": {
+            "when": {
               "kind": "contact",
               "sortes": [
                 "entremetteur"
@@ -11710,13 +11710,13 @@
         "id": "evasion-d-un-captif"
       },
       "tentativesMax": 5,
-      "difficultes": {
+      "difficulties": {
         "mineur": "intermediaire",
         "modere": "intermediaire",
         "grave": "complexe",
         "odieux": "difficile"
       },
-      "cibles": {
+      "drCible": {
         "mineur": 5,
         "modere": 5,
         "grave": 7,
@@ -11822,7 +11822,7 @@
                   "table": {
                     "id": "presence-du-guet"
                   },
-                  "cible": "heros"
+                  "target": "heros"
                 }
               ]
             }
@@ -11857,7 +11857,7 @@
                   "table": {
                     "id": "presence-du-guet"
                   },
-                  "cible": "heros"
+                  "target": "heros"
                 }
               ]
             }
@@ -11936,7 +11936,7 @@
         "difficulty": "intermediaire",
         "difficultyBy": [
           {
-            "cond": {
+            "when": {
               "kind": "contact",
               "sortes": [
                 "racketteur"
@@ -11946,7 +11946,7 @@
             "crans": 2
           },
           {
-            "cond": {
+            "when": {
               "kind": "contact",
               "sortes": [
                 "racketteur"
@@ -11977,7 +11977,7 @@
                             "sides": 10
                           }
                         },
-                        "factor": 12
+                        "facteur": 12
                       }
                     }
                   }
@@ -12034,7 +12034,7 @@
                     "table": {
                       "id": "presence-du-guet"
                     },
-                    "cible": "heros"
+                    "target": "heros"
                   }
                 ]
               }
@@ -12074,7 +12074,7 @@
                   "table": {
                     "id": "presence-du-guet"
                   },
-                  "cible": "heros"
+                  "target": "heros"
                 }
               ]
             }
@@ -12172,7 +12172,7 @@
                             "sides": 10
                           }
                         },
-                        "factor": 24
+                        "facteur": 24
                       }
                     }
                   }
@@ -12204,7 +12204,7 @@
                   "table": {
                     "id": "presence-du-guet"
                   },
-                  "cible": "heros"
+                  "target": "heros"
                 }
               ]
             }
@@ -12239,7 +12239,7 @@
                   "table": {
                     "id": "presence-du-guet"
                   },
-                  "cible": "heros"
+                  "target": "heros"
                 }
               ]
             }
@@ -12337,7 +12337,7 @@
                             "sides": 10
                           }
                         },
-                        "factor": 240
+                        "facteur": 240
                       }
                     }
                   }
@@ -12369,7 +12369,7 @@
                   "table": {
                     "id": "presence-du-guet"
                   },
-                  "cible": "heros"
+                  "target": "heros"
                 }
               ]
             }
@@ -12404,7 +12404,7 @@
                   "table": {
                     "id": "presence-du-guet"
                   },
-                  "cible": "heros"
+                  "target": "heros"
                 }
               ]
             }
@@ -12542,7 +12542,7 @@
         "ops": [
           {
             "op": "faveurAcquise",
-            "level": "importante",
+            "niveau": "importante",
             "sens": "due"
           },
           {
@@ -13038,10 +13038,10 @@
                           },
                           {
                             "kind": "regle",
-                            "regle": {
+                            "rule": {
                               "id": "maladie-du-double-quart"
                             },
-                            "valeur": true
+                            "value": true
                           }
                         ]
                       },
@@ -13440,7 +13440,7 @@
         ],
         "auLieu": true,
         "fretEnRabais": {
-          "fret": {
+          "cargo": {
             "id": "bois-mer"
           },
           "parUnite": {
@@ -13681,7 +13681,7 @@
         "ops": [
           {
             "op": "faveurAcquise",
-            "level": "importante",
+            "niveau": "importante",
             "sens": "due",
             "mecene": true
           }
@@ -14093,7 +14093,7 @@
                   "table": {
                     "id": "presence-du-guet"
                   },
-                  "cible": "heros"
+                  "target": "heros"
                 }
               ]
             }
@@ -14147,7 +14147,7 @@
                   "table": {
                     "id": "presence-du-guet"
                   },
-                  "cible": "heros"
+                  "target": "heros"
                 }
               ]
             }
@@ -14788,7 +14788,7 @@
                   "id": "chef-de-hors-la-loi-dslf"
                 }
               },
-              "bonusSL": [
+              "drAjoutes": [
                 {
                   "when": {
                     "kind": "etablissements",
@@ -15028,7 +15028,7 @@
     "temps": {
       "activites": 1
     },
-    "prix": {
+    "price": {
       "montant": {
         "deLEntreprise": {
           "base": "cout",
@@ -16371,7 +16371,7 @@
                   "ops": [
                     {
                       "op": "freeReroll",
-                      "competences": [
+                      "skills": [
                         "ragot",
                         "subornation",
                         "marchandage",
@@ -16403,7 +16403,7 @@
                     "ops": [
                       {
                         "op": "freeReroll",
-                        "competences": [
+                        "skills": [
                           "ragot",
                           "subornation",
                           "marchandage",
@@ -16433,7 +16433,7 @@
                       "ops": [
                         {
                           "op": "freeReroll",
-                          "competences": [
+                          "skills": [
                             "ragot",
                             "subornation",
                             "marchandage"
@@ -16451,7 +16451,7 @@
                       "ops": [
                         {
                           "op": "freeReroll",
-                          "competences": [
+                          "skills": [
                             "ragot",
                             "subornation"
                           ],
@@ -16787,11 +16787,11 @@
     "adversaires": [
       {
         "id": "saurus",
-        "nombre": 6
+        "count": 6
       },
       {
         "id": "skinks",
-        "nombre": 6
+        "count": 6
       }
     ]
   },
@@ -16841,7 +16841,7 @@
     "adversaires": [
       {
         "id": "cameleons",
-        "nombre": 6
+        "count": 6
       }
     ]
   },
@@ -16892,11 +16892,11 @@
     "adversaires": [
       {
         "id": "saurus",
-        "nombre": 10
+        "count": 10
       },
       {
         "id": "skinks",
-        "nombre": 10
+        "count": 10
       }
     ]
   },
@@ -17036,11 +17036,11 @@
     "adversaires": [
       {
         "id": "skinks",
-        "nombre": 18
+        "count": 18
       },
       {
         "id": "kroxigor",
-        "nombre": 1
+        "count": 1
       }
     ]
   },
@@ -17086,11 +17086,11 @@
     "adversaires": [
       {
         "id": "guerrier-des-clans",
-        "nombre": 8
+        "count": 8
       },
       {
         "id": "vermine-de-choc",
-        "nombre": 2
+        "count": 2
       }
     ]
   },
@@ -17136,11 +17136,11 @@
     "adversaires": [
       {
         "id": "saurus",
-        "nombre": 20
+        "count": 20
       },
       {
         "id": "skinks",
-        "nombre": 6
+        "count": 6
       }
     ]
   },
@@ -17186,7 +17186,7 @@
     "adversaires": [
       {
         "id": "terradons",
-        "nombre": 5
+        "count": 5
       }
     ]
   },
@@ -17232,7 +17232,7 @@
     "adversaires": [
       {
         "id": "skinks",
-        "nombre": 12
+        "count": 12
       }
     ]
   },
@@ -17278,7 +17278,7 @@
     "adversaires": [
       {
         "id": "saurus",
-        "nombre": 6
+        "count": 6
       }
     ]
   },
@@ -17324,7 +17324,7 @@
     "adversaires": [
       {
         "id": "kroxigor",
-        "nombre": 3
+        "count": 3
       }
     ]
   },
@@ -17370,7 +17370,7 @@
     "adversaires": [
       {
         "id": "stegadon",
-        "nombre": 2
+        "count": 2
       }
     ]
   },
@@ -17777,7 +17777,7 @@
       }
     ],
     "failExtenue": true,
-    "onSuccess": [
+    "reussite": [
       {
         "op": "vivresAssures",
         "eauSeule": true,
@@ -17785,7 +17785,7 @@
           "sum": [
             1,
             {
-              "sl": true
+              "dr": true
             }
           ]
         }
@@ -18017,10 +18017,10 @@
     "stakeForm": "descripteur",
     "when": {
       "kind": "regle",
-      "regle": {
+      "rule": {
         "id": "armures-ade3"
       },
-      "valeur": true
+      "value": true
     },
     "refus": {
       "texte": "Cette Activité demande la règle optionnelle des armures d’Archives de l’Empire III."
@@ -18172,7 +18172,7 @@
     ],
     "resolver": "income",
     "compteCommeRevenus": "toutes",
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "resolver": "income",
@@ -18180,7 +18180,7 @@
         "ops": [
           {
             "op": "faveurAcquise",
-            "level": "majeure"
+            "niveau": "majeure"
           }
         ]
       },
@@ -18191,7 +18191,7 @@
         "ops": [
           {
             "op": "faveurAcquise",
-            "level": "majeure",
+            "niveau": "majeure",
             "sens": "due"
           }
         ]
@@ -18281,13 +18281,13 @@
         "difficulty": "difficile"
       }
     ],
-    "outcomes": [
+    "issues": [
       {
         "on": "reussite",
         "ops": [
           {
             "op": "narrative",
-            "text": "L’allié enseveli est dégagé vivant."
+            "texte": "L’allié enseveli est dégagé vivant."
           }
         ]
       },
@@ -18296,7 +18296,7 @@
         "ops": [
           {
             "op": "narrative",
-            "text": "L’allié reste sous les pierres."
+            "texte": "L’allié reste sous les pierres."
           }
         ]
       }
@@ -18685,7 +18685,7 @@
       "page": 66,
       "note": "LSS 42 l.75-79"
     },
-    "prix": {
+    "price": {
       "montant": {
         "brass": 24
       },
@@ -18721,7 +18721,7 @@
                 "id": "feu-dragon"
               },
               "count": 12,
-              "perSL": {
+              "parDR": {
                 "every": 1,
                 "amount": 1
               },
@@ -19508,9 +19508,9 @@
       ]
     },
     "maison": "Le tableau range un DR total de 0 sous « 0 à +1 » et sous « 0 à -1 » (ADE II 04 l.111-112) : à 0, la bande suit la réussite des deux Tests. L’explosion de l’échec Stupéfiant (ADE II 04 l.115) inflige à chaque auteur les Dégâts de la Bombe (LDB 62 l.78) à une Localisation tirée au hasard, réduits par le Bonus d’Endurance et les Points d’Armure. Une commande dont l’ouvrage est à recommencer l’est aux frais de l’artisan, dans le même délai, sur un échec Impressionnant (ADE II 04 l.114) ; sur un échec Stupéfiant, commande et prix sont perdus.",
-    "outcomes": [
+    "issues": [
       {
-        "minSL": 6,
+        "drMin": 6,
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -19519,7 +19519,7 @@
             "ops": [
               {
                 "op": "poserDesQualites",
-                "qualites": [
+                "qualities": [
                   {
                     "id": "incassable"
                   }
@@ -19530,8 +19530,8 @@
         }
       },
       {
-        "minSL": 4,
-        "maxSL": 5,
+        "drMin": 4,
+        "drMax": 5,
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -19547,12 +19547,12 @@
         }
       },
       {
-        "minSL": 2,
-        "maxSL": 3
+        "drMin": 2,
+        "drMax": 3
       },
       {
-        "minSL": 1,
-        "maxSL": 1,
+        "drMin": 1,
+        "drMax": 1,
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -19569,8 +19569,8 @@
       },
       {
         "on": "reussite",
-        "minSL": 0,
-        "maxSL": 0,
+        "drMin": 0,
+        "drMax": 0,
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -19587,8 +19587,8 @@
       },
       {
         "on": "echec",
-        "minSL": 0,
-        "maxSL": 0,
+        "drMin": 0,
+        "drMax": 0,
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -19613,8 +19613,8 @@
         }
       },
       {
-        "minSL": -1,
-        "maxSL": -1,
+        "drMin": -1,
+        "drMax": -1,
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -19639,8 +19639,8 @@
         }
       },
       {
-        "minSL": -3,
-        "maxSL": -2,
+        "drMin": -3,
+        "drMax": -2,
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -19670,8 +19670,8 @@
         }
       },
       {
-        "minSL": -5,
-        "maxSL": -4,
+        "drMin": -5,
+        "drMax": -4,
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -19687,7 +19687,7 @@
         }
       },
       {
-        "maxSL": -6,
+        "drMax": -6,
         "ops": [
           {
             "op": "wounds",
@@ -19765,7 +19765,7 @@
           {
             "op": "taillerLObjet",
             "armures": true,
-            "retire": [
+            "remove": [
               "armure-trop-grande"
             ]
           }
@@ -19775,7 +19775,7 @@
     "temps": {
       "activites": 1
     },
-    "prix": {
+    "price": {
       "montant": {
         "brass": 720
       },
@@ -19843,7 +19843,7 @@
     "temps": {
       "activites": 1
     },
-    "prix": {
+    "price": {
       "montant": {
         "brass": 960
       },
@@ -20118,7 +20118,7 @@
     "temps": {
       "activites": 1
     },
-    "prix": {
+    "price": {
       "montant": {
         "brass": 240
       },
@@ -20193,7 +20193,7 @@
     ],
     "ouvrage": {
       "cote": "rune",
-      "difficultes": {
+      "difficulties": {
         "ordinaire": "intermediaire",
         "majeure": "difficile"
       },
@@ -20203,7 +20203,7 @@
       },
       "faveur": "mineure"
     },
-    "outcomes": [
+    "issues": [
       {
         "consequence": {
           "kind": "si",
@@ -20290,7 +20290,7 @@
         "difficulty": "intermediaire",
         "difficultyBy": [
           {
-            "cond": {
+            "when": {
               "kind": "compare",
               "subject": {
                 "who": "target",
@@ -20304,7 +20304,7 @@
             "difficulty": "tresDifficile"
           }
         ],
-        "requireSL": 1
+        "drRequis": 1
       },
       "reussite": {
         "kind": "choix",
@@ -20553,7 +20553,7 @@
                 "id": "composant-d-incantation"
               },
               "count": 1,
-              "perSL": {
+              "parDR": {
                 "every": 1,
                 "amount": 1
               }
@@ -20640,7 +20640,7 @@
                     "id": "composant-d-incantation"
                   },
                   "count": 1,
-                  "perSL": {
+                  "parDR": {
                     "every": 1,
                     "amount": 1
                   }
@@ -20706,7 +20706,7 @@
                 "id": "composant-d-incantation"
               },
               "count": 1,
-              "perSL": {
+              "parDR": {
                 "every": 1,
                 "amount": 1
               }
@@ -20807,7 +20807,7 @@
                     "id": "composant-d-incantation"
                   },
                   "count": 1,
-                  "perSL": {
+                  "parDR": {
                     "every": 1,
                     "amount": 1
                   }
@@ -20907,63 +20907,63 @@
             {
               "id": "exaltante",
               "dr": 2,
-              "qualite": {
+              "quality": {
                 "id": "brassee-exaltante"
               }
             },
             {
               "id": "reparatrice",
               "dr": 4,
-              "qualite": {
+              "quality": {
                 "id": "brassee-reparatrice"
               }
             },
             {
               "id": "fortifiante",
               "dr": 6,
-              "qualite": {
+              "quality": {
                 "id": "brassee-fortifiante"
               }
             },
             {
               "id": "vivifiante",
               "dr": 2,
-              "qualite": {
+              "quality": {
                 "id": "brassee-vivifiante"
               }
             },
             {
               "id": "stabilisante",
               "dr": 2,
-              "qualite": {
+              "quality": {
                 "id": "brassee-stabilisante"
               }
             },
             {
               "id": "clemente",
               "dr": 4,
-              "qualite": {
+              "quality": {
                 "id": "brassee-clemente"
               }
             },
             {
               "id": "punitive",
               "dr": -4,
-              "qualite": {
+              "quality": {
                 "id": "brassee-punitive"
               }
             },
             {
               "id": "indigeste",
               "dr": -4,
-              "qualite": {
+              "quality": {
                 "id": "brassee-indigeste"
               }
             },
             {
               "id": "ruineuse",
               "dr": -4,
-              "qualite": {
+              "quality": {
                 "id": "brassee-ruineuse"
               }
             }

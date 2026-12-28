@@ -41,7 +41,7 @@ const GRAND = { ...SORT_A, id: 'grand-sort-de-reserve', label: 'Grand sort de r�
 const PROJECTILE = { ...SORT_COMMUN, id: 'projectile-de-reserve', label: 'Projectile de réserve', cn: 4, missile: true, damage: 4, effects: undefined };
 /** Deux Sorts que la sorcière ne connaît pas : l'un sur soi, l'autre de zone, au Vent des deux premiers. */
 const SUR_SOI = { ...SORT_COMMUN, id: 'sort-sur-soi-de-reserve', label: 'Sort sur soi de réserve', range: { kind: 'self' as const }, target: { kind: 'self' as const } };
-const DE_ZONE = { ...SORT_A, id: 'sort-de-zone-de-reserve', label: 'Sort de zone de réserve', cn: 8, target: { kind: 'area' as const, span: 'diameter' as const, meters: 4 } };
+const DE_ZONE = { ...SORT_A, id: 'sort-de-zone-de-reserve', label: 'Sort de zone de réserve', cn: 8, target: { kind: 'area' as const, span: 'diameter' as const, metres: 4 } };
 
 let banc: Banc;
 let fond: Catalogue;

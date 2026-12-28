@@ -13,7 +13,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../
 const source = { book: 'livre-de-base', page: 315 };
 type CreatureDeTest = NonNullable<LivreDeTest['creatures.json']>[number];
 const bete = (id: string, char: CreatureDeTest['char'], traits: CreatureDeTest['traits'], optionals: CreatureDeTest['optionals'] = []): CreatureDeTest => ({
-  id, type: 'creatures', label: `Bête ${id}`, title: null, folder: 'Bêtes de test', char, traits,
+  id, type: 'creatures', label: `Bête ${id}`, titre: null, folder: 'Bêtes de test', char, traits,
   optionals, skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' }, source,
 });
 const profil = (force: number, endurance: number, agilite: number, dexterite: number | null): CreatureDeTest['char'] => ({
@@ -135,7 +135,7 @@ describe('forme au choix et Traits facultatifs : LDB 48 l.23 ; VDM 11 l.466 ; CR
   });
   it('`mouvement` remplace le Mouvement, `remplace` les seules Caractéristiques nommées', () => {
     const c = dummy();
-    const nues = polymorphOps(c, op(['bete-a-options'], { remplace: ['agilite'], mouvement: true }), undefined, cat);
+    const nues = polymorphOps(c, op(['bete-a-options'], { remplace: ['agilite'], movement: true }), undefined, cat);
     expect(nues.filter((o) => o.op !== 'grantTrait')).toEqual([{ op: 'charMod', characteristic: 'agilite', mod: -10 }, { op: 'moveMod', mod: 9 - c.movement }]);
     expect(polymorphOps(c, op(['bete-a-options'], { remplace: [] }), undefined, cat).map((o) => o.op)).toEqual(['grantTrait']);
   });

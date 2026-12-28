@@ -1,8 +1,8 @@
 /**
  * RÉFÉRENCES NARRATIVES d'un document de campagne (#679) — toute clé de `REFERENCES_NARRATIVES`
  * (`./registres-narratifs.ts`) désigne une entrée du registre qu'elle nomme, PAR ID ; une clé de
- * `SOUS_REFERENCES` désigne une SOUS-ENTRÉE de cette entrée (le `stade` d'un `indiceId`, la `valeur` ou la
- * `value` d'un `etat` énuméré).
+ * `SOUS_REFERENCES` désigne une SOUS-ENTRÉE de cette entrée (le `stade` d'un `indiceId`, la `value`
+ * d'un `etat` énuméré).
  *
  * UN visiteur (`sitesDuProjet`) énumère chaque référence d'un projet, à son chemin complet :
  *  - chaque site de Condition et d'Effet du paquet, par l'énumérateur unique `./sites-de-paquet.ts` —
@@ -43,7 +43,6 @@ export type CleDeReference = keyof typeof REFERENCES_NARRATIVES;
 /** SOUS-RÉFÉRENCES : clé → la référence PARENTE du même porteur, dont elle désigne une sous-entrée. */
 export const SOUS_REFERENCES = {
   stade: 'indiceId',
-  valeur: 'etat',
   value: 'etat',
 } as const satisfies Readonly<Record<string, CleDeReference>>;
 export type CleDeSousReference = keyof typeof SOUS_REFERENCES;
@@ -89,7 +88,7 @@ const SOUS_ENTREES: { readonly [R in RegistreReference]?: (e: NarratifAReference
   indices: (e) => e.stades,
   etats: (e) => e.forme.valeurs,
 };
-const NOM_DE_SOUS_ENTREE: { readonly [K in CleDeSousReference]: string } = { stade: 'stade inconnu', valeur: 'valeur non déclarée', value: 'valeur non déclarée' };
+const NOM_DE_SOUS_ENTREE: { readonly [K in CleDeSousReference]: string } = { stade: 'stade inconnu', value: 'valeur non déclarée' };
 
 const liste = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const objet = (v: unknown): Record<string, unknown> => (estObjet(v) ? v : {});
@@ -126,7 +125,7 @@ function sitesDesSelecteurs(porteur: Record<string, unknown>, chemin: Chemin, ou
 function sitesDesPorteurs(sites: SitesDuPaquet, out: SiteDeRef[]): void {
   for (const e of sites.effets) {
     sitesDuPorteur(e.effet, e.chemin, out);
-    sitesDuPorteur(objet(objet(e.effet.intrigue).cible), [...e.chemin, 'intrigue', 'cible'], out);
+    sitesDuPorteur(objet(objet(e.effet.intrigue).target), [...e.chemin, 'intrigue', 'target'], out);
     liste(e.effet.ops).forEach((op, i) => sitesDesSelecteurs(objet(op), [...e.chemin, 'ops', i], out));
   }
   for (const c of sites.conditions)

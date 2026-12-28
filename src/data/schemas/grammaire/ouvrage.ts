@@ -26,12 +26,12 @@ const gammeDArtisanatSchema = structureDuDomaine(nommerChamps(z.strictObject({ g
 /** Ce que cote un ouvrage d'Artisanat. LDB 23 l.76-95 ; CRB 048 l.100-127 */
 export const baremeDArtisanatSchema = structureDuDomaine(nommerChamps(z.strictObject({
   gammes: listeCle(gammeDArtisanatSchema, 'gamme', { min: { taille: 1, message: 'le barème cote chaque gamme de prix' } }),
-  difficultes: z.record(availabilitySchema, difficultySchema),
+  difficulties: z.record(availabilitySchema, difficultySchema),
   drParAtout: z.number().int().positive(),
   partDuPrix: z.number().int().positive(),
 }), {
   gammes: { label: 'Gammes de prix' },
-  difficultes: { label: 'Difficultés', hint: 'Par Disponibilité de l’objet' },
+  difficulties: { label: 'Difficultés', hint: 'Par Disponibilité de l’objet' },
   drParAtout: { label: 'DR par Atout' },
   partDuPrix: { label: 'Matériaux', hint: 'La part du prix de l’objet, en pour cent' },
 }), admission('le barème d’Artisanat : seule sa fiche de `regles.json` le déclare'));
@@ -45,7 +45,7 @@ const valeurDOptionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   label: z.string().min(1).optional(),
   dr: z.number().int().optional(),
   moitie: z.literal(true).optional(),
-  qualite: ref('quality').optional(),
+  quality: ref('quality').optional(),
   specialisation: z.string().min(1).optional(),
   donne: donDOuvrageSchema.optional(),
   materiaux: moneyPartialSchema.optional(),
@@ -55,14 +55,14 @@ const valeurDOptionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ...champsDAcces,
 }).superRefine((v, ctx) => {
   if (v.dr !== undefined && v.moitie) ctx.addIssue({ code: 'custom', path: ['moitie'], message: `option « ${v.id} » : elle ajoute des DR ou les divise par deux, jamais les deux.` });
-  if (!v.label && !v.qualite && !v.specialisation && !v.donne) ctx.addIssue({ code: 'custom', path: ['label'], message: `option « ${v.id} » : sans Qualité, spécialisation ni objet qui la nomme, elle porte son libellé.` });
+  if (!v.label && !v.quality && !v.specialisation && !v.donne) ctx.addIssue({ code: 'custom', path: ['label'], message: `option « ${v.id} » : sans Qualité, spécialisation ni objet qui la nomme, elle porte son libellé.` });
   refuserLAccesMuet(v, ctx, 'une option d’ouvrage');
 }), {
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
   label: { label: 'Libellé', texte: { regime: 'designation' }, hint: 'Absent : celui de sa Qualité, de sa spécialisation ou de son objet' },
   dr: { label: 'DR', hint: 'Ajoutés aux DR à réunir, ou retranchés' },
   moitie: { label: 'DR divisés par deux', hint: 'Arrondis au supérieur' },
-  qualite: { label: 'Qualité donnée', hint: 'Que porte l’objet achevé' },
+  quality: { label: 'Qualité donnée', hint: 'Que porte l’objet achevé' },
   specialisation: { label: 'Spécialisation donnée', hint: 'De l’objet achevé, dans le registre que déclare sa fiche', texte: { regime: 'technique' } },
   donne: { label: 'Objet achevé', hint: 'À la place de celui de l’ouvrage' },
   materiaux: { label: 'Matériaux', hint: 'Payés à l’engagement, en plus de ceux de l’ouvrage' },
@@ -124,7 +124,7 @@ const ouvrageFixeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   if (o.dr === undefined && o.prealable) ctx.addIssue({ code: 'custom', path: ['prealable'], message: 'un Test préalable précède des DR à réunir (« dr »).' });
   options?.forEach((g, i) => g.valeurs.forEach((v, j) => {
     if (o.dr === undefined && (v.dr !== undefined || v.moitie)) ctx.addIssue({ code: 'custom', path: ['options', i, 'valeurs', j], message: `option « ${v.id} » : un seul Test achève cet ouvrage, qui ne réunit aucun DR.` });
-    if (!donne && !v.donne && (v.qualite || v.specialisation !== undefined)) ctx.addIssue({ code: 'custom', path: ['options', i, 'valeurs', j], message: `option « ${v.id} » : une Qualité ou une spécialisation se donne à l’objet achevé (« donne »).` });
+    if (!donne && !v.donne && (v.quality || v.specialisation !== undefined)) ctx.addIssue({ code: 'custom', path: ['options', i, 'valeurs', j], message: `option « ${v.id} » : une Qualité ou une spécialisation se donne à l’objet achevé (« donne »).` });
   }));
 }), {
   cote: { label: 'Cote', hint: 'Les DR de l’Activité et de ses options' },
@@ -148,14 +148,14 @@ const ouvrageDuCatalogueSchema = structureDuDomaine(nommerChamps(z.strictObject(
 
 const ouvrageDeRuneSchema = structureDuDomaine(nommerChamps(z.strictObject({
   cote: z.literal('rune'),
-  difficultes: z.record(enumNomme({ ordinaire: 'Ordinaire', majeure: 'Maîtresse' }), difficultySchema),
+  difficulties: z.record(enumNomme({ ordinaire: 'Ordinaire', majeure: 'Maîtresse' }), difficultySchema),
   /** DPG 33 l.19 */
   outilsDe: refOuSpec('skill'),
   /** DPG 33 l.7 */
   faveur: favorLevelSchema.optional(),
 }), {
   cote: { label: 'Cote', hint: 'Une rune que l’artisan a apprise, sur un objet possédé : les DR de sa fiche' },
-  difficultes: { label: 'Difficultés', hint: 'D’une rune ordinaire, ou maîtresse' },
+  difficulties: { label: 'Difficultés', hint: 'D’une rune ordinaire, ou maîtresse' },
   outilsDe: { label: 'Métier des outils', hint: 'Le Métier dont il faut les outils et l’atelier' },
   faveur: { label: 'Faveur due', hint: 'Une par ouvrage engagé dans l’atelier d’autrui' },
 }), { raison: 'la gravure d’une rune : seule l’Activité qui la mène la déclare', ticket: 7464 });

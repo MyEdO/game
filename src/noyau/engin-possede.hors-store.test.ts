@@ -80,7 +80,7 @@ describe('l’engin possédé', () => {
       walls: [{ x: 6, y: 5, side: 'N', structure: 'porte-de-ville' }],
       encounters: [{ id: 'assaut', siege: 'groupe', enemies: [{ creature: { id: 'gobelin' }, pos: { x: 6, y: 2 } }] }],
     });
-    scene.entities.push({ id: 'armurier', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 7, y: 10 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } });
+    scene.entities.push({ id: 'armurier', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 7, y: 10 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } });
     banc.actions.lancerLaScene(scene);
     banc.setState({ possessions: [] });
     const [{ id }] = party;
@@ -217,7 +217,7 @@ describe('les pièces du navire de campagne', () => {
   const navale = (coque: string, postes = ['canon-moyen', 'canon-moyen', 'pierrier']): Scene => ({
     ...buildScene({ id: `mer-${coque}`, label: 'Bataille navale', size: [30, 24], terrain: 'eau', ambientLight: 'jour', heroStart: [2, 2] }),
     entities: [
-      { id: coque, kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 7, y: 9 }, postes: postes.map((id, i) => ({ engin: { id }, crewIds: [CHEFS[i]], ...(id === 'pierrier' ? { ammo: { 'balles-et-poudre-pierrier': 5 } } : {}) })) },
+      { id: coque, kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 7, y: 9 }, postes: postes.map((id, i) => ({ engin: { id }, crewIds: [CHEFS[i]], ...(id === 'pierrier' ? { munitions: { 'balles-et-poudre-pierrier': 5 } } : {}) })) },
       { id: 'ennemie', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 20, y: 9 } },
       { id: 'pirate', kind: 'personnage', creature: { id: 'gobelin' }, pos: { x: 20, y: 10 } },
     ],

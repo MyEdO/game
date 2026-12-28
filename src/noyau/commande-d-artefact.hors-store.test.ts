@@ -67,7 +67,7 @@ describe.each(COEURS)('commander un artefact au cœur $coeur', (c) => {
     commander(banc, c);
     const { pendingOrders, favors, gameTime } = banc.getState();
     expect([avant[0] - bourse(banc), avant[1] - reste(banc)]).toEqual([c.prix, 2]);
-    expect(favors).toMatchObject([{ heroId: 'A', level: 'mineure', sens: 'due', owedTo: 'Artisan' }]);
+    expect(favors).toMatchObject([{ heroId: 'A', niveau: 'mineure', sens: 'due', owedTo: 'Artisan' }]);
     expect(pendingOrders).toMatchObject([{ genre: 'ouvrage', heroId: 'A', objet: { trappingId: c.arme, qualities: [{ id: PLAIES }, { id: 'raffine' }, { id: 'solide', value: 1 }] }, commande: { semaines: 16 } }]);
     expect(pendingOrders[0].genre === 'ouvrage' && pendingOrders[0].pretLe).toBe(Math.floor(gameTime / 1440) + 16 * 8);
     expect(artefact(banc)).toBeUndefined();

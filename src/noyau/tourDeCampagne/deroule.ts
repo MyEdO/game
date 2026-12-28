@@ -220,7 +220,7 @@ export function rapporterLeLieu(get: Get, set: Set, lieu: IdDeLieu): void {
   const c = tenantes.find((x) => x.position?.lieu === lieu) ?? tenantes[0];
   if (!c) return;
   const dues = expositionsDues(s);
-  const corruption = (h: Combatant) => dues.reduce((n, due) => (due.heroId === h.id ? n + corruptionGain(due.level, false, 0, catalogueDu(s), due.surEchec) : n), h.corruption ?? 0);
+  const corruption = (h: Combatant) => dues.reduce((n, due) => (due.heroId === h.id ? n + corruptionGain(due.niveau, false, 0, catalogueDu(s), due.surEchec) : n), h.corruption ?? 0);
   const porteur = membresDebout(s, c.id).reduce((moindre, h) => (corruption(h) < corruption(moindre) ? h : moindre));
   const avant = { argent: bourseBrass(porteur), objets: comptesDesObjets(porteur) };
   const applique = runFlow(get, set, garanti(place.rapporte, lieu, 'ce que rapporte le lieu'), place.label, { heroId: porteur.id });

@@ -138,7 +138,7 @@ export function devisDeCloture(s: EtatDeCloture): DevisDeCloture {
   // Lustria 86 l.100
   const sansRevenus = participants.filter((h) => !itl.perHero[h.id].didRevenus && revenusOuverts(h, cat) && !dispense(h) && modificateursDuGenre(s, h.id, 'devoirsDuPouvoirLeves').length === 0);
   const devoirs = (h: Combatant) => modeleDe(h).intermede.devoirsDuPouvoir;
-  const dernierNiveau = (h: Combatant) => Math.max(0, ...levelsForCareer(h.career ?? '', cat).map((l) => l.level));
+  const dernierNiveau = (h: Combatant) => Math.max(0, ...levelsForCareer(h.career ?? '', cat).map((l) => l.niveau));
   const interets = interetsDeCloture(s);
   const interetsPayes = (heroId: string) => interets.reduce((n, i) => n + (i.debits?.[heroId] ?? 0), 0);
   const quotas = quotasDeCloture(s, (h) => toBrass(bourseOf(h)) - interetsPayes(h.id));
@@ -164,7 +164,7 @@ export function devisDeCloture(s: EtatDeCloture): DevisDeCloture {
     revenu: revenus.reduce((n, r) => n + r.brass, 0),
     retrogradations: sansRevenus.flatMap((h) => {
       const niveau = (h.careerLevel ?? 1) - 1;
-      return devoirs(h).type === 'retrogradation' && niveau >= (premierNiveau(h.career ?? '', cat)?.level ?? Infinity) && niveau >= dernierNiveau(h) - 2 ? [{ heroId: h.id, niveau }] : [];
+      return devoirs(h).type === 'retrogradation' && niveau >= (premierNiveau(h.career ?? '', cat)?.niveau ?? Infinity) && niveau >= dernierNiveau(h) - 2 ? [{ heroId: h.id, niveau }] : [];
     }),
     entretiensManques: entretiensManques(s),
     testsDeGain: sansRevenus
@@ -175,7 +175,7 @@ export function devisDeCloture(s: EtatDeCloture): DevisDeCloture {
     lots: participants
       .filter((h) => (itl.perHero[h.id].closeOps ?? []).length > 0)
       .map((h) => ({ heroId: h.id, lots: itl.perHero[h.id].closeOps! })),
-    ...periodeDeLInterlude(s.gameTime, itl.weeks, cat),
+    ...periodeDeLInterlude(s.gameTime, itl.semaines, cat),
   };
 }
 

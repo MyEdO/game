@@ -26,7 +26,7 @@ export const weaponDamageSpecSchema = z.union([
 export const weaponRangeSpecSchema = z.union([nommerNoeud(z.number(), { label: 'mètres' }), nommerChamps(z.strictObject({ bf: z.number() }), { bf: { label: 'Bonus de Force' } })]);
 
 /** `AmmoRangeMod` : fraction de la Portée de l'arme, ou ± mètres. */
-export const ammoRangeModSchema = z.union([nommerChamps(z.strictObject({ mult: z.number() }), { mult: { label: 'Multiplicateur' } }), nommerChamps(z.strictObject({ add: z.number() }), { add: { label: 'Ajout' } })]);
+export const ammoRangeModSchema = z.union([nommerChamps(z.strictObject({ facteur: z.number() }), { facteur: { label: 'Multiplicateur' } }), nommerChamps(z.strictObject({ add: z.number() }), { add: { label: 'Ajout' } })]);
 
 /** `ItemCapabilities` (`schemas/trappings.types.ts`) — sac de drapeaux IRRÉDUCTIBLES, tous optionnels, et de valeurs. */
 export const itemCapabilitiesSchema = nommerChamps(z.strictObject({

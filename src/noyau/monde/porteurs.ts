@@ -58,7 +58,7 @@ export function etiquettesDesObjetsPortes(porteur: Combatant, resolveTrapping: T
     if (objet.inside || objet.destroyed) return [];
     const expose = isWeaponActive(porteur, objet.uid) || (!!objet.equipped && isWearable(objet, cat));
     if (!expose) return [];
-    const groups = ficheDObjetPorte(objet, resolveTrapping)?.groups;
+    const groups = ficheDObjetPorte(objet, resolveTrapping)?.groupes;
     return groups?.length ? [{ genre: 'etiquette', id: idDEtiquetteDObjet(porteur.id, objet.uid), label: itemLabel(objet, cat), groups }] : [];
   });
 }
@@ -90,5 +90,5 @@ export function sourcePsyAuCombat(battle: BattleState, id: string, cat: Catalogu
 /** L'étiquette de `scene` : la source psychologique des Groupes qu'elle porte (`Scene.groups`), en vue partout
  *  dans la scène, en combat comme hors combat ; aucune sans Groupe. #3045 */
 export function etiquetteDeScene(scene: Scene): SourceEnVue[] {
-  return scene.groups?.length ? [{ genre: 'etiquette', id: 'scene', label: scene.label, groups: scene.groups }] : [];
+  return scene.groupes?.length ? [{ genre: 'etiquette', id: 'scene', label: scene.label, groups: scene.groupes }] : [];
 }

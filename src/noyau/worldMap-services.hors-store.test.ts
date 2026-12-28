@@ -38,7 +38,7 @@ const place = (over: Partial<MapPlace> = {}): MapPlace => ({
 const townPlace = (): MapPlace => place({
   port: { taille: 4, richesse: 3, production: ['commerce-mer'] } as MapPlace['port'],
   market,
-  services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' }, rest: { quality: 'grande' } }],
+  services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' }, rest: { qualiteDuRepos: 'grande' } }],
 });
 
 describe('placeServices — composition des services d’un lieu au hub (#343)', () => {
@@ -59,13 +59,13 @@ describe('placeServices — composition des services d’un lieu au hub (#343)',
 
   it('l’auberge dérivée de la scène porte ses couchages d’auberge (#5149)', () => {
     const scene = emptyScene('sc-bogen', 4, 4, CAT);
-    scene.rest = { auberge: true, couchages: [{ id: 'repas', prix: { brass: 0 }, source: { book: 'livre-de-base', page: 302 } }] };
+    scene.rest = { auberge: true, couchages: [{ id: 'repas', price: { brass: 0 }, source: { book: 'livre-de-base', page: 302 } }] };
     expect(placeServices(place(), scene, CAT).find((s) => s.id === 'auberge')?.rest?.couchages).toEqual(scene.rest.couchages);
   });
 
   it('l’auberge dérivée d’une zone de repos porte la qualité de la zone (#5149)', () => {
     const scene = emptyScene('sc-bogen', 4, 4, CAT);
-    scene.restZones = [{ rect: { x: 0, y: 0, w: 2, h: 2 }, places: { auberge: true }, quality: 'grande' }];
+    scene.restZones = [{ rect: { x: 0, y: 0, w: 2, h: 2 }, places: { auberge: true }, qualiteDuRepos: 'grande' }];
     expect(placeServices(place(), scene, CAT).find((s) => s.id === 'auberge')?.rest?.quality).toBe('grande');
   });
 

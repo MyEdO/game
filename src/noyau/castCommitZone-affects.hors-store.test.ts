@@ -21,9 +21,9 @@ import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { incantationPosee } from './incantation.testkit';
 
 /** ZdE d'un rayon de 2 m (une case autour du centre à 2 m par case) qui donne +30 en Force pour 3 Rounds. */
-const AREA: Extract<SpellTarget, { kind: 'area' }> = { kind: 'area', span: 'radius', meters: 2 };
+const AREA: Extract<SpellTarget, { kind: 'area' }> = { kind: 'area', span: 'radius', metres: 2 };
 const zoneDeForce = (nom: string, target: SpellTarget) => sortDeTest(nom, {
-  range: { kind: 'distance', value: 40, unit: 'm' }, target, duration: { kind: 'rounds', value: 3 },
+  range: { kind: 'distance', value: 40, unite: 'm' }, target, duration: { kind: 'rounds', value: 3 },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: 30 }] } },
 });
 const ALLIES = zoneDeForce('force-aux-allies', { ...AREA, affects: { kind: 'relation', who: 'target', is: 'allie' } });

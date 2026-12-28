@@ -6,7 +6,7 @@ import { schema } from './sea-navigation';
 
 const livre = {
   id: 'livre-de-navigation-de-test', type: 'books', label: 'Livre de navigation de test',
-  abbr: 'LNT', language: null, folder: null,
+  abbr: 'LNT', langue: null, folder: null,
 } satisfies NonNullable<LivreDeTest['books.json']>[number];
 const source = { book: idDeFixtureSousCatalogue('book', livre.id, undefined, catalogueDeTest({ 'books.json': [livre] })), page: 1 };
 const vivres = {
@@ -27,20 +27,20 @@ const doc: NonNullable<LivreDeTest['sea-navigation.json']> = {
       { min: 10, max: null, difficulty: 'intermediaire', per: 'heure', damage: 1, source },
     ],
   },
-  salissures: { weeklyTest: false, levels: [], source },
+  salissures: { weeklyTest: false, niveaux: [], source },
   orientation: {
     testsPerDay: 1, bonusDeDeriveMajeure: 2, coteDeLaDerive: { tribordMax: 1 }, source,
     reperes: [
-      { min: null, max: -1, outcome: 'derive', desc: 'Dérive', source },
-      { min: 0, max: 1, outcome: 'correct', desc: 'Route correcte', source },
-      { min: 2, max: null, outcome: 'exact', desc: 'Route exacte', source },
+      { min: null, max: -1, issue: 'derive', desc: 'Dérive', source },
+      { min: 0, max: 1, issue: 'correct', desc: 'Route correcte', source },
+      { min: 2, max: null, issue: 'exact', desc: 'Route exacte', source },
     ],
     changementDeCap: {
       die: { n: 1, sides: 10 },
       entries: [
-        { min: 1, max: 3, outcome: 'aucun', desc: 'Sans effet', source },
-        { min: 4, max: 7, outcome: 'quart-de-tour', desc: 'Quart de tour', source },
-        { min: 8, max: 12, outcome: 'demi-tour', desc: 'Demi-tour', source },
+        { min: 1, max: 3, issue: 'aucun', desc: 'Sans effet', source },
+        { min: 4, max: 7, issue: 'quart-de-tour', desc: 'Quart de tour', source },
+        { min: 8, max: 12, issue: 'demi-tour', desc: 'Demi-tour', source },
       ],
     },
   },

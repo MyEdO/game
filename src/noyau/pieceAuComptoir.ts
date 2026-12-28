@@ -161,7 +161,7 @@ export function pieceEnVue(s: Jeu, m: MerchantState, cat: Catalogue): PieceEnVue
     composition, objet, prix: prixPour(client),
     essais: objet ? destinatairesDesAchats(s, m, cat).map((h) => ({ ...essaiDUnMembre(s, h, objet, [], cat), prix: prixPour(h), refus: refusDuCommanditaire(s, m, h), auPanier: 0 })) : [],
     semaines: composition.ouvrage === undefined ? null : semainesDeCreation(composition.ouvrage, cat) * garanti(commandeDOuvrage(def), def.id, 'commande de l’ouvrage').facteurDeDelai,
-    activites: activitesDeLEntree(def, client, cat), faveur: faveur?.level ?? null, chances: chancesDe(cat)(def), refus: refusDeLaPiece(s, m, cat) ?? null,
+    activites: activitesDeLEntree(def, client, cat), faveur: faveur?.niveau ?? null, chances: chancesDe(cat)(def), refus: refusDeLaPiece(s, m, cat) ?? null,
   };
 }
 
@@ -175,7 +175,7 @@ export function commanderLaPiece(get: Get, set: Ecrire): void {
   const prix = fromBrass(garanti(prixDeLArtefactCommande(client, def, ouvrage, cat), ouvrage.id, 'prix de la pièce'));
   if (!payerALEchoppe(get, set, m, contexteDAchat(s, m, cat), prix, { entite: { kind: 'activite', id: def.id } })) return void refuserGeste(get, set, garanti(refusDeLaPiece(s, m, cat), m.entityId, 'refus de la pièce impayée'));
   conclureLaPrise(get, set, {
-    offre: { ...def, prix: undefined }, flow: flowDeLActivite(def, undefined, undefined, { ouvrage }), nom: undefined, libelle: dataLabel(def.label), clotures: [], preneur: { heroId: client.id, activite: def.id },
+    offre: { ...def, price: undefined }, flow: flowDeLActivite(def, undefined, undefined, { ouvrage }), nom: undefined, libelle: dataLabel(def.label), clotures: [], preneur: { heroId: client.id, activite: def.id },
   }, 0);
   set((x) => ({ merchant: x.merchant && { ...x.merchant, piece: undefined } }));
 }

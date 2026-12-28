@@ -59,7 +59,7 @@ describe('les dés d’un tirage d’op', () => {
 
   it('`grantTrait` à Cible tirée : le dé de la table des Cibles (EDOC 12 l.217)', () => {
     const c = combattantDeTest({ id: 'h', kind: 'heros' });
-    const op = { op: 'grantTrait', trait: { id: 'haine' }, cible: { pick: 1, table: { id: 'obsessions' } } } as GameOp;
+    const op = { op: 'grantTrait', trait: { id: 'haine' }, target: { pick: 1, table: { id: 'obsessions' } } } as GameOp;
     expect(jouer(c, op, 3)).toEqual([deDeCible('obsessions', cat)]);
     expect(c.traits?.map((x) => [x.id, x.arg])).toEqual([['haine', cibleTiree('obsessions', 3, cat)]]);
   });
@@ -96,7 +96,7 @@ describe('les dés d’un tirage d’op', () => {
     const caps: unknown[] = [];
     const ctx: Omit<OpsCtx, 'des'> = { ...CONTEXTE, onPoussee: (op, metres) => { caps.push(op.direction); return { parcourus: metres, heurte: null }; } };
     const demandes: DiceSpec[] = [];
-    opsAuxFaces(c, [{ op: 'push', meters: 2, direction: 'auHasard' }], ctx, (spec) => { demandes.push(spec); return 3; });
+    opsAuxFaces(c, [{ op: 'push', metres: 2, direction: 'auHasard' }], ctx, (spec) => { demandes.push(spec); return 3; });
     expect(demandes).toEqual([{ n: 1, sides: DIR8_ORDER.length }]);
     expect(caps).toEqual([DIR8_ORDER[2]]);
   });

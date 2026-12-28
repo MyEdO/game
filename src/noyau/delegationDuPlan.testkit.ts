@@ -36,7 +36,7 @@ export const DECLARES = {
     type: 'trappings', id: ARTICLE, label: 'Article de test', accord: 'masculin', categorie: 'trapping', subType: { id: 'vetements-et-accessoires' }, qualities: [],
     availability: 'commune', price: { gold: 0, silver: 1, brass: 0 }, source,
   }],
-  'merchants.json': [{ id: ARCHETYPE, type: 'merchants', label: 'Marchand de test', category: { categories: ['trapping'] }, resaleRate: 0.5, curated: [ARTICLE] }],
+  'merchants.json': [{ id: ARCHETYPE, type: 'merchants', label: 'Marchand de test', categorie: { categories: ['trapping'] }, resaleRate: 0.5, curated: [ARTICLE] }],
   'lieux-services.json': [
     {
       id: SORTE, type: 'lieux-services', label: 'Échoppe de test', merchantArchetype: { id: ARCHETYPE },
@@ -49,7 +49,7 @@ export const DECLARES = {
   ],
   'plans-de-carriere.json': [{
     id: PLAN, type: 'plans-de-carriere', label: 'Plan de test', carriere: { id: 'soldat' },
-    talents: {}, competences: {}, caracteristiques: { 1: ['endurance'] }, equipement: { 1: [{ id: ARTICLE }] },
+    talents: {}, skills: {}, characteristics: { 1: ['endurance'] }, equipement: { 1: [{ id: ARTICLE }] },
   }],
 };
 export const CATALOGUE = catalogueAvec(DECLARES as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)

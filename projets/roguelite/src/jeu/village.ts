@@ -30,9 +30,9 @@ export function paliersDe(e: PartieDuRoguelite, b: Etablissement): PalierDuHamea
   const sorte = SORTES_DU_HAMEAU[b.id].id;
   const niveaux = entreeDe('lieuxServices', sorte, e.etat.catalogue)?.niveaux ?? [];
   return [undefined, ...niveaux].map((n, i) => {
-    const brass = n?.cout.montant.brass ?? 0;
+    const brass = n?.price.montant.brass ?? 0;
     if (typeof brass !== 'number') throw new Error(`Le niveau ${i} de la sorte ${sorte} coûte une formule : le hameau ne montre que des coûts fixes.`);
-    return { cout: brass / PA_PER_CO, trophees: n?.cout.objets?.flatMap((o) => ('objet' in o && o.objet.id === TROPHEE ? [o.count] : []))[0] ?? 0, apports: b.apports[i] ?? [] };
+    return { cout: brass / PA_PER_CO, trophees: n?.price.objets?.flatMap((o) => ('objet' in o && o.objet.id === TROPHEE ? [o.count] : []))[0] ?? 0, apports: b.apports[i] ?? [] };
   });
 }
 
@@ -53,7 +53,7 @@ export function ameliorer(e: PartieDuRoguelite, id: IdEtablissement): string | n
   const offre = etablissementResolu(e, id).offres.find((o) => o.id === OFFRE_QUI_DEVELOPPE);
   if (!offre) return humanizeRefus({ motif: 'etablissementAcheve', qui: refLabel('lieuxServices', { id: SORTES_DU_HAMEAU[id].id }, b.nom) });
   const atteint = e.niveaux[id] + 1;
-  const refus = jouerLeFait(e, offre.flow, offre.label, offre.prix) ?? jouerLeFait(e, flowDuSolde(etapesQueSoldeLePalier(e, id, atteint)));
+  const refus = jouerLeFait(e, offre.flow, offre.label, offre.price) ?? jouerLeFait(e, flowDuSolde(etapesQueSoldeLePalier(e, id, atteint)));
   if (refus) return refus;
   noter(e, `${b.nom} : ${phraseDuPalier(b.apports[atteint])}.`);
   if (id === 'relais') renouvelerLesCandidats(e);

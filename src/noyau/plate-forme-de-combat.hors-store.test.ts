@@ -34,12 +34,12 @@ import { lancerLAttaque } from './attaque.testkit';
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const ESTRADE: string = 'estrade-de-test', ACROBATE: string = 'acrobate-de-test';
 const REGLE = { id: 'plate-forme-de-combat' as const };
-poserLeDataset('stations', (l) => [...l, { ...l.find((s) => s.id === 'toit')!, id: ESTRADE as 'toit', label: 'Estrade', regle: REGLE, perdueSous: ['sonne'] }]);
+poserLeDataset('stations', (l) => [...l, { ...l.find((s) => s.id === 'toit')!, id: ESTRADE as 'toit', label: 'Estrade', rule: REGLE, perdueSous: ['sonne'] }]);
 poserLeDataset('talents', (l) => [...l, { id: ACROBATE, type: 'talents', label: 'Acrobate', source: SOURCE, max: 1, test: null, specs: [], combat: { reglesIgnorees: ['esquive-montee'] } }]);
 poserLeDataset('vehicles', (l) => {
   const { vues: _vues, sommetDesVues: _sommet, ...charrette } = l.find((v) => v.id === 'charrette')!;
   const avec = (id: string, station: string) => ({ ...charrette, id, label: id, chargement: 100, hull: { ...charrette.hull!, size: 'grande' as const },
-    stations: [{ station: { id: 'conduite' as const }, nombre: 1 }, { station: { id: 'attelage' as const } }, { station: { id: station as 'toit' } }] });
+    stations: [{ station: { id: 'conduite' as const }, count: 1 }, { station: { id: 'attelage' as const } }, { station: { id: station as 'toit' } }] });
   return [...l, avec('char-de-test', 'plate-forme'), avec('chariot-a-estrade', ESTRADE), avec('caisse-de-test', 'passager')];
 });
 afterEach(() => { vi.restoreAllMocks(); });
@@ -204,7 +204,7 @@ describe('une plate-forme d’un autre nom, sans code', () => {
   it('le schéma refuse une règle à plusieurs rangées, et une perte sans règle', () => {
     const { desc: _desc, ...nue } = entreeDe('stations', 'toit', surLeChar().getState().catalogue)!;
     const lue = (plus: object) => parserSousCatalogue(schemaDesStations, [{ ...nue, ...plus }], surLeChar().getState().catalogue).error?.issues.map((i) => i.path.join('.')) ?? [];
-    expect([lue({ regle: REGLE, perdueSous: ['sonne'] }), lue({ regle: { id: 'combat-monte' } }), lue({ perdueSous: ['sonne'] })]).toEqual([[], ['0.regle'], ['0.perdueSous']]);
+    expect([lue({ rule: REGLE, perdueSous: ['sonne'] }), lue({ rule: { id: 'combat-monte' } }), lue({ perdueSous: ['sonne'] })]).toEqual([[], ['0.rule'], ['0.perdueSous']]);
   });
 });
 

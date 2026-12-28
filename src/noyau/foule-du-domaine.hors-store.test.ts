@@ -26,7 +26,7 @@ import { incantationEnCours } from './etapeDIncantation';
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const FOULE = {
   compte: { groupes: [{ groupe: { id: 'orcs' } }, { groupe: { id: 'gobelins' }, pour: 2 }] },
-  rayon: { charOf: 'force-mentale' }, tests: ['focalisation'], dr: 1, isole: -2,
+  radiusM: { charOf: 'force-mentale' }, tests: ['focalisation'], dr: 1, isole: -2,
 } as const;
 const { dr: _dr, ...SANS_DR } = FOULE;
 const TABLE = 'imparfaites-de-la-foule';
@@ -34,23 +34,23 @@ const rangee = (id: string, min: number, max: number | null, reste: object = {})
 const etat = (id: string, value = 1) => ({ op: 'condition', id: { id }, value });
 const RANGEES = [
   rangee('rien', 1, 20),
-  rangee('dr', 21, 30, { ops: [{ ...etat('sonne'), valuePerSL: { every: 1, amount: 1, apresLePremier: true } }] }),
-  rangee('hasard', 31, 40, { sortAuHasard: { radiusMeters: 10 } }),
-  rangee('aire', 41, 50, { ops: [etat('extenue')], autour: { radiusMeters: 10, parmi: { kind: 'has', who: 'target', what: 'group', ref: { id: 'orcs' } }, auLanceur: [etat('a-terre')] } }),
+  rangee('dr', 21, 30, { ops: [{ ...etat('sonne'), valueParDR: { every: 1, amount: 1, apresLePremier: true } }] }),
+  rangee('hasard', 31, 40, { sortAuHasard: { radiusM: 10 } }),
+  rangee('aire', 41, 50, { ops: [etat('extenue')], autour: { radiusM: 10, parmi: { kind: 'has', who: 'target', what: 'group', ref: { id: 'orcs' } }, auLanceur: [etat('a-terre')] } }),
   rangee('oubli', 51, 60, { ops: [{ op: 'oublierLeSort', auHasard: true }] }),
-  rangee('poussee', 61, 70, { test: { gate: { kind: 'has', who: 'target', what: 'group', ref: { id: 'gobelins' } }, test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, onFail: [etat('assourdi')] } }),
+  rangee('poussee', 61, 70, { test: { when: { kind: 'has', who: 'target', what: 'group', ref: { id: 'gobelins' } }, test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, echec: [etat('assourdi')] } }),
   rangee('milieu', 71, 100),
   rangee('ouverte', 101, null),
 ];
 const CHANCE = { id: 'chance-de-test', label: 'Chance de test', dr: 1, attribut: [{ trigger: 'onCastResolved', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'gainResource', resource: 'fortune', amount: 1, finDeRencontre: true }] } } }] };
-const PETIT = { ...SORT_COMMUN, id: 'petit-sort-de-test', label: 'Petit Sort', family: 'mineure' as const, commun: undefined, cn: 0 };
+const PETIT = { ...SORT_COMMUN, id: 'petit-sort-de-test', label: 'Petit Sort', famille: 'mineure' as const, commun: undefined, cn: 0 };
 const GRAND = { ...SORT_A, id: 'grand-sort-de-la-foule', label: 'Grand Sort', cn: 24 };
 const TRAIT = { ...SORT_A, id: 'projectile-de-la-foule', label: 'Projectile de la foule', missile: true, damage: 4, effects: undefined };
 
-const ZONE = { ...SORT_A, id: 'zone-de-la-foule', label: 'Zone de la foule', target: { kind: 'area', span: 'diameter', meters: 6 } as const };
+const ZONE = { ...SORT_A, id: 'zone-de-la-foule', label: 'Zone de la foule', target: { kind: 'area', span: 'diameter', metres: 6 } as const };
 /** Le souffle du Domaine relève les Orcs Brisés d'alentour. TT 11 l.298 */
 const RELEVE = {
-  trigger: 'onCastResolved', on: { near: 'soi', radiusMeters: { charOf: 'force-mentale' }, centreCompris: true, parmi: { kind: 'has', who: 'target', what: 'group', ref: { id: 'orcs' } } },
+  trigger: 'onCastResolved', on: { near: 'soi', radiusM: { charOf: 'force-mentale' }, centreCompris: true, parmi: { kind: 'has', who: 'target', what: 'group', ref: { id: 'orcs' } } },
   flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeCondition', id: { id: 'brise' }, all: true }] } },
 };
 
@@ -58,7 +58,7 @@ const colifichet = (id: string, champs: object) => ({ id, type: 'trappings', lab
 const OBJETS = [
   colifichet('os-de-test', {}),
   colifichet('galet-de-test', { energie: undefined }),
-  colifichet('hochet-de-test', { passive: [{ op: 'fouleComptee', groupe: { id: 'orcs' }, nombre: { dice: { n: 1, sides: 10 } } }] }),
+  colifichet('hochet-de-test', { passive: [{ op: 'fouleComptee', groupe: { id: 'orcs' }, count: { dice: { n: 1, sides: 10 } } }] }),
   colifichet('breloque-de-test', { effects: [{ trigger: 'onSortSubi', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [etat('a-terre')] } } }] }),
 ];
 
@@ -75,7 +75,7 @@ function catalogue(coeur: '4e' | '5e' = '4e'): Catalogue {
     'activities.json': [...livre['activities.json']!, ...livre['activities.json']!.flatMap((a) => (a.where ? [{ ...a, id: `${a.id}-de-test`, where: undefined }] : []))] as never,
     'domains.json': livre['domains.json']!.map((d) => (d.id === DOMAINE_A.id ? {
       ...d, castBonus: FOULE, sortsSansDomaine: true, surincantation: [{ options: [CHANCE] }], effects: [RELEVE],
-      contrecoup: { imparfaites: { table: { id: TABLE }, foule: { rayon: { bonusOf: 'force-mentale' }, mod: 2 } }, etranger: { sauf: ['orcs'], exposition: 'mineure' } },
+      contrecoup: { imparfaites: { table: { id: TABLE }, foule: { radiusM: { bonusOf: 'force-mentale' }, mod: 2 } }, etranger: { sauf: ['orcs'], exposition: 'mineure' } },
       variants: [{ when: { coeur: '5e' }, castBonus: { ...SANS_DR, donne: 'avantage' } }],
     } as never : d.id === DOMAINE_B.id ? { ...d, onlyGroups: ['orcs'] } as never : d)),
   });
@@ -267,14 +267,14 @@ describe('ce que le lanceur compte au-delà de la scène (TT 11 l.92, l.112, l.2
   });
 
   it('les membres comptés s’ajoutent à ceux de la scène, aux Tests comme à l’Imparfaite, et rompent l’isolement', () => {
-    const c = quiCompte({ groupe: { id: 'orcs' }, nombre: 3 });
+    const c = quiCompte({ groupe: { id: 'orcs' }, count: 3 });
     expect(auxTests(poser([], c))).toMatchObject({ focalisation: [['3 × Orcs', 3]], incantation: [] });
     expect(auxTests(poser([orc('o1')], c)).focalisation).toEqual([['4 × Orcs', 4]]);
     expect(imparfaite()).toBe(8);
   });
 
   it('le nombre brut s’ajoute tel quel à l’Imparfaite, sans compter deux fois', () => {
-    const c = quiCompte({ groupe: { id: 'gobelins' }, nombre: 7, brutAuxImparfaites: true });
+    const c = quiCompte({ groupe: { id: 'gobelins' }, count: 7, brutAuxImparfaites: true });
     expect(auxTests(poser([orc('o1'), gobelin('g1')], c)).focalisation).toEqual([['1 × Orcs', 1], ['8 × Gobelins', 4]]);
     expect(imparfaite()).toBe(2 + 7);
   });
@@ -400,7 +400,7 @@ describe('l’étranger qui manie l’énergie du Domaine (TT 11 l.114-120)', ()
   /** L'Activité du résolveur `resolver`, son Test au dé `de`. */
   function sActiver(c: Combatant, resolver: string, cibles: Parameters<typeof pratiquer>[3], de: number) {
     poser([], c, false);
-    banc.setState({ interlude: { weeks: 1, phase: 'activities', perHero: { w: { left: 3, granted: 3, revenueBrass: 0 } } } });
+    banc.setState({ interlude: { semaines: 1, phase: 'activities', perHero: { w: { left: 3, granted: 3, revenueBrass: 0 } } } });
     pratiquer(g, 'w', g().catalogue['activities.json']!.find((a) => a.resolver === resolver && !a.where)!.id, cibles);
     avanceEtapeCascade(g, () => de);
   }

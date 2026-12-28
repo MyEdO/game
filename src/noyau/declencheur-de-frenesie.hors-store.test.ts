@@ -33,7 +33,7 @@ poserLeDataset('maneuvers', (livre) => [...livre, {
   defense: 'auto', ciblage: 'melee', source, rendu: null,
   effects: [{ trigger: 'onHit', on: 'victime', flow: {
     kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'difficile' },
-    reussite: rien, echec: ops([{ op: 'beginPsych', type: { id: 'frenesie' } }]),
+    reussite: rien, echec: ops([{ op: 'beginPsych', psychType: { id: 'frenesie' } }]),
   } }],
 } as never]);
 poserLeDataset('traits', (livre) => [...livre, { id: TOUCHER, type: 'traits', label: 'Toucher de test', desc: 'Texte.', source, grantsManeuvers: [{ id: TOUCHER }] } as never]);

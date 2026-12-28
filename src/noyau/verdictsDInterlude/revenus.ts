@@ -84,7 +84,7 @@ export function obligationDeRevenus(s: EtatDInterlude, heroId: string): number |
  *  ADE3 09 l.31 ; ADE3 18 l.31 ; Salzenmund 71 l.87, l.96 */
 export function revenusDeLaPeriode(s: EtatDInterlude, h: Combatant, sourceId?: IdDeSource): { effets: Extract<ModificateurDIntermede, { op: 'revenusDIntermede' }>[]; pct: number } {
   const effets = modificateursDuGenre(s, h.id, 'revenusDIntermede').filter((m) => viseLaClasse(m, h, catalogueDu(s)) && viseLesRevenus(m, sourceId) && (!m.carrieres || m.carrieres.some((c) => c === h.career))
-    && (!m.competences || voiesDeGain(h, catalogueDu(s)).some((v) => m.competences!.some((c) => c === v.skill?.id)))
+    && (!m.skills || voiesDeGain(h, catalogueDu(s)).some((v) => m.skills!.some((c) => c === v.skill?.id)))
     && !(m.fausseMonnaie && demasqueLeFaux(h, catalogueDu(s))));
   return { effets, pct: effets.some((e) => (e.pct ?? 0) <= -100) ? -100 : effets.reduce((n, e) => n + (e.pct ?? 0), 0) };
 }
@@ -117,7 +117,7 @@ function gainsIllegaux(s: EtatDInterlude, h: Combatant): Pick<GainDeRevenus, 'de
   const cat = catalogueDu(s);
   return metiersIllegaux(h, cat).flatMap(({ metier, niveau }) => {
     const reserve = reserveChezLesSiens(h, metier, cat);
-    if (reserve && evalCondition(reserve.quand, { ...conditionCtxDe(s), party: [h] }, cat)) return [];
+    if (reserve && evalCondition(reserve.when, { ...conditionCtxDe(s), party: [h] }, cat)) return [];
     const { monnaie, count } = metier.revenus[Math.min(h.careerLevel ?? 1, metier.revenus.length) - 1];
     return [{ de: desReunis('fixed' in count ? { n: 0, sides: 1, plus: count.fixed } : count.roll, niveau), unite: monnaie }];
   });

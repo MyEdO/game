@@ -57,7 +57,7 @@
         },
         "etat": "extenue",
         "trancheDeBlessures": null,
-        "effets": {
+        "effects": {
           "kind": "effet",
           "effet": {
             "type": "ops",
@@ -212,7 +212,7 @@
         "id": "poison"
       }
     ],
-    "effets": {
+    "effects": {
       "kind": "si",
       "condition": {
         "kind": "compare",
@@ -296,7 +296,7 @@
       "note": "ZI 02 l.60"
     },
     "bypass": "all",
-    "effets": {
+    "effects": {
       "kind": "effet",
       "effet": {
         "type": "ops",
@@ -359,7 +359,7 @@
       "note": "ZI 03 l.27"
     },
     "bypass": "all",
-    "effets": {
+    "effects": {
       "kind": "si",
       "condition": {
         "kind": "compare",
@@ -415,7 +415,7 @@
       "note": "ZI 13 l.128"
     },
     "bypass": "all",
-    "effets": {
+    "effects": {
       "kind": "si",
       "condition": {
         "kind": "compare",
@@ -454,10 +454,10 @@
                       "id": "brise"
                     },
                     "value": 2,
-                    "valuePerSL": {
+                    "valueParDR": {
                       "every": 1,
                       "amount": 1,
-                      "onFailure": true
+                      "enCasDEchec": true
                     }
                   }
                 ]
@@ -472,7 +472,7 @@
               "ops": [
                 {
                   "op": "beginPsych",
-                  "type": {
+                  "psychType": {
                     "id": "peur"
                   },
                   "indice": 2
@@ -491,7 +491,7 @@
         "when": {
           "coeur": "5e"
         },
-        "effets": {
+        "effects": {
           "kind": "si",
           "condition": {
             "kind": "compare",
@@ -530,10 +530,10 @@
                           "id": "brise"
                         },
                         "value": 2,
-                        "valuePerSL": {
+                        "valueParDR": {
                           "every": 1,
                           "amount": 1,
-                          "onFailure": true,
+                          "enCasDEchec": true,
                           "apresLePremier": true
                         }
                       }
@@ -549,7 +549,7 @@
                   "ops": [
                     {
                       "op": "beginPsych",
-                      "type": {
+                      "psychType": {
                         "id": "peur"
                       },
                       "indice": 2
@@ -634,7 +634,7 @@
         "etapes": []
       }
     },
-    "effets": {
+    "effects": {
       "kind": "effet",
       "effet": {
         "type": "ops",
@@ -642,7 +642,7 @@
         "ops": [
           {
             "op": "corruptionExposure",
-            "level": "moderee",
+            "niveau": "moderee",
             "nature": "physique"
           }
         ]
@@ -666,7 +666,7 @@
     "typeDeDegats": {
       "id": "feu"
     },
-    "effets": {
+    "effects": {
       "kind": "effet",
       "effet": {
         "type": "ops",

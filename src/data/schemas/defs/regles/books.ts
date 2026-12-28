@@ -4,7 +4,7 @@
  * `id` = relation id-pure vers `source.book` (migration `21aa4881`). `dir` = chemin d'extraction
  * `Source/…` des livres couverts par l'Atlas RAW ; absent des autres. `BOOKS` de
  * `scripts/raw/_lib.mjs` DÉRIVE de `books.json` (filtre les entrées `dir`, ORDRE DU FICHIER), sans
- * liste en dur à synchroniser. `language`/`folder` sont typés nullable par l'interface mais
+ * liste en dur à synchroniser. `langue`/`folder` sont typés nullable par l'interface mais
  * toujours renseignés (string) sur toutes les entrées observées ; `desc` est le seul champ
  * réellement null.
  *
@@ -45,7 +45,7 @@ const doc = document(
     /** Nom du fichier PDF officiel du livre sous `Source/` — résolu dans l'arbre principal par
      *  `scripts/raw/_lib.mjs#pdfDe`, seule construction d'un chemin de PDF de livre (#1739). */
     pdf: z.string().endsWith('.pdf').nullable().optional(),
-    language: z.string().nullable(),
+    langue: z.string().nullable(),
     /** Corps de règles dont ce livre est le CŒUR (`coeurSchema`), absent d'un supplément : `scripts/raw/_lib.mjs#coeurDe`
      *  le lit par `abbr` et `reconcile.mjs` en dérive son régime sans une ligne par livre. `nullable` comme ses voisins
      *  éditables de ce def (`dir`, `pdf`) : l'atelier du Compendium émet `null` quand on VIDE un champ, et retirer un
@@ -66,7 +66,7 @@ const doc = document(
     abbr: { label: 'Acronyme', hint: 'Acronyme d’affichage du livre (Compendium et Atlas RAW)' },
     dir: { label: 'Dossier d’extraction (Atlas)', hint: 'Chemin `Source/…` du livre, pour les livres couverts par l’Atlas RAW' },
     pdf: { label: 'PDF du livre', hint: 'Nom du fichier PDF officiel sous `Source/`, extension comprise ; vide = aucun PDF déclaré' },
-    language: { label: 'Langue', hint: 'Langue de l’édition (VF/VO)' },
+    langue: { label: 'Langue', hint: 'Langue de l’édition (VF/VO)' },
     coeur: { label: 'Cœur de règles', hint: 'Corps de règles dont ce livre est le cœur ; vide pour un supplément' },
     teneur: { label: 'Teneur', hint: 'Ce que contiennent les chapitres non couverts par une fiche ; vide = livre de règles' },
     niveauDeSection: { label: 'Niveau de section', hint: 'Niveau de heading qui porte les sujets de ce livre (2 à 6) ; vide = 2' },

@@ -31,7 +31,7 @@ function appareiller({ plus = {}, retour = false, fast = false, port = 'tor-koru
     worldMap: { ...carteDeMer, places: [a, { ...b, port: { ...b.port!, ref: port } }], routes: [{ ...carteDeMer.routes[0], km: MILLES }] },
     ...avecLaPosition(get(), { lieu: retour ? b.id : a.id }),
     gameTime: 8 * 60, lastUpkeepDay: 0, journal: [],
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: {}, crew: [{ roleId: 'mousse', count: 15 }], meteosImposees: [BRISE] },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: {}, crew: [{ role: 'mousse', count: 15 }], meteosImposees: [BRISE] },
   });
   seedBattleRng(1);
   get().partirEnVoyage(carteDeMer.routes[0].id, 'mer', { cadence: 'jourParJour', ...(fast ? { fast: true } : {}) });

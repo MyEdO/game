@@ -38,7 +38,7 @@ import { ficheDeHerosSchema, type FicheDeHerosEcrite } from '../../data/schemas/
 function prendreLaCarriere(c: Combatant, carriere: string, cat: Catalogue): Combatant {
   const etat = { ...HORS_COMBAT, catalogue: cat };
   const cout = buildAdvancementView(etat, c).changeCostFor(carriere);
-  const r = simulerAchatsDeProgression(etat, { ...c, xp: (c.xp ?? 0) + cout }, [{ verbe: 'changerDeCarriere', args: [c.id, carriere, garanti(premierNiveau(carriere, cat), carriere, 'premier niveau de la carrière').level] }]);
+  const r = simulerAchatsDeProgression(etat, { ...c, xp: (c.xp ?? 0) + cout }, [{ verbe: 'changerDeCarriere', args: [c.id, carriere, garanti(premierNiveau(carriere, cat), carriere, 'premier niveau de la carrière').niveau] }]);
   if (r.refus !== null) throw new Error(`Fiche du brouillon : ${carriere} refusée (${JSON.stringify(r.refus)})`);
   return r.heros;
 }
@@ -60,7 +60,7 @@ function possessionsDe(c: Combatant, cat: Catalogue): unknown[] {
     const qualities = i.trappingId ? attaches({ ...i, trappingId: i.trappingId }) : [];
     const dotation = i.trappingId
       ? { id: i.trappingId, ...(i.spec ? { spec: i.spec } : {}), ...(qualities.length ? { qualities } : {}) }
-      : { text: i.label };
+      : { texte: i.label };
     const cle = JSON.stringify(dotation);
     const ligne = lignes.get(cle) ?? { dotation, n: 0 };
     ligne.n += unitesDeLObjet(i);

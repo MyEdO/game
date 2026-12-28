@@ -253,7 +253,7 @@ describe('une rumeur se vend, ou se doit d’une Faveur, à qui n’est pas du m
     pose(b, duSite(b.get(), DEFRICHEURS));
     expect([refusDe(b, 'acheterLaRumeur'), refusDe(b, 'payerDUneFaveur')]).toEqual([['bourseInsuffisante'], [null]]);
     b.get().fenetreChoisir('ecranDuLieu', 'payerDUneFaveur', DEFRICHEURS, HEROS);
-    expect(b.get().favors).toEqual([expect.objectContaining({ heroId: HEROS, level: 'mineure', sens: 'due', creancier: DEFRICHEURS })]);
+    expect(b.get().favors).toEqual([expect.objectContaining({ heroId: HEROS, niveau: 'mineure', sens: 'due', creancier: DEFRICHEURS })]);
     expect(chez(b.get(), b.get().compagnieDuGroupe)).toHaveLength(1);
     const objet = { id: 'or-1', nom: 'L’or' };
     b.setState((s) => ({ rumeurs: [...s.rumeurs, { genre: 'detenteur', porteur: DEFRICHEURS, jour: dayIndex(s.gameTime), objet, compagnie: { id: 'x', nom: 'X' }, lieu: COMPTOIR }] }));

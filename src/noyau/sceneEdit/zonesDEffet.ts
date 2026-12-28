@@ -132,7 +132,7 @@ export function patchZone(scene: Scene, sel: Sel, patch: PatchDeZone): Scene {
       restZones: (scene.restZones ?? []).map((r, i) => {
         if (i !== sel.idx) return r;
         const out = { ...r, rect: patch.z === undefined ? r.rect : rectALaCouche(r.rect, patch.z), places: { ...r.places, ...patch.lieux } };
-        return patch.qualite ? champ(out, 'quality', qualiteEcrite(patch.qualite)) : out;
+        return patch.qualite ? champ(out, 'qualiteDuRepos', qualiteEcrite(patch.qualite)) : out;
       }),
     };
   }

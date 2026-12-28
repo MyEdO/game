@@ -33,7 +33,7 @@ export type OpAChoix =
   | (Suspension & { auChoix: true })
   | (SortOuvert & { auChoix: true })
   | (PerteDObjet & { tirage: 'auChoix' })
-  | (PerteDAcquis & { auHasard?: undefined; talent?: undefined; competence?: undefined })
+  | (PerteDAcquis & { auHasard?: undefined; talent?: undefined; skill?: undefined })
   | (OctroiPsy & { auChoix: NonNullable<OctroiPsy['auChoix']> })
   | Aura
   | (Meteo & { auChoix: NonNullable<Meteo['auChoix']> })
@@ -51,7 +51,7 @@ export interface ChoixDOp {
 }
 
 /** `o` laisse-t-elle son choix à l'auteur de l'effet ? */
-export const choixDeLAuteur = (o: OpAChoix): boolean => o.op === 'suspendreLObjet' || o.op === 'objetPerdu' || o.op === 'effetsDeclenches' || o.op === 'push' || (o.op === 'grantPsychTrait' && (o.cible !== undefined || o.envers !== undefined)) || o.op === 'aura' || o.op === 'meteoImposee';
+export const choixDeLAuteur = (o: OpAChoix): boolean => o.op === 'suspendreLObjet' || o.op === 'objetPerdu' || o.op === 'effetsDeclenches' || o.op === 'push' || (o.op === 'grantPsychTrait' && (o.target !== undefined || o.envers !== undefined)) || o.op === 'aura' || o.op === 'meteoImposee';
 
 /** La clé d'une source suspendue au choix : sa catégorie, puis son id. */
 export const cleDeSource = (category: 'trappings' | 'spells', id: string): string => `${category}/${id}`;
@@ -71,12 +71,12 @@ const octroiTranche = (o: OctroiPsy, cle: string, cat: Catalogue): OctroiPsy =>
 /** `o` attend-elle encore son choix ? */
 export const estOpAChoix = (o: GameOp): o is OpAChoix => (o.op === 'grantTrait' && !!o.choix) || ((o.op === 'augmentWeapon' || o.op === 'poserDesQualites' || o.op === 'suspendreLObjet' || o.op === 'sortOuvert') && !!o.auChoix)
   || (o.op === 'objetPerdu' && o.tirage === 'auChoix')
-  || (o.op === 'perdreUnAcquis' && !o.auHasard && !o.talent && !o.competence)
+  || (o.op === 'perdreUnAcquis' && !o.auHasard && !o.talent && !o.skill)
   || (o.op === 'push' && o.direction === 'auChoixAChaqueFois')
   || octroiPsyAuChoix(o) !== undefined
   || (o.op === 'meteoImposee' && !!o.auChoix?.length)
   || (o.op === 'effetsDeclenches' && o.effects.some((e) => flowPorteUneOp(e.flow, pousseeAuChoix)))
-  || (estOpSurUnObjet(o) && o.cibleObjet !== undefined && o.cibleObjet.nombre === undefined);
+  || (estOpSurUnObjet(o) && o.cibleObjet !== undefined && o.cibleObjet.count === undefined);
 
 /** Le choix d'une poussée `auChoixAChaqueFois` qui laisse la cible sur place. TOS 28 l.107 */
 export const SUR_PLACE = 'surPlace';
@@ -88,7 +88,7 @@ export function resoudreLeChoixDOp(o: OpAChoix, cle: string, cat: Catalogue = ca
     return { ...sur, objet: cle };
   }
   if (o.op === 'effetsDeclenches') return { ...o, effects: o.effects.map((e) => ({ ...e, flow: reecrireLesOps(e.flow, (x) => (x.op === 'push' && x.direction === 'auChoix' ? { ...x, direction: cle as Dir8 } : x)) })) };
-  if (o.op === 'push') return cle === SUR_PLACE ? { ...o, meters: 0, direction: undefined } : { ...o, direction: cle as Dir8 };
+  if (o.op === 'push') return cle === SUR_PLACE ? { ...o, metres: 0, direction: undefined } : { ...o, direction: cle as Dir8 };
   if (o.op === 'meteoImposee') {
     const [axe, ...auChoix] = o.auChoix;
     return { ...o, ...(axe === 'temps' ? { temps: { id: cle as Id<'weatherCondition'> } } : { meteo: { ...o.meteo, [axe]: { id: cle } } }), auChoix: auChoix.length ? auChoix : undefined };
@@ -103,11 +103,11 @@ export function resoudreLeChoixDOp(o: OpAChoix, cle: string, cat: Catalogue = ca
   }
   if (o.op === 'suspendreLObjet') {
     const [category, id] = cle.split('/');
-    return category === 'spells' ? { op: o.op, sort: { id: id as Id<'spell'> } } : { op: o.op, origine: { id: id as Id<'trapping'> } };
+    return category === 'spells' ? { op: o.op, spell: { id: id as Id<'spell'> } } : { op: o.op, origine: { id: id as Id<'trapping'> } };
   }
   if (o.op === 'poserDesQualites') {
     const { auChoix: _auChoix, ...pose } = o;
-    return { ...pose, qualites: fabricationAtoutQuality(cle, 1, cat) };
+    return { ...pose, qualities: fabricationAtoutQuality(cle, 1, cat) };
   }
   if (o.op === 'augmentWeapon') {
     const { auChoix, ...enchant } = o;

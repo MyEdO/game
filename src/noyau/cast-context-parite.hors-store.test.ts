@@ -69,7 +69,7 @@ describe('Incantation — le contexte est le MÊME au premier jet et à la relan
     const P = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi')!;
     M.pos = { x: 10, y: 10 };
     P.pos = { x: 11, y: 10 };
-    P.activeEffects = [{ label: 'Aura', bonus: 0, duration: { scale: 'rounds', left: 5 }, castWard: { radiusMeters: 4, mod: -20 } }];
+    P.activeEffects = [{ label: 'Aura', bonus: 0, duration: { scale: 'rounds', left: 5 }, castWard: { radiusM: 4, mod: -20 } }];
     banc.setState({
       battle: { ...banc.getState().battle! },
       ...incantationPosee({ casterId: M.id, targetId: M.id, spellId: SPELL, missile, result: null, zone: { center: null } }),
@@ -100,6 +100,6 @@ describe('Incantation — le contexte est le MÊME au premier jet et à la relan
     const ctx = castContextMods(banc.getState(), M as Combatant, M as Combatant, spell);
     expect(ctx.env).toBe(10);
     expect(ctx.total).toBe(ctx.ward + ctx.domain + ctx.env);
-    expect(ctx.mods).toContainEqual(expect.objectContaining({ value: ctx.env, ref: { category: 'domains', id: spell.domainId?.id } }));
+    expect(ctx.mods).toContainEqual(expect.objectContaining({ value: ctx.env, ref: { category: 'domains', id: spell.domain?.id } }));
   });
 });

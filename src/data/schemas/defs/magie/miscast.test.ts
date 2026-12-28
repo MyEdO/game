@@ -33,18 +33,18 @@ const refus = (data: unknown): string => {
   return r.success ? '' : r.error.issues.map((i) => i.message).join(' | ');
 };
 
-describe('miscast.json — `days` formulaire et État RÉCURRENT à durée intrinsèque', () => {
+describe('miscast.json — `jours` formulaire et État RÉCURRENT à durée intrinsèque', () => {
   it('TÉMOIN : le dataset RÉEL est accepté', () => {
     expect(parserSousCatalogue(schema, miscastJson, catalogueDuProcessus()).success).toBe(true);
   });
 
-  it('`days` : la formule « 1d10 + (Points de Péché) » est ACCEPTÉE', () => {
-    const ops = [{ op: 'castPenalty', skill: { id: 'priere' }, mod: -10, days: { sum: [{ dice: { n: 1, sides: 10 } }, { sinPoints: true }] } }];
+  it('`jours` : la formule « 1d10 + (Points de Péché) » est ACCEPTÉE', () => {
+    const ops = [{ op: 'castPenalty', skill: { id: 'priere' }, mod: -10, jours: { sum: [{ dice: { n: 1, sides: 10 } }, { sinPoints: true }] } }];
     expect(parserSousCatalogue(schema, table(ops), catalogueDuProcessus()).success).toBe(true);
   });
 
-  it('`days` : le nombre nu reste ACCEPTÉ (un nombre EST une Formula — `colere-pensez-a-vos-actes`)', () => {
-    const ops = [{ op: 'castPenalty', skill: { id: 'priere' }, maxZeroDR: true, days: 7 }];
+  it('`jours` : le nombre nu reste ACCEPTÉ (un nombre EST une Formula — `colere-pensez-a-vos-actes`)', () => {
+    const ops = [{ op: 'castPenalty', skill: { id: 'priere' }, maxZeroDR: true, jours: 7 }];
     expect(parserSousCatalogue(schema, table(ops), catalogueDuProcessus()).success).toBe(true);
   });
 
@@ -67,11 +67,11 @@ describe('miscast.json — `days` formulaire et État RÉCURRENT à durée intri
     expect(parserSousCatalogue(schema, table(ops), catalogueDuProcessus()).success).toBe(true);
   });
 
-  it('un État PORTÉ tient sa durée de l’op ou de la rangée (`duree`) ; sans aucune, il est REFUSÉ (CRB 070 l.196)', () => {
+  it('un État PORTÉ tient sa durée de l’op ou de la rangée (`duration`) ; sans aucune, il est REFUSÉ (CRB 070 l.196)', () => {
     const portee = [{ op: 'condition', id: { id: 'aveugle' }, value: 1, carried: true }];
     const [colere, ...lesAutres] = table(portee);
     const [eprouvee, ...autres] = colere.entries;
-    const avecDuree = [{ ...colere, entries: [{ ...eprouvee, duree: { durationHours: { dice: { n: 1, sides: 10 } } } }, ...autres] }, ...lesAutres];
+    const avecDuree = [{ ...colere, entries: [{ ...eprouvee, duration: { durationHours: { dice: { n: 1, sides: 10 } } } }, ...autres] }, ...lesAutres];
     expect(parserSousCatalogue(schema, avecDuree, catalogueDuProcessus()).success).toBe(true);
     expect(refus([colere])).toContain('exige une durée');
     expect(refus([{ ...colere, entries: [{ ...eprouvee, ops: undefined, targetOps: portee }, ...autres] }])).toContain('exige une durée');
@@ -89,7 +89,7 @@ describe('miscast.json — `days` formulaire et État RÉCURRENT à durée intri
     const rangee = (onFail: unknown[]) => {
       const [colere, ...normales] = table([]);
       const [eprouvee, ...autres] = colere.entries;
-      const test = { test: { characteristic: 'force-mentale', difficulty: 'accessible' }, onFail };
+      const test = { test: { characteristic: 'force-mentale', difficulty: 'accessible' }, echec: onFail };
       return [{ ...colere, entries: [{ ...eprouvee, ops: undefined, test }, ...autres] }, ...normales];
     };
     expect(parserSousCatalogue(schema, rangee([{ op: 'condition', id: { id: 'sonne' }, value: 1 }]), catalogueDuProcessus()).success).toBe(true);
@@ -103,7 +103,7 @@ describe('miscast.json — `days` formulaire et État RÉCURRENT à durée intri
 });
 
 describe('miscast.json — gravité, remplacement et relance d’une table', () => {
-  const VDM = { kind: 'regle', regle: { id: 'magie-vdm-incantation' }, valeur: true };
+  const VDM = { kind: 'regle', rule: { id: 'magie-vdm-incantation' }, value: true };
   /** Le document, chaque table passée par `f` (`undefined` l'ôte). */
   const modifie = (f: (t: Record<string, unknown> & { id: string; entries: unknown[] }) => unknown) => miscastJson.map((t) => f(t)).filter((t) => t !== undefined);
 
@@ -118,16 +118,16 @@ describe('miscast.json — gravité, remplacement et relance d’une table', () 
   });
 
   it('un remplacement : cycle, table inconnue, Colère et Condition que le tirage ne nourrit pas sont REFUSÉS', () => {
-    const remplace = (tables: string[], quand: unknown = VDM) => refus(modifie((t) => t.id === 'miscast-mineure-vdm' ? { ...t, remplace: { tables, quand } } : t));
-    expect(refus(modifie((t) => t.id === 'miscast-mineure-vdm' ? { ...t, remplace: { tables: ['miscast-mineure', 'miscast-majeure-vdm'], quand: VDM } }
-      : t.id === 'miscast-majeure-vdm' ? { ...t, remplace: { tables: ['miscast-majeure', 'miscast-mineure-vdm'], quand: VDM } } : t))).toContain('elle se remplace elle-même');
+    const remplace = (tables: string[], when: unknown = VDM) => refus(modifie((t) => t.id === 'miscast-mineure-vdm' ? { ...t, remplace: { tables, when } } : t));
+    expect(refus(modifie((t) => t.id === 'miscast-mineure-vdm' ? { ...t, remplace: { tables: ['miscast-mineure', 'miscast-majeure-vdm'], when: VDM } }
+      : t.id === 'miscast-majeure-vdm' ? { ...t, remplace: { tables: ['miscast-majeure', 'miscast-mineure-vdm'], when: VDM } } : t))).toContain('elle se remplace elle-même');
     expect(remplace(['inconnue'])).toContain('tables d’Incantation Imparfaite');
     expect(remplace(['miscast-colere'])).toContain('ne se remplace pas');
     expect(remplace(['miscast-mineure'], { kind: 'flag', expr: 'x' })).toContain('n\'est pas évaluable au tirage');
   });
 
   it('deux remplaçantes d’une même table sans que l’une remplace l’autre sont REFUSÉES', () => {
-    const autre = (tables: string[]) => [...miscastJson, { ...miscastJson[0], id: 'autre', gravite: undefined, remplace: { tables, quand: VDM }, entries: miscastJson[0].entries.map((r) => ({ ...r, id: `autre-${r.id}` })) }];
+    const autre = (tables: string[]) => [...miscastJson, { ...miscastJson[0], id: 'autre', gravite: undefined, remplace: { tables, when: VDM }, entries: miscastJson[0].entries.map((r) => ({ ...r, id: `autre-${r.id}` })) }];
     expect(refus(autre(['miscast-mineure']))).toContain('l\'une des deux remplace l\'autre');
     expect(parserSousCatalogue(schema, autre(['miscast-mineure', 'miscast-mineure-vdm']), catalogueDuProcessus()).success).toBe(true);
   });

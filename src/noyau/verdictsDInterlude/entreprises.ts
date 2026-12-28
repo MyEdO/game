@@ -25,14 +25,14 @@ import { modificateursDuGenre } from './tirage';
 import { offrePrise } from './offre';
 import { refusDuReleve } from './benedictions';
 
-/** L'Effet `developper` sans `cible` du Flow de `def` : il développe un établissement de son preneur. */
+/** L'Effet `developper` sans `target` du Flow de `def` : il développe un établissement de son preneur. */
 export function developpementDuPreneur(def: Pick<ActivityDef, 'flow'>): Extract<FlowDeScene, { kind: 'effet' }>['effet'] & { type: 'developper' } | undefined {
   let effet: ReturnType<typeof developpementDuPreneur>;
-  if (def.flow) walkFlow(def.flow, (n) => (n.kind === 'effet' && n.effet.type === 'developper' && !n.effet.cible ? ((effet = n.effet), 'stop') : undefined));
+  if (def.flow) walkFlow(def.flow, (n) => (n.kind === 'effet' && n.effet.type === 'developper' && !n.effet.target ? ((effet = n.effet), 'stop') : undefined));
   return effet;
 }
 
-/** L'Activité `def` développe-t-elle l'Entreprise de son preneur (un Effet `developper` sans `cible` ni `sorte`) ? ADE3 08 l.5 */
+/** L'Activité `def` développe-t-elle l'Entreprise de son preneur (un Effet `developper` sans `target` ni `sorte`) ? ADE3 08 l.5 */
 export function developpeLEntreprise(def: Pick<ActivityDef, 'flow'>): boolean {
   const effet = developpementDuPreneur(def);
   return effet !== undefined && !effet.sorte;

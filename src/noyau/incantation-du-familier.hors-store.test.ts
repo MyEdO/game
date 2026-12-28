@@ -47,7 +47,7 @@ function naitre(fiche: 'familier-de-sorts' | 'familier-de-pouvoir' | 'familier-d
   const nu = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Maître', seed: 1 }, g().catalogue);
   const maitre: Combatant = { ...nu, careerLevel: 4, xp: 500, spells: [ARMURE, 'cauteriser', 'creer-un-familier'], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] };
   banc.setState({ battle: null, party: [{ ...maitre, aiControlled: true }], possessions: [] });
-  applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id: fiche }, domaine: { id: 'feu' }, traits: [] } }] },
+  applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id: fiche }, domain: { id: 'feu' }, traits: [] } }] },
     { idNeuf: idsDeTest, auteurId: maitre.id });
   banc.setState({ party: [maitre] });
   return { maitre: maitre.id, bete: possession().uid };
@@ -319,7 +319,7 @@ describe('les Rituels d’un lanceur du Chaos (VDM 02 l.381, l.499)', () => {
   const chaos = { kind: 'chaos', spec: 'tzeentch' } as const;
   it('« N’importe quel Domaine » et les Sorts d’Arcane communs, rien d’autre des Arcanes', () => {
     const cat = g().catalogue;
-    const arcanes = collectionDuCatalogue('spells', cat).filter((s) => s.family === 'arcane');
+    const arcanes = collectionDuCatalogue('spells', cat).filter((s) => s.famille === 'arcane');
     const ouverts = arcanes.filter((s) => talentOuvre(chaos, s, cat));
     expect(ouverts.filter((s) => !s.commun).map((s) => s.id).sort()).toEqual(['art-de-la-malediction', 'creer-un-fabrique', 'creer-un-familier', 'creer-une-propriete-de-pierre-gardienne', 'graver-une-pierre-d-ogham', 'lever-une-malediction', 'lien-spirituel']);
     expect(ouverts.filter((s) => !s.commun).every((s) => s.isRitual && s.ritual?.domains?.length === 0)).toBe(true);

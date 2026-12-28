@@ -32,7 +32,7 @@ export const FOYER_DEHORS: SceneEntity = {
 };
 
 const masse = (foot: RectDeCases): BuildingMass => ({
-  id: 'corps', z: 0, footprint: [foot], levels: 1, profile: 'gable', ridge: 'x', pitchDeg: 30,
+  id: 'corps', z: 0, footprint: [foot], niveaux: 1, profilDuToit: 'gable', ridge: 'x', pitchDeg: 30,
   material: { id: 'tuile' },
 });
 

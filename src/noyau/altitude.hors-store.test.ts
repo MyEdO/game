@@ -72,12 +72,12 @@ import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 
 const BLESSE: SpellData['effects'] = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }] } };
-const AIRE = { kind: 'area', span: 'diameter', meters: 12 } as SpellData['target'];
-const BOULE = sortDeTest('boule', { range: { kind: 'distance', value: 60, unit: 'm' }, target: AIRE, effects: BLESSE });
+const AIRE = { kind: 'area', span: 'diameter', metres: 12 } as SpellData['target'];
+const BOULE = sortDeTest('boule', { range: { kind: 'distance', value: 60, unite: 'm' }, target: AIRE, effects: BLESSE });
 const TOUCHER = sortDeTest('toucher', { range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, effects: BLESSE });
-const TRAIT = sortDeTest('trait', { missile: true, damage: 12, range: { kind: 'distance', value: 30, unit: 'm' }, target: { kind: 'count', n: 1 }, effects: { kind: 'sequence', etapes: [] } });
+const TRAIT = sortDeTest('trait', { missile: true, damage: 12, range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 }, effects: { kind: 'sequence', etapes: [] } });
 const CHAINE = sortDeTest('chaine', {
-  missile: TRAIT.missile, damage: TRAIT.damage, range: TRAIT.range, target: TRAIT.target, effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', si: { kind: 'always' }, maxBounces: 3, hopMeters: 8 }] } } as never,
+  missile: TRAIT.missile, damage: TRAIT.damage, range: TRAIT.range, target: TRAIT.target, effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', when: { kind: 'always' }, maxBounces: 3, hopM: 8 }] } } as never,
 });
 const BRULURE = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }] } };
 const NUAGE = sortDeTest('nuage', {
@@ -168,7 +168,7 @@ describe('la portée d’une cible en vol', () => {
     const ajout = (altitude?: number) => {
       const hero = lancer(altitude);
       const weapon = { ...ARC, qualities: [{ id: 'tir-de-zone', value: 2 }] } as Weapon;
-      const tir = { distanceTiles: 15, rangeMeters: 20, metresPerTile: 2, ignorees: reglesIgnorees(hero, weapon, cat()), tireur: hero, cible: lu('p') };
+      const tir = { distanceTiles: 15, rangeM: 20, metresPerTile: 2, ignorees: reglesIgnorees(hero, weapon, cat()), tireur: hero, cible: lu('p') };
       return armeALaBandeDuTir(weapon, tir, cat()).degatsDeBande;
     };
     expect([ajout(), ajout(90)]).toEqual([undefined, -2]);
@@ -526,7 +526,7 @@ describe('une aura vaut à l’altitude de son porteur', () => {
     hero.pos = { x: 30, y: 5 };
     const couverts = (porteur: string) => {
       for (const c of tous()) c.activeEffects = [];
-      lu(porteur).activeEffects = [{ label: 'Aura', bonus: 0, duration: { scale: 'rounds', left: 5 }, castWard: { radiusMeters: 8, mod: -20 }, arrowWard: { radiusMeters: 8 } }] as Combatant['activeEffects'];
+      lu(porteur).activeEffects = [{ label: 'Aura', bonus: 0, duration: { scale: 'rounds', left: 5 }, castWard: { radiusM: 8, mod: -20 }, arrowWard: { radiusM: 8 } }] as Combatant['activeEffects'];
       return ['p', 'q', 's'].map((id) => [!!castWardLine(g(), lu(id), TRAIT), wardedAgainst(tous(), hero, lu(id), { ...ARC, organicProjectile: true }, g().scene, cat())]);
     };
     const [oui, non] = [[true, true], [false, false]];

@@ -50,7 +50,7 @@ export function armurierDuRelais(hero: Combatant, narratif = emptyNarratif()) {
   const scene = emptyScene('relais', 5, 5);
   scene.entities.push(
     { id: 'depart', kind: 'heroStart', pos: { x: 1, y: 1 } },
-    { id: 'artisan', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 1 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville', resaleRate: 0.5 } },
+    { id: 'artisan', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 1 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville', resaleRate: 0.5 } },
   );
   set({ party: [withBourseMoney(hero, fromBrass(960), idsDeTest)] });
   get().chargerLeProjet({ scenes: [scene], entryId: scene.id, narratif, projet: null });
@@ -73,7 +73,7 @@ export function sceneDuColporteur(): Scene {
     { id: 'depart', kind: 'heroStart', pos: { x: 1, y: 1 } },
     {
       id: 'colporteur', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 1 },
-      merchant: { archetype: { id: 'armurier' }, settlement: 'village', rayon: RAYON_DU_COLPORTEUR, buyMarkup: MAJORATION_DU_COLPORTEUR },
+      merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'village', rayon: RAYON_DU_COLPORTEUR, buyMarkup: MAJORATION_DU_COLPORTEUR },
     },
   );
   return scene;

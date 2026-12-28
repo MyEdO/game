@@ -203,7 +203,7 @@ describe('zone jouable — pose de l’auteur et validation', () => {
   it('la validation refuse une entité à rôle, un point d’entrée et une ancre de bataille hors zone, pas un décor', () => {
     const s = dehors({
       entities: [{ ...decor, pos: { x: 0, y: 0 } }, { ...bavard, pos: { x: 0, y: 0 } }],
-      dialogues: [{ id: 'd', nodes: [{ id: 'n', text: 'x', choices: [] }], start: 'n' }] as unknown as Scene['dialogues'],
+      dialogues: [{ id: 'd', nodes: [{ id: 'n', texte: 'x', choix: [] }], start: 'n' }] as unknown as Scene['dialogues'],
       entryPoints: { dedans: { x: 3, y: 3 }, quai: { x: 11, y: 7 } },
       stations: [{ sceneId: 'ailleurs', pos: { x: 0, y: 7 } }],
     });

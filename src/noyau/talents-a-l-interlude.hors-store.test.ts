@@ -41,7 +41,7 @@ const APOTHICAIRE = { id: 'metier', spec: 'apothicaire' } as const;
 const OUVRAGES: NonNullable<NonNullable<Talent['combat']>['concoction']> = { metiers: [APOTHICAIRE], groupes: ['herbes-et-potions'] };
 const talent = (id: string, champs: Partial<Talent>): Talent => ({ id, type: 'talents', label: id, source, max: 1, test: null, ...champs });
 const objet = (id: string, subType: string | null) => ({
-  id, type: 'trappings', label: id, desc: 'Objet de test.', categorie: 'trapping', subType: subType && { id: subType }, enc: 0, availability: 'commune', reach: null, loc: null, pa: null, damage: null, qualities: [],
+  id, type: 'trappings', label: id, desc: 'Objet de test.', categorie: 'trapping', subType: subType && { id: subType }, enc: 0, availability: 'commune', reach: null, localisation: null, pa: null, damage: null, qualities: [],
   price: { gold: 0, silver: 4, brass: 0 }, source,
 });
 const CAT = catalogueAvec({
@@ -58,7 +58,7 @@ const CAT = catalogueAvec({
   ],
   'careers.json': [ORDINAIRE, AFFILIEE, MENDIANTE, COURTISANE].map((id) => ({ id, type: 'careers', label: id, desc: 'Carrière de test.', class: { id: id === COURTISANE ? 'courtisans' : 'citadins' }, source, ...(id === MENDIANTE ? { mendicite: true } : {}) })),
   'careerLevels.json': [ORDINAIRE, AFFILIEE, MENDIANTE, COURTISANE].flatMap((career) => [1, 2].map((level) => ({
-    id: `${career}-${level}`, type: 'careerLevels', label: `${career} ${level}`, career: { id: career }, level, status: { tier: 'or', standing: level }, source, characteristics: [], trappings: [],
+    id: `${career}-${level}`, type: 'careerLevels', label: `${career} ${level}`, carriere: { id: career }, niveau: level, statut: { tier: 'or', standing: level }, source, characteristics: [], trappings: [],
     skills: [{ id: 'charme' }], ...(level === 1 ? { gain: { id: 'charme' } } : {}), talents: career === AFFILIEE && level === 2 ? [{ id: AFFILIE }] : [],
   }))),
   'trappings.json': [objet(REMEDE, 'herbes-et-potions'), objet(OUTIL, null)],

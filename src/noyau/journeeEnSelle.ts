@@ -137,7 +137,7 @@ const betesMenees = (s: Pick<Jeu, 'party' | 'possessions'>): Bete[] =>
   s.party.filter((h) => !h.dead && !h.outOfRencontre).flatMap((h) => betesDuHeros(h, s.possessions));
 
 /** Les séquelles de la bête `p` dont le forçage a un prix. EDOC 07 l.159 */
-const sequellesAPrix = (p: Bete, cat: Catalogue) => sequellesDeLaBete(p, cat).filter((i) => i.mount?.siForcee?.prix);
+const sequellesAPrix = (p: Bete, cat: Catalogue) => sequellesDeLaBete(p, cat).filter((i) => i.mount?.siForcee?.price);
 
 /** La bête `p` doit-elle le prix de ses séquelles pour un jour de route : forcée, ou emmenée avec sa cargaison ? EDOC 07 l.159 */
 const obligee = (p: Bete, cat: Catalogue): boolean =>
@@ -160,7 +160,7 @@ export function payerLePrixDuJour(get: Get, set: Set, uid: string): void {
   set((s) => ({ possessions: s.possessions.map((b) => (b.uid === uid && b.nature === 'bete' ? { ...b, forcage: { ...b.forcage, paye: jour } } : b)) }));
   for (const { label, mount } of dues) {
     const bete = laBete(get, uid);
-    routeTriggeredTest(get, set, bete, bete, structuredClone(garanti(mount?.siForcee?.prix, uid, 'prix de la bête forcée')), { idNeuf: get().forgerUnId, auteurId: null, label: dataLabel(label) });
+    routeTriggeredTest(get, set, bete, bete, structuredClone(garanti(mount?.siForcee?.price, uid, 'prix de la bête forcée')), { idNeuf: get().forgerUnId, auteurId: null, label: dataLabel(label) });
   }
   journaliser(get, set, [], 'information', { extra: drainPendingLog(get, set) });
 }

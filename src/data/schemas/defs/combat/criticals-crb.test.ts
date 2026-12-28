@@ -8,7 +8,7 @@ import { parserSousCatalogue } from '../../catalogue/references';
 const book = 'livre-de-test';
 const source = { book, page: 1 };
 const cat = catalogueDeTest({
-  'books.json': [{ id: book, type: 'books', label: 'Livre de test', abbr: 'LT', dir: 'Livre du test', language: null, folder: null }],
+  'books.json': [{ id: book, type: 'books', label: 'Livre de test', abbr: 'LT', dir: 'Livre du test', langue: null, folder: null }],
 });
 const cellule = (row: string) => ({
   book, ch: '01', parts: [{ kind: 'cellule', sec: 'table', secOcc: 1, row, col: 'Effet', sum: '0000000000000000' }],

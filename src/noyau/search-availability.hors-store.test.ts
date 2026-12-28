@@ -30,7 +30,7 @@ const LIVRE = {
     type: 'trappings', id: `bien-de-la-recherche-${x}`, label: x, accord: 'masculin', categorie: 'trapping', subType: { id: GROUPE }, qualities: [], availability,
     price: { gold: 0, silver: 1, brass: 0 }, source,
   })),
-  'merchants.json': [{ id: ARCHETYPE, type: 'merchants', label: 'Marchand de la recherche', category: { subTypes: [GROUPE] }, resaleRate: 0.5, bargainSkill: 45 }],
+  'merchants.json': [{ id: ARCHETYPE, type: 'merchants', label: 'Marchand de la recherche', categorie: { subTypes: [GROUPE] }, resaleRate: 0.5, bargainSkill: 45 }],
 };
 /** Le catalogue du banc sous les règles `regles`, augmenté du marchand de la suite (`catalogueAvec`). */
 const catalogueDuMarchand = (regles: Parameters<typeof catalogueDuBanc>[0] = {}) => catalogueAvec(LIVRE as never, catalogueDuBanc(regles).composition);
@@ -49,7 +49,7 @@ const gossiper = (soc: number): Combatant =>
 
 const merchantScene = () => {
   const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
-  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: ARCHETYPE }, settlement: 'ville' } } as never);
+  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: ARCHETYPE }, settlement: 'ville' } } as never);
   return sc;
 };
 

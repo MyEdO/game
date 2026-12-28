@@ -30,7 +30,7 @@ const ECLAIR = 'sort-instantane-de-test';
 const SORTS = [TORNADE, MUR, ARMURE, EDIFICE, BENEDICTION, FANTOMES, ECLAIR];
 
 poserLeDataset('spells', (livre) => [
-  ...livre.map((s) => (SORTS.includes(s.id) && s.family !== 'beni' ? { ...s, cn: 2 } : s)),
+  ...livre.map((s) => (SORTS.includes(s.id) && s.famille !== 'beni' ? { ...s, cn: 2 } : s)),
   ...([[FANTOMES, { kind: 'rounds', value: 5 }, 'caster', { op: 'summon', creature: { id: 'loup' }, count: 1 }],
     [ECLAIR, { kind: 'instant' }, 'target', { op: 'charMod', characteristic: 'force', mod: -10 }]] as const).map(([id, duration, on, op]) => ({
     ...livre.find((s) => s.id === ARMURE)!, id, label: id, cn: 2, duration, target: { kind: 'self' }, range: { kind: 'self' },

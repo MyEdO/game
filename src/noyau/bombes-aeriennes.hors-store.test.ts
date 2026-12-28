@@ -68,7 +68,7 @@ function lancer({ vehicule = 'gyrocoptere', altitude = 60, side = 'allie', poste
   banc.abandonner();
 }
 const aLui = (id: string): void => donnerUnTourNeuf(banc, id, { movedPreAction: false });
-const seul = (engin: string, ammo: object, chef = PILOTE): object[] => [{ engin: { id: engin }, crewIds: [chef], ammo }];
+const seul = (engin: string, ammo: object, chef = PILOTE): object[] => [{ engin: { id: engin }, crewIds: [chef], munitions: ammo }];
 const VENGE = { vehicule: 'gyrobombardier', postes: seul(VENGERESSES, { 'bombe-vengeresse': 8 }) };
 const ratelierEventuel = () => lu(COQUE).postes?.find((p) => p.item.trappingId === AERIENNES || p.item.trappingId === VENGERESSES);
 const ratelier = () => ratelierEventuel()!;

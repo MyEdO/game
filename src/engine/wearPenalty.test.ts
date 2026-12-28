@@ -16,8 +16,8 @@ const LAID = 'objet-laid-penalise';
 /** Le type d'armure : sa pénalité en pourcentage au cœur 4e, en DR au cœur 5e (LDB 63 l.92 ; CRB 087 l.85). */
 const typeDArmure = (id: string, couche: number): NonNullable<LivreDeTest['weaponGroups.json']>[number] => ({
   id, type: 'weaponGroups', label: id, kind: 'armour', matiere: 'metal', couche, source,
-  penalitesDePort: [{ competence: { id: 'discretion' }, valeur: -10 }],
-  variants: [{ when: { coeur: '5e' }, source: source5e, penalitesDePort: [{ competence: { id: 'discretion' }, dr: -1 }] }],
+  penalitesDePort: [{ skill: { id: 'discretion' }, value: -10 }],
+  variants: [{ when: { coeur: '5e' }, source: source5e, penalitesDePort: [{ skill: { id: 'discretion' }, dr: -1 }] }],
 });
 const cat = catalogueDeTest({
   ...LIVRE_DES_COMPETENCES,
@@ -51,8 +51,8 @@ const total = (c: Combatant, skill: string, k = cat): number =>
 
 type Penalite = NonNullable<ItemInstance['penalitesDePort']>[number];
 /** Pénalité de port en pourcentage (LDB 63 l.12) ou en DR (CRB 087 l.79). */
-const port = (skill: Penalite['competence']['id'], valeur: number): Penalite => ({ competence: { id: skill }, valeur });
-const portDR = (skill: Penalite['competence']['id'], dr: number): Penalite => ({ competence: { id: skill }, dr });
+const port = (skill: Penalite['skill']['id'], valeur: number): Penalite => ({ skill: { id: skill }, value: valeur });
+const portDR = (skill: Penalite['skill']['id'], dr: number): Penalite => ({ skill: { id: skill }, dr });
 const q = (id: string): QualityInstance => ({ id });
 
 const piece = (penalitesDePort: Penalite[], qualities: QualityInstance[] = [], subType = 'cuir-bouilli', uid = 'a1'): ItemInstance =>

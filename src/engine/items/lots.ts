@@ -140,12 +140,12 @@ export function profilsAjoutes(w: Weapon, cat: Catalogue): Weapon[] {
     const commun = { type: 'distance' as const, reload: 0, derivedFromItem: w.uid, source: { kind: 'qualite' as const, id } };
     return [
       ...(armeDeJet ? [{
-        ...w, ...commun, uid: `${w.uid}-${id}-lancee`, label: `${w.label} (${def.key})`, subType: armeDeJet.groupe.id, weaponGroup: undefined, manieAussi: undefined, reach: undefined, range: structuredClone(armeDeJet.portee),
-        qualities: [...w.qualities, ...armeDeJet.qualites.map(qualityInstance)], ...(armeDeJet.revient ? { revientEnMain: true as const } : {}),
+        ...w, ...commun, uid: `${w.uid}-${id}-lancee`, label: `${w.label} (${def.key})`, subType: armeDeJet.groupe.id, weaponGroup: undefined, manieAussi: undefined, reach: undefined, range: structuredClone(armeDeJet.range),
+        qualities: [...w.qualities, ...armeDeJet.qualities.map(qualityInstance)], ...(armeDeJet.revient ? { revientEnMain: true as const } : {}),
       }] : []),
       ...(projection ? [{
         ...commun, uid: `${w.uid}-${id}-tir`, label: `${w.label} (${def.key})`, hands: w.hands, hand: w.hand, damage: { aucun: true as const }, resolveChar: projection.jet, porteeDuBonus: projection.porteeDuBonus,
-        qualities: projection.qualites.map(qualityInstance), onHitEffects: structuredClone(projection.effects),
+        qualities: projection.qualities.map(qualityInstance), onHitEffects: structuredClone(projection.effects),
       }] : []),
     ];
   });

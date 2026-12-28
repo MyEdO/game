@@ -4,7 +4,7 @@ import { catalogueDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
 import { mutationTablePlayerLabel, mutationTableRows } from './schemas/catalogue/mutations';
 import { mutationAuxDes } from '../engine/mutationsDeTest.testkit';
 
-const livre = { id: 'livre-du-test', type: 'books', label: 'Livre de test', abbr: 'T.+', language: 'VF', folder: null } as const;
+const livre = { id: 'livre-du-test', type: 'books', label: 'Livre de test', abbr: 'T.+', langue: 'VF', folder: null } as const;
 const type = 'mutationTables' as const;
 const catalogue = catalogueDeTest({
   'books.json': [livre],

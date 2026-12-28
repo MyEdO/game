@@ -104,7 +104,7 @@ const doc = document(
     enc: z.number().nullable().optional(),
     /** Chargement (EDOC 07 l.231-243) — Points d'Enc que la section bagages contient, véhicules terrestres
      *  uniquement. Champ parallèle à `ship.capacity` (même concept, facette `ship` inadaptée : ses autres
-     *  champs — crew/lengthM naval — n'ont pas d'équivalent EDOC pour un attelage terrestre). */
+     *  champs — crew/longueurM naval — n'ont pas d'équivalent EDOC pour un attelage terrestre). */
     chargement: z.number().optional(),
     /** Mode (EDOC 07 l.231-243, note 2) : ce qui tire ou porte le véhicule, et combien. */
     traction: tractionSchema.optional(),
@@ -120,7 +120,7 @@ const doc = document(
       draft: nommerChamps(z.strictObject({ montureId: z.string(), count: z.number() }), { montureId: { label: "monture" }, count: { label: "nombre" } }).optional(),
       classes: z.array(vehicleTravelClassSchema),
     }), { movement: { label: "Mouvement" }, draft: { label: "attelage" }, classes: { label: "classes" } }).optional(),
-    /** Les voies du véhicule, la première hors d'un trajet et pour son quai ; `m` et `lengthM` : le Mouvement et la
+    /** Les voies du véhicule, la première hors d'un trajet et pour son quai ; `m` et `longueurM` : le Mouvement et la
      *  longueur que la voie lui fixe. Elles n'en interdisent aucune. MSRC 07 l.172-182 ; MDG 13 l.9 */
     voies: z.array(voieDuVehiculeSchema).min(1),
     /** Les propulsions de conception, de la préférée à la dernière. MDG 12 l.133-135 ; MDG 13 l.17-19 ; EDOC 07 l.233-243 */
@@ -172,12 +172,12 @@ const doc = document(
        *  `shipSizeOfLength` (`src/engine/shipBuild.ts`) lit — une longueur hors domaine n'a pas de
        *  Taille, et le refus se pose ICI plutôt qu'au tirage. Mesuré 2026-09-02 : les 20 navires de
        *  `vehicles.json` sont entiers, de 3 à 130 m. */
-      lengthM: z.number().int().min(1),
+      longueurM: z.number().int().min(1),
       capacity: z.number(),
       traits: z.array(navalTraitRefSchema),
       /** EER 014 l.7 */
       savoirDuPilote: savoirDuPiloteSchema.optional(),
-    }), { crew: { label: "équipage" }, lengthM: { label: "longueur en mètres" }, capacity: { label: "capacité" }, traits: { label: "Traits" }, savoirDuPilote: { label: 'Savoir du pilote' } }).optional(),
+    }), { crew: { label: "équipage" }, longueurM: { label: "longueur en mètres" }, capacity: { label: "capacité" }, traits: { label: "Traits" }, savoirDuPilote: { label: 'Savoir du pilote' } }).optional(),
     /** PONTS d'un navire qu'on visite (#3686), une paire : une carte box-drawing par pont, du plus bas au plus haut, en cases du
      *  plan des scènes (`sceneMetresPerTile`), la proue à gauche, tribord en haut (`MOTS_DES_PONTS`,
      *  `grammaire/carte-ascii.ts`). La seule source de la forme des ponts : le plan de jeu
@@ -264,12 +264,12 @@ const doc = document(
         const { marche, reserve } = v as { marche?: unknown; reserve?: unknown };
         if (marche && !reserve) ctx.addIssue({ code: 'custom', path: ['marche'], message: `${id} : une marche sans la réserve qui la paie` });
         if (marche && (propulsions as { betes?: unknown }[] | undefined)?.some((p) => p.betes)) ctx.addIssue({ code: 'custom', path: ['marche'], message: `${id} : un véhicule que meut sa réserve n’est tiré par aucune bête` });
-        const { bords, defense, postes } = v as { bords?: { id: string; ferme?: true; trappe?: { id: string } }[]; defense?: { station: { id: string } }; postes?: z.infer<typeof posteDeSerieSchema>[] };
+        const { bords, defense, postes } = v as { bords?: { id: string; closed?: true; trappe?: { id: string } }[]; defense?: { station: { id: string } }; postes?: z.infer<typeof posteDeSerieSchema>[] };
         const declaree = (s: { id: string } | undefined) => !s || !!stations?.some(({ station }) => station.id === s.id);
         if (marche && (v as { choc?: unknown }).choc && !defense) ctx.addIssue({ code: 'custom', path: ['defense'], message: `${id} : un engin qui éperonne dit qui le conduit` });
         if (!declaree(defense?.station)) ctx.addIssue({ code: 'custom', path: ['defense', 'station'], message: `${id} : sa défense nomme une station qu’il n’a pas` });
-        bords?.forEach(({ ferme, trappe }, i) => {
-          if (trappe && (!ferme || !declaree(trappe))) ctx.addIssue({ code: 'custom', path: ['bords', i, 'trappe'], message: `${id} : la trappe d’un bord fermé est une de ses stations` });
+        bords?.forEach(({ closed, trappe }, i) => {
+          if (trappe && (!closed || !declaree(trappe))) ctx.addIssue({ code: 'custom', path: ['bords', i, 'trappe'], message: `${id} : la trappe d’un bord fermé est une de ses stations` });
         });
         // EW 16 l.17-31 ; EW 19 l.5-9
         postes?.forEach(({ station, cout }, i) => {
@@ -295,7 +295,7 @@ const doc = document(
           if ((profondeurSure === undefined) === voies.some(({ voie }) => entreeDe('voiesDeDeplacement', voie.id, cat())?.procedure === 'plongee'))
             ctx.addIssue({ code: 'custom', path: ['profondeurSure'], message: `${id} : une voie sous la surface va avec une profondeur sûre` });
           postes?.forEach((piece, i) => {
-            for (const munition of munitionsRefusees(piece, pieces())) ctx.addIssue({ code: 'custom', path: ['postes', i, 'ammo', munition], message: `${id} : munition « ${munition} » que la pièce « ${piece.engin.id} » ne charge pas` });
+            for (const munition of munitionsRefusees(piece, pieces())) ctx.addIssue({ code: 'custom', path: ['postes', i, 'munitions', munition], message: `${id} : munition « ${munition} » que la pièce « ${piece.engin.id} » ne charge pas` });
           });
           const tables = tableDeCoque ? [tableDeCoque.id] : voies.map(({ voie }) => entreeDe('voiesDeDeplacement', voie.id, cat())?.tableDeCoque?.id);
           const aColonnes = tables.find((t) => entreeDe('tablesDeCoque', t, cat())?.tirage?.selon === 'propulsion');
@@ -313,7 +313,7 @@ const doc = document(
             if (entree?.station && m !== undefined && !entree.localisations.length)
               ctx.addIssue({ code: 'custom', path: ['propulsions', i, 'propulsion'], message: `${id} : la propulsion « ${propulsion.id} » meut un navire sans Localisation qui l’arrête` });
             // MDG 13 l.18 ; LDB 09 l.571
-            const competence = entree?.competence;
+            const competence = entree?.skill;
             if (spec === undefined && competence && competence.spec === undefined && competences.estSpecialisable(competence.id))
               ctx.addIssue({ code: 'custom', path: ['propulsions', i, 'spec'], message: `${id} : la propulsion « ${propulsion.id} » exige la Spécialisation de sa Compétence` });
           });

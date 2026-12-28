@@ -37,8 +37,8 @@ const R = RULE_REF['evenements-d-intermede'];
 const AJOUTS = {
   'careers.json': [{ id: CARRIERE, type: 'careers', label: 'Carrière de fixture', desc: 'Carrière de fixture.', class: { id: 'citadins' }, source: sourceDuCoeur('4e') }],
   'careerLevels.json': [{
-    id: `${CARRIERE}-1`, type: 'careerLevels', label: 'Niveau 1', source: sourceDuCoeur('4e'), career: { id: CARRIERE }, level: 1,
-    skills: [{ id: 'ragot' }], talents: [], characteristics: ['sociabilite'], status: { tier: 'bronze', standing: 2 }, trappings: [], gain: { id: 'ragot' },
+    id: `${CARRIERE}-1`, type: 'careerLevels', label: 'Niveau 1', source: sourceDuCoeur('4e'), carriere: { id: CARRIERE }, niveau: 1,
+    skills: [{ id: 'ragot' }], talents: [], characteristics: ['sociabilite'], statut: { tier: 'bronze', standing: 2 }, trappings: [], gain: { id: 'ragot' },
   }],
   'activities.json': [{
     id: REVENUS, type: 'activities', label: 'Revenus de fixture', icon: 'ressource/bourse', contexts: ['interlude'], source: sourceDuCoeur('4e'),
@@ -53,7 +53,7 @@ const AJOUTS = {
   }],
   'tables.json': [{
     id: 'table-faste-fixture', type: 'tables', kind: 'tiree', label: 'Table faste de fixture', source: sourceDuCoeur('4e'), die: { n: 1, sides: 1 },
-    remplace: { tables: ['tableau-des-evenements'], quand: { kind: 'flag', expr: 'jamais-de-fixture' } },
+    remplace: { tables: ['tableau-des-evenements'], when: { kind: 'flag', expr: 'jamais-de-fixture' } },
     entries: [{ id: FASTE, min: 1, max: 1, label: 'Faste de fixture', ops: [{ op: 'revenusDIntermede', pct: 10 }] }],
   }],
 };
@@ -83,8 +83,8 @@ describe('C10 — l’Événement tiré pour un héros se désigne par sa rangé
       ...AJOUTS,
       'tables.json': [...AJOUTS['tables.json'], {
         id: 'table-vieil-ami-fixture', type: 'tables', kind: 'tiree', label: 'Table du vieil ami de fixture', source: sourceDuCoeur('4e'), die: { n: 1, sides: 1 },
-        enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
-        remplace: { tables: ['tableau-des-evenements'], quand: { kind: 'always' } },
+        stake: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
+        remplace: { tables: ['tableau-des-evenements'], when: { kind: 'always' } },
         entries: [{ id: VIEIL_AMI, min: 1, max: 1, label: 'Vieil ami de fixture', ops: [] }],
       }],
     } as never);

@@ -1,3 +1,4 @@
+import { activityResolverSchema, outcomeBandSchema } from '../../grammaire/issuesDActivite';
 import { partDuConvoiSchema } from '../../grammaire/convoi';
 import { natureDeCibleSchema, porteUneCibleADesigner } from '../../grammaire/cibleDesignee';
 import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
@@ -8,20 +9,19 @@ import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
  * (`.../activities.ts`) : aucun champ de l'interface n'est ABSENT du JSON.
  *
  * Une entrée est l'UNION d'une entrée À RÉSOLVEUR (Tests, bandes d'issues, résolveur) et d'une entrée D'OFFRE (`flow`,
- * `temps.activites`, `prix` : la forme de l'offre, `grammaire/offre.ts`), qui ne partagent que l'identité,
+ * `temps.activites`, `price` : la forme de l'offre, `grammaire/offre.ts`), qui ne partagent que l'identité,
  * l'affichage, `contexts`, `service`, `blocked`, `consultationLibre`, l'enjeu et sa règle, et l'accès (`when`/`refus`). `docs/plans/2026-12-01-lieu-unique.md`
  * § 7.4-7.5
  */
 import { z } from 'zod';
 import { adversairesDuSiteSchema, poursuiteDuPillageSchema } from '../../grammaire/sites';
 import { CLES_ENVELOPPE, document } from '../../grammaire/document';
-import { blocageDeLivraison, coeurSchema, enumNomme, palierDuJetSchema, equipeSchema, methodeDeFourrageSchema } from '../../grammaire/valeurs/enums';
+import { blocageDeLivraison, coeurSchema, enumNomme, methodeDeFourrageSchema } from '../../grammaire/valeurs/enums';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { foyerDeRegleSchema, enjeuParIssueSchema, stakeFormSchema } from '../../grammaire/valeurs/enjeu';
 import { moneyPartialSchema } from '../../grammaire/valeurs/monnaie';
 import { statutDesGainsSchema } from '../../grammaire/valeurs/recolte';
-import { REGIMES_DU_MONDE, REGIMES_DES_HEROS_VISES } from '../../grammaire/mecanique/regimes';
-import { executeesDe, mecaniqueDe } from '../../grammaire/mecanique/opsRecursives';
+import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 import { prixDActiviteSchema, stageOutcomeSchema } from '../../grammaire/mecanique/valeursDOp';
 import { testFixeSchema } from '../../grammaire/mecanique/tests';
 import { conditionAuxKinds } from '../../grammaire/mecanique/conditions';
@@ -47,7 +47,7 @@ export type TestDOption = TestFixe & (
 const designeSaVoie = (t: TestFixe): t is TestDOption => (t.skill === undefined) !== (t.characteristic === undefined);
 
 /** Les champs propres à l'entrée d'offre. */
-const CHAMPS_D_OFFRE = ['flow', 'temps', 'prix', 'armeAuChoix', 'enCommun'] as const;
+const CHAMPS_D_OFFRE = ['flow', 'temps', 'price', 'armeAuChoix', 'enCommun'] as const;
 /** Les champs que l'entrée d'offre partage avec l'entrée à résolveur, hors enveloppe. */
 const CHAMPS_PARTAGES = ['contexts', 'gatedByRule', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole', 'pasApresLaBanque', 'where', 'designe'] as const;
 const ADMIS_A_L_OFFRE: ReadonlySet<string> = new Set([...CLES_ENVELOPPE, 'variants', ...CHAMPS_PARTAGES, ...CHAMPS_D_OFFRE]);
@@ -73,55 +73,6 @@ const activityContextSchema = enumNomme({
 });
 
 const preparationDeBatailleSchema = enumNomme({ planned: 'Planification réussie', scouted: 'Repérage réussi' });
-export const battleOutcomeTargetSchema = enumNomme({
-  might: 'Puissance courante',
-  startMight: 'Puissance de départ',
-  allyTestMod: 'Mod. Tests alliés (permanent)',
-  firstRoundBonus: 'Bonus au 1er Round',
-  planningBonus: 'Bonus au prochain Test de Planification',
-});
-export const battleOutcomeScaleSchema = enumNomme({
-  fixed: 'Plat',
-  perDR: '× DR',
-  perHit: '× touches',
-  perKill: '× ennemis tués',
-});
-
-const battleOutcomeSchema = nommerChamps(z.strictObject({
-  side: equipeSchema.optional(),
-  target: battleOutcomeTargetSchema,
-  scale: battleOutcomeScaleSchema,
-  amount: z.number(),
-}), { side: { label: "côté" }, target: { label: "cible" }, scale: { label: "échelle" }, amount: { label: "quantité" } });
-
-export const battleCondSchema = enumNomme({
-  generalDown: 'Général ennemi tombé',
-  intervention: 'Un autre PJ a frappé',
-  noIntervention: 'Aucune intervention',
-  combatWon: 'Combat gagné',
-  combatLost: 'Combat perdu',
-});
-
-/** `ActivityResolver` (`src/engine/activities.ts`) — VOCABULAIRE FERMÉ des résolveurs bespoke
- *  d'Activité (dispatch `runActivityResolver`/`seaActivities`/`travelPostes`/`battleActivities`).
- *  Un résolveur de plus = une ligne ici ET sa branche moteur. */
-const activityResolverSchema = z.enum([
-  // Interlude — socle (LDB 23, ACE Annexe I)
-  'income', 'learnTalent', 'identify', 'entrainement', 'mecenat',
-  // Interlude — bespoke
-  'ritualFocus', 'masterWeapon', 'identifyByResearch', 'memorizeDiscount', 'combatTraining',
-  'punchausen', 'knowledgeResearch', 'reputation', 'dissensionScout',
-  'dissensionEmeute', 'invention', 'dressageAnimal', 'reparationDArmure',
-  // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
-  'passageDeNiveau', 'changementDeCarriere', 'commande', 'rachatDeFaveur',
-  // Interlude — Test étendu ouvert à part (DSLF 095)
-  'evasion',
-  // Interlude — l'amende d'un détenu, sans Test (DSLF 090)
-  'amende',
-  // Voyage (EDOC 8) · Mer (MDG)
-  'forage', 'seaChart', 'opportunityTrade', 'crewTraining', 'shipMaintenance',
-]);
-
 /** Nature d'une Scène de Round de Bataille de masse (ADE II 8). */
 export const sceneKindSchema = enumNomme({
   test: 'Test',
@@ -130,30 +81,6 @@ export const sceneKindSchema = enumNomme({
   hold: 'Tenue',
   rally: 'Rassemblement',
 });
-
-/** Issue du Test qui ouvre une bande (absente = toute issue). */
-export const outcomeOnSchema = enumNomme({ reussite: 'Succès', echec: 'Échec', maladresse: 'Maladresse' });
-
-const outcomeBandSchema = nommerChamps(z.strictObject({
-  on: outcomeOnSchema.optional(),
-  minSL: z.number().optional(),
-  maxSL: z.number().optional(),
-  palier: palierDuJetSchema.optional(),
-  jet: z.number().int().min(1).max(100).optional(),
-  /** Les ops du monde y sont jouées sur le héros qui pratique (`appliquerLActivite`, `noyau/interlude/resolution.ts`), en
-   *  interlude seul. LSS 41 l.33 */
-  ops: executeesDe(mecaniqueDe(REGIMES_DES_HEROS_VISES).gameOp).optional(),
-  /** Ce que la bande joue par `runFlow`, porté par le destinataire, après son constat. ADE II 04 l.104-115 */
-  consequence: mecaniqueDe(REGIMES_DU_MONDE).flow.optional(),
-  resolver: activityResolverSchema.optional(),
-  payoutPct: z.number().optional(),
-  note: z.string().optional(),
-  battle: z.array(battleOutcomeSchema).optional(),
-  when: battleCondSchema.optional(),
-  chains: refs('sceneDeBataille').optional(),
-  /** L'issue de portée Étape que la bande donne, à la place de celle de l'Activité. Lustria 83 l.80 */
-  stageOutcome: stageOutcomeSchema.optional(),
-}).refine((b) => b.palier === undefined || (b.minSL === undefined && b.maxSL === undefined), { path: ['palier'], message: 'Une bande d’issue se borne par son palier ou par ses DR minimum et maximum, jamais les deux.' }), { on: { label: "issue du Test" }, minSL: { label: "DR minimum" }, maxSL: { label: "DR maximum" }, palier: { label: "palier du jet" }, jet: { label: "résultat du d100" }, ops: { label: "opérations" }, consequence: { label: "conséquence" }, resolver: { label: "résolveur" }, payoutPct: { label: "pourcentage de paiement" }, note: { label: "note" }, battle: { label: "bataille" }, when: { label: "condition" }, chains: { label: "enchaînements" }, stageOutcome: { label: "issue par étape" } });
 
 const doc = document(
   'activities',
@@ -187,8 +114,8 @@ const doc = document(
     fourrage: methodeDeFourrageSchema.optional(),
     /** Les voies de plus du Dressage, par Groupe de bêtes. ADE3 70 l.5 */
     voiesParGroupe: z.array(voieDeGroupeSchema).min(1).optional(),
-    onSuccess: executeesDe().optional(),
-    outcomes: z.array(outcomeBandSchema).optional(),
+    reussite: executeesDe().optional(),
+    issues: z.array(outcomeBandSchema).optional(),
     where: z.array(z.string()).optional(),
     minInvest: moneyPartialSchema.optional(),
     /** Activités que coûte cette Activité d'interlude ; absent : une. CRB 048 l.131 */
@@ -263,7 +190,7 @@ const doc = document(
     //    elle-même (pas de fichier tiers) : une Activité qui LANCE dit ce que son jet met en jeu.
     /** Les effets annoncés par issue, ou le texte intégral des anciens catalogues et des citations. */
     stake: enjeuParIssueSchema.optional(),
-    /** FORME DÉCLARÉE du `stake` (même contrat que `stakes.form`). */
+    /** FORME DÉCLARÉE du `stake` (même contrat que `stakes.objet`). */
     stakeForm: stakeFormSchema.optional(),
     /** FOYER de la règle derrière le jet — l'entité qui la PORTE. Absent : le foyer est
      *  l'Activité elle-même (sa `desc` verbatim, catégorie Codex `activities`). */
@@ -280,7 +207,7 @@ const doc = document(
     ...champsDuPrixEtDeLAcces,
     /** Jugée sur le héros qui prend l'Activité (`ccDuHeros`) : ce qu'il a (`has`) s'y lit aussi. HEPG 17 l.48 */
     when: conditionAuxKinds(new Set([...CONDITION_KINDS_CARTE, 'has']), (hors) => `Condition : « ${hors.join(' », « ')} » n’est pas évaluable sur le héros qui prend l’Activité : elle serait FAUSSE en silence.`).optional(),
-    prix: prixDActiviteSchema.optional(),
+    price: prixDActiviteSchema.optional(),
   },
   {
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’Activité n’est proposée que si cette règle optionnelle est active' },
@@ -308,8 +235,8 @@ const doc = document(
     resolver: { label: 'Résolveur dédié', hint: 'Logique de résolution dédiée, réutilisée plutôt que dupliquée' },
     fourrage: { label: 'Méthode de fourrage', hint: 'La méthode dont la règle donne le rendement ; exigée par le résolveur de fourrage' },
     voiesParGroupe: { label: 'Voies par groupe de bêtes', hint: 'Compétence de plus pour apprendre une discipline aux bêtes d’un groupe' },
-    onSuccess: { label: 'Effets de réussite' },
-    outcomes: {
+    reussite: { label: 'Effets de réussite' },
+    issues: {
       label: 'Table d’issues',
       hint: 'Issues par bande de DR/résultat — prime sur les Effets de réussite simples',
     },
@@ -386,7 +313,7 @@ const doc = document(
     armeAuChoix: { label: 'Arme au choix', hint: 'Présent : le héros choisit une arme de son sac, que vise l’enchaînement' },
     flow: { label: 'Enchaînement', hint: 'Ce que joue l’Activité, portée par le héros qui la pratique' },
     temps: { label: 'Temps', hint: 'Les Activités d’interlude que coûte l’Activité' },
-    prix: { label: 'Prix', hint: 'Ce que coûte l’Activité en bourse' },
+    price: { label: 'Prix', hint: 'Ce que coûte l’Activité en bourse' },
     when: { label: 'Condition', hint: 'Ce qui ouvre l’Activité au héros' },
     refus: { label: 'Refus', hint: 'Ce que lit le joueur quand la condition la lui ferme' },
   },
@@ -400,7 +327,7 @@ const doc = document(
     variantes: ['tests', 'stake', 'flow', 'descRef', 'source'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const a = v as { id: string; convoi?: unknown; resolver?: string; fourrage?: string; contexts: string[]; sceneKind?: string; tests?: TestFixe[]; variants?: { tests?: TestFixe[]; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string; outcomes?: { ops?: GameOp[] }[] };
+        const a = v as { id: string; convoi?: unknown; resolver?: string; fourrage?: string; contexts: string[]; sceneKind?: string; tests?: TestFixe[]; variants?: { tests?: TestFixe[]; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string; issues?: { ops?: GameOp[] }[] };
         if (a.contexts.includes('bataille-round') !== (a.sceneKind !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['sceneKind'], message: `${a.id} : une nature de scène est requise pour le contexte bataille-round et lui est réservée.` });
         }
@@ -433,8 +360,8 @@ const doc = document(
           if (o.skill && o.characteristic)
             ctx.addIssue({ code: 'custom', path: [...chemin, 'tests', i, 'characteristic'], message: `${a.id} : un Test au choix nomme une Compétence OU une Caractéristique, pas les deux` });
         }));
-        if (a.contexts.some((c) => c !== 'interlude')) (a.outcomes ?? []).forEach((b, i) => (b.ops ?? []).forEach((o, j) => {
-          if (estOpDuMonde(o)) ctx.addIssue({ code: 'custom', path: ['outcomes', i, 'ops', j, 'op'], message: `${a.id} : « ${o.op} » est une op du monde : seule une Activité d’interlude la joue.` });
+        if (a.contexts.some((c) => c !== 'interlude')) (a.issues ?? []).forEach((b, i) => (b.ops ?? []).forEach((o, j) => {
+          if (estOpDuMonde(o)) ctx.addIssue({ code: 'custom', path: ['issues', i, 'ops', j, 'op'], message: `${a.id} : « ${o.op} » est une op du monde : seule une Activité d’interlude la joue.` });
         }));
         if (a.freeSkill && a.contexts.includes('mer')) {
           ctx.addIssue({ code: 'custom', path: ['freeSkill'], message: `${a.id} : une Activité de contexte mer ne déclare pas de Compétence libre — le choix d’Activité en mer ne nomme aucune Compétence (MDG 15 l.266-300)` });

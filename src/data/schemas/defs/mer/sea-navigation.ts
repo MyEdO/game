@@ -9,7 +9,7 @@ import { ecartsDeCouverture } from '../../grammaire/ecarts-de-couverture';
 import { maisonSchema, sourceRefSchema } from '../../grammaire/valeurs/source';
 import { tirageSchema } from '../../grammaire/valeurs/des';
 import { ref } from '../../grammaire/ref';
-import { zoneDeMerSchema } from '../../grammaire/zoneDeMer';
+import { palierDeSalissuresSchema, zoneDeMerSchema } from '../../grammaire/zoneDeMer';
 import { listeCle } from '../../grammaire/collection-cle';
 import { facesDuDe } from '../../../../engine/tables';
 import { totalDuDe } from '../../../../engine/dice';
@@ -49,39 +49,22 @@ const champs = {
   salissures: nommerChamps(z.strictObject({
     weeklyTest: z.boolean(),
     source: sourceRefSchema,
-    levels: z.array(
-      nommerChamps(proseAdressable(z.strictObject({
-        level: z.number(),
-        manDR: z.number(),
-        mMod: z.number(),
-        navDR: z.number(),
-        repairPctOfBase: z.number(),
-        source: sourceRefSchema,
-      }), PROSE), {
-        level: { label: 'Niveau' },
-        manDR: { label: 'DR de manœuvre' },
-        mMod: { label: 'Modificateur de Mouvement' },
-        navDR: { label: 'DR de Navigation' },
-        repairPctOfBase: { label: 'Coût de réparation (% du prix de base)' },
-        ...META_PROSE,
-        source: { label: 'Source' },
-      }),
-    ),
+    niveaux: z.array(palierDeSalissuresSchema),
   }), {
     weeklyTest: { label: 'Test hebdomadaire' },
     source: { label: 'Source' },
-    levels: { label: 'Niveaux' },
+    niveaux: { label: 'Niveaux' },
   }),
   orientation: nommerChamps(z.strictObject({
     testsPerDay: z.number(),
     source: sourceRefSchema,
     reperes: z.array(
       nommerChamps(proseAdressable(tableRange.extend({
-        outcome: z.enum(['exact', 'correct', 'derive-mineure', 'derive', 'derive-majeure']),
+        issue: z.enum(['exact', 'correct', 'derive-mineure', 'derive', 'derive-majeure']),
         source: sourceRefSchema,
       }), PROSE), {
         ...metaDesChamps(tableRange, { exigees: true }),
-        outcome: { label: 'Issue' },
+        issue: { label: 'Issue' },
         ...META_PROSE,
         source: { label: 'Source' },
       }),
@@ -91,14 +74,14 @@ const champs = {
     /** MDG 13 l.326 */
     changementDeCap: tableTiree(
       nommerChamps(proseAdressable(tableRange.extend({
-        /** ISSUE tirée du Changement de cap — même graphie que `reperes.outcome` ci-dessus, qui est
+        /** ISSUE tirée du Changement de cap — même graphie que `reperes.issue` ci-dessus, qui est
          *  déjà la forme du dépôt pour une issue de table. */
-        outcome: z.enum(['aucun', 'retard', 'quart-de-tour', 'demi-tour']),
+        issue: z.enum(['aucun', 'retard', 'quart-de-tour', 'demi-tour']),
         delayPct: z.number().optional(),
         source: sourceRefSchema,
       }), PROSE), {
         ...metaDesChamps(tableRange, { exigees: true }),
-        outcome: { label: 'Issue' },
+        issue: { label: 'Issue' },
         delayPct: { label: 'Retard (%)' },
         ...META_PROSE,
         source: { label: 'Source' },

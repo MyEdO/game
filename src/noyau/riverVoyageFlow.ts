@@ -568,7 +568,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
     if (!peril) continue;
     const commun = {
       id: `river-peril-${i}`, kind: 'fleuveTestDePeril' as const, icon: 'interface/attention' as const, label: dataLabel(peril.label),
-      meta: { perilId: spawn.perilId, chancePct: spawn.chancePct, ...navigationDuJour(get) },
+      meta: { perilId: spawn.perilId, chancePct: spawn.chance, ...navigationDuJour(get) },
     };
     // La chance du péril est un dé de monde : c'est le fleuve qui vérifie (étape MONDE, routée au siège MJ).
     steps.push(displayStep({ ...commun, worldOwner: true }));
@@ -696,7 +696,7 @@ function ouvrirLExpositionDuJour(get: Get, set: Set, route: MapRoute, sunk: bool
   jouerLaJournee(get, set, [worldStep({
     id: RIVER_EXPOSURE_KIND, kind: RIVER_EXPOSURE_KIND, worldOwner: true,
     label: composeRollLabel(undefined, actionLabel, {}, get().catalogue), rollLabel: actionLabel,
-    cible: Math.max(0, Math.min(100, ex.chancePct)),
+    cible: Math.max(0, Math.min(100, ex.chance)),
     verdict: { reussite: t('seuil.expose'), echec: t('seuil.nonExpose') },
     meta: { exposureMode: ex.mode, exposureSource: ex.source },
   })], { title: actionLabel, purpose: 'riverExposure' }, traverseeCommandee(get()));
@@ -836,11 +836,11 @@ function resolveRiverPerilConsequence(get: Get, set: Set, peril: RiverPerilDef, 
   const j: EntreeDuJournal[] = [];
   const insert: BuiltCascadeStep[] = [];
   const damageHull = (dmg: number) => j.push(...damageVesselHull(get, set, coque, dmg, { label: peril.label }));
-  if (peril.kind === 'navigation' && peril.onFail) {
+  if (peril.kind === 'navigation' && peril.echec) {
     // MSRC 07 l.125 ; LDB 09 l.30
     if (!step.result) j.push(entreeDeRefus(refusPersonneNePeutTenter({ skill: riverNavSkill(coque, catalogue) })));
     if (!step.result?.success) {
-      const { hullHits, damagePerHit, plusDR, echouageChancePct } = peril.onFail;
+      const { hullHits, damagePerHit, plusDR, echouageChancePct } = peril.echec;
       for (let i = 0; i < hullHits; i++) damageHull(damagePerHit + (plusDR ? Math.max(0, -(step.result?.sl ?? 0)) : 0));
       if (echouageChancePct !== undefined) insert.push(chanceDEchouage(step.id, peril, echouageChancePct));
     }
@@ -895,7 +895,7 @@ function entrerDansLEcluse(get: Get, set: Set, id: string, pilote: Combatant | u
   }
   const test = monoStep({
     id: `${id}-manoeuvre`, kind: 'fleuveManoeuvreDEcluse', actor: pilote, icon: 'nautique/coque', label: stepDetail(dataLabel(label), t('step.manoeuvreDEcluse')),
-    rollLabel: t('char.agilite'), difficulty: ecluse.difficulte, ligne: { test: AGILITE },
+    rollLabel: t('char.agilite'), difficulty: ecluse.difficulty, ligne: { test: AGILITE },
     stake: stakeRef('voyage', 'fleuve-ecluse', undefined, catalogue),
   }, catalogue);
   return test ? { applique: [], insert: [test] } : { applique: franchirLEcluse(get, set), insert: [] };
@@ -944,7 +944,7 @@ function travauxDeLaPorte(get: Get, id: string, meta: CascadeStepMeta = {}): Bui
   const { travaux } = ecluseDuFleuve(catalogue).ecluse;
   return garanti(monoStep({
     monde: t('fleuve.leCharpentier'), ligne: { test: CHARPENTIER, valeur: travaux.charpentier },
-    id: `${id}-travaux`, kind: TRAVAUX_DE_LA_PORTE, icon: 'voyage/reparer', difficulty: travaux.difficulte, meta,
+    id: `${id}-travaux`, kind: TRAVAUX_DE_LA_PORTE, icon: 'voyage/reparer', difficulty: travaux.difficulty, meta,
     label: composeRollLabel(undefined, t('fleuve.heuresDesTravaux'), CHARPENTIER, catalogue),
     stake: stakeRef('voyage', TRAVAUX_DE_LA_PORTE, { values: { heures: formatDice(travaux.heures.dice), blessures: formatDice(travaux.blessures.dice) } }, catalogue),
   }, catalogue), id, 'Test du charpentier de l’écluse');
@@ -1124,7 +1124,7 @@ function perilSurvenu(get: Get, set: Set, peril: RiverPerilDef, step: Pick<Casca
     // Les malus de dérive/hors-contrôle voyagent en drapeaux sérialisables et redeviennent des chips NOMMÉES (`navPenaltyMods`).
     // Un péril à Test PORTE sa conséquence (`onFail`, exigée par le schéma de `river-perils`) : sans
     // elle, il n'y a rien à mettre en jeu, donc pas de jet à ouvrir — la conséquence se résout seule.
-    const onFail = peril.onFail;
+    const onFail = peril.echec;
     if (!onFail) return resolveRiverPerilConsequence(get, set, peril, { ...step, result: null });
     const difficulty = peril.difficulty ?? navBaseDifficulty(catalogue);
     const drDeManoeuvre = peril.manoeuvre ? manoeuvreDuBateau(garanti(travelPlan?.vehicle, step.id, 'bateau de la descente'), catalogue) : [];
@@ -1262,7 +1262,7 @@ const APPLIERS = {
     if (!obstacle || !step.de?.result) return;
     return { insert: [garanti(dieStep({
       id: `${step.id}-blessures`, kind: BLESSURES_DU_BARRAGE, worldOwner: true, icon: 'nautique/bois-flottant', label: t('fleuve.blessuresDuBarrage'),
-      spec: { ...obstacle.wounds.dice }, unite: 'Blessure(s)', meta: { perilId, endurance: step.de.result.total * obstacle.enduranceMult },
+      spec: { ...obstacle.blessures.dice }, unite: 'Blessure(s)', meta: { perilId, endurance: step.de.result.total * obstacle.enduranceMult },
     }), step.id, 'dé des Blessures du barrage')] };
   },
   [BLESSURES_DU_BARRAGE]: (get, _set, step) => {

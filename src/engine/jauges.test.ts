@@ -11,9 +11,9 @@ import {
 
 const source = { book: 'mer-des-griffes', page: 130 };
 const facteur = (id: string, plus: number, n: number, sign: 1 | -1 = 1, groupe?: string) =>
-  ({ id, label: id, effect: { sign, dice: { n, sides: 10, plus } }, ...(groupe ? { groupe } : {}), source });
+  ({ id, label: id, effet: { sign, dice: { n, sides: 10, plus } }, ...(groupe ? { groupe } : {}), source });
 const JAUGE = {
-  id: 'jauge-du-banc', type: 'jauges', label: 'Jauge du banc', porteur: 'navire', base: 3, uneFois: true, source,
+  id: 'jauge-du-banc', type: 'jauges', label: 'Jauge du banc', porteur: 'navire', base: 3, once: true, source,
   facteurs: [facteur('petit', 5, 0, 1, 'offrande'), facteur('moyen', 5, 1, 1, 'offrande'), facteur('grand', 5, 2, 1, 'offrande'), facteur('faute', 0, 1, -1), facteur('faveur', 0, 1)],
 } as unknown as Jauge;
 
@@ -54,15 +54,15 @@ describe('le compte d’un facteur (MDG 15 l.85)', () => {
   });
 
   it('sans `uneFois`, un facteur se recompte', () => {
-    const { uneFois: _uneFois, ...libre } = JAUGE;
+    const { once: _uneFois, ...libre } = JAUGE;
     expect(compter(['faveur', 'faveur'], () => 2, libre as Jauge)).toEqual({ etat: { score: JAUGE.base + 4 }, issues: [2, 2] });
   });
 });
 
 /** La jauge du banc, recalculée chaque semaine sur trois paliers à bouts ouverts. MDG 14 l.143, l.187-202 */
 const palier = (id: string, min: number | null, max: number | null, bonus: number) =>
-  ({ id, label: id, desc: id, min, max, ...(bonus ? { passive: [{ op: 'skillDRBonus', testType: 'tous', bonus }] } : {}), source });
-const { uneFois: _uneFoisDuBanc, ...sansUneFois } = JAUGE;
+  ({ id, label: id, desc: id, min, max, ...(bonus ? { passive: [{ op: 'skillDRBonus', crewTestType: 'tous', bonus }] } : {}), source });
+const { once: _uneFoisDuBanc, ...sansUneFois } = JAUGE;
 const CADENCEE = { ...sansUneFois, cadence: { semaines: 1 }, paliers: [palier('haut', 11, null, 1), palier('milieu', 0, 10, 0), palier('bas', null, -1, -1)] } as unknown as Jauge;
 const facteurDuBanc = (id: string) => CADENCEE.facteurs.find((f) => f.id === id)!;
 const SEMAINE = minutesParSemaine();
@@ -111,7 +111,7 @@ describe('le recalcul périodique d’une jauge (MDG 14 l.143)', () => {
     const { etat, comptes, dus } = recalculer({ score: 3, depuis: 0, notes: ['faute', 'faveur'] }, CADENCEE, ['faveur', 'inexistant'], SEMAINE);
     expect([dus.map((f) => f.id), comptes]).toEqual([['faveur', 'faute'], []]);
     expect(etat).toEqual({ score: 3, depuis: SEMAINE });
-    const constant = { ...facteurDuBanc('faute'), effect: { sign: -1, dice: { n: 0, sides: 10, plus: 5 } } } as FacteurDeJauge;
+    const constant = { ...facteurDuBanc('faute'), effet: { sign: -1, dice: { n: 0, sides: 10, plus: 5 } } } as FacteurDeJauge;
     const sansDe = recalculer({ score: 3, notes: ['faute', 'faveur'] }, { ...CADENCEE, facteurs: [constant, facteurDuBanc('faveur')] } as Jauge, [], SEMAINE);
     expect(sansDe).toEqual({ etat: { score: 3, depuis: SEMAINE }, comptes: [{ facteur: constant, delta: -5, score: -2 }], acquis: -5, dus: [facteurDuBanc('faveur')] });
   });
@@ -143,13 +143,13 @@ describe('le schéma d’une jauge', () => {
 
   it('admet la jauge du banc, et refuse un groupe sans `uneFois`', () => {
     expect(juger(JAUGE)).toEqual([]);
-    const { uneFois: _uneFois, ...libre } = JAUGE;
+    const { once: _uneFois, ...libre } = JAUGE;
     expect(juger(libre)[0]).toEqual(['0.facteurs.0.groupe', expect.stringContaining('une seule fois')]);
   });
 
   it('admet la jauge à recalcul et à paliers, et refuse qu’un facteur y compte une seule fois', () => {
     expect(juger(CADENCEE)).toEqual([]);
-    expect(juger({ ...CADENCEE, uneFois: true }).map(([champ]) => champ)).toEqual(['0.uneFois']);
+    expect(juger({ ...CADENCEE, once: true }).map(([champ]) => champ)).toEqual(['0.once']);
   });
 
   it('refuse des paliers troués, en les nommant, ou une base hors d’eux', () => {

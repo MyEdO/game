@@ -165,7 +165,7 @@ describe('Chaque prise joue la clause', () => {
 
   it('Souffle pestilentiel : la ligne s’élargit d’un mètre par prise', () => {
     const meters = (...o: string[]) => effectiveSpellOf({ spellId: 'haleine-fetide', optionsDeSurincantation: o.map((x) => `spells:haleine-fetide:${x}` as const) }, auCombat().qui('l'), CAT)!.target;
-    expect([meters(), meters('largeur', 'largeur')]).toEqual([expect.objectContaining({ meters: 2 }), expect.objectContaining({ meters: { sum: [2, 1, 1] } })]);
+    expect([meters(), meters('largeur', 'largeur')]).toEqual([expect.objectContaining({ metres: 2 }), expect.objectContaining({ metres: { sum: [2, 1, 1] } })]);
   });
 
   it('Transformation de Kadon : les bêtes que le livre cite pour le lanceur', () => {
@@ -251,8 +251,8 @@ describe('Chaque prise joue la clause', () => {
     const bfm = { bonusOf: 'force-mentale' };
     expect(sort('flamme-inextinguible').surincantation![0]!.options!.map((o) => [o.id, o.dr, o.chaque])).toEqual([['jours', 2, undefined], ['semaines', 4, undefined], ['mois', 6, undefined]]);
     expect([duree(), duree('jours'), duree('semaines'), duree('mois')]).toEqual([
-      { kind: 'clock', value: bfm, unit: 'hours' }, { kind: 'clock', value: bfm, unit: 'days' },
-      { kind: 'clock', value: { times: { of: bfm, factor: 8 } }, unit: 'days' }, { kind: 'clock', value: { times: { of: bfm, factor: 33 } }, unit: 'days' },
+      { kind: 'clock', value: bfm, unite: 'hours' }, { kind: 'clock', value: bfm, unite: 'days' },
+      { kind: 'clock', value: { times: { of: bfm, facteur: 8 } }, unite: 'days' }, { kind: 'clock', value: { times: { of: bfm, facteur: 33 } }, unite: 'days' },
     ]);
   });
 

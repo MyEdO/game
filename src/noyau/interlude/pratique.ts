@@ -80,7 +80,7 @@ export function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDAct
     const region = regionOuSeTientLeGroupe(get())?.id;
     if (developpe && prix && 'montant' in prix) noterLeCout(get, set, developpe, garanti(typeof prix.montant.brass === 'number' ? prix.montant.brass : undefined, def.id, 'coût littéral d’un niveau'));
     conclureLaPrise(get, set, {
-      offre: { ...def, prix: prix && !('debits' in prix) ? prix : undefined },
+      offre: { ...def, price: prix && !('debits' in prix) ? prix : undefined },
       ...(prix && 'debits' in prix ? { debits: prix.debits } : {}),
       flow: flowDeLActivite(def, viseDuTrait(heros, c.cibles.traitPsy), specialisationChoisie(def, c.ouvrage, cat), {
         ...(c.batiment === undefined ? {} : { batiment: c.batiment }),
@@ -100,7 +100,7 @@ export function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDAct
         ...(clientele ? { clientele: clientele.difficulty } : {}),
         ...(c.vise === undefined ? {} : { vise: c.vise }),
         ...(c.sens === undefined ? {} : { sens: c.sens }),
-        ...(c.cibles.identite === undefined ? {} : { identite: { statut: garanti(entreeDe('careerLevels', c.cibles.identite, cat), c.cibles.identite, 'identité').status, ...(region === undefined ? {} : { region }) } }),
+        ...(c.cibles.identite === undefined ? {} : { identite: { statut: garanti(entreeDe('careerLevels', c.cibles.identite, cat), c.cibles.identite, 'identité').statut, ...(region === undefined ? {} : { region }) } }),
         ...(finance?.entreprise && c.cibles.sourceId !== undefined ? { releve: c.cibles.sourceId } : {}),
         periode: periodeDuFlow(get(), heroId, def.id),
       }),

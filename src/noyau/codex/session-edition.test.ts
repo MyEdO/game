@@ -50,7 +50,7 @@ describe('le Compendium sous une édition', () => {
   });
 });
 
-const livreDuCoeur = (id: string, abbr: string, coeur: Coeur) => ({ id, type: 'books', label: `Livre ${abbr}`, abbr, language: null, folder: null, coeur }) as const;
+const livreDuCoeur = (id: string, abbr: string, coeur: Coeur) => ({ id, type: 'books', label: `Livre ${abbr}`, abbr, langue: null, folder: null, coeur }) as const;
 const au4e = { book: 'livre-4e', page: 1 } as const;
 const au5e = { book: 'livre-5e', page: 1 } as const;
 const talent = (id: string, label: string, src: typeof au4e | typeof au5e, editionExclusive?: true) =>

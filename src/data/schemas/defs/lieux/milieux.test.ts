@@ -5,7 +5,7 @@ import { parserSousCatalogue } from '../../catalogue/references';
 import { schema } from './milieux';
 
 const LIVRE = 'livre-des-milieux-de-test';
-const CAT = catalogueDeTest({ ...NAVIGATION_DE_TEST, 'books.json': [{ id: LIVRE, type: 'books', label: 'Livre des milieux de test', abbr: 'LMI', language: null, folder: null }] });
+const CAT = catalogueDeTest({ ...NAVIGATION_DE_TEST, 'books.json': [{ id: LIVRE, type: 'books', label: 'Livre des milieux de test', abbr: 'LMI', langue: null, folder: null }] });
 
 const milieu = (id: string, motif?: string, voie?: string) => ({ type: 'milieux', id, label: id, source: { book: LIVRE, page: 1 }, ...(motif && { motif }), ...(voie && { voie: { id: voie } }) });
 const fautes = (...milieux: object[]) => (parserSousCatalogue(schema, milieux, CAT).error?.issues ?? []).map((i) => i.path.join('.'));

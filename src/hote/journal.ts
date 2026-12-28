@@ -748,7 +748,7 @@ export function texteDuCompte(c: CompteDeFlux): string {
 /** La phrase d'une Faveur, par son issue ; une rupture payée d'un Échelon dit le Statut où elle ramène. LDB 23 l.139-151 ;
  *  CRB 048 l.206 */
 function texteDeLaFaveur(e: Extract<EntreeDuJournal, { sorte: 'faveur' }>): string {
-  const params = { name: e.nom, level: e.level, owedTo: e.owedTo };
+  const params = { name: e.nom, level: e.niveau, owedTo: e.owedTo };
   if (e.issue === 'avancee') return t('favor.avancee', { ...params, progress: e.progress, required: e.required });
   if (e.issue === 'rompue' && e.statut) return t('favor.rompue.statut', { ...params, status: libelleDuStatut(e.statut) });
   return t(`favor.${e.issue}`, params);
@@ -1797,9 +1797,9 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
         const effet = libelleDeLaSource(f.effetActif);
         return f.valeur === 0 ? t('journal.effet.prolonge', { name, effet, duree }) : t(f.demeure ? 'journal.effet.finPartielle' : 'journal.effet.fin', { name, effet });
       }
-      if (f.arme && f.op.op === 'poserDesQualites' && f.op.qualites?.length)
-        return t('journal.effet.qualites', { name, arme: f.arme.nom, qualites: f.op.qualites.map((q) => qualityRefLabel(q, catalogueDu({}))).join(', '), duree, src: nomDeSource({ label: source }) });
-      const effet = f.valeur === -1 ? humanizeLevee(f.op) : humanizeOp(f.envers && f.op.op === 'grantPsychTrait' ? { ...f.op, cible: undefined } : f.op);
+      if (f.arme && f.op.op === 'poserDesQualites' && f.op.qualities?.length)
+        return t('journal.effet.qualites', { name, arme: f.arme.nom, qualites: f.op.qualities.map((q) => qualityRefLabel(q, catalogueDu({}))).join(', '), duree, src: nomDeSource({ label: source }) });
+      const effet = f.valeur === -1 ? humanizeLevee(f.op) : humanizeOp(f.envers && f.op.op === 'grantPsychTrait' ? { ...f.op, target: undefined } : f.op);
       const src = nomDeSource({ label: source });
       if (f.op.op === 'gardeDesCommandements') return t('journal.effet.garde', { name, src, duree, effet: gardeDite(f.op.flow, f.envers?.nom ?? null, catalogueDu({})) });
       const envers = f.envers ? t('journal.effet.envers', { envers: f.envers.nom }) : '';

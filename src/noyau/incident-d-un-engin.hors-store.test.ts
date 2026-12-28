@@ -76,8 +76,8 @@ poserLeDataset('stations', (l) => [...l.map((s) => (s.id === 'locomotion' ? { ..
 ] as never);
 poserLeDataset('vehicles', (l) => {
   const { vues: _vues, sommetDesVues: _sommet, traction: _traction, manoeuvre: _manoeuvre, propulsions: _propulsions, reserve: _reserve, choc: _choc, ...charrette } = l.find((v) => v.id === 'charrette')! as unknown as Record<string, unknown>;
-  const place = (id: string, nombre: number, bord: string) => ({ station: { id }, nombre, bord: { id: bord } });
-  const engin = (id: string, plus: object) => ({ ...charrette, id, label: id, hull: { char: { endurance: 80, B: 80 }, bodyShape: 'vehicule' }, bords: [{ id: 'dedans', places: 9, ferme: true }, { id: 'dessus', places: 3 }],
+  const place = (id: string, nombre: number, bord: string) => ({ station: { id }, count: nombre, bord: { id: bord } });
+  const engin = (id: string, plus: object) => ({ ...charrette, id, label: id, hull: { char: { endurance: 80, B: 80 }, bodyShape: 'vehicule' }, bords: [{ id: 'dedans', places: 9, closed: true }, { id: 'dessus', places: 3 }],
     stations: [place('locomotion', 1, 'dedans'), place('chaudiere', 1, 'dedans'), place('tir', 3, 'dedans'), place('vannes-de-test', 2, 'dedans'), place('trappe', 2, 'dessus')], ...plus });
   return [...l, engin('tank-de-test', { reserve: { id: VAPEUR }, tableDeCoque: { id: 'engin-a-vapeur' } }), engin('manege-de-test', { tableDeCoque: { id: 'manege-de-test' } })] as never;
 });
@@ -110,7 +110,7 @@ interface Mise { type?: string; pieces?: string[]; equipage?: readonly (readonly
 function lancer(n: number, { type = 'tank-de-test', pieces = [], equipage = EQUIPAGE }: Mise = {}): void {
   banc.setState({ party: [{ ...heroDuDuel(), id: 'h0' as never, label: 'H0' }] as Combatant[] });
   const char = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: equipage.map(([id]) => id),
-    postes: pieces.map((id) => ({ engin: { id }, loaded: true, ammo: { [MUNITION]: 9 }, station: { id: 'tir' } })) } as unknown as SceneEntity;
+    postes: pieces.map((id) => ({ engin: { id }, loaded: true, munitions: { [MUNITION]: 9 }, station: { id: 'tir' } })) } as unknown as SceneEntity;
   const gens = equipage.map(([id, station]) => homme(id, station));
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], terrain: 'herbe', heroStart: { x: 3, y: 10 }, entities: [char, ...gens],

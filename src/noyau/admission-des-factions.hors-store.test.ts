@@ -144,7 +144,7 @@ describe('la création destinée à une compagnie n’offre que les espèces de 
   });
 
   it('la création n’offre que le sexe de la faction, et le pose', () => {
-    const cloitre = catalogueAvec({ 'factions.json': [{ ...LE_CHAPITRE, especes: [...LE_CHAPITRE.especes], sexe: 'F' }] });
+    const cloitre = catalogueAvec({ 'factions.json': [{ ...LE_CHAPITRE, races: [...LE_CHAPITRE.races], sex: 'F' }] });
     const libre = newDraft(1, cloitre), entrante = withFaction(libre, CHAPITRE, cloitre);
     expect([libre.apparence.sex, entrante.apparence.sex]).toEqual(['M', 'F']);
     expect([sexesAdmis(libre, cloitre), sexesAdmis(entrante, cloitre)]).toEqual([['M', 'F'], ['F']]);

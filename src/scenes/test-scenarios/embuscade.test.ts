@@ -79,9 +79,9 @@ describe('embuscade — Scene produite par buildScene', () => {
     expect(dlg.id).toBe('dlg-ambush');
     expect(dlg.start).toEqual({ id: 'a1' });
     expect(dlg.nodes.map((n) => n.id)).toEqual(['a1', 'a2']);
-    expect(dlg.nodes[0].choices).toHaveLength(2);
-    expect(dlg.nodes[0].choices[1].next).toEqual({ id: 'a2' });
-    expect(dlg.nodes[1].choices).toHaveLength(1);
+    expect(dlg.nodes[0].choix).toHaveLength(2);
+    expect(dlg.nodes[0].choix[1].next).toEqual({ id: 'a2' });
+    expect(dlg.nodes[1].choix).toHaveLength(1);
   });
 
   it('trigger d’approche (rect → dialogue)', () => {

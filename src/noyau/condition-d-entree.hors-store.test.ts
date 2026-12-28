@@ -24,14 +24,14 @@ const HEROS = 'h';
 const REFUS = 'Montrez d’abord quatre sorts de la liste.';
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const [A, B, C, D, E, HORS_LISTE] = ['a', 'b', 'c', 'd', 'e', 'hors-liste'].map((nom) => idDeFixture('spell', `sort-d-entree-${nom}`));
-const QUATRE_SORTS = { kind: 'sorts', sorts: [A, B, C, D, E], min: 4 } satisfies ConditionCondCtx;
+const QUATRE_SORTS = { kind: 'sorts', spells: [A, B, C, D, E], min: 4 } satisfies ConditionCondCtx;
 /** Les niveaux réservés : l'entrée d'une autre carrière, un alternatif, un niveau de la carrière courante. */
 const RESERVES = [`${autre}-1`, variante, `${etude}-3`];
 const CAT = catalogueAvec({
   ...livre,
   'careerLevels.json': livre['careerLevels.json'].map((n) => (RESERVES.includes(n.id) ? { ...n, when: QUATRE_SORTS, refus: { texte: REFUS, adapteDe: SOURCE } } : n)),
   'spells.json': [A, B, C, D, E, HORS_LISTE].map((id) => ({
-    id, type: 'spells', label: id, family: 'mineure', ecole: 'Magie mineure', subType: null, cn: null, range: null, target: null, duration: null, desc: 'Sort de fixture.', source: SOURCE,
+    id, type: 'spells', label: id, famille: 'mineure', ecole: 'Magie mineure', subType: null, cn: null, range: null, target: null, duration: null, desc: 'Sort de fixture.', source: SOURCE,
   })),
 } as never);
 
@@ -112,17 +112,17 @@ describe('la Condition `sorts`', () => {
   });
 
   it('refuse à la saisie un minimum au-delà des sorts listés, comptés une fois', () => {
-    const admise = (sorts: string[], min: number) => parserSousCatalogue(conditionCondCtxSchema, { kind: 'sorts', sorts, min }, CAT).success;
+    const admise = (sorts: string[], min: number) => parserSousCatalogue(conditionCondCtxSchema, { kind: 'sorts', spells: sorts, min }, CAT).success;
     expect([admise([A, B], 2), admise([A, B], 3), admise([A, A], 2), admise([], 1), admise([A], 0)]).toEqual([true, false, false, false, false]);
   });
 
   it('se dit au joueur, et sa négation', () => {
-    const deux = { kind: 'sorts', sorts: [A, B], min: 2 } satisfies ConditionCondCtx;
+    const deux = { kind: 'sorts', spells: [A, B], min: 2 } satisfies ConditionCondCtx;
     expect(humanizeCondition(deux, [], false, CAT)).toBe(`un héros connaît au moins 2 de ces sorts : ${A}, ${B}`);
     expect(humanizeCondition({ kind: 'not', of: deux }, [], false, CAT)).toBe(`un héros connaît moins de 2 de ces sorts : ${A}, ${B}`);
   });
 
   it('neuve, elle nomme un sort du catalogue', () => {
-    expect(recastSousCatalogue(CONDITION_TOUJOURS, 'sorts', CAT)).toMatchObject({ kind: 'sorts', sorts: [expect.any(String)], min: 1 });
+    expect(recastSousCatalogue(CONDITION_TOUJOURS, 'sorts', CAT)).toMatchObject({ kind: 'sorts', spells: [expect.any(String)], min: 1 });
   });
 });

@@ -173,7 +173,7 @@ function opsDeLaTable(id: string, cat: Catalogue, vues = new Set<string>()): rea
   if (vues.has(id)) return [];
   vues.add(id);
   const deployer = (ops: readonly OpParcourue[]): readonly OpParcourue[] => ops.flatMap((o) => [
-    o, ...deployer([...(o.entries ?? []), ...(o.thresholds ?? [])].flatMap((r) => r.ops)), ...deployer(o.ops ?? []),
+    o, ...deployer([...(o.entries ?? []), ...(o.seuils ?? [])].flatMap((r) => r.ops)), ...deployer(o.ops ?? []),
     ...(o.op === 'rollTable' && o.table ? opsDeLaTable(o.table.id, cat, vues) : []),
   ]);
   return deployer((entreeDe('effectTables', id, cat)?.entries ?? []).flatMap((r) => r.ops));
@@ -297,15 +297,15 @@ function refuserLaFrappeSansJet(flow: Flow<unknown>, ctx: z.RefinementCtx): void
 }
 
 /** Hors sort, la zone porte sa durée et, en disque, son rayon (`crochetDeZone`, `noyau/combat/coup.ts`). #4202 #5676 */
-export function refuserLaZoneSansTerme(ops: readonly { op: string; durationRounds?: unknown; shape?: unknown; radiusMeters?: unknown; vortex?: unknown }[], chemin: readonly PropertyKey[], ctx: z.RefinementCtx): void {
+export function refuserLaZoneSansTerme(ops: readonly { op: string; durationRounds?: unknown; shape?: unknown; radiusM?: unknown; vortex?: unknown }[], chemin: readonly PropertyKey[], ctx: z.RefinementCtx): void {
   ops.forEach((zone, i) => {
     if (zone.op !== 'zone') return;
     if (zone.vortex)
       ctx.addIssue({ code: 'custom', path: [...chemin, i, 'vortex'], message: 'un vortex touche avec les effets de son sort : hors sort, une zone n’en a pas.' });
     if (zone.durationRounds === undefined)
       ctx.addIssue({ code: 'custom', path: [...chemin, i], message: 'op « zone » hors sort sans « durationRounds » : la zone porte sa durée.' });
-    if (zone.shape === 'disc' && zone.radiusMeters === undefined)
-      ctx.addIssue({ code: 'custom', path: [...chemin, i], message: 'op « zone » hors sort en disque sans « radiusMeters » : aucune Zone d’Effet ne le donne.' });
+    if (zone.shape === 'disc' && zone.radiusM === undefined)
+      ctx.addIssue({ code: 'custom', path: [...chemin, i], message: 'op « zone » hors sort en disque sans « radiusM » : aucune Zone d’Effet ne le donne.' });
   });
 }
 function refuserLaZoneIncomplete(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
@@ -314,13 +314,13 @@ function refuserLaZoneIncomplete(flow: Flow<unknown>, ctx: z.RefinementCtx): voi
 
 /** Chaque option d'un `choix` a son id. La dernière est celle qui se joue quand les autres se ferment ou se refusent
  *  (`optionDOffice`, `engine/flowCore.ts`) : elle reste toujours ouverte. */
-function refuserLesOptions(options: { id: string; parmi?: SourceDOptions; quand?: unknown; cout?: unknown; prix?: unknown }[], ctx: z.RefinementCtx): void {
+function refuserLesOptions(options: { id: string; parmi?: SourceDOptions; when?: unknown; cout?: unknown; price?: unknown }[], ctx: z.RefinementCtx): void {
   if (options.length < 2 && !options[0]?.parmi) ctx.addIssue({ code: 'custom', message: 'un choix offre au moins deux options.' });
   options.forEach(({ id }, i) => {
     if (options.findIndex((o) => o.id === id) !== i) ctx.addIssue({ code: 'custom', path: [i, 'id'], message: `« ${id} » dupliqué : l’id identifie l’option dans son choix, il y est unique.` });
   });
   const derniere = options.length - 1;
-  const fermante = (['quand', 'cout', 'prix'] as const).find((cle) => options[derniere]?.[cle] !== undefined);
+  const fermante = (['when', 'cout', 'price'] as const).find((cle) => options[derniere]?.[cle] !== undefined);
   const source = options[derniere]?.parmi?.de;
   if (source === 'objetsPerdus') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : le groupe peut n’avoir rien perdu.' });
   if (source === 'personnesConnues') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : le groupe peut ne connaître personne de tel.' });
@@ -348,36 +348,36 @@ const sourceDOptionsSchema = z.discriminatedUnion('de', [
 ]);
 export type SourceDOptions = z.output<typeof sourceDOptionsSchema>;
 
-/** Les options d'un nœud `choix`, deux au moins ou une source (`parmi`) : chacune, offerte sous `quand` et payée par `cout` et `prix`,
+/** Les options d'un nœud `choix`, deux au moins ou une source (`parmi`) : chacune, offerte sous `quand` et payée par `cout` et `price`,
  *  joue `flow` ; sans lui, rien. */
 function optionsDeChoix<C, D, R>(condition: z.ZodType<D>, cout: z.ZodType<C>, renvoi: z.ZodType<R>) {
   const option = marquerProduit(nommerNoeud(nommerChamps(z.strictObject({
     id: z.string().min(1),
     label: z.string().regex(/\S/, 'libellé vide.'),
     parmi: sourceDOptionsSchema.optional(),
-    quand: condition.optional(),
+    when: condition.optional(),
     cout: cout.optional(),
-    prix: prixDuChoixSchema.optional(),
+    price: prixDuChoixSchema.optional(),
     flow: renvoi.optional(),
   }), {
-    id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parmi: { label: 'une option par' }, quand: { label: 'offerte si' },
-    cout: { label: 'coût' }, prix: { label: 'prix' }, flow: { label: 'effets', transparent: true },
+    id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parmi: { label: 'une option par' }, when: { label: 'offerte si' },
+    cout: { label: 'coût' }, price: { label: 'prix' }, flow: { label: 'effets', transparent: true },
   }), { element: 'option' }), 'arbreDeFlow', 'flow.choix.option');
   return listeSansCle(z.array(option).min(1, 'un choix offre au moins deux options.').superRefine(refuserLesOptions));
 }
 
-/** Les adversaires que l'auteur désigne une fois son Test réussi : au plus `nombre`, à `portee` mètres, Engagés avec lui ou en
- *  Ligne de Vue. `autourDeLaCible` : la cible du Flow d'abord, puis au plus `nombre` autres, mesurés d'elle, qu'il laisse s'il veut.
+/** Les adversaires que l'auteur désigne une fois son Test réussi : au plus `count`, à `range` mètres, Engagés avec lui ou en
+ *  Ligne de Vue. `autourDeLaCible` : la cible du Flow d'abord, puis au plus `count` autres, mesurés d'elle, qu'il laisse s'il veut.
  *  HEPG 30 l.29-33, l.65-69 ; TOS 28 l.180 ; TOS 29 ; SWC 04 l.147 */
 const auChoixDeLAuteurSchema = nommerChamps(z.strictObject({
-  nombre: formuleAuDRSchema,
-  portee: formuleAuDRSchema.optional(),
+  count: formuleAuDRSchema,
+  range: formuleAuDRSchema.optional(),
   engages: z.literal(true).optional(),
   enVue: z.literal(true).optional(),
   autourDeLaCible: z.literal(true).optional(),
 }), {
-  nombre: { label: 'nombre', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
-  portee: { label: 'portée (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+  count: { label: 'nombre', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+  range: { label: 'portée (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
   engages: { label: 'Engagés avec l’auteur' },
   enVue: { label: 'en Ligne de Vue' },
   autourDeLaCible: { label: 'La cible et ceux qui l’entourent' },
@@ -418,19 +418,19 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
       if (v.par !== undefined) {
         if (v.unanime !== undefined) refuse(['unanime'], 'choix de la cible : `par` exclut `unanime`, que vote l’auteur.');
         if (v.chacunParmi) refuse(['chacunParmi'], 'choix de la cible : `par` exclut `chacunParmi`.');
-        v.options.forEach((o, i) => { for (const champ of ['cout', 'prix'] as const) if (o[champ] !== undefined && !(champ === 'cout' && deSaReserve(o.cout as CoutDuChoix | undefined))) refuse(['options', i, champ], `choix de la cible : \`par\` exclut \`${champ}\`, que paie l’auteur.`); });
+        v.options.forEach((o, i) => { for (const champ of ['cout', 'price'] as const) if (o[champ] !== undefined && !(champ === 'cout' && deSaReserve(o.cout as CoutDuChoix | undefined))) refuse(['options', i, champ], `choix de la cible : \`par\` exclut \`${champ}\`, que paie l’auteur.`); });
       }
       if (!v.chacunParmi) return;
       if (v.unanime !== undefined) refuse(['unanime'], 'choix de chacun : `chacunParmi` exclut `unanime`.');
       v.options.forEach((option, i) => {
-        for (const champ of ['cout', 'prix'] as const)
+        for (const champ of ['cout', 'price'] as const)
           if (option[champ] !== undefined) refuse(['options', i, champ], `choix de chacun : \`chacunParmi\` exclut \`${champ}\`.`);
       });
     }), { kind: { label: "type"  }, icon: { label: "icône" , texte: { regime: "technique"} }, unanime: { label: "à l’unanimité de" }, ...metaDuDecideur, chacunParmi: { label: "à chacun, parmi les Groupes", texte: { regime: "technique" } }, auJoueur: { label: "au joueur seul" }, options: { label: "options", neuve: [{ id: 'oui', label: 'Oui' }, { id: 'non', label: 'Non' }] } }), 'flow.choice.invite')),
   ] as const;
   const repartition = () => variante('Répartition', marquerProduit(nommerChamps(z.strictObject({
     kind: z.literal('repartition'),
-    nombre: formuleLieeSchema.optional(),
+    count: formuleLieeSchema.optional(),
     parDR: formuleParDRSchema.optional(),
     distinctes: z.literal(true).optional(),
     /** Les mètres qui séparent au plus deux cibles désignées, là où elles se tiennent quand on les désigne. TT 11 l.418 */
@@ -440,27 +440,27 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
     autour: marquerProduit(nommerChamps(z.strictObject({ de: enumNomme({ cible: 'la cible', lanceur: 'le lanceur' }), metres: formuleSansTirageSchema }), {
       de: { label: 'autour de' }, metres: { label: 'rayon (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     }), 'arbreDeFlow', 'flow.repartition.autour').optional(),
-    effets: renvoi.optional(),
+    effects: renvoi.optional(),
   }), {
     kind: { label: 'type' },
-    nombre: { label: 'désignations de base', hint: 'Absent : aucune sans DR', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+    count: { label: 'désignations de base', hint: 'Absent : aucune sans DR', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     parDR: { label: 'désignations par DR', hint: 'Absent : le nombre de base seul' },
     distinctes: { label: 'cibles distinctes', hint: 'Absent : la même cible se désigne plusieurs fois' },
     dispersion: { label: 'mètres entre deux cibles, au plus', hint: 'Absent : nulle limite', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     parmi: { label: 'désignable si', hint: 'Jugée sur chaque cible que le sort touche ou, sans zone ni nombre de cibles, à sa portée' },
     autour: { label: 'dans un rayon', hint: 'Absent : ceux que le sort touche ou atteint' },
-    effets: { label: 'effets sur la cible désignée', hint: 'Absent : ceux du sort, sur sa Zone d’Effet autour de la cible désignée' },
+    effects: { label: 'effets sur la cible désignée', hint: 'Absent : ceux du sort, sur sa Zone d’Effet autour de la cible désignée' },
   }), 'arbreDeFlow', 'flow.repartition'));
   // HEPG 30 ; TOS 29
   const parAdversaire = () => variante('Pour chaque adversaire', marquerProduit(nommerChamps(z.strictObject({
     kind: z.literal('pourChaque'),
-    qui: z.union([
+    who: z.union([
       variante('Tous les Engagés', enumNomme({ engages: 'adversaires Engagés avec l’auteur' })),
       variante('Au choix de l’auteur', marquerProduit(nommerChamps(z.strictObject({ auChoix: auChoixDeLAuteurSchema }), { auChoix: { label: 'au choix' } }), 'arbreDeFlow', 'flow.each.auChoix')),
     ]),
     aPortee: z.literal(true).optional(),
     faire: renvoi,
-  }), { kind: { label: "type" }, qui: { label: "pour chacun des" }, aPortee: { label: "à portée de son arme" }, faire: { label: "faire" } }), 'arbreDeFlow', 'flow.each'));
+  }), { kind: { label: "type" }, who: { label: "pour chacun des" }, aPortee: { label: "à portée de son arme" }, faire: { label: "faire" } }), 'arbreDeFlow', 'flow.each'));
   // EW 18 l.9, l.19-21
   const quantite = () => variante('Choisir une quantité', marquerProduit(nommerChamps(z.strictObject({
     kind: z.literal('quantite'),
@@ -584,16 +584,16 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
     /** Filtre du déclencheur `onGainCondition` : ne réagit que si l'État GAGNÉ a cet `id` (Mâchoires
      *  d'acier : `condition:'sonne'`). Absent = réagit à n'importe quel État gagné. Inerte pour les
      *  autres triggers. */
-    condition: idDe('etat').optional(),
+    etat: idDe('etat').optional(),
     /** Filtre du déclencheur `onEtatPsychologique`, au patron de `condition`. */
-    psych: idDe('psychology').optional(),
+    psychType: idDe('psychology').optional(),
     /** Filtre des déclencheurs de l'issue d'un Test du porteur : ces Compétences seules. LDB 47 l.342 */
     skills: listeSansCle(z.array(ref('skill')).min(1)).optional(),
     /** Filtre par TYPE d'attaque (`onHit`/`onHitTaken`/`onAttacked`/`onKill`) : ne réagit que si la touche ou la mise hors de combat provient d'une
      *  attaque de ce type (`melee`/`distance`). Absent = tout type. Lu via `ctx.attackType`. */
     attackType: genreDArmeSchema.optional(),
     /** Filtre d'`onCastResolved` : un autre Sort que la source de l'effet, abouti, d'un de ces Domaines. HEPG 42 l.197 */
-    domaines: refs('domain', { min: 1 }).optional(),
+    domains: refs('domain', { min: 1 }).optional(),
     /** Filtre par l'AUTEUR : l'autre partie de l'événement est le lanceur du Sort qui a posé l'effet. HEPG 42 l.151, l.213 */
     parLeLanceur: z.literal(true).optional(),
     /** Filtre d'`onMiscast` : le Sort en cause est celui que la source de l'effet ouvre au porteur (`sortOuvert`). EDOC 13 l.416 */
@@ -607,7 +607,7 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
     /** L'effet d'une fiche d'objet qui se joue aussi l'objet rangé (`effectSourcesOf`). TOS 20 l.9 */
     memeRange: z.literal(true).optional(),
     /** Période de l'effet : en Rounds à `onRoundEnd`, comptée depuis la pose de l'État ou de l'effet actif, ou celle de l'État
-     *  que sa porte (`gate`) exige si elle la suit (`ConditionInstance.roundsDepuisLaPose`), et
+     *  que sa Condition (`when`) exige si elle la suit (`ConditionInstance.roundsDepuisLaPose`), et
      *  lue par `sourcesDEtats` et `sourcesDesEffetsActifs` (LDB 16 l.74 ; LDB 48 l.296 ; CRB 042 l.73, l.103) ; en temps d'horloge à `onHorloge`, qui l'exige (`echeancesFranchies`). */
     tousLes: z.union([variante('Rounds', z.lazy(() => formuleSansTirageSchema)), ...periodeDHorlogeSchema.options]).optional(),
   }).superRefine((v, ctx) => {
@@ -617,24 +617,24 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
       ctx.addIssue({ code: 'custom', path: ['tousLes'], message: `période « tousLes » au déclencheur « ${trigger} » : « onHorloge » en exige une en minutes, jours, semaines ou mois, « onRoundEnd » n’en admet qu’en Rounds, tout autre déclencheur aucune.` });
     // Une fin de Round se lit deux fois : par le bus et par le collecteur des Tests différés (`collectRoundEndTestSteps`).
     if (trigger === 'onRoundEnd' && typeof v.on === 'object' && 'near' in v.on) {
-      if (messageDeTermeDeJet(v.on.radiusMeters))
-        ctx.addIssue({ code: 'custom', path: ['on', 'radiusMeters'], message: 'rayon tiré au jet au déclencheur « onRoundEnd » : cet événement se lit deux fois, son rayon se lit sans jet.' });
+      if (messageDeTermeDeJet(v.on.radiusM))
+        ctx.addIssue({ code: 'custom', path: ['on', 'radiusM'], message: 'rayon tiré au jet au déclencheur « onRoundEnd » : cet événement se lit deux fois, son rayon se lit sans jet.' });
       if (v.on.auHasard)
         ctx.addIssue({ code: 'custom', path: ['on', 'auHasard'], message: 'cible au hasard au déclencheur « onRoundEnd » : cet événement se lit deux fois, sa cible ne se tire pas.' });
     }
-    if (v.domaines && trigger !== 'onCastResolved') ctx.addIssue({ code: 'custom', path: ['domaines'], message: '« domaines » filtre le Sort lancé : le seul déclencheur « onCastResolved » en porte un.' });
+    if (v.domains && trigger !== 'onCastResolved') ctx.addIssue({ code: 'custom', path: ['domains'], message: '« domains » filtre le Sort lancé : le seul déclencheur « onCastResolved » en porte un.' });
     if (v.surLeSortOuvert && trigger !== 'onMiscast') ctx.addIssue({ code: 'custom', path: ['surLeSortOuvert'], message: '« surLeSortOuvert » filtre le Sort de l’Imparfaite : le seul déclencheur « onMiscast » en porte un.' });
     const arbre: unknown = (v as { flow?: unknown }).flow;
     if (typeof v.on === 'object' && 'near' in v.on) {
-      const sansValeur = termeDeJet(v.on.radiusMeters, (terme, valeur) => terme === 'tire' || terme === 'surLaCible' || (terme === 'sl' && valeur === 'incantation'));
-      if (sansValeur) ctx.addIssue({ code: 'custom', path: ['on', 'radiusMeters'], message: `le terme \`{${sansValeur}}\` n’a pas de valeur au rayon d’un effet déclenché, qui se résout avant ses cibles, hors du lancer et du Flow.` });
+      const sansValeur = termeDeJet(v.on.radiusM, (terme, valeur) => terme === 'tire' || terme === 'surLaCible' || (terme === 'dr' && valeur === 'incantation'));
+      if (sansValeur) ctx.addIssue({ code: 'custom', path: ['on', 'radiusM'], message: `le terme \`{${sansValeur}}\` n’a pas de valeur au rayon d’un effet déclenché, qui se résout avant ses cibles, hors du lancer et du Flow.` });
       // Le dé du ciblage s'ouvre à la porte : il faut un combat, et un émetteur que l'attente ne dépasse pas.
       const ferme = (DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger)
         ? `au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun dé ne s’ouvre à la porte.`
         : isFlowNode(arbre) && flowHasFreeAttack(arbre)
           ? 'pour une attaque gratuite : `resolveFreeAttacks` enchaîne les frappes de l’événement et s’arrête à la première défense ouverte, sans attendre un dé.'
           : undefined;
-      if (ferme && termeDeJet(v.on.radiusMeters, (terme) => terme === 'dice')) ctx.addIssue({ code: 'custom', path: ['on', 'radiusMeters'], message: `rayon tiré au jet ${ferme}` });
+      if (ferme && termeDeJet(v.on.radiusM, (terme) => terme === 'dice')) ctx.addIssue({ code: 'custom', path: ['on', 'radiusM'], message: `rayon tiré au jet ${ferme}` });
       if (ferme && v.on.auHasard) ctx.addIssue({ code: 'custom', path: ['on', 'auHasard'], message: `cible au hasard ${ferme}` });
     }
     if (!isFlowNode(arbre)) return;
@@ -658,7 +658,7 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
       ctx.addIssue({ code: 'custom', path: ['skills'], message: `« skills » filtre l’issue d’un Test : ${DECLENCHEURS_DE_L_ISSUE_D_UN_TEST.map((d) => `« ${d} »`).join(' ou ')}.` });
     // #5172
     if (trigger === 'onRoundEnd' && arbre.kind !== 'test' && flowHasTest(arbre))
-      ctx.addIssue({ code: 'custom', path: ['flow'], message: 'Test ou choix enfoui au déclencheur « onRoundEnd » : ce Test s’ouvre à la racine du flux, sa condition s’écrit à sa porte (`gate`).' });
+      ctx.addIssue({ code: 'custom', path: ['flow'], message: 'Test ou choix enfoui au déclencheur « onRoundEnd » : ce Test s’ouvre à la racine du flux, sa condition s’écrit à sa porte (`when`).' });
     // #5676 #5699
     if ((DECLENCHEURS_SANS_DE as readonly string[]).includes(trigger) && flowHasOpADe(arbre))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à dé au déclencheur « ${trigger} » : ce déclencheur se joue sans ouvrir de dé à la porte.` });
@@ -666,7 +666,7 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à crochet au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.` });
     if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && !walkFlow(arbre, (n) => (n.kind === 'effet' && isEffectOp(n.effet) && n.effet.on === TEMOINS_DE_L_EVENEMENT ? 'stop' : undefined)))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `cible « compagnonsTemoins » au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun témoin ne se relève.` });
-  }).check(controlerLaJaugeDeLEffet), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, condition: { label: "condition" , texte: { regime: "technique"} }, psych: { label: "état psychologique", texte: { regime: "technique" } }, skills: { label: "Compétences du Test" }, attackType: { label: "type d’attaque"  }, domaines: { label: 'Domaines du Sort lancé', texte: { regime: 'technique' } }, parLeLanceur: { label: "du fait du lanceur" }, surLeSortOuvert: { label: "sur le Sort que la source ouvre" }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, memeRange: { label: "même rangé", hint: "L’effet se joue aussi quand l’objet n’est pas porté" }, tousLes: { label: "période", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
+  }).check(controlerLaJaugeDeLEffet), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, etat: { label: "condition" , texte: { regime: "technique"} }, psychType: { label: "état psychologique", texte: { regime: "technique" } }, skills: { label: "Compétences du Test" }, attackType: { label: "type d’attaque"  }, domains: { label: 'Domaines du Sort lancé', texte: { regime: 'technique' } }, parLeLanceur: { label: "du fait du lanceur" }, surLeSortOuvert: { label: "sur le Sort que la source ouvre" }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, memeRange: { label: "même rangé", hint: "L’effet se joue aussi quand l’objet n’est pas porté" }, tousLes: { label: "période", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
 }
 
 const CIBLES_UNIQUES: readonly unknown[] = ['heros', 'membreAuHasard'] satisfies z.infer<typeof cibleDeFeuilleSchema>[];

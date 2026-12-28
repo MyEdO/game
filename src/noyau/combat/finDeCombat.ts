@@ -209,11 +209,11 @@ export function jouerLeMouvementImpose(get: Get, set: SetFn, c: Combatant): void
   }
   const couple = corpsDuCouple(battle, c);
   const lanceur = inBattleId(battle, impose.lanceurId);
-  const cible = impose.op.geste === 'rejoindre' && impose.op.qui === 'lanceur' ? lanceur && !isOutOfAction(lanceur, cat) ? lanceur : undefined
-    : impose.op.geste === 'rejoindre' && impose.op.qui === 'objet' ? tenantDeLObjetDuSort(battle, impose)
+  const cible = impose.op.geste === 'rejoindre' && impose.op.who === 'lanceur' ? lanceur && !isOutOfAction(lanceur, cat) ? lanceur : undefined
+    : impose.op.geste === 'rejoindre' && impose.op.who === 'objet' ? tenantDeLObjetDuSort(battle, impose)
     : battle.combatants.filter((k) => k.pos && !couple.includes(k) && !isInanimate(k) && !isOutOfAction(k, cat))
       .sort((a, b) => distanceDeCombat(scene, c, a, cat) - distanceDeCombat(scene, c, b, cat))[0];
-  const but = impose.op.geste === 'rejoindre' && impose.op.qui === 'point' ? milieuDuSort(battle, impose) : cible?.pos && { ...cible, pos: cible.pos };
+  const but = impose.op.geste === 'rejoindre' && impose.op.who === 'point' ? milieuDuSort(battle, impose) : cible?.pos && { ...cible, pos: cible.pos };
   if (!but) return;
   const geom = mountOf(battle, c) ?? c;
   const { vers } = distancesDeMarcheVers(scene, placesAPortee(scene, geom, but, porteeDuContact(scene), cat), moveEnv(scene, battle, geom, cat), cat);
@@ -931,7 +931,7 @@ function resolveSurrenderThreshold(battle: BattleState, vc: VictoryCondition | u
  *  No-op si la cible est déjà sortie/morte, ou hors `firstBlood`. */
 function resolveFirstBlood(target: Combatant, auteur: string | null, vc: VictoryCondition | undefined, lostThisHit: number, sink: EntreeDuJournal[], cat: Catalogue): void {
   if (vc?.type !== 'firstBlood' || target.outOfRencontre || target.dead) return;
-  const threshold = vc.threshold ?? 3;
+  const threshold = vc.seuil ?? 3;
   if (lostThisHit <= threshold) return;
   sortirDeLaRencontre(target, 'firstBlood', auteur, sink, cat);
 }

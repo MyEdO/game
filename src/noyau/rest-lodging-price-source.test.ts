@@ -53,7 +53,7 @@ const RECOLTE_AU_REIKLAND: ModificateurDuMarcheDIntermede = { source: 'mauvaise-
 
 const basePending = (perHero: PendingRest['perHero']): PendingRest => ({
   places: { auberge: true }, couchages: [couchageCommun, couchagePrive, couchageRepas],
-  lieu: { nom: fixtureText('Auberge') }, quality: 'normale', days: 1, perHero, phase: 'setup',
+  lieu: { nom: fixtureText('Auberge') }, quality: 'normale', jours: 1, perHero, phase: 'setup',
 });
 
 describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings (LDB 66 l.12-16)', () => {
@@ -88,7 +88,7 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
     const h = hero('a');
     const nuit = basePending({ a: { lodging: 'commune', food: 'rien' } });
     expect(() => restCost(nuit, [h], sansTarif)).toThrow(commune);
-    const gratuite = { ...nuit, couchages: [{ ...couchageCommun, prix: { brass: 0 } }] };
+    const gratuite = { ...nuit, couchages: [{ ...couchageCommun, price: { brass: 0 } }] };
     expect(toBrass(restCost(gratuite, [h], sansTarif))).toBe(0);
   });
 
@@ -112,7 +112,7 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
     } });
     const couchages = [
       { id: 'commune' as const },
-      { id: 'repas' as const, ...(prixAuteur === undefined ? {} : { prix: { brass: prixAuteur } }) },
+      { id: 'repas' as const, ...(prixAuteur === undefined ? {} : { price: { brass: prixAuteur } }) },
     ];
     const auteur = structuredClone(couchages);
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Auberge') }, places: { auberge: true }, quality: 'pietre', couchages });
@@ -159,7 +159,7 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
     banc.getState().offrirLeRepos({
       lieu: { route: { de: lieuDeTest(route.a.id), vers: lieuDeTest(route.b.id) } },
       places: { auberge: true }, travelHalt: true,
-      couchages: [{ id: 'commune', prix: { brass: 5 } }, { id: 'repas', prix: { brass: prix } }],
+      couchages: [{ id: 'commune', price: { brass: 5 } }, { id: 'repas', price: { brass: prix } }],
     });
 
     const vue = reposEnVue(banc.getState())!;
@@ -182,7 +182,7 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
     } });
     banc.getState().offrirLeRepos({
       lieu: { nom: fixtureText('Auberge') }, places: { auberge: true, maison: true },
-      couchages: [{ id: 'commune' }, { id: 'repas', ...(gratuit ? { prix: { brass: 0 } } : {}) }],
+      couchages: [{ id: 'commune' }, { id: 'repas', ...(gratuit ? { price: { brass: 0 } } : {}) }],
     });
     const vue = reposEnVue(banc.getState())!;
     expect(vue.dormeurs[0].couchage.valeurs.map(({ valeur }) => valeur)).toContain('commune');
@@ -207,7 +207,7 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
 
 /** EDO 12 l.174-221 ; LDB 66 l.12-16 */
 describe('La nuit d’auberge sous le Catalogue de la partie', () => {
-  const repasOffert = { ...couchageRepas, prix: { brass: 0 } };
+  const repasOffert = { ...couchageRepas, price: { brass: 0 } };
   const catalogueDeLaNuit = (prix: number, aube: number, couchages: NonNullable<LivreDeTest['lieux-services.json']>[number]['couchages']) =>
     sousLeLivreDuRepos({
       'trappings.json': [tarif(commune, prix)],

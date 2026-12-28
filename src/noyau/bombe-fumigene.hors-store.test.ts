@@ -57,7 +57,7 @@ const catalogue = catalogueAvec({
     objet(FUMEE, 'distance', 'lancer', {
       range: { bf: 3 }, damage: { aucun: true }, capabilities: { detruitAuLancer: true },
       onHitEffects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [
-        { op: 'zone', shape: 'disc', radiusMeters: 2, blocksLoS: true, durationRounds: { dice: { n: 1, sides: 10 } }, rendu: { id: 'souffle-de-fumee' } },
+        { op: 'zone', shape: 'disc', radiusM: 2, blocksLoS: true, durationRounds: { dice: { n: 1, sides: 10 } }, rendu: { id: 'souffle-de-fumee' } },
       ] } } }],
     }),
     objet(EXPLOSIF, 'distance', 'explosifs', {
@@ -211,7 +211,7 @@ describe('zone posée par un effet « à la mort » (onSlain)', () => {
       effects: [{
         trigger: 'onSlain', on: 'soi',
         flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [
-          { op: 'zone', shape: 'disc', radiusMeters: 2, blocksLoS: true, durationRounds: 3 },
+          { op: 'zone', shape: 'disc', radiusM: 2, blocksLoS: true, durationRounds: 3 },
         ] } },
       }],
     };

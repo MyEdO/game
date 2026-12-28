@@ -185,7 +185,7 @@ describe('bande d’un Test tagué MENACE — la construction n’est plus refus
  * prochain Round, et gagne l'État *Sonné*. » — TOUT Test. Les bandes préexistantes (voyage) étaient donc
  * en DETTE depuis leur naissance ; la réparation au socle les guérit du même geste.
  */
-const COLIQUE = { id: 'colique', phase: 'active' as const, symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 };
+const COLIQUE = { id: 'colique', phase: 'active' as const, symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 };
 
 /** Pose des jets DÉTERMINISTES sur les rangées de l'étape courante, puis valide (aucun RNG en jeu). */
 function commitRows(results: BatchParticipant['result'][]): void {

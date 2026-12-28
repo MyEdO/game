@@ -65,7 +65,7 @@ export function dotationsDuHeros(p: PorteurDEchange, careerId: string, careerLev
 
 /** Les dotations des Niveaux `levels` jusqu'au rang `niveau`. LDB 05 l.572 */
 export const dotationsDesNiveaux = (levels: readonly NiveauDeCarriere[], niveau: number): TrappingRef[] =>
-  levels.filter((l) => l.level <= niveau).flatMap((l) => l.trappings);
+  levels.filter((l) => l.niveau <= niveau).flatMap((l) => l.trappings);
 
 /** EDO 11 l.19 */
 export const dotationsDuPnj = (careerId: string, niveau: number, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] =>
@@ -304,5 +304,5 @@ function resoudre(ref: BrancheDeDotation, chemin: readonly number[], choices: Ch
   }
   const { qualities } = combinaisonChoisie(e, choices, cat);
   if ('lot' in e.ref) return e.ref.lot.map((membre, k) => ({ adresse: adresseDeCreation.dotation([...chemin, k]), ref: { ...membre, qualities } }));
-  return [{ adresse, ref: { id: e.ref.id, spec: e.ref.spec, count: e.ref.count, ...(e.ref.valeur ? { valeur: e.ref.valeur } : {}), ...(e.ref.apparence ? { apparence: e.ref.apparence } : {}), qualities } }];
+  return [{ adresse, ref: { id: e.ref.id, spec: e.ref.spec, count: e.ref.count, ...(e.ref.value ? { value: e.ref.value } : {}), ...(e.ref.appearance ? { appearance: e.ref.appearance } : {}), qualities } }];
 }

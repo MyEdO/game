@@ -632,9 +632,9 @@ function plateFormeDe(combatants: readonly Combatant[], c: Combatant, cat: Catal
   const bord = c.mountId ? undefined : bordDe(combatants, c, cat);
   if (!bord?.gens.some((x) => x.id === c.id)) return undefined;
   const { vehicule: coque, betes } = bord;
-  const station = collectionDuCatalogue('stations', cat).find((s) => s.regle && stationOuverte(coque.creatureId, hullNavalTraits(coque, cat), s.id, cat));
-  if (!station?.regle) return undefined;
-  const { regle: { id }, perdueSous } = station;
+  const station = collectionDuCatalogue('stations', cat).find((s) => s.rule && stationOuverte(coque.creatureId, hullNavalTraits(coque, cat), s.id, cat));
+  if (!station?.rule) return undefined;
+  const { rule: { id }, perdueSous } = station;
   const perdue = perdueSous?.some((etat) => hasCondition(c, etat, cat) || hasCondition(coque, etat, cat));
   return { coque, betes: betes.filter((b) => !isOutOfAction(b, cat)), ...(!perdue && estRegleAUneRangee(id) ? { regle: id } : {}) };
 }

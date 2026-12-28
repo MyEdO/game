@@ -72,7 +72,7 @@ it('le profil de la monture et son allure suivent le catalogue reçu', () => {
   const catalogueDeLaMonture = (mouvement: number) => catalogueDeTest({
     'traits.json': [{ id: 'dresse-monture', type: 'traits', label: 'Monture du témoin', source, capabilities: { monture: true } }],
     'creatures.json': [{
-      id, type: 'creatures', label: 'Cheval du témoin', source, title: null, folder: null, char: {}, appearance: { species: 'cheval' },
+      id, type: 'creatures', label: 'Cheval du témoin', source, titre: null, folder: null, char: {}, appearance: { species: 'cheval' },
       traits: [{ id: 'dresse-monture' }], optionals: [], skills: [], talents: [], trappings: [], spells: [],
     }],
     'planDeBestiaire.json': [{ id: 'cheval', type: 'planDeBestiaire', label: 'Cheval du témoin', omis: 'Fixture sans rendu.', localisations: 'quadrupede', maison: 'fixture' }],

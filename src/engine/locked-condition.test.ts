@@ -52,7 +52,7 @@ function mk(): Combatant {
   }) as unknown as Combatant;
 }
 
-const noHemo: Condition = { kind: 'compare', subject: { who: 'target', condition: 'hemorragique' }, op: '==', value: 0 };
+const noHemo: Condition = { kind: 'compare', subject: { who: 'target', etat: 'hemorragique' }, op: '==', value: 0 };
 
 describe('Verrou d’État de Critique — lockedUntil (LDB 18)', () => {
   it('Aveuglé verrouillé tant qu’un Hémorragique subsiste : retirerLEtat inerte', () => {

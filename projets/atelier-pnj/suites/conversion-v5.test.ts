@@ -36,12 +36,12 @@ it('au chargement, les deux documents passent sous leur clé du jour, une seule 
   const mes = chargerMesPnj();
   expect(JSON.parse(JSON.stringify([mes.pnj, chargerLePnjEnCours()]))).toEqual([[ATTENDU], { pnj: ATTENDU, refus: [] }]);
   expect([CLE_DU_STOCKAGE_V5, CLE_DU_PNJ_EN_COURS_V5].map((k) => localStorage.getItem(k))).toEqual([null, null]);
-  expect([CLE_DU_STOCKAGE, CLE_DU_PNJ_EN_COURS].map((k) => JSON.parse(localStorage.getItem(k)!).version)).toEqual([6, 6]);
+  expect([CLE_DU_STOCKAGE, CLE_DU_PNJ_EN_COURS].map((k) => JSON.parse(localStorage.getItem(k)!).version)).toEqual([7, 7]);
   expect(chargerMesPnj()).toEqual(mes);
 });
 
 it('un document qui n’est pas celui d’une version connue est refusé, un PNJ illisible écarté sans arrêter les autres', () => {
-  expect(lireLeDocument(JSON.stringify({ ...v5, version: 7 }))).toHaveProperty('erreur');
+  expect(lireLeDocument(JSON.stringify({ ...v5, version: 8 }))).toHaveProperty('erreur');
   const lu = lireLeDocument(JSON.stringify({ ...v5, pnj: [null, { ...v5.pnj[0], brouillon: null }, v5.pnj[0]] }));
   if ('erreur' in lu) throw new Error(lu.erreur);
   expect([lu.pnj.length, lu.ecartes.pnj, lu.refus.length]).toEqual([2, [null], 2]);

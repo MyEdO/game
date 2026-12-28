@@ -69,7 +69,7 @@ const doc = document(
   famille,
   {
 
-    wind: z.string().optional(),
+    ventDeMagie: z.string().optional(),
     /** LDB 49 l.5-7 ; LDB 50 l.43 ; LRCC 23 l.283, l.415 ; ADE II 02 l.1015 ; CRB 070 l.99 ; CRB 072 l.81 */
     focalisation: refs('domain', { min: 1 }).optional(),
     /** HEPG 38 l.9 */
@@ -195,7 +195,7 @@ const doc = document(
     })).optional(),
   },
   {
-    wind: { label: 'Vent de magie', hint: 'Couleur associée (Aqshy, Ghyran…), extraite du texte' },
+    ventDeMagie: { label: 'Vent de magie', hint: 'Couleur associée (Aqshy, Ghyran…), extraite du texte' },
     focalisation: { label: 'Focalisations', hint: 'Les Spécialisations de Focalisation qui canalisent le Domaine, l’une d’elles suffit ; vide : la sienne' },
     plafondDeFocalisation: { label: 'Vents réunis', hint: 'La Focalisation du Domaine n’y dépasse jamais les Améliorations de la plus faible de celles-ci, et les remplace pour qui n’a qu’elle' },
     ventsAffaiblis: { label: 'Vents réunis affaiblis', hint: 'DR retirés à la Focalisation du Domaine selon le nombre de ses Vents réunis en malus, ajoutés selon celui des Vents en bonus' },
@@ -238,8 +238,8 @@ const doc = document(
     codex: { keys: ['domains'] },
     edit: { dataset: 'domains' },
   },
-  // `wind`, `arcane`, `plafondDeFocalisation` : pools des sources `winds`/`arcaneDomains` (`grammaire/sourcesDeSpecs.ts`).
-  { espace: { marqueurs: ['wind', 'arcane', 'plafondDeFocalisation'] }, variantes: VARIANT_RESOLVED_FIELDS, nullables: ['castBonus', 'environmentBonus'] },
+  // `ventDeMagie`, `arcane`, `plafondDeFocalisation` : pools des sources `winds`/`arcaneDomains` (`grammaire/sourcesDeSpecs.ts`).
+  { espace: { marqueurs: ['ventDeMagie', 'arcane', 'plafondDeFocalisation'] }, variantes: VARIANT_RESOLVED_FIELDS, nullables: ['castBonus', 'environmentBonus'] },
 );
 
 export const schema = doc.schema;

@@ -211,7 +211,7 @@ describe('le coup de l’invisible, et son repérage', () => {
     expect(apercoit(lu(e1), lu('h1'), s().catalogue)).toBe(true);
   });
   /** `h2` porte une aura qui prête `ops` à ses alliés, `h1` compris. */
-  const aura = (...passive: GameOp[]): void => poserSur('h2', { op: 'aura', rangeMeters: 40, affects: 'allies', passive } as GameOp);
+  const aura = (...passive: GameOp[]): void => poserSur('h2', { op: 'aura', rangeM: 40, affects: 'allies', passive } as GameOp);
   it('l’invisibilité tenue d’une aura se repère par le même Test, de son seul observateur, et se perd avec la rencontre', () => {
     aura({ ...INVISIBLE, reperage: { characteristic: 'intelligence', difficulty: 'tresFacile' } } as GameOp);
     expect([e1, e2].map((e) => apercoit(lu(e), lu('h1'), s().catalogue))).toEqual([false, false]);
@@ -264,7 +264,7 @@ describe('la fumée percée', () => {
     banc.setState({ battle: { ...s().battle!, zones: [zone] as never } });
     const percee = () => [contre(), voileDuLieu(s(), lu('h1')).fumee.length];
     expect(percee()).toEqual([false, 7]);
-    poserSur('h2', { op: 'aura', rangeMeters: 40, affects: 'allies', passive: [{ op: 'percer', quoi: ['fumee'] }] } as GameOp);
+    poserSur('h2', { op: 'aura', rangeM: 40, affects: 'allies', passive: [{ op: 'percer', quoi: ['fumee'] }] } as GameOp);
     expect(percee()).toEqual([true, 0]);
     poserSur('h2', INVISIBLE);
     expect(contre()).toBe(true);

@@ -22,8 +22,8 @@ const fixture: LivreDeTest = {
     ...race,
     age: { dice: { n: 1, sides: 1, plus: 100 + k }, source },
     taille: { dice: { n: 1, sides: 1, plus: 200 + k }, source },
-    eyes: { source, tirages: (k % 2) + 1, entries: [{ id: 'yeux-de-test', label: `Yeux ${race.id}`, min: 2, max: 20 }] },
-    hairs: { source, entries: [{ id: 'cheveux-de-test', label: `Cheveux ${race.id}`, min: 2, max: 20 }] },
+    yeux: { source, tirages: (k % 2) + 1, entries: [{ id: 'yeux-de-test', label: `Yeux ${race.id}`, min: 2, max: 20 }] },
+    cheveux: { source, entries: [{ id: 'cheveux-de-test', label: `Cheveux ${race.id}`, min: 2, max: 20 }] },
   })),
 };
 const races = fixture['races.json']!.map((r) => r.id);
@@ -48,13 +48,13 @@ describe('détails physiques au document de la race', () => {
       const d = avecLePhysique(withSpecies(newDraft(4242, cat), id), cat);
       const k = races.indexOf(race);
       const yeux = { id: 'yeux-de-test', colonne: race };
-      expect({ age: d.age, taille: d.height, yeux: d.eyes, cheveux: d.hair }, id).toEqual({
+      expect({ age: d.age, taille: d.height, yeux: d.yeux, cheveux: d.cheveux }, id).toEqual({
         age: 101 + k,
         taille: 201 + k,
         yeux: k % 2 ? [yeux, yeux] : [yeux],
         cheveux: { id: 'cheveux-de-test', colonne: race },
       });
-      expect([libelleDeCouleur('eyes', d.eyes?.[0], cat), libelleDeCouleur('hairs', d.hair, cat)], id).toEqual([`Yeux ${race}`, `Cheveux ${race}`]);
+      expect([libelleDeCouleur('yeux', d.yeux?.[0], cat), libelleDeCouleur('cheveux', d.cheveux, cat)], id).toEqual([`Yeux ${race}`, `Cheveux ${race}`]);
     }
   });
 

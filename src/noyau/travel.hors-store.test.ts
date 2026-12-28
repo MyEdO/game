@@ -277,7 +277,7 @@ describe('partirEnVoyage — transports payants (LDB 51 l.178-189)', () => {
 
 describe('péripéties d’auteur — interruption et reprise', () => {
   it('C10 — la péripétie qui interrompt dit l’interruption vers la destination ; la reprise s’ouvre sur son jalon (#7051)', () => {
-    setup(map({ km: 30, perils: [{ label: 'Brigands sur la route !', chancePct: 100, effects: [{ type: 'transition', scene: { id: 'lieu-b-scene' } }] }] }));
+    setup(map({ km: 30, perils: [{ label: 'Brigands sur la route !', chance: 100, effects: [{ type: 'transition', scene: { id: 'lieu-b-scene' } }] }] }));
     const j0 = banc.getState().journal.length;
     banc.getState().partirEnVoyage('r1', 'pied');
     drainCascade();
@@ -294,7 +294,7 @@ describe('péripéties d’auteur — interruption et reprise', () => {
   });
 
   it('C11a — repris au dernier kilomètre, le voyage arrive : le jalon d’arrivée ouvre la tranche de la reprise (#7051)', () => {
-    setup(map({ perils: [{ label: 'Toujours là !', chancePct: 100, effects: [{ type: 'transition', scene: { id: 'lieu-b-scene' } }] }] }));
+    setup(map({ perils: [{ label: 'Toujours là !', chance: 100, effects: [{ type: 'transition', scene: { id: 'lieu-b-scene' } }] }] }));
     banc.getState().partirEnVoyage('r1', 'pied');
     drainCascade();
     banc.getState().fenetreFermer('recitDeVoyage');
@@ -309,7 +309,7 @@ describe('péripéties d’auteur — interruption et reprise', () => {
   it('péripétie à 100 % qui mène à une autre scène : le RÉCIT s’affiche AVANT — la transition part à l’acquittement', () => {
     setup(map({
       km: 30,
-      perils: [{ label: 'Brigands sur la route !', chancePct: 100, effects: [{ type: 'transition', scene: { id: 'lieu-b-scene' } }] }],
+      perils: [{ label: 'Brigands sur la route !', chance: 100, effects: [{ type: 'transition', scene: { id: 'lieu-b-scene' } }] }],
     }));
     banc.getState().partirEnVoyage('r1', 'pied');
     drainCascade(); // la péripétie du jour est une étape de la cascade travelDay → la drainer
@@ -343,7 +343,7 @@ describe('péripéties d’auteur — interruption et reprise', () => {
   it('interrompu sur le DERNIER kilomètre (kmDone = km) : la reprise arrive sans rejouer la journée', () => {
     // 12 km à M4 = 3 h → la péripétie tombe le jour de l'arrivée ; la reprise ne doit PAS re-tirer
     // la péripétie (sinon une péripétie à 100 % boucle indéfiniment).
-    setup(map({ perils: [{ label: 'Toujours là !', chancePct: 100, effects: [{ type: 'transition', scene: { id: 'lieu-b-scene' } }] }] }));
+    setup(map({ perils: [{ label: 'Toujours là !', chance: 100, effects: [{ type: 'transition', scene: { id: 'lieu-b-scene' } }] }] }));
     banc.getState().partirEnVoyage('r1', 'pied');
     drainCascade(); // péripétie du jour en cascade → drainer pour l'interruption
     expect(banc.getState().travelPlan?.interrupted).toBe(true);
@@ -371,7 +371,7 @@ describe('péripéties d’auteur — interruption et reprise', () => {
   });
 
   it('péripétie purement narrative (journal) : le voyage continue', () => {
-    setup(map({ perils: [{ label: 'Un colporteur partage la route.', chancePct: 100, effects: [{ type: 'journal', desc: 'Il vend des amulettes.' }] }] }));
+    setup(map({ perils: [{ label: 'Un colporteur partage la route.', chance: 100, effects: [{ type: 'journal', desc: 'Il vend des amulettes.' }] }] }));
     banc.getState().partirEnVoyage('r1', 'pied');
     drainCascade(); // péripétie narrative en cascade travelDay → drainer, puis arrivée
     const st = banc.getState();
@@ -414,7 +414,7 @@ describe('nourriture en voyage (LDB 18 l.337-343)', () => {
 
 describe('récapitulatif de voyage (audit M4) — modale à l’arrivée/interruption', () => {
   it('arrivée : recap « arrived » avec ses journées', () => {
-    setup(map({ perils: [{ label: 'Un colporteur partage la route.', chancePct: 100, effects: [{ type: 'journal', desc: 'Il vend des amulettes.' }] }] }));
+    setup(map({ perils: [{ label: 'Un colporteur partage la route.', chance: 100, effects: [{ type: 'journal', desc: 'Il vend des amulettes.' }] }] }));
     banc.getState().partirEnVoyage('r1', 'pied');
     drainCascade(); // péripétie du jour en cascade travelDay → drainer, puis recap d'arrivée
     const r = banc.getState().travelRecap!;
@@ -436,7 +436,7 @@ describe('récapitulatif de voyage (audit M4) — modale à l’arrivée/interru
   it('interruption par péripétie de transition : recap « interrupted » avec km restants ; la reprise produit SON recap', () => {
     setup(map({
       km: 30,
-      perils: [{ label: 'Brigands sur la route !', chancePct: 100, effects: [{ type: 'transition', scene: { id: 'lieu-b-scene' } }] }],
+      perils: [{ label: 'Brigands sur la route !', chance: 100, effects: [{ type: 'transition', scene: { id: 'lieu-b-scene' } }] }],
     }));
     banc.getState().partirEnVoyage('r1', 'pied');
     drainCascade(); // péripétie du jour en cascade travelDay → drainer pour l'interruption

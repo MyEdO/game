@@ -46,7 +46,7 @@ const ENDURER: Flow = { kind: 'test', test: { characteristic: 'endurance', diffi
 /** Un sort que sa cible oppose par sa Force Mentale (Fauche-démon, LDB 48 l.331). */
 const SORT_OPPOSE = 'sort-oppose-de-test';
 const SORT: NonNullable<LivreDeTest['spells.json']>[number] = {
-  id: SORT_OPPOSE, type: 'spells', label: SORT_OPPOSE, family: 'arcane', ecole: 'Magie des Arcanes', subType: null,
+  id: SORT_OPPOSE, type: 'spells', label: SORT_OPPOSE, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null,
   cn: 0, range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 1 },
   desc: 'Sort de test.', source: { book: 'livre-de-base', page: 1 }, opposed: { characteristic: 'force-mentale' },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: -10 }] } },

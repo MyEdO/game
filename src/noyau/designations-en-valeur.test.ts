@@ -27,7 +27,7 @@ const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 type SortDeTest = NonNullable<LivreDeTest['spells.json']>[number];
 
 const commun: SortDeTest = {
-  id: 'sort-commun', label: 'Sort du premier livre', type: 'spells', ecole: 'Magie des Arcanes', family: 'arcane',
+  id: 'sort-commun', label: 'Sort du premier livre', type: 'spells', ecole: 'Magie des Arcanes', famille: 'arcane',
   subType: null, cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'livre-de-base', page: 238 },
 };
 const exclusif: SortDeTest = { ...commun, id: 'sort-exclusif', label: 'Sort exclusif' };
@@ -257,7 +257,7 @@ it('compose et confirme l’activité locale de l’interlude sous le catalogue 
   const b = catalogueDeTest({ 'activities.json': [autre], 'reglesOptionnelles.json': REGLES_DES_FLUX });
   const heros = combattantDeTest({ id: 'heros-de-l-interlude', kind: 'heros' });
   const interlude: NonNullable<Jeu['interlude']> = {
-    weeks: 2, phase: 'activities', perHero: { [heros.id]: { left: 2, granted: 2, revenueBrass: 0 } },
+    semaines: 2, phase: 'activities', perHero: { [heros.id]: { left: 2, granted: 2, revenueBrass: 0 } },
   };
   const banc = ouvrirLeBanc({ etat: { party: [heros], interlude } });
   expect(reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'activite', heros.id).valeurs)
@@ -316,7 +316,7 @@ it('classe la qualité choisie de l’ouvrage selon le catalogue de la partie', 
     banc.setState({
       catalogue, party: [heros],
       interlude: {
-        weeks: 1, phase: 'activities',
+        semaines: 1, phase: 'activities',
         perHero: { [heros.id]: { left: 3, granted: 3, revenueBrass: 0, composition } },
       },
     });
@@ -336,7 +336,7 @@ it('nomme le Trait psychologique porté et son groupe sous le catalogue de la pa
   const livre = (lettre: string) => catalogueDeTest({
     'groups.json': [{ id: groupe, type: 'groups', label: `Groupe ${lettre}` }],
     'psychology.json': [{
-      id: type, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: `Psychologie ${lettre}`, cibles: ['groupe', 'individu'],
+      id: type, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: `Psychologie ${lettre}`, targets: ['groupe', 'individu'],
       source: { book: 'livre-de-base', page: 1 },
     }],
   });

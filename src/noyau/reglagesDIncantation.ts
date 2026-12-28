@@ -43,14 +43,14 @@ const SUR_SOI = { kind: 'self' } as const;
 
 /** Le Sort `spell` qui s'inscrit sur l'écrit `uid` : son Test et ses contrecoups, sans cible, opposition, durée ni effet. VDM 12 l.79 */
 export const sortInscrit = (spell: SpellData, uid: string): SortJoue => ({
-  ...spell, inscription: uid, effects: undefined, echec: undefined, conditionDeLancement: undefined, uneFois: undefined, opposed: undefined, missile: undefined, breathAttack: undefined, range: SUR_SOI, target: SUR_SOI, duration: null, surincantation: undefined,
+  ...spell, inscription: uid, effects: undefined, echec: undefined, conditionDeLancement: undefined, once: undefined, opposed: undefined, missile: undefined, breathAttack: undefined, range: SUR_SOI, target: SUR_SOI, duration: null, surincantation: undefined,
 });
 
 /** Le Sort de l'incantation `pc` avant les choix de son lanceur : son entrée, au Domaine choisi (`pc.domaine`), ou elle
  *  qui s'inscrit (`sortInscrit`). */
 export function sortARegler(pc: Pick<IncantationEnCours, 'spellId' | 'support' | 'domaine'> | null, cat: Catalogue): SortJoue | undefined {
   const imprime = pc ? entreeDe('spells', pc.spellId, cat) : undefined;
-  const sort: SortJoue | undefined = imprime && pc?.domaine ? { ...imprime, domainId: { id: pc.domaine } as SpellData['domainId'] } : imprime;
+  const sort: SortJoue | undefined = imprime && pc?.domaine ? { ...imprime, domain: { id: pc.domaine } as SpellData['domain'] } : imprime;
   return sort && pc?.support && 'inscription' in pc.support ? sortInscrit(sort, pc.support.uid) : sort;
 }
 

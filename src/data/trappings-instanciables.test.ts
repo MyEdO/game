@@ -51,7 +51,7 @@ const horsDeLaVue = (): string[] => trappings.filter((t) => !idsDeLaVue().includ
 const messages = (r: { success: boolean; error?: { issues: { message: string }[] } }): string => (r.error?.issues ?? []).map((i) => i.message).join('\n');
 const effet = (trappingId: string) => parserSousCatalogue(giveTrappingSchema, { type: 'giveTrapping', objet: { id: trappingId } }, catalogueDuProcessus());
 const op = (trappingId: string) => parserSousCatalogue(gameOpSchema, { op: 'giveTrapping', objet: { id: trappingId } }, catalogueDuProcessus());
-const forme = (id: string) => parserSousCatalogue(gameOpSchema, { op: 'grantWeapon', label: 'Arme', damage: 1, form: { id } }, catalogueDuProcessus());
+const forme = (id: string) => parserSousCatalogue(gameOpSchema, { op: 'grantWeapon', label: 'Arme', damage: 1, objet: { id } }, catalogueDuProcessus());
 
 describe('vue `trappingsInstanciables`', () => {
   it('tout id de la vue s’instancie sans lever', () => {

@@ -70,7 +70,7 @@ describe('un membre de gang à Ubersreik (MyEdO/game#7651)', () => {
     poserLesDes({ charme: 1, divertissement: 1, commandement: 1 });
     const { id } = lui(banc);
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: id, ops: [
-      { op: 'delit', gravite: 'modere', flagrant: true }, { op: 'rangeeDeTable', table: { id: 'justice-du-lieu' }, valeur: 1 },
+      { op: 'delit', gravite: 'modere', flagrant: true }, { op: 'rangeeDeTable', table: { id: 'justice-du-lieu' }, value: 1 },
     ] }], undefined, undefined, { heroId: id });
     draineCascade(banc.getState, 50, poseSansEffet);
     const { avancerLHorloge } = banc.getState();

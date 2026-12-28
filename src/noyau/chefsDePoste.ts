@@ -191,7 +191,7 @@ export function remplacerLesMorts(get: Get, set: Set, debut: number): void {
       const recrues = Math.min(nombre, semaines * Math.max(1, Math.ceil((complet * part * paysDuLieu(get(), lieu).habitants) / 10000)), effectif.milice ? nombreDHommes(effectif, 'milice') : estEnferme(get(), lieu) ? 0 : Infinity);
       if (recrues === 0) continue;
       let reste = recrues;
-      const sansEux = (effectif.milice ?? []).reduce((e, { id, nombre: n }) => {
+      const sansEux = (effectif.milice ?? []).reduce((e, { id, count: n }) => {
         const pris = Math.min(reste, n);
         reste -= pris;
         return avecLesHommes(e, { poste: 'milice', id }, -pris);

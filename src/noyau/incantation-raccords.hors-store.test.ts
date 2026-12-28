@@ -34,8 +34,8 @@ import { incantationEnCours } from './etapeDIncantation';
 type SpellData = EntreeDuDataset<'spells'>;
 
 const epreuve = (id: string, champs: Partial<SpellData>): EntreeVivante<SpellData> => ({
-  id, label: id, type: 'spells', ecole: 'Magie des Arcanes', family: 'arcane', subType: null, cn: 0,
-  range: { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' },
+  id, label: id, type: 'spells', ecole: 'Magie des Arcanes', famille: 'arcane', subType: null, cn: 0,
+  range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' },
   target: { kind: 'count', n: 1 },
   duration: { kind: 'instant' },
   desc: '',
@@ -62,7 +62,7 @@ const FIXTURES = {
   degats: epreuve('epreuve-degats', { cn: 0, missile: false, effects: BLESSURES }),
   sansDegats: epreuve('epreuve-sans-degats', { cn: 0, missile: false, duration: ROUNDS }),
   puissance: epreuve('epreuve-puissance', { cn: 30, missile: false, duration: ROUNDS }),
-  priere: epreuve('epreuve-priere', { cn: 4, missile: false, family: 'beni', duration: ROUNDS }),
+  priere: epreuve('epreuve-priere', { cn: 4, missile: false, famille: 'beni', duration: ROUNDS }),
 } satisfies Record<string, EntreeVivante<SpellData>>;
 
 const original = [...spells];

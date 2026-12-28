@@ -287,7 +287,7 @@ describe('un coup qui ignore le Bonus d’Endurance (ACE 05 l.708 ; LDB 46 l.101
     ['Résistance de la cible', undefined, resistant, nu, DEGATS - 2],
     ['Résistance du prêtre', undefined, nu, resistant, DEGATS],
   ] as const)('Martyr, %s : les Dégâts de la cible, réduits par le prêtre selon le Projectile (LDB 43 l.107 ; LDB 48 l.106, l.399)', (_, domaine, surLaCible, surLePretre, degats) => {
-    const sort = { ...trait(false), domainId: domaine && { id: domaine } } as SpellData;
+    const sort = { ...trait(false), domain: domaine && { id: domaine } } as SpellData;
     const b = monter([corps('l', 7, { id: 'l', kind: 'ennemi', characteristics: { 'force-mentale': 30 } }), garde(surLaCible(corps('v', 8))), surLePretre(pretre())]);
     applyCast(b.getState, b.setState, PASSE, relu(b, 'l'), [relu(b, 'v')], sort, evaluateMissile(relu(b, 'l'), relu(b, 'v'), sort, INCANTATION, undefined, 0, CAT), true, undefined, undefined);
     drainer(b);
@@ -401,7 +401,7 @@ describe('le Martyr, pour tout Dégât (LDB 43 l.107 ; CRB 067 l.288)', () => {
     ['5e', 'la Faim', CAT_5E, 'inflictHunger', recu(10, 2)], ['5e', 'la Soif', CAT_5E, 'inflictThirst', recu(10, 2)],
   ] as const)('%s, %s que l’aventure impose (LDB 18 l.340, l.342 ; CRB 037 l.65-67)', (_coeur, _nom, cat, type, attendu) => {
     const b = monter([garde(corps('v', 8), cat), pretre()], cat);
-    applyEffects(b.getState, b.setState, [{ type, target: 'heros', heroId: 'v', days: 2 }]);
+    applyEffects(b.getState, b.setState, [{ type, target: 'heros', heroId: 'v', jours: 2 }]);
     drainer(b);
     expect([perdues(b, 'pretre'), perdues(b, 'v')]).toEqual([attendu, 0]);
   });
@@ -416,7 +416,7 @@ describe('le Martyr, pour tout Dégât (LDB 43 l.107 ; CRB 067 l.288)', () => {
   it('5e, la Soif d’une cible déjà à 0 Blessure : la perte du prêtre ne compte pas ses jours (CRB 037 l.65)', () => {
     const v = garde(corps('v', 8, { id: 'v', wounds: { ...blessuresDeBase(PB), current: 0 } }), CAT_5E);
     const b = monter([v, pretre()], CAT_5E);
-    applyEffects(b.getState, b.setState, [{ type: 'inflictThirst', target: 'heros', heroId: 'v', days: 2 }]);
+    applyEffects(b.getState, b.setState, [{ type: 'inflictThirst', target: 'heros', heroId: 'v', jours: 2 }]);
     drainer(b);
     expect([perdues(b, 'pretre'), relu(b, 'v').thirst?.joursAvantMort]).toEqual([recu(10, 2), undefined]);
   });
@@ -491,6 +491,6 @@ describe('le Martyr, pour tout Dégât (LDB 43 l.107 ; CRB 067 l.288)', () => {
   });
 
   it('`degats` ne se dit que d’une op qui ignore le Bonus d’Endurance', () => {
-    expect([true, false].map((ignoreTB) => gameOpSchema.safeParse(degats({ ignoreTB, degats: true })).success)).toEqual([true, false]);
+    expect([true, false].map((ignoreTB) => gameOpSchema.safeParse(degats({ ignoreTB, enDegats: true })).success)).toEqual([true, false]);
   });
 });

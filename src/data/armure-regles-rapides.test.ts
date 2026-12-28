@@ -51,7 +51,7 @@ const typeDArmure = (id: Type, couche: number, champs: Partial<TypeDArmure> = {}
   ({ id, type: 'weaponGroups', label: id, kind: 'armour', matiere: id === 'mailles' || id === 'plate' ? 'metal' : 'leather', couche, source: LDB, ...champs }) as TypeDArmure;
 
 const piece = (id: string, type: Type, loc: string, pa: number, qualites: Armure['qualities'] = [], champs: Partial<Armure> = {}): Armure => ({
-  id, type: 'trappings', label: id, accord: 'feminin', categorie: 'armor', subType: { id: type }, enc: 1, loc, pa,
+  id, type: 'trappings', label: id, accord: 'feminin', categorie: 'armor', subType: { id: type }, enc: 1, localisation: loc, pa,
   availability: 'commune', qualities: qualites, price: { gold: 1, silver: 0, brass: 0 }, source: LDB, ...champs,
 });
 
@@ -269,8 +269,8 @@ describe('dotations de carrière couvertes (CRB 018 l.25 ; #4208)', () => {
     const CLASSE = idDeFixtureSousCatalogue('classe', 'classe-de-fixture', undefined, vide);
     const niveau = (level: number, trappings: { id: string }[]) => ({
       id: `${CARRIERE}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source: LDB,
-      career: { id: CARRIERE }, level, skills: [], talents: [], characteristics: [],
-      status: { tier: 'argent', standing: 1 }, trappings,
+      carriere: { id: CARRIERE }, niveau: level, skills: [], talents: [], characteristics: [],
+      statut: { tier: 'argent', standing: 1 }, trappings,
     });
     const cat = catalogueDeTest({
       ...livreDe(C5),

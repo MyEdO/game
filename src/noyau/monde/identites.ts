@@ -44,11 +44,11 @@ export function identitesResolues(s: SourceDIdentites): Identites {
     if (etat.forme.kind !== 'heros' || !etat.forme.identite) continue;
     const couple = s.identitesFigees[etat.id];
     if (!couple) continue;
-    const ligne = etat.forme.identite.lignes.find((l) => l.espece === couple.espece && l.sexe === couple.sexe);
+    const ligne = etat.forme.identite.lignes.find((l) => l.race === couple.espece && l.sex === couple.sexe);
     if (!ligne) continue;
     for (const r of etat.forme.identite.reperes) {
       const v = ligne.valeurs.find((x) => x.repere === r.id);
-      if (v && !table.has(r.fragment)) table.set(r.fragment, v.valeur);
+      if (v && !table.has(r.fragment)) table.set(r.fragment, v.value);
     }
   }
   return table.size ? identitesDe(table) : AUCUNE_IDENTITE;

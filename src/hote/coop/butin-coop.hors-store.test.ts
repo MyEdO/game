@@ -303,7 +303,7 @@ it('en coop, la plaie qui remplace une plaie opérée ne reçoit pas le geste p�
   expect(traumasDuPatient(hote.getState(), a.id).map((p) => p.location)).toEqual(['jambeG']);
 
   applyEffects(hote.getState, hote.setState, [
-    { type: 'inflictTrauma', trauma: { id: 'fracture-tete-majeure' }, location: 'tete', heroId: a.id },
+    { type: 'inflictTrauma', trauma: { id: 'fracture-tete-majeure' }, localisation: 'tete', heroId: a.id },
   ]);
   draineCascade(hote.getState);
   reglerLeSoin(hote, 'acte', 'chirurgie');

@@ -152,8 +152,8 @@ describe('Interlude — flux start/end', () => {
   });
 
   it('Effet d’éditeur interlude : applyEffects ouvre l’interlude', () => {
-    applyEffects(banc.getState, banc.setState, [{ type: 'interlude', weeks: 2 }]);
-    expect(banc.getState().interlude?.weeks).toBe(2);
+    applyEffects(banc.getState, banc.setState, [{ type: 'interlude', semaines: 2 }]);
+    expect(banc.getState().interlude?.semaines).toBe(2);
     expect(banc.getState().screen).toBe('interlude');
   });
 
@@ -167,7 +167,7 @@ describe('Interlude — flux start/end', () => {
 
   it('règle interlude-actif OFF : l’effet interlude est ignoré silencieusement', () => {
     banc.recomposer(catalogueDuBanc({ 'interlude-actif': false }));
-    applyEffects(banc.getState, banc.setState, [{ type: 'interlude', weeks: 2 }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'interlude', semaines: 2 }]);
     expect(banc.getState().interlude).toBeNull();
   });
 

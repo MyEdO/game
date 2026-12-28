@@ -157,7 +157,7 @@ function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (C
     ...reglette('scene/bord/nord', t('ecran.editeur.scene.bord.nord', { v: h }), h, PAS_DE_GRILLE, (v) => sur({ dimensions: { w, h: v, decalage: { x: 0, y: v - h } } })),
     ...reglette('scene/bord/sud', t('ecran.editeur.scene.bord.sud', { v: h }), h, PAS_DE_GRILLE, (v) => sur({ dimensions: { w, h: v } })),
     ...couverture(s, 'scene/couvre', scene.couvre, (couvre) => scalaire({ couvre })),
-    ...listeDIds('scene/groupes', 'scene.groupes', scene.groups, new Map(groupesDuLieu(s.catalogue).map((g) => [String(g.valeur), g.libelle])), (groups) => scalaire({ groups })),
+    ...listeDIds('scene/groupes', 'scene.groupes', scene.groupes, new Map(groupesDuLieu(s.catalogue).map((g) => [String(g.valeur), g.libelle])), (groupes) => scalaire({ groupes })),
     choix('scene/ambiance', t('ecran.editeur.scene.ambiance'), AMBIANCES.map((a) => boutonDEdition(`scene/ambiance/${a}`, t(`ecran.editeur.scene.ambiance.${a}`), scalaire({ ambiance: a }), (scene.ambiance ?? 'exterieur') === a))),
     ...reglette('scene/echelle', t('ecran.editeur.scene.echelle', { v: echelle }), echelle, PAS_D_ECHELLE, (v) => scalaire({ metresPerTile: v })),
     choix('scene/deplacement', t('ecran.editeur.scene.deplacement'), [
@@ -182,7 +182,7 @@ function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (C
     ], 'liste'),
     choix('scene/integrite', t('ecran.editeur.scene.integrite'), [
       boutonDEdition('scene/integrite/aucune', nonDit, scalaire({ integrite: null }), scene.integrite === undefined),
-      ...integritesDeLieu(s.catalogue, scene.integrite).map(({ integrite, palier, tenu }) => boutonDEdition(`scene/integrite/${integrite.regle.id}/${palier.id}`, palier.label, scalaire({ integrite }), tenu)),
+      ...integritesDeLieu(s.catalogue, scene.integrite).map(({ integrite, palier, tenu }) => boutonDEdition(`scene/integrite/${integrite.rule.id}/${palier.id}`, palier.label, scalaire({ integrite }), tenu)),
     ], 'liste'),
     ...effondrementDeLaScene(scene),
     ...musiqueDeLaScene(scene),
@@ -205,7 +205,7 @@ function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (C
     ...reglette('scene/toiture/pente', t('ecran.editeur.toiture.pente', { v: toit.pitchDeg }), toit.pitchDeg, PAS_DE_PENTE, (v) => sur({ toiture: { pitchDeg: v } })),
     ...reglette('scene/toiture/comble', t('ecran.editeur.toiture.comble', { v: toit.riseMaxStoreys }), toit.riseMaxStoreys, PAS_D_ETAGE, (v) => sur({ toiture: { riseMaxStoreys: v } })),
     choix('scene/repos', t('ecran.editeur.scene.repos'), LIEUX.map((l) => boutonDEdition(`scene/repos/${l}`, t(`ecran.editeur.zone.lieu.${l}`), sur({ repos: { lieux: { [l]: !repos[l] } } }), !!repos[l]))),
-    choix('scene/repos/qualite', t('ecran.editeur.zone.qualite'), QUALITES_DE_REPOS.map(([q, libelle]) => boutonDEdition(`scene/repos/qualite/${q}`, libelle, sur({ repos: { qualite: q } }), (repos.quality ?? 'normale') === q))),
+    choix('scene/repos/qualite', t('ecran.editeur.zone.qualite'), QUALITES_DE_REPOS.map(([q, libelle]) => boutonDEdition(`scene/repos/qualite/${q}`, libelle, sur({ repos: { qualite: q } }), (repos.qualiteDuRepos ?? 'normale') === q))),
     ...(aubergeDeScene ? boutonsDesCouchages('scene/repos', couchagesAuChoix(aubergeDeScene, s.catalogue), (couchage) => sur({ repos: { couchage } })) : []),
     ...(scene.rest?.couchages === undefined ? [] : [boutonDEdition('scene/repos/couchages/retirer', t('ecran.editeur.couchage.retirerDeclarees'), sur({ repos: { couchages: null } }))]),
     ...(Object.keys(scene.flags).length ? [

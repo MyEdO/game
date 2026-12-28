@@ -84,13 +84,13 @@ export const issueDAffaireSchema = structureDuDomaine(nommerChamps(z.strictObjec
   label: z.string().min(1),
   themes: themesPesesSchema.optional(),
   coute: z.number().positive().optional(),
-  effets: effetsDIssueSchema.optional(),
+  effects: effetsDIssueSchema.optional(),
 }), {
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
   label: { label: 'Décision', texte: { regime: 'designation' } },
   themes: { label: 'Ce qu’elle sert ou dessert' },
   coute: { label: 'Coûte à la ville', hint: 'En semaines de recettes' },
-  effets: { label: 'Effets sur le lieu' },
+  effects: { label: 'Effets sur le lieu' },
 }), D_UNE_AFFAIRE);
 
 export const issuesDAffaireSchema = listeCle(issueDAffaireSchema, 'id', { min: { taille: 2, message: 'Une affaire se tranche entre deux issues au moins.' } });

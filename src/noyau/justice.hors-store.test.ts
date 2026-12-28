@@ -61,8 +61,8 @@ const [POSTE, PRISON] = ['guerite-de-fixture', 'bagne-de-fixture'];
 const [LARRONS, GARDE] = ['larrons-de-fixture', 'garde-de-fixture'].map(factionDeTest);
 const [DELITS, ARRESTATION] = ['delits-de-fixture', 'arrestation-de-fixture'];
 /** Les gestes de la justice sur `heros` : le délit tiré, l'arrestation. */
-const delitDe = (heros: string) => ({ heros, op: { op: 'tirageCommun', table: { id: DELITS }, cible: 'heros' } }) as never;
-const arrestationDe = (heros: string) => ({ heros, op: { op: 'rangeeDeTable', table: { id: ARRESTATION }, valeur: 1 } }) as never;
+const delitDe = (heros: string) => ({ heros, op: { op: 'tirageCommun', table: { id: DELITS }, target: 'heros' } }) as never;
+const arrestationDe = (heros: string) => ({ heros, op: { op: 'rangeeDeTable', table: { id: ARRESTATION }, value: 1 } }) as never;
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const LIVRE = {
   'lieux-services.json': [

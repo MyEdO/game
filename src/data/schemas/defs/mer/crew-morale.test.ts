@@ -6,16 +6,16 @@ import { schema } from './crew-morale';
 
 const source = { book: 'livre-du-moral-de-test', page: 1 };
 const jauge = (id: string, plus: object = {}) => ({
-  id, type: 'jauges', label: id, porteur: 'navire', base: 0, facteurs: [{ id: 'solde-de-test', label: 'Solde de test', effect: { sign: 1, dice: { n: 1, sides: 10 } }, source }], source, ...plus,
+  id, type: 'jauges', label: id, porteur: 'navire', base: 0, facteurs: [{ id: 'solde-de-test', label: 'Solde de test', effet: { sign: 1, dice: { n: 1, sides: 10 } }, source }], source, ...plus,
 });
 const cat = catalogueDeTest({
-  'books.json': [{ id: source.book, type: 'books', label: 'Livre du Moral de test', abbr: 'LMT', language: null, folder: null }],
+  'books.json': [{ id: source.book, type: 'books', label: 'Livre du Moral de test', abbr: 'LMT', langue: null, folder: null }],
   'jauges.json': [jauge('moral-de-test', { cadence: { semaines: 1 } }), jauge('jauge-sans-cadence')] as unknown as LivreDeTest['jauges.json'],
   'creatures.json': [{ id: 'officier-de-test', type: 'creatures', label: 'Officier de test' }] as unknown as LivreDeTest['creatures.json'],
 });
 const document = {
   id: 'moral-de-test', type: 'crew-morale', label: 'Moral de test', source, jauge: { id: 'moral-de-test' },
-  paies: [{ facteur: { id: 'solde-de-test' }, mul: 1, recommandee: true }],
+  paies: [{ facteur: { id: 'solde-de-test' }, foisLaSolde: 1, recommandee: true }],
   circonstances: [{ fait: 'maladie', facteur: { id: 'solde-de-test' } }],
   encadrement: { officier: { id: 'officier-de-test' }, paliers: [{ min: null, max: 10, facteur: { id: 'solde-de-test' } }, { min: 11, max: null }] },
 };
@@ -28,7 +28,7 @@ describe('crew-morale.json — le bord et la jauge du Moral', () => {
   });
 
   it('refuse une paie ou un constat dont le facteur n’est pas de la jauge', () => {
-    expect(fautes({ paies: [{ facteur: { id: 'inconnu' }, mul: 1 }] })).toEqual(['paies.0.facteur.id']);
+    expect(fautes({ paies: [{ facteur: { id: 'inconnu' }, foisLaSolde: 1 }] })).toEqual(['paies.0.facteur.id']);
     expect(fautes({ circonstances: [{ fait: 'maladie', facteur: { id: 'inconnu' } }] })).toEqual(['circonstances.0.facteur.id']);
   });
 

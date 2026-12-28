@@ -4,7 +4,7 @@
     "type": "materials",
     "label": "Chêne",
     "domain": "prop",
-    "color": "#5b3a22",
+    "couleur": "#5b3a22",
     "roughness": 0.82,
     "metalness": 0
   },
@@ -13,7 +13,7 @@
     "type": "materials",
     "label": "Noyer ciré",
     "domain": "prop",
-    "color": "#6e4a2c",
+    "couleur": "#6e4a2c",
     "roughness": 0.55,
     "metalness": 0
   },
@@ -22,7 +22,7 @@
     "type": "materials",
     "label": "Bois blond",
     "domain": "prop",
-    "color": "#a8845a",
+    "couleur": "#a8845a",
     "roughness": 0.8,
     "metalness": 0
   },
@@ -31,7 +31,7 @@
     "type": "materials",
     "label": "Pierre d'âtre",
     "domain": "prop",
-    "color": "#6b665e",
+    "couleur": "#6b665e",
     "roughness": 0.94,
     "metalness": 0
   },
@@ -40,7 +40,7 @@
     "type": "materials",
     "label": "Fer noirci",
     "domain": "prop",
-    "color": "#2e2f33",
+    "couleur": "#2e2f33",
     "roughness": 0.52,
     "metalness": 0.85
   },
@@ -49,7 +49,7 @@
     "type": "materials",
     "label": "Braises",
     "domain": "prop",
-    "color": "#8c3416",
+    "couleur": "#8c3416",
     "roughness": 0.7,
     "metalness": 0
   },
@@ -58,7 +58,7 @@
     "type": "materials",
     "label": "Ardoise",
     "domain": "prop",
-    "color": "#3d4852",
+    "couleur": "#3d4852",
     "roughness": 0.72,
     "metalness": 0
   },
@@ -67,7 +67,7 @@
     "type": "materials",
     "label": "Toile rouge",
     "domain": "prop",
-    "color": "#a8423a",
+    "couleur": "#a8423a",
     "roughness": 0.95,
     "metalness": 0
   },
@@ -76,7 +76,7 @@
     "type": "materials",
     "label": "Laiton doré",
     "domain": "prop",
-    "color": "#a8801f",
+    "couleur": "#a8801f",
     "roughness": 0.42,
     "metalness": 0.6
   },
@@ -85,7 +85,7 @@
     "type": "materials",
     "label": "Albâtre",
     "domain": "prop",
-    "color": "#c2b79a",
+    "couleur": "#c2b79a",
     "roughness": 0.58,
     "metalness": 0
   },
@@ -94,7 +94,7 @@
     "type": "materials",
     "label": "Grès blond",
     "domain": "prop",
-    "color": "#c5a878",
+    "couleur": "#c5a878",
     "roughness": 0.92,
     "metalness": 0
   },
@@ -103,7 +103,7 @@
     "type": "materials",
     "label": "Feuillage",
     "domain": "prop",
-    "color": "#3f6b34",
+    "couleur": "#3f6b34",
     "roughness": 0.9,
     "metalness": 0
   },
@@ -112,7 +112,7 @@
     "type": "materials",
     "label": "Bois mort",
     "domain": "prop",
-    "color": "#6b5d4c",
+    "couleur": "#6b5d4c",
     "roughness": 0.9,
     "metalness": 0
   },
@@ -121,7 +121,7 @@
     "type": "materials",
     "label": "Os",
     "domain": "prop",
-    "color": "#d6cbb0",
+    "couleur": "#d6cbb0",
     "roughness": 0.7,
     "metalness": 0
   },
@@ -130,7 +130,7 @@
     "type": "materials",
     "label": "Sang",
     "domain": "prop",
-    "color": "#5e1010",
+    "couleur": "#5e1010",
     "roughness": 0.35,
     "metalness": 0
   },
@@ -139,7 +139,7 @@
     "type": "materials",
     "label": "Eau",
     "domain": "prop",
-    "color": "#2f4a57",
+    "couleur": "#2f4a57",
     "roughness": 0.15,
     "metalness": 0
   },
@@ -148,7 +148,7 @@
     "type": "materials",
     "label": "Paille",
     "domain": "prop",
-    "color": "#b89a4a",
+    "couleur": "#b89a4a",
     "roughness": 0.95,
     "metalness": 0
   },
@@ -157,7 +157,7 @@
     "type": "materials",
     "label": "Toile écrue",
     "domain": "prop",
-    "color": "#cbbd94",
+    "couleur": "#cbbd94",
     "roughness": 0.95,
     "metalness": 0
   },
@@ -166,7 +166,7 @@
     "type": "materials",
     "label": "Toile de jute",
     "domain": "prop",
-    "color": "#d6b280",
+    "couleur": "#d6b280",
     "roughness": 0.95,
     "metalness": 0
   },
@@ -175,7 +175,7 @@
     "type": "materials",
     "label": "Toile orange",
     "domain": "prop",
-    "color": "#c46a2c",
+    "couleur": "#c46a2c",
     "roughness": 0.95,
     "metalness": 0
   },
@@ -184,7 +184,7 @@
     "type": "materials",
     "label": "Toile bleu-vert",
     "domain": "prop",
-    "color": "#3f726c",
+    "couleur": "#3f726c",
     "roughness": 0.95,
     "metalness": 0
   },
@@ -193,7 +193,7 @@
     "type": "materials",
     "label": "Toile bleue",
     "domain": "prop",
-    "color": "#2c477c",
+    "couleur": "#2c477c",
     "roughness": 0.95,
     "metalness": 0
   },
@@ -202,7 +202,7 @@
     "type": "materials",
     "label": "Toile écarlate",
     "domain": "prop",
-    "color": "#8e1f1c",
+    "couleur": "#8e1f1c",
     "roughness": 0.95,
     "metalness": 0
   },
@@ -211,7 +211,7 @@
     "type": "materials",
     "label": "Toile du Chaos",
     "domain": "prop",
-    "color": "#3e1b3f",
+    "couleur": "#3e1b3f",
     "roughness": 0.9,
     "metalness": 0
   },
@@ -220,7 +220,7 @@
     "type": "materials",
     "label": "Pierre noire du Chaos",
     "domain": "prop",
-    "color": "#2f2632",
+    "couleur": "#2f2632",
     "roughness": 0.8,
     "metalness": 0
   },
@@ -229,7 +229,7 @@
     "type": "materials",
     "label": "Rune ardente",
     "domain": "prop",
-    "color": "#a8326a",
+    "couleur": "#a8326a",
     "roughness": 0.5,
     "metalness": 0
   },
@@ -238,7 +238,7 @@
     "type": "materials",
     "label": "Ombre d’ouverture",
     "domain": "prop",
-    "color": "#14110e",
+    "couleur": "#14110e",
     "roughness": 1,
     "metalness": 0
   },
@@ -247,7 +247,7 @@
     "type": "materials",
     "label": "Terre battue",
     "domain": "prop",
-    "color": "#5a4630",
+    "couleur": "#5a4630",
     "roughness": 0.97,
     "metalness": 0
   },
@@ -256,7 +256,7 @@
     "type": "materials",
     "label": "Roseau",
     "domain": "prop",
-    "color": "#7c7a3c",
+    "couleur": "#7c7a3c",
     "roughness": 0.9,
     "metalness": 0
   },
@@ -265,7 +265,7 @@
     "type": "materials",
     "label": "Soie d’araignée",
     "domain": "prop",
-    "color": "#d9d6cb",
+    "couleur": "#d9d6cb",
     "roughness": 0.8,
     "metalness": 0
   },
@@ -274,7 +274,7 @@
     "type": "materials",
     "label": "Écaille",
     "domain": "prop",
-    "color": "#4c6a44",
+    "couleur": "#4c6a44",
     "roughness": 0.45,
     "metalness": 0.1
   },
@@ -283,7 +283,7 @@
     "type": "materials",
     "label": "Chapeau de champignon",
     "domain": "prop",
-    "color": "#9c2f22",
+    "couleur": "#9c2f22",
     "roughness": 0.7,
     "metalness": 0
   },
@@ -292,7 +292,7 @@
     "type": "materials",
     "label": "Drap terne",
     "domain": "prop",
-    "color": "#57503f",
+    "couleur": "#57503f",
     "roughness": 0.95,
     "metalness": 0
   },
@@ -301,7 +301,7 @@
     "type": "materials",
     "label": "Peau morte",
     "domain": "prop",
-    "color": "#6e5442",
+    "couleur": "#6e5442",
     "roughness": 0.85,
     "metalness": 0
   },
@@ -310,7 +310,7 @@
     "type": "materials",
     "label": "Corde",
     "domain": "prop",
-    "color": "#8e7650",
+    "couleur": "#8e7650",
     "roughness": 0.95,
     "metalness": 0
   },
@@ -319,7 +319,7 @@
     "type": "materials",
     "label": "Cuir",
     "domain": "prop",
-    "color": "#6a4128",
+    "couleur": "#6a4128",
     "roughness": 0.75,
     "metalness": 0
   },
@@ -328,7 +328,7 @@
     "type": "materials",
     "label": "Laine",
     "domain": "prop",
-    "color": "#8a8272",
+    "couleur": "#8a8272",
     "roughness": 0.95,
     "metalness": 0
   },
@@ -337,7 +337,7 @@
     "type": "materials",
     "label": "Fourrure",
     "domain": "prop",
-    "color": "#6b5a48",
+    "couleur": "#6b5a48",
     "roughness": 1,
     "metalness": 0
   },
@@ -346,7 +346,7 @@
     "type": "materials",
     "label": "Pelage blanc",
     "domain": "prop",
-    "color": "#e2dccd",
+    "couleur": "#e2dccd",
     "roughness": 1,
     "metalness": 0
   },
@@ -355,7 +355,7 @@
     "type": "materials",
     "label": "Acier battu",
     "domain": "prop",
-    "color": "#8b9096",
+    "couleur": "#8b9096",
     "roughness": 0.45,
     "metalness": 0.4
   },
@@ -364,7 +364,7 @@
     "type": "materials",
     "label": "Argenterie",
     "domain": "prop",
-    "color": "#c4c8cc",
+    "couleur": "#c4c8cc",
     "roughness": 0.28,
     "metalness": 0.8
   },
@@ -373,7 +373,7 @@
     "type": "materials",
     "label": "Mailles",
     "domain": "prop",
-    "color": "#6f7377",
+    "couleur": "#6f7377",
     "roughness": 0.5,
     "metalness": 0.4
   },
@@ -382,7 +382,7 @@
     "type": "materials",
     "label": "Verre",
     "domain": "prop",
-    "color": "#b9d0d3",
+    "couleur": "#b9d0d3",
     "roughness": 0.1,
     "metalness": 0,
     "opacity": 0.16
@@ -392,7 +392,7 @@
     "type": "materials",
     "label": "Verre opaque",
     "domain": "prop",
-    "color": "#4a5a63",
+    "couleur": "#4a5a63",
     "roughness": 0.1,
     "metalness": 0.5
   },
@@ -401,7 +401,7 @@
     "type": "materials",
     "label": "Verre de bouteille vert",
     "domain": "prop",
-    "color": "#31583c",
+    "couleur": "#31583c",
     "roughness": 0.21,
     "metalness": 0.08
   },
@@ -410,7 +410,7 @@
     "type": "materials",
     "label": "Verre de bouteille ambré",
     "domain": "prop",
-    "color": "#91531d",
+    "couleur": "#91531d",
     "roughness": 0.21,
     "metalness": 0.08
   },
@@ -419,7 +419,7 @@
     "type": "materials",
     "label": "Papier",
     "domain": "prop",
-    "color": "#ddd3b8",
+    "couleur": "#ddd3b8",
     "roughness": 0.9,
     "metalness": 0
   },
@@ -428,7 +428,7 @@
     "type": "materials",
     "label": "Cire",
     "domain": "prop",
-    "color": "#e0d2a8",
+    "couleur": "#e0d2a8",
     "roughness": 0.4,
     "metalness": 0
   },
@@ -437,7 +437,7 @@
     "type": "materials",
     "label": "Cire ambrée",
     "domain": "prop",
-    "color": "#cfb986",
+    "couleur": "#cfb986",
     "roughness": 0.85,
     "metalness": 0
   },
@@ -446,7 +446,7 @@
     "type": "materials",
     "label": "Cire à cacheter",
     "domain": "prop",
-    "color": "#8c1f1c",
+    "couleur": "#8c1f1c",
     "roughness": 0.35,
     "metalness": 0
   },
@@ -455,7 +455,7 @@
     "type": "materials",
     "label": "Encre noire",
     "domain": "prop",
-    "color": "#1a140e",
+    "couleur": "#1a140e",
     "roughness": 0.8,
     "metalness": 0
   },
@@ -464,7 +464,7 @@
     "type": "materials",
     "label": "Brique",
     "domain": "prop",
-    "color": "#5a3a2c",
+    "couleur": "#5a3a2c",
     "roughness": 0.93,
     "metalness": 0
   },
@@ -473,7 +473,7 @@
     "type": "materials",
     "label": "Croûte de pain",
     "domain": "prop",
-    "color": "#8a5628",
+    "couleur": "#8a5628",
     "roughness": 0.88,
     "metalness": 0
   },
@@ -482,7 +482,7 @@
     "type": "materials",
     "label": "Terre cuite",
     "domain": "prop",
-    "color": "#a4583a",
+    "couleur": "#a4583a",
     "roughness": 0.85,
     "metalness": 0
   },
@@ -491,7 +491,7 @@
     "type": "materials",
     "label": "Chitine",
     "domain": "prop",
-    "color": "#1d1a17",
+    "couleur": "#1d1a17",
     "roughness": 0.35,
     "metalness": 0
   },
@@ -500,7 +500,7 @@
     "type": "materials",
     "label": "Pétale",
     "domain": "prop",
-    "color": "#ead9dc",
+    "couleur": "#ead9dc",
     "roughness": 0.6,
     "metalness": 0
   },
@@ -509,7 +509,7 @@
     "type": "materials",
     "label": "Pétale rouge",
     "domain": "prop",
-    "color": "#c0271d",
+    "couleur": "#c0271d",
     "roughness": 0.6,
     "metalness": 0
   },
@@ -518,7 +518,7 @@
     "type": "materials",
     "label": "Pétale jaune",
     "domain": "prop",
-    "color": "#eba51c",
+    "couleur": "#eba51c",
     "roughness": 0.6,
     "metalness": 0
   },
@@ -527,7 +527,7 @@
     "type": "materials",
     "label": "Pétale bleu",
     "domain": "prop",
-    "color": "#3b5fc4",
+    "couleur": "#3b5fc4",
     "roughness": 0.6,
     "metalness": 0
   },
@@ -536,7 +536,7 @@
     "type": "materials",
     "label": "Pétale violet",
     "domain": "prop",
-    "color": "#7d5bb5",
+    "couleur": "#7d5bb5",
     "roughness": 0.6,
     "metalness": 0
   },
@@ -545,7 +545,7 @@
     "type": "materials",
     "label": "Pétale rose",
     "domain": "prop",
-    "color": "#dd7f97",
+    "couleur": "#dd7f97",
     "roughness": 0.6,
     "metalness": 0
   },
@@ -554,7 +554,7 @@
     "type": "materials",
     "label": "Pigment bleu passé",
     "domain": "prop",
-    "color": "#a3b3a8",
+    "couleur": "#a3b3a8",
     "roughness": 0.85,
     "metalness": 0
   },
@@ -563,7 +563,7 @@
     "type": "materials",
     "label": "Pigment d’or passé",
     "domain": "prop",
-    "color": "#d8bd78",
+    "couleur": "#d8bd78",
     "roughness": 0.85,
     "metalness": 0
   },
@@ -572,7 +572,7 @@
     "type": "materials",
     "label": "Pigment vert passé",
     "domain": "prop",
-    "color": "#a2a373",
+    "couleur": "#a2a373",
     "roughness": 0.85,
     "metalness": 0
   },
@@ -581,7 +581,7 @@
     "type": "materials",
     "label": "Pigment gris passé",
     "domain": "prop",
-    "color": "#a0a08c",
+    "couleur": "#a0a08c",
     "roughness": 0.85,
     "metalness": 0
   },
@@ -590,7 +590,7 @@
     "type": "materials",
     "label": "Pigment de suie passé",
     "domain": "prop",
-    "color": "#6f6a5a",
+    "couleur": "#6f6a5a",
     "roughness": 0.85,
     "metalness": 0
   },
@@ -599,7 +599,7 @@
     "type": "materials",
     "label": "Pigment rouille passé",
     "domain": "prop",
-    "color": "#ad6b48",
+    "couleur": "#ad6b48",
     "roughness": 0.85,
     "metalness": 0
   },
@@ -608,7 +608,7 @@
     "type": "materials",
     "label": "Pigment brun passé",
     "domain": "prop",
-    "color": "#8b6f4b",
+    "couleur": "#8b6f4b",
     "roughness": 0.85,
     "metalness": 0
   },
@@ -617,7 +617,7 @@
     "type": "materials",
     "label": "Bois blanchi",
     "domain": "prop",
-    "color": "#e0cd9f",
+    "couleur": "#e0cd9f",
     "roughness": 0.85,
     "metalness": 0
   },
@@ -626,7 +626,7 @@
     "type": "materials",
     "label": "Bois grisé",
     "domain": "prop",
-    "color": "#988f7c",
+    "couleur": "#988f7c",
     "roughness": 0.85,
     "metalness": 0
   },
@@ -635,7 +635,7 @@
     "type": "materials",
     "label": "Toile peinte",
     "domain": "prop",
-    "color": "#8ea39b",
+    "couleur": "#8ea39b",
     "roughness": 0.85,
     "metalness": 0
   },
@@ -644,7 +644,7 @@
     "type": "materials",
     "label": "Crin",
     "domain": "prop",
-    "color": "#2a2420",
+    "couleur": "#2a2420",
     "roughness": 0.7,
     "metalness": 0
   },
@@ -653,7 +653,7 @@
     "type": "materials",
     "label": "Corne",
     "domain": "prop",
-    "color": "#3b332b",
+    "couleur": "#3b332b",
     "roughness": 0.5,
     "metalness": 0
   },
@@ -662,7 +662,7 @@
     "type": "materials",
     "label": "Chevelure",
     "domain": "prop",
-    "color": "#3a2c20",
+    "couleur": "#3a2c20",
     "roughness": 0.8,
     "metalness": 0
   },
@@ -671,7 +671,7 @@
     "type": "materials",
     "label": "Chair de champignon",
     "domain": "prop",
-    "color": "#d9cfb6",
+    "couleur": "#d9cfb6",
     "roughness": 0.75,
     "metalness": 0
   },
@@ -680,7 +680,7 @@
     "type": "materials",
     "label": "Massette",
     "domain": "prop",
-    "color": "#4a3524",
+    "couleur": "#4a3524",
     "roughness": 0.95,
     "metalness": 0
   },
@@ -689,7 +689,7 @@
     "type": "materials",
     "label": "Écorce",
     "domain": "prop",
-    "color": "#6b5d4c",
+    "couleur": "#6b5d4c",
     "roughness": 0.9,
     "metalness": 0
   },
@@ -698,7 +698,7 @@
     "type": "materials",
     "label": "Écorce de hêtre",
     "domain": "prop",
-    "color": "#8a8272",
+    "couleur": "#8a8272",
     "roughness": 0.9,
     "metalness": 0
   },
@@ -707,7 +707,7 @@
     "type": "materials",
     "label": "Écorce de pin",
     "domain": "prop",
-    "color": "#7a4a30",
+    "couleur": "#7a4a30",
     "roughness": 0.9,
     "metalness": 0
   },
@@ -716,7 +716,7 @@
     "type": "materials",
     "label": "Cuivre",
     "domain": "prop",
-    "color": "#b0623a",
+    "couleur": "#b0623a",
     "roughness": 0.4,
     "metalness": 0.7
   },
@@ -725,7 +725,7 @@
     "type": "materials",
     "label": "Bronze antique",
     "domain": "prop",
-    "color": "#938265",
+    "couleur": "#938265",
     "roughness": 0.6,
     "metalness": 0.4
   },
@@ -734,7 +734,7 @@
     "type": "materials",
     "label": "Bronze poli",
     "domain": "prop",
-    "color": "#b8a478",
+    "couleur": "#b8a478",
     "roughness": 0.5,
     "metalness": 0.4
   },
@@ -743,7 +743,7 @@
     "type": "materials",
     "label": "Bronze",
     "domain": "prop",
-    "color": "#8a6a34",
+    "couleur": "#8a6a34",
     "roughness": 0.45,
     "metalness": 0.7
   },
@@ -752,7 +752,7 @@
     "type": "materials",
     "label": "Or",
     "domain": "prop",
-    "color": "#d4a62a",
+    "couleur": "#d4a62a",
     "roughness": 0.3,
     "metalness": 0.8
   },
@@ -761,7 +761,7 @@
     "type": "materials",
     "label": "Plume",
     "domain": "prop",
-    "color": "#cfc8b8",
+    "couleur": "#cfc8b8",
     "roughness": 0.85,
     "metalness": 0
   },
@@ -770,7 +770,7 @@
     "type": "materials",
     "label": "Osier",
     "domain": "prop",
-    "color": "#a8824e",
+    "couleur": "#a8824e",
     "roughness": 0.9,
     "metalness": 0
   },
@@ -779,7 +779,7 @@
     "type": "materials",
     "label": "Émail",
     "domain": "prop",
-    "color": "#23508c",
+    "couleur": "#23508c",
     "roughness": 0.15,
     "metalness": 0
   },
@@ -788,7 +788,7 @@
     "type": "materials",
     "label": "Velours",
     "domain": "prop",
-    "color": "#6e1f2e",
+    "couleur": "#6e1f2e",
     "roughness": 1,
     "metalness": 0
   },
@@ -797,7 +797,7 @@
     "type": "materials",
     "label": "Fer rouillé",
     "domain": "prop",
-    "color": "#8a8580",
+    "couleur": "#8a8580",
     "roughness": 0.6,
     "metalness": 0.5
   },
@@ -806,7 +806,7 @@
     "type": "materials",
     "label": "Cuir usé",
     "domain": "prop",
-    "color": "#73513a",
+    "couleur": "#73513a",
     "roughness": 0.85,
     "metalness": 0
   },
@@ -815,7 +815,7 @@
     "type": "materials",
     "label": "Malepierre",
     "domain": "prop",
-    "color": "#3fa83c",
+    "couleur": "#3fa83c",
     "roughness": 0.2,
     "metalness": 0,
     "opacity": 0.85
@@ -979,699 +979,699 @@
     "type": "materials",
     "label": "Peau pâle",
     "domain": "couleur",
-    "color": "#e8c4a8"
+    "couleur": "#e8c4a8"
   },
   {
     "id": "peau-claire",
     "type": "materials",
     "label": "Peau claire",
     "domain": "couleur",
-    "color": "#d9a98a"
+    "couleur": "#d9a98a"
   },
   {
     "id": "peau-mate",
     "type": "materials",
     "label": "Peau mate",
     "domain": "couleur",
-    "color": "#c08a64"
+    "couleur": "#c08a64"
   },
   {
     "id": "peau-halee",
     "type": "materials",
     "label": "Peau hâlée",
     "domain": "couleur",
-    "color": "#a8704e"
+    "couleur": "#a8704e"
   },
   {
     "id": "peau-brune",
     "type": "materials",
     "label": "Peau brune",
     "domain": "couleur",
-    "color": "#7d4e34"
+    "couleur": "#7d4e34"
   },
   {
     "id": "peau-ebene",
     "type": "materials",
     "label": "Peau ébène",
     "domain": "couleur",
-    "color": "#4a2e20"
+    "couleur": "#4a2e20"
   },
   {
     "id": "peau-verte-sombre",
     "type": "materials",
     "label": "Peau verte sombre",
     "domain": "couleur",
-    "color": "#4b5e24"
+    "couleur": "#4b5e24"
   },
   {
     "id": "peau-vert-jaune",
     "type": "materials",
     "label": "Peau vert-jaune",
     "domain": "couleur",
-    "color": "#6b7a2c"
+    "couleur": "#6b7a2c"
   },
   {
     "id": "peau-ecorce-blafarde",
     "type": "materials",
     "label": "Écorce blafarde",
     "domain": "couleur",
-    "color": "#b0a890"
+    "couleur": "#b0a890"
   },
   {
     "id": "peau-rouge-sang",
     "type": "materials",
     "label": "Peau rouge sang",
     "domain": "couleur",
-    "color": "#b8322a"
+    "couleur": "#b8322a"
   },
   {
     "id": "peau-olive-terne",
     "type": "materials",
     "label": "Peau olive terne",
     "domain": "couleur",
-    "color": "#a89a6a"
+    "couleur": "#a89a6a"
   },
   {
     "id": "ecailles-bleues",
     "type": "materials",
     "label": "Écailles bleues",
     "domain": "couleur",
-    "color": "#3f7fa8"
+    "couleur": "#3f7fa8"
   },
   {
     "id": "ecailles-turquoise",
     "type": "materials",
     "label": "Écailles turquoise",
     "domain": "couleur",
-    "color": "#3fa0b0"
+    "couleur": "#3fa0b0"
   },
   {
     "id": "ecailles-vertes",
     "type": "materials",
     "label": "Écailles vertes",
     "domain": "couleur",
-    "color": "#6fa05a"
+    "couleur": "#6fa05a"
   },
   {
     "id": "peau-brun-fauve",
     "type": "materials",
     "label": "Peau brun fauve",
     "domain": "couleur",
-    "color": "#6e4630"
+    "couleur": "#6e4630"
   },
   {
     "id": "peau-vert-vif",
     "type": "materials",
     "label": "Peau vert vif",
     "domain": "couleur",
-    "color": "#86a03a"
+    "couleur": "#86a03a"
   },
   {
     "id": "peau-vert-de-gris",
     "type": "materials",
     "label": "Peau vert-de-gris",
     "domain": "couleur",
-    "color": "#6f8a5a"
+    "couleur": "#6f8a5a"
   },
   {
     "id": "peau-cireuse",
     "type": "materials",
     "label": "Peau cireuse",
     "domain": "couleur",
-    "color": "#9aa07a"
+    "couleur": "#9aa07a"
   },
   {
     "id": "peau-cadaverique",
     "type": "materials",
     "label": "Peau cadavérique",
     "domain": "couleur",
-    "color": "#93a8aa"
+    "couleur": "#93a8aa"
   },
   {
     "id": "peau-livide",
     "type": "materials",
     "label": "Peau livide",
     "domain": "couleur",
-    "color": "#dcd6cc"
+    "couleur": "#dcd6cc"
   },
   {
     "id": "os-blanchi",
     "type": "materials",
     "label": "Os blanchi",
     "domain": "couleur",
-    "color": "#e6dfc6"
+    "couleur": "#e6dfc6"
   },
   {
     "id": "cheveux-blonds",
     "type": "materials",
     "label": "Cheveux blonds",
     "domain": "couleur",
-    "color": "#c9a45c"
+    "couleur": "#c9a45c"
   },
   {
     "id": "cheveux-chatains",
     "type": "materials",
     "label": "Cheveux châtains",
     "domain": "couleur",
-    "color": "#6b4a30"
+    "couleur": "#6b4a30"
   },
   {
     "id": "cheveux-roux",
     "type": "materials",
     "label": "Cheveux roux",
     "domain": "couleur",
-    "color": "#9a4a24"
+    "couleur": "#9a4a24"
   },
   {
     "id": "cheveux-bruns",
     "type": "materials",
     "label": "Cheveux bruns",
     "domain": "couleur",
-    "color": "#3e2a1e"
+    "couleur": "#3e2a1e"
   },
   {
     "id": "cheveux-noirs",
     "type": "materials",
     "label": "Cheveux noirs",
     "domain": "couleur",
-    "color": "#1e1a18"
+    "couleur": "#1e1a18"
   },
   {
     "id": "cheveux-gris",
     "type": "materials",
     "label": "Cheveux gris",
     "domain": "couleur",
-    "color": "#8a8580"
+    "couleur": "#8a8580"
   },
   {
     "id": "cheveux-blancs",
     "type": "materials",
     "label": "Cheveux blancs",
     "domain": "couleur",
-    "color": "#d8d4cc"
+    "couleur": "#d8d4cc"
   },
   {
     "id": "yeux-bleus",
     "type": "materials",
     "label": "Yeux bleus",
     "domain": "couleur",
-    "color": "#4a6e9a"
+    "couleur": "#4a6e9a"
   },
   {
     "id": "yeux-verts",
     "type": "materials",
     "label": "Yeux verts",
     "domain": "couleur",
-    "color": "#4e7a4a"
+    "couleur": "#4e7a4a"
   },
   {
     "id": "yeux-gris",
     "type": "materials",
     "label": "Yeux gris",
     "domain": "couleur",
-    "color": "#7a8088"
+    "couleur": "#7a8088"
   },
   {
     "id": "yeux-marron",
     "type": "materials",
     "label": "Yeux marron",
     "domain": "couleur",
-    "color": "#5a3a24"
+    "couleur": "#5a3a24"
   },
   {
     "id": "yeux-rouges",
     "type": "materials",
     "label": "Yeux rouges",
     "domain": "couleur",
-    "color": "#b3201a"
+    "couleur": "#b3201a"
   },
   {
     "id": "tissu-ecru",
     "type": "materials",
     "label": "Tissu écru",
     "domain": "couleur",
-    "color": "#d8cdb4"
+    "couleur": "#d8cdb4"
   },
   {
     "id": "tissu-ocre",
     "type": "materials",
     "label": "Tissu ocre",
     "domain": "couleur",
-    "color": "#9c7a40"
+    "couleur": "#9c7a40"
   },
   {
     "id": "tissu-jaune",
     "type": "materials",
     "label": "Tissu jaune",
     "domain": "couleur",
-    "color": "#c9a434"
+    "couleur": "#c9a434"
   },
   {
     "id": "tissu-rouge",
     "type": "materials",
     "label": "Tissu rouge",
     "domain": "couleur",
-    "color": "#8e2a24"
+    "couleur": "#8e2a24"
   },
   {
     "id": "tissu-bleu",
     "type": "materials",
     "label": "Tissu bleu",
     "domain": "couleur",
-    "color": "#2e4a7a"
+    "couleur": "#2e4a7a"
   },
   {
     "id": "tissu-vert",
     "type": "materials",
     "label": "Tissu vert",
     "domain": "couleur",
-    "color": "#3e5a34"
+    "couleur": "#3e5a34"
   },
   {
     "id": "tissu-brun",
     "type": "materials",
     "label": "Tissu brun",
     "domain": "couleur",
-    "color": "#5e4630"
+    "couleur": "#5e4630"
   },
   {
     "id": "tissu-gris",
     "type": "materials",
     "label": "Tissu gris",
     "domain": "couleur",
-    "color": "#6e6a64"
+    "couleur": "#6e6a64"
   },
   {
     "id": "tissu-noir",
     "type": "materials",
     "label": "Tissu noir",
     "domain": "couleur",
-    "color": "#26231f"
+    "couleur": "#26231f"
   },
   {
     "id": "tissu-anthracite",
     "type": "materials",
     "label": "Tissu anthracite",
     "domain": "couleur",
-    "color": "#45434a"
+    "couleur": "#45434a"
   },
   {
     "id": "tissu-sable",
     "type": "materials",
     "label": "Tissu sable",
     "domain": "couleur",
-    "color": "#a08a62"
+    "couleur": "#a08a62"
   },
   {
     "id": "tissu-bleu-gris",
     "type": "materials",
     "label": "Tissu bleu-gris",
     "domain": "couleur",
-    "color": "#3e4e54"
+    "couleur": "#3e4e54"
   },
   {
     "id": "tissu-vieux-rose",
     "type": "materials",
     "label": "Tissu vieux rose",
     "domain": "couleur",
-    "color": "#8e6468"
+    "couleur": "#8e6468"
   },
   {
     "id": "tissu-vert-sauge",
     "type": "materials",
     "label": "Tissu vert sauge",
     "domain": "couleur",
-    "color": "#7d8a6a"
+    "couleur": "#7d8a6a"
   },
   {
     "id": "cuir-fauve",
     "type": "materials",
     "label": "Cuir fauve",
     "domain": "couleur",
-    "color": "#a07040"
+    "couleur": "#a07040"
   },
   {
     "id": "cuir-brun",
     "type": "materials",
     "label": "Cuir brun",
     "domain": "couleur",
-    "color": "#6b4a2e"
+    "couleur": "#6b4a2e"
   },
   {
     "id": "cuir-noir",
     "type": "materials",
     "label": "Cuir noir",
     "domain": "couleur",
-    "color": "#2a221c"
+    "couleur": "#2a221c"
   },
   {
     "id": "acier",
     "type": "materials",
     "label": "Acier",
     "domain": "couleur",
-    "color": "#9aa0a6"
+    "couleur": "#9aa0a6"
   },
   {
     "id": "acier-poli",
     "type": "materials",
     "label": "Acier poli",
     "domain": "couleur",
-    "color": "#b4b8c0"
+    "couleur": "#b4b8c0"
   },
   {
     "id": "fer-sombre",
     "type": "materials",
     "label": "Fer sombre",
     "domain": "couleur",
-    "color": "#4a4c50"
+    "couleur": "#4a4c50"
   },
   {
     "id": "bronze-terni",
     "type": "materials",
     "label": "Bronze terni",
     "domain": "couleur",
-    "color": "#8c7444"
+    "couleur": "#8c7444"
   },
   {
     "id": "laiton",
     "type": "materials",
     "label": "Laiton",
     "domain": "couleur",
-    "color": "#b0903c"
+    "couleur": "#b0903c"
   },
   {
     "id": "argent",
     "type": "materials",
     "label": "Argent",
     "domain": "couleur",
-    "color": "#c0c4c8"
+    "couleur": "#c0c4c8"
   },
   {
     "id": "bois-clair",
     "type": "materials",
     "label": "Bois clair",
     "domain": "couleur",
-    "color": "#a8845a"
+    "couleur": "#a8845a"
   },
   {
     "id": "bois-brun",
     "type": "materials",
     "label": "Bois brun",
     "domain": "couleur",
-    "color": "#6e5034"
+    "couleur": "#6e5034"
   },
   {
     "id": "ivoire",
     "type": "materials",
     "label": "Ivoire",
     "domain": "couleur",
-    "color": "#ddd0ae"
+    "couleur": "#ddd0ae"
   },
   {
     "id": "fourrure-fauve",
     "type": "materials",
     "label": "Fourrure fauve",
     "domain": "couleur",
-    "color": "#8a6d44"
+    "couleur": "#8a6d44"
   },
   {
     "id": "fourrure-grise",
     "type": "materials",
     "label": "Fourrure grise",
     "domain": "couleur",
-    "color": "#7a7670"
+    "couleur": "#7a7670"
   },
   {
     "id": "fourrure-rousse",
     "type": "materials",
     "label": "Fourrure rousse",
     "domain": "couleur",
-    "color": "#683b2d"
+    "couleur": "#683b2d"
   },
   {
     "id": "fourrure-blanche",
     "type": "materials",
     "label": "Fourrure blanche",
     "domain": "couleur",
-    "color": "#e6e2d8"
+    "couleur": "#e6e2d8"
   },
   {
     "id": "vert-feuille",
     "type": "materials",
     "label": "Vert feuille",
     "domain": "couleur",
-    "color": "#55703a"
+    "couleur": "#55703a"
   },
   {
     "id": "plume-rousse",
     "type": "materials",
     "label": "Plume rousse",
     "domain": "couleur",
-    "color": "#b5532a"
+    "couleur": "#b5532a"
   },
   {
     "id": "plume-blanche",
     "type": "materials",
     "label": "Plume blanche",
     "domain": "couleur",
-    "color": "#e0dcd0"
+    "couleur": "#e0dcd0"
   },
   {
     "id": "plume-noire",
     "type": "materials",
     "label": "Plume noire",
     "domain": "couleur",
-    "color": "#24221f"
+    "couleur": "#24221f"
   },
   {
     "id": "yeux-bleu-pale",
     "type": "materials",
     "label": "Yeux bleu pâle",
     "domain": "couleur",
-    "color": "#8fb4d4"
+    "couleur": "#8fb4d4"
   },
   {
     "id": "yeux-bleu-profond",
     "type": "materials",
     "label": "Yeux bleu profond",
     "domain": "couleur",
-    "color": "#24407a"
+    "couleur": "#24407a"
   },
   {
     "id": "yeux-turquoise",
     "type": "materials",
     "label": "Yeux turquoise",
     "domain": "couleur",
-    "color": "#3fa39a"
+    "couleur": "#3fa39a"
   },
   {
     "id": "yeux-vert-pale",
     "type": "materials",
     "label": "Yeux vert pâle",
     "domain": "couleur",
-    "color": "#8fb58a"
+    "couleur": "#8fb58a"
   },
   {
     "id": "yeux-vert-mousse",
     "type": "materials",
     "label": "Yeux vert mousse",
     "domain": "couleur",
-    "color": "#4a5e2e"
+    "couleur": "#4a5e2e"
   },
   {
     "id": "yeux-gris-pale",
     "type": "materials",
     "label": "Yeux gris pâle",
     "domain": "couleur",
-    "color": "#aab2ba"
+    "couleur": "#aab2ba"
   },
   {
     "id": "yeux-gris-sombre",
     "type": "materials",
     "label": "Yeux gris sombre",
     "domain": "couleur",
-    "color": "#3e4248"
+    "couleur": "#3e4248"
   },
   {
     "id": "yeux-noirs",
     "type": "materials",
     "label": "Yeux noirs",
     "domain": "couleur",
-    "color": "#16141a"
+    "couleur": "#16141a"
   },
   {
     "id": "yeux-noisette",
     "type": "materials",
     "label": "Yeux noisette",
     "domain": "couleur",
-    "color": "#8a6a3a"
+    "couleur": "#8a6a3a"
   },
   {
     "id": "yeux-marron-fonce",
     "type": "materials",
     "label": "Yeux marron foncé",
     "domain": "couleur",
-    "color": "#3a2416"
+    "couleur": "#3a2416"
   },
   {
     "id": "yeux-ambre",
     "type": "materials",
     "label": "Yeux ambre",
     "domain": "couleur",
-    "color": "#b8862a"
+    "couleur": "#b8862a"
   },
   {
     "id": "yeux-or",
     "type": "materials",
     "label": "Yeux or",
     "domain": "couleur",
-    "color": "#d0a838"
+    "couleur": "#d0a838"
   },
   {
     "id": "yeux-cuivre",
     "type": "materials",
     "label": "Yeux cuivre",
     "domain": "couleur",
-    "color": "#a05a30"
+    "couleur": "#a05a30"
   },
   {
     "id": "yeux-violets",
     "type": "materials",
     "label": "Yeux violets",
     "domain": "couleur",
-    "color": "#7a55a8"
+    "couleur": "#7a55a8"
   },
   {
     "id": "yeux-laiteux",
     "type": "materials",
     "label": "Yeux laiteux",
     "domain": "couleur",
-    "color": "#d6d6cc"
+    "couleur": "#d6d6cc"
   },
   {
     "id": "cheveux-blond-pale",
     "type": "materials",
     "label": "Cheveux blond pâle",
     "domain": "couleur",
-    "color": "#e4d6a8"
+    "couleur": "#e4d6a8"
   },
   {
     "id": "cheveux-blond-cendre",
     "type": "materials",
     "label": "Cheveux blond cendré",
     "domain": "couleur",
-    "color": "#b8a67c"
+    "couleur": "#b8a67c"
   },
   {
     "id": "cheveux-paille",
     "type": "materials",
     "label": "Cheveux paille",
     "domain": "couleur",
-    "color": "#c8a83c"
+    "couleur": "#c8a83c"
   },
   {
     "id": "cheveux-miel",
     "type": "materials",
     "label": "Cheveux miel",
     "domain": "couleur",
-    "color": "#b08040"
+    "couleur": "#b08040"
   },
   {
     "id": "cheveux-blond-roux",
     "type": "materials",
     "label": "Cheveux blond roux",
     "domain": "couleur",
-    "color": "#c48850"
+    "couleur": "#c48850"
   },
   {
     "id": "cheveux-cuivre",
     "type": "materials",
     "label": "Cheveux cuivre",
     "domain": "couleur",
-    "color": "#b0602c"
+    "couleur": "#b0602c"
   },
   {
     "id": "cheveux-auburn",
     "type": "materials",
     "label": "Cheveux auburn",
     "domain": "couleur",
-    "color": "#6e2e1c"
+    "couleur": "#6e2e1c"
   },
   {
     "id": "cheveux-lie-de-vin",
     "type": "materials",
     "label": "Cheveux lie de vin",
     "domain": "couleur",
-    "color": "#5a2030"
+    "couleur": "#5a2030"
   },
   {
     "id": "cheveux-argent",
     "type": "materials",
     "label": "Cheveux argent",
     "domain": "couleur",
-    "color": "#b8bcc0"
+    "couleur": "#b8bcc0"
   },
   {
     "id": "cheveux-noir-bleute",
     "type": "materials",
     "label": "Cheveux noir bleuté",
     "domain": "couleur",
-    "color": "#1a2036"
+    "couleur": "#1a2036"
   },
   {
     "id": "tissu-pourpre",
     "type": "materials",
     "label": "Tissu pourpre",
     "domain": "couleur",
-    "color": "#5c2a6c"
+    "couleur": "#5c2a6c"
   },
   {
     "id": "tissu-ecarlate",
     "type": "materials",
     "label": "Tissu écarlate",
     "domain": "couleur",
-    "color": "#c2201c"
+    "couleur": "#c2201c"
   },
   {
     "id": "tissu-azur",
     "type": "materials",
     "label": "Tissu azur",
     "domain": "couleur",
-    "color": "#2f6fb5"
+    "couleur": "#2f6fb5"
   },
   {
     "id": "tissu-indigo",
     "type": "materials",
     "label": "Tissu indigo",
     "domain": "couleur",
-    "color": "#2e2a66"
+    "couleur": "#2e2a66"
   },
   {
     "id": "tissu-cramoisi",
     "type": "materials",
     "label": "Tissu cramoisi",
     "domain": "couleur",
-    "color": "#8c1232"
+    "couleur": "#8c1232"
   },
   {
     "id": "tissu-vert-sombre",
     "type": "materials",
     "label": "Tissu vert sombre",
     "domain": "couleur",
-    "color": "#3b423a"
+    "couleur": "#3b423a"
   },
   {
     "id": "tissu-bleu-pale",
     "type": "materials",
     "label": "Tissu bleu pâle",
     "domain": "couleur",
-    "color": "#8ec4c4"
+    "couleur": "#8ec4c4"
   },
   {
     "id": "vert-fiole",
     "type": "materials",
     "label": "Vert de fiole",
     "domain": "couleur",
-    "color": "#4d9555"
+    "couleur": "#4d9555"
   }
 ]

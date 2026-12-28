@@ -117,7 +117,7 @@ describe('2 — `augmentWeapon` DÉGRADANT : Défaut (VDM 05)', () => {
 
 /** Les niveaux des Tests d'Exposition que l'op, sans crochet, dit dus par `c`. */
 const niveauxDus = (c: Combatant, level: 'moderee' | 'majeure') =>
-  applyOps(c, [{ op: 'corruptionExposure', level, nature: 'physique' }], { auteurId: null, idNeuf: idsDeTest }).flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'corruption' && e.jalon.test === 'exposition' ? [e.jalon.niveau] : []));
+  applyOps(c, [{ op: 'corruptionExposure', niveau: level, nature: 'physique' }], { auteurId: null, idNeuf: idsDeTest }).flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'corruption' && e.jalon.test === 'exposition' ? [e.jalon.niveau] : []));
 
 describe('3 — `corruptionExposure` `easeSteps` : Bouclier en acier doré (VDM 05)', () => {
   it('la donnée porte l’abri de 2 crans', () => {
@@ -147,7 +147,7 @@ describe('3 — `corruptionExposure` `easeSteps` : Bouclier en acier doré (VDM 
 describe('4 — le dé d’une Durée d’horloge : Contact doré (VDM 05 l.302)', () => {
   it('la Durée vaut la Force Mentale par point du dé tombé', () => {
     const { duration } = findSpellById('contact-dore')!;
-    expect(duration).toEqual({ kind: 'clock', value: { charOf: 'force-mentale' }, de: { n: 1, sides: 10 }, unit: 'minutes' });
+    expect(duration).toEqual({ kind: 'clock', value: { charOf: 'force-mentale' }, de: { n: 1, sides: 10 }, unite: 'minutes' });
     const c = dummy(); // FM 38
     expect([1, 7, 10].map((de) => durationClockMinutes(duration, c, 0, 0, undefined, de))).toEqual([38, 266, 380]);
     expect(() => durationClockMinutes(duration, c, 0, 0)).toThrow('dé de la durée');

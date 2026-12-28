@@ -72,7 +72,7 @@ function combat(sorts: string[], champs: Parameters<typeof mageDeDeuxDomaines>[0
 const incanter = (sort: string) => castSpell(banc.getState, banc.setState, w(), g().battle!.combatants.find((c) => c.id === 'cible')!, sort, null);
 
 describe('le réglage `domaine` de l’Incantation (HEPG 35 l.29 ; HEPG 37 l.11)', () => {
-  const domaineLance = () => effectiveSpellOf(incantationEnCours(g())!, w(), g().catalogue)?.domainId?.id;
+  const domaineLance = () => effectiveSpellOf(incantationEnCours(g())!, w(), g().catalogue)?.domain?.id;
   it.each([SORT_COMMUN.id, SORT_A_B.id])('%s : le premier par défaut, l’autre au choix, dit par la fenêtre', (sort) => {
     combat([sort]);
     incanter(sort);
@@ -116,7 +116,7 @@ describe('le réglage `domaine` de la Focalisation (LDB 46 l.130 ; HEPG 35 l.29)
     avanceEtapeCascade(g, () => 21);
     expect(w().focus).toMatchObject({ spell: SORT_COMMUN.id, domaine: B });
     incanter(SORT_COMMUN.id);
-    expect(effectiveSpellOf(incantationEnCours(g())!, w(), g().catalogue)?.domainId?.id, 'le lancement suit la Focalisation').toBe(B);
+    expect(effectiveSpellOf(incantationEnCours(g())!, w(), g().catalogue)?.domain?.id, 'le lancement suit la Focalisation').toBe(B);
   });
 
   it('sans la Focalisation du second Domaine, il n’est pas offert', () => {

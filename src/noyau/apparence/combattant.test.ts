@@ -92,7 +92,7 @@ const cat = catalogueDeTest({
   'raceAppearance.json': [{ id: RACE, type: 'raceAppearance', label: 'Race de rendu de test', gabarit: { id: GABARIT } }],
   'gabarits.json': [{ id: GABARIT, type: 'gabarits', label: 'Gabarit de test', sl: 1.21, st: 1.17, legs: 0.93 }],
   'creatures.json': [{
-    id: CREATURE, type: 'creatures', label: 'Créature de test', title: null, folder: null,
+    id: CREATURE, type: 'creatures', label: 'Créature de test', titre: null, folder: null,
     char: profilDeTest(), traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [],
     appearance: { species: ESPECE_DE_RENDU, armurePortee: true }, source: SOURCE,
   }],
@@ -128,8 +128,8 @@ const cat = catalogueDeTest({
   'trappings.json': [
     { ...trappings, accord: 'feminin', id: ARME, label: 'Arme tenue de test', shape: { id: FORME } },
     { ...trappings, accord: 'feminin', id: ARME_RANGEE, label: 'Arme rangée de test', shape: { id: FORME }, rangement: { id: RANGEMENT } },
-    { ...trappings, id: OBJET_CASQUE, label: 'Casque de test', categorie: 'armor', loc: 'Tête' },
-    { ...trappings, id: OBJET_PLASTRON, label: 'Plastron de test', categorie: 'armor', subType: { id: GROUPE_METAL as Id<'weaponGroup'> }, loc: 'Corps' },
+    { ...trappings, id: OBJET_CASQUE, label: 'Casque de test', categorie: 'armor', localisation: 'Tête' },
+    { ...trappings, id: OBJET_PLASTRON, label: 'Plastron de test', categorie: 'armor', subType: { id: GROUPE_METAL as Id<'weaponGroup'> }, localisation: 'Corps' },
   ],
   'talents.json': [
     { id: TALENT_DE_PRIERE, type: 'talents', label: 'Béni de test', combat: { castingKind: 'beni' }, source: SOURCE, test: null, max: 1 },
@@ -145,15 +145,15 @@ const cat = catalogueDeTest({
   ],
   'mutations.json': [{ ...mutation, formesDeTete: { visage_inverse: 0.8 } }],
   'materials.json': [
-    { id: PEAU, type: 'materials', domain: 'couleur', label: 'Peau de test', color: '#c8a07a' },
-    { id: CHEVEUX, type: 'materials', domain: 'couleur', label: 'Cheveux de test', color: '#5a3a24' },
-    { id: AUTRE_TEINTE, type: 'materials', domain: 'couleur', label: 'Autre teinte de test', color: '#20304a' },
+    { id: PEAU, type: 'materials', domain: 'couleur', label: 'Peau de test', couleur: '#c8a07a' },
+    { id: CHEVEUX, type: 'materials', domain: 'couleur', label: 'Cheveux de test', couleur: '#5a3a24' },
+    { id: AUTRE_TEINTE, type: 'materials', domain: 'couleur', label: 'Autre teinte de test', couleur: '#20304a' },
   ],
   'vehicles.json': [
     {
       id: COQUE, type: 'vehicles', label: 'Coque de test', source: SOURCE,
       hull: { char: { endurance: 40, B: 40 }, bodyShape: 'vehicule', footprint: 4 }, voies: [{ voie: { id: 'maritime' } }],
-      manoeuvre: 1, ship: { crew: 1, lengthM: 4, capacity: 1, traits: [] },
+      manoeuvre: 1, ship: { crew: 1, longueurM: 4, capacity: 1, traits: [] },
     },
     { id: BILLET, type: 'vehicles', label: 'Passage de test', travel: { movement: 3, classes: [] }, voies: [{ voie: { id: 'terrestre' } }], source: SOURCE },
   ],
@@ -219,7 +219,7 @@ describe('porteeDuCombattant', () => {
   });
 
   it('dessine les variantes du catalogue privé des armes tenues et rangées', () => {
-    const variante = { id: 'combattant-arme-damas', type: 'apparences', label: 'Arme damassée', forme: { id: FORME } } as const;
+    const variante = { id: 'combattant-arme-damas', type: 'apparences', label: 'Arme damassée', shape: { id: FORME } } as const;
     const prive = catalogueDeTest({ ...livreDe(cat), 'apparences.json': [...cat['apparences.json'], variante] });
     const aspect = { shape: { id: FORME }, apparence: variante.id };
     const tenue = buildWeapon({ label: 'Arme tenue', uid: ARME, trappingId: ARME, type: 'melee', hand: 'main', damage: { aucun: true }, ...aspect });
@@ -498,14 +498,14 @@ describe('les couleurs tirées (#5415)', () => {
       'raceAppearance.json': [{ ...entreeDe('raceAppearance', RACE, cat)!, couleurs: { peau: { id: PEAU }, cheveux: { id: CHEVEUX }, yeux: { id: CHEVEUX } } }],
       'races.json': [{
         ...race,
-        hairs: { ...race.hairs, entries: [{ id: 'noir', label: 'Noir', couleur: { id: AUTRE_TEINTE }, min: 2, max: 20 }] },
-        eyes: { ...race.eyes, entries: [{ id: 'au-choix', label: 'Au choix', choixLibre: true, min: 2, max: 10 }, { id: 'vert', label: 'Vert', couleur: { id: PEAU }, min: 11, max: 20 }] },
+        cheveux: { ...race.cheveux, entries: [{ id: 'noir', label: 'Noir', couleur: { id: AUTRE_TEINTE }, min: 2, max: 20 }] },
+        yeux: { ...race.yeux, entries: [{ id: 'au-choix', label: 'Au choix', choixLibre: true, min: 2, max: 10 }, { id: 'vert', label: 'Vert', couleur: { id: PEAU }, min: 11, max: 20 }] },
       }],
     });
-    const tire = (hair: string, oeil: string) => heros({ details: { hair: { id: hair, colonne: RACE_DU_LIVRE }, eyes: [{ id: oeil, colonne: RACE_DU_LIVRE }] } });
+    const tire = (hair: string, oeil: string) => heros({ details: { cheveux: { id: hair, colonne: RACE_DU_LIVRE }, yeux: [{ id: oeil, colonne: RACE_DU_LIVRE }] } });
     expect(porteeDuCombattant(tire('noir', 'vert'), avecCouleurs)!.palette).toEqual({ peau: '#c8a07a', cheveux: '#20304a', yeux: '#c8a07a' });
     expect(porteeDuCombattant(tire('noir', 'au-choix'), avecCouleurs)!.palette).toEqual({ peau: '#c8a07a', cheveux: '#20304a', yeux: '#5a3a24' });
-    expect(porteeDuCombattant(heros({ details: { hair: { label: 'Noir' } } }), avecCouleurs)!.palette).toEqual({ peau: '#c8a07a', cheveux: '#5a3a24', yeux: '#5a3a24' });
+    expect(porteeDuCombattant(heros({ details: { cheveux: { label: 'Noir' } } }), avecCouleurs)!.palette).toEqual({ peau: '#c8a07a', cheveux: '#5a3a24', yeux: '#5a3a24' });
   });
 });
 

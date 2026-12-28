@@ -49,15 +49,15 @@ const SORTS = [
   sort('rage-aveugle', 5, { op: 'tourImpose', geste: 'attaquer', parmi: 'tous' }),
   sort('provocation', 5, { op: 'tourImpose', geste: 'attaquer', parmi: 'adversaires' }),
   sort('egarement', 5, { op: 'tourImpose', geste: 'errer' }),
-  sort('attraction', 5, { op: 'tourImpose', geste: 'rejoindre', qui: 'plusProche' }),
-  sort('appel', 5, { op: 'tourImpose', geste: 'rejoindre', qui: 'lanceur' }),
+  sort('attraction', 5, { op: 'tourImpose', geste: 'rejoindre', who: 'plusProche' }),
+  sort('appel', 5, { op: 'tourImpose', geste: 'rejoindre', who: 'lanceur' }),
   sort('paix', 5, interdire(['all'])),
   sort('main-close', 5, interdire(['melee'])),
   sort('paralysie', 5, { op: 'restriction', gating: { action: 'none' } }),
   sort('reptation', 5, { op: 'restriction', gating: { movement: 'crawl' } }),
   sort('second-souffle', 5, { op: 'gesteOffert', flow: { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire' }, reussite: ops({ op: 'heal', amount: 90 }), echec: ops() } } as never),
   sort('emprise-breve', 1, { op: 'allegeance', conduite: 'soi' }),
-  { ...sort('trait-noir', 0, { op: 'wounds', amount: 5, type: 'magique' } as never), range: { kind: 'distance', value: 48, unit: 'm' }, target: { kind: 'count', value: 1 } } as never as SpellData,
+  { ...sort('trait-noir', 0, { op: 'wounds', amount: 5, type: 'magique' } as never), range: { kind: 'distance', value: 48, unite: 'm' }, target: { kind: 'count', value: 1 } } as never as SpellData,
 ];
 const CAT = catalogueAvec({ 'spells.json': SORTS });
 const CAT_5E = catalogueAvec({ 'spells.json': SORTS }, JEU_DE_TEST_5E.composition);

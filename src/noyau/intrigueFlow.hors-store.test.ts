@@ -52,14 +52,14 @@ function scene(): Scene {
   const sc = emptyScene('cour', 6, 6, CAT);
   sc.entities = [{ id: 'depart', kind: 'heroStart', pos: { x: 2, y: 2 } }];
   const actes = ['observer', 'persuader', 'sonder', 'calomnier', 'repandre', 'ecouter'];
-  sc.dialogues = [{ id: 'dlg', start: { id: 'n' }, nodes: [{ id: 'n', desc: '.', choices: actes.map((id) => ({ id, label: id, flow: flowFromEffects([{ type: 'intriguer', acte: { id } }]) })) }] }];
+  sc.dialogues = [{ id: 'dlg', start: { id: 'n' }, nodes: [{ id: 'n', desc: '.', choix: actes.map((id) => ({ id, label: id, flow: flowFromEffects([{ type: 'intriguer', acte: { id } }]) })) }] }];
   return sc;
 }
 
 const poser = (id: string, intrigue: Partial<Intrigue> = {}, plus: Partial<Pose> = {}): void => {
   applyEffects(banc.getState, banc.setState, [{
-    type: 'setObjective', id, titre: id, desc: id, quand: { kind: 'intrigue', objectif: id, adhesion: { id: 'interet-passager' } }, auSolde: flowFromEffects([{ type: 'setFlag', flag: `${id}-adoptee`, value: true }]),
-    intrigue: { methode: { id: 'intrigue' }, cible: { presetId: 'dame' }, complexite: { id: 'mineure' }, leviers: [{ id: 'cherche-un-ami' }], ...intrigue }, ...plus,
+    type: 'setObjective', id, titre: id, desc: id, when: { kind: 'intrigue', objectif: id, adhesion: { id: 'interet-passager' } }, auSolde: flowFromEffects([{ type: 'setFlag', flag: `${id}-adoptee`, value: true }]),
+    intrigue: { methode: { id: 'intrigue' }, target: { presetId: 'dame' }, complexite: { id: 'mineure' }, leviers: [{ id: 'cherche-un-ami' }], ...intrigue }, ...plus,
   } as Pose]);
 };
 
@@ -119,7 +119,7 @@ describe('en cours de jeu', () => {
     observer(4);
     expect(intrigue()?.connus).toEqual({ 'cherche-un-ami': { precision: 'degre', contrecoup: 5 } });
     expect(persuader(-1)).toEqual(['acteDIntrigue', 'contrecoupDIntrigue']);
-    expect(intrigue()?.reponse, 'le DR du levier compte').toMatchObject({ acte: { id: 'persuader' }, sl: 1, heros: INTRIGANT, tactique: { id: 'charme' } });
+    expect(intrigue()?.reponse, 'le DR du levier compte').toMatchObject({ acte: { id: 'persuader' }, dr: 1, heros: INTRIGANT, tactique: { id: 'charme' } });
     passer(47);
     expect([s().pendingCascade, intrigue()?.adhesion]).toEqual([null, undefined]);
     passer(1);
@@ -167,13 +167,13 @@ describe('en cours de jeu', () => {
     ouvrir(CAT, undefined, 'bourgmestre');
     observer(4);
     persuader(1);
-    expect(intrigue()?.cible.faces, 'aucun acte opposé encore').toBeUndefined();
+    expect(intrigue()?.target.faces, 'aucun acte opposé encore').toBeUndefined();
     const genres = jouer('sonder', { dr: { acteDIntrigue: -9 } });
     expect([genres[0], genres.slice(-1)[0]]).toEqual(['naissance', 'acteDIntrigue']);
-    const faces = intrigue()?.cible.faces;
+    const faces = intrigue()?.target.faces;
     expect(Object.keys(faces ?? {})).toHaveLength(genres.filter((k) => k === 'naissance').length);
     expect(jouer('sonder', { dr: { acteDIntrigue: -9 } }), 'née, elle ne renaît pas').not.toContain('naissance');
-    expect(intrigue()?.cible.faces).toEqual(faces);
+    expect(intrigue()?.target.faces).toEqual(faces);
   });
 
   it('deux intrigues ouvertes : le joueur choisit celle que l’acte mène', () => {
@@ -197,7 +197,7 @@ describe('les contrecoups, les complications et les rivaux', () => {
   it.each([[15, 0, 'se retourne'], [16, 4, 'aucun contrecoup']])('d100 %i contre 15 : le DR final est %i', (de, sl, dit) => {
     observer(0);
     persuader(2, { des: { contrecoupDIntrigue: de } });
-    expect(intrigue()?.reponse?.sl).toBe(sl);
+    expect(intrigue()?.reponse?.dr).toBe(sl);
     expect(narrations().some((n) => n.includes(dit))).toBe(true);
   });
 
@@ -217,7 +217,7 @@ describe('les contrecoups, les complications et les rivaux', () => {
   });
 
   it('conclue, l’intrigue ne se complique plus, même quand l’objectif attend encore autre chose', () => {
-    poser('pacte', {}, { quand: { kind: 'flag', expr: 'jamais-pose' } });
+    poser('pacte', {}, { when: { kind: 'flag', expr: 'jamais-pose' } });
     persuader(4);
     expect(denouement()).toEqual([]);
     expect([etatDe(), intrigue()?.adhesion?.id]).toEqual(['en-cours', 'engagement-solide']);
@@ -374,7 +374,7 @@ describe.each([['4e', 'emissaire', 'soldat', 'revenus', 0], ['5e', 'emissaire-5e
 });
 
 describe('une seconde méthode, par la seule donnée', () => {
-  const rumeur = (complexite: string) => poser('pacte', { methode: { id: RUMEUR.id }, complexite: { id: complexite }, leviers: [] } as Partial<Intrigue>, { quand: { kind: 'intrigue', objectif: 'pacte', adhesion: { id: 'vive' } } });
+  const rumeur = (complexite: string) => poser('pacte', { methode: { id: RUMEUR.id }, complexite: { id: complexite }, leviers: [] } as Partial<Intrigue>, { when: { kind: 'intrigue', objectif: 'pacte', adhesion: { id: 'vive' } } });
 
   it('ses tactiques, ses bandes et ses délais : l’une abaisse la complexité, l’autre conclut', () => {
     rumeur('palais');
@@ -382,7 +382,7 @@ describe('une seconde méthode, par la seule donnée', () => {
     passer(6);
     expect([intrigue()?.complexite, intrigue()?.adhesion]).toEqual([{ id: 'rue' }, undefined]);
     jouer('repandre', { voie: 'discretion', dr: { acteDIntrigue: 3 } });
-    expect(intrigue()?.reponse, 'sans levier connu, −2 DR').toMatchObject({ sl: 1, tactique: { id: 'murmure' } });
+    expect(intrigue()?.reponse, 'sans levier connu, −2 DR').toMatchObject({ dr: 1, tactique: { id: 'murmure' } });
     passer(6);
     expect([intrigue()?.adhesion, etatDe()]).toEqual([{ id: 'vive' }, 'rempli']);
   });

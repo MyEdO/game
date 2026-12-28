@@ -52,11 +52,11 @@ function travailDeReparation(s: EtatDeReparation, { item, heros }: { item: ItemI
   if (!reparation) return undefined;
   const armure = item.kind === 'armor';
   const test: Extract<Effect, { type: 'extendedTest' }> = {
-    type: 'extendedTest', skill: reparation.metier, difficulty: reparation.difficulte ?? DIFFICULTE_PAR_DEFAUT,
+    type: 'extendedTest', skill: reparation.metier, difficulty: reparation.difficulty ?? DIFFICULTE_PAR_DEFAUT,
     label: t(pour ? 'ajustement.titre' : 'reparation.titre', { objet: itemLabel(item, cat) }), drCible: reparation.drParPoint * paARendre(item, cat, pour),
     stake: stakeRef('flux', armure ? 'reparation-d-armure' : 'reparation-d-arme', undefined, cat),
   };
-  return { pour, reparation, test, enHeures: reparation.difficulte === undefined, ...(pour ? {} : { contexte: 'reparation' as const }) };
+  return { pour, reparation, test, enHeures: reparation.difficulty === undefined, ...(pour ? {} : { contexte: 'reparation' as const }) };
 }
 
 /** L'objet `uid` qu'un héros du groupe peut travailler une heure, ou son refus : l'inventaire fermé, le temps qui ne peut pas

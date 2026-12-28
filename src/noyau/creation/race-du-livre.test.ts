@@ -29,7 +29,7 @@ const race = documentDeRaceDeTest(RACE, SOURCE);
 const natureDe = (r: string) => ({ ...documents('mutation-nature.json')[0], id: `mutation-nature-${r}`, race: r });
 const livre: Livre = {
   'races.json': [
-    { ...race, nomDEmprunt: { id: PRETEUSE }, eyes: { ...race.eyes, tirages: 2 } },
+    { ...race, nomDEmprunt: { id: PRETEUSE }, yeux: { ...race.yeux, tirages: 2 } },
     { ...documentDeRaceDeTest(PRETEUSE, SOURCE), maleFirstNames: ['Emprunt-m'], femaleFirstNames: ['Emprunt-f'], lastNames: ['Emprunte'] },
   ],
   'mutation-nature.json': [natureDe(RACE), natureDe(PRETEUSE)],
@@ -80,7 +80,7 @@ describe('#5892 — une race ajoutée par un livre donne un héros complet sous 
     const heros = buildHero(d, idsDeTest, undefined, cat);
     const yeux = { id: 'yeux-de-test', colonne: RACE };
     expect(heros.label).toBe('Prenom-f Nom');
-    expect(heros.details).toMatchObject({ eyes: [yeux, yeux], hair: { id: 'cheveux-de-test', colonne: RACE } });
+    expect(heros.details).toMatchObject({ yeux: [yeux, yeux], cheveux: { id: 'cheveux-de-test', colonne: RACE } });
     expect(heros.details?.age).toBeGreaterThanOrEqual(21);
     expect(heros.details?.age).toBeLessThanOrEqual(30);
     expect(heros.details?.height).toBeGreaterThanOrEqual(151);

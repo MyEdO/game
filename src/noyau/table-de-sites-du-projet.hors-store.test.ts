@@ -44,10 +44,10 @@ const rangee = (champs: object = {}) => ({ id: RANGEE_DU_PROJET, min: 1, max: 10
 const table = (champs: object = {}) => ({ id: TABLE_DU_PROJET, type: 'sites', label: 'Ruines du projet', source, die: { n: 1, sides: 100 }, entries: [rangee()], ...champs });
 /** Le livre du projet : son livre sans folio, une fouille sans Test ni jour, et la table `sites`. */
 const livre = (sites: object = table()): Livre => ({
-  'books.json': [{ id: LIVRE_DU_PROJET, type: 'books', label: 'Livre du projet', abbr: 'LFS', language: null, folder: null, sansFolio: true }],
+  'books.json': [{ id: LIVRE_DU_PROJET, type: 'books', label: 'Livre du projet', abbr: 'LFS', langue: null, folder: null, sansFolio: true }],
   'activities.json': [{
     id: FOUILLE_DU_PROJET, type: 'activities', label: 'Fouiller le logis', desc: 'Retourner les gravats.', icon: 'interface/rechercher', contexts: [], source,
-    onSuccess: [{ op: 'giveTrapping', objet: { id: OBJETS.or } }],
+    reussite: [{ op: 'giveTrapping', objet: { id: OBJETS.or } }],
   }],
   'sites.json': [sites],
 } as unknown as Livre);

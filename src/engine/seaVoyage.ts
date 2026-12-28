@@ -346,7 +346,7 @@ export function dumpingPricePct(port: PortProfile, cargoId: string, cat: Catalog
  *  (−10), 10 DR en ≤ 3 tentatives — échec de 6 DR → tout perdu ; échec → moitié ; succès → +10 % ;
  *  succès de 6 DR (16+) → +20 %. Renvoie le % de l'investissement récupéré. PUR. */
 export function opportunityTradePct(totalDR: number, cat: Catalogue = catalogueDuProcessus()): number {
-  const { drCible: need, outcomes } = commerceDOpportunite(cat);
+  const { drCible: need, issues: outcomes } = commerceDOpportunite(cat);
   for (const o of outcomes) {
     if (o.on === 'echec' && o.manquantMin != null && totalDR <= need - o.manquantMin) return 100 + o.pct;
   }

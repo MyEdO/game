@@ -172,8 +172,8 @@ describe('cibleEnVue — verdict pur d’une instance parmi les combattants en v
 const finitLEntree = (v: unknown, id: string): boolean => {
   if (Array.isArray(v)) return v.some((x) => finitLEntree(x, id));
   if (!v || typeof v !== 'object') return false;
-  const o = v as { op?: unknown; instance?: unknown; type?: { id?: unknown } };
-  if (o.op === 'endPsych' && (o.instance === 'courante' || o.type?.id === id)) return true;
+  const o = v as { op?: unknown; instance?: unknown; psychType?: { id?: unknown } };
+  if (o.op === 'endPsych' && (o.instance === 'courante' || o.psychType?.id === id)) return true;
   return Object.values(v).some((x) => finitLEntree(x, id));
 };
 

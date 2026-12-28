@@ -311,10 +311,10 @@ describe('les Tests de la contrebande dans les tables', () => {
     for (const { consequence } of cat['tables.json'].flatMap((t) => t.entries as { consequence?: Flow }[]))
       if (consequence) walkFlow(consequence, (n) => {
         const test = n.kind === 'test' ? (n.test as FlowTest) : undefined;
-        if (test?.difficultyBy?.some((d) => d.cond.kind === 'lotsIllicites')) tests.push(test);
+        if (test?.difficultyBy?.some((d) => d.when.kind === 'lotsIllicites')) tests.push(test);
         return undefined;
       });
     expect(tests.length).toBeGreaterThan(0);
-    for (const t of tests) expect([t.difficulty, t.difficultyBy]).toEqual([moindre.difficulty, pires.map((n) => ({ cond: { kind: 'lotsIllicites', nature: { id: n.id } }, difficulty: n.difficulty })).reverse()]);
+    for (const t of tests) expect([t.difficulty, t.difficultyBy]).toEqual([moindre.difficulty, pires.map((n) => ({ when: { kind: 'lotsIllicites', nature: { id: n.id } }, difficulty: n.difficulty })).reverse()]);
   });
 });

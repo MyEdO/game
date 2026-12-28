@@ -210,8 +210,8 @@ function incanterLaFlamme(a: Combatant, e: Combatant): Weapon {
 
 /** Un Sort de fixture qui conjure une arme de jet. LRCC 23 l.69 */
 const ARME_CONJUREE = sortDeTest('arme-conjuree-6926', {
-  label: 'Arme conjurée (fixture)', range: { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' }, target: { kind: 'count', n: 1 },
-  duration: { kind: 'clock', value: 1, unit: 'hours' },
+  label: 'Arme conjurée (fixture)', range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, target: { kind: 'count', n: 1 },
+  duration: { kind: 'clock', value: 1, unite: 'hours' },
   effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantWeapon', label: 'Arme conjurée (fixture)', damage: { bonusOf: 'force-mentale' }, plusBF: true, subType: { id: 'lancer' }, range: { charOf: 'force-mentale' } }] } }] },
 });
 poserLesSorts(ARME_CONJUREE);

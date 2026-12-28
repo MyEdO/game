@@ -49,7 +49,7 @@ const q = (...ids: Qualites[number]['id'][]): Qualites => ids.map((id) => ({ id 
 const type = (id: Type, couche: number, champs: object = {}): Groupe =>
   ({ id, type: 'weaponGroups', label: id, kind: 'armour', matiere: 'metal', couche, source: LDB, ...champs }) as Groupe;
 const piece = (id: string, groupe: Type, loc: string, pa: number | undefined, qualities: Qualites = [], champs: Partial<Armure> = {}): Armure => ({
-  id, type: 'trappings', label: id, accord: 'feminin', categorie: 'armor', subType: { id: groupe }, enc: 1, loc, ...(pa === undefined ? {} : { pa }),
+  id, type: 'trappings', label: id, accord: 'feminin', categorie: 'armor', subType: { id: groupe }, enc: 1, localisation: loc, ...(pa === undefined ? {} : { pa }),
   availability: 'commune', qualities, price: { gold: 1, silver: 0, brass: 0 }, source: LDB, ...champs,
 });
 const variante = (champs: object) => ({ variants: [{ when, source: ADE3, ...champs }] }) as Partial<Armure>;
@@ -57,7 +57,7 @@ const neuve = { source: ADE3, gatedByRule: { id: REGLE } } as Partial<Armure>;
 const bande = (id: string, groupe: Type, pa: number, remplace: Type[], qualities: Qualites): Armure =>
   piece(id, groupe, 'Tous', pa, qualities, { gatedByRule: { id: RAPIDES }, remplace } as Partial<Armure>);
 
-const PERCEPTION = [{ competence: { id: 'perception' }, valeur: -20 }] as Armure['penalitesDePort'];
+const PERCEPTION = [{ skill: { id: 'perception' }, value: -20 }] as Armure['penalitesDePort'];
 const PLATE_LDB = q('impenetrable', 'points-faibles');
 const livre: LivreDeTest = {
   'reglesOptionnelles.json': [

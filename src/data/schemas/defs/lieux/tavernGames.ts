@@ -44,7 +44,7 @@ const doc = document(
     }).optional(),
     /** Absent quand le jeu ne se résout pas au Test : l'Al-zahr est un jeu de MISE (`pot`). */
     mode: z.enum(['oppose', 'etendu']).optional(),
-    target: z.number().optional(),
+    drCible: z.number().optional(),
     drCap: z.number().optional(),
     /** Id du départage d'égalité résolu par le socle de séquence (`units-lowest` Dominos l.105,
      *  `nul` Boules l.57, `remise` L'Impératrice écarlate l.137) — consommé par `src/noyau/sequenceCore.ts` (`resolveSequenceTie`). */
@@ -193,19 +193,19 @@ const doc = document(
     /** La même unité au singulier (« quille », « point »…), accordée au compte du dénouement. */
     scoreUnitSingular: z.string().optional(),
     /** CAMPS ASYMÉTRIQUES (famille 8 du socle) — Alvatafl l.25-28 : chaque camp convertit son total en
-     *  prises sur l'adversaire (`div`), et sa victoire au Critique se lit au dé des unités (`mult`). */
+     *  prises sur l'adversaire (`div`), et sa victoire au Critique se lit au dé des unités (`facteur`). */
     sides: z.array(nommerChamps(z.strictObject({
       id: z.string(),
       label: z.string(),
       pieces: z.number(),
       div: z.number(),
-      mult: z.number(),
+      facteur: z.number(),
     }), {
       id: { label: 'Identifiant' },
       label: { label: 'Libellé' },
       pieces: { label: 'Pièces' },
       div: { label: 'Diviseur' },
-      mult: { label: 'Multiplicateur' },
+      facteur: { label: 'Multiplicateur' },
     })).optional(),
     /** NADJ 16 l.82 */
     specials: z.array(specialSchema).optional(),
@@ -256,7 +256,7 @@ const doc = document(
       hint: 'Test de remplacement joué en régime rapide (règle optionnelle), écart maison tagué',
     },
     mode: { label: 'Mode de résolution', hint: 'Test opposé ou étendu ; absent si le jeu se résout par mise' },
-    target: { label: 'Objectif de DR', hint: 'DR cumulé à atteindre pour clore la partie (Test étendu)' },
+    drCible: { label: 'Objectif de DR', hint: 'DR cumulé à atteindre pour clore la partie (Test étendu)' },
     drCap: { label: 'Plafond de DR', hint: 'DR de manche plafonné à cette valeur sur une réussite, avant tout bonus' },
     tieBreak: {
       label: 'Départage d’égalité',

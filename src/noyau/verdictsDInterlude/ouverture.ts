@@ -90,14 +90,14 @@ export function testConfie(flow: FlowDeScene): Extract<FlowDeScene, { kind: 'tes
 
 /** Ce qui empêche l'Effet `e` de se jouer quel que soit l'employeur : son Activité sans Flow, d'un Flow qui n'est pas un
  *  Test simple, à son propre prix, dont la composition demande un choix, ou dont la cible à désigner manque ou n'en est aucune des natures ; un `revers` qui porte un Test, ou qui suit un Test secret. LDB 23 l.118 ; MyEdO/game#7489 */
-export function fautesDeLActiviteConfiee({ activite, cible, revers }: Pick<ConfierUneActivite, 'activite' | 'cible' | 'revers'>, cat: Catalogue): string[] {
+export function fautesDeLActiviteConfiee({ activite, target: cible, revers }: Pick<ConfierUneActivite, 'activite' | 'target' | 'revers'>, cat: Catalogue): string[] {
   const def = activityById(activite.id, cat);
   const flow = def?.flow;
   const confie = flow && testConfie(flow);
   const simple = confie && !confie.test.opposed && !('chacun' in confie.test) && !confie.test.crewTestType && !confie.test.ou && !porteUnTest(confie.reussite) && !porteUnTest(confie.echec);
   return [
     ...(!def ? ['Activité inexistante'] : !flow ? ['cette Activité n’a pas de Flow à confier'] : !simple ? ['le Flow de cette Activité n’est pas un Test simple']
-      : def.prix ? ['cette Activité a son propre prix, que l’offre ne prend pas']
+      : def.price ? ['cette Activité a son propre prix, que l’offre ne prend pas']
       : demandeUnChoix({ ...def, flow }, cat) ? ['la composition de cette Activité demande un choix à son preneur'] : []),
     ...(def?.designe && !cible ? ['cette Activité demande une cible, que l’offre ne désigne pas']
       : cible && !def?.designe?.some((n) => n in cible) ? ['la cible désignée n’est pas de celles de cette Activité'] : []),

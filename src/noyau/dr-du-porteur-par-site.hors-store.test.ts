@@ -44,7 +44,7 @@ const JEU: Record<Coeur, Catalogue> = { '4e': catalogueDuBanc(), '5e': catalogue
 const ARME: Weapon = { ...MELEE, uid: 'lame' };
 const effet = (id: string, bonus: number): Partial<Combatant> => ({ activeEffects: [{ label: 'DR', bonus: 0, duration: { scale: 'rounds', left: 9 }, drBonus: [{ skill: { id }, bonus }] }] });
 const EXTENUE: Partial<Combatant> = { conditions: [{ id: 'extenue', value: 1 }] };
-const DESORIENTE: Partial<Combatant> = { diseases: [{ id: 'thought-fog', phase: 'active', symptoms: [{ symptomId: 'desorientation-lustria' }] }] as never };
+const DESORIENTE: Partial<Combatant> = { diseases: [{ id: 'thought-fog', phase: 'active', symptoms: [{ symptom: 'desorientation-lustria' }] }] as never };
 /** Une déchirure majeure dans sa première phase : −2 DR à tout Test. CRB 038 l.246 */
 const SEQUELLE: Partial<Combatant> = { traumas: [{ uid: 't', label: fixtureText('Déchirure'), kind: 'dechirure', severity: 'majeur', location: 'jambeG', crb: true, recoveryDays: 30, recoveryTotal: 30 }] as never };
 
@@ -256,7 +256,7 @@ describe('un jet relancé ne garde rien de l’ancien porteur (CRB 024 l.58-63)'
     const banc = ouvrirLeBanc({ catalogue: JEU['5e'], desFixes: true, cadence: 'manuel' });
     const h = heros(effet('escalade', -2));
     banc.setState({ battle: null, mode: 'exploration', party: [h] });
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'escalade' }, difficulty: 'intermediaire', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'escalade' }, difficulty: 'intermediaire', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     imposerLesD100(72, 21);
     banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
     expect(testOuvert(banc.getState())).toMatchObject({ drComptes: -2, drDeSequelle: -2 });

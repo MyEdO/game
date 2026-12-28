@@ -116,7 +116,7 @@ describe('stakes — la FORME de chaque enjeu est déclarée et tenue (#1117 L0b
 describe('etats — la FORME de chaque enjeu de récupération est tenue', () => {
   it('tout `recover.enjeu` déclaré VERBATIM est localisable ET contigu au chapitre cité, bloc par bloc', () => {
     const defauts = defautsDeContiguite(etats.filter((x) => x.recover?.form === 'verbatim')
-      .map((e) => ({ id: e.id, book: e.source.book, note: (e.source as { note?: string }).note, texte: e.recover!.enjeu })));
+      .map((e) => ({ id: e.id, book: e.source.book, note: (e.source as { note?: string }).note, texte: e.recover!.stake })));
     expect(defauts, 'le déclarer `descripteur` ou le rendre contigu').toEqual([]);
   });
 });

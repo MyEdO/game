@@ -30,7 +30,7 @@ import { incantationPosee, idDeLIncantation } from './incantation.testkit';
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
 /** Sort d'épreuve : seuls Portée, Cible, Durée, famille et NI comptent ici. */
-const sort = (id: string, champs: Pick<SpellData, 'family' | 'range' | 'target' | 'duration' | 'cn'>): EntreeVivante<SpellData> => ({
+const sort = (id: string, champs: Pick<SpellData, 'famille' | 'range' | 'target' | 'duration' | 'cn'>): EntreeVivante<SpellData> => ({
   id, type: 'spells', label: id, ecole: 'Épreuve', subType: null, desc: '', effects: { kind: 'sequence', etapes: [] },
   source: { book: 'livre-de-base', page: 243 }, ...champs,
 });
@@ -38,20 +38,20 @@ const sort = (id: string, champs: Pick<SpellData, 'family' | 'range' | 'target' 
 const UN = { kind: 'count', n: 1 } as const;
 const ROUNDS = { kind: 'rounds', value: { charOf: 'force-mentale' } } as const;
 const FIXTURES = {
-  vous: sort('epreuve-vous', { family: 'arcane', cn: 0, range: { kind: 'self' }, target: { kind: 'self' }, duration: ROUNDS }),
-  contactSort: sort('epreuve-contact-sort', { family: 'arcane', cn: 0, range: { kind: 'touch' }, target: UN, duration: ROUNDS }),
-  contactBeni: sort('epreuve-contact-beni', { family: 'beni', cn: null, range: { kind: 'touch' }, target: UN, duration: ROUNDS }),
-  minutes: sort('epreuve-minutes', { family: 'arcane', cn: 0, range: { kind: 'distance', value: 6, unit: 'm' }, target: UN, duration: { kind: 'clock', value: 1, unit: 'minutes' } }),
-  instantane: sort('epreuve-instantane', { family: 'arcane', cn: 0, range: { kind: 'distance', value: 6, unit: 'm' }, target: UN, duration: { kind: 'instant' } }),
-  grimoire: sort('epreuve-grimoire', { family: 'arcane', cn: 2, range: { kind: 'distance', value: 6, unit: 'm' }, target: UN, duration: ROUNDS }),
-  critique: sort('epreuve-critique', { family: 'arcane', cn: 0, range: { kind: 'distance', value: 6, unit: 'm' }, target: UN, duration: ROUNDS }),
-  puissanceVdm: sort('epreuve-puissance-vdm', { family: 'arcane', cn: 5, range: { kind: 'distance', value: 6, unit: 'm' }, target: UN, duration: ROUNDS }),
-  puissance: sort('epreuve-puissance', { family: 'arcane', cn: 30, range: { kind: 'distance', value: 6, unit: 'm' }, target: UN, duration: ROUNDS }),
-  option: { ...sort('epreuve-option', { family: 'arcane', cn: 0, range: { kind: 'self' }, target: { kind: 'self' }, duration: ROUNDS }), effects: {
-    kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'gainResource', resource: 'fortune', amount: 1, perSL: { every: 2, amount: 1, de: 'option' }, temporary: true }] },
+  vous: sort('epreuve-vous', { famille: 'arcane', cn: 0, range: { kind: 'self' }, target: { kind: 'self' }, duration: ROUNDS }),
+  contactSort: sort('epreuve-contact-sort', { famille: 'arcane', cn: 0, range: { kind: 'touch' }, target: UN, duration: ROUNDS }),
+  contactBeni: sort('epreuve-contact-beni', { famille: 'beni', cn: null, range: { kind: 'touch' }, target: UN, duration: ROUNDS }),
+  minutes: sort('epreuve-minutes', { famille: 'arcane', cn: 0, range: { kind: 'distance', value: 6, unite: 'm' }, target: UN, duration: { kind: 'clock', value: 1, unite: 'minutes' } }),
+  instantane: sort('epreuve-instantane', { famille: 'arcane', cn: 0, range: { kind: 'distance', value: 6, unite: 'm' }, target: UN, duration: { kind: 'instant' } }),
+  grimoire: sort('epreuve-grimoire', { famille: 'arcane', cn: 2, range: { kind: 'distance', value: 6, unite: 'm' }, target: UN, duration: ROUNDS }),
+  critique: sort('epreuve-critique', { famille: 'arcane', cn: 0, range: { kind: 'distance', value: 6, unite: 'm' }, target: UN, duration: ROUNDS }),
+  puissanceVdm: sort('epreuve-puissance-vdm', { famille: 'arcane', cn: 5, range: { kind: 'distance', value: 6, unite: 'm' }, target: UN, duration: ROUNDS }),
+  puissance: sort('epreuve-puissance', { famille: 'arcane', cn: 30, range: { kind: 'distance', value: 6, unite: 'm' }, target: UN, duration: ROUNDS }),
+  option: { ...sort('epreuve-option', { famille: 'arcane', cn: 0, range: { kind: 'self' }, target: { kind: 'self' }, duration: ROUNDS }), effects: {
+    kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'gainResource', resource: 'fortune', amount: 1, parDR: { every: 2, amount: 1, de: 'option' }, temporary: true }] },
   } } satisfies EntreeVivante<SpellData>,
-  mineur: sort('epreuve-mineur', { family: 'mineure', cn: 0, range: { kind: 'distance', value: 6, unit: 'm' }, target: UN, duration: ROUNDS }),
-  priere: sort('epreuve-priere', { family: 'beni', cn: 4, range: { kind: 'distance', value: 6, unit: 'm' }, target: UN, duration: ROUNDS }),
+  mineur: sort('epreuve-mineur', { famille: 'mineure', cn: 0, range: { kind: 'distance', value: 6, unite: 'm' }, target: UN, duration: ROUNDS }),
+  priere: sort('epreuve-priere', { famille: 'beni', cn: 4, range: { kind: 'distance', value: 6, unite: 'm' }, target: UN, duration: ROUNDS }),
 } satisfies Record<string, EntreeVivante<SpellData>>;
 
 const original = [...spells];

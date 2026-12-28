@@ -61,7 +61,7 @@ const CAT = avecLesConditions(catalogueDuDuel({ regles: {}, coeur: '5e' }, { tal
   talent(ARTILLEUR, { defautsIgnores: [{ defaut: { id: 'dangereuse' }, groupes: ['poudre-noire'] }] }),
   talent(ASSOMMEUR, { qualitesDesImprovisees: ['assommante'] }),
   talent(AU_CONTACT, { reglesIgnorees: ['allonge-longueur-d-arme'] }),
-  talent(COGNEUR, { degatsEnPlus: [{ canal: 'melee', degats: 1 }, { canal: 'melee', quand: 'avantage', degats: 1 }] }),
+  talent(COGNEUR, { degatsEnPlus: [{ canal: 'melee', damage: 1 }, { canal: 'melee', circonstance: 'avantage', damage: 1 }] }),
   talent(VISEUR, { localisationVisee: { canal: 'melee', dr: -1, sansPenaliteSi: 'avantage' } }),
 ] }), ['sonne', 'a-terre']);
 

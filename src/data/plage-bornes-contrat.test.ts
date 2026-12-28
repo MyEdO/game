@@ -81,8 +81,8 @@ const POSITIONS_OUVERTES = [
   'sea-navigation.json::.orientation.reperes[]', 'sea-navigation.json::.phares.voirLaLumiere[]',
   'sea-navigation.json::.poursuite.drDeltas[]', 'sea-navigation.json::.vitesseMax.table[]',
   'sea-navigation.json::.zones[].reperes[]',
-  'ship-construction.json::.standard[].lengthM', 'sites.json::[].entries[]', 'structure-criticals.json::.entries[]', 'tables-de-coque.json::[].souffle.bandes[]', 'tables.json::[].entries[]',
-  'tavernGames.json::[].table[]', 'weather.json::.seasons[].entries[]',
+  'ship-construction.json::.standard[].longueurM', 'sites.json::[].entries[]', 'structure-criticals.json::.entries[]', 'tables-de-coque.json::[].souffle.bandes[]', 'tables.json::[].entries[]',
+  'tavernGames.json::[].table[]', 'weather.json::.saisons[].entries[]',
 ];
 /** Les paliers d'une jauge n'ont pas de domaine déclaré : un bout chiffré y arrête le score, `null` le laisse libre. */
 const SANS_DOMAINE = 'jauges.json';
@@ -376,7 +376,7 @@ describe('Couverture des tables de création', () => {
     expect(validateDataset('astrology.json', [{ ...premieres, max: 5.5 }, { ...suivantes, min: 6.5 }], catalogueDuProcessus())).toMatch(/entier/i);
   });
 
-  it.each(['eyes', 'hairs'] as const)('%s : les rangées de chaque race couvrent le dé de son tableau, en bornes entières (LDB 05 l.744-768)', (tableau) => {
+  it.each(['yeux', 'cheveux'] as const)('%s : les rangées de chaque race couvrent le dé de son tableau, en bornes entières (LDB 05 l.744-768)', (tableau) => {
     const cat = catalogueDuProcessus();
     const races = collectionDuCatalogue('races', cat);
     const avec = (entries: unknown[]) => validateDataset('races.json', races.map((r) => (r.id === 'gnome' ? { ...r, [tableau]: { ...r[tableau], entries } } : r)), cat);
@@ -392,15 +392,15 @@ describe('Couverture des tables de création', () => {
     expect(avec([premiere, { ...seconde, label: '' }])).not.toBeNull();
   });
 
-  it.each(['eyes', 'hairs'] as const)('%s : le document de race refusé sous un dé de tableau que ses rangées ne couvrent plus', (tableau) => {
+  it.each([['yeux', 'eyes.json'], ['cheveux', 'hairs.json']] as const)('%s : le document de race refusé sous un dé de tableau que ses rangées ne couvrent plus', (tableau, fichier) => {
     const livre = livreDe(catalogueDuProcessus());
-    const document = livre[`${tableau}.json`]!;
-    const sous = (die: { n: number; sides: number }) => catalogueDeTest({ ...livre, [`${tableau}.json`]: { ...document, tirage: { die } } });
+    const document = livre[fichier]!;
+    const sous = (die: { n: number; sides: number }) => catalogueDeTest({ ...livre, [fichier]: { ...document, tirage: { die } } });
     expect(validateDataset('races.json', livre['races.json'], sous(document.tirage.die))).toBeNull();
     expect(validateDataset('races.json', livre['races.json'], sous({ n: 1, sides: 10 }))).toMatch(new RegExp(`› ${tableau} : .*couvr`, 'i'));
   });
 
-  it.each(['age', 'taille', 'eyes', 'hairs'] as const)('%s : la sous-table d’une race porte sa provenance, `source` ou `maison`, jamais ni l’une ni l’autre', (cle) => {
+  it.each(['age', 'taille', 'yeux', 'cheveux'] as const)('%s : la sous-table d’une race porte sa provenance, `source` ou `maison`, jamais ni l’une ni l’autre', (cle) => {
     const cat = catalogueDuProcessus();
     const races = collectionDuCatalogue('races', cat);
     const avec = (provenance: Record<string, unknown>) => validateDataset('races.json', races.map((r) => {
@@ -414,7 +414,7 @@ describe('Couverture des tables de création', () => {
 
   const signe = (id: string, min: number, max: number) => ({
     ...repere(id, min, max), source, desc: 'Un signe.', signe: 'Signe', classique: 'Classique',
-    ascendant: 'Ascendant', dates: 'Dates', dieux: 'Dieux', apparence: 'Apparence',
+    ascendant: 'Ascendant', dates: 'Dates', dieux: 'Dieux', appearance: 'Apparence',
   });
   const simple = signe('simple', 1, 3);
   const rangee = signe('rangee', 4, 6);

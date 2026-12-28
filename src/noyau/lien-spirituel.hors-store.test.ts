@@ -75,7 +75,7 @@ function ouvrir(o: { betes?: (id: string) => Bete[]; jours?: number; interlude?:
   return { banc, id: h.id };
 }
 
-const semaine = (b: Banc) => dureeEnJours(entreeDe('traits', 'dresse-magie', b.getState().catalogue)!.harmonie!.duree, b.getState().catalogue);
+const semaine = (b: Banc) => dureeEnJours(entreeDe('traits', 'dresse-magie', b.getState().catalogue)!.harmonie!.duration, b.getState().catalogue);
 /** `jours` jours de vie commune, par la porte que l'entretien quotidien appelle (`upkeep.ts`), sans l'épuisement de nuits sans repos. */
 const passer = (b: Banc, jours: number) => { for (let j = 0; j < jours; j++) harmoniserLesBetes(b.getState, b.setState); };
 const mage = (b: Banc) => b.getState().party[0];
@@ -218,7 +218,7 @@ describe('le lien, réussi (ADE3 70 l.11-23)', () => {
     const exposer = () => {
       const source = { kind: 'objet', id: 'malepierre-brute' } as EffectSource;
       const niveau: SourceDExposition['niveau'] = 'moderee';
-      applyLeafOps(banc.getState, banc.setState, mage(banc), { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: niveau, nature: 'spirituelle', difficulty: 'difficile' }] },
+      applyLeafOps(banc.getState, banc.setState, mage(banc), { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', niveau: niveau, nature: 'spirituelle', difficulty: 'difficile' }] },
         { idNeuf: idsDeTest, auteurId: null, source });
       const s = banc.getState();
       const qui = corruptionsDues(s).map((p) => p.heroId).sort();

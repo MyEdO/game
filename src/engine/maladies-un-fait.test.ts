@@ -19,7 +19,7 @@ import type { GameOp } from './ops';
 import { issueDeMarge } from './issueDeTest';
 
 const source = { book: 'livre-de-base', page: 188 };
-const unDixJours = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
+const unDixJours = { dice: { n: 1, sides: 10 }, unite: 'days' } as const;
 const maladie = (id: string, details: Partial<NonNullable<LivreDeTest['maladies.json']>[number]> = {}): NonNullable<LivreDeTest['maladies.json']>[number] => ({
   type: 'maladies', id, label: id, source, contractDifficulty: 'intermediaire', incubation: unDixJours, duration: unDixJours, symptoms: [], ...details,
 });
@@ -30,16 +30,16 @@ const pousse = idDeFixtureSousCatalogue('symptome', 'pousse-du-banc', undefined,
 const rale = idDeFixtureSousCatalogue('symptome', 'rale-du-banc', undefined, vide);
 const febrile = idDeFixtureSousCatalogue('maladie', 'febrile-du-banc', undefined, vide);
 /** Les ops de symptôme de la maladie fébrile, celles que joue sa Poussée : la Toux portée Grave, sinon le Râle gagné. EDOC 08 l.104-108 */
-const gain: Extract<GameOp, { op: 'grantSymptom' }> = { op: 'grantSymptom', disease: { id: febrile }, symptom: { id: rale }, severity: 'grave' };
-const toussePlus: Extract<GameOp, { op: 'aggravateSymptom' }> = { op: 'aggravateSymptom', disease: { id: febrile }, symptom: { id: toux }, severity: 'grave', otherwise: [gain] };
+const gain: Extract<GameOp, { op: 'grantSymptom' }> = { op: 'grantSymptom', disease: { id: febrile }, symptom: { id: rale }, gravite: 'grave' };
+const toussePlus: Extract<GameOp, { op: 'aggravateSymptom' }> = { op: 'aggravateSymptom', disease: { id: febrile }, symptom: { id: toux }, gravite: 'grave', sinon: [gain] };
 const catalogue = catalogueDeTest({
   'symptoms.json': [
     { type: 'symptoms', id: toux, label: 'Toux du banc', source },
     { type: 'symptoms', id: rale, label: 'Râle du banc', source },
-    { type: 'symptoms', id: pousse, label: 'Poussée du banc', source, onTick: { ops: [{ op: 'aggravateSymptom', disease: { id: febrile }, symptom: { id: toux }, severity: 'grave', otherwise: [{ op: 'grantSymptom', disease: { id: febrile }, symptom: { id: rale }, severity: 'grave' }] }] } },
+    { type: 'symptoms', id: pousse, label: 'Poussée du banc', source, onTick: { ops: [{ op: 'aggravateSymptom', disease: { id: febrile }, symptom: { id: toux }, gravite: 'grave', sinon: [{ op: 'grantSymptom', disease: { id: febrile }, symptom: { id: rale }, gravite: 'grave' }] }] } },
   ],
   'maladies.json': [
-    maladie(febrile, { symptoms: [{ symptomId: toux, severity: 'moderee' }] }),
+    maladie(febrile, { symptoms: [{ symptom: toux, gravite: 'moderee' }] }),
     maladie(fievre, { reExposition: { prolonge: unDixJours }, apresGuerison: 'immunite' }),
     maladie('infection-mineure', { apresGuerison: 'immunite' }),
   ],
@@ -98,14 +98,14 @@ describe('Durée de maladie : allongée ou raccourcie de ses jours réels (`dure
 
   it('Bénédiction « une fois » à un jour restant : inchangée, et le verrou posé (LDB 41 l.84)', () => {
     const c = heros({ diseases: [portee('fievre-du-banc', 1)] });
-    const a = applyOps(c, [{ op: 'reduceDiseaseDays', days: 1, oncePerDisease: true }], contexte);
+    const a = applyOps(c, [{ op: 'reduceDiseaseDays', jours: 1, oncePerDisease: true }], contexte);
     expect(seulFait(a)).toEqual({ genre: 'dureeDeMaladie', cible: 'h', camp: 'groupe', id: 'fievre-du-banc', valeur: 0 });
     expect(c.diseases![0].convalescenceBlessed).toBe(true);
   });
 
   it('3 jours par DR sur 2 jours restants : −1, au plancher d’un jour (MSRC 04 l.186)', () => {
     const c = heros({ diseases: [portee('fievre-du-banc', 2)] });
-    const a = applyOps(c, [{ op: 'reduceDiseaseDays', days: 0, daysPerSL: { every: 1, amount: 1 } }], { ...contexte, issue: issueDeMarge(3) });
+    const a = applyOps(c, [{ op: 'reduceDiseaseDays', jours: 0, joursParDR: { every: 1, amount: 1 } }], { ...contexte, issue: issueDeMarge(3) });
     expect(seulFait(a)).toEqual({ genre: 'dureeDeMaladie', cible: 'h', camp: 'groupe', id: 'fievre-du-banc', valeur: -1 });
     expect(c.diseases![0].minutesLeft).toBe(MINUTES_PER_DAY);
   });
@@ -113,9 +113,9 @@ describe('Durée de maladie : allongée ou raccourcie de ses jours réels (`dure
 
 describe('symptôme gagné, aggravé ou atténué : le fait `effet` de son op, à la source de la maladie (EDOC 08 l.104-108 ; LDB 20 l.159)', () => {
   const sourceMaladie = { source: { kind: 'maladie' as const, id: febrile } };
-  const { otherwise: _echelon, ...aggravation } = toussePlus;
+  const { sinon: _echelon, ...aggravation } = toussePlus;
   const effetDe = (op: unknown, duree?: unknown) => ({ genre: 'effet', cible: 'h', camp: 'groupe', op, valeur: 1, ...(duree ? { duree } : {}) });
-  const febrileDe = (severity: 'moderee' | 'grave') => portee(febrile, 5, { symptoms: [{ symptomId: toux, severity }] });
+  const febrileDe = (severity: 'moderee' | 'grave') => portee(febrile, 5, { symptoms: [{ symptom: toux, gravite: severity }] });
 
   it('applyOps : l’aggravation se dit par son op sans échelon suivant, à la source de la maladie', () => {
     const c = heros({ diseases: [febrileDe('moderee')] });
@@ -142,9 +142,9 @@ describe('symptôme gagné, aggravé ou atténué : le fait `effet` de son op, �
 });
 
 describe('symptôme poussé sans jet par la journée de la maladie : le même fait que par `applyOps` (LDB 20 l.145)', () => {
-  const { otherwise: _echelon, ...aggravation } = toussePlus;
+  const { sinon: _echelon, ...aggravation } = toussePlus;
   const effetDe = (op: unknown) => ({ genre: 'effet', cible: 'h', camp: 'groupe', op, valeur: 1 });
-  const febrileDe = (severity: 'moderee' | 'grave') => portee(febrile, 5, { symptoms: [{ symptomId: toux, severity }, { symptomId: pousse }] });
+  const febrileDe = (severity: 'moderee' | 'grave') => portee(febrile, 5, { symptoms: [{ symptom: toux, gravite: severity }, { symptom: pousse }] });
   const uneJournee = (c: Combatant) => tickDisease(c, MINUTES_PER_DAY, auxDes(desDuTest, catalogue), () => {}, undefined, catalogue).filter((e) => e.sorte === 'fait' && e.fait.genre === 'effet');
 
   it('l’aggravation, à la source de la maladie', () => {

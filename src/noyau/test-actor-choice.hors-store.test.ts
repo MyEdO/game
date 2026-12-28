@@ -46,7 +46,7 @@ const soutienDeLaLigne = (mods: readonly ModLine[] | undefined) => mods?.find((m
  *  les autres le soutiennent. LDB 12 l.187-200 ; #6561 */
 describe('Test de scène — les participants que les joueurs retiennent', () => {
   beforeEach(() => { banc.setState({ battle: null, pendingCascade: null }); });
-  const dexterite = () => runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+  const dexterite = () => runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
 
   it('défaut : le plus fort jette, soutenu par l’autre ; chaque option pose l’équipe sans le membre retenu', () => {
     banc.setState({ party: [mk('h1', { dex: 55 }), mk('h2', { dex: 35 })] });
@@ -104,7 +104,7 @@ describe('Test de scène — les participants que les joueurs retiennent', () =>
 
   it('un Test sans Soutien : l’option d’un autre membre le fait jeter seul (LDB 12 l.197)', () => {
     banc.setState({ party: [mk('h1', { dex: 55 }), mk('h2', { dex: 35 })] });
-    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', requireSL: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', drRequis: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
     expect(selection()?.choisies).toEqual(['h1']);
     expect(options()).toEqual([['h1', [], { motif: 'sansParticipant' }], ['h2', ['h2'], null]]);
     banc.getState().jetRegler('cascade', 'participants', ['h2'], idDuTest(banc.getState()));
@@ -125,7 +125,7 @@ describe('Test de scène — les participants que les joueurs retiennent', () =>
     banc.setState({ party });
     const blesse: FlowDeScene = { kind: 'effet', effet: { type: 'ops', on: 'participants', ops: [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }] } };
     const avant = party.map((h) => h.wounds.current);
-    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', requireSL: 0 }, blesse, blesse));
+    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', drRequis: 0 }, blesse, blesse));
     banc.getState().jetRegler('cascade', 'participants', ['h1', 'h3'], idDuTest(banc.getState()));
     banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
     banc.getState().jetValider('cascade');

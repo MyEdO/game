@@ -168,12 +168,12 @@ describe('setTime — UNE entrée, XOR STRICT `phase` ⊕ `hour` (`minute` seule
   });
 
   it('`hour` (+`minute`) : VERT', () => {
-    expect(parse({ type: 'setTime', hour: 7 }).success).toBe(true);
-    expect(parse({ type: 'setTime', hour: 7, minute: 30 }).success).toBe(true);
+    expect(parse({ type: 'setTime', heure: 7 }).success).toBe(true);
+    expect(parse({ type: 'setTime', heure: 7, minute: 30 }).success).toBe(true);
   });
 
   it('`phase` ET `hour` : ROUGE, et le refus NOMME la règle', () => {
-    const r = parse({ type: 'setTime', phase: 'nuit', hour: 7 });
+    const r = parse({ type: 'setTime', phase: 'nuit', heure: 7 });
     expect(r.success).toBe(false);
     expect(r.success ? '' : r.error.issues[0].message).toContain("exactement l'un de `phase` ou `hour`");
   });

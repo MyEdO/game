@@ -49,7 +49,7 @@ const MAQUIGNON = 'maquignon-de-test';
 const trait = (id: string, champs: object = {}) => ({ id, type: 'traits', label: `Trait ${id}`, desc: 'Un Trait.', source: SOURCE, ...champs });
 const discipline = (id: string, champs: object = {}) => trait(id, { disciplineDeDressage: true, ...champs });
 const creature = (id: string, spec: string, champs: object = {}) => ({
-  id, type: 'creatures', label: `Créature ${id}`, title: null, folder: null, char: profilDeStatbloc(), traits: [{ id: BESTIAL }], optionals: [],
+  id, type: 'creatures', label: `Créature ${id}`, titre: null, folder: null, char: profilDeStatbloc(), traits: [{ id: BESTIAL }], optionals: [],
   skills: [], talents: [], trappings: [], spells: [], specialisationDeDressage: spec, source: SOURCE, ...champs,
 });
 const etal = { purchase: { price: { gold: 2, silver: 0, brass: 0 }, availability: 'commune' } };
@@ -68,7 +68,7 @@ const livreDesBetes = (): LivreDeTest => {
       discipline(APPRIVOISE, { bonusDeCaracteristiqueAppris: { sociabilite: { n: 2, sides: 10 } }, suppressesCapabilities: ['bestial'] }),
       discipline(COMMUNE),
       discipline(GUERRE, { passive: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: 10 }] }),
-      discipline(HARMONIE, { harmonie: { groupe: { id: DOUEES }, prerequis: { id: APPRIVOISE }, duree: { semaines: 1 } } }),
+      discipline(HARMONIE, { harmonie: { groupe: { id: DOUEES }, prerequis: { id: APPRIVOISE }, duration: { semaines: 1 } } }),
       discipline(PISTAGE, { disciplineDeChasse: { specialisations: ['molosse'], difficulty: 'complexe' }, confereTrait: { id: FLAIR } }),
       discipline(RABAT, { disciplineDeChasse: { specialisations: ['molosse'], difficulty: 'complexe' } }),
       discipline(TOURNOIE, { disciplineDeChasse: { specialisations: ['rapace'], difficulty: 'difficile' } }),
@@ -81,13 +81,13 @@ const livreDesBetes = (): LivreDeTest => {
       creature(DESTRIER, 'destrier', { traits: [{ id: GUERRE }] }),
       creature(FELIN, 'felin', { grantGroups: [DOUEES], purchase: { ...etal.purchase, availability: 'exotique', dresse: [APPRIVOISE] } }),
     ],
-    'merchants.json': [{ id: MAQUIGNON, type: 'merchants', label: 'Maquignon de test', category: { subTypes: ['animaux-et-vehicules'] }, resaleRate: 0.5, unitKinds: ['bete'] }],
+    'merchants.json': [{ id: MAQUIGNON, type: 'merchants', label: 'Maquignon de test', categorie: { subTypes: ['animaux-et-vehicules'] }, resaleRate: 0.5, unitKinds: ['bete'] }],
     'activities.json': [
       ...(livre['activities.json'] ?? []).filter((a) => a.resolver !== 'dressageAnimal'),
       {
         id: ACTIVITE, type: 'activities', label: 'Dressage de test', icon: 'action/commander', contexts: ['interlude'], source: SOURCE, desc: 'Un dressage.',
         tests: [{ skill: { id: 'dressage' }, difficulty: 'accessible' }], resolver: 'dressageAnimal',
-        voiesParGroupe: [{ groupe: { id: DOUEES }, discipline: { id: APPRIVOISE }, competence: EMPRISE.skill, talent: { id: OFFICE }, mature: 'complexe' }],
+        voiesParGroupe: [{ groupe: { id: DOUEES }, discipline: { id: APPRIVOISE }, skill: EMPRISE.skill, talent: { id: OFFICE }, mature: 'complexe' }],
         stake: [{ genre: 'reussite', titre: 'Réussite', effet: 'ton animal apprend.' }], stakeForm: 'descripteur',
       },
     ],
@@ -317,7 +317,7 @@ describe('Apprivoisement d’un animal doué (ADE3 70 l.5)', () => {
   });
 
   it('sans Spécialisation de Dressage, la bête du groupe n’apprend que Dompté', () => {
-    const { banc, h } = unMaitreEtSaBete({ semaines: 3, ref: { custom: { type: 'statblock', label: 'Lynx doué', char: {}, groups: [DOUEES], traits: [{ id: BESTIAL }] } } });
+    const { banc, h } = unMaitreEtSaBete({ semaines: 3, ref: { custom: { type: 'statblock', label: 'Lynx doué', char: {}, groupes: [DOUEES], traits: [{ id: BESTIAL }] } } });
     banc.actions.fenetreChoisir('interlude', 'activite', ACTIVITE, h.id);
     banc.actions.fenetreChoisir('interlude', 'animal', 'pos-bete', h.id);
     expect(reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'discipline', h.id).valeurs).toEqual([expect.objectContaining({ valeur: APPRIVOISE, refus: null })]);
@@ -366,7 +366,7 @@ describe('Disciplines de chasse (DSLF 126 l.45 ; DSLF 127 l.33)', () => {
   });
 
   it('une bête sauvage d’un Groupe passe la plus dure des deux Difficultés', () => {
-    const doue = (specialisationDeDressage: string): Bete['ref'] => ({ custom: { type: 'statblock', label: 'Bête douée', char: {}, groups: [DOUEES], specialisationDeDressage, traits: [{ id: BESTIAL }] } });
+    const doue = (specialisationDeDressage: string): Bete['ref'] => ({ custom: { type: 'statblock', label: 'Bête douée', char: {}, groupes: [DOUEES], specialisationDeDressage, traits: [{ id: BESTIAL }] } });
     const difficulte = (spec: string, disciplineId: string, jeune?: true) => {
       const { banc, h } = unMaitreEtSaBete({ semaines: 3, ref: doue(spec), jeune, competences: dresseurDe(spec) });
       pratiquer(banc.getState, h.id, ACTIVITE, { ...dompter, disciplineId });
@@ -403,7 +403,7 @@ describe('Disciplines de chasse (DSLF 126 l.45 ; DSLF 127 l.33)', () => {
   it('un chien acheté au maquignon se dresse à l’interlude, et sa fiche dit la discipline', () => {
     const { banc, h } = unMaitreEtSaBete({ competences: dresseurDe('molosse'), regles: { 'marche-mode': 'sans-disponibilite' } });
     const { getState, actions } = banc;
-    const etale: Scene = { ...SCENE, entities: [{ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: MAQUIGNON as never }, settlement: 'cite' } }] };
+    const etale: Scene = { ...SCENE, entities: [{ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: MAQUIGNON as never }, settlement: 'cite' } }] };
     banc.setState({ possessions: [], scene: etale });
     creditBourse(getState, banc.setState, h.id, { gold: 50, silver: 0, brass: 0 });
     actions.ouvrirLeMarchand('pnj');

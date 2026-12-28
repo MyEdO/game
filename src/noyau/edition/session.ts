@@ -264,8 +264,8 @@ export interface PatchDeScene {
   lisiere?: Id<'lisiere'> | null;
 }
 
-/** Les groupes que le lieu déclare (`Scene.groups`), chacun sa valeur et son libellé (`choixDuNoeud`). */
-export const groupesDuLieu = (cat: Catalogue = catalogueDuProcessus()): readonly ValeurDuChoix[] => choixDuNoeud(elementDuNoeud(sceneSchema.shape.groups), cat)!;
+/** Les groupes que le lieu déclare (`Scene.groupes`), chacun sa valeur et son libellé (`choixDuNoeud`). */
+export const groupesDuLieu = (cat: Catalogue = catalogueDuProcessus()): readonly ValeurDuChoix[] => choixDuNoeud(elementDuNoeud(sceneSchema.shape.groupes), cat)!;
 
 /** La validation du projet (`validateScene`), sous le catalogue de la session et datée par la version des datasets
  *  qu'elle lit (`versionDesDatasets`), comme le mémo de schéma de `validateScene.ts`. */
@@ -425,7 +425,7 @@ function scenePatchee(scene: Scene, patch: PatchDeScene, cat: Catalogue): Scene 
     const { lieux, qualite, couchage } = patch.repos;
     const h = couchage && couchagesDeLaScene(sc, cat);
     const couchages = couchage && h && couchagesChanges(h, couchage);
-    if (lieux || qualite || couchages) sc = setSceneRest(sc, { ...lieux, ...(qualite && { quality: qualite }), ...(couchages && { couchages }) });
+    if (lieux || qualite || couchages) sc = setSceneRest(sc, { ...lieux, ...(qualite && { qualiteDuRepos: qualite }), ...(couchages && { couchages }) });
     if (patch.repos.couchages === null && sc.rest?.couchages) sc = { ...sc, rest: champ(sc.rest, 'couchages', undefined) };
   }
   for (const [cle, valeur] of Object.entries(patch.drapeaux ?? {})) sc = valeur === null ? removeSceneFlag(sc, cle) : setSceneFlags(sc, { [cle]: valeur });
@@ -454,11 +454,11 @@ export interface PatchDArchitecture {
   pieces?: string[];
   apparence?: string;
   z?: number;
-  masse?: { levels?: number; profile?: BuildingMass['profile']; pitchDeg?: number; material?: BuildingMass['material']; ridge?: 'x' | 'y' | null; eaveSide?: BuildingMass['eaveSide'] | null };
+  masse?: { niveaux?: number; profilDuToit?: BuildingMass['profilDuToit']; pitchDeg?: number; material?: BuildingMass['material']; ridge?: 'x' | 'y' | null; eaveSide?: BuildingMass['eaveSide'] | null };
 }
 
 /** Les profils de toit et leur libellé (`roofProfileSchema`). */
-export const PROFILS_DE_TOIT = optionsDuNoeud(roofProfileSchema) as [NonNullable<RoofDefaults['profile']>, string][];
+export const PROFILS_DE_TOIT = optionsDuNoeud(roofProfileSchema) as [NonNullable<RoofDefaults['profilDuToit']>, string][];
 
 /** Les côtés d'égout bas d'un appentis (`eaveSideSchema`). */
 export const COTES_D_EGOUT = eaveSideSchema.options;

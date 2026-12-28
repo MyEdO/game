@@ -1,6 +1,6 @@
 /**
  * MENDIER (`LDB 09 l.97-99`) — l'Activité, entrée d'offre jouée par son Flow, et les pièces de vocabulaire qu'elle
- * demande au socle : le terme `{sl}` d'une `Formula`, l'op `money` (bourse PERSONNELLE), les modificateurs de situation
+ * demande au socle : le terme `{dr}` d'une `Formula`, l'op `money` (bourse PERSONNELLE), les modificateurs de situation
  * d'un Test de flux (`modificateurs`), la Condition `status` au Statut d'entrée de la carrière, et l'op `rollThreshold`
  * dont le dé passe par la porte des jets.
  *
@@ -59,8 +59,8 @@ const PERSPICACE = { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } }
 /** Le gain RAW de Mendier, tel qu'authoré : (Bonus de Sociabilité × DR) × heures. */
 const GAIN: Formula = {
   times: {
-    of: { times: { of: { bonusOf: 'sociabilite' }, factor: { sl: true } } },
-    factor: { rule: 'mendier-heures-par-jour' },
+    of: { times: { of: { bonusOf: 'sociabilite' }, facteur: { dr: true } } },
+    facteur: { rule: 'mendier-heures-par-jour' },
   },
 };
 
@@ -70,10 +70,10 @@ function heros(soc: number): Combatant {
   return h;
 }
 
-describe('Formula `{sl}` — le DR du Test courant (LDB 09 l.97 « Bonus de Sociabilité x DR »)', () => {
+describe('Formula `{dr}` — le DR du Test courant (LDB 09 l.97 « Bonus de Sociabilité x DR »)', () => {
   it('BSoc 4, DR 3 → 12 ; le facteur d’heures multiplie ensuite', () => {
     const h = heros(45); // Bonus de Sociabilité = 4
-    expect(resolveFormula({ times: { of: { bonusOf: 'sociabilite' }, factor: { sl: true } } }, h, undefined, undefined, undefined, undefined, undefined, { issue: issueDeMarge(3) })).toBe(12);
+    expect(resolveFormula({ times: { of: { bonusOf: 'sociabilite' }, facteur: { dr: true } } }, h, undefined, undefined, undefined, undefined, undefined, { issue: issueDeMarge(3) })).toBe(12);
     reglerLaPartie('mendier-heures-par-jour', 4);
     expect(resolveFormula(GAIN, h, undefined, undefined, undefined, undefined, undefined, { issue: issueDeMarge(3) })).toBe(48);
     retablirLaPartie('mendier-heures-par-jour');
@@ -86,8 +86,8 @@ describe('Formula `{sl}` — le DR du Test courant (LDB 09 l.97 « Bonus de Soci
     expect(n).toBe(0);
   });
 
-  it('`sl` est DÉCLARÉE aux clés de Formula — la garde de données la connaît', () => {
-    expect([...FORMULA_OBJECT_KEYS]).toContain('sl');
+  it('`dr` est DÉCLARÉE aux clés de Formula — la garde de données la connaît', () => {
+    expect([...FORMULA_OBJECT_KEYS]).toContain('dr');
   });
 });
 
@@ -117,7 +117,7 @@ describe('op `money` — la bourse PERSONNELLE de la cible (bourse = trapping, L
     expect(faitsDe(lignes)).toEqual([expect.objectContaining({ genre: 'argent', cible: h.id, valeur: -10 })]);
   });
 
-  it('le montant est une `Formula` : `{sl}` y entre par `ctx.issue`', () => {
+  it('le montant est une `Formula` : `{dr}` y entre par `ctx.issue`', () => {
     const h = heros(45);
     h.items = (h.items ?? []).filter((i) => i.trappingId !== 'bourse');
     reglerLaPartie('mendier-heures-par-jour', 4);
@@ -179,7 +179,7 @@ describe('Modificateurs de situation d’un Test de flux (LDB 09 l.97 : discours
     const h = heros(45);
     h.diseases = [{
       id: 'vers-du-reik', phase: 'active', minutesLeft: 4320, durationMinutes: 4320,
-      localisation: loc, symptoms: [{ symptomId: 'vers-du-reik' }],
+      localisation: loc, symptoms: [{ symptom: 'vers-du-reik' }],
     }];
     return h;
   }
@@ -237,7 +237,7 @@ describe('Échec Stupéfiant (LDB 09 l.97 : « des ennuis ») — la bande RENVO
    * Le volet des gardes de `mendier-ennuis` (`LDB 09 l.97`) porte une AMENDE et RIEN d'autre — le
    * champ `maison` de la table dit d'où vient ce choix, les deux branches de l'arbitrage étant
    * exclusives. Fait MESURÉ qui rend l'amende seule applicable : la table n'est tirée que par la
-   * bande « échec à −6 DR » (`activities.json › mendier.outcomes`), où aucune op `money` n'a rien
+   * bande « échec à −6 DR » (`activities.json › mendier.issues`), où aucune op `money` n'a rien
    * crédité — confisquer les sous du jour retirerait zéro.
    *
    * MUTATION : retirer l'op `money` de la rangée 1-3 de `tables.json` — les deux bourses restent à
@@ -455,7 +455,7 @@ describe('Vue d’acteur — `visiblePassive` ne balaie qu’à la LECTURE, et u
     const malade = heros(45);
     malade.diseases = [{
       id: 'vers-du-reik', phase: 'active', minutesLeft: 4320, durationMinutes: 4320,
-      localisation: 'tete', symptoms: [{ symptomId: 'vers-du-reik' }],
+      localisation: 'tete', symptoms: [{ symptom: 'vers-du-reik' }],
     }];
     expect(buildActorView(malade)!.visiblePassive).toBe(true);
     expect({ ...buildActorView(malade)! }.visiblePassive, '`enumerable` : la copie à plat garde le champ').toBe(true);
@@ -505,7 +505,7 @@ describe('`modificateurs[].mod` d’un Test de flux est DÉTERMINISTE — garde 
   });
 
   it('un `mod` à `{rolled}` NICHÉ sous un `times` est REFUSÉ aussi — la garde descend la formule', () => {
-    const r = parserSousCatalogue(activitiesSchema, dope({ times: { of: { rolled: true }, factor: 2 } }), catalogueDuProcessus());
+    const r = parserSousCatalogue(activitiesSchema, dope({ times: { of: { rolled: true }, facteur: 2 } }), catalogueDuProcessus());
     expect(r.success).toBe(false);
     if (!r.success) expect(r.error.issues.map((i) => i.message).join('\n')).toContain('{rolled}');
   });

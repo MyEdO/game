@@ -37,7 +37,7 @@ it('à Swamp Town les devis du port suivent la pose, les salariés et les réser
     jouer({ type: embaucher.verbe, args: ['mousse', 2] });
     expect(role()[1].refus).toBeNull();
     jouer({ type: debarquer.verbe, args: ['mousse', 1] });
-    expect(etat().vessel?.crew).toContainEqual({ roleId: 'mousse', count: 1 });
+    expect(etat().vessel?.crew).toContainEqual({ role: 'mousse', count: 1 });
     const eau = service('avitaillement').elements.find((e) => e.type === 'formulaire')!;
     jouer({ type: eau.verbe, args: [{ 'ration-biscuits-de-mer': 12 }, 2] });
     expect(escaleEnVue(etat())?.avitaillement).toMatchObject({ rations: 12, eau: { reserve: 435 } });

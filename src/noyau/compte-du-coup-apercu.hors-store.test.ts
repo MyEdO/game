@@ -136,7 +136,7 @@ describe('aperçu au jet, puis application au lieu tiré, par `compteDuCoup`', (
       const H = banc.getState().battle!.combatants.find((x) => x.kind === 'heros')!;
       H.pos = { x: 0, y: 0 };
       c.pos = { x: 12, y: 12 };
-      c.activeEffects = [{ label: 'Bouclier', bonus: 0, arrowWard: { radiusMeters: 4 } }] as unknown as Combatant['activeEffects'];
+      c.activeEffects = [{ label: 'Bouclier', bonus: 0, arrowWard: { radiusM: 4 } }] as unknown as Combatant['activeEffects'];
       const fleche = { ...arc, organicProjectile: true } as Weapon;
       return hitModifiers().find((h) => h.id === 'arrow-ward')!.toucher({ etat: banc.getState(), attacker: H, target: c, weapon: fleche, attaque: 'distance', res: r, differe: false }).res;
     }],

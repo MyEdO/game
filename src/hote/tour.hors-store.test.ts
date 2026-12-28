@@ -706,7 +706,7 @@ describe('le scénario d’une rencontre, à l’ouverture de sa partie dérivé
       const { battle, scene } = derivee.partie.etat();
       const { victoryCondition: vc } = battle!;
       if (vc?.type !== 'reachZone') throw new Error('la percée pose une arrivée');
-      expect(vc.arrivees.map((a) => a.nombre)).toEqual([2]);
+      expect(vc.arrivees.map((a) => a.count)).toEqual([2]);
       expect(scene!.startMessage?.texte).toBe(`Percée de fixture. ${vc.arrivees[0].camp === 'groupe' ? 'Vous passez.' : 'Vous barrez.'}`);
       const { issue, bilan, pas } = jouerLeCombat(derivee, [derivee.lancement]);
       expect(issue).not.toBe('impasse');

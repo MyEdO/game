@@ -25,14 +25,14 @@ function makeDialogue(withFlow: boolean): Dialogue {
     nodes: [
       {
         id: 'n1', desc: '…',
-        choices: [{
+        choix: [{
           id: 'tenter',
           label: 'Tenter',
           next: { id: 'n2' },
           ...(withFlow ? { flow: { kind: 'test', test: { characteristic: 'force', label: 'Force' }, reussite: setFlag('gagne'), echec: setFlag('perd') } } : {}),
         }],
       },
-      { id: 'n2', desc: 'Suite', choices: [] },
+      { id: 'n2', desc: 'Suite', choix: [] },
     ],
   };
 }

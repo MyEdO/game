@@ -295,7 +295,7 @@ describe('l’explosion du dépôt de munitions (MDG 13 l.702)', () => {
 });
 
 describe('les Éclats sont pour tout le bord (MDG 13 l.664-668)', () => {
-  const EQUIPAGE = [{ roleId: 'mousse', count: 12 }, { roleId: 'vigie', count: 8 }];
+  const EQUIPAGE = [{ role: 'mousse', count: 12 }, { role: 'vigie', count: 8 }];
   const blessesDuRegistre = () => (get().vessel!.crew ?? []).flatMap((l) => l.blessures ?? []);
   const herosBlesses = (avant: Combatant[]) => {
     const actuels = get().battle?.combatants ?? get().party;
@@ -328,11 +328,11 @@ describe('les Éclats sont pour tout le bord (MDG 13 l.664-668)', () => {
     banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, effectif: garnison(4) } : c)) }));
     expect(vergue('route', 1)).toEqual({ des: [], heros: 4 });
     const { compagnies, compagnieDuGroupe } = get();
-    expect(compagnieParId({ compagnies }, compagnieDuGroupe)?.effectif?.garnison?.map((l) => [l.nombre, l.blessures?.length])).toEqual([[4, 4]]);
+    expect(compagnieParId({ compagnies }, compagnieDuGroupe)?.effectif?.garnison?.map((l) => [l.count, l.blessures?.length])).toEqual([[4, 4]]);
   });
 
   it('plus d’Éclats que de gens : tous touchés, sans dé', () => {
-    ouvrir('route', 'cogue', { crew: [{ roleId: 'mousse', count: 3 }] });
+    ouvrir('route', 'cogue', { crew: [{ role: 'mousse', count: 3 }] });
     expect(vergue('route', 1)).toEqual({ des: [], heros: 4 });
     expect(blessesDuRegistre()).toHaveLength(3);
   });
@@ -347,7 +347,7 @@ describe('les Éclats sont pour tout le bord (MDG 13 l.664-668)', () => {
 
   /** Un inscrit à une Blessure de la fin, les Éclats le mettent à terre sous la règle `combat-mort-subite` éteinte. */
   const abattreUnInscrit = (lieu: Lieu) => {
-    ouvrir(lieu, 'cogue', { crew: [{ roleId: 'mousse', count: 3, blessures: [1, 1, 1] }] }, composer(livreDe(CAT), { regles: { 'combat-mort-subite': 'off' } }));
+    ouvrir(lieu, 'cogue', { crew: [{ role: 'mousse', count: 3, blessures: [1, 1, 1] }] }, composer(livreDe(CAT), { regles: { 'combat-mort-subite': 'off' } }));
     const id = coqueId(lieu);
     const dit = ouvrirLesCritiques(banc.getState, banc.setState, { ...(id ? { coqueId: id } : {}), file: [{ id: 'greement' }], de: 9 });
     jouerLaFile(get);
@@ -376,12 +376,12 @@ describe('les Éclats sont pour tout le bord (MDG 13 l.664-668)', () => {
 
   it.each<[Lieu, number[], number]>([['route', [], 0], ['route', [3], 1], ['bataille', [3], 0], ['bataille', [0], 1]])(
     'en %s, blessés du registre %j : %i bras manque aux huit qu’il faut (MDG 12 l.305 ; MDG 14 l.55)', (lieu, blessures, manque) => {
-      ouvrir(lieu, 'cogue', { crew: [{ roleId: 'mousse', count: 4, ...(blessures.length ? { blessures } : {}) }] });
+      ouvrir(lieu, 'cogue', { crew: [{ role: 'mousse', count: 4, ...(blessures.length ? { blessures } : {}) }] });
       expect(shipUndercrew(get, coque(), []).tranches > 0).toBe(manque > 0);
     });
 
   it('un inscrit touché deux fois garde ses Blessures, et guérit de son Bonus d’Endurance par jour (LDB 18 l.296)', () => {
-    ouvrir('route', 'cogue', { crew: [{ roleId: 'mousse', count: 1 }] });
+    ouvrir('route', 'cogue', { crew: [{ role: 'mousse', count: 1 }] });
     vergue('route', 1);
     const [un] = blessesDuRegistre();
     expect(un).toBeGreaterThan(0);
@@ -395,19 +395,19 @@ describe('les Éclats sont pour tout le bord (MDG 13 l.664-668)', () => {
       jours.push(blessesDuRegistre()[0]);
     }
     expect(jours[0]! - deux).toBeGreaterThan(0);
-    expect([jours[jours.length - 1], get().vessel!.crew]).toEqual([undefined, [{ roleId: 'mousse', count: 1 }]]);
+    expect([jours[jours.length - 1], get().vessel!.crew]).toEqual([undefined, [{ role: 'mousse', count: 1 }]]);
   });
 
   it('un inscrit qui en meurt quitte le registre (CRB 038 l.96-98)', () => {
-    ouvrir('route', 'cogue', { crew: [{ roleId: 'mousse', count: 2, blessures: [1] }] }, composer(livreDe(CAT), { coeur: '5e', regles: { 'combat-mort-subite-deces': true } }));
+    ouvrir('route', 'cogue', { crew: [{ role: 'mousse', count: 2, blessures: [1] }] }, composer(livreDe(CAT), { coeur: '5e', regles: { 'combat-mort-subite-deces': true } }));
     vergue('route', 1);
-    expect(get().vessel!.crew).toEqual([{ roleId: 'mousse', count: 1, blessures: [expect.any(Number)] }]);
+    expect(get().vessel!.crew).toEqual([{ role: 'mousse', count: 1, blessures: [expect.any(Number)] }]);
     expect(faitsDe(journal()).filter((f) => f.genre === 'equipage')).toEqual([expect.objectContaining({ raison: 'mort', valeur: -1 })]);
   });
 
   it('la partie relue garde les blessés et le dé des Éclats en attente', () => {
     const jouer = (relire: boolean) => {
-      ouvrir('route', 'cogue', { crew: [{ roleId: 'mousse', count: 20, blessures: [2, 0] }] });
+      ouvrir('route', 'cogue', { crew: [{ role: 'mousse', count: 20, blessures: [2, 0] }] });
       ouvrirLesCritiques(banc.getState, banc.setState, { file: [{ id: 'greement' }], de: 9 });
       if (relire) { const save = sauverLeBanc(banc); banc.setState({ vessel: null, pendingCascade: null }); chargerSurLeBanc(banc, save); banc.recomposer(CAT); }
       expect(get().pendingCascade).not.toBeNull();

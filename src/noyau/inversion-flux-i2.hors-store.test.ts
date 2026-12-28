@@ -88,7 +88,7 @@ describe('Test étendu : le Round s’inverse sur la Compétence du Test', () =>
 
 describe('Activité d’interlude : Talents, jamais un jeton d’aventure', () => {
   const activite = (banc: Banc, h: Combatant, skillId: 'recherche' | 'ragot' | 'corps-a-corps') => banc.setState({
-    battle: null, party: [h], interlude: { weeks: 1, phase: 'activities', perHero: {} },
+    battle: null, party: [h], interlude: { semaines: 1, phase: 'activities', perHero: {} },
     pendingCascade: cascadeDeTest([{ id: 'a', kind: cleDeFixture('test'), actorId: 'H', rollLabel: 'A', base: 55, target: 55, difficulty: 'intermediaire', teste: { skill: { id: skillId } }, result: { ...RATE } }]),
   });
 
@@ -144,7 +144,7 @@ describe('Mécénat (ACE 12 l.60-62) : jeton de Sociabilité face à l’amateur
     roll: 64, success: verdictFixe(false), sl: drFixe(-1),
     ...(contexte ? { contexte } : {}),
   });
-  const bande = (minSL: number) => activityById('mecenat')!.outcomes!.find((b) => b.on === 'reussite' && b.minSL === minSL)!;
+  const bande = (drMin: number) => activityById('mecenat')!.issues!.find((b) => b.on === 'reussite' && b.drMin === drMin)!;
 
   it('+6 DR : jeton de Sociabilité face à un amateur de théâtre, jamais consommé', () => {
     const banc = ouvrirLeBanc();

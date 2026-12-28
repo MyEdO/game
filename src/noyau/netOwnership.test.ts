@@ -300,7 +300,7 @@ describe('controlsCombatant / rôle MJ (bac-à-sable) — un ennemi conduit par 
 describe('Activités d’interlude en coop (audit M7/M8) — chacun mène SES héros', () => {
   const interludeState = (over: Partial<Jeu> = {}): Jeu => base({
     battle: null,
-    interlude: { weeks: 2, phase: 'activities', perHero: { h1: { left: 2, revenueBrass: 0 }, h2: { left: 2, revenueBrass: 0 } } },
+    interlude: { semaines: 2, phase: 'activities', perHero: { h1: { left: 2, revenueBrass: 0 }, h2: { left: 2, revenueBrass: 0 } } },
     bank: [{ uid: 'depot-h2', heroId: 'h2', kind: 'planque', brass: 100, rate: 0 }],
     ...over,
   } as Partial<Jeu>);

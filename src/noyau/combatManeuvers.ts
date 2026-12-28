@@ -399,7 +399,7 @@ const gratuitesJouees = (c: Combatant, ids: readonly string[]): number => ids.re
 export function freeAttackCost(battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): { advantage: number; movement: boolean } {
   if (maneuverPaidByMovement(traitsPortes(c, cat), def.id, cat) && battle.movementUsed === 0) return { advantage: 0, movement: true };
   const freres = manoeuvresDesTetes(c, def, cat);
-  return { advantage: offreDeManoeuvre(c, def) || (freres && gratuitesJouees(c, freres) > 0) ? 0 : def.coutEnAvantage, movement: !!def.mouvement };
+  return { advantage: offreDeManoeuvre(c, def) || (freres && gratuitesJouees(c, freres) > 0) ? 0 : def.coutEnAvantage, movement: !!def.movement };
 }
 
 /** L'effet de `c` qui lui offre la manœuvre `def` sans dépenser d'Avantage (`ActiveEffect.manoeuvreOfferte`). ZI 13 l.621 */
@@ -519,7 +519,7 @@ export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: 
   const interdite = def.ciblage === 'soi' ? null : refusDAttaquer(c, def.ciblage === 'melee' ? 'melee' : def.stat ? 'distance' : 'all', cat);
   if (interdite) return interdite;
   if (def.ciblage === 'surLeTrajet' && !battle.trajetDuTour?.length) return { motif: 'sansCandidatDuContexte' };
-  return def.mouvement ? refusSansMouvementIntact(scene, battle, c, cat) : null;
+  return def.movement ? refusSansMouvementIntact(scene, battle, c, cat) : null;
 }
 
 
@@ -537,7 +537,7 @@ export function manoeuvreSurSoiJouable(battle: BattleState, c: Combatant, def: M
   const auVehicule = new Set<GameOp>();
   for (const e of effets) if (e.on === 'sonVehicule') walkFlow(e.flow, (n) => { if (n.kind === 'effet' && n.effet.on !== 'caster') n.effet.ops.forEach((o) => auVehicule.add(o)); });
   const aObjet = (o: GameOp): boolean => (auVehicule.has(o) ? !!coque && !opSansObjet(coque, o, { catalogue: cat }) : !opSansObjet(c, o, { catalogue: cat }))
-    && (o.op !== 'beginPsych' || o.cible === undefined || battle.combatants.some((f) => !isOutOfAction(f, cat) && vise(cibleDeRef(o.cible!), sourceCombattant(f), 'appartenance', c, cat)));
+    && (o.op !== 'beginPsych' || o.target === undefined || battle.combatants.some((f) => !isOutOfAction(f, cat) && vise(cibleDeRef(o.target!), sourceCombattant(f), 'appartenance', c, cat)));
   const attele = !!coque && attelageComplet(battle, coque, cat);
   const lancee = seDeplace(coque), fermee = vehiculeHorsDUsage(coque, cat) || !!etatQuiFerme(coque, cat);
   const seConduit = (ops: readonly GameOp[]): boolean => {
@@ -994,7 +994,7 @@ function defenseursSurfacesDeManoeuvre(s: Jeu, def: ManeuverDef, atk: TestResult
  * jet, Hurlement), `spent` = Avantage dépensé, `chosenTarget` = clic joueur (victime mêlée/distance, ou
  * centre de zone). La GÉOMÉTRIE dérive de `def.ciblage`+`range`/`blast` ; les effets AUTHORÉS
  * (`def.effects`, GameOp : Dégâts `wounds` + États) sont appliqués aux cibles GAGNÉES avec l'Indice
- * (`{indiceOf}`) et la marge (`ctx.issue` : slThreshold/valuePerSL). N'appelle pas `checkBattleOver`.
+ * (`{indiceOf}`) et la marge (`ctx.issue` : slThreshold/valueParDR). N'appelle pas `checkBattleOver`.
  */
 export function resolveManeuver(
   get: Get, set: SetFn, passe: LaissezPasser, attacker: Combatant, def: ManoeuvreComposee, indice: number, atk: TestResult | null, spent: number, chosenTarget?: Combatant,
@@ -1316,7 +1316,7 @@ export function battementFoes(attacker: Combatant, battle: BattleState, cat: Cat
  *  en mètres de `scene`) — SOURCE UNIQUE : gate de la hotbar, défaut de l'ouverture, picker de la modale, IA. LDB 10 l.364 ;
  *  AA 13 l.51 ; CRB 021 l.199. Pur. */
 export function distraireFoes(scene: Scene | null, mover: Combatant, battle: BattleState, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
-  const portee = distraireDe(mover, cat)?.portee;
+  const portee = distraireDe(mover, cat)?.range;
   return battle.combatants.filter((c) => distraireEligible(mover, c, cat) && !!c.pos
     && (portee === undefined || distanceDeContact(scene, mover, c, cat) * sceneMetresPerTile(scene) <= portee));
 }

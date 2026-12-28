@@ -19,11 +19,11 @@ const doc = document(
       /** CATÉGORIE de catalogue classée par cette famille (`TrappingData.categorie`). */
       categorie: trappingCategorieSchema.optional(),
       shield: z.boolean().optional(),
-      unit: z.boolean().optional(),
+      uniteVendue: z.boolean().optional(),
     }), {
       categorie: { label: 'catégorie' },
       shield: { label: 'bouclier' },
-      unit: { label: 'unité' },
+      uniteVendue: { label: 'unité' },
     }),
   },
   {
@@ -44,11 +44,11 @@ const doc = document(
   {
     affinerDataset: (dataset) =>
       dataset.superRefine((v, ctx) => {
-        const familles = v as { id: string; match: { categorie?: string; shield?: boolean; unit?: boolean } }[];
-        const replis = familles.filter((f) => !f.match.categorie && !f.match.shield && !f.match.unit).map((f) => f.id);
+        const familles = v as { id: string; match: { categorie?: string; shield?: boolean; uniteVendue?: boolean } }[];
+        const replis = familles.filter((f) => !f.match.categorie && !f.match.shield && !f.match.uniteVendue).map((f) => f.id);
         if (replis.length !== 1)
           ctx.addIssue({ code: 'custom', path: [], message: `merchantFamilies.json : EXACTEMENT UNE famille de repli (\`match\` vide) — ${replis.length} mesurée(s)${replis.length ? ` : ${replis.join(', ')}` : ''}.` });
-        for (const critere of ['unit', 'shield'] as const) {
+        for (const critere of ['uniteVendue', 'shield'] as const) {
           const porteurs = familles.filter((f) => f.match[critere]).map((f) => f.id);
           if (porteurs.length > 1)
             ctx.addIssue({ code: 'custom', path: [], message: `merchantFamilies.json : AU PLUS UNE famille \`match.${critere}\` — ${porteurs.length} mesurées : ${porteurs.join(', ')}.` });

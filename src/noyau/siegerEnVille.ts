@@ -183,7 +183,7 @@ export function refusDeProposer(s: VilleEnJeu, id: IdDeCompagnie, herosId: strin
   if (!seigneur && siegeDuHeros(s, la.lieu, herosId) === undefined) return { motif: 'sansVoixAuConseil' };
   const visee = entreeDe('affairesDeVille', affaire, catalogueDu(s));
   const { affaires, proposition = -Infinity } = villeDe(s, la.lieu, la.g);
-  if (!visee || visee.quand || affaires?.[affaire] || !visee.issues.some((i) => i.id === issue)) return { motif: 'sansAffaire' };
+  if (!visee || visee.when || affaires?.[affaire] || !visee.issues.some((i) => i.id === issue)) return { motif: 'sansAffaire' };
   return !seigneur && s.gameTime < proposition + DELAI_ENTRE_PROPOSITIONS * MINUTES_PER_DAY ? { motif: 'propositionRecente' } : null;
 }
 

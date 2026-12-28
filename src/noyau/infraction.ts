@@ -242,7 +242,7 @@ export function faitsDuSort(lanceur: Combatant, cibles: readonly Combatant[], sp
     ...(toucheApresSaPose(spell.effects) ? [] : cibles).filter((c) => sortSEnPrendA(lanceur, c, spell, cat)).map(agressionDe),
     ...ops.flatMap((o) => {
       if (o.op !== 'grantWeapon') return [];
-      if (!('chooseForm' in o && o.chooseForm)) return [portDe([{ trappingId: o.form?.id, subType: o.subType?.id }])];
+      if (!('chooseForm' in o && o.chooseForm)) return [portDe([{ trappingId: o.objet?.id, subType: o.subType?.id }])];
       const formes = conjureFormOptions(lanceur, cat, o.formesDe);
       if (forme !== 'aChoisir') return [portDeLaForme(garanti(formes.find((f) => f.weapon === forme), spell.id, 'forme de l’arme invoquée'))];
       const ports = formes.map(portDeLaForme);

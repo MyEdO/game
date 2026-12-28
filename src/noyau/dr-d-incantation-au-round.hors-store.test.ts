@@ -27,16 +27,16 @@ const BASE = 10;
 const DR = 7;
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const sort = (nom: string, effects: object, cn = 2): EntreeVivante<SpellData> => sortDeTest(nom, {
-  cn, range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, effects,
+  cn, range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, effects,
 } as Partial<SpellData>);
-const BLESSE = { op: 'wounds', amount: BASE, perSL: { every: 1, amount: 1, de: 'incantation' }, ignoreTB: true, ignoreAP: true } as const;
+const BLESSE = { op: 'wounds', amount: BASE, parDR: { every: 1, amount: 1, de: 'incantation' }, ignoreTB: true, ignoreAP: true } as const;
 const PORTE = { op: 'perRound', ops: [BLESSE] };
 
 const EFFET = sort('effet-au-round', ops('target', PORTE));
 const EFFET_APRES_UN_TEST = sort('effet-au-round-apres-un-test', {
   kind: 'test', test: { characteristic: 'endurance', difficulty: 'intermediaire' }, reussite: ops('target', PORTE), echec: ops('target', PORTE),
 });
-const DISQUE = { op: 'zone', shape: 'disc', radiusMeters: 2, perRound: ops('target', BLESSE) };
+const DISQUE = { op: 'zone', shape: 'disc', radiusM: 2, perRound: ops('target', BLESSE) };
 const ZONE = sort('zone-au-round', ops('caster', DISQUE));
 const EFFET_A_NI_0 = sort('effet-au-round-ni-0', ops('target', PORTE), 0);
 const ZONE_A_NI_0 = sort('zone-au-round-ni-0', ops('caster', DISQUE), 0);
@@ -72,7 +72,7 @@ function incanter(banc: Banc, s: EntreeVivante<SpellData>): void {
 }
 /** Un lancer garanti : son DR est le NI du Sort. */
 const forcer = (banc: Banc, s: EntreeVivante<SpellData>): void => {
-  jouerFlowEntier(runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'castSpell', casterId: 'lanceur', sort: { id: s.id }, targetId: 'cible', mode: 'forcerLaReussite' } } as never));
+  jouerFlowEntier(runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'castSpell', casterId: 'lanceur', spell: { id: s.id }, targetId: 'cible', mode: 'forcerLaReussite' } } as never));
 };
 const vivant = (banc: Banc, id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 const cible = (banc: Banc) => vivant(banc, 'cible');

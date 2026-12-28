@@ -6,7 +6,7 @@ import { landMarketProfileSchema } from '../../defs-scenes/worldmap';
 import { schema } from './contrebande';
 
 const source = { book: 'livre-de-test', page: 1 };
-const bien = { cargaison: { id: 'drap-de-test' }, nature: { id: 'nature-de-test' } };
+const bien = { cargo: { id: 'drap-de-test' }, nature: { id: 'nature-de-test' } };
 const issue = { gagne: { pct: 1 }, perdu: { pct: 0 }, source };
 const statut = (id: string, min: number, max: number) => ({ id, min, max, label: id, coutPct: 1, cargaisons: [bien] });
 const offre = { statut: { id: 'bas' }, cargaisons: [bien] };
@@ -14,14 +14,14 @@ const rumeur = (id: string, min: number, max: number, dit: object) => ({ id, min
 const DOC = {
   id: 'contrebande', type: 'contrebande', label: 'Contrebande de test', source,
   natures: [{ id: 'nature-de-test', label: 'Nature', difficulty: 'intermediaire', source }],
-  recherche: { multiplicateur: 1, bonusDeCommerce: 1, ragot: 'intermediaire', source },
+  recherche: { facteur: 1, bonusDeCommerce: 1, ragot: 'intermediaire', source },
   generateur: { die: { n: 1, sides: 6 }, source, entries: [statut('bas', 1, 3), statut('haut', 4, 6)] },
   marchandage: { achat: issue, vente: issue },
   charme: { difficulty: 'intermediaire', dr: 1, source },
   rumeurs: { ragot: 'intermediaire', die: { n: 1, sides: 4 }, source, entries: [rumeur('a', 1, 2, { demande: ['drap-de-test'] }), rumeur('b', 3, 4, { offre })] },
 } as const;
 const CAT = catalogueDeTest({
-  'books.json': [{ id: 'livre-de-test', type: 'books', label: 'Livre de test', abbr: 'LCT', language: null, folder: null }],
+  'books.json': [{ id: 'livre-de-test', type: 'books', label: 'Livre de test', abbr: 'LCT', langue: null, folder: null }],
   'cargoes.json': [
     { id: 'drap-de-test', type: 'cargoes', label: 'Drap', voie: 'terre', price: { printemps: 1, ete: 1, automne: 1, hiver: 1 }, source },
     { id: 'algue-de-test', type: 'cargoes', label: 'Algue', voie: 'mer', price: { printemps: 1, ete: 1, automne: 1, hiver: 1 }, source },
@@ -50,7 +50,7 @@ describe('les règles de la contrebande (`contrebande.json`)', () => {
   it('une cargaison désigne un bien terrestre et une nature déclarée', () => {
     const avec = (b: object) => fautes(generateur({ ...statut('bas', 1, 3), cargaisons: [b] }, statut('haut', 4, 6)));
     expect(avec({ ...bien, nature: { id: 'nature-absente' } })).toEqual(['generateur.entries.0.cargaisons.0.nature.id']);
-    expect(avec({ ...bien, cargaison: { id: 'algue-de-test' } })).toEqual(['generateur.entries.0.cargaisons.0.cargaison.id']);
+    expect(avec({ ...bien, cargo: { id: 'algue-de-test' } })).toEqual(['generateur.entries.0.cargaisons.0.cargo.id']);
   });
 });
 

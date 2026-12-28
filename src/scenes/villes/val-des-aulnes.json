@@ -171,8 +171,8 @@
        "cote": 2,
        "x": 0,
        "z": 0.14,
-       "largeur": 2,
-       "hauteur": 2.95,
+       "largeurM": 2,
+       "hauteurM": 2.95,
        "couleur": "#c8b698",
        "teinte": "#65442d"
       },
@@ -344,8 +344,8 @@
        "cote": 1,
        "x": 0,
        "z": 0.14,
-       "largeur": 1.9,
-       "hauteur": 2.85,
+       "largeurM": 1.9,
+       "hauteurM": 2.85,
        "couleur": "#d8bc8d",
        "teinte": "#63462f"
       }
@@ -510,8 +510,8 @@
        "type": "portail",
        "cote": 3,
        "x": 0,
-       "largeur": 4.4,
-       "hauteur": 3.7,
+       "largeurM": 4.4,
+       "hauteurM": 3.7,
        "teinte": "#765138"
       }
      ]
@@ -620,8 +620,8 @@
        "cote": 0,
        "x": 0,
        "z": 0.14,
-       "largeur": 1.8,
-       "hauteur": 2.7,
+       "largeurM": 1.8,
+       "hauteurM": 2.7,
        "couleur": "#c6b8a0",
        "teinte": "#554535"
       }

@@ -320,7 +320,7 @@ export interface SceneEffectZone {
   /** Son bord arrête qui veut entrer, et sortir sous `deuxSens` ; sous `test`, le Test franchit (cf. `BattleZone.barriere`). */
   barriere?: z.output<typeof sceneEffectZoneSchema.shape.barriere>;
   /** Les seuls que la zone concerne (cf. `BattleZone.qui`). */
-  qui?: z.output<typeof sceneEffectZoneSchema.shape.qui>;
+  who?: z.output<typeof sceneEffectZoneSchema.shape.who>;
   /** Étage de la zone — défaut 0 (plan de combat). Les zones DESCRIPTIVES de pièce portent le z de leur
    *  étage pour l'affichage/atteignabilité par niveau ; le combat (2D) l'ignore. */
   z?: number;
@@ -486,7 +486,7 @@ export interface Scene {
   /** Entrées de fiche de dossier de chapitre couvertes (`couvreSchema`, #2290). */
   couvre?: string[];
   /** Groupes que porte le lieu (ids de `groups.json`), source psychologique de la scène (`etiquetteDeScene`). #3045 */
-  groups?: string[];
+  groupes?: string[];
 }
 
 /** La scène que joue la partie : le document et ce que le jeu y change, gardé par ses mutations (`SceneMutation`). */
@@ -555,7 +555,7 @@ export function reposDeLaScene(scene: Pick<Scene, 'rest'>, zone?: NonNullable<Sc
   const places: ReposDeLaScene['places'] = {};
   for (const lieu of LIEUX_DE_REPOS) if (source[lieu] !== undefined) places[lieu] = source[lieu];
   const couchages = scene.rest?.couchages;
-  return { places, quality: zone?.quality ?? scene.rest?.quality ?? 'normale', ...(couchages ? { couchages } : {}) };
+  return { places, quality: zone?.qualiteDuRepos ?? scene.rest?.qualiteDuRepos ?? 'normale', ...(couchages ? { couchages } : {}) };
 }
 
 /** Les lieux de repos d'une offre de scène. */

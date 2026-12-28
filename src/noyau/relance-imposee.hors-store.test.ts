@@ -316,7 +316,7 @@ describe('le lanceur que joue l’IA', () => {
     enCombat(0);
     lu('e1').fortune = chance;
     maudire('h2', 'e1');
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'escalade' as never }, difficulty: 'intermediaire', requireSL: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW), 'h2' as never);
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'escalade' as never }, difficulty: 'intermediaire', drRequis: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW), 'h2' as never);
     banc.setState({ pendingCascade: testAvec(s(), null, { champs: { actorId: 'h2' } }) });
     des(...faces);
     s().jetLancer('cascade', idDuTest(s()));

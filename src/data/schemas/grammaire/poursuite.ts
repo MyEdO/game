@@ -125,7 +125,7 @@ export const courseComplexeSchema = structureDuDomaine(nommerChamps(ouvrirPortee
   evasionParDefaut: z.number().int().positive(),
   contournerDes: z.number().int().positive(),
   environnements: z.array(environnementSchema).min(1),
-  allures: z.array(structureDuDomaine(nommerChamps(z.strictObject({ mouvement: z.number().int().positive(), difficulty: difficultySchema }), { mouvement: { label: 'Mouvement' }, difficulty: { label: 'Difficulté' } }), DE_LA_POURSUITE)),
+  allures: z.array(structureDuDomaine(nommerChamps(z.strictObject({ movement: z.number().int().positive(), difficulty: difficultySchema }), { movement: { label: 'Mouvement' }, difficulty: { label: 'Difficulté' } }), DE_LA_POURSUITE)),
   progression: z.array(progressionSchema).min(1),
   deployer: deployerSchema,
   chuteDeSelle: z.number().positive(),

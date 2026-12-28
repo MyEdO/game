@@ -45,7 +45,7 @@ const caster = (): Combatant =>
   })) as unknown as Combatant;
 
 const missile = (): SpellData =>
-  ({ id: idDeFixture('spell', 'dard'), type: 'spells', label: 'Dard', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 });
+  ({ id: idDeFixture('spell', 'dard'), type: 'spells', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 });
 
 const critCast: CastResult = { cast: true, roll: 50, target: 60, sl: drFixe(2), isCritical: true, isFumble: false };
 

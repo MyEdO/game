@@ -17,8 +17,8 @@ import {
 
 /** Chaque catalogue normalisé en `{ id, label }[]`. */
 const CATALOGS: Record<string, { id: string; label: string }[]> = {
-  eyes: races.flatMap((r) => r.eyes.entries.map((e) => ({ id: e.id, label: e.label }))),
-  hairs: races.flatMap((r) => r.hairs.entries.map((e) => ({ id: e.id, label: e.label }))),
+  eyes: races.flatMap((r) => r.yeux.entries.map((e) => ({ id: e.id, label: e.label }))),
+  hairs: races.flatMap((r) => r.cheveux.entries.map((e) => ({ id: e.id, label: e.label }))),
   calendarMonths: calendarMonths.map((e) => ({ id: e.id, label: e.label })),
   calendarIntercalary: calendarIntercalary.map((e) => ({ id: e.id, label: e.label })),
   calendarWeekdays: calendarWeekdays.map((e) => ({ id: e.id, label: e.label })),

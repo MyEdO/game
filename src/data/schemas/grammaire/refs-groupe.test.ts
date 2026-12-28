@@ -167,6 +167,6 @@ describe('Catalogue de spécialisations d’un id qui n’est aucune entrée (#4
   it('un id vide a le catalogue d’un id inconnu, sans lever ; le parse d’un Trait conféré d’id vide se juge', () => {
     for (const type of ['trait', 'talent', 'skill'] as const) expect(catalogueSpecs(type, '', catalogueDuProcessus()), type).toEqual(catalogueSpecs(type, FANTOME, catalogueDuProcessus()));
     const [table] = tablesDeCiblesSchema.options;
-    expect(parserSousCatalogue(gameOpSchema, { op: 'grantTrait', trait: { id: '' }, cible: { table: { id: table } } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'grantTrait', trait: { id: '' }, target: { table: { id: table } } }, catalogueDuProcessus()).success).toBe(false);
   });
 });

@@ -244,7 +244,7 @@ export function resoudreLePrix(s: Jeu & Partial<CatalogueDeLaPartie>, prix: Prix
   const fret: FretDuPrix[] = [];
   for (const o of prix.objets ?? []) {
     if ('objet' in o) objets.set(o.objet.id, (objets.get(o.objet.id) ?? 0) + o.count);
-    else fret.push({ cargo: o.fret.id, enc: o.enc });
+    else fret.push({ cargo: o.cargo.id, enc: o.enc });
   }
   return { montant, objets: [...objets].map(([objet, nombre]) => ({ objet, nombre })), fret, payeur: prix.payeur, cotisation };
 }

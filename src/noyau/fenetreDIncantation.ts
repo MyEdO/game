@@ -251,7 +251,7 @@ export function refusDuPasDeSurincantation(s: EtatDIncantation, axe: OvercastAxi
   if (!e.axes.includes(axe)) return { motif: 'axeFerme' };
   if (!Number.isInteger(pas) || pas < 0) return { motif: 'aucunPasARendre' };
   if (axe === 'option' && pas > 0 && !cransDOption(e.sort, pas, catalogueDu(s)).includes(pas)) return { motif: 'horsCranDOption' };
-  const echelle = axe === 'option' && pas > 0 ? e.groupes.find((g) => g.echelle && !g.ouvert)?.condition : undefined;
+  const echelle = axe === 'option' && pas > 0 ? e.groupes.find((g) => g.echelle && !g.ouvert)?.when : undefined;
   if (echelle) return { motif: 'conditionDOptionNonTenue', condition: echelle };
   if (exclusionRompue(e.groupes, e.pc.optionsDeSurincantation, pas > 0)) return { motif: 'surincantationExclusive' };
   if (pas > e.oc[axe] && e.drRestants < (pas - e.oc[axe]) * (axe === 'option' ? 1 : e.coutDuPas)) return { motif: 'surincantationEpuisee' };
@@ -273,7 +273,7 @@ export function refusDesOptionsDeSurincantation(s: EtatDIncantation, cles: reado
   if (prises.length !== cles.length || aLaMarge.length > 1 || prises.some((o) => nombreDePrises(cles, o.cle) > prisesAuPlus(o, e.lanceur, cat))) return { motif: 'choixHorsBornes' };
   if (aLaMarge.some((marge) => margeSurLeNi(e.resultat) < marge)) return { motif: 'surincantationEpuisee' };
   const nouvelles = prises.filter((o) => nombreDePrises(cles, o.cle) > nombreDePrises(e.pc.optionsDeSurincantation ?? [], o.cle));
-  const condition = e.groupes.find((g) => !g.ouvert && g.options.some((o) => nouvelles.includes(o)))?.condition;
+  const condition = e.groupes.find((g) => !g.ouvert && g.options.some((o) => nouvelles.includes(o)))?.when;
   if (condition) return { motif: 'conditionDOptionNonTenue', condition };
   const apres = etatDeLaSurincantation(s, cat, surincantationRejugee(s, { ...e.pc, optionsDeSurincantation: prises.map((o) => o.cle) }));
   const pose = optionsEnTrop(prises, apres?.sort.effects, etatDeLaSurincantation(s, cat, { ...e.pc, optionsDeSurincantation: [] })?.sort.effects);
@@ -429,7 +429,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
         ])
       : null,
     domaine: montre('domaine')
-      ? choix('domaine', sort.domainId?.id ?? null, domainesEnAttente(s).map((d) => ({ valeur: d.id, libelle: d.label, refus: refusDuReglage(s, 'domaine') })))
+      ? choix('domaine', sort.domain?.id ?? null, domainesEnAttente(s).map((d) => ({ valeur: d.id, libelle: d.label, refus: refusDuReglage(s, 'domaine') })))
       : null,
     effet: montre('effetAuChoix') && auLancement
       ? { ...choix('effetAuChoix', pc.effetAuChoix ?? optionsDuSortEnAttente(s)[0]?.id ?? null, optionsDuSortEnAttente(s).map((option) => ({
@@ -475,7 +475,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
     options: groupes.some((g) => g.options.length)
       ? {
           geste: gesteDuReglage('cascade', 'optionsDeSurincantation'), libelle: libelleDuReglage('cascade', 'optionsDeSurincantation', cat), choisies: [...prises],
-          options: groupes.flatMap(({ prix, options }) => options.flatMap((o) => lignesDeLOption(o, prises, prix, lanceur, cat)))
+          options: groupes.flatMap(({ price: prix, options }) => options.flatMap((o) => lignesDeLOption(o, prises, prix, lanceur, cat)))
             .map((ligne) => ({ ...ligne, refus: refusDesOptionsDeSurincantation(s, ligne.valeur) })),
         }
       : null,

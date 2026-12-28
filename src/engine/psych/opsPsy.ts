@@ -27,13 +27,13 @@ type PeurInfligee = NonNullable<EntreeDuDataset<'regles'>['peurInfligee']>;
 type OpDe<K extends GameOp['op']> = Extract<GameOp, { op: K }>;
 
 /** Les champs d'une pose autres que son type et sa Cible. */
-export type ChampsDePose = Omit<OpDe<'beginPsych'>, 'op' | 'type' | 'cible'> & { readonly cible?: CiblePsy };
+export type ChampsDePose = Omit<OpDe<'beginPsych'>, 'op' | 'psychType' | 'target'> & { readonly cible?: CiblePsy };
 
 export const opPsy = {
   /** Pose (ou met à jour) l'état psychologique `type`. */
   pose(type: string, champs: ChampsDePose = {}): OpDe<'beginPsych'> {
     const { cible, ...reste } = champs;
-    return { op: 'beginPsych', type: { id: type }, ...(cible !== undefined ? { cible: refDeCible(cible) } : {}), ...reste };
+    return { op: 'beginPsych', psychType: { id: type }, ...(cible !== undefined ? { target: refDeCible(cible) } : {}), ...reste };
   },
   /** La Peur `peur` (`regles.peurInfligee`) que `source` inflige au DR net `net` de son Test, de sa cause `cause`. LDB 09 l.204,
    *  l.287 ; CRB 037 l.33 */
@@ -46,7 +46,7 @@ export const opPsy = {
   },
   /** Met fin à l'état psychologique `type`. */
   fin(type: string): OpDe<'endPsych'> {
-    return { op: 'endPsych', type: { id: type } };
+    return { op: 'endPsych', psychType: { id: type } };
   },
   /** Met fin à l'instance d'affliction dont l'effet porte l'op (`OpsCtx.affliction`). */
   finDeLInstance(): OpDe<'endPsych'> {
@@ -54,19 +54,19 @@ export const opPsy = {
   },
   /** Accorde le Trait psychologique `type`, visant `cible` s'il est ciblé. */
   octroi(type: string, cible?: CiblePsy): OpDe<'grantPsychTrait'> {
-    return { op: 'grantPsychTrait', psychType: { id: type }, ...(cible !== undefined ? { cible: refDeCible(cible) } : {}) };
+    return { op: 'grantPsychTrait', psychType: { id: type }, ...(cible !== undefined ? { target: refDeCible(cible) } : {}) };
   },
   /** Retire le Trait psychologique `type` (l'instance visant `cible` si elle est donnée), ou un Trait au choix
    *  sans `type`. */
   retrait(type?: string, cible?: CiblePsy): OpDe<'removePsychTrait'> {
     if (type === undefined) return { op: 'removePsychTrait' };
-    return { op: 'removePsychTrait', psychType: { id: type }, ...(cible !== undefined ? { cible: refDeCible(cible) } : {}) };
+    return { op: 'removePsychTrait', psychType: { id: type }, ...(cible !== undefined ? { target: refDeCible(cible) } : {}) };
   },
 };
 
 /** Le Trait psychologique qu'accorde un `grantPsychTrait` : SEUL lecteur de ses références. */
 export function traitOctroye(op: OpDe<'grantPsychTrait'>): Pick<PsychTrait, 'type' | 'cible'> {
-  return { type: garanti(op.psychType, op.op, 'Trait psychologique octroyé').id, ...(op.cible !== undefined ? { cible: cibleDeRef(op.cible) } : {}) };
+  return { type: garanti(op.psychType, op.op, 'Trait psychologique octroyé').id, ...(op.target !== undefined ? { cible: cibleDeRef(op.target) } : {}) };
 }
 
 /** Un Trait offert au choix d'un octroi : sa clé, son nom et l'octroi qu'il tranche. */
@@ -75,9 +75,9 @@ export interface TraitPsyAuChoix { key: string; label: PlayerText; octroi: OpDe<
 /** Les Traits qu'offre au choix l'octroi `op`, hors ceux des `portes` et ceux que l'édition n'offre pas : chacun garde ses durées, et la personne
  *  qu'il vise quand il en vise une. LDB 40 l.83 ; TOS 28 l.133-136 */
 export function traitsPsyAuChoix(op: OpDe<'grantPsychTrait'>, portes: readonly Pick<PsychTrait, 'type' | 'cible'>[] | undefined, cat: Catalogue): TraitPsyAuChoix[] {
-  const { auChoix, cible: personne, envers, ...reste } = op;
+  const { auChoix, target: personne, envers, ...reste } = op;
   const deja = new Set((portes ?? []).map((p) => identiteDeCiblage(p.type, p.cible)));
-  return (auChoix ?? []).flatMap(({ psychType, cible: groupe }) => {
+  return (auChoix ?? []).flatMap(({ psychType, target: groupe }) => {
     const individu = varianteAdmise(psychType.id, 'individu', cat);
     const cible = groupe ?? (individu ? personne : undefined);
     const visee = cible && cibleDeRef(cible);

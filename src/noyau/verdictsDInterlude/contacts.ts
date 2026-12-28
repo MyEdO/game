@@ -41,5 +41,5 @@ export const identitesAEmprunter = (cat: Catalogue): NiveauDeCarriere[] =>
  *  sépare son Statut de celui de l'identité, plus haut. DSLF 040 l.29 */
 export const coutDeLIdentite = (h: Combatant, niveau: IdDeNiveauDeCarriere, cat: Catalogue): number => {
   const sien = actorStatus(h, cat);
-  return standingsAGravir(sien, garanti(entreeDe('careerLevels', niveau, cat), niveau, 'identité').status) * toBrass(statusIncomeMax(sien.tier, sien.standing));
+  return standingsAGravir(sien, garanti(entreeDe('careerLevels', niveau, cat), niveau, 'identité').statut) * toBrass(statusIncomeMax(sien.tier, sien.standing));
 };

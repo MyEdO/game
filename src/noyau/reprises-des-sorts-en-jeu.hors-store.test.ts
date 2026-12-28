@@ -54,11 +54,11 @@ import { incantationPosee } from './incantation.testkit';
 const OPPOSE = sortDeTest('oppose-de-fixture', { opposed: { characteristic: 'force-mentale' } } as Partial<SpellData>);
 const surLaCible = (op: object) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } });
 const zone = (id: string, op: object, target: object = {}) => sortDeTest(id, {
-  family: 'arcane', range: { kind: 'self' }, target: { kind: 'area', span: 'radius', meters: 6, anchor: 'caster', ...target }, effects: surLaCible(op),
+  famille: 'arcane', range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: 6, anchor: 'caster', ...target }, effects: surLaCible(op),
 } as unknown as Partial<SpellData>) as SpellData;
 const BLESSE = { op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true };
 const [ZONE, ZONE_SANS_LUI, ZONE_MORTELLE] = [zone('zone-a', BLESSE), zone('zone-b', BLESSE, { excludesCaster: true }), zone('zone-d', { op: 'kill' }, { excludesCaster: true })];
-const durable = (id: string, unit: string) => sortDeTest(id, { family: 'arcane', duration: { kind: 'clock', value: 1, unit }, effects: surLaCible({ op: 'charMod', characteristic: 'force', mod: 10 }) } as unknown as Partial<SpellData>) as SpellData;
+const durable = (id: string, unite: string) => sortDeTest(id, { famille: 'arcane', duration: { kind: 'clock', value: 1, unite }, effects: surLaCible({ op: 'charMod', characteristic: 'force', mod: 10 }) } as unknown as Partial<SpellData>) as SpellData;
 const [UN_MOIS, UNE_HEURE] = [durable('un-mois', 'months'), durable('une-heure', 'hours')];
 poserLesSorts(OPPOSE, ZONE, ZONE_SANS_LUI, ZONE_MORTELLE, UN_MOIS, UNE_HEURE);
 
@@ -88,7 +88,7 @@ describe('la partie adverse, à chaque porte où l’on s’oppose', () => {
 
   it('la défense connaît l’attaquant : la cible du Sort seule vaut le bonus (LDB 43 l.204)', () => {
     const nus = [somme('h1', e1), somme('h1', e2)];
-    poser('h1', { op: 'testMod', amount: 10, quand: { kind: 'interlocuteur', cibleDuSort: true } }, { victime: lu(e1) });
+    poser('h1', { op: 'testMod', amount: 10, when: { kind: 'interlocuteur', cibleDuSort: true } }, { victime: lu(e1) });
     expect([somme('h1', e1) - nus[0], somme('h1', e2) - nus[1]]).toEqual([10, 0]);
   });
 
@@ -99,7 +99,7 @@ describe('la partie adverse, à chaque porte où l’on s’oppose', () => {
       return rangeeOpposee(s(), 'h1').target;
     };
     const nus = [cible(e1), cible(e2)];
-    poser('h1', { op: 'testMod', amount: 10, quand: { kind: 'interlocuteur', cibleDuSort: true } }, { victime: lu(e1) });
+    poser('h1', { op: 'testMod', amount: 10, when: { kind: 'interlocuteur', cibleDuSort: true } }, { victime: lu(e1) });
     expect([cible(e1) - nus[0], cible(e2) - nus[1]]).toEqual([10, 0]);
   });
 
@@ -160,7 +160,7 @@ describe('ce que le Round rend et ce qu’il fait tester', () => {
   it('la Peur qu’un Sort cause de son lanceur se teste à la fin du Round, son DR gardé pour le suivant, et se tait sous la stase (VDM 10 l.556)', () => {
     const dues = () => collectRoundEndPsych(banc.getState, lu('h1'), s().battle!.round).map((d) => [d.kind, d.sourceId, d.indice, d.prevDR]);
     expect(dues()).toEqual([]);
-    poser('h1', { op: 'beginPsych', type: { id: 'peur' }, indice: 9, source: 'caster' }, { ...crochetDeLaFrayeur(banc.getState, banc.setState), auteurId: e1 });
+    poser('h1', { op: 'beginPsych', psychType: { id: 'peur' }, indice: 9, source: 'caster' }, { ...crochetDeLaFrayeur(banc.getState, banc.setState), auteurId: e1 });
     expect(dues()).toEqual([['peur', e1, 9, 0]]);
     poserBattleRng(deDeLaPartie(desEnSuite([20], { boucle: true })));
     finirLeRound();

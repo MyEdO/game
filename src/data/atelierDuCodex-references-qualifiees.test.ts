@@ -27,7 +27,7 @@ function fiche(type: string, nom: string) {
 
 function sourceDeTest() {
   const livre = fiche('books', 'livre');
-  ajouter('books', { ...livre, abbr: 'QLF', language: null });
+  ajouter('books', { ...livre, abbr: 'QLF', langue: null });
   return { book: livre.id, page: 1 };
 }
 
@@ -97,18 +97,18 @@ function specialisationDeTest() {
   const niveau = {
     ...fiche('careerLevels', 'niveau'),
     id: `${carriere.id}-1`,
-    career: { id: carriere.id },
-    level: 1,
+    carriere: { id: carriere.id },
+    niveau: 1,
     skills: [{ id: competence.id, spec: arc.id }],
     talents: [],
     trappings: [],
     characteristics: ['capacite-de-tir', 'agilite', 'dexterite'],
-    status: { tier: 'bronze', standing: 1 },
+    statut: { tier: 'bronze', standing: 1 },
     source,
   };
   ajouter('careerLevels', niveau,
     ...['initiative', 'endurance', 'force'].map((caracteristique, i) => ({
-      ...niveau, id: `${carriere.id}-${i + 2}`, level: i + 2, characteristics: [caracteristique],
+      ...niveau, id: `${carriere.id}-${i + 2}`, niveau: i + 2, characteristics: [caracteristique],
     })),
   );
   return { arc, club, competence, niveau };
@@ -118,7 +118,7 @@ describe('les qualifications entre catalogues à la frontière d’écriture du 
   it('refuse qu’une possession garantie quitte la sous-liste des objets instanciables', () => {
     const possession = objet('possession', sourceDeTest());
     ajouter('trappings', possession);
-    ajouter('merchants', { ...fiche('merchants', 'marchand'), category: {}, resaleRate: 0.5, bargainSkill: 40, curated: [possession.id] });
+    ajouter('merchants', { ...fiche('merchants', 'marchand'), categorie: {}, resaleRate: 0.5, bargainSkill: 40, curated: [possession.id] });
 
     verifierRefusPuisEdition('trappings', possession, { ...possession, service: true }, 'merchants.json', 'service', { ...possession, enc: 2 });
   });
@@ -152,7 +152,7 @@ describe('les qualifications entre catalogues à la frontière d’écriture du 
     const aspect = { ...qualite, aspect: true };
     const forme = fiche('apparences', 'forme');
     ajouter('qualities', aspect);
-    ajouter('apparences', forme, { ...fiche('apparences', 'variante'), forme: { id: forme.id }, qualites: [qualite.id] });
+    ajouter('apparences', forme, { ...fiche('apparences', 'variante'), shape: { id: forme.id }, qualities: [qualite.id] });
 
     verifierRefusPuisEdition('qualities', aspect, qualite, 'apparences.json', qualite.id, { ...aspect, label: 'Qualité renommée' });
   });

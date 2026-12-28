@@ -37,7 +37,7 @@ const xyKey = (x: number, y: number) => `${x},${y}`;
  *  avant-toit déborde le mur PAR CONSTRUCTION, la case qu'il surplombe reste DEHORS ; confondre « sous
  *  un toit » et « à l'intérieur » neutralisait 31 arêtes d'étage sur 58 côté La Diligence, mur en
  *  alternance visible/invisible). Une masse à plusieurs niveaux bâtit TOUS les étages qu'elle porte
- *  (`z − levels + 1 … z`), pas seulement son plancher sommet. Mémoïsé par scène et catalogue. */
+ *  (`z − niveaux + 1 … z`), pas seulement son plancher sommet. Mémoïsé par scène et catalogue. */
 const dehorsRetenu = memoByRefDeps<SceneDesToits, (x: number, y: number, z: number) => boolean>();
 
 export const dehorsDeScene = (scene: SceneDesToits, cat: Catalogue = catalogueDuProcessus()) => dehorsRetenu(scene, [cat], () => {
@@ -51,7 +51,7 @@ export const dehorsDeScene = (scene: SceneDesToits, cat: Catalogue = catalogueDu
       const cells = massFootprintCells(mass.footprint);
       for (const key of cells) {
         const [x, y] = key.split(',').map(Number);
-        for (let z = mass.z - mass.levels + 1; z <= mass.z; z++) build(z, x, y);
+        for (let z = mass.z - mass.niveaux + 1; z <= mass.z; z++) build(z, x, y);
       }
     }
   return (x: number, y: number, z: number): boolean =>

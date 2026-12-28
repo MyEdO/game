@@ -46,7 +46,7 @@ const PUPITRE: TestScenario = {
         nodes: [{
           id: 'pupitre',
           desc: 'Un document attend sur le pupitre.',
-          choices: [
+          choix: [
             { id: 'lire', label: 'Lire le document.', flow: flowFromEffects([{ type: 'document', documentId: DOCUMENT.id }]), next: { id: 'pupitre' } },
             { id: 'partir', label: 'Partir.' },
           ],

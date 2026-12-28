@@ -38,7 +38,7 @@ const table = (gravite: 'mineure' | 'majeure', edition: Pick<Table, 'source' | '
   entries: Array.from({ length: 20 }, (_, i) => ({
     id: `${gravite}-${i * 5 + 1}`, label: `${gravite} ${i * 5 + 1}`, min: i === 0 ? null : i * 5 + 1, max: i === 19 ? null : i * 5 + 5,
     ...(gravite === 'mineure' && i === 18 ? { relance: { fois: 2, relancerDes: 91 } } : {}), ...(gravite === 'mineure' && i === 19 ? { relance: { gravite: 'majeure' as const } } : {}),
-    ...(gravite === 'majeure' && i === 0 ? { ops: [{ op: 'push' as const, meters: 3, direction: 'E' as const }, { op: 'summon' as const, creature: { id: 'rat-geant' }, count: 1, camp: 'adverse' }] } : {}),
+    ...(gravite === 'majeure' && i === 0 ? { ops: [{ op: 'push' as const, metres: 3, direction: 'E' as const }, { op: 'summon' as const, creature: { id: 'rat-geant' }, count: 1, camp: 'adverse' }] } : {}),
   })),
 });
 type Regle = NonNullable<LivreDeTest['regles.json']>[number];

@@ -160,12 +160,12 @@ export function travelPlanCalc(km: number, kmh: number, hoursPerDay: number, fir
 export interface PalierDeBillet {
   seuil: number;
   /** Sous par passager, par classe du véhicule. */
-  prix: Partial<Record<string, number>>;
+  price: Partial<Record<string, number>>;
 }
 
 /** Tarif d'un passage payant, par passager et par classe du véhicule, en sous (forfait du trajet). */
 export interface TarifDePassage {
-  prix: Partial<Record<string, number>>;
+  price: Partial<Record<string, number>>;
   paliers?: readonly PalierDeBillet[];
 }
 
@@ -174,18 +174,18 @@ export interface TarifDePassage {
 export function billetImplicite(km: number, mode: Exclude<TravelMode, 'pied'>, cat: Catalogue = catalogueDuProcessus()): TarifDePassage | null {
   const travel = vehicleTravel(mode, cat);
   if (!travel) return null;
-  return { prix: Object.fromEntries(travel.classes.map((c) => [c.id, c.brassPerKm * km])) };
+  return { price: Object.fromEntries(travel.classes.map((c) => [c.id, c.brassPerKm * km])) };
 }
 
 /** La classe la MOINS chère d'un tarif (classe par défaut du départ). */
 export function classeLaMoinsChere(tarif: TarifDePassage): string {
-  const classes = Object.entries(tarif.prix).filter((e): e is [string, number] => e[1] != null);
+  const classes = Object.entries(tarif.price).filter((e): e is [string, number] => e[1] != null);
   return classes.reduce((a, b) => (b[1] < a[1] ? b : a))[0];
 }
 
 /** La classe retenue au départ : `classeId` si le tarif la propose, sinon la moins chère. */
 export function classeRetenue(tarif: TarifDePassage, classeId: string): string {
-  return tarif.prix[classeId] != null ? classeId : classeLaMoinsChere(tarif);
+  return tarif.price[classeId] != null ? classeId : classeLaMoinsChere(tarif);
 }
 
 /** Prix d'UN passager dans la classe retenue (`classeRetenue`), arrondi au sou supérieur.
@@ -193,11 +193,11 @@ export function classeRetenue(tarif: TarifDePassage, classeId: string): string {
  *  (LDB 10 l.818 ; arbitrage #2547, 2026-10-09) ; gagné sans `paliers` : `bargainPct`. */
 export function prixParPassager(tarif: TarifDePassage, classeId: string, issue?: BargainOutcome): number {
   const classe = classeRetenue(tarif, classeId);
-  const plein = tarif.prix[classe]!;
+  const plein = tarif.price[classe]!;
   if (!issue?.won) return Math.ceil(plein);
   if (!tarif.paliers?.length) return Math.ceil((plein * (100 - bargainPct(true, issue.drNet, issue.negotiator))) / 100);
-  const palier = findTierEntry(tarif.paliers.filter((p) => p.prix[classe] != null), issue.drNet);
-  const prix = palier ? palier.prix[classe]! : plein;
+  const palier = findTierEntry(tarif.paliers.filter((p) => p.price[classe] != null), issue.drNet);
+  const prix = palier ? palier.price[classe]! : plein;
   return Math.ceil((prix * (100 - (issue.negotiator ? NEGOTIATOR_PCT : 0))) / 100);
 }
 

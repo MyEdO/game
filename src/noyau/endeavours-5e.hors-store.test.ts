@@ -145,7 +145,7 @@ describe('Change Career et Advance Career : des Endeavours, à l’intermède se
 });
 
 describe('Combat Training et Levy : une relance d’un Test de combat pour l’aventure suivante (CRB 048 l.74-76 ; CRB 046 l.47-49)', () => {
-  const COMBAT = entree5e((a) => !!opsDeReussite(a)?.some((o) => o.op === 'freeReroll' && o.competences?.includes('corps-a-corps')));
+  const COMBAT = entree5e((a) => !!opsDeReussite(a)?.some((o) => o.op === 'freeReroll' && o.skills?.includes('corps-a-corps')));
 
   it('sans Test : un Endeavour, et la relance vaut pour un Test de Corps à corps après la clôture, pas pour un autre Test ni à l’intermède', () => {
     const banc = bancDe(heros('soldat-5e', '5e'));
@@ -181,7 +181,7 @@ describe('Consult an Expert : l’entrée d’offre portée par qui consulte (CR
   /** Le niveau de la Faveur que la branche de réussite doit à l'expert, lu dans la donnée. */
   const NIVEAU = ((): string | undefined => {
     let niveau: string | undefined;
-    walkFlow(CONSULTER.flow!, (n) => (n.kind === 'effet' && n.effet.type === 'grantFavor' ? ((niveau = n.effet.level), 'stop') : undefined));
+    walkFlow(CONSULTER.flow!, (n) => (n.kind === 'effet' && n.effet.type === 'grantFavor' ? ((niveau = n.effet.niveau), 'stop') : undefined));
     return niveau;
   })();
   /** A, puis B qui consulte : B n'est pas le premier du groupe. */
@@ -196,7 +196,7 @@ describe('Consult an Expert : l’entrée d’offre portée par qui consulte (CR
     ouvrir(banc);
     const avant = banc.getState().interlude!.perHero.B.left;
     chercherUnExpert(banc, 'B', CONSULTER.id, reussi);
-    expect([hB(banc).expertConnu?.niveau, banc.getState().favors?.map((f) => [f.heroId, f.level, f.sens]), freeRerollOf(hB(banc), 'savoir', true), avant - banc.getState().interlude!.perHero.B.left])
+    expect([hB(banc).expertConnu?.niveau, banc.getState().favors?.map((f) => [f.heroId, f.niveau, f.sens]), freeRerollOf(hB(banc), 'savoir', true), avant - banc.getState().interlude!.perHero.B.left])
       .toEqual([3, [['B', NIVEAU, 'due']], true, 1]);
     expect([hA(banc).expertConnu, freeRerollOf(hA(banc), 'savoir', true)]).toEqual([undefined, false]);
   });

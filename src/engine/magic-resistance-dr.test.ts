@@ -180,9 +180,9 @@ describe('Bâton de nightelm (HEPG 09 l.184)', () => {
   const contre = (c: Combatant, sort: Parameters<typeof spellDRModFor>[3]) => spellDRModFor(c, undefined, undefined, sort);
 
   it('vaut Résistance à la Magie 3 contre la Sorcellerie, la Démonologie, la Nécromancie, Dhar et le Chaos, jamais contre un autre Domaine', () => {
-    for (const id of ['sorcellerie', 'demonologie', 'necromancie', 'dhar']) expect(contre(porteur(), { domainId: { id }, family: 'arcane' }), id).toBe(-3);
-    expect(contre(porteur(), { family: 'chaos' })).toBe(-3);
-    expect(contre(porteur(), { domainId: { id: 'feu' }, family: 'arcane' })).toBe(0);
+    for (const id of ['sorcellerie', 'demonologie', 'necromancie', 'dhar']) expect(contre(porteur(), { domain: { id }, famille: 'arcane' }), id).toBe(-3);
+    expect(contre(porteur(), { famille: 'chaos' })).toBe(-3);
+    expect(contre(porteur(), { domain: { id: 'feu' }, famille: 'arcane' })).toBe(0);
   });
 
   it('un Talent porte le même filtre : hors des sorts qu’il nomme, il ne réduit rien', () => {
@@ -195,17 +195,17 @@ describe('Bâton de nightelm (HEPG 09 l.184)', () => {
       }],
     });
     const c = mk({ id: 't', talents: [{ talentId: 'resistance-au-chaos-de-test', times: 1 }] });
-    expect(spellDRModFor(c, undefined, cat, { family: 'chaos' })).toBe(-2);
-    expect(spellDRModFor(c, undefined, cat, { family: 'arcane' })).toBe(0);
-    expect(zoneTalentSpellDRMod([c], cat, { family: 'arcane' })).toBe(0);
+    expect(spellDRModFor(c, undefined, cat, { famille: 'chaos' })).toBe(-2);
+    expect(spellDRModFor(c, undefined, cat, { famille: 'arcane' })).toBe(0);
+    expect(zoneTalentSpellDRMod([c], cat, { famille: 'arcane' })).toBe(0);
   });
 
   it('une magie endormie ne résiste à rien (ADE II 04 l.293)', () => {
     const baton = { ...itemFromTrappingById('baton-de-nightelm', idsDeTest)!, artefact: { id: 'baton' as const }, magieEndormie: { category: 'qualities' as const, id: 'elfique' } };
-    expect(contre(mk({ id: 't', items: [baton] }), { family: 'chaos' })).toBe(0);
+    expect(contre(mk({ id: 't', items: [baton] }), { famille: 'chaos' })).toBe(0);
   });
 
   it('se compare au Trait du porteur sans s’y ajouter (LDB 10 l.1026)', () => {
-    expect(contre(porteur({ traits: [{ id: 'resistance-a-la-magie', value: 2 }] }), { family: 'chaos' })).toBe(-3);
+    expect(contre(porteur({ traits: [{ id: 'resistance-a-la-magie', value: 2 }] }), { famille: 'chaos' })).toBe(-3);
   });
 });

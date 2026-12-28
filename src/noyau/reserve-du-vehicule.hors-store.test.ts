@@ -34,7 +34,7 @@ const INCIDENT = [{ trigger: 'onHorsSurete', on: 'soi', flow: { kind: 'effet', e
 const geste = (id: string, flow: object, plus: object = {}) => ({
   id, type: 'maneuvers', label: id, kind: 'technique', activation: 'action', coutEnAvantage: 0, ciblage: 'soi', effects: [{ trigger: 'onHit', on: 'sonVehicule', flow }], rendu: null, source: SOURCE, ...plus,
 });
-const SOUFFLER = geste('souffler-de-test', { kind: 'test', test: { jeteur: 'auteur', skill: { id: 'athletisme' }, difficulty: 'accessible' }, reussite: jauge(SOUFFLE, { sum: [2, { sl: 'auteur' }] }), echec: jauge(SOUFFLE, -1) });
+const SOUFFLER = geste('souffler-de-test', { kind: 'test', test: { jeteur: 'auteur', skill: { id: 'athletisme' }, difficulty: 'accessible' }, reussite: jauge(SOUFFLE, { sum: [2, { dr: 'auteur' }] }), echec: jauge(SOUFFLE, -1) });
 const DEPENSER = geste('depenser-de-test', jauge(VAPEUR, 1), { cout: { en: { id: VAPEUR }, points: 3 } });
 const SECOND = { id: SOUFFLE, type: 'jauges', label: 'Souffle', porteur: 'vehicule', base: 3, surete: { min: 2, max: 6 }, facteurs: [], effects: INCIDENT, source: SOURCE };
 

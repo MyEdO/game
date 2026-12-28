@@ -22,8 +22,8 @@ const lanceur = (mains: { main?: string; secondaire?: string }): Combatant => {
   recomputeLoadout(c, CAT);
   return c;
 };
-const SORT = { family: 'mineure', range: { kind: 'distance', value: 12, unit: 'm' } } as const;
-const LIGNE = { ...SORT, target: { kind: 'area', span: 'ligne-largeur', meters: 2 } } as const;
+const SORT = { famille: 'mineure', range: { kind: 'distance', value: 12, unite: 'm' } } as const;
+const LIGNE = { ...SORT, target: { kind: 'area', span: 'ligne-largeur', metres: 2 } } as const;
 const portee = (c: Combatant, spell: Parameters<typeof spellRangeTiles>[0] = SORT) => spellRangeTiles(spell, c, 2, CAT);
 
 describe('baguette tenue en main principale', () => {
@@ -40,7 +40,7 @@ describe('baguette tenue en main principale', () => {
   });
   it('n’étend ni « Vous », ni Contact, ni une Prière', () => {
     const c = lanceur({ main: 'portee-de-test' });
-    expect([portee(c, { range: { kind: 'self' } }), portee(c, { range: { kind: 'touch' } }), portee(c, { ...SORT, family: 'invocation' })]).toEqual([0, 1, 6]);
+    expect([portee(c, { range: { kind: 'self' } }), portee(c, { range: { kind: 'touch' } }), portee(c, { ...SORT, famille: 'invocation' })]).toEqual([0, 1, 6]);
   });
   it('multiplie la Durée sans toucher la Portée', () => {
     const c = lanceur({ main: 'duree-de-test' });

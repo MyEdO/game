@@ -77,7 +77,7 @@ export const customStatblockSchema = nommerChamps(z.strictObject({
   /** LDB 85 ; absente, dérivée du Trait « Taille (X) ». */
   size: sizeCategorySchema.optional(),
   /** LDB 21. */
-  groups: groupesDuStatblocSchema.optional(),
+  groupes: groupesDuStatblocSchema.optional(),
   spells: sortsConnusSchema.optional(),
   skills: listeSansCle(z.array(competenceChiffreeSchema)).optional(),
   talents: listeSansCle(z.array(talentRefSchema)).optional(),
@@ -90,7 +90,7 @@ export const customStatblockSchema = nommerChamps(z.strictObject({
   followsCharacterRules: z.boolean().optional(),
   /** LDB 77 l.85 ; `isNamed` (`catalogue/porteurs.ts`). MyEdO/game#7378 */
   named: z.boolean().optional(),
-}), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, char: { label: "caractéristiques" }, traits: { label: "Traits" }, size: { label: "Taille"  }, groups: { label: "groupes" , texte: { regime: "technique"} }, spells: { label: "sorts" , texte: { regime: "technique"} }, skills: { label: "Compétences" }, talents: { label: "Talents" }, trappings: { label: "Possessions" }, inert: { label: "inerte" }, specialisationDeDressage: { label: "Spécialisation du dresseur", texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, followsCharacterRules: { label: "règles de personnage" }, named: { label: "Individu nommé", hint: "Source unique de la nommé-ité (vs créature générique) — éditable au Codex" } });
+}), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, char: { label: "caractéristiques" }, traits: { label: "Traits" }, size: { label: "Taille"  }, groupes: { label: "groupes" , texte: { regime: "technique"} }, spells: { label: "sorts" , texte: { regime: "technique"} }, skills: { label: "Compétences" }, talents: { label: "Talents" }, trappings: { label: "Possessions" }, inert: { label: "inerte" }, specialisationDeDressage: { label: "Spécialisation du dresseur", texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, followsCharacterRules: { label: "règles de personnage" }, named: { label: "Individu nommé", hint: "Source unique de la nommé-ité (vs créature générique) — éditable au Codex" } });
 
 /** Un jeu de taverne offert, par un joueur de la scène (`NADJ 04 l.72`, `SceneEntity.tavernGame`) ou par l'Effet
  *  `openTavernGames` : `id` du jeu de `tavernGames.json`, mise de DÉPART en sous,

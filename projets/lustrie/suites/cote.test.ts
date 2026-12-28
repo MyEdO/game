@@ -72,7 +72,7 @@ describe('la côte de Lustrie', () => {
       [RELAIS_DU_COMPTOIR]: 20, 'hospice-du-comptoir': 40, 'forge-du-comptoir': 40, [SALLE_DU_COMPTOIR]: 30,
     })) {
       expect(entreeDe('lieuxServices', id, cat)?.niveaux).toMatchObject([
-        { cout: { objets: [{ fret: { id: 'bois-mer' }, enc }] } },
+        { price: { objets: [{ cargo: { id: 'bois-mer' }, enc }] } },
       ]);
     }
   });

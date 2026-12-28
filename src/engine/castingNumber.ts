@@ -77,7 +77,7 @@ export interface CastingNumberSubject {
   /** Id du Sort/Rituel (`spellIds`). */
   id?: string;
   /** Id de `domains.json` du Sort/Rituel. */
-  domainId?: string | null;
+  domain?: string | null;
   kind: CastingNumberKind;
   /** Le lanceur manipule la Magie du Chaos (`chaosDomainOf`), posé par l'appelant. */
   chaosMagic?: boolean;
@@ -100,7 +100,7 @@ export function castingNumberScopeMatches(scope: CastingNumberScope | undefined,
   if (scope.kinds && !scope.kinds.includes(subject.kind)) return false;
   const clauses = scope.domains || scope.domainsExcept || scope.chaosMagic || scope.commun || scope.spellIds;
   if (!clauses) return true;
-  const domain = subject.domainId ?? null;
+  const domain = subject.domain ?? null;
   if (scope.domains && domain != null && scope.domains.includes(domain)) return true;
   if (scope.domainsExcept && domain != null && !scope.domainsExcept.includes(domain)) return true;
   if (scope.chaosMagic && subject.chaosMagic) return true;

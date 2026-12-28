@@ -43,9 +43,9 @@ const ajouts = { talents: [PORTE_BOUCLIER], qualities: [qualiteDeFixture(PERTURB
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 /** Un Sort qui pousse de 4 m, à l'impact de 30 Dégâts, chaque cible de sa zone autour du lanceur. LDB 47 l.479 */
 const SORT = {
-  id: 'poussee-de-fixture', type: 'spells', label: 'Poussée de fixture', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
-  range: { kind: 'self' }, target: { kind: 'area', span: 'radius', meters: 4, excludesCaster: true }, duration: { kind: 'instant' }, desc: 'Texte.', source: SOURCE,
-  effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'push', meters: 4, impact: { degats: 30 } }] } },
+  id: 'poussee-de-fixture', type: 'spells', label: 'Poussée de fixture', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
+  range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: 4, excludesCaster: true }, duration: { kind: 'instant' }, desc: 'Texte.', source: SOURCE,
+  effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'push', metres: 4, impact: { damage: 30 } }] } },
 };
 /** La Langue préhensile et le Trait qui la porte. LDB 85 l.213 */
 const LANGUE = {
@@ -112,7 +112,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
     relu(c).weapons = [MELEE, bouclierDeFixture(2)];
     poserLElan(relu(c), 4);
   };
-  const POUSSE = { op: 'push', meters: 4 } as const;
+  const POUSSE = { op: 'push', metres: 4 } as const;
 
   /** Chaque geste qui projette E de H, et l'arme par laquelle il part. */
   const GESTES: Record<string, (H: Combatant, E: Combatant) => void> = {
@@ -269,7 +269,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
     const { H, E, T } = auBord({ ennemis: 2 });
     poserEn(T, { x: BORD + 1, y: 10 });
     sousLesDes(() => runCombatFlow({ get: banc.getState, set: banc.setState, target: relu(E), caster: relu(H), label: 'Poussée' },
-      { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ ...POUSSE, impact: { degats: 30, personnages: true } }] } }));
+      { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ ...POUSSE, impact: { damage: 30, personnages: true } }] } }));
     finir();
     expect([relu(E).pos, perdues(E), perdues(T)]).toMatchObject([{ x: BORD, y: 10 }, 0, 0]);
   });
@@ -338,7 +338,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
   it('l’op `push` : l’impact ne frappe que l’obstacle, et l’op qui la suit attend les dés de la chute', () => {
     const { H, E } = auBord();
     sousLesDes(() => runCombatFlow({ get: banc.getState, set: banc.setState, target: relu(E), caster: relu(H), label: 'Poussée' }, { kind: 'sequence', etapes: [
-      { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ ...POUSSE, impact: { degats: 30 } }] } },
+      { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ ...POUSSE, impact: { damage: 30 } }] } },
       { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'aveugle' }, value: 1 }] } },
     ] } as never));
     expect(hasCondition(relu(E), 'aveugle'), 'la suite attend').toBe(false);

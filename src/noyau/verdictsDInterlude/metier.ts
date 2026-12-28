@@ -101,7 +101,7 @@ function modDeLObjetDOuvrage(s: EtatDInterlude, h: Combatant, skill: RefDesignee
   const poses = objetsPoses(scene, scene === s.scene ? s.objetsAuSol : {}, cat).map(({ objet }) => objet);
   const mods = [...(h.items ?? []), ...poses].flatMap(({ trappingId, destroyed }) => {
     const objet = destroyed ? undefined : entreeDe('trappings', trappingId, cat);
-    const value = objet?.modsDOuvrage?.find((m) => m.competence.id === skill.id)?.valeur;
+    const value = objet?.modsDOuvrage?.find((m) => m.skill.id === skill.id)?.value;
     return objet && value !== undefined ? [{ label: dataLabel(objet.label), value, famille: 'circonstance' as const, ref: { category: 'trappings' as const, id: objet.id } }] : [];
   });
   const meilleur = maxBy(mods, (m) => m.value)?.item;

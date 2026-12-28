@@ -142,7 +142,7 @@ describe.each(JEUX)('resolveCritique (%s) — invariants partagés par les deux 
   describe('critiqueTable — repli Tableau des Bras (LDB 76 l.21)', () => {
     const shapes = tablesDeLocalisation.shapes;
     const producedLocs = new Set<HitLocation>();
-    for (const entries of Object.values(shapes)) for (const e of entries) producedLocs.add(e.loc);
+    for (const entries of Object.values(shapes)) for (const e of entries) producedLocs.add(e.localisation);
 
     it('localisation.json (humanoide/serpent/araignee) ne produit que des locs déjà couvertes', () => {
       expect(producedLocs.size).toBeGreaterThan(0);
@@ -245,7 +245,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     expect(r.critique.rangee.id).toBe('doigt-sectionne');
     const [perte, noeud] = flowEtapes(r.testFlow);
     expect(noeudDeTest(noeud).test).toMatchObject({ skill: { id: 'resistance' }, difficulty: 'accessible' });
-    expect(opsDe(perte)).toEqual([{ op: 'amputer', sequels: ['doigt-ampute'], loc: 'brasD' }]);
+    expect(opsDe(perte)).toEqual([{ op: 'amputer', sequels: ['doigt-ampute'], localisation: 'brasD' }]);
     expect(r.traumas).toEqual([]);                                    // la plaie vient de l'op, à l'application
   });
 
@@ -259,7 +259,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
 
   it('une amputation, une ligne : la plaie et la séquelle d’une même op sont nommées ensemble (#4911)', () => {
     const c = cible(30);
-    const sortie = applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], loc: 'brasD' }], { auteurId: null, idNeuf: idsDeTest });
+    const sortie = applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], localisation: 'brasD' }], { auteurId: null, idNeuf: idsDeTest });
     expect(sortie).toEqual([entreeDeFait(c, {
       genre: 'sequelle', cible: 't', camp: campOf(c), fiches: [{ fiche: 'amputation-plaie', unites: 1 }, { fiche: 'main-bras-ampute', unites: 1 }], localisation: 'brasD', forme: 'humanoide', valeur: 2,
     })]);
@@ -281,7 +281,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
   // LDB 18 l.273
   it('op `amputer` sur le deuxième œil : l’œil posé, puis la Cécité que le cumul de deux yeux atteint', () => {
     const c = cible(30);
-    const amputerLOeil = (): EntreeDuJournal[] => applyOps(c, [{ op: 'amputer', sequels: ['oeil-perdu'], loc: 'tete' }], { auteurId: null, idNeuf: idsDeTest });
+    const amputerLOeil = (): EntreeDuJournal[] => applyOps(c, [{ op: 'amputer', sequels: ['oeil-perdu'], localisation: 'tete' }], { auteurId: null, idNeuf: idsDeTest });
     amputerLOeil();
     expect(faitsDe(amputerLOeil())).toEqual([
       { genre: 'sequelle', cible: 't', camp: campOf(c), fiches: [{ fiche: 'oeil-perdu', unites: 1 }], localisation: 'tete', forme: 'humanoide', valeur: 1 },
@@ -295,7 +295,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     expect(r.critique.rangee.id).toBe('blessure-beante');
     const c = cible();
     c.traumas = avecSequelles(c.traumas, r.traumas);
-    const sortie = applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], loc: 'brasD' }], { auteurId: null, idNeuf: idsDeTest });
+    const sortie = applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], localisation: 'brasD' }], { auteurId: null, idNeuf: idsDeTest });
     expect(faitsDe(sortie).map((f) => f.genre === 'sequelle' && f.fiches.map((x) => 'fiche' in x && x.fiche))).toEqual([['amputation-plaie', 'main-bras-ampute']]);
   });
 
@@ -448,7 +448,7 @@ describe('Aux Armes (AA 07, approche alternative) — lignes nommées', () => {
       { op: 'disarm' },
       {
         op: 'maxWeaponHands', hands: 1,
-        durationRounds: { minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } }, membreInutilisable: 'main',
+        durationRounds: { minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, facteur: -1 } }] } }, membreInutilisable: 'main',
       },
     ]);
   });
@@ -502,7 +502,7 @@ describe('Aux Armes (AA 07, approche alternative) — lignes nommées', () => {
     expect(noeudDeTest(noeud).test.skill).toEqual({ id: 'resistance' });   // LDB 18 l.237
     expect(noeudDeTest(noeud).test.difficulty).toBe('accessible');
     expect(spellOps(noeudDeTest(noeud).reussite, 'target')).toEqual([]);
-    expect(opsDe(perte)).toEqual([{ op: 'amputer', sequels: ['oreille-perdue'], loc: 'tete' }]);
+    expect(opsDe(perte)).toEqual([{ op: 'amputer', sequels: ['oreille-perdue'], localisation: 'tete' }]);
   });
 
   it('« Oreille mutilée » : les États du Test sont ÉCHELONNÉS par DR dans la branche `fail` (l.237)', () => {
@@ -527,7 +527,7 @@ describe('Aux Armes (AA 07, approche alternative) — lignes nommées', () => {
     expect(noeudDeTest(rangee).test.difficulty).toBe('difficile');
     const [perte, noeud] = flowEtapes(amputation);
     expect(noeudDeTest(noeud).test.difficulty).toBe('difficile');
-    expect(opsDe(perte)).toEqual([{ op: 'amputer', sequels: ['main-bras-ampute'], loc: 'brasD' }]);
+    expect(opsDe(perte)).toEqual([{ op: 'amputer', sequels: ['main-bras-ampute'], localisation: 'brasD' }]);
   });
 
   it('« Pied écrasé » (l.180) : le DR du premier Test règle la perte, avant le Test de plaie', () => {
@@ -540,7 +540,7 @@ describe('Aux Armes (AA 07, approche alternative) — lignes nommées', () => {
     const [perte, plaie] = flowEtapes(gate.echec);
     expect(opsDe(perte)).toEqual([
       { op: 'condition', id: { id: 'a-terre' }, value: 1 },
-      { op: 'amputer', sequels: ['orteil-ampute'], loc: 'jambeD', unitesPerSL: { every: 1, amount: 1, onFailure: true } },
+      { op: 'amputer', sequels: ['orteil-ampute'], localisation: 'jambeD', unitesParDR: { every: 1, amount: 1, enCasDEchec: true } },
     ]);
     expect(noeudDeTest(plaie).test.difficulty).toBe('accessible');
     expect(opsDe(noeudDeTest(plaie).echec).map((op) => op.op)).toEqual(['condition', 'condition', 'condition']);
@@ -590,7 +590,7 @@ describe('Aux Armes (AA 07, approche alternative) — lignes nommées', () => {
     const [, amputation] = flowEtapes(critFlowAmputation('ldb', 'tete', 'machoire-mutilee'));
     const [perte] = flowEtapes(amputation);
     expect(opsDe(perte)).toEqual([
-      { op: 'amputer', sequels: ['langue-amputee', 'dents-perdues'], loc: 'tete', unites: { dice: { n: 1, sides: 10 } } },
+      { op: 'amputer', sequels: ['langue-amputee', 'dents-perdues'], localisation: 'tete', unites: { dice: { n: 1, sides: 10 } } },
     ]);
   });
 });
@@ -621,7 +621,7 @@ describe.each<{ jeu: JeuDeCritique; roll: number }>([
     expect(spellOps(gate.reussite, 'target')).toEqual([]);   // gate réussi → PAS d'amputation du tout
     const [perte, interne] = flowEtapes(gate.echec);
     expect(noeudDeTest(interne).test.difficulty).toBe('accessible');
-    expect(opsDe(perte)).toEqual([{ op: 'amputer', sequels: ['orteil-ampute'], loc: 'jambeD' }]);
+    expect(opsDe(perte)).toEqual([{ op: 'amputer', sequels: ['orteil-ampute'], localisation: 'jambeD' }]);
   });
 
   it('les DEUX Tests portent des LIBELLÉS distincts — deux « Résistance » homonymes seraient injoignables', () => {

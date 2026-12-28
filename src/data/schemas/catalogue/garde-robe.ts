@@ -72,5 +72,5 @@ function piecesCouvrant(locs: readonly HitLocation[], cat: Catalogue): readonly 
  *  celles qui couvrent ses localisations, `locs`, à défaut celles de son trapping (`localisationsDeLoc`). #3456 */
 export function piecesDeLObjet(trappingId: string | undefined, locs: readonly HitLocation[] | undefined, cat: Catalogue): readonly PieceId[] {
   const ensemble = trappingId === undefined ? undefined : ensembleDe({ type: 'trapping', id: trappingId }, cat);
-  return ensemble?.pieces ?? piecesCouvrant(locs ?? localisationsDeLoc(entreeDe('trappings', trappingId, cat)?.loc), cat);
+  return ensemble?.pieces ?? piecesCouvrant(locs ?? localisationsDeLoc(entreeDe('trappings', trappingId, cat)?.localisation), cat);
 }

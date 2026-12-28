@@ -128,7 +128,7 @@ describe('Azyr, le Domaine des Cieux', () => {
   it('Ennemi prévisible : jamais Surpris, et les ennemis de l’alentour se sentent (VDM 07 l.315)', () => {
     const c = lancer(auCombat(E('c', 9)), 'ennemi-previsible');
     expect(JSON.stringify(c.qui('l').activeEffects)).toContain('"surpris"');
-    expect(JSON.stringify(c.qui('l').activeEffects)).toContain('"radiusMeters":32');
+    expect(JSON.stringify(c.qui('l').activeEffects)).toContain('"radiusM":32');
   });
 
   it('Lames d’Azur : chaque adversaire au contact est frappé trois fois à chaque Round, nul autre (VDM 07 l.333)', () => {

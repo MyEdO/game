@@ -100,7 +100,7 @@ describe('Psychologie IA (Terreur au début du Round, LDB 21 l.9, l.54-56)', () 
     expect(E.groups).toEqual(['cultiste']);
     expect(h.psychTraits, 'au-delà du Bonus de FM 1 : la Phobie de sa cause').toEqual([{ type: 'phobie', cible: ciblePsy.groupe('cultiste') }]);
     expect(h.terreursSubies).toEqual([]);
-    const phobie = { op: 'grantPsychTrait', psychType: { id: 'phobie' }, cible: refDeCible(ciblePsy.groupe('cultiste')) } as const;
+    const phobie = { op: 'grantPsychTrait', psychType: { id: 'phobie' }, target: refDeCible(ciblePsy.groupe('cultiste')) } as const;
     expect(banc.getState().battle!.log.map((l) => l.entree)).toContainEqual(entreeDeFait(h, { genre: 'effet', cible: h.id, camp: campOf(h), op: phobie, valeur: 1 }));
   });
 

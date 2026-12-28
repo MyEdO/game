@@ -1,6 +1,6 @@
 // Garde des RENVOIS « page N » du texte des livres de `Source/` (#1393, épique #1388). Le résolveur
 // PUR `src/data/schemas/source/renvoi.ts` rend chaque renvoi en ADRESSE avec son niveau de preuve ; ce script
-// l'applique à tout livre EXTRAIT dont la `language` (`src/data/books.json`) a sa table de motifs
+// l'applique à tout livre EXTRAIT dont la `langue` (`src/data/books.json`) a sa table de motifs
 // (`MOTIFS_DE_RENVOI`) — aucun livre n'est nommé ici.
 //
 // STOCK NOMINATIF (`scripts/raw/renvois-stock.json`, régime #1711) : une ENTRÉE par renvoi que la
@@ -29,11 +29,11 @@ export const FAMILLES = ['ambigu', 'introuvable']
 
 /** Livres couverts : extraits, et dont la langue a ses motifs de renvoi. */
 export const livresCouverts = (registre = REGISTRE_LIVRES) =>
-  registre.filter((b) => livreExtraitDe(b.id, registre) && MOTIFS_DE_RENVOI[b.language])
+  registre.filter((b) => livreExtraitDe(b.id, registre) && MOTIFS_DE_RENVOI[b.langue])
 
 /** Livre indexé au lecteur `lecteur` (`chapitresDuLecteur`, `lieux.mjs`).
- *  @param {{ id: string, language: string }} livre @param {import('../source/lieux.mjs').LecteurDesFolios} [lecteur] */
-export const livreIndexe = (livre, lecteur = LECTEUR_DU_DISQUE) => indexerLivre(livre.id, livre.language, chapitresDuLecteur(livre.id, lecteur), titresCitesPar(livre.id, REGISTRE_LIVRES))
+ *  @param {{ id: string, langue: string }} livre @param {import('../source/lieux.mjs').LecteurDesFolios} [lecteur] */
+export const livreIndexe = (livre, lecteur = LECTEUR_DU_DISQUE) => indexerLivre(livre.id, livre.langue, chapitresDuLecteur(livre.id, lecteur), titresCitesPar(livre.id, REGISTRE_LIVRES))
 
 /** RÉF d'un renvoi : section porteuse, folio visé, rang dans la section vers ce folio. */
 export const refDeRenvoi = (r) => `${r.slug}#${r.occ} :: p.${r.renvoi.folio} :: rang ${r.rang}`
@@ -54,7 +54,7 @@ const QUOI =
   'pas (#1393) : famille `ambigu` (plusieurs sections candidates au folio, ou table nommée qu’aucun ' +
   'titre ne porte) ou `introuvable` (aucun texte au folio, ou un ouvrage hors du registre). Un renvoi qui nomme un autre livre ' +
   'du registre est `externe`, jamais au stock. Livres couverts : extraits, dont la ' +
-  '`language` a ses motifs (`MOTIFS_DE_RENVOI`). Une ENTRÉE par renvoi, clé ' +
+  '`langue` a ses motifs (`MOTIFS_DE_RENVOI`). Une ENTRÉE par renvoi, clé ' +
   '`famille :: fichier :: ref :: occurrence` (régime #1711) ; la réf est `slug#occ :: p.N :: rang R` — ' +
   'section porteuse, folio visé, rang parmi les renvois de la section vers ce folio. Ce fichier ' +
   'ne fait que décroître : une entrée part quand son renvoi se résout.'

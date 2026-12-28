@@ -12,7 +12,7 @@ import { catalogueAvec } from '../../../catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../../../catalogueDuProcessus';
 
 type Entree = { id: string; type: string; label: string; [k: string]: unknown };
-const VARIANTE: Entree = { id: 'variante-de-fixture', type: 'apparences', label: 'Variante de fixture', forme: { id: 'epee' }, especes: ['humains-reiklander'], classes: ['courtisans'], qualites: ['raffine'] };
+const VARIANTE: Entree = { id: 'variante-de-fixture', type: 'apparences', label: 'Variante de fixture', shape: { id: 'epee' }, species: ['humains-reiklander'], classes: ['courtisans'], qualities: ['raffine'] };
 const avec = (...entrees: Entree[]): Entree[] => [...structuredClone(apparencesJson), ...entrees];
 const refusDuParse = (r: { success: boolean; error?: { issues: readonly { message: string }[] } }): string => {
   expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
@@ -48,25 +48,25 @@ describe('apparences.json — racines et variantes (#2948)', () => {
   });
 
   it('une variante d’une forme inconnue est refusée, nommément', () => {
-    expect(refus(avec({ ...VARIANTE, forme: { id: 'forme-inexistante' } }))).toMatch(/« forme-inexistante » est absent du catalogue des apparences/);
+    expect(refus(avec({ ...VARIANTE, shape: { id: 'forme-inexistante' } }))).toMatch(/« forme-inexistante » est absent du catalogue des apparences/);
   });
 
-  it('une variante d’une VARIANTE est refusée : `forme` vise une racine', () => {
+  it('une variante d’une VARIANTE est refusée : `shape` vise une racine', () => {
     const cat = catalogueAvec({ 'apparences.json': [VARIANTE as never] });
-    const petite = { id: 'variante-de-variante-de-fixture', type: 'apparences', label: 'Variante de variante de fixture', forme: { id: VARIANTE.id } };
-    expect(refusDuParse(parserSousCatalogue(schema, avec(VARIANTE, petite), cat))).toMatch(/« variante-de-fixture » porte le marqueur « forme »/);
+    const petite = { id: 'variante-de-variante-de-fixture', type: 'apparences', label: 'Variante de variante de fixture', shape: { id: VARIANTE.id } };
+    expect(refusDuParse(parserSousCatalogue(schema, avec(VARIANTE, petite), cat))).toMatch(/« variante-de-fixture » porte le marqueur « shape »/);
   });
 
   it('une racine qui porte une étiquette de naissance est refusée, nommément', () => {
     const doc = avec();
-    doc[0].especes = ['humains-reiklander'];
-    expect(refus(doc)).toMatch(new RegExp(`« ${doc[0].id} » est une racine \\(sans \`forme\`\\) — l’étiquette « especes »`));
+    doc[0].species = ['humains-reiklander'];
+    expect(refus(doc)).toMatch(new RegExp(`« ${doc[0].id} » est une racine \\(sans \`shape\`\\) — l’étiquette « species »`));
   });
 
   it.each([
-    ['espèce', { especes: ['espece-inexistante'] }, /« espece-inexistante » est absent du catalogue des espèces/],
+    ['espèce', { species: ['espece-inexistante'] }, /« espece-inexistante » est absent du catalogue des espèces/],
     ['classe', { classes: ['classe-inexistante'] }, /« classe-inexistante » est absent du catalogue des classes de carrière/],
-    ['qualité sans aspect', { qualites: ['rapide'] }, /« rapide » \(variante-de-fixture\) n’est pas une Qualité d’aspect/],
+    ['qualité sans aspect', { qualities: ['rapide'] }, /« rapide » \(variante-de-fixture\) n’est pas une Qualité d’aspect/],
   ])('une étiquette de %s invalide est refusée', (_cas, etiquette, motif) => {
     expect(refus(avec({ ...VARIANTE, ...etiquette }))).toMatch(motif);
   });
@@ -78,6 +78,6 @@ describe('apparences.json — racines et variantes (#2948)', () => {
   it('une Qualité AJOUTÉE à la donnée avec le marqueur `aspect` fait naître une variante (#3076)', () => {
     const QUALITE = { id: 'qualite-d-aspect-de-fixture', type: 'qualities', label: 'Qualité d’aspect de fixture', polarite: 'atout', subType: 'objet', desc: 'Qualité de fixture.', aspect: true, source: { book: 'livre-de-base', page: 292 } };
     const cat = catalogueAvec({ 'qualities.json': [QUALITE as never] });
-    expect(parserSousCatalogue(schema, avec({ ...VARIANTE, qualites: [QUALITE.id] }), cat).success).toBe(true);
+    expect(parserSousCatalogue(schema, avec({ ...VARIANTE, qualities: [QUALITE.id] }), cat).success).toBe(true);
   });
 });

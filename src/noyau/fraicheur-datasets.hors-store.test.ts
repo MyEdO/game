@@ -279,7 +279,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
 
   it('une bande de longueur de coque ÉDITÉE : `shipSizeOfLength` lit la NOUVELLE colonne « Taille »', () => {
     expect(shipSizeOfLength(11)).not.toBe('minuscule');
-    setDataset('shipHullSizes', datasetArray('shipHullSizes').map((r) => (r.size === 'minuscule' ? { ...r, lengthM: { min: 1, max: 12 } } : r)));
+    setDataset('shipHullSizes', datasetArray('shipHullSizes').map((r) => (r.size === 'minuscule' ? { ...r, longueurM: { min: 1, max: 12 } } : r)));
     banc.recomposerSurLaBase();
     expect(shipSizeOfLength(11)).toBe('minuscule');
   });
@@ -386,7 +386,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
 
   it('un mois ALLONGÉ : `daysPerYear` suit `calendarMonths`', () => {
     const avant = daysPerYear();
-    setDataset('calendarMonths', datasetArray('calendarMonths').map((m, i) => (i === 0 ? { ...m, days: m.days + 3 } : m)));
+    setDataset('calendarMonths', datasetArray('calendarMonths').map((m, i) => (i === 0 ? { ...m, jours: m.jours + 3 } : m)));
     banc.recomposerSurLaBase();
     expect(daysPerYear()).toBe(avant + 3);
   });

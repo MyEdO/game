@@ -21,7 +21,7 @@ const cle = (e: CeQuiSEvite): string => ('id' in e ? `${e.quoi}:${e.id}` : e.quo
 
 const vise = (op: OpDuPremier, e: CeQuiSEvite): boolean => {
   if (op.quoi === 'etat') return e.quoi === 'etat' && op.etat.id === e.id;
-  if (op.quoi === 'testDePsy') return e.quoi === 'testDePsy' && op.psych.id === e.id;
+  if (op.quoi === 'testDePsy') return e.quoi === 'testDePsy' && op.psychType.id === e.id;
   return e.quoi === op.quoi;
 };
 

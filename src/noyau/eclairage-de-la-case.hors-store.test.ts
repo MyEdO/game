@@ -119,7 +119,7 @@ describe('eclairageDeLaCase — la primitive (catalogue de fixture)', () => {
 const avecPorteurs = (composition: Composition) => catalogueAvec({
   'terrains.json': [terrainDeTest('pelouse-du-banc')],
   'traits.json': [{ id: 'yeux-du-banc', type: 'traits', label: 'Yeux du banc', source: { book: 'livre-de-base', page: 1 }, passive: [{ op: 'grantTalent', talent: { id: 'nyctalope-du-banc' } }] }],
-  'talents.json': [{ id: 'nyctalope-du-banc', type: 'talents', label: 'Nyctalope du banc', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null, specs: [], passive: [{ op: 'visionNocturne', porteeM: 20, extensionM: 20 }] }],
+  'talents.json': [{ id: 'nyctalope-du-banc', type: 'talents', label: 'Nyctalope du banc', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null, specs: [], passive: [{ op: 'visionNocturne', rangeM: 20, extensionM: 20 }] }],
 }, composition);
 const CAT_4E = avecPorteurs({ regles: {} });
 const CAT_5E = avecPorteurs({ regles: {}, coeur: '5e' });

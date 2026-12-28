@@ -62,7 +62,7 @@ afterEach(() => { vi.restoreAllMocks(); });
 describe('la source d’un Talent, sur la ligne avant le jet et une fois au dé', () => {
   it('Test de scène : la ligne porte la source, le dé la compte une fois', () => {
     const banc = banqueAvec(porteur());
-    runFlow(banc.getState, banc.setState, testFlow({ ...ESCALADE, difficulty: 'intermediaire', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ ...ESCALADE, difficulty: 'intermediaire', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     expect(causes(testOuvert(banc.getState())!.sources)).toEqual([AU_TEST]);
     imposerLesD100(61);
     banc.getState().jetLancer('cascade', idDuTest(banc.getState()));

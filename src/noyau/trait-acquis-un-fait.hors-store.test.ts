@@ -69,7 +69,7 @@ function journalDuGeste(geste: () => void): EntreeDuJournal[] {
 
 /** L'entrée du Trait `type` accordé à `c` envers `cible`, l'individu nommé `envers`, sous `source`. */
 const traitAccorde = (c: Combatant, type: string, cible: CiblePsy, envers?: Designe, source?: SourceDuFait) => entreeDeFait(c, {
-  genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'grantPsychTrait', psychType: { id: type }, cible: refDeCible(cible) }, valeur: 1, ...(envers ? { envers } : {}),
+  genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'grantPsychTrait', psychType: { id: type }, target: refDeCible(cible) }, valeur: 1, ...(envers ? { envers } : {}),
 }, source);
 
 describe('Animosité sur Destin dépensé (ADE II 09 l.15) : le fait de l’octroi suit la dépense', () => {
@@ -154,7 +154,7 @@ describe('Phobie du noir (ADE II 09 l.9-11) : le fait de l’octroi clôt la ran
 
   /** MUTATION : le fait de la Phobie placé avant `applique` (`encounterPsychFlow.ts`, `resolvePsychRow`) — rouge. */
   it('C8e — en rencontre, au seuil : `[...applique, octroi]`', () => {
-    const entite = { id: 'spectre', kind: 'personnage', pos: { x: 3, y: 3 }, statblock: { type: 'statblock', label: 'Spectre du banc', char: { 'force-mentale': 30 }, groups: ['skaven'], traits: [{ id: 'terreur', value: 1 }] } } as SceneEntity;
+    const entite = { id: 'spectre', kind: 'personnage', pos: { x: 3, y: 3 }, statblock: { type: 'statblock', label: 'Spectre du banc', char: { 'force-mentale': 30 }, groupes: ['skaven'], traits: [{ id: 'terreur', value: 1 }] } } as SceneEntity;
     const h = hardi({ terreursSubies: [{ brise: 2, groupes: ['skaven'] }] });
     banc.setState({ battle: null, mode: 'exploration', pendingCascade: null, party: [h], scene: { ...emptyScene('scene-du-banc', 8, 8), entities: [entite] } });
     const decl = { kind: 'terreur' as const, sourceId: entite.id, sourceName: fixtureText('Spectre du banc'), indice: 1 };

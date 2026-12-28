@@ -25,7 +25,7 @@ const PRIVATIONS_INVERSEES: Regles = [
   { id: 'faim-et-soif', type: 'regles', label: 'Faim et Soif', desc: 'Privation inversée.', source,
     penaliteDEchec: 'desavantage', chuteSansCritique: true, rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', dr: -1, famille: 'jet' }],
     variants: [{ when: { coeur: '5e' }, source: crb, penaliteDEchec: 'caracteristiques', chuteSansCritique: false,
-      rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', valeur: -10, famille: 'jet' }] }] },
+      rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', value: -10, famille: 'jet' }] }] },
   { id: 'exposition', type: 'regles', label: 'Exposition', desc: 'Exposition inversée.', source,
     penaliteDEchec: 'desavantage', chuteSansCritique: true,
     variants: [{ when: { coeur: '5e' }, source: crb, penaliteDEchec: 'caracteristiques', chuteSansCritique: false }] },

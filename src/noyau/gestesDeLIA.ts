@@ -285,7 +285,7 @@ const manoeuvrerSurSoi: ValeurDuGeste = (x, { args }) => {
   if (!def || !input.manoeuvresSurSoiOffertes.includes(def.id) || gratuitesRestantes(moi, { def }, cat) <= 0) return [];
   if (maneuverEffects(def).some((e) => flowPorteUneOp(e.flow, (o) => o.op === 'avancerLaCoque'))) return [{ valeur: Number.EPSILON, urgent: true }];
   const reste = x.ops.elan - garanti(avantageDebite(battle, moi, def), def.id, 'prix de la manœuvre offerte');
-  const restant: EnemyTurnInput = def.mouvement ? { ...input, movement: 0 } : input;
+  const restant: EnemyTurnInput = def.movement ? { ...input, movement: 0 } : input;
   let frappe = 0;
   let frenetique = false;
   for (const { poids, ops } of issuesDeLaManoeuvre(def, moi, moi, reste, cat, { combatants: battle.combatants, scene: s.scene, lieu: input.lieu })) {
@@ -299,7 +299,7 @@ const manoeuvrerSurSoi: ValeurDuGeste = (x, { args }) => {
       continue;
     }
     const apres: EnemyTurnInput = { ...restant, enemy: clone, memoDeLaDecision: nouveauMemoDeLaDecision() };
-    frappe += poids * frappeDeLAction(get, def.mouvement ? { ...battle, ...mouvementDonne(s.scene, battle, moi, cat) } : battle, apres, chooseEnemyAction(apres));
+    frappe += poids * frappeDeLAction(get, def.movement ? { ...battle, ...mouvementDonne(s.scene, battle, moi, cat) } : battle, apres, chooseEnemyAction(apres));
   }
   const gain = frappe - frappeDeLAction(get, battle, input, decision.action);
   if (gain < 0) return [];
@@ -412,9 +412,9 @@ const seRemettre: ValeurDuGeste = (x, { def: { rule, autrement } }) => {
   const etat = garanti(rule?.id, 'seRemettre', 'État de l’action');
   const rt = garanti(resolveRecoverTest(moi, etat, battle, cat, autrement), etat, 'Test de récupération offert');
   const entrave = rt.opposition && (rt.opposition.value ?? testValue(garanti(inBattleId(battle, rt.opposition.jet.porteur), etat, 'source de l’entrave'), rt.opposition.jet.teste, undefined, cat));
-  const chance = entrave === undefined ? chanceDuTest({ ...rt.teste, requireSL: rt.requireSL }, moi, moi, rt.difficulty, cat) : chanceDeLOppose(testValue(moi, rt.teste, undefined, cat), entrave);
+  const chance = entrave === undefined ? chanceDuTest({ ...rt.teste, drRequis: rt.requireSL }, moi, moi, rt.difficulty, cat) : chanceDeLOppose(testValue(moi, rt.teste, undefined, cat), entrave);
   const pions = stacks(moi, etat, cat);
-  const retires = recoveredStacks(drsMedians(cat).drDOption, pions, true, entreeDe('etats', etat, cat)?.recover?.perSL);
+  const retires = recoveredStacks(drsMedians(cat).drDOption, pions, true, entreeDe('etats', etat, cat)?.recover?.parDR);
   const libre = noteApres(x, (_, clone) => { retirerLEtat(clone, etat, retires, cat); }) - noteDe(x.decision, moi, x.foe, cat);
   const epargne = coutDeLEtat(x, moi, etat, pions) - coutDeLEtat(x, moi, etat, pions - retires);
   return [{ valeur: chance * epargne, utilite: chance * libre, ...(epargne > 0 ? { urgent: true } : {}) }];
@@ -510,7 +510,7 @@ const battre: ValeurDuGeste = (x) => {
 const distraire: ValeurDuGeste = (x) => {
   const skill = meilleurTestDuDistraire(x.moi, x.cat);
   if (!skill) return [];
-  const aPortee = (c: Combatant): boolean => distraireDe(x.moi, x.cat)?.portee !== undefined || auContact(x.s.scene, x.moi, c, x.cat);
+  const aPortee = (c: Combatant): boolean => distraireDe(x.moi, x.cat)?.range !== undefined || auContact(x.s.scene, x.moi, c, x.cat);
   return distraireFoes(x.s.scene, x.moi, x.battle, x.cat).filter((c) => !estDistrait(c) && spendableAdvantage(x.battle, c) > 0 && aPortee(c)).map((c) => ({
     cible: c, geste: { verbe: 'tenterDeDistraire', args: [c.id] },
     valeur: chanceDeLOppose(testValue(x.moi, { skill }, undefined, x.cat), testValue(c, CALME, undefined, x.cat)) * -gainDuClone(x, c, 1, sansElan(elanDe(c))),
@@ -658,7 +658,7 @@ const EFFET_DU_MODE: Record<ModeDeTouche, (x: Plateau, cible: Combatant) => numb
   },
   coupBas: (x, c) => etatsDuModeDeTouche('coupBas', x.cat).filter((etat) => !hasCondition(c, etat, x.cat)).reduce((n, id) => n + opValue({ op: 'condition', id: { id }, value: 1 }, x.moi, c, x.ops), 0),
   // Qui ne peut revenir au contact y perd ses coups.
-  repousse: (x, c) => opValue({ op: 'push', meters: drsMedians(x.cat).drDOption }, x.moi, c, x.ops)
+  repousse: (x, c) => opValue({ op: 'push', metres: drsMedians(x.cat).drDOption }, x.moi, c, x.ops)
     + (effectiveMovement(c, x.cat) > 0 || c.weapons.some((w) => w.type === 'distance') ? 0 : HORIZON_DE_BENEFICE * x.coup(c, x.moi)),
 };
 
@@ -836,7 +836,7 @@ const calmerLaMonture: ValeurDuGeste = (x, { geste }) => {
   const calme = entreeDe('regles', 'calmer-la-monture', x.cat)?.calmeDeLaMonture;
   if (!monture || typeof etat !== 'string' || !calme) return [];
   const test = testDeRegle('calmer-la-monture', 'calmer', x.cat);
-  const parRound = chanceDuSien(x, { skill: chevaucher(monture, x.cat) }, test.difficulty) * (calme.aLaReussite + slBonus(drsMedians(x.cat), calme.perSL));
+  const parRound = chanceDuSien(x, { skill: chevaucher(monture, x.cat) }, test.difficulty) * (calme.aLaReussite + slBonus(drsMedians(x.cat), calme.parDR));
   const rounds = parRound > 0 ? Math.ceil(stacks(monture, etat, x.cat) / parRound) : Infinity;
   if (rounds >= HORIZON_DE_BENEFICE) return [];
   const enSelle = noteApres(x, (battle, moi) => { retirerLEtat(garanti(mountOf(battle, moi), moi.id, 'monture à calmer'), etat, 'tous', x.cat); return { acted: false }; });

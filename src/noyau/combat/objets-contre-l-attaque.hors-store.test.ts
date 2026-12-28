@@ -32,7 +32,7 @@ const objet = (id: string, champs: Pick<Objet, 'passive' | 'recharge' | 'specsSo
 const effects: SpellData['effects'] = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' } }] } };
 const PROJECTILE = sortDeTest('trait-hostile', { missile: true, damage: 8 }) as SpellData;
 const HOSTILE = sortDeTest('sort-hostile', { effects }) as SpellData;
-const PRIERE = sortDeTest('priere-hostile', { effects, family: 'beni' }) as SpellData;
+const PRIERE = sortDeTest('priere-hostile', { effects, famille: 'beni' }) as SpellData;
 const catalogue = catalogueAvec({
   'groups.json': [{ id: 'grenouilles-742', type: 'groups', label: 'Grenouilles' }],
   'trappings.json': [

@@ -49,11 +49,11 @@ export const deJours = (n: number) => jeu({ ...REGLAGE, duree: n * MINUTES_PER_D
 /** Un jeu dont le tour dure une semaine. */
 export const SEMAINE = deJours(8);
 export const groupeDe = (o: PartieAuGroupe) => o.partie.etat().compagnieDuGroupe;
-export const milice = (nombre: number, reste: EffectifDuLieu = {}): EffectifDuLieu => ({ ...reste, milice: [{ id: SOLDAT, nombre }] });
-export const garnison = (nombre: number): EffectifDuLieu => ({ garnison: [{ id: SOLDAT, nombre }] });
+export const milice = (nombre: number, reste: EffectifDuLieu = {}): EffectifDuLieu => ({ ...reste, milice: [{ id: SOLDAT, count: nombre }] });
+export const garnison = (nombre: number): EffectifDuLieu => ({ garnison: [{ id: SOLDAT, count: nombre }] });
 
 type Guet = Pick<MapPlace, 'guet' | 'presenceDuGuet'>;
-export const guet = (nombre: number, reste: EffectifDuLieu = {}): EffectifDuLieu => ({ ...reste, guet: [{ id: SOLDAT, nombre }] });
+export const guet = (nombre: number, reste: EffectifDuLieu = {}): EffectifDuLieu => ({ ...reste, guet: [{ id: SOLDAT, count: nombre }] });
 /** Un Guet au complet de `complet` hommes, à une présence d'auteur nulle, sous la faction `faction`, sinon celle du tenant. */
 export const veille = (complet: number, faction?: string): Guet => ({ presenceDuGuet: 0, guet: { complet, ...(faction ? { faction: { id: faction as never } } : {}) } });
 

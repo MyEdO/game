@@ -36,10 +36,10 @@ const SORTS = [
   sort('malediction-lente-du-banc', { op: 'effetsDeclenches', effects: [{ trigger: 'onRoundStart', on: 'soi', flow: effet({ op: 'loseTurn' }) }] }),
   sort('contrepartie-du-banc', { op: 'testMod', amount: 10 }, { op: 'effetsDeclenches', effects: [{ trigger: 'onRoundStart', on: 'soi', flow: effet({ op: 'loseTurn' }) }] }),
   sort('faveur-du-banc', { op: 'testMod', amount: 10 }),
-  { ...sort('bijou-du-banc', { op: 'testMod', amount: -10 }), target: { kind: 'special', text: '1 bijou', surUnObjet: true } } as SpellData,
-  sort('table-rase-du-banc', { op: 'dissiper', sorts: 'hostiles' }),
-  sort('table-nette-du-banc', { op: 'dissiper', sorts: 'tous' }),
-  sort('levee-du-banc', { op: 'leverLEffetDurable', sort: { id: 'faveur-du-banc' as never } }),
+  { ...sort('bijou-du-banc', { op: 'testMod', amount: -10 }), target: { kind: 'special', texte: '1 bijou', surUnObjet: true } } as SpellData,
+  sort('table-rase-du-banc', { op: 'dissiper', spells: 'hostiles' }),
+  sort('table-nette-du-banc', { op: 'dissiper', spells: 'tous' }),
+  sort('levee-du-banc', { op: 'leverLEffetDurable', spell: { id: 'faveur-du-banc' as never } }),
   sort('detour-du-banc', { op: 'detourneDeLAuteur', jusquALaChute: true }),
   sort('illusion-du-banc', { op: 'blessureCritique', lieu: 'corps', illusoire: { sauf: [{ id: 'hemorragique' }], mortelle: { id: 'inconscient' } } }),
 ];
@@ -168,7 +168,7 @@ describe('blessure critique illusoire (RM 48 l.403-405)', () => {
 });
 
 it('premierEvite d’un Test de Peur : le premier du jour est réussi sans se jouer, le suivant se joue (RM 48 l.153)', () => {
-  const h = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', activeEffects: [{ label: 'Courage', bonus: 0, duration: { scale: 'clock', until: 2000 }, passive: [{ op: 'premierEvite', quoi: 'testDePsy', psych: { id: 'peur' }, periode: 'jour' }] }] as never });
+  const h = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', activeEffects: [{ label: 'Courage', bonus: 0, duration: { scale: 'clock', until: 2000 }, passive: [{ op: 'premierEvite', quoi: 'testDePsy', psychType: { id: 'peur' }, periode: 'jour' }] }] as never });
   banc.setState({ battle: null, mode: 'explore' as never, party: [h] });
   const peur = () => { openScriptedPsych(banc.getState, banc.setState, 'peur', 1, 'Spectre', [banc.getState().party[0]]); return banc.getState().pendingCascade; };
   expect(peur()).toBeNull();
@@ -176,7 +176,7 @@ it('premierEvite d’un Test de Peur : le premier du jour est réussi sans se jo
 });
 
 it('premierEvite de l’aube à l’aube : passé minuit rien ne revient, l’aube franchie le premier s’évite de nouveau ; évité, l’effet tombe (RM 48 l.153)', () => {
-  const effetDuCourage = { label: 'Courage', bonus: 0, duration: { scale: 'clock', until: 99999 }, passive: [{ op: 'premierEvite', quoi: 'testDePsy', psych: { id: 'peur' }, periode: 'aube' }] };
+  const effetDuCourage = { label: 'Courage', bonus: 0, duration: { scale: 'clock', until: 99999 }, passive: [{ op: 'premierEvite', quoi: 'testDePsy', psychType: { id: 'peur' }, periode: 'aube' }] };
   const h = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', activeEffects: [effetDuCourage] as never });
   const minuit = MINUTES_PER_DAY;
   banc.setState({ battle: null, mode: 'explore' as never, party: [h], gameTime: minuit - 60 });

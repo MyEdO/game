@@ -36,7 +36,7 @@ const CAT = catalogueDeTest({
   ...LIVRE_DE_SCENE,
   'lightLevels.json': LIVRE_D_AMBIANCE['lightLevels.json'].filter((niveau) => niveau.id === 'jour'),
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
-  'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles de la fixture', valeur: {},
+  'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles de la fixture', value: {},
     provenanceDeLaValeur: { maison: 'Fixture de ciblage.' }, blessures: BLESSURES_DU_BANC, cranCRB: TAILLES, compteAuSurnombre: TAILLES, shipboardEnc: TAILLES, vehicleEnc: TAILLES, footprintSide: TAILLES },
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
     { id: 'combat-croisee-melee-difficulte', type: 'reglesOptionnelles', label: 'Couvert de test', ref: 'LDB 14 l.86',
@@ -48,7 +48,7 @@ const CAT = catalogueDeTest({
   'regles.json': [
     ...REGLES_DE_MAGIE,
     { id: 'avantage', type: 'regles', label: 'Avantage de test', desc: '', source: SOURCE,
-      rangees: [{ id: 'par-point', label: 'Avantage', valeur: 10, famille: 'jet' }] },
+      rangees: [{ id: 'par-point', label: 'Avantage', value: 10, famille: 'jet' }] },
     ...LIVRE_DES_COMPETENCES['regles.json'],
   ],
   'etats.json': [...ETATS_DU_COMBAT,
@@ -65,8 +65,8 @@ const CAT = catalogueDeTest({
   'maneuvers.json': [{ id: 'pietinement', type: 'maneuvers', label: 'Piétinement du témoin', kind: 'pietinement',
     activation: 'free', coutEnAvantage: 1, stat: 'capacite-de-combat', defense: 'auto', ciblage: 'melee',
     ecartDeTailleMin: 1, subType: { id: 'bagarre' }, damage: { plusBF: true, flat: 0 }, effects: [], source: SOURCE, rendu: null }],
-  'spells.json': [{ id: 'projectile-des-modes', type: 'spells', label: 'Projectile des modes', family: 'arcane',
-    ecole: 'Fixture', subType: null, cn: 0, range: { kind: 'distance', value: 10, unit: 'm' },
+  'spells.json': [{ id: 'projectile-des-modes', type: 'spells', label: 'Projectile des modes', famille: 'arcane',
+    ecole: 'Fixture', subType: null, cn: 0, range: { kind: 'distance', value: 10, unite: 'm' },
     target: null, duration: null, desc: '', missile: true, damage: 3, source: SOURCE }],
   'actions.json': [
     { id: 'attaque-trait-du-temoin', type: 'actions', label: 'Choisir une attaque de test', icon: 'action/attaquer',
@@ -282,7 +282,7 @@ describe('TILE_MODES — garde structurelle : aperçu non-vide sur une tuile val
   });
 
   it('teleport : tilePreview non-vide (target + chemin depuis le téléporté) sur une tuile de battle.reachable', () => {
-    const { hero } = combat({ action: 'teleportation', teleportes: [{ id: 'h1', cases: 0, op: { op: 'teleport', meters: 2 }, label: 'Téléportation' }], reachable: new Map([['9,6', 0]]) });
+    const { hero } = combat({ action: 'teleportation', teleportes: [{ id: 'h1', cases: 0, op: { op: 'teleport', metres: 2 }, label: 'Téléportation' }], reachable: new Map([['9,6', 0]]) });
     const mode = TILE_MODES.find((m) => m.id === 'teleportation')!;
     const pt = { x: 9, y: 6 };
     expect(mode.tileValidAt(banc.getState, hero, pt)).toBe(true);
@@ -364,7 +364,7 @@ describe('téléportation — les cases se lisent à la clé de `flyReachable`, 
     hero.pos = { x: 6, y: 6, ...(z ? { z } : {}) };
     const scene = etage();
     const reachable = flyReachable(scene, hero.pos, 3, { blocked: new Set<string>() }, banc.getState().catalogue);
-    banc.setState({ scene, battle: { ...banc.getState().battle!, action: 'teleportation', teleportes: [{ id: hero.id, cases: 0, op: { op: 'teleport', meters: 2 }, label: 'Téléportation' }], reachable } as never });
+    banc.setState({ scene, battle: { ...banc.getState().battle!, action: 'teleportation', teleportes: [{ id: hero.id, cases: 0, op: { op: 'teleport', metres: 2 }, label: 'Téléportation' }], reachable } as never });
     return { hero, reachable };
   }
 

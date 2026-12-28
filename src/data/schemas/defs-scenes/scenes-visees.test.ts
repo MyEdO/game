@@ -57,7 +57,7 @@ const PORTEURS = [
   },
   {
     porteur: 'worldMap.routes[].perils[].effects › transition.scene', chemin: 'worldMap.routes.0.perils.0.effects.0.scene',
-    avec: (v: unknown) => projet((c) => Object.assign(c.worldMap.routes[0], { perils: [{ label: 'Dérive', chancePct: 10, effects: [{ type: 'transition', scene: v }] }] })),
+    avec: (v: unknown) => projet((c) => Object.assign(c.worldMap.routes[0], { perils: [{ label: 'Dérive', chance: 10, effects: [{ type: 'transition', scene: v }] }] })),
   },
 ];
 
@@ -67,7 +67,7 @@ describe('#2968 L14 — scènes visées désignées par `ref(portee)`', () => {
   });
 
   it('chaque scène visée est un slot `local:scenes` au parse de mesure, à son path', () => {
-    const complet = projet((c) => Object.assign(c.worldMap.routes[0], { perils: [{ label: 'Dérive', chancePct: 10, effects: [{ type: 'transition', scene: { id: 'scene-de-test-a' } }] }] }));
+    const complet = projet((c) => Object.assign(c.worldMap.routes[0], { perils: [{ label: 'Dérive', chance: 10, effects: [{ type: 'transition', scene: { id: 'scene-de-test-a' } }] }] }));
     expect(parserSousCatalogue(projetSchema, complet, catalogueDuProcessus()).success).toBe(true);
     const reperes = jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(projetSchema, complet)).reperes.filter((r) => r.type === 'local:scenes').map((r) => r.path.join('.')).sort();
     const duPaquet = [

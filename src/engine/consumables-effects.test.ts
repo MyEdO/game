@@ -44,7 +44,7 @@ const cat: Catalogue = catalogueDeTest({
       { op: 'testMod', amount: 10, characteristic: 'endurance' },
       { op: 'testMod', amount: 10, characteristic: 'force-mentale' },
       { op: 'testMod', amount: -10, characteristic: 'agilite' },
-    ]), { minutes: { times: { of: { dice: { n: 1, sides: 10 } }, factor: 10 } } }),
+    ]), { minutes: { times: { of: { dice: { n: 1, sides: 10 } }, facteur: 10 } } }),
     consommable('drogue-au-mouvement', effet([
       { op: 'moveScale', num: 1, den: 2 },
       { op: 'skillMod', skill: { id: 'calme' }, mod: 20 },
@@ -55,7 +55,7 @@ const cat: Catalogue = catalogueDeTest({
     consommable('remede-a-la-maladie', effet([
       { op: 'reduceDiseaseDays', dice: { n: 1, sides: 10 }, disease: { id: visee } },
       { op: 'diseaseTestMod', diseases: [visee], amount: 10 },
-    ]), { days: 1 }),
+    ]), { jours: 1 }),
     consommable('poison-au-boire', {
       kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'complexe' },
       reussite: { kind: 'sequence', etapes: [] },
@@ -135,7 +135,7 @@ describe('testMod qualifié par Caractéristique, appliqué et LU par testValue 
     expect(testValue(c, { characteristic: 'force' }, undefined, cat)).toBe(30);
   });
   it('l’objet né porte la durée déclarée par sa fiche', () => {
-    expect(objet('drogue-aux-tests').consumableDuration).toEqual({ minutes: { times: { of: { dice: { n: 1, sides: 10 } }, factor: 10 } } });
+    expect(objet('drogue-aux-tests').consumableDuration).toEqual({ minutes: { times: { of: { dice: { n: 1, sides: 10 } }, facteur: 10 } } });
   });
 });
 

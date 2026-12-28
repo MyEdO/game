@@ -54,7 +54,7 @@ function apresEssai(piece: ItemInstance, { catalogue = LDB, essai = 5 } = {}) {
   };
   const metier: Partial<Combatant> = { skills: [{ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 20 }] };
   const scene = emptyScene('place', 4, 4);
-  scene.entities.push({ id: 'armurier', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 1 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } });
+  scene.entities.push({ id: 'armurier', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 1 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } });
   banc.setState({ party: [heros('a', [], metier), heros('b', [piece, objet('outils-professionnels-forgeron')], metier)], scene, partyPos: { x: 1, y: 1 } });
   const { getState: s } = banc;
   const chez = (id: string, uid = piece.uid) => s().party.find((h) => h.id === id)!.items!.find((i) => i.uid === uid);

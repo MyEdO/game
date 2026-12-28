@@ -206,7 +206,7 @@ describe('le pilote d’une coque en marche jette sa Voile (DPG 28 l.23)', () =>
   it('4. l’attaquant qui a peur du pilote : l’Intimidation ne s’offre pas, sa Voile seule, que rien ne remplace', () => {
     lancer({ xAmie: 26 });
     manoeuvrer(PILOTE_AMI, AMIE);
-    applyOps(lu(GUERRIER_ADVERSE), [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: PILOTE_AMI, cause: { id: 'intimider' }, indice: 1 } as GameOp], { auteurId: PILOTE_AMI, idNeuf: idsDeTest, catalogue: g().catalogue });
+    applyOps(lu(GUERRIER_ADVERSE), [{ op: 'beginPsych', psychType: { id: 'peur' }, sourceId: PILOTE_AMI, cause: { id: 'intimider' }, indice: 1 } as GameOp], { auteurId: PILOTE_AMI, idNeuf: idsDeTest, catalogue: g().catalogue });
     expect(combatSubstitute(lu(PILOTE_AMI), lu(GUERRIER_ADVERSE), 'defense', g().catalogue), 'prémisse').toContainEqual({ skillId: 'intimidation', gate: 'peur' });
     lIAFrappe(GUERRIER_ADVERSE, AMIE, 12);
     const avant = defenseEnCours(g())!;

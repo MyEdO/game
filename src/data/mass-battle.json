@@ -423,7 +423,7 @@
       "id": "porte",
       "label": "Porte",
       "be": 2,
-      "wounds": 8,
+      "blessures": 8,
       "traits": "Résistant",
       "source": {
         "book": "archives-de-l-empire-2",
@@ -435,7 +435,7 @@
       "id": "porte-blindee",
       "label": "Porte blindée",
       "be": 5,
-      "wounds": 15,
+      "blessures": 15,
       "traits": "Résistant",
       "source": {
         "book": "archives-de-l-empire-2",
@@ -447,7 +447,7 @@
       "id": "porte-de-ville",
       "label": "Porte de ville",
       "be": 10,
-      "wounds": 30,
+      "blessures": 30,
       "traits": "Impénétrable",
       "source": {
         "book": "archives-de-l-empire-2",
@@ -459,7 +459,7 @@
       "id": "mur-en-bois",
       "label": "Mur en bois",
       "be": 6,
-      "wounds": 15,
+      "blessures": 15,
       "traits": "Résistant",
       "source": {
         "book": "archives-de-l-empire-2",
@@ -471,7 +471,7 @@
       "id": "mur-en-pierre",
       "label": "Mur en pierre",
       "be": 12,
-      "wounds": 40,
+      "blessures": 40,
       "traits": "Impénétrable",
       "source": {
         "book": "archives-de-l-empire-2",
@@ -565,7 +565,7 @@
         },
         "occupants": [
           {
-            "si": {
+            "when": {
               "kind": "all",
               "of": [
                 {
@@ -611,7 +611,7 @@
             ]
           },
           {
-            "si": {
+            "when": {
               "kind": "has",
               "who": "target",
               "what": "trait",
@@ -657,7 +657,7 @@
             ]
           },
           {
-            "si": {
+            "when": {
               "kind": "has",
               "who": "target",
               "what": "talent",
@@ -712,7 +712,7 @@
         },
         "occupants": [
           {
-            "si": {
+            "when": {
               "kind": "personnageJoueur",
               "who": "target"
             },
@@ -1000,7 +1000,7 @@
             },
             "difficulty": "facile"
           },
-          "valeur": 35,
+          "value": 35,
           "echec": {
             "kind": "effet",
             "effet": {
@@ -1024,7 +1024,7 @@
                       ]
                     }
                   },
-                  "nombre": {
+                  "count": {
                     "dice": {
                       "n": 1,
                       "sides": 3
@@ -1107,10 +1107,10 @@
                     "trigger": "onGainCondition",
                     "on": {
                       "near": "soi",
-                      "radiusMeters": 1000,
+                      "radiusM": 1000,
                       "centreCompris": true
                     },
-                    "condition": "en-flammes",
+                    "etat": "en-flammes",
                     "flow": {
                       "kind": "si",
                       "condition": {
@@ -1232,7 +1232,7 @@
         },
         "occupants": [
           {
-            "si": {
+            "when": {
               "kind": "compare",
               "subject": {
                 "who": "target",
@@ -1285,7 +1285,7 @@
                           "ops": [
                             {
                               "op": "push",
-                              "meters": 8,
+                              "metres": 8,
                               "direction": "courant"
                             }
                           ]
@@ -1332,7 +1332,7 @@
         },
         "occupants": [
           {
-            "si": {
+            "when": {
               "kind": "personnageJoueur",
               "who": "target"
             },

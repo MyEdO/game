@@ -101,26 +101,26 @@ export function overspeedDamage(baseDamage: number, sl: number): number {
 
 // ── Salissures (MDG 13 l.144-159) ───────────────────────────────────────────────────────────────────────
 
-export type FoulingLevel = Omit<FicheDeNavigation['salissures']['levels'][number], 'source'>;
+export type FoulingLevel = Omit<FicheDeNavigation['salissures']['niveaux'][number], 'source'>;
 
 /** Effets du niveau de Salissures courant (0 = coque propre → tout à 0). PUR. */
 export function foulingEffects(level: number, cat: Catalogue = catalogueDuProcessus()): FoulingLevel {
-  if (level <= 0) return { level: 0, manDR: 0, mMod: 0, navDR: 0, repairPctOfBase: 0, desc: '' };
-  const niveaux = navigationMaritime(cat).salissures.levels;
+  if (level <= 0) return { niveau: 0, manDR: 0, mMod: 0, navDR: 0, repairPctOfBase: 0, desc: '' };
+  const niveaux = navigationMaritime(cat).salissures.niveaux;
   const capped = Math.min(level, niveaux.length);
-  return niveaux.find((l) => l.level === capped)!;
+  return niveaux.find((l) => l.niveau === capped)!;
 }
 
 /** Niveau de Salissures après le Test HEBDOMADAIRE (MDG 13 l.148), plafonné au dernier niveau du
  *  tableau. PUR. */
 export function weeklyFoulingLevel(level: number, success: boolean, cat: Catalogue = catalogueDuProcessus()): { level: number; gained: boolean } {
-  const gained = !success && level < navigationMaritime(cat).salissures.levels.length;
+  const gained = !success && level < navigationMaritime(cat).salissures.niveaux.length;
   return { level: gained ? level + 1 : level, gained };
 }
 
 // ── Orientation : Repères & Changement de cap (MDG 13 l.307-331) ────────────────────────────────────────
 
-export type OrientationOutcome = FicheDeNavigation['orientation']['reperes'][number]['outcome'];
+export type OrientationOutcome = FicheDeNavigation['orientation']['reperes'][number]['issue'];
 
 export interface OrientationResult {
   outcome: OrientationOutcome;
@@ -137,8 +137,8 @@ export interface OrientationResult {
 export function orientationOutcome(dr: number, minorDriftBefore: boolean, cat: Catalogue = catalogueDuProcessus()): OrientationResult {
   const seaNavigation = navigationMaritime(cat);
   const row = findTableEntry(tables(seaNavigation).reperes, dr);
-  const changeDeCap = row.outcome === 'derive' || row.outcome === 'derive-majeure' || (row.outcome === 'derive-mineure' && minorDriftBefore);
-  return { outcome: row.outcome, desc: garanti(row.desc, row.outcome, 'texte du repère matérialisé'), changeDeCap, courseChangeBonus: row.outcome === 'derive-majeure' ? seaNavigation.orientation.bonusDeDeriveMajeure : 0 };
+  const changeDeCap = row.issue === 'derive' || row.issue === 'derive-majeure' || (row.issue === 'derive-mineure' && minorDriftBefore);
+  return { outcome: row.issue, desc: garanti(row.desc, row.issue, 'texte du repère matérialisé'), changeDeCap, courseChangeBonus: row.issue === 'derive-majeure' ? seaNavigation.orientation.bonusDeDeriveMajeure : 0 };
 }
 
 /** Une zone de mer de la fiche de navigation. SWC 02 l.35-67 */

@@ -13,7 +13,7 @@ import type { Combatant, Weapon } from './types';
 import { objetSourceDeLArme } from './weaponLoad';
 
 /** Ce qu'un Sort dit de son contact (`SpellData`). */
-export type SortDeContact = Partial<Pick<SpellData, 'range' | 'target' | 'family' | 'contactALaMain'>>;
+export type SortDeContact = Partial<Pick<SpellData, 'range' | 'target' | 'famille' | 'contactALaMain'>>;
 
 /** Les armes de mêlée tenues par `c` dont l'objet porte `prolongeLeContact` et par lesquelles il établit le contact de
  *  `spell` : aucune quand le Sort le veut de la main (`contactALaMain`). VDM 02 l.103 ; VDM 12 l.52 ; CRB 071 l.87 */

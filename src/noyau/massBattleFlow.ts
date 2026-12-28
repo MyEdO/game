@@ -13,7 +13,7 @@
  *
  * Chaque Test des PJ est une étape de la cascade (`ouvrirLEtape`), de groupe quand plusieurs PJ y participent. Les
  * Activités de préparation et les Scènes sont des `ActivityDef` (contextes 'bataille'/'bataille-round')
- * d'`activities.json`, dont l'issue (bandes `outcomes` + `battle`) est appliquée à l'ARMÉE par l'applier du genre de
+ * d'`activities.json`, dont l'issue (bandes `issues` + `battle`) est appliquée à l'ARMÉE par l'applier du genre de
  * l'étape (`TABLES`). Le Test spectaculaire NON opposé est un jet d'ARMÉE (sans Chance/Résilience personnelles)
  * résolu directement.
  * Une Scène `combat`/`threat` réutilise le combat tactique existant (`lancerLeCombat`).
@@ -1124,7 +1124,7 @@ function finDuRound(get: Get): BuiltCascadeStep[] {
   const deLaTroupe = troupe && garanti(monoStep({
     id: idDansLaSequence(get, BATTLE_TROOP_KIND, 'test'), kind: BATTLE_TROOP_KIND, label: dataLabel(rangee.label), rollLabel: libelleDuTeste({ skill: troupe.test.skill }, cat),
     difficulty: troupe.test.difficulty, stake: combatStakeRef(BATTLE_TROOP_KIND, { entryId: id, entryCategory: 'massBattleHazards' }, cat),
-    monde: t('mbf.troupesAlliees'), ligne: { valeur: troupe.valeur, test: { skill: troupe.test.skill } }, meta: { alea: id },
+    monde: t('mbf.troupesAlliees'), ligne: { valeur: troupe.value, test: { skill: troupe.test.skill } }, meta: { alea: id },
   }, cat), id, 'Test de la troupe alliée');
   return [
     ...(finDeRound ? [coutureStep({ id: idDansLaSequence(get, BATTLE_ROUND_END_KIND, 'test'), kind: BATTLE_ROUND_END_KIND, label: stepDetail(t('mbf.finDuRound'), dataLabel(rangee.label)), meta: { alea: id } })] : []),
@@ -1232,7 +1232,7 @@ function shortOutcomeLabel(o: BattleOutcome): string {
     startMight: t(campDeLIssue(o) === 'allie' ? 'mbf.shortAlly' : 'mbf.shortEnemy'),
     allyTestMod: t('mbf.shortAllyTestMod'), firstRoundBonus: t('mbf.shortFirstRound'), planningBonus: t('mbf.shortPlanning'),
   };
-  const per = o.scale === 'perDR' ? t('mbf.perDR') : o.scale === 'perHit' ? t('mbf.perHit') : o.scale === 'perKill' ? t('mbf.perKill') : '';
+  const per = o.echelle === 'perDR' ? t('mbf.perDR') : o.echelle === 'perHit' ? t('mbf.perHit') : o.echelle === 'perKill' ? t('mbf.perKill') : '';
   return t('mbf.shortOutcome', { amount: avecSigne(o.amount), per, target: target[o.target] });
 }
 
@@ -1247,9 +1247,9 @@ export function battleSceneEffectLabel(def: ActivityDef, cat: Catalogue): string
   if (def.threat) return t('mbf.threatEffect', { penalty: def.threat.penalty });
   const leve = collectionDuCatalogue('massBattleHazards', cat).find(({ fin }) => fin?.scene.id === def.id);
   const parts: string[] = leve ? [t(leve.fin?.resteALEnnemi ? 'mbf.facteurALEnnemi' : 'mbf.leveLeFacteur', { label: leve.label })] : [];
-  for (const b of def.outcomes ?? []) {
+  for (const b of def.issues ?? []) {
     for (const o of (b.battle ?? [])) {
-      const cond = b.when ? t('mbf.condWhen', { what: BATTLE_WHEN_LABEL()[b.when] ?? b.when }) : b.minSL === 6 ? t('mbf.condAstounding') : '';
+      const cond = b.when ? t('mbf.condWhen', { what: BATTLE_WHEN_LABEL()[b.when] ?? b.when }) : b.drMin === 6 ? t('mbf.condAstounding') : '';
       parts.push(`${shortOutcomeLabel(o)}${cond}`);
     }
   }

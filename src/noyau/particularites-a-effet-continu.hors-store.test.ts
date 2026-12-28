@@ -239,7 +239,7 @@ describe('la malepierre portée expose une fois par jour (l.166, l.183)', () => 
   const expositions = (...qualites: string[]) => {
     const banc = enRoute([heros(CAT_4E, [epee('nue'), ...qualites.map((q, i) => epee(`m${i}`, q)), ...rations(4)])]);
     banc.getState().avancerLHorloge(JOUR);
-    return corruptionsDues(banc.getState()).map((p) => p.level);
+    return corruptionsDues(banc.getState()).map((p) => p.niveau);
   };
   it.each([
     ['sans elle, rien', [], []],

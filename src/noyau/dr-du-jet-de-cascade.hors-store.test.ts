@@ -249,7 +249,7 @@ describe('cœur 5e à la Chance « +1 DR » : le DR du porteur, déjà jugé, ne
   };
   const enScene = (de: number) => {
     banc.setState({ party: [{ ...chanceux(), characteristics: { ...chanceux().characteristics, 'capacite-de-combat': 50 } }], pendingCascade: null });
-    runFlow(g, banc.setState, testFlow({ characteristic: 'capacite-de-combat', difficulty: 'intermediaire', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(g, banc.setState, testFlow({ characteristic: 'capacite-de-combat', difficulty: 'intermediaire', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     expect(testOuvert(g())?.target, 'prémisse : la cible du banc').toBe(50);
     imposerLesD100(de);
     g().jetLancer('cascade', idDuTest(g()));

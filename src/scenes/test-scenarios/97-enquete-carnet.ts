@@ -63,7 +63,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
         {
           id: 'accueil',
           desc: '« Le patron n’est pas rentré. Vous voulez jeter un œil au registre ? »',
-          choices: [
+          choix: [
             {
               id: 'consulter-registre',
               label: 'Consulter le registre.',

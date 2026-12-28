@@ -19,7 +19,7 @@ const TALENT = 'distraire-de-la-fixture';
 const DISTRAIRE = {
   id: TALENT, type: 'talents', label: 'Distraire de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null,
   combat: { distraire: { tests: [{ id: 'athletisme' }], contre: { id: 'calme' } } },
-  variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 }, combat: { distraire: { tests: [{ id: 'athletisme' }], contre: { id: 'perception' }, portee: 2 } } }],
+  variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 }, combat: { distraire: { tests: [{ id: 'athletisme' }], contre: { id: 'perception' }, range: 2 } } }],
 };
 const LONGUE: Weapon = { label: 'Pertuisane', type: 'melee', reach: 'Longue', damage: { plusBF: true, flat: 5 }, qualities: [], uid: 'longue' };
 const MOYENNE: Weapon = { label: 'Arme simple', type: 'melee', reach: 'Moyenne', damage: { plusBF: true, flat: 4 }, qualities: [], uid: 'moyenne' };

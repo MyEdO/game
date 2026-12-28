@@ -87,7 +87,7 @@ describe('la journée de route par le pont', () => {
     expect((c['voyage/titre'] as Ligne).texte, 'le titre de la carte : la route de l’arrivée').toBe('La route de Steinbruck');
     expect(c['voyage/reste'], 'un seul chiffre : les km qui restent avant l’arrivée, et leur unité').toMatchObject({ type: 'puce', valeur: '6', libelle: 'km' });
     expect(suite.vue.projection.voyage, 'la projection porte le trajet en données : ses distances exactes et leur unité').toMatchObject({ unite: 'km', km: 30, fait: 24, depart: 'p-village', arrivee: 'p-bourg' });
-    expect(suite.vue.projection.temps.date, 'la date impériale en données, par ids').toMatchObject({ year: expect.any(Number), intercalaire: null, mois: { id: expect.any(String) }, semaine: { nom: (c['scene/jour'] as Ligne).texte } });
+    expect(suite.vue.projection.temps.date, 'la date impériale en données, par ids').toMatchObject({ annee: expect.any(Number), intercalaire: null, mois: { id: expect.any(String) }, semaine: { nom: (c['scene/jour'] as Ligne).texte } });
     const frise = c['voyage/frise'] as Plan;
     expect(frise.points.map((p) => [p.id, p.nom, p.x, p.ton]), 'la frise : le départ nommé, le groupe à son km, l’arrivée nommée').toEqual([['depart', 'Weiler', 0, 'neutre'], ['ici', '', 0.8, 'reussite'], ['arrivee', 'Steinbruck', 1, 'neutre']]);
     expect(frise.traits.map((x) => x.ton), 'la route faite, puis celle qui reste').toEqual(['alerte', 'neutre']);

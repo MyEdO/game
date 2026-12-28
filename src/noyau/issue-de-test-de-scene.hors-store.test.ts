@@ -40,7 +40,7 @@ describe('l’issue d’un Test de scène', () => {
     [65, ['branche-dr', 'choix-dr', 'cloture-dr']],
   ])('un %i raté : branche, choix et clôture relus de la sauvegarde lisent la même issue', (d100, attendus) => {
     const banc = ouvrirLeBanc({ desFixes: true, etat: { party: [combattantDeTest({ id: 'a', label: 'a', kind: 'heros', characteristics: { dexterite: 40 } })] } });
-    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', requireSL: 0 }, EMPTY_FLOW, ECHEC));
+    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', drRequis: 0 }, EMPTY_FLOW, ECHEC));
     banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
     banc.getState().jetImposerLeResultat('cascade', d100, idDuTest(banc.getState()));
     banc.getState().jetValider('cascade');
@@ -95,7 +95,7 @@ describe('un DR exigé ne fait pas une Maladresse (LDB 12 l.92-94, l.127)', () =
     const marteau = { ...itemFromTrappingById('marteau', idsDeTest)!, qualities: [{ id: 'bacle' }, ...(pratique ? [{ id: 'pratique' }] : [])] };
     const hero = combattantDeTest({ id: 'a', label: 'a', kind: 'heros', characteristics: { dexterite }, items: [marteau] });
     const banc = ouvrirLeBanc({ desFixes: true, ...(cat ? { catalogue: cat } : {}), etat: { party: [hero] } });
-    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', difficulty: 'intermediaire', tool: 'marteau', requireSL }, BRANCHES.reussite, BRANCHES.echec));
+    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', difficulty: 'intermediaire', tool: 'marteau', drRequis: requireSL }, BRANCHES.reussite, BRANCHES.echec));
     banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
     if (avant !== undefined) banc.getState().jetImposerLeResultat('cascade', avant, idDuTest(banc.getState()));
     const avantLeDe = testOuvert(banc.getState())!;
@@ -127,7 +127,7 @@ describe('un DR exigé ne fait pas une Maladresse (LDB 12 l.92-94, l.127)', () =
   it.each([[33, true], [10, false]])('au DR exigé 3 contre 40, un %i réussi sous lui est un Test raté de son porteur : %s', (d100, rate) => {
     const depit = { id: 'depit', source: 'depit', label: 'Dépit', duration: { scale: 'days', left: 1 }, effects: [{ trigger: 'onOwnTestFailed', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: 'sonne' } }] } } }] } as never;
     const banc = ouvrirLeBanc({ desFixes: true, etat: { party: [combattantDeTest({ id: 'a', label: 'a', kind: 'heros', characteristics: { dexterite: 40 }, activeEffects: [depit] })] } });
-    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', difficulty: 'intermediaire', requireSL: 3 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', difficulty: 'intermediaire', drRequis: 3 }, EMPTY_FLOW, EMPTY_FLOW));
     banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
     banc.getState().jetImposerLeResultat('cascade', d100, idDuTest(banc.getState()));
     banc.getState().jetValider('cascade');

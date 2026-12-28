@@ -20,7 +20,7 @@ import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/opsRe
 import { compendiumOuvert, gesteDuCompendium, zonesDuCompendium } from './compendium';
 import type { Bouton, Choix, Entite } from './elements';
 
-const livre = (id: string, abbr: string) => ({ id, type: 'books', label: `Livre ${abbr}`, abbr, language: null, folder: null }) as const;
+const livre = (id: string, abbr: string) => ({ id, type: 'books', label: `Livre ${abbr}`, abbr, langue: null, folder: null }) as const;
 const competence = (id: string, label: string, book: string, coeur?: '4e' | '5e') =>
   ({ id, type: 'skills', label, source: { book, page: 1 }, acces: 'base', characteristic: 'force', desc: 'Compétence de test.', ...(coeur ? { coeur } : {}) }) as const;
 const CAT = catalogueDeTest({

@@ -84,7 +84,7 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
   });
 
   it('Empoisonné : le Test prend la difficulté du poison et DR 1 retire deux pions avant de donner Exténué (LDB 16 l.70-78)', () => {
-    const c = mk({ current: 8, endurance: 65, conditions: [{ id: 'empoisonne', value: 2, pionsLies: [{ rang: 1, difficulte: 'difficile' }, { rang: 2, difficulte: 'difficile' }] }] });
+    const c = mk({ current: 8, endurance: 65, conditions: [{ id: 'empoisonne', value: 2, pionsLies: [{ rang: 1, difficulty: 'difficile' }, { rang: 2, difficulty: 'difficile' }] }] });
     const banc = decor([c]);
     avancer(banc);
     expect(porteur(banc, c).wounds.current).toBe(6);
@@ -122,7 +122,7 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
   it.each([['échoué : il meurt', 98, true], ['réussi : il vit', 5, false]] as const)(
     'Inconscient et Empoisonné au cœur 4e : au bout de son Bonus d’Endurance en Rounds, un Test de Résistance à la Difficulté du poison, %s (LDB 16 l.74)', (_issue, de, meurt) => {
       const c = mk({ endurance: 35, conditions: [{ id: 'inconscient', value: 1 }] });
-      poserLEtat(c, 'empoisonne', 1, catalogueDuBanc(), { auteur: null, pose: { difficulte: 'accessible' } });
+      poserLEtat(c, 'empoisonne', 1, catalogueDuBanc(), { auteur: null, pose: { difficulty: 'accessible' } });
       const banc = decor([c]);
       const testsDuRound = () => draineEtapes(banc.getState, 1, () => 98).length;
       avancer(banc);

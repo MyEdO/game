@@ -25,7 +25,7 @@ const minuit = MINUTES_PER_DAY;
 const blesse = () => blesseDeTest(1, { id: 'h', kind: 'heros', progression: '5e', fate: 0 });
 const nuit: PendingRest = {
   places: { maison: true }, lieu: { nom: fixtureText('Maison') }, couchages: [],
-  quality: 'normale', days: 1, phase: 'setup', perHero: { h: { lodging: 'maison', food: 'maison' } },
+  quality: 'normale', jours: 1, phase: 'setup', perHero: { h: { lodging: 'maison', food: 'maison' } },
 };
 function banc(depart: number, catalogue = cat) {
   const h = blesse();
@@ -110,7 +110,7 @@ describe('Résistance en fin de journée', () => {
 
   it('les nuits réglées consécutives attendent la validation du jour précédent', () => {
     const { get, set } = banc(aube);
-    openRestNight(get, set, { ...nuit, days: 2 }, 2);
+    openRestNight(get, set, { ...nuit, jours: 2 }, 2);
     expect(get().gameTime).toBe(minuit);
     const jets = draineEtapes(get, 40, () => 100);
     expect(jets.filter((e) => e.kind === 'recuperation').map((e) => e.meta?.day)).toEqual([1, 2]);

@@ -40,31 +40,31 @@ import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const etat = (id: string, plus: object = {}) => ({ op: 'condition', id: { id }, value: 1, ...plus });
 const perdre = (amount: number) => ({ op: 'wounds', amount, ignoreTB: true, ignoreAP: true });
-const ZONE = { op: 'zone', shape: 'disc', radiusMeters: 2 };
+const ZONE = { op: 'zone', shape: 'disc', radiusM: 2 };
 const option = (id: string, dr: number, champs: object) => ({ id, label: `Option ${id}`, dr, ...champs });
-const AVEUGLE_AU_LANCEUR = { kind: 'compare', subject: { who: 'caster', condition: 'aveugle' }, op: '>=', value: 1 };
+const AVEUGLE_AU_LANCEUR = { kind: 'compare', subject: { who: 'caster', etat: 'aveugle' }, op: '>=', value: 1 };
 const sort = (nom: string, surincantation: object[], champs: object = {}): EntreeVivante<SpellData> => sortDeTest(nom, {
-  cn: 2, range: { kind: 'distance', value: 10, unit: 'm' }, target: { kind: 'count', n: 1 }, surincantation, ...champs,
+  cn: 2, range: { kind: 'distance', value: 10, unite: 'm' }, target: { kind: 'count', n: 1 }, surincantation, ...champs,
 } as Partial<SpellData>);
 
 const PAYANT = sort('payant', [
-  { prix: [perdre(5)], options: [option('aveugle', 1, { effects: ops('target', etat('aveugle')) }), option('assourdi', 2, { effects: ops('target', etat('assourdi')) })] },
-  { condition: AVEUGLE_AU_LANCEUR, options: [option('ferme', 1, { effects: ops('target', etat('sonne')) })] },
+  { price: [perdre(5)], options: [option('aveugle', 1, { effects: ops('target', etat('aveugle')) }), option('assourdi', 2, { effects: ops('target', etat('assourdi')) })] },
+  { when: AVEUGLE_AU_LANCEUR, options: [option('ferme', 1, { effects: ops('target', etat('sonne')) })] },
 ], { effects: { kind: 'sequence', etapes: [ops('target', etat('extenue')), ops('caster', { op: 'heal', amount: 3 })] } });
 const A_ECHELLE = sort('a-echelle', [
-  { condition: AVEUGLE_AU_LANCEUR, echelle: true, prix: [perdre(5)] },
+  { when: AVEUGLE_AU_LANCEUR, echelle: true, price: [perdre(5)] },
   { options: [option('remplace', 2, { remplace: true, effects: ops('target', etat('assourdi')) }), option('plus', 2, { effects: ops('target', etat('sonne')) })] },
-], { duration: { kind: 'rounds', value: 3 }, effects: ops('target', etat('aveugle', { valuePerSL: { every: 1, amount: 1, de: 'option' } })) });
+], { duration: { kind: 'rounds', value: 3 }, effects: ops('target', etat('aveugle', { valueParDR: { every: 1, amount: 1, de: 'option' } })) });
 const CHANGEANT = sort('changeant', [{ options: [
-  option('portee', 1, { sort: { range: { kind: 'distance', value: 40, unit: 'm' } } }),
-  option('cibles', 2, { sort: { target: { kind: 'count', n: 3 } } }),
-  option('duree', 1, { sort: { duration: { kind: 'rounds', value: 9 } } }),
-  option('instant', 1, { sort: { duration: { kind: 'instant' } } }),
+  option('portee', 1, { valeursDuSort: { range: { kind: 'distance', value: 40, unite: 'm' } } }),
+  option('cibles', 2, { valeursDuSort: { target: { kind: 'count', n: 3 } } }),
+  option('duree', 1, { valeursDuSort: { duration: { kind: 'rounds', value: 9 } } }),
+  option('instant', 1, { valeursDuSort: { duration: { kind: 'instant' } } }),
 ] }], { duration: { kind: 'rounds', value: 3 }, effects: ops('target', etat('aveugle')) });
 const DUREE = sort('duree', CHANGEANT.surincantation!, { duration: { kind: 'rounds', value: 3 }, effects: ops('target', { op: 'charMod', characteristic: 'force', mod: -10 }) });
-const PROJECTILE = sort('projectile', [{ options: [option('degats', 2, { sort: { damage: 9 } })] }], { missile: true, damage: 1, effects: { kind: 'sequence', etapes: [] } });
+const PROJECTILE = sort('projectile', [{ options: [option('degats', 2, { valeursDuSort: { damage: 9 } })] }], { missile: true, damage: 1, effects: { kind: 'sequence', etapes: [] } });
 const EN_ZONE = sort('en-zone', [{ options: [option('nuee', 1, { effects: ops('caster', ZONE) })] }],
-  { domainId: { id: 'feu' }, duration: { kind: 'rounds', value: 3 }, effects: ops('target', etat('aveugle')) });
+  { domain: { id: 'feu' }, duration: { kind: 'rounds', value: 3 }, effects: ops('target', etat('aveugle')) });
 const CHER = sort('cher', [{ options: [option('hors', 9, { effects: ops('target', etat('aveugle')) })] }], { cn: 7 });
 /** Une option dont le lanceur jette le Test. HEPG 42 l.35 */
 const A_EPREUVE = sort('a-epreuve', [{ options: [option('eprouver', 2, { effects: {
@@ -75,24 +75,24 @@ const SANS_OPTION = sort('sans-option', []);
 const EXCLUSIF = sort('exclusif', [{ exclusif: true, options: [option('seule', 1, { effects: ops('target', etat('sonne')) })] }, { options: [option('autre', 1, { effects: ops('target', etat('assourdi')) })] }]);
 const ROUNDS = { duration: { kind: 'rounds', value: 3 } };
 const FORCE = { op: 'charMod', characteristic: 'force', mod: 10 };
-const REPETE = sort('repete', [{ prix: [perdre(5)], options: [
+const REPETE = sort('repete', [{ price: [perdre(5)], options: [
   option('frapper', 1, { chaque: true, effects: ops('target', perdre(3)) }),
   option('assourdir', 2, { chaque: true, max: { bonusOf: 'agilite' }, effects: ops('target', etat('assourdi')) }),
   option('aveugler', 1, { effects: ops('target', etat('aveugle')) }),
 ] }]);
-const PAR_CIBLE = sort('par-cible', [{ options: [option('un-de-plus', 1, { chaque: true, ajoute: { cibles: 1 } }), option('trois', 1, { sort: { target: { kind: 'count', n: 3 } } })] }],
+const PAR_CIBLE = sort('par-cible', [{ options: [option('un-de-plus', 1, { chaque: true, ajoute: { targets: 1 } }), option('trois', 1, { valeursDuSort: { target: { kind: 'count', n: 3 } } })] }],
   { effects: ops('target', etat('aveugle')) });
-const PAR_ROUND = sort('par-round', [{ options: [option('plus-long', 1, { chaque: true, ajoute: { duree: 2 } })] }], { ...ROUNDS, effects: ops('target', FORCE) });
+const PAR_ROUND = sort('par-round', [{ options: [option('plus-long', 1, { chaque: true, ajoute: { duration: 2 } })] }], { ...ROUNDS, effects: ops('target', FORCE) });
 const EN_AURA = sort('en-aura', [{ options: [option('plus-large', 1, { chaque: true, ajoute: { zone: { bonusOf: 'agilite' } } })] }],
-  { ...ROUNDS, range: { kind: 'self' }, target: { kind: 'area', span: 'radius', meters: 4 }, effects: ops('target', FORCE) });
+  { ...ROUNDS, range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: 4 }, effects: ops('target', FORCE) });
 const CUMULE = (nom: string, champs: object = {}) => sort(nom, [{ options: [
   option('fort', 1, { chaque: true, effects: ops('target', FORCE) }),
   option('peur', 1, { chaque: true, max: 3, effects: ops('target', { op: 'indiceMod', trait: { id: 'peur' }, amount: 1 }) }),
   option('niveau', 1, { chaque: true, effects: ops('target', { op: 'grantTalent', talent: { id: 'seigneur-de-guerre' }, enPlus: 1 }) }),
 ] }], { ...ROUNDS, effects: ops('target', FORCE, { op: 'grantTrait', trait: { id: 'peur', value: 1 } }, { op: 'grantTalent', talent: { id: 'seigneur-de-guerre' } }), ...champs });
 const CUMUL = CUMULE('cumul');
-const CUMUL_PRIERE = CUMULE('cumul-priere', { family: 'invocation' });
-const CONDITIONNE = sort('conditionne', [{ condition: AVEUGLE_AU_LANCEUR, options: [option('ferme', 1, { chaque: true, effects: ops('target', etat('sonne')) })] }]);
+const CUMUL_PRIERE = CUMULE('cumul-priere', { famille: 'invocation' });
+const CONDITIONNE = sort('conditionne', [{ when: AVEUGLE_AU_LANCEUR, options: [option('ferme', 1, { chaque: true, effects: ops('target', etat('sonne')) })] }]);
 const SORTS = [CUMUL_PRIERE, CONDITIONNE, REPETE, PAR_CIBLE, PAR_ROUND, EN_AURA, CUMUL, SANS_OPTION, PAYANT, A_ECHELLE, CHANGEANT, DUREE, PROJECTILE, EN_ZONE, CHER, A_EPREUVE, EXCLUSIF];
 const TALENT = 'fixture-pacte';
 const cle = (s: EntreeVivante<SpellData>, ...ids: string[]) => ids.map((id) => `spells:${s.id}:${id}`);
@@ -103,7 +103,7 @@ function poserLesFixtures(): void {
   poserLesSorts(...SORTS);
   poserLeDataset('talents', (livre) => [...livre, {
     id: TALENT, type: 'talents', label: 'Pacte de fixture', max: 1, test: null, specs: [], source: { book: 'livre-de-base', page: 1 },
-    surincantation: { domaine: { id: 'feu' }, groupes: [{ prix: [perdre(1)], options: [option('brasier', 1, { remplace: true, effects: ops('caster', ZONE) })] }] },
+    surincantation: { domain: { id: 'feu' }, groupes: [{ price: [perdre(1)], options: [option('brasier', 1, { remplace: true, effects: ops('caster', ZONE) })] }] },
   } as unknown as (typeof livre)[number]]);
 }
 
@@ -404,7 +404,7 @@ describe('Une option « chaque » se prend plusieurs fois (LDB 47 l.17 ; LDB 43 
     expect([refus(banc, k), refus(banc, k, k, k)]).toEqual([null, 'conditionDOptionNonTenue']);
   });
 
-  it('« ajoute » une cible par prise, après « sort » ; un pas de Cible ajoute la Cible imprimée', () => {
+  it('« ajoute » une cible par prise, après « valeursDuSort » ; un pas de Cible ajoute la Cible imprimée', () => {
     const { banc, acteur } = ouvrirSur(PAR_CIBLE);
     const capacite = () => fenetreDIncantation(banc.getState())!.surincantation!.cibles?.capacite;
     prendre(banc, ...cle(PAR_CIBLE, 'un-de-plus', 'un-de-plus', 'trois'));
@@ -521,7 +521,7 @@ describe('Le moteur prend l’option qui gagne le plus par DR (aiOvercastPlan)',
   const CLES = (...ids: string[]) => cle(sort('ia', []), ...ids);
 
   it('prend l’option payable, écarte celle dont le prix le met à 0 Blessure', () => {
-    const groupes = [{ prix: [perdre(5)], options: [FRAPPE(2, 20)] }];
+    const groupes = [{ price: [perdre(5)], options: [FRAPPE(2, 20)] }];
     expect([plan(12, groupes), plan(5, groupes)]).toEqual([{ optionsDeSurincantation: CLES('frappe') }, {}]);
   });
 
@@ -530,20 +530,20 @@ describe('Le moteur prend l’option qui gagne le plus par DR (aiOvercastPlan)',
   });
 
   it('juge sa survie au pire des dés du prix', () => {
-    const groupes = [{ prix: [{ ...perdre(1), amount: { dice: { n: 1, sides: 10 } } }], options: [FRAPPE(2, 30)] }];
+    const groupes = [{ price: [{ ...perdre(1), amount: { dice: { n: 1, sides: 10 } } }], options: [FRAPPE(2, 30)] }];
     expect([plan(11, groupes), plan(10, groupes)]).toEqual([{ optionsDeSurincantation: CLES('frappe') }, {}]);
   });
 
   it('n’alloue l’échelle à prix que si elle gagne plus qu’elle ne coûte, sauf prix déjà dû par une option prise', () => {
-    const echelle = (parPalier: number, groupe: object = {}, prix = 11) => plan(60, [{ echelle: true, prix: [perdre(prix)], ...groupe }],
-      { effects: ops('target', { ...perdre(1), perSL: { every: 1, amount: parPalier, de: 'option' } }) });
+    const echelle = (parPalier: number, groupe: object = {}, prix = 11) => plan(60, [{ echelle: true, price: [perdre(prix)], ...groupe }],
+      { effects: ops('target', { ...perdre(1), parDR: { every: 1, amount: parPalier, de: 'option' } }) });
     expect([echelle(1), echelle(3), echelle(1, {}, 4)].map((p) => p.overcast?.option ?? 0)).toEqual([0, 5, 5]);
     expect(echelle(1, { options: [FRAPPE(1, 30)] })).toMatchObject({ optionsDeSurincantation: CLES('frappe'), overcast: { option: 4 } });
   });
 
   it('écarte l’option dont le prix passe le gain, la condition non tenue et l’option hors de portée', () => {
-    expect(plan(60, [{ prix: [perdre(30)], options: [FRAPPE(2, 8)] }])).toEqual({});
-    expect(plan(60, [{ condition: AVEUGLE_AU_LANCEUR, options: [FRAPPE(2, 8)] }])).toEqual({});
+    expect(plan(60, [{ price: [perdre(30)], options: [FRAPPE(2, 8)] }])).toEqual({});
+    expect(plan(60, [{ when: AVEUGLE_AU_LANCEUR, options: [FRAPPE(2, 8)] }])).toEqual({});
     expect(plan(60, [{ options: [FRAPPE(6, 20)] }])).toEqual({});
   });
 
@@ -560,10 +560,10 @@ describe('Le moteur prend l’option qui gagne le plus par DR (aiOvercastPlan)',
   });
 
   it('une option qui élargit la Zone d’Effet se juge sur ceux qu’elle couvre depuis le centre choisi', () => {
-    const zone = (meters: number) => ({ target: { kind: 'area', span: 'radius', meters } });
+    const zone = (metres: number) => ({ target: { kind: 'area', span: 'radius', metres } });
     const autre = combattantDeTest({ id: 'h2', label: 'h2', kind: 'heros', pos: { x: 4, y: 0 } });
     const ia = combattantDeTest({ id: 'ia', label: 'IA', kind: 'ennemi', pos: { x: 0, y: 5 } });
-    const large = sort('ia', [{ options: [option('large', 2, { sort: zone(8) })] }], { ...zone(2), effects: ops('target', etat('extenue')) }) as SpellData;
+    const large = sort('ia', [{ options: [option('large', 2, { valeursDuSort: zone(8) })] }], { ...zone(2), effects: ops('target', etat('extenue')) }) as SpellData;
     const pris = (pool: Combatant[]) => aiOvercastPlan(null, ia, { targetId: 'ia', zone: { center: null, autoCenter: { x: 1, y: 0 } } }, large, jet, [ia, ...pool]).optionsDeSurincantation;
     expect([pris([heros, autre]), pris([heros])]).toEqual([CLES('large'), undefined]);
     const siens = ['a1', 'a2'].map((id, k) => combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x: 3 + k, y: 1 } }));
@@ -572,7 +572,7 @@ describe('Le moteur prend l’option qui gagne le plus par DR (aiOvercastPlan)',
 
   it('une option de Cible désigne ses cibles sans pas', () => {
     const autres = ['h2', 'h3'].map((id, k) => combattantDeTest({ id, label: id, kind: 'heros', pos: { x: 2 + k, y: 0 } }));
-    expect(plan(60, [{ options: [option('trois', 5, { sort: { target: { kind: 'count', n: 3 } } })] }], {}, [heros, ...autres]))
+    expect(plan(60, [{ options: [option('trois', 5, { valeursDuSort: { target: { kind: 'count', n: 3 } } })] }], {}, [heros, ...autres]))
       .toMatchObject({ optionsDeSurincantation: CLES('trois'), overcast: { targets: 0 }, extraTargetIds: ['h2', 'h3'] });
   });
 });

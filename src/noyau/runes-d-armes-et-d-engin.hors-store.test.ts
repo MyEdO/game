@@ -34,11 +34,11 @@ import { oppositionEnCours } from './oppositionAuSort.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { incantationPosee, jeterLIncantation } from './incantation.testkit';
 
-const FLECHE = sortDeTest('fleche-d-ombre-7464', { label: 'Flèche d’ombre', cn: 0, range: { kind: 'distance', value: 40, unit: 'm' },
+const FLECHE = sortDeTest('fleche-d-ombre-7464', { label: 'Flèche d’ombre', cn: 0, range: { kind: 'distance', value: 40, unite: 'm' },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' }, value: 1 }] } } });
-const BIENFAIT = sortDeTest('bienfait-7464', { label: 'Bienfait', cn: 0, range: { kind: 'distance', value: 40, unit: 'm' },
+const BIENFAIT = sortDeTest('bienfait-7464', { label: 'Bienfait', cn: 0, range: { kind: 'distance', value: 40, unite: 'm' },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: 30 }] } } });
-const NUEE = sortDeTest('nuee-7464', { label: 'Nuée', cn: 0, range: FLECHE.range, effects: FLECHE.effects, target: { kind: 'area', span: 'radius', meters: 2 } });
+const NUEE = sortDeTest('nuee-7464', { label: 'Nuée', cn: 0, range: FLECHE.range, effects: FLECHE.effects, target: { kind: 'area', span: 'radius', metres: 2 } });
 const HANTISE = sortDeTest('hantise-7464', { label: 'Hantise', cn: 0, range: FLECHE.range, effects: FLECHE.effects, opposed: { characteristic: 'force-mentale' } });
 poserLesSorts(FLECHE, BIENFAIT, NUEE, HANTISE);
 

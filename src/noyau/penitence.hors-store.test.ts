@@ -337,7 +337,7 @@ describe('les fidèles du dieu qui a renié son prêtre (LDB 40 l.86, l.88)', ()
   /** La Difficulté du Test de Charme de `h` devant le PNJ de profil `ref`, à qui il parle. */
   const devant = (ref: string) => {
     const pnj = { id: 'p', kind: 'personnage', creature: { id: ref }, pos: { x: 3, y: 3 } } as unknown as SceneEntity;
-    const dialogue = { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', choices: [] }] };
+    const dialogue = { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', choix: [] }] };
     banc.setState({ scene: { ...emptyScene('temple'), entities: [pnj] }, dialogue: { dialogue, nodeId: 'n1', speakerId: 'p', session: 1 } } as never);
     return previsualiserLeTest(g(), ['h'], { test: { skill: { id: 'charme' }, difficulty: 'facile' } })?.ligne.difficulty;
   };

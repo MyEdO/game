@@ -34,7 +34,7 @@ const dire = (choix: string) => {
 const prendre = (ambition: string) => { get().fixerLAmbition(ambition, 'durin'); relire(); };
 /** Ce que vaut le Test de Charme de la doyenne pour le premier Nain. */
 const charme = () => {
-  const { flow } = get().scene!.dialogues[0].nodes[0].choices!.find((c) => c.id === 'plaider-pour-le-groupe')!;
+  const { flow } = get().scene!.dialogues[0].nodes[0].choix!.find((c) => c.id === 'plaider-pour-le-groupe')!;
   if (flow?.kind !== 'test') throw new Error('le choix ouvre un Test');
   return testValue(get().party[0], flow.test as FlowTest);
 };

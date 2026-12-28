@@ -147,7 +147,7 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
     // Lustria 87 l.31 ; LDB 23 l.100
     const creancier = carriere !== undefined ? (ici ? t('favor.carriere.owedTo', { carriere, lieu: ici.label }) : carriere)
       : o.sens === 'due' && ici ? t('favor.notable.owedTo', { lieu: ici.label }) : deQui;
-    for (const id of heroIds) get().accorderLaFaveur(id, o.level, creancier, deQui, o.sens ?? 'acquise');
+    for (const id of heroIds) get().accorderLaFaveur(id, o.niveau, creancier, deQui, o.sens ?? 'acquise');
     return [];
   }
   const itl = get().interlude;
@@ -161,7 +161,7 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   if (o.op === 'reparerUnObjet') return heroIds.flatMap((id) => choisirUnObjet(get, set, id, o));
   if (o.op === 'activitesDuGroupe') return depenserParLeGroupe(get, set, o.n, heroIds, sourceDuLot({ label }));
   if (o.op === 'faveurAcquise') {
-    for (const id of heroIds) courtiserUnMecene(get, set, id, o.level);
+    for (const id of heroIds) courtiserUnMecene(get, set, id, o.niveau);
     return [];
   }
   if (o.op === 'faveurAcquittee') return heroIds.flatMap((id) => rappelerLaDette(get, set, o, id));
@@ -239,7 +239,7 @@ export const idDeLArtisan = (objet: Pick<ItemInstance, 'uid'>, role: keyof Comma
  *  commande (`ouvrirLesNaissancesPuis`), qui en garde les faces. ADE II 04 l.79, l.83 ; #7589 */
 function commanderUnOuvrage(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'commanderUnOuvrage' }>, heroIds: readonly string[]): EntreeDuJournal[] {
   const { catalogue, forgerUnId } = get();
-  const { id: vise, spec, qualites } = garanti(o.ouvrage, o.op, 'ouvrage posé par la composition (`flowDeLActivite`)');
+  const { id: vise, spec, qualities: qualites } = garanti(o.ouvrage, o.op, 'ouvrage posé par la composition (`flowDeLActivite`)');
   const { id } = garanti(entreeDe('trappings', vise, catalogue), vise, 'Possession commandée');
   const semaines = semainesDeCreation(id, catalogue) * o.facteurDeDelai;
   return heroIds.map((heroId) => {
@@ -321,7 +321,7 @@ export function poserLaRune(get: Get, set: Set, { proprietaire: h, ouvrage }: Ch
   const { id, spec, phrase, defaut, objet: { uid } } = garanti(ouvrage.rune, ouvrage.uid, 'rune gravée');
   const def = garanti(activityById(ouvrage.activite, cat), ouvrage.activite, 'Activité de l’ouvrage');
   const poser = (c: Combatant): EntreeDuJournal[] => applyOpsDeLActivite(get, set, c, def, [{
-    op: 'poserDesQualites', qualites: [spec === undefined ? { id } : { id, arg: spec }], ...(defaut ? { defaut: 'latent' as const } : {}),
+    op: 'poserDesQualites', qualities: [spec === undefined ? { id } : { id, arg: spec }], ...(defaut ? { defaut: 'latent' as const } : {}),
   }], undefined, { objet: uid, gravure: { par: h.id, ...(phrase === undefined ? {} : { phrase }) } });
   ecrireLOuvrage(h, ouvrage.uid, undefined);
   const porteurId = porteurDeLObjet(get(), uid);
@@ -445,9 +445,9 @@ const objetsAAmeliorer = (h: Combatant, cat: Catalogue): ItemInstance[] => (h.it
 function choisirUnObjet(get: Get, set: Set, heroId: string, o: Extract<OpDIntermede, { op: 'reparerUnObjet' }>): [] {
   const cat = get().catalogue;
   const h = membreParId(get(), heroId);
-  const objets = h ? objetsAAmeliorer(h, cat).filter((it) => o.qualite || degatsSubis(it) > 0) : [];
+  const objets = h ? objetsAAmeliorer(h, cat).filter((it) => o.quality || degatsSubis(it) > 0) : [];
   if (!objets.length) return [];
-  const qualite = o.qualite ? dataLabel(refLabel('qualities', o.qualite, undefined, cat)) : undefined;
+  const qualite = o.quality ? dataLabel(refLabel('qualities', o.quality, undefined, cat)) : undefined;
   const step = choiceStep({
     id: `${CHOIX_D_UN_OBJET}-${heroId}`, kind: CHOIX_D_UN_OBJET, actorId: heroId, icon: 'voyage/reparer', label: t('step.choixDUnObjet'),
     options: objets.map((it) => ({
@@ -465,7 +465,7 @@ function choisirUnObjet(get: Get, set: Set, heroId: string, o: Extract<OpDInterm
  *  déjà quand elle a un Indice. LSS 41 l.113 ; LDB 60 l.26 */
 export function appliquerLeChoixDUnObjet(get: Get, set: Set, step: CascadeStep, heros: Combatant | undefined): ReturnType<CascadeApplier> {
   const cat = get().catalogue;
-  const qualite = step.meta?.reparerUnObjet?.[0].qualite;
+  const qualite = step.meta?.reparerUnObjet?.[0].quality;
   const objet = heros && objetsAAmeliorer(heros, cat).find((it) => it.uid === step.chosen);
   if (!heros || !objet) return;
   const abime = degatsSubis(objet) > 0 || !!objet.destroyed;
@@ -560,7 +560,7 @@ function depenserParLeGroupe(get: Get, set: Set, n: number, heroIds: readonly st
 
 /** Dépense ce que coûte au héros `heroId` l'Activité `cout` (`coutDeLActivite`), prise par la voie `voie` s'il y a lieu, ou `cout` Activités, `patch` fusionné dans la même écriture : POINT UNIQUE d'écriture du
  *  budget de downtime et des Activités prises (`activitesPrises`). L'Activité que la période lui offre consomme l'offre (`offreDe`) au lieu du budget ; elle
- *  use les modificateurs `uneFois` qui la touchent, et lève les marques qu'elle lève (`leverLesMarques`). Un budget
+ *  use les modificateurs `once` qui la touchent, et lève les marques qu'elle lève (`leverLesMarques`). Un budget
  *  insuffisant est refusé en amont par le verdict du geste (`refusDActivite`) ; arrivé ici, il crie. LDB 23 l.5 ;
  *  ADE II 8 l.65 ; CRB 047 l.45, l.49, l.57 ; ADE3 09 l.119 */
 export function depenserDesActivites(get: Get, set: Set, heroId: string, cout: number | Pick<ActivityDef, 'id' | 'endeavours' | 'consultationLibre'> = 1, patch: Partial<InterludeHeroState> = {}, voie: VoieDeLOffre = {}): void {
@@ -570,7 +570,7 @@ export function depenserDesActivites(get: Get, set: Set, heroId: string, cout: n
   const disponible = activitesNettes({ interlude: itl }, heroId);
   if (!itl || !st || disponible < n) throw new Error(`budget d'Activités insuffisant pour ${heroId} : ${disponible} < ${n}`);
   const offre = typeof cout === 'number' ? -1 : offreDe(get(), heroId, cout.id, voie);
-  const uses = typeof cout === 'number' ? [] : modificateursDeLActivite(get(), heroId, cout.id).filter((m) => m.uneFois);
+  const uses = typeof cout === 'number' ? [] : modificateursDeLActivite(get(), heroId, cout.id).filter((m) => m.once);
   const modificateurs = st.modificateurs?.filter((m, i) => i !== offre && !uses.some((x) => x === m));
   set({ interlude: { ...itl, perHero: { ...itl.perHero, [heroId]: {
     ...st, ...patch, left: st.left - n, ...(modificateurs ? { modificateurs } : {}),

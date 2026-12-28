@@ -68,7 +68,7 @@ function poser(fiches: readonly Fiche[], sues: object[] = [], autres: (ownerId: 
   const maitre = { ...nu, characteristics: { ...nu.characteristics, intelligence: 45 }, skills: [RECHERCHE, { id: 'savoir', spec: 'magie', characteristic: 'intelligence', advances: 10 }] } as Combatant;
   banc.setState({ party: [{ ...maitre, aiControlled: true }], possessions: [] });
   for (const id of fiches) {
-    applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id }, domaine: { id: 'feu' }, traits: [] } }] },
+    applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id }, domain: { id: 'feu' }, traits: [] } }] },
       { idNeuf: idsDeTest, auteurId: maitre.id });
   }
   banc.setState({ party: [maitre], possessions: [...betes().map((p) => ({ ...p, corps: { ...p.corps, skills: sues } }) as Bete), ...autres(maitre.id)] });
@@ -303,7 +303,7 @@ describe('le familier accomplit son Activité (VDM 02 l.783-790)', () => {
     banc.setState({ party: g().party.map((h) => ({ ...h, items: [...h.items!, objet] })) });
     pratiquer(g, uid, OBJETS, { itemUid: 'mystere' });
     tester(false, -5);
-    expect(corruptionDue(g())).toMatchObject({ heroId: uid, level: 'mineure' });
+    expect(corruptionDue(g())).toMatchObject({ heroId: uid, niveau: 'mineure' });
   });
 
   it('tout ce qu’un Talent écrit sur lui se relit de la bête', () => {
@@ -386,7 +386,7 @@ describe('sous l’édition 5e, la progression du familier reste celle de la 4e'
     banc = ouvrirLeBanc({ graine: 7, catalogue: catalogueDuJeu5e() });
     const nu = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Maître', seed: 1, careerTalent: { id: 'magie-mineure' } }, cat());
     banc.setState({ party: [{ ...nu, aiControlled: true }], possessions: [] });
-    applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id: fiche }, domaine: { id: 'feu' }, traits: [] } }] },
+    applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id: fiche }, domain: { id: 'feu' }, traits: [] } }] },
       { idNeuf: idsDeTest, auteurId: nu.id });
     const cles = familier().skills.map((s) => `${s.id}:${s.spec ?? ''}`);
     expect(cles.length).toBeGreaterThan(0);

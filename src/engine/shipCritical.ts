@@ -197,7 +197,7 @@ export const mApresAvarie = (m: number, { mMod, facteur }: AvarieDePropulsion): 
 /** Les DR nommés que les États de `navire` mettent au Test de `skill` : `testMod` à celui de Navigation, `skillDRBonus` à celui
  *  de la Compétence qu'il désigne. MDG 13 l.392, l.672 ; SYL 09 l.137 */
 export function navigationSousSesEtats(navire: PorteurDEtats | undefined, skill: RefDesignee, cat: Catalogue): LigneDeDR[] {
-  const navigue = collectionDuCatalogue('propulsions', cat).some((p) => p.competence.id === skill.id);
+  const navigue = collectionDuCatalogue('propulsions', cat).some((p) => p.skill.id === skill.id);
   return etatsAuCatalogue(navire, cat).flatMap(({ id, passive }) => (passive ?? []).flatMap((op): LigneDeDR[] => {
     const dr = op.op === 'testMod' && op.unite === 'dr' && navigue ? op.amount
       : op.op === 'skillDRBonus' && typeof op.bonus === 'number' && op.skill && refCouvre(op.skill, skill) ? op.bonus : 0;

@@ -233,11 +233,11 @@ describe('la compagnie de l’IA à qui manque un poste de son profil', () => {
     const porteur = porteurDeLaCompagnie(o.partie.etat(), id);
     o.partie.fermer();
     const ballots = Array.from({ length: charge }, (_, i) => ({ ...garanti(itemFromTrappingById(BALLOT, idsDeTest), BALLOT, 'ballot'), uid: `ballot-${i}` }));
-    const quand = { kind: 'all', of: [{ kind: 'hasItem', objet: { id: BALLOT }, count: charge }, { kind: 'position', lieu: { lieu: { id: C } } }] };
+    const when = { kind: 'all', of: [{ kind: 'hasItem', objet: { id: BALLOT }, count: charge }, { kind: 'position', lieu: { lieu: { id: C } } }] };
     const p = rouvrirLaSauvegarde({ ...save, data: {
       ...save.data,
       compagnies: save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => (m.heros.id === 'h2' ? { ...m, heros: { ...m.heros, items: [...(m.heros.items ?? []), ...ballots] } } : m)) })),
-      objectives: charge ? [...save.data.objectives, { id: 'livraison', titre: 'Livrer.', text: 'Livrer.', quand, porteur } as never] : save.data.objectives,
+      objectives: charge ? [...save.data.objectives, { id: 'livraison', titre: 'Livrer.', texte: 'Livrer.', when, porteur } as never] : save.data.objectives,
     } }, jeuDuBanc, () => {});
     try {
       resoudreLeTour(p);

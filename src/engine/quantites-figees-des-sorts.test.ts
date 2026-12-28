@@ -16,8 +16,8 @@ import type { Combatant, Weapon } from './types';
 
 const source = { book: 'livre-de-base', page: 238 } as const;
 const sort = (id: string) => ({
-  id, type: 'spells' as const, label: id, ecole: 'Magie des Arcanes', family: 'arcane' as const, subType: null, cn: 4, commun: true as const,
-  range: { kind: 'distance' as const, value: 6, unit: 'm' as const }, target: { kind: 'count' as const, n: 1 }, duration: { kind: 'rounds' as const, value: 3 }, desc: '', source,
+  id, type: 'spells' as const, label: id, ecole: 'Magie des Arcanes', famille: 'arcane' as const, subType: null, cn: 4, commun: true as const,
+  range: { kind: 'distance' as const, value: 6, unite: 'm' as const }, target: { kind: 'count' as const, n: 1 }, duration: { kind: 'rounds' as const, value: 3 }, desc: '', source,
 });
 const CAT = catalogueDeTest({ ...LIVRE_DES_COMPETENCES, 'spells.json': [sort('sort-a'), sort('sort-b')] });
 const CAT_5E = catalogueDeTest({ ...livreDe(CAT), coeur: '5e' });
@@ -29,7 +29,7 @@ const hero = (p: Parameters<typeof combattantDeTest>[0] = {}): Combatant =>
   combattantDeTest({ id: 'h', label: 'H', characteristics: { force: 40, endurance: 40, sociabilite: 40, initiative: 40 }, ...p });
 const poser = (c: Combatant, ops: GameOp[], id = 'sort-a', ctx: Partial<OpsCtx> = {}, cat = CAT) =>
   applyOps(c, ops, { auteurId: null, idNeuf: idsDeTest, label: id, source: { kind: 'sort', id }, defaultDurationRounds: 3, now: 0, catalogue: cat, ...ctx } as OpsCtx);
-const DR_FOIS_DIX = { times: { of: { sl: 'incantation' }, factor: 10 } } as const;
+const DR_FOIS_DIX = { times: { of: { dr: 'incantation' }, facteur: 10 } } as const;
 
 describe('la quantité d’un modificateur de Sort se fige à la pose', () => {
   it('`testMod.amount` lit le DR de l’incantation, une fois', () => {
@@ -65,7 +65,7 @@ describe('la quantité d’un modificateur de Sort se fige à la pose', () => {
   });
 
   it('`grantTalent.enPlus` nul ne pose rien, positif pose son nombre', () => {
-    const op = { op: 'grantTalent', talent: { id: 'veinard' }, enPlus: { sl: 'incantation' } } as unknown as GameOp;
+    const op = { op: 'grantTalent', talent: { id: 'veinard' }, enPlus: { dr: 'incantation' } } as unknown as GameOp;
     const [zero, deux] = [hero(), hero()];
     poser(zero, [op], 'sort-a', { drDIncantation: 0 });
     poser(deux, [op], 'sort-a', { drDIncantation: 2 });

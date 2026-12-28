@@ -60,7 +60,7 @@ const CAT = catalogueAvec({
     effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 30, ignoreTB: true, ignoreAP: true }] } } }], source: { book: 'livre-de-base', page: 341 }, rendu: { id: 'regard-petrifiant' },
   } as never, {
     id: BOND, type: 'maneuvers', label: 'Bond de test', kind: 'technique', activation: 'action', coutEnAvantage: 0, ciblage: 'soi', stakeForm: 'descripteur',
-    effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'teleport', meters: 12 }] } } }], source: { book: 'livre-de-base', page: 341 }, rendu: null,
+    effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'teleport', metres: 12 }] } } }], source: { book: 'livre-de-base', page: 341 }, rendu: null,
   } as never],
   'traits.json': [{ id: RAYON, type: 'traits', label: 'Rayon de test', source: { book: 'livre-de-base', page: 341 }, grantsManeuvers: [{ id: RAYON }] } as never,
     { id: BOND, type: 'traits', label: 'Bond de test', source: { book: 'livre-de-base', page: 341 }, grantsManeuvers: [{ id: BOND }] } as never],

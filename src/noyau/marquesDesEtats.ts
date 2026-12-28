@@ -116,7 +116,7 @@ export function marquesDuCombattant(c: Combatant, battle: Pick<BattleState, 'sta
     ...c.conditions.map((e) => marqueDeLEntite({ kind: 'etat', id: e.id }, cat, { valeur: e.value })),
     ...afflictionsDe(c, cat).filter((p) => isPsychAfflictionActive(p, cat)).map((p) => marqueDeLEntite({ kind: 'psychologie', id: p.type }, cat)),
     ...(c.activeEffects ?? []).flatMap((e) => {
-      const entite: EffectSource | undefined = e.grantedSymptom ? { kind: 'symptome', id: e.grantedSymptom.symptomId } : e.source;
+      const entite: EffectSource | undefined = e.grantedSymptom ? { kind: 'symptome', id: e.grantedSymptom.symptom } : e.source;
       return entite ? [marqueDeLEntite(entite, cat, { lanceur: e.spell && porteur(e.spell.casterId), lance: e.spell?.domaine })] : [];
     }),
     ...(c.aiming ? [marqueDeLEntite(actionJouee(cat, 'prendreLaVisee'), cat)] : []),

@@ -110,7 +110,7 @@ describe('Déchirer l’Aethyr', () => {
     const combat = ouvrir(0);
     combat.qui('c').fate = 1;
     const entrer = (id: string) => combat.banc.getState().battle && crochetDePoussee(combat.banc.getState, combat.banc.setState)
-      .onPoussee({ op: 'push', meters: 20, direction: 'O' } as Extract<GameOp, { op: 'push' }>, 20, combat.qui(id), { rng: makeRNG(1), idNeuf: idsDeTest, auteurId: null } as never);
+      .onPoussee({ op: 'push', metres: 20, direction: 'O' } as Extract<GameOp, { op: 'push' }>, 20, combat.qui(id), { rng: makeRNG(1), idNeuf: idsDeTest, auteurId: null } as never);
     entrer('c');
     expect([combat.qui('c').dead ?? false, combat.qui('c').fate]).toEqual([false, 0]);
   });

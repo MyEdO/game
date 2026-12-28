@@ -28,7 +28,7 @@ const auSoi = (trigger: string, flow: object = ops('target', COMPLICATION)) => (
 const DOMAINE = {
   ...DOMAINE_A,
   effects: [auSoi('onSonSortDissipe'), auSoi('onRituelRompu'), auSoi('onCastResolved', { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: 5 }, alors: ops('target', COMPLICATION) })],
-  contrecoup: { chiffres: [{ quand: { unites: 8 }, ops: [{ op: 'corruption', amount: 1 }], imparfaite: 'majeure' }] },
+  contrecoup: { chiffres: [{ resultat: { unites: 8 }, ops: [{ op: 'corruption', amount: 1 }], imparfaite: 'majeure' }] },
 };
 /** Un Projectile de NI 3, sans effet propre, du Domaine de fixture. */
 const TRAIT = { ...SORT_A, id: 'trait-de-fixture', label: 'Trait', cn: 3, missile: true, damage: 6, effects: { kind: 'sequence', etapes: [] } };
@@ -38,23 +38,23 @@ const VOILE = { ...SORT_A, id: 'voile-de-fixture', label: 'Voile', cn: 3, effect
 const MORSURE = { ...SORT_A, id: 'morsure-de-fixture', label: 'Morsure', cn: 3, effects: ops('target', { op: 'wounds', amount: 0, ignoreTB: true, ignoreAP: true }) };
 const PACTE = 'pacte-de-fixture';
 const lie = (spec: string) => ({ kind: 'has', who: 'caster', what: 'talent', ref: { id: PACTE, spec } });
-const auPacte = (spec: string, ...options: object[]) => ({ condition: lie(spec), marge: 3, siDegats: true, options });
+const auPacte = (spec: string, ...options: object[]) => ({ when: lie(spec), marge: 3, siDegats: true, options });
 const TALENT = {
   id: PACTE, type: 'talents', label: 'Pacte', max: 4, test: null, specs: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }, { id: 'c', label: 'C' }], source: { book: 'livre-de-base', page: 1 },
-  surincantation: { domaine: { id: DOMAINE.id }, groupes: [
+  surincantation: { domain: { id: DOMAINE.id }, groupes: [
     { options: [{ id: 'garde', label: 'Garde', dr: 1, epargne: 1 }, { id: 'rempart', label: 'Rempart', dr: 1, epargne: 3 }] },
     auPacte('a',
       { id: 'coup', label: 'Coup', dr: 0, attribut: [{ trigger: 'onHit', on: 'victime', flow: ops('target', { op: 'wounds', amount: { indiceOf: true }, ignoreTB: true, ignoreAP: true, localisation: 'corps' }) }] },
       { id: 'siphon', label: 'Siphon', dr: 0, epargne: 'tout' }),
     auPacte('b', { id: 'forme', label: 'Forme', dr: 0, attribut: [auSoi('onCastResolved', ops('target', { op: 'grantTrait', trait: { id: 'demoniaque', value: 8 }, durationRounds: 1 }))] }),
-    auPacte('c', { id: 'torsion', label: 'Torsion', dr: 0, attribut: [auSoi('onCastResolved', { kind: 'pourChaque', qui: { auChoix: { nombre: 1, portee: 10 } }, faire: ops('target', { op: 'incantationImparfaite', gravite: 'mineure' }) })] }),
+    auPacte('c', { id: 'torsion', label: 'Torsion', dr: 0, attribut: [auSoi('onCastResolved', { kind: 'pourChaque', who: { auChoix: { count: 1, range: 10 } }, faire: ops('target', { op: 'incantationImparfaite', gravite: 'mineure' }) })] }),
   ] },
 };
 /** Une rangée qui éprouve les vivants à 10 m du centre, l'échec dur à la place du simple. TOS 27 l.40 */
 const RANGEE = {
-  id: 'complication-de-fixture', min: 1, max: 100, label: 'Rangée', source: { book: 'livre-de-base', page: 1 }, autour: { radiusMeters: 10, onlyGroups: ['vivant'] },
+  id: 'complication-de-fixture', min: 1, max: 100, label: 'Rangée', source: { book: 'livre-de-base', page: 1 }, autour: { radiusM: 10, onlyGroups: ['vivant'] },
   test: {
-    test: { skill: { id: 'calme' }, difficulty: 'accessible' }, onFail: [{ op: 'condition', id: { id: 'aveugle' } }],
+    test: { skill: { id: 'calme' }, difficulty: 'accessible' }, echec: [{ op: 'condition', id: { id: 'aveugle' } }],
     onFailHard: { dr: -3, ops: [{ op: 'condition', id: { id: 'assourdi' } }], remplace: true },
   },
 };
@@ -62,16 +62,16 @@ const RANGEE = {
 const MAJEURE = { id: 'majeure-de-fixture', min: 1, max: 100, label: 'Majeure', source: { book: 'livre-de-base', page: 1 }, ops: [{ op: 'corruption', amount: 2 }] };
 /** L'attribut d'un Domaine à la touche. CCF 14 l.29 */
 const HERITAGE = { effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'si', condition: { kind: 'all', of: [{ kind: 'woundsDealt', op: '>', value: 0 }, { kind: 'slThreshold', op: '>=', value: 3 }] },
-  alors: ops('target', { op: 'wounds', amount: { times: { of: { times: { of: { sl: true }, factor: 2 } }, factor: { minimum: 1, of: { sum: [{ indiceOf: true }, { times: { of: { surLaCible: { bonusOf: 'endurance' } }, factor: -1 } }] } } } }, ignoreTB: true, ignoreAP: true, localisation: 'corps' }) } }] };
+  alors: ops('target', { op: 'wounds', amount: { times: { of: { times: { of: { dr: true }, facteur: 2 } }, facteur: { minimum: 1, of: { sum: [{ indiceOf: true }, { times: { of: { surLaCible: { bonusOf: 'endurance' } }, facteur: -1 } }] } } } }, ignoreTB: true, ignoreAP: true, localisation: 'corps' }) } }] };
 /** L'attribut d'un Domaine qui ne frappe que les adversaires. LDB 48 l.838 */
 const SORCELLERIE = { effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'si', condition: { kind: 'relation', who: 'target', is: 'adversaire' }, alors: ops('target', { op: 'condition', id: { id: 'hemorragique' } }) } }] };
 /** Une rangée qui fait haïr le lanceur à qui manque son Test. TOS 27 l.40 */
-const HAINEUSE = { ...RANGEE, test: { test: RANGEE.test.test, onFail: [{ op: 'grantPsychTrait', psychType: { id: 'haine' }, envers: 'porteur' }] } };
+const HAINEUSE = { ...RANGEE, test: { test: RANGEE.test.test, echec: [{ op: 'grantPsychTrait', psychType: { id: 'haine' }, envers: 'porteur' }] } };
 /** Un phénomène qui chasse les Vents que sa pose ne nomme pas. TOS 27 l.44 */
 const DOMINANT = { id: 'vent-de-fixture', label: 'Vent dominant', kind: 'site', testMods: [], source: { book: 'livre-de-base', page: 1 }, seulsSesVents: true };
-const VENTEUSE = { id: RANGEE.id, min: 1, max: 100, label: 'Rangée', source: RANGEE.source, ops: [{ op: 'phenomene', pose: { id: DOMINANT.id, winds: ['feu'] }, auLieu: true }], duree: { durationRounds: 5 } };
+const VENTEUSE = { id: RANGEE.id, min: 1, max: 100, label: 'Rangée', source: RANGEE.source, ops: [{ op: 'phenomene', pose: { id: DOMINANT.id, ventsDeMagie: ['feu'] }, auLieu: true }], duration: { durationRounds: 5 } };
 /** L'éclat fiché où se tient le lanceur. TOS 27 l.46 */
-const ECLAT = { id: RANGEE.id, min: 1, max: 100, label: 'Rangée', source: RANGEE.source, ops: [{ op: 'zone', shape: 'disc', radiusMeters: 8, durationRounds: 600, perRound: ops('target', { op: 'corruptionExposure', level: 'majeure', nature: 'physique' }) }] };
+const ECLAT = { id: RANGEE.id, min: 1, max: 100, label: 'Rangée', source: RANGEE.source, ops: [{ op: 'zone', shape: 'disc', radiusM: 8, durationRounds: 600, perRound: ops('target', { op: 'corruptionExposure', niveau: 'majeure', nature: 'physique' }) }] };
 /** Un Talent qui se déclenche à l'incantation résolue. LDB 46 */
 const TEMOIN = { id: 'temoin-de-fixture', type: 'talents', label: 'Témoin', max: 1, test: null, specs: [], source: { book: 'livre-de-base', page: 1 }, effects: [auSoi('onCastResolved', ops('target', { op: 'condition', id: { id: 'aveugle' } }))] };
 const cle = (id: string) => `talents:${PACTE}:${id}`;
@@ -216,7 +216,7 @@ describe('les rangées d’une Complication jouées au lancer (TOS 27 l.40-46)',
   });
   it('l’éclat laisse au sol une zone qui expose chaque Round', () => {
     subirLa(ECLAT);
-    expect(g().battle!.zones).toMatchObject([{ perRound: ops('target', { op: 'corruptionExposure', level: 'majeure', nature: 'physique' }) }]);
+    expect(g().battle!.zones).toMatchObject([{ perRound: ops('target', { op: 'corruptionExposure', niveau: 'majeure', nature: 'physique' }) }]);
   });
 });
 

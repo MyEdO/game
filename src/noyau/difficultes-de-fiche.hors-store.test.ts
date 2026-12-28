@@ -235,7 +235,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
   it('Exposition d’un effet de scène : le Test de `influences-corruptrices` à sa nature, posé puis jeté', () => {
     const hero = heros();
     banc.setState({ party: [hero] });
-    applyEffects(g, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'spirituelle', heroId: hero.id }]);
+    applyEffects(g, banc.setState, [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'spirituelle', heroId: hero.id }]);
     expect(corruptionDue(g())).toMatchObject({ test: testDeFiche('influences-corruptrices', 'spirituelle') });
     g().jetLancer('cascadeEnBande', corruptionDue(g())!.heroId);
     expect(corruptionDue(g())!.target).toBe(cible(hero, 'influences-corruptrices', 'spirituelle'));

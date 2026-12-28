@@ -31,7 +31,7 @@ const arme = (id: string, categorie: 'melee' | 'distance', damage: object | null
 });
 const cat = catalogueAvec({
   'talents.json': [
-    talent(COGNEUR, { canal: 'melee', degats: 1 }), talent(TIREUR, { canal: 'distance', degats: 1 }), talent(CHARGEUR, { canal: 'melee', quand: 'charge', degats: 1 }),
+    talent(COGNEUR, { canal: 'melee', damage: 1 }), talent(TIREUR, { canal: 'distance', damage: 1 }), talent(CHARGEUR, { canal: 'melee', circonstance: 'charge', damage: 1 }),
   ],
   'trappings.json': [
     arme('epee-de-test', 'melee', { plusBF: true, flat: 4 }), arme('trident-de-test', 'melee', { plusBF: true, flat: 6 }), arme('arc-de-test', 'distance', { plusBF: true, flat: 4 }),

@@ -14,7 +14,7 @@ it('l’intrigue ouverte se déplie sous son objectif', () => {
   const scene = emptyScene('cour', 6, 6);
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
   banc.getState().chargerLeProjet({ scenes: [scene], entryId: 'cour', narratif: { ...emptyNarratif(), presetsPnj: [{ id: 'dame', base: { id: 'humain' }, profil: { label: 'Dame Elviel' } }] }, projet: null });
-  applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'pacte', titre: 'Pacte', desc: 'Pacte', intrigue: { methode: { id: 'intrigue' }, cible: { presetId: 'dame' }, complexite: { id: 'mineure' }, leviers: [{ id: 'cherche-un-ami' }] } }]);
+  applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'pacte', titre: 'Pacte', desc: 'Pacte', intrigue: { methode: { id: 'intrigue' }, target: { presetId: 'dame' }, complexite: { id: 'mineure' }, leviers: [{ id: 'cherche-un-ami' }] } }]);
   banc.setState((s) => ({ objectives: s.objectives.map((o) => ({ ...o, intrigue: { ...o.intrigue!, connus: { 'cherche-un-ami': { precision: 'raison', contrecoup: 10 } } } })) }));
   const etat = banc.getState();
   const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);

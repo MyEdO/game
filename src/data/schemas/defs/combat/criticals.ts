@@ -74,12 +74,12 @@ export const critEscalationSchema = nommerChamps(z.strictObject({
   onNextCritWhileCondition: nommerChamps(z
     .strictObject({
       label: z.string(),
-      location: hitLocationSchema.optional(),
+      localisation: hitLocationSchema.optional(),
       whileCondition: idDe('etat'),
       test: noeudCritique,
     }), {
     label: { label: 'libellé' },
-    location: { label: 'localisation' },
+    localisation: { label: 'localisation' },
     whileCondition: { label: 'pendant l’État' },
     test: { label: 'Test' },
   })

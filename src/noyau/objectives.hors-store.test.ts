@@ -19,7 +19,7 @@ describe('Effets setObjective / clearObjective', () => {
 
   it('pose un objectif (et l’archive au journal)', () => {
     applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'a', titre: 'Trouver Gustav', desc: 'Trouver Gustav' }] as Effect[]);
-    expect(banc.getState().objectives).toEqual([{ id: 'a', titre: 'Trouver Gustav', text: 'Trouver Gustav' }]);
+    expect(banc.getState().objectives).toEqual([{ id: 'a', titre: 'Trouver Gustav', texte: 'Trouver Gustav' }]);
     expect(banc.getState().journal).toEqual([entreeDePiste({ genre: 'objectif', issue: 'pose', objectif: { id: 'a', nom: 'Trouver Gustav' } })]);
   });
 
@@ -30,8 +30,8 @@ describe('Effets setObjective / clearObjective', () => {
       { type: 'setObjective', id: 'a', titre: 'Étape 1 bis', desc: 'Étape 1 bis' },
     ] as Effect[]);
     expect(banc.getState().objectives).toEqual([
-      { id: 'b', titre: 'Étape 2', text: 'Étape 2' },
-      { id: 'a', titre: 'Étape 1 bis', text: 'Étape 1 bis' },
+      { id: 'b', titre: 'Étape 2', texte: 'Étape 2' },
+      { id: 'a', titre: 'Étape 1 bis', texte: 'Étape 1 bis' },
     ]);
   });
 
@@ -41,7 +41,7 @@ describe('Effets setObjective / clearObjective', () => {
       { type: 'setObjective', id: 'b', titre: 'B', desc: 'B' },
       { type: 'clearObjective', id: 'a' },
     ] as Effect[]);
-    expect(banc.getState().objectives).toEqual([{ id: 'b', titre: 'B', text: 'B' }]);
+    expect(banc.getState().objectives).toEqual([{ id: 'b', titre: 'B', texte: 'B' }]);
   });
 
   it('clearObjective sans id vide toute la pile', () => {

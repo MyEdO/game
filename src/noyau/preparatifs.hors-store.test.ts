@@ -52,7 +52,7 @@ beforeEach(() => {
     } as never],
     'regles.json': [...(livre['regles.json'] ?? []).filter((r) => r.id !== 'exposition'), ...LIVRE_D_EXPOSITION['regles.json'].map(({ variants: [{ rangees }], ...r }) => ({ ...r, rangees }))],
     'profils-de-voyage.json': [...livre['profils-de-voyage.json']!, LIVRE_DE_LA_CARTE.profil],
-    'weather.json': { ...meteo, seasons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'neige' } }]) },
+    'weather.json': { ...meteo, saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'neige' } }]) },
   }, { regles: regles ?? {} });
   (banc.setState as (patch: object) => void)({ catalogue });
   banc.setState({ party: [heros('a'), heros('b')], worldMap: carte(), gameTime: 0 });

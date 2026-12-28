@@ -159,7 +159,7 @@ function openGenericBoarding(get: Get, set: Set, b: SeaBoarding): void {
 export function combattreEnMer(get: Get, set: Set, o: Extract<GameOp, { op: 'combatEnMer' }>, label: string): EntreeDuJournal[] {
   const coque = coqueDuPont(get);
   if (!coque) return [entreeDeConsequencePerdue({ libelle: dataLabel(label) }, 'navire')];
-  const { id, nombre, optionals } = o.adversaire;
+  const { id, count: nombre, optionals } = o.adversaire;
   const ennemis: AuthoredEnemy[] = Array.from({ length: nombre }, (_, i) => ({
     creature: { id }, pos: { x: 12 - 2 * Math.floor(i / 3), y: 2 + 4 * (i % 3) }, ...(optionals ? { optionals: structuredClone(optionals) } : {}), // #2097
   }));

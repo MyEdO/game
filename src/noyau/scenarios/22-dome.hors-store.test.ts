@@ -64,7 +64,7 @@ describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.410)', () => {
     expect(aura.ward, 'le Trait octroyé voyage avec l’aura').toEqual({ id: 'protection', value: 6 });
     // La ligne « Cible » du sort donne un DIAMÈTRE de (Bonus de FM) mètres : le rayon en vaut la moitié.
     const bfm = Math.floor(sorciere.characteristics['force-mentale'] / 10);
-    expect(aura.radiusMeters, 'rayon = diamètre / 2').toBe(bfm / 2);
+    expect(aura.radiusM, 'rayon = diamètre / 2').toBe(bfm / 2);
   });
 
   it('le TIREUR agit d’abord en TIRANT (sinon la condition « de l’extérieur » ne se produit jamais)', () => {

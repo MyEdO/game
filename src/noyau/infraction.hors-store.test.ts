@@ -409,7 +409,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
   });
 
   it('la cible que la Surincantation ajoute passe la porte à la conclusion', () => {
-    incantation('flechette', { targetId: 'e', missile: true, overcast: { cibles: 1 }, extraTargetIds: ['n'] }, ennemi({ pos: { x: 5, y: 2 } }), neutre({ pos: { x: 6, y: 3 } }));
+    incantation('flechette', { targetId: 'e', missile: true, overcast: { targets: 1 }, extraTargetIds: ['n'] }, ennemi({ pos: { x: 5, y: 2 } }), neutre({ pos: { x: 6, y: 3 } }));
     g().jetValider('cascade');
     expect([infractions(), consentis(), vif('e').wounds.current]).toEqual([1, violence('n'), 20]);
     repondre('persister');
@@ -418,7 +418,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
   });
 
   it.each([['renoncer', ['e', 'e'], 0], ['persister', ['e', 'e2', 'e'], 2]] as const)('la volée : chaque cible désignée passe la porte ; %s', (cle, tirs, peche) => {
-    const cat = catalogueAvec({ 'qualities.json': [{ ...qualiteDeFixture('volee-fx', {}), subType: 'arme', capabilities: { objetMagique: true, volee: { nombre: { n: 1, sides: 10 }, rayonMeters: 1.5 } } }] } as never, { regles: SANS_DEROUTE });
+    const cat = catalogueAvec({ 'qualities.json': [{ ...qualiteDeFixture('volee-fx', {}), subType: 'arme', capabilities: { objetMagique: true, volee: { count: { n: 1, sides: 10 }, radiusM: 1.5 } } }] } as never, { regles: SANS_DEROUTE });
     banc = ouvrirLeBanc({ catalogue: cat });
     const volee = arme({ id: 'volee-fx' });
     melee(pretre('shallya', { weapons: volee, characteristics: TIREUR }), ennemi({ pos: { x: 6, y: 2 }, wounds: blessuresDeBase(90) }), ennemi({ id: 'e2', pos: { x: 6, y: 3 }, conditions: SURPRIS, wounds: blessuresDeBase(90) }));
@@ -586,8 +586,8 @@ describe('hors combat', () => {
   });
 
   const auNiveauDeForce = () => {
-    const carriere = CAT['careerLevels.json'].find((n) => n.level === 1 && n.characteristics?.some((c) => c === 'force') && n.characteristics.length > 1)!;
-    aLaFiche('stromfels', [], { career: carriere.career!.id, careerLevel: 1, xp: 1000, charAdvances: {} } as never);
+    const carriere = CAT['careerLevels.json'].find((n) => n.niveau === 1 && n.characteristics?.some((c) => c === 'force') && n.characteristics.length > 1)!;
+    aLaFiche('stromfels', [], { career: carriere.carriere!.id, careerLevel: 1, xp: 1000, charAdvances: {} } as never);
     return carriere.characteristics!.find((c) => c !== 'force')!;
   };
 

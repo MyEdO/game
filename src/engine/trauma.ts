@@ -84,7 +84,7 @@ import { garanti } from '../lib/garanti';
 import { isPsychAfflictionActive, psychologiesMuettes } from './psychology';
 
 export type TraumaKind = NonNullable<TraumaFiche['kind']>;
-export type TraumaSeverity = NonNullable<TraumaFiche['severity']>;
+export type TraumaSeverity = NonNullable<TraumaFiche['gravite']>;
 
 /** Les deux localisations des membres inférieurs, dans l’ordre gauche puis droite. */
 export const LEG: readonly HitLocation[] = ['jambeG', 'jambeD'];
@@ -272,7 +272,7 @@ export function setTraumaCount<T extends SequelleNeuve>(t: T, f: TraumaFiche, co
 
 /** Le libellé d'une séquelle de fiche `f` : celui de la fiche, avec sa sévérité pour une déchirure ou une fracture. */
 export function libelleDeSequelle(f: TraumaFiche): string {
-  return f.kind ? `${f.label} (${f.severity === 'majeur' ? 'Majeure' : 'Mineure'})` : f.label;
+  return f.kind ? `${f.label} (${f.gravite === 'majeur' ? 'Majeure' : 'Mineure'})` : f.label;
 }
 
 /** La part commune d'une séquelle POSÉE depuis la fiche `f` (`traumas.json` : mécanique = `ops`, `desc` = canon
@@ -331,7 +331,7 @@ export function traumaAvecConvalescence(
   // Convalescence à étapes (déchirure/fracture seules). Une fracture MAJEURE « fort peu probable qu'il se soigne
   // correctement sans intervention médicale » (l.208) exige la Chirurgie.
   if (f.kind) {
-    const sev: TraumaSeverity = f.severity ?? 'mineur';
+    const sev: TraumaSeverity = f.gravite ?? 'mineur';
     out.kind = f.kind;
     out.severity = sev;
     out.label = libelleDeSequelle(f);
@@ -821,13 +821,13 @@ export function stampCriticalEscalation(
     // porte `whileCondition`, un critique subséquent à `location` impose le nœud `test`. Dédupliquée (une
     // même Localisation+État n'arme qu'un seul déclencheur : plusieurs commotions ne multiplient pas le Test).
     const n = esc.onNextCritWhileCondition;
-    const same = (t: SequelleNeuve) => t.critTrigger?.whileCondition === n.whileCondition && t.critTrigger?.location === n.location;
+    const same = (t: SequelleNeuve) => t.critTrigger?.whileCondition === n.whileCondition && t.critTrigger?.location === n.localisation;
     if (!existing.some(same) && !traumas.some(same)) {
       const noeud = structuredClone(n.test);
       traumas.push({
         label: n.label,
         location,
-        critTrigger: { location: n.location, whileCondition: n.whileCondition, test: { ...noeud, test: poserEnjeu(noeud.test, enjeu) } },
+        critTrigger: { location: n.localisation, whileCondition: n.whileCondition, test: { ...noeud, test: poserEnjeu(noeud.test, enjeu) } },
       });
     }
   }
@@ -1459,7 +1459,7 @@ export const montantDuTestMod = (m: PassiveMod): number => (m.op as Extract<OpPa
 /** Le `testMod` `op` se borne-t-il à certains Tests que seul leur contexte désigne (`etatScopeApplies`, conditions.ts) : un sens,
  *  des Compétences, une attaque, une maladie, un déplacement, une Condition, un seul usage ? LDB 16 l.29, l.35, l.52, l.105 ; CRB 036 l.169 */
 export const testModRestreint = (op: Extract<GameOp, { op: 'testMod' }>): boolean =>
-  !!(op.sense ?? op.contexte ?? op.skills ?? op.exceptSkills ?? op.attaque ?? op.diseases ?? op.quand ?? op.usage ?? op.surReussite) || !!op.movementOnly;
+  !!(op.sense ?? op.contexte ?? op.skills ?? op.exceptSkills ?? op.attaque ?? op.diseases ?? op.when ?? op.usage ?? op.surReussite) || !!op.movementOnly;
 
 /** Modificateurs de TEST char-qualifiés PASSIFS en pourcentage (`testMod{characteristic}` sans `unite` ni autre borne, `testModRestreint`) pour la Caractéristique `charKey` — mutation
  *  (Visage inversé −20 Soc), objet (Laid), symptôme (Fièvre, LDB 20 l.170), séquelle (Cécité, LDB 18 l.273).

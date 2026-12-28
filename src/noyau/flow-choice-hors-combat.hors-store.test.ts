@@ -25,7 +25,7 @@ const poser = (id: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 
 /** Un Sort de fixture dont le nœud `choix` suit une première étape, hors de la branche d'un Test ; le `choix` racine se
  *  règle à la fenêtre d'incantation (`effetAuChoix`). */
 const SORT_A_CHOIX = {
-  id: idDeFixture('spell', 'sort-a-choix'), type: 'spells', label: 'Sort à choix', ecole: 'sort', subType: null, family: 'arcane',
+  id: idDeFixture('spell', 'sort-a-choix'), type: 'spells', label: 'Sort à choix', ecole: 'sort', subType: null, famille: 'arcane',
   cn: 0, range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, desc: '',
   source: { book: 'livre-de-base', page: 1 },
   effects: { kind: 'sequence', etapes: [poser('aveugle'), { kind: 'choix', invite: 'Assommer', options: [{ id: 'oui', label: 'Oui', flow: poser('sonne') }, { id: 'non', label: 'Non', flow: poser('a-terre') }] }] },

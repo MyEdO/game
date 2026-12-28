@@ -46,15 +46,15 @@ export const objetDonneSpecialisableSchema = refOuSpec('trapping', undefined, 's
 
 export const familleDuSortTireSchema = enumNomme({ mineure: 'Magie Mineure', arcane: 'Arcane', chaos: 'Chaos' });
 const tableDuSortTire = ref('table', undefined, 'tiree');
-/** Le Sort qu'un objet donné porte par tirage (`tirerLeSort`, `engine/lecture.ts`) : de `famille` et de `domaine`, un Sort
- *  d'Arcane commun sans `domaine` ; `ni`, le Niveau d'Incantation au plus que sa rangée donne au second jet, tiré sur `table`.
+/** Le Sort qu'un objet donné porte par tirage (`tirerLeSort`, `engine/lecture.ts`) : de `famille` et de `domain`, un Sort
+ *  d'Arcane commun sans `domain` ; `ni`, le Niveau d'Incantation au plus que sa rangée donne au second jet, tiré sur `table`.
  *  La `table` seule tire aussi le premier jet, sa rangée. ADE II 04 l.402-416, l.465 */
 export const sortTireSchema = z.union([nommerNoeud(nommerChamps(z.strictObject({ table: tableDuSortTire }), { table: { label: 'table tirée' } }), { label: 'Aux deux jets' }), nommerNoeud(nommerChamps(z.strictObject({
   famille: familleDuSortTireSchema,
-  domaine: ref('domain').optional(),
+  domain: ref('domain').optional(),
   ni: z.number().int().min(0),
   table: tableDuSortTire,
-}), { famille: { label: 'famille' }, domaine: { label: 'Domaine' }, ni: { label: 'Niveau d’Incantation au plus' }, table: { label: 'table tirée' } }), { label: 'Au second jet' })]);
+}), { famille: { label: 'famille' }, domain: { label: 'Domaine' }, ni: { label: 'Niveau d’Incantation au plus' }, table: { label: 'table tirée' } }), { label: 'Au second jet' })]);
 export type SortTire = z.output<typeof sortTireSchema>;
 /** Le Sort tiré que nomme sa rangée. */
 export type SortTireDeRangee = Extract<SortTire, { ni: number }>;
@@ -76,7 +76,7 @@ const signaler = (ctx: z.RefinementCtx, fautes: readonly FauteDApparence[]): voi
 
 /** OBJET DONNÉ (Effet et GameOp `giveTrapping`) : l'apparence d'un objet du catalogue ou `custom` se juge au catalogue ;
  *  celle d'un objet de la campagne, sous `OBJETS_DU_PROJET` (`controlerSousPortee`). */
-export function avecApparenceDObjetDonne<N extends z.ZodType<{ apparence?: { id: string } }>>(
+export function avecApparenceDObjetDonne<N extends z.ZodType<{ appearance?: { id: string } }>>(
   noeud: N,
   refObjet: (valeur: Record<string, unknown>) => unknown = (valeur) => valeur.objet,
 ): N {
@@ -86,13 +86,13 @@ export function avecApparenceDObjetDonne<N extends z.ZodType<{ apparence?: { id:
     const objet: TrappingResolver = (id) => entreeDe('trappings', id, cat());
     return (v, ctx) => {
       const id = estObjet(v) ? idDeLaReference(refObjet(v)) : undefined;
-      if (v.apparence && (id === undefined || objet(id))) signaler(ctx, fautesDApparence(id, v.apparence.id, objet, cat(), ['apparence', 'id']));
+      if (v.appearance && (id === undefined || objet(id))) signaler(ctx, fautesDApparence(id, v.appearance.id, objet, cat(), ['appearance', 'id']));
     };
   });
   return controlerSousPortee(jugee, OBJETS_DU_PROJET, (valeur, entree) => {
     const id = idDeLaReference(refObjet(valeur));
-    const apparence = idDeLaReference(valeur.apparence);
-    return id === undefined || apparence === undefined || entree(id) === undefined ? [] : fautesDApparence(id, apparence, resolveurDObjet(entree), cat(), ['apparence', 'id']);
+    const apparence = idDeLaReference(valeur.appearance);
+    return id === undefined || apparence === undefined || entree(id) === undefined ? [] : fautesDApparence(id, apparence, resolveurDObjet(entree), cat(), ['appearance', 'id']);
   });
 }
 

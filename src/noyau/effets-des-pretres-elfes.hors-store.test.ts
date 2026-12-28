@@ -39,18 +39,18 @@ import { incantationEnCours } from './etapeDIncantation';
 
 const surLaCible = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
 const duLanceur = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops } });
-const commun = { cn: 2, range: { kind: 'distance', value: 40, unit: 'm' }, duration: { kind: 'rounds', value: 3 } };
-const dansUnDisque = { target: { kind: 'area', span: 'radius', meters: 4 } };
+const commun = { cn: 2, range: { kind: 'distance', value: 40, unite: 'm' }, duration: { kind: 'rounds', value: 3 } };
+const dansUnDisque = { target: { kind: 'area', span: 'radius', metres: 4 } };
 const sort = (nom: string, champs: object) => sortDeTest(nom, { ...commun, ...champs } as unknown as Partial<SpellData>);
 
 const prochain = (dr: unknown, champs: object = {}) => ({ op: 'reussiteDOffice', skills: ['savoir', 'langue'], prochainTest: { dr, sauf: [{ id: 'langue', spec: 'magick' }], ...champs } });
 const BRUME = sort('brume', { ...dansUnDisque, effects: surLaCible({ op: 'effetDurable', effet: 'brumes-tournoyantes', dansLAire: true, passive: [{ op: 'incomingAttackMod', mode: 'distance', amount: -20 }] }) });
-const MEMOIRE = sort('memoire', { target: { kind: 'self' }, effects: surLaCible(prochain({ sl: true })) });
-const errante = (nombre?: number) => duLanceur({ op: 'zone', shape: 'disc', vortex: { mouvements: { id: 'vdm-mouvements-du-vortex' }, auPoint: true, ...(nombre ? { nombre } : {}) } });
+const MEMOIRE = sort('memoire', { target: { kind: 'self' }, effects: surLaCible(prochain({ dr: true })) });
+const errante = (nombre?: number) => duLanceur({ op: 'zone', shape: 'disc', vortex: { mouvements: { id: 'vdm-mouvements-du-vortex' }, auPoint: true, ...(nombre ? { count: nombre } : {}) } });
 const ESPRITS = sort('esprits', { ...dansUnDisque, effects: errante(), surincantation: [{ options: [2, 3].map((n) => ({ id: `esprits-${n}`, label: `Esprits ${n}`, dr: n, remplace: true, effects: errante(n) })) }] });
-const PURETE = sort('purete', { ...dansUnDisque, duration: { kind: 'clock', value: 10, unit: 'minutes' }, effects: duLanceur({
-  op: 'zone', shape: 'disc', barriere: { si: { kind: 'has', who: 'target', what: 'group', ref: { id: 'demon' } } },
-  onCross: surLaCible({ op: 'wounds', amount: { times: { of: { surLaCible: { mutations: true } }, factor: 6 } }, onlyGroups: ['mutants'], ignoreTB: true, ignoreAP: true, degats: true }),
+const PURETE = sort('purete', { ...dansUnDisque, duration: { kind: 'clock', value: 10, unite: 'minutes' }, effects: duLanceur({
+  op: 'zone', shape: 'disc', barriere: { when: { kind: 'has', who: 'target', what: 'group', ref: { id: 'demon' } } },
+  onCross: surLaCible({ op: 'wounds', amount: { times: { of: { surLaCible: { mutations: true } }, facteur: 6 } }, onlyGroups: ['mutants'], ignoreTB: true, ignoreAP: true, enDegats: true }),
 }) });
 const DARDS = sort('dards', { target: { kind: 'count', n: 1 }, effects: surLaCible({ op: 'condition', id: { id: 'sonne' }, value: 1 }) });
 const SORTS = [BRUME, MEMOIRE, ESPRITS, PURETE, DARDS];
@@ -265,7 +265,7 @@ it('l’étude gagne ses DR dans l’Entreprise du héros à la marque voulue, l
   const ajoute = (champs: Parameters<typeof monter>[0]) => {
     const banc = monter(champs);
     const bonusSL = [{ when: { kind: 'etablissements', sortes: [FORGE], min: 1, duHeros: true, marque: { id: 'veilleurs' } }, dr: 2, label: 'Bibliothèque' }];
-    runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'extendedTest', characteristic: 'intelligence', difficulty: 'intermediaire', label: 'Étude', drCible: 30, bonusSL } } as never, 'Étude', { heroId: PATRON });
+    runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'extendedTest', characteristic: 'intelligence', difficulty: 'intermediaire', label: 'Étude', drCible: 30, drAjoutes: bonusSL } } as never, 'Étude', { heroId: PATRON });
     jeterAuRound(banc, 11);
     return Number(testEtendu(banc.getState())!.rangees[0].result!.sl);
   };

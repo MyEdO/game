@@ -77,7 +77,7 @@ describe('Plaies ouvertes', () => {
   it('plafonne les PB par Infection sans les retrancher de chaque soin ni effacer le symptôme d’une maladie', () => {
     const h = heros();
     h.infectionsDePlaie = 1;
-    h.diseases = [{ id: 'test', phase: 'active', symptoms: [{ symptomId: 'blesse' }], minutesLeft: 1, durationMinutes: 1 }];
+    h.diseases = [{ id: 'test', phase: 'active', symptoms: [{ symptom: 'blesse' }], minutesLeft: 1, durationMinutes: 1 }];
     const plafond = h.wounds.max - 2;
     expect(infectionsActives(h, cat)).toBe(2);
     expect(applyHealWounds(h, 1, [], {}, cat)).toBe(1);
@@ -136,7 +136,7 @@ describe('Plaies ouvertes', () => {
 
   it.each(['laisserPasserLeTemps', 'avancerLeTemps'] as const)('le remède expire à huit heures après le contrôle de minuit par %s', (verbe) => {
     const h = heros();
-    h.diseases = [{ id: 'blessure-purulente', phase: 'active', symptoms: [{ symptomId: 'blesse' }],
+    h.diseases = [{ id: 'blessure-purulente', phase: 'active', symptoms: [{ symptom: 'blesse' }],
       minutesLeft: 5000, durationMinutes: 5000 }];
     suspendSymptom(h, 'blesse', { scale: 'clock', until: 480 + MINUTES_PER_DAY }, 'Remède');
     const { getState: get, setState: set } = ouvrirLeBanc({ catalogue: cat, cadence: 'manuel', desFixes: true });

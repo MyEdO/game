@@ -38,7 +38,7 @@ export function bornesDuMontant(s: EtatDInterlude, heroId: string, def: Activity
   const ici = lieuDuGroupe(s);
   if (!rabais || c.possession === undefined) return undefined;
   const parUnite = toBrass(toMoney(rabais.parUnite));
-  return { min: 0, max: Math.min(ici ? fretDuLieu(s, ici.id, rabais.fret.id) : 0, Math.floor(prixDuNavire(c.possession, catalogueDu(s)) / parUnite)) };
+  return { min: 0, max: Math.min(ici ? fretDuLieu(s, ici.id, rabais.cargo.id) : 0, Math.floor(prixDuNavire(c.possession, catalogueDu(s)) / parUnite)) };
 }
 
 /** Les apports, en sous de cuivre, que paient leurs héros à la prise d'une entrée composée qui finance une Entreprise
@@ -47,7 +47,7 @@ export interface AllocationDeLaComposition { debits: Record<IdDeHeros, number> }
 
 /** Le prix `prix` d'une entrée d'offre que paie le héros `heroId`, une part de son établissement (`deLEntreprise`) lue à
  *  l'état. DSLF 059 l.17-25 */
-export function prixDeLActivite(s: Jeu, heroId: string, prix: NonNullable<ActivityDef['prix']>): PrixSansTirage {
+export function prixDeLActivite(s: Jeu, heroId: string, prix: NonNullable<ActivityDef['price']>): PrixSansTirage {
   const { montant } = prix;
   return { ...prix, montant: 'deLEntreprise' in montant ? { brass: toBrass(resoudreLePrix(s, { ...prix, montant }, heroId).montant) } : montant };
 }

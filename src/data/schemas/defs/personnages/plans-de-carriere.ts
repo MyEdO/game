@@ -22,7 +22,7 @@ import { charKeySchema } from '../../grammaire/valeurs/profil';
 export const file = 'plans-de-carriere.json';
 export const famille = 'entite';
 
-const PAR_NIVEAU = ['talents', 'sorts', 'competences', 'caracteristiques', 'equipement'] as const;
+const PAR_NIVEAU = ['talents', 'spells', 'skills', 'characteristics', 'equipement'] as const;
 const parNiveau = <T extends z.ZodType>(pas: T) => z.record(z.string(), nommerNoeud(z.array(pas).min(1), { nom: 'niveau' }));
 
 const doc = document(
@@ -31,17 +31,17 @@ const doc = document(
   {
     carriere: ref('career'),
     talents: parNiveau(refOuSpec('talent')),
-    sorts: parNiveau(ref('spell')).optional(),
-    competences: parNiveau(refOuSpec('skill')),
-    caracteristiques: parNiveau(charKeySchema),
+    spells: parNiveau(ref('spell')).optional(),
+    skills: parNiveau(refOuSpec('skill')),
+    characteristics: parNiveau(charKeySchema),
     equipement: parNiveau(refOuSpec('trapping')),
   },
   {
     carriere: { label: 'Carrière', hint: 'Carrière que suit le plan' },
     talents: { label: 'Talents', hint: 'Par niveau, un rang de plus par occurrence ; sans spécialisation : toute spécialisation offerte' },
-    sorts: { label: 'Sorts', hint: 'Par niveau, un sort, une Bénédiction ou un Miracle appris par occurrence' },
-    competences: { label: 'Compétences', hint: 'Par niveau, +5 Augmentations par occurrence ; sans spécialisation : toute spécialisation offerte' },
-    caracteristiques: { label: 'Caractéristiques', hint: 'Par niveau, +5 Augmentations par occurrence' },
+    spells: { label: 'Sorts', hint: 'Par niveau, un sort, une Bénédiction ou un Miracle appris par occurrence' },
+    skills: { label: 'Compétences', hint: 'Par niveau, +5 Augmentations par occurrence ; sans spécialisation : toute spécialisation offerte' },
+    characteristics: { label: 'Caractéristiques', hint: 'Par niveau, +5 Augmentations par occurrence' },
     equipement: { label: 'Équipement', hint: 'Par niveau, dans l’ordre d’achat, un objet du catalogue par occurrence' },
   },
   {
@@ -55,14 +55,14 @@ const doc = document(
         const cat = lire.catalogueLu('careerLevel');
         return (v, ctx) => {
           const plan = v as { carriere: { id: string } } & Partial<Record<(typeof PAR_NIVEAU)[number], object>>;
-          const declares = levelsForCareer(plan.carriere.id, cat()).map((n) => String(n.level));
+          const declares = levelsForCareer(plan.carriere.id, cat()).map((n) => String(n.niveau));
           for (const champ of PAR_NIVEAU)
             for (const niveau of Object.keys(plan[champ] ?? {}))
               if (!declares.includes(niveau))
                 ctx.addIssue({ code: 'custom', path: [champ, niveau], message: `la carrière « ${plan.carriere.id} » n’a pas de niveau ${niveau} — ses niveaux : ${declares.join(', ')}.` });
         };
       }).refine(
-        (v) => ['talents', 'competences', 'caracteristiques'].some((k) => Object.keys(v[k] as object).length > 0),
+        (v) => ['talents', 'skills', 'characteristics'].some((k) => Object.keys(v[k] as object).length > 0),
         { message: 'plans-de-carriere.json : un plan vise au moins un pas (Talent, Compétence ou Caractéristique).' },
       ),
   },

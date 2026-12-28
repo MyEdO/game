@@ -94,13 +94,13 @@ export function weaponPassiveOps(w: QualityCarrier | undefined, cat: Catalogue =
  *  EER 010 l.539 ; DPG 21 l.91 */
 export const qualitesGagnees = (w: QualityCarrier & Pick<Weapon, 'type'>, recus: readonly { op: OpPassive }[], coup: CoupPorte, cat: Catalogue): QualityRef[] =>
   [...weaponPassiveOps(w, cat, coup), ...recus.map(({ op }) => op).filter((op) => joueSurLeCoup(op, coup, cat))]
-    .flatMap((op) => (op.op === 'confereDesQualites' && (op.genre ?? w.type) === w.type ? op.qualites : []));
+    .flatMap((op) => (op.op === 'confereDesQualites' && (op.genre ?? w.type) === w.type ? op.qualities : []));
 
 /** Les PA que l'arme `w` ignore en plus quand elle a déjà les Qualités que les passifs `recus` lui donnent sur ce coup.
  *  DPG 21 l.91 */
 export const armureIgnoreeEnPlus = (w: QualityCarrier & Pick<Weapon, 'type'>, recus: readonly { op: OpPassive }[], coup: CoupPorte, cat: Catalogue): OpPassive[] =>
   recus.flatMap(({ op }) => (op.op === 'confereDesQualites' && op.armureSiDeja !== undefined && (op.genre ?? w.type) === w.type && joueSurLeCoup(op, coup, cat)
-    && op.qualites.every((q) => hasQuality(w, q.id, cat)) ? [{ op: 'armourPierce', amount: 0, bypass: op.armureSiDeja }] : []));
+    && op.qualities.every((q) => hasQuality(w, q.id, cat)) ? [{ op: 'armourPierce', amount: 0, bypass: op.armureSiDeja }] : []));
 
 /** Aucun coup n'est porté : aucun passif qui vise une cible ne joue. */
 const HORS_DU_COUP: CoupPorte = { attaquant: undefined, cible: null };
@@ -171,7 +171,7 @@ export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue =
   const merged = [...own, ...familyQualities.filter((q) => !propres.has(refKey(q.id, q.arg))).map(qualityInstance)];
   if (!merged.length) return [];
   if (w.visiereOuverte) {
-    const gagnees = merged.flatMap((q) => entreeDe('qualities', q.id, cat)?.capabilities?.visiere?.qualites ?? []);
+    const gagnees = merged.flatMap((q) => entreeDe('qualities', q.id, cat)?.capabilities?.visiere?.qualities ?? []);
     merged.push(...gagnees.filter((id) => !merged.some((q) => q.id === id)).map((id) => qualityInstance({ id })));
   }
   // VDM 05 ; ZI 13 l.224, l.240
@@ -193,7 +193,7 @@ export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue =
   };
   merged.forEach(retenir);
   for (const q of out.flatMap((r) => qualitesConferees(r.data, r.clauses))) if (!lues.has(refKey(q.id, q.arg))) retenir(q); // ADE II 04 l.216
-  const ecartees = new Set<string>(out.flatMap((r) => [...(r.caps?.beats ?? []), ...r.clauses.flatMap((c) => c.retire ?? [])]));
+  const ecartees = new Set<string>(out.flatMap((r) => [...(r.caps?.beats ?? []), ...r.clauses.flatMap((c) => c.remove ?? [])]));
   return indicesBaisses(out.filter((r) => !ecartees.has(r.id)).map(({ clauses: _clauses, ...r }) => r));
 }
 
@@ -202,7 +202,7 @@ function indicesBaisses(qualites: ResolvedQuality[]): ResolvedQuality[] {
   const baisses = qualites.flatMap((r) => r.caps?.baisseDIndice ?? []);
   if (!baisses.length) return qualites;
   return qualites.flatMap((r) => {
-    const siennes = baisses.filter((b) => b.qualite.id === r.id);
+    const siennes = baisses.filter((b) => b.quality.id === r.id);
     if (!siennes.length || r.indice === undefined) return [r];
     const plancher = siennes.some((b) => b.jamaisAZeroAvec && qualites.some((q) => q.id === b.jamaisAZeroAvec!.id)) ? 1 : 0;
     const indice = Math.min(r.indice, Math.max(r.indice - siennes.reduce((n, b) => n + b.de, 0), plancher));
@@ -511,7 +511,7 @@ export function qualiteACapacite(
 /** Ce que l'arme `w`, ses Qualités et ses altérations, ajoute au jet du Tableau des Critiques de la Blessure critique
  *  qu'elle inflige à `lieu` (`severiteDesCritiques`). ADE II 04 l.147 ; HEPG 30 l.45 */
 export const severiteDesCritiquesDe = (w: (QualityCarrier & Pick<Weapon, 'severiteDesCritiques'>) | undefined, lieu: HitLocation, cat: Catalogue): number =>
-  resolveQualities(w, cat).reduce((n, { caps }) => n + (caps?.severiteDesCritiques?.localisations.includes(critTableKeyFor(lieu)) ? caps.severiteDesCritiques.valeur : 0), w?.severiteDesCritiques ?? 0);
+  resolveQualities(w, cat).reduce((n, { caps }) => n + (caps?.severiteDesCritiques?.localisations.includes(critTableKeyFor(lieu)) ? caps.severiteDesCritiques.value : 0), w?.severiteDesCritiques ?? 0);
 
 /** Indice de Protectrice de `w` contre `attaque`, majorations comprises (`protectriceMajoree`), 0 si la qualité `cap` est
  *  absente. LDB 62 l.296 ; CRB 087 l.32-40 ; ADE II 04 l.393-394 */
@@ -520,7 +520,7 @@ function indiceDeProtectrice(w: QualityCarrier | undefined, cap: 'parryAP' | 'pa
   const base = qualites.find((r) => r.caps?.[cap]);
   return base ? qualites.reduce((n, { caps }) => {
     const m = caps?.protectriceMajoree;
-    return m && (m.contre === undefined || m.contre === attaque) ? n + m.valeur : n;
+    return m && (m.contre === undefined || m.contre === attaque) ? n + m.value : n;
   }, base.indice ?? 1) : 0;
 }
 

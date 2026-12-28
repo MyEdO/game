@@ -116,7 +116,7 @@ const statut = (tier: Echelon, standing: number) => ({ tier, standing });
 const sourceNeuve = (id: string, skill: string, tier: Echelon, standing: number, alterne?: true) =>
   ({ id, label: `Source ${id}`, tests: [{ skill: { id: skill } }], statut: statut(tier, standing), ...(alterne ? { alterne } : {}) });
 const niveau = (n: { cout: number; minimum: number; interet: number }) =>
-  ({ cout: { montant: { brass: n.cout }, payeur: 'heros' }, credit: { minimum: n.minimum, interet: n.interet }, source });
+  ({ price: { montant: { brass: n.cout }, payeur: 'heros' }, credit: { minimum: n.minimum, interet: n.interet }, source });
 const auHeros = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops } });
 const activite = (id: string, flow: object) => ({ type: 'activities', id, label: id, contexts: ['interlude'], source, temps: { activites: 1 }, flow });
 /** Les rangées de la table d'Événements d'Entreprise de fixture, au dé de leur rang : chacune les ops d'une rangée
@@ -135,11 +135,11 @@ const RANGEES_D_ENTREPRISE: readonly (readonly [string, object[], object?])[] = 
   ['renovation-de-fixture', [{ op: 'revenusInterdits', parLEntreprise: true, investisseurs: true }, { op: 'modDeGain', mod: 10 }]],
   ['rachat-de-fixture', [], { kind: 'choix', invite: 'Vendre ?', unanime: 'investisseurs', options: [{ id: 'oui', label: 'Oui', flow: auHeros({ op: 'entrepriseRachetee' }) }, { id: 'non', label: 'Non' }] }],
   ['expansion-de-fixture', [{ op: 'niveauProvisoire', pourLaProchaineAventure: 'jusquALaFin' }]],
-  ['penurie-de-fixture', [{ op: 'revenusInterdits', parLEntreprise: true, investisseurs: true }, { op: 'suiteDEvenement', rangee: 'approvisionnement-de-fixture', quand: 'interludeSuivant' }]],
-  ['gros-coup-de-fixture', [{ op: 'revenusDIntermede', pct: 50, parLEntreprise: true }, { op: 'revenusInterdits', parLEntreprise: true, uneFois: true }, { op: 'suiteDEvenement', rangee: 'oubli-de-fixture', quand: 'interludeSuivant', duTireur: true }]],
+  ['penurie-de-fixture', [{ op: 'revenusInterdits', parLEntreprise: true, investisseurs: true }, { op: 'suiteDEvenement', rangee: 'approvisionnement-de-fixture', moment: 'interludeSuivant' }]],
+  ['gros-coup-de-fixture', [{ op: 'revenusDIntermede', pct: 50, parLEntreprise: true }, { op: 'revenusInterdits', parLEntreprise: true, once: true }, { op: 'suiteDEvenement', rangee: 'oubli-de-fixture', moment: 'interludeSuivant', duTireur: true }]],
   ['admirateur-de-fixture', [{ op: 'suiteDEvenement', rangee: 'mecene-suite-de-fixture', apres: { id: EVENEMENTS } }]],
-  ['auditeurs-de-fixture', [], { kind: 'choix', invite: 'Payer ?', options: [{ id: 'oui', label: 'Oui', prix: { montant: { deLEntreprise: { base: 'cout', pct: 10 } }, payeur: 'heros' } }, { id: 'non', label: 'Non', flow: auHeros({ op: 'activitesDIntermede', delta: -1 }) }] }],
-  ['charite-de-fixture', [], { kind: 'choix', invite: 'Secourir ?', options: [{ id: 'oui', label: 'Oui', prix: { montant: { deLEntreprise: { base: 'interet', pct: 100 } }, payeur: 'heros' }, flow: auHeros({ op: 'penalitesDeStatutIgnorees', pourLaProchaineAventure: 'jusquALaFin' }) }, { id: 'non', label: 'Non' }] }],
+  ['auditeurs-de-fixture', [], { kind: 'choix', invite: 'Payer ?', options: [{ id: 'oui', label: 'Oui', price: { montant: { deLEntreprise: { base: 'cout', pct: 10 } }, payeur: 'heros' } }, { id: 'non', label: 'Non', flow: auHeros({ op: 'activitesDIntermede', delta: -1 }) }] }],
+  ['charite-de-fixture', [], { kind: 'choix', invite: 'Secourir ?', options: [{ id: 'oui', label: 'Oui', price: { montant: { deLEntreprise: { base: 'interet', pct: 100 } }, payeur: 'heros' }, flow: auHeros({ op: 'penalitesDeStatutIgnorees', pourLaProchaineAventure: 'jusquALaFin' }) }, { id: 'non', label: 'Non' }] }],
   ['maitre-absent-de-fixture', [{ op: 'sourceInventee', deNiveauSuivant: true, jusqua: 'cloture' }]],
   ['tournoi-de-fixture', [{ op: 'sourceInventee', source: { id: S_TOURNOI, label: 'Tournoi de fixture', tests: [{ skill: { id: 'corps-a-corps', spec: 'cavalerie' } }], statut: statut('or', 2) }, jusqua: 'aventure' }]],
   ['client-exigeant-de-fixture', [], { kind: 'si', condition: { kind: 'not', of: { kind: 'devoirDIntermede' } }, alors: { kind: 'choix', invite: 'Accepter ?', options: [{ id: 'oui', label: 'Oui', flow: auHeros({ op: 'revenusObliges', toutes: true }, { op: 'activiteOfferte', activites: ['revenus', 'revenus-5e'] }) }, { id: 'non', label: 'Non' }] } }],
@@ -151,7 +151,7 @@ const RANGEES_D_ENTREPRISE: readonly (readonly [string, object[], object?])[] = 
 const SUITES_D_ENTREPRISE = [
   { id: 'approvisionnement-de-fixture', ops: [], consequence: { kind: 'choix', invite: 'Trouvé ?', options: [{ id: 'oui', label: 'Oui', flow: auHeros({ op: 'revenusDIntermede', pct: 100, parLEntreprise: true, investisseurs: true }) }, { id: 'non', label: 'Non' }] } },
   { id: 'oubli-de-fixture', ops: [{ op: 'revenusInterdits', parLEntreprise: true }] },
-  { id: 'mecene-suite-de-fixture', ops: [{ op: 'tirageCommun', table: { id: MECENE }, cible: 'heros' }] },
+  { id: 'mecene-suite-de-fixture', ops: [{ op: 'tirageCommun', table: { id: MECENE }, target: 'heros' }] },
 ];
 /** Le dé de la rangée `id` de la table de fixture. */
 const rangee = (id: string) => RANGEES_D_ENTREPRISE.findIndex(([x]) => x === id) + 1;
@@ -165,7 +165,7 @@ const LIVRE = {
     { id: TAVERNE, type: 'lieux-services', label: 'Taverne de fixture' },
     {
       id: RAVITAILLEUSE, type: 'lieux-services', label: 'Entreprise ravitailleuse de fixture', creanciers: [PRETEUR], hebergement: true,
-      niveaux: [{ ...niveau(N1), apporte: { ravitaillement: 1, rest: { quality: 'normale' } } }, { ...niveau(N2), apporte: { ravitaillement: 2, rest: { quality: 'grande' } } }],
+      niveaux: [{ ...niveau(N1), apporte: { ravitaillement: 1, rest: { qualiteDuRepos: 'normale' } } }, { ...niveau(N2), apporte: { ravitaillement: 2, rest: { qualiteDuRepos: 'grande' } } }],
     },
     {
       id: SOURCEE, type: 'lieux-services', label: 'Entreprise à Sources de fixture', creanciers: [PRETEUR], niveaux: [
@@ -176,8 +176,8 @@ const LIVRE = {
   ],
   'careers.json': [{ id: RENTIER, type: 'careers', label: 'Rentier de fixture', desc: 'Carrière de fixture.', class: { id: 'citadins' }, source }],
   'careerLevels.json': ([[1, 'bronze', 1], [2, 'or', 3]] as const).map(([level, tier, standing]) => ({
-    id: `${RENTIER}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source, career: { id: RENTIER }, level,
-    skills: [{ id: 'ragot' }], talents: [], characteristics: ['sociabilite'], status: { tier, standing }, trappings: [], ...(level === 1 ? { gain: { id: 'ragot' } } : {}),
+    id: `${RENTIER}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source, carriere: { id: RENTIER }, niveau: level,
+    skills: [{ id: 'ragot' }], talents: [], characteristics: ['sociabilite'], statut: { tier, standing }, trappings: [], ...(level === 1 ? { gain: { id: 'ragot' } } : {}),
   })),
   'activities.json': [
     activite(FONDER, { kind: 'effet', effet: { type: 'batir', sortes: [ENTREPRISE, BANDE, SOURCEE, RAVITAILLEUSE] } }),
@@ -187,8 +187,8 @@ const LIVRE = {
   ],
   'tables.json': [{
     id: EVENEMENTS, type: 'tables', kind: 'tiree', label: 'Événements d’Entreprise de fixture', source, die: { n: 1, sides: RANGEES_D_ENTREPRISE.length },
-    enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
-    auChoix: { tables: ['tableau-des-evenements', 'evenements-de-personnage'], quand: { kind: 'gereUneEntreprise' } },
+    stake: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
+    auChoix: { tables: ['tableau-des-evenements', 'evenements-de-personnage'], when: { kind: 'gereUneEntreprise' } },
     entries: RANGEES_D_ENTREPRISE.map(([id, ops, consequence], i) => ({ id, min: i + 1, max: i + 1, label: id, ops, ...(consequence ? { consequence } : {}) })),
   }, {
     id: SUITES, type: 'tables', kind: 'parValeur', label: 'Suites de fixture', source,
@@ -198,7 +198,7 @@ const LIVRE = {
     entries: [
       { id: 'mecene-perdu-de-fixture', min: 1, max: 2, label: 'Perdu', ops: [{ op: 'suiteLevee', rangee: 'mecene-suite-de-fixture' }] },
       { id: 'mecene-attentif-de-fixture', min: 3, max: 7, label: 'Attentif', ops: [] },
-      { id: 'mecene-genereux-de-fixture', min: 8, max: 10, label: 'Généreux', ops: [{ op: 'revenusDIntermede', pct: 100, parLEntreprise: true, investisseurs: true, pourLaProchaineAventure: 'jusquALaFin' }, { op: 'faveurAcquise', level: 'mineure', sens: 'due' }] },
+      { id: 'mecene-genereux-de-fixture', min: 8, max: 10, label: 'Généreux', ops: [{ op: 'revenusDIntermede', pct: 100, parLEntreprise: true, investisseurs: true, pourLaProchaineAventure: 'jusquALaFin' }, { op: 'faveurAcquise', niveau: 'mineure', sens: 'due' }] },
     ],
   }],
 } as never; // ids de fixture hors de l'index des ids (`catalogueAvec`)
@@ -214,9 +214,9 @@ const auPorteur = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', 
 const palier = (id: string, min: number, max: number | null, sanction: object, level: string) => ({
   id, min, max, label: id, ops: [],
   consequence: {
-    kind: 'si', condition: { kind: 'regle', regle: { id: CHOIX_DU_CREANCIER }, valeur: 'faveur' },
-    alors: auPorteur({ op: 'faveurAuCreancier', level }),
-    sinon: { kind: 'choix', invite: id, options: [{ id: 'oui', label: 'Oui', flow: auPorteur(sanction) }, { id: 'non', label: 'Non', flow: auPorteur({ op: 'faveurAuCreancier', level }) }] },
+    kind: 'si', condition: { kind: 'regle', rule: { id: CHOIX_DU_CREANCIER }, value: 'faveur' },
+    alors: auPorteur({ op: 'faveurAuCreancier', niveau: level }),
+    sinon: { kind: 'choix', invite: id, options: [{ id: 'oui', label: 'Oui', flow: auPorteur(sanction) }, { id: 'non', label: 'Non', flow: auPorteur({ op: 'faveurAuCreancier', niveau: level }) }] },
   },
 });
 const PALIERS = [
@@ -280,7 +280,7 @@ function rouvrir(banc: Banc): void {
 /** Le choix d'un palier tranché `cle` (`oui` : la sanction ; `non` : la Faveur). */
 const auPalier = (cle: 'oui' | 'non'): ChoisitCle => (e) => (e.kind === 'choixDeFlux' ? cle : undefined);
 /** Les Faveurs de la partie : qui la doit, son niveau, à qui. */
-const faveurs = (banc: Banc) => banc.getState().favors.map((f) => [f.heroId, f.level, f.owedTo]);
+const faveurs = (banc: Banc) => banc.getState().favors.map((f) => [f.heroId, f.niveau, f.owedTo]);
 const bourse = (banc: Banc, id: string) => toBrass(bourseOf(banc.getState().party.find((h) => h.id === id)!));
 /** Ce que la compagnie du groupe paie, en sous, pour `jours` jours de repos de clôture sans la règle `argent-a-gaspiller`.
  *  LDB 57 l.36 ; MyEdO/game#7129 */
@@ -1041,7 +1041,7 @@ describe('les Événements des sortes et leurs suites (ADE3 10-19)', () => {
     clore(banc);
     const ensuite = de(tirer(banc, {}), 'suiteDEvenement').length;
     expect([gardee, ordre.slice(1).every((n, i) => n > ordre[i]), de(etapes, 'suiteDEvenement').map((e) => e.actorId), posee, ensuite]).toEqual([
-      [{ rangee: 'approvisionnement-de-fixture', heroId: MENEUR, quand: 'interludeSuivant' }], true, [MENEUR],
+      [{ rangee: 'approvisionnement-de-fixture', heroId: MENEUR, moment: 'interludeSuivant' }], true, [MENEUR],
       [['revenusDIntermede', 'approvisionnement-de-fixture', 'cloture']], 0,
     ]);
   });

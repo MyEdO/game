@@ -70,12 +70,12 @@ describe('#2968 L07 — Groupe d’objet et munition désignés par `ref(type)`'
     expect(messages(schemaEngins, avec(baliste, 'munitions', ['dague']))).toContain('« dague » est hors de la sous-liste « ammunition » du catalogue des objets');
   });
 
-  describe('merchants.json › category.subTypes : liste de Groupes (`refs`)', () => {
+  describe('merchants.json › categorie.subTypes : liste de Groupes (`refs`)', () => {
     const marchands: readonly Entree[] = merchantsJson;
-    const porteuse = marchands.findIndex((m) => champsDe(m.category).subTypes !== undefined);
+    const porteuse = marchands.findIndex((m) => champsDe(m.categorie).subTypes !== undefined);
     const avecGroupes = (subTypes: unknown): Entree[] => {
       const copie = marchands.map((m) => structuredClone(m));
-      copie[porteuse] = { ...copie[porteuse], category: { subTypes } };
+      copie[porteuse] = { ...copie[porteuse], categorie: { subTypes } };
       return copie;
     };
 

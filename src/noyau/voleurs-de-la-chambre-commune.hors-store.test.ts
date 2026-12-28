@@ -156,7 +156,7 @@ describe('plusieurs dormeurs : le dé désigne parmi eux seuls (TAV 22 l.15)', (
 describe('le Test de la nuit se joue avant ce qui la suit', () => {
   it('deux nuits, héros indemne : le Test de la nuit 1 avant toute étape de la nuit 2', () => {
     const b = banc([heros('h1', 5000)]);
-    regler(b, { h1: 'commune' }, { days: 2 });
+    regler(b, { h1: 'commune' }, { jours: 2 });
     const depart = dayIndex(b.getState().gameTime);
     expect(jouerLaNuit(b).map((v) => [v.kind, v.jour - depart])).toEqual([['tableDuRepos', 1], ['testOppose', 1], ['tableDuRepos', 2], ['testOppose', 2]]);
     expect(bourses(b)).toEqual([5000 - 2 * LIT - 2 * 60]);

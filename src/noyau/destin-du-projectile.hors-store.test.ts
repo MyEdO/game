@@ -40,7 +40,7 @@ const PROJECTILE = sortDeTest('projectile-du-destin', { label: 'Projectile du de
 /** Projectile de fixture qui rebondit (op `chain`, LDB 47 l.340). */
 const CHAINE = sortDeTest('chaine-du-destin', {
   label: 'Chaîne du destin', missile: true, damage: 8,
-  effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', si: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, dansLaPortee: true, maxBounces: 3, hopMeters: 3 }] } }] },
+  effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', when: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, dansLaPortee: true, maxBounces: 3, hopM: 3 }] } }] },
 } as Partial<SpellData>) as SpellData;
 
 /** Projectile de fixture dont l'effet impose un Test à sa cible. */
@@ -53,7 +53,7 @@ const ETOURDISSANT = sortDeTest('etourdissant-du-destin', {
 /** Projectile de fixture dont l'effet expose sa cible à la Corruption. */
 const CORRUPTEUR = sortDeTest('corrupteur-du-destin', {
   label: 'Projectile corrupteur', missile: true, damage: 0,
-  effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] } }] },
+  effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }] } }] },
 } as Partial<SpellData>) as SpellData;
 
 const INCANTATION: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false };
@@ -194,14 +194,14 @@ describe('cœur 4e : LDB 17 l.29-32', () => {
     const { banc, mage } = combat('4e', [heros('h1', 3, { armour: { tete: 9, brasG: 9, brasD: 9, corps: 9, jambeG: 9, jambeD: 9 } })]);
     const h = vivant(banc, 'h1');
     lancer(banc, mage, [h], CORRUPTEUR);
-    expect(corruptionsDues(banc.getState()).map((d) => d.level), 'chemin : l’Exposition du premier Projectile due').toEqual(['mineure']);
+    expect(corruptionsDues(banc.getState()).map((d) => d.niveau), 'chemin : l’Exposition du premier Projectile due').toEqual(['mineure']);
     h.wounds.current = 12;
     lancer(banc, mage, [h], { ...CORRUPTEUR, damage: 40 });
     while (banc.getState().pendingCascade && !banc.getState().pendingFateSave) avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100), () => 'subir');
     expect(banc.getState().pendingFateSave, 'chemin : la mort du second').toMatchObject({ source: 'hit' });
     expect(effetsEnAttente(banc), 'chemin : celle du second attend').toContain('projectile');
     banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
-    expect(corruptionsDues(banc.getState()).map((d) => d.level)).toEqual(['mineure']);
+    expect(corruptionsDues(banc.getState()).map((d) => d.niveau)).toEqual(['mineure']);
   });
 
   it('deux héros qui tombent dans la même résolution ont chacun leur fenêtre, sans écrasement', () => {

@@ -38,10 +38,10 @@ const manoeuvre = (id: string, plus: object) => ({
 });
 const FLOT = { kind: 'vomi', activation: 'action', stat: 'capacite-de-tir', difficulty: 'facile', defense: 'esquive', range: { plus: 2 }, effects: SONNE };
 const MANOEUVRES = {
-  soi: manoeuvre('elan-de-test', { mouvement: 'entier' }),
-  melee: manoeuvre('ruade-de-test', { kind: 'morsure', ciblage: 'melee', damage: { plus: 2 }, effects: [], mouvement: 'entier' }),
-  zone: manoeuvre('jet-de-test', { ...FLOT, ciblage: 'zone', range: { plus: 20 }, blast: { plus: 2 }, mouvement: 'entier' }),
-  autour: manoeuvre('flot-de-test', { ...FLOT, ciblage: 'toutAutour', mouvement: 'entier', delaiHeures: 12 }),
+  soi: manoeuvre('elan-de-test', { movement: 'entier' }),
+  melee: manoeuvre('ruade-de-test', { kind: 'morsure', ciblage: 'melee', damage: { plus: 2 }, effects: [], movement: 'entier' }),
+  zone: manoeuvre('jet-de-test', { ...FLOT, ciblage: 'zone', range: { plus: 20 }, blast: { plus: 2 }, movement: 'entier' }),
+  autour: manoeuvre('flot-de-test', { ...FLOT, ciblage: 'toutAutour', movement: 'entier', delaiHeures: 12 }),
   engagee: manoeuvre('hargne-de-test', { ouverte: { kind: 'engaged', auDebutDuTour: true } }),
 };
 poserLeDataset('maneuvers', (livre) => [...livre, ...Object.values(MANOEUVRES)] as never);
@@ -298,7 +298,7 @@ describe('ce que le schéma refuse', () => {
     ['un sujet que le tour ne pose pas', { ouverte: { kind: 'always' }, ...variante({ ouverte: { kind: 'timeOfDay', phase: 'nuit' } }) }, ['variants.0.ouverte.kind']],
     ['un délai nul', { delaiHeures: 0 }, ['delaiHeures']],
     ['une variante qui étend à tous un Test de l’auteur', { kind: 'technique', ciblage: 'melee', effects: jete, ...variante({ ciblage: 'toutAutour' }) }, ['variants.0.ciblage']],
-    ['la même à une seule cible', { kind: 'technique', ciblage: 'melee', effects: jete, ...variante({ mouvement: 'entier' }) }, []],
+    ['la même à une seule cible', { kind: 'technique', ciblage: 'melee', effects: jete, ...variante({ movement: 'entier' }) }, []],
   ])('%s', (_nom, plus, refus) => {
     expect(juger(manoeuvre('x', plus))).toEqual(refus);
   });

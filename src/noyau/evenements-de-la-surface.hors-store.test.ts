@@ -255,7 +255,7 @@ describe('événements du noyau — lus par la seule surface', () => {
     const party = groupeDeScenario(idsDeTest, 'soldat', 'chasseur');
     const perHero = Object.fromEntries(party.map((h) => [h.id, { left: 3, revenueBrass: 0 }]));
     const prepa = surUnBancHorsTest((banc) => {
-      banc.setState({ party, interlude: { weeks: 3, phase: 'activities', perHero } as never });
+      banc.setState({ party, interlude: { semaines: 3, phase: 'activities', perHero } as never });
       banc.getState().amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3 });
       banc.getState().menerLActionDeBataille(party[0].id, 'reperage');
       return banc.getState();
@@ -338,7 +338,7 @@ describe('événements du noyau — lus par la seule surface', () => {
     const party = groupeDeScenario(idsDeTest, 'soldat', 'chasseur');
     const perHero = Object.fromEntries(party.map((h) => [h.id, { left: 3, revenueBrass: 0 }]));
     const garde = surUnBancHorsTest((banc) => {
-      banc.setState({ party, interlude: { weeks: 3, phase: 'activities', perHero } as never });
+      banc.setState({ party, interlude: { semaines: 3, phase: 'activities', perHero } as never });
       banc.getState().amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3, situations: [['tenez-votre-position']] });
       banc.getState().engagerLaBataille();
       return banc.getState();

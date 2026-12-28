@@ -166,9 +166,9 @@ export function survivreParLeDestin(
   delete c.thirst?.joursAvantMort;
   a.push(entreeDeFait(c, sacrifice));
   if (survie) {
-    const rendu = survie.valeur - caracDeProfil(c, survie.caracteristique, cat);
-    c.characteristics[survie.caracteristique] += rendu;
-    solderLesPertes(c, survie.caracteristique, rendu);
+    const rendu = survie.value - caracDeProfil(c, survie.characteristic, cat);
+    c.characteristics[survie.characteristic] += rendu;
+    solderLesPertes(c, survie.characteristic, rendu);
     viderLesBlessures(c, auteur, a, cat, undefined, survie.blessures);
     applyZeroWounds(c, auteur, a, cat);
     return true;

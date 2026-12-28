@@ -60,7 +60,7 @@ import { type Applique } from '../engine/faits';
 function bandEntry(step: CascadeStep): string {
   const m = step.meta ?? {};
   const origine = m.source && `${m.source.kind}:${m.source.id}`;
-  return [m.diseaseName ?? origine, m.symptomId, m.kind, m.wave].map((v) => (v === undefined ? '' : String(v))).join('|');
+  return [m.diseaseName ?? origine, m.symptom, m.kind, m.wave].map((v) => (v === undefined ? '' : String(v))).join('|');
 }
 
 /** Les étapes dont l'issue tient une maladie, ou la fin d'un symptôme, en suspens : elles se jouent même au porteur qui attend
@@ -294,7 +294,7 @@ export function exposureWaveBand(
       continue;
     }
     const manquantes = equipement
-      ? equipement.capacites.filter((c) => !hasCapability(h, c, cat)).length + (equipement.abri && !etape?.abri ? 1 : 0) : 0;
+      ? equipement.capabilities.filter((c) => !hasCapability(h, c, cat)).length + (equipement.abri && !etape?.abri ? 1 : 0) : 0;
     if (equipement?.dispenseSiComplet && !manquantes) continue;
     // CRB 085 l.34 ; CRB 037 l.59
     const surcharge = volet === 'chaleur' && encumbrancePenalties(h, cat).tier > 0 ? ligneDeRegle('encombrement', 'resister-a-l-extenue', undefined, cat) : null;

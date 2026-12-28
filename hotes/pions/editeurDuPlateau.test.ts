@@ -17,7 +17,7 @@ import { pointer, poserLePointeurDeJsdom } from './editeurDuPlateau.testkit';
 /** La fiche de personnage que la suite déclare. */
 const FICHE = 'fiche-de-l-editeur-du-plateau';
 const fiche: NonNullable<LivreDeTest['creatures.json']>[number] = {
-  id: FICHE, type: 'creatures', label: FICHE, source: { book: 'LDB', page: 1 }, title: null, folder: null,
+  id: FICHE, type: 'creatures', label: FICHE, source: { book: 'LDB', page: 1 }, titre: null, folder: null,
   char: { B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' },
 };
 /** Le seul décor du catalogue de la suite : une boîte. */

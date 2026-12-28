@@ -133,7 +133,7 @@ function ouvrirLaBaliste() {
   const { H: [H, servant], E: [E] } = combatReduit(banc, testScene(), [{ ...heroDuDuel(), ...servir }, { ...heroDuDuel(), id: 'servant', label: 'Servant', ...servir }], 1);
   E.pos = { x: H.pos!.x + 8, y: H.pos!.y };
   E.wounds = blessuresDeBase(200);
-  const poste = hydratePoste({ engin: { id: 'serre-d-aigle' }, ammo: { 'carreau-de-baliste': 8 } }, 'baliste-de-test');
+  const poste = hydratePoste({ engin: { id: 'serre-d-aigle' }, munitions: { 'carreau-de-baliste': 8 } }, 'baliste-de-test');
   poste.crewIds = [H.id, servant.id];
   poste.item.loaded = true;
   H.mannedPoste = poste;

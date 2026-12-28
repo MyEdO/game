@@ -253,7 +253,7 @@ function sceneDuKraken(): Scene {
 }
 const combatPeril: WorldMap = {
   ...carteDeMer,
-  routes: [{ ...carteDeMer.routes[0], perils: [{ label: 'Kraken', chancePct: 100, effects: [{ type: 'transition', scene: { id: 'kraken' } }] }] }],
+  routes: [{ ...carteDeMer.routes[0], perils: [{ label: 'Kraken', chance: 100, effects: [{ type: 'transition', scene: { id: 'kraken' } }] }] }],
 };
 
 function freshState() {
@@ -271,7 +271,7 @@ function freshState() {
     suspendedCascades: [],
     gameTime: 8 * 60, // 08:00 jour 0
     lastUpkeepDay: 0,
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }] },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 15 }] },
     journal: [],
   } as never);
 }
@@ -289,7 +289,7 @@ function cataloguesDuJour() {
     const axe = (id: string, label: string) => ({ id, label: `${label} ${version}`, source });
     const cat = catalogueDeTest({
       ...livreDe(origine),
-      'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Météo de test', abbr: 'TEST', language: 'VF', folder: null }],
+      'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Météo de test', abbr: 'TEST', langue: 'VF', folder: null }],
       'sea-weather.json': {
         ...meteo, source,
         table: { die: { n: 1, sides: 10 }, entries: [
@@ -632,7 +632,7 @@ describe('Test d’équipage par CASCADE — seuil de succès injecté par le fl
 
   /** Le navire de campagne `vehicleId` à `mousses` inscrits et 3 héros à bord prend la mer : l'étape de Progression du jour. */
   function progressionAvec(vehicleId: string, mousses: number): CascadeStep {
-    set({ vessel: { ...get().vessel!, vehicleId, crew: [{ roleId: 'mousse', count: mousses }] } });
+    set({ vessel: { ...get().vessel!, vehicleId, crew: [{ role: 'mousse', count: mousses }] } });
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
     return garanti(driveToCrewStep('equipage-progression'), vehicleId, 'étape de Progression');
   }
@@ -1113,7 +1113,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
     const s = journeeInfestee('infestation-de-rats-geants', (cible) => cible + 10, 9);
     const [etape, ...autres] = etapesDAttaques(s);
     expect(autres).toEqual([]);
-    expect(etape).toMatchObject({ worldOwner: true, meta: { posteDuMembre: { roleId: 'mousse' } } });
+    expect(etape).toMatchObject({ worldOwner: true, meta: { posteDuMembre: { role: 'mousse' } } });
     expect(etape.actorId).toBeUndefined();
     expect(draineCascade(get, 40, (e) => (e.kind === 'nombreDAttaquesSubies' ? 1 : undefined))).toContain('nombreDAttaquesSubies');
     expect(get().journal).toContainEqual(expect.objectContaining({
@@ -1165,7 +1165,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
       suspendedCascades: [],
       gameTime: 8 * 60,
       lastUpkeepDay: 0,
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }], meteosImposees: [{ label: 'Visibilité du banc', jusqua: 8 * 60 + 30 * MINUTES_PER_DAY, meteo: { precipitations: { id: 'aucune' }, temperature: { id: 'mediane' }, visibilite: { id: visibilite }, vent: { id: 'brise-fraiche' } } }] },
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 15 }], meteosImposees: [{ label: 'Visibilité du banc', jusqua: 8 * 60 + 30 * MINUTES_PER_DAY, meteo: { precipitations: { id: 'aucune' }, temperature: { id: 'mediane' }, visibilite: { id: visibilite }, vent: { id: 'brise-fraiche' } } }] },
       journal: [],
     } as never);
   }
@@ -1357,7 +1357,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     const source = { book: 'livre-vent-de-test', page: 1 };
     const catalogueDuVent = (a: boolean) => catalogueDeTest({
       ...livreDe(origine),
-      'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Vent de test', abbr: 'TEST', language: 'VF', folder: null }],
+      'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Vent de test', abbr: 'TEST', langue: 'VF', folder: null }],
       'sea-weather.json': {
         ...meteo, source,
         vents: meteo.vents.map((vent) => vent.id === 'legere-brise'
@@ -1480,7 +1480,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     const reperes = orientationOutcome(-10, false, cat);
     expect(reperes.outcome).toBe('derive-majeure');
     const quartDeTour = findTableEntry(rangeesDuChangementDeCap(cat), 8 + reperes.courseChangeBonus);
-    expect(quartDeTour.outcome).toBe('quart-de-tour');
+    expect(quartDeTour.issue).toBe('quart-de-tour');
     const navigation = { category: 'seaNavigation', id: 'seaNavigation' } as const;
     expect(sortie.applique).toEqual([
       entreeDeDonnee(navigation, { nature: 'reperes', dr: -10, repere: dataLabel(reperes.desc) }),
@@ -1499,7 +1499,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     const derive: CascadeStep = { id: 'equipage-orientation', kind: 'equipage-orientation', label: fixtureText('equipage-orientation'), result: { roll: 99, target: 40, sl: drFixe(-6), success: verdictFixe(false) } };
     const sortie = appliquerEnChaine(get, set, derive, desEnSuite([10]));
     const demiTour = findTableEntry(rangeesDuChangementDeCap(get().catalogue), 12);
-    expect(demiTour.outcome).toBe('demi-tour');
+    expect(demiTour.issue).toBe('demi-tour');
     expect(sortie.applique).toContainEqual(entreeDeDonnee({ category: 'seaNavigation', id: 'seaNavigation' }, { nature: 'changementDeCap', rangee: dataLabel(demiTour.desc) }));
     const journees: TravelRecapDay[] = [];
     banc.subscribe((s, p) => {
@@ -1520,7 +1520,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     const derive: CascadeStep = { id: 'equipage-orientation', kind: 'equipage-orientation', label: fixtureText('equipage-orientation'), result: { roll: 99, target: 40, sl: drFixe(-6), success: verdictFixe(false) } };
     const sortie = appliquerEnChaine(get, set, derive, desEnSuite([10]));
     const demiTour = findTableEntry(rangeesDuChangementDeCap(get().catalogue), 12);
-    expect(demiTour.outcome).toBe('demi-tour');
+    expect(demiTour.issue).toBe('demi-tour');
     expect(sortie.applique).toContainEqual(entreeDeDonnee({ category: 'seaNavigation', id: 'seaNavigation' }, { nature: 'changementDeCap', rangee: dataLabel(demiTour.desc) }));
     expect(get().travelPlan!.sea!.milesToday).toBe(-30);
   });
@@ -1825,10 +1825,10 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     set({
       party: troisHeros(), battle: null, travelPlan: null, travelRecap: null,
       pendingRest: null, pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0,
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }] }, journal: [],
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 15 }] }, journal: [],
     } as never);
     get().chargerLeProjet({ scenes: [portScene('port-a', 'Port A'), portScene('port-b', 'Port B'), scene], entryId: 'port-a', worldMap, projet: null });
-    set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }] } } as never); // lancerLaScene remet le vessel de campagne — repose-le
+    set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 15 }] } } as never); // lancerLaScene remet le vessel de campagne — repose-le
   }
 
   /** Deux coques séparées de `ecartEnCases` cases de bord à bord, la première en x = 1. */
@@ -1898,14 +1898,14 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
   });
 
   it('le repérage lit la coque hostile et la désignée dans le catalogue du voyage', () => {
-    const ship = { crew: 1, lengthM: 6, capacity: 1, traits: [] };
+    const ship = { crew: 1, longueurM: 6, capacity: 1, traits: [] };
     const propulsions = [{ propulsion: { id: 'avirons' as const }, m: 2, crew: 1 }];
     const hostile = { ...vehiculeDuLivreDeTest('hostile-du-reperage'), manoeuvre: 0, ship, propulsions };
     const repli = { ...vehiculeDuLivreDeTest('allie-du-reperage'), manoeuvre: 0, ship, propulsions };
     const designee = vehiculeDuLivreDeTest('cogue');
     const origine = get().catalogue;
     const catA = catalogueDeTest({
-      'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du repérage', abbr: 'VIG', language: 'VF', folder: null }],
+      'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du repérage', abbr: 'VIG', langue: 'VF', folder: null }],
       'vehicles.json': [hostile, repli, { ...designee, ship, propulsions }],
       'propulsions.json': origine['propulsions.json'],
       'voies-de-deplacement.json': origine['voies-de-deplacement.json'],
@@ -2298,7 +2298,7 @@ describe('Périls d’AUTEUR lus au fil des jours en mer — C.22 (route.perils)
   it('un `route.perils` à 100 % se déclenche CHAQUE jour de mer (patron terrestre), en plus de l’ambush ANCRÉE', () => {
     const perilMap: WorldMap = {
       ...carteDeMer,
-      routes: [{ ...carteDeMer.routes[0], perils: [{ label: 'Récif affleurant', chancePct: 100, effects: [{ type: 'journal', desc: 'La coque frôle un récif.' }] }] }],
+      routes: [{ ...carteDeMer.routes[0], perils: [{ label: 'Récif affleurant', chance: 100, effects: [{ type: 'journal', desc: 'La coque frôle un récif.' }] }] }],
     };
     set({ worldMap: perilMap } as never);
     get().partirEnVoyage('r1', 'mer');
@@ -2315,7 +2315,7 @@ describe('Périls d’AUTEUR lus au fil des jours en mer — C.22 (route.perils)
     const ilot = emptyScene('scene-test', 10, 10); ilot.id = 'ilot'; ilot.label = 'Îlot';
     const perilDeTransition: WorldMap = {
       ...carteDeMer,
-      routes: [{ ...carteDeMer.routes[0], perils: [{ label: 'Îlot en vue', chancePct: 100, effects: [{ type: 'transition', scene: { id: 'ilot' } }] }] }],
+      routes: [{ ...carteDeMer.routes[0], perils: [{ label: 'Îlot en vue', chance: 100, effects: [{ type: 'transition', scene: { id: 'ilot' } }] }] }],
     };
     get().chargerLeProjet({ scenes: [port, ilot], entryId: 'port-a', worldMap: perilDeTransition, projet: null });
     set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() }, journal: [] } as never); // lancerLaScene remet le vessel de campagne — repose-le
@@ -2955,10 +2955,10 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
     set({
       party: troisHeros(), battle: null, travelPlan: null, travelRecap: null,
       pendingRest: null, pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0,
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }] }, journal: [],
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 15 }] }, journal: [],
     } as never);
     get().chargerLeProjet({ scenes: [portScene('port-a', 'Port A'), portScene('port-b', 'Port B'), abordageScene()], entryId: 'port-a', worldMap: abordageMap, projet: null });
-    set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }] } } as never);
+    set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 15 }] } } as never);
   });
 
   it('l’abordage ancré INTERROMPT le voyage rapide (cascade `purpose:test` suspendue) ; après le combat, la traversée se finit en rapide', () => {
@@ -3251,7 +3251,7 @@ describe('Événement de bord RACONTÉ → carte-parchemin (#371 LOT 4, non couv
     const ancien = { ...get().vessel!, uid: 'navire-initial', daysToEvent: 1 };
     const route = {
       ...carteDeMer.routes[0],
-      perils: [{ label: 'Un nouveau navire', chancePct: 100, effects: [{ type: 'setVessel' as const, navire: { id: 'cogue' } }] }],
+      perils: [{ label: 'Un nouveau navire', chance: 100, effects: [{ type: 'setVessel' as const, navire: { id: 'cogue' } }] }],
     };
     set({ worldMap: { ...carteDeMer, routes: [route] }, vessel: ancien });
     get().partirEnVoyage(route.id, 'mer', { cadence: 'jourParJour' });
@@ -3831,7 +3831,7 @@ describe('Mal de mer — #460 (MDG 14 l.211-222, câblage jamais branché, cycle
     b.diseases = [];
     applierDe('mer-mal-de-mer')!(get, set, bandeMalDeMer([{ id: a.id, success: verdictFixe(false) }, { id: b.id, success: verdictFixe(true) }], diseaseId), a, { steps: [], index: 0 });
     const [heros, voisin] = [a.id, b.id].map((id) => get().party.find((h) => h.id === id)!);
-    expect(heros.diseases?.map((d) => [d.id, d.symptoms.map((s) => s.symptomId).sort()])).toEqual([[diseaseId, ['malaise', 'nausee']]]);
+    expect(heros.diseases?.map((d) => [d.id, d.symptoms.map((s) => s.symptom).sort()])).toEqual([[diseaseId, ['malaise', 'nausee']]]);
     expect(voisin.diseases ?? [], 'la réussite ne contracte rien').toHaveLength(0);
   });
 
@@ -4216,7 +4216,7 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 13 l.47
     const cat = get().catalogue;
     banc.recomposer(catalogueDeTest({
       ...livreDe(cat),
-      'vehicles.json': cat['vehicles.json'].map((v) => (v.id === get().vessel!.vehicleId ? { ...v, ship: { ...v.ship!, lengthM: longueur } } : v)),
+      'vehicles.json': cat['vehicles.json'].map((v) => (v.id === get().vessel!.vehicleId ? { ...v, ship: { ...v.ship!, longueurM: longueur } } : v)),
     }));
     avecLePeril('debris-marins', (h) => ({ ...h, entangleChancePct: 100 }));
     expect(shipSizeOfLength(longueur, get().catalogue)).toBe(taille);
@@ -4602,7 +4602,7 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
     const meteo = origine['weather.json'];
     const sousExposition = (second: boolean) => catalogueDeTest({
       ...livreDe(origine),
-      'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Exposition de test', abbr: 'TEST', language: 'VF', folder: null }],
+      'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Exposition de test', abbr: 'TEST', langue: 'VF', folder: null }],
       'propulsions.json': origine['propulsions.json'].map((p) => (p.id === 'voile' ? { ...p, periodeDeTravail: second ? 4 : 8, source } : p)),
       'weather.json': { ...meteo, temperatures: meteo.temperatures.map((temp) => temp.id === 'chaude'
         ? { ...temp, label: second ? 'Chaleur témoin' : 'Chaude', testEveryHours: 2, difficulty: 'intermediaire' as const, source } : temp) },
@@ -5248,13 +5248,13 @@ describe('Salissures — Test de Résistance hebdomadaire du vaisseau par la por
     const st = jusquAuxSalissures(96);
     expect(st, 'le navire teste sans porteur de groupe').toBeTruthy();
     draineCascade(get);
-    expect(get().vessel!.fouling).toEqual({ level: 1, lastTestDay: 11 });
+    expect(get().vessel!.fouling).toEqual({ niveau: 1, lastTestDay: 11 });
   });
 
   it('échec → +1 niveau, semaine notée, le fait de jauge au fil de la journée, aucune entrée de procès-verbal', () => {
     jourDeMer();
     jusquAuxSalissures(96);
-    expect(get().vessel!.fouling).toEqual({ level: 1, lastTestDay: 11 });
+    expect(get().vessel!.fouling).toEqual({ niveau: 1, lastTestDay: 11 });
     const coque = get().travelPlan!.vehicle!;
     expect(ditDesSalissures()).toEqual([entreeDeFait(coque, { genre: 'jauge', cible: coque.id, camp: 'groupe', jauge: 'salissures', valeur: 1, total: 1 })]);
     expect(entreeSalissures()).toBeUndefined();
@@ -5263,16 +5263,16 @@ describe('Salissures — Test de Résistance hebdomadaire du vaisseau par la por
   it('réussite → niveau inchangé, semaine notée, la rangée du Test le dit seule', () => {
     jourDeMer();
     jusquAuxSalissures(5);
-    expect(get().vessel!.fouling).toEqual({ level: 0, lastTestDay: 11 });
+    expect(get().vessel!.fouling).toEqual({ niveau: 0, lastTestDay: 11 });
     expect(ditDesSalissures()).toEqual([]);
     expect(entreeSalissures()).toBeUndefined();
   });
 
   it('échec au niveau MAXIMUM → niveau inchangé, le sans-objet dit la borne, aucun fait de jauge', () => {
-    set({ vessel: { ...get().vessel!, fouling: { level: 5 } } });
+    set({ vessel: { ...get().vessel!, fouling: { niveau: 5 } } });
     jourDeMer();
     jusquAuxSalissures(96);
-    expect(get().vessel!.fouling).toEqual({ level: 5, lastTestDay: 11 });
+    expect(get().vessel!.fouling).toEqual({ niveau: 5, lastTestDay: 11 });
     expect(ditDesSalissures()).toEqual([entreeSansObjet(get().travelPlan!.vehicle!, { motif: 'salissuresAuPire', niveau: 5 })]);
   });
 
@@ -5285,7 +5285,7 @@ describe('Salissures — Test de Résistance hebdomadaire du vaisseau par la por
     const reprise = chargerLaSave(relecture).etat;
     set({ ...reprise, travelPlan: plan, pendingCascade: null });
     expect(jusquAuxSalissures(96)).toBeUndefined();
-    expect(get().vessel!.fouling).toEqual({ level: 1, lastTestDay: 11 });
+    expect(get().vessel!.fouling).toEqual({ niveau: 1, lastTestDay: 11 });
 
     for (const jour of [9, 15, 16]) {
       set({ pendingCascade: null, pendingRest: null });
@@ -5294,7 +5294,7 @@ describe('Salissures — Test de Résistance hebdomadaire du vaisseau par la por
       if (jour < 16) expect(test).toBeUndefined();
       else expect(test).toBeDefined();
     }
-    expect(get().vessel!.fouling).toEqual({ level: 2, lastTestDay: 19 });
+    expect(get().vessel!.fouling).toEqual({ niveau: 2, lastTestDay: 19 });
   });
 
   it('traversée commandée : la Salissure se résout sans fenêtre', () => {
@@ -5325,7 +5325,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   it('le péril d’auteur dont l’effet ouvre un Test parque le jour : sa clôture le reprend UNE fois, `daysAtSea` +1', () => {
     const perilMap: WorldMap = {
       ...carteDeMer,
-      routes: [{ ...carteDeMer.routes[0], perils: [{ label: 'Froid mordant', chancePct: 100, effects: [{ type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' }] }] }],
+      routes: [{ ...carteDeMer.routes[0], perils: [{ label: 'Froid mordant', chance: 100, effects: [{ type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' }] }] }],
     };
     set({ worldMap: perilMap } as never);
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), perilMap.routes[0], { cadence: 'jourParJour' })!;
@@ -5635,7 +5635,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       id, label, min: null, max: null, desc: 'Un albatros paraît.',
       consequence: {
         kind: 'test',
-        test: { skill: { id: 'priere' }, difficulty: 'complexe', gate: benediction },
+        test: { skill: { id: 'priere' }, difficulty: 'complexe', when: benediction },
         reussite: EMPTY_FLOW,
         echec: EMPTY_FLOW,
       },
@@ -5651,9 +5651,9 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       'maladies.json': [...catalogue['maladies.json'], {
         id: contagieuse, type: 'maladies', label: 'Infection', desc: 'Infection contagieuse.', source: { book: 'livre-de-base', page: 1 },
         contractDifficulty: 'accessible',
-        incubation: { dice: { n: 1, sides: 10 }, unit: 'days' },
-        duration: { dice: { n: 1, sides: 10 }, unit: 'days' },
-        symptoms: [{ symptomId: symptome }],
+        incubation: { dice: { n: 1, sides: 10 }, unite: 'days' },
+        duration: { dice: { n: 1, sides: 10 }, unite: 'days' },
+        symptoms: [{ symptom: symptome }],
       }],
     }));
 
@@ -5778,7 +5778,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     const NOMME = 'presage-divin-feu-bleu'; // sans Prêtre de Manann à bord : aucune conséquence (`sea-events.json`)
     const perilMap: WorldMap = {
       ...carteDeMer,
-      routes: [{ ...carteDeMer.routes[0], perils: [{ label: 'Froid mordant', chancePct: 100, effects: [{ type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' }] }] }],
+      routes: [{ ...carteDeMer.routes[0], perils: [{ label: 'Froid mordant', chance: 100, effects: [{ type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' }] }] }],
     };
     set({ worldMap: perilMap } as never);
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), perilMap.routes[0], { cadence: 'jourParJour' })!;
@@ -5853,7 +5853,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   describe('péril d’AUTEUR en traversée COMMANDÉE : ce que son effet ouvre passe avant le reste du jour', () => {
     const MALADIE = 'blessure-purulente';
     const perilMap = (effects: NonNullable<WorldMap['routes'][number]['perils']>[number]['effects']): WorldMap => ({
-      ...carteDeMer, routes: [{ ...carteDeMer.routes[0], perils: [{ label: 'Fièvre', chancePct: 100, effects }] }],
+      ...carteDeMer, routes: [{ ...carteDeMer.routes[0], perils: [{ label: 'Fièvre', chance: 100, effects }] }],
     });
     const traverser = () => {
       const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], { cadence: 'commande' })!;
@@ -5895,7 +5895,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   for (const geste of ['Suivant', 'Tout résoudre'] as const) it(`péril d’auteur [transition] en jour par jour, par « ${geste} », scène d’arrivée sans carte d’entrée ni rencontre : le jour tronqué se dénoue au même geste (#4075)`, () => {
     const scene = (id: string) => { const s = emptyScene('scene-test', 2, 2); s.id = id; s.label = id; return s; };
     const vessel = get().vessel;
-    get().chargerLeProjet({ scenes: [scene('port-a'), scene('port-b'), scene('ilot')], entryId: 'port-a', worldMap: { ...carteDeMer, routes: [{ ...carteDeMer.routes[0], perils: [{ label: 'Écueil', chancePct: 100, effects: [{ type: 'transition', scene: { id: 'ilot' } }] }] }] }, projet: null });
+    get().chargerLeProjet({ scenes: [scene('port-a'), scene('port-b'), scene('ilot')], entryId: 'port-a', worldMap: { ...carteDeMer, routes: [{ ...carteDeMer.routes[0], perils: [{ label: 'Écueil', chance: 100, effects: [{ type: 'transition', scene: { id: 'ilot' } }] }] }] }, projet: null });
     set({ vessel } as never); // lancerLaScene remet le vessel de campagne — repose-le
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], { cadence: 'jourParJour' })!;
     set({ vessel: { ...get().vessel!, daysToEvent: 5 }, travelPlan: plan });
@@ -5922,7 +5922,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     runSeaDay(get, set);
     jusquAuSlotLibre(affalerRate);
     expect(get().travelPlan!.log![0].sea!.progression, 'prémisse : le premier jour a joué sa Progression').toBeDefined();
-    set({ pendingRest: null, worldMap: { ...carteDeMer, routes: [{ ...carteDeMer.routes[0], perils: [{ label: 'Écueil', chancePct: 100, effects: [{ type: 'transition', scene: { id: 'ilot' } }] }] }] } } as never);
+    set({ pendingRest: null, worldMap: { ...carteDeMer, routes: [{ ...carteDeMer.routes[0], perils: [{ label: 'Écueil', chance: 100, effects: [{ type: 'transition', scene: { id: 'ilot' } }] }] }] } } as never);
     runSeaDay(get, set);
     expect(etapeAuSlot(), 'prémisse : le péril tient le slot, en tête du jour').toBe('perilDeScene');
     jusquAuSlotLibre();
@@ -5940,8 +5940,8 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     const vessel = get().vessel;
     const priant = get().party[0]!;
     get().chargerLeProjet({ scenes: [scene('port-a'), scene('port-b'), scene('ilot')], entryId: 'port-a', worldMap: { ...carteDeMer, routes: [{ ...carteDeMer.routes[0], perils: [
-      { label: 'Sanctuaire', chancePct: 100, effects: effects(priant.id) },
-      { label: 'Encore', chancePct: 100, effects: [{ type: 'setFlag', flag: 'encore' }] },
+      { label: 'Sanctuaire', chance: 100, effects: effects(priant.id) },
+      { label: 'Encore', chance: 100, effects: [{ type: 'setFlag', flag: 'encore' }] },
     ] }] }, projet: null });
     set({ vessel, party: get().party.map((h) => (h.id === priant.id ? { ...h, skills: [...(h.skills ?? []), { id: 'priere', characteristic: 'sociabilite', advances: 200 } as never] } : h)) } as never); // lancerLaScene remet le vessel de campagne — repose-le
     reglerLaPartie('priere-petites', true);
@@ -5983,9 +5983,9 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   });
 
   /** Un combat sur le pont (`combatEnMer`) : une créature de fixture, posée au registre le temps du test. */
-  const combatSurLePont: Effect = { type: 'ops', on: 'navire', ops: [{ op: 'combatEnMer', adversaire: { id: 'monstre-de-fixture', nombre: 1 } }] } as never;
+  const combatSurLePont: Effect = { type: 'ops', on: 'navire', ops: [{ op: 'combatEnMer', adversaire: { id: 'monstre-de-fixture', count: 1 } }] } as never;
   const monstreDeFixture: CreatureData = {
-    id: 'monstre-de-fixture', type: 'creatures', label: 'Monstre de fixture', title: null, folder: null,
+    id: 'monstre-de-fixture', type: 'creatures', label: 'Monstre de fixture', titre: null, folder: null,
     char: { 'capacite-de-combat': 30, force: 30, endurance: 30, agilite: 30, initiative: 30 }, traits: [],
     skills: [], talents: [], optionals: [], trappings: [], spells: [],
     appearance: { species: 'humain' }, followsCharacterRules: false,
@@ -6061,7 +6061,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     /** Le jour de mer au slot, son péril d'auteur en tête. */
     const jourAuSlot = (effects: NonNullable<WorldMap['routes'][number]['perils']>[number]['effects']) => {
       const vessel = get().vessel;
-      get().chargerLeProjet({ scenes: [scene('port-a'), scene('port-b'), scene('ilot')], entryId: 'port-a', worldMap: { ...carteDeMer, routes: [{ ...carteDeMer.routes[0], perils: [{ label: 'Fièvre', chancePct: 100, effects }] }] }, projet: null });
+      get().chargerLeProjet({ scenes: [scene('port-a'), scene('port-b'), scene('ilot')], entryId: 'port-a', worldMap: { ...carteDeMer, routes: [{ ...carteDeMer.routes[0], perils: [{ label: 'Fièvre', chance: 100, effects }] }] }, projet: null });
       set({ vessel } as never); // lancerLaScene remet le vessel de campagne — repose-le
       const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], { cadence: 'jourParJour' })!;
       set({ vessel: { ...get().vessel!, daysToEvent: 5 }, travelPlan: plan });
@@ -6296,7 +6296,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.143)', () => {
         ...(reparer ? { shipRole: 'mousse', characteristics: { ...barreur.characteristics, agilite: 80 } } : {}),
         skills: [...barreur.skills, { id: 'voile', spec: 'cogue', characteristic: 'agilite', advances: reparer ? 20 : 10 }],
       }, ...compagnons],
-      vessel: { ...get().vessel!, daysToEvent: 99, ...(reparer ? { crew: [{ roleId: 'mousse', count: 15 }] } : {}) },
+      vessel: { ...get().vessel!, daysToEvent: 99, ...(reparer ? { crew: [{ role: 'mousse', count: 15 }] } : {}) },
     });
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
     set({ travelPlan: { ...plan, sea: {
@@ -6494,7 +6494,7 @@ describe('#5168 — la chronique du trajet en mer porte chaque journée, celle d
     // imposé au navire (MDG 15 l.153) tient la mer et la cale pleine nourrit le bord : ni Exposition, ni tempête, ni
     // faim qui retienne la traversée. Navigateur aguerri : #5168, MDG 13 l.331.
     const { debut } = CALENDRIER_DE_FIXTURE.hiver;
-    const t = fromDate({ year: EPOCH_YEAR, mois: debut.month, day: debut.day, hour: 8, minute: 0 }, get().catalogue) - MINUTES_PER_DAY;
+    const t = fromDate({ annee: EPOCH_YEAR, mois: debut.mois, jour: debut.jour, heure: 8, minute: 0 }, get().catalogue) - MINUTES_PER_DAY;
     const merTenue: MeteoImposee = { precipitations: { id: 'aucune' }, temperature: { id: 'mediane' }, visibilite: { id: 'degage' }, vent: { id: 'vent-modere' } };
     set({ gameTime: t, lastUpkeepDay: dayIndex(t), vessel: {
       ...get().vessel!, jauges: { ...moralDeTest({ semaine: semainesCompletes(dayIndex(t), get().catalogue) }), 'humeur-de-manann': { score: 1000 } }, daysToEvent: 99,

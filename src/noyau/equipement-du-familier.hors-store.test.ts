@@ -66,7 +66,7 @@ function ouvrir(): Banc {
   banc.actions.lancerLaScene(testScene());
   naitreDOffice(banc.getState);
   banc.setState({ possessions: [] });
-  applyLeafOps(banc.getState, banc.setState, maitre, { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id: COMBAT }, domaine: { id: 'feu' }, traits: [] } }] },
+  applyLeafOps(banc.getState, banc.setState, maitre, { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id: COMBAT }, domain: { id: 'feu' }, traits: [] } }] },
     { idNeuf: idsDeTest, auteurId: maitre.id });
   return banc;
 }

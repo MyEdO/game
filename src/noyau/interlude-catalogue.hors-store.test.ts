@@ -153,7 +153,7 @@ describe('Catalogue — cible absente ou hors de sa liste', () => {
   });
 
   it('Recherche universitaire sur un sort hors de la liste : refusé et dit', () => {
-    const feu = spells.filter((sp) => sp.family === 'arcane' && sp.subType === 'Feu').map((sp) => sp.id);
+    const feu = spells.filter((sp) => sp.famille === 'arcane' && sp.subType === 'Feu').map((sp) => sp.id);
     const { banc, heroId } = auLieu({ magie: { talent: 'magie-des-arcanes', spec: 'feu', sorts: feu.slice(0, 4) } });
     expect(learnableSpells(heros(banc, heroId)).some((x) => x.cost > 0), 'témoin : un sort payant est à mémoriser').toBe(true);
     expect(refuse(banc, () => pratiquer(banc.getState, heroId, 'recherche-universitaire', { spellId: 'sort-inexistant' }))).toEqual({ journal: [], refus: { motif: 'choixFerme' } });
@@ -254,7 +254,7 @@ describe('Convalescence — le Trait psychologique est une cible choisie (ADE II
 
 describe('Faveur Importante', () => {
   it('ne s’acquitte pas par une Activité : refusée et dite, Faveur et Activité intactes', () => {
-    const { banc, heroId } = auLieu({}, (id) => [{ id: 'favor-1', heroId: id, level: 'importante', sens: 'due' as const, owedTo: 'Un comte', desc: 'Un service', progress: 0 }]);
+    const { banc, heroId } = auLieu({}, (id) => [{ id: 'favor-1', heroId: id, niveau: 'importante', sens: 'due' as const, owedTo: 'Un comte', desc: 'Un service', progress: 0 }]);
     expect(refuse(banc, () => banc.actions.solderLaFaveur(heroId, 'favor-1')))
       .toEqual({ journal: [], refus: { motif: 'faveurImportanteHorsActivite' } });
   });

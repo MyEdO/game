@@ -139,9 +139,9 @@ export function expulserDeLaZone(get: Get, set: SetFn, zone: BattleZone, centre:
 }
 
 /** Les mètres de la dimension `d` au lancer `drs` de `caster` : ses mètres, étirés de ceux de chaque tranche de DR, au plus `max`. VDM 04 l.329, l.359 */
-function metresAuDR({ metres, perSL, max }: DimensionAuDR, caster: Combatant, drs: DrsDuCtx, cat: Catalogue): number {
+function metresAuDR({ metres, parDR, max }: DimensionAuDR, caster: Combatant, drs: DrsDuCtx, cat: Catalogue): number {
   const m = valeurAuDR(metres, caster, drs, cat);
-  return Math.sign(m) * Math.min(max === undefined ? Infinity : valeurSansTirage(max, caster, cat), Math.abs(m) + quantiteParDR(perSL, drs, caster, cat));
+  return Math.sign(m) * Math.min(max === undefined ? Infinity : valeurSansTirage(max, caster, cat), Math.abs(m) + quantiteParDR(parDR, drs, caster, cat));
 }
 
 /** Sans échéance, une zone dont la Condition `permanentSi` tient sur le camp de `caster` ; `durationHours` : ce temps, et non `duration`. VDM 04 l.361 ; ISS 12 l.27 */
@@ -159,9 +159,9 @@ export const solDeLOp = (sol: Omit<SolDeZone, 'hauteurM'> & { hauteurM?: Dimensi
 
 /** Le passif `op` d'une zone, ce que le DR du lancer lui donne figé à la pose. VDM 04 l.416 */
 function passifAuDR(op: OpPassive, drs: DrsDuCtx): OpPassive {
-  if (op.op !== 'testMod' || !op.perSL) return op;
-  const { perSL, ...reste } = op;
-  return { ...reste, amount: op.amount + slBonus(drs, perSL) };
+  if (op.op !== 'testMod' || !op.parDR) return op;
+  const { parDR, ...reste } = op;
+  return { ...reste, amount: op.amount + slBonus(drs, parDR) };
 }
 
 /** La zone de l'op `pz` à la pose `pose`, autour de `centre`, posée par `caster` pour `duration`. */
@@ -170,7 +170,7 @@ export function zoneDeLOp(get: Get, caster: Combatant, pz: Extract<GameOp, { op:
   const domaine = domaineLance ?? (sort && domaineDuLancement(caster, sort, get().catalogue));
   return {
     label, tiles: pose.tiles, ...(pose.altitude ? { altitude: pose.altitude } : {}), duration: dureeDeLOp(get, caster, pz, duration), casterId: caster.id,
-    ...(pz.barriere?.test || pz.passiveDesPris || pz.nombre !== undefined || pz.structure || (pz.sol && !pz.sol.permanent) || pz.tourbillon ? { id: get().forgerUnId('zone') } : {}),
+    ...(pz.barriere?.test || pz.passiveDesPris || pz.count !== undefined || pz.structure || (pz.sol && !pz.sol.permanent) || pz.tourbillon ? { id: get().forgerUnId('zone') } : {}),
     ...(pz.sol && !pz.sol.permanent ? { sol: solDeLOp(pz.sol, caster, drs, get().catalogue) } : {}),
     ...(pz.sol?.apresRounds === undefined ? {} : { solAVenir: { sol: solDeLOp(pz.sol, caster, drs, get().catalogue), apresRounds: pz.sol.apresRounds, tenus: 0 } }),
     ...(drs.drDIncantation !== undefined ? { drDIncantation: drs.drDIncantation } : {}),
@@ -189,16 +189,16 @@ export function zoneDeLOp(get: Get, caster: Combatant, pz: Extract<GameOp, { op:
     ...(pz.quiLaVoit ? { quiLaVoit: pz.quiLaVoit } : {}),
     ...(pz.franchit ? { franchit: pz.franchit } : {}),
     ...(pz.barriere ? { barriere: pz.barriere } : {}),
-    ...(pz.qui ? { qui: pz.qui } : {}),
+    ...(pz.who ? { qui: pz.who } : {}),
     ...(pz.noCorruption ? { noCorruption: true } : {}),
     ...(pz.passive ? { passive: pz.passive.map((op) => passifAuDR(op, drs)) } : {}),
     ...(pz.passiveDesPris ? { passiveDesPris: pz.passiveDesPris } : {}),
     ...(pz.franchitAuDelaDe ? { franchitAuDelaDe: pz.franchitAuDelaDe } : {}),
     ...(pz.tourbillon ? { tourbillon: { id: pz.tourbillon.id, centre: { ...centre } } } : {}),
     ...(pz.vueMaxM === undefined ? {} : { vueMaxM: valeurSansTirage(pz.vueMaxM, caster, get().catalogue) }),
-    ...(!pz.lumiere ? {} : { lumiere: pz.lumiere === 'tenebres' ? pz.lumiere : { centre: { ...centre }, radiusM: valeurSansTirage(pz.lumiere.radiusMeters, caster, get().catalogue), ...(pz.lumiere.tone ? { tone: pz.lumiere.tone.id } : {}) } }),
+    ...(!pz.lumiere ? {} : { lumiere: pz.lumiere === 'tenebres' ? pz.lumiere : { centre: { ...centre }, radiusM: valeurSansTirage(pz.lumiere.radiusM, caster, get().catalogue), ...(pz.lumiere.tone ? { tone: pz.lumiere.tone.id } : {}) } }),
     ...(source ? { source } : {}),
-    ...(domaine ? { domainId: { id: domaine } } : {}),
+    ...(domaine ? { domain: { id: domaine } } : {}),
     ...(pz.rendu ? { rendu: pz.rendu } : {}),
   };
 }

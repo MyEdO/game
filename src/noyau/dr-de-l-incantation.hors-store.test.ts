@@ -47,15 +47,15 @@ const horsIncantation: GameOp = { op: 'testMod', amount: -AILLEURS, unite: 'dr',
 const catalogue = (coeur: Coeur): Catalogue => {
   const source = sourceDuCoeur(coeur);
   const sort = (id: string, champs: object) => ({
-    id, label: id, type: 'spells', ecole: 'Magie des Arcanes', family: 'arcane', subType: null, cn: 0, desc: '', source,
-    range: { kind: 'distance', value: 30, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, ...champs,
+    id, label: id, type: 'spells', ecole: 'Magie des Arcanes', famille: 'arcane', subType: null, cn: 0, desc: '', source,
+    range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, ...champs,
   });
   const talent = (id: string, passive: GameOp[]) => ({ id, label: id, type: 'talents', max: 1, desc: '', source, passive });
   return catalogueAvec({
     'talents.json': [talent('malus-du-feu', [duFeu]), talent('malus-hors-incantation', [horsIncantation])],
     'spells.json': [
-      sort(FEU, { domainId: { id: 'feu' }, cn: NI }), sort(OMBRES, { domainId: { id: 'ombres' } }), sort(COMMUN, { commun: true }),
-      sort(PRIERE, { family: 'beni', ecole: 'Bénédiction' }),
+      sort(FEU, { domain: { id: 'feu' }, cn: NI }), sort(OMBRES, { domain: { id: 'ombres' } }), sort(COMMUN, { commun: true }),
+      sort(PRIERE, { famille: 'beni', ecole: 'Bénédiction' }),
     ],
   } as never, { regles: {}, coeur });
 };
@@ -132,7 +132,7 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
       const c = poser(mage([]));
       const duTest = () => incanter(c, COMMUN, 73).sl;
       const nu = duTest();
-      applyOps(c, [{ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: 'feu' }, bonus: 1, pourLaProchaineAventure: 'pendant' }],
+      applyOps(c, [{ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domain: { id: 'feu' }, bonus: 1, pourLaProchaineAventure: 'pendant' }],
         { auteurId: null, idNeuf: idsDeTest, label: 'Augures', catalogue: cat });
       expect(duTest() - nu).toBe(1);
     });

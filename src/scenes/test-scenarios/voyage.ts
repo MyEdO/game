@@ -108,7 +108,7 @@ function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   renforcerCompetence(greta, 'survie-en-exterieur', 0, undefined, cat);
   greta.wounds.current = Math.max(1, greta.wounds.max - 6);
   greta.nightmares = true;
-  greta.diseases = [contractDisease('verole-urticante', { incubation: 'instant', duration: { dice: { n: 0, sides: 0, plus: 5 }, unit: 'days' } })!];
+  greta.diseases = [contractDisease('verole-urticante', { incubation: 'instant', duration: { dice: { n: 0, sides: 0, plus: 5 }, unite: 'days' } })!];
   greta.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
   bjorn.wounds.current = Math.max(1, bjorn.wounds.max - 8); // un blessé de plus → jet de Récupération de nuit
 
@@ -143,9 +143,9 @@ const construireVillage = (cat: Catalogue): Scene => buildScene({
         {
           id: 'accueil',
           desc: 'Une table, une chope, un lit ? Tout se paie, mais tout est bon.',
-          choices: [
+          choix: [
             { id: 'prendre-chambres', label: 'Prendre des chambres pour la nuit.', flow: flowFromEffects([{ type: 'rest', lodging: 'auberge' }]) },
-            { id: 'juste-repas', label: 'Juste un repas.', prix: { montant: { brass: 4 }, payeur: 'groupe' }, aliment: true, flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'nourrir' }, { op: 'nourrir' }] }, { type: 'journal', desc: 'Une assiette pleine, du pain et une chope : personne ne repart le ventre creux.' }]) },
+            { id: 'juste-repas', label: 'Juste un repas.', price: { montant: { brass: 4 }, payeur: 'groupe' }, aliment: true, flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'nourrir' }, { op: 'nourrir' }] }, { type: 'journal', desc: 'Une assiette pleine, du pain et une chope : personne ne repart le ventre creux.' }]) },
             { id: 'autre-fois-partir', label: 'Une autre fois. (Partir)' },
           ],
         },
@@ -195,7 +195,7 @@ const construireCite = (cat: Catalogue): Scene => buildScene({
       flow: flowFromEffects([
         effetDArgentDuGroupe({ gold: 30 }),
         { type: 'journal', desc: 'Au bout de la route, vous touchez votre dû — 30 couronnes pour cet entre-deux. Le reste s’évaporera.' },
-        { type: 'interlude', weeks: 3 },
+        { type: 'interlude', semaines: 3 },
       ]),
     },
   ],
@@ -255,7 +255,7 @@ const construireCarte = (): CarteEcrite => ({
       modes: ['pied'],
       perils: [{
         label: 'Des silhouettes vertes jaillissent des fourrés !',
-        chancePct: 90,
+        chance: 90,
         effects: [
           { type: 'transition', scene: { id: 'test-voyage-embuscade' } },
         ],

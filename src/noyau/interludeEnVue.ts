@@ -273,7 +273,7 @@ export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): Interlude
   const cat = catalogueDu(s);
   const devis = itl.phase === 'activities' ? devisDeCloture({ ...s, interlude: itl }) : null;
   return {
-    semaines: itl.weeks,
+    semaines: itl.semaines,
     gaspille: devis?.gaspille ? fromBrass(devis.gaspille) : null,
     entretiensManques: (devis?.entretiensManques ?? []).map((ref) => ({
       sorte: refLabel('lieuxServices', garanti(etablissementDe(s.worldMap, ref), ref.lieu, 'établissement sans entretien').kind, undefined, cat),

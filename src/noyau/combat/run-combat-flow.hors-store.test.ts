@@ -25,8 +25,8 @@ const catalogue = catalogueDeTest({
     { id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation', ref: 'VDM 02 l.5-7', group: 'Magie', kind: 'flag', default: false },
   ],
   'spells.json': [{
-    id: 'chute', type: 'spells', label: 'Chute', ecole: 'Magie des Arcanes', subType: null, family: 'arcane', cn: 1,
-    range: { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' }, target: { kind: 'count', n: 1 },
+    id: 'chute', type: 'spells', label: 'Chute', ecole: 'Magie des Arcanes', subType: null, famille: 'arcane', cn: 1,
+    range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, target: { kind: 'count', n: 1 },
     duration: { kind: 'instant' }, effects: { kind: 'sequence', etapes: [] }, source,
   }],
   'etats.json': [{ id: marque, type: 'etats', label: 'Marque du flux de test', marqueCouleur: '#779966', source }],
@@ -216,7 +216,7 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
 it('les deux hôtes jouent la même condition sous le catalogue du Flow', () => {
   const active = catalogueDeTest({ ...livreDe(catalogue), regles: { 'test-critiques-doubles': true } });
   const branche: Flow = {
-    kind: 'si', condition: { kind: 'regle', regle: { id: 'test-critiques-doubles' }, valeur: true },
+    kind: 'si', condition: { kind: 'regle', rule: { id: 'test-critiques-doubles' }, value: true },
     alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: marque } }] } },
   };
   const jouer = (cat: typeof catalogue) => {
@@ -235,11 +235,11 @@ it('la table privée ouvre la porte au dé et exclut le chemin pur', () => {
     ...livreDe(catalogue),
     'tables.json': [{
       id, type: 'tables', kind: 'tiree', label: 'Table privée', source, die: { n: 1, sides: 10 },
-      enjeu: { key: { dataset: 'combat', kind: id } }, entries: [{ id: 'issue-privee', min: 1, max: 10, label: 'Issue', ops: [] }],
+      stake: { key: { dataset: 'combat', kind: id } }, entries: [{ id: 'issue-privee', min: 1, max: 10, label: 'Issue', ops: [] }],
     }],
   });
   const table = { id: idDeFixtureSousCatalogue('table', id, 'tiree', avecTable) };
-  const branche: Flow = { kind: 'si', condition: { kind: 'regle', regle: { id: 'test-critiques-doubles' }, valeur: true },
+  const branche: Flow = { kind: 'si', condition: { kind: 'regle', rule: { id: 'test-critiques-doubles' }, value: true },
     alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'rollTable', table }] } },
   };
   expect(brancheDuWalkerDeCombat(branche)).toBe(true);

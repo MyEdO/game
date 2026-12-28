@@ -51,7 +51,7 @@ function relue(save: SaveGame): SaveGame {
 /** Le bourg entré sans la carte de sa campagne : ce qui en dépend, son fil et ses établissements, laisse la place à un armurier. */
 function bourgSansCarte(): Scene {
   const bourg = sceneDuPaquet('bourg');
-  const armurier: Scene['entities'][number] = { id: 'marchand', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 22, y: 11 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } };
+  const armurier: Scene['entities'][number] = { id: 'marchand', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 22, y: 11 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } };
   return { ...bourg, triggers: [], entities: [...bourg.entities.filter((e) => !e.etablissement), armurier] };
 }
 

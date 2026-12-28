@@ -29,15 +29,15 @@ const ops = (on, ...liste) => ({ kind: 'effet', effet: { type: 'ops', on, ops: l
 const suite = (...etapes) => ({ kind: 'sequence', etapes });
 const test = (t, echec) => ({ kind: 'test', test: { ...t, menace: 'magie' }, reussite: suite(), echec });
 const etat = (id, plus = {}) => ({ op: 'condition', id: { id }, ...plus });
-const PAR_DR = { perSL: { every: 1, amount: 1, de: 'incantation' } };
+const PAR_DR = { parDR: { every: 1, amount: 1, de: 'incantation' } };
 const BFM = { bonusOf: 'force-mentale' };
 const DEUX_BFM = { sum: [BFM, BFM] };
 const degats = (amount, plus = {}) => ({ op: 'wounds', amount, ...plus, ignoreTB: false, ignoreAP: false });
 const DU_FEU = { typeDeDegats: { id: 'feu' } };
 const EMPETRE = { kind: 'parCeSort', etat: { id: 'empetre' } };
-const palier = (dr) => ({ cond: { kind: 'slThreshold', op: '>=', value: dr, de: 'incantation' }, crans: -dr });
+const palier = (dr) => ({ when: { kind: 'slThreshold', op: '>=', value: dr, de: 'incantation' }, crans: -dr });
 const mur = (degatsDuMur) => suite(ops('caster', {
-  op: 'zone', shape: 'wall', lengthMeters: BFM, lengthPerSL: { every: 2, formule: BFM, de: 'option' },
+  op: 'zone', shape: 'wall', longueurM: BFM, longueurParDR: { every: 2, formule: BFM, de: 'option' },
   onCross: ops('target', { ...degatsDuMur, ...DU_FEU }, etat('en-flammes')),
 }));
 
@@ -63,9 +63,9 @@ const APRES = {
   'bourbier-d-abattement': () => ({
     maison: 'Moment du Test de Calme : la fin de chaque Round, dès celui du lancer, comme les Tests des États (LDB 16 l.76, l.127). Valeur maison révisable (#7548).',
     effects: suite(ops('target',
-      etat('empetre', { valuePerSL: { every: 2, amount: 1, de: 'option' }, escapeStrength: { charOf: 'intelligence' } }),
+      etat('empetre', { valueParDR: { every: 2, amount: 1, de: 'option' }, escapeStrength: { charOf: 'intelligence' } }),
       { op: 'effetsDeclenches', effet: 'bourbier-d-abattement', sansEcheance: true, effects: [
-        { trigger: 'onRoundEnd', on: 'soi', flow: test({ skill: { id: 'calme' }, difficulty: 'accessible', gate: EMPETRE }, ops('target', etat('extenue'))) },
+        { trigger: 'onRoundEnd', on: 'soi', flow: test({ skill: { id: 'calme' }, difficulty: 'accessible', when: EMPETRE }, ops('target', etat('extenue'))) },
         { trigger: 'onRoundEnd', on: 'soi', flow: { kind: 'si', condition: { kind: 'not', of: EMPETRE }, alors: ops('target', { op: 'leverLEffetDurable', effet: 'bourbier-d-abattement' }) } },
       ] },
     )),
@@ -130,7 +130,7 @@ for (const zone of zonesAuRound(sorts.doc)) {
 }
 
 const arc = (plus) => ops('target', { ...degats(DEUX_BFM, plus), bypassArmour: 'metal' });
-const ARC_DES_CIEUX = { kind: 'si', condition: { kind: 'regle', regle: { id: 'magie-vdm-incantation' }, valeur: true }, alors: arc(), sinon: arc(PAR_DR) };
+const ARC_DES_CIEUX = { kind: 'si', condition: { kind: 'regle', rule: { id: 'magie-vdm-incantation' }, value: true }, alors: arc(), sinon: arc(PAR_DR) };
 const cieux = domaines.doc.find((d) => d.id === 'cieux');
 if (cieux) {
   const [rider] = cieux.effects;

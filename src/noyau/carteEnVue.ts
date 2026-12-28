@@ -306,7 +306,7 @@ function classesDuPassage(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute
   const offre = passage?.offre;
   if (!offre || offre.couvert) return [];
   const noms = vehicleTravel(mode, catalogueDu(s))?.classes ?? [];
-  return Object.keys(offre.tarif.prix).map((id) => ({ id, prix: prixParPassager(offre.tarif, id, offre.issue) })).sort((a, b) => a.prix - b.prix).map(({ id, prix }) => ({
+  return Object.keys(offre.tarif.price).map((id) => ({ id, prix: prixParPassager(offre.tarif, id, offre.issue) })).sort((a, b) => a.prix - b.prix).map(({ id, prix }) => ({
     id, nom: noms.find((c) => c.id === id)?.label ?? id, prix: fromBrass(prix),
     geste: { verbe: 'partirEnVoyage', args: [route.id, mode, { classeId: id }] }, refus: refusDeDepart(s, route.id, mode, { classeId: id }),
   }));

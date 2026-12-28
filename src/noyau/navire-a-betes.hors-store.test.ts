@@ -67,7 +67,7 @@ import type { MapRoute, WorldMap } from './worldMap';
 import { bordeeDeLIA } from './equipageEnCombat.testkit';
 
 const [NEF, NEF_A_VOILES, HOWDAH, CHALAND, NEF_A_PONTS] = ['nef-de-test', 'nef-a-voiles-de-test', 'howdah-de-test', 'chaland-hale-de-test', 'nef-a-ponts-de-test'];
-const coqueDe = { hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' as const }, manoeuvre: 0, ship: { crew: 4, lengthM: 10, capacity: 100, traits: [] } };
+const coqueDe = { hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' as const }, manoeuvre: 0, ship: { crew: 4, longueurM: 10, capacity: 100, traits: [] } };
 const attelee = { propulsion: { id: 'bete-captive' as const }, betes: { min: 1, max: 1 }, spec: 'chien', m: 6, crew: 2 };
 const enMer = { ...coqueDe, voies: [{ voie: { id: 'maritime' as const } }], stations: [{ station: { id: 'pont' as const } }, { station: { id: 'attelage' as const } }] };
 const FIXTURES: NonNullable<LivreDeTest['vehicles.json']> = [
@@ -453,7 +453,7 @@ describe('la bête en bataille (TOS 24 l.9-31)', () => {
     expect(c.conditions.map((e) => e.id)).toEqual(['betes-perdues']);
   });
 
-  const CANONS = (['tribord', 'babord', 'proue'] as const).map((side) => ({ engin: { id: 'canon-moyen' as const }, side, ammo: { 'boulet-et-poudre': 12 }, selectedAmmo: { id: 'boulet-et-poudre' as const } }));
+  const CANONS = (['tribord', 'babord', 'proue'] as const).map((side) => ({ engin: { id: 'canon-moyen' as const }, side, munitions: { 'boulet-et-poudre': 12 }, selectedAmmo: { id: 'boulet-et-poudre' as const } }));
   const auTourDe = (id: string) => {
     if (get().pendingRoundStart) get().fenetreValider('debutDuRound');
     draineCascade(get);
@@ -499,7 +499,7 @@ describe('la bête en bataille (TOS 24 l.9-31)', () => {
   it('au contact d’un pont, elle n’entre pas dans l’abordage ; à la bataille suivante, elle est devant la proue', () => {
     armer(NEF, [jeune()]);
     appareiller();
-    combattreEnMer(get, set, { op: 'combatEnMer', adversaire: { id: 'gobelin', nombre: 1 } }, 'Assaut');
+    combattreEnMer(get, set, { op: 'combatEnMer', adversaire: { id: 'gobelin', count: 1 } }, 'Assaut');
     checkBattleOver(get, set);
     const surLePont = get().battle!.combatants;
     expect([surLePont.map((c) => c.id).includes('b1'), surLePont.filter((c) => c.conditions.some((e) => e.id === 'betes-perdues')), get().possessions.map((p) => laBeteEnJeu(get(), garanti(p.nature === 'bete' ? p : null, p.uid, 'bête')).station)]).toEqual([false, [], ['attelage']]);

@@ -83,14 +83,14 @@ const CAT = catalogueDeTest({
   'apparences.json': [
     { id: 'epee', type: 'apparences', label: 'Épée' },
     { id: 'hache', type: 'apparences', label: 'Hache' },
-    { id: 'hache_naine', type: 'apparences', label: 'Hache naine', forme: { id: 'hache' } },
+    { id: 'hache_naine', type: 'apparences', label: 'Hache naine', shape: { id: 'hache' } },
   ],
   'weaponGroups.json': [{ id: 'base', type: 'weaponGroups', label: 'Groupe de test', kind: 'weapon', source }],
   'activities.json': [{
     id: 'charge', type: 'activities', label: 'Charge du banc', icon: 'journal/charge', sceneKind: 'combat', contexts: ['bataille-round'],
     rounds: 2, source,
   }],
-  'books.json': [{ id: source.book, type: 'books', label: 'Livre du banc', abbr: 'Banc', language: 'fr', folder: null }],
+  'books.json': [{ id: source.book, type: 'books', label: 'Livre du banc', abbr: 'Banc', langue: 'fr', folder: null }],
   'skills.json': [
     { id: 'athletisme', type: 'skills', label: 'Athlétisme', characteristic: 'force', acces: 'base', source },
     { id: 'perception', type: 'skills', label: 'Perception', characteristic: 'initiative', acces: 'base', source },
@@ -101,7 +101,7 @@ const CAT = catalogueDeTest({
   },
   'trappings.json': [MAINS_NUES_DE_TEST, {
     id: 'arme-simple', type: 'trappings', label: 'Arme de test', accord: 'feminin', categorie: 'melee', subType: { id: 'base' },
-    enc: 1, availability: 'commune', reach: 'Moyenne', loc: null, pa: null, damage: { plusBF: true, flat: 4 },
+    enc: 1, availability: 'commune', reach: 'Moyenne', localisation: null, pa: null, damage: { plusBF: true, flat: 4 },
     qualities: [], price: { gold: 1, silver: 0, brass: 0 }, source,
   }],
 });
@@ -238,7 +238,7 @@ describe('validateScene', () => {
       id: 'corps', style: { id: 'maison' },
       storeys: [{ id: 'z0', z: 0, parts: [{ id: 'nef', foot: { x: 1, y: 1, w: 2, h: 2 } }], roomZoneIds: ['salle'] }],
       facades: [],
-      masses: [{ id: 'toit', z: 0, footprint: [{ x: 1, y: 1, w: 2, h: 2 }], levels: 1, profile: 'gable', ridge: 'x', pitchDeg: 42, material: { id: 'tuile' } }],
+      masses: [{ id: 'toit', z: 0, footprint: [{ x: 1, y: 1, w: 2, h: 2 }], niveaux: 1, profilDuToit: 'gable', ridge: 'x', pitchDeg: 42, material: { id: 'tuile' } }],
     }];
     Object.assign(s.architecture[0].masses[0], patch);
     expect(validateScene([s], undefined, undefined, CAT).some((w) => w.scope === 'architecture' && w.level === 'error')).toBe(true);
@@ -254,7 +254,7 @@ describe('validateScene', () => {
       id: 'corps', style: { id: 'maison' },
       storeys: [{ id: 'z0', z: 0, parts: [{ id: 'nef', foot: { x: 1, y: 1, w: 2, h: 2 } }], roomZoneIds: ['salle'] }],
       facades: [],
-      masses: [{ id: 'toit', z: 0, footprint: [{ x: 1, y: 1, w: 2, h: 2 }], levels: 1, profile: 'gable', ridge: 'x', pitchDeg: 42, material: { id: materiau } }],
+      masses: [{ id: 'toit', z: 0, footprint: [{ x: 1, y: 1, w: 2, h: 2 }], niveaux: 1, profilDuToit: 'gable', ridge: 'x', pitchDeg: 42, material: { id: materiau } }],
     }];
     return s;
   };
@@ -270,8 +270,8 @@ describe('validateScene', () => {
       s.walls = perimeterWallSegs([{ x: 1, y: 1, w: 5, h: 5 }]);
       const corps = s.architecture![0];
       corps.storeys = [{ id: 'z0', z: 0, parts: footprint.map((foot, i) => ({ id: `p${i}`, foot })), roomZoneIds: [] }];
-      if (toiture) { corps.masses = []; corps.roofDefaults = { profile: 'shed', eaveSide: 'cour' }; }
-      else corps.masses = [{ id: 'toit', z: 0, footprint, levels: 1, profile: 'shed', eaveSide: 'cour', pitchDeg: 30, material: { id: 'tuile' } }];
+      if (toiture) { corps.masses = []; corps.roofDefaults = { profilDuToit: 'shed', eaveSide: 'cour' }; }
+      else corps.masses = [{ id: 'toit', z: 0, footprint, niveaux: 1, profilDuToit: 'shed', eaveSide: 'cour', pitchDeg: 30, material: { id: 'tuile' } }];
       return s;
     };
     const sansCour = (s: Scene) => validateScene([s], undefined, undefined, CAT).filter((w) => w.scope === 'architecture' && w.level === 'error' && /sans cour/.test(w.message)).map((w) => w.refId);
@@ -330,7 +330,7 @@ describe('validateScene', () => {
     s.layers.push({ z: 1, tiles: new Array(25).fill('sol') });
     s.architecture = [{
       id: 'corps', style: { id: 'maison' }, storeys: [], facades: [],
-      masses: [{ id: 'toit', z: 1, footprint: [{ x: 1, y: 1, w: 2, h: 2 }], levels: 1, profile: 'gable', ridge: 'x', pitchDeg: 42, material: { id: 'tuile' } }],
+      masses: [{ id: 'toit', z: 1, footprint: [{ x: 1, y: 1, w: 2, h: 2 }], niveaux: 1, profilDuToit: 'gable', ridge: 'x', pitchDeg: 42, material: { id: 'tuile' } }],
     }];
     // Couche d'étage NON cotée : plancher, murs et toiture de l'étage retombent tous au rez.
     expect(validateScene([s], undefined, undefined, CAT).some((w) => w.scope === 'architecture' && w.refId === 'toit' && w.level === 'error' && /plancher/.test(w.message))).toBe(true);
@@ -354,7 +354,7 @@ describe('validateScene', () => {
         { id: 'z', z: 0, parts: [], roomZoneIds: [] },
       ],
       facades: [{ id: 'f', z: 0, edges: [{ x: 5, y: 0, side: 'S' as never, z: 1 }], appearance: 'mur', features: [{ id: 'g', kind: 'gable', edge: { x: 5, y: 0, side: 'S' as never } }] }],
-      masses: [{ id: 'r', z: 0, footprint: [{ x: 1, y: 1, w: 2, h: 2 }], levels: -1, profile: 'bad' as never, ridge: 'z' as never, pitchDeg: 0, material: { id: 'inconnu' } }],
+      masses: [{ id: 'r', z: 0, footprint: [{ x: 1, y: 1, w: 2, h: 2 }], niveaux: -1, profilDuToit: 'bad' as never, ridge: 'z' as never, pitchDeg: 0, material: { id: 'inconnu' } }],
     }, {
       id: 'corps', style: { id: 'maison' }, storeys: [], facades: [], masses: [],
     }];
@@ -404,8 +404,8 @@ describe('validateScene', () => {
         id: 'toiture',
         z: 0,
         footprint: [{ x: 7, y: 7, w: 2, h: 2 }],
-        levels: 1,
-        profile: 'gable',
+        niveaux: 1,
+        profilDuToit: 'gable',
         ridge: 'x',
         pitchDeg: 42,
         material: { id: 'tuile' },
@@ -468,8 +468,8 @@ describe('validateScene', () => {
         id: 'toiture',
         z: 0,
         footprint: [{ x: 0, y: 0, w: 1, h: 1 }],
-        levels: 1,
-        profile: 'gable',
+        niveaux: 1,
+        profilDuToit: 'gable',
         ridge: 'x',
         pitchDeg: 42,
         material: { id: 'tuile' },
@@ -477,8 +477,8 @@ describe('validateScene', () => {
         id: 'toiture',
         z: 0,
         footprint: [{ x: 1, y: 0, w: 1, h: 1 }],
-        levels: 1,
-        profile: 'gable',
+        niveaux: 1,
+        profilDuToit: 'gable',
         ridge: 'x',
         pitchDeg: 42,
         material: { id: 'tuile' },
@@ -580,7 +580,7 @@ describe('validateScene', () => {
     const s = base();
     const flow = testFlow({ skill: { id: 'perception' }, interlocuteur: true, stake: { authored: 'Se faire pincer' } }, EMPTY_FLOW, EMPTY_FLOW);
     s.triggers.push({ id: 't-garde', rect: { x: 0, y: 0, w: 1, h: 1 }, flow });
-    s.dialogues.push({ id: 'papiers', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Vos papiers ?', choices: [{ id: 'presenter', label: 'Présenter', flow }] }] });
+    s.dialogues.push({ id: 'papiers', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Vos papiers ?', choix: [{ id: 'presenter', label: 'Présenter', flow }] }] });
     expect(validateScene([s], undefined, undefined, CAT).filter((w) => /personne ne le jette/.test(w.message)).map((w) => [w.level, w.refId])).toEqual([['error', 't-garde']]);
   });
 
@@ -984,13 +984,13 @@ describe('validateScene — l’offre de repos d’un lieu à hébergement a un 
   const erreurs = (scene: Scene, services: MapPlace['services']) => msgs(validateScene([scene], carte(services), undefined, CAT).filter((w) => w.level === 'error'));
 
   it('la qualité du repos de la scène du lieu est refusée, à la scène', () => {
-    const s = { ...base(), rest: { quality: 'grande' as const } };
+    const s = { ...base(), rest: { qualiteDuRepos: 'grande' as const } };
     const w = validateScene([s], carte(asile), undefined, CAT).filter((x) => x.level === 'error');
     expect(w.map((x) => [x.scope, x.sceneId, x.message])).toEqual([['scene', s.id, `Scène « ${s.label} » → le lieu « Lieu » déclare l’hébergement « L’asile » : la qualité du repos se règle sur l’établissement, retire-la de la scène`]]);
   });
 
   it('les couchages d’auberge de la scène du lieu sont refusées, à la scène (#5149)', () => {
-    const s = { ...base(), rest: { couchages: [{ id: 'repas' as const, prix: { brass: 0 }, source }] } };
+    const s = { ...base(), rest: { couchages: [{ id: 'repas' as const, price: { brass: 0 }, source }] } };
     const w = validateScene([s], carte(asile), undefined, CAT).filter((x) => x.level === 'error');
     expect(w.map((x) => [x.scope, x.sceneId, x.message])).toEqual([['scene', s.id, `Scène « ${s.label} » → le lieu « Lieu » déclare l’hébergement « L’asile » : les couchages d’auberge se règlent sur l’établissement, retire-les de la scène`]]);
   });
@@ -1006,17 +1006,17 @@ describe('validateScene — l’offre de repos d’un lieu à hébergement a un 
   });
 
   it('la qualité d’une zone de repos de la scène du lieu est refusée, à la scène', () => {
-    const s: Scene = { ...base(), restZones: [{ rect: { x: 0, y: 0, w: 1, h: 1 }, places: { camp: true }, quality: 'pietre' }] };
+    const s: Scene = { ...base(), restZones: [{ rect: { x: 0, y: 0, w: 1, h: 1 }, places: { camp: true }, qualiteDuRepos: 'pietre' }] };
     expect(erreurs(s, asile)).toEqual([`Scène « ${s.label} » → le lieu « Lieu » déclare l’hébergement « L’asile » : la qualité du repos se règle sur l’établissement, retire-la des zones de repos`]);
   });
 
   it('deux couchages de même id dans un établissement sont refusées', () => {
-    const doublon: MapPlace['services'] = [{ ...asile[0], rest: { couchages: [{ id: 'commune', source }, { id: 'commune', prix: { brass: 5 }, source }] } }];
+    const doublon: MapPlace['services'] = [{ ...asile[0], rest: { couchages: [{ id: 'commune', source }, { id: 'commune', price: { brass: 5 }, source }] } }];
     expect(erreurs(base(), doublon)).toEqual(['lieux « Lieu » › services « L’asile » › repos › couchages « commune » : « commune » dupliqué : « id » identifie l’élément dans sa liste, il y est unique.']);
   });
 
   it('la qualité du repos de la scène d’un hébergement (`PlaceService.scene`) est refusée, à cette scène (MyEdO/game#5474)', () => {
-    const chambre: Scene = { ...emptyScene('scene-test', 5, 5, CAT), id: 'B', label: 'Chambre', rest: { quality: 'grande' } };
+    const chambre: Scene = { ...emptyScene('scene-test', 5, 5, CAT), id: 'B', label: 'Chambre', rest: { qualiteDuRepos: 'grande' } };
     const w = validateScene([base(), chambre], carte([{ ...asile[0], scene: { id: 'B' } }]), undefined, CAT).filter((x) => x.level === 'error');
     expect(w.map((x) => [x.scope, x.sceneId, x.message])).toEqual([['scene', 'B', 'Scène « Chambre » → le lieu « Lieu » déclare l’hébergement « L’asile » : la qualité du repos se règle sur l’établissement, retire-la de la scène']]);
   });
@@ -1026,8 +1026,8 @@ describe('validateScene — l’offre de repos d’un lieu à hébergement a un 
   });
 
   it('témoin : sans hébergement au lieu, la scène porte sa qualité et son auberge', () => {
-    const zones: Scene['restZones'] = [{ rect: { x: 0, y: 0, w: 1, h: 1 }, places: { auberge: true }, quality: 'pietre' }];
-    expect(erreurs({ ...base(), rest: { auberge: true, quality: 'grande' }, restZones: zones }, [{ id: etablissementDeTest('temple'), kind: { id: 'temple' } }])).toEqual([]);
+    const zones: Scene['restZones'] = [{ rect: { x: 0, y: 0, w: 1, h: 1 }, places: { auberge: true }, qualiteDuRepos: 'pietre' }];
+    expect(erreurs({ ...base(), rest: { auberge: true, qualiteDuRepos: 'grande' }, restZones: zones }, [{ id: etablissementDeTest('temple'), kind: { id: 'temple' } }])).toEqual([]);
   });
 });
 
@@ -1056,7 +1056,7 @@ describe('#5473 — le lieu d’un Effet `openPort` se juge dans la carte du pro
   const lieu = (id: string, x: number) => ({ id: lieuDeTest(id), label: id, pos: { x, y: 0 }, scene: { id: 'A' } });
   const carte = (perils: Effect[] = [], places = [lieu('port', 0), lieu('quai', 50)]): WorldMap => ({
     id: 'w', label: 'Carte', places,
-    routes: [{ id: 'r', a: { id: lieuDeTest('port') }, b: { id: lieuDeTest('quai') }, km: 10, modes: ['pied'], ...(perils.length ? { perils: [{ label: 'Dérive', chancePct: 10, effects: perils }] } : {}) }],
+    routes: [{ id: 'r', a: { id: lieuDeTest('port') }, b: { id: lieuDeTest('quai') }, km: 10, modes: ['pied'], ...(perils.length ? { perils: [{ label: 'Dérive', chance: 10, effects: perils }] } : {}) }],
   });
   const enScene = (effet: Effect) => {
     const s = base();

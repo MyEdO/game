@@ -54,7 +54,7 @@ function apportsDeLOp(op: GameOp, faction: Id<'faction'> | undefined): ApportDuL
     case 'money': return typeof op.montant.brass === 'number' ? [{ genre: 'bourse', sous: op.montant.brass }] : [];
     case 'giveTrapping': return objetsDonnes([op]).map((o) => ({ genre: 'objet', ...o }));
     case 'rollTable': return [{ genre: 'tirage', objets: (op.entries ?? []).flatMap((e) => objetsDonnes(e.ops ?? [])) }];
-    case 'corruptionExposure': return op.level ? [{ genre: 'exposition', niveau: op.level }] : [];
+    case 'corruptionExposure': return op.niveau ? [{ genre: 'exposition', niveau: op.niveau }] : [];
     case 'poserAttitude': return op.relation.attitude === 'hostile' && op.relation.faction.id === faction ? [{ genre: 'hostilite', faction: op.faction.id }] : [];
     default: return [];
   }

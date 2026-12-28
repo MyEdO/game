@@ -72,13 +72,13 @@ describe('castPenalty — pénalités/blocages temporisés', () => {
     applyOps(c, [{ op: 'castPenalty', skill: { id: 'langue' }, blocked: true, minutes: 5 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Drain de puissance', now: 1000 });
     expect(c.castPenalties![0].untilTime).toBe(1005);
     const c2 = hero();
-    applyOps(c2, [{ op: 'castPenalty', skill: { id: 'priere' }, maxZeroDR: true, days: 7 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Pensez à vos actes', now: 0 });
+    applyOps(c2, [{ op: 'castPenalty', skill: { id: 'priere' }, maxZeroDR: true, jours: 7 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Pensez à vos actes', now: 0 });
     expect(c2.castPenalties![0].untilTime).toBe(7 * 24 * 60);
   });
 
   it('« Pensez à vos actes » : tout Test de Prière RÉUSSI plafonné à 0 DR', () => {
     const c = hero();
-    applyOps(c, [{ op: 'castPenalty', skill: { id: 'priere' }, maxZeroDR: true, days: 7 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Pensez à vos actes', now: 0 });
+    applyOps(c, [{ op: 'castPenalty', skill: { id: 'priere' }, maxZeroDR: true, jours: 7 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Pensez à vos actes', now: 0 });
     expect([{ id: 'priere' }, { id: 'langue', spec: 'magick' }].map((skill) => plafondDeDR(c, skill, cat))).toEqual([0, undefined]);
   });
 });
@@ -383,7 +383,7 @@ describe('castPenalty.days — durée en jours FORMULAIRE (`GameOp[\'castPenalty
   it('une formule à dés en jours est résolue sous RNG semé : untilTime = (1d10 + 3) × 24 × 60', () => {
     const attendu = makeRNG(11).int(1, 10); // même graine, même premier tirage que l'op ci-dessous
     const c = hero();
-    opsAuxDes(c, [{ op: 'castPenalty', skill: { id: 'priere' }, mod: -10, days: { sum: [{ dice: { n: 1, sides: 10 } }, 3] } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Contrecoup à durée en jours', now: 0 }, makeRNG(11));
+    opsAuxDes(c, [{ op: 'castPenalty', skill: { id: 'priere' }, mod: -10, jours: { sum: [{ dice: { n: 1, sides: 10 } }, 3] } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Contrecoup à durée en jours', now: 0 }, makeRNG(11));
     expect(c.castPenalties![0].untilTime).toBe((attendu + 3) * 24 * 60);
   });
 });

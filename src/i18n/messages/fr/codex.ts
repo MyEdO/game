@@ -567,7 +567,7 @@ export const codex = {
   'codex.op.guerisonComplete': 'guérit toutes ses Blessures',
   'codex.op.guerisonComplete.releve': 'revient d’entre les morts et guérit toutes ses Blessures',
   'codex.op.soinDuLanceur': 'le lanceur récupère {n} PB',
-  'codex.op.condition': "gagne {fois}l'État {etat}{perSL}{duree}{parRound}{determination}",
+  'codex.op.condition': "gagne {fois}l'État {etat}{parDR}{duree}{parRound}{determination}",
   'codex.op.condition.parRound': ' à chaque Round',
   'codex.op.finDePsychologie': "n'est plus sous l'effet de {nom}",
   'codex.op.finDePsychologie.instance': "n'est plus sous l'effet de cet état",

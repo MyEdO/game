@@ -97,7 +97,7 @@ it.each(['melee', 'distance'] as const)('localise un coup défendu (%s) sur la t
   const documents = livreDe(cat);
   const toutALaTete = catalogueDeTest({
     ...documents,
-    'localisation.json': { ...documents['localisation.json']!, shapes: { humanoide: [{ min: 1, max: 100, loc: 'tete' }] } },
+    'localisation.json': { ...documents['localisation.json']!, shapes: { humanoide: [{ min: 1, max: 100, localisation: 'tete' }] } },
   });
   const jouer = (sous: typeof cat) => (genre === 'melee'
     ? resolveMelee(mk({ id: 'a' }), mk({ id: 'c' }), sword, desDe(desEnSuite([24, 96], { boucle: true })), { defense: 'parade' }, sous)

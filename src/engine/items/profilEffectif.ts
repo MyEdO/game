@@ -60,7 +60,7 @@ export type ProfilDArmePorte = Pick<Weapon, 'damage' | 'range' | 'traitsConferes
 function degatsDuProfil({ damage, ajustements }: ProfilDArmePorte, arme: Weapon, objet: QualityCarrier | undefined, cat: Catalogue): Weapon['damage'] {
   if (!('bfInclus' in damage) || !damage.bfInclus) return damage;
   const deLaFiche = <T extends QualityCarrier>(w: T): T => ({ ...w, qualities: w.qualities.filter((q) => q.jusquA === undefined && !q.rune) });
-  const imprimees = ajustements?.qualites ?? [];
+  const imprimees = ajustements?.qualities ?? [];
   const portee = deLaFiche({ ...arme, qualities: [...arme.qualities.filter((q) => !imprimees.some((i) => i.id === q.id)), ...imprimees.map((q) => qualityInstance(q))] });
   const aPlat = qualitesDeLArmeEtDeSonObjet(portee, objet && deLaFiche(objet), cat)
     .reduce((n, r) => r.passive.reduce((m, op) => m + (op.op === 'weaponDamageMod' && !op.envers ? op.flat ?? 0 : 0), n), 0);
@@ -79,7 +79,7 @@ export function appliquerProfilDuTrait(arme: Weapon, profil: ProfilDArmePorte | 
     ...(traitsConferes?.length ? { traitsConferes } : {}),
   };
   if (!ajustements) return w;
-  const { allonge, ajusteeAuPorteur, groupesDeManiement, qualites, removeQualities, sansSpecialisation, valeur } = ajustements;
+  const { reach: allonge, ajusteeAuPorteur, groupesDeManiement, qualities: qualites, removeQualities, sansSpecialisation, value: valeur } = ajustements;
   if (allonge !== undefined) w.reach = allonge;
   if (ajusteeAuPorteur) w.sizeless = true;
   if (groupesDeManiement) {

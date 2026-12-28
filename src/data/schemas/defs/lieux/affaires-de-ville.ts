@@ -16,14 +16,14 @@ const doc = document(
   'affaires-de-ville',
   famille,
   {
-    quand: naissanceDAffaireSchema.optional(),
+    when: naissanceDAffaireSchema.optional(),
     delai: z.number().int().min(0),
     repos: z.number().int().min(0),
     issues: issuesDAffaireSchema,
     sinon: ref(ISSUES_DE_L_AFFAIRE),
   },
   {
-    quand: { label: 'Naît quand', hint: 'Vide : elle ne vient au conseil que si un élu la propose' },
+    when: { label: 'Naît quand', hint: 'Vide : elle ne vient au conseil que si un élu la propose' },
     delai: { label: 'Délai (jours)', hint: 'Le temps qu’a la ville pour la trancher' },
     repos: { label: 'Repos (jours)', hint: 'Le temps avant qu’elle ne puisse renaître' },
     issues: { label: 'Issues' },

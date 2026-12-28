@@ -23,9 +23,9 @@ import { idDeLIncantation, incantationPosee } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hand: 'main' };
-const SORT = sortDeTest('relance', { cn: 2, range: { kind: 'distance', value: 10, unit: 'm' }, target: { kind: 'count', n: 1 } } as never);
+const SORT = sortDeTest('relance', { cn: 2, range: { kind: 'distance', value: 10, unite: 'm' }, target: { kind: 'count', n: 1 } } as never);
 
-const CHER = sortDeTest('relance-chere', { cn: 5, range: { kind: 'distance', value: 10, unit: 'm' }, target: { kind: 'count', n: 1 } } as never);
+const CHER = sortDeTest('relance-chere', { cn: 5, range: { kind: 'distance', value: 10, unite: 'm' }, target: { kind: 'count', n: 1 } } as never);
 
 type Flux = 'attaque' | 'defense' | 'incantation';
 
@@ -87,7 +87,7 @@ describe('la relance gardée, dans la fenêtre du jet', () => {
 
   it('ne sert ni un autre genre de jet, ni une autre Compétence', () => {
     expect(lice({ jets: ['defense'] }).jeter('attaque', 97).gratuite).toBe(false);
-    expect(lice({ jets: ['attaque'], competences: ['esquive'] }).jeter('attaque', 97).gratuite).toBe(false);
+    expect(lice({ jets: ['attaque'], skills: ['esquive'] }).jeter('attaque', 97).gratuite).toBe(false);
   });
 
   it.each([[true, 60, 5], [true, 97, 97], [false, 60, 60]])('le lanceur que conduit le moteur (gardée : %s), au dé %i, retient %i', (garde, de, retenu) => {

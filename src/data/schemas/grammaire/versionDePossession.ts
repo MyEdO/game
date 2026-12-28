@@ -15,9 +15,9 @@ const DU_BAREME_DES_TAILLES = { raison: 'la version de Taille d’une possession
 
 /** Facteurs d'une version à la Taille : multiplicateurs d'Encombrement et de prix d'une possession, ou, pour l'armure par cran,
  *  Encombrement ajouté et prix multiplié à chaque cran au-dessus de la Moyenne. ADE II 02 l.751 ; CRB 087 l.56 */
-const facteursDeVersion = structureDuDomaine(nommerChamps(z.strictObject({ enc: z.number(), prix: z.number().positive() }), {
+const facteursDeVersion = structureDuDomaine(nommerChamps(z.strictObject({ enc: z.number(), price: z.number().positive() }), {
   enc: { label: 'Encombrement' },
-  prix: { label: 'Prix' },
+  price: { label: 'Prix' },
 }), DU_BAREME_DES_TAILLES);
 
 /** La version d'une possession ordinaire faite pour une autre Taille. ADE II 02 l.649, l.751, l.753 ; ADE II 04 l.306 ;

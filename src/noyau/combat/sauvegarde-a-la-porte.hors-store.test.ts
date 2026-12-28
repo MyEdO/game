@@ -86,7 +86,7 @@ const touche = (): AttackResult => ({
 
 /** Aura de Dôme portée par `gardien`, d'Indice `indice` (la DONNÉE du sort, op `domeWard`). */
 const dome = (indice: number): Combatant['activeEffects'] =>
-  ([{ label: 'Dôme', bonus: 0, duration: { scale: 'permanent' }, domeWard: { radiusMeters: 4, ward: { id: 'protection', value: indice } } }] as unknown as Combatant['activeEffects']);
+  ([{ label: 'Dôme', bonus: 0, duration: { scale: 'permanent' }, domeWard: { radiusM: 4, ward: { id: 'protection', value: indice } } }] as unknown as Combatant['activeEffects']);
 
 /** L'étape COURANTE de la séquence en vol (celle que la fenêtre servirait). */
 const etapeCourante = (): CascadeStep | undefined => {
@@ -284,7 +284,7 @@ describe('Atout Taille : un coup IGNORÉ n’entame pas l’armure', () => {
 describe('Projectile magique — une étape PAR CIBLE, rien roulé en silence', () => {
   /** Projectile arcane MINIMAL (non curé → aucun Flow) : Dégâts 8 + DR + BFM. */
   const missileSpell = (): never =>
-    ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
+    ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
 
   it('un Dard sur la protégée ouvre SA sauvegarde avant toute Blessure, et le dé posé décide', () => {
     const gardien = mk('heros', 'gardien', { pos: { x: 5, y: 5 }, activeEffects: dome(6) });

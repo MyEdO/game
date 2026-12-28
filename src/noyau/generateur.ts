@@ -120,7 +120,7 @@ export function avecLePnj(ent: SceneEntity, gen: GenerateurDePnj, tirage: Tirage
   const lu = relire(gen, tirage, cat);
   if ('fautes' in lu) return lu;
   const { des, rangees } = lu;
-  const { espece, carriere, niveau, sexe } = gen.sortie;
+  const { race: espece, carriere, niveau, sex: sexe } = gen.sortie;
   const tiree = rangees[carriere.id];
   const jouee = carriereSousLEdition(tiree, cat);
   if (!jouee) return { fautes: [{ chemin: ['carrieres'], message: `carrière « ${tiree} » hors de l’édition de la partie` }] };
@@ -165,8 +165,8 @@ export function etablissementTire(service: PlaceService, gen: GenerateurDEtablis
   }
   const offres = posees.map((id) => {
     const offre = garanti(repertoire.find((o) => o.id === id), id, 'offre du répertoire');
-    const brass = offre.prix?.montant.brass;
-    return offre.prix && typeof brass === 'number' ? { ...offre, prix: { ...offre.prix, montant: { brass: montantAuPct(brass, prixPct) } } } : offre;
+    const brass = offre.price?.montant.brass;
+    return offre.price && typeof brass === 'number' ? { ...offre, price: { ...offre.price, montant: { brass: montantAuPct(brass, prixPct) } } } : offre;
   });
   const { tableId } = tirageDeLEtape(garanti(gen.etapes.find((e) => e.id === nom.id), nom.id, 'étape du nom'), rangees, cat);
   const enseigne = findEffectTableById(tableId, cat).entries.find((r) => r.id === rangees[nom.id]);

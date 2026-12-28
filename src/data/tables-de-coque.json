@@ -111,7 +111,7 @@
         "label": "Tomber du gréement",
         "bandes": [
           {
-            "tailles": [
+            "sizes": [
               "minuscule",
               "tres-petite",
               "petite"
@@ -127,7 +127,7 @@
             }
           },
           {
-            "tailles": [
+            "sizes": [
               "moyenne",
               "grande"
             ],
@@ -142,7 +142,7 @@
             }
           },
           {
-            "tailles": [
+            "sizes": [
               "enorme",
               "monstrueuse"
             ],

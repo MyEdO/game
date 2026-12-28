@@ -264,8 +264,8 @@ describe('conserver les apparences — chaque dépense datée de son jour (LDB 5
     b.setState({ scene: emptyScene('scene-test', 10, 10), pendingRest: null, gameTime: 6 * MINUTES_PER_DAY + 20 * 60, lastUpkeepDay: 6, lastNightDay: 6 });
     creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
     b.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { auberge: true, camp: true } });
-    b.setState({ pendingRest: { ...b.getState().pendingRest!, days: 3 } });
-    const nuit = toBrass(partsDuRepos({ ...b.getState().pendingRest!, days: 1 }, b.getState().party).a!);
+    b.setState({ pendingRest: { ...b.getState().pendingRest!, jours: 3 } });
+    const nuit = toBrass(partsDuRepos({ ...b.getState().pendingRest!, jours: 1 }, b.getState().party).a!);
     b.getState().fenetreValider('repos');
     const offertes: unknown[] = [];
     draineEtapes(b.getState, 40, undefined, (e) => {

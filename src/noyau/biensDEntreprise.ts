@@ -79,8 +79,8 @@ export function livrerLeBien(get: Get, set: Set, ref: RefDeLieu, bien: BienDeMar
   const cat = catalogueDu(get());
   const { type, id: modele } = bien.modele;
   const marque: BienDEntreprise = { etablissement: cleDuNoeud(ref), ...(niveau === undefined ? {} : { niveau }) };
-  const qualities = bien.qualite ? [bien.qualite.id] : [];
-  return Array.from({ length: bien.nombre ?? 1 }, () => {
+  const qualities = bien.quality ? [bien.quality.id] : [];
+  return Array.from({ length: bien.count ?? 1 }, () => {
     const hero = garanti(membreParId(get(), heroId), heroId, 'héros qui reçoit le bien');
     const naitre = (trappingId: string) => itemFromGive({ trappingId, qualities }, get().forgerUnId, undefined, undefined, contexteDeNaissanceDObjet(hero, cat), cat);
     if (type === 'trapping') {
@@ -300,12 +300,12 @@ export function modelesAAcquerir(s: EtatDesEntreprises & EtatDesBiens, ref: RefD
 /** Joue le geste `o.geste` de la rangée `rangee`, dite `source`, sur un bien de l'Entreprise de l'établissement `ref`, au sort
  *  parmi ses pièces et ses gens, le plus cher pour un vol ; ou rend la demande du premier dé manquant de `des`. ADE3 09 l.19,
  *  l.27, l.91 */
-export function jouerSurUnBien(get: Get, set: Set, ref: RefDeLieu, o: Pick<BienDeLEntreprise, 'geste' | 'qualites'>, rangee: string, source: SourceDuFait, des: ReadonlyMap<string, number> | undefined): EntreeDuJournal[] | DemandeDe {
+export function jouerSurUnBien(get: Get, set: Set, ref: RefDeLieu, o: Pick<BienDeLEntreprise, 'geste' | 'qualities'>, rangee: string, source: SourceDuFait, des: ReadonlyMap<string, number> | undefined): EntreeDuJournal[] | DemandeDe {
   if (o.geste === 'voler') return voler(get, set, ref, source);
   const r = tirer(atteignables(get, ref, o.geste === 'degrader'), 'bien', des);
   if ('demande' in r) return r.demande;
   if (!r.tire) return [];
-  const qualites = garanti(o.qualites, o.geste, 'Qualités du geste');
+  const qualites = garanti(o.qualities, o.geste, 'Qualités du geste');
   return o.geste === 'degrader' ? degrader(get, set, ref, r.tire, qualites, rangee, source) : ameliorer(get, set, ref, r.tire, qualites, des);
 }
 

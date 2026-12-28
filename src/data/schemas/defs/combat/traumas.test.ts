@@ -7,10 +7,10 @@ import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 import { parserSousCatalogue } from '../../catalogue/references';
 import { catalogueDeTest } from '../../catalogue/catalogueDeTest.testkit';
 
-const LIVRE = { id: 'livre-des-sequelles', type: 'books', label: 'Livre des séquelles', abbr: 'LDS', language: null, folder: null } as const;
+const LIVRE = { id: 'livre-des-sequelles', type: 'books', label: 'Livre des séquelles', abbr: 'LDS', langue: null, folder: null } as const;
 const SOURCE = { book: LIVRE.id, page: 1 };
 const SANS_KIND = { id: 'sequelle-sans-kind', type: 'traumas', label: 'Séquelle sans convalescence', desc: 'Témoin.', source: SOURCE } as const;
-const A_KIND = { id: 'sequelle-a-kind', type: 'traumas', label: 'Séquelle à convalescence', kind: 'fracture', severity: 'mineur', desc: 'Témoin.', source: SOURCE } as const;
+const A_KIND = { id: 'sequelle-a-kind', type: 'traumas', label: 'Séquelle à convalescence', kind: 'fracture', gravite: 'mineur', desc: 'Témoin.', source: SOURCE } as const;
 const cat = catalogueDeTest({ 'books.json': [LIVRE], 'traumas.json': [SANS_KIND, A_KIND] });
 
 const accepte = (s: z.ZodType, valeur: unknown): boolean => parserSousCatalogue(s, valeur, cat).success;

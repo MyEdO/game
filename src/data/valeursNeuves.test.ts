@@ -42,7 +42,7 @@ const CAT = catalogueDeTest({
   'astres.json': [{ id: 'astre-de-l-atelier', type: 'astres', label: 'Astre de l’atelier', source, deNuit: true }],
   'traits.json': [{ id: 'trait-de-l-atelier', type: 'traits', label: 'Trait de l’atelier', desc: 'Trait du banc.', source }],
   'spells.json': [{
-    id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', family: 'mineure', ecole: 'Magie mineure', subType: null, cn: null,
+    id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', famille: 'mineure', ecole: 'Magie mineure', subType: null, cn: null,
     range: null, target: null, duration: null, desc: 'Sort du banc.', source,
   }],
 });

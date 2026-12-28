@@ -49,7 +49,7 @@ const cat = catalogueAvec({
     { id: astre('lune-du-banc'), type: 'astres', label: 'Lune du banc', source, deNuit: true },
     { id: astre('soleil-du-banc'), type: 'astres', label: 'Soleil du banc', source, deNuit: false },
   ],
-  'traits.json': [{ id: 'spectral', type: 'traits', label: 'Spectral', source, passive: [{ op: 'mitigateIncoming', mode: 'nullify', contre: { magique: false } }], valeur: { base: 1 }, provenanceDeLaValeur: { maison: 'fixture' } } as never],
+  'traits.json': [{ id: 'spectral', type: 'traits', label: 'Spectral', source, passive: [{ op: 'mitigateIncoming', mode: 'nullify', contre: { magique: false } }], value: { base: 1 }, provenanceDeLaValeur: { maison: 'fixture' } } as never],
   'qualities.json': [
     qualite('ardente', { capabilities: { objetMagique: true }, passive: plusVingt } as never),
     qualite('solide-du-banc', { passive: [{ op: 'charMod', characteristic: 'agilite', mod: 5 }] } as never),
@@ -65,15 +65,15 @@ const cat = catalogueAvec({
     qualite('discrete', { polarite: 'defaut', subType: 'particularite', effects: A_L_AUBE, passive: [{ op: 'charMod', characteristic: 'sociabilite', mod: -10 }] } as never),
   ],
   'trappings.json': [
-    arme('lame'), arme('arc-du-banc', { categorie: 'distance', subType: { id: 'arc' }, hands: 2, reach: null, range: 50, ammo: { id: 'fleche-du-banc' } }),
+    arme('lame'), arme('arc-du-banc', { categorie: 'distance', subType: { id: 'arc' }, hands: 2, reach: null, range: 50, munitions: ['fleche-du-banc'] }),
     objet('fleche-du-banc', { categorie: 'ammunition', subType: { id: 'arc' }, damage: { plusBF: false, flat: 0 } }),
-    objet('cuirasse', { categorie: 'armor', subType: { id: 'plate' }, enc: 3, loc: 'Corps', pa: 2 }),
+    objet('cuirasse', { categorie: 'armor', subType: { id: 'plate' }, enc: 3, localisation: 'Corps', pa: 2 }),
     objet('anneau-du-banc', { subType: { id: 'vetements-et-accessoires' }, artefact: { id: 'talisman' }, passive: [{ op: 'grantTrait', trait: { id: 'spectral' } }, { op: 'grantTalent', talent: { id: 'sixieme-sens' } }, { op: 'skillDRBonus', skill: { id: 'perception' }, bonus: 1 }] }),
     objet('fiole-du-banc', { artefact: { id: 'talisman' }, recharge: { heures: 24 }, consumable: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: 'a-terre' } }] } } }),
   ],
-  'tables.json': [{ id: 'atouts-du-banc' }, { id: 'atouts-a-la-porte', enjeu: { key: { dataset: 'combat', kind: 'particularites-et-maledictions' } } }].map((x) => ({
+  'tables.json': [{ id: 'atouts-du-banc' }, { id: 'atouts-a-la-porte', stake: { key: { dataset: 'combat', kind: 'particularites-et-maledictions' } } }].map((x) => ({
     ...x, type: 'tables', kind: 'tiree', label: x.id, die: { n: 1, sides: 100 }, source,
-    entries: RANGS.map((n) => ({ min: n, max: n, id: `rang-${n}`, label: `rang ${n}`, ops: n === 41 || n === 82 ? [{ op: 'poserDesQualites', qualites: [{ id: n === 41 ? 'ardente' : 'doree' }] }] : [] })),
+    entries: RANGS.map((n) => ({ min: n, max: n, id: `rang-${n}`, label: `rang ${n}`, ops: n === 41 || n === 82 ? [{ op: 'poserDesQualites', qualities: [{ id: n === 41 ? 'ardente' : 'doree' }] }] : [] })),
   })) as never,
 }, { regles: SANS_DEROUTE });
 
@@ -268,7 +268,7 @@ describe('une Qualité posée pour un temps', () => {
   it('une Particularité tirée pour un nombre de jours s’éteint à leur terme', () => {
     const b = partie(heros([instance('lame', 'o', [{ id: 'ardente' }], { equipped: true })]));
     poserBattleRng(deDeLaPartie(desEnSuite([7], { ensuite: 50 })));
-    applyEffects(b.getState, b.setState, [{ type: 'ops', on: 'heros', heroId: 'h', ops: [{ op: 'poserDesQualites', qualites: [{ id: 'ephemere' }], jours: { dice: { n: 1, sides: 100 } } }] }] as never, undefined, 'Particularité', { heroId: 'h', objet: { uid: 'o' } });
+    applyEffects(b.getState, b.setState, [{ type: 'ops', on: 'heros', heroId: 'h', ops: [{ op: 'poserDesQualites', qualities: [{ id: 'ephemere' }], jours: { dice: { n: 1, sides: 100 } } }] }] as never, undefined, 'Particularité', { heroId: 'h', objet: { uid: 'o' } });
     draineCascade(b.getState);
     expect(porte(b).qualities[1]).toEqual({ id: 'ephemere', jusquA: MIDI + 7 * JOUR });
     b.setState({ gameTime: MIDI + 7 * JOUR });

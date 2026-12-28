@@ -22,8 +22,8 @@ describe('Main et bras inutilisables (CRB 038 l.130+135+146-147)', () => {
   it('distingue deux pertes permanentes indépendantes', () => {
     const c = combattantDeTest();
     applyOps(c, [
-      { op: 'amputer', sequels: ['main-bras-ampute'], partieDuBras: 'main', loc: 'brasG' },
-      { op: 'amputer', sequels: ['main-bras-ampute'], partieDuBras: 'bras', loc: 'brasD' },
+      { op: 'amputer', sequels: ['main-bras-ampute'], partieDuBras: 'main', localisation: 'brasG' },
+      { op: 'amputer', sequels: ['main-bras-ampute'], partieDuBras: 'bras', localisation: 'brasD' },
     ], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
     expect(partieDuBrasInutilisable(c, 'secondaire')).toBe('main');
     expect(partieDuBrasInutilisable(c, 'main')).toBe('bras');

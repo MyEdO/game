@@ -38,7 +38,7 @@ const poser = (id: string, op: object, defaultDurationRounds = 5): void => {
   applyOps(lu(id), [op as GameOp], { idNeuf: idsDeTest, auteurId: 'h1', caster: lu('h1'), catalogue: s().catalogue, label: 'sort de fixture', source: { kind: 'sort', id: SORT.spellId }, sourceSpell: SORT, defaultDurationRounds } as never);
 };
 const des = (...faces: number[]): void => poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 50 })));
-const ouvrir = (skill: string) => runFlow(banc.getState, banc.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', requireSL: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
+const ouvrir = (skill: string) => runFlow(banc.getState, banc.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', drRequis: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
 /** Le Test de scène de `skill` que jette `h1`, aux faces `faces`, resté ouvert. */
 const tester = (skill: string, ...faces: number[]) => { banc.setState({ pendingCascade: null, suspendedCascades: [] }); ouvrir(skill); des(...faces); s().jetLancer('cascade', idDuTest(s())); return testOuvert(s())!; };
 const relance = () => fermeturesDuFlux(s(), 'cascade', idDuTest(s())).relancer;
@@ -177,7 +177,7 @@ describe('le tirage que sa cible garde ou refait', () => {
     const fouiller = (cle: string, table = 'contenu-d-une-bourse') => {
       let offert = false;
       des(2, 3, 4, 5);
-      runFlow(banc.getState, banc.setState, OPS([{ op: 'tirageCommun', table: { id: table }, cible: 'heros' }], 'heros'), undefined, { heroId: 'h1' });
+      runFlow(banc.getState, banc.setState, OPS([{ op: 'tirageCommun', table: { id: table }, target: 'heros' }], 'heros'), undefined, { heroId: 'h1' });
       draineEtapes(banc.getState, 12, undefined, () => { offert = true; return cle; });
       return { offert, mouchoir: !!lu('h1').items?.some((i) => i.label.includes('Mouchoir')) };
     };

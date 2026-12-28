@@ -72,7 +72,7 @@ describe('Achat d’un animal doué chez un marchand (ADE3 69 l.13)', () => {
   ])('$article : $prix CO payées à l’étal, livré dompté', ({ article, prix, jeune }) => {
     const { banc, id } = interludeDe();
     const scene = emptyScene('foire', 4, 4);
-    scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'maquignon' }, settlement: 'ville' } });
+    scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'maquignon' }, settlement: 'ville' } });
     banc.setState((s) => ({ interlude: null, screen: 'campaign', scene, merchantStocks: { pnj: { stock: [{ id: article, qty: 1 }], rolledAt: s.gameTime } } }));
     banc.actions.ouvrirLeMarchand('pnj');
     const avant = bourse(banc);

@@ -542,7 +542,7 @@ const identiteDuMeta = (meta: CascadeStepMeta | undefined): IdentiteDeLaPrise =>
 /** Le montant que le Marchandage de la prise `prise` module, en sous de cuivre : le prix de l'achat, ou la somme des
  *  `money` positifs du Flow de la vente. PUR. */
 function montantDuNegoce({ offre, flow }: Pick<PriseDOffre, 'offre' | 'flow'>): number {
-  if (offre.negoce === 'achat') return Number(offre.prix?.montant.brass ?? 0);
+  if (offre.negoce === 'achat') return Number(offre.price?.montant.brass ?? 0);
   let brass = 0;
   walkFlow(flow, (n) => {
     if (n.kind === 'effet' && n.effet.type === 'ops') for (const op of n.effet.ops) if (op.op === 'money' && typeof op.montant.brass === 'number' && op.montant.brass > 0) brass += op.montant.brass;

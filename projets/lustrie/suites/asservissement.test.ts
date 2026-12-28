@@ -47,13 +47,13 @@ function pris(gravite: Gravite, fois = 0): string {
   poserLesDes({ 'corps-a-corps': 99 });
   const [{ id }] = s().party;
   for (let n = 0; n < fois; n++) surLui({ op: 'delit', gravite: 'mineur' }, { op: 'delitSolde', issue: 'coupable' });
-  surLui({ op: 'delit', gravite, flagrant: true }, { op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, valeur: 1 });
+  surLui({ op: 'delit', gravite, flagrant: true }, { op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, value: 1 });
   if (s().pendingCascade) lesDesA(5, 14, () => draineCascade(x.partie.etat, 50, poseSansEffet));
   return id;
 }
 /** Une semaine d'interlude du captif, où il pratique `activite`. */
 function semaine(id: string, activite: string): void {
-  jouer([{ type: 'interlude', weeks: 1 }]);
+  jouer([{ type: 'interlude', semaines: 1 }]);
   draineCascade(x.partie.etat, 50, poseSansEffet);
   if (s().interlude!.phase === 'achats') x.partie.envoyer({ type: 'fenetreValider', args: ['interlude'] });
   pratiquer(x.partie.etat, id, activite);
@@ -113,7 +113,7 @@ describe('le héros vendu en esclave à Skeggi (MyEdO/game#7658)', () => {
 
   it('au Keðja Nes, il ne sert encore personne', () => {
     const id = pris('odieux');
-    jouer([{ type: 'interlude', weeks: 1 }]);
+    jouer([{ type: 'interlude', semaines: 1 }]);
     draineCascade(x.partie.etat, 50, poseSansEffet);
     expect(['servir-le-sterk', 'evasion'].map((a) => refusDuChoix(s(), 'interlude', 'activite', a, id)?.motif ?? null)).toEqual(['accesReserve', null]);
   }, 60_000);

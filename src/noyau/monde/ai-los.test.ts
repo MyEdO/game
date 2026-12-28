@@ -13,7 +13,7 @@ import { LIVRE_D_AMBIANCE } from './ambianceCatalogue.testkit';
 
 /** Projectile magique RÉSOLU minimal (`CastableSpell`) — `range` en cases (null = pas de gate). */
 function castable(over: Partial<CastableSpell> & { id?: string } = {}): CastableSpell {
-  const data: SpellData = { id: idDeFixture('spell', over.id ?? 'carreau'), type: 'spells', label: 'Carreau', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', missile: true, damage: 8, source: { book: 'LDB', page: 0 } };
+  const data: SpellData = { id: idDeFixture('spell', over.id ?? 'carreau'), type: 'spells', label: 'Carreau', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', missile: true, damage: 8, source: { book: 'LDB', page: 0 } };
   return { id: over.id ?? 'carreau', data, range: over.range ?? null, shape: 'single', landProb: () => 1, focusState: 'none' };
 }
 
@@ -71,7 +71,7 @@ describe('IA — une arme sans fourchette de portée ne vise que jusqu’à sa P
     'reglesOptionnelles.json': REGLES_DU_COMBAT,
     'etats.json': ETATS_DU_COMBAT,
     'regles.json': [{ id: 'portee-d-une-arme', type: 'regles', label: 'Bandes du témoin', source: SOURCE, desc: '',
-      rangees: RANGEES_DE_REGLE['portee-d-une-arme'].map((id, i) => ({ id, label: id, valeur: 0, famille: 'circonstance', plafond: [0.1, 0.5, 1, 2, 3][i] })) }],
+      rangees: RANGEES_DE_REGLE['portee-d-une-arme'].map((id, i) => ({ id, label: id, value: 0, famille: 'circonstance', plafond: [0.1, 0.5, 1, 2, 3][i] })) }],
     'weaponGroups.json': [groupe('arc'), groupe('entraves', { variants: [{ when: { coeur: '4e' }, source: SOURCE, reglesIgnorees: ['portee-d-une-arme'] }] })],
   });
   /** Le Tireur armé d'une arme de Portée 10 m (5 cases) du Groupe `groupe`, face à un héros à `x` cases, sous 4e. */

@@ -333,7 +333,7 @@ function campAuComplice(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>)
 
 /** Ce que coûte à la Puissance de la garde le désordre d'un complice, hors d'une enceinte : l'issue du Sabotage. PUR. ADE II 08 l.106 */
 const desordreDuComplice = (cat: Catalogue): number =>
-  garanti(entreeDe('activities', 'sabotage', cat)?.outcomes?.find((o) => 'palier' in o && o.palier === 'normal')?.battle?.find((b) => b.target === 'startMight')?.amount, 'sabotage', 'issue du Sabotage');
+  garanti(entreeDe('activities', 'sabotage', cat)?.issues?.find((o) => 'palier' in o && o.palier === 'normal')?.battle?.find((b) => b.target === 'startMight')?.amount, 'sabotage', 'issue du Sabotage');
 
 /** La Puissance de départ des deux camps de la rencontre `r` (`puissancesDeDepart`), le camp 0 en allié : la vue de leurs
  *  membres debout et de leurs hommes en nombre, et l'apport de leurs machines de guerre (`puissanceDesMachines`). À un
@@ -435,13 +435,13 @@ function plateauDeLaBataille(s: Jeu & CatalogueDeLaPartie, r: Extract<RencontreD
   const adversaires = r.camps[1].flatMap((c) => troupesDe(compagnieParId(s, c)?.effectif)).flatMap((troupe) => {
     const nombre = Math.min(reste, troupe.nombre);
     reste -= nombre;
-    return nombre ? [{ id: troupe.id, nombre }] : [];
+    return nombre ? [{ id: troupe.id, count: nombre }] : [];
   });
   if (!adversaires.length) return undefined;
   const chef = chefAdverse(s, r);
   return sceneAuxAdversaires({ ...auteur, id, triggers: [], dialogues: [], startMessage: undefined }, place, [
     { id: RENCONTRE_CONTRE.troupe, adversaires },
-    ...(chef ? [{ id: RENCONTRE_CONTRE.chef, adversaires: [{ id: chef.profil, nombre: 1 }] }] : []),
+    ...(chef ? [{ id: RENCONTRE_CONTRE.chef, adversaires: [{ id: chef.profil, count: 1 }] }] : []),
   ], s.catalogue);
 }
 

@@ -268,8 +268,8 @@ export interface HeroDetails {
   age?: number;
   /** Taille en cm. */
   height?: number;
-  eyes?: CouleursDesYeux;
-  hair?: CouleurDePersonnage;
+  yeux?: CouleursDesYeux;
+  cheveux?: CouleurDePersonnage;
   /** L'`id` de la rangée imprimée de l'ascendant et celle de chaque demeure céleste (`house`, id de `celestialHouses`) ;
    *  le signe astral vit sur `Combatant.star`. ADE II 03 l.490-514 */
   ascendant?: string;
@@ -301,10 +301,10 @@ export type WeaponDamageSpec =
 export type WeaponRangeSpec = number | { bf: number };
 
 /** Modificateur de Portée d'une MUNITION sur la Portée de l'arme de tir (LDB 62, colonne « Portée ») :
- *  `{ mult }` = fraction de la Portée de l'arme (« Moitié de l'arme » → `{mult:0.5}`, « Quart » → `0.25`) ;
+ *  `{ facteur }` = fraction de la Portée de l'arme (« Moitié de l'arme » → `{facteur:0.5}`, « Quart » → `0.25`) ;
  *  `{ add }` = ± mètres (« +50 »/« -10 »). Appliqué à l'usage par `applyAmmoMod` quand la munition est
  *  SÉLECTIONNÉE pour le tir. « Comme l'arme » = AUCUN modificateur (absent/null → Portée de l'arme inchangée). */
-export type AmmoRangeMod = { mult: number } | { add: number };
+export type AmmoRangeMod = { facteur: number } | { add: number };
 
 /** Bande de portée d'un tir — id STABLE d'une rangée de la règle `portee-d-une-arme`, du plus proche au plus
  *  loin ; plafonds et modificateurs vivent dans sa fiche (`engine/reglesChiffrees.ts`). Réutilisé par
@@ -611,9 +611,9 @@ export interface ConditionInstance {
     magique?: true;
     /** Ce que la source de ce pion oppose à qui s'en libère ; sans suite propre. LDB 16 l.66 */
     entrave?: Entrave;
-    /** Difficulté des Tests qui éliminent ce pion, dictée par sa pose (op `condition.difficulte`), lue par
+    /** Difficulté des Tests qui éliminent ce pion, dictée par sa pose (op `condition.difficulty`), lue par
      *  `difficulteDeLEtat` ; sans suite propre. LDB 16 l.70 ; MDG 16 l.226 */
-    difficulte?: Difficulty;
+    difficulty?: Difficulty;
     /** Ce pion inflige ses Dégâts au porteur que l'État ne blesse pas (`etatSansDegats`) : sa source est magique, hors du
      *  Domaine admis. VDM 13 l.510 */
     blesse?: true;
@@ -650,7 +650,7 @@ export interface ConditionInstance {
   finDeRencontre?: true;
   /** VERROU conditionnel (LDB 18 : Blessures critiques) : un État posé par un Critique ne peut être RETIRÉ
    *  que lorsque cette Condition (algèbre flowCore) est VRAIE. Ex. « Aveuglé qui ne peut pas être retiré
-   *  tant que tous les États Hémorragique n'ont pas été éliminés » (Tête 46-50) ⇒ `compare {condition:
+   *  tant que tous les États Hémorragique n'ont pas été éliminés » (Tête 46-50) ⇒ `compare {etat:
    *  'hemorragique'} == 0`. Tant que le verrou tient, `retirerLEtat` (dont l'auto-dissipation) est INERTE
    *  sur cet État. Évalué par `isConditionLocked`. */
   lockedUntil?: import('./flowCore').Condition;
@@ -1212,8 +1212,8 @@ export interface ActiveEffect {
    *  Traits Psychologiques sont retirés pour la durée ») — restitués à l'expiration (rounds OU horloge). */
   suppressedPsych?: import('./psychology').PsychTrait[];
   /** Aura anti-Sort (op `castWard`, LDB 43 l.145) : tout SORT (Langue (Magick)) ciblant quelqu'un à
-   *  `radiusMeters` du porteur subit `mod` au Test d'incantation ; `sorts` : ceux-là seuls. HEPG 37 l.71 */
-  castWard?: { radiusMeters: number; mod: number; sorts?: readonly string[] };
+   *  `radiusM` du porteur subit `mod` au Test d'incantation ; `sorts` : ceux-là seuls. HEPG 37 l.71 */
+  castWard?: { radiusM: number; mod: number; sorts?: readonly string[] };
   /** Ce que l'op `phenomene` pose ou neutralise, lu par `magieDuLieu`. HEPG 42 l.51-53, l.81 */
   phenomene?: { pose?: NonNullable<import('./magicEnvironment').MagicEnvironment['poses']>[number]; neutralise?: readonly string[]; auLieu?: true };
   /** Aura de combat posée par l'op `aura` (LRCC 23 l.411), projetée par `aurasDuCombat` comme celle d'un Trait. */
@@ -1306,7 +1306,7 @@ export interface ActiveEffect {
   /** Symptôme ATTÉNUÉ d'un échelon (op `attenuateSymptom` — LDB 20 l.159, « pendant une journée ») :
    *  sa sévérité EFFECTIVE redescend tant que l'effet dure (`severiteEffective`), l'instance de
    *  symptôme n'est jamais mutée. Miroir de `suppressedSource`, nommé par instance de MALADIE. */
-  attenuatedSymptom?: { disease: string; symptomId: string };
+  attenuatedSymptom?: { disease: string; symptom: string };
   /** Le Test qui ouvre au porteur son tour (`resolveActGates`), ou avec `contre` son acte hostile (`testAvantLHostilite`), op
    *  `testDAgir`. LDB 71 l.35 ; TOS 28 l.13, l.89, l.190 */
   testDAgir?: TestDAgir;
@@ -1335,12 +1335,12 @@ export interface ActiveEffect {
    *  `frappeEnDernier`). CRB 070 l.448 ; CRB 115 l.46 */
   frappeEnDernier?: { drAdverse: number };
   /** Bouclier anti-flèches (LDB 47 — L11) : les projectiles ORGANIQUES (flèches, carreaux,
-   *  javelots) entrant dans la zone de `radiusMeters` autour du porteur sont détruits. */
-  arrowWard?: { radiusMeters: number; saufGroupes?: string[] };
+   *  javelots) entrant dans la zone de `radiusM` autour du porteur sont détruits. */
+  arrowWard?: { radiusM: number; saufGroupes?: string[] };
   /** Dôme (LDB 47 l.410) : quiconque dans la zone gagne le TRAIT `ward` contre les attaques magiques
    *  ou à distance provenant de l'EXTÉRIEUR du dôme. Le Trait et son Indice viennent de la DONNÉE du
    *  sort (op `domeWard`) — aucun seuil n'est écrit dans le code. */
-  domeWard?: { radiusMeters: number; ward: import('./statEntry').TraitInstance };
+  domeWard?: { radiusM: number; ward: import('./statEntry').TraitInstance };
   /** L'id du prêtre qui reçoit les Dégâts à la place du porteur, et ce qu'il ajoute à son Bonus d'Endurance contre eux.
    *  LDB 43 l.107 ; CRB 067 l.288 */
   martyrGuard?: { pretre: string; ajoutAuBE: import('./ops').Formula };
@@ -1760,7 +1760,7 @@ export type AuthoredShipPoste = import('zod').z.input<typeof import('../data/sch
  *  avec l'arme HYDRATÉE (`item`, base résolue de `engin.id` au spawn par `hydratePoste`). Au spawn, le chef
  *  de pièce (`crewIds[0]`) la SERT via `Combatant.mannedPoste`. La LOGIQUE (arc, placement, support) vit en
  *  `noyau/monde/shipPostes.ts` ; ce TYPE pur vit ici pour que `Combatant` le porte sans dépendance engine→state. */
-export interface ShipPoste extends Omit<AuthoredShipPoste, 'engin' | 'ammo' | 'selectedAmmo'> {
+export interface ShipPoste extends Omit<AuthoredShipPoste, 'engin' | 'munitions' | 'selectedAmmo'> {
   /** L'arme HYDRATÉE (instance complète, profil d’engin via `trappingId`). Re-résolue à chaque spawn
    *  depuis la réf, cf. `hydratePoste`. */
   item: ItemInstance;
@@ -2310,7 +2310,7 @@ export interface Combatant {
   corruption?: number;
   /** Minute d'horloge (`gameTime`) de son dernier gain de Corruption. LDB 43 l.91 */
   derniereCorruption?: number;
-  /** Les Sorts et Prières à usage unique (`uneFois`) déjà lancés sur lui : par id, les Domaines sous lesquels il les a subis.
+  /** Les Sorts et Prières à usage unique (`once`) déjà lancés sur lui : par id, les Domaines sous lesquels il les a subis.
    *  LDB 42 l.86 ; EDOC 13 l.370 */
   sortsSubis?: Record<string, string[]>;
   /** Mutations subies (LDB 19, Tableaux p.184-185) — DONNÉE persistée ; les effets (caracs
@@ -2339,7 +2339,7 @@ export interface Combatant {
   etapeDeRepos?: { du: number; au?: number };
   /** Ce qu'un remède change à la guérison de la journée `jour` (op `guerisonDuJour`) : la Difficulté du Test de récupération,
    *  et une journée de repos de plus (`journeesDeRepos`). MSRC 04 l.279, l.303 */
-  guerisonDuJour?: { jour: number; difficulte?: Difficulty; repos?: true };
+  guerisonDuJour?: { jour: number; difficulty?: Difficulty; repos?: true };
   /** Blessures relevées à chaque défaillance d'Exposition, par genre ; se lit borné (`blessuresDExposition`). MSRC 04 l.213 */
   blessuresDExposition?: Partial<Record<import('./exposure').ExposureKind, number>>;
   /** Maladies et infections en cours (LDB 20) — incubation/durée décomptées au repos ; symptômes =

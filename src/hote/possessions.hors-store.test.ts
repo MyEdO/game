@@ -246,7 +246,7 @@ it.each([
   const [capitaine] = getState().party;
   setState({
     party: getState().party.map((h, i) => (i < petits ? { ...h, size: 'petite' } : h)),
-    vessel: { ...getState().vessel!, crew: [{ roleId: 'mousse', count: 11 }] },
+    vessel: { ...getState().vessel!, crew: [{ role: 'mousse', count: 11 }] },
   });
   if (cheval) actions.ajouterLaPossession({ ownerId: capitaine.id, location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'bete',
     ref: { custom: { type: 'statblock', label: 'Cheval', char: {}, traits: [{ id: 'taille', arg: 'Grande' }] } } } as never);

@@ -480,7 +480,7 @@ describe('VERBE_DE_VALIDATION — la validation d’une fenêtre, désignée san
 
 describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui passent, hors combat', () => {
   /** Une Colique déclarée, `jours` jours de Durée. LDB 20 */
-  const colique = (jours: number) => ({ id: 'colique', phase: 'active' as const, symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: jours * MINUTES_PER_DAY, durationMinutes: jours * MINUTES_PER_DAY });
+  const colique = (jours: number) => ({ id: 'colique', phase: 'active' as const, symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: jours * MINUTES_PER_DAY, durationMinutes: jours * MINUTES_PER_DAY });
   const malade = (): Combatant => ({ ...heros('soldat'), id: 'malade', diseases: [colique(10)] });
   const soignant = (): Combatant => {
     const h = { ...heros('soldat'), id: 'soignant' };

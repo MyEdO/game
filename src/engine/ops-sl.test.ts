@@ -33,7 +33,7 @@ const cat = catalogueDeTest({
         reussite: { kind: 'sequence', etapes: [] },
         echec: { kind: 'effet', effet: {
           type: 'ops', on: 'target',
-          ops: [{ op: 'condition', id: { id: 'sonne' }, value: { minimum: 1, of: { times: { of: { sl: true }, factor: -1 } } } }],
+          ops: [{ op: 'condition', id: { id: 'sonne' }, value: { minimum: 1, of: { times: { of: { dr: true }, facteur: -1 } } } }],
         } },
       },
     }],
@@ -76,7 +76,7 @@ describe('PerSL — échelle « par +N DR » (OpsCtx.issue)', () => {
 
   it('wounds 1d10 + DR (Comète à Deux Queues, LDB 42)', () => {
     const c = dummy();
-    opsAuxDes(c, [{ op: 'wounds', amount: { dice: { n: 1, sides: 10 } }, perSL: { every: 1, amount: 1 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest,
+    opsAuxDes(c, [{ op: 'wounds', amount: { dice: { n: 1, sides: 10 } }, parDR: { every: 1, amount: 1 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest,
       issue: issueDeMarge(3), // d10 = 4 (jet figé int→4? cf. rollDice) + DR 3
     }, deFixe(4));
     expect(c.wounds.current).toBeLessThan(20);
@@ -85,44 +85,44 @@ describe('PerSL — échelle « par +N DR » (OpsCtx.issue)', () => {
 
   it('condition « +1 Empêtré par +2 DR » (Enchevêtrement, LDB 47)', () => {
     const c = dummy();
-    applyOps(c, [{ op: 'condition', id: { id: 'empetre' }, valuePerSL: { every: 2, amount: 1 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(5) });
+    applyOps(c, [{ op: 'condition', id: { id: 'empetre' }, valueParDR: { every: 2, amount: 1 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(5) });
     expect(stacks(c, 'empetre', cat)).toBe(3); // 1 (base) + ⌊5/2⌋ = 2
   });
 
   it('corruption « perd 1 (+1 par +2 DR) » (Innocence immaculée, LDB 42) — plancher 0', () => {
     const c = dummy({ corruption: 4 });
-    applyOps(c, [{ op: 'corruption', amount: -1, perSL: { every: 2, amount: -1 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(4) });
+    applyOps(c, [{ op: 'corruption', amount: -1, parDR: { every: 2, amount: -1 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(4) });
     expect(c.corruption).toBe(1); // 4 − (1 + 2)
-    applyOps(c, [{ op: 'corruption', amount: -1, perSL: { every: 2, amount: -1 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(8) });
+    applyOps(c, [{ op: 'corruption', amount: -1, parDR: { every: 2, amount: -1 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(8) });
     expect(c.corruption).toBe(0); // jamais sous 0
   });
 
   it('condition « +DR État En flammes » (Purification, LDB 48) — base 0, plancher 1 de l’op', () => {
     const c = dummy();
-    applyOps(c, [{ op: 'condition', id: { id: 'en-flammes' }, value: 0, valuePerSL: { every: 1, amount: 1 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(4) });
+    applyOps(c, [{ op: 'condition', id: { id: 'en-flammes' }, value: 0, valueParDR: { every: 1, amount: 1 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(4) });
     expect(stacks(c, 'en-flammes', cat)).toBe(4);
   });
 
   it('slBonus onFailure : magnitude sur DR NÉGATIF (branche fail), 0 sur DR positif/nul', () => {
-    expect(slBonus({ issue: issueDeMarge(-2) }, { every: 1, amount: 1, onFailure: true })).toBe(2);
-    expect(slBonus({ issue: issueDeMarge(-1) }, { every: 1, amount: 1, onFailure: true })).toBe(1);
-    expect(slBonus({ issue: issueDeMarge(0) }, { every: 1, amount: 1, onFailure: true })).toBe(0);
-    expect(slBonus({ issue: issueDeMarge(3) }, { every: 1, amount: 1, onFailure: true })).toBe(0);
-    expect(slBonus({}, { every: 1, amount: 1, onFailure: true })).toBe(0);
+    expect(slBonus({ issue: issueDeMarge(-2) }, { every: 1, amount: 1, enCasDEchec: true })).toBe(2);
+    expect(slBonus({ issue: issueDeMarge(-1) }, { every: 1, amount: 1, enCasDEchec: true })).toBe(1);
+    expect(slBonus({ issue: issueDeMarge(0) }, { every: 1, amount: 1, enCasDEchec: true })).toBe(0);
+    expect(slBonus({ issue: issueDeMarge(3) }, { every: 1, amount: 1, enCasDEchec: true })).toBe(0);
+    expect(slBonus({}, { every: 1, amount: 1, enCasDEchec: true })).toBe(0);
   });
 
-  it('condition « 1 Sonné par niveau d’échec » (Hallucinogène, MdRC ch.13 l.167) — value:0 + valuePerSL.onFailure', () => {
+  it('condition « 1 Sonné par niveau d’échec » (Hallucinogène, MdRC ch.13 l.167) — value:0 + valueParDR.onFailure', () => {
     const c = dummy();
-    applyOps(c, [{ op: 'condition', id: { id: 'sonne' }, value: 0, valuePerSL: { every: 1, amount: 1, onFailure: true } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-2) });
+    applyOps(c, [{ op: 'condition', id: { id: 'sonne' }, value: 0, valueParDR: { every: 1, amount: 1, enCasDEchec: true } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-2) });
     expect(stacks(c, 'sonne', cat)).toBe(2);
     const c1 = dummy();
-    applyOps(c1, [{ op: 'condition', id: { id: 'sonne' }, value: 0, valuePerSL: { every: 1, amount: 1, onFailure: true } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-1) });
+    applyOps(c1, [{ op: 'condition', id: { id: 'sonne' }, value: 0, valueParDR: { every: 1, amount: 1, enCasDEchec: true } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-1) });
     expect(stacks(c1, 'sonne', cat)).toBe(1);
   });
 
-  it('consommateurs valuePerSL/perSL existants à DR ≥ 0 restent inchangés (non-régression)', () => {
+  it('consommateurs valueParDR/parDR existants à DR ≥ 0 restent inchangés (non-régression)', () => {
     const c = dummy();
-    applyOps(c, [{ op: 'condition', id: { id: 'empetre' }, valuePerSL: { every: 2, amount: 1 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(5) });
+    applyOps(c, [{ op: 'condition', id: { id: 'empetre' }, valueParDR: { every: 2, amount: 1 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(5) });
     expect(stacks(c, 'empetre', cat)).toBe(3);
   });
 
@@ -168,13 +168,13 @@ describe('onlyGroups — ops gatées par Groupe de la cible (Feu de l’âme, LD
 describe('DR d’Incantation (`OpsCtx.drDIncantation`) lu par une op (LRCC 23 l.235, l.197)', () => {
   it('ctx privé de `drDIncantation` : l’échelle et le terme `incantation` lèvent, jamais un 0 muet', () => {
     const ctx = { catalogue: cat, auteurId: null, idNeuf: idsDeTest, sl: 3 };
-    expect(() => applyOps(dummy(), [{ op: 'condition', id: { id: 'sonne' }, value: 0, valuePerSL: { every: 1, amount: 1, de: 'incantation' } }], ctx))
+    expect(() => applyOps(dummy(), [{ op: 'condition', id: { id: 'sonne' }, value: 0, valueParDR: { every: 1, amount: 1, de: 'incantation' } }], ctx))
       .toThrow(/OpsCtx\.drDIncantation/);
-    expect(() => applyOps(dummy(), [{ op: 'wounds', amount: { sl: 'incantation' } }], ctx)).toThrow(/OpsCtx\.drDIncantation/);
+    expect(() => applyOps(dummy(), [{ op: 'wounds', amount: { dr: 'incantation' } }], ctx)).toThrow(/OpsCtx\.drDIncantation/);
   });
 
   it('`fall { metres }` : la chute d’une hauteur formulée, sans table ni coque', () => {
-    const lignes = opsAuxDes(dummy(), [{ op: 'fall', hauteur: { metres: { sl: 'incantation' } } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-2), drDIncantation: 4 }, desDuTest);
+    const lignes = opsAuxDes(dummy(), [{ op: 'fall', hauteur: { metres: { dr: 'incantation' } } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-2), drDIncantation: 4 }, desDuTest);
     expect(lignes[0], 'LDB 15 l.80').toEqual({ sorte: 'fait', fait: { genre: 'chute', cible: 'x', camp: 'hostile', valeur: 4 }, nom: 'X' });
   });
 });

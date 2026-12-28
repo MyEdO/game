@@ -50,8 +50,8 @@ const prixDit = ({ montant, objets }: PrixResolu, cat: Catalogue): string[] => [
  *  (`refusDuPrix`, le décideur payant un prix `heros`). MyEdO/game#5468 */
 export const optionsOuvertes = (s: Parameters<typeof resoudreLePrix>[0] & Parameters<typeof refusDuPrix>[0], noeud: NoeudDeChoix, decideurId: string | undefined, ouverte: (o: OptionDuNoeud) => boolean): OptionOuverte[] =>
   noeud.options.filter(ouverte).flatMap((option) => {
-    if (!option.prix) return [{ option }];
-    const prix = resoudreLePrix(s, option.prix, decideurId);
+    if (!option.price) return [{ option }];
+    const prix = resoudreLePrix(s, option.price, decideurId);
     return refusDuPrix(s, prix) ? [] : [{ option, prix }];
   });
 

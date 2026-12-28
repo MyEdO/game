@@ -22,14 +22,14 @@ const atelierAuDelaSchema = nommerChamps(z.strictObject({
 export const reparationParUnHerosSchema = nommerChamps(z.strictObject({
   metier: refOuSpec('skill'),
   drParPoint: z.number().int().min(1),
-  difficulte: difficultySchema.optional(),
+  difficulty: difficultySchema.optional(),
   ...champsDAcces,
   atelier: atelierAuDelaSchema.optional(),
   maison: maisonSchema.optional(),
 }).superRefine((r, ctx) => refuserLAccesMuet(r, ctx, 'une réparation')), {
   metier: { label: 'Métier' },
   drParPoint: { label: 'DR de travail par point de Dégâts' },
-  difficulte: { label: 'Difficulté du Test étendu', hint: 'Présente : la réparation est un Test étendu, une heure par Test ; vide : elle ne prend que ses heures' },
+  difficulty: { label: 'Difficulté du Test étendu', hint: 'Présente : la réparation est un Test étendu, une heure par Test ; vide : elle ne prend que ses heures' },
   ...META_DE_L_ACCES,
   atelier: { label: 'Atelier exigé', hint: 'Ce qu’il faut en plus des outils à un objet plus abîmé' },
   maison: { label: 'arbitrage maison' },

@@ -60,18 +60,18 @@ export const plageDeSousTirageSchema = structureDuDomaine(
  *  (`DateDuCalendrier`, `engine/clock.ts`), jugé au parse sous le catalogue : le mois et son jour existent. Composé tel
  *  quel par l'ouverture d'une saison (`weather.json`) et par l'échéance d'horloge (`scheduleShape.atDate`). EDO 12 l.32-47 */
 export const jourDuCalendrierSchema = nommerChamps(
-  affinerAvecCatalogues(z.strictObject({ month: z.int().min(0), day: z.int().min(1) }), (lire) => {
+  affinerAvecCatalogues(z.strictObject({ mois: z.int().min(0), jour: z.int().min(1) }), (lire) => {
     const cat = lire.catalogueLu('calendarMonths.json');
     return (j, ctx) => {
       const mois = collectionDuCatalogue('calendarMonths', cat());
-      if (j.month >= mois.length) {
-        ctx.addIssue({ code: 'custom', path: ['month'], message: `le mois d'index ${j.month} n'est pas au calendrier (${mois.length} mois, index 0 à ${mois.length - 1}).` });
-      } else if (j.day > mois[j.month].days) {
-        ctx.addIssue({ code: 'custom', path: ['day'], message: `le jour ${j.day} n'est pas un jour de ${mois[j.month].label} (${mois[j.month].days} jours).` });
+      if (j.mois >= mois.length) {
+        ctx.addIssue({ code: 'custom', path: ['mois'], message: `le mois d'index ${j.mois} n'est pas au calendrier (${mois.length} mois, index 0 à ${mois.length - 1}).` });
+      } else if (j.jour > mois[j.mois].jours) {
+        ctx.addIssue({ code: 'custom', path: ['jour'], message: `le jour ${j.jour} n'est pas un jour de ${mois[j.mois].label} (${mois[j.mois].jours} jours).` });
       }
     };
   }),
-  { month: { label: 'mois' }, day: { label: 'jour' } },
+  { mois: { label: 'mois' }, jour: { label: 'jour' } },
 );
 
 /** Un jour du calendrier (`jourDuCalendrierSchema`). */
@@ -258,7 +258,7 @@ export const drLuSchema = enumNomme(DRS_DU_LANCER);
 /** Le DR qu'une échelle `PerSL` peut lire : ceux du lancer, et celui du Test de l'auteur. #7491 */
 const drLuDeLEchelleSchema = enumNomme({ ...DRS_DU_LANCER, auteur: "du Test de l'auteur" });
 /** `PerSL` (`src/engine/ops.ts`) — échelle « par +N DR » d'un payload d'op. */
-export const perSLSchema = nommerChamps(z.strictObject({ every: z.number().min(1), amount: z.number(), onFailure: z.boolean().optional(), de: drLuDeLEchelleSchema.optional(), /** CRB 042 l.43, l.105 ; CRB 041 l.43 */ apresLePremier: z.literal(true).optional(), /** VDM 08 l.374 ; VDM 10 l.398 */ max: z.number().positive().optional() }), { every: { label: "intervalle" }, amount: { label: "quantité" }, onFailure: { label: "en cas d’échec" }, de: { label: "DR lu" }, apresLePremier: { label: "au-delà du premier DR" }, max: { label: "ajout au plus" } });
+export const perSLSchema = nommerChamps(z.strictObject({ every: z.number().min(1), amount: z.number(), enCasDEchec: z.boolean().optional(), de: drLuDeLEchelleSchema.optional(), /** CRB 042 l.43, l.105 ; CRB 041 l.43 */ apresLePremier: z.literal(true).optional(), /** VDM 08 l.374 ; VDM 10 l.398 */ max: z.number().positive().optional() }), { every: { label: "intervalle" }, amount: { label: "quantité" }, enCasDEchec: { label: "en cas d’échec" }, de: { label: "DR lu" }, apresLePremier: { label: "au-delà du premier DR" }, max: { label: "ajout au plus" } });
 
 /** Marqueur « + » de fin de Durée : le Test qui prolonge d'un Round, celui de Force Mentale ou celui qu'il nomme. LDB 47 l.311 ; LRCC 23 l.107 ; ADE3 56 l.21 */
 const plusDeDuree = {
@@ -273,15 +273,15 @@ const plusDeDuree = {
 export const spellDurationSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('instant') }), { kind: { label: 'Type' } }, { label: 'Instantané' }),
   nommerChamps(z.strictObject({ kind: z.literal('rounds'), value: z.lazy(() => formuleAuDRSchema), plus: plusDeDuree.schema }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, plus: plusDeDuree.libelle }, { label: 'Rounds' }),
-  nommerChamps(z.strictObject({ kind: z.literal('clock'), value: z.lazy(() => formuleAuDRSchema), de: z.lazy(() => diceSpecSchema).optional(), unit: enumNomme({ minutes: 'minutes', hours: 'heures', days: 'jours', weeks: 'semaines', months: 'mois', years: 'ans' }), plus: plusDeDuree.schema }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, de: { label: 'Dé de la durée' }, unit: { label: 'Unité' }, plus: plusDeDuree.libelle }, { label: 'Durée chiffrée' }),
+  nommerChamps(z.strictObject({ kind: z.literal('clock'), value: z.lazy(() => formuleAuDRSchema), de: z.lazy(() => diceSpecSchema).optional(), unite: enumNomme({ minutes: 'minutes', hours: 'heures', days: 'jours', weeks: 'semaines', months: 'mois', years: 'ans' }), plus: plusDeDuree.schema }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, de: { label: 'Dé de la durée' }, unite: { label: 'Unité' }, plus: plusDeDuree.libelle }, { label: 'Durée chiffrée' }),
   nommerChamps(z.strictObject({ kind: z.literal('untilDawn') }), { kind: { label: 'Type' } }, { label: "Jusqu'au lever du soleil" }),
   /** VDM 11 l.446-448 */
   nommerChamps(z.strictObject({ kind: z.literal('prochaineFete'), fetes: refs('jourIntercalaire', { min: 1 }) }), { kind: { label: 'Type' }, fetes: { label: 'Jours intercalaires, le premier venu' } }, { label: 'Jusqu’à la prochaine fête' }),
   nommerChamps(z.strictObject({
-    kind: z.literal('special'), text: z.string(),
+    kind: z.literal('special'), texte: z.string(),
     /** Le Sort est posé sur un objet, dont la magie n'est pas un maléfice de qui le porte. RM 48 l.45 */
     surUnObjet: z.literal(true).optional(),
-  }), { kind: { label: 'Type' }, text: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' }),
+  }), { kind: { label: 'Type' }, texte: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' }),
 ]);
 
 /** La gravité d'un tirage. LDB 46 l.34, l.58 ; LDB 40 l.54 ; ADE II 04 l.162, l.450 ; TOS 27 l.19 */

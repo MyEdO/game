@@ -27,7 +27,7 @@ const objet = (id: string, passive: Objet['passive'], champs: Pick<Objet, 'specs
   id, type: 'trappings', label: id, accord: 'feminin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source, passive, ...champs,
 });
 const veste = (id: string): Objet => ({
-  id, type: 'trappings', label: id, accord: 'feminin', categorie: 'armor', subType: { id: 'cuir-souple' }, enc: 1, loc: 'Corps', pa: 2, availability: null, qualities: [], price: null, source,
+  id, type: 'trappings', label: id, accord: 'feminin', categorie: 'armor', subType: { id: 'cuir-souple' }, enc: 1, localisation: 'Corps', pa: 2, availability: null, qualities: [], price: null, source,
 });
 const GRENOUILLES = 'grenouilles-742';
 const cat = catalogueAvec({
@@ -35,7 +35,7 @@ const cat = catalogueAvec({
   'trappings.json': [
     objet('cuivre', [{ op: 'mitigateIncoming', mode: 'degats', amount: 2 }, { op: 'testMod', amount: 30, skills: [{ id: 'resistance' }], contexte: 'poison' }]),
     objet('aube', [{ op: 'briseALaPlaceDeLArmure' }]),
-    objet('argent', [{ op: 'immunitePsy', psych: ['peur'] }]),
+    objet('argent', [{ op: 'immunitePsy', psychTypes: ['peur'] }]),
     objet('charme', [{ op: 'premierEvite', quoi: 'etat', etat: { id: 'extenue' }, periode: 'jour' }]),
     objet('coupe', [{ op: 'premierEvite', quoi: 'blessureCritique', periode: 'jour' }]),
     objet('bague', [{ op: 'mitigateIncoming', mode: 'diviser', par: 2, groupe: { id: '$arg' } }], { specsSource: 'groupesDAppartenance' }),
@@ -109,7 +109,7 @@ describe('Blessures divisées contre une créature (ADE II 04 l.468)', () => {
 });
 
 describe('objet qui se brise à la place de l’armure (ADE II 04 l.480)', () => {
-  it.each([['un coup', (c: Combatant) => damageArmour(c, 'corps', cat)], ['la pourriture du cuir', (c: Combatant) => userLArmure(c, { op: 'damageArmour', material: 'cuir' }, cat)]] as const)('%s : l’objet se brise, puis l’armure s’use', (_, user) => {
+  it.each([['un coup', (c: Combatant) => damageArmour(c, 'corps', cat)], ['la pourriture du cuir', (c: Combatant) => userLArmure(c, { op: 'damageArmour', matiere: 'cuir' }, cat)]] as const)('%s : l’objet se brise, puis l’armure s’use', (_, user) => {
     const c = porteur('veste', 'aube');
     expect(user(c)).toMatchObject({ objet: { id: 'aube' }, issue: 'brisee' });
     expect(c.items!.map((i) => [i.uid, i.destroyed ?? false, i.usure])).toEqual([['veste', false, undefined], ['aube', true, undefined]]);

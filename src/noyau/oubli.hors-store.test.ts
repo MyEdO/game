@@ -48,7 +48,7 @@ const SOURCE_DES_PRIX = { book: 'livre-de-base', page: 302 } as const;
 /** Le Marché, où se tient le groupe ; le Fort, tenu par la guilde ; la Lande, à personne ; le Bourg,
  *  agglomération à personne, son auberge payante (LDB 66 l.12-16), son comptoir et sa halle. Sans route. */
 const carte = (): WorldMap => {
-  const prix = (id: 'commune' | 'repas', brass: number) => ({ id, prix: { gold: 0, silver: 0, brass }, source: SOURCE_DES_PRIX });
+  const prix = (id: 'commune' | 'repas', brass: number) => ({ id, price: { gold: 0, silver: 0, brass }, source: SOURCE_DES_PRIX });
   const etablissement = (id: string) => ({ id, kind: { id: 'auberge' as never }, rest: { couchages: [prix('commune', 8), prix('repas', 3)] } });
   const lieu = (id: string, x: number, champs: object = {}) => ({ id, label: id.replace('oubli-', ''), pos: { x, y: 0 }, scene: { id: `scene-${id}` }, ...champs });
   return {
@@ -79,9 +79,9 @@ const jeuDuSite = (oubli: DureeEnJours): JeuOuvert => {
 };
 
 /** L'Ambition de groupe à une étape qui ne se solde pas. */
-const AMBITION: Ambition = { id: 'tenir-bon', titre: 'Tenir bon.', desc: 'Le récit.', sorte: { id: 'ambition-de-groupe-longue' }, etapes: [{ id: 'tenir-bon-1', desc: 'Tenir.', quand: { kind: 'flag', expr: 'jamais' } }] };
+const AMBITION: Ambition = { id: 'tenir-bon', titre: 'Tenir bon.', desc: 'Le récit.', sorte: { id: 'ambition-de-groupe-longue' }, etapes: [{ id: 'tenir-bon-1', desc: 'Tenir.', when: { kind: 'flag', expr: 'jamais' } }] };
 /** Le contrat que pose la guilde au lieu du groupe, porté par la partie. */
-const CONTRAT = { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', titre: 'Livrer', desc: 'Livrer', quand: { kind: 'flag', expr: 'livre' }, poseur: { faction: { id: GUILDE } } } } as const;
+const CONTRAT = { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', titre: 'Livrer', desc: 'Livrer', when: { kind: 'flag', expr: 'livre' }, poseur: { faction: { id: GUILDE } } } } as const;
 
 /** La partie lancée sur `carteDuTour` sous le jeu de l'oubli au délai `oubli`, son narratif portant les Ambitions
  *  `ambitions`, le Marché tenu par un PNJ (op `changerDeTenant`) : nulle compagnie ne le tient ni ne le prend. */

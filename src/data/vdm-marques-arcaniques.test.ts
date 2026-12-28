@@ -25,7 +25,7 @@ describe('Marques Arcaniques (VDM) — 8 tables d10, une par Domaine de Couleur'
       const domainId = t.id.slice(PREFIX.length);
       const domain = domains.find((d) => d.id === domainId);
       expect(domain, `${t.id} : domaine « ${domainId} » introuvable`).toBeDefined();
-      expect(domain!.wind, `${domainId} sans Vent`).toBeTruthy();
+      expect(domain!.ventDeMagie, `${domainId} sans Vent`).toBeTruthy();
     }
   });
 

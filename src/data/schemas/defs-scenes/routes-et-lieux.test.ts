@@ -140,7 +140,7 @@ describe('#2968 L13 — routes et lieux de la carte désignés par `ref(portee)`
 });
 
 describe('`routePerilSchema` — un péril de route n’a pas de scène : il en ouvre les portées VIDES (`ouvrirPortees`, source `\'vide\'`)', () => {
-  const avecPeril = (effet: unknown) => carte((c) => Object.assign(c.routes[LIBRE], { perils: [{ label: 'Péripétie', chancePct: 10, effects: [effet] }] }));
+  const avecPeril = (effet: unknown) => carte((c) => Object.assign(c.routes[LIBRE], { perils: [{ label: 'Péripétie', chance: 10, effects: [effet] }] }));
   const ouvrir = { type: 'startDialogue', dialogue: { id: 'dlg' } };
   const differe = (effet: unknown) => ({ type: 'delayedEffect', afterMinutes: 5, flow: { kind: 'effet', effet } });
   const journal = { type: 'journal', desc: 'Un colporteur partage la route.' };
@@ -160,7 +160,7 @@ describe('`routePerilSchema` — un péril de route n’a pas de scène : il en 
   });
 
   it('l’offre d’une référence locale dans un péril est vide, par la lecture du parse (`idsDeLaPortee`)', () => {
-    const peril = { label: 'Péripétie', chancePct: 10, effects: [ouvrir] };
+    const peril = { label: 'Péripétie', chance: 10, effects: [ouvrir] };
     expect(idsDeLaPortee(routePerilSchema, peril, DIALOGUES_DE_LA_SCENE)).toEqual([]);
   });
 });

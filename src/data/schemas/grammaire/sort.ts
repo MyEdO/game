@@ -39,12 +39,12 @@ import {
 export const spellRangeSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('self') }), { kind: { label: 'Type' } }, { label: 'Vous' }),
   nommerChamps(z.strictObject({ kind: z.literal('touch') }), { kind: { label: 'Type' } }, { label: 'Contact' }),
-  nommerChamps(z.strictObject({ kind: z.literal('distance'), value: formuleSansTirageSchema, unit: z.enum(['m', 'km']) }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, unit: { label: 'Unité' } }, { label: 'Distance' }),
+  nommerChamps(z.strictObject({ kind: z.literal('distance'), value: formuleSansTirageSchema, unite: z.enum(['m', 'km']) }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, unite: { label: 'Unité' } }, { label: 'Distance' }),
   nommerChamps(z.strictObject({
-    kind: z.literal('special'), text: z.string(),
+    kind: z.literal('special'), texte: z.string(),
     /** Le Sort est posé sur un objet, dont la magie n'est pas un maléfice de qui le porte. RM 48 l.45 */
     surUnObjet: z.literal(true).optional(),
-  }), { kind: { label: 'Type' }, text: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' }),
+  }), { kind: { label: 'Type' }, texte: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' }),
 ]);
 
 /** Cible d'un Sort (`SpellTarget` en dérive, `engine/spellRange.ts`). `maison` : valeur maison ÉDITABLE portant sa
@@ -55,13 +55,13 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     .superRefine((t, ctx) => refuserLesLecturesDuDR(ctx, 'affects', t.affects, true)), { kind: { label: 'Type' }, n: { label: 'Nombre' }, affects: { label: 'Cibles admises' }, morts: { label: 'Vise aussi un cadavre' }, maximum: { label: 'Maximum', hint: 'La Surincantation n’ajoute aucune cible' } }, { label: 'Cibles' }),
   nommerChamps(z.strictObject({
     kind: z.literal('area'),
-    /** La dimension que `meters` nomme, celle que la Cible du sort chiffre et que l'axe Zone de Surincantation multiplie
-     *  (LDB 47 l.15). Une ligne part du lanceur vers la visée : `ligne-largeur`, `meters` = largeur et longueur = portée
-     *  effective (LRCC 23 l.381) ; `ligne-longueur`, `meters` = longueur et `largeur` requise (LRCC 23 l.191, l.195). */
+    /** La dimension que `metres` nomme, celle que la Cible du sort chiffre et que l'axe Zone de Surincantation multiplie
+     *  (LDB 47 l.15). Une ligne part du lanceur vers la visée : `ligne-largeur`, `metres` = largeur et longueur = portée
+     *  effective (LRCC 23 l.381) ; `ligne-longueur`, `metres` = longueur et `largeurM` requise (LRCC 23 l.191, l.195). */
     span: enumNomme({ radius: 'rayon', diameter: 'diamètre', 'ligne-largeur': 'ligne, largeur nommée', 'ligne-longueur': 'ligne, longueur nommée' }),
-    meters: formuleSansTirageSchema,
+    metres: formuleSansTirageSchema,
     /** Largeur en mètres d'une ligne `ligne-longueur`, refusée ailleurs. LRCC 23 l.195 */
-    largeur: formuleSansTirageSchema.optional(),
+    largeurM: formuleSansTirageSchema.optional(),
     anchor: z.literal('target').optional(),
     excludesCaster: z.boolean().optional(),
     /** Sans adversaire dans la zone, elle frappe le lanceur seul. CRB 067 l.350 */
@@ -79,8 +79,8 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
   }).superRefine((t, ctx) => {
     refuserLesLecturesDuDR(ctx, 'affects', t.affects, true);
     const ligne = t.span === 'ligne-largeur' || t.span === 'ligne-longueur';
-    if ((t.span === 'ligne-longueur') !== (t.largeur !== undefined))
-      ctx.addIssue({ code: 'custom', path: ['largeur'], message: 'une ligne « ligne-longueur » porte sa largeur, et elle seule.' });
+    if ((t.span === 'ligne-longueur') !== (t.largeurM !== undefined))
+      ctx.addIssue({ code: 'custom', path: ['largeurM'], message: 'une ligne « ligne-longueur » porte sa largeur, et elle seule.' });
     if (ligne && t.anchor !== undefined)
       ctx.addIssue({ code: 'custom', path: ['anchor'], message: 'une ligne part du lanceur : sans « anchor ».' });
     if (t.anchor === 'target' && t.choixDeCibles)
@@ -88,8 +88,8 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
   }), {
     kind: { label: 'Type' },
     span: { label: 'Envergure' },
-    meters: { label: 'Mètres' },
-    largeur: { label: 'Largeur en mètres' },
+    metres: { label: 'Mètres' },
+    largeurM: { label: 'Largeur en mètres' },
     anchor: { label: 'Ancre sur la cible' },
     excludesCaster: { label: 'Lanceur exclu' },
     lanceurSansEnnemi: { label: 'Frappe le lanceur, sans ennemi dans la zone' },
@@ -101,13 +101,13 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     maison: { label: 'Arbitrage maison' },
   }, { label: 'Zone' }),
   nommerChamps(z.strictObject({
-    kind: z.literal('special'), text: z.string(),
+    kind: z.literal('special'), texte: z.string(),
     /** Le Sort est posé sur un objet, dont la magie n'est pas un maléfice de qui le porte. RM 48 l.45 */
     surUnObjet: z.literal(true).optional(),
-  }), { kind: { label: 'Type' }, text: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' }),
+  }), { kind: { label: 'Type' }, texte: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' }),
   /** VDM 02 l.336 */
-  nommerChamps(z.strictObject({ kind: z.literal('bete'), traits: refs('trait', { min: 1 }), text: z.string() }), {
-    kind: { label: 'Type' }, traits: { label: 'Traits admis' }, text: { label: 'Texte' },
+  nommerChamps(z.strictObject({ kind: z.literal('bete'), traits: refs('trait', { min: 1 }), texte: z.string() }), {
+    kind: { label: 'Type' }, traits: { label: 'Traits admis' }, texte: { label: 'Texte' },
   }, { label: 'Bête du lanceur' }),
   /** MDG 10 l.262 ; LDB 42 l.19 */
   nommerChamps(z.strictObject({ kind: z.literal('navire'), affects: conditionSchema.optional() })
@@ -192,8 +192,8 @@ function refuserLaRepartitionHorsDuLancer(flow: Flow<unknown>, ctx: z.Refinement
     }
     if (noeud.kind !== 'repartition') return;
     const sous = sousLeChoixDuLancement(flow, ici);
-    if (noeud.nombre === undefined && !noeud.parDR) ctx.addIssue({ code: 'custom', path: [...chemin, ...ici, 'nombre'], message: 'une répartition porte son nombre de désignations, par DR ou de base.' });
-    if (chemin.length || sous.some((cle) => ['reussite', 'echec', 'options', 'effets'].includes(String(cle))))
+    if (noeud.count === undefined && !noeud.parDR) ctx.addIssue({ code: 'custom', path: [...chemin, ...ici, 'count'], message: 'une répartition porte son nombre de désignations, par DR ou de base.' });
+    if (chemin.length || sous.some((cle) => ['reussite', 'echec', 'options', 'effects'].includes(String(cle))))
       ctx.addIssue({ code: 'custom', path: [...chemin, ...ici], message: 'une répartition se joue une fois par lancer : l’écrire hors de tout Test, choix par cible, autre répartition ou effet différé.' });
   });
 }
@@ -274,7 +274,7 @@ const valeursDOptionSchema = nommerChamps(z.strictObject({
   damage: z.number().optional(),
   degatsContre: degatsContreSchema.optional(),
 }).superRefine((v, ctx) => {
-  if (!Object.keys(v).length) ctx.addIssue({ code: 'custom', message: 'écrire la Portée, la Cible, la Durée ou les Dégâts que l’option change, ou retirer « sort ».' });
+  if (!Object.keys(v).length) ctx.addIssue({ code: 'custom', message: 'écrire la Portée, la Cible, la Durée ou les Dégâts que l’option change, ou retirer « valeursDuSort ».' });
   if (v.target?.kind === 'area' && v.target.choixDeCibles)
     ctx.addIssue({ code: 'custom', path: ['target', 'choixDeCibles'], message: 'les cibles se choisissent au lancement, avant toute option : retirer « choixDeCibles » de la Cible de l’option.' });
 }), {
@@ -288,19 +288,19 @@ const valeursDOptionSchema = nommerChamps(z.strictObject({
 /** Ce que chaque prise d'une option ajoute aux valeurs du Sort. */
 const ajoutsDOptionSchema = nommerChamps(z.strictObject({
   zone: formuleSansTirageSchema.optional(),
-  cibles: formuleSansTirageSchema.optional(),
-  duree: formuleSansTirageSchema.optional(),
+  targets: formuleSansTirageSchema.optional(),
+  duration: formuleSansTirageSchema.optional(),
   /** Les mètres du mur que le sort pose. VDM 04 l.359 ; LDB 47 l.471 */
-  lengthMeters: formuleSansTirageSchema.optional(),
+  longueurM: formuleSansTirageSchema.optional(),
   largeurM: formuleSansTirageSchema.optional(),
   hauteurM: formuleSansTirageSchema.optional(),
 }).superRefine((v, ctx) => {
   if (!Object.keys(v).length) ctx.addIssue({ code: 'custom', message: 'écrire la Zone d’Effet, les Cibles, la Durée ou la dimension du mur que l’option ajoute, ou retirer « ajoute ».' });
 }), {
   zone: { label: 'Mètres de Zone d’Effet' },
-  cibles: { label: 'Cibles' },
-  duree: { label: 'Durée', hint: 'Dans l’unité de la Durée du sort' },
-  lengthMeters: { label: 'Longueur du mur (m)' },
+  targets: { label: 'Cibles' },
+  duration: { label: 'Durée', hint: 'Dans l’unité de la Durée du sort' },
+  longueurM: { label: 'Longueur du mur (m)' },
   largeurM: { label: 'Largeur du mur (m)' },
   hauteurM: { label: 'Hauteur du mur (m)' },
 });
@@ -319,20 +319,20 @@ const optionDeSurincantationSchema = nommerChamps(z.strictObject({
   chaque: z.literal(true).optional(),
   max: formuleSansTirageSchema.optional(),
   remplace: z.literal(true).optional(),
-  sort: valeursDOptionSchema.optional(),
+  valeursDuSort: valeursDOptionSchema.optional(),
   ajoute: ajoutsDOptionSchema.optional(),
-  epreuve: nommerChamps(z.strictObject({ test: flowTestSchema, sort: valeursDOptionSchema.optional(), effects: effetsDeSortSchema.optional(), echec: effetsDeSortSchema.optional() })
-    .refine((v) => v.sort || v.effects, 'le Test d’une option ouvre des valeurs (« sort »), des effets (« effects »), ou les deux.'), {
-    test: { label: 'Test du lanceur' }, sort: { label: 'Valeurs du sort changées, à la réussite' }, effects: { label: 'Effets, à la réussite' }, echec: { label: 'Effets, à l’échec' },
+  epreuve: nommerChamps(z.strictObject({ test: flowTestSchema, valeursDuSort: valeursDOptionSchema.optional(), effects: effetsDeSortSchema.optional(), echec: effetsDeSortSchema.optional() })
+    .refine((v) => v.valeursDuSort || v.effects, 'le Test d’une option ouvre des valeurs (« valeursDuSort »), des effets (« effects »), ou les deux.'), {
+    test: { label: 'Test du lanceur' }, valeursDuSort: { label: 'Valeurs du sort changées, à la réussite' }, effects: { label: 'Effets, à la réussite' }, echec: { label: 'Effets, à l’échec' },
   }).optional(),
   effects: effetsDeSortSchema.optional(),
   epargne: z.union([nommerNoeud(z.number().int().min(1), { label: 'Points de Corruption' }), nommerNoeud(z.literal('tout'), { label: 'tout' })]).optional(),
   attribut: z.array(effetDeclencheDeManoeuvreSchema).min(1).optional(),
 }).superRefine((v, ctx) => {
-  if (!v.sort && !v.ajoute && !v.epreuve && !v.effects && !v.epargne && !v.attribut) ctx.addIssue({ code: 'custom', message: 'une option change le sort (« sort »), en augmente une valeur (« ajoute »), lui ajoute des effets (« effects », « attribut »), ou épargne son contrecoup au lanceur (« epargne »).' });
+  if (!v.valeursDuSort && !v.ajoute && !v.epreuve && !v.effects && !v.epargne && !v.attribut) ctx.addIssue({ code: 'custom', message: 'une option change le sort (« valeursDuSort »), en augmente une valeur (« ajoute »), lui ajoute des effets (« effects », « attribut »), ou épargne son contrecoup au lanceur (« epargne »).' });
   if (v.max !== undefined && !v.chaque) ctx.addIssue({ code: 'custom', path: ['max'], message: '« max » borne les prises d’une option « chaque » : écrire « chaque », ou retirer « max ».' });
   if (v.chaque && !v.dr) ctx.addIssue({ code: 'custom', path: ['chaque'], message: 'une option gratuite se prend une fois : lui donner un coût en DR, ou retirer « chaque ».' });
-  if (v.chaque && !v.ajoute && !v.effects) ctx.addIssue({ code: 'custom', path: ['chaque'], message: '« sort » remplace une valeur et ne gagne rien à la deuxième prise : écrire « ajoute » ou « effects », ou retirer « chaque ».' });
+  if (v.chaque && !v.ajoute && !v.effects) ctx.addIssue({ code: 'custom', path: ['chaque'], message: '« valeursDuSort » remplace une valeur et ne gagne rien à la deuxième prise : écrire « ajoute » ou « effects », ou retirer « chaque ».' });
   for (const [i, e] of (v.attribut ?? []).entries())
     if (e.trigger !== 'onHit' && e.trigger !== 'onCastResolved') ctx.addIssue({ code: 'custom', path: ['attribut', i, 'trigger'], message: 'un attribut du sort joue à la touche (« onHit ») ou une fois le sort lancé (« onCastResolved »).' });
   if (!opsRetenues([v.effects, v.epreuve?.effects], (n) => n.op === 'push' && n.direction === 'auChoix', (n) => n.op === 'effetsDeclenches').next().done)
@@ -347,7 +347,7 @@ const optionDeSurincantationSchema = nommerChamps(z.strictObject({
   },
   max: { label: 'Prises au plus', hint: 'Lu sur le lanceur' },
   remplace: { label: 'Remplace les effets du sort' },
-  sort: { label: 'Valeurs du sort changées' },
+  valeursDuSort: { label: 'Valeurs du sort changées' },
   ajoute: { label: 'Valeurs du sort augmentées', hint: 'Ajoutées par chaque prise, après les valeurs changées' },
   epreuve: { label: 'Sous un Test du lanceur' },
   effects: { label: 'Effets' },
@@ -367,8 +367,8 @@ const seLitSurLeLanceur = (f: Condition): boolean => {
  *  celles-là par lancer ; `siDegats` : elles suivent un Sort qui inflige des Dégâts ; `exclusif` : une seule, à la place de
  *  toute autre Surincantation du lancer. TOS 28 l.5 ; TT 11 l.124 */
 const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
-  condition: conditionSchema.optional(),
-  prix: executeesDe().optional(),
+  when: conditionSchema.optional(),
+  price: executeesDe().optional(),
   echelle: z.literal(true).optional(),
   marge: z.number().int().min(1).optional(),
   siDegats: z.literal(true).optional(),
@@ -376,17 +376,17 @@ const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
   options: listeCle(optionDeSurincantationSchema, 'id').optional(),
 }).superRefine((v, ctx) => {
   if (!v.echelle && !v.options?.length) ctx.addIssue({ code: 'custom', message: 'un groupe ouvre au moins une option (« options ») ou l’échelle du sort (« echelle »).' });
-  if (v.marge === undefined && !v.condition) for (const [i, o] of (v.options ?? []).entries())
-    if (!o.dr && !o.remplace) ctx.addIssue({ code: 'custom', path: ['options', i, 'dr'], message: 'une option à 0 DR est une autre forme du sort, dont elle remplace l’effet (« remplace »), ou s’ouvre à la « marge » ou à la « condition » de son groupe.' });
-  if (v.condition) walkConditionLeaves(v.condition, (f) => {
-    if (!seLitSurLeLanceur(f)) ctx.addIssue({ code: 'custom', path: ['condition'], message: `la condition d’une option se juge sur le lanceur : « ${f.kind} » doit le nommer (« who: caster »), ou dire la relation de la cible au lanceur, jamais la scène.` });
+  if (v.marge === undefined && !v.when) for (const [i, o] of (v.options ?? []).entries())
+    if (!o.dr && !o.remplace) ctx.addIssue({ code: 'custom', path: ['options', i, 'dr'], message: 'une option à 0 DR est une autre forme du sort, dont elle remplace l’effet (« remplace »), ou s’ouvre à la « marge » ou au « when » de son groupe.' });
+  if (v.when) walkConditionLeaves(v.when, (f) => {
+    if (!seLitSurLeLanceur(f)) ctx.addIssue({ code: 'custom', path: ['when'], message: `la condition d’une option se juge sur le lanceur : « ${f.kind} » doit le nommer (« who: caster »), ou dire la relation de la cible au lanceur, jamais la scène.` });
   });
   // HEPG 42 l.35 : une option qui remplace l'effet du sort en reprend l'échelle
-  if (!opsRetenues([v.prix, v.options?.map((o) => (o.remplace ? { ...o, effects: undefined } : o))], (n) => n.de === 'option' || n.sl === 'option', (n) => n.de === 'objetsDeLaCible').next().done)
+  if (!opsRetenues([v.price, v.options?.map((o) => (o.remplace ? { ...o, effects: undefined } : o))], (n) => n.de === 'option' || n.dr === 'option', (n) => n.de === 'objetsDeLaCible').next().done)
     ctx.addIssue({ code: 'custom', message: 'une option a un prix fixe : « de: option » appartient à l’échelle, dans les effets du sort ou de l’option qui les remplace.' });
 }), {
-  condition: { label: 'Condition', hint: 'Lue sur le lanceur, ou sur la relation de la cible au lanceur' },
-  prix: { label: 'Prix', hint: 'Opérations subies une fois par le lanceur dès qu’une option du groupe est prise' },
+  when: { label: 'Condition', hint: 'Lue sur le lanceur, ou sur la relation de la cible au lanceur' },
+  price: { label: 'Prix', hint: 'Opérations subies une fois par le lanceur dès qu’une option du groupe est prise' },
   echelle: { label: 'Gouverne l’échelle du sort', hint: 'Condition et prix valent aussi pour l’option « par +N DR » écrite dans les effets du sort' },
   marge: { label: 'DR au-delà du NI', hint: 'Une seule des options ouvertes par une marge joue par lancer' },
   siDegats: { label: 'Si le sort inflige des Dégâts' },
@@ -419,17 +419,17 @@ export function refuserLesPosesEnTrop(ctx: z.RefinementCtx, chemin: (string | nu
 /** Les groupes d'options d'un porteur qui ignore le sort lancé : un Talent, un Domaine. */
 export const surincantationHorsDuSortSchema = listeSansCle(surincantationSchema.superRefine((groupes, ctx) => {
   if (groupes.some((g) => g.echelle)) ctx.addIssue({ code: 'custom', message: '« echelle » gouverne l’échelle d’un sort : elle s’écrit au sort, jamais à qui ignore le sort lancé.' });
-  if (groupes.some((g) => g.options?.some((o) => o.sort || o.ajoute))) ctx.addIssue({ code: 'custom', message: '« sort » et « ajoute » changent les valeurs d’un sort : les écrire au sort, jamais à qui ignore le sort lancé.' });
+  if (groupes.some((g) => g.options?.some((o) => o.valeursDuSort || o.ajoute))) ctx.addIssue({ code: 'custom', message: '« valeursDuSort » et « ajoute » changent les valeurs d’un sort : les écrire au sort, jamais à qui ignore le sort lancé.' });
   // Rien n'y dit ce que pose le sort lancé : une zone ou un rebond y exige toujours « remplace ».
   refuserLesPosesEnTrop(ctx, [], [{ op: 'zone' }, { op: 'chain' }], groupes.flatMap((g) => g.options ?? []));
 }));
 
 /** Les options qu'un Talent ouvre aux Sorts d'un Domaine que lance son porteur. */
 export const surincantationDuDomaineSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  domaine: ref('domain'),
+  domain: ref('domain'),
   groupes: surincantationHorsDuSortSchema,
 }), {
-  domaine: { label: 'Domaine', hint: 'Les sorts lancés dans ce Domaine offrent ces options au porteur' },
+  domain: { label: 'Domaine', hint: 'Les sorts lancés dans ce Domaine offrent ces options au porteur' },
   groupes: { label: 'Groupes d’options' },
 }), { raison: 'le Domaine dont un Talent ouvre les options de Surincantation : seul le def des Talents la compose', ticket: 7492 });
 
@@ -468,15 +468,15 @@ export const surmenageSchema = structureDuDomaine(nommerChamps(z.strictObject({
 /** Ce que coûtent certains résultats du dé d'un Test d'Incantation ou de Focalisation, au d100 lu de 01 à 00 : la première
  *  rangée qui vaut joue seule. EDOC 13 l.230-232, l.258 ; LDB 46 l.89 ; VDM 02 l.157 ; TOS 27 l.13 */
 export const chiffresDuTestSchema = listeSansCle(z.array(nommerChamps(z.strictObject({
-  quand: z.union([
+  resultat: z.union([
     nommerChamps(z.strictObject({ double: z.literal(true) }), { double: { label: 'double' } }),
     nommerChamps(z.strictObject({ contient: z.number().int().min(0).max(9) }), { contient: { label: 'l’un des deux dés' } }),
     nommerChamps(z.strictObject({ unites: z.number().int().min(0).max(9) }), { unites: { label: 'dé des unités' } }),
-    nommerChamps(z.strictObject({ valeur: z.number().int().min(1).max(100) }), { valeur: { label: 'résultat exact' } }),
+    nommerChamps(z.strictObject({ value: z.number().int().min(1).max(100) }), { value: { label: 'résultat exact' } }),
     nommerChamps(z.strictObject({ echec: z.literal(true) }), { echec: { label: 'Test raté' } }),
   ]),
-  zone: nommerChamps(z.strictObject({ rayon: formuleSansTirageSchema, onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional() }), {
-    rayon: { label: 'rayon (m)' },
+  zone: nommerChamps(z.strictObject({ radiusM: formuleSansTirageSchema, onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional() }), {
+    radiusM: { label: 'rayon (m)' },
     onlyGroups: { label: 'Groupes concernés' },
   }).optional(),
   ops: executeesDe(mecaniqueDe({ opsDuWalkerDeCombat: 'admis' }).gameOp).optional(),
@@ -486,7 +486,7 @@ export const chiffresDuTestSchema = listeSansCle(z.array(nommerChamps(z.strictOb
   if (!v.ops && !v.imparfaite) ctx.addIssue({ code: 'custom', message: 'une rangée de chiffres joue des opérations, tire une Incantation Imparfaite, ou les deux.' });
   if (v.aggrave && !v.imparfaite) ctx.addIssue({ code: 'custom', path: ['aggrave'], message: '« aggrave » relève une Incantation Imparfaite Mineure déjà due : nommer celle que tire la rangée à défaut.' });
 }), {
-  quand: { label: 'Quand le dé donne' },
+  resultat: { label: 'Quand le dé donne' },
   zone: { label: 'Autour du lanceur', hint: 'Lui compris : chacun subit les opérations et le même tirage ; vide : le lanceur seul' },
   ops: { label: 'Opérations' },
   imparfaite: { label: 'Incantation Imparfaite' },
@@ -515,7 +515,7 @@ export const foulePorteeSchema = nommerChamps(z.strictObject({
     compteDUnEtatSchema,
     structureDuDomaine(nommerChamps(z.strictObject({ groupes: listeSansCle(z.array(groupeCompteSchema).min(1)) }), { groupes: { label: 'Groupes', hint: 'Le lanceur ne se compte pas' } }, { label: 'Des combattants' }), FOULE_D_UN_DOMAINE),
   ]),
-  rayon: formuleSansTirageSchema,
+  radiusM: formuleSansTirageSchema,
   tests: z.array(testDeFouleSchema).min(1).optional(),
   mod: z.number().optional(),
   dr: z.number().int().optional(),
@@ -527,7 +527,7 @@ export const foulePorteeSchema = nommerChamps(z.strictObject({
   if (v.isole !== undefined && !('groupes' in v.compte)) ctx.addIssue({ code: 'custom', path: ['isole'], message: 'l’isolement se juge sur des Groupes, jamais sur un État.' });
 }), {
   compte: { label: 'Ce qui se compte' },
-  rayon: { label: 'rayon (m)' },
+  radiusM: { label: 'rayon (m)' },
   tests: { label: 'Tests', hint: 'Vide : l’Incantation et la Focalisation' },
   mod: { label: 'modificateur par unité' },
   dr: { label: 'DR par unité' },
@@ -538,7 +538,7 @@ export const foulePorteeSchema = nommerChamps(z.strictObject({
 /** La table des Imparfaites d'un Domaine, et ce que chaque unité de sa foule ajoute au jet. TT 11 l.23 */
 const imparfaitesDuDomaineSchema = nommerChamps(z.strictObject({
   table: ref('tableDImparfaite'),
-  foule: nommerChamps(z.strictObject({ rayon: formuleSansTirageSchema, mod: z.number().int() }), { rayon: { label: 'rayon (m)' }, mod: { label: 'ajout au jet, par unité' } }).optional(),
+  foule: nommerChamps(z.strictObject({ radiusM: formuleSansTirageSchema, mod: z.number().int() }), { radiusM: { label: 'rayon (m)' }, mod: { label: 'ajout au jet, par unité' } }).optional(),
 }), { table: { label: 'Table' }, foule: { label: 'Ajout de la foule', hint: 'Les unités que compte le Domaine (`castBonus`)' } });
 
 /** Ce que risque qui n'est d'aucun des Groupes `sauf`, à un Test manqué sur un Sort de ce Domaine ou un objet de son énergie : une

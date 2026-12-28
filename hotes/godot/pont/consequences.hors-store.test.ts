@@ -138,7 +138,7 @@ describe('projection.jets[].consequences : la Corruption et le prix prévus', ()
     expect(consequencesChargees((banc) => {
       const g = banc.getState;
       g().fixerLeGroupe([createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Sigmund', id: 'h-sigmund', seed: 101 })]);
-      applyEffects(g, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: 'h-sigmund' }]);
+      applyEffects(g, banc.setState, [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: 'h-sigmund' }]);
       poserLeDeDeCorruption(banc, { roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) });
     })).toEqual([{ genre: 'corruption', valeur: 1, qui: 'h-sigmund', ton: 'echec', detail: { total: 1 } }]);
   });
@@ -148,7 +148,7 @@ describe('projection.jets[].consequences : la Corruption et le prix prévus', ()
     expect(consequencesChargees((banc) => {
       const g = banc.getState;
       const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
-      sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } } as never);
+      sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } } as never);
       g().fixerLeGroupe([heros]);
       banc.setState({ scene: sc, merchant: null, merchantStocks: {} } as never);
       g().ouvrirLeMarchand('pnj');

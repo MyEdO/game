@@ -18,8 +18,8 @@ describe('le Codex des formes réservées à un Sort', () => {
 
   it('l’opposition dit les DR de l’attaquant et le but', () => {
     const jet = (plus: object) => lu({ kind: 'test', test: { characteristic: 'force-mentale', opposed: { attacker: 'force-mentale', ...plus } }, reussite: sonner, echec: sonner });
-    expect(jet({ attackerSL: 2, drCible: 6 })).toContain(' (DR ajoutés à l’attaquant : 2)');
-    expect(jet({ attackerSL: 2, drCible: 6 })).toContain(', étendu à 6 DR');
+    expect(jet({ drDeLAttaquant: 2, drCible: 6 })).toContain(' (DR ajoutés à l’attaquant : 2)');
+    expect(jet({ drDeLAttaquant: 2, drCible: 6 })).toContain(', étendu à 6 DR');
     expect(jet({})).not.toMatch(/ajoutés|étendu/);
   });
 

@@ -45,7 +45,7 @@ const testDeLActivite = (def: ActivityDef, cat: Catalogue) => {
     test: test?.skill && test.difficulty && { competence: refLabel('skills', test.skill, undefined, cat), difficulte: test.difficulty },
     etendu: opportunite && {
       drCible: opportunite.drCible, tentatives: opportunite.tentativesMax,
-      paliers: [...opportunite.outcomes].sort((a, b) => b.pct - a.pct).map((o) => ({ reussite: o.on === 'reussite', ecart: o.drSupplementaireMin ?? o.manquantMin ?? null, pct: o.pct })),
+      paliers: [...opportunite.issues].sort((a, b) => b.pct - a.pct).map((o) => ({ reussite: o.on === 'reussite', ecart: o.drSupplementaireMin ?? o.manquantMin ?? null, pct: o.pct })),
     },
   };
 };

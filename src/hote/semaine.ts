@@ -205,7 +205,7 @@ function alertesDe(s: Partie, membres: readonly MembreDeLaBande[], partants: rea
 /** Le jour de l'instant `minute`, sans son année. */
 export function jourDit(minute: number): string {
   const d = toDate(minute);
-  return d.intercalaire ? d.intercalaire.nom : `${d.day} ${d.mois.nom}`;
+  return d.intercalaire ? d.intercalaire.nom : `${d.jour} ${d.mois.nom}`;
 }
 
 /** Le lieu de la semaine et ses dates : un nom que rien ne précède (« Essen », « Le Roc de Sigmar ») entre au titre, un autre en tête des dates. */
@@ -217,7 +217,7 @@ function enTete(s: Partie, jours: number): Pick<SemaineEnVue, 'titre' | 'dates'>
 
 /** Ouvre une semaine d'interlude dans la partie `o`. LDB 23 l.5 */
 const ouvrirLInterlude = (o: PartieDeLHote, panneau: CoupJoue['panneau']): CoupJoue =>
-  jouerLeResultat(o, o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'interlude', weeks: 1 }]) }), panneau);
+  jouerLeResultat(o, o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'interlude', semaines: 1 }]) }), panneau);
 
 /** Prépare la semaine de la partie `o` de la campagne `campagne`. */
 export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampagne, 'contenu' | 'semaine'>) {
@@ -252,7 +252,7 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
     const progression = heros.career ? buildAdvancementView(s, heros) : null;
     if (!progression) return parVerbe;
     const niveaux = progression.targets.flatMap((x) => {
-      const activite = activiteDuChangement(heros, x.career, x.level, cat);
+      const activite = activiteDuChangement(heros, x.career, x.niveau, cat);
       return activite ? [mission(activite.id, x.label, t('ecran.semaine.prixEnPx', { px: x.cost }), x)] : [];
     });
     const metiers = autresCarrieres(s, heros, progression).flatMap((c) => c.offres.flatMap((offre) => {

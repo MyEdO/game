@@ -201,7 +201,7 @@ export function gensDuNiveau(niveaux: readonly NiveauDEtablissement[], niveau: n
   const gens = new Map<string, number>();
   const propres = niveaux.slice(0, niveau).flatMap((n) => (n.personnel ? [n.personnel] : [])).slice(-1)[0] ?? [];
   for (const p of [...propres, ...amenagements.flatMap(({ marque, posee }) => (posee.origine.niveau <= niveau ? marque.gens ?? [] : []))]) {
-    gens.set(p.id, (gens.get(p.id) ?? 0) + p.nombre * (p.parInvestisseur ? investisseurs : 1));
+    gens.set(p.id, (gens.get(p.id) ?? 0) + p.count * (p.parInvestisseur ? investisseurs : 1));
   }
   return gens;
 }
@@ -266,7 +266,7 @@ export function avecLaBenediction<O extends GameOp>(ops: readonly O[], benedicti
     if (o.op === 'sortOuvert' && !o.spell) return { ...o, spell: { id: benediction }, ...(dieu === undefined ? {} : { dieu: { id: dieu } }) };
     if (o.op !== 'grantReverseToken' || !o.deLaBenediction) return o;
     const { deLaBenediction: _, ...jeton } = o;
-    return { ...jeton, sort: { id: benediction } } as O;
+    return { ...jeton, spell: { id: benediction } } as O;
   });
 }
 

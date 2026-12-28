@@ -33,8 +33,8 @@ const pas = (sign: 1 | -1) => ({ sign, dice: { n: 0, sides: 10, plus: 1 } });
 const force = (bonus: number) => ({ op: 'charDRBonus', characteristic: 'force', bonus });
 const tire = (sign: 1 | -1) => ({ sign, dice: { n: 1, sides: 10, plus: 0 } });
 const facteurs = [
-  { id: 'ombre', label: 'Un acte d’ombre', effect: pas(-1), source }, { id: 'lumiere', label: 'Un acte de lumière', effect: pas(1), source },
-  { id: 'chance', label: 'Un coup de chance', effect: tire(1), source }, { id: 'revers', label: 'Un revers', effect: tire(-1), source },
+  { id: 'ombre', label: 'Un acte d’ombre', effet: pas(-1), source }, { id: 'lumiere', label: 'Un acte de lumière', effet: pas(1), source },
+  { id: 'chance', label: 'Un coup de chance', effet: tire(1), source }, { id: 'revers', label: 'Un revers', effet: tire(-1), source },
 ];
 const parAge = [{ min: null, max: 50, passive: [force(-1)] }, { min: 51, max: 90, passive: [force(-2)] }, { min: 91, max: null, passive: [force(-3)] }];
 const palier = (id: string, n: number, reste: object = {}) => ({ id, label: id, desc: id, min: n, max: n, source, ...reste });
@@ -64,7 +64,7 @@ const regler = (active: boolean): void => banc.recomposer(catalogueDuBanc({ [REG
 const forceDe = (c: Combatant) => sommeDesModificateursDR(charDRBonusOf(c, 'force', cat()));
 beforeEach(() => {
   banc = ouvrirLeBanc();
-  const debut = fromDate({ year: 2512, mois: 2, day: 10, hour: 12, minute: 0 });
+  const debut = fromDate({ annee: 2512, mois: 2, jour: 10, heure: 12, minute: 0 });
   banc.setState({ gameTime: debut, lastUpkeepDay: dayIndex(debut), journal: [], party: ['nains', 'humains-reiklander'].map((speciesId, seed) => createHero({ idNeuf: idsDeTest, speciesId, careerId: 'soldat', label: speciesId, seed })) });
   regler(true);
 });

@@ -131,7 +131,7 @@ describe('Fuite ! — l’entrée EFFECTIVE porte le `test` de la variante (#564
     expect(eff().test?.raw).toBe("Athlétisme quand vous Fuyez ou quand vous êtes la Cible d'une Poursuite");
     expect(eff().test?.matches).toEqual([{ skill: { id: 'athletisme' }, manual: true }]);
     expect(eff().source).toEqual({ book: 'aux-armes', page: 141 });
-    expect(eff().combat).toEqual({ fleeBonus: true, poursuite: { role: 'fleeing', mouvement: 1, mouvementPar: { id: 'athletisme' } } });
+    expect(eff().combat).toEqual({ fleeBonus: true, poursuite: { role: 'fleeing', movement: 1, mouvementPar: { id: 'athletisme' } } });
   });
 });
 
@@ -162,7 +162,7 @@ const EFFECTIVE: Record<string, { off: CombatFeature | undefined; on: CombatFeat
   'coude-a-coude': { off: { gardeLAvantagePerdu: true }, on: { transferWeight: 2 } },
   'distraire': { off: { distraire: DISTRAIRE_DU_LDB }, on: { distraire: DISTRAIRE_DU_LDB } },
   'frappe-blessante': { off: { critExtraWounds: true }, on: { critExtraWounds: false, deuxJets: ['critique'] } },
-  'fuite': { off: { fleeBonus: true }, on: { fleeBonus: true, poursuite: { role: 'fleeing', mouvement: 1, mouvementPar: { id: 'athletisme' } } } },
+  'fuite': { off: { fleeBonus: true }, on: { fleeBonus: true, poursuite: { role: 'fleeing', movement: 1, mouvementPar: { id: 'athletisme' } } } },
   'impitoyable': {
     off: { keepAdvantageOnDisengage: true, disengageWithLessAdvantage: true },
     on: { keepAdvantageOnDisengage: false, disengageWithLessAdvantage: false, retreatCost: 1 },

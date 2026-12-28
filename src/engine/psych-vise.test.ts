@@ -34,7 +34,7 @@ const haine = 'rancune-du-test';
 const amour = 'attachement-du-test';
 type Psychologie = NonNullable<LivreDeTest['psychology.json']>[number];
 const psy = (id: string, effets: Partial<Psychologie>): Psychologie => ({
-  id, type: 'psychology', label: id, cibles: ['groupe'], rendu: null, marqueCouleur: '#808080', source, ...effets,
+  id, type: 'psychology', label: id, targets: ['groupe'], rendu: null, marqueCouleur: '#808080', source, ...effets,
 });
 const cat = catalogueDeTest({
   'reglesOptionnelles.json': REGLES_DES_FLUX,
@@ -52,7 +52,7 @@ const cat = catalogueDeTest({
     psy(phobie, { targetCauses: { kind: 'peur', indice: 1 } }),
     psy(haine, { attackDR: { vs: 'group', amount: 1 }, immuneToFromTarget: ['peur'] }),
     psy(amour, { immuneWhileActive: ['peur'], triggerOn: 'threatened' }),
-    psy('peur', { cibles: undefined, resolution: 'etendu' }),
+    psy('peur', { targets: undefined, resolution: 'etendu' }),
   ],
   'talents.json': [{
     id: talentBrave, type: 'talents', label: 'Bravoure du test', max: 1, test: null,

@@ -96,7 +96,7 @@ describe('ignorer une Incantation Imparfaite Mineure', () => {
 describe('ignorer les Vents défavorables', () => {
   const effet = { label: 'Vents', bonus: 0, duration: { scale: 'rounds', left: 3 }, effectId: EFFET, source: { kind: 'objet', id: 'des-vents' } } as unknown as ActiveEffect;
   const vents = (mod: number) => ({ roll: 1, mod, connusDe: ['groupe' as const, 'hostile' as const] });
-  const SORTILEGE = { ...SORT_COMMUN, family: 'arcane' } as SpellLike;
+  const SORTILEGE = { ...SORT_COMMUN, famille: 'arcane' } as SpellLike;
   const mods = (c: Combatant, sort = SORTILEGE) => [-30, 10].map((m) => windsMagicModOf(vents(m), c, sort));
 
   it('l’usage pose l’effet et décharge l’objet', () => {
@@ -119,7 +119,7 @@ describe('ignorer les Vents défavorables', () => {
     expect(mods(c)).toEqual([-30, 10]);
   });
   it('une Prière n’est ni gênée ni portée par les Vents (LDB 46 l.181)', () => {
-    expect(mods(lanceur('interdit'), { ...SORTILEGE, family: 'invocation' })).toEqual([0, 0]);
+    expect(mods(lanceur('interdit'), { ...SORTILEGE, famille: 'invocation' })).toEqual([0, 0]);
   });
 });
 

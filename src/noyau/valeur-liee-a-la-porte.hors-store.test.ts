@@ -44,7 +44,7 @@ const somme = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 /** Une feuille d'op `money` sur la bourse du groupe, au montant `brass`. */
 const bourse = (brass: unknown): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass }, groupe: true }] } } as never);
 const sequence = (...etapes: Flow[]): Flow => ({ kind: 'sequence', etapes });
-const debit = (f: unknown) => ({ times: { of: f, factor: -1 } });
+const debit = (f: unknown) => ({ times: { of: f, facteur: -1 } });
 const dice = (n: number, sides: number) => ({ dice: { n, sides } });
 
 /** L'étape au curseur de la séquence en vol. */
@@ -58,7 +58,7 @@ const pose = (valeur: number): CascadeStep => {
 };
 
 /** La rançon : 2d10 CO débitées, puis recréditées par sa relecture. */
-const rancon = () => sequence(bourse(debit({ tire: 'r', de: { times: { of: dice(2, 10), factor: 240 } } })), bourse({ tire: 'r' }));
+const rancon = () => sequence(bourse(debit({ tire: 'r', de: { times: { of: dice(2, 10), facteur: 240 } } })), bourse({ tire: 'r' }));
 
 describe('T1 — le dé d’une définition s’ouvre à la porte, le Flow attend sa chute', () => {
   it('rend la main sur une étape `valeurLieeDe` 2d10 du monde ; posé à 7 : −1680 puis +1680', () => {

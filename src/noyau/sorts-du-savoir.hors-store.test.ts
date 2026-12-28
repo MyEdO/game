@@ -105,7 +105,7 @@ describe('trouver un objet', () => {
   const donne = (id: string) => ({ kind: 'effet', effet: { type: 'giveTrapping', objet: { id } } });
 
   it('Alerte : le coffre dont l’ouverture blesse est dit piégé, un autre non (LDB 47 l.53)', () => {
-    const piege = { kind: 'effet', effet: { type: 'zoneBlast', center: { x: 6, y: 5 }, radiusMeters: 1, damage: 5 } };
+    const piege = { kind: 'effet', effet: { type: 'zoneBlast', center: { x: 6, y: 5 }, radiusM: 1, damage: 5 } };
     const b = ouvrir('4e', [mage()], false, { entities: [decor('piege', 6, piege), decor('sain', 5, donne('dague'))] });
     const alerte = () => effectiveSpellOf({ spellId: 'alerte' }, lu(b, 'mage'), b.getState().catalogue)!;
     expect(objetsQueViseLeSort(b.getState(), lu(b, 'mage'), lu(b, 'mage'), alerte(), undefined).map((o) => o.uid).sort()).toEqual(['piege', 'sain']);

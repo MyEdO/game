@@ -16,7 +16,7 @@
  * cinq `strictObject` dirait la même chose au parse, mais elle n'a ni `.shape` ni enveloppe :
  * `document()` ne saurait y poser ni sa provenance, ni son `type`, ni ses métas d'édition.
  *
- * CHARGE COMMUNE = ∅ : aucune clé n'est partagée par les cinq domaines — `color` l'est par `prop` et
+ * CHARGE COMMUNE = ∅ : aucune clé n'est partagée par les cinq domaines — `couleur` l'est par `prop` et
  * `couleur`, et par eux seuls. `N`/`E`/`S`/`O` (pentes de toit),
  * `face` (relief) et `palette` (teinte d’objet) portent des charges distinctes.
  */
@@ -52,8 +52,8 @@ const LIBELLES_DE_DOMAINE = {
  */
 const chargeParDiscriminant = {
   objet: ['palette'],
-  couleur: ['color'],
-  prop: ['color', 'roughness', 'metalness', 'opacity'],
+  couleur: ['couleur'],
+  prop: ['couleur', 'roughness', 'metalness', 'opacity'],
   roof: [
     'couverture', 'vueDeDessus', 'N', 'E', 'S', 'O', 'line',
     'eaveOverhangM', 'soffite', 'fasciaDropM', 'fasciaThickM', 'fascia', 'ridgeCap', 'kit', 'motif',
@@ -64,7 +64,7 @@ const chargeParDiscriminant = {
 /** Clés EXIGÉES d'un domaine qui n'exige pas toute sa charge (`espace.requisesParDiscriminant`) ; le reste de sa charge
  *  y est optionnel. */
 const requisesParDiscriminant = {
-  prop: ['color', 'roughness', 'metalness'],
+  prop: ['couleur', 'roughness', 'metalness'],
   roof: [],
   relief: ['face'],
 } as const satisfies { readonly [D in MaterialDomain]?: readonly (typeof chargeParDiscriminant)[D][number][] };
@@ -76,7 +76,7 @@ const doc = document(
     domain: enumNomme(LIBELLES_DE_DOMAINE),
     palette: surchargePaletteSchema.optional(),
     // ── domaine `prop`
-    color: couleurHexSchema.optional(),
+    couleur: couleurHexSchema.optional(),
     roughness: z.number().min(0).max(1).optional(),
     metalness: z.number().min(0).max(1).optional(),
     opacity: z.number().gt(0).lt(1).optional(),
@@ -109,7 +109,7 @@ const doc = document(
       hint: 'Ce que la matière peint : décor volumique, toiture, relief, objet — les clés admises en dépendent',
     },
     palette: { label: 'Palette' },
-    color: { label: 'Couleur', hint: 'Teinte hexadécimale `#rrggbb` du matériau' },
+    couleur: { label: 'Couleur', hint: 'Teinte hexadécimale `#rrggbb` du matériau' },
     roughness: { label: 'Rugosité', hint: 'Réponse mate/brillante à la lumière' },
     metalness: { label: 'Métallicité', hint: 'Part de réponse métallique à la lumière' },
     opacity: { label: 'Opacité', hint: 'Part de ce qui est derrière que cache chaque face de la matière, entre 0 et 1 — absente, la matière est opaque' },

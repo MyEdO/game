@@ -153,7 +153,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const gain = { carriere: carriereDesRevenus(h, pa.identite, cat), reussi: pa.success, parTalent: pa.parTalent };
       if (def.statut) return compteCommeLesRevenus(def, h) ? prendreLesRevenus(get, set, h, pct, { statut: def.statut, gain }) : gagnerLesRevenus(get, set, h, pct, { statut: def.statut });
       const source = sourceDuHeros(get(), h.id, pa.sourceId);
-      const emprunt = pa.identite === undefined ? undefined : { ...garanti(entreeDe('careerLevels', pa.identite, cat), pa.identite, 'identité').status, impose: true } as const;
+      const emprunt = pa.identite === undefined ? undefined : { ...garanti(entreeDe('careerLevels', pa.identite, cat), pa.identite, 'identité').statut, impose: true } as const;
       const revenus = prendreLesRevenus(get, set, h, pct, source ? { statut: source.statut, sourceId: source.id } : { statut: emprunt, gain });
       if (!source) return revenus;
       return { ...revenus, lines: [...revenus.lines, ...jouerLesSuitesDuGain(get, set, h, source.id)], patch: { ...revenus.patch, sourcesDeRevenus: [...st.sourcesDeRevenus ?? [], source.id] } };
@@ -260,7 +260,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // AA 12 l.45-49
       const competence = pa.teste.skill;
       if (!pa.success || !competence) return { lines: [] };
-      const ops: GameOp[] = [{ op: 'grantReverseToken', skill: competence }, { op: 'money', montant: { brass: { times: { of: { dice: { n: 2, sides: 10 } }, factor: PA_PER_SC } } } }];
+      const ops: GameOp[] = [{ op: 'grantReverseToken', skill: competence }, { op: 'money', montant: { brass: { times: { of: { dice: { n: 2, sides: 10 } }, facteur: PA_PER_SC } } } }];
       return { lines: jouerDesOps(get, set, h, ops, { idNeuf: get().forgerUnId, auteurId: null, label: pa.label, source: activitySource(pa), catalogue: cat }) };
     }
     case 'reputation': {
@@ -283,7 +283,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // LDB 23 l.242-248 ; CRB 048 l.133-137
       const revenus = revenusDeLActivite(get, set, pa, h, pa.success);
       const cible = pa.designee;
-      const gagnes = pa.success && cible ? applyOps(h, FOULE_ACQUISE.map((effet) => ({ op: 'effetDurable', effet, cible, pourLaProchaineAventure: 'pendant' })), { idNeuf: get().forgerUnId, auteurId: null, label: pa.label, source: activitySource(pa), catalogue: cat }) : [];
+      const gagnes = pa.success && cible ? applyOps(h, FOULE_ACQUISE.map((effet) => ({ op: 'effetDurable', effet, target: cible, pourLaProchaineAventure: 'pendant' })), { idNeuf: get().forgerUnId, auteurId: null, label: pa.label, source: activitySource(pa), catalogue: cat }) : [];
       return { lines: [...revenus.lines, ...gagnes], patch: { ...revenus.patch, dissensionReady: false } };
     }
     case 'invention': {
@@ -399,12 +399,12 @@ export const appliquerLActivite: CascadeApplier = (get, set, { id, result, teste
     const { artefacts, sorts } = ciblesDActivite(get(), h, def);
     const etudie = artefacts.find((i) => i.uid === pa.itemUid);
     const appris = sorts.find((x) => cleDuSortAApprendre(x) === pa.spellId);
-    lines.push(...subirLEnergieEtrangere(get, set, h, [etudie && energieDe(etudie, get().catalogue), appris?.domaine ?? appris?.spell.domainId?.id]));
+    lines.push(...subirLEnergieEtrangere(get, set, h, [etudie && energieDe(etudie, get().catalogue), appris?.domaine ?? appris?.spell.domain?.id]));
   }
   // Sans bandes propres, l'Activité à résolveur lit celles de l'Activité du verbe (`activiteDuVerbe`). Lustria 88 l.49
   const seance = pa.chantier && def.ouvrage ? seanceDeLOuvrage(get, set, pa, h, def) : undefined;
   if (seance) lines.push(...seance.lines);
-  const outcomes = def.outcomes?.length || !def.resolver || !ownedByInterlude(def.resolver) ? def.outcomes : activiteDuVerbe(h, def.resolver, get().catalogue)?.outcomes;
+  const outcomes = def.issues?.length || !def.resolver || !ownedByInterlude(def.resolver) ? def.issues : activiteDuVerbe(h, def.resolver, get().catalogue)?.issues;
   const resoudre = (resolver: ActivityResolver, bande?: OutcomeBand): void => {
     const r = runActivityResolver(get, set, resolver, pa, h, st, bande);
     lines.push(...r.lines);
@@ -415,7 +415,7 @@ export const appliquerLActivite: CascadeApplier = (get, set, { id, result, teste
   // ils agissent/consomment MÊME sur échec (RAW). Les résolveurs de BANDE restent dans la boucle.
   if (def.resolver && !outcomes?.length) resoudre(def.resolver);
   else {
-    for (const band of matchOutcomes({ ...def, outcomes }, { issue, roll: result.roll }, get().catalogue)) {
+    for (const band of matchOutcomes({ ...def, issues: outcomes }, { issue, roll: result.roll }, get().catalogue)) {
       if (band.note) lines.push(entreeDeNarration(dataLabel(band.note)));
       opsDuMonde.push(...(band.ops ?? []).filter(estOpDuMonde));
       lines.push(...jouerLesOpsDIssue(get, set, h, (band.ops ?? []).filter((o) => !estOpDuMonde(o)), def, issue));

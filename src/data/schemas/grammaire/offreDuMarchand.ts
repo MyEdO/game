@@ -14,12 +14,12 @@ import { trappingCategorieSchema } from './valeurs/recolte';
 /** Qualités de Fabrication que porte au moins tout objet vendu, hors des catégories, des groupes et des objets que les
  *  `sauf…` nomment. HEPG 09 l.5 */
 export const qualitesMinimalesSchema = nommerChamps(z.strictObject({
-  qualites: listeSansCle(z.array(qualityRefSchema).min(1)),
+  qualities: listeSansCle(z.array(qualityRefSchema).min(1)),
   saufCategories: z.array(trappingCategorieSchema).min(1).optional(),
   saufSubTypes: refs('weaponGroup', { min: 1 }).optional(),
   saufObjets: refs('trapping', { min: 1, sousListe: INSTANCIABLE_PAR_ID }).optional(),
 }), {
-  qualites: { label: 'qualités' },
+  qualities: { label: 'qualités' },
   saufCategories: { label: 'sauf ces catégories' },
   saufSubTypes: { label: 'sauf ces groupes d’objets' },
   saufObjets: { label: 'sauf ces objets' },

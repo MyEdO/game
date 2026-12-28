@@ -35,31 +35,31 @@ import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 
-const UNE_CIBLE = { range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'count', n: 1 } } as const;
+const UNE_CIBLE = { range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'count', n: 1 } } as const;
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const sort = (nom: string, effects: object, champs: Partial<SpellData> = {}): EntreeVivante<SpellData> =>
   sortDeTest(nom, { cn: 2, ...UNE_CIBLE, effects, ...champs } as Partial<SpellData>);
-const AVEUGLE = { op: 'condition', id: { id: 'aveugle' }, value: 1, valuePerSL: { every: 2, amount: 1, de: 'option' } };
+const AVEUGLE = { op: 'condition', id: { id: 'aveugle' }, value: 1, valueParDR: { every: 2, amount: 1, de: 'option' } };
 
 const AVEUGLANT = sort('aveuglant', ops('target', AVEUGLE));
 const AVEUGLANT_DURABLE = sort('aveuglant-durable', ops('target', AVEUGLE), { duration: { kind: 'rounds', value: 3 } });
-const AVEUGLANT_NI_6 = sort('aveuglant-ni-6', ops('target', { ...AVEUGLE, valuePerSL: { every: 1, amount: 1, de: 'option' } }), { cn: 6 });
-const MIRACLE = sort('miracle-aveuglant', ops('target', AVEUGLE), { family: 'invocation', cn: null });
-const SANS_OPTION = sort('sans-option', ops('target', { op: 'condition', id: { id: 'aveugle' }, value: 0, valuePerSL: { every: 1, amount: 1 } }), { duration: { kind: 'rounds', value: 3 } });
-const PROJECTILE = sort('projectile-a-option', { kind: 'sequence', etapes: [] }, { missile: true, damage: 1, damagePerSL: { every: 2, amount: 2, de: 'option' } });
+const AVEUGLANT_NI_6 = sort('aveuglant-ni-6', ops('target', { ...AVEUGLE, valueParDR: { every: 1, amount: 1, de: 'option' } }), { cn: 6 });
+const MIRACLE = sort('miracle-aveuglant', ops('target', AVEUGLE), { famille: 'invocation', cn: null });
+const SANS_OPTION = sort('sans-option', ops('target', { op: 'condition', id: { id: 'aveugle' }, value: 0, valueParDR: { every: 1, amount: 1 } }), { duration: { kind: 'rounds', value: 3 } });
+const PROJECTILE = sort('projectile-a-option', { kind: 'sequence', etapes: [] }, { missile: true, damage: 1, damageParDR: { every: 2, amount: 2, de: 'option' } });
 const PROJECTILE_AVEUGLANT = sort('projectile-aveuglant', ops('target', AVEUGLE), { missile: true, damage: 1 });
-const MUR = sort('mur-a-option', ops('caster', { op: 'zone', shape: 'wall', lengthMeters: 2, lengthPerSL: { every: 2, formule: 2, de: 'option' } }), { duration: { kind: 'rounds', value: 3 } });
+const MUR = sort('mur-a-option', ops('caster', { op: 'zone', shape: 'wall', longueurM: 2, longueurParDR: { every: 2, formule: 2, de: 'option' } }), { duration: { kind: 'rounds', value: 3 } });
 const DANS_L_ECHEC = sort('option-dans-l-echec', {
   kind: 'test', test: { characteristic: 'endurance', difficulty: 'intermediaire' }, reussite: ops('target', AVEUGLE), echec: ops('target', AVEUGLE),
 });
-const palier = (value: number, difficulty: string) => ({ cond: { kind: 'slThreshold', op: '>=', value, de: 'option' }, difficulty });
+const palier = (value: number, difficulty: string) => ({ when: { kind: 'slThreshold', op: '>=', value, de: 'option' }, difficulty });
 const TEST_DURCI = sort('test-durci', {
   kind: 'test', test: { characteristic: 'dexterite', difficulty: 'intermediaire', difficultyBy: [palier(4, 'difficile'), palier(2, 'complexe')] },
   reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] },
 });
 const AU_CHOIX = sort('option-au-choix', {
   kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: 2, de: 'option' },
-  alors: { kind: 'choix', invite: 'Aveugler ?', options: [{ id: 'oui', label: 'Oui', flow: ops('target', { ...AVEUGLE, value: 0 }) }, { id: 'non', label: 'Non', flow: ops('caster', { op: 'narrative', text: 'Rien.' }) }] },
+  alors: { kind: 'choix', invite: 'Aveugler ?', options: [{ id: 'oui', label: 'Oui', flow: ops('target', { ...AVEUGLE, value: 0 }) }, { id: 'non', label: 'Non', flow: ops('caster', { op: 'narrative', texte: 'Rien.' }) }] },
 });
 const SORTS = [AU_CHOIX, AVEUGLANT, AVEUGLANT_DURABLE, AVEUGLANT_NI_6, MIRACLE, SANS_OPTION, PROJECTILE, PROJECTILE_AVEUGLANT, MUR, DANS_L_ECHEC, TEST_DURCI];
 
@@ -245,7 +245,7 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
 
   it('un lancer garanti n’a aucun DR d’option', () => {
     const { banc, cible } = ouvrirLeCombat();
-    jouerFlowEntier(runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'castSpell', casterId: 'lanceur', sort: { id: AVEUGLANT.id }, targetId: 'cible', mode: 'forcerLaReussite' } } as never));
+    jouerFlowEntier(runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'castSpell', casterId: 'lanceur', spell: { id: AVEUGLANT.id }, targetId: 'cible', mode: 'forcerLaReussite' } } as never));
     expect(aveugles(cible())).toBe(1);
   });
 });
@@ -271,7 +271,7 @@ describe('Le moteur alloue le reliquat à l’option (aiOvercastPlan)', () => {
   });
 
   it('un surplus que l’option ne prend pas entier laisse le reste à la Durée', () => {
-    const parTrois = { ...AVEUGLANT_DURABLE, effects: ops('target', { ...AVEUGLE, valuePerSL: { every: 3, amount: 1, de: 'option' } }) } as EntreeVivante<SpellData>;
+    const parTrois = { ...AVEUGLANT_DURABLE, effects: ops('target', { ...AVEUGLE, valueParDR: { every: 3, amount: 1, de: 'option' } }) } as EntreeVivante<SpellData>;
     expect(plan(parTrois, 7, heros('h1', 1)).overcast).toMatchObject({ option: 3, duration: 1 });
   });
 });

@@ -213,7 +213,7 @@ export function graver(get: Get, set: Set, heroId: string, def: ActivityDef, o: 
   set(ecrireActeur(get(), heroId, () => h));
   viserLOuvrageEngage(set, heroId, c, uid);
   get().ecrireAuJournal(ouvrageInstalle(h, { ...objet, rune }, dr, lu.metier, source));
-  if (lu.faveur) jouerLOpDIntermede(get, set, { op: 'faveurAcquise', level: lu.faveur, sens: 'due' }, [heroId], { label: def.label });
+  if (lu.faveur) jouerLOpDIntermede(get, set, { op: 'faveurAcquise', niveau: lu.faveur, sens: 'due' }, [heroId], { label: def.label });
 }
 
 /** Le Talent `parTalent` du héros prend son usage de la séance et lui offre l'Activité `def`. CRB 021 l.149 */
@@ -342,7 +342,7 @@ export function acheverLOuvrageFixe(get: Get, { proprietaire: h, ouvrage }: Chan
   const { objet: modele } = don;
   const unites = don.unites === undefined ? undefined : unitesRendues(don.unites, o.rendement, sl);
   const spec = prises.flatMap((v) => v.specialisation ?? [])[0];
-  const qualities = qualitesALaNaissance(prises.flatMap((v) => v.qualite?.id ?? []), cat);
+  const qualities = qualitesALaNaissance(prises.flatMap((v) => v.quality?.id ?? []), cat);
   const objet = garanti(objetDeLOuvrage({ id: modele.id, spec, qualities }, h, get().forgerUnId, cat), modele.id, 'objet du travail');
   return { lines: [recevoirLOuvrage(h, unites === undefined ? objet : { ...objet, qty: unites }, activite, cat)], flows };
 }

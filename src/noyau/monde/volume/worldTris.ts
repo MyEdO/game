@@ -169,10 +169,10 @@ export function trianglesDuPolygone(poly: WorldPoly): Tri[] {
   return out;
 }
 
-/** Les DEUX quads verticaux CROISÉS (X) centrés sur le segment [a,b], de largeur `wM` — la
+/** Les DEUX quads verticaux CROISÉS (X) centrés sur le segment [a,b], de largeur `largeurM` — la
  *  représentation volumique d'un montant que l'affine dessine en rectangle d'écran. */
-export function crossQuadPolys(a: Vec3, b: Vec3, wM: number): WorldPoly[] {
-  const h = wM / 2;
+export function crossQuadPolys(a: Vec3, b: Vec3, largeurM: number): WorldPoly[] {
+  const h = largeurM / 2;
   const arms: Vec3[] = [{ x: h, y: 0, z: 0 }, { x: 0, y: 0, z: h }];
   return arms.map((e) => [
     { x: a.x - e.x, y: a.y - e.y, z: a.z - e.z },

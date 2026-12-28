@@ -641,7 +641,7 @@ describe('endommagerLEquipementPorte — toutes les Armures et Armes portées su
   });
   it('héros muté : une pièce portée prend l’usure à sa Localisation, la mutation l’ailleurs ; une Localisation sans PA n’est pas comptée', () => {
     const c = porteur([item({ uid: 'casque', kind: 'armor', pa: 2, locs: ['tete'], equipped: true })]);
-    c.mutations = [{ ...mutationAP('cornes', 1), passive: [{ op: 'ap', loc: 'corps', amount: 1 }] }];
+    c.mutations = [{ ...mutationAP('cornes', 1), passive: [{ op: 'ap', localisation: 'corps', amount: 1 }] }];
     recomputeLoadout(c, CAT);
     expect(issues(endommagerLEquipementPorte(c, CAT).faits)).toEqual([['tete', 'usee'], ['corps', 'usee']]);
     recomputeLoadout(c, CAT);

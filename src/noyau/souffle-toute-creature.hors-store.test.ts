@@ -35,13 +35,13 @@ const SOUFFLE = {
 };
 poserLeDataset('maneuvers', (livre) => [...livre.filter((m) => m.id !== SOUFFLE.id), SOUFFLE as never]);
 const CHAMPS = {
-  missile: true, range: { kind: 'distance', value: 20, unit: 'm' }, target: { kind: 'count', n: 1 }, effects: { kind: 'sequence', etapes: [] }, breathAttack: { indice: 6 },
+  missile: true, range: { kind: 'distance', value: 20, unite: 'm' }, target: { kind: 'count', n: 1 }, effects: { kind: 'sequence', etapes: [] }, breathAttack: { indice: 6 },
 } as Partial<SpellData>;
 const SORT = sortDeTest('souffle-de-fixture', CHAMPS);
 /** Un Souffle qui n'est pas un Projectile magique. CRB 070 l.443 */
 const SANS_PROJECTILE = sortDeTest('souffle-sans-projectile', { ...CHAMPS, missile: false });
 /** Des Dégâts en plus par tranche de DR. LDB 51 l.17 */
-const PAR_DR = sortDeTest('souffle-par-dr', { ...CHAMPS, damagePerSL: { every: 2, amount: 2, de: 'option' }, breathAttack: { indice: 6, sansOpposition: true } });
+const PAR_DR = sortDeTest('souffle-par-dr', { ...CHAMPS, damageParDR: { every: 2, amount: 2, de: 'option' }, breathAttack: { indice: 6, sansOpposition: true } });
 const SANS_PAR_DR = sortDeTest('souffle-sans-par-dr', { ...CHAMPS, breathAttack: { indice: 6, sansOpposition: true } });
 /** Un Souffle hors de portée d'une Incantation nue. */
 const ARDU = sortDeTest('souffle-ardu', { ...CHAMPS, cn: 14 });

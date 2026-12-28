@@ -26,21 +26,21 @@ type FlowDuSort = NonNullable<Sort['effects']>;
 
 /** Un sort de test dont chaque issue du Test d'Endurance de la cible joue `branche` sur la cible. */
 const sortDeTest = (id: string, branche: FlowDuSort): Sort => ({
-  id, type: 'spells', label: id, family: 'arcane', ecole: 'Magie des Arcanes', subType: null,
-  cn: 0, range: { kind: 'distance', value: 30, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' },
+  id, type: 'spells', label: id, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null,
+  cn: 0, range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' },
   desc: 'Sort de test.', source: { book: 'livre-de-base', page: 1 },
   effects: { kind: 'test', test: { characteristic: 'endurance', label: 'Endurance' }, reussite: branche, echec: branche },
 });
 
-const sonne = (valuePerSL: PerSL): FlowDuSort =>
-  ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' }, value: 0, valuePerSL }] } });
+const sonne = (valueParDR: PerSL): FlowDuSort =>
+  ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' }, value: 0, valueParDR }] } });
 const ECHELLE_D_INCANTATION = 'echelle-du-dr-d-incantation-de-test';
 const ECHELLE_DE_LA_CIBLE = 'echelle-du-dr-de-la-cible-de-test';
 const TERME_D_INCANTATION = 'terme-du-dr-d-incantation-de-test';
 const SORTS: Sort[] = [
   sortDeTest(ECHELLE_D_INCANTATION, sonne({ every: 1, amount: 1, de: 'incantation' })),
   sortDeTest(ECHELLE_DE_LA_CIBLE, sonne({ every: 1, amount: 1 })),
-  sortDeTest(TERME_D_INCANTATION, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: { sl: 'incantation' } }] } }),
+  sortDeTest(TERME_D_INCANTATION, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: { dr: 'incantation' } }] } }),
 ];
 
 let banc: Banc;
@@ -122,7 +122,7 @@ describe('DR d’Incantation dans la branche d’un Test de cible (LRCC 23 l.235
     expect(stacks(vivant(ennemi.id), 'sonne')).toBe(0);
   });
 
-  it.each(['ennemi', 'heros'] as const)('le terme `{ sl: incantation }` vaut le DR d’Incantation dans la branche (cible %s)', (qui) => {
+  it.each(['ennemi', 'heros'] as const)('le terme `{ dr: incantation }` vaut le DR d’Incantation dans la branche (cible %s)', (qui) => {
     seedBattleRng(2);
     const cibles = setup(50);
     const cible = cibles[qui];

@@ -1,6 +1,6 @@
 /**
  * Les formes de Flow réservées à un Sort, jouées par `runCombatFlow` sur des Flows de fixture : `repeter`, l'opposition à
- * `attackerSL` et à `drCible`, le choix `par: 'cible'`. #6231 ; LDB 49 l.72 ; LDB 12 l.160-174 ; PDTC 27 l.303 ; ADE2 02 l.808
+ * `drDeLAttaquant` et à `drCible`, le choix `par: 'cible'`. #6231 ; LDB 49 l.72 ; LDB 12 l.160-174 ; PDTC 27 l.303 ; ADE2 02 l.808
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -68,7 +68,7 @@ function repondre(cle: string): void {
 const chute = (valeur: number) => { get().jetImposerLeResultat('cascadeTirage', valeur, courante().id); get().jetValider('cascade'); };
 const ouiNon = (oui: object, non: object) => [{ id: 'oui', label: 'Oui', flow: oui }, { id: 'non', label: 'Non', flow: non }];
 const repeter = (fois: unknown, faire: object) => ({ kind: 'repeter', fois, faire });
-const DR = { sl: 'incantation' };
+const DR = { dr: 'incantation' };
 
 describe('`repeter` : le corps se rejoue sur la même cible', () => {
   it.each([[-1, 0], [0, 0], [1, 1], [3, 3], [25, 20]])('au DR d’Incantation %i, %i passages', (dr, passages) => {
@@ -124,7 +124,7 @@ const oppose = (plus: object) => ({
 });
 const gele = () => courante().meta!.opposed!;
 
-describe('`opposed.attackerSL` : les DR que l’attaquant ajoute au sien', () => {
+describe('`opposed.drDeLAttaquant` : les DR que l’attaquant ajoute au sien', () => {
   it.each([['4e', () => catalogueDuBanc(SANS_DEROUTE)], ['5e', catalogueDuJeu5e]] as const)('au cœur %s, le DR d’Incantation s’ajoute au jet figé de l’attaquant', (_, catalogue) => {
     const jetDeLAttaquant = (plus: object) => {
       ouvrir(catalogue());
@@ -133,7 +133,7 @@ describe('`opposed.attackerSL` : les DR que l’attaquant ajoute au sien', () =>
       jouer(lanceur, heros, oppose(plus), 3);
       return gele().aT;
     };
-    const [nu, accru] = [jetDeLAttaquant({}), jetDeLAttaquant({ attackerSL: DR })];
+    const [nu, accru] = [jetDeLAttaquant({}), jetDeLAttaquant({ drDeLAttaquant: DR })];
     expect(accru.roll).toBe(nu.roll);
     expect(accru.sl - nu.sl).toBe(3);
   });

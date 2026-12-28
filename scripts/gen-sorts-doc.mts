@@ -61,7 +61,7 @@ function rendu() {
       totals[support]++;
       const reste = ops
         .filter((o) => o.op === 'narrative')
-        .map((o) => (o as { text: string }).text)
+        .map((o) => (o as { texte: string }).texte)
         .join(' ')
         .replace(/\|/g, '/');
       lines.push(`| ${s.label} | ${ICON[support]} | ${reste} |`);

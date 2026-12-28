@@ -5,10 +5,10 @@ import { parserSousCatalogue } from '../../catalogue/references';
 import { schema } from './jauges';
 
 const source = { book: 'livre-des-lieux-de-test', page: 1 };
-const cat = catalogueDeTest({ 'books.json': [{ id: source.book, type: 'books', label: 'Livre des lieux de test', abbr: 'LLT', language: null, folder: null }] });
+const cat = catalogueDeTest({ 'books.json': [{ id: source.book, type: 'books', label: 'Livre des lieux de test', abbr: 'LLT', langue: null, folder: null }] });
 const jauge = {
   id: 'humeur-de-test', type: 'jauges', label: 'Humeur de test', porteur: 'lieu', base: 0, cadence: { semaines: 1 }, source,
-  facteurs: [{ id: 'corvee-de-test', label: 'Corvée de test', effect: { sign: -1, dice: { n: 1, sides: 10 } }, source }],
+  facteurs: [{ id: 'corvee-de-test', label: 'Corvée de test', effet: { sign: -1, dice: { n: 1, sides: 10 } }, source }],
   circonstances: [{ fait: 'corvee', facteur: { id: 'corvee-de-test' } }],
 };
 const fautes = (plus: object) => (parserSousCatalogue(schema, [{ ...jauge, ...plus }], cat).error?.issues ?? []).map((i) => i.path.join('.'));

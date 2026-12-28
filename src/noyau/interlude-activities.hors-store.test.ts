@@ -318,7 +318,7 @@ describe('Activités d’interlude (LDB 23)', () => {
   // Correction coordinateur (2b) : seam `onOwnTestFailed` du chemin JOUEUR HORS combat (Activité d'interlude).
   it('Crampes abdominales : rater une Activité d’interlude → État Sonné (MSRC 16 l.152, cas RAW cardinal)', () => {
     const h = hero();
-    h.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
+    h.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
     const itl = banc.getState().interlude!;
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 2 }; // neutralise un éventuel blocage d'événement
     banc.setState({ interlude: { ...itl, modificateurs: undefined }, party: [...banc.getState().party] });
@@ -334,7 +334,7 @@ describe('Activités d’interlude (LDB 23)', () => {
   it('Crampes DR ≤ −4 : le sous-Test de FM (palier 2) d’un HÉROS s’ouvre dans la fenêtre du gain, pas inline', () => {
     const h = hero();
     h.characteristics['force-mentale'] = 40;
-    h.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
+    h.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
     const itl = banc.getState().interlude!;
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 2 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined }, party: [...banc.getState().party], pendingCascade: null });
@@ -357,7 +357,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     h.characteristics.endurance = 50;
     h.characteristics['force-mentale'] = 80;
     h.talents = [{ talentId: 'machoires-d-acier', times: 1 }];
-    h.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
+    h.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
     const itl = banc.getState().interlude!;
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 2 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
@@ -421,7 +421,7 @@ describe('#1874 C0 — Crampes abdominales hors combat : À Terre sur le MALADE,
   it('T6 — le malade est le 3ᵉ du groupe : lui seul tombe À Terre', () => {
     const malade = banc.getState().party[2];
     expect(malade.id, 'le sujet ne doit JAMAIS être `party[0]`').toBe('h3');
-    malade.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
+    malade.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
     const itl = banc.getState().interlude!;
     // Période sans Événement : un Événement de groupe tiré par un camarade vaudrait aussi pour le malade.
     for (const id of Object.keys(itl.perHero)) itl.perHero[id] = { ...itl.perHero[id], modificateurs: undefined };

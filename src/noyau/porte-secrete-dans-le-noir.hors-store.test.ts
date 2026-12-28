@@ -30,10 +30,10 @@ const avecPorteurs = (composition: Composition) => catalogueAvec({
   'lightLevels.json': [{ id: 'tenebres-du-banc', type: 'lightLevels', label: 'Ténèbres du banc', scalar: 0, baseSightTiles: 0 }],
   'trappings.json': [{
     id: 'lanterne-du-banc', type: 'trappings', label: 'Lanterne du banc', accord: 'feminin', categorie: 'trapping', subType: { id: 'possessions-diverses' }, enc: 1,
-    availability: 'commune', reach: null, loc: null, pa: null, damage: null, qualities: [], passive: [{ op: 'light', radiusM: 20 }], desc: '',
+    availability: 'commune', reach: null, localisation: null, pa: null, damage: null, qualities: [], passive: [{ op: 'light', radiusM: 20 }], desc: '',
     price: { gold: 0, silver: 1, brass: 0 }, source,
   }],
-  'talents.json': [{ id: 'vision-nocturne-du-banc', type: 'talents', label: 'Vision nocturne du banc', source, max: 1, test: null, specs: [], passive: [{ op: 'visionNocturne', porteeM: 20, extensionM: 20 }] }],
+  'talents.json': [{ id: 'vision-nocturne-du-banc', type: 'talents', label: 'Vision nocturne du banc', source, max: 1, test: null, specs: [], passive: [{ op: 'visionNocturne', rangeM: 20, extensionM: 20 }] }],
 }, composition);
 const CAT_4E = avecPorteurs({ regles: {} });
 const CAT_5E = avecPorteurs({ regles: {}, coeur: '5e' });

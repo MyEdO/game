@@ -47,19 +47,19 @@ const TOUT_POSITIONNE: Scene = {
   }],
   encounters: [
     { id: 'siege', members: [], victoryCondition: { type: 'destroyStructure', edge: { x: 3, y: 1, side: 'E' } } },
-    { id: 'course', members: [], victoryCondition: { type: 'reachZone', arrivees: [{ camp: 'groupe', rect: { x: 8, y: 2, w: 2, h: 2 }, nombre: 1 }] } },
+    { id: 'course', members: [], victoryCondition: { type: 'reachZone', arrivees: [{ camp: 'groupe', rect: { x: 8, y: 2, w: 2, h: 2 }, count: 1 }] } },
   ],
   architecture: [{
     id: 'maison',
     storeys: [{ id: 'rdc', z: 0, parts: [{ id: 'corps', foot: { x: 2, y: 2, w: 3, h: 3 } }], roomZoneIds: [] }],
     facades: [{ id: 'f', z: 0, edges: [{ x: 2, y: 2, side: 'N' }], appearance: 'pierre', features: [{ id: 'enseigne', kind: 'sign', edge: { x: 3, y: 2, side: 'N' }, offset: 0.25, width: 0.5 }] }],
-    masses: [{ id: 'toit', z: 0, footprint: [{ x: 2, y: 2, w: 3, h: 3 }], levels: 1, profile: 'flat', pitchDeg: 0, material: { id: 'ardoise' } }],
+    masses: [{ id: 'toit', z: 0, footprint: [{ x: 2, y: 2, w: 3, h: 3 }], niveaux: 1, profilDuToit: 'flat', pitchDeg: 0, material: { id: 'ardoise' } }],
     roofExclusions: [{ z: 0, rect: { x: 3, y: 3, w: 1, h: 1 } }],
   }],
   origineDuReleve: { x: -40, z: 120 },
   emprises: [{
     id: 'tour', contour: [{ x: 2, y: 2 }, { x: 5, y: 2 }, { x: 5, y: 6 }], repere: { x: -33, z: 128, a: 0, w: 6, d: 8 },
-    batisseur: { type: 'maisonMarchande', tourelles: [{ x: 3.5, y: 2.5, rayonM: 1, futM: 2, flecheM: 1 }] },
+    batisseur: { type: 'maisonMarchande', tourelles: [{ x: 3.5, y: 2.5, radiusM: 1, futM: 2, flecheM: 1 }] },
     ajouts: [{ type: 'volet', cote: 0, x: 0.4, y: 1.2, z: 0, w: 0.45, h: 1.26 }],
   }],
   quais: [{ id: 'quai', bord: [{ x: -30, z: 140 }], arriere: [{ x: -30, z: 144 }] }],

@@ -495,7 +495,7 @@ function missileComponent(caster: Combatant, target: Combatant | null, spell: Sp
 function frappeDuProjectile(caster: Combatant, target: Combatant | null, spell: SpellData, cat: Catalogue, drs: DrsDuCtx = drsMedians(cat)): number {
   const md = toucheParLIncantation(spell) ? missileDamage(spell, caster, cat, target ?? undefined) : null;
   if (!md || (target && !projectileFrappe(caster, spell, target, undefined, cat))) return 0;
-  let dmg = degatsMoyensDuSort(caster, spell, md.damage, cat) + slBonus(drs, spell.damagePerSL);
+  let dmg = degatsMoyensDuSort(caster, spell, md.damage, cat) + slBonus(drs, spell.damageParDR);
   if (target) dmg -= (md.ignoreBE ? 0 : finite(bonus(effectiveChar(target, 'endurance', cat)), 0)) + mitigationDuCorps(target, md.bypass, cat);
   return Math.max(1, dmg);
 }
@@ -520,7 +520,7 @@ function perteDeLObjetTenu(caster: Combatant, target: Combatant, spell: SpellDat
 function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null, cat: Catalogue, drs: DrsDuCtx, indice: number | undefined = undefined, sort: SpellData | undefined = undefined, stacks: number | undefined = undefined): number {
   if (op.op === 'wounds') {
     if (target && op.onlyGroups && !op.onlyGroups.some((g) => groupMatch(g, groupesDe(target, cat), cat))) return 0;
-    let dmg = finite(formulaExpectation(op.amount, caster, cat, target ?? GENERIC_DUMMY(cat), indice, stacks), 0) + slBonus(drs, op.perSL);
+    let dmg = finite(formulaExpectation(op.amount, caster, cat, target ?? GENERIC_DUMMY(cat), indice, stacks), 0) + slBonus(drs, op.parDR);
     // LDB 46 l.101
     if (op.projectile) return sort ? frappeDuProjectile(caster, target, sortDuProjectile(sort, op, dmg), cat, drs) : 0;
     // `wounds` d'`applyOps` (`engine/ops.ts`) IGNORE BE+PA par DÉFAUT — on ne déduit que si explicitement `false`.
@@ -681,8 +681,8 @@ function forceDeLIncantation(c: Combatant, juge: string | undefined, cat: Catalo
   for (const id of c.spells ?? []) {
     const sort = entreeDe('spells', id, cat);
     if (!sort || sort.isRitual || sort.id === juge || (castInfo(sort).requireNI && sort.cn === null)) continue;
-    const facile = faciles.get(sort.domainId?.id);
-    if (!facile || (sort.cn ?? 0) < (facile.cn ?? 0)) faciles.set(sort.domainId?.id, sort);
+    const facile = faciles.get(sort.domain?.id);
+    if (!facile || (sort.cn ?? 0) < (facile.cn ?? 0)) faciles.set(sort.domain?.id, sort);
   }
   const chances = [...faciles.values()].map((sort) => {
     const lance = castLandProbability(c, sort, { env: {} }, cat);
@@ -788,7 +788,7 @@ function malDeLaPeur(c: Combatant, source: Combatant, rounds: number, ctx: OpEva
   if (!subie) return 0;
   const test = sansPeurVs(c, s, cat) ? testDePsy(subie.kind, true, source, cat) : undefined;
   return (test ? 1 - chanceDuTest(test, c, source, test.difficulty, cat) : 1)
-    * Math.max(0, -bienfaitDesOps(source, c, [{ op: 'beginPsych', type: { id: subie.kind }, indice: subie.indice, sourceId: source.id }], { ...ctx, passifs: undefined, touche: undefined, horizon: rounds }));
+    * Math.max(0, -bienfaitDesOps(source, c, [{ op: 'beginPsych', psychType: { id: subie.kind }, indice: subie.indice, sourceId: source.id }], { ...ctx, passifs: undefined, touche: undefined, horizon: rounds }));
 }
 
 /** Ce que valent pour `c` les Tests d'un combat face à `adverse` (`testsDuCombat`), à la part des combats qui les demandent. */
@@ -870,7 +870,7 @@ function roundsDeLOp(op: GameOp, auteur: Combatant, sujet: Combatant, ctx: OpEva
   if (id === undefined) return dits;
   const porte = sujet.conditions.find((c) => c.id === id);
   if ((op.op === 'condition' && (op.unlockBy || op.lockedUntil)) || (porte && raisonVerrouEtat(porte, sujet, cat))) return dits;
-  const poses = op.op === 'condition' ? Math.max(0, finite(formulaExpectation(op.value ?? 1, auteur, cat, sujet, ctx.indice, ctx.stacks), 1)) + slBonus(drsAttendus(ctx), op.valuePerSL) : 0;
+  const poses = op.op === 'condition' ? Math.max(0, finite(formulaExpectation(op.value ?? 1, auteur, cat, sujet, ctx.indice, ctx.stacks), 1)) + slBonus(drsAttendus(ctx), op.valueParDR) : 0;
   return Math.min(dits, roundsDeLEtat(id, (porte?.value ?? 0) + poses, sujet, ctx, cat));
 }
 
@@ -881,7 +881,7 @@ function roundsDeLEtat(id: string, pions: number, sujet: Combatant, ctx: OpEvalC
     const retires = (entreeDe('etats', id, cat)?.effects ?? []).filter((e) => e.on === 'soi' && tireAuRound(e)).reduce((n, { flow, tousLes }) =>
       n + issuesDeLaManoeuvre({ effects: [{ on: 'soi', flow }] }, porteur, porteur, 0, cat, ctx).reduce((k, { poids, ops }) =>
         k + poids * Math.min(pions, ops.reduce((q, { op }) => q + (op.op === 'removeCondition' && op.id?.id === id
-          ? op.all ? pions : finite(formulaExpectation(op.value ?? 1, porteur, cat), 0) + slBonus(drsAttendus(ctx), op.valuePerSL) : 0), 0)), 0) / (typeof tousLes === 'number' ? tousLes : 1), 0);
+          ? op.all ? pions : finite(formulaExpectation(op.value ?? 1, porteur, cat), 0) + slBonus(drsAttendus(ctx), op.valueParDR) : 0), 0)), 0) / (typeof tousLes === 'number' ? tousLes : 1), 0);
     return retires > 0 ? Math.max(1, pions / retires) : Infinity;
   });
 }
@@ -1059,9 +1059,9 @@ function parSujet(ops: readonly OpAttendue[]): { sujet: Combatant; ops: GameOp[]
  *  se résout pas vaut un proxy borné. */
 function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, ctx: OpEvalCtx, cat: Catalogue): number {
   const drs = drsAttendus(ctx);
-  const parDR = op.countPerSL && { ...op.countPerSL, amount: valeurAuDR(op.countPerSL.amount, caster, drs, cat) };
+  const parDR = op.countParDR && { ...op.countParDR, amount: valeurAuDR(op.countParDR.amount, caster, drs, cat) };
   const count = Math.max(1, Math.round(finite(valeurAuxDes(op.count, caster, deMoyen, cat, undefined, undefined, undefined, undefined, drs), 1)) + slBonus(drs, parDR));
-  const caracteristiquesFixees = Object.fromEntries(Object.entries(op.caracteristiques ?? {}).map(([k, f]) => [k, valeurSansTirage(f, caster, cat)]));
+  const caracteristiquesFixees = Object.fromEntries(Object.entries(op.characteristics ?? {}).map(([k, f]) => [k, valeurSansTirage(f, caster, cat)]));
   try {
     const c = spawnEnemy({ ref: op.creature.id }, '__ai-eval__', { x: 0, y: 0 }, sourceSansDe, { caracteristiquesFixees }, cat);
     return count * ((c.wounds?.max ?? 6) + 0.5 * bestAttackEV(c, ctx.refEnemy, cat));
@@ -1106,16 +1106,16 @@ const aisance = ({ cible, modulation }: ReturnType<typeof testAttendu>): number 
  *  (`probabiliteDeReussite`), ou, opposé à l'auteur, approchée (`chanceDeLOppose`). */
 export function chanceDuTest(ft: TestAJauger, jeteur: Combatant, auteur: Combatant, difficulty: Difficulty, cat: Catalogue): number {
   if (ft.opposed) {
-    const { attacker, attackerSkill, attackerSL, valeur } = ft.opposed;
+    const { attacker, attackerSkill, drDeLAttaquant, value: valeur } = ft.opposed;
     const contre = { characteristic: attacker, skill: attackerSkill };
-    const accorde = attackerSL === undefined ? 0 : valeurAuDR(attackerSL, auteur, drsMedians(cat), cat);
+    const accorde = drDeLAttaquant === undefined ? 0 : valeurAuDR(drDeLAttaquant, auteur, drsMedians(cat), cat);
     const face = (c: Combatant, sujet: SujetContextualise, autre: SujetContextualise, dr?: number): number =>
       100 * aisance(testAttendu(c, { ...sujet, contexte: sujet.contexte ?? contexteDeQuiSOppose(autre, cat).contexte ?? 'oppose' }, difficulty, cat, { dr }));
     return chanceDeLOppose(face(jeteur, ft, contre), valeur === undefined ? face(auteur, contre, ft, accorde) : valeur + 10 * accorde);
   }
-  const accordes = (ft.bonusSL ?? []).filter(({ when }) => !when || evalCondition(when, combatConditionCtx(jeteur, { caster: auteur, catalogue: cat }), cat)).reduce((n, { dr }) => n + dr, 0);
+  const accordes = (ft.drAjoutes ?? []).filter(({ when }) => !when || evalCondition(when, combatConditionCtx(jeteur, { caster: auteur, catalogue: cat }), cat)).reduce((n, { dr }) => n + dr, 0);
   const { cible, modulation } = testAttendu(jeteur, ft, difficulty, cat, { points: elanDuTestDeCombat(jeteur, ft, cat).reduce((n, l) => n + l.value, 0), dr: accordes });
-  return modulation ? probabiliteDeReussite(cible, getTestPolicy(cat), cat, modulation, ft.requireSL ?? 0) : 0;
+  return modulation ? probabiliteDeReussite(cible, getTestPolicy(cat), cat, modulation, ft.drRequis ?? 0) : 0;
 }
 
 /** `f`, ses Conditions de tête jugées sous `cc`, celles d'un Test imbriqué laissées à son issue. */
@@ -1123,15 +1123,15 @@ const sousLIssue = (f: Flow, cc: ConditionCtx, cat: Catalogue): Flow =>
   f.kind === 'sequence' ? { ...f, etapes: f.etapes.map((e) => sousLIssue(e, cc, cat)) } : f.kind === 'si' ? sousLIssue(brancheOuverte(cc, cat)(f as FlowDeSort) as Flow, cc, cat) : f;
 
 /** Les issues du Test `ft` de `jeteur` opposé au jet réussi d'`auteur`, une par DR net, à sa part des dizaines des deux dés ;
- *  `chocDR` : le DR que le jet gardé y gagne (`attackerBonusSL`). SWC 05 l.125-135 */
+ *  `chocDR` : le DR que le jet gardé y gagne (`drBonusDeLAttaquant`). SWC 05 l.125-135 */
 function issuesDeLOppose(ft: FlowTest & Pick<Required<FlowTest>, 'opposed'>, jeteur: Combatant, auteur: Combatant, cc: ConditionCtx, chocDR: number, cat: Catalogue): { net: number; gagne: boolean; poids: number }[] {
-  const { attacker, attackerSkill, attackerBonusSL, valeur } = ft.opposed;
+  const { attacker, attackerSkill, drBonusDeLAttaquant, value: valeur } = ft.opposed;
   const sien = testValue(jeteur, ft, undefined, cat), adverse = valeur ?? testValue(auteur, { characteristic: attacker, skill: attackerSkill }, undefined, cat);
   const duJeteur = ft.deImpose && evalCondition(ft.deImpose.when, cc, cat) ? [ft.deImpose.de / 10] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
   const reussies = Array.from({ length: Math.max(1, Math.floor(adverse / 10)) }, (_, d) => d);
   const parts = new Map<number, number>();
   for (const a of reussies) for (const d of duJeteur) {
-    const net = Math.floor(sien / 10) - d - (Math.floor(adverse / 10) - a + (attackerBonusSL ? chocDR : 0));
+    const net = Math.floor(sien / 10) - d - (Math.floor(adverse / 10) - a + (drBonusDeLAttaquant ? chocDR : 0));
     parts.set(net, (parts.get(net) ?? 0) + 1 / (reussies.length * duJeteur.length));
   }
   return [...parts].map(([net, poids]) => ({ net, gagne: net > 0 || (net === 0 && sien > adverse), poids }));
@@ -1159,13 +1159,13 @@ const litLeDRDuTest = (flow: Flow): boolean =>
 /** La Formule `f`, le DR du Test qu'elle lit compté à l'échec médian ; ce que joue plus tard un Flow ou un passif n'en lit rien. */
 const formuleDEchec = (f: unknown): unknown => {
   if (!f || typeof f !== 'object' || 'kind' in f || 'op' in f || 'trigger' in f) return f;
-  if ('sl' in f && f.sl === true) return -MED_DR;
+  if ('dr' in f && f.dr === true) return -MED_DR;
   return Array.isArray(f) ? f.map(formuleDEchec) : Object.fromEntries(Object.entries(f).map(([k, v]) => [k, formuleDEchec(v)]));
 };
 
 /** Une branche d'échec, ses parts par DR d'échec comptées en DR, au DR médian de l'IA. */
 const auDRDeLEchec = memoParIdentite((echec: Flow): Flow => reecrireLesOps(echec, (op) =>
-  Object.fromEntries(Object.entries(op).map(([k, v]) => [k, (v as PerSL | undefined)?.onFailure ? { ...v, onFailure: false } : formuleDEchec(v)])) as GameOp) as Flow);
+  Object.fromEntries(Object.entries(op).map(([k, v]) => [k, (v as PerSL | undefined)?.enCasDEchec ? { ...v, enCasDEchec: false } : formuleDEchec(v)])) as GameOp) as Flow);
 
 /** Les branches que l'IA attend d'un nœud du Flow d'`auteur` joué sur `cible` : la Condition jugée, le Test à sa chance, la
  *  première option admise d'un choix que ses `elan` ou sa Détermination paient, ou que sa Chance paie (`vautSaChance`), et qui n'exige aucun
@@ -1181,7 +1181,7 @@ function branchesAttendues(n: Exclude<NoeudABranches, { kind: 'pourChaque' | 're
       const points = option.cout?.points ?? 0;
       const payeur = n.par ? cible : auteur;
       const reserve = deSaReserve(option.cout) ? reserveDuCout(payeur, option.cout) : elan;
-      return !option.prix && typeof points === 'number'
+      return !option.price && typeof points === 'number'
         && (option.cout?.en === 'fortune' ? vautSaChance(option, optionDOffice(n.options), points, auteur, cible, elan, plateau, cat) : points <= reserve);
     };
     return [{ flow: optionsAdmises(n.options, auteur, cible, cat, plateau.lieu).find(payable)?.flow, poids: 1 }];
@@ -1193,7 +1193,7 @@ function branchesAttendues(n: Exclude<NoeudABranches, { kind: 'pourChaque' | 're
   const { joue, difficulty } = resoudreFlowTest(n.test, { cc, sujet: jeteur, catalogue: cat });
   if (!joue) return [{ flow: undefined, poids: 1 }];
   const { opposed } = n.test, duSien = jeteur.id === auteur.id;
-  if (opposed && (opposed.attackerBonusSL || litLeDRDuTest(n.reussite) || litLeDRDuTest(n.echec))) {
+  if (opposed && (opposed.drBonusDeLAttaquant || litLeDRDuTest(n.reussite) || litLeDRDuTest(n.echec))) {
     const coque = vehiculeDeBord(plateau.combatants ?? [], auteur, cat);
     const chocDR = coque ? hullNavalTraits(coque, cat).reduce((somme, { id }) => somme + (entreeDe('navalTraits', id, cat)?.choc?.drDuConducteur ?? 0), 0) : 0;
     return issuesDeLOppose({ ...n.test, opposed }, jeteur, auteur, cc, chocDR, cat)
@@ -1239,8 +1239,8 @@ type PlateauDeLIA = Pick<OpEvalCtx, 'combatants' | 'scene' | 'lieu' | 'touche'>;
 /** Les adversaires que le nœud `pourChaque` `n` d'`auteur` atteint : les Engagés, ou les meilleurs que son choix désigne
  *  (`parValeurAttendue`), au DR médian. HEPG 30 */
 function visesParLeNoeud(n: Extract<Flow, { kind: 'pourChaque' }>, auteur: Combatant, cible: Combatant, { combatants = [], scene = null, lieu }: PlateauDeLIA, cat: Catalogue): Combatant[] {
-  if (typeof n.qui !== 'object') return adversairesEngages({ active: auteur, battle: { combatants } }, cat).filter((c) => !isOutOfAction(c, cat));
-  const { nombre, portee, ...qui } = n.qui.auChoix;
+  if (typeof n.who !== 'object') return adversairesEngages({ active: auteur, battle: { combatants } }, cat).filter((c) => !isOutOfAction(c, cat));
+  const { count: nombre, range: portee, ...qui } = n.who.auChoix;
   const quantite = (f: Formula): number => Math.max(0, Math.round(valeurAuxDes(f, auteur, deMoyen, cat, undefined, undefined, undefined, undefined, drsMedians(cat))));
   const designables = adversairesADesigner({ scene, combatants, voile: SANS_VOILE }, auteur, { ...qui, portee: portee === undefined ? undefined : quantite(portee) }, cible, cat);
   return [...(qui.autourDeLaCible ? [cible] : []), ...parValeurAttendue(n.faire, auteur, designables, { catalogue: cat, combatants, scene, lieu }).slice(0, quantite(nombre))];
@@ -1366,7 +1366,7 @@ function valeurDesSuites(caster: Combatant, spell: SpellData, subject: Combatant
   for (let i = 0, de = subject, sort = spell; i < sauts; i++) {
     const blessuresRecues = Math.round(expectedSpellOutput(caster, de, sort, cat));
     const apres = { ...de, wounds: { ...de.wounds, current: Math.max(0, de.wounds.current - blessuresRecues) } };
-    if (!evalCondition(chaine.si, combatConditionCtx(apres, { caster, blessuresRecues, catalogue: cat }, lieu), cat)) break;
+    if (!evalCondition(chaine.when, combatConditionCtx(apres, { caster, blessuresRecues, catalogue: cat }, lieu), cat)) break;
     const suivante = suites.rebond(de, touchees);
     if (!suivante) break;
     sort = { ...sort, damage: valeurSansTirage(sort.damage ?? 0, caster, cat) + (chaine.degatsParSaut ?? 0) };
@@ -1385,7 +1385,7 @@ function valeurDesRepartitions(caster: Combatant, flow: FlowDeSort | undefined, 
   let valeur = 0;
   if (flow) walkFlow(flow, (n) => {
     if (n.kind !== 'repartition') return undefined;
-    if (n.effets) valeur += valeurDeLaRepartition(caster, { ...n, effets: n.effets }, sujets, ctx);
+    if (n.effects) valeur += valeurDeLaRepartition(caster, { ...n, effects: n.effects }, sujets, ctx);
     return 'ignorer';
   });
   return valeur;
@@ -1427,23 +1427,23 @@ export function meilleureCible(caster: Combatant, flow: FlowDeSort, cibles: read
 }
 
 /** Combien de fois `lanceur` désigne, à la répartition `n` d'un lancer de DR `drs`. VDM 06 l.427 */
-export function nombreDeDesignations(n: Pick<NoeudDeRepartition<unknown>, 'nombre' | 'parDR'>, drs: DrsDuCtx, lanceur: Combatant, cat: Catalogue): number {
+export function nombreDeDesignations(n: Pick<NoeudDeRepartition<unknown>, 'count' | 'parDR'>, drs: DrsDuCtx, lanceur: Combatant, cat: Catalogue): number {
   const referent = caracDuCombattant(lanceur, cat);
-  return Math.floor(formulaExpectation(n.nombre ?? 0, lanceur, cat) + quantiteParDR(n.parDR, drs, referent, cat));
+  return Math.floor(formulaExpectation(n.count ?? 0, lanceur, cat) + quantiteParDR(n.parDR, drs, referent, cat));
 }
 
 /** Valeur des désignations d'une répartition parmi `sujets` : la somme des meilleures valeurs marginales, chacune jugée sur la
  *  cible telle que les précédentes la laissent. */
-function valeurDeLaRepartition(caster: Combatant, n: NoeudDeRepartition<unknown> & { effets: FlowDeSort }, sujets: readonly Combatant[], ctx: OpEvalCtx): number {
+function valeurDeLaRepartition(caster: Combatant, n: NoeudDeRepartition<unknown> & { effects: FlowDeSort }, sujets: readonly Combatant[], ctx: OpEvalCtx): number {
   const cat = catalogueDu(ctx);
   const drs = drsAttendus(ctx);
   const total = nombreDeDesignations(n, drs, caster, cat);
   let restants = sujets.filter((s) => !n.parmi || evalCondition(n.parmi, combatConditionCtx(s, { ...drs, caster, catalogue: cat }, ctx.lieu), cat));
   let somme = 0;
   for (let rang = 0; rang < total; rang++) {
-    const cible = meilleureCible(caster, n.effets, restants, ctx);
+    const cible = meilleureCible(caster, n.effects, restants, ctx);
     if (!cible) break;
-    const joues = effetsSurLaDesignee(caster, n.effets, cible, ctx);
+    const joues = effetsSurLaDesignee(caster, n.effects, cible, ctx);
     somme += valeurDesEffets(caster, joues, [cible], ctx);
     restants = [...restants.filter((s) => s !== cible), ...(n.distinctes ? [] : [cloneSousLesOps(cible, spellOps(joues, 'target'), undefined, cat, drs)])];
   }

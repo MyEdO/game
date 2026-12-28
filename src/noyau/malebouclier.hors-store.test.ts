@@ -38,7 +38,7 @@ const TOUCHE: AttackResult = {
 
 /** Sort de fixture : la riposte de Malebouclier (LRCC 23 l.245), pour BFM Rounds. */
 const SORT_DE_FIXTURE = {
-  id: 'riposte-de-fixture', type: 'spells', label: 'Riposte de fixture', family: 'arcane', cn: 6,
+  id: 'riposte-de-fixture', type: 'spells', label: 'Riposte de fixture', famille: 'arcane', cn: 6,
   range: { kind: 'self' }, target: { kind: 'self' }, duration: { kind: 'rounds', value: { bonusOf: 'force-mentale' }, plus: true },
   desc: 'Fixture',
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'effetsDeclenches', effects: [{

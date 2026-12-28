@@ -224,7 +224,7 @@ export function couchagesDuType(kind: string, cat: Catalogue = catalogueDuProces
   return entreeDeLaCollection(cat['lieux-services.json'] ?? [], kind, cat)?.couchages ?? [];
 }
 
-/** Péripétie d'AUTEUR sur une route : tirée chaque jour de voyage à `chancePct` %. */
+/** Péripétie d'AUTEUR sur une route : tirée chaque jour de voyage à `chance` %. */
 export type RoutePeril = z.infer<typeof routePerilSchema>;
 
 /** Route entre deux lieux (`a` ↔ `b`, bidirectionnelle par défaut), praticable ou fermable. */
@@ -838,7 +838,7 @@ function offresDuService(parCible: DeclinaisonParCible | undefined, duType: read
 function offreQuiDeveloppe(place: MapPlace, service: PlaceService, sorte?: Pick<EntreeDuDataset<'lieuxServices'>, 'niveaux' | 'bienDeHeros'>): Offre[] {
   const suivant = niveauQuiSuit(service, sorte?.niveaux);
   return suivant && !suivant.credit && !sorte?.bienDeHeros
-    ? [{ id: OFFRE_QUI_DEVELOPPE, flow: { kind: 'effet', effet: { type: 'developper', cible: { lieu: { id: place.id }, etablissement: { id: service.id } } } }, prix: suivant.cout }]
+    ? [{ id: OFFRE_QUI_DEVELOPPE, flow: { kind: 'effet', effet: { type: 'developper', target: { lieu: { id: place.id }, etablissement: { id: service.id } } } }, price: suivant.price }]
     : [];
 }
 
@@ -913,7 +913,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       ...(s.scene ? { scene: s.scene } : {}),
     };
     const repos = apportsActifs(def?.niveaux, niveauEnVue(vue, place.id, s), s, cat).flatMap(({ apporte }) => apporte.rest ?? []).slice(-1)[0];
-    const qualite = repos?.quality ?? s.rest?.quality ?? 'normale';
+    const qualite = repos?.qualiteDuRepos ?? s.rest?.qualiteDuRepos ?? 'normale';
     out.push(def?.hebergement ? { ...service, category: 'auberge', rest: { places: { auberge: true }, quality: qualite, couchages: s.rest?.couchages ?? def.couchages ?? [] } }
       : repos ? { ...service, category: 'auberge', rest: { places: { maison: true }, quality: qualite, couchages: [] } } // ADE3 16 l.23
         : { ...service, category: 'autre' });

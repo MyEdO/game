@@ -123,7 +123,7 @@ function contreLeTemps(voyageurs: readonly Combatant[], saisons: readonly Saison
     const def = temperature && temperatureDef(temperature.id, cat);
     return def && ouvertParSaRegle(def, cat) ? [def] : [];
   });
-  const capacites = [...new Set(temperatures.flatMap((d) => d.equipement?.capacites ?? []))];
+  const capacites = [...new Set(temperatures.flatMap((d) => d.equipement?.capabilities ?? []))];
   const abri = nuits || (temperatures.some((d) => d.equipement?.abri) && regle('exposition-tente-annule', cat));
   const couchage = nuits && temperatures.some((d) => d.exposure === 'froid') && ligneDeRegle('exposition', 'couchage', {}, cat);
   const capables = (cap: CapaciteDObjet) => voiesDuCommerce(cat, (o) => o.capabilities?.[cap] === true);
@@ -150,7 +150,7 @@ function cartesDeLaRoute(s: Pick<Jeu, 'worldMap'>, voyageurs: readonly Combatant
   };
   for (const test of testsAuDepart(profil)) {
     // lecture déclarée : l'objet que nomme chaque Condition s'emporte avant que le Test ne se décide
-    for (const d of test.difficultyBy ?? []) lire(d.cond, 'crans' in d ? { crans: d.crans } : { difficulte: d.difficulty });
+    for (const d of test.difficultyBy ?? []) lire(d.when, 'crans' in d ? { crans: d.crans } : { difficulte: d.difficulty });
     for (const { when, mod } of test.modificateurs ?? []) lire(when, typeof mod === 'number' ? { mod } : null);
   }
   const regions = lignee(s.worldMap, regionDe(s.worldMap, { route })).map((r) => r.id);

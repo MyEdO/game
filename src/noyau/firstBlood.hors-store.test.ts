@@ -110,7 +110,7 @@ describe('Duel judiciaire — premier sang (#471, NADJ 06 l.175-177)', () => {
   it("seuil ÉDITÉ en donnée (5) → un coup à 5 continue, à 6 termine", () => {
     const { H, E } = setup();
     E.wounds = blessuresDeBase(10, 10, E);
-    banc.setState({ battle: { ...banc.getState().battle!, victoryCondition: { type: 'firstBlood', threshold: 5 } } });
+    banc.setState({ battle: { ...banc.getState().battle!, victoryCondition: { type: 'firstBlood', seuil: 5 } } });
     const res5: AttackResult = {
       hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 5, woundsLost: 5,
       critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
