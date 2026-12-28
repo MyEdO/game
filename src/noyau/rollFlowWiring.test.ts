@@ -15,7 +15,7 @@ import { sitesDeDelegueManuscrit } from '../../scripts/guards/lib/delegueDeVerbe
  */
 const noopGet = (() => ({})) as unknown as Get;
 const noopSet = (() => {}) as unknown as SetFn;
-const ENTRIES = Object.entries(FLOW_VERBS) as [string, { kind: 'mono' | 'multi'; verbs: readonly string[] }][];
+const ENTRIES = Object.entries(FLOW_VERBS) as [string, { verbs: readonly string[] }][];
 const NOMS_DE_JET = Object.values(NOM_DU_VERBE_DE_JET);
 
 describe('câblage des flux de jet — source unique FLOW_VERBS', () => {

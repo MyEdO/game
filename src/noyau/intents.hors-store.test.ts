@@ -6,7 +6,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
-import { GUEST_INTENTS, type Ouverture } from './intentionsDeSiege';
+import { GUEST_INTENTS } from './intentionsDeSiege';
 import type { ActionManuscrite, ClasseCoop, TableDesClasses } from './classesDesActions';
 
 let banc: Banc;
@@ -41,15 +41,6 @@ describe('#2724 — table TOTALE des classes coop : une action non classée ne c
     // @ts-expect-error — `designerLeSupport` n'écrit qu'un champ hors snapshot
     const election: TableDesClasses = { ...t, designerLeSupport: 'invité' };
     expect(election.designerLeSupport).toBe('invité');
-  });
-
-  it('une ouverture `interne` nomme son site `<module>.<fonction>`', () => {
-    const site: Ouverture = { interne: 'combat/defense.maybeOpenDefense' };
-    // @ts-expect-error — ouverture muette
-    const muette: Ouverture = { interne: '' };
-    // @ts-expect-error — aucun site nommé
-    const vague: Ouverture = { interne: 'quelque part' };
-    expect([site, muette, vague]).toHaveLength(3);
   });
 });
 

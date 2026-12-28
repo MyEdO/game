@@ -24,6 +24,7 @@ import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
 import { testOuvert } from './testDeScene.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -204,8 +205,8 @@ describe('fin de durée — un sort réel, lancé, joue sa fin à l’expiration
   it('Danse du désespoir : la cible qui échoue reçoit Exténué au terme des (BFM) Rounds du lanceur, pas avant', () => {
     banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); // le lanceur, resté seul, ne fuit pas
     const { heros, ennemi } = ouvrirLeCombat();
-    banc.setState({ pendingCast: { casterId: ennemi.id, targetId: heros.id, spellId: 'danse-du-desespoir', missile: false, result: { cast: true, roll: 10, target: 60, sl: drFixe(1), isCritical: false, isFumble: false } } });
-    banc.getState().jetValider('incantation');
+    banc.setState({ ...incantationPosee({ casterId: ennemi.id, targetId: heros.id, spellId: 'danse-du-desespoir', missile: false, result: { cast: true, roll: 10, target: 60, sl: drFixe(1), isCritical: false, isFumble: false } }) });
+    banc.getState().jetValider('cascade');
     draineEtapes(banc.getState, 20, () => 100);
     const cible = () => banc.getState().battle!.combatants.find((c) => c.id === heros.id)!;
     const porteur = cible().activeEffects?.find((e) => e.flowAtExpiry);

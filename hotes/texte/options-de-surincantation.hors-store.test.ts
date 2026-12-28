@@ -7,9 +7,10 @@ import type { SpellData } from '../../src/data';
 import { drFixe } from '../../src/engine/tests.testkit';
 import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
-import { openCastCascade } from '../../src/noyau/combat/incantation';
+import { ouvrirLIncantation } from '../../src/noyau/combat/incantation';
 import { poserLesSorts, sortDeTest } from '../../src/noyau/sortDeTest.testkit';
 import { projeter } from './vue';
+import { idDeLIncantation } from '../../src/noyau/incantation.testkit';
 
 const SORT = sortDeTest('a-option', {
   missile: true, damage: 1,
@@ -22,17 +23,14 @@ describe('options de Surincantation à l’hôte texte', () => {
   it('la vue nomme chaque option, son coût, son effet et la liste qu’elle pose', () => {
     const lanceur = combattantDeTest({ id: 'l', label: 'L', kind: 'heros' });
     const banc = ouvrirLeBanc({ etat: { party: [lanceur] } });
-    const lancement = { casterId: 'l', targetId: 'l', spellId: SORT.id, missile: false, result: null };
-    banc.setState({ pendingCast: lancement });
-    openCastCascade(banc.getState, banc.setState, lanceur);
-    banc.setState({ pendingCast: { ...lancement,
-      result: { cast: true, roll: 10, target: 60, sl: drFixe(5), isCritical: false, isFumble: false } } });
+    ouvrirLIncantation(banc.getState, banc.setState, lanceur, { casterId: 'l', targetId: 'l', spellId: SORT.id, missile: false,
+      result: { cast: true, roll: 10, target: 60, sl: drFixe(5), isCritical: false, isFumble: false } });
     const vue = () => projeter(banc.getState(), 0, 10).fenetre?.selection;
     const [degats, souffle] = ['degats', 'souffle'].map((id) => `spells:${SORT.id}:${id}`);
     expect(vue()).toEqual(expect.objectContaining({
       choisies: [], options: [{ valeur: [degats], libelle: 'Brûlure (+2 DR) : Dégâts : 4', refus: null }, expect.objectContaining({ valeur: [souffle], refus: null })],
     }));
-    banc.getState().jetRegler('incantation', 'optionsDeSurincantation', [souffle, souffle]);
+    banc.getState().jetRegler('cascade', 'optionsDeSurincantation', [souffle, souffle], idDeLIncantation(banc.getState()));
     expect([vue()?.choisies, vue()?.options.map((o) => o.valeur)]).toEqual([[souffle, souffle], [[souffle, souffle, degats], [souffle, souffle, souffle], [souffle]]]);
   });
 });

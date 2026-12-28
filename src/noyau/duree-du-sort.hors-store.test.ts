@@ -12,6 +12,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { jouerFlowEntier } from './effets/marche';
 import { runFlow } from './effets/effets';
+import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
+import { jeterLIncantation } from './incantation.testkit';
 
 const SORT = 'contact-dore';
 
@@ -28,10 +30,10 @@ const heros = (banc: Banc, id: string) => banc.getState().party.find((c) => c.id
 const echeances = (c: Combatant) => (c.activeEffects ?? []).map((e) => e.duration);
 
 function reussirLIncantation(banc: Banc, reussie: boolean): void {
-  banc.getState().jetLancer('incantation');
-  const pc = banc.getState().pendingCast!;
-  banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: reussie, sl: drFixe(7), isCritical: false, isFumble: false } } });
-  banc.getState().jetValider('incantation');
+  jeterLIncantation(banc.getState());
+  const pc = incantationEnCours(banc.getState())!;
+  reglerLIncantation(banc.setState, { result: { ...pc.result!, cast: reussie, sl: drFixe(7), isCritical: false, isFumble: false } });
+  banc.getState().jetValider('cascade');
 }
 
 describe('le dé de la durée d’un Sort', () => {
@@ -42,7 +44,7 @@ describe('le dé de la durée d’un Sort', () => {
     expect(echeances(heros(banc, s.id)), 'rien avant le dé').toEqual([]);
     expect(jouer(banc, 7, 1)).toEqual(['deDuSort']);
     expect(echeances(heros(banc, s.id)), 'l’hôte reprend, son jet figé').toEqual([]);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     expect(jouer(banc, 7)).toEqual(['testDeclenche']);
     expect(new Set(echeances(heros(banc, s.id)).map((d) => JSON.stringify(d))))
       .toEqual(new Set([JSON.stringify({ scale: 'clock', until: maintenant + w.characteristics['force-mentale'] * 7 })]));

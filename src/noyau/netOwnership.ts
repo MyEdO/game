@@ -51,68 +51,21 @@ import {
   fluxAccepte,
   rangeeFacultative,
   type FlowVerbs,
-  type JetOwnerRef,
   type NomDeVerbeDeJet,
   type RollVerb,
 } from './flowVerbs';
 import { ACTIONS_DU_MONDE, type ActionDeClasse } from './classesDesActions';
-import type { PendingKey } from './stateFields';
 import { declarationDuReglage, estFluxRegle } from './reglagesDuJet';
 import { declarationDuChoix } from './choixDesFenetres';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import type { CascadeStep } from './pendings/cascade';
-import type { PendingCast } from './pendings/incantation';
+import type { IncantationEnCours } from './pendings/incantation';
 import type { DefenseEnCours } from './pendings/defense';
+import { etapeDIncantationCourante, incantationCourante } from './etapeDIncantation';
 
 /** Fenêtres HORS-modale indexées par leur `pending*` (#1016) — la possession du CLIC DE CARTE s'y
  *  prend quand `targetingHolder` désigne l'une d'elles. */
 const HORS_MODAL_BY_PENDING: Readonly<Record<string, HorsModalDef>> = horsModalByPending();
-
-/**
- * VERROU DE COMPILATION (#1005) : toute clé `pending` déclarée par un `jetOwner` de `FLOW_VERBS` doit
- * être un `pending*` RÉEL de l'état (`PendingKey`, dérivé — cf. `stateFields.ts`). Le verrou vit ICI et
- * pas dans la table : `flowVerbs.ts` ne peut pas importer un type de `Jeu` sans rendre `FLOWS`
- * `any` (cf. son en-tête). Une coquille (`pendingCastX`) ne lèverait AUCUNE erreur au site de la table
- * et fermerait en silence TOUS les verbes du flux — elle s'affiche ici en litige (patron
- * `modalArbiter._pendingOwnerCoverage`).
- */
-type _JetOwnerPending = {
-  [K in keyof typeof FLOW_VERBS]: (typeof FLOW_VERBS)[K] extends { jetOwner: { pending: infer P } } ? P : never;
-}[keyof typeof FLOW_VERBS];
-type _JetOwnerPendingReal = [Exclude<_JetOwnerPending, PendingKey>] extends [never]
-  ? true
-  : ['jetOwner.pending inconnu de PendingKey', Exclude<_JetOwnerPending, PendingKey>];
-const _jetOwnerPendingCheck: _JetOwnerPendingReal = true;
-void _jetOwnerPendingCheck;
-
-/**
- * 2ᵉ VERROU DE COMPILATION (#1015) : le `field` d'un `jetOwner` doit être un champ RÉEL du pending
- * déclaré, et de type `string` (l'id d'un combattant). Le verrou de `pending` seul laissait passer une
- * coquille de `field` (`attackerId2`) ou un champ non-id (`result`) : `intentAllowedFor` n'y lirait
- * jamais d'`ownerId` et FERMERAIT en silence tous les verbes du flux. Le litige est NOMINATIF —
- * l'erreur affiche le tuple `[clé de flux, field fautif]`. ANGLE MORT ASSUMÉ : un champ ÉCHANGÉ de
- * même type (`moverId`→`foeId`) compile ; c'est la confrontation table⇄spec runtime qui le rattrape
- * (`jet-owner-vs-spec.test.ts`).
- */
-type _NonNull<T> = Exclude<T, null | undefined>;
-type _StringFieldsOf<K extends PendingKey> = Extract<
-  { [F in keyof _NonNull<Jeu[K]>]-?: _NonNull<Jeu[K]>[F] extends string | undefined ? F : never }[keyof _NonNull<Jeu[K]>],
-  string
->;
-type _JetOwnerFieldBad = {
-  [K in keyof typeof FLOW_VERBS]: (typeof FLOW_VERBS)[K] extends { jetOwner: { pending: infer P; field: infer F } }
-    ? P extends PendingKey
-      ? F extends _StringFieldsOf<P>
-        ? never
-        : [K, F]
-      : never // clé de pending fautive : déjà en litige au verrou ci-dessus
-    : never;
-}[keyof typeof FLOW_VERBS];
-type _JetOwnerFieldReal = [_JetOwnerFieldBad] extends [never]
-  ? true
-  : ['jetOwner.field inconnu du pending (ou non-string)', _JetOwnerFieldBad];
-const _jetOwnerFieldCheck: _JetOwnerFieldReal = true;
-void _jetOwnerFieldCheck;
 
 /**
  * SIÈGES REQUIS par un READY-CHECK (source UNIQUE : pause de Round, écran de Victoire, nuit de repos) :
@@ -325,7 +278,7 @@ export const JET_FIGE = {
   /** Les répondants de l'incantation : les candidats au Contre-sort dont la déclaration
    *  reste due (`attendus`, `combat/contreSort.contreSortAttendu`), à qui le jet du lanceur reste caché. Fiche
    *  `user-doctrine-declaration-avant-jets` */
-  incantation: (pc: PendingCast, attendus: readonly { id: string }[]): JetFige => ({
+  incantation: (pc: IncantationEnCours, attendus: readonly { id: string }[]): JetFige => ({
     ownerId: pc.casterId,
     participants: attendus.map(({ id }) => ({ id, interactive: true })),
   }),
@@ -568,29 +521,6 @@ const acteurDEtape = (s: Jeu, seat: number, pid: string | undefined): boolean =>
   return !!step && !step.committed && seatInfluences(s, seat, step.actorId); // étape inconnue/fermée → personne
 };
 
-/**
- * Flux MONO à fenêtre PARTAGÉE (`FLOW_VERBS.jetOwner`, #1005) : ces verbes DÉPENSENT les ressources du
- * porteur du jet (Chance, Résilience, Corruption du Pacte) — la possession suit ce porteur, désigné en
- * donnée, et par le MÊME prédicat que l'affordance affichée (`seatInfluences`). Sans cette route, un
- * Sort ENNEMI (étape `groupOwner` → owner de modale '*', pour que cible et contre-lanceurs voient la
- * fenêtre) accepterait la dépense de n'importe quel siège.
- * Portée : comme la route participant, elle court-circuite `modalOwnerOf` — un `pendingCast`
- * résiduel reste dépensable par son porteur pendant qu'une modale prioritaire d'un autre siège est
- * ouverte.
- */
-const routeJet = (jet: JetOwnerRef, depense: boolean): Route => ({
-  rule: (s, seat) => {
-    const pending = (s as unknown as Record<string, Record<string, unknown> | null | undefined>)[jet.pending];
-    const ownerId = pending && typeof pending[jet.field] === 'string' ? (pending[jet.field] as string) : undefined;
-    if (!ownerId) return false; // jet fermé/inconnu → personne
-    // Un porteur qui n'est pas un combattant (le PNJ soigneur d'une scène) n'a aucune ressource à dépenser, et ne tient
-    // aucun siège : le geste qui ne dépense rien retombe sur le repli universel, comme la rangée sans acteur propre.
-    if (ownerId !== WORLD_STEP_OWNER && !porteurParId(s, ownerId)) return depense ? false : null;
-    return seatInfluences(s, seat, ownerId);
-  },
-  sujets: null,
-});
-
 /** Le geste de jet `verbe` dépense-t-il une ressource du porteur ? Tous, sauf le lancer et les verbes de fenêtre
  *  (`estVerbeDeFenetre` : l'annulation et la clôture). */
 const depenseDuPorteur = (verbe: RollVerb): boolean => verbe !== 'lancer' && !estVerbeDeFenetre(verbe);
@@ -601,10 +531,9 @@ const rangeeDuGeste = (verbe: RollVerb, args: unknown[]): string | undefined => 
 /**
  * Possession d'un geste de jet `verbe`, d'après le flux qu'il vise (1ᵉʳ argument) — un flux qui ne l'accepte pas :
  * personne.
- *  - flux MONO : le porteur du jet (`routeJet`) ; un porteur non combattant : le repli universel pour le lancer et les
- *    verbes de fenêtre, personne pour un verbe qui dépense (`depenseDuPorteur`) ;
+ *  - l'incantation que joue l'étape courante : son lanceur, pour tout geste (la fenêtre du Sort d'un ennemi est à tous, `groupOwner`) ;
  *  - dépense sur une étape de `cascade` : l'acteur de l'étape (`acteurDEtape`) ;
- *  - flux MULTI dont la rangée porte SON acteur (`pidIsActor`) : le propriétaire de ce combattant ; le jet sans
+ *  - flux dont la rangée porte SON acteur (`pidIsActor`) : le propriétaire de ce combattant ; le jet sans
  *    rangée (« Tout lancer », `rangeeFacultative`) : tout siège, il ne lance que les rangées du siège qui agit
  *    (`lancerSansRangee`, `influencesLocally`) ; un verbe de
  *    fenêtre (`estVerbeDeFenetre` : l'annulation et la clôture, qui agissent pour TOUS), et les flux dont la rangée n'a
@@ -622,16 +551,16 @@ const routeDuVerbeDeJet = (verbe: RollVerb): Route => ({
     }
     const etape = etapeCourante(s);
     const payeur = etape && payeurDeLEtape(s, etape);
-    if (payeur && !depenseDuPorteur(verbe) && (w.kind === 'mono' ? etape.jet === flux : !w.pidIsActor || (etape.actorId !== undefined && rangeeDuGeste(verbe, args) === etape.actorId))) {
+    if (payeur && !depenseDuPorteur(verbe) && (!w.pidIsActor || (etape.actorId !== undefined && rangeeDuGeste(verbe, args) === etape.actorId))) {
       return seatInfluences(s, seat, etape.actorId && tenuParUnHumain(s, etape.actorId) ? etape.actorId : payeur);
     }
     // Un porteur sans siège n'a aucune ressource à dépenser (`CascadeStep.decideur`).
     if (flux === 'cascade' && etape?.decideur && depenseDuPorteur(verbe)) return false;
-    if (w.kind === 'mono') return routeJet(w.jetOwner, depenseDuPorteur(verbe)).rule(s, seat, args);
+    if (flux === 'cascade' && incantationCourante(s)) return seatInfluences(s, seat, etape?.actorId);
     if (flux === 'cascade' && depenseDuPorteur(verbe)) return acteurDEtape(s, seat, rangeeDuGeste(verbe, args));
     if (!w.pidIsActor || estVerbeDeFenetre(verbe)) return null;
     const rangee = rangeeDuGeste(verbe, args);
-    if (rangee === undefined && rangeeFacultative(flux, verbe)) return true;
+    if (rangee === undefined && rangeeFacultative(verbe)) return true;
     const tiers = verbe === 'lancer' && !tenuParUnHumain(s, rangee) ? payeurHumain(s, rangee)?.id ?? (flux === 'cascadeEnBande' ? payeur : null) : null;
     return tiers ? seatInfluences(s, seat, tiers) : seatOwns(s, seat, rangee);
   },
@@ -646,9 +575,8 @@ const routeDuVerbeDeJet = (verbe: RollVerb): Route => ({
  *    combattant ;
  *  - un réglage de rangée (l'arme d'enfoncement, EDO 11 l.93) : le combattant de la rangée (`pid`) ; la
  *    rangée d'un flux dont elle n'est pas un combattant (l'étape de cascade) : le repli universel ;
- *  - sur un flux MONO : le porteur du jet (`routeJet`), comme son lancer — sur le Sort d'un ennemi, dont la
- *    fenêtre est à tous (`'*'`), le siège qui joue l'ennemi, jamais un autre ;
- *  - un réglage de fenêtre sur un flux MULTI (le virage d'une manœuvre navale) : le repli universel (le owner de sa
+ *    un réglage de l'incantation courante, son lanceur ;
+ *  - un réglage de fenêtre (le virage d'une manœuvre navale) : le repli universel (le owner de sa
  *    modale).
  */
 const ROUTE_DU_REGLAGE: Route = {
@@ -660,10 +588,12 @@ const ROUTE_DU_REGLAGE: Route = {
     if (declaration.porteurDeLaValeur) return seatInfluences(s, seat, declaration.porteurDeLaValeur(s, valeur));
     const w: FlowVerbs = FLOW_VERBS[flux];
     if (declaration.portee === 'rangee') {
-      if (w.kind === 'multi' && !w.pidIsActor) return null;
+      const etape = flux === 'cascade' ? etapeDIncantationCourante(s) : undefined;
+      if (etape) return seatInfluences(s, seat, etape.actorId);
+      if (!w.pidIsActor) return null;
       return seatInfluences(s, seat, idArg(pid));
     }
-    return w.kind === 'mono' ? routeJet(w.jetOwner, false).rule(s, seat, args) : null;
+    return null;
   },
   sujets: null,
 };

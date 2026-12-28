@@ -3,7 +3,7 @@
  * clic : l'aiguilleur `targetingModes.currentTargetingMode` (quel mode rendre/commiter) et la
  * possession réseau `netOwnership.intentAllowedFor` (quel siège a le droit de cliquer).
  *
- * Module VOLONTAIREMENT LÉGER (le type de l'état, `slotsDeJet` et `etapeDAttaque`, deux feuilles) : `netOwnership`
+ * Module VOLONTAIREMENT LÉGER (le type de l'état, `etapeDAttaque` et `etapeDIncantation`, deux feuilles) : `netOwnership`
  * est importé par `combat/`, et `targetingModes` se déclare module FEUILLE du moteur de combat —
  * router le clic en important l'aiguilleur depuis `netOwnership` créerait le cycle
  * `netOwnership → targetingModes → combat/ → netOwnership`. La dépendance va donc du LOURD vers
@@ -15,23 +15,25 @@ import type { Jeu } from './etat';
 import type { HorsModalCoveredKey } from './modalArbiter';
 import type { CascadeStep } from './pendings/cascade';
 import { enchainementOuvert } from './etapeDAttaque';
-import { sansCorps } from './slotsDeJet';
-
-type PendingCastEnCours = NonNullable<Jeu['pendingCast']>;
+import { incantationEnCours, type Sequences } from './etapeDIncantation';
+import type { IncantationEnCours } from './pendings/incantation';
 
 /** La zone EN POSE — le gabarit qui suit le curseur, et la fenêtre qui l'a ouverte. Choix de source
  *  seul : libellé, ancre et portée se projettent dans `combat/incantation.placingZoneOf`. */
 export type ZoneEnPose =
-  | { source: 'incantation'; cast: PendingCastEnCours; zone: NonNullable<PendingCastEnCours['zone']> }
+  | { source: 'incantation'; cast: IncantationEnCours; zone: NonNullable<IncantationEnCours['zone']> }
   | { source: 'siege'; aim: NonNullable<Jeu['pendingSiegeAim']> }
   | { source: 'deplacement'; zone: NonNullable<Jeu['pendingZoneADeplacer']> };
 
 /** La ZdE de l'incantation `pc` reste à poser : aucune cible désignée. LDB 47 l.28 */
-export const zoneNonPosee = <P extends Pick<PendingCastEnCours, 'zone'>>(pc: P | null | undefined): pc is P & { zone: NonNullable<PendingCastEnCours['zone']> } =>
+export const zoneNonPosee = <P extends Pick<IncantationEnCours, 'zone'>>(pc: P | null | undefined): pc is P & { zone: NonNullable<IncantationEnCours['zone']> } =>
   !!pc?.zone && !pc.zone.center;
 
-export function zoneEnPose(s: Pick<Jeu, 'pendingCast' | 'pendingSiegeAim' | 'pendingZoneADeplacer'>): ZoneEnPose | null {
-  const pc = s.pendingCast;
+/** L'incantation `pc` a-t-elle son gabarit au curseur, à poser ? */
+export const poseDeLaZone = (pc: Pick<IncantationEnCours, 'zone'> | null): boolean => zoneNonPosee(pc) && !!pc.zone.placing;
+
+export function zoneEnPose(s: Sequences & Partial<Pick<Jeu, 'pendingSiegeAim' | 'pendingZoneADeplacer'>>): ZoneEnPose | null {
+  const pc = incantationEnCours(s);
   if (zoneNonPosee(pc) && pc.zone.placing) return { source: 'incantation', cast: pc, zone: pc.zone };
   if (s.pendingSiegeAim) return { source: 'siege', aim: s.pendingSiegeAim };
   if (s.pendingZoneADeplacer) return { source: 'deplacement', zone: s.pendingZoneADeplacer };
@@ -56,12 +58,12 @@ export type DetenteurDuCiblage =
   | { genre: 'designation' }
   | { genre: 'zone'; zone: ZoneEnPose };
 
-type EtatDuCiblage = Pick<Jeu, 'pendingCleave' | 'pendingDualStrike' | 'pendingCast' | 'pendingSiegeAim' | 'pendingZoneADeplacer' | 'pendingCascade'>;
+type EtatDuCiblage = Pick<Jeu, 'pendingCleave' | 'pendingDualStrike' | 'pendingSiegeAim' | 'pendingZoneADeplacer' | 'pendingCascade' | 'suspendedCascades'>;
 
 export function detenteurDuCiblage(s: EtatDuCiblage): DetenteurDuCiblage | null {
   if (s.pendingCleave && coupFerme(s)) return { genre: 'pendingCleave' };
   if (s.pendingDualStrike && coupFerme(s)) return { genre: 'pendingDualStrike' };
-  if (s.pendingCast?.pickingTargets) return { genre: 'surincantation' };
+  if (incantationEnCours(s)?.pickingTargets) return { genre: 'surincantation' };
   if (designationOuverte(s)) return { genre: 'designation' };
   const zone = zoneEnPose(s);
   return zone ? { genre: 'zone', zone } : null;
@@ -69,8 +71,8 @@ export function detenteurDuCiblage(s: EtatDuCiblage): DetenteurDuCiblage | null 
 
 /** Projection TOTALE de `detenteurDuCiblage` sur la possession : le pending HORS-modale
  *  (`modalArbiter.HORS_MODAL`) qui porte chaque genre, et chaque source de zone. `undefined` = la
- *  possession reste celle de la fenêtre du registre des MODALES (`pendingCast` : Surincantation, pose
- *  de zone d'un sort ; `pendingCascade` : adversaire à désigner). Un genre ou une source sans entrée, ou une entrée sans genre, casse la compilation. */
+ *  possession reste celle de la fenêtre du registre des MODALES (`pendingCascade` : Surincantation, pose
+ *  de zone d'un sort, adversaire à désigner). Un genre ou une source sans entrée, ou une entrée sans genre, casse la compilation. */
 const PORTEUR_PAR_GENRE = {
   pendingCleave: 'pendingCleave',
   pendingDualStrike: 'pendingDualStrike',
@@ -95,7 +97,7 @@ export const TARGETING_HOLDERS: readonly TargetingHolder[] = [
 ].filter((h): h is TargetingHolder => h !== undefined);
 
 /** Le pending HORS-modale qui tient le ciblage, lu dans `PORTEUR_PAR_GENRE` / `PORTEUR_PAR_ZONE`.
- *  `undefined` = ciblage libre, ou possession laissée à la fenêtre de `pendingCast`. */
+ *  `undefined` = ciblage libre, ou possession laissée à la fenêtre de la séquence. */
 export function targetingHolder(s: EtatDuCiblage): TargetingHolder | undefined {
   const d = detenteurDuCiblage(s);
   if (!d) return undefined;
@@ -103,8 +105,8 @@ export function targetingHolder(s: EtatDuCiblage): TargetingHolder | undefined {
 }
 
 /** Le coup en cours est-il FERMÉ ? Le curseur est sur l'offre de frappe suivante
- *  (`enchainementOuvert`, #5636), quoi qu'il y ait derrière elle ; ou l'étape au curseur a rendu son corps
- *  (validée, ou slot vidé : `sansCorps`) et aucune étape après elle n'attend sa validation : une fenêtre qui
+ *  (`enchainementOuvert`, #5636), quoi qu'il y ait derrière elle ; ou l'étape au curseur est validée
+ *  et aucune étape après elle n'attend sa validation : une fenêtre qui
  *  suspend le coup (défense surfacée, Déviation, sauvegarde) le garde ouvert jusqu'à ce qu'elle soit
  *  jouée. LDB 14 l.9, LDB 85 l.362. */
 export function coupFerme(s: Partial<Jeu>): boolean {
@@ -112,12 +114,12 @@ export function coupFerme(s: Partial<Jeu>): boolean {
   if (!seq || seq.purpose !== 'combat') return true;
   const cur = seq.participants[seq.cursor];
   if (enchainementOuvert(s, cur)) return true;
-  return (!cur || !!cur.committed || sansCorps(s, cur)) && seq.participants.slice(seq.cursor + 1).every((p) => p.committed);
+  return (!cur || !!cur.committed) && seq.participants.slice(seq.cursor + 1).every((p) => p.committed);
 }
 
 /** Le champ de combat attend-il sa fenêtre ? Vrai quand le coup est ouvert (`coupFerme`) et qu'aucune
  *  zone n'est en pose (`zoneEnPose`) ni adversaire à désigner (`designationOuverte`) : ces gestes de carte SONT ceux de la fenêtre. Lu par
  *  `cliquerLaCaseDuCombat`, `cliquerLeCombattant` et `combatantClickActs`. */
 export function champAttendSaFenetre(s: Partial<Jeu>): boolean {
-  return !coupFerme(s) && !designationOuverte(s) && !zoneEnPose({ pendingCast: s.pendingCast ?? null, pendingSiegeAim: s.pendingSiegeAim ?? null, pendingZoneADeplacer: s.pendingZoneADeplacer ?? null });
+  return !coupFerme(s) && !designationOuverte(s) && !zoneEnPose(s);
 }

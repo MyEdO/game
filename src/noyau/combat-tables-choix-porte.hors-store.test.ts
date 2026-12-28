@@ -8,7 +8,7 @@ import { applyCoupCritiqueSec, applyAttackResult, applyMiscast } from './combat/
 import { instantaneAvantLeCoup, STRUCTURE_CRIT_TABLE } from './combat/critique';
 import { applyBladeTrap } from './combat/piege';
 import { startDisengage } from './rompreLeContact';
-import { displayStep, hostStep, tableStep } from './rollSeam';
+import { displayStep, tableStep } from './rollSeam';
 import { stepInteraction } from './cascade';
 import { fixtureText } from '../i18n/fixtureText';
 import { combatStakeRef } from '../data';
@@ -297,20 +297,7 @@ describe('#1262 lot 5b — AFFICHAGES : une conséquence sans dé ne se rend pas
   });
 });
 
-describe('#1262 lot 5b — HÔTES du store : le pending d’abord, le mint ensuite', () => {
-  it('la GARDE du mint hôte mord sur l’incantation : sans son pending, aucune fenêtre n’est montée', () => {
-    // L'ordre « pending puis mint » n'est pas une convention d'écriture : c'est ce que la garde
-    // EXIGE. Figé ici sans dépendre du nombre de suites que l'inversion ferait rougir.
-    banc.setState({ pendingCascade: null } as never);
-    expect(() => hostStep(banc.getState, { id: 'cast-jet', kind: 'incantation', jet: 'incantation', actorId: 'x' }))
-      .toThrowError(/pendingCast/);
-    banc.setState({ pendingCast: { casterId: 'a' } } as never);
-    const st = hostStep(banc.getState, { id: 'cast-jet', kind: 'incantation', jet: 'incantation', actorId: 'a' });
-    expect(st, 'le pending posé, le mint rend l’étape').toBeTruthy();
-    expect(st!.jet).toBe('incantation');
-    banc.setState({ pendingCast: null } as never);
-  });
-
+describe('#1262 lot 5b — la gratuite canonique', () => {
   it('PIÉTINEMENT : l’étape de la gratuite canonique porte son coup et va au siège du piétineur', () => {
     // Le piétineur est tenu par l'HÔTE (c'est lui qui déclenche l'action) ; un SECOND héros appartient
     // au siège invité — la table de possession est donc réelle, et « la fenêtre est à son porteur » se

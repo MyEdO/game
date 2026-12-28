@@ -1,5 +1,5 @@
 /**
- * LES CONSTRUCTEURS DE LA PORTE (#1262 lot 0) — `monoStep`, `tableStep`, `hostStep`,
+ * LES CONSTRUCTEURS DE LA PORTE (#1262 lot 0) — `monoStep`, `tableStep`, `incantationStep`,
  * les portes d'APPEND (`push*`) et `openSequence`. Ce que ces tests verrouillent :
  *  - la MARQUE d'étape est REQUISE : un littéral nu ne franchit ni le type ni `openSequence` ;
  *  - une étape hôte ne s'ouvre PAS sans le `pending*` qui porte sa donnée (fenêtre fantôme) ;
@@ -15,8 +15,15 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { battleRng } from './battleRng';
 import type { Jeu } from './etat';
 import {
-  monoStep, tableStep, hostStep, openSequence, rollStep, pushMono, pushChoice, pushHost, pushBand,
+  monoStep,
+  tableStep,
+  openSequence,
+  rollStep,
+  pushMono,
+  pushChoice,
+  pushBand,
   type TableSpec,
+  incantationStep,
 } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { pushStep, stepInteraction } from './cascade';
@@ -24,8 +31,6 @@ import { pushCombatStep } from './effets/journal';
 import { modalOwnerOf } from './modalArbiter';
 import { ownsLocal } from './netOwnership';
 import { seatOwns } from './sieges';
-import type { PendingKey } from './stateFields';
-import { PENDING_BY_JET, type HostJet } from './slotsDeJet';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings/cascade';
 import { nightBands } from './nightBands';
 import type { Combatant } from '../engine/types';
@@ -206,26 +211,13 @@ describe('#1262 — tableStep : une table se pose dé à lancer', () => {
   });
 });
 
-describe('#1262 — hostStep : jamais de fenêtre sans la donnée qu’elle rend', () => {
-  for (const [jet, slot] of Object.entries(PENDING_BY_JET) as [HostJet, PendingKey][]) {
-    it(`jet:'${jet}' sans \`${slot}\` → refusé (DEV : throw) — la cadence auto validerait la fenêtre à vide`, () => {
-      expect(() => hostStep(banc.getState, { id: 'h', kind: 'k', jet, actorId: 'H1' } as never)).toThrow(new RegExp(slot));
-    });
+describe('incantationStep : l’étape porte le lancement qu’elle joue', () => {
+  const spec = { id: 'c', actorId: 'H1', label: fixtureText('Incantation'), icon: 'action/incanter', incantation: { casterId: 'H1', targetId: 'H1', spellId: 'x', missile: false, result: null } } as const;
 
-    it(`jet:'${jet}' avec son \`${slot}\` posé → étape hôte montée`, () => {
-      banc.setState({ [slot]: { marqueur: true } } as never);
-      const step = hostStep(banc.getState, { id: 'h', kind: 'k', jet, actorId: 'H1' } as never)!;
-      expect(step.jet).toBe(jet);
-      expect(step.actorId).toBe('H1');
-      banc.setState({ [slot]: null } as never);
-    });
-  }
-
-  it('`groupOwner` est le SEUL canal de possession partagée de la famille (moment de cast partagé)', () => {
-    banc.setState({ pendingCast: { marqueur: true } } as never);
-    const step = hostStep(banc.getState, { id: 'c', kind: 'incantation', jet: 'incantation', actorId: 'H1', groupOwner: true })!;
-    expect(step.groupOwner).toBe(true);
-    banc.setState({ pendingCast: null } as never);
+  it('son jet vit sous sa charge ; `groupOwner` est le SEUL canal de possession partagée de la famille', () => {
+    expect(incantationStep(spec)).toMatchObject({ kind: 'incantation', actorId: 'H1', meta: { incantation: spec.incantation } });
+    expect(incantationStep(spec).groupOwner).toBeUndefined();
+    expect(incantationStep({ ...spec, groupOwner: true }).groupOwner).toBe(true);
   });
 });
 
@@ -299,11 +291,6 @@ describe('#1262 — les portes d’APPEND', () => {
       stake: { key: { dataset: 'combat', kind: 'mutation' } },
     }), 'combat')).toThrow(/re-jeté/);
     expect(etapes().map((s) => s.id), 'la séquence n’a pas bougé').toEqual(['ok']);
-  });
-
-  it('`pushHost` refuse aussi la fenêtre fantôme (le mint est le même des deux côtés)', () => {
-    expect(() => pushHost(banc.getState, banc.setState, { id: 'h', kind: cleDeFixture('k'), jet: 'incantation', actorId: 'H1' })).toThrow(/pendingCast/);
-    expect(banc.getState().pendingCascade).toBeNull();
   });
 
   it('`pushChoice` ne peut pas produire un choix de GROUPE (le mint ne pose que le porteur)', () => {

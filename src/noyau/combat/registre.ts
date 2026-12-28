@@ -36,7 +36,6 @@ import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
 import { ouvrirLInvocation, purgeExpiredSummons } from '../summonFlow';
 import { payerLaCharge, payerLUsage } from '../consumableFlow';
 import { deDesVents, documentDesVents } from '../../data/schemas/catalogue/vents-tourbillonnants';
-import { windsModFromRoll } from '../../engine/windsOfMagic';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { critiqueDie } from '../../data/schemas/catalogue/criticals';
 import { surmenageEncouru } from '../../engine/surmenage';
@@ -185,7 +184,7 @@ import { immuniseALaPeurDe, journaliserPsy, resolveCombatPsychRow, psychRowMeta 
 import { perdreToutLElan, applyAuContact } from './tourPilote';
 import { glisseDeLaMain, confierLaSuiteDeLEtape, ouvrirLaSerieSubie, sortirDeLaSerieSubie } from './attaque';
 import { manquerLActeHostile } from './protection';
-import { castSpell, rendreLaTouche, etapeDeDissipation } from './incantation';
+import { castSpell, rendreLaTouche, etapeDeDissipation, poserLIncantationRetenue } from './incantation';
 import { jouerLaManoeuvre, annulationDeMaladresse } from './passive';
 import { jouerLeSouffle, checkBattleOver, completeFlee, cloreLaReprise } from './finDeCombat';
 import { SUITES_DE_LA_LANGUE, jouerLaSuiteDeLaLangue, poursuivreLesFrappes, acheverLaTraction, jouerLApresToucheDeManoeuvre } from './gratuites';
@@ -218,6 +217,7 @@ import {
 } from './imparfaite';
 import { conclureLInscription } from './lancer';
 import type { CibleDeLaSerie } from './attaque';
+import { reglerLIncantation } from '../etapeDIncantation';
 
 /**
  * APPLIER d'une étape de la grappe d'une Maladresse ou d'une CASSE D'ARME (#1508 T3b-4) : le dé est tombé (lancé ou POSÉ),
@@ -349,7 +349,7 @@ export const TABLES = {
       const cle = step.meta?.optionDuSort;
       const { result } = step;
       if (!cle || !estJete(result)) return;
-      set((s) => (s.pendingCast ? { pendingCast: { ...s.pendingCast, epreuvesDesOptions: { ...s.pendingCast.epreuvesDesOptions, [cle]: result.success } } } : {}));
+      reglerLIncantation(set, (pc) => ({ epreuvesDesOptions: { ...pc.epreuvesDesOptions, [cle]: result.success } }));
       return { applique: [] };
     },
     // Un dé d'un Sort (`pousserLeDeDuSort`) : l'incantation figée le retient, le lancer garanti reprend. VDM 05 l.302 ; HEPG 42 l.163
@@ -359,7 +359,7 @@ export const TABLES = {
       if (de === undefined || cle === undefined) return;
       const lancer = step.meta?.sortGaranti;
       if (!lancer) {
-        set((s) => (s.pendingCast ? { pendingCast: { ...s.pendingCast, desDuSort: { ...s.pendingCast.desDuSort, [cle]: de } } } : {}));
+        reglerLIncantation(set, (pc) => ({ desDuSort: { ...pc.desDuSort, [cle]: de } }));
         return { applique: [] };
       }
       const caster = garanti(porteurParId(get(), lancer.casterId), step.id, 'lanceur du Sort garanti');
@@ -457,7 +457,7 @@ export const TABLES = {
       const intentionId = step.meta?.intentionId;
       const sort = step.meta?.sortRetenu;
       if (sort?.enZone) {
-        set((s) => (s.pendingCast ? { pendingCast: { ...s.pendingCast, gardes: { ...s.pendingCast.gardes, [cible.id]: success } } } : {}));
+        reglerLIncantation(set, (pc) => ({ gardes: { ...pc.gardes, [cible.id]: success } }));
         return { applique };
       }
       const opts = { confirm: true, skipMountChoice: true, wardCleared: true, ...(typeof intentionId === 'string' ? { intentionId } : {}) };
@@ -951,9 +951,7 @@ export const TABLES = {
       };
     }),
     ventsDuLancement: (get, set, step) => {
-      const pc = get().pendingCast;
-      const roll = step.table?.result?.roll;
-      if (pc && roll != null) set({ pendingCast: { ...pc, vents: { roll, mod: windsModFromRoll(roll, get().catalogue) } } });
+      poserLIncantationRetenue(get, set, step, garanti(step.table?.result, step.id, 'Vents tirés').roll);
       return undefined;
     },
     /**

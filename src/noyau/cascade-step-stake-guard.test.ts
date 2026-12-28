@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { stripLiterals } from './cascade-step-difficulty-guard.test';
 import { entreeDe, readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
-import { PENDING_BY_JET } from './slotsDeJet';
 import { cibleEtendueSchema } from '../data/schemas/grammaire/valeurs/plages';
 import { porteeDeGarde } from '../../scripts/guards/lib/couches.mjs';
 
@@ -96,34 +95,6 @@ function hasTopLevelKey(lit: string, name: string): boolean {
 /** Ce qui dit COMMENT un descripteur se lance : sa difficulté (fixe ou dynamique), son OPPOSITION, ou la
  *  cible d'un Test ÉTENDU, qui n'a pas de difficulté en porteur (`cibleEtendueSchema`, LDB 12 l.174). */
 export const COMMENT_IL_SE_LANCE = ['difficulty', 'difficultyBy', 'opposed', ...Object.keys(cibleEtendueSchema.shape)];
-
-/** Le `jet` dont le littéral en `start` porte la DONNÉE : celui-ci est la valeur d'une propriété nommée
- *  par un slot porteur d'étape (`pendingCast: {…}`, table `PENDING_BY_JET` de `slotsDeJet.ts`). */
-const JET_DU_PORTEUR = new Map<string, string>(Object.entries(PENDING_BY_JET).flatMap(([jet, slot]) => (slot ? [[slot, jet]] : [])));
-function jetDuPorteur(s: string, start: number): string | undefined {
-  const m = /[{,]\s*([A-Za-z_$][\w$]*)\s*:\s*$/.exec(s.slice(Math.max(0, start - 200), start));
-  return m ? JET_DU_PORTEUR.get(m[1]) : undefined;
-}
-
-/** La 1ʳᵉ étape hôte de `jet` montée APRÈS `from` (`hostStep(get, { …, jet: '<jet>' })`) porte-t-elle un
- *  enjeu ? Le slot se pose AVANT son étape : `hostStep` refuse une étape dont le slot est vide. */
-function hoteAvecEnjeu(src: string, s: string, from: number, jet: string): boolean {
-  for (const m of s.slice(from).matchAll(/\bhostStep\s*\(/g)) {
-    const o = s.indexOf('{', from + m.index! + m[0].length);
-    if (o < 0) return false;
-    let depth = 0;
-    let c = -1;
-    for (let j = o + 1; j < s.length; j++) {
-      if (s[j] === '{') depth++;
-      else if (s[j] === '}') { if (depth === 0) { c = j; break; } depth--; }
-    }
-    if (c < 0) return false;
-    // La valeur du `jet` est une chaîne, que `stripLiterals` blanchit : lue sur la source ORIGINALE.
-    if (!new RegExp(`\\bjet\\s*:\\s*'${jet}'`).test(src.slice(o, c))) continue;
-    return /\bstake\s*(?:[,:]|$)/.test(s.slice(o, c));
-  }
-  return false;
-}
 
 /** Une RANGÉE de bande (`BatchParticipant` : son `result` et son `interactive`, qu'aucun descripteur de
  *  jet ne porte) est la DONNÉE d'une étape `bandStep`, qui porte l'enjeu (`BandSpec.stake`,
@@ -293,11 +264,8 @@ export function flowTestsWithoutStake(src: string): number[] {
  * (`medic.surgery`, dont `useSurgeryJetProps` lit l'enjeu). Toutes produisent un jet, aucune n'était
  * mesurée.
  *
- * PORTEUR D'ÉTAPE : le littéral posé dans un slot de `PENDING_BY_JET` (`pendingCast: {…}`) est la
- * DONNÉE d'une étape hôte, pas la forme qui lance : `CascadeModal` lit l'enjeu sur l'étape
- * (`cur.stake`). L'enjeu se demande donc à l'étape hôte de ce `jet` montée après lui, et un littéral
- * de porteur sans elle, ou dont l'étape n'en porte aucun, reste rouge. De même une RANGÉE de bande
- * (`estRangeeDeBande`) est la donnée d'un `bandStep` : l'enjeu se demande aux bandes du fichier.
+ * Une RANGÉE de bande (`estRangeeDeBande`) est la donnée d'un `bandStep`, pas la forme qui lance : l'enjeu se demande aux
+ * bandes du fichier.
  *
  * Le discriminant est donc la FORME du DESCRIPTEUR, pas la fonction qui le reçoit : un littéral qui
  * nomme CE QU'ON TESTE (`skill` / `characteristic`) ET COMMENT (`COMMENT_IL_SE_LANCE` : difficulté fixe,
@@ -337,8 +305,6 @@ export function literalTestsWithoutStake(src: string): number[] {
     if (!COMMENT_IL_SE_LANCE.some((k) => hasTopLevelKey(lit, k))) continue;
     if (/\bstake\s*(?:[,:]|$)/.test(lit)) continue;
     if (estRangeeDeBande(lit) && bandesAvecEnjeu(s)) continue;
-    const jet = jetDuPorteur(s, start);
-    if (jet && hoteAvecEnjeu(src, s, end, jet)) continue;
     lines.push(src.slice(0, start).split('\n').length);
   }
   return lines;
@@ -462,26 +428,6 @@ describe('une étape de cascade qui LANCE dit son ENJEU (#1117)', () => {
     expect(literalTestsWithoutStake(directAvec)).toHaveLength(0);
     expect(literalTestsWithoutStake(dynamique), 'la difficulté DYNAMIQUE compte autant que la fixe').toHaveLength(1);
     expect(literalTestsWithoutStake(pasUnTest)).toHaveLength(0);
-  });
-
-  it('PORTEUR D’ÉTAPE (4ᵉ forme) : l’enjeu se demande à l’étape hôte de son `jet`, jamais effacé', () => {
-    const porteurs = Object.entries(PENDING_BY_JET).map(([jet, slot]) => ({ jet, slot }));
-    expect(porteurs.length).toBeGreaterThan(0);
-    // Un porteur à difficulté, et un porteur SANS : la cible d'un Test étendu, lue au SCHÉMA et non à la
-    // garde, pour que la retirer de `COMMENT_IL_SE_LANCE` rende ce cas rouge.
-    for (const { jet, slot } of porteurs) for (const comment of ['difficulty', ...Object.keys(cibleEtendueSchema.shape)]) {
-      const pose = `set({ ${slot}: { actorId: a.id, characteristic: 'force', ${comment}, roll: null } });`;
-      const hote = (j: string, enjeu: string) => `const e = hostStep(get, { id: 'x', kind: 'k', jet: '${j}', actorId: a.id${enjeu} });`;
-      const autre = `autre-que-${jet}`;
-      const cas = `${slot} (${comment})`;
-      expect(literalTestsWithoutStake(`${pose}\n${hote(jet, ', ...(f.stake ? { stake: f.stake } : {})')}`), `${cas} : l’étape porte l’enjeu`).toHaveLength(0);
-      expect(literalTestsWithoutStake(`${pose}\n${hote(jet, '')}`), `${cas} : étape hôte sans enjeu`).toHaveLength(1);
-      expect(literalTestsWithoutStake(pose), `${cas} : aucune étape hôte`).toHaveLength(1);
-      expect(literalTestsWithoutStake(`${hote(jet, ', stake')}\n${pose}`), `${cas} : étape montée AVANT le slot`).toHaveLength(1);
-      expect(literalTestsWithoutStake(`${pose}\n${hote(autre, ', stake')}`), `${cas} : étape d’un autre jet`).toHaveLength(1);
-    }
-    const horsPorteur = `set({ medic: { ...m, surgery: { kind: act, skill: h.skill, difficulty: 'intermediaire' } } });\nconst e = hostStep(get, { id: 'x', kind: 'k', jet: 'test', actorId: a.id, stake });`;
-    expect(literalTestsWithoutStake(horsPorteur), 'un slot hors `PENDING_BY_JET` est la forme lue par le joueur').toHaveLength(1);
   });
 
   it('RANGÉE DE BANDE (4ᵉ forme) : l’enjeu se demande à la bande qui la monte, jamais effacé', () => {

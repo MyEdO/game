@@ -2,7 +2,8 @@ import { garanti } from '../lib/garanti';
 import type { Banc } from './banc.testkit';
 import type { Jeu } from './etat';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
-import type { PendingCast } from './pendings/incantation';
+import type { IncantationEnCours } from './pendings/incantation';
+import { incantationPosee } from './incantation.testkit';
 
 /** L'étape au curseur où les cibles d'un Sort s'y opposent ; `undefined` : aucune. */
 export function oppositionEnCours({ pendingCascade: p }: Pick<Jeu, 'pendingCascade'>): CascadeStep | undefined {
@@ -18,7 +19,7 @@ export const rangeeOpposee = (s: Pick<Jeu, 'pendingCascade'>, id: string): Batch
 export const SORT_OPPOSE = 'fauche-demon';
 
 /** `lanceur` valide le `sort` opposé jeté sur `cible` au jet `result`, son Contre-sort passé : l'opposition s'ouvre. LDB 46 l.156 */
-export function validerLeSortOppose({ getState, setState }: Banc, lanceur: string, cible: string, result: PendingCast['result'], sort = SORT_OPPOSE): void {
-  setState({ pendingCast: { casterId: lanceur, targetId: cible, spellId: sort, missile: false, result, counterspellRouted: true } });
-  getState().jetValider('incantation');
+export function validerLeSortOppose({ getState, setState }: Banc, lanceur: string, cible: string, result: IncantationEnCours['result'], sort = SORT_OPPOSE): void {
+  setState({ ...incantationPosee({ casterId: lanceur, targetId: cible, spellId: sort, missile: false, result, counterspellRouted: true }) });
+  getState().jetValider('cascade');
 }

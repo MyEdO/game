@@ -20,6 +20,8 @@ import { chooseEnemyAction, decisionNotee } from './monde/ai';
 import { tientLeTour } from './monde/combatants';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { incantationEnCours } from './etapeDIncantation';
+import { jeterLIncantation } from './incantation.testkit';
 
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const objet = (id: string, champs: object) => ({
@@ -89,7 +91,7 @@ function tour({ H, E }: { H: Combatant; E: Combatant }) {
   const depart = { ...E.pos! };
   banc.setState({ utiliserLObjet: (uid, usage) => { usages.push(uid); utiliserLObjet(uid, usage); } });
   const fin = banc.subscribe((s, avant) => {
-    if (s.pendingCast && !avant.pendingCast && s.pendingCast.casterId === E.id) supports.push(s.pendingCast.support?.uid);
+    if (incantationEnCours(s)?.casterId === E.id && !incantationEnCours(avant)) supports.push(incantationEnCours(s)!.support?.uid);
   });
   try {
     jouerLeTourDeLIA(banc, H.id, E.id);
@@ -98,9 +100,9 @@ function tour({ H, E }: { H: Combatant; E: Combatant }) {
       draineCascade(g);
       banc.jusquA((s) => combatAdvanceBlocked(s) || !tientLeTour(s.battle, E.id));
     }
-    if (g().pendingCast) {
-      if (!g().pendingCast!.result) g().jetLancer('incantation');
-      g().jetValider('incantation');
+    if (incantationEnCours(g())) {
+      if (!incantationEnCours(g())!.result) jeterLIncantation(g());
+      g().jetValider('cascade');
     }
     draineCascade(g);
   } finally { fin(); banc.setState({ utiliserLObjet }); }

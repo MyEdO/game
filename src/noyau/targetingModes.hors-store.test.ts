@@ -24,6 +24,8 @@ import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import { selectedAttackOption } from './combatManeuvers';
 import type { ActiveEffect, Combatant, Weapon } from '../engine/types';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { incantationEnCours } from './etapeDIncantation';
+import { incantationPosee } from './incantation.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const TAILLES = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 2, monstrueuse: 3 };
@@ -98,7 +100,7 @@ function combat(over: Record<string, unknown> = {}) {
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, ...over,
   } as never;
-  banc.setState({ battle, screen: 'campaign', scene: arena(), gameTime: 12 * 60, lightLevel: 1, party: [hero, ally], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingCascade: null, pendingSiegeAim: null, refus: null });
+  banc.setState({ battle, screen: 'campaign', scene: arena(), gameTime: 12 * 60, lightLevel: 1, party: [hero, ally], pendingCleave: null, pendingDualStrike: null, pendingCascade: null, pendingSiegeAim: null, refus: null });
   return { hero, ally, e1, e2 };
 }
 
@@ -109,7 +111,7 @@ function cliqueSaCase(c: Combatant) {
 }
 
 describe('currentTargetingMode — aiguilleur unique', () => {
-  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingCascade: null, pendingSiegeAim: null }); });
+  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCascade: null, pendingSiegeAim: null }); });
 
   it('mode NEUTRE → attaque', () => {
     combat();
@@ -145,9 +147,9 @@ describe('currentTargetingMode — aiguilleur unique', () => {
     banc.setState({ pendingDualStrike: { attackerId: 'h1', offWeaponUid: 'x', jet: 1 } as never });
     expect(currentTargetingMode(banc.getState).id).toBe('deuxArmes');
   });
-  it('pendingCast.pickingTargets → mode Surincantation', () => {
+  it('incantation, ses cibles se désignent → mode Surincantation', () => {
     combat();
-    banc.setState({ pendingCast: { casterId: 'h1', targetId: 'e1', spellId: 'projectile-des-modes', missile: true, pickingTargets: true, result: { cast: true } } as never });
+    banc.setState({ ...incantationPosee({ casterId: 'h1', targetId: 'e1', spellId: 'projectile-des-modes', missile: true, pickingTargets: true, result: { cast: true } } as never) });
     expect(currentTargetingMode(banc.getState).id).toBe('surincantation');
   });
   it('pose de zone (pilonnage indirect) → mode placing-zone', () => {
@@ -158,7 +160,7 @@ describe('currentTargetingMode — aiguilleur unique', () => {
 });
 
 describe('candidates des modes à liste', () => {
-  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingCascade: null, pendingSiegeAim: null }); });
+  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCascade: null, pendingSiegeAim: null }); });
 
   it('soin : candidates = alliés que CE soigneur peut soigner (un allié blessé adjacent)', () => {
     const { hero, ally } = combat({ action: 'soins' });
@@ -181,7 +183,7 @@ describe('candidates des modes à liste', () => {
 
   it('surincantation : candidates = overcastTargetCandidates (autres ennemis en portée, hors la cible)', () => {
     const { hero } = combat();
-    banc.setState({ pendingCast: { casterId: 'h1', targetId: 'e1', spellId: 'projectile-des-modes', missile: true, pickingTargets: true, result: { cast: true } } as never });
+    banc.setState({ ...incantationPosee({ casterId: 'h1', targetId: 'e1', spellId: 'projectile-des-modes', missile: true, pickingTargets: true, result: { cast: true } } as never) });
     const mode = currentTargetingMode(banc.getState);
     const ids = mode.candidates!(banc.getState, hero).map((c) => c.id);
     expect(ids).toContain('e2'); // l'autre ennemi en portée
@@ -268,7 +270,7 @@ describe('réticule du Piétinement', () => {
 });
 
 describe('TILE_MODES — garde structurelle : aperçu non-vide sur une tuile valide (#198)', () => {
-  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingCascade: null, pendingSiegeAim: null }); });
+  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCascade: null, pendingSiegeAim: null }); });
 
   it('catalogue = teleport + push + placing-zone, chacun avec tileValidAt/commitTile/tilePreview', () => {
     expect(TILE_MODES.map((m) => m.id).sort()).toEqual(['poseDeLaZone', 'poussee', 'teleportation']);
@@ -322,7 +324,7 @@ describe('TILE_MODES — garde structurelle : aperçu non-vide sur une tuile val
  * routée par `placingZoneOf` comme le commit l'est déjà (`commitPlacedZone`).
  */
 describe('interlude `poseDeLaZone` — la sortie du registre MORD, par source', () => {
-  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingCascade: null, pendingSiegeAim: null }); });
+  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCascade: null, pendingSiegeAim: null }); });
 
   it('PILONNAGE : la sortie referme le placeur — le pending tombe et le mode avec lui', () => {
     combat({ selectedAttack: 'servir-mortier' });
@@ -336,11 +338,11 @@ describe('interlude `poseDeLaZone` — la sortie du registre MORD, par source', 
 
   it('SORT de zone : la MÊME sortie revient à la modale — le jet posé n’est pas perdu', () => {
     combat();
-    banc.setState({ pendingCast: { casterId: 'h1', spellId: 'projectile-des-modes', result: { cast: true }, zone: { placing: true } } as never });
+    banc.setState({ ...incantationPosee({ casterId: 'h1', spellId: 'projectile-des-modes', result: { cast: true }, zone: { placing: true } } as never) });
     expect(currentTargetingMode(banc.getState).id).toBe('poseDeLaZone');
     banc.jouerLaCase('retour-zone');
-    expect(banc.getState().pendingCast, 'le sort JETÉ survit : on revient à sa modale').not.toBeNull();
-    expect(banc.getState().pendingCast!.zone!.placing).toBe(false);
+    expect(incantationEnCours(banc.getState()), 'le sort JETÉ survit : on revient à sa modale').not.toBeNull();
+    expect(incantationEnCours(banc.getState())!.zone!.placing).toBe(false);
     expect(currentTargetingMode(banc.getState).id).not.toBe('poseDeLaZone');
   });
 });

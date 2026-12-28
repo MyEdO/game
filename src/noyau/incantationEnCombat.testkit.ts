@@ -7,7 +7,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineEtapes, type PoseDe } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { castCommitZone } from './combat/enchainement';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import type { BattleState } from './etat';
@@ -15,6 +15,8 @@ import type { CascadeStep } from './pendings/cascade';
 import { emptyScene } from './monde/scene';
 import { REGLAGE_DE_L_AXE } from './reglagesDuJet';
 import { sortDeTest } from './sortDeTest.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 export const feuilleDOps = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 export const enSequence = (...etapes: object[]) => ({ kind: 'sequence', etapes });
@@ -52,18 +54,18 @@ export function incanterEnCombat(
   const jeu = banc.getState;
   banc.setState((e) => ({ battle: { ...e.battle!, acted: false } }));
   jeu().incanterLeSort('lanceur', s.id);
-  if (!jeu().pendingCast) cliquerSurLeCombattant(jeu, vise, { confirm: true });
-  jeu().jetLancer('incantation');
-  jeu().jetImposerLeResultat('incantation', de);
-  if (options.length) jeu().jetRegler('incantation', 'optionsDeSurincantation', options.map((o) => `spells:${s.id}:${o}`));
-  if (paliers) jeu().jetRegler('incantation', REGLAGE_DE_L_AXE.option, paliers);
+  if (!incantationEnCours(jeu())) cliquerSurLeCombattant(jeu, vise, { confirm: true });
+  jeterLIncantation(jeu());
+  jeu().jetImposerLeResultat('cascade', de, idDeLIncantation(jeu()));
+  if (options.length) jeu().jetRegler('cascade', 'optionsDeSurincantation', options.map((o) => `spells:${s.id}:${o}`), idDeLIncantation(jeu()));
+  if (paliers) jeu().jetRegler('cascade', REGLAGE_DE_L_AXE.option, paliers, idDeLIncantation(jeu()));
   const pose = jeu().battle!.combatants.find((c) => c.id === vise)!.pos!;
   const vues: CascadeStep[] = [];
-  for (let i = 0; i < 4 && jeu().pendingCast; i++) {
+  for (let i = 0; i < 4 && incantationEnCours(jeu()); i++) {
     if (s.target?.kind === 'area') castCommitZone(jeu, banc.setState, pose);
-    if (jeu().pendingCast && !jeu().pendingCast!.zone?.placing) jeu().jetValider('incantation');
+    if (incantationEnCours(jeu()) && !incantationEnCours(jeu())!.zone?.placing) avanceEtapeCascade(jeu, poser, choisir);
     const enCours = () => { const p = jeu().pendingCascade; return p?.participants[p.cursor]?.kind; };
-    for (let n = 0; n < 40 && enCours() !== undefined && enCours() !== jusqua && !(enCours() === 'incantation' && jeu().pendingCast); n++) vues.push(...draineEtapes(jeu, 1, poser, choisir));
+    for (let n = 0; n < 40 && enCours() !== undefined && enCours() !== jusqua && !(enCours() === 'incantation' && incantationEnCours(jeu())); n++) vues.push(...draineEtapes(jeu, 1, poser, choisir));
   }
   return jusqua === undefined ? [...vues, ...draineEtapes(jeu, 40, poser, choisir)] : vues;
 }

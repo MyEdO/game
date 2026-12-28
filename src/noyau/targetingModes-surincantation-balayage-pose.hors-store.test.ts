@@ -12,6 +12,7 @@ import { emptyScene } from './monde/scene';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 const CAT = catalogueDeTest({
   ...LIVRE_DE_SCENE,
@@ -50,14 +51,14 @@ function combat() {
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as never;
-  banc.setState({ battle, mode: 'battle', scene: arene(), gameTime: 12 * 60, lightLevel: 1, party: [hero, ally], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingCascade: null, pendingSiegeAim: null, refus: null });
+  banc.setState({ battle, mode: 'battle', scene: arene(), gameTime: 12 * 60, lightLevel: 1, party: [hero, ally], pendingCleave: null, pendingDualStrike: null, pendingCascade: null, pendingSiegeAim: null, refus: null });
   return { hero, ally, e1, e2, e3 };
 }
 
 describe('Surincantation +Cible — LDB 47 l.28', () => {
   it('le réticule n’accroche que les cibles supplémentaires éligibles, jamais la cible principale ni un allié', () => {
     const { hero, ally, e1, e2 } = combat();
-    banc.setState({ pendingCast: { casterId: 'h1', targetId: 'e1', spellId: 'projectile-du-balayage', missile: true, pickingTargets: true, result: { cast: true } } as never });
+    banc.setState({ ...incantationPosee({ casterId: 'h1', targetId: 'e1', spellId: 'projectile-du-balayage', missile: true, pickingTargets: true, result: { cast: true } } as never) });
     const mode = currentTargetingMode(banc.getState);
     expect(mode.id).toBe('surincantation');
     const eligibles = mode.candidates!(banc.getState, hero).map((c) => c.id);

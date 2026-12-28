@@ -9,9 +9,11 @@ import { campGain } from './combat/advantagePool';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { composerLeJeu } from '../hote/catalogue';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const SORT = 'embrasser-son-destin';
-const CHOIX = 'jetRegler@incantation#choixDeCibles';
+const CHOIX = 'jetRegler@cascade#choixDeCibles';
 
 function ouvrirLeCombat() {
   const lanceur = combattantDeTest({
@@ -48,11 +50,11 @@ function ouvrirLeCombat() {
 
 const gesteOffert = (banc: Banc, cle: string) => fenetreADessiner(banc.getState())?.gestes.find((geste) => geste.cle === cle);
 
-function jeterLIncantation(banc: Banc): void {
+function incanterAu13(banc: Banc): void {
   const { getState: jeu } = banc;
-  jeu().jetLancer('incantation');
-  jeu().jetImposerLeResultat('incantation', 13);
-  expect(jeu().pendingCast?.result?.cast).toBe(true);
+  jeterLIncantation(jeu());
+  jeu().jetImposerLeResultat('cascade', 13, idDeLIncantation(jeu()));
+  expect(incantationEnCours(jeu())?.result?.cast).toBe(true);
 }
 
 function resoudreLeCalme(banc: Banc, cible: Combatant, de: number, success: boolean): void {
@@ -79,12 +81,12 @@ function lancerSurLesEnnemis(combat: ReturnType<typeof ouvrirLeCombat>): void {
       { valeur: 'ennemis', libelle: 'Ennemis', refus: null },
     ],
   });
-  jeu().jetRegler('incantation', 'choixDeCibles', 'ennemis');
-  jeterLIncantation(banc);
+  jeu().jetRegler('cascade', 'choixDeCibles', 'ennemis', idDeLIncantation(jeu()));
+  incanterAu13(banc);
   expect(gesteOffert(banc, CHOIX)?.ouvert).toBe(false);
-  jeu().jetRegler('incantation', 'choixDeCibles', 'allies');
-  expect(jeu().pendingCast?.choixDeCibles).toBe('ennemis');
-  jeu().jetValider('incantation');
+  jeu().jetRegler('cascade', 'choixDeCibles', 'allies', idDeLIncantation(jeu()));
+  expect(incantationEnCours(jeu())?.choixDeCibles).toBe('ennemis');
+  jeu().jetValider('cascade');
 
   expect(jeu().pendingCascade?.participants.filter((etape) => etape.kind === 'testDeclenche').map((etape) => etape.actorId))
     .toEqual([rate.id, reussit.id]);
@@ -178,11 +180,11 @@ describe('Embrasser son destin (VDM 09 l.342-354)', () => {
     const jeu = banc.getState;
     jeu().incanterLeSort(lanceur.id, SORT);
     expect(gesteOffert(banc, CHOIX)).toMatchObject({ ouvert: true });
-    jeu().jetRegler('incantation', 'choixDeCibles', 'allies');
-    jeterLIncantation(banc);
-    jeu().jetValider('incantation');
+    jeu().jetRegler('cascade', 'choixDeCibles', 'allies', idDeLIncantation(jeu()));
+    incanterAu13(banc);
+    jeu().jetValider('cascade');
 
-    expect(jeu().pendingCast).toBeNull();
+    expect(incantationEnCours(jeu())).toBeNull();
     expect(jeu().pendingCascade).toBeNull();
     expect(effetDeFuite(banc, rate)).toBeUndefined();
     expect(effetDeFuite(banc, reussit)).toBeUndefined();

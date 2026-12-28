@@ -47,6 +47,7 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { texteAuJournal } from '../hote/journal';
 import { PASSE } from './laissezPasser.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 type Coeur = '4e' | '5e';
 const COEURS: Coeur[] = ['4e', '5e'];
@@ -212,7 +213,7 @@ describe('Morr', () => {
   });
   it('Seuil du Portail : 8 mètres, fermés au mort-vivant Fabriqué, tenus à un Test par les autres morts-vivants, ouverts aux vivants', () => {
     const b = ouvrir('4e', [mage(), pion('mv', 'ennemi', 14, traits('mort-vivant')), pion('fab', 'ennemi', 15, traits('mort-vivant', 'fabrique')), pion('v', 'ennemi', 16)]);
-    b.setState({ battle: { ...b.getState().battle!, action: 'incantation', selectedSpellId: 'seuil-du-portail' }, pendingCast: { casterId: 'mage', targetId: 'mage', spellId: 'seuil-du-portail', missile: false, result: jet(0), zone: { center: null, placing: true } } as never });
+    b.setState({ battle: { ...b.getState().battle!, action: 'incantation', selectedSpellId: 'seuil-du-portail' }, ...incantationPosee({ casterId: 'mage', targetId: 'mage', spellId: 'seuil-du-portail', missile: false, result: jet(0), zone: { center: null, placing: true } } as never) });
     castCommitZone(b.getState, b.setState, { x: 6, y: 5 });
     const zones = b.getState().battle!.zones!;
     expect(zones.map((z) => z.tiles.length)).toEqual([8, 8]);

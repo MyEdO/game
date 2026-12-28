@@ -27,6 +27,7 @@ import { ciblePsy } from '../engine/psych/ciblage';
 import { draineEtapes } from './cascade.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { jouerLaDefense } from './defenseReactive.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -220,7 +221,7 @@ describe('Frénésie IA — entrée par le geste du joueur, puis le tour continu
     deDeCombat(1);
     jouerLeTourDeLIA(banc, H.id, E.id);
     expect(isFrenzied(reluDans(g, E))).toBe(false);
-    expect(g().pendingCast?.casterId, 'il lance son sort').toBe(E.id);
+    expect(incantationEnCours(g())?.casterId, 'il lance son sort').toBe(E.id);
   });
 });
 

@@ -31,6 +31,8 @@ import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { oppositionEnCours } from './oppositionAuSort.testkit';
+import { incantationEnCours } from './etapeDIncantation';
+import { incantationPosee, jeterLIncantation } from './incantation.testkit';
 
 const FLECHE = sortDeTest('fleche-d-ombre-7464', { label: 'Flèche d’ombre', cn: 0, range: { kind: 'distance', value: 40, unit: 'm' },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' }, value: 1 }] } } });
@@ -316,9 +318,9 @@ describe('le Sort gêné par une rune', () => {
   const incanter = (sort: string, items: ItemInstance[]) => {
     const mage = corps('e', 4, [], { spells: [sort], skills: [{ id: 'langue', spec: 'magick', advances: 10 }] as Combatant['skills'] });
     const banc = auCombat([mage, corps('h', 0, items)], 11);
-    banc.setState({ pendingCast: { casterId: 'e', targetId: 'h', spellId: sort, missile: false, result: null } });
-    banc.getState().jetLancer('incantation');
-    const { target, sl } = banc.getState().pendingCast!.result!;
+    banc.setState({ ...incantationPosee({ casterId: 'e', targetId: 'h', spellId: sort, missile: false, result: null }) });
+    jeterLIncantation(banc.getState());
+    const { target, sl } = incantationEnCours(banc.getState())!.result!;
     return { target: target!, sl: Number(sl) };
   };
   it('Garde : −10 par rune au Test d’Incantation d’un Sort nuisible qui vise le porteur, non d’un bienfait (DPG 34 l.231)', () => {
@@ -336,7 +338,7 @@ describe('le Sort gêné par une rune', () => {
     const poser = (runes: string[], sl: number) => {
       const mage = corps('e', 8, [], { spells: [NUEE.id] });
       const banc = auCombat([mage, corps('h', 0, [grave('epee', runes)]), corps('h2', 1, [])]);
-      banc.setState({ pendingCast: { casterId: 'e', targetId: 'e', spellId: NUEE.id, missile: false, zone: { center: null, placing: true }, result: { cast: true, roll: 11, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false } } as never });
+      banc.setState({ ...incantationPosee({ casterId: 'e', targetId: 'e', spellId: NUEE.id, missile: false, zone: { center: null, placing: true }, result: { cast: true, roll: 11, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false } } as never) });
       castCommitZone(banc.getState, banc.setState, { x: 0, y: 0 });
       draineCascade(banc.getState, 30, () => 5);
       return enJeu(banc, 'h2').conditions.some((c) => c.id === 'a-terre');
@@ -347,8 +349,8 @@ describe('le Sort gêné par une rune', () => {
     const valider = (sort: string, runes: string[], sl: number) => {
       const mage = corps('e', 8, [], { spells: [sort] });
       const banc = auCombat([mage, corps('h', 0, [grave('epee', runes)]), corps('h2', 1, [])]);
-      banc.setState({ pendingCast: { casterId: 'e', targetId: 'h2', extraTargetIds: ['h'], spellId: sort, missile: false, result: { cast: true, roll: 11, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false } } as never });
-      banc.getState().jetValider('incantation');
+      banc.setState({ ...incantationPosee({ casterId: 'e', targetId: 'h2', extraTargetIds: ['h'], spellId: sort, missile: false, result: { cast: true, roll: 11, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false } } as never) });
+      banc.getState().jetValider('cascade');
       const oppose = !!oppositionEnCours(banc.getState());
       if (!oppose) draineCascade(banc.getState, 30, () => 5);
       return oppose || enJeu(banc, 'h2').conditions.some((c) => c.id === 'a-terre');

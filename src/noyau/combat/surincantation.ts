@@ -1,5 +1,5 @@
 import { maxBy } from '../../engine/pick';
-import type { PendingCast } from '../pendings/incantation';
+import type { IncantationEnCours } from '../pendings/incantation';
 import type { SortJoue, SupportDuSort } from '../pendings/coup';
 import type { Combatant } from '../../engine/types';
 import { isMagicMissile, coutDuPasDeSurincantation, portDeLaForme, reprouve } from '../../engine/magic';
@@ -29,7 +29,7 @@ import { lierLesDesDuSort } from './lancer';
 
 /** Axes de Surincantation OUVERTS au lancement `pc` : ceux de CE sort (`overcastAxesFor`), tant que
  *  le gabarit de zone n'est pas posé (`LDB 47 l.15`, `l.28`), aucun pour un Sort lu au grimoire (`CRB 070 l.123`). Lu par la modale et les réglages `incantation.surincantation…`. */
-export function castOvercastAxes(pc: Pick<PendingCast, 'zone' | 'support'>, spell: OvercastSpell & SpellLike, cat: Catalogue = catalogueDuProcessus()): OvercastAxis[] {
+export function castOvercastAxes(pc: Pick<IncantationEnCours, 'zone' | 'support'>, spell: OvercastSpell & SpellLike, cat: Catalogue = catalogueDuProcessus()): OvercastAxis[] {
   return surincantationFermee(pc, cat) ? [] : overcastAxesFor(spell, isMagicMissile(spell), cat);
 }
 
@@ -38,13 +38,13 @@ const luAuGrimoire = (support: SupportDuSort | undefined): boolean => !!support 
 
 /** Le lancement `pc` ne se surincante-t-il plus : gabarit de zone posé (`LDB 47 l.15`, `l.28`), ou lecture au grimoire quand
  *  la règle l'interdit (`CRB 070 l.123`) ? */
-export const surincantationFermee = (pc: Pick<PendingCast, 'zone' | 'support'>, cat: Catalogue): boolean =>
+export const surincantationFermee = (pc: Pick<IncantationEnCours, 'zone' | 'support'>, cat: Catalogue): boolean =>
   !!pc.zone?.center || (!!luAuGrimoire(pc.support) && !politiqueDIncantation('grimoireSurincante', cat));
 
 /** Un geste a changé le budget de Surincantation après une allocation (effet d'Incantation Critique,
  *  jet relancé ou choisi, Contre-sort) : l'allocation retombe à zéro, options comprises, avec ce qui en dérive (cibles
  *  supplémentaires, jets au Tableau ; la forme de la ZdE suit, dérivée de l'allocation). Décision #3059. */
-export function overcastReset(): Partial<PendingCast> {
+export function overcastReset(): Partial<IncantationEnCours> {
   return { overcast: undefined, optionsDeSurincantation: undefined, extraTargetIds: undefined, chosenTableRolls: undefined };
 }
 
@@ -61,7 +61,7 @@ export const optionsEnTrop = (prises: readonly OptionDuLancement[], effects: Flo
   (prises.filter((o) => o.remplace).length > 1 ? 'remplace' : poseEnDouble(effects, propres));
 
 /** Les DR que l'incantation `pc` de `lanceur` dépense en Surincantation : pas des axes, échelle et options prises. HEPG 39 l.13 */
-export const drDeSurincantation = (lanceur: Combatant, pc: Pick<PendingCast, 'overcast' | 'optionsDeSurincantation'>, spell: SpellData, cat: Catalogue): number =>
+export const drDeSurincantation = (lanceur: Combatant, pc: Pick<IncantationEnCours, 'overcast' | 'optionsDeSurincantation'>, spell: SpellData, cat: Catalogue): number =>
   -drRestantsDeSurincantation(coutDuPasDeSurincantation(lanceur, spell, cat), 0, pc.overcast ?? {}, optionsPrises(optionsDuLancement(lanceur, spell, cat), pc.optionsDeSurincantation));
 
 /** La forme que le moteur retient pour le lanceur qu'il conduit : hors celles que son dieu réprouve tant qu'il lui en reste
@@ -80,7 +80,7 @@ export function formeDuMoteur(caster: Combatant, spell: SpellData, cat: Catalogu
  *  LDB 47 l.15-17 ; HEPG 42 l.35), le cap de ses poussées au
  *  choix (`directionDePoussee`, à l'opposé du lanceur par défaut ; VDM 06 l.427), le Domaine de l'objet que lie son Rituel
  *  (`RituelEnCours.domaine` ; VDM 12 l.48), le familier qu'il crée (`RituelEnCours.familier` ; VDM 02 l.507-533). */
-export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<PendingCast, 'effetAuChoix' | 'directionDePoussee' | 'rituel'> = {}, options: readonly (OptionDuLancement & { dAbord?: SpellData['effects'] })[] = []): S & AuxValeursInitiales {
+export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<IncantationEnCours, 'effetAuChoix' | 'directionDePoussee' | 'rituel'> = {}, options: readonly (OptionDuLancement & { dAbord?: SpellData['effects'] })[] = []): S & AuxValeursInitiales {
   const e = spell.effects;
   type Effets = NonNullable<SpellData['effects']>;
   const auLancement = choixDuLancement(e);
@@ -117,12 +117,12 @@ export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<Pendin
   };
 }
 
-/** Sort effectif d'un pendingCast : au Domaine où `lanceur` le lance (`domaine`, `domaineDuLancement`), sous les choix de `lanceur` (`choixDuLanceur`), les options de Surincantation prises dans
+/** Sort effectif d'une incantation : au Domaine où `lanceur` le lance (`domaine`, `domaineDuLancement`), sous les choix de `lanceur` (`choixDuLanceur`), les options de Surincantation prises dans
  *  son offre (`optionsDuLancement`) comprises, NI d'une lecture au grimoire (`niDuGrimoire` ; LDB 47 l.21 ; `VDM 12 l.647`,
  *  `VDM 02 l.369` ; `CRB 070 l.123`), NI réduit compris (`VDM 02 l.398`), lu sur
  *  son parchemin (ADE II 04 l.420), sans cible ni effet quand il s'inscrit sur un écrit (VDM 12 l.79). */
 export function effectiveSpellOf(
-  pc: Pick<PendingCast, 'spellId' | 'support' | 'domaine' | 'effetAuChoix' | 'directionDePoussee' | 'optionsDeSurincantation' | 'formeChoisie' | 'rituel' | 'desDuSort' | 'epreuvesDesOptions'>, lanceur: Combatant | undefined, cat: Catalogue = catalogueDuProcessus(),
+  pc: Pick<IncantationEnCours, 'spellId' | 'support' | 'domaine' | 'effetAuChoix' | 'directionDePoussee' | 'optionsDeSurincantation' | 'formeChoisie' | 'rituel' | 'desDuSort' | 'epreuvesDesOptions'>, lanceur: Combatant | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): SortJoue | undefined {
   const imprime = entreeDe('spells', pc.spellId, cat);
   if (!imprime) return imprime;
@@ -145,7 +145,7 @@ const sousSonEpreuve = (o: OptionDuLancement, reussie: boolean | undefined): Opt
   : reussie ? { ...o, sort: { ...o.sort, ...o.epreuve.sort }, dAbord: o.epreuve.effects } : { ...o, dAbord: o.epreuve.echec });
 
 /** La première option prise par l'incantation `pc` dont le Test reste à jeter. HEPG 42 l.95, l.247 */
-export function epreuveDue(pc: PendingCast, caster: Combatant, cat: Catalogue): OptionDuLancement | undefined {
+export function epreuveDue(pc: IncantationEnCours, caster: Combatant, cat: Catalogue): OptionDuLancement | undefined {
   const sort = pc.optionsDeSurincantation?.length ? effectiveSpellOf({ spellId: pc.spellId, domaine: pc.domaine }, caster, cat) : undefined;
   return sort && optionsPrises(optionsDuLancement(caster, sort, cat, pc.formeChoisie), pc.optionsDeSurincantation).find((o) => o.epreuve && pc.epreuvesDesOptions?.[o.cle] === undefined);
 }

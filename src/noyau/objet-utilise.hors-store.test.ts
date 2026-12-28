@@ -17,6 +17,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult, applyMiscast } from './combat/enchainement';
 import type { BattleState } from './etat';
 import { PASSE } from './laissezPasser.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const OUTIL = 'talisman-de-test';
 const outil = {
@@ -150,14 +152,14 @@ describe('un pouvoir à recharge qui se dépense hors du sac', () => {
   it('les Blessures contre des DR : le Test attend derrière l’incantation, qui va à son terme', () => {
     enScene(lanceur());
     banc.getState().incanterLeSort('h', SORT, 'h');
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetImposerLeResultat('incantation', 81);
-    banc.getState().jetRegler('incantation', 'blessuresContreDR', 3);
+    jeterLIncantation(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', 81, idDeLIncantation(banc.getState()));
+    banc.getState().jetRegler('cascade', 'blessuresContreDR', 3, idDeLIncantation(banc.getState()));
     expect(enAttente()).toEqual(['incantation', 'testDeclenche']);
-    expect(banc.getState().pendingCast!.result!.cast).toBe(true);
-    banc.getState().jetValider('incantation');
+    expect(incantationEnCours(banc.getState())!.result!.cast).toBe(true);
+    banc.getState().jetValider('cascade');
     jouerA(96);
-    expect([banc.getState().pendingCast, hasCondition(acteur('h'), COND.extenue)]).toEqual([null, true]);
+    expect([incantationEnCours(banc.getState()), hasCondition(acteur('h'), COND.extenue)]).toEqual([null, true]);
   });
 });
 

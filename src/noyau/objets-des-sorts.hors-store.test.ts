@@ -33,6 +33,7 @@ import { spellIsOffensive } from '../engine/polariteDesOps';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 const surLaCible = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } }) as SpellData['effects'];
 const auContact = (nom: string, champs: object) => sortDeTest(nom, { range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, ...champs } as Partial<SpellData>);
@@ -77,8 +78,8 @@ const lancer = (banc: Banc, cible: string, s: { id: string }, dr = 0): void => {
 };
 /** `spell` validé par la porte de l'incantation : rend les options de l'étape de l'objet, dans leur ordre. */
 function optionsDeLObjet(banc: Banc, cible: string, s: { id: string }, dr = 0): string[] {
-  banc.setState({ pendingCast: { casterId: 'mage', targetId: cible, spellId: s.id, missile: false, result: jet({ sl: drFixe(dr) }) } });
-  banc.getState().jetValider('incantation');
+  banc.setState({ ...incantationPosee({ casterId: 'mage', targetId: cible, spellId: s.id, missile: false, result: jet({ sl: drFixe(dr) }) }) });
+  banc.getState().jetValider('cascade');
   const etape = banc.getState().pendingCascade?.participants.find((e) => e.kind === 'objetDuSort');
   expect(etape?.actorId, 'le choix revient au siège du lanceur').toBe('mage');
   return (etape?.options ?? []).map((o) => o.key);
@@ -95,8 +96,8 @@ describe('`cibleObjet` : le filtre des objets visés', () => {
   });
   it('`nombre: tous` les joue tous, sans choix à faire : DSLF 018 l.49', () => {
     const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'heros', 1, [objet('epee'), objet('eau'), objet('vin-bouteille')])]);
-    banc.setState({ pendingCast: { casterId: 'mage', targetId: 'a', spellId: TOUTES_LES_FEINTES.id, missile: false, result: jet() } });
-    banc.getState().jetValider('incantation');
+    banc.setState({ ...incantationPosee({ casterId: 'mage', targetId: 'a', spellId: TOUTES_LES_FEINTES.id, missile: false, result: jet() }) });
+    banc.getState().jetValider('cascade');
     expect(banc.getState().pendingCascade?.participants.some((e) => e.kind === 'objetDuSort') ?? false).toBe(false);
     draineCascade(banc.getState);
     expect(['epee', 'eau', 'vin-bouteille'].map((u) => item(banc, 'a', u)!.prixFeint?.facteur)).toEqual([2, undefined, 2]);

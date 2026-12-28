@@ -39,6 +39,8 @@ import { placerLeCouple } from './monde/spawn';
 import { structureIsDown, type Scene } from './monde/scene';
 import { auCombat, CAT, incanter, prendre, prendreLaForme, sort, valider } from './optionsDeSurincantation.testkit';
 import { jeuDeCritique, resolveCritique } from '../engine/critical';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 type Combat = ReturnType<typeof auCombat>;
 const finDuRound = ({ banc }: Combat) => runCombatHooks('onRoundEnd', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: () => {} });
@@ -78,7 +80,7 @@ describe('Déchirer l’Aethyr', () => {
     const combat = auCombat({ id: 'c', x: 8 }, { id: 'm', x: 9, plus: { traits: [{ id: 'mort-vivant' }] } as Partial<Combatant> });
     combat.qui('l').talents!.push({ talentId: 'magie-du-chaos', spec, times: 1 });
     incanter(combat, 'dechirer-l-aethyr', 'l', undefined, de);
-    if (option) combat.banc.getState().jetRegler('incantation', 'surincantationOption', option);
+    if (option) combat.banc.getState().jetRegler('cascade', 'surincantationOption', option, idDeLIncantation(combat.banc.getState()));
     if (de === undefined) poser(combat, 5);
     else valider(combat.banc);
     return combat;
@@ -145,7 +147,7 @@ describe('Malédiction du Destin', () => {
   const viser = ({ banc: { getState } }: Combat, cible = 'c') => {
     getState().incanterLeSort('l', 'malediction-du-destin');
     if (getState().battle!.selectedSpellId) cliquerSurLeCombattant(getState, cible, { confirm: true });
-    return !!getState().pendingCast;
+    return !!incantationEnCours(getState());
   };
   it.each([['4e', CAT], ['5e', catalogueDuJeu5e()]] as const)('au cœur %s, une seule par cible, et la cible est en Ligne de Vue', (_coeur, catalogue) => {
     const ouvrir = (scene = (s: Scene) => s) => {
@@ -171,8 +173,8 @@ describe('Malédiction du Destin', () => {
     setState({ battle: { ...getState().battle!, acted: false } });
     combat.qui('l').focus = { spell: 'malediction-du-destin', dr: sort('malediction-du-destin').cn! } as Combatant['focus'];
     expect([viser(combat, 'c'), maudits(), viser(combat, 'd')]).toEqual([false, [1, 0], true]);
-    getState().jetLancer('incantation');
-    getState().jetImposerLeResultat('incantation', 13);
+    jeterLIncantation(getState());
+    getState().jetImposerLeResultat('cascade', 13, idDeLIncantation(getState()));
     valider(combat.banc);
     expect(maudits()).toEqual([1, 1]);
   });
@@ -305,7 +307,7 @@ describe('Appel fissurant', () => {
     incanter(combat, 'appel-fissurant');
     if (options.length) prendre(combat.banc, 'appel-fissurant', ...options);
     poser(combat, 4);
-    expect(combat.banc.getState().pendingCast, 'la fissure s’ouvre').toBeNull();
+    expect(incantationEnCours(combat.banc.getState()), 'la fissure s’ouvre').toBeNull();
     return walls.map((w) => structureIsDown(combat.banc.getState().scene!, w));
   };
   it('à 2 mètres, les murs qu’elle franchit s’effondrent ; ceux qu’elle ne franchit pas tiennent', () => {

@@ -12,6 +12,7 @@ import { emptyScene, type Scene } from './monde/scene';
 import type { MapRouteTrace, WorldMap } from './worldMap';
 import { magieDuLieu } from './magieDuLieu';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
+import { incantationEnCours } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -66,7 +67,7 @@ describe('magieDuLieu — l’état magique du lieu où se tient le groupe', () 
     draineCascade(get);
     expect([get().travelPlan?.interrupted, get().scene?.id]).toEqual([false, 'depart']);
     get().incanterLeSort(sorcier.id, 'arme-aethyrique');
-    expect(get().pendingCast?.casterId, 'l’Incantation s’ouvre en route').toBe(sorcier.id);
+    expect(incantationEnCours(get())?.casterId, 'l’Incantation s’ouvre en route').toBe(sorcier.id);
     expect(magieDuLieu(get(), LANCEUR)).toEqual({});
   });
 

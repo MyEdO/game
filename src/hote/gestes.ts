@@ -13,7 +13,7 @@ import {
   DESIGNATIONS,
   FERMETURES_DITES,
   REGLAGES_DE_L_ATTAQUE,
-  reglagesDuFlux,
+  REGLAGES_DE_L_INCANTATION,
   VERBE_DE_CHOIX,
   VERBE_DE_REGLAGE,
   argumentsPosesDuGeste,
@@ -37,7 +37,6 @@ import {
   fermeturesDeLaFenetre,
   libelleDeLaFenetre,
   libelleDeLaFermeture,
-  libelleDuJet,
   libelleDuLitteral,
   libelleDuGeste,
   libelleDuParametre,
@@ -96,7 +95,7 @@ export function parametresDuGeste(g: GesteDuJeu): readonly ParametreDeVerbe[] {
     return selonLaRangee(parametresDeLAxe(VERBE_DE_REGLAGE, g.flux, g.reglage), !!g.flux && declarationDuReglageNomme(g.flux, g.reglage)?.portee === 'rangee');
   }
   const deJet = verbeDeJetDe(g.verbe);
-  const sansRangee = !!deJet && !!g.flux && (!!g.toutes || !viseUneRangee(g.flux, deJet));
+  const sansRangee = !!deJet && !!g.flux && (!!g.toutes || !viseUneRangee(deJet));
   return (VERBES[g.verbe] ?? []).filter((p) => !(sansRangee && p.nom === PARAMETRE_DESIGNE));
 }
 
@@ -180,9 +179,9 @@ const fluxNommes = (lecture: object) => {
 const LECTEURS: readonly { lire: (s: Jeu) => object | null; regle?: (g: GesteDuJeu) => boolean }[] = [
   { lire: fenetreDAttaque, regle: duFlux('cascade', REGLAGES_DE_L_ATTAQUE) },
   { lire: fenetreDeDefense, regle: duFlux('cascade', ['reaction', 'armeDeParade', 'porteBouclier', 'riposte']) },
-  // La fenêtre d'incantation règle tout son flux (`reglagesDuFlux`), les cibles supplémentaires se désignant sur la carte,
+  // La fenêtre d'incantation règle tous les réglages de son étape, les cibles supplémentaires se désignant sur la carte,
   // que la carte tient (`carte`), sauf les jets sur le Tableau, un réglage qu'elle ne nomme pas.
-  { lire: fenetreDIncantation, regle: duFlux('incantation', reglagesDuFlux('incantation').filter((r) => r !== 'jetsDeTable')) },
+  { lire: fenetreDIncantation, regle: duFlux('cascade', REGLAGES_DE_L_INCANTATION.filter((r) => r !== 'jetsDeTable')) },
   { lire: fenetreDuSoin },
   { lire: fenetreDeLaChanson, regle: duFlux('cascade', ['chanson']) },
   { lire: fenetreDeManoeuvre, regle: duFlux('manoeuvreDuNavire', ['distance']) },
@@ -279,7 +278,7 @@ function gesteAttendu(drive: readonly GesteDuJeu[] | undefined, fermetures: Read
  *  son lancer et le résultat imposé ? */
 const influenceUneRangee = (g: GesteDuJeu): boolean => {
   const verbe = verbeDeJetDe(g.verbe);
-  return !!verbe && !!g.flux && !g.toutes && viseUneRangee(g.flux, verbe) && verbe !== 'lancer' && verbe !== 'imposerLeResultat';
+  return !!verbe && !!g.flux && !g.toutes && viseUneRangee(verbe) && verbe !== 'lancer' && verbe !== 'imposerLeResultat';
 };
 
 /**
@@ -288,8 +287,8 @@ const influenceUneRangee = (g: GesteDuJeu): boolean => {
  * ferme (la défaite, l'échoppe, la carte du monde, un document, l'interlude…, `SURFACES_A_ISSUE`,
  * `src/noyau/combatAuto.ts`), dont les seuls gestes sont sa validation et sa sortie. Les gestes d'une fenêtre sont des
  * verbes de la partie, joués par `jouer` : ce sont les gestes de `projection.fenetre.gestes` (`fenetreDuJeu`), réglages
- * de jet (`jetRegler`, `REGLAGES_DU_JET`, `src/noyau/reglagesDuJet.ts`), choix de fenêtre et flux réactif compris
- * (`FENETRE_DU_JET`, `src/noyau/combatAuto.ts`), chacun ouvert dessiné en élément de la zone `fenetre.gestes`. Un geste
+ * de jet (`jetRegler`, `REGLAGES_DU_JET`, `src/noyau/reglagesDuJet.ts`) et choix de fenêtre
+ * compris, chacun ouvert dessiné en élément de la zone `fenetre.gestes`. Un geste
  * est un verbe, et pour un verbe de jet (`jetLancer`, `jetRelancer`…) le flux qu'il vise, son premier argument, que la
  * fenêtre pose ; son identité est sa clé (`cle`, `cleDuGeste` : `jetLancer@cascade`, `jetRegler@cascade#localisation`
  * pour un réglage, `fenetreValider@debutDuRound` ou `fenetreFermer@cascade` pour la validation ou la sortie d'une
@@ -343,9 +342,9 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
     ...(fenetre.autres ?? []).flatMap((pid) => deLaRangee({ ...fenetre, pid }, influences, false).filter((g) => g.ouvert && !g.raison)),
   ];
   const pc = fenetre.etape || fenetre.cle === 'cascade' ? etat.pendingCascade : null;
-  const etape = fenetre.etape ? (fenetre.etape.label ?? (fenetre.etape.jet ? libelleDuJet(fenetre.etape.jet) : null)) : null;
+  const etape = fenetre.etape?.label ?? null;
   const duel = fenetre.etape?.meta?.opposed && !fenetre.etape.participants && fenetre.etape.target != null && !fenetre.etape.second;
-  const disposition = fenetre.etape?.jet ? `${fenetre.cle}/${fenetre.etape.jet}` : fenetre.etape?.meta?.defense ? `${fenetre.cle}/defense` : fenetre.etape?.meta?.coup ? `${fenetre.cle}/attaque` : duel ? 'cascade/oppose'
+  const disposition = fenetre.etape?.meta?.incantation ? `${fenetre.cle}/incantation` : fenetre.etape?.meta?.defense ? `${fenetre.cle}/defense` : fenetre.etape?.meta?.coup ? `${fenetre.cle}/attaque` : duel ? 'cascade/oppose'
     : fenetre.etape && voyageEnVue(etat) ? DISPOSITION_DU_VOYAGE : fenetre.cle;
   // Le geste que joue Entrée reste aussi le premier à l’écran, sans déplacer les autres entre eux.
   if (gestes.some((g) => verbeDeJetDe(g.verbe))) gestes.sort((a, b) => Number(b.attendu) - Number(a.attendu));

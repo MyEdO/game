@@ -24,7 +24,7 @@ function reset() {
   banc.setState({
     screen: 'menu', party: [], scene: null, mode: 'exploration',
     partyPos: { x: 0, y: 0 }, flags: {}, journal: [], dialogue: null, battle: null,
-    pendingCascade: null, pendingCast: null,
+    pendingCascade: null,
   });
 }
 

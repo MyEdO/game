@@ -11,6 +11,8 @@ import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { poserLEtat } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 /** Un banc hors combat : un Prêtre capable de prier et son allié, la fiche de l'allié ajustée par `allie`. */
 function auTemple(allie: (h: Combatant) => void = () => {}): { banc: Banc; pretre: Combatant; cible: Combatant } {
@@ -27,15 +29,15 @@ function auTemple(allie: (h: Combatant) => void = () => {}): { banc: Banc; pretr
 function benir(banc: Banc, pretreId: string, cibleId: string): EntreeDuJournal[] {
   const avant = banc.getState().journal.length;
   banc.getState().incanterLeSort(pretreId, 'benediction-de-tenacite', cibleId);
-  expect(banc.getState().pendingCast?.targetId, 'témoin : le lancer s’ouvre sur la cible').toBe(cibleId);
-  banc.getState().jetLancer('incantation');
-  if (!banc.getState().pendingCast!.result!.cast) {
+  expect(incantationEnCours(banc.getState())?.targetId, 'témoin : le lancer s’ouvre sur la cible').toBe(cibleId);
+  jeterLIncantation(banc.getState());
+  if (!incantationEnCours(banc.getState())!.result!.cast) {
     const p = banc.getState().party.find((c) => c.id === pretreId)!;
     p.resilience = (p.resilience ?? 0) + 1;
-    banc.getState().jetForcerLaReussite('incantation');
+    banc.getState().jetForcerLaReussite('cascade', idDeLIncantation(banc.getState()));
   }
-  expect(banc.getState().pendingCast!.result!.cast, 'témoin : la Bénédiction réussit').toBe(true);
-  banc.getState().jetValider('incantation');
+  expect(incantationEnCours(banc.getState())!.result!.cast, 'témoin : la Bénédiction réussit').toBe(true);
+  banc.getState().jetValider('cascade');
   return banc.getState().journal.slice(avant);
 }
 

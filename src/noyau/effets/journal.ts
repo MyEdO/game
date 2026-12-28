@@ -101,7 +101,7 @@ export const entreesDeLEmission = (get: Get, set: SetFn, emettre: (sink: (entree
  *
  *  MURAGE (#1262 B4) : la marque est REQUISE ici — un littéral d'étape monté à la main ne compile
  *  plus. Les étapes de combat se déclarent aux portes (`pushBand`/`pushChoice`/`pushMono`/`pushTable`/
- *  `pushDisplay`/`pushHost`), qui montent, surfacent et possèdent ; ce point d'entrée
+ *  `pushDisplay`/`ouvrirLEtape`), qui montent, surfacent et possèdent ; ce point d'entrée
  *  sert aux SEULES étapes déjà mintées par une fabrique tierce (bandes de `combat/triggeredTest`,
  *  révélations). */
 export function pushCombatStep(set: SetFn, step: BuiltCascadeStep | ((index: number) => BuiltCascadeStep | undefined)): void {

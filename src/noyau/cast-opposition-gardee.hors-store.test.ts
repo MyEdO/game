@@ -14,6 +14,8 @@ import { effectiveChar } from '../engine/characteristics';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
+import { incantationEnCours } from './etapeDIncantation';
+import { incantationPosee } from './incantation.testkit';
 
 type Sort = NonNullable<LivreDeTest['spells.json']>[number];
 
@@ -72,12 +74,12 @@ function setup() {
 /** Lance `spellId` de `caster` sur `target`, incantation réussie figée, puis confirme comme la modale. */
 function lancer(caster: Combatant, target: Combatant, spellId: string) {
   banc.setState({
-    pendingCast: {
+    ...incantationPosee({
       casterId: caster.id, targetId: target.id, spellId, missile: false,
       result: { cast: true, roll: 30, target: 70, sl: drFixe(3), base: castingBaseValue(caster, incantationArcane()), isCritical: false, isFumble: false },
-    },
+    }),
   });
-  banc.getState().jetValider('incantation');
+  banc.getState().jetValider('cascade');
 }
 
 const live = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
@@ -89,7 +91,7 @@ describe('opposition de lancement gardée (`opposed.garde`)', () => {
     const force = effectiveChar(A, 'force', banc.getState().catalogue);
     lancer(H, A, SORT_OPPOSE_GARDE);
     expect(oppositionEnCours(banc.getState())).toBeUndefined();
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
     expect(effectiveChar(live(A.id), 'force', banc.getState().catalogue)).toBe(force + 30);
   });
 

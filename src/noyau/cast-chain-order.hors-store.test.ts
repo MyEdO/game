@@ -9,6 +9,8 @@ import { testScene } from '../scenes/test-fixture';
 import { castZoneSpell } from './combat/incantation';
 import { naitreDOffice } from './cascade.testkit';
 import { oppositionEnCours } from './oppositionAuSort.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -39,13 +41,13 @@ describe('Sort de zone opposé : la pose d’abord', () => {
       H.spells = [sortDeZone.id];
       H.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }];
       expect(castZoneSpell(jeu, banc.setState, H, sortDeZone.id, null)).toBe(true);
-      jeu().jetLancer('incantation');
-      jeu().jetImposerLeResultat('incantation', 3);
-      expect(jeu().pendingCast).toMatchObject({ spellId: sortDeZone.id, zone: { center: null }, result: { cast: true, roll: 3 } });
+      jeterLIncantation(jeu());
+      jeu().jetImposerLeResultat('cascade', 3, idDeLIncantation(jeu()));
+      expect(incantationEnCours(jeu())).toMatchObject({ spellId: sortDeZone.id, zone: { center: null }, result: { cast: true, roll: 3 } });
     };
     zdeNonPosee();
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     expect(oppositionEnCours(banc.getState()), 'une ZdE non posée n’ouvre pas l’opposition').toBeUndefined();
-    expect(banc.getState().pendingCast?.zone?.placing, 'la confirmation EST le passage en pose').toBe(true);
+    expect(incantationEnCours(banc.getState())?.zone?.placing, 'la confirmation EST le passage en pose').toBe(true);
   });
 });

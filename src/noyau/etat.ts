@@ -59,7 +59,6 @@ import type { PendingVictory, PertesDuMembre, ScheduledEffect } from './pendings
 import type { PendingLoot } from './pendings/butin';
 import type { AttaqueDue, PendingSiegeAim, PendingZoneADeplacer, PendingCleave, PendingDualStrike } from './pendings/attaque';
 import type { PendingShipManeuver, PendingShipBattery } from './pendings/navire';
-import type { PendingCast } from './pendings/incantation';
 import type { PendingDesignationHeros } from './pendings/testEtendu';
 import type { ExpositionDUnLie, DeviationCtx } from './pendings/critique';
 import type { PendingCascade } from './pendings/cascade';
@@ -132,7 +131,7 @@ export interface TourEnCours {
   /** Les re-décisions de ce tour (`redeciderLeTour`), bornées. */
   redecisions?: number;
   /** Les réglages que la décision de l'IA pose sur l'étape d'attaque que son geste ouvre à l'acteur du tour (arme,
-   *  deux armes, feinte), joués avant son dé par le jeu d'office (`cascade.jouerLHoteDOffice`) ou
+   *  deux armes, feinte), joués avant son dé par le jeu d'office (`cascade.jouerLeJetDOffice`) ou
    *  l'Auto-combat (`combatAuto.autoResolveCascade`), puis consommés. */
   reglages?: readonly ArgumentsDuReglage[];
 }
@@ -1242,7 +1241,6 @@ export interface EtatDeJeu {
    *  se consomme À CETTE CASE : une adjacence CROISÉE en chemin ne l'ouvre pas (le chemin vers l'abord
    *  d'une place longe la table, et la fouille/assise s'y déclenchait à mi-parcours, hors de l'abord). */
   pendingInteract: PendingInteract | null;
-  pendingCast: PendingCast | null;
   /** DÉSIGNATION d'un héros pour un état de campagne (Effet `designerHeros`, EDO 02 l.91). */
   pendingDesignationHeros: PendingDesignationHeros | null;
   /** CASCADE séquentielle influençable (jets de NUIT / VOYAGE) : une étape à la fois (`FLOWS.cascade`),

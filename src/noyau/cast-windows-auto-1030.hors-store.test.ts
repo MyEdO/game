@@ -14,6 +14,8 @@ import { reluDans } from './combatDeTest.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { oppositionEnCours, rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { incantationEnCours } from './etapeDIncantation';
+import { jeterLIncantation } from './incantation.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -49,7 +51,7 @@ function setup(spells: string[], n = 1, magick = true) {
   H.pos = { x: 10, y: 10 };
   H.wounds = blessuresDeBase(99, 99, H);
   banc.setState({
-    battle: { ...b }, pendingCast: null, pendingCascade: null,
+    battle: { ...b }, pendingCascade: null,
     net: { ...banc.getState().net, ...NET0, gmSeat: 0 } as Jeu['net'],
   });
   return { H: reluDans(banc.getState, H), cibles: cibles.map((c) => reluDans(banc.getState, c)) };
@@ -59,7 +61,7 @@ describe('#1030 — Contre-sort : politique d’auto-résolution de la cadence A
   /** Le héros incante sur le 1ᵉʳ ennemi, candidat au Contre-sort tenu par le siège MJ. */
   function openWindow(H: Combatant, target: Combatant) {
     castSpell(banc.getState, banc.setState, H, target, 'flechette', null);
-    banc.getState().jetLancer('incantation');
+    jeterLIncantation(banc.getState());
   }
 
   it('a — Auto-combat + siège MJ : le Contre-sort du candidat tenu se joue sans clic, la chaîne va au bout', () => {
@@ -80,7 +82,7 @@ describe('#1030 — Contre-sort : politique d’auto-résolution de la cadence A
 
     const s = banc.getState();
     expect(declarations, 'candidat tenu, pas témoin : sa déclaration a pris son défaut sans clic').toEqual([[cibles[0].id, 'solo']]);
-    expect(s.pendingCast, 'l’incantation est appliquée, plus rien à cliquer').toBeNull();
+    expect(incantationEnCours(s), 'l’incantation est appliquée, plus rien à cliquer').toBeNull();
     expect(s.pendingCascade, 'la situation d’incantation est refermée').toBeNull();
     expect(cibles[0].dispelledThisRound, 'le contre-lanceur a bien contré (essai consommé, LDB 46 l.156)').toBe(true);
   });
@@ -90,7 +92,7 @@ describe('#1030 — Contre-sort : politique d’auto-résolution de la cadence A
     const { H, cibles } = setup(['flechette']); // cadence manuelle (défaut)
     seedBattleRng(11);
     openWindow(H, cibles[0]);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
 
     tickCombatAuto(banc.getState, banc.setState);
     banc.avancer(5000);
@@ -99,7 +101,7 @@ describe('#1030 — Contre-sort : politique d’auto-résolution de la cadence A
     const p = s.pendingCascade!;
     expect(p.participants[p.cursor], 'personne n’a déclaré à la place du MJ').toMatchObject({ kind: 'declaration-de-contre-sort', actorId: cibles[0].id });
     expect(cibles[0].dispelledThisRound).toBeFalsy();
-    expect(s.pendingCast, 'l’incantation reste figée').toBeTruthy();
+    expect(incantationEnCours(s), 'l’incantation reste figée').toBeTruthy();
   });
 
   it('c — le drive ne re-tire plus à vide : plus aucun beat en vol une fois la chaîne close', () => {
@@ -130,7 +132,7 @@ describe('#1030 — Contre-sort : politique d’auto-résolution de la cadence A
     expect(p.participants[p.cursor], 'la déclaration du MJ tient le curseur, non tranchée').toMatchObject({ kind: 'declaration-de-contre-sort', actorId: cibles[0].id });
     expect(p.participants[p.cursor].chosen).toBeUndefined();
     expect(cibles[0].dispelledThisRound, 'son essai du Round n’est pas engagé à sa place').toBeFalsy();
-    expect(s.pendingCast, 'le Sort ne s’applique pas par-dessus').toBeTruthy();
+    expect(incantationEnCours(s), 'le Sort ne s’applique pas par-dessus').toBeTruthy();
   });
 });
 

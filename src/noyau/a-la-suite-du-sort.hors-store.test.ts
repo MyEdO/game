@@ -32,6 +32,8 @@ import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { gainCorruption } from './corruptionFlow';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { corruptionDue, corruptionsDues, draineJusquALaCorruption } from './corruptionDue.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const DR = 7;
 const BFM = 4;
@@ -102,13 +104,13 @@ function ouvrirLeCombat(cible: Partial<Combatant> = {}, composition: Parameters<
 function armer({ getState: jeu }: Banc, s: EntreeVivante<SpellData>): void {
   jeu().incanterLeSort('lanceur', s.id);
   cliquerSurLeCombattant(jeu, 'cible', { confirm: true });
-  jeu().jetLancer('incantation');
-  jeu().jetImposerLeResultat('incantation', JET);
-  expect(jeu().pendingCast?.result).toMatchObject({ cast: true, sl: DR });
+  jeterLIncantation(jeu());
+  jeu().jetImposerLeResultat('cascade', JET, idDeLIncantation(jeu()));
+  expect(incantationEnCours(jeu())?.result).toMatchObject({ cast: true, sl: DR });
 }
 function lancer(banc: Banc, s: EntreeVivante<SpellData>): void {
   armer(banc, s);
-  banc.getState().jetValider('incantation');
+  banc.getState().jetValider('cascade');
 }
 const vivant = (banc: Banc, id: string) => actorIn(banc.getState(), id)!;
 const horreurs = (banc: Banc) => banc.getState().battle!.combatants.filter((c) => c.id.startsWith('summon-'));
@@ -216,7 +218,7 @@ describe('Une Mutation à la suite du Sort', () => {
     vivant(banc, 'lanceur').species = 'humains-reiklander';
     armer(banc, ESPRIT);
     gainCorruption(banc.getState, banc.setState, vivant(banc, 'lanceur'), 1);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     draineJusquALaCorruption(banc.getState);
     expect(corruptionsDues(banc.getState()).map((p) => p?.heroId)).toEqual(['cible', 'lanceur']);
     banc.getState().jetLancer('cascadeEnBande', 'cible');
@@ -280,8 +282,8 @@ describe('Ce que le lancer laisse', () => {
   it('le mur frappe chaque traversant à la Localisation du Test d’Incantation inversé', () => {
     const banc = ouvrirLeCombat({ wounds: blessuresDeBase(200) });
     castZoneSpell(banc.getState, banc.setState, vivant(banc, 'lanceur'), MUR.id, null);
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetImposerLeResultat('incantation', JET);
+    jeterLIncantation(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', JET, idDeLIncantation(banc.getState()));
     castCommitZone(banc.getState, banc.setState, { x: 5, y: 4 });
     draineCascade(banc.getState);
     const [mur] = banc.getState().battle!.zones!;

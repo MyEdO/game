@@ -29,6 +29,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
 import { lancerLAttaque } from './attaque.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 
 const RULE = 'magie-vdm-incantation';
 let banc: Banc;
@@ -138,9 +139,9 @@ describe('autre chose de son Action avec une réserve : Interruption (VDM 02 l.1
       const { H, E } = auCombat();
       vivant(H.id).focus = { spell: SORT_A.id, dr: 2 };
       castSpell(g, banc.setState, vivant(H.id), vivant(E.id), sort, null);
-      g().jetLancer('incantation');
-      g().jetImposerLeResultat('incantation', 7);
-      g().jetValider('incantation');
+      jeterLIncantation(g());
+      g().jetImposerLeResultat('cascade', 7, idDeLIncantation(g()));
+      g().jetValider('cascade');
       draineCascade(g, 200, () => 50);
       expect(g().battle!.acted).toBe(true);
       finDuTour();

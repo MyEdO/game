@@ -64,7 +64,7 @@ const s = () => banc.getState();
 
 /** Le groupe du soldat entre dans la scène de la sœur. */
 function monte(net: Partial<NetState> = {}): void {
-  banc.setState({ party: [groupeDeScenario(idsDeTest, 'soldat')[0]], battle: null, pendingCast: null, pendingCascade: null, journal: [], net: { ...initialNet(), ...net } });
+  banc.setState({ party: [groupeDeScenario(idsDeTest, 'soldat')[0]], battle: null, pendingCascade: null, journal: [], net: { ...initialNet(), ...net } });
   s().lancerLaScene(sceneDeLaSoeur());
 }
 const soeur = (): Combatant => ficheDuPnjDeScene(s(), 'soeur', null)!;

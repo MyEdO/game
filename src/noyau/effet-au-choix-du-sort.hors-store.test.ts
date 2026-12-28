@@ -7,11 +7,13 @@ import { fenetreADessiner } from '../hote/gestes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const SORT = 'sort-a-effet-au-choix-de-test';
 const INVOQUE = 'invoque-du-sort-a-effet-au-choix-de-test';
 const INVITE = 'Sonner les cibles de la zone (sinon : invoquer)';
-const REGLAGE = 'jetRegler@incantation#effetAuChoix';
+const REGLAGE = 'jetRegler@cascade#effetAuChoix';
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 
 type Sort = NonNullable<LivreDeTest['spells.json']>[number];
@@ -59,13 +61,13 @@ const reglage = (banc: Banc) => fenetreADessiner(banc.getState())?.gestes.find((
 function lancer(banc: Banc, lanceurId: string, option?: string): void {
   const { getState: jeu } = banc;
   jeu().incanterLeSort(lanceurId, SORT);
-  if (option !== undefined) jeu().jetRegler('incantation', 'effetAuChoix', option);
-  jeu().jetLancer('incantation');
-  jeu().jetImposerLeResultat('incantation', 13);
-  expect(jeu().pendingCast?.result).toMatchObject({ cast: true, sl: 7 });
+  if (option !== undefined) jeu().jetRegler('cascade', 'effetAuChoix', option, idDeLIncantation(jeu()));
+  jeterLIncantation(jeu());
+  jeu().jetImposerLeResultat('cascade', 13, idDeLIncantation(jeu()));
+  expect(incantationEnCours(jeu())?.result).toMatchObject({ cast: true, sl: 7 });
   expect(reglage(banc)?.ouvert).toBe(false);
-  jeu().jetValider('incantation');
-  expect(jeu().pendingCast).toBeNull();
+  jeu().jetValider('cascade');
+  expect(incantationEnCours(jeu())).toBeNull();
 }
 
 const invoques = (banc: Banc) => banc.getState().battle!.combatants.filter((c) => c.summon?.spellId === SORT);

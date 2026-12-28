@@ -24,7 +24,7 @@ import { castInfoIsPrayer, type SpellLike } from '../engine/magic';
 import { ignoreLesVentsDefavorables } from '../engine/effetsActifs';
 import type { BattleState, Jeu } from './etat';
 import { cielAlentour } from './meteoDuLieu';
-import type { PendingCast } from './pendings/incantation';
+import type { IncantationEnCours } from './pendings/incantation';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, PatchDeFlux } from './flowTypes';
 import { currentTargetingMode, gisantSousLeSort, type OptionsDuClic } from './targetingModes';
@@ -83,7 +83,7 @@ type Vents = BattleState['windsOfMagic'];
 
 /** Les Vents où `pc` se lance : ceux du combat, sinon ceux que ce lancement a tirés, lus de tous.
  *  LDB 46 l.179-190 ; ADE II 04 l.181 */
-export function ventsDuLancement(s: Pick<Jeu, 'battle'>, pc: Pick<PendingCast, 'vents'> | null): Vents {
+export function ventsDuLancement(s: Pick<Jeu, 'battle'>, pc: Pick<IncantationEnCours, 'vents'> | null): Vents {
   return s.battle?.windsOfMagic ?? (pc?.vents && { ...pc.vents, connusDe: ['groupe', 'neutre', 'hostile'] });
 }
 

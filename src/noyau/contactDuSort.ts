@@ -209,15 +209,14 @@ function choixDu(get: Get, pc: LancerRetenu, caster: Combatant, cible: Combatant
   return pc.objetsVises?.[cible.id] === undefined && spell.cibleObjet?.nombre !== 'tous' ? etapeDeLObjet(get, pc, caster, cible, spell, res) : undefined;
 }
 
-/** JOUE l'incantation figée `pc`, son hôte clos : le Test que ses cibles y opposent (`oppositionDue`), le contact de chaque cible qu'elle doit toucher, l'un après l'autre, les
+/** JOUE l'incantation figée `pc`, son étape close : le Test que ses cibles y opposent (`oppositionDue`), le contact de chaque cible qu'elle doit toucher, l'un après l'autre, les
  *  choix du lanceur sur celles qu'elle touche, puis son application (`applyCast`). LDB 46 l.105 ; LDB 47 l.28-31 ;
  *  CRB 071 l.65, l.444 */
 export function jouerLeLancer(get: Get, set: Set, pc: LancerRetenu): void {
   const { catalogue: cat, battle } = get();
-  const enIncantation = { ...get(), pendingCast: pc };
-  const lanceur = garanti(actorIn(enIncantation, pc.casterId), pc.casterId, 'lanceur');
+  const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
   const spell = garanti(effectiveSpellOf(pc, lanceur, cat), pc.spellId, 'sort'); // LDB 47 l.21
-  const cibles = ciblesDeLIncantation(enIncantation, pc, spell);
+  const cibles = ciblesDeLIncantation(get(), pc, spell);
   if (ancreDeLaZdE(spell) === undefined) garanti(cibles[0], pc.targetId, 'cible du sort');
   const lance = garanti(pc.result, pc.casterId, 'jet d’incantation');
   const aboutit = castAfterCrit(sousLaResistance(lance, cibles, spell, cat).res, pc.critChoice);

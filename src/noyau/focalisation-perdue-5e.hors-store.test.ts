@@ -25,6 +25,7 @@ import { applyOps } from '../engine/ops';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { ouvrirChute } from './effets/ops';
 import type { CascadeStep } from './pendings/cascade';
+import { incantationEnCours } from './etapeDIncantation';
 
 const DU_LDB = { book: 'livre-de-base', page: 237 } as const;
 const DU_CRB = { book: 'core-rulebook-5e', page: 236 } as const;
@@ -207,15 +208,7 @@ describe('l’interruption par un État, un seul Test par touche (CRB 070 l.65)'
     const { E, W } = auCombat(4);
     deDeCombat(5);
     castSpell(banc.getState, banc.setState, E, W, SORT_QUI_FRAPPE.id, null);
-    const vues: CascadeStep[] = [];
-    while (g().pendingCascade) {
-      const p = g().pendingCascade!;
-      const courante = p.participants[p.cursor];
-      vues.push(courante);
-      if (courante.kind === 'incantation') g().jetValider('incantation');
-      else avanceEtapeCascade(banc.getState, undefined, () => 'passer');
-    }
-    return vues;
+    return draineEtapes(banc.getState, 40, undefined, () => 'passer');
   };
 
   it('un État seul fait jeter le Test', () => {
@@ -329,7 +322,7 @@ describe('le Talent suspendu n’incante plus (CRB 070 l.193)', () => {
     suspendre(W);
     expect(refusDe(W, E)).toMatchObject({ motif: 'talentSuspendu', talent: { id: TALENT_ARCANE.id } });
     castSpell(banc.getState, banc.setState, W, E, SORT_A.id, null);
-    expect(g().pendingCast).toBeNull();
+    expect(incantationEnCours(g())).toBeNull();
   });
 
   it('l’IA n’a plus le Sort', () => {

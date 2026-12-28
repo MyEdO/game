@@ -214,7 +214,7 @@ describe('le beau parleur ne se distingue pas (LDB 23 l.118 ; CRB 048 l.90)', ()
       const banc = monter(coeur, { ici: VILLE, party });
       const pendant: unknown[] = [];
       lesDesA(1, reussi ? 1 : 99, () => pratiquer(banc.getState, HERTA, consulter));
-      expect([testOuvert(banc.getState()), banc.getState().pendingCascade?.participants.map((e) => e.jet ?? null)], 'aucune fenêtre de Test').toEqual([null, [null]]);
+      expect([testOuvert(banc.getState()), banc.getState().pendingCascade?.participants.length], 'aucune fenêtre de Test').toEqual([null, 1]);
       pendant.push(vu(banc));
       while (banc.getState().pendingCascade) lesDesA(1, 90, () => draineEtapes(banc.getState, 1));
       pendant.push(vu(banc));

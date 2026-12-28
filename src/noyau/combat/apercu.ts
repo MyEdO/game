@@ -1,6 +1,6 @@
 import type { Jeu } from '../etat';
 import type { Get } from '../flowTypes';
-import type { PendingCast } from '../pendings/incantation';
+import type { IncantationEnCours } from '../pendings/incantation';
 import type { Combatant, HitLocation, Weapon, Difficulty, LigneDeDR, LigneDeSource } from '../../engine/types';
 import { t as tr } from '../../i18n';
 import type { SubstitutionJetee, ModLine, DifficultyShown, DefenseMode, LignesDeDefense, ModeDeDefenseArmee, DerivationDeTouche } from '../../engine/combat';
@@ -209,7 +209,7 @@ export const libelleDuLancement = (spell: SpellLike, ni: number | null): string 
  *  par le monteur canonique sur le contexte que le jet lit (`jetNaturelDIncantation`). Avant le dé (`jete` faux), les Vents
  *  Tourbillonnants n'y entrent que révélés. LDB 46 l.123-125, l.179-190 */
 export function previewCast(
-  s: Jeu, p: Pick<PendingCast, 'zone' | 'missile' | 'discreet' | 'vents' | 'rituel'>, lanceur: Combatant, cible: Combatant, spell: SpellLike, jete: { success: boolean } | null, cat: Catalogue,
+  s: Jeu, p: Pick<IncantationEnCours, 'zone' | 'missile' | 'discreet' | 'vents' | 'rituel'>, lanceur: Combatant, cible: Combatant, spell: SpellLike, jete: { success: boolean } | null, cat: Catalogue,
 ): Pick<RollLineParts, 'base' | 'mods' | 'difficulty' | 'target' | 'clamped' | 'sources'> & { modsDR?: LigneDeDR[] } {
   const ci = castInfo(spell);
   const test = testDuLancement(lanceur, spell, cat);

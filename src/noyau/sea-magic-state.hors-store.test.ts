@@ -19,6 +19,8 @@ import type { Combatant } from '../engine/types';
 import { entreeDeRefus } from '../engine/journal';
 import { applyCounterspellOutcome } from './combat/contreSort';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { idDeLIncantation, incantationPosee, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -35,21 +37,21 @@ function wizard(domainId: string): Combatant {
 
 function freshCastState(w: Combatant, travelPlan: unknown = null): void {
   banc.setState({
-    battle: null, party: [w], journal: [], pendingCast: null,
+    battle: null, party: [w], journal: [], pendingCascade: null,
     travelPlan: travelPlan as never, vessel: null,
   });
 }
 
 describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
-  describe('Cieux (Azyr, MDG 02 l.184) — resolveCasting via jetLancer@incantation : le DR bouge selon le vent', () => {
+  describe('Cieux (Azyr, MDG 02 l.184) — resolveCasting via jetLancer@cascade : le DR bouge selon le vent', () => {
     const spellId = 'arc-de-t-essla'; // Domaine Cieux
 
     function castSl(w: Combatant, travelPlan: unknown): number {
       freshCastState(w, travelPlan);
       banc.getState().ensemencerLeTirage(21);
-      banc.setState({ pendingCast: { casterId: w.id, targetId: w.id, spellId, missile: false, result: null } });
-      banc.getState().jetLancer('incantation');
-      return banc.getState().pendingCast!.result!.sl;
+      banc.setState({ ...incantationPosee({ casterId: w.id, targetId: w.id, spellId, missile: false, result: null }) });
+      jeterLIncantation(banc.getState());
+      return incantationEnCours(banc.getState())!.result!.sl;
     }
 
     it('hors mer (travelPlan=null) : comportement STRICTEMENT inchangé (pas de modificateur)', () => {
@@ -78,23 +80,23 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
       freshCastState(w, null);
       banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() } as never });
       banc.getState().ensemencerLeTirage(21);
-      banc.setState({ pendingCast: { casterId: w.id, targetId: w.id, spellId, missile: false, result: null } });
-      banc.getState().jetLancer('incantation');
-      const withVesselOnly = banc.getState().pendingCast!.result!.sl;
+      banc.setState({ ...incantationPosee({ casterId: w.id, targetId: w.id, spellId, missile: false, result: null }) });
+      jeterLIncantation(banc.getState());
+      const withVesselOnly = incantationEnCours(banc.getState())!.result!.sl;
       const baseline = castSl(w, null);
       expect(withVesselOnly).toBe(baseline);
     });
   });
 
-  describe('Cieux (Azyr, MDG 02 l.184) — resolveMagicMissile via jetLancer@incantation (#337, dernier reliquat) : le DR bouge selon le vent', () => {
+  describe('Cieux (Azyr, MDG 02 l.184) — resolveMagicMissile via jetLancer@cascade (#337, dernier reliquat) : le DR bouge selon le vent', () => {
     const spellId = 'arc-de-t-essla'; // Domaine Cieux, Projectile magique (LDB 46 l.101 : le Projectile EST le Test d'Incantation)
 
     function missileSl(w: Combatant, travelPlan: unknown): number {
       freshCastState(w, travelPlan);
       banc.getState().ensemencerLeTirage(21);
-      banc.setState({ pendingCast: { casterId: w.id, targetId: w.id, spellId, missile: true, result: null } });
-      banc.getState().jetLancer('incantation');
-      return banc.getState().pendingCast!.result!.sl;
+      banc.setState({ ...incantationPosee({ casterId: w.id, targetId: w.id, spellId, missile: true, result: null }) });
+      jeterLIncantation(banc.getState());
+      return incantationEnCours(banc.getState())!.result!.sl;
     }
 
     it('hors mer (travelPlan=null) : comportement STRICTEMENT inchangé (pas de modificateur)', () => {
@@ -127,14 +129,14 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
       const force = (travelPlan: unknown) => {
         const w = wizard('cieux');
         freshCastState(w, travelPlan);
-        banc.setState({ pendingCast: { casterId: w.id, targetId: w.id, spellId, missile: false, result: null } });
+        banc.setState({ ...incantationPosee({ casterId: w.id, targetId: w.id, spellId, missile: false, result: null }) });
         imposerLesD100(98);
-        banc.getState().jetLancer('incantation');
+        jeterLIncantation(banc.getState());
         vi.restoreAllMocks();
-        const rate = banc.getState().pendingCast!.result!;
+        const rate = incantationEnCours(banc.getState())!.result!;
         expect(rate.cast).toBe(false);
-        banc.getState().jetForcerLaReussite('incantation');
-        const { cast, sl, roll } = banc.getState().pendingCast!.result!;
+        banc.getState().jetForcerLaReussite('cascade', idDeLIncantation(banc.getState()));
+        const { cast, sl, roll } = incantationEnCours(banc.getState())!.result!;
         return { cast, sl, roll };
       };
       const [calme, tempete] = [force(null), force(vent('violente-tempete'))];
@@ -149,14 +151,14 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
         freshCastState(w, travelPlan);
         banc.setState({
           battle: { combatants: [w, contre], order: [w.id, contre.id], turn: 0, round: 1, acted: false, log: [] } as never,
-          pendingCast: { casterId: w.id, targetId: contre.id, spellId, missile: false, result: null },
+          ...incantationPosee({ casterId: w.id, targetId: contre.id, spellId, missile: false, result: null }),
         });
         imposerLesD100(21);
-        banc.getState().jetLancer('incantation');
+        jeterLIncantation(banc.getState());
         vi.restoreAllMocks();
-        const avant = banc.getState().pendingCast!.result!;
+        const avant = incantationEnCours(banc.getState())!.result!;
         applyCounterspellOutcome(banc.getState, banc.setState, contre, { dispelled: false, drDuSort: avant.sl - 2, counter: {} as never, log: entreeDeRefus({ motif: 'horsDesPlaces' }) });
-        return [avant.sl, banc.getState().pendingCast!.result!.sl];
+        return [avant.sl, incantationEnCours(banc.getState())!.result!.sl];
       };
       const [[a, b], [c, d]] = [apres(null), apres(vent('violente-tempete'))];
       expect([b, c, d]).toEqual([a - 2, a + 1, a - 1]);

@@ -183,7 +183,7 @@ export function deDuSortDu(spell: SortJoue, caster: Combatant, cat: Catalogue, g
 }
 
 /** Pousse à la porte le premier dé que le Sort `spell` de `caster` attend (`deDuSortDu`) ; `garanti` : le lancer garanti que
- *  son applier (`deDuSort`) reprend, sinon l'incantation figée (`pendingCast`). */
+ *  son applier (`deDuSort`) reprend, sinon l'incantation figée (`incantationEnCours`). */
 export function pousserLeDeDuSort(set: SetFn, caster: Combatant, spell: SortJoue, cat: Catalogue, sortGaranti?: CascadeStepMeta['sortGaranti']): void {
   const du = deDuSortDu(spell, caster, cat, !!sortGaranti);
   if (!du) return;
@@ -277,7 +277,7 @@ export const toucheSansJet = (spell: SortJoue): boolean => toucheParLIncantation
  *
  * Pourquoi ce détour file→drain : `runCombatFlow` est le seul exécuteur qui porte la CONTINUATION
  * `after` d'un nœud `test` enfoui — un sort à Test interne (Lot 4) suspend alors en APPENDANT une étape
- * `testDeclenche` à la cascade `cast` active (openCastCascade), comme Critique/Maladresse de sort. Il
+ * `testDeclenche` à la cascade `cast` active, comme Critique/Maladresse de sort. Il
  * pousse son journal dans la file différée `pendingLogQueue` ; `drainPendingLog` la vide ici et rend ses
  * entrées — la file capte AUSSI les lignes des hooks profonds déclenchés par les ops du sort
  * (`onGainCondition` d'un ennemi → Mâchoires), donc elles ne sont plus orphelines.

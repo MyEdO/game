@@ -14,6 +14,7 @@ import { entreeEnRencontre } from '../engine/persistence';
 import { liveTableDecl } from './cascade';
 import { texteRedige } from '../hote/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -27,20 +28,20 @@ function priestParty(sin: number) {
   return { priest, ally, party: [priest, ally] as Combatant[] };
 }
 
-/** Pose un pendingCast au résultat FIGÉ (jet contrôlé) puis « Appliquer ». */
+/** Pose une incantation au résultat FIGÉ (jet contrôlé) puis « Appliquer ». */
 function confirmPrayerWithRoll(casterId: string, targetId: string, roll: number, ok = true) {
   const result: CastResult = {
     cast: ok, roll, target: 60, sl: drFixe(ok ? 1 : -1), isCritical: false, isFumble: false,
   };
   banc.setState({
-    pendingCast: { casterId, targetId, spellId: 'benediction-de-guerison', missile: false, result },
+    ...incantationPosee({ casterId, targetId, spellId: 'benediction-de-guerison', missile: false, result }),
   });
-  banc.getState().jetValider('incantation');
+  banc.getState().jetValider('cascade');
 }
 
 describe('Péché et Colère Divine (LDB 40)', () => {
   beforeEach(() => {
-    banc.setState({ battle: null, pendingCast: null, pendingCascade: null, party: [], journal: [] });
+    banc.setState({ battle: null, pendingCascade: null, party: [], journal: [] });
     banc.getState().ensemencerLeTirage(11);
   });
 
@@ -80,9 +81,9 @@ describe('Péché et Colère Divine (LDB 40)', () => {
     banc.setState({ party });
     const result: CastResult = { cast: false, roll: 22, target: 20, sl: drFixe(-1), isCritical: false, isFumble: true };
     banc.setState({
-      pendingCast: { casterId: priest.id, targetId: ally.id, spellId: 'benediction-de-guerison', missile: false, result },
+      ...incantationPosee({ casterId: priest.id, targetId: ally.id, spellId: 'benediction-de-guerison', missile: false, result }),
     });
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     draineEtLit(banc.getState, texteRedige);
     // Le journal dit chaque jet de table une fois, que la révélation le montre ou non (#4787).
     expect(banc.getState().journal.map((e) => texteRedige(e)).join('\n').match(/Colère des dieux \(/g)?.length).toBe(1); // un seul JET de table
@@ -116,7 +117,7 @@ describe('Péché et Colère Divine (LDB 40)', () => {
 
 describe('Petits soucis : la même Prière réussie sur la même cible dans la rencontre (LDB 41 l.17 ; #5056)', () => {
   beforeEach(() => {
-    banc.setState({ battle: null, pendingCast: null, pendingCascade: null, party: [], journal: [] });
+    banc.setState({ battle: null, pendingCascade: null, party: [], journal: [] });
     banc.getState().ensemencerLeTirage(11);
   });
   const peche = (id: string) => banc.getState().party.find((h) => h.id === id)!.sinPoints ?? 0;

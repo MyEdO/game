@@ -35,8 +35,9 @@ import type { SpellData } from '../data';
 import { useSpellComponent } from './combat/gratuites';
 import { applyEffects } from './effets/effets';
 import { fenetreDIncantation } from './fenetreDIncantation';
-import type { PendingCast } from './pendings/incantation';
+import type { IncantationEnCours } from './pendings/incantation';
 import type { Scene } from './monde/scene';
+import { incantationPosee, jeterLIncantation } from './incantation.testkit';
 
 type Sort = NonNullable<LivreDeTest['spells.json']>[number];
 
@@ -171,10 +172,10 @@ function tranche(geste: () => void): EntreeDuJournal[] {
 
 /** `lanceur` lance `sort` sur `cible` au jet `result`, puis valide comme la modale ; le jet d'un Projectile porte sa touche
  *  sur la cible, comme au lancer. */
-function valider(lanceur: Combatant, cible: Combatant, sort: string, result: CastResult, champs: Partial<PendingCast> = {}): void {
+function valider(lanceur: Combatant, cible: Combatant, sort: string, result: CastResult, champs: Partial<IncantationEnCours> = {}): void {
   const jete = champs.missile ? evaluateMissile(relu(lanceur.id), relu(cible.id), sortDe(sort), result, undefined, 0, CAT) : result;
-  banc.setState({ pendingCast: { casterId: lanceur.id, targetId: cible.id, spellId: sort, missile: false, result: jete, ...champs } });
-  get().jetValider('incantation');
+  banc.setState({ ...incantationPosee({ casterId: lanceur.id, targetId: cible.id, spellId: sort, missile: false, result: jete, ...champs }) });
+  get().jetValider('cascade');
 }
 const lancer = (...args: Parameters<typeof valider>): EntreeDuJournal[] => tranche(() => valider(...args));
 
@@ -280,7 +281,7 @@ describe('Colère des dieux (LDB 40 l.36, l.46)', () => {
     const A = pion('a', 'heros', 1);
     combat([H, A, pion('e', 'ennemi', 8)]);
     const t = lancer(H, A, P, jet({ roll: 22, sl: 2 }));
-    expect({ tranche: t, table: get().pendingCascade?.participants[0]?.table?.tableId }).toEqual({
+    expect({ tranche: t, table: get().pendingCascade?.participants.find((e) => e.table)?.table?.tableId }).toEqual({
       tranche: [INC(H, P, { id: 'lance', dr: 2 }), EFF(relu(A.id), H, 2, P, { rounds: 3 }, 'priere'), E({ etape: 'colere', lanceur: D(H), unites: 2, peche: 3 })],
       table: 'miscast-colere',
     });
@@ -390,7 +391,7 @@ describe('Surincantation en Durée (LDB 47 l.28-31)', () => {
     const H = pion('h', 'heros', 0, [LANCEUR]);
     const A = pion('a', 'heros', 1);
     combat([H, A, pion('e', 'ennemi', 8)]);
-    const t = lancer(H, A, S, jet({ sl: 4, niRequired: 2 }), { overcast: { range: 0, zone: 0, duration: 1, targets: 0, damage: 0, option: 0 } } as Partial<PendingCast>);
+    const t = lancer(H, A, S, jet({ sl: 4, niRequired: 2 }), { overcast: { range: 0, zone: 0, duration: 1, targets: 0, damage: 0, option: 0 } } as Partial<IncantationEnCours>);
     expect(t).toEqual([INC(H, S, { id: 'lance', dr: 4 }), EFF(relu(A.id), H, 4, S, { rounds: 6 })]);
   });
 });
@@ -410,7 +411,7 @@ describe('Sort Souffle (LDB 47 l.509 ; LDB 51 l.17)', () => {
     const X = pion('e', 'ennemi', 3);
     combat([H, X, pion('f', 'ennemi', 11)]);
     expect(lancer(H, X, SB, jet({ sl: 4, niRequired: 2 }))).toEqual([INC(H, SB, { id: 'lance', dr: 4 }), SO_(H, { motif: 'souffleSansType' })]);
-    const etape = get().pendingCascade!.participants[0]!;
+    const [, etape] = get().pendingCascade!.participants;
     expect(etape).toMatchObject({ kind: 'souffleDeSort', actorId: H.id, meta: { souffleDeSort: { cible: X.id, projectile: { sort: { id: SB } } } } });
     expect(etape.result ?? null, 'le dé reste à jeter').toBeNull();
     const suite = tranche(() => { get().jetLancer('cascade', etape.id); get().jetValider('cascade'); });
@@ -432,8 +433,8 @@ describe('aura anti-Sort (LDB 43 l.139-145)', () => {
     const X = pion('e', 'ennemi', 5);
     combat([H, X, W]);
     const capte = capterLesEntrees(banc);
-    banc.setState({ pendingCast: { casterId: H.id, targetId: X.id, spellId: S, missile: false, result: null } });
-    const t = tranche(() => get().jetLancer('incantation'));
+    banc.setState({ ...incantationPosee({ casterId: H.id, targetId: X.id, spellId: S, missile: false, result: null }) });
+    const t = tranche(() => jeterLIncantation(get()));
     return { mods: fenetreDIncantation(get())!.ligne!.mods, entrees: [...t, ...capte] };
   }
 

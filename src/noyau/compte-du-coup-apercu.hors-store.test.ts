@@ -34,6 +34,8 @@ import { bus, EVT } from './bus';
 import { t } from '../i18n';
 import { PASSE } from './laissezPasser.testkit';
 import { attaquePosee } from './attaque.testkit';
+import { incantationEnCours } from './etapeDIncantation';
+import { incantationPosee, jeterLIncantation } from './incantation.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -184,11 +186,11 @@ describe('le verdict de relance naît sur la cible au compte', () => {
       cible.wounds = blessuresDeBase(20, current, cible);
       cible.important = true;
       if (sauve) cible.traits = [...(cible.traits ?? []), { id: 'protection', value: 1 }];
-      banc.setState({ pendingCast: { casterId: H.id, targetId: cible.id, spellId: 'flechette', missile: true, result: null } as never });
-      banc.getState().jetLancer('incantation');
-      const jet = banc.getState().pendingCast!.result!;
+      banc.setState({ ...incantationPosee({ casterId: H.id, targetId: cible.id, spellId: 'flechette', missile: true, result: null } as never) });
+      jeterLIncantation(banc.getState());
+      const jet = incantationEnCours(banc.getState())!.result!;
       if (!jet.cast || jet.isCritical || jet.isFumble) continue;
-      banc.getState().jetValider('incantation');
+      banc.getState().jetValider('cascade');
       draineCascade(banc.getState, 200, () => 1);
       return {
         journal: banc.getState().battle!.log.map((l) => texteRedige(l.entree)).join('\n'),

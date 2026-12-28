@@ -48,7 +48,7 @@ function soignerParLaBenediction(patient: (c: Combatant) => void): Combatant {
   const blesse = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'B', seed: 13 }, catalogue());
   blesse.wounds.current = 0;
   patient(blesse);
-  banc.setState({ party: [pretre, blesse], battle: null, pendingCast: null });
+  banc.setState({ party: [pretre, blesse], battle: null, pendingCascade: null });
   applyEffects(banc.getState, banc.setState, [
     { type: 'castSpell', casterId: pretre.id, sort: { id: SOIN.id }, targetId: blesse.id, mode: 'forcerLaReussite' },
   ]);

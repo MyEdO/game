@@ -11,6 +11,7 @@ import { activeCombatant } from '../combat/arme';
 import { ADVERSAIRES, HEROS, idDe, RENCONTRE, scenario } from '../../scenes/test-scenarios/pretre-et-commandements';
 import { defenseEnCours } from '../combat/oppositionDuCoup';
 import { attaqueEnCours } from '../combat/attaqueEnCours';
+import { idDeLIncantation, jeterLIncantation } from '../incantation.testkit';
 
 const CAT = catalogueDuBanc();
 let banc: Banc;
@@ -51,9 +52,9 @@ function marcher(x: number, y: number): void {
 function prier(lanceur: string, sort: string, cible: string, de: number): void {
   g().incanterLeSort(lanceur, sort);
   g().cliquerLeCombattant(cible, { confirm: true });
-  g().jetLancer('incantation');
-  g().jetImposerLeResultat('incantation', de);
-  g().jetValider('incantation');
+  jeterLIncantation(g());
+  g().jetImposerLeResultat('cascade', de, idDeLIncantation(g()));
+  g().jetValider('cascade');
 }
 /** Joue chaque Round selon `plan`, la main rendue à chaque héros une fois ; rend le Round atteint. */
 function jouer(plan: Record<string, ((round: number) => void) | undefined>): number {

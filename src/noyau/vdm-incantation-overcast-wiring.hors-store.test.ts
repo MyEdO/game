@@ -13,6 +13,8 @@ import { testScene } from '../scenes/test-fixture';
 import type { CastResult } from '../engine/magic';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { drFixe } from '../engine/tests.testkit';
+import { idDeLIncantation } from './incantation.testkit';
+import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -38,31 +40,31 @@ function openCast() {
   const heroC = b.combatants.find((c) => c.label === 'W')!;
   banc.setState({ battle: { ...b, turn: b.order.indexOf(heroC.id), action: 'incantation', selectedSpellId: 'allure-demoniaque', acted: false } });
   cliquerSurLeCombattant(banc.getState, heroC.id);
-  banc.setState((s) => ({ pendingCast: { ...s.pendingCast!, result: critRes } }));
-  banc.getState().jetRegler('incantation', 'effetCritique', 'puissance');
+  reglerLIncantation(banc.setState, { result: critRes });
+  banc.getState().jetRegler('cascade', 'effetCritique', 'puissance', idDeLIncantation(banc.getState()));
 }
 
 describe('Câblage — « Puissance totale » VDM : +dizaines au DR, donc des pas de Surincantation', () => {
   it('option OFF (LDB 46 l.31) : DR 8 = NI 8 → aucun pas allouable', () => {
     openCast();
-    banc.getState().jetRegler('incantation', 'surincantationDuree', 1);
-    expect(banc.getState().pendingCast!.overcast ?? { duration: 0 }).toMatchObject({ duration: 0 });
+    banc.getState().jetRegler('cascade', 'surincantationDuree', 1, idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.overcast ?? { duration: 0 }).toMatchObject({ duration: 0 });
   });
 
   it('option ON : le lancer 44 porte le DR à 12 → 4 DR dépensables sur la Durée (`VDM 02 l.196`)', () => {
     reglerLaPartie(RULE, true);
     openCast();
-    banc.getState().jetRegler('incantation', 'surincantationDuree', 5); // refusé : surplus épuisé
-    expect(banc.getState().pendingCast!.overcast).toBeUndefined();
-    banc.getState().jetRegler('incantation', 'surincantationDuree', 4);
-    expect(banc.getState().pendingCast!.overcast).toEqual({ range: 0, zone: 0, duration: 4, targets: 0, damage: 0, option: 0 });
+    banc.getState().jetRegler('cascade', 'surincantationDuree', 5, idDeLIncantation(banc.getState())); // refusé : surplus épuisé
+    expect(incantationEnCours(banc.getState())!.overcast).toBeUndefined();
+    banc.getState().jetRegler('cascade', 'surincantationDuree', 4, idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.overcast).toEqual({ range: 0, zone: 0, duration: 4, targets: 0, damage: 0, option: 0 });
   });
 
   it('option ON, effet Critique AUTRE que « Puissance totale » : DR 8 = NI 8, aucun pas', () => {
     reglerLaPartie(RULE, true);
     openCast();
-    banc.getState().jetRegler('incantation', 'effetCritique', 'ineluctable');
-    banc.getState().jetRegler('incantation', 'surincantationDuree', 1);
-    expect(banc.getState().pendingCast!.overcast ?? { duration: 0 }).toMatchObject({ duration: 0 });
+    banc.getState().jetRegler('cascade', 'effetCritique', 'ineluctable', idDeLIncantation(banc.getState()));
+    banc.getState().jetRegler('cascade', 'surincantationDuree', 1, idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.overcast ?? { duration: 0 }).toMatchObject({ duration: 0 });
   });
 });

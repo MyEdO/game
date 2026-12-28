@@ -1,7 +1,7 @@
 /**
  * L'OFFRE DE FRAPPE SUIVANTE (#5636) : un enchaînement ouvert par un coup (balayage `pendingCleave`, LDB 14 l.9,
  * LDB 85 l.362) est UNE étape `attaque` de l'attaquant, poussée derrière ce que le coup a poussé, dans la fenêtre
- * d'insertion de son hôte (`cascade.sortirDeLHote`) ; la frappe suivante pose son slot sur elle.
+ * d'insertion de son hôte (`cascade.passerLEtapeCourante`) ; la frappe suivante pose son slot sur elle.
  */
 import { jouerLaFrappe } from './cascade.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -17,13 +17,14 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import { hoteOrphelin } from './slotsDeJet';
 import { coupFerme, champAttendSaFenetre } from './targetingHolder';
 import { pushDisplay } from './rollSeam';
 import { openAttackCascade } from './combat/attaque';
 import { PASSE } from './laissezPasser.testkit';
 import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours, reglerLAttaque } from './combat/attaqueEnCours';
+import { attaqueOrpheline } from './etapeDAttaque';
+import { incantationOrpheline } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -60,7 +61,7 @@ function frappePrimaire(): string[] {
   const desabonner = banc.subscribe((s) => {
     const pc = s.pendingCascade;
     const st = pc?.participants[pc.cursor];
-    if (hoteOrphelin(s, st)) fautes.push(st!.id);
+    if (attaqueOrpheline(s, st) || incantationOrpheline(s, st)) fautes.push(st!.id);
   });
   openAttackCascade(g, banc.setState, { attackerId: 'h', targetId: 'e1', location: null, result: null }, 'Attaque', 'action/attaquer');
   reglerLAttaque(banc.getState, banc.setState, { passe: PASSE,  result: touche(), defenseEnv: { parade: [], esquive: [] } });
@@ -91,7 +92,7 @@ describe('#5636 — l’offre de frappe suivante est une étape de la séquence 
     monte(1);
     expect(frappePrimaire(), 'aucun état publié n’a un hôte orphelin au curseur').toEqual([]);
     const seq = g().pendingCascade!;
-    const jets = seq.participants.map((st) => `${st.jet ?? st.kind}${st.committed ? '[C]' : ''}`);
+    const jets = seq.participants.map((st) => `${st.kind}${st.committed ? '[C]' : ''}`);
     const defense = seq.participants.findIndex((st) => st.kind === 'jetDeDefense');
     const offre = seq.participants.findIndex((st) => st.kind === 'jetDAttaque' && !st.committed);
     expect(defense, `la gratuite ouvre la défense de l’ennemi tenu par le MJ — ${jets.join(', ')}`).toBeGreaterThan(0);
@@ -120,7 +121,7 @@ describe('#5636 — l’offre de frappe suivante est une étape de la séquence 
     const desabonner = banc.subscribe((s) => {
       const pc = s.pendingCascade;
       const st = pc?.participants[pc.cursor];
-      if (hoteOrphelin(s, st)) fautes.push(st!.id);
+      if (attaqueOrpheline(s, st) || incantationOrpheline(s, st)) fautes.push(st!.id);
     });
     g().jetValider('cascade');
     desabonner();

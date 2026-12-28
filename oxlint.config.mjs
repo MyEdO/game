@@ -63,7 +63,7 @@ const VERROU_CONTENEUR = [{
     'TSAsExpression TSTypeReference > Identifier[name=/^CascadeStep$/]',
     'TSTypeAssertion TSTypeReference > Identifier[name=/^CascadeStep$/]',
   ].join(', '),
-  message: 'Contournement de conteneur (#1318 T2) : caster en `CascadeStep` fait entrer un littéral entier, `label` compris. Passer par une porte du seam (`monoStep`/`tableStep`/`choiceStep`/`quantityStep`/`displayStep`/`bandStep`/`hostStep`).',
+  message: 'Contournement de conteneur (#1318 T2) : caster en `CascadeStep` fait entrer un littéral entier, `label` compris. Passer par une porte du seam (`monoStep`/`tableStep`/`choiceStep`/`quantityStep`/`displayStep`/`bandStep`/`incantationStep`).',
 }];
 
 const VERROU_DIALECTE = [{

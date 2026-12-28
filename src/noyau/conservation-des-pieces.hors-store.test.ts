@@ -26,6 +26,8 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { refusDeConsommer } from './verdictDeConsommation';
 import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const cat = catalogueDuProcessus();
 function chasseur(...objets: string[]): Combatant {
@@ -199,12 +201,12 @@ describe('le sort Conservation (l.407 ; LDB 47 l.89-97)', () => {
     const banc = ouvrirLeBanc({ graine: 7, etat: { party: [{ ...mage, items: [...(mage.items ?? []), ...items] }], gameTime: 1000 } });
     for (let n = 0; n < lancers; n++) {
       banc.actions.incanterLeSort(mage.id, 'conservation', mage.id);
-      banc.actions.jetLancer('incantation');
-      if (!banc.getState().pendingCast!.result!.cast) {
+      jeterLIncantation(banc.getState());
+      if (!incantationEnCours(banc.getState())!.result!.cast) {
         banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, resilience: (h.resilience ?? 0) + 1 })) }));
-        banc.actions.jetForcerLaReussite('incantation');
+        banc.actions.jetForcerLaReussite('cascade', idDeLIncantation(banc.getState()));
       }
-      banc.actions.jetValider('incantation');
+      banc.actions.jetValider('cascade');
       draineEtapes(banc.getState);
     }
     return banc;

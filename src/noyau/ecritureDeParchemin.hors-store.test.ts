@@ -17,6 +17,8 @@ import { fenetreDIncantation } from './fenetreDIncantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { jeterAuRound, testEtendu } from './testEtendu.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const [ECRIT, VIERGE, PLUME, LIT] = ['parchemin-ecrit-de-test', 'parchemin-vierge-de-test', 'plume-de-test', 'talent-d-ecriture-de-test'];
@@ -72,11 +74,11 @@ function poursuivre(...des: number[]) {
 function inscrire(de: number) {
   const { choix } = offre(ebauche()!.uid)!;
   banc.actions.incanterLeSort(...(choix[0].geste.args as Parameters<typeof banc.actions.incanterLeSort>));
-  banc.getState().jetLancer('incantation');
-  banc.getState().jetImposerLeResultat('incantation', de);
+  jeterLIncantation(banc.getState());
+  banc.getState().jetImposerLeResultat('cascade', de, idDeLIncantation(banc.getState()));
   const fenetre = fenetreDIncantation(banc.getState())!;
-  if (banc.getState().pendingCast!.result!.isCritical) banc.getState().jetRegler('incantation', 'effetCritique', 'puissance');
-  banc.getState().jetValider('incantation');
+  if (incantationEnCours(banc.getState())!.result!.isCritical) banc.getState().jetRegler('cascade', 'effetCritique', 'puissance', idDeLIncantation(banc.getState()));
+  banc.getState().jetValider('cascade');
   return fenetre;
 }
 

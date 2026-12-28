@@ -35,6 +35,7 @@ import { humanizeCondition } from './codex/humanize';
 import { humanizeRefus } from './codex/refus';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const effet = (on: 'target' | 'caster', ...ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops } }) as Flow;
 const etat = (id: string, plus: object = {}): GameOp => ({ op: 'condition', id: { id }, ...plus }) as GameOp;
@@ -177,7 +178,7 @@ describe('la Condition de lancement ferme le sort avant son jet (LDB 43 l.115)',
     const lire = (est: 'noir' | 'plein') => placedZoneValidAt(banc.getState, { source: 'incantation', casterId: H.id, aVue: true, rangeTiles: 20, sort: { ...SORTS.auPoint, conditionDeLancement: { kind: 'eclairage', who: 'target', est: [est] } } }, { x: 12, y: 10 });
     enInterieur(false);
     expect([lire('noir'), lire('plein')]).toEqual([false, true]);
-    expect(castZoneSpell(banc.getState, banc.setState, H, SORTS.auPoint.id, null) && s().pendingCast?.spellId).toBe(SORTS.auPoint.id);
+    expect(castZoneSpell(banc.getState, banc.setState, H, SORTS.auPoint.id, null) && incantationEnCours(s())?.spellId).toBe(SORTS.auPoint.id);
   });
 
   it('la grammaire refuse une Condition sur la cible à un sort qui vise un point', () => {

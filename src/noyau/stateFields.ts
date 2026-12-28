@@ -43,7 +43,6 @@ const STATE_FIELDS = {
   refus: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingMountTarget: { init: null, resetOn: ['combatStart'] },
   pendingInteract: { init: null, resetOn: ['scene', 'combatStart'] },
-  pendingCast: { init: null, resetOn: ['combatStart'] },
   /** LOT DE DÉS d'un étal (#1426) : ouvert AVANT l'écran de marché/port, refermé à sa validation. */
   // Désignation NON annulable (EDO 02 l.91) : elle survit au changement de scène jusqu'au choix.
   pendingDesignationHeros: { init: null, resetOn: [] },

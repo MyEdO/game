@@ -23,6 +23,7 @@ import { spellEffectOps } from '../engine/flowCore';
 import { drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { naitreDOffice } from './cascade.testkit';
+import { idDeLIncantation, incantationPosee, jeterLIncantation } from './incantation.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -50,7 +51,7 @@ describe('L11 — zones persistantes posées par les sorts', () => {
   it('Mur de feu : mur perpendiculaire centré sur le point posé, durée (BFM) Rounds, onCross armé', () => {
     const { caster, T } = setup();
     const ok: CastResult = { cast: true, roll: 30, target: 70, sl: drFixe(12), isCritical: false, isFumble: false };
-    banc.setState({ pendingCast: { casterId: caster.id, targetId: caster.id, spellId: 'mur-de-feu', missile: false, result: ok, overcast: { range: 0, zone: 0, duration: 0, targets: 0, damage: 0, option: 6 }, zone: { center: null, placing: true } } } as never);
+    banc.setState({ ...incantationPosee({ casterId: caster.id, targetId: caster.id, spellId: 'mur-de-feu', missile: false, result: ok, overcast: { range: 0, zone: 0, duration: 0, targets: 0, damage: 0, option: 6 }, zone: { center: null, placing: true } }) } as never);
     castCommitZone(banc.getState, banc.setState, T.pos!);
     const wall = (banc.getState().battle!.zones ?? []).find((z) => z.label === 'Mur de feu')!;
     expect(wall).toBeTruthy();
@@ -66,9 +67,9 @@ describe('L11 — zones persistantes posées par les sorts', () => {
   it('Forêt d’épines : onCross Empêtré porte escapeStrength = FM du lanceur (LDB 48 l.749)', () => {
     const { caster } = setup();
     castZoneSpell(banc.getState, banc.setState, caster, 'foret-d-epines', null);
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetImposerLeResultat('incantation', 3);
-    banc.getState().jetValider('incantation');
+    jeterLIncantation(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', 3, idDeLIncantation(banc.getState()));
+    banc.getState().jetValider('cascade');
     castCommitZone(banc.getState, banc.setState, { x: 8, y: 10 });
     const zone = (banc.getState().battle!.zones ?? []).find((z) => z.label === 'Forêt d\'épines')!;
     expect(zone).toBeTruthy();

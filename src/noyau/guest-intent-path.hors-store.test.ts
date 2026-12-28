@@ -27,7 +27,6 @@ import { createHero } from '../engine/character';
 import { draineCascade } from './cascade.testkit';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, estVerbeDeFenetre, type RollVerb } from './flowVerbs';
 import { emptyScene } from './monde/scene';
-import { intentAllowedFor } from './netOwnership';
 import { refusDAjoutAuGroupe } from './partyFlow';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { engage } from './creation/engagement.testkit';
@@ -233,30 +232,7 @@ describe('#2903 — Annuler un jet par intention : seul le siège du porteur ref
   });
 });
 
-/**
- * #2961, #3311 — les annulations et jets d'un flux MONO sont les verbes de jet `jetAnnuler(flux)`/`jetLancer(flux)` : leur
- * possession suit le PORTEUR du jet (`jetOwner`), joué par `appliquerLIntentionDUnSiege`.
- */
-describe('#2961 — annulations et jets d’un flux mono : la possession suit le porteur du jet', () => {
-  const GESTES = ['jetAnnuler@incantation', 'jetLancer@incantation'];
-  /** Le verbe, le flux et le porteur du geste `verbe@flux`. */
-  const geste = (cle: string) => {
-    const [verbe, flux] = cle.split('@') as [string, keyof typeof FLOW_VERBS];
-    const w = FLOW_VERBS[flux];
-    if (w.kind !== 'mono') throw new Error(`${flux} : flux à plusieurs jets`);
-    return { verbe, args: [flux], route: w.jetOwner };
-  };
-
-  it.each(GESTES)('%s : routé par le porteur, un siège tiers est refusé, celui du porteur passe', (cle) => {
-    setup();
-    const { verbe, args, route } = geste(cle);
-    const pending = { [route.field]: 'h2' };
-    banc.setState({ [route.pending]: pending } as never);
-    expect(applyIntent(2, verbe, args)).toBe('refusee');
-    expect((banc.getState() as unknown as Record<string, unknown>)[route.pending]).toBe(pending);
-    expect(intentAllowedFor(banc.getState(), 1, verbe, args)).toBe(true);
-  });
-
+describe('#2961 — annulation d’une étape : la possession suit le porteur du jet', () => {
   it('jetAnnuler@cascade : l’étape annulable du héros de l’invité — un siège tiers est refusé, le siège du porteur la referme', () => {
     setup();
     expect(applyIntent(1, 'faireUnBattement', [])).toBe('appliquee');

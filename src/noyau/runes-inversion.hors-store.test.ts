@@ -39,6 +39,8 @@ import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, idDeLAttaque } from './attaque.testkit';
 import { rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
+import { idDeLIncantation, incantationPosee } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const CATS = { '4e': catalogueAvec({}, { regles: {}, coeur: '4e' }), '5e': catalogueAvec({}, { regles: {}, coeur: '5e' }) } as const;
 type Coeur = keyof typeof CATS;
@@ -73,9 +75,9 @@ function auCombat(coeur: Coeur, combatants: Combatant[], ...faces: number[]): Ba
   poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 50 })));
   return banc;
 }
-type FluxMono = 'incantation' | 'cascadeEnBande' | 'cascade';
+type FluxInversible = 'cascadeEnBande' | 'cascade';
 /** Lance le jet du flux `flux`, l'inverse s'il l'offre, et rend le dé retenu. */
-function joue(banc: Banc, flux: FluxMono, de: () => number | null | undefined, pid?: string): number | null | undefined {
+function joue(banc: Banc, flux: FluxInversible, de: () => number | null | undefined, pid?: string): number | null | undefined {
   const { getState: get, setState: set } = banc;
   FLOWS[flux].lancer(get, set, pid as never);
   if (FLOWS[flux].reverseAvailable(get, pid as never)) FLOWS[flux].inverser(get, set, pid as never);
@@ -129,9 +131,9 @@ describe.each(COEURS)('le jet adverse, cœur %s', (coeur) => {
     const mage = ennemi('mage', 4, null, { spells: [sort], skills: [{ id: 'langue', spec: 'magick', advances: 10 }, { id: 'priere', advances: 10 }] as Combatant['skills'] });
     const banc = auCombat(coeur, [mage, ...heros], 28);
     if (mur) banc.setState({ scene: { ...banc.getState().scene!, walls: [0, 1, 2, 3].map((y) => ({ x: 2, y, side: 'E' as const })) } });
-    banc.setState({ pendingCast: { casterId: 'mage', targetId: cible, spellId: sort, missile: false, result: null } });
-    FLOWS.incantation.lancer(banc.getState, banc.setState);
-    return banc.getState().pendingCast?.result?.roll;
+    banc.setState({ ...incantationPosee({ casterId: 'mage', targetId: cible, spellId: sort, missile: false, result: null }) });
+    FLOWS.cascade.lancer(banc.getState, banc.setState, idDeLIncantation(banc.getState()));
+    return incantationEnCours(banc.getState())?.result?.roll;
   };
   const GRUNGNI = grave('relique', ['rune-maitresse-de-grungni']);
   const EQUILIBRE = grave('amulette', ['rune-maitresse-d-equilibre']);

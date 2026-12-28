@@ -16,6 +16,7 @@ import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 const sort: SpellData = {
   id: idDeFixture('spell', 'sort-fixture-resilience'), type: 'spells', label: 'Sort de test', ecole: 'sort', subType: null,
@@ -116,20 +117,6 @@ const areneDEquipage = () => ({
  * qui bascule ci-dessous. Les flux absents sont documentés dans `SKIP` (fixture trop lourde/hors-jet).
  */
 const FIXTURES: Partial<Record<FlowKey, Fix>> = {
-  // ── Incantation / Focalisation (jet propre / DR) ──
-  // Le lanceur porte la Compétence d'incantation, à la cible 45 de son jet posé (LDB 46 l.22-24).
-  incantation: {
-    make: (win) => ({
-      battle: { combatants: [hero({ skills: [LANGUE_MAGICK_45] }), foe()], log: [] },
-      pendingCast: { casterId: 'A', targetId: 'A', spellId: sort.id, missile: false, result: { cast: win, roll: win ? 8 : 88, target: 45, sl: drFixe(win ? 3 : -4), isCritical: false, isFumble: false } },
-    }),
-    // DR sous le NI (`LDB 46 l.22-24`) : le TEST est réussi (8 ≤ 45), le
-    // sort n'est pas lancé (`cast: false`). L'issue canonique doit rester celle du TEST.
-    composite: () => ({
-      battle: { combatants: [hero({ skills: [LANGUE_MAGICK_45] }), foe()], log: [] },
-      pendingCast: { casterId: 'A', targetId: 'A', spellId: sort.id, missile: false, result: { cast: false, roll: 8, target: 45, sl: drFixe(1), isCritical: false, isFumble: false } },
-    }),
-  },
   // ── MULTI (participant/round/étape « A ») ──
   cascade: { pid: 'st1', make: (win) => ({
     battle: arena(),
@@ -163,6 +150,27 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
   }) },
 };
 
+/** L'étape d'incantation, au flux `cascade` : le lanceur porte la Compétence d'incantation, à la cible 45 de son jet posé (LDB 46 l.22-24). */
+const INCANTATION: Fix = {
+  pid: 'incantation-etape',
+  make: (win) => ({
+    battle: { combatants: [hero({ skills: [LANGUE_MAGICK_45] }), foe()], log: [] },
+    ...incantationPosee({ casterId: 'A', targetId: 'A', spellId: sort.id, missile: false, result: { cast: win, roll: win ? 8 : 88, target: 45, sl: drFixe(win ? 3 : -4), isCritical: false, isFumble: false } }),
+  }),
+  // DR sous le NI (`LDB 46 l.22-24`) : le TEST est réussi (8 ≤ 45), le
+  // sort n'est pas lancé (`cast: false`). L'issue canonique doit rester celle du TEST.
+  composite: () => ({
+    battle: { combatants: [hero({ skills: [LANGUE_MAGICK_45] }), foe()], log: [] },
+    ...incantationPosee({ casterId: 'A', targetId: 'A', spellId: sort.id, missile: false, result: { cast: false, roll: 8, target: 45, sl: drFixe(1), isCritical: false, isFumble: false } }),
+  }),
+};
+
+/** Les cas joués : la fixture de chaque flux, et l'étape d'incantation, dont l'issue de métier s'écarte du d100. */
+const CAS: readonly { nom: string; flux: FlowKey; fx: Fix }[] = [
+  ...(Object.keys(FLOW_VERBS) as FlowKey[]).flatMap((flux) => { const fx = FIXTURES[flux]; return fx ? [{ nom: flux, flux, fx }] : []; }),
+  { nom: 'cascade, étape d’incantation', flux: 'cascade', fx: INCANTATION },
+];
+
 /** Flux NON couverts par une fixture minimale — justifiés (leur `outcome` est trivial + partagé). */
 const SKIP: Partial<Record<FlowKey, string>> = {
   lotDeDes: 'Lot de dés du monde (#1426) — le flux n’a NI Chance NI Résilience (`verbs: [setForcedRoll]`) : il n’y a pas d’issue à gater. Un dé du lot ne réussit ni n’échoue, il tombe ; son `outcome` est scellé neutre sur sa valeur, et `failed` n’a aucun consommateur.',
@@ -175,7 +183,7 @@ beforeEach(() => {
 
 describe('Issue canonique (outcome) — la Chance est gatée par l’issue RÉELLE (failed dérivé == won)', () => {
   // Les flux « à risque » (issues multi-valeurs : combiné/opposé/DR/jet-propre-vs-issue) DOIVENT être couverts.
-  const REQUIRED: readonly FlowKey[] = ['incantation', 'cascadeEnBande'];
+  const REQUIRED: readonly FlowKey[] = ['cascade', 'cascadeEnBande'];
   it('couvre tous les flux à risque (multi-valeurs)', () => {
     const missing = REQUIRED.filter((p) => !(p in FIXTURES));
     expect(missing, 'flux à risque sans fixture').toEqual([]);
@@ -189,26 +197,21 @@ describe('Issue canonique (outcome) — la Chance est gatée par l’issue RÉEL
   /** La relance de Chance (`jetRelancer`) sur le flux `flux`, la rangée `pid` posée sur un flux multi. */
   const relancer = (flux: string, pid?: string): void =>
     (banc.getState().jetRelancer as (flux: string, pid?: string) => void)(flux, pid);
-  for (const prefix of Object.keys(FLOW_VERBS) as FlowKey[]) {
-    const fx = FIXTURES[prefix];
-    if (!fx) {
-      it.skip(`${prefix} — non piloté (${SKIP[prefix] ?? 'à couvrir'})`, () => {});
-      continue;
-    }
-    it(`${prefix} : reroll DISPONIBLE sur un perdant, NO-OP sur un gagnant`, () => {
+  for (const { nom, flux, fx } of CAS) {
+    it(`${nom} : reroll DISPONIBLE sur un perdant, NO-OP sur un gagnant`, () => {
       // (a) PERDANT → outcome.won=false → failed=true → la Chance se dépense.
       seedBattleRng(9);
       banc.setState({ battle: null } as never);
       banc.setState(fx.make(false) as never);
-      relancer(prefix, fx.pid);
-      expect(fortuneOfA(), `${prefix} perdant : la relance de Chance doit être DISPONIBLE (1 Point dépensé)`).toBe(0);
+      relancer(flux, fx.pid);
+      expect(fortuneOfA(), `${nom} perdant : la relance de Chance doit être DISPONIBLE (1 Point dépensé)`).toBe(0);
 
       // (b) GAGNANT → outcome.won=true → failed=false → aucune relance possible (no-op).
       seedBattleRng(9);
       banc.setState({ battle: null } as never);
       banc.setState(fx.make(true) as never);
-      relancer(prefix, fx.pid);
-      expect(fortuneOfA(), `${prefix} gagnant : la relance de Chance doit être un NO-OP (Point conservé)`).toBe(1);
+      relancer(flux, fx.pid);
+      expect(fortuneOfA(), `${nom} gagnant : la relance de Chance doit être un NO-OP (Point conservé)`).toBe(1);
     });
   }
 });
@@ -231,10 +234,8 @@ describe('Issue canonique (outcome) — la Chance est gatée par l’issue RÉEL
  * Un Test OPPOSÉ n'y fait pas exception : la perte de l'opposition est `perdu` (`RollInfluenceView.lost`), jamais `won`.
  */
 describe('#1318 V4 — l’issue canonique est COHÉRENTE avec les chiffres qu’elle porte', () => {
-  for (const prefix of Object.keys(FLOW_VERBS) as FlowKey[]) {
-    const fx = FIXTURES[prefix];
-    if (!fx) continue;
-    it(`${prefix} : outcome.won == evaluateTest(roll, cible), issues nominales${fx.composite ? ' + composée' : ''}`, () => {
+  for (const { nom: cas, flux, fx } of CAS) {
+    it(`${cas} : outcome.won == evaluateTest(roll, cible), issues nominales${fx.composite ? ' + composée' : ''}`, () => {
       const divergences: string[] = [];
       // Les deux issues nominales, PLUS — quand le flux en a une — l'issue COMPOSÉE (d100 réussi,
       // métier défavorable) : c'est le seul état où le verdict peut s'écarter du dé, donc le seul qui
@@ -248,13 +249,13 @@ describe('#1318 V4 — l’issue canonique est COHÉRENTE avec les chiffres qu�
         seedBattleRng(9);
         banc.setState({ battle: null } as never);
         banc.setState(state as never);
-        const o = FLOWS[prefix as keyof typeof FLOWS].outcomeOf(banc.getState, fx.pid);
-        expect(o, `${prefix} : l’issue canonique doit être lisible sur un pending ouvert`).not.toBeNull();
+        const o = FLOWS[flux].outcomeOf(banc.getState, fx.pid);
+        expect(o, `${cas} : l’issue canonique doit être lisible sur un pending ouvert`).not.toBeNull();
         const propre = evaluateTest(o!.roll, cibleDuTest(o!.target)).success;
         if (o!.won !== propre) divergences.push(`${nom} : won=${o!.won} roll=${o!.roll} cible=${o!.target}`);
       }
       expect(divergences,
-        `${prefix} : le verdict du seam contredit ses propres chiffres. La ligne de la modale ne peut `
+        `${cas} : le verdict du seam contredit ses propres chiffres. La ligne de la modale ne peut `
         + 'alors être à la fois vraie et alignée sur la fenêtre d’influence (bouton rendu, verbe inerte). '
         + 'Corriger l’issue.',
       ).toEqual([]);
@@ -275,10 +276,8 @@ describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standar
     const dizaines = (entier: number) => Math.floor(entier / 10);
     const drDuDe = (de: number, cible: number) => rapide ? dizaines(de) : dizaines(cible) - dizaines(de);
 
-    for (const flux of Object.keys(FLOW_VERBS).filter((f) => fluxAccepte(f, 'forcerLaReussite'))) {
-      it(`${flux} : le DR suit le dé choisi`, () => {
-        const fx = FIXTURES[flux];
-        if (!fx) throw new Error(`Fixture de Résilience requise pour ${flux}`);
+    for (const { nom, flux, fx } of CAS.flatMap(({ flux, ...cas }) => (fluxAccepte(flux, 'forcerLaReussite') ? [{ ...cas, flux }] : []))) {
+      it(`${nom} : le DR suit le dé choisi`, () => {
         const { pid } = fx;
         const h = FLOWS[flux];
         const get = banc.getState;

@@ -1,10 +1,10 @@
 /**
- * LA FENÊTRE D'INCANTATION EN DONNÉES (#3059) — ce que la fenêtre d'incantation (`pendingCast`) montre, lu de l'état :
+ * LA FENÊTRE D'INCANTATION EN DONNÉES (#3059) — ce que la fenêtre d'incantation montre, lu de l'état :
  * le Sort, son NI et sa Zone d'Effet, la ligne du jet (aperçu ou jet tombé), les réglages d'avant et d'après le jet
  * (ton de la Prière, forme de l'arme invoquée, effet d'Incantation Critique, Surincantation, jets sur le Tableau, pose
- * de la zone), chacun avec la raison qui le refuse, les fermetures du flux `incantation`, l'annulation et l'issue. Lecteur PUR,
+ * de la zone), chacun avec la raison qui le refuse, les fermetures de son jet, l'annulation et l'issue. Lecteur PUR,
  * partagé par l'écran d'incantation et par tout hôte qui lit la partie sans écran ; ses refus sont ceux que
- * les réglages du jet (`jetRegler('incantation', …)`, `reglagesDuCombat`) et la pose de la zone appliquent (`combatSlice.ts`).
+ * les réglages du jet (`jetRegler('cascade', …)`, `reglagesDuCombat`) et la pose de la zone appliquent (`combatSlice.ts`).
  * Ses textes sortent du catalogue par `t()`.
  */
 import type { Jeu } from './etat';
@@ -45,7 +45,8 @@ import { chanceDeSurmenage, surmenageEncouru } from '../engine/surmenage';
 import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme, type SelectionNommee } from './reglages';
 import { effetDeLOption, nomDeLOption, prixDeLOption } from './codex/describe';
-import type { PendingCast } from './pendings/incantation';
+import { etapeDIncantationCourante, incantationCourante } from './etapeDIncantation';
+import type { IncantationEnCours } from './pendings/incantation';
 import {
   exclusionRompue,
   optionsPrises,
@@ -160,9 +161,9 @@ export interface FenetreDIncantation {
   crans: ChoixNomme<number>[];
   /** Les options à prix fixe offertes au Sort lancé, chacune avec ce qui la refuse ; `null` sans option. LDB 47 l.17 */
   options: SelectionNommee | null;
-  /** La pose de la zone après le jet (`jetRegler('incantation', 'carte', 'zone')`) : la raison qui la refuse ; `null` sans zone à poser. */
+  /** La pose de la zone après le jet (`jetRegler('cascade', 'carte', 'zone')`) : la raison qui la refuse ; `null` sans zone à poser. */
   pose: { refus: RaisonDuRefus | null } | null;
-  /** Les fermetures du flux `incantation` (`FLOWS.incantation.fermetures`). */
+  /** Les fermetures du jet de l'étape (`fermeturesDuFlux`). */
   fermetures: FermeturesDuJet;
   /** Pourquoi l'annulation est refusée (`fermetures.cancel`), `null` si elle est offerte. */
   annulation: RaisonDuRefus | null;
@@ -173,8 +174,8 @@ export interface FenetreDIncantation {
 /** Ce que refuse le réglage `reglage` de l'incantation maintenant, en mots du joueur ; `null` : ouvert. La fermeture
  *  est celle que `jetRegler` applique (`fermetureDuReglage` : sa phase, puis son offre) ; la fenêtre et les refus de
  *  valeur ci-dessous la lisent ici. */
-export function refusDuReglage(s: EtatDIncantation, reglage: ReglageDu<'incantation'>): RaisonDuRefus | null {
-  const f = fermetureDuReglage(() => s, 'incantation', reglage);
+export function refusDuReglage(s: EtatDIncantation, reglage: ReglageDu<'cascade'>): RaisonDuRefus | null {
+  const f = fermetureDuReglage(() => s, 'cascade', reglage, etapeDIncantationCourante(s)?.id);
   return f ? { motif: 'jetFerme', fermeture: f } : null;
 }
 
@@ -183,7 +184,8 @@ export function refusDuReglage(s: EtatDIncantation, reglage: ReglageDu<'incantat
 export function refusDuChoixCritique(s: EtatDIncantation, choix: CritChoice): RaisonDuRefus | null {
   const ferme = refusDuReglage(s, 'effetCritique');
   if (ferme) return ferme;
-  const sort = s.pendingCast && effectiveSpellOf(s.pendingCast, actorIn(s, s.pendingCast.casterId), catalogueDu(s));
+  const pc = incantationCourante(s);
+  const sort = pc && effectiveSpellOf(pc, actorIn(s, pc.casterId), catalogueDu(s));
   return choix === 'critique' && sort && !sortInfligeDesDegats(sort) ? { motif: 'sortSansDegats' } : null;
 }
 
@@ -222,7 +224,7 @@ export function refusDesBlessuresContreDR(s: EtatDIncantation, n: number): Raiso
 }
 
 /** Ce que permet la Surincantation du lancement `pc` : `null` sans jet, sans lanceur ou sans Sort. */
-function etatDeLaSurincantation(s: EtatDIncantation, cat: Catalogue, pc: PendingCast | null = s.pendingCast) {
+function etatDeLaSurincantation(s: EtatDIncantation, cat: Catalogue, pc: IncantationEnCours | null = incantationCourante(s)) {
   const lanceur = pc && actorIn(s, pc.casterId);
   const sort = pc && effectiveSpellOf(pc, lanceur ?? undefined, cat);
   if (!pc?.result || !sort || !lanceur) return null;
@@ -283,7 +285,7 @@ export function refusDesOptionsDeSurincantation(s: EtatDIncantation, cles: reado
 /** Ce qui refuse la pose de la zone (`on`) ou le retour à la fenêtre (`!on`) : aucune zone à poser hors combat, jet non
  *  lancé, Sort qui ne part pas (`castAfterCrit`), lanceur d'un autre siège. LDB 47 l.15, l.28 ; LDB 46 l.31 */
 export function refusDeLaPose(s: EtatDIncantation, on: boolean): RaisonDuRefus | null {
-  const pc = s.pendingCast;
+  const pc = incantationCourante(s);
   if (!zoneNonPosee(pc) || !s.battle) return { motif: 'jetFerme', fermeture: 'nonOffert' };
   if (!on) return pc.zone.placing ? null : { motif: 'jetFerme', fermeture: 'nonOffert' };
   const spell = effectiveSpellOf(pc, actorIn(s, pc.casterId), catalogueDu(s));
@@ -294,8 +296,8 @@ export function refusDeLaPose(s: EtatDIncantation, on: boolean): RaisonDuRefus |
 }
 
 /** Le réglage `reglage` se montre : ouvert, ou refusé au seul siège qui ne pilote pas le lanceur (`rangeeTemoin`). */
-const seMontre = (s: EtatDIncantation, reglage: ReglageDu<'incantation'>): boolean => {
-  const f = fermetureDuReglage(() => s, 'incantation', reglage);
+const seMontre = (s: EtatDIncantation, reglage: ReglageDu<'cascade'>): boolean => {
+  const f = fermetureDuReglage(() => s, 'cascade', reglage, etapeDIncantationCourante(s)?.id);
   return !f || f === 'rangeeTemoin';
 };
 
@@ -374,9 +376,9 @@ function lignesDeLOption(o: OptionDuLancement, prises: readonly string[], prix: 
   ];
 }
 
-/** La fenêtre d'incantation ouverte (`pendingCast`), `null` sans incantation en attente. PUR. */
+/** La fenêtre de l'incantation que joue l'étape courante, `null` hors d'elle. PUR. */
 export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | null {
-  const pc = s.pendingCast;
+  const pc = incantationCourante(s);
   if (!pc) return null;
   const lanceur = actorIn(s, pc.casterId);
   const cible = actorIn(s, pc.targetId);
@@ -385,9 +387,9 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   if (!lanceur || !cible || !sort) return null;
   const res = pc.result;
   const priere = castInfoIsPrayer(sort);
-  const montre = (reglage: ReglageDu<'incantation'>): boolean => seMontre(s, reglage);
-  const choix = <V extends string | number | boolean>(reglage: ReglageDu<'incantation'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> =>
-    ({ geste: gesteDuReglage('incantation', reglage), libelle: libelleDuReglage('incantation', reglage, cat), choisie, options });
+  const montre = (reglage: ReglageDu<'cascade'>): boolean => seMontre(s, reglage);
+  const choix = <V extends string | number | boolean>(reglage: ReglageDu<'cascade'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> =>
+    ({ geste: gesteDuReglage('cascade', reglage), libelle: libelleDuReglage('cascade', reglage, cat), choisie, options });
   const ni = res?.niRequired ?? castingNumberOf(sort, magieDuLieu(s, lanceur), pc.rituel?.niMods, lanceur, cat) ?? null;
   const forme = pc.zone ? formeDuLancer(s, pc, sort, lanceur, cat) : null;
   const zoneAPoser = zoneNonPosee(pc) && ancreDeLaZdE(sort) === 'point';
@@ -399,7 +401,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const valeurDeCibles = choixDeCiblesRetenu(optionsDeCibles, pc.choixDeCibles)?.id ?? null;
   const refusDesCibles = refusDuReglage(s, 'choixDeCibles');
   const refusDeForme = refusDuReglage(s, 'formeConjuree');
-  const fermetures = fermeturesDuFlux(s, 'incantation');
+  const fermetures = fermeturesDuFlux(s, 'cascade', etapeDIncantationCourante(s)?.id);
   const surincantation = surincantationEnVue(s, cat);
   const groupes = surincantation ? optionsDeSurincantationEnAttente(s) : [];
   const prises = pc.optionsDeSurincantation ?? [];
@@ -472,7 +474,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
     })))),
     options: groupes.some((g) => g.options.length)
       ? {
-          geste: gesteDuReglage('incantation', 'optionsDeSurincantation'), libelle: libelleDuReglage('incantation', 'optionsDeSurincantation', cat), choisies: [...prises],
+          geste: gesteDuReglage('cascade', 'optionsDeSurincantation'), libelle: libelleDuReglage('cascade', 'optionsDeSurincantation', cat), choisies: [...prises],
           options: groupes.flatMap(({ prix, options }) => options.flatMap((o) => lignesDeLOption(o, prises, prix, lanceur, cat)))
             .map((ligne) => ({ ...ligne, refus: refusDesOptionsDeSurincantation(s, ligne.valeur) })),
         }
@@ -495,7 +497,7 @@ export type IssueDuLancer =
 /** Issue de l'incantation ; `null` avant le jet, et pour un Sort qu'un Contre-sort peut encore annuler
  *  (`contreSortAttendu`) ou a annulé (#1004). LDB 46 l.22-32, l.156 */
 function issueDeLIncantation(s: EtatDIncantation, sort: SpellLike): IssueDuLancer | null {
-  const pc = s.pendingCast;
+  const pc = incantationCourante(s);
   const res = pc?.result;
   if (!pc || !res) return null;
   if (res.dispelled || (res.cast && contreSortAttendu(s, pc).length > 0)) return null;

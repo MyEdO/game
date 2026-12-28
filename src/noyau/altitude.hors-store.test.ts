@@ -68,6 +68,8 @@ import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { batteryBlock } from './targetingModes';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const BLESSE: SpellData['effects'] = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }] } };
 const AIRE = { kind: 'area', span: 'diameter', meters: 12 } as SpellData['target'];
@@ -372,13 +374,13 @@ describe('les Sorts et l’altitude (LDB 85 l.437 ; LDB 47 l.28)', () => {
     const hero = lanceur(BOULE, 90, 20);
     aLui(hero.id);
     g().incanterLeSort(hero.id, BOULE.id);
-    g().jetLancer('incantation');
-    g().jetImposerLeResultat('incantation', 7);
-    g().jetRegler('incantation', 'carte', 'zone');
-    expect(g().pendingCast?.zone?.placing).toBe(true);
+    jeterLIncantation(g());
+    g().jetImposerLeResultat('cascade', 7, idDeLIncantation(g()));
+    g().jetRegler('cascade', 'carte', 'zone', idDeLIncantation(g()));
+    expect(incantationEnCours(g())?.zone?.placing).toBe(true);
     g().cliquerLaCaseDuCombat(centre);
     draineCascade(banc.getState);
-    expect(g().pendingCast).toBeNull();
+    expect(incantationEnCours(g())).toBeNull();
     expect(blesses()).toEqual(touches);
   });
 
@@ -394,7 +396,7 @@ describe('les Sorts et l’altitude (LDB 85 l.437 ; LDB 47 l.28)', () => {
     g().incanterLeSort(hero.id, TOUCHER.id);
     cliquerSurLeCombattant(banc.getState, 'p', { confirm: true });
     expect(g().refus?.raison).toMatchObject({ motif: 'enVol' });
-    expect(g().pendingCast).toBeNull();
+    expect(incantationEnCours(g())).toBeNull();
     poserLAltitude(tous(), lu('ballon'), 0);
     expect(refus(hero, 'p')).toBeNull();
     expect(enPlus()).toEqual(['ballon', 'p', 'q']);
@@ -476,8 +478,8 @@ describe('l’IA d’un sorcier au sol, face à un groupe en vol et un groupe au
       lu('adversaire').pos = { x: 7, y: 6 };
       lu('s').pos = { x: 8, y: 6 };
       runEnemyAI(banc.getState, banc.setState, 'adversaire');
-      while (!g().pendingCast && banc.reprendreLesEnAttente());
-      const visee = g().pendingCast?.targetId;
+      while (!incantationEnCours(g()) && banc.reprendreLesEnAttente());
+      const visee = incantationEnCours(g())?.targetId;
       jouer();
       return visee;
     };
@@ -492,9 +494,9 @@ describe('une zone qui dure garde l’altitude de sa pose', () => {
     hero.pos = { x: 14, y: 5 };
     aLui(hero.id);
     g().incanterLeSort(hero.id, NUAGE.id);
-    g().jetLancer('incantation');
-    g().jetImposerLeResultat('incantation', 7);
-    g().jetRegler('incantation', 'carte', 'zone');
+    jeterLIncantation(g());
+    g().jetImposerLeResultat('cascade', 7, idDeLIncantation(g()));
+    g().jetRegler('cascade', 'carte', 'zone', idDeLIncantation(g()));
     g().cliquerLaCaseDuCombat(pt);
     expect(g().battle!.zones).toHaveLength(1);
   };

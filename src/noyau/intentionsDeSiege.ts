@@ -9,23 +9,18 @@
  * verbe `invité` ou de jet que sa route refuse au siège local, et chez l'invité un verbe `hôte` ou une intention à siège,
  * se refusent avant tout effet ou envoi. Chez l'hôte, toute intention d'un siège passe par `appliquerLIntentionDUnSiege`.
  */
-import { coopFlowIntents, type FLOW_VERBS } from './flowVerbs';
+import { coopFlowIntents } from './flowVerbs';
 import type { Get } from './flowTypes';
 import type { Jeu } from './etat';
 import { compagnieTenueDeLIntention, intentAllowedFor, refusDeDecisionDeGroupe, withActingSeat } from './netOwnership';
-import { ACTIONS_DU_MONDE, ACTIONS_INVITEES, CLASSE_DES_ACTIONS_DU_NOYAU, type ActionDeClasse, type ClasseCoop } from './classesDesActions';
+import { ACTIONS_DU_MONDE, ACTIONS_INVITEES, CLASSE_DES_ACTIONS_DU_NOYAU, type ClasseCoop } from './classesDesActions';
 import { worldSeat } from './sieges';
 import { refusDeLaTenue } from './compagnies';
 import { VERBE_DE_SORTIE } from './sortieDeFenetre';
 import type { RaisonDuRefus } from '../engine/journal';
 
-type Table = typeof FLOW_VERBS;
-
 export type Majuscule = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' | 'K' | 'L' | 'M' | 'N' | 'O' | 'P' | 'Q'
   | 'R' | 'S' | 'T' | 'U' | 'V' | 'W' | 'X' | 'Y' | 'Z';
-type Minuscule = Lowercase<Majuscule>;
-/** Site qui pose un flux sans action de store : `<module>.<fonction>`. */
-export type SiteInterne = `${string}${Minuscule}.${Minuscule}${string}`;
 
 /** Les verbes de jet (`coopFlowIntents`). */
 const VERBES_DE_JET_COOP: ReadonlySet<string> = new Set(coopFlowIntents());
@@ -78,22 +73,6 @@ export const intentionAuJeu = <I extends { type: string; args?: readonly unknown
 /** Allowlist côté hôte / interception côté invité : la classe `invité`, les verbes de jet, et la classe `monde`, que le
  *  siège du monde invité envoie. */
 export const GUEST_INTENTS: ReadonlySet<string> = new Set([...ACTIONS_INVITEES, ...VERBES_DE_JET_COOP, ...ACTIONS_DU_MONDE]);
-
-type FluxMono = { [K in keyof Table]: Table[K] extends { kind: 'mono' } ? K : never }[keyof Table];
-type Ouvreurs = readonly [ActionDeClasse<'invité'>, ...ActionDeClasse<'invité'>[]];
-/**
- * OUVERTURE de chaque flux mono — total sur `FluxMono` : sans ouvreur atteignable, ses verbes exposés
- * sont une surface MORTE. Au moins un des deux champs, cumulables :
- *  - `parInvite` : ouvreurs qu'un invité doit pouvoir demander (classe `invité`) ;
- *  - `interne` : aucune action de store n'ouvre ce flux — la valeur NOMME le site qui le pose.
- * Le jet, une fois ouvert, est joué ENTIER par le siège de son porteur (verbes de jet, clôture comprise, routes de
- * `netOwnership`).
- */
-export type Ouverture = { parInvite?: Ouvreurs; interne?: SiteInterne } & ({ parInvite: unknown } | { interne: unknown });
-const OUVERTURE_DES_FLUX = {
-  incantation: { parInvite: ['cliquerLaCase', 'incanterLeSort', 'incanterEnActionGratuite'] },
-} satisfies Record<FluxMono, Ouverture>;
-void OUVERTURE_DES_FLUX;
 
 /** Issue du routage d'une intention de siège : ignorée hors allowlist, refusée hors possession, ou jouée par son action. */
 export type IssueDIntention = 'hors-allowlist' | 'refusee' | 'appliquee';

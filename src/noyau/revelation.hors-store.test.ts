@@ -33,6 +33,7 @@ import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 import { rendreLaCarte } from '../../hotes/texte/vue';
 import { PASSE } from './laissezPasser.testkit';
+import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
 
 const surLaCible = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } }) as SpellData['effects'];
 const sortQui = (nom: string, op: object, champs: object = {}) =>
@@ -193,12 +194,12 @@ describe('`reveler` une personne', () => {
     const banc = ouvrir([pion('mage', 'heros', 0, { spells: [TOUT_DIRE.id] })], false, { dialogues: [DIALOGUE] as never, entities: [habitant('garde', 1, mene ? { dialogueId: { id: 'd' } } : {})] });
     expect(gesteDIncantation(banc.getState(), 'mage', TOUT_DIRE.id, 'garde')?.refus).toBeNull();
     banc.getState().incanterLeSort('mage' as never, TOUT_DIRE.id as never, 'garde' as never);
-    const pc = banc.getState().pendingCast!;
+    const pc = incantationEnCours(banc.getState())!;
     expect([pc.targetId, banc.getState().pnjsHeberges.map((h) => h.fiche.id)]).toEqual(['garde', ['garde']]);
     libererLesPnjsHeberges(banc.getState, banc.setState);
     expect(banc.getState().pnjsHeberges, 'la cible du lancement en attente reste en jeu').toHaveLength(1);
-    banc.setState({ pendingCast: { ...pc, result: jet() } });
-    banc.getState().jetValider('incantation');
+    reglerLIncantation(banc.setState, { result: jet() });
+    banc.getState().jetValider('cascade');
     draineCascade(banc.getState);
     expect(dites(banc)).toContain(t(cle, { nom: fixtureText('garde') }));
     expect([banc.getState().battle, banc.getState().pnjsHeberges]).toEqual([null, []]);

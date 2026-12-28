@@ -10,6 +10,7 @@ import { draineCascade, draineEtapes } from '../cascade.testkit';
 import { gestesDExploration } from '../gestesDExploration';
 import { gestesDeLObjet } from '../gestesDeLObjet';
 import { bourse } from '../interlude.testkit';
+import { TEST_DE_SCENE } from '../effets/testDuFlux';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { servicesDuLieu } from '../lieuFlow';
 import { lieuEnVue } from '../lieuEnVue';
@@ -108,7 +109,7 @@ describe('les offres de la taverne', () => {
   it('la bière se paie et se boit sous son Test de Résistance à l’alcool', () => {
     const { paye, usage } = consommer('boire-biere', 'biere-pinte');
     expect(paye).toBe(prix('boire-biere'));
-    expect(usage.map((e) => [e.jet, e.actorId])).toEqual([['test', SOLDAT]]);
+    expect(usage.map((e) => [e.kind, e.actorId])).toEqual([[TEST_DE_SCENE, SOLDAT]]);
   });
 
   it.each([[1, ['operationsDe', 'maladieDeFinDeCombat']], [2, ['operationsDe']]])('le repas douteux se paie, et son d10 à %i ouvre %j', (d10, attendu) => {

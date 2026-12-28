@@ -25,14 +25,14 @@ import { cibleDuTest, jeterLeDe, type JetDeTest } from '../engine/tests';
 import { type Combatant, type LigneDeDR } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { cascadeDeTest } from './cascade.testkit';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { jetsEnVue } from './jetsEnVue';
-import { cleDeFixture } from './noyau.testkit';
 import { monoStep, openSequence } from './rollSeam';
 import { roundsDeFocalisationAttendus } from './progresEtendu';
 import { FLOWS } from './rollFlowSpecs';
 import { d100 } from '../engine/dice';
+import { idDeLIncantation, incantationPosee } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const MALUS = 2;
 const AILLEURS = 1;
@@ -140,33 +140,33 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
 
   describe('à dé égal, chaque voie rend le DR du jet naturel', () => {
     const DE = 12;
-    const issue = () => garanti(banc.getState().pendingCast?.result, 'A', 'jet d’incantation');
+    const issue = () => garanti(incantationEnCours(banc.getState())?.result, 'A', 'jet d’incantation');
     /** L'incantation en attente du mage sous malus, après le dé `de` jeté avant ce malus, ou sans dé. */
     const ouvrir = (de: number | null) => {
-      const result = de && incanter(poser(mage([])), FEU, de);
+      const result = de === null ? null : incanter(poser(mage([])), FEU, de);
       const c = poser(mage(['malus-du-feu']));
       setDesFixes(true);
-      banc.setState({ pendingCast: { casterId: 'A', targetId: 'E', spellId: FEU, missile: false, result } } as never);
+      banc.setState({ ...incantationPosee({ casterId: 'A', targetId: 'E', spellId: FEU, missile: false, result }) } as never);
       return c;
     };
     it('dé fixé', () => {
       const c = ouvrir(73);
-      banc.getState().jetImposerLeResultat('incantation', DE);
+      banc.getState().jetImposerLeResultat('cascade', DE, idDeLIncantation(banc.getState()));
       expect(issue().roll).toBe(DE);
       expect(issue().sl).toBe(incanter(c, FEU, DE).sl);
     });
     it('Résilience, dé par défaut puis dé choisi', () => {
       const c = ouvrir(null);
-      banc.getState().jetForcerLaReussite('incantation');
-      expect(banc.getState().pendingCast, 'prémisse : la dépense est faite').toMatchObject({ forcee: true });
+      banc.getState().jetForcerLaReussite('cascade', idDeLIncantation(banc.getState()));
+      expect(incantationEnCours(banc.getState()), 'prémisse : la dépense est faite').toMatchObject({ forcee: true });
       expect(issue().sl, `dé par défaut ${issue().roll}`).toBe(incanter(c, FEU, issue().roll).sl);
-      banc.getState().jetImposerLeResultat('incantation', DE);
+      banc.getState().jetImposerLeResultat('cascade', DE, idDeLIncantation(banc.getState()));
       expect(issue().roll).toBe(DE);
       expect(issue().sl, 'dé choisi').toBe(incanter(c, FEU, DE).sl);
     });
     it('relance', () => {
       const c = ouvrir(73);
-      banc.getState().jetRelancer('incantation');
+      banc.getState().jetRelancer('cascade', idDeLIncantation(banc.getState()));
       expect(issue().sl, `dé relancé ${issue().roll}`).toBe(incanter(c, FEU, issue().roll).sl);
     });
   });
@@ -196,15 +196,14 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
     poser(c);
     banc.setState({
       battle: null,
-      pendingCascade: cascadeDeTest([{ id: 'incantation-du-banc', kind: cleDeFixture('castJet'), jet: 'incantation', actorId: 'A' }]),
-      pendingCast: { casterId: 'A', targetId: 'A', spellId: FEU, missile: false, result: null },
+      ...incantationPosee({ casterId: 'A', targetId: 'A', spellId: FEU, missile: false, result: null }),
     } as never);
     const nommees = (l: readonly LigneDeDR[] | undefined) => l?.map(({ label, dr }) => ({ label, dr }));
     const armure = lignesDuTestDeMagie(c, 'incantation', 'toujours', { spell: sort(FEU), env: {} }, cat);
     expect(nommees(armure)).toEqual([{ label: 'Armure', dr: armure[0].dr }]);
     const attendu = [{ label: 'Voile', dr: -1 }, { label: 'malus-du-feu', dr: -MALUS }, ...nommees(armure)!];
     expect(nommees(fenetreDIncantation(banc.getState())?.ligne?.modsDR), 'fenêtre').toEqual(attendu);
-    expect(jetsEnVue(banc.getState()).find((j) => j.flux === 'incantation')?.lignes[0], 'vue des jets').toMatchObject({ modsDR: attendu });
+    expect(jetsEnVue(banc.getState()).find((j) => j.flux === 'cascade')?.lignes[0], 'vue des jets').toMatchObject({ modsDR: attendu });
   });
 
   it('la ligne d’un Test simple nomme le DR du porteur, avant comme après le dé', () => {
@@ -234,9 +233,9 @@ it('l’inversion garde le DR du porteur (cœur 4e)', () => {
     banc = ouvrirLeBanc({ catalogue: cat });
     banc.setState({ party: [c], battle: { combatants: [c, combattantDeTest({ id: 'E', kind: 'ennemi' })], log: [], order: ['A', 'E'], turn: 0, round: 1 } } as never);
     const jeter = (de: number) => resolveCasting(c, garanti(entreeDe('spells', FEU, cat), FEU, 'sort'), d100(deFixe(de)), 'intermediaire', 0, {}, {}, {}, [], cat);
-    banc.setState({ pendingCast: { casterId: 'A', targetId: 'E', spellId: FEU, missile: false, result: jeter(71) } } as never);
-    FLOWS.incantation.inverser(banc.getState, banc.setState);
-    const r = garanti(banc.getState().pendingCast?.result, 'A', 'jet inversé');
+    banc.setState({ ...incantationPosee({ casterId: 'A', targetId: 'E', spellId: FEU, missile: false, result: jeter(71) }) } as never);
+    FLOWS.cascade.inverser(banc.getState, banc.setState, idDeLIncantation(banc.getState()));
+    const r = garanti(incantationEnCours(banc.getState())?.result, 'A', 'jet inversé');
     expect(r.roll, 'prémisse : le dé est inversé').toBe(17);
     expect(r.sl).toBe(jeter(17).sl);
     return r.sl;

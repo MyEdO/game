@@ -25,6 +25,7 @@ import { castTargetBlock, sortsDissipables } from './combat/incantation';
 import { shipManeuverParams } from './shipManeuver';
 import { propulsionEnJeu, ventSurLaCoque } from './shipCrew';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { jeterLIncantation } from './incantation.testkit';
 
 const feuille = (on: string, ...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops } }) as NonNullable<SpellData['effects']>;
 const surLaCoque = (nom: string, ...ops: object[]) => sortDeTest(nom, {
@@ -62,8 +63,8 @@ const lancer = (spellId: string, cible?: string) => {
   g().incanterLeSort(g().party[0].id, spellId, cible);
   if (g().refus) return g().refus!.raison;
   imposerLesD100(21);
-  g().jetLancer('incantation');
-  g().jetValider('incantation');
+  jeterLIncantation(g());
+  g().jetValider('cascade');
   draineEtapes(g);
   return null;
 };

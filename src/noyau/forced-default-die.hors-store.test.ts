@@ -12,6 +12,8 @@ import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, idDeLAttaque } from './attaque.testkit';
+import { idDeLIncantation, incantationPosee } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -44,7 +46,7 @@ const C = (over: Partial<Combatant>): Combatant =>
 const LANGUE_MAGICK_45 = { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 15 } as const;
 
 beforeEach(() => {
-  banc.setState({ pendingCascade: null, pendingCast: null, battle: null });
+  banc.setState({ pendingCascade: null, battle: null });
 });
 
 /** Attaque ratée sur un DOUBLE malheureux (88 vs 45) — le pire cas mesuré. */
@@ -108,21 +110,21 @@ describe('incantation — le dé par défaut ne gonfle pas le DR (sonde `cast` p
     seedBattleRng(7);
     banc.setState({
       battle: { combatants: [C({ id: 'A', label: 'Mage', resilience: 2, skills: [LANGUE_MAGICK_45] }), C({ id: 'B', label: 'Cible', kind: 'ennemi', pos: { x: 1, y: 0 } })], log: [] } as never,
-      pendingCast: {
+      ...incantationPosee({
         casterId: 'A', targetId: 'A', spellId: 'drain', missile: false,
         result: { cast: false, roll: 88, target: 45, sl: -4, isCritical: false, isFumble: false },
-      } as never,
+      } as never),
     });
   }
 
   it('le dé PAR DÉFAUT donne EXACTEMENT le même DR que le même dé choisi à la main', () => {
     setupCast();
-    banc.getState().jetForcerLaReussite('incantation');
-    const parDefaut = banc.getState().pendingCast!.result!;
+    banc.getState().jetForcerLaReussite('cascade', idDeLIncantation(banc.getState()));
+    const parDefaut = incantationEnCours(banc.getState())!.result!;
     setupCast();
-    banc.getState().jetForcerLaReussite('incantation');
-    banc.getState().jetImposerLeResultat('incantation', bestForcedRoll(45));
-    const choisi = banc.getState().pendingCast!.result!;
+    banc.getState().jetForcerLaReussite('cascade', idDeLIncantation(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', bestForcedRoll(45), idDeLIncantation(banc.getState()));
+    const choisi = incantationEnCours(banc.getState())!.result!;
     expect(parDefaut.roll).toBe(choisi.roll);
     // Un +1 DR fantôme au-dessus du maximum nourrirait la Surincantation sans rien dans la source.
     expect(parDefaut.sl).toBe(choisi.sl);
@@ -134,25 +136,25 @@ describe('plancher de NI — la Résilience fait PARTIR le sort (sonde S3 promue
     seedBattleRng(7);
     banc.setState({
       battle: { combatants: [C({ id: 'A', label: 'Mage', resilience: 2, skills: [LANGUE_MAGICK_45] }), C({ id: 'B', label: 'Cible', kind: 'ennemi', pos: { x: 1, y: 0 } })], log: [] } as never,
-      pendingCast: {
+      ...incantationPosee({
         casterId: 'A', targetId: 'A', spellId, missile: false,
         result: { cast: false, roll: 88, target: 45, sl: -4, isCritical: false, isFumble: false },
-      } as never,
+      } as never),
     });
   }
 
   it('un sort à NI élevé PART quand même (LDB 17 l.75 : « réaliser à la perfection un Sort »)', () => {
     setupSpell('maitre-de-la-bete'); // NI 10
-    banc.getState().jetForcerLaReussite('incantation');
-    const r = banc.getState().pendingCast!.result!;
+    banc.getState().jetForcerLaReussite('cascade', idDeLIncantation(banc.getState()));
+    const r = incantationEnCours(banc.getState())!.result!;
     expect(r.cast).toBe(true);
     expect(r.sl).toBeGreaterThanOrEqual(10); // le DR atteint le NI : le plancher est SERVI
   });
 
   it('à NI 0, aucun +1 fantôme : le DR est EXACTEMENT celui du meilleur dé', () => {
     setupSpell('drain'); // NI 0
-    banc.getState().jetForcerLaReussite('incantation');
-    const r = banc.getState().pendingCast!.result!;
+    banc.getState().jetForcerLaReussite('cascade', idDeLIncantation(banc.getState()));
+    const r = incantationEnCours(banc.getState())!.result!;
     expect(r.sl).toBe(evaluateTest(bestForcedRoll(45), cibleDuTest(45)).sl);
   });
 });

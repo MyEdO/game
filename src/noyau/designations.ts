@@ -548,7 +548,7 @@ const lesClassesDePassage = (): string[] => sansDoublon(travelVehicles().flatMap
 const lesOptionsDEtape = (s: Jeu) => (s.pendingCascade?.participants ?? []).flatMap((st) => st.options ?? []);
 /** Les gestes offerts du brouillon de la création en cours (`gestesOfferts`). #6048 */
 const lesGestesDeCreation = (s: JeuDesDesignations) => (s.creation ? gestesOfferts(s.creation.brouillon, catalogueDu(s)) : []);
-const FLUX_A_RANGEES = (Object.keys(FLOW_VERBS) as FlowKey[]).filter((flux) => FLOW_VERBS[flux].kind === 'multi');
+const FLUX_A_RANGEES = Object.keys(FLOW_VERBS) as FlowKey[];
 
 /** Les villes de la carte qu'administre un gouvernement, et leurs délibérations ouvertes. MyEdO/game#7769 */
 const lesVilles = (s: JeuDesDesignations) => (s.worldMap?.places ?? []).flatMap((place) => {

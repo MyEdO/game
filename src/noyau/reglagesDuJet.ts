@@ -40,6 +40,7 @@ import type {
 } from './designations';
 import { domainesEnAttente, offreDeLIncantation, type ReglageOffertDeLIncantation } from './reglagesDIncantation';
 import { etapeDAttaqueCourante } from './etapeDAttaque';
+import { etapeDIncantationCourante } from './etapeDIncantation';
 import { sequenceAbandonOf } from './sequenceCore';
 import { feinteDuCoupEnAttente, tirImposeEnAttente } from './combat/environnement';
 import { localisationAuPalierEnAttente } from './combat/resolution';
@@ -57,43 +58,6 @@ export const VERBE_DE_REGLAGE = 'jetRegler' as const satisfies keyof VerbeDeRegl
 
 /** Les réglages de chaque flux de jet qui en a, et la forme de leur valeur. */
 export interface ReglagesDuJet {
-  incantation: {
-    /** LDB 46 l.26-32 */
-    effetCritique: 'critique' | 'puissance' | 'ineluctable';
-    /** Le Domaine où le Sort est lancé (`effectiveSpellOf`). HEPG 35 l.29 ; HEPG 37 l.11 */
-    domaine: IdDeDomaineDuLancement;
-    /** LDB 47 */
-    formeConjuree: IdDeFormeConjuree;
-    /** VDM 09 l.346-354 */
-    choixDeCibles: IdDeChoixDeCibles;
-    /** La branche `oui` de l'effet racine `choix` du Sort (`effectiveSpellOf`). VDM 09 l.311 */
-    effetAuChoix: IdDOptionDuSort;
-    /** Le cap des poussées au choix du Sort, `loin` : à l'opposé du lanceur (`effectiveSpellOf`). VDM 06 l.427 */
-    directionDePoussee: IdDeCapDePoussee;
-    /** Le lanceur et ceux qui l'assistent (`CascadeStep.candidats`). ADE3 71 l.11 ; LDB 12 l.187-200 */
-    participants: readonly IdDeCombattant[];
-    /** LDB 40 l.42 */
-    discret: boolean;
-    /** Les Blessures que le lanceur d'un Sort échoué perd, une par DR ajouté (op `blessuresContreDR`). ADE II 04 l.452 */
-    blessuresContreDR: number;
-    /** EDOC 13 l.276 */
-    jetsDeTable: number;
-    /** Les pas alloués à chaque axe de la Surincantation (`REGLAGE_DE_L_AXE`). LDB 47 l.15-17 ; LDB 41 l.21-27 ; VDM 02 l.201-215 */
-    surincantationPortee: number;
-    surincantationZone: number;
-    surincantationDuree: number;
-    surincantationCibles: number;
-    surincantationDegats: number;
-    /** En DR : un cran de l'option du Sort (`cransDOption`). LDB 47 l.17 ; CRB 070 l.77 */
-    surincantationOption: number;
-    /** Toutes les options à prix fixe prises. LDB 47 l.17 */
-    optionsDeSurincantation: readonly IdDOptionDeSurincantation[];
-    /** LDB 47 */
-    ciblesSupplementaires: readonly IdDeCombattant[];
-    /** Ce que la carte tient à la place de la fenêtre : la désignation des cibles supplémentaires (LDB 47), la pose de
-     *  la zone ; `null` : la fenêtre. */
-    carte: 'cibles' | 'zone' | null;
-  };
   cascade: {
     /** La Localisation d'un corps, ou l'emplacement d'une coque ; `null` : au hasard. LDB 14 l.73 ; EDOC 07 l.314 */
     localisation: IdDeLieuVisable | null;
@@ -137,13 +101,13 @@ export interface ReglagesDuJet {
     quantite: number;
     /** L'issue retenue à l'étape-jet courante jetée, hors de son défaut (`MonoSpec.issues`) : elle valide l'étape. */
     issue: IdDOptionDEtape;
-    /** Les participants du Test de groupe de l'étape (`CascadeStep.candidats`). LDB 12 l.187-200 ; #6561 */
+    /** Les participants du Test de groupe de l'étape (`CascadeStep.candidats`), dont le lanceur et ceux qui l'assistent. LDB 12 l.187-200 ; ADE3 71 l.11 ; #6561 */
     participants: readonly IdDeCombattant[];
     /** La voie du Test de groupe à voies de l'étape (`CascadeStep.voies`). LDB 12 l.195 ; EDOC 08 l.27 */
     voie: IdDeVoie;
     /** L'Avantage dépensé par la manœuvre de l'étape (`meta.avantage`), au moins 1. LDB 85 l.290 */
     avantage: number;
-    /** Le Domaine où l'étape focalise son Sort (`meta.domaine`). HEPG 35 l.29 */
+    /** Le Domaine où l'étape focalise son Sort (`meta.domaine`) ou le lance (`effectiveSpellOf`). HEPG 35 l.29 ; HEPG 37 l.11 */
     domaine: IdDeDomaineDuLancement;
     /** La chanson de marin que l'étape entonne (`meta.chanson`). MDG 09 l.32-40 */
     chanson: IdDeChanson;
@@ -155,6 +119,37 @@ export interface ReglagesDuJet {
     fourniture: IdDObjet | null;
     /** Le héros qui soigne à l'infirmerie, soutenu par les autres (LDB 12). */
     soigneur: IdDeHerosPlace;
+    /** LDB 46 l.26-32 */
+    effetCritique: 'critique' | 'puissance' | 'ineluctable';
+    /** LDB 47 */
+    formeConjuree: IdDeFormeConjuree;
+    /** VDM 09 l.346-354 */
+    choixDeCibles: IdDeChoixDeCibles;
+    /** La branche `oui` de l'effet racine `choix` du Sort (`effectiveSpellOf`). VDM 09 l.311 */
+    effetAuChoix: IdDOptionDuSort;
+    /** Le cap des poussées au choix du Sort, `loin` : à l'opposé du lanceur (`effectiveSpellOf`). VDM 06 l.427 */
+    directionDePoussee: IdDeCapDePoussee;
+    /** LDB 40 l.42 */
+    discret: boolean;
+    /** Les Blessures que le lanceur d'un Sort échoué perd, une par DR ajouté (op `blessuresContreDR`). ADE II 04 l.452 */
+    blessuresContreDR: number;
+    /** EDOC 13 l.276 */
+    jetsDeTable: number;
+    /** Les pas alloués à chaque axe de la Surincantation (`REGLAGE_DE_L_AXE`). LDB 47 l.15-17 ; LDB 41 l.21-27 ; VDM 02 l.201-215 */
+    surincantationPortee: number;
+    surincantationZone: number;
+    surincantationDuree: number;
+    surincantationCibles: number;
+    surincantationDegats: number;
+    /** En DR : un cran de l'option du Sort (`cransDOption`). LDB 47 l.17 ; CRB 070 l.77 */
+    surincantationOption: number;
+    /** Toutes les options à prix fixe prises. LDB 47 l.17 */
+    optionsDeSurincantation: readonly IdDOptionDeSurincantation[];
+    /** LDB 47 */
+    ciblesSupplementaires: readonly IdDeCombattant[];
+    /** Ce que la carte tient à la place de la fenêtre : la désignation des cibles supplémentaires (LDB 47), la pose de
+     *  la zone ; `null` : la fenêtre. */
+    carte: 'cibles' | 'zone' | null;
   };
   manoeuvreDuNavire: {
     /** MDG 13 ; crans d'octant, un des `viragesAdmis`. */
@@ -203,10 +198,6 @@ export interface DeclarationDuReglage {
 const avant = { phase: 'avantLeJet', portee: 'fenetre', effet: 'reprenable' } as const;
 const apres = { phase: 'apresLeJet', portee: 'fenetre', effet: 'reprenable' } as const;
 const horsDuJet = { phase: 'horsDuJet', portee: 'fenetre', effet: 'reprenable' } as const;
-/** Le réglage `reglage` de l'incantation, de déclaration `d`, offert là où il change le Sort. */
-const offertDuSort = (d: Omit<DeclarationDuReglage, 'offre'>, reglage: ReglageOffertDeLIncantation): DeclarationDuReglage =>
-  ({ ...d, offre: (s) => offreDeLIncantation(s, reglage) });
-
 /** Les participants ne se règlent que là où l'étape courante en offre plus d'un parmi les candidats de sa voie retenue
  *  (`candidatsDeLEtape`, `plusieursParticipants`). #6561 */
 const offreDesParticipants = (s: Jeu): FermetureDuJet | null => {
@@ -222,8 +213,9 @@ const offreDeLaVoie = (s: Jeu): FermetureDuJet | null => {
   return pc?.participants[pc.cursor]?.voies ? null : 'nonOffert';
 };
 
-/** Le Domaine ne se règle que sur une Focalisation qui en admet plusieurs. HEPG 35 l.29 */
-const offreDuDomaine = (s: Jeu): FermetureDuJet | null => (s.pendingCast || domainesEnAttente(s).length < 2 ? 'nonOffert' : null);
+/** Le Domaine ne se règle que sur une incantation (`offreDeLIncantation`) ou une Focalisation qui en admet plusieurs. HEPG 35 l.29 ;
+ *  HEPG 37 l.11 */
+const offreDuDomaine = (s: Jeu): FermetureDuJet | null => (etapeDIncantationCourante(s) ? offreDeLIncantation(s, 'domaine') : domainesEnAttente(s).length < 2 ? 'nonOffert' : null);
 
 /** L'Avantage dépensé ne se règle qu'avant le dé de l'étape courante d'une manœuvre à Avantage variable. LDB 85 l.290 */
 const offreDeLAvantage = (s: Jeu & Partial<CatalogueDeLaPartie>): FermetureDuJet | null => {
@@ -276,19 +268,39 @@ const DE_L_ATTAQUE = {
 /** Les réglages de l'étape d'attaque, que sa fenêtre règle (`fenetreDAttaque`). */
 export const REGLAGES_DE_L_ATTAQUE = Object.keys(DE_L_ATTAQUE) as (keyof typeof DE_L_ATTAQUE)[];
 
+/** Un réglage de l'incantation, offert là où il change le Sort. */
+const offreDuSort = (reglage: ReglageOffertDeLIncantation) => (s: Jeu): FermetureDuJet | null => offreDeLIncantation(s, reglage);
+
+/** Un réglage de l'incantation ne se joue que sur l'étape courante qui la joue (`etapeDIncantationCourante`). */
+const offreDeLEtapeDIncantation = (s: Jeu): FermetureDuJet | null => (etapeDIncantationCourante(s) ? null : 'nonOffert');
+
+/** Les réglages de l'étape d'incantation (`meta.incantation`), chacun avec sa phase et ce qui l'y offre ; son Domaine et ses
+ *  participants sont ceux de toute étape. */
+const DE_L_INCANTATION = {
+  effetCritique: { ...apres, portee: 'rangee', offre: offreDuSort('effetCritique') },
+  formeConjuree: { ...horsDuJet, portee: 'rangee', offre: offreDuSort('formeConjuree') },
+  choixDeCibles: { ...avant, portee: 'rangee', offre: offreDuSort('choixDeCibles') },
+  effetAuChoix: { ...avant, portee: 'rangee', offre: offreDuSort('effetAuChoix') },
+  directionDePoussee: { ...avant, portee: 'rangee', offre: offreDuSort('directionDePoussee') },
+  discret: { ...avant, portee: 'rangee', offre: offreDuSort('discret') },
+  jetsDeTable: { ...apres, portee: 'rangee', offre: offreDuSort('jetsDeTable') },
+  blessuresContreDR: { ...apres, portee: 'rangee', offre: offreDuSort('blessuresContreDR') },
+  surincantationPortee: { ...apres, portee: 'rangee', offre: offreDeLEtapeDIncantation },
+  surincantationZone: { ...apres, portee: 'rangee', offre: offreDeLEtapeDIncantation },
+  surincantationDuree: { ...apres, portee: 'rangee', offre: offreDeLEtapeDIncantation },
+  surincantationCibles: { ...apres, portee: 'rangee', offre: offreDeLEtapeDIncantation },
+  surincantationDegats: { ...apres, portee: 'rangee', offre: offreDeLEtapeDIncantation },
+  surincantationOption: { ...apres, portee: 'rangee', offre: offreDeLEtapeDIncantation },
+  optionsDeSurincantation: { ...apres, portee: 'rangee', offre: offreDeLEtapeDIncantation },
+  ciblesSupplementaires: { ...apres, portee: 'rangee', offre: offreDeLEtapeDIncantation },
+  carte: { ...horsDuJet, portee: 'rangee', offre: offreDeLEtapeDIncantation },
+} as const satisfies { [K in ReglageDu<'cascade'>]?: DeclarationDuReglage };
+
+/** Les réglages de l'étape d'incantation, que sa fenêtre règle (`fenetreDIncantation`). */
+export const REGLAGES_DE_L_INCANTATION = ['domaine', 'participants', ...(Object.keys(DE_L_INCANTATION) as (keyof typeof DE_L_INCANTATION)[])] as const;
+
 /** La déclaration de chaque réglage, table TOTALE sur `ReglagesDuJet`. */
 export const REGLAGES_DU_JET = {
-  incantation: {
-    effetCritique: offertDuSort(apres, 'effetCritique'), domaine: offertDuSort(avant, 'domaine'), formeConjuree: offertDuSort(horsDuJet, 'formeConjuree'),
-    choixDeCibles: offertDuSort(avant, 'choixDeCibles'), effetAuChoix: offertDuSort(avant, 'effetAuChoix'),
-    directionDePoussee: offertDuSort(avant, 'directionDePoussee'),
-    participants: { ...avant, offre: offreDesParticipants },
-    discret: offertDuSort(avant, 'discret'), jetsDeTable: offertDuSort(apres, 'jetsDeTable'),
-    blessuresContreDR: offertDuSort(apres, 'blessuresContreDR'),
-    surincantationPortee: apres, surincantationZone: apres, surincantationDuree: apres, surincantationCibles: apres, surincantationDegats: apres, surincantationOption: apres,
-    optionsDeSurincantation: apres, ciblesSupplementaires: apres,
-    carte: horsDuJet,
-  },
   cascade: {
     abandon: { ...horsDuJet, effet: 'clot', qui: 'monde', offre: (s) => (sequenceAbandonOf(() => s) ? null : 'nonOffert') },
     choix: { ...horsDuJet, portee: 'rangee' },
@@ -305,6 +317,7 @@ export const REGLAGES_DU_JET = {
     fourniture: { ...avant, portee: 'rangee', offre: offreDuSoin, porteurDeLaValeur: (s, valeur) => porteurDeLObjet(s, typeof valeur === 'string' ? valeur : soinDeLEtape(s)?.soin.fourniture ?? '') },
     soigneur: { ...avant, portee: 'rangee', offre: (s) => (s.battle ? 'nonOffert' : offreDuSoin(s)) },
     ...DE_L_ATTAQUE,
+    ...DE_L_INCANTATION,
     reaction: { ...avant, portee: 'rangee', offre: offreDeLaDefense },
     armeDeParade: { ...avant, portee: 'rangee', offre: offreDeLaDefense },
     porteBouclier: { ...avant, portee: 'rangee', offre: offreDeLaDefense },
@@ -317,7 +330,7 @@ export const REGLAGES_DU_JET = {
 /** Le réglage de la Surincantation de chaque axe. */
 export const REGLAGE_DE_L_AXE = {
   range: 'surincantationPortee', zone: 'surincantationZone', duration: 'surincantationDuree', targets: 'surincantationCibles', damage: 'surincantationDegats', option: 'surincantationOption',
-} as const satisfies Record<OvercastAxis, ReglageDu<'incantation'>>;
+} as const satisfies Record<OvercastAxis, ReglageDu<'cascade'>>;
 
 /** Le flux `flux` (une donnée de frontière) a-t-il des réglages ? */
 export const estFluxRegle = (flux: unknown): flux is FluxRegle => typeof flux === 'string' && Object.prototype.hasOwnProperty.call(REGLAGES_DU_JET, flux);
@@ -342,7 +355,7 @@ export const declarationDuReglage = (flux: unknown, reglage: unknown): Declarati
 export const reglagesDuFlux = (flux: string): readonly ReglageDuJet[] => (estFluxRegle(flux) ? Object.keys(REGLAGES_DU_JET[flux]) as ReglageDuJet[] : []);
 
 /** Ce qui ferme maintenant un réglage de phase `phase`, d'après ce qui ferme le lancer de son jet (`lancer`, `null` :
- *  le dé reste à lancer) : un flux sans jet, ou dont l'étape-hôte est hors du curseur (`etapesDues`), ferme toutes
+ *  le dé reste à lancer) : un flux sans jet, ou qui attend d'autres étapes (`etapesDues`), ferme toutes
  *  les phases ; `null` : il se joue. */
 export function fermetureDeLaPhase(phase: PhaseDuReglage, roll: FermetureDuJet | null): FermetureDuJet | null {
   if (roll === 'sansJet' || roll === 'etapesDues') return roll;

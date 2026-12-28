@@ -29,6 +29,8 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { garanti } from '../lib/garanti';
 import { d100 } from '../engine/dice';
+import { idDeLIncantation, incantationPosee } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -70,8 +72,7 @@ const mk = (id: string, kind: Combatant['kind'] = 'heros'): Combatant => (blessu
 }) as unknown as Combatant);
 
 const st = () => banc.getState() as unknown as Record<string, (...a: unknown[]) => void>;
-const P = <T,>(k: string): T => (banc.getState() as unknown as Record<string, T>)[k];
-const castOf = () => P<{ result: { roll: number; sl: number } }>('pendingCast').result;
+const castOf = () => incantationEnCours(banc.getState())!.result as { roll: number; sl: number };
 
 let VALEUR = 0;
 /** DR du dé COMMUN sans aucun modificateur (ce que rendrait une voie DÉBRANCHÉE de la source). */
@@ -80,10 +81,10 @@ let DR_NU = 0;
 let DR_INCANTATION = 0;
 
 const openCast = (roll: number, target: number) => banc.setState({
-  pendingCast: {
+  ...incantationPosee({
     casterId: 'A', targetId: 'E', spellId: SPELL_ID, missile: false,
     result: { cast: false, roll, target, sl: evaluateTest(roll, cibleDuTest(target)).sl, isCritical: false, isFumble: false },
-  },
+  }),
 } as never);
 
 beforeEach(() => {
@@ -116,7 +117,7 @@ describe('modificateurs d’un Test d’incantation — une source, trois voies 
 
   it('incantation — voie 2 : le dé SAISI passe par la source', () => {
     openCast(88, VALEUR);
-    st().jetImposerLeResultat('incantation', DE);
+    st().jetImposerLeResultat('cascade', DE, idDeLIncantation(banc.getState()));
     const r = castOf();
     expect(r.roll).toBe(DE);
     expect(r.sl, 'dé fixé : DR autre que Talent lié et armure').toBe(DR_INCANTATION);
@@ -124,12 +125,12 @@ describe('modificateurs d’un Test d’incantation — une source, trois voies 
 
   it('incantation — voie 3 : la RÉSILIENCE passe par la source (dé par défaut, puis dé choisi)', () => {
     openCast(88, VALEUR);
-    st().jetForcerLaReussite('incantation');
+    st().jetForcerLaReussite('cascade', idDeLIncantation(banc.getState()));
     const r = castOf();
     expect(r.roll, 'la Résilience n’a pas pris son dé par défaut').toBe(DE);
     expect(r.sl, 'Résilience : DR autre que Talent lié et armure').toBe(DR_INCANTATION);
 
-    st().jetImposerLeResultat('incantation', DE);
+    st().jetImposerLeResultat('cascade', DE, idDeLIncantation(banc.getState()));
     expect(castOf().sl, 'Résilience + dé choisi : DR autre que Talent lié et armure').toBe(DR_INCANTATION);
   });
 });
@@ -273,7 +274,7 @@ const poser = (hero: Combatant, extra: Record<string, unknown> = {}) => banc.set
   party: [hero],
   battle: { combatants: [hero, mk('E', 'ennemi')], log: [], order: ['A', 'E'], turn: 0, round: 1 } as never,
   net: { mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, presence: {}, ownership: {} } as never,
-  pendingCast: null, pendingCascade: null,
+ pendingCascade: null,
   ...extra,
 } as never);
 
@@ -343,12 +344,12 @@ describe('portée de l’armure — trois voies × PA 0/2 (#948)', () => {
     const naturel = resolveCasting(hero, findSpellById(SPELL_ID)!, d100(RNG_DE), undefined, undefined, undefined, undefined, {}).sl;
     const pending = { casterId: 'A', targetId: 'E', spellId: SPELL_ID, missile: false,
       result: { cast: false, roll: 88, target: cible, sl: evaluateTest(88, cibleDuTest(cible)).sl, isCritical: false, isFumble: false } };
-    poser(hero, { pendingCast: pending });
+    poser(hero, { ...incantationPosee(pending) });
     setDesFixes(true);
-    st().jetImposerLeResultat('incantation', DE);
+    st().jetImposerLeResultat('cascade', DE, idDeLIncantation(banc.getState()));
     const saisi = castOf().sl;
-    poser(hero, { pendingCast: pending });
-    st().jetForcerLaReussite('incantation');
+    poser(hero, { ...incantationPosee(pending) });
+    st().jetForcerLaReussite('cascade', idDeLIncantation(banc.getState()));
     const resil = castOf().sl;
     return { naturel, saisi, resil };
   };
@@ -392,8 +393,8 @@ describe('cœur 5e — les voies rendent le même DR à dé égal (CRB 024 l.58-
     const naturel = resolveCasting(hero, spell, d100(deFixe(DE_INC)), undefined, undefined, undefined, undefined, {});
     expect(naturel.cast, 'jet naturel : le Talent n’a pas jugé le dé').toBe(true);
 
-    poser(hero, { pendingCast: { casterId: 'A', targetId: 'E', spellId: SPELL_ID, missile: false, result: resolveCasting(hero, spell, d100(deFixe(88)), undefined, undefined, undefined, undefined, {}) } });
-    st().jetImposerLeResultat('incantation', DE_INC);
+    poser(hero, { ...incantationPosee({ casterId: 'A', targetId: 'E', spellId: SPELL_ID, missile: false, result: resolveCasting(hero, spell, d100(deFixe(88)), undefined, undefined, undefined, undefined, {}) }) });
+    st().jetImposerLeResultat('cascade', DE_INC, idDeLIncantation(banc.getState()));
     expect(castOf().sl, 'dé saisi : DR autre que le jet naturel').toBe(naturel.sl);
 
     let partis = 0;
@@ -408,13 +409,13 @@ describe('cœur 5e — les voies rendent le même DR à dé égal (CRB 024 l.58-
     const pending = { casterId: 'A', targetId: 'E', spellId: SPELL_ID, missile: false, result: resolveCasting(hero, spell, d100(deFixe(88)), undefined, undefined, undefined, undefined, {}) };
     const issue = (r: { sl: number; cast: boolean }) => ({ sl: r.sl, cast: r.cast });
     for (const de of [1, 10, 20]) {
-      poser(hero, { pendingCast: pending });
-      st().jetImposerLeResultat('incantation', de);
-      expect(issue(P<{ result: { sl: number; cast: boolean } }>('pendingCast').result), `dé saisi ${de} : issue autre que le jet naturel`).toEqual(issue(resolveCasting(hero, spell, d100(deFixe(de)), undefined, undefined, undefined, undefined, {})));
+      poser(hero, { ...incantationPosee(pending) });
+      st().jetImposerLeResultat('cascade', de, idDeLIncantation(banc.getState()));
+      expect(issue(incantationEnCours(banc.getState())!.result as { sl: number; cast: boolean }), `dé saisi ${de} : issue autre que le jet naturel`).toEqual(issue(resolveCasting(hero, spell, d100(deFixe(de)), undefined, undefined, undefined, undefined, {})));
     }
-    poser({ ...hero, fate: 1 }, { pendingCast: { ...pending, result: null } }); // CRB 025 l.32
-    st().jetForcerLaReussite('incantation');
-    expect(banc.getState().pendingCast, 'prémisse : la dépense est faite').toMatchObject({ forcee: true });
+    poser({ ...hero, fate: 1 }, { ...incantationPosee({ ...pending, result: null }) }); // CRB 025 l.32
+    st().jetForcerLaReussite('cascade', idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState()), 'prémisse : la dépense est faite').toMatchObject({ forcee: true });
     const resil = castOf();
     expect(resil.sl, `Résilience (dé ${resil.roll}) : DR autre que le jet naturel`).toBe(resolveCasting(hero, spell, d100(deFixe(resil.roll)), undefined, undefined, undefined, undefined, {}).sl);
   });

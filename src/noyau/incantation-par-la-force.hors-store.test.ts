@@ -22,12 +22,13 @@ import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { sortirDeLHote } from './cascade';
-import { openCastCascade } from './combat/incantation';
+import { passerDevant } from './cascade';
+import { ouvrirLIncantation } from './combat/incantation';
 import { pousserLeContreSort } from './combat/contreSort';
 import type { BattleState } from './etat';
 import { resolvePresetCreature } from './monde/resolveursDuNarratif';
 import { spawnEnemy, statblockDeLaCreature } from './monde/spawn';
+import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
 
 const COEURS = ['4e', '5e'] as const;
 const CATALOGUES = tableTotale(COEURS, (coeur) => composerLeJeu({ coeur, regles: {} }));
@@ -97,16 +98,15 @@ describe('Contre-sort de l’Élémentaire de mer (LDB 46 l.156)', () => {
     const ids = ['mage', 'mer'];
     const battle = { combatants: [mage, mer], order: ids, baseOrder: ids, turn: 0, round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
-    banc.setState({ party: [mage], battle, mode: 'battle', scene: testScene(), pendingCascade: null,
-      pendingCast: { casterId: 'mage', targetId: 'mer', spellId: 'flechette', missile: false, result: null } });
-    openCastCascade(g, banc.setState, mage);
-    banc.setState({ pendingCast: { ...g().pendingCast!, result: { cast: true, roll: 50, target: 50, sl: drFixe(0), isCritical: false, isFumble: false } } });
+    banc.setState({ party: [mage], battle, mode: 'battle', scene: testScene(), pendingCascade: null, });
+    ouvrirLIncantation(g, banc.setState, mage, { casterId: 'mage', targetId: 'mer', spellId: 'flechette', missile: false, result: null });
+    reglerLIncantation(banc.setState, { result: { cast: true, roll: 50, target: 50, sl: drFixe(0), isCritical: false, isFumble: false } });
     imposerLesD100(de);
     const teste = testesDe(() => {
-      sortirDeLHote(g, banc.setState, { pendingCast: { ...g().pendingCast! } }, () => pousserLeContreSort(g, banc.setState, [mer]));
-      for (let n = 0; n < 6 && g().pendingCast && g().pendingCascade?.participants[g().pendingCascade!.cursor]?.kind === 'contre-sort'; n++) avanceEtapeCascade(g);
+      passerDevant(g, banc.setState, () => pousserLeContreSort(g, banc.setState, [mer]));
+      for (let n = 0; n < 6 && incantationEnCours(g()) && g().pendingCascade?.participants[g().pendingCascade!.cursor]?.kind === 'contre-sort'; n++) avanceEtapeCascade(g);
     });
-    return { dissipe: !!g().pendingCast?.result?.dispelled, teste };
+    return { dissipe: !!incantationEnCours(g())?.result?.dispelled, teste };
   }
 
   it('dé 30 : le Sort est dissipé, et le jet teste la Force', () => {

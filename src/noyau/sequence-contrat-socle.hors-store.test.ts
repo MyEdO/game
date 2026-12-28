@@ -11,10 +11,10 @@ import {
   resolveRemainingCascade,
   runCascadeImmediate,
   resumeSuspendedCascade,
-  sortirDeLHote,
   suspendActiveCascade,
   dropSceneEntrySteps,
   setClotureDeCascade,
+  passerLEtapeCourante,
 } from './cascade';
 import { runFlow } from './effets/effets';
 import { pushReveal } from './effets/journal';
@@ -34,7 +34,7 @@ import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import type { GenreDeCascade } from './tablesPosees';
 import { applyCounterspellOutcome } from './combat/contreSort';
-import { openCastCascade } from './combat/incantation';
+import { ouvrirLIncantation } from './combat/incantation';
 import { activeCombatant } from './combat/arme';
 import { commitPlacedZone, advanceTurn } from './combat/enchainement';
 import { startDisengage } from './rompreLeContact';
@@ -52,7 +52,6 @@ import type { CritChoice, CastResult } from '../engine/magic';
 import { objetDeTest } from '../engine/objetsDeTest.testkit';
 import { entreeDeNarration } from '../engine/journal';
 import { texteRedige } from '../hote/journal.testkit';
-import { hoteOrphelin } from './slotsDeJet';
 import type { Jeu } from './etat';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
@@ -62,6 +61,9 @@ import { frapperLaPorte, porteFrappee } from './porteAEnfoncer.testkit';
 import { idDeLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { incantationEnCours, incantationOrpheline } from './etapeDIncantation';
+import { jeterLIncantation } from './incantation.testkit';
+import { attaqueOrpheline } from './etapeDAttaque';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -95,6 +97,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 const NET0 = initialNet();
 
 const KIND_INERTE = cleDeFixture('sonde-1479-inerte');
+const note = () => displayStep({ id: 'note', kind: KIND_INERTE, actorId: get().party[0].id, label: fixtureText('Note') })!;
 const KIND_OUVRE_COMBAT = cleDeFixture('sonde-1479-ouvre-combat');
 const KIND_JET = cleDeFixture('sonde-1479-jet');
 const KIND_OUVRE_FLOW = cleDeFixture('sonde-4006-ouvre-flow');
@@ -254,13 +257,13 @@ describe('#1479 — PARITÉ DE TRACE : le dé posé d’office par le curseur a 
 
 const posee = (flag: string): Flow => ({ kind: 'effet', effet: { type: 'setFlag', flag } });
 /** Les ids des étapes au curseur que voit, à chaque état publié pendant `geste`, un abonné qui relève l'hôte orphelin
- *  (`slotsDeJet.hoteOrphelin`, #1852 cond. 3). */
+ *  (`attaqueOrpheline`, `incantationOrpheline`, #1852 cond. 3). */
 function orphelinsPublies(abonner: Banc['subscribe'], geste: () => void): string[] {
   const fautes: string[] = [];
   const desabonner = abonner((s: Jeu) => {
     const pc = s.pendingCascade;
     const st = pc?.participants[pc.cursor];
-    if (hoteOrphelin(s, st)) fautes.push(st!.id);
+    if (attaqueOrpheline(s, st) || incantationOrpheline(s, st)) fautes.push(st!.id);
   });
   geste();
   desabonner();
@@ -355,26 +358,26 @@ describe('#4006 — la sortie d’hôte d’un Test de scène reprend la séquen
     const w = sorcier(false);
     set({ party: [get().party[0], w] });
     parquerSous(incanter(w));
-    expect(get().pendingCast, 'prémisse : la fenêtre d’incantation vit').not.toBeNull();
+    expect(incantationEnCours(get()), 'prémisse : la fenêtre d’incantation vit').not.toBeNull();
     const hote = get().pendingCascade!;
-    expect(hote.participants[hote.cursor].jet, 'prémisse : l’hôte d’incantation tient le slot').toBe('incantation');
+    expect(hote.participants[hote.cursor].kind, 'prémisse : l’hôte d’incantation tient le slot').toBe('incantation');
   }
 
   it('incantation validée : la séquence parquée est reprise', () => {
     parquerSousLIncantation();
     seedBattleRng(SEMIS_INCANTATION_SANS_SUITE);
-    get().jetLancer('incantation');
-    const r = get().pendingCast!.result!;
+    jeterLIncantation(get());
+    const r = incantationEnCours(get())!.result!;
     expect(r.cast && !r.isCritical && !r.isFumble, 'prémisse : le sort est lancé, sans conséquence appendue').toBe(true);
-    get().jetValider('incantation');
-    expect(get().pendingCast).toBeNull();
+    get().jetValider('cascade');
+    expect(incantationEnCours(get())).toBeNull();
     reprise();
   });
 
   it('incantation renoncée : la séquence parquée est reprise', () => {
     parquerSousLIncantation();
-    get().jetAnnuler('incantation');
-    expect(get().pendingCast).toBeNull();
+    get().jetAnnuler('cascade');
+    expect(incantationEnCours(get())).toBeNull();
     reprise();
   });
 
@@ -392,11 +395,11 @@ describe('#4006 — la sortie d’hôte d’un Test de scène reprend la séquen
     reprise();
   });
 
-  it('garde — une sortie d’hôte EN COMBAT ne reprend rien', () => {
+  it('garde — une étape passée EN COMBAT ne reprend rien', () => {
     parquerSous({ kind: 'test', test: { characteristic: 'force' }, reussite: posee('branche'), echec: posee('branche') });
     set({ battle: COMBAT });
     let suite = 0;
-    sortirDeLHote(get, set, { pendingCascade: null }, () => { suite++; });
+    passerLEtapeCourante(get, set, () => { suite++; });
     expect(suite, 'la suite est jouée').toBe(1);
     expect(get().pendingCascade, 'le slot est libéré').toBeNull();
     expect(get().suspendedCascades.map((c) => c.title), 'la séquence parquée reste au teardown du combat').toEqual(['Parquée']);
@@ -409,7 +412,7 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
   beforeEach(() => {
     groupe();
     denouements = [];
-    // Le `Get` du banc lui-même, comme `brancherLeJeu` : la garde de réentrance de la sortie d'hôte est keyée par son identité.
+    // Le `Get` du banc lui-même, comme `brancherLeJeu`.
     setClotureDeCascade((done) => { if (done) denouements.push(done.title); dispatchCascadeDone(banc.getState, set, done); });
   });
   const testDeForce: Flow = { kind: 'test', test: { characteristic: 'force' }, reussite: posee('force'), echec: posee('force') };
@@ -619,13 +622,13 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
     expect(get().suspendedCascades, 'la pile est vide').toEqual([]);
   });
 
-  describe('lancé dans la suite d’une sortie d’hôte : ce que l’applier ouvre passe avant la journée, puis la séquence parquée d’avant reprend à son curseur', () => {
+  describe('lancé dans la suite d’une étape passée : ce que l’applier ouvre passe avant la journée, puis la séquence parquée d’avant reprend à son curseur', () => {
     /** Le slot et la pile : `[titre, curseur]`, ou `null` pour un slot libre. */
     const slotEtPile = () => {
       const s = get();
       return { slot: s.pendingCascade ? [s.pendingCascade.title, s.pendingCascade.cursor] : null, pile: s.suspendedCascades.map((c) => [c.title, c.cursor]) };
     };
-    /** `Parquée` jouée jusqu'à son curseur 1, parquée, slot libre ; puis la sortie d'un hôte hors séquence, dont la suite
+    /** `Parquée` jouée jusqu'à son curseur 1, parquée ; puis l'étape d'« Hôte » passée au curseur de sa séquence, dont la suite
      *  lance la journée. Rend le retour du pilote et le slot et la pile vus en fin de suite. */
     function sortieDontLaSuitePilote(premierKind: GenreDeCascade) {
       const meneur = get().party[0];
@@ -638,8 +641,8 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
       expect(slotEtPile(), 'prémisse : slot libre, la séquence parquée attend à son curseur').toEqual({ slot: null, pile: [['Parquée', 1]] });
       let retour: ReturnType<typeof openSequence>;
       let finDeSuite: ReturnType<typeof slotEtPile> | undefined;
-      // Le `Get` du banc lui-même : la garde de réentrance de la sortie est keyée par son identité (`cascade.ts › enSortieDHote`).
-      sortirDeLHote(banc.getState, set, {}, () => {
+      startCascade(get, set, { title: 'Hôte', purpose: 'seaExposure', steps: [note()] });
+      passerLEtapeCourante(get, set, () => {
         retour = piloter(premierKind);
         finDeSuite = slotEtPile();
         joues.push('suite-fin');
@@ -661,68 +664,39 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
     const CAS: { cas: string; kind: GenreDeCascade; flow: () => Flow; ouverte: string; denouee?: string; slotOuvert: () => unknown; clore: () => void }[] = [
       { cas: 'l’applier ouvre un Test', kind: KIND_OUVRE_FLOW, flow: () => testDeForce, ouverte: 'test', slotOuvert: () => get().pendingCascade?.purpose, clore: jouerLeTestDeForce },
       { cas: 'l’applier ouvre un Test puis le parque, slot libre', kind: KIND_OUVRE_FLOW_PUIS_QUITTE, flow: () => testDeForce, ouverte: 'test', slotOuvert: () => get().pendingCascade?.purpose, clore: jouerLeTestDeForce },
-      { cas: 'l’applier ouvre l’incantation d’un lanceur tenu, validée', kind: KIND_OUVRE_FLOW, flow: () => incanter(rejoint(sorcier(false))), ouverte: 'incantation', denouee: 'Incantation', slotOuvert: () => get().pendingCascade?.participants[get().pendingCascade!.cursor].jet, clore: () => {
+      { cas: 'l’applier ouvre l’incantation d’un lanceur tenu, validée', kind: KIND_OUVRE_FLOW, flow: () => incanter(rejoint(sorcier(false))), ouverte: 'incantation', denouee: 'Incantation', slotOuvert: () => get().pendingCascade?.participants[get().pendingCascade!.cursor].kind, clore: () => {
         seedBattleRng(SEMIS_INCANTATION_SANS_SUITE);
-        get().jetLancer('incantation');
-        const r = get().pendingCast!.result!;
+        jeterLIncantation(get());
+        const r = incantationEnCours(get())!.result!;
         expect(r.cast && !r.isCritical && !r.isFumble, 'prémisse : le sort est lancé, sans conséquence appendue').toBe(true);
-        get().jetValider('incantation');
-        expect(get().pendingCast).toBeNull();
+        get().jetValider('cascade');
+        expect(incantationEnCours(get())).toBeNull();
       } },
-      { cas: 'l’applier ouvre l’incantation d’un lanceur tenu, renoncée', kind: KIND_OUVRE_FLOW, flow: () => incanter(rejoint(sorcier(false))), ouverte: 'incantation', denouee: 'Incantation', slotOuvert: () => get().pendingCascade?.participants[get().pendingCascade!.cursor].jet, clore: () => {
-        get().jetAnnuler('incantation');
-        expect(get().pendingCast).toBeNull();
+      { cas: 'l’applier ouvre l’incantation d’un lanceur tenu, renoncée', kind: KIND_OUVRE_FLOW, flow: () => incanter(rejoint(sorcier(false))), ouverte: 'incantation', denouee: 'Incantation', slotOuvert: () => get().pendingCascade?.participants[get().pendingCascade!.cursor].kind, clore: () => {
+        get().jetAnnuler('cascade');
+        expect(incantationEnCours(get())).toBeNull();
       } },
     ];
     for (const { cas, kind, flow, ouverte, denouee, slotOuvert, clore } of CAS) it(`${cas} : l’ouverte, puis la journée, dénouées une fois chacune, puis la séquence parquée d’avant`, () => {
       flowOuvert = flow();
       const { retour, finDeSuite } = sortieDontLaSuitePilote(kind);
       expect(retour, 'rien n’est rendu').toBeUndefined();
-      expect(finDeSuite.pile, 'en fin de suite, la journée parquée au-dessus de la séquence d’avant').toEqual([['Parquée', 1], ['Journée', 1]]);
+      expect(finDeSuite.pile, 'en fin de suite, la journée parquée au-dessus de la séquence d’avant').toEqual([['Parquée', 1], ['Hôte', 0], ['Journée', 1]]);
       expect(slotOuvert(), 'ce que l’applier a ouvert tient le slot').toBe(ouverte);
-      expect(slotEtPile(), 'la sortie ne reprend rien par-dessus l’ouverte').toEqual(finDeSuite);
-      expect(denouements, 'aucun dénouement avant la clôture de l’ouverte').toEqual([]);
+      expect(slotEtPile(), 'l’étape passée, sa séquence allée au bout quitte la pile, rien ne reprend par-dessus l’ouverte').toEqual({ slot: finDeSuite.slot, pile: [['Parquée', 1], ['Journée', 1]] });
+      expect(denouements, 'la séquence de l’étape passée, seule dénouée avant la clôture de l’ouverte').toEqual(['Hôte']);
       clore();
-      expect(denouements, 'l’ouverte, puis la journée, dénouées une fois chacune').toEqual([...(denouee ? [denouee] : []), 'Journée']);
-      laParqueeReprend(['p1', 'j1', 'suite-fin', 'j2']);
+      expect(denouements, 'l’ouverte, puis la journée, dénouées une fois chacune').toEqual(['Hôte', ...(denouee ? [denouee] : []), 'Journée']);
+      laParqueeReprend(['p1', 'note', 'j1', 'suite-fin', 'j2']);
     });
 
     it('l’applier joue d’office l’incantation d’un lanceur IA : la journée est rendue finie à l’appelant, la sortie externe reprend la séquence parquée d’avant', () => {
       flowOuvert = incanter(rejoint(sorcier(true)));
       const { retour, finDeSuite } = sortieDontLaSuitePilote(KIND_OUVRE_FLOW);
       expect(retour?.map((s) => s.id), 'la journée est rendue résolue à l’appelant').toEqual(['j1', 'j2']);
-      expect(finDeSuite, 'en fin de suite, la sortie imbriquée de l’incantation n’a rien repris').toEqual({ slot: null, pile: [['Parquée', 1]] });
-      expect(denouements, 'la séquence de l’incantation se dénoue ; celui de la journée revient à l’appelant').toEqual(['Incantation']);
-      laParqueeReprend(['p1', 'j1', 'j2', 'suite-fin']);
-    });
-
-    it('l’hôte AU CURSEUR de sa séquence : le Test que l’applier ouvre passe devant elle, elle se dénoue, puis la journée, puis la séquence parquée d’avant', () => {
-      flowOuvert = testDeForce;
-      const meneur = get().party[0];
-      startCascade(get, set, { title: 'Parquée', purpose: 'affichage', steps: [
-        displayStep({ id: 'p1', kind: KIND_INERTE, actorId: meneur.id, label: fixtureText('Jouée') })!,
-        displayStep({ id: 'p2', kind: KIND_INERTE, actorId: meneur.id, label: fixtureText('Reste') })!,
-      ] });
-      get().jetValider('cascade');
-      const lanceur = rejoint(sorcier(false));
-      lanceur.characteristics.force = 5; // le Test de Force reste au Meneur
-      runFlow(get, set, incanter(lanceur));
-      expect(slotEtPile(), 'prémisse : l’hôte au curseur de sa séquence, la séquence d’avant parquée à son curseur').toEqual({ slot: ['Incantation', 0], pile: [['Parquée', 1]] });
-      let retour: ReturnType<typeof openSequence>;
-      let finDeSuite: ReturnType<typeof slotEtPile> | undefined;
-      sortirDeLHote(banc.getState, set, { pendingCast: null }, () => {
-        retour = piloter(KIND_OUVRE_FLOW);
-        finDeSuite = slotEtPile();
-        joues.push('suite-fin');
-      });
-      expect(retour!, 'rien n’est rendu').toBeUndefined();
-      expect(finDeSuite, 'en fin de suite, le Test au slot, l’hôte encore au curseur de sa séquence, sous la journée').toEqual({ slot: ['Force', 0], pile: [['Parquée', 1], ['Incantation', 0], ['Journée', 1]] });
-      expect(slotEtPile(), 'l’hôte validé, sa séquence allée au bout quitte la pile').toEqual({ slot: ['Force', 0], pile: [['Parquée', 1], ['Journée', 1]] });
-      expect(denouements, 'la séquence de l’hôte est dénouée, la journée attend').toEqual(['Incantation']);
-      expect(joues, 'ordre des étapes jouées').toEqual(['p1', 'j1', 'suite-fin']);
-      jouerLeTestDeForce();
-      expect(denouements, 'la journée, dénouée une fois à son tour').toEqual(['Incantation', 'Journée']);
-      laParqueeReprend(['p1', 'j1', 'suite-fin', 'j2']);
+      expect(finDeSuite, 'en fin de suite, la sortie imbriquée de l’incantation n’a rien repris').toEqual({ slot: ['Hôte', 0], pile: [['Parquée', 1]] });
+      expect(denouements, 'la séquence de l’incantation se dénoue, puis celle de l’étape passée ; celui de la journée revient à l’appelant').toEqual(['Incantation', 'Hôte']);
+      laParqueeReprend(['p1', 'note', 'j1', 'j2', 'suite-fin']);
     });
   });
 });
@@ -788,7 +762,6 @@ describe('#3981 — la clôture d’un Test de scène hors combat rend le slot �
   beforeEach(groupe);
   const testDeForce: Flow = { kind: 'test', test: { characteristic: 'force' }, reussite: posee('force'), echec: posee('force') };
   const nom = (s: CascadeStep) => (s.kind === TEST_DE_SCENE ? 'test' : s.id);
-  const note = () => displayStep({ id: 'note', kind: KIND_INERTE, actorId: get().party[0].id, label: fixtureText('Note') })!;
 
   it('une séquence [hôte test, note] arrive à `note` après `jetValider(\'test\')`', () => {
     runFlow(get, set, testDeForce);
@@ -901,8 +874,8 @@ describe('#3981 — la clôture d’un Test de scène hors combat rend le slot �
     startCascade(get, set, { title: 'Autre', purpose: 'affichage', steps: [note()] });
     suspendActiveCascade(get, set);
     const pendantLaSuite: string[][] = [];
-    // Le `get` du propriétaire, celui que les verbes du store passent à la sortie imbriquée.
-    sortirDeLHote(banc.getState, set, {}, () => {
+    startCascade(get, set, { title: 'Hôte', purpose: 'affichage', steps: [note()] });
+    passerLEtapeCourante(get, set, () => {
       runFlow(get, set, testDeForce);
       const jet = monoStep({ id: 'jet-auto', kind: KIND_VOIT_LES_FLAGS, actor: get().party[1], label: fixtureText('Jet auto'), difficulty: 'intermediaire', stake: voyageStakeRef('equipage-progression'), ligne: { valeur: 50 }, teste: TESTE_DE_TEST })!;
       startCascade(get, set, { title: 'Interne', purpose: 'test', steps: [jet] });
@@ -940,35 +913,29 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     if (ia) b.turn = b.order.indexOf(E.id);
     // Le Sort de l'IA sans Contre-sort : le sorcier a déjà tenté sa Dissipation ce Round. LDB 46 l.156
     if (ia) H.dispelledThisRound = true;
-    banc.setState({ battle: { ...b }, pendingCast: null, pendingCascade: null });
+    banc.setState({ battle: { ...b }, pendingCascade: null });
     return ia ? { lanceur: E, cible: H } : { lanceur: H, cible: E };
   }
 
   /** Incante la Fléchette au jet figé, l'hôte ouvert comme `castSpell`, puis « Appliquer ». */
   function incante(lanceur: Combatant, cible: Combatant, maladresse: boolean): void {
-    banc.setState({
-      pendingCast: {
+    ouvrirLIncantation(banc.getState, banc.setState, lanceur, {
         casterId: lanceur.id, targetId: cible.id, spellId: 'flechette', missile: true,
         result: maladresse
           ? { cast: false, roll: 99, target: 40, sl: drFixe(-3), isCritical: false, isFumble: true }
           : { cast: true, roll: 21, target: 60, sl: drFixe(2), isCritical: false, isFumble: false },
-      },
-    });
-    openCastCascade(banc.getState, banc.setState, lanceur);
-    banc.getState().jetValider('incantation');
+      });
+    banc.getState().jetValider('cascade');
   }
 
   /** Incante le Projectile de zone (ZdE) au jet critique, l'hôte ouvert comme `castSpell`, puis « Appliquer ». */
   function incanteZone(lanceur: Combatant, cible: Combatant, ia: boolean, critChoice: CritChoice): void {
-    banc.setState({
-      pendingCast: {
+    ouvrirLIncantation(banc.getState, banc.setState, lanceur, {
         casterId: lanceur.id, targetId: cible.id, spellId: PROJECTILE_DE_ZONE.id, missile: true, counterspellRouted: true, critChoice,
         result: { cast: true, roll: 22, target: 60, sl: drFixe(2), isCritical: true, isFumble: false },
         zone: { center: null, ...(ia ? { autoCenter: { x: 10, y: 10 } } : {}) },
-      },
-    });
-    openCastCascade(banc.getState, banc.setState, lanceur);
-    banc.getState().jetValider('incantation');
+      });
+    banc.getState().jetValider('cascade');
   }
 
   const journal = () => banc.getState().battle!.log.map((l) => texteRedige(l.entree));
@@ -978,7 +945,7 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     const { lanceur, cible } = duel(false);
     incante(lanceur, cible, true);
     const c = banc.getState().pendingCascade!;
-    expect(c.participants[0], 'l’hôte d’incantation est une étape validée de sa séquence').toMatchObject({ jet: 'incantation', committed: true });
+    expect(c.participants[0], 'l’hôte d’incantation est une étape validée de sa séquence').toMatchObject({ kind: 'incantation', committed: true });
     expect(c.participants[c.cursor], 'le dé du Tableau attend la main du joueur').toMatchObject({ kind: 'tableDIncantationImparfaite' });
     expect(c.participants[c.cursor].table?.result, 'rien n’est tiré dans le dos du joueur').toBeUndefined();
     avanceEtapeCascade(banc.getState);
@@ -1002,7 +969,7 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     const { lanceur, cible } = duel(true);
     incante(lanceur, cible, false);
     expect(banc.getState().pendingCascade).toBeNull();
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
     banc.avancer(5000);
     expect(activeCombatant(banc.getState().battle!)?.id).not.toBe(lanceur.id);
   });
@@ -1010,7 +977,7 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
   it('#4429 — lanceur héros : aucun état publié ne pose le curseur sur un hôte orphelin (#1852 cond. 3)', () => {
     const { lanceur, cible } = duel(false);
     expect(orphelinsPublies(banc.subscribe, () => incante(lanceur, cible, true)), 'le slot se vide et l’hôte se valide dans le MÊME état').toEqual([]);
-    expect(banc.getState().pendingCascade!.participants[0], 'prémisse : l’hôte est validé').toMatchObject({ jet: 'incantation', committed: true });
+    expect(banc.getState().pendingCascade!.participants[0], 'prémisse : l’hôte est validé').toMatchObject({ kind: 'incantation', committed: true });
   });
 
   it('#4429 — lanceur IA : le Tableau d’Imparfaite que pousse `applyCast` suit l’hôte dans SA séquence, dénouée une fois', () => {
@@ -1067,21 +1034,18 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     if (diction) lanceur.talents.push({ talentId: 'diction-instinctive', times: 1 });
     if (focalise) lanceur.focus = { spell: spellId, dr: 4 };
     const blessures = cible.wounds.current;
-    banc.setState({
-      pendingCast: {
+    ouvrirLIncantation(banc.getState, banc.setState, lanceur, {
         casterId: lanceur.id, targetId: zone ? lanceur.id : cible.id, spellId, missile: true,
         counterspellRouted: true, critChoice: 'puissance',
         result: { cast: true, roll: 22, target: 60, sl: drFixe(4), isCritical: true, isFumble: false },
         ...(zone ? { zone: { center: null } } : {}),
-      },
-    });
-    openCastCascade(banc.getState, banc.setState, lanceur);
+      });
     applyCounterspellOutcome(banc.getState, banc.setState, cible,
       { dispelled: true, counter: { roll: 5, target: 60, sl: drFixe(6), success: verdictFixe(true), isDouble: false }, drDuSort: -2, log: entreeDeNarration(fixtureText('Dissipé')) });
-    expect(banc.getState().pendingCast?.result).toMatchObject({ dispelled: true, cast: false, isCritical: true });
-    banc.getState().jetValider('incantation');
+    expect(incantationEnCours(banc.getState())?.result).toMatchObject({ dispelled: true, cast: false, isCritical: true });
+    banc.getState().jetValider('cascade');
 
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
     expect(banc.getState().battle!.combatants.find((c) => c.id === cible.id)?.wounds.current).toBe(blessures);
     expect(journal().join('\n')).not.toMatch(/Puissance totale/);
     const cascade = banc.getState().pendingCascade;
@@ -1112,7 +1076,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
     H.pos = { x: 10, y: 10 }; E.pos = { x: 11, y: 10 };
     H.wounds = blessuresDeBase(40, 40, H); E.wounds = blessuresDeBase(40, 40, E);
     b.turn = b.order.indexOf(H.id);
-    banc.setState({ battle: { ...b }, pendingCast: null, pendingCascade: null });
+    banc.setState({ battle: { ...b }, pendingCascade: null });
     return { heros: H, ennemi: E };
   }
 
@@ -1123,13 +1087,10 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
 
   /** Le Projectile de zone (ZdE) au jet figé, l'hôte ouvert comme `castZoneSpell`. */
   function incanteZone(heros: Combatant, result: CastResult): void {
-    banc.setState({
-      pendingCast: {
+    ouvrirLIncantation(banc.getState, banc.setState, heros, {
         casterId: heros.id, targetId: heros.id, spellId: PROJECTILE_DE_ZONE.id, missile: true, counterspellRouted: true,
         result, zone: { center: null },
-      },
-    });
-    openCastCascade(banc.getState, banc.setState, heros);
+      });
   }
 
   const etapes = () => banc.getState().pendingCascade?.participants.map((p) => `${p.id}${p.committed ? '[C]' : ''}`);
@@ -1138,8 +1099,8 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
     const { heros } = duel();
     incanteZone(heros, { cast: false, roll: 77, target: 40, sl: drFixe(-3), isCritical: false, isFumble: false });
     suiteDejaAppendue(heros);
-    banc.getState().jetValider('incantation');
-    expect(banc.getState().pendingCast).toBeNull();
+    banc.getState().jetValider('cascade');
+    expect(incantationEnCours(banc.getState())).toBeNull();
     expect(etapes()![0]).toMatch(/\[C\]$/);
     expect(etapes()![1]).toBe('suite-appendue');
     expect(banc.getState().pendingCascade!.cursor).toBe(1);
@@ -1148,10 +1109,10 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
   it('ZdE posée dans le vide : l’hôte d’incantation est validé, l’étape qui le suit reste au curseur', () => {
     const { heros } = duel();
     incanteZone(heros, { cast: true, roll: 21, target: 60, sl: drFixe(2), isCritical: false, isFumble: false });
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     suiteDejaAppendue(heros);
     commitPlacedZone(banc.getState, banc.setState, { x: 10, y: 14 });
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
     expect(banc.getState().battle!.acted, 'le Sort lancé à vide consomme l’Action').toBe(true);
     expect(etapes()![0]).toMatch(/\[C\]$/);
     expect(etapes()![1]).toBe('suite-appendue');
@@ -1183,8 +1144,8 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       const { heros } = duel();
       heros.focus = { spell: PROJECTILE_DE_ZONE.id, dr: 4 };
       incanteZone(heros, rate);
-      banc.getState().jetValider('incantation');
-      expect(banc.getState().pendingCast).toBeNull();
+      banc.getState().jetValider('cascade');
+      expect(incantationEnCours(banc.getState())).toBeNull();
       expect(banc.getState().battle!.acted, 'la tentative consomme l’Action').toBe(true);
       expect(heros.focus, 'l’énergie focalisée est perdue').toBeUndefined();
       expect(genres()).toEqual(['incantation[C]', 'tableDIncantationImparfaite']);
@@ -1193,7 +1154,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
     it('ZdE non posée en Maladresse : l’hôte validé, le Tableau d’Imparfaite suit dans la cascade (LDB 46 l.85)', () => {
       const { heros } = duel();
       incanteZone(heros, { ...rate, roll: 99, isFumble: true });
-      banc.getState().jetValider('incantation');
+      banc.getState().jetValider('cascade');
       expect(genres()).toEqual(['incantation[C]', 'tableDIncantationImparfaite']);
       expect(banc.getState().pendingCascade!.cursor).toBe(1);
       expect(banc.getState().battle!.acted).toBe(true);
@@ -1203,8 +1164,8 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       const { heros, ennemi } = duel();
       const avant = { h: heros.wounds.current, e: ennemi.wounds.current };
       incanteZone(heros, { cast: false, dispelled: true, roll: 21, target: 60, sl: drFixe(2), isCritical: false, isFumble: false });
-      banc.getState().jetValider('incantation');
-      expect(banc.getState().pendingCast).toBeNull();
+      banc.getState().jetValider('cascade');
+      expect(incantationEnCours(banc.getState())).toBeNull();
       expect(banc.getState().battle!.acted).toBe(true);
       expect({ h: heros.wounds.current, e: ennemi.wounds.current }, 'personne n’est touché').toEqual(avant);
     });
@@ -1214,7 +1175,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       heros.items = [...(heros.items ?? []), objetDeTest('composant-d-incantation', { uid: 'comp-projectile', sortLie: PROJECTILE_DE_ZONE.id })];
       const avant = { h: heros.wounds.current, e: ennemi.wounds.current };
       incanteZone(heros, { cast: true, roll: 21, target: 60, sl: drFixe(2), isCritical: false, isFumble: false });
-      banc.getState().jetValider('incantation');
+      banc.getState().jetValider('cascade');
       commitPlacedZone(banc.getState, banc.setState, { x: 10, y: 14 });
       expect(banc.getState().battle!.acted).toBe(true);
       expect((heros.items ?? []).some((it) => it.uid === 'comp-projectile'), 'le composant est consumé').toBe(false);
@@ -1235,10 +1196,10 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
         const coups: string[] = [];
         const off = bus.on(EVT.ANIM_ATTACK, (p: { to: string }) => coups.push(p.to));
         incanteZone(ennemi, res);
-        banc.getState().jetValider('incantation');
+        banc.getState().jetValider('cascade');
         banc.avancer(8000);
         off?.();
-        expect(banc.getState().pendingCast).toBeNull();
+        expect(incantationEnCours(banc.getState())).toBeNull();
         expect(coups).toEqual([]);
       });
     }

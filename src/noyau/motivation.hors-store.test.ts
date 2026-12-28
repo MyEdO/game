@@ -28,6 +28,8 @@ import { jouerLActivite, jouerLIssueDuTest } from './triggeredEffects';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { idDuTest } from './testDeScene.testkit';
 import { jetSeul, jouerLeRound, testEtendu } from './testEtendu.testkit';
+import { incantationEnCours } from './etapeDIncantation';
+import { incantationPosee } from './incantation.testkit';
 
 const cat = catalogueDuProcessus();
 let banc: Banc;
@@ -239,23 +241,23 @@ describe('chaque Test joué dit son issue une fois, à sa clôture', () => {
     banc.setState({
       scene: undefined, party: [], gameTime: 10 * MINUTES_PER_DAY,
       battle: { combatants: [c, ennemi], order: [c.id, ennemi.id], baseOrder: [c.id, ennemi.id], turn: 0, round: 1, action: 'incantation', selectedSpellId: spellId, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, zones: [] },
-      pendingCast: { casterId: c.id, targetId: c.id, spellId, missile: false, result: { cast: reussi, roll: reussi ? 11 : 97, target: 60, sl: drFixe(reussi ? 4 : -3), isCritical: false, isFumble: false }, ...(zone ? { zone: { center: null } } : {}) },
+      ...incantationPosee({ casterId: c.id, targetId: c.id, spellId, missile: false, result: { cast: reussi, roll: reussi ? 11 : 97, target: 60, sl: drFixe(reussi ? 4 : -3), isCritical: false, isFumble: false }, ...(zone ? { zone: { center: null } } : {}) }),
     } as unknown as Parameters<typeof banc.setState>[0]);
     return () => banc.getState().battle!.combatants.find((x) => x.id === c.id)!.resolve;
   };
 
   it('la zone d’effet posée au clic : l’issue se joue à la pose', () => {
     const resolve = incanter('pretre', 'sigmar', 'comete-a-deux-queues', true, true);
-    banc.getState().jetValider('incantation');
-    expect([resolve(), !!banc.getState().pendingCast], 'la fenêtre attend la pose').toEqual([0, true]);
+    banc.getState().jetValider('cascade');
+    expect([resolve(), !!incantationEnCours(banc.getState())], 'la fenêtre attend la pose').toEqual([0, true]);
     commitPlacedZone(banc.getState, banc.setState, { x: 12, y: 5, z: 0 });
-    expect([resolve(), banc.getState().pendingCast]).toEqual([1, null]);
+    expect([resolve(), incantationEnCours(banc.getState())]).toEqual([1, null]);
   });
 
   it('un sort raté ne paie pas l’acte de lancer un sort', () => {
     const jouer = (reussi: boolean): number | undefined => {
       const resolve = incanter('sorcier', 'montrer-l-utilite-de-la-magie', 'flechette', reussi, false);
-      banc.getState().jetValider('incantation');
+      banc.getState().jetValider('cascade');
       return resolve();
     };
     expect([jouer(false), jouer(true)]).toEqual([0, 1]);

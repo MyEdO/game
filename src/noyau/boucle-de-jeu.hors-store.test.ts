@@ -85,6 +85,8 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, defensePosee, monterLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, lancerLAttaque } from './attaque.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -118,7 +120,6 @@ function reset() {
     dialogue: null,
     battle: null,
  
-    pendingCast: null,
     pendingRoundStart: null,
     pendingFateSave: null,
     pendingCascade: null,
@@ -592,22 +593,22 @@ describe('Boucle de jeu (store)', () => {
     banc.setState({ battle: { ...st.battle!, turn, action: 'incantation', selectedSpellId: 'flechette', acted: false } });
     // Flux par modale : cliquer la cible OUVRE l'incantation (jet différé), n'applique rien.
     cliquerSurLeCombattant(banc.getState, enemy.id);
-    expect(banc.getState().pendingCast).not.toBeNull();
+    expect(incantationEnCours(banc.getState())).not.toBeNull();
     expect(banc.getState().battle!.acted).toBe(false); // pas encore lancé
-    banc.getState().jetLancer('incantation'); // « Lancer » : fige le jet
+    jeterLIncantation(banc.getState()); // « Lancer » : fige le jet
     // Dé FIXÉ (#939) : 23 réussit (Int 90) et n'est PAS un double — sinon l'état du RNG partagé
     // (isolate:false) peut sortir une Incantation Critique, dont l'effet se CHOISIT (LDB 46 l.28-32)
     // avant toute application : « Appliquer » resterait alors inerte et `acted` faux (classe #1014).
-    banc.getState().jetImposerLeResultat('incantation', 23);
-    expect(banc.getState().pendingCast!.result).not.toBeNull();
-    expect(banc.getState().pendingCast!.result!.isCritical, 'jet déterministe non critique').toBe(false);
-    banc.getState().jetValider('incantation'); // « Appliquer » : résout
+    banc.getState().jetImposerLeResultat('cascade', 23, idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.result).not.toBeNull();
+    expect(incantationEnCours(banc.getState())!.result!.isCritical, 'jet déterministe non critique').toBe(false);
+    banc.getState().jetValider('cascade'); // « Appliquer » : résout
     st = banc.getState();
     // L'action est consommée, l'incantation journalisée, et la modale fermée.
     expect(st.battle!.acted).toBe(true);
     expect(st.battle!.action).toBeNull();
     expect(st.battle!.log.some((l) => texteRedige(l.entree).includes('Fléchette'))).toBe(true);
-    expect(st.pendingCast).toBeNull();
+    expect(incantationEnCours(st)).toBeNull();
   });
 
   it('une Bénédiction de bonus pose un effet actif temporisé sur la cible', () => {
@@ -623,8 +624,8 @@ describe('Boucle de jeu (store)', () => {
     const turn = st.battle!.order.indexOf(heroC.id);
     banc.setState({ battle: { ...st.battle!, turn, action: 'incantation', selectedSpellId: 'benediction-de-bataille', acted: false } });
     cliquerSurLeCombattant(banc.getState, heroC.id); // se cibler soi-même → ouvre la modale
-    banc.getState().jetLancer('incantation'); // « Lancer »
-    banc.getState().jetValider('incantation'); // « Appliquer »
+    jeterLIncantation(banc.getState()); // « Lancer »
+    banc.getState().jetValider('cascade'); // « Appliquer »
     st = banc.getState();
     const after = st.battle!.combatants.find((c) => c.id === heroC.id)!;
     const failed = st.battle!.log.some((l) => texteRedige(l.entree).includes('échoue'));

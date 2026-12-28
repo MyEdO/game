@@ -29,6 +29,8 @@ import { emptyScene } from './monde/scene';
 import { meilleureOption } from './monde/aiSpellValue';
 import { optionsAdmises } from './combat/flowEval';
 import { formesEnAttente, optionsDuSortEnAttente } from './reglagesDIncantation';
+import { idDeLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const CAT = catalogueDuProcessus();
 const sort = (id: string) => entreeDe('spells', id, CAT)!;
@@ -51,7 +53,7 @@ function auCombat(cibleEn: Partial<Combatant> = {}) {
     runCombatFlow({ get: banc.getState, set: banc.setState, target: qui(sur), caster: qui('l'), label: spell.label, opsCtx: { defaultDurationRounds: 4, drDOption, drDIncantation: drDOption, ...(formeChoisie ? { formeChoisie } : {}), source: { kind: 'sort', id }, sourceSpellId: id } }, spell.effects as Flow);
   };
   const lancer = (id: string, sur = 'l') => {
-    banc.setState({ pendingCast: null });
+    banc.setState({ pendingCascade: null });
     castSpell(banc.getState, banc.setState, qui('l'), qui(sur), id, null);
     return optionsDuSortEnAttente(banc.getState());
   };
@@ -79,10 +81,10 @@ describe('Le choix se fait au lancer, une fois', () => {
   it('Forme bestiale : le réglage de la fenêtre retient la forme et refuse celle qu’il n’offre pas', () => {
     const { banc, lancer } = auCombat();
     lancer('forme-bestiale');
-    banc.getState().jetRegler('incantation', 'formeConjuree', 'cheval');
-    expect(banc.getState().pendingCast?.formeChoisie).toBe('cheval');
-    banc.getState().jetRegler('incantation', 'formeConjuree', 'griffon');
-    expect(banc.getState().pendingCast?.formeChoisie).toBe('cheval');
+    banc.getState().jetRegler('cascade', 'formeConjuree', 'cheval', idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())?.formeChoisie).toBe('cheval');
+    banc.getState().jetRegler('cascade', 'formeConjuree', 'griffon', idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())?.formeChoisie).toBe('cheval');
   });
 
   it('Transformation de Kadon : l’une des bêtes citées pour le lanceur', () => {

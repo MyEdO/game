@@ -64,7 +64,7 @@ function deroule(): { issue: string; ouverts?: string[]; doubleMain: string[] } 
     const s = g();
     if (!s.battle || s.battle.over) return { issue: 'fin', doubleMain };
     if (s.battle.round > 30) return { issue: 'plafond', doubleMain };
-    const c = s.pendingCascade; const cur = c?.participants[c.cursor];
+    const c = s.pendingCascade;
     const actif = s.battle.combatants.find((x) => x.id === s.battle!.order[s.battle!.turn]);
     const cible = targetingHolder(s);
     releverLaDoubleMain();
@@ -84,7 +84,7 @@ function deroule(): { issue: string; ouverts?: string[]; doubleMain: string[] } 
       if (!attaqueEnCours(g())) g().fenetreFermer('frappeMortelle');
       continue;
     }
-    if (c && !cur?.jet) { avanceEtapeCascade(g, undefined, undefined, releverLaDoubleMain); banc.avancer(50); continue; }
+    if (c) { avanceEtapeCascade(g, undefined, undefined, releverLaDoubleMain); banc.avancer(50); continue; }
     if (actif && (actif.kind === 'heros' || s.net.gmSeat != null) && !ouverts().length && s.battle.turn >= 0) {
       const t = !s.battle.acted && s.battle.combatants.find((x) => campOf(x) !== campOf(actif) && vivant(x) && adj(actif, x));
       if (t) {
@@ -95,7 +95,7 @@ function deroule(): { issue: string; ouverts?: string[]; doubleMain: string[] } 
       g().terminerLeTour(); banc.avancer(100); continue;
     }
     banc.avancer(3000);
-    const now = JSON.stringify([s.battle.round, s.battle.turn, ouverts(), c?.cursor, s.battle.log.length]);
+    const now = JSON.stringify([s.battle.round, s.battle.turn, ouverts(), s.battle.log.length]);
     if (now === sig) { if (++fige > 30) return { issue: 'gel', ouverts: ouverts(), doubleMain }; } else { sig = now; fige = 0; }
   }
   return { issue: 'boucle', doubleMain };

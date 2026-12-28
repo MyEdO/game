@@ -1,13 +1,14 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { openCastCascade } from './combat/incantation'; // effet de bord : installe l'applier `testDeclenche` + le routeur de Test
+import { ouvrirLIncantation } from './combat/incantation'; // effet de bord : installe l'applier `testDeclenche` + le routeur de Test
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import { findSpellById } from '../data';
 import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -15,7 +16,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /**
  * Lot 4b — un Sort dont le Flow d'effet porte un nœud `test` INTERNE (Chute : « la cible teste sa
  * Dextérité ou laisse tomber l'objet ») est résolu CADENCE-AWARE par `resolveFlowTest`, EN CONTEXTE
- * D'INCANTATION (cast cascade ouverte par `openCastCascade`, comme un vrai `castSpell`) :
+ * D'INCANTATION (l'étape ouverte par `ouvrirLIncantation`, comme un vrai `castSpell`) :
  *  - la VICTIME est un HÉROS manuel → le test SUSPEND en APPENDANT une étape `testDeclenche` à la
  *    MÊME cascade `cast` active (une seule cascade enrichie, influençable — Chance/Pacte/Résilience) ;
  *  - la VICTIME est un ENNEMI → jet INLINE + branche honorée + ligne de parité dans le journal de
@@ -43,16 +44,12 @@ describe('Lot 4b — Sort à Test interne (Chute) cadence-aware en contexte d’
     return { W, A, E };
   }
 
-  /** Reproduit `castSpell` de façon DÉTERMINISTE, dans SON ordre : pose le `pendingCast` au résultat
-   *  figé, puis ouvre la cascade `cast` qui l'hôte (étape `jet:'incantation'` au curseur 0), prêt à `jetValider('incantation')`. */
+  /** L'incantation ouverte au résultat figé, prête à valider. */
   function frozenCast(W: Combatant, target: Combatant) {
-    banc.setState({
-      pendingCast: {
+    ouvrirLIncantation(banc.getState, banc.setState, W, {
         casterId: W.id, targetId: target.id, spellId: 'chute', missile: false,
         result: { cast: true, roll: 22, target: 60, sl: drFixe(2), isCritical: false, isFumble: false },
-      },
-    });
-    openCastCascade(banc.getState, banc.setState, W);
+      });
   }
 
   it('la DONNÉE convertie est bien un nœud Flow `test` (plus d’op `test`)', () => {
@@ -72,20 +69,20 @@ describe('Lot 4b — Sort à Test interne (Chute) cadence-aware en contexte d’
     frozenCast(W, A);
     const casc0 = banc.getState().pendingCascade!;
     expect(casc0.participants).toHaveLength(1);
-    expect(casc0.participants[0].jet).toBe('incantation'); // l'étape d'incantation, curseur dessus
+    expect(casc0.participants[0].kind).toBe('incantation'); // l'étape d'incantation, curseur dessus
 
-    banc.getState().jetValider('incantation'); // applique le Sort : le nœud `test` interne suspend
+    banc.getState().jetValider('cascade'); // applique le Sort : le nœud `test` interne suspend
 
     const enriched = banc.getState().pendingCascade!;
     expect(enriched.purpose).toBe('combat');
     expect(enriched.participants).toHaveLength(2);            // étape `cast` + `testDeclenche` APPENDUE (MÊME cascade)
-    expect(enriched.participants[0].jet).toBe('incantation');
+    expect(enriched.participants[0].kind).toBe('incantation');
     const step = enriched.participants[1];
     expect(step.kind).toBe('testDeclenche');
     expect(step.actorId).toBe(A.id);                         // c'est la VICTIME (héros) qui jette
     expect(step.result).toBeFalsy();                         // pas encore lancé → influençable (Chance/Pacte/Résilience)
     expect(step.meta?.onFail).toBeTruthy();                  // la branche échec voyage dans le meta (sérialisable, coop)
-    expect(banc.getState().pendingCast).toBeNull();       // le JET d'incantation est clos (sa fenêtre éteinte)
+    expect(incantationEnCours(banc.getState())).toBeNull();       // le JET d'incantation est clos (sa fenêtre éteinte)
   });
 
   it('VICTIME ennemi → jet INLINE + branche honorée + ligne de parité au journal (aucune cascade)', () => {
@@ -94,7 +91,7 @@ describe('Lot 4b — Sort à Test interne (Chute) cadence-aware en contexte d’
     E.characteristics.dexterite = 1; // Dextérité ~imbattable à RATER → la branche échec (« l'objet tombe ») s'applique
     frozenCast(W, E);
 
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
 
     expect(banc.getState().pendingCascade).toBeNull();     // ennemi → jamais d'étape influençable
     const entrees = banc.getState().battle!.log.map((e) => e.entree);

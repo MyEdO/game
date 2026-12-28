@@ -12,6 +12,7 @@ import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findSpellById } from '../data';
 import type { CastResult } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -21,9 +22,9 @@ function castFrozen(casterId: string, spellId: string, roll: number, corruption:
   const result: CastResult = { cast: true, roll, target: 60, sl: drFixe(2), isCritical: false, isFumble: false };
   banc.setState({
     ...(corruption ? { flags: { corruption: true } } : { flags: {} }),
-    pendingCast: { casterId, targetId: casterId, spellId: spell.id, missile: !!spell.missile, result },
+    ...incantationPosee({ casterId, targetId: casterId, spellId: spell.id, missile: !!spell.missile, result }),
   });
-  banc.getState().jetValider('incantation');
+  banc.getState().jetValider('cascade');
 }
 
 describe('Règle du 8 — câblage store (LDB 46 l.89)', () => {
