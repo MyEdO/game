@@ -86,7 +86,9 @@ export async function parcoursInventaire() {
   await attendreLaVue(`v.zones['fiche.sections'].some((e) => e.id === 'section/possessions')`)
   v = await vue()
   const possession = (libelle) => element(v, 'fiche.sections', 'section/possessions').elements.find((b) => b.libelle === libelle)
-  await cliquerBouton({ onglet: element(v, 'fiche.sections', 'section/possessions').nom })
+  const onglet = { onglet: element(v, 'fiche.sections', 'section/possessions').nom }
+  await amenerDansLaListe(onglet, (b) => b.onglet, 'la barre des onglets')
+  await cliquerBouton(onglet)
   await cliquerBouton(bouton(possession('Justaucorps de cuir')))
   await attendreLaVue(`v.zones['fiche.objet'][0]?.nom === 'Justaucorps de cuir'`)
   v = await vue()

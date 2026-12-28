@@ -192,7 +192,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     const d: CreatorDraft = { ...soldat(), procedure: '5e', facesDeLaBourse: [1] };
     const bourse = de<Jet>(d, 'trappings', 'bourse');
     const formule = bourse.page!.elements.find((e): e is Ligne => e.id === 'formule')!;
-    expect([draftLevel(d, 1)!.status, bourse.resultat, formule.texte]).toEqual([{ tier: 'argent', standing: 1 }, '11/–', '1d10 pistoles d\'argent × Standing, plus 10 pistoles d\'argent']);
+    expect([draftLevel(d, 1)!.statut, bourse.resultat, formule.texte]).toEqual([{ tier: 'argent', standing: 1 }, '11/–', '1d10 pistoles d\'argent × Standing, plus 10 pistoles d\'argent']);
   });
 
   it('la bourse d’un Statut sans dé (Or) : le tirage de ses dotations, puis son montant sans dé ni face (LDB 05 l.552, l.578)', () => {

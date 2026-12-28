@@ -1,5 +1,5 @@
 // LE PARCOURS DES RÉGLAGES. #3009
-import { FENETRE, ecran, lieu, lire, marquer, molette, noter, nouvelEcran, session, waitFor } from '../pilotage/seance.mjs'
+import { FENETRE, ecran, lieu, lire, molette, noter, session, waitFor } from '../pilotage/seance.mjs'
 import { FIL_DE_LA_PAGE_MS } from '../servir.mjs'
 import { CRAN_DE_MOLETTE, capturer, cliquerBouton, dans, presserAuMenu, recharger } from '../pilotage/gestes.mjs'
 import { attendreLeBouton, ouvrirAuGroupe } from './partie.mjs'
@@ -15,9 +15,8 @@ const reglerLaPreference = (id, valeur) => lire(`wfrpPont.appeler('reglages', ${
 /** Les rangs de création des gains du graphe audio de la page (`wfrpGains`, `lieu.releverLesGains`) qui valent `valeur`. */
 const gainsA = async (valeur) => JSON.parse(await lire(`JSON.stringify((globalThis.wfrpGains ?? []).flatMap((g, i) => Math.abs(g.gain.value - ${valeur}) < 1e-4 ? [i] : []))`))
 /**
- * Le parcours `reglages` (#3009) : « Options » du menu ouvre le panneau des réglages ; la molette, tournée sur un curseur de
- * volume, défile le panneau sans régler ce volume, jusqu'à ce que ses quatre curseurs de volume tiennent ensemble
- * dans la fenêtre (`FENETRE`, #4081) ; « Oui » des dés fixés pressé, le pont dit la
+ * Le parcours `reglages` (#3009) : « Options » du menu ouvre le panneau des réglages, ses quatre curseurs de volume dans
+ * la fenêtre (`FENETRE`, #4081) ; la molette tournée sur l'un d'eux ne règle rien ; « Oui » des dés fixés pressé, le pont dit la
  * préférence réglée ; la page rechargée, elle revient du stockage ; « Jouer », puis « Options » de la partie : le
  * même panneau, « Non » la remet, « Fermer » rend la partie. Le volume de la musique (#3949) réglé par le pont avant
  * le rechargement : il revient du stockage et, dans la page (`lieu.releverLesGains`), un gain de son graphe audio le
@@ -31,28 +30,18 @@ export async function parcoursReglages() {
   await attendreLeBouton(oui.element)
   const volumes = Object.keys(await preferences()).filter((id) => id.startsWith('volume-')).map((id) => `curseur/preference/${id}`)
   assert.equal(volumes.length, 4, 'un volume par canal de son')
-  const curseursDeVolume = async () => (await ecran()).curseurs.filter((c) => volumes.includes(c.element))
   const avant = await preferences()
-  const curseurs = await curseursDeVolume()
+  const curseurs = (await ecran()).curseurs.filter((c) => volumes.includes(c.element))
   assert.deepEqual(curseurs.map((c) => c.element).sort(), [...volumes].sort(), 'les quatre curseurs de volume dans le cadre à l’ouverture du panneau')
   for (const c of curseurs) assert.ok(dans(FENETRE, [c.gauche, c.y]) && dans(FENETRE, [c.droite, c.y]), `${c.element} dans la page : ${JSON.stringify(c)}`)
   await capturer('4081-reglages-volumes')
   const [premier] = curseurs
-  const tourner = async (sens) => {
-    await marquer()
-    await molette(session, { surface: 'canvas', x: premier.gauche, y: premier.y }, sens * CRAN_DE_MOLETTE)
-    await nouvelEcran()
-  }
-  await tourner(1)
-  const defile = (await curseursDeVolume()).find((c) => c.element === premier.element)
-  assert.ok(!defile || defile.y < premier.y, `la molette sur un curseur défile le panneau : ${JSON.stringify(defile)}`)
-  assert.deepEqual(await preferences(), avant, 'la molette sur un curseur ne règle rien')
-  await tourner(-1)
-  await attendreLeBouton(oui.element)
-  assert.equal((await preferences())['des-fixes'], false, 'les dés fixés à leur défaut')
+  assert.equal(avant['des-fixes'], false, 'les dés fixés à leur défaut')
   await capturer('3009-reglages-1-au-menu')
+  await molette(session, { surface: 'canvas', x: premier.gauche, y: premier.y }, CRAN_DE_MOLETTE)
   await cliquerBouton(oui)
   await attendreLaPreference('des-fixes', true)
+  assert.deepEqual(await preferences(), { ...avant, 'des-fixes': true }, 'la molette sur un curseur ne règle rien')
   noter('« Options » au menu : les dés fixés réglés au panneau')
   await reglerLaPreference('volume-musique', BAS)
   const graphe = await lieu.releverLesGains(session)

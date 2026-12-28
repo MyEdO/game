@@ -73,7 +73,7 @@ export async function amenerDansLaListe(quoi, voisin, liste, sens = 1) {
     assert.ok(ancre, `${liste} se montre ; boutons : ${boutons.map((x) => x.element ?? x.texte).join(' | ')}`)
     await molette(session, { surface: 'canvas', x: ancre.x, y: ancre.y }, sens * CRAN_DE_MOLETTE)
     const [, defile] = await attendreALEcran((e) => {
-      const a = trouver(e.boutons, { element: ancre.element })
+      const a = trouver(e.boutons, ancre.onglet ? { onglet: ancre.texte } : { element: ancre.element })
       return !a || a.x !== ancre.x || a.y !== ancre.y
     })
     assert.ok(defile, `${JSON.stringify(quoi)} hors de ${liste}, qui ne défile plus sous la molette`)
@@ -260,13 +260,19 @@ export async function capturer(nom) {
   if (!sansRendu) await attendreLImage(imagePosee)
   await prendreLaCapture(nom)
 }
-/** Chaque fenêtre qui tient la main fermée à l'Entrée, jusqu'à ce qu'aucune ne la tienne ; la vue d'alors. */
+/** Chaque fenêtre qui tient la main fermée à l'Entrée, un choix sans geste au focus passé par sa dernière valeur, jusqu'à ce
+ *  qu'aucune ne la tienne ; la vue d'alors. */
 export async function fermerLesFenetres() {
   let v = await vue()
   while (v.projection.fenetre) {
-    await marquer()
-    await realKey(session, { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
-    await nouvelEcran()
+    const choix = zone(v, 'fenetre.gestes').some((b) => b.focus) ? undefined : zone(v, 'fenetre.reglages').find((e) => e.type === 'choix')
+    if (choix) {
+      await cliquerBouton(bouton(choix.valeurs.at(-1)))
+    } else {
+      await marquer()
+      await realKey(session, { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
+      await nouvelEcran()
+    }
     v = await vue()
   }
   return v
