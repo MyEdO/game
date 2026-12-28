@@ -284,6 +284,33 @@ describe('volet « Intérieur » de l’Atelier des villes', () => {
     expect(erreurs).toEqual(['Chaque niveau de cette maison a déjà ses meubles, ou n’a pas la place d’en recevoir.']);
   });
 
+  it.each(Object.keys(trace.TRAINS_DE_VIE))('cloisonne au train de vie « %s » les niveaux d’une pièce, toutes atteintes, une fois', (train) => {
+    const erreurs: string[] = [];
+    m = monte(maison, [], (action) => { try { action(); } catch (e) { erreurs.push((e as Error).message); } });
+    const cloisonner = () => {
+      m.cadre.querySelector<HTMLSelectElement>('[data-train-de-vie]')!.value = train;
+      m.cadre.querySelector<HTMLButtonElement>('[data-cloisonner]')!.click();
+    };
+    cloisonner();
+    m.revoir();
+    const [b] = m.batiments();
+    expect(b.pieces!.length).toBeGreaterThan(1);
+    expect(m.signalements()).toEqual([]);
+    cloisonner();
+    expect(m.batiments()).toEqual([b]);
+    expect(erreurs).toEqual(['Chaque niveau de cette maison a déjà ses pièces.']);
+  });
+
+  it('refuse une pièce relevée devant la porte d’une mitoyenne que ses propres voisines enclavent', () => {
+    const maisonDe = (id: string, x0: number, y0: number, x1: number, y1: number) => trace.creerEmprise(id, [{ x: x0, y: y1 }, { x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }], repere, formulaire.empriseNeuve(catalogue));
+    const enclavee = maisonDe('enclavee', 4, 0, 6, 3), autour = [maisonDe('nord', 4, -3, 6, 0), maisonDe('sud', 4, 3, 6, 6), maisonDe('fond', 6, -3, 9, 6)];
+    const au = (x: number, y: number) => ({ x: 100 + 2 * x, z: 200 + 2 * y });
+    const b = { id: 'maison', emprises: ['maison'], pieces: [{ id: 'haute', label: 'Haute', niveau: 0, contour: [au(2.6, 0), au(4, 0), au(4, 3), au(2.6, 3)], releveM: 0.6 }, { id: 'basse', label: 'Basse', niveau: 0, contour: [au(0, 0), au(2.6, 0), au(2.6, 3), au(0, 3)] }] } as Batiment;
+    const refus = (emprises: readonly Emprise[]) => trace.interieurDuTrace(emprises, b, { emprises, decors: [] }, repere, catalogue).refus;
+    expect(refus([maison, enclavee]), 'elle a sa porte sur la rue').toBeUndefined();
+    expect(refus([maison, enclavee, ...autour])).toContain('relevée devant une porte du dehors');
+  });
+
   it('retrouve et retire une fixation dont l’ancre est à plus de quatre mètres du mur', () => {
     const tracee = trace.creerEmprise('halle', angles.map(({ x, y }) => ({ x: 2 * x, y: 2 * y })), repere, formulaire.empriseNeuve(catalogue));
     const halle = { ...tracee, batisseur: { ...tracee.batisseur!, floors: 1, story: 13, h: 13.2 } } as Emprise;

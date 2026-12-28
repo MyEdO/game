@@ -4,7 +4,17 @@ import type { Batiment } from '../../data/schemas/grammaire/batiment';
 import { aireCommune, aireOrientee, carreDeLaDistanceAuSegment, carreDeLEcart, cordesDuContour, coupeSelonLEcart, dansLeContour } from '../../geometry/contour';
 import { hash32, seedStream } from '../../lib/hash';
 import type { RepereTrace } from '../monde/bati/tracerEmprise';
-import { bande, convexesDe, cotesDe, HAUTEUR_DE_TETE_M, passagesDuPlan, PLANCHER_M, type PlancherDuPlan, type PlanDuBatiment, type Point } from '../monde/batiment/plan';
+import {
+  bande,
+  convexesDe,
+  cotesDe,
+  HAUTEUR_DE_TETE_M,
+  passagesDuPlan,
+  PLANCHER_M,
+  type PlancherDuPlan,
+  type PlanDuBatiment,
+  type Point,
+} from '../monde/batiment/plan';
 import { CONTREMARCHE_M, ENJAMBEE_M } from '../monde/relief';
 import type { Emprise } from '../monde/scene';
 import { interieurDuTrace, type InterieurDuTrace, type SecteurDuTrace } from './interieurDuTrace';

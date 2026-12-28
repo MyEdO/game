@@ -11,6 +11,8 @@ import { libellesDesAjouts } from './formulaireDEmprise';
 import { contourDuMeuble, facadesDuTrace, surelevationAuMur, surelevationMaximale } from './meublesDuTrace';
 import { type BatiDUnMorceau, releverLeBati } from '../monde/bati/atelierDuMonde';
 import { battantsOuverts } from '../monde/bati/charniere';
+import { sApprochent } from '../monde/bati/morceaux';
+import { ECART_MITOYEN_M } from '../monde/bati/portesDuBati';
 import type { Vitre } from '../monde/bati/vitres';
 import type { RepereTrace } from '../monde/bati/tracerEmprise';
 import { emptyScene, type Emprise } from '../monde/scene';
@@ -84,10 +86,15 @@ export function interieurDuTrace(emprises: readonly Emprise[], b: Batiment, { em
   /** Les caves, qui sortent parfois de sous la maison, en cases. */
   const caves = (lecture.data.pieces ?? []).filter((p) => p.niveau < 0).map((p) => p.contour.map(({ x, z }) => enScene({ x, y: z })));
   const siennes = emprises.filter((e) => b.emprises.includes(e.id)), ici = boiteDe([...siennes.flatMap((e) => contourAuNiveau(e, 0, rep.metresPerTile)), ...caves.flat()]), marge = VOISINAGE_M / rep.metresPerTile;
-  const voisines = emprises.filter((e) => {
-    const l = boite([e], rep.metresPerTile);
-    return l.x0 < ici.x1 + marge && l.x1 > ici.x0 - marge && l.y0 < ici.y1 + marge && l.y1 > ici.y0 - marge;
+  const pres = (l: ReturnType<typeof boite>, jusqua: number) => emprises.filter((e) => {
+    const { x0, x1, y0, y1 } = boite([e], rep.metresPerTile);
+    return x0 < l.x1 + jusqua && x1 > l.x0 - jusqua && y0 < l.y1 + jusqua && y1 > l.y0 - jusqua;
   });
+  const approchees = pres(ici, marge), jour = ECART_MITOYEN_M / rep.metresPerTile;
+  /** Une maison enclavée s'ouvre chez sa mitoyenne : ce qui touche une mitoyenne compte, et ce qui l'approche ferme ses cours. */
+  const autourDe = (jusqua: number) => new Set(approchees.filter((e) => siennes.some((s) => sApprochent(e.contour, s.contour, jour))).flatMap((e) => pres(boite([e], rep.metresPerTile), jusqua)));
+  const touchees = autourDe(jour), voisines = emprises.filter((e) => approchees.includes(e) || touchees.has(e));
+  const cours = [...autourDe(marge)].filter((e) => !voisines.includes(e)).map((e) => contourAuNiveau(e, 0, rep.metresPerTile));
   const auCarre = (p: DecorPose['pos'], e: Emprise) => Math.min(...e.contour.map((q, i) => carreDeLaDistanceAuSegment(p, q, e.contour[(i + 1) % e.contour.length])));
   /** Vrai d'un décor de la rue dont la maison du secteur la plus proche est celle-ci. */
   const luiRevient = (d: DecorPose, p: DecorPose['pos']) => {
@@ -106,7 +113,7 @@ export function interieurDuTrace(emprises: readonly Emprise[], b: Batiment, { em
   const scene = { ...emptyScene('trace', 1, 1, cat), ...rep, emprises: voisines, batiments: [b], entities: poses.map(({ d }) => d) };
   const nom = (d?: DecorPose) => entreeDe('props', d?.decor?.id, cat)?.label ?? d!.id;
   try {
-    const appuis = decorsDuBati(scene, cat);
+    const { auSol, ...autres } = decorsDuBati(scene, cat), appuis = { ...autres, auSol: [...auSol, ...cours] };
     const { batiments, plans, sansAcces, conduits, portes, vitres } = releves(b, [cat, rep, JSON.stringify(appuis), ...voisines], () => releverLeBati(scene, appuis, new Set(b.emprises)));
     const obstacles = obstaclesDesDecors(scene, cat, EYE_H), sien = ({ emprise }: { emprise: string }) => b.emprises.includes(emprise);
     const fautes = signalementsDesMeubles(scene, cat, { portes: portes.filter(sien), conduits, vitres, plans }, (id) => nom(decors.find((d) => d.id === id)));

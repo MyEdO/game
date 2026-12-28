@@ -19,7 +19,18 @@ import { vantailDerobe } from './porteDerobee';
 import { vantailEnRuine } from './porteEnRuine';
 import { revetirLaCave } from './appareilDeCave';
 import { voute } from './voute';
-import { boutsDeVolee, cotesDe, dansUn, entrePoints, HAUTEUR_DE_GARDE_CORPS_M, tremiesDe, type Paroi, type PlanDuBatiment, type Point, type VoleeDuPlan } from './plan';
+import {
+  boutsDeVolee,
+  cotesDe,
+  dansUn,
+  entrePoints,
+  HAUTEUR_DE_GARDE_CORPS_M,
+  tremiesDe,
+  type Paroi,
+  type PlanDuBatiment,
+  type Point,
+  type VoleeDuPlan,
+} from './plan';
 
 /** Le parement d'un mur du dedans : sa matière du volume et sa teinte. */
 export const PAREMENTS: Readonly<Record<PlanDuBatiment['matiere'], { mat: string; teinte: number }>> = {

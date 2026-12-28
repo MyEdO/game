@@ -267,7 +267,7 @@ const DELABREMENT: Readonly<Record<Patine, string>> = {
          float veine=mix(.5,grain(fil),1.-smoothstep(.3,1.1,serre))*.55+mix(.5,grain(fil*vec2(2.3,2.7)+9.),net)*.45,plaques=grain(soil*1.1+site.y*.83)*.6+grain(soil*4.3+site.y*3.1)*.4;
          veine=smoothstep(.15,.85,veine);
          float piece=grain(vec2(dot(site,wallAxis)*.11+site.y*.07,fibre.y*7.3));
-         vec3 gris=mix(vec3(.115,.063,.031),vec3(.215,.145,.085),plaques)*(.1+2.5*lum)*(.16+1.25*veine)*(.5+.9*piece);
+         vec3 gris=mix(vec3(.165,.095,.048),vec3(.3,.205,.12),plaques)*(.1+2.5*lum)*(.12+1.6*veine)*(.5+.9*piece);
          diffuseColor.rgb=mix(diffuseColor.rgb,gris,ruine*(.86+.14*plaques));
          float fente=smoothstep(.3,.16,grain(vec2(fibre.x*1.7,fil.y*1.9)+3.))*smoothstep(.3,.55,grain(fibre*vec2(2.1,9.)))*(.25+.75*net);
          diffuseColor.rgb*=1.-.9*ruine*fente;
@@ -280,9 +280,9 @@ const DELABREMENT: Readonly<Record<Patine, string>> = {
        ${murEnRuine()}`,
   enduit: `vec2 pan=vec2(dot(site,wallAxis),site.y);
        float crasse=grain(pan*vec2(2.4,.8))*.46+grain(pan*vec2(8.,3.1))*.34+grain(pan*31.)*.2;
-       diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.55,.15))*vec3(1.06,1.,.88),.82*vUsure.z);
+       diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.55,.15))*vec3(2.05,1.5,.93),.82*vUsure.z);
        float file=pan.x+.05*grain(pan*vec2(2.7,1.9))+.018*grain(pan*9.),ruissele=grain(vec2(file*3.1,pan.y*.21+7.))*.5+grain(vec2(file*11.,pan.y*.34))*.32+grain(vec2(file*31.,pan.y*.5))*.18;
-       diffuseColor.rgb*=1.-vUsure.z*(.12+.42*smoothstep(.62,.3,crasse)+.5*smoothstep(.44,.8,ruissele)*vec3(.92,.98,1.05));
+       diffuseColor.rgb*=1.-vUsure.z*(.06+.36*smoothstep(.62,.3,crasse)+.46*smoothstep(.44,.8,ruissele)*vec3(.9,.98,1.08));
        // La peau de l'enduit s'écaille en plaques minces et se fendille.
        float peau=grain(pan*1.6)*.55+grain(pan*7.)*.28+grain(pan*41.)*.17,levee=smoothstep(.54,.57,peau)*vUsure.z,fendille=grain(pan*vec2(2.3,1.5)+.22*grain(pan*9.)+.1*grain(pan*37.));
        fendille=vUsure.z*smoothstep(.011,.002,abs(fendille-.5))*smoothstep(.5,.66,grain(pan*1.7+5.));

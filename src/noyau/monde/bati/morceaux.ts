@@ -25,7 +25,7 @@ type Contour = Emprise['contour'];
 const cotesDe = (contour: Contour) => contour.map((a, i) => [a, contour[(i + 1) % contour.length]] as const);
 const presque = (p: Contour, q: Contour, r2: number) => p.some((s) => cotesDe(q).some(([a, b]) => carreDeLaDistanceAuSegment(s, a, b) < r2));
 /** Deux contours sont-ils à moins de `r` l'un de l'autre ? */
-const sApprochent = (p: Contour, q: Contour, r: number) => presque(p, q, r * r) || presque(q, p, r * r) || dansLeContour(p[0], q) || dansLeContour(q[0], p);
+export const sApprochent = (p: Contour, q: Contour, r: number) => presque(p, q, r * r) || presque(q, p, r * r) || dansLeContour(p[0], q) || dansLeContour(q[0], p);
 
 /** Les emprises que nomme `e` et dont l'ouvrage se bâtit avec le sien : la tour où passe la même ronde, le pilier d'un portail. */
 function nommees({ batisseur: b }: Emprise): (string | undefined)[] {
