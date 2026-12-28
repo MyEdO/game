@@ -371,6 +371,7 @@ export function texteDeLaRevelation(r: FaitRevele): string {
       return objets.length ? t('journal.revelation.metal', { nom: r.nom, objets: objets.join(', ') }) : t('journal.revelation.metal.aucun', { nom: r.nom });
     }
     case 'auteur': return r.auteur === undefined ? t('journal.revelation.auteur.inconnu', { nom: r.nom }) : t('journal.revelation.auteur', { nom: r.nom, auteur: r.auteur });
+    case 'fabrication': return r.ouvrage ? t('journal.revelation.fabrication', { objet: r.objet, dr: r.ouvrage.dr, prix: argent(r.ouvrage.materiaux) }) : t('journal.revelation.fabrication.aucune', { objet: r.objet });
     case 'danger': return r.dangers.length ? t('journal.revelation.danger', { objet: r.objet, dangers: listeEt(r.dangers.map((d) => t(`journal.revelation.danger.${d}`))) }) : t('journal.revelation.danger.aucun', { objet: r.objet });
     case 'objets': return r.objets.length ? t('journal.revelation.objets', { n: r.metres, objets: r.objets.map((o) => (o.chez === undefined ? t('journal.revelation.objet.auSol', { objet: o.nom }) : t('journal.revelation.objet.chez', { objet: o.nom, chez: o.chez }))).join(', ') })
       : t('journal.revelation.objets.aucun', { n: r.metres });

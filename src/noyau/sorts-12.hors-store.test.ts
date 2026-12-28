@@ -393,6 +393,17 @@ describe('Miracles', () => {
 });
 
 describe('hors du Livre de base', () => {
+  it.each([
+    ['pieu-funeste-demons', 'demon', true], ['pieu-funeste-demons', 'mort-vivant', false],
+    ['pieu-funeste-morts-vivants', 'mort-vivant', true], ['pieu-funeste-morts-vivants', 'demon', false],
+  ] as const)('%s, un « %s » entre dans l’aire, son Test de Calme raté : Brisé %s (ADE3 56)', (id, groupe, brise) => {
+    const b = ouvrir('4e', [mage(), pion('x', 'ennemi', 20, { groups: [groupe] as never }), loin()]);
+    lancer(b, id, { centre: { x: 6, y: 5 }, rayon: 3 });
+    imposerLesD100(99);
+    applyZoneCrossings(b.getState, b.setState, lu(b, 'x'), { x: 20, y: 5 }, Array.from({ length: 14 }, (_x, i) => ({ x: 19 - i, y: 5 })));
+    draineCascade(b.getState, 40);
+    expect(hasCondition(lu(b, 'x'), 'brise')).toBe(brise);
+  });
   it.each([[1, true], [99, false]] as const)('Pieu funeste : qui se remet de Brisé, au Test d’Intuition jeté %i, comprend %s (ADE3 56 l.35)', (de, compris) => {
     const b = ouvrir('4e', [mage(), pion('gob', 'ennemi', 20, { groups: ['peau-verte'] as never }), loin()]);
     lancer(b, 'pieu-funeste-peaux-vertes', { centre: { x: 6, y: 5 }, rayon: 3 });

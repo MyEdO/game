@@ -703,10 +703,10 @@ export const ligneDeLOpposition = ({ valeur }: NonNullable<FlowTest['opposed']>,
  * (`FlowTest.opposed.attackerLabel` : « Force/Athlétisme », une alternative). Aucun libellé n'est
  * composé ici : un flux déclare, le renderer écrit.
  */
-export function opposedAttackerFreeze(opp: NonNullable<FlowTest['opposed']>): Pick<OpposedFreeze, 'attackerLabel'> & { test: TestDesigne } {
+export function opposedAttackerFreeze(opp: NonNullable<FlowTest['opposed']>): Pick<OpposedFreeze, 'attackerLabel' | 'auMJ'> & { test: TestDesigne } {
   return {
     test: opp.attackerSkill ? { skill: opp.attackerSkill } : { characteristic: opp.attacker },
-    ...(opp.attackerLabel ? { attackerLabel: opp.attackerLabel } : {}),
+    ...(opp.attackerLabel ? { attackerLabel: opp.attackerLabel } : {}), ...(opp.auMJ ? { auMJ: opp.auMJ } : {}),
   };
 }
 

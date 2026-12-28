@@ -1445,7 +1445,7 @@ export const DECLARATIONS_D_OPS = {
     exige('durationRounds', [], ['objets']);
     if (o.perSL && o.radiusMeters === undefined && o.nombre === undefined) ctx.addIssue({ code: 'custom', path: ['perSL'], message: 'reveler : `perSL` accroît `radiusMeters` ou `nombre` : écrire l’un ou l’autre.' });
     const sujet = o.quoi === 'mort' || o.quoi === 'objet' ? o.quoi : undefined;
-    if (o.champs?.some((c) => SUJET_DU_CHAMP[c] !== sujet)) ctx.addIssue({ code: 'custom', path: ['champs'], message: 'reveler : la cause, la date et l’espèce se disent d’une `mort`, le danger d’un `objet`, les autres champs d’une `personne`.' });
+    if (o.champs?.some((c) => SUJET_DU_CHAMP[c] !== sujet)) ctx.addIssue({ code: 'custom', path: ['champs'], message: 'reveler : la cause, la date et l’espèce se disent d’une `mort`, le danger et la fabrication d’un `objet`, les autres champs d’une `personne`.' });
     if ((o.vers === 'objetPerdu') !== (o.quoi === 'direction' && o.objet !== undefined)) ctx.addIssue({ code: 'custom', path: ['objet'], message: 'reveler : la direction d’un `objetPerdu` nomme l’`objet`, et aucune autre.' });
     if (o.quoi === 'personne' && o.nombre !== undefined && !o.champs?.includes('traits')) ctx.addIssue({ code: 'custom', path: ['nombre'], message: 'reveler : le `nombre` dit d’une `personne` compte ses `traits`.' });
     if (o.quoi === 'objet' && o.nombre !== undefined && !o.champs) ctx.addIssue({ code: 'custom', path: ['nombre'], message: 'reveler : le `nombre` dit d’un `objet` compte ce que ses `champs` en disent.' });

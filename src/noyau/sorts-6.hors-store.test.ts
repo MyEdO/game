@@ -418,6 +418,15 @@ describe('Ulric et Verena', () => {
     lancer(b, 'la-verite-eclatera', { sur: ['e'], dr });
     expect([/Le sort ne révèle rien de neuf/.test(dites(b)), /e résiste à votre question/.test(dites(b))]).toEqual([dit, !dit]);
   });
+  it.each(COEURS)('La Vérité éclatera : les DR de l’opposition ne se disent qu’au MJ, son issue à tous (%s, LDB 43 l.299)', (c) => {
+    const b = ouvrir(c, [mage(), pion('e', 'ennemi', 6), loin()]);
+    lancer(b, 'la-verite-eclatera', { sur: ['e'] });
+    const s = b.getState();
+    const oppositions = [...s.journal, ...s.battle!.log.map((x) => x.entree)].filter((x) => x.sorte === 'opposition');
+    const auSiege = (mySeat: number) => oppositions.map((x) => texteAuJournal(x, { ...s, net: { ...s.net, gmSeat: 0, mySeat } }) !== null);
+    expect([auSiege(0), auSiege(1)]).toEqual([[true], [false]]);
+    expect(dites(b)).toMatch(/révèle|résiste/);
+  });
   it.each(COEURS)('Verena est mon témoin : dire la vérité convainc toujours, rien d’autre (%s)', (c) => {
     const b = ouvrir(c, [mage()]);
     lancer(b, 'verena-est-mon-temoin');

@@ -123,6 +123,8 @@ export type FaitRevele =
   | { quoi: 'specialisation'; nom: PlayerText; domaine?: string }
   | { quoi: 'metal'; nom: PlayerText; /** Chaque objet, et la Qualité de son alliage (`capabilities.alliage`), d'acier sans elle. ISS 10 l.55 */ objets: readonly { nom: PlayerText; alliage?: string }[]; pistoles: number }
   | { quoi: 'auteur'; nom: PlayerText; auteur?: PlayerText }
+  /** Les DR de l'ouvrage qui le referait et ses matériaux, en sous ; sans `ouvrage`, nul artisan ne le refait. HEPG 47 l.125 */
+  | { quoi: 'fabrication'; objet: PlayerText; ouvrage?: { dr: number; materiaux: number } }
   | { quoi: 'danger'; objet: PlayerText; dangers: readonly ('poison' | 'gate' | 'piege')[] }
   | { quoi: 'objets'; objets: readonly ObjetRevele[]; metres: number }
   | { quoi: 'lieux'; nature: NonNullable<Extract<GameOp, { op: 'reveler' }>['nature']>; lieux: readonly LieuRevele[]; km: number }

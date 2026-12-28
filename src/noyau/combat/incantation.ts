@@ -94,7 +94,7 @@ import type { GroupeDuLancement, OptionDuLancement } from '../../engine/optionsD
 import type { ObjetVise } from '../../engine/items';
 import { caseDuRegard } from '../visionState';
 import { aPorteeDe } from '../monde/exploreNav';
-import { valeurSansTirage } from '../../engine/formule';
+import { valeurAuDR, valeurSansTirage } from '../../engine/formule';
 import type { DrsDuCtx } from '../../engine/formule';
 import { evalCondition, cibleLue, spellOps, opsDuSortAuNavire, EMPTY_FLOW, spellEffectOps } from '../../engine/flowCore';
 import type { Condition } from '../../engine/flowCore';
@@ -1561,6 +1561,10 @@ export function voisinsDeLaZone(get: Get, caster: Combatant, spell: SortJoue, ce
     .filter((c) => !bordQuiSepare(get().battle?.combatants ?? [], caster, c, catalogue) && (!parmi || evalCondition(parmi, combatConditionCtx(c, { caster, now, catalogue, centreDeZone: centre }, faitsDuLieu(get)), catalogue)));
 }
 
+/** Les Rounds où la zone de `spell` reste où elle est posée : ceux de sa Durée initiale, quand son lanceur ne la mène qu'aux Rounds ajoutés. Lustria 53 l.113 */
+const roundsSansMouvement = ({ dirige }: VortexDeZone['mouvement'], { duration }: SortJoue, caster: Combatant, drs: DrsDuCtx, cat: Catalogue): number =>
+  (dirige?.auxRoundsAjoutes && duration?.kind === 'rounds' ? valeurAuDR(duration.value, caster, drs, cat) : 0);
+
 /** Pose les zones du lancer `opts.lancer` (`zonesDuSort`) à la pose choisie ou au centre direct de son ancrage, pour sa durée ; dirigée
  *  par son lanceur, une zone le garde (`vortex`), et hors du combat les effets du Sort à sa cible se posent sans elle. Seul poseur d'une zone
  *  sans durée : `applyLeafOps` ne la joue pas. #5676 ; HEPG 46 l.243 */
@@ -1576,7 +1580,7 @@ export function poserLaZoneDuSort(
   if (!pose && (!ancre || (ancreDeLaZdE(spell) === 'point' && battle))) return;
   const rayon = aireDuSort(get, caster, spell, pose?.centre, opts.paliers)?.rayon;
   const vortexDe = (mouvement: VortexDeZone['mouvement'] | undefined): VortexDeZone | undefined => (mouvement && battle && pose && rayon !== undefined
-    ? structuredClone({ centre: pose.centre, rayon, deplaceAu: battle.round - 1, mouvement, lancer: opts.lancer }) : undefined); // #2097
+    ? structuredClone({ centre: pose.centre, rayon, deplaceAu: battle.round - 1 + roundsSansMouvement(mouvement, spell, caster, opts.drs, cat), mouvement, lancer: opts.lancer }) : undefined); // #2097
   placeSpellZone(get, set, caster, pose, spell, zones.map((pz) => ({ pz, vortex: vortexDe(pz.vortex) })), opts.drs, dureeDeLaZone(spell, duree), logLines, opts.jet);
 }
 

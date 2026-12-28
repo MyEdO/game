@@ -12722,7 +12722,8 @@
                 "attacker": "sociabilite",
                 "attackerSkill": {
                   "id": "priere"
-                }
+                },
+                "auMJ": true
               }
             },
             "reussite": {

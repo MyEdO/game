@@ -675,8 +675,10 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     jumelle: z.literal(true).optional(),
     vortex: marquerProduit(nommerChamps(z.strictObject({
       mouvements: ref('table').optional(),
-      /** Son lanceur le mène à la fin de son Tour : `metres` au cap qu'il choisit. HEPG 46 l.133, l.243 */
-      dirige: marquerProduit(nommerChamps(z.strictObject({ metres: z.union([deDeTirageSchema, formuleSansTirageSchema]) }), {
+      /** Son lanceur le mène à la fin de son Tour : `metres` au cap qu'il choisit, à chaque Round ou, `auxRoundsAjoutes`, à ceux seuls
+       *  que la Surincantation ajoute à la Durée ; `effets` : ce que subit qui elle rejoint, à la place des effets du Sort. HEPG 46 l.133, l.243 ; Lustria 53 l.113 */
+      dirige: marquerProduit(nommerChamps(z.strictObject({ metres: z.union([deDeTirageSchema, formuleSansTirageSchema]), auxRoundsAjoutes: z.literal(true).optional(), effets: liens.flow().optional() }), {
+        auxRoundsAjoutes: { label: 'aux seuls Rounds ajoutés', hint: 'Vide : à chaque Round' }, effets: { label: 'effets sur qui elle rejoint', hint: 'Vide : ceux du Sort' },
         metres: { label: 'mètres', hint: 'Zéro : il tient sur place tant que son lanceur peut agir', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
       }), 'declarationsDOpsRecursives', 'zone.vortex.dirige').optional(),
       duree: spellDurationSchema.optional(),
