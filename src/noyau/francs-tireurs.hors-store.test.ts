@@ -18,7 +18,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { etablissementDeTest } from '../engine/lieuDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
 import { bourseDeLaCompagnie, partyMoneyTotal } from './bourseFlow';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from '../engine/types';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { auSiege } from '../hote/geste.testkit';

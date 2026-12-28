@@ -45,7 +45,7 @@ import {
 } from '../engine/tests';
 import { isDrunk } from '../engine/drunkenness';
 import { hasCondition } from '../engine/conditions';
-import { avantageDeCampSansFiche } from '../engine/ops';
+import { avantageDeCampSansFiche } from '../engine/ops/formules';
 import { jouerDesOps } from './effets/ops';
 import { issueDeTest } from '../engine/issueDeTest';
 import { peutTenter, refusNePeutTenter, testValue, type TestDesigne } from '../engine/skills';

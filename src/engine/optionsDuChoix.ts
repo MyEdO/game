@@ -10,7 +10,7 @@ import { matiereDuGroupe } from '../data/schemas/catalogue/objets';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { garanti } from '../lib/garanti';
-import { armeAEnchanter } from './ops';
+import { armeAEnchanter } from './ops/sansObjet';
 import type { SourceDOptions } from '../data/schemas/grammaire/mecanique/fabrique';
 import { avecLArgument, type OptionDeChoix } from './flowCore';
 import { slBonus } from './formule';

@@ -22,7 +22,7 @@ import { CIBLE_D_APPARTENANCE } from './sousListes';
 import { structureDuDomaine } from './interne/domaine';
 import { marquerProduit } from './interne/produits';
 import { choixDuLancement } from '../../../engine/spellRange';
-import { estOpABord } from '../../../engine/faitsDOp';
+import { estOpABord } from '../../../engine/famillesDOps';
 import {
   attendUnArgument,
   carriedFlows,

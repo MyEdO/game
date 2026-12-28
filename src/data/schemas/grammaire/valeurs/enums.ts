@@ -205,7 +205,7 @@ export const varianteDeCibleSchema = enumNomme({ groupe: 'un Groupe', individu: 
 export type VarianteDeCible = z.infer<typeof varianteDeCibleSchema>;
 
 /** PORTÉE d'attaque : celle d'un ASSAILLANT que vise un passif du défenseur (`incomingAttackMod`, `incomingAdvantage`,
- *  `src/engine/ops.ts`), ou celle qu'un Statut interdit (`gatingDeStatutSchema`) ; `all` = mêlée ET distance. Source du
+ *  `src/engine/ops/durees.ts`), ou celle qu'un Statut interdit (`gatingDeStatutSchema`) ; `all` = mêlée ET distance. Source du
  *  type moteur. */
 const PORTEES_D_ASSAUT = { melee: 'au corps à corps', distance: 'à distance', all: 'au corps à corps et à distance' } as const;
 export const porteeDAssautSchema = enumNomme(PORTEES_D_ASSAUT);

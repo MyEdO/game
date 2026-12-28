@@ -23,7 +23,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { tenantDe } from '../engine/factions';
 import type { FaitDuTour } from '../engine/journal';
 import { evalCondition } from '../engine/flowCore';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { buildScene } from './mapSpec';
 import { garanti } from '../lib/garanti';

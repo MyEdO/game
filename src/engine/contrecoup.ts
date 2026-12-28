@@ -6,7 +6,7 @@ import type { z } from 'zod';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, ouvertParSaRegle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { chiffresDuTestSchema } from '../data/schemas/grammaire/sort';
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant, EffectSource } from './types';
 import { isDoubleRoll } from './tests';
 

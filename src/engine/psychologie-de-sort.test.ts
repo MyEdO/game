@@ -6,7 +6,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { endOfRound } from './conditions';
 import { idsDeTest } from './idsDeTest.testkit';
-import { applyOps, type GameOp } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { afflictionsDe, effectivePsychTraits, fearSourceFor, psychImmuneToFrom, sourceCombattant } from './psychology';
 import type { Combatant } from './types';
 

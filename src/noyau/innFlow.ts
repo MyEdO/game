@@ -6,7 +6,8 @@
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { activityById } from '../engine/activities';
 import { DIFFICULTE_PAR_DEFAUT, type Difficulty } from '../engine/types';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { cloturer, comptePorteursDeSuite } from './effets/suites';
 import { MAIN_RENDUE } from './effets/marche';
 import { touchActors } from './combatOrParty';

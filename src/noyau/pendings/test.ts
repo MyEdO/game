@@ -2,7 +2,7 @@ import type { Difficulty, EffectSource, LigneDeDR } from '../../engine/types';
 import type { EscaladeEnAttente } from '../monde/climbMove';
 import type { ModeDeMarche } from '../merchantFlow';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import type { OpsCtxGele } from '../../engine/ops';
+import type { OpsCtxGele } from '../../engine/ops/contexte';
 import type { CibleMesuree } from '../../engine/tests';
 import type { ModLine } from '../../engine/combat';
 import type { PlayerText } from '../../i18n/playerText';
@@ -59,7 +59,7 @@ export interface TestDeScene {
   porteur?: PorteurDuFlow;
   /** Test SUBI (`routeTriggeredTest`) : ses branches parlent `target`/`caster` et se jouent par `reprendreTestSubi`, sur le
    *  jeteur. Du SÉRIALISABLE seul : `casterId` = le lanceur quand il DIFFÈRE du sujet ; `label` et `source`, champs
-   *  d'`OPS_CTX_GELES` (`engine/ops.ts`). Un contexte par référence (`OPS_CTX_PAR_REFERENCE` : `hull`, `crew`) passe par
+   *  d'`OPS_CTX_GELES` (`engine/ops/contexte.ts`). Un contexte par référence (`OPS_CTX_PAR_REFERENCE` : `hull`, `crew`) passe par
    *  `bandeTriggeredTest`, qui le tient au site. */
   subi?: Pick<OpsCtxGele, 'critiqueId' | 'regenerable' | 'origineDuCoup' | 'location' | 'franchissement'> & { casterId?: string; label?: string; source?: EffectSource; auteurId?: string | null; drDIncantation?: number; drDOption?: number };
   /** Action de COMBAT « cumuler l'Avantage » : sur RÉUSSITE, +1 Avantage au combattant `combatantId`, plafonné à `cap` ;

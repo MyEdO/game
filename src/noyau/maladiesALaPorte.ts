@@ -12,7 +12,7 @@ import {
   contractDiseaseOnce, differerLeTestDeFinTire, epreuveAuDe, poserLeTemps, tempsALEntretien, type OuvreurDeTemps,
 } from '../engine/disease';
 import type { Applique } from '../engine/faits';
-import type { OpsCtx } from '../engine/ops';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { poserLeTempsDeLaFiche } from '../engine/rest';
 import type { SujetContextualise } from '../engine/skills';
 import { deDeLaTableTiree } from '../engine/tables';

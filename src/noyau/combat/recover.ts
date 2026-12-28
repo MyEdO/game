@@ -23,7 +23,9 @@ import {
   mettreEnTete,
 } from '../../engine/conditions';
 import { issueDeMarge } from '../../engine/issueDeTest';
-import { applyOps, type GameOp, type OpsCtx } from '../../engine/ops';
+import { applyOps } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../../engine/ops/contexte';
 import { pionsSansLigne } from '../../engine/shipCritical';
 import type { Applique } from '../../engine/faits';
 import type { EntreeDuJournal } from '../../engine/journal';

@@ -45,13 +45,16 @@ import { areGrappling, peutEtreEmpoigne } from '../engine/grapple';
 import { reglesDEmpoignade } from '../data/schemas/catalogue/documentsDeCombat';
 import { engage } from '../engine/engagement';
 import { grantTrait } from '../engine/grantedTraits';
-import { applyOps, resolveFormula, SERVITEUR_DIVIN, type Formula, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { SERVITEUR_DIVIN } from '../engine/ops/contexte';
+import type { Formula } from '../engine/ops/formules';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { culteDe, serviteurDe } from '../engine/magic';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { TIME_COST } from '../engine/timeCost';
 import { compteursDeRencontreRemis } from '../engine/persistence';
 import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
-import { slBonus, valeurAuDR, valeurSansTirage } from '../engine/formule';
+import { slBonus, valeurAuDR, valeurSansTirage, resolveFormula } from '../engine/formule';
 import { suspendSource } from '../engine/suspension';
 import { isOutOfAction, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
 import {

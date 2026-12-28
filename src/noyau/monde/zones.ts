@@ -32,7 +32,10 @@ import type {
   EffectSource,
   HitLocation,
 } from '../../engine/types';
-import { ctxDeLaDuree, type FormuleSansTirage, type GameOp, type OpPassive, type OpsCtx, type RaisonSansObjet } from '../../engine/ops';
+import { ctxDeLaDuree, type OpsCtx } from '../../engine/ops/contexte';
+import type { FormuleSansTirage } from '../../engine/ops/formules';
+import type { GameOp, OpPassive } from '../../data/schemas/grammaire/mecanique/typesDesOps';
+import type { RaisonSansObjet } from '../../engine/ops/sansObjet';
 import type { FormuleParDR } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { quantiteParDR, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
 import { EMPTY_FLOW, evalCondition, flowHasTest, type Condition, type Flow, type FlowTest } from '../../engine/flowCore';

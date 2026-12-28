@@ -10,7 +10,7 @@ import { belowMinRangeBand, armeDeMainPrincipale } from '../../engine/combat';
 import type { AttackResult } from '../../engine/combat';
 import { resolveQualities } from '../../engine/qualities/dispatch';
 import type { LaissezPasser } from '../../engine/actesReconnus';
-import type { OpsCtx } from '../../engine/ops';
+import type { OpsCtx } from '../../engine/ops/contexte';
 import type { TestResult } from '../../engine/tests';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { touchActors } from '../combatOrParty';

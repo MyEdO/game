@@ -17,7 +17,7 @@ import { noeudTestFixe, luSansStore, porteurDeTestFixe, testFixeSchema } from '.
 import { REGIMES_DES_HEROS_VISES, REGIMES_DE_MANOEUVRE } from './regimes';
 import type { effetDeclencheSur } from './fabrique';
 
-/** Durée commune des effets d'une rangée, tirée une fois à l'application (`dureeDuCtx`, `engine/ops.ts`). CRB 070 l.177 */
+/** Durée commune des effets d'une rangée, tirée une fois à l'application (`dureeDuCtx`, `engine/ops/contexte.ts`). CRB 070 l.177 */
 export const dureeDeRangeeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   durationRounds: formulaSinSchema.optional(),
   durationMinutes: formulaSinSchema.optional(),

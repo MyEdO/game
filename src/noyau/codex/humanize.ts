@@ -92,15 +92,9 @@ import {
   type FlowTest,
   designeLArgument,
 } from '../../engine/flowCore';
-import {
-  type GameOp,
-  type Formula,
-  type PerSL,
-  type FormuleSansTirage,
-  type RaisonSansObjet,
-  type ResolveWindow,
-  SERVITEUR_DIVIN,
-} from '../../engine/ops';
+import type { Formula, PerSL, FormuleSansTirage, ResolveWindow } from '../../engine/ops/formules';
+import type { RaisonSansObjet } from '../../engine/ops/sansObjet';
+import { SERVITEUR_DIVIN } from '../../engine/ops/contexte';
 import type { FaitDeDureeDeMaladie, OpAppliquee, OpLevable } from '../../engine/faits';
 import type { Camp, Relation } from '../../engine/relations';
 import type { CodexTarget } from '../../engine/ruleRefs';
@@ -180,7 +174,7 @@ import {
   usageDeTestModSchema,
   type SujetDuJet,
 } from '../../data/schemas/grammaire/mecanique/valeursDOp';
-import { type PassifDInversion } from '../../data/schemas/grammaire/mecanique/typesDesOps';
+import { type PassifDInversion, type GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { RefDeLieuEcrite } from '../../data/schemas/grammaire/lieu';
 import { libelleDElan } from '../../engine/elan';
 

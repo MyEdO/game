@@ -5,7 +5,7 @@
  * `livreDesPorteurs`.
  */
 import { projeterLesEtats } from './conditions';
-import type { OpPassive } from './ops';
+import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from './types';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 

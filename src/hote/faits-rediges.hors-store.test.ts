@@ -21,7 +21,8 @@ import type { Puce } from './elements';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { applyOps, type OpsCtx } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { tableTotale } from '../lib/tableTotale';
@@ -132,7 +133,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
     expect(gains.map((e) => [e.id, e.nom, e.elements.map((x) => x.type)])).toEqual([['gains/h', 'Cobaye', ['puce', 'puce']]]);
   });
 
-  /** MUTATION : retirer `appliquer(o, …)` du `case 'polymorph'` (ops.ts) — aucune entrée ne dit la métamorphose. */
+  /** MUTATION : retirer `appliquer(o, …)` du joueur `polymorph` (ops/durees.ts) — aucune entrée ne dit la métamorphose. */
   it('la métamorphose se dit par son fait `effet` : « <nom> se métamorphose en <créature> pendant <durée> (<source>) », rien d’autre que des faits (LDB 48 l.23)', () => {
     const banc = ouvrirLeBanc();
     banc.recomposer(catalogueDeTest({

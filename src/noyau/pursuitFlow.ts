@@ -78,7 +78,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { avecSigne } from '../lib/avecSigne';
 import { startSequence, sequenceScoreOf } from './sequenceCore';
 import { SEQUENCE_MAX_ROUNDS, type SequenceRound, type SequenceState, type SequenceVerdict, type MancheClose } from './sequenceContract';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { CascadeStep } from './pendings/cascade';
 import type { Jeu } from './etat';
 import { t } from '../i18n';

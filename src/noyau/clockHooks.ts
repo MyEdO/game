@@ -27,7 +27,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs/enums';
 import { EXPOSURE_LADDER } from '../engine/corruption';
 import type { Applique } from '../engine/faits';
-import type { OpsCtx, SourceDExposition } from '../engine/ops';
+import type { OpsCtx, SourceDExposition } from '../engine/ops/contexte';
 import { crochetsDeCorruption } from './corruptionFlow';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';

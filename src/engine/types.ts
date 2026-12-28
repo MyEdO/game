@@ -411,10 +411,10 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   /** Passifs d'ARME conférés par une ALTÉRATION (op `augmentWeapon.passive`, repliés par `applyEnchants`) —
    *  MÊME vocabulaire que le `passive` d'un Atout/Défaut du registre, lus au MÊME point (`weaponPassiveOps`,
    *  engine/qualities/dispatch). VDM 05 Défaut : « −1 DR à tous les Tests pour attaquer avec elle ». */
-  passive?: import('./ops').OpPassive[];
+  passive?: import('../data/schemas/grammaire/mecanique/typesDesOps').OpPassive[];
   /** Passifs d'ARME portés en DONNÉE par le catalogue (`TrappingData.passifDArme`), lus au MÊME point
    *  (`weaponPassiveOps`). ZI 13 l.199 */
-  passifDArme?: import('./ops').OpPassive[];
+  passifDArme?: import('../data/schemas/grammaire/mecanique/typesDesOps').OpPassive[];
   /** Qualités NEUTRALISÉES sur cette arme par id (altération `augmentWeapon.removeQualities`) — retirées
    *  APRÈS la fusion des qualités de FAMILLE (`resolveQualities`), qui sont sur le même plan RAW. */
   removedQualities?: string[];
@@ -563,7 +563,7 @@ export interface WeaponEnchant {
   fragile?: true;
   /** Passifs d'ARME conférés — MÊME vocabulaire que le `passive` d'un Atout/Défaut du registre, lu au MÊME
    *  point (`weaponPassiveOps`). VDM 05 Défaut : « −1 DR à tous les Tests pour attaquer avec elle ». */
-  passive?: import('./ops').OpPassive[];
+  passive?: import('../data/schemas/grammaire/mecanique/typesDesOps').OpPassive[];
   /** Ce qu'était l'objet dont l'altération a changé la matière, rendu à son retrait (`dropExpiredGrantedWeapons`). ISS 10 l.31-35 */
   origine?: Pick<ItemInstance, 'matiere' | 'subType' | 'pa' | 'qualities' | 'enc'>;
 }
@@ -683,7 +683,7 @@ export interface ConditionLocks {
 export type ConditionUnlock = 'medicalAid' | 'surgery' | 'magic' | 'priere';
 
 /** SENTINELLE de portée d'une `CastPenalty` RUNTIME : toute magie (Prière + Langue + Focalisation).
- *  C'est la projection de l'op `castPenalty` SANS référence de Compétence (`src/engine/ops.ts`). */
+ *  C'est la projection de l'op `castPenalty` SANS référence de Compétence (`src/engine/ops/jets.ts`). */
 export const ALL_MAGIC = 'all';
 
 /** Pénalité/blocage d'incantation temporisé (contrecoups des tables d'Imparfaites /
@@ -785,7 +785,7 @@ export interface LigneDeDR extends Omit<ModLine, 'value'> {
 }
 
 /** Ce que l'op `issueDuTest` fait de l'issue d'un dé. */
-export type IssueImposee = Pick<Extract<import('./ops').GameOp, { op: 'issueDuTest' }>, 'plancher' | 'reussite' | 'echec'>;
+export type IssueImposee = Pick<Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'issueDuTest' }>, 'plancher' | 'reussite' | 'echec'>;
 
 /** UNE source d'Avantage ou de Désavantage d'un Test, sans montant : le pendant de `ModLine` que la porte des jets
  *  compte (`avantageDuTest`). `cause` dit qui la pose, la règle et sa rangée (`regles/<règle>/<rangée>`) ou l'entrée
@@ -885,14 +885,14 @@ export interface EffectSource {
 
 /** Les Tests au choix que l'op `testDAgir` exige, leur échec, et l'auteur contre qui (`contre`), que `reciproque` y soumet aussi. */
 export interface TestDAgir {
-  tests: Extract<import('./ops').GameOp, { op: 'testDAgir' }>['tests'];
+  tests: Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'testDAgir' }>['tests'];
   contre?: string;
   reciproque?: true;
-  echec?: import('./ops').GameOp[];
+  echec?: import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp[];
 }
 
 /** L'échec d'un `TestDAgir`, et l'entité qui l'exige. */
-export interface EchecDuTestDAgir { ops: import('./ops').GameOp[]; source?: EffectSource }
+export interface EchecDuTestDAgir { ops: import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp[]; source?: EffectSource }
 
 /** `a` et `b` sont-ils le même sort, lancé par le même lanceur ? EDOC 13 l.443 */
 export const memeLancer = (a: EffectSource | undefined, b: EffectSource | undefined): boolean =>
@@ -966,7 +966,7 @@ export interface ActiveEffect {
    *  multi-Rounds : 1 État X par Round, 1 Ration par Round de « Récolte de Rhya », etc.). `endOfRound`
    *  les ré-applique via `applyOps`, sans le lanceur, avec l'`origineDuCoup` et le `drDIncantation` de l'effet. La durée (donc le nombre de répétitions) suit `duration`, qui
    *  intègre la Surincantation de Durée (LDB 47). */
-  opsPerRound?: import('./ops').GameOp[];
+  opsPerRound?: import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp[];
   /** Origine des ops différées portée jusqu'à leur exécution. CRB 038 l.92 */
   origineDuCoup?: 'attaque' | 'critique';
   /** DR du Test d'Incantation qui a posé l'effet, lu par ses `opsPerRound` et ses `effects`. VDM 10 l.518 */
@@ -981,13 +981,13 @@ export interface ActiveEffect {
    *  `tickDurations` et lues par `sourcesDesEffetsActifs`. LDB 48 l.296 */
   roundsDepuisLaPose?: number;
   /** Les cases du Sort à la pose, que retrouvent ses `effects` qui agissent sur elles (`OpsCtx.casesDeZone`). LDB 48 l.296 */
-  casesDeZone?: import('./ops').OpsCtx['casesDeZone'];
+  casesDeZone?: import('./ops/contexte').OpsCtx['casesDeZone'];
   /** Le `flowAtExpiry` ne se joue qu'à la Dissipation du Sort. LDB 48 l.649 */
   surDissipation?: true;
   /** Le geste que CET effet offre à son porteur tant qu'il dure (op `gesteOffert`, verbe `jouerLeGesteOffert`) ; `rouvre` : la
    *  minute de jeu avant laquelle, résolu, il ne se rejoue pas ; `joueAuRound` : le Round où il s'est joué gratuitement ;
    *  `cumul` : son Test étendu, sa cible tirée et le DR déjà cumulé. MSRC 04 l.211 ; ZI 13 l.973 ; LDB 13 l.106 ; RM 48 l.83 */
-  gesteOffert?: Omit<Extract<import('./ops').GameOp, { op: 'gesteOffert' }>, 'op' | 'sansEcheance' | 'cumul'>
+  gesteOffert?: Omit<Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'gesteOffert' }>, 'op' | 'sansEcheance' | 'cumul'>
     & { rouvre?: number; joueAuRound?: number; cibles?: readonly string[]; cumul?: { cible: number; total: number; atteint: import('./flowCore').Flow } };
   /** CET effet tient son porteur hors du jeu tant qu'il dure (op `retirerDuJeu`), jusqu'à l'incantation suivante du même Sort
    *  (`prochaineIncantation`), la mort du lanceur jouant alors `siLanceurMort`. VDM 07 l.260 ; VDM 09 l.385-391 */
@@ -1009,7 +1009,7 @@ export interface ActiveEffect {
    *  LDB 48 l.495, « qui persistent tous pour la durée du Sort ». L'effet EST la durée et le verrou du
    *  pion ; il part avec lui (expiration, Dissipation, purge). Canal UNIQUE des passifs d'effet : tout
    *  ce qu'un effet émet passe par ici, avec sa source (`effectRef`) et son libellé. */
-  passive?: import('./ops').OpPassive[];
+  passive?: import('../data/schemas/grammaire/mecanique/typesDesOps').OpPassive[];
   /** Ids des observateurs qui ont repéré le porteur sous CET effet (op `inapercu`), lus par `apercoit`. VDM 12 l.556 */
   repereePar?: string[];
   /** La minute jusqu'où cet effet, qui suspend le temps du porteur (op `tempsSuspendu`), a repoussé ses autres échéances
@@ -1097,7 +1097,7 @@ export interface ActiveEffect {
    *  peur…) : réf par `talentId` STABLE (+ `spec` éventuel), lu tant que l'effet dure par la porte de
    *  POSSESSION `effectiveTalents` (via `effectGrantedTalents`). JAMAIS posé dans `c.talents` :
    *  l'acquisition et l'avancement restent hors de portée d'un octroi qui expire. Un octroi SANS
-   *  échéance ne passe pas par ici — il est structurel (`engine/ops.ts`, op `grantTalent`) —, sauf `enPlus`, les
+   *  échéance ne passe pas par ici — il est structurel (`engine/ops/fiche.ts`, op `grantTalent`) —, sauf `enPlus`, les
    *  niveaux gagnés, sans échéance ou non. LDB 42 l.136 ; LSS 50 l.47. Rendu à
    *  l'affichage par `talentConcrete`. */
   grantedTalent?: { talentId: string; spec?: string; enPlus?: number };
@@ -1132,7 +1132,7 @@ export interface ActiveEffect {
   /** Ce qui borne la relance gratuite (`freeReroll`) aux attaques, la rouvre au lieu de l'éteindre et la fait payer ; `tables` : elle vaut
    *  pour ces tirages (`relanceDeTable`), DSLF 022 l.11 ; `restantes` : celles de sa réserve, DSLF 079 l.69 ;
    *  `jouee` : elle l'est à ce Round, jusqu'à sa frontière (`tickDurations`). PDTC 35 l.13 ; EDOC 13 l.481 */
-  regimeDeRelance?: Pick<Extract<import('./ops').GameOp, { op: 'freeReroll' }>, 'attaque' | 'cadence' | 'cout' | 'tables' | 'enVoyage'> & { jouee?: true; restantes?: number };
+  regimeDeRelance?: Pick<Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'freeReroll' }>, 'attaque' | 'cadence' | 'cout' | 'tables' | 'enVoyage'> & { jouee?: true; restantes?: number };
   /** Les dés que le porteur lance deux fois pour garder l'un tant que l'effet dure (op `critTwice`), lus par
    *  `effetDeDeuxJets`. LDB 41 l.170 */
   deuxJets?: GenreDeDeuxJets[];
@@ -1217,7 +1217,7 @@ export interface ActiveEffect {
   /** Ce que l'op `phenomene` pose ou neutralise, lu par `magieDuLieu`. HEPG 42 l.51-53, l.81 */
   phenomene?: { pose?: NonNullable<import('./magicEnvironment').MagicEnvironment['poses']>[number]; neutralise?: readonly string[]; auLieu?: true };
   /** Aura de combat posée par l'op `aura` (LRCC 23 l.411), projetée par `aurasDuCombat` comme celle d'un Trait. */
-  aura?: Omit<Extract<import('./ops').GameOp, { op: 'aura' }>, 'op'>;
+  aura?: Omit<Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'aura' }>, 'op'>;
   /** Le porteur SUFFOQUE (Noyade et Suffocation, LDB 18 l.346 — Ombres étrangleuses,
    *  Transmutation de Chamon) : −1 PB/Round, 0 PB → Inconscient, mort après BE Rounds. */
   suffocates?: boolean;
@@ -1343,7 +1343,7 @@ export interface ActiveEffect {
   domeWard?: { radiusM: number; ward: import('./statEntry').TraitInstance };
   /** L'id du prêtre qui reçoit les Dégâts à la place du porteur, et ce qu'il ajoute à son Bonus d'Endurance contre eux.
    *  LDB 43 l.107 ; CRB 067 l.288 */
-  martyrGuard?: { pretre: string; ajoutAuBE: import('./ops').Formula };
+  martyrGuard?: { pretre: string; ajoutAuBE: import('./ops/formules').Formula };
   /** Ce que le prêtre ajoute à son Bonus d'Endurance pour ces Dégâts ; absent, il le double. CRB 067 l.288 */
   martyrBE?: number;
   /** Points de Chance ACCORDÉS temporairement par un Sort (op `gainResource` — Signes d'Amul,
@@ -1407,7 +1407,7 @@ export interface Trauma {
    *  `cannotWieldTwoHanded`) avec annulation par prothèse : `charMod` (carac), `skillMod` (Esquive,
    *  Langue/Chevaucher/Perception…), `moveScale` (Mouvement), `maxWeaponHands` (mains d'arme),
    *  `senseLoss` (sens perdu). Éditables dans le Codex (GameOpEditor). */
-  ops?: import('./ops').OpPassive[];
+  ops?: import('../data/schemas/grammaire/mecanique/typesDesOps').OpPassive[];
   /** Texte canon LDB 18 VERBATIM (DISPLAY-ONLY) — jamais parsé pour de la mécanique (≠ `ops`). Provient
    *  de la fiche `traumas.json` ou d'une séquelle synthétique (fracture mal ressoudée). */
   desc?: string;
@@ -1473,7 +1473,7 @@ export interface Trauma {
   drCible?: CibleEtendue['drCible'];
   /** Ops posées à la cible quand `drCible` est atteint (charMod −10 / `moveScale` jambe) — appliquées avec
    *  une durée d'horloge partagée (1d10 jours) par l'acte « Guérison » (`medicFlow`). */
-  recoveryPenalty?: import('./ops').GameOp[];
+  recoveryPenalty?: import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp[];
   /** « Réouverture » (LDB 18 l.114/118/143/145/148/175 ; AA 07 l.119/147/149/152/175) : plaie non recousue.
    *  Chaque nouveau Dégât à la MÊME `location` octroie `bleedOnReinjury` État Hémorragique (`reinjuryBleed`,
    *  au point d'application des Dégâts localisés). Séquelle chirurgicale (`needsSurgery`) : la Chirurgie la retire. */
@@ -1505,7 +1505,7 @@ export interface Trauma {
   cosmetic?: boolean;
   /** Surcharge du `kind` passif de la séquelle (défaut : dérivé du type d'op par `traumaOpKind`). Une cicatrice
    *  est un TRAIT DE CORPS permanent (`intrinseque` : non annulable), sommé par `skillModSum` (LDB 14 l.95). */
-  passiveKind?: import('./ops').PassiveKind;
+  passiveKind?: import('./ops/passifs').PassiveKind;
 }
 
 export type ItemKind = 'melee' | 'distance' | 'armor' | 'ammo' | 'misc';
@@ -1718,7 +1718,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   valeurDeMarche?: import('./money').Money;
   /** Ce que l'objet paraît valoir à un acheteur, jusqu'à la minute `jusquA` ou à jamais : `facteur` fois sa valeur, qui ne change pas ;
    *  `reperage` : le Test du marchand qui s'y soustrait, et `inspecte`, par marchand, s'il l'a reconnu. ISS 13 l.37-39 */
-  prixFeint?: { facteur: number; jusquA?: number; reperage?: Extract<import('./ops').GameOp, { op: 'prixFeint' }>['reperage']; inspecte?: Record<string, boolean> };
+  prixFeint?: { facteur: number; jusquA?: number; reperage?: Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'prixFeint' }>['reperage']; inspecte?: Record<string, boolean> };
   /** Une copie, que refuse le marchand dont c'est la marchandise. VDM 05 l.502-508 */
   replique?: true;
   /** L'objet est rangé hors du monde par le sort `sort`, comme chaque objet qu'il contient : ni poids, ni prise, ni usage tant qu'on ne
@@ -2042,7 +2042,7 @@ export interface Combatant {
   passagesOuverts?: Record<string, number>;
   /** Drapeau POSITIONNEL dérivé « hors de son terrain d'élection » (op passive `offTerrainMod` — Créature
    *  marine/Aquatique : la case occupée n'est pas `eau`) : posé par `placeCombatant` à CHAQUE placement,
-   *  lu par les consommateurs purs `offTerrainMoveCap`/`offTerrainTestDRLines` (`ops.ts`). Re-dérivé au
+   *  lu par les consommateurs purs `offTerrainMoveCap`/`offTerrainTestDRLines` (`ops/passifs.ts`). Re-dérivé au
    *  placement suivant (jamais une vérité à maintenir à la main). */
   offTerrain?: boolean;
   /** Drapeau POSITIONNEL dérivé « navire dont la scène pose les ponts » (#3686) : ses ponts portent son corps, il ne
@@ -2360,7 +2360,7 @@ export interface Combatant {
   /** Les appels hostiles que le porteur a subis hors de toute scène ou sans place pour la créature, joués dès que le groupe
    *  se tient avec lui dans une scène où elle tient (`jouerLesAppelsEnAttente`, `noyau/summonFlow.ts`) ; `sansPlace`,
    *  l'id de la dernière scène où elle ne tenait pas. LDB 40 l.76, l.87 */
-  appelsEnAttente?: { op: Omit<Extract<import('./ops').GameOp, { op: 'summon' }>, 'op'>; opts: PorteeDInvocation; sansPlace?: string }[];
+  appelsEnAttente?: { op: Omit<Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'summon' }>, 'op'>; opts: PorteeDInvocation; sansPlace?: string }[];
   /** Les commandements que le porteur, averti, a choisi d'enfreindre, par clé et par victime
    *  (`cleDuConsentement`), jusqu'à l'acte accompli ou abandonné, et ce que le Test d'une garde lui ouvre ou lui ferme
    *  (`cleDeConscience`, `cleDuGesteFerme`). LDB 40 l.25-31 ; LDB 41 l.76 */
@@ -2413,7 +2413,7 @@ export interface Combatant {
   /** Sa mort attend le choix de son Destin (`fateSaveOrDie`), et la défaite du groupe avec elle quand `defaite` est
    *  posé (`checkPartyWiped`) ; `survie` : ce que le Destin laisse à la place (`survivreParLeDestin`). LDB 17 l.29 ;
    *  CRB 042 l.55 ; LRCC 23 l.301 */
-  mortEnSuspens?: { cause: CauseDuDeces; auteur: string | null; defaite?: true; survie?: Extract<import('./ops').GameOp, { op: 'kill' }>['survie'] };
+  mortEnSuspens?: { cause: CauseDuDeces; auteur: string | null; defaite?: true; survie?: Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'kill' }>['survie'] };
   /** Suffocation (LDB 18 l.346) : Rounds restants avant la MORT une fois Inconscient à 0 PB
    *  en suffoquant (posé à BE, décrémenté par Round de suffocation continue ; 0 → mort). */
   suffocationCountdown?: number;
@@ -2517,7 +2517,7 @@ export interface Combatant {
    *  `effectiveTalents`, par `passiveMods` pour ceux qui ont un `kind` (Qualité, Talent), et ses Traits prêtés posés par `synchroniserLesTraitsConferes`. Ses propres `tantQue` tenus y
    *  figurent tels quels (`passifsSousCondition`). Dérivés, jamais persistés (`snapshotSave`). Chaque op voyage
    *  emballée en `PassiveMod` : son `src` porte le trait, l'effet ou la jauge émetteurs, ce qui NOMME la chip du jet. */
-  passifsProjetes?: import('./ops').PassiveMod[];
+  passifsProjetes?: import('./ops/passifs').PassiveMod[];
   /** Les jauges (`jauges.json`) qu'une op `jauge` a posées sur lui, personnage ou véhicule, par id (`jouerLOpDeJauge`) : leurs paliers
    *  donnent ses passifs (`passifsDesJaugesDuPersonnage`). */
   jauges?: import('./jauges').JaugesPortees;

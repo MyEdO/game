@@ -9,7 +9,7 @@ import { accueilDuGroupe, haisDeLInterlocuteur } from '../accueil';
 import type { Combatant, Difficulty, ModificateursDuTest, ModLine } from '../../engine/types';
 import type { FacesDeNaissance, DiceSpec } from '../../engine/dice';
 import type { PorteurDeFiche } from '../../engine/statblock';
-import { incomingTestLines } from '../../engine/ops';
+import { incomingTestLines } from '../../engine/ops/passifs';
 import { valeurSansTirage } from '../../engine/formule';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { ficheDuPnjDeScene } from '../monde/sceneNpc';

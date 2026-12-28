@@ -1,4 +1,4 @@
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { acquisDeLaCle, designation } from './acquisPerdus';
 import { flowPorteUneOp, reecrireLesOps } from './flowCore';
 import type { Dir8 } from '../geometry/dir8';

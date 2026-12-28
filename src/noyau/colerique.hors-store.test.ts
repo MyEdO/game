@@ -23,7 +23,7 @@ import { actorIn } from './monde/combatants';
 import { castOvercastSurplus } from '../engine/magic';
 import { cransDOption } from '../engine/overcast';
 import { findSpellById } from '../data/index';
-import { resolveFormula } from '../engine/ops';
+import { resolveFormula } from '../engine/formule';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { ciblePsy } from '../engine/psych/ciblage';
 import type { Combatant } from '../engine/types';

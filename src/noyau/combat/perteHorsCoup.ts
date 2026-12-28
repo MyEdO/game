@@ -6,7 +6,7 @@
  * son porteur rattrape.
  * LDB 18 l.17 ; LDB 43 l.107 ; CRB 038 l.9 ; CRB 037 l.45 ; ADE3 27 l.21 ; CRB 021 l.109 ; EER 014 l.68
  */
-import type { OpsCtx } from '../../engine/ops';
+import type { OpsCtx } from '../../engine/ops/contexte';
 import { garanti } from '../../lib/garanti';
 import {
   dissiperLesPrieres,

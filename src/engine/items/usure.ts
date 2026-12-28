@@ -1,7 +1,7 @@
 import type { Combatant, ItemInstance, HitLocation, Weapon } from '../types';
 import { blessuresReconciliees } from '../characteristics';
 import { damageWeapon, isImprovised } from '../weaponDamage';
-import type { GameOp } from '../ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { armureOtee } from '../suspension';
 import { attachMutation, mutationArmourBonus, nonDeviatableMutationAP, userLePADeMutation } from '../corruption';
 import type { Mutation } from '../corruption';

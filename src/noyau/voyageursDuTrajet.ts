@@ -7,7 +7,7 @@ import { abriTrouve, activitesDeVoyage, stageAssignmentFromRoles } from '../engi
 import { catalogueDu } from '../engine/catalogueDu';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { isOutOfAction } from '../engine/conditions';
-import type { PassiveMod } from '../engine/ops';
+import type { PassiveMod } from '../engine/ops/passifs';
 import { aCourtDeVivres, etapesAssurees } from '../engine/provisions';
 import { abriterDeLExposition, fixerLEcheanceDExposition } from '../engine/exposure';
 import { temperatureDef, weatherCondition, weatherRef, type Weather } from '../engine/travelStages';

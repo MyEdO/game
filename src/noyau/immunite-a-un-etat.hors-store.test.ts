@@ -16,7 +16,9 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
-import { applyOps, opSansObjet, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { opSansObjet } from '../engine/ops/sansObjet';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
@@ -102,7 +104,7 @@ describe('la porte de pose refuse l’État et le dit', () => {
     expect(stacks(c, 'extenue', CAT)).toBe(1);
   });
 
-  /** MUTATION : retirer le `case 'condition'` d'`opSansObjet` (`engine/ops.ts`) — l'IA valorise encore l'État. */
+  /** MUTATION : retirer le `case 'condition'` d'`opSansObjet` (`engine/ops/sansObjet.ts`) — l'IA valorise encore l'État. */
   it('`opSansObjet` la lit : `applyOps` saute l’op, l’IA n’y voit aucune valeur', () => {
     const c = sousProtection();
     const valeur = (cible: Combatant) => opValue(ENFLAMMER, porteur(), cible, { refEnemy: null, horizon: 1, catalogue: CAT });

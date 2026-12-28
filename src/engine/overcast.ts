@@ -8,7 +8,8 @@
  */
 
 import type { SpellData } from '../data';
-import type { GameOp, PerSL } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { PerSL } from './ops/formules';
 import { opsRetenues, type TriggeredEffect } from './flowCore';
 import { murDuSort, type SpellRange, type SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';

@@ -36,7 +36,9 @@ import {
   noterLeRepas,
   lassitudeDuJour,
 } from './provisions';
-import { applyOps, opSansObjet, type GameOp } from './ops';
+import { applyOps } from './ops';
+import { opSansObjet } from './ops/sansObjet';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { jourDEau, jourDeVivres, testDePrivation } from './privation.testkit';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { isRation } from './items/inventaire';

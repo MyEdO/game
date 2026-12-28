@@ -8,7 +8,7 @@ import type { Dir8 } from '../../geometry/dir8';
 import { corpsDe, auContact, directionDesCorps } from '../monde/footprint';
 import { portDe } from '../../engine/actesReconnus';
 import { enfreint, franchirLaConscience } from '../infraction';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { occupantsExposes, tireLaCoque } from '../../engine/shipCritical';
 import { ouvrirLaBordee } from './bordee';
 import { ouvrirLaChanson } from './chansonDeMarin';

@@ -6,7 +6,7 @@
  * (`noyau/rencontresDeVoyage.ts`). LDB 22 l.5 ; LDB 66 l.26 ; CRB 046 l.5 ; CRB 047 l.5 ; AA 09 l.15 ; EDOC 08 l.182-233 ; LDB 51 l.208
  */
 import type { Applique } from '../engine/faits';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { touchActors } from './combatOrParty';

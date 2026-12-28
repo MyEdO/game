@@ -6,7 +6,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { sexeDuPorteur } from '../data/schemas/catalogue/libelles';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { nomDe } from '../engine/nom';
-import type { OpsCtx } from '../engine/ops';
+import type { OpsCtx } from '../engine/ops/contexte';
 import type { ActiveEffect, Combatant, Enfant } from '../engine/types';
 import { t } from '../i18n';
 import { touchActors } from './combatOrParty';

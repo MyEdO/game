@@ -14,7 +14,7 @@ import { deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { rapprocherDesMutations } from '../engine/items/usure';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { ecrireLeCorpsDeLaBete, estVivante, objetsSurElle, possessionLoadEnc, type Possession } from '../engine/possession';
 import { decharger, estCharge, type PouvoirRechargeable } from '../engine/recharge';

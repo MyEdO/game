@@ -20,7 +20,7 @@ import { semaineCourante } from '../engine/gages';
 import { bourseBrass } from '../engine/bourse';
 import { tenantDe } from '../engine/factions';
 import { FACTIONS_DES_CRANS, GUILDE, JALOUSE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import type { ClotureBlock } from '../data/schemas/defs-scenes/narratif';
 import type { Effect } from '../data/schemas/defs-scenes/effets';

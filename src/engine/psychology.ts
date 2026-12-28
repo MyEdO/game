@@ -48,9 +48,10 @@ import {
   traitsPortes,
 } from './talentEffects';
 import { opsDuPorteur, passifsHorsDesEtats, passifsSubis } from './trauma';
-import type { OpPassive, PassiveMod } from './ops';
+import type { OpPassive, GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { PassiveMod } from './ops/passifs';
+import { applyActiveEffect } from './effetsActifs';
 import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
-import { applyActiveEffect, type GameOp } from './ops';
 import type { Flow } from './flowCore';
 import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
 import {
@@ -812,7 +813,7 @@ export interface PsychStake {
  *   (non re-déclenchable) sur une réussite.
  * · Peur (Test ÉTENDU, l.25) — l'entrée porte son Indice ; `calmeDR` et `surmontee` n'existent qu'à la
  *   RÉSOLUTION (le site les calcule, `pasDePeur` en combat, et les passe ici) ; l'op qui les omet les fait
- *   retomber (upsert de `beginPsych`, `ops.ts`).
+ *   retomber (upsert de `beginPsych`, `ops/esprit.ts`).
  *
  * `round` : n° de Round du Test (combat), absent hors combat. `autreSource` : l'issue que le Test unique vaut pour une
  * autre source, sans l'échec ni la marque de réussite de sa source. CRB 041 l.23, l.43. PURE.

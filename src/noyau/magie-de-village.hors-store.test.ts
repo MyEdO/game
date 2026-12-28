@@ -11,7 +11,7 @@ import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import { dissipateSpell } from '../engine/dispel';
 import { markAttacked } from '../engine/engagement';
 import type { CastResult } from '../engine/magic';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { campOf } from '../engine/relations';
 import { drFixe } from '../engine/tests.testkit';
 import { traumaATraiter } from '../engine/trauma';

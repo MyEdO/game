@@ -17,7 +17,8 @@ import { aUnePasseDuLanceur, evalCondition, spellFlowFor, lierLesTirages } from 
 import { combatConditionCtx } from './flowEval';
 import { faitsDuLieu } from '../faitsDuLieu';
 import { applyOps } from '../../engine/ops';
-import type { GameOp, FormuleSansTirage } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
+import type { FormuleSansTirage } from '../../engine/ops/formules';
 import { gainCorruption, crochetsDeCorruption } from '../corruptionFlow';
 import { recoitLaCorruption } from '../../engine/corruption';
 import { domaineDuLancement } from '../../engine/grimoire';

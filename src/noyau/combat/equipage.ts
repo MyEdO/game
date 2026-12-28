@@ -7,7 +7,7 @@ import { mDeCroisiere } from '../voyageEnMer/croisiere';
 import { perdreLeTempsDuTrajet } from '../voyageEnMer/jour';
 import { maneuverEffects } from '../triggeredEffects';
 import { flowPorteUneOp, seJoueAuxRoundsDeCombat } from '../../engine/flowCore';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { etatsDesCritiques } from '../../engine/shipCritical';
 import { inBattleId, equipageApte } from '../monde/combatants';

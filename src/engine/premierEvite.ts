@@ -4,7 +4,7 @@
  * ADE II 04 l.485, l.503 ; RM 48 l.153 ; DPG 34 l.201
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { OpPassive } from './ops';
+import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { removeActiveEffects } from './conditions';
 import { passiveMods } from './trauma';
 import type { Combatant } from './types';

@@ -17,7 +17,7 @@ import { entreeDeFait, type Applique } from '../engine/faits';
 import { entreeDeDonnee } from '../engine/journal';
 import { degradation, palierDuLieu, plagesDuRisque, risqueDe, type GesteRisque } from '../engine/integrite';
 import { hasQuality } from '../engine/qualities/dispatch';
-import type { OpsCtx } from '../engine/ops';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { effectiveSize } from '../engine/size';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { varierLaReserve } from '../engine/talentEffects';

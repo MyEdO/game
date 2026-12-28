@@ -12,7 +12,7 @@ import { coutDeReputation } from '../verdictsDInterlude/periode';
 import type { CiblesChoisies } from '../verdictsDInterlude/cibles';
 import type { ActivityDef } from '../../engine/activities';
 import { campOf } from '../../engine/relations';
-import { gelerOpsCtx } from '../../engine/ops';
+import { gelerOpsCtx } from '../../engine/ops/contexte';
 import type { Combatant, EffectSource } from '../../engine/types';
 import type { Get, Set } from '../flowTypes';
 import { nomDe } from '../../engine/nom';

@@ -4,7 +4,7 @@ import { gameOpSchema } from './mecanique/opsRecursives';
 import { versDisque } from './prose';
 import { entree as sortSchema } from '../defs/magie/spells';
 import { spells } from '../../index';
-import type { FormuleSansTirage } from '../../../engine/ops';
+import type { FormuleSansTirage } from '../../../engine/ops/formules';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 

@@ -31,7 +31,7 @@ import { garanti } from '../lib/garanti';
 import { lesDesA } from './battleRng.testkit';
 import type { Combatant } from '../engine/types';
 import type { IdDeCompagnie } from './designations';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { WorldMap } from './worldMap';
 import { premierTour } from './tourDeCampagne/reglage';
 import { type OrdreDeCampagne } from './tourDeCampagne/etat';

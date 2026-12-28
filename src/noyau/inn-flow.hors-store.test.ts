@@ -11,7 +11,7 @@ import { recueillirLesRumeurs } from './innFlow';
 import { rumeursDePrix } from './rumeurs';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import type { Offre } from '../data/schemas/grammaire/offre';
-import type { FormuleSansTirage } from '../engine/ops';
+import type { FormuleSansTirage } from '../engine/ops/formules';
 import { applierDe } from './cascade';
 import { seedBattleRng } from './battleRng';
 import { buildScene } from './mapSpec';

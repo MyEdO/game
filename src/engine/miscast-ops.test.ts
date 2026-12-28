@@ -258,7 +258,7 @@ describe('tables migrées — sweep d\'application', () => {
 });
 
 // Mitigation des Blessures : `miscast.json` la DÉCLARE par entrée (`ignoreTB`/`ignoreAP`), `lierLesOps`
-// (`miscast.ts`) la recopie sur le `GameOp` `wounds`, `applyOps` la déduit (`ops.ts`). Trois entrées
+// (`miscast.ts`) la recopie sur le `GameOp` `wounds`, `applyOps` la déduit (`ops/blessures.ts`). Trois entrées
 // aux trois régimes du RAW — le câblage saute si l'un des trois étages perd les champs.
 describe('mitigation déclarée des Blessures — donnée → lierLesOps → applyOps', () => {
   function woundsOf(sev: MiscastSeverity, rowId: string) {

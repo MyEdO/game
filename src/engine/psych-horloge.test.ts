@@ -4,7 +4,8 @@
  */
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyOps, type GameOp } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { removeActiveEffects } from './conditions';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { ciblePsy, refDeCible } from './psych/ciblage';

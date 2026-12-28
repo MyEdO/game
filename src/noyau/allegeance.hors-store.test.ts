@@ -10,7 +10,7 @@ import { poserLEtat } from '../engine/conditions';
 import { dissipateSpell } from '../engine/dispel';
 import { engage } from '../engine/engagement';
 import type { CastResult } from '../engine/magic';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { campDeNature, campOf } from '../engine/relations';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';

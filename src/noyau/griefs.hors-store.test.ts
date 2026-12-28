@@ -33,7 +33,7 @@ import { conditionCondCtxSchema } from '../data/schemas/grammaire/campagne';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { lireSave, snapshotSave } from './persistance/save';
 import { beteDeTest } from './monde/beteDeTest.testkit';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { FOUILLES, OBJETS, RANGEES, poserLaTableDesSites, poserLesRangees } from './sites.testkit';
 import { ALEAS_DE_FIXTURE, COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, jeu, jouerLesOps, poserSous, REGLES, sceneDu } from './tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';

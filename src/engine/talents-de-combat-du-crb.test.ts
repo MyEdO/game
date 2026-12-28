@@ -15,7 +15,7 @@ import { poserLEtat, stacks, sourcesDAvantage } from './conditions';
 import { jeuDeCritique, resolveCritique } from './critical';
 import { ignoredArmourAP } from './items/armure';
 import type { Coeur } from './modeleDeProgression';
-import { incomingAttackLines } from './ops';
+import { incomingAttackLines } from './ops/passifs';
 import { dangerousNine, hasQuality } from './qualities/dispatch';
 import { candidatsDuGroupe } from './testDeGroupe';
 import type { Combatant, ItemInstance, Weapon } from './types';

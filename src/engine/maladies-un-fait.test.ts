@@ -8,6 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { applyContraction, contractDisease, contractDiseaseOnce, type Disease } from './disease';
 import { resolveWoundsHeal } from './healing';
 import { MINUTES_PER_DAY } from './clock';
@@ -15,7 +16,6 @@ import { combattantDeTest } from './combattantDeTest.testkit';
 import { desDuTest, desEnSuite } from './dice.testkit';
 import { faitsDe, type Applique } from './faits';
 import type { Combatant } from './types';
-import type { GameOp } from './ops';
 import { issueDeMarge } from './issueDeTest';
 
 const source = { book: 'livre-de-base', page: 188 };

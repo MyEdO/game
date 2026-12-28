@@ -48,15 +48,10 @@ import type { MatiereDObjet } from '../data/schemas/grammaire/valeurs/armure';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import {
-  auteurDeLEffet,
-  cleDeDe,
-  ctxDeLaDuree,
-  type DemandeDe,
-  type GameOp,
-  type OpsCtx,
-  type PassiveMod,
-} from '../engine/ops';
+import { auteurDeLEffet, ctxDeLaDuree, type OpsCtx } from '../engine/ops/contexte';
+import { cleDeDe, type DemandeDe } from '../engine/faitsDOp';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { PassiveMod } from '../engine/ops/passifs';
 import type { PouvoirRechargeable } from '../engine/recharge';
 import { nomDeSource } from '../engine/faits';
 import { garanti } from '../lib/garanti';
@@ -736,7 +731,7 @@ export interface TriggerCtx {
   deferInteractiveTest?: boolean;
   /** `OpsCtx.onOpposingAdvantage` (Redoutable AA, `MDG 16 l.13`) — fourni par `turnHooks.fireTurnEdgeTriggers`
    *  pour `onTurnStart` ; threadé tel quel dans le `flowCtx` de CHAQUE effet (l'op `topUpAdvantage` porteuse
-   *  du flag `feedOpposingPool` l'appelle). Absent ailleurs → clause inerte (cf. `engine/ops.ts`). */
+   *  du flag `feedOpposingPool` l'appelle). Absent ailleurs → clause inerte (cf. `engine/ops/etats.ts`). */
   onOpposingAdvantage?: (n: number) => EntreeDuJournal[] }
 
 /** Les faits à plat de l'arme qui touche ou attaque, pour le contexte d'`onHitTaken` et d'`onAttacked` du visé et d'`onCrit` de

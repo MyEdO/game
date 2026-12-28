@@ -26,7 +26,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyEffects, relireLesConditionsDEtat } from './effets/effets';
 import { carnetEnVue } from './campagne';
 import { GUILDE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { IdDeCompagnie } from './designations';
 import type { WorldMap } from './worldMap';
 import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';

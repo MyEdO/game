@@ -37,7 +37,7 @@ import { validateScene } from './validateScene';
 import { emptyScene, type Scene } from './monde/scene';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { Combatant, EffectSource } from '../engine/types';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { CRITIQUE_DOCS } from '../data/criticals';
 import { findTalentById, spells } from '../data';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';

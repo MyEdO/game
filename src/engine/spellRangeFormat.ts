@@ -3,7 +3,7 @@
  * SOURCE UNIQUE de cette prose — `spells.json` ne la stocke pas. Régénérer le texte ici (au lieu
  * de le stocker) rend l'i18n possible : changer `CHAR_LABELS` ou ces gabarits propage partout.
  */
-import type { Formula } from './ops';
+import type { Formula } from './ops/formules';
 import { formatDice } from './dice';
 import { CHAR_LABELS } from './types';
 import type { SpellRange, SpellTarget } from './spellRange';

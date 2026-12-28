@@ -21,7 +21,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { sauveDe, type CoupASauver } from './traits/dispatch';
-import type { OpPassive } from './ops';
+import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { ActiveEffect, Combatant, CoverClass, DeckCoverClass, ModLine, NavalTraitRef } from './types';
 import { traitsPrives } from './critiquesAuRegistre';
 import { effetsAgissants, passifsRecus } from './suspension';

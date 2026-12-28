@@ -53,7 +53,7 @@ import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import { ordreDeLIA } from './tourDeCampagne/forces';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { JeuOuvert } from '../hote/partie';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Tenant } from '../data/schemas/grammaire/faction';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import type { ItemInstance } from '../engine/types';

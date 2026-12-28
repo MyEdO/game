@@ -110,7 +110,7 @@ import {
   reecrireFlow,
 } from '../../engine/flowCore';
 import { gestesDesEffets } from '../../engine/gesteOffert';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { garanti } from '../../lib/garanti';
 import { maxBy } from '../../engine/pick';
 

@@ -9,7 +9,7 @@ import { tableTotale } from '../../lib/tableTotale';
 import type { LootGear } from '../pendings/butin';
 import type { Perte, PertesDuMembre } from '../pendings/echeances';
 import type { Combatant, ItemInstance } from '../../engine/types';
-import { estOpDeLaBourseDuGroupe } from '../../engine/ops';
+import { estOpDeLaBourseDuGroupe } from '../../engine/famillesDOps';
 import { entreeDeFait, faitDePossession, objetPossede, sourceDuLot } from '../../engine/faits';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { ecrireLeGrimoire, jetsDeLIdentite } from '../../engine/grimoire';

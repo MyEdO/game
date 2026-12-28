@@ -5,7 +5,8 @@ import { combattantDeTest } from './combattantDeTest.testkit';
 import { resolveCritique } from './critical';
 import { brasVise, demandesDeDes } from './faitsDOp';
 import { idsDeTest } from './idsDeTest.testkit';
-import { applyOps, type OpsCtx } from './ops';
+import { applyOps } from './ops';
+import type { OpsCtx } from './ops/contexte';
 import type { Combatant } from './types';
 
 const source = { book: 'livre-des-temoins' };

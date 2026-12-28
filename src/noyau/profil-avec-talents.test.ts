@@ -16,7 +16,8 @@ import { caracDeProfil, caracInitiale, effectiveChar } from '../engine/character
 import { combattantDeTest, profilDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { maxEncumbrance } from '../engine/items/charge';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { perdreLaBase } from '../engine/perteDeBase';
 import { polymorphOps } from '../engine/polymorph';
 import { CHAR_KEYS, type CharKey, type Combatant } from '../engine/types';

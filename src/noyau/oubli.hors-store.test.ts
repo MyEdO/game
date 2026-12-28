@@ -23,7 +23,7 @@ import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { DureeEnJours } from '../data/schemas/grammaire/valeurs/durees';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { FaitDuTour } from '../engine/journal';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Tenant } from '../data/schemas/grammaire/faction';
 import type { JeuOuvert, PartieAuGroupe } from '../hote/partie';
 import { rouverteChangee } from '../hote/sauvegardes.testkit';

@@ -58,7 +58,7 @@ export interface ItemCapabilities {
    *  Entretien du navire » — NON gaté (stock de cale). */
   shipParts?: boolean;
   /** Arme SOLIDEMENT FIXÉE au porteur (Poing de fer ogre, ADE II 02 l.737-741 : « il ne pourra pas en
-   *  être désarmé ») — immunité PERMANENTE et INCONDITIONNELLE au retrait (`case 'disarm'`, `engine/ops.ts`),
+   *  être désarmé ») — immunité PERMANENTE et INCONDITIONNELLE au retrait (op `disarm`, `engine/ops/objets.ts`),
    *  distincte du Gantelet verrouillé (`preventForcedDrop`, AA folio 94 : protection À USAGE UNIQUE par
    *  période avec pénalité de -20). Lue par-objet (`itemCapability`), pas gatée sur le port : l'arme est
    *  fixée à la main qui la tient. */
@@ -133,7 +133,7 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   effects?: TriggeredEffect[];
   /** Passifs de l'ARME elle-même (vocabulaire de `weaponPassiveOps`), ≠ `passive` du PORTEUR. Propagé
    *  Trapping → ItemInstance → Weapon (`passifDArme`). ZI 13 l.199 */
-  passifDArme?: import('../../engine/ops').OpPassive[];
+  passifDArme?: import('./grammaire/mecanique/typesDesOps').OpPassive[];
   /** PORTÉE MINIMALE de tir (bande) : la cible plus proche que cette bande REFUSE le tir (≠ malus). Machines
    *  de siège à distance = `'courte'` (pas de Bout Portant, ADE II 8 l.253) ; trébuchet/mortier =
    *  `'moyenne'` (« distance inférieure à leur Portée Courte » interdite, l.251). Propagé jusqu'à `Weapon`,
@@ -266,7 +266,7 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   /** Modificateurs PASSIFS continus de l'objet (OpPassive[], MÊME vocabulaire que traits/qualités/sorts) —
    *  appliqués tant que l'objet est PORTÉ ou TENU (collecteur `passiveMods`). Ex. Bésicles → `skillMod`
    *  +20 Langue/Perception (LDB 67). */
-  passive?: import('../../engine/ops').OpPassive[];
+  passive?: import('./grammaire/mecanique/typesDesOps').OpPassive[];
   /** Tarif d'un SERVICE (LDB 66 l.12-14), pas un objet possédable : marqueur de la sous-liste
    *  `INSTANCIABLE_PAR_ID` (`schemas/grammaire/sousListes.ts`), hors de `trappingsInstanciables` ;
    *  reste la source de PRIX de son consommateur (référencée par id) et visible au Codex/Compendium. */

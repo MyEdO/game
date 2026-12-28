@@ -14,7 +14,9 @@ import { evalCondition, type FlowTest } from './flowCore';
 import { slBonus } from './formule';
 import { idsDeTest } from './idsDeTest.testkit';
 import { issueDeMarge } from './issueDeTest';
-import { applyOps, type GameOp, type OpsCtx } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import { cransDOption, overcastAxesFor, type OvercastSpell } from './overcast';
 import type { Combatant } from './types';
 

@@ -4,7 +4,9 @@
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import { estOpDePeriodeDeLEntreprise, gelerOpsCtx, type GameOp, type OpDIntermede, type OpsCtx } from '../engine/ops';
+import { estOpDePeriodeDeLEntreprise, type OpDIntermede } from '../engine/famillesDOps';
+import { gelerOpsCtx, type OpsCtx } from '../engine/ops/contexte';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { activityById, objetDeLOuvrage, type ActivityDef } from '../engine/activities';
 import type { InterludeHeroState, LotDeCloture } from './interlude/etat';
 import { activiteDOuvrage } from './verdictsDInterlude/accueil';

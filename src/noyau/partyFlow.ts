@@ -116,7 +116,8 @@ import {
   carriereSansProtection,
   poserLaCarriere,
 } from '../engine/advancement';
-import { entreeSansObjet, type GameOp } from '../engine/ops';
+import { entreeSansObjet } from '../engine/ops/sansObjet';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { valeurSansTirage } from '../engine/formule';
 import { cocherUnAchat } from '../engine/casesDeCarriere';
 import {

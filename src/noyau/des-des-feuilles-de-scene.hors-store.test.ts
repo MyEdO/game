@@ -10,7 +10,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 const D10 = { dice: { n: 1, sides: 10 } };
 const T0 = 8 * 60;

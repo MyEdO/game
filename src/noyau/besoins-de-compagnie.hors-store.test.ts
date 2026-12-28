@@ -9,7 +9,7 @@ import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { collectionDuCatalogue, composer } from '../data/schemas/catalogue/catalogue';
 import { FACTIONS_DU_BANC, GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import { etablissementDeTest } from '../engine/lieuDeTest.testkit';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { SkillInstance } from '../engine/types';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { ouvrirLeLancement, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';

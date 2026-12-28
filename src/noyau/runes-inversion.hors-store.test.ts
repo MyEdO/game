@@ -13,7 +13,7 @@ import { deDeLaPartie, desEnSuite, desDe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
-import type { OpPassive } from '../engine/ops';
+import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { inversionsPassives } from '../engine/reverseToken';
 import { cibleDuTest } from '../engine/tests';
 import type { Combatant, ItemInstance } from '../engine/types';

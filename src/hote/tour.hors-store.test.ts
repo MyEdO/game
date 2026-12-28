@@ -52,7 +52,7 @@ import { t } from '../i18n';
 import { partieDeLaRencontre, rapportDeLaRencontre, type RapportDeRencontre } from '../noyau/tourDeCampagne/rencontre';
 import { type ReglageDuTour } from '../noyau/tourDeCampagne/etat';
 import { sceneAuteurDuRegistre } from '../noyau';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { toBrass } from '../engine/money';
 import { flowFromEffects } from '../noyau/monde/flow';
 import { totalDesBourses } from '../noyau/bourseFlow';

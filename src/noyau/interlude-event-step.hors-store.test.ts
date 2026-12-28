@@ -32,7 +32,7 @@ import { setDesFixes, resetDesFixes, desFixes } from '../engine/fixedDie';
 import { canFixDie } from './netOwnership';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import type { Combatant } from '../engine/types';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { pratiquer, activiteOuverte } from './interlude.testkit';
 import { faitsDeLEtape } from './jetsEnVue';
 import { faitsDe } from '../engine/faits';

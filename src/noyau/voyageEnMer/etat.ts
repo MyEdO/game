@@ -1,4 +1,4 @@
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { SeaWeather, WindDirection } from '../../engine/seaWeather';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { EntreeDuJournal } from '../../engine/journal';

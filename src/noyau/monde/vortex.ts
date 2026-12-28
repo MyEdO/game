@@ -8,7 +8,7 @@ import type { SpellData } from '../../data';
 import { choixDuLancement, groupesDuSort, vortexDuSort, type VortexAleatoire } from '../../engine/spellRange';
 import { evalCondition } from '../../engine/flowCore';
 import { effectivelyHostile } from '../../engine/relations';
-import { formulaExpectation } from '../../engine/ops';
+import { formulaExpectation } from '../../engine/ops/formules';
 import { maxBy } from '../../engine/pick';
 import { testValue } from '../../engine/skills';
 import { getTestPolicy } from '../../engine/testPolicy';

@@ -45,7 +45,8 @@ import {
   sourcesAtteintes,
   type SourceAtteinte,
 } from '../engine/croissances';
-import type { GameOp, PassiveMod } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { PassiveMod } from '../engine/ops/passifs';
 import type { NomDeDonnee } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { ModLine } from '../engine/combat';

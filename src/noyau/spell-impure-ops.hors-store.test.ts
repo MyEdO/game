@@ -16,7 +16,7 @@ import { effectiveSpellOf } from './combat/surincantation';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { findCreatureById, findSpellById } from '../data';
 import { spellEffectOps } from '../engine/flowCore';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { effectiveChar } from '../engine/characteristics';
 import type { CastResult, MissileResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';

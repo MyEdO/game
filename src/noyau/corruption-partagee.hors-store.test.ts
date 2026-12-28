@@ -17,7 +17,7 @@ import { attacherLaMutation } from '../engine/items/usure';
 import type { EntreeDuJournal } from '../engine/journal';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
-import type { SourceDExposition } from '../engine/ops';
+import type { SourceDExposition } from '../engine/ops/contexte';
 import { ecrireLeCorpsDeLaBete, type Possession, type PossessionVivante } from '../engine/possession';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant, EffectSource } from '../engine/types';

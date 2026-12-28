@@ -9,7 +9,7 @@ import { norm } from '../lib/normalize.ts';
 import { tableTotale } from '../lib/tableTotale.ts';
 import { LOCALISATIONS_DE_COUP, type HitLocation } from './localisations.ts';
 import type { CharKey } from './types.ts';
-import type { FormuleSansTirage } from './ops.ts';
+import type { FormuleSansTirage } from './ops/formules.ts';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs/armure.ts';
 
 

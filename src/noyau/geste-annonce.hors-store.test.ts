@@ -32,7 +32,7 @@ import { applyZoneCrossings } from './combatPlacement';
 import { conclureLaPrise } from './interactionsDExploration';
 import { beteDeTest } from './monde/beteDeTest.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { setGrapple } from '../engine/grapple';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { entiteDeLaLigne } from './combatLog';

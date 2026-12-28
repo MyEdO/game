@@ -22,7 +22,7 @@ import {
   raisonVerrouDe,
   aUnVerrouLevePar,
 } from './conditions';
-import type { OpsCtx } from './ops';
+import type { OpsCtx } from './ops/contexte';
 import { opsDuPorteur, fractureEndDifficulty, traumaATraiter, hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
 import { applyContraction, type OuvreurDeTemps, infectionsActives, maladieATraiter, symptomeAInciser } from './disease';
 import { isAstoundingFailure, isDoubleRoll } from './tests';

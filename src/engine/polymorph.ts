@@ -8,7 +8,7 @@
  * d'horloge — aucun handler de restauration custom.
  */
 import type { Combatant, SkillInstance } from './types';
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { caracDeProfil } from './characteristics';
 import { skillCharKeyById } from './skills';

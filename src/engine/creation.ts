@@ -37,7 +37,7 @@ import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import type { RaisonDuRefus } from './journal';
 import type { Coeur } from './modeleDeProgression';
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 // Bonus de PX des choix aléatoires acceptés.
 export const XP_SPECIES_ACCEPTED = 20; // LDB 04 l.91

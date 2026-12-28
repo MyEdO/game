@@ -6,7 +6,7 @@
  * les republie dans ses `SequenceParams`. Aucune logique ici : ce fichier ne fait que DIRE.
  */
 import type { CharKey, Difficulty } from './types';
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { DiceSpec } from './dice';
 import type { RefASpecialisation } from '../data/schemas/grammaire/ref';
 import type { JetFixe } from './flowCore';

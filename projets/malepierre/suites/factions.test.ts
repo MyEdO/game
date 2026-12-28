@@ -6,7 +6,7 @@ import {
   apercuDeLEngagement, candidatsOfferts, compagnieParId, effectifDeLaCompagnie, engagementDeLaRecrue, entreeDe, exporterLaSauvegarde, fabriqueLocale, fenetreDuJeu, flowFromEffects, humanizeRefus, lieuEnVue, lireSave,
   MINUTES_PER_DAY, newDraft, porteeDuCombattant, priestCult, withSpecies, type Catalogue, type Combatant, type Id, type RecrueDuProfil, type SaveGame,
 } from '../../../src/noyau';
-import type { GameOp } from '../../../src/engine/ops';
+import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import type { Livre } from '../../../src/data/schemas/catalogue/composition';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { attitudeDuScore } from '../../../src/engine/entente';

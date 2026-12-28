@@ -8,7 +8,7 @@ import { parseRefKey, refKey } from '../engine/careerSlots';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { estNeeEnPersonnage, type Possession } from '../engine/possession';
 import { garanti } from '../lib/garanti';
 import { texteRedige } from '../hote/journal.testkit';

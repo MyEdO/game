@@ -3,7 +3,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import { humanizeCastBonus, humanizeCondition, humanizeFlowSentence, humanizeOp } from './humanize';
 import { t } from '../../i18n';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { miscastTableId, miscastTableRows, type MiscastSeverity } from '../../engine/miscast';
 import { tirerAuDe } from '../../engine/miscast.testkit';
 import { collectionDuCatalogue, regle } from '../../data/schemas/catalogue/catalogue';

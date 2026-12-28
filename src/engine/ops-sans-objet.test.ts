@@ -8,7 +8,10 @@
  */
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyOps, entreeSansObjet, opSansObjet, type GameOp, type OpsCtx, type RaisonSansObjet } from './ops';
+import { applyOps } from './ops';
+import { entreeSansObjet, opSansObjet, type RaisonSansObjet } from './ops/sansObjet';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import type { FaitDeDureeDeMaladie } from './faits';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -172,7 +175,7 @@ describe('une garde d’`applyOps` que seule l’application révèle dit l’op
 });
 
 describe('une garde jugée sur la cible seule est `opSansObjet` : `applyOps` la tait et laisse la fiche intacte (#6720)', () => {
-  /** MUTATION : retirer le `case 'augmentWeapon'` d'`opSansObjet` (`engine/ops.ts`) — la raison manque. */
+  /** MUTATION : retirer le `case 'augmentWeapon'` d'`opSansObjet` (`engine/ops/sansObjet.ts`) — la raison manque. */
   it.each<[titre: string, o: GameOp, raison: RaisonSansObjet]>([
     ['arme tenue à enchanter', { op: 'augmentWeapon', damageBonus: 1 }, { op: 'augmentWeapon' }],
     ['cuir à user', { op: 'damageArmour', matiere: 'cuir' }, { op: 'damageArmour' }],

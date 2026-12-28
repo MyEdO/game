@@ -3,7 +3,7 @@ import { humanizeOp } from './humanize';
 import { opRow } from './opRows';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { opPsy } from '../../engine/psych/opsPsy';
 import { ciblePsy } from '../../engine/psych/ciblage';
 

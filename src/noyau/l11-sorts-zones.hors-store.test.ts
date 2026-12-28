@@ -17,7 +17,7 @@ import { testScene } from '../scenes/test-fixture';
 import { formeDeLaZdE, type CastResult, type MissileResult } from '../engine/magic';
 import type { Combatant, Weapon } from '../engine/types';
 import { flowPorteUneOp } from '../engine/flowCore';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { spellEffectOps } from '../engine/flowCore';
 import { drFixe } from '../engine/tests.testkit';

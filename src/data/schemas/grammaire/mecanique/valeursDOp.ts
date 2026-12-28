@@ -23,7 +23,7 @@ import { structureDuDomaine } from '../interne/domaine';
 import { collectionDuCatalogue, entreeDe } from '../../catalogue/catalogue';
 import type { Catalogue } from '../../catalogue/catalogue';
 import { sourcesDuCatalogue } from '../../../../engine/croissances';
-import { messageRecurrenceHorloge } from '../../../../engine/ops';
+import { messageRecurrenceHorloge } from '../../../../engine/ops/contexte';
 import { opDemandeUnDe } from '../../../../engine/faitsDOp';
 import { NARRATIVE_MARKERS } from '../../../../engine/conditions';
 import { opsRetenues } from '../../../../engine/flowCore';
@@ -99,7 +99,7 @@ export const arrondiSchema = enumNomme({ floor: 'inférieur', ceil: 'supérieur'
  *  (`NARRATIVE_MARKERS`, `engine/conditions.ts`). #1463 LD.1, #2995 */
 export const refDEtatSchema = ref(ouReserve(idDe('etat'), enumNomme(Object.fromEntries(NARRATIVE_MARKERS.map((m) => [m.id, m.label])))));
 
-/** Fenêtre de Détermination d'un État porté en passif (`ResolveWindow`, `engine/ops.ts`). */
+/** Fenêtre de Détermination d'un État porté en passif (`ResolveWindow`, `engine/ops/formules.ts`). */
 export const fenetreDeDeterminationSchema = z.union([
   variante('Sans fenêtre', z.literal('none')),
   nommerChamps(z.strictObject({ echelle: z.literal('rounds'), left: formuleSansTirageSchema }), { echelle: { label: 'échelle' }, left: { label: 'Rounds', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }),
@@ -118,7 +118,7 @@ export const CHAMPS_EXCLUS_DE_CARRIED = [
 ] as const;
 
 /** Refus du payload `condition` : `perRound` + durée d'HORLOGE, mot pour mot comme `applyOps` le lève
- *  (`messageRecurrenceHorloge`, `engine/ops.ts`) ; `carried` + tout `CHAMPS_EXCLUS_DE_CARRIED` (#1695,
+ *  (`messageRecurrenceHorloge`, `engine/ops/contexte.ts`) ; `carried` + tout `CHAMPS_EXCLUS_DE_CARRIED` (#1695,
  *  LDB 48 l.495) ; `pionDistinct` sans verrou. */
 export function refusDeLaPoseDEtat(v: Readonly<Record<string, unknown>> & { id: { id: string } }, ctx: z.RefinementCtx): void {
   const id = v.id.id;

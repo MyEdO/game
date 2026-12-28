@@ -4,7 +4,8 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { traumaById, avecSequelles } from '../engine/trauma';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { COND, projeterLesEtats, tickDurations } from '../engine/conditions';
 import { desDuTest } from '../engine/dice.testkit';

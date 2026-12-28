@@ -8,7 +8,7 @@ import { cargoTotalEnc } from '../../engine/cargo';
 import { installAmount, installCost, prixDeLaReparation, piecesDeLaReparation } from '../../engine/shipBuild';
 import { estUnAeronef } from '../../engine/airNavigation';
 import type { TestDesigne } from '../../engine/skills';
-import type { Formula } from '../../engine/ops';
+import type { Formula } from '../../engine/ops/formules';
 import { foulingEffects, reparationMaritime } from '../../engine/seaNavigation';
 import { modificateursAuCarenage } from '../../engine/seaVoyage';
 import { navalTraitsDe, shipHasNavalTrait, vesselNavalTraits, contenanceDuNavire } from '../../engine/navalTraits';

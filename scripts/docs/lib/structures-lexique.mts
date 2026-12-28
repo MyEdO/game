@@ -462,7 +462,7 @@ export const CONCEPTS: readonly Concept[] = [
   // donc hors strate, comme avant ce lot.
   {
     id: 'formule',
-    label: 'formule de quantité (Formula, engine/ops.ts)',
+    label: 'formule de quantité (Formula, engine/ops/formules.ts)',
     strate: 'Valeur',
     signatures: [
       { sig: 'sum', statut: 'cible' },

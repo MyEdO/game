@@ -8,7 +8,7 @@ import { findSpellById, type SpellData } from '../data';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Flow } from '../engine/flowCore';
 import type { CastResult } from '../engine/magic';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';

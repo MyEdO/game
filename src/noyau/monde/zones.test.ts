@@ -4,7 +4,7 @@
  */
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from '../../engine/types';
 import type { RNG } from '../../engine/dice';
 import {

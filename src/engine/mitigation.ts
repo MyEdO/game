@@ -9,7 +9,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isPrayerFamily } from './combatFeatures/types';
 import { featuresOf, talentDamageReduction } from './combatFeatures/dispatch';
 import { groupesDe, groupMatch } from './groups';
-import type { OpPassive } from './ops';
+import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { passifsDesObjetsPortes } from './passifsDObjet';
 import { traitsSansTirage, type TraitList } from './statEntry';
 import { indiceSurLeProfil, resolveFormula } from './formule';

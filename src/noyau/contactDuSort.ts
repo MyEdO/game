@@ -26,7 +26,7 @@ import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
 import { castAfterCrit, castInfo, castTestOf, sousLaResistance, evaluateMissile, type CastResult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
-import { incomingAttackLines } from '../engine/ops';
+import { incomingAttackLines } from '../engine/ops/passifs';
 import { overcastDurationParts, overcastSourceOf } from '../engine/overcast';
 import { ligneDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import { ancreDeLaZdE } from '../engine/spellRange';

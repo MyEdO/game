@@ -46,7 +46,8 @@ import type { SeuilDeSauvegarde } from '../../engine/traits/dispatch';
 import { D10_AU_MOINS, D100_AU_PLUS, wardSaves, traitCapability } from '../../engine/traits/dispatch';
 import { sauvegardesDesObjets } from '../../engine/pieceDArmure';
 import { sauvegardesDeCoque } from '../../engine/navalTraits';
-import { amortiDuPremierCoup, consommerLAmorti, resolveFormula, vientDeMagie } from '../../engine/ops';
+import { amortiDuPremierCoup, consommerLAmorti, vientDeMagie } from '../../engine/ops/passifs';
+import { resolveFormula } from '../../engine/formule';
 import { tablesPosees } from '../tablesPosees';
 import {
   canPushback,

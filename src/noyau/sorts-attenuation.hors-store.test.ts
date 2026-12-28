@@ -19,7 +19,10 @@ import { souffleDuType } from '../engine/creatureAttacks';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { evaluateMissile, type CastResult } from '../engine/magic';
-import { applyOps, cleDeDe, type GameOp, type OpsCtx } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { cleDeDe } from '../engine/faitsDOp';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 

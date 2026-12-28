@@ -67,7 +67,7 @@ import { memoireDeLaCompagnie } from './partDesCles';
 import type { IdDeCompagnie } from './designations';
 import { passifsDesCoques, passifsDesRolesABord } from './shipCrew';
 import { passifsDuVoyage } from './voyageursDuTrajet';
-import type { PassiveMod } from '../engine/ops';
+import type { PassiveMod } from '../engine/ops/passifs';
 import { solsDesZones } from './monde/zones';
 import { traitsPsyProjetes } from '../engine/psych/opsPsy';
 import { desactiverLAfflictionSansTrait } from '../engine/grantedTraits';

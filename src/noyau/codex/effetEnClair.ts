@@ -7,7 +7,7 @@ import type { Catalogue, DireLaVO, EntreeDuDataset } from '../../data/schemas/ca
 import { coeurDeLaPartie } from '../../data/schemas/catalogue/catalogue';
 import { refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import type { TriggeredEffect } from '../../engine/flowCore';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte } from '../../engine/types';
 import {
   deElide,

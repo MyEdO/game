@@ -26,7 +26,7 @@ import { DE_DIX, type DiceSpec, type LancerUnDe } from './dice';
 import { etatDeLaJauge, jaugeDuCatalogue, scoreLu, type JaugesPortees } from './jauges';
 import type { Difficulty } from './types';
 import type { MeteoImposee } from '../data/schemas/grammaire/valeurs/meteo';
-import type { AggravationMeteo } from './ops';
+import type { AggravationMeteo } from './ops/contexte';
 import type { Season } from './travelStages';
 import type { SignalDuPort } from '../data/schemas/defs/mer/naval-ports';
 import { type CargoDef, type Voie, findCargoById, isTradeHubColumn, rollSeasonalCargo } from './cargo';

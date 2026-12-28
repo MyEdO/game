@@ -1,7 +1,7 @@
 /** Les tableaux d'armures et de boucliers magiques, tirés sur l'objet en jeu. ADE II 04 l.300-396 */
 import { describe, expect, it } from 'vitest';
 import { effectTables, qualities } from './index';
-import { type GameOp } from '../engine/ops';
+import type { GameOp } from './schemas/grammaire/mecanique/typesDesOps';
 import { capacitesDeLObjet, encDeLObjet } from '../engine/qualities/dispatch';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { qualitesDArtisanat } from './schemas/catalogue/objets';

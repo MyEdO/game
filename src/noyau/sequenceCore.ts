@@ -37,7 +37,7 @@ import { estJete, extendedTestStep } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { findTableEntry, findTableEntryIndex, tableOuverte } from '../engine/tables';
 import { bonus, bonusDe } from '../engine/characteristics';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { campAdvantageHooks, perdreLElanDeLaManche } from './combat/advantagePool';
 import { groupAdvantage } from '../engine/advantagePool';
 import type { Combatant } from '../engine/types';

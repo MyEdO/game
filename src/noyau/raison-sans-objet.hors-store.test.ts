@@ -23,7 +23,7 @@ const CAT = catalogueAvec({
 } as never);
 
 describe('les gardes d’op révélées à l’application disent leur raison typée (#6733)', () => {
-  /** MUTATION : rétablir la ligne de texte de la garde `damageArmour` (`applyOps`, `engine/ops.ts`) — l'entrée typée manque. */
+  /** MUTATION : rétablir la ligne de texte de la garde `damageArmour` (`applyOps`, `engine/ops/objets.ts`) — l'entrée typée manque. */
   it('S1 : un Sort à la Localisation touchée lancé de force, sans coup ni Localisation, reste sans objet', () => {
     const lanceur = combattantDeTest({ id: 'lanceur', label: 'Lanceur', kind: 'heros' });
     const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'heros' });
@@ -33,7 +33,7 @@ describe('les gardes d’op révélées à l’application disent leur raison ty
     expect(banc.getState().party.find((h) => h.id === cible.id)!.activeEffects ?? []).toEqual([]);
   });
 
-  /** MUTATION : rétablir la ligne de texte de la garde `martyr` (`applyOps`, `engine/ops.ts`) — l'entrée typée manque. */
+  /** MUTATION : rétablir la ligne de texte de la garde `martyr` (`applyOps`, `engine/ops/blessures.ts`) — l'entrée typée manque. */
   it('S2 : un Martyr écrit à l’atelier, sans lanceur pour recevoir les Dégâts, reste sans objet', () => {
     const heros = combattantDeTest({ id: 'heros', label: 'Héros', kind: 'heros' });
     const banc = ouvrirLeBanc({ etat: { party: [heros], battle: null, journal: [] } });

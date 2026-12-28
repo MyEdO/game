@@ -10,7 +10,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { evalCondition, type Condition } from '../engine/flowCore';
 import { toBrass } from '../engine/money';
 import type { CargoLot } from '../engine/cargo';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Prix } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { applyEffects } from './effets/effets';
 import { conditionCtxDe, resoudreLePrix } from './bourseFlow';

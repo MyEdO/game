@@ -22,7 +22,7 @@ import {
   voieDuContreSort,
 } from '../../engine/magic';
 import type { CounterspellOutcome } from '../../engine/magic';
-import type { PassiveMod } from '../../engine/ops';
+import type { PassiveMod } from '../../engine/ops/passifs';
 import { payerLaCharge } from '../consumableFlow';
 import { auDomaineDuLancement, domaineAssocie } from '../../engine/grimoire';
 import { evaluateTest, isDoubleRoll, hydrateTR, cibleBrute, cibleMesuree, estJete, verdictNaturel, rejeuSansLaLigne, bumpSL } from '../../engine/tests';

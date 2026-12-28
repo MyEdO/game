@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique/regimes';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { t } from '../i18n';

@@ -1,7 +1,7 @@
 /** La magie de Mordheim (MyEdO/game#7891) : qui lance des sorts dans les bandes, et dans une bataille jouée ; ce que les filons de malepierre et les lieux
  *  du Chaos donnent à la magie noire. EDOC 13 l.211-223 ; Lustria 78 l.51-100 */
 import { describe, expect, it } from 'vitest';
-import type { GameOp } from '../../../src/engine/ops';
+import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { jouerLeCombat } from '../../../src/hote/combat';

@@ -32,7 +32,7 @@ import { adversairesEngages } from '../combat/surnombre';
 import { cibleDegagee, losClear, pointDeVueDe, type VoileDeVue } from './lineOfSight';
 import { sizeGap } from '../../engine/size';
 import type { FormeDeZdE } from '../../engine/magic';
-import { requiredTerrains } from '../../engine/ops';
+import { requiredTerrains } from '../../engine/ops/passifs';
 import { opsDuPorteur, passiveMods } from '../../engine/trauma';
 import { isOutOfAction } from '../../engine/conditions';
 import type { Designe } from '../../engine/journal';

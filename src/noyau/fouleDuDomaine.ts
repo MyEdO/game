@@ -9,7 +9,7 @@ import { porteeEnCases } from '../engine/grid';
 import { groupesDe, groupMatch } from '../engine/groups';
 import { isOutOfAction, stacks } from '../engine/conditions';
 import { resolveFormula, valeurSansTirage } from '../engine/formule';
-import type { PassiveMod } from '../engine/ops';
+import type { PassiveMod } from '../engine/ops/passifs';
 import { passifsAvecLesTraits } from '../engine/trauma';
 import type { Combatant, LigneDeDR, LigneDeSource } from '../engine/types';
 import { t } from '../i18n';

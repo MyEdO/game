@@ -76,7 +76,7 @@ export const champsDuMilieu = { environments: z.array(environnementDeSceneSchema
 export const META_DU_MILIEU = { environments: { label: 'environnements', hint: 'Absents : partout' } };
 
 /** L'échéance qu'une op pose en donnée : ses Rounds, ou la fin du prochain Tour de son auteur ; aucune, celle de son
- *  porteur (`dureeDeclaree`, `engine/ops.ts`). CRB 021 l.63 ; CRB 021 l.199 ; CRB 021 l.592 */
+ *  porteur (`dureeDeclaree`, `engine/ops/contexte.ts`). CRB 021 l.63 ; CRB 021 l.199 ; CRB 021 l.592 */
 export const CHAMPS_D_ECHEANCE = { durationRounds: formulaSchema.optional(), jusquALaFinDuProchainTour: z.literal(true).optional() };
 export const META_D_ECHEANCE = {
   durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },

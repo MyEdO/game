@@ -5,7 +5,7 @@ import {
   candidatsOfferts, catalogueDu, entreeDe, exporterLaSauvegarde, fenetreDuJeu, flowFromEffects, humanizeRefus, lieuEnVue, lireSave, MINUTES_PER_DAY, paquetDuJeu, placeDuHeros, toBrass, type SaveGame,
 } from '../../../src/noyau';
 import { minutesParSemaine } from '../../../src/engine/clock';
-import type { GameOp } from '../../../src/engine/ops';
+import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
 import { formatMoney, fromBrass } from '../../../src/engine/money';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';

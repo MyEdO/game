@@ -29,7 +29,7 @@ import { expositionDesDecors, distanceAuSol, porteeDuContact } from '../monde/fo
 import { freeAttackSourcesOf, exposeChaqueJour } from '../triggeredEffects';
 import { maitriseLaMalepierre, malepierreItemOf } from '../../engine/magic';
 import { flattenFlow } from '../../engine/flowCore';
-import { estOpDAttaquesSubies } from '../../engine/ops';
+import { estOpDAttaquesSubies } from '../../engine/famillesDOps';
 import { kindDeLInvoque, poserEnScene, survitALaRencontre } from '../summonFlow';
 import { etapeDExposition, liesParLaCorruption } from '../corruptionFlow';
 import { degresDExposition, pireExposition, recoitLaCorruption } from '../../engine/corruption';

@@ -9,7 +9,8 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import type { CodexTarget } from './ruleRefs';
-import { applyOps, type Formula } from './ops';
+import { applyOps } from './ops';
+import type { Formula } from './ops/formules';
 import {
   passiveMods,
   echelleDeMouvement,

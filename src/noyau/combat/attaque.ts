@@ -21,7 +21,7 @@ import { qualiteACapacite } from '../../engine/qualities/dispatch';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import { agressionDe, enfreint, franchirLaPorte } from '../infraction';
 import { applyOps } from '../../engine/ops';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { effectiveChar, bonus } from '../../engine/characteristics';
 import { ouvrirLesNaissancesPuis } from '../naissances';
 import { porteurDuPoste } from '../shipCrew';

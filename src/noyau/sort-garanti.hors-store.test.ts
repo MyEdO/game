@@ -9,7 +9,7 @@ import { draineEtapes } from './cascade.testkit';
 import { runFlow } from './effets/effets';
 import { jouerFlowEntier } from './effets/marche';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
-import { resolveFormula } from '../engine/ops';
+import { resolveFormula } from '../engine/formule';
 import { ciblePsy } from '../engine/psych/ciblage';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';

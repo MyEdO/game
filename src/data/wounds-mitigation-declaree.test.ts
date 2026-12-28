@@ -7,7 +7,7 @@ import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
  * Garde STRUCTURELLE : tout `op:'wounds'` d'une DONNÉE déclare sa mitigation.
  *
  * `GameOp` `wounds` ignore par DÉFAUT le Bonus d'Endurance ET les Points d'Armure
- * (`src/engine/ops.ts`, type `wounds`) — l'inverse du défaut RAW, où les Dégâts sont réduits par
+ * (`src/engine/ops/blessures.ts`, type `wounds`) — l'inverse du défaut RAW, où les Dégâts sont réduits par
  * les deux (LDB 13). Un `wounds` qui n'écrit ni `ignoreTB` ni `ignoreAP` hérite donc SILENCIEUSEMENT
  * de l'exception, jamais de la règle : le silence est indistinguable de l'oubli. On exige les DEUX
  * champs écrits, sur CHAQUE `wounds` de CHAQUE `src/data/*.json` (aucune liste d'exception) — la

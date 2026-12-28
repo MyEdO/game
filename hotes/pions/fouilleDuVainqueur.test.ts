@@ -7,7 +7,7 @@ import { GUILDE, LIGUE } from '../../src/engine/factionsDeTest.testkit';
 import { findTrappingById } from '../../src/data';
 import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import { nomDe } from '../../src/engine/nom';
-import type { GameOp } from '../../src/engine/ops';
+import type { GameOp } from '../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { rouvrirLaSauvegarde, type PartieAuGroupe } from '../../src/hote/partie';
 import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { AUTO_SLOT, ecrireLaSauvegarde } from '../../src/hote/sauvegardes';

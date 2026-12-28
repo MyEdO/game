@@ -64,7 +64,7 @@ import { initialNet } from './etat';
 import { actorIn } from './monde/combatants';
 import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { skillCharacteristicById } from '../engine/character';
 import type { EntreeDuJournal, FaitDuTour, RaisonDuRefus } from '../engine/journal';

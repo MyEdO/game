@@ -16,7 +16,7 @@ import { makeRNG } from './dice';
 import { MINUTES_PER_DAY } from './clock';
 import type { CharKey, Combatant } from './types';
 import { porteEntretien, applique } from './upkeepPorte.testkit';
-import type { OpPassive } from './ops';
+import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 

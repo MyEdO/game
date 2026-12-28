@@ -14,7 +14,7 @@ import { assiseFerme, surnombreDeLAttaque } from './surnombre';
 import { ancreDeLaScene, corpsDe, distanceDeContact, directionDesCorps } from '../monde/footprint';
 import { resolveQualities, lignesDuTestALObjet } from '../../engine/qualities/dispatch';
 import { reglesIgnorees, couvertSelonLesCapacites, surprisesDEnDessous } from '../../engine/combatFeatures/dispatch';
-import { incomingAttackLines } from '../../engine/ops';
+import { incomingAttackLines } from '../../engine/ops/passifs';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { isInanimate } from '../../engine/structures';

@@ -21,7 +21,7 @@ import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { priceToMoney, toBrass } from './money';
 import { effectRef, type Combatant, type Difficulty } from './types';
 import type { ModLine } from './combat';
-import type { PairedSense } from './ops';
+import type { PairedSense } from './ops/contexte';
 import { contagiousDiseases, maladieDeclaree, type PorteurDeMaladies } from './disease';
 import { effetsAgissants } from './suspension';
 

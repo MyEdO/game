@@ -5,7 +5,7 @@
  */
 import { resolveQualities } from '../../engine/qualities/dispatch';
 import type { Combatant, EffectSource, Weapon } from '../../engine/types';
-import type { OpsCtx } from '../../engine/ops';
+import type { OpsCtx } from '../../engine/ops/contexte';
 import { rateSurLocalisationAbsente, type AttackResult } from '../../engine/combat';
 import type { CompteDesCritiques } from '../../engine/critical';
 import { isDoubleRoll } from '../../engine/tests';
@@ -342,7 +342,7 @@ export function remettreLesAttaquesAchetees(combatants: readonly Combatant[], ca
   for (const c of combatants) oublierLAchat(c);
 }
 
-/** Fournisseur des hooks d'Avantage d'`OpsCtx` (`engine/ops.ts`) : l'op `gainAdvantage` gagne par
+/** Fournisseur des hooks d'Avantage d'`OpsCtx` (`engine/ops/contexte.ts`) : l'op `gainAdvantage` gagne par
  *  `campGain`, l'op `spendAdvantage` dépense par `campSpend`. CRB 116 l.15 */
 export function campAdvantageHooks(get: Get): Required<Pick<OpsCtx, 'onGainAdvantage' | 'onSpendAdvantage'>> {
   return {
@@ -409,7 +409,7 @@ export function reconcileAdvantageToPool(get: Get, c: Combatant): void {
 }
 
 /**
- * Fournisseur de `OpsCtx.onOpposingAdvantage` (`engine/ops.ts`), appelé par l'op `topUpAdvantage{feedOpposingPool}`
+ * Fournisseur de `OpsCtx.onOpposingAdvantage` (`engine/ops/contexte.ts`), appelé par l'op `topUpAdvantage{feedOpposingPool}`
  * quand elle s'exécute : crédite de `n` la réserve du camp opposé à `c`, après y avoir réconcilié la réserve du camp de
  * `c` avec l'élan que l'op vient de compléter (`reconcileAdvantageToPool` passe après), re-projette et journalise ; sans
  * effet hors mode groupe. MDG 16 l.11-13 ; AA 11 l.11-13

@@ -11,7 +11,7 @@
 import type { Get, Set } from './flowTypes';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
-import type { OpDeLOccupant } from '../engine/ops';
+import type { OpDeLOccupant } from '../engine/ops/contexte';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { PossessionVivante } from '../engine/possession';
 import type { AnnonceDEtape, CascadeApplier, CascadeTableFold, ExtendedTestOutcomeApplier, TableStepDef, TableStepFamily } from './cascade';

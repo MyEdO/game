@@ -29,7 +29,7 @@ import { structureDuDomaine } from '../interne/domaine';
 import { entreeDe } from '../../catalogue/catalogue';
 import type { Catalogue } from '../../catalogue/catalogue';
 import { issueDeTable } from '../../catalogue/effectTables';
-import { estOpDuMonde } from '../../../../engine/ops';
+import { estOpDuMonde } from '../../../../engine/famillesDOps';
 import { formatDice, totalDuDe } from '../../../../engine/dice';
 import type { DiceSpec } from '../../../../engine/dice';
 import { facesDuDe } from '../../../../engine/tables';
@@ -820,7 +820,7 @@ export const extendedTestSchema = nommerChamps(z.strictObject({
   reussite: executeesDe(z.lazy((): z.ZodType<GameOpAuteur> => gameOpSchema)).optional(),
 }).refine((e) => !e.flag || !e.reussite, { path: ['reussite'], message: 'le drapeau est au groupe, `reussite` au porteur : l’un ou l’autre' }).superRefine(nommerCeQueTesteLeJet), { reussite: { label: 'à la réussite' }, ...metaDuDRAjoute, type: { label: "type"  }, ...metaDesChamps(jetSchema, { exigees: true }), ...metaDesChamps(decisionDuTestSchema, { exigees: true }), label: { label: "libellé" , texte: { regime: "designation"} }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), flag: { label: "drapeau" , texte: { regime: "technique"} }, stake: { label: "enjeu" } });
 
-/** Les listes qu'une feuille à `on: 'navire'` joue EN PLACE (`opsJoueesEnPlace`, `engine/faitsDOp.ts`) : les rangées en
+/** Les listes qu'une feuille à `on: 'navire'` joue EN PLACE (`opsJoueesEnPlace`, `engine/famillesDOps.ts`) : les rangées en
  *  ligne d'un `rollTable` et les ops d'un `delayed`. Une famille au régime `opsDuNavire` les ouvre aux ops de navire, et
  *  la rangée au `delayed` qu'une table du navire programme (`differeesDeRangeeInertes`, refusé ailleurs par
  *  `controlerLaCibleDeLaFeuille`) ; toute autre les garde fermées. #5663 #5676 */

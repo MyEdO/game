@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { newOp } from '../valeursNeuves';
 import { coDescendre } from '../../data/schemas/grammaire/descente';
 import { TOUTES_LES_OPS } from '../../data/schemas/grammaire/toutesLesOps.testkit';
@@ -205,7 +205,7 @@ describe('opRows — renderer JOUEUR de GameOp[] (#495)', () => {
     });
 
     it('table IMBRIQUÉE dans une rangée déjà expansée (rollTable → rollTable) : libellé + lien codex, jamais ré-expansée (borne l’imbrication)', () => {
-      const nested: import('../../engine/ops').GameOp = {
+      const nested: import('../../data/schemas/grammaire/mecanique/typesDesOps').GameOp = {
         op: 'rollTable',
         die: { n: 1, sides: 10 },
         entries: [{ min: 1, max: 10, ops: [{ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' } }] }],

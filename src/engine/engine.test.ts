@@ -6,7 +6,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { makeRNG, d100 } from './dice';
 import { combatTestPenalty, cannotDefend, poserLEtat } from './conditions';
-import { incomingAttackLines } from './ops';
+import { incomingAttackLines } from './ops/passifs';
 import { parseQualityInstance } from '../data/refFormatLivre';
 import { evaluateTest, resolveOpposed, reverseRoll, cibleDuTest, DIFFICULTY_LADDER } from './tests';
 import { bonus, maxWounds } from './characteristics';

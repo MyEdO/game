@@ -181,7 +181,7 @@ import { isOffHandEligible } from './items/maniement';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { appliquerProfilDuTrait } from './items/profilEffectif';
 import { qualityInstance } from '../data/schemas/catalogue/objets';
-import { assautFausse, incomingAttackLines } from './ops';
+import { assautFausse, incomingAttackLines } from './ops/passifs';
 import { blessuresApresAbsorption, incomingDamageNullified } from './mitigation';
 import { sourceDuCoup } from './typesDeDegats';
 import { afflictionsDe, isPsychImmune, PSY, psychImmuneToFrom, sourceCombattant, sousPeur, traitsToujoursEnvers, vise } from './psychology';

@@ -146,6 +146,7 @@ import { incubationPendantLeVoyage } from './expositionAMaladie';
 import { t } from '../i18n';
 import { tickTraumaRecovery } from '../engine/trauma';
 import { applyOps } from '../engine/ops';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { rechargerPourLAventure } from '../engine/recharge';
 import { traitCapability } from '../engine/traits/dispatch';
 import { coquesHorsBataille, fireWakeTriggers } from './clockHooks';
@@ -221,7 +222,6 @@ import { sceneDuRegistre } from './monde/registreDesScenes';
 
 import type { Get, Set } from './flowTypes';
 import type { BuiltCascadeStep } from './stepBrand';
-import type { OpsCtx } from '../engine/ops';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { pitanceDeLaCreature } from '../data/schemas/catalogue/porteurs';
 import { entreeDeFait, faitDeLogement, type Applique } from '../engine/faits';

@@ -8,8 +8,7 @@ import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
 import { entreeDe } from '../../catalogue/catalogue';
 import type { Catalogue } from '../../catalogue/catalogue';
-import { differeesDeRangeeInertes, estNomDAttaquesSubies, estNomDOpDuNavire, opsJoueesEnPlace } from '../../../../engine/ops';
-import type { OpParcourue } from '../../../../engine/ops';
+import { differeesDeRangeeInertes, estNomDAttaquesSubies, estNomDOpDuNavire, opsJoueesEnPlace, type OpParcourue } from '../../../../engine/famillesDOps';
 import {
   DECLENCHEURS_D_ATTAQUE_GRATUITE,
   DECLENCHEURS_DE_L_ISSUE_D_UN_TEST,

@@ -17,7 +17,8 @@ import type {
   Availability,
   OuvrageEnCours,
 } from './types';
-import type { Formula, GameOp } from './ops';
+import type { Formula } from './ops/formules';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Prix, stageOutcomeSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { evalCondition, reecrireFlow, refusDAcces, walkConditionLeaves, walkFlow, type FlowTest } from './flowCore';
 import { classesDeCarriere } from './groups';

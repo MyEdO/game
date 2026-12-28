@@ -12,7 +12,7 @@ import { GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import { regionDeTest } from '../engine/lieuDeTest.testkit';
 import { effectiveChar } from '../engine/characteristics';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { brancherLeCatalogue } from '../engine/policy';
 import { composerLaComposition, texteDuRefus, type Livre } from '../data/schemas/catalogue/composition';
 import { entreeDuCodex } from '../data/schemas/catalogue/libelles';

@@ -16,7 +16,7 @@ import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs/armure';
 import { hashSeed, makeRNG } from './dice';
 import { lirePlage, type ParLocalisation, type Plage } from './classementDeTrait';
 import type { WeaponLoadState } from './weaponLoad';
-import type { FormuleSansTirage } from './ops';
+import type { FormuleSansTirage } from './ops/formules';
 import { estObjet } from '../lib/objet.mjs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';

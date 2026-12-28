@@ -9,7 +9,7 @@ import { appliquerAtoutOptionnel } from './atoutsOptionnels';
 import { t } from '../i18n';
 import { sansAugmentationDuGroupe, type ManiementRetenu } from './weaponGroup';
 import type { TriggeredEffect } from './flowCore';
-import type { GameOp, OpPassive } from './ops';
+import type { GameOp, OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { valeurSansTirage } from './formule';
 import { groupesDe, groupMatch, type PorteurDeGroupes } from './groups';
 import { isUnbreakable, qualiteACapacite, qualityIndice, resolveQualities } from './qualities/dispatch';

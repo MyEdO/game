@@ -68,18 +68,10 @@ import {
   type SujetContextualise,
 } from '../../engine/skills';
 import type { EnvironnementDeScene } from '../../data/schemas/grammaire/valeurs/enums';
-import {
-  auteurDeLEffet,
-  auteurDuFlow,
-  type ContexteDOps,
-  type Formula,
-  type FormuleAuDR,
-  type GameOp,
-  type OpsCtx,
-  sourceDuCtx,
-  incomingTestLines,
-  requiredTerrains,
-} from '../../engine/ops';
+import { auteurDeLEffet, auteurDuFlow, type ContexteDOps, type OpsCtx, sourceDuCtx } from '../../engine/ops/contexte';
+import type { Formula, FormuleAuDR } from '../../engine/ops/formules';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
+import { incomingTestLines, requiredTerrains } from '../../engine/ops/passifs';
 import { entreeDeFait, nomDeSource, sourceDuLot, type Applique } from '../../engine/faits';
 import { areGrappling } from '../../engine/grapple';
 import { campOf } from '../../engine/relations';

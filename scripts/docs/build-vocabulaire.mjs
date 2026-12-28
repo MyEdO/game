@@ -1,8 +1,7 @@
 // Carte du vocabulaire mécanique. Les charges de GameOp et les formes de Condition et Flow
 // viennent des nœuds exécutés par leur parse dans la grammaire.
-// Les mesures du switch d'applyOps, des résolveurs et des usages en donnée sont indépendantes.
+// La résolution d'une op se lit aux tables du moteur ; les résolveurs et les usages en donnée se mesurent.
 // Le lexique indexe chaque op par son nom, ses champs et son libellé.
-import * as ts from 'typescript/ast'
 import { readFileSync } from 'node:fs'
 import { parLibelle, listerArbre } from '../guards/lib/lister.mjs'
 import { estFichierVitest, estKitDeTest } from '../guards/lib/fichierVitest.mjs'
@@ -18,16 +17,23 @@ import { conditionSchema } from '../../src/data/schemas/grammaire/mecanique/cond
 import { effetsDeSortSchema } from '../../src/data/schemas/grammaire/sort.ts'
 import { effetDeclencheDeManoeuvreSchema } from '../../src/data/schemas/grammaire/mecanique/usages.ts'
 import {
-  estNomDAttaqueGratuite, estNomDAttaquesSubies, estNomDeMarqueurDeCombat, estNomDeZone, estNomDOpDesHerosVises, estNomDOpDifferee,
-  estNomDOpDuGroupe, estNomDOpDuNavire,
-} from '../../src/engine/faitsDOp.ts'
+  estNomDAttaqueGratuite,
+  estNomDAttaquesSubies,
+  estNomDeMarqueurDeCombat,
+  estNomDeZone,
+  estNomDOpDesHerosVises,
+  estNomDOpDifferee,
+  estNomDOpDuGroupe,
+  estNomDOpDuNavire,
+} from '../../src/engine/famillesDOps.ts';
+import { JOUEURS, OPS_DU_NOYAU, OPS_SEULEMENT_LUES } from '../../src/engine/ops.ts'
 import { defDe, enfantsDe, ouverts, valeursAdmises } from '../../src/data/schemas/grammaire/descente.ts'
 import { DECLENCHEURS_D_ATTAQUE_GRATUITE } from '../../src/engine/flowCore.ts'
 import { nomDeNoeud } from '../../src/data/schemas/grammaire/meta.ts'
 
 /** Le corps rendu et les messages du lanceur, sans rien écrire. */
 function rendu() {
-  const OPS_SRC = 'src/engine/ops.ts'
+  const OPS_SRC = 'src/engine/ops'
   const MECA_SRC = 'src/data/schemas/grammaire/mecanique/'
   const DECLENCHEURS_SRC = `${MECA_SRC}declencheurs.ts`
   const OUT = 'docs/vocabulaire-mecanique.md'
@@ -94,50 +100,7 @@ function rendu() {
   ]
 
   // ---------------------------------------------------------------------------
-  // Mesure 1 — l'op est-elle traitée par le switch d'`applyOps` (moteur PUR) ?
-  // ---------------------------------------------------------------------------
-  function applyOpsCases(sf, path) {
-    let fn
-    const findFn = (n) => {
-      if (ts.isFunctionDeclaration(n) && n.name?.text === 'applyOps') fn = n
-      else n.forEachChild(findFn)
-    }
-    sf.forEachChild(findFn)
-    if (!fn) {
-      console.error(`${TOOL} — fonction « applyOps » introuvable dans ${path} (la mesure de pureté ne peut pas être dérivée).`)
-      process.exit(1)
-    }
-    let sw
-    const findSwitch = (n) => {
-      if (sw) return
-      if (ts.isSwitchStatement(n)) { sw = n; return }
-      n.forEachChild(findSwitch)
-    }
-    fn.forEachChild(findSwitch)
-    if (!sw) {
-      console.error(`${TOOL} — aucun switch dans « applyOps » (${path}).`)
-      process.exit(1)
-    }
-    // Une clause SANS statements tombe (fall-through) sur la clause suivante qui en porte : c'est le
-    // groupe qui décide. Un groupe dont le corps se réduit à `break;` NE FAIT RIEN — l'op est déclarée
-    // au moteur pur mais y reste INERTE (résolue ailleurs). C'est LA distinction que cette carte doit
-    // rendre évidente : « inerte dans applyOps » ≠ « inutilisable ».
-    const verdict = new Map()
-    let pending = []
-    for (const clause of sw.caseBlock.clauses) {
-      if (!ts.isCaseClause(clause) || !ts.isStringLiteral(clause.expression)) { pending = []; continue }
-      pending.push(clause.expression.text)
-      if (!clause.statements.length) continue
-      const stmts = clause.statements
-      const inert = stmts.length === 1 && ts.isBreakStatement(stmts[0])
-      for (const n of pending) verdict.set(n, inert ? 'inerte au switch' : 'exécutée')
-      pending = []
-    }
-    return verdict
-  }
-
-  // ---------------------------------------------------------------------------
-  // Mesure 2 — modules qui NOMMENT l'op (là où une op hors-`applyOps` est réellement résolue).
+  // Mesure — modules qui NOMMENT l'op (là où une op que le moteur ne joue pas est réellement résolue).
   // ---------------------------------------------------------------------------
   /** Fichiers de PRODUCTION de `dir` portant une des extensions, en ORDRE TOTAL (hors `node_modules`). */
   function fichiersSources(dir, exts) {
@@ -149,7 +112,7 @@ function rendu() {
 
   function measureResolvers(opNames) {
     const byOp = new Map(opNames.map((n) => [n, new Set()]))
-    const files = RESOLVER_ROOTS.flatMap((r) => fichiersSources(r, EXTENSIONS_DE_SCRIPT)).filter((f) => f !== OPS_SRC)
+    const files = RESOLVER_ROOTS.flatMap((r) => fichiersSources(r, EXTENSIONS_DE_SCRIPT)).filter((f) => f !== `${OPS_SRC}.ts` && !f.startsWith(`${OPS_SRC}/`))
     for (const f of files) {
       const text = readFileSync(f, 'utf8')
       // Restreint aux modules du vocabulaire (ils nomment le type d'une op ou discriminent sur `.op`) : évite
@@ -167,7 +130,7 @@ function rendu() {
   }
 
   // ---------------------------------------------------------------------------
-  // Mesure 3 — usages en DONNÉE (src/data).
+  // Mesure — usages en DONNÉE (src/data).
   // ---------------------------------------------------------------------------
   function measureDataUsage(opNames) {
     const known = new Set(opNames)
@@ -246,10 +209,9 @@ function rendu() {
   // Les effets d'un sort et ceux d'une manœuvre : à eux deux, les familles qui admettent chaque forme.
   const flowDeManoeuvre = enfantsDe(effetDeclencheDeManoeuvreSchema).find((e) => e.cle === 'flow')?.noeud
   const flows = [...new Map([flowDeManoeuvre, effetsDeSortSchema].flatMap((s) => lireBranches(s, 'kind')).map((b) => [b.name, b])).values()]
-  const ops = loadSource(OPS_SRC)
   const declencheurs = loadSource(DECLENCHEURS_SRC)
 
-  const VERDICT = applyOpsCases(ops.sf, OPS_SRC) // op → 'exécutée' | 'inerte au switch' | (absente = hors switch)
+  const RESOLUTION = new Map([...Object.keys(JOUEURS).map((op) => [op, 'jouée']), ...OPS_DU_NOYAU.map((op) => [op, 'au noyau']), ...OPS_SEULEMENT_LUES.map((op) => [op, 'lue'])])
   const OP_NAMES = opRows.map((r) => r.name)
   const RESOLVERS = measureResolvers(OP_NAMES)
   const DATA_USAGE = measureDataUsage(OP_NAMES)
@@ -324,19 +286,12 @@ function rendu() {
   out += `> Le vocabulaire de SCÈNE (\`Effect\`) vit dans \`docs/campagne-effects.md\`.\n\n`
 
   out += `## Comment lire cette carte\n\n`
-  out += `**Colonne « Résolution »** — c'est le piège nº 1 de ce fichier, lisez-le avant de conclure qu'une op n'existe pas.\n`
-  out += `Elle rapporte UN FAIT d'AST, rien d'autre : ce que le switch d'\`applyOps\` (moteur pur) fait de l'op.\n\n`
-  out += `- **exécutée** — \`case\` PORTEUR de code : le moteur pur mute le \`Combatant\` et rend ses lignes de journal.\n`
-  out += `- **inerte au switch** — \`case\` dont le corps se réduit à \`break;\`.\n`
-  out += `- **hors switch** — aucun \`case\` : l'op tombe dans le défaut.\n\n`
-  out += `**« inerte au switch » et « hors switch » ne veulent PAS dire « inutilisable ».** C'est le patron NORMAL de deux\n`
-  out += `familles, que cette colonne ne distingue pas (elle ne mesure pas la sémantique) :\n\n`
-  out += `- les effets **IMPURS** (grille, initiative, file d'horloge — \`summon\`, \`zone\`, \`push\`, \`teleport\`, \`delayed\`…),\n`
-  out += `  résolus par la couche \`src/noyau\` ;\n`
-  out += `- les **PASSIFS** (\`weaponRollMod\`, \`attackKeyword\`, \`offTerrainMod\`…), jamais « lancés », LUS au point de\n`
-  out += `  calcul par un collecteur.\n\n`
-  out += `La colonne « Résolveurs » dit où ça se joue vraiment — c'est elle qui tranche entre les deux familles.\n\n`
-  out += `**Colonne « Résolveurs »** — modules de \`src/engine\`/\`src/noyau\` (hors tests, hors \`ops.ts\`) qui nomment l'op.\n`
+  out += `**Colonne « Résolution »** — qui résout l'op, lu aux tables de \`src/engine/ops.ts\` :\n\n`
+  out += `- **jouée** — \`applyOps\` (moteur pur) mute le \`Combatant\` et rend ses lignes de journal ; un passif se pose ainsi en effet actif.\n`
+  out += `- **au noyau** — l'op touche au monde (grille, initiative, horloge, navire, bourse) : la couche \`src/noyau\` la joue.\n`
+  out += `- **lue** — un passif que sa source porte, LU au point de calcul par son collecteur.\n\n`
+  out += `Aucune n'est « inutilisable » : la colonne « Résolveurs » dit où une op se joue ou se lit.\n\n`
+  out += `**Colonne « Résolveurs »** — modules de \`src/engine\`/\`src/noyau\` (hors tests, hors \`engine/ops\`) qui nomment l'op.\n`
   out += `**Colonne « Donnée »** — occurrences dans \`src/data\` : \`fichier:id-de-l-entrée\`. Un **0** signale une op qu'AUCUNE donnée\n`
   out += `n'emploie — candidate au code mort, à instruire (elle peut être employée par du code, cf. « Résolveurs »).\n\n`
   out += `**Périmètre mesuré / angles morts** — la table des TROIS CANAUX est dérivée des déclarations de champs ;\n`
@@ -396,13 +351,13 @@ function rendu() {
   out += `- Ops internes au combat, admises par aucune famille d'auteur (\`marqueursDeCombat\`) : ${Object.keys(OP_DEFS).filter(estNomDeMarqueurDeCombat).map((n) => `\`${n}\``).join(', ')}.\n\n`
   out += `| Op | Champs | Résolution | Résolveurs | Donnée | Libellé |\n|---|---|---|---|---|---|\n`
   for (const r of [...opRows].sort((a, b) => parLibelle(a.name, b.name))) {
-    const resolution = VERDICT.get(r.name) ?? 'hors switch'
-    out += `| \`${r.name}\` | ${renderFields(r.fieldGroups)} | ${resolution === 'exécutée' ? 'exécutée' : `**${resolution}**`} | ${resolverCell(r.name)} | ${usageCell(r.name)} | ${esc(r.role)} |\n`
+    const resolution = RESOLUTION.get(r.name)
+    out += `| \`${r.name}\` | ${renderFields(r.fieldGroups)} | ${resolution === 'jouée' ? 'jouée' : `**${resolution}**`} | ${resolverCell(r.name)} | ${usageCell(r.name)} | ${esc(r.role)} |\n`
   }
-  const tally = { 'exécutée': 0, 'inerte au switch': 0, 'hors switch': 0 }
-  for (const r of opRows) tally[VERDICT.get(r.name) ?? 'hors switch']++
+  const tally = { 'jouée': 0, 'au noyau': 0, 'lue': 0 }
+  for (const r of opRows) tally[RESOLUTION.get(r.name)]++
   const zero = opRows.filter((r) => !DATA_USAGE.get(r.name).length).map((r) => r.name).sort()
-  out += `\n_${opRows.length} ops (${opRawCount} formes de charge) — ${tally['exécutée']} exécutées par \`applyOps\`, ${tally['inerte au switch']} inertes au switch, ${tally['hors switch']} hors switch (impures ou passives — cf. « Résolveurs »)._\n`
+  out += `\n_${opRows.length} ops (${opRawCount} formes de charge) — ${tally['jouée']} jouées par \`applyOps\`, ${tally['au noyau']} au noyau, ${tally['lue']} lues (cf. « Résolveurs »)._\n`
 
   out += `\n### Ops à ZÉRO usage en donnée (${zero.length})\n\n`
   out += zero.length
@@ -449,10 +404,10 @@ function rendu() {
   return {
     out,
     path: OUT,
-    staleMsg: `docs:vocabulaire — ${OUT} est PÉRIMÉ (diverge de ${MECA_SRC} / ${OPS_SRC}).`,
+    staleMsg: `docs:vocabulaire — ${OUT} est PÉRIMÉ (diverge de ${MECA_SRC} / ${OPS_SRC}.ts).`,
     rerunMsg: '  → relancer `npm run docs:vocabulaire` (dérivé jamais commité, #2203).',
     okMsg: `docs:vocabulaire — OK (${OUT} à jour, ${opRows.length} GameOp, ${conditions.length} Conditions, ${flows.length} Flow)`,
-    writeMsg: `${OUT} — ${opRows.length} GameOp (${tally['exécutée']} exécutées / ${tally['inerte au switch']} inertes au switch / ${tally['hors switch']} hors switch, ${zero.length} sans usage en donnée) · ${conditions.length} Conditions · ${flows.length} formes de Flow.`,
+    writeMsg: `${OUT} — ${opRows.length} GameOp (${tally['jouée']} jouées / ${tally['au noyau']} au noyau / ${tally['lue']} lues, ${zero.length} sans usage en donnée) · ${conditions.length} Conditions · ${flows.length} formes de Flow.`,
   }
 }
 

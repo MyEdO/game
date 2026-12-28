@@ -93,7 +93,8 @@ import type { Condition } from '../../engine/flowCore';
 import type { Duration } from '../../engine/duration';
 import { combatConditionCtx, optionsAdmises } from './flowEval';
 import { caseDuCorps, faitsDuLieu } from '../faitsDuLieu';
-import type { GameOp, OpsCtx } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../../engine/ops/contexte';
 import { invocationsEnScene } from '../summonFlow';
 import { documentDesVents } from '../../data/schemas/catalogue/vents-tourbillonnants';
 import {

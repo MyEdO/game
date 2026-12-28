@@ -16,8 +16,12 @@ import {
   estNomDePoussee,
   estNomDeRebond,
   estNomDeTeleportation,
-} from '../../../../engine/ops';
-import type { NomDeMarqueurDeCombat, NomDOpDesHerosVises, NomDOpDuGroupe, NomDOpDuNavire, NomDOpDuWalkerDeCombat } from '../../../../engine/ops';
+  type NomDeMarqueurDeCombat,
+  type NomDOpDesHerosVises,
+  type NomDOpDuGroupe,
+  type NomDOpDuNavire,
+  type NomDOpDuWalkerDeCombat,
+} from '../../../../engine/famillesDOps';
 import type { RegimeDePorteur } from '../ref';
 import type { PayloadDeclare, ChampAChoixDeclare, ChampReserveDeclare } from './valeursDOp';
 import type { DeclarationsDOps } from './opsRecursives';

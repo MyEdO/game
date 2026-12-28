@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
 import type { Combatant } from '../engine/types';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { careers } from '../data';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer, type Composition } from '../data/schemas/catalogue/catalogue';

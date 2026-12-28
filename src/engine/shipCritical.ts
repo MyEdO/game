@@ -19,11 +19,9 @@ import { isPersistentCondition } from './persistence';
 import type { FabriqueDId } from './fabriqueDId';
 import type { Tirage } from './dice';
 import { findTableEntry } from './tables';
-import {
-  applyOps,
-  type GameOp,
-  type OpsCtx,
-} from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import { catalogueDu } from './catalogueDu';
 import { objetTenu } from './items/gabarit';
 import { weaponFromItem } from './items/lots';

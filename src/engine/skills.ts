@@ -53,7 +53,10 @@ import {
   skillModSum,
   montantDuTestMod,
 } from './trauma';
-import type { FormuleSansTirage, GameOp, PairedSense, PassiveMod } from './ops';
+import type { FormuleSansTirage } from './ops/formules';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { PairedSense } from './ops/contexte';
+import type { PassiveMod } from './ops/passifs';
 import type { ModLine } from './combat';
 import { buildActorView } from './actorView';
 import type { MenaceId } from './menace';

@@ -5,7 +5,7 @@ import { hasCondition, poserLEtat, retirerLEtat, setConditionGainedHook, stacks 
 import { faitsDe } from '../engine/faits';
 import { resolveSoinDEtat } from '../engine/healing';
 import { applyOps } from '../engine/ops';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { miscastRowSource } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

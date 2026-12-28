@@ -11,7 +11,7 @@ import { quantiteParDR, valeurSansTirage } from '../../engine/formule';
 import { isOutOfAction } from '../../engine/conditions';
 import { dissipateSpell, isFromSpell } from '../../engine/dispel';
 import { spellOps } from '../../engine/flowCore';
-import { ctxDeLaDuree } from '../../engine/ops';
+import { ctxDeLaDuree } from '../../engine/ops/contexte';
 import { sortDansSaZone, spellIsOffensive } from '../../engine/polariteDesOps';
 import { effectivelyHostile } from '../../engine/relations';
 import type { DiceSpec } from '../../engine/dice';

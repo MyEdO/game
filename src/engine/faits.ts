@@ -18,7 +18,7 @@ import type { ChampsDesReserves } from './modeleDeProgression';
 import type { Designe, EntreeDuJournal, SourceDuFait } from './journal';
 import type { Money, Status } from './money';
 import { nomDe } from './nom';
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { campOf, type Camp } from './relations';
 import type { CodexTarget } from './ruleRefs';
 import type {

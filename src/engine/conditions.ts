@@ -108,15 +108,11 @@ import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
 import { apercoit } from './perception';
 import { eviterLePremier, eviteToujours } from './premierEvite';
 import { featuresOf } from './combatFeatures/talents';
-import type {
-  GameOp,
-  OpPassive,
-  OpsCtx,
-  PairedSense,
-  PerSL,
-  ResolveWindow,
-  PassiveMod,
-} from './ops';
+import type { GameOp, OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx, PairedSense } from './ops/contexte';
+import { type PerSL, type ResolveWindow, resolveWindowDuration } from './ops/formules';
+import type { PassiveMod } from './ops/passifs';
+import { applyOps } from './ops';
 import { slBonus } from './formule';
 import type { CodexTarget } from './ruleRefs';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -153,7 +149,6 @@ import { isFromSpell, lancerDe } from './dispel';
 import { isVehicle } from './coque';
 import { tableDeLaCoque } from './shipBuild';
 import { groupMatch } from './groups';
-import { applyOps, resolveWindowDuration } from './ops';
  // cycle runtime (ops→conditions) : appelés au tick/à la dépense, jamais à l'init du module
 import { cappedHealAmount } from './healing';
  // cycle runtime (healing→conditions) : appelé à la dépense, jamais à l'init
@@ -398,7 +393,7 @@ export type PoseDEtat = Pick<ConditionInstance, 'derivedFrom'> & Omit<Entrave, '
   /** L'objet, la règle, le sort ou la Prière qui pose, avec son `lancer`, ou l'objet de l'État qui pose (`poserLEtat`, de la `source` du fait).
    *  CRB 040 l.5-7 ; CRB 042 l.135 ; EDOC 13 l.443 ; LSS 38 l.15 ; LDB 46 l.160 */
   source?: EffectSource;
-  /** Un Sort, un objet magique ou une créature magique pose (`sourceMagique`, `engine/ops.ts`). VDM 13 l.514 ; LDB 85 l.134 */
+  /** Un Sort, un objet magique ou une créature magique pose (`sourceMagique`, `engine/ops/passifs.ts`). VDM 13 l.514 ; LDB 85 l.134 */
   magique?: true;
   /** La pose est la fatigue de la Surcharge elle-même (`applyTravelFatigue`). LDB 61 l.33 */
   deLaSurcharge?: true;

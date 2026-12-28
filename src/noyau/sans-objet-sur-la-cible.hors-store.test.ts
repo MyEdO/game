@@ -13,10 +13,10 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { opValue } from './monde/aiSpellValue';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 describe('l’IA ne valorise pas une op sans objet sur sa cible (#6720)', () => {
-  /** MUTATION : retirer le `case 'damageArmour'` d'`opSansObjet` (`engine/ops.ts`) — le cuir absent vaut encore. */
+  /** MUTATION : retirer le `case 'damageArmour'` d'`opSansObjet` (`engine/ops/sansObjet.ts`) — le cuir absent vaut encore. */
   it.each<GameOp>([
     { op: 'augmentWeapon', addQualities: ['magique'] },
     { op: 'damageArmour', matiere: 'cuir' },
@@ -30,7 +30,7 @@ describe('l’IA ne valorise pas une op sans objet sur sa cible (#6720)', () => 
 });
 
 describe('un consommable sans objet sur le buveur est refusé, l’objet gardé (#6720, #4832)', () => {
-  /** MUTATION : retirer le `case 'augmentWeapon'` d'`opSansObjet` (`engine/ops.ts`) — l'huile se boit pour rien. */
+  /** MUTATION : retirer le `case 'augmentWeapon'` d'`opSansObjet` (`engine/ops/sansObjet.ts`) — l'huile se boit pour rien. */
   it('une huile d’arme, sans arme tenue', () => {
     const cat = catalogueDuBanc();
     const huile = objetDeCampagne({

@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { faitsDe, type OpAppliquee } from './faits';
 import { MATRICE_DES_OPS_POSEES, jouerLeCas, porteurDeLaMatrice } from './opsAppliquees.testkit';
-import { type GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { desEnSuite } from './dice.testkit';
 import { opsAuxDes } from './opsAuxDes.testkit';
 

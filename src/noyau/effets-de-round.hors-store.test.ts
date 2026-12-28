@@ -7,7 +7,7 @@ import { composerLeJeu } from '../hote/catalogue';
 import { blessuresDeBase, combattantDeTest, profilDeTest } from '../engine/combattantDeTest.testkit';
 import { ecoulerLeTourDe, poserLEtat, retirerLEtat, stacks } from '../engine/conditions';
 import { dissipateSpell } from '../engine/dispel';
-import type { Formula } from '../engine/ops';
+import type { Formula } from '../engine/ops/formules';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import type { EntreeVivante } from '../data/schemas/datasets';

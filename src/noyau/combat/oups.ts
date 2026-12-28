@@ -22,7 +22,7 @@ import { D10_AU_MOINS, seuilAtteint } from '../../engine/traits/dispatch';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
 import type { EffectOp } from '../../engine/flowCore';
 import { applyOps } from '../../engine/ops';
-import type { OpsCtx } from '../../engine/ops';
+import type { OpsCtx } from '../../engine/ops/contexte';
 import { reverseRoll } from '../../engine/tests';
 import { effectiveChar, bonus, forceDuPorteur } from '../../engine/characteristics';
 import { entreeDuCodex } from '../../data/schemas/catalogue/libelles';

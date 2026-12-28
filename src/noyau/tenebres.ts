@@ -2,7 +2,7 @@
  * Les TÉNÈBRES du lieu (`regles.json › tenebres`), que désigne la règle de la scène (`Scene.integrite`) : courir sans voir,
  * et porter la seule lumière. LSS 38 l.47, l.76
  */
-import type { PassiveMod } from '../engine/ops';
+import type { PassiveMod } from '../engine/ops/passifs';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Combatant } from '../engine/types';
 import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';

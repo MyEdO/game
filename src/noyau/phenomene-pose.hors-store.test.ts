@@ -7,7 +7,7 @@ import type { SpellData } from '../data';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';

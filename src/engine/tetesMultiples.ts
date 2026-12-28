@@ -7,7 +7,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { TraitCapabilities } from '../data/schemas/defs/creatures/traits';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { CriticalResolved } from './critical';
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { isEffectOp, reecrireFlow } from './flowCore';
 
 type RegleDesTetes = NonNullable<TraitCapabilities['tetesMultiples']>;

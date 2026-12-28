@@ -25,7 +25,7 @@ import { echelleDe, estContinue, sceneMetresPerTile } from '../../geometry/grid'
 import { reachTiles } from '../../engine/engagement';
 import { isStructure } from '../../engine/structures';
 import { estCoqueTerrestre, isVehicle } from '../../engine/coque';
-import { estDansLEau } from '../../engine/ops';
+import { estDansLEau } from '../../engine/ops/passifs';
 import { chebyshev, distanceEntre, porteeEnCases } from '../../engine/grid';
 import { verticalTiles } from './relief';
 import { espaceDeLaScene, type CorpsEnPlace, type PiedPose } from './espaceDeLaScene';

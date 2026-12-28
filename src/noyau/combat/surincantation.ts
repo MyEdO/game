@@ -11,7 +11,7 @@ import type { OptionDuLancement } from '../../engine/optionsDuLancement';
 import { optionDesignee } from '../../engine/optionsDuChoix';
 import { spellOps, reecrireLesOps } from '../../engine/flowCore';
 import type { faitsDuLieu } from '../faitsDuLieu';
-import type { Formula, FormuleSansTirage } from '../../engine/ops';
+import type { Formula, FormuleSansTirage } from '../../engine/ops/formules';
 import { formesAuChoix } from '../../engine/formesAuChoix';
 import { auDomaineDuLancement } from '../../engine/grimoire';
 import { politiqueDIncantation } from '../../engine/politiqueDIncantation';

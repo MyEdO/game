@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { catalogueDuBanc } from '../banc.testkit';
 import { effetEnClair } from './effetEnClair';
 

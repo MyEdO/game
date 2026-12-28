@@ -10,7 +10,9 @@ import { drDesEffets, drPassifs } from './conditions';
 import { effectiveChar } from './characteristics';
 import { effectiveMovement } from './encumbrance';
 import { idsDeTest } from './idsDeTest.testkit';
-import { applyOps, type GameOp, type OpsCtx } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import { testValue } from './skills';
 import type { Combatant, Weapon } from './types';
 

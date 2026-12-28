@@ -41,7 +41,7 @@ Câblé par des **Effects** (`src/data/schemas/defs-scenes/effets.ts`), jamais e
 - `adjustVessel` — patch INCRÉMENTAL (`name`/`morale`/`hullCurrent`/`saboteurDR`…) sans réinitialiser le
   reste (ex. `saboteurDR` remis à 0 quand un sabotage est levé, sans toucher la coque).
 - `ops` sur `on: 'navire'` — les ops de NAVIRE (`shipCritical`…, `OPS_DU_NAVIRE`,
-  `src/engine/faitsDOp.ts`), l'op `jauge` d'une jauge dont le `porteur` est `navire` et les ops de coque (`wounds`) sur le navire de campagne (`src/noyau/navireOps.ts`).
+  `src/engine/famillesDOps.ts`), l'op `jauge` d'une jauge dont le `porteur` est `navire` et les ops de coque (`wounds`) sur le navire de campagne (`src/noyau/navireOps.ts`).
   L'Humeur de Manann d'une campagne se décale par `{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, facteur: { id } }`,
   un facteur RÉEL de cette jauge (`src/data/jauges.json`), jamais un delta brut anonyme ; celui du Moral
   (`moral-d-equipage`, jauge à `cadence`) se note et se tire au recalcul de la semaine. Une jauge dont le `porteur` est `personnage` se

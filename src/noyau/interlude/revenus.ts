@@ -10,7 +10,7 @@ import type { PriseDesRevenus } from '../verdictsDInterlude/revenus';
 import type { ActivityDef } from '../../engine/activities';
 import { actorStatus, regagnerUnStanding } from '../../engine/social';
 import { campOf } from '../../engine/relations';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../../engine/types';
 import type { Get, Set } from '../flowTypes';

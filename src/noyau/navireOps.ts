@@ -14,24 +14,15 @@ import {
 } from './monde/combatants';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique/valeursDOp';
-import { poserLesDes, tablesDepliees } from '../engine/faitsDOp';
+import { poserLesDes, tablesDepliees, demandesDeDes, cleDeDe, surLesDesTombes, type DemandeDe } from '../engine/faitsDOp';
+import { estOpABord, estTableDuNavire, type OpABord } from '../engine/famillesDOps';
 import { dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import type { DureeEnJours } from '../data/schemas/grammaire/valeurs/durees';
 import type { CrewHireATerme } from '../engine/crewMorale';
-import {
-  estOpABord,
-  estTableDuNavire,
-  entreeSansObjet,
-  demandesDeDes,
-  cleDeDe,
-  resolveFormula,
-  surLesDesTombes,
-  type DemandeDe,
-  type Formula,
-  type GameOp,
-  type OpABord,
-  type OpsCtx,
-} from '../engine/ops';
+import { entreeSansObjet } from '../engine/ops/sansObjet';
+import type { Formula } from '../engine/ops/formules';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { entreeDeFait, faitDeChargement, faitDePossession, nomDeSource, sourceDuLot, type FaitDEffet, type OpAppliquee } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { faitsDeCargaison, lotsIllicites, nomDuNavire } from './carriers';
@@ -41,7 +32,7 @@ import { membreParId, porteurDuFlow, possessionLaOuEstLeGroupe } from './compagn
 import { flowFromEffects, reecrireLesOps, tiragesDuFlow, type EffectOp } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { surLeDRDuJeteur } from './combat/triggeredTest';
-import { caracDuCombattant, type Referent } from '../engine/formule';
+import { caracDuCombattant, type Referent, resolveFormula } from '../engine/formule';
 import { hasCondition, retirerLEtat } from '../engine/conditions';
 import { estNavire, profilNavalDe } from '../engine/coque';
 import { exposedCrew } from '../engine/shipCritical';

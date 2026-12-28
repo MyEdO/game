@@ -9,7 +9,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { vehicleCombatant } from '../../engine/vehicle';
-import type { OpsCtx } from '../../engine/ops';
+import type { OpsCtx } from '../../engine/ops/contexte';
 import { damageHull, healHull } from '../monde/shipDamage';
 import type { LotDeCoque } from '../monde/shipDamage';
 import { hasCondition, poserLEtat, retirerLEtat } from '../../engine/conditions';

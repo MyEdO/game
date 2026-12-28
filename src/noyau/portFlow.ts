@@ -78,7 +78,9 @@ import {
   alterationsDuPort, profilDuMarche,
   type PortProfile, type AlterationDuMarche,
 } from '../engine/seaVoyage';
-import { surLesDesTombes, type DemandeDe, type Formula, type GameOp } from '../engine/ops';
+import { surLesDesTombes, type DemandeDe } from '../engine/faitsDOp';
+import type { Formula } from '../engine/ops/formules';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { natureAuLieu } from '../engine/contrebande';
 import {
   cargoBasePrice,

@@ -10,7 +10,7 @@ import type { IdDeQualiteDArtisanat, IdDeSort } from '../designations';
 import type { RaisonDuRefus } from '../../engine/journal';
 import type { Combatant } from '../../engine/types';
 import { sortAccessible } from '../../engine/grimoire';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { fromBrass, toBrass, PA_PER_CO } from '../../engine/money';
 import type { Money } from '../../engine/money';
 import { ouvrageDArtisanat, objetsIntrouvables, craftSpecOf, porteUnSort, viseUnGroupe } from '../../engine/activities';

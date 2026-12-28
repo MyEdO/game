@@ -11,8 +11,9 @@ import { tableTotale } from '../lib/tableTotale';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { CHAR_KEYS, type ArmourPoints, type Combatant } from './types';
 import { blessuresPosees } from './characteristics';
-import { formulaExpectation, type Formula, type GameOp } from './ops';
-import { estNomDOpDuMonde, estNomDOpDuNavire, type NomDOpDesHerosVises, type NomDOpDuGroupe, type NomDOpDuNavire } from './faitsDOp';
+import { formulaExpectation, type Formula } from './ops/formules';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { estNomDOpDuMonde, estNomDOpDuNavire, type NomDOpDesHerosVises, type NomDOpDuGroupe, type NomDOpDuNavire } from './famillesDOps';
 import {
   opsContreUnAdversaire,
   spellFlowFor,
@@ -53,7 +54,7 @@ const issueFavorable = (o: Extract<GameOp, { op: 'issueDuTest' }>): boolean => o
 /** Une op `augmentWeapon` ôte-t-elle à l'arme ses Atouts, ou aggrave-t-elle ses Défauts ? VDM 05 l.326, l.411 */
 const degradeLArme = (o: Extract<GameOp, { op: 'augmentWeapon' }>): boolean => o.removeType === 'atout' || o.empirerLesDefauts === true;
 
-/** Les ops d'un COMBATTANT : toutes, hors celles du navire et du monde (`faitsDOp`), que rien ne joue sur lui en combat. */
+/** Les ops d'un COMBATTANT : toutes, hors celles du navire et du monde (`famillesDOps`), que rien ne joue sur lui en combat. */
 export type NomDOpDuCombattant = Exclude<GameOp['op'], NomDOpDuNavire | NomDOpDuGroupe | NomDOpDesHerosVises>;
 export const estOpDuCombattant = (o: GameOp): o is Extract<GameOp, { op: NomDOpDuCombattant }> => !estNomDOpDuNavire(o.op) && !estNomDOpDuMonde(o.op);
 

@@ -10,7 +10,7 @@ import { applyEffects } from './effets/effets';
 import { activityById, type ActivityDef } from '../engine/activities';
 import { avecActivite } from '../engine/activiteMer.testkit';
 import type { Combatant } from '../engine/types';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

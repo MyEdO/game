@@ -1,7 +1,7 @@
 import type { FacesDeNaissance } from '../../engine/dice';
 import type { ActiviteDuTest } from '../../engine/flowCore';
 import type { Dialogue } from '../monde/scene';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { IdDActivite } from '../designations';
 import type { OpsCtxPorte } from './cloture';
 

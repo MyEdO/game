@@ -23,6 +23,7 @@ import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { fluxDerive, tirerUn } from '../engine/dice';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
 import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { fromBrass, toBrass } from '../engine/money';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -74,7 +75,6 @@ import {
 import { avecSesReprises, resoudreAuSiege } from '../tourAuSiege.testkit';
 import type { FaitDuTour } from '../engine/journal';
 import type { Combatant } from '../engine/types';
-import type { GameOp } from '../engine/ops';
 import type { Gravite } from '../data/schemas/grammaire/justice';
 import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';

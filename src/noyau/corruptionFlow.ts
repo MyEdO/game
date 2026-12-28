@@ -74,7 +74,8 @@ import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings/c
 import type { ColonnesDeMutation, PendingMutationStep } from './pendings/incident';
 import type { CorruptionDue } from './pendings/critique';
 import { estJete } from '../engine/tests';
-import { applyOps, type OpsCtx, type SourceDExposition } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { OpsCtx, SourceDExposition } from '../engine/ops/contexte';
 import { partageLaCorruption } from '../engine/possession';
 import { type Applique, type FaitApplique, type FaitDeCorruption, type FaitDeReserve, entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';

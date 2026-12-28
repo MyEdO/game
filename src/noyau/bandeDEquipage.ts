@@ -5,7 +5,7 @@
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { SUCCES_MINIME_CAP, crewRoleValue, crewTestModParts, type CrewAssignment } from '../engine/crewMorale';
 import type { ModLine } from '../engine/combat';
-import type { PairedSense } from '../engine/ops';
+import type { PairedSense } from '../engine/ops/contexte';
 import { drDuCritiqueDeNavire } from '../engine/shipCritical';
 import type { Combatant, Difficulty } from '../engine/types';
 import { garanti } from '../lib/garanti';

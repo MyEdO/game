@@ -9,7 +9,7 @@ import {
   type NoeudDeRepartition,
   spellOps,
 } from './flowCore';
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 /** Portée d'un sort — d'OÙ il peut être lancé (`spellRangeSchema`, `data/schemas/grammaire/sort.ts`). */
 export type SpellRange = NonNullable<SpellData['range']>;

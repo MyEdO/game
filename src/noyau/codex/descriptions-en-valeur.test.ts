@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import type { Formula, GameOp } from '../../engine/ops';
+import type { Formula } from '../../engine/ops/formules';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { seaWeatherLabel } from '../../engine/seaWeather';
 import { spellFlowSection } from './describe';
 import { humanizeFormula, humanizeOp, humanizeQuantite, traitOctroyeLisible } from './humanize';

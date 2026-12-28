@@ -34,7 +34,7 @@ import { doterLePorteur } from './bourse';
 import { groupsFor } from './groups';
 import { leDieuReprouveLePort } from './magic';
 import { choixDeSorts, sortsRetenus } from './sortsDuPnj';
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { PriseDOption } from './optionsDeCreation';
 import { CharKey, CHAR_KEYS, Characteristics, Combatant, SkillInstance, TalentInstance, HeroDetails, type ItemInstance } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

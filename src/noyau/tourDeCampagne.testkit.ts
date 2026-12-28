@@ -12,7 +12,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { buildScene } from './mapSpec';
 import { engage } from './creation/engagement.testkit';
 import type { Catalogue, Composition } from '../data/schemas/catalogue/catalogue';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { FaitDuTour } from '../engine/journal';
 import type { WorldMap } from './worldMap';
 import type { Scene } from './monde/scene';

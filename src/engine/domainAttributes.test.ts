@@ -36,7 +36,7 @@ import { applyTriggeredEffects } from '../noyau/triggeredEffects';
 import type { Get } from '../noyau/flowTypes';
 import { aucunDe, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
-import { charDRBonusOf } from './ops';
+import { charDRBonusOf } from './ops/passifs';
 import { opsAuxDes } from './opsAuxDes.testkit';
 import { lierLesTirages } from './flowCore';
 import { valeurAuxDes } from './formule';

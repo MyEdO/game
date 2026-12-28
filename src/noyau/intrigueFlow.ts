@@ -22,7 +22,7 @@ import { cleDuTeste, peutTenter, refusPersonneNePeutTenter, type TestDesigne, ty
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { cibleMesuree, estJete } from '../engine/tests';
 import type { Combatant } from '../engine/types';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';

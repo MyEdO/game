@@ -4,7 +4,7 @@ import { contexteDesEtats, rawCombatTestBase } from '../engine/skills';
 import { combatTestPenalty } from '../engine/conditions';
 import { avecLeContexteDEtat, contreLIncantation } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
-import type { OpsCtx } from '../engine/ops';
+import type { OpsCtx } from '../engine/ops/contexte';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import type { EntreeDuJournal } from '../engine/journal';

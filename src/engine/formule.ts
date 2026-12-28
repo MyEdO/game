@@ -18,7 +18,8 @@ import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
 import type { z } from 'zod';
 import type { FormuleParDR } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { sinPointsSchema } from '../data/schemas/grammaire/valeurs/formules';
-import type { DesAuDR, Formula, FormuleAuDR, FormuleDe, FormuleLiee, FormuleSansTirage, OpsCtx, PerSL, TermeDeDR, TermeDeJet, TermeLie } from './ops';
+import type { DesAuDR, Formula, FormuleAuDR, FormuleDe, FormuleLiee, FormuleSansTirage, PerSL, TermeDeDR, TermeDeJet, TermeLie } from './ops/formules';
+import type { OpsCtx } from './ops/contexte';
 
 /** Le champ du contexte où se lit chaque DR du lancer qu'une échelle ou un palier nomme. LRCC 23 l.235 ; LDB 47 l.17 */
 export const CHAMP_DU_DR = { incantation: 'drDIncantation', option: 'drDOption' } as const satisfies Record<Exclude<NonNullable<PerSL['de']>, 'auteur'>, keyof OpsCtx>;

@@ -11,7 +11,7 @@ import { isDoubleRoll, extendedTestStep, estJete } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { refusPersonneNePeutTenter } from '../../engine/skills';
 import type { TestDesigne } from '../../engine/skills';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { affalerDe } from '../../engine/seaWeather';
 import { pursuitDistanceGain, pursuitLowMPenalty, voileSansProfil } from '../../engine/seaNavigation';
 import { pursuitOutcome } from '../../engine/pursuit';

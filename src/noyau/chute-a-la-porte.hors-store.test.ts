@@ -30,9 +30,10 @@ import { stepInteraction } from './interactionDEtape';
 import { checkPartyWiped } from './partyWipe';
 import { canFixDie } from './netOwnership';
 import { setDesFixes } from '../engine/fixedDie';
-import { demandesDeDes, applyOps, cleDeDe, gelerOpsCtx,
-  OPS_CTX_GELES, OPS_CTX_PAR_REFERENCE, OPS_CTX_REBATIS,
-  type GameOp, type OpsCtx } from '../engine/ops';
+import { demandesDeDes, cleDeDe } from '../engine/faitsDOp';
+import { applyOps } from '../engine/ops';
+import { gelerOpsCtx, OPS_CTX_GELES, OPS_CTX_PAR_REFERENCE, OPS_CTX_REBATIS, type OpsCtx } from '../engine/ops/contexte';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { makeRNG, roll as rollDes } from '../engine/dice';
 import { hasCondition } from '../engine/conditions';
 import type { Combatant } from '../engine/types';

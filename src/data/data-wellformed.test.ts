@@ -21,7 +21,7 @@ import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../engine/indiceDeLInstance';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { isValidFormula } from '../engine/ops';
+import { isValidFormula } from '../engine/ops/formules';
 import { ICON_DEFS } from './schemas/icons';
 import { OP_DEFS } from './schemas/grammaire/mecanique/opsRecursives';
 import { sinPointsSchema } from './schemas/grammaire/valeurs/formules';
@@ -232,7 +232,7 @@ describe('États portés par un canal PASSIF — la fenêtre de Détermination e
 });
 
 /**
- * Terme `{rule}` d'une `Formula` (`engine/ops.ts`) : la quantité vient du registre des règles
+ * Terme `{rule}` d'une `Formula` (`engine/ops/formules.ts`) : la quantité vient du registre des règles
  * optionnelles. Aucun schéma ne lit un registre — c'est donc ICI que l'id est tenu : il doit exister
  * ET porter une valeur NUMÉRIQUE (`kind: 'param'`), sans quoi `resolveFormula` rendrait 0 en silence.
  */

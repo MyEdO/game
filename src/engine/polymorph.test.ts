@@ -1,7 +1,9 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { polymorphOps, traitsFacultatifsDeLaForme } from './polymorph';
-import { applyOps, type GameOp, type OpsCtx } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import { blessuresPosees, effectiveChar } from './characteristics';
 import { endOfRound } from './conditions';
 import { hasTraitKey } from './traits/dispatch';
@@ -82,7 +84,7 @@ describe('polymorphOps — Forme bestiale', () => {
 });
 
 describe('op `polymorph` : la métamorphose est un fait `effet`, après les `charMod` et `grantTrait` (#4574 ; LDB 48 l.23)', () => {
-  /** MUTATIONS : développer la forme sous `catalogueDuProcessus()` plutôt que sous le catalogue du ctx (ops.ts, `polymorph`)
+  /** MUTATIONS : développer la forme sous `catalogueDuProcessus()` plutôt que sous le catalogue du ctx (ops/durees.ts, `polymorph`)
    *  — la créature du seul catalogue du ctx est introuvable et `garanti` lève ; retirer `appliquer(o, …)` — aucun fait
    *  `polymorph`. */
   it('la créature du seul catalogue du ctx pose ses `charMod`, ses `grantTrait`, puis UN fait `polymorph` à la durée du sort, sans ligne', () => {

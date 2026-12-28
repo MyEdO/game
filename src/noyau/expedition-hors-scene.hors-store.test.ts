@@ -35,7 +35,7 @@ import { jeuAccompagne, jeuDeLExpedition, lancer, leFait, objets, poserLeBancDeL
 import { REGLAGE, jeu, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
 import { resoudreAuSiege } from '../tourAuSiege.testkit';
 import type { WorldMap } from './worldMap';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 
 poserLeBancDeLExpedition();

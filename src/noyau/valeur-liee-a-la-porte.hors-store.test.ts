@@ -17,7 +17,7 @@ import { WORLD_STEP_OWNER, type CascadeStep } from './pendings/cascade';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
 import { toBrass } from '../engine/money';
 import { faitsDe } from '../engine/faits';
-import { cleDeDe } from '../engine/ops';
+import { cleDeDe } from '../engine/faitsDOp';
 import { canFixDie } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
 import { chargerLaSave, snapshotSave } from './persistance/save';

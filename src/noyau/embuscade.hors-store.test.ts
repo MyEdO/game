@@ -48,7 +48,7 @@ import {
   sceneDu,
 } from './tourDeCampagne.testkit';
 import { avecSesReprises, draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant, SkillInstance } from '../engine/types';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { WorldMap } from './worldMap';

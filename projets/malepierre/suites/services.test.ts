@@ -6,7 +6,7 @@ import {
   candidatsOfferts, carriereSousLEdition, catalogueDu, entreeDe, exporterLaSauvegarde, fenetreDuJeu, flowFromEffects, gestesDExploration, humanizeRefus, interludeEnVue, lieuEnVue, lireSave, paquetDuJeu, placeDuHeros, toBrass, totalDesBourses, type SaveGame,
 } from '../../../src/noyau';
 import type { Flow } from '../../../src/data/schemas/defs-scenes/effets';
-import type { GameOp } from '../../../src/engine/ops';
+import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { francTireur } from '../../../src/engine/gages';
 import { battleRng } from '../../../src/noyau/battleRng';
 import { carriedFlows, walkFlow } from '../../../src/noyau/moteur.testkit';

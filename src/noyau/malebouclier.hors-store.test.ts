@@ -21,7 +21,7 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { AttackResult } from '../engine/combat';
 import type { CastResult } from '../engine/magic';
 import type { Combatant, Main, Weapon } from '../engine/types';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 

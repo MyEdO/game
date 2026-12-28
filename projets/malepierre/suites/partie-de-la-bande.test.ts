@@ -6,7 +6,7 @@ import {
 } from '../../../src/noyau';
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
 import { neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
-import type { GameOp } from '../../../src/engine/ops';
+import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { jeuBranche } from '../../../src/noyau/branchement';
 import { runFlow } from '../../../src/noyau/effets/effets';
 import { tenantDe } from '../../../src/engine/factions';

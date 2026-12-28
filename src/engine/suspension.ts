@@ -17,9 +17,9 @@
  */
 import { effectRef, type Combatant, type ActiveEffect, type CharKey, type ConditionInstance } from './types';
 import type { Duration } from './duration';
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { PassiveMod } from './ops/passifs';
 import type { CodexTarget } from './ruleRefs';
-import type { PassiveMod } from './ops';
 
 /** Deux identités Codex désignent-elles la MÊME entité ? (comparaison par ids STABLES). */
 export function memeSource(a: CodexTarget | undefined, b: CodexTarget | undefined): boolean {

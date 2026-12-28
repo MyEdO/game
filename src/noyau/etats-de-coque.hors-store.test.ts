@@ -11,7 +11,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { ConditionInstance, Combatant } from '../engine/types';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { projeterLesEtats } from '../engine/conditions';
 import { drDuCritiqueDeNavire, propulsionAvarieeDuNavire } from '../engine/shipCritical';
 import { TIME_COST } from '../engine/timeCost';

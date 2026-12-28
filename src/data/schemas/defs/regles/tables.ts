@@ -12,7 +12,8 @@ import { couvertureDeclareeDuDe, type TableTiree } from '../../grammaire/couvert
 import { catalogStakeSchema, deplacementDuVortexSchema } from '../../grammaire/mecanique/tests';
 import { executeesDe, mecaniqueDe } from '../../grammaire/mecanique/opsRecursives';
 import { REGIMES_DE_SCENE, REGIMES_DU_MONDE } from '../../grammaire/mecanique/regimes';
-import { estNomDOpDuGroupe, estOpDeLaBourseDuGroupe, type GameOp } from '../../../../engine/ops';
+import { estNomDOpDuGroupe, estOpDeLaBourseDuGroupe } from '../../../../engine/famillesDOps';
+import type { GameOp } from '../../grammaire/mecanique/typesDesOps';
 import { flowPorteUneOp, type Flow } from '../../../../engine/flowCore';
 import { MODELES_DE_PROGRESSION } from '../../../../engine/modeleDeProgression';
 import { dir8Schema, enumNomme } from '../../grammaire/valeurs/enums';

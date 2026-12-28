@@ -28,7 +28,7 @@ import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { evalCondition } from '../engine/flowCore';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { lignesDeResistance, type CastResult } from '../engine/magic';
-import { gardeParFM } from '../engine/ops';
+import { gardeParFM } from '../engine/ops/contexte';
 import { testValue } from '../engine/skills';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, Weapon } from '../engine/types';

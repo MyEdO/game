@@ -8,7 +8,8 @@ import type { Combatant, ItemInstance, Weapon, WeaponLoadout, EffectSource, Main
 import { MAINS, estLigneDeDR, montantDe } from '../types';
 import { applyEnchants } from '../weaponDamage';
 import { caracDuCombattant, evaluer } from '../formule';
-import type { Formula, OpPassive } from '../ops';
+import type { Formula } from '../ops/formules';
+import type { OpPassive } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { cannotWieldTwoHanded, passiveMods } from '../trauma';
 import { mutationArmourBonus } from '../corruption';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';

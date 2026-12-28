@@ -35,7 +35,7 @@ import { sauverLeBanc } from './persistance/save.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { BattleState } from './etat';
 import type { Combatant } from '../engine/types';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { MapPlace, PlaceService } from './worldMap';
 
 const source = { book: 'lustria', page: 212 };

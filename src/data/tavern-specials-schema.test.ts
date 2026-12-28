@@ -11,7 +11,7 @@ import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { versDisque } from './schemas/grammaire/prose';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { avantageDeCampSansFiche } from '../engine/ops';
+import { avantageDeCampSansFiche } from '../engine/ops/formules';
 
 const tavernGames = versDisque(jeuxServis);
 

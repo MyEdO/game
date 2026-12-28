@@ -4,7 +4,8 @@
  * la pose. Partagée par le contrat du moteur (`fait-d-effet.test.ts`) et celui de la rédaction de l'hôte
  * (`src/hote/effet-nomme-a-l-ecran.hors-store.test.ts`).
  */
-import { type GameOp, type OpsCtx } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
 import { desEnSuite } from './dice.testkit';
 import { deitySkills, priestCult } from './magic';

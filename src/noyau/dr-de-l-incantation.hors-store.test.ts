@@ -19,7 +19,8 @@ import {
 } from '../engine/magic';
 import { resolveFocus } from '../engine/focalisation.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { getTestPolicy } from '../engine/testPolicy';
 import { cibleDuTest, jeterLeDe, type JetDeTest } from '../engine/tests';
 import { type Combatant, type LigneDeDR } from '../engine/types';

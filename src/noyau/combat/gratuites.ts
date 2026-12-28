@@ -33,7 +33,7 @@ import { composantLie } from '../../engine/magic';
 import { flowHasFreeAttack, flowPorteUneOp } from '../../engine/flowCore';
 import type { DeclencheurDAttaqueGratuite } from '../../engine/flowCore';
 import { ouiOuNon } from '../noeudDeChoix';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { domaineDuLancement } from '../../engine/grimoire';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { isInanimate } from '../../engine/structures';

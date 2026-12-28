@@ -30,7 +30,7 @@ import { tireLaCoque } from '../engine/shipCritical';
 import { recitDeLaRangee } from './recitDeRangee';
 import { nomDIndividu, pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
-import type { OpPassive } from '../engine/ops';
+import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { humanizeSommeil } from './codex/humanize';
 import {
   entiteConnue,

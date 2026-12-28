@@ -149,7 +149,7 @@ import {
 } from './rollSeam';
 import { rencontresDuJour } from './rencontresDeVoyage';
 import { COND } from '../engine/conditions';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { drDuCritiqueDeNavire } from '../engine/shipCritical';
 import { t } from '../i18n';
 import { peagesDuTrajet } from './peages';

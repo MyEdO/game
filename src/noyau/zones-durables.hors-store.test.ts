@@ -21,7 +21,7 @@ import { effectiveChar } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { hasCondition } from '../engine/conditions';
 import type { CastResult } from '../engine/magic';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { manqueDAir } from '../engine/suffocation';
 import { effectiveTalents } from '../engine/talentEffects';
 import { drFixe } from '../engine/tests.testkit';

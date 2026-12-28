@@ -17,7 +17,7 @@ import { bourseBrass, withBourseMoney } from '../engine/bourse';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import { walkFlow } from '../engine/flowCore';
 import type { ActivityDef } from '../engine/activities';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from '../engine/types';
 import { ACTIVITIES } from '../data';
 import { testOuvert } from './testDeScene.testkit';

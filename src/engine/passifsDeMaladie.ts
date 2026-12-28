@@ -4,7 +4,8 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/
 import type { DiseaseSymptom } from '../data/schemas/defs/sante/maladies';
 import { symptomSeveritySchema } from '../data/schemas/grammaire/valeurs/enums';
 import type { Disease } from './disease';
-import type { GameOp, OpPassive, PassiveMod } from './ops';
+import type { GameOp, OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { PassiveMod } from './ops/passifs';
 import type { CodexTarget } from './ruleRefs';
 import { sourceSuspended, effetsAgissants } from './suspension';
 import type { ActiveEffect } from './types';

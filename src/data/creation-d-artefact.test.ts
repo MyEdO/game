@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { groupesDe, groupsFor } from '../engine/groups';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from './schemas/grammaire/mecanique/typesDesOps';
 import {
   ACTIVITIES,
   artefacts,

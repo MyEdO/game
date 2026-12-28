@@ -8,7 +8,7 @@ import { loseWounds, poserLEtat } from './conditions';
 import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
 import { bonus, effectiveChar } from './characteristics';
-import { offTerrainSuffocates } from './ops';
+import { offTerrainSuffocates } from './ops/passifs';
 import { porteLOp } from './trauma';
 import { itemCapability } from './capabilities';
 import { t } from '../i18n';

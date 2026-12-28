@@ -12,7 +12,7 @@ import { castBlockedBy, castPenaltyMod } from './magic';
 import type { Combatant } from './types';
 import type { Mutation } from './corruption';
 
-/** `skill` absent = TOUTE magie (l'idiome d'absence de l'op, `src/engine/ops.ts`). */
+/** `skill` absent = TOUTE magie (l'idiome d'absence de l'op, `src/engine/ops/jets.ts`). */
 const banMutation = (skill?: 'langue' | 'focalisation' | 'priere'): Mutation => ({
   id: 'test-ban', type: 'mutations', label: 'Interdiction (test)', desc: '', kind: 'physique', roll: 0,
   passive: [{ op: 'castPenalty', ...(skill ? { skill: { id: skill } } : {}), blocked: true }],

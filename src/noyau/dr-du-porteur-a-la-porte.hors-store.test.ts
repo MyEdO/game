@@ -26,7 +26,8 @@ import {
   drDuCritiqueDeNavire,
   propulsionAvarieeDuNavire,
 } from '../engine/shipCritical';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { cibleDuTest, type CadreDuTest } from '../engine/tests';
 import { JET_DE_TEST, jete } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';

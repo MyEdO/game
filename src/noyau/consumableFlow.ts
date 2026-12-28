@@ -36,7 +36,7 @@ import {
   type UsageVise,
   usagePermanent,
 } from '../engine/consumables';
-import type { OpPassive } from '../engine/ops';
+import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { decharger } from '../engine/recharge';
 import type { Applique } from '../engine/faits';
 import { entiteDAction } from './combatLog';

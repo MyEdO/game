@@ -13,7 +13,7 @@ import { betesHorsRencontre, possessionEnJeu } from './monde/combatants';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import { baseHoursPerDay, devisDeTrajet } from './travelFlow';
 import { arcsDesRoutes, auNouveauMonde, distancesDepuis, ouSeTient, regionDe, type MapRoute, type OuSurLaCarte } from './worldMap';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { trouveDans } from '../engine/milieux';
 import { catalogueDu } from '../engine/catalogueDu';
 import { activityById, travelActivitySpec, voiesDuGibier } from '../engine/activities';

@@ -112,7 +112,7 @@ import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
 import { idDEtablissementSchema, refDeLieuDe } from '../data/schemas/grammaire/lieu';
-import type { OpDeDeplacement } from '../engine/ops';
+import type { OpDeDeplacement } from '../engine/famillesDOps';
 import { niveauxEffectifs } from './entreprises';
 import { lieuxDesMandats, offresDesMandats, type EtatDesMandats } from './mandats';
 

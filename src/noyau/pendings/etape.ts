@@ -11,7 +11,7 @@ import type { RefusNonTentable, RaisonDuRefus } from '../../engine/journal';
 import type { RollBreakdown } from '../../engine/combat';
 import type { Scene } from '../monde/scene';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { EchecSansJet, CeQueTeste } from '../../engine/tests';
 import type { ModLine } from '../../engine/combat';
 import type { IssueDeTest } from '../../engine/issueDeTest';

@@ -5,7 +5,7 @@
 import type { ExposureLevel } from '../engine/corruption';
 import { evalCondition, refusDAcces, walkFlow, type ConditionCtx } from '../engine/flowCore';
 import { nomDe } from '../engine/nom';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';

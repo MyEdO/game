@@ -5,7 +5,7 @@ import type { Flow } from './flowCore';
 import { reecrireFlow, reecrireLesOps } from './flowCore';
 import type { ParticulariteDeBoisson } from '../data/schemas/grammaire/boisson';
 import { findTableEntry, tableOuverte } from './tables';
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { finDEffet, poserLEtat, removeActiveEffects } from './conditions';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from '../data/schemas/rangees';
 import { datasetDe } from '../data/schemas/datasets';

@@ -10,7 +10,7 @@ import { chebyshev } from '../engine/grid';
 import { absentDuMonde, COND, hasCondition, isOutOfAction } from '../engine/conditions';
 import type { Flow } from '../engine/flowCore';
 import type { CastResult } from '../engine/magic';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';

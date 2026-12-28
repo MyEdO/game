@@ -33,7 +33,8 @@ import { emitCombatEvent } from './combatEvents';
 import { sizeGap } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
 import { finDEffet, isOutOfAction, removeActiveEffects } from '../engine/conditions';
-import { chuteDe, requiredTerrains, type OpsCtx } from '../engine/ops';
+import { chuteDe, type OpsCtx } from '../engine/ops/contexte';
+import { requiredTerrains } from '../engine/ops/passifs';
 import type { Applique } from '../engine/faits';
 import {
   avecLesZonesPosees,

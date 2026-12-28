@@ -12,18 +12,18 @@ import { REGIMES_DE_SCENE, REGIMES_DU_MONDE } from './mecanique/regimes';
 import { defDe, enfantsDe, ouverts, valeursAdmises } from './descente';
 import { TOUTES_LES_OPS } from './toutesLesOps.testkit';
 import { unionDuNoeud } from '../../../noyau/codex/editFields';
+import { applyOps } from '../../../engine/ops';
 import {
-  applyOps,
   estNomDAttaquesSubies,
   estNomDAlteration,
   estNomDOpACrochet,
   estNomDOpDifferee,
   estNomDOpDuMonde,
   estNomDOpDuNavire,
-  messageRecurrenceHorloge,
-  type GameOp,
   estNomDeMeteo,
-} from '../../../engine/ops';
+} from '../../../engine/famillesDOps';
+import { messageRecurrenceHorloge } from '../../../engine/ops/contexte';
+import type { GameOp } from './mecanique/typesDesOps';
 import {
   SELF_REF,
   opAvecLArgument,

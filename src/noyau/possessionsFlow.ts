@@ -22,7 +22,7 @@ import type { Get, Set } from './flowTypes';
 import { betesAttelees, betesDemandees, vehiculesDeRoute } from './attelage';
 import { coquesAQuai, faitsDeCargaison, nomDuNavire } from './carriers';
 import { catalogueDu } from '../engine/catalogueDu';
-import { cleDeDe, type DemandeDe } from '../engine/ops';
+import { cleDeDe, type DemandeDe } from '../engine/faitsDOp';
 import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
 import { hydratePoste } from '../engine/items/postes';

@@ -10,7 +10,7 @@ import { campDuJet, entreeDeDonnee, type EntreeDuJournal } from '../../engine/jo
 import {
   applyFullPower, castInfo, entreeDIncantation, evaluateCasting, incantationCritique, issueDuJetDIncantation, sousLeNi, spellSLFor,
 } from '../../engine/magic';
-import type { OpDeLOccupant } from '../../engine/ops';
+import type { OpDeLOccupant } from '../../engine/ops/contexte';
 import { qualitesQuiServent } from '../../engine/pieceDArmure';
 import { effectivelyHostile } from '../../engine/relations';
 import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT, type Combatant, type ItemInstance } from '../../engine/types';

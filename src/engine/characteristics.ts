@@ -5,7 +5,7 @@ import { CHAR_KEYS, CharKey, Characteristics, Combatant, effectRef, type ActiveE
 import { isPrayerFamily } from './combatFeatures/types';
 import type { CodexTarget } from './ruleRefs';
 import { volatilsDeCarac, passiveCharLines, sommeCharModsAdditifs, passiveMods, sommeAttrMods } from './trauma';
-import type { PassiveMod } from './ops';
+import type { PassiveMod } from './ops/passifs';
 import { traitCharMods, traitCapability, isSwarm } from './traits/dispatch';
 import { apportsDesTalents } from './talentsPossedes';
 import { blessuresDeTaille, SizeCategory, woundsForSize, tailleCourante } from './size';

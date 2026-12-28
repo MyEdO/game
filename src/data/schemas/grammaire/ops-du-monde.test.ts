@@ -1,5 +1,5 @@
 /**
- * #5650 — une op du MONDE (`estOpDuMonde`, `engine/faitsDOp.ts`) n'est exprimable que dans un conteneur qu'un chemin qui
+ * #5650 — une op du MONDE (`estOpDuMonde`, `engine/famillesDOps.ts`) n'est exprimable que dans un conteneur qu'un chemin qui
  * la joue (`jouerLesOpsDuMonde`, `noyau/opsDuMonde.ts`) parcourt : la feuille `ops` du Flow de scène, les conteneurs
  * imbriqués que cette feuille joue (`combatEnMer`, `infestation`) et la rangée de table d'intermède (ses `ops` et sa
  * `consequence`), ouverts par `REGIMES_DU_MONDE`. Une liste jouée une fois par héros visé (`delayed`,

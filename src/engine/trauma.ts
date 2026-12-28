@@ -69,7 +69,9 @@ import {
 import { hungerCharPenalties, penaliteDEchec, thirstCharPenalties } from './passifsDePrivation';
 import { drunkCharPenalties, SOURCE_DE_L_IVRESSE } from './passifsDIvresse';
 import { qualityWearMods, horsDeSaTailleMods } from './wearPenalty';
-import type { GameOp, OpPassive, PairedSense, PassiveKind, PassiveMod } from './ops';
+import type { GameOp, OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { PairedSense } from './ops/contexte';
+import type { PassiveKind, PassiveMod } from './ops/passifs';
 import { valeurSansTirage, type LectureDeCarac, type Referent } from './formule';
 import type { EntreeDe } from '../data/schemas/datasets';
 import type * as traumasDef from '../data/schemas/defs/combat/traumas';
@@ -186,7 +188,7 @@ export function amputationWoundDesc(cat: Catalogue = catalogueDuProcessus()): st
   return traumaFicheById(FICHE_PLAIE, cat).desc;
 }
 
-/** La PLAIE chirurgicale d'une amputation à `location` (LDB 18 l.239) — SOURCE UNIQUE partagée par l'op `amputer` (ops.ts)
+/** La PLAIE chirurgicale d'une amputation à `location` (LDB 18 l.239) — SOURCE UNIQUE partagée par l'op `amputer` (ops/blessures.ts)
  *  et `stampCriticalEscalation` (« Pied écrasé »). */
 export function plaieDAmputation(location: HitLocation, cat: Catalogue = catalogueDuProcessus()): SequelleNeuve {
   const { label, desc } = traumaFicheById(FICHE_PLAIE, cat);
@@ -922,7 +924,7 @@ export function hasLimbAwaitingAid(c: Combatant): boolean {
  *  `applyOps`, avec une durée d'horloge partagée 1d10 jours) + le fait de sa guérison. #193 : un `testMod{characteristic:'capacite-de-combat'}`
  *  de la `recoveryPenalty` (même donnée pour brasD/brasG) est ICI scopé à la main RÉELLE du membre — portée
  *  MEMBRE (« Tests effectués avec ce bras ») au lieu d'un `charMod` global historique. */
-export function recoverDisabledLimb(c: Combatant, uid: string): { critiqueId?: string; regenerable?: string; penalty: import('./ops').GameOp[]; log: Applique } {
+export function recoverDisabledLimb(c: Combatant, uid: string): { critiqueId?: string; regenerable?: string; penalty: import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp[]; log: Applique } {
   const t = garanti(recoverableTraumas(c).find((x) => x.uid === uid), uid, 'membre à rééduquer');
   c.traumas = (c.traumas ?? []).filter((x) => x !== t);
   const hand = mainDuBras(t.location);

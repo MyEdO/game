@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { jeuDeLExpedition, lancer, objets, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';
 import { GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { auSiege } from '../hote/geste.testkit';
 import { decorDuLieu } from '../hote/rencontreEnScene';
 import type { PartieAuGroupe } from '../hote/partie';

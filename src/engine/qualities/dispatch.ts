@@ -21,7 +21,7 @@ import { critTableKeyFor } from '../../data/schemas/catalogue/criticals';
 import { groupeDeLArme, objetOuvre, qualityInstance, supportRunique } from '../../data/schemas/catalogue/objets';
 import type { QualityRef } from '../../data/schemas/grammaire/reference';
 import type { RaisonDuRefus } from '../journal';
-import type { GameOp, OpPassive } from '../ops';
+import type { GameOp, OpPassive } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { loadRegister, weaponLoaded } from '../weaponLoad';
 import { versionDeLInstance, type SizeCategory } from '../size';
 import { garanti } from '../../lib/garanti';

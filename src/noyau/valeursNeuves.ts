@@ -5,7 +5,7 @@
  * qu'elles lisent le moteur et le modèle du monde
  * (`terrainsElectifs`, `EFFECT_HANDLERS`) : tout hôte crée le même brouillon d'atelier.
  */
-import type { Formula } from '../engine/ops';
+import type { Formula } from '../engine/ops/formules';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { noeudTestNeuf, testANommer } from '../data/valeursNeuves';

@@ -3,7 +3,7 @@ import type { Combatant, EffectSource, Enfant } from '../../engine/types';
 import type { PorteurDeFiche } from '../../engine/statblock';
 import type { Pt } from '../monde/path';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { PlayerText } from '../../i18n/playerText';
 import type { Money } from '../../engine/money';
 import type { IdParticipantDeCampagne } from '../participantsDeCampagne';

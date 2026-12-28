@@ -1,7 +1,8 @@
 import { critiqueLu, critiquesDe } from '../engine/shipCritical.testkit';
 import { findFallTable, rangeesDeCritiqueDeCoque } from '../data/schemas/catalogue/shipCriticals';
 import { describe, it, expect } from 'vitest';
-import { applyOps, entreeSansObjet, type RaisonSansObjet } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { entreeSansObjet, type RaisonSansObjet } from '../engine/ops/sansObjet';
 import {
   campDuJet,
   entreeDeCompte,

@@ -10,7 +10,8 @@ import {
   psychBranchOps, sousPeur, isAfflictionActive, endEncounterPsych, type PsychAffliction,
 } from './psychology';
 import { entreeDeDonnee } from './journal';
-import { applyOps, opSansObjet } from './ops';
+import { applyOps } from './ops';
+import { opSansObjet } from './ops/sansObjet';
 import { opPsy } from './psych/opsPsy';
 import { ciblePsy } from './psych/ciblage';
 import type { Combatant } from './types';

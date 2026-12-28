@@ -301,7 +301,7 @@ ${tableFormes(CIBLE, PAR_CIBLE)}
 
 ${tableFormes(DUREE, PAR_DUREE)}
 
-\`value\`/\`n\`/\`meters\` sont des \`Formula\` (\`src/engine/ops.ts\`) : littéral \`number\`,
+\`value\`/\`n\`/\`meters\` sont des \`Formula\` (\`src/engine/ops/formules.ts\`) : littéral \`number\`,
 \`{charOf}\` (« (Force Mentale) ») ou \`{bonusOf}\` (« (Bonus de FM) »). L'affichage est dérivé
 par \`src/engine/spellRangeFormat.ts\`. Pour un sort neuf : écrire directement la forme structurée.
 

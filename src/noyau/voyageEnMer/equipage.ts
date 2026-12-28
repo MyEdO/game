@@ -5,7 +5,7 @@ import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel as refLabelDuCatalogue } from '../../data/schemas/catalogue/libelles';
 import type { StakeRef, VoyageStakeId } from '../../data';
-import type { PairedSense } from '../../engine/ops';
+import type { PairedSense } from '../../engine/ops/contexte';
 import { visibilityTestDRMods } from '../../engine/seaWeather';
 import { vapeursPercees } from '../../engine/perception';
 import { sommeDesModificateurs } from '../../engine/seaVoyage';

@@ -5,7 +5,8 @@
  * l.85 ; CRB 084 l.27, l.51 ; CRB 116 l.19
  */
 import { Combatant } from './types';
-import type { OpPassive, PassiveMod } from './ops';
+import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { PassiveMod } from './ops/passifs';
 import type { CodexTarget } from './ruleRefs';
 import { passifsDeLaFiche, resolveQualities } from './qualities/dispatch';
 import { isWearable } from './items/port';

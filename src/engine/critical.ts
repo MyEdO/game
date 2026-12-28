@@ -31,7 +31,8 @@ import { poserEnjeu, reecrireFlow, walkFlow, type Flow, type FlowTestNode } from
 import type * as criticalsDef from '../data/schemas/defs/combat/criticals';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
 import { auPlus } from './formule';
-import { type Formula, type GameOp } from './ops';
+import type { Formula } from './ops/formules';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { isStructure, isEngin, isInanimate } from './structures';
 import { isVehicle, type CoqueEnVoie } from './coque';
 import { etatAZeroTenu, tableDeLaCoque } from './shipBuild';

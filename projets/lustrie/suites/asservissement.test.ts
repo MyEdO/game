@@ -9,7 +9,7 @@ import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { pratiquer } from '../../../src/noyau/interlude.testkit';
 import { bourseOf } from '../../../src/engine/bourse';
 import { poserLesDes } from '../../../src/engine/desDesTests.testkit';
-import type { GameOp } from '../../../src/engine/ops';
+import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import type { Gravite } from '../../../src/data/schemas/grammaire/justice';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
 import { partie } from '../skeggi';

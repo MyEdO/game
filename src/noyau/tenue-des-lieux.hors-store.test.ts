@@ -14,7 +14,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { bibliothequeAvecLesFactions, factionDeTest, GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import type { FlowDeScene as Flow } from '../data/schemas/defs-scenes/effets';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
 import type { WorldMap } from './worldMap';
 import { tenantDe } from '../engine/factions';

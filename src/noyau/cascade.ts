@@ -420,7 +420,7 @@ export function rollTableStep(decl: CascadeTableDecl, rng: RNG, ctx?: TableStepC
 
 /**
  * LA LECTURE EN TABLE d'un dé déjà tombé (#1508) — le TOTAL sert de dé EFFECTIF au lookup (convention
- * de l'op `rollTable`, `engine/ops.ts`), `findTableEntry` (brique partagée) trouve la ligne, et
+ * de l'op `rollTable`, `engine/ops/durees.ts`), `findTableEntry` (brique partagée) trouve la ligne, et
  * l'issue porte son id stable + ses lignes. PURE.
  *
  * Une table absente est signalée par son `tableId`. `clamp` borne le dé effectif des tables qui le

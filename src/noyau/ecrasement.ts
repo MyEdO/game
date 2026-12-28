@@ -10,7 +10,7 @@ import type { Applique } from '../engine/faits';
 import { entreeDeDonnee } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import type { Flow } from '../engine/flowCore';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';

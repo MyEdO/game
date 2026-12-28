@@ -8,7 +8,7 @@
  */
 import type { CodexRow, CodexSection } from './registry';
 import { opRows } from './opRows';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { OptionDuLancement } from '../../engine/optionsDuLancement';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';

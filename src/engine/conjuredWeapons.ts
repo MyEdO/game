@@ -7,7 +7,7 @@
  * (= BFM…) et l'Atout Magique sont surchargés par le Sort.
  */
 import { type ActiveEffect, Combatant, ItemInstance, type EffectSource } from './types';
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import type { WeaponSpec } from './items/arme';
 import { recomputeLoadout, effetChangeLesArmes, ensureDefaultLoadout } from './items/armesDuPorteur';

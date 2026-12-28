@@ -1,5 +1,5 @@
 /**
- * #5676 — une op À CROCHET (`estNomDOpACrochet`, `engine/faitsDOp.ts`) n'est exprimable que dans un conteneur dont
+ * #5676 — une op À CROCHET (`estNomDOpACrochet`, `engine/famillesDOps.ts`) n'est exprimable que dans un conteneur dont
  * l'exécuteur la joue :
  *  - `delayed` (`opsDifferees`) : feuille de scène, sort, consommable, que `applyLeafOps` programme, et rangée d'une
  *    table du navire, que `appliquerAuNavire` programme ;

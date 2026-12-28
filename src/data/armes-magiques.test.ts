@@ -1,7 +1,7 @@
 /** Les tableaux d'armes et de munitions magiques et de l'histoire d'une arme, tirés sur l'objet en jeu. ADE II 04 l.189-287 */
 import { describe, expect, it } from 'vitest';
 import { effectTables, qualities } from './index';
-import { type GameOp } from '../engine/ops';
+import type { GameOp } from './schemas/grammaire/mecanique/typesDesOps';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

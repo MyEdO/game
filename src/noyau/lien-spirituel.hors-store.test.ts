@@ -9,7 +9,7 @@ import { dureeEnJours } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { choixProposes } from '../engine/naissanceDuFamilier';
-import type { SourceDExposition } from '../engine/ops';
+import type { SourceDExposition } from '../engine/ops/contexte';
 import { estNeeEnPersonnage, partageLaCorruption, type Possession } from '../engine/possession';
 import { refKey } from '../engine/careerSlots';
 import type { Combatant, EffectSource } from '../engine/types';

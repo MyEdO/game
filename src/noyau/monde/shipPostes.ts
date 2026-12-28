@@ -45,7 +45,7 @@ import { estAbsent, terrainDeCoque } from './terrain';
 import { casesTenues, corpsEnPlace, findFreeTile } from './combatGeometry';
 import { placeCombatant, placerLeCouple } from './spawn';
 import { provenanceDesNavires } from '../planDeNavire';
-import { estDansLEau, requiredTerrains } from '../../engine/ops';
+import { estDansLEau, requiredTerrains } from '../../engine/ops/passifs';
 import { campOf, effectivelyHostile } from '../../engine/relations';
 import type { BattleState } from '../etat';
 import type { CarteDeCases } from '../translationDeLaScene';

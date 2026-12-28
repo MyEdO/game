@@ -53,7 +53,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDeFait, faitDeChargement } from '../engine/faits';
 import { contenanceDuNavire } from '../engine/navalTraits';
 import { natureIllicite } from '../engine/contrebande';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { campOf } from '../engine/relations';
 import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../engine/journal';
 import { navireVise } from './navireOps';

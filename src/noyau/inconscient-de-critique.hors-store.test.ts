@@ -15,7 +15,7 @@ import { stacks, tickDeath, COND, poserLEtat, retirerLEtat } from '../engine/con
 import { suffocationTick } from '../engine/suffocation';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { testScene } from '../scenes/test-fixture';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

@@ -9,7 +9,7 @@ import { projeterLesEtats } from '../engine/conditions';
 import type { Flow } from '../engine/flowCore';
 import type { CastResult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { distanceEntre } from '../engine/grid';

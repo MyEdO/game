@@ -182,8 +182,10 @@ import { aUnePasseDuLanceur, evalCondition, spellFlowFor, spellOps, EMPTY_FLOW, 
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
 import { combatConditionCtx, projectileFrappe } from './flowEval';
 import { faitsDuLieu } from '../faitsDuLieu';
-import { applyOps, sansObjetDeLaRangee, gardeParFM, testAvantLHostilite, unTourDeMoins } from '../../engine/ops';
-import type { GameOp, OpsCtx, PerteHorsCoup, SortDeLIllusion } from '../../engine/ops';
+import { applyOps } from '../../engine/ops';
+import { sansObjetDeLaRangee } from '../../engine/ops/sansObjet';
+import { gardeParFM, testAvantLHostilite, unTourDeMoins, type OpsCtx, type PerteHorsCoup, type SortDeLIllusion } from '../../engine/ops/contexte';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { ramenerAuLanceur } from '../summonFlow';
 import { incomingDamageNullified } from '../../engine/mitigation';
 import { payerLaCharge, payerLUsage, runConsumable } from '../consumableFlow';

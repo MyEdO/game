@@ -18,8 +18,11 @@ import { evalCondition } from '../engine/flowCore';
 import { entreeDeConsequencePerdue, entreeDeSansObjet } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { critiquesEnVigueur, entreeDuCritiqueDeNavire } from '../engine/critiquesAuRegistre';
-import { estOpABord, poserLesDes } from '../engine/faitsDOp';
-import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
+import { estOpABord } from '../engine/famillesDOps';
+import { poserLesDes } from '../engine/faitsDOp';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
 import {
   appliquerCritiqueDeNavire, coupALaMontee, DE_DES_CRITIQUES_DE_COQUE, DE_DES_ECLATS, demandesDuCritique, lireCritiqueDeNavire, localisationApplicable,

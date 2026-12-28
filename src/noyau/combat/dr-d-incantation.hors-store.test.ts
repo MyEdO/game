@@ -9,7 +9,7 @@ import { catalogueDeTest, livreDe, type LivreDeTest } from '../../data/schemas/c
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { stacks } from '../../engine/conditions';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
-import type { PerSL } from '../../engine/ops';
+import type { PerSL } from '../../engine/ops/formules';
 import type { CastResult } from '../../engine/magic';
 import type { Combatant } from '../../engine/types';
 import { drFixe } from '../../engine/tests.testkit';

@@ -2,7 +2,7 @@ import type { HitLocation } from '../../engine/types';
 import type { Pt } from '../monde/path';
 import type { CapDePoussee } from '../reglagesDIncantation';
 import type { PoseDeZone } from '../monde/zones';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import type { CleDOption } from '../../engine/optionsDuLancement';
 import type { CastResult, CritChoice, MissileResult } from '../../engine/magic';

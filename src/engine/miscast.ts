@@ -25,7 +25,10 @@ import {
   type Catalogue,
 } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { dureeDuCtx, resolveFormula, type Formula, type GameOp, type OpsCtx } from './ops';
+import { dureeDuCtx, type OpsCtx } from './ops/contexte';
+import { resolveFormula } from './formule';
+import type { Formula } from './ops/formules';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { opDeContrecoupSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import {

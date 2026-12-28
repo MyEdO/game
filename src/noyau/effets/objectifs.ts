@@ -12,7 +12,7 @@ import { cibleDeRef } from '../../engine/psych/ciblage';
 import type { CiblePsy } from '../../engine/psych/ciblage';
 import type { Ambition } from '../../data/schemas/defs-scenes/narratif';
 import type { Combatant } from '../../engine/types';
-import type { OpDesAmbitions } from '../../engine/faitsDOp';
+import type { OpDesAmbitions } from '../../engine/famillesDOps';
 import { valeurSansTirage } from '../../engine/formule';
 import { entreeDeFait } from '../../engine/faits';
 import { catalogueDu } from '../../engine/catalogueDu';

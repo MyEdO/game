@@ -16,7 +16,7 @@ const user = (over: Partial<Combatant> = {}): Combatant =>
     wounds: blessuresDeBase(20, 5), conditions: [], activeEffects: [], ...over,
   })) as unknown as Combatant;
 
-const doFlow = (ops: import('./ops').GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', ops } });
+const doFlow = (ops: import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', ops } });
 
 const source = { book: 'livre-de-base', page: 307 } as const;
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];

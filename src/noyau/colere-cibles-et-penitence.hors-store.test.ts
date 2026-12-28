@@ -134,7 +134,7 @@ describe('Colère des dieux — 41-45 sous la divinité de la Prière (#4574, #6
     return { aTerre: hasCondition(heros(allie.id), 'a-terre'), dieu: ban?.deityBan, jours };
   }
 
-  /** MUTATION : `deityBan` ignore `ctx.divinite` (`applyOps`, `engine/ops.ts`) ; `avecLaBenediction` ne pose pas `dieu`
+  /** MUTATION : `deityBan` ignore `ctx.divinite` (`applyOps`, `engine/ops/esprit.ts`) ; `avecLaBenediction` ne pose pas `dieu`
    *  (`engine/croissances.ts`). */
   it('S3d : la Bénédiction du Monument priée sans culte, Colère 41 : la cible tombe À Terre, bannie par la divinité du Monument (Lustria 86 l.82)', () => {
     const [soldat] = groupeDeScenario(idsDeTest, 'soldat');

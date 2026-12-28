@@ -39,7 +39,7 @@ function rendu() {
     'affichée n\'est PAS sous-évaluée par ce trou aujourd\'hui ; seul le détail « Reste à mécaniser » de ces 5 lignes ' +
     'est incomplet. Troisième angle mort : la mesure est STRUCTURELLE ' +
     '(le `Flow` authoré existe), pas une preuve d\'exécution — une op comptée « mécanique » ici peut rester ' +
-    '« inerte au switch » d\'`applyOps` (cf. `docs/vocabulaire-mecanique.md`).',
+    '« lue » par un collecteur, sans joueur au moteur (cf. `docs/vocabulaire-mecanique.md`).',
     '',
   ];
 

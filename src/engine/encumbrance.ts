@@ -5,7 +5,7 @@ import { conditionGating, regleDeLaPose } from './conditions';
 import { piedsIndisponibles } from './jambes';
 import { passifsRecus } from './suspension';
 import { echelleDeMouvement, passiveMods, passiveMoveMod, prosthesisMoveRestore } from './trauma';
-import { offTerrainMoveCap } from './ops';
+import { offTerrainMoveCap } from './ops/passifs';
 import { flyMeters } from './traits/dispatch';
 import { malusAuPlancher } from './characteristics';
 import type { EntreeDe } from '../data/schemas/datasets';

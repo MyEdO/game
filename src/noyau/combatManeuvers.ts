@@ -201,7 +201,10 @@ import { detourneDe, engagesDe, isEngagedWith, longerThanShort, markAttacked } f
 import { estUnAnimal } from '../engine/healing';
 import { areGrappling, cleDeLaPriseResolue, membreDeLaPrise, voieDEmpoignade } from '../engine/grapple';
 import { acheterUneAttaque, attaquePayable, campSpend, spendableAdvantage } from './combat/advantagePool';
-import { amortiDuPremierCoup, estUnDegat, opSansObjet, vientDeMagie, type GameOp, type OpsCtx } from '../engine/ops';
+import { amortiDuPremierCoup, vientDeMagie } from '../engine/ops/passifs';
+import { estUnDegat, opSansObjet } from '../engine/ops/sansObjet';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../engine/ops/contexte';
 import {
   evalCondition,
   flowHasFreeAttack,

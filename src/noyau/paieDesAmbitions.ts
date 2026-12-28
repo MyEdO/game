@@ -12,7 +12,7 @@ import {
   flowFromEffects,
 } from '../engine/flowCore';
 import { ouiOuNon } from './noeudDeChoix';
-import { estOpDePx } from '../engine/faitsDOp';
+import { estOpDePx } from '../engine/famillesDOps';
 import { catalogueDu } from '../engine/catalogueDu';
 import { finDEffet, removeActiveEffects } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
@@ -20,7 +20,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { pxDuBareme } from '../engine/modeleDeProgression';
 import { nomDe } from '../engine/nom';
 import { estPersonnageJoueur } from '../engine/relations';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { optionsContreUnDestin } from '../engine/optionsDeCreation';
 import { varierLaReserve } from '../engine/talentEffects';
 import type { Combatant } from '../engine/types';

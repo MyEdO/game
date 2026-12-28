@@ -30,7 +30,8 @@ import {
 import { suspendSource } from './suspension';
 import { qualitesQuiServent } from './pieceDArmure';
 import { valeurSansTirage } from './formule';
-import type { OpPassive, OpsCtx } from './ops';
+import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import { perdreLaBase } from './perteDeBase';
 import { fateSaveOrDie } from './fortune';
 import { chuteSansCritique, deDePrivation, degatsDePrivation, penaliteDEchec } from './passifsDePrivation';

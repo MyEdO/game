@@ -11,7 +11,7 @@ import { setEngaged } from '../engine/engagement';
 import { combatTestPenalty } from '../engine/conditions';
 import { effetAgit } from '../engine/suspension';
 import type { Combatant } from '../engine/types';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { combatConditionCtx } from './combat/flowEval';
 import { surnombreSubi } from './combat/surnombre';

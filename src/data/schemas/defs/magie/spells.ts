@@ -3,7 +3,7 @@ import { nommerChamps, variante } from '../../grammaire/meta';
 /**
  * Schéma de `spells.json`, d'où dérivent `SpellData` (`src/data/index.ts`), `SpellRange`/`SpellTarget`
  * (`src/engine/spellRange.ts`) et `SpellDuration` (`src/engine/spellDuration.ts`) ; ses formules sont
- * `Formula` (`src/engine/ops.ts`).
+ * `Formula` (`src/engine/ops/formules.ts`).
  * `effects` (`Flow<EffectOp>`) : MÊME algèbre que talents/etats (`engine/flowCore.ts`), PROMUE dans
  * `grammaire/mecanique/opsRecursives.ts` (famille `mecaniqueDe`, `conditionSurLaVue`) et `grammaire/valeurs/formules.ts` (`formulaSchema`).
  */

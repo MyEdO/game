@@ -1353,7 +1353,7 @@ Les chapitres suivants contiennent essentiellement des **listes de prix** sans r
 | `LDB 61 l.43-43` | `src/engine/encumbrance.ts` : commentaires | Mouvement immédiat ; Fatigue = échelle voyage (fin de journée) |
 | `LDB 62 l.28` | `src/engine/items/mainsNues.ts` : `unarmedWeapon` | Mains nues : +BF+0, Personnelle, Inoffensive |
 | `LDB 63 l.18-21` | `src/engine/items/usure.ts` : `damageArmour` | PA nette = PA − dégâts pris ; endommagement armure |
-| `LDB 72 l.20` | `src/engine/ops.ts` : `opSansObjet` (`preventInfection`) | Cataplasme de guérison : ne panse qu'une Blessure Critique de la rencontre |
+| `LDB 72 l.20` | `src/engine/ops/sansObjet.ts` : `opSansObjet` (`preventInfection`) | Cataplasme de guérison : ne panse qu'une Blessure Critique de la rencontre |
 | `LDB 72 l.22` | `src/data/trappings.json` (`faxtoryll`, `dose`) ; `src/engine/consumables.ts` : `doseDejaPrise` | Faxtoryll : une dose par Blessure Critique subie |
 | `LDB 72 l.24` | `src/data/trappings.json` (`potion-de-guerison`) ; `src/noyau/consumableFlow.ts` : `refusDeConsommer` | Potion de guérison : Bonus d'Endurance de Blessures au-delà de 0 Blessure, refusée sans effet, une dose par rencontre |
 | `LDB 72 l.26` | `src/data/trappings.json` (`potion-de-vitalite`) | Potion de vitalité : retire tout *Exténué* |

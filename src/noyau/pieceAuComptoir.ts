@@ -11,7 +11,7 @@ import { issueDeTest } from '../engine/issueDeTest';
 import type { RaisonDuRefus } from '../engine/journal';
 import { fromBrass, type Money } from '../engine/money';
 import { genreDArtefactDe, saitForger } from '../engine/qualities/craftEconomy';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { cibleDe, ECHEC_SANS_JET, jetsDesCentDes } from '../engine/tests';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';

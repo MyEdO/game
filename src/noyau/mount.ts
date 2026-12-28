@@ -66,7 +66,7 @@ import {
 } from './monde/path';
 import type { BattleState, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
-import { unTourDeMoins, type OpsCtx } from '../engine/ops';
+import { unTourDeMoins, type OpsCtx } from '../engine/ops/contexte';
 import { corpsDuCouple, inBattleId, possessionEnJeu, tientLeTour } from './monde/combatants';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../engine/grid';
 import { distanceDeCourse, METRES_PAR_POINT } from '../engine/movement';

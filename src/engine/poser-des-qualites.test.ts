@@ -4,7 +4,9 @@
  * ADE II 04 l.118-133, l.150-183 ; LDB 60 l.26
  */
 import { describe, expect, it } from 'vitest';
-import { applyOps, gelerOpsCtx, type GameOp } from './ops';
+import { applyOps } from './ops';
+import { gelerOpsCtx } from './ops/contexte';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { desEnSuite } from './dice.testkit';
 import { faitsDe } from './faits';

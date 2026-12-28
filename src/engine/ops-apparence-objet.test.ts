@@ -7,7 +7,8 @@ import { combattantDeTest } from './combattantDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { cataloguesDApparenceDObjetDeTest } from './items-apparences-sous-catalogue.testkit';
 import { apparencesCandidates } from './items/apparence';
-import { applyOps, type GameOp } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 describe('naissance d’un objet sous le catalogue reçu', () => {
   const { a, b, attendu, candidats, refus, objet: OBJET, variante: VARIANTE, racine, racineEtrangere } =

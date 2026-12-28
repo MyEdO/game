@@ -62,18 +62,13 @@ import { garanti } from '../../lib/garanti';
 import { maxBy } from '../../engine/pick';
 import { overcastSourceOf } from '../../engine/overcast';
 import { modulationDeLaFiche } from '../../engine/apportsDeLaFiche';
-import {
-  formulaExpectation,
-  opSansObjet,
-  type Formula,
-  type GameOp,
-  type PerSL,
-  type OpPassive,
-  type OpsCtx,
-  demandesDeDes,
-  applyOps,
-  vientDeMagie,
-} from '../../engine/ops';
+import { formulaExpectation, type Formula, type PerSL } from '../../engine/ops/formules';
+import { opSansObjet } from '../../engine/ops/sansObjet';
+import type { GameOp, OpPassive } from '../../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../../engine/ops/contexte';
+import { demandesDeDes } from '../../engine/faitsDOp';
+import { applyOps } from '../../engine/ops';
+import { vientDeMagie } from '../../engine/ops/passifs';
 import {
   caracDuCombattant,
   quantiteParDR,
@@ -474,7 +469,7 @@ export type SpellPlacement =
   | { kind: 'unit'; subject: Combatant } & SuitesDeLaTouche
   | { kind: 'area'; covered: Combatant[] };
 
-/** PA « corps » statiques de la cible (≥0) — calque la mitigation de l'op `wounds` (ops.ts). */
+/** PA « corps » statiques de la cible (≥0) — calque la mitigation de l'op `wounds` (ops/blessures.ts). */
 const bodyPA = (target: Combatant, cat: Catalogue): number => Math.max(0, armourPhysiqueAt(target, 'corps', cat));
 /** PA du corps qui restent à la cible sous un coup qui en ignore `bypass`. */
 const mitigationDuCorps = (target: Combatant, bypass: ArmourBypass | undefined, cat: Catalogue): number =>
@@ -523,7 +518,7 @@ function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null,
     let dmg = finite(formulaExpectation(op.amount, caster, cat, target ?? GENERIC_DUMMY(cat), indice, stacks), 0) + slBonus(drs, op.parDR);
     // LDB 46 l.101
     if (op.projectile) return sort ? frappeDuProjectile(caster, target, sortDuProjectile(sort, op, dmg), cat, drs) : 0;
-    // `wounds` d'`applyOps` (`engine/ops.ts`) IGNORE BE+PA par DÉFAUT — on ne déduit que si explicitement `false`.
+    // `wounds` d'`applyOps` (`engine/ops/blessures.ts`) IGNORE BE+PA par DÉFAUT — on ne déduit que si explicitement `false`.
     if (target) dmg -= (op.ignoreTB === false ? finite(bonus(effectiveChar(target, 'endurance', cat)), 0) : 0) + (op.ignoreAP === false || op.bypassArmour ? mitigationDuCorps(target, op.bypassArmour, cat) : 0);
     return Math.max(op.min ?? 0, dmg);
   }

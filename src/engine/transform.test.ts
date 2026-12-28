@@ -1,6 +1,8 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyOps, opSansObjet, type GameOp } from './ops';
+import { applyOps } from './ops';
+import { opSansObjet } from './ops/sansObjet';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { effectiveChar } from './characteristics';
 import { effectiveMovement } from './encumbrance';
 import { endOfRound } from './conditions';

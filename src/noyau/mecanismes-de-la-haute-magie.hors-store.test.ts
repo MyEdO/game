@@ -9,7 +9,8 @@ import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combatta
 import { stacks } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import type { Banc } from './banc.testkit';

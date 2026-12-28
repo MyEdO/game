@@ -6,7 +6,7 @@ import { effectiveChar } from '../engine/characteristics';
 import { CHAR_KEYS } from '../engine/types';
 import { entreeDeDonnee, type EntreeDuJournal, type FaitDeCible } from '../engine/journal';
 import type { CodexTarget } from '../engine/ruleRefs';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { cleDeLaCible } from '../engine/cibleDesignee';
 import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';

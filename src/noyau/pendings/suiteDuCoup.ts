@@ -1,7 +1,7 @@
 import type { HitLocation, Weapon } from '../../engine/types';
 import type { JetPourToucher } from '../../engine/items/armure';
 import type { Dir8 } from '../../geometry/dir8';
-import type { OpsCtx } from '../../engine/ops';
+import type { OpsCtx } from '../../engine/ops/contexte';
 import type { AttackResult } from '../../engine/combat';
 import type { ManoeuvreComposee } from '../../engine/creatureAttacks';
 import type { OrigineCritique } from '../../engine/critical';

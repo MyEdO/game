@@ -11,7 +11,7 @@ import { MODELES_DE_PROGRESSION, POSTES_DE_RECOMPENSE } from '../engine/modeleDe
 import { mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { REGIMES_DU_MONDE } from '../data/schemas/grammaire/mecanique/regimes';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import type { Formula } from '../engine/ops';
+import type { Formula } from '../engine/ops/formules';
 import type { Combatant } from '../engine/types';
 
 let banc: Banc;

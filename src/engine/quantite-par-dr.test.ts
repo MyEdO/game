@@ -4,7 +4,8 @@ import { humanizeOp } from '../noyau/codex/humanize';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { quantiteParDR } from './formule';
 import { idsDeTest } from './idsDeTest.testkit';
-import { applyOps, type GameOp } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { effectiveTalents } from './talentsPossedes';
 
 const LANCEUR = combattantDeTest({ id: 'l', characteristics: { 'force-mentale': 40 } });

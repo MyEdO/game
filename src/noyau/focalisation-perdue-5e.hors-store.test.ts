@@ -20,7 +20,7 @@ import { emptyScene } from './monde/scene';
 import type { BattleState } from './etat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { applyOps } from '../engine/ops';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { ouvrirChute } from './effets/ops';

@@ -14,7 +14,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findVehicleById } from '../data';
 import { effectiveChar } from '../engine/characteristics';
 import type { WorldMap } from './worldMap';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { ItemInstance } from '../engine/types';
 import { redigerLEntree } from '../hote/journal';
 import { entreeDeGeste } from '../engine/journal';

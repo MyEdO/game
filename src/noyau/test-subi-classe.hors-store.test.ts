@@ -41,8 +41,9 @@ import { resolveCritique } from '../engine/critical';
 import { valeurAuxDes } from '../engine/formule';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { estOpDeLaBourseDuGroupe, estOpDePretDeTalent } from '../engine/faitsDOp';
-import { estOpDIntermede, type GameOp, type OpsCtx } from '../engine/ops';
+import { estOpDeLaBourseDuGroupe, estOpDePretDeTalent, estOpDIntermede } from '../engine/famillesDOps';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../engine/ops/contexte';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import {
   EMPTY_FLOW,

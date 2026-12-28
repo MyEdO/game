@@ -4,7 +4,7 @@
  * Les métadonnées de résolution (durée, ZdE, opposition, téléportation…) vivent dans `SpellData`
  * (spells.json) : `spellSupport` en reçoit les champs sous forme de shape partielle (duck typing).
  */
-import { GameOp } from './ops';
+import { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { spellEffectOps } from './flowCore';
 import { isMagicMissile } from './magic';
 import type { SpellData } from '../data';

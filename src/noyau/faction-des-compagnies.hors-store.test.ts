@@ -26,7 +26,7 @@ import { groupesDe } from '../engine/groups';
 import { brancherLeCatalogue } from '../engine/policy';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
 import type { WorldMap } from './worldMap';
 import type { IdDeCompagnie } from './designations';

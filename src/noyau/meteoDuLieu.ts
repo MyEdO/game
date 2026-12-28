@@ -18,7 +18,7 @@ import type { CirconstancesDeLaMagie } from '../engine/magieDesObjets';
 import { axesImposes, meteoDeMer, windForces, type SeaWeather } from '../engine/seaWeather';
 import { meteosActives, type MeteoImposeeDuNavire } from '../engine/seaVoyage';
 import { resoudreLeChoixDOp, type ChoixDOp } from '../engine/opAChoix';
-import type { OpsCtx } from '../engine/ops';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { nomDeSource } from '../engine/faits';
 import type { AxeDuCiel } from '../data/schemas/grammaire/valeurs/meteo';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';

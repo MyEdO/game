@@ -7,7 +7,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyCast } from './combat/enchainement';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findSpellById } from '../data';
-import { charDRBonusOf } from '../engine/ops';
+import { charDRBonusOf } from '../engine/ops/passifs';
 import type { CastResult } from '../engine/magic';
 import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';

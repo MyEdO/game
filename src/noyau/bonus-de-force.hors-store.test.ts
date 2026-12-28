@@ -18,7 +18,7 @@ import { freeAttackWeapon, resolveMelee } from '../engine/combat';
 import { creatureAttacks } from '../engine/creatureAttacks';
 import { weaponsFromTraits } from '../engine/creatureEquip';
 import { effectiveMaxWounds, forceDuPorteur } from '../engine/characteristics';
-import { formulaExpectation } from '../engine/ops';
+import { formulaExpectation } from '../engine/ops/formules';
 import { indiceSurLeProfil, valeurSansTirage } from '../engine/formule';
 import { findTavernGameById } from '../engine/tavernGame';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';

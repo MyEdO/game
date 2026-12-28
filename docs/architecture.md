@@ -444,15 +444,15 @@ src/engine/                 Règles WFRP4, PUR + testé, sans hôte (mur `murs/s
   ops.ts                      **`GameOp` = LA langue UNIQUE de tout EFFET mécanique** (soin, retrait/pose
                               d'État, octroi de trait/talent/arme, dégâts, modificateurs, corruption…),
                               exécutée par `applyOps(target, ops, ctx)` et éditée au Compendium Godot.
+                              Un joueur par op, rangé par famille sous `ops/`.
                               AVANT de modéliser un effet en type/champ ad hoc → l'exprimer en `GameOp[]`.
                               Consommée par : sorts, Imparfaites (miscast), mutations, traits, qualités
                               (`passive`), effets déclenchés (`Flow`/`Trigger`), CONSOMMABLES. Jalon 2.6 :
                               PerSL (échelle par DR), onlyGroups, grantTrait/grantTalent/augmentWeapon/…
                               CATALOGUE GÉNÉRÉ des ops (+ `Condition`/`Flow` de flowCore.ts,
                               `EffectTrigger` de son schéma) : `docs/vocabulaire-mecanique.md` (`npm run docs:vocabulaire`)
-                              — index par CONCEPT en français, résolution mesurée (« exécutée » /
-                              « inerte au switch » / « hors switch » : les deux dernières = impur résolu
-                              par le noyau, ou passif lu par un collecteur — jamais « inutilisable »),
+                              — index par CONCEPT en français, qui résout l'op (« jouée » par le moteur, « au noyau »,
+                              « lue » par le collecteur d'un passif),
                               usages réels en donnée. À CONSULTER avant de conclure à un manque du moteur.
   spellspec.ts                spellSupport : classification mécanique/partiel/narratif d'un sort depuis
                               SpellData (duck typing — l'interface SpellSpec, le registre spellspecs/ et

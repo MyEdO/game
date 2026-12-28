@@ -13,7 +13,7 @@ import { effectiveMovement, mouvementDeVol } from '../engine/encumbrance';
 import type { Flow } from '../engine/flowCore';
 import type { CastResult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { peutTenter, refusNePeutTenter, skillBaseValue } from '../engine/skills';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import { drFixe } from '../engine/tests.testkit';

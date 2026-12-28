@@ -21,7 +21,7 @@ import { mouvementDeLAttelage } from '../engine/mountTravel';
 import type { Possession } from '../engine/possession';
 import { casesDansLaPortee, distanceEntre } from '../engine/grid';
 import { etatDeLaJauge, jaugeDuCatalogue } from '../engine/jauges';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { rangeesDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import { campOf } from '../engine/relations';
 import { isInanimate } from '../engine/structures';

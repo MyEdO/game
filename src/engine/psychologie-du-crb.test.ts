@@ -23,7 +23,8 @@ import {
   sourceInterlocuteur,
 } from './psychology';
 import { modificateursSociauxPsy, testSocialInterdit } from './skills';
-import { applyOps, incomingAttackLines } from './ops';
+import { applyOps } from './ops';
+import { incomingAttackLines } from './ops/passifs';
 import { elanApresGain, elanDe } from './elan';
 import { elanFixe } from './elan.testkit';
 import { psychDRAdjust } from './combat';

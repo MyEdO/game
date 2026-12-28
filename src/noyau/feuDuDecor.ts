@@ -3,7 +3,7 @@
  * (`poserLesFeux`), que lit sa lumière (`placerLesLumieres`, `monde/vision.ts`). Et ceux que l'on porte (`portes`) : une flamme nue
  * (op `light`, `feu`) brûle tant qu'on la tient ou la porte (`isHeld`, `combatantLights`), éteinte elle se range.
  */
-import type { OpsCtx } from '../engine/ops';
+import { type OpsCtx, durationFromCtx } from '../engine/ops/contexte';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import type { Get, Set } from './flowTypes';
@@ -25,7 +25,6 @@ import { EXPOSURE_LADDER, type ExposureLevel } from '../engine/corruption';
 import { usagesDe } from '../engine/consumables';
 import { flowPorteUneOp, walkFlow, type Flow } from '../engine/flowCore';
 import { qualitesDeLObjet } from '../engine/qualities/dispatch';
-import { durationFromCtx } from '../engine/ops';
 import { entreeDeFait, nomDeSource } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';

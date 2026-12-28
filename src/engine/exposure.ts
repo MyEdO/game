@@ -18,7 +18,8 @@ import { fateSaveOrDie } from './fortune';
 import { bonusDe } from './characteristics';
 import { entreeDeFait, faitDeMartyr, type Applique } from './faits';
 import { campOf } from './relations';
-import { applyActiveEffect, type OpsCtx } from './ops';
+import { applyActiveEffect } from './effetsActifs';
+import type { OpsCtx } from './ops/contexte';
 import { hasCapability, itemCapability } from './capabilities';
 import { garanti } from '../lib/garanti';
 import {

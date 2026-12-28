@@ -13,7 +13,7 @@ import { statusMeets } from './social';
 import type { Status } from './money';
 import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 /** Un établissement d'un lieu, tel qu'une lecture de croissance le compte : son id, sa sorte, son niveau atteint et le
  *  ravitaillement qu'il apporte en plus de son niveau (`ravitaillementEnPlus`), son dieu, ses marques et ses membres.

@@ -86,7 +86,7 @@ const dr = (c: Combatant, kind: CastTestKind, sort = SORT_A, cat = CAT) => (['to
   lignesDuTestDeMagie(c, kind, part, { spell: sort, env: {} }, cat).filter((l) => l.ref?.id === ROBE || l.ref?.id === BATON).map((l) => l.dr));
 
 describe('le DR d’une robe selon son Domaine (VDM 12 l.11, l.23)', () => {
-  /** MUTATION : la garde du Domaine de `skillDRBonusLines` (`ops.ts`) retirée — le bonus de la robe étrangère reparaît, rouge. */
+  /** MUTATION : la garde du Domaine de `skillDRBonusLines` (`ops/passifs.ts`) retirée — le bonus de la robe étrangère reparaît, rouge. */
   it('la robe de son Domaine donne son bonus à la seule Focalisation', () => {
     const c = sorcier('s', [A], [robe(A)]);
     expect([dr(c, 'focalisation'), dr(c, 'incantation'), dr(c, 'dissipation')]).toEqual([[[], [2]], [[], []], [[], []]]);

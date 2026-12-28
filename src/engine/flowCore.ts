@@ -33,7 +33,7 @@ import {
 import type { z } from 'zod';
 import type { ArbreDeFlow, FormesDeFlow, NoeudsCommuns } from '../data/schemas/grammaire/mecanique/fabrique';
 import type { CoutDuChoix } from '../data/schemas/grammaire/mecanique/valeursDOp';
-import type { EffetDeclencheMoteur } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { EffetDeclencheMoteur, GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { EcartDeStatut, Condition, partyWhoSchema } from '../data/schemas/grammaire/mecanique/conditions';
 import type {
   JetDecidable,
@@ -67,11 +67,12 @@ import { classesDeCarriere, groupMatch } from './groups';
 import { estOpAChoix } from './opAChoix';
 import { presenceDuGuet } from './effectifs';
 import { cibleDeRef } from './psych/ciblage';
-import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
+import { estNomDAttaqueGratuite, estNomDOpACrochet } from './famillesDOps';
+import { opDemandeUnDe } from './faitsDOp';
 import { drLu, estAuDR, valeurNonLiee, type DrsDuCtx } from './formule';
 import { trouveDans } from './milieux';
 import { t } from '../i18n';
-import type { Formula, GameOp } from './ops';
+import type { Formula } from './ops/formules';
 import type { IssueDeTest } from './issueDeTest';
 import type { CibleEnVue } from './psychology';
 import type { GroupeEnRoute, SaisonDeMeteo } from './travelStages';
@@ -1450,7 +1451,7 @@ export function flowPorteUneOp<E = EffectOp>(flow: Flow<E>, pred: (o: GameOp) =>
   }
 }
 
-/** Le Flow porte-t-il une op À CROCHET (`estNomDOpACrochet`, `engine/faitsDOp.ts`) ? Si oui, son exécution ne passe
+/** Le Flow porte-t-il une op À CROCHET (`estNomDOpACrochet`, `engine/famillesDOps.ts`) ? Si oui, son exécution ne passe
  *  jamais par `runPureFlowLines`, qui l'avalerait : seul le walker de combat (`runCombatFlow` → `applyLeafOps`) a les
  *  crochets, rangées d'une table écrite sur place comprises (`joueUneOpACrochet`). Une famille n'admet ces ops qu'au
  *  régime de leur classe (`data/schemas/grammaire/mecanique/typesDesOps.ts`) ; `sauf` : celles que l'émetteur joue. #5676 */
@@ -1814,7 +1815,7 @@ const estUneQuantite = (v: object): v is Extract<Flow, { kind: 'quantite' }> => 
 /** Le corps d'un nœud `repeter`, qui tire ses valeurs liées à chaque passage (`passagesDuFlow`) ; `undefined` ailleurs. */
 const corpsRepete = (o: unknown): unknown => (isFlowNode(o) && o.kind === 'repeter' ? o.faire : undefined);
 
-/** Les valeurs LIÉES d'un Flow (`TermeLie`, `engine/ops.ts`) : leurs définitions `{tire, de}` par nom, et les
+/** Les valeurs LIÉES d'un Flow (`TermeLie`, `engine/ops/formules.ts`) : leurs définitions `{tire, de}` par nom, et les
  *  noms relus `{tire}` sans définition ; un nœud `quantite` définit son nom dans son `puis`, lié quand le Flow l'atteint. Une
  *  définition en double lève ; celles du corps d'un `repeter` sont à ses passages. PUR. */
 export function tiragesDuFlow(flow: unknown): { definitions: Map<string, Formula>; nonLies: string[] } {

@@ -10,7 +10,8 @@ import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Condition } from '../../engine/flowCore';
-import type { GameOp, Formula } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
+import type { Formula } from '../../engine/ops/formules';
 import { libelleDeDifficulte } from '../../engine/types';
 
 const AUCUN_ETAT: readonly EtatDeclare[] = [];

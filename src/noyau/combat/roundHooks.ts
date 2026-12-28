@@ -37,7 +37,7 @@ import {
   removeActiveEffects,
   suffoquerDesLaPose,
 } from '../../engine/conditions';
-import type { OpsCtx } from '../../engine/ops';
+import type { OpsCtx } from '../../engine/ops/contexte';
 import { findTableEntry } from '../../engine/tables';
 import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/trauma';
 import { clearPsychOf, refreshAllDefendedPsych } from '../../engine/psychology';

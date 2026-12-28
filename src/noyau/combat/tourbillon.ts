@@ -13,7 +13,7 @@ import { findWhirlpool, type WhirlpoolDef } from '../../engine/seaPerils';
 import { ECHEC_SANS_JET, estJete, extendedTestStep, isDoubleRoll } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { refusPersonneNePeutTenter } from '../../engine/skills';
-import { durationFromCtx, type OpsCtx } from '../../engine/ops';
+import { durationFromCtx, type OpsCtx } from '../../engine/ops/contexte';
 import { entreeDeRefus, entreeDeSansObjet } from '../../engine/journal';
 import { entreeDeFait, nomDeSource, sourceDuLot } from '../../engine/faits';
 import { campOf } from '../../engine/relations';

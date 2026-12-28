@@ -16,7 +16,7 @@ import { jeuBranche } from './branchement';
 import { effectifDeLaCompagnie } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import { initialNet } from './etat';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { t } from '../i18n';
 import type { TemperamentsAuCroisement } from './croisement';
 import { OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';

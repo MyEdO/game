@@ -5,7 +5,7 @@ import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { partieJoueurA, recruterUnPretire, verifierLaPartieJoueur, verifierLeVoyage } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { flowFromEffects } from '../../../src/noyau/index';
-import type { GameOp } from '../../../src/engine/ops';
+import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
 import { newDraft, withCareer, withSpecies } from '../../../src/noyau/creation/brouillon';
 import { brouillonAuxJets } from '../../../src/noyau/creation/remplir.testkit';

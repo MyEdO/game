@@ -12,7 +12,8 @@
  */
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Combatant } from '../../engine/types';
-import { applyOps, type OpsCtx } from '../../engine/ops';
+import { applyOps } from '../../engine/ops';
+import type { OpsCtx } from '../../engine/ops/contexte';
 
 /** Le lot des Dégâts d'une coque : sa source, et `sansDeduction` quand ni BE ni PA ne s'en déduisent. */
 export type LotDeCoque = Pick<OpsCtx, 'label' | 'source'> & { sansDeduction?: true };

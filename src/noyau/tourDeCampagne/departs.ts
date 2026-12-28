@@ -2,7 +2,7 @@ import type { Get, Set } from '../flowTypes';
 import type { IdDeCompagnie, IdDeProfil } from '../designations';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { RaisonDuRefus } from '../../engine/journal';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import { refusDuProfil } from '../profilsDeCompagnie';
 import type { ProfilsDeCompagnie } from '../profilsDeCompagnie';

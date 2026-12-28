@@ -4,7 +4,7 @@
  */
 import { multiplicateurDAuditoire } from '../engine/combatFeatures/dispatch';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { niveauDuTalent } from '../engine/talentsPossedes';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Combatant } from '../engine/types';

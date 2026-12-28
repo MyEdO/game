@@ -16,7 +16,7 @@ import type { DrsDuCtx } from '../../engine/formule';
 import { evalCondition, spellOps, flowHasImpureOp, reecrireFlow, reecrireLesOps, EMPTY_FLOW } from '../../engine/flowCore';
 import type { Duration } from '../../engine/duration';
 import { combatConditionCtx } from './flowEval';
-import type { GameOp, OpPassive } from '../../engine/ops';
+import type { GameOp, OpPassive } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { domaineDuLancement } from '../../engine/grimoire';
 import { isStructure } from '../../engine/structures';
 import { acteursEnJeu } from '../monde/combatants';

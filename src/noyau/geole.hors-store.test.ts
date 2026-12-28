@@ -28,7 +28,7 @@ import { rangeeEnGeole } from './verdictsDInterlude/tirage';
 import { premierTour } from './tourDeCampagne/reglage';
 import { A, B, C, CONQUERANTS, REGLAGE, carte } from './tourDeCampagne.testkit';
 import { DIFFICULTES, type Difficulty } from '../engine/types';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { WorldMap } from './worldMap';
 import { testOuvert } from './testDeScene.testkit';
 import { jouerLeRound, poserAuRound, testEtendu } from './testEtendu.testkit';

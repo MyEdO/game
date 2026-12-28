@@ -11,12 +11,8 @@
 import { type Combatant } from '../../engine/types';
 import { buildActorView } from '../../engine/actorView';
 import { catalogueDu } from '../../engine/catalogueDu';
-import {
-  type ContexteDOps,
-  type OpsCtx,
-  durationFromCtx,
-  applyOps,
-} from '../../engine/ops';
+import { type ContexteDOps, type OpsCtx, durationFromCtx } from '../../engine/ops/contexte';
+import { applyOps } from '../../engine/ops';
 import type { EntreeDuJournal } from '../../engine/journal';
 import {
   evalCondition,

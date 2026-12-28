@@ -3,7 +3,7 @@ import type { RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import type { DureeEnJours } from '../../data/schemas/grammaire/valeurs/durees';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { ButDeCampagne } from '../../engine/journal';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { EtatDEtape } from '../voyageursDuTrajet';
 import type { TravelMode } from '../../engine/travel';

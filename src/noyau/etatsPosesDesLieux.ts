@@ -9,7 +9,7 @@ import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { etatPoseAuLieuSchema, LIBELLES_DES_ETATS_POSES, type EtatPoseAuLieu } from '../data/schemas/grammaire/valeurs/enums';
 import { MINUTES_PER_DAY, minutesDeCalendrier } from '../engine/clock';
 import { entreeDeRefus } from '../engine/journal';
-import type { OpsCtx } from '../engine/ops';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { finDeSaison } from '../engine/travelStages';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';

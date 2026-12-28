@@ -17,8 +17,8 @@ import {
   reecrireFlow,
   reecrireLesOps,
 } from './flowCore';
-import type { Formula, GameOp } from './ops';
-import { type OpPassive } from './ops';
+import type { Formula } from './ops/formules';
+import type { GameOp, OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { ficheDObjetPorte } from './items/naissance';
 import { isRation, unitesDeLObjet } from './items/inventaire';
 import { isWearable } from './items/port';

@@ -5,8 +5,8 @@
  * qui ne déclare pas `failExtenue` n'épuise personne, sans branche de contexte.
  */
 import { applyTravelActivityResult, type ActivityDef, type TravelActivityResult, type TravelActivitySpec } from '../engine/activities';
-import type { GameOp } from '../engine/ops';
-import { type OpsCtx } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { dayIndex } from '../engine/clock';
 import { type Applique } from '../engine/faits';
 import { entreeDeRefus } from '../engine/journal';

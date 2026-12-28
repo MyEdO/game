@@ -20,7 +20,9 @@ import { createHero } from '../engine/character';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 import { toBrass } from '../engine/money';
 import { bourseOf, bourseBrass } from '../engine/bourse';
-import { applyOps, resolveFormula, FORMULA_OBJECT_KEYS, type Formula } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { resolveFormula } from '../engine/formule';
+import { FORMULA_OBJECT_KEYS, type Formula } from '../engine/ops/formules';
 import { activityById, activityAvailableAt } from '../engine/activities';
 import { findEffectTableById } from '../data/effectTables';
 import { schema as activitiesSchema } from '../data/schemas/defs/regles/activities';
@@ -93,7 +95,7 @@ describe('Formula `{dr}` — le DR du Test courant (LDB 09 l.97 « Bonus de Soci
 
 /**
  * MUTATION (op `money`) : rebrancher `applyOps` sur `o.brass` au lieu de `o.montant.brass`
- * (`engine/ops.ts` case 'money') — les quatre `it` de ce bloc tombent (`bourseBrass` reste à 0, la
+ * (`engine/ops/objets.ts` op `money`) — les quatre `it` de ce bloc tombent (`bourseBrass` reste à 0, la
  * `Formula` n'est plus trouvée). Le NOM de la charge est le contrat (`monnaie-forme-unique`, sonde A).
  */
 describe('op `money` — la bourse PERSONNELLE de la cible (bourse = trapping, LDB 61 l.29)', () => {
@@ -375,7 +377,7 @@ describe('Mendier de bout en bout, par le Flow de son offre (LDB 09 l.97-99)', (
 
   /** Le d100 d'être surpris par ses pairs se jette à la porte après le Test, quelle qu'en soit l'issue : il tombe
    *  à 101 − `mendier-surpris-pct` ou plus, soit `mendier-surpris-pct` chances sur 100.
-   *  MUTATION : `rolled >= th.atLeast` évalué sur le seul littéral (`engine/ops.ts`, case `rollThreshold`) — la
+   *  MUTATION : `rolled >= th.atLeast` évalué sur le seul littéral (`engine/ops/jets.ts`, op `rollThreshold`) — la
    *  formule n'est plus lue et le Standing ne baisse plus. */
   it.each([
     ['au seuil : surpris, −1 Standing', 66, -1],

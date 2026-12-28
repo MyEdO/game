@@ -4,7 +4,7 @@
  * #3044.
  */
 import type { Combatant, EffectSource } from './types';
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { indiceSurLeProfil, slBonus, type DrsDuCtx } from './formule';
 import { traitsSansTirage, type TraitInstance } from './statEntry';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

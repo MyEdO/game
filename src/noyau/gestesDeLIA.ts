@@ -40,8 +40,8 @@ import { actesDeSoinOfferts, cappedHealAmount, healWoundsDelta, pionsRetiresParS
 import { bouclierUtilisable } from '../engine/items/lots';
 import { choisirLaMunition, loadWeapon } from '../engine/items/munitions';
 import { recevoirEnMainLibre } from '../engine/items/reception';
-import type { GameOp } from '../engine/ops';
-import { opSansObjet } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { opSansObjet } from '../engine/ops/sansObjet';
 import { paDuBouclier } from '../engine/armourBypass';
 import { SOURCE_DE_L_IVRESSE } from '../engine/passifsDIvresse';
 import { opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';

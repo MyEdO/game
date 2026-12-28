@@ -11,7 +11,7 @@
  *  - le `schema` littéral courant (un document non migré n'entre pas par cette porte).
  */
 import { describe, it, expect } from 'vitest';
-import type { GameOp } from '../../../engine/ops';
+import type { GameOp } from '../grammaire/mecanique/typesDesOps';
 import { projetSchema, projetDoc } from './projet';
 import { PENTE_TOIT_DEG } from '../grammaire/bati';
 import { narratifSchema } from './narratif';

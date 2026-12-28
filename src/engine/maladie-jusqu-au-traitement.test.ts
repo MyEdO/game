@@ -7,7 +7,9 @@ import { auxDes, enJours, maladieAuxDes, ecouler, vivreUnJour } from './maladie.
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DU_TRAITEMENT, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { applyOps, opSansObjet, type GameOp } from './ops';
+import { applyOps } from './ops';
+import { opSansObjet } from './ops/sansObjet';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { type Disease } from './disease';
 import { maladieABenir } from './rest';
 import { MINUTES_PER_DAY } from './clock';

@@ -3,7 +3,8 @@
  * `removePsychTrait`) : SEULE graphie de leurs références emboîtées (`{ id }`), la Cible passant par
  * `refDeCible`. #1468 #1463 #3045
  */
-import type { GameOp, PassiveMod } from '../ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
+import type { PassiveMod } from '../ops/passifs';
 import type { PsychTrait } from '../psychology';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';

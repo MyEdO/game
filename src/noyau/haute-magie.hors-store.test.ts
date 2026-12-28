@@ -18,7 +18,7 @@ import { domainWindDR } from '../engine/domainAttributes';
 import { domaineDuLancement, domainesDuLancement, eligibleTalent, focalisationDuDomaine, spellCost } from '../engine/grimoire';
 import { castOvercastSurplus, castBlockedBy, prendUnComposant, soutenuPartners, type CastResult } from '../engine/magic';
 import { rollMiscast } from '../engine/miscast';
-import { incomingTestLines } from '../engine/ops';
+import { incomingTestLines } from '../engine/ops/passifs';
 import { franchiseDuSurmenage, surmenageEncouru } from '../engine/surmenage';
 import { drFixe } from '../engine/tests.testkit';
 import { sujetEmploye } from '../engine/skills';

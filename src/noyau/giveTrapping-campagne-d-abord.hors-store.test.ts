@@ -25,7 +25,7 @@ import { emitCombatEvent } from './combatEvents';
 import { applyZoneCrossings } from './combatPlacement';
 import { loadoutCreate, loadoutSetSlot } from '../engine/items/lots';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { cataloguesDApparenceDObjetDeTest } from '../engine/items-apparences-sous-catalogue.testkit';
 import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';

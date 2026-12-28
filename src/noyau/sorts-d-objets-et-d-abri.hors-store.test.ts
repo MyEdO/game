@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { bourseBrass } from '../engine/bourse';
-import { applyOps, opSansObjet } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { opSansObjet } from '../engine/ops/sansObjet';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { isWeatherWarded } from '../engine/exposure';

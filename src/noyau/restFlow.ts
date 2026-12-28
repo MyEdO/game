@@ -63,7 +63,8 @@ import {
   issueDeLaPlaie,
   issueDeLInfection,
 } from '../engine/disease';
-import type { GameOp, OpsCtx } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { issueDeTest } from '../engine/issueDeTest';
 import { flattenFlow } from '../engine/flowCore';
 import { applyFractureEnd } from '../engine/trauma';

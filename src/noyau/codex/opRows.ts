@@ -8,7 +8,9 @@
  * Codex tombe en `{t:'text'}`. JAMAIS `opSummary` (résumeur d'ATELIER, `editor/interne/resumeDOp.ts`).
  */
 import { avecSigne } from '../../lib/avecSigne';
-import { SERVITEUR_DIVIN, type GameOp, type Formula, type PerSL } from '../../engine/ops';
+import { SERVITEUR_DIVIN } from '../../engine/ops/contexte';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
+import type { Formula, PerSL } from '../../engine/ops/formules';
 import type { OpAppliquee } from '../../engine/faits';
 import { CHAMP_DU_DR, slBonus, type DrsDuCtx } from '../../engine/formule';
 import type { DiceSpec } from '../../engine/dice';

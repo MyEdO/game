@@ -25,7 +25,7 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { Combatant, CharKey, Difficulty, ContexteDeTest, LigneDeDR, LigneDeSource } from '../engine/types';
 import { modulationDeLaFiche } from '../engine/apportsDeLaFiche';
-import type { PairedSense } from '../engine/ops';
+import type { PairedSense } from '../engine/ops/contexte';
 import type { SeuilDeSauvegarde } from '../engine/traits/dispatch';
 import type {
   CascadeStep,

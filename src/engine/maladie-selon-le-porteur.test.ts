@@ -8,7 +8,10 @@ import { applyDiseasePersist, contractDisease, difficulteDeContraction } from '.
 import { idsDeTest } from './idsDeTest.testkit';
 import { issueDeMarge } from './issueDeTest';
 import { auxDes, enJours, persistanceDeTest } from './maladie.testkit';
-import { applyOps, opSansObjet, type GameOp, type OpsCtx } from './ops';
+import { applyOps } from './ops';
+import { opSansObjet } from './ops/sansObjet';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import { diseasePassiveOps } from './passifsDeMaladie';
 import { tickDurations } from './conditions';
 import type { Combatant } from './types';

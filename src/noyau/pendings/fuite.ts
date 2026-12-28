@@ -2,7 +2,7 @@ import type { EffectSource } from '../../engine/types';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { Pt } from '../monde/path';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import type { OpsCtxGele } from '../../engine/ops';
+import type { OpsCtxGele } from '../../engine/ops/contexte';
 import type { AttaqueDue } from './attaque';
 import type { FreeAttackFreeze } from './gels';
 import type { Suite } from './cloture';

@@ -150,7 +150,8 @@ import { file as fichierEvenementsMaritimes } from '../../data/schemas/defs/mer/
 import { isEchangeable } from '../../engine/cargo';
 import type { EffetDuVentEnVol } from '../../engine/airNavigation';
 import type { RiverWindEffect } from '../../engine/riverNavigation';
-import type { Formula, GameOp } from '../../engine/ops';
+import type { Formula } from '../../engine/ops/formules';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { libelleDesPAIgnores } from '../../engine/armourBypass';
 import { HEAL_SKILL } from '../../engine/healing';
 import { oupsDie, tableDIncidentDeTir, tablesDIncidentDeTir } from '../../data/schemas/catalogue/oups';

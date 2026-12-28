@@ -10,7 +10,7 @@ import { isInanimate } from '../engine/structures';
 import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
 import { EMPTY_FLOW, evalCondition, type EffectOp } from '../engine/flowCore';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { campOf, relationBetween, type Camp } from '../engine/relations';
 import { distanceEntre, type GridPt } from '../engine/grid';
 import { echelleDe } from '../geometry/grid';

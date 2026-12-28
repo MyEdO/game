@@ -34,7 +34,7 @@ import { catalogueDesVents, DOMAINE_A, SORT_A, SORT_COMMUN } from '../engine/ven
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActiveEffect, Combatant, ItemInstance } from '../engine/types';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { COND, projeterLesEtats } from '../engine/conditions';
 import { garanti } from '../lib/garanti';
 import { d100 } from '../engine/dice';

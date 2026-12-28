@@ -1,7 +1,7 @@
 import type { FireArc, HitLocation, Weapon, ItemInstance } from '../../engine/types';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import type { OpsCtx } from '../../engine/ops';
+import type { OpsCtx } from '../../engine/ops/contexte';
 import type { TestResult } from '../../engine/tests';
 import type { AttackResult, NouvelleLocalisation, RollBreakdown } from '../../engine/combat';
 import type { OrigineCritique } from '../../engine/critical';

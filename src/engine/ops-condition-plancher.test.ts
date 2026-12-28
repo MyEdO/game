@@ -5,7 +5,9 @@
  */
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
-import { applyOps, formulaExpectation, type Formula, type GameOp } from './ops';
+import { applyOps } from './ops';
+import { formulaExpectation, type Formula } from './ops/formules';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { combattantDeTest, profilDeTest } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
 import { evalCondition } from './flowCore';

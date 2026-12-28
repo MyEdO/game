@@ -57,7 +57,10 @@ import { traitCapability } from './traits/dispatch';
 import { isHeld, itemCapability, objetsAuMonde } from './capabilities';
 import { porteeDuContact, type SortDeContact } from './sortDeContact';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
-import type { OpsCtx } from './ops';
+import type { OpsCtx } from './ops/contexte';
+import { skillDRBonusLines, offTerrainTestDRLines, charDRBonusOf, drDesEffetsDansLaCible } from './ops/passifs';
+import type { FormuleSansTirage } from './ops/formules';
+import type { GameOp, OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import {
   effectiveSkillCharKey,
   possesses,
@@ -82,15 +85,6 @@ import { t } from '../i18n';
 import { nomDe } from './nom';
 import { modulationDeLaFiche } from './apportsDeLaFiche';
 import { conjureFormOptions, type ConjureForm } from './conjuredWeapons';
-import {
-  skillDRBonusLines,
-  offTerrainTestDRLines,
-  type FormuleSansTirage,
-  type GameOp,
-  type OpPassive,
-  charDRBonusOf,
-  drDesEffetsDansLaCible,
-} from './ops';
 import {
   quantiteParDR,
   valeurSansTirage,
@@ -360,7 +354,7 @@ function penaltyMatches(p: { skill: string }, skill: string): boolean {
 
 /** Les `castPenalty` passifs d'un Trait, d'une mutation, d'une séquelle ou d'un effet actif. MDG 07 l.250 ; VDM 11 l.467 */
 function passiveCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
-  const sources: { label: string; ops: import('./ops').GameOp[] }[] = [
+  const sources: { label: string; ops: import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp[] }[] = [
     ...(c.traits ?? []).map((t) => {
       const trait = entreeDe('traits', t.id, cat);
       return { label: trait?.label ?? t.id, ops: trait?.passive ?? [] };

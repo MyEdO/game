@@ -37,7 +37,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { lancementDuProjet } from '../noyau/lancementDeScenario';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import type { WorldMap } from '../noyau/worldMap';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 const ENTREES = { graine: 7, regles: SANS_DEROUTE, cadence: 'auto', desFixes: false } as const;
 const TAILLE = 12;

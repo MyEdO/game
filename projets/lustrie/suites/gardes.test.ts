@@ -17,7 +17,7 @@ import { composerLeJeu } from '../../../src/hote/catalogue';
 import { applyEffects } from '../../../src/noyau/effets/effets';
 import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
 import { fromBrass, toBrass } from '../../../src/engine/money';
-import type { GameOp } from '../../../src/engine/ops';
+import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { contenu } from '../skeggi';
 import { testOuvert } from '../../../src/noyau/testDeScene.testkit';
 

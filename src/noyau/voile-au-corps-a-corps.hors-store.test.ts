@@ -7,7 +7,8 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { elanDe } from '../engine/elan';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { combatSubstitute } from '../engine/skillCombatApps';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { COND, poserLEtat } from '../engine/conditions';

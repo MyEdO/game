@@ -12,7 +12,10 @@ import { applyHealWounds, cappedHealAmount, isHealable, raisonDeModeDeSoin, soin
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { evaluateMissile, type CastResult } from '../engine/magic';
-import { applyOps, opSansObjet, type GameOp, type OpsCtx } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { opSansObjet } from '../engine/ops/sansObjet';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { applyRecoveryDay, needsRecoveryRoll, refusDeRecuperation } from '../engine/rest';
 import { drFixe } from '../engine/tests.testkit';
 import { cannotWieldTwoHanded, removeSurgicalTrauma } from '../engine/trauma';

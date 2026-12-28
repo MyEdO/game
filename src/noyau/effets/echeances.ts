@@ -4,7 +4,8 @@ import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { ScheduledRespawn } from '../pendings/echeances';
 import type { Combatant, EffectSource, ActiveEffect } from '../../engine/types';
-import { applyOps, resolveFormula } from '../../engine/ops';
+import { applyOps } from '../../engine/ops';
+import { resolveFormula } from '../../engine/formule';
 import { estUnDelai, TEMPS_DU_DIFFERE } from '../../engine/faitsDOp';
 import type { DrsDuCtx } from '../../engine/formule';
 import type { Applique } from '../../engine/faits';
@@ -57,7 +58,7 @@ export function eteindreLeFoyer(get: Get, set: SetFn, { caster, source }: Schedu
  *  désignée. MDG 15 l.257 ; MyEdO/game#5325 */
 export function scheduleDelayedOps(
   get: Get, set: SetFn, target: Combatant,
-  op: Extract<import('../../engine/ops').GameOp, { op: 'delayed' }>,
+  op: Extract<import('../../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'delayed' }>,
   base: { now: number; label?: string; source?: EffectSource; catalogue?: Catalogue; drs?: DrsDuCtx; lanceur?: string },
   cible: Pick<EffectOp, 'on' | 'heroId'> = { on: 'heros', heroId: target.id },
 ): void {

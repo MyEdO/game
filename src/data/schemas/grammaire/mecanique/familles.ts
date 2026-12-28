@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { estObjet } from '../../../../lib/objet.mjs';
 import { OBJETS_DU_PROJET } from '../valeurs/objets';
 import { restreindreSousPortee } from '../collection-cle';
-import type { Formula } from '../../../../engine/ops';
+import type { Formula } from '../../../../engine/ops/formules';
 import type { genreDArmeSchema } from '../valeurs/enums';
 import type { FormuleAuPeche } from '../valeurs/formules';
 import type { FamilleMecanique } from './fabrique';

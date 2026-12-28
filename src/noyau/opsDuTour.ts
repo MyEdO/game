@@ -6,7 +6,7 @@
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CascadeStep } from './pendings/cascade';
 import type { Suite } from './pendings/cloture';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { applyEffects } from './effets/effets';

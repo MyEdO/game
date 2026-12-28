@@ -1,5 +1,5 @@
 /**
- * Ops du MONDE (`estOpDuMonde`, `engine/faitsDOp.ts`) : des ops que le noyau retire de la liste qui les porte, joue une
+ * Ops du MONDE (`estOpDuMonde`, `engine/famillesDOps.ts`) : des ops que le noyau retire de la liste qui les porte, joue une
  * fois sur l'état du monde, ou sur les héros que la liste vise (`ContexteDuMonde.heros`), puis rend le reste à `applyOps`
  * (qui les laisse inertes). Composé par la feuille de scène `ops` (`noyau/effets/`) et par la rangée d'une table
  * d'effets (`jouerLaRangee`, `noyau/rangeesDeTable.ts`) : le schéma n'ouvre aux ops du monde que les conteneurs que ces deux chemins
@@ -12,9 +12,11 @@ import { preterUnTalent } from './pretDeTalent';
 import type { Get, Set } from './flowTypes';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import type { Combatant } from '../engine/types';
+import type { FormuleLiee } from '../engine/ops/formules';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { relanceDeTable } from '../engine/activeFlags';
+import { DECISION_DE_RELANCE, poserLesDes, cleDeDe, demandesDeDesDuMonde, type DemandeDe } from '../engine/faitsDOp';
 import {
-  cleDeDe,
-  demandesDeDesDuMonde,
   estOpDeLaBete,
   estOpDeLEntreprise,
   estOpDeLaBourseDuGroupe,
@@ -37,10 +39,6 @@ import {
   estOpDeLAlliePerdu,
   estOpDeLevee,
   estOpDeRangeeDeTable,
-  resolveFormula,
-  type DemandeDe,
-  type FormuleLiee,
-  type GameOp,
   type NomDOpDuTrajet,
   type OpDeLEntreprise,
   type OpDesLieux,
@@ -50,9 +48,7 @@ import {
   estOpDePretDeTalent,
   estOpDesContacts,
   estOpDesAmbitions,
-} from '../engine/ops';
-import { relanceDeTable } from '../engine/activeFlags';
-import { DECISION_DE_RELANCE, poserLesDes } from '../engine/faitsDOp';
+} from '../engine/famillesDOps';
 import { entreeDeFait, faitDArgent, nomDeSource, sourceDuLot } from '../engine/faits';
 import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { betesDuHeros, betesEnSelle } from '../engine/mountTravel';
@@ -96,7 +92,7 @@ import {
   slBonus,
   valeurSansTirage,
   type Referent,
-  valeurLiee,
+  valeurLiee, resolveFormula,
 } from '../engine/formule';
 import { startGroundPursuit } from './pursuitFlow';
 import type { Jeu } from './etat';

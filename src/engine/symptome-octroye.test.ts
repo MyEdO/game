@@ -19,7 +19,9 @@ import { diseaseBlesseCount, hasActiveCapability, symptomeALaCapacite } from './
 import { faitsDe } from './faits';
 import { evalCondition } from './flowCore';
 import { idsDeTest } from './idsDeTest.testkit';
-import { applyOps, type GameOp, type OpsCtx } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import { activeSymptoms, diseasePassiveOps } from './passifsDeMaladie';
 import type { Combatant, EffectSource } from './types';
 import { porteEntretien } from './upkeepPorte.testkit';

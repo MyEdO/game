@@ -4,7 +4,7 @@ import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant } from '../../engine/types';
-import { estOpDuMonde, seJoueSurLesHerosVises } from '../../engine/ops';
+import { estOpDuMonde, seJoueSurLesHerosVises } from '../../engine/famillesDOps';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { attaqueSaCible } from '../../engine/magic';
 import { placeById } from '../worldMap';

@@ -8,7 +8,8 @@ import { augmenterLaCompetence } from './character';
 import { skillSlots, slotCovers, talentSlotsUpTo } from './careerSlots';
 import type { DiceSpec } from './dice';
 import type { ChoixDOp } from './opAChoix';
-import type { GameOp, OpsCtx } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import { slBonus } from './formule';
 import type { Combatant } from './types';
 

@@ -57,7 +57,7 @@ import {
 import { estNavire } from '../../engine/coque';
 import { inanimateCombatant } from '../../engine/inanimate';
 import { hullArmourBonus, hullNavalTraits } from '../../engine/navalTraits';
-import { requiredTerrains } from '../../engine/ops';
+import { requiredTerrains } from '../../engine/ops/passifs';
 import { type Scene, hauteurDe, layerTiles, tileAt } from './scene';
 import { espaceDeLaScene } from './espaceDeLaScene';
 import { porteParLaScene } from './footprint';

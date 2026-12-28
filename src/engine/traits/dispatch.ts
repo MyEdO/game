@@ -19,7 +19,7 @@ import { coeurDeLaPartie, entreeDe, type Catalogue, type EntreeDuDataset } from 
 import { specAuCatalogue } from '../../data/schemas/catalogue/ids';
 import { libelleDeSpecSource } from '../../data/schemas/catalogue/libelles';
 import type { TraitCapabilities } from '../../data/schemas/defs/creatures/traits';
-import type { PassiveMod } from '../ops';
+import type { PassiveMod } from '../ops/passifs';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { ChaosAlign } from '../corruption';
 import { t, type MsgKey } from '../../i18n';

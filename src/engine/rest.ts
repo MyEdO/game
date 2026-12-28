@@ -31,7 +31,8 @@ import {
   TEST_DES_CAUCHEMARS,
   perteSansCritique,
 } from './conditions';
-import type { GameOp, OpsCtx } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import { type Applique } from './faits';
 import {
   activeSymptoms,

@@ -86,15 +86,8 @@ import { CONDITION_TOUJOURS, recast } from '../../data/valeursNeuves';
 import { statblockDeLaCreature } from '../monde/spawn';
 import { DIFFICULTY_NAMES } from '../../engine/types';
 import { rangeesNommees } from '../../data/schemas/catalogue/effectTables';
-import {
-  estNomDAlteration,
-  estNomDAttaquesSubies,
-  estNomDOpACrochet,
-  estNomDOpDuMonde,
-  estNomDOpDuNavire,
-  type GameOp,
-  estNomDeMeteo,
-} from '../../engine/ops';
+import { estNomDAlteration, estNomDAttaquesSubies, estNomDOpACrochet, estNomDOpDuMonde, estNomDOpDuNavire, estNomDeMeteo } from '../../engine/famillesDOps';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { choixDeLaSpec, choixDeLaFeuilleDId, creatureSemee, findCreatureById, seaPerils } from '../../data';
 import { especeDApparenceSchema, tenueFermeeSchema } from '../../data/schemas/grammaire/valeurs/objets';
 import { optionalEntrySchema } from '../../data/schemas/defs/creatures/creatures';

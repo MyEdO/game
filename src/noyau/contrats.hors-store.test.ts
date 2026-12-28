@@ -36,7 +36,7 @@ import { offresDesObjets, refusDePrendreLOffre } from './lieuFlow';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, REGLAGE, jeu, poserSous, sceneDu } from './tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyEffects, relireLesConditionsDEtat } from './effets/effets';
 import { lireSave, snapshotSave } from './persistance/save';

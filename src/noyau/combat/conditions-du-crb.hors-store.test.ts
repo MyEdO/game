@@ -26,7 +26,8 @@ import {
   retirerLEtat,
   projeterLesEtats,
 } from '../../engine/conditions';
-import { applyOps, incomingAttackLines } from '../../engine/ops';
+import { applyOps } from '../../engine/ops';
+import { incomingAttackLines } from '../../engine/ops/passifs';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { applyHealWounds, pionsRetiresParSoins, retraitParSoins } from '../../engine/healing';
 import { rollMeleeAttacker, tueDOffice, type AttackResult } from '../../engine/combat';

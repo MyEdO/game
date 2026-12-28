@@ -35,7 +35,7 @@ import type { CastResult } from '../engine/magic';
 import { testValue } from '../engine/skills';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { skillDRBonusLines } from '../engine/ops';
+import { skillDRBonusLines } from '../engine/ops/passifs';
 import { campOf } from '../engine/relations';
 import { objetsDuSort } from '../engine/objetsDuSort';
 import { sansVoix } from '../engine/voix';

@@ -18,7 +18,7 @@ import { actorStatus } from '../engine/social';
 import { customTrapping } from '../engine/items/don';
 import { objetLePlusPrecieux } from '../engine/items/inventaire';
 import { activityById } from '../engine/activities';
-import { estOpDIntermede } from '../engine/faitsDOp';
+import { estOpDIntermede } from '../engine/famillesDOps';
 import type { ActiveEffect, Combatant } from '../engine/types';
 import { resolveStake } from '../data';
 import { nomDe } from '../engine/nom';

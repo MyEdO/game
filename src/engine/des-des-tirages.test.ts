@@ -1,7 +1,9 @@
 /** #7587 : une op qui tire un objet, une Cible, une Mutation, une Compétence ou une jauge déclare chacun de ses dés,
  *  et se joue sur ceux qui sont tombés. */
 import { describe, expect, it } from 'vitest';
-import { applyOps, type GameOp, type OpsCtx } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import { demandesDeDes, tablesDepliees } from './faitsDOp';
 import { itemFromTrappingById } from './items/gabarit';
 import { objetsAPrix } from './items/inventaire';

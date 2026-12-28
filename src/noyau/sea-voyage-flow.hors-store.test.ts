@@ -122,7 +122,8 @@ import {
 import { redigerLEntree } from '../hote/journal';
 import { t } from '../i18n';
 import { hasCoat } from '../engine/exposure';
-import { applyOps, entreeSansObjet } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { entreeSansObjet } from '../engine/ops/sansObjet';
 import { checkBattleOver } from './combat/finDeCombat';
 import {
   modDuVoyageRapide,

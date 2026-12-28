@@ -127,7 +127,7 @@ import type { GenreDeFlottant } from './effetsDeLAppel';
 import type { SpellAffinity } from '../engine/polariteDesOps';
 import type { TargetingMode } from './targetingModes';
 import type { Availability, Combatant, EffectSourceKind, ItemKind, Main, Weapon } from '../engine/types';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { TavernGame } from '../engine/tavernGame';
 import type { psychResolution } from '../engine/psychology';
 import type { GroupeDArme, ManeuverDef, SkillData, TraitData, TrappingTypeId } from '../data/index';

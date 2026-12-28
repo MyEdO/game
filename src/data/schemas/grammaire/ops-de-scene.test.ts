@@ -1,5 +1,5 @@
 /**
- * #5663 — une op de NAVIRE (`estNomDOpDuNavire`, `engine/faitsDOp.ts`) n'est exprimable que là où `appliquerAuNavire`
+ * #5663 — une op de NAVIRE (`estNomDOpDuNavire`, `engine/famillesDOps.ts`) n'est exprimable que là où `appliquerAuNavire`
  * (`noyau/navireOps.ts`) la joue : une feuille de scène à `on: 'navire'`, ses rangées en ligne de `rollTable` et ses
  * `delayed`, récursivement. L'op `attaquesSubies` n'est exprimable que seule dans une feuille de scène à cible unique.
  * Les deux classes sont ouvertes par `REGIMES_DE_SCENE` ; tout autre conteneur les refuse au parse. Un témoin par

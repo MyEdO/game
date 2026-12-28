@@ -52,7 +52,8 @@ import {
 } from './tourDeCampagne.testkit';
 import { resoudreAuSiege } from '../tourAuSiege.testkit';
 import type { FaitDuTour } from '../engine/journal';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { IdDeCompagnie } from './designations';
 import type { WorldMap } from './worldMap';
 import { pointsDesEffets } from '../engine/auStatut.testkit';

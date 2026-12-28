@@ -24,7 +24,8 @@ import {
   localiserLaMaladie,
 } from './disease';
 import { effectivePsychTraits, isFrenzyCapable } from './psychology';
-import type { OpPassive } from './ops';
+import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { applyOps } from './ops';
 import { issueDeMarge } from './issueDeTest';
 import { ciblePsy } from './psych/ciblage';
 import { combattantDeTest, blessuresDeBase } from './combattantDeTest.testkit';
@@ -540,7 +541,6 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
 // ── Maladies transmises par l'eau (MSRC 16, Mort sur le Reik Compagnon) ──────────────────────────
 import { COND, testStatePenalty, combatTestPenalty } from './conditions';
 import { passiveMods } from './trauma';
-import { applyOps } from './ops';
 
 const fullSick = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
   id: 'p', label: 'Cobaye', kind: 'heros',
@@ -594,7 +594,7 @@ describe('MSRC 16 — Vers de carie : phase active PERSISTANTE (dégénérescenc
     const steps: { meta?: Record<string, unknown> }[] = [];
     const defer = (s: { meta?: Record<string, unknown> }) => steps.push(s);
     for (let d = 0; d < 8; d++) avancer(c, MINUTES_PER_DAY, seq([]), defer);
-    const table = steps.map((s) => s.meta?.opsEchec).find((o): o is import('./ops').GameOp[] => Array.isArray(o) && o[0]?.op === 'rollTable')!;
+    const table = steps.map((s) => s.meta?.opsEchec).find((o): o is import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp[] => Array.isArray(o) && o[0]?.op === 'rollTable')!;
     const dead = fullSick();
     opsAuxDes(dead, table, { auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-3), catalogue }, deFixe(10)); // d10=10 + |DR −3| = 13 → Mort
     expect(dead.dead).toBe(true);

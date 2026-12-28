@@ -21,7 +21,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import type { CargoLot } from '../engine/cargo';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Casier } from '../engine/justice';
 import type { Flow, FlowTest } from '../engine/flowCore';
 import { walkFlow } from '../engine/flowCore';

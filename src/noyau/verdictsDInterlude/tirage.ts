@@ -21,7 +21,7 @@ import type { CodexTarget } from '../../engine/ruleRefs';
 import { entreeDeDonnee } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Combatant } from '../../engine/types';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { conditionCtxDe } from '../bourseFlow';

@@ -13,7 +13,7 @@ import { refLabel as refLabelDuCatalogue } from '../../data/schemas/catalogue/li
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { buildScene } from '../mapSpec';
 import type { AuthoredEnemy } from '../monde/encounterAuthoring';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Get, Set } from '../flowTypes';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { t } from '../../i18n';

@@ -1,5 +1,5 @@
 import { nommerChamps, nommerNoeud } from '../meta';
-import type { Formula, FormuleAuDR, FormuleLiee, FormuleSansTirage } from '../../../../engine/ops';
+import type { Formula, FormuleAuDR, FormuleLiee, FormuleSansTirage } from '../../../../engine/ops/formules';
 import { texteDeLaFaute } from '../../../../engine/fauteDeDonnee';
 import { refusDuTermeDeBareme } from '../../../../engine/modeleDeProgression';
 import type { PosteDeRecompense } from '../../../../engine/modeleDeProgression';
@@ -17,7 +17,7 @@ import { diceSpecSchema, desAuDRSchema } from './des';
  *  (58 mesurées), là où le site de référence est UN. */
 const refRegleOptionnelle = idDe('regleOptionnelle');
 
-/** Termes de jet de la grammaire (`TermeDeJet`, `src/engine/ops.ts`) : leur valeur ne se connaît qu'AU jet. */
+/** Termes de jet de la grammaire (`TermeDeJet`, `src/engine/ops/formules.ts`) : leur valeur ne se connaît qu'AU jet. */
 export const TERMES_DE_JET = ['dice', 'rolled', 'dr', 'tire', 'surLaCible'] as const;
 
 /** Premier terme de jet que retient `vise` (tous, par défaut) dans une formule (imbrications `sum[]`, `times.of`,
@@ -157,13 +157,13 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
   ];
 };
 
-/** `Formula` (`src/engine/ops.ts`) — quantité résolue à l'application (littéral/dés/bonus/Indice/
+/** `Formula` (`src/engine/ops/formules.ts`) — quantité résolue à l'application (littéral/dés/bonus/Indice/
  *  jet-associé/pions/écart d'Avantage/Blessures infligées/Blessures maximales/mis hors de combat/Taille du navire/valeur de la
  *  cargaison/valeur liée/somme/facteur/borne basse/tranches). Resserré ici sur `CharKey`
- *  (fidèle à `src/engine/ops.ts`), sans risque pour les datasets (vérifié au parse). */
+ *  (fidèle à `src/engine/ops/formules.ts`), sans risque pour les datasets (vérifié au parse). */
 export const formulaSchema: z.ZodType<Formula> = z.lazy(() => z.union(optionsDeFormule(formulaSchema, 'tirage') as [z.ZodType<Formula>, ...z.ZodType<Formula>[]]));
 
-/** `FormuleSansTirage` (`src/engine/ops.ts`, #2817) — quantité LUE AVANT tout jet (portée, cibles, zone
+/** `FormuleSansTirage` (`src/engine/ops/formules.ts`, #2817) — quantité LUE AVANT tout jet (portée, cibles, zone
  *  d'un Sort, bonus de DR, modificateur de Test affiché) : la grammaire de `formulaSchema` sans ses
  *  termes de jet, refusés nominativement. */
 export const formuleSansTirageSchema: z.ZodType<FormuleSansTirage> = z.lazy(() => z.union(
@@ -171,7 +171,7 @@ export const formuleSansTirageSchema: z.ZodType<FormuleSansTirage> = z.lazy(() =
   { error: (iss) => messageDeTermeDeJet(iss.input) },
 )) as z.ZodType<FormuleSansTirage>;
 
-/** `FormuleAuDR` (`src/engine/ops.ts`) : quantité lue une fois le Test joué, la grammaire sans tirage plus le DR. */
+/** `FormuleAuDR` (`src/engine/ops/formules.ts`) : quantité lue une fois le Test joué, la grammaire sans tirage plus le DR. */
 export const formuleAuDRSchema: z.ZodType<FormuleAuDR> = z.lazy(() => z.union(
   optionsDeFormule(formuleAuDRSchema, 'auDR') as [z.ZodType<unknown>, ...z.ZodType<unknown>[]],
   { error: (iss) => {
@@ -194,7 +194,7 @@ const messageDuPrixLie = (f: unknown): string | undefined =>
     ? `la valeur liée \`{tire: "${String((f as { tire: unknown }).tire)}"}\` d'un prix se définit ici : donne-lui son tirage \`de\`.`
     : messageDeTermeDeJet(f);
 
-/** `FormuleLiee` (`src/engine/ops.ts`) — le prix d'un nœud `choix` : la grammaire sans tirage, plus la valeur liée
+/** `FormuleLiee` (`src/engine/ops/formules.ts`) — le prix d'un nœud `choix` : la grammaire sans tirage, plus la valeur liée
  *  qu'il DÉFINIT (`{tire, de}`), tirée à la porte au départ du Flow (`lierLesTirages`). MDG 15 l.245-247 */
 export const formuleLieeSchema: z.ZodType<FormuleLiee> = z.lazy(() => z.union(
   optionsDeFormule(formuleLieeSchema, 'lie') as [z.ZodType<unknown>, ...z.ZodType<unknown>[]],
