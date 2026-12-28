@@ -337,7 +337,7 @@ describe('la mer de Mathlann', () => {
   it('Poumons marins à +4 DR : l’air noie la cible, sinon l’eau lui est respirable (HEPG 46 l.229)', () => {
     const suffoque = (options: string[]) => {
       const b = joue.ouvrir('4e', [joue.mage({ jauges: { yenlui: { score: 1 } } } as never), joue.pion('a', 'ennemi', 7), joue.loin()]);
-      joue.lancer(b, 'poumons-marins', { sur: ['a'], prises });
+      joue.lancer(b, 'poumons-marins', { sur: ['a'], prises: options });
       return suffocationAuRound(joue.lu(b, 'a'), cat(b));
     };
     expect([suffoque([]), suffoque(['dr-4']), suffoque(['noyade-a-l-air'])]).toEqual([false, false, true]);

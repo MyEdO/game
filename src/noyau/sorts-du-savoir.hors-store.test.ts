@@ -371,7 +371,7 @@ describe('prévoir, faire pousser, déceler', () => {
 
   it.each([[[], [true, false]], [['dr-3'], [true, true]]])('Divination par les pierres, options %j : minéraux rares et ithilmar trouvés : %j (HEPG 45 l.169, l.175)', (options, trouves) => {
     const b = auChamp(erudit('divination-par-les-pierres'));
-    lancer(b, 'divination-par-les-pierres', { prises });
+    lancer(b, 'divination-par-les-pierres', { prises: options });
     expect(['mineraux-rares', 'minerai-d-ithilmar'].map((id) => (lu(b, 'mage').items ?? []).some((i) => i.trappingId === id))).toEqual(trouves);
   });
 
