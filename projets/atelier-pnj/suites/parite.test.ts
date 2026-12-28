@@ -222,13 +222,15 @@ describe('Compétences et Talents hors statbloc', () => {
     presser(racine, 'mode', 'carriere');
     choisir(racine, 'espece', ESPECE);
     choisir(racine, 'carriere', carriere);
+    const talents = () => ficheDuNoyau(ecrite(racine)).talents.map((t) => t.libelle);
+    const avant = talents();
     presser(racine, 'onglet', 'talents');
     const puce = racine.querySelector<HTMLElement>('[data-a="talentDeCarriere"]')!;
     const cle = puce.dataset.k!;
     puce.click();
-    const ent = ecrite(racine);
-    expect(ent.talentsDeCarriere?.[carriere]?.map((r) => refKey(r.id, r.spec))).toEqual([cle]);
-    expect(ficheDuNoyau(ent).talents.length).toBeGreaterThan(0);
+    expect(ecrite(racine).talentsDeCarriere?.[carriere]?.map((r) => refKey(r.id, r.spec))).toContain(cle);
+    expect(avant.length).toBeGreaterThan(0);
+    expect(new Set(talents()), 'le Talent ajouté n’en remplace aucun').toEqual(new Set([...avant, puce.textContent!.replace(/^\+\s*/, '')]));
     expect(racine.querySelector(`[data-a="talentDeCarriere"][data-k="${cle}"]`)).toBeNull();
     presser(racine, 'talentsDeCarriere', 'tous');
     expect(racine.querySelector('[data-a="talentDeCarriere"]')).toBeNull();

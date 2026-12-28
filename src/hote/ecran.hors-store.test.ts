@@ -312,6 +312,17 @@ describe('la fenêtre de la victoire (`fenetre.corps`, `fenetre.gestes`)', () =>
       .toEqual([[{ nom: vu ? 'Griffon' : t('vision.horsDeVue'), nombre: 1 }]]);
   });
 
+  it('des vaincus d’une même fiche aux noms différents se comptent sous le nom de leur fiche (MyEdO/game#7945)', () => {
+    const banc = ouvrirLeBanc();
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(CATALOGUE.find((s) => s.id === 'melee-dans-le-noir')!, idsDeTest, banc.getState().catalogue));
+    const battle = banc.getState().battle!;
+    const allies = battle.combatants.filter((c) => c.kind !== 'ennemi');
+    const vaincu = (label: string) => combattantDeTest({ id: label, label, kind: 'ennemi', creatureId: 'griffon', pos: { ...allies[0].pos! }, dead: true });
+    banc.setState({ battle: { ...battle, combatants: [...allies, vaincu('Serre'), vaincu('Bec')] } });
+    finishVictory(banc.getState, banc.setState);
+    expect(banc.getState().pendingVictory!.defeated).toEqual([{ nom: 'Griffon', count: 2, creatureId: 'griffon', enVue: true }]);
+  });
+
   it.each([['hors de vue', false], ['en vue', true]] as const)('un Griffon vaincu %s : la ligne et la valeur de « Dépecer » le nomment comme la vue (#4017)', (_cas, enVue) => {
     const banc = ouvrirLeBanc();
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(CATALOGUE.find((s) => s.id === 'melee-dans-le-noir')!, idsDeTest, banc.getState().catalogue));

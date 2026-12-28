@@ -59,7 +59,7 @@ const mesure = (racine: HTMLElement) => texteDe([...racine.querySelectorAll('.gs
 const bilan = (racine: HTMLElement) => texteDe([...racine.querySelectorAll('.gs-reglage')].find((r) => /camp allié/.test(r.querySelector('b')!.textContent!)) ?? null);
 /** Les lignes du camp `camp` de la rencontre ouverte : le nom et le nombre. */
 const lignes = (racine: HTMLElement, camp: 'ennemi' | 'allie') =>
-  [...racine.querySelectorAll(`[data-camp="${camp}"] .gs-effectif`)].map((l) => [l.querySelector('.gs-elu > b')!.textContent, Number(l.querySelector('b.chiffres')!.textContent)]);
+  [...racine.querySelectorAll(`[data-camp="${camp}"] .gs-effectif`)].map((l) => [l.querySelector('.gs-elu > b')!.textContent, Number(l.querySelector('input')!.value)]);
 /** Les membres de la rencontre qu'on lance de la rencontre gardée `nom` : leur libellé et leur camp. */
 function membres(nom: string): [string | undefined, string][] {
   const r = rencontresGardees().find((x) => x.nom === nom)!;

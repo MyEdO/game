@@ -389,10 +389,9 @@ export const jets = {
   // Libellé de ligne d'un Test résolu sans fenêtre : la Compétence lancée AVEC sa Difficulté.
   'casc.traceTestLabel': 'Test {sujet} {diff}',
   // Forme OPPOSÉE (#1294) : les DEUX jets d'une même opposition sur UNE ligne — `issue` vient des trois
-  // verdicts de `resolveOpposed` (vue du DÉFENSEUR).
+  // verdicts de `resolveOpposed` et nomme le vainqueur.
   'casc.opposedTrace': '{who} ({label}) {roll}/{target} (DR {dr}) vs {who2} ({label2}) {roll2}/{target2} (DR {dr2}) — {issue}.',
-  'casc.opposedResists': 'résiste',
-  'casc.opposedPrevails': 'l’emporte',
+  'casc.opposedPrevails': '{nom} l’emporte',
   'casc.opposedTie': 'égalité, rien ne se passe',
   // La précision du coup porté dans le dos d'un fuyard (LDB 15 l.63).
   'sk.aLaPlace': '{competence} à la place',

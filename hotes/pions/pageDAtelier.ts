@@ -91,8 +91,8 @@ export interface ProjetDAtelier extends Pick<Gestes, 'saisir' | 'fiche'> {
     /** Le membre dont on regarde la fiche. */
     regarde: () => MembreRegarde | undefined;
     saisir: Gestes['saisir'];
-    /** Joue un combat de la mesure en cours ; vrai s'il en reste. */
-    avancerLaMesure: () => boolean;
+    /** Joue un combat de la mesure en cours, ou sa part que `rendre` interrompt : s'il en `reste`, et s'il s'en est fini un. */
+    avancerLaMesure: (rendre?: () => boolean) => { reste: boolean; neuf: boolean };
     jouer: () => Required<Omit<SourceVivante, 'dessins' | 'aLaTable' | 'enScene'>>;
     poserSurLeTerrain: (scene: Scene) => void;
     exporter: () => { nom: string; contenu: string };
@@ -231,15 +231,18 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
       else fermerLeDialogue();
       return;
     }
-    lieu = voulue.lieu;
-    vueOuverte = voulue.vue ?? vueOuverte;
-    if (lieu === 'rencontres') {
-      projet.pageDesRencontres.saisir('voirLaRencontre', { ...SANS_SAISIE, k: projet.pageDesRencontres.donnees().liste.find((r) => r.nom === voulue.rencontre)?.nom });
-      if (voulue.membre !== undefined) projet.pageDesRencontres.saisir('ficheDeLaRencontre', { ...SANS_SAISIE, id: voulue.membre });
-    }
+    revenirA(voulue);
     montrer();
     posee = etape();
   });
+  /** Ouvre le lieu, la vue, la rencontre et le membre de l'étape `voulue` ; une rencontre qui n'est plus laisse leur liste. */
+  function revenirA(voulue: Etape): void {
+    lieu = voulue.lieu;
+    vueOuverte = voulue.vue ?? vueOuverte;
+    if (lieu !== 'rencontres') return;
+    projet.pageDesRencontres.saisir('voirLaRencontre', { ...SANS_SAISIE, k: projet.pageDesRencontres.donnees().liste.find((r) => r.nom === voulue.rencontre)?.nom });
+    if (voulue.membre !== undefined) projet.pageDesRencontres.saisir('ficheDeLaRencontre', { ...SANS_SAISIE, id: voulue.membre });
+  }
 
   /** Copie `texte` au presse-papiers, sinon le montre sélectionné. */
   function copier(texte: string, ok: string, dire: (texte: string) => void): void {
@@ -402,13 +405,16 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     }
   }
 
+  /** Ce que la mesure tient la page au plus (ms) avant de la rendre. */
+  const PART_DE_MESURE_MS = 12;
   let prochainCombat: ReturnType<typeof setTimeout> | undefined;
-  /** Joue la mesure en cours, un combat par tâche : le navigateur dessine et répond entre deux. */
+  /** Joue la mesure en cours par parts d'un combat : le navigateur dessine et répond entre deux. */
   function mesurer(): void {
     clearTimeout(prochainCombat);
     prochainCombat = setTimeout(() => {
-      const reste = projet.pageDesRencontres.avancerLaMesure();
-      dessiner();
+      const debut = performance.now();
+      const { reste, neuf } = projet.pageDesRencontres.avancerLaMesure(() => performance.now() - debut >= PART_DE_MESURE_MS);
+      if (neuf) dessiner();
       if (reste) mesurer();
     });
   }
@@ -545,5 +551,8 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
       afficher();
     },
   });
+  // Rechargée, la page se rouvre à la rencontre où le navigateur la garde ; un personnage en cours se rouvre de lui-même.
+  const gardee = (history.state as { atelier?: Etape } | null)?.atelier;
+  if (gardee?.lieu === 'rencontres') revenirA(gardee);
   afficher();
 }

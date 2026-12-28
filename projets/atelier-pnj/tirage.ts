@@ -6,6 +6,7 @@ import {
   catalogue,
   entreesDuCodex,
   faconPJ,
+  identifie,
   personnageDuProfil,
   profilDeLEspece,
   tirageDuHasard,
@@ -13,6 +14,7 @@ import {
   type Choix,
   type Equipe,
   type Scene,
+  type SceneEntity,
 } from './atelier';
 
 /** Les profils à tirer dans le milieu `milieu` : `candidatsDesMilieux`. */
@@ -35,10 +37,13 @@ export function valeurDuCamp(scene: Scene, combat: string | null, camp: Equipe):
 /** L'effectif du groupe de Personnages Joueurs neufs que vise une rencontre sans allié : celui des campagnes. */
 const GROUPE_NEUF = 4;
 
-/** La valeur d'un groupe de `GROUPE_NEUF` Personnages Joueurs neufs, tirés au hasard (`tirageDuHasard`) sur les graines
- *  `graine`, `graine + 1`… et créés à leur premier Niveau. */
-export const valeurDUnGroupeNeuf = (graine: number): number => Array.from({ length: GROUPE_NEUF }, (_, i) => {
-  const { espece, carriere, divinite } = tirageDuHasard(graine + i, {});
+/** Un groupe de `GROUPE_NEUF` Personnages Joueurs neufs, tirés au hasard (`tirageDuHasard`) sur les graines `graine`,
+ *  `graine + 1`… et créés à leur premier Niveau, nommés. */
+export const groupeNeuf = (graine: number): SceneEntity[] => Array.from({ length: GROUPE_NEUF }, (_, i) => {
+  const { espece, carriere, divinite, sexe } = tirageDuHasard(graine + i, {});
   const base = personnageDuProfil(profilDeLEspece(espece)!);
-  return valeurDuPersonnage(faconPJ(base, brouillonSuiviNeuf(espece, carriere, graine + i, undefined, divinite), { [carriere]: 1 })) ?? 0;
-}).reduce((a, b) => a + b, 0);
+  return identifie(faconPJ(base, brouillonSuiviNeuf(espece, carriere, graine + i, undefined, divinite), { [carriere]: 1 }), sexe, graine + i);
+});
+
+/** La valeur d'un groupe neuf (`groupeNeuf`) de graine `graine`. */
+export const valeurDUnGroupeNeuf = (graine: number): number => groupeNeuf(graine).reduce((somme, p) => somme + (valeurDuPersonnage(p) ?? 0), 0);

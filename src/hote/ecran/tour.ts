@@ -5,9 +5,6 @@ import {
   DESSINS_DES_PARTS,
   findSpellById,
   niDuSortPour,
-  formatSpellDuration,
-  formatSpellRange,
-  formatSpellTarget,
   apercuDuPreview,
   referenceDuSujet,
   armeDeLaRecharge,
@@ -61,7 +58,7 @@ import { ordreEnVue } from '../projection';
 import type { Projection } from '../projection';
 import type { GesteDeLaFenetre } from '../gestes';
 import { cibleCodex } from '../../data/schemas/catalogue/references';
-import { apercuDuRenvoyable } from '../ficheDePnj';
+import { apercuDuRenvoyable, faitsDuSort } from '../ficheDePnj';
 import { boutonDeFiche, etatsEnPuces, ICONE_DE_SORT, nombre, reservesDuPorteur, trahison, voletDuTerme } from '../fiche';
 import { listesDeGarnitures, nomDePastille, viderLeRapide } from '../rapides';
 import { ligneDeLObjectif } from '../objectif';
@@ -237,14 +234,13 @@ const EMPLACEMENTS_FIXES: ReadonlySet<string> = new Set(['action', 'aucun']);
 function ficheDuSort(etat: Jeu, lanceur: Combatant, id: string, cout: (typeof ACTIONS)[number]['coutAction'], cat: Catalogue): Required<Pick<Bouton, 'page'>> & Pick<Bouton, 'detail'> {
   const s = garanti(findSpellById(id), id, 'sort de la fiche');
   const ni = niDuSortPour(etat, lanceur, s, cat);
+  const r = renvoyable('spells', id, s.label, cat);
   const faits = ([
     [t('codex.fiche.cout2'), t(`ecran.economie.${cout}`)],
     [t('codex.fiche.niveauDIncantation'), ni === null ? null : String(ni)],
-    [t('codex.fiche.portee'), s.range ? formatSpellRange(s.range) : null],
-    [t('codex.fiche.cible'), s.target ? formatSpellTarget(s.target) : null],
-    [t('codex.fiche.duree'), s.duration ? formatSpellDuration(s.duration, cat) : null],
+    ...faitsDuSort(r.renvoi, cat).filter(([k]) => k !== 'NI'),
   ] as const).flatMap(([libelle, valeur]): [string, string][] => (valeur === null ? [] : [[libelle, valeur]]));
-  const page = garanti(voletDuTerme(`sort/${id}`, renvoyable('spells', id, s.label, cat), ICONE_DE_SORT, cat, { faits }).page, id, 'page du sort');
+  const page = garanti(voletDuTerme(`sort/${id}`, r, ICONE_DE_SORT, cat, { faits }).page, id, 'page du sort');
   return { page, detail: [page.nom, ...page.elements.flatMap((e) => (e.type === 'puce' && e.valeur !== null ? [`${e.libelle} : ${e.valeur}`] : []))].join('\n') };
 }
 

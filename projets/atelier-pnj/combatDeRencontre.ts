@@ -1,10 +1,10 @@
 /** Une rencontre de l'Atelier des PNJ jouée ou mesurée : la partie ouverte sur sa scène, la cadence qu'elle tient selon qui
  *  dirige chaque camp, le bilan de N combats, les survivants d'une issue. MyEdO/game#5706, #6541, #6546, #6549 */
-import { bilanDesCombats, jouerLeCombat, type BilanDesCombats, type IssueDuCombat, type PertesDuCamp } from '../../src/hote/combat';
+import { bilanDesCombats, combatParReprise, type BilanDesCombats, type IssueDuCombat, type PertesDuCamp } from '../../src/hote/combat';
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirLeLancement, type EntreesDeLEntete, type PartieOuverte } from '../../src/hote/partie';
 import { isOutOfAction, offreDuRoleDeMJ, preferenceDef, type Cadence, type Equipe, type ResultatDeLAppel, type Scene } from '../../src/noyau';
-import { catalogue, dansUnePartieJetable, JEU_DE_L_ATELIER } from './atelier';
+import { catalogue, entreesJetables, JEU_DE_L_ATELIER } from './atelier';
 
 /** Ouvre sur les `entrees` la rencontre `combat` de la scène `scene`, sans héros : ses membres alliés du camp du groupe.
  *  MyEdO/game#6549 */
@@ -46,18 +46,41 @@ export function ouvrirLaRencontre(scene: Scene, combat: string, graine: number, 
 export type MesureDeLaRencontre = Omit<BilanDesCombats, 'parCamp'> & { parCamp: Record<Equipe, PertesDuCamp>; joues: readonly CombatMesure[] };
 type CombatMesure = Pick<IssueDuCombat, 'issue' | 'combattants' | 'faits'>;
 
+/** Un combat de la rencontre `combat` de la scène `scene` (`lancer`), en cadence automatique à la graine `graine`, chaque camp
+ *  tenu par l'IA. Il rend la main avec `lue` quand `ceder` le dit, sa partie suspendue entre-temps, et la ferme à sa fin comme à son
+ *  abandon. MyEdO/game#7945 */
+function* combatMesure(scene: Scene, combat: string, graine: number, ceder: () => boolean, lue: MesureDeLaRencontre): Generator<MesureDeLaRencontre, CombatMesure> {
+  const o = lancer(scene, combat, entreesJetables(graine));
+  try {
+    const pas = combatParReprise(o, [o.lancement], {});
+    for (;;) {
+      const { done, value } = pas.next();
+      if (done) return { issue: value.issue, combattants: value.combattants, faits: value.faits };
+      if (!ceder()) continue;
+      o.partie.suspendre();
+      yield lue;
+    }
+  } finally {
+    o.partie.fermer();
+  }
+}
+
 /** Le bilan (`bilanDesCombats`) de la rencontre `combat` de la scène `scene` (`lancer`) après chacun des `combats`
- *  combats, joués un à un à la demande de l'appelant, en cadence automatique, aux graines `graine`, `graine + 1`…, chaque
- *  camp tenu par l'IA (`jouerLeCombat`) ; les alliés sont le camp du groupe. MyEdO/game#6546, MyEdO/game#6549,
- *  MyEdO/game#7507 */
-export function* mesurerLaRencontre(scene: Scene, combat: string, graine: number, combats: number): Generator<MesureDeLaRencontre, void> {
-  let joues: readonly CombatMesure[] = [];
-  const aucune: PertesDuCamp = { engages: 0, horsDeCombat: 0, morts: 0 };
-  while (joues.length < combats) {
-    const { issue, combattants, faits } = dansUnePartieJetable(graine + joues.length, (entrees) => lancer(scene, combat, entrees), (o) => jouerLeCombat(o, [o.lancement]));
-    joues = [...joues, { issue, combattants, faits }];
+ *  combats, joués un à un à la demande de l'appelant (`combatMesure`), aux graines `graine`, `graine + 1`… ; les alliés
+ *  sont le camp du groupe. Au milieu d'un combat, `ceder` rend la main, le dernier bilan inchangé. MyEdO/game#6546,
+ *  MyEdO/game#6549, MyEdO/game#7507 */
+export function* mesurerLaRencontre(scene: Scene, combat: string, graine: number, combats: number, ceder: () => boolean = () => false): Generator<MesureDeLaRencontre, void> {
+  const joues: CombatMesure[] = [];
+  const aucune: PertesDuCamp = { engages: 0, horsDeCombat: 0, morts: 0, fuites: 0 };
+  const bilan = (): MesureDeLaRencontre => {
     const { parCamp, ...issuesComptees } = bilanDesCombats(joues, catalogue());
-    yield { ...issuesComptees, parCamp: { allie: parCamp.heros ?? aucune, ennemi: parCamp.ennemi ?? aucune }, joues };
+    return { ...issuesComptees, parCamp: { allie: parCamp.heros ?? aucune, ennemi: parCamp.ennemi ?? aucune }, joues: [...joues] };
+  };
+  let lue = bilan();
+  while (joues.length < combats) {
+    joues.push(yield* combatMesure(scene, combat, graine + joues.length, ceder, lue));
+    lue = bilan();
+    yield lue;
   }
 }
 

@@ -16,7 +16,7 @@ import { FORMES, VERBES } from './verbes.generated';
  *  `brouillon` d'`ouvrirLaCreation` (`lireALaForme`) ; ses choix à celle de la donnée (`champsDeChoix`), ses Compétences
  *  d'espèce à celle de `speciesSkillAdvances` ; les clés de ses Augmentations (`parseRefKey`), sa Classe ouverte, ses jets
  *  de carrière, ses astres et sa Motivation au catalogue ; puis le héros qu'il bâtit (`apercuDuHeros`) et chacune de ses pages
- *  (`rubriquesDeLaPage`), ou la seule page `enRoute.page` d'un brouillon en route, qui ne bâtit pas encore son héros.
+ *  (`rubriquesDeLaPage`), ou la seule page `enRoute.page` d'un brouillon en route, sans héros bâti.
  *  `ecart` : le fait technique ; `refus` : la phrase de jeu du brouillon à la forme (`refusDeLEdition`,
  *  `refusDuBrouillon`), `null` sans elle. Un brouillon refusé dont chaque page se rend est rendu : l'appelant juge. */
 export function brouillonALaForme(brut: unknown, cat: Catalogue, enRoute?: { page: unknown }): { brouillon: CreatorDraft } | { ecart: string; refus: string | null } {

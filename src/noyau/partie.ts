@@ -193,6 +193,8 @@ export interface Partie {
    *  Chaque ligne de combat reçue qui nomme son entité pousse son geste, comme chez l'hôte. Le premier instantané, ou un
    *  `lignesAuJournal` qui recule (une autre partie), devient la référence sans ligne, ni geste, ni `marqueGagnee`. `neuve` et `autreScene` (`InstantaneApplique`) servent l'écran de l'hôte. */
   recevoir: (instantane: Record<string, unknown>) => ResultatDeLAppel & { neuve: boolean; autreScene: boolean };
+  /** Suspend la partie entre deux appels (`ProprietaireDuJeu.suspendre`) : le prochain la rebranche. MyEdO/game#7945 */
+  suspendre: () => void;
   fermer: () => void;
 }
 
@@ -544,6 +546,10 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
         return 'appliquee';
       });
       return { ...resultat, ...drapeaux };
+    },
+    suspendre: () => {
+      ouvertePour('suspendre');
+      proprietaire.suspendre();
     },
     fermer: () => {
       ouvertePour('fermer');

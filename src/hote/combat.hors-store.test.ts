@@ -2,7 +2,7 @@
  * LE COMBAT D'UNE RENCONTRE (#5200) : l'arène des camps décrits par un projet, jouée jusqu'à son issue en cadence
  * `auto`, et le relevé de chaque pas sur le plateau projeté (`plateauEnVue`).
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import {
   areneDuCombat,
   bilanDesCombats,
@@ -70,6 +70,16 @@ describe('le combat d’une rencontre, capacité commune (#5200)', () => {
     expect(issue.groupe.map((c) => c.id)).toEqual(['h1', 'h2']);
     expect(issue.journal.map((l) => l.de === 'journal' && l.entree), 'le bilan du combat, écrit au journal de la partie (MyEdO/game#7558)')
       .toContainEqual(expect.objectContaining({ sorte: 'jalon', jalon: expect.objectContaining({ flux: 'combat', moment: 'bilan', issue: issue.issue }) }));
+  });
+
+  it('deux adversaires au même nom tiré se distinguent par un numéro (MyEdO/game#7945)', () => {
+    const garde: Adversaire = { creature: { id: 'humain' }, carrieres: { garde: 1 } };
+    const arene = areneDuCombat({ effectif: 1, adversaires: [garde, garde] });
+    const scene = { ...arene, entities: arene.entities.map((e) => (e.kind === 'personnage' ? { ...e, individu: 'le-meme' } : e)) };
+    const o = lancer(1, [heros('h1', 95, ['epee-batarde'])], scene);
+    onTestFinished(() => o.partie.fermer());
+    const [un, deux] = o.partie.etat().battle!.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.label);
+    expect(deux).toBe(`${un} 2`);
   });
 
   it('l’arène porte le parcours du PNJ de carrière (`carrieres`) sur son entité', () => {
@@ -391,7 +401,7 @@ describe('MyEdO/game#5794 — l’issue rend l’état de chaque combattant de l
 });
 
 describe('bilanDesCombats', () => {
-  it('compte les issues, et par camp les engagés, ceux hors de combat vivants et les morts, sommés sur les combats (#6546)', () => {
+  it('compte les issues, et par camp les engagés, ceux hors de combat vivants, les morts et les fuites, sans les créatures invoquées, sommés sur les combats (#6546)', () => {
     const issueDe = (issue: IssueDuCombat['issue'], combattants: Combatant[]): IssueDuCombat =>
       ({ issue, bilan: [], pas: [], groupe: [], auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants, journal: [], faits: [] });
     const debout = (kind: Combatant['kind']) => combattantDeTest({ kind });
@@ -399,12 +409,12 @@ describe('bilanDesCombats', () => {
     const sorti = (kind: Combatant['kind']) => combattantDeTest({ kind, outOfRencontre: true });
     const bilan = bilanDesCombats([
       issueDe('victoire', [debout('heros'), sorti('heros'), mort('ennemi'), sorti('ennemi')]),
-      issueDe('defaite', [mort('heros'), debout('ennemi')]),
+      issueDe('defaite', [mort('heros'), debout('ennemi'), combattantDeTest({ kind: 'ennemi', outOfRencontre: true, exitReason: 'fuite' }), combattantDeTest({ kind: 'ennemi', summon: { byId: 'x' } })]),
       issueDe('impasse', [debout('heros'), debout('ennemi'), debout('pnj')]),
     ]);
     expect(bilan).toEqual({
       combats: 3, victoires: 1, defaites: 1, impasses: 1,
-      parCamp: { heros: { engages: 4, horsDeCombat: 1, morts: 1 }, ennemi: { engages: 4, horsDeCombat: 1, morts: 1 }, pnj: { engages: 1, horsDeCombat: 0, morts: 0 } },
+      parCamp: { heros: { engages: 4, horsDeCombat: 1, morts: 1, fuites: 0 }, ennemi: { engages: 5, horsDeCombat: 1, morts: 1, fuites: 1 }, pnj: { engages: 1, horsDeCombat: 0, morts: 0, fuites: 0 } },
     });
   });
 });

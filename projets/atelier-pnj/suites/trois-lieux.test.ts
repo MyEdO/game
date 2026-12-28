@@ -178,6 +178,14 @@ describe('« Retour » du navigateur (MyEdO/game#7800)', () => {
     expect([$(racine, '[data-a="terminer"]'), nomDeLaFiche(racine)]).toEqual([null, 'Tenu 0']);
   });
 
+  it('rechargée, la page se rouvre à la rencontre où elle était', () => {
+    const racine = pageSansPersonnage(ecrireLeDocument([], [rencontreNeuve('Duel'), rencontreNeuve('Siège')]));
+    presser(racine, 'lieu', 'rencontres');
+    presser(racine, 'voirLaRencontre', 'Siège');
+    const rechargee = recharger();
+    expect($(rechargee, 'input.gs-titre')?.getAttribute('value')).toBe('Siège');
+  });
+
   it('ferme le dialogue ouvert et reste où il était', async () => {
     const racine = pageSansPersonnage(ecrireLeDocument(tenus(2), []));
     ouvrir(racine);

@@ -179,7 +179,8 @@ export function bourse(pieces: Monnaie[], refus: string | undefined): string {
 interface Reserve { cle: string; libelle: string; quota?: number; ouverte: boolean; sorts: { id: string; libelle: string }[] }
 function reserve(l: Reserve): string {
   const ajout = (s: Reserve['sorts'][number]) => proposition(s.libelle, `data-a="ajouterSort" data-k="${esc(s.id)}"`);
-  return `<details class="reserve" data-liste="${esc(l.cle)}"${l.ouverte ? ' open' : ''}><summary>${esc(l.libelle)} <small>${l.sorts.length} à ajouter${l.quota === undefined ? '' : ` · ${l.quota} d’office`}</small></summary><div class="puces">${
+  return `<details class="reserve" data-liste="${esc(l.cle)}"${l.ouverte ? ' open' : ''}><summary>${esc(l.libelle)} <small>${l.sorts.length} à ajouter${l.quota === undefined ? '' : ` · ${l.quota} d’office`}</small></summary>${
+    l.quota ? glose({ texte: `Les sorts d’office sont tirés au hasard. Chaque sort que vous ajoutez en remplace un.` }) : ''}<div class="puces">${
     l.sorts.map(ajout).join('')}${plaque('Tout ajouter', `data-a="toutAjouter" data-k="${esc(l.cle)}"`, { taille: 'petite' })}</div></details>`;
 }
 

@@ -1070,7 +1070,13 @@ export {
   type DeDeTable,
   findTableEntry,
 } from '../engine/tables';
-export { charAbr, displayLabelForSex, refLabel as refLabelSousCatalogue, sexeDuPorteur } from '../data/schemas/catalogue/libelles';
+export {
+  careerLabelFor as careerLabelForSousCatalogue,
+  charAbr,
+  displayLabelForSex,
+  refLabel as refLabelSousCatalogue,
+  sexeDuPorteur,
+} from '../data/schemas/catalogue/libelles';
 export { maniementDeLaForme } from './animation';
 export type { VerrouDesMots } from './lexique';
 export {

@@ -1165,14 +1165,18 @@ export function finishVictory(get: Get, set: SetFn): void {
   }]);
 }
 
-/** Les vaincus du camp `camp` de la bataille `battle`, comptés par fiche et par vue du groupe (`porteurEnVue`). */
+/** Les vaincus du camp `camp` de la bataille `battle`, comptés par fiche et par vue du groupe (`porteurEnVue`) ; de plusieurs noms,
+ *  ils portent celui de leur fiche. */
 function vaincusDuCombat(s: Jeu & CatalogueDeLaPartie, battle: BattleState, camp: Camp): PendingVictory['defeated'] {
   const counts = new Map<string, PendingVictory['defeated'][number]>();
   for (const c of battle.combatants) if (campDeNature(c) === camp && isOutOfAction(c, s.catalogue)) {
     const enVue = porteurEnVue(s, c.id);
     const key = `${c.creatureId ?? c.id}/${enVue}`;
     const e = counts.get(key);
-    if (e) e.count++; else counts.set(key, { nom: nomDe(c), count: 1, creatureId: c.creatureId, enVue });
+    if (e) {
+      e.count++;
+      if (e.nom !== nomDe(c)) e.nom = refLabel('creatures', { id: c.creatureId! }, undefined, s.catalogue);
+    } else counts.set(key, { nom: nomDe(c), count: 1, creatureId: c.creatureId, enVue });
   }
   return [...counts.values()];
 }

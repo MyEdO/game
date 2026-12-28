@@ -78,6 +78,7 @@ import {
   editionDeLaRencontre,
   type Equipe,
   duSexe,
+  identifie,
   especeDuPersonnage,
   especesDeCreation,
   especesDuProfil,
@@ -142,6 +143,8 @@ import {
   LONGUEURS,
   SORTES_DE_DESCRIPTIONS,
   SORTES_DE_PIECES,
+  FAITS_DU_SORT,
+  faitsDuSort,
   SANS_COMPLEMENT,
   sortesDecrites,
   termeDuCodex,
@@ -211,8 +214,6 @@ const COLONNES_DES_POSSESSIONS: Record<string, readonly string[]> = {
 };
 /** Le titre du tableau des objets hors catalogue. */
 const AUTRES_OBJETS = 'Autres objets';
-/** Les colonnes du tableau des sorts tenus, chacune un fait de leur fiche. MyEdO/game#5816 */
-const COLONNES_DES_SORTS = ['NI', 'Portée', 'Cible', 'Durée'] as const;
 /** Le libellé de chaque pièce de la bourse, sous son champ. MyEdO/game#5816 */
 const PIECES_DE_LA_BOURSE: Record<(typeof SORTES_DE_PIECES)[number][0], [abrege: string, nom: string]> = { or: ['CO', 'Couronnes d’or'], argent: ['pa', 'Pistoles d’argent'], cuivre: ['s', 'Sous de cuivre'] };
 /** La clé d'une possession dans ses attributs : son objet du catalogue, sinon son texte. */
@@ -503,7 +504,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     const b = bonusDEndurance(p.entite);
     const valeur = valeurDuPersonnage(p.entite);
     return {
-      lire: (r) => termeDuCodex(r, catalogue()), ...(b === undefined ? {} : { bonusDEndurance: b }), ...(valeur === undefined ? {} : { valeur }), armures: piecesDArmure(f.possessions),
+      lire: (r) => termeDuCodex(r, catalogue()), faitsDuSort: (r) => faitsDuSort(r, catalogue()), ...(b === undefined ? {} : { bonusDEndurance: b }), ...(valeur === undefined ? {} : { valeur }), armures: piecesDArmure(f.possessions),
       listesDeSorts: sortsDuPersonnage(p.entite).listes.map((l) => ({ libelle: l.libelle, ids: l.connus })),
     };
   };
@@ -718,10 +719,10 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     const ecrits = sortsEcrits(e.ent);
     const { listes, autres } = sortsDuPersonnage(e.ent);
     const tableau = (titre: string, ids: readonly string[]) => ({
-      titre, colonnes: COLONNES_DES_SORTS,
+      titre, colonnes: FAITS_DU_SORT,
       lignes: ids.map((id) => {
         const faits = faitsDuCodex('spells', id);
-        return { cle: id, libelle: libelleDe('spells', id), cellules: COLONNES_DES_SORTS.map((c) => faits[c] ?? ''), retirable: !!ecrits?.includes(id) };
+        return { cle: id, libelle: libelleDe('spells', id), cellules: FAITS_DU_SORT.map((c) => faits[c] ?? ''), retirable: !!ecrits?.includes(id) };
       }),
     });
     const ajout = (id: string) => {
@@ -839,12 +840,6 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
    *  la graine `graine`. */
   const deCarriere = (id: string, profil: string, espece: string, parcours: Parcours, graine: number): Pick<Etat, 'ent' | 'mode' | 'profil'> =>
     ({ mode: 'carriere', profil, ent: varie(auProfil(dEspece(personnageDuProfil(profil, id), espece), profil, parcours), true, graine) });
-
-  /** `ent` de sexe `sexe`, nommé `nom`, sinon du nom que lui tire la graine `graine`. */
-  function identifie(ent: SceneEntity, sexe: 'M' | 'F', graine: number, nom?: string): SceneEntity {
-    const sexue = duSexe(ent, sexe);
-    return nomme(sexue, nom || nomTire(sexue, graine));
-  }
 
   /** L'aide de création choisie appliquée au PNJ `de`, qui passe en Statbloc : son statbloc d'avant les aides gardé pour
    *  la réappliquer, et la note du modèle de carrière (`noteDuModele`) à la place de la précédente. */

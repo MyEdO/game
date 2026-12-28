@@ -91,6 +91,10 @@ describe('au moins un Talent par Niveau atteint (EDO 11 l.19)', () => {
     expect(ids.filter((id) => talentsDuNiveau('medecin', 1).includes(id))).toHaveLength(1);
     expect(ids.filter((id) => talentsDuNiveau('medecin', 3).includes(id))).toHaveLength(1);
   });
+  it('un lanceur tire d’abord le Talent qui le fait lanceur : Magie mineure, puis Magie des Arcanes ; Béni, puis Invocation (MyEdO/game#7945)', () => {
+    const tires = (carriere: string) => new Set(Array.from({ length: 12 }, (_, i) => porte({ carrieres: { [carriere]: 2 } }, `pnj-${i}`).talents.map((t) => t.talentId).join(' ')));
+    expect([tires('sorcier'), tires('pretre')]).toEqual([new Set(['magie-mineure magie-des-arcanes']), new Set(['beni invocation'])]);
+  });
   it('le tirage suit la graine : le même porteur tire les mêmes Talents', () => {
     expect(porte({ carrieres: { medecin: 3 } }, 'a').talents).toEqual(porte({ carrieres: { medecin: 3 } }, 'a').talents);
   });
